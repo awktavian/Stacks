@@ -75,55 +75,55 @@ The decomposition of [Stacks, Tag 03QP] part (1) has the stalk at the given poin
 summands, a geometric point of `X` being a lift of its own image, and a coproduct injection into
 a family of abelian groups is split by the corresponding projection. -/
 private theorem exists_mem_nsmul_eq_zero_etaleStalk_of_smallPushforward (N : Set ℕ)
-    (F : Sheaf (SmallEtale.topology B X.1 X.property) AddCommGrpCat.{u + 1})
-    (hF : IsLocallyAnnihilatedBy (SmallEtale.topology B Y.1 Y.property) N
+    (F : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{u + 1})
+    (hF : IsLocallyAnnihilatedBy (SmallEtale.topology B Y.obj Y.property) N
       ((B.smallPushforward f AddCommGrpCat.{u + 1}).obj F).obj)
-    (t : GeometricPoint X.1) (g : ↑(etaleStalk B X.1 X.property t F.obj)) :
+    (t : GeometricPoint X.obj) (g : ↑(etaleStalk B X.obj X.property t F.obj)) :
     ∃ n ∈ N, n • g = 0 := by
   classical
-  let y : GeometricPoint Y.1 := t.map (B.inclusion.map f)
+  let y : GeometricPoint Y.obj := t.map (B.inclusion.map f)
   let x : GeometricLifts B f y := ⟨t.hom, rfl⟩
   let D : GeometricLifts B f y → AddCommGrpCat.{u + 1} := fun w =>
-    etaleStalk B X.1 X.property (geometricPointLift (B.inclusion.map f) y w) F.obj
-  let e : etaleStalk B Y.1 Y.property y
+    etaleStalk B X.obj X.property (geometricPointLift (B.inclusion.map f) y w) F.obj
+  let e : etaleStalk B Y.obj Y.property y
       ((B.smallPushforward f AddCommGrpCat.{u + 1}).obj F).obj ≅ ∐ D :=
     stalkPushforwardIsoDirectSum B f y F
   have hid : (Limits.Sigma.ι D x ≫ e.inv) ≫ (e.hom ≫ Limits.Sigma.π D x) = 𝟙 (D x) := by
     simpa only [Category.assoc, Iso.inv_hom_id_assoc] using Limits.Sigma.ι_π_eq_id D x
   exact exists_mem_nsmul_eq_zero_of_retraction (Limits.Sigma.ι D x ≫ e.inv)
     (e.hom ≫ Limits.Sigma.π D x) hid
-    (SmallEtale.exists_mem_nsmul_eq_zero_etaleStalk.{u, u + 1} B Y.1 Y.property N y
+    (SmallEtale.exists_mem_nsmul_eq_zero_etaleStalk.{u, u + 1} B Y.obj Y.property N y
       ((B.smallPushforward f AddCommGrpCat.{u + 1}).obj F) hF) g
 
 /-- **Local annihilation by a prescribed set of integers passes back along a finite direct image
 on the size-bounded small étale site.** Every geometric point of `X` is a lift of its image, so
 every stalk of `F` is a retract of a stalk of `f_* F`; the stalk criterion does the rest. -/
 public theorem isLocallyAnnihilatedBy_of_smallPushforward (N : Set ℕ)
-    (F : Sheaf (SmallEtale.topology B X.1 X.property) AddCommGrpCat.{u + 1})
-    (hF : IsLocallyAnnihilatedBy (SmallEtale.topology B Y.1 Y.property) N
+    (F : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{u + 1})
+    (hF : IsLocallyAnnihilatedBy (SmallEtale.topology B Y.obj Y.property) N
       ((B.smallPushforward f AddCommGrpCat.{u + 1}).obj F).obj) :
-    IsLocallyAnnihilatedBy (SmallEtale.topology B X.1 X.property) N F.obj :=
-  SmallEtale.isLocallyAnnihilatedBy_of_forall_etaleStalk.{u, u + 1} B X.1 X.property N F
+    IsLocallyAnnihilatedBy (SmallEtale.topology B X.obj X.property) N F.obj :=
+  SmallEtale.isLocallyAnnihilatedBy_of_forall_etaleStalk.{u, u + 1} B X.obj X.property N F
     (exists_mem_nsmul_eq_zero_etaleStalk_of_smallPushforward B f N F hF)
 
 end BoundedSite
 
 section EtaleSite
 
-variable (F : Sheaf X.1.smallEtaleTopology AddCommGrpCat.{u + 1})
+variable (F : Sheaf X.obj.smallEtaleTopology AddCommGrpCat.{u + 1})
 
 /-- **The restriction of `f_* F` to the size-bounded small étale site is the direct image there
 of the restriction of `F`.** This is
 `AlgebraicGeometry.SmallEtale.toEtaleSitePushforwardBaseChangeIso` evaluated at `F`. -/
 private def restrictionSmallPushforwardIso :
-    ((SmallEtale.toEtaleSite B Y.1 Y.property).sheafPushforwardContinuous
-          AddCommGrpCat.{u + 1} (SmallEtale.topology B Y.1 Y.property)
-          Y.1.smallEtaleTopology).obj
+    ((SmallEtale.toEtaleSite B Y.obj Y.property).sheafPushforwardContinuous
+          AddCommGrpCat.{u + 1} (SmallEtale.topology B Y.obj Y.property)
+          Y.obj.smallEtaleTopology).obj
         ((Stacks.EtaleCohomology.smallEtaleDirectImageAb (B.inclusion.map f)).obj F) ≅
       (B.smallPushforward f AddCommGrpCat.{u + 1}).obj
-        (((SmallEtale.toEtaleSite B X.1 X.property).sheafPushforwardContinuous
-          AddCommGrpCat.{u + 1} (SmallEtale.topology B X.1 X.property)
-          X.1.smallEtaleTopology).obj F) :=
+        (((SmallEtale.toEtaleSite B X.obj X.property).sheafPushforwardContinuous
+          AddCommGrpCat.{u + 1} (SmallEtale.topology B X.obj X.property)
+          X.obj.smallEtaleTopology).obj F) :=
   (SmallEtale.toEtaleSitePushforwardBaseChangeIso B f AddCommGrpCat.{u + 1}).app F
 
 /-- **`l`-power torsion passes back along a finite direct image.** If `f_* F` is `l`-power
@@ -132,15 +132,15 @@ torsion then so is `F`.
 This is the transfer that the proof of [Stacks, Tag 0A5D] needs for statement (3) of
 Situation 0A52. -/
 public theorem isPrimePowerTorsion_of_inclusionSmallEtaleDirectImageAb (l : ℕ)
-    (hF : IsPrimePowerTorsion Y.1.smallEtaleTopology l
+    (hF : IsPrimePowerTorsion Y.obj.smallEtaleTopology l
       ((Stacks.EtaleCohomology.smallEtaleDirectImageAb (B.inclusion.map f)).obj F)) :
-    IsPrimePowerTorsion X.1.smallEtaleTopology l F := by
-  refine (SmallEtale.isPrimePowerTorsion_toEtaleSite_iff B X.1 X.property F l).1 ?_
+    IsPrimePowerTorsion X.obj.smallEtaleTopology l F := by
+  refine (SmallEtale.isPrimePowerTorsion_toEtaleSite_iff B X.obj X.property F l).1 ?_
   refine (isPrimePowerTorsion_iff_isLocallyAnnihilatedBy l _).2 ?_
   refine isLocallyAnnihilatedBy_of_smallPushforward B f (primePowerAnnihilators l) _ ?_
   refine (isPrimePowerTorsion_iff_isLocallyAnnihilatedBy l _).1 ?_
   exact IsPrimePowerTorsion.of_iso (restrictionSmallPushforwardIso B f F)
-    ((SmallEtale.isPrimePowerTorsion_toEtaleSite_iff B Y.1 Y.property _ l).2 hF)
+    ((SmallEtale.isPrimePowerTorsion_toEtaleSite_iff B Y.obj Y.property _ l).2 hF)
 
 /-- **Torsion prime to `p` passes back along a finite direct image.** If `f_* F` is of torsion
 prime to `p` then so is `F`.
@@ -148,15 +148,15 @@ prime to `p` then so is `F`.
 This is the transfer that the proof of [Stacks, Tag 0A5D] needs for statement (6) of
 Situation 0A52. -/
 public theorem isPrimeToCharacteristicTorsion_of_inclusionSmallEtaleDirectImageAb (p : ℕ)
-    (hF : IsPrimeToCharacteristicTorsion Y.1.smallEtaleTopology p
+    (hF : IsPrimeToCharacteristicTorsion Y.obj.smallEtaleTopology p
       ((Stacks.EtaleCohomology.smallEtaleDirectImageAb (B.inclusion.map f)).obj F)) :
-    IsPrimeToCharacteristicTorsion X.1.smallEtaleTopology p F := by
-  refine (SmallEtale.isPrimeToCharacteristicTorsion_toEtaleSite_iff B X.1 X.property F p).1 ?_
+    IsPrimeToCharacteristicTorsion X.obj.smallEtaleTopology p F := by
+  refine (SmallEtale.isPrimeToCharacteristicTorsion_toEtaleSite_iff B X.obj X.property F p).1 ?_
   refine (isPrimeToCharacteristicTorsion_iff_isLocallyAnnihilatedBy p _).2 ?_
   refine isLocallyAnnihilatedBy_of_smallPushforward B f (coprimeAnnihilators p) _ ?_
   refine (isPrimeToCharacteristicTorsion_iff_isLocallyAnnihilatedBy p _).1 ?_
   exact IsPrimeToCharacteristicTorsion.of_iso (restrictionSmallPushforwardIso B f F)
-    ((SmallEtale.isPrimeToCharacteristicTorsion_toEtaleSite_iff B Y.1 Y.property _ p).2 hF)
+    ((SmallEtale.isPrimeToCharacteristicTorsion_toEtaleSite_iff B Y.obj Y.property _ p).2 hF)
 
 end EtaleSite
 

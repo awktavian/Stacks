@@ -60,7 +60,8 @@ site: the pullback along `h`, read on `T` itself. -/
 noncomputable def evalAt {T : BigFppfOver B S hS} {X : AlgebraicSpaces B S hS}
     (h : schemeSpace T ⟶ X) :
     ↥(Stacks.Cohomology.SiteModules.GlobalSectionRing
-      (Stacks.SheafOfModules.Tensor.ringSheaf (Space.smallEtaleRingedSite B S hS X.1 X.2).O)) →+*
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          (Space.smallEtaleRingedSite B S hS X.obj X.property).O)) →+*
       Γ((BigFppfOver.toScheme B S hS).obj T, ⊤) :=
   (globalFunctionsChartRestriction B S hS (schemeSpace T) (idEtaleChart B S hS T)).comp
     (globalSectionsRingHomSite B S hS h)
@@ -73,10 +74,10 @@ theorem evalAt_pullbackRingHom {T V : BigFppfOver B S hS} {X : AlgebraicSpaces B
     evalAt h (pullbackRingHom B V f a) = ((BigFppfOver.toScheme B S hS).map ρ).appTop a := by
   have h1 := congrArg (fun φ => φ a) (globalSectionsRingHomSite_comp_pullbackRingHom V h f)
   simp only [RingHom.comp_apply] at h1
-  show (globalSectionsRingHomSite B S hS h (pullbackRingHom B V f a)).1
+  change (globalSectionsRingHomSite B S hS h (pullbackRingHom B V f a)).val
     (op (idEtaleChart B S hS T)) = _
   rw [h1, hρ]
-  show (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
+  change (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
     (yoneda.preimage (𝟙 _ ≫ yoneda.map ρ))).op).hom a = _
   rw [Category.id_comp, Functor.preimage_map]
   rfl
@@ -85,12 +86,13 @@ theorem evalAt_pullbackRingHom {T V : BigFppfOver B S hS} {X : AlgebraicSpaces B
 /-- `evalAt` is functorial: precomposing with `τ : T' ⟶ T` restricts the value along `τ`. -/
 theorem evalAt_comp {T T' : BigFppfOver B S hS} {X : AlgebraicSpaces B S hS} (τ : T' ⟶ T)
     (h : schemeSpace T ⟶ X) (e : ↥(Stacks.Cohomology.SiteModules.GlobalSectionRing
-      (Stacks.SheafOfModules.Tensor.ringSheaf (Space.smallEtaleRingedSite B S hS X.1 X.2).O))) :
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          (Space.smallEtaleRingedSite B S hS X.obj X.property).O))) :
     evalAt (schemeSpaceMap τ ≫ h) e =
       ((BigFppfOver.toScheme B S hS).map τ).appTop (evalAt h e) := by
-  let d : ChartDiagram B S hS (schemeSpace T').1 (schemeSpace T).1 (schemeSpaceMap τ).hom :=
+  let d : ChartDiagram B S hS (schemeSpace T').obj (schemeSpace T).obj (schemeSpaceMap τ).hom :=
     ⟨idEtaleChart B S hS T', idEtaleChart B S hS T, τ, by
-      show 𝟙 _ ≫ yoneda.map τ = yoneda.map τ ≫ 𝟙 _
+      change 𝟙 _ ≫ yoneda.map τ = yoneda.map τ ≫ 𝟙 _
       rw [Category.id_comp, Category.comp_id]⟩
   have h1 : globalSectionsRingHomSite B S hS (schemeSpaceMap τ ≫ h) e =
       globalSectionsRingHomSite B S hS (schemeSpaceMap τ)
@@ -101,19 +103,20 @@ theorem evalAt_comp {T T' : BigFppfOver B S hS} {X : AlgebraicSpaces B S hS} (τ
     (globalSectionsRingHomSite_val_chartDiagram B S hS (schemeSpaceMap τ) _ d)
 
 /-- Along an étale chart, `evalAt` is the value of the global function on that chart. -/
-theorem evalAt_chart {X : AlgebraicSpaces B S hS} (U : Space.SmallEtale B S hS X.1)
+theorem evalAt_chart {X : AlgebraicSpaces B S hS} (U : Space.SmallEtale B S hS X.obj)
     (e : ↥(Stacks.Cohomology.SiteModules.GlobalSectionRing
-      (Stacks.SheafOfModules.Tensor.ringSheaf (Space.smallEtaleRingedSite B S hS X.1 X.2).O))) :
-    evalAt (X := X) (ObjectProperty.homMk U.1.hom : schemeSpace U.1.left ⟶ X) e =
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          (Space.smallEtaleRingedSite B S hS X.obj X.property).O))) :
+    evalAt (X := X) (ObjectProperty.homMk U.obj.hom : schemeSpace U.obj.left ⟶ X) e =
       globalSectionEval _ (op U) e := by
-  let d : ChartDiagram B S hS (schemeSpace U.1.left).1 X.1
-      (ObjectProperty.homMk U.1.hom : schemeSpace U.1.left ⟶ X).hom :=
-    ⟨idEtaleChart B S hS U.1.left, U, 𝟙 _, by
-      show 𝟙 _ ≫ U.1.hom = yoneda.map (𝟙 _) ≫ U.1.hom
+  let d : ChartDiagram B S hS (schemeSpace U.obj.left).obj X.obj
+      (ObjectProperty.homMk U.obj.hom : schemeSpace U.obj.left ⟶ X).hom :=
+    ⟨idEtaleChart B S hS U.obj.left, U, 𝟙 _, by
+      change 𝟙 _ ≫ U.obj.hom = yoneda.map (𝟙 _) ≫ U.obj.hom
       rw [Category.id_comp, CategoryTheory.Functor.map_id, Category.id_comp]⟩
   refine (globalSectionsRingHomSite_val_chartDiagram B S hS _ e d).trans ?_
-  show (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (𝟙 U.1.left)).op).hom (e.1 (op U)) =
-    e.1 (op U)
+  change (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (𝟙 U.obj.left)).op).hom (e.val (op U)) =
+    e.val (op U)
   rw [CategoryTheory.Functor.map_id, op_id, CategoryTheory.Functor.map_id]
   rfl
 
@@ -121,14 +124,15 @@ theorem evalAt_chart {X : AlgebraicSpaces B S hS} (U : Space.SmallEtale B S hS X
 theorem evalAt_eq_zero_of_eq_comp {T T' : BigFppfOver B S hS} {X : AlgebraicSpaces B S hS}
     {h : schemeSpace T' ⟶ X} {σ : schemeSpace T ⟶ X} {τ : T' ⟶ T} (hh : h = schemeSpaceMap τ ≫ σ)
     {e : ↥(Stacks.Cohomology.SiteModules.GlobalSectionRing
-      (Stacks.SheafOfModules.Tensor.ringSheaf (Space.smallEtaleRingedSite B S hS X.1 X.2).O))}
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          (Space.smallEtaleRingedSite B S hS X.obj X.property).O))}
     (he : evalAt σ e = 0) : evalAt h e = 0 := by
   subst hh
   rw [evalAt_comp, he, map_zero]
 
 /-- The inclusion of an open subscheme lands in the open. -/
 theorem ι_mem (Y : Scheme.{u}) (O : Y.Opens) (z : O.toScheme) : O.ι z ∈ O := by
-  show O.ι z ∈ (O : Set Y)
+  change O.ι z ∈ (O : Set Y)
   rw [← Scheme.Opens.range_ι O]
   exact ⟨z, rfl⟩
 
@@ -202,7 +206,7 @@ theorem exists_pow_mul_eq_zero_of_ideal {A : Type*} [CommRing A] [IsNoetherianRi
     (I J : Ideal A) (h : ∀ g ∈ I, ∀ a ∈ J, ∃ n : ℕ, g ^ n * a = 0) :
     ∃ N : ℕ, ∀ x ∈ I ^ N, ∀ a ∈ J, x * a = 0 := by
   obtain ⟨N, hN⟩ := exists_pow_le_annihilator (M := J) I (fun g hg m => by
-    obtain ⟨n, hn⟩ := h g hg m m.2
+    obtain ⟨n, hn⟩ := h g hg m m.property
     exact ⟨n, Subtype.ext hn⟩)
   exact ⟨N, fun x hx a ha => congrArg Subtype.val (Module.mem_annihilator.1 (hN hx) ⟨a, ha⟩)⟩
 
@@ -236,10 +240,10 @@ theorem exists_pow_mul_mem_range_of_finite {A C : Type*} [CommRing A] [IsNoether
 /-- A quasi-compact algebraic space has a surjective étale atlas by an affine object, with its
 kernel pair. -/
 theorem exists_atlasKernelPairData_isAffine {X : AlgebraicSpaces B S hS}
-    (hX : IsQuasiCompactSpace B S hS X.1) :
+    (hX : IsQuasiCompactSpace B S hS X.obj) :
     ∃ D : AtlasKernelPairData B S hS X, IsAffine ((BigFppfOver.toScheme B S hS).obj D.U) := by
   obtain ⟨U, p, hU, hsurj, het⟩ :=
-    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS X.1 X.2).1 hX
+    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS X.obj X.property).1 hX
   have hetale := presheaf_etale_of_isEtale (B := B) (S := S) (hS := hS) het
   let hrep : yoneda.relativelyRepresentable p := hetale.1
   have hpb := hrep.isPullback' p
@@ -252,11 +256,11 @@ theorem exists_atlasKernelPairData_isAffine {X : AlgebraicSpaces B S hS}
 /-- A morphism `w` from a representable presheaf into `V` missing `Z` lifts uniquely through a
 morphism `f` which is an isomorphism over `V ∖ Z`. -/
 private theorem existsUnique_lift_of_mem_compl {V T : BigFppfOver B S hS}
-    {X : AlgebraicSpaces B S hS} {f : X.1 ⟶ yoneda.obj V}
+    {X : AlgebraicSpaces B S hS} {f : X.obj ⟶ yoneda.obj V}
     {Z : Set (Space.points B S hS (yoneda.obj V))}
     (hiso : IsIso (pullback.snd f (openSubspaceOfPoints B S hS (yoneda.obj V) Zᶜ).ι))
     {w : yoneda.obj T ⟶ yoneda.obj V} (hZ : ∀ p, pointsMap B S hS _ w p ∈ Zᶜ) :
-    ∃! y : yoneda.obj T ⟶ X.1, y ≫ f = w :=
+    ∃! y : yoneda.obj T ⟶ X.obj, y ≫ f = w :=
   (isIso_pullback_snd_ι_iff_existsUnique f _).1 hiso T
     (Subfunctor.lift w (range_le_openSubspaceOfPoints B S hS _ Zᶜ hZ))
 
@@ -288,7 +292,7 @@ theorem pointsMap_comp_openSubHom_mem_compl {g : Γ((BigFppfOver.toScheme B S hS
 include hiso in
 omit [IsAffine ((BigFppfOver.toScheme B S hS).obj V)] in
 /-- Two morphisms into `X` over a morphism into `V ∖ Z` agree. -/
-theorem eq_of_comp_eq {T : BigFppfOver B S hS} {y₁ y₂ : yoneda.obj T ⟶ X.1}
+theorem eq_of_comp_eq {T : BigFppfOver B S hS} {y₁ y₂ : yoneda.obj T ⟶ X.obj}
     (h : y₁ ≫ f.hom = y₂ ≫ f.hom) (hZ : ∀ p, pointsMap B S hS _ (y₁ ≫ f.hom) p ∈ Zᶜ) :
     y₁ = y₂ := by
   obtain ⟨y, -, hu⟩ := existsUnique_lift_of_mem_compl hiso hZ
@@ -310,12 +314,13 @@ include hZI hiso in
 omit [IsAffine ((BigFppfOver.toScheme B S hS).obj V)] in
 /-- A global function of `X` vanishing on the section over `D(g)`, `g ∈ I`, is killed by a power
 of `g`. -/
-theorem exists_pow_mul_eq_zero_of_evalAt_eq_zero (hX : IsQuasiCompactSpace B S hS X.1)
+theorem exists_pow_mul_eq_zero_of_evalAt_eq_zero (hX : IsQuasiCompactSpace B S hS X.obj)
     {g : Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)} (hg : g ∈ I)
     (σ : schemeSpace (openSub V (((BigFppfOver.toScheme B S hS).obj V).basicOpen g)) ⟶ X)
     (hσ : σ ≫ f = schemeSpaceMap (openSubHom V (((BigFppfOver.toScheme B S hS).obj V).basicOpen g)))
     (e : ↥(Stacks.Cohomology.SiteModules.GlobalSectionRing
-      (Stacks.SheafOfModules.Tensor.ringSheaf (Space.smallEtaleRingedSite B S hS X.1 X.2).O)))
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          (Space.smallEtaleRingedSite B S hS X.obj X.property).O)))
     (he : evalAt σ e = 0) :
     ∃ n : ℕ, pullbackRingHom B V f g ^ n * e = 0 := by
   obtain ⟨D, hDa⟩ := exists_atlasKernelPairData_isAffine hX
@@ -339,29 +344,29 @@ theorem exists_pow_mul_eq_zero_of_evalAt_eq_zero (hX : IsQuasiCompactSpace B S h
         exact ι_mem _ _ _
       rw [Functor.map_comp, Scheme.Hom.comp_apply, toScheme_map_openSubHom]
       exact mem_range_ι_of_mem _ _ _ hz)
-  let Ug := openChart B S hS X.1 Uc O
-  have hcomp : Ug.1.hom ≫ f.hom = yoneda.map (τ ≫ ιg) := by
-    show (yoneda.map (openSubHom D.U O) ≫ D.f) ≫ f.hom = _
+  let Ug := openChart B S hS X.obj Uc O
+  have hcomp : Ug.obj.hom ≫ f.hom = yoneda.map (τ ≫ ιg) := by
+    change (yoneda.map (openSubHom D.U O) ≫ D.f) ≫ f.hom = _
     rw [hτ, Functor.map_comp, Category.assoc, hρ]
     rfl
-  have hUg : (ObjectProperty.homMk Ug.1.hom : schemeSpace Ug.1.left ⟶ X) =
+  have hUg : (ObjectProperty.homMk Ug.obj.hom : schemeSpace Ug.obj.left ⟶ X) =
       schemeSpaceMap τ ≫ σ := by
     apply ObjectProperty.hom_ext
     refine eq_of_comp_eq V hiso ?_ ?_
-    · show Ug.1.hom ≫ f.hom = yoneda.map τ ≫ σ.hom ≫ f.hom
+    · change Ug.obj.hom ≫ f.hom = yoneda.map τ ≫ σ.hom ≫ f.hom
       rw [hcomp, Functor.map_comp]
       exact congrArg (yoneda.map τ ≫ ·) (congrArg (fun m => m.hom) hσ).symm
-    · show ∀ p, pointsMap B S hS _ (Ug.1.hom ≫ f.hom) p ∈ Zᶜ
+    · change ∀ p, pointsMap B S hS _ (Ug.obj.hom ≫ f.hom) p ∈ Zᶜ
       rw [hcomp]
       exact pointsMap_comp_openSubHom_mem_compl V hZI hg τ
-  have h2 : chartRestrict (hF := X.2) (openChartInclusion B S hS X.1 Uc O)
+  have h2 : chartRestrict (hF := X.property) (openChartInclusion B S hS X.obj Uc O)
       (globalSectionEval _ (op Uc) e) = 0 :=
-    (e.2 (openChartInclusion B S hS X.1 Uc O).op).trans
+    (e.property (openChartInclusion B S hS X.obj Uc O).op).trans
       ((evalAt_chart Ug e).symm.trans (evalAt_eq_zero_of_eq_comp hUg he))
-  rw [chartRestrict_openChartInclusion B S hS X.2 Uc O] at h2
+  rw [chartRestrict_openChartInclusion B S hS X.property Uc O] at h2
   obtain ⟨n, hn⟩ := exists_pow_mul_eq_zero_of_appTop_ι_eq_zero _ r _ h2
   refine ⟨n, globalFunctionsChartRestriction_injective B S hS X D ?_⟩
-  show globalSectionEval _ (op Uc) (pullbackRingHom B V f g ^ n * e) =
+  change globalSectionEval _ (op Uc) (pullbackRingHom B V f g ^ n * e) =
     globalSectionEval _ (op Uc) 0
   exact ((globalSectionEval _ (op Uc)).map_mul _ _).trans
     ((congrArg (· * globalSectionEval _ (op Uc) e)
@@ -381,10 +386,11 @@ theorem exists_pow_mul_eq_zero_of_pullbackRingHom_eq_zero
 
 include hZI hiso in
 /-- **The cokernel of `Γ(V) ⟶ Γ(X)` is killed by powers of the elements of `I`.** -/
-theorem exists_pullbackRingHom_eq_pow_mul (hX : IsQuasiCompactSpace B S hS X.1)
+theorem exists_pullbackRingHom_eq_pow_mul (hX : IsQuasiCompactSpace B S hS X.obj)
     {g : Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)} (hg : g ∈ I)
     (c : ↥(Stacks.Cohomology.SiteModules.GlobalSectionRing
-      (Stacks.SheafOfModules.Tensor.ringSheaf (Space.smallEtaleRingedSite B S hS X.1 X.2).O))) :
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          (Space.smallEtaleRingedSite B S hS X.obj X.property).O))) :
     ∃ (n : ℕ) (a : Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)),
       pullbackRingHom B V f a = pullbackRingHom B V f g ^ n * c := by
   obtain ⟨σ, hσ⟩ := exists_section_basicOpen V hZI hiso hg
@@ -407,13 +413,14 @@ theorem exists_pow_smul_ker_coker
     (hf : Space.IsProper B S hS f.hom) :
     ∃ N : ℕ, (∀ a, pullbackRingHom B V f a = 0 → ∀ x ∈ I ^ N, x * a = 0) ∧
       ∀ (c : ↥(Stacks.Cohomology.SiteModules.GlobalSectionRing
-      (Stacks.SheafOfModules.Tensor.ringSheaf (Space.smallEtaleRingedSite B S hS X.1 X.2).O))),
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          (Space.smallEtaleRingedSite B S hS X.obj X.property).O))),
       ∀ x ∈ I ^ N,
         pullbackRingHom B V f x * c ∈ (pullbackRingHom B V f).range := by
   have : IsNoetherianRing Γ((BigFppfOver.toScheme B S hS).obj V, ⊤) :=
     _root_.AlgebraicGeometry.IsLocallyNoetherian.component_noetherian ⟨⊤, isAffineOpen_top _⟩
-  have hX : IsQuasiCompactSpace B S hS X.1 :=
-    isQuasiCompactSpace_of_universallyClosed_of_isAffine B S hS V inferInstance X.2
+  have hX : IsQuasiCompactSpace B S hS X.obj :=
+    isQuasiCompactSpace_of_universallyClosed_of_isAffine B S hS V inferInstance X.property
       (isAlgebraicSpace_yoneda B S hS V) f.hom hf.2.2
   obtain ⟨N₁, hN₁⟩ := exists_pow_mul_eq_zero_of_ideal I (RingHom.ker (pullbackRingHom B V f))
     (fun g hg a ha => exists_pow_mul_eq_zero_of_pullbackRingHom_eq_zero V hZI hiso hg

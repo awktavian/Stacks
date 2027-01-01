@@ -164,10 +164,10 @@ theorem globalSectionsRingEquiv_symm_mem {n : ℕ} {z : (sheafGradedAlgebra 𝒜
   obtain ⟨y, rfl⟩ := hz
   have h : globalSectionsRingEquiv 𝒜 ((globalPieceEquiv 𝒜 n).symm y : A) =
       DirectSum.of ((sheafGradedAlgebra 𝒜).sectionPieces ⊤) n y := by
-    rw [globalSectionsRingEquiv_of_mem 𝒜 ((globalPieceEquiv 𝒜 n).symm y).2]
+    rw [globalSectionsRingEquiv_of_mem 𝒜 ((globalPieceEquiv 𝒜 n).symm y).property]
     exact congrArg (DirectSum.of _ n) ((globalPieceEquiv 𝒜 n).apply_symm_apply y)
   rw [← h, (globalSectionsRingEquiv 𝒜).symm_apply_apply]
-  exact ((globalPieceEquiv 𝒜 n).symm y).2
+  exact ((globalPieceEquiv 𝒜 n).symm y).property
 
 /-- The identification `A ≅ Γ(⨁ (𝒜 n)~, ⊤)` as a graded ring homomorphism. -/
 def gradedGlobalSectionsHom : 𝒜 →+*ᵍ (sheafGradedAlgebra 𝒜).grading ⊤ where

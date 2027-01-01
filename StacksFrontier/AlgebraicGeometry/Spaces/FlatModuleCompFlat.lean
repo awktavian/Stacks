@@ -47,18 +47,18 @@ family of flat morphisms of the source.**  If `a i : X i ⟶ X` are flat, jointl
 points, and the inverse image of `F` along each `a i` is isomorphic to a module flat over `Z` along
 `a i ≫ f`, then `F` is flat over `Z` along `f`.  This is Stacks 05VY at each point. -/
 theorem isFlatOver_of_flat_covering {I : Type v} (Xi : I → AlgebraicSpaces B S hS)
-    (a : ∀ i, Xi i ⟶ X) (f : X ⟶ Z) (F : Modules.{u, u} B S hS X.1 X.2)
+    (a : ∀ i, Xi i ⟶ X) (f : X ⟶ Z) (F : Modules.{u, u} B S hS X.obj X.property)
     [hF : F.IsQuasicoherentOnSite] (ha : ∀ i, IsFlat B S hS (a i).hom)
-    (hsurj : ∀ x : points B S hS X.1, ∃ i y, pointsMap B S hS (Xi i).1 (a i).hom y = x)
-    (Fi : ∀ i, Modules.{u, u} B S hS (Xi i).1 (Xi i).2)
+    (hsurj : ∀ x : points B S hS X.obj, ∃ i y, pointsMap B S hS (Xi i).obj (a i).hom y = x)
+    (Fi : ∀ i, Modules.{u, u} B S hS (Xi i).obj (Xi i).property)
     (e : ∀ i, (modulePullback B S hS (a i)).obj F ≅ Fi i)
-    (hFi : ∀ i, IsFlatOver B S hS (Xi i).2 (a i ≫ f).hom (Fi i)) :
-    IsFlatOver B S hS X.2 f.hom F := by
+    (hFi : ∀ i, IsFlatOver B S hS (Xi i).property (a i ≫ f).hom (Fi i)) :
+    IsFlatOver B S hS X.property f.hom F := by
   refine (isFlatOver_iff_forall_isFlatOverAtPoint B S hS f F hF).2 fun x => ?_
   obtain ⟨i, y, rfl⟩ := hsurj x
   refine (isFlatOverAtPoint_modulePullback_iff_of_isFlatAt B S hS (a i) f F y
     (isFlatAt_of_isFlat B S hS (a i).hom (ha i) y)).2 ?_
-  have hflat := (isFlatOver_iff_of_iso B S hS (Xi i).2 (a i ≫ f).hom (e i)).2 (hFi i)
+  have hflat := (isFlatOver_iff_of_iso B S hS (Xi i).property (a i ≫ f).hom (e i)).2 (hFi i)
   exact (isFlatOver_iff_forall_isFlatOverAtPoint B S hS (a i ≫ f) _
     (isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS (a i) F hF)).1 hflat y
 

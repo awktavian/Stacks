@@ -141,7 +141,7 @@ theorem ind_of_isDenseAt (F : SheafOfModules.{u} X.ringCatSheaf)
     (h : (SheafOfModules.isFinitePresentation X.ringCatSheaf).ι.isDenseAt F) :
     ObjectProperty.ind.{u} (SheafOfModules.isFinitePresentation X.ringCatSheaf) F := by
   obtain ⟨hc⟩ := h
-  exact ObjectProperty.of_essentiallySmall_index ⟨_, _, hc⟩ fun Y => Y.left.2
+  exact ObjectProperty.of_essentiallySmall_index ⟨_, _, hc⟩ fun Y => Y.left.property
 
 /-- If the category of finitely presented `𝒪_X`-modules equipped with a morphism to `F` is
 filtered and essentially `u`-small, and `F` is the colimit of that canonical diagram, then `F` is

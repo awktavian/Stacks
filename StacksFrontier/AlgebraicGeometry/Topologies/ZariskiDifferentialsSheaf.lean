@@ -258,8 +258,8 @@ theorem isSheafFor_differentialSections (R : Presieve Y)
     Presieve.IsSheafFor
       ((relativeDifferentialsPresheaf S).functor ⋙ CategoryTheory.forget AddCommGrpCat) R := by
   intro x hx
-  have hoi' : ∀ i : Σ A : Over S, { g : A ⟶ Y // R g }, IsOpenImmersion i.2.1.left :=
-    fun i => hoi i.2.1 i.2.2
+  have hoi' : ∀ i : Σ A : Over S, { g : A ⟶ Y // R g }, IsOpenImmersion i.2.val.left :=
+    fun i => hoi i.2.val i.2.property
   have key : ∀ {A : Over S} (g : A ⟶ Y) (_ : IsOpenImmersion g.left)
       (t : ToType Γ(Scheme.Hom.relativeDifferentials Y.hom, (⊤ : Y.left.Opens))),
       differentialsOverMap Y g (differentialSectionsMap g t) =
@@ -269,30 +269,30 @@ theorem isSheafFor_differentialSections (R : Presieve Y)
       ConcreteCategory.congr_hom (differentialSectionsMap_comp_differentialsOverMap Y g) t
   have hcompat : ∀ i j : Σ A : Over S, { g : A ⟶ Y // R g },
       (Scheme.Hom.relativeDifferentials Y.hom).presheaf.map
-          (Opens.infLELeft (i.2.1.left ''ᵁ (⊤ : i.1.left.Opens))
-            (j.2.1.left ''ᵁ (⊤ : j.1.left.Opens))).op
-          (differentialsOverMap Y i.2.1 (x i.2.1 i.2.2)) =
+          (Opens.infLELeft (i.2.val.left ''ᵁ (⊤ : i.1.left.Opens))
+            (j.2.val.left ''ᵁ (⊤ : j.1.left.Opens))).op
+          (differentialsOverMap Y i.2.val (x i.2.val i.2.property)) =
         (Scheme.Hom.relativeDifferentials Y.hom).presheaf.map
-          (Opens.infLERight (i.2.1.left ''ᵁ (⊤ : i.1.left.Opens))
-            (j.2.1.left ''ᵁ (⊤ : j.1.left.Opens))).op
-          (differentialsOverMap Y j.2.1 (x j.2.1 j.2.2)) := by
+          (Opens.infLERight (i.2.val.left ''ᵁ (⊤ : i.1.left.Opens))
+            (j.2.val.left ''ᵁ (⊤ : j.1.left.Opens))).op
+          (differentialsOverMap Y j.2.val (x j.2.val j.2.property)) := by
     intro i j
     have := hoi' i
     have := hoi' j
-    exact differentialSections_compatible Y i.2.1 j.2.1 _ _
-      fun C k₁ k₂ hk => hx k₁ k₂ i.2.2 j.2.2 hk
+    exact differentialSections_compatible Y i.2.val j.2.val _ _
+      fun C k₁ k₂ hk => hx k₁ k₂ i.2.property j.2.property hk
   obtain ⟨s, hs, hsuniq⟩ := TopCat.Sheaf.existsUnique_gluing'
     (⟨(Scheme.Hom.relativeDifferentials Y.hom).presheaf,
       (Scheme.Hom.relativeDifferentials Y.hom).isSheaf⟩ :
       TopCat.Sheaf AddCommGrpCat.{u} Y.left)
-    (fun i : Σ A : Over S, { g : A ⟶ Y // R g } => i.2.1.left ''ᵁ (⊤ : i.1.left.Opens))
+    (fun i : Σ A : Over S, { g : A ⟶ Y // R g } => i.2.val.left ''ᵁ (⊤ : i.1.left.Opens))
     (⊤ : Y.left.Opens) (fun _ => homOfLE le_top)
     (by
       intro y _
       obtain ⟨A, g, hg, hy⟩ := hcov y
       refine TopologicalSpace.Opens.mem_iSup.2 ⟨⟨A, ⟨g, hg⟩⟩, ?_⟩
       rwa [Scheme.Hom.image_top_eq_opensRange])
-    (fun i => differentialsOverMap Y i.2.1 (x i.2.1 i.2.2))
+    (fun i => differentialsOverMap Y i.2.val (x i.2.val i.2.property))
     hcompat
   refine ⟨s, ?_, ?_⟩
   · intro A g hg
@@ -301,10 +301,10 @@ theorem isSheafFor_differentialSections (R : Presieve Y)
       ((key g this s).trans (hs ⟨A, ⟨g, hg⟩⟩))
   · intro t ht
     refine hsuniq _ fun i => ?_
-    have hi : IsOpenImmersion i.2.1.left := hoi' i
-    refine (key i.2.1 hi t).symm.trans ?_
-    exact congrArg (fun z => ConcreteCategory.hom (differentialsOverMap Y i.2.1) z)
-      (ht i.2.1 i.2.2)
+    have hi : IsOpenImmersion i.2.val.left := hoi' i
+    refine (key i.2.val hi t).symm.trans ?_
+    exact congrArg (fun z => ConcreteCategory.hom (differentialsOverMap Y i.2.val) z)
+      (ht i.2.val i.2.property)
 
 /-- **The Zariski sheaf condition for the presheaf of relative differentials**, for the presieves
 that generate the Zariski topology on `CategoryTheory.Over S`. -/

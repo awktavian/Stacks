@@ -171,7 +171,7 @@ public theorem pullbackTwistUnitIso_square (i : ℕ) (d : ℤ) (a : 𝒮 i) :
         (pullbackTwistUnitIso 𝒮 ℬ ψ hψ hsurj hgen ((i : ℤ) + d)).hom =
       (pullbackTwistUnitIso 𝒮 ℬ ψ hψ hsurj hgen d).hom ≫
         (𝟙_ (AlgebraicGeometry.Proj ℬ).Modules ◁
-          twistScalarSheafMap ℬ i d ((i : ℤ) + d) rfl ⟨ψ a, ψ.map_mem a.2⟩) :=
+          twistScalarSheafMap ℬ i d ((i : ℤ) + d) rfl ⟨ψ a, ψ.map_mem a.property⟩) :=
   calc (Scheme.Modules.pullback (AlgebraicGeometry.Proj.map ψ hψ)).map
           (twistScalarSheafMap 𝒮 i d ((i : ℤ) + d) rfl a) ≫
         ((pullbackTwistIso ψ hψ hsurj hgen ((i : ℤ) + d)).hom ≫
@@ -181,23 +181,23 @@ public theorem pullbackTwistUnitIso_square (i : ℕ) (d : ℤ) (a : 𝒮 i) :
           (pullbackTwistIso ψ hψ hsurj hgen ((i : ℤ) + d)).hom) ≫
         (λ_ (twistObj ℬ ((i : ℤ) + d))).inv := (Category.assoc _ _ _).symm
     _ = ((pullbackTwistIso ψ hψ hsurj hgen d).hom ≫
-          twistScalarSheafMap ℬ i d ((i : ℤ) + d) rfl ⟨ψ a, ψ.map_mem a.2⟩) ≫
+          twistScalarSheafMap ℬ i d ((i : ℤ) + d) rfl ⟨ψ a, ψ.map_mem a.property⟩) ≫
         (λ_ (twistObj ℬ ((i : ℤ) + d))).inv := by
           rw [Stacks.AlgebraicGeometry.ThetaMultiplicative.pullbackTwistIso_twistScalarSheafMap
             𝒮 ℬ ψ hψ hsurj hgen i d a]
     _ = (pullbackTwistIso ψ hψ hsurj hgen d).hom ≫
-        (twistScalarSheafMap ℬ i d ((i : ℤ) + d) rfl ⟨ψ a, ψ.map_mem a.2⟩ ≫
+        (twistScalarSheafMap ℬ i d ((i : ℤ) + d) rfl ⟨ψ a, ψ.map_mem a.property⟩ ≫
           (λ_ (twistObj ℬ ((i : ℤ) + d))).inv) := Category.assoc _ _ _
     _ = (pullbackTwistIso ψ hψ hsurj hgen d).hom ≫
         ((λ_ (twistObj ℬ d)).inv ≫ (𝟙_ (AlgebraicGeometry.Proj ℬ).Modules ◁
-          twistScalarSheafMap ℬ i d ((i : ℤ) + d) rfl ⟨ψ a, ψ.map_mem a.2⟩)) :=
+          twistScalarSheafMap ℬ i d ((i : ℤ) + d) rfl ⟨ψ a, ψ.map_mem a.property⟩)) :=
           congrArg (fun t => (pullbackTwistIso ψ hψ hsurj hgen d).hom ≫ t)
             (MonoidalCategory.leftUnitor_inv_naturality
               (X := twistObj ℬ d) (Y := twistObj ℬ ((i : ℤ) + d))
-              (twistScalarSheafMap ℬ i d ((i : ℤ) + d) rfl ⟨ψ a, ψ.map_mem a.2⟩))
+              (twistScalarSheafMap ℬ i d ((i : ℤ) + d) rfl ⟨ψ a, ψ.map_mem a.property⟩))
     _ = ((pullbackTwistIso ψ hψ hsurj hgen d).hom ≫ (λ_ (twistObj ℬ d)).inv) ≫
         (𝟙_ (AlgebraicGeometry.Proj ℬ).Modules ◁
-          twistScalarSheafMap ℬ i d ((i : ℤ) + d) rfl ⟨ψ a, ψ.map_mem a.2⟩) :=
+          twistScalarSheafMap ℬ i d ((i : ℤ) + d) rfl ⟨ψ a, ψ.map_mem a.property⟩) :=
           (Category.assoc _ _ _).symm
 
 /-- The degree-`d` comparison `(π_*𝒪)(d) ≅ π_*(𝒪(d))`, with both sides written as twists of
@@ -234,19 +234,19 @@ public theorem pushforwardTwistUnitIso_square (i : ℕ) (d : ℤ) (a : 𝒮 i) :
         (Scheme.Modules.pushforward (AlgebraicGeometry.Proj.map ψ hψ)).map
           (twistSheafScalarMap ℬ
             (SheafOfModules.unit (AlgebraicGeometry.Proj ℬ).ringCatSheaf)
-            i d ((i : ℤ) + d) rfl ⟨ψ a, ψ.map_mem a.2⟩) := by
+            i d ((i : ℤ) + d) rfl ⟨ψ a, ψ.map_mem a.property⟩) := by
   refine Eq.trans ?_ (congrArg
     (fun t : (𝟙_ (AlgebraicGeometry.Proj ℬ).Modules ⊗ twistObj ℬ d) ⟶
         (𝟙_ (AlgebraicGeometry.Proj ℬ).Modules ⊗ twistObj ℬ ((i : ℤ) + d)) =>
       (pushforwardTwistUnitIso 𝒮 ℬ ψ hψ hsurj hgen d).hom ≫
         (Scheme.Modules.pushforward (AlgebraicGeometry.Proj.map ψ hψ)).map t)
-    (twistSheafScalarMap_unit_eq ℬ i d ((i : ℤ) + d) rfl ⟨ψ a, ψ.map_mem a.2⟩).symm)
+    (twistSheafScalarMap_unit_eq ℬ i d ((i : ℤ) + d) rfl ⟨ψ a, ψ.map_mem a.property⟩).symm)
   exact pushforwardUnitTensorIso_hom_naturality (AlgebraicGeometry.Proj.map ψ hψ)
     (pullbackTwistUnitIso 𝒮 ℬ ψ hψ hsurj hgen d)
     (pullbackTwistUnitIso 𝒮 ℬ ψ hψ hsurj hgen ((i : ℤ) + d))
     (twistScalarSheafMap 𝒮 i d ((i : ℤ) + d) rfl a)
     (𝟙_ (AlgebraicGeometry.Proj ℬ).Modules ◁
-      twistScalarSheafMap ℬ i d ((i : ℤ) + d) rfl ⟨ψ a, ψ.map_mem a.2⟩)
+      twistScalarSheafMap ℬ i d ((i : ℤ) + d) rfl ⟨ψ a, ψ.map_mem a.property⟩)
     (pullbackTwistUnitIso_square 𝒮 ℬ ψ hψ hsurj hgen i d a)
 
 /-- The degree-`d` comparison read on global sections, as a bare function. -/
@@ -292,7 +292,7 @@ public theorem twistedSectionsUnitMap_homogeneousScalar (i : ℕ) (d : ℤ) (a :
             (SheafOfModules.unit (AlgebraicGeometry.Proj ℬ).ringCatSheaf)) i d a s) =
       Stacks.AlgebraicGeometry.ProjTwistedSections.homogeneousScalarTwistedSections ℬ
         (SheafOfModules.unit (AlgebraicGeometry.Proj ℬ).ringCatSheaf) i d
-        ⟨ψ a, ψ.map_mem a.2⟩ (twistedSectionsUnitMap 𝒮 ℬ ψ hψ hsurj hgen d s) :=
+        ⟨ψ a, ψ.map_mem a.property⟩ (twistedSectionsUnitMap 𝒮 ℬ ψ hψ hsurj hgen d s) :=
   congrArg (fun α => (α.val.app (op ⊤)).hom s)
     (pushforwardTwistUnitIso_square 𝒮 ℬ ψ hψ hsurj hgen i d a)
 
@@ -335,7 +335,7 @@ public theorem mem_degreeOneSections_twistedSectionsUnitMap (d : ℤ)
       (SheafOfModules.unit (AlgebraicGeometry.Proj ℬ).ringCatSheaf) d))).mpr ?_ hs
   rintro z ⟨a, t, rfl⟩
   exact AddSubgroup.subset_closure
-    ⟨⟨ψ a, ψ.map_mem a.2⟩, twistedSectionsUnitMap 𝒮 ℬ ψ hψ hsurj hgen d t,
+    ⟨⟨ψ a, ψ.map_mem a.property⟩, twistedSectionsUnitMap 𝒮 ℬ ψ hψ hsurj hgen d t,
       twistedSectionsUnitMap_homogeneousScalar 𝒮 ℬ ψ hψ hsurj hgen 1 d a t⟩
 
 end General

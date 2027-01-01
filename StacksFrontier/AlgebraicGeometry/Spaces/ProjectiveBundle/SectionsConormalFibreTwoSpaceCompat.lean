@@ -158,7 +158,7 @@ end ZariskiNaturality
 /-- The comparison of Stacks 03LU along `a`, `c` followed by the identification along
 `a ≫ c = d`, at a module. -/
 theorem modulePullbackCompIso_trans_eqToIso_app_hom {Y X₁ X₀ : AlgebraicSpaces B S hS} (a : Y ⟶ X₁)
-    (c : X₁ ⟶ X₀) (d : Y ⟶ X₀) (p : a ≫ c = d) (M : Modules.{u, u} B S hS X₀.1 X₀.2) :
+    (c : X₁ ⟶ X₀) (d : Y ⟶ X₀) (p : a ≫ c = d) (M : Modules.{u, u} B S hS X₀.obj X₀.property) :
     ((modulePullbackCompIso B S hS a c ≪≫
         eqToIso (congrArg (modulePullback B S hS) p)).app M).hom =
       (modulePullbackCompIso B S hS a c).hom.app M ≫
@@ -174,7 +174,7 @@ theorem modulePullbackCompIso_app_symm_hom_sheaf {Y X₁ X₀ : AlgebraicSpaces 
 
 /-- The comparison of Stacks 03LU along `x`, `c` only depends on `x`. -/
 theorem modulePullbackCompIso_inv_app_heq_of_eq {W X₁ X₀ : AlgebraicSpaces B S hS}
-    {x y : W ⟶ X₁} (e : x = y) (c : X₁ ⟶ X₀) (M : Modules.{u, u} B S hS X₀.1 X₀.2) :
+    {x y : W ⟶ X₁} (e : x = y) (c : X₁ ⟶ X₀) (M : Modules.{u, u} B S hS X₀.obj X₀.property) :
     (modulePullbackCompIso B S hS x c).inv.app M ≍
         (modulePullbackCompIso B S hS y c).inv.app M := by
   subst e
@@ -182,9 +182,9 @@ theorem modulePullbackCompIso_inv_app_heq_of_eq {W X₁ X₀ : AlgebraicSpaces B
 
 variable (X : AlgebraicSpaces B S hS) (E : SheafOfModules.{u} (structureRingSheaf B S hS X))
   (hE : E.IsQuasicoherentOnSite)
-  {T : BigFppfOver B S hS} (u : yoneda.obj T ⟶ X.1)
+  {T : BigFppfOver B S hS} (u : yoneda.obj T ⟶ X.obj)
   {X' : AlgebraicSpaces B S hS} (g : X' ⟶ X) {T' : BigFppfOver B S hS}
-  (v : yoneda.obj T' ⟶ X'.1) (h : T' ⟶ T) (hvh : v ≫ g.hom = yoneda.map h ≫ u)
+  (v : yoneda.obj T' ⟶ X'.obj) (h : T' ⟶ T) (hvh : v ≫ g.hom = yoneda.map h ≫ u)
   {Z : BigFppfOver B S hS} (f' : Z ⟶ T')
 
 /-- The comparison along `f' ≫ h`, `u` is the identification along `u ∘ h ∘ f' = (f' ≫ h) ≫ u`

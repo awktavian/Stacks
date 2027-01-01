@@ -92,7 +92,7 @@ theorem ofArrows_map_sigmaι_mem_proetalePrecoverage {C : Type*} [Category C] {I
   have hmap : ∀ i, G.map (Sigma.ι A i) =
       Sigma.ι (fun i ↦ G.obj (A i)) i ≫ (PreservesCoproduct.iso G A).inv := by
     intro i
-    rw [PreservesCoproduct.inv_hom]
+    rw [PreservesCoproduct.iso_inv]
     exact (ι_comp_sigmaComparison G A i).symm
   simp_rw [hmap]
   refine zariskiPrecoverage_le_proetalePrecoverage _ ?_

@@ -62,29 +62,29 @@ theorem essImage_pullbackFiber_comp (hG : p.IsFibredOneMorphism p' G)
   obtain ⟨a, ⟨e⟩⟩ := h
   refine ⟨pullbackFiber p a ε, ⟨?_⟩⟩
   -- the given isomorphism, followed by the chosen cartesian lift of `f`, is cartesian over `f`
-  have hiso : p'.IsHomLift (𝟙 V) (Fiber.fiberInclusion.map e.hom) := e.hom.2
+  have hiso : p'.IsHomLift (𝟙 V) (Fiber.fiberInclusion.map e.hom) := e.hom.property
   have hisoI : IsIso (Fiber.fiberInclusion.map e.hom) := inferInstance
   have hisoC : p'.IsStronglyCartesian (𝟙 V) (Fiber.fiberInclusion.map e.hom) :=
     IsStronglyCartesian.of_isIso p' (𝟙 V) _
-  have hpbf : p'.IsStronglyCartesian f (IsPreFibered.pullbackMap x.2 f) :=
+  have hpbf : p'.IsStronglyCartesian f (IsPreFibered.pullbackMap x.property f) :=
     IsFibered.isStronglyCartesian_of_isCartesian p' f _
   have hψ₀ : p'.IsStronglyCartesian (𝟙 V ≫ f)
-      (Fiber.fiberInclusion.map e.hom ≫ IsPreFibered.pullbackMap x.2 f) := inferInstance
+      (Fiber.fiberInclusion.map e.hom ≫ IsPreFibered.pullbackMap x.property f) := inferInstance
   rw [Category.id_comp] at hψ₀
   -- its precomposition with the image of the chosen cartesian lift of `ε` is cartesian
   -- over `ε ≫ f`
-  have hpbε : p.IsStronglyCartesian ε (IsPreFibered.pullbackMap a.2 ε) :=
+  have hpbε : p.IsStronglyCartesian ε (IsPreFibered.pullbackMap a.property ε) :=
     IsFibered.isStronglyCartesian_of_isCartesian p ε _
-  have hG' : p'.IsStronglyCartesian ε (G.map (IsPreFibered.pullbackMap a.2 ε)) :=
+  have hG' : p'.IsStronglyCartesian ε (G.map (IsPreFibered.pullbackMap a.property ε)) :=
     hG.map_isStronglyCartesian ε _ hpbε
   have hψ : p'.IsStronglyCartesian (ε ≫ f)
-      (G.map (IsPreFibered.pullbackMap a.2 ε) ≫
-        Fiber.fiberInclusion.map e.hom ≫ IsPreFibered.pullbackMap x.2 f) :=
+      (G.map (IsPreFibered.pullbackMap a.property ε) ≫
+        Fiber.fiberInclusion.map e.hom ≫ IsPreFibered.pullbackMap x.property f) :=
     inferInstance
   exact fiberIsoOfCartesian (ε ≫ f)
-    (G.map (IsPreFibered.pullbackMap a.2 ε) ≫
-      Fiber.fiberInclusion.map e.hom ≫ IsPreFibered.pullbackMap x.2 f)
-    (IsPreFibered.pullbackMap x.2 (ε ≫ f)) inferInstance inferInstance
+    (G.map (IsPreFibered.pullbackMap a.property ε) ≫
+      Fiber.fiberInclusion.map e.hom ≫ IsPreFibered.pullbackMap x.property f)
+    (IsPreFibered.pullbackMap x.property (ε ≫ f)) inferInstance inferInstance
 
 end CategoryTheory.Functor.IsFibredOneMorphism
 

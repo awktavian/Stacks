@@ -164,7 +164,7 @@ def deformationBaseConormalCast {W : AlgebraicSpaces B S hS}
       (isClosedImmersion_deformationBaseImmersion B S hS x hsq)) :
     (modulePullback B S hS (Y := ⟨_, (squareZeroSubspace B S hS _
         (isSquareZeroClosedImmersion_map_arrow (cartesianProperFlatProjection B S hS) x
-          hsq)).2.1⟩) m).obj (deformationBaseConormal B S hS x hsq) ≅
+          hsq)).property.1⟩) m).obj (deformationBaseConormal B S hS x hsq) ≅
       (modulePullback B S hS m).obj (conormalModule B S hS
         (schemeSpace ((cartesianProperFlatProjection B S hS).obj x.point))
         (rangeSubspace B S hS _ (isClosedImmersion_deformationBaseImmersion B S hS x hsq))) :=

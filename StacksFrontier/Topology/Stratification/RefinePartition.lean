@@ -223,7 +223,7 @@ lemma cSet_inter_mem {s t : Set X} (hs : s ∈ cSet P) (ht : t ∈ cSet P) :
 lemma sUnion_propSubsets_isClosed [Finite ι] {s : Set X} :
     IsClosed (⋃₀ { t | t ∈ cSet P ∧ t ⊂ s }) := by
   rw [Set.sUnion_eq_biUnion]
-  exact ((cSet_finite P).subset fun _ ht => ht.1).isClosed_biUnion
+  exact ((cSet_finite P).subset (t := { t | t ∈ cSet P ∧ t ⊂ s }) fun _ ht => ht.1).isClosed_biUnion
     fun _ ht => cSet_isClosed P ht.1
 
 /-- For `s ∈ cSet P`, the stratum `yset P s` is locally closed. -/
@@ -313,7 +313,7 @@ lemma cSet_subset_iUnion_Yset [Finite ι] {s : Set X} (hs : s ∈ cSet P) :
   intro x hx
   set T_x : Set (Set X) := { t | t ∈ cSet P ∧ x ∈ t ∧ t ⊆ s }
   obtain ⟨t, ⟨ht_cset, ht_x, ht_sub⟩, ht_min⟩ :=
-    ((cSet_finite P).subset fun t ht => ht.1).exists_minimalFor (id : Set X → Set X) T_x
+    ((cSet_finite P).subset (t := T_x) fun t ht => ht.1).exists_minimalFor (id : Set X → Set X) T_x
       ⟨s, hs, hx, subset_rfl⟩
   have hx_y : x ∈ yset P t := by
     refine ⟨ht_x, ?_⟩

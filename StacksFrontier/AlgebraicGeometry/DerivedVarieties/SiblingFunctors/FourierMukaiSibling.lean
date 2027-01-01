@@ -174,7 +174,7 @@ def fourierMukaiOfKernelCoherentIso [IsSeparated X.hom]
         ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u}
           ⟨(pullback X.hom Y.hom).presheaf,
             Presheaf.isSheaf_of_isSheaf_comp _ ((pullback X.hom Y.hom).presheaf)
-              (forget₂ CommRingCat RingCat) ((pullback X.hom Y.hom).ringCatSheaf.2)⟩).obj
+              (forget₂ CommRingCat RingCat) ((pullback X.hom Y.hom).ringCatSheaf.property)⟩).obj
           (K.obj.obj)) :=
     Functor.isoWhiskerLeft _ (fourierMukaiModuleTensorIso X.hom Y.hom K.obj.obj ≪≫
       ((Stacks.SheafOfModules.TensorPower.tensorLeftIsoTensorRight _ _ (K.obj.obj))).symm)

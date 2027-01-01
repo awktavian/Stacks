@@ -50,7 +50,7 @@ private lemma countable_algHom_of_finiteType
     Countable (A →ₐ[R] B) := by
   classical
   obtain ⟨s, hs⟩ := Algebra.FiniteType.out (R := R) (A := A)
-  exact Function.Injective.countable (f := fun f : A →ₐ[R] B => fun x : s => f x.1)
+  exact Function.Injective.countable (f := fun f : A →ₐ[R] B => fun x : s => f x.val)
     fun f g h => AlgHom.ext_of_adjoin_eq_top hs fun x hx => congrFun h ⟨x, hx⟩
 
 /-- An affine scheme of finite type over a countable Noetherian ring has countably many open
@@ -77,7 +77,7 @@ private lemma countable_sections_and_opens
   have : IsLocallyNoetherian X.left := LocallyOfFiniteType.isLocallyNoetherian X.hom
   have : CompactSpace X.left := QuasiCompact.compactSpace_of_compactSpace X.hom
   have : IsNoetherian X.left := ⟨⟩
-  have key (U : X.left.Opens) : ∃ s : Finset X.left.affineOpens, U = ⨆ W ∈ s, W.1 := by
+  have key (U : X.left.Opens) : ∃ s : Finset X.left.affineOpens, U = ⨆ W ∈ s, W.val := by
     obtain ⟨s, hs, hU⟩ :=
       (isCompact_iff_finite_and_eq_biUnion_affineOpens (X := X.left)).mp
         (TopologicalSpace.NoetherianSpace.isCompact (U : Set X.left))
@@ -86,14 +86,14 @@ private lemma countable_sections_and_opens
   · have : Countable X.left.affineOpens := Cardinal.mk_le_aleph0_iff.mp <|
       (Scheme.mk_affineOpens_le_size X.left).trans hsize
     exact Function.Surjective.countable
-      (f := fun s : Finset X.left.affineOpens => ⨆ W ∈ s, W.1)
+      (f := fun s : Finset X.left.affineOpens => ⨆ W ∈ s, W.val)
       fun U => (key U).imp fun _ h => h.symm
   · intro U
     obtain ⟨s, hU'⟩ := key U
-    have (W : s) : Countable Γ(X.left, W.1.1) :=
-      Cardinal.mk_le_aleph0_iff.mp ((Scheme.mk_sections_le_size X.left W.1).trans hsize)
+    have (W : s) : Countable Γ(X.left, W.val.val) :=
+      Cardinal.mk_le_aleph0_iff.mp ((Scheme.mk_sections_le_size X.left W.val).trans hsize)
     have : Countable Γ(X.left, U) :=
-      (X.left.sections_restrict_injective_of_iSup s (·.1) U hU').countable
+      (X.left.sections_restrict_injective_of_iSup s (·.val) U hU').countable
     exact (Scheme.restrictFunctorΓ.app
       (Opposite.op U)).commRingCatIsoToRingEquiv.toEquiv.injective.countable
 
@@ -126,7 +126,7 @@ private lemma countable_both
         (Γ(Y.left, ⊤) →ₐ[Γ(Spec (.of R), ⊤)] Γ((↑U : Scheme.{u}), ⊤)) := fun f =>
     { (f.left ≫ V.ι).appTop.hom with
       commutes' := fun r => by
-        show (Y.hom.appTop ≫ (f.left ≫ V.ι).appTop).hom r =
+        change (Y.hom.appTop ≫ (f.left ≫ V.ι).appTop).hom r =
           (U.ι ≫ X.hom).appTop.hom r
         rw [← Scheme.Hom.comp_appTop]
         have hw : (f.left ≫ V.ι) ≫ Y.hom = U.ι ≫ X.hom := by

@@ -46,9 +46,9 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 attribute [local instance] isContinuous_smallBaseChange
 
 /-- The restriction `u_*𝒪_Y` of the structure sheaf of `Y` along base change of charts. -/
-abbrev siteDirectImageRing : Sheaf (SmallEtale.topology B S hS X.1) RingCat.{u} :=
+abbrev siteDirectImageRing : Sheaf (SmallEtale.topology B S hS X.obj) RingCat.{u} :=
   ((smallBaseChange B S hS f hf).sheafPushforwardContinuous RingCat.{u}
-    (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Y.1)).obj
+    (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS Y.obj)).obj
       (structureRingSheaf B S hS Y)
 
 /-- Restriction of `𝒪_Y`-modules along base change of charts. -/
@@ -60,28 +60,29 @@ abbrev siteDirectImage :
 /-- The comparison of the two inverse images of the structure sheaf of `Y`. -/
 def directImageRingMap :
     structureRingSheafDirectImage B S hS f ⟶
-      pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS X.1)
+      pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS X.obj)
         ((smallBaseChange B S hS f hf).sheafPushforwardContinuous (Type u)
-          (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Y.1))
+          (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS Y.obj))
         (structureRingSheaf B S hS Y) :=
-  pullbackRingSheafMapOfNatTrans (SmallEtale.topology B S hS X.1) (structureRingSheaf B S hS Y)
+  pullbackRingSheafMapOfNatTrans (SmallEtale.topology B S hS X.obj) (structureRingSheaf B S hS Y)
     (smallEtaleDirectImageIsoSheafPushforward B S hS f hf).hom
 
 /-- The comparison `directImageRingMap` is an isomorphism: after forgetting to sheaves of types
 it is the isomorphism `smallEtaleDirectImageIsoSheafPushforward`. -/
 instance isIso_directImageRingMap : IsIso (directImageRingMap B S hS f hf) := by
-  have : IsIso ((sheafCompose (SmallEtale.topology B S hS X.1) (forget RingCat.{u})).map
+  have : IsIso ((sheafCompose (SmallEtale.topology B S hS X.obj) (forget RingCat.{u})).map
       (directImageRingMap B S hS f hf)) := by
     rw [directImageRingMap, ringSheafMap_pullbackRingSheafMapOfNatTrans]
     exact (smallEtaleDirectImageIsoSheafPushforward B S hS f hf).app _ |>.isIso_hom
-  exact isIso_of_reflects_iso _ (sheafCompose (SmallEtale.topology B S hS X.1) (forget RingCat.{u}))
+  exact isIso_of_reflects_iso _ (sheafCompose (SmallEtale.topology B S hS X.obj)
+      (forget RingCat.{u}))
 
 /-- **The direct-image algebra of a representable morphism is the restricted structure sheaf**:
 `f_*𝒪_Y ≅ u_*𝒪_Y`. -/
 def directImageRingIso :
     structureRingSheafDirectImage B S hS f ≅ siteDirectImageRing B S hS f hf :=
   asIso (directImageRingMap B S hS f hf) ≪≫
-    restrictionRingIso (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Y.1)
+    restrictionRingIso (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS Y.obj)
       (smallBaseChange B S hS f hf) (structureRingSheaf B S hS Y)
 
 /-- The equivalence of categories of modules induced by `directImageRingIso`; its functor is
@@ -90,7 +91,7 @@ def directImageRingEquivalence :
     SheafOfModules.{u} (siteDirectImageRing B S hS f hf) ≌
       SheafOfModules.{u} (structureRingSheafDirectImage B S hS f) :=
   (Stacks.Sheaves.RingedPoint.restrictScalarsEquivalenceOfIso
-      (restrictionRingIso (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Y.1)
+      (restrictionRingIso (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS Y.obj)
         (smallBaseChange B S hS f hf) (structureRingSheaf B S hS Y)).symm).trans
     (Stacks.Sheaves.RingedPoint.restrictScalarsEquivalenceOfIso
       (asIso (directImageRingMap B S hS f hf)).symm)
@@ -100,12 +101,12 @@ change of charts**, read through `directImageRingEquivalence`. -/
 def moduleDirectImageIsoSiteDirectImage :
     moduleDirectImage B S hS f ≅
       siteDirectImage B S hS f hf ⋙ (directImageRingEquivalence B S hS f hf).functor :=
-  pullbackModuleFunctorIsoOfNatIso (SmallEtale.topology B S hS X.1)
+  pullbackModuleFunctorIsoOfNatIso (SmallEtale.topology B S hS X.obj)
       (structureRingSheaf B S hS Y) (smallEtaleDirectImageIsoSheafPushforward B S hS f hf)
       (directImageRingMap B S hS f hf)
       (ringSheafMap_pullbackRingSheafMapOfNatTrans.{u, u, u, u + 1, u, u + 1} _ _ _) ≪≫
     Functor.isoWhiskerRight
-      (restrictionModuleIso (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Y.1)
+      (restrictionModuleIso (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS Y.obj)
         (smallBaseChange B S hS f hf) (structureRingSheaf B S hS Y)) _ ≪≫
     Functor.associator _ _ _
 

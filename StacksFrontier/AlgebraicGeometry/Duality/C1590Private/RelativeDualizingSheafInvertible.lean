@@ -207,7 +207,7 @@ theorem isFiniteLocallyFreeOfRank_relativeDualizingSheaf (h : HasGorensteinCurve
   let ι := f.fiberι s
   let W : (f.fiber s).Opens := ι ⁻¹ᵁ U x
   have hpW : f.asFiber x ∈ W := by
-    show ι (f.asFiber x) ∈ U x
+    change ι (f.asFiber x) ∈ U x
     rw [f.fiberι_asFiber x]
     exact hxU x
   have hW₁ := Stacks.Chow.isFiniteLocallyFreeOfRank_modulePullback (ι ∣_ U x) _ (n x)
@@ -228,7 +228,7 @@ theorem isFiniteLocallyFreeOfRank_relativeDualizingSheaf (h : HasGorensteinCurve
 /-- **Stacks 0E6R: the relative dualizing sheaf is invertible**, for a family of curves with
 Gorenstein fibres equidimensional of dimension one over an affine base. -/
 theorem isInvertible_relativeDualizingSheaf (h : HasGorensteinCurveFibres f) :
-    SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (relativeDualizingSheaf f) :=
+    SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (relativeDualizingSheaf f) :=
   Stacks.ModuleDescent.isInvertible_of_isFiniteLocallyFreeOfRank_one X _
     (isFiniteLocallyFreeOfRank_relativeDualizingSheaf f h)
 

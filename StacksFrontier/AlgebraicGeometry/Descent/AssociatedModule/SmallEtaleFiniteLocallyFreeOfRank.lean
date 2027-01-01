@@ -64,27 +64,27 @@ theorem isFiniteLocallyFreeOfRank_of_associatedModule (𝓕 : S.Modules) [𝓕.I
     (Stacks.SheafOfModules.isFiniteLocallyFreeOnSite_of_isFiniteLocallyFree 𝓕 hlf)
   intro U
   obtain ⟨I, V, f, hf, hfree⟩ := hsite U
-  refine ⟨{i : I // Nonempty (V i)}, fun i => V i.1, fun i => f i.1, ?_, fun i => ?_⟩
+  refine ⟨{i : I // Nonempty (V i)}, fun i => V i.val, fun i => f i.val, ?_, fun i => ?_⟩
   · intro x hx
     obtain ⟨V', g, hg, hxV'⟩ := hf x hx
     obtain ⟨i, a, rfl⟩ := (Sieve.mem_ofArrows_iff V f g).1 hg
     have hxi : x ∈ V i := leOfHom a hxV'
-    exact ⟨V i, f i, Sieve.ofArrows_mk (fun i : {i : I // Nonempty (V i)} => V i.1)
-      (fun i => f i.1) ⟨i, ⟨⟨x, hxi⟩⟩⟩, hxi⟩
-  · obtain ⟨n, ι, ⟨hc⟩⟩ := hfree i.1
+    exact ⟨V i, f i, Sieve.ofArrows_mk (fun i : {i : I // Nonempty (V i)} => V i.val)
+      (fun i => f i.val) ⟨i, ⟨⟨x, hxi⟩⟩⟩, hxi⟩
+  · obtain ⟨n, ι, ⟨hc⟩⟩ := hfree i.val
     obtain ⟨ι', ⟨hc'⟩⟩ := Stacks.SheafOfModules.exists_isColimitCofan_of_iso
-      (associatedModuleOverObjIso B S hS (V i.1) 𝓕)
+      (associatedModuleOverObjIso B S hS (V i.val) 𝓕)
       (Stacks.SheafOfModules.exists_isColimitCofan_pullback
-        (sliceStructureMap B S hS (V i.1)) _ (I := ULift.{u} (Fin n))
+        (sliceStructureMap B S hS (V i.val)) _ (I := ULift.{u} (Fin n))
         ⟨fun j => ι j.down, ⟨(Cofan.isColimitEquivOfEquiv Equiv.ulift (Cofan.mk _ ι)) hc⟩⟩)
     have hn : n = r := h.eq_of_isColimit_cofan_over
       (fun W => Nonempty ((toScheme B S hS).obj W))
       (fun W ⟨x⟩ _ hR => exists_mem_nonempty_of_mem_topology B S hS hR x)
       (fun W ⟨x⟩ => by
         have : Nonempty (⊤ : ((toScheme B S hS).obj W).Opens) := ⟨⟨x, trivial⟩⟩
-        show Nontrivial Γ((toScheme B S hS).obj W, ⊤)
+        change Nontrivial Γ((toScheme B S hS).obj W, ⊤)
         infer_instance)
-      (U := (opensToSmallEtale B S hS).obj (V i.1)) i.2
+      (U := (opensToSmallEtale B S hS).obj (V i.val)) i.property
       ⟨fun j => ι' ⟨j⟩, ⟨(Cofan.isColimitEquivOfEquiv Equiv.ulift.symm _) hc'⟩⟩
     subst hn
     exact ⟨ι, ⟨hc⟩⟩

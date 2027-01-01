@@ -160,6 +160,10 @@ is to be paid.
 * [Stacks Project, Tag 000R](https://stacks.math.columbia.edu/tag/000R)
 -/
 
+attribute [local instance] AlgebraicGeometry.SmallEtale.hasDerivedCategory_smallEtaleRingedSite
+attribute [local instance] AlgebraicGeometry.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace AlgebraicGeometry
@@ -210,19 +214,25 @@ instance isContinuous_localizationEquivalence_symm_inverse (B : BigEtaleSite.{u}
 /-- The inverse of the localization equivalence is continuous, at the
 `AlgebraicGeometry.RingedSite.over` spelling of the slice topology, which does not reduce at
 instance transparency. -/
-instance isContinuous_localizationEquivalence_symm_functor' (B : BigEtaleSite.{u})
+theorem isContinuous_localizationEquivalence_symm_functor' (B : BigEtaleSite.{u})
     (S : Scheme.{u}) (hS : B.Contains S) (U : SmallEtale B S hS) :
     (localizationEquivalence B S hS U).symm.functor.IsContinuous
       (sliceRingedSite B S hS U).J (objRingedSite B S hS U).J :=
   isContinuous_localizationEquivalence_symm_functor B S hS U
 
+attribute [local instance]
+  AlgebraicGeometry.SmallEtale.isContinuous_localizationEquivalence_symm_functor'
+
 /-- The localization equivalence is continuous, at the `AlgebraicGeometry.RingedSite.over`
 spelling of the slice topology. -/
-instance isContinuous_localizationEquivalence_symm_inverse' (B : BigEtaleSite.{u})
+theorem isContinuous_localizationEquivalence_symm_inverse' (B : BigEtaleSite.{u})
     (S : Scheme.{u}) (hS : B.Contains S) (U : SmallEtale B S hS) :
     (localizationEquivalence B S hS U).symm.inverse.IsContinuous
       (objRingedSite B S hS U).J (sliceRingedSite B S hS U).J :=
   isContinuous_localizationEquivalence_symm_inverse B S hS U
+
+attribute [local instance]
+  AlgebraicGeometry.SmallEtale.isContinuous_localizationEquivalence_symm_inverse'
 
 /-! ### The sheafification data of the iterated slices -/
 
@@ -374,8 +384,10 @@ def objRestrictPsi : (Stacks.SheafOfModules.Tensor.ringSheaf (objRingedSite B S 
   𝟙 _
 
 /-- The structure map of the crossover is invertible, being the identity. -/
-instance isIso_objRestrictPhi : IsIso (objRestrictPhi B S hS U) :=
+theorem isIso_objRestrictPhi : IsIso (objRestrictPhi B S hS U) :=
   inferInstanceAs (IsIso (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf (sliceRingedSite B S hS U).O)))
+
+attribute [local instance] AlgebraicGeometry.SmallEtale.isIso_objRestrictPhi
 
 /-- **The first compatibility of the two structure maps of the crossover.**  With both of them the
 identity it says that the structure sheaf of `(objScheme U)_étale` carries the counit of the
@@ -389,7 +401,7 @@ theorem objRestrictPhi_counit :
         (localizationEquivalence B S hS U).symm.inverse.op.whiskerLeft
           (objRestrictPhi B S hS U).hom := by
   ext A : 2
-  show (Stacks.SheafOfModules.Tensor.ringSheaf (objRingedSite B S hS U).O).obj.map _ = 𝟙 _ ≫ 𝟙 _
+  change (Stacks.SheafOfModules.Tensor.ringSheaf (objRingedSite B S hS U).O).obj.map _ = 𝟙 _ ≫ 𝟙 _
   rw [Category.comp_id,
     ← (Stacks.SheafOfModules.Tensor.ringSheaf (objRingedSite B S hS U).O).obj.map_id]
   congr 1
@@ -505,6 +517,8 @@ theorem isPseudoCoherentFrom_mapDerivedCategory_objRestrict
       (objRestrictFunctor B S hS U)).app F)
 
 end Crossover
+
+attribute [local instance] AlgebraicGeometry.SmallEtale.isIso_objRestrictPhi
 
 /-! ### At an open subscheme -/
 

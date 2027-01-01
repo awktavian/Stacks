@@ -114,7 +114,7 @@ def maxIdeal : Ideal (integers v) where
   smul_mem' c a ha := by
     change 0 < v ((c : K) * a)
     rw [v.map_mul]
-    exact Right.add_pos_of_nonneg_of_pos c.2 ha
+    exact Right.add_pos_of_nonneg_of_pos c.property ha
 
 /-- `a` lies in `maxIdeal v` exactly when `0 < v a`. -/
 theorem mem_maxIdeal {a : integers v} : a ∈ maxIdeal v ↔ 0 < v (a : K) := Iff.rfl
@@ -233,7 +233,7 @@ theorem bijective_quotientMap (hsq : ∀ x ∈ I, ∃ c ∈ I, ∃ y ∈ I, c * 
   · obtain ⟨b, rfl⟩ := Ideal.Quotient.mk_surjective b
     refine ⟨Ideal.Quotient.mk I b.fst, ?_⟩
     rw [Ideal.quotientMap_mk, Ideal.Quotient.eq]
-    obtain ⟨c, hc, y, hy, hcy⟩ := hsq _ b.snd.2
+    obtain ⟨c, hc, y, hy, hcy⟩ := hsq _ b.snd.property
     have : algebraMap A _ b.fst - b =
         -(algebraMap A (TrivSqZeroExt A I) c * TrivSqZeroExt.inr ⟨y, hy⟩) := by
       ext
@@ -323,7 +323,7 @@ theorem not_bijective_actionMap [IsDomain A] {g : A} (hgI : g ∈ I) (hg0 : g �
     TrivSqZeroExt.snd_one, one_smul, zero_smul, Submodule.Quotient.mk_zero] at h2
   obtain ⟨y, hy⟩ := (Submodule.Quotient.mk_eq_zero _).1 h2
   have hgy : g * (y : A) = g * 1 := by simpa using congrArg Subtype.val hy
-  exact h1 (mul_left_cancel₀ hg0 hgy ▸ y.2)
+  exact h1 (mul_left_cancel₀ hg0 hgy ▸ y.property)
 
 /-- With `I ⊆ A` idempotent and `B = A ⊕ Iε`, the `B`-module `B / gB` is not `IB`-power
 torsion, although it is supported on `V(IB)` (`support_subset_zeroLocus`), whenever `A` is a

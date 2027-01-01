@@ -91,17 +91,17 @@ theorem PrimeDivisor.exists_sieve_isUnit_baseChangeChartRatio (hNormal : IsNorma
       algebraMap ↥(Z.genericHenselianLocalRing B S hS hX hdec)
         (Z.genericTotalFractionRing B S hS hX hdec) v) :
     ∃ T : Sieve (Z.genericStalkBaseChangeChart B S hS hX hdec V),
-      T ∈ SmallEtale.topology B S hS (Z.genericStalkSpace B S hS hX hdec).1
+      T ∈ SmallEtale.topology B S hS (Z.genericStalkSpace B S hS hX hdec).obj
           (Z.genericStalkBaseChangeChart B S hS hX hdec V) ∧
-        ∀ ⦃Q : SmallEtale B S hS (Z.genericStalkSpace B S hS hX hdec).1⦄
+        ∀ ⦃Q : SmallEtale B S hS (Z.genericStalkSpace B S hS hX hdec).obj⦄
           (ι : Q ⟶ Z.genericStalkBaseChangeChart B S hS hX hdec V), T ι →
-            ∃ w : chartRing B S hS (Z.genericStalkSpace B S hS hX hdec).1
-              (Z.genericStalkSpace B S hS hX hdec).2 Q, IsUnit w ∧
+            ∃ w : chartRing B S hS (Z.genericStalkSpace B S hS hX hdec).obj
+              (Z.genericStalkSpace B S hS hX hdec).property Q, IsUnit w ∧
               Z.baseChangeChartRatio B S hS hX hdec L t V e hecompat hebij ι =
-                algebraMap (chartRing B S hS (Z.genericStalkSpace B S hS hX hdec).1
-                    (Z.genericStalkSpace B S hS hX hdec).2 Q)
-                  ((meromorphicChartSheaf B S hS (Z.genericStalkSpace B S hS hX hdec).1
-                    (Z.genericStalkSpace B S hS hX hdec).2).obj.obj (op Q)) w := by
+                algebraMap (chartRing B S hS (Z.genericStalkSpace B S hS hX hdec).obj
+                    (Z.genericStalkSpace B S hS hX hdec).property Q)
+                  ((meromorphicChartSheaf B S hS (Z.genericStalkSpace B S hS hX hdec).obj
+                    (Z.genericStalkSpace B S hS hX hdec).property).obj.obj (op Q)) w := by
   obtain ⟨a, ha, haeq⟩ := Z.exists_isUnit_genericStalkCoefficient_of_isUnit B S hS hX hdec hInt
     hN L hL hNormal t v hv hveq
   obtain ⟨T, hT, hcmp⟩ := Z.exists_sieve_genericStalkCoefficient_eq_mul_chartRatio B S hS hX hdec
@@ -110,24 +110,24 @@ theorem PrimeDivisor.exists_sieve_isUnit_baseChangeChartRatio (hNormal : IsNorma
   obtain ⟨u, hu⟩ := hcmp ι hι
   set k : Q ⟶ Z.genericStalkChart B S hS hX hdec :=
     ι ≫ chartToIdEtaleChart B S hS (Z.genericStalkBaseChangeChart B S hS hX hdec V) with hk
-  set rA : chartRing B S hS (Z.genericStalkSpace B S hS hX hdec).1
-      (Z.genericStalkSpace B S hS hX hdec).2 Q :=
-    (structurePresheaf B S hS (Z.genericStalkSpace B S hS hX hdec).1).map k.op a with hrAdef
-  have hrA : algebraMap (chartRing B S hS (Z.genericStalkSpace B S hS hX hdec).1
-        (Z.genericStalkSpace B S hS hX hdec).2 Q)
-      ((meromorphicChartSheaf B S hS (Z.genericStalkSpace B S hS hX hdec).1
-        (Z.genericStalkSpace B S hS hX hdec).2).obj.obj (op Q)) rA =
+  set rA : chartRing B S hS (Z.genericStalkSpace B S hS hX hdec).obj
+      (Z.genericStalkSpace B S hS hX hdec).property Q :=
+    (structurePresheaf B S hS (Z.genericStalkSpace B S hS hX hdec).obj).map k.op a with hrAdef
+  have hrA : algebraMap (chartRing B S hS (Z.genericStalkSpace B S hS hX hdec).obj
+        (Z.genericStalkSpace B S hS hX hdec).property Q)
+      ((meromorphicChartSheaf B S hS (Z.genericStalkSpace B S hS hX hdec).obj
+        (Z.genericStalkSpace B S hS hX hdec).property).obj.obj (op Q)) rA =
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (meromorphicRingedSite B S hS (Z.genericStalkSpace B S hS hX hdec).1
-          (Z.genericStalkSpace B S hS hX hdec).2).O).obj.map k.op).hom
+        (meromorphicRingedSite B S hS (Z.genericStalkSpace B S hS hX hdec).obj
+          (Z.genericStalkSpace B S hS hX hdec).property).O).obj.map k.op).hom
         (Z.genericStalkCoefficient B S hS hX hdec L hL t) := by
     rw [haeq, hrAdef]
     exact (meromorphicFunctionSheaf_map_algebraMap B S hS
       (Z.genericStalkSpace B S hS hX hdec) k a).symm
-  refine ⟨((u⁻¹ : (chartRing B S hS (Z.genericStalkSpace B S hS hX hdec).1
-      (Z.genericStalkSpace B S hS hX hdec).2 Q)ˣ) :
-        chartRing B S hS (Z.genericStalkSpace B S hS hX hdec).1
-          (Z.genericStalkSpace B S hS hX hdec).2 Q) * rA,
+  refine ⟨((u⁻¹ : (chartRing B S hS (Z.genericStalkSpace B S hS hX hdec).obj
+      (Z.genericStalkSpace B S hS hX hdec).property Q)ˣ) :
+        chartRing B S hS (Z.genericStalkSpace B S hS hX hdec).obj
+          (Z.genericStalkSpace B S hS hX hdec).property Q) * rA,
     u⁻¹.isUnit.mul (ha.map _), ?_⟩
   rw [map_mul, hrA, hu, ← mul_assoc, ← map_mul, Units.inv_mul, map_one, one_mul]
 
@@ -149,7 +149,8 @@ theorem PrimeDivisor.flat_genericStalkBaseChangeDiagram_g (V : SmallEtale B S hS
     AlgebraicGeometry.Flat ((BigFppfOver.toScheme B S hS).map
       (Z.genericStalkBaseChangeDiagram B S hS hX hdec V).g) := by
   set d := Z.genericStalkBaseChangeDiagram B S hS hX hdec V with hd
-  exact Z.isFlat_genericStalkMorphism B S hS hX hdec d.U.1.left d.V.1.left d.U.1.hom d.V.1.hom
+  exact Z.isFlat_genericStalkMorphism B S hS hX hdec d.U.obj.left d.V.obj.left d.U.obj.hom
+    d.V.obj.hom
     d.g d.U.property d.V.property d.comm.symm
 
 /-- **The base change of a chart of `X` has a point over a *prescribed* point of that chart above
@@ -211,11 +212,11 @@ what lets two maps out of those meromorphic functions be compared on regular fun
 two hypotheses of Stacks 0EN6 hold of `Spec(𝒪_{U, u})` because its ring is reduced and
 Noetherian. -/
 theorem PrimeDivisor.isFractionRing_genericStalkChartMeromorphic
-    (W : SmallEtale B S hS (Z.genericStalkSpace B S hS hX hdec).1)
-    (hW : IsAffine (smallEtaleScheme B S hS (Z.genericStalkSpace B S hS hX hdec).1 W)) :
-    IsFractionRing ((structurePresheaf B S hS (Z.genericStalkSpace B S hS hX hdec).1).obj (op W))
-      ((meromorphicFunctionSheaf B S hS (Z.genericStalkSpace B S hS hX hdec).1
-        (Z.genericStalkSpace B S hS hX hdec).2).obj.obj (op W)) :=
+    (W : SmallEtale B S hS (Z.genericStalkSpace B S hS hX hdec).obj)
+    (hW : IsAffine (smallEtaleScheme B S hS (Z.genericStalkSpace B S hS hX hdec).obj W)) :
+    IsFractionRing ((structurePresheaf B S hS (Z.genericStalkSpace B S hS hX hdec).obj).obj (op W))
+      ((meromorphicFunctionSheaf B S hS (Z.genericStalkSpace B S hS hX hdec).obj
+        (Z.genericStalkSpace B S hS hX hdec).property).obj.obj (op W)) :=
   isFractionRing_meromorphicFunctionSheaf_obj B S hS (Z.genericStalkSpace B S hS hX hdec)
     (Z.localRingDimension_eq_zero_of_mem_weaklyAssociated_genericStalkSpace B S hS hX hdec hInt)
     (Z.hasLocallyFiniteIrreducibleComponents_genericStalkSpace B S hS hX hdec hN) W hW

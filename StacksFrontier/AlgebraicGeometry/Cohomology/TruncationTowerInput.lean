@@ -127,20 +127,20 @@ of them rather than choosing some is what makes `affineZeroHypercover_sieve₀_m
 cofinality statement choice-free. -/
 def affineZeroHypercover (U : X.Opens) : PreZeroHypercover.{u} U where
   I₀ := { V : X.Opens // IsAffineOpen V ∧ V ≤ U }
-  X V := V.1
-  f V := homOfLE V.2.2
+  X V := V.val
+  f V := homOfLE V.property.2
 
 /-- The member of `affineZeroHypercover U` indexed by an affine open `V ≤ U` is `V` itself. -/
 @[simp]
 theorem affineZeroHypercover_X (U : X.Opens) (i : (X.affineZeroHypercover U).I₀) :
-    (X.affineZeroHypercover U).X i = i.1 :=
+    (X.affineZeroHypercover U).X i = i.val :=
   rfl
 
 /-- Every member of `affineZeroHypercover U` is an affine open. -/
 theorem isAffineOpen_affineZeroHypercover_X (U : X.Opens)
     (i : (X.affineZeroHypercover U).I₀) :
     IsAffineOpen ((X.affineZeroHypercover U).X i) :=
-  i.2.1
+  i.property.1
 
 /-- Every point of an open `U` of a scheme lies in an affine open contained in `U`. -/
 private theorem exists_isAffineOpen_mem_le (U : X.Opens) {x : X} (hx : x ∈ U) :
@@ -177,14 +177,14 @@ contained in it. The index type is the sigma type of pairs `(i, W)` with `W` aff
 `W ≤ 𝒰.X i`. -/
 def affineRefinement {V : X.Opens} (𝒰 : PreZeroHypercover.{u} V) : PreZeroHypercover.{u} V where
   I₀ := Σ i : 𝒰.I₀, { W : X.Opens // IsAffineOpen W ∧ W ≤ 𝒰.X i }
-  X p := p.2.1
-  f p := homOfLE (p.2.2.2.trans (leOfHom (𝒰.f p.1)))
+  X p := p.2.val
+  f p := homOfLE (p.2.property.2.trans (leOfHom (𝒰.f p.1)))
 
 /-- The affine refinement refines the family it was built from. -/
 def affineRefinementHom {V : X.Opens} (𝒰 : PreZeroHypercover.{u} V) :
     (X.affineRefinement 𝒰).Hom 𝒰 where
   s₀ p := p.1
-  h₀ p := homOfLE p.2.2.2
+  h₀ p := homOfLE p.2.property.2
 
 /-- **The affine coverings of an open of a scheme are cofinal under refinement.** Every covering
 family of `V` is refined by one whose members are affine opens. Together with
@@ -193,7 +193,7 @@ makes `fun _ _ ↦ X.affineCoverings _` a `Stacks.Cohomology.CofinalCoveringSyst
 theorem exists_mem_affineCoverings_nonempty_hom {V : X.Opens} (𝒰 : PreZeroHypercover.{u} V)
     (h𝒰 : 𝒰.sieve₀ ∈ Opens.grothendieckTopology (↥X) V) :
     ∃ 𝒱 ∈ X.affineCoverings V, Nonempty (𝒱.Hom 𝒰) := by
-  refine ⟨X.affineRefinement 𝒰, ⟨?_, fun p => p.2.2.1⟩, ⟨X.affineRefinementHom 𝒰⟩⟩
+  refine ⟨X.affineRefinement 𝒰, ⟨?_, fun p => p.2.property.1⟩, ⟨X.affineRefinementHom 𝒰⟩⟩
   intro x hx
   obtain ⟨W, g, hg, hxW⟩ := h𝒰 x hx
   obtain ⟨i, a, rfl⟩ := (Sieve.mem_ofArrows_iff _ _ _).1 hg

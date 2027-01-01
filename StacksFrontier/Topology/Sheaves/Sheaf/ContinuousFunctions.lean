@@ -69,7 +69,7 @@ inclusion `V ↪ U`, which is an `ℝ`-algebra homomorphism via
 def presheafC0 (X : TopCat.{0}) : TopCat.Presheaf (CommAlgCat.{0} ℝ) X where
   obj U := CommAlgCat.of ℝ C((unop U : Opens X), ℝ)
   map {U V} i := CommAlgCat.ofHom (ContinuousMap.compRightAlgHom ℝ ℝ
-    ⟨fun x => ⟨x.1, i.unop.le x.2⟩, by fun_prop⟩)
+    ⟨fun x => ⟨x.val, i.unop.le x.property⟩, by fun_prop⟩)
   map_id U := by ext f x; rfl
   map_comp {U V W} f g := by ext h x; rfl
 

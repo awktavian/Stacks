@@ -102,7 +102,7 @@ def rationalCycleCoeff (k : ℤ) (x : X) : ℚ ⊗[ℤ] CycleGroup C f k →ₗ[
 /-- The coefficient at `x` of `q ⊗ c` is `q` times the coefficient of `c` at `x`. -/
 @[simp]
 theorem rationalCycleCoeff_tmul (k : ℤ) (x : X) (q : ℚ) (c : CycleGroup C f k) :
-    rationalCycleCoeff C f k x (q ⊗ₜ[ℤ] c) = q * (c.1 x : ℚ) := by
+    rationalCycleCoeff C f k x (q ⊗ₜ[ℤ] c) = q * (c.val x : ℚ) := by
   simp [rationalCycleCoeff, LinearMap.liftBaseChange_tmul]
 
 /-- A rational `k`-cycle has coefficient zero at the points of relative dimension other than
@@ -110,13 +110,12 @@ theorem rationalCycleCoeff_tmul (k : ℤ) (x : X) (q : ℚ) (c : CycleGroup C f 
 theorem rationalCycleCoeff_eq_zero_of_relativeDimension_ne {k : ℤ} {x : X}
     (hx : relativeDimension C.dimensionFunction f x ≠ k) (y : ℚ ⊗[ℤ] CycleGroup C f k) :
     rationalCycleCoeff C f k x y = 0 := by
-  induction y using TensorProduct.induction_on with
-  | zero => exact map_zero _
+  induction y using TensorProduct.inductionOn with
   | tmul q c =>
     rw [rationalCycleCoeff_tmul]
-    by_cases hc : c.1 x = 0
+    by_cases hc : c.val x = 0
     · rw [hc, Int.cast_zero, mul_zero]
-    · exact absurd ((mem_cyclesOfDimension_iff_forall_point C f k c.1).1 c.2 x hc) hx
+    · exact absurd ((mem_cyclesOfDimension_iff_forall_point C f k c.val).1 c.property x hc) hx
   | add y z hy hz => rw [map_add, hy, hz, add_zero]
 
 /-- **A rational cycle is determined by its coefficients.** An element of `Z_k(X) ⊗ 𝐐` all of
@@ -132,12 +131,13 @@ theorem eq_zero_of_forall_rationalCycleCoeff_eq_zero {k : ℤ} {y : ℚ ⊗[ℤ]
     refine Subtype.ext (Function.locallyFinsuppWithin.ext fun x => ?_)
     have hx := congrArg (rationalCycleCoeff C f k x) hs
     rw [map_zsmul, h x, smul_zero] at hx
-    have hx' : (1 : ℚ) * (c.1 x : ℚ) = 0 :=
+    have hx' : (1 : ℚ) * (c.val x : ℚ) = 0 :=
       (rationalCycleCoeff_tmul C f k x 1 c).symm.trans hx.symm
-    exact_mod_cast (one_mul (c.1 x : ℚ)).symm.trans hx'
+    exact_mod_cast (one_mul (c.val x : ℚ)).symm.trans hx'
   have hs' : ((s : ℤ) : ℚ) • IsLocalizedModule.mk' g c s = 0 := by
     rw [Int.cast_smul_eq_zsmul, hs, hc, map_zero]
-  exact (smul_eq_zero.1 hs').resolve_left (by exact_mod_cast nonZeroDivisors.coe_ne_zero s)
+  exact (IsUnit.smul_eq_zero (isUnit_iff_ne_zero.mpr
+    (by exact_mod_cast nonZeroDivisors.coe_ne_zero s))).1 hs'
 
 variable [IsLocallyNoetherian X]
 
@@ -155,11 +155,8 @@ theorem rationalCycleCoeff_supportedCoherentKZeroRatCycle_eq_zero_of_notMem {Z :
         exact sheafMultiplicity_eq_zero_of_notMem_supp _ fun h => hx (A.property h)
       · by_contra hne
         exact hk ((mem_cyclesOfDimension_iff_forall_point C f k _).1
-          (supportedCoherentKZeroCycle C f Z k hZ (KZero.mk _ A)).2 x hne)
-  induction y using TensorProduct.induction_on with
-  | zero =>
-    exact (congrArg (rationalCycleCoeff C f k x)
-      (map_zero (supportedCoherentKZeroRatCycle C f Z k hZ))).trans (map_zero _)
+          (supportedCoherentKZeroCycle C f Z k hZ (KZero.mk _ A)).property x hne)
+  induction y using TensorProduct.inductionOn with
   | tmul q a =>
     rw [supportedCoherentKZeroRatCycle_tmul, rationalCycleCoeff_tmul]
     have := DFunLike.congr_fun h a
@@ -184,11 +181,11 @@ private theorem exists_finite_subset_forall_exists_specializes {T : Type*} [Topo
     [NoetherianSpace T] [QuasiSober T] {Z : Set T} (hZ : IsClosed Z) :
     ∃ G : Set T, G.Finite ∧ G ⊆ Z ∧ ∀ ξ ∈ Z, ∃ g ∈ G, g ⤳ ξ := by
   obtain ⟨S, hSf, hSc, hSi, hSU⟩ := NoetherianSpace.exists_finite_set_isClosed_irreducible hZ
-  choose g hg using fun t : S => QuasiSober.sober (hSi t t.2) (hSc t t.2)
+  choose g hg using fun t : S => QuasiSober.sober (hSi t t.property) (hSc t t.property)
   have := hSf.to_subtype
   refine ⟨Set.range g, Set.finite_range g, ?_, fun ξ hξ => ?_⟩
   · rintro _ ⟨t, rfl⟩
-    exact hSU ▸ Set.mem_sUnion_of_mem (hg t).mem t.2
+    exact hSU ▸ Set.mem_sUnion_of_mem (hg t).mem t.property
   · obtain ⟨t, ht, hξt⟩ : ξ ∈ ⋃₀ S := hSU ▸ hξ
     exact ⟨g ⟨t, ht⟩, ⟨_, rfl⟩, (hg ⟨t, ht⟩).specializes hξt⟩
 
@@ -278,7 +275,7 @@ theorem exists_multiset_lt_aeval_mem_range_of_pointwiseWeightOperator {ℓ : ℚ
           (s.map fun n => Polynomial.X - Polynomial.C (ℓ ^ n)).prod x ∈
         LinearMap.range ((supportedCoherentKZeroRat X).map (homOfLE h.le)).hom := by
   obtain ⟨z₁, hz₁⟩ : (Z : Set X).Nonempty :=
-    Set.nonempty_iff_ne_empty.2 fun h => hZ (Closeds.ext h)
+    Set.ne_empty_iff_nonempty.1 fun h => hZ (Closeds.ext h)
   obtain ⟨hi, hhi⟩ := exists_relativeDimension_le C f
   obtain ⟨k, ⟨z₀, hz₀, rfl⟩, hk⟩ := Int.exists_greatest_of_bdd
     (P := fun k : ℤ => ∃ z ∈ Z, relativeDimension C.dimensionFunction f z = k)

@@ -100,7 +100,7 @@ def baseChangeDiagonalOpen : DiagonalOpen f' :=
 def baseChangeW : (baseChangeDiagonalOpen hpb D).W ⟶ D.W :=
   IsOpenImmersion.lift D.ι ((baseChangeDiagonalOpen hpb D).ι ≫ pullbackMapOfIsPullback hpb) (by
     rintro _ ⟨x, rfl⟩
-    obtain ⟨y, hy⟩ := x.2
+    obtain ⟨y, hy⟩ := x.property
     exact ⟨y, hy⟩)
 
 /-- `baseChangeW` followed by the inclusion of `W` is `g' × g'` on `baseChangeDiagonalOpen`. -/
@@ -250,7 +250,7 @@ theorem isRelativeDualizingComplex_shape_of_syntomicOfRelativeDimension_one {X S
     (∀ j : ℤ, j ≠ -1 → IsZero ((DerivedCategory.homologyFunctor X.Modules j).obj K)) ∧
       AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u}
         ((DerivedCategory.homologyFunctor X.Modules (-1)).obj K) 1 ∧
-      AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
+      AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
         ((DerivedCategory.homologyFunctor X.Modules (-1)).obj K) ∧
       Nonempty (K ≅ (DerivedCategory.singleFunctor X.Modules (-1)).obj
         ((DerivedCategory.homologyFunctor X.Modules (-1)).obj K)) := by
@@ -281,7 +281,7 @@ theorem isRelativeDualizingComplex_shape_of_isAtWorstNodal {X S : Scheme.{u}}
     (∀ j : ℤ, j ≠ -1 → IsZero ((DerivedCategory.homologyFunctor X.Modules j).obj K)) ∧
       AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u}
         ((DerivedCategory.homologyFunctor X.Modules (-1)).obj K) 1 ∧
-      AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
+      AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
         ((DerivedCategory.homologyFunctor X.Modules (-1)).obj K) ∧
       Nonempty (K ≅ (DerivedCategory.singleFunctor X.Modules (-1)).obj
         ((DerivedCategory.homologyFunctor X.Modules (-1)).obj K)) :=

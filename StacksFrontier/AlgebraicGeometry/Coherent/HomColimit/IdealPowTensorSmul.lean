@@ -173,11 +173,11 @@ public theorem exists_mem_idealPowerMultiple_idealPowTensor (I : X.IdealSheafDat
         (idealPowerMultiple I n G).toSubmodule.obj (op V) := by
   obtain ⟨V, hV, hpV, m, a, b, heq⟩ :=
     exists_affineOpen_sum_toTensorSheafSection (idealPow I n) G W t p hp
-  refine ⟨V.1, hV, hpV, ?_⟩
-  refine Eq.subst (motive := fun z ↦ z ∈ (idealPowerMultiple I n G).toSubmodule.obj (op V.1))
-    ((congrArg (ConcreteCategory.hom ((idealPowTensorToModule I n G).app V.1)) heq).trans
-      (idealPowTensorToModule_app_sum I n G V.1 a b (fun j ↦ (a j).1) fun _ ↦ rfl)).symm ?_
-  exact Submodule.sum_mem _ fun j _ ↦ smul_mem_idealPowerMultiple I n G _ (a j).2 (b j)
+  refine ⟨V.val, hV, hpV, ?_⟩
+  refine Eq.subst (motive := fun z ↦ z ∈ (idealPowerMultiple I n G).toSubmodule.obj (op V.val))
+    ((congrArg (ConcreteCategory.hom ((idealPowTensorToModule I n G).app V.val)) heq).trans
+      (idealPowTensorToModule_app_sum I n G V.val a b (fun j ↦ (a j).val) fun _ ↦ rfl)).symm ?_
+  exact Submodule.sum_mem _ fun j _ ↦ smul_mem_idealPowerMultiple I n G _ (a j).property (b j)
 
 /-- **The morphism `Iⁿ ⊗_{𝒪_X} G ⟶ Iⁿ G`**, the factorization of multiplication of sections
 through the subsheaf `Iⁿ G` of `G`. -/
@@ -198,7 +198,7 @@ public theorem idealPowTensorToSmul_ι (I : X.IdealSheafData) (n : ℕ) (G : X.M
 `G` it is the product of the two factors. -/
 public theorem val_idealPowTensorToSmul_app (I : X.IdealSheafData) (n : ℕ) (G : X.Modules)
     (V : X.Opens) (z : Γ(tensorModules (idealPow I n) G, V)) :
-    (((idealPowTensorToSmul I n G).app V z).1 : Γ(G, V)) =
+    (((idealPowTensorToSmul I n G).app V z).val : Γ(G, V)) =
       (idealPowTensorToModule I n G).app V z := rfl
 
 /-! ### The morphism is an epimorphism -/
@@ -206,10 +206,10 @@ public theorem val_idealPowTensorToSmul_app (I : X.IdealSheafData) (n : ℕ) (G 
 /-- **A section of `Iⁿ G` over an affine open is a finite sum `∑ aⱼ gⱼ` with `aⱼ ∈ I(V)ⁿ`.**
 For a quasi-coherent `G` the sections of `Iⁿ G` over an affine open `V` are `I(V)ⁿ Γ(G, V)`. -/
 public theorem exists_sum_smul_of_mem_idealPowerMultiple (I : X.IdealSheafData) (n : ℕ)
-    (G : X.Modules) [G.IsQuasicoherent] (V : X.affineOpens) {x : Γ(G, V.1)}
-    (hx : x ∈ (idealPowerMultiple I n G).toSubmodule.obj (op V.1)) :
-    ∃ (m : ℕ) (a : Fin m → Γ(X, V.1)) (g : Fin m → Γ(G, V.1)),
-      (∀ j, a j ∈ (I.ideal V ^ n : Ideal Γ(X, V.1))) ∧ x = ∑ j, a j • g j :=
+    (G : X.Modules) [G.IsQuasicoherent] (V : X.affineOpens) {x : Γ(G, V.val)}
+    (hx : x ∈ (idealPowerMultiple I n G).toSubmodule.obj (op V.val)) :
+    ∃ (m : ℕ) (a : Fin m → Γ(X, V.val)) (g : Fin m → Γ(G, V.val)),
+      (∀ j, a j ∈ (I.ideal V ^ n : Ideal Γ(X, V.val))) ∧ x = ∑ j, a j • g j :=
   Submodule.exists_sum_smul_of_mem_smul ((idealPowerMultiple_obj_affineOpen I n G V).le hx)
 
 /-- **The morphism `Iⁿ ⊗_{𝒪_X} G ⟶ Iⁿ G` is an epimorphism**, for `G` quasi-coherent.  Every
@@ -223,7 +223,7 @@ public theorem epi_idealPowTensorToSmul (I : X.IdealSheafData) (n : ℕ) (G : X.
       X.isBasis_affineOpens.exists_subset_of_mem_open (show p ∈ (W : Set X) from hp) W.isOpen
     obtain ⟨m, a, g, ha, hsum⟩ :=
       exists_sum_smul_of_mem_idealPowerMultiple I n G ⟨V, hVaff⟩
-        ((idealPowSmul I n G).val.map (homOfLE hVW).op t).2
+        ((idealPowSmul I n G).val.map (homOfLE hVW).op t).property
     refine ⟨V, hVW, hpV, ∑ j, Stacks.SheafOfModules.TensorStalkRingedSpace.toTensorSheafSection
     X.toRingedSpace
       (idealPow I n) G (op V)
@@ -258,9 +258,9 @@ public theorem smul_toTensorSheafSection (A G : X.Modules) (V : X.Opens) (r : Γ
           (op V) (a ⊗ₜ[X.presheaf.obj (op V)] b))
       = Stacks.SheafOfModules.TensorStalkRingedSpace.toTensorSheafSection X.toRingedSpace A G (op V)
           ((r • a) ⊗ₜ[X.presheaf.obj (op V)] b) :=
-  (map_smul ((Stacks.SheafOfModules.TensorStalkRingedSpace.sheafifyUnit X.toRingedSpace
-      ((PresheafOfModules.tensorObj (O := (X.toRingedSpace).presheaf) (A.val) (G.val)))).app
-      (op V)).hom r
+  (LinearMap.map_smul (((Stacks.SheafOfModules.Tensor.sheafificationAdjunction
+      (⟨X.presheaf, X.IsSheaf⟩ : Sheaf (Opens.grothendieckTopology X) CommRingCat.{u})).unit.app
+      (PresheafOfModules.tensorObj (O := X.presheaf) A.val G.val)).app (op V)).hom r
       (a ⊗ₜ[X.presheaf.obj (op V)] b)).symm.trans
     (congrArg (Stacks.SheafOfModules.TensorStalkRingedSpace.toTensorSheafSection X.toRingedSpace A G
     (op V))
@@ -310,39 +310,39 @@ public theorem smul_eq_zero_of_idealPowTensorToModule_eq_zero (I : X.IdealSheafD
   refine eq_zero_of_locally_zero _ fun p hp ↦ ?_
   obtain ⟨W, hWV, hpW, m, x, b, heq⟩ :=
     exists_affineOpen_sum_toTensorSheafSection (idealPow I n) G V t p hp
-  refine ⟨W.1, hWV, hpW, ?_⟩
-  obtain ⟨s, hs⟩ : ∃ s : Fin m → Γ(X, W.1),
-      ∀ j, (idealPowInclusion I n).app W.1 (x j) = s j :=
-    ⟨fun j ↦ (idealPowInclusion I n).app W.1 (x j), fun _ ↦ rfl⟩
-  obtain ⟨aW, haW⟩ : ∃ aW : Γ(idealPow I n, W.1),
-      (idealPowInclusion I n).app W.1 aW = X.presheaf.map (homOfLE hWV).op a :=
+  refine ⟨W.val, hWV, hpW, ?_⟩
+  obtain ⟨s, hs⟩ : ∃ s : Fin m → Γ(X, W.val),
+      ∀ j, (idealPowInclusion I n).app W.val (x j) = s j :=
+    ⟨fun j ↦ (idealPowInclusion I n).app W.val (x j), fun _ ↦ rfl⟩
+  obtain ⟨aW, haW⟩ : ∃ aW : Γ(idealPow I n, W.val),
+      (idealPowInclusion I n).app W.val aW = X.presheaf.map (homOfLE hWV).op a :=
     ⟨⟨X.presheaf.map (homOfLE hWV).op a,
       (idealPowerMultiple I n (structureModule X)).toSubmodule.map_mem (homOfLE hWV).op ha⟩,
       rfl⟩
-  have h1 : (idealPowTensorToModule I n G).app W.1
+  have h1 : (idealPowTensorToModule I n G).app W.val
       ((tensorModules (idealPow I n) G).presheaf.map (homOfLE hWV).op t) = 0 := by
     rw [← app_naturality (idealPowTensorToModule I n G) hWV t, ht, map_zero]
-  have hzero : ∑ j, s j • b j = (0 : Γ(G, W.1)) := by
-    refine (idealPowTensorToModule_app_sum I n G W.1 x b s hs).symm.trans ?_
-    exact (congrArg (ConcreteCategory.hom ((idealPowTensorToModule I n G).app W.1))
+  have hzero : ∑ j, s j • b j = (0 : Γ(G, W.val)) := by
+    refine (idealPowTensorToModule_app_sum I n G W.val x b s hs).symm.trans ?_
+    exact (congrArg (ConcreteCategory.hom ((idealPowTensorToModule I n G).app W.val))
       heq.symm).trans h1
   refine (Scheme.Modules.map_smul _ _ _ _).trans ?_
-  refine (congrArg (fun u : Γ(tensorModules (idealPow I n) G, W.1) ↦
+  refine (congrArg (fun u : Γ(tensorModules (idealPow I n) G, W.val) ↦
     X.presheaf.map (homOfLE hWV).op a • u) heq).trans ?_
-  refine (map_sum (((tensorModules (idealPow I n) G).smul (U := W.1)
-    (X.presheaf.map (homOfLE hWV).op a)).hom) _ Finset.univ).trans ?_
+  refine (map_sum (((tensorModules (idealPow I n) G).smul (U := W.val)
+    (X.presheaf.map (homOfLE hWV).op a)).asHom.hom) _ Finset.univ).trans ?_
   refine (Finset.sum_congr rfl fun j _ ↦
     smul_toTensorSheafSection_idealPow I n G aW haW (x j) (hs j) (b j)).trans ?_
-  refine (map_sum ((Stacks.SheafOfModules.TensorStalkRingedSpace.sheafifyUnit X.toRingedSpace
-      ((PresheafOfModules.tensorObj (O := (X.toRingedSpace).presheaf) ((idealPow I
-      n).val) (G.val)))).app
-        (op W.1)).hom _ Finset.univ).symm.trans ?_
+  refine (map_sum (((Stacks.SheafOfModules.Tensor.sheafificationAdjunction
+      (⟨X.presheaf, X.IsSheaf⟩ : Sheaf (Opens.grothendieckTopology X) CommRingCat.{u})).unit.app
+      (PresheafOfModules.tensorObj (O := X.presheaf) (idealPow I n).val G.val)).app
+        (op W.val)).hom _ Finset.univ).symm.trans ?_
   refine (congrArg (Stacks.SheafOfModules.TensorStalkRingedSpace.toTensorSheafSection
   X.toRingedSpace (idealPow I n) G
-    (op W.1)) (TensorProduct.tmul_sum _ _ _).symm).trans ?_
+    (op W.val)) (TensorProduct.tmul_sum _ _ _).symm).trans ?_
   refine (congrArg (Stacks.SheafOfModules.TensorStalkRingedSpace.toTensorSheafSection
   X.toRingedSpace (idealPow I n) G
-    (op W.1)) ((congrArg (fun v : Γ(G, W.1) ↦ aW ⊗ₜ[X.presheaf.obj (op W.1)] v) hzero).trans
+    (op W.val)) ((congrArg (fun v : Γ(G, W.val) ↦ aW ⊗ₜ[X.presheaf.obj (op W.val)] v) hzero).trans
       (TensorProduct.tmul_zero _ aW))).trans ?_
   exact map_zero _
 
@@ -358,7 +358,7 @@ public theorem smul_eq_zero_of_idealPowTensorToSmul_eq_zero (I : X.IdealSheafDat
     a • t = 0 := by
   refine smul_eq_zero_of_idealPowTensorToModule_eq_zero I n G ha ?_
   refine (val_idealPowTensorToSmul_app I n G V t).symm.trans ?_
-  exact congrArg (fun u : Γ(idealPowSmul I n G, V) ↦ (u.1 : Γ(G, V))) ht
+  exact congrArg (fun u : Γ(idealPowSmul I n G, V) ↦ (u.val : Γ(G, V))) ht
 
 end Stacks.AlgebraicGeometry.IdealPowerColimit
 

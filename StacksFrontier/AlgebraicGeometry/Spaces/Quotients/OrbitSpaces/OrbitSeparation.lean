@@ -68,7 +68,7 @@ pre-relation between points over an algebraically closed field. -/
 abbrev IsSetTheoreticallyInvariant (j : PreRelation R U) (φ : U.left ⟶ X) : Prop :=
   ∀ (p : GeometricPoint B S hS Z)
     (x y : TestPoint (p.val.siteObject B S hS Z) (yonedaEquiv.symm p.val.value) U),
-    j.Rel (yonedaEquiv.symm p.val.value) x y → x.1 ≫ φ = y.1 ≫ φ
+    j.Rel (yonedaEquiv.symm p.val.value) x y → x.val ≫ φ = y.val ≫ φ
 
 /-- A morphism out of `U` *separates the orbits* of a pre-relation
 when it is set-theoretically invariant and two points over an algebraically closed field with
@@ -78,7 +78,7 @@ abbrev SeparatesOrbits (j : PreRelation R U) (φ : U.left ⟶ X) : Prop :=
   IsSetTheoreticallyInvariant j φ ∧
     ∀ (p : GeometricPoint B S hS Z)
       (x y : TestPoint (p.val.siteObject B S hS Z) (yonedaEquiv.symm p.val.value) U),
-      x.1 ≫ φ = y.1 ≫ φ → y ∈ j.orbit p x
+      x.val ≫ φ = y.val ≫ φ → y ∈ j.orbit p x
 
 /-- A morphism which is invariant under a pre-relation is set-theoretically invariant. -/
 @[stacks 048X]
@@ -87,7 +87,7 @@ theorem isSetTheoreticallyInvariant_of_isInvariant (j : PreRelation R U) (φ : U
     IsSetTheoreticallyInvariant j φ := by
   rintro p x y ⟨r, hrx, hry⟩
   simpa only [← Category.assoc, hrx, hry] using
-    congrArg (fun f : R.left ⟶ X ↦ r.1 ≫ f) hφ
+    congrArg (fun f : R.left ⟶ X ↦ r.val ≫ f) hφ
 
 /-- A morphism out of `U` is an *orbit space* for a pre-relation when it is
 invariant under the pre-relation, separates its orbits, and is surjective on points. -/

@@ -356,7 +356,7 @@ public theorem phAssociatedFppfTopology_le_phTopology (B : BigPHSite.{u}) :
 an object of the slice over `X` is a ph covering sieve there; this is what makes the identity
 functor continuous. -/
 public theorem bigFppfOverTopology_le_bigPHOverTopology (B : BigPHSite.{u}) (X : B.Schemes) :
-    BigFppfOver.topology (phAssociatedBigFppfSite B) X.1 X.2 ≤ B.topology.over X :=
+    BigFppfOver.topology (phAssociatedBigFppfSite B) X.obj X.property ≤ B.topology.over X :=
   GrothendieckTopology.over_le_over_of_le (phAssociatedFppfTopology_le_phTopology B) X
 
 /-! ### The comparison `ε` -/
@@ -367,7 +367,7 @@ underlying `ε : (Sch/S)_ph ⟶ (Sch/S)_fppf`, is continuous — restriction alo
 sheaves to fppf sheaves. -/
 public theorem phToFppf_isContinuous (B : BigPHSite.{u}) (X : B.Schemes) :
     (𝟭 (Over X)).IsContinuous
-      (BigFppfOver.topology (phAssociatedBigFppfSite B) X.1 X.2)
+      (BigFppfOver.topology (phAssociatedBigFppfSite B) X.obj X.property)
       (B.topology.over X) :=
   Functor.isContinuous_id_of_le _ _ (bigFppfOverTopology_le_bigPHOverTopology B X)
 
@@ -382,10 +382,10 @@ Stacks 0DBU asserts are the two identifications below, which carry the attribute
 public def phToBigFppfMorphism (B : BigPHSite.{u}) (X : B.Schemes) :
     MorphismOfTopoi
       (Sheaf (B.topology.over X) (Type (u + 1)))
-      (Sheaf (BigFppfOver.topology (phAssociatedBigFppfSite B) X.1 X.2) (Type (u + 1))) :=
+      (Sheaf (BigFppfOver.topology (phAssociatedBigFppfSite B) X.obj X.property) (Type (u + 1))) :=
   haveI := phToFppf_isContinuous B X
   changeOfTopologyMorphism (Over X)
-    (BigFppfOver.topology (phAssociatedBigFppfSite B) X.1 X.2) (B.topology.over X)
+    (BigFppfOver.topology (phAssociatedBigFppfSite B) X.obj X.property) (B.topology.over X)
 
 /-- **The exactness condition of Stacks 00X1 for `ε`**: the inverse image of `ε` is left exact.
 Since the inverse image is the functor on sheaves of sets induced by the identity functor of the
@@ -406,9 +406,9 @@ sheaves of sets is left exact.  So it is a morphism of sites `(Sch/S)_ph ⟶ (Sc
   underlying categories"]
 public theorem phToFppf_isMorphismOfSites (B : BigPHSite.{u}) (X : B.Schemes) :
     IsMorphismOfSites.{u + 1} (𝟭 (Over X))
-      (BigFppfOver.topology (phAssociatedBigFppfSite B) X.1 X.2) (B.topology.over X) :=
+      (BigFppfOver.topology (phAssociatedBigFppfSite B) X.obj X.property) (B.topology.over X) :=
   changeOfTopology_isMorphismOfSites (Over X)
-    (BigFppfOver.topology (phAssociatedBigFppfSite B) X.1 X.2) (B.topology.over X)
+    (BigFppfOver.topology (phAssociatedBigFppfSite B) X.obj X.property) (B.topology.over X)
     (bigFppfOverTopology_le_bigPHOverTopology B X)
 
 /-- **Stacks 0DBU: `ε_*` is the identity on underlying presheaves.** Forming the direct image of
@@ -419,12 +419,12 @@ category.  The two sides are equal, not merely isomorphic. -/
 public theorem phToBigFppf_pushforward_comp_sheafToPresheaf (B : BigPHSite.{u})
     (X : B.Schemes) :
     (phToBigFppfMorphism B X).pushforward ⋙
-        sheafToPresheaf (BigFppfOver.topology (phAssociatedBigFppfSite B) X.1 X.2)
+        sheafToPresheaf (BigFppfOver.topology (phAssociatedBigFppfSite B) X.obj X.property)
           (Type (u + 1)) =
       sheafToPresheaf (B.topology.over X) (Type (u + 1)) :=
   have := phToFppf_isContinuous B X
   changeOfTopologyMorphism_pushforward_comp_sheafToPresheaf (Over X)
-    (BigFppfOver.topology (phAssociatedBigFppfSite B) X.1 X.2) (B.topology.over X)
+    (BigFppfOver.topology (phAssociatedBigFppfSite B) X.obj X.property) (B.topology.over X)
 
 /-- **Stacks 0DBU: `ε⁻¹` associates to an fppf sheaf its ph sheafification.** The inverse image
 is the functor on sheaves of sets induced by the identity functor of the common slice, and the
@@ -438,12 +438,12 @@ induced functor as a left Kan extension followed by sheafification. -/
 @[stacks 0DBU "the inverse image is the ph sheafification of an fppf sheaf"]
 public def phToBigFppf_inverseImageIso (B : BigPHSite.{u}) (X : B.Schemes) :
     (phToBigFppfMorphism B X).inverseImage ≅
-      sheafToPresheaf (BigFppfOver.topology (phAssociatedBigFppfSite B) X.1 X.2)
+      sheafToPresheaf (BigFppfOver.topology (phAssociatedBigFppfSite B) X.obj X.property)
           (Type (u + 1)) ⋙
         presheafToSheaf (B.topology.over X) (Type (u + 1)) :=
   haveI := phToFppf_isContinuous B X
   changeOfTopologyMorphism_inverseImageIso (Over X)
-    (BigFppfOver.topology (phAssociatedBigFppfSite B) X.1 X.2) (B.topology.over X)
+    (BigFppfOver.topology (phAssociatedBigFppfSite B) X.obj X.property) (B.topology.over X)
 
 /-! ### The comparisons with the coarser topologies, by composition
 
@@ -474,11 +474,11 @@ corresponding change-of-topology morphism with `ε` compares the ph topology wit
 the composition of Stacks 03CC, taken on morphisms of topoi. -/
 public def phToCoarserMorphism (B : BigPHSite.{u}) (X : B.Schemes)
     (J : GrothendieckTopology (Over X))
-    (hJ : J ≤ BigFppfOver.topology (phAssociatedBigFppfSite B) X.1 X.2) :
+    (hJ : J ≤ BigFppfOver.topology (phAssociatedBigFppfSite B) X.obj X.property) :
     MorphismOfTopoi (Sheaf (B.topology.over X) (Type (u + 1))) (Sheaf J (Type (u + 1))) :=
   haveI := Functor.isContinuous_id_of_le J _ hJ
   (changeOfTopologyMorphism (Over X) J
-      (BigFppfOver.topology (phAssociatedBigFppfSite B) X.1 X.2)).comp
+      (BigFppfOver.topology (phAssociatedBigFppfSite B) X.obj X.property)).comp
     (phToBigFppfMorphism B X)
 
 /-- **A composite comparison is again the identity on underlying presheaves.** The direct image
@@ -491,7 +491,7 @@ this says that the composite is a comparison of the ph topology with `J` in the 
 between the two topoi.  The two sides are equal, not merely isomorphic. -/
 public theorem phToCoarser_pushforward_comp_sheafToPresheaf (B : BigPHSite.{u}) (X : B.Schemes)
     (J : GrothendieckTopology (Over X))
-    (hJ : J ≤ BigFppfOver.topology (phAssociatedBigFppfSite B) X.1 X.2) :
+    (hJ : J ≤ BigFppfOver.topology (phAssociatedBigFppfSite B) X.obj X.property) :
     (phToCoarserMorphism B X J hJ).pushforward ⋙ sheafToPresheaf J (Type (u + 1)) =
       sheafToPresheaf (B.topology.over X) (Type (u + 1)) :=
   rfl

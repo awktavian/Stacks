@@ -75,7 +75,6 @@ open Stacks.AlgebraicGeometry.RelativeProjBridge
 
 namespace Stacks.AlgebraicGeometry.ProjThetaCompare
 
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 universe u
 
@@ -150,14 +149,14 @@ public theorem twistTranspose_eq_pushforwardTwistMap (ψ : 𝒜 →+*ᵍ ℬ) (h
       = Stacks.ProjTwistComparison.pushforwardTwistMap ψ hψ n ≫
         (Scheme.Modules.pushforwardCongr hgm).hom.app (twistingSheaf ℬ n) := by
   refine hom_ext_val_app fun T a => Subtype.ext (funext fun y => ?_)
-  have hm := mem_mapDomain_of_section 𝒜 ℬ ψ p hpi y.1
-  have hbp0 : basePoint 𝒜 ℬ ψ ⟨y.1, hm⟩ = g.base y.1 :=
-    basePoint_of_section 𝒜 ℬ ψ p g hg hpi y.1 hm
-  have hbp : basePoint 𝒜 ℬ ψ ⟨y.1, hm⟩ ∈ T := hbp0 ▸ y.2
-  have h2 : ProjectiveSpectrum.comapFun ψ hψ y.1 ∈ T :=
-    (basePoint_eq_comapFun 𝒜 ℬ ψ hψ ⟨y.1, hm⟩) ▸ hbp
+  have hm := mem_mapDomain_of_section 𝒜 ℬ ψ p hpi y.val
+  have hbp0 : basePoint 𝒜 ℬ ψ ⟨y.val, hm⟩ = g.base y.val :=
+    basePoint_of_section 𝒜 ℬ ψ p g hg hpi y.val hm
+  have hbp : basePoint 𝒜 ℬ ψ ⟨y.val, hm⟩ ∈ T := hbp0 ▸ y.property
+  have h2 : ProjectiveSpectrum.comapFun ψ hψ y.val ∈ T :=
+    (basePoint_eq_comapFun 𝒜 ℬ ψ hψ ⟨y.val, hm⟩) ▸ hbp
   refine Eq.trans (twistTranspose_app_val 𝒜 ℬ ψ p g hg hpi n T a y hm hbp) ?_
-  refine Eq.trans (twistFibreMap_apply_eq 𝒜 ℬ ψ hψ ⟨y.1, hm⟩ a.1 hbp h2) ?_
+  refine Eq.trans (twistFibreMap_apply_eq 𝒜 ℬ ψ hψ ⟨y.val, hm⟩ a.val hbp h2) ?_
   rfl
 
 end Transpose

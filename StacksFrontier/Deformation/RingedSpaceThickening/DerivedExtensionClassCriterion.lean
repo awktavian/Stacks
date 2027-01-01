@@ -126,7 +126,7 @@ abbrev SolutionInClass (p : Quotient r) : Type _ :=
 nonempty. -/
 theorem nonempty_solutionInClass_iff_isSolutionClass (p : Quotient r) :
     Nonempty (SolutionInClass ht c r p) ↔ ExtensionOverBase.IsSolutionClass ht c r p :=
-  ⟨fun h => h.elim fun Q => ⟨Q.1, Q.2⟩, fun h => h.elim fun Q hQ => ⟨⟨Q, hQ⟩⟩⟩
+  ⟨fun h => h.elim fun Q => ⟨Q.val, Q.property⟩, fun h => h.elim fun Q hQ => ⟨⟨Q, hQ⟩⟩⟩
 
 /-- Read on isomorphism classes: a class of square-zero extensions of `f^{-1}𝒪_{S'}`-algebras is
 a class of solutions of **Stacks 08U7** exactly when its image under `E` restricts, along a
@@ -208,7 +208,7 @@ theorem solutionsEquivDerivedExtFibre_apply
       (pullbackExtClass f t c xi - restrictDerivedExtClass q (E p)) =
         P.conormalExtClass G (δ p))
     (s : Quotient (solutionSetoid ht c r)) :
-    (solutionsEquivDerivedExtFibre ht c r E q xi P hP δ e hcompat s).1 =
+    (solutionsEquivDerivedExtFibre ht c r E q xi P hP δ e hcompat s).val =
       solutionClassToExtClass ht c r E s :=
   solutionsEquivExtFibre_apply ht c (restrictDerivedExtClass q)
     (pullbackExtClass f t c xi) r E

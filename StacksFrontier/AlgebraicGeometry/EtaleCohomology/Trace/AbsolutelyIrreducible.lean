@@ -64,7 +64,7 @@ public theorem subalgebra_eq_top_of_forall_stable [Nontrivial V]
     have := ha (b i) (Finset.mem_image_of_mem _ (Finset.mem_univ i))
     exact this
   rw [hfa]
-  exact a.2
+  exact a.property
 
 end Burnside
 

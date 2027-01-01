@@ -131,7 +131,7 @@ structure SolutionPresentation (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.C
         MvPolynomial.IsSolution P (smallEtaleCoeff B S hS ψ U) a}
   /-- The identification is natural in the chart. -/
   equiv_naturality {U U' : SmallEtale B S hS} (k : U' ⟶ U) (f : U ⟶ obj) (i : Fin n) :
-    (equiv U' (k ≫ f)).1 i = smallEtaleRestrict B S hS k ((equiv U f).1 i)
+    (equiv U' (k ≫ f)).val i = smallEtaleRestrict B S hS k ((equiv U f).val i)
 
 namespace SolutionPresentation
 
@@ -154,15 +154,15 @@ abbrev sheaf : Sheaf (SmallEtale.topology B S hS) (Type u) :=
 of [Stacks Project, Tag 04I6]. -/
 def coord (i : Fin n) : pres.sheaf ⟶ setStructureSheaf B S hS where
   hom :=
-    { app := fun U => TypeCat.ofHom fun f => (pres.equiv U.unop f).1 i
-      naturality := fun U U' k => TypeCat.homEquiv.injective (funext fun f =>
+    { app := fun U => TypeCat.ofHom fun f => (pres.equiv U.unop f).val i
+      naturality := fun U U' (k : U ⟶ U') => TypeCat.homEquiv.injective (funext fun f =>
         pres.equiv_naturality k.unop f i) }
 
 /-- The value of the `i`-th coordinate on a chart-valued point `f` of `W` is the `i`-th entry of
 the solution corresponding to `f`. -/
 @[simp]
 theorem coord_hom_app (i : Fin n) (U : (SmallEtale B S hS)ᵒᵖ) (f : U.unop ⟶ pres.obj) :
-    (pres.coord i).hom.app U f = (pres.equiv U.unop f).1 i :=
+    (pres.coord i).hom.app U f = (pres.equiv U.unop f).val i :=
   rfl
 
 /-- **The fork `h_W ⟶ ∏ᵢ 𝒪_S ⇉ ∏ⱼ 𝒪_S` commutes.**  The `n` coordinates of a chart-valued point
@@ -170,7 +170,7 @@ of `W` are a solution of the presented system. -/
 theorem isSolution_coord (U : (SmallEtale B S hS)ᵒᵖ) (f : U.unop ⟶ pres.obj) :
     MvPolynomial.IsSolution P (smallEtaleCoeff B S hS ψ U.unop)
       (fun i => (pres.coord i).hom.app U f) :=
-  (pres.equiv U.unop f).2
+  (pres.equiv U.unop f).property
 
 /-- Two morphisms of sheaves into `h_W` which agree on all `n` coordinates are equal. -/
 theorem hom_ext {F : Sheaf (SmallEtale.topology B S hS) (Type u)} (φ χ : F ⟶ pres.sheaf)
@@ -195,7 +195,7 @@ theorem existsUnique_hom (F : Sheaf (SmallEtale.topology B S hS) (Type u))
   let a : ∀ U : (SmallEtale B S hS)ᵒᵖ, F.obj.obj U → (U.unop ⟶ pres.obj) :=
     fun U t => (pres.equiv U.unop).symm ⟨fun i => (s i).hom.app U t, hs U t⟩
   have hcoord : ∀ (U : (SmallEtale B S hS)ᵒᵖ) (t : F.obj.obj U) (i : Fin n),
-      (pres.equiv U.unop (a U t)).1 i = (s i).hom.app U t :=
+      (pres.equiv U.unop (a U t)).val i = (s i).hom.app U t :=
     fun U t i => congrFun (congrArg Subtype.val
       ((pres.equiv U.unop).apply_symm_apply ⟨fun j => (s j).hom.app U t, hs U t⟩)) i
   have hnat : ∀ (U U' : (SmallEtale B S hS)ᵒᵖ) (k : U ⟶ U') (t : F.obj.obj U),
@@ -251,6 +251,7 @@ variable {B : BigEtaleSite.{u}} {Y : B.Scheme} [IsAffine (B.inclusion.obj Y)]
   (pres : Stacks.EtaleCohomology.StandardPresentationOver
     ((SmallEtale.toScheme B Y.obj Y.property).obj V) (B.inclusion.map V.obj.hom) P)
 
+omit [IsAffine (B.inclusion.obj Y)] in
 /-- With `ψ = 𝟙`, the coefficient map of a chart is restriction along its structure morphism. -/
 theorem smallEtaleCoeff_id (U : SmallEtale B Y.obj Y.property) :
     smallEtaleCoeff B Y.obj Y.property (RingHom.id ↥Γ(B.inclusion.obj Y, ⊤)) U =
@@ -281,8 +282,8 @@ those given by `AlgebraicGeometry.smallEtaleHomEquivSolutions`. -/
 @[simp]
 theorem ofStandardPresentationOver_equiv_coe (U : SmallEtale B Y.obj Y.property) (f : U ⟶ V)
     (i : Fin n) :
-    ((ofStandardPresentationOver V P pres).equiv U f).1 i =
-      (smallEtaleHomEquivSolutions V P pres U f).1 i :=
+    ((ofStandardPresentationOver V P pres).equiv U f).val i =
+      (smallEtaleHomEquivSolutions V P pres U f).val i :=
   rfl
 
 end Affine

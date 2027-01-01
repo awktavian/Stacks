@@ -31,7 +31,6 @@ open Deformation.ToposThickening
 
 attribute [local instance 2000] CategoryTheory.instHasWeakSheafifyOfHasSheafify
 attribute [local instance 6000] IsIso.epi_of_iso IsIso.mono_of_iso
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 5000] Abelian.has_kernels Abelian.has_cokernels
 
 -- Typeclass search for `(smallEtaleRingedTopos X).J.HasSheafCompose (forget RingCat)` exceeds
@@ -245,8 +244,8 @@ Stacks 03LU, read through the identification of the two direct images along `k =
 theorem comp_pushforwardModulesIsoModulePushforward_inv_app_comp_map_comp_eq
     {X₀ X₂ X₁ : AlgebraicSpaces B S hS}
     (a : X₀ ⟶ X₂) (b : X₂ ⟶ X₁) {k : X₀ ⟶ X₁} (e : a ≫ b = k)
-    {F₁ : Modules.{u, u} B S hS X₁.1 X₁.2} {N : Modules.{u, u} B S hS X₂.1 X₂.2}
-    {F₀ : Modules.{u, u} B S hS X₀.1 X₀.2} (v : F₁ ⟶ (modulePushforward B S hS b).obj N)
+    {F₁ : Modules.{u, u} B S hS X₁.obj X₁.property} {N : Modules.{u, u} B S hS X₂.obj X₂.property}
+    {F₀ : Modules.{u, u} B S hS X₀.obj X₀.property} (v : F₁ ⟶ (modulePushforward B S hS b).obj N)
     (Y : N ⟶ (structureRestrict (smallEtaleRingedToposHom B S hS a)).obj
       ((thickenedModulesFunctor (smallEtaleRingedToposHom B S hS a)).obj F₀))
     (Y' : N ⟶ (smallEtaleRingedToposHom B S hS a).pushforwardModules.obj F₀)
@@ -338,7 +337,7 @@ variable (hh : Stacks.Thickenings.IsFirstOrderThickening ((BigFppfOver.toScheme 
 identity (`Deformation.ToposThickening.FlatLift.extensionActionMap_fixedActionExtension`). -/
 theorem extensionActionMap_thickeningLiftExtension (L : D.ThickeningLift ξ h) :
     (extensionActionMap (D.relativeSquareSituation.relativeMapFirstOrderThickening h hh)
-      (thickeningLiftExtension h hh L)).1 = 𝟙 _ :=
+      (thickeningLiftExtension h hh L)).val = 𝟙 _ :=
   (L.toFlatLift h hh).extensionActionMap_fixedActionExtension
     (smallEtaleRingedToposHom B S hS (D.relativeSquareSituation.relativeMap h))
     (D.relativeSquareSituation.relativeSquareThickening h)

@@ -102,14 +102,14 @@ attribute [local instance_reducible] AlgebraicGeometry.Scheme.Modules
 variable {X : Scheme.{u}} (F : X.Modules)
 
 /-- The restrictions to an affine open of a set `A` of global sections of `F`. -/
-def spanRestrict (A : Set Γ(F, ⊤)) (U : X.affineOpens) : Set Γ(F, U.1) :=
-  F.presheaf.map (homOfLE (le_top : U.1 ≤ ⊤)).op '' A
+def spanRestrict (A : Set Γ(F, ⊤)) (U : X.affineOpens) : Set Γ(F, U.val) :=
+  F.presheaf.map (homOfLE (le_top : U.val ≤ ⊤)).op '' A
 
 /-- The family, indexed by the affine opens of `X`, of spans of the restrictions of a set `A` of
 global sections of `F`. -/
 def spanRestrictFamily (A : Set Γ(F, ⊤)) (U : X.affineOpens) :
-    Submodule Γ(X, U.1) Γ(F, U.1) :=
-  Submodule.span Γ(X, U.1) (spanRestrict F A U)
+    Submodule Γ(X, U.val) Γ(F, U.val) :=
+  Submodule.span Γ(X, U.val) (spanRestrict F A U)
 
 /-- **The family of spans of the restrictions of a set of global sections is compatible.** For
 affine opens `V ≤ U` the restriction from `U` to `V` of the restriction from `⊤` to `U` is the
@@ -120,7 +120,7 @@ theorem isCompatible_spanRestrictFamily [F.IsQuasicoherent] (A : Set Γ(F, ⊤))
     IsCompatible F (spanRestrictFamily F A) := by
   refine isCompatible_span F (spanRestrict F A) fun U V h ↦ ?_
   congr 1
-  exact (Tag01PFAffine.image_res_res F (le_top : U.1 ≤ ⊤) h A).symm
+  exact (Tag01PFAffine.image_res_res F (le_top : U.val ≤ ⊤) h A).symm
 
 /-- The quasi-coherent subsheaf of `F` cut out by the spans of the restrictions of a set `A` of
 global sections of `F`. Its sections over an affine open `U` are the span over `Γ(X, U)` of the
@@ -131,7 +131,7 @@ def spanRestrictSubsheaf [F.IsQuasicoherent] (A : Set Γ(F, ⊤)) : F.Submodule 
 /-- The sections of `spanRestrictSubsheaf F A` over an affine open `U` are the span of the
 restrictions of `A` to `U`. -/
 theorem obj_spanRestrictSubsheaf [F.IsQuasicoherent] (A : Set Γ(F, ⊤)) (U : X.affineOpens) :
-    (spanRestrictSubsheaf F A).toSubmodule.obj (op U.1) = spanRestrictFamily F A U :=
+    (spanRestrictSubsheaf F A).toSubmodule.obj (op U.val) = spanRestrictFamily F A U :=
   obj_sheafSubmodule F (spanRestrictFamily F A) (isCompatible_spanRestrictFamily F A) U
 
 /-- `spanRestrictSubsheaf F A` is quasi-coherent. -/
@@ -146,10 +146,10 @@ theorem isFiniteType_spanRestrictSubsheaf [F.IsQuasicoherent] {A : Set Γ(F, ⊤
     (hA : A.Finite) : (spanRestrictSubsheaf F A).toSheafOfModules.IsFiniteType := by
   have hqc := isQuasicoherent_spanRestrictSubsheaf F A
   refine IdealPowerSmul.isFiniteType_of_finite_sections _ fun U ↦ ?_
-  have hspan : Module.Finite Γ(X, U.1) ↥(spanRestrictFamily F A U) :=
+  have hspan : Module.Finite Γ(X, U.val) ↥(spanRestrictFamily F A U) :=
     Module.Finite.iff_fg.mpr (Submodule.fg_span (hA.image _))
-  have hobj : Module.Finite Γ(X, U.1) ↥(show Submodule Γ(X, U.1) Γ(F, U.1) from
-      (spanRestrictSubsheaf F A).toSubmodule.obj (op U.1)) := by
+  have hobj : Module.Finite Γ(X, U.val) ↥(show Submodule Γ(X, U.val) Γ(F, U.val) from
+      (spanRestrictSubsheaf F A).toSubmodule.obj (op U.val)) := by
     rw [obj_spanRestrictSubsheaf F A U]
     exact hspan
   exact hobj
@@ -160,12 +160,12 @@ every open inside `W`: a section of `F` over such an open lies in the subsheaf e
 restriction to every affine open below lies in the family, and each of those affine opens is
 itself inside `W`. -/
 theorem obj_spanRestrictSubsheaf_eq_top [F.IsQuasicoherent] (A : Set Γ(F, ⊤)) {W : X.Opens}
-    (hA : ∀ V : X.affineOpens, V.1 ≤ W → spanRestrictFamily F A V = ⊤)
+    (hA : ∀ V : X.affineOpens, V.val ≤ W → spanRestrictFamily F A V = ⊤)
     {Z : X.Opens} (hZ : Z ≤ W) :
     (spanRestrictSubsheaf F A).toSubmodule.obj (op Z) = ⊤ := by
   rw [eq_top_iff]
   intro s _
-  show IsLocallyIn F (spanRestrictFamily F A) s
+  change IsLocallyIn F (spanRestrictFamily F A) s
   intro V h
   rw [hA V (h.trans hZ)]
   exact Submodule.mem_top
@@ -190,7 +190,7 @@ theorem exists_isFiniteType_submodule_eq_top_on [IsAffine X] [F.IsQuasicoherent]
     (isAffineOpen_top X) (le_top : W ≤ ⊤) hW hfin
   refine ⟨spanRestrictSubsheaf F A, isQuasicoherent_spanRestrictSubsheaf F A,
     isFiniteType_spanRestrictSubsheaf F hAfin, fun Z hZ ↦ ?_⟩
-  exact obj_spanRestrictSubsheaf_eq_top F A (fun V hV ↦ hAspan V.1 V.2 hV) hZ
+  exact obj_spanRestrictSubsheaf_eq_top F A (fun V hV ↦ hAspan V.val V.property hV) hZ
 
 /-- **The affine case of [Stacks, Tag 01PF], from finite type near the points of `W`.** This is
 `exists_isFiniteType_submodule_eq_top_on` with its hypothesis in the shape a caller holds: `F`

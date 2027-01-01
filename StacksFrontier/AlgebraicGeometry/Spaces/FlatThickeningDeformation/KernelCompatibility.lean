@@ -42,7 +42,7 @@ open Deformation Deformation.ToposThickening AlgebraicGeometry
 
 universe v₁ u₁ w₁ v₂ u₂ w₂
 
-variable {X : RingedTopos.{v₁, u₁, w₁}} {D : RingedTopos.{v₂, u₂, w₂}}
+variable {X : RingedSite.{u₁, v₁, w₁}} {D : RingedSite.{u₂, v₂, w₂}}
   [X.J.HasSheafCompose (forget RingCat.{w₁})] [D.J.HasSheafCompose (forget RingCat.{w₂})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w₁} RingCat.{w₁})]
   [D.J.HasSheafCompose (forget₂ CommRingCat.{w₂} RingCat.{w₂})]
@@ -98,43 +98,45 @@ namespace AlgebraicGeometry.Space.FlatThickeningDeformation
 
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {Y' : AlgebraicSpaces B S hS} {Z : ClosedSubspaces B S hS Y'.1}
-  (hZ : IsFirstOrderThickening B S hS Y' Z.1)
-  {X' : AlgebraicSpaces B S hS} (Z₂ : ClosedSubspaces B S hS X'.1)
-  (hZ₂ : IsFirstOrderThickening B S hS X' Z₂.1) (g : X' ⟶ Y') (e₀ : (⟨Z₂.1.toFunctor, Z₂.2.1⟩ :
-      AlgebraicSpaces B S hS) ⟶ (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS))
+  {Y' : AlgebraicSpaces B S hS} {Z : ClosedSubspaces B S hS Y'.obj}
+  (hZ : IsFirstOrderThickening B S hS Y' Z.val)
+  {X' : AlgebraicSpaces B S hS} (Z₂ : ClosedSubspaces B S hS X'.obj)
+  (hZ₂ : IsFirstOrderThickening B S hS X' Z₂.val) (g : X' ⟶
+      Y') (e₀ : (⟨Z₂.val.toFunctor, Z₂.property.1⟩ :
+      AlgebraicSpaces B S hS) ⟶ (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS))
   (hsq : subspaceInclusion B S hS X' Z₂ ≫ g = e₀ ≫ (subspaceInclusion B S hS Y' Z))
 
 
 omit hZ in
 /-- On sections over `U`, the inclusion of the conormal sheaf `𝒞_{Z₂/X'}` into
 `ι₂⁻¹𝒪_{X'}` is the kernel inclusion of the first-order algebra extension of `Z₂ ⊂ X'`. -/
-theorem sections_conormalSetInclusion (U : (SmallEtale B S hS Z₂.1.toFunctor)ᵒᵖ)
+theorem sections_conormalSetInclusion (U : (SmallEtale B S hS Z₂.val.toFunctor)ᵒᵖ)
     (m : (conormalModule B S hS X' Z₂).val.obj U) :
-    (Sheaf.sectionsFunctor (SmallEtale.topology B S hS Z₂.1.toFunctor) U).map
+    (Sheaf.sectionsFunctor (SmallEtale.topology B S hS Z₂.val.toFunctor) U).map
         (conormalSetInclusion B S hS Z₂ hZ₂) m =
       (firstOrderAlgebraExtension B S hS Z₂ hZ₂ g).incl m :=
-  (congrArg (fun φ ↦ (Sheaf.sectionsFunctor (SmallEtale.topology B S hS Z₂.1.toFunctor) U).map φ m)
+  (congrArg
+      (fun φ ↦ (Sheaf.sectionsFunctor (SmallEtale.topology B S hS Z₂.val.toFunctor) U).map φ m)
     (moduleSheafFunctor_map_conormalInverseImageι B S hS Z₂ hZ₂).symm).trans
     (firstOrderAlgebraExtension_incl Z₂ hZ₂ g m).symm
 
 omit hZ₂ in
 /-- On sections over `U`, `problemCSets` is the prescribed map `c` of the extension problem
 `problem e₀ hZ`. -/
-theorem problemCSets_sections (U : (SmallEtale B S hS Z₂.1.toFunctor)ᵒᵖ)
+theorem problemCSets_sections (U : (SmallEtale B S hS Z₂.val.toFunctor)ᵒᵖ)
     (x : (problem e₀ hZ).I.val.obj U) :
-    (Sheaf.sectionsFunctor (SmallEtale.topology B S hS Z₂.1.toFunctor) U).map (problemCSets hZ Z₂
+    (Sheaf.sectionsFunctor (SmallEtale.topology B S hS Z₂.val.toFunctor) U).map (problemCSets hZ Z₂
         e₀) x =
       (problem e₀ hZ).c.val.app U x :=
   rfl
 
 /-- On sections over `U`, the map of underlying sheaves of sets of the conormal map
 `e₀^*𝒞_{Z/Y'} ⟶ 𝒞_{Z₂/X'}` is the conormal map itself. -/
-theorem sections_conormalMap (U : (SmallEtale B S hS Z₂.1.toFunctor)ᵒᵖ)
+theorem sections_conormalMap (U : (SmallEtale B S hS Z₂.val.toFunctor)ᵒᵖ)
     (m : ((modulePullback B S hS e₀).obj (conormalModule B S hS Y' Z)).val.obj U) :
-    (Sheaf.sectionsFunctor (SmallEtale.topology B S hS Z₂.1.toFunctor) U).map
+    (Sheaf.sectionsFunctor (SmallEtale.topology B S hS Z₂.val.toFunctor) U).map
         ((Sheaf.moduleSheafFunctor (structureRingSheaf B S hS
-          (⟨Z₂.1.toFunctor, Z₂.2.1⟩ : AlgebraicSpaces B S hS))).map
+          (⟨Z₂.val.toFunctor, Z₂.property.1⟩ : AlgebraicSpaces B S hS))).map
           (conormalMap B S hS Z₂ Z g e₀ hsq)) m =
       (conormalMap B S hS Z₂ Z g e₀ hsq).val.app U m :=
   rfl

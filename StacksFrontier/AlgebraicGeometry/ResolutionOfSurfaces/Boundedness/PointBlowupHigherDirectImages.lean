@@ -4,10 +4,8 @@ public import StacksFrontier.AlgebraicGeometry.Blowup.Transform.Birational
 public import StacksFrontier.AlgebraicGeometry.Blowup.Transform.Integral
 public import StacksFrontier.AlgebraicGeometry.Curves.NodeStalkCharacterization
 public import StacksFrontier.AlgebraicGeometry.Morphisms.FibreDimension.HigherCodimension
-public import
-  StacksFrontier.AlgebraicGeometry.ResolutionOfSurfaces.Boundedness.RegularPointBlowupTwistCohomology
-public import
-  StacksFrontier.AlgebraicGeometry.ResolutionOfSurfaces.QuadraticTransformations.ProperBirationalPointBlowups
+public import StacksFrontier.AlgebraicGeometry.ResolutionOfSurfaces.Boundedness.RegularPointBlowupTwistCohomology
+public import StacksFrontier.AlgebraicGeometry.ResolutionOfSurfaces.QuadraticTransformations.ProperBirationalPointBlowups
 public import StacksFrontier.AlgebraicGeometry.ResolutionOfSurfaces.Vanishing.DominatingBlowup
 public import StacksFrontier.AlgebraicGeometry.TopDegreeBaseChange.FibreDimensionOneCohomologyVanishing
 import StacksCore.Tactic.EgaSgaAttribute
@@ -143,7 +141,7 @@ theorem topologicalKrullDim_fiber_blowUpToBase_vanishingIdeal_singleton_le_one
       topologicalKrullDimAt (g.fiber y) t ≤ ((1 : ℕ) : WithBot ℕ∞) := by
     intro t
     have hy : g (g.fiberι y t) = y := by
-      have ht := (g.fiberHomeo y t).2
+      have ht := (g.fiberHomeo y t).property
       exact Set.mem_singleton_iff.mp (Set.mem_preimage.mp ht)
     have hpoint : fiberHomeomorphOfEq g hy (g.asFiber (g.fiberι y t)) = t := by
       refine (g.fiberι y).isEmbedding.injective ?_

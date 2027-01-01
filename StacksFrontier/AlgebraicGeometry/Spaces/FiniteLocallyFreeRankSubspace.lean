@@ -47,7 +47,7 @@ namespace AlgebraicGeometry.Space
 attribute [local instance] pointTopology
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {Y : AlgebraicSpaces B S hS}
-  (M : Modules.{u, u} B S hS Y.1 Y.2)
+  (M : Modules.{u, u} B S hS Y.obj Y.property)
 
 /-- The complement of a rank locus of a finite locally free module is the union of the other
 rank loci. -/
@@ -68,8 +68,8 @@ theorem isClosed_rankLocus (hM : SheafOfModules.IsFiniteLocallyFreeOnSite M) (n 
 
 /-- **The subspace `Y_r ⊆ Y` where `ℰ` has rank `r`**: the open subspace cut out by the rank
 locus of `r` (Stacks 03BZ). -/
-def rankSubspace (n : ℕ) : Subfunctor Y.1 :=
-  openSubspaceOfPoints B S hS Y.1 (rankLocus M n)
+def rankSubspace (n : ℕ) : Subfunctor Y.obj :=
+  openSubspaceOfPoints B S hS Y.obj (rankLocus M n)
 
 /-- The set of points of `Y_r` is the rank locus of `r`. -/
 theorem range_pointsMap_ι_rankSubspace (n : ℕ) :
@@ -79,12 +79,12 @@ theorem range_pointsMap_ι_rankSubspace (n : ℕ) :
 
 /-- `Y_r` is an open subspace. -/
 theorem isOpenSubspace_rankSubspace (n : ℕ) : IsOpenSubspace B S hS (rankSubspace M n) :=
-  isOpenSubspace_openSubspaceOfPoints B S hS Y.2 _ (isOpen_rankLocus M n)
+  isOpenSubspace_openSubspaceOfPoints B S hS Y.property _ (isOpen_rankLocus M n)
 
 /-- `Y_r` is a closed subspace when `ℰ` is finite locally free. -/
 theorem isClosedSubspace_rankSubspace (hM : SheafOfModules.IsFiniteLocallyFreeOnSite M)
     (n : ℕ) : IsClosedSubspace B S hS (rankSubspace M n) :=
-  isClosedSubspace_openSubspaceOfPoints B S hS Y.2 _ (isOpen_rankLocus M n)
+  isClosedSubspace_openSubspaceOfPoints B S hS Y.property _ (isOpen_rankLocus M n)
     (isClosed_rankLocus M hM n)
 
 /-- **`ℰ|_{Y_r}` is finite locally free of rank `r`**: the image of `Y_r` on points is the rank

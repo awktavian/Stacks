@@ -31,16 +31,16 @@ open CategoryTheory TopologicalSpace Opposite
 namespace AlgebraicGeometry.Scheme.AffineChartIndex
 
 variable {Y : Scheme.{u}} (I : Y.AffineChartIndex) (K : I.ι → Prop)
-  (hK : ∀ (c : I.ι) {y : Y}, y ∈ (I.V c).1 → ∃ c', I.Refines c' c ∧ K c' ∧ y ∈ (I.V c').1)
-  (W : {c : I.ι // K c} → Y.Opens) (hW : ∀ c, W c = (I.V c.1).1) {F G : Y.Modules}
+  (hK : ∀ (c : I.ι) {y : Y}, y ∈ (I.V c).val → ∃ c', I.Refines c' c ∧ K c' ∧ y ∈ (I.V c').val)
+  (W : {c : I.ι // K c} → Y.Opens) (hW : ∀ c, W c = (I.V c.val).val) {F G : Y.Modules}
   (φ : ∀ c : {c : I.ι // K c}, Γ(F, W c) →ₗ[Γ(Y, W c)] Γ(G, W c))
-  (hφ : ∀ (c c' : {c : I.ι // K c}) (_ : I.Refines c'.1 c.1) (i : W c' ⟶ W c)
+  (hφ : ∀ (c c' : {c : I.ι // K c}) (_ : I.Refines c'.val c.val) (i : W c' ⟶ W c)
     (s : Γ(F, W c)), φ c' (F.presheaf.map i.op s) = G.presheaf.map i.op (φ c s))
 
 include hK hW in
 /-- The charts with `K` form a basis of the topology. -/
 theorem isBasis_of_refines : Opens.IsBasis (Set.range W) := by
-  obtain rfl : W = fun c => (I.V c.1).1 := funext hW
+  obtain rfl : W = fun c => (I.V c.val).val := funext hW
   refine Opens.isBasis_iff_nbhd.mpr fun {W y} hy => ?_
   obtain ⟨c, hyc⟩ := I.exists_mem y
   obtain ⟨c', -, hyc', hc'W⟩ := I.exists_refines_le hyc hy
@@ -56,15 +56,15 @@ include hK hW hφ in
 /-- The given maps are compatible with all restriction maps between the charts. -/
 theorem isCompatibleOnBasis_homOfCompatibleApp :
     Stacks.BasisRestriction.IsCompatibleOnBasis F G W (I.homOfCompatibleApp K W φ) := by
-  obtain rfl : W = fun c => (I.V c.1).1 := funext hW
+  obtain rfl : W = fun c => (I.V c.val).val := funext hW
   intro a b hba s
-  have hex : ∀ z : {z : Y // z ∈ (I.V b.1).1}, ∃ c : {c : I.ι // K c},
-      I.Refines c.1 a.1 ∧ I.Refines c.1 b.1 ∧ z.1 ∈ (I.V c.1).1 := fun z => by
-    obtain ⟨c₀, h₁, h₂, hz⟩ := I.exists_refines_refines (hba z.2) z.2
+  have hex : ∀ z : {z : Y // z ∈ (I.V b.val).val}, ∃ c : {c : I.ι // K c},
+      I.Refines c.val a.val ∧ I.Refines c.val b.val ∧ z.val ∈ (I.V c.val).val := fun z => by
+    obtain ⟨c₀, h₁, h₂, hz⟩ := I.exists_refines_refines (hba z.property) z.property
     obtain ⟨c, hc, hKc, hzc⟩ := hK c₀ hz
     exact ⟨⟨c, hKc⟩, I.refines_trans hc h₁, I.refines_trans hc h₂, hzc⟩
   choose κ hκa hκb hκz using hex
-  refine Stacks.BasisRestriction.moduleSheafSection_ext_of_cover G (fun z => (I.V (κ z).1).1)
+  refine Stacks.BasisRestriction.moduleSheafSection_ext_of_cover G (fun z => (I.V (κ z).val).val)
     (fun z => I.le_of_refines (hκb z)) (fun y hy => ⟨⟨y, hy⟩, hκz ⟨y, hy⟩⟩) _ _ fun z => ?_
   change G.presheaf.map (homOfLE (I.le_of_refines (hκb z))).op
       (φ b (F.presheaf.map (homOfLE hba).op s)) =
@@ -72,7 +72,7 @@ theorem isCompatibleOnBasis_homOfCompatibleApp :
       (G.presheaf.map (homOfLE hba).op (φ a s))
   rw [← hφ b (κ z) (hκb z)]
   have e₁ := Scheme.Modules.presheaf_map_comp_apply F (homOfLE hba).op
-    (homOfLE (I.le_of_refines (hκb z))).op (s : Γ(F, (I.V a.1).1))
+    (homOfLE (I.le_of_refines (hκb z))).op (s : Γ(F, (I.V a.val).val))
   have e₂ := Scheme.Modules.presheaf_map_comp_apply G (homOfLE hba).op
     (homOfLE (I.le_of_refines (hκb z))).op (φ a s)
   refine (congrArg (φ (κ z)) e₁).trans (((hφ a (κ z) (hκa z) _ s).trans ?_).trans e₂.symm)

@@ -492,8 +492,8 @@ theorem exists_shortExact_schemeTwist_dualizing_unit [IsNoetherianRing A]
   have ecok : cokernel (α.inv ≫ (ωX ◁ exceptionalIdealMap A) ≫ (ρ_ ωX).hom) ≅
       ωX ⊗ (Scheme.Modules.pushforward (exceptionalImmersion A)).obj
         (𝟙_ ((exceptionalCurve A).Modules)) :=
-    cokernelEpiComp α.inv ((ωX ◁ exceptionalIdealMap A) ≫ (ρ_ ωX).hom) ≪≫
-      cokernelCompIsIso (ωX ◁ exceptionalIdealMap A) (ρ_ ωX).hom ≪≫
+    cokernelEpiComp ((ωX ◁ exceptionalIdealMap A) ≫ (ρ_ ωX).hom) α.inv ≪≫
+      cokernelCompIsIso (ρ_ ωX).hom (ωX ◁ exceptionalIdealMap A) ≪≫
       (PreservesCokernel.iso (tensorLeft ωX) (exceptionalIdealMap A)).symm ≪≫
       (tensorLeft ωX).mapIso e0'
   -- That is a direct image along `i`, so the unit is an isomorphism there.

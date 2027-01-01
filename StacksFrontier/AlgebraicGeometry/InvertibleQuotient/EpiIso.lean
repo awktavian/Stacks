@@ -102,19 +102,19 @@ namespace Stacks.Divisors
 /-- **An invertible quotient of an invertible module on a scheme is an isomorphism.** So an
 invertible module has exactly one invertible quotient up to isomorphism over it, the identity. -/
 theorem isIso_q_of_isInvertible {X : Scheme.{u}} {E : X.Modules}
-    (hE : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 E)
+    (hE : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property E)
     (Q : InvertibleQuotient X E) : IsIso Q.q := by
   have hq : Epi Q.q := Q.epi
-  have hEs : Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 E :=
+  have hEs : Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property E :=
     (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).mpr hE
-  have hLs : Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 Q.L :=
+  have hLs : Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property Q.L :=
     (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).mpr Q.invertible
   exact @Stacks.SheafOfModules.isIso_of_epi_of_isInvertible X.toRingedSpace E Q.L Q.q hq hEs hLs
 
 /-- **The invertible quotients of an invertible module form a single isomorphism class.** Each
 quotient map is an isomorphism, so each quotient is equivalent over `E` to the identity one. -/
 theorem subsingleton_invertibleQuotientClass_of_isInvertible {X : Scheme.{u}} {E : X.Modules}
-    (hE : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 E) :
+    (hE : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property E) :
     Subsingleton (InvertibleQuotientClass X E) := by
   refine ⟨Quotient.ind₂ fun Q R => Quotient.sound ?_⟩
   have hQ := isIso_q_of_isInvertible hE Q

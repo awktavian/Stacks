@@ -74,16 +74,14 @@ private theorem flat_of_pure_extension
     have hh : Function.Injective (fun x : S ⊗[R] I ↦ e ((1 : A) ⊗ₜ[S] x)) :=
       e.injective.comp fun x y ↦ hpure x y
     have heq (x : S ⊗[R] I) : e ((1 : A) ⊗ₜ[S] x) = uI x := by
-      induction x using TensorProduct.induction_on with
-      | zero => simp [uI]
+      induction x using TensorProduct.inductionOn with
       | add x y hx hy => simp only [tmul_add, map_add, hx, hy]
       | tmul s i => simp [e, uI, Algebra.smul_def,
           TensorProduct.AlgebraTensorModule.cancelBaseChange]
     simpa only [heq] using hh
   have hsq (x : S ⊗[R] I) :
       uP ((LinearMap.lTensor S I.subtype) x) = (LinearMap.lTensor A I.subtype) (uI x) := by
-    induction x using TensorProduct.induction_on with
-    | zero => simp [uI, uP]
+    induction x using TensorProduct.inductionOn with
     | add x y hx hy => simp only [map_add, hx, hy]
     | tmul s i => simp [uI, uP]
   intro x y hxy
@@ -146,7 +144,7 @@ theorem flat_of_comp_of_fppf_refinement
   have hfactor : σ = ρ.comp β := by
     have hs := Scheme.Hom.stalkMap_congr_hom (k ≫ f) (𝒰.f i) (φ.w₀ i) x
     rw [Scheme.Hom.stalkMap_comp] at hs
-    show (e.hom ≫ (𝒰.f i).stalkMap x).hom = _
+    change (e.hom ≫ (𝒰.f i).stalkMap x).hom = _
     exact congrArg CommRingCat.Hom.hom hs.symm
   let _ : Algebra C B := α.toAlgebra
   let _ : Algebra B A := β.toAlgebra
@@ -158,7 +156,7 @@ theorem flat_of_comp_of_fppf_refinement
   have : Module.Flat C A := RingHom.flat_algebraMap_iff.mp (Flat.stalkMap (f ≫ g) (k x))
   have hflatσ : σ.Flat := by
     have : Flat (𝒰.f i) := (hdata.2 i).1
-    show ((𝒰.f i).stalkMap x).hom.comp e.hom.hom |>.Flat
+    change ((𝒰.f i).stalkMap x).hom.comp e.hom.hom |>.Flat
     exact (RingHom.Flat.comp_iff_of_bijective_right
       ((ConcreteCategory.isIso_iff_bijective _).mp inferInstance)).mpr (Flat.stalkMap (𝒰.f i) x)
   have : Module.Flat B D := RingHom.flat_algebraMap_iff.mp hflatσ
@@ -169,14 +167,14 @@ theorem flat_of_comp_of_fppf_refinement
       (a b : M), (1 : A) ⊗ₜ[B] a = (1 : A) ⊗ₜ[B] b → a = b := by
     intro M _ _ a b hab
     exact pure_of_faithfullyFlat_factor (S := B) (A := A) (D := D) M hab
-  show α.Flat
+  change α.Flat
   exact RingHom.flat_algebraMap_iff.mpr (flat_of_pure_extension (R := C) (S := B) (A := A) hpure)
 
 end Flat
 
 /-- Every point `y` of `Y` lies in an affine open mapping into an affine open of `Z`. -/
 private theorem exists_affineOpens_le_preimage {Y Z : Scheme.{u}} (g : Y ⟶ Z) (y : Y) :
-    ∃ (W : Z.affineOpens) (V : Y.affineOpens), y ∈ V.1 ∧ V.1 ≤ g ⁻¹ᵁ W.1 := by
+    ∃ (W : Z.affineOpens) (V : Y.affineOpens), y ∈ V.val ∧ V.val ≤ g ⁻¹ᵁ W.val := by
   obtain ⟨W, hW, hyW, -⟩ := TopologicalSpace.Opens.isBasis_iff_nbhd.mp Z.isBasis_affineOpens
     (show g y ∈ (⊤ : Z.Opens) from Set.mem_univ _)
   obtain ⟨V, hV, hyV, hVW⟩ := TopologicalSpace.Opens.isBasis_iff_nbhd.mp Y.isBasis_affineOpens
@@ -206,39 +204,39 @@ theorem locallyOfFiniteType_of_comp_of_fppf_refinement
       RingHom.finiteType_holdsForLocalizationAway).left]
   intro y
   obtain ⟨W', V', hyV, hVW⟩ := exists_affineOpens_le_preimage g y
-  let q : V'.1.toScheme ⟶ W'.1.toScheme := g.resLE W'.1 V'.1 hVW
+  let q : V'.val.toScheme ⟶ W'.val.toScheme := g.resLE W'.val V'.val hVW
   obtain ⟨n, U, hU, T, t, hstd, hcompTop, hflat, hpres⟩ :=
     exists_standardFppfCovering_through_affineOpens f h V'
-  have _ : IsAffine V'.1.toScheme := V'.2
-  have _ : IsAffine W'.1.toScheme := W'.2
-  have hUW (i : Fin n) : (U i).1 ≤ (f ≫ g) ⁻¹ᵁ W'.1 := fun _ hx ↦ hVW (hU i hx)
+  have _ : IsAffine V'.val.toScheme := V'.property
+  have _ : IsAffine W'.val.toScheme := W'.property
+  have hUW (i : Fin n) : (U i).val ≤ (f ≫ g) ⁻¹ᵁ W'.val := fun _ hx ↦ hVW (hU i hx)
   have hsourceFT (i : Fin n) :
-      ((f ≫ g).resLE W'.1 (U i).1 (hUW i)).appTop.hom.FiniteType := by
-    have _ : IsAffine (U i).1.toScheme := (U i).2
+      ((f ≫ g).resLE W'.val (U i).val (hUW i)).appTop.hom.FiniteType := by
+    have _ : IsAffine (U i).val.toScheme := (U i).property
     exact HasRingHomProperty.appTop (P := @LocallyOfFiniteType) _ inferInstance
   have htiFT (i : Fin n) : (t i).appTop.hom.FiniteType := by
     have hcomp : ((t i).appTop.hom.comp
-        (f.resLE V'.1 (U i).1 (hU i)).appTop.hom).FiniteType := by
+        (f.resLE V'.val (U i).val (hU i)).appTop.hom).FiniteType := by
       rw [← hcompTop i]
-      let c := t i ≫ f.resLE V'.1 (U i).1 (hU i)
+      let c := t i ≫ f.resLE V'.val (U i).val (hU i)
       have _ : IsAffine (T i) := hstd.affine_source i
       have : LocallyOfFinitePresentation c := (hstd.finite_presentation i).1
       exact RingHom.FiniteType.of_finitePresentation c.finitePresentation_appTop
     exact RingHom.FiniteType.of_comp_finiteType hcomp
   have hcomponentFT (i : Fin n) :
-      ((t i ≫ (f ≫ g).resLE W'.1 (U i).1 (hUW i)).appTop.hom).FiniteType := by
+      ((t i ≫ (f ≫ g).resLE W'.val (U i).val (hUW i)).appTop.hom).FiniteType := by
     simpa only [Scheme.Hom.comp_appTop, CommRingCat.hom_comp] using (htiFT i).comp (hsourceFT i)
   have hcomm :
-      RingHom.pi (fun i => (t i ≫ (f ≫ g).resLE W'.1 (U i).1 (hUW i)).appTop.hom) =
-      (RingHom.pi (fun i => (t i ≫ f.resLE V'.1 (U i).1 (hU i)).appTop.hom)).comp
+      RingHom.pi (fun i => (t i ≫ (f ≫ g).resLE W'.val (U i).val (hUW i)).appTop.hom) =
+      (RingHom.pi (fun i => (t i ≫ f.resLE V'.val (U i).val (hU i)).appTop.hom)).comp
         q.appTop.hom := by
     ext x i
-    show ((t i ≫ (f ≫ g).resLE W'.1 (U i).1 (hUW i)).appTop.hom) x =
-      ((t i ≫ f.resLE V'.1 (U i).1 (hU i)).appTop.hom) ((q.appTop.hom) x)
+    change ((t i ≫ (f ≫ g).resLE W'.val (U i).val (hUW i)).appTop.hom) x =
+      ((t i ≫ f.resLE V'.val (U i).val (hU i)).appTop.hom) ((q.appTop.hom) x)
     simp only [Scheme.Hom.comp_appTop, CommRingCat.hom_comp, RingHom.comp_apply]
     exact congrArg _ (resLE_comp_appTop_hom_apply f g (hU i) hVW (hUW i) x)
   exact ⟨W', V', hyV, hVW,
-    (RingHom.finiteType_respectsIso.arrow_mk_iso_iff (arrowResLEAppIso g W'.1 V'.1 hVW)).mp
+    (RingHom.finiteType_respectsIso.arrow_mk_iso_iff (arrowResLEAppIso g W'.val V'.val hVW)).mp
       (RingHom.finiteType_of_comp_of_faithfullyFlat_of_finitePresentation
         (hcomm ▸ RingHom.FiniteType.pi _ hcomponentFT) hflat hpres)⟩
 
@@ -260,16 +258,16 @@ theorem locallyOfFinitePresentation_of_comp_of_fppf_refinement
   refine ⟨W, V, hyV, e, ?_⟩
   obtain ⟨n, U, hU, T, t, hcover, hcomp, hff, hfp⟩ :=
     exists_standardFppfCovering_through_affineOpens f h V
-  have _ : IsAffine (W.1.toScheme) := W.2
-  have _ : IsAffine (V.1.toScheme) := V.2
-  have _ : ∀ i, IsAffine ((U i).1.toScheme) := fun i => (U i).2
+  have _ : IsAffine (W.val.toScheme) := W.property
+  have _ : IsAffine (V.val.toScheme) := V.property
+  have _ : ∀ i, IsAffine ((U i).val.toScheme) := fun i => (U i).property
   have _ : ∀ i, IsAffine (T i) := hcover.affine_source
-  have eU (i : Fin n) : (U i).1 ≤ (f ≫ g) ⁻¹ᵁ W.1 := fun _ hx ↦ e (hU i hx)
-  let cToA := RingHom.pi fun i ↦ ((f ≫ g).resLE W.1 (U i).1 (eU i)).appTop.hom
-  let cToB := (g.resLE W.1 V.1 e).appTop.hom
-  let bToA := RingHom.pi fun i ↦ (f.resLE V.1 (U i).1 (hU i)).appTop.hom
+  have eU (i : Fin n) : (U i).val ≤ (f ≫ g) ⁻¹ᵁ W.val := fun _ hx ↦ e (hU i hx)
+  let cToA := RingHom.pi fun i ↦ ((f ≫ g).resLE W.val (U i).val (eU i)).appTop.hom
+  let cToB := (g.resLE W.val V.val e).appTop.hom
+  let bToA := RingHom.pi fun i ↦ (f.resLE V.val (U i).val (hU i)).appTop.hom
   let aToB' := RingHom.pi fun i ↦ (t i).appTop.hom.comp (Pi.evalRingHom _ i)
-  let bToB' := RingHom.pi fun i ↦ (t i ≫ f.resLE V.1 (U i).1 (hU i)).appTop.hom
+  let bToB' := RingHom.pi fun i ↦ (t i ≫ f.resLE V.val (U i).val (hU i)).appTop.hom
   have hCA : cToA.FinitePresentation :=
     RingHom.FinitePresentation.pi _ fun _ ↦ Scheme.Hom.finitePresentation_appTop _
   have hCAeq : cToA = bToA.comp cToB := by
@@ -279,11 +277,11 @@ theorem locallyOfFinitePresentation_of_comp_of_fppf_refinement
     (RingHom.FiniteType.of_finitePresentation (hCAeq ▸ hCA))
   have hBB'eq : bToB' = aToB'.comp bToA := by
     ext x i
-    show (t i ≫ f.resLE V.1 (U i).1 (hU i)).appTop.hom x =
-      (t i).appTop.hom ((f.resLE V.1 (U i).1 (hU i)).appTop.hom x)
+    change (t i ≫ f.resLE V.val (U i).val (hU i)).appTop.hom x =
+      (t i).appTop.hom ((f.resLE V.val (U i).val (hU i)).appTop.hom x)
     exact RingHom.congr_fun (hcomp i) x
   refine (RingHom.finitePresentation_respectsIso.arrow_mk_iso_iff
-    (arrowResLEAppIso g W.1 V.1 e)).mp
+    (arrowResLEAppIso g W.val V.val e)).mp
     (RingHom.finitePresentation_of_comp_of_faithfullyFlat cToB bToB' ?_ hff hfp)
   rw [hBB'eq, RingHom.comp_assoc, ← hCAeq]
   exact (RingHom.FinitePresentation.of_comp_finiteType bToA (hBB'eq ▸ hfp) hBAft).comp hCA

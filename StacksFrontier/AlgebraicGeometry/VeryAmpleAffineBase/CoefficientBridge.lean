@@ -93,7 +93,7 @@ theorem pullbackAway_mk_mem_closure_base
     (hbmem : b ∈ Algebra.adjoin (((symAlgebra E).grading (⊤ : S.Opens)) 0)
       (Set.range fun j => ((y j : (symAlgebra E).sectionRing ⊤)))) :
     pullbackAway ((symAlgebra E).grading (⊤ : S.Opens)) α hle
-        (Away.mk ((symAlgebra E).grading (⊤ : S.Opens)) (y i).2 D b (by simpa using hb)) ∈
+        (Away.mk ((symAlgebra E).grading (⊤ : S.Opens)) (y i).property D b (by simpa using hb)) ∈
       Subring.closure
         (Set.range (fun r : Γ(S, ⊤) => (f.appLE ⊤ W hW).hom r) ∪
           Set.range fun k =>
@@ -105,7 +105,7 @@ theorem pullbackAway_mk_mem_closure_base
       hb hbmem)
   rintro z ⟨r₀, rfl⟩
   exact Stacks.BaseSectionDictionary.pullbackAway_algebraMap_mem_range (symAlgebra E) hS α
-    (y i).2 Nat.one_pos hle hf hW
+    (y i).property Nat.one_pos hle hf hW
     (Stacks.SymGraded.surjective_strZeroSheaf E
       (Stacks.SymGraded.isQuasicoherentPieces_of_isQuasicoherent E) hS) r₀
 

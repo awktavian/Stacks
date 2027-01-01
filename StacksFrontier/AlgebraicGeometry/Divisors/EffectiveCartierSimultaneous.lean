@@ -53,20 +53,20 @@ variable {X : Scheme.{u}}
 `Γ(X, W) → Γ(X, A)` of an inclusion `A ≤ W` of affine opens is the map on sections of the
 identity of `X`, which is an open immersion and so flat; multiplication by a nonzerodivisor stays
 injective after a flat base change. -/
-theorem isRegular_restrict_of_le {A W : X.affineOpens} (hAW : A ≤ W) {b : Γ(X, W.1)}
+theorem isRegular_restrict_of_le {A W : X.affineOpens} (hAW : A ≤ W) {b : Γ(X, W.val)}
     (hb : IsRegular b) :
-    IsRegular ((X.presheaf.map (homOfLE (show A.1 ≤ W.1 from hAW)).op).hom b) := by
-  let : Algebra Γ(X, W.1) Γ(X, A.1) :=
-    (X.presheaf.map (homOfLE (show A.1 ≤ W.1 from hAW)).op).hom.toAlgebra
-  have he : A.1 ≤ (𝟙 X) ⁻¹ᵁ W.1 := show A.1 ≤ W.1 from hAW
-  have heq : (Scheme.Hom.appLE (𝟙 X) W.1 A.1 he).hom =
-      (X.presheaf.map (homOfLE (show A.1 ≤ W.1 from hAW)).op).hom := rfl
-  have hflat : Module.Flat Γ(X, W.1) Γ(X, A.1) := by
+    IsRegular ((X.presheaf.map (homOfLE (show A.val ≤ W.val from hAW)).op).hom b) := by
+  let : Algebra Γ(X, W.val) Γ(X, A.val) :=
+    (X.presheaf.map (homOfLE (show A.val ≤ W.val from hAW)).op).hom.toAlgebra
+  have he : A.val ≤ (𝟙 X) ⁻¹ᵁ W.val := show A.val ≤ W.val from hAW
+  have heq : (Scheme.Hom.appLE (𝟙 X) W.val A.val he).hom =
+      (X.presheaf.map (homOfLE (show A.val ≤ W.val from hAW)).op).hom := rfl
+  have hflat : Module.Flat Γ(X, W.val) Γ(X, A.val) := by
     rw [← RingHom.flat_algebraMap_iff, RingHom.algebraMap_toAlgebra, ← heq]
-    exact AlgebraicGeometry.Flat.flat_appLE (𝟙 X) W.2 A.2 he
-  have hsmul : IsSMulRegular Γ(X, A.1) b := Module.Flat.isSMulRegular_of_isRegular hb
+    exact AlgebraicGeometry.Flat.flat_appLE (𝟙 X) W.property A.property he
+  have hsmul : IsSMulRegular Γ(X, A.val) b := Module.Flat.isSMulRegular_of_isRegular hb
   have hleft : IsLeftRegular
-      ((X.presheaf.map (homOfLE (show A.1 ≤ W.1 from hAW)).op).hom b) := by
+      ((X.presheaf.map (homOfLE (show A.val ≤ W.val from hAW)).op).hom b) := by
     intro p r hpr
     refine hsmul ?_
     simpa [Algebra.smul_def, RingHom.algebraMap_toAlgebra] using hpr
@@ -75,9 +75,10 @@ theorem isRegular_restrict_of_le {A W : X.affineOpens} (hAW : A ≤ W) {b : Γ(X
 /-- A generator of an effective Cartier divisor's ideal that is a nonzerodivisor restricts to one
 along an inclusion of affine opens. -/
 private theorem regular_and_ideal_eq_span_restrict (C : X.IdealSheafData) {A W : X.affineOpens}
-    (hAW : A ≤ W) {b : Γ(X, W.1)} (h : IsRegular b ∧ C.ideal W = Ideal.span {b}) :
-    IsRegular ((X.presheaf.map (homOfLE (show A.1 ≤ W.1 from hAW)).op).hom b) ∧
-      C.ideal A = Ideal.span {(X.presheaf.map (homOfLE (show A.1 ≤ W.1 from hAW)).op).hom b} := by
+    (hAW : A ≤ W) {b : Γ(X, W.val)} (h : IsRegular b ∧ C.ideal W = Ideal.span {b}) :
+    IsRegular ((X.presheaf.map (homOfLE (show A.val ≤ W.val from hAW)).op).hom b) ∧
+      C.ideal A = Ideal.span {(X.presheaf.map
+          (homOfLE (show A.val ≤ W.val from hAW)).op).hom b} := by
   refine ⟨isRegular_restrict_of_le hAW h.1, ?_⟩
   rw [← Scheme.IdealSheafData.map_ideal C hAW, h.2, Ideal.map_span, Set.image_singleton]
   rfl
@@ -89,9 +90,9 @@ the prescribed open keeps every one of them principal, with the restricted gener
 nonzerodivisors by `Stacks.Divisors.isRegular_restrict_of_le`. -/
 theorem exists_affineOpen_le_forall_ideal_eq_span {ι : Type*} (s : Finset ι)
     (C : ι → X.IdealSheafData) (hC : ∀ i ∈ s, IsEffectiveCartierDivisor (C i))
-    (W : X.affineOpens) (x : X) (hxW : x ∈ (W.1 : Set X)) :
-    ∃ U : X.affineOpens, x ∈ (U.1 : Set X) ∧ U ≤ W ∧
-      ∃ f : ι → Γ(X, U.1), ∀ i ∈ s, IsRegular (f i) ∧ (C i).ideal U = Ideal.span {f i} := by
+    (W : X.affineOpens) (x : X) (hxW : x ∈ (W.val : Set X)) :
+    ∃ U : X.affineOpens, x ∈ (U.val : Set X) ∧ U ≤ W ∧
+      ∃ f : ι → Γ(X, U.val), ∀ i ∈ s, IsRegular (f i) ∧ (C i).ideal U = Ideal.span {f i} := by
   classical
   induction s using Finset.cons_induction with
   | empty => exact ⟨W, hxW, le_rfl, 0, by simp⟩
@@ -102,8 +103,8 @@ theorem exists_affineOpen_le_forall_ideal_eq_span {ι : Type*} (s : Finset ι)
           (hC i (Finset.mem_cons_self ..)) x
       obtain ⟨-, ⟨A, hA, rfl⟩, hxA, hsub⟩ :=
         X.isBasis_affineOpens.exists_subset_of_mem_open
-          (show x ∈ (W'.1 : Set X) ∩ (V : Set X) from ⟨hxW', hxV⟩)
-          ((W'.1 : X.Opens).isOpen.inter V.isOpen)
+          (show x ∈ (W'.val : Set X) ∩ (V : Set X) from ⟨hxW', hxV⟩)
+          ((W'.val : X.Opens).isOpen.inter V.isOpen)
       have hAW' : (⟨A, hA⟩ : X.affineOpens) ≤ W' := fun z hz => (hsub hz).1
       have hAV : (⟨A, hA⟩ : X.affineOpens) ≤ (⟨V, hV⟩ : X.affineOpens) := fun z hz => (hsub hz).2
       refine ⟨⟨A, hA⟩, hxA, hAW'.trans hW'W, Function.update

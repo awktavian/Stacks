@@ -132,8 +132,8 @@ statement of [Stacks, Tag 01Y6] needs beyond quasi-coherence. -/
 theorem isFiniteType_pushforward [IsFinite f] [F.IsQuasicoherent] [F.IsFiniteType] :
     ((Scheme.Modules.pushforward f).obj F).IsFiniteType :=
   isFiniteType_of_cover_isFiniteTildeOn _ (fun V : X.affineOpens => (V : X.Opens))
-    (IsOpenCover.mk (iSup_affineOpens_eq_top X)) (fun V => V.2)
-    (fun V => isFiniteTildeOn_pushforward f F _ V.2)
+    (IsOpenCover.mk (iSup_affineOpens_eq_top X)) (fun V => V.property)
+    (fun V => isFiniteTildeOn_pushforward f F _ V.property)
 
 /-- **The preimages of the affine opens of `X` cover `Y`**, for any morphism `f : Y ⟶ X`. -/
 theorem isOpenCover_preimage_affineOpens :
@@ -150,13 +150,13 @@ theorem isFiniteType_pushforward_iff [IsFinite f] [F.IsQuasicoherent] :
   refine isFiniteType_of_cover_isFiniteTildeOn F
     (fun V : X.affineOpens => f ⁻¹ᵁ (V : X.Opens))
     (f.iSup_preimage_eq_top (iSup_affineOpens_eq_top X))
-    (fun V => V.2.preimage f) (fun V => ?_)
+    (fun V => V.property.preimage f) (fun V => ?_)
   have hP : Module.Finite Γ(X, (V : X.Opens))
       Γ((Scheme.Modules.pushforward f).obj F, (V : X.Opens)) :=
-    finite_sections _ V.2
+    finite_sections _ V.property
   have hF : Module.Finite Γ(Y, f ⁻¹ᵁ (V : X.Opens)) Γ(F, f ⁻¹ᵁ (V : X.Opens)) :=
     finite_sections_of_finite_sections_pushforward f F hP
-  exact isFiniteTildeOn_of_finite_sections F _ (V.2.preimage f) hF
+  exact isFiniteTildeOn_of_finite_sections F _ (V.property.preimage f) hF
 
 end Stacks.AlgebraicGeometry.FinitePushforwardCoherent
 

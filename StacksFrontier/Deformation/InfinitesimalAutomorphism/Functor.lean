@@ -61,7 +61,7 @@ public structure ChosenPushforwardsAt
   /-- The chosen pushforward along an arrow out of `p.obj x`. -/
   obj : ∀ A : Under (p.obj x), p.Fiber A.right
   /-- The chosen arrow from `x` to the pushforward. -/
-  inclusion : ∀ A : Under (p.obj x), x ⟶ (obj A).1
+  inclusion : ∀ A : Under (p.obj x), x ⟶ (obj A).val
   /-- The chosen arrow has the pushforward universal property. -/
   inclusion_cocartesian : ∀ A : Under (p.obj x),
     p.IsStronglyCocartesian A.hom (inclusion A)
@@ -75,7 +75,7 @@ public def ofCofiberedInGroupoids
     {F : Type u₁} [Category.{v₁} F] {C : Type u₂} [Category.{v₂} C]
     {p : F ⥤ C} {x : F} (hp : IsCofiberedInGroupoids p)
     (obj : ∀ A : Under (p.obj x), p.Fiber A.right)
-    (inclusion : ∀ A : Under (p.obj x), x ⟶ (obj A).1)
+    (inclusion : ∀ A : Under (p.obj x), x ⟶ (obj A).val)
     (inclusion_lift : ∀ A : Under (p.obj x), p.IsHomLift A.hom (inclusion A)) :
     ChosenPushforwardsAt p x where
   obj := obj
@@ -108,7 +108,7 @@ variable {F : Type u₁} [Category.{v₁} F] {C : Type u₂} [Category.{v₂} C]
 /-- The canonical arrow between two chosen pushforwards. -/
 @[implicit_reducible]
 public noncomputable def map {A B : Under (p.obj x)} (f : A ⟶ B) :
-    (P.obj A).1 ⟶ (P.obj B).1 := by
+    (P.obj A).val ⟶ (P.obj B).val := by
   let := P.inclusion_cocartesian A
   let := P.inclusion_cocartesian B
   exact Functor.IsStronglyCocartesian.map p A.hom (P.inclusion A) f.w.symm (P.inclusion B)
@@ -138,14 +138,14 @@ public instance map_cocartesian {A B : Under (p.obj x)} (f : A ⟶ B) :
 
 /-- A lift of `f.right` compatible with the inclusions is the canonical arrow `P.map f`. -/
 private theorem map_eq_of_inclusion_comp {A B : Under (p.obj x)} (f : A ⟶ B)
-    (g : (P.obj A).1 ⟶ (P.obj B).1) (hg : p.IsHomLift f.right g)
+    (g : (P.obj A).val ⟶ (P.obj B).val) (hg : p.IsHomLift f.right g)
     (h : P.inclusion A ≫ g = P.inclusion B) : P.map f = g := by
   let := P.inclusion_cocartesian A
   exact Functor.IsStronglyCocartesian.ext p A.hom (P.inclusion A) f.right (by simpa using h.symm)
 
 @[simp]
-public lemma map_id (A : Under (p.obj x)) : P.map (𝟙 A) = 𝟙 (P.obj A).1 :=
-  P.map_eq_of_inclusion_comp _ _ (CategoryTheory.IsHomLift.id (P.obj A).2) (by simp)
+public lemma map_id (A : Under (p.obj x)) : P.map (𝟙 A) = 𝟙 (P.obj A).val :=
+  P.map_eq_of_inclusion_comp _ _ (CategoryTheory.IsHomLift.id (P.obj A).property) (by simp)
 
 @[reassoc (attr := simp)]
 public lemma map_comp {A B D : Under (p.obj x)} (f : A ⟶ B) (g : B ⟶ D) :
@@ -157,16 +157,16 @@ public lemma map_comp {A B D : Under (p.obj x)} (f : A ⟶ B) (g : B ⟶ D) :
 of an earlier pushforward. -/
 @[implicit_reducible]
 public noncomputable def transportHom {A B : Under (p.obj x)} (f : A ⟶ B)
-    (a : Aut (P.obj A)) : (P.obj B).1 ⟶ (P.obj B).1 := by
+    (a : Aut (P.obj A)) : (P.obj B).val ⟶ (P.obj B).val := by
   let := P.map_cocartesian f
-  let : p.IsHomLift (𝟙 A.right) a.hom.val := a.hom.2
+  let : p.IsHomLift (𝟙 A.right) a.asIso.hom.val := a.asIso.hom.property
   let : p.IsHomLift f.right
-      (a.hom.val ≫ P.map f) :=
+      (a.asIso.hom.val ≫ P.map f) :=
     CategoryTheory.IsHomLift.comp_lift_id_left p f.right (P.map f)
-      a.hom.val
+      a.asIso.hom.val
   exact Functor.IsStronglyCocartesian.map p f.right (P.map f)
     (Category.comp_id f.right).symm
-    (a.hom.val ≫ P.map f)
+    (a.asIso.hom.val ≫ P.map f)
 
 public instance transportHom_isHomLift {A B : Under (p.obj x)} (f : A ⟶ B)
     (a : Aut (P.obj A)) : p.IsHomLift (𝟙 B.right) (P.transportHom f a) := by
@@ -177,84 +177,84 @@ public instance transportHom_isHomLift {A B : Under (p.obj x)} (f : A ⟶ B)
 public lemma map_transportHom {A B : Under (p.obj x)} (f : A ⟶ B)
     (a : Aut (P.obj A)) :
     P.map f ≫ P.transportHom f a =
-      a.hom.val ≫ P.map f := by
+      a.asIso.hom.val ≫ P.map f := by
   let := P.map_cocartesian f
-  let : p.IsHomLift (𝟙 A.right) a.hom.val := a.hom.2
+  let : p.IsHomLift (𝟙 A.right) a.asIso.hom.val := a.asIso.hom.property
   let : p.IsHomLift f.right
-      (a.hom.val ≫ P.map f) :=
+      (a.asIso.hom.val ≫ P.map f) :=
     CategoryTheory.IsHomLift.comp_lift_id_left p f.right (P.map f)
-      a.hom.val
+      a.asIso.hom.val
   exact Functor.IsStronglyCocartesian.fac p f.right (P.map f)
     (Category.comp_id f.right).symm
-    (a.hom.val ≫ P.map f)
+    (a.asIso.hom.val ≫ P.map f)
 
 /-- Transport of a fibre automorphism along the canonical arrow between two
 chosen pushforwards. -/
 @[implicit_reducible]
 public noncomputable def transportAut {A B : Under (p.obj x)} (f : A ⟶ B)
     (a : Aut (P.obj A)) : Aut (P.obj B) where
-  hom := ⟨P.transportHom f a, inferInstance⟩
-  inv := ⟨P.transportHom f a.symm, P.transportHom_isHomLift f a.symm⟩
-  hom_inv_id := by
+  asIso.hom := ⟨P.transportHom f a, inferInstance⟩
+  asIso.inv := ⟨P.transportHom f a⁻¹, P.transportHom_isHomLift f a⁻¹⟩
+  asIso.hom_inv_id := by
     apply Functor.Fiber.hom_ext
-    change P.transportHom f a ≫ P.transportHom f a.symm = 𝟙 (P.obj B).1
+    change P.transportHom f a ≫ P.transportHom f a⁻¹ = 𝟙 (P.obj B).val
     let := P.map_cocartesian f
     let := P.transportHom_isHomLift f a
-    let := P.transportHom_isHomLift f a.symm
+    let := P.transportHom_isHomLift f a⁻¹
     let : p.IsHomLift (𝟙 B.right)
-        (P.transportHom f a ≫ P.transportHom f a.symm) :=
+        (P.transportHom f a ≫ P.transportHom f a⁻¹) :=
       by
         simpa using (CategoryTheory.IsHomLift.comp p (𝟙 B.right) (𝟙 B.right)
-          (P.transportHom f a) (P.transportHom f a.symm))
-    let : p.IsHomLift (𝟙 B.right) (𝟙 (P.obj B).1) :=
-      CategoryTheory.IsHomLift.id (P.obj B).2
+          (P.transportHom f a) (P.transportHom f a⁻¹))
+    let : p.IsHomLift (𝟙 B.right) (𝟙 (P.obj B).val) :=
+      CategoryTheory.IsHomLift.id (P.obj B).property
     apply Functor.IsStronglyCocartesian.ext p f.right (P.map f) (𝟙 B.right)
     calc
-      P.map f ≫ (P.transportHom f a ≫ P.transportHom f a.symm) =
-          (P.map f ≫ P.transportHom f a) ≫ P.transportHom f a.symm :=
+      P.map f ≫ (P.transportHom f a ≫ P.transportHom f a⁻¹) =
+          (P.map f ≫ P.transportHom f a) ≫ P.transportHom f a⁻¹ :=
         (Category.assoc _ _ _).symm
       _ =
-          (a.hom.val ≫ P.map f) ≫ P.transportHom f a.symm :=
-        congrArg (fun h ↦ h ≫ P.transportHom f a.symm) (P.map_transportHom f a)
-      _ = a.hom.val ≫ (P.map f ≫ P.transportHom f a.symm) := Category.assoc _ _ _
-      _ = a.hom.val ≫ (a.inv.val ≫ P.map f) :=
-        congrArg (fun h ↦ a.hom.val ≫ h) (P.map_transportHom f a.symm)
+          (a.asIso.hom.val ≫ P.map f) ≫ P.transportHom f a⁻¹ :=
+        congrArg (fun h ↦ h ≫ P.transportHom f a⁻¹) (P.map_transportHom f a)
+      _ = a.asIso.hom.val ≫ (P.map f ≫ P.transportHom f a⁻¹) := Category.assoc _ _ _
+      _ = a.asIso.hom.val ≫ (a.asIso.inv.val ≫ P.map f) :=
+        congrArg (fun h ↦ a.asIso.hom.val ≫ h) (P.map_transportHom f a⁻¹)
       _ = P.map f := by
         rw [← Category.assoc]
-        have h : a.hom.val ≫ a.inv.val = 𝟙 (P.obj A).1 :=
-          congrArg Subtype.val a.hom_inv_id
+        have h : a.asIso.hom.val ≫ a.asIso.inv.val = 𝟙 (P.obj A).val :=
+          congrArg Subtype.val a.asIso.hom_inv_id
         rw [h, Category.id_comp]
-      _ = P.map f ≫ 𝟙 (P.obj B).1 := (Category.comp_id _).symm
-  inv_hom_id := by
+      _ = P.map f ≫ 𝟙 (P.obj B).val := (Category.comp_id _).symm
+  asIso.inv_hom_id := by
     apply Functor.Fiber.hom_ext
-    change P.transportHom f a.symm ≫ P.transportHom f a = 𝟙 (P.obj B).1
+    change P.transportHom f a⁻¹ ≫ P.transportHom f a = 𝟙 (P.obj B).val
     let := P.map_cocartesian f
     let := P.transportHom_isHomLift f a
-    let := P.transportHom_isHomLift f a.symm
+    let := P.transportHom_isHomLift f a⁻¹
     let : p.IsHomLift (𝟙 B.right)
-        (P.transportHom f a.symm ≫ P.transportHom f a) :=
+        (P.transportHom f a⁻¹ ≫ P.transportHom f a) :=
       by
         simpa using (CategoryTheory.IsHomLift.comp p (𝟙 B.right) (𝟙 B.right)
-          (P.transportHom f a.symm) (P.transportHom f a))
-    let : p.IsHomLift (𝟙 B.right) (𝟙 (P.obj B).1) :=
-      CategoryTheory.IsHomLift.id (P.obj B).2
+          (P.transportHom f a⁻¹) (P.transportHom f a))
+    let : p.IsHomLift (𝟙 B.right) (𝟙 (P.obj B).val) :=
+      CategoryTheory.IsHomLift.id (P.obj B).property
     apply Functor.IsStronglyCocartesian.ext p f.right (P.map f) (𝟙 B.right)
     calc
-      P.map f ≫ (P.transportHom f a.symm ≫ P.transportHom f a) =
-          (P.map f ≫ P.transportHom f a.symm) ≫ P.transportHom f a :=
+      P.map f ≫ (P.transportHom f a⁻¹ ≫ P.transportHom f a) =
+          (P.map f ≫ P.transportHom f a⁻¹) ≫ P.transportHom f a :=
         (Category.assoc _ _ _).symm
       _ =
-          (a.inv.val ≫ P.map f) ≫ P.transportHom f a :=
-        congrArg (fun h ↦ h ≫ P.transportHom f a) (P.map_transportHom f a.symm)
-      _ = a.inv.val ≫ (P.map f ≫ P.transportHom f a) := Category.assoc _ _ _
-      _ = a.inv.val ≫ (a.hom.val ≫ P.map f) :=
-        congrArg (fun h ↦ a.inv.val ≫ h) (P.map_transportHom f a)
+          (a.asIso.inv.val ≫ P.map f) ≫ P.transportHom f a :=
+        congrArg (fun h ↦ h ≫ P.transportHom f a) (P.map_transportHom f a⁻¹)
+      _ = a.asIso.inv.val ≫ (P.map f ≫ P.transportHom f a) := Category.assoc _ _ _
+      _ = a.asIso.inv.val ≫ (a.asIso.hom.val ≫ P.map f) :=
+        congrArg (fun h ↦ a.asIso.inv.val ≫ h) (P.map_transportHom f a)
       _ = P.map f := by
         rw [← Category.assoc]
-        have h : a.inv.val ≫ a.hom.val = 𝟙 (P.obj A).1 :=
-          congrArg Subtype.val a.inv_hom_id
+        have h : a.asIso.inv.val ≫ a.asIso.hom.val = 𝟙 (P.obj A).val :=
+          congrArg Subtype.val a.asIso.inv_hom_id
         rw [h, Category.id_comp]
-      _ = P.map f ≫ 𝟙 (P.obj B).1 := (Category.comp_id _).symm
+      _ = P.map f ≫ 𝟙 (P.obj B).val := (Category.comp_id _).symm
 
 /-- Transport of automorphisms is a homomorphism. -/
 @[implicit_reducible]
@@ -263,17 +263,19 @@ public noncomputable def transportAutHom {A B : Under (p.obj x)} (f : A ⟶ B) :
   toFun := P.transportAut f
   map_one' := by
     apply Aut.ext
+    apply Iso.ext
     apply Functor.Fiber.hom_ext
-    change P.transportHom f (1 : Aut (P.obj A)) = 𝟙 (P.obj B).1
+    change P.transportHom f (1 : Aut (P.obj A)) = 𝟙 (P.obj B).val
     let := P.map_cocartesian f
-    let : p.IsHomLift (𝟙 B.right) (𝟙 (P.obj B).1) :=
-      CategoryTheory.IsHomLift.id (P.obj B).2
+    let : p.IsHomLift (𝟙 B.right) (𝟙 (P.obj B).val) :=
+      CategoryTheory.IsHomLift.id (P.obj B).property
     apply Functor.IsStronglyCocartesian.ext p f.right (P.map f) (𝟙 B.right)
     rw [P.map_transportHom]
-    change 𝟙 (P.obj A).1 ≫ P.map f = P.map f ≫ 𝟙 (P.obj B).1
+    change 𝟙 (P.obj A).val ≫ P.map f = P.map f ≫ 𝟙 (P.obj B).val
     simp
   map_mul' a b := by
     apply Aut.ext
+    apply Iso.ext
     apply Functor.Fiber.hom_ext
     change P.transportHom f (a * b) = P.transportHom f b ≫ P.transportHom f a
     let := P.map_cocartesian f
@@ -286,13 +288,13 @@ public noncomputable def transportAutHom {A B : Under (p.obj x)} (f : A ⟶ B) :
           (P.transportHom f b) (P.transportHom f a))
     apply Functor.IsStronglyCocartesian.ext p f.right (P.map f) (𝟙 B.right)
     calc
-      P.map f ≫ P.transportHom f (a * b) = (a * b).hom.val ≫ P.map f :=
+      P.map f ≫ P.transportHom f (a * b) = (a * b).asIso.hom.val ≫ P.map f :=
         P.map_transportHom f (a * b)
-      _ = (b.hom.val ≫ a.hom.val) ≫ P.map f := rfl
-      _ = b.hom.val ≫ (a.hom.val ≫ P.map f) := Category.assoc _ _ _
-      _ = b.hom.val ≫ (P.map f ≫ P.transportHom f a) :=
-        congrArg (fun h ↦ b.hom.val ≫ h) (P.map_transportHom f a).symm
-      _ = (b.hom.val ≫ P.map f) ≫ P.transportHom f a :=
+      _ = (b.asIso.hom.val ≫ a.asIso.hom.val) ≫ P.map f := rfl
+      _ = b.asIso.hom.val ≫ (a.asIso.hom.val ≫ P.map f) := Category.assoc _ _ _
+      _ = b.asIso.hom.val ≫ (P.map f ≫ P.transportHom f a) :=
+        congrArg (fun h ↦ b.asIso.hom.val ≫ h) (P.map_transportHom f a).symm
+      _ = (b.asIso.hom.val ≫ P.map f) ≫ P.transportHom f a :=
         (Category.assoc _ _ _).symm
       _ = (P.map f ≫ P.transportHom f b) ≫ P.transportHom f a :=
         congrArg (fun h ↦ h ≫ P.transportHom f a) (P.map_transportHom f b).symm
@@ -303,8 +305,9 @@ public noncomputable def transportAutHom {A B : Under (p.obj x)} (f : A ⟶ B) :
 public lemma transportAut_id (A : Under (p.obj x)) (a : Aut (P.obj A)) :
     P.transportAut (𝟙 A) a = a := by
   apply Aut.ext
+  apply Iso.ext
   apply Functor.Fiber.hom_ext
-  show P.transportHom (𝟙 A) a = a.hom.val
+  change P.transportHom (𝟙 A) a = a.asIso.hom.val
   simpa only [P.map_id, Category.id_comp, Category.comp_id] using
     P.map_transportHom (𝟙 A) a
 
@@ -312,8 +315,9 @@ public lemma transportAut_comp {A B D : Under (p.obj x)} (f : A ⟶ B) (g : B �
     (a : Aut (P.obj A)) :
     P.transportAut (f ≫ g) a = P.transportAut g (P.transportAut f a) := by
   apply Aut.ext
+  apply Iso.ext
   apply Functor.Fiber.hom_ext
-  show P.transportHom (f ≫ g) a =
+  change P.transportHom (f ≫ g) a =
     P.transportHom g (P.transportAut f a)
   let := P.map_cocartesian (f ≫ g)
   let := P.transportHom_isHomLift (f ≫ g) a
@@ -322,7 +326,7 @@ public lemma transportAut_comp {A B D : Under (p.obj x)} (f : A ⟶ B) (g : B �
     (𝟙 D.right)
   rw [P.map_transportHom (f ≫ g) a, P.map_comp f g,
     Category.assoc, P.map_transportHom g (P.transportAut f a)]
-  show a.hom.val ≫ (P.map f ≫ P.map g) =
+  change a.asIso.hom.val ≫ (P.map f ≫ P.map g) =
     P.map f ≫ (P.transportHom f a ≫ P.map g)
   simp only [← Category.assoc, P.map_transportHom f a]
 

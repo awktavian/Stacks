@@ -67,8 +67,8 @@ variable {T : BigFppfOver B S hS} {X : AlgebraicSpaces B S hS} (f : X ⟶ scheme
 /-- **The chartwise structure map of `f : X ⟶ T`**: on an étale scheme chart `U` of `X`, the ring
 map `Γ(T, 𝒪_T) → Γ(U, 𝒪_U)` of the morphism of schemes `U ⟶ T` induced by `f`. -/
 def chartBaseStructurePresheafMap :
-    (Functor.const (SmallEtale B S hS X.1)ᵒᵖ).obj (CommRingCat.of (baseRing B S hS T)) ⟶
-      structurePresheaf B S hS X.1 where
+    (Functor.const (SmallEtale B S hS X.obj)ᵒᵖ).obj (CommRingCat.of (baseRing B S hS T)) ⟶
+      structurePresheaf B S hS X.obj where
   app U := Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (chartToBaseOfMap f U.unop)).op
   naturality {U V} m := by
     change 𝟙 _ ≫ Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (chartToBaseOfMap f V.unop)).op =
@@ -78,23 +78,23 @@ def chartBaseStructurePresheafMap :
       chartToBaseOfMap_naturality]
 
 /-- The constant sheaf of rings with value `Γ(T, 𝒪_T)` on the small étale site of `X`. -/
-abbrev chartBaseConstantRing : Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u} :=
-  (constantSheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u}).obj
+abbrev chartBaseConstantRing : Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u} :=
+  (constantSheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u}).obj
     (CommRingCat.of (baseRing B S hS T))
 
 /-- **The structure map `Λ̲ ⟶ 𝒪_X` of `f : X ⟶ T`**, `Λ = Γ(T, 𝒪_T)`: the map of sheaves of rings
 induced by the chartwise structure maps. -/
 def chartBaseStructureMap :
     chartBaseConstantRing (X := X) (T := T) ⟶ (smallEtaleRingedTopos B S hS X).O :=
-  ((sheafificationAdjunction (SmallEtale.topology B S hS X.1) CommRingCat.{u}).homEquiv _ _).symm
+  ((sheafificationAdjunction (SmallEtale.topology B S hS X.obj) CommRingCat.{u}).homEquiv _ _).symm
     (chartBaseStructurePresheafMap f)
 
 /-- The structure map is the sheafification of the chartwise structure maps. -/
 theorem toSheafify_comp_chartBaseStructureMap :
-    toSheafify (SmallEtale.topology B S hS X.1)
-        ((Functor.const (SmallEtale B S hS X.1)ᵒᵖ).obj (CommRingCat.of (baseRing B S hS T))) ≫
+    toSheafify (SmallEtale.topology B S hS X.obj)
+        ((Functor.const (SmallEtale B S hS X.obj)ᵒᵖ).obj (CommRingCat.of (baseRing B S hS T))) ≫
       (chartBaseStructureMap f).hom = chartBaseStructurePresheafMap f := by
-  have h := ((sheafificationAdjunction (SmallEtale.topology B S hS X.1)
+  have h := ((sheafificationAdjunction (SmallEtale.topology B S hS X.obj)
     CommRingCat.{u}).homEquiv _ (smallEtaleRingedTopos B S hS X).O).apply_symm_apply
     (chartBaseStructurePresheafMap f)
   rw [Adjunction.homEquiv_unit, sheafificationAdjunction_unit_app] at h
@@ -109,7 +109,7 @@ section IdentityChart
 variable (T : BigFppfOver B S hS)
 
 /-- The identity chart of `T`, as an étale chart of the algebraic space represented by `T`. -/
-abbrev schemeSpaceIdChart : SmallEtale B S hS (schemeSpace T).1 := idEtaleChart B S hS T
+abbrev schemeSpaceIdChart : SmallEtale B S hS (schemeSpace T).obj := idEtaleChart B S hS T
 
 /-- The morphism of schemes from the identity chart of `T` to `T` is the identity. -/
 theorem chartToBaseOfMap_id_schemeSpaceIdChart :
@@ -139,7 +139,7 @@ end IdentityChart
 section InverseImage
 
 variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) {M : CommRingCat.{u}}
-  (σ : (constantSheaf (SmallEtale.topology B S hS Y.1) CommRingCat.{u}).obj M ⟶
+  (σ : (constantSheaf (SmallEtale.topology B S hS Y.obj) CommRingCat.{u}).obj M ⟶
     (smallEtaleRingedTopos B S hS Y).O)
 
 /-- **The inverse image of a structure map, on global sections.** For `f : X ⟶ Y` and a map
@@ -158,7 +158,7 @@ theorem constantSheafInverseImageIso_hom_comp_eq :
   let adj1 := constantSheafGlobalSectionsAdj X
   let adj2 := ((constantSheafGlobalSectionsAdj Y).comp
       p.toToposHom.ringAdjunction).ofNatIsoRight (globalSectionsPushforwardIso f)
-  have key : ∀ {O} (h : (constantSheaf (SmallEtale.topology B S hS Y.1) CommRingCat.{u} ⋙
+  have key : ∀ {O} (h : (constantSheaf (SmallEtale.topology B S hS Y.obj) CommRingCat.{u} ⋙
         p.toToposHom.inverseImageRing).obj M ⟶ O),
       adj1.homEquiv _ _ ((adj1.leftAdjointUniq adj2).hom.app _ ≫ h) = adj2.homEquiv _ _ h := by
     intro O h
@@ -192,8 +192,8 @@ variable {T : BigFppfOver B S hS} {X : AlgebraicSpaces B S hS} (f : X ⟶ scheme
 /-- An étale scheme chart `U` of `X` over the identity chart of `T`: the commutative diagram of
 charts over `f : X ⟶ T` whose vertical morphism is the morphism of schemes `U ⟶ T` induced by
 `f`. -/
-def affineTargetChartDiagram (U : SmallEtale B S hS X.1) :
-    ChartDiagram B S hS X.1 (schemeSpace T).1 f.hom where
+def affineTargetChartDiagram (U : SmallEtale B S hS X.obj) :
+    ChartDiagram B S hS X.obj (schemeSpace T).obj f.hom where
   U := U
   V := schemeSpaceIdChart T
   g := chartToBaseOfMap f U
@@ -211,7 +211,7 @@ def chartBaseGlobalStructureMap :
 
 /-- **The global structure map of `f`, restricted to a chart**, is the chart's own structure map
 `Γ(U ⟶ T)`. -/
-theorem chartBaseGlobalStructureMap_comp_res (U : SmallEtale B S hS X.1) :
+theorem chartBaseGlobalStructureMap_comp_res (U : SmallEtale B S hS X.obj) :
     chartBaseGlobalStructureMap f ≫
         ringGlobalSectionsRes X (smallEtaleRingedTopos B S hS X).O U =
       (chartBaseStructurePresheafMap f).app (op U) := by
@@ -246,7 +246,7 @@ theorem chartBaseGlobalStructureMap_comp_res (U : SmallEtale B S hS X.1) :
   refine (congrArg Q (ConcreteCategory.congr_hom hN _)).trans ?_
   refine (congrArg (fun y => Q (p.fSharp.hom.app (op d.V) y))
     (ConcreteCategory.congr_hom hA a)).trans (hC.trans ?_)
-  show Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (chartToBaseOfMap f U)).op
+  change Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (chartToBaseOfMap f U)).op
       ((st.app (op (schemeSpaceIdChart T))) a) =
     Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (chartToBaseOfMap f U)).op a
   exact congrArg _ (chartBaseStructurePresheafMap_app_schemeSpaceIdChart_apply T a)
@@ -260,7 +260,7 @@ theorem constantSheafInverseImageIso_hom_comp_chartBaseStructureMap :
       chartBaseStructureMap f := by
   refine (constantSheafInverseImageIso_hom_comp_eq f _).trans ?_
   refine ObjectProperty.hom_ext _ (sheafify_hom_ext _ _ _
-    (smallEtaleRingedTopos B S hS X).O.cond ?_)
+    (smallEtaleRingedTopos B S hS X).O.property ?_)
   refine NatTrans.ext (funext fun U => ?_)
   refine (toSheafify_comp_constantSheafGlobalSectionsAdj_homEquiv_symm_app X
     (chartBaseGlobalStructureMap f) U.unop).trans ?_
@@ -271,8 +271,8 @@ theorem constantSheafInverseImageIso_hom_comp_chartBaseStructureMap :
 map of the constant presheaf, `Λ̲_X ≅ f⁻¹Λ̲_T ⟶ f⁻¹𝒪_T ⟶ 𝒪_X` is, on every chart `U`, the ring
 map `Γ(U ⟶ T)`. -/
 theorem toSheafify_comp_inverseImageStructureMap :
-    toSheafify (SmallEtale.topology B S hS X.1)
-        ((Functor.const (SmallEtale B S hS X.1)ᵒᵖ).obj (CommRingCat.of (baseRing B S hS T))) ≫
+    toSheafify (SmallEtale.topology B S hS X.obj)
+        ((Functor.const (SmallEtale B S hS X.obj)ᵒᵖ).obj (CommRingCat.of (baseRing B S hS T))) ≫
       ((constantSheafInverseImageIso f).hom.app (CommRingCat.of (baseRing B S hS T)) ≫
         (smallEtaleRingedToposHom B S hS f).toToposHom.inverseImageRing.map
           (chartBaseStructureMap (𝟙 (schemeSpace T))) ≫

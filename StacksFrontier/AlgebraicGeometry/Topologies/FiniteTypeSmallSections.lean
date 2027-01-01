@@ -53,7 +53,7 @@ theorem small_sections_of_isFiniteType [EssentiallySmall.{w} C]
   let ι : SmallModel.{w} C → C := fun d ↦ e.inverse.obj d
   -- the representatives of the members of the covering family, with a chosen member each
   let T : Set (SmallModel.{w} C) := {d | ∃ i, Nonempty (ι d ≅ U i)}
-  choose i₀ φ using fun d : T ↦ (show ∃ i, Nonempty (ι d ≅ U i) from d.2)
+  choose i₀ φ using fun d : T ↦ (show ∃ i, Nonempty (ι d ≅ U i) from d.property)
   -- the small set of linear combinations of restrictions of the chosen generators
   let A : (W : C) → Set (M.val.obj (op W)) := fun W ↦ Set.range
     (fun p : Σ (d : T), Σ (_ : W ⟶ U (i₀ d)), Fin (n (i₀ d)) → R.obj.obj (op W) ↦
@@ -78,7 +78,7 @@ theorem small_sections_of_isFiniteType [EssentiallySmall.{w} C]
     refine J.superset_covering (fun W'' g' hg' ↦ ?_) hS
     obtain ⟨a, ha⟩ := hSgen W'' g' hg'
     refine ⟨⟨d, g' ≫ g₁, a⟩, ?_⟩
-    show ∑ j, a j • ρ (g' ≫ g₁) (s (i₀ d) j) = ρ (g' ≫ g) t
+    change ∑ j, a j • ρ (g' ≫ g₁) (s (i₀ d) j) = ρ (g' ≫ g) t
     rw [hρ g g']
     exact ha
   -- a section is determined by its restrictions into `A` along arrows out of the small model

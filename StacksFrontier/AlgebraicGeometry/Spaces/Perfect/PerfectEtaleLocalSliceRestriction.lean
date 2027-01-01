@@ -51,6 +51,15 @@ the squares the transfer principles ask for are identities.
 * [Stacks Project, Tag 04M0](https://stacks.math.columbia.edu/tag/04M0)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_isDenseSubsite_postcompOverEquivalence_inverse
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -72,106 +81,123 @@ variable {X Y : AlgebraicSpaces B S hS}
 `f ∘ V` to the slice of the small étale site of `X` at the chart `V`, along the slice form of
 Stacks 04M0.  The structure sheaves agree on the nose, so no change of scalars occurs. -/
 abbrev etaleSliceRestriction (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
-    (V : (smallEtaleRingedSite B S hS X.1 X.2).C) :
+    (V : (smallEtaleRingedSite B S hS X.obj X.property).C) :
     SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS Y.1 Y.2).O).over
+        (smallEtaleRingedSite B S hS Y.obj Y.property).O).over
         ((smallEtaleRingedSitePostcomp B S hS f hf).obj V)) ⥤
       SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X.1 X.2).O).over V) :=
+        (smallEtaleRingedSite B S hS X.obj X.property).O).over V) :=
   SheafOfModules.pushforward
     (F := (smallEtaleRingedSitePostcompOverEquivalence B S hS f hf V).functor) (𝟙 _)
 
 /-- The restriction of modules along the slice form of Stacks 04M0 is an equivalence: it is the
 reindexing of modules along an equivalence of sites. -/
 def etaleSliceRestrictionEquivalence (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
-    (V : (smallEtaleRingedSite B S hS X.1 X.2).C) :
+    (V : (smallEtaleRingedSite B S hS X.obj X.property).C) :
     SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS Y.1 Y.2).O).over
+        (smallEtaleRingedSite B S hS Y.obj Y.property).O).over
         ((smallEtaleRingedSitePostcomp B S hS f hf).obj V)) ≌
       SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X.1 X.2).O).over V) :=
-  Stacks.SheafOfModules.reindexEquivalence (J' := (smallEtaleRingedSite B S hS X.1 X.2).J.over V)
+        (smallEtaleRingedSite B S hS X.obj X.property).O).over V) :=
+  Stacks.SheafOfModules.reindexEquivalence (J' :=
+      (smallEtaleRingedSite B S hS X.obj X.property).J.over V)
     (smallEtaleRingedSitePostcompOverEquivalence B S hS f hf V)
-    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O).over
+    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O).over
       ((smallEtaleRingedSitePostcomp B S hS f hf).obj V))
 
 /-- The functor of `AlgebraicGeometry.Space.etaleSliceRestrictionEquivalence` is
 `AlgebraicGeometry.Space.etaleSliceRestriction`. -/
 theorem etaleSliceRestrictionEquivalence_functor (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
-    (V : (smallEtaleRingedSite B S hS X.1 X.2).C) :
+    (V : (smallEtaleRingedSite B S hS X.obj X.property).C) :
     (etaleSliceRestrictionEquivalence B S hS f hf V).functor =
       etaleSliceRestriction B S hS f hf V := rfl
 
 /-- The slice restriction `AlgebraicGeometry.Space.etaleSliceRestriction` is additive. -/
-instance etaleSliceRestriction_additive (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
-    (V : (smallEtaleRingedSite B S hS X.1 X.2).C) :
+theorem etaleSliceRestriction_additive (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
+    (V : (smallEtaleRingedSite B S hS X.obj X.property).C) :
     (etaleSliceRestriction B S hS f hf V).Additive :=
   inferInstanceAs (SheafOfModules.pushforward
     (F := (smallEtaleRingedSitePostcompOverEquivalence B S hS f hf V).functor) (𝟙 _)).Additive
 
+attribute [local instance] AlgebraicGeometry.Space.etaleSliceRestriction_additive
+
 /-- The slice restriction `AlgebraicGeometry.Space.etaleSliceRestriction` is an equivalence. -/
-instance etaleSliceRestriction_isEquivalence (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
-    (V : (smallEtaleRingedSite B S hS X.1 X.2).C) :
+theorem etaleSliceRestriction_isEquivalence (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
+    (V : (smallEtaleRingedSite B S hS X.obj X.property).C) :
     (etaleSliceRestriction B S hS f hf V).IsEquivalence :=
   inferInstanceAs (etaleSliceRestrictionEquivalence B S hS f hf V).functor.IsEquivalence
 
+attribute [local instance] AlgebraicGeometry.Space.etaleSliceRestriction_isEquivalence
+
 /-- The slice restriction `AlgebraicGeometry.Space.etaleSliceRestriction` preserves finite
 limits. -/
-instance etaleSliceRestriction_preservesFiniteLimits (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
-    (V : (smallEtaleRingedSite B S hS X.1 X.2).C) :
+theorem etaleSliceRestriction_preservesFiniteLimits (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
+    (V : (smallEtaleRingedSite B S hS X.obj X.property).C) :
     PreservesFiniteLimits (etaleSliceRestriction B S hS f hf V) :=
   inferInstance
 
 /-- The slice restriction `AlgebraicGeometry.Space.etaleSliceRestriction` preserves finite
 colimits. -/
-instance etaleSliceRestriction_preservesFiniteColimits (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
-    (V : (smallEtaleRingedSite B S hS X.1 X.2).C) :
+theorem etaleSliceRestriction_preservesFiniteColimits (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
+    (V : (smallEtaleRingedSite B S hS X.obj X.property).C) :
     PreservesFiniteColimits (etaleSliceRestriction B S hS f hf V) :=
   inferInstance
 
 /-- The inverse of the slice restriction. -/
 abbrev etaleSliceExtension (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
-    (V : (smallEtaleRingedSite B S hS X.1 X.2).C) :=
+    (V : (smallEtaleRingedSite B S hS X.obj X.property).C) :=
   (etaleSliceRestrictionEquivalence B S hS f hf V).inverse
 
 /-- The inverse `AlgebraicGeometry.Space.etaleSliceExtension` of the slice restriction is
 additive. -/
-instance etaleSliceExtension_additive (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
-    (V : (smallEtaleRingedSite B S hS X.1 X.2).C) :
+theorem etaleSliceExtension_additive (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
+    (V : (smallEtaleRingedSite B S hS X.obj X.property).C) :
     (etaleSliceExtension B S hS f hf V).Additive :=
   Functor.additive_of_preserves_binary_products _
+
+attribute [local instance] AlgebraicGeometry.Space.etaleSliceExtension_additive
 
 /-- Restricting an `𝒪_Y`-module to the slice at `f ∘ V` and then along the slice comparison is
 restricting its étale pullback to the slice at `V`; the two are equal. -/
 def etaleSliceRestrictionSquare (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
-    (V : (smallEtaleRingedSite B S hS X.1 X.2).C) :
+    (V : (smallEtaleRingedSite B S hS X.obj X.property).C) :
     SheafOfModules.overFunctor.{u}
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)
+        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)
         ((smallEtaleRingedSitePostcomp B S hS f hf).obj V) ⋙
       etaleSliceRestriction B S hS f hf V ≅
       etaleModulePullback.{u, u} B S hS f hf ⋙
         SheafOfModules.overFunctor.{u}
-          (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) V :=
+          (Stacks.SheafOfModules.Tensor.ringSheaf
+              (smallEtaleRingedSite B S hS X.obj X.property).O) V :=
   Iso.refl _
 
 /-- The slice restriction carries the unit to the unit, on the nose. -/
 def etaleSliceRestrictionUnitIso (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
-    (V : (smallEtaleRingedSite B S hS X.1 X.2).C) :
+    (V : (smallEtaleRingedSite B S hS X.obj X.property).C) :
     (etaleSliceRestriction B S hS f hf V).obj (SheafOfModules.unit _) ≅
       SheafOfModules.unit _ :=
   Iso.refl _
 
 end Slice
 
+attribute [local instance] AlgebraicGeometry.Space.etaleSliceExtension_additive
+
+attribute [local instance] AlgebraicGeometry.Space.etaleSliceRestriction_additive
+
+attribute [local instance] AlgebraicGeometry.Space.etaleSliceRestriction_isEquivalence
+
 /-! ### Restriction along an étale morphism -/
 
 /-- Postcomposition with an étale morphism is cocontinuous for the topologies of the small étale
 ringed sites. -/
-instance smallEtaleRingedSitePostcomp_isCocontinuous {X Y : AlgebraicSpaces B S hS}
+theorem smallEtaleRingedSitePostcomp_isCocontinuous {X Y : AlgebraicSpaces B S hS}
     (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) :
     (smallEtaleRingedSitePostcomp B S hS f hf).IsCocontinuous
-      (smallEtaleRingedSite B S hS X.1 X.2).J (smallEtaleRingedSite B S hS Y.1 Y.2).J :=
+      (smallEtaleRingedSite B S hS X.obj X.property).J (smallEtaleRingedSite B S hS Y.obj
+          Y.property).J :=
   smallEtalePostcomp_isCocontinuous B S hS f hf
+
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSitePostcomp_isCocontinuous
 
 /-! ### Descent along an étale covering -/
 
@@ -184,16 +210,17 @@ variable {I : Type} {X : AlgebraicSpaces B S hS} (Yi : I → AlgebraicSpaces B S
 of an algebraic space `X` and `E` an object of `D(𝒪_X)`.  If every restriction `E|_{U_i}` is
 perfect, then `E` is perfect. -/
 theorem isPerfect_of_isEtaleCovering
-    (hcov : IsEtaleCovering B S hS (fun i => (Yi i).1) (fun i => (f i).hom))
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (hE : ∀ i, (smallEtaleRingedSite B S hS (Yi i).1 (Yi i).2).IsPerfect
+    (hcov : IsEtaleCovering B S hS (fun i => (Yi i).obj) (fun i => (f i).hom))
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (hE : ∀ i, (smallEtaleRingedSite B S hS (Yi i).obj (Yi i).property).IsPerfect
       ((etaleModulePullback.{u, u} B S hS (f i) (hcov.etale i)).mapDerivedCategory.obj E)) :
-    (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect E := by
+    (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect E := by
   have : ∀ i, (smallEtaleRingedSitePostcomp B S hS (f i) (hcov.etale i)).IsContinuous
-      (smallEtaleRingedSite B S hS (Yi i).1 (Yi i).2).J (smallEtaleRingedSite B S hS X.1 X.2).J :=
+      (smallEtaleRingedSite B S hS (Yi i).obj (Yi i).property).J (smallEtaleRingedSite B S hS X.obj
+          X.property).J :=
     fun i => smallEtaleRingedSite_isContinuous_smallEtalePostcomp B S hS (f i) (hcov.etale i)
   refine RingedSite.isPerfect_of_forall_isPerfect_mapDerivedCategory
-    (Y := fun i => smallEtaleRingedSite B S hS (Yi i).1 (Yi i).2)
+    (Y := fun i => smallEtaleRingedSite B S hS (Yi i).obj (Yi i).property)
     (fun i => smallEtaleRingedSitePostcomp B S hS (f i) (hcov.etale i))
     (fun i => etaleModulePullback.{u, u} B S hS (f i) (hcov.etale i))
     (fun i W => etaleSliceExtension B S hS (f i) (hcov.etale i) W)
@@ -215,8 +242,8 @@ end Descent
 section Square
 
 variable {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
-  (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
+  {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
+  (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
 
 /-- The two members of an elementary distinguished square, the open subspace and the étale
 algebraic space, indexed by `Bool`. -/
@@ -233,10 +260,10 @@ abbrev edsCoveringMemberHom : ∀ b : Bool, edsCoveringMember B S hS hsq b ⟶ W
 covering of the target**: every point lies on the open subspace or, lying on its reduced closed
 complement over which the étale morphism is an isomorphism, lifts along the étale morphism. -/
 theorem isEtaleCovering_edsCoveringMember :
-    IsEtaleCovering B S hS (fun b => (edsCoveringMember B S hS hsq b).1)
+    IsEtaleCovering B S hS (fun b => (edsCoveringMember B S hS hsq b).obj)
       (fun b => (edsCoveringMemberHom B S hS hsq b).hom) := by
   classical
-  refine ⟨W.2, fun b => (edsCoveringMember B S hS hsq b).2, ?_, ?_⟩
+  refine ⟨W.property, fun b => (edsCoveringMember B S hS hsq b).property, ?_, ?_⟩
   · intro b
     cases b
     · exact isEtale_edsOpenHom B S hS hsq
@@ -245,7 +272,7 @@ theorem isEtaleCovering_edsCoveringMember :
     by_cases hx : x ∈ Set.range (pointsMap B S hS Uo.toFunctor Uo.ι)
     · obtain ⟨z, hz⟩ := hx
       exact Set.mem_iUnion.mpr ⟨false, ⟨z, hz⟩⟩
-    · let D := reducedClosedSubspace B S hS W.1 W.2
+    · let D := reducedClosedSubspace B S hS W.obj W.property
         (Set.range (pointsMap B S hS Uo.toFunctor Uo.ι))ᶜ hsq.isClosedComplement
       have hxD : x ∈ Set.range (pointsMap B S hS D.toFunctor D.ι) := by
         rw [range_pointsMap_ι_reducedClosedSubspace]
@@ -261,14 +288,16 @@ theorem isEtaleCovering_edsCoveringMember :
 /-- **Perfectness may be checked on the two members of an elementary distinguished square.**
 If `(U ⊆ X, j : V ⟶ X)` is an elementary distinguished square and `E` is an object of `D(𝒪_X)`
 with `E|_U` and `E|_V` perfect, then `E` is perfect. -/
-theorem isPerfect_of_isPerfect_eds (E : DerivedCategory (Modules.{u, u} B S hS W.1 W.2))
-    (hU : (smallEtaleRingedSite B S hS (edsOpen B S hS hsq).1 (edsOpen B S hS hsq).2).IsPerfect
+theorem isPerfect_of_isPerfect_eds (E : DerivedCategory (Modules.{u, u} B S hS W.obj W.property))
+    (hU : (smallEtaleRingedSite B S hS (edsOpen B S hS hsq).obj
+        (edsOpen B S hS hsq).property).IsPerfect
       ((etaleModulePullback.{u, u} B S hS (edsOpenHom B S hS hsq)
         (isEtale_edsOpenHom B S hS hsq)).mapDerivedCategory.obj E))
-    (hV : (smallEtaleRingedSite B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2).IsPerfect
+    (hV : (smallEtaleRingedSite B S hS (edsEtale B S hS hsq).obj
+        (edsEtale B S hS hsq).property).IsPerfect
       ((etaleModulePullback.{u, u} B S hS (edsEtaleHom B S hS hsq)
         (isEtale_edsEtaleHom B S hS hsq)).mapDerivedCategory.obj E)) :
-    (smallEtaleRingedSite B S hS W.1 W.2).IsPerfect E :=
+    (smallEtaleRingedSite B S hS W.obj W.property).IsPerfect E :=
   isPerfect_of_isEtaleCovering B S hS (edsCoveringMember B S hS hsq)
     (edsCoveringMemberHom B S hS hsq)
     (isEtaleCovering_edsCoveringMember B S hS hsq) E fun b => by

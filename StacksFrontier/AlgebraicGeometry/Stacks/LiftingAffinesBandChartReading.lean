@@ -59,16 +59,16 @@ theorem fiberInclusion_bandFrame_comp_of_isHomLift [∀ U : 𝒞, IsGroupoid (p.
         (pullbackFiberIdIso (pullbackFiber p ξ g.hom)).inv ≫
           ((θ g.left (pullbackFiber p ξ g.hom)).hom.app (op (Over.mk (𝟙 g.left))) a).down ≫
             (pullbackFiberIdIso (pullbackFiber p ξ g.hom)).hom)
-    {U V : 𝒞} (g : V ⟶ U) (x : p.Fiber U) (y : p.Fiber V) (ψ : y.1 ⟶ x.1) [p.IsHomLift g ψ]
+    {U V : 𝒞} (g : V ⟶ U) (x : p.Fiber U) (y : p.Fiber V) (ψ : y.val ⟶ x.val) [p.IsHomLift g ψ]
     (a : 𝒢.obj.obj (op U)) :
     Fiber.fiberInclusion.map (bandFrame θ V y (𝒢.obj.map g.op a)) ≫ ψ =
       ψ ≫ Fiber.fiberInclusion.map (bandFrame θ U x a) := by
-  have : p.IsCartesian g (IsPreFibered.pullbackMap x.2 g) :=
-    IsPreFibered.pullbackMap.IsCartesian x.2 g
+  have : p.IsCartesian g (IsPreFibered.pullbackMap x.property g) :=
+    IsPreFibered.pullbackMap.IsCartesian x.property g
   let φ : y ⟶ pullbackFiber p x g :=
-    Fiber.homMk p V (IsCartesian.map p g (IsPreFibered.pullbackMap x.2 g) ψ)
-  have hφ : Fiber.fiberInclusion.map φ ≫ IsPreFibered.pullbackMap x.2 g = ψ :=
-    IsCartesian.fac p g (IsPreFibered.pullbackMap x.2 g) ψ
+    Fiber.homMk p V (IsCartesian.map p g (IsPreFibered.pullbackMap x.property g) ψ)
+  have hφ : Fiber.fiberInclusion.map φ ≫ IsPreFibered.pullbackMap x.property g = ψ :=
+    IsCartesian.fac p g (IsPreFibered.pullbackMap x.property g) ψ
   have hconj := bandFrame_conj θ h₂ V y (pullbackFiber p x g) (asIso φ) (𝒢.obj.map g.op a)
   have key : bandFrame θ V y (𝒢.obj.map g.op a) ≫ φ =
       φ ≫ bandFrame θ V (pullbackFiber p x g) (𝒢.obj.map g.op a) := by
@@ -76,14 +76,14 @@ theorem fiberInclusion_bandFrame_comp_of_isHomLift [∀ U : 𝒞, IsGroupoid (p.
     simp
   have hres : Fiber.fiberInclusion.map
         (bandFrame θ V (pullbackFiber p x g) (𝒢.obj.map g.op a)) ≫
-        IsPreFibered.pullbackMap x.2 g =
-      IsPreFibered.pullbackMap x.2 g ≫ Fiber.fiberInclusion.map (bandFrame θ U x a) :=
-    (congrArg (fun t => Fiber.fiberInclusion.map t ≫ IsPreFibered.pullbackMap x.2 g)
+        IsPreFibered.pullbackMap x.property g =
+      IsPreFibered.pullbackMap x.property g ≫ Fiber.fiberInclusion.map (bandFrame θ U x a) :=
+    (congrArg (fun t => Fiber.fiberInclusion.map t ≫ IsPreFibered.pullbackMap x.property g)
       (bandFrame_res θ h₃ U V g x a)).trans (pullbackFiberHom_fac _ _)
   refine (congrArg (Fiber.fiberInclusion.map (bandFrame θ V y (𝒢.obj.map g.op a)) ≫ ·)
     hφ.symm).trans ?_
   refine (Category.assoc _ _ _).symm.trans ?_
-  refine (congrArg (· ≫ IsPreFibered.pullbackMap x.2 g)
+  refine (congrArg (· ≫ IsPreFibered.pullbackMap x.property g)
     ((Fiber.fiberInclusion.map_comp _ _).symm.trans
       ((congrArg Fiber.fiberInclusion.map key).trans (Fiber.fiberInclusion.map_comp _ _)))).trans ?_
   refine (Category.assoc _ _ _).trans ?_
@@ -140,11 +140,11 @@ variable (hι₁ : AlgebraicStacks.IsFirstOrderThickening B S hS ι)
 
 /-- A morphism into a closed subspace is determined by its composite with the inclusion. -/
 theorem subspaceInclusion_cancel {X Z : AlgebraicSpaces B S hS}
-    {G : Space.ClosedSubspaces B S hS X.1}
-    {a b : Z ⟶ ⟨G.1.toFunctor, G.2.1⟩}
+    {G : Space.ClosedSubspaces B S hS X.obj}
+    {a b : Z ⟶ ⟨G.val.toFunctor, G.property.1⟩}
     (h : a ≫ Space.subspaceInclusion B S hS X G = b ≫ Space.subspaceInclusion B S hS X G) :
     a = b :=
-  ObjectProperty.hom_ext _ ((cancel_mono G.1.ι).1 (congrArg (fun t => t.hom) h))
+  ObjectProperty.hom_ext _ ((cancel_mono G.val.ι).1 (congrArg (fun t => t.hom) h))
 
 /-- The inverse of `AlgebraicGeometry.Stack.EtaleSmoothLift.zProjection`: `U ⟶ i(U)`. -/
 def zSection (ξ : EtaleSmoothLift B S hS ι hι W x hx) :
@@ -185,32 +185,32 @@ section Frames
 variable (ξ : EtaleSmoothLift B S hS ι hι W x hx)
 
 /-- The étale open of `W` underlying an étale scheme chart `T` of the base `U` of `ξ`. -/
-abbrev frameChartBase (T : Space.SmallEtale B S hS ξ.base.obj.left.1) :
+abbrev frameChartBase (T : Space.SmallEtale B S hS ξ.base.obj.left.obj) :
     Space.SpacesEtale B S hS W :=
   (Space.comparisonFunctor B S hS W).obj
     ((Space.smallEtalePostcomp B S hS ξ.base.obj.hom ξ.base.property).obj T)
 
 /-- The étale chart `T ⟶ U`, as a morphism of the spaces-étale site of `W`. -/
-def frameChartHom (T : Space.SmallEtale B S hS ξ.base.obj.left.1) :
+def frameChartHom (T : Space.SmallEtale B S hS ξ.base.obj.left.obj) :
     frameChartBase ξ T ⟶ ξ.base :=
   ObjectProperty.homMk (Over.homMk (Space.chartToSpace B S hS ξ.base.obj.left T)
     (ObjectProperty.hom_ext _ rfl))
 
 /-- A morphism of étale scheme charts of `U`, as a morphism of the spaces-étale site of `W`. -/
-abbrev frameChartMap {T' T : Space.SmallEtale B S hS ξ.base.obj.left.1} (f : T' ⟶ T) :
+abbrev frameChartMap {T' T : Space.SmallEtale B S hS ξ.base.obj.left.obj} (f : T' ⟶ T) :
     frameChartBase ξ T' ⟶ frameChartBase ξ T :=
   (Space.comparisonFunctor B S hS W).map
     ((Space.smallEtalePostcomp B S hS ξ.base.obj.hom ξ.base.property).map f)
 
 /-- A morphism of charts `T' ⟶ T` followed by the chart `T ⟶ U` is the chart `T' ⟶ U`. -/
-theorem frameChartMap_comp_frameChartHom {T' T : Space.SmallEtale B S hS ξ.base.obj.left.1}
+theorem frameChartMap_comp_frameChartHom {T' T : Space.SmallEtale B S hS ξ.base.obj.left.obj}
     (f : T' ⟶ T) : frameChartMap ξ f ≫ frameChartHom ξ T = frameChartHom ξ T' :=
   ObjectProperty.hom_ext _ (Over.OverMorphism.ext
     (Space.chartMap_comp_chartToSpace B S hS ξ.base.obj.left f))
 
 /-- The closed immersion `U ⟶ U'` restricted along the chart `T ⟶ U` is the base change of an
 étale morphism `V' ⟶ U'`. -/
-theorem frameData (T : Space.SmallEtale B S hS ξ.base.obj.left.1) :
+theorem frameData (T : Space.SmallEtale B S hS ξ.base.obj.left.obj) :
     ∃ (V' : AlgebraicSpaces B S hS) (j : (frameChartBase ξ T).obj.left ⟶ V')
       (f' : V' ⟶ ξ.ambient), Space.IsEtale B S hS f'.hom ∧
         IsPullback j (frameChartHom ξ T).hom.left f' ξ.inclusion :=
@@ -218,41 +218,42 @@ theorem frameData (T : Space.SmallEtale B S hS ξ.base.obj.left.1) :
     (Space.SpacesEtale.isEtale_toSpaces_map B S hS W (frameChartHom ξ T))
 
 /-- **The restriction of `ξ` to an étale scheme chart `T` of its base** (Stacks 0CJT). -/
-def frameAt (T : Space.SmallEtale B S hS ξ.base.obj.left.1) : EtaleSmoothLift B S hS ι hι W x hx :=
+def frameAt (T : Space.SmallEtale B S hS
+    ξ.base.obj.left.obj) : EtaleSmoothLift B S hS ι hι W x hx :=
   ofIsPullback ξ (frameChartHom ξ T) (frameData ξ T).choose_spec.choose
     (frameData ξ T).choose_spec.choose_spec.choose
     (frameData ξ T).choose_spec.choose_spec.choose_spec.1
     (frameData ξ T).choose_spec.choose_spec.choose_spec.2
 
 /-- The morphism `ξ_T ⟶ ξ` over the chart. -/
-def frameHom (T : Space.SmallEtale B S hS ξ.base.obj.left.1) : frameAt ξ T ⟶ ξ :=
+def frameHom (T : Space.SmallEtale B S hS ξ.base.obj.left.obj) : frameAt ξ T ⟶ ξ :=
   ofIsPullbackHom ξ (frameChartHom ξ T) (frameData ξ T).choose_spec.choose
     (frameData ξ T).choose_spec.choose_spec.choose
     (frameData ξ T).choose_spec.choose_spec.choose_spec.1
     (frameData ξ T).choose_spec.choose_spec.choose_spec.2
 
 /-- The morphism of bases underlying `ξ_T ⟶ ξ` is the chart `T ⟶ U`. -/
-theorem frameHom_base (T : Space.SmallEtale B S hS ξ.base.obj.left.1) :
+theorem frameHom_base (T : Space.SmallEtale B S hS ξ.base.obj.left.obj) :
     Hom.base (frameHom ξ T) = frameChartHom ξ T :=
   rfl
 
 /-- `ξ_T` as an object of the fibre over the chart. -/
-abbrev frameFiber (T : Space.SmallEtale B S hS ξ.base.obj.left.1) :
+abbrev frameFiber (T : Space.SmallEtale B S hS ξ.base.obj.left.obj) :
     (proj : EtaleSmoothLift B S hS ι hι W x hx ⥤ _).Fiber (frameChartBase ξ T) :=
   ⟨frameAt ξ T, rfl⟩
 
 /-- The comparison `ξ_{T'} ⟶ ξ_T` along a morphism of charts. -/
-def frameTransition {T' T : Space.SmallEtale B S hS ξ.base.obj.left.1} (f : T' ⟶ T) :
+def frameTransition {T' T : Space.SmallEtale B S hS ξ.base.obj.left.obj} (f : T' ⟶ T) :
     frameAt ξ T' ⟶ frameAt ξ T :=
   fillIn (frameHom ξ T) (frameHom ξ T') (frameChartMap ξ f) (frameChartMap_comp_frameChartHom ξ f)
 
 /-- The comparison `ξ_{T'} ⟶ ξ_T` followed by `ξ_T ⟶ ξ` is `ξ_{T'} ⟶ ξ`. -/
-theorem frameTransition_comp {T' T : Space.SmallEtale B S hS ξ.base.obj.left.1} (f : T' ⟶ T) :
+theorem frameTransition_comp {T' T : Space.SmallEtale B S hS ξ.base.obj.left.obj} (f : T' ⟶ T) :
     frameTransition ξ f ≫ frameHom ξ T = frameHom ξ T' :=
   fillIn_comp _ _ _ _
 
 /-- The comparison `ξ_{T'} ⟶ ξ_T` lies over the morphism of charts `T' ⟶ T`. -/
-instance isHomLift_frameTransition {T' T : Space.SmallEtale B S hS ξ.base.obj.left.1}
+instance isHomLift_frameTransition {T' T : Space.SmallEtale B S hS ξ.base.obj.left.obj}
     (f : T' ⟶ T) :
     (proj : EtaleSmoothLift B S hS ι hι W x hx ⥤ _).IsHomLift (frameChartMap ξ f)
       (frameTransition ξ f) :=
@@ -277,7 +278,7 @@ theorem readParam_comp {η' η ξ : EtaleSmoothLift B S hS ι hι W x hx} (n : H
     (m : Hom η ξ) (m' : Hom η' ξ) (hm : n.comp m = m') (τ' : Hom η' η') (τ : Hom η η)
     (hτ' : τ'.base = 𝟙 η'.base) (hτ : τ.base = 𝟙 η.base) (h : τ'.comp n = n.comp τ) :
     (Iso.homCongr ((Space.modulePullbackCompIso B S hS
-        (Z := ⟨(liftsW₀ hι₁ ξ).1.toFunctor, (liftsW₀ hι₁ ξ).2.1⟩) (liftsZMap hι₁ m')
+        (Z := ⟨(liftsW₀ hι₁ ξ).val.toFunctor, (liftsW₀ hι₁ ξ).property.1⟩) (liftsZMap hι₁ m')
         (diagonalRestriction hι₁ ξ)).app (Space.sheafOfDifferentials B S hS
           (Space.subspaceInclusion B S hS ξ.selfIntersection.pt (liftsW₀ hι₁ ξ) ≫
             ξ.selfIntersection.fst))) (conormalRestrictionAlongFinal hι₁ m')).symm
@@ -285,7 +286,7 @@ theorem readParam_comp {η' η ξ : EtaleSmoothLift B S hS ι hι W x hx} (n : H
       Space.QuasiCoherentDescent.restrictForm B S hS (liftsZRestriction hι₁ n) (liftsZMap hι₁ m)
         (liftsZMap hι₁ m') (by subst hm; exact liftsZRestriction_comp_liftsZMap hι₁ n m)
         ((Iso.homCongr ((Space.modulePullbackCompIso B S hS
-        (Z := ⟨(liftsW₀ hι₁ ξ).1.toFunctor, (liftsW₀ hι₁ ξ).2.1⟩) (liftsZMap hι₁ m)
+        (Z := ⟨(liftsW₀ hι₁ ξ).val.toFunctor, (liftsW₀ hι₁ ξ).property.1⟩) (liftsZMap hι₁ m)
         (diagonalRestriction hι₁ ξ)).app (Space.sheafOfDifferentials B S hS
           (Space.subspaceInclusion B S hS ξ.selfIntersection.pt (liftsW₀ hι₁ ξ) ≫
             ξ.selfIntersection.fst))) (conormalRestrictionAlongFinal hι₁ m)).symm
@@ -302,7 +303,7 @@ variable (hι₁ : AlgebraicStacks.IsFirstOrderThickening B S hS ι)
 
 /-- The identification `U ≅ i(U) ⊂ U'` of the base of `ξ` with its closed image. -/
 def frameInclusion :
-    ξ.base.obj.left ⟶ ⟨(baseSubspace hι₁ ξ).1.toFunctor, (baseSubspace hι₁ ξ).2.1⟩ :=
+    ξ.base.obj.left ⟶ ⟨(baseSubspace hι₁ ξ).val.toFunctor, (baseSubspace hι₁ ξ).property.1⟩ :=
   ObjectProperty.homMk (Subfunctor.toRange ξ.inclusion.hom)
 
 /-- The identification `U ≅ i(U)` followed by the inclusion `i(U) ⊂ U'` is the inclusion
@@ -319,12 +320,12 @@ theorem isEtale_frameInclusion : Space.IsEtale B S hS (frameInclusion hι₁ ξ)
 /-- A morphism out of `U` into a closed image, compatible with the inclusions into the target of
 `m`, is the composite of `zSection` with the restriction of `m` to closed images. -/
 private theorem zSection_comp_eq_of_comp_inclusion {η' η : EtaleSmoothLift B S hS ι hι W x hx}
-    (m : Hom η' η) {G : Space.ClosedSubspaces B S hS η.ambient.1}
-    {r : (⟨(liftsZ hι₁ η').1.toFunctor, (liftsZ hι₁ η').2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      ⟨G.1.toFunctor, G.2.1⟩}
+    (m : Hom η' η) {G : Space.ClosedSubspaces B S hS η.ambient.obj}
+    {r : (⟨(liftsZ hι₁ η').val.toFunctor, (liftsZ hι₁ η').property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      ⟨G.val.toFunctor, G.property.1⟩}
     (hr : Space.subspaceInclusion B S hS η'.ambient (liftsZ hι₁ η') ≫ m.ambient =
       r ≫ Space.subspaceInclusion B S hS η.ambient G)
-    {e : η'.base.obj.left ⟶ ⟨G.1.toFunctor, G.2.1⟩}
+    {e : η'.base.obj.left ⟶ ⟨G.val.toFunctor, G.property.1⟩}
     (he : e ≫ Space.subspaceInclusion B S hS η.ambient G = η'.inclusion ≫ m.ambient) :
     zSection hι₁ η' ≫ r = e :=
   subspaceInclusion_cancel (X := η.ambient) (G := G)
@@ -333,7 +334,7 @@ private theorem zSection_comp_eq_of_comp_inclusion {η' η : EtaleSmoothLift B S
         (zSection_comp_subspaceInclusion hι₁ η')).trans he.symm))))
 
 /-- The chart `T ⟶ U`, read on the closed images: `f ∘ (T ≅ j(T)) = (U ≅ i(U)) ∘ φ_T`. -/
-theorem frameChart_comp (T : Space.SmallEtale B S hS ξ.base.obj.left.1) :
+theorem frameChart_comp (T : Space.SmallEtale B S hS ξ.base.obj.left.obj) :
     zSection hι₁ (frameAt ξ T) ≫ liftsZMap hι₁ (frameHom ξ T) =
       Space.chartToSpace B S hS ξ.base.obj.left T ≫ frameInclusion hι₁ ξ :=
   zSection_comp_eq_of_comp_inclusion hι₁ (frameHom ξ T) (liftsZMap_square hι₁ _)
@@ -342,7 +343,7 @@ theorem frameChart_comp (T : Space.SmallEtale B S hS ξ.base.obj.left.1) :
 
 /-- The comparison of the frames over two charts, read on the closed images, is the morphism of
 charts. -/
-theorem zSection_comp_liftsZRestriction {T' T : Space.SmallEtale B S hS ξ.base.obj.left.1}
+theorem zSection_comp_liftsZRestriction {T' T : Space.SmallEtale B S hS ξ.base.obj.left.obj}
     (f : T' ⟶ T) :
     zSection hι₁ (frameAt ξ T') ≫ liftsZRestriction hι₁ (frameTransition ξ f) =
       Space.chartMap B S hS ξ.base.obj.left f ≫ zSection hι₁ (frameAt ξ T) :=
@@ -388,14 +389,15 @@ theorem bandRead_naturality (h₂ : ∀ (U : Space.SpacesEtale B S hS W)
             g.hom)).hom.app (op (Over.mk (𝟙 g.left))) a).down ≫
           (Functor.pullbackFiberIdIso (Functor.pullbackFiber
             (proj : EtaleSmoothLift B S hS ι hι W x hx ⥤ _) ζ g.hom)).hom)
-    {T' T : Space.SmallEtale B S hS ξ.base.obj.left.1} (f : T' ⟶ T)
+    {T' T : Space.SmallEtale B S hS ξ.base.obj.left.obj} (f : T' ⟶ T)
     (a : 𝒢.obj.obj (op (frameChartBase ξ T))) :
     Space.QuasiCoherentDescent.restrictForm B S hS (zSection hι₁ (frameAt ξ T'))
       (liftsZMap hι₁ (frameHom ξ T'))
       (Space.chartToSpace B S hS ξ.base.obj.left T' ≫ frameInclusion hι₁ ξ)
       (frameChart_comp hι₁ ξ T')
       ((Iso.homCongr ((Space.modulePullbackCompIso B S hS
-        (Z := ⟨(liftsW₀ hι₁ ξ).1.toFunctor, (liftsW₀ hι₁ ξ).2.1⟩) (liftsZMap hι₁ (frameHom ξ T'))
+        (Z := ⟨(liftsW₀ hι₁ ξ).val.toFunctor, (liftsW₀ hι₁ ξ).property.1⟩)
+            (liftsZMap hι₁ (frameHom ξ T'))
         (diagonalRestriction hι₁ ξ)).app (Space.sheafOfDifferentials B S hS
           (Space.subspaceInclusion B S hS ξ.selfIntersection.pt (liftsW₀ hι₁ ξ) ≫
             ξ.selfIntersection.fst))) (conormalRestrictionAlongFinal hι₁ (frameHom ξ T'))).symm
@@ -411,7 +413,8 @@ theorem bandRead_naturality (h₂ : ∀ (U : Space.SpacesEtale B S hS W)
       (Space.chartToSpace B S hS ξ.base.obj.left T ≫ frameInclusion hι₁ ξ)
       (frameChart_comp hι₁ ξ T)
       ((Iso.homCongr ((Space.modulePullbackCompIso B S hS
-        (Z := ⟨(liftsW₀ hι₁ ξ).1.toFunctor, (liftsW₀ hι₁ ξ).2.1⟩) (liftsZMap hι₁ (frameHom ξ T))
+        (Z := ⟨(liftsW₀ hι₁ ξ).val.toFunctor, (liftsW₀ hι₁ ξ).property.1⟩)
+            (liftsZMap hι₁ (frameHom ξ T))
         (diagonalRestriction hι₁ ξ)).app (Space.sheafOfDifferentials B S hS
           (Space.subspaceInclusion B S hS ξ.selfIntersection.pt (liftsW₀ hι₁ ξ) ≫
             ξ.selfIntersection.fst))) (conormalRestrictionAlongFinal hι₁ (frameHom ξ T))).symm
@@ -461,7 +464,7 @@ subspace `liftsW₀`, is `liftsEdge` followed by `selfIntersectionMapRestriction
 theorem liftsZMap_comp_diagonalRestriction_liftsW₀ {η : EtaleSmoothLift B S hS ι hι W x hx}
     (m : Hom η ξ) :
     @CategoryStruct.comp (AlgebraicSpaces B S hS) _ _ _
-        ⟨(liftsW₀ hι₁ ξ).1.toFunctor, (liftsW₀ hι₁ ξ).2.1⟩ (liftsZMap hι₁ m)
+        ⟨(liftsW₀ hι₁ ξ).val.toFunctor, (liftsW₀ hι₁ ξ).property.1⟩ (liftsZMap hι₁ m)
         (diagonalRestriction hι₁ ξ) =
       @CategoryStruct.comp (AlgebraicSpaces B S hS) _ _ _ _ (liftsEdge hι₁ η)
         (selfIntersectionMapRestriction hι₁ m) :=
@@ -471,13 +474,13 @@ theorem liftsZMap_comp_diagonalRestriction_liftsW₀ {η : EtaleSmoothLift B S h
 theorem readEdge_eq {η : EtaleSmoothLift B S hS ι hι W x hx} (m : Hom η ξ)
     (θ : LiftsActingGroup hι₁ η) :
     (Iso.homCongr ((Space.modulePullbackCompIso B S hS
-        (Z := ⟨(liftsW₀ hι₁ ξ).1.toFunctor, (liftsW₀ hι₁ ξ).2.1⟩) (liftsZMap hι₁ (m))
+        (Z := ⟨(liftsW₀ hι₁ ξ).val.toFunctor, (liftsW₀ hι₁ ξ).property.1⟩) (liftsZMap hι₁ (m))
         (diagonalRestriction hι₁ ξ)).app (Space.sheafOfDifferentials B S hS
           (Space.subspaceInclusion B S hS ξ.selfIntersection.pt (liftsW₀ hι₁ ξ) ≫
             ξ.selfIntersection.fst))) (conormalRestrictionAlongFinal hι₁ (m))).symm
               (postcompParamEdge hι₁ m θ) =
       ((((((Space.modulePullbackCompIso B S hS
-        (Z := ⟨(liftsW₀ hι₁ ξ).1.toFunctor, (liftsW₀ hι₁ ξ).2.1⟩) (liftsZMap hι₁ (m))
+        (Z := ⟨(liftsW₀ hι₁ ξ).val.toFunctor, (liftsW₀ hι₁ ξ).property.1⟩) (liftsZMap hι₁ (m))
         (diagonalRestriction hι₁ ξ)).app (Space.sheafOfDifferentials B S hS
           (Space.subspaceInclusion B S hS ξ.selfIntersection.pt (liftsW₀ hι₁ ξ) ≫
             ξ.selfIntersection.fst)))) ≪≫ eqToIso (congrArg (fun e =>
@@ -493,7 +496,7 @@ theorem readEdge_eq {η : EtaleSmoothLift B S hS ι hι W x hx} (m : Hom η ξ)
 theorem readEdge_add {η : EtaleSmoothLift B S hS ι hι W x hx} (m : Hom η ξ)
     (θ₁ θ₂ : LiftsActingGroup hι₁ η) :
     ((((((Space.modulePullbackCompIso B S hS
-        (Z := ⟨(liftsW₀ hι₁ ξ).1.toFunctor, (liftsW₀ hι₁ ξ).2.1⟩) (liftsZMap hι₁ (m))
+        (Z := ⟨(liftsW₀ hι₁ ξ).val.toFunctor, (liftsW₀ hι₁ ξ).property.1⟩) (liftsZMap hι₁ (m))
         (diagonalRestriction hι₁ ξ)).app (Space.sheafOfDifferentials B S hS
           (Space.subspaceInclusion B S hS ξ.selfIntersection.pt (liftsW₀ hι₁ ξ) ≫
             ξ.selfIntersection.fst)))) ≪≫ eqToIso (congrArg (fun e =>
@@ -504,7 +507,7 @@ theorem readEdge_add {η : EtaleSmoothLift B S hS ι hι W x hx} (m : Hom η ξ)
               (m)))).homCongr
         (conormalRestrictionAlongFinal hι₁ (m))).symm) (postcompParam hι₁ m (θ₁ + θ₂)) =
       ((((((Space.modulePullbackCompIso B S hS
-        (Z := ⟨(liftsW₀ hι₁ ξ).1.toFunctor, (liftsW₀ hι₁ ξ).2.1⟩) (liftsZMap hι₁ (m))
+        (Z := ⟨(liftsW₀ hι₁ ξ).val.toFunctor, (liftsW₀ hι₁ ξ).property.1⟩) (liftsZMap hι₁ (m))
         (diagonalRestriction hι₁ ξ)).app (Space.sheafOfDifferentials B S hS
           (Space.subspaceInclusion B S hS ξ.selfIntersection.pt (liftsW₀ hι₁ ξ) ≫
             ξ.selfIntersection.fst)))) ≪≫ eqToIso (congrArg (fun e =>
@@ -515,7 +518,7 @@ theorem readEdge_add {η : EtaleSmoothLift B S hS ι hι W x hx} (m : Hom η ξ)
               (m)))).homCongr
         (conormalRestrictionAlongFinal hι₁ (m))).symm) (postcompParam hι₁ m θ₁) +
           ((((((Space.modulePullbackCompIso B S hS
-        (Z := ⟨(liftsW₀ hι₁ ξ).1.toFunctor, (liftsW₀ hι₁ ξ).2.1⟩) (liftsZMap hι₁ (m))
+        (Z := ⟨(liftsW₀ hι₁ ξ).val.toFunctor, (liftsW₀ hι₁ ξ).property.1⟩) (liftsZMap hι₁ (m))
         (diagonalRestriction hι₁ ξ)).app (Space.sheafOfDifferentials B S hS
           (Space.subspaceInclusion B S hS ξ.selfIntersection.pt (liftsW₀ hι₁ ξ) ≫
             ξ.selfIntersection.fst)))) ≪≫ eqToIso (congrArg (fun e =>
@@ -530,9 +533,9 @@ theorem readEdge_add {η : EtaleSmoothLift B S hS ι hι W x hx} (m : Hom η ξ)
 /-- The reading of the datum of Stacks 0CK6 along `m` commutes with multiplication by a global
 function on the closed image of the base of `η`. -/
 theorem readEdge_smul {η : EtaleSmoothLift B S hS ι hι W x hx} (m : Hom η ξ)
-    (θ : LiftsActingGroup hι₁ η) (t : Space.globalFunctions' B S hS (liftsZSpace hι₁ η).1) :
+    (θ : LiftsActingGroup hι₁ η) (t : Space.globalFunctions' B S hS (liftsZSpace hι₁ η).obj) :
     ((((((Space.modulePullbackCompIso B S hS
-        (Z := ⟨(liftsW₀ hι₁ ξ).1.toFunctor, (liftsW₀ hι₁ ξ).2.1⟩) (liftsZMap hι₁ (m))
+        (Z := ⟨(liftsW₀ hι₁ ξ).val.toFunctor, (liftsW₀ hι₁ ξ).property.1⟩) (liftsZMap hι₁ (m))
         (diagonalRestriction hι₁ ξ)).app (Space.sheafOfDifferentials B S hS
           (Space.subspaceInclusion B S hS ξ.selfIntersection.pt (liftsW₀ hι₁ ξ) ≫
             ξ.selfIntersection.fst)))) ≪≫ eqToIso (congrArg (fun e =>
@@ -545,7 +548,7 @@ theorem readEdge_smul {η : EtaleSmoothLift B S hS ι hι W x hx} (m : Hom η ξ
           Space.globalFunctionsSmul B S hS (X := liftsZSpace hι₁ η) t
           (Space.conormalModule B S hS η.ambient (liftsZ hι₁ η)))) =
       ((((((Space.modulePullbackCompIso B S hS
-        (Z := ⟨(liftsW₀ hι₁ ξ).1.toFunctor, (liftsW₀ hι₁ ξ).2.1⟩) (liftsZMap hι₁ (m))
+        (Z := ⟨(liftsW₀ hι₁ ξ).val.toFunctor, (liftsW₀ hι₁ ξ).property.1⟩) (liftsZMap hι₁ (m))
         (diagonalRestriction hι₁ ξ)).app (Space.sheafOfDifferentials B S hS
           (Space.subspaceInclusion B S hS ξ.selfIntersection.pt (liftsW₀ hι₁ ξ) ≫
             ξ.selfIntersection.fst)))) ≪≫ eqToIso (congrArg (fun e =>
@@ -568,14 +571,15 @@ theorem autParam_eq_of_eq {η : EtaleSmoothLift B S hS ι hι W x hx} {σ σ' : 
   rfl
 
 /-- **The reading of the band on a chart, in the datum form.** -/
-theorem bandRead_eq (T : Space.SmallEtale B S hS ξ.base.obj.left.1)
+theorem bandRead_eq (T : Space.SmallEtale B S hS ξ.base.obj.left.obj)
     (a : 𝒢.obj.obj (op (frameChartBase ξ T))) :
     Space.QuasiCoherentDescent.restrictForm B S hS (zSection hι₁ (frameAt ξ T))
       (liftsZMap hι₁ (frameHom ξ T))
       (Space.chartToSpace B S hS ξ.base.obj.left T ≫ frameInclusion hι₁ ξ)
       (frameChart_comp hι₁ ξ T)
       ((Iso.homCongr ((Space.modulePullbackCompIso B S hS
-        (Z := ⟨(liftsW₀ hι₁ ξ).1.toFunctor, (liftsW₀ hι₁ ξ).2.1⟩) (liftsZMap hι₁ (frameHom ξ T))
+        (Z := ⟨(liftsW₀ hι₁ ξ).val.toFunctor, (liftsW₀ hι₁ ξ).property.1⟩)
+            (liftsZMap hι₁ (frameHom ξ T))
         (diagonalRestriction hι₁ ξ)).app (Space.sheafOfDifferentials B S hS
           (Space.subspaceInclusion B S hS ξ.selfIntersection.pt (liftsW₀ hι₁ ξ) ≫
             ξ.selfIntersection.fst))) (conormalRestrictionAlongFinal hι₁ (frameHom ξ T))).symm
@@ -587,7 +591,8 @@ theorem bandRead_eq (T : Space.SmallEtale B S hS ξ.base.obj.left.1)
       (Space.chartToSpace B S hS ξ.base.obj.left T ≫ frameInclusion hι₁ ξ)
       (frameChart_comp hι₁ ξ T)
       (((((((Space.modulePullbackCompIso B S hS
-        (Z := ⟨(liftsW₀ hι₁ ξ).1.toFunctor, (liftsW₀ hι₁ ξ).2.1⟩) (liftsZMap hι₁ (frameHom ξ T))
+        (Z := ⟨(liftsW₀ hι₁ ξ).val.toFunctor, (liftsW₀ hι₁ ξ).property.1⟩)
+            (liftsZMap hι₁ (frameHom ξ T))
         (diagonalRestriction hι₁ ξ)).app (Space.sheafOfDifferentials B S hS
           (Space.subspaceInclusion B S hS ξ.selfIntersection.pt (liftsW₀ hι₁ ξ) ≫
             ξ.selfIntersection.fst)))) ≪≫ eqToIso (congrArg (fun e =>
@@ -623,14 +628,15 @@ theorem bandRead₂_naturality (h₂ : ∀ (U : Space.SpacesEtale B S hS W)
             g.hom)).hom.app (op (Over.mk (𝟙 g.left))) a).down ≫
           (Functor.pullbackFiberIdIso (Functor.pullbackFiber
             (proj : EtaleSmoothLift B S hS ι hι W x hx ⥤ _) ζ g.hom)).hom)
-    {T' T : Space.SmallEtale B S hS ξ.base.obj.left.1} (f : T' ⟶ T)
+    {T' T : Space.SmallEtale B S hS ξ.base.obj.left.obj} (f : T' ⟶ T)
     (a : 𝒢.obj.obj (op (frameChartBase ξ T))) :
     Space.QuasiCoherentDescent.restrictForm B S hS (zSection hι₁ (frameAt ξ T'))
       (liftsZMap hι₁ (frameHom ξ T'))
       (Space.chartToSpace B S hS ξ.base.obj.left T' ≫ frameInclusion hι₁ ξ)
       (frameChart_comp hι₁ ξ T')
       (((((((Space.modulePullbackCompIso B S hS
-        (Z := ⟨(liftsW₀ hι₁ ξ).1.toFunctor, (liftsW₀ hι₁ ξ).2.1⟩) (liftsZMap hι₁ (frameHom ξ T'))
+        (Z := ⟨(liftsW₀ hι₁ ξ).val.toFunctor, (liftsW₀ hι₁ ξ).property.1⟩)
+            (liftsZMap hι₁ (frameHom ξ T'))
         (diagonalRestriction hι₁ ξ)).app (Space.sheafOfDifferentials B S hS
           (Space.subspaceInclusion B S hS ξ.selfIntersection.pt (liftsW₀ hι₁ ξ) ≫
             ξ.selfIntersection.fst)))) ≪≫ eqToIso (congrArg (fun e =>
@@ -652,7 +658,8 @@ theorem bandRead₂_naturality (h₂ : ∀ (U : Space.SpacesEtale B S hS W)
       (Space.chartToSpace B S hS ξ.base.obj.left T ≫ frameInclusion hι₁ ξ)
       (frameChart_comp hι₁ ξ T)
       (((((((Space.modulePullbackCompIso B S hS
-        (Z := ⟨(liftsW₀ hι₁ ξ).1.toFunctor, (liftsW₀ hι₁ ξ).2.1⟩) (liftsZMap hι₁ (frameHom ξ T))
+        (Z := ⟨(liftsW₀ hι₁ ξ).val.toFunctor, (liftsW₀ hι₁ ξ).property.1⟩)
+            (liftsZMap hι₁ (frameHom ξ T))
         (diagonalRestriction hι₁ ξ)).app (Space.sheafOfDifferentials B S hS
           (Space.subspaceInclusion B S hS ξ.selfIntersection.pt (liftsW₀ hι₁ ξ) ≫
             ξ.selfIntersection.fst)))) ≪≫ eqToIso (congrArg (fun e =>

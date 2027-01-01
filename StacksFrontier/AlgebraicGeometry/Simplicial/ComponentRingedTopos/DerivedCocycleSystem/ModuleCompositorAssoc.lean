@@ -501,10 +501,13 @@ def transitionPullbackHomotopy {m n : SimplexCategory} (φ : m ⟶ n) :=
 
 /-- Degreewise pullback on the unbounded homotopy categories is additive. Stated as an instance
 because `CategoryTheory.SimplicialSiteSituation.transitionPullbackHomotopy` is opaque. -/
-instance transitionPullbackHomotopy_additive {m n : SimplexCategory} (φ : m ⟶ n) :
+theorem transitionPullbackHomotopy_additive {m n : SimplexCategory} (φ : m ⟶ n) :
     (S.transitionPullbackHomotopy O φ).Additive :=
   inferInstanceAs
     (pullbackMapHomotopy.{u, u, u, u, u, u} (S.transitionRingedToposHom O φ)).Additive
+
+attribute [local instance]
+  CategoryTheory.SimplicialSiteSituation.transitionPullbackHomotopy_additive
 
 /-- The compositor of degreewise pullbacks of complexes of sheaves of modules on the unbounded
 homotopy categories: the comparison of pullbacks of sheaves of modules applied degreewise. It is

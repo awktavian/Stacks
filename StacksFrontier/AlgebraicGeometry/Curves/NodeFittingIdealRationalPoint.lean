@@ -139,7 +139,7 @@ theorem isNodalAlgebra_stalk_iff_of_rational
         X.presheaf.germ ⊤ x (by simp)).hom))
     (k₀ : Type u) [Field k₀] [Algebra k₀ (X.presheaf.stalk x)] :
     IsNodalAlgebra k₀ (X.presheaf.stalk x) ↔
-      Algebra.IsSeparableExtension k₀ (ResidueField (X.presheaf.stalk x)) ∧
+      Algebra.IsTranscendentalSeparable k₀ (ResidueField (X.presheaf.stalk x)) ∧
         IsReduced (X.presheaf.stalk x) ∧
           IdealSheafData.stalk (fittingIdeal (Scheme.Hom.relativeDifferentials f) (1 : ℤ)) x =
             maximalIdeal (X.presheaf.stalk x) := by
@@ -166,7 +166,7 @@ chart whose generators vanish at `x` exists exactly then, since generators lying
 `x` generate `κ(x)` over `k` by zero.
 
 A general closed point has `κ(x) / k` finite and, by
-`Stacks.Curves.isSeparableExtension_residueField_of_isNode` and the separability clause of
+`Stacks.Curves.isTranscendentalSeparable_residueField_of_isNode` and the separability clause of
 conditions (2), (4), (5) and (6), separable in every case that matters.  Reducing it to the
 rational case asks only for the Fitting-ideal condition to descend along the base change to the
 algebraic closure: Tag 0C3I
@@ -209,15 +209,15 @@ theorem isNode_tfae_of_rational
        letI : Y.Over (AlgebraicGeometry.Spec (.of K)) := ⟨q⟩
        ∀ xbar : Y, p.base xbar = x → IsOrdinaryDoublePoint K Y xbar)
     let c₄ : Prop :=
-      Algebra.IsSeparableExtension k (X.residueField x) ∧
+      Algebra.IsTranscendentalSeparable k (X.residueField x) ∧
         _root_.IsReduced (X.presheaf.stalk x) ∧ fittingCondition
     let c₅ : Prop :=
-      Algebra.IsSeparableExtension k (X.residueField x) ∧
+      Algebra.IsTranscendentalSeparable k (X.residueField x) ∧
         Module.depth (X.presheaf.stalk x) (maximalIdeal (X.presheaf.stalk x))
             (X.presheaf.stalk x) = 1 ∧
           fittingCondition
     let c₆ : Prop :=
-      Algebra.IsSeparableExtension k (X.residueField x) ∧
+      Algebra.IsTranscendentalSeparable k (X.residueField x) ∧
         _root_.IsReduced (X.presheaf.stalk x) ∧
           Ring.deltaInvariant (X.presheaf.stalk x) = 1 ∧
             AlgebraicGeometry.numberOfGeometricBranches X x = 2
@@ -234,7 +234,7 @@ theorem isNode_tfae_of_rational
   refine isNode_tfae_of_fittingIdeal_equivalence k X hX x hx
     ((isNode_iff_isNodalAlgebra_stalk k X hX x).trans h24) ?_
   rintro ⟨hsep, hdepth, hfit⟩
-  have h5 : Algebra.IsSeparableExtension k (ResidueField (X.presheaf.stalk x)) ∧
+  have h5 : Algebra.IsTranscendentalSeparable k (ResidueField (X.presheaf.stalk x)) ∧
       Module.depth (X.presheaf.stalk x) (maximalIdeal (X.presheaf.stalk x))
           (X.presheaf.stalk x) = 1 ∧
         HasNodalQuadraticRelation (X.presheaf.stalk x) :=

@@ -111,9 +111,9 @@ def SquareZeroPoint.map (S : CompleteLocalAlgCat.{u, v, w} Λ k)
   letI : Module Λ W := Module.compHom W (algebraMap Λ k)
   letI : IsScalarTower Λ k W := IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
   exact fun f ↦
-    ⟨(TrivSqZeroExt.map l).restrictScalars Λ |>.comp f.1, by
+    ⟨(TrivSqZeroExt.map l).restrictScalars Λ |>.comp f.val, by
       ext s
-      simpa using AlgHom.congr_fun f.2 s⟩
+      simpa using AlgHom.congr_fun f.property s⟩
 
 /-- Precompose a square-zero point by a map compatible with the residue maps. -/
 def SquareZeroPoint.precomp
@@ -124,17 +124,18 @@ def SquareZeroPoint.precomp
     SquareZeroPoint S V → SquareZeroPoint T V := by
   letI : Module Λ V := Module.compHom V (algebraMap Λ k)
   letI : IsScalarTower Λ k V := IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
-  exact fun f ↦ ⟨f.1.comp g, by
+  exact fun f ↦ ⟨f.val.comp g, by
     ext t
-    exact (AlgHom.congr_fun f.2 (g t)).trans (AlgHom.congr_fun hg t)⟩
+    exact (AlgHom.congr_fun f.property (g t)).trans (AlgHom.congr_fun hg t)⟩
 
-/-- **Stacks Project, Tag 06IC.** Evaluation of the functor prorepresented by `S` on
-`k[V]` is canonically equivalent to the type of `Λ`-derivations `S → V`. -/
+/-- The first component of a square-zero point `f : S → k[V]` is the residue map `q`, i.e.
+`f(s) = (q(s), _)`. This is the augmentation condition used in Stacks 06IC; the
+identification of square-zero points with derivations is `squareZeroPointsDerivationsEquiv`. -/
 theorem squareZeroPoint_fst
     (S : CompleteLocalAlgCat.{u, v, w} Λ k) (V : Type x)
     [AddCommGroup V] [Module k V] (f : SquareZeroPoint S V) (s : S) :
-    (f.1 s).fst = residueHom S s := by
-  exact AlgHom.congr_fun f.2 s
+    (f.val s).fst = residueHom S s := by
+  exact AlgHom.congr_fun f.property s
 
 noncomputable def squareZeroPoint_toDerivation
     (S : CompleteLocalAlgCat.{u, v, w} Λ k) (V : Type x)
@@ -144,20 +145,20 @@ noncomputable def squareZeroPoint_toDerivation
   letI : IsScalarTower Λ kᵐᵒᵖ V := IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
   letI : Module S V := Module.compHom V (residueHom S).toRingHom
   let dlin : S →ₗ[Λ] V :=
-    (TrivSqZeroExt.sndHom k V).restrictScalars Λ |>.comp f.1.toLinearMap
+    (TrivSqZeroExt.sndHom k V).restrictScalars Λ |>.comp f.val.toLinearMap
   refine
     { toLinearMap := dlin
       map_one_eq_zero' := by
-        change (f.1 1).snd = 0
+        change (f.val 1).snd = 0
         simp
       leibniz' := fun s t => by
-        change (f.1 (s * t)).snd = s •> (f.1 t).snd + t •> (f.1 s).snd
-        have hm : f.1 (s * t) = f.1 s * f.1 t := map_mul f.1 s t
+        change (f.val (s * t)).snd = s •> (f.val t).snd + t •> (f.val s).snd
+        have hm : f.val (s * t) = f.val s * f.val t := map_mul f.val s t
         rw [hm, TrivSqZeroExt.snd_mul]
         rw [squareZeroPoint_fst S V f s, squareZeroPoint_fst S V f t]
-        change (residueHom S s) •> (f.1 t).snd +
-            (f.1 s).snd <• (residueHom S t) =
-          s •> (f.1 t).snd + t •> (f.1 s).snd
+        change (residueHom S s) •> (f.val t).snd +
+            (f.val s).snd <• (residueHom S t) =
+          s •> (f.val t).snd + t •> (f.val s).snd
         rfl }
 
 noncomputable def derivation_toSquareZeroPoint
@@ -227,7 +228,7 @@ theorem squareZeroPointsDerivationsEquiv_apply
     (S : CompleteLocalAlgCat.{u, v, w} Λ k)
     (V : Type x) [AddCommGroup V] [Module k V]
     (f : SquareZeroPoint S V) (s : S) :
-    squareZeroPointsDerivationsEquiv S V f s = (f.1 s).snd := rfl
+    squareZeroPointsDerivationsEquiv S V f s = (f.val s).snd := rfl
 
 /-- In the inverse identification, a derivation `D` is sent to the map
 `s ↦ q(s) + D(s)` into `k[V]`. -/
@@ -236,7 +237,7 @@ theorem squareZeroPointsDerivationsEquiv_symm_apply
     (S : CompleteLocalAlgCat.{u, v, w} Λ k)
     (V : Type x) [AddCommGroup V] [Module k V]
     (D : Derivations S V) (s : S) :
-    ((squareZeroPointsDerivationsEquiv S V).symm D).1 s =
+    ((squareZeroPointsDerivationsEquiv S V).symm D).val s =
       (residueHom S s, D s) := rfl
 
 /-- The canonical identification is functorial in the finite-dimensional vector space. -/
@@ -248,7 +249,7 @@ theorem squareZeroPointsDerivationsEquiv_naturality
     (f : SquareZeroPoint S V) (s : S) :
     squareZeroPointsDerivationsEquiv S W (f.map S l) s =
       l (squareZeroPointsDerivationsEquiv S V f s) := by
-  change (TrivSqZeroExt.map l (f.1 s)).snd = l ((f.1 s).snd)
+  change (TrivSqZeroExt.map l (f.val s)).snd = l ((f.val s).snd)
   simp
 
 /-- The canonical identification is natural under precomposition in the representing
@@ -298,7 +299,7 @@ noncomputable def squareZeroPointsHomSquareZeroPointEquiv
         exact f.residue_comm s
   let fromPoint (f : SquareZeroPoint S V) : S ⟶ A := by
     let φ : S →ₐ[Λ] A := {
-      toFun := fun s => e.symm (f.1 s)
+      toFun := fun s => e.symm (f.val s)
       map_one' := by simp
       map_mul' := fun s t => by simp [map_mul]
       map_zero' := by simp
@@ -306,9 +307,9 @@ noncomputable def squareZeroPointsHomSquareZeroPointEquiv
       commutes' := fun r => by
         apply e.injective
         calc
-          e (e.symm (f.1 (algebraMap Λ S r))) = f.1 (algebraMap Λ S r) :=
+          e (e.symm (f.val (algebraMap Λ S r))) = f.val (algebraMap Λ S r) :=
             e.apply_symm_apply _
-          _ = algebraMap Λ (TrivSqZeroExt k V) r := f.1.commutes r
+          _ = algebraMap Λ (TrivSqZeroExt k V) r := f.val.commutes r
           _ = e (algebraMap Λ A r) := by
             rw [TrivSqZeroExt.algebraMap_eq_inl']
             change (algebraMap Λ k r, 0) = e (algebraMap Λ A r)
@@ -316,13 +317,13 @@ noncomputable def squareZeroPointsHomSquareZeroPointEquiv
     }
     refine ⟨φ, ?_, ?_⟩
     · refine ⟨fun s hu => ?_⟩
-      change IsUnit (e.symm (f.1 s)) at hu
+      change IsUnit (e.symm (f.val s)) at hu
       have huT' := hu.map e.toRingHom
-      change IsUnit (e (e.symm (f.1 s))) at huT'
-      have huT : IsUnit (f.1 s) := by simpa using huT'
-      have hfst : IsUnit ((f.1 s).fst) := TrivSqZeroExt.isUnit_iff_isUnit_fst.mp huT
+      change IsUnit (e (e.symm (f.val s))) at huT'
+      have huT : IsUnit (f.val s) := by simpa using huT'
+      have hfst : IsUnit ((f.val s).fst) := TrivSqZeroExt.isUnit_iff_isUnit_fst.mp huT
       have hq : IsUnit (residueHom S s) := by
-        rw [← AlgHom.congr_fun f.2 s]
+        rw [← AlgHom.congr_fun f.property s]
         exact hfst
       have hqne : residueHom S s ≠ 0 := hq.ne_zero
       have hrsne : residue S s ≠ 0 := by
@@ -331,11 +332,11 @@ noncomputable def squareZeroPointsHomSquareZeroPointEquiv
         simp [residueHom, hrs]
       exact (IsLocalRing.residue_ne_zero_iff_isUnit s).mp hrsne
     · intro s
-      change residueHom A (e.symm (f.1 s)) = residueHom S s
+      change residueHom A (e.symm (f.val s)) = residueHom S s
       calc
-        residueHom A (e.symm (f.1 s)) = (e (e.symm (f.1 s))).fst := (he _).symm
-        _ = (f.1 s).fst := by simp
-        _ = residueHom S s := AlgHom.congr_fun f.2 s
+        residueHom A (e.symm (f.val s)) = (e (e.symm (f.val s))).fst := (he _).symm
+        _ = (f.val s).fst := by simp
+        _ = residueHom S s := AlgHom.congr_fun f.property s
   refine {
     toFun := toPoint
     invFun := fromPoint
@@ -463,9 +464,10 @@ theorem squareZeroPointsDerivationsEquivHom_symm_apply
     (D : Derivations S V) (s : S) :
     e (((squareZeroPointsDerivationsEquivHom S A V e hΛ he).symm D).hom s) =
       (residueHom S s, D s) := by
-  simp [squareZeroPointsDerivationsEquivHom, squareZeroPointsHomSquareZeroPointEquiv,
-    squareZeroPointsDerivationsEquiv, squareZeroPointEquiv,
-    derivation_toSquareZeroPoint]
+  simp only [squareZeroPointsDerivationsEquivHom, squareZeroPointsHomSquareZeroPointEquiv,
+    squareZeroPointsDerivationsEquiv, squareZeroPointEquiv, Equiv.symm_trans, Equiv.symm_mk,
+    Equiv.trans_apply, Equiv.coe_fn_mk, derivation_toSquareZeroPoint, AlgHom.coe_mk,
+    RingHom.coe_mk, MonoidHom.coe_mk, OneHom.coe_mk, RingEquiv.apply_symm_apply]
   change (residueHom S s, D s) = (residueHom S s, D s)
   rfl
 

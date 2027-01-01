@@ -45,6 +45,10 @@ family of the scheme `W`, and they are charts of the `Yᵢ`.
 * [Stacks Project, Tag 03LX](https://stacks.math.columbia.edu/tag/03LX)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -52,11 +56,6 @@ open CategoryTheory CategoryTheory.Limits Opposite
 namespace AlgebraicGeometry.Space
 
 universe u
-
-attribute [local instance 5000] SheafOfModules.instAbelian
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 attribute [local instance] etaleModulePullback_additive
 
@@ -106,56 +105,56 @@ be an étale covering family of a scheme `T` of the site and `Yᵢ = Y ×_T Tᵢ
 space `Y` over `T`. Every étale scheme chart `W` of `Y` has a covering sieve whose members are all
 isomorphic to charts of `Y` obtained by postcomposing a chart of some `Yᵢ` with `Yᵢ ⟶ Y`. -/
 theorem exists_mem_forall_smallEtalePostcomp_iso_of_isPullback_of_covering
-    (hp : ∀ i, IsEtale B S hS (p i).hom) (W : SmallEtale B S hS Y.1) :
-    ∃ R : Sieve W, R ∈ SmallEtale.topology B S hS Y.1 W ∧
-      ∀ ⦃W' : SmallEtale B S hS Y.1⦄ (a : W' ⟶ W), R a →
-        ∃ (i : ι) (W'' : SmallEtale B S hS (Yᵢ i).1),
+    (hp : ∀ i, IsEtale B S hS (p i).hom) (W : SmallEtale B S hS Y.obj) :
+    ∃ R : Sieve W, R ∈ SmallEtale.topology B S hS Y.obj W ∧
+      ∀ ⦃W' : SmallEtale B S hS Y.obj⦄ (a : W' ⟶ W), R a →
+        ∃ (i : ι) (W'' : SmallEtale B S hS (Yᵢ i).obj),
           Nonempty ((smallEtalePostcomp B S hS (p i) (hp i)).obj W'' ≅ W') := by
   have : PreservesLimitsOfShape WalkingCospan (𝒯) := comp_preservesLimitsOfShape _ _
-  let w : W.1.left ⟶ T := yoneda.preimage (W.1.hom ≫ f.hom)
-  have hw : yoneda.map w = W.1.hom ≫ f.hom := yoneda.map_preimage _
+  let w : W.obj.left ⟶ T := yoneda.preimage (W.obj.hom ≫ f.hom)
+  have hw : yoneda.map w = W.obj.hom ≫ f.hom := yoneda.map_preimage _
   have hP : ∀ i, IsPullback ((𝒯).map (pullback.fst w (τ i))) ((𝒯).map (pullback.snd w (τ i)))
       ((𝒯).map w) ((𝒯).map (τ i)) := fun i => (IsPullback.of_hasPullback w (τ i)).map (𝒯)
   have hfstEt : ∀ i, Etale ((𝒯).map (pullback.fst w (τ i))) := fun i =>
     MorphismProperty.of_isPullback (hP i).flip (hτet i)
   choose v hv₁ hvsq using fun i => exists_isPullback_yoneda_map_pullback_fst w (τ i)
-    (AlgebraicSpaces.isPullback_hom B S hS (hsq i)) W.1.hom hw
-  let Vc : ι → SmallEtale B S hS Y.1 := fun i =>
-    ⟨CostructuredArrow.mk (yoneda.map (pullback.fst w (τ i)) ≫ W.1.hom),
-      etale_comp_of_scheme B S hS (pullback.fst w (τ i)) W.1.hom (hfstEt i) W.property⟩
+    (AlgebraicSpaces.isPullback_hom B S hS (hsq i)) W.obj.hom hw
+  let Vc : ι → SmallEtale B S hS Y.obj := fun i =>
+    ⟨CostructuredArrow.mk (yoneda.map (pullback.fst w (τ i)) ≫ W.obj.hom),
+      etale_comp_of_scheme B S hS (pullback.fst w (τ i)) W.obj.hom (hfstEt i) W.property⟩
   let a : ∀ i, Vc i ⟶ W := fun i =>
     ObjectProperty.homMk (CostructuredArrow.homMk (pullback.fst w (τ i)) rfl)
-  let E : PreZeroHypercover.{u + 1} ((SmallEtale.toSchemes B S hS Y.1).obj W) :=
+  let E : PreZeroHypercover.{u + 1} ((SmallEtale.toSchemes B S hS Y.obj).obj W) :=
     { I₀ := ULift.{u + 1} ι
-      X := fun i => (SmallEtale.toSchemes B S hS Y.1).obj (Vc i.down)
-      f := fun i => (SmallEtale.toSchemes B S hS Y.1).map (a i.down) }
+      X := fun i => (SmallEtale.toSchemes B S hS Y.obj).obj (Vc i.down)
+      f := fun i => (SmallEtale.toSchemes B S hS Y.obj).map (a i.down) }
   have hE : _root_.AlgebraicGeometry.IsEtaleCovering (⟨_, E⟩ : Covering B.Schemes) := by
-    show (E.map B.inclusion).presieve₀ ∈ Scheme.etalePrecoverage _
+    change (E.map B.inclusion).presieve₀ ∈ Scheme.etalePrecoverage _
     rw [PreZeroHypercover.presieve₀_map]
-    show Presieve.map B.inclusion (Presieve.ofArrows E.X E.f) ∈ Scheme.etalePrecoverage _
+    change Presieve.map B.inclusion (Presieve.ofArrows E.X E.f) ∈ Scheme.etalePrecoverage _
     rw [Presieve.map_ofArrows]
     refine (Scheme.ofArrows_mem_precoverage_iff _).2 ⟨fun x => ?_, fun i => hfstEt i.down⟩
     obtain ⟨i, y, hy⟩ := hτsurj ((𝒯).map w x)
     obtain ⟨z, hz, -⟩ := Scheme.Pullback.exists_preimage_pullback x y hy.symm
     refine ⟨⟨i⟩, (hP i).isoPullback.inv z, ?_⟩
-    show ((𝒯).map (pullback.fst w (τ i))) ((hP i).isoPullback.inv z) = x
+    change ((𝒯).map (pullback.fst w (τ i))) ((hP i).isoPullback.inv z) = x
     rw [← Scheme.Hom.comp_apply, (hP i).isoPullback_inv_fst, hz]
   let Rpre : Presieve W :=
     Presieve.ofArrows (fun i : ULift.{u + 1} ι => Vc i.down) (fun i => a i.down)
-  have hpre : Rpre ∈ SmallEtale.precoverage B S hS Y.1 W := by
+  have hpre : Rpre ∈ SmallEtale.precoverage B S hS Y.obj W := by
     rw [SmallEtale.precoverage_eq_comap, Precoverage.mem_comap_iff, Presieve.map_ofArrows]
     exact B.presieve₀_mem_etalePrecoverage E hE
   refine ⟨Sieve.generate Rpre, Precoverage.generate_mem_toGrothendieck hpre, ?_⟩
   rintro W' g ⟨Z, h, k, hk, rfl⟩
   obtain ⟨⟨i⟩⟩ := hk
   have hφ : Etale ((𝒯).map h.hom.left) := etale_toScheme_toOver_map B S hS _ h
-  let W'' : SmallEtale B S hS (Yᵢ i).1 :=
+  let W'' : SmallEtale B S hS (Yᵢ i).obj :=
     ⟨CostructuredArrow.mk (yoneda.map h.hom.left ≫ v i),
       etale_comp_of_scheme B S hS h.hom.left (v i) hφ (presheaf_etale_of_isEtale B S hS
         (isEtale_of_isPullback_yoneda B S hS (hvsq i).flip
           ((isEtale_iff_presheaf_of_yoneda B S hS _).2 W.property)))⟩
   refine ⟨i, W'', ⟨ObjectProperty.isoMk _ (CostructuredArrow.isoMk (Iso.refl _) ?_)⟩⟩
-  show 𝟙 _ ≫ W'.1.hom = (yoneda.map h.hom.left ≫ v i) ≫ (p i).hom
+  change 𝟙 _ ≫ W'.obj.hom = (yoneda.map h.hom.left ≫ v i) ≫ (p i).hom
   rw [Category.id_comp, Category.assoc, hv₁, ← CostructuredArrow.w h.hom]
   rfl
 
@@ -164,7 +163,7 @@ include hτet hτsurj hsq in
 isomorphisms of sheaves of rings.** -/
 theorem isIso_of_forall_isIso_smallEtaleRingRestriction_map
     (hp : ∀ i, IsEtale B S hS (p i).hom)
-    {F G : Sheaf (SmallEtale.topology B S hS Y.1) RingCat.{u}} (φ : F ⟶ G)
+    {F G : Sheaf (SmallEtale.topology B S hS Y.obj) RingCat.{u}} (φ : F ⟶ G)
     (hφ : ∀ i, IsIso ((smallEtaleRingRestriction B S hS (p i) (hp i)).map φ)) : IsIso φ := by
   refine Sheaf.isIso_of_forall_exists_mem_isIso_app φ fun W => ?_
   obtain ⟨R, hR, hRW⟩ :=
@@ -184,7 +183,7 @@ include hτet hτsurj hsq in
 /-- **The restrictions to the members of a base-changed étale covering jointly detect the zero
 module.** -/
 theorem isZero_of_forall_isZero_etaleModulePullback (hp : ∀ i, IsEtale B S hS (p i).hom)
-    (M : Modules.{u, u} B S hS Y.1 Y.2)
+    (M : Modules.{u, u} B S hS Y.obj Y.property)
     (hM : ∀ i, IsZero ((etaleModulePullback.{u, u} B S hS (p i) (hp i)).obj M)) : IsZero M := by
   rw [SheafOfModules.isZero_iff_forall_isZero_obj]
   intro W
@@ -213,9 +212,9 @@ theorem isStructureContraction_of_isPullback_of_covering {X : AlgebraicSpaces B 
   have hp := isEtale_of_isPullback_of_etale hτet hsq
   refine ⟨isIso_of_forall_isIso_smallEtaleRingRestriction_map hτet hτsurj hsq hp _
       fun i => (isIso_structureSharp_iff_of_isPullback (hX i) (hp i)).1 (h i).1, ?_⟩
-  have := hasInjectiveResolutions_modules B S hS X.1 X.2
+  have := hasInjectiveResolutions_modules B S hS X.obj X.property
   refine isZero_of_forall_isZero_etaleModulePullback hτet hτsurj hsq hp _ fun i => ?_
-  have := hasInjectiveResolutions_modules B S hS (Xᵢ i).1 (Xᵢ i).2
+  have := hasInjectiveResolutions_modules B S hS (Xᵢ i).obj (Xᵢ i).property
   exact IsZero.of_iso (h i).2
     (firstHigherDirectImageStructureSheafEtaleBaseChangeIso (hX i) (hp i)).symm
 

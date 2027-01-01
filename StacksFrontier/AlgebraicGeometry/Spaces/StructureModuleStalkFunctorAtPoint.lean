@@ -36,11 +36,11 @@ the geometric point; the declared source and target fix the spelling of the two 
 that the implicit category arguments of `CategoryTheory.Limits.PreservesFiniteLimits` match on
 the nose in composites. -/
 def structureModuleStalkFunctorAtPoint (Z : AlgebraicSpaces B S hS)
-    (z : GeometricPoint B S hS Z.1) :
-    Modules.{u, u} B S hS Z.1 Z.2 ⥤
-      ModuleCat.{u} (Stacks.ringFiber (etaleSitePoint B S hS Z.1 z Z.2)
+    (z : GeometricPoint B S hS Z.obj) :
+    Modules.{u, u} B S hS Z.obj Z.property ⥤
+      ModuleCat.{u} (Stacks.ringFiber (etaleSitePoint B S hS Z.obj z Z.property)
         (smallEtaleRingedTopos B S hS Z).O.obj) :=
-  Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Z.1 z Z.2)
+  Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Z.obj z Z.property)
     (smallEtaleRingedTopos B S hS Z).O
 
 end AlgebraicGeometry.Space

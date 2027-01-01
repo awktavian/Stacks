@@ -431,42 +431,43 @@ instance category : Category.{u} D.Obj where
     refine ⟨?_, D.compTotal_projectorTotal_self M.as, D.compTotal_projectorTotal_self M.as⟩
     rw [show M.as.twist - M.as.twist = 0 from sub_self _, projectorTotal]
     exact lofCorr_mem_corrGrade (motiveObj M.as) (motiveObj M.as) 0 M.as.projector⟩
-  comp {M N P} f g := ⟨D.compTotal (motiveObj M.as) (motiveObj N.as) (motiveObj P.as) f.1 g.1, by
+  comp {M N P} f g := ⟨D.compTotal (motiveObj M.as) (motiveObj N.as) (motiveObj P.as) f.val
+      g.val, by
     refine ⟨?_, ?_, ?_⟩
-    · obtain ⟨a, ha⟩ := f.2.1
-      obtain ⟨b, hb⟩ := g.2.1
+    · obtain ⟨a, ha⟩ := f.property.1
+      obtain ⟨b, hb⟩ := g.property.1
       rw [← ha, ← hb, D.compTotal_lofCorr]
       exact lofCorr_mem_corrGrade' (motiveObj M.as) (motiveObj P.as)
         (show N.as.twist - M.as.twist + (P.as.twist - N.as.twist) =
           P.as.twist - M.as.twist by omega)
         (D.graded.comp (X := motiveObj M.as) (Y := motiveObj N.as) (Z := motiveObj P.as) a b)
-    · rw [← D.compTotal_assoc, f.2.2.1]
-    · rw [D.compTotal_assoc, g.2.2.2]⟩
-  id_comp f := Subtype.ext f.2.2.1
-  comp_id f := Subtype.ext f.2.2.2
-  assoc f g h := Subtype.ext (D.compTotal_assoc _ _ _ _ f.1 g.1 h.1)
+    · rw [← D.compTotal_assoc, f.property.2.1]
+    · rw [D.compTotal_assoc, g.property.2.2]⟩
+  id_comp f := Subtype.ext f.property.2.1
+  comp_id f := Subtype.ext f.property.2.2
+  assoc f g h := Subtype.ext (D.compTotal_assoc _ _ _ _ f.val g.val h.val)
 
 /-- The correspondence underlying a composite of morphisms of motives is the composite of the
 underlying correspondences. -/
 theorem hom_comp_val {M N P : D.Obj} (f : M ⟶ N) (g : N ⟶ P) :
-    (f ≫ g).1 = D.compTotal (motiveObj M.as) (motiveObj N.as) (motiveObj P.as) f.1 g.1 :=
+    (f ≫ g).val = D.compTotal (motiveObj M.as) (motiveObj N.as) (motiveObj P.as) f.val g.val :=
   rfl
 
 /-- The correspondence underlying the identity of a motive is its projector. -/
-theorem hom_id_val (M : D.Obj) : (𝟙 M : M ⟶ M).1 = D.projectorTotal M.as :=
+theorem hom_id_val (M : D.Obj) : (𝟙 M : M ⟶ M).val = D.projectorTotal M.as :=
   rfl
 
 /-- Chow motives form a preadditive category. -/
 instance preadditive : Preadditive D.Obj where
   homGroup M N := inferInstanceAs (AddCommGroup ↥(D.homSubmodule M.as N.as))
-  add_comp _ _ _ f f' g := Subtype.ext (D.compTotal_add_left _ _ _ f.1 f'.1 g.1)
-  comp_add _ _ _ f g g' := Subtype.ext (D.compTotal_add_right _ _ _ f.1 g.1 g'.1)
+  add_comp _ _ _ f f' g := Subtype.ext (D.compTotal_add_left _ _ _ f.val f'.val g.val)
+  comp_add _ _ _ f g g' := Subtype.ext (D.compTotal_add_right _ _ _ f.val g.val g'.val)
 
 /-- Chow motives form an `ℚ`-linear category. -/
 instance linear : Linear ℚ D.Obj where
   homModule M N := inferInstanceAs (Module ℚ ↥(D.homSubmodule M.as N.as))
-  smul_comp _ _ _ w f g := Subtype.ext (D.compTotal_smul_left _ _ _ w f.1 g.1)
-  comp_smul _ _ _ f w g := Subtype.ext (D.compTotal_smul_right _ _ _ w f.1 g.1)
+  smul_comp _ _ _ w f g := Subtype.ext (D.compTotal_smul_left _ _ _ w f.val g.val)
+  comp_smul _ _ _ f w g := Subtype.ext (D.compTotal_smul_right _ _ _ w f.val g.val)
 
 /-! ### The unit motive and its Tate twists -/
 
@@ -561,12 +562,12 @@ theorem compTotal_fromPointTotal_lofCorr (M N : ChowMotive C D.toCorrespondenceC
 /-- The underlying homogeneous correspondence of degree `n - m` of a morphism of motives. -/
 abbrev homCorr {M N : D.Obj} (f : M ⟶ N) :
     MotiveCorr C (motiveObj M.as) (motiveObj N.as) (N.as.twist - M.as.twist) :=
-  componentCorr C (motiveObj M.as) (motiveObj N.as) (N.as.twist - M.as.twist) f.1
+  componentCorr C (motiveObj M.as) (motiveObj N.as) (N.as.twist - M.as.twist) f.val
 
 /-- A morphism of motives is the inclusion of its underlying homogeneous correspondence. -/
 theorem lofCorr_homCorr {M N : D.Obj} (f : M ⟶ N) :
-    lofCorr C (motiveObj M.as) (motiveObj N.as) (N.as.twist - M.as.twist) (D.homCorr f) = f.1 :=
-  lofCorr_componentCorr_eq_self rfl f.2.1
+    lofCorr C (motiveObj M.as) (motiveObj N.as) (N.as.twist - M.as.twist) (D.homCorr f) = f.val :=
+  lofCorr_componentCorr_eq_self rfl f.property.1
 
 /-- The action on rational Chow classes of codimension `i + m` of the correspondence underlying
 a morphism of motives `f : M → N`, landing in codimension `i + n`. -/
@@ -581,7 +582,7 @@ motives `f : M → N` gives the correspondence attached to the action of `f` on 
 theorem compTotal_fromPointTotal_hom {M N : D.Obj} (i : ℤ) (f : M ⟶ N)
     (α : RationalChowGroupCodim C M.as.sX M.as.dimension (i + M.as.twist)) :
     D.compTotal (basePointObj C) (motiveObj M.as) (motiveObj N.as) (D.fromPointTotal M.as i α)
-        f.1 = D.fromPointTotal N.as i (D.chowAct i f α) := by
+        f.val = D.fromPointTotal N.as i (D.chowAct i f α) := by
   rw [← D.lofCorr_homCorr f, D.compTotal_fromPointTotal_lofCorr M.as N.as i
     (N.as.twist - M.as.twist) (i + N.as.twist) (by omega) (D.homCorr f) α]
 
@@ -595,7 +596,7 @@ theorem chowAct_mem_chowGroup {M N : D.Obj} (i : ℤ) (f : M ⟶ N)
   rw [ChowMotive.mem_chowGroup_iff]
   refine D.fromPointTotal_injective N.as i ?_
   rw [← D.compTotal_fromPointTotal_projectorTotal, ← D.compTotal_fromPointTotal_hom,
-    D.compTotal_assoc, f.2.2.2]
+    D.compTotal_assoc, f.property.2.2]
 
 /-- The map `CH^i(M) → CH^i(N)` induced by a morphism of motives `f : M → N`: the restriction to
 the two Chow groups of the action of the correspondence underlying `f`. This is the action of
@@ -608,7 +609,7 @@ def chowGroupMap (i : ℤ) {M N : D.Obj} (f : M ⟶ N) :
 /-- The map on Chow groups induced by a morphism of motives is the action of its underlying
 correspondence on rational Chow classes. -/
 theorem chowGroupMap_val (i : ℤ) {M N : D.Obj} (f : M ⟶ N) (α : ↥(M.as.chowGroup i)) :
-    (D.chowGroupMap i f α).1 = D.chowAct i f α.1 :=
+    (D.chowGroupMap i f α).val = D.chowAct i f α.val :=
   rfl
 
 /-! ### Representability -/
@@ -616,7 +617,7 @@ theorem chowGroupMap_val (i : ℤ) {M N : D.Obj} (f : M ⟶ N) (α : ↥(M.as.ch
 /-- The degree `n - (-i)` of morphisms `𝟙(-i) → (X, p, n)` is `i + n`. -/
 theorem unitTwist_twist_sub (M : D.Obj) (i : ℤ) :
     M.as.twist - (D.unitTwistMotive i).twist = i + M.as.twist := by
-  show M.as.twist - -i = i + M.as.twist
+  change M.as.twist - -i = i + M.as.twist
   omega
 
 /-- The functor `CH^i(-)` on the category of Chow motives is represented by the `(-i)`-twist of
@@ -631,38 +632,38 @@ the two together are packaged as
 `Stacks.WeilCohomology.MotiveCalculus.chowFunctorIso`. -/
 @[stacks 0FGM "CH^i(M) = Hom(1(-i), M)"]
 def chowGroupEquivHom (M : D.Obj) (i : ℤ) : ↥(M.as.chowGroup i) ≃ₗ[ℚ] (D.unitTwist i ⟶ M) where
-  toFun α := ⟨D.fromPointTotal M.as i α.1, by
+  toFun α := ⟨D.fromPointTotal M.as i α.val, by
     refine ⟨?_, ?_, ?_⟩
     · rw [D.unitTwist_twist_sub M i]
       exact lofCorr_mem_corrGrade (basePointObj C) (motiveObj M.as) (i + M.as.twist)
-        (fromPointCorr C (motiveObj M.as) (i + M.as.twist) α.1)
+        (fromPointCorr C (motiveObj M.as) (i + M.as.twist) α.val)
     · exact D.diagonal_compTotal (basePointObj C) (motiveObj M.as) _
     · rw [D.compTotal_fromPointTotal_projectorTotal]
-      exact congrArg _ ((ChowMotive.mem_chowGroup_iff M.as i α.1).1 α.2)⟩
-  map_add' α β := Subtype.ext ((D.fromPointTotalLinear M.as i).map_add α.1 β.1)
-  map_smul' w α := Subtype.ext ((D.fromPointTotalLinear M.as i).map_smul w α.1)
+      exact congrArg _ ((ChowMotive.mem_chowGroup_iff M.as i α.val).1 α.property)⟩
+  map_add' α β := Subtype.ext ((D.fromPointTotalLinear M.as i).map_add α.val β.val)
+  map_smul' w α := Subtype.ext ((D.fromPointTotalLinear M.as i).map_smul w α.val)
   invFun f := ⟨(fromPointCorr C (motiveObj M.as) (i + M.as.twist)).symm
-      (componentCorr C (basePointObj C) (motiveObj M.as) (i + M.as.twist) f.1), by
-    have hgrade : f.1 ∈ corrGrade C (basePointObj C) (motiveObj M.as) (i + M.as.twist) := by
-      rw [← D.unitTwist_twist_sub M i]; exact f.2.1
-    have hfix := D.fromPointTotal_component M.as i f.1 hgrade
+      (componentCorr C (basePointObj C) (motiveObj M.as) (i + M.as.twist) f.val), by
+    have hgrade : f.val ∈ corrGrade C (basePointObj C) (motiveObj M.as) (i + M.as.twist) := by
+      rw [← D.unitTwist_twist_sub M i]; exact f.property.1
+    have hfix := D.fromPointTotal_component M.as i f.val hgrade
     rw [ChowMotive.mem_chowGroup_iff]
     refine D.fromPointTotal_injective M.as i ?_
-    rw [← D.compTotal_fromPointTotal_projectorTotal, hfix, f.2.2.2, ← hfix]⟩
+    rw [← D.compTotal_fromPointTotal_projectorTotal, hfix, f.property.2.2, ← hfix]⟩
   left_inv α := by
     refine Subtype.ext ?_
     change (fromPointCorr C (motiveObj M.as) (i + M.as.twist)).symm
         (componentCorr C (basePointObj C) (motiveObj M.as) (i + M.as.twist)
-          (D.fromPointTotal M.as i α.1)) = α.1
-    rw [D.componentCorr_fromPointTotal M.as i α.1, LinearEquiv.symm_apply_apply]
+          (D.fromPointTotal M.as i α.val)) = α.val
+    rw [D.componentCorr_fromPointTotal M.as i α.val, LinearEquiv.symm_apply_apply]
   right_inv f :=
-    Subtype.ext (D.fromPointTotal_component M.as i f.1 (by
-      rw [← D.unitTwist_twist_sub M i]; exact f.2.1))
+    Subtype.ext (D.fromPointTotal_component M.as i f.val (by
+      rw [← D.unitTwist_twist_sub M i]; exact f.property.1))
 
 /-- The morphism `𝟙(-i) → M` attached to a class `α ∈ CH^i(M)` is the total correspondence from
 the base point corresponding to `α`. -/
 theorem chowGroupEquivHom_apply_val (M : D.Obj) (i : ℤ) (α : ↥(M.as.chowGroup i)) :
-    (D.chowGroupEquivHom M i α).1 = D.fromPointTotal M.as i α.1 :=
+    (D.chowGroupEquivHom M i α).val = D.fromPointTotal M.as i α.val :=
   rfl
 
 /-- The isomorphism `CH^i(M) ≃ Hom(𝟙(-i), M)` is natural in `M`: it carries the map on Chow
@@ -672,7 +673,7 @@ correspondence underlying `f` — to postcomposition with `f`. -/
 theorem chowGroupEquivHom_naturality {M N : D.Obj} (i : ℤ) (f : M ⟶ N)
     (α : ↥(M.as.chowGroup i)) :
     D.chowGroupEquivHom N i (D.chowGroupMap i f α) = D.chowGroupEquivHom M i α ≫ f :=
-  Subtype.ext (D.compTotal_fromPointTotal_hom i f α.1).symm
+  Subtype.ext (D.compTotal_fromPointTotal_hom i f α.val).symm
 
 /-- The identity of a motive acts as the identity on its Chow group. -/
 theorem chowGroupMap_id (M : D.Obj) (i : ℤ) : D.chowGroupMap i (𝟙 M) = LinearMap.id := by

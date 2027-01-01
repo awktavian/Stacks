@@ -104,9 +104,9 @@ structure SetData (U R : Type w) where
   /-- Inversion exchanges target and source. -/
   target_inverse : ∀ a, target (inverse a) = source a
   /-- A composite has the source of its second argument. -/
-  source_comp : ∀ p, source (comp p) = source p.1.2
+  source_comp : ∀ p, source (comp p) = source p.val.2
   /-- A composite has the target of its first argument. -/
-  target_comp : ∀ p, target (comp p) = target p.1.1
+  target_comp : ∀ p, target (comp p) = target p.val.1
   /-- Composing with the identity on the target is the identity. -/
   comp_identity_left : ∀ a, comp ⟨(identity (target a), a), source_identity (target a)⟩ = a
   /-- Composing with the identity on the source is the identity. -/
@@ -130,8 +130,8 @@ def SetData.groupoidStruct (D : SetData U R) : Groupoid.{w} U where
     { Hom x y := { a : R // D.source a = x ∧ D.target a = y }
       id x := ⟨D.identity x, D.source_identity x, D.target_identity x⟩
       comp {x y z} g f :=
-        ⟨D.comp ⟨(f.1, g.1), f.2.1.trans g.2.2.symm⟩,
-          (D.source_comp _).trans g.2.1, (D.target_comp _).trans f.2.2⟩
+        ⟨D.comp ⟨(f.val, g.val), f.property.1.trans g.property.2.symm⟩,
+          (D.source_comp _).trans g.property.1, (D.target_comp _).trans f.property.2⟩
       id_comp := by
         rintro x y ⟨a, rfl, rfl⟩
         exact Subtype.ext (D.comp_identity_right a)
@@ -141,8 +141,8 @@ def SetData.groupoidStruct (D : SetData U R) : Groupoid.{w} U where
       assoc := by
         rintro w x y z ⟨a, rfl, rfl⟩ ⟨b, hb, rfl⟩ ⟨d, hd, rfl⟩
         exact Subtype.ext (D.comp_assoc d b a hd hb).symm }
-  inv {x y} f := ⟨D.inverse f.1, (D.source_inverse f.1).trans f.2.2,
-    (D.target_inverse f.1).trans f.2.1⟩
+  inv {x y} f := ⟨D.inverse f.val, (D.source_inverse f.val).trans f.property.2,
+    (D.target_inverse f.val).trans f.property.1⟩
   inv_comp := by
     rintro x y ⟨a, rfl, rfl⟩
     exact Subtype.ext (D.comp_inverse_right a)
@@ -173,12 +173,12 @@ noncomputable def arrowOf (H : PointwiseGroupoid s t c) (a : R) :
 
 /-- The element of the arrow set representing the identity of an object. -/
 noncomputable def identityOf (H : PointwiseGroupoid s t c) (x : U) : R :=
-  (H.arrowEquiv x x (@CategoryStruct.id U H.groupoid.toCategory.toCategoryStruct x)).1
+  (H.arrowEquiv x x (@CategoryStruct.id U H.groupoid.toCategory.toCategoryStruct x)).val
 
 /-- The element of the arrow set representing the inverse of an arrow. -/
 @[sga "3 V 1.2" "inverse map σ on arrows"]
 noncomputable def inverseOf (H : PointwiseGroupoid s t c) (a : R) : R :=
-  (H.arrowEquiv (t a) (s a) (@Groupoid.inv U H.groupoid _ _ (H.arrowOf a))).1
+  (H.arrowEquiv (t a) (s a) (@Groupoid.inv U H.groupoid _ _ (H.arrowOf a))).val
 
 /-- **A pointwise groupoid is internal groupoid data.** The identity and the inverse that the
 groupoid structure determines, together with source, target and the given composition, satisfy
@@ -187,22 +187,22 @@ the seven laws of a groupoid object in sets. -/
 noncomputable def toSetData (H : PointwiseGroupoid s t c) : SetData U R := by
   classical
   letI := H.groupoid
-  have harrow : ∀ a : R, (H.arrowEquiv (s a) (t a) (H.arrowOf a)).1 = a := by
+  have harrow : ∀ a : R, (H.arrowEquiv (s a) (t a) (H.arrowOf a)).val = a := by
     intro a
     simp [arrowOf]
   have hcomp : ∀ {x y z : U} (g : x ⟶ y) (f : y ⟶ z) (a b : R),
-      (H.arrowEquiv y z f).1 = a → (H.arrowEquiv x y g).1 = b → ∀ hab : s a = t b,
-      c ⟨(a, b), hab⟩ = (H.arrowEquiv x z (g ≫ f)).1 := by
+      (H.arrowEquiv y z f).val = a → (H.arrowEquiv x y g).val = b → ∀ hab : s a = t b,
+      c ⟨(a, b), hab⟩ = (H.arrowEquiv x z (g ≫ f)).val := by
     intro x y z g f a b ha hb hab
     subst ha
     subst hb
     exact (H.comp_eq g f).symm
-  have hsi : ∀ x, s (H.identityOf x) = x := fun x => (H.arrowEquiv x x (𝟙 x)).2.1
-  have hti : ∀ x, t (H.identityOf x) = x := fun x => (H.arrowEquiv x x (𝟙 x)).2.2
+  have hsi : ∀ x, s (H.identityOf x) = x := fun x => (H.arrowEquiv x x (𝟙 x)).property.1
+  have hti : ∀ x, t (H.identityOf x) = x := fun x => (H.arrowEquiv x x (𝟙 x)).property.2
   have hsv : ∀ a, s (H.inverseOf a) = t a :=
-    fun a => (H.arrowEquiv (t a) (s a) (Groupoid.inv (H.arrowOf a))).2.1
+    fun a => (H.arrowEquiv (t a) (s a) (Groupoid.inv (H.arrowOf a))).property.1
   have htv : ∀ a, t (H.inverseOf a) = s a :=
-    fun a => (H.arrowEquiv (t a) (s a) (Groupoid.inv (H.arrowOf a))).2.2
+    fun a => (H.arrowEquiv (t a) (s a) (Groupoid.inv (H.arrowOf a))).property.2
   exact
     { source := s
       target := t
@@ -213,8 +213,8 @@ noncomputable def toSetData (H : PointwiseGroupoid s t c) : SetData U R := by
       target_identity := hti
       source_inverse := hsv
       target_inverse := htv
-      source_comp := fun p => H.source_comp p.1.1 p.1.2 p.2
-      target_comp := fun p => H.target_comp p.1.1 p.1.2 p.2
+      source_comp := fun p => H.source_comp p.val.1 p.val.2 p.property
+      target_comp := fun p => H.target_comp p.val.1 p.val.2 p.property
       comp_identity_left := fun a => by
         rw [hcomp (H.arrowOf a) (𝟙 (t a)) (H.identityOf (t a)) a rfl (harrow a),
           Category.comp_id, harrow a]
@@ -232,8 +232,8 @@ noncomputable def toSetData (H : PointwiseGroupoid s t c) : SetData U R := by
       comp_assoc := fun a b d hab hbd => by
         set A : t b ⟶ t a := (H.arrowEquiv (t b) (t a)).symm ⟨a, hab, rfl⟩ with hA
         set Bb : t d ⟶ t b := (H.arrowEquiv (t d) (t b)).symm ⟨b, hbd, rfl⟩ with hB
-        have hA' : (H.arrowEquiv (t b) (t a) A).1 = a := by simp [hA]
-        have hB' : (H.arrowEquiv (t d) (t b) Bb).1 = b := by simp [hB]
+        have hA' : (H.arrowEquiv (t b) (t a) A).val = a := by simp [hA]
+        have hB' : (H.arrowEquiv (t d) (t b) Bb).val = b := by simp [hB]
         rw [hcomp (H.arrowOf d) (Bb ≫ A) (c ⟨(a, b), hab⟩) d
             (hcomp Bb A a b hA' hB' hab).symm (harrow d),
           hcomp (H.arrowOf d ≫ Bb) A a (c ⟨(b, d), hbd⟩) hA'
@@ -528,21 +528,21 @@ abbrev SectionPairs (G : GroupoidObject (Eᵒᵖ ⥤ Type w)) (T : E) :=
 pairs. -/
 noncomputable def sectionPairHom (G : GroupoidObject (Eᵒᵖ ⥤ Type w)) (T : E)
     (p : G.SectionPairs T) : yoneda.obj T ⟶ G.pairs :=
-  G.liftPair (yonedaEquiv.symm p.1.1) (yonedaEquiv.symm p.1.2)
-    (by rw [yonedaEquiv_symm_naturality_right, yonedaEquiv_symm_naturality_right, p.2])
+  G.liftPair (yonedaEquiv.symm p.val.1) (yonedaEquiv.symm p.val.2)
+    (by rw [yonedaEquiv_symm_naturality_right, yonedaEquiv_symm_naturality_right, p.property])
 
 /-- The first projection of the generalized element determined by a composable pair of
 sections is the first section. -/
 @[simp]
 theorem sectionPairHom_fst (G : GroupoidObject (Eᵒᵖ ⥤ Type w)) (T : E) (p : G.SectionPairs T) :
-    G.sectionPairHom T p ≫ G.fst = yonedaEquiv.symm p.1.1 :=
+    G.sectionPairHom T p ≫ G.fst = yonedaEquiv.symm p.val.1 :=
   G.liftPair_fst _ _ _
 
 /-- The second projection of the generalized element determined by a composable pair of
 sections is the second section. -/
 @[simp]
 theorem sectionPairHom_snd (G : GroupoidObject (Eᵒᵖ ⥤ Type w)) (T : E) (p : G.SectionPairs T) :
-    G.sectionPairHom T p ≫ G.snd = yonedaEquiv.symm p.1.2 :=
+    G.sectionPairHom T p ≫ G.snd = yonedaEquiv.symm p.val.2 :=
   G.liftPair_snd _ _ _
 
 /-- A composable pair of sections presented through a morphism into the object of composable
@@ -552,7 +552,7 @@ theorem sectionPairHom_eq_of_comparison (G : GroupoidObject (Eᵒᵖ ⥤ Type w)
     {P : Eᵒᵖ ⥤ Type w} (φ : P ⟶ G.pairs) (f₁ f₂ : P ⟶ G.arrows)
     (h₁ : φ ≫ G.fst = f₁) (h₂ : φ ≫ G.snd = f₂)
     (T : E) (p : P.obj (op T)) (q : G.SectionPairs T)
-    (hq₁ : q.1.1 = f₁.app (op T) p) (hq₂ : q.1.2 = f₂.app (op T) p) :
+    (hq₁ : q.val.1 = f₁.app (op T) p) (hq₂ : q.val.2 = f₂.app (op T) p) :
     G.sectionPairHom T q = yonedaEquiv.symm (φ.app (op T) p) := by
   refine G.isPullback_pairs.hom_ext ?_ ?_
   · rw [sectionPairHom_fst, yonedaEquiv_symm_naturality_right, hq₁, ← h₁]
@@ -586,14 +586,14 @@ noncomputable def setData (G : GroupoidObject (Eᵒᵖ ⥤ Type w)) (T : E)
     have hcf : c = fun p => yonedaEquiv (G.sectionPairHom T p ≫ G.comp) := funext hc
     subst hcf
     have h : (G.sectionPairHom T p ≫ G.comp) ≫ G.source =
-        yonedaEquiv.symm p.1.2 ≫ G.source := by
+        yonedaEquiv.symm p.val.2 ≫ G.source := by
       rw [Category.assoc, G.comp_source, ← Category.assoc, sectionPairHom_snd]
     simpa [yonedaEquiv_comp] using congrArg (fun k => yonedaEquiv k) h
   target_comp p := by
     have hcf : c = fun p => yonedaEquiv (G.sectionPairHom T p ≫ G.comp) := funext hc
     subst hcf
     have h : (G.sectionPairHom T p ≫ G.comp) ≫ G.target =
-        yonedaEquiv.symm p.1.1 ≫ G.target := by
+        yonedaEquiv.symm p.val.1 ≫ G.target := by
       rw [Category.assoc, G.comp_target, ← Category.assoc, sectionPairHom_fst]
     simpa [yonedaEquiv_comp] using congrArg (fun k => yonedaEquiv k) h
   comp_identity_left a := by

@@ -46,9 +46,10 @@ namespace AlgebraicGeometry.Space
 /-- `SymAlgSheaf.algebraLift_ungradedIncl_gen` at a chart `V`, with the two sides indexed as
 `chartEval_compPushforwardAlgebraMap_pointOverOfPoint_of_homEquiv` indexes them. -/
 theorem algebraLift_right_app_ungradedIncl_gen (B : BigFppfSite.{u}) (S : Scheme.{u})
-    (hS : B.Contains S) (W : AlgebraicSpaces B S hS) (𝒜 : AlgebraSheaf.{u, u} B S hS W.1 W.2)
-    (F : Modules.{u, u} B S hS W.1 W.2) (φ : F ⟶ AlgebraSheaf.underlyingModule 𝒜)
-    (V : SmallEtale B S hS W.1) (s : F.val.obj (op V)) :
+    (hS : B.Contains S) (W : AlgebraicSpaces B S hS) (𝒜 : AlgebraSheaf.{u, u} B S hS W.obj
+        W.property)
+    (F : Modules.{u, u} B S hS W.obj W.property) (φ : F ⟶ AlgebraSheaf.underlyingModule 𝒜)
+    (V : SmallEtale B S hS W.obj) (s : F.val.obj (op V)) :
     (SymAlgSheaf.algebraLift B S hS W 𝒜 F φ).right.hom.app (op V)
         ((symmetricAlgebra B S hS W F).ungradedIncl 1
           ((symmetricAlgebraGen B S hS W F).val.app (op V) s)) =
@@ -56,8 +57,8 @@ theorem algebraLift_right_app_ungradedIncl_gen (B : BigFppfSite.{u}) (S : Scheme
   SymAlgSheaf.algebraLift_ungradedIncl_gen B S hS W 𝒜 F φ (op V) s
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
-    (E : Modules.{u, u} B S hS X.1 X.2) {r : ℕ}
-    (hr : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.1 X.2) E r)
+    (E : Modules.{u, u} B S hS X.obj X.property) {r : ℕ}
+    (hr : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.obj X.property) E r)
     (hs : IsIso ((modulePullback B S hS (projectiveCompletionAffinePartHom E hr)).map
       (projectiveCompletionSectionHom E hr)))
     [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree
@@ -71,13 +72,13 @@ chart `V` of `X` along `g`, the point of the relative spectrum given by `Sym(ℰ
 read at `V` along `w ≫ g`, sends the generator given by a section `e` of `ℰ` over `V` to the
 function `q(e|_W)` on `W`, `q : u^*ℰ ⟶ 𝒪_U` the map `m ↦ (m, 0) / s`, pulled back along `w`. -/
 theorem chartEval_projectiveCompletionAffinePartAlgebraMap_gen
-    {T : BigFppfOver B S hS} (t : (projectiveCompletionAffinePart E hr).1.obj (op T))
-    {Uc : SmallEtale B S hS (projectiveCompletionAffinePart E hr).1} (u : T ⟶ Uc.obj.left)
-    {V : SmallEtale B S hS X.1}
-    (g : (SmallEtale.toOver B S hS (projectiveCompletionAffinePart E hr).1).obj Uc ⟶
-      (SmallEtale.toOver B S hS X.1).obj V)
+    {T : BigFppfOver B S hS} (t : (projectiveCompletionAffinePart E hr).obj.obj (op T))
+    {Uc : SmallEtale B S hS (projectiveCompletionAffinePart E hr).obj} (u : T ⟶ Uc.obj.left)
+    {V : SmallEtale B S hS X.obj}
+    (g : (SmallEtale.toOver B S hS (projectiveCompletionAffinePart E hr).obj).obj Uc ⟶
+      (SmallEtale.toOver B S hS X.obj).obj V)
     (hu : yonedaEquiv.symm t = yoneda.map u ≫ Uc.obj.hom)
-    (hg : Uc.1.hom ≫ (projectiveCompletionAffinePartProj E hr).hom = yoneda.map g ≫ V.1.hom)
+    (hg : Uc.obj.hom ≫ (projectiveCompletionAffinePartProj E hr).hom = yoneda.map g ≫ V.obj.hom)
     (e : E.val.obj (op V)) :
     chartEval B S hS (symmetricAlgebraSheaf B S hS X E) V (u ≫ g)
         ((projectiveCompletionAffinePartProj E hr).hom.app (op T) t)
@@ -109,7 +110,7 @@ theorem chartEval_projectiveCompletionAffinePartAlgebraMap_gen
 /-- The point of the vector bundle given by `ψ` at a point `t` of the affine part is the point of
 the relative spectrum given by `Sym(ℰ) ⟶ u_* 𝒪_U` at `t`. -/
 theorem relativeSpecPointsEquiv_projectiveCompletionAffinePartToVectorBundle_app
-    {T : BigFppfOver B S hS} (t : (projectiveCompletionAffinePart E hr).1.obj (op T)) :
+    {T : BigFppfOver B S hS} (t : (projectiveCompletionAffinePart E hr).obj.obj (op T)) :
     relativeSpecPointsEquiv B S hS (symmetricAlgebraSheaf B S hS X E) T
         ((projectiveCompletionAffinePartToVectorBundle E hr hs).hom.app (op T) t) =
       relativeSpecLiftPoint B S hS (projectiveCompletionAffinePartProj E hr)

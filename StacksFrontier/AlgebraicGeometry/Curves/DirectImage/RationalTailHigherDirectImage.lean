@@ -140,7 +140,7 @@ theorem epi_rightDerived_zero_pushforward_map_biprodToIntersection
   rw [← NatIso.naturality_2
     (Stacks.AlgebraicGeometry.DerivedPushforward.pushforwardRightDerivedZeroIso c)
     (Scheme.IdealSheafData.biprodToIntersection C (complementaryCurveIdeal C))]
-  infer_instance
+  exact epi_comp' (IsIso.epi_of_iso _) (epi_comp' this (IsIso.epi_of_iso _))
 
 end Epi
 
@@ -167,7 +167,7 @@ public theorem base_const_of_isContractionOfRationalTail {hC : IsRationalTail k 
     (C.subschemeι ≫ c).base u = (C.subschemeι ≫ c).base v := by
   obtain ⟨-, p, -, hp⟩ := hc
   rw [hp]
-  show p.base ((canonicalMapToAttachingPoint hC).base u) =
+  change p.base ((canonicalMapToAttachingPoint hC).base u) =
     p.base ((canonicalMapToAttachingPoint hC).base v)
   congr 1
   exact Subsingleton.elim _ _

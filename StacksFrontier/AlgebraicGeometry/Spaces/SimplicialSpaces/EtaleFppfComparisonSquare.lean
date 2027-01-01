@@ -405,7 +405,7 @@ def fppfAugmentationCone (G : Sheaf (fppfTotalSituation A).totalTopology (Type (
   pt := fppfAugmentationComposite A G
   π :=
     { app := fun k ↦ fppfAugmentationConeLeg G k
-      naturality := fun m n φ ↦ (Category.id_comp _).trans (fppfAugmentationConeLeg_comp G φ).symm }
+      naturality := fun _ _ φ ↦ (Category.id_comp _).trans (fppfAugmentationConeLeg_comp G φ).symm }
 
 /-- The objects `V ×_X U_k / U_k` of the fppf total site with their projections to `V`, as a
 cosimplicial object of the category of objects of the fppf total site over `V/X`; the
@@ -467,7 +467,7 @@ every factorization through some `V ×_X U_k / U_k` comes from that one by a tra
 instance fppfBaseArrows_initial (V : SpacesEtale B S hS A.right) :
     (fppfBaseArrows V).Initial where
   out j := by
-    haveI : Nonempty (CostructuredArrow (fppfBaseArrows V) j) := ⟨fppfBaseArrowsFactor j⟩
+    have : Nonempty (CostructuredArrow (fppfBaseArrows V) j) := ⟨fppfBaseArrowsFactor j⟩
     refine zigzag_isConnected fun Q₁ Q₂ ↦ ?_
     obtain ⟨f₁⟩ := nonempty_hom_fppfBaseArrowsFactor Q₁
     obtain ⟨f₂⟩ := nonempty_hom_fppfBaseArrowsFactor Q₂
@@ -480,7 +480,7 @@ def fppfBaseArrowsDiagramIso (G : Sheaf (fppfTotalSituation A).totalTopology (Ty
     fppfBaseArrows V.unop ⋙ StructuredArrow.proj _ _ ⋙ G.obj ≅
       (etaleAugmentationDiagram A ((etaleFppfComparisonMorphism A).pushforward.obj G) ⋙
         sheafToPresheaf _ _) ⋙ (evaluation _ _).obj V :=
-  NatIso.ofComponents (fun _ ↦ Iso.refl _) fun {m n} φ ↦
+  NatIso.ofComponents (fun _ ↦ Iso.refl _) fun φ ↦
     (Category.comp_id _).trans
       ((etaleAugmentationDiagram_comparison_map_hom_app A G φ V).symm.trans
         (Category.id_comp _).symm)
@@ -498,7 +498,7 @@ def fppfAugmentationConeIsLimitApp
       ((SimplicialSemiRepresentable.totalForget
           (fppfHypercover A)).op.isPointwiseRightKanExtensionRanCounit
         G.obj (op ((SpacesEtale.inclusion B S hS A.right).obj V.unop)))))
-    (Cones.ext (Iso.refl _) fun _ ↦ (Category.comp_id _).trans (Category.id_comp _).symm)
+    (Cone.ext (Iso.refl _) fun _ ↦ (Category.comp_id _).trans (Category.id_comp _).symm)
 
 /-- The cone exhibiting `h₋₁,* a_{fppf,*} G` as `a_* h_* G` is a limit cone. -/
 def fppfAugmentationConeIsLimit (G : Sheaf (fppfTotalSituation A).totalTopology (Type (u + 1))) :
@@ -521,7 +521,7 @@ theorem fppfAugmentationConeLeg_naturality
   let L := SimplicialSemiRepresentable.totalForget (fppfHypercover A)
   have h₁ := (L.op.ran.map f.hom).naturality (fppfBaseProjection k V.unop).op
   have h₂ := NatTrans.congr_app (L.op.ranCounit.naturality f.hom) (op (fppfBaseTotal k V.unop))
-  show (L.op.ran.map f.hom).app _ ≫ (L.op.ran.obj G'.obj).map (fppfBaseProjection k V.unop).op ≫
+  change (L.op.ran.map f.hom).app _ ≫ (L.op.ran.obj G'.obj).map (fppfBaseProjection k V.unop).op ≫
       (L.op.ranCounit.app G'.obj).app (op (fppfBaseTotal k V.unop)) =
     ((L.op.ran.obj G.obj).map (fppfBaseProjection k V.unop).op ≫
       (L.op.ranCounit.app G.obj).app (op (fppfBaseTotal k V.unop))) ≫

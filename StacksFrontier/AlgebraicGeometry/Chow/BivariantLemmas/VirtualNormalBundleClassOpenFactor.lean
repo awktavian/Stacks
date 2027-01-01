@@ -72,22 +72,28 @@ variable {Z X : RingedSpace.{u, u}}
 theorem modulePullbackComp_id_inv_app (j : Z ⟶ X) (M : SheafOfModules.{u} (structureSheafRing X)) :
     (modulePullbackComp (𝟙 Z) j).inv.app M =
       (modulePullbackId Z).hom.app ((modulePullback j).obj M) := by
-  have := NatTrans.congr_app (congrArg Iso.hom (SheafOfModules.pullback_comp_id.{u}
-    (structureSheafHom j))) M
-  simp only [Iso.trans_hom, Functor.isoWhiskerLeft_hom, NatTrans.comp_app,
-    Functor.whiskerLeft_app, Functor.rightUnitor_hom_app] at this
-  exact this
+  have h : modulePullbackComp (𝟙 Z) j =
+      (Functor.isoWhiskerLeft (modulePullback j) (modulePullbackId Z) ≪≫
+        Functor.rightUnitor (modulePullback j)).symm :=
+    congrArg Iso.symm (SheafOfModules.pullback_comp_id.{u} (structureSheafHom j))
+  rw [h]
+  simp only [Iso.symm_inv, Iso.trans_hom, Functor.isoWhiskerLeft_hom, NatTrans.comp_app,
+    Functor.whiskerLeft_app, Functor.rightUnitor_hom_app]
+  rfl
 
 /-- `(j ≫ 𝟙)^* ≅ 𝟙^* ⋙ j^*` is `j^*` applied to the identification `𝟙^* ≅ 𝟭`, read backwards. -/
 theorem modulePullbackComp_comp_id_hom_app (j : Z ⟶ X)
     (M : SheafOfModules.{u} (structureSheafRing X)) :
     (modulePullbackComp j (𝟙 X)).hom.app M =
       (modulePullback j).map ((modulePullbackId X).inv.app M) := by
-  have := NatTrans.congr_app (congrArg Iso.inv (SheafOfModules.pullback_id_comp.{u}
-    (structureSheafHom j))) M
-  simp only [Iso.trans_inv, Functor.isoWhiskerRight_inv, NatTrans.comp_app,
-    Functor.whiskerRight_app, Functor.leftUnitor_inv_app, Category.id_comp] at this
-  exact this
+  have h : modulePullbackComp j (𝟙 X) =
+      (Functor.isoWhiskerRight (modulePullbackId X) (modulePullback j) ≪≫
+        Functor.leftUnitor (modulePullback j)).symm :=
+    congrArg Iso.symm (SheafOfModules.pullback_id_comp.{u} (structureSheafHom j))
+  rw [h]
+  simp only [Iso.symm_hom, Iso.trans_inv, Functor.isoWhiskerRight_inv, NatTrans.comp_app,
+    Functor.whiskerRight_app, Functor.leftUnitor_inv_app, Category.id_comp]
+  rfl
 
 /-- The transport `(𝟙 ≫ j)^* ≅ j^*` along `𝟙 ≫ j = j` is the identity. -/
 theorem modulePullbackCongr_id_comp_hom_app (j : Z ⟶ X)

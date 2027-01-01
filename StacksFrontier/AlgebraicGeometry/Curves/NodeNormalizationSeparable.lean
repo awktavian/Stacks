@@ -16,13 +16,13 @@ point above `x` is separable over `k`.
 
 This is the hypothesis that Stacks Tag 0C3P and Stacks Tag 0C3Y take as input, supplied from
 the nodal condition.  The algebraic statement is Stacks Tag 0C4A, available as
-`Stacks.Curves.isSeparableExtension_residueField_integralClosure_fractionRing`, which speaks of
+`Stacks.Curves.isTranscendentalSeparable_residueField_integralClosure_fractionRing`, which speaks of
 the maximal ideals of `A' = integralClosure A (FractionRing A)` for `A = 𝒪_{X,x}`; what is done
 here is to carry it across to the geometric fibre of the normalization morphism.
 
 ## Main results
 
-* `Stacks.Curves.isSeparableExtension_residueField_normalization_of_isNodalAlgebra` — the
+* `Stacks.Curves.isTranscendentalSeparable_residueField_normalization_of_isNodalAlgebra` — the
   residue fields of the normalization above a nodal point are separable over the base field.
 
 ## Implementation notes
@@ -68,7 +68,7 @@ the base field.**
 
 This is the input that Stacks Tags 0C3P and 0C3Y require, supplied from the nodal condition on
 the local ring by Stacks Tag 0C4A. -/
-theorem isSeparableExtension_residueField_normalization_of_isNodalAlgebra
+theorem isTranscendentalSeparable_residueField_normalization_of_isNodalAlgebra
     (k : Type u) [Field k] {X : Scheme.{u}} (f : X ⟶ AlgebraicGeometry.Spec (.of k))
     [LocallyOfFiniteType f] (x : X)
     (hnodal :
@@ -82,7 +82,7 @@ theorem isSeparableExtension_residueField_normalization_of_isNodalAlgebra
       letI : Algebra k (Xnorm.residueField x') :=
         ((Scheme.ΓSpecIso (.of k)).inv ≫ (ν ≫ f).appTop ≫
           Xnorm.Γevaluation x').hom.toAlgebra
-      Algebra.IsSeparableExtension k (Xnorm.residueField x') := by
+      Algebra.IsTranscendentalSeparable k (Xnorm.residueField x') := by
   intro Xnorm ν x' hx'
   subst hx'
   set hX := finite_irreducibleComponents_of_locallyOfFiniteType k f
@@ -116,8 +116,8 @@ theorem isSeparableExtension_residueField_normalization_of_isNodalAlgebra
   -- transport to the residue field of the maximal ideal
   let eRes : (↥(integralClosure A (FractionRing A)) ⧸ m.asIdeal) ≃ₐ[k] m.asIdeal.ResidueField :=
     residueFieldAlgEquivQuotient k m.asIdeal
-  have hsep : Algebra.IsSeparableExtension k m.asIdeal.ResidueField :=
-    isSeparableExtension_residueField_integralClosure_fractionRing k A hNag hnodal m
+  have hsep : Algebra.IsTranscendentalSeparable k m.asIdeal.ResidueField :=
+    isTranscendentalSeparable_residueField_integralClosure_fractionRing k A hNag hnodal m
   -- the composite ring equivalence, and its compatibility with `k`
   let ψ : Xnorm.residueField x' ≃+* m.asIdeal.ResidueField :=
     (e.trans eQuot.toRingEquiv).trans eRes.toRingEquiv
@@ -125,7 +125,7 @@ theorem isSeparableExtension_residueField_normalization_of_isNodalAlgebra
   have hstep : ∀ c : k, algebraMap k (Xnorm.residueField x') c =
       (ν.residueFieldMap x').hom ((X.residue x).hom (algebraMap k A c)) := by
     intro c
-    show (Xnorm.Γevaluation x').hom ((Scheme.Hom.appTop (ν ≫ f)).hom
+    change (Xnorm.Γevaluation x').hom ((Scheme.Hom.appTop (ν ≫ f)).hom
       ((Scheme.ΓSpecIso (.of k)).inv.hom c)) = _
     rw [show Scheme.Hom.appTop (ν ≫ f) = f.appTop ≫ ν.appTop by simp]
     exact (Scheme.Γevaluation_naturality_apply ν x'
@@ -154,7 +154,7 @@ theorem isSeparableExtension_residueField_normalization_of_isNodalAlgebra
     intro c
     rw [hstep c, hcommA (algebraMap k A c)]
     rfl
-  exact Algebra.IsSeparableExtension.of_algEquiv (AlgEquiv.ofRingEquiv (f := ψ) hcommk).symm
+  exact Algebra.IsTranscendentalSeparable.of_algEquiv (AlgEquiv.ofRingEquiv (f := ψ) hcommk).symm
 
 end Stacks.Curves
 

@@ -104,7 +104,7 @@ theorem cokernelToPi_comp_cokernelOfPi :
     cokernelToPi (M := M) f j ∘ₗ cokernelOfPi f j = f j • LinearMap.id := by
   refine LinearMap.ext fun z => funext fun i => ?_
   simp [cokernelToPi, cokernelOfPi, piExtendAt_apply_self (A := A),
-    piExtendAt_apply_ne (A := A) j z i.2]
+    piExtendAt_apply_ne (A := A) j z i.property]
 
 /-- `cokernelOfPi ∘ cokernelToPi` is multiplication by `f_j`. -/
 theorem cokernelOfPi_comp_cokernelToPi :
@@ -131,7 +131,7 @@ noncomputable def linearEquivPiOfDecomposition {R : Type*} [CommRing R] {Z W : T
     [DecidableEq ι] (s : ι → W →ₗ[R] Z) (p : ι → Z →ₗ[R] W)
     (hps : ∀ i k, p i ∘ₗ s k = if i = k then LinearMap.id else 0)
     (hsum : ∑ i, s i ∘ₗ p i = LinearMap.id) : Z ≃ₗ[R] (ι → W) :=
-  LinearEquiv.ofLinear (LinearMap.pi p) (∑ i, s i ∘ₗ LinearMap.proj i)
+  LinearEquiv.ofLinearMap (LinearMap.pi p) (∑ i, s i ∘ₗ LinearMap.proj i)
     (by
       refine LinearMap.ext fun w => funext fun k => ?_
       change p k ((∑ i, s i ∘ₗ LinearMap.proj i) w) = w k

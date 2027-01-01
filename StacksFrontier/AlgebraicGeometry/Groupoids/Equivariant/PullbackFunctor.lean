@@ -67,9 +67,45 @@ private theorem pullbackComp_inv_pullbackCongr {X Y Z : Scheme.{u}}
   cases p
   simp [Scheme.Modules.pullbackCongr]
 
+/-- The comparison of pullbacks along an equality of underlying morphisms of composites in an
+over category, written with the composites of the underlying morphisms. -/
+private theorem pullbackCongr_comp_left_hom_app {S : Scheme.{u}} {P A A' Z : Over S}
+    (a : P ⟶ A) (b : A ⟶ Z) (c : P ⟶ A') (d : A' ⟶ Z) (p : (a ≫ b).left = (c ≫ d).left)
+    (F : Z.left.Modules) :
+    (Scheme.Modules.pullbackCongr p).hom.app F =
+      (Scheme.Modules.pullbackCongr (f := a.left ≫ b.left) (g := c.left ≫ d.left) p).hom.app F :=
+  rfl
+
 namespace GroupoidScheme
 
 variable {S : Scheme.{u}} {G H : GroupoidScheme S}
+
+/-- The successive-descent morphism, with each comparison of pullbacks taken between the
+composites of the underlying morphisms of schemes rather than the underlying morphisms of the
+composites.  Rewriting with it, instead of unfolding `successiveDescent`, keeps the kernel from
+comparing comparisons of pullbacks whose implicit morphisms agree only up to unfolding the
+composition of the over category. -/
+theorem successiveDescent_eq_pullbackCongr_comp (G : GroupoidScheme S) {F : G.objects.left.Modules}
+    (α : (Scheme.Modules.pullback G.target.left).obj F ⟶
+      (Scheme.Modules.pullback G.source.left).obj F) :
+    successiveDescent G α =
+      (Scheme.Modules.pullbackCongr (f := G.comp.left ≫ G.target.left)
+          (g := (Limits.pullback.fst G.source G.target).left ≫ G.target.left)
+          (congrArg Over.Hom.left G.target_comp)).hom.app F ≫
+        reindexHom (Limits.pullback.fst G.source G.target).left α ≫
+        (Scheme.Modules.pullbackCongr
+          (f := (Limits.pullback.fst G.source G.target).left ≫ G.source.left)
+          (g := (Limits.pullback.snd G.source G.target).left ≫ G.target.left)
+          (congrArg Over.Hom.left (Limits.pullback.condition :
+            Limits.pullback.fst G.source G.target ≫ G.source =
+              Limits.pullback.snd G.source G.target ≫ G.target))).hom.app F ≫
+        reindexHom (Limits.pullback.snd G.source G.target).left α ≫
+        (Scheme.Modules.pullbackCongr
+          (f := (Limits.pullback.snd G.source G.target).left ≫ G.source.left)
+          (g := G.comp.left ≫ G.source.left)
+          (congrArg Over.Hom.left G.source_comp).symm).hom.app F := by
+  rw [successiveDescent, pullbackCongr_comp_left_hom_app, pullbackCongr_comp_left_hom_app,
+    pullbackCongr_comp_left_hom_app]
 
 /-- The cocycle law of a quasi-coherent module on a groupoid scheme, reindexed along a morphism
 into the scheme of composable arrows and rewritten in terms of the morphisms `a`, `b` and `c`
@@ -176,16 +212,15 @@ theorem pullbackDescent_cocycle (f : Hom G H) (M : QuasicoherentModule H) :
       H.source.left = (G.comp.left ≫ G.source.left) ≫ f.mapObjects.left :=
     (map_source_left_assoc f (Limits.pullback.snd G.source G.target).left).trans
       (congrArg (fun z => z ≫ f.mapObjects.left) hs)
-  unfold successiveDescent
+  rw [successiveDescent_eq_pullbackCongr_comp]
   rw [reindexHom_pullbackDescent f M _ (map_target_left_assoc f _)
       (map_source_left_assoc f _),
     reindexHom_pullbackDescent f M _ (map_target_left_assoc f _)
       (map_source_left_assoc f _),
     reindexHom_pullbackDescent f M _ (map_target_left_assoc f _)
       (map_source_left_assoc f _)]
-  simp only [Over.comp_left, Category.assoc, pullbackCongr_pullbackComp_assoc,
-    pullbackComp_inv_pullbackCongr, Iso.inv_hom_id_app_assoc,
-    pullbackCongr_hom_app_comp_assoc]
+  simp only [Category.assoc, pullbackCongr_pullbackComp_assoc, pullbackComp_inv_pullbackCongr,
+    Iso.inv_hom_id_app_assoc, pullbackCongr_hom_app_comp_assoc]
   rw [reindexed_cocycle_conj_assoc M _ hq₁ hq₂ hqc k₁ k₂ k₃
     (map_target_left_assoc f G.comp.left) (map_source_left_assoc f G.comp.left)]
 

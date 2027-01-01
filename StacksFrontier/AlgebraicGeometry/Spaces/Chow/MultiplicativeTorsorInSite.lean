@@ -178,8 +178,8 @@ theorem torsorOfInvertibleProjection_of_trivializingChart
   let I := {V : SmallEtale D.site D.base D.base_mem X // IsAffine (chartScheme V) ∧
     Nonempty (L.over V ≅ SheafOfModules.unit ((tensorStructureSheaf D p hp).over V))}
   let Yi : I → AlgebraicSpaces D.site D.base D.base_mem := fun i =>
-    representedAlgebraicSpace D.site D.base D.base_mem i.1.obj.left
-  let gi : ∀ i, Yi i ⟶ ⟨X, hp.1⟩ := fun i => ObjectProperty.homMk i.1.obj.hom
+    representedAlgebraicSpace D.site D.base D.base_mem i.val.obj.left
+  let gi : ∀ i, Yi i ⟶ ⟨X, hp.1⟩ := fun i => ObjectProperty.homMk i.val.obj.hom
   have hjoint : (⋃ i, Set.range (pointsMap D.site D.base D.base_mem (Yi i).obj (gi i).hom)) =
       Set.univ := by
     refine Set.eq_univ_of_forall fun x => ?_
@@ -190,17 +190,17 @@ theorem torsorOfInvertibleProjection_of_trivializingChart
     ⟨I, Yi, gi, rfl, hp.1, fun i => (Yi i).property,
       isFppfCovering_of_isEtaleCovering D.site D.base D.base_mem
         ⟨hp.1, fun i => (Yi i).property,
-          fun i => (isEtale_iff_presheaf_of_yoneda D.site D.base D.base_mem _).2 i.1.property,
+          fun i => (isEtale_iff_presheaf_of_yoneda D.site D.base D.base_mem _).2 i.val.property,
           hjoint⟩⟩
   refine (MorphismProperty.IsLocalAtTarget.iff_of_forall_pullbackSnd (P := P) hR).2
     fun g _ hg => ?_
   obtain ⟨i⟩ := hg
-  have : IsAffine (chartScheme i.1) := i.2.1
-  have sq := isPullback_torsorOfInvertible_chart_algebraicSpaces D p hp L hL i.1
+  have : IsAffine (chartScheme i.val) := i.property.1
+  have sq := isPullback_torsorOfInvertible_chart_algebraicSpaces D p hp L hL i.val
   refine (P.cancel_left_of_respectsIso sq.isoPullback.hom
     (pullback.snd (torsorOfInvertibleProjection D p hp L hL) (gi i))).1 ?_
   rw [sq.isoPullback_hom_snd]
-  exact hP i.1 i.2.2
+  exact hP i.val i.property.2
 
 /-- `q` is smooth of relative dimension one. -/
 theorem isSmoothOfRelativeDimension_torsorOfInvertibleProjection :

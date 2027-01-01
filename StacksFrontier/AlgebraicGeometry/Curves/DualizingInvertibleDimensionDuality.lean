@@ -98,7 +98,7 @@ one over k; the Remark's Cohen-Macaulay and equidimensionality conditions are no
 public theorem finrank_cohomologyOverField_one_eq_zero_tensorPowerModuleNegOneTensorDualizing
     (k : Type u) [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f]
     (hdim : topologicalKrullDim X ≤ (1 : WithBot ℕ∞)) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] :
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] :
     Module.finrank k (cohomologyOverField k f L 1) =
       Module.finrank k (cohomologyOverField k f
         ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨X.presheaf,
@@ -129,7 +129,7 @@ public theorem finrank_cohomologyOverField_zero_eq_one_tensorPowerModuleNegOneTe
     (k : Type u) [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f]
     (hcm : AlgebraicGeometry.IsCohenMacaulay X) (hequi : TopologicalSpace.Equidimensional X)
     (hdim : topologicalKrullDim X = 1) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] :
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] :
     Module.finrank k (cohomologyOverField k f L 0) =
       Module.finrank k (cohomologyOverField k f
         ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨X.presheaf,

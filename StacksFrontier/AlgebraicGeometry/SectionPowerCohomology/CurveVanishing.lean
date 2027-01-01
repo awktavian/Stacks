@@ -162,7 +162,7 @@ public theorem surjective_cohomologyOverFieldMap_one_twistHom [IsProper f]
       (Stacks.SheafOfModules.TensorPower.tensorPower (Stacks.SheafOfModules.sectionSiteRing X)
         (Stacks.SheafOfModules.sectionSiteSheaf X) L (n : ℤ)) :=
     Stacks.SheafOfModules.TensorPower.isInvertible_tensorPower _ _ L (n : ℤ)
-  have _ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
+  have _ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
       (Stacks.SheafOfModules.TensorPower.tensorPower (Stacks.SheafOfModules.sectionSiteRing X)
         (Stacks.SheafOfModules.sectionSiteSheaf X) L (n : ℤ)) :=
     Stacks.SheafOfModules.IsInvertible.toAlgebraicGeometry _ _ _ hinvPow
@@ -227,7 +227,7 @@ public theorem exists_isZero_cohomologyOverField_one_twist [IsProper f]
     (hU : IsAffineOpen (nonvanishingOpen L s))
     (hne : (↑(nonvanishingOpen L s) : Set X).Nonempty)
     (F : X.Modules) (hF : _root_.SheafOfModules.IsCoherent F)
-    (hFqc : _root_.SheafOfModules.IsQuasicoherent F) :
+    (hFqc : _root_.SheafOfModules.IsQuasicoherent (R := X.ringCatSheaf) F) :
     ∃ N : ℕ, 1 ≤ N ∧ IsZero (cohomologyOverField k f (twist X L F (N : ℤ)) 1) := by
   classical
   have _ := hFqc

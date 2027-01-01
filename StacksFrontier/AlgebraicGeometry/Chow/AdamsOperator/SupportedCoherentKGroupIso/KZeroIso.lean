@@ -96,21 +96,21 @@ private noncomputable def intersectionGrid {X : Scheme.{u}} [IsLocallyNoetherian
     rcases hm with hn | hm
     · let f := submoduleInclusion (show P.obj n ⊓ Q.obj m ≤ P.obj n from inf_le_left)
       have : Mono f := mono_submoduleInclusion _
-      exact isZero_restrict_of_mono f (by exact inferInstance) U.1
+      exact isZero_restrict_of_mono f (by exact inferInstance) U.val
         (hN n ((le_max_left _ _).trans hn))
     · let f := submoduleInclusion (show P.obj n ⊓ Q.obj m ≤ Q.obj m from inf_le_right)
       have : Mono f := mono_submoduleInclusion _
-      exact isZero_restrict_of_mono f (by exact inferInstance) U.1
+      exact isZero_restrict_of_mono f (by exact inferInstance) U.val
         (hK m ((le_max_right _ _).trans hm))
   annH n m := by
     apply annihilated_cokernel_of_ideal_smul
     intro U a ha s
-    exact ⟨⟨a • (show Γ(M, U.1) from s.val), P.smul n U a ha s.val s.property.1,
-      (Q.obj m).toSubmodule.obj (op U.1) |>.smul_mem a s.property.2⟩, Subtype.ext rfl⟩
+    exact ⟨⟨a • (show Γ(M, U.val) from s.val), P.smul n U a ha s.val s.property.1,
+      (Q.obj m).toSubmodule.obj (op U.val) |>.smul_mem a s.property.2⟩, Subtype.ext rfl⟩
   annV n m := by
     apply annihilated_cokernel_of_ideal_smul
     intro U a ha s
-    exact ⟨⟨a • (show Γ(M, U.1) from s.val), (P.obj n).toSubmodule.obj (op U.1) |>.smul_mem a
+    exact ⟨⟨a • (show Γ(M, U.val) from s.val), (P.obj n).toSubmodule.obj (op U.val) |>.smul_mem a
       s.property.1,
       Q.smul m U a ha s.val s.property.2⟩, Subtype.ext rfl⟩
 
@@ -122,11 +122,11 @@ private noncomputable def gridColumn {X : Scheme.{u}} {I : X.IdealSheafData}
 
 private noncomputable def gridRowStep {X : Scheme.{u}} {I : X.IdealSheafData}
     (G : CoherentGrid I) (m n : ℕ) : gridRow G (m + 1) n ⟶ gridRow G m n :=
-  cokernel.map _ _ _ _ (G.square n m).w
+  cokernel.map _ _ _ _ (G.square n m).w.symm
 
 private noncomputable def gridColumnStep {X : Scheme.{u}} {I : X.IdealSheafData}
     (G : CoherentGrid I) (n m : ℕ) : gridColumn G (n + 1) m ⟶ gridColumn G n m :=
-  cokernel.map _ _ _ _ (G.square n m).w.symm
+  cokernel.map _ _ _ _ (G.square n m).w
 
 /-- The cokernel of a map between coherent modules is coherent. -/
 private lemma isCoherent_cokernel_of_isCoherent {X : Scheme.{u}} [IsLocallyNoetherian X]
@@ -140,7 +140,7 @@ private lemma locallyFiniteArray_cokernel {X : Scheme.{u}} {A B : ℕ → ℕ �
     LocallyFiniteArray (fun n m => cokernel (f n m)) := by
   intro U
   obtain ⟨N, hN⟩ := hz U
-  exact ⟨N, fun n m h => isZero_restrict_cokernel (f n m) U.1 (hN n m h)⟩
+  exact ⟨N, fun n m h => isZero_restrict_cokernel (f n m) U.val (hN n m h)⟩
 
 private lemma gridRow_coherent {X : Scheme.{u}} [IsLocallyNoetherian X]
     {I : X.IdealSheafData} (G : CoherentGrid I) (m n : ℕ) :
@@ -156,7 +156,7 @@ private lemma gridRow_locallyZero {X : Scheme.{u}} {I : X.IdealSheafData}
     (G : CoherentGrid I) : LocallyFiniteArray (gridRow G) := by
   intro U
   obtain ⟨N, hN⟩ := G.locallyZero U
-  exact ⟨N, fun m n h => isZero_restrict_cokernel (G.h n m) U.1 (hN n m h.symm)⟩
+  exact ⟨N, fun m n h => isZero_restrict_cokernel (G.h n m) U.val (hN n m h.symm)⟩
 
 private lemma gridColumn_locallyZero {X : Scheme.{u}} {I : X.IdealSheafData}
     (G : CoherentGrid I) : LocallyFiniteArray (gridColumn G) := by
@@ -281,7 +281,7 @@ private lemma annihilatedClass_array_telescope (A : ℕ → ℕ → X.Modules)
     coherent_natCoproduct_of_eventually_isZero_restrict _ (fun n => inferInstance) (by
       intro U
       obtain ⟨N, hN⟩ := hzB U
-      exact ⟨N, fun n hn => isZero_restrict_cokernel (g n) U.1 (hN n hn)⟩)
+      exact ⟨N, fun n hn => isZero_restrict_cokernel (g n) U.val (hN n hn)⟩)
   have : ∀ n, Mono (g n) := fun n => mono_sigmaMap (f n)
   have hb : ∀ n, IsAnnihilated i.ker (B n) := fun n =>
     annihilated_natCoproduct _ _ (ha n)
@@ -362,7 +362,7 @@ private lemma annihilatedClass_graded_shortExact
       annihilatedClass i (∐ fun n => cokernel (v n).τ₁) h₁ +
         annihilatedClass i (∐ fun n => cokernel (v n).τ₃) h₃ := by
   let f := fun n => cokernel.map (v n).τ₁ (v n).τ₂
-    (T (n + 1)).f (T n).f (v n).comm₁₂
+    (T (n + 1)).f (T n).f (v n).comm₁₂.symm
   have : ∀ n, Mono (f n) := fun n =>
     Abelian.mono_cokernel_map_of_isPullback
       (shortExact_square_isPullback (hT (n + 1)) (hT n) (v n)).flip
@@ -580,7 +580,7 @@ theorem coherentToSupportedCoherentKZeroHom_bijective :
   let r := KZero.lift (inverseSupportedClass i) fun S hS => inverseSupportedClass_additive i S hS
   have hr : r.comp (coherentToSupportedCoherentKZeroHom i) = AddMonoidHom.id _ := by
     refine KZero.hom_ext fun F => ?_
-    show r (coherentToSupportedCoherentKZeroHom i (KZero.mk _ F)) = KZero.mk _ F
+    change r (coherentToSupportedCoherentKZeroHom i (KZero.mk _ F)) = KZero.mk _ F
     rw [coherentToSupportedCoherentKZeroHom_mk]
     exact (KZero.lift_mk _ _ _).trans (inverseSupportedClass_supportedPushforward i F)
   exact ⟨Function.LeftInverse.injective (g := r) fun x => DFunLike.congr_fun hr x,

@@ -111,16 +111,16 @@ forms at once.
 * [Stacks Project, Tag 02O5](https://stacks.math.columbia.edu/tag/02O5)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace
 open Stacks.Cohomology.MixedDerivedTensorOnARingedSpace StacksPullbackFactorization
 
 universe u
-
--- Sheafification on the opens of a space is the instance of the small site here; the instance for
--- enlarged coefficients would make the abelian structures built from it differ by unfolding.
-attribute [-instance] Stacks.Cohomology.SpectralLimit.hasSheafifyOpensMax
 
 namespace AlgebraicGeometry
 
@@ -295,7 +295,8 @@ theorem isGE_fourierMukaiTensor_of_hasTorAmplitude
     (M : DerivedCategory X.Modules) (n : ℤ) (hM : M.IsGE n) :
     ((fourierMukaiTensor f g K).obj ((fourierMukaiPullback f g).obj M)).IsGE (a + n) := by
   have hW := isGE_derivedPullback_auxHomG f g M n hM
-  have hK' := Stacks.Cohomology.TorAmplitude.hasTorAmplitudeGE_of_hasTorAmplitude _ _ a b hK
+  have hK' := Stacks.Cohomology.TorAmplitude.hasTorAmplitudeGE_of_hasTorAmplitude
+    (RingedSpace.inverseImage X.toRingedSpace (Limits.pullback.fst f g).base) _ a b hK
   rw [Stacks.Cohomology.TorAmplitude.hasTorAmplitudeGE_eq_site] at hK'
   have hamp := Stacks.SheafOfModules.DerivedTensorProduct.isGE_tensor_of_hasTorAmplitudeGE
     (Stacks.Cohomology.TorAmplitude.derTensorSite
@@ -339,9 +340,9 @@ theorem isProperOver_supp_homology_fourierMukaiTensor
     have := (hc j).isFiniteType
     SheafOfModules.isClosed_supp _
   let Zs : {j : ℤ // j ∈ Finset.Icc lo hi} → Closeds (Limits.pullback f g : Scheme.{u}) :=
-    fun j => ⟨_, hclK j.1⟩
+    fun j => ⟨_, hclK j.val⟩
   have hZ : IsProperOver (Limits.pullback.snd f g) (iSup Zs) :=
-    isProperOver_iSup _ Zs fun j => hsupp j.1 (hclK j.1)
+    isProperOver_iSup _ Zs fun j => hsupp j.val (hclK j.val)
   refine isProperOver_of_le _ ?_ hZ
   intro z hz
   by_contra hzZ

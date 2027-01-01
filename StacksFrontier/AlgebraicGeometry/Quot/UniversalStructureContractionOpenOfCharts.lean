@@ -58,8 +58,6 @@ namespace AlgebraicGeometry
 
 universe u
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 namespace CurveFamily
 
 variable {B : BigFppfSite.{u}} {hZ : B.Contains integerBase}
@@ -127,13 +125,13 @@ If `c_{s,*}𝒪_{X_s} = 𝒪_{Y_s}` and `R¹c_{s,*}𝒪_{X_s} = 0`, there is an 
 `c`, `𝒪_{Y_T} = c'_*𝒪_{X_T}` and `R¹c'_*𝒪_{X_T} = 0`. -/
 theorem exists_isOpen_isStructureContraction_of_hasEtaleSchemeChartAt
     (X Y : CurveFamily B hZ) (hb : Y.base = X.base) (c : X.total ⟶ Y.total)
-    (hc : c ≫ Y.toBase ≫ eqToHom (congrArg schemeSpace hb) = X.toBase) (s : X.base.left.1)
+    (hc : c ≫ Y.toBase ≫ eqToHom (congrArg schemeSpace hb) = X.toBase) (s : X.base.left.obj)
     (hXs : X.HasEtaleSchemeChartAt s) (hYs : Y.HasEtaleSchemeChartAt (cast (by rw [hb]; rfl) s))
     (hs : Space.IsStructureContraction B integerBase hZ
       (Space.structureContractionBaseChange B integerBase hZ c hc
         (schemeSpaceMap (Space.residueFieldMap B integerBase hZ X.base s
           (B.residueField_spec_contains X.base.left.property s))))) :
-    ∃ W : X.base.left.1.Opens, s ∈ W ∧
+    ∃ W : X.base.left.obj.Opens, s ∈ W ∧
       ∀ (T : BigFppfOver B integerBase hZ) (h : T ⟶ X.base),
         (∀ t, ((𝒯).map h).base t ∈ W) →
         ∀ (X' Y' : AlgebraicSpaces B integerBase hZ) (pX' : X' ⟶ X.total)

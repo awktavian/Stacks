@@ -87,10 +87,10 @@ namespace SpacesEtale
 target is the image of a point of some object in the sieve. -/
 def SievePointwiseCover (X : AlgebraicSpaces B S hS) {U : SpacesEtale B S hS X}
     (R : Sieve U) : Prop :=
-  ∀ x : points B S hS ((toSpaces B S hS X).obj U).1,
+  ∀ x : points B S hS ((toSpaces B S hS X).obj U).obj,
     ∃ (V : SpacesEtale B S hS X) (f : V ⟶ U), R f ∧
-      ∃ y : points B S hS ((toSpaces B S hS X).obj V).1,
-        pointsMap B S hS ((toSpaces B S hS X).obj V).1
+      ∃ y : points B S hS ((toSpaces B S hS X).obj V).obj,
+        pointsMap B S hS ((toSpaces B S hS X).obj V).obj
           ((toSpaces B S hS X).map f).hom y = x
 
 /-- The covering family presented by all the arrows of a sieve. -/
@@ -127,17 +127,17 @@ theorem mem_topology_iff_sievePointwiseCover (X : AlgebraicSpaces B S hS)
       simpa using hy
     | top U =>
       intro x
-      exact ⟨U, 𝟙 U, by simp, x, congrFun (pointsMap_id B S hS ((toSpaces B S hS X).obj U).1) x⟩
+      exact ⟨U, 𝟙 U, by simp, x, congrFun (pointsMap_id B S hS ((toSpaces B S hS X).obj U).obj) x⟩
     | @pullback U T hT V f hTpoint =>
       intro x
       obtain ⟨P, p₁, p₂, hpb, hcov⟩ := (isSite B S hS X).2.2 ⟨U, sieveCoverFamily B S hS X T⟩
         (isCovering_of_sievePointwiseCover B S hS X T hTpoint) V f
       obtain ⟨i, y, hy⟩ := hcov x
       refine ⟨P i, p₂ i, ?_, y, ?_⟩
-      · show T (p₂ i ≫ f)
+      · change T (p₂ i ≫ f)
         rw [← (hpb i).w]
         exact T.downward_closed
-          (by change T.arrows ((T.arrows.preZeroHypercover).f i); exact i.2) (p₁ i)
+          (by change T.arrows ((T.arrows.preZeroHypercover).f i); exact i.property) (p₁ i)
       · simpa [toSpaces] using hy
     | @transitive U T R hT hTR hTpoint hRpoint =>
       intro x
@@ -145,7 +145,7 @@ theorem mem_topology_iff_sievePointwiseCover (X : AlgebraicSpaces B S hS)
       obtain ⟨W, g, hg, z, hz⟩ := hRpoint hf y
       change R (g ≫ f) at hg
       refine ⟨W, g ≫ f, hg, z, ?_⟩
-      show pointsMap B S hS ((toSpaces B S hS X).obj W).1
+      change pointsMap B S hS ((toSpaces B S hS X).obj W).obj
           (((toSpaces B S hS X).map g).hom ≫ ((toSpaces B S hS X).map f).hom) z = x
       rw [pointsMap_comp, Function.comp_apply, hz, hy]
   · intro hR
@@ -183,7 +183,7 @@ noncomputable def finalHypercover {X : AlgebraicSpaces B S hS} {I : Type (u + 1)
 surjective on points generates a covering sieve of the final object. -/
 theorem ofArrows_toFinal_mem_topology {X : AlgebraicSpaces B S hS} {I : Type (u + 1)}
     (U : I → SpacesEtale B S hS X)
-    (hsurj : (⋃ i, Set.range (pointsMap B S hS ((U i).obj.left).1 ((U i).obj.hom).hom))
+    (hsurj : (⋃ i, Set.range (pointsMap B S hS ((U i).obj.left).obj ((U i).obj.hom).hom))
       = Set.univ) :
     Sieve.ofArrows U (fun i ↦ toFinal B S hS (U i))
       ∈ topology B S hS X (final B S hS X) := by
@@ -206,7 +206,7 @@ This is *not* Stacks 0GFS, which asserts the corresponding statement for sheaves
 which is not available. -/
 theorem isEquivalence_toDescentData_spacesEtale {X : AlgebraicSpaces B S hS}
     {I : Type (u + 1)} (U : I → SpacesEtale B S hS X)
-    (hsurj : (⋃ i, Set.range (pointsMap B S hS ((U i).obj.left).1 ((U i).obj.hom).hom))
+    (hsurj : (⋃ i, Set.range (pointsMap B S hS ((U i).obj.left).obj ((U i).obj.hom).hom))
       = Set.univ) :
     (((topology B S hS X).pseudofunctorOver (Type (u + 1))).toDescentData
       (fun i ↦ toFinal B S hS (U i))).IsEquivalence :=
@@ -390,7 +390,7 @@ noncomputable def localizationBackwardBase :
 03FV applied to the two étale structure morphisms to `Y`. -/
 theorem localizationBackwardProperty (Z : Over (etaleObject B S hS f hf)) :
     IsEtaleOver B S hS X ((localizationBackwardBase B S hS f hf).obj Z) := by
-  show IsEtale B S hS (((localizationBackwardBase B S hS f hf).obj Z).hom.hom)
+  change IsEtale B S hS (((localizationBackwardBase B S hS f hf).obj Z).hom.hom)
   exact isEtale_of_isEtale_over B S hS
     Z.left.obj.left.property X.property Y.property
     Z.hom.hom.left.hom Z.left.obj.hom.hom f.hom
@@ -480,7 +480,7 @@ theorem spacesEtaleLocalization_forget :
     (spacesEtaleLocalization B S hS f hf).functor ⋙
         Over.forget (etaleObject B S hS f hf) ⋙ SpacesEtale.inclusion B S hS Y =
       SpacesEtale.inclusion B S hS X ⋙ Over.map f := by
-  show localizationForward B S hS f hf ⋙
+  change localizationForward B S hS f hf ⋙
       Over.forget (etaleObject B S hS f hf) ⋙ SpacesEtale.inclusion B S hS Y = _
   apply CategoryTheory.Functor.ext
   · intro U V g
@@ -499,7 +499,7 @@ theorem spacesEtaleLocalization_slice :
     (spacesEtaleLocalization B S hS f hf).functor ⋙
         Over.post (SpacesEtale.toSpaces B S hS Y) =
       SpacesEtale.inclusion B S hS X := by
-  show localizationForward B S hS f hf ⋙ Over.post (SpacesEtale.toSpaces B S hS Y) = _
+  change localizationForward B S hS f hf ⋙ Over.post (SpacesEtale.toSpaces B S hS Y) = _
   apply CategoryTheory.Functor.ext
   · intro U V g
     apply Over.OverMorphism.ext

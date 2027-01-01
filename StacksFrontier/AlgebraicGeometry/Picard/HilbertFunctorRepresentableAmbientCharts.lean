@@ -106,7 +106,7 @@ theorem eq_affineOrigin_of_notMem_puncturedAffineSpace (k : Type u) [Field k] (n
     RingHom.ker_isMaximal_of_surjective
       (MvPolynomial.constantCoeff : MvPolynomial (Fin n) k →+* k)
       fun a ↦ ⟨MvPolynomial.C a, MvPolynomial.constantCoeff_C (Fin n) a⟩
-  exact PrimeSpectrum.ext (hmax.eq_of_le x.2.ne_top hle).symm
+  exact PrimeSpectrum.ext (hmax.eq_of_le x.isPrime.ne_top hle).symm
 
 /-- Over the punctured base the two chart inclusions agree on points: the inclusion of the
 residue field of such a point has range that single point, so
@@ -146,7 +146,7 @@ theorem preimage_puncturedAffineSpace_coordinateMorphism (k : Type u) [Field k] 
     obtain rfl : a = b := by
       rw [← coordinateMorphism_chartInclusion_apply k n 0 a,
         ← coordinateMorphism_chartInclusion_apply k n 1 b, ha, hb]
-    show coordinateMorphism k n x ∈ puncturedAffineSpace k n
+    change coordinateMorphism k n x ∈ puncturedAffineSpace k n
     rw [← ha, coordinateMorphism_chartInclusion_apply k n 0 a]
     by_contra hna
     rw [eq_affineOrigin_of_notMem_puncturedAffineSpace k n hna] at ha hb

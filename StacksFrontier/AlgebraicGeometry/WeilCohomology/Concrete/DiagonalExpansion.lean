@@ -134,8 +134,8 @@ theorem decompose_kunneth_tensorSum₄ (n : ℤ) (l : List (ℤ × ℤ × A × A
     have hmem : kunneth p₁ p₂ (t.2.2.1 ⊗ₜ t.2.2.2) ∈ ℬ (t.1 + t.2.1) :=
       SetLike.GradedMul.mul_mem (hp₁ _ _ (hl t (by simp)).1) (hp₂ _ _ (hl t (by simp)).2)
     have ih := ih fun t' ht' => hl t' (List.mem_cons_of_mem _ ht')
-    simp only [tensorSum₄, List.map_cons, List.sum_cons, map_add, decompose_add, add_apply,
-      Submodule.coe_add] at ih ⊢
+    simp only [tensorSum₄, List.map_cons, List.sum_cons, map_add, decompose_add,
+      DirectSum.add_apply, Submodule.coe_add] at ih ⊢
     rw [ih]
     by_cases h : t.1 + t.2.1 = n
     · rw [List.filter_cons_of_pos (by simpa using h)]
@@ -269,7 +269,7 @@ theorem sum_trace_mul_smul (hD : DiagonalData 𝒜 ℬ p₁ p₂ n η lam l) (a 
   | zero => simp
   | add a b ha hb =>
     simp only [mul_add, map_add, add_smul, List.sum_map_add, ha, hb]
-  | @homogeneous i a => exact sum_trace_mul_smul_of_mem hD a.2
+  | @homogeneous i a => exact sum_trace_mul_smul_of_mem hD a.property
 
 omit [GradedAlgebra ℬ] in
 /-- `H^*(X)` is spanned by the first factors `e_t` of the expansion, so it is finite
@@ -317,13 +317,15 @@ theorem isPerfPair_tracePairing (hD : DiagonalData 𝒜 ℬ p₁ p₂ n η lam l
     (hij : i + j = n) : (tracePairing (𝒜 := 𝒜) lam i j).IsPerfPair := by
   have := finiteDimensional hD
   refine LinearMap.IsPerfPair.of_injective (fun y y' hyy' => ?_) (fun x x' hxx' => ?_)
-  · have := eq_zero_of_trace_mul hD (by omega : j + i = n) (sub_mem y.2 y'.2) fun x hx => by
+  · have := eq_zero_of_trace_mul hD (by omega : j + i = n) (sub_mem y.property
+      y'.property) fun x hx => by
       have := LinearMap.congr_fun hyy' ⟨x, hx⟩
       simp only [tracePairing_apply] at this
-      rw [hD.graded_comm_left _ _ _ _ hx (sub_mem y.2 y'.2), map_zsmul, sub_mul, map_sub, this,
+      rw [hD.graded_comm_left _ _ _ _ hx (sub_mem y.property y'.property), map_zsmul, sub_mul,
+          map_sub, this,
         sub_self, smul_zero]
     exact Subtype.ext (sub_eq_zero.1 this)
-  · have := eq_zero_of_trace_mul hD hij (sub_mem x.2 x'.2) fun y hy => by
+  · have := eq_zero_of_trace_mul hD hij (sub_mem x.property x'.property) fun y hy => by
       have := LinearMap.congr_fun hxx' ⟨y, hy⟩
       simp only [LinearMap.flip_apply, tracePairing_apply] at this
       rw [mul_sub, map_sub, this, sub_self]
@@ -346,7 +348,7 @@ theorem diagonalContractA_mem (i j : ℤ) (μ : 𝒜 j →ₗ[F] F) :
     diagonalContractA (𝒜 := 𝒜) l i j μ ∈ 𝒜 i :=
   list_sum_mem fun x hx => by
     obtain ⟨t, -, rfl⟩ := List.mem_map.1 hx
-    exact Submodule.smul_mem _ _ (decompose 𝒜 t.2.1 i).2
+    exact Submodule.smul_mem _ _ (decompose 𝒜 t.2.1 i).property
 
 variable (l) in
 /-- The contraction against the `(i, j)` component of the diagonal class, with values in
@@ -376,7 +378,8 @@ theorem diagonalContract_tracePairing_flip (hD : DiagonalData 𝒜 ℬ p₁ p₂
   · subst hi
     rw [decompose_of_mem_same 𝒜 he, show j = n - t.1 by omega, decompose_of_mem_same 𝒜 hf]
   · rw [decompose_of_mem_ne 𝒜 he hi, smul_zero,
-      hD.trace_eq_zero (n - t.1 + i) (by omega) _ (SetLike.GradedMul.mul_mem hf x.2), zero_smul]
+      hD.trace_eq_zero (n - t.1 + i) (by omega) _ (SetLike.GradedMul.mul_mem hf x.property),
+          zero_smul]
 
 omit [GradedAlgebra ℬ] in
 /-- **The duality defined by the diagonal class**: for `i + j = n`, contraction against the
@@ -428,7 +431,7 @@ theorem trace_unique (hD : DiagonalData 𝒜 ℬ p₁ p₂ n η lam l) {lam' : A
     by_cases hi : i = n
     · subst hi
       exact LinearMap.congr_fun hD0 x
-    · rw [h0 i hi _ x.2, hD.trace_eq_zero i hi _ x.2]
+    · rw [h0 i hi _ x.property, hD.trace_eq_zero i hi _ x.property]
 
 end Triangle
 

@@ -34,6 +34,8 @@ reading is the map from the reading of `x^*(Ker(q) ⊗ ℒ^{⊗ -1})` to the sou
   the isomorphism of `AlgebraicGeometry.Space.modulePullbackKernelTensorInverseIso`.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.preservesZeroMorphisms_modulePullback
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory
@@ -45,7 +47,6 @@ namespace AlgebraicGeometry.Space
 
 attribute [local instance] modulesMonoidalCategory
 attribute [local instance] Stacks.ProjectiveBundleConormal.monoidalSheafTensor
-attribute [instance] preservesZeroMorphisms_modulePullback
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -56,7 +57,7 @@ variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
 /-- **The base change of `Ker(q) ⊗ ℒ^{⊗ -1}` along an arbitrary morphism**:
 `f^*(Ker(q) ⊗ ℒ^{⊗ -1}) ≅ f^*Ker(q) ⊗ f^*(ℒ^{⊗ -1}) ⟶ Ker(f^*q) ⊗ (f^*ℒ)^{⊗ -1}`, the comparison
 of kernels tensored with the transport of the tensor power. -/
-def modulePullbackKernelTensorInverseHom {M L : Modules.{u, u} B S hS Y.1 Y.2} (q : M ⟶ L)
+def modulePullbackKernelTensorInverseHom {M L : Modules.{u, u} B S hS Y.obj Y.property} (q : M ⟶ L)
     [hL : IsInvertible (structureCommRings B S hS Y) (structureRingSheaf B S hS Y).property L] :
     haveI := isInvertible_modulePullback_obj B S hS f L hL
     (modulePullback B S hS f).obj (kernel q ⊗ Stacks.SheafOfModules.Invertible.tensorPower
@@ -71,7 +72,7 @@ def modulePullbackKernelTensorInverseHom {M L : Modules.{u, u} B S hS Y.1 Y.2} (
 
 /-- For flat `f` the inverse image of a kernel is the kernel, through the comparison map. -/
 theorem modulePullbackKernelIso_hom (hf : (smallEtaleRingedToposHom B S hS f).IsFlat)
-    {M N : Modules.{u, u} B S hS Y.1 Y.2} (q : M ⟶ N) :
+    {M N : Modules.{u, u} B S hS Y.obj Y.property} (q : M ⟶ N) :
     (modulePullbackKernelIso f hf q).hom = kernelComparison q (modulePullback B S hS f) := by
   have : PreservesFiniteLimits (modulePullback B S hS f) :=
     ((exactFunctor_iff _).mp (exactFunctor_modulePullback_of_isFlat B S hS f hf)).1
@@ -81,7 +82,7 @@ theorem modulePullbackKernelIso_hom (hf : (smallEtaleRingedToposHom B S hS f).Is
 `AlgebraicGeometry.Space.modulePullbackKernelTensorInverseIso`.** -/
 theorem modulePullbackKernelTensorInverseIso_hom
     (hf : (smallEtaleRingedToposHom B S hS f).IsFlat)
-    {M L : Modules.{u, u} B S hS Y.1 Y.2} (q : M ⟶ L)
+    {M L : Modules.{u, u} B S hS Y.obj Y.property} (q : M ⟶ L)
     [hL : IsInvertible (structureCommRings B S hS Y) (structureRingSheaf B S hS Y).property L] :
     (modulePullbackKernelTensorInverseIso f hf q).hom = modulePullbackKernelTensorInverseHom f q :=
   have := isInvertible_modulePullback_obj B S hS f L hL
@@ -95,7 +96,7 @@ theorem modulePullbackKernelTensorInverseIso_hom
 /-- For flat `f` the base change of `Ker(q) ⊗ ℒ^{⊗ -1}` is an isomorphism. -/
 theorem isIso_modulePullbackKernelTensorInverseHom
     (hf : (smallEtaleRingedToposHom B S hS f).IsFlat)
-    {M L : Modules.{u, u} B S hS Y.1 Y.2} (q : M ⟶ L)
+    {M L : Modules.{u, u} B S hS Y.obj Y.property} (q : M ⟶ L)
     [hL : IsInvertible (structureCommRings B S hS Y) (structureRingSheaf B S hS Y).property L] :
     IsIso (modulePullbackKernelTensorInverseHom f q) := by
   rw [← modulePullbackKernelTensorInverseIso_hom f hf q]
@@ -125,19 +126,19 @@ def sectionConormalSourceBaseChangeHom {X' : AlgebraicSpaces B S hS} (g : X' ⟶
     Q.invertible.toAlgebraicGeometry
   haveI := isInvertible_modulePullback_obj B S hS g Q.L hQ
   modulePullbackKernelTensorInverseHom g Q.q ≫
-    (tensorIso (C := Modules.{u, u} B S hS X'.1 X'.2) (kernelBaseChangeIso X E Q g)
+    (tensorIso (C := Modules.{u, u} B S hS X'.obj X'.property) (kernelBaseChangeIso X E Q g)
       (Iso.refl _)).hom
 
 /-- At a scheme point `x : T ⟶ X` the kernel comparison along `x` is the one of
 `AlgebraicGeometry.Space.kernelPointBaseChangeIso`. -/
-theorem kernelBaseChangeIso_pointHom (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.1) :
+theorem kernelBaseChangeIso_pointHom (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.obj) :
     kernelBaseChangeIso X E Q (pointHom x) = kernelPointBaseChangeIso X E Q T x :=
   rfl
 
 /-- **The source of the conormal isomorphism of Stacks 0B4I read at an arbitrary scheme point
 `x : T ⟶ X`**: the Zariski reading of the base change along `x`, followed by the reading
 `R_T(Ker(x^*q) ⊗ (x^*ℒ)^{⊗ -1}) ≅ Ker(q_x) ⊗ ℒ_x^{⊗ -1}`. -/
-def conormalSourcePointReadingHom (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.1) :
+def conormalSourcePointReadingHom (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.obj) :
     haveI := (zariskiReadingInvertibleQuotient (isQuasicoherentOnSite_pointPullback X E hE T x)
       (Q.baseChange (pointHom x) (Iso.refl _))).invertible
     (zariskiReadingFunctor T).obj ((modulePullback B S hS (pointHom x)).obj
@@ -145,7 +146,7 @@ def conormalSourcePointReadingHom (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶
     (kernel (zariskiReadingInvertibleQuotient (isQuasicoherentOnSite_pointPullback X E hE T x)
         (Q.baseChange (pointHom x) (Iso.refl _))).q ⊗
       Stacks.SheafOfModules.Invertible.tensorPower ((BigFppfOver.toScheme B S hS).obj T).presheaf
-        ((BigFppfOver.toScheme B S hS).obj T).ringCatSheaf.2
+        ((BigFppfOver.toScheme B S hS).obj T).ringCatSheaf.property
         (zariskiReadingInvertibleQuotient (isQuasicoherentOnSite_pointPullback X E hE T x)
           (Q.baseChange (pointHom x) (Iso.refl _))).L (-1) :
         ((BigFppfOver.toScheme B S hS).obj T).Modules) :=

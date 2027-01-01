@@ -146,8 +146,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 section Bridge
 
-variable (f : X' ⟶ X) (M : Modules.{u, u} B S hS X'.1 X'.2)
-  (D : ((modulePushforward B S hS f).obj M).val.Derivation'
+variable (f : X' ⟶ X) (M : Modules.{u, u} B S hS X'.obj X'.property)
+  (D : PresheafOfModulesOfCommRing.Derivation' ((modulePushforward B S hS f).obj M).val
     (structureSharpInverseImage B S hS b).hom)
 
 /-- **The transpose of a derivation kills the sections read from the base**, at the
@@ -165,7 +165,7 @@ This is the reading `Stacks.Sites.QuotientDerivation.descend_eq_zero` consumes, 
 identity it is carried from it, it holds for an arbitrary morphism `f : X' ⟶ X` with no
 thickening hypothesis. -/
 theorem inverseImageDerivationFun_map_structureSharpRingInverseImage_eq_zero
-    (W : (SmallEtale B S hS X'.1)ᵒᵖ)
+    (W : (SmallEtale B S hS X'.obj)ᵒᵖ)
     (x : ToType (((smallEtaleInverseImageRing B S hS f).obj
       (inverseImageStructureSheaf B S hS b)).obj.obj W)) :
     inverseImageDerivationFun B S hS b f M D W
@@ -183,12 +183,13 @@ end Bridge
 
 section Descent
 
-variable (Z : ClosedSubspaces B S hS X.1)
-  (M : Modules.{u, u} B S hS Z.1.toFunctor Z.2.1)
-  (D : ((modulePushforward B S hS (subspaceInclusion B S hS X Z)).obj M).val.Derivation'
+variable (Z : ClosedSubspaces B S hS X.obj)
+  (M : Modules.{u, u} B S hS Z.val.toFunctor Z.property.1)
+  (D : PresheafOfModulesOfCommRing.Derivation'
+    ((modulePushforward B S hS (subspaceInclusion B S hS X Z)).obj M).val
     (structureSharpInverseImage B S hS b).hom)
-  (hvanish : ∀ (U : (SmallEtale B S hS X.1)ᵒᵖ)
-    (x : (definingIdealSheaf B S hS X Z).toSheafOfModules.val.obj U), D.d x.1 = 0)
+  (hvanish : ∀ (U : (SmallEtale B S hS X.obj)ᵒᵖ)
+    (x : (definingIdealSheaf B S hS X Z).toSheafOfModules.val.obj U), D.d x.val = 0)
 
 include hvanish
 
@@ -210,7 +211,7 @@ the inverse-image structure maps agree on sections by
 above. -/
 theorem descend_inverseImageQuotientDerivation_eq_zero
     (V : (SmallEtale B S hS
-      (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS).1)ᵒᵖ)
+      (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS).obj)ᵒᵖ)
     (s : ToType ((inverseImageStructureSheaf B S hS
       (subspaceInclusion B S hS X Z ≫ b)).obj.obj V)) :
     (inverseImageQuotientDerivation B S hS Z b M D hvanish).descend
@@ -237,7 +238,7 @@ theorem descend_inverseImageQuotientDerivation_eq_zero
     rfl
   refine Eq.trans (congrArg
     (fun z : (structureRingSheaf B S hS
-        (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS)).obj.obj V ↦
+        (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS)).obj.obj V ↦
       (inverseImageQuotientDerivation B S hS Z b M D hvanish).descend z) harg) ?_
   exact (inverseImageQuotientDerivation B S hS Z b M D hvanish).descend_eq_zero
     ((inverseImageRingFunctor (smallToposMorphismTypeU B S hS
@@ -255,7 +256,7 @@ surjectivity is the instance
 and `AlgebraicGeometry.Space.descend_inverseImageQuotientDerivation_eq_zero` above is the
 vanishing on the base that `AlgebraicGeometry.Space.descendedDerivation` asks for. -/
 noncomputable abbrev conormalDescendedDerivation :
-    M.val.Derivation'
+    PresheafOfModulesOfCommRing.Derivation' M.val
       (structureSharpInverseImage B S hS (subspaceInclusion B S hS X Z ≫ b)).hom :=
   descendedDerivation B S hS (subspaceInclusion B S hS X Z ≫ b)
     (inverseImageQuotientDerivation B S hS Z b M D hvanish)
@@ -277,12 +278,12 @@ theorem structureSharpInverseImageSet_comp_derivationHom_descendedDerivation :
       inverseImageDerivationHom B S hS b (subspaceInclusion B S hS X Z) M D := by
   refine hom_ext_sections fun W a ↦ ?_
   refine Eq.trans ((sectionsFunctor (SmallEtale.topology B S hS
-      (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS).1) W).map_comp_apply
+      (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS).obj) W).map_comp_apply
     (structureSharpInverseImageSet B S hS (subspaceInclusion B S hS X Z))
     (derivationHom B S hS (subspaceInclusion B S hS X Z ≫ b) M _) a) ?_
   refine Eq.trans (congrArg
     (fun z : (structureRingSheaf B S hS
-        (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS)).obj.obj W ↦
+        (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS)).obj.obj W ↦
       (inverseImageQuotientDerivation B S hS Z b M D hvanish).descend z)
     (structureSharpRingInverseImage_app B S hS
       (subspaceInclusion B S hS X Z) W a).symm) ?_
@@ -350,7 +351,7 @@ theorem conormalPushforwardDerivation_conormalDescendedDerivation :
           (inverseImageQuotientDerivation B S hS Z b M D hvanish)
           (descend_inverseImageQuotientDerivation_eq_zero B S hS b Z M D hvanish)) =
       D := by
-  apply PresheafOfModules.Derivation.ext
+  apply PresheafOfModulesOfCommRing.Derivation.ext
   ext U t
   exact congrArg
     (fun m : Sheaf.ringSheaf.{u, u, u + 1} (structureRingSheaf B S hS X) ⟶
@@ -365,7 +366,7 @@ end Descent
 
 section Middle
 
-variable (Z : ClosedSubspaces B S hS X.1)
+variable (Z : ClosedSubspaces B S hS X.obj)
 
 /-- **The hypothesis `hdesc` of
 `AlgebraicGeometry.Space.exact_conormalSequence_of_exists_pushforwardDerivation`, for an
@@ -376,12 +377,13 @@ on every local section of the defining ideal sheaf is the direct image of a `Bb`
 The witness is `AlgebraicGeometry.Space.conormalDescendedDerivation` and the identification is
 `AlgebraicGeometry.Space.conormalPushforwardDerivation_conormalDescendedDerivation`. -/
 theorem exists_conormalPushforwardDerivation_eq
-    (M : Modules.{u, u} B S hS Z.1.toFunctor Z.2.1)
-    (D : ((modulePushforward B S hS (subspaceInclusion B S hS X Z)).obj M).val.Derivation'
+    (M : Modules.{u, u} B S hS Z.val.toFunctor Z.property.1)
+    (D : PresheafOfModulesOfCommRing.Derivation'
+      ((modulePushforward B S hS (subspaceInclusion B S hS X Z)).obj M).val
       (structureSharpInverseImage B S hS b).hom)
-    (hvanish : ∀ (U : (SmallEtale B S hS X.1)ᵒᵖ)
-      (x : (definingIdealSheaf B S hS X Z).toSheafOfModules.val.obj U), D.d x.1 = 0) :
-    ∃ D' : M.val.Derivation'
+    (hvanish : ∀ (U : (SmallEtale B S hS X.obj)ᵒᵖ)
+      (x : (definingIdealSheaf B S hS X Z).toSheafOfModules.val.obj U), D.d x.val = 0) :
+    ∃ D' : PresheafOfModulesOfCommRing.Derivation' M.val
         (structureSharpInverseImage B S hS (subspaceInclusion B S hS X Z ≫ b)).hom,
       conormalPushforwardDerivation B S hS Z b M D' = D :=
   ⟨conormalDescendedDerivation B S hS b Z M D hvanish,

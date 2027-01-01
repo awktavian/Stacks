@@ -101,7 +101,7 @@ private lemma algebraMap_detectSquareZero_ne_zero
   intro hzero
   obtain ⟨s, hs⟩ := (IsLocalization.map_eq_zero_iff
     (RingHom.ker (TrivSqZeroExt.fstHom k k k).toRingHom).primeCompl _ _).mp hzero
-  exact s.2 (by simpa [TrivSqZeroExt.snd_mul] using congrArg TrivSqZeroExt.snd hs)
+  exact s.property (by simpa [TrivSqZeroExt.snd_mul] using congrArg TrivSqZeroExt.snd hs)
 
 /-- The rational point of the extension ring over `x = α`. -/
 noncomputable def evaluationPrime (α : k) : PrimeSpectrum (extensionRing k) :=

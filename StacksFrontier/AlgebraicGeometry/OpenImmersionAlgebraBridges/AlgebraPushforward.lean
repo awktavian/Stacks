@@ -140,12 +140,11 @@ public def fullyFaithful_algebraPushforward : (algebraPushforward j).FullyFaithf
         rw [Functor.map_comp, Functor.FullyFaithful.map_preimage]
       exact (congrArg (fun k ↦ structureSheafHom j ≫ k) h1).trans
         (structureSheafHom_comp_right j f))
-  map_preimage {A B} f := by
-    ext
-    exact (fullyFaithful_pushforward_base j).map_preimage (algebraPushforwardRight j f)
-  preimage_map {A B} f := by
-    ext
-    exact (fullyFaithful_pushforward_base j).preimage_map f.right
+  map_preimage {A B} f :=
+    Under.UnderMorphism.ext
+      ((fullyFaithful_pushforward_base j).map_preimage (algebraPushforwardRight j f))
+  preimage_map {A B} f :=
+    Under.UnderMorphism.ext ((fullyFaithful_pushforward_base j).preimage_map f.right)
 
 /-- `j_*` on algebra sheaves is full. -/
 public instance full_algebraPushforward : (algebraPushforward j).Full :=

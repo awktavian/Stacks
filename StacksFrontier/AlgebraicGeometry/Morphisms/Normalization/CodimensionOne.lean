@@ -95,7 +95,7 @@ private theorem isIntegrallyClosedIn_localizationAway {R S : Type u} [CommRing R
     IsLocalization.Away.liftAlgHom (R := R) (S := Localization.Away h) (P := S) (A := R)
       (f := Algebra.ofId R S) h hh
   have hg : Function.Injective (g : Localization.Away h → S) := by
-    show Function.Injective
+    change Function.Injective
       (IsLocalization.Away.map (Localization.Away h) S (algebraMap R S) h)
     rw [IsLocalization.Away.map_injective_iff]
     intro a ha
@@ -155,7 +155,7 @@ private theorem isDomain_and_isIntegrallyClosed_of_isUnit_of_notMem_minimalPrime
   have hsub : Subsingleton (minimalPrimes R) := by
     refine ⟨fun p q => ?_⟩
     by_contra hpq
-    let a : ∀ j : minimalPrimes R, @Ideal.ResidueField R _ j.1 j.2.1.1 :=
+    let a : ∀ j : minimalPrimes R, @Ideal.ResidueField R _ j.val j.property.1.1 :=
       fun j => if j = p then 1 else 0
     have hidem : e.symm a * e.symm a = e.symm a := by
       apply e.injective
@@ -163,11 +163,11 @@ private theorem isDomain_and_isIntegrallyClosed_of_isUnit_of_notMem_minimalPrime
       by_cases hj : j = p <;> simp [a, hj]
     rcases hNoIdem _ hidem with h0 | h1
     · have ha0 : a = 0 := by simpa using congrArg e h0
-      have : (1 : @Ideal.ResidueField R _ p.1 p.2.1.1) = 0 := by
+      have : (1 : @Ideal.ResidueField R _ p.val p.property.1.1) = 0 := by
         simpa [a] using congrFun ha0 p
       exact one_ne_zero this
     · have ha1 : a = 1 := by simpa using congrArg e h1
-      have : (0 : @Ideal.ResidueField R _ q.1 q.2.1.1) = 1 := by
+      have : (0 : @Ideal.ResidueField R _ q.val q.property.1.1) = 1 := by
         simpa [a, Ne.symm hpq] using congrFun ha1 q
       exact one_ne_zero this.symm
   -- A single minimal prime, which is `⊥` since `R` is reduced, so `R` is a domain.
@@ -251,15 +251,15 @@ theorem isDiscreteValuationRing_stalk_normalization_of_isEmpty_fiber {X Y : Sche
     ⟨(f.normalization.affineCover.f (f.normalization.affineCover.idx x')).opensRange,
       isAffineOpen_opensRange (f.normalization.affineCover.f
         (f.normalization.affineCover.idx x'))⟩
-  let xU : U.1 := ⟨x', f.normalization.affineCover.covers x'⟩
-  have : IsOpenImmersion U.2.fromSpec := U.2.isOpenImmersion_fromSpec
+  let xU : U.val := ⟨x', f.normalization.affineCover.covers x'⟩
+  have : IsOpenImmersion U.property.fromSpec := U.property.isOpenImmersion_fromSpec
   let R := f.normalization.presheaf.stalk x'
-  let A := Γ(f.normalization, U.1)
+  let A := Γ(f.normalization, U.val)
   have : IsNoetherianRing A := IsLocallyNoetherian.component_noetherian U
-  let p := (U.2.primeIdealOf xU).asIdeal
-  have : (U.2.primeIdealOf xU).asIdeal.IsPrime := (U.2.primeIdealOf xU).isPrime
+  let p := (U.property.primeIdealOf xU).asIdeal
+  have : (U.property.primeIdealOf xU).asIdeal.IsPrime := (U.property.primeIdealOf xU).isPrime
   let _ : Algebra A R := TopCat.Presheaf.algebra_section_stalk f.normalization.presheaf xU
-  have : IsLocalization.AtPrime R p := U.2.isLocalization_stalk xU
+  have : IsLocalization.AtPrime R p := U.property.isLocalization_stalk xU
   have hpheight : p.height = 1 := by
     have hloc := IsLocalization.AtPrime.ringKrullDim_eq_height p R
     rw [hdim] at hloc
@@ -272,7 +272,7 @@ theorem isDiscreteValuationRing_stalk_normalization_of_isEmpty_fiber {X Y : Sche
   let I : Ideal A := Ideal.span {a}
   let jA : Spec (.of (A ⧸ I)) ⟶ Spec (.of A) :=
     Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk I))
-  let j : Spec (.of (A ⧸ I)) ⟶ f.normalization := jA ≫ U.2.fromSpec
+  let j : Spec (.of (A ⧸ I)) ⟶ f.normalization := jA ≫ U.property.fromSpec
   let g : Y ⟶ f.normalization := f.toNormalization
   let q : pullback g j ⟶ f.normalization := pullback.snd g j ≫ j
   have : QuasiCompact q := by infer_instance
@@ -280,13 +280,13 @@ theorem isDiscreteValuationRing_stalk_normalization_of_isEmpty_fiber {X Y : Sche
   have hxnotcl : x' ∉ closure (Set.range q) := by
     intro hxcl
     have hxrange : x' ∈ Set.range q.imageι := by
-      show x' ∈ Set.range q.ker.subschemeι
+      change x' ∈ Set.range q.ker.subschemeι
       rw [Scheme.IdealSheafData.range_subschemeι]
       simpa [q.support_ker] using hxcl
     obtain ⟨z, hz⟩ := hxrange
     obtain ⟨w, hw⟩ := exists_specializes_of_image_point q z
     have htarget : g (pullback.fst g j w) = q w := by
-      show (pullback.fst g j ≫ g) w = (pullback.snd g j ≫ j) w
+      change (pullback.fst g j ≫ g) w = (pullback.snd g j ≫ j) w
       rw [pullback.condition]
     let y : f.normalization := g (pullback.fst g j w)
     have hyx : y ⤳ x' := by
@@ -296,87 +296,87 @@ theorem isDiscreteValuationRing_stalk_normalization_of_isEmpty_fiber {X Y : Sche
     · -- a proper generalization of `x'` is a generic point, whose prime is minimal, so avoids `a`
       have hgen : y ∈ genericPoints f.normalization :=
         mem_genericPoints_of_specializes_of_ringKrullDim_stalk_eq_one hdim hyx hy
-      have hyU : y ∈ U.1 := hyx.mem_open U.1.2 xU.2
-      let yU : U.1 := ⟨y, hyU⟩
-      let ySpec : PrimeSpectrum A := U.2.primeIdealOf yU
+      have hyU : y ∈ U.val := hyx.mem_open U.val.is_open' xU.property
+      let yU : U.val := ⟨y, hyU⟩
+      let ySpec : PrimeSpectrum A := U.property.primeIdealOf yU
       let zSpec : PrimeSpectrum A := jA (pullback.snd g j w)
-      have hfromq : U.2.fromSpec zSpec = y := by
-        show (jA ≫ U.2.fromSpec) (pullback.snd g j w) = y
+      have hfromq : U.property.fromSpec zSpec = y := by
+        change (jA ≫ U.property.fromSpec) (pullback.snd g j w) = y
         exact htarget.symm
       have hzspec : zSpec = ySpec :=
-        U.2.fromSpec.isOpenEmbedding.injective
-          (hfromq.trans (U.2.fromSpec_primeIdealOf yU).symm)
+        U.property.fromSpec.isOpenEmbedding.injective
+          (hfromq.trans (U.property.fromSpec_primeIdealOf yU).symm)
       have hza : a ∈ zSpec.asIdeal := by
-        show a ∈ Ideal.comap (Ideal.Quotient.mk I) (pullback.snd g j w).asIdeal
+        change a ∈ Ideal.comap (Ideal.Quotient.mk I) (pullback.snd g j w).asIdeal
         rw [Ideal.mem_comap]
         have haI : Ideal.Quotient.mk I a = 0 :=
           Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.subset_span (by simp))
         rw [haI]
         exact Ideal.zero_mem _
       exact hav ySpec.asIdeal
-        (Stacks.AlgebraicGeometry.GenericPointGluing.primeIdealOf_mem_minimalPrimes U.2
+        (Stacks.AlgebraicGeometry.GenericPointGluing.primeIdealOf_mem_minimalPrimes U.property
           ⟨⟨y, hgen⟩, hyU⟩) (hzspec ▸ hza)
   -- Shrink the chart to an affine open `U'` around `x'` missing that closure.
   let W : f.normalization.Opens := ⟨(closure (Set.range q))ᶜ, isClosed_closure.isOpen_compl⟩
   obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVO⟩ :=
     f.normalization.isBasis_affineOpens.exists_subset_of_mem_open
-      (show x' ∈ W ⊓ U.1 from ⟨hxnotcl, xU.2⟩) (W ⊓ U.1).2
+      (show x' ∈ W ⊓ U.val from ⟨hxnotcl, xU.property⟩) (W ⊓ U.val).is_open'
   let U' : f.normalization.affineOpens := ⟨V, hV⟩
-  have hU'W : (U'.1 : Set f.normalization) ≤ W := fun z hz => (hVO hz).1
-  have hU'U : (U'.1 : Set f.normalization) ≤ U.1 := fun z hz => (hVO hz).2
-  let V' : Y.Opens := g ⁻¹ᵁ U'.1
-  have hV'U : V' ≤ g ⁻¹ᵁ U.1 := g.preimage_mono hU'U
+  have hU'W : (U'.val : Set f.normalization) ≤ W := fun z hz => (hVO hz).1
+  have hU'U : (U'.val : Set f.normalization) ≤ U.val := fun z hz => (hVO hz).2
+  let V' : Y.Opens := g ⁻¹ᵁ U'.val
+  have hV'U : V' ≤ g ⁻¹ᵁ U.val := g.preimage_mono hU'U
   -- On `V'` the function `a` does not vanish, hence is invertible there.
-  let b : Γ(Y, V') := (g.appLE U.1 V' hV'U) a
+  let b : Γ(Y, V') := (g.appLE U.val V' hV'U) a
   have hrangeJA : Set.range jA = PrimeSpectrum.zeroLocus {a} := by
-    show Set.range (PrimeSpectrum.comap (Ideal.Quotient.mk I)) = _
+    change Set.range (PrimeSpectrum.comap (Ideal.Quotient.mk I)) = _
     rw [range_comap_of_surjective _ _ Ideal.Quotient.mk_surjective]
     simp [Ideal.mk_ker, I, PrimeSpectrum.zeroLocus_span]
   have hbasic : V' ≤ g ⁻¹ᵁ f.normalization.basicOpen a := by
     intro z hz
     by_contra hnot
-    have hgzU' : g z ∈ U'.1 := hz
-    let zU : U.1 := ⟨g z, hU'U hgzU'⟩
-    have hzSpec0 : U.2.primeIdealOf zU ∈ PrimeSpectrum.zeroLocus {a} := by
-      rw [← U.2.fromSpec_preimage_zeroLocus {a}]
-      show U.2.fromSpec (U.2.primeIdealOf zU) ∈ f.normalization.zeroLocus {a}
-      rw [U.2.fromSpec_primeIdealOf, Scheme.zeroLocus_singleton]
+    have hgzU' : g z ∈ U'.val := hz
+    let zU : U.val := ⟨g z, hU'U hgzU'⟩
+    have hzSpec0 : U.property.primeIdealOf zU ∈ PrimeSpectrum.zeroLocus {a} := by
+      rw [← U.property.fromSpec_preimage_zeroLocus {a}]
+      change U.property.fromSpec (U.property.primeIdealOf zU) ∈ f.normalization.zeroLocus {a}
+      rw [U.property.fromSpec_primeIdealOf, Scheme.zeroLocus_singleton]
       exact hnot
     obtain ⟨wSpec, hwSpec⟩ := Set.mem_range.mp (hrangeJA.symm ▸ hzSpec0)
     have hzRange : z ∈ Set.range (pullback.fst g j) := by
       rw [Scheme.Pullback.range_fst]
       refine Set.mem_preimage.mpr ⟨wSpec, ?_⟩
-      show U.2.fromSpec (jA wSpec) = g z
+      change U.property.fromSpec (jA wSpec) = g z
       rw [hwSpec]
-      exact U.2.fromSpec_primeIdealOf zU
+      exact U.property.fromSpec_primeIdealOf zU
     obtain ⟨w, hw⟩ := hzRange
     have hqw : q w = g z := by
       calc q w = (pullback.snd g j ≫ j) w := rfl
         _ = (pullback.fst g j ≫ g) w := by rw [← pullback.condition]
         _ = g z := congrArg g hw
-    exact (by simpa [W] using hU'W (hqw ▸ hgzU' : q w ∈ U'.1) :
+    exact (by simpa [W] using hU'W (hqw ▸ hgzU' : q w ∈ U'.val) :
       q w ∉ closure (Set.range q)) (subset_closure ⟨w, rfl⟩)
   have hbunit : IsUnit b := by
     apply RingedSpace.isUnit_of_isUnit_germ Y.toRingedSpace V' b
     intro z hz
     refine (Scheme.mem_basicOpen Y b z hz).mp ?_
-    rw [Scheme.basicOpen_appLE g V' U.1 hV'U a]
+    rw [Scheme.basicOpen_appLE g V' U.val hV'U a]
     exact ⟨hz, hbasic hz⟩
   -- `A'` is integrally closed in `B` by Tag 0BXA.
-  let A' := Γ(f.normalization, U'.1)
+  let A' := Γ(f.normalization, U'.val)
   let B := Γ(Y, V')
-  let _ : Algebra A' B := (g.app U'.1).hom.toAlgebra
+  let _ : Algebra A' B := (g.app U'.val).hom.toAlgebra
   let C := integralClosure A' B
   have : IsIso g.fromNormalization := Scheme.Hom.normalization_fromNormalization_isIso f
-  have : IsIso (g.fromNormalization.app U'.1) :=
-    Scheme.Hom.isIso_app g.fromNormalization U'.1 (by
+  have : IsIso (g.fromNormalization.app U'.val) :=
+    Scheme.Hom.isIso_app g.fromNormalization U'.val (by
       rw [Scheme.Hom.opensRange_of_isIso]; exact le_top)
   have hnormComp : IsIso
-      (g.fromNormalization.app U'.1 ≫ (g.normalizationObjIso U'.2).hom) := inferInstance
+      (g.fromNormalization.app U'.val ≫ (g.normalizationObjIso U'.property).hom) := inferInstance
   have hnormMap : IsIso (CommRingCat.ofHom (algebraMap A' C)) := by
-    have heq : g.fromNormalization.app U'.1 ≫ (g.normalizationObjIso U'.2).hom =
+    have heq : g.fromNormalization.app U'.val ≫ (g.normalizationObjIso U'.property).hom =
         CommRingCat.ofHom (algebraMap A' C) := by
-      rw [Scheme.Hom.fromNormalization_app g U'.2]
+      rw [Scheme.Hom.fromNormalization_app g U'.property]
       simp [A', B, C]
     rw [← heq]
     exact hnormComp
@@ -389,62 +389,62 @@ theorem isDiscreteValuationRing_stalk_normalization_of_isEmpty_fiber {X Y : Sche
     obtain ⟨r, hr⟩ := hbijC.2 ⟨x, hx⟩
     exact ⟨r, congrArg Subtype.val hr⟩
   have : IsIntegrallyClosedIn A' B := isIntegrallyClosedIn_iff.mpr ⟨hinjAB, hclAB⟩
-  let xU' : U'.1 := ⟨x', hxV⟩
-  let p' : Ideal A' := (U'.2.primeIdealOf xU').asIdeal
-  have : p'.IsPrime := (U'.2.primeIdealOf xU').isPrime
+  let xU' : U'.val := ⟨x', hxV⟩
+  let p' : Ideal A' := (U'.property.primeIdealOf xU').asIdeal
+  have : p'.IsPrime := (U'.property.primeIdealOf xU').isPrime
   let _ : Algebra A' R := f.normalization.presheaf.algebra_section_stalk xU'
-  have : IsLocalization.AtPrime R p' := U'.2.isLocalization_stalk xU'
+  have : IsLocalization.AtPrime R p' := U'.property.isLocalization_stalk xU'
   -- The restriction `a'` of `a` to `U'` lies in `p'` and is a unit in `B`.
   let idN : f.normalization ⟶ f.normalization := 𝟙 _
   let ρ : A →+* A' :=
-    (idN.appLE U.1 U'.1 (fun z hz => by simpa [idN] using hU'U hz)).hom
+    (idN.appLE U.val U'.val (fun z hz => by simpa [idN] using hU'U hz)).hom
   let a' : A' := ρ a
   have hpcomap : p'.comap ρ = p := by
     have hp := congrArg PrimeSpectrum.asIdeal
-      (IsAffineOpen.comap_primeIdealOf_appLE (f := idN) U.1 U.2 U'.1 U'.2
+      (IsAffineOpen.comap_primeIdealOf_appLE (f := idN) U.val U.property U'.val U'.property
         (fun z hz => by simpa [idN] using hU'U hz) hxV)
     have hidpoint : idN x' = x' := rfl
     simpa [p', p, ρ, xU, xU', A, hidpoint] using hp
   have ha'mem : a' ∈ p' := by
-    show ρ a ∈ p'
+    change ρ a ∈ p'
     rw [← Ideal.mem_comap, hpcomap]
     exact ha
-  have hba' : (g.app U'.1).hom a' = b := by
+  have hba' : (g.app U'.val).hom a' = b := by
     rw [Scheme.Hom.app_eq_appLE]
-    have hcomp := Scheme.Hom.appLE_comp_appLE g idN U.1 U'.1 V'
+    have hcomp := Scheme.Hom.appLE_comp_appLE g idN U.val U'.val V'
       (fun z hz => by simpa [idN] using hU'U hz) le_rfl
     simpa [idN, ρ, b] using congrArg (fun k : A →+* B => k a)
       (congrArg CommRingCat.Hom.hom hcomp)
-  have ha'unitB : IsUnit ((g.app U'.1).hom a') := hba' ▸ hbunit
+  have ha'unitB : IsUnit ((g.app U'.val).hom a') := hba' ▸ hbunit
   -- Localize `B` at the image of the complement of `p'`; `R` stays integrally closed in it.
   let M : Submonoid A' := p'.primeCompl
   let S := Localization (Algebra.algebraMapSubmonoid B M)
   have : IsLocalization (Algebra.algebraMapSubmonoid B M) S := Localization.isLocalization
   have : IsLocalization (Submonoid.map (algebraMap A' B) M) S := by
-    show IsLocalization (Algebra.algebraMapSubmonoid B M) S
+    change IsLocalization (Algebra.algebraMapSubmonoid B M) S
     exact Localization.isLocalization
   have hM : M ≤ Submonoid.comap (algebraMap A' B) (Algebra.algebraMapSubmonoid B M) :=
     fun m hm => Algebra.mem_algebraMapSubmonoid_of_mem (⟨m, hm⟩ : M)
   let ϕ : R →+* S := IsLocalization.map S (algebraMap A' B) hM
   let _ : Algebra R S := Algebra.compHom S ϕ
   have hscalar : algebraMap A' S = (algebraMap R S).comp (algebraMap A' R) := by
-    show (algebraMap B S).comp (algebraMap A' B) = ϕ.comp (algebraMap A' R)
+    change (algebraMap B S).comp (algebraMap A' B) = ϕ.comp (algebraMap A' R)
     exact (IsLocalization.map_comp (M := M) (S := R) (g := algebraMap A' B)
       (T := Algebra.algebraMapSubmonoid B M) (Q := S) hM).symm
   have : IsScalarTower A' R S := IsScalarTower.of_algebraMap_eq' hscalar
   have ha'unitS : IsUnit (algebraMap R S (algebraMap A' R a')) := by
     rw [← IsScalarTower.algebraMap_apply A' R S]
-    show IsUnit (algebraMap B S ((g.app U'.1).hom a'))
+    change IsUnit (algebraMap B S ((g.app U'.val).hom a'))
     exact ha'unitB.map (algebraMap B S)
   have hinjRS : Function.Injective (algebraMap R S) := by
-    show Function.Injective ϕ
+    change Function.Injective ϕ
     exact IsLocalization.map_injective_of_injective
       (M := M) (S := R) (g := algebraMap A' B) (Q := S) hinjAB
   have hclRS : ∀ {x : S}, _root_.IsIntegral R x → ∃ y, algebraMap R S y = x := by
     intro x hx
     obtain ⟨m, hmx⟩ := IsIntegral.exists_multiple_integral_of_isLocalization (R := A') M x hx
     obtain ⟨w, hxd⟩ := IsLocalization.surj (M := Algebra.algebraMapSubmonoid B M) (S := S) (m • x)
-    obtain ⟨m₀, hm₀, hd⟩ := Submonoid.mem_map.mp w.2.2
+    obtain ⟨m₀, hm₀, hd⟩ := Submonoid.mem_map.mp w.2.property
     have hdscalar : algebraMap B S (w.2 : B) = algebraMap A' S m₀ := by
       rw [← hd]
       exact (IsScalarTower.algebraMap_apply A' B S m₀).symm
@@ -464,7 +464,7 @@ theorem isDiscreteValuationRing_stalk_normalization_of_isEmpty_fiber {X Y : Sche
             simp only [Submonoid.smul_def, Algebra.smul_def, map_mul]
             ac_rfl
     obtain ⟨u, hu⟩ : IsUnit (algebraMap A' R (m₁ * m * m₀)) :=
-      IsLocalization.map_units R ⟨_, mul_mem (mul_mem hm₁ m.2) hm₀⟩
+      IsLocalization.map_units R ⟨_, mul_mem (mul_mem hm₁ m.property) hm₀⟩
     have hmul : algebraMap R S (algebraMap A' R (m₁ * m * m₀)) * x =
         algebraMap R S (algebraMap A' R c) := by
       rw [← IsScalarTower.algebraMap_apply A' R S (m₁ * m * m₀),

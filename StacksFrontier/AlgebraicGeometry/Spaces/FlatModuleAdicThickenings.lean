@@ -115,30 +115,30 @@ the passage from the base ring `A` and its ideal `I` to the étale local ring of
 @[stacks 08VP "the local step at a geometric point lying over V(J)"]
 theorem isFlatOverAtGeometricPoint_of_flat_quotient_pow
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (F : Modules.{u, m} B S hS X.1 X.2) (xbar : GeometricPoint B S hS X.1)
-    [IsNoetherianRing (etaleLocalRing B S hS Y.1 (geometricPointMap f.hom xbar))]
-    [IsNoetherianRing (etaleLocalRing B S hS X.1 xbar)]
-    [Module.Finite (etaleLocalRing B S hS X.1 xbar) (geometricModuleStalk B S hS X xbar F)]
-    (J : Ideal (etaleLocalRing B S hS Y.1 (geometricPointMap f.hom xbar)))
-    (hJ : J.map (etaleLocalRingMap X.2 f.hom xbar) ≠ ⊤)
+    (F : Modules.{u, m} B S hS X.obj X.property) (xbar : GeometricPoint B S hS X.obj)
+    [IsNoetherianRing (etaleLocalRing B S hS Y.obj (geometricPointMap f.hom xbar))]
+    [IsNoetherianRing (etaleLocalRing B S hS X.obj xbar)]
+    [Module.Finite (etaleLocalRing B S hS X.obj xbar) (geometricModuleStalk B S hS X xbar F)]
+    (J : Ideal (etaleLocalRing B S hS Y.obj (geometricPointMap f.hom xbar)))
+    (hJ : J.map (etaleLocalRingMap X.property f.hom xbar) ≠ ⊤)
     (hflat : ∀ n : ℕ, 1 ≤ n →
-      letI : Module (etaleLocalRing B S hS Y.1 (geometricPointMap f.hom xbar))
+      letI : Module (etaleLocalRing B S hS Y.obj (geometricPointMap f.hom xbar))
           (geometricModuleStalk B S hS X xbar F) :=
-        Module.compHom _ (etaleLocalRingMap X.2 f.hom xbar)
-      Module.Flat (etaleLocalRing B S hS Y.1 (geometricPointMap f.hom xbar) ⧸ J ^ n)
+        Module.compHom _ (etaleLocalRingMap X.property f.hom xbar)
+      Module.Flat (etaleLocalRing B S hS Y.obj (geometricPointMap f.hom xbar) ⧸ J ^ n)
         (geometricModuleStalk B S hS X xbar F ⧸
-          (J ^ n • (⊤ : Submodule (etaleLocalRing B S hS Y.1 (geometricPointMap f.hom xbar))
+          (J ^ n • (⊤ : Submodule (etaleLocalRing B S hS Y.obj (geometricPointMap f.hom xbar))
             (geometricModuleStalk B S hS X xbar F))))) :
     IsFlatOverAtGeometricPoint B S hS f F xbar := by
-  have : IsLocalRing (etaleLocalRing B S hS X.1 xbar) :=
-    isLocalRing_etaleLocalRing B S hS X.1 X.2 xbar
-  let : Algebra (etaleLocalRing B S hS Y.1 (geometricPointMap f.hom xbar))
-      (etaleLocalRing B S hS X.1 xbar) := (etaleLocalRingMap X.2 f.hom xbar).toAlgebra
-  let : Module (etaleLocalRing B S hS Y.1 (geometricPointMap f.hom xbar))
+  have : IsLocalRing (etaleLocalRing B S hS X.obj xbar) :=
+    isLocalRing_etaleLocalRing B S hS X.obj X.property xbar
+  let : Algebra (etaleLocalRing B S hS Y.obj (geometricPointMap f.hom xbar))
+      (etaleLocalRing B S hS X.obj xbar) := (etaleLocalRingMap X.property f.hom xbar).toAlgebra
+  let : Module (etaleLocalRing B S hS Y.obj (geometricPointMap f.hom xbar))
       (geometricModuleStalk B S hS X xbar F) :=
-    Module.compHom _ (etaleLocalRingMap X.2 f.hom xbar)
-  have : IsScalarTower (etaleLocalRing B S hS Y.1 (geometricPointMap f.hom xbar))
-      (etaleLocalRing B S hS X.1 xbar) (geometricModuleStalk B S hS X xbar F) :=
+    Module.compHom _ (etaleLocalRingMap X.property f.hom xbar)
+  have : IsScalarTower (etaleLocalRing B S hS Y.obj (geometricPointMap f.hom xbar))
+      (etaleLocalRing B S hS X.obj xbar) (geometricModuleStalk B S hS X xbar F) :=
     IsScalarTower.of_compHom _ _ _
   exact flat_of_flat_quotient_pow_of_isLocalRing J (IsLocalRing.le_maximalIdeal hJ) hflat
 
@@ -150,31 +150,31 @@ hypothesis that `x̄` lies over `V(J)` written as properness of `J` itself: sinc
 local homomorphism. -/
 theorem isFlatOverAtGeometricPoint_of_flat_quotient_pow_of_ne_top
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (F : Modules.{u, m} B S hS X.1 X.2) (xbar : GeometricPoint B S hS X.1)
-    [IsNoetherianRing (etaleLocalRing B S hS Y.1 (geometricPointMap f.hom xbar))]
-    [IsNoetherianRing (etaleLocalRing B S hS X.1 xbar)]
-    [Module.Finite (etaleLocalRing B S hS X.1 xbar) (geometricModuleStalk B S hS X xbar F)]
-    (J : Ideal (etaleLocalRing B S hS Y.1 (geometricPointMap f.hom xbar))) (hJ : J ≠ ⊤)
+    (F : Modules.{u, m} B S hS X.obj X.property) (xbar : GeometricPoint B S hS X.obj)
+    [IsNoetherianRing (etaleLocalRing B S hS Y.obj (geometricPointMap f.hom xbar))]
+    [IsNoetherianRing (etaleLocalRing B S hS X.obj xbar)]
+    [Module.Finite (etaleLocalRing B S hS X.obj xbar) (geometricModuleStalk B S hS X xbar F)]
+    (J : Ideal (etaleLocalRing B S hS Y.obj (geometricPointMap f.hom xbar))) (hJ : J ≠ ⊤)
     (hflat : ∀ n : ℕ, 1 ≤ n →
-      letI : Module (etaleLocalRing B S hS Y.1 (geometricPointMap f.hom xbar))
+      letI : Module (etaleLocalRing B S hS Y.obj (geometricPointMap f.hom xbar))
           (geometricModuleStalk B S hS X xbar F) :=
-        Module.compHom _ (etaleLocalRingMap X.2 f.hom xbar)
-      Module.Flat (etaleLocalRing B S hS Y.1 (geometricPointMap f.hom xbar) ⧸ J ^ n)
+        Module.compHom _ (etaleLocalRingMap X.property f.hom xbar)
+      Module.Flat (etaleLocalRing B S hS Y.obj (geometricPointMap f.hom xbar) ⧸ J ^ n)
         (geometricModuleStalk B S hS X xbar F ⧸
-          (J ^ n • (⊤ : Submodule (etaleLocalRing B S hS Y.1 (geometricPointMap f.hom xbar))
+          (J ^ n • (⊤ : Submodule (etaleLocalRing B S hS Y.obj (geometricPointMap f.hom xbar))
             (geometricModuleStalk B S hS X xbar F))))) :
     IsFlatOverAtGeometricPoint B S hS f F xbar := by
-  have : IsLocalRing (etaleLocalRing B S hS Y.1 (geometricPointMap f.hom xbar)) :=
-    isLocalRing_etaleLocalRing B S hS Y.1 Y.2 (geometricPointMap f.hom xbar)
-  have : IsLocalRing (etaleLocalRing B S hS X.1 xbar) :=
-    isLocalRing_etaleLocalRing B S hS X.1 X.2 xbar
-  have : IsLocalHom (etaleLocalRingMap X.2 f.hom xbar) :=
-    isLocalHom_etaleLocalRingMap B S hS X.2 Y.2 f.hom xbar
+  have : IsLocalRing (etaleLocalRing B S hS Y.obj (geometricPointMap f.hom xbar)) :=
+    isLocalRing_etaleLocalRing B S hS Y.obj Y.property (geometricPointMap f.hom xbar)
+  have : IsLocalRing (etaleLocalRing B S hS X.obj xbar) :=
+    isLocalRing_etaleLocalRing B S hS X.obj X.property xbar
+  have : IsLocalHom (etaleLocalRingMap X.property f.hom xbar) :=
+    isLocalHom_etaleLocalRingMap B S hS X.property Y.property f.hom xbar
   refine isFlatOverAtGeometricPoint_of_flat_quotient_pow B S hS f F xbar J ?_ hflat
   exact ne_top_of_le_ne_top
-    (IsLocalRing.maximalIdeal.isMaximal (etaleLocalRing B S hS X.1 xbar)).ne_top
+    (IsLocalRing.maximalIdeal.isMaximal (etaleLocalRing B S hS X.obj xbar)).ne_top
     ((Ideal.map_mono (IsLocalRing.le_maximalIdeal hJ)).trans
-      (IsLocalRing.map_maximalIdeal_le (etaleLocalRingMap X.2 f.hom xbar)))
+      (IsLocalRing.map_maximalIdeal_le (etaleLocalRingMap X.property f.hom xbar)))
 
 end AlgebraicGeometry.Space
 

@@ -75,8 +75,9 @@ def contractionCohomologyObjIso {X Y : Scheme.{u}} (c : X ⟶ Y) [IsProper c]
           exact hR
         · have := Stacks.AlgebraicGeometry.AffineQcohPushforward.isQuasicoherent_unit X
           exact (Stacks.DerivedIndexing.isZero_rightDerived_obj_iff _ m _).2
-            (Stacks.AlgebraicGeometry.TopDegreeBaseChange.isZero_rightDerivedPlus_pushforward_of_forall_fiber_dim_le
-              c hdim _ (m : ℤ) (by exact_mod_cast h))) n ≪≫
+            (open Stacks.AlgebraicGeometry.TopDegreeBaseChange in
+              isZero_rightDerivedPlus_pushforward_of_forall_fiber_dim_le c hdim _ (m : ℤ)
+                (by exact_mod_cast h))) n ≪≫
     (((moduleGlobalSections Y).rightDerived n).mapIso
       (asIso (structureSheafToPushforward c))).symm
 
@@ -142,7 +143,7 @@ theorem IsStableContraction.hasGenusTwoNoRationalTailNoRationalBridge [IsProper 
     inferInstanceAs (IsIso ((Scheme.ΓSpecIso (.of k)).inv ≫ gY.appTop))
   have : IsReduced Y := h.isReduced
   obtain ⟨hω, hL⟩ := h.isAmple
-  have : SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2
+  have : SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property
       (Stacks.Duality.dualizingSheafOverField (Y ↘ Spec (.of k))) := hω
   have hL' : Scheme.Modules.IsAmple Y
       (Stacks.Duality.dualizingSheafOverField (Y ↘ Spec (.of k))) := hL

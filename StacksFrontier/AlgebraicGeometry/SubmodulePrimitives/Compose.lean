@@ -93,7 +93,7 @@ theorem mem_composeObj_iff (N : M.Submodule) (G : N.toSheafOfModules.Submodule)
     s ∈ composeObj N G U ↔ ∃ h : s ∈ N.obj U, (⟨s, h⟩ : ↥(N.obj U)) ∈ G.obj U := by
   constructor
   · rintro ⟨y, hy, rfl⟩
-    exact ⟨y.2, hy⟩
+    exact ⟨y.property, hy⟩
   · rintro ⟨h, hG⟩
     exact ⟨⟨s, h⟩, hG, rfl⟩
 
@@ -101,7 +101,7 @@ theorem mem_composeObj_iff (N : M.Submodule) (G : N.toSheafOfModules.Submodule)
 theorem composeObj_le (N : M.Submodule) (G : N.toSheafOfModules.Submodule) (U : Cᵒᵖ) :
     composeObj N G U ≤ N.obj U := by
   rintro s ⟨y, _, rfl⟩
-  exact y.2
+  exact y.property
 
 /-- A section of the composed submodule, read as a section of `N`, lies in `G`. -/
 theorem mem_of_mem_composeObj (N : M.Submodule) (G : N.toSheafOfModules.Submodule) (U : Cᵒᵖ)
@@ -167,10 +167,12 @@ theorem compose_obj_of_eq_top (N : M.Submodule) (G : N.toSheafOfModules.Submodul
 /-- The comparison over one object: the sections of `G` and their image in `M(U)`. -/
 def composeEquiv (N : M.Submodule) (G : N.toSheafOfModules.Submodule) (U : Cᵒᵖ) :
     ↥(G.obj U) ≃ₗ[↑(R.obj.obj U)] ↥(composeObj N G U) where
-  toFun y := ⟨(y.1 : ↥(N.obj U)).1, Submodule.mem_map_of_mem (f := (N.obj U).subtype) y.2⟩
+  toFun y := ⟨(y.val : ↥(N.obj U)).val,
+      Submodule.mem_map_of_mem (f := (N.obj U).subtype) y.property⟩
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
-  invFun x := ⟨(⟨x.1, composeObj_le N G U x.2⟩ : ↥(N.obj U)), mem_of_mem_composeObj N G U x.2⟩
+  invFun x := ⟨(⟨x.val, composeObj_le N G U x.property⟩ : ↥(N.obj U)),
+      mem_of_mem_composeObj N G U x.property⟩
   left_inv _ := rfl
   right_inv _ := rfl
 

@@ -97,15 +97,15 @@ theorem exists_relocalize_arrowIso_of_isAlgebraicSpace
   let Z : SpacesOverSmallerBase B W S hW hS h := ⟨Over.mk g, hX⟩
   let Fo : AlgebraicSpaces B W hW :=
     (spacesOverSmallerBaseEquivalence B W S hW hS h).inverse.obj Z
-  let cOver : ((spacesOverSmallerBaseFunctor B W S hW hS h).obj Fo).1 ≅
+  let cOver : ((spacesOverSmallerBaseFunctor B W S hW hS h).obj Fo).obj ≅
       (Over.mk g : Over (yoneda.obj (Over.mk h))) :=
     (ObjectProperty.ι _).mapIso
       ((spacesOverSmallerBaseEquivalence B W S hW hS h).counitIso.app Z)
-  let cPre : ((spacesOverSmallerBaseFunctor B W S hW hS h).obj Fo).1.left ≅ X :=
+  let cPre : ((spacesOverSmallerBaseFunctor B W S hW hS h).obj Fo).obj.left ≅ X :=
     (Over.forget (yoneda.obj (Over.mk h))).mapIso cOver
-  have hw : cPre.hom ≫ g = ((spacesOverSmallerBaseFunctor B W S hW hS h).obj Fo).1.hom :=
+  have hw : cPre.hom ≫ g = ((spacesOverSmallerBaseFunctor B W S hW hS h).obj Fo).obj.hom :=
     Over.w cOver.hom
-  refine ⟨Fo.1, Fo.2,
+  refine ⟨Fo.obj, Fo.property,
     (spacesOverSmallerBaseFunctorForgetIso B W S hW hS h).inv.app Fo ≫ cPre.hom,
     inferInstance, ?_⟩
   rw [Category.assoc, hw, relocalizeToYoneda_eq B W S hW hS h Fo]

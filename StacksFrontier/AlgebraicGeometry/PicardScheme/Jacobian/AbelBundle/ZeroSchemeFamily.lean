@@ -59,7 +59,7 @@ base, of degree the fibre degree of the module.** -/
 @[sga "4 XVIII 1.3.2.1" "partial"]
 theorem isFiniteLocallyFreeOfRank_zeroScheme_of_ne_zero
     (hint : ∀ t : T, IsIntegral (π.fiber t)) (hdim : ∀ t : T, topologicalKrullDim (π.fiber t) ≤ 1)
-    (M : Y.Modules) (hM : Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 M)
+    (M : Y.Modules) (hM : Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property M)
     [SheafOfModules.IsInvertible Y.sheaf.obj Y.ringCatSheaf.property M]
     (s : Γ(M, ⊤)) (hs : ∀ t : T, pullbackGlobalSections (π.fiberι t) M s ≠ 0) (d : ℕ)
     (hdeg : ∀ t : T, relativeInvertibleDegreeHomAt π hdim t

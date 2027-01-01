@@ -92,12 +92,12 @@ theorem isStack_localImageStack :
     rintro V k ⟨Z, h, f, ⟨i⟩, rfl⟩
     set y : 𝒴.val.val.p.Fiber (Ui i) :=
       Functor.pullbackFiber 𝒴.val.val.p ⟨xo, rfl⟩ (fi i) with hy
-    have hya : localImage g y.1 := (localImage_isoClosure_iff B S hS g).1 (hx i)
-    refine ⟨(Functor.pullbackFiber 𝒴.val.val.p y h).1,
-      Functor.IsPreFibered.pullbackMap y.2 h ≫
+    have hya : localImage g y.val := (localImage_isoClosure_iff B S hS g).1 (hx i)
+    refine ⟨(Functor.pullbackFiber 𝒴.val.val.p y h).val,
+      Functor.IsPreFibered.pullbackMap y.property h ≫
         Functor.IsPreFibered.pullbackMap (rfl : 𝒴.val.val.p.obj xo = _) (fi i),
-      ?_, localImage_of_hom g (Functor.IsPreFibered.pullbackMap y.2 h) hya⟩
-    have h1 : 𝒴.val.val.p.IsHomLift h (Functor.IsPreFibered.pullbackMap y.2 h) :=
+      ?_, localImage_of_hom g (Functor.IsPreFibered.pullbackMap y.property h) hya⟩
+    have h1 : 𝒴.val.val.p.IsHomLift h (Functor.IsPreFibered.pullbackMap y.property h) :=
       inferInstance
     have h2 : 𝒴.val.val.p.IsHomLift (fi i)
         (Functor.IsPreFibered.pullbackMap (rfl : 𝒴.val.val.p.obj xo = _) (fi i)) :=

@@ -86,7 +86,7 @@ end Pullback
 section Relative
 
 variable {X S : Scheme.{u}} (f : X ⟶ S) (L : X.Modules)
-  [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+  [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
   (n : ℕ) (V : S.Opens)
 
 /-- Over the inverse image of a fixed open of the base, the pullback of an invertible sheaf of
@@ -94,19 +94,19 @@ modules is ample exactly when the pullback of its `n`th tensor power is, for `n 
 private theorem isAmple_pullback_iff_tensorPower (hn : 1 ≤ n) :
     letI := Stacks.RingedSpace.algebraicGeometryIsInvertible_modulePullback
       (f ⁻¹ᵁ V).ι.toLRSHom.toShHom L
-    letI := Invertible.tensorPower_isInvertible X.presheaf X.ringCatSheaf.2 L (n : ℤ)
+    letI := Invertible.tensorPower_isInvertible X.presheaf X.ringCatSheaf.property L (n : ℤ)
     letI := Stacks.RingedSpace.algebraicGeometryIsInvertible_modulePullback
       (f ⁻¹ᵁ V).ι.toLRSHom.toShHom
-      (Invertible.tensorPower X.presheaf X.ringCatSheaf.2 L (n : ℤ))
+      (Invertible.tensorPower X.presheaf X.ringCatSheaf.property L (n : ℤ))
     (Stacks.Ample.IsAmple (f ⁻¹ᵁ V).toScheme
         ((modulePullback (f ⁻¹ᵁ V).ι.toLRSHom.toShHom).obj L) ↔
       Stacks.Ample.IsAmple (f ⁻¹ᵁ V).toScheme
         ((modulePullback (f ⁻¹ᵁ V).ι.toLRSHom.toShHom).obj
-          (Invertible.tensorPower X.presheaf X.ringCatSheaf.2 L (n : ℤ)))) := by
+          (Invertible.tensorPower X.presheaf X.ringCatSheaf.property L (n : ℤ)))) := by
   have iLP : AlgebraicGeometry.SheafOfModules.IsInvertible X.toRingedSpace.presheaf
       (structureSheafRing X.toRingedSpace).property
-      (Invertible.tensorPower X.presheaf X.ringCatSheaf.2 L (n : ℤ)) :=
-    Invertible.tensorPower_isInvertible X.presheaf X.ringCatSheaf.2 L (n : ℤ)
+      (Invertible.tensorPower X.presheaf X.ringCatSheaf.property L (n : ℤ)) :=
+    Invertible.tensorPower_isInvertible X.presheaf X.ringCatSheaf.property L (n : ℤ)
   have iQ : AlgebraicGeometry.SheafOfModules.IsInvertible
       (f ⁻¹ᵁ V).toScheme.toRingedSpace.presheaf
       (structureSheafRing (f ⁻¹ᵁ V).toScheme.toRingedSpace).property
@@ -119,7 +119,7 @@ private theorem isAmple_pullback_iff_tensorPower (hn : 1 ≤ n) :
     Stacks.RingedSpace.algebraicGeometryIsInvertible_modulePullback _ L
   have : Stacks.Ample.IsInvertibleModule (f ⁻¹ᵁ V).toScheme
       ((modulePullback (f ⁻¹ᵁ V).ι.toLRSHom.toShHom).obj
-        (Invertible.tensorPower X.presheaf X.ringCatSheaf.2 L (n : ℤ))) :=
+        (Invertible.tensorPower X.presheaf X.ringCatSheaf.property L (n : ℤ))) :=
     Stacks.RingedSpace.algebraicGeometryIsInvertible_modulePullback _ _
   exact ((Stacks.AmpleBridge.isAmple_iff_isAmple _ _).trans
       (((isAmple_iff_tensorPower_isAmple (f ⁻¹ᵁ V).toScheme
@@ -135,12 +135,12 @@ one of its positive tensor powers is. -/
 @[stacks 02NN, ega "II 4.6.9"]
 theorem isRelativelyAmple_iff_tensorPower_isRelativelyAmple
     {X S : Scheme.{u}} (f : X ⟶ S) (L : X.Modules)
-    [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     (n : ℕ) (hn : 1 ≤ n) :
-    letI := Invertible.tensorPower_isInvertible X.presheaf X.ringCatSheaf.2 L (n : ℤ)
+    letI := Invertible.tensorPower_isInvertible X.presheaf X.ringCatSheaf.property L (n : ℤ)
     Stacks.RelativeAmple.IsRelativelyAmple f L ↔
       Stacks.RelativeAmple.IsRelativelyAmple f
-        (Invertible.tensorPower X.presheaf X.ringCatSheaf.2 L (n : ℤ)) :=
+        (Invertible.tensorPower X.presheaf X.ringCatSheaf.property L (n : ℤ)) :=
   and_congr_right' <| forall₂_congr fun V _ => isAmple_pullback_iff_tensorPower f L n V hn
 
 end AlgebraicGeometry.Scheme.Modules

@@ -48,6 +48,13 @@ Everything is in the namespace `Crystalline.GlobalCrystallineSituation`.
 * [Stacks Project, Tag 01I9](https://stacks.math.columbia.edu/tag/01I9)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite TopologicalSpace
@@ -224,24 +231,21 @@ theorem isBaseChange_ambientRestrictₗ_of_bijective {D : A.thickening.target.sc
     AddEquiv.refl _
   have hρ : ∀ (b : crysSheafRing S (A.restrictOpen U)) (t : ringAlong k),
       ρ (b • t) = σ b • ρ t := fun b t ↦ by
-    show restrictOpenSectionsRingEquiv A D (crysSheafRingMap k b * siteRingAlong k t) =
+    change restrictOpenSectionsRingEquiv A D (crysSheafRingMap k b * siteRingAlong k t) =
       A.thickening.target.scheme.presheaf.map (homOfLE hDU).op (σ b) *
         restrictOpenSectionsRingEquiv A D t
     rw [map_mul, restrictOpenSectionsRingEquiv_restrictOpenLE]
     rfl
   have hτ : ∀ (b : crysSheafRing S (A.restrictOpen U))
       (m : M.val.obj (op (A.restrictOpen U))), τ (b • m) = σ b • τ m := fun b m ↦ by
-    show b • m = (restrictOpenSectionsRingEquiv A U).symm (σ b) • m
+    change b • m = (restrictOpenSectionsRingEquiv A U).symm (σ b) • m
     rw [RingEquiv.symm_apply_apply]
   let Ψ := Stacks.TensorProduct.transportEquiv σ ρ τ hρ hτ
   let L := (restrictₗ (ambientSchemeModules M A) hDU).liftBaseChange
     Γ(A.thickening.target.scheme, D)
   have hsq : ∀ z, L (Ψ z) = extensionSectionsMapAlong M k z := by
     intro z
-    induction z using TensorProduct.induction_on with
-    | zero =>
-        rw [map_zero, map_zero, map_zero]
-        rfl
+    induction z using TensorProduct.inductionOn with
     | tmul t m =>
         rw [Stacks.TensorProduct.transportEquiv_tmul, LinearMap.liftBaseChange_tmul,
           extensionSectionsMapAlong_tmul, smul_ambientSchemeModules]
@@ -337,7 +341,7 @@ theorem isSheafCrystal_of_bijective_extensionSectionsMapAlong
     fun x ↦ exists_isAffineOpen_mem_and_subset (hyV (k.targetHom.hom.base x))
   choose W hWa hxW hWV using hW
   have hp := fun x ↦ Thickening.exists_comp_restrictOpenHom_eq (V (k.targetHom.hom.base x))
-    (A.restrictOpenHom (W x) ≫ k) fun y ↦ hWV x y.2
+    (A.restrictOpenHom (W x) ≫ k) fun y ↦ hWV x y.property
   choose p hp using hp
   refine Thickening.isIso_moduleComparisonSheaf_of_isOpenCover M k W
     (eq_top_iff.2 fun x _ ↦ Opens.mem_iSup.2 ⟨x, hxW x⟩) fun x Z₀ ↦ ?_

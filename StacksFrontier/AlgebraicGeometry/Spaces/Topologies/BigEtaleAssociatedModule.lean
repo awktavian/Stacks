@@ -112,6 +112,8 @@ together with essential surjectivity of `𝓕 ↦ 𝓕ᵃ` onto them; the scheme
 * [Stacks Project, Tag 0DEW](https://stacks.math.columbia.edu/tag/0DEW)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePullback_additive
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Functor Opposite
@@ -238,10 +240,10 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 `f^*𝒪_X ⟶ f^*𝓕` of `𝒪_Y`-modules, which
 `AlgebraicGeometry.Space.associatedSectionsEquiv` identifies with `Γ(Y, f^*𝓕)`. -/
 noncomputable def associatedSections {X : AlgebraicSpaces B S hS}
-    (F : Modules.{u, u} B S hS X.1 X.2) (Y : Over X) : AddCommGrpCat.{u + 1} :=
+    (F : Modules.{u, u} B S hS X.obj X.property) (Y : Over X) : AddCommGrpCat.{u + 1} :=
   AddCommGrpCat.of
     ((modulePullback B S hS Y.hom).obj (SheafOfModules.unit _ :
-          Modules.{u, u} B S hS X.1 X.2) ⟶
+          Modules.{u, u} B S hS X.obj X.property) ⟶
       (modulePullback B S hS Y.hom).obj F)
 
 /-- **The restriction maps of `𝓕ᵃ`.**  A morphism `m : Z ⟶ Y` of `Over X` has underlying
@@ -252,10 +254,10 @@ and `Z`; the restriction map is the conjugate, in the sense of
 It is additive because the inverse image of modules is an additive functor,
 `AlgebraicGeometry.Space.modulePullback_additive`. -/
 noncomputable def associatedSectionsMap {X : AlgebraicSpaces B S hS}
-    (F : Modules.{u, u} B S hS X.1 X.2) {Y Z : Over X} (m : Z ⟶ Y) :
+    (F : Modules.{u, u} B S hS X.obj X.property) {Y Z : Over X} (m : Z ⟶ Y) :
     associatedSections F Y ⟶ associatedSections F Z :=
   conjGrpHom (modulePullbackTriangle B S hS (Over.w m))
-    (SheafOfModules.unit _ : Modules.{u, u} B S hS X.1 X.2) F
+    (SheafOfModules.unit _ : Modules.{u, u} B S hS X.obj X.property) F
 
 /-- **Stacks 0DGN, the rule `𝓕ᵃ`.**  For an `𝒪_X`-module `𝓕` on the small étale site of an
 algebraic space `X`, the presheaf of abelian groups on the category `Over X` underlying the big
@@ -265,7 +267,7 @@ The two functor laws are the unit law and the associativity coherence of the com
 `g^* ≅ f^* ⋙ h^*` of Stacks 03LU, taken from
 `AlgebraicGeometry.Space.modulePushforwardCoherence`, which carries no hypothesis. -/
 noncomputable def associatedPresheaf {X : AlgebraicSpaces B S hS}
-    (F : Modules.{u, u} B S hS X.1 X.2) : (Over X)ᵒᵖ ⥤ AddCommGrpCat.{u + 1} where
+    (F : Modules.{u, u} B S hS X.obj X.property) : (Over X)ᵒᵖ ⥤ AddCommGrpCat.{u + 1} where
   obj Y := associatedSections F Y.unop
   map m := associatedSectionsMap F m.unop
   map_id Y :=
@@ -282,14 +284,14 @@ noncomputable def associatedPresheaf {X : AlgebraicSpaces B S hS}
 /-- The value of `associatedPresheaf F` at `Y` is `associatedSections F Y`. -/
 @[simp]
 theorem associatedPresheaf_obj {X : AlgebraicSpaces B S hS}
-    (F : Modules.{u, u} B S hS X.1 X.2) (Y : Over X) :
+    (F : Modules.{u, u} B S hS X.obj X.property) (Y : Over X) :
     (associatedPresheaf F).obj (op Y) = associatedSections F Y := rfl
 
 /-- The restriction map of `associatedPresheaf F` along `m : Z ⟶ Y` is
 `associatedSectionsMap F m`. -/
 @[simp]
 theorem associatedPresheaf_map {X : AlgebraicSpaces B S hS}
-    (F : Modules.{u, u} B S hS X.1 X.2) {Y Z : Over X} (m : Z ⟶ Y) :
+    (F : Modules.{u, u} B S hS X.obj X.property) {Y Z : Over X} (m : Z ⟶ Y) :
     (associatedPresheaf F).map m.op = associatedSectionsMap F m := rfl
 
 /-- **The value of `𝓕ᵃ` at `(f : Y ⟶ X)` is `Γ(Y, f^*𝓕)`**: the morphisms `f^*𝒪_X ⟶ f^*𝓕` of
@@ -301,9 +303,9 @@ a global section (`CategoryTheory.SheafOfModules.unitHomEquiv`). -/
 @[stacks 0DGN "the value of the rule 𝓕 ↦ 𝓕ᵃ at an object (f : Y ⟶ X) of the big étale site of
 an algebraic space X is Γ(Y, f^*𝓕), the global sections of the inverse image of 𝓕 along f"]
 noncomputable def associatedSectionsEquiv {X : AlgebraicSpaces B S hS}
-    (F : Modules.{u, u} B S hS X.1 X.2) (Y : Over X) :
+    (F : Modules.{u, u} B S hS X.obj X.property) (Y : Over X) :
     ((modulePullback B S hS Y.hom).obj (SheafOfModules.unit _ :
-          Modules.{u, u} B S hS X.1 X.2) ⟶
+          Modules.{u, u} B S hS X.obj X.property) ⟶
         (modulePullback B S hS Y.hom).obj F) ≃
       ((modulePullback B S hS Y.hom).obj F).sections :=
   ((modulePullbackUnitIso B S hS Y.hom).homCongr (Iso.refl _)).trans
@@ -313,29 +315,29 @@ noncomputable def associatedSectionsEquiv {X : AlgebraicSpaces B S hS}
 post-composition with the inverse image of the morphism.  Its naturality is the naturality of
 the comparison `g^* ≅ f^* ⋙ h^*` of Stacks 03LU in the module. -/
 noncomputable def associatedPresheafMap {X : AlgebraicSpaces B S hS}
-    {F G : Modules.{u, u} B S hS X.1 X.2} (ψ : F ⟶ G) :
+    {F G : Modules.{u, u} B S hS X.obj X.property} (ψ : F ⟶ G) :
     associatedPresheaf F ⟶ associatedPresheaf G where
   app Y := rightCompGrpHom (modulePullback B S hS Y.unop.hom)
-    (SheafOfModules.unit _ : Modules.{u, u} B S hS X.1 X.2) ψ
+    (SheafOfModules.unit _ : Modules.{u, u} B S hS X.obj X.property) ψ
   naturality _ _ m :=
     conjGrpHom_rightCompGrpHom (modulePullbackTriangle B S hS (Over.w m.unop))
-      (SheafOfModules.unit _ : Modules.{u, u} B S hS X.1 X.2) ψ
+      (SheafOfModules.unit _ : Modules.{u, u} B S hS X.obj X.property) ψ
 
 /-- **The rule `𝓕 ↦ 𝓕ᵃ` as a functor** from the `𝒪_X`-modules on the small étale site of an
 algebraic space `X` to the presheaves of abelian groups on the category `Over X` underlying the
 big étale site of `X`. -/
 noncomputable def associatedPresheafFunctor (X : AlgebraicSpaces B S hS) :
-    Modules.{u, u} B S hS X.1 X.2 ⥤ ((Over X)ᵒᵖ ⥤ AddCommGrpCat.{u + 1}) where
+    Modules.{u, u} B S hS X.obj X.property ⥤ ((Over X)ᵒᵖ ⥤ AddCommGrpCat.{u + 1}) where
   obj F := associatedPresheaf F
   map ψ := associatedPresheafMap ψ
   map_id F :=
     NatTrans.ext (funext fun Y =>
       rightCompGrpHom_id (modulePullback B S hS Y.unop.hom)
-        (SheafOfModules.unit _ : Modules.{u, u} B S hS X.1 X.2) F)
+        (SheafOfModules.unit _ : Modules.{u, u} B S hS X.obj X.property) F)
   map_comp ψ χ :=
     NatTrans.ext (funext fun Y =>
       rightCompGrpHom_comp (modulePullback B S hS Y.unop.hom)
-        (SheafOfModules.unit _ : Modules.{u, u} B S hS X.1 X.2) ψ χ)
+        (SheafOfModules.unit _ : Modules.{u, u} B S hS X.obj X.property) ψ χ)
 
 end Space
 
@@ -350,7 +352,7 @@ of its value with `Γ(Y, f^*𝓕)` is `AlgebraicGeometry.Space.associatedSection
 étale site of an algebraic space; none of the seven assertions the source makes about it"]
 noncomputable def BigEtaleSpaceSite.associatedPresheaf {S : Scheme.{u}}
     (T : BigEtaleSpaceSite S) (X : T.Spaces)
-    (F : Space.Modules.{u, u} T.fppfSite S T.fppf_mem X.1 X.2) :
+    (F : Space.Modules.{u, u} T.fppfSite S T.fppf_mem X.obj X.property) :
     (Over X)ᵒᵖ ⥤ AddCommGrpCat.{u + 1} :=
   Space.associatedPresheaf F
 

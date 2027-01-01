@@ -52,16 +52,16 @@ variable (S : ComplexAndDivisorSituation.{u, d})
 
 /-- The part of `T` above a member of the basis of chart domains maps into that member. -/
 private theorem range_preimage_ι_comp_subset {T : Scheme.{u}} (t : T ⟶ S.X) (V : S.chartOpens) :
-    Set.range ((t ⁻¹ᵁ V.1).ι ≫ t).base ⊆ (V.1 : Set S.X) := by
+    Set.range ((t ⁻¹ᵁ V.val).ι ≫ t).base ⊆ (V.val : Set S.X) := by
   rintro y ⟨z, rfl⟩
-  exact z.2
+  exact z.property
 
 /-- Two morphisms out of `T` agreeing over the part of `T` above each member of the basis of chart
 domains are equal. -/
 private theorem hom_ext_of_preimage_chartOpens {T Z : Scheme.{u}} (t : T ⟶ S.X) {f g : T ⟶ Z}
-    (h : ∀ V : S.chartOpens, (t ⁻¹ᵁ V.1).ι ≫ f = (t ⁻¹ᵁ V.1).ι ≫ g) : f = g :=
-  (Scheme.existsUnique_hom_of_opens_cover (fun V : S.chartOpens => t ⁻¹ᵁ V.1)
-    (S.exists_mem_preimage_chartOpens t) (fun V => (t ⁻¹ᵁ V.1).ι ≫ f) (fun a b => by
+    (h : ∀ V : S.chartOpens, (t ⁻¹ᵁ V.val).ι ≫ f = (t ⁻¹ᵁ V.val).ι ≫ g) : f = g :=
+  (Scheme.existsUnique_hom_of_opens_cover (fun V : S.chartOpens => t ⁻¹ᵁ V.val)
+    (S.exists_mem_preimage_chartOpens t) (fun V => (t ⁻¹ᵁ V.val).ι ≫ f) (fun a b => by
       rw [← Category.assoc, ← Category.assoc, Scheme.homOfLE_ι, Scheme.homOfLE_ι])).unique
     (fun V => rfl) (fun V => (h V).symm)
 
@@ -70,17 +70,17 @@ glued morphism.**  Such a factorisation is, through the chart of `X'` over that 
 factorisation through the piece, and those are unique by condition (2) of Stacks tag 0GTY for the
 piece. -/
 theorem eq_of_comp_goodBlowupToBase_eq_of_range_subset {T : Scheme.{u}} (V : S.chartOpens)
-    {t : T ⟶ S.X} (ht : S.IsGoodOver t) (htV : Set.range t.base ⊆ (V.1 : Set S.X))
+    {t : T ⟶ S.X} (ht : S.IsGoodOver t) (htV : Set.range t.base ⊆ (V.val : Set S.X))
     {k l : T ⟶ S.goodBlowup} (hk : k ≫ S.goodBlowupToBase = t)
     (hl : l ≫ S.goodBlowupToBase = t) : k = l := by
-  have hc : IsOpenImmersion.lift V.1.ι t (range_subset_range_ι htV) ≫ V.1.ι = t :=
+  have hc : IsOpenImmersion.lift V.val.ι t (range_subset_range_ι htV) ≫ V.val.ι = t :=
     IsOpenImmersion.lift_fac _ _ _
   have hlift : ∀ m : T ⟶ S.goodBlowup, m ≫ S.goodBlowupToBase = t →
       ∃ m' : T ⟶ AlgebraicGeometry.blowUp (S.chartOf V).blowupCentreIdealSheaf,
         m' ≫ S.goodBlowupChart V = m ∧ m' ≫ S.chartPieceToBase V = t := by
     intro m hm
     refine ⟨(S.isPullback_goodBlowupChart V).lift
-      (IsOpenImmersion.lift V.1.ι t (range_subset_range_ι htV)) m (by rw [hc, hm]), ?_, ?_⟩
+      (IsOpenImmersion.lift V.val.ι t (range_subset_range_ι htV)) m (by rw [hc, hm]), ?_, ?_⟩
     · exact (S.isPullback_goodBlowupChart V).lift_snd _ _ _
     · rw [← S.goodBlowupChart_comp_goodBlowupToBase V, ← Category.assoc,
         (S.isPullback_goodBlowupChart V).lift_snd _ _ _, hm]
@@ -98,7 +98,7 @@ theorem eq_of_comp_goodBlowupToBase_eq {T : Scheme.{u}} {t : T ⟶ S.X} (ht : S.
     {k l : T ⟶ S.goodBlowup} (hk : k ≫ S.goodBlowupToBase = t)
     (hl : l ≫ S.goodBlowupToBase = t) : k = l := by
   refine S.hom_ext_of_preimage_chartOpens t fun V => ?_
-  exact S.eq_of_comp_goodBlowupToBase_eq_of_range_subset V (ht.comp_of_flat (t ⁻¹ᵁ V.1).ι)
+  exact S.eq_of_comp_goodBlowupToBase_eq_of_range_subset V (ht.comp_of_flat (t ⁻¹ᵁ V.val).ι)
     (S.range_preimage_ι_comp_subset t V) (by rw [Category.assoc, hk])
     (by rw [Category.assoc, hl])
 
@@ -115,17 +115,17 @@ theorem existsUnique_lift_goodBlowupToBase {Y : Scheme.{u}} (h : Y ⟶ S.X)
     (hh : S.IsGoodOver h) : ∃! k : Y ⟶ S.goodBlowup, k ≫ S.goodBlowupToBase = h := by
   choose m hm using fun V : S.chartOpens =>
     ((S.isGoodBlowupOver_chartPieceToBase V).existsUnique_lift
-      ((h ⁻¹ᵁ V.1).ι ≫ h) (S.range_preimage_ι_comp_subset h V)
-      (hh.comp_of_flat (h ⁻¹ᵁ V.1).ι)).exists
+      ((h ⁻¹ᵁ V.val).ι ≫ h) (S.range_preimage_ι_comp_subset h V)
+      (hh.comp_of_flat (h ⁻¹ᵁ V.val).ι)).exists
   have hmb : ∀ V : S.chartOpens,
-      (m V ≫ S.goodBlowupChart V) ≫ S.goodBlowupToBase = (h ⁻¹ᵁ V.1).ι ≫ h := by
+      (m V ≫ S.goodBlowupChart V) ≫ S.goodBlowupToBase = (h ⁻¹ᵁ V.val).ι ≫ h := by
     intro V
     rw [Category.assoc, S.goodBlowupChart_comp_goodBlowupToBase V, hm V]
   obtain ⟨k, hk, -⟩ := Scheme.existsUnique_hom_of_opens_cover
-    (fun V : S.chartOpens => h ⁻¹ᵁ V.1) (S.exists_mem_preimage_chartOpens h)
+    (fun V : S.chartOpens => h ⁻¹ᵁ V.val) (S.exists_mem_preimage_chartOpens h)
     (fun V => m V ≫ S.goodBlowupChart V) (fun a b => by
       refine S.eq_of_comp_goodBlowupToBase_eq
-        (hh.comp_of_flat ((h ⁻¹ᵁ a.1) ⊓ (h ⁻¹ᵁ b.1)).ι) ?_ ?_
+        (hh.comp_of_flat ((h ⁻¹ᵁ a.val) ⊓ (h ⁻¹ᵁ b.val)).ι) ?_ ?_
       · rw [Category.assoc, hmb a, ← Category.assoc, Scheme.homOfLE_ι]
       · rw [Category.assoc, hmb b, ← Category.assoc, Scheme.homOfLE_ι])
   have hkb : k ≫ S.goodBlowupToBase = h := by

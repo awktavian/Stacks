@@ -171,22 +171,22 @@ theorem exists_isFiniteType_comap_eq {ι : Type*} [Finite ι] {V : ι → Scheme
     rw [hcompat i j]
     exact inf_le_left
   have hcov : ∀ i, ∃ σ : Finset (V i).affineOpens,
-      ⨆ w : σ, ((w.1 : (V i).affineOpens) : (V i).Opens) = ⊤ := fun i => by
+      ⨆ w : σ, ((w.val : (V i).affineOpens) : (V i).Opens) = ⊤ := fun i => by
     obtain ⟨σ, hσ⟩ := (TopologicalSpace.IsOpenCover.mk
       (iSup_affineOpens_eq_top (V i))).exists_finite_of_compactSpace
     exact ⟨σ, hσ.iSup_eq_top⟩
   choose σ hσ using hcov
   let W' : (i : ι) → σ i → X.affineOpens := fun i w =>
-    ⟨A i ''ᵁ (w.1 : (V i).affineOpens), w.1.2.image_of_isOpenImmersion _⟩
+    ⟨A i ''ᵁ (w.val : (V i).affineOpens), w.val.property.image_of_isOpenImmersion _⟩
   have hKfg : ∀ i (w : σ i), (K.ideal (W' i w)).FG := by
     intro i w
-    have h2 : K.ideal (W' i w) = ((I i).ideal w.1).map
-        ((A i).appIso (w.1 : (V i).affineOpens)).inv.hom := by
-      rw [← hK i, ideal_comap_of_isOpenImmersion K (A i) w.1, Ideal.map_comap_of_surjective]
+    have h2 : K.ideal (W' i w) = ((I i).ideal w.val).map
+        ((A i).appIso (w.val : (V i).affineOpens)).inv.hom := by
+      rw [← hK i, ideal_comap_of_isOpenImmersion K (A i) w.val, Ideal.map_comap_of_surjective]
       exact (ConcreteCategory.bijective_of_isIso
-        ((A i).appIso (w.1 : (V i).affineOpens)).inv).2
+        ((A i).appIso (w.val : (V i).affineOpens)).inv).2
     rw [h2]
-    exact (hI i w.1).map _
+    exact (hI i w.val).map _
   have hcap : ∀ i (w : σ i), ∃ J : X.IdealSheafData, J.IsFiniteType ∧ J ≤ K ∧
       K.ideal (W' i w) ≤ J.ideal (W' i w) := by
     intro i w
@@ -202,7 +202,7 @@ theorem exists_isFiniteType_comap_eq {ι : Type*} [Finite ι] {V : ι → Scheme
   intro i
   refine le_antisymm ((comap_mono (A i) hJK).trans (hK i).le) ?_
   rw [← hK i]
-  refine le_of_iSup_eq_top (fun w : σ i => w.1) (hσ i) fun w => ?_
+  refine le_of_iSup_eq_top (fun w : σ i => w.val) (hσ i) fun w => ?_
   rw [ideal_comap_of_isOpenImmersion, ideal_comap_of_isOpenImmersion]
   refine Ideal.comap_mono ((hJfW i w).trans ?_)
   exact (le_iSup (fun p : (Σ i, σ i) => Jf p.1 p.2) ⟨i, w⟩) (W' i w)
@@ -269,7 +269,7 @@ theorem inverseImage_presheaf_of_isIso (P : MorphismProperty Scheme.{u}) [P.Resp
     (hP : ∀ X : Scheme.{u}, P (𝟙 X)) {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : F ⟶ G)
     [IsIso f] : (P.inverseImage (BigFppfOver.toScheme B S hS)).presheaf f :=
   presheaf_of_isIso B S hS (MorphismProperty.RespectsIso.inverseImage _ _) (fun V => by
-    show P ((BigFppfOver.toScheme B S hS).map (𝟙 V))
+    change P ((BigFppfOver.toScheme B S hS).map (𝟙 V))
     rw [(BigFppfOver.toScheme B S hS).map_id]
     exact hP _) f
 
@@ -286,9 +286,9 @@ theorem preimage_eq_range_yoneda_map_of_le {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ T
     rw [← range_yoneda_snd_eq_preimage B S hS φ r] at hgU
     obtain ⟨h, rfl⟩ := hgU
     have hw := congrArg (fun m => m.app A h) (r.isPullback φ).w
-    simp only [FunctorToTypes.comp] at hw
+    simp only [NatTrans.comp_app_apply] at hw
     have hhC : h ∈ ((T.preimage U.ι).preimage (r.fst φ)).obj A := by
-      show (U.ι.app A ((r.fst φ).app A h)) ∈ T.obj A
+      change (U.ι.app A ((r.fst φ).app A h)) ∈ T.obj A
       rw [hw]
       exact hg
     rw [← range_yoneda_snd_eq_preimage B S hS (r.fst φ) c] at hhC
@@ -301,8 +301,8 @@ theorem preimage_eq_range_yoneda_map_of_le {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ T
       exact ⟨k, rfl⟩
     have hw := congrArg (fun m => m.app A ((k : A.unop ⟶ c.pullback (r.fst φ)) ≫
       c.snd (r.fst φ))) (r.isPullback φ).w
-    simp only [FunctorToTypes.comp] at hw
-    show (φ.app A ((yoneda.map (c.snd (r.fst φ) ≫ r.snd φ)).app A k)) ∈ T.obj A
+    simp only [NatTrans.comp_app_apply] at hw
+    change (φ.app A ((yoneda.map (c.snd (r.fst φ) ≫ r.snd φ)).app A k)) ∈ T.obj A
     have hk' : U.ι.app A ((r.fst φ).app A ((k : A.unop ⟶ c.pullback (r.fst φ)) ≫
         c.snd (r.fst φ))) ∈ T.obj A := hk
     rw [hw] at hk'
@@ -397,11 +397,11 @@ theorem exists_closedSubspace_of_isFiniteType {Y : (BigFppfOver B S hS)ᵒᵖ �
       refine subschemePoints_injective B S hS (isImmersion_arrow_mk _) hZimm ?_
       rw [subschemePoints_mk_eq_range, range_yoneda_snd_eq_preimage B S hS e.inv hT'c.2.rep,
         hT'φ]
-    show ((F.map (hT'c.2.rep.snd e.inv)).ker.ideal A').FG
+    change ((F.map (hT'c.2.rep.snd e.inv)).ker.ideal A').FG
     rw [(Scheme.Hom.ker_eq_of_mk_eq hmk).trans J.ker_subschemeι]
     exact hJ A'
   · have h : (T' ⊓ U i).preimage e.inv = (T i).preimage e.inv := by
-      show T'.preimage e.inv ⊓ (U i).preimage e.inv = _
+      change T'.preimage e.inv ⊓ (U i).preimage e.inv = _
       rw [hT'φ, hUpts, hTpts, ← subschemePoints_inf]
       congr 1
       rw [← hJI i]

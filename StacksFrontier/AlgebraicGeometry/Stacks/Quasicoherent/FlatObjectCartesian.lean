@@ -149,7 +149,7 @@ noncomputable def chartIso :
 instance isHomLift_chartIso_hom :
     𝒳.val.val.p.IsHomLift (𝟙 (𝒳.val.val.p.obj y)) (chartIso B S hS 𝒳 y).hom :=
   (Functor.TwoYoneda.liftBasedEvaluationIso 𝒳.val.val.p 𝒳.val.isFiberedInGroupoids _
-    (Functor.Fiber.mk (a := y) rfl)).hom.2
+    (Functor.Fiber.mk (a := y) rfl)).hom.property
 
 /-- The objects of the 2-fibre product `Y' ×_{y', 𝒳} (Sch/Y)` of the charts named by `y'` and
 by `y`. -/

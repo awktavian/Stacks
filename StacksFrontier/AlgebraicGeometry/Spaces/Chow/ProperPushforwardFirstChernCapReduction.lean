@@ -159,8 +159,8 @@ attribute [local instance] Classical.propDecidable
 private theorem zsmul_cycle_coe_apply (D : BaseSpaceDimensionSituation.{u})
     {Z : (BigFppfOver D.site D.base D.base_mem)ᵒᵖ ⥤ Type u} (s : Z ⟶ D.space) (k : ℤ)
     (c : CycleGroup D s k) (d : ℤ)
-    (T : IntegralClosedSubspace D.site D.base D.base_mem Z) : (d • c).1 T = d * c.1 T := by
-  change d • c.1 T = d * c.1 T
+    (T : IntegralClosedSubspace D.site D.base D.base_mem Z) : (d • c).val T = d * c.val T := by
+  change d • c.val T = d * c.val T
   rw [zsmul_eq_mul, Int.cast_id]
 
 section Reduction
@@ -256,7 +256,7 @@ theorem properPushforward_firstChernComponentCycle_of_firstChernCapCycleMap
             (D.isDecentSpace_of_isGood sY hY) p W) := by
   by_cases hW : deltaDimension D sX W = k + 1
   · refine Subtype.ext (funext fun T => ?_)
-    have hc := congrArg (fun c : CycleGroup D sY k => c.1 T)
+    have hc := congrArg (fun c : CycleGroup D sY k => c.val T)
       (hgen (integralCycle D sX (k + 1) W hW))
     rw [properPushforward_firstChernCapCoeff D hX hY hpB hp k chernX _ T,
       firstChernCapCoeff_properPushforward D hX hY hpB hp k chernY _ T,

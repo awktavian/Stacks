@@ -43,8 +43,6 @@ All names are in the namespace `CochainComplex.KFlatMonoidal`.
 
 @[expose] public section
 
-set_option backward.isDefEq.respectTransparency false
-
 open CategoryTheory CategoryTheory.MonoidalCategory CategoryTheory.Limits
 
 universe v u
@@ -64,7 +62,6 @@ theorem acyclic_iff_exactAt (K : CochainComplex A ℤ) :
 variable [MonoidalCategory A] [(curriedTensor A).Additive]
   [∀ (X₁ : A), ((curriedTensor A).obj X₁).Additive]
   [∀ (X₁ X₂ : GradedObject ℤ A), X₁.HasTensor X₂]
-  [∀ (X₁ : A), PreservesColimit (Functor.empty.{0} A) ((curriedTensor A).obj X₁)]
   [∀ (X₂ : A), PreservesColimit (Functor.empty.{0} A) ((curriedTensor A).flip.obj X₂)]
   [∀ (X₁ X₂ X₃ : GradedObject ℤ A), X₁.HasGoodTensor₁₂Tensor X₂ X₃]
   [∀ (X₁ X₂ X₃ : GradedObject ℤ A), X₁.HasGoodTensorTensor₂₃ X₂ X₃]

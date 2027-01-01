@@ -130,7 +130,7 @@ variable {R : Type u} [CommRing R] {d : ℕ} (f : Fin (d + 1) → R)
 `c`-element subsets of `Fin c`, and the only one of those is the full set of indices. -/
 theorem eq_topIndex (s : {s : Finset (Fin (d + 1)) // s.card = d + 1}) :
     s = ⟨Finset.univ, Finset.card_fin _⟩ :=
-  Subtype.ext (Finset.eq_univ_of_card _ (by simpa using s.2))
+  Subtype.ext (Finset.eq_univ_of_card _ (by simpa using s.property))
 
 /-- The differential `Cech.cechD f M d` is the last nonzero differential of the extended
 alternating Čech complex, the one landing in the top degree `c = d + 1`. -/
@@ -141,7 +141,7 @@ theorem cechComplex_d_last :
 /-- The fraction `m/(f₁⋯f_c)`, as an element of the top term `M_{f₁⋯f_c}` of the extended
 alternating Čech complex of `M`. -/
 noncomputable def topFraction : M →ₗ[R] cechTerm f M (d + 1) :=
-  (DirectSum.lof R {s : Finset (Fin (d + 1)) // s.card = d + 1} (fun s => cechMod f M s.1)
+  (DirectSum.lof R {s : Finset (Fin (d + 1)) // s.card = d + 1} (fun s => cechMod f M s.val)
       ⟨Finset.univ, Finset.card_fin _⟩).comp
     ((LocalizedModule.divBy
           (⟨∏ i, f i, Submonoid.mem_powers _⟩ : cechSub f Finset.univ)).comp
@@ -151,7 +151,7 @@ noncomputable def topFraction : M →ₗ[R] cechTerm f M (d + 1) :=
 equations, placed in the unique summand of the top Čech term. -/
 theorem topFraction_apply (m : M) :
     topFraction f M m =
-      DirectSum.lof R {s : Finset (Fin (d + 1)) // s.card = d + 1} (fun s => cechMod f M s.1)
+      DirectSum.lof R {s : Finset (Fin (d + 1)) // s.card = d + 1} (fun s => cechMod f M s.val)
         ⟨Finset.univ, Finset.card_fin _⟩
         (LocalizedModule.mk m ⟨∏ i, f i, Submonoid.mem_powers _⟩) := by
   have hdiv : (LocalizedModule.divBy
@@ -198,7 +198,7 @@ theorem lof_cechι_erase (i : Fin (d + 1)) (m : M)
     (hcard : (insert i ((Finset.univ : Finset (Fin (d + 1))).erase i)).card = d + 1)
     (hsub : (Finset.univ : Finset (Fin (d + 1))).erase i ⊆
       insert i ((Finset.univ : Finset (Fin (d + 1))).erase i)) :
-    DirectSum.lof R {s : Finset (Fin (d + 1)) // s.card = d + 1} (fun s => cechMod f M s.1)
+    DirectSum.lof R {s : Finset (Fin (d + 1)) // s.card = d + 1} (fun s => cechMod f M s.val)
         ⟨insert i ((Finset.univ : Finset (Fin (d + 1))).erase i), hcard⟩
         (cechι f M hsub
           (LocalizedModule.mk m
@@ -225,7 +225,7 @@ theorem topFraction_smul_mem_range (i : Fin (d + 1)) (m : M) :
     rw [cechSign, ← pow_add]
     exact Even.neg_one_pow ⟨_, rfl⟩
   refine ⟨cechSign ((Finset.univ : Finset (Fin (d + 1))).erase i) i •
-    DirectSum.lof R {s : Finset (Fin (d + 1)) // s.card = d} (fun s => cechMod f M s.1)
+    DirectSum.lof R {s : Finset (Fin (d + 1)) // s.card = d} (fun s => cechMod f M s.val)
       ⟨(Finset.univ : Finset (Fin (d + 1))).erase i, hcard⟩
       (LocalizedModule.mk m
         ⟨∏ j ∈ (Finset.univ : Finset (Fin (d + 1))).erase i, f j, Submonoid.mem_powers _⟩), ?_⟩
@@ -234,7 +234,7 @@ theorem topFraction_smul_mem_range (i : Fin (d + 1)) (m : M) :
   · exact lof_cechι_erase f M i m _ _
   · intro b _ hb
     refine absurd (Subtype.ext ?_) hb
-    simpa using Finset.mem_compl.mp b.2
+    simpa using Finset.mem_compl.mp b.property
 
 /-- The class of the fraction `m/(f₁⋯f_c)` in the cokernel of the last Čech differential depends
 only on `m` modulo `(f₁,…,f_c)M`.  This is the affine form of step 4 of Tag 0G7Q. -/
@@ -277,7 +277,7 @@ theorem supportedFraction_mk (s : M) :
     supportedFraction f M (Submodule.Quotient.mk s) =
       Submodule.Quotient.mk
         (DirectSum.lof R {t : Finset (Fin (d + 1)) // t.card = d + 1}
-          (fun t => cechMod f M t.1) ⟨Finset.univ, Finset.card_fin _⟩
+          (fun t => cechMod f M t.val) ⟨Finset.univ, Finset.card_fin _⟩
           (LocalizedModule.mk s ⟨∏ i, f i, Submonoid.mem_powers _⟩)) := by
   rw [← topFraction_apply]
   rfl

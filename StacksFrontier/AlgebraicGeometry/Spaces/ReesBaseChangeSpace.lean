@@ -74,8 +74,8 @@ theorem isAffineHom_reesBaseChangeProjection :
 /-- **The projection `X_B ⟶ h_{Spec A[Jt]}` is proper when `f` is.** -/
 theorem isProper_reesBaseChangeStructure (hf : IsProper B S hS f.hom) :
     IsProper B S hS (reesBaseChangeStructure B S hS T J hJ f).hom :=
-  isProper_of_isPullback B S hS (reesBaseChange B S hS T J hJ f).2 X.2
-    (schemeSpace (reesSpectrumOver B S hS T J hJ)).2 (schemeSpace T).2
+  isProper_of_isPullback B S hS (reesBaseChange B S hS T J hJ f).property X.property
+    (schemeSpace (reesSpectrumOver B S hS T J hJ)).property (schemeSpace T).property
     (isPullback_reesBaseChange B S hS T J hJ f) hf
 
 end AlgebraicGeometry.Space

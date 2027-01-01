@@ -43,6 +43,9 @@ of the global section attached to the *restricted* element.
   the comparison written out, supplied to `unit_tail_eq` as its own equation.
 * `Stacks.AlgebraicGeometry.ChartTransRelativeProj.pushNested_eq`: that regrouping at the nested
   twist comparison, which is an instance of it and nothing more.
+* `Stacks.AlgebraicGeometry.ChartTransRelativeProj.pushforward_map_unit_comp_val_app_map`: the
+  leading factor of the regrouped comparison on a restricted global section, with the schemes,
+  the modules and the restriction maps all variables.
 * `Stacks.AlgebraicGeometry.ChartTransRelativeProj.pushNested_degreeSection` and
   `cmpNested_resTop_degreeSection`: **the section computation.** Over *every* open of the
   relative Proj,
@@ -109,10 +112,9 @@ open Stacks.AlgebraicGeometry.RelativeProj
 
 namespace Stacks.AlgebraicGeometry.ChartTransRelativeProj
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
+attribute [local implicit_reducible] AlgebraicGeometry.Proj
 attribute [local implicit_reducible]
   Stacks.SheafOfModules.TensorSheafification.structureSheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 universe u w
 
@@ -274,6 +276,41 @@ public theorem unit_tail_eq {X Y Z : Scheme.{u}} (p : X ⟶ Y) [IsOpenImmersion 
   rw [← Category.assoc ((Scheme.Modules.pushforwardComp p g).hom.app R),
     pushforwardTail_naturality p g htr, ← Category.assoc, ← Functor.map_comp, hηε]
 
+/-- **The unit of the pullback adjunction followed by the direct image of a morphism, on a
+restricted global section, at the level of variables.** If a morphism `e` out of the inverse image
+along `p` carries the pulled-back global section of `s` to `t`, then the unit followed by the
+direct image of `e`, pushed forward along `q`, carries the restriction of `s` to the restriction
+of `t`. The two inclusions of opens are free arguments.
+
+The two restriction maps are also variables, `r` and `r'`, identified with the restriction maps of
+the modules by `hr` and `hr'`. That is the point of the lemma:
+`Stacks.AlgebraicGeometry.ChartTransRelativeProj.pushNested_lead_degreeSection` spells its
+restriction maps as those of the twisting sheaves over the structure sheaf of the projective
+spectrum, while a module on the scheme `Proj` has them over its `ringCatSheaf`. Identified on a
+concrete section, the two spellings make the kernel evaluate the section (it exceeds its
+deterministic timeout); identified by `hr` and `hr'` on a variable section, they cost nothing. -/
+public theorem pushforward_map_unit_comp_val_app_map {X Y Z : Scheme.{u}} (p : X ⟶ Y)
+    (q : Y ⟶ Z) (M : Y.Modules) {N : X.Modules} (e : (Scheme.Modules.pullback p).obj M ⟶ N)
+    (s : M.val.obj (op ⊤)) {t : N.val.obj (op ⊤)}
+    (hst : e.val.app (op ⊤) (pullbackSection p M s) = t) (V : Z.Opens)
+    (a : (q ⁻¹ᵁ V : Y.Opens) ⟶ ⊤) (b : (p ⁻¹ᵁ (q ⁻¹ᵁ V) : X.Opens) ⟶ ⊤)
+    (r : M.val.obj (op ⊤) → M.val.obj (op (q ⁻¹ᵁ V))) (hr : ∀ x, r x = M.val.map a.op x)
+    (r' : N.val.obj (op ⊤) → N.val.obj (op (p ⁻¹ᵁ (q ⁻¹ᵁ V))))
+    (hr' : ∀ y, r' y = N.val.map b.op y) :
+    ((Scheme.Modules.pushforward q).map
+        ((Scheme.Modules.pullbackPushforwardAdjunction p).unit.app M ≫
+          (Scheme.Modules.pushforward p).map e)).val.app (op V) (r s) = r' t := by
+  rw [hr, hr']
+  refine Eq.trans (pushforward_map_val_app q _ V _) ?_
+  refine Eq.trans (comp_app_of _ _ (q ⁻¹ᵁ V)
+    (PresheafOfModules.naturality_apply
+      ((Scheme.Modules.pullbackPushforwardAdjunction p).unit.app M).val a.op s)) ?_
+  refine Eq.trans (PresheafOfModules.naturality_apply
+    ((Scheme.Modules.pushforward p).map e).val a.op _) ?_
+  refine Eq.trans (congrArg (((Scheme.Modules.pushforward p).obj N).val.map a.op) hst) ?_
+  obtain rfl : b = (Opens.map p.base).map a := Subsingleton.elim _ _
+  rfl
+
 /-- The restriction of a global section of a twist to an open, as a function of the open. Both
 sides of every statement below are of this form. -/
 public abbrev resTop {R : Type u} {σ : Type w} [CommRing R] [SetLike σ R] [AddSubgroupClass σ R]
@@ -299,7 +336,7 @@ public theorem projInclusionTwistMap_degreeSection (k : ℕ) (c : (A.grading U) 
     (ProjInclusionTwist.projInclusionTwistMap A W U h hW hU (k : ℤ)).val.app (op ⊤)
         (pullbackSection (projInclusionMap A W U h hW hU)
           (twistingSheaf (A.grading U) (k : ℤ)) (degreeSection (A.grading U) k c)) =
-      degreeSection (A.grading W) k ⟨A.res h c, (A.res h).map_mem c.2⟩ :=
+      degreeSection (A.grading W) k ⟨A.res h c, (A.res h).map_mem c.property⟩ :=
   (val_app_congr
       ((ProjInclusionTwist.projInclusionTwistMap_eq A W U h hW hU (k : ℤ)).trans
         (ProjInclusionTwist.comp₃_comp _ _ _ _).symm) _ _).trans
@@ -370,7 +407,9 @@ public theorem pushNested_eq (n : ℤ) :
 /-- The leading factor of the regrouped comparison, on the direct image of a homogeneous global
 section: the unit of the pullback adjunction carries the restricted global section to the
 restriction of the pulled-back global section, by naturality, and Tag 01NO's named morphism then
-lands on the global section attached to the restricted element. -/
+lands on the global section attached to the restricted element. It is
+`Stacks.AlgebraicGeometry.ChartTransRelativeProj.pushforward_map_unit_comp_val_app_map` at the
+twists, with the restriction maps passed as functions. -/
 public theorem pushNested_lead_degreeSection (k : ℕ) (c : (A.grading U) k)
     (V : (relativeProj A).scheme.Opens) :
     ((Scheme.Modules.pushforward ((relativeProj A).chart U hU)).map
@@ -385,25 +424,18 @@ public theorem pushNested_lead_degreeSection (k : ℕ) (c : (A.grading U) k)
       (twistingSheaf (A.grading W) (k : ℤ)).val.map
           (homOfLE (le_top : projInclusionMap A W U h hW hU ⁻¹ᵁ
             ((relativeProj A).chart U hU ⁻¹ᵁ V) ≤ ⊤)).op
-        (degreeSection (A.grading W) k ⟨A.res h c, (A.res h).map_mem c.2⟩) := by
-  refine Eq.trans (pushforward_map_val_app ((relativeProj A).chart U hU) _ V _) ?_
-  refine Eq.trans (comp_app_of _ _ ((relativeProj A).chart U hU ⁻¹ᵁ V) rfl) ?_
-  refine Eq.trans (congrArg
-      (((Scheme.Modules.pushforward (projInclusionMap A W U h hW hU)).map
-        (ProjInclusionTwist.projInclusionTwistIso A W U h hW hU (k : ℤ)).hom).val.app
-          (op ((relativeProj A).chart U hU ⁻¹ᵁ V)))
-      (PresheafOfModules.naturality_apply
-        ((Scheme.Modules.pullbackPushforwardAdjunction
-            (projInclusionMap A W U h hW hU)).unit.app
-          (twistingSheaf (A.grading U) (k : ℤ))).val
-        (homOfLE (le_top : (relativeProj A).chart U hU ⁻¹ᵁ V ≤ ⊤)).op
-        (degreeSection (A.grading U) k c))) ?_
-  refine Eq.trans (pushforward_map_val_app (projInclusionMap A W U h hW hU) _ _ _) ?_
-  refine Eq.trans (PresheafOfModules.naturality_apply
-    (ProjInclusionTwist.projInclusionTwistIso A W U h hW hU (k : ℤ)).hom.val _ _) ?_
-  refine Eq.trans (congrArg ((twistingSheaf (A.grading W) (k : ℤ)).val.map _)
-    (projInclusionTwistMap_degreeSection A W U h hW hU k c)) ?_
-  exact map_eq_map _ _ _ _
+        (degreeSection (A.grading W) k ⟨A.res h c, (A.res h).map_mem c.property⟩) :=
+  pushforward_map_unit_comp_val_app_map (projInclusionMap A W U h hW hU)
+    ((relativeProj A).chart U hU) (twistingSheaf (A.grading U) (k : ℤ))
+    (ProjInclusionTwist.projInclusionTwistIso A W U h hW hU (k : ℤ)).hom
+    (degreeSection (A.grading U) k c)
+    ((val_app_congr (ProjInclusionTwist.projInclusionTwistIso_hom A W U h hW hU (k : ℤ)) _ _).trans
+      (projInclusionTwistMap_degreeSection A W U h hW hU k c))
+    V (homOfLE le_top) (homOfLE le_top)
+    (resTop (A.grading U) (k : ℤ) ((relativeProj A).chart U hU ⁻¹ᵁ V)) (fun _ => rfl)
+    (fun y => (twistingSheaf (A.grading W) (k : ℤ)).val.map
+      (homOfLE (le_top : projInclusionMap A W U h hW hU ⁻¹ᵁ
+        ((relativeProj A).chart U hU ⁻¹ᵁ V) ≤ ⊤)).op y) (fun _ => rfl)
 
 /-- **The nested comparison on the direct image of a homogeneous global section.** For affine opens
 `W ⊆ U` of the base, a degree `k` and a homogeneous element `c` of degree `k` of the graded ring of
@@ -419,7 +451,7 @@ public theorem pushNested_degreeSection (k : ℕ) (c : (A.grading U) k)
         (resTop (A.grading U) (k : ℤ) ((relativeProj A).chart U hU ⁻¹ᵁ V)
           (degreeSection (A.grading U) k c)) =
       resTop (A.grading W) (k : ℤ) ((relativeProj A).chart W hW ⁻¹ᵁ V)
-        (degreeSection (A.grading W) k ⟨A.res h c, (A.res h).map_mem c.2⟩) := by
+        (degreeSection (A.grading W) k ⟨A.res h c, (A.res h).map_mem c.property⟩) := by
   refine Eq.trans (val_app_congr (pushNested_eq A W U h hW hU (k : ℤ)) _ _) ?_
   refine Eq.trans (comp_app_of _ _ V
     (pushNested_lead_degreeSection A W U h hW hU k c V)) ?_
@@ -445,7 +477,7 @@ public theorem cmpNested_resTop_degreeSection (k : ℕ) (c : (A.grading U) k)
         (resTop (A.grading U) (k : ℤ) ((relativeProj A).chart U hU ⁻¹ᵁ V)
           (degreeSection (A.grading U) k c)) =
       resTop (A.grading W) (k : ℤ) ((relativeProj A).chart W hW ⁻¹ᵁ V)
-        (degreeSection (A.grading W) k ⟨A.res h c, (A.res h).map_mem c.2⟩) :=
+        (degreeSection (A.grading W) k ⟨A.res h c, (A.res h).map_mem c.property⟩) :=
   (cmpNested_app A W U h hW hU (k : ℤ) V hV _).trans
     (pushNested_degreeSection A W U h hW hU k c V)
 

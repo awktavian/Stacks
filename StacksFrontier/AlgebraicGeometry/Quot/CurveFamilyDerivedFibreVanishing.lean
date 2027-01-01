@@ -46,6 +46,12 @@ No declaration here carries a `stacks` attribute: these are steps of the proof o
 The derived categories are those of the standard model, fixed by `letI` inside the statements.
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteColimits_representedAffineAssociated
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_representedAffineAssociated
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -77,11 +83,6 @@ theorem isZero_homology_fibreComplex_comp_ringEquiv {A A' K : Type u} [CommRing 
 end StacksDraft.Perfect
 
 namespace AlgebraicGeometry
-
-attribute [local instance 5000] SheafOfModules.instAbelian
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 /-! ### The residue field point of an affine object at a prime -/
 
@@ -138,7 +139,7 @@ theorem primeResidueRingEquiv_comp :
         CommRingCat.ofHom (algebraMap _ p.ResidueField) := by
     have hrw := Scheme.Spec.map_residueFieldIso_inv_eq_fromSpecResidueField
       Γ((BigFppfOver.toScheme B S hS).obj U, ⊤) (primeSpecPoint B S hS U p)
-    show ((Spec Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)).fromSpecResidueField
+    change ((Spec Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)).fromSpecResidueField
       (primeSpecPoint B S hS U p) ≫
       ((BigFppfOver.toScheme B S hS).obj U).isoSpec.inv).appTop ≫
       (Scheme.ΓSpecIso _ ≪≫
@@ -162,8 +163,9 @@ namespace CurveFamily
 
 /-- The object of the big fppf site underlying an étale chart of the base of a family. -/
 abbrev chartObject (X : CurveFamily B hZ)
-    (V : Space.SmallEtale B integerBase hZ (schemeSpace X.base).1) : BigFppfOver B integerBase hZ :=
-  (Space.SmallEtale.toOver B integerBase hZ (schemeSpace X.base).1).obj V
+    (V : Space.SmallEtale B integerBase hZ
+        (schemeSpace X.base).obj) : BigFppfOver B integerBase hZ :=
+  (Space.SmallEtale.toOver B integerBase hZ (schemeSpace X.base).obj).obj V
 
 /-- **The derived fibres of the perfect summand of `Rf_*𝒪_X` vanish above degree one.** Let
 `X` be a family of curves for which the base change map of Stacks 0CTM, part (1), at `𝒪_X` is an
@@ -173,35 +175,37 @@ isomorphism, `V` an étale chart of the base with affine scheme `Spec A`, on whi
 `Spec κ(𝔭) ⟶ V`. -/
 theorem isZero_homology_derivedExtension_primeResidueMap_of_splitting {X : CurveFamily B hZ}
     (hbc : X.HasDerivedStructureSheafBaseChange)
-    (V : Space.SmallEtale B integerBase hZ (schemeSpace X.base).1)
+    (V : Space.SmallEtale B integerBase hZ (schemeSpace X.base).obj)
     [IsAffine ((BigFppfOver.toScheme B integerBase hZ).obj
       (X.chartObject V))]
     (P : CochainComplex (Space.Modules.{u, u} B integerBase hZ
-      (Space.chartSpace B integerBase hZ (schemeSpace X.base) V).1
-      (Space.chartSpace B integerBase hZ (schemeSpace X.base) V).2) ℤ)
+      (Space.chartSpace B integerBase hZ (schemeSpace X.base) V).obj
+      (Space.chartSpace B integerBase hZ (schemeSpace X.base) V).property) ℤ)
     (e :
       letI := HasDerivedCategory.standard
-        (Space.Modules.{u, u} B integerBase hZ X.total.1 X.total.2)
+        (Space.Modules.{u, u} B integerBase hZ X.total.obj X.total.property)
       letI := HasDerivedCategory.standard
-        (Space.Modules.{u, u} B integerBase hZ (schemeSpace X.base).1 (schemeSpace X.base).2)
+        (Space.Modules.{u, u} B integerBase hZ (schemeSpace X.base).obj
+            (schemeSpace X.base).property)
       letI := HasDerivedCategory.standard
         (Space.Modules.{u, u} B integerBase hZ
-          (Space.chartSpace B integerBase hZ (schemeSpace X.base) V).1
-          (Space.chartSpace B integerBase hZ (schemeSpace X.base) V).2)
+          (Space.chartSpace B integerBase hZ (schemeSpace X.base) V).obj
+          (Space.chartSpace B integerBase hZ (schemeSpace X.base) V).property)
       (Space.etaleModulePullback.{u, u} B integerBase hZ
           (Space.chartToSpace B integerBase hZ (schemeSpace X.base) V)
           (Space.isEtale_chartToSpace B integerBase hZ (schemeSpace X.base)
               V)).mapDerivedCategory.obj
           ((Space.smallEtaleDerivedModulePushforward B integerBase hZ X.toBase).obj
             ((DerivedCategory.singleFunctor
-              (Space.Modules.{u, u} B integerBase hZ X.total.1 X.total.2) 0).obj
+              (Space.Modules.{u, u} B integerBase hZ X.total.obj X.total.property) 0).obj
               (Space.structureSheafModule B integerBase hZ X.total))) ≅
         (Space.etaleModulePullback.{u, u} B integerBase hZ
           (Space.chartToSpace B integerBase hZ (schemeSpace X.base) V)
           (Space.isEtale_chartToSpace B integerBase hZ (schemeSpace X.base)
               V)).mapDerivedCategory.obj
           ((DerivedCategory.singleFunctor
-            (Space.Modules.{u, u} B integerBase hZ (schemeSpace X.base).1 (schemeSpace X.base).2)
+            (Space.Modules.{u, u} B integerBase hZ (schemeSpace X.base).obj
+                (schemeSpace X.base).property)
               0).obj (Space.structureSheafModule B integerBase hZ (schemeSpace X.base))) ⊞
           DerivedCategory.Q.obj P)
     (M :
@@ -214,8 +218,8 @@ theorem isZero_homology_derivedExtension_primeResidueMap_of_splitting {X : Curve
         hZ).obj (X.chartObject V), ⊤))
       letI := HasDerivedCategory.standard
         (Space.Modules.{u, u} B integerBase hZ
-          (Space.chartSpace B integerBase hZ (schemeSpace X.base) V).1
-          (Space.chartSpace B integerBase hZ (schemeSpace X.base) V).2)
+          (Space.chartSpace B integerBase hZ (schemeSpace X.base) V).obj
+          (Space.chartSpace B integerBase hZ (schemeSpace X.base) V).property)
       letI := HasDerivedCategory.standard
         (Space.Modules.{u, u} B integerBase hZ (yoneda.obj (X.chartObject V))
           (isAlgebraicSpace_yoneda B integerBase hZ (X.chartObject V)))
@@ -243,24 +247,24 @@ theorem isZero_homology_derivedExtension_primeResidueMap_of_splitting {X : Curve
   let := HasDerivedCategory.standard
     (SheafOfModules.{u} (Space.ringedToposStructureRingSheaf B integerBase hZ X.total))
   let := HasDerivedCategory.standard
-    (Space.Modules.{u, u} B integerBase hZ (X.total).1 (X.total).2)
+    (Space.Modules.{u, u} B integerBase hZ (X.total).obj (X.total).property)
   let := HasDerivedCategory.standard
     (SheafOfModules.{u} (Space.ringedToposStructureRingSheaf B integerBase hZ (schemeSpace X.base)))
   let := HasDerivedCategory.standard
-    (Space.Modules.{u, u} B integerBase hZ (schemeSpace X.base).1 (schemeSpace X.base).2)
+    (Space.Modules.{u, u} B integerBase hZ (schemeSpace X.base).obj (schemeSpace X.base).property)
   let := HasDerivedCategory.standard
     (SheafOfModules.{u} (Space.ringedToposStructureRingSheaf B integerBase hZ (Space.chartSpace B
         integerBase hZ (schemeSpace X.base) V)))
   let := HasDerivedCategory.standard
     (Space.Modules.{u, u} B integerBase hZ (Space.chartSpace B integerBase hZ (schemeSpace X.base)
-        V).1 (Space.chartSpace B integerBase hZ (schemeSpace X.base) V).2)
+        V).obj (Space.chartSpace B integerBase hZ (schemeSpace X.base) V).property)
   let := HasDerivedCategory.standard
     (SheafOfModules.{u} (Space.ringedToposStructureRingSheaf B integerBase hZ
       (schemeSpace (X.chartObject V) : AlgebraicSpaces B integerBase hZ)))
   let := HasDerivedCategory.standard
     (Space.Modules.{u, u} B integerBase hZ
-      ((schemeSpace (X.chartObject V) : AlgebraicSpaces B integerBase hZ)).1
-      ((schemeSpace (X.chartObject V) : AlgebraicSpaces B integerBase hZ)).2)
+      ((schemeSpace (X.chartObject V) : AlgebraicSpaces B integerBase hZ)).obj
+      ((schemeSpace (X.chartObject V) : AlgebraicSpaces B integerBase hZ)).property)
   let := HasDerivedCategory.standard
     (SheafOfModules.{u} (Space.ringedToposStructureRingSheaf B integerBase hZ
       (schemeSpace (Space.primeResidueObject B integerBase hZ (X.chartObject V) p) :
@@ -268,9 +272,9 @@ theorem isZero_homology_derivedExtension_primeResidueMap_of_splitting {X : Curve
   let := HasDerivedCategory.standard
     (Space.Modules.{u, u} B integerBase hZ
       ((schemeSpace (Space.primeResidueObject B integerBase hZ (X.chartObject V) p) :
-        AlgebraicSpaces B integerBase hZ)).1
+        AlgebraicSpaces B integerBase hZ)).obj
       ((schemeSpace (Space.primeResidueObject B integerBase hZ (X.chartObject V) p) :
-        AlgebraicSpaces B integerBase hZ)).2)
+        AlgebraicSpaces B integerBase hZ)).property)
   let := HasDerivedCategory.standard
     (Space.Modules.{u, u} B integerBase hZ (yoneda.obj (X.chartObject V))
       (isAlgebraicSpace_yoneda B integerBase hZ (X.chartObject V)))
@@ -283,7 +287,8 @@ theorem isZero_homology_derivedExtension_primeResidueMap_of_splitting {X : Curve
   let jV : (X.chartObject V) ⟶ X.base := yoneda.preimage V.obj.hom
   let h : (Space.primeResidueObject B integerBase hZ (X.chartObject V) p) ⟶ X.base := g ≫ jV
   let := HasDerivedCategory.standard
-    (Space.Modules.{u, u} B integerBase hZ (X.baseChange h).total.1 (X.baseChange h).total.2)
+    (Space.Modules.{u, u} B integerBase hZ (X.baseChange h).total.obj
+        (X.baseChange h).total.property)
   let := HasDerivedCategory.standard
     (SheafOfModules.{u} (Space.ringedToposStructureRingSheaf B integerBase hZ (X.baseChange
         h).total))
@@ -291,8 +296,8 @@ theorem isZero_homology_derivedExtension_primeResidueMap_of_splitting {X : Curve
     (SheafOfModules.{u} (Space.ringedToposStructureRingSheaf B integerBase hZ (schemeSpace
         (X.baseChange h).base)))
   let := HasDerivedCategory.standard
-    (Space.Modules.{u, u} B integerBase hZ (schemeSpace (X.baseChange h).base).1 (schemeSpace
-        (X.baseChange h).base).2)
+    (Space.Modules.{u, u} B integerBase hZ (schemeSpace (X.baseChange h).base).obj (schemeSpace
+        (X.baseChange h).base).property)
   have : Subsingleton ((BigFppfOver.toScheme B integerBase hZ).obj (X.baseChange h).base) :=
     inferInstanceAs (Subsingleton (Spec ((Space.primeSpecOver B integerBase hZ
       (X.chartObject V)).left.residueField (Space.primeSpecPoint B integerBase hZ
@@ -314,14 +319,14 @@ theorem isZero_homology_derivedExtension_primeResidueMap_of_splitting {X : Curve
   have hw : gY ≫ Space.chartToSpace B integerBase hZ (schemeSpace X.base) V =
       schemeSpaceMap (X.baseChangeHom h).baseMap := by
     refine InducedCategory.hom_ext ?_
-    show yoneda.map g ≫ V.obj.hom = yoneda.map (g ≫ jV)
+    change yoneda.map g ≫ V.obj.hom = yoneda.map (g ≫ jV)
     rw [Functor.map_comp]
     congr 1
     exact (Functor.map_preimage yoneda
       (V.obj.hom : yoneda.obj (X.chartObject V) ⟶ yoneda.obj X.base)).symm
   let R := (Space.smallEtaleDerivedModulePushforward B integerBase hZ X.toBase).obj
     ((DerivedCategory.singleFunctor
-      (Space.Modules.{u, u} B integerBase hZ X.total.1 X.total.2) 0).obj
+      (Space.Modules.{u, u} B integerBase hZ X.total.obj X.total.property) 0).obj
       (Space.structureSheafModule B integerBase hZ X.total))
   let Lg := Space.smallEtaleDerivedModulePullback B integerBase hZ gY
   let c₁ : Lg.obj ((Space.etaleModulePullback.{u, u} B integerBase hZ

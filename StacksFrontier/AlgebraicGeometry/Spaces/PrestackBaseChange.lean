@@ -153,15 +153,15 @@ noncomputable def pullbackFiberSpacesBaseChangeIso
     {U V : BigFppfOver B S hS}
     (X : (spacesProjection B S hS).Fiber U) (g : V ⟶ U) :
     Functor.pullbackFiber (spacesProjection B S hS) X g ≅
-      ⟨spacesBaseChange B S hS X.1 (g ≫ eqToHom X.2.symm), rfl⟩ :=
+      ⟨spacesBaseChange B S hS X.val (g ≫ eqToHom X.property.symm), rfl⟩ :=
   Functor.fiberIsoOfCartesian (p := spacesProjection B S hS) g
-    (Functor.IsPreFibered.pullbackMap X.2 g)
-    (spacesBaseChangeMap B S hS X.1 (g ≫ eqToHom X.2.symm))
-    (Functor.IsPreFibered.pullbackMap.IsCartesian X.2 g)
+    (Functor.IsPreFibered.pullbackMap X.property g)
+    (spacesBaseChangeMap B S hS X.val (g ≫ eqToHom X.property.symm))
+    (Functor.IsPreFibered.pullbackMap.IsCartesian X.property g)
     (by
-      have h : (spacesProjection B S hS).IsCartesian (g ≫ eqToHom X.2.symm)
-          (spacesBaseChangeMap B S hS X.1 (g ≫ eqToHom X.2.symm)) :=
-        spacesBaseChangeMap_isCartesian B S hS X.1 (g ≫ eqToHom X.2.symm)
+      have h : (spacesProjection B S hS).IsCartesian (g ≫ eqToHom X.property.symm)
+          (spacesBaseChangeMap B S hS X.val (g ≫ eqToHom X.property.symm)) :=
+        spacesBaseChangeMap_isCartesian B S hS X.val (g ≫ eqToHom X.property.symm)
       obtain ⟨X0, hX0⟩ := X
       subst hX0
       simpa using h)
@@ -212,15 +212,15 @@ noncomputable def pullbackFiberFiniteTypeSpacesBaseChangeIso
     {U V : BigFppfOver B S hS}
     (X : (finiteTypeSpacesProjection B S hS).Fiber U) (g : V ⟶ U) :
     Functor.pullbackFiber (finiteTypeSpacesProjection B S hS) X g ≅
-      ⟨finiteTypeSpacesBaseChange B S hS X.1 (g ≫ eqToHom X.2.symm), rfl⟩ :=
+      ⟨finiteTypeSpacesBaseChange B S hS X.val (g ≫ eqToHom X.property.symm), rfl⟩ :=
   Functor.fiberIsoOfCartesian (p := finiteTypeSpacesProjection B S hS) g
-    (Functor.IsPreFibered.pullbackMap X.2 g)
-    (finiteTypeSpacesBaseChangeMap B S hS X.1 (g ≫ eqToHom X.2.symm))
-    (Functor.IsPreFibered.pullbackMap.IsCartesian X.2 g)
+    (Functor.IsPreFibered.pullbackMap X.property g)
+    (finiteTypeSpacesBaseChangeMap B S hS X.val (g ≫ eqToHom X.property.symm))
+    (Functor.IsPreFibered.pullbackMap.IsCartesian X.property g)
     (by
-      have h : (finiteTypeSpacesProjection B S hS).IsCartesian (g ≫ eqToHom X.2.symm)
-          (finiteTypeSpacesBaseChangeMap B S hS X.1 (g ≫ eqToHom X.2.symm)) :=
-        finiteTypeSpacesBaseChangeMap_isCartesian B S hS X.1 (g ≫ eqToHom X.2.symm)
+      have h : (finiteTypeSpacesProjection B S hS).IsCartesian (g ≫ eqToHom X.property.symm)
+          (finiteTypeSpacesBaseChangeMap B S hS X.val (g ≫ eqToHom X.property.symm)) :=
+        finiteTypeSpacesBaseChangeMap_isCartesian B S hS X.val (g ≫ eqToHom X.property.symm)
       obtain ⟨X0, hX0⟩ := X
       subst hX0
       simpa using h)

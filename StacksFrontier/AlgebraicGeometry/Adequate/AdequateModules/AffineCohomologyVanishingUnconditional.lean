@@ -79,27 +79,51 @@ public theorem BigSite.essentiallySmall_category_max (B : BigSite τ S) :
 
 /-- **Abelian presheaves on a chosen big site admit sheafification**, at every coefficient
 universe above the universe of its schemes: the site is essentially small. -/
-public instance BigSite.hasSheafify_addCommGrpCat (B : BigSite τ S) :
+public theorem BigSite.hasSheafify_addCommGrpCat (B : BigSite τ S) :
     HasSheafify B.topology AddCommGrpCat.{max u m} :=
   have := B.essentiallySmall_category_max.{u, m}
   hasSheafifyEssentiallySmallSite _ _
 
+/-- `BigSite.hasSheafify_addCommGrpCat` at `m := u`: the monomorphic statement, the local instance
+where the coefficients live in the universe of the schemes. -/
+public theorem BigSite.hasSheafify_addCommGrpCat_self (B : BigSite τ S) :
+    HasSheafify B.topology AddCommGrpCat.{u} :=
+  BigSite.hasSheafify_addCommGrpCat.{u, u} B
+
+attribute [local instance] Stacks.Adequate.BigSite.hasSheafify_addCommGrpCat
+
 /-- **Sheafification of abelian presheaves on a chosen big site inverts exactly the locally
 bijective maps**, at every coefficient universe above the universe of its schemes: this holds on
 a small model of the site and transports along the dense inclusion of that model. -/
-public instance BigSite.wEqualsLocallyBijective_addCommGrpCat (B : BigSite τ S) :
+public theorem BigSite.wEqualsLocallyBijective_addCommGrpCat (B : BigSite τ S) :
     B.topology.WEqualsLocallyBijective AddCommGrpCat.{max u m} :=
   have := B.essentiallySmall_category_max.{u, m}
   GrothendieckTopology.WEqualsLocallyBijective.ofEssentiallySmall.{u, _, u + 1, _, max u m}
     B.topology
 
+/-- `BigSite.wEqualsLocallyBijective_addCommGrpCat` at `m := u`: the monomorphic statement, the
+local instance where the coefficients live in the universe of the schemes. -/
+public theorem BigSite.wEqualsLocallyBijective_addCommGrpCat_self (B : BigSite τ S) :
+    B.topology.WEqualsLocallyBijective AddCommGrpCat.{u} :=
+  BigSite.wEqualsLocallyBijective_addCommGrpCat.{u, u} B
+
+attribute [local instance] Stacks.Adequate.BigSite.wEqualsLocallyBijective_addCommGrpCat
+
 /-- **Abelian sheaves on a chosen big site have enough injectives**, at every coefficient
 universe above the universe of its schemes. This is [Stacks, Tag 01DP] on the site, which is
 essentially small. -/
-public instance BigSite.enoughInjectives_sheaf_addCommGrpCat (B : BigSite τ S) :
+public theorem BigSite.enoughInjectives_sheaf_addCommGrpCat (B : BigSite τ S) :
     EnoughInjectives (Sheaf B.topology AddCommGrpCat.{max u m}) :=
   have := B.essentiallySmall_category_max.{u, m}
   Sheaf.enoughInjectives_addCommGrpCat B.topology
+
+/-- `BigSite.enoughInjectives_sheaf_addCommGrpCat` at `m := u`: the monomorphic statement, the
+local instance where the coefficients live in the universe of the schemes. -/
+public theorem BigSite.enoughInjectives_sheaf_addCommGrpCat_self (B : BigSite τ S) :
+    EnoughInjectives (Sheaf B.topology AddCommGrpCat.{u}) :=
+  BigSite.enoughInjectives_sheaf_addCommGrpCat.{u, u} B
+
+attribute [local instance] Stacks.Adequate.BigSite.enoughInjectives_sheaf_addCommGrpCat
 
 /-! ### Čech vanishing on a finite affine covering -/
 
@@ -114,14 +138,14 @@ public theorem BigSite.cechCohomology_isZero_of_isAdequate (B : BigSite τ S)
     (E : { E : PreZeroHypercover.{0} U // E.sieve₀ ∈ B.topology U })
     (hE : E ∈ B.affineCov U) (k : ℕ) (hk : 0 < k) :
     letI : HasFiniteLimits B.category := B.hasFiniteLimits_category
-    IsZero (Stacks.CechSite.cechCohomology E.1
+    IsZero (Stacks.CechSite.cechCohomology E.val
       ((SheafOfModules.toSheaf B.structureSheaf).obj F).obj k) := by
   let : HasFiniteLimits B.category := B.hasFiniteLimits_category
-  have hfin : Finite E.1.I₀ := hE.2.1
+  have hfin : Finite E.val.I₀ := hE.2.1
   obtain ⟨Y, f, hY, hflat, hsurj, hmap⟩ :=
-    B.exists_affine_coproduct_morphism E.1 hE.2.2.1 hE.2.2.2.1 hE.2.2.2.2
+    B.exists_affine_coproduct_morphism E.val hE.2.2.1 hE.2.2.2.1 hE.2.2.2.2
   exact (affineCechExactness_of_isAdequate.{u, m} B F hF f hE.1 hY hflat hsurj k hk).of_iso
-    (B.coproductCechComparison.{u, m} F E.1 hfin Y f hmap k).some
+    (B.coproductCechComparison.{u, m} F E.val hfin Y f hmap k).some
 
 /-! ### Assertion (3) -/
 

@@ -103,7 +103,7 @@ theorem _root_.CategoryTheory.tensorComparison_natTrans_of_models
   rw [hh, ← TX.map_comp_assoc, hpair, TX.map_comp_assoc, hcmp, reassoc_of% hg,
     ← c.naturality_assoc, reassoc_of% hM, hβ]
 
-variable {X Y : RingedTopos.{u, u, u}}
+variable {X Y : RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]

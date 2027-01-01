@@ -201,33 +201,33 @@ theorem isLimitPreservingOnObjects_conj (E : FibredComparison 𝒳' 𝒳) (p : �
   let := G.faithful
   let P := CatFiberedInGroupoids.homFunctor p
   let x : 𝒳.val.p.Fiber ((BigAffineFppf.inclusion B S hS).obj c.pt) :=
-    ⟨E.F.obj x'.1, (E.w_obj x'.1).trans x'.2⟩
-  obtain ⟨y0, ε, hεiso, hε', hy0⟩ := G.exists_vertical_iso_of_obj_eq y'.2
+    ⟨E.F.obj x'.val, (E.w_obj x'.val).trans x'.property⟩
+  obtain ⟨y0, ε, hεiso, hε', hy0⟩ := G.exists_vertical_iso_of_obj_eq y'.property
   have := hεiso
   let y : 𝒴.val.p.Fiber ((BigAffineFppf.inclusion B S hS).obj (D.obj i)) := ⟨y0, hy0⟩
-  let γ : P.obj x.1 ⟶ y.1 := G.F.preimage (γ' ≫ inv ε)
+  let γ : P.obj x.val ⟶ y.val := G.F.preimage (γ' ≫ inv ε)
   have hγl : 𝒴.val.p.IsHomLift ((BigAffineFppf.inclusion B S hS).map (c.π.app i)) γ :=
     G.isHomLift_preimage_comp_inv _ γ' ε hγ'.toIsHomLift hε'
   have hγ := @Functor.IsFiberedInGroupoids.isStronglyCartesian_homLift _ _ _ _ _
     𝒴.isFiberedInGroupoids _ _ _ _ ((BigAffineFppf.inclusion B S hS).map (c.π.app i)) γ hγl
   obtain ⟨i₁, j, x₁, xU, δ, β, γ₁, hδ, hβ, hβiso, hγ₁, hcomm⟩ := hp I D c hc i y x γ hγ
-  obtain ⟨x₁', η, hηiso, hη', hx₁'⟩ := E.exists_vertical_iso_of_obj_eq x₁.2
+  obtain ⟨x₁', η, hηiso, hη', hx₁'⟩ := E.exists_vertical_iso_of_obj_eq x₁.property
   have := hβiso
   have := hηiso
-  let δ' : x'.1 ⟶ x₁' := E.F.preimage (inv β ≫ δ ≫ inv η)
+  let δ' : x'.val ⟶ x₁' := E.F.preimage (inv β ≫ δ ≫ inv η)
   have hδ'l : 𝒳'.val.p.IsHomLift ((BigAffineFppf.inclusion B S hS).map (c.π.app i₁)) δ' := by
     have := E.isHomLift_preimage_comp_inv _ (inv β ≫ δ) η
       (isHomLift_comp_of_vertical_left _ _ _ (isHomLift_inv_of_vertical _ β hβ) hδ.toIsHomLift)
       hη'
     rwa [Category.assoc] at this
-  let γ₁' : (CatFiberedInGroupoids.homFunctor (E.conj p G)).obj x₁' ⟶ y'.1 :=
+  let γ₁' : (CatFiberedInGroupoids.homFunctor (E.conj p G)).obj x₁' ⟶ y'.val :=
     G.F.map (P.map η ≫ γ₁) ≫ ε
   have hγ₁'l : 𝒴'.val.p.IsHomLift ((BigAffineFppf.inclusion B S hS).map (D.map j)) γ₁' :=
     E.isHomLift_map_comp_comp p G _ η γ₁ ε hη' hγ₁.toIsHomLift hε'
   refine ⟨i₁, j, ⟨x₁', hx₁'⟩, x', δ', 𝟙 _, γ₁',
     @Functor.IsFiberedInGroupoids.isStronglyCartesian_homLift _ _ _ _ _
       𝒳'.isFiberedInGroupoids _ _ _ _ _ δ' hδ'l,
-    IsHomLift.id x'.2, inferInstance,
+    IsHomLift.id x'.property, inferInstance,
     @Functor.IsFiberedInGroupoids.isStronglyCartesian_homLift _ _ _ _ _
       𝒴'.isFiberedInGroupoids _ _ _ _ _ γ₁' hγ₁'l, ?_⟩
   exact conj_comm_eq E.F P G.F β δ η γ₁ ε γ' hcomm

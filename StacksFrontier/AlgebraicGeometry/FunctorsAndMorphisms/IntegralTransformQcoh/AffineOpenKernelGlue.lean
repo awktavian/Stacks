@@ -356,23 +356,25 @@ the `U`-th chart is the kernel of `U`, and the comparison over an open contained
 def glueData :
     RestrictIsoGlueData (pullback X.hom Y.hom)
       (fun U : X.left.affineOpens ↦ baseChangeOpenTargetMap R X Y (U : X.left.Opens)) where
-  mod U := (D.ker U.2).obj
-  iso U V {_Z} hZU hZV := D.chartComparison U.2 V.2 hZU hZV
-  iso_restrict U V {_Z _Z'} hZU hZV hZ' := D.restrictLocal_chartComparison U.2 V.2 hZU hZV hZ'
-  iso_trans U V W {_Z} hZU hZV hZW := D.chartComparison_trans U.2 V.2 W.2 hZU hZV hZW
+  mod U := (D.ker U.property).obj
+  iso U V {_Z} hZU hZV := D.chartComparison U.property V.property hZU hZV
+  iso_restrict U V {_Z _Z'} hZU hZV hZ' :=
+    D.restrictLocal_chartComparison U.property V.property hZU hZV hZ'
+  iso_trans U V W {_Z} hZU hZV hZW :=
+    D.chartComparison_trans U.property V.property W.property hZU hZV hZW
 
 /-- **The quasi-coherent module on `X ×_R Y` glued from a family of kernels on the charts of the
 affine opens of `X`.** -/
 def gluedKernel : Scheme.QuasicoherentModules (pullback X.hom Y.hom) :=
   ⟨D.glueData.glued,
     D.glueData.isQuasicoherent_glued (iSup_opensRange_baseChangeOpenTargetMap R X Y)
-      fun U ↦ (D.ker U.2).property⟩
+      fun U ↦ (D.ker U.property).property⟩
 
 /-- **The glued kernel restricts along the chart of an affine open `U` of `X` to the kernel
 of `U`.** -/
 def gluedChartIso (U : X.left.affineOpens) :
     Scheme.Modules.restrict D.gluedKernel.obj
-        (baseChangeOpenTargetMap R X Y (U : X.left.Opens)) ≅ (D.ker U.2).obj :=
+        (baseChangeOpenTargetMap R X Y (U : X.left.Opens)) ≅ (D.ker U.property).obj :=
   D.glueData.chartIso U
 
 end Charts
@@ -413,7 +415,7 @@ def gluedKernel : Scheme.QuasicoherentModules (pullback X.hom Y.hom) :=
 def gluedKernelChartIso (U : X.left.affineOpens) :
     Scheme.Modules.restrict (gluedKernel R X Y F hF).obj
         (baseChangeOpenTargetMap R X Y (U : X.left.Opens)) ≅
-      (openKernel R X Y F hF U.2).obj :=
+      (openKernel R X Y F hF U.property).obj :=
   (openKernelFamily R X Y F hF).gluedChartIso U
 
 end Glued

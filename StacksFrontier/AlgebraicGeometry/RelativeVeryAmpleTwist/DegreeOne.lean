@@ -132,19 +132,19 @@ theorem isInvertibleModule_of_chartIso {A : SheafGradedAlgebra S}
   obtain ⟨U, hxU⟩ := TopologicalSpace.Opens.mem_iSup.mp
     ((RelativeProjTwistGlue.iSup_toBase_preimage_eq_top (relativeProj A)).ge
       (TopologicalSpace.Opens.mem_top x))
-  have hoi : IsOpenImmersion ((relativeProj A).chart U.1 U.2) :=
-    RelativeProjTwistGlue.isOpenImmersion_chart (relativeProj A) U.1 U.2
-  have hrange : x ∈ ((relativeProj A).chart U.1 U.2).opensRange := by
+  have hoi : IsOpenImmersion ((relativeProj A).chart U.val U.property) :=
+    RelativeProjTwistGlue.isOpenImmersion_chart (relativeProj A) U.val U.property
+  have hrange : x ∈ ((relativeProj A).chart U.val U.property).opensRange := by
     rw [← Scheme.Hom.image_top_eq_opensRange,
-      RelativeProjTwistGlue.chart_image_top (relativeProj A) U.1 U.2]
+      RelativeProjTwistGlue.chart_image_top (relativeProj A) U.val U.property]
     exact hxU
   obtain ⟨y, hy⟩ := hrange
   obtain ⟨V, hyV, ⟨eV⟩⟩ := TwistMapsInvertible.exists_mem_restrict_isoUnit_twistingSheaf_of_adjoin
-    (A.grading U.1) (hgen U.1 U.2) n y
-  refine ⟨V.toScheme, V.ι ≫ (relativeProj A).chart U.1 U.2, inferInstance,
+    (A.grading U.val) (hgen U.val U.property) n y
+  refine ⟨V.toScheme, V.ι ≫ (relativeProj A).chart U.val U.property, inferInstance,
     ⟨⟨y, hyV⟩, hy⟩, ⟨?_⟩⟩
-  exact (Scheme.Modules.restrictFunctorComp V.ι ((relativeProj A).chart U.1 U.2)).app M ≪≫
-    (Scheme.Modules.restrictFunctor V.ι).mapIso (e U.1 U.2) ≪≫ eV
+  exact (Scheme.Modules.restrictFunctorComp V.ι ((relativeProj A).chart U.val U.property)).app M ≪≫
+    (Scheme.Modules.restrictFunctor V.ι).mapIso (e U.val U.property) ≪≫ eV
 
 /-! ### The twist `𝒪_{𝐏(E)}(1)` on a projective bundle -/
 

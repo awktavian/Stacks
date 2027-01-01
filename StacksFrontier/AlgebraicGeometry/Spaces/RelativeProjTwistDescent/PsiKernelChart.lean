@@ -100,7 +100,7 @@ theorem modulePullbackSquareComparison_hom_def :
   rfl
 
 /-- The comparison of the two composite inverse images around a square, at a module. -/
-theorem modulePullbackSquareComparison_hom_app (F : Modules.{u, u} B S hS Y.1 Y.2) :
+theorem modulePullbackSquareComparison_hom_app (F : Modules.{u, u} B S hS Y.obj Y.property) :
     (modulePullbackSquareComparison f g f' g' comm).hom.app F =
       (modulePullbackCompIso B S hS g' f).hom.app F ≫
         eqToHom (congrArg (fun k : X' ⟶ Y => (modulePullback B S hS k).obj F) comm) ≫
@@ -119,7 +119,7 @@ theorem modulePullbackSquareComparison_hom_app (F : Modules.{u, u} B S hS Y.1 Y.
 /-- **The comparison of the two composite inverse images around a square, at a module**, as
 isomorphisms: the composition comparison along `g' ≫ f`, the transport along the square, and the
 inverse of the composition comparison along `f' ≫ g`. -/
-theorem squareComparison_app_eq (F : Modules.{u, u} B S hS Y.1 Y.2) :
+theorem squareComparison_app_eq (F : Modules.{u, u} B S hS Y.obj Y.property) :
     (modulePullbackSquareComparison f g f' g' comm).app F =
       (modulePullbackCompIso B S hS g' f).app F ≪≫
         eqToIso (congrArg (fun k : X' ⟶ Y => (modulePullback B S hS k).obj F) comm) ≪≫

@@ -89,10 +89,6 @@ pinned by the `HasSheafify` hypothesis. The same erasure is made for the same re
 
 open CategoryTheory CategoryTheory.Limits Opposite CategoryTheory.Abelian
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-  Stacks.Cohomology.SiteModules.moduleSheavesEnoughInjectives
-
 universe t r v₁ u₁ v₂ u₂
 
 namespace Stacks.Cohomology.DerivedLowerShriek.FreeRingUniverse
@@ -169,7 +165,7 @@ theorem exists_epi_isSumOfExtensionByZeroUnits (M : SheafOfModules.{max u₁ v�
   have key (i : σ) : f.val.app (op i.1) i.2 = g.val.app (op i.1) i.2 := by
     have hh := Sigma.ι
       (fun i : σ => Stacks.SheafOfModules.extensionByZeroUnit.{u₁, v₁, r, t} R i.1) i ≫= h
-    simp only [Sigma.ι_desc_assoc] at hh
+    simp only [Sigma.ι_comp_desc_assoc] at hh
     have he := congrArg
       (Stacks.SheafOfModules.extensionByZeroUnitHomEquiv.{u₁, v₁, r, t} R i.1 N) hh
     rwa [Stacks.SheafOfModules.extensionByZeroUnitHomEquiv_naturality,
@@ -276,7 +272,7 @@ theorem ext_eq_zero_extensionByZeroUnitAb_toSheaf
     (ModuleSheafCohomology.isTorsionFree_sheafify J
       (uliftYoneda.{max u₁ v₁ r t}.obj U ⋙ AddCommGrpCat.free) (fun point => by
         change Module.IsTorsionFree ℤ
-          (FreeAbelianGroup (ULift.{max u₁ v₁ r t} (point.unop ⟶ U)))
+          (FreeAddCommGroup (ULift.{max u₁ v₁ r t} (point.unop ⟶ U)))
         exact Module.Flat.isTorsionFree)) n e
 
 /-- **Stacks 03FD at the generators.** For every `O_C`-module `M`, the positive-degree `Ext`

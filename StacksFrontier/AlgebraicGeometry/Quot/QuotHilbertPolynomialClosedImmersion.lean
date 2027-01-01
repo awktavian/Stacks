@@ -49,12 +49,14 @@ reduces it to Stacks 0DPB.
 * [Stacks Project, Tag 0DPC](https://stacks.math.columbia.edu/tag/0DPC)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.isInvertible_invertibleTensorPower
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace AlgebraicGeometry.Space
 
@@ -73,10 +75,10 @@ of `Coh_{Y/B}` given by the direct image quotient `(π_*F)_T ⟶ π_{T,*}𝒬` h
 of `T`, the twisted Euler characteristics with respect to `M` of the object `(T, 𝒬)` of
 `Coh_{X/B}` with respect to `π^*M`. -/
 theorem twistedEuler_directImageQuotient (hπ : IsClosedImmersion B S hS D.π.hom)
-    (M : Modules.{u, u} B S hS D.Y.1 D.Y.2)
-    [hM : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.Y.1)
+    (M : Modules.{u, u} B S hS D.Y.obj D.Y.property)
+    [hM : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.Y.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS D.Y.1 D.Y.2).O)).property M]
+        (smallEtaleRingedSite B S hS D.Y.obj D.Y.property).O)).property M]
     (T : SchemesOver D.base) (K : Subobject (D.sourceSituation.baseChangeModule T))
     (hK : K ∈ D.sourceSituation.properlySupportedQuotients T)
     (t : (D.sourceSituation.cohObject T K hK).testScheme) (n : ℤ) :
@@ -98,29 +100,29 @@ theorem twistedEuler_directImageQuotient (hπ : IsClosedImmersion B S hS D.π.ho
   have hiso := isIso_moduleBaseChangeMap_app_of_isAffineHom sq (D.isAffineHom_baseChangeOfMap T)
     (D.sourceSituation.quotientModule T K) hQ
   let Lt := (modulePullback B S hS (baseChangeProjection D.structureY Tt)).obj
-    (invertibleTensorPower B S hS D.Y.1 D.Y.2 M n)
+    (invertibleTensorPower B S hS D.Y.obj D.Y.property M n)
   let N := (modulePullback B S hS (baseChangeMap D.structureX h)).obj
     (D.sourceSituation.quotientModule T K)
   have hN : N.IsQuasicoherentOnSite :=
     isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS _ _ hQ
   have hinv := isInvertible_modulePullback B S hS (baseChangeProjection D.structureY Tt)
-    (invertibleTensorPower B S hS D.Y.1 D.Y.2 M n)
+    (invertibleTensorPower B S hS D.Y.obj D.Y.property M n)
   have hLqc : ((modulePullback B S hS πt).obj Lt).IsQuasicoherentOnSite :=
     isQuasicoherentOnSite_modulePullback_of_isInvertible πt _ hinv
   have hW : (((Stacks.SheafOfModules.Tensor.sheafTensor
-      (smallEtaleRingedSite B S hS (baseChangeSpace D.structureX Tt).1
-        (baseChangeSpace D.structureX Tt).2).O).obj N).obj
+      (smallEtaleRingedSite B S hS (baseChangeSpace D.structureX Tt).obj
+        (baseChangeSpace D.structureX Tt).property).O).obj N).obj
       ((modulePullback B S hS πt).obj Lt)).IsQuasicoherentOnSite :=
     @Stacks.SheafOfModules.TensorLocalProperties.tensorSheaf_isQuasicoherentOnSite.{u + 1, u, u}
-      _ _ (smallEtaleRingedSite B S hS (baseChangeSpace D.structureX Tt).1
-        (baseChangeSpace D.structureX Tt).2).J _ _ _
-      (smallEtaleRingedSite B S hS (baseChangeSpace D.structureX Tt).1
-        (baseChangeSpace D.structureX Tt).2).O N ((modulePullback B S hS πt).obj Lt) hN hLqc
+      _ _ (smallEtaleRingedSite B S hS (baseChangeSpace D.structureX Tt).obj
+        (baseChangeSpace D.structureX Tt).property).J _ _ _
+      (smallEtaleRingedSite B S hS (baseChangeSpace D.structureX Tt).obj
+        (baseChangeSpace D.structureX Tt).property).O N ((modulePullback B S hS πt).obj Lt) hN hLqc
   have hk : πt ≫ baseChangeProjection D.structureY Tt =
       baseChangeProjection D.structureX Tt ≫ D.π := D.baseChangeOfMap_comp_projection Tt
   let e4 : (modulePullback B S hS πt).obj Lt ≅
       (modulePullback B S hS (baseChangeProjection D.structureX Tt)).obj
-        (@invertibleTensorPower B S hS D.X.1 D.X.2 ((modulePullback B S hS D.π).obj M)
+        (@invertibleTensorPower B S hS D.X.obj D.X.property ((modulePullback B S hS D.π).obj M)
           (isInvertible_modulePullback B S hS D.π M) n) :=
     (modulePullbackTriangle B S hS hk).symm.app _ ≪≫
       (modulePullbackTriangle B S hS
@@ -136,15 +138,15 @@ theorem twistedEuler_directImageQuotient (hπ : IsClosedImmersion B S hS D.π.ho
   have hproj : πt.hom ≫ (D.directImageSituation.projection Tt).hom =
       (D.sourceSituation.projection Tt).hom :=
     congrArg (fun k => k.hom) (D.baseChangeOfMap_comp_inclusion Tt)
-  have hψ : (globalSectionsRingHom B S hS (baseChangeSpace D.structureX Tt).1
-        (baseChangeSpace D.structureX Tt).2
+  have hψ : (globalSectionsRingHom B S hS (baseChangeSpace D.structureX Tt).obj
+        (baseChangeSpace D.structureX Tt).property
         (πt.hom ≫ (D.directImageSituation.projection Tt).hom)).comp
           (Scheme.ΓSpecIso (.of (A.testScheme.residueField t))).inv.hom = A.fibreFieldHom t :=
     congrArg (fun φ => (globalSectionsRingHom B S hS _ _ φ).comp
       (Scheme.ΓSpecIso (.of (A.testScheme.residueField t))).inv.hom) hproj
   have hc : GlobalSectionRingHomsCompatible B S hS πt hrep
-      ((globalSectionsRingHom B S hS (baseChangeSpace D.structureY Tt).1
-        (baseChangeSpace D.structureY Tt).2 (D.directImageSituation.projection Tt).hom).comp
+      ((globalSectionsRingHom B S hS (baseChangeSpace D.structureY Tt).obj
+        (baseChangeSpace D.structureY Tt).property (D.directImageSituation.projection Tt).hom).comp
           (Scheme.ΓSpecIso (.of (A.testScheme.residueField t))).inv.hom)
       (A.fibreFieldHom t) := by
     rw [← hψ]
@@ -153,15 +155,15 @@ theorem twistedEuler_directImageQuotient (hπ : IsClosedImmersion B S hS D.π.ho
       (Scheme.ΓSpecIso (.of (A.testScheme.residueField t))).inv.hom
   refine (eulerCharacteristicAlong_congr _ _ _ _ _ (A.testScheme.residueField t) _
       (((Stacks.SheafOfModules.Tensor.sheafTensor
-        (smallEtaleRingedSite B S hS (baseChangeSpace D.structureY Tt).1
-          (baseChangeSpace D.structureY Tt).2).O).mapIso e1).app Lt ≪≫
+        (smallEtaleRingedSite B S hS (baseChangeSpace D.structureY Tt).obj
+          (baseChangeSpace D.structureY Tt).property).O).mapIso e1).app Lt ≪≫
         sheafTensorModulePushforwardIso B S hS πt hπt N Lt)).trans ?_
   refine (eulerCharacteristicAlong_modulePushforward_of_isAffineHom B S hS πt hrep
     (A.testScheme.residueField t) _ _ haff hc _ hW).symm.trans ?_
   exact eulerCharacteristicAlong_congr _ _ _ _ _ (A.testScheme.residueField t) _
       (((Stacks.SheafOfModules.Tensor.sheafTensor
-        (smallEtaleRingedSite B S hS (baseChangeSpace D.structureX Tt).1
-          (baseChangeSpace D.structureX Tt).2).O).obj N).mapIso e4)
+        (smallEtaleRingedSite B S hS (baseChangeSpace D.structureX Tt).obj
+          (baseChangeSpace D.structureX Tt).property).O).obj N).mapIso e4)
 
 /-! ### The isomorphism of Stacks 0DP4 on the Quot presheaves of the site -/
 
@@ -191,7 +193,7 @@ theorem directImageQuotFamily_baseChange {T T' : BigFppfOver B S hS} (g : T' ⟶
 theorem directImageQuotFunctorMap_app_val (T : SchemesOver D.base)
     (K : Subobject (D.sourceSituation.baseChangeModule T))
     (hK : K ∈ D.sourceSituation.properlySupportedQuotients T) :
-    ((D.directImageQuotFunctorMap D.pushforwardIsCoherent).app (Opposite.op T) ⟨K, hK⟩).1 =
+    ((D.directImageQuotFunctorMap D.pushforwardIsCoherent).app (Opposite.op T) ⟨K, hK⟩).val =
       D.directImageQuotient T K :=
   rfl
 
@@ -243,10 +245,10 @@ theorem directImageQuotSitePresheafIso_hom_app (hπ : IsClosedImmersion B S hS D
 when its direct image has Hilbert polynomial `P` with respect to `M`
 (`twistedEuler_directImageQuotient`). -/
 theorem directImageQuotFamily_mem_hilbertPolynomialQuot_iff
-    (hπ : IsClosedImmersion B S hS D.π.hom) (M : Modules.{u, u} B S hS D.Y.1 D.Y.2)
-    [hM : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.Y.1)
+    (hπ : IsClosedImmersion B S hS D.π.hom) (M : Modules.{u, u} B S hS D.Y.obj D.Y.property)
+    [hM : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.Y.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS D.Y.1 D.Y.2).O)).property M]
+        (smallEtaleRingedSite B S hS D.Y.obj D.Y.property).O)).property M]
     (P : ℤ → ℤ) {T : (BigFppfOver B S hS)ᵒᵖ} (x : D.sourceSituation.quotSitePresheaf.obj T) :
     D.directImageQuotFamily x ∈
         (D.directImageSituation.hilbertPolynomialQuot M (hL := hM) P).obj T ↔
@@ -258,10 +260,10 @@ theorem directImageQuotFamily_mem_hilbertPolynomialQuot_iff
 
 section HilbertPolynomial
 
-variable (hπ : IsClosedImmersion B S hS D.π.hom) (M : Modules.{u, u} B S hS D.Y.1 D.Y.2)
-  [hM : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.Y.1)
+variable (hπ : IsClosedImmersion B S hS D.π.hom) (M : Modules.{u, u} B S hS D.Y.obj D.Y.property)
+  [hM : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.Y.obj)
     ((Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS D.Y.1 D.Y.2).O)).property M]
+      (smallEtaleRingedSite B S hS D.Y.obj D.Y.property).O)).property M]
   (P : ℤ → ℤ)
 
 /-- **Stacks 0DP4 on `Quot^P`**: the direct image along a closed immersion `π` is an isomorphism
@@ -275,14 +277,14 @@ def directImageHilbertPolynomialQuotIso :
       (D.directImageQuotFamily_bijective hπ T.unop)).subtypeEquiv fun x =>
         (D.directImageQuotFamily_mem_hilbertPolynomialQuot_iff hπ M P x).symm))
     fun g => ConcreteCategory.hom_ext _ _ fun x =>
-      Subtype.ext (D.directImageQuotFamily_baseChange g.unop x.1)
+      Subtype.ext (D.directImageQuotFamily_baseChange g.unop x.val)
 
 include hπ in
 /-- The isomorphism on `Quot^P` does not change the morphism to `B` a quotient lies over. -/
 theorem directImageHilbertPolynomialQuotIso_hom_app_toBase {T : (BigFppfOver B S hS)ᵒᵖ}
     (x : (D.sourceSituation.hilbertPolynomialQuot ((modulePullback B S hS D.π).obj M)
         (hL := isInvertible_modulePullback B S hS D.π M) P).toFunctor.obj T) :
-    ((D.directImageHilbertPolynomialQuotIso hπ M P).hom.app T x).1.toBase = x.1.toBase :=
+    ((D.directImageHilbertPolynomialQuotIso hπ M P).hom.app T x).val.toBase = x.val.toBase :=
   rfl
 
 include hπ in
@@ -301,11 +303,11 @@ theorem isProperAlgebraicSpaceOver_hilbertPolynomialQuot_of_directImage
   have htb : M₁.toBase = M₂.toBase := by
     ext T z
     have hy := types_congr_hom (e.inv_hom_id_app T) (M₂.iso.hom.app T ⟨z⟩)
-    show yonedaEquiv (e.inv.app T (M₂.iso.hom.app T ⟨z⟩)).1.toBase.hom =
-      yonedaEquiv (M₂.iso.hom.app T ⟨z⟩).1.toBase.hom
+    change yonedaEquiv (e.inv.app T (M₂.iso.hom.app T ⟨z⟩)).val.toBase.hom =
+      yonedaEquiv (M₂.iso.hom.app T ⟨z⟩).val.toBase.hom
     rw [← D.directImageHilbertPolynomialQuotIso_hom_app_toBase hπ M P
       (e.inv.app T (M₂.iso.hom.app T ⟨z⟩))]
-    exact congrArg (fun y => yonedaEquiv y.1.toBase.hom) hy
+    exact congrArg (fun y => yonedaEquiv y.val.toBase.hom) hy
   refine ⟨M₁, halg, ?_⟩
   rwa [htb]
 

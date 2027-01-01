@@ -47,14 +47,17 @@ over `X` and every `i ∉ [a, b]`, the cohomology sheaves of `DQ_X(K)` vanish ou
 * [Stacks Project, Tag 08F4](https://stacks.math.columbia.edu/tag/08F4)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.isTriangulated_derivedCategoryB_isQuasicoherentOnSite
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.modules_enoughInjectives
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite
 open Stacks.SheafOfModules.Tensor (ringSheaf)
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 
@@ -69,47 +72,48 @@ attribute [local instance] HasDerivedCategory.standard isGrothendieckAbelian_mod
 
 section ChartSections
 
-variable (Y : AlgebraicSpaces B S hS) (V : SmallEtale B S hS Y.1)
+variable (Y : AlgebraicSpaces B S hS) (V : SmallEtale B S hS Y.obj)
 
 /-- The higher derived functors of the sections over an affine chart vanish on quasi-coherent
 modules. -/
 theorem isZero_rightDerivedPlus_chartSectionsAb_of_isAffineChart
-    (hV : IsAffineChart B S hS Y.1 V) (M : Modules.{u, u} B S hS Y.1 Y.2)
+    (hV : IsAffineChart B S hS Y.obj V) (M : Modules.{u, u} B S hS Y.obj Y.property)
     (hM : M.IsQuasicoherentOnSite) (p : ℤ) (hp : (1 : ℕ) ≤ p) :
     IsZero (((chartSectionsAb B S hS Y V).rightDerivedPlus p).obj M) := by
   obtain ⟨k, rfl⟩ : ∃ k : ℕ, p = k := ⟨p.toNat, by omega⟩
   refine (Stacks.DerivedIndexing.isZero_rightDerivedPlus_obj_iff _ rfl M).2 ?_
   refine IsZero.of_iso ?_ ((Stacks.Cohomology.ColimitsOfCohomology.rightDerivedCompExactIso
-    (SheafOfModules.evaluation (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O) (op V))
+    (SheafOfModules.evaluation (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O) (op V))
     (forget₂ (ModuleCat.{u} _) AddCommGrpCat.{u}) k).app M)
   exact (forget₂ (ModuleCat.{u} _) AddCommGrpCat.{u}).map_isZero
-    (isZero_rightDerived_evaluation_of_isQuasicoherentOnSite B S hS Y.1 Y.2 V hV M hM k
+    (isZero_rightDerived_evaluation_of_isQuasicoherentOnSite B S hS Y.obj Y.property V hV M hM k
       (by omega))
 
-variable (RF : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2) ⥤ DerivedCategory AddCommGrpCat.{u})
+variable (RF : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property) ⥤ DerivedCategory
+    AddCommGrpCat.{u})
   (α : (chartSectionsAb B S hS Y V).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
     DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RF)
   [RF.IsRightDerivedFunctor α
-    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.1 Y.2) (ComplexShape.up ℤ))]
+    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.obj Y.property) (ComplexShape.up ℤ))]
 
 /-- **The derived sections over an affine chart commute with cohomology on `D_QCoh`**:
 `H^i(RΓ(V, E)) ≅ Γ(V, H^i(E))` for every `E` with quasi-coherent cohomology sheaves and every
 `i`. -/
-def homologyRightDerivedChartSectionsIso (hV : IsAffineChart B S hS Y.1 V)
-    (E : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2))
+def homologyRightDerivedChartSectionsIso (hV : IsAffineChart B S hS Y.obj V)
+    (E : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property))
     (hcoh : ∀ i : ℤ, ((DerivedCategory.homologyFunctor
-      (Modules.{u, u} B S hS Y.1 Y.2) i).obj E).IsQuasicoherentOnSite) (i : ℤ) :
+      (Modules.{u, u} B S hS Y.obj Y.property) i).obj E).IsQuasicoherentOnSite) (i : ℤ) :
     (DerivedCategory.homologyFunctor AddCommGrpCat.{u} i).obj (RF.obj E) ≅
       (chartSectionsAb B S hS Y V).obj
-        ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.1 Y.2) i).obj E) := by
+        ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.obj Y.property) i).obj E) := by
   let F := chartSectionsAb B S hS Y V
   let PA := SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-    (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)
-  let HA := DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.1 Y.2) i
+    (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)
+  let HA := DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.obj Y.property) i
   let HB := DerivedCategory.homologyFunctor AddCommGrpCat.{u} i
   let E₁ := (DerivedCategory.TStructure.t.truncGE i).obj E
   have hcoh₁ : ∀ j : ℤ, PA ((DerivedCategory.homologyFunctor
-      (Modules.{u, u} B S hS Y.1 Y.2) j).obj E₁) := fun j =>
+      (Modules.{u, u} B S hS Y.obj Y.property) j).obj E₁) := fun j =>
     Stacks.SmallDerivedCategory.prop_homologyFunctor_truncGE_obj PA E hcoh i j
   let E₂ := (DerivedCategory.TStructure.t.truncLE i).obj E₁
   have _ : E₂.IsGE i := inferInstanceAs
@@ -117,16 +121,19 @@ def homologyRightDerivedChartSectionsIso (hV : IsAffineChart B S hS Y.1 V)
   have _ : E₂.IsLE i := inferInstanceAs
     (((DerivedCategory.TStructure.t.truncLE i).obj E₁).IsLE i)
   let M := (E₂.exists_iso_singleFunctor_obj_of_isGE_of_isLE i).choose
-  let e : E₂ ≅ (DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y.1 Y.2) i).obj M :=
+  let e : E₂ ≅ (DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y.obj Y.property) i).obj M :=
     (E₂.exists_iso_singleFunctor_obj_of_isGE_of_isLE i).choose_spec.some
   let eM : HA.obj E₂ ≅ M := HA.mapIso e ≪≫
-    (DerivedCategory.singleFunctorCompHomologyFunctorIso (Modules.{u, u} B S hS Y.1 Y.2) i).app M
-  have hπ₀ := isIso_homologyFunctor_map_rightDerived_truncGE_unbounded B S hS Y.1 Y.2 F RF α 1
-    (isZero_rightDerivedPlus_chartSectionsAb_of_isAffineChart B S hS Y V hV) E hcoh i i le_rfl
+    (DerivedCategory.singleFunctorCompHomologyFunctorIso
+        (Modules.{u, u} B S hS Y.obj Y.property) i).app M
+  have hπ₀ :=
+    isIso_homologyFunctor_map_rightDerived_truncGE_unbounded B S hS Y.obj Y.property F RF α 1
+      (isZero_rightDerivedPlus_chartSectionsAb_of_isAffineChart B S hS Y V hV) E hcoh i i le_rfl
   have hii : i - ((1 : ℕ) : ℤ) + 1 = i := by omega
   rw [hii] at hπ₀
-  have hι := isIso_homologyFunctor_map_rightDerived_truncLE B S hS Y.1 Y.2 F RF α E₁ hcoh₁ i i
-    le_rfl
+  have hι :=
+    isIso_homologyFunctor_map_rightDerived_truncLE B S hS Y.obj Y.property F RF α E₁ hcoh₁ i i
+      le_rfl
   have hgπ := DerivedCategory.isIso_homologyFunctor_map_truncGEπ i i le_rfl E
   have hgι := Stacks.SmallDerivedCategory.isIso_homologyFunctor_map_truncLEι E₁ i i le_rfl
   let eE : HA.obj E ≅ M :=
@@ -136,49 +143,53 @@ def homologyRightDerivedChartSectionsIso (hV : IsAffineChart B S hS Y.1 V)
       (asIso (HB.map (RF.map ((DerivedCategory.TStructure.t.truncLEι i).app E₁)))).symm ≪≫
       HB.mapIso (RF.mapIso e) ≪≫
       Stacks.DerivedFunctor.homologyTotalRightDerivedSingleSelfIso F RF α
-        (exists_quasiIso_isKInjective_modules B S hS Y.1 Y.2) M i ≪≫
+        (exists_quasiIso_isKInjective_modules B S hS Y.obj Y.property) M i ≪≫
       F.mapIso eE.symm
 
 /-- The total right derived functor of the sections over a chart exists. -/
 theorem hasRightDerivedFunctor_chartSectionsAb :
     ((chartSectionsAb B S hS Y V).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
         DerivedCategory.Qh).HasRightDerivedFunctor
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.1 Y.2) (ComplexShape.up ℤ)) :=
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.obj Y.property) (ComplexShape.up ℤ)) :=
   have := (Functor.hasPointwiseRightDerivedFunctor_and_isIso_app_of_exists_quasiIso_isKInjective.{
       u + 1, u + 1, u + 1, u + 1, u + 1, u + 1}
     ((chartSectionsAb B S hS Y V).mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh)
-    (exists_quasiIso_isKInjective_modules B S hS Y.1 Y.2)).1
+    (exists_quasiIso_isKInjective_modules B S hS Y.obj Y.property)).1
   Functor.hasRightDerivedFunctor_of_hasPointwiseRightDerivedFunctor _ _
 
 /-- **Sections over an affine chart of a K-injective complex with quasi-coherent cohomology**:
 `H^i(Γ(V, J^•)) ≅ Γ(V, H^i(J))`. -/
-def homologyChartSectionsIsoOfIsKInjective (hV : IsAffineChart B S hS Y.1 V)
-    (J : CochainComplex (Modules.{u, u} B S hS Y.1 Y.2) ℤ) (hJ : J.IsKInjective)
+def homologyChartSectionsIsoOfIsKInjective (hV : IsAffineChart B S hS Y.obj V)
+    (J : CochainComplex (Modules.{u, u} B S hS Y.obj Y.property) ℤ) (hJ : J.IsKInjective)
     (hcoh : ∀ i : ℤ, ((DerivedCategory.homologyFunctor
-      (Modules.{u, u} B S hS Y.1 Y.2) i).obj (DerivedCategory.Q.obj J)).IsQuasicoherentOnSite)
+      (Modules.{u, u} B S hS Y.obj Y.property) i).obj
+          (DerivedCategory.Q.obj J)).IsQuasicoherentOnSite)
     (i : ℤ) :
     ((((chartSectionsAb B S hS Y V).mapHomologicalComplex (ComplexShape.up ℤ)).obj J).homology
         i) ≅
       (chartSectionsAb B S hS Y V).obj
-        ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.1 Y.2) i).obj
+        ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.obj Y.property) i).obj
           (DerivedCategory.Q.obj J)) :=
   haveI := hasRightDerivedFunctor_chartSectionsAb B S hS Y V
   ((DerivedCategory.homologyFunctorFactors AddCommGrpCat.{u} i).app _).symm ≪≫
     (DerivedCategory.homologyFunctor AddCommGrpCat.{u} i).mapIso
       (CategoryTheory.PushforwardMayerVietoris.rightDerivedObjIsoOfKInjective
-        (exists_quasiIso_isKInjective_modules B S hS Y.1 Y.2) (chartSectionsAb B S hS Y V)
+        (exists_quasiIso_isKInjective_modules B S hS Y.obj Y.property) (chartSectionsAb B S hS Y V)
         inferInstance
         (((chartSectionsAb B S hS Y V).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
           DerivedCategory.Qh).totalRightDerived DerivedCategory.Qh
-            (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.1 Y.2) (ComplexShape.up ℤ)))
+            (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.obj Y.property)
+                (ComplexShape.up ℤ)))
         (((chartSectionsAb B S hS Y V).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
           DerivedCategory.Qh).totalRightDerivedUnit DerivedCategory.Qh
-            (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.1 Y.2) (ComplexShape.up ℤ)))
+            (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.obj Y.property)
+                (ComplexShape.up ℤ)))
         inferInstance J hJ) ≪≫
     homologyRightDerivedChartSectionsIso B S hS Y V _
       (((chartSectionsAb B S hS Y V).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
           DerivedCategory.Qh).totalRightDerivedUnit DerivedCategory.Qh
-            (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.1 Y.2) (ComplexShape.up ℤ)))
+            (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.obj Y.property)
+                (ComplexShape.up ℤ)))
       hV _ hcoh i
 
 end ChartSections
@@ -187,12 +198,12 @@ end ChartSections
 
 /-- **A quasi-coherent module with no sections over an affine terminal chart is zero.** -/
 theorem isZero_of_isZero_chartSectionsAb_of_isTerminal (Y : AlgebraicSpaces B S hS)
-    {T : SmallEtale B S hS Y.1} (hT : IsTerminal T) (hTa : IsAffineChart B S hS Y.1 T)
-    (M : Modules.{u, u} B S hS Y.1 Y.2) (hM : M.IsQuasicoherentOnSite)
+    {T : SmallEtale B S hS Y.obj} (hT : IsTerminal T) (hTa : IsAffineChart B S hS Y.obj T)
+    (M : Modules.{u, u} B S hS Y.obj Y.property) (hM : M.IsQuasicoherentOnSite)
     (h : IsZero ((chartSectionsAb B S hS Y T).obj M)) : IsZero M := by
   have hT0 : Subsingleton (M.val.obj (op T)) := AddCommGrpCat.subsingleton_of_isZero h
-  have hcart := isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS Y.1 Y.2 M hM
-  have hW : ∀ W : SmallEtale B S hS Y.1, IsAffineChart B S hS Y.1 W →
+  have hcart := isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS Y.obj Y.property M hM
+  have hW : ∀ W : SmallEtale B S hS Y.obj, IsAffineChart B S hS Y.obj W →
       Subsingleton (M.val.obj (op W)) := by
     intro W hWa
     refine ⟨fun x y => ?_⟩
@@ -200,13 +211,13 @@ theorem isZero_of_isZero_chartSectionsAb_of_isTerminal (Y : AlgebraicSpaces B S 
     obtain ⟨ty, rfl⟩ := (hcart T W hTa hWa (hT.from W)).2 y
     have h0 : ∀ t, sectionsBaseChange M (hT.from W) t = 0 := by
       intro t
-      induction t using TensorProduct.induction_on with
-      | zero => exact map_zero _
+      induction t using TensorProduct.inductionOn with
       | tmul b m => rw [Subsingleton.elim m 0, TensorProduct.tmul_zero, map_zero]
       | add t₁ t₂ h₁ h₂ => rw [map_add, h₁, h₂, add_zero]
     rw [h0, h0]
   rw [IsZero.iff_id_eq_zero]
-  refine (SheafOfModules.toSheaf (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)).map_injective
+  refine (SheafOfModules.toSheaf
+      (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)).map_injective
     ?_
   rw [Functor.map_zero]
   refine Sheaf.hom_eq_zero_of_isCoveringFamily _ (isCoveringFamily_isAffineChart B S hS Y)
@@ -218,13 +229,13 @@ theorem isZero_of_isZero_chartSectionsAb_of_isTerminal (Y : AlgebraicSpaces B S 
 
 section Terminal
 
-variable (Y : AlgebraicSpaces B S hS) {T : SmallEtale B S hS Y.1} (hT : IsTerminal T)
+variable (Y : AlgebraicSpaces B S hS) {T : SmallEtale B S hS Y.obj} (hT : IsTerminal T)
 
 include hT
 
 /-- **Morphisms out of the structure sheaf are the sections over a terminal chart.** -/
-def unitHomAddEquivChartSections (N : Modules.{u, u} B S hS Y.1 Y.2) :
-    (SheafOfModules.unit (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O) ⟶ N) ≃+
+def unitHomAddEquivChartSections (N : Modules.{u, u} B S hS Y.obj Y.property) :
+    (SheafOfModules.unit (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O) ⟶ N) ≃+
       (chartSectionsAb B S hS Y T).obj N where
   toEquiv := (SheafOfModules.unitHomEquiv N).trans ((Equiv.ofBijective _
       (Stacks.Cohomology.SiteModules.bijective_globalSectionsEval _ hT N)).trans Equiv.ulift)
@@ -232,8 +243,8 @@ def unitHomAddEquivChartSections (N : Modules.{u, u} B S hS Y.1 Y.2) :
 
 /-- `unitHomAddEquivChartSections` carries the composite `φ ≫ d` to the image of the section of `φ`
 under the map induced by `d`. -/
-theorem unitHomAddEquivChartSections_comp {N N' : Modules.{u, u} B S hS Y.1 Y.2}
-    (φ : SheafOfModules.unit (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O) ⟶ N)
+theorem unitHomAddEquivChartSections_comp {N N' : Modules.{u, u} B S hS Y.obj Y.property}
+    (φ : SheafOfModules.unit (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O) ⟶ N)
     (d : N ⟶ N') :
     unitHomAddEquivChartSections B S hS Y hT N' (φ ≫ d) =
       ((chartSectionsAb B S hS Y T).map d).hom (unitHomAddEquivChartSections B S hS Y hT N φ) :=
@@ -241,15 +252,15 @@ theorem unitHomAddEquivChartSections_comp {N N' : Modules.{u, u} B S hS Y.1 Y.2}
 
 /-- **The cohomology of the sections over a terminal chart of a K-injective complex** is the
 group of morphisms `𝒪[0] ⟶ I⟦n⟧` of the derived category. -/
-def homologyChartSectionsAddEquiv (I : CochainComplex (Modules.{u, u} B S hS Y.1 Y.2) ℤ)
+def homologyChartSectionsAddEquiv (I : CochainComplex (Modules.{u, u} B S hS Y.obj Y.property) ℤ)
     [I.IsKInjective] (n : ℤ) :
     ((((chartSectionsAb B S hS Y T).mapHomologicalComplex (ComplexShape.up ℤ)).obj I).homology
         n) ≃+
-      ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y.1 Y.2) 0).obj
-          (SheafOfModules.unit (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)) ⟶
+      ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y.obj Y.property) 0).obj
+          (SheafOfModules.unit (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)) ⟶
         (DerivedCategory.Q.obj I)⟦n⟧) := by
-  let O := SheafOfModules.unit (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)
-  let F := DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y.1 Y.2) 0
+  let O := SheafOfModules.unit (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)
+  let F := DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y.obj Y.property) 0
   let K := ((chartSectionsAb B S hS Y T).mapHomologicalComplex (ComplexShape.up ℤ)).obj I
   let L := ((StacksDraft.DerivedCoyoneda.smallCoyoneda O).mapHomologicalComplex
     (ComplexShape.up ℤ)).obj I
@@ -271,23 +282,26 @@ def homologyChartSectionsAddEquiv (I : CochainComplex (Modules.{u, u} B S hS Y.1
 /-- **Cohomology over a terminal chart vanishes exactly when `𝒪[-n]` maps trivially**: for a
 K-injective complex `I`, `H^n(Γ(T, I^•)) = 0` if and only if every morphism `𝒪[-n] ⟶ I` of the
 derived category is zero. -/
-theorem isZero_homology_chartSections_iff (I : CochainComplex (Modules.{u, u} B S hS Y.1 Y.2) ℤ)
+theorem isZero_homology_chartSections_iff (I : CochainComplex
+    (Modules.{u, u} B S hS Y.obj Y.property) ℤ)
     (hI : I.IsKInjective) (n : ℤ) :
     IsZero ((((chartSectionsAb B S hS Y T).mapHomologicalComplex (ComplexShape.up ℤ)).obj
         I).homology n) ↔
-      Subsingleton ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y.1 Y.2) n).obj
-          (SheafOfModules.unit (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)) ⟶
+      Subsingleton ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y.obj Y.property) n).obj
+          (SheafOfModules.unit (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)) ⟶
         DerivedCategory.Q.obj I) := by
   have := hI
-  let O := SheafOfModules.unit (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)
+  let O := SheafOfModules.unit (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)
   let e₁ := (homologyChartSectionsAddEquiv B S hS Y hT I n).toEquiv
-  let e₂ : ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y.1 Y.2) 0).obj O ⟶
+  let e₂ : ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y.obj Y.property) 0).obj O ⟶
       (DerivedCategory.Q.obj I)⟦n⟧) ≃
-      ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y.1 Y.2) n).obj O ⟶
+      ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y.obj Y.property) n).obj O ⟶
         DerivedCategory.Q.obj I) :=
-    ((shiftEquiv (DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2)) n).symm.toAdjunction.homEquiv
+    ((shiftEquiv (DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property))
+        n).symm.toAdjunction.homEquiv
         _ _).symm.trans
-      (Iso.homCongr (((DerivedCategory.singleFunctors (Modules.{u, u} B S hS Y.1 Y.2)).shiftIso
+      (Iso.homCongr
+          (((DerivedCategory.singleFunctors (Modules.{u, u} B S hS Y.obj Y.property)).shiftIso
         (-n) n 0 (by omega)).app O) (Iso.refl _))
   rw [AddCommGrpCat.isZero_iff_subsingleton, e₁.subsingleton_congr, e₂.subsingleton_congr]
 
@@ -297,9 +311,9 @@ end Terminal
 
 /-- `D_QCoh(𝒪_Y)`, the complexes of `𝒪_Y`-modules with quasi-coherent cohomology sheaves. -/
 abbrev qcohDerivedCategoryB (Y : AlgebraicSpaces B S hS) :
-    ObjectProperty (DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2)) :=
+    ObjectProperty (DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property)) :=
   DerivedCategoryB.derivedCategoryB (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-    (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))
+    (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O))
 
 /-- **The affine case of Stacks 0CSS, degree by degree.**  Let `Y` be an algebraic space with an
 affine terminal chart `T` (an affine algebraic space), let `DQ_Y` be a right adjoint of the
@@ -307,31 +321,32 @@ inclusion `D_QCoh(𝒪_Y) ⥤ D(𝒪_Y)` and let `L` be an object of `D(𝒪_Y)`
 K-injective complex `I`.  If `H^n(Y, L) = H^n(Γ(T, I^•))` vanishes, so does the cohomology sheaf
 `H^n(DQ_Y(L))`. -/
 theorem isZero_homology_coherator_obj_of_isTerminal (Y : AlgebraicSpaces B S hS)
-    {T : SmallEtale B S hS Y.1} (hT : IsTerminal T) (hTa : IsAffineChart B S hS Y.1 T)
-    (DQ : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2) ⥤
+    {T : SmallEtale B S hS Y.obj} (hT : IsTerminal T) (hTa : IsAffineChart B S hS Y.obj T)
+    (DQ : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property) ⥤
       (qcohDerivedCategoryB B S hS Y).FullSubcategory)
     (adj : (qcohDerivedCategoryB B S hS Y).ι ⊣ DQ)
-    (L : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2))
-    (I : CochainComplex (Modules.{u, u} B S hS Y.1 Y.2) ℤ) (hI : I.IsKInjective)
+    (L : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property))
+    (I : CochainComplex (Modules.{u, u} B S hS Y.obj Y.property) ℤ) (hI : I.IsKInjective)
     (eI : Nonempty (DerivedCategory.Q.obj I ≅ L)) (n : ℤ)
     (h : IsZero ((((chartSectionsAb B S hS Y T).mapHomologicalComplex (ComplexShape.up ℤ)).obj
       I).homology n)) :
-    IsZero ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.1 Y.2) n).obj
+    IsZero ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.obj Y.property) n).obj
       ((qcohDerivedCategoryB B S hS Y).ι.obj (DQ.obj L))) := by
   let PA := SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-    (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)
-  let O := SheafOfModules.unit (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)
+    (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)
+  let O := SheafOfModules.unit (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)
   obtain ⟨eI⟩ := eI
   obtain ⟨J, hJ, ⟨eJ⟩⟩ :=
     CategoryTheory.PushforwardMayerVietoris.exists_isKInjective_representative_of_universe
-    (exists_quasiIso_isKInjective_modules B S hS Y.1 Y.2)
+    (exists_quasiIso_isKInjective_modules B S hS Y.obj Y.property)
     ((qcohDerivedCategoryB B S hS Y).ι.obj (DQ.obj L))
   have hcohJ : ∀ i : ℤ, ((DerivedCategory.homologyFunctor
-      (Modules.{u, u} B S hS Y.1 Y.2) i).obj (DerivedCategory.Q.obj J)).IsQuasicoherentOnSite :=
+      (Modules.{u, u} B S hS Y.obj Y.property) i).obj
+          (DerivedCategory.Q.obj J)).IsQuasicoherentOnSite :=
     fun i => PA.prop_of_iso ((DerivedCategory.homologyFunctor _ i).mapIso eJ.symm)
       ((DQ.obj L).property i)
   have hO : qcohDerivedCategoryB B S hS Y
-      ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y.1 Y.2) n).obj O) := by
+      ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y.obj Y.property) n).obj O) := by
     intro k
     by_cases hk : k = n
     · subst hk
@@ -340,20 +355,25 @@ theorem isZero_homology_coherator_obj_of_isTerminal (Y : AlgebraicSpaces B S hS)
         (SheafOfModules.isQuasicoherentOnSite_unit _)
     · rcases lt_or_gt_of_ne hk with hk | hk
       · exact PA.prop_of_isZero
-          (((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y.1 Y.2) n).obj O).isZero_of_isGE
+          (((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y.obj Y.property) n).obj
+              O).isZero_of_isGE
             n k hk)
       · exact PA.prop_of_isZero
-          (((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y.1 Y.2) n).obj O).isZero_of_isLE
+          (((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y.obj Y.property) n).obj
+              O).isZero_of_isLE
             n k hk)
   let A : (qcohDerivedCategoryB B S hS Y).FullSubcategory := ⟨_, hO⟩
   have h₁ := (isZero_homology_chartSections_iff B S hS Y hT I hI n).1 h
-  have h₂ : Subsingleton ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y.1 Y.2) n).obj O ⟶
+  have h₂ : Subsingleton ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y.obj Y.property)
+      n).obj O ⟶
       L) := (Iso.homCongr (Iso.refl _) eI).subsingleton_congr.1 h₁
-  have h₃ : Subsingleton ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y.1 Y.2) n).obj O ⟶
+  have h₃ : Subsingleton ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y.obj Y.property)
+      n).obj O ⟶
       (qcohDerivedCategoryB B S hS Y).ι.obj (DQ.obj L)) :=
     (((qcohDerivedCategoryB B S hS Y).fullyFaithfulι.homEquiv (X := A) (Y := DQ.obj L)).symm.trans
       (adj.homEquiv A L).symm).subsingleton_congr.2 h₂
-  have h₄ : Subsingleton ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y.1 Y.2) n).obj O ⟶
+  have h₄ : Subsingleton ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y.obj Y.property)
+      n).obj O ⟶
       DerivedCategory.Q.obj J) := (Iso.homCongr (Iso.refl _) eJ).subsingleton_congr.2 h₃
   have h₅ := (isZero_homology_chartSections_iff B S hS Y hT J hJ n).2 h₄
   have h₆ := h₅.of_iso (homologyChartSectionsIsoOfIsKInjective B S hS Y T hTa J hJ hcohJ n).symm
@@ -367,9 +387,9 @@ every `i ∉ [a, b]`.  The cohomology `H^i(U, K)` is the cohomology of the compl
 the chart `U` of a K-injective complex `I` representing `K`, which computes the unbounded derived
 sections `RΓ(U, K)`; it is asked of every such representative. -/
 def AffineChartAmplitudeIn (X : AlgebraicSpaces B S hS) (a b : ℤ)
-    (K : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) : Prop :=
-  ∀ U : SmallEtale B S hS X.1, IsAffineChart B S hS X.1 U →
-    ∀ I : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ, I.IsKInjective →
+    (K : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) : Prop :=
+  ∀ U : SmallEtale B S hS X.obj, IsAffineChart B S hS X.obj U →
+    ∀ I : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ, I.IsKInjective →
       Nonempty (DerivedCategory.Q.obj I ≅ K) → ∀ i : ℤ, i < a ∨ b < i →
         IsZero ((((chartSectionsAb B S hS X U).mapHomologicalComplex (ComplexShape.up ℤ)).obj
           I).homology i)
@@ -386,16 +406,16 @@ left-hand `Rj_*` being the restriction `D_QCoh(𝒪_V) ⥤ D_QCoh(𝒪_X)` (Stac
 def coheratorDerivedPushforwardIsoOfIsEtale {V X : AlgebraicSpaces B S hS}
     (j : V ⟶ X) (hj : IsEtale B S hS j.hom) (hjqc : IsQuasiCompact B S hS j.hom)
     (hjqs : IsQuasiSeparated B S hS j.hom)
-    (Rj : DerivedCategory (Modules.{u, u} B S hS V.1 V.2) ⥤
-      DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (Rj : DerivedCategory (Modules.{u, u} B S hS V.obj V.property) ⥤
+      DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
     (αj : (modulePushforward B S hS j).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
       DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ Rj)
     [Rj.IsRightDerivedFunctor αj
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS V.1 V.2) (ComplexShape.up ℤ))]
-    (DQX : DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS V.obj V.property) (ComplexShape.up ℤ))]
+    (DQX : DerivedCategory (Modules.{u, u} B S hS X.obj X.property) ⥤
       (qcohDerivedCategoryB B S hS X).FullSubcategory)
     (adjX : (qcohDerivedCategoryB B S hS X).ι ⊣ DQX)
-    (DQV : DerivedCategory (Modules.{u, u} B S hS V.1 V.2) ⥤
+    (DQV : DerivedCategory (Modules.{u, u} B S hS V.obj V.property) ⥤
       (qcohDerivedCategoryB B S hS V).FullSubcategory)
     (adjV : (qcohDerivedCategoryB B S hS V).ι ⊣ DQV) :
     DQV ⋙ (qcohDerivedCategoryB B S hS X).lift ((qcohDerivedCategoryB B S hS V).ι ⋙ Rj)
@@ -407,7 +427,7 @@ def coheratorDerivedPushforwardIsoOfIsEtale {V X : AlgebraicSpaces B S hS}
   let Lj := (etaleModulePullback.{u, u} B S hS j hj).mapDerivedCategory
   let adj : Lj ⊣ Rj := Stacks.DerivedFunctor.derivedAdjunction
     (etaleModulePullbackAdjunction B S hS j hj) Rj αj
-    (exists_quasiIso_isKInjective_modules B S hS V.1 V.2)
+    (exists_quasiIso_isKInjective_modules B S hS V.obj V.property)
   let Lj' : QX.FullSubcategory ⥤ QV.FullSubcategory := QV.lift (QX.ι ⋙ Lj)
     (fun E => derivedQuasicoherent_etaleModulePullback B S hS j hj E.obj E.property)
   let Rj' : QV.FullSubcategory ⥤ QX.FullSubcategory := QX.lift (QV.ι ⋙ Rj)
@@ -424,19 +444,19 @@ def coheratorDerivedPushforwardIsoOfIsEtale {V X : AlgebraicSpaces B S hS}
 theorem nonempty_coherator_derivedPushforward_obj_iso_of_isEtale {V X : AlgebraicSpaces B S hS}
     (j : V ⟶ X) (hj : IsEtale B S hS j.hom) (hjqc : IsQuasiCompact B S hS j.hom)
     (hjqs : IsQuasiSeparated B S hS j.hom)
-    (Rj : DerivedCategory (Modules.{u, u} B S hS V.1 V.2) ⥤
-      DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (Rj : DerivedCategory (Modules.{u, u} B S hS V.obj V.property) ⥤
+      DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
     (αj : (modulePushforward B S hS j).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
       DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ Rj)
     [Rj.IsRightDerivedFunctor αj
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS V.1 V.2) (ComplexShape.up ℤ))]
-    (DQX : DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS V.obj V.property) (ComplexShape.up ℤ))]
+    (DQX : DerivedCategory (Modules.{u, u} B S hS X.obj X.property) ⥤
       (qcohDerivedCategoryB B S hS X).FullSubcategory)
     (adjX : (qcohDerivedCategoryB B S hS X).ι ⊣ DQX)
-    (DQV : DerivedCategory (Modules.{u, u} B S hS V.1 V.2) ⥤
+    (DQV : DerivedCategory (Modules.{u, u} B S hS V.obj V.property) ⥤
       (qcohDerivedCategoryB B S hS V).FullSubcategory)
     (adjV : (qcohDerivedCategoryB B S hS V).ι ⊣ DQV)
-    (L : DerivedCategory (Modules.{u, u} B S hS V.1 V.2)) :
+    (L : DerivedCategory (Modules.{u, u} B S hS V.obj V.property)) :
     Nonempty ((qcohDerivedCategoryB B S hS X).ι.obj (DQX.obj (Rj.obj L)) ≅
       Rj.obj ((qcohDerivedCategoryB B S hS V).ι.obj (DQV.obj L))) :=
   ⟨((qcohDerivedCategoryB B S hS X).ι.mapIso
@@ -451,16 +471,16 @@ theorem nonempty_coherator_derivedPushforward_obj_iso_of_isEtale {V X : Algebrai
 right derived functor `Rj_*` of the direct image.  For `j = 𝟙` it is the conclusion of
 Stacks 0CSS. -/
 def CoheratorBoundedAlong (X : AlgebraicSpaces B S hS)
-    (DQ : DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤
+    (DQ : DerivedCategory (Modules.{u, u} B S hS X.obj X.property) ⥤
       (qcohDerivedCategoryB B S hS X).FullSubcategory)
     {Y : AlgebraicSpaces B S hS} (j : Y ⟶ X) (hj : IsEtale B S hS j.hom) : Prop :=
-  ∃ N : ℤ, ∀ (Rj : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2) ⥤
-      DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+  ∃ N : ℤ, ∀ (Rj : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property) ⥤
+      DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
     (αj : (modulePushforward B S hS j).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
       DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ Rj),
     Rj.IsRightDerivedFunctor αj
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.1 Y.2) (ComplexShape.up ℤ)) →
-    ∀ (a b : ℤ) (K : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)),
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.obj Y.property) (ComplexShape.up ℤ)) →
+    ∀ (a b : ℤ) (K : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)),
       AffineChartAmplitudeIn B S hS X a b K →
       ((qcohDerivedCategoryB B S hS X).ι.obj (DQ.obj (Rj.obj
         ((etaleModulePullback.{u, u} B S hS j hj).mapDerivedCategory.obj K)))).IsGE a ∧
@@ -469,7 +489,7 @@ def CoheratorBoundedAlong (X : AlgebraicSpaces B S hS)
 
 /-- `CoheratorBoundedAlong` along `j` gives it along any `j'` equal to `j`. -/
 theorem CoheratorBoundedAlong.of_eq {X Y : AlgebraicSpaces B S hS}
-    {DQ : DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤
+    {DQ : DerivedCategory (Modules.{u, u} B S hS X.obj X.property) ⥤
       (qcohDerivedCategoryB B S hS X).FullSubcategory}
     {j j' : Y ⟶ X} (h : j = j') {hj : IsEtale B S hS j.hom} (hj' : IsEtale B S hS j'.hom)
     (hb : CoheratorBoundedAlong B S hS X DQ j hj) : CoheratorBoundedAlong B S hS X DQ j' hj' := by
@@ -478,7 +498,7 @@ theorem CoheratorBoundedAlong.of_eq {X Y : AlgebraicSpaces B S hS}
 
 /-- Sections over a chart of an étale restriction are the sections over the composite chart. -/
 def etaleModulePullbackCompChartSectionsAbIso {V X : AlgebraicSpaces B S hS} (v : V ⟶ X)
-    (hv : IsEtale B S hS v.hom) (T : SmallEtale B S hS V.1) :
+    (hv : IsEtale B S hS v.hom) (T : SmallEtale B S hS V.obj) :
     etaleModulePullback.{u, u} B S hS v hv ⋙ chartSectionsAb B S hS V T ≅
       chartSectionsAb B S hS X ((smallEtalePostcomp B S hS v hv).obj T) :=
   NatIso.ofComponents (fun _ => Iso.refl _) (fun _ => rfl)
@@ -486,8 +506,8 @@ def etaleModulePullbackCompChartSectionsAbIso {V X : AlgebraicSpaces B S hS} (v 
 /-- The cohomology over a chart of an étale restriction is the cohomology over the composite
 chart. -/
 theorem isZero_homology_chartSectionsAb_etaleModulePullback {V X : AlgebraicSpaces B S hS}
-    (v : V ⟶ X) (hv : IsEtale B S hS v.hom) (T : SmallEtale B S hS V.1)
-    (I : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ) (i : ℤ)
+    (v : V ⟶ X) (hv : IsEtale B S hS v.hom) (T : SmallEtale B S hS V.obj)
+    (I : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ) (i : ℤ)
     (h : IsZero ((((chartSectionsAb B S hS X
       ((smallEtalePostcomp B S hS v hv).obj T)).mapHomologicalComplex
         (ComplexShape.up ℤ)).obj I).homology i)) :
@@ -521,20 +541,20 @@ private theorem isGE_isLE_of_iso {A : Type*} [Category* A] [Abelian A] [HasDeriv
 /-- **The boundedness of Stacks 0CSS holds along an étale morphism out of an affine algebraic
 space** into a quasi-compact and quasi-separated `X`. -/
 theorem coheratorBoundedAlong_of_isAffineSpace (X : AlgebraicSpaces B S hS)
-    (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1)
-    (DQ : DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤
+    (hXqc : IsQuasiCompactSpace B S hS X.obj)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.obj)
+    (DQ : DerivedCategory (Modules.{u, u} B S hS X.obj X.property) ⥤
       (qcohDerivedCategoryB B S hS X).FullSubcategory)
     (adj : (qcohDerivedCategoryB B S hS X).ι ⊣ DQ)
-    {V : AlgebraicSpaces B S hS} (hV : IsAffineSpace B S hS V.1) (v : V ⟶ X)
+    {V : AlgebraicSpaces B S hS} (hV : IsAffineSpace B S hS V.obj) (v : V ⟶ X)
     (hv : IsEtale B S hS v.hom) : CoheratorBoundedAlong B S hS X DQ v hv := by
   have := isLeftAdjoint_ι_of_isAffineSpace B S hS V hV
   let adjV := Adjunction.ofIsLeftAdjoint (qcohDerivedCategoryB B S hS V).ι
   have hvqc : IsQuasiCompact B S hS v.hom :=
-    isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal X.2 hXqs
+    isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal X.property hXqs
       hV.isQuasiCompactSpace v.hom
   have hvqs : IsQuasiSeparated B S hS v.hom :=
-    isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS B.contains_terminal V.2
+    isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS B.contains_terminal V.property
       (IsAffineSpace.isAbsolutelyQuasiSeparated B S hS B.contains_terminal hV) v.hom
   obtain ⟨N, hN⟩ := exists_derivedPushforwardQuasicoherentBounded_of_isQuasiCompact B S hS v
     hvqc hvqs hXqc
@@ -544,7 +564,7 @@ theorem coheratorBoundedAlong_of_isAffineSpace (X : AlgebraicSpaces B S hS)
   let L := (etaleModulePullback.{u, u} B S hS v hv).mapDerivedCategory.obj K
   obtain ⟨I, hI, ⟨eI⟩⟩ :=
     CategoryTheory.PushforwardMayerVietoris.exists_isKInjective_representative_of_universe
-      (exists_quasiIso_isKInjective_modules B S hS X.1 X.2) K
+      (exists_quasiIso_isKInjective_modules B S hS X.obj X.property) K
   let I' := ((etaleModulePullback.{u, u} B S hS v hv).mapHomologicalComplex
     (ComplexShape.up ℤ)).obj I
   have hI' := isKInjective_etaleModulePullback_mapHomologicalComplex B S hS v hv I hI
@@ -608,36 +628,36 @@ attribute [local instance] hasRightDerivedFunctor_mapHomotopyCategory_modules
 the boundedness holds along `j ≫ w` with the integer `N`, then `DQ_X(Rw_*(R(K|_W)))` lives in
 `[a, b + N]` for every right derived functor `R` of `F ↦ j_*(F|_Y)`. -/
 theorem isGE_isLE_coherator_derivedPushforward_restrictPush {X Y W : AlgebraicSpaces B S hS}
-    (DQ : DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤
+    (DQ : DerivedCategory (Modules.{u, u} B S hS X.obj X.property) ⥤
       (qcohDerivedCategoryB B S hS X).FullSubcategory)
     (j : Y ⟶ W) (hj : IsEtale B S hS j.hom) (w : W ⟶ X) (hw : IsEtale B S hS w.hom)
     (hjw : IsEtale B S hS (j ≫ w).hom) {N : ℤ}
-    (hN : ∀ (Rj : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2) ⥤
-      DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (hN : ∀ (Rj : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property) ⥤
+      DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
       (αj : (modulePushforward B S hS (j ≫ w)).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
         DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ Rj),
       Rj.IsRightDerivedFunctor αj
-        (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.1 Y.2) (ComplexShape.up ℤ)) →
-      ∀ (a b : ℤ) (K : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)),
+        (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.obj Y.property) (ComplexShape.up ℤ)) →
+      ∀ (a b : ℤ) (K : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)),
         AffineChartAmplitudeIn B S hS X a b K →
         ((qcohDerivedCategoryB B S hS X).ι.obj (DQ.obj (Rj.obj
           ((etaleModulePullback.{u, u} B S hS (j ≫ w) hjw).mapDerivedCategory.obj K)))).IsGE a ∧
         ((qcohDerivedCategoryB B S hS X).ι.obj (DQ.obj (Rj.obj
           ((etaleModulePullback.{u, u} B S hS (j ≫ w) hjw).mapDerivedCategory.obj K)))).IsLE
             (b + N))
-    (R : DerivedCategory (Modules.{u, u} B S hS W.1 W.2) ⥤
-      DerivedCategory (Modules.{u, u} B S hS W.1 W.2))
+    (R : DerivedCategory (Modules.{u, u} B S hS W.obj W.property) ⥤
+      DerivedCategory (Modules.{u, u} B S hS W.obj W.property))
     (αR : (etaleModulePullback.{u, u} B S hS j hj ⋙ modulePushforward B S hS j).mapHomotopyCategory
       (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ R)
     [R.IsRightDerivedFunctor αR
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ))]
-    (Rw : DerivedCategory (Modules.{u, u} B S hS W.1 W.2) ⥤
-      DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ))]
+    (Rw : DerivedCategory (Modules.{u, u} B S hS W.obj W.property) ⥤
+      DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
     (αw : (modulePushforward B S hS w).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
       DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ Rw)
     [Rw.IsRightDerivedFunctor αw
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ))]
-    (a b : ℤ) (K : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ))]
+    (a b : ℤ) (K : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
     (hK : AffineChartAmplitudeIn B S hS X a b K) :
     ((qcohDerivedCategoryB B S hS X).ι.obj (DQ.obj (Rw.obj (R.obj
       ((etaleModulePullback.{u, u} B S hS w hw).mapDerivedCategory.obj K))))).IsGE a ∧
@@ -645,10 +665,10 @@ theorem isGE_isLE_coherator_derivedPushforward_restrictPush {X Y W : AlgebraicSp
       ((etaleModulePullback.{u, u} B S hS w hw).mapDerivedCategory.obj K))))).IsLE (b + N) := by
   let Rjw := ((modulePushforward B S hS (j ≫ w)).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
       DerivedCategory.Qh).totalRightDerived DerivedCategory.Qh
-    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.1 Y.2) (ComplexShape.up ℤ))
+    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.obj Y.property) (ComplexShape.up ℤ))
   let αjw := ((modulePushforward B S hS (j ≫ w)).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
       DerivedCategory.Qh).totalRightDerivedUnit DerivedCategory.Qh
-    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.1 Y.2) (ComplexShape.up ℤ))
+    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.obj Y.property) (ComplexShape.up ℤ))
   let Fw := etaleModulePullback.{u, u} B S hS w hw
   let Fj := etaleModulePullback.{u, u} B S hS j hj
   let Fjw := etaleModulePullback.{u, u} B S hS (j ≫ w) hjw
@@ -676,12 +696,12 @@ square and `w : W ⟶ X` étale.  If the boundedness holds along the three étal
 `U, V, U ×_W V ⟶ X`, it holds along `w`, with the largest of the three integers increased by
 one. -/
 theorem coheratorBoundedAlong_of_elementaryDistinguishedSquare (X : AlgebraicSpaces B S hS)
-    (DQ : DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤
+    (DQ : DerivedCategory (Modules.{u, u} B S hS X.obj X.property) ⥤
       (qcohDerivedCategoryB B S hS X).FullSubcategory)
     (adj : (qcohDerivedCategoryB B S hS X).ι ⊣ DQ)
     {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
-    (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV) (w : W ⟶ X)
+    {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
+    (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV) (w : W ⟶ X)
     (hw : IsEtale B S hS w.hom)
     (hU : IsEtale B S hS (edsOpenHom B S hS hsq ≫ w).hom)
     (hV : IsEtale B S hS (edsEtaleHom B S hS hsq ≫ w).hom)
@@ -700,7 +720,7 @@ theorem coheratorBoundedAlong_of_elementaryDistinguishedSquare (X : AlgebraicSpa
   refine ⟨max NU (max NV NP) + 1, fun Rw αw hRw a b K hK => ?_⟩
   have := hRw
   let _ := Functor.IsRightDerivedFunctor.commShift Rw αw
-    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)) ℤ
+    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ)) ℤ
   have : Rw.IsTriangulated :=
     Stacks.Perfect.CechAugmentation.isTriangulated_of_isRightDerivedFunctor
       (modulePushforward B S hS w) Rw αw
@@ -708,7 +728,7 @@ theorem coheratorBoundedAlong_of_elementaryDistinguishedSquare (X : AlgebraicSpa
   have : G.IsTriangulated := inferInstance
   let E := (etaleModulePullback.{u, u} B S hS w hw).mapDerivedCategory.obj K
   let c := b + max NU (max NV NP)
-  have hmono : ∀ (Z : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (M : ℤ),
+  have hmono : ∀ (Z : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) (M : ℤ),
       M ≤ max NU (max NV NP) → Z.IsGE a ∧ Z.IsLE (b + M) → Z.IsGE a ∧ Z.IsLE c :=
     fun Z M hM h => ⟨h.1, have := h.2
       DerivedCategory.TStructure.t.isLE_of_le Z (b + M) c (by omega)⟩
@@ -755,44 +775,45 @@ The affine `U` étale over `X` are the étale charts `U` of `X` whose scheme is 
 of every such representative. -/
 @[stacks 0CSS]
 theorem exists_isZero_homology_coherator_obj (X : AlgebraicSpaces B S hS)
-    (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1)
-    (DQ : DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤
+    (hXqc : IsQuasiCompactSpace B S hS X.obj)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.obj)
+    (DQ : DerivedCategory (Modules.{u, u} B S hS X.obj X.property) ⥤
       (DerivedCategoryB.derivedCategoryB (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-        (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))).FullSubcategory)
+        (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))).FullSubcategory)
     (adj : (DerivedCategoryB.derivedCategoryB (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))).ι ⊣ DQ) :
-    ∃ N : ℤ, ∀ (a b : ℤ) (K : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)),
-      (∀ U : SmallEtale B S hS X.1, IsAffineChart B S hS X.1 U →
-        ∀ I : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ, I.IsKInjective →
+      (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))).ι ⊣ DQ) :
+    ∃ N : ℤ, ∀ (a b : ℤ) (K : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)),
+      (∀ U : SmallEtale B S hS X.obj, IsAffineChart B S hS X.obj U →
+        ∀ I : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ, I.IsKInjective →
           Nonempty (DerivedCategory.Q.obj I ≅ K) → ∀ i : ℤ, i < a ∨ b < i →
             IsZero ((((chartSectionsAb B S hS X U).mapHomologicalComplex
               (ComplexShape.up ℤ)).obj I).homology i)) →
       ∀ i : ℤ, i < a ∨ b + N < i →
-        IsZero ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) i).obj
+        IsZero ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property) i).obj
           ((DerivedCategoryB.derivedCategoryB
             (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-              (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))).ι.obj (DQ.obj K))) := by
+              (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))).ι.obj
+                  (DQ.obj K))) := by
   have key := qcqs_induction_on_self B S hS B.contains_terminal X hXqc hXqs
     (fun T j => ∀ (hT : IsAlgebraicSpace B S hS T) (hj : IsEtale B S hS j),
       CoheratorBoundedAlong B S hS X DQ (Y := ⟨T, hT⟩) (ObjectProperty.homMk j) hj)
     (fun V hV hT hj => coheratorBoundedAlong_of_isAffineSpace B S hS X hXqc hXqs DQ adj
-      (V := ⟨V.1.left.1, hT⟩) hV _ hj)
+      (V := ⟨V.obj.left.obj, hT⟩) hV _ hj)
     (fun W V U f hf hsq _ _ _ _ hU hV hP hT hw => ?_)
-  · have h1 : IsEtale B S hS (𝟙 X : X ⟶ X).hom := isEtale_of_isIso B S hS (𝟙 X.1)
-    obtain ⟨N, hN⟩ := (key X.2 h1).of_eq B S hS (j' := 𝟙 X) rfl h1
+  · have h1 : IsEtale B S hS (𝟙 X : X ⟶ X).hom := isEtale_of_isIso B S hS (𝟙 X.obj)
+    obtain ⟨N, hN⟩ := (key X.property h1).of_eq B S hS (j' := 𝟙 X) rfl h1
     refine ⟨N, fun a b K hK i hi => ?_⟩
     let R₁ := ((modulePushforward B S hS (𝟙 X)).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
         DerivedCategory.Qh).totalRightDerived DerivedCategory.Qh
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ))
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.obj X.property) (ComplexShape.up ℤ))
     let α₁ := ((modulePushforward B S hS (𝟙 X)).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
         DerivedCategory.Qh).totalRightDerivedUnit DerivedCategory.Qh
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ))
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.obj X.property) (ComplexShape.up ℤ))
     obtain ⟨hge, hle⟩ := hN R₁ α₁ inferInstance a b K hK
     let F := etaleModulePullback.{u, u} B S hS (𝟙 X) h1
     obtain ⟨I, hI, ⟨eI⟩⟩ :=
       CategoryTheory.PushforwardMayerVietoris.exists_isKInjective_representative_of_universe
-        (exists_quasiIso_isKInjective_modules B S hS X.1 X.2) K
+        (exists_quasiIso_isKInjective_modules B S hS X.obj X.property) K
     let I₁ := (F.mapHomologicalComplex (ComplexShape.up ℤ)).obj I
     have hI₁ := isKInjective_etaleModulePullback_mapHomologicalComplex B S hS (𝟙 X) h1 I hI
     let eII : ((modulePushforward B S hS (𝟙 X)).mapHomologicalComplex (ComplexShape.up ℤ)).obj I₁ ≅
@@ -809,25 +830,25 @@ theorem exists_isZero_homology_coherator_obj (X : AlgebraicSpaces B S hS)
     let e := (qcohDerivedCategoryB B S hS X).ι.mapIso (DQ.mapIso eK)
     exact ((isGE_isLE_iff_isZero_homology _ a (b + N)).1
       (isGE_isLE_of_iso e.symm a (b + N) ⟨hge, hle⟩)) i hi
-  · let W' : AlgebraicSpaces B S hS := ⟨W.1.left.1, hT⟩
-    have hsq' : IsElementaryDistinguishedSquare B S hS W'.2 U f := hsq
-    let w : W' ⟶ X := ObjectProperty.homMk W.1.hom.hom
+  · let W' : AlgebraicSpaces B S hS := ⟨W.obj.left.obj, hT⟩
+    have hsq' : IsElementaryDistinguishedSquare B S hS W'.property U f := hsq
+    let w : W' ⟶ X := ObjectProperty.homMk W.obj.hom.hom
     have hUe : IsEtale B S hS (edsOpenHom B S hS hsq' ≫ w).hom :=
       isEtale_comp B S hS (isEtale_edsOpenHom B S hS hsq') hw
     have hVe : IsEtale B S hS (edsEtaleHom B S hS hsq' ≫ w).hom :=
       isEtale_comp B S hS (isEtale_edsEtaleHom B S hS hsq') hw
     have hPe : IsEtale B S hS (edsInterHom B S hS hsq' ≫ w).hom :=
       isEtale_comp B S hS (isEtale_edsInterHom B S hS hsq') hw
-    have hVe' : IsEtale B S hS V.1.hom.hom := hf ▸ hVe
-    have hPe' : IsEtale B S hS (pullback.fst U.ι f ≫ U.ι ≫ W.1.hom.hom) :=
+    have hVe' : IsEtale B S hS V.obj.hom.hom := hf ▸ hVe
+    have hPe' : IsEtale B S hS (pullback.fst U.ι f ≫ U.ι ≫ W.obj.hom.hom) :=
       isEtale_comp B S hS (isEtale_edsFst B S hS hsq')
         (isEtale_comp B S hS (isEtale_edsOpenHom B S hS hsq') hw)
     exact coheratorBoundedAlong_of_elementaryDistinguishedSquare B S hS X DQ adj hsq' w hw
       hUe hVe hPe
-      ((hU (edsOpen B S hS hsq').2 hUe).of_eq B S hS rfl hUe)
-      ((hV (edsEtale B S hS hsq').2 hVe').of_eq B S hS
+      ((hU (edsOpen B S hS hsq').property hUe).of_eq B S hS rfl hUe)
+      ((hV (edsEtale B S hS hsq').property hVe').of_eq B S hS
         (ObjectProperty.hom_ext _ hf.symm) hVe)
-      ((hP (edsInter B S hS hsq').2 hPe').of_eq B S hS
+      ((hP (edsInter B S hS hsq').property hPe').of_eq B S hS
         (ObjectProperty.hom_ext _ (Category.assoc _ _ _).symm) hPe)
 
 end AlgebraicGeometry.Space

@@ -42,8 +42,6 @@ universe u
 
 namespace AlgebraicGeometry.Space.PrivateChern
 
-attribute [-instance] CategoryTheory.catToReflQuiver
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- **A morphism of presheaves `ι : A' ⟶ A` is a monomorphism** if `A'` is a sheaf and the base
@@ -80,11 +78,11 @@ theorem mono_of_isPullback_of_isLocallySurjective {A' A : (BigFppfOver B S hS)�
 
 attribute [local implicit_reducible] AlgebraicGeometry.Space.smallEtaleRingedSite
 
-variable {X : AlgebraicSpaces B S hS} {E F L : Modules.{u, u} B S hS X.1 X.2}
+variable {X : AlgebraicSpaces B S hS} {E F L : Modules.{u, u} B S hS X.obj X.property}
   [hE : E.IsQuasicoherentOnSite] [hF : F.IsQuasicoherentOnSite]
   (hfreeE : SheafOfModules.IsFiniteLocallyFreeOnSite E)
   (hfreeF : SheafOfModules.IsFiniteLocallyFreeOnSite F) (q : E ⟶ F)
-  (hq : ∀ V : SmallEtale B S hS X.1, Epi (chartModuleMap q V)) (i : L ⟶ E)
+  (hq : ∀ V : SmallEtale B S hS X.obj, Epi (chartModuleMap q V)) (i : L ⟶ E)
   (hL : IsInvertibleModule X L)
 
 /-- The closed immersion of chart bundles over the presenting chart is a monomorphism of the
@@ -125,7 +123,7 @@ private theorem isLocallySurjective_projectiveBundleChartPresentation_toSpace :
 /-- **`ι : 𝐏(ℱ) ⟶ 𝐏(ℰ)` is a monomorphism.** -/
 theorem mono_projectiveBundleEmbedding :
     Mono (projectiveBundleEmbedding hfreeE hfreeF q hq).hom :=
-  mono_of_isPullback_of_isLocallySurjective (projectiveBundle F hfreeF).2.isSheaf
+  mono_of_isPullback_of_isLocallySurjective (projectiveBundle F hfreeF).property.isSheaf
     ((projectiveBundleFamilyEmbedding hfreeE hfreeF q hq).isPullback_glued _ _
       (isPullback_projectiveBundlePresentation X) (surjective_projectiveBundlePresentation X))
     (isLocallySurjective_projectiveBundleChartPresentation_toSpace hfreeE)
@@ -135,18 +133,18 @@ a point `x : T ⟶ 𝐏(ℰ_U)` along which `s` vanishes. -/
 theorem modulePullback_map_subbundleMorphism_eq_zero_of_mem {T : BigFppfOver B S hS}
     (x : T ⟶ (projectiveBundleChartPresentation E hfreeE).U)
     (hx : (projectiveBundleChartPresentation E hfreeE).toSpace.app (op T) x ∈
-      (subbundleZeroScheme hfreeE i hL).1.obj (op T)) :
+      (subbundleZeroScheme hfreeE i hL).val.obj (op T)) :
     (modulePullback B S hS
       (representedSpaceMap B S hS x ≫ projectiveBundleAtlas E hfreeE)).map
         (subbundleMorphism hfreeE i) = 0 := by
-  obtain ⟨k, hk⟩ : ∃ k : yoneda.obj T ⟶ (subbundleZeroScheme hfreeE i hL).1.toFunctor,
+  obtain ⟨k, hk⟩ : ∃ k : yoneda.obj T ⟶ (subbundleZeroScheme hfreeE i hL).val.toFunctor,
       yonedaEquiv k = ⟨_, hx⟩ := ⟨_, yonedaEquiv.apply_symm_apply _⟩
   refine (exists_comp_eq_zeroScheme_morphismSection_iff
     (isInvertibleModule_subbundleSource hfreeE hL) (subbundleMorphism hfreeE i)
     (isInvertibleModule_projectiveBundleTwist E hfreeE) _).1
     ⟨ObjectProperty.homMk k, ObjectProperty.hom_ext _ ?_⟩
   apply yonedaEquiv.injective
-  show yonedaEquiv (k ≫ (subbundleZeroScheme hfreeE i hL).1.ι) =
+  change yonedaEquiv (k ≫ (subbundleZeroScheme hfreeE i hL).val.ι) =
     yonedaEquiv (yoneda.map x ≫ (projectiveBundleChartPresentation E hfreeE).toSpace)
   rw [yonedaEquiv_comp, yonedaEquiv_comp, yonedaEquiv_yoneda_map, hk]
   rfl
@@ -157,29 +155,29 @@ locally to the presenting chart `𝐏(ℰ_U)`, where `s` vanishes along it, so t
 the presenting chart `𝐏(ℱ_U)`. -/
 theorem isLocallySurjective_subbundleZeroSchemeLift (hiq : i ≫ q = 0)
     (hC : (ShortComplex.mk i q hiq).ShortExact) (hLq : L.IsQuasicoherentOnSite)
-    (h : projectiveBundle F hfreeF ⟶ (⟨(subbundleZeroScheme hfreeE i hL).1.toFunctor,
-        (subbundleZeroScheme hfreeE i hL).2.1⟩ : AlgebraicSpaces B S hS))
-    (hh : h ≫ ObjectProperty.homMk (subbundleZeroScheme hfreeE i hL).1.ι =
+    (h : projectiveBundle F hfreeF ⟶ (⟨(subbundleZeroScheme hfreeE i hL).val.toFunctor,
+        (subbundleZeroScheme hfreeE i hL).property.1⟩ : AlgebraicSpaces B S hS))
+    (hh : h ≫ ObjectProperty.homMk (subbundleZeroScheme hfreeE i hL).val.ι =
         projectiveBundleEmbedding hfreeE hfreeF q hq) :
     Presheaf.IsLocallySurjective (BigFppfOver.topology B S hS) h.hom := by
-  have hhom : h.hom ≫ (subbundleZeroScheme hfreeE i hL).1.ι =
+  have hhom : h.hom ≫ (subbundleZeroScheme hfreeE i hL).val.ι =
       (projectiveBundleEmbedding hfreeE hfreeF q hq).hom := congrArg (fun m => m.hom) hh
   have hatlas := toSpace_comp_projectiveBundleEmbedding hfreeE hfreeF q hq
   have := isLocallySurjective_projectiveBundleChartPresentation_toSpace hfreeE
   refine ⟨fun {T} z => ?_⟩
   refine GrothendieckTopology.superset_covering _ ?_
     (Presheaf.imageSieve_mem _ (projectiveBundleChartPresentation E hfreeE).toSpace (U := op T)
-      ((subbundleZeroScheme hfreeE i hL).1.ι.app (op T) z))
+      ((subbundleZeroScheme hfreeE i hL).val.ι.app (op T) z))
   rintro T' f ⟨x, hx⟩
   have hmem : (projectiveBundleChartPresentation E hfreeE).toSpace.app (op T') x ∈
-      (subbundleZeroScheme hfreeE i hL).1.obj (op T') := by
+      (subbundleZeroScheme hfreeE i hL).val.obj (op T') := by
     rw [hx]
-    exact ((subbundleZeroScheme hfreeE i hL).1.toFunctor.map f.op z).2
+    exact ((subbundleZeroScheme hfreeE i hL).val.toFunctor.map f.op z).property
   obtain ⟨x', hx'⟩ := exists_comp_chartEmbedding_eq_of_modulePullback_map_eq_zero (hfreeE := hfreeE)
     (hfreeF := hfreeF) (q := q) (hq := hq) (i := i) (hiq := hiq) (hC := hC) (hLq := hLq) (x := x)
     (modulePullback_map_subbundleMorphism_eq_zero_of_mem hfreeE i hL x hmem)
   refine ⟨(projectiveBundleChartPresentation F hfreeF).toSpace.app (op T') x', Subtype.ext ?_⟩
-  have k1 : ∀ y, (subbundleZeroScheme hfreeE i hL).1.ι.app (op T') (h.hom.app (op T') y) =
+  have k1 : ∀ y, (subbundleZeroScheme hfreeE i hL).val.ι.app (op T') (h.hom.app (op T') y) =
       (projectiveBundleEmbedding hfreeE hfreeF q hq).hom.app (op T') y := fun y => by
     rw [← NatTrans.comp_app_apply, hhom]
   have k2 : (projectiveBundleEmbedding hfreeE hfreeF q hq).hom.app (op T')
@@ -187,9 +185,9 @@ theorem isLocallySurjective_subbundleZeroSchemeLift (hiq : i ≫ q = 0)
       (projectiveBundleChartPresentation E hfreeE).toSpace.app (op T')
         ((yoneda.map (chartEmbedding hfreeE hfreeF q hq)).app (op T') x') := by
     rw [← NatTrans.comp_app_apply, ← NatTrans.comp_app_apply, hatlas]
-  show (subbundleZeroScheme hfreeE i hL).1.ι.app (op T')
+  change (subbundleZeroScheme hfreeE i hL).val.ι.app (op T')
       (h.hom.app (op T') ((projectiveBundleChartPresentation F hfreeF).toSpace.app (op T') x')) =
-    (projectiveBundle E hfreeE).1.map f.op ((subbundleZeroScheme hfreeE i hL).1.ι.app _ z)
+    (projectiveBundle E hfreeE).obj.map f.op ((subbundleZeroScheme hfreeE i hL).val.ι.app _ z)
   rw [k1, k2, ← hx, ← hx']
   rfl
 
@@ -198,19 +196,20 @@ include hE hF in
 `Z(σ)` is an isomorphism. -/
 theorem exists_iso_subbundleZeroScheme (hiq : i ≫ q = 0)
     (hC : (ShortComplex.mk i q hiq).ShortExact) (hLq : L.IsQuasicoherentOnSite) :
-    ∃ e : projectiveBundle F hfreeF ≅ (⟨(subbundleZeroScheme hfreeE i hL).1.toFunctor,
-        (subbundleZeroScheme hfreeE i hL).2.1⟩ : AlgebraicSpaces B S hS),
-      e.hom ≫ ObjectProperty.homMk (subbundleZeroScheme hfreeE i hL).1.ι =
+    ∃ e : projectiveBundle F hfreeF ≅ (⟨(subbundleZeroScheme hfreeE i hL).val.toFunctor,
+        (subbundleZeroScheme hfreeE i hL).property.1⟩ : AlgebraicSpaces B S hS),
+      e.hom ≫ ObjectProperty.homMk (subbundleZeroScheme hfreeE i hL).val.ι =
         projectiveBundleEmbedding hfreeE hfreeF q hq := by
   have : Epi q := hC.epi_g
   obtain ⟨h, hh⟩ := exists_subbundleZeroScheme_lift hfreeE hfreeF q hq i hL hiq
-  have hhom : h.hom ≫ (subbundleZeroScheme hfreeE i hL).1.ι =
+  have hhom : h.hom ≫ (subbundleZeroScheme hfreeE i hL).val.ι =
       (projectiveBundleEmbedding hfreeE hfreeF q hq).hom := congrArg (fun m => m.hom) hh
   have := mono_projectiveBundleEmbedding hfreeE hfreeF q hq
   have : Mono h.hom := mono_of_mono_fac hhom
   have : IsIso h.hom :=
     NormalizationGluing.isIso_of_mono_of_isLocallySurjective_of_isSheaf B S hS
-      (projectiveBundle F hfreeF).2.isSheaf (subbundleZeroScheme hfreeE i hL).2.1.isSheaf h.hom
+      (projectiveBundle F hfreeF).property.isSheaf (subbundleZeroScheme hfreeE i
+          hL).property.1.isSheaf h.hom
       inferInstance
       (isLocallySurjective_subbundleZeroSchemeLift hfreeE hfreeF q hq i hL hiq hC hLq h hh)
   have : IsIso ((ObjectProperty.ι _).map h) := this

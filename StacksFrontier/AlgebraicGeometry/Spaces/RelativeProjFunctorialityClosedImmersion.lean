@@ -48,13 +48,13 @@ variable (d : RelativeProjPoints B S hS πQ) (T : BigFppfOver B S hS) (f : yoned
 /-- The projection `T ×_X Q ⟶ Q` corresponds, over the structure morphism of the fibre, to the
 identity section of the fibre. -/
 theorem pointEquivOver_fibreToSpace :
-    (d.pointEquivOver T f (d.fibreHom T f) ⟨d.fibreToSpace T f, (d.isPullback T f).w⟩).1 =
+    (d.pointEquivOver T f (d.fibreHom T f) ⟨d.fibreToSpace T f, (d.isPullback T f).w⟩).val =
       𝟙 _ := by
   have h : (⟨d.fibreToSpace T f, (d.isPullback T f).w⟩ :
       {u : yoneda.obj (d.fibre T f) ⟶ Q // u ≫ πQ = yoneda.map (d.fibreHom T f) ≫ f}) =
       (d.pointEquivOver T f (d.fibreHom T f)).symm ⟨𝟙 _, Category.id_comp _⟩ := by
     apply Subtype.ext
-    show _ = yoneda.map (𝟙 _) ≫ _
+    change _ = yoneda.map (𝟙 _) ≫ _
     rw [CategoryTheory.Functor.map_id, Category.id_comp]
   rw [h, Equiv.apply_symm_apply]
 
@@ -74,14 +74,14 @@ include hdom
 theorem relativeMapSubfunctor_eq_top_of_relativeMapDomain_eq_top :
     hψ.relativeMapSubfunctor = ⊤ :=
   top_le_iff.1 fun Y y _ => by
-    show _ ⁻¹ᵁ _ = ⊤
+    change _ ⁻¹ᵁ _ = ⊤
     rw [hdom, Scheme.Hom.preimage_top]
 
 /-- The projection `T ×_X Q ⟶ Q` lies in the domain of definition. -/
 theorem isDefinedOn_fibreToSpace (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X) :
     IsDefinedOn dP dQ hψ.hom T f (dQ.fibreHom T f) (dQ.fibreToSpace T f)
       (dQ.isPullback T f).w := by
-  show _ ⁻¹ᵁ _ = ⊤
+  change _ ⁻¹ᵁ _ = ⊤
   rw [hdom T f, Scheme.Hom.preimage_top]
 
 /-- The projection `T ×_X Q ⟶ Q`, as a point of `U(ψ)`. -/
@@ -116,14 +116,14 @@ theorem fibreToDomain_comp_relativeMapSpaceHom (T : BigFppfOver B S hS)
 `T ×_X Q ⟶ T ×_X P` over `T` induced by `r_ψ`. -/
 def fibreMap (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X) : dQ.fibre T f ⟶ dP.fibre T f :=
   (dP.pointEquivOver T f (dQ.fibreHom T f)
-    ⟨hψ.fibrePoint hdom T f, pointHomOn_comp dP dQ hψ.hom T f _ _ _ _⟩).1
+    ⟨hψ.fibrePoint hdom T f, pointHomOn_comp dP dQ hψ.hom T f _ _ _ _⟩).val
 
 /-- `fibreMap` is a morphism over `T`. -/
 @[reassoc (attr := simp)]
 theorem fibreMap_fibreHom (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X) :
     hψ.fibreMap hdom T f ≫ dP.fibreHom T f = dQ.fibreHom T f :=
   (dP.pointEquivOver T f (dQ.fibreHom T f)
-    ⟨hψ.fibrePoint hdom T f, pointHomOn_comp dP dQ hψ.hom T f _ _ _ _⟩).2
+    ⟨hψ.fibrePoint hdom T f, pointHomOn_comp dP dQ hψ.hom T f _ _ _ _⟩).property
 
 /-- `fibreMap` followed by the projection `T ×_X P ⟶ P` is `fibrePoint`. -/
 theorem yoneda_map_fibreMap_comp (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X) :
@@ -143,7 +143,7 @@ theorem toScheme_map_fibreMap (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X) 
     ⟨hψ.fibrePoint hdom T f, pointHomOn_comp dP dQ hψ.hom T f _ _ _ _⟩
   have h2 := sectionOfPoint_pointHomOn dP dQ hψ.hom T f (dQ.fibreHom T f) (dQ.fibreToSpace T f)
     (dQ.isPullback T f).w (hψ.isDefinedOn_fibreToSpace hdom T f)
-  change (dP.pointEquivProjOver T f (dQ.fibreHom T f) ⟨_, _⟩).1 = _ at h2
+  change (dP.pointEquivProjOver T f (dQ.fibreHom T f) ⟨_, _⟩).val = _ at h2
   rw [fibreMap, ← h1, h2]
   congr 1
   exact liftToOpens_congr _ _ (dQ.sectionOfPoint_fibreToSpace T f) _ _ _
@@ -197,7 +197,7 @@ theorem presheaf_relativeMapSpaceHom (W : MorphismProperty Scheme.{u})
   refine MorphismProperty.relative.of_exists fun T g => ?_
   let f : yoneda.obj T ⟶ X := g ≫ πP
   let s : T ⟶ dP.fibre T f :=
-    (dP.pointEquivOver T f (𝟙 T) ⟨g, by rw [CategoryTheory.Functor.map_id, Category.id_comp]⟩).1
+    (dP.pointEquivOver T f (𝟙 T) ⟨g, by rw [CategoryTheory.Functor.map_id, Category.id_comp]⟩).val
   have hs : yoneda.map s ≫ dP.fibreToSpace T f = g := dP.map_pointEquivOver T f (𝟙 T) ⟨g, _⟩
   refine ⟨pullback s (hψ.fibreMap hdom T f),
     yoneda.map (pullback.snd s (hψ.fibreMap hdom T f)) ≫ hψ.fibreToDomain hdom T f,

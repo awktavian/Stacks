@@ -131,9 +131,9 @@ theorem exists_baseChangeEvaluationArrow {X X' : AlgebraicSpaces C S hS}
     ∃ arr' : (show (Space.baseChange H g).groupoid.toGroupoidInFunctors.Evaluation (op V)
         from u₁) ⟶ u₂,
       ((Space.baseChange H g).projection.evaluation (op V)).map arr' = arr := by
-  obtain ⟨hs, ht⟩ := (H.toGroupoidInFunctors.evaluationArrowEquiv (op V) _ _ arr).2
+  obtain ⟨hs, ht⟩ := (H.toGroupoidInFunctors.evaluationArrowEquiv (op V) _ _ arr).property
   have hcompat : H.arrowsToBase.hom.app (op V)
-        (H.toGroupoidInFunctors.evaluationArrowEquiv (op V) _ _ arr).1 =
+        (H.toGroupoidInFunctors.evaluationArrowEquiv (op V) _ _ arr).val =
       g.hom.app (op V)
         ((Space.baseChange H g).groupoid.objectsToBase.hom.app (op V) u₁) :=
     (arrowsToBase_eq_objectsToBase_source H V _).trans

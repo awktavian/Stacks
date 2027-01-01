@@ -148,9 +148,12 @@ instance isEquivalence_iteratedSlicePushforward :
   Adjunction.isEquivalence_right_of_isEquivalence_left (X.iteratedSliceMorphismOfTopoi W).adj
 
 /-- The direct image of the iterated-slice morphism of *ringed* topoi is an equivalence. -/
-instance isEquivalence_iteratedSliceRingedToposHom_pushforward :
+theorem isEquivalence_iteratedSliceRingedToposHom_pushforward :
     (X.iteratedSliceRingedToposHom W).toToposHom.pushforward.IsEquivalence :=
   X.isEquivalence_iteratedSlicePushforward W
+
+attribute [local instance]
+  AlgebraicGeometry.RingedSite.isEquivalence_iteratedSliceRingedToposHom_pushforward
 
 /-- The structure map of the iterated-slice morphism is invertible on underlying sheaves of
 sets. -/

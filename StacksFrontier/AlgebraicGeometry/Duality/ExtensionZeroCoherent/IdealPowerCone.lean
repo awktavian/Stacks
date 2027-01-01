@@ -117,14 +117,14 @@ public lemma mem_idealPowerMultiple_mappingCone_iff {X : Scheme.{u}} (I : X.Idea
     (n : ℕ) {F G : CochainComplex X.Modules ℤ} (α : F ⟶ G) (p q : ℤ) (hpq : p + 1 = q)
     (U : X.Opens) (x : Γ((CochainComplex.mappingCone α).X p, U)) :
     x ∈ (idealPowerMultiple I n ((CochainComplex.mappingCone α).X p)).toSubmodule.obj (op U) ↔
-      ((((CochainComplex.mappingCone.fst α).1.v p q hpq).val.app (op U)).hom x ∈
+      ((((CochainComplex.mappingCone.fst α).val.v p q hpq).val.app (op U)).hom x ∈
           (idealPowerMultiple I n (F.X q)).toSubmodule.obj (op U) ∧
         (((CochainComplex.mappingCone.snd α).v p p (add_zero p)).val.app (op U)).hom x ∈
           (idealPowerMultiple I n (G.X p)).toSubmodule.obj (op U)) :=
   mem_idealPowerMultiple_iff_of_total I n
     ((CochainComplex.mappingCone.inl α).v q p (by lia))
     ((CochainComplex.mappingCone.inr α).f p)
-    ((CochainComplex.mappingCone.fst α).1.v p q hpq)
+    ((CochainComplex.mappingCone.fst α).val.v p q hpq)
     ((CochainComplex.mappingCone.snd α).v p p (add_zero p))
     (CochainComplex.mappingCone.id_X α p q hpq) U x
 

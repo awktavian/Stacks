@@ -4,6 +4,7 @@ public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
 public import Mathlib.Algebra.Category.ModuleCat.Presheaf
 public import Mathlib.Algebra.Category.ModuleCat.Presheaf.EpiMono
 public import Mathlib.Algebra.Module.Projective
+public import Mathlib.LinearAlgebra.TensorProduct.Projective
 public import Mathlib.RingTheory.TensorProduct.Basic
 public import StacksFrontier.Algebra.Module.Adequate.Defs
 
@@ -67,7 +68,7 @@ lemma eq_baseAlgebraHom {B : CommAlgCat.{max u v} A}
 
 section Transitions
 
-variable {F : ModuleValuedFunctor.{max u v w, v} A}
+variable {F : PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A)}
 
 /-- Semilinearity of a transition map of a module-valued functor, with the scalar written as
 an element of the source algebra. -/
@@ -95,7 +96,7 @@ end Transitions
 
 section Determined
 
-variable {M : ModuleCat.{w} A} {F : ModuleValuedFunctor.{max u v w, v} A}
+variable {M : ModuleCat.{w} A} {F : PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A)}
 
 /-- A pure tensor `b ⊗ m` is `b` times the pure tensor `1 ⊗ m`. -/
 private lemma tmul_eq_smul_one_tmul (X : ((CommAlgCat.{max u v} A)ᵒᵖ)ᵒᵖ) (b : X.unop.unop)
@@ -139,7 +140,7 @@ end Determined
 
 section Construct
 
-variable {M : ModuleCat.{w} A} {F : ModuleValuedFunctor.{max u v w, v} A}
+variable {M : ModuleCat.{w} A} {F : PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A)}
   (ψ : (moduleExtension.{w, v} A M).obj (liftedBaseAlgebra.{v} A) ⟶ F.obj (liftedBaseAlgebra.{v} A))
 
 /-- The value at an algebra of the morphism extending a prescribed component at the base
@@ -251,7 +252,7 @@ end Construct
 
 section Adjunction
 
-variable (M : ModuleCat.{w} A) (F : ModuleValuedFunctor.{max u v w, v} A)
+variable (M : ModuleCat.{w} A) (F : PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A))
 
 /-- **Extension of scalars is left adjoint to evaluation at the base algebra.**  Taking the
 component at the base algebra is a bijection from the morphisms of module-valued functors out

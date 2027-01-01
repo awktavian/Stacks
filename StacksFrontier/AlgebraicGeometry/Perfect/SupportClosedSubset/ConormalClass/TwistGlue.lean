@@ -73,7 +73,7 @@ theorem chartEvalSec_natural (U : X.Opens) (hU : U ≤ W) (m : Γ(twistSource i 
   set ψ := (Scheme.Modules.pullback i).map φ
   have e := congrArg (fun χ => χ.app (i ⁻¹ᵁ U) m)
     (evalAt_natural (line i c) ((Scheme.Modules.pullback i).obj F) (i ⁻¹ᵁ W) (chartWedge hgen) ψ)
-  show ((Scheme.Modules.pullback i).obj F').presheaf.map
+  change ((Scheme.Modules.pullback i).obj F').presheaf.map
       (homOfLE (le_image_preimage (i.preimage_mono hU))).op
       ((evalAt (line i c) ((Scheme.Modules.pullback i).obj F') (i ⁻¹ᵁ W) (chartWedge hgen)).app
         (i ⁻¹ᵁ U) ((dualModule (line i c) ◁ ψ).app (i ⁻¹ᵁ U) m)) = _
@@ -106,7 +106,7 @@ theorem chartDescSec_natural (U : X.Opens) (hU : U ≤ W) (y : Γ(quotPull i F, 
         (chartDescSec F hgen U hU y) := by
   have e := congrArg (fun χ => χ.app U y)
     (chartDescent_natural φ hgen (isClosed_chartSupport W (chartEq W f)) subset_rfl)
-  show (supportCohomologySheaf (isClosed_chartSupport W (chartEq W f)) F' (c : ℤ)).presheaf.map
+  change (supportCohomologySheaf (isClosed_chartSupport W (chartEq W f)) F' (c : ℤ)).presheaf.map
       (homOfLE (le_image_preimage hU)).op ((chartDescent i W f F' hgen
         (isClosed_chartSupport W (chartEq W f)) subset_rfl).app U
           (((Scheme.Modules.pushforward i).map ((Scheme.Modules.pullback i).map φ)).app U y)) = _
@@ -123,7 +123,7 @@ theorem chartSec_natural (U : X.Opens) (hU : U ≤ W) (m : Γ(twistSource i c F,
     (supportChangeH_natural (isClosed_zeroLocus i) (isClosed_chartSupport W (chartEq W f))
       (zeroLocus_subset_chartSupport W f hgen) φ (c : ℤ))
   refine e.symm.trans ?_
-  show (supportCohomologySheafMap _ φ (c : ℤ)).app U ((chartTheta F hgen).app U
+  change (supportCohomologySheafMap _ φ (c : ℤ)).app U ((chartTheta F hgen).app U
     (chartSec F hgen U hU m)) = _
   rw [chartTheta_chartSec, chartEvalSec_natural, chartDescSec_natural]
 
@@ -147,7 +147,7 @@ def offZero : X.Opens := ⟨(zeroLocus i)ᶜ, (isClosed_zeroLocus i).isOpen_comp
 /-- The covering of `X` by the charts and the complement of `Z`. -/
 def coverOpen : Option (ChartIndex i c) → X.Opens
   | none => offZero i
-  | some a => a.1.1
+  | some a => a.val.1
 
 variable (F : X.Modules)
 
@@ -155,7 +155,7 @@ variable (F : X.Modules)
 theorem subsingleton_twistSource {U : X.Opens} (hU : U ≤ offZero i) :
     Subsingleton Γ(twistSource i c F, U) := by
   have h : i ⁻¹ᵁ U = ⊥ := eq_bot_iff.2 fun z hz => hU hz ⟨z, rfl⟩
-  show Subsingleton Γ(dualModule (line i c) ⊗ (Scheme.Modules.pullback i).obj F, i ⁻¹ᵁ U)
+  change Subsingleton Γ(dualModule (line i c) ⊗ (Scheme.Modules.pullback i).obj F, i ⁻¹ᵁ U)
   rw [h]
   exact subsingleton_sections_bot _
 
@@ -163,7 +163,7 @@ theorem subsingleton_twistSource {U : X.Opens} (hU : U ≤ offZero i) :
 def coverSec : ∀ (a : Option (ChartIndex i c)) (U : X.Opens), U ≤ coverOpen i c a →
     Γ(twistSource i c F, U) → Γ(supportCohomologySheaf (isClosed_zeroLocus i) F (c : ℤ), U)
   | none, _, _, _ => 0
-  | some a, U, h, m => chartSec F a.2 U h m
+  | some a, U, h, m => chartSec F a.property U h m
 
 /-- The twisted class of a chart sends zero to zero. -/
 theorem chartSec_zero {W : X.Opens} {f : Fin c → Γ(X, W)}
@@ -181,13 +181,13 @@ theorem coverSec_eq_zero_of_le_offZero (a : Option (ChartIndex i c)) {U : X.Open
   rcases a with _ | a
   · rfl
   · rw [Subsingleton.elim m 0]
-    exact chartSec_zero i c F a.2 U h
+    exact chartSec_zero i c F a.property U h
 
-variable (hcharts : ∀ x ∈ zeroLocus i, ∃ a : ChartIndex i c, x ∈ a.1.1)
+variable (hcharts : ∀ x ∈ zeroLocus i, ∃ a : ChartIndex i c, x ∈ a.val.1)
 
 /-- If every point of `Z` lies in a chart, the opens `coverOpen i c a` cover `X`. -/
 private theorem exists_mem_coverOpen
-    (hcharts : ∀ x ∈ zeroLocus i, ∃ a : ChartIndex i c, x ∈ a.1.1) (x : X) :
+    (hcharts : ∀ x ∈ zeroLocus i, ∃ a : ChartIndex i c, x ∈ a.val.1) (x : X) :
     ∃ a, x ∈ coverOpen i c a := by
   by_cases hx : x ∈ zeroLocus i
   · obtain ⟨a, ha⟩ := hcharts x hx
@@ -205,18 +205,18 @@ theorem exists_twistMap :
     (exists_mem_coverOpen i c hcharts) (coverSec i c F) ?_ ?_ ?_ ?_
   · rintro (_ | a) U h m m'
     · exact (add_zero 0).symm
-    · exact chartSec_add F a.2 U h m m'
+    · exact chartSec_add F a.property U h m m'
   · rintro (_ | a) U h r m
     · exact (smul_zero r).symm
-    · exact chartSec_smul F a.2 U h r m
+    · exact chartSec_smul F a.property U h r m
   · rintro (_ | a) U V hUV hV m
     · exact (map_zero _).symm
-    · exact chartSec_restrict F a.2 hUV hV m
+    · exact chartSec_restrict F a.property hUV hV m
   · rintro (_ | a) (_ | b) U ha hb m
     · rfl
     · exact (coverSec_eq_zero_of_le_offZero i c F (some b) hb ha m).symm
     · exact coverSec_eq_zero_of_le_offZero i c F (some a) ha hb m
-    · exact chartSec_agree F a.2 b.2 ha hb m
+    · exact chartSec_agree F a.property b.property ha hb m
 
 /-- **The glued twisted class**
 `i_*(⋀^c(𝒞_{Z/X})^∨ ⊗_{𝒪_Z} i^*ℱ) ⟶ ℋ^c_Z(ℱ)`. -/
@@ -248,14 +248,14 @@ theorem twistMap_natural {F F' : X.Modules} (φ : F ⟶ F') :
   refine Stacks.AlgebraicGeometry.ModuleLimits.hom_ext_of_app_eq_of_cover (coverOpen i c)
     (coverOpen_covers i c hcharts) fun a U h => ?_
   ext m
-  show (twistMap i c F' hcharts).app U (((twistFunctor i c).map φ).app U m) =
+  change (twistMap i c F' hcharts).app U (((twistFunctor i c).map φ).app U m) =
     (supportCohomologySheafMap (isClosed_zeroLocus i) φ (c : ℤ)).app U
       ((twistMap i c F hcharts).app U m)
   refine (twistMap_app i c F' hcharts a U h _).trans ?_
   refine Eq.trans ?_ (congrArg _ (twistMap_app i c F hcharts a U h m)).symm
   rcases a with _ | a
   · exact (map_zero _).symm
-  · exact chartSec_natural φ a.2 U h m
+  · exact chartSec_natural φ a.property U h m
 
 end Glue
 

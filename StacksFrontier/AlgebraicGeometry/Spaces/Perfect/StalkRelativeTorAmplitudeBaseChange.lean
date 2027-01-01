@@ -62,7 +62,7 @@ the stalk map `𝒪_{X, x̄} ⟶ 𝒪_{X', x̄'}` of a K-flat complex of `𝒪_{
 amplitude in `[a, b]` over `𝒪_{Y, ȳ}` has Tor amplitude in `[a, b]` over `𝒪_{Y', ȳ'}`. -/
 theorem hasTorAmplitudeCanonical_structureStalk_of_cartesian {X' X Y' Y : AlgebraicSpaces B S hS}
     (g' : X' ⟶ X) (f' : X' ⟶ Y') (f : X ⟶ Y) (h : Y' ⟶ Y) (hpb : IsPullback g' f' f h)
-    (hf : IsFlat B S hS f.hom) (x' : GeometricPoint B S hS X'.1)
+    (hf : IsFlat B S hS f.hom) (x' : GeometricPoint B S hS X'.obj)
     (K : CochainComplex
       (ModuleCat.{u} (structureStalkRing B S hS X (geometricPointMap g'.hom x'))) ℤ)
     (hK : CochainComplex.KFlat.{u, u} K) (a b : ℤ) :

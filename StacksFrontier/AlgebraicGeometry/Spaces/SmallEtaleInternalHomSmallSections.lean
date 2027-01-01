@@ -22,6 +22,8 @@ Hom in its second variable) and under the action of the sections of `𝒪_F` ove
 * `AlgebraicGeometry.Space.smallEtaleInternalHomSmallSectionsEquiv_smul`: the module structure.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.instEssentiallySmallSmallEtaleRingedSite
+
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite AlgebraicGeometry

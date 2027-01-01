@@ -74,7 +74,7 @@ theorem isIso_derivedComparison_app_single_of_degreewise (H : IsPullback g' f' f
     (e : DerivedCategory.Plus.Qh.obj L ≅
       (DerivedCategory.Plus.singleFunctor
         (SheafOfModules.{u} (structureSheafRing X.toRingedSpace)) 0).obj F)
-    (hL : IsIso ((modulePushforward f.toLRSHom.toShHom).rightDerivedFunctorPlusUnit.app L))
+    (hL : IsIso ((modulePushforward f.toLRSHom.toShHom).rightDerivedFunctorPlusUnith.app L))
     (hiso : ∀ n : ℤ, IsIso ((underivedComparison H.w G).app (L.obj.as.X n)))
     (hac : ∀ n : ℤ, (modulePushforward f'.toLRSHom.toShHom).rightAcyclic
       ((totalCoefficients g' f' G).obj (L.obj.as.X n))) :
@@ -159,13 +159,14 @@ both sides. -/
 theorem isIso_derivedComparison_app_single_of_affineOpenCover (H : IsPullback g' f' f g)
     [AlgebraicGeometry.IsAffineHom (pullback.diagonal (terminal.from X))]
     [AlgebraicGeometry.IsAffineHom (pullback.diagonal (terminal.from S))]
-    (T : X.AffineOpenCover.{u, u}) [Fintype T.I₀]
+    (T : X.AffineOpenCover.{u, u}) [Finite T.I₀]
     (G : SheafOfModules.{u} (structureSheafRing S'.toRingedSpace)) [G.IsQuasicoherent]
     (hG : AlgebraicGeometry.IsFlatOver g.toLRSHom.toShHom G)
     (F : SheafOfModules.{u} (structureSheafRing X.toRingedSpace)) [hF : F.IsQuasicoherent] :
     IsIso ((derivedComparison G H.w hG).app
       ((DerivedCategory.Plus.singleFunctor
         (SheafOfModules.{u} (structureSheafRing X.toRingedSpace)) 0).obj F)) := by
+  have := Fintype.ofFinite T.I₀
   let Fq : (_root_.SheafOfModules.isQuasicoherent X.ringCatSheaf).FullSubcategory := ⟨F, hF⟩
   exact isIso_derivedComparison_app_single_of_degreewise H G hG F
     ((HomotopyCategory.Plus.quotient X.Modules).obj ((absoluteCechComplexPlus T).obj Fq))

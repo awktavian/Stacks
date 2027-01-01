@@ -130,14 +130,13 @@ def sliceOverlapNatIso :
     apply (isPullback_pullbackSndPullbackSnd_right i f g h hc W).hom_ext
     · simp only [Functor.comp_map, Over.comp_left, Category.assoc,
         sliceOverlapIso_hom_left_comp_fst]
-      simp [Over.pullback, pullback.lift_fst_assoc, Category.assoc]
-      simp only [pullback.lift_fst]
+      simp [Over.pullback, Category.assoc]
       simpa only [Category.assoc] using
         (congrArg (fun q => q ≫ k.left) (sliceOverlapIso_hom_left_comp_fst i f g h hc Z)).symm
     · simp only [Functor.comp_map, Over.comp_left, Category.assoc,
         sliceOverlapIso_hom_left_comp_snd]
       simp [Over.pullback]
-      simp only [pullback.lift_snd, sliceOverlapIso_hom_left_comp_snd])
+      simp only [sliceOverlapIso_hom_left_comp_snd])
 
 end Square
 
@@ -358,7 +357,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- Properness is invariant under pullback along a thickening subspace of the target, for a map
 locally of finite type on both sides. -/
 theorem isProper_iff_of_preimage_isThickening
-    {Y' X' : AlgebraicSpaces B S hS} (Y : Subfunctor Y'.1) (q : X' ⟶ Y')
+    {Y' X' : AlgebraicSpaces B S hS} (Y : Subfunctor Y'.obj) (q : X' ⟶ Y')
     (hY : IsThickening B S hS Y' Y)
     (hleft : IsLocallyOfFiniteType B S hS (Y.fromPreimage q.hom))
     (hright : IsLocallyOfFiniteType B S hS q.hom) :

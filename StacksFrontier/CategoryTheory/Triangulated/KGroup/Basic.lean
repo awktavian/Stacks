@@ -42,8 +42,6 @@ section
 
 @[expose] public section
 
-set_option backward.isDefEq.respectTransparency false
-
 /-
 # Problem Description
 
@@ -87,7 +85,7 @@ variable {C : Type u} [Category.{v} C] [Limits.HasZeroObject C] [HasShift C ℤ]
   [Preadditive C] [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C]
 
 /-- The class `[X] ∈ K₀(C)` of an object `X` of `C`. -/
-def cls (X : C) : K0 C := QuotientAddGroup.mk (FreeAbelianGroup.of X)
+def cls (X : C) : K0 C := QuotientAddGroup.mk (FreeAddCommGroup.of X)
 
 /-- For a distinguished triangle `X ⟶ Y ⟶ Z ⟶ X⟦1⟧`, `[Y] - [X] - [Z] = 0` in `K₀(C)`. -/
 theorem cls_rel (T : Triangle C) (hT : T ∈ distTriang C) :
@@ -110,19 +108,19 @@ variable {D : Type u'} [Category.{v'} D] [Limits.HasZeroObject D] [HasShift D �
 @[stacks 0FCQ "the homomorphism itself; `map_cls` is its defining property and `map_unique` is
 its uniqueness", sga "6 I 6.3" "triangulated case"]
 noncomputable def map (F : C ⥤ D) [F.CommShift ℤ] [F.IsTriangulated] : K0 C →+ K0 D :=
-  QuotientAddGroup.lift _ (FreeAbelianGroup.lift fun X => cls (F.obj X)) fun x hx => by
+  QuotientAddGroup.lift _ (FreeAddCommGroup.lift fun X => cls (F.obj X)) fun x hx => by
     refine (AddSubgroup.closure_le
-      (K := (FreeAbelianGroup.lift fun X => cls (F.obj X)).ker)).2 ?_ hx
+      (K := (FreeAddCommGroup.lift fun X => cls (F.obj X)).ker)).2 ?_ hx
     rintro _ ⟨T, hT, rfl⟩
-    rw [SetLike.mem_coe, AddMonoidHom.mem_ker, map_sub, map_sub, FreeAbelianGroup.lift_apply_of,
-      FreeAbelianGroup.lift_apply_of, FreeAbelianGroup.lift_apply_of]
+    rw [SetLike.mem_coe, AddMonoidHom.mem_ker, map_sub, map_sub, FreeAddCommGroup.lift_apply_of,
+      FreeAddCommGroup.lift_apply_of, FreeAddCommGroup.lift_apply_of]
     exact cls_rel (F.mapTriangle.obj T) (F.map_distinguished T hT)
 
 /-- `K₀(F)` sends the class of an object `X` of `C` to the class of `F(X)`. -/
 @[simp, stacks 0FCQ "the defining property of `map`"]
 theorem map_cls (F : C ⥤ D) [F.CommShift ℤ] [F.IsTriangulated] (X : C) :
     map F (cls X) = cls (F.obj X) :=
-  FreeAbelianGroup.lift_apply_of _ _
+  FreeAddCommGroup.lift_apply_of _ _
 
 /-- `K₀(F)` is the only homomorphism `K₀(C) → K₀(D)` sending `[X]` to `[F(X)]` for every object
 `X` of `C`. -/
@@ -550,12 +548,12 @@ theorem eulerClass_additive_on_triangles (H : D ⥤ A) (hH : H.IsHomological)
 kills the subgroup of relations if it kills each generator `[Y] - [X] - [Z]`. -/
 private theorem eq_zero_of_mem_closure_triangle_rel {C : Type*} [Category C] [HasZeroObject C]
     [HasShift C ℤ] [Preadditive C] [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C]
-    {G : Type*} [AddCommGroup G] (f : FreeAbelianGroup C →+ G)
-    (h : ∀ T ∈ distTriang C, f (FreeAbelianGroup.of T.obj₂) - f (FreeAbelianGroup.of T.obj₁) -
-      f (FreeAbelianGroup.of T.obj₃) = 0) :
+    {G : Type*} [AddCommGroup G] (f : FreeAddCommGroup C →+ G)
+    (h : ∀ T ∈ distTriang C, f (FreeAddCommGroup.of T.obj₂) - f (FreeAddCommGroup.of T.obj₁) -
+      f (FreeAddCommGroup.of T.obj₃) = 0) :
     ∀ x ∈ AddSubgroup.closure {x | ∃ T ∈ distTriang C,
-      x = FreeAbelianGroup.of T.obj₂ - FreeAbelianGroup.of T.obj₁ -
-        FreeAbelianGroup.of T.obj₃}, f x = 0 := fun x hx => by
+      x = FreeAddCommGroup.of T.obj₂ - FreeAddCommGroup.of T.obj₁ -
+        FreeAddCommGroup.of T.obj₃}, f x = 0 := fun x hx => by
   refine (AddSubgroup.closure_le (K := f.ker)).2 ?_ hx
   rintro _ ⟨T, hT, rfl⟩
   rw [SetLike.mem_coe, AddMonoidHom.mem_ker, map_sub, map_sub]
@@ -571,11 +569,11 @@ theorem K0_homomorphism_of_homological (H : D ⥤ A) (hH : H.IsHomological)
     (hfin : ∀ X : D, {i : ℤ | ¬ IsZero (H.obj ((shiftFunctor D i).obj X))}.Finite) :
     ∃ φ : K0 D →+ KZero A, ∀ X : D, φ (K0.cls X) = eulerClass D A H X := by
   -- The lift of `eulerClass` from the free abelian group.
-  set f : FreeAbelianGroup D →+ KZero A := FreeAbelianGroup.lift (eulerClass D A H) with hf
+  set f : FreeAddCommGroup D →+ KZero A := FreeAddCommGroup.lift (eulerClass D A H) with hf
   -- `f` kills the triangle relations.
   have hker := eq_zero_of_mem_closure_triangle_rel f fun T hT => by
-    rw [hf, FreeAbelianGroup.lift_apply_of, FreeAbelianGroup.lift_apply_of,
-      FreeAbelianGroup.lift_apply_of, eulerClass_additive_on_triangles D A H hH hfin T hT]
+    rw [hf, FreeAddCommGroup.lift_apply_of, FreeAddCommGroup.lift_apply_of,
+      FreeAddCommGroup.lift_apply_of, eulerClass_additive_on_triangles D A H hH hfin T hT]
     abel
   exact ⟨QuotientAddGroup.lift _ f hker, fun X => by simp [K0.cls, hf]⟩
 
@@ -679,9 +677,9 @@ theorem exists_bilinear_of_bifunctor
     let := csL X'
     let := hL X'
     exact map_cls (F.flip.obj X') X
-  let B : FreeAbelianGroup D →+ (K0 D' →+ K0 D'') := FreeAbelianGroup.lift partialR
+  let B : FreeAddCommGroup D →+ (K0 D' →+ K0 D'') := FreeAddCommGroup.lift partialR
   have hB := eq_zero_of_mem_closure_triangle_rel B fun T hT => by
-    simp only [B, FreeAbelianGroup.lift_apply_of]
+    simp only [B, FreeAddCommGroup.lift_apply_of]
     refine hom_ext fun X' => ?_
     rw [AddMonoidHom.sub_apply, AddMonoidHom.sub_apply, AddMonoidHom.zero_apply, hPR, hPR, hPR,
       ← hPL X' T.obj₂, ← hPL X' T.obj₁, ← hPL X' T.obj₃, ← map_sub, ← map_sub, cls_rel T hT,

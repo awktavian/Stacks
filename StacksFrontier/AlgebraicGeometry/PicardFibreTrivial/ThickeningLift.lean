@@ -132,27 +132,27 @@ private theorem isQuasicoherent_toSheafOfModules_idealPowerMultiple (n : ℕ) [F
 generators of `ℐ`.** -/
 theorem exists_eq_sum_smul_of_drop_eq_zero [F.IsQuasicoherent] {r : ℕ} (a : Fin r → Γ(X, ⊤))
     (hgen : ∀ U : X.affineOpens,
-      I.ideal U ≤ Ideal.span (Set.range fun i => restrictTop (a i) U.1))
-    {k : ℕ} (hk : 1 ≤ k) (U : X.affineOpens) (t : Γ(idealPowerQuotient I k F, U.1))
-    (ht : (idealPowerQuotientDrop I hk F).app U.1 t = 0) :
-    ∃ c : Fin r → Γ(idealPowerQuotient I k F, U.1), t = ∑ i, restrictTop (a i) U.1 • c i := by
+      I.ideal U ≤ Ideal.span (Set.range fun i => restrictTop (a i) U.val))
+    {k : ℕ} (hk : 1 ≤ k) (U : X.affineOpens) (t : Γ(idealPowerQuotient I k F, U.val))
+    (ht : (idealPowerQuotientDrop I hk F).app U.val t = 0) :
+    ∃ c : Fin r → Γ(idealPowerQuotient I k F, U.val), t = ∑ i, restrictTop (a i) U.val • c i := by
   have := isQuasicoherent_toSheafOfModules_idealPowerMultiple I F k
-  obtain ⟨s, rfl⟩ : ∃ s : Γ(F, U.1), (quotπ I F k).app U.1 s = t :=
-    Stacks.SectionEpiAffine.surjective_app_of_isAffineOpen X (quotπ I F k) U.1 U.2 t
-  have h1 : (quotπ I F 1).app U.1 s = 0 := by
+  obtain ⟨s, rfl⟩ : ∃ s : Γ(F, U.val), (quotπ I F k).app U.val s = t :=
+    Stacks.SectionEpiAffine.surjective_app_of_isAffineOpen X (quotπ I F k) U.val U.property t
+  have h1 : (quotπ I F 1).app U.val s = 0 := by
     rw [show quotπ I F 1 = quotπ I F k ≫ idealPowerQuotientDrop I hk F from
       (idealPowerQuotientDrop_π I hk F).symm]
     exact ht
   obtain ⟨x, hx⟩ := exists_app_eq_of_shortExact _ (idealPowerQuotientShortComplex_shortExact I 1 F)
-    U.1 s h1
+    U.val s h1
   have hmem : s ∈ (Stacks.AlgebraicGeometry.IdealPower.idealPowerMultiple I 1 F).toSubmodule.obj
-      (op U.1) := by
+      (op U.val) := by
     rw [← Stacks.AlgebraicGeometry.IdealPowerComparison.algebraization_idealPowerMultiple_eq, ← hx]
-    exact x.2
+    exact x.property
   rw [Stacks.AlgebraicGeometry.IdealPowerComparison.obj_idealPowerMultiple, pow_one] at hmem
   obtain ⟨c, rfl⟩ :=
     exists_eq_sum_smul_of_mem_span_smul_top _ (Submodule.smul_mono_left (hgen U) hmem)
-  refine ⟨fun i => (quotπ I F k).app U.1 (c i), ?_⟩
+  refine ⟨fun i => (quotπ I F k).app U.val (c i), ?_⟩
   rw [map_sum]
   exact Finset.sum_congr rfl fun i _ => (quotπ I F k).app_smul _ _
 
@@ -163,7 +163,7 @@ by global functions `a₁, …, a_r` which kill `ℱ / ℐ ℱ` and whose ideal 
 theorem surjective_rightDerived_zero_map_idealPowerQuotientDrop [F.IsQuasicoherent]
     {r : ℕ} (a : Fin r → Γ(X, ⊤))
     (hgen : ∀ U : X.affineOpens,
-      I.ideal U ≤ Ideal.span (Set.range fun i => restrictTop (a i) U.1))
+      I.ideal U ≤ Ideal.span (Set.range fun i => restrictTop (a i) U.val))
     (hkill₁ : ∀ i, globalSmul (a i) (idealPowerQuotient I 1 F) = 0)
     {k : ℕ} (hk : 1 ≤ k)
     (hkill : ∀ x ∈ Ideal.span (Set.range a) ^ k, globalSmul x (idealPowerQuotient I k F) = 0)

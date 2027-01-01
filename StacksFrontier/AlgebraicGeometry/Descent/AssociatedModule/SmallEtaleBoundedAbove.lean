@@ -53,6 +53,8 @@ transparency.
 * [Stacks Project, Tag 08HE](https://stacks.math.columbia.edu/tag/08HE)
 -/
 
+attribute [local instance] AlgebraicGeometry.SmallEtale.hasDerivedCategory_smallEtaleRingedSite
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits

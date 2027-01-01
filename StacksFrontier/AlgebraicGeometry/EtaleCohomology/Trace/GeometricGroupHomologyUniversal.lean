@@ -53,30 +53,30 @@ namespace AlgebraicGeometry
 
 attribute [local instance] compactSpace_etaleFundamentalGroup
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.1 ⟶ Spec (.of k))
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k))
   [IsCurve k f] [Smooth f] [GeometricallyConnected f] (kbar : Type u) [Field kbar]
   [Algebra k kbar] [IsAlgClosed kbar] [Algebra.IsAlgebraic k kbar] [IsAlgClosure k kbar]
   (Λ : Type) [Ring Λ] [Fintype Λ]
   (y : GeometricPoint (fieldBaseChange (Over.mk f) kbar)) (j : CompactificationOf (Over.mk f))
-  [ConnectedSpace X.1] [ConnectedSpace (fieldBaseChange (Over.mk f) kbar)] [CompactSpace X.1]
-  [QuasiSeparatedSpace X.1]
+  [ConnectedSpace X.obj] [ConnectedSpace (fieldBaseChange (Over.mk f) kbar)] [CompactSpace X.obj]
+  [QuasiSeparatedSpace X.obj]
 
 /-- **The homology `H_q(π₁(X_k̄), M) = H^q(π₁(X_k̄), M^∨)^∨`** of the geometric fundamental group,
 on finite `Λ`-modules with continuous action of `π₁(X, η̄)`. -/
 abbrev geometricGroupHomology :
     Stacks.CategoryHomology.HomologicalDeltaFunctor
-      (FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
+      (FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom)))
       (ModuleCat.{u + 1} Λ) :=
   restrictedHomologyDelta Λ (geometricFundamentalGroupMap B X f kbar
     (contains_fieldBaseChange_of_isCurve B X f kbar) y)
 
-omit [IsAlgClosed kbar] [IsAlgClosure k kbar] [ConnectedSpace X.1] [CompactSpace X.1]
-  [QuasiSeparatedSpace X.1] in
+omit [Smooth f] [GeometricallyConnected f] [IsAlgClosed kbar] [IsAlgClosure k kbar] [Fintype Λ]
+  [ConnectedSpace X.obj] [CompactSpace X.obj] [QuasiSeparatedSpace X.obj] in
 /-- `H⁰(π₁(X_k̄), N) = N^{π₁(X_k̄)}` is finite. -/
-theorem finite_geometricGroupCohomology_zero [ConnectedSpace X.1]
-    (N : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
+theorem finite_geometricGroupCohomology_zero [Finite Λ] [ConnectedSpace X.obj]
+    (N : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
       (y.map (fieldBaseChangeObjProj B X f kbar
         (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))) :
     Finite (((geometricGroupCohomology B X Λ f kbar
@@ -98,7 +98,7 @@ variable (hn : IsUnit ((Fintype.card Λ : ℕ) : kbar))
 include hn hcomp j in
 /-- **`H^q(π₁(X_k̄), N)` is finite** for every finite `N` and every `q`. -/
 theorem finite_geometricGroupCohomology
-    (N : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
+    (N : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
       (y.map (fieldBaseChangeObjProj B X f kbar
         (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))) (q : ℕ) :
     Finite (((geometricGroupCohomology B X Λ f kbar
@@ -156,9 +156,9 @@ theorem finite_geometricGroupCohomology
   | 1 =>
     -- embed `N` into a permutation module through the untwisted unit
     obtain ⟨H₀, hH₀n, hH₀o, htriv⟩ :=
-      exists_isOpen_normal_subgroup_ρ_eq_one_finiteType Λ (EtaleFundamentalGroup X.1
+      exists_isOpen_normal_subgroup_ρ_eq_one_finiteType Λ (EtaleFundamentalGroup X.obj
         (y.map (fieldBaseChangeObjProj B X f kbar hK).hom)) N
-    let H : OpenSubgroup (EtaleFundamentalGroup X.1 (y.map (fieldBaseChangeObjProj B X f kbar
+    let H : OpenSubgroup (EtaleFundamentalGroup X.obj (y.map (fieldBaseChangeObjProj B X f kbar
       hK).hom)) := ⟨H₀, hH₀o⟩
     have : H.toSubgroup.Normal := hH₀n
     let Q : ObjectProperty.FullSubcategory (ModuleCat.isFG.{u + 1} Λ) :=
@@ -181,7 +181,7 @@ theorem finite_geometricGroupCohomology
     have : Finite g.ker := by
       refine Finite.of_surjective (fun z : (E.functor 0).obj S.X₃ ↦
         (⟨(E.δ hS 0).hom z, ?_⟩ : g.ker)) ?_
-      · show ((E.functor 1).map S.f).hom ((E.δ hS 0).hom z) = 0
+      · change ((E.functor 1).map S.f).hom ((E.δ hS 0).hom z) = 0
         rw [← ModuleCat.comp_apply, E.δ_map_f hS 0]
         rfl
       · rintro ⟨x, hx⟩
@@ -202,7 +202,7 @@ theorem coeffaceable_geometricGroupHomology
   have : (geometricGroupCohomology B X Λᵐᵒᵖ f kbar hK y).ElementwiseEffaceable :=
     elementwiseEffaceable_restrictedCohomologyDelta Λᵐᵒᵖ _
       (isInducing_geometricFundamentalGroupMap B X f kbar hK y)
-  have : (finiteTypeContinuousModuleDualEquivalence Λ (EtaleFundamentalGroup X.1
+  have : (finiteTypeContinuousModuleDualEquivalence Λ (EtaleFundamentalGroup X.obj
       (y.map (fieldBaseChangeObjProj B X f kbar hK).hom))).functor.Additive :=
     finiteTypeContinuousModuleDual_additive Λ _
   have hnOp : IsUnit ((Fintype.card Λᵐᵒᵖ : ℕ) : kbar) := by

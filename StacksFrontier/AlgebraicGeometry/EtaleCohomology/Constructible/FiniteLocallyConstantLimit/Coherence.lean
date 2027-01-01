@@ -259,19 +259,19 @@ public theorem smallEtaleBaseChange_factoredCompIso_inv_assoc (B : BigEtaleSite.
 /-- The identity comparison of small étale base change is the canonical comparison for slice
 pullback along an identity, after forgetting the étale condition. -/
 public theorem smallEtaleBaseChange_idIso_hom_inclusion (B : BigEtaleSite.{u}) (X : B.Scheme)
-    (U : SmallEtale B X.1 X.property) :
-    (SmallEtale.inclusion B X.1 X.property).map ((smallEtaleBaseChange_idIso B X).hom.app U) =
+    (U : SmallEtale B X.obj X.property) :
+    (SmallEtale.inclusion B X.obj X.property).map ((smallEtaleBaseChange_idIso B X).hom.app U) =
       Over.pullbackId.hom.app U.obj := by
   simp only [ObjectProperty.ι_obj, smallEtaleBaseChange_obj_obj, id_obj, smallEtaleBaseChange_idIso,
     fullyFaithfulCancelRight_hom_app, Iso.trans_hom, eqToIso.hom, isoWhiskerLeft_hom, Iso.symm_hom,
     NatTrans.comp_app, comp_obj, eqToHom_app, whiskerLeft_app, rightUnitor_hom_app,
     leftUnitor_inv_app, Category.comp_id, ObjectProperty.ι_map]
-  exact (SmallEtale.inclusion B X.1 X.property).map_preimage _
+  exact (SmallEtale.inclusion B X.obj X.property).map_preimage _
 
 /-- The composition comparison against an identity on the right is inverse to the identity
 comparison. -/
 public theorem smallEtaleBaseChange_compIso_comp_id (B : BigEtaleSite.{u})
-    {Y X : B.Scheme} (r : Y ⟶ X) (U : SmallEtale B X.1 X.property) :
+    {Y X : B.Scheme} (r : Y ⟶ X) (U : SmallEtale B X.obj X.property) :
     (smallEtaleBaseChange_compIso B Y X X r (𝟙 X)).val.inv.app U ≫
         (smallEtaleBaseChange B r).map ((smallEtaleBaseChange_idIso B X).hom.app U) =
       𝟙 ((smallEtaleBaseChange B r).obj U) := by
@@ -284,9 +284,9 @@ public theorem smallEtaleBaseChange_compIso_comp_id (B : BigEtaleSite.{u})
       Over.pullback_obj_left, Functor.id_obj, Functor.comp_obj, Over.pullbackComp,
       conjugateIsoEquiv, conjugateEquiv, Iso.homCongr_symm, Equiv.trans_def, mateEquiv,
       Over.mapPullbackAdj, Over.map_obj_left, Equiv.trans_apply, Iso.homCongr_apply,
-      Iso.symm_inv, Iso.symm_hom, TwoSquare.equivNatTrans_symm_apply, Equiv.coe_fn_mk,
+      Iso.symm_inv, Iso.symm_hom, Equiv.coe_fn_mk,
       Functor.whiskerRight_comp, Functor.whiskerLeft_comp, Category.assoc,
-      TwoSquare.equivNatTrans_apply, Equiv.symm_trans, Equiv.symm_mk, Equiv.symm_symm,
+      Equiv.symm_trans, Equiv.symm_mk,
       Iso.symm_symm_eq, Over.mapComp, NatTrans.comp_app, Functor.rightUnitor_inv_app,
       Functor.whiskerLeft_app, Adjunction.comp_unit_app, Adjunction.mkOfHomEquiv_unit_app,
       Over.map_obj_hom, Over.pullback_obj_hom, Over.id_left, Functor.associator_hom_app,
@@ -303,7 +303,7 @@ public theorem smallEtaleBaseChange_compIso_comp_id (B : BigEtaleSite.{u})
 /-- The factored composition comparison along `r ≫ 𝟙 = r` is base change of the identity
 comparison. -/
 public theorem smallEtaleBaseChange_factoredCompIso_comp_id_inv (B : BigEtaleSite.{u})
-    {Y X : B.Scheme} (r : Y ⟶ X) (U : SmallEtale B X.1 X.property) :
+    {Y X : B.Scheme} (r : Y ⟶ X) (U : SmallEtale B X.obj X.property) :
     (smallEtaleBaseChange_factoredCompIso B Y X X r (𝟙 X) r (Category.comp_id r)).inv.app U =
       (smallEtaleBaseChange B r).map ((smallEtaleBaseChange_idIso B X).inv.app U) := by
   rw [← cancel_mono ((smallEtaleBaseChange B r).map ((smallEtaleBaseChange_idIso B X).hom.app U)),
@@ -316,7 +316,7 @@ public theorem smallEtaleBaseChange_factoredCompIso_comp_id_inv (B : BigEtaleSit
 /-- The composition comparison against an identity on the left is inverse to the identity
 comparison. -/
 public theorem smallEtaleBaseChange_compIso_id_comp (B : BigEtaleSite.{u})
-    {Y X : B.Scheme} (r : Y ⟶ X) (U : SmallEtale B X.1 X.property) :
+    {Y X : B.Scheme} (r : Y ⟶ X) (U : SmallEtale B X.obj X.property) :
     (smallEtaleBaseChange_compIso B Y Y X (𝟙 Y) r).val.inv.app U ≫
         (smallEtaleBaseChange_idIso B Y).hom.app ((smallEtaleBaseChange B r).obj U) =
       𝟙 ((smallEtaleBaseChange B r).obj U) := by
@@ -329,9 +329,9 @@ public theorem smallEtaleBaseChange_compIso_id_comp (B : BigEtaleSite.{u})
       Over.pullback_obj_left, Functor.id_obj, Functor.comp_obj, Over.pullbackComp,
       conjugateIsoEquiv, conjugateEquiv, Iso.homCongr_symm, Equiv.trans_def, mateEquiv,
       Over.mapPullbackAdj, Over.map_obj_left, Equiv.trans_apply, Iso.homCongr_apply,
-      Iso.symm_inv, Iso.symm_hom, TwoSquare.equivNatTrans_symm_apply, Equiv.coe_fn_mk,
+      Iso.symm_inv, Iso.symm_hom, Equiv.coe_fn_mk,
       Functor.whiskerRight_comp, Functor.whiskerLeft_comp, Category.assoc,
-      TwoSquare.equivNatTrans_apply, Equiv.symm_trans, Equiv.symm_mk, Equiv.symm_symm,
+      Equiv.symm_trans, Equiv.symm_mk,
       Iso.symm_symm_eq, Over.mapComp, NatTrans.comp_app, Functor.rightUnitor_inv_app,
       Functor.whiskerLeft_app, Adjunction.comp_unit_app, Adjunction.mkOfHomEquiv_unit_app,
       Over.map_obj_hom, Over.pullback_obj_hom, Over.id_left, Category.comp_id,
@@ -347,7 +347,7 @@ public theorem smallEtaleBaseChange_compIso_id_comp (B : BigEtaleSite.{u})
 
 /-- The factored composition comparison along `𝟙 ≫ r = r` is the identity comparison. -/
 public theorem smallEtaleBaseChange_factoredCompIso_id_comp_inv (B : BigEtaleSite.{u})
-    {Y X : B.Scheme} (r : Y ⟶ X) (U : SmallEtale B X.1 X.property) :
+    {Y X : B.Scheme} (r : Y ⟶ X) (U : SmallEtale B X.obj X.property) :
     (smallEtaleBaseChange_factoredCompIso B Y Y X (𝟙 Y) r r (Category.id_comp r)).inv.app U =
       (smallEtaleBaseChange_idIso B Y).inv.app ((smallEtaleBaseChange B r).obj U) := by
   rw [← cancel_mono ((smallEtaleBaseChange_idIso B Y).hom.app ((smallEtaleBaseChange B r).obj U)),

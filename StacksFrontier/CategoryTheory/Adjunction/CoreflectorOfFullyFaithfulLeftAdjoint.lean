@@ -71,7 +71,7 @@ variable (G : D ⥤ C) (R : C ⥤ D) (P L : ObjectProperty C)
 /-- **The coreflector `F ↦ G (R F)`** from `L` to `P`, for a pair of functors `G`, `R` such that
 `G (R F)` satisfies `P` whenever `F` satisfies `L`. -/
 def coreflectorOfLeftAdjoint : L.FullSubcategory ⥤ P.FullSubcategory :=
-  P.lift (L.ι ⋙ R ⋙ G) fun F => hA _ F.2
+  P.lift (L.ι ⋙ R ⋙ G) fun F => hA _ F.property
 
 /-- The underlying object of the coreflector at `F` is `G (R F)`. -/
 @[simp]
@@ -156,12 +156,12 @@ theorem coreflectorOfLeftAdjointLift_counit_comp {M F : C} (hM : IsIso (adj.coun
 `ε_M⁻¹ ≫ G (R ψ)`. -/
 def coreflectorOfLeftAdjointHomEquiv (M : P.FullSubcategory) (F : L.FullSubcategory) :
     ((ιOfLE hPL).obj M ⟶ F) ≃ (M ⟶ (coreflectorOfLeftAdjoint G R P L hA).obj F) where
-  toFun ψ := homMk (coreflectorOfLeftAdjointLift adj (hB M.obj M.2) ψ.hom)
+  toFun ψ := homMk (coreflectorOfLeftAdjointLift adj (hB M.obj M.property) ψ.hom)
   invFun φ := homMk ((φ.hom : M.obj ⟶ G.obj (R.obj F.obj)) ≫ adj.counit.app F.obj)
   left_inv ψ := InducedCategory.hom_ext
-    (coreflectorOfLeftAdjointLift_comp_counit adj (hB M.obj M.2) ψ.hom)
+    (coreflectorOfLeftAdjointLift_comp_counit adj (hB M.obj M.property) ψ.hom)
   right_inv φ := InducedCategory.hom_ext
-    (coreflectorOfLeftAdjointLift_counit_comp adj (hB M.obj M.2) φ.hom)
+    (coreflectorOfLeftAdjointLift_counit_comp adj (hB M.obj M.property) φ.hom)
 
 /-- **The coreflection of Stacks 0778**, abstractly: `F ↦ G (R F)` is right adjoint to the
 inclusion `P ⊆ L`. -/
@@ -175,7 +175,7 @@ def coreflectorOfLeftAdjointAdjunction :
       homEquiv_naturality_right := by
         intro M F F' f g
         exact InducedCategory.hom_ext
-          (coreflectorOfLeftAdjointLift_comp adj (hB M.obj M.2) f.hom g.hom) }
+          (coreflectorOfLeftAdjointLift_comp adj (hB M.obj M.property) f.hom g.hom) }
 
 /-- The counit of the coreflection at `F` is the counit `G (R F) ⟶ F` of `G ⊣ R`. -/
 @[simp]

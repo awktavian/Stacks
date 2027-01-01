@@ -227,7 +227,7 @@ theorem locallyQuasicoherentFlatBaseChangeSheafRule_pushforward_schemeStack
   have hfbc' : HasFlatBaseChangePropertySheafUnivLE.{u, u + 1, u, u + 1} B E h S hS (fF ⋙ q) hp F :=
     hfbc F.isSheaf
   have hrbcF : ∀ {x' x : (schemeStack.{u, t} B S hS X).val.val.obj} (g : x' ⟶ x),
-      IsAffine ((fF ⋙ q).obj x').left.1 → IsAffine ((fF ⋙ q).obj x).left.1 →
+      IsAffine ((fF ⋙ q).obj x').left.obj → IsAffine ((fF ⋙ q).obj x).left.obj →
       IsIso (restrictSheafPullbackComparison B E h S hS (fF ⋙ q) hp g F) →
       Function.Bijective (Stacks.PresheafOfModules.restrictionBaseChange.{u + 1, u, u, u + 1}
         (R := (structureSheaf B S hS (fF ⋙ q) hp (etaleTopology B)

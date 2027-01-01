@@ -90,13 +90,13 @@ subsets are the singletons and no two of them are comparable. -/
 public theorem topologicalKrullDim_le_zero_of_quasiSober_of_t1Space {S : Type u}
     [TopologicalSpace S] [T1Space S] [QuasiSober S] : topologicalKrullDim S ≤ 0 := by
   refine Order.krullDim_nonpos_iff_forall_isMax.2 fun C D hCD => ?_
-  obtain ⟨w, hw⟩ := QuasiSober.sober D.2 D.3
+  obtain ⟨w, hw⟩ := QuasiSober.sober D.isIrreducible' D.isClosed'
   have hDw : D.carrier = {w} := by
     rw [← isGenericPoint_def.1 hw, (isClosed_singleton (x := w)).closure_eq]
-  obtain ⟨c, hc⟩ := C.2.1
+  obtain ⟨c, hc⟩ := C.isIrreducible'.1
   have hcD : c ∈ D.carrier := hCD hc
   rw [hDw, Set.mem_singleton_iff] at hcD
-  show D.carrier ⊆ C.carrier
+  change D.carrier ⊆ C.carrier
   rw [hDw, ← hcD]
   exact Set.singleton_subset_iff.2 hc
 
@@ -154,7 +154,7 @@ public theorem isDiscrete_of_forall_isClosed_singleton {X : Scheme.{u}} [IsNoeth
     have hx : ({x} : Set ↥s) = Subtype.val ⁻¹' ({(x : X)} : Set X) := by
       ext y; simp [Subtype.ext_iff]
     rw [hx]
-    exact (hcl x.1 x.2).preimage continuous_subtype_val⟩
+    exact (hcl x.val x.property).preimage continuous_subtypeVal⟩
   have : QuasiSober ↥s := hs.isClosedEmbedding_subtypeVal.quasiSober
   have hfin : (Set.univ : Set ↥s).Finite :=
     Stacks.Topology.Dimension.finite_of_topologicalKrullDim_le_zero
@@ -213,7 +213,7 @@ public theorem isDiscrete_preimage_singleton
     have hss : (f ⁻¹' {y}).Subsingleton := fun a ha b hb =>
       hbij.injOn (hsub ha) (hsub hb)
         ((Set.mem_singleton_iff.mp ha).trans (Set.mem_singleton_iff.mp hb).symm)
-    have : Subsingleton ↥(f ⁻¹' {y}) := ⟨fun a b => Subtype.ext (hss a.2 b.2)⟩
+    have : Subsingleton ↥(f ⁻¹' {y}) := ⟨fun a b => Subtype.ext (hss a.property b.property)⟩
     exact _root_.isDiscrete_iff_discreteTopology.mpr inferInstance
   · -- The fibre is a closed set of closed points.
     have hyclosed := isClosed_singleton_of_notMem_genericPointsOne hdimX hy

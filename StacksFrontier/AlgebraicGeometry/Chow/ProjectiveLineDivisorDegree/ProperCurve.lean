@@ -46,7 +46,7 @@ theorem properPushforward_principalDivisorCycle_eq_zero
     (hdim : schemeDeltaDimension C c = (1 : EInt))
     (f : (rationalFunctions X)ˣ) :
     properPushforward C c (𝟙 C.S) c (by simp) 0
-      (principalDivisorCycle C c hdim ((rationalFunctionsEquivFunctionField X).1 ↑f)) = 0 := by
+      (principalDivisorCycle C c hdim ((rationalFunctionsEquivFunctionField X).val ↑f)) = 0 := by
   cases C with
   | mk S hUC δ =>
     subst hS
@@ -66,7 +66,7 @@ theorem principalDivisorDegree_eq_zero_of_isProper
     {X : Scheme.{u}} (c : X ⟶ C.S) [IsProper c] [IsIntegral X] [IsLocallyNoetherian X]
     (hdim : schemeDeltaDimension C c = (1 : EInt))
     (f : (rationalFunctions X)ˣ) :
-    principalDivisorDegree c ((rationalFunctionsEquivFunctionField X).1 ↑f) = 0 := by
+    principalDivisorDegree c ((rationalFunctionsEquivFunctionField X).val ↑f) = 0 := by
   have hsub : Subsingleton C.S := by rw [hS]; infer_instance
   have hne : Nonempty C.S := by rw [hS]; infer_instance
   rw [← properPushforward_principalDivisorCycle_eq_zero_iff C hδ c hdim]

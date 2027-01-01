@@ -103,7 +103,7 @@ theorem exists_notMem_mul_mem_span {A : Type u} [CommRing A] {I : Ideal A}
     rw [map_mul, map_mul, ← hc, mul_comm c _, mul_assoc, hav]
     ring
   obtain ⟨w, hw⟩ := (IsLocalization.eq_iff_exists p.primeCompl Ap).mp key
-  refine ⟨(w : A) * (v : A), p.primeCompl.mul_mem w.2 v.2, ?_⟩
+  refine ⟨(w : A) * (v : A), p.primeCompl.mul_mem w.property v.property, ?_⟩
   exact Ideal.mem_span_singleton'.mpr ⟨(w : A) * a, by linear_combination -hw⟩
 
 /-- A finitely generated ideal whose localization at a prime `𝔭` is principal becomes principal
@@ -172,12 +172,12 @@ theorem exists_notMem_annihilates
   have hsub : Subsingleton (LocalizedModule p.primeCompl ↥K) := by
     rw [LocalizedModule.subsingleton_iff]
     intro m
-    have hm : y * (m : A) = 0 := LinearMap.mem_ker.mp m.2
+    have hm : y * (m : A) = 0 := LinearMap.mem_ker.mp m.property
     have hz : algebraMap A Ap (m : A) = 0 := by
       refine (mem_nonZeroDivisors_iff.mp hy).1 _ ?_
       rw [← map_mul, hm, map_zero]
     obtain ⟨r, hr⟩ := (IsLocalization.map_eq_zero_iff p.primeCompl Ap (m : A)).mp hz
-    exact ⟨r, r.2, by ext; simpa using hr⟩
+    exact ⟨r, r.property, by ext; simpa using hr⟩
   have hnot : (⟨p, ‹p.IsPrime›⟩ : PrimeSpectrum A) ∉ Module.support A ↥K := by
     rw [Module.mem_support_iff]
     exact fun hc => (not_nontrivial_iff_subsingleton.mpr hsub) hc
@@ -211,7 +211,7 @@ theorem mem_nonZeroDivisors_map_of_annihilates
       rw [mul_assoc]; exact hgen _ (hg _ h1)
     have h4 : algebraMap A At a = 0 :=
       (IsLocalization.map_eq_zero_iff (Submonoid.powers t) At a).mpr
-        ⟨⟨t * (m' : A), Submonoid.mul_mem _ (Submonoid.mem_powers t) m'.2⟩, h3⟩
+        ⟨⟨t * (m' : A), Submonoid.mul_mem _ (Submonoid.mem_powers t) m'.property⟩, h3⟩
     have h5 : ξ * algebraMap A At (m : A) = 0 := by rw [ham, h4]
     exact (IsUnit.mul_left_eq_zero (IsLocalization.map_units At m)).mp h5
   exact mem_nonZeroDivisors_iff_left.mpr main
@@ -232,44 +232,44 @@ variable {X : Scheme.{u}} (I : X.IdealSheafData)
 
 /-- A section outside the prime of `x` in an affine open `U` does not vanish at `x`. -/
 private theorem mem_basicOpen_of_notMem_primeIdealOf (U : X.affineOpens) {x : X}
-    (hxU : x ∈ (U : Set X)) {h : Γ(X, U.1)}
-    (hh : h ∉ (U.2.primeIdealOf (⟨x, hxU⟩ : U.1)).asIdeal) : x ∈ X.basicOpen h := by
-  let _ := X.presheaf.algebra_section_stalk (⟨x, hxU⟩ : U.1)
-  have _ := U.2.isLocalization_stalk (⟨x, hxU⟩ : U.1)
+    (hxU : x ∈ (U : Set X)) {h : Γ(X, U.val)}
+    (hh : h ∉ (U.property.primeIdealOf (⟨x, hxU⟩ : U.val)).asIdeal) : x ∈ X.basicOpen h := by
+  let _ := X.presheaf.algebra_section_stalk (⟨x, hxU⟩ : U.val)
+  have _ := U.property.isLocalization_stalk (⟨x, hxU⟩ : U.val)
   exact (X.mem_basicOpen h x hxU).mpr ((IsLocalization.AtPrime.isUnit_to_map_iff
-    (X.presheaf.stalk x) (U.2.primeIdealOf (⟨x, hxU⟩ : U.1)).asIdeal h).mpr hh)
+    (X.presheaf.stalk x) (U.property.primeIdealOf (⟨x, hxU⟩ : U.val)).asIdeal h).mpr hh)
 
 /-- The ring of sections on `affineBasicOpen t` is the localization of `Γ(X, U)` away from `t`. -/
-private theorem isLocalization_away_affineBasicOpen (U : X.affineOpens) (t : Γ(X, U.1)) :
-    letI : Algebra Γ(X, U.1) Γ(X, (X.affineBasicOpen t).1) :=
+private theorem isLocalization_away_affineBasicOpen (U : X.affineOpens) (t : Γ(X, U.val)) :
+    letI : Algebra Γ(X, U.val) Γ(X, (X.affineBasicOpen t).val) :=
       (X.presheaf.map (homOfLE (X.affineBasicOpen_le t)).op).hom.toAlgebra
-    IsLocalization.Away t Γ(X, (X.affineBasicOpen t).1) :=
-  U.2.isLocalization_of_eq_basicOpen t (homOfLE (X.affineBasicOpen_le t)) rfl
+    IsLocalization.Away t Γ(X, (X.affineBasicOpen t).val) :=
+  U.property.isLocalization_of_eq_basicOpen t (homOfLE (X.affineBasicOpen_le t)) rfl
 
 /-- On an affine open `U` around `x`, a principal stalk ideal yields an `h ∈ Γ(X, U)` not
 vanishing at `x` and a `y ∈ ℐ(U)` with `h * ℐ(U) ⊆ (y)`, with `y` generating `ℐ_x`. -/
 theorem exists_basicOpen_forall_mul_mem_span [IsLocallyNoetherian X]
     {x : X} (U : X.affineOpens) (hxU : x ∈ (U : Set X))
-    (hprin : (Ideal.map (X.presheaf.germ U.1 x hxU).hom (I.ideal U)).IsPrincipal) :
-    ∃ h : Γ(X, U.1), x ∈ X.basicOpen h ∧ ∃ y ∈ I.ideal U,
-      Ideal.map (X.presheaf.germ U.1 x hxU).hom (I.ideal U)
-          = Ideal.span {(X.presheaf.germ U.1 x hxU).hom y} ∧
-        ∀ z ∈ I.ideal U, h * z ∈ Ideal.span ({y} : Set Γ(X, U.1)) := by
-  let _ := X.presheaf.algebra_section_stalk (⟨x, hxU⟩ : U.1)
-  have _ := U.2.isLocalization_stalk (⟨x, hxU⟩ : U.1)
-  have _ : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
+    (hprin : (Ideal.map (X.presheaf.germ U.val x hxU).hom (I.ideal U)).IsPrincipal) :
+    ∃ h : Γ(X, U.val), x ∈ X.basicOpen h ∧ ∃ y ∈ I.ideal U,
+      Ideal.map (X.presheaf.germ U.val x hxU).hom (I.ideal U)
+          = Ideal.span {(X.presheaf.germ U.val x hxU).hom y} ∧
+        ∀ z ∈ I.ideal U, h * z ∈ Ideal.span ({y} : Set Γ(X, U.val)) := by
+  let _ := X.presheaf.algebra_section_stalk (⟨x, hxU⟩ : U.val)
+  have _ := U.property.isLocalization_stalk (⟨x, hxU⟩ : U.val)
+  have _ : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
   obtain ⟨h, hhp, y, hyI, hmap, hmul⟩ :=
-    exists_notMem_forall_mul_mem_span (A := Γ(X, U.1)) (Ap := X.presheaf.stalk x)
-      (p := (U.2.primeIdealOf (⟨x, hxU⟩ : U.1)).asIdeal) (IsNoetherian.noetherian _) hprin
+    exists_notMem_forall_mul_mem_span (A := Γ(X, U.val)) (Ap := X.presheaf.stalk x)
+      (p := (U.property.primeIdealOf (⟨x, hxU⟩ : U.val)).asIdeal) (IsNoetherian.noetherian _) hprin
   exact ⟨h, mem_basicOpen_of_notMem_primeIdealOf U hxU hhp, y, hyI, hmap, hmul⟩
 
 /-- Inverting a multiple of `h` makes `ℐ` principal on `y`. -/
-theorem ideal_affineBasicOpen_eq_span (U : X.affineOpens) {h y t : Γ(X, U.1)}
+theorem ideal_affineBasicOpen_eq_span (U : X.affineOpens) {h y t : Γ(X, U.val)}
     (hyI : y ∈ I.ideal U)
-    (hmul : ∀ z ∈ I.ideal U, h * z ∈ Ideal.span ({y} : Set Γ(X, U.1))) (hdvd : h ∣ t) :
+    (hmul : ∀ z ∈ I.ideal U, h * z ∈ Ideal.span ({y} : Set Γ(X, U.val))) (hdvd : h ∣ t) :
     I.ideal (X.affineBasicOpen t)
       = Ideal.span {(X.presheaf.map (homOfLE (X.affineBasicOpen_le t)).op).hom y} := by
-  let _ : Algebra Γ(X, U.1) Γ(X, (X.affineBasicOpen t).1) :=
+  let _ : Algebra Γ(X, U.val) Γ(X, (X.affineBasicOpen t).val) :=
     (X.presheaf.map (homOfLE (X.affineBasicOpen_le t)).op).hom.toAlgebra
   have _ := isLocalization_away_affineBasicOpen U t
   rw [← I.map_ideal (X.affineBasicOpen_le t)]
@@ -280,7 +280,7 @@ element, the subscheme is locally principal. -/
 @[stacks 0AG8 "(1)"]
 theorem isLocallyPrincipal_of_forall_stalk [IsLocallyNoetherian X]
     (hst : ∀ x ∈ I.supportSet, ∃ (U : X.affineOpens) (hxU : x ∈ (U : Set X)),
-      (Ideal.map (X.presheaf.germ U.1 x hxU).hom (I.ideal U)).IsPrincipal) :
+      (Ideal.map (X.presheaf.germ U.val x hxU).hom (I.ideal U)).IsPrincipal) :
     IsLocallyPrincipal I := by
   intro x
   by_cases hx : x ∈ I.supportSet
@@ -298,26 +298,26 @@ single nonzerodivisor, the subscheme is an effective Cartier divisor. -/
 theorem isEffectiveCartierDivisor_of_forall_stalk [IsLocallyNoetherian X]
     (hst : ∀ x ∈ I.supportSet, ∃ (U : X.affineOpens) (hxU : x ∈ (U : Set X)),
       ∃ ξ ∈ nonZeroDivisors (X.presheaf.stalk x),
-        Ideal.map (X.presheaf.germ U.1 x hxU).hom (I.ideal U) = Ideal.span {ξ}) :
+        Ideal.map (X.presheaf.germ U.val x hxU).hom (I.ideal U) = Ideal.span {ξ}) :
     IsEffectiveCartierDivisor I := by
   refine isEffectiveCartierDivisor_of_forall_exists_affineOpen I fun x => ?_
   by_cases hx : x ∈ I.supportSet
   · obtain ⟨U, hxU, ξ, hξ, hgen⟩ := hst x hx
-    let _ := X.presheaf.algebra_section_stalk (⟨x, hxU⟩ : U.1)
-    have _ := U.2.isLocalization_stalk (⟨x, hxU⟩ : U.1)
-    have _ : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
+    let _ := X.presheaf.algebra_section_stalk (⟨x, hxU⟩ : U.val)
+    have _ := U.property.isLocalization_stalk (⟨x, hxU⟩ : U.val)
+    have _ : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
     obtain ⟨h, hxh, y, hyI, hmap, hmul⟩ :=
       exists_basicOpen_forall_mul_mem_span I U hxU ⟨ξ, hgen⟩
-    have hynzd : (X.presheaf.germ U.1 x hxU).hom y ∈ nonZeroDivisors (X.presheaf.stalk x) :=
+    have hynzd : (X.presheaf.germ U.val x hxU).hom y ∈ nonZeroDivisors (X.presheaf.stalk x) :=
       mem_nonZeroDivisors_of_span_singleton_eq (hmap.symm.trans hgen) hξ
     obtain ⟨g, hgp, hgann⟩ :=
-      exists_notMem_annihilates (A := Γ(X, U.1)) (Ap := X.presheaf.stalk x)
-        (p := (U.2.primeIdealOf (⟨x, hxU⟩ : U.1)).asIdeal) hynzd
+      exists_notMem_annihilates (A := Γ(X, U.val)) (Ap := X.presheaf.stalk x)
+        (p := (U.property.primeIdealOf (⟨x, hxU⟩ : U.val)).asIdeal) hynzd
     have hxg := mem_basicOpen_of_notMem_primeIdealOf U hxU hgp
-    refine ⟨(X.affineBasicOpen (h * g)).1, (X.affineBasicOpen (h * g)).2, ?_, _, ?_,
+    refine ⟨(X.affineBasicOpen (h * g)).val, (X.affineBasicOpen (h * g)).property, ?_, _, ?_,
       ideal_affineBasicOpen_eq_span I U hyI hmul (dvd_mul_right h g)⟩
     · exact show x ∈ X.basicOpen (h * g) by rw [X.basicOpen_mul]; exact ⟨hxh, hxg⟩
-    · let _ : Algebra Γ(X, U.1) Γ(X, (X.affineBasicOpen (h * g)).1) :=
+    · let _ : Algebra Γ(X, U.val) Γ(X, (X.affineBasicOpen (h * g)).val) :=
         (X.presheaf.map (homOfLE (X.affineBasicOpen_le (h * g))).op).hom.toAlgebra
       have _ := isLocalization_away_affineBasicOpen U (h * g)
       exact isRegular_iff_mem_nonZeroDivisors.mpr

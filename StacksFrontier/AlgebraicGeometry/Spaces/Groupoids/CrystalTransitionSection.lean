@@ -113,21 +113,21 @@ sections over an affine open below it.**  For affine opens `U` and `V`, there is
 `s` of sections of `F i` over `U` such that, whenever `V ⊆ (f φ)⁻¹ U`, the section `m` lies in
 the span of the transitions of the elements of `s`. -/
 theorem exists_finite_subset_span_transition (φ : D.Φ) (U : (D.X (D.j φ).1).affineOpens)
-    (V : (D.X (D.j φ).2).affineOpens) (m : Γ(M.F (D.j φ).2, V.1)) :
-    ∃ s : Set Γ(M.F (D.j φ).1, U.1), s.Finite ∧ ∀ h : V.1 ≤ (D.f φ) ⁻¹ᵁ U.1,
-      m ∈ Submodule.span Γ(D.X (D.j φ).2, V.1)
-        ((fun a => M.transitionSection φ U.1 V.1 h a) '' s) := by
+    (V : (D.X (D.j φ).2).affineOpens) (m : Γ(M.F (D.j φ).2, V.val)) :
+    ∃ s : Set Γ(M.F (D.j φ).1, U.val), s.Finite ∧ ∀ h : V.val ≤ (D.f φ) ⁻¹ᵁ U.val,
+      m ∈ Submodule.span Γ(D.X (D.j φ).2, V.val)
+        ((fun a => M.transitionSection φ U.val V.val h a) '' s) := by
   classical
-  by_cases h : V.1 ≤ (D.f φ) ⁻¹ᵁ U.1
-  · have hm : m ∈ Submodule.span Γ(D.X (D.j φ).2, V.1)
-        (Set.range fun a : Γ(M.F (D.j φ).1, U.1) => M.transitionSection φ U.1 V.1 h a) := by
-      rw [M.span_transitionSection_eq_top φ U.2 V.2 h]
+  by_cases h : V.val ≤ (D.f φ) ⁻¹ᵁ U.val
+  · have hm : m ∈ Submodule.span Γ(D.X (D.j φ).2, V.val)
+        (Set.range fun a : Γ(M.F (D.j φ).1, U.val) => M.transitionSection φ U.val V.val h a) := by
+      rw [M.span_transitionSection_eq_top φ U.property V.property h]
       trivial
     obtain ⟨n, c, y, hy⟩ := Submodule.mem_span_set'.mp hm
-    refine ⟨Set.range fun k : Fin n => (y k).2.choose, Set.finite_range _, fun h' => ?_⟩
+    refine ⟨Set.range fun k : Fin n => (y k).property.choose, Set.finite_range _, fun h' => ?_⟩
     rw [← hy]
     refine Submodule.sum_mem _ fun k _ => Submodule.smul_mem _ _ (Submodule.subset_span ?_)
-    exact ⟨(y k).2.choose, Set.mem_range_self k, (y k).2.choose_spec⟩
+    exact ⟨(y k).property.choose, Set.mem_range_self k, (y k).property.choose_spec⟩
   · exact ⟨∅, Set.finite_empty, fun h' => absurd h' h⟩
 
 end Crystal

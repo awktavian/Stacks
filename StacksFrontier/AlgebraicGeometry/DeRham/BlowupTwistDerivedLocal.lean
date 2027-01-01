@@ -246,20 +246,20 @@ theorem isIso_canonicalSectionHom_top (Y : Scheme.{u}) :
   have he : Stacks.Divisors.idealSheafSection _ bU.e = 1 :=
     Exists.choose_spec ((Stacks.Divisors.mem_ideal_iff_exists_idealSheafSection
       (⊤ : Y.IdealSheafData) U 1).1 Submodule.mem_top)
-  have hs : ((Stacks.Divisors.canonicalSection' (⊤ : Y.IdealSheafData)).val (op U.1) :
-      Γ(Stacks.Divisors.divisorSheaf (⊤ : Y.IdealSheafData), U.1)) =
+  have hs : ((Stacks.Divisors.canonicalSection' (⊤ : Y.IdealSheafData)).val (op U.val) :
+      Γ(Stacks.Divisors.divisorSheaf (⊤ : Y.IdealSheafData), U.val)) =
         Stacks.Divisors.dualBasisOneLam _ bU := by
     rw [Stacks.Divisors.canonicalSection_eq_smul_dualBasisOne_lam _ bU, he, one_smul]
-  have key : ∀ r : Γ(Y, U.1),
-      (Stacks.Divisors.canonicalSectionHom (⊤ : Y.IdealSheafData)).val.app (op U.1) r =
+  have key : ∀ r : Γ(Y, U.val),
+      (Stacks.Divisors.canonicalSectionHom (⊤ : Y.IdealSheafData)).val.app (op U.val) r =
         Stacks.SheafOfModules.smulSectionMap (𝒪 := Y.presheaf)
           (h𝒪 := (structureSheafRing Y.toRingedSpace).property)
           (L := Stacks.Divisors.invertibleSheaf' (⊤ : Y.IdealSheafData)) bU.lam r := by
     intro r
     have h3 := ((Stacks.Divisors.canonicalSectionHom (⊤ : Y.IdealSheafData)).val.app
-      (op U.1)).hom.map_smul r (1 : Γ(Y, U.1))
+      (op U.val)).hom.map_smul r (1 : Γ(Y, U.val))
     refine ((congrArg ((Stacks.Divisors.canonicalSectionHom (⊤ : Y.IdealSheafData)).val.app
-      (op U.1)).hom (mul_one r)).symm.trans h3).trans ?_
+      (op U.val)).hom (mul_one r)).symm.trans h3).trans ?_
     rw [Stacks.Divisors.canonicalSectionHom_app_one]
     exact congrArg (r • ·) hs
   exact (congrArg Function.Bijective (funext key)).mpr

@@ -141,7 +141,7 @@ theorem exists_isOpen_preimage_subset_of_isFinite
     ∃ T' : T.Opens, t ∈ T' ∧ ∀ u, p u ∈ T' → k u ∈ V := by
   obtain ⟨T', hsub, hopen, ht⟩ := mem_nhds_iff.mp <|
     p.isClosedMap.eventually_nhds_fiber t fun u hu ↦
-      (V.2.preimage k.continuous).mem_nhds (hfiber u hu)
+      (V.is_open'.preimage k.continuous).mem_nhds (hfiber u hu)
   exact ⟨⟨T', hopen⟩, ht, fun u hu ↦ hsub hu u rfl⟩
 
 /-- The distinguished fibre of the residual piece of an open decomposition is empty once that
@@ -181,7 +181,7 @@ theorem separableDegreeWeightedFiberSum_eventually_eq_zero
     hclosed.isOpen_compl.mem_nhds fun hxD ↦
       Set.eq_empty_iff_forall_notMem.mp hempty ⟨x, hxD⟩ hx] with v' hv'
   unfold separableDegreeWeightedFiberSum
-  exact finsum_eq_zero_of_forall_eq_zero fun d ↦ ite_eq_right fun hd ↦ hv' _ hd d.2
+  exact finsum_eq_zero_of_forall_eq_zero fun d ↦ ite_eq_right fun hd ↦ hv' _ hd d.property
 
 /-- If the composite `F ∘ q` is locally constant along an open map `q`, then `F` itself is
 constant on an open neighbourhood of `q a`. -/

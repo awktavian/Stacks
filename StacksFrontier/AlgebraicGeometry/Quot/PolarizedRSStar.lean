@@ -69,8 +69,8 @@ theorem isHomLift_sliceAtTerminal_of_left {V W : Over T} (g : V ⟶ W) {a b : �
 
 /-- The fibre of the slice over `V` is the fibre over the underlying object. -/
 def sliceFiberFunctor (V : Over T) : (p.sliceAtTerminal hT).Fiber V ⥤ p.Fiber V.left where
-  obj x := ⟨x.1, congrArg Comma.left x.2⟩
-  map φ := ⟨φ.1, isHomLift_left_of_sliceAtTerminal p hT (𝟙 V) φ.1 φ.2⟩
+  obj x := ⟨x.val, congrArg Comma.left x.property⟩
+  map φ := ⟨φ.val, isHomLift_left_of_sliceAtTerminal p hT (𝟙 V) φ.val φ.property⟩
 
 /-- `sliceFiberFunctor` does not change the underlying objects. -/
 @[simp]
@@ -89,16 +89,17 @@ theorem fiberInclusion_map_sliceFiberFunctor_map (V : Over T)
 /-- `sliceFiberFunctor` is faithful. -/
 instance (V : Over T) : (sliceFiberFunctor p hT V).Faithful where
   map_injective {X Y} _ _ h := Subtype.ext <| congrArg
-    (fun φ : (sliceFiberFunctor p hT V).obj X ⟶ (sliceFiberFunctor p hT V).obj Y => φ.1) h
+    (fun φ : (sliceFiberFunctor p hT V).obj X ⟶ (sliceFiberFunctor p hT V).obj Y => φ.val) h
 
 /-- `sliceFiberFunctor` is full. -/
 instance (V : Over T) : (sliceFiberFunctor p hT V).Full where
   map_surjective {x y} ψ :=
-    ⟨⟨ψ.1, isHomLift_sliceAtTerminal_of_left p hT (𝟙 V) ψ.1 x.2 y.2 ψ.2⟩, rfl⟩
+    ⟨⟨ψ.val,
+        isHomLift_sliceAtTerminal_of_left p hT (𝟙 V) ψ.val x.property y.property ψ.property⟩, rfl⟩
 
 /-- `sliceFiberFunctor` is essentially surjective. -/
 instance (V : Over T) : (sliceFiberFunctor p hT V).EssSurj where
-  mem_essImage z := ⟨⟨z.1, p.sliceAtTerminal_obj_eq hT z.2⟩, ⟨eqToIso rfl⟩⟩
+  mem_essImage z := ⟨⟨z.val, p.sliceAtTerminal_obj_eq hT z.property⟩, ⟨eqToIso rfl⟩⟩
 
 /-- `sliceFiberFunctor` is an equivalence. -/
 instance (V : Over T) : (sliceFiberFunctor p hT V).IsEquivalence where

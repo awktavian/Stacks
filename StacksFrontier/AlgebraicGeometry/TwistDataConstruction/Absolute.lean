@@ -51,9 +51,7 @@ namespace Stacks.AlgebraicGeometry.TwistDataConstruction
 
 universe u
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-  Stacks.SheafOfModules.TensorSheafification.structureSheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
+attribute [local implicit_reducible] Stacks.SheafOfModules.TensorSheafification.structureSheaf
 
 variable {R : Type u} {σ : Type u} [CommRing R] [SetLike σ R] [AddSubgroupClass σ R]
   (𝒜 : ℕ → σ) [GradedRing 𝒜]
@@ -66,25 +64,25 @@ inclusion of opens. -/
 
 /-- Two sections of a twist agreeing at every point are equal. -/
 public theorem twist_ext {n : ℤ} {X : ((AlgebraicGeometry.Proj 𝒜).Opens)ᵒᵖ}
-    {a b : (twistingSheaf 𝒜 n).val.obj X} (h : ∀ x : X.unop, a.1 x = b.1 x) : a = b :=
+    {a b : (twistingSheaf 𝒜 n).val.obj X} (h : ∀ x : X.unop, a.val x = b.val x) : a = b :=
   Subtype.ext (funext h)
 
 /-- Addition of sections of a twist is pointwise. -/
 public theorem add_val {n : ℤ} {X : ((AlgebraicGeometry.Proj 𝒜).Opens)ᵒᵖ}
     (a b : (twistingSheaf 𝒜 n).val.obj X) (x : X.unop) :
-    (a + b).1 x = a.1 x + b.1 x := rfl
+    (a + b).val x = a.val x + b.val x := rfl
 
 /-- The scalar action on sections of a twist is pointwise, through the value of the section of
 the structure sheaf at the point. -/
 public theorem smul_val {n : ℤ} {X : ((AlgebraicGeometry.Proj 𝒜).Opens)ᵒᵖ}
     (r : (ProjectiveSpectrum.Proj.structureSheaf 𝒜).obj.obj X)
     (a : (twistingSheaf 𝒜 n).val.obj X) (x : X.unop) :
-    (r • a).1 x = HomogeneousLocalization.val (r.1 x) * a.1 x := rfl
+    (r • a).val x = HomogeneousLocalization.val (r.val x) * a.val x := rfl
 
 /-- Restriction of sections of a twist is restriction of functions. -/
 public theorem map_val {n : ℤ} {X Y : ((AlgebraicGeometry.Proj 𝒜).Opens)ᵒᵖ} (f : X ⟶ Y)
     (a : (twistingSheaf 𝒜 n).val.obj X) (x : Y.unop) :
-    ((twistingSheaf 𝒜 n).val.map f a).1 x = a.1 (f.unop x) := rfl
+    ((twistingSheaf 𝒜 n).val.map f a).val x = a.val (f.unop x) := rfl
 
 /-! ### The product and the unit over an object of the opposite site -/
 
@@ -103,12 +101,12 @@ public def twistUnit {X : ((AlgebraicGeometry.Proj 𝒜).Opens)ᵒᵖ} :
 /-- The value of the product at a point is the product of the two values. -/
 public theorem twistProd_val (i j : ℤ) {X : ((AlgebraicGeometry.Proj 𝒜).Opens)ᵒᵖ}
     (a : (twistingSheaf 𝒜 i).val.obj X) (b : (twistingSheaf 𝒜 j).val.obj X) (x : X.unop) :
-    (twistProd 𝒜 i j a b).1 x = a.1 x * b.1 x :=
+    (twistProd 𝒜 i j a b).val x = a.val x * b.val x :=
   TwistRigidity.absoluteTwistProduct_apply 𝒜 i j X.unop a b x
 
 /-- The value of the unit at every point is `1`. -/
 public theorem twistUnit_val {X : ((AlgebraicGeometry.Proj 𝒜).Opens)ᵒᵖ} (x : X.unop) :
-    (twistUnit 𝒜 (X := X)).1 x = 1 :=
+    (twistUnit 𝒜 (X := X)).val x = 1 :=
   ThetaMultiplicative.absoluteTwistUnit_apply 𝒜 X.unop x
 
 /-- Sections of two twists whose degrees are equal are heterogeneously equal if the transport of
@@ -170,7 +168,7 @@ public theorem twistProd_naturality (i j : ℤ)
 point. -/
 private theorem heq_of_val_eq {k l : ℤ} (e : k = l) {X : ((AlgebraicGeometry.Proj 𝒜).Opens)ᵒᵖ}
     {x : (twistingSheaf 𝒜 k).val.obj X} {y : (twistingSheaf 𝒜 l).val.obj X}
-    (h : ∀ p : X.unop, x.1 p = y.1 p) : HEq x y :=
+    (h : ∀ p : X.unop, x.val p = y.val p) : HEq x y :=
   heq_of_eqRec_eq 𝒜 e (twist_ext 𝒜 fun p =>
     (congrFun (TwistDataFromChart.eqRec_val 𝒜 e x) p).trans (h p))
 

@@ -50,11 +50,11 @@ public theorem faithful_compFiberFunctor (F : C ⥤ D) [F.Faithful] (p : D ⥤ B
 /-- The comparison functor on fibres is full as soon as the comparison is. -/
 public theorem full_compFiberFunctor (F : C ⥤ D) [F.Full] [F.Faithful] (p : D ⥤ B) (b : B) :
     (compFiberFunctor F p b).Full :=
-  ⟨fun {X Y} g => ⟨⟨F.preimage g.1,
+  ⟨fun {X Y} g => ⟨⟨F.preimage g.val,
     (isHomLift_comp_iff F p _ _).2 (by
-      have h : F.map (F.preimage g.1) = g.1 := F.map_preimage g.1
+      have h : F.map (F.preimage g.val) = g.val := F.map_preimage g.val
       rw [h]
-      exact g.2)⟩,
+      exact g.property)⟩,
     Subtype.ext (F.map_preimage _)⟩⟩
 
 end Fibre

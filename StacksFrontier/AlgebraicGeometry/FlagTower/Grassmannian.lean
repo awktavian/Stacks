@@ -75,9 +75,9 @@ theorem rank_comapSub_iff (S : Subobject Q) (r : ℕ) :
       AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u}
         (cokernel S.arrow) r :=
   ⟨fun h => AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.of_iso
-      (cokernelComapSubIso π S) h,
+      (R := T.ringCatSheaf) (cokernelComapSubIso π S) h,
     fun h => AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.of_iso
-      (cokernelComapSubIso π S).symm h⟩
+      (R := T.ringCatSheaf) (cokernelComapSubIso π S).symm h⟩
 
 /-- Kernels of equal morphisms are equal subobjects. -/
 theorem kernelSubobject_congr {L : T.Modules} {p p' : M ⟶ L} (h : p = p') :
@@ -155,7 +155,7 @@ theorem eq_bot_of_rank {S : Subobject Q} (r : ℕ)
         (@AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.isFiniteLocallyFree
             _ _ _ _ _ _ Q r hQ)
         (@AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.isFiniteLocallyFree
-            _ _ _ _ _ _ _ r hS)
+            _ _ _ _ _ _ (cokernel S.arrow) r hS)
   have h0 := Stacks.Conormal.isFiniteLocallyFreeOfRank_X₁_of_shortExact _ hE r r h₁ hQ hS
   rw [Nat.sub_self] at h0
   have hz : IsZero (S : T.Modules) := @Stacks.Chow.isZero_of_isFiniteLocallyFreeOfRank_zero _ _ h0
@@ -220,7 +220,7 @@ theorem Flag.comap_pullback {M Q : T.Modules} {M' Q' : T'.Modules} (π : M ⟶ Q
       (cokernel S.arrow) (i + 1) := F.rank i
   have hCS : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u}
       (cokernel (comapSub π S).arrow) (i + 1) := (rank_comapSub_iff π S _).mpr hS
-  show comapSub π' (have := mono_pullback_map_arrow k S _ hS;
+  change comapSub π' (have := mono_pullback_map_arrow k S _ hS;
       Subobject.mk ((Scheme.Modules.pullback k).map S.arrow ≫ e₁.inv)) =
     (have := mono_pullback_map_arrow k (comapSub π S) _ hCS;
       Subobject.mk ((Scheme.Modules.pullback k).map (comapSub π S).arrow ≫ e₀.inv))
@@ -258,7 +258,7 @@ def grassmannianPointsEquiv (T : Scheme.{u}) : (T ⟶ scheme.{u} l n) ≃ Points
 theorem grassmannianPointsEquiv_comp {T T' : Scheme.{u}} (k : T' ⟶ T) (g : T ⟶ scheme.{u} l n) :
     grassmannianPointsEquiv l n T' (k ≫ g) =
       pullbackPointsMap k l n (grassmannianPointsEquiv l n T g) := by
-  show (functorData l n).objEquiv T' ((schemeRepresentableBy l n).homEquiv (k ≫ g)) =
+  change (functorData l n).objEquiv T' ((schemeRepresentableBy l n).homEquiv (k ≫ g)) =
     pullbackPointsMap k l n ((functorData l n).objEquiv T ((schemeRepresentableBy l n).homEquiv g))
   rw [Functor.RepresentableBy.homEquiv_comp]
   generalize (schemeRepresentableBy l n).homEquiv g = x
@@ -268,9 +268,9 @@ theorem grassmannianPointsEquiv_comp {T T' : Scheme.{u}} (k : T' ⟶ T) (g : T �
     exact (Equiv.symm_apply_apply _ _).symm
   obtain ⟨q', hq', e, he⟩ := (functorData l n).map_isPullback k q
   rw [hx, Equiv.apply_symm_apply]
-  show _ = Quotient.mk _ (pullbackPresentation k q)
+  change _ = Quotient.mk _ (pullbackPresentation k q)
   refine hq'.trans (Quotient.sound (Relation.EqvGen.rel _ _ ⟨e.symm, ?_⟩))
-  show q'.map ≫ e.inv = (pullbackFreeIso k n).inv ≫ (Scheme.Modules.pullback k).map q.map
+  change q'.map ≫ e.inv = (pullbackFreeIso k n).inv ≫ (Scheme.Modules.pullback k).map q.map
   have h1 : (Scheme.Modules.pullback k).map q.map = (pullbackFreeIso k n).hom ≫ q'.map ≫ e.inv := by
     have h := congrArg (fun t => t ≫ e.inv) he
     simp only [Category.assoc, Iso.hom_inv_id, Category.comp_id] at h
@@ -293,7 +293,7 @@ theorem grassmannianPointsEquiv_eq {T : Scheme.{u}} (g : T ⟶ scheme.{u} l n) :
         (pullbackPresentation g (universalPresentation l n)) := by
   conv_lhs => rw [← Category.comp_id g]
   rw [grassmannianPointsEquiv_comp]
-  show pullbackPointsMap g l n (universalPoint l n) = _
+  change pullbackPointsMap g l n (universalPoint l n) = _
   rw [← Quotient.out_eq (universalPoint l n)]
   rfl
 
@@ -327,7 +327,7 @@ theorem mk_pullbackPresentation_universalQuotient {T : Scheme.{u}} (h : T ⟶ sc
         (pullbackPresentation h (universalQuotient l n X)) =
       grassmannianPointsEquiv l n T (h ≫ pullback.snd _ _) := by
   rw [grassmannianPointsEquiv_eq]
-  show _ = pullbackPointsMap (h ≫ pullback.snd _ _) l n
+  change _ = pullbackPointsMap (h ≫ pullback.snd _ _) l n
     (Quotient.mk (quotientPresentationSetoid _ l n) (universalPresentation l n))
   rw [pullbackPointsMap_comp]
   rfl
@@ -336,9 +336,9 @@ variable {X} in
 /-- **The points of `G(l, n)_X` over `f : T ⟶ X`** are the morphisms `T ⟶ G(l, n)`. -/
 def grassmannianOverEquiv {T : Scheme.{u}} (f : T ⟶ X) :
     { h : T ⟶ schemeOver.{u} l n X // h ≫ pullback.fst _ _ = f } ≃ (T ⟶ scheme.{u} l n) where
-  toFun h := h.1 ≫ pullback.snd _ _
+  toFun h := h.val ≫ pullback.snd _ _
   invFun g := ⟨pullback.lift f g (terminal.hom_ext _ _), pullback.lift_fst _ _ _⟩
-  left_inv h := Subtype.ext (pullback.hom_ext ((pullback.lift_fst _ _ _).trans h.2.symm)
+  left_inv h := Subtype.ext (pullback.hom_ext ((pullback.lift_fst _ _ _).trans h.property.symm)
     (pullback.lift_snd _ _ _))
   right_inv _ := pullback.lift_snd _ _ _
 
@@ -354,8 +354,8 @@ theorem rank_freeModule :
 /-- The free module `𝒪_X^n` is finite locally free. -/
 theorem isFiniteLocallyFree_freeModule :
     AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u} (freeModule n X) :=
-  @AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.isFiniteLocallyFree _ _ _ _ _ _ _ n
-    (rank_freeModule n X)
+  @AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.isFiniteLocallyFree _ _ _ _ _ _
+    (freeModule n X) n (rank_freeModule n X)
 
 /-- The universal quotient `𝒬` on `G(l, n)_X` is finite locally free of rank `n - l`. -/
 theorem rank_universalQuotient :
@@ -367,8 +367,8 @@ theorem rank_universalQuotient :
 theorem isFiniteLocallyFree_universalQuotient :
     AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u}
       (universalQuotient l n X).target :=
-  @AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.isFiniteLocallyFree _ _ _ _ _ _ _
-    (n - l) (rank_universalQuotient l n X)
+  @AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.isFiniteLocallyFree _ _ _ _ _ _
+    (universalQuotient l n X).target (n - l) (rank_universalQuotient l n X)
 
 /-- **Tower B over `X`**: the partial flag variety built on `𝒪_X^n`, of length `n - l`. -/
 abbrev towerB : Σ Y : Scheme.{u}, Y ⟶ X :=
@@ -421,9 +421,9 @@ point `h` of `G(l, n)_X` over `f` with a flag of length `n - l` of `h^*𝒬` is 
 a flag of length `n - l` of `f^*𝒪^n`, by pulling the flag back along `f^*𝒪^n ↠ h^*𝒬`. -/
 def compareEquiv (hln : l < n) {T : Scheme.{u}} (f : T ⟶ X) :
     (Σ h : { h : T ⟶ schemeOver.{u} l n X // h ≫ pullback.fst _ _ = f },
-      Flag ((Scheme.Modules.pullback h.1).obj (universalQuotient l n X).target) (n - l)) ≃
+      Flag ((Scheme.Modules.pullback h.val).obj (universalQuotient l n X).target) (n - l)) ≃
       Flag ((Scheme.Modules.pullback f).obj (freeModule n X)) (n - l) :=
-  Equiv.ofBijective (fun x => Flag.comap (presMap l n f x.1.1) x.2) (by
+  Equiv.ofBijective (fun x => Flag.comap (presMap l n f x.1.val) x.2) (by
     let i₀ : Fin (n - l) := ⟨n - l - 1, by omega⟩
     have hi₀ : (i₀ : ℕ) + 1 = n - l := by
       simp only [i₀]
@@ -431,22 +431,23 @@ def compareEquiv (hln : l < n) {T : Scheme.{u}} (f : T ⟶ X) :
     constructor
     · rintro ⟨h, F⟩ ⟨h', F'⟩ hFF
       have hbot : ∀ (h : { h : T ⟶ schemeOver.{u} l n X // h ≫ pullback.fst _ _ = f })
-          (F : Flag ((Scheme.Modules.pullback h.1).obj (universalQuotient l n X).target) (n - l)),
-          (Flag.comap (presMap l n f h.1) F).sub i₀ = kernelSubobject (presMap l n f h.1) := by
+          (F : Flag ((Scheme.Modules.pullback h.val).obj (universalQuotient l n X).target) (n - l)),
+          (Flag.comap (presMap l n f h.val) F).sub i₀ = kernelSubobject (presMap l n f h.val) := by
         intro h F
         have hF := F.rank i₀
         rw [hi₀] at hF
         rw [Flag.comap_sub, eq_bot_of_rank (S := F.sub i₀) (n - l)
-          (rank_pullback_universalQuotient l n h.1) hF, comapSub_bot]
-      have hker : kernelSubobject (presMap l n f h.1) = kernelSubobject (presMap l n f h'.1) := by
+          (rank_pullback_universalQuotient l n h.val) hF, comapSub_bot]
+      have hker : kernelSubobject (presMap l n f h.val) =
+          kernelSubobject (presMap l n f h'.val) := by
         rw [← hbot h F, ← hbot h' F']
         exact congrArg (fun G : Flag _ (n - l) => G.sub i₀) hFF
       obtain ⟨α, hα⟩ := exists_iso_of_kernelSubobject_eq _ _ hker
-      have hα' : univMap l n h.1 ≫ α.hom = univMap l n h'.1 := by
+      have hα' : univMap l n h.val ≫ α.hom = univMap l n h'.val := by
         rw [← cancel_epi (freeIso n f).hom]
         simpa [presMap] using hα
-      have hpt : grassmannianPointsEquiv l n T (h.1 ≫ pullback.snd _ _) =
-          grassmannianPointsEquiv l n T (h'.1 ≫ pullback.snd _ _) := by
+      have hpt : grassmannianPointsEquiv l n T (h.val ≫ pullback.snd _ _) =
+          grassmannianPointsEquiv l n T (h'.val ≫ pullback.snd _ _) := by
         rw [← mk_pullbackPresentation_universalQuotient,
           ← mk_pullbackPresentation_universalQuotient]
         exact Quotient.sound (Relation.EqvGen.rel _ _ ⟨α, hα'⟩)
@@ -468,34 +469,34 @@ def compareEquiv (hln : l < n) {T : Scheme.{u}} (f : T ⟶ X) :
       let h := (grassmannianOverEquiv l n f).symm
         ((grassmannianPointsEquiv l n T).symm (Quotient.mk _ p))
       have hpt : Quotient.mk (quotientPresentationSetoid T l n)
-          (pullbackPresentation h.1 (universalQuotient l n X)) = Quotient.mk _ p := by
+          (pullbackPresentation h.val (universalQuotient l n X)) = Quotient.mk _ p := by
         rw [mk_pullbackPresentation_universalQuotient]
         change grassmannianPointsEquiv l n T ((grassmannianOverEquiv l n f) h) = _
         rw [Equiv.apply_symm_apply, Equiv.apply_symm_apply]
       obtain ⟨e₀, he₀⟩ := isomorphic_of_mk_eq l n hpt
-      let e : (Scheme.Modules.pullback h.1).obj (universalQuotient l n X).target ≅
+      let e : (Scheme.Modules.pullback h.val).obj (universalQuotient l n X).target ≅
           cokernel K₀.arrow := ⟨e₀.hom, e₀.inv, e₀.hom_inv_id, e₀.inv_hom_id⟩
-      have he : univMap l n h.1 ≫ e.hom = (freeIso n f).inv ≫ cokernel.π K₀.arrow := he₀
-      have hker : kernelSubobject (presMap l n f h.1) = K₀ :=
-        calc kernelSubobject (presMap l n f h.1)
-            = kernelSubobject (presMap l n f h.1 ≫ e.hom) := (kernelSubobject_comp_mono _ _).symm
+      have he : univMap l n h.val ≫ e.hom = (freeIso n f).inv ≫ cokernel.π K₀.arrow := he₀
+      have hker : kernelSubobject (presMap l n f h.val) = K₀ :=
+        calc kernelSubobject (presMap l n f h.val)
+            = kernelSubobject (presMap l n f h.val ≫ e.hom) := (kernelSubobject_comp_mono _ _).symm
           _ = kernelSubobject (cokernel.π K₀.arrow) :=
               kernelSubobject_congr (by rw [presMap, Category.assoc, he, Iso.hom_inv_id_assoc])
           _ = K₀ := kernelSubobject_cokernel_π K₀
-      have hle : ∀ i, kernelSubobject (presMap l n f h.1) ≤ K.sub i := fun i =>
+      have hle : ∀ i, kernelSubobject (presMap l n f h.val) ≤ K.sub i := fun i =>
         hker ▸ K.antitone (Fin.le_iff_val_le_val.mpr (by simp only [i₀]; omega))
-      choose S hS using fun i => exists_comapSub_eq (presMap l n f h.1) (hle i)
+      choose S hS using fun i => exists_comapSub_eq (presMap l n f h.val) (hle i)
       refine ⟨⟨h, ⟨S, fun a b hab => ?_, fun i => ?_⟩⟩, Flag.ext (funext hS)⟩
-      · exact (comapSub_le_comapSub_iff (presMap l n f h.1)).mp
+      · exact (comapSub_le_comapSub_iff (presMap l n f h.val)).mp
           ((hS b).trans_le ((K.antitone hab).trans_eq (hS a).symm))
-      · exact (rank_comapSub_iff (presMap l n f h.1) _ _).mp ((hS i) ▸ K.rank i))
+      · exact (rank_comapSub_iff (presMap l n f h.val) _ _).mp ((hS i) ▸ K.rank i))
 
 /-- The comparison pulls the flag back along `f^*𝒪^n ↠ h^*𝒬`. -/
 @[simp]
 theorem compareEquiv_apply (hln : l < n) {T : Scheme.{u}} (f : T ⟶ X)
     (x : Σ h : { h : T ⟶ schemeOver.{u} l n X // h ≫ pullback.fst _ _ = f },
-      Flag ((Scheme.Modules.pullback h.1).obj (universalQuotient l n X).target) (n - l)) :
-    compareEquiv l n hln f x = Flag.comap (presMap l n f x.1.1) x.2 :=
+      Flag ((Scheme.Modules.pullback h.val).obj (universalQuotient l n X).target) (n - l)) :
+    compareEquiv l n hln f x = Flag.comap (presMap l n f x.1.val) x.2 :=
   rfl
 
 /-- The quotient `𝒪_T^n ⟶ h^*𝒬` is the inverse of `h^*𝒪^n ≅ 𝒪_T^n` followed by the pullback
@@ -547,12 +548,12 @@ variable (X)
 def towerAEquiv {T : Scheme.{u}} (f : T ⟶ X) :
     { g : T ⟶ (towerA l n X).1 // g ≫ towerAProj l n X = f } ≃
       Σ h : { h : T ⟶ schemeOver.{u} l n X // h ≫ pullback.fst _ _ = f },
-        Flag ((Scheme.Modules.pullback h.1).obj (universalQuotient l n X).target) (n - l) :=
+        Flag ((Scheme.Modules.pullback h.val).obj (universalQuotient l n X).target) (n - l) :=
   (overCompEquiv (Y := (towerA l n X).1) (P := schemeOver.{u} l n X) (towerA l n X).2
       (pullback.fst _ _) f).trans
     (Equiv.sigmaCongrRight fun h =>
       @towerEquiv (n - l) _ (universalQuotient l n X).target
-        (isFiniteLocallyFree_universalQuotient l n X) _ h.1)
+        (isFiniteLocallyFree_universalQuotient l n X) _ h.val)
 
 /-- **The points of tower B over `X`**: the flags of `f^*𝒪^n` of length `n - l`. -/
 def towerBEquiv {T : Scheme.{u}} (f : T ⟶ X) :
@@ -572,45 +573,45 @@ def towerPointsEquiv {T : Scheme.{u}} (f : T ⟶ X) :
 theorem towerPointsEquiv_comp {T T' : Scheme.{u}} (k : T' ⟶ T) (f : T ⟶ X)
     (g : { g : T ⟶ (towerA l n X).1 // g ≫ towerAProj l n X = f }) (f' : T' ⟶ X)
     (hf' : k ≫ f = f') :
-    towerPointsEquiv l n X hln f' ⟨k ≫ g.1, by rw [Category.assoc, g.2, hf']⟩ =
-      ⟨k ≫ (towerPointsEquiv l n X hln f g).1, by
-        rw [Category.assoc, (towerPointsEquiv l n X hln f g).2, hf']⟩ := by
+    towerPointsEquiv l n X hln f' ⟨k ≫ g.val, by rw [Category.assoc, g.property, hf']⟩ =
+      ⟨k ≫ (towerPointsEquiv l n X hln f g).val, by
+        rw [Category.assoc, (towerPointsEquiv l n X hln f g).property, hf']⟩ := by
   apply (towerBEquiv l n X f').injective
   rw [towerPointsEquiv, Equiv.trans_apply, Equiv.trans_apply, Equiv.apply_symm_apply]
   rw [towerBEquiv, @towerEquiv_comp (n - l) X (freeModule n X) (isFiniteLocallyFree_freeModule n X)
     _ _ k f _ f' hf']
-  show _ = Flag.pullback k _ ((towerBEquiv l n X f) ((towerBEquiv l n X f).symm
+  change _ = Flag.pullback k _ ((towerBEquiv l n X f) ((towerBEquiv l n X f).symm
     (compareEquiv l n hln f (towerAEquiv l n X f g))))
   rw [Equiv.apply_symm_apply]
-  set h := g.1 ≫ (towerA l n X).2 with hh
-  have hc : k ≫ h = (k ≫ g.1) ≫ (towerA l n X).2 := (Category.assoc _ _ _).symm
+  set h := g.val ≫ (towerA l n X).2 with hh
+  have hc : k ≫ h = (k ≫ g.val) ≫ (towerA l n X).2 := (Category.assoc _ _ _).symm
   have hA := @towerEquiv_comp (n - l) _ (universalQuotient l n X).target
-    (isFiniteLocallyFree_universalQuotient l n X) _ _ k h ⟨g.1, rfl⟩ _ hc
-  show Flag.comap (presMap l n f' ((k ≫ g.1) ≫ (towerA l n X).2))
+    (isFiniteLocallyFree_universalQuotient l n X) _ _ k h ⟨g.val, rfl⟩ _ hc
+  change Flag.comap (presMap l n f' ((k ≫ g.val) ≫ (towerA l n X).2))
       (@towerEquiv (n - l) _ (universalQuotient l n X).target
-        (isFiniteLocallyFree_universalQuotient l n X) _ ((k ≫ g.1) ≫ (towerA l n X).2)
-        ⟨k ≫ g.1, rfl⟩) =
+        (isFiniteLocallyFree_universalQuotient l n X) _ ((k ≫ g.val) ≫ (towerA l n X).2)
+        ⟨k ≫ g.val, rfl⟩) =
     Flag.pullback k _ (Flag.comap (presMap l n f h)
       (@towerEquiv (n - l) _ (universalQuotient l n X).target
-        (isFiniteLocallyFree_universalQuotient l n X) _ h ⟨g.1, rfl⟩))
+        (isFiniteLocallyFree_universalQuotient l n X) _ h ⟨g.val, rfl⟩))
   rw [hA]
   exact Flag.comap_pullback k _ _ _ _ (presMap_comp l n k f h f' hf' _ hc) _
 
 /-- The morphism from tower A to tower B over `X`: the image of the identity of tower A. -/
 def flagTowerHom : (towerA l n X).1 ⟶ (towerB l n X).1 :=
-  (towerPointsEquiv l n X hln (towerAProj l n X) ⟨𝟙 _, Category.id_comp _⟩).1
+  (towerPointsEquiv l n X hln (towerAProj l n X) ⟨𝟙 _, Category.id_comp _⟩).val
 
 /-- The morphism from tower B to tower A over `X`: the preimage of the identity of tower B. -/
 def flagTowerInv : (towerB l n X).1 ⟶ (towerA l n X).1 :=
-  ((towerPointsEquiv l n X hln (towerB l n X).2).symm ⟨𝟙 _, Category.id_comp _⟩).1
+  ((towerPointsEquiv l n X hln (towerB l n X).2).symm ⟨𝟙 _, Category.id_comp _⟩).val
 
 /-- The morphism from tower A to tower B is a morphism over `X`. -/
 theorem flagTowerHom_comp : flagTowerHom l n X hln ≫ (towerB l n X).2 = towerAProj l n X :=
-  (towerPointsEquiv l n X hln _ _).2
+  (towerPointsEquiv l n X hln _ _).property
 
 /-- The morphism from tower B to tower A is a morphism over `X`. -/
 theorem flagTowerInv_comp : flagTowerInv l n X hln ≫ towerAProj l n X = (towerB l n X).2 :=
-  ((towerPointsEquiv l n X hln _).symm _).2
+  ((towerPointsEquiv l n X hln _).symm _).property
 
 /-- **The partial flag variety, as a tower of projective bundles over `X × G(l, n)` and as one
 over `X`, is the same scheme over `X`.** For `l < n`, tower A

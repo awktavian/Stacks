@@ -66,32 +66,32 @@ variable (M : Crystal D)
 
 /-- **A family of sets of sections of a crystal**: a set of sections of `F i` over `U` for every
 affine open `U` of every scheme `X i` of the system. -/
-abbrev Family : Type u := ∀ p : D.AffineIdx, Set Γ(M.F p.1, p.2.1)
+abbrev Family : Type u := ∀ p : D.AffineIdx, Set Γ(M.F p.1, p.2.val)
 
 /-! ### Transporting a set of sections along an equality of indices -/
 
 /-- Transport a set of sections along an equality of indices of the system. -/
-def castSections {p q : D.AffineIdx} (hpq : p = q) (s : Set Γ(M.F p.1, p.2.1)) :
-    Set Γ(M.F q.1, q.2.1) :=
-  @Eq.rec D.AffineIdx p (fun r _ => Set Γ(M.F r.1, r.2.1)) s q hpq
+def castSections {p q : D.AffineIdx} (hpq : p = q) (s : Set Γ(M.F p.1, p.2.val)) :
+    Set Γ(M.F q.1, q.2.val) :=
+  @Eq.rec D.AffineIdx p (fun r _ => Set Γ(M.F r.1, r.2.val)) s q hpq
 
 /-- Transporting along the identity does nothing. -/
 @[simp]
-theorem castSections_rfl (p : D.AffineIdx) (s : Set Γ(M.F p.1, p.2.1)) :
+theorem castSections_rfl (p : D.AffineIdx) (s : Set Γ(M.F p.1, p.2.val)) :
     M.castSections (rfl : p = p) s = s := rfl
 
 /-- **A set of sections placed at the index it belongs to.**  It is the transport of `s` when the
 index `q` at which `s` lives is the index `p` being evaluated, and the empty set otherwise. -/
-def castPart (p q : D.AffineIdx) (s : Set Γ(M.F q.1, q.2.1)) : Set Γ(M.F p.1, p.2.1) :=
+def castPart (p q : D.AffineIdx) (s : Set Γ(M.F q.1, q.2.val)) : Set Γ(M.F p.1, p.2.val) :=
   {y | ∃ hpq : q = p, y ∈ M.castSections hpq s}
 
 /-- At its own index, `castPart` is the set itself. -/
 @[simp]
-theorem castPart_self (q : D.AffineIdx) (s : Set Γ(M.F q.1, q.2.1)) : M.castPart q q s = s :=
+theorem castPart_self (q : D.AffineIdx) (s : Set Γ(M.F q.1, q.2.val)) : M.castPart q q s = s :=
   Set.ext fun _ => ⟨fun hy => hy.2, fun hy => ⟨rfl, hy⟩⟩
 
 /-- `castPart` does not increase cardinality. -/
-theorem mk_castPart_le (p q : D.AffineIdx) (s : Set Γ(M.F q.1, q.2.1)) {κ : Cardinal.{u}}
+theorem mk_castPart_le (p q : D.AffineIdx) (s : Set Γ(M.F q.1, q.2.val)) {κ : Cardinal.{u}}
     (hs : Cardinal.mk s ≤ κ) : Cardinal.mk (M.castPart p q s) ≤ κ := by
   by_cases hq : q = p
   · subst hq
@@ -111,7 +111,7 @@ source, an affine open of its target inside the preimage of `U`, and a section o
 over `U`. -/
 abbrev transIdx (T : M.Family) : Type u :=
   Σ (φ : D.Φ) (U : (D.X (D.j φ).1).affineOpens)
-    (_ : {V : (D.X (D.j φ).2).affineOpens // V.1 ≤ (D.f φ) ⁻¹ᵁ U.1}), ↥(T ⟨(D.j φ).1, U⟩)
+    (_ : {V : (D.X (D.j φ).2).affineOpens // V.val ≤ (D.f φ) ⁻¹ᵁ U.val}), ↥(T ⟨(D.j φ).1, U⟩)
 
 /-- The index of the transition-expression step: a transition `φ` of the system, an affine open
 of its source, an affine open of its target, and a section of the family over the latter. -/
@@ -124,8 +124,8 @@ abbrev transExprIdx (T : M.Family) : Type u :=
 /-- The restriction to the index `p` of the section indexed by `q`, as a set which is empty
 unless the affine open of `p` is contained in that of `q`. -/
 def restrPart (T : M.Family) (p : D.AffineIdx) (q : M.restrIdx T p.1) :
-    Set Γ(M.F p.1, p.2.1) :=
-  {y | ∃ h : p.2.1 ≤ q.1.1, (M.F p.1).presheaf.map (homOfLE h).op q.2.1 = y}
+    Set Γ(M.F p.1, p.2.val) :=
+  {y | ∃ h : p.2.val ≤ q.1.val, (M.F p.1).presheaf.map (homOfLE h).op q.2.val = y}
 
 /-- `restrPart` is empty or a singleton. -/
 theorem subsingleton_restrPart (T : M.Family) (p : D.AffineIdx) (q : M.restrIdx T p.1) :
@@ -135,17 +135,17 @@ theorem subsingleton_restrPart (T : M.Family) (p : D.AffineIdx) (q : M.restrIdx 
 
 /-- The transition along `φ` of the section indexed by `q`, placed at the index of the target
 affine open. -/
-def transPart (T : M.Family) (p : D.AffineIdx) (q : M.transIdx T) : Set Γ(M.F p.1, p.2.1) :=
-  M.castPart p ⟨(D.j q.1).2, q.2.2.1.1⟩
-    {M.transitionSection q.1 q.2.1.1 q.2.2.1.1.1 q.2.2.1.2 q.2.2.2.1}
+def transPart (T : M.Family) (p : D.AffineIdx) (q : M.transIdx T) : Set Γ(M.F p.1, p.2.val) :=
+  M.castPart p ⟨(D.j q.1).2, q.2.2.1.val⟩
+    {M.transitionSection q.1 q.2.1.val q.2.2.1.val.val q.2.2.1.property q.2.2.2.val}
 
 /-- The chosen expression, as transitions along `φ`, of the section indexed by `q`, placed at the
 index of the source affine open. -/
 def transExprPart
     (gT : ∀ (φ : D.Φ) (U : (D.X (D.j φ).1).affineOpens) (V : (D.X (D.j φ).2).affineOpens),
-      Γ(M.F (D.j φ).2, V.1) → Set Γ(M.F (D.j φ).1, U.1))
-    (T : M.Family) (p : D.AffineIdx) (q : M.transExprIdx T) : Set Γ(M.F p.1, p.2.1) :=
-  M.castPart p ⟨(D.j q.1).1, q.2.1⟩ (gT q.1 q.2.1 q.2.2.1 q.2.2.2.1)
+      Γ(M.F (D.j φ).2, V.val) → Set Γ(M.F (D.j φ).1, U.val))
+    (T : M.Family) (p : D.AffineIdx) (q : M.transExprIdx T) : Set Γ(M.F p.1, p.2.val) :=
+  M.castPart p ⟨(D.j q.1).1, q.2.1⟩ (gT q.1 q.2.1 q.2.2.1 q.2.2.2.val)
 
 /-! ### Cardinal arithmetic -/
 
@@ -184,19 +184,19 @@ transitions, along every `φ` of the system, of the sections present over a comp
 open of the source; and the chosen expressions, as transitions, of the sections present over a
 compatible affine open of the target. -/
 def saturationStep
-    (g : ∀ (i : D.I) (U W : (D.X i).affineOpens), Γ(M.F i, W.1) → Set Γ(M.F i, U.1))
+    (g : ∀ (i : D.I) (U W : (D.X i).affineOpens), Γ(M.F i, W.val) → Set Γ(M.F i, U.val))
     (gT : ∀ (φ : D.Φ) (U : (D.X (D.j φ).1).affineOpens) (V : (D.X (D.j φ).2).affineOpens),
-      Γ(M.F (D.j φ).2, V.1) → Set Γ(M.F (D.j φ).1, U.1))
+      Γ(M.F (D.j φ).2, V.val) → Set Γ(M.F (D.j φ).1, U.val))
     (T : M.Family) : M.Family := fun p =>
   T p ∪ (⋃ q : M.restrIdx T p.1, M.restrPart T p q)
-    ∪ (⋃ q : M.restrIdx T p.1, g p.1 p.2 q.1 q.2.1)
+    ∪ (⋃ q : M.restrIdx T p.1, g p.1 p.2 q.1 q.2.val)
     ∪ (⋃ q : M.transIdx T, M.transPart T p q)
     ∪ (⋃ q : M.transExprIdx T, M.transExprPart gT T p q)
 
 variable
-  (g : ∀ (i : D.I) (U W : (D.X i).affineOpens), Γ(M.F i, W.1) → Set Γ(M.F i, U.1))
+  (g : ∀ (i : D.I) (U W : (D.X i).affineOpens), Γ(M.F i, W.val) → Set Γ(M.F i, U.val))
   (gT : ∀ (φ : D.Φ) (U : (D.X (D.j φ).1).affineOpens) (V : (D.X (D.j φ).2).affineOpens),
-    Γ(M.F (D.j φ).2, V.1) → Set Γ(M.F (D.j φ).1, U.1))
+    Γ(M.F (D.j φ).2, V.val) → Set Γ(M.F (D.j φ).1, U.val))
   (S : M.Family)
 
 /-- **The closure of a family of sets of sections** under the steps of `saturationStep`. -/
@@ -208,7 +208,7 @@ theorem subset_saturation (p : D.AffineIdx) : S p ⊆ M.saturation g gT S p := f
   Set.mem_iUnion.mpr ⟨⟨0⟩, hx⟩
 
 /-- A section produced by one more closure step from an iterate lies in the closure. -/
-private theorem mem_saturation_of_mem_step {n : ℕ} {p : D.AffineIdx} {x : Γ(M.F p.1, p.2.1)}
+private theorem mem_saturation_of_mem_step {n : ℕ} {p : D.AffineIdx} {x : Γ(M.F p.1, p.2.val)}
     (hx : x ∈ M.saturationStep g gT ((M.saturationStep g gT)^[n] S) p) :
     x ∈ M.saturation g gT S p :=
   Set.mem_iUnion.mpr ⟨⟨n + 1⟩, by rwa [Function.iterate_succ_apply']⟩
@@ -226,14 +226,14 @@ theorem mk_saturationStep_le (hg : ∀ i U W m, (g i U W m).Finite)
   have h1 : Cardinal.mk (⋃ q : M.restrIdx T p.1, M.restrPart T p q) ≤ κ :=
     mk_iUnion_le_of_forall_le hκ hr fun q =>
       ((M.subsingleton_restrPart T p q).finite.lt_aleph0.le).trans hκ
-  have h2 : Cardinal.mk (⋃ q : M.restrIdx T p.1, g p.1 p.2 q.1 q.2.1) ≤ κ :=
-    mk_iUnion_le_of_forall_le hκ hr fun q => ((hg p.1 p.2 q.1 q.2.1).lt_aleph0.le).trans hκ
+  have h2 : Cardinal.mk (⋃ q : M.restrIdx T p.1, g p.1 p.2 q.1 q.2.val) ≤ κ :=
+    mk_iUnion_le_of_forall_le hκ hr fun q => ((hg p.1 p.2 q.1 q.2.val).lt_aleph0.le).trans hκ
   have h3 : Cardinal.mk (⋃ q : M.transIdx T, M.transPart T p q) ≤ κ :=
     mk_iUnion_le_of_forall_le hκ ht fun q =>
       M.mk_castPart_le _ _ _ (by simpa using Cardinal.one_le_aleph0.trans hκ)
   have h4 : Cardinal.mk (⋃ q : M.transExprIdx T, M.transExprPart gT T p q) ≤ κ :=
     mk_iUnion_le_of_forall_le hκ hte fun q =>
-      M.mk_castPart_le _ _ _ (((hgT q.1 q.2.1 q.2.2.1 q.2.2.2.1).lt_aleph0.le).trans hκ)
+      M.mk_castPart_le _ _ _ (((hgT q.1 q.2.1 q.2.2.1 q.2.2.2.val).lt_aleph0.le).trans hκ)
   refine (Cardinal.mk_union_le _ _).trans (Cardinal.add_le_of_le hκ ?_ h4)
   refine (Cardinal.mk_union_le _ _).trans (Cardinal.add_le_of_le hκ ?_ h3)
   refine (Cardinal.mk_union_le _ _).trans (Cardinal.add_le_of_le hκ ?_ h2)
@@ -259,8 +259,8 @@ theorem mk_saturation_le (hg : ∀ i U W m, (g i U W m).Finite)
 /-! ### The closure properties -/
 
 /-- The closure is stable under restriction to smaller affine opens of the same scheme. -/
-theorem map_mem_saturation {i : D.I} {U W : (D.X i).affineOpens} (h : W.1 ≤ U.1)
-    {m : Γ(M.F i, U.1)} (hm : m ∈ M.saturation g gT S ⟨i, U⟩) :
+theorem map_mem_saturation {i : D.I} {U W : (D.X i).affineOpens} (h : W.val ≤ U.val)
+    {m : Γ(M.F i, U.val)} (hm : m ∈ M.saturation g gT S ⟨i, U⟩) :
     (M.F i).presheaf.map (homOfLE h).op m ∈ M.saturation g gT S ⟨i, W⟩ := by
   obtain ⟨n, hn⟩ := Set.mem_iUnion.mp hm
   exact M.mem_saturation_of_mem_step g gT S
@@ -268,7 +268,7 @@ theorem map_mem_saturation {i : D.I} {U W : (D.X i).affineOpens} (h : W.1 ≤ U.
 
 /-- The closure contains the chosen local expressions, inside one scheme, of each of its own
 sections. -/
-theorem choice_subset_saturation {i : D.I} (U W : (D.X i).affineOpens) {m : Γ(M.F i, W.1)}
+theorem choice_subset_saturation {i : D.I} (U W : (D.X i).affineOpens) {m : Γ(M.F i, W.val)}
     (hm : m ∈ M.saturation g gT S ⟨i, W⟩) : g i U W m ⊆ M.saturation g gT S ⟨i, U⟩ := by
   obtain ⟨n, hn⟩ := Set.mem_iUnion.mp hm
   intro y hy
@@ -277,9 +277,9 @@ theorem choice_subset_saturation {i : D.I} (U W : (D.X i).affineOpens) {m : Γ(M
 
 /-- The closure is stable under the transitions of the system. -/
 theorem transitionSection_mem_saturation (φ : D.Φ) (U : (D.X (D.j φ).1).affineOpens)
-    (V : (D.X (D.j φ).2).affineOpens) (h : V.1 ≤ (D.f φ) ⁻¹ᵁ U.1)
-    {a : Γ(M.F (D.j φ).1, U.1)} (ha : a ∈ M.saturation g gT S ⟨(D.j φ).1, U⟩) :
-    M.transitionSection φ U.1 V.1 h a ∈ M.saturation g gT S ⟨(D.j φ).2, V⟩ := by
+    (V : (D.X (D.j φ).2).affineOpens) (h : V.val ≤ (D.f φ) ⁻¹ᵁ U.val)
+    {a : Γ(M.F (D.j φ).1, U.val)} (ha : a ∈ M.saturation g gT S ⟨(D.j φ).1, U⟩) :
+    M.transitionSection φ U.val V.val h a ∈ M.saturation g gT S ⟨(D.j φ).2, V⟩ := by
   obtain ⟨n, hn⟩ := Set.mem_iUnion.mp ha
   refine M.mem_saturation_of_mem_step g gT S
     (Or.inl (Or.inr (Set.mem_iUnion.mpr ⟨⟨φ, U, ⟨V, h⟩, ⟨a, hn⟩⟩, ?_⟩)))
@@ -288,7 +288,7 @@ theorem transitionSection_mem_saturation (φ : D.Φ) (U : (D.X (D.j φ).1).affin
 
 /-- The closure contains the chosen expressions, as transitions, of each of its own sections. -/
 theorem transChoice_subset_saturation (φ : D.Φ) (U : (D.X (D.j φ).1).affineOpens)
-    (V : (D.X (D.j φ).2).affineOpens) {m : Γ(M.F (D.j φ).2, V.1)}
+    (V : (D.X (D.j φ).2).affineOpens) {m : Γ(M.F (D.j φ).2, V.val)}
     (hm : m ∈ M.saturation g gT S ⟨(D.j φ).2, V⟩) :
     gT φ U V m ⊆ M.saturation g gT S ⟨(D.j φ).1, U⟩ := by
   obtain ⟨n, hn⟩ := Set.mem_iUnion.mp hm
@@ -310,11 +310,11 @@ private theorem span_eq_span_image_of {R N P : Type*} [Semiring R] [AddCommMonoi
 
 /-- The spans of the closure are compatible under restriction inside each scheme. -/
 theorem span_saturation_eq
-    (hg : ∀ (i : D.I) (U W : (D.X i).affineOpens) (m : Γ(M.F i, W.1)) (h : W.1 ≤ U.1),
-      m ∈ Submodule.span Γ(D.X i, W.1) ((M.F i).presheaf.map (homOfLE h).op '' g i U W m))
-    (i : D.I) (U W : (D.X i).affineOpens) (h : W.1 ≤ U.1) :
-    Submodule.span Γ(D.X i, W.1) (M.saturation g gT S ⟨i, W⟩)
-      = Submodule.span Γ(D.X i, W.1)
+    (hg : ∀ (i : D.I) (U W : (D.X i).affineOpens) (m : Γ(M.F i, W.val)) (h : W.val ≤ U.val),
+      m ∈ Submodule.span Γ(D.X i, W.val) ((M.F i).presheaf.map (homOfLE h).op '' g i U W m))
+    (i : D.I) (U W : (D.X i).affineOpens) (h : W.val ≤ U.val) :
+    Submodule.span Γ(D.X i, W.val) (M.saturation g gT S ⟨i, W⟩)
+      = Submodule.span Γ(D.X i, W.val)
         ((M.F i).presheaf.map (homOfLE h).op '' M.saturation g gT S ⟨i, U⟩) := by
   exact span_eq_span_image_of _ _ _ _ (fun m => hg i U W m h)
     (fun _ hm => M.choice_subset_saturation g gT S U W hm)
@@ -323,14 +323,14 @@ theorem span_saturation_eq
 /-- The spans of the closure are compatible under the transitions of the system. -/
 theorem span_saturation_transition_eq
     (hgT : ∀ (φ : D.Φ) (U : (D.X (D.j φ).1).affineOpens) (V : (D.X (D.j φ).2).affineOpens)
-      (m : Γ(M.F (D.j φ).2, V.1)) (h : V.1 ≤ (D.f φ) ⁻¹ᵁ U.1),
-      m ∈ Submodule.span Γ(D.X (D.j φ).2, V.1)
-        ((fun a => M.transitionSection φ U.1 V.1 h a) '' gT φ U V m))
+      (m : Γ(M.F (D.j φ).2, V.val)) (h : V.val ≤ (D.f φ) ⁻¹ᵁ U.val),
+      m ∈ Submodule.span Γ(D.X (D.j φ).2, V.val)
+        ((fun a => M.transitionSection φ U.val V.val h a) '' gT φ U V m))
     (φ : D.Φ) (U : (D.X (D.j φ).1).affineOpens) (V : (D.X (D.j φ).2).affineOpens)
-    (h : V.1 ≤ (D.f φ) ⁻¹ᵁ U.1) :
-    Submodule.span Γ(D.X (D.j φ).2, V.1) (M.saturation g gT S ⟨(D.j φ).2, V⟩)
-      = Submodule.span Γ(D.X (D.j φ).2, V.1)
-        ((fun a => M.transitionSection φ U.1 V.1 h a) ''
+    (h : V.val ≤ (D.f φ) ⁻¹ᵁ U.val) :
+    Submodule.span Γ(D.X (D.j φ).2, V.val) (M.saturation g gT S ⟨(D.j φ).2, V⟩)
+      = Submodule.span Γ(D.X (D.j φ).2, V.val)
+        ((fun a => M.transitionSection φ U.val V.val h a) ''
           M.saturation g gT S ⟨(D.j φ).1, U⟩) := by
   exact span_eq_span_image_of _ _ _ _ (fun m => hgT φ U V m h)
     (fun _ hm => M.transChoice_subset_saturation g gT S φ U V hm)
@@ -350,21 +350,21 @@ theorem exists_bounded_compatible_family {κ : Cardinal.{u}} (hκ : Cardinal.ale
     (hΦ : Cardinal.mk D.Φ ≤ κ) (hX : ∀ i : D.I, Cardinal.mk (D.X i).affineOpens ≤ κ)
     (S : M.Family) (hS : ∀ p, Cardinal.mk (S p) ≤ κ) :
     ∃ T : M.Family, (∀ p, S p ⊆ T p) ∧ (∀ p, Cardinal.mk (T p) ≤ κ) ∧
-      (∀ (i : D.I) (U W : (D.X i).affineOpens) (h : W.1 ≤ U.1),
-        Submodule.span Γ(D.X i, W.1) (T ⟨i, W⟩)
-          = Submodule.span Γ(D.X i, W.1)
+      (∀ (i : D.I) (U W : (D.X i).affineOpens) (h : W.val ≤ U.val),
+        Submodule.span Γ(D.X i, W.val) (T ⟨i, W⟩)
+          = Submodule.span Γ(D.X i, W.val)
             ((M.F i).presheaf.map (homOfLE h).op '' T ⟨i, U⟩)) ∧
       ∀ (φ : D.Φ) (U : (D.X (D.j φ).1).affineOpens) (V : (D.X (D.j φ).2).affineOpens)
-        (h : V.1 ≤ (D.f φ) ⁻¹ᵁ U.1),
-        Submodule.span Γ(D.X (D.j φ).2, V.1) (T ⟨(D.j φ).2, V⟩)
-          = Submodule.span Γ(D.X (D.j φ).2, V.1)
-            ((fun a => M.transitionSection φ U.1 V.1 h a) '' T ⟨(D.j φ).1, U⟩) := by
+        (h : V.val ≤ (D.f φ) ⁻¹ᵁ U.val),
+        Submodule.span Γ(D.X (D.j φ).2, V.val) (T ⟨(D.j φ).2, V⟩)
+          = Submodule.span Γ(D.X (D.j φ).2, V.val)
+            ((fun a => M.transitionSection φ U.val V.val h a) '' T ⟨(D.j φ).1, U⟩) := by
   classical
   have hqc : ∀ i : D.I, (M.F i).IsQuasicoherent := M.isQuasicoherent
-  choose g hgfin hgspan using fun (i : D.I) (U W : (D.X i).affineOpens) (m : Γ(M.F i, W.1)) =>
+  choose g hgfin hgspan using fun (i : D.I) (U W : (D.X i).affineOpens) (m : Γ(M.F i, W.val)) =>
     @GabberColimit.exists_finite_subset_span (D.X i) (M.F i) (hqc i) U W m
   choose gT hgTfin hgTspan using fun (φ : D.Φ) (U : (D.X (D.j φ).1).affineOpens)
-    (V : (D.X (D.j φ).2).affineOpens) (m : Γ(M.F (D.j φ).2, V.1)) =>
+    (V : (D.X (D.j φ).2).affineOpens) (m : Γ(M.F (D.j φ).2, V.val)) =>
       M.exists_finite_subset_span_transition φ U V m
   exact ⟨M.saturation g gT S, M.subset_saturation g gT S,
     M.mk_saturation_le g gT S hgfin hgTfin hκ hΦ hX hS,

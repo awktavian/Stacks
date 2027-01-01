@@ -78,6 +78,8 @@ the proof, only recorded.
 * [Stacks Project, Tag 0C6K](https://stacks.math.columbia.edu/tag/0C6K)
 -/
 
+attribute [local instance] Stacks.Divisors.isIso_strictlyPerfectHomComparison_structure
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated

@@ -31,6 +31,9 @@ to the shifts of `E`. Since `E[k] ⊗_E K ≅ K[k]` is K-injective, `RHom(K, -)`
 * [Stacks Project, Tag 09LY](https://stacks.math.columbia.edu/tag/09LY)
 -/
 
+attribute [local instance] AlgebraicGeometry.RingedSite.tensorWEqualsLocallyBijective
+attribute [local instance] Stacks.Sites.FibredCategory.hasSheafify_addCommGrpCat
+
 @[expose] public noncomputable section
 
 open CategoryTheory DifferentialGradedModule CochainComplex.HomComplex
@@ -120,10 +123,10 @@ theorem tensorWithComplexDG_homEquiv_id_moduleHom
         ((tensorWithComplexDG.{u, v, w, t, s, max u v w t s} X R K).functor.obj M) p
         ⟨((tensorWithComplexDG.{u, v, w, t, s, max u v w t s} X R K).adjunction.homEquiv M
           ((tensorWithComplexDG.{u, v, w, t, s, max u v w t s} X R K).functor.obj M)
-          (compDGIdCocycle.{u, v, w, t, s} X R _)).1.1 x, by
+          (compDGIdCocycle.{u, v, w, t, s} X R _)).val.val x, by
           have h := ((tensorWithComplexDG.{u, v, w, t, s, max u v w t s} X R K).adjunction.homEquiv
             M ((tensorWithComplexDG.{u, v, w, t, s, max u v w t s} X R K).functor.obj M)
-            (compDGIdCocycle.{u, v, w, t, s} X R _)).1.2.1 p x x.property
+            (compDGIdCocycle.{u, v, w, t, s} X R _)).val.property.1 p x x.property
           rw [add_zero] at h
           exact h⟩).v q (p + q) (by omega)).val.app U) y) =
       (tensorWithComplexDG.{u, v, w, t, s, max u v w t s} X R K).pure M p q U x y := by
@@ -152,31 +155,31 @@ abbrev tensorUnitDGMap
       (Rep.{u, v, w, t, s, max u v w t s} X R K).algebra).Obj) :
     M.M →ₗ[R] ((Rep.{u, v, w, t, s, max u v w t s} X R K).functor.obj
       ((tensorWithComplexDG.{u, v, w, t, s, max u v w t s} X R K).functor.obj M)).M :=
-  (tensorUnitDG.{u, v, w, t, s} X R K M).1.1
+  (tensorUnitDG.{u, v, w, t, s} X R K M).val.val
 
 /-- The adjoint of the identity sends a homogeneous element to a homogeneous element of the same
 degree. -/
 private theorem tensorUnitDG_mem_grading
     (M : (dgCategory.{_, _, max u v w t s}
       (Rep.{u, v, w, t, s, max u v w t s} X R K).algebra).Obj) {p : ℤ} (x : M.grading p) :
-    (tensorUnitDG.{u, v, w, t, s} X R K M).1.1 x ∈
+    (tensorUnitDG.{u, v, w, t, s} X R K M).val.val x ∈
     ((Rep.{u, v, w, t, s, max u v w t s} X R K).functor.obj
       ((tensorWithComplexDG.{u, v, w, t, s, max u v w t s} X R K).functor.obj M)).grading p := by
-  have h := (tensorUnitDG.{u, v, w, t, s} X R K M).1.2.1 p x x.property
+  have h := (tensorUnitDG.{u, v, w, t, s} X R K M).val.property.1 p x x.property
   rwa [add_zero] at h
 
 /-- The value of `x ↦ (y ↦ x ⊗ y)` at a homogeneous element, read in `Hom(K, M ⊗_E K)` as a
 cochain. -/
 theorem tensorUnitDG_moduleHom
     (M : (dgCategory.{_, _, max u v w t s} (Rep.{u, v, w, t, s, max u v w t s} X R K).algebra).Obj)
-    (p : ℤ) (x : M.grading p) (hx : (tensorUnitDG.{u, v, w, t, s} X R K M).1.1 x ∈
+    (p : ℤ) (x : M.grading p) (hx : (tensorUnitDG.{u, v, w, t, s} X R K M).val.val x ∈
       ((Rep.{u, v, w, t, s, max u v w t s} X R K).functor.obj
         ((tensorWithComplexDG.{u, v, w, t, s, max u v w t s} X R K).functor.obj M)).grading p)
     (q r : ℤ) (hqr : q + p = r) (U : X.Cᵒᵖ)
     (y : ((liftComplex.{u, v, w, t, s} X K).X q).val.obj U) :
     HEq (((((Rep.{u, v, w, t, s, max u v w t s} X R K).moduleHom
         ((tensorWithComplexDG.{u, v, w, t, s, max u v w t s} X R K).functor.obj M) p
-        ⟨(tensorUnitDG.{u, v, w, t, s} X R K M).1.1 x, hx⟩).v q r hqr).val.app U) y)
+        ⟨(tensorUnitDG.{u, v, w, t, s} X R K M).val.val x, hx⟩).v q r hqr).val.app U) y)
       ((tensorWithComplexDG.{u, v, w, t, s, max u v w t s} X R K).pure M p q U x y) := by
   refine (cochain_v_app_heq_of_heq.{u, v, w, t, s} X
       _ U rfl (by omega : r = p + q) hqr (by omega) y y
@@ -188,12 +191,12 @@ homogeneous `a ∈ E`, the cochain `y ↦ a ⊗ y` is `(1 ⊗ -) ∘ a`. -/
 theorem tensorUnitDG_regular_apply {p : ℤ}
     (a : (Rep.{u, v, w, t, s, max u v w t s} X R K).algebra.grading p) :
     (tensorUnitDG.{u, v, w, t, s} X R K
-        (regularModule (Rep.{u, v, w, t, s, max u v w t s} X R K).algebra)).1.1 a.1 =
+        (regularModule (Rep.{u, v, w, t, s, max u v w t s} X R K).algebra)).val.val a.val =
       ((Rep.{u, v, w, t, s, max u v w t s} X R K).functor.map
-        (Cochain.ofHom (regularPure.{u, v, w, t, s} X R K))).1 a.1 := by
+        (Cochain.ofHom (regularPure.{u, v, w, t, s} X R K))).val a.val := by
   let T := (tensorWithComplexDG.{u, v, w, t, s, max u v w t s} X R K)
   let G := (Rep.{u, v, w, t, s, max u v w t s} X R K)
-  have hL : (tensorUnitDG.{u, v, w, t, s} X R K (regularModule G.algebra)).1.1 a.1 ∈
+  have hL : (tensorUnitDG.{u, v, w, t, s} X R K (regularModule G.algebra)).val.val a.val ∈
       (G.functor.obj (T.functor.obj (regularModule G.algebra))).grading p := by
     exact tensorUnitDG_mem_grading.{u, v, w, t, s} X R K (regularModule G.algebra) a
   obtain ⟨c, hc, hcomp⟩ := G.map_comp (liftComplex.{u, v, w, t, s} X K)
@@ -201,7 +204,7 @@ theorem tensorUnitDG_regular_apply {p : ℤ}
     (Cochain.ofHom (regularPure.{u, v, w, t, s} X R K)) a
   rw [← hc]
   have key : G.moduleHom (T.functor.obj (regularModule G.algebra)) p
-      ⟨(tensorUnitDG.{u, v, w, t, s} X R K (regularModule G.algebra)).1.1 a.1, hL⟩ =
+      ⟨(tensorUnitDG.{u, v, w, t, s} X R K (regularModule G.algebra)).val.val a.val, hL⟩ =
       G.moduleHom (T.functor.obj (regularModule G.algebra)) p c := by
     rw [hcomp]
     change _ = (G.algebraHom p a).comp (Cochain.ofHom (regularPure.{u, v, w, t, s} X R K))
@@ -229,27 +232,27 @@ theorem tensorUnitDG_naturality
       (Rep.{u, v, w, t, s, max u v w t s} X R K).algebra).Obj}
     {n : ℤ} (σ : (dgCategory.{_, _, max u v w t s}
       (Rep.{u, v, w, t, s, max u v w t s} X R K).algebra).Hom M M' n) :
-    (tensorUnitDGMap.{u, v, w, t, s} X R K M' ∘ₗ σ.1 : M.M →ₗ[R]
+    (tensorUnitDGMap.{u, v, w, t, s} X R K M' ∘ₗ σ.val : M.M →ₗ[R]
       ((Rep.{u, v, w, t, s, max u v w t s} X R K).functor.obj
         ((tensorWithComplexDG.{u, v, w, t, s, max u v w t s} X R K).functor.obj M')).M) =
       ((Rep.{u, v, w, t, s, max u v w t s} X R K).functor.map
-        ((tensorWithComplexDG.{u, v, w, t, s, max u v w t s} X R K).functor.map σ)).1 ∘ₗ
+        ((tensorWithComplexDG.{u, v, w, t, s, max u v w t s} X R K).functor.map σ)).val ∘ₗ
         tensorUnitDGMap.{u, v, w, t, s} X R K M := by
   let T := (tensorWithComplexDG.{u, v, w, t, s, max u v w t s} X R K)
   let G := (Rep.{u, v, w, t, s, max u v w t s} X R K)
   refine DirectSum.decompose_lhom_ext M.grading fun p => LinearMap.ext fun x => ?_
-  change tensorUnitDGMap.{u, v, w, t, s} X R K M' (σ.1 x.1) =
-    (G.functor.map (T.functor.map σ)).1 (tensorUnitDGMap.{u, v, w, t, s} X R K M x.1)
-  let x' : M'.grading (p + n) := ⟨σ.1 x, σ.2.1 p x x.property⟩
-  have hL : tensorUnitDGMap.{u, v, w, t, s} X R K M' x'.1 ∈
+  change tensorUnitDGMap.{u, v, w, t, s} X R K M' (σ.val x.val) =
+    (G.functor.map (T.functor.map σ)).val (tensorUnitDGMap.{u, v, w, t, s} X R K M x.val)
+  let x' : M'.grading (p + n) := ⟨σ.val x, σ.property.1 p x x.property⟩
+  have hL : tensorUnitDGMap.{u, v, w, t, s} X R K M' x'.val ∈
       (G.functor.obj (T.functor.obj M')).grading (p + n) := by
     exact tensorUnitDG_mem_grading.{u, v, w, t, s} X R K M' x'
-  have hR : tensorUnitDGMap.{u, v, w, t, s} X R K M x.1 ∈
+  have hR : tensorUnitDGMap.{u, v, w, t, s} X R K M x.val ∈
       (G.functor.obj (T.functor.obj M)).grading p := by
     exact tensorUnitDG_mem_grading.{u, v, w, t, s} X R K M x
   obtain ⟨c, hc, hcomp⟩ := G.map_comp (T.functor.obj M) (T.functor.obj M') n p (p + n)
     (add_comm n p) (T.functor.map σ) ⟨_, hR⟩
-  change tensorUnitDGMap.{u, v, w, t, s} X R K M' x'.1 = _
+  change tensorUnitDGMap.{u, v, w, t, s} X R K M' x'.val = _
   rw [← hc]
   have key : G.moduleHom (T.functor.obj M') (p + n) ⟨_, hL⟩ =
       G.moduleHom (T.functor.obj M') (p + n) c := by
@@ -274,16 +277,16 @@ theorem tensorUnitDG_naturality
 differential graded categories is bijective. -/
 theorem DGFunctor_map_bijective_of_homogeneousIso {R' : Type*} [CommRing R'] {C : DGCategory R'}
     {B' : DifferentialGradedAlgebra R'}
-    (Φ : DGCategory.DGFunctor C (dgCategory.{_, _, max u v w t s} B'))
+    (Φ : DGCategory.DGFunctor C (dgCategory B'))
     {M M' : C.Obj} {n m : ℤ} (hnm : n + m = 0) (hmn : m + n = 0)
     (σ : C.Hom M M' n) (τ : C.Hom M' M m)
     (hστ : C.comp hnm σ τ = C.id M') (hτσ : C.comp hmn τ σ = C.id M) :
-    Function.Bijective (Φ.map σ).1 := by
-  refine Function.bijective_iff_has_inverse.mpr ⟨(Φ.map τ).1, fun z => ?_, fun z => ?_⟩
-  · have h := congrArg (fun f => f.1 z) (Φ.map_comp hmn τ σ)
+    Function.Bijective (Φ.map σ).val := by
+  refine Function.bijective_iff_has_inverse.mpr ⟨(Φ.map τ).val, fun z => ?_, fun z => ?_⟩
+  · have h := congrArg (fun f => f.val z) (Φ.map_comp hmn τ σ)
     simp only [hτσ, Φ.map_id] at h
     exact h.symm
-  · have h := congrArg (fun f => f.1 z) (Φ.map_comp hnm σ τ)
+  · have h := congrArg (fun f => f.val z) (Φ.map_comp hnm σ τ)
     simp only [hστ, Φ.map_id] at h
     exact h.symm
 
@@ -295,13 +298,13 @@ theorem bijective_tensorUnitDG_regular :
   have e : tensorUnitDGMap.{u, v, w, t, s} X R K
       (regularModule (Rep.{u, v, w, t, s, max u v w t s} X R K).algebra) =
       ((Rep.{u, v, w, t, s, max u v w t s} X R K).functor.map
-        (Cochain.ofHom (regularPure.{u, v, w, t, s} X R K))).1 :=
+        (Cochain.ofHom (regularPure.{u, v, w, t, s} X R K))).val :=
     DirectSum.decompose_lhom_ext (Rep.{u, v, w, t, s, max u v w t s} X R K).algebra.grading
       fun p => LinearMap.ext fun a => tensorUnitDG_regular_apply.{u, v, w, t, s} X R K a
   rw [e]
   exact Function.bijective_iff_has_inverse.mpr
     ⟨((Rep.{u, v, w, t, s, max u v w t s} X R K).functor.map
-      (Cochain.ofHom (inv (regularPure.{u, v, w, t, s} X R K)))).1,
+      (Cochain.ofHom (inv (regularPure.{u, v, w, t, s} X R K)))).val,
       LinearMap.congr_fun (rep_map_regularPure_inv_comp.{u, v, w, t, s} X R K K),
       LinearMap.congr_fun (rep_map_regularPure_comp_inv.{u, v, w, t, s} X R K K)⟩
 
@@ -313,14 +316,14 @@ theorem bijective_tensorUnitDG_shift_regular (k : ℤ) :
   let A := (Rep.{u, v, w, t, s, max u v w t s} X R K).algebra
   let σ := homogeneousMapToShift (regularModule A) k
   have hΦ : Function.Bijective ((Rep.{u, v, w, t, s, max u v w t s} X R K).functor.map
-      ((tensorWithComplexDG.{u, v, w, t, s, max u v w t s} X R K).functor.map σ)).1 :=
-    DGFunctor_map_bijective_of_homogeneousIso.{u, v, w, t, s}
+      ((tensorWithComplexDG.{u, v, w, t, s, max u v w t s} X R K).functor.map σ)).val :=
+    DGFunctor_map_bijective_of_homogeneousIso
       ((tensorWithComplexDG.{u, v, w, t, s, max u v w t s} X R K).functor.comp
         (Rep.{u, v, w, t, s, max u v w t s} X R K).functor)
       (neg_add_cancel k) (add_neg_cancel k) σ (homogeneousMapFromShift (regularModule A) k)
       (homogeneousMapToShift_comp_fromShift _ k) (homogeneousMapFromShift_comp_toShift _ k)
   have hcomp : Function.Bijective (tensorUnitDGMap.{u, v, w, t, s} X R K
-      (shift (regularModule A) k) ∘ σ.1) := by
+      (shift (regularModule A) k) ∘ σ.val) := by
     rw [← LinearMap.coe_comp, tensorUnitDG_naturality.{u, v, w, t, s} X R K σ, LinearMap.coe_comp]
     exact hΦ.comp (bijective_tensorUnitDG_regular.{u, v, w, t, s} X R K)
   exact (Function.Bijective.of_comp_iff _ Function.bijective_id).mp hcomp

@@ -46,6 +46,9 @@ with the derived ones, and proves that each forgets to the corresponding `D(ℤ)
 * [Stacks Project, Tag 09LX](https://stacks.math.columbia.edu/tag/09LX)
 -/
 
+attribute [local instance] AlgebraicGeometry.RingedSite.tensorWEqualsLocallyBijective
+attribute [local instance] Stacks.Sites.FibredCategory.hasSheafify_addCommGrpCat
+
 @[expose] public noncomputable section
 
 open CategoryTheory DifferentialGradedModule AlgebraicGeometry Opposite
@@ -241,7 +244,7 @@ theorem tensorWithComplexDerivedHomMapModulesOver_forget
       tensorWithComplexDerivedHomMap.{u, o} X R K M N := by
   rw [tensorWithComplexDerivedHomMapModulesOver, CategoryTheory.Functor.map_comp,
     Category.assoc]
-  show _ ≫ _ ≫ _ ≫ _ =
+  change _ ≫ _ ≫ _ ≫ _ =
     DerivedCategory.Q.map (tensorWithComplexHomComplexMap.{u, o} X R K M N) ≫
       homComplexToGlobalDerivedHom X
         ((tensorWithComplexDG.{u, u, u, u, u, o} X R K).functor.obj M)

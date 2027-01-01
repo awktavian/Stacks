@@ -128,7 +128,7 @@ private theorem exists_pow_smul_mem_of_mem_span_image
     | smul c u _ ihu =>
         obtain ⟨n, p, hp, hup⟩ := ihu
         obtain ⟨⟨b, d⟩, hbd⟩ := IsLocalization.surj (Submonoid.powers a) c
-        obtain ⟨k, hk⟩ := d.2
+        obtain ⟨k, hk⟩ := d.property
         have hk' : a ^ k = (d : A) := hk
         refine ⟨n + k, b • p, P.smul_mem _ hp, ?_⟩
         have hc : (algebraMap A Aa) (a ^ k) * c = (algebraMap A Aa) b := by
@@ -143,7 +143,7 @@ private theorem exists_pow_smul_mem_of_mem_span_image
   rw [← map_smul] at hnp
   obtain ⟨m, hmz⟩ := (IsLocalizedModule.eq_zero_iff (Submonoid.powers a) ρ).mp
     (show ρ (a ^ n • z - p) = 0 by rw [map_sub, hnp, sub_self])
-  obtain ⟨k, hk⟩ := m.2
+  obtain ⟨k, hk⟩ := m.property
   have hk' : a ^ k = (m : A) := hk
   refine ⟨k + n, ?_⟩
   have hz0 : a ^ k • (a ^ n • z - p) = 0 := by rwa [hk']
@@ -235,7 +235,7 @@ private theorem dpRelationSpan_basicOpen_le (W₀ : T.scheme.Opens) (hW₀ : IsA
         ↑(T.scheme.sheaf.obj.obj (op (T.scheme.basicOpen a)))))
     ?_ ?_ (sectionIdeal_mem_span' T W₀ hW₀ a y) m)
   · rintro _ ⟨x, rfl⟩
-    exact (DividedPowerStructure.restrict T.ideal (homOfLE hle).op x).2
+    exact (DividedPowerStructure.restrict T.ideal (homOfLE hle).op x).property
   · rintro _ ⟨x, rfl⟩ k
     exact Submodule.subset_span ⟨(x, k), map_dpRelationSection T Y f (homOfLE hle).op x k⟩
 
@@ -320,7 +320,7 @@ theorem ker_dpQuotientMk_app (W : T.scheme.Opens) (hW : IsAffineOpen W) :
   · obtain ⟨y, hy⟩ :=
       (exact_app_of_isAffineOpen (dpRelationSubmodule T Y f).ι hW x).mp hx
     rw [← hy]
-    exact mem_dpRelationSpan_of_mem_dpRelationSubmodule T Y f W hW y.2
+    exact mem_dpRelationSpan_of_mem_dpRelationSubmodule T Y f W hW y.property
   · rintro _ ⟨⟨x, n⟩, rfl⟩
     exact dpQuotientMk_apply_eq_zero T Y f W (dpRelationSection_mem_submodule T Y f W x n)
 
@@ -411,7 +411,7 @@ theorem dpRelationSpan_le_ker_affineDpComparison :
   refine (Submodule.span_le (R := Γ(T.scheme, W))
     (s := dpRelationSet T Y f W)).mpr ?_
   rintro _ ⟨⟨x, n⟩, rfl⟩
-  have hx : (x : ↑(T.scheme.sheaf.obj.obj (op W))) ∈ T.ideal.obj (op W) := x.2
+  have hx : (x : ↑(T.scheme.sheaf.obj.obj (op W))) ∈ T.ideal.obj (op W) := x.property
   have hcast : dpRelationSection T Y f W x n =
       (Scheme.Hom.universalRelativeDerivation f).d
           ((T.dividedPowers.dividedPowers (op W)).dpow (n + 1)
@@ -446,7 +446,7 @@ theorem span_range_relDiff_d_eq_top :
         ModuleCat.of Γ(T.scheme, W)
           (↑((Scheme.Hom.relativeDifferentials f).val.obj (op W)) ⧸ P)) := by
     refine CommRingCat.KaehlerDifferential.ext fun b ↦ ?_
-    show P.mkQ ((affineKaehlerEquiv T Y f hW h hV).symm
+    change P.mkQ ((affineKaehlerEquiv T Y f hW h hV).symm
       (CommRingCat.KaehlerDifferential.d b)) = 0
     rw [show (affineKaehlerEquiv T Y f hW h hV).symm
         (CommRingCat.KaehlerDifferential.d b) =
@@ -563,7 +563,7 @@ theorem affineSectionsEquiv_apply (b : Γ(T.scheme, W)) :
       dpd (f := f.appLE V W h) (T.dividedPowers.dividedPowers (op W)) b := by
   refine (affineQuotientSectionsEquiv T Y f hW h hV).injective ?_
   refine Eq.trans ((affineQuotientSectionsEquiv T Y f hW h hV).apply_symm_apply _) ?_
-  show Scheme.Modules.sectionsLinearMap (dpDifferentialsIsoQuotient T Y f).hom W
+  change Scheme.Modules.sectionsLinearMap (dpDifferentialsIsoQuotient T Y f).hom W
       ((universalDPSchemeDerivation T Y f).app W b) =
     (affineQuotientComparison T Y f h).hom
       (dpd (f := f.appLE V W h) (T.dividedPowers.dividedPowers (op W)) b)

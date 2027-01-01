@@ -99,7 +99,7 @@ variable (T : CohomologyVanishingSituation.{u, m}) (hterminal : IsTerminal T.bas
     (V : BigFppfOver T.site T.base T.containsBase)
     [IsAffine ((BigFppfOver.toScheme T.site T.base T.containsBase).obj V)]
     (e : Γ((BigFppfOver.toScheme T.site T.base T.containsBase).obj V, ⊤) ≃+*
-      _root_.AlgebraicGeometry.Space.globalFunctions T.site T.base T.containsBase T.space.1)
+      _root_.AlgebraicGeometry.Space.globalFunctions T.site T.base T.containsBase T.space.obj)
 
 /-- **The canonical morphism `X ⟶ Spec A`** of Stacks 07UY, where `A = Γ(X, 𝒪_X)` and `Spec A`
 is presented by an affine object `V` of the site through a ring isomorphism
@@ -108,7 +108,7 @@ is presented by an affine object `V` of the site through a ring isomorphism
 It is the morphism of algebraic spaces whose action on global functions is that isomorphism,
 supplied by the universal property of Stacks 05Z1. -/
 def toSpecGlobalFunctions : T.space ⟶ _root_.AlgebraicGeometry.schemeSpace V :=
-  (morphismToAffineEquiv T.site T.base T.containsBase T.space V hterminal).1.symm e.toRingHom
+  (morphismToAffineEquiv T.site T.base T.containsBase T.space V hterminal).val.symm e.toRingHom
 
 /-- The canonical morphism to `Spec A` pulls global functions back along the given
 isomorphism, which is what pins it down among all morphisms `X ⟶ Spec A`. -/
@@ -116,7 +116,7 @@ theorem pullbackToGlobalFunctions_toSpecGlobalFunctions :
     pullbackToGlobalFunctions T.site T.base T.containsBase T.space V
         (toSpecGlobalFunctions T hterminal V e) =
       e.toRingHom :=
-  (morphismToAffineEquiv T.site T.base T.containsBase T.space V hterminal).1.apply_symm_apply _
+  (morphismToAffineEquiv T.site T.base T.containsBase T.space V hterminal).val.apply_symm_apply _
 
 /-- **The affineness assertion of clause (2) of Stacks 07V0.** Let `X` be as in Stacks 07UY, let
 `A = Γ(X, 𝒪_X)`, and let `A'` be an `A`-algebra, presented by a morphism `q : W ⟶ V` of affine

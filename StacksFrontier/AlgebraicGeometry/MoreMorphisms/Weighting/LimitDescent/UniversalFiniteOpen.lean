@@ -222,7 +222,7 @@ private lemma isLocallyConstant_integral_of_affine_finiteOpen
 
 private lemma isLocallyConstant_of_affineOpen
     {X : Scheme.{u}} {B : Type*} (w : X → B)
-    (H : ∀ T : X.affineOpens, IsLocallyConstant (w ∘ T.1.ι)) :
+    (H : ∀ T : X.affineOpens, IsLocallyConstant (w ∘ T.val.ι)) :
     IsLocallyConstant w := by
   apply IsLocallyConstant.iff_isOpen_fiber.mpr
   intro b
@@ -250,21 +250,21 @@ private lemma isWeighting_of_affine_finiteOpen
   let := hπ
   apply isLocallyConstant_of_affineOpen
   intro T
-  let U' := π ⁻¹ᵁ T.1
-  let π' : (U' : Scheme) ⟶ (T.1 : Scheme) := π ∣_ T.1
+  let U' := π ⁻¹ᵁ T.val
+  let π' : (U' : Scheme) ⟶ (T.val : Scheme) := π ∣_ T.val
   let h' : (U' : Scheme) ⟶ X := U'.ι ≫ h
-  let g' : (T.1 : Scheme) ⟶ Y := T.1.ι ≫ g
-  have hπ' : π' ≫ T.1.ι = U'.ι ≫ π := by simp [π', U']
+  let g' : (T.val : Scheme) ⟶ Y := T.val.ι ≫ g
+  have hπ' : π' ≫ T.val.ι = U'.ι ≫ π := by simp [π', U']
   have comm' : h' ≫ f = π' ≫ g' := by
     dsimp only [h', g']
     rw [Category.assoc, comm, ← Category.assoc, ← hπ', Category.assoc]
   let j : U ⟶ pullback f g := pullback.lift h π comm
   let j' : (U' : Scheme) ⟶ pullback f g' := pullback.lift h' π' comm'
   let q : pullback f g' ⟶ pullback f g :=
-    pullback.lift (pullback.fst f g') (pullback.snd f g' ≫ T.1.ι)
+    pullback.lift (pullback.fst f g') (pullback.snd f g' ≫ T.val.ι)
       (by rw [Category.assoc]; exact pullback.condition)
-  have sq : IsPullback q (pullback.snd f g') (pullback.snd f g) T.1.ι :=
-    isPullback_lift_snd f g g' T.1.ι rfl
+  have sq : IsPullback q (pullback.snd f g') (pullback.snd f g) T.val.ι :=
+    isPullback_lift_snd f g g' T.val.ι rfl
   have : IsOpenImmersion q := MorphismProperty.of_isPullback sq.flip inferInstance
   have hjq : j' ≫ q = U'.ι ≫ j := by
     apply pullback.hom_ext
@@ -274,13 +274,13 @@ private lemma isWeighting_of_affine_finiteOpen
       exact hπ'
   have : IsOpenImmersion (j' ≫ q) := by rw [hjq]; infer_instance
   have : IsOpenImmersion j' := IsOpenImmersion.of_comp j' q
-  have : IsFinite π' := inferInstanceAs (IsFinite (π ∣_ T.1))
-  have hlocal := isLocallyConstant_integral_of_affine_finiteOpen f w (H T.1)
+  have : IsFinite π' := inferInstanceAs (IsFinite (π ∣_ T.val))
+  have hlocal := isLocallyConstant_integral_of_affine_finiteOpen f w (H T.val)
     h' π' g' comm'
-  have sq' : IsPullback U'.ι π' π T.1.ι :=
-    (IsOpenImmersion.isPullback π' U'.ι T.1.ι π hπ'.symm (by simp [U'])).flip
+  have sq' : IsPullback U'.ι π' π T.val.ι :=
+    (IsOpenImmersion.isPullback π' U'.ι T.val.ι π hπ'.symm (by simp [U'])).flip
   have heq := separableDegreeWeightedFiberSum_comp_of_isPullback
-    π U'.ι π' T.1.ι sq' (fun v ↦ π.finite_preimage_singleton v) (w ∘ h)
+    π U'.ι π' T.val.ι sq' (fun v ↦ π.finite_preimage_singleton v) (w ∘ h)
   rw [heq]
   exact hlocal
 

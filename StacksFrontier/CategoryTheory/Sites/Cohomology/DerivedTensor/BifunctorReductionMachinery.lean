@@ -86,8 +86,7 @@ Remark 12.18.5 / tag 0FLG).
   (`PresheafOfModules.sheafification`).  This is exactly "sheafification of
   `U ↦ F(U) ⊗_{O(U)} G(U)`" of Definition 1.
 
-* `Tot(- ⊗_O -)` on cochain complexes is `Functor.map₂HomologicalComplexReg` (Mathlib's
-  `Functor.map₂HomologicalComplex` with regular kernel reducibility hints) applied
+* `Tot(- ⊗_O -)` on cochain complexes is `Functor.map₂HomologicalComplex` applied
   to `sheafTensor`: its value on `(K₁^•, K₂^•)` is the total complex of the
   double complex `(p, q) ↦ K₁^p ⊗_O K₂^q`, built with the Koszul sign convention
   (Definitions 3 and 4).

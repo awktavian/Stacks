@@ -76,6 +76,10 @@ None, beyond `X` being an algebraic space over `S`.  Every statement below is un
 * [Stacks Project, Tag 0B6E](https://stacks.math.columbia.edu/tag/0B6E)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 -- This file uses the locally small derived-category models below, which are not
 -- global instances (see `StacksFrontier.Homology.DerivedCategory.LocallySmall`):
 -- `D(R)` for `R`-modules.
@@ -90,9 +94,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 20000] ModuleCat.hasDerivedCategory
 attribute [local instance] isGrothendieckAbelian_modules
@@ -110,27 +111,29 @@ their universes written out because the ring `Γ(X, 𝒪_X)` of an algebraic spa
 
 /-- Forgetting the `Γ(X, 𝒪_X)`-module structure preserves colimits. -/
 local instance preservesColimits_forget₂_globalSectionRingSmallEtale :
-    PreservesColimits (forget₂ (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS X.1 X.2))
+    PreservesColimits (forget₂
+        (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS X.obj X.property))
       AddCommGrpCat.{u + 1}) :=
   ModuleCat.forget₂PreservesColimitsOfSize.{u + 1, u + 1, u + 1, u + 1} _
 
 /-- Forgetting the `Γ(X, 𝒪_X)`-module structure preserves limits. -/
 local instance preservesLimits_forget₂_globalSectionRingSmallEtale :
-    PreservesLimits (forget₂ (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS X.1 X.2))
+    PreservesLimits (forget₂
+        (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS X.obj X.property))
       AddCommGrpCat.{u + 1}) :=
   ModuleCat.forget₂AddCommGroup_preservesLimitsOfSize.{u + 1, u + 1, u + 1, u + 1}
 
 /-- Forgetting the `Γ(X, 𝒪_X)`-module structure is right exact. -/
 local instance preservesFiniteColimits_forget₂_globalSectionRingSmallEtale :
     PreservesFiniteColimits
-      (forget₂ (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS X.1 X.2))
+      (forget₂ (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS X.obj X.property))
         AddCommGrpCat.{u + 1}) :=
   PreservesColimits.preservesFiniteColimits _
 
 /-- Forgetting the `Γ(X, 𝒪_X)`-module structure is left exact. -/
 local instance preservesFiniteLimits_forget₂_globalSectionRingSmallEtale :
     PreservesFiniteLimits
-      (forget₂ (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS X.1 X.2))
+      (forget₂ (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS X.obj X.property))
         AddCommGrpCat.{u + 1}) :=
   PreservesLimits.preservesFiniteLimits _
 
@@ -143,12 +146,12 @@ derived functor of the former is the unbounded right derived functor of the latt
 the functor the forgetful functor induces on derived categories. -/
 def derivedGlobalSectionsAbIsoForget :
     derivedGlobalSectionsAb B S hS X ≅
-      derivedModuleGlobalSectionsSmallEtaleAtModel B S hS X.1 X.2 ⋙
-        (forget₂ (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS X.1 X.2))
+      derivedModuleGlobalSectionsSmallEtaleAtModel B S hS X.obj X.property ⋙
+        (forget₂ (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS X.obj X.property))
           AddCommGrpCat.{u + 1}).mapDerivedCategory :=
   (Stacks.Cohomology.SiteCohomologyPresheaf.totalRightDerivedMapDerivedCategoryIso
-    (moduleGlobalSectionsSmallEtale.{u, u} B S hS X.1 X.2)
-    (forget₂ (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS X.1 X.2))
+    (moduleGlobalSectionsSmallEtale.{u, u} B S hS X.obj X.property)
+    (forget₂ (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS X.obj X.property))
       AddCommGrpCat.{u + 1})).symm
 
 /-- **`H^n(X, -)` in abelian groups is `H^n(X, -)` in `Γ(X, 𝒪_X)`-modules, forgotten**, naturally
@@ -156,17 +159,17 @@ on `D(𝒪_X)`: `AlgebraicGeometry.Space.derivedGlobalSectionsAbIsoForget` follo
 commutation of an exact functor with the cohomology of the derived category. -/
 def homologyDerivedGlobalSectionsAbIsoForget (n : ℤ) :
     derivedGlobalSectionsAb B S hS X ⋙ DerivedCategory.homologyFunctor AddCommGrpCat.{u + 1} n ≅
-      derivedModuleGlobalSectionsSmallEtaleAtModel B S hS X.1 X.2 ⋙
+      derivedModuleGlobalSectionsSmallEtaleAtModel B S hS X.obj X.property ⋙
         DerivedCategory.homologyFunctor
-          (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS X.1 X.2)) n ⋙
-        forget₂ (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS X.1 X.2))
+          (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS X.obj X.property)) n ⋙
+        forget₂ (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS X.obj X.property))
           AddCommGrpCat.{u + 1} :=
   Functor.isoWhiskerRight (derivedGlobalSectionsAbIsoForget B S hS X)
       (DerivedCategory.homologyFunctor AddCommGrpCat.{u + 1} n) ≪≫
     Functor.associator _ _ _ ≪≫
-    Functor.isoWhiskerLeft (derivedModuleGlobalSectionsSmallEtaleAtModel B S hS X.1 X.2)
+    Functor.isoWhiskerLeft (derivedModuleGlobalSectionsSmallEtaleAtModel B S hS X.obj X.property)
       (StacksDraft.DerivedCategoryHomology.mapDerivedCategoryHomologyIso
-        (forget₂ (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS X.1 X.2))
+        (forget₂ (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS X.obj X.property))
           AddCommGrpCat.{u + 1}) n)
 
 /-! ### Hypercohomology as morphisms out of the structure sheaf -/
@@ -183,7 +186,7 @@ is computed with — on the left, with the universe lift it carries cancelled ag
 the right. -/
 def derivedGlobalSectionsAbUnitHomNatIso (n : ℤ) :
     derivedGlobalSectionsAb B S hS X ⋙ DerivedCategory.homologyFunctor AddCommGrpCat.{u + 1} n ≅
-      shiftFunctor (DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) n ⋙
+      shiftFunctor (DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) n ⋙
         preadditiveCoyoneda.obj (op (structureDerived X)) :=
   homologyDerivedGlobalSectionsAbIsoForget B S hS X n ≪≫
     Functor.fullyFaithfulCancelRight AddCommGrpCat.uliftFunctor.{u + 1, u + 1}
@@ -196,7 +199,7 @@ hypercohomology group `H^n(RΓ(X, Z))`, computed in abelian groups, is the group
 This is `AlgebraicGeometry.Space.derivedGlobalSectionsAbUnitHomNatIso` read at `Z` as an
 isomorphism of abelian groups. -/
 def derivedGlobalSectionsAbDegreeEquiv
-    (Z : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (n : ℤ) :
+    (Z : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) (n : ℤ) :
     ((DerivedCategory.homologyFunctor AddCommGrpCat.{u + 1} n).obj
         ((derivedGlobalSectionsAb B S hS X).obj Z) : Type (u + 1)) ≃+
       (structureDerived X ⟶ Z⟦n⟧) :=
@@ -205,7 +208,7 @@ def derivedGlobalSectionsAbDegreeEquiv
 /-- **The identification of hypercohomology with morphisms out of the structure sheaf is natural
 in the object of `D(𝒪_X)`.** -/
 theorem derivedGlobalSectionsAbDegreeEquiv_naturality (n : ℤ)
-    {Z Z' : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)} (φ : Z ⟶ Z')
+    {Z Z' : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)} (φ : Z ⟶ Z')
     (c : ((DerivedCategory.homologyFunctor AddCommGrpCat.{u + 1} n).obj
       ((derivedGlobalSectionsAb B S hS X).obj Z) : Type (u + 1))) :
     derivedGlobalSectionsAbDegreeEquiv B S hS X Z' n

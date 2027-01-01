@@ -108,7 +108,7 @@ theorem exists_bijective_stalkMap_irreducibleComponentι (X : Scheme.{u}) [IsNoe
   let g : (X.irreducibleComponentOpen Z).toScheme ⟶ X.irreducibleComponent Z hZ :=
     (X.irreducibleComponentOpen Z).ι.toImage ≫ Scheme.IdealSheafData.inclusion hle
   have hg : g ≫ X.irreducibleComponentι Z hZ = (X.irreducibleComponentOpen Z).ι := by
-    show ((X.irreducibleComponentOpen Z).ι.toImage ≫ Scheme.IdealSheafData.inclusion hle) ≫
+    change ((X.irreducibleComponentOpen Z).ι.toImage ≫ Scheme.IdealSheafData.inclusion hle) ≫
       (X.irreducibleComponentIdeal Z hZ).subschemeι = _
     rw [Category.assoc, Scheme.IdealSheafData.inclusion_subschemeι]
     exact Scheme.Hom.toImage_imageι _
@@ -179,7 +179,7 @@ theorem additive_stalkAddCommGroupFunctor {T : TopCat.{u}}
     (O : Sheaf (Opens.grothendieckTopology T) RingCat.{u}) (t : T) :
     (SheafOfModules.stalkAddCommGroupFunctor O t).Additive := by
   refine ⟨fun {M N} f g => ?_⟩
-  show (TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} t).map
+  change (TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} t).map
       ((PresheafOfModules.toPresheaf O.obj).map
         ((_root_.SheafOfModules.forget O).map (f + g))) =
     (TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} t).map
@@ -326,7 +326,7 @@ theorem exists_enumeration_irreducibleComponents [Nonempty X] :
   have hNpos : 0 < N := (e ⟨irreducibleComponent (Classical.arbitrary X),
     irreducibleComponent_mem_irreducibleComponents _⟩).pos
   refine ⟨N, fun j => (e.symm ⟨j % N, Nat.mod_lt _ hNpos⟩ : Set X), hNpos,
-    fun j => (e.symm ⟨j % N, Nat.mod_lt _ hNpos⟩).2, fun i i' hii => ?_, fun W hW => ?_⟩
+    fun j => (e.symm ⟨j % N, Nat.mod_lt _ hNpos⟩).property, fun i i' hii => ?_, fun W hW => ?_⟩
   · have h3 : (i : ℕ) % N = (i' : ℕ) % N :=
       congrArg Fin.val (e.symm.injective (Subtype.ext hii))
     rwa [Nat.mod_eq_of_lt i.isLt, Nat.mod_eq_of_lt i'.isLt, ← Fin.ext_iff] at h3

@@ -168,7 +168,7 @@ private theorem mul_comp_eq_of_chart_readings {CW CU D : Type*} [Category CW] [M
     _ = tF ≫ ((si ≫ G.map κi ≫ ℓi) ⊗ₘ (sj ≫ G.map κj ≫ ℓj)) ≫ μL := by
         rw [← hsq]
         simp only [Category.assoc, tensorHom_comp_tensorHom_assoc]
-        rw [Iso.map_inv_hom_id_assoc]
+        rw [Iso.inv_hom_id_map_assoc]
     _ = F.map ((ei ⊗ₘ ej) ≫ μG) ≫ ρk.hom := by
         rw [F.map_comp, Category.assoc, hρ, reassoc_of% hnc, tensorHom_comp_tensorHom_assoc,
           hei, hej]
@@ -195,7 +195,7 @@ private theorem unit_comp_eq_of_chart_readings {CW CU D : Type*} [Category CW] [
         rw [hnat, Category.assoc, ← G.map_comp_assoc, hcν, G.map_comp, Category.assoc, hℓ]
         simp only [Category.assoc]
     _ = F.map νG ≫ ρ.hom := by
-        rw [hsq, hρ, Category.assoc, Iso.map_inv_hom_id_assoc]
+        rw [hsq, hρ, Category.assoc, Iso.inv_hom_id_map_assoc]
 
 end Abstract
 
@@ -208,7 +208,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   (Y : U'' ⟶ U) (hY : c'' ≫ h = Y ≫ c)
 
 /-- **The identification `c''^*h^*𝒯 ≅ Y^*c^*𝒯` along a square is compatible with Stacks 03EL.** -/
-theorem pullbackSquareHom_tensor (T₁ T₂ : Modules.{u, u} B S hS X.1 X.2) :
+theorem pullbackSquareHom_tensor (T₁ T₂ : Modules.{u, u} B S hS X.obj X.property) :
     (modulePullback B S hS c'').map (modulePullbackTensorIso B S hS h T₁ T₂).hom ≫
         (modulePullbackTensorIso B S hS c'' _ _).hom ≫
           (pullbackSquareHom c'' c h Y hY T₁ ⊗ₘ pullbackSquareHom c'' c h Y hY T₂) =
@@ -372,18 +372,18 @@ read along `c''` through `ρ` as `μ_L` too.  If `e_n : h^*𝒯_n ⟶ 𝒢_n` is
 as the identification along the square followed by `κ` and `ℓ`, then `e` carries the inverse
 image of `μ`, read through Stacks 03EL, to `μ_𝒢`. -/
 theorem pullbackTensorIso_inv_comp_map_comp_of_chart
-    {Ti Tj Tk : Modules.{u, u} B S hS X.1 X.2} (μ : Ti ⊗ Tj ⟶ Tk)
-    {Ki Kj Kk : Modules.{u, u} B S hS U.1 U.2}
+    {Ti Tj Tk : Modules.{u, u} B S hS X.obj X.property} (μ : Ti ⊗ Tj ⟶ Tk)
+    {Ki Kj Kk : Modules.{u, u} B S hS U.obj U.property}
     (κi : (modulePullback B S hS c).obj Ti ⟶ Ki) (κj : (modulePullback B S hS c).obj Tj ⟶ Kj)
     (κk : (modulePullback B S hS c).obj Tk ⟶ Kk) (μK : Ki ⊗ Kj ⟶ Kk)
     (hμ : (modulePullback B S hS c).map μ ≫ κk =
       (modulePullbackTensorIso B S hS c Ti Tj).hom ≫ (κi ⊗ₘ κj) ≫ μK)
-    {Li Lj Lk : Modules.{u, u} B S hS U''.1 U''.2}
+    {Li Lj Lk : Modules.{u, u} B S hS U''.obj U''.property}
     (ℓi : (modulePullback B S hS Y).obj Ki ⟶ Li) (ℓj : (modulePullback B S hS Y).obj Kj ⟶ Lj)
     (ℓk : (modulePullback B S hS Y).obj Kk ⟶ Lk) (μL : Li ⊗ Lj ⟶ Lk)
     (hℓ : (modulePullback B S hS Y).map μK ≫ ℓk =
       (modulePullbackTensorIso B S hS Y Ki Kj).hom ≫ (ℓi ⊗ₘ ℓj) ≫ μL)
-    {Gi Gj Gk : Modules.{u, u} B S hS X''.1 X''.2}
+    {Gi Gj Gk : Modules.{u, u} B S hS X''.obj X''.property}
     (ρi : (modulePullback B S hS c'').obj Gi ⟶ Li) (ρj : (modulePullback B S hS c'').obj Gj ⟶ Lj)
     (ρk : (modulePullback B S hS c'').obj Gk ≅ Lk) (μG : Gi ⊗ Gj ⟶ Gk)
     (hρ : (modulePullback B S hS c'').map μG ≫ ρk.hom =
@@ -423,15 +423,15 @@ of `AlgebraicGeometry.Space.pullbackTensorIso_inv_comp_map_comp_of_chart`, for
 `ν_𝒢 : 𝒪 ⟶ 𝒢` read along `c''` through `ρ` as `ν_L`, `e` carries the inverse image of `ν`, read
 through Stacks 03LU, to `ν_𝒢`. -/
 theorem pullbackUnitIso_inv_comp_map_comp_of_chart
-    {T : Modules.{u, u} B S hS X.1 X.2}
+    {T : Modules.{u, u} B S hS X.obj X.property}
     (ν : SheafOfModules.unit (structureRingSheaf B S hS X) ⟶ T)
-    {K : Modules.{u, u} B S hS U.1 U.2} (κ : (modulePullback B S hS c).obj T ⟶ K)
+    {K : Modules.{u, u} B S hS U.obj U.property} (κ : (modulePullback B S hS c).obj T ⟶ K)
     (νK : SheafOfModules.unit (structureRingSheaf B S hS U) ⟶ K)
     (hν : (modulePullback B S hS c).map ν ≫ κ = (modulePullbackUnitIso B S hS c).hom ≫ νK)
-    {L : Modules.{u, u} B S hS U''.1 U''.2} (ℓ : (modulePullback B S hS Y).obj K ⟶ L)
+    {L : Modules.{u, u} B S hS U''.obj U''.property} (ℓ : (modulePullback B S hS Y).obj K ⟶ L)
     (νL : SheafOfModules.unit (structureRingSheaf B S hS U'') ⟶ L)
     (hℓ : (modulePullback B S hS Y).map νK ≫ ℓ = (modulePullbackUnitIso B S hS Y).hom ≫ νL)
-    {G : Modules.{u, u} B S hS X''.1 X''.2} (ρ : (modulePullback B S hS c'').obj G ≅ L)
+    {G : Modules.{u, u} B S hS X''.obj X''.property} (ρ : (modulePullback B S hS c'').obj G ≅ L)
     (νG : SheafOfModules.unit (structureRingSheaf B S hS X'') ⟶ G)
     (hρ : (modulePullback B S hS c'').map νG ≫ ρ.hom = (modulePullbackUnitIso B S hS c'').hom ≫ νL)
     (e : (modulePullback B S hS h).obj T ⟶ G)

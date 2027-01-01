@@ -118,7 +118,7 @@ theorem subsingleton_ext_homology_cx_of_isRegular [IsNoetherian X] (hX : IsRegul
     have h₁ := coheight_le_topologicalKrullDim y
     rw [hd] at h₁
     have h₂ : Order.coheight y ≤ (d : ℕ∞) := by exact_mod_cast h₁
-    obtain ⟨n, hn⟩ := ENat.ne_top_iff_exists.1 (ne_top_of_le_ne_top (ENat.coe_ne_top d) h₂)
+    obtain ⟨n, hn⟩ := ENat.ne_top_iff_exists.1 (ne_top_of_le_ne_top (ENat.natCast_ne_top d) h₂)
     refine ⟨n, by exact_mod_cast hn ▸ h₂, ?_⟩
     rw [ringKrullDim_stalk_eq_coheight, ← hn]
     rfl
@@ -131,7 +131,7 @@ theorem subsingleton_ext_homology_cx_of_isRegular [IsNoetherian X] (hX : IsRegul
   choose U hyU hU using fun y : X =>
     exists_vanishesOn_homology_of_hasProjectiveDimensionLT Res y (dy y) F ⊤
       (Stacks.SheafOfModules.isCoherentOn_of_isCoherent F ⊤) trivial (hpd y)
-  let W : X.Opens := ⨆ y : {y : X // dy y < q}, U y.1
+  let W : X.Opens := ⨆ y : {y : X // dy y < q}, U y.val
   let Z : Set X := (W : Set X)ᶜ
   have hZc : IsClosed Z := W.isOpen.isClosed_compl
   let E := (SheafOfModules.toSheaf (Stacks.SheafOfModules.Tensor.ringSheaf X.sheaf)).obj
@@ -218,7 +218,8 @@ attribute [local instance] HasDerivedCategory.standard
 /-- **[Stacks, Tag 0FZ3] part (1).** Let `X` be a regular Noetherian scheme of dimension
 `d < ∞`, let `F` be a coherent `𝒪_X`-module and `G` an arbitrary `𝒪_X`-module. Then
 `Ext^n_X(F, G) = 0` for every `n > d`. -/
-@[stacks 0FZ3 "part (1)"]
+@[stacks 0FZ3 "part (1): on a regular Noetherian scheme of dimension d, Ext^n(F, G) = 0 for \
+n > d, F coherent (G arbitrary)"]
 theorem subsingleton_zExt_of_isRegular (X : Scheme.{u}) [IsNoetherian X] (hX : IsRegular X)
     (d : ℕ) (hd : topologicalKrullDim X = (d : WithBot ℕ∞)) (F G : X.Modules)
     (hF : F.IsCoherent) (n : ℤ) (hn : (d : ℤ) < n) : Subsingleton (Abelian.zExt F G n) := by
@@ -232,7 +233,8 @@ theorem subsingleton_zExt_of_isRegular (X : Scheme.{u}) [IsNoetherian X] (hX : I
 /-- **[Stacks, Tag 0FZ3] part (2).** Let `X` be a regular Noetherian scheme of dimension
 `d < ∞`. Let `K` and `L` be objects of `D^b_{Coh}(𝒪_X)` and let `a` be an integer. If
 `H^i(K) = 0` for `i < a + d` and `H^i(L) = 0` for `i ≥ a`, then `Hom_X(K, L) = 0`. -/
-@[stacks 0FZ3 "part (2)"]
+@[stacks 0FZ3 "part (2): on a regular Noetherian scheme of dimension d, Hom(K, L) = 0 for \
+K, L in D^b_Coh with H^i(K) = 0 for i < a + d and H^i(L) = 0 for i >= a"]
 theorem subsingleton_hom_of_homology_separated_of_isRegular (X : Scheme.{u}) [IsNoetherian X]
     (hX : IsRegular X) (d : ℕ) (hd : topologicalKrullDim X = (d : WithBot ℕ∞))
     (K L : DerivedCategory X.Modules) (a : ℤ)

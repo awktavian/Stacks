@@ -109,7 +109,7 @@ noncomputable def conjugationStructureIsoOf {T : Scheme.{u}} (rep : Representati
     (laws : ConjugationPreservesAlgebraLaws.{u} d) (g : UnitFixingMatrix Γ(T, ⊤) d)
     (y : T ⟶ scheme.{u} d) :
     StructureIso (rep.equiv T y) (rep.equiv T (conjugationOnPointsOf rep laws T g y)) where
-  matrix := g.1⁻¹
+  matrix := g.val⁻¹
   map_unit := (conjugationIso laws g (rep.equiv T y)).map_unit
   map_mul := by
     have h : conjugationAction laws g (rep.equiv T y) =

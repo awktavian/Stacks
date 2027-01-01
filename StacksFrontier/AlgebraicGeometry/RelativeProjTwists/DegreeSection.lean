@@ -59,8 +59,6 @@ namespace Stacks.AlgebraicGeometry.ProjTwistSections
 universe u w
 
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local instance_reducible] ProjectiveSpectrum.top
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 variable {S : Type u} {σ : Type w} [CommRing S] [SetLike σ S] [AddSubgroupClass σ S]
   (𝒮 : ℕ → σ) [GradedRing 𝒮]
@@ -76,8 +74,8 @@ public theorem mem_twistGrading_zero {n : ℕ} (a : 𝒮 n) :
 element `a` of degree `n` is the fraction `a / 1`. -/
 public theorem degreeSection_apply (n : ℕ) (a : 𝒮 n)
     (x : (⊤ : Opens (ProjectiveSpectrum.top 𝒮))) :
-    (AlgebraicGeometry.ProjectiveSpectrum.Proj.degreeSection 𝒮 n a).1 x =
-      LocalizedModule.mk (a : S) (1 : x.1.asHomogeneousIdeal.toIdeal.primeCompl) :=
+    (AlgebraicGeometry.ProjectiveSpectrum.Proj.degreeSection 𝒮 n a).val x =
+      LocalizedModule.mk (a : S) (1 : x.val.asHomogeneousIdeal.toIdeal.primeCompl) :=
   degreeZeroToGlobalSections_apply 𝒮 (twistGrading (S := S) 𝒮 (n : ℤ))
     ⟨(a : S), mem_twistGrading_zero 𝒮 a⟩ x
 

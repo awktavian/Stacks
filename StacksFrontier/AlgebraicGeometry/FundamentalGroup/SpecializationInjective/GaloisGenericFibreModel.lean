@@ -332,7 +332,7 @@ theorem exists_stage_point_of_finiteEtaleGaloisCover [IsAlgClosed Kbar] (s : Fin
       (Set.Nonempty.ne_empty (Set.range_nonempty _))
   -- the `Kbar`-point of the base given by the section
   set τ := stageSpecProj K Kbar s ≫ stageSection K Kbar f σ hσ s with hτ
-  obtain ⟨x, hx⟩ := hsurj.1 (τ.base default)
+  obtain ⟨x, hx⟩ := hsurj.surj (τ.base default)
   obtain ⟨p, -, -⟩ := Scheme.Pullback.exists_preimage_pullback (f := g) (g := τ) x default hx
   have : Nonempty ↥(pullback g τ) := ⟨p⟩
   obtain ⟨z, hz⟩ := exists_section_of_isIntegralHom_spec Kbar (pullback.snd g τ)
@@ -359,7 +359,7 @@ theorem connectedSpace_pullback_stageHom [Algebra.IsAlgebraic K Kbar]
     (s : Finset Kbar) : ConnectedSpace ↥(pullback (stageHom K Kbar s) f) := by
   have hs : Surjective (AdjoinFinset.bcProj K Kbar f (Opposite.op s)) :=
     (flat_and_surjective_and_quasiCompact_bcProj K Kbar f (Opposite.op s)).2.1
-  rw [connectedSpace_iff_univ, ← Set.range_eq_univ.mpr hs.1]
+  rw [connectedSpace_iff_univ, ← Set.range_eq_univ.mpr hs.surj]
   exact isConnected_range (AdjoinFinset.bcProj K Kbar f (Opposite.op s)).continuous
 
 end AlgebraicExtensionLimit

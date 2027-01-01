@@ -38,8 +38,8 @@ universe u
 
 namespace AlgebraicGeometry
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1]
-  (x : GeometricPoint X.1) (Λ : Type) [Ring Λ] [Finite Λ]
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj]
+  (x : GeometricPoint X.obj) (Λ : Type) [Ring Λ] [Finite Λ]
 
 /-- Étale module sheaves have colimits of the size of their sections, being a Grothendieck abelian
 category. Stated on its own: instance search does not find it within its budget. -/
@@ -61,13 +61,13 @@ instance additive_representationSheaf : (representationSheaf.{u, 0} B X x Λ).Ad
 /-- **The sheaf `ℱ_N` of a continuous discrete `Λ`-`π₁(X, x)`-module `N`**: the filtered colimit
 of the sheaves `ℱ_P` of its finite `π₁(X, x)`-stable submodules `P`. -/
 abbrev discreteRepresentationSheaf :
-    Stacks.Injectives.ContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 x) ⥤
-      Stacks.EtaleCohomology.EtaleModules.{u, 0} Λ X.1 :=
+    Stacks.Injectives.ContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj x) ⥤
+      Stacks.EtaleCohomology.EtaleModules.{u, 0} Λ X.obj :=
   finiteSubmoduleExtension (representationSheaf.{u, 0} B X x Λ)
 
 /-- **`ℱ_N = ℱ_ρ` for a finite `N`.** -/
 def discreteRepresentationSheafιIso :
-    finiteTypeContinuousModuleι.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 x) ⋙
+    finiteTypeContinuousModuleι.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj x) ⋙
         discreteRepresentationSheaf B X x Λ ≅ representationSheaf.{u, 0} B X x Λ :=
   finiteSubmoduleExtensionιIso (representationSheaf.{u, 0} B X x Λ)
 

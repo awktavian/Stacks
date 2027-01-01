@@ -80,7 +80,7 @@ variable {Y : BigFppfOver B S hS}
   [_root_.AlgebraicGeometry.IsNoetherian ((BigFppfOver.toScheme B S hS).obj Y)]
   {y : (BigFppfOver.toScheme B S hS).obj Y} {X : AlgebraicSpaces B S hS}
   {f : X ⟶ representedAlgebraicSpace B S hS Y} {U : BigFppfOver B S hS}
-  {p : yoneda.obj U ⟶ X.1} {q : U ⟶ residuePointObject Y y}
+  {p : yoneda.obj U ⟶ X.obj} {q : U ⟶ residuePointObject Y y}
   (hsq : IsPullback p (yoneda.map q) f.hom (yoneda.map (residuePointHom Y y)))
   {X' : AlgebraicSpaces B S hS} {q' : X' ⟶ X}
   {f' : X' ⟶ representedAlgebraicSpace B S hS (stalkPointObject Y y)}
@@ -88,7 +88,7 @@ variable {Y : BigFppfOver B S hS}
 
 include hsq sq in
 /-- **The fibre factors through the base change to the local ring.** -/
-def fibreToStalkBaseChange : yoneda.obj U ⟶ X'.1 :=
+def fibreToStalkBaseChange : yoneda.obj U ⟶ X'.obj :=
   (AlgebraicSpaces.isPullback_hom B S hS sq).lift p
     (yoneda.map (q ≫ residueToStalkPointHom Y y)) (by
       rw [hsq.w, ← residueToStalkPointHom_comp_stalkPointHom, Functor.map_comp,

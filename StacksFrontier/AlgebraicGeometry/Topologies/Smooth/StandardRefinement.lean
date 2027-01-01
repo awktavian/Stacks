@@ -99,15 +99,15 @@ public theorem exists_finite_affine_standardSmooth_refinement {T : Scheme.{u}} [
     simp only [Set.mem_range, Set.mem_image, g, Scheme.Hom.comp_apply]; aesop
   have hmem (t : T) : t ∈ Set.range (g t) := by
     use (hW t).isoSpec.hom ⟨y t, hxW t⟩
-    show U.f (i t) ((hW t).fromSpec ((hW t).isoSpec.hom ⟨y t, hxW t⟩)) = t
+    change U.f (i t) ((hW t).fromSpec ((hW t).isoSpec.hom ⟨y t, hxW t⟩)) = t
     have hh : (hW t).fromSpec ((hW t).isoSpec.hom ⟨y t, hxW t⟩) = y t := by
-      show ((hW t).isoSpec.hom ≫ (hW t).fromSpec) ⟨y t, hxW t⟩ = y t
+      change ((hW t).isoSpec.hom ≫ (hW t).fromSpec) ⟨y t, hxW t⟩ = y t
       rw [IsAffineOpen.isoSpec_hom_fromSpec]; rfl
     simpa only [hh] using hy t
   let hc := CompactSpace.elim_nhds_subcover
     (fun t : T => Set.range (g t)) (fun t => (hopen t).mem_nhds (hmem t))
   let s := hc.choose
-  have hs : ∀ t : T, ∃ q : s, t ∈ Set.range (g q.1) := by
+  have hs : ∀ t : T, ∃ q : s, t ∈ Set.range (g q.val) := by
     intro t
     have ht : t ∈ (⊤ : Set T) := trivial
     rw [← Classical.choose_spec hc, Set.mem_iUnion] at ht
@@ -115,18 +115,18 @@ public theorem exists_finite_affine_standardSmooth_refinement {T : Scheme.{u}} [
     exact ⟨⟨q, hq⟩, hqt⟩
   let V : T.AffineCover.{u} (@Smooth.{u}) :=
     { I₀ := s
-      X q := Γ(U.X (i q.1), W q.1)
-      f q := g q.1
+      X q := Γ(U.X (i q.val), W q.val)
+      f q := g q.val
       idx t := (hs t).choose
       covers t := (hs t).choose_spec
       map_prop q := by
         dsimp [g]
         infer_instance }
-  refine ⟨V, { s₀ q := i q.1
-               h₀ q := (hW q.1).fromSpec
+  refine ⟨V, { s₀ q := i q.val
+               h₀ q := (hW q.val).fromSpec
                w₀ q := rfl }, ?_, ?_, ?_⟩
   · dsimp [V]; infer_instance
-  · exact fun q => hstd q.1
-  · intro q; change IsOpenImmersion ((hW q.1).fromSpec); infer_instance
+  · exact fun q => hstd q.val
+  · intro q; change IsOpenImmersion ((hW q.val).fromSpec); infer_instance
 
 end AlgebraicGeometry

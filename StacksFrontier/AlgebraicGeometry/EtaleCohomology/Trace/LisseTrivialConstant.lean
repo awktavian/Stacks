@@ -62,14 +62,15 @@ section Lisse
 
 attribute [local instance] ModuleCat.hasLimitsOfSize
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1] (x : GeometricPoint X.1)
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj] (x : GeometricPoint X.obj)
   (m : ℕ) [NeZero m]
 
 /-- **The lisse sheaf of `ℤ/m` with the trivial action is the constant sheaf `ℤ/m`**, as sheaves of
 `ℤ/m`-modules on Mathlib's small étale site. -/
 theorem nonempty_lisseEtaleSheaf_trivialContinuousModule_iso :
     Nonempty ((lisseEtaleSheaf B X x (ZMod m)).obj (trivialContinuousModule m) ≅
-      etaleModuleConstantSheaf (ZMod m) (ModuleCat.of (ZMod m) (ULift.{u + 1} (ZMod m))) X.1) := by
+      etaleModuleConstantSheaf (ZMod m) (ModuleCat.of (ZMod m) (ULift.{u + 1} (ZMod m)))
+          X.obj) := by
   let Λ := ZMod m
   let M : ModuleCat.{u + 1} Λ := ModuleCat.of Λ (ULift.{u + 1} Λ)
   have : Finite (ToType M) := inferInstanceAs (Finite (ULift.{u + 1} Λ))
@@ -77,12 +78,12 @@ theorem nonempty_lisseEtaleSheaf_trivialContinuousModule_iso :
   let c := constantSheafFiniteTypeLocallyConstantModule B X Λ M
   let Qc := E.functor.obj c
   let Ac := ((Stacks.ConstantSheaf.finiteLocallyConstantModuleSheafScalarActionEquivalence
-    (SmallEtale.topology B X.1 X.2) Λ).functor.obj
+    (SmallEtale.topology B X.obj X.property) Λ).functor.obj
       ((finiteTypeLocallyConstantModuleSheafBridge B X Λ).inverse.obj c)).obj.obj (SingleObj.star Λ)
   let e₀ := (finiteLocallyConstantAbelianStalkIso B X (Iso.refl (finiteEtaleFiberFunctor x))).app Ac
-  let e₁ := etaleStalkForget₂Iso B X.1 X.2 x Λ c.obj
+  let e₁ := etaleStalkForget₂Iso B X.obj X.property x Λ c.obj
   let e₂ := (forget₂ (ModuleCat.{u + 1} Λ) AddCommGrpCat.{u + 1}).mapIso
-    (etaleStalkConstantSheafIso B X.1 X.2 x Λ M)
+    (etaleStalkConstantSheafIso B X.obj X.property x Λ M)
   let eab := e₀.symm ≪≫ e₁.symm ≪≫ e₂
   let fadd : Qc.obj.obj.obj.V ≃+ ULift.{u + 1} Λ := eab.addCommGroupIsoToAddEquiv
   let f : Qc.obj.obj.obj.V ≃ₗ[Λ] ULift.{u + 1} Λ :=
@@ -91,10 +92,10 @@ theorem nonempty_lisseEtaleSheaf_trivialContinuousModule_iso :
     rw [rho_eq_one_finiteTypeLocallyConstantModuleSheafEquivalence_constantSheaf B X Λ x M g]
     rfl
   refine ⟨(lisseEtaleSheaf B X x Λ).mapIso i ≪≫
-    (SmallEtale.sheafEquiv B X.1 X.2 (ModuleCat.{u + 1} Λ)).functor.mapIso
+    (SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} Λ)).functor.mapIso
       ((ObjectProperty.ι _).mapIso (E.unitIso.app c).symm ≪≫
         (sheafEquivInverseConstantSheafModuleIso B X Λ M).symm) ≪≫
-    (SmallEtale.sheafEquiv B X.1 X.2 (ModuleCat.{u + 1} Λ)).counitIso.app _⟩
+    (SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} Λ)).counitIso.app _⟩
 
 end Lisse
 

@@ -148,22 +148,22 @@ obtained by pushing forward a representative of the point of `|Y|` above it admi
 common field-valued extension; that extension maps to `Y` over `X` and to the field spectrum of
 `x`, hence into the base change by its universal property, and its own spectrum is nonempty. -/
 theorem nonempty_pullback_of_mem_range_pointsMap (f : Y ⟶ X)
-    (hr : yoneda.relativelyRepresentable f.hom) (x : GeometricPoint B S hS X.1)
-    (g : yoneda.obj x.val.siteObject ⟶ X.1) (hgval : yonedaEquiv g = x.val.value)
-    (hx : x.image ∈ Set.range (pointsMap B S hS Y.1 f.hom)) :
+    (hr : yoneda.relativelyRepresentable f.hom) (x : GeometricPoint B S hS X.obj)
+    (g : yoneda.obj x.val.siteObject ⟶ X.obj) (hgval : yonedaEquiv g = x.val.value)
+    (hx : x.image ∈ Set.range (pointsMap B S hS Y.obj f.hom)) :
     Nonempty ((BigFppfOver.toScheme B S hS).obj (hr.pullback g)) := by
   obtain ⟨p₀, hp₀⟩ := hx
   obtain ⟨p, rfl⟩ := Quot.exists_rep p₀
   obtain ⟨r, ⟨a, ha⟩, ⟨h, hh⟩⟩ :=
-    (FieldValuedPoint.class_eq_class_iff B S hS X.1
-      (FieldValuedPoint.map B S hS Y.1 f.hom p) x.val).1 hp₀
+    (FieldValuedPoint.class_eq_class_iff B S hS X.obj
+      (FieldValuedPoint.map B S hS Y.obj f.hom p) x.val).1 hp₀
   have hsq : (yoneda.map a ≫ (yonedaEquiv.symm p.value :
-        yoneda.obj (FieldValuedPoint.siteObject B S hS X.1
-          (FieldValuedPoint.map B S hS Y.1 f.hom p)) ⟶ Y.1)) ≫ f.hom
+        yoneda.obj (FieldValuedPoint.siteObject B S hS X.obj
+          (FieldValuedPoint.map B S hS Y.obj f.hom p)) ⟶ Y.obj)) ≫ f.hom
       = yoneda.map h ≫ g := by
     have hps : yonedaEquiv (yonedaEquiv.symm p.value :
-        yoneda.obj (FieldValuedPoint.siteObject B S hS X.1
-          (FieldValuedPoint.map B S hS Y.1 f.hom p)) ⟶ Y.1) = p.value :=
+        yoneda.obj (FieldValuedPoint.siteObject B S hS X.obj
+          (FieldValuedPoint.map B S hS Y.obj f.hom p)) ⟶ Y.obj) = p.value :=
       yonedaEquiv.apply_symm_apply _
     refine yonedaEquiv.injective ?_
     rwa [Category.assoc, ← yonedaEquiv_naturality, ← yonedaEquiv_naturality, yonedaEquiv_comp,
@@ -185,17 +185,17 @@ isomorphism, an integral morphism from a retraction of a nonzero integral algebr
 algebraically closed field, and an open immersion from a nonempty open subscheme of the spectrum
 of a field being the whole of it. -/
 theorem exists_geometricPoint_map_eq_of_section (f : Y ⟶ X)
-    (hr : yoneda.relativelyRepresentable f.hom) (x : GeometricPoint B S hS X.1)
-    (g : yoneda.obj x.val.siteObject ⟶ X.1) (hgval : yonedaEquiv g = x.val.value)
+    (hr : yoneda.relativelyRepresentable f.hom) (x : GeometricPoint B S hS X.obj)
+    (g : yoneda.obj x.val.siteObject ⟶ X.obj) (hgval : yonedaEquiv g = x.val.value)
     (sec : x.val.siteObject ⟶ hr.pullback g) (hsec : sec ≫ hr.snd g = 𝟙 _) :
-    ∃ y : GeometricPoint B S hS Y.1, geometricPointMap f.hom y = x := by
+    ∃ y : GeometricPoint B S hS Y.obj, geometricPointMap f.hom y = x := by
   have hzhom : (yoneda.map sec ≫ hr.fst g) ≫ f.hom = g := by
     rw [Category.assoc, hr.w g, ← Category.assoc, ← yoneda.map_comp, hsec, yoneda.map_id,
       Category.id_comp]
   refine ⟨⟨{ carrier := x.val.carrier, contained := x.val.contained, toBase := x.val.toBase
              value := yonedaEquiv (yoneda.map sec ≫ hr.fst g) }, x.property⟩, ?_⟩
   refine Subtype.ext ?_
-  change FieldValuedPoint.map B S hS Y.1 f.hom _ = x.val
+  change FieldValuedPoint.map B S hS Y.obj f.hom _ = x.val
   have hval : f.hom.app (Opposite.op x.val.siteObject)
       (yonedaEquiv (yoneda.map sec ≫ hr.fst g)) = x.val.value := by
     rw [← yonedaEquiv_comp, hzhom, hgval]
@@ -207,12 +207,12 @@ geometric point.** The inclusion of the big fppf site into schemes is full, so a
 projection as a morphism of schemes comes from a morphism of the site, and that morphism is a
 section there too. -/
 theorem exists_geometricPoint_map_eq_of_scheme_section (f : Y ⟶ X)
-    (hr : yoneda.relativelyRepresentable f.hom) (x : GeometricPoint B S hS X.1)
-    (g : yoneda.obj x.val.siteObject ⟶ X.1) (hgval : yonedaEquiv g = x.val.value)
+    (hr : yoneda.relativelyRepresentable f.hom) (x : GeometricPoint B S hS X.obj)
+    (g : yoneda.obj x.val.siteObject ⟶ X.obj) (hgval : yonedaEquiv g = x.val.value)
     (sec : (BigFppfOver.toScheme B S hS).obj (x.val.siteObject) ⟶
       (BigFppfOver.toScheme B S hS).obj (hr.pullback g))
     (hsec : sec ≫ (BigFppfOver.toScheme B S hS).map (hr.snd g) = 𝟙 _) :
-    ∃ y : GeometricPoint B S hS Y.1, geometricPointMap f.hom y = x := by
+    ∃ y : GeometricPoint B S hS Y.obj, geometricPointMap f.hom y = x := by
   let secInclusion : B.inclusion.obj (x.val.siteObject).left ⟶
       B.inclusion.obj (hr.pullback g).left := sec
   change secInclusion ≫ B.inclusion.map (hr.snd g).left = 𝟙 _ at hsec
@@ -238,11 +238,11 @@ field of `x`, nonempty by
 Universal injectivity is not assumed: the base change need not be an isomorphism, only to have
 a section, and that is what integrality over an algebraically closed field supplies. -/
 theorem exists_geometricPoint_map_eq_of_mem_range_of_isIntegralHom (f : Y ⟶ X)
-    (hf : IsIntegralHom B S hS f.hom) (x : GeometricPoint B S hS X.1)
-    (hx : x.image ∈ Set.range (pointsMap B S hS Y.1 f.hom)) :
-    ∃ y : GeometricPoint B S hS Y.1, geometricPointMap f.hom y = x := by
+    (hf : IsIntegralHom B S hS f.hom) (x : GeometricPoint B S hS X.obj)
+    (hx : x.image ∈ Set.range (pointsMap B S hS Y.obj f.hom)) :
+    ∃ y : GeometricPoint B S hS Y.obj, geometricPointMap f.hom y = x := by
   let hr := relativelyRepresentable_of_isIntegralHom B S hS f hf
-  let g : yoneda.obj x.val.siteObject ⟶ X.1 := yonedaEquiv.symm x.val.value
+  let g : yoneda.obj x.val.siteObject ⟶ X.obj := yonedaEquiv.symm x.val.value
   have hgval : yonedaEquiv g = x.val.value := yonedaEquiv.apply_symm_apply _
   have hne : Nonempty ((BigFppfOver.toScheme B S hS).obj (hr.pullback g)) :=
     nonempty_pullback_of_mem_range_pointsMap B S hS f hr x g hgval hx
@@ -258,9 +258,9 @@ theorem exists_geometricPoint_map_eq_of_mem_range_of_isIntegralHom (f : Y ⟶ X)
 /-- The abelian stalk of a sheaf vanishes at a geometric point whose image lies outside a set
 containing the support of the sheaf. -/
 private theorem isZero_stalkFunctor_of_supportOfSheaf_subset
-    (F : Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u + 1})
-    {T : Set (points B S hS X.1)} (hsupp : supportOfSheaf B S hS X.1 F ⊆ T)
-    (x : GeometricPoint B S hS X.1) (hx : x.image ∉ T) :
+    (F : Sheaf (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u + 1})
+    {T : Set (points B S hS X.obj)} (hsupp : supportOfSheaf B S hS X.obj F ⊆ T)
+    (x : GeometricPoint B S hS X.obj) (hx : x.image ∉ T) :
     IsZero ((stalkFunctor AddCommGrpCat.{u + 1} x).obj F.obj) := by
   rw [isZero_stalkFunctor_iff_subsingleton_stalkSet B S hS X.property]
   by_contra hns
@@ -270,9 +270,9 @@ private theorem isZero_stalkFunctor_of_supportOfSheaf_subset
 every geometric point whose image misses the point set of the source. -/
 theorem isZero_stalkFunctor_abelianPushforward_of_notMem_of_isIntegralHom (f : Y ⟶ X)
     (hf : IsIntegralHom B S hS f.hom)
-    (G : Sheaf (SmallEtale.topology B S hS Y.1) AddCommGrpCat.{u + 1})
-    (x : GeometricPoint B S hS X.1)
-    (hx : x.image ∉ Set.range (pointsMap B S hS Y.1 f.hom)) :
+    (G : Sheaf (SmallEtale.topology B S hS Y.obj) AddCommGrpCat.{u + 1})
+    (x : GeometricPoint B S hS X.obj)
+    (hx : x.image ∉ Set.range (pointsMap B S hS Y.obj f.hom)) :
     IsZero ((stalkFunctor AddCommGrpCat.{u + 1} x).obj
       ((smallEtaleAbelianPushforward.{u + 1} B S hS f
         (relativelyRepresentable_of_isIntegralHom B S hS f hf)).obj G).obj) := by
@@ -296,8 +296,8 @@ the stalk of the sheaf vanishes by hypothesis and the stalk of the direct image 
 Étale Cohomology 04FX, so any map between them is invertible. -/
 theorem isIso_unit_app_of_supportOfSheaf_subset_of_isIntegralHom (f : Y ⟶ X)
     (hf : IsIntegralHom B S hS f.hom) (hui : UniversallyInjective B S hS f.hom)
-    (F : Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u + 1})
-    (hsupp : supportOfSheaf B S hS X.1 F ⊆ Set.range (pointsMap B S hS Y.1 f.hom)) :
+    (F : Sheaf (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u + 1})
+    (hsupp : supportOfSheaf B S hS X.obj F ⊆ Set.range (pointsMap B S hS Y.obj f.hom)) :
     IsIso ((smallEtaleAbelianInverseImageAdjunction B S hS f
       (relativelyRepresentable_of_isIntegralHom B S hS f hf)).unit.app F) := by
   have hff := fullyFaithfulSmallEtaleAbelianPushforwardOfIntegralUniversallyInjective.{u + 1}
@@ -308,7 +308,7 @@ theorem isIso_unit_app_of_supportOfSheaf_subset_of_isIntegralHom (f : Y ⟶ X)
   set pb := smallEtaleAbelianInverseImage B S hS f hr
   set adj := smallEtaleAbelianInverseImageAdjunction B S hS f hr with hadj
   refine isIso_of_isIso_stalkFunctor_map B S hS X.property (adj.unit.app F) fun x ↦ ?_
-  by_cases hx : x.image ∈ Set.range (pointsMap B S hS Y.1 f.hom)
+  by_cases hx : x.image ∈ Set.range (pointsMap B S hS Y.obj f.hom)
   · obtain ⟨y, rfl⟩ :=
       exists_geometricPoint_map_eq_of_mem_range_of_isIntegralHom B S hS f hf x hx
     have hcounit : IsIso (adj.counit.app (pb.obj F)) := by
@@ -321,7 +321,7 @@ theorem isIso_unit_app_of_supportOfSheaf_subset_of_isIntegralHom (f : Y ⟶ X)
       infer_instance
     have hpull : IsIso (pb.map (adj.unit.app F)) :=
       IsIso.of_isIso_comp_right _ (adj.counit.app (pb.obj F))
-    have hwhisk : IsIso ((pb ⋙ sheafToPresheaf (SmallEtale.topology B S hS Y.1)
+    have hwhisk : IsIso ((pb ⋙ sheafToPresheaf (SmallEtale.topology B S hS Y.obj)
         AddCommGrpCat.{u + 1} ⋙ stalkFunctor AddCommGrpCat.{u + 1} y).map
           (adj.unit.app F)) :=
       inferInstanceAs (IsIso ((stalkFunctor AddCommGrpCat.{u + 1} y).map
@@ -353,10 +353,10 @@ of the unit. -/
 morphism of algebraic spaces"]
 theorem smallEtalePushforwardAb_essImage_iff_of_integral_universallyInjective (f : Y ⟶ X)
     (hf : IsIntegralHom B S hS f.hom) (hui : UniversallyInjective B S hS f.hom)
-    (F : Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u + 1}) :
+    (F : Sheaf (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u + 1}) :
     (smallEtaleAbelianPushforward.{u + 1} B S hS f
         (relativelyRepresentable_of_isIntegralHom B S hS f hf)).essImage F ↔
-      supportOfSheaf B S hS X.1 F ⊆ Set.range (pointsMap B S hS Y.1 f.hom) := by
+      supportOfSheaf B S hS X.obj F ⊆ Set.range (pointsMap B S hS Y.obj f.hom) := by
   refine ⟨supportOfSheaf_subset_of_essImage_of_isIntegralHom B S hS f hf F, fun h ↦ ?_⟩
   have := isIso_unit_app_of_supportOfSheaf_subset_of_isIntegralHom B S hS f hf hui F h
   exact (smallEtaleAbelianInverseImageAdjunction B S hS f

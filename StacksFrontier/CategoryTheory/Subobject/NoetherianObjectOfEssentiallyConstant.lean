@@ -96,7 +96,7 @@ public theorem isNoetherianObject_of_subobject_essentiallyConstant
   let t : Cocone G := colimit.cocone G
   have hf (n : ℕ) : t.ι.app n ≫ monoOverColimitMap F = (F.obj n).arrow := colimit.ι_desc _ _
   have hmono (n : ℕ) : Mono (t.ι.app n) := mono_of_mono_fac (hf n)
-  obtain ⟨i, r, hr⟩ := hess F t (colimit.isColimit G) (fun n => hsub _ (F.obj n).2 hX)
+  obtain ⟨i, r, hr⟩ := hess F t (colimit.isColimit G) (fun n => hsub _ (F.obj n).property hX)
     (hsub _ (mono_monoOverColimitMap F) hX)
   have := hmono i
   have : IsSplitEpi (t.ι.app i) := IsSplitEpi.mk' ⟨r, hr.retraction⟩

@@ -56,7 +56,8 @@ theorem noetherianSpace_properGeneralizations (B : BigFppfSite.{u}) (S : Scheme.
   obtain ⟨U, hUopen, hxU, hUN⟩ :=
     isLocallyNoetherianSpace_of_isLocallyNoetherian B S hS X hX hN x
   have : NoetherianSpace U := hUN
-  exact NoetherianSpace.of_subset (W := U) fun _ hx' ↦ hx'.1.mem_open hUopen hxU
+  exact NoetherianSpace.of_subset (W := U) (V := {x' | x' ⤳ x ∧ x' ≠ x})
+    fun _ hx' ↦ hx'.1.mem_open hUopen hxU
 
 end AlgebraicGeometry.Space
 

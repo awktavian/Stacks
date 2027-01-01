@@ -84,7 +84,7 @@ theorem nonempty_representsHilbertFunctorOfRank_of_isCurve (k : Type u) [Field k
   have : IsSeparated (Over.mk f).hom := inferInstanceAs (IsSeparated f)
   exists_representsHilbertFunctorOfRank_of_affineFibres (Over.mk f) d fun s x hx ↦ by
     obtain ⟨U, hU, hsub⟩ := hasAffineFinitePointsInFibres_of_isCurve k f s (Set.range x)
-      (Set.finite_range x) (Set.range_subset_iff.2 hx)
+      (Set.finite_range x) (Set.forall_mem_range.2 hx)
     exact ⟨U, hU, fun i ↦ hsub ⟨i, rfl⟩⟩
 
 /-- Properties of the structure morphism of a representing scheme do not depend on the choice of
@@ -241,7 +241,7 @@ def rationalPointsEquivEffectiveCartierDivisors [IsProper f] [IsCurve k f] [Smoo
     smoothOfRelativeDimension_one_of_isCurve k f
   hH.family.trans
     { toFun := fun Z ↦ ⟨Z.ideal, Z.isEffectiveCartierDivisor_ideal, Z.isFiniteLocallyFreeOfRank⟩
-      invFun := fun I ↦ ⟨I.1, I.2.2⟩
+      invFun := fun I ↦ ⟨I.val, I.property.2⟩
       left_inv := fun _ ↦ rfl
       right_inv := fun _ ↦ rfl }
 
@@ -250,7 +250,7 @@ classifies. -/
 theorem rationalPointsEquivEffectiveCartierDivisors_apply [IsProper f] [IsCurve k f] [Smooth f]
     (d : ℕ) (H : Over (Spec (.of k))) (hH : RepresentsHilbertFunctorOfRank (Over.mk f) H d)
     (k' : Type u) [Field k'] [Algebra k k'] (x : fieldExtOver k k' ⟶ H) :
-    (rationalPointsEquivEffectiveCartierDivisors k f d H hH k' x).1 = (hH.family x).ideal :=
+    (rationalPointsEquivEffectiveCartierDivisors k f d H hH k' x).val = (hH.family x).ideal :=
   rfl
 
 /-- **The universal divisor and `𝒪(D_univ)`.** Let `X` be a smooth proper curve over a field `k`

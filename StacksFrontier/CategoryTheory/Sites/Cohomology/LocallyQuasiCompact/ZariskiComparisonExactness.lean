@@ -306,10 +306,10 @@ form a covering of `U` in the small site each of whose members factors through t
 theorem opensToSlice_isAlmostCocontinuous
     {S₀ : Set LocallyQuasiCompactHausdorff.{u}} {Bound : Cardinal.{u} → Cardinal.{u}}
     (S : LocallyQuasiCompactZariskiSituation.{u, w} S₀ Bound) (X : S.category) :
-    IsAlmostCocontinuous (S.opensToSlice X).1 (Opens.grothendieckTopology X.obj)
+    IsAlmostCocontinuous (S.opensToSlice X).val (Opens.grothendieckTopology X.obj)
       (S.zariskiTopology.over X) := by
   classical
-  let f := (S.opensToSlice X).1
+  let f := (S.opensToSlice X).val
   let F := S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop
   let _ : PreservesLimitsOfShape WalkingCospan F := comp_preservesLimitsOfShape _ _
   intro U T hT
@@ -325,7 +325,7 @@ theorem opensToSlice_isAlmostCocontinuous
   have hjoint : ∀ y : F.obj V.left, ∃ i, y ∈ Set.range (F.map (g i)) :=
     exists_mem_range_of_map_ofArrows_mem_precoverage F g hR
   have hVopen : Topology.IsOpenEmbedding (F.map V.hom) := ((S.opensToSlice X).property U).1
-  have hVrange : Set.range (F.map V.hom) = U.1 := ((S.opensToSlice X).property U).2
+  have hVrange : Set.range (F.map V.hom) = U.carrier := ((S.opensToSlice X).property U).2
   let m (i : ι) := F.map (g i ≫ V.hom)
   have hm (i : ι) : Topology.IsOpenEmbedding (m i) := by
     dsimp only [m]
@@ -333,10 +333,10 @@ theorem opensToSlice_isAlmostCocontinuous
   let W (i : ι) : Opens X.obj := ⟨Set.range (m i), (hm i).isOpen_range⟩
   have hWU (i : ι) : W i ≤ U := by
     rintro x ⟨z, rfl⟩
-    change (m i) z ∈ U.1; rw [← hVrange]
+    change (m i) z ∈ U.carrier; rw [← hVrange]
     exact ⟨(F.map (g i)) z, by simp [m, Functor.map_comp]⟩
   have hcover : ∀ x ∈ U, ∃ i, x ∈ W i := fun x hx => by
-    change x ∈ U.1 at hx; rw [← hVrange] at hx
+    change x ∈ U.carrier at hx; rw [← hVrange] at hx
     obtain ⟨y, rfl⟩ := hx
     obtain ⟨i, z, hz⟩ := hjoint y
     exact ⟨i, z, by simpa [W, m, Functor.map_comp] using congrArg (F.map V.hom) hz⟩
@@ -369,7 +369,7 @@ theorem abelianComparisonDirectImage_exact
       (S.comparisonDirectImage X AddCommGrpCat.{max (u + 1) v}) := by
   let J := Opens.grothendieckTopology X.obj
   let K := S.zariskiTopology.over X
-  let f := (S.opensToSlice X).1
+  let f := (S.opensToSlice X).val
   let _ : f.IsContinuous J K := S.opensToSlice_isContinuous X
   let L := comparisonInverseImage.{u, w, max (u + 1) v} S X
   let P := f.sheafPushforwardContinuous (Type (max (u + 1) v)) J K

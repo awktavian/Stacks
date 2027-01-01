@@ -153,7 +153,7 @@ instance finiteDimensional_extGrade (X : (SmoothProjectiveScheme k).FullSubcateg
     FiniteDimensional F (T.extGrade X n) := by
   let e : T.extGrade X n →ₗ[F] ∀ c : Idx X, (T.H (compAt X c)).grade n :=
     LinearMap.pi fun c ↦ ((LinearMap.proj (R := F) (φ := fun c ↦ T.totalH (compAt X c)) c).comp
-      (T.extGrade X n).subtype).codRestrict _ fun x ↦ T.mem_extGrade.1 x.2 c
+      (T.extGrade X n).subtype).codRestrict _ fun x ↦ T.mem_extGrade.1 x.property c
   refine Module.Finite.of_injective e fun x y hxy ↦ Subtype.ext (funext fun c ↦ ?_)
   exact congrArg Subtype.val (congrFun hxy c)
 
@@ -185,7 +185,7 @@ theorem perfectPairing : T.toWeilData.PerfectPairing := by
   refine LinearMap.IsPerfPair.of_injective ?_ ?_
   · rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
     intro a ha
-    refine Subtype.ext (T.eq_zero_of_component a.2 fun c ↦ ?_)
+    refine Subtype.ext (T.eq_zero_of_component a.property fun c ↦ ?_)
     have := T.perfect (compAt X c) i
     refine (LinearMap.IsPerfPair.bijective_left
       ((T.H (compAt X c)).tracePairing (T.dimension (compAt X c))
@@ -198,7 +198,7 @@ theorem perfectPairing : T.toWeilData.PerfectPairing := by
     rw [LinearMap.zero_apply, toWeilData_pairing, LinearEquiv.apply_symm_apply] at h0
     have hmul : (a : T.extH X) * Pi.single c (lof F ℤ _ j y') =
         Pi.single c (lof F ℤ _ i (component F ℤ _ i ((a : T.extH X) c)) * lof F ℤ _ j y') := by
-      rw [ExternallyGradedAlgebra.lof_component_of_mem _ (T.mem_extGrade.1 a.2 c)]
+      rw [ExternallyGradedAlgebra.lof_component_of_mem _ (T.mem_extGrade.1 a.property c)]
       funext c'
       by_cases hc : c' = c
       · subst hc; simp
@@ -213,7 +213,7 @@ theorem perfectPairing : T.toWeilData.PerfectPairing := by
     intro b hb
     refine (T.twCoord X j d).injective ?_
     rw [LinearEquiv.map_zero]
-    refine Subtype.ext (T.eq_zero_of_component (T.twCoord X j d b).2 fun c ↦ ?_)
+    refine Subtype.ext (T.eq_zero_of_component (T.twCoord X j d b).property fun c ↦ ?_)
     have := T.perfect (compAt X c) i
     have hd := T.dimension_compAt hX c
     set y := component F ℤ _ j ((T.twCoord X j d b : T.extH X) c)
@@ -235,7 +235,7 @@ theorem perfectPairing : T.toWeilData.PerfectPairing := by
       · subst hc
         simp only [Pi.mul_apply, Pi.single_eq_same, y]
         rw [ExternallyGradedAlgebra.lof_component_of_mem _
-          (T.mem_extGrade.1 (T.twCoord X j d b).2 c')]
+          (T.mem_extGrade.1 (T.twCoord X j d b).property c')]
       · simp [Pi.single_eq_of_ne hc]
     rw [Subtype.coe_mk, hmul, extTraceUntw_single_mul T X hX c i j h] at h0
     rw [map_zero, LinearMap.zero_apply]

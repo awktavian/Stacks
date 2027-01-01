@@ -45,8 +45,8 @@ theorem cap_cycleGroupRestrict_apply {T V : Scheme.{u}} (g : T ⟶ Y) [LocallyOf
     (o : V ⟶ T) [IsOpenImmersion o] (e : ℤ) (β : CycleGroup C (g ≫ sY) e)
     (w : ↥(pullback p (o ≫ g))) :
     (c.cap (o ≫ g) e (cycleGroupRestrict C (g ≫ sY) ((o ≫ g) ≫ sY) o
-        (Category.assoc o g sY).symm e β)).1 w =
-      (c.cap g e β).1 ((bivariantBaseChangeMap p g o).base w) := by
+        (Category.assoc o g sY).symm e β)).val w =
+      (c.cap g e β).val ((bivariantBaseChangeMap p g o).base w) := by
   have hd := relativeDimension_of_isOpenImmersion o
   have : IsOpenImmersion (bivariantBaseChangeMap p g o) :=
     MorphismProperty.of_isPullback (isPullback_bivariantBaseChangeMap p g o)
@@ -68,7 +68,7 @@ theorem cap_properPushforward_apply {T Z : Scheme.{u}} (g : T ⟶ Y) [LocallyOfF
     (i : Z ⟶ T) [IsClosedImmersion i] (e : ℤ) (β : CycleGroup C ((i ≫ g) ≫ sY) e)
     (z : ↥(pullback p (i ≫ g))) :
     (c.cap g e (properPushforward C ((i ≫ g) ≫ sY) (g ≫ sY) i (Category.assoc i g sY).symm e
-        β)).1 ((bivariantBaseChangeMap p g i).base z) = (c.cap (i ≫ g) e β).1 z := by
+        β)).val ((bivariantBaseChangeMap p g i).base z) = (c.cap (i ≫ g) e β).val z := by
   rw [← c.properPushforward_cap g i e β]
   exact properPushforward_apply_image_of_isClosedImmersion C _ _ _ _ _ _ z
 
@@ -79,7 +79,7 @@ theorem cap_properPushforward_apply_eq_zero {T Z : Scheme.{u}} (g : T ⟶ Y)
     (β : CycleGroup C ((i ≫ g) ≫ sY) e) (w : ↥(pullback p g))
     (hw : w ∉ Set.range (bivariantBaseChangeMap p g i).base) :
     (c.cap g e (properPushforward C ((i ≫ g) ≫ sY) (g ≫ sY) i (Category.assoc i g sY).symm e
-        β)).1 w = 0 := by
+        β)).val w = 0 := by
   rw [← c.properPushforward_cap g i e β, properPushforward_apply_of_isClosedImmersion]
   refine finsum_mem_eq_zero_of_forall_eq_zero fun z hz ↦ absurd ⟨z, hz⟩ hw
 
@@ -87,8 +87,8 @@ theorem cap_properPushforward_apply_eq_zero {T Z : Scheme.{u}} (g : T ⟶ Y)
 give the same coefficients, read through the induced identification of the base changes. -/
 theorem cap_congr_hom {T : Scheme.{u}} {g₁ g₂ : T ⟶ Y} [LocallyOfFiniteType g₁]
     [LocallyOfFiniteType g₂] (h : g₁ = g₂) (e : ℤ) (β₁ : CycleGroup C (g₁ ≫ sY) e)
-    (β₂ : CycleGroup C (g₂ ≫ sY) e) (hβ : β₁.1 = β₂.1) (x : ↥(pullback p g₁)) :
-    (c.cap g₁ e β₁).1 x = (c.cap g₂ e β₂).1 ((pullback.congrHom rfl h).hom.base x) := by
+    (β₂ : CycleGroup C (g₂ ≫ sY) e) (hβ : β₁.val = β₂.val) (x : ↥(pullback p g₁)) :
+    (c.cap g₁ e β₁).val x = (c.cap g₂ e β₂).val ((pullback.congrHom rfl h).hom.base x) := by
   subst h
   rw [Subtype.ext hβ]
   simp

@@ -156,7 +156,7 @@ theorem constantFiniteModuleStep_descentSubobject [IsNoetherianRing Λ] [Module.
     | H x =>
       change Submodule.Quotient.mk (K₂.toRepresentation g x) = Submodule.Quotient.mk x
       rw [Submodule.Quotient.eq]
-      exact htriv g x x.2
+      exact htriv g x x.property
   have hfin₂ : Module.Finite Λ K₂.toSubmodule :=
     Module.Finite.iff_fg.2 (IsNoetherian.noetherian (R := Λ) (M := N) _)
   obtain ⟨isoQ⟩ := G.nonempty_descentSheaf_iso_constantSheaf (K₂.toSubmodule ⧸ L) ρQ hQtriv
@@ -164,14 +164,14 @@ theorem constantFiniteModuleStep_descentSubobject [IsNoetherianRing Λ] [Module.
     ⟨iso ≪≫ G.cokernelDescentSheafMapIso φ hφ ψ hψ (Submodule.inclusion_injective hle)
       L.mkQ_surjective (fun y hy ↦ ?_) (fun x ↦ ?_) ≪≫ isoQ⟩⟩
   · exact ⟨⟨y, (Submodule.Quotient.mk_eq_zero L).1 hy⟩, rfl⟩
-  · exact (Submodule.Quotient.mk_eq_zero L).2 x.2
+  · exact (Submodule.Quotient.mk_eq_zero L).2 x.property
 
 /-- The subsheaf attached to the zero subrepresentation is zero. -/
 theorem isZero_descentSubobject (K : Subrepresentation ρ)
     (hK : ∀ x ∈ K.toSubmodule, x = 0) :
     IsZero (Subobject.underlying.obj (descentSubobject G ρ Ψ K)) := by
   have : Subsingleton K.toSubmodule :=
-    ⟨fun a b ↦ Subtype.ext ((hK a a.2).trans (hK b b.2).symm)⟩
+    ⟨fun a b ↦ Subtype.ext ((hK a a.property).trans (hK b b.property).symm)⟩
   have := mono_descentSheafMap_subtype G ρ K
   exact (G.isZero_descentSheaf (ρ₁ := K.toRepresentation)).of_iso (Subobject.underlyingIso _)
 
@@ -202,11 +202,11 @@ theorem exists_relSeries_constantFiniteModuleStep_descentSheaf [IsNoetherianRing
   · obtain ⟨hle, htriv⟩ := Xs.step j
     refine constantFiniteModuleStep_descentSubobject G ρ Ψ (K (Xs (Fin.castSucc j)))
       (K (Xs j.succ)) (fun x hx ↦ hle hx) fun g x hx ↦ ?_
-    have e : MonoidAlgebra.single g (1 : Λ) • (⟨x, hx⟩ : Xs j.succ).1 =
+    have e : MonoidAlgebra.single g (1 : Λ) • (⟨x, hx⟩ : Xs j.succ).val =
         ρ.asModuleEquiv.symm (ρ g x) := by
       rw [Representation.single_smul, one_smul]
       rfl
-    exact (congrArg (fun z ↦ z - (⟨x, hx⟩ : Xs j.succ).1 ∈ Xs (Fin.castSucc j)) e).mp
+    exact (congrArg (fun z ↦ z - (⟨x, hx⟩ : Xs j.succ).val ∈ Xs (Fin.castSucc j)) e).mp
       (htriv g ⟨x, hx⟩)
   · refine isZero_descentSubobject G ρ Ψ _ fun x hx ↦ ?_
     have hx' : ρ.asModuleEquiv.symm x ∈ Xs.head := hx
@@ -229,7 +229,15 @@ successive quotients are of the form `M_T` for finite `Λ`-modules `M`.
 
 The filtration is a chain of subobjects of `f⁻¹F` running from the zero subobject to the whole
 sheaf, each step having the constant sheaf of a finite `Λ`-module as its quotient. The degree of
-`f` is the rank of the finite locally free morphism `f` (Tag 02KA). -/
+`f` is the rank of the finite locally free morphism `f` (Tag 02KA).
+
+The proof is the source's: `F` is trivialized by a pointed Galois cover `A` of `S`
+(`AlgebraicGeometry.trivializedByPointedGaloisCovers`, the input Tag 0GIY provides), `T` is the
+quotient of `A` by an `ℓ`-Sylow subgroup `H` of its automorphism group, and the filtration of the
+sections of `F` over `A` by `Λ[H]`-submodules (Tag 0GIZ) descends along `A → T`. It needs no
+monodromy dictionary, unlike
+`Stacks.EtaleCohomology.exists_primeToEll_finiteEtale_finiteModuleFiltration`, which reads the
+same proof through a `FiniteModuleMonodromyDictionary`. -/
 @[stacks 0GJ0]
 theorem exists_primeToEll_finiteEtale_finiteModuleFiltration_general {ℓ n : ℕ} (hℓ : ℓ.Prime)
     (_hn : 1 ≤ n) {Λ : Type v} [CommRing Λ] [IsNoetherianRing Λ]
@@ -276,7 +284,7 @@ theorem exists_primeToEll_finiteEtale_finiteModuleFiltration_general {ℓ n : �
     ((e.sectionsEquiv hS).trans (F.obj.mapIso φA.op).toLinearEquiv)
   refine ⟨T.left, T.hom, Nat.card ((finiteEtaleFiberFunctor s).obj T), T.prop.1, T.prop.2,
     isFiniteLocallyFreeOfRank_natCard_finiteEtaleFiber s T, ?_,
-    exists_relSeries_constantFiniteModuleStep_descentSheaf G ρ Ψ ℓ n hℓ P.isPGroup'
+    exists_relSeries_constantFiniteModuleStep_descentSheaf G ρ Ψ ℓ n hℓ P.isPGroup
       fun x ↦ hann _ x⟩
   have hdeg : Nat.card ((finiteEtaleFiberFunctor s).obj T) = H.index :=
     PreGaloisCategory.natCard_fiber_subgroupQuotient A.obj H (finiteEtaleFiberFintypeFunctor S s)

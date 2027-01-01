@@ -70,8 +70,8 @@ own hypothesis "`X` is the limit of the `X_i`" in the affine case, an input of t
 and not a clause of its conclusion: it mentions no derived category, no perfect object and no
 comparison functor, only the rings of global functions.  The scheme-level affine base case
 `AlgebraicGeometry.AffinePerfectLimit.exists_isPerfect_stage` of
-`StacksFrontier/AlgebraicGeometry/Perfect/LimitPerfectObjectsSupplement.lean` takes the same input in
-the same shape, as does the ring-level Stacks 0BC7 itself.
+`StacksFrontier/AlgebraicGeometry/Perfect/LimitPerfectObjectsSupplement.lean` takes the same input
+in the same shape, as does the ring-level Stacks 0BC7 itself.
 
 A route to discharging `hc` from a limit taken in schemes rather than in algebraic spaces exists
 in Mathlib: `AlgebraicGeometry.nonempty_isColimit_Γ_mapCocone` turns a limit cone of qcqs schemes
@@ -96,13 +96,11 @@ clause of the scheme-level Stacks 09RF appears.
 ## What is not here
 
 The induction of Stacks 08GP that globalises this base case over the quasi-compact objects of
-`(X_0)_{étale}` is not run, so essential surjectivity for Stacks 09RJ is **not** proved: the step
-for an elementary distinguished square needs clause (1) of the glueing lemma Stacks 08HB, the
-existence of the glued object, and only its clause (2),
-`AlgebraicGeometry.Space.exists_hom_of_glueData` of
-`StacksFrontier/AlgebraicGeometry/Spaces/Perfect/MayerVietorisGlueing.lean`, which takes the glued
-datum as input, is in the tree.  Nothing below is tagged, since a fragment of 09RJ's essential
-surjectivity is not 09RJ.
+`(X_0)_{étale}` is not run in this file, so essential surjectivity for Stacks 09RJ is not proved
+here: the step for an elementary distinguished square is the glueing lemma Stacks 08HB,
+`AlgebraicGeometry.Space.exists_glued_object_and_hom` of
+`StacksFrontier/AlgebraicGeometry/Spaces/Perfect/MayerVietorisGlueingTag.lean`.  Nothing below is
+tagged, since a fragment of 09RJ's essential surjectivity is not 09RJ.
 
 ## Implementation notes
 
@@ -141,14 +139,18 @@ separate data with a compatibility hypothesis.
 * [Stacks Project, Lemma 75.10.8 (Tag 08HB)](https://stacks.math.columbia.edu/tag/08HB)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
 universe v u
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace AlgebraicGeometry.Space
 
@@ -172,8 +174,6 @@ abbrev coconeProjection {J : Type v} [Category.{v} J] {V : J ⥤ (BigFppfOver B 
   (c.ι.app j).unop
 
 section AffineBase
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 10000] HasDerivedCategory.standard
 

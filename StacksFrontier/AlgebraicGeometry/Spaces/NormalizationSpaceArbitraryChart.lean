@@ -96,17 +96,24 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     IsCompact (O : Set ((BigFppfOver.toScheme B S hS).obj (Limits.pullback j j))) →
       (irreducibleComponents O).Finite)
 
+/-- Pullbacks of presheaves on the big fppf site over `S`, supplied directly: instance search
+for them now times out. -/
+local instance (priority := high) hasLimit_cospan_presheaf_NormalizationSpaceArbitraryChart
+    {Z₁ Z₂ Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (g : Z₁ ⟶ Z) (f : Z₂ ⟶ Z) :
+    HasLimit (cospan g f) :=
+  @HasLimitsOfShape.has_limit _ _ _ _ functorCategoryHasLimitsOfShape _
+
 /-- A composite of morphisms of the site sending generic points to generic points does so. -/
 theorem mem_genericPoints_toScheme_map_comp {X Y Z : BigFppfOver B S hS} (f : X ⟶ Y)
     (g : Y ⟶ Z)
     (hf : ∀ η : genericPoints ((BigFppfOver.toScheme B S hS).obj X),
-      (BigFppfOver.toScheme B S hS).map f η.1 ∈
+      (BigFppfOver.toScheme B S hS).map f η.val ∈
         genericPoints ((BigFppfOver.toScheme B S hS).obj Y))
     (hg : ∀ η : genericPoints ((BigFppfOver.toScheme B S hS).obj Y),
-      (BigFppfOver.toScheme B S hS).map g η.1 ∈
+      (BigFppfOver.toScheme B S hS).map g η.val ∈
         genericPoints ((BigFppfOver.toScheme B S hS).obj Z)) :
     ∀ η : genericPoints ((BigFppfOver.toScheme B S hS).obj X),
-      (BigFppfOver.toScheme B S hS).map (f ≫ g) η.1 ∈
+      (BigFppfOver.toScheme B S hS).map (f ≫ g) η.val ∈
         genericPoints ((BigFppfOver.toScheme B S hS).obj Z) := fun η => by
   rw [Functor.map_comp, Scheme.Hom.comp_apply]
   exact hg ⟨_, hf η⟩
@@ -118,13 +125,13 @@ theorem isPullback_normSpaceMap_pullback_fst_snd
     [Etale ((BigFppfOver.toScheme B S hS).map (Limits.pullback.fst j j))]
     [Etale ((BigFppfOver.toScheme B S hS).map (Limits.pullback.snd j j))]
     (hj : ∀ η : genericPoints ((BigFppfOver.toScheme B S hS).obj V),
-      (BigFppfOver.toScheme B S hS).map j η.1 ∈
+      (BigFppfOver.toScheme B S hS).map j η.val ∈
         genericPoints ((BigFppfOver.toScheme B S hS).obj W))
     (hf : ∀ η : genericPoints ((BigFppfOver.toScheme B S hS).obj (Limits.pullback j j)),
-      (BigFppfOver.toScheme B S hS).map (Limits.pullback.fst j j) η.1 ∈
+      (BigFppfOver.toScheme B S hS).map (Limits.pullback.fst j j) η.val ∈
         genericPoints ((BigFppfOver.toScheme B S hS).obj V))
     (hs : ∀ η : genericPoints ((BigFppfOver.toScheme B S hS).obj (Limits.pullback j j)),
-      (BigFppfOver.toScheme B S hS).map (Limits.pullback.snd j j) η.1 ∈
+      (BigFppfOver.toScheme B S hS).map (Limits.pullback.snd j j) η.val ∈
         genericPoints ((BigFppfOver.toScheme B S hS).obj V)) :
     IsPullback (normSpaceMap B S hS hV hVV (Limits.pullback.fst j j) hf)
       (normSpaceMap B S hS hV hVV (Limits.pullback.snd j j) hs)
@@ -146,13 +153,13 @@ the invariance being the relation `U ×_F U` read at
 `AlgebraicGeometry.Space.NormalizationGluing.relRefine`. -/
 theorem normSpaceMap_pullback_fst_comp_normQuotientMap
     (hf : ∀ η : genericPoints ((BigFppfOver.toScheme B S hS).obj (Limits.pullback j j)),
-      (BigFppfOver.toScheme B S hS).map (Limits.pullback.fst j j) η.1 ∈
+      (BigFppfOver.toScheme B S hS).map (Limits.pullback.fst j j) η.val ∈
         genericPoints ((BigFppfOver.toScheme B S hS).obj V))
     (hs : ∀ η : genericPoints ((BigFppfOver.toScheme B S hS).obj (Limits.pullback j j)),
-      (BigFppfOver.toScheme B S hS).map (Limits.pullback.snd j j) η.1 ∈
+      (BigFppfOver.toScheme B S hS).map (Limits.pullback.snd j j) η.val ∈
         genericPoints ((BigFppfOver.toScheme B S hS).obj V))
     (hk : ∀ η : genericPoints ((BigFppfOver.toScheme B S hS).obj V),
-      (BigFppfOver.toScheme B S hS).map k η.1 ∈
+      (BigFppfOver.toScheme B S hS).map k η.val ∈
         genericPoints ((BigFppfOver.toScheme B S hS).obj U)) :
     yoneda.map (normSpaceMap B S hS hV hVV (Limits.pullback.fst j j) hf) ≫
         yoneda.map (normSpaceMap B S hS hU hV k hk) ≫
@@ -165,21 +172,21 @@ theorem normSpaceMap_pullback_fst_comp_normQuotientMap
     NormalizationGluing.etale_toScheme_map_pr₁ B S hS w pr₁ pr₂ hsq hwet
   have gRR : ∀ η : genericPoints ((BigFppfOver.toScheme B S hS).obj (Limits.pullback j j)),
       (BigFppfOver.toScheme B S hS).map
-          (NormalizationGluing.relRefine B S hS w pr₁ pr₂ hsq hwet w' j k hjk) η.1 ∈
+          (NormalizationGluing.relRefine B S hS w pr₁ pr₂ hsq w' j k hjk) η.val ∈
         genericPoints ((BigFppfOver.toScheme B S hS).obj R) :=
     mem_genericPoints_of_comp_etale B S hS _ pr₁ fun η => by
       rw [NormalizationGluing.relRefine_comp_pr₁]
       exact hfk η
   have e : ∀ (p : Limits.pullback j j ⟶ V)
       (hp : ∀ η : genericPoints ((BigFppfOver.toScheme B S hS).obj (Limits.pullback j j)),
-        (BigFppfOver.toScheme B S hS).map p η.1 ∈
+        (BigFppfOver.toScheme B S hS).map p η.val ∈
           genericPoints ((BigFppfOver.toScheme B S hS).obj V))
       (q : R ⟶ U) (r : normSpace B S hS R hR ⟶ normSpace B S hS U hU),
       r ≫ normSpaceProj B S hS U hU = normSpaceProj B S hS R hR ≫ q →
-      NormalizationGluing.relRefine B S hS w pr₁ pr₂ hsq hwet w' j k hjk ≫ q = p ≫ k →
+      NormalizationGluing.relRefine B S hS w pr₁ pr₂ hsq w' j k hjk ≫ q = p ≫ k →
       normSpaceMap B S hS hV hVV p hp ≫ normSpaceMap B S hS hU hV k hk =
         normSpaceMap B S hS hR hVV
-          (NormalizationGluing.relRefine B S hS w pr₁ pr₂ hsq hwet w' j k hjk) gRR ≫ r :=
+          (NormalizationGluing.relRefine B S hS w pr₁ pr₂ hsq w' j k hjk) gRR ≫ r :=
     fun p hp q r hr hq => by
     refine normSpace_hom_ext B S hS hU hVV (p ≫ k)
       (mem_genericPoints_toScheme_map_comp B S hS _ k hp hk) ?_ ?_
@@ -189,9 +196,9 @@ theorem normSpaceMap_pullback_fst_comp_normQuotientMap
         hq]
   rw [← Category.assoc, ← Category.assoc, ← Functor.map_comp, ← Functor.map_comp,
     e _ hf _ _ (normRelFst_comp_normSpaceProj B S hS w pr₁ pr₂ hsq hwet hU hR)
-      (NormalizationGluing.relRefine_comp_pr₁ B S hS w pr₁ pr₂ hsq hwet w' j k hjk),
+      (NormalizationGluing.relRefine_comp_pr₁ B S hS w pr₁ pr₂ hsq w' j k hjk),
     e _ hs _ _ (normRelSnd_comp_normSpaceProj B S hS w pr₁ pr₂ hsq hwet hU hR)
-      (NormalizationGluing.relRefine_comp_pr₂ B S hS w pr₁ pr₂ hsq hwet w' j k hjk),
+      (NormalizationGluing.relRefine_comp_pr₂ B S hS w pr₁ pr₂ hsq w' j k hjk),
     Functor.map_comp, Functor.map_comp, Category.assoc, Category.assoc,
     (isPullback_normQuotientMap_self B S hS w pr₁ pr₂ hsq hwet hU hR hR₂).w]
 
@@ -201,10 +208,10 @@ theorem comp_normQuotientToBase_of_comp_eq
     [Etale ((BigFppfOver.toScheme B S hS).map j)]
     [Surjective ((BigFppfOver.toScheme B S hS).map j)]
     (hj : ∀ η : genericPoints ((BigFppfOver.toScheme B S hS).obj V),
-      (BigFppfOver.toScheme B S hS).map j η.1 ∈
+      (BigFppfOver.toScheme B S hS).map j η.val ∈
         genericPoints ((BigFppfOver.toScheme B S hS).obj W))
     (hk : ∀ η : genericPoints ((BigFppfOver.toScheme B S hS).obj V),
-      (BigFppfOver.toScheme B S hS).map k η.1 ∈
+      (BigFppfOver.toScheme B S hS).map k η.val ∈
         genericPoints ((BigFppfOver.toScheme B S hS).obj U))
     (b : yoneda.obj (normSpace B S hS W hW) ⟶ normQuotient B S hS w pr₁ pr₂ hsq hwet hU hR)
     (hb : yoneda.map (normSpaceMap B S hS hW hV j hj) ≫ b =
@@ -240,10 +247,10 @@ include hjk in
 theorem isPullback_comp_pullback_lift
     [Etale ((BigFppfOver.toScheme B S hS).map k)]
     (hj : ∀ η : genericPoints ((BigFppfOver.toScheme B S hS).obj V),
-      (BigFppfOver.toScheme B S hS).map j η.1 ∈
+      (BigFppfOver.toScheme B S hS).map j η.val ∈
         genericPoints ((BigFppfOver.toScheme B S hS).obj W))
     (hk : ∀ η : genericPoints ((BigFppfOver.toScheme B S hS).obj V),
-      (BigFppfOver.toScheme B S hS).map k η.1 ∈
+      (BigFppfOver.toScheme B S hS).map k η.val ∈
         genericPoints ((BigFppfOver.toScheme B S hS).obj U))
     (b : yoneda.obj (normSpace B S hS W hW) ⟶ normQuotient B S hS w pr₁ pr₂ hsq hwet hU hR)
     (hb : yoneda.map (normSpaceMap B S hS hW hV j hj) ≫ b =
@@ -311,13 +318,13 @@ theorem isIso_of_isIso_pullback_snd {N M : BigFppfOver B S hS}
   have _ : (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).ContainsIdentities := ⟨fun Z => by
-    show AlgebraicGeometry.Surjective ((BigFppfOver.toScheme B S hS).map (𝟙 Z))
+    change AlgebraicGeometry.Surjective ((BigFppfOver.toScheme B S hS).map (𝟙 Z))
     rw [CategoryTheory.Functor.map_id]
     infer_instance⟩
   have _ : (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).ContainsIdentities := ⟨fun Z => by
-    show AlgebraicGeometry.Etale ((BigFppfOver.toScheme B S hS).map (𝟙 Z))
+    change AlgebraicGeometry.Etale ((BigFppfOver.toScheme B S hS).map (𝟙 Z))
     rw [CategoryTheory.Functor.map_id]
     infer_instance⟩
   have _ : (MorphismProperty.inverseImage
@@ -345,10 +352,10 @@ theorem isIso_pullback_lift_normSpaceProj
     [Surjective ((BigFppfOver.toScheme B S hS).map j)]
     [Etale ((BigFppfOver.toScheme B S hS).map k)]
     (hj : ∀ η : genericPoints ((BigFppfOver.toScheme B S hS).obj V),
-      (BigFppfOver.toScheme B S hS).map j η.1 ∈
+      (BigFppfOver.toScheme B S hS).map j η.val ∈
         genericPoints ((BigFppfOver.toScheme B S hS).obj W))
     (hk : ∀ η : genericPoints ((BigFppfOver.toScheme B S hS).obj V),
-      (BigFppfOver.toScheme B S hS).map k η.1 ∈
+      (BigFppfOver.toScheme B S hS).map k η.val ∈
         genericPoints ((BigFppfOver.toScheme B S hS).obj U))
     (b : yoneda.obj (normSpace B S hS W hW) ⟶ normQuotient B S hS w pr₁ pr₂ hsq hwet hU hR)
     (hb : yoneda.map (normSpaceMap B S hS hW hV j hj) ≫ b =

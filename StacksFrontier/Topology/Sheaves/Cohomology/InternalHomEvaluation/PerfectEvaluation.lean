@@ -174,7 +174,7 @@ theorem exists_cover_hasStrictlyPerfectModelOver
       ∀ i, HasStrictlyPerfectModelOver Rc K (Y i) := by
   obtain ⟨E, hE, ⟨e⟩⟩ := hK
   obtain ⟨S, hS, hmodels⟩ := hE ⊤
-  refine ⟨{ V : Opens X // ∃ f : V ⟶ (⊤ : Opens X), S f }, fun p ↦ p.1, ?_, ?_⟩
+  refine ⟨{ V : Opens X // ∃ f : V ⟶ (⊤ : Opens X), S f }, fun p ↦ p.val, ?_, ?_⟩
   · rw [Opens.coversTop_iff]
     refine TopologicalSpace.IsOpenCover.mk ?_
     refine le_antisymm le_top fun x _ ↦ ?_
@@ -183,7 +183,7 @@ theorem exists_cover_hasStrictlyPerfectModelOver
     obtain ⟨W, g, h, hh, -⟩ := hf
     exact Opens.mem_iSup.2 ⟨⟨W, ⟨h, hh⟩⟩, leOfHom g hxV⟩
   · intro p
-    obtain ⟨f, hf⟩ := p.2
+    obtain ⟨f, hf⟩ := p.property
     obtain ⟨P, hP, q, hq⟩ := hmodels f hf
     exact ⟨E, ⟨e⟩, P, hP, q, hq⟩
 

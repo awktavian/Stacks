@@ -35,6 +35,9 @@ pullback of an invertible `𝒪_Y`-module is invertible (Stacks 0B8L).  The comp
 * [Stacks Project, Tag 0B8L](https://stacks.math.columbia.edu/tag/0B8L)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory
@@ -47,30 +50,33 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : AlgebraicSpaces B S hS}
 
 /-- **Stacks 03EL for algebraic spaces**: `f^*(M ⊗ N) ≅ f^*M ⊗ f^*N`. -/
-def modulePullbackSheafTensorIso (f : X ⟶ Y) (M N : Modules.{u, u} B S hS Y.1 Y.2) :
+def modulePullbackSheafTensorIso (f : X ⟶ Y) (M N : Modules.{u, u} B S hS Y.obj Y.property) :
     (modulePullback B S hS f).obj
         (((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-          (smallEtaleRingedSite B S hS Y.1 Y.2).O).obj M).obj N) ≅
+          (smallEtaleRingedSite B S hS Y.obj Y.property).O).obj M).obj N) ≅
       ((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-          (smallEtaleRingedSite B S hS X.1 X.2).O).obj
+          (smallEtaleRingedSite B S hS X.obj X.property).O).obj
         ((modulePullback B S hS f).obj M)).obj ((modulePullback B S hS f).obj N) :=
   (Stacks.SheafOfModules.pullbackTensorIso (smallEtaleRingedToposModulesHom B S hS f)).app (M, N)
 
 /-- **The pullback of an invertible module along a morphism of algebraic spaces is invertible**
 (Stacks 0B8L): if `L ⊗ N ≅ 𝒪_Y` then `f^*L ⊗ f^*N ≅ f^*(L ⊗ N) ≅ f^*𝒪_Y ≅ 𝒪_X`. -/
-theorem isInvertible_modulePullback (f : X ⟶ Y) (L : Modules.{u, u} B S hS Y.1 Y.2)
-    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Y.1)
+theorem isInvertible_modulePullback (f : X ⟶ Y) (L : Modules.{u, u} B S hS Y.obj Y.property)
+    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Y.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS Y.1 Y.2).O)).property L] :
-    Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).property
+        (smallEtaleRingedSite B S hS Y.obj Y.property).O)).property L] :
+    Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O)).property
       ((modulePullback B S hS f).obj L) := by
   obtain ⟨N, ⟨e⟩⟩ := (Stacks.SheafOfModules.isInvertible_iff_exists_tensor_iso_unit
-    (C := (smallEtaleRingedSite B S hS Y.1 Y.2).C) (J := (smallEtaleRingedSite B S hS Y.1 Y.2).J)
+    (C := (smallEtaleRingedSite B S hS Y.obj Y.property).C)
+        (J := (smallEtaleRingedSite B S hS Y.obj Y.property).J)
     L).mp hL
   refine (Stacks.SheafOfModules.isInvertible_iff_exists_tensor_iso_unit
-    (C := (smallEtaleRingedSite B S hS X.1 X.2).C) (J := (smallEtaleRingedSite B S hS X.1 X.2).J)
-    (O := structurePresheaf B S hS X.1) _).mpr ⟨(modulePullback B S hS f).obj N,
+    (C := (smallEtaleRingedSite B S hS X.obj X.property).C)
+        (J := (smallEtaleRingedSite B S hS X.obj X.property).J)
+    (O := structurePresheaf B S hS X.obj) _).mpr ⟨(modulePullback B S hS f).obj N,
       ⟨(modulePullbackSheafTensorIso B S hS f L N).symm ≪≫
         (modulePullback B S hS f).mapIso e ≪≫ modulePullbackUnitIso B S hS f⟩⟩
 

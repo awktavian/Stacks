@@ -66,9 +66,12 @@ In the degree carrying the sheaf this is the identity; in every other degree the
 and the zero map out of it is a mono. -/
 theorem isTorsionFree_single (F : EtaleAbelianSheaves.{u, r} X)
     (hF : ∀ V, Module.IsTorsionFree ℤ (F.obj.obj V)) (n i : ℤ) :
+    haveI := etaleAbelianSheaves_hasSheafify.{u, r} X
     ∀ V, Module.IsTorsionFree ℤ
       ((((CochainComplex.singleFunctor (EtaleAbelianSheaves.{u, r} X) n).obj F).X i).obj.obj
-        V) := by
+        V) :=
+  haveI := etaleAbelianSheaves_hasSheafify.{u, r} X
+  by
   obtain ⟨f, hf⟩ : ∃ f : ((CochainComplex.singleFunctor _ n).obj F).X i ⟶ F, Mono f := by
     by_cases hi : i = n
     · subst i
@@ -84,12 +87,15 @@ shift. -/
 theorem qh_map_bijective_single_of_isKInjective (A₀ : EtaleAbelianSheaves.{u, r} X)
     (hA₀ : ∀ V, Module.IsTorsionFree ℤ (A₀.obj.obj V))
     (I : CochainComplex (EtaleModules.{u, r} Λ X) ℤ) [I.IsKInjective] (n : ℤ) :
+    haveI := etaleAbelianSheaves_hasSheafify.{u, r} X
     Function.Bijective (DerivedCategory.Qh.map :
       ((HomotopyCategory.quotient (EtaleAbelianSheaves.{u, r} X) (.up ℤ)).obj
             ((CochainComplex.singleFunctor (EtaleAbelianSheaves.{u, r} X) 0).obj A₀) ⟶
           (HomotopyCategory.quotient (EtaleAbelianSheaves.{u, r} X) (.up ℤ)).obj
             ((((etaleModuleForgetToAbelian.{u, r} Λ X).mapHomologicalComplex
-              (.up ℤ)).obj I)⟦n⟧)) → _) := by
+              (.up ℤ)).obj I)⟦n⟧)) → _) :=
+  haveI := etaleAbelianSheaves_hasSheafify.{u, r} X
+  by
   let : (I⟦n⟧).IsKInjective := inferInstance
   have hbij := qh_map_bijective_of_isLE_of_isTorsionFree.{u, r} Λ X
     ((CochainComplex.singleFunctor (EtaleAbelianSheaves.{u, r} X) 0).obj A₀) 0
@@ -107,14 +113,19 @@ theorem rightDerivedUnit_isIso_of_isKInjective
     (A₀ : EtaleAbelianSheaves.{u, r} X)
     (e : preadditiveCoyoneda.obj (op A₀) ≅ T)
     (hA₀ : ∀ V, Module.IsTorsionFree ℤ (A₀.obj.obj V))
-    (RT : DerivedCategory (EtaleAbelianSheaves.{u, r} X) ⥤
-      DerivedCategory AddCommGrpCat.{max (u + 1) r})
-    (α : T.mapHomotopyCategory (.up ℤ) ⋙ DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RT)
-    [RT.IsRightDerivedFunctor α
-      (HomotopyCategory.quasiIso (EtaleAbelianSheaves.{u, r} X) (.up ℤ))]
+    (RT : haveI := etaleAbelianSheaves_hasSheafify.{u, r} X
+      DerivedCategory (EtaleAbelianSheaves.{u, r} X) ⥤
+        DerivedCategory AddCommGrpCat.{max (u + 1) r})
+    (α : haveI := etaleAbelianSheaves_hasSheafify.{u, r} X
+      T.mapHomotopyCategory (.up ℤ) ⋙ DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RT)
+    [haveI := etaleAbelianSheaves_hasSheafify.{u, r} X;
+      RT.IsRightDerivedFunctor α
+        (HomotopyCategory.quasiIso (EtaleAbelianSheaves.{u, r} X) (.up ℤ))]
     (I : CochainComplex (EtaleModules.{u, r} Λ X) ℤ) [I.IsKInjective] :
+    haveI := etaleAbelianSheaves_hasSheafify.{u, r} X
     IsIso (α.app ((HomotopyCategory.quotient (EtaleAbelianSheaves.{u, r} X) (.up ℤ)).obj
       (((etaleModuleForgetToAbelian.{u, r} Λ X).mapHomologicalComplex (.up ℤ)).obj I))) :=
+  haveI := etaleAbelianSheaves_hasSheafify.{u, r} X
   Stacks.Cohomology.DerivedLowerShriek.rightDerivedUnit_isIso_of_corepresentable T A₀ e RT α _
     (qh_map_bijective_single_of_isKInjective.{u, r} Λ X A₀ hA₀ I)
 

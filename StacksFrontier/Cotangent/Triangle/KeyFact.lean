@@ -373,8 +373,8 @@ theorem exists_distTriang_fundamentalVertex_of_quasiIso_leg
     (hleg : QuasiIso ((alternatingFaceMapComplex AddCommGrpCat.{u}).map
       (baseChangedLeg (towerHom A B C)))) :
     ∃ (α : fundamentalVertex₁.{u, u, u + 1, u + 1} A B C ⟶ fundamentalVertex₂.{u, u, u + 1} A C)
-      (β : fundamentalVertex₂.{u, u, u + 1} A C ⟶ fundamentalVertex₃.{u, u, u + 1} B C)
-      (δ : fundamentalVertex₃.{u, u, u + 1} B C ⟶
+      (β : fundamentalVertex₂.{u, u, u + 1} A C ⟶ fundamentalVertex₃.{u, u + 1} B C)
+      (δ : fundamentalVertex₃.{u, u + 1} B C ⟶
         (fundamentalVertex₁.{u, u, u + 1, u + 1} A B C)⟦(1 : ℤ)⟧),
       Triangle.mk α β δ ∈ distTriang (DerivedCategory (ModuleCat.{u} C)) :=
   exists_distTriang_fundamentalVertex_of_isResolution A B C hf

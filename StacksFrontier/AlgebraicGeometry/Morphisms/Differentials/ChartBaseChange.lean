@@ -238,7 +238,7 @@ noncomputable def diffOpEquiv (M M' : (pullback a b).Modules)
     ((Equiv.subtypeEquivRight ?_).trans
       (AffineDiffOp.globalDiffOpEquiv (R := Γ(Y, c.right))
         (Scheme.Modules.restrict M ((c.specIso hl hr).inv ≫ c.ι))
-        (Scheme.Modules.restrict M' ((c.specIso hl hr).inv ≫ c.ι)) k).1)
+        (Scheme.Modules.restrict M' ((c.specIso hl hr).inv ≫ c.ι)) k).val)
   rw [specIso_inv_ι_comp_snd c hl hr]
   exact isGlobalDiffOpOfOrder_comp_isOpenImmersion_iff _ c.fromSpecRight k
 
@@ -250,10 +250,10 @@ theorem diffOpEquiv_apply_coe_apply (M M' : (pullback a b).Modules)
       DiffOp.IsDiffOpOfOrder (pullback.snd a b).relativeStructureSheafMap k D})
     (x : Γ(Scheme.Modules.restrict M ((c.specIso hl hr).inv ≫ c.ι), ⊤))
     (hV : ((c.specIso hl hr).inv ≫ c.ι) ''ᵁ ⊤ ≤ c.ι.opensRange) :
-    (diffOpEquiv c hl hr M M' k D).1 x = D.1 (Over.mk (homOfLE hV)) x :=
+    (diffOpEquiv c hl hr M M' k D).val x = D.val (Over.mk (homOfLE hV)) x :=
   ((AffineDiffOp.globalDiffOpEquiv
       (R := Γ(Y, c.right)) (Scheme.Modules.restrict M ((c.specIso hl hr).inv ≫ c.ι))
-      (Scheme.Modules.restrict M' ((c.specIso hl hr).inv ≫ c.ι)) k).2 _ x).trans
+      (Scheme.Modules.restrict M' ((c.specIso hl hr).inv ≫ c.ι)) k).property _ x).trans
     (congrArg (fun z ↦ z x)
       (diffOpEquivGlobalDiffOpRestrictOfIso_coe_apply (c.specIso hl hr).inv c.ι
         (pullback.snd a b) M M' k D ⊤ hV))
@@ -266,7 +266,7 @@ theorem rawOp_ext_of_chart_sections (M M' : (pullback a b).Modules)
     (D E : {D : DiffOp.RawOp M M' c.ι.opensRange //
       DiffOp.IsDiffOpOfOrder (pullback.snd a b).relativeStructureSheafMap k D})
     (hV : ((c.specIso hl hr).inv ≫ c.ι) ''ᵁ ⊤ ≤ c.ι.opensRange)
-    (h : ∀ x, D.1 (Over.mk (homOfLE hV)) x = E.1 (Over.mk (homOfLE hV)) x) : D.1 = E.1 := by
+    (h : ∀ x, D.val (Over.mk (homOfLE hV)) x = E.val (Over.mk (homOfLE hV)) x) : D.val = E.val := by
   let _modAF : Module (Γ(X, c.left) ⊗[Γ(S, c.base)] Γ(Y, c.right))
       Γ(Scheme.Modules.restrict M ((c.specIso hl hr).inv ≫ c.ι), ⊤) :=
     Module.compHom _ (Scheme.ΓSpecIso

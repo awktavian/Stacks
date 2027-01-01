@@ -54,6 +54,13 @@ This file proves three facts about `C`.
 * [Stacks Project, Tag 0H98](https://stacks.math.columbia.edu/tag/0H98)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -70,7 +77,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 exactly when the pullback of its cokernel vanishes: pullback is a left adjoint, so it preserves
 cokernels. -/
 theorem epi_modulePullback_map_iff_isZero_cokernel {X' X : AlgebraicSpaces B S hS}
-    (g : X' ⟶ X) {E F : Modules.{u, u} B S hS X.1 X.2} (φ : E ⟶ F) :
+    (g : X' ⟶ X) {E F : Modules.{u, u} B S hS X.obj X.property} (φ : E ⟶ F) :
     Epi ((modulePullback B S hS g).map φ) ↔
       IsZero ((modulePullback B S hS g).obj (cokernel φ)) := by
   have hadj := modulePullbackAdjunction B S hS g
@@ -86,20 +93,20 @@ theorem epi_modulePullback_map_iff_isZero_cokernel {X' X : AlgebraicSpaces B S h
 `X ×_Y Y' ⟶ X` is an epimorphism exactly when the image of `|Y'|` in `|Y|` misses
 `|f|(Supp(Coker φ))`. -/
 theorem epi_modulePullback_fst_map_iff_range_subset {X Y Y' : AlgebraicSpaces B S hS}
-    (f : X ⟶ Y) (g : Y' ⟶ Y) {E F : Modules.{u, u} B S hS X.1 X.2}
+    (f : X ⟶ Y) (g : Y' ⟶ Y) {E F : Modules.{u, u} B S hS X.obj X.property}
     [E.IsQuasicoherentOnSite] [F.IsQuasicoherentOnSite]
     (hF : SheafOfModules.IsFiniteTypeOnSite F) (φ : E ⟶ F) :
     Epi ((modulePullback B S hS (pullback.fst f g)).map φ) ↔
-      Set.range (pointsMap B S hS Y'.1 g.hom) ⊆
-        (pointsMap B S hS X.1 f.hom ''
-          supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj
-            (cokernel φ : Modules.{u, u} B S hS X.1 X.2)))ᶜ := by
+      Set.range (pointsMap B S hS Y'.obj g.hom) ⊆
+        (pointsMap B S hS X.obj f.hom ''
+          supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj
+            (cokernel φ : Modules.{u, u} B S hS X.obj X.property)))ᶜ := by
   have hsq := AlgebraicSpaces.isPullback_hom B S hS (IsPullback.of_hasPullback f g)
   rw [epi_modulePullback_map_iff_isZero_cokernel,
     ← supportOfSheaf_eq_empty_iff_isZero B S hS _ _,
     supportOfSheaf_modulePullback_eq B S hS _ _
-      (isQuasicoherentOnSite_cokernel_unconditional B S hS X.1 X.2 φ)
-      (isFiniteTypeOnSite_cokernel_of_isFiniteTypeOnSite B S hS X.1 X.2 φ hF)]
+      (isQuasicoherentOnSite_cokernel_unconditional B S hS X.obj X.property φ)
+      (isFiniteTypeOnSite_cokernel_of_isFiniteTypeOnSite B S hS X.obj X.property φ hF)]
   refine ⟨?_, fun h => ?_⟩
   · rintro h b ⟨s, rfl⟩ ⟨x, hxZ, hxb⟩
     obtain ⟨w, hwx, -⟩ := exists_points_of_isPullback B S hS hsq x s hxb
@@ -112,7 +119,7 @@ theorem epi_modulePullback_fst_map_iff_range_subset {X Y Y' : AlgebraicSpaces B 
 to a module of finite presentation on the small étale site of an algebraic space is of finite
 presentation. -/
 theorem isFinitePresentationOnSite_cokernel {X : AlgebraicSpaces B S hS}
-    {E F : Modules.{u, u} B S hS X.1 X.2} (φ : E ⟶ F)
+    {E F : Modules.{u, u} B S hS X.obj X.property} (φ : E ⟶ F)
     (hE : SheafOfModules.IsFiniteTypeOnSite E) (hF : SheafOfModules.IsFinitePresentationOnSite F) :
     SheafOfModules.IsFinitePresentationOnSite (cokernel φ) := by
   have : F.IsFinitePresentation :=
@@ -120,19 +127,19 @@ theorem isFinitePresentationOnSite_cokernel {X : AlgebraicSpaces B S hS}
   have : E.IsFiniteType := Stacks.SheafOfModules.isFiniteType_of_isFiniteTypeOnSite E hE
   exact (SheafOfModules.isFinitePresentationOnSite_iff_isFinitePresentation _).2
     (Stacks.SheafOfModules.LocalCokernel.isFinitePresentation_cokernel
-      (smallEtaleRingedSite B S hS X.1 X.2) φ)
+      (smallEtaleRingedSite B S hS X.obj X.property) φ)
 
 /-- **Stacks 0CZG for a cokernel.** If `f` is universally closed and `F` is of finite type,
 the image `|f|(Supp(Coker φ))` is closed in `|Y|`. -/
 theorem isClosed_image_supportOfSheaf_cokernel {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (hf : UniversallyClosed B S hS f.hom) {E F : Modules.{u, u} B S hS X.1 X.2}
+    (hf : UniversallyClosed B S hS f.hom) {E F : Modules.{u, u} B S hS X.obj X.property}
     (hF : SheafOfModules.IsFiniteTypeOnSite F) (φ : E ⟶ F) :
-    IsClosed (pointsMap B S hS X.1 f.hom ''
-      supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj
-        (cokernel φ : Modules.{u, u} B S hS X.1 X.2))) := by
-  have := isFiniteTypeOnSite_cokernel_of_isFiniteTypeOnSite B S hS X.1 X.2 φ hF
-  exact isClosed_image_of_universallyClosed B S hS X.2 Y.2 f.hom hf _
-    (isClosed_supportOfSheaf_of_isFiniteTypeOnSite B S hS X.1 X.2 (cokernel φ))
+    IsClosed (pointsMap B S hS X.obj f.hom ''
+      supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj
+        (cokernel φ : Modules.{u, u} B S hS X.obj X.property))) := by
+  have := isFiniteTypeOnSite_cokernel_of_isFiniteTypeOnSite B S hS X.obj X.property φ hF
+  exact isClosed_image_of_universallyClosed B S hS X.property Y.property f.hom hf _
+    (isClosed_supportOfSheaf_of_isFiniteTypeOnSite B S hS X.obj X.property (cokernel φ))
 
 /-- **The image of the support of a cokernel is étale locally constructible.** If `f` is
 quasi-compact and locally of finite presentation, `E` and `F` are quasi-coherent, `E` is of
@@ -145,14 +152,15 @@ of `Coker φ` (Stacks 0CZ6), whose inclusion is of finite presentation because `
 quasi-compact, locally finitely presented composite `Z₀ ⟶ X ⟶ Y`. -/
 theorem isEtaleLocallyConstructible_image_supportOfSheaf_cokernel
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hqc : IsQuasiCompact B S hS f.hom)
-    (hlfp : IsLocallyOfFinitePresentation B S hS f.hom) {E F : Modules.{u, u} B S hS X.1 X.2}
+    (hlfp : IsLocallyOfFinitePresentation B S hS
+        f.hom) {E F : Modules.{u, u} B S hS X.obj X.property}
     [E.IsQuasicoherentOnSite] [F.IsQuasicoherentOnSite]
     (hE : SheafOfModules.IsFiniteTypeOnSite E) (hF : SheafOfModules.IsFinitePresentationOnSite F)
     (φ : E ⟶ F) :
-    IsEtaleLocallyConstructible B S hS Y.1 (pointsMap B S hS X.1 f.hom ''
-      supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj
-        (cokernel φ : Modules.{u, u} B S hS X.1 X.2))) := by
-  have hQqc := isQuasicoherentOnSite_cokernel_unconditional B S hS X.1 X.2 φ
+    IsEtaleLocallyConstructible B S hS Y.obj (pointsMap B S hS X.obj f.hom ''
+      supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj
+        (cokernel φ : Modules.{u, u} B S hS X.obj X.property))) := by
+  have hQqc := isQuasicoherentOnSite_cokernel_unconditional B S hS X.obj X.property φ
   have hQfp := isFinitePresentationOnSite_cokernel φ hE hF
   obtain ⟨Z, hZ, -⟩ :=
     exists_fittingClosedSubspaces_of_isFiniteTypeOnSite B S hS X (cokernel φ) hQqc inferInstance
@@ -160,21 +168,23 @@ theorem isEtaleLocallyConstructible_image_supportOfSheaf_cokernel
     (cokernel φ) hQqc hQfp (Z 0) (hZ 0)
   have hrange := (range_pointsMap_schemeTheoreticSupport_eq_supportOfSheaf B S hS X
     (cokernel φ) (Z 0) (hZ 0)).2.1
-  have hcomp_qc : IsQuasiCompact B S hS ((Z 0).1.ι ≫ f.hom) :=
-    IsQuasiCompact.comp B S hS X.2 Y.2 (isQuasiCompact_of_isClosedImmersion' B S hS (Z 0).2.2)
+  have hcomp_qc : IsQuasiCompact B S hS ((Z 0).val.ι ≫ f.hom) :=
+    IsQuasiCompact.comp B S hS X.property Y.property (isQuasiCompact_of_isClosedImmersion' B S hS
+        (Z 0).property.2)
       hqc
-  have hcomp_lfp : IsLocallyOfFinitePresentation B S hS ((Z 0).1.ι ≫ f.hom) :=
-    isLocallyOfFinitePresentation_comp B S hS (Z 0).2.1 X.2 Y.2 _ _ hι.1 hlfp
-  have huniv : IsEtaleLocallyConstructible B S hS (Z 0).1.toFunctor Set.univ := by
+  have hcomp_lfp : IsLocallyOfFinitePresentation B S hS ((Z 0).val.ι ≫ f.hom) :=
+    isLocallyOfFinitePresentation_comp B S hS (Z 0).property.1 X.property Y.property _ _ hι.1 hlfp
+  have huniv : IsEtaleLocallyConstructible B S hS (Z 0).val.toFunctor Set.univ := by
     intro U g _
     rw [Set.preimage_univ]
     exact Topology.IsLocallyConstructible.univ
-  have h := isEtaleLocallyConstructible_image B S hS (Z 0).2.1 Y.2 ((Z 0).1.ι ≫ f.hom)
+  have h := isEtaleLocallyConstructible_image B S hS (Z
+      0).property.1 Y.property ((Z 0).val.ι ≫ f.hom)
     hcomp_qc hcomp_lfp Set.univ huniv
-  have himage : pointsMap B S hS (Z 0).1.toFunctor ((Z 0).1.ι ≫ f.hom) '' Set.univ =
-      pointsMap B S hS X.1 f.hom ''
-        supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj
-          (cokernel φ : Modules.{u, u} B S hS X.1 X.2)) := by
+  have himage : pointsMap B S hS (Z 0).val.toFunctor ((Z 0).val.ι ≫ f.hom) '' Set.univ =
+      pointsMap B S hS X.obj f.hom ''
+        supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj
+          (cokernel φ : Modules.{u, u} B S hS X.obj X.property)) := by
     rw [← hrange, Set.image_univ, pointsMap_comp, Set.range_comp]
   rwa [himage] at h
 

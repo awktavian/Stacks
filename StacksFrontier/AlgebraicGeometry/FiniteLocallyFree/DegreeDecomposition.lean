@@ -84,7 +84,7 @@ finite presentation is finite locally free of rank `d`. -/
 theorem isFiniteLocallyFreeOfRank_rankStratum (d : ℕ) :
     IsFiniteLocallyFreeOfRank (f ∣_ rankStratum f d) d :=
   (isFiniteLocallyFreeOfRank_iff_forall_finrank_eq _ d).mpr fun y =>
-    (finrank_morphismRestrict f _ y).trans ((mem_rankStratum f).mp y.2)
+    (finrank_morphismRestrict f _ y).trans ((mem_rankStratum f).mp y.property)
 
 /-- The base of a finite locally free morphism decomposes as a disjoint union of open and closed
 subschemes indexed by the degree, over the `d`-th of which the morphism is finite locally free of

@@ -103,7 +103,7 @@ theorem ringKrullDim_eq_of_map_maximalIdeal [IsNoetherianRing A] [IsNoetherianRi
     ringKrullDim B = ringKrullDim A := by
   have : Algebra.HasGoingDown A B := .of_flat
   have : (maximalIdeal B).LiesOver (maximalIdeal A) :=
-    ⟨(((local_hom_TFAE (algebraMap A B)).out 1 5 rfl rfl).mp ‹_›).symm⟩
+    ⟨(((local_hom_tfae (algebraMap A B)).out 1 5 rfl rfl).mp ‹_›).symm⟩
   have : Nontrivial (B ⧸ Ideal.map (algebraMap A B) (maximalIdeal A)) :=
     Ideal.Quotient.nontrivial_iff.mpr (by rw [hmax]; exact (maximalIdeal.isMaximal B).ne_top)
   have hb : (maximalIdeal B).map

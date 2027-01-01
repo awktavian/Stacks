@@ -28,17 +28,18 @@ universe u
 
 namespace AlgebraicGeometry
 
-variable {k : Type u} [Field k] [Fintype k] {X : Scheme.{u}} [ConnectedSpace X]
+variable {k : Type u} [Field k] [Finite k] {X : Scheme.{u}} [ConnectedSpace X]
   (f : X ⟶ Spec (.of k)) {x : GeometricPoint X}
 
-omit [Fintype k] in
+omit [Finite k] in
 /-- The geometric fundamental group acts trivially on the fibres of covers pulled back from the
 base. -/
 theorem smul_eq_of_etaleFundamentalGroupMap_eq_one (W : FiniteEtaleOver (Spec (.of k)))
     (σ : EtaleFundamentalGroup X x) (hσ : etaleFundamentalGroupMap f x σ = 1)
     (p : (finiteEtaleFiberFunctor x).obj ((finiteEtaleBaseChange f).obj W)) : σ • p = p := by
   apply (finiteEtaleFiberProjectionEquiv f x W).injective
-  show finiteEtaleFiberProjection f x W ((σ.app _).hom p) = finiteEtaleFiberProjection f x W p
+  change finiteEtaleFiberProjection f x W ((σ.asIso.app _).hom p) =
+    finiteEtaleFiberProjection f x W p
   rw [etaleFundamentalGroupMap_finiteEtaleFiberProjection, hσ]
   rfl
 
@@ -54,9 +55,10 @@ include heY hr in
 theorem exists_stagePoint (E : IntermediateField K₀ K) [FiniteDimensional K₀ E] :
     ∃ (hg : finiteEtale (pullback.snd (spectrumMap K₀ E) r))
       (e : x.source ⟶ pullback (spectrumMap K₀ E) r)
-      (he : e ≫ pullback.snd (spectrumMap K₀ E) r = (eY.symm (QuotientGroup.mk 1)).1),
+      (he : e ≫ pullback.snd (spectrumMap K₀ E) r = (eY.symm (QuotientGroup.mk 1)).val),
       ∀ v : V, etaleFundamentalGroupMap f x (v : EtaleFundamentalGroup X x) = 1 →
         (v : EtaleFundamentalGroup X x) • exPoint _ hg e he = exPoint _ hg e he := by
+  have : Fintype k := Fintype.ofFinite k
   have : Finite K₀ := Module.finite_of_finite k
   have : Fintype K₀ := Fintype.ofFinite K₀
   set y₀ := eY.symm (QuotientGroup.mk 1)
@@ -66,20 +68,20 @@ theorem exists_stagePoint (E : IntermediateField K₀ K) [FiniteDimensional K₀
   have hg : finiteEtale (pullback.snd (spectrumMap K₀ E) r) :=
     MorphismProperty.pullback_snd _ _ hE
   -- the point of `Spec E` over the image of the base point in `Spec K₀`
-  let φ₀ : K₀ →+* x.residueField := (Spec.preimage (y₀.1 ≫ r)).hom
+  let φ₀ : K₀ →+* x.residueField := (Spec.preimage (y₀.val ≫ r)).hom
   let : Algebra K₀ x.residueField := φ₀.toAlgebra
   let φ₁ : E →ₐ[K₀] x.residueField := IsAlgClosed.lift
   let a : x.source ⟶ Spec (.of E) := Spec.map (CommRingCat.ofHom φ₁.toRingHom)
-  have ha : a ≫ spectrumMap K₀ E = y₀.1 ≫ r := by
-    show Spec.map _ ≫ Spec.map _ = _
+  have ha : a ≫ spectrumMap K₀ E = y₀.val ≫ r := by
+    change Spec.map _ ≫ Spec.map _ = _
     rw [← Spec.map_comp]
     have : CommRingCat.ofHom (algebraMap K₀ E) ≫ CommRingCat.ofHom φ₁.toRingHom =
-        Spec.preimage (y₀.1 ≫ r) := by
+        Spec.preimage (y₀.val ≫ r) := by
       ext c
       exact φ₁.commutes c
     rw [this, Spec.map_preimage]
-  let e : x.source ⟶ pullback (spectrumMap K₀ E) r := pullback.lift a y₀.1 ha
-  have he : e ≫ pullback.snd (spectrumMap K₀ E) r = y₀.1 := pullback.lift_snd _ _ _
+  let e : x.source ⟶ pullback (spectrumMap K₀ E) r := pullback.lift a y₀.val ha
+  have he : e ≫ pullback.snd (spectrumMap K₀ E) r = y₀.val := pullback.lift_snd _ _ _
   refine ⟨hg, e, he, fun v hv => ?_⟩
   -- the cover `X_E` of `X` and the map of `Y_E` to it
   let W : FiniteEtaleOver (Spec (.of k)) := MorphismProperty.Over.mk ⊤
@@ -87,7 +89,7 @@ theorem exists_stagePoint (E : IntermediateField K₀ K) [FiniteDimensional K₀
     (MorphismProperty.comp_mem _ _ _ hE hK₀)
   have hcomm : pullback.fst (spectrumMap K₀ E) r ≫ W.hom =
       (pullback.snd (spectrumMap K₀ E) r ≫ Y.hom) ≫ f := by
-    show pullback.fst _ _ ≫ spectrumMap K₀ E ≫ _ = _
+    change pullback.fst _ _ ≫ spectrumMap K₀ E ≫ _ = _
     rw [pullback.condition_assoc, hr, Category.assoc]
   let cE : FiniteEtaleOver.overComp (pullback.snd (spectrumMap K₀ E) r) hg ⟶
       (finiteEtaleBaseChange f).obj W :=
@@ -108,9 +110,9 @@ theorem exists_stagePoint (E : IntermediateField K₀ K) [FiniteDimensional K₀
   apply pullback.hom_ext
   · have key : cE.left ≫ pullback.fst W.hom f = pullback.fst (spectrumMap K₀ E) r :=
       pullback.lift_fst _ _ _
-    have h4 : ((v : EtaleFundamentalGroup X x) • exPoint _ hg e he).1 ≫ cE.left ≫
-        pullback.fst W.hom f = (exPoint _ hg e he).1 ≫ cE.left ≫ pullback.fst W.hom f := by
-      have := congrArg (fun p => p.1 ≫ pullback.fst W.hom f) h1
+    have h4 : ((v : EtaleFundamentalGroup X x) • exPoint _ hg e he).val ≫ cE.left ≫
+        pullback.fst W.hom f = (exPoint _ hg e he).val ≫ cE.left ≫ pullback.fst W.hom f := by
+      have := congrArg (fun p => p.val ≫ pullback.fst W.hom f) h1
       simp only [finiteEtaleFiberFunctor_map_val] at this
       exact (Category.assoc _ _ _).symm.trans (this.symm.trans (Category.assoc _ _ _)).symm
     rwa [key] at h4

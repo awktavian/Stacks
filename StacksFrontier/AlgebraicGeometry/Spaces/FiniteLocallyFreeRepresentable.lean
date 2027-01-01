@@ -154,12 +154,12 @@ morphism `f` given.  The affineness conjunct needs no hypothesis: it is Stacks 0
 implies (2), as `AlgebraicGeometry.Space.isAffineHom_of_presheaf_isFiniteLocallyFree`. -/
 theorem isFiniteLocallyFree_of_presheaf_of_chartComparison_at (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom)
-    (V : (smallEtaleRingedSite B S hS Y.1 Y.2).C) (hV : IsSurjective B S hS V.1.hom)
+    (V : (smallEtaleRingedSite B S hS Y.obj Y.property).C) (hV : IsSurjective B S hS V.obj.hom)
     (hcross : Stacks.Morphisms.IsFiniteLocallyFree
-        ((BigFppfOver.toScheme B S hS).map (hf.snd V.1.hom)) →
+        ((BigFppfOver.toScheme B S hS).map (hf.snd V.obj.hom)) →
       SheafOfModules.IsFiniteLocallyFreeOnSite
         (R := (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS Y.1 Y.2).O).over V)
+          (smallEtaleRingedSite B S hS Y.obj Y.property).O).over V)
         ((pushforwardStructureModule B S hS f).over V))
     (h : (MorphismProperty.inverseImage
       (@Stacks.Morphisms.IsFiniteLocallyFree.{u} : MorphismProperty Scheme.{u})
@@ -168,7 +168,7 @@ theorem isFiniteLocallyFree_of_presheaf_of_chartComparison_at (f : X ⟶ Y)
   (isFiniteLocallyFree_iff_over_of_isSurjective B S hS f V hV).2
     ⟨isAffineHom_of_presheaf_isFiniteLocallyFree B S hS h,
       hcross ((isFiniteLocallyFree_presheaf_iff_of_etaleChart_surjectiveOnPoints
-        B S hS X.2 Y.2 hf V.2 hV).1 h)⟩
+        B S hS X.property Y.property hf V.property hV).1 h)⟩
 
 /-- **Stacks 03ZU, the "only if" direction, granted one half of the chart comparison.** A
 representable morphism of algebraic spaces over `S` which is affine with `f_*𝒪_X` a finite
@@ -181,19 +181,19 @@ Only that one implication of the chart comparison is used, and only at the chart
 morphism `f` given. -/
 theorem presheaf_of_isFiniteLocallyFree_of_chartComparison_at (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom)
-    (V : (smallEtaleRingedSite B S hS Y.1 Y.2).C) (hV : IsSurjective B S hS V.1.hom)
+    (V : (smallEtaleRingedSite B S hS Y.obj Y.property).C) (hV : IsSurjective B S hS V.obj.hom)
     (hcross : SheafOfModules.IsFiniteLocallyFreeOnSite
         (R := (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS Y.1 Y.2).O).over V)
+          (smallEtaleRingedSite B S hS Y.obj Y.property).O).over V)
         ((pushforwardStructureModule B S hS f).over V) →
       Stacks.Morphisms.IsFiniteLocallyFree
-        ((BigFppfOver.toScheme B S hS).map (hf.snd V.1.hom)))
+        ((BigFppfOver.toScheme B S hS).map (hf.snd V.obj.hom)))
     (h : IsFiniteLocallyFree B S hS f) :
     (MorphismProperty.inverseImage
       (@Stacks.Morphisms.IsFiniteLocallyFree.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf f.hom :=
   (isFiniteLocallyFree_presheaf_iff_of_etaleChart_surjectiveOnPoints
-      B S hS X.2 Y.2 hf V.2 hV).2
+      B S hS X.property Y.property hf V.property hV).2
     (hcross ((isFiniteLocallyFree_iff_over_of_isSurjective B S hS f V hV).1 h).2)
 
 /-! ### Stacks 03ZU granted the chart comparison -/
@@ -216,13 +216,13 @@ It carries no attribute: `hcross` is part of the content of Stacks 03ZU, so a st
 carrying it must not claim the tag. -/
 theorem presheaf_iff_isFiniteLocallyFree_of_chartComparison_at (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom)
-    (V : (smallEtaleRingedSite B S hS Y.1 Y.2).C) (hV : IsSurjective B S hS V.1.hom)
+    (V : (smallEtaleRingedSite B S hS Y.obj Y.property).C) (hV : IsSurjective B S hS V.obj.hom)
     (hcross : SheafOfModules.IsFiniteLocallyFreeOnSite
         (R := (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS Y.1 Y.2).O).over V)
+          (smallEtaleRingedSite B S hS Y.obj Y.property).O).over V)
         ((pushforwardStructureModule B S hS f).over V) ↔
       Stacks.Morphisms.IsFiniteLocallyFree
-        ((BigFppfOver.toScheme B S hS).map (hf.snd V.1.hom))) :
+        ((BigFppfOver.toScheme B S hS).map (hf.snd V.obj.hom))) :
     (MorphismProperty.inverseImage
         (@Stacks.Morphisms.IsFiniteLocallyFree.{u} : MorphismProperty Scheme.{u})
         (BigFppfOver.toScheme B S hS)).presheaf f.hom ↔
@@ -255,20 +255,21 @@ surjective etale chart. The biconditional itself is AlgebraicGeometry.Space \
 .presheaf_iff_isFiniteLocallyFree, which discharges that chart comparison"]
 theorem presheaf_iff_isFiniteLocallyFree_iff_chartComparison (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom)
-    (V : (smallEtaleRingedSite B S hS Y.1 Y.2).C) (hV : IsSurjective B S hS V.1.hom) :
+    (V : (smallEtaleRingedSite B S hS Y.obj Y.property).C) (hV : IsSurjective B S hS V.obj.hom) :
     (((MorphismProperty.inverseImage
           (@Stacks.Morphisms.IsFiniteLocallyFree.{u} : MorphismProperty Scheme.{u})
           (BigFppfOver.toScheme B S hS)).presheaf f.hom ↔
         IsFiniteLocallyFree B S hS f) ↔
       (Stacks.Morphisms.IsFiniteLocallyFree
-          ((BigFppfOver.toScheme B S hS).map (hf.snd V.1.hom)) ↔
+          ((BigFppfOver.toScheme B S hS).map (hf.snd V.obj.hom)) ↔
         (IsAffineHom B S hS f.hom ∧
           SheafOfModules.IsFiniteLocallyFreeOnSite
             (R := (Stacks.SheafOfModules.Tensor.ringSheaf
-              (smallEtaleRingedSite B S hS Y.1 Y.2).O).over V)
+              (smallEtaleRingedSite B S hS Y.obj Y.property).O).over V)
             ((pushforwardStructureModule B S hS f).over V)))) :=
   iff_congr (isFiniteLocallyFree_presheaf_iff_of_etaleChart_surjectiveOnPoints
-    B S hS X.2 Y.2 hf V.2 hV) (isFiniteLocallyFree_iff_over_of_isSurjective B S hS f V hV)
+    B S hS X.property Y.property hf V.property hV) (isFiniteLocallyFree_iff_over_of_isSurjective B S
+        hS f V hV)
 
 /-! ### The same for the rank clause of Stacks 03ZV -/
 
@@ -283,18 +284,18 @@ Stacks 03ZU states no rank, so this carries no attribute for two reasons; the ot
 hypothesis required only at the morphism and the chart at hand. -/
 theorem presheaf_iff_isFiniteLocallyFreeOfRank_of_chartComparison_at (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom) (r : ℕ)
-    (V : (smallEtaleRingedSite B S hS Y.1 Y.2).C) (hV : IsSurjective B S hS V.1.hom)
+    (V : (smallEtaleRingedSite B S hS Y.obj Y.property).C) (hV : IsSurjective B S hS V.obj.hom)
     (hcross : RingedSite.IsFiniteLocallyFreeOfRank
-        ((smallEtaleRingedSite B S hS Y.1 Y.2).over V)
+        ((smallEtaleRingedSite B S hS Y.obj Y.property).over V)
         ((pushforwardStructureModule B S hS f).over V) r ↔
       Stacks.Morphisms.IsFiniteLocallyFreeOfRank
-        ((BigFppfOver.toScheme B S hS).map (hf.snd V.1.hom)) r) :
+        ((BigFppfOver.toScheme B S hS).map (hf.snd V.obj.hom)) r) :
     (MorphismProperty.inverseImage
         (Stacks.Morphisms.IsFiniteLocallyFreeOfRank.property.{u} r)
         (BigFppfOver.toScheme B S hS)).presheaf f.hom ↔
       IsFiniteLocallyFreeOfRank B S hS f r := by
   have hB := isFiniteLocallyFreeOfRank_presheaf_iff_of_etaleChart_surjectiveOnPoints
-    B S hS r X.2 Y.2 hf V.2 hV
+    B S hS r X.property Y.property hf V.property hV
   have hC := isFiniteLocallyFreeOfRank_iff_over_of_isSurjective B S hS f r V hV
   refine ⟨fun hL => hC.2 ⟨isAffineHom_of_presheaf_isFiniteLocallyFreeOfRank B S hS r hL,
     hcross.2 (hB.1 hL)⟩, fun hR => hB.2 (hcross.1 (hC.1 hR).2)⟩
@@ -305,19 +306,20 @@ form of the chart comparison for that morphism.**  The rank analogue of
 carries no hypothesis. -/
 theorem presheaf_iff_isFiniteLocallyFreeOfRank_iff_chartComparison (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom) (r : ℕ)
-    (V : (smallEtaleRingedSite B S hS Y.1 Y.2).C) (hV : IsSurjective B S hS V.1.hom) :
+    (V : (smallEtaleRingedSite B S hS Y.obj Y.property).C) (hV : IsSurjective B S hS V.obj.hom) :
     (((MorphismProperty.inverseImage
           (Stacks.Morphisms.IsFiniteLocallyFreeOfRank.property.{u} r)
           (BigFppfOver.toScheme B S hS)).presheaf f.hom ↔
         IsFiniteLocallyFreeOfRank B S hS f r) ↔
       (Stacks.Morphisms.IsFiniteLocallyFreeOfRank
-          ((BigFppfOver.toScheme B S hS).map (hf.snd V.1.hom)) r ↔
+          ((BigFppfOver.toScheme B S hS).map (hf.snd V.obj.hom)) r ↔
         (IsAffineHom B S hS f.hom ∧
           RingedSite.IsFiniteLocallyFreeOfRank
-            ((smallEtaleRingedSite B S hS Y.1 Y.2).over V)
+            ((smallEtaleRingedSite B S hS Y.obj Y.property).over V)
             ((pushforwardStructureModule B S hS f).over V) r))) :=
   iff_congr (isFiniteLocallyFreeOfRank_presheaf_iff_of_etaleChart_surjectiveOnPoints
-    B S hS r X.2 Y.2 hf V.2 hV) (isFiniteLocallyFreeOfRank_iff_over_of_isSurjective B S hS f r V hV)
+    B S hS r X.property Y.property hf V.property
+        hV) (isFiniteLocallyFreeOfRank_iff_over_of_isSurjective B S hS f r V hV)
 
 end AlgebraicGeometry.Space
 

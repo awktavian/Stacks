@@ -88,12 +88,12 @@ def projectiveBundleDatum (d : ℕ) (hr : IsFiniteLocallyFreeOfRank D sX hX E (d
   letI := isQuasicoherentOnSite_of_rank E hr
   have hfree := isFiniteLocallyFreeOnSite_of_rank E hr
   have hP := isProper_projectiveBundleProj (X := goodSpace hX) E hfree
-  { space := (projectiveBundle (X := goodSpace hX) E hfree).1
+  { space := (projectiveBundle (X := goodSpace hX) E hfree).obj
     toBase := (projectiveBundleProj (X := goodSpace hX) E hfree).hom ≫ sX
     isGood :=
-      ⟨(projectiveBundle (X := goodSpace hX) E hfree).2,
+      ⟨(projectiveBundle (X := goodSpace hX) E hfree).property,
         isQuasiSeparated_comp D.site D.base D.base_mem
-          (projectiveBundle (X := goodSpace hX) E hfree).2 hX.1 _ sX
+          (projectiveBundle (X := goodSpace hX) E hfree).property hX.1 _ sX
           (isQuasiSeparated_of_isSeparated D.site D.base D.base_mem hP.1) hX.2.1,
         isLocallyOfFiniteType_comp' D.site D.base D.base_mem _ sX hX.1 D.isAlgebraicSpace
           hP.2.1.1 hX.2.2⟩

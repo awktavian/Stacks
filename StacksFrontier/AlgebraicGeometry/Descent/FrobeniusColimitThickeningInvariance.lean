@@ -136,7 +136,7 @@ theorem Scheme.IdealSheafData.exists_pow_eq_bot_of_isFiniteType_of_le_nilradical
   classical
   let 𝒰 := T.affineCover.finiteSubcover
   let V (i : 𝒰.I₀) : T.affineOpens := ⟨(𝒰.f i).opensRange, isAffineOpen_opensRange (𝒰.f i)⟩
-  have hV : (⨆ i, (V i).1 : T.Opens) = ⊤ := by rw [← 𝒰.iSup_opensRange]
+  have hV : (⨆ i, (V i).val : T.Opens) = ⊤ := by rw [← 𝒰.iSup_opensRange]
   have : Fintype 𝒰.I₀ := Fintype.ofFinite _
   have hnp (i : 𝒰.I₀) : IsNilpotent (I.ideal (V i)) :=
     (hfin (V i)).isNilpotent_iff_le_nilradical.mpr (Scheme.IdealSheafData.le_def.mp hnil (V i))

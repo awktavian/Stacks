@@ -98,10 +98,10 @@ theorem exists_stage_preimage_eq_univ_of_baseChangeSizeBounded {ν : Cardinal.{u
       hVo.preimage (schemePointsHomeomorph B S hS (C.siteDiagram.obj o₀)).symm.continuous⟩
   have hW : ((BigFppfOver.toScheme B S hS).mapCone L.cone).π.app o₀ ⁻¹ᵁ W = ⊤ := by
     refine TopologicalSpace.Opens.ext (Set.eq_univ_of_forall fun y ↦ ?_)
-    show (schemePointsHomeomorph B S hS (C.siteDiagram.obj o₀)).symm
+    change (schemePointsHomeomorph B S hS (C.siteDiagram.obj o₀)).symm
       ((BigFppfOver.toScheme B S hS).map (L.cone.π.app o₀) y) ∈ Vo
     rw [schemePointsHomeomorph_symm_toScheme_map]
-    show (pointsMap B S hS (yoneda.obj (C.siteDiagram.obj o₀)) (C.stageMap o₀) ∘
+    change (pointsMap B S hS (yoneda.obj (C.siteDiagram.obj o₀)) (C.stageMap o₀) ∘
       pointsMap B S hS (yoneda.obj L.cone.pt) (yoneda.map (L.cone.π.app o₀)))
       ((schemePointsHomeomorph B S hS L.cone.pt).symm y) ∈ V
     rw [← pointsMap_comp, ← L.toLimit_comp_limitπ o₀, pointsMap_comp]
@@ -285,22 +285,22 @@ theorem exists_stage_isOpen_preimage_eq_of_baseChangeSizeBounded {ν : Cardinal.
     fun x hx ↦ ((hOpen x hx).preimage
       (continuous_pointsMap B S hS (limit.π D (stage x)))).mem_nhds (hMem x hx)
   obtain ⟨j, hj⟩ := IsCofiltered.inf_objs_exists (t.image stage)
-  let trans : ∀ x : {y // y ∈ t}, j ⟶ stage x.1 := fun x ↦
-    (hj (Finset.mem_image_of_mem stage x.2)).some
+  let trans : ∀ x : {y // y ∈ t}, j ⟶ stage x.val := fun x ↦
+    (hj (Finset.mem_image_of_mem stage x.property)).some
   refine ⟨j, ⋃ x : {y // y ∈ t},
-    pointsMap B S hS (D.obj j) (D.map (trans x)) ⁻¹' nbhd x.1,
-    isOpen_iUnion fun x ↦ (hOpen x.1 (htW x.1 x.2)).preimage
+    pointsMap B S hS (D.obj j) (D.map (trans x)) ⁻¹' nbhd x.val,
+    isOpen_iUnion fun x ↦ (hOpen x.val (htW x.val x.property)).preimage
       (continuous_pointsMap B S hS (D.map (trans x))), ?_⟩
   have hfactor : ∀ x : {y // y ∈ t},
       pointsMap B S hS (limit D) (limit.π D j) ⁻¹'
-          (pointsMap B S hS (D.obj j) (D.map (trans x)) ⁻¹' nbhd x.1) =
-        pointsMap B S hS (limit D) (limit.π D (stage x.1)) ⁻¹' nbhd x.1 := by
+          (pointsMap B S hS (D.obj j) (D.map (trans x)) ⁻¹' nbhd x.val) =
+        pointsMap B S hS (limit D) (limit.π D (stage x.val)) ⁻¹' nbhd x.val := by
     intro x
     rw [← Set.preimage_comp, ← pointsMap_comp, limit.w]
   rw [Set.preimage_iUnion]
   refine Set.Subset.antisymm (Set.iUnion_subset fun x ↦ ?_) ?_
   · rw [hfactor x]
-    exact hSub x.1 (htW x.1 x.2)
+    exact hSub x.val (htW x.val x.property)
   · simp only [hfactor]
     exact htcover.trans (by rw [Set.iUnion_subtype])
 
@@ -335,13 +335,13 @@ theorem exists_stage_isCompact_isOpen_preimage_eq_of_baseChangeSizeBounded {ν :
     (fun y ↦ pointsMap B S hS (limit D) (limit.π D j) ⁻¹' K y)
     fun y hy ↦ ((hK y hy).1.preimage
       (continuous_pointsMap B S hS (limit.π D j))).mem_nhds (hK y hy).2.2
-  refine ⟨j, ⋃ y : {z // z ∈ t}, K y.1,
-    isOpen_iUnion fun y ↦ (hK y.1 (htW y.1 y.2)).1,
-    isCompact_iUnion fun y ↦ (hK y.1 (htW y.1 y.2)).2.1, ?_⟩
+  refine ⟨j, ⋃ y : {z // z ∈ t}, K y.val,
+    isOpen_iUnion fun y ↦ (hK y.val (htW y.val y.property)).1,
+    isCompact_iUnion fun y ↦ (hK y.val (htW y.val y.property)).2.1, ?_⟩
   rw [Set.preimage_iUnion]
   refine Set.Subset.antisymm (Set.iUnion_subset fun y ↦ ?_) ?_
   · rw [← hV'pre]
-    exact Set.preimage_mono (hKsub y.1 (htW y.1 y.2))
+    exact Set.preimage_mono (hKsub y.val (htW y.val y.property))
   · exact htcover.trans (by rw [Set.iUnion_subtype])
 
 /-! ### Descent of a quasi-compact open subspace -/
@@ -448,8 +448,8 @@ theorem exists_isAffineSpace_preimage_of_isAffineSpace_preimage_limit_of_isCutof
   have _ : Nonempty (LimitTail I i₀) := ⟨⟨i₀, le_rfl⟩⟩
   have _ : IsDirected (LimitTail I i₀) (· ≤ ·) := by
     refine ⟨fun x y ↦ ?_⟩
-    obtain ⟨k, hxk, hyk⟩ := IsDirected.directed (r := (· ≤ ·)) x.1 y.1
-    exact ⟨⟨k, x.2.trans hxk⟩, hxk, hyk⟩
+    obtain ⟨k, hxk, hyk⟩ := IsDirected.directed (r := (· ≤ ·)) x.val y.val
+    exact ⟨⟨k, x.property.trans hxk⟩, hxk, hyk⟩
   let G : (LimitTail I i₀)ᵒᵖ ⥤ Iᵒᵖ :=
     (limitTailOverEquiv i₀).functor ⋙ Over.forget (op i₀)
   have _ : G.Initial := by dsimp only [G]; infer_instance
@@ -457,18 +457,18 @@ theorem exists_isAffineSpace_preimage_of_isAffineSpace_preimage_limit_of_isCutof
   have hcg : IsLimit cg :=
     (Functor.Initial.isLimitWhiskerEquiv G (limit.cone D)).symm (limit.isLimit D)
   let τ : (G ⋙ D) ⟶ (Functor.const ((LimitTail I i₀)ᵒᵖ)).obj (D.obj (op i₀)) :=
-    { app := fun j ↦ D.map (homOfLE j.unop.2).op
+    { app := fun j ↦ D.map (homOfLE j.unop.property).op
       naturality := fun j k φ ↦
-        ((D.map_comp (G.map φ) ((homOfLE k.unop.2).op)).symm.trans
+        ((D.map_comp (G.map φ) ((homOfLE k.unop.property).op)).symm.trans
             (congrArg (fun x : G.obj j ⟶ op i₀ ↦ D.map x) (Subsingleton.elim _ _))).trans
           (Category.comp_id _).symm }
   have hσ : ∀ j, cg.π.app j ≫ τ.app j = limit.π D (op i₀) := fun j ↦
-    limit.w D (homOfLE j.unop.2).op
+    limit.w D (homOfLE j.unop.property).op
   have hpre : ∀ j, IsOpenSubspace B S hS (V.preimage (τ.app j)) := fun j ↦
     isOpenSubspace_preimage B S hS (τ.app j) V (hD (op i₀)) (hD (G.obj j)) hV
   have hfrom : ∀ j, IsAffineHom B S hS (V.fromPreimage (τ.app j)) := fun j ↦
     isAffineHom_of_isPullback' B S hS (Subfunctor.isPullback_fromPreimage V (τ.app j)).flip
-      (hAffine (homOfLE j.unop.2).op)
+      (hAffine (homOfLE j.unop.property).op)
   have hVqs : IsAbsolutelyQuasiSeparated B S hS hZ V.toFunctor :=
     isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ hV.1 (hQs (op i₀))
       (isQuasiSeparated_of_isSeparated B S hS
@@ -502,7 +502,7 @@ theorem exists_isAffineSpace_preimage_of_isAffineSpace_preimage_limit_of_isCutof
         (baseChangeSizeBounded_comp B S hS G hDc.2.2))
   obtain ⟨j, -, hj⟩ :=
     E.exists_isAffineSpace_system_obj_of_isTerminal_of_isCutoffBoundedSystem hterminal hEc hW
-  exact ⟨j.1, j.2, hj⟩
+  exact ⟨j.val, j.property, hj⟩
 
 end AffineStage
 
@@ -542,8 +542,8 @@ theorem exists_isRepresentable_system_obj_of_isTerminal_of_isCutoffBoundedSystem
     intro x
     obtain ⟨U, hU⟩ := exists_affineOpen_mem_openSubspaceOfRepr B S hS x
     set W : Subfunctor (limit D.system) :=
-      openSubspaceOfRepr B S hS (limit D.system) U.1
-    have hWopen : IsOpenSubspace B S hS W := isOpenSubspace_openSubspaceOfRepr B S hS U.1
+      openSubspaceOfRepr B S hS (limit D.system) U.val
+    have hWopen : IsOpenSubspace B S hS W := isOpenSubspace_openSubspaceOfRepr B S hS U.val
     have hWaff : IsAffineSpace B S hS W.toFunctor := isAffineSpace_openSubspaceOfRepr B S hS U
     obtain ⟨b, V, hV, hVqc, hVpre⟩ :=
         exists_isOpenSubspace_isQuasiCompactSpace_preimage_eq_of_baseChangeSizeBounded
@@ -565,7 +565,7 @@ theorem exists_isRepresentable_system_obj_of_isTerminal_of_isCutoffBoundedSystem
       rwa [hcomp]
     obtain ⟨y, rfl⟩ := hx
     refine ⟨pointsMap B S hS _ (P.fromPreimage (limit.π D.system (op j))) y, ?_⟩
-    show (pointsMap B S hS P.toFunctor P.ι ∘
+    change (pointsMap B S hS P.toFunctor P.ι ∘
         pointsMap B S hS _ (P.fromPreimage (limit.π D.system (op j)))) y =
       (pointsMap B S hS (limit D.system) (limit.π D.system (op j)) ∘
         pointsMap B S hS (P.preimage (limit.π D.system (op j))).toFunctor

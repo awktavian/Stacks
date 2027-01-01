@@ -118,7 +118,7 @@ theorem homotopyMatchingSquare
     (H : SimplicialObject (FormalCoproduct.{w} (Over X)))
     (hH : SimplicialObject.IsHomFromSSet Δ[1] L H) :
     ∀ n : ℕ, ∃ Q : FormalCoproduct.{w} (Over X),
-      let e := (intervalEndpointMap X L H hH).1;
+      let e := (intervalEndpointMap X L H hH).val;
       let m := n + 1;
       let S := SSet.boundary.{max v w} 1;
       let T := SSet.boundary.{max v w} m;
@@ -177,14 +177,14 @@ theorem homotopyMatchingSquare
     (SSet.Subcomplex.unionProd.isPushout S T) hRight hTop hBottom hUnion
   let endpoint := intervalEndpointMap X L H hH
   have hendpoint := intervalEndpointMap_boundary_restriction L H hH
-    endpoint.1 endpoint.2.1 endpoint.2.2
-  have h₁ : endpoint.1.app (op ⦋m⦌) =
+    endpoint.val endpoint.property.1 endpoint.property.2
+  have h₁ : endpoint.val.app (op ⦋m⦌) =
       hBottom.homEquiv.symm ((S.ι ▷ Δ[m]) ≫ hFull.homEquiv (𝟙 _)) := by
     rw [Equiv.eq_symm_apply]
-    show homFromSSetPointsEquiv S Δ[m] L (L ⨯ L) hBoundary _
+    change homFromSSetPointsEquiv S Δ[m] L (L ⨯ L) hBoundary _
       ((representableByStdSimplex (L ⨯ L) m).homEquiv _) = _
-    rw [← Category.id_comp (endpoint.1.app _), representableByStdSimplex_postcomp]
-    exact homFromSSetPointsEquiv_restriction hH hBoundary S.ι endpoint.1 hendpoint _ _
+    rw [← Category.id_comp (endpoint.val.app _), representableByStdSimplex_postcomp]
+    exact homFromSSetPointsEquiv_restriction hH hBoundary S.ι endpoint.val hendpoint _ _
   have unit_eq : ∀ (A : SSet.{max v w}) (G : SimplicialObject (FormalCoproduct.{w} (Over X)))
       (hG : SimplicialObject.IsHomFromSSet A L G),
       ((SimplicialObject.coskAdj n).unit.app G).app (op ⦋m⦌) =
@@ -193,21 +193,21 @@ theorem homotopyMatchingSquare
             (representableByStdSimplex G m)).homEquiv (𝟙 _)) := by
     intro A G hG
     rw [Equiv.eq_symm_apply]
-    show homFromSSetPointsEquiv A T L G hG _
+    change homFromSSetPointsEquiv A T L G hG _
       ((representableByBoundarySucc G n).homEquiv _) = _
     rw [← boundarySucc_induced_eq_coskAdj_unit G n, Equiv.apply_symm_apply]
     exact homFromSSetPointsEquiv_precomp hG _ T.ι _
   have h₂ := unit_eq Δ[1] H hH
   have h₃ := unit_eq S (L ⨯ L) hBoundary
-  have h₄ : ((SimplicialObject.cosk n).map endpoint.1).app (op ⦋m⦌) =
+  have h₄ : ((SimplicialObject.cosk n).map endpoint.val).app (op ⦋m⦌) =
       hRight.homEquiv.symm ((S.ι ▷ (T : SSet)) ≫ hTop.homEquiv (𝟙 _)) := by
     rw [Equiv.eq_symm_apply]
-    show homFromSSetPointsEquiv S T L (L ⨯ L) hBoundary _
+    change homFromSSetPointsEquiv S T L (L ⨯ L) hBoundary _
       ((representableByBoundarySucc (L ⨯ L) n).homEquiv _) = _
-    have he := representableByBoundarySucc_postcomp n endpoint.1 _ (𝟙 _)
+    have he := representableByBoundarySucc_postcomp n endpoint.val _ (𝟙 _)
     rw [Category.id_comp] at he
     rw [he]
-    exact homFromSSetPointsEquiv_restriction hH hBoundary S.ι endpoint.1 hendpoint _ _
+    exact homFromSSetPointsEquiv_restriction hH hBoundary S.ι endpoint.val hendpoint _ _
   refine ⟨Q, hFull, hTop, hBottom, hRight, hUnion, h₁, h₂, h₃, h₄, ?_, ?_, hPullback⟩
   · refine (representedRestriction_comp (pointwisePresheaf L) hFull hUnion hTop
       (S.unionProd T).ι (SSet.Subcomplex.unionProd.ι₁ S T)).trans ?_

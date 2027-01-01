@@ -113,7 +113,7 @@ theorem isIProjective_of_linearEquiv {J : Ideal R} {M N : Type*} [AddCommGroup M
 /-- The dual of the standard free module `R^{⊕r}`, identified with `R^{⊕r}` by evaluation on the
 standard basis. -/
 def finDualEquiv (r : ℕ) : Module.Dual R (Fin r → R) ≃ₗ[R] (Fin r → R) :=
-  LinearEquiv.ofLinear
+  LinearEquiv.ofLinearMap
     { toFun := fun μ j => μ (Pi.single j 1)
       map_add' := fun _ _ => rfl
       map_smul' := fun _ _ => rfl }
@@ -138,7 +138,7 @@ def finDualEquiv (r : ℕ) : Module.Dual R (Fin r → R) ≃ₗ[R] (Fin r → R)
 /-- The functional attached to `v ∈ R^{⊕r}` sends `w` to `∑ⱼ vⱼ wⱼ`. -/
 @[simp] theorem finDualEquiv_symm_apply (r : ℕ) (v w : Fin r → R) :
     (finDualEquiv r).symm v w = ∑ j, v j * w j := by
-  show (∑ j, v j • LinearMap.proj (R := R) (φ := fun _ : Fin r => R) j) w = _
+  change (∑ j, v j • LinearMap.proj (R := R) (φ := fun _ : Fin r => R) j) w = _
   rw [LinearMap.sum_apply]
   rfl
 
@@ -161,7 +161,7 @@ structure TwoStepPresentation (M : ANCModule I n c) where
   /-- The rank of the relations. -/
   r₁ : ℕ
   /-- The surjection onto `M`. -/
-  π : (Fin r₀ → A ⧸ I ^ n) →ₗ[A ⧸ I ^ n] M.1
+  π : (Fin r₀ → A ⧸ I ^ n) →ₗ[A ⧸ I ^ n] M.val
   /-- The relations. -/
   d : (Fin r₁ → A ⧸ I ^ n) →ₗ[A ⧸ I ^ n] (Fin r₀ → A ⧸ I ^ n)
   surjective_π : Function.Surjective π
@@ -171,8 +171,8 @@ structure TwoStepPresentation (M : ANCModule I n c) where
 `A/Iⁿ`, so is the kernel of any finite free surjection onto it. -/
 theorem nonempty_twoStepPresentation (M : ANCModule I n c) :
     Nonempty (TwoStepPresentation M) := by
-  have : Module.Finite (A ⧸ I ^ n) M.1 := M.2.1
-  obtain ⟨r₀, π, hπ⟩ := Module.Finite.exists_fin' (A ⧸ I ^ n) M.1
+  have : Module.Finite (A ⧸ I ^ n) M.val := M.property.1
+  obtain ⟨r₀, π, hπ⟩ := Module.Finite.exists_fin' (A ⧸ I ^ n) M.val
   have : Module.Finite (A ⧸ I ^ n) (LinearMap.ker π) := Module.IsNoetherian.finite _ _
   obtain ⟨r₁, g, hg⟩ := Module.Finite.exists_fin' (A ⧸ I ^ n) (LinearMap.ker π)
   refine ⟨⟨r₀, r₁, π, (LinearMap.ker π).subtype ∘ₗ g, hπ, ?_⟩⟩
@@ -190,12 +190,12 @@ def transD : (Fin P.r₀ → A ⧸ I ^ n) →ₗ[A ⧸ I ^ n] (Fin P.r₁ → A 
     (finDualEquiv (R := A ⧸ I ^ n) P.r₀).symm.toLinearMap
 
 /-- **`M^∨ → R^{⊕r₀}`, `λ ↦ (λ(π eⱼ))ⱼ`**, the transpose of `π`. -/
-def dualIncl : Module.Dual (A ⧸ I ^ n) M.1 →ₗ[A ⧸ I ^ n] (Fin P.r₀ → A ⧸ I ^ n) :=
+def dualIncl : Module.Dual (A ⧸ I ^ n) M.val →ₗ[A ⧸ I ^ n] (Fin P.r₀ → A ⧸ I ^ n) :=
   (finDualEquiv (R := A ⧸ I ^ n) P.r₀).toLinearMap ∘ₗ P.π.dualMap
 
 omit [IsNoetherianRing A] in
 /-- The `j`-th coordinate of `dualIncl λ` is `λ(π eⱼ)`. -/
-@[simp] theorem dualIncl_apply (lam : Module.Dual (A ⧸ I ^ n) M.1) (j : Fin P.r₀) :
+@[simp] theorem dualIncl_apply (lam : Module.Dual (A ⧸ I ^ n) M.val) (j : Fin P.r₀) :
     P.dualIncl lam j = lam (P.π (Pi.single j 1)) := rfl
 
 omit [IsNoetherianRing A] in
@@ -243,9 +243,9 @@ theorem isANCModule_cokerC : IsANCModule I n c (ModuleCat.of (A ⧸ I ^ n) P.cok
   refine ⟨Module.Finite.of_surjective _ (Submodule.mkQ_surjective _), ?_⟩
   refine isIProjective_of_linearEquiv
     (isIProjective_cokernel_dualMap (Ideal.map (Ideal.Quotient.mk (I ^ n)) (I ^ c)) P.d P.π
-      P.surjective_π P.range_d M.2.2)
+      P.surjective_π P.range_d M.property.2)
     (Submodule.Quotient.equiv _ _ (finDualEquiv P.r₁) ?_)
-  show _ = LinearMap.range ((finDualEquiv (R := A ⧸ I ^ n) P.r₁).toLinearMap ∘ₗ P.d.dualMap ∘ₗ
+  change _ = LinearMap.range ((finDualEquiv (R := A ⧸ I ^ n) P.r₁).toLinearMap ∘ₗ P.d.dualMap ∘ₗ
     (finDualEquiv (R := A ⧸ I ^ n) P.r₀).symm.toLinearMap)
   rw [LinearMap.range_comp, LinearMap.range_comp,
     LinearMap.range_eq_top.mpr (finDualEquiv (R := A ⧸ I ^ n) P.r₀).symm.surjective,
@@ -276,7 +276,7 @@ def presC : ANCPresentation I n c P.cokerANC where
 /-- **`0 → M^∨ → R^{⊕r₀} → L → 0`**, a presentation of `L` with kernel `M^∨`. -/
 def presL : ANCPresentation I n c P.imageANC where
   rank := P.r₀
-  kernel := (M.dual).1
+  kernel := (M.dual).val
   incl := P.dualIncl
   proj := P.transD.rangeRestrict
   incl_injective := P.injective_dualIncl
@@ -346,9 +346,9 @@ def cokernelANC {M : ModuleCat.{u} (A ⧸ I ^ n)} {r : ℕ}
 /-- **The presentation `R^{⊕r₀} --D∘π--> R^{⊕r} → coker D → 0`** of the cokernel, built from a
 presentation of `M`. -/
 def TwoStepPresentation.cokernelPres {M : ANCModule I n c} (P : TwoStepPresentation M) {r : ℕ}
-    (D : M.1 →ₗ[A ⧸ I ^ n] (Fin r → A ⧸ I ^ n))
+    (D : M.val →ₗ[A ⧸ I ^ n] (Fin r → A ⧸ I ^ n))
     (hD : ∀ a ∈ Ideal.map (Ideal.Quotient.mk (I ^ n)) (I ^ c),
-      ∃ h : (Fin r → A ⧸ I ^ n) →ₗ[A ⧸ I ^ n] M.1, ∀ z, h (D z) = a • z) :
+      ∃ h : (Fin r → A ⧸ I ^ n) →ₗ[A ⧸ I ^ n] M.val, ∀ z, h (D z) = a • z) :
     TwoStepPresentation (cokernelANC D hD) where
   r₀ := r
   r₁ := P.r₀
@@ -364,8 +364,8 @@ omit [IsNoetherianRing A] in
 `h̃ : R^{⊕r} → R^{⊕r₀}` of `h` satisfies `(D π)^∨ ∘ h̃^∨ = a + ℓ^∨ ∘ d^∨` for some `ℓ`, so on the
 kernel of the transposed relation matrix `d^∨` it is multiplication by `a`. -/
 theorem TwoStepPresentation.exists_transpose_comp {M : ANCModule I n c} (P : TwoStepPresentation M)
-    {r : ℕ} (D : M.1 →ₗ[A ⧸ I ^ n] (Fin r → A ⧸ I ^ n)) (a : A ⧸ I ^ n)
-    (h : (Fin r → A ⧸ I ^ n) →ₗ[A ⧸ I ^ n] M.1) (hh : ∀ z, h (D z) = a • z) :
+    {r : ℕ} (D : M.val →ₗ[A ⧸ I ^ n] (Fin r → A ⧸ I ^ n)) (a : A ⧸ I ^ n)
+    (h : (Fin r → A ⧸ I ^ n) →ₗ[A ⧸ I ^ n] M.val) (hh : ∀ z, h (D z) = a • z) :
     ∃ (ht : (Fin r → A ⧸ I ^ n) →ₗ[A ⧸ I ^ n] (Fin P.r₀ → A ⧸ I ^ n))
       (ℓ : (Fin P.r₀ → A ⧸ I ^ n) →ₗ[A ⧸ I ^ n] (Fin P.r₁ → A ⧸ I ^ n)),
       finTranspose (D ∘ₗ P.π) ∘ₗ finTranspose ht =

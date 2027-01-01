@@ -52,7 +52,7 @@ coordinate. -/
 theorem traceProj_eq_traceCoord (X : (SmoothProjectiveScheme k).FullSubcategory) (d : ℕ)
     (hX : IsNonemptyEquidimensional X d) (x : W.grade X (2 * (d : ℤ))) :
     W.traceProj X d hX x = W.traceCoord X d hX x := by
-  rw [W.traceProj_of_mem X d hX x.2, trace_eq_traceCoord, LinearEquiv.apply_symm_apply]
+  rw [W.traceProj_of_mem X d hX x.property, trace_eq_traceCoord, LinearEquiv.apply_symm_apply]
 
 namespace Iso
 
@@ -64,7 +64,7 @@ abbrev κ : Fˣ := e.coordRatio⁻¹
 /-- `e` maps classes of degree `n` to classes of degree `n`. -/
 theorem equiv_mem_grade {X : (SmoothProjectiveScheme k).FullSubcategory} {n : ℤ} {x : W.H X}
     (hx : x ∈ W.grade X n) : e.equiv X x ∈ W'.grade X n :=
-  e.gradeEquiv X n ⟨x, hx⟩ |>.2
+  e.gradeEquiv X n ⟨x, hx⟩ |>.property
 
 /-- **`∫'_X ∘ e = κ^d ∫_X`** on the whole cohomology ring. -/
 theorem traceProj_equiv (htr : e.PreservesTrace) (X : (SmoothProjectiveScheme k).FullSubcategory)
@@ -78,8 +78,8 @@ theorem traceProj_equiv (htr : e.PreservesTrace) (X : (SmoothProjectiveScheme k)
     · subst hn
       rw [traceProj_eq_traceCoord, ← coe_gradeEquiv,
         traceProj_eq_traceCoord X d hX (e.gradeEquiv X _ x), e.traceCoord_gradeEquiv htr]
-    · rw [W.traceProj_of_mem_ne X d hX x.2 hn, W'.traceProj_of_mem_ne X d hX
-        (e.equiv_mem_grade x.2) hn, mul_zero]
+    · rw [W.traceProj_of_mem_ne X d hX x.property hn, W'.traceProj_of_mem_ne X d hX
+        (e.equiv_mem_grade x.property) hn, mul_zero]
 
 variable [CharZero F] {hA : W.PoincareDuality} {hB : W.Kunneth}
   {hC : W.CycleClassAxiom hA.perfectPairing} {hA' : W'.PoincareDuality} {hB' : W'.Kunneth}
@@ -121,13 +121,12 @@ theorem equiv_corrClass (hγ : e.PreservesCycleClass)
     (d r i : ℤ) (t : Correspondence (fieldChowSituation k) X.obj.hom Y.obj.hom d r) :
     e.equiv (prod X Y) (W.corrClass X Y d r i t) =
       ((e.κ ^ i : Fˣ) : F) • W'.corrClass X Y d r i t := by
-  induction t using TensorProduct.induction_on with
-  | zero => simp
+  induction t using TensorProduct.inductionOn with
   | add t t' h h' => rw [map_add, map_add, h, h', map_add, smul_add]
   | tmul q α =>
     rw [corrClass_tmul, corrClass_tmul, map_smul, smul_comm]
     congr 1
-    show e.equiv _ ((W.cycleClassCoord (prod X Y) i _ : W.grade (prod X Y) (2 * i)) :
+    change e.equiv _ ((W.cycleClassCoord (prod X Y) i _ : W.grade (prod X Y) (2 * i)) :
       W.H (prod X Y)) = _ • ((W'.cycleClassCoord (prod X Y) i _ : W'.grade (prod X Y) (2 * i)) :
         W'.H (prod X Y))
     rw [← coe_gradeEquiv, e.gradeEquiv_cycleClassCoord hγ, SetLike.val_smul]

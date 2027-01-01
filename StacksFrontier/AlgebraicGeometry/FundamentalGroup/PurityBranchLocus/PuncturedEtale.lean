@@ -54,7 +54,7 @@ public lemma etale_morphismRestrict_of_forall_etaleAt {X Y : Scheme.{u}} (f : X 
     Etale (f ∣_ U) :=
   (etale_iff_forall_etaleAt (f ∣_ U)).mpr fun z =>
     (etaleAt_iff_of_isPullback (isPullback_morphismRestrict f U).flip
-      (Or.inr inferInstance) z).mp (h ((f ⁻¹ᵁ U).ι z) z.2)
+      (Or.inr inferInstance) z).mp (h ((f ⁻¹ᵁ U).ι z) z.property)
 
 /-- For a finite type algebra over a Noetherian ring, the morphism of spectra is étale at a
 prime exactly when the algebra is étale at that prime in the sense of `Algebra.IsEtaleAt`. -/

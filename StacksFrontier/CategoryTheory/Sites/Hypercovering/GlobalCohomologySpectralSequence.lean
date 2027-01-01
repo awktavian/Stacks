@@ -151,7 +151,7 @@ def freeAbelianSheafTerminalIso (K : HypercoveringOfTerminal.{w} J) :
   let eFree : AddCommGrpCat.free.{max (max u v) (max v w)}.obj
         (ULift.{max (max u v) (max v w), v} PUnit.{v + 1}) ≅
       AddCommGrpCat.of (ULift.{max (max u v) (max v w), 0} ℤ) :=
-    ((FreeAbelianGroup.uniqueEquiv
+    ((FreeAddCommGroup.uniqueEquiv
         (ULift.{max (max u v) (max v w), v} PUnit.{v + 1})).trans
       { toFun := ULift.up
         invFun := ULift.down

@@ -147,7 +147,7 @@ variable (hθ : ∀ (e : ℕ) (m : ℤ) (b : Stacks.Veronese.veroneseGrading �
   θ ((e : ℤ) + m) (act' e m b y) =
     cast (congrArg V (residueScalarDegree e m d q))
       (act (e * d) (m * (d : ℤ) + q)
-        ⟨((b : Stacks.Veronese.veroneseSubring 𝒮 d) : S), b.2⟩ (θ m y)))
+        ⟨((b : Stacks.Veronese.veroneseSubring 𝒮 d) : S), b.property⟩ (θ m y)))
 
 omit [GradedRing 𝒮] in
 include hsmul hsmul' hθ in
@@ -167,7 +167,7 @@ public theorem residueEmbedding_smul (c : Stacks.Veronese.veroneseSubring 𝒮 d
     | of m z =>
         rw [hsmul' e m b z, residueEmbedding_of, residueEmbedding_of, hθ e m b z,
           hsmul (e * d) (m * (d : ℤ) + q)
-            ⟨((b : Stacks.Veronese.veroneseSubring 𝒮 d) : S), b.2⟩ (θ m z)]
+            ⟨((b : Stacks.Veronese.veroneseSubring 𝒮 d) : S), b.property⟩ (θ m z)]
         exact of_cast_degree (residueScalarDegree e m d q) _
     | add y z hy hz => rw [smul_add, map_add, map_add, hy, hz, smul_add]
   have hc := DirectSum.sum_support_decompose (Stacks.Veronese.veroneseGrading 𝒮 d) c

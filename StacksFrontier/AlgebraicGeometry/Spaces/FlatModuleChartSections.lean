@@ -71,6 +71,8 @@ consequence of the hypothesis, not a clause of either.
 * [Stacks Project, Tag 03G6](https://stacks.math.columbia.edu/tag/03G6)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.moduleChartSections
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -84,8 +86,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : Algebra
 /-- The commuting square of étale scheme charts over the base attached to an étale scheme chart
 `A` of `X`: the chart of the final algebraic space is the identity chart of the base, and the
 vertical morphism is the structure morphism of `A`. -/
-noncomputable def baseChartDiagram (A : SmallEtale B S hS X.1) :
-    ChartDiagram B S hS X.1 (terminalSpace B S hS).1
+noncomputable def baseChartDiagram (A : SmallEtale B S hS X.obj) :
+    ChartDiagram B S hS X.obj (terminalSpace B S hS).obj
       ((terminalSpace_isTerminal B S hS).from X).hom where
   U := A
   V := selfChart B S hS (baseTerminal B S hS)
@@ -94,13 +96,13 @@ noncomputable def baseChartDiagram (A : SmallEtale B S hS X.1) :
 
 /-- The structure morphism of an étale scheme chart of `X` to the base, as a morphism of
 schemes. -/
-noncomputable abbrev chartToBase (A : SmallEtale B S hS X.1) : chartScheme A ⟶ S :=
+noncomputable abbrev chartToBase (A : SmallEtale B S hS X.obj) : chartScheme A ⟶ S :=
   (BigFppfOver.toScheme B S hS).map (baseChartDiagram B S hS X A).g
 
 /-- The vertical morphism of `AlgebraicGeometry.Space.baseChartDiagram` really is the structure
 morphism of the chart over the base: it is the unique morphism to the final object of the big
 fppf category over `S`, and that is the structure morphism. -/
-theorem chartToBase_eq (A : SmallEtale B S hS X.1) :
+theorem chartToBase_eq (A : SmallEtale B S hS X.obj) :
     chartToBase B S hS X A = B.inclusion.map (chartFppfObject B S hS X A).hom :=
   congrArg (BigFppfOver.toScheme B S hS).map
     (Over.mkIdTerminal.hom_ext _
@@ -114,10 +116,10 @@ Let `G` be a quasi-coherent `𝒪_X`-module which is flat over the base in the s
 Stacks 05VV, and let `A` be an étale scheme chart of `X` whose scheme is affine.  Then the
 `Γ(S, ⊤)`-module `G(A)` — scalars acting through the pullback of functions along the structure
 morphism of the chart — is flat. -/
-theorem flat_sections_of_isFlatOver [IsAffine S] (G : Modules.{u, u} B S hS X.1 X.2)
+theorem flat_sections_of_isFlatOver [IsAffine S] (G : Modules.{u, u} B S hS X.obj X.property)
     (hG : G.IsQuasicoherentOnSite)
-    (hflat : IsFlatOver B S hS X.2 ((terminalSpace_isTerminal B S hS).from X).hom G)
-    (A : SmallEtale B S hS X.1) (hA : IsAffine (chartScheme A)) :
+    (hflat : IsFlatOver B S hS X.property ((terminalSpace_isTerminal B S hS).from X).hom G)
+    (A : SmallEtale B S hS X.obj) (hA : IsAffine (chartScheme A)) :
     letI : Module Γ(S, ⊤) (G.val.obj (op A)) :=
       Module.compHom _ (chartToBase B S hS X A).appTop.hom
     Module.Flat Γ(S, ⊤) (G.val.obj (op A)) := by
@@ -145,7 +147,7 @@ theorem flat_sections_of_isFlatOver [IsAffine S] (G : Modules.{u, u} B S hS X.1 
 the base.**  This is `AlgebraicGeometry.Space.flat_sections_of_isFlatOver` at the standing data
 of Stacks 0CWA, whose target module is quasi-coherent and flat over the base by hypothesis. -/
 theorem ModuleMapFlatTargetSituation.flat_sections_G [IsAffine S]
-    (D : ModuleMapFlatTargetSituation B S hS) (A : SmallEtale B S hS D.X.1)
+    (D : ModuleMapFlatTargetSituation B S hS) (A : SmallEtale B S hS D.X.obj)
     (hA : IsAffine (chartScheme A)) :
     letI : Module Γ(S, ⊤) (D.G.val.obj (op A)) :=
       Module.compHom _ (chartToBase B S hS D.X A).appTop.hom

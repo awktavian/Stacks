@@ -108,7 +108,7 @@ theorem isFiniteType_of_isFiniteTypeOnSite_associatedModule (F : S.Modules) [F.I
     _root_.SheafOfModules.IsFiniteType F :=
   Stacks.AlgebraicGeometry.FiniteTypeBridge.isFiniteType_of_finite_sections F fun V ↦
     module_finite_sections_affineOpen_of_isFiniteTypeOnSite B S hS F ‹F.IsQuasicoherent› hft
-      V.1 V.2
+      V.val V.property
 
 /-- A quasi-coherent `𝒪_S`-module whose associated module on the small étale site is of finite
 type is of finite type, in the categorical finite-type condition of [Stacks, Tag 03DL] (5). -/

@@ -103,7 +103,7 @@ composites to its base compose: the comparison from the first to the second foll
 from the second to the third is the one from the first to the third. -/
 theorem canonicalComparison_trans {A P Q R T : AlgebraicSpaces B S hS}
     (a : P ⟶ Q) (b : P ⟶ R) (c : P ⟶ T) (fi : Q ⟶ A) (fj : R ⟶ A) (fk : T ⟶ A)
-    (h : a ≫ fi = b ≫ fj) (h' : b ≫ fj = c ≫ fk) (M : Modules.{u, u} B S hS A.1 A.2) :
+    (h : a ≫ fi = b ≫ fj) (h' : b ≫ fj = c ≫ fk) (M : Modules.{u, u} B S hS A.obj A.property) :
     canonicalComparison a b fi fj h M ≪≫ canonicalComparison b c fj fk h' M =
       canonicalComparison a c fi fk (h.trans h') M := by
   rw [canonicalComparison_eq, canonicalComparison_eq, canonicalComparison_eq]
@@ -115,7 +115,7 @@ morphism `v` and read through the comparisons of iterated inverse images, is the
 comparison for the two composites with `v`. -/
 theorem pair_coherence
     {A P Q R T : AlgebraicSpaces B S hS} (v : T ⟶ P) (a : P ⟶ Q) (b : P ⟶ R)
-    (fi : Q ⟶ A) (fj : R ⟶ A) (h : a ≫ fi = b ≫ fj) (M : Modules.{u, u} B S hS A.1 A.2) :
+    (fi : Q ⟶ A) (fj : R ⟶ A) (h : a ≫ fi = b ≫ fj) (M : Modules.{u, u} B S hS A.obj A.property) :
     pullbackComparison B S hS v a (v ≫ a) rfl ((modulePullback B S hS fi).obj M) ≪≫
         (modulePullback B S hS v).mapIso (canonicalComparison a b fi fj h M) ≪≫
         (pullbackComparison B S hS v b (v ≫ b) rfl
@@ -135,7 +135,7 @@ iterated inverse image along a factorization `v = g ≫ p`, read through the com
 `w`. -/
 theorem mapIso_pullbackComparison
     {A P T T' : AlgebraicSpaces B S hS} (w : T' ⟶ T) (v : T ⟶ P) (p : P ⟶ A)
-    (N : Modules.{u, u} B S hS A.1 A.2) :
+    (N : Modules.{u, u} B S hS A.obj A.property) :
     (modulePullback B S hS w).mapIso (pullbackComparison B S hS v p (v ≫ p) rfl N) =
       (modulePullbackCompIso B S hS w (v ≫ p)).app N ≪≫
         pullbackComparison B S hS (w ≫ v) p ((w ≫ v) ≫ p) rfl N ≪≫
@@ -146,7 +146,7 @@ theorem mapIso_pullbackComparison
 
 /-- Naturality of the comparison of iterated inverse images of Stacks 03LU in the module. -/
 theorem modulePullbackCompIso_mapIso {P T T' : AlgebraicSpaces B S hS} (w : T' ⟶ T) (v : T ⟶ P)
-    {N N' : Modules.{u, u} B S hS P.1 P.2} (φ : N ≅ N') :
+    {N N' : Modules.{u, u} B S hS P.obj P.property} (φ : N ≅ N') :
     (modulePullback B S hS w).mapIso ((modulePullback B S hS v).mapIso φ) ≪≫
         (modulePullbackCompIso B S hS w v).app N' =
       (modulePullbackCompIso B S hS w v).app N ≪≫
@@ -157,7 +157,7 @@ theorem modulePullbackCompIso_mapIso {P T T' : AlgebraicSpaces B S hS} (w : T' �
 along a morphism `w` into `T`, is that isomorphism read on the source of `w`. -/
 theorem transitionOn_comp
     (Y : I → AlgebraicSpaces B S hS) (f : ∀ i, Y i ⟶ X)
-    (F : ∀ i, Modules.{u, u} B S hS (Y i).1 (Y i).2)
+    (F : ∀ i, Modules.{u, u} B S hS (Y i).obj (Y i).property)
     (φ : ∀ i j, (modulePullback B S hS (pairFst B S hS Y f i j)).obj (F i) ≅
       (modulePullback B S hS (pairSnd B S hS Y f i j)).obj (F j))
     {T T' : AlgebraicSpaces B S hS} (w : T' ⟶ T) (i j : I) (v : T ⟶ pair B S hS Y f i j)
@@ -182,7 +182,7 @@ theorem transitionOn_comp
 built from the canonical comparison is the canonical comparison of the two inverse images of
 `M` along the two morphisms out of `T`. -/
 theorem transitionOn_canonicalComparison
-    (Y : I → AlgebraicSpaces B S hS) (f : ∀ i, Y i ⟶ X) (M : Modules.{u, u} B S hS X.1 X.2)
+    (Y : I → AlgebraicSpaces B S hS) (f : ∀ i, Y i ⟶ X) (M : Modules.{u, u} B S hS X.obj X.property)
     {T : AlgebraicSpaces B S hS} (i j : I) (v : T ⟶ pair B S hS Y f i j)
     (vi : T ⟶ Y i) (vj : T ⟶ Y j) (hi : v ≫ pairFst B S hS Y f i j = vi)
     (hj : v ≫ pairSnd B S hS Y f i j = vj) :

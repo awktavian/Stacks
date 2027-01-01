@@ -87,13 +87,13 @@ def isPullbackFibreProductMap : K →ₗ[R] moduleFibreProduct ρ₁ ρ₂ :=
 /-- The first component of `isPullbackFibreProductMap h x` is `p₁ x`. -/
 @[simp]
 theorem isPullbackFibreProductMap_apply_fst (x : K) :
-    (isPullbackFibreProductMap h x).1.1 = p₁.hom x :=
+    (isPullbackFibreProductMap h x).val.1 = p₁.hom x :=
   rfl
 
 /-- The second component of `isPullbackFibreProductMap h x` is `p₂ x`. -/
 @[simp]
 theorem isPullbackFibreProductMap_apply_snd (x : K) :
-    (isPullbackFibreProductMap h x).1.2 = p₂.hom x :=
+    (isPullbackFibreProductMap h x).val.2 = p₂.hom x :=
   rfl
 
 /-- The two projections of a pullback square of modules are jointly a bijection onto the fibre
@@ -101,8 +101,8 @@ product. -/
 theorem isPullbackFibreProductMap_bijective : Function.Bijective (isPullbackFibreProductMap h) := by
   have hT := h.map (CategoryTheory.forget (ModuleCat.{v} R))
   refine ⟨fun x y hxy => Types.ext_of_isPullback hT ?_ ?_, fun ⟨⟨a, b⟩, hab⟩ => ?_⟩
-  · exact congrArg (fun z => z.1.1) hxy
-  · exact congrArg (fun z => z.1.2) hxy
+  · exact congrArg (fun z => z.val.1) hxy
+  · exact congrArg (fun z => z.val.2) hxy
   · obtain ⟨x, hx1, hx2⟩ := Types.exists_of_isPullback hT a b
       ((mem_moduleFibreProduct_iff _).1 hab)
     exact ⟨x, Subtype.ext (Prod.ext hx1 hx2)⟩
@@ -127,15 +127,15 @@ noncomputable def isPullbackTypeEquiv : K ≃ typeFibreProduct ρ₁ ρ₂ :=
   Equiv.ofBijective (fun x => ⟨(p₁.hom x, p₂.hom x), congrArg (fun q => q.hom x) h.w⟩) (by
     have hT := h.map (CategoryTheory.forget (ModuleCat.{v} R))
     refine ⟨fun x y hxy => Types.ext_of_isPullback hT ?_ ?_, fun ⟨⟨a, b⟩, hab⟩ => ?_⟩
-    · exact congrArg (fun z => z.1.1) hxy
-    · exact congrArg (fun z => z.1.2) hxy
+    · exact congrArg (fun z => z.val.1) hxy
+    · exact congrArg (fun z => z.val.2) hxy
     · obtain ⟨x, hx1, hx2⟩ := Types.exists_of_isPullback hT a b hab
       exact ⟨x, Subtype.ext (Prod.ext hx1 hx2)⟩)
 
 /-- `isPullbackTypeEquiv h x` is the pair `(p₁ x, p₂ x)`. -/
 @[simp]
 theorem isPullbackTypeEquiv_apply (x : K) :
-    (isPullbackTypeEquiv h x).1 = (p₁.hom x, p₂.hom x) :=
+    (isPullbackTypeEquiv h x).val = (p₁.hom x, p₂.hom x) :=
   rfl
 
 end CategoryTheory.Limits
@@ -148,26 +148,31 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- Sections over an étale chart `W` of `X` of the value at a glueing triple `t`, as a functor on
 the functors from glueing triples to `𝒪_X`-modules.  Its type is left to be inferred: spelling
 the target ring out changes the ring instance of the modules of sections. -/
-def sectionsAt (t : D.moduleGlueingComma) (W : SmallEtale B S hS D.spaceX.1) :=
-  (evaluation D.moduleGlueingComma (Modules.{u, u} B S hS D.spaceX.1 D.spaceX.2)).obj t ⋙
+def sectionsAt (t : D.moduleGlueingComma) (W : SmallEtale B S hS D.spaceX.obj) :=
+  (evaluation D.moduleGlueingComma (Modules.{u, u} B S hS D.spaceX.obj D.spaceX.property)).obj t ⋙
     SheafOfModules.evaluation.{u} (structureRingSheaf B S hS D.spaceX) (op W)
 
 /-- `sectionsAt t W` preserves finite limits. -/
-instance (t : D.moduleGlueingComma) (W : SmallEtale B S hS D.spaceX.1) :
+theorem preservesFiniteLimits_sectionsAt
+    (t : D.moduleGlueingComma) (W : SmallEtale B S hS D.spaceX.obj) :
     PreservesFiniteLimits (D.sectionsAt t W) :=
   inferInstanceAs (PreservesFiniteLimits ((evaluation _ _).obj t ⋙
     SheafOfModules.evaluation.{u} (structureRingSheaf B S hS D.spaceX) (op W)))
 
-variable (t : D.moduleGlueingComma) (W : SmallEtale B S hS D.spaceX.1)
+attribute [local instance]
+  AlgebraicGeometry.Space.FormalGlueingSituation.preservesFiniteLimits_sectionsAt
+
+variable (t : D.moduleGlueingComma) (W : SmallEtale B S hS D.spaceX.obj)
 
 /-- The value of `sectionsAt t W` is the module of sections over `W` of the value at `t`. -/
-theorem sectionsAt_obj (M : D.moduleGlueingComma ⥤ Modules.{u, u} B S hS D.spaceX.1 D.spaceX.2) :
+theorem sectionsAt_obj (M : D.moduleGlueingComma ⥤ Modules.{u, u} B S hS D.spaceX.obj
+    D.spaceX.property) :
     (D.sectionsAt t W).obj M = (M.obj t).val.obj (op W) :=
   rfl
 
 /-- `sectionsAt t W` of a natural transformation is its component at `t` on sections over `W`. -/
 theorem sectionsAt_map_apply
-    {M N : D.moduleGlueingComma ⥤ Modules.{u, u} B S hS D.spaceX.1 D.spaceX.2} (φ : M ⟶ N)
+    {M N : D.moduleGlueingComma ⥤ Modules.{u, u} B S hS D.spaceX.obj D.spaceX.property} (φ : M ⟶ N)
     (x : (D.sectionsAt t W).obj M) :
     ((D.sectionsAt t W).map φ).hom x = ((φ.app t).val.app (op W)).hom x :=
   rfl
@@ -192,7 +197,7 @@ theorem exists_glueingKernelSectionsEquiv :
         ≃ₗ[(structureRingSheaf B S hS D.spaceX).obj.obj (op W)]
       moduleFibreProduct ((D.sectionsAt t W).map D.restrictionOverlapMap)
         ((D.sectionsAt t W).map D.ambientOverlapMap),
-      ∀ x, (e x).1 = (((D.sectionsAt t W).map D.glueingKernelFst).hom x,
+      ∀ x, (e x).val = (((D.sectionsAt t W).map D.glueingKernelFst).hom x,
         ((D.sectionsAt t W).map D.glueingKernelSnd).hom x) :=
   ⟨isPullbackFibreProductEquiv (D.isPullback_glueingKernel_sections t W), fun _ => rfl⟩
 

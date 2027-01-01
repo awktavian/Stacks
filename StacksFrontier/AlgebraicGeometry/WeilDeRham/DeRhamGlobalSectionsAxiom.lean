@@ -40,7 +40,7 @@ degree-zero pullback is**: the degree-`0` part of `H^*_{dR}` is the image of `H^
 theorem bijective_grade_zero_pullback {X T : (SmoothProjectiveScheme k).FullSubcategory}
     (g : X ⟶ T) (hg : Function.Bijective (DeRhamWeil.pullbackPiece g 0)) :
     Function.Bijective fun a : DeRhamWeil.grade T 0 =>
-      (⟨DeRhamWeil.pullback g a, DeRhamWeil.pullback_mem_grade g 0 a.1 a.2⟩ :
+      (⟨DeRhamWeil.pullback g a, DeRhamWeil.pullback_mem_grade g 0 a.val a.property⟩ :
         DeRhamWeil.grade X 0) := by
   refine ⟨?_, fun c => ?_⟩
   · rintro ⟨a, ha⟩ ⟨b, hb⟩ hab
@@ -50,10 +50,10 @@ theorem bijective_grade_zero_pullback {X T : (SmoothProjectiveScheme k).FullSubc
         DeRhamWeil.pullback g (DirectSum.of _ 0 y) := congrArg Subtype.val hab
     rw [DeRhamWeil.pullback_of, DeRhamWeil.pullback_of] at h
     exact Subtype.ext (congrArg (DirectSum.of _ 0) (hg.1 (DirectSum.of_injective 0 h)))
-  · obtain ⟨z, hz⟩ := (DirectSum.mem_rangeGrading k _ 0 c.1).1 c.2
+  · obtain ⟨z, hz⟩ := (DirectSum.mem_rangeGrading k _ 0 c.val).1 c.property
     obtain ⟨x, rfl⟩ := hg.2 z
     refine ⟨⟨DirectSum.of _ 0 x, DeRhamWeil.of_mem_grade T 0 x⟩, Subtype.ext ?_⟩
-    change DeRhamWeil.pullback g (DirectSum.of _ 0 x) = c.1
+    change DeRhamWeil.pullback g (DirectSum.of _ 0 x) = c.val
     rw [DeRhamWeil.pullback_of, hz]
 
 variable (k) in

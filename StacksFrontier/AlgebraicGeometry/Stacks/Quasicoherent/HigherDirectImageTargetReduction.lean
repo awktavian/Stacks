@@ -61,11 +61,11 @@ theorem exists_affine_smooth_cover (𝒴 : AlgebraicStacks.{u, t} B S hS) :
         pointsMap B S hS (v j) x = y := by
   obtain ⟨T, a, hasm, hasu⟩ := Stack.exists_smooth_surjective_schemeStack.{u, t} B S hS 𝒴
   let affineOpenObject : ((BigFppfOver.toScheme B S hS).obj T).affineOpens → BigFppfOver B S hS :=
-    fun i => Over.mk (⟨i.1.ι ≫ B.inclusion.map T.hom⟩ :
-      B.obj (Scheme.size_lt_of_isOpenImmersion i.1.ι T.left.property) ⟶ B.obj hS)
-  let affineOpenObjectHom : ∀ i, affineOpenObject i ⟶ T := fun i => Over.homMk ⟨i.1.ι⟩ rfl
+    fun i => Over.mk (⟨i.val.ι ≫ B.inclusion.map T.hom⟩ :
+      B.obj (Scheme.size_lt_of_isOpenImmersion i.val.ι T.left.property) ⟶ B.obj hS)
+  let affineOpenObjectHom : ∀ i, affineOpenObject i ⟶ T := fun i => Over.homMk ⟨i.val.ι⟩ rfl
   refine ⟨((BigFppfOver.toScheme B S hS).obj T).affineOpens, affineOpenObject,
-    fun i => schemeStackMap.{u, t} B S hS (affineOpenObjectHom i) ≫ a, fun i => i.2,
+    fun i => schemeStackMap.{u, t} B S hS (affineOpenObjectHom i) ≫ a, fun i => i.property,
     fun i => isSmooth_comp B S hS _ _ (isSmooth_schemeStackMap B S hS _
       (inferInstanceAs (Smooth (i : ((BigFppfOver.toScheme B S hS).obj T).Opens).ι))) hasm,
     fun y => ?_⟩

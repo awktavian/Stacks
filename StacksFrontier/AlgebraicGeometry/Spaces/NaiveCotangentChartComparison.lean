@@ -67,22 +67,18 @@ open CategoryTheory CategoryTheory.Limits CategoryTheory.GrothendieckTopology Op
 
 universe u
 
-attribute [local instance 1]
-  Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Sheaf.hasWeakSheafifyCommRingCat
-  Sheaf.hasSheafifyAddCommGrpCat
-  Sheaf.wEqualsLocallyBijectiveAddCommGrpCat
+attribute [local instance 1] Sheaf.hasWeakSheafifyCommRingCat
 
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (d : ChartDiagram B S hS X.1 Y.1 f.hom)
+  {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (d : ChartDiagram B S hS X.obj Y.obj f.hom)
 
 /-! ### The ring of global functions of the slice at `V` -/
 
 /-- The structure sheaf of `X`, restricted to the slice of the small étale site at the chart
 `V` of the diagram. -/
-abbrev chartSliceRing : Sheaf ((SmallEtale.topology B S hS X.1).over d.U) CommRingCat.{u} :=
+abbrev chartSliceRing : Sheaf ((SmallEtale.topology B S hS X.obj).over d.U) CommRingCat.{u} :=
   (smallEtaleRingedTopos B S hS X).O.over d.U
 
 /-- The ring `Γ` of global functions of the slice at `V`. -/
@@ -109,7 +105,7 @@ theorem chartEvalTop_chartGlobalSection
 /-- A global function of the slice, evaluated at a chart `U` over `V`, is the restriction of its
 value at the final object. -/
 theorem chartDiagramRestrictO_chartEvalTop (U : Over d.U) (γ : chartGlobalRing B S hS f d) :
-    chartDiagramRestrictO B S hS f d U (chartEvalTop B S hS f d γ) = γ.1 (op U) :=
+    chartDiagramRestrictO B S hS f d U (chartEvalTop B S hS f d γ) = γ.val (op U) :=
   globalSectionEvalHom_naturality (chartToTop B S hS f d U).op γ
 
 /-! ### `H` as a module over `Γ` -/
@@ -261,15 +257,13 @@ def chartTensorEquiv (U : Over d.U) :
   toFun := chartTensorToLocal B S hS f d U
   invFun := chartTensorOfLocal B S hS f d U
   left_inv t := by
-    induction t using TensorProduct.induction_on with
-    | zero => rw [map_zero, map_zero]
+    induction t using TensorProduct.inductionOn with
     | tmul s m => rfl
     | add a b ha hb => rw [map_add, map_add, ha, hb]
   right_inv t := by
     let := chartDiagramAlgebraInst B S hS f d
     let := chartDiagramRestrictAlgebra B S hS f d U
-    induction t using TensorProduct.induction_on with
-    | zero => rw [map_zero, map_zero]
+    induction t using TensorProduct.inductionOn with
     | tmul s h => rfl
     | add a b ha hb => rw [map_add, map_add, ha, hb]
   map_add' := map_add _
@@ -308,16 +302,16 @@ abbrev naiveCotangentKernel :=
   kernel (naiveCotangentConormalSequence B S hS f).f
 
 /-- The inclusion of `𝒦` into the conormal sheaf, on sections over a chart. -/
-abbrev naiveCotangentKernelι (U : SmallEtale B S hS X.1) :=
+abbrev naiveCotangentKernelι (U : SmallEtale B S hS X.obj) :=
   ((kernel.ι (naiveCotangentConormalSequence B S hS f).f).val.app (op U)).hom
 
 /-- The inclusion of `𝒦` into the conormal sheaf is injective on sections over each chart. -/
-theorem naiveCotangentKernelι_injective (U : SmallEtale B S hS X.1) :
+theorem naiveCotangentKernelι_injective (U : SmallEtale B S hS X.obj) :
     Function.Injective (naiveCotangentKernelι B S hS f U) :=
   Stacks.SheafOfModules.injective_app_kernel_ι _ (op U)
 
 /-- The comparison `σ` of `Stacks.SheafOfModules.sectionsH1Comparison` for `f♯`. -/
-abbrev naiveCotangentSigma (U : SmallEtale B S hS X.1) :=
+abbrev naiveCotangentSigma (U : SmallEtale B S hS X.obj) :=
   Stacks.SheafOfModules.sectionsH1Comparison.{u, u + 1, u, u} _
     (inverseImageStructureSheaf B S hS f) (smallEtaleRingedTopos B S hS X).O
     (structureSharpInverseImage B S hS f) (op U)
@@ -437,7 +431,7 @@ def chartKernelTheta :
             ((chartTopIsTerminal B S hS f d).from U.unop).op
             (chartKernelSection B S hS f d
               (chartEvalTop B S hS f d γ • chartH1Down B S hS f d m)) =
-          γ.1 U • ((chartKernelSlice B S hS f d).val.map
+          γ.val U • ((chartKernelSlice B S hS f d).val.map
             ((chartTopIsTerminal B S hS f d).from U.unop).op
             (chartKernelSection B S hS f d (chartH1Down B S hS f d m)) :
               (chartKernelSlice B S hS f d).val.obj U)
@@ -491,7 +485,7 @@ theorem naiveCotangentKernelι_chartKernelPresheafHom (U : Over d.U)
         (chartKernelTheta B S hS f d) (op U)))
     (h := ((naiveCotangentSigma B S hS f U.left).comp (chartH1Tensor B S hS f d U)).comp
       (chartTensorToLocal B S hS f d U)) (fun s m => ?_) t
-  show naiveCotangentKernelι B S hS f U.left
+  change naiveCotangentKernelι B S hS f U.left
       (ringSheafSection s • ((chartKernelTheta B S hS f d).hom m).eval (op U)) =
     naiveCotangentSigma B S hS f U.left
       (ofSliceSection B S hS f d U s • chartH1Map B S hS f d U (chartH1Down B S hS f d m))
@@ -510,8 +504,8 @@ theorem chartTensorToLocal_injective (U : Over d.U) :
 
 /-! ### Local bijectivity of the comparison -/
 
-variable (hU : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj d.U))
-  (hW : IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V))
+variable (hU : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj d.U))
+  (hW : IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj d.V))
 
 include hU hW in
 /-- **Local injectivity of the comparison**: an element of `𝒪_X(U) ⊗_Γ H` killed by the
@@ -520,7 +514,7 @@ theorem chartTensorVanishingSieve_mem_of_chartKernelPresheafHom (U : Over d.U)
     (t : chartGlobalTensor B S hS f d U)
     (ht : ((chartKernelPresheafHom B S hS f d).app (op U)).hom t = 0) :
     chartTensorVanishingSieve B S hS f d U (chartTensorToLocal B S hS f d U t) ∈
-      (SmallEtale.topology B S hS X.1).over d.U U := by
+      (SmallEtale.topology B S hS X.obj).over d.U U := by
   let t' := chartTensorToLocal B S hS f d U t
   have h1 : naiveCotangentSigma B S hS f U.left (chartH1Tensor B S hS f d U t') = 0 := by
     refine (naiveCotangentKernelι_chartKernelPresheafHom B S hS f d U t).symm.trans ?_
@@ -539,11 +533,11 @@ theorem chartTensorVanishingSieve_mem_of_chartKernelPresheafHom (U : Over d.U)
   refine GrothendieckTopology.superset_covering _ ?_
     (chartTensorVanishingSieve_mem B S hS f d hU hW V _ h2)
   intro W k hk
-  show chartRestrictTensor B S hS f d (k ≫ g) t' = 0
+  change chartRestrictTensor B S hS f d (k ≫ g) t' = 0
   rwa [Point.restrictTensor_comp]
 
 /-- The differential of `NL_{X/Y}` vanishes on the image of `𝒦` in the conormal sheaf. -/
-theorem naiveCotangentKernelι_d (U : SmallEtale B S hS X.1)
+theorem naiveCotangentKernelι_d (U : SmallEtale B S hS X.obj)
     (k : ToType ((naiveCotangentKernel B S hS f).val.obj (op U))) :
     (naiveCotangentConormalSequence B S hS f).f.val.app (op U)
       (naiveCotangentKernelι B S hS f U k) = 0 :=
@@ -558,7 +552,7 @@ theorem chartKernelPresheafHom_imageSieve_mem (U : Over d.U)
         (show ToType (((PresheafOfModules.toPresheaf _).obj
           (underlyingPresheaf.{u + 1, u, u, u} (O := chartSliceRing B S hS f d)
             (chartKernelSlice B S hS f d))).obj (op U)) from k) ∈
-      (SmallEtale.topology B S hS X.1).over d.U U := by
+      (SmallEtale.topology B S hS X.obj).over d.U U := by
   have hS1 := Stacks.SheafOfModules.sectionsH1LiftSieve_mem.{u, u + 1, u, u} _
     (inverseImageStructureSheaf B S hS f) (smallEtaleRingedTopos B S hS X).O
     (structureSharpInverseImage B S hS f) (naiveCotangentKernelι B S hS f U.left k)
@@ -587,7 +581,7 @@ theorem chartKernelPresheafHom_imageSieve_mem (U : Over d.U)
 include hU hW in
 /-- The comparison morphism `chartKernelPresheafHom` is locally injective. -/
 theorem chartKernelPresheafHom_isLocallyInjective :
-    PresheafOfModules.IsLocallyInjective ((SmallEtale.topology B S hS X.1).over d.U)
+    PresheafOfModules.IsLocallyInjective ((SmallEtale.topology B S hS X.obj).over d.U)
       (chartKernelPresheafHom B S hS f d) := by
   constructor
   intro U x y hxy
@@ -617,7 +611,7 @@ theorem chartKernelPresheafHom_isLocallyInjective :
 include hU hW in
 /-- The comparison morphism `chartKernelPresheafHom` is locally surjective. -/
 theorem chartKernelPresheafHom_isLocallySurjective :
-    PresheafOfModules.IsLocallySurjective ((SmallEtale.topology B S hS X.1).over d.U)
+    PresheafOfModules.IsLocallySurjective ((SmallEtale.topology B S hS X.obj).over d.U)
       (chartKernelPresheafHom B S hS f d) := by
   constructor
   intro U k
@@ -630,17 +624,18 @@ universal property of sheafification. -/
 def chartKernelSliceHom :
     (sectionTensorSheafFunctor.{u + 1, u, u, u} (chartSliceRing B S hS f d)).obj
         (chartH1GlobalModule B S hS f d) ⟶ chartKernelSlice B S hS f d :=
-  ((PresheafOfModules.sheafificationAdjunction (𝟙 (chartSliceRingSheaf B S hS f d).obj)).homEquiv
-    _ _).symm (chartKernelPresheafHom B S hS f d)
+  ((PresheafOfModules.sheafificationAdjunction.{u + 1}
+    (𝟙 (chartSliceRingSheaf B S hS f d).obj)).homEquiv _ _).symm (chartKernelPresheafHom B S hS f d)
 
 /-- The unit of sheafification followed by `chartKernelSliceHom` is `chartKernelPresheafHom`. -/
 theorem chartKernelSliceHom_fac :
-    (PresheafOfModules.sheafificationAdjunction (𝟙 (chartSliceRingSheaf B S hS f d).obj)).unit.app
+    (PresheafOfModules.sheafificationAdjunction.{u + 1}
+        (𝟙 (chartSliceRingSheaf B S hS f d).obj)).unit.app
         (sectionTensorPresheaf (O := chartSliceRing B S hS f d) (chartH1GlobalModule B S hS f d)) ≫
       (chartKernelSliceHom B S hS f d).val = chartKernelPresheafHom B S hS f d :=
-  ((PresheafOfModules.sheafificationAdjunction
+  ((PresheafOfModules.sheafificationAdjunction.{u + 1}
     (𝟙 (chartSliceRingSheaf B S hS f d).obj)).homEquiv_unit _ _ _).symm.trans
-    (((PresheafOfModules.sheafificationAdjunction
+    (((PresheafOfModules.sheafificationAdjunction.{u + 1}
       (𝟙 (chartSliceRingSheaf B S hS f d).obj)).homEquiv _ _).apply_symm_apply _)
 
 include hU hW in
@@ -648,17 +643,17 @@ include hU hW in
 theorem isIso_chartKernelSliceHom : IsIso (chartKernelSliceHom B S hS f d) := by
   have := chartKernelPresheafHom_isLocallyInjective B S hS f d hU hW
   have := chartKernelPresheafHom_isLocallySurjective B S hS f d hU hW
-  let η := (PresheafOfModules.sheafificationAdjunction
+  let η := (PresheafOfModules.sheafificationAdjunction.{u + 1}
     (𝟙 (chartSliceRingSheaf B S hS f d).obj)).unit.app
     (sectionTensorPresheaf.{u + 1, u, u, u + 1} (O := chartSliceRing B S hS f d)
       (chartH1GlobalModule B S hS f d))
   have hi : PresheafOfModules.IsLocallyInjective
-      ((SmallEtale.topology B S hS X.1).over d.U) η := by
-    show Presheaf.IsLocallyInjective _ (CategoryTheory.toSheafify _ _)
+      ((SmallEtale.topology B S hS X.obj).over d.U) η := by
+    change Presheaf.IsLocallyInjective _ (CategoryTheory.toSheafify _ _)
     exact Presheaf.isLocallyInjective_toSheafify'.{u + 1, u, u + 2, u + 1, u + 1} _ _
   have hs : PresheafOfModules.IsLocallySurjective
-      ((SmallEtale.topology B S hS X.1).over d.U) η := by
-    show Presheaf.IsLocallySurjective _ (CategoryTheory.toSheafify _ _)
+      ((SmallEtale.topology B S hS X.obj).over d.U) η := by
+    change Presheaf.IsLocallySurjective _ (CategoryTheory.toSheafify _ _)
     exact Presheaf.isLocallySurjective_toSheafify'.{u, u + 1, u + 1, u + 2, u + 1} _ _
   exact @Stacks.SheafOfModules.isIso_of_fac_of_isLocallyBijective _ _ _ _ _ _ _ _ _
     (chartKernelSliceHom B S hS f d) (chartKernelSliceHom_fac B S hS f d) hi hs ‹_› ‹_›
@@ -688,8 +683,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
 
 /-- The chart diagram carried by a chart of `X` with an affine chart diagram over `f`. -/
-def chartDiagramOfHasAffineChartDiagram {W : SmallEtale B S hS X.1}
-    (hW : HasAffineChartDiagram B S hS f W) : ChartDiagram B S hS X.1 Y.1 f.hom where
+def chartDiagramOfHasAffineChartDiagram {W : SmallEtale B S hS X.obj}
+    (hW : HasAffineChartDiagram B S hS f W) : ChartDiagram B S hS X.obj Y.obj f.hom where
   U := W
   V := hW.2.choose
   g := hW.2.choose_spec.choose
@@ -702,18 +697,18 @@ def chartDiagramOfHasAffineChartDiagram {W : SmallEtale B S hS X.1}
 theorem isQuasicoherentOnSite_naiveCotangentKernel :
     (naiveCotangentKernel B S hS f).IsQuasicoherentOnSite := by
   refine Stacks.SheafOfModules.isQuasicoherentOnSite_of_coversTop_hasGlobalPresentation _
-    (I := {W : SmallEtale B S hS X.1 // HasAffineChartDiagram B S hS f W}) (W := Subtype.val)
+    (I := {W : SmallEtale B S hS X.obj // HasAffineChartDiagram B S hS f W}) (W := Subtype.val)
     (fun U => mem_topology_of_hasAffineChartDiagram B S hS f U _
       fun {W} _ hW => ⟨⟨W, hW⟩, ⟨𝟙 W⟩⟩) fun i => ?_
   exact hasGlobalPresentation_chartKernelSlice B S hS f
-    (chartDiagramOfHasAffineChartDiagram B S hS f i.2) i.2.1
-    i.2.2.choose_spec.choose_spec.2
+    (chartDiagramOfHasAffineChartDiagram B S hS f i.property) i.property.1
+    i.property.2.choose_spec.choose_spec.2
 
 /-- The degree `-1` cohomology sheaf of `NL_{X/Y}` is the kernel `𝒦` of its differential. -/
 noncomputable def naiveCotangentComplexHomologyNegOneIso :
     (naiveCotangentComplex B S hS f).homology (-1) ≅ naiveCotangentKernel B S hS f :=
   Stacks.SheafOfModules.presentationNaiveCotangentComplexHomologyNegOneIso.{u, u + 1, u, u}
-    (SmallEtale.topology B S hS X.1) (inverseImageStructureSheaf B S hS f)
+    (SmallEtale.topology B S hS X.obj) (inverseImageStructureSheaf B S hS f)
     (smallEtaleRingedTopos B S hS X).O (structureSharpInverseImage B S hS f)
     (Stacks.Sites.FreeAlgebra.underlyingPresheaf _ (smallEtaleRingedTopos B S hS X).O) (𝟙 _)
 

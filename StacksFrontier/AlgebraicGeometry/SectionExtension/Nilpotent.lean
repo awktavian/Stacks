@@ -69,7 +69,8 @@ once below, to reach the local frames of
 are mentioned in gets them the wrong way round: `Stacks.SheafOfModules.IsInvertible` is declared in
 `StacksFrontier/Algebra/Category/ModuleCat/Sheaf/TensorInvertible.lean`, and
 `AlgebraicGeometry.SheafOfModules.IsInvertible` in
-`StacksFrontier/Topology/Sheaves/Modules/Invertible.lean`.  Neither the path nor the single field name
+`StacksFrontier/Topology/Sheaves/Modules/Invertible.lean`.  Neither the path nor the single field
+name
 distinguishes them; only the namespace does.
 
 Powers of sections are taken through `sectionMulOver` rather than through the monoidal
@@ -113,7 +114,7 @@ theorem eval_eq_zero_of_iSup_eq_top {M : _root_.SheafOfModules.{u} (structureShe
       fun y hy => ?_
     obtain ⟨i, hyi⟩ : ∃ i, y ∈ U i :=
       Opens.mem_iSup.1 (hcov ▸ (Opens.mem_top y : y ∈ (⊤ : Opens X.carrier)))
-    show grpGerm X M.val y ⊤ hy (m.eval (op ⊤)) = grpGerm X M.val y ⊤ hy 0
+    change grpGerm X M.val y ⊤ hy (m.eval (op ⊤)) = grpGerm X M.val y ⊤ hy 0
     rw [map_zero]
     have e1 : grpGerm X M.val y (U i) hyi
         (M.val.map (homOfLE (le_top (a := U i))).op (m.eval (op ⊤)))
@@ -264,13 +265,13 @@ theorem exists_eval_sectionPow'_eq_zero_of_nonvanishingLocus_eq_empty [CompactSp
     (fun x : X => (V x : Set X)) (fun x => (V x).isOpen)
     (fun y _ => Set.mem_iUnion.2 ⟨y, hxV y⟩)
   refine ⟨max 1 (σ.sup N), le_max_left _ _, ?_⟩
-  refine eval_eq_zero_of_iSup_eq_top _ (fun i : (σ : Set X) => V i.1) ?_ ?_
+  refine eval_eq_zero_of_iSup_eq_top _ (fun i : (σ : Set X) => V i.val) ?_ ?_
   · refine le_antisymm le_top (fun y _ => Opens.mem_iSup.2 ?_)
     obtain ⟨x, hxσ, hyx⟩ : ∃ x ∈ σ, y ∈ V x := by
       have h := hσ (Set.mem_univ y)
       simpa using h
     exact ⟨⟨x, hxσ⟩, hyx⟩
-  · exact fun i => hNspec i.1 _ (le_trans (Finset.le_sup i.2) (le_max_right _ _))
+  · exact fun i => hNspec i.val _ (le_trans (Finset.le_sup i.property) (le_max_right _ _))
 
 end AlgebraicGeometry.Scheme.Modules
 

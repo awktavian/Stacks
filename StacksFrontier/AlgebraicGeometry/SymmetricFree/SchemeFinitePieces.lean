@@ -93,7 +93,7 @@ instance finite_setOf_degree_eq {I : Type v} [Finite I] {n : ℕ} :
   refine Finite.of_injective
     (f := fun d : {d : I →₀ ℕ | Finsupp.degree d = n} => fun i : I =>
       (⟨(d : I →₀ ℕ) i, by
-        have hd : Finsupp.degree (d : I →₀ ℕ) = n := d.2
+        have hd : Finsupp.degree (d : I →₀ ℕ) = n := d.property
         have hle : (d : I →₀ ℕ) i ≤ Finsupp.degree (d : I →₀ ℕ) := Finsupp.le_degree i _
         omega⟩ : Fin (n + 1))) ?_
   intro a b hab
@@ -156,10 +156,10 @@ finite module.** This is `Stacks.SymmetricFree.moduleFinite_sections_symmetricFr
 sections written through `Stacks.Coherent.algPiece`, which is the shape
 `Stacks.Coherent.moduleFinite_piece` and its two companions ask for. -/
 theorem moduleFinite_symmetricAlgebraPiece [Finite I] (U : X.affineOpens) (m : ℤ) :
-    Module.Finite Γ(X, U.1)
+    Module.Finite Γ(X, U.val)
       Γ(Stacks.Coherent.algPiece (SheafOfModules.sheafifiedSymmetricAlgebra
-        (Opens.grothendieckTopology ↥X) (SheafOfModules.free (R := X.ringCatSheaf) I)) m, U.1) :=
-  moduleFinite_sections_symmetricFreePiece X I U.1 m
+        (Opens.grothendieckTopology ↥X) (SheafOfModules.free (R := X.ringCatSheaf) I)) m, U.val) :=
+  moduleFinite_sections_symmetricFreePiece X I U.val m
 
 /-- **The finiteness hypothesis on `𝒪_X[x_i : i ∈ I]`, in the shape its consumers take it.**
 This is the hypothesis `hP` of `Stacks.Coherent.moduleFinite_piece` and
@@ -167,9 +167,9 @@ This is the hypothesis `hP` of `Stacks.Coherent.moduleFinite_piece` and
 `Stacks.Coherent.exists_isZero_Hgroup_piece_tensorPowModule_of_epi_over`, discharged for the
 polynomial algebra on a finite set of variables. -/
 theorem forall_moduleFinite_symmetricAlgebraPiece [Finite I] :
-    ∀ (U : X.affineOpens) (m : ℤ), Module.Finite Γ(X, U.1)
+    ∀ (U : X.affineOpens) (m : ℤ), Module.Finite Γ(X, U.val)
       Γ(Stacks.Coherent.algPiece (SheafOfModules.sheafifiedSymmetricAlgebra
-        (Opens.grothendieckTopology ↥X) (SheafOfModules.free (R := X.ringCatSheaf) I)) m, U.1) :=
+        (Opens.grothendieckTopology ↥X) (SheafOfModules.free (R := X.ringCatSheaf) I)) m, U.val) :=
   fun U m => moduleFinite_symmetricAlgebraPiece X I U m
 
 /-- **Every homogeneous piece of `𝒪_X[x_i : i ∈ I]` is quasi-coherent**, in every integer

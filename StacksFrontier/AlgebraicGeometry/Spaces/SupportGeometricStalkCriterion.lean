@@ -25,10 +25,11 @@ the chart restriction, which by Stacks 07TY is the inverse image of the support 
 `|φ|` carries `u` to the image of `x̄`, the resulting criterion no longer mentions the
 neighbourhood, so it holds for every geometric point over the point.
 
-The same comparison discharges the hypothesis of
-`AlgebraicGeometry.Space.supp_restrictToChart_eq_preimage_supportOfSheaf`, which states
-Stacks 07TY for an arbitrary `𝒪_X`-module granted the comparison; for a quasi-coherent module
-the comparison is available and the support equality of Stacks 07TY is unconditional.
+The same comparison supplies the comparison hypothesis of
+`AlgebraicGeometry.Space.supp_restrictToChart_eq_preimage_supportOfSheaf`, the support equality
+for an arbitrary `𝒪_X`-module satisfying the comparison; for a quasi-coherent module, the
+setting of Stacks 07TY, this gives the support equality of Stacks 07TY with no further
+hypothesis.
 
 ## Main results
 
@@ -82,20 +83,22 @@ small étale site of `X`.  Then the support of `φ^* F` as a module on the *sche
 inverse image under `|φ|` of the support of `F`:
 `Supp(φ^* F) = |φ|^{-1}(Supp(F))`.
 
-The comparison `(φ^* F)_u ⊗_{𝒪_{U, u}} 𝒪_{X, x̄} ≅ F_{x̄}` which the general form of the
-statement carries as a hypothesis is Stacks 05VP, available because `F` is quasi-coherent. -/
-@[stacks 07TY "the support equality for a quasi-coherent module"]
+The proof is `AlgebraicGeometry.Space.supp_restrictToChart_eq_preimage_supportOfSheaf` with its
+comparison `(φ^* F)_u ⊗_{𝒪_{U, u}} 𝒪_{X, x̄} ≅ F_{x̄}` supplied by Stacks 05VP,
+`AlgebraicGeometry.Space.isIso_chartStalkTensorComparison`, which holds because `F` is
+quasi-coherent. -/
+@[stacks 07TY "the support of a quasi-coherent module pulled back along an étale chart"]
 theorem supp_restrictToChart_eq_preimage_supportOfSheaf_of_isQuasicoherent
-    (X : AlgebraicSpaces B S hS) (U : SmallEtale B S hS X.1)
-    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite] :
-    SheafOfModules.supp (restrictToChart B S hS X.2 F U) =
-      (fun u => pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj U))
+    (X : AlgebraicSpaces B S hS) (U : SmallEtale B S hS X.obj)
+    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite] :
+    SheafOfModules.supp (restrictToChart B S hS X.property F U) =
+      (fun u => pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj U))
           U.obj.hom
-          ((pointsEquivScheme B S hS ((SmallEtale.toOver B S hS X.1).obj U)).symm u)) ⁻¹'
-        supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F) :=
+          ((pointsEquivScheme B S hS ((SmallEtale.toOver B S hS X.obj).obj U)).symm u)) ⁻¹'
+        supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F) :=
   supp_restrictToChart_eq_preimage_supportOfSheaf B S hS X U F
-    (fun _ V => ⟨let := isIso_chartStalkTensorComparison B S hS X.2 V F
-      asIso (chartStalkTensorComparison B S hS X.2 V F)⟩)
+    (fun _ V => ⟨let := isIso_chartStalkTensorComparison B S hS X.property V F
+      asIso (chartStalkTensorComparison B S hS X.property V F)⟩)
 
 /-! ### The stalk at a geometric point against the support -/
 
@@ -105,17 +108,17 @@ chart point of a small étale neighbourhood lies in the support of the chart res
 This transports `AlgebraicGeometry.Space.nontrivial_chartStalkTensorEtaleLocalRing_iff_mem_supp`
 along the comparison isomorphism of Stacks 05VP. -/
 theorem nontrivial_geometricModuleStalk_iff_mem_supp_restrictToChart
-    (X : AlgebraicSpaces B S hS) {x : GeometricPoint B S hS X.1}
-    (V : SmallEtaleNeighborhood x) (F : Modules.{u, u} B S hS X.1 X.2)
+    (X : AlgebraicSpaces B S hS) {x : GeometricPoint B S hS X.obj}
+    (V : SmallEtaleNeighborhood x) (F : Modules.{u, u} B S hS X.obj X.property)
     [F.IsQuasicoherentOnSite] :
     Nontrivial (geometricModuleStalk B S hS X x F) ↔
-      chartPoint B S hS X.1 V ∈
-        SheafOfModules.supp (restrictToChart B S hS X.2 F V.chart) := by
-  let _ := isIso_chartStalkTensorComparison B S hS X.2 V F
+      chartPoint B S hS X.obj V ∈
+        SheafOfModules.supp (restrictToChart B S hS X.property F V.chart) := by
+  let _ := isIso_chartStalkTensorComparison B S hS X.property V F
   refine Iff.trans ?_
-    (nontrivial_chartStalkTensorEtaleLocalRing_iff_mem_supp B S hS X.1 X.2 V F)
+    (nontrivial_chartStalkTensorEtaleLocalRing_iff_mem_supp B S hS X.obj X.property V F)
   exact (Equiv.ofBijective _ (ConcreteCategory.bijective_of_isIso
-    (chartStalkTensorComparison B S hS X.2 V F))).nontrivial_congr.symm
+    (chartStalkTensorComparison B S hS X.property V F))).nontrivial_congr.symm
 
 /-- **Stacks 07TZ, part (2), first equivalence.** Let `F` be a quasi-coherent `𝒪_X`-module on an
 algebraic space `X` and let `x̄` be a geometric point lying over a point `x` of `X`.  Then
@@ -131,23 +134,23 @@ point in the support of the chart restriction, and that support is the inverse i
 support of `F` by Stacks 07TY; the chart point maps to the image of `x̄`, which is `x`. -/
 @[stacks 07TZ "part (2), first equivalence: the support against the stalk at a geometric point"]
 theorem mem_supportOfSheaf_iff_nontrivial_geometricModuleStalk_of_liesOver
-    (X : AlgebraicSpaces B S hS) (F : Modules.{u, u} B S hS X.1 X.2)
-    [F.IsQuasicoherentOnSite] (x : GeometricPoint B S hS X.1)
-    (pt : points B S hS X.1) (hx : x.LiesOver pt) :
-    pt ∈ supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F) ↔
+    (X : AlgebraicSpaces B S hS) (F : Modules.{u, u} B S hS X.obj X.property)
+    [F.IsQuasicoherentOnSite] (x : GeometricPoint B S hS X.obj)
+    (pt : points B S hS X.obj) (hx : x.LiesOver pt) :
+    pt ∈ supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F) ↔
       Nontrivial (geometricModuleStalk B S hS X x F) := by
-  have := isCofiltered_smallEtaleNeighborhood B S hS X.1 X.2 x
+  have := isCofiltered_smallEtaleNeighborhood B S hS X.obj X.property x
   obtain ⟨V⟩ := (IsCofiltered.nonempty : Nonempty (SmallEtaleNeighborhood x))
-  have hpt : pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj V.chart))
+  have hpt : pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj V.chart))
       V.chart.obj.hom
-      ((pointsEquivScheme B S hS ((SmallEtale.toOver B S hS X.1).obj V.chart)).symm
-        (chartPoint B S hS X.1 V)) = pt := by
-    have hsymm : (pointsEquivScheme B S hS ((SmallEtale.toOver B S hS X.1).obj V.chart)).symm
-        (chartPoint B S hS X.1 V) = (neighborhoodPoint B S hS X.1 V).image :=
+      ((pointsEquivScheme B S hS ((SmallEtale.toOver B S hS X.obj).obj V.chart)).symm
+        (chartPoint B S hS X.obj V)) = pt := by
+    have hsymm : (pointsEquivScheme B S hS ((SmallEtale.toOver B S hS X.obj).obj V.chart)).symm
+        (chartPoint B S hS X.obj V) = (neighborhoodPoint B S hS X.obj V).image :=
       (Equiv.symm_apply_eq _).2
         (chartPoint_ofChartGeometricPoint B S hS X V.chart
-          (neighborhoodPoint B S hS X.1 V))
-    rw [hsymm, neighborhoodPoint_image B S hS X.1 V]
+          (neighborhoodPoint B S hS X.obj V))
+    rw [hsymm, neighborhoodPoint_image B S hS X.obj V]
     exact hx
   rw [nontrivial_geometricModuleStalk_iff_mem_supp_restrictToChart B S hS X V F,
     supp_restrictToChart_eq_preimage_supportOfSheaf_of_isQuasicoherent B S hS X V.chart F]

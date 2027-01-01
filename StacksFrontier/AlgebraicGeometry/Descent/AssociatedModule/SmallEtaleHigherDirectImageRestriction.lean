@@ -52,8 +52,6 @@ open CategoryTheory CategoryTheory.Limits
 
 universe u
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 namespace Stacks.RightDerivedSpelling
 
 variable {A E : Type*} [Category* A] [Category* E] [Abelian A] [Abelian E]

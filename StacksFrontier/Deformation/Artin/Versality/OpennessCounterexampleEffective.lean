@@ -88,7 +88,7 @@ private theorem exists_baseOver_hom_toScheme_map_eq_baseMap {X Y : FormalObject 
 `Φ` of formal objects is, through an approximation functor, compatible with that base map. -/
 private theorem toScheme_map_app_comp_adicThickeningι
     {G : CompleteLocalObjects B S hS p ⥤ FormalObject B S hS p}
-    (r : ∀ (x : CompleteLocalObjects B S hS p) (n : ℕ), (G.obj x).level n ⟶ x.obj.1)
+    (r : ∀ (x : CompleteLocalObjects B S hS p) (n : ℕ), (G.obj x).level n ⟶ x.obj.obj)
     (hb : ∀ x, (G.obj x).base = chosenBase B S hS p x.obj)
     (hι : ∀ x n,
       (BigFppfOver.toScheme B S hS).map
@@ -103,9 +103,9 @@ private theorem toScheme_map_app_comp_adicThickeningι
     (hab : (BigFppfOver.toScheme B S hS).map ab =
       eqToHom (congrArg (fun A : FormalBase S ↦ Spec (.of A.R)) (hb x)).symm ≫ Φ.baseMap ≫
         eqToHom (congrArg (fun A : FormalBase S ↦ Spec (.of A.R)) (hb y)))
-    (hf : p.map f.1.1 = eqToHom (chosenBase_eq B S hS p x.obj) ≫ ab ≫
+    (hf : p.map f.hom.hom = eqToHom (chosenBase_eq B S hS p x.obj) ≫ ab ≫
       eqToHom (chosenBase_eq B S hS p y.obj).symm)
-    (n : ℕ) (hnat : (G.map f).app n ≫ r y n = r x n ≫ f.1.1) :
+    (n : ℕ) (hnat : (G.map f).app n ≫ r y n = r x n ≫ f.hom.hom) :
     (BigFppfOver.toScheme B S hS).map
         (eqToHom ((G.obj x).level_eq n).symm ≫ p.map ((G.map f).app n) ≫
           eqToHom ((G.obj y).level_eq n)) ≫
@@ -173,13 +173,13 @@ public theorem full_of_isApproximationFunctor_of_full [p.Full] [p.Faithful]
       eq_closedPoint_of_adicThickening 0 _
     rw [hz, adicThickeningι_closedPoint, adicThickeningι_closedPoint] at hpt
     exact hpt.symm
-  obtain ⟨fm, hfm⟩ : ∃ fm : x.obj ⟶ y.obj, p.map fm.1 =
+  obtain ⟨fm, hfm⟩ : ∃ fm : x.obj ⟶ y.obj, p.map fm.hom =
       eqToHom (chosenBase_eq B S hS p x.obj) ≫ ab ≫
         eqToHom (chosenBase_eq B S hS p y.obj).symm :=
     ⟨ObjectProperty.homMk (p.preimage _), p.map_preimage _⟩
   have hbm : baseMap B S hS p fm = (BigFppfOver.toScheme B S hS).map ab := by
     change (BigFppfOver.toScheme B S hS).map
-      (eqToHom (chosenBase_eq B S hS p x.obj).symm ≫ p.map fm.1 ≫
+      (eqToHom (chosenBase_eq B S hS p x.obj).symm ≫ p.map fm.hom ≫
         eqToHom (chosenBase_eq B S hS p y.obj)) = _
     rw [hfm]
     simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_trans, eqToHom_refl,
@@ -325,7 +325,7 @@ public theorem isEquivalence_approximationFunctor_artinAxiomsCategory :
       (fun t => ⟨ObjectProperty.homMk t, rfl⟩) (fun s t h => p.map_injective h) ξ hA x rfl⟩
   exact { faithful := faithful_approximationFunctor B _ hS p hp
           full := full_of_isApproximationFunctor_of_full p
-            (approximationFunctorData B _ hS p hp).2
+            (approximationFunctorData B _ hS p hp).property
           essSurj := hess }
 
 end Axiom4

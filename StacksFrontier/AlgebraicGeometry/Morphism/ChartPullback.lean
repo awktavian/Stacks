@@ -81,14 +81,14 @@ public theorem isPullback_relativeMapDomain_inf (U : AffineOpen S) :
     IsPullback
       ((chartPieceIso ψ U).hom ≫
         (relativeProj B).scheme.homOfLE
-          (inf_le_left : ψ.relativeMapDomain ⊓ ((relativeProj B).toBase ⁻¹ᵁ U.1) ≤ _))
-      (mapDomain (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1)).ι
-      ψ.relativeMapDomain.ι ((relativeProj B).chart U.1 U.2) := by
+          (inf_le_left : ψ.relativeMapDomain ⊓ ((relativeProj B).toBase ⁻¹ᵁ U.val) ≤ _))
+      (mapDomain (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val)).ι
+      ψ.relativeMapDomain.ι ((relativeProj B).chart U.val U.property) := by
   refine AlgebraicGeometry.IsOpenImmersion.isPullback _ _ _ _ ?_ ?_
   · rw [Category.assoc, Scheme.homOfLE_ι, chartPieceIso, Iso.trans_hom, Category.assoc,
       Scheme.isoOfEq_hom_ι, Scheme.Hom.isoImage_hom_ι]
   · rw [Scheme.Opens.opensRange_ι, Scheme.Opens.opensRange_ι]
-    exact ψ.chart_preimage_relativeMapDomain U.1 U.2
+    exact ψ.chart_preimage_relativeMapDomain U.val U.property
 
 /-- The composite square over the inclusion of an affine open `U` of the base: the piece of `U(ψ)`
 over `U`, identified with `U(ψ_U)`, is the inverse image of `U` in `U(ψ)`. This is the vertical
@@ -98,13 +98,13 @@ public theorem isPullback_relativeMapHom_comp_toBase (U : AffineOpen S) :
     IsPullback
       ((chartPieceIso ψ U).hom ≫
         (relativeProj B).scheme.homOfLE
-          (inf_le_left : ψ.relativeMapDomain ⊓ ((relativeProj B).toBase ⁻¹ᵁ U.1) ≤ _))
-      (mapHom (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1) ≫
-        projInclusionToOpen A U.1 U.2)
-      (relativeMapHom ψ ≫ (relativeProj A).toBase) U.1.ι := by
-  rw [mapHom_comp_projInclusionToOpen ψ U.1 U.2, relativeMapHom_comp_toBase ψ]
+          (inf_le_left : ψ.relativeMapDomain ⊓ ((relativeProj B).toBase ⁻¹ᵁ U.val) ≤ _))
+      (mapHom (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val) ≫
+        projInclusionToOpen A U.val U.property)
+      (relativeMapHom ψ ≫ (relativeProj A).toBase) U.val.ι := by
+  rw [mapHom_comp_projInclusionToOpen ψ U.val U.property, relativeMapHom_comp_toBase ψ]
   exact (isPullback_relativeMapDomain_inf ψ U).paste_vert
-    ((relativeProj B).chart_isPullback U.1 U.2)
+    ((relativeProj B).chart_isPullback U.val U.property)
 
 /-- **The chart of `Proj_S(A)` over an affine open `U` of the base pulls back along `r_ψ` to the
 absolute morphism of Tag 01MY.** The chart is the inverse image of `U` and `r_ψ` is a morphism
@@ -114,12 +114,12 @@ public theorem isPullback_chart_relativeMapHom (U : AffineOpen S) :
     IsPullback
       ((chartPieceIso ψ U).hom ≫
         (relativeProj B).scheme.homOfLE
-          (inf_le_left : ψ.relativeMapDomain ⊓ ((relativeProj B).toBase ⁻¹ᵁ U.1) ≤ _))
-      (mapHom (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1))
-      (relativeMapHom ψ) ((relativeProj A).chart U.1 U.2) :=
+          (inf_le_left : ψ.relativeMapDomain ⊓ ((relativeProj B).toBase ⁻¹ᵁ U.val) ≤ _))
+      (mapHom (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val))
+      (relativeMapHom ψ) ((relativeProj A).chart U.val U.property) :=
   IsPullback.of_bot (isPullback_relativeMapHom_comp_toBase ψ U)
     ((Category.assoc _ _ _).trans (chartPieceIso_hom_comp_homOfLE_comp_relativeMapHom ψ U))
-    ((relativeProj A).chart_isPullback U.1 U.2)
+    ((relativeProj A).chart_isPullback U.val U.property)
 
 /-- **The affine-local transfer principle for Tag 07ZG's morphism.** A property of morphisms of
 schemes which is Zariski-local at the target holds for `r_ψ` as soon as it holds for every
@@ -127,19 +127,19 @@ absolute morphism `U(ψ_U) ⟶ Proj Γ(U, A)` of Tag 01MY: the ranges of the cha
 cover it, and over each of them `r_ψ` restricts to that absolute morphism. -/
 public theorem of_forall_chart {P : MorphismProperty Scheme.{u}} [IsZariskiLocalAtTarget P]
     (h : ∀ U : AffineOpen S,
-      P (mapHom (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1))) :
+      P (mapHom (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val))) :
     P (relativeMapHom ψ) := by
   refine IsZariskiLocalAtTarget.of_iSup_eq_top
-    (fun U : AffineOpen S => ((relativeProj A).chart U.1 U.2).opensRange)
+    (fun U : AffineOpen S => ((relativeProj A).chart U.val U.property).opensRange)
     (ProjBundleSurjection.iSup_opensRange_chart_eq_top (relativeProj A)) fun U => ?_
   have h₂ := isPullback_chart_relativeMapHom ψ U
-  have h₁ : IsPullback (pullback.fst (relativeMapHom ψ) ((relativeProj A).chart U.1 U.2))
-      (pullback.snd (relativeMapHom ψ) ((relativeProj A).chart U.1 U.2)) (relativeMapHom ψ)
-      ((relativeProj A).chart U.1 U.2) := IsPullback.of_hasPullback _ _
-  have e₁ : Arrow.mk (mapHom (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1)) ≅
-      Arrow.mk (pullback.snd (relativeMapHom ψ) ((relativeProj A).chart U.1 U.2)) :=
+  have h₁ : IsPullback (pullback.fst (relativeMapHom ψ) ((relativeProj A).chart U.val U.property))
+      (pullback.snd (relativeMapHom ψ) ((relativeProj A).chart U.val U.property)) (relativeMapHom ψ)
+      ((relativeProj A).chart U.val U.property) := IsPullback.of_hasPullback _ _
+  have e₁ : Arrow.mk (mapHom (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val)) ≅
+      Arrow.mk (pullback.snd (relativeMapHom ψ) ((relativeProj A).chart U.val U.property)) :=
     Arrow.isoMk (h₂.isoIsPullback _ _ h₁) (Iso.refl _)
-  have e₂ := morphismRestrictOpensRange (relativeMapHom ψ) ((relativeProj A).chart U.1 U.2)
+  have e₂ := morphismRestrictOpensRange (relativeMapHom ψ) ((relativeProj A).chart U.val U.property)
   exact (MorphismProperty.arrow_mk_iso_iff (P := P) (e₁.trans e₂.symm)).mp (h U)
 
 end Stacks.AlgebraicGeometry.Tag07ZGMorphism

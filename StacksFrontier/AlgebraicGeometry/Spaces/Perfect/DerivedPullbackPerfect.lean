@@ -31,6 +31,12 @@ topoi of algebraic spaces and the derived pullback
 * [Stacks Project, Tag 08G5](https://stacks.math.columbia.edu/tag/08G5)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -45,16 +51,16 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : Algeb
 
 /-- The morphism of chart spaces induced by a morphism of the underlying objects of two étale
 charts of different algebraic spaces. -/
-def chartSpaceHom {V : SmallEtale B S hS X.1} {W : SmallEtale B S hS Y.1}
-    (q : V.1.left ⟶ W.1.left) : chartSpace B S hS X V ⟶ chartSpace B S hS Y W :=
+def chartSpaceHom {V : SmallEtale B S hS X.obj} {W : SmallEtale B S hS Y.obj}
+    (q : V.obj.left ⟶ W.obj.left) : chartSpace B S hS X V ⟶ chartSpace B S hS Y W :=
   ObjectProperty.homMk (yoneda.map q)
 
 /-- If a morphism `q` of the underlying objects of étale charts `V` of `X` and `W` of `Y` is
 compatible with `f` and the structure morphisms, then `chartSpaceHom q` followed by the chart
 morphism of `W` equals the chart morphism of `V` followed by `f`. -/
-theorem chartSpaceHom_comp_chartToSpace (f : X ⟶ Y) {V : SmallEtale B S hS X.1}
-    {W : SmallEtale B S hS Y.1} (q : V.1.left ⟶ W.1.left)
-    (hq : yoneda.map q ≫ W.1.hom = V.1.hom ≫ f.hom) :
+theorem chartSpaceHom_comp_chartToSpace (f : X ⟶ Y) {V : SmallEtale B S hS X.obj}
+    {W : SmallEtale B S hS Y.obj} (q : V.obj.left ⟶ W.obj.left)
+    (hq : yoneda.map q ≫ W.obj.hom = V.obj.hom ≫ f.hom) :
     chartSpaceHom q ≫ chartToSpace B S hS Y W = chartToSpace B S hS X V ≫ f :=
   ObjectProperty.hom_ext _ hq
 
@@ -62,23 +68,23 @@ theorem chartSpaceHom_comp_chartToSpace (f : X ⟶ Y) {V : SmallEtale B S hS X.1
 algebraic spaces is a perfect object of `D(𝒪_X)`. -/
 theorem isPerfect_smallEtaleDerivedModulePullback (f : X ⟶ Y)
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)))
-    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.1 Y.2) E) :
-    RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2)
+    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.obj Y.property) E) :
+    RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property)
       ((smallEtaleDerivedModulePullback B S hS f).obj E) := by
   refine isPerfect_of_hasStrictlyPerfectModel_chart _ fun U => ?_
-  let R : Presieve U := fun V _ => ∃ (W : SmallEtale B S hS Y.1) (q : V.1.left ⟶ W.1.left),
-    yoneda.map q ≫ W.1.hom = V.1.hom ≫ f.hom ∧
+  let R : Presieve U := fun V _ => ∃ (W : SmallEtale B S hS Y.obj) (q : V.obj.left ⟶ W.obj.left),
+    yoneda.map q ≫ W.obj.hom = V.obj.hom ≫ f.hom ∧
       HasStrictlyPerfectModel B S hS
         ((smallEtaleDerivedModulePullback B S hS (chartToSpace B S hS Y W)).obj E)
   refine ⟨R, ?_, fun V g ⟨W, q, hq, hW⟩ => ?_⟩
   · rw [SmallEtale.mem_topology_iff_exists_mem_range]
     intro z
-    obtain ⟨A₀, a₀, ha₀S, ha₀E⟩ := Y.2.exists_atlas
-    let W₀ : SmallEtale B S hS Y.1 := ⟨CostructuredArrow.mk a₀, ha₀E⟩
+    obtain ⟨A₀, a₀, ha₀S, ha₀E⟩ := Y.property.exists_atlas
+    let W₀ : SmallEtale B S hS Y.obj := ⟨CostructuredArrow.mk a₀, ha₀E⟩
     obtain ⟨V₁, π₁, q₁, hq₁, z₁, hz₁⟩ := exists_chart_over B S hS f U W₀ ha₀S z
     obtain ⟨R₀, hR₀, hR₀mod⟩ := exists_hasStrictlyPerfectModel_chart_of_isPerfect E hE W₀
     obtain ⟨W', m, ⟨W'', m', m'', hm'', rfl⟩, w, hw⟩ :=
-      (SmallEtale.mem_topology_iff_exists_mem_range B S hS Y.1 _).1 hR₀
+      (SmallEtale.mem_topology_iff_exists_mem_range B S hS Y.obj _).1 hR₀
         (((BigFppfOver.toScheme B S hS).map q₁) z₁)
     obtain ⟨T', π, p', hp', -, w', hw'₁, -⟩ :=
       exists_chart_pullback B S hS f V₁ q₁ hq₁ (m' ≫ m'') z₁ w hw.symm
@@ -95,7 +101,7 @@ theorem isPerfect_smallEtaleDerivedModulePullback (f : X ⟶ Y)
 /-- The structure sheaf of an algebraic space, placed in degree zero, is a perfect object of
 `D(𝒪_X)`. -/
 theorem isPerfect_unit (X : AlgebraicSpaces B S hS) :
-    RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2)
+    RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property)
       ((DerivedCategory.singleFunctor
         (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) 0).obj
         (SheafOfModules.unit _)) := by
@@ -106,7 +112,7 @@ theorem isPerfect_unit (X : AlgebraicSpaces B S hS) :
       intro W f _
       exact ⟨W, 𝟙 W, f, trivial, Category.id_comp f⟩
     rw [this]
-    exact (SmallEtale.topology B S hS X.1).top_mem U
+    exact (SmallEtale.topology B S hS X.obj).top_mem U
   · let Y := chartSpace B S hS X V
     refine ⟨(HomologicalComplex.single _ (ComplexShape.up ℤ) 0).obj
         (SheafOfModules.unit (ringedToposStructureRingSheaf B S hS Y)), fun j => ?_,

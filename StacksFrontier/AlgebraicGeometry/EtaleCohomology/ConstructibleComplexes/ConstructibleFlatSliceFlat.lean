@@ -46,7 +46,7 @@ Conservativity on the slice is Mathlib's
 `CategoryTheory.ObjectProperty.IsConservativeFamilyOfPoints.over`, whose smallness hypothesis the
 family here satisfies: it is indexed by the points of the underlying space of `X`, a `Type u`.
 Its three sheafification hypotheses are stated for presheaves of *sets* at the universe
-`max (u + 1) w r` of the comparison, and are discharged from essential smallness of the small
+`max (u + 1) w` of the lifted points, and are discharged from essential smallness of the small
 étale site and of its slices, by `CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_type`
 and `Stacks.Sites.SheafSection.hasSheafify_type_of_essentiallySmall`; the same manoeuvre as in
 `AlgebraicGeometry.isConservativeFamilyOfPoints_uliftGeometricSitePoint`, which supplies the
@@ -103,28 +103,29 @@ attribute [local instance] SheafOfModules.hasSheafify_commRingCat
 conservative family of points of that slice.**
 
 `AlgebraicGeometry.isConservativeFamilyOfPoints_uliftGeometricSitePoint` is the family on the
-small étale site itself, at the universe `max (u + 1) w r` containing the site, the coefficient
-ring and the module sections; it is indexed by the points of the underlying space of `X`, hence
-small, so Mathlib's `CategoryTheory.ObjectProperty.IsConservativeFamilyOfPoints.over` lifts it to
-the slice over any object. -/
+small étale site itself, at any universe `max (u + 1) w` containing the site (the users take `w`
+large enough for the coefficient ring and the module sections); it is indexed by the points of
+the underlying space of `X`, hence small, so Mathlib's
+`CategoryTheory.ObjectProperty.IsConservativeFamilyOfPoints.over` lifts it to the slice over any
+object. -/
 @[sga "4 IV 6.7.4" "special case"]
 public theorem isConservativeFamilyOfPoints_uliftGeometricSitePointOver
     (V : SmallEtale B X.obj X.property) :
     ObjectProperty.IsConservativeFamilyOfPoints
       (ObjectProperty.ofObj (fun (ψ : Σ (Φ :
           (ObjectProperty.ofObj (fun x : ↥X.obj =>
-            (geometricSitePoint B X (.ofPoint X.obj x)).ulift.{max (u + 1) w r})).FullSubcategory),
+            (geometricSitePoint B X (.ofPoint X.obj x)).ulift.{max (u + 1) w})).FullSubcategory),
           Φ.obj.fiber.obj V) => ψ.1.obj.over ψ.2)) := by
   have h₁ : (SmallEtale.topology B X.obj X.property).WEqualsLocallyBijective
-      (Type (max (u + 1) w r)) :=
+      (Type (max (u + 1) w)) :=
     GrothendieckTopology.wEqualsLocallyBijective_type _
-  have h₂ : HasSheafify (SmallEtale.topology B X.obj X.property) (Type (max (u + 1) w r)) :=
+  have h₂ : HasSheafify (SmallEtale.topology B X.obj X.property) (Type (max (u + 1) w)) :=
     Stacks.Sites.SheafSection.hasSheafify_type_of_essentiallySmall _
   have h₃ : HasSheafify ((SmallEtale.topology B X.obj X.property).over V)
-      (Type (max (u + 1) w r)) :=
+      (Type (max (u + 1) w)) :=
     Stacks.Sites.SheafSection.hasSheafify_type_of_essentiallySmall _
   exact ObjectProperty.IsConservativeFamilyOfPoints.over
-    (isConservativeFamilyOfPoints_uliftGeometricSitePoint.{u, w, r} B X) V
+    (isConservativeFamilyOfPoints_uliftGeometricSitePoint.{u, w} B X) V
 
 /-! ### The stalk on a slice is the étale stalk -/
 
@@ -226,7 +227,7 @@ public theorem isFlat_over_moduleSheafOverConstantCoefficients_of_forall_flat
     (fun (ψ : Σ (Φ : (ObjectProperty.ofObj (fun y : ↥X.obj =>
         (geometricSitePoint B X (.ofPoint X.obj y)).ulift.{max (u + 1) w r})).FullSubcategory),
         Φ.obj.fiber.obj V) => ψ.1.obj.over ψ.2)
-    (isConservativeFamilyOfPoints_uliftGeometricSitePointOver.{u, w, r} B X V) (fun ψ => ?_)
+    (isConservativeFamilyOfPoints_uliftGeometricSitePointOver.{u, max w r} B X V) (fun ψ => ?_)
   obtain ⟨⟨Φ, hΦ⟩, y⟩ := ψ
   obtain ⟨z, hz⟩ := (ObjectProperty.ofObj_iff _ Φ).1 hΦ
   subst hz

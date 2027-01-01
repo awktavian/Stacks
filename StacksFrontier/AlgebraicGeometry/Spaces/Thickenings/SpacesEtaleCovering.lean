@@ -79,7 +79,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 namespace IsThickening
 
-variable {X : AlgebraicSpaces B S hS} {G : Subfunctor X.1}
+variable {X : AlgebraicSpaces B S hS} {G : Subfunctor X.obj}
 
 /-- The closed subspace underlying a thickening `G ⊂ X`, read as an algebraic space over `S`:
 the subfunctor `G`, which is an algebraic space by the definition of a closed subspace. -/
@@ -97,11 +97,11 @@ of an object `V` of the spaces-étale site of `X` is a bijection on points: it i
 of the inclusion, which is injective because it is a monomorphism and surjective by the
 definition of a thickening. -/
 theorem bijective_pointsMap_spacesBaseChange_projection_of_isThickening
-    {X : AlgebraicSpaces B S hS} {G : Subfunctor X.1} (hG : IsThickening B S hS X G)
+    {X : AlgebraicSpaces B S hS} {G : Subfunctor X.obj} (hG : IsThickening B S hS X G)
     (V : SpacesEtale B S hS X) :
     Function.Bijective (pointsMap B S hS
       ((SpacesEtale.toSpaces B S hS (IsThickening.space B S hS hG)).obj
-        ((spacesBaseChange B S hS (IsThickening.inclusion B S hS hG)).functor.obj V)).1
+        ((spacesBaseChange B S hS (IsThickening.inclusion B S hS hG)).functor.obj V)).obj
       ((spacesBaseChange B S hS (IsThickening.inclusion B S hS hG)).projection.app V).hom) := by
   have hsq := (spacesBaseChange B S hS (IsThickening.inclusion B S hS hG)).isPullback V
   refine ⟨?_, isSurjective_of_isPullback B S hS hsq.flip hG.2⟩
@@ -119,7 +119,7 @@ sieve of an object `U` is covering exactly when the sieve it generates on the ba
 `U` is covering. -/
 @[stacks 05ZL "identification of the covering sieves of the two spaces-étale sites"]
 theorem mem_spacesEtaleTopology_iff_functorPushforward_of_isThickening
-    {X : AlgebraicSpaces B S hS} {G : Subfunctor X.1} (hG : IsThickening B S hS X G)
+    {X : AlgebraicSpaces B S hS} {G : Subfunctor X.obj} (hG : IsThickening B S hS X G)
     (U : SpacesEtale B S hS X) (R : Sieve U) :
     R ∈ SpacesEtale.topology B S hS X U ↔
       R.functorPushforward

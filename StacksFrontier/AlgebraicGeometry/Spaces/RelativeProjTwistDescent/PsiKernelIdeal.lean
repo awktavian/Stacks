@@ -53,7 +53,7 @@ variable (s : RelativeProjSituation.{u, u})
   (hrep : yoneda.relativelyRepresentable (pointHom (X := s.space) Px.toSpace).hom)
 
 /-- The chart `O ⟶ V ×_X U ⟶ V` of `X` cut out by an open `O` of the scheme of `V ×_X U`. -/
-abbrev atlasOpenChartHom (V : SmallEtale s.site s.base s.containsBase s.space.1)
+abbrev atlasOpenChartHom (V : SmallEtale s.site s.base s.containsBase s.space.obj)
     (O : (chartScheme ((smallBaseChange s.site s.base s.containsBase
       (pointHom (X := s.space) Px.toSpace) hrep).obj V)).Opens) :
     (smallEtalePostcomp s.site s.base s.containsBase (pointHom (X := s.space) Px.toSpace) hf).obj
@@ -69,20 +69,20 @@ abbrev atlasOpenChartHom (V : SmallEtale s.site s.base s.containsBase s.space.1)
 
 /-- The projection `V ×_X U ⟶ U` on schemes, as the morphism of étale charts of `U` to the
 identity chart. -/
-abbrev atlasChartToId (V : SmallEtale s.site s.base s.containsBase s.space.1) :
+abbrev atlasChartToId (V : SmallEtale s.site s.base s.containsBase s.space.obj) :
     (smallBaseChange s.site s.base s.containsBase (pointHom (X := s.space) Px.toSpace) hrep).obj V ⟶
       idEtaleChart s.site s.base s.containsBase Px.U :=
   (isTerminalIdEtaleChart s.site s.base s.containsBase Px.U).from _
 
 /-- The morphism of schemes underlying the chart `O ⟶ V ×_X U ⟶ V` is the inclusion of `O`
 followed by the projection `V ×_X U ⟶ V`. -/
-theorem toScheme_map_atlasOpenChartHom (V : SmallEtale s.site s.base s.containsBase s.space.1)
+theorem toScheme_map_atlasOpenChartHom (V : SmallEtale s.site s.base s.containsBase s.space.obj)
     (O : (chartScheme ((smallBaseChange s.site s.base s.containsBase
       (pointHom (X := s.space) Px.toSpace) hrep).obj V)).Opens) :
     (BigFppfOver.toScheme s.site s.base s.containsBase).map
-      ((SmallEtale.toOver s.site s.base s.containsBase s.space.1).map
+      ((SmallEtale.toOver s.site s.base s.containsBase s.space.obj).map
         (atlasOpenChartHom s Px hf hrep V O)) =
-      O.ι ≫ (BigFppfOver.toScheme s.site s.base s.containsBase).map (hrep.snd V.1.hom) := by
+      O.ι ≫ (BigFppfOver.toScheme s.site s.base s.containsBase).map (hrep.snd V.obj.hom) := by
   rw [Functor.map_comp, Functor.map_comp]
   congr 1
   exact toScheme_map_toOver_map_openChartInclusion s.site s.base s.containsBase
@@ -91,22 +91,22 @@ theorem toScheme_map_atlasOpenChartHom (V : SmallEtale s.site s.base s.containsB
 /-- Every point of the scheme of an étale chart `V` of `X` lies in the image of a chart
 `O ⟶ V ×_X U ⟶ V` cut out by an affine open `O` of `V ×_X U` lying over an affine open of `U`. -/
 theorem exists_mem_range_atlasOpenChartHom
-    (V : SmallEtale s.site s.base s.containsBase s.space.1) (y : chartScheme V) :
+    (V : SmallEtale s.site s.base s.containsBase s.space.obj) (y : chartScheme V) :
     ∃ (W : (chartScheme (idEtaleChart s.site s.base s.containsBase Px.U)).affineOpens)
       (O : (chartScheme ((smallBaseChange s.site s.base s.containsBase
         (pointHom (X := s.space) Px.toSpace) hrep).obj V)).affineOpens),
-      O.1 ≤ chartSchemeMap (atlasChartToId s Px hrep V) ⁻¹ᵁ W.1 ∧
+      O.val ≤ chartSchemeMap (atlasChartToId s Px hrep V) ⁻¹ᵁ W.val ∧
         y ∈ Set.range ((BigFppfOver.toScheme s.site s.base s.containsBase).map
-          ((SmallEtale.toOver s.site s.base s.containsBase s.space.1).map
-            (atlasOpenChartHom s Px hf hrep V O.1))) := by
+          ((SmallEtale.toOver s.site s.base s.containsBase s.space.obj).map
+            (atlasOpenChartHom s Px hf hrep V O.val))) := by
   have hs : Surjective ((BigFppfOver.toScheme s.site s.base s.containsBase).map
-      (hrep.snd V.1.hom)) := Px.surjective.property_snd V.1.hom
+      (hrep.snd V.obj.hom)) := Px.surjective.property_snd V.obj.hom
   obtain ⟨z, rfl⟩ := hs.surj y
   obtain ⟨W, hW⟩ := TopologicalSpace.Opens.mem_iSup.mp
     ((iSup_affineOpens_eq_top (chartScheme (idEtaleChart s.site s.base s.containsBase Px.U))).ge
       (show (chartSchemeMap (atlasChartToId s Px hrep V)) z ∈ ⊤ from trivial))
   obtain ⟨O, hO, hzO, hOW⟩ := exists_isAffineOpen_mem_and_subset
-    (show z ∈ chartSchemeMap (atlasChartToId s Px hrep V) ⁻¹ᵁ W.1 from hW)
+    (show z ∈ chartSchemeMap (atlasChartToId s Px hrep V) ⁻¹ᵁ W.val from hW)
   obtain ⟨z', hz'⟩ := (Scheme.Opens.range_ι O).ge hzO
   refine ⟨W, ⟨O, show O ∈ _ from hO⟩, hOW, z', ?_⟩
   rw [toScheme_map_atlasOpenChartHom s Px hf hrep V O]
@@ -117,27 +117,27 @@ atlas**: a sieve on an étale chart `V` of `X` which contains the charts `O ⟶ 
 by the affine opens `O` of the scheme of `V ×_X U` lying over an affine open of `U` is a covering
 sieve. -/
 theorem mem_topology_of_atlasAffineCharts
-    (V : SmallEtale s.site s.base s.containsBase s.space.1) (R : Sieve V)
+    (V : SmallEtale s.site s.base s.containsBase s.space.obj) (R : Sieve V)
     (hR : ∀ (W : (chartScheme (idEtaleChart s.site s.base s.containsBase Px.U)).affineOpens)
       (O : (chartScheme ((smallBaseChange s.site s.base s.containsBase
         (pointHom (X := s.space) Px.toSpace) hrep).obj V)).affineOpens),
-      O.1 ≤ chartSchemeMap (atlasChartToId s Px hrep V) ⁻¹ᵁ W.1 →
-        R.arrows (atlasOpenChartHom s Px hf hrep V O.1)) :
-    R ∈ SmallEtale.topology s.site s.base s.containsBase s.space.1 V := by
-  refine (SmallEtale.topology s.site s.base s.containsBase s.space.1).superset_covering ?_
-    (SmallEtale.ofArrows_mem_topology s.site s.base s.containsBase s.space.1
+      O.val ≤ chartSchemeMap (atlasChartToId s Px hrep V) ⁻¹ᵁ W.val →
+        R.arrows (atlasOpenChartHom s Px hf hrep V O.val)) :
+    R ∈ SmallEtale.topology s.site s.base s.containsBase s.space.obj V := by
+  refine (SmallEtale.topology s.site s.base s.containsBase s.space.obj).superset_covering ?_
+    (SmallEtale.ofArrows_mem_topology s.site s.base s.containsBase s.space.obj
       (fun k : Σ W : (chartScheme (idEtaleChart s.site s.base s.containsBase Px.U)).affineOpens,
           {O : (chartScheme ((smallBaseChange s.site s.base s.containsBase
             (pointHom (X := s.space) Px.toSpace) hrep).obj V)).affineOpens //
-              O.1 ≤ chartSchemeMap (atlasChartToId s Px hrep V) ⁻¹ᵁ W.1} =>
+              O.val ≤ chartSchemeMap (atlasChartToId s Px hrep V) ⁻¹ᵁ W.val} =>
         (smallEtalePostcomp s.site s.base s.containsBase
           (pointHom (X := s.space) Px.toSpace) hf).obj
           (openChart s.site s.base s.containsBase (yoneda.obj Px.U)
             ((smallBaseChange s.site s.base s.containsBase
-              (pointHom (X := s.space) Px.toSpace) hrep).obj V) k.2.1.1))
-      (fun k => atlasOpenChartHom s Px hf hrep V k.2.1.1) ?_)
+              (pointHom (X := s.space) Px.toSpace) hrep).obj V) k.2.val.val))
+      (fun k => atlasOpenChartHom s Px hf hrep V k.2.val.val) ?_)
   · rintro V' g ⟨_, h, _, ⟨k⟩, rfl⟩
-    exact R.downward_closed (hR k.1 k.2.1 k.2.2) h
+    exact R.downward_closed (hR k.1 k.2.val k.2.property) h
   rw [Scheme.ofArrows_mem_etalePrecoverage_iff]
   refine ⟨fun y => ?_, fun k => etale_toScheme_toOver_map s.site s.base s.containsBase _ _⟩
   obtain ⟨W, O, hOW, hy⟩ := exists_mem_range_atlasOpenChartHom s Px hf hrep V y
@@ -165,58 +165,58 @@ theorem psiKernelPiece_mul_mem_right_atlasOpenChart
     (hπ : IsQuasiCompact s.site s.base s.containsBase s.π.hom)
     (hf : IsEtale s.site s.base s.containsBase (pointHom (X := s.space) Px.toSpace).hom)
     (hrep : yoneda.relativelyRepresentable (pointHom (X := s.space) Px.toSpace).hom)
-    (V : SmallEtale s.site s.base s.containsBase s.space.1)
+    (V : SmallEtale s.site s.base s.containsBase s.space.obj)
     (W : (chartScheme (idEtaleChart s.site s.base s.containsBase Px.U)).affineOpens)
     (O : (chartScheme ((smallBaseChange s.site s.base s.containsBase
       (pointHom (X := s.space) Px.toSpace) hrep).obj V)).affineOpens)
-    (hOW : O.1 ≤ chartSchemeMap (atlasChartToId s Px hrep V) ⁻¹ᵁ W.1) (p q : ℤ)
+    (hOW : O.val ≤ chartSchemeMap (atlasChartToId s Px hrep V) ⁻¹ᵁ W.val) (p q : ℤ)
     {x : (s.algebra.piece p).val.obj (op ((smallEtalePostcomp s.site s.base s.containsBase
       (pointHom (X := s.space) Px.toSpace) hf).obj
         (openChart s.site s.base s.containsBase (yoneda.obj Px.U)
           ((smallBaseChange s.site s.base s.containsBase
-            (pointHom (X := s.space) Px.toSpace) hrep).obj V) O.1)))}
+            (pointHom (X := s.space) Px.toSpace) hrep).obj V) O.val)))}
     (hx : x ∈ (psiKernelPiece s Px i ψ p).obj (op ((smallEtalePostcomp s.site s.base
       s.containsBase (pointHom (X := s.space) Px.toSpace) hf).obj
         (openChart s.site s.base s.containsBase (yoneda.obj Px.U)
           ((smallBaseChange s.site s.base s.containsBase
-            (pointHom (X := s.space) Px.toSpace) hrep).obj V) O.1))))
+            (pointHom (X := s.space) Px.toSpace) hrep).obj V) O.val))))
     (b : (s.algebra.piece q).val.obj (op ((smallEtalePostcomp s.site s.base s.containsBase
       (pointHom (X := s.space) Px.toSpace) hf).obj
         (openChart s.site s.base s.containsBase (yoneda.obj Px.U)
           ((smallBaseChange s.site s.base s.containsBase
-            (pointHom (X := s.space) Px.toSpace) hrep).obj V) O.1)))) :
+            (pointHom (X := s.space) Px.toSpace) hrep).obj V) O.val)))) :
     (s.algebra.mul p q).app _ x b ∈ (psiKernelPiece s Px i ψ (p + q)).obj (op
       ((smallEtalePostcomp s.site s.base s.containsBase (pointHom (X := s.space) Px.toSpace)
         hf).obj (openChart s.site s.base s.containsBase (yoneda.obj Px.U)
           ((smallBaseChange s.site s.base s.containsBase
-            (pointHom (X := s.space) Px.toSpace) hrep).obj V) O.1))) := by
+            (pointHom (X := s.space) Px.toSpace) hrep).obj V) O.val))) := by
   have := RelativeProjSituation.quasiCompact_relativeProj_toBase hπ Px.U Px.toSpace
-  have hC : IsAffine (chartScheme (s.etalePointChart Px.toSpace hf W.1)) :=
-    RelativeProjSituation.isAffine_etalePointChart s Px.toSpace hf W.2
+  have hC : IsAffine (chartScheme (s.etalePointChart Px.toSpace hf W.val)) :=
+    RelativeProjSituation.isAffine_etalePointChart s Px.toSpace hf W.property
   have hO : IsAffine (chartScheme ((smallEtalePostcomp s.site s.base s.containsBase
       (pointHom (X := s.space) Px.toSpace) hf).obj
         (openChart s.site s.base s.containsBase (yoneda.obj Px.U)
           ((smallBaseChange s.site s.base s.containsBase
-            (pointHom (X := s.space) Px.toSpace) hrep).obj V) O.1))) := O.2
+            (pointHom (X := s.space) Px.toSpace) hrep).obj V) O.val))) := O.property
   have toC : (smallEtalePostcomp s.site s.base s.containsBase
       (pointHom (X := s.space) Px.toSpace) hf).obj
         (openChart s.site s.base s.containsBase (yoneda.obj Px.U)
           ((smallBaseChange s.site s.base s.containsBase
-            (pointHom (X := s.space) Px.toSpace) hrep).obj V) O.1) ⟶
-      s.etalePointChart Px.toSpace hf W.1 :=
+            (pointHom (X := s.space) Px.toSpace) hrep).obj V) O.val) ⟶
+      s.etalePointChart Px.toSpace hf W.val :=
     (smallEtalePostcomp s.site s.base s.containsBase (pointHom (X := s.space) Px.toSpace) hf).map
       (openChartHomOfLE s.site s.base s.containsBase (yoneda.obj Px.U) _ hOW ≫
         openChartRestrict s.site s.base s.containsBase (yoneda.obj Px.U)
-          (atlasChartToId s Px hrep V) W.1 ≫
-        eqToHom (selfOpensFunctor_obj s.site s.base s.containsBase Px.U W.1).symm)
+          (atlasChartToId s Px hrep V) W.val ≫
+        eqToHom (selfOpensFunctor_obj s.site s.base s.containsBase Px.U W.val).symm)
   refine Submodule.span_le.2 ?_ (bilinear_mem_span_image (s.algebra.mul p q)
     (psiKernelPiece s Px i ψ p)
-    (isCartesianOnAffineCharts_of_isQuasicoherentOnSite s.site s.base s.containsBase s.space.1
-      s.space.2 _ (isQuasicoherentOnSite_psiKernelPiece s Px i ψ hπ hi p))
-    (isCartesianOnAffineCharts_of_isQuasicoherentOnSite s.site s.base s.containsBase s.space.1
-      s.space.2 _ (s.isQuasicoherent q)) hC hO toC
-    ((psiKernelPiece s Px i ψ (p + q)).obj (op (s.etalePointChart Px.toSpace hf W.1)))
-    (fun y hy z => psiKernelPiece_mul_mem_right_chart s Px i ψ hψ hi hf hrep W.1 p q hy z) hx b)
+    (isCartesianOnAffineCharts_of_isQuasicoherentOnSite s.site s.base s.containsBase s.space.obj
+      s.space.property _ (isQuasicoherentOnSite_psiKernelPiece s Px i ψ hπ hi p))
+    (isCartesianOnAffineCharts_of_isQuasicoherentOnSite s.site s.base s.containsBase s.space.obj
+      s.space.property _ (s.isQuasicoherent q)) hC hO toC
+    ((psiKernelPiece s Px i ψ (p + q)).obj (op (s.etalePointChart Px.toSpace hf W.val)))
+    (fun y hy z => psiKernelPiece_mul_mem_right_chart s Px i ψ hψ hi hf hrep W.val p q hy z) hx b)
   rintro _ ⟨y, hy, rfl⟩
   exact (psiKernelPiece s Px i ψ (p + q)).map toC.op hy
 
@@ -228,7 +228,7 @@ where it holds by `…psiKernelPiece_mul_mem_right_atlasOpenChart`. -/
 theorem psiKernelPiece_mul_mem_right
     (hi : IsClosedImmersion s.site s.base s.containsBase i.hom)
     (hπ : IsQuasiCompact s.site s.base s.containsBase s.π.hom) (p q : ℤ)
-    (V : (SmallEtale s.site s.base s.containsBase s.space.1)ᵒᵖ)
+    (V : (SmallEtale s.site s.base s.containsBase s.space.obj)ᵒᵖ)
     {x : (s.algebra.piece p).val.obj V} (hx : x ∈ (psiKernelPiece s Px i ψ p).obj V)
     (b : (s.algebra.piece q).val.obj V) :
     (s.algebra.mul p q).app V x b ∈ (psiKernelPiece s Px i ψ (p + q)).obj V := by
@@ -239,10 +239,10 @@ theorem psiKernelPiece_mul_mem_right
   refine (psiKernelPiece s Px i ψ (p + q)).isSheaf _
     (mem_topology_of_atlasAffineCharts s Px hf hrep V.unop _ fun W O hOW => ?_)
   have h := psiKernelPiece_mul_mem_right_atlasOpenChart s Px i ψ hψ hi hπ hf hrep V.unop W O hOW
-    p q (x := (s.algebra.piece p).val.map (atlasOpenChartHom s Px hf hrep V.unop O.1).op x)
-    ((psiKernelPiece s Px i ψ p).map (atlasOpenChartHom s Px hf hrep V.unop O.1).op hx)
-    ((s.algebra.piece q).val.map (atlasOpenChartHom s Px hf hrep V.unop O.1).op b)
-  change (s.algebra.piece (p + q)).val.map (atlasOpenChartHom s Px hf hrep V.unop O.1).op
+    p q (x := (s.algebra.piece p).val.map (atlasOpenChartHom s Px hf hrep V.unop O.val).op x)
+    ((psiKernelPiece s Px i ψ p).map (atlasOpenChartHom s Px hf hrep V.unop O.val).op hx)
+    ((s.algebra.piece q).val.map (atlasOpenChartHom s Px hf hrep V.unop O.val).op b)
+  change (s.algebra.piece (p + q)).val.map (atlasOpenChartHom s Px hf hrep V.unop O.val).op
     ((s.algebra.mul p q).app V x b) ∈ _
   rw [(s.algebra.mul p q).naturality]
   exact h
@@ -250,7 +250,7 @@ theorem psiKernelPiece_mul_mem_right
 /-- Membership in a family of submodules indexed by the degree is transported along an equality
 of degrees and a heterogeneous equality of sections. -/
 private theorem mem_of_heq (P : ∀ n : ℤ, (s.algebra.piece n).Submodule) {n m : ℤ} (h : n = m)
-    (X : (SmallEtale s.site s.base s.containsBase s.space.1)ᵒᵖ)
+    (X : (SmallEtale s.site s.base s.containsBase s.space.obj)ᵒᵖ)
     {a : (s.algebra.piece n).val.obj X} {b : (s.algebra.piece m).val.obj X} (hab : HEq a b)
     (ha : a ∈ (P n).obj X) : b ∈ (P m).obj X := by
   subst h
@@ -262,7 +262,7 @@ include hψ in
 theorem psiKernelPiece_mul_mem_left
     (hi : IsClosedImmersion s.site s.base s.containsBase i.hom)
     (hπ : IsQuasiCompact s.site s.base s.containsBase s.π.hom) (p q : ℤ)
-    (V : (SmallEtale s.site s.base s.containsBase s.space.1)ᵒᵖ)
+    (V : (SmallEtale s.site s.base s.containsBase s.space.obj)ᵒᵖ)
     (a : (s.algebra.piece p).val.obj V) {x : (s.algebra.piece q).val.obj V}
     (hx : x ∈ (psiKernelPiece s Px i ψ q).obj V) :
     (s.algebra.mul p q).app V a x ∈ (psiKernelPiece s Px i ψ (p + q)).obj V :=

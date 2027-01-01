@@ -41,6 +41,10 @@ the right, is the hypothesis through which Descent, Lemma 071N is assembled
 * [Stacks Project, Tag 01F4](https://stacks.math.columbia.edu/tag/01F4)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite

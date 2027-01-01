@@ -171,7 +171,7 @@ theorem coe_support_idealSheafDataOfHom_evalGlobalHom [Stacks.Ample.IsInvertible
     ((idealSheafDataOfHom (dual M) (evalGlobalHom M s)).support : Set X) =
       (Stacks.Ample.nonvanishingLocus M s)ᶜ := by
   obtain ⟨V, hV, htriv⟩ := Stacks.SheafRankOne.exists_cover_trivialization_of_isInvertible
-    (X := X.toRingedSpace) X.ringCatSheaf.2 M
+    (X := X.toRingedSpace) X.ringCatSheaf.property M
   ext x
   rw [Set.mem_compl_iff, ← not_iff_not, not_not, SetLike.mem_coe,
     notMem_support_idealSheafDataOfHom_iff]

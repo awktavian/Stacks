@@ -322,34 +322,44 @@ theorem smallModelPostcomp_H₁_apply (V : (SmallModel.{u} (SpacesEtale B S hS Y
 
 /-- Postcomposition on the small models is continuous, for the topology of the model of `X` read
 on its ringed topos. -/
-instance isContinuous_smallModelPostcomp_ringedTopos_left :
+theorem isContinuous_smallModelPostcomp_ringedTopos_left :
     @Functor.IsContinuous _ (spacesEtaleModelRingedTopos B S hS X).category _ _
       (smallModelPostcomp B S hS j hj) (spacesEtaleModelRingedTopos B S hS X).J
       (smallModelTopology B S hS Y) :=
   isContinuous_smallModelPostcomp B S hS j hj
 
+attribute [local instance] AlgebraicGeometry.Space.isContinuous_smallModelPostcomp_ringedTopos_left
+
 /-- Postcomposition on the small models is continuous, for the topology of the model of `X` read
 on its ringed topos (with the category structure of the small model). -/
-instance isContinuous_smallModelPostcomp_ringedTopos_topology :
+theorem isContinuous_smallModelPostcomp_ringedTopos_topology :
     (smallModelPostcomp B S hS j hj).IsContinuous (spacesEtaleModelRingedTopos B S hS X).J
       (smallModelTopology B S hS Y) :=
   isContinuous_smallModelPostcomp B S hS j hj
 
+attribute [local instance]
+  AlgebraicGeometry.Space.isContinuous_smallModelPostcomp_ringedTopos_topology
+
 /-- Postcomposition on the small models is continuous, for the topologies of the models read on
 their ringed topoi. -/
-instance isContinuous_smallModelPostcomp_ringedTopos :
+theorem isContinuous_smallModelPostcomp_ringedTopos :
     @Functor.IsContinuous _ (spacesEtaleModelRingedTopos B S hS X).category _
       (spacesEtaleModelRingedTopos B S hS Y).category
       (smallModelPostcomp B S hS j hj) (spacesEtaleModelRingedTopos B S hS X).J
       (spacesEtaleModelRingedTopos B S hS Y).J :=
   isContinuous_smallModelPostcomp B S hS j hj
 
+attribute [local instance] AlgebraicGeometry.Space.isContinuous_smallModelPostcomp_ringedTopos
+
 /-- Base change on the small models is continuous, for the topology of the model of `X` read on
 its ringed topos. -/
-instance isContinuous_smallModelBaseChange_ringedTopos_right :
+theorem isContinuous_smallModelBaseChange_ringedTopos_right :
     (smallModelBaseChange B S hS j).IsContinuous (smallModelTopology B S hS Y)
       (spacesEtaleModelRingedTopos B S hS X).J :=
   isContinuous_smallModelBaseChange B S hS j
+
+attribute [local instance]
+  AlgebraicGeometry.Space.isContinuous_smallModelBaseChange_ringedTopos_right
 
 /-- **Restriction along postcomposition is left adjoint to the direct image** along the morphism
 of models `AlgebraicGeometry.Space.spacesEtaleModelHom j`, induced by postcomposition ⊣ base

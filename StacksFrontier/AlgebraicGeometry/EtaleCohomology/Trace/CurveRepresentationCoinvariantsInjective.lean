@@ -97,15 +97,15 @@ section Psi
 
 variable {K : Type u} [Field K] [IsAlgClosed K] {C : Scheme.{u}} (q : C ⟶ Spec (.of K))
   [IsCurve K q] (Λ : Type) [Ring Λ] [Finite Λ]
-  (B : BigEtaleSite.{u}) (U : B.Scheme) [ConnectedSpace U.1] (y : GeometricPoint U.1)
+  (B : BigEtaleSite.{u}) (U : B.Scheme) [ConnectedSpace U.obj] (y : GeometricPoint U.obj)
   [Smooth q] [IsProper q] [Fintype Λ]
   (hn : IsUnit ((Fintype.card Λ : ℕ) : K)) {ζ : K} (hζ : IsPrimitiveRoot ζ (Fintype.card Λ))
-  (jC : U.1 ⟶ C) [IsOpenImmersion jC] (hfin : ((Set.range jC.base)ᶜ).Finite)
+  (jC : U.obj ⟶ C) [IsOpenImmersion jC] (hfin : ((Set.range jC.base)ᶜ).Finite)
 
 /-- **Injectivity of `ψ` descends along epimorphisms**: if `p : Q ⟶ N` is an epimorphism and
 `ψ_Q` is injective, so is `ψ_N`. -/
 theorem injective_curveRepresentationCoinvariantsMap_of_epi
-    {Q N : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup U.1 y)}
+    {Q N : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup U.obj y)}
     (p : Q ⟶ N) [Epi p]
     (hQ : Function.Injective (curveRepresentationCoinvariantsMap B U y q Λ hn hζ jC hfin Q)) :
     Function.Injective (curveRepresentationCoinvariantsMap B U y q Λ hn hζ jC hfin N) := by

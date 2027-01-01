@@ -49,17 +49,21 @@ slices of the small étale site are instance arguments at the hom universe of `D
 * [Stacks Project, Tag 08FL](https://stacks.math.columbia.edu/tag/08FL)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasBinaryProducts
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
 universe u v w d e
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
--- This instance reaches sheafification of abelian sheaves on a slice of the small étale site
--- through an assignment of universes that the kernel rejects.
-attribute [-instance] Stacks.ConstantSheaf.hasWeakSheafify_addCommGrp_of_univLE
 
 namespace AlgebraicGeometry.RingedSite
 
@@ -102,7 +106,7 @@ open Stacks.SheafOfModules.DerivedTensorProduct
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    [HasDerivedCategory.{d} (Modules.{u, u} B S hS X.1 X.2)]
+    [HasDerivedCategory.{d} (Modules.{u, u} B S hS X.obj X.property)]
     [HasDerivedCategory.{e} (RingedSite.Modules.{u + 1, u, u} (inverseImageRingedSite B S hS f))]
 
 attribute [local instance] Stacks.hasSheafCompose_forget₂_commRingCat
@@ -114,9 +118,9 @@ variable
     [∀ U : (inverseImageRingedSite B S hS f).C,
       HasDerivedCategory.{e}
         (RingedSite.Modules.{u + 1, u, u} ((inverseImageRingedSite B S hS f).over U))]
-    [∀ U : (smallEtaleRingedSite B S hS X.1 X.2).C,
+    [∀ U : (smallEtaleRingedSite B S hS X.obj X.property).C,
       HasDerivedCategory.{d}
-        (RingedSite.Modules.{u + 1, u, u} ((smallEtaleRingedSite B S hS X.1 X.2).over U))]
+        (RingedSite.Modules.{u + 1, u, u} ((smallEtaleRingedSite B S hS X.obj X.property).over U))]
 
 attribute [local instance] essentiallySmall_inverseImageRingedSite
 
@@ -131,33 +135,35 @@ local instance inverseImageSliceHasDerivedCategory (W : (inverseImageRingedSite 
 
 /-- The derived category of the modules on a slice of `X_étale`, at the spelling in which
 restriction to the slice produces them. -/
-local instance smallEtaleSliceHasDerivedCategory (W : (smallEtaleRingedSite B S hS X.1 X.2).C) :
+local instance smallEtaleSliceHasDerivedCategory (W : (smallEtaleRingedSite B S hS X.obj
+    X.property).C) :
     HasDerivedCategory.{d} (SheafOfModules.{u}
       ((Stacks.SheafOfModules.Tensor.ringSheaf.{u + 1, u, u}
-        (smallEtaleRingedSite B S hS X.1 X.2).O).over W)) :=
+        (smallEtaleRingedSite B S hS X.obj X.property).O).over W)) :=
   inferInstanceAs (HasDerivedCategory.{d}
-    (RingedSite.Modules.{u + 1, u, u} ((smallEtaleRingedSite B S hS X.1 X.2).over W)))
+    (RingedSite.Modules.{u + 1, u, u} ((smallEtaleRingedSite B S hS X.obj X.property).over W)))
 
 /-- The map `f⁻¹𝒪_Y|_W ⟶ 𝒪_X|_W` of structure sheaves on the slice of the small étale site of `X`
 over `W`: the restriction of `AlgebraicGeometry.Space.inverseImageStructureMap`. -/
-abbrev inverseImageStructureMapOver (W : (smallEtaleRingedSite B S hS X.1 X.2).C) :
+abbrev inverseImageStructureMapOver (W : (smallEtaleRingedSite B S hS X.obj X.property).C) :
     (Stacks.SheafOfModules.Tensor.ringSheaf (inverseImageRingedSite B S hS f).O).over W ⟶
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).over W :=
-  ((smallEtaleRingedSite B S hS X.1 X.2).J.overPullback RingCat.{u} W).map
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O).over W :=
+  ((smallEtaleRingedSite B S hS X.obj X.property).J.overPullback RingCat.{u} W).map
     (inverseImageStructureMap B S hS f)
 
 /-- **Reading over `f⁻¹𝒪_Y` commutes with restriction to a slice.** For an object `E` of
 `D(𝒪_X)` and an object `W` of the small étale site of `X`, the restriction to `W` of `E` read
 over `f⁻¹𝒪_Y` is the restriction of `E` to `W`, read over `f⁻¹𝒪_Y|_W`. -/
-def derivedRestrictionScalarRestrictionIso (W : (smallEtaleRingedSite B S hS X.1 X.2).C)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) :
+def derivedRestrictionScalarRestrictionIso (W : (smallEtaleRingedSite B S hS X.obj X.property).C)
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) :
     (SheafOfModules.overFunctor.{u}
           (Stacks.SheafOfModules.Tensor.ringSheaf (inverseImageRingedSite B S hS f).O)
             W).mapDerivedCategory.obj ((derivedScalarRestriction B S hS f).obj E) ≅
       (SheafOfModules.restrictScalars.{u}
           (inverseImageStructureMapOver B S hS f W)).mapDerivedCategory.obj
         ((SheafOfModules.overFunctor.{u}
-          (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
+          (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)
             W).mapDerivedCategory.obj E) :=
   (SheafOfModules.overFunctor.{u}
       (Stacks.SheafOfModules.Tensor.ringSheaf (inverseImageRingedSite B S hS f).O)
@@ -175,18 +181,18 @@ def derivedRestrictionScalarRestrictionIso (W : (smallEtaleRingedSite B S hS X.1
     ((SheafOfModules.restrictScalars.{u}
       (inverseImageStructureMapOver B S hS f W)).mapDerivedCategoryFactors.app
         (((SheafOfModules.overFunctor.{u}
-          (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
+          (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)
             W).mapHomologicalComplex (ComplexShape.up ℤ)).obj
               (DerivedCategory.Q.objPreimage E))).symm ≪≫
     (SheafOfModules.restrictScalars.{u}
       (inverseImageStructureMapOver B S hS f W)).mapDerivedCategory.mapIso
         ((SheafOfModules.overFunctor.{u}
-          (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
+          (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)
             W).mapDerivedCategoryFactors.app (DerivedCategory.Q.objPreimage E)).symm ≪≫
     (SheafOfModules.restrictScalars.{u}
       (inverseImageStructureMapOver B S hS f W)).mapDerivedCategory.mapIso
         ((SheafOfModules.overFunctor.{u}
-          (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
+          (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)
             W).mapDerivedCategory.mapIso (DerivedCategory.Q.objObjPreimageIso E))
 
 /-- **The Tor clause of `K ⊗^𝐋 M` over one object carrying the local data.** Let `W` be an object
@@ -200,15 +206,18 @@ theorem hasFiniteTorDimension_derivedRestriction_tensor_of_model
       Stacks.SheafOfModules.DerivedTensorProduct.{u + 1, u, u, e}
         ((inverseImageRingedSite B S hS f).over U))
     (TX : Stacks.SheafOfModules.DerivedTensorProduct.{u + 1, u, u, d}
-      (smallEtaleRingedSite B S hS X.1 X.2))
-    (K M : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (Kc : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ) (eK : DerivedCategory.Q.obj Kc ≅ K)
-    (W : (smallEtaleRingedSite B S hS X.1 X.2).C)
+      (smallEtaleRingedSite B S hS X.obj X.property))
+    (K M : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (Kc : CochainComplex (Modules.{u, u} B S hS X.obj X.property)
+        ℤ) (eK : DerivedCategory.Q.obj Kc ≅ K)
+    (W : (smallEtaleRingedSite B S hS X.obj X.property).C)
     (P : CochainComplex (SheafOfModules.{u}
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).over W)) ℤ)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O).over W)) ℤ)
     (hP : IsStrictlyPerfect
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).over W) P)
-    (α : P ⟶ (smallEtaleRingedSite B S hS X.1 X.2).restrictComplex Kc W) (hα : QuasiIso α)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O).over W) P)
+    (α : P ⟶ (smallEtaleRingedSite B S hS X.obj X.property).restrictComplex Kc W) (hα : QuasiIso α)
     (c e' : ℤ)
     (hM : HasTorAmplitude.{u + 1, u, u, e} (T W)
       ((RingedSite.derivedRestriction.{u + 1, u, u, e} (inverseImageRingedSite B S hS f) W).obj
@@ -219,38 +228,40 @@ theorem hasFiniteTorDimension_derivedRestriction_tensor_of_model
   obtain ⟨q, hq⟩ := hP.bounded.bddAbove
   obtain ⟨p, hp⟩ := hP.bounded.bddBelow
   obtain ⟨eT⟩ := nonempty_derivedTensor_restriction_iso_general
-    (smallEtaleRingedSite B S hS X.1 X.2) TX W
+    (smallEtaleRingedSite B S hS X.obj X.property) TX W
     (Stacks.SheafOfModules.canonicalDerivedTensorProduct
-      ((smallEtaleRingedSite B S hS X.1 X.2).over W)) K M
+      ((smallEtaleRingedSite B S hS X.obj X.property).over W)) K M
   have hN : HasTorAmplitude.{u + 1, u, u, e} (T W)
       ((SheafOfModules.restrictScalars.{u}
         (inverseImageStructureMapOver B S hS f W)).mapDerivedCategory.obj
           ((SheafOfModules.overFunctor.{u}
-            (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
+            (Stacks.SheafOfModules.Tensor.ringSheaf
+                (smallEtaleRingedSite B S hS X.obj X.property).O)
               W).mapDerivedCategory.obj M)) c e' :=
     hM.of_iso (derivedRestrictionScalarRestrictionIso B S hS f W M)
   have : IsIso (DerivedCategory.Q.map α) :=
     (DerivedCategory.isIso_Q_map_iff_quasiIso (φ := α)).2 hα
   have eKW : DerivedCategory.Q.obj P ≅ (SheafOfModules.overFunctor.{u}
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)
         W).mapDerivedCategory.obj K :=
     asIso (DerivedCategory.Q.map α) ≪≫ ((SheafOfModules.overFunctor.{u}
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)
         W).mapDerivedCategoryFactors.app Kc).symm ≪≫
       (SheafOfModules.overFunctor.{u}
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
+        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)
           W).mapDerivedCategory.mapIso eK
   have h := hasTorAmplitude_restrictScalars_tensor_of_isStrictlyPerfect
     (O₁ := ((inverseImageRingedSite B S hS f).over W).O)
-    (O₂ := ((smallEtaleRingedSite B S hS X.1 X.2).over W).O)
+    (O₂ := ((smallEtaleRingedSite B S hS X.obj X.property).over W).O)
     (inverseImageStructureMapOver B S hS f W) (T W)
     (Stacks.SheafOfModules.canonicalDerivedTensorProduct
-      ((smallEtaleRingedSite B S hS X.1 X.2).over W)) _ c e' hN P hP p q
+      ((smallEtaleRingedSite B S hS X.obj X.property).over W)) _ c e' hN P hP p q
     (fun i hi => ⟨hp hi, hq hi⟩)
   exact ⟨c + p, e' + q, h.of_iso ((SheafOfModules.restrictScalars.{u}
     (inverseImageStructureMapOver B S hS f W)).mapDerivedCategory.mapIso
       (((Stacks.SheafOfModules.canonicalDerivedTensorProduct
-        ((smallEtaleRingedSite B S hS X.1 X.2).over W)).tensor.mapIso eKW).app _ ≪≫ eT.symm) ≪≫
+        ((smallEtaleRingedSite B S hS X.obj X.property).over W)).tensor.mapIso eKW).app _ ≪≫
+            eT.symm) ≪≫
       (derivedRestrictionScalarRestrictionIso B S hS f W _).symm)⟩
 
 /-- **The Tor clause of the second assertion of Stacks 0DKS.** If `K` is perfect and `M`, read
@@ -262,9 +273,9 @@ theorem locallyHasFiniteTorDimension_derivedScalarRestriction_tensor
       Stacks.SheafOfModules.DerivedTensorProduct.{u + 1, u, u, e}
         ((inverseImageRingedSite B S hS f).over U))
     (TX : Stacks.SheafOfModules.DerivedTensorProduct.{u + 1, u, u, d}
-      (smallEtaleRingedSite B S hS X.1 X.2))
-    (K M : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (hK : (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect K)
+      (smallEtaleRingedSite B S hS X.obj X.property))
+    (K M : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (hK : (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect K)
     (hM : LocallyHasFiniteTorDimension.{u + 1, u, u, e} T
       ((derivedScalarRestriction B S hS f).obj M)) :
     LocallyHasFiniteTorDimension.{u + 1, u, u, e} T
@@ -276,12 +287,12 @@ theorem locallyHasFiniteTorDimension_derivedScalarRestriction_tensor
   obtain ⟨S₁, hS₁, hd₁⟩ := hKc U
   obtain ⟨S₂, hS₂, hd₂⟩ := hM U
   refine ⟨(Sieve.generate S₁ ⊓ Sieve.generate S₂).arrows, by
-    simpa using (smallEtaleRingedSite B S hS X.1 X.2).J.intersection_covering hS₁ hS₂,
+    simpa using (smallEtaleRingedSite B S hS X.obj X.property).J.intersection_covering hS₁ hS₂,
     fun {W} h hh => ?_⟩
   obtain ⟨⟨Y₁, p₁, q₁, hq₁, -⟩, ⟨Y₂, p₂, q₂, hq₂, -⟩⟩ := hh
   obtain ⟨c, e', hce⟩ := hres p₂ _ (hd₂ q₂ hq₂)
   obtain ⟨P, hP, α, hα⟩ := RingedSite.exists_strictlyPerfect_model_restrictAlong_general
-    (smallEtaleRingedSite B S hS X.1 X.2) p₁ (hd₁ q₁ hq₁)
+    (smallEtaleRingedSite B S hS X.obj X.property) p₁ (hd₁ q₁ hq₁)
   exact hasFiniteTorDimension_derivedRestriction_tensor_of_model B S hS f T TX K M Kc eK W P hP
     α hα c e' hce
 
@@ -293,14 +304,14 @@ theorem isRelativelyPerfect_derivedTensor
     (hflat : IsFlat B S hS f.hom)
     (hlfp : IsLocallyOfFinitePresentation B S hS f.hom)
     (TX : Stacks.SheafOfModules.DerivedTensorProduct.{u + 1, u, u, d}
-      (smallEtaleRingedSite B S hS X.1 X.2))
-    (K M : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (hK : (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect K)
+      (smallEtaleRingedSite B S hS X.obj X.property))
+    (K M : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (hK : (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect K)
     (hM : IsRelativelyPerfect B S hS f hflat hlfp M) :
     IsRelativelyPerfect B S hS f hflat hlfp ((TX.tensor.obj K).obj M) :=
-  ⟨isPseudoCoherent_tensor_general (smallEtaleRingedSite B S hS X.1 X.2) TX
+  ⟨isPseudoCoherent_tensor_general (smallEtaleRingedSite B S hS X.obj X.property) TX
       (fun W => Stacks.SheafOfModules.canonicalDerivedTensorProduct
-        ((smallEtaleRingedSite B S hS X.1 X.2).over W)) K M
+        ((smallEtaleRingedSite B S hS X.obj X.property).over W)) K M
       (RingedSite.isPseudoCoherent_of_isPerfect_general _ hK) hM.1,
     locallyHasFiniteTorDimension_derivedScalarRestriction_tensor B S hS f _ TX K M hK hM.2⟩
 
@@ -321,12 +332,12 @@ theorem isRelativelyPerfect_of_isPerfect_and_derivedTensor
     (hflat : IsFlat B S hS f.hom)
     (hlfp : IsLocallyOfFinitePresentation B S hS f.hom)
     (TX : Stacks.SheafOfModules.DerivedTensorProduct.{u + 1, u, u, d}
-      (smallEtaleRingedSite B S hS X.1 X.2)) :
-    (∀ E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2),
-        (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect E →
+      (smallEtaleRingedSite B S hS X.obj X.property)) :
+    (∀ E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property),
+        (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect E →
           IsRelativelyPerfect B S hS f hflat hlfp E) ∧
-      ∀ K M : DerivedCategory (Modules.{u, u} B S hS X.1 X.2),
-        (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect K →
+      ∀ K M : DerivedCategory (Modules.{u, u} B S hS X.obj X.property),
+        (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect K →
           IsRelativelyPerfect B S hS f hflat hlfp M →
             IsRelativelyPerfect B S hS f hflat hlfp ((TX.tensor.obj K).obj M) :=
   ⟨fun E hE => isRelativelyPerfect_of_isPerfect B S hS f hflat hlfp E hE,

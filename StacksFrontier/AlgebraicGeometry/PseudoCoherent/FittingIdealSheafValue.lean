@@ -84,7 +84,7 @@ bounded-above finite free model of it over `U`. -/
 def fittingIdealFamily (E : DerivedCategory X.Modules) (p k : ℤ) (U : X.affineOpens) :
     Ideal Γ(X, U) :=
   ⨅ (K : CochainComplex X.Modules ℤ) (_ : Nonempty (DerivedCategory.Q.obj K ≅ E))
-    (M : DerivedFreeModel K U.1), M.fittingIdeal p k
+    (M : DerivedFreeModel K U.val), M.fittingIdeal p k
 
 /-- The Fitting ideal sheaf is the largest quasi-coherent ideal sheaf contained in
 `fittingIdealFamily E p k`. -/
@@ -96,11 +96,11 @@ theorem fittingIdealSheafOfDerivedModels_eq_ofIdeals (E : DerivedCategory X.Modu
 any one of them.** -/
 theorem fittingIdealFamily_eq_of_indep (E : DerivedCategory X.Modules) (p k : ℤ)
     (hindep : ∀ (V : X.affineOpens) (K₁ : CochainComplex X.Modules ℤ)
-      (_ : Nonempty (DerivedCategory.Q.obj K₁ ≅ E)) (M₁ : DerivedFreeModel K₁ V.1)
+      (_ : Nonempty (DerivedCategory.Q.obj K₁ ≅ E)) (M₁ : DerivedFreeModel K₁ V.val)
       (K₂ : CochainComplex X.Modules ℤ) (_ : Nonempty (DerivedCategory.Q.obj K₂ ≅ E))
-      (M₂ : DerivedFreeModel K₂ V.1), M₁.fittingIdeal p k = M₂.fittingIdeal p k)
+      (M₂ : DerivedFreeModel K₂ V.val), M₁.fittingIdeal p k = M₂.fittingIdeal p k)
     (U : X.affineOpens) (K : CochainComplex X.Modules ℤ)
-    (hK : Nonempty (DerivedCategory.Q.obj K ≅ E)) (M : DerivedFreeModel K U.1) :
+    (hK : Nonempty (DerivedCategory.Q.obj K ≅ E)) (M : DerivedFreeModel K U.val) :
     fittingIdealFamily E p k U = M.fittingIdeal p k := by
   refine le_antisymm ((iInf_le _ K).trans ((iInf_le _ hK).trans (iInf_le _ M))) ?_
   exact le_iInf fun K' => le_iInf fun hK' => le_iInf fun M' =>
@@ -113,11 +113,11 @@ a quasi-coherent ideal sheaf, and the point at which
 over `D(f)` whose ideal of minors is the base change of the original. -/
 theorem map_fittingIdealFamily_basicOpen_of_indep (E : DerivedCategory X.Modules) (p k : ℤ)
     (hex : ∀ V : X.affineOpens, ∃ K : CochainComplex X.Modules ℤ,
-      Nonempty (DerivedCategory.Q.obj K ≅ E) ∧ Nonempty (DerivedFreeModel K V.1))
+      Nonempty (DerivedCategory.Q.obj K ≅ E) ∧ Nonempty (DerivedFreeModel K V.val))
     (hindep : ∀ (V : X.affineOpens) (K₁ : CochainComplex X.Modules ℤ)
-      (_ : Nonempty (DerivedCategory.Q.obj K₁ ≅ E)) (M₁ : DerivedFreeModel K₁ V.1)
+      (_ : Nonempty (DerivedCategory.Q.obj K₁ ≅ E)) (M₁ : DerivedFreeModel K₁ V.val)
       (K₂ : CochainComplex X.Modules ℤ) (_ : Nonempty (DerivedCategory.Q.obj K₂ ≅ E))
-      (M₂ : DerivedFreeModel K₂ V.1), M₁.fittingIdeal p k = M₂.fittingIdeal p k)
+      (M₂ : DerivedFreeModel K₂ V.val), M₁.fittingIdeal p k = M₂.fittingIdeal p k)
     (U : X.affineOpens) (f : Γ(X, U)) :
     (fittingIdealFamily E p k U).map (X.presheaf.map (homOfLE (X.basicOpen_le f)).op).hom =
       fittingIdealFamily E p k (X.affineBasicOpen f) := by
@@ -131,11 +131,11 @@ theorem map_fittingIdealFamily_basicOpen_of_indep (E : DerivedCategory X.Modules
 existence and independence of the model on every affine open. -/
 def fittingIdealSheafDataOfIndep (E : DerivedCategory X.Modules) (p k : ℤ)
     (hex : ∀ V : X.affineOpens, ∃ K : CochainComplex X.Modules ℤ,
-      Nonempty (DerivedCategory.Q.obj K ≅ E) ∧ Nonempty (DerivedFreeModel K V.1))
+      Nonempty (DerivedCategory.Q.obj K ≅ E) ∧ Nonempty (DerivedFreeModel K V.val))
     (hindep : ∀ (V : X.affineOpens) (K₁ : CochainComplex X.Modules ℤ)
-      (_ : Nonempty (DerivedCategory.Q.obj K₁ ≅ E)) (M₁ : DerivedFreeModel K₁ V.1)
+      (_ : Nonempty (DerivedCategory.Q.obj K₁ ≅ E)) (M₁ : DerivedFreeModel K₁ V.val)
       (K₂ : CochainComplex X.Modules ℤ) (_ : Nonempty (DerivedCategory.Q.obj K₂ ≅ E))
-      (M₂ : DerivedFreeModel K₂ V.1), M₁.fittingIdeal p k = M₂.fittingIdeal p k) :
+      (M₂ : DerivedFreeModel K₂ V.val), M₁.fittingIdeal p k = M₂.fittingIdeal p k) :
     X.IdealSheafData where
   ideal := fittingIdealFamily E p k
   map_ideal_basicOpen := map_fittingIdealFamily_basicOpen_of_indep E p k hex hindep
@@ -145,11 +145,11 @@ of the model: the family is the family of ideals of a quasi-coherent ideal sheaf
 `Scheme.IdealSheafData.ofIdeals` recovers such a family. -/
 theorem fittingIdealSheafOfDerivedModels_eq_of_indep (E : DerivedCategory X.Modules) (p k : ℤ)
     (hex : ∀ V : X.affineOpens, ∃ K : CochainComplex X.Modules ℤ,
-      Nonempty (DerivedCategory.Q.obj K ≅ E) ∧ Nonempty (DerivedFreeModel K V.1))
+      Nonempty (DerivedCategory.Q.obj K ≅ E) ∧ Nonempty (DerivedFreeModel K V.val))
     (hindep : ∀ (V : X.affineOpens) (K₁ : CochainComplex X.Modules ℤ)
-      (_ : Nonempty (DerivedCategory.Q.obj K₁ ≅ E)) (M₁ : DerivedFreeModel K₁ V.1)
+      (_ : Nonempty (DerivedCategory.Q.obj K₁ ≅ E)) (M₁ : DerivedFreeModel K₁ V.val)
       (K₂ : CochainComplex X.Modules ℤ) (_ : Nonempty (DerivedCategory.Q.obj K₂ ≅ E))
-      (M₂ : DerivedFreeModel K₂ V.1), M₁.fittingIdeal p k = M₂.fittingIdeal p k) :
+      (M₂ : DerivedFreeModel K₂ V.val), M₁.fittingIdeal p k = M₂.fittingIdeal p k) :
     fittingIdealSheafOfDerivedModels E p k = fittingIdealSheafDataOfIndep E p k hex hindep :=
   Scheme.IdealSheafData.ofIdeals_ideal (fittingIdealSheafDataOfIndep E p k hex hindep)
 
@@ -157,11 +157,11 @@ theorem fittingIdealSheafOfDerivedModels_eq_of_indep (E : DerivedCategory X.Modu
 the model. -/
 theorem ideal_fittingIdealSheafOfDerivedModels_eq_of_indep (E : DerivedCategory X.Modules) (p k : ℤ)
     (hex : ∀ V : X.affineOpens, ∃ K : CochainComplex X.Modules ℤ,
-      Nonempty (DerivedCategory.Q.obj K ≅ E) ∧ Nonempty (DerivedFreeModel K V.1))
+      Nonempty (DerivedCategory.Q.obj K ≅ E) ∧ Nonempty (DerivedFreeModel K V.val))
     (hindep : ∀ (V : X.affineOpens) (K₁ : CochainComplex X.Modules ℤ)
-      (_ : Nonempty (DerivedCategory.Q.obj K₁ ≅ E)) (M₁ : DerivedFreeModel K₁ V.1)
+      (_ : Nonempty (DerivedCategory.Q.obj K₁ ≅ E)) (M₁ : DerivedFreeModel K₁ V.val)
       (K₂ : CochainComplex X.Modules ℤ) (_ : Nonempty (DerivedCategory.Q.obj K₂ ≅ E))
-      (M₂ : DerivedFreeModel K₂ V.1), M₁.fittingIdeal p k = M₂.fittingIdeal p k)
+      (M₂ : DerivedFreeModel K₂ V.val), M₁.fittingIdeal p k = M₂.fittingIdeal p k)
     (U : X.affineOpens) :
     (fittingIdealSheafOfDerivedModels E p k).ideal U = fittingIdealFamily E p k U :=
   congr($(fittingIdealSheafOfDerivedModels_eq_of_indep E p k hex hindep).ideal U)
@@ -173,13 +173,13 @@ minors of the matrix of `d_p` of size `-k + n_{p+1} - n_{p+2} + ⋯ + (-1)^{b-p+
 theorem ideal_fittingIdealSheafOfDerivedModels_eq_minorIdeal_of_indep
     (E : DerivedCategory X.Modules) (p k : ℤ)
     (hex : ∀ V : X.affineOpens, ∃ K : CochainComplex X.Modules ℤ,
-      Nonempty (DerivedCategory.Q.obj K ≅ E) ∧ Nonempty (DerivedFreeModel K V.1))
+      Nonempty (DerivedCategory.Q.obj K ≅ E) ∧ Nonempty (DerivedFreeModel K V.val))
     (hindep : ∀ (V : X.affineOpens) (K₁ : CochainComplex X.Modules ℤ)
-      (_ : Nonempty (DerivedCategory.Q.obj K₁ ≅ E)) (M₁ : DerivedFreeModel K₁ V.1)
+      (_ : Nonempty (DerivedCategory.Q.obj K₁ ≅ E)) (M₁ : DerivedFreeModel K₁ V.val)
       (K₂ : CochainComplex X.Modules ℤ) (_ : Nonempty (DerivedCategory.Q.obj K₂ ≅ E))
-      (M₂ : DerivedFreeModel K₂ V.1), M₁.fittingIdeal p k = M₂.fittingIdeal p k)
+      (M₂ : DerivedFreeModel K₂ V.val), M₁.fittingIdeal p k = M₂.fittingIdeal p k)
     (U : X.affineOpens) (K : CochainComplex X.Modules ℤ)
-    (hK : Nonempty (DerivedCategory.Q.obj K ≅ E)) (M : DerivedFreeModel K U.1) :
+    (hK : Nonempty (DerivedCategory.Q.obj K ≅ E)) (M : DerivedFreeModel K U.val) :
     (fittingIdealSheafOfDerivedModels E p k).ideal U =
       minorIdeal (M.matrix p) (M.toFreeData.minorSize p k).toNat := by
   rw [ideal_fittingIdealSheafOfDerivedModels_eq_of_indep E p k hex hindep U,
@@ -192,11 +192,11 @@ rows and columns is finitely generated. -/
 theorem isFiniteType_fittingIdealSheafOfDerivedModels_of_indep
     (E : DerivedCategory X.Modules) (p k : ℤ)
     (hex : ∀ V : X.affineOpens, ∃ K : CochainComplex X.Modules ℤ,
-      Nonempty (DerivedCategory.Q.obj K ≅ E) ∧ Nonempty (DerivedFreeModel K V.1))
+      Nonempty (DerivedCategory.Q.obj K ≅ E) ∧ Nonempty (DerivedFreeModel K V.val))
     (hindep : ∀ (V : X.affineOpens) (K₁ : CochainComplex X.Modules ℤ)
-      (_ : Nonempty (DerivedCategory.Q.obj K₁ ≅ E)) (M₁ : DerivedFreeModel K₁ V.1)
+      (_ : Nonempty (DerivedCategory.Q.obj K₁ ≅ E)) (M₁ : DerivedFreeModel K₁ V.val)
       (K₂ : CochainComplex X.Modules ℤ) (_ : Nonempty (DerivedCategory.Q.obj K₂ ≅ E))
-      (M₂ : DerivedFreeModel K₂ V.1), M₁.fittingIdeal p k = M₂.fittingIdeal p k) :
+      (M₂ : DerivedFreeModel K₂ V.val), M₁.fittingIdeal p k = M₂.fittingIdeal p k) :
     (fittingIdealSheafOfDerivedModels E p k).IsFiniteType := by
   intro U
   obtain ⟨K, hK, ⟨M⟩⟩ := hex U

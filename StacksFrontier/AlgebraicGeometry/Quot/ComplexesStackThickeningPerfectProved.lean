@@ -31,11 +31,18 @@ file reads `h0DL3` off it and records Stacks 0DL4 without it.
 * [Stacks Project, Tag 0DL3](https://stacks.math.columbia.edu/tag/0DL3)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe u
 
@@ -77,14 +84,14 @@ theorem isPseudoCoherent_of_pull_of_presheaf_thickOrder {X X' : AlgebraicSpaces 
     (hi : (MorphismProperty.inverseImage (thickOrder.{u} n)
       (BigFppfOver.toScheme B S hS)).presheaf i.hom)
     (K' : derivedModules B S hS X')
-    (hK : (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent
+    (hK : (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherent
       (((smallEtaleDerivedPullbackData B S hS).pull i).obj K')) :
-    (smallEtaleRingedSite B S hS X'.1 X'.2).IsPseudoCoherent K' := by
+    (smallEtaleRingedSite B S hS X'.obj X'.property).IsPseudoCoherent K' := by
   obtain ⟨hth, hn⟩ :=
     (presheaf_thickOrder_iff_isThickeningHom_and_isNthOrderThickening B S hS i n).1 hi
   have := hth.1
-  let Z : ClosedSubspaces B S hS X'.1 := ⟨Subfunctor.range i.hom, hn.1.1⟩
-  let ψ : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶ X :=
+  let Z : ClosedSubspaces B S hS X'.obj := ⟨Subfunctor.range i.hom, hn.1.1⟩
+  let ψ : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶ X :=
     ObjectProperty.homMk (inv (Subfunctor.toRange i.hom))
   have hψ : ψ ≫ i = subspaceInclusion B S hS X' Z :=
     ObjectProperty.hom_ext _ (by

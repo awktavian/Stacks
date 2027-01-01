@@ -145,7 +145,7 @@ private lemma pullbackSnd_sigmaDesc [IsZariskiLocalAtTarget P] [P.IsStableUnderB
     P (pullback.snd f (Sigma.desc g)) := by
   have key : ∀ i : ι, P (pullback.snd (pullback.snd f (Sigma.desc g)) (Sigma.ι W i)) := by
     intro i
-    rw [pullback_snd_comp_iff P, Sigma.ι_desc]
+    rw [pullback_snd_comp_iff P, Sigma.ι_comp_desc]
     exact h i
   exact MorphismProperty.IsLocalAtTarget.of_zeroHypercover
     (K := Scheme.zariskiPrecoverage) (sigmaOpenCover W) key
@@ -263,11 +263,11 @@ private lemma isClosedImmersion_of_pullbackSnd_resLE {X S S' : Scheme.{u}} (g : 
     infer_instance
   have _ : Surjective (g.resLE V (g ⁻¹ᵁ V) le_rfl) := by
     refine ⟨fun y => ?_⟩
-    obtain ⟨x, hx⟩ := g.surjective y.1
+    obtain ⟨x, hx⟩ := g.surjective y.val
     refine ⟨⟨x, ?_⟩, ?_⟩
     · change g x ∈ V
       rw [hx]
-      exact y.2
+      exact y.property
     · apply Subtype.ext
       simpa using hx
   exact MorphismProperty.IsLocalAtTarget.of_forall_pullbackSnd

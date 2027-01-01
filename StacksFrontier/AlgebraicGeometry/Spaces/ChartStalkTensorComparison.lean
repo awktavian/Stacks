@@ -312,7 +312,7 @@ noncomputable def chartStalkTensorComparison {x : GeometricPoint B S hS X}
     (V : SmallEtaleNeighborhood x) (F : Modules.{u, m} B S hS X hX) :
     chartStalkTensorEtaleLocalRing B S hS X hX V F ⟶
       geometricModuleStalk B S hS ⟨X, hX⟩ x F :=
-  (chartStalkTensorComparisonData B S hS hX V F).1
+  (chartStalkTensorComparisonData B S hS hX V F).val
 
 /-- The comparison map `(φ^* F)_u ⊗_{𝒪_{U, u}} 𝒪_{X, x̄} → F_{x̄}` sends the base change of the
 Zariski germ at `u` of a section of `F` over a Zariski open `W` of the chart containing `u` to the
@@ -329,7 +329,7 @@ theorem chartStalkTensorComparison_germ {x : GeometricPoint B S hS X}
           chartStalkTensorEtaleLocalRing B S hS X hX V F) =
       geometricModuleStalkGerm B S hS ⟨X, hX⟩ x F
         (chartOpenNeighborhood B S hS V W hw) s :=
-  (chartStalkTensorComparisonData B S hS hX V F).2 W hw s
+  (chartStalkTensorComparisonData B S hS hX V F).property W hw s
 
 end AlgebraicGeometry.Space
 

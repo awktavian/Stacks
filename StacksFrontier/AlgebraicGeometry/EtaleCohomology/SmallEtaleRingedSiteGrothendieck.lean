@@ -103,7 +103,7 @@ sections in the universe of the schemes, form a Grothendieck abelian category at
 The content is `AlgebraicGeometry.SmallEtale.isGrothendieckAbelian_sheafOfModules`; this restates
 it for the projections of `AlgebraicGeometry.smallEtaleRingedSite`, which instance search does
 not unfold. -/
-public instance smallEtaleRingedSite_isGrothendieckAbelian
+public theorem smallEtaleRingedSite_isGrothendieckAbelian
     (R : Sheaf (smallEtaleRingedSite B S hS).J RingCat.{u}) :
     IsGrothendieckAbelian.{u} (SheafOfModules.{u} R) :=
   SheafOfModules.isGrothendieckAbelian_of_essentiallySmall (R := R)

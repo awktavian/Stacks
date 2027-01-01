@@ -34,6 +34,8 @@ model equivalence on derived categories, this file identifies the groups
 * [Stacks Project, Remark 0D1P](https://stacks.math.columbia.edu/tag/0D1P)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -44,7 +46,6 @@ namespace AlgebraicGeometry.Space.ProperFlatLift
 
 open Deformation.Artin
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 -- `AlgebraicGeometry.Space.tensorPullbackExtGroup` and
 -- `AlgebraicGeometry.Space.tensorPullbackComplexDerived` are stated in the model
 -- `HasDerivedCategory.standard`.
@@ -80,8 +81,10 @@ abbrev chartModelFunctor :
   (smallEtaleModelModulesEquiv B S hS x.obj.obj.left).functor
 
 /-- `chartModelFunctor x` is an equivalence of categories. -/
-instance isEquivalence_chartModelFunctor : (chartModelFunctor x).IsEquivalence :=
+theorem isEquivalence_chartModelFunctor : (chartModelFunctor x).IsEquivalence :=
   inferInstanceAs (smallEtaleModelModulesEquiv B S hS x.obj.obj.left).functor.IsEquivalence
+
+attribute [local instance] AlgebraicGeometry.Space.ProperFlatLift.isEquivalence_chartModelFunctor
 
 /-- `chartModelFunctor x` is additive. -/
 instance additive_chartModelFunctor : (chartModelFunctor x).Additive :=

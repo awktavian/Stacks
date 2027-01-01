@@ -185,7 +185,7 @@ private lemma equivalence_factorsThroughSigma
     have eh (Z : ℕ → D) : (PreservesCoproduct.iso e.functor Z).hom =
         inv (sigmaComparison e.functor Z) :=
       (IsIso.Iso.inv_inv (PreservesCoproduct.iso e.functor Z)).symm
-    simp only [c, c', Iso.trans_hom, PreservesCoproduct.inv_hom,
+    simp only [c, c', Iso.trans_hom, PreservesCoproduct.iso_inv,
       ι_comp_sigmaComparison_assoc, eh]
     rw [← Category.assoc, ← e.functor.map_comp, Limits.Sigma.ι_map, e.functor.map_comp]
     simp [Category.assoc, β']
@@ -383,13 +383,13 @@ private lemma exists_kernel_killing_extension (X : D) (a : H.obj (op X)) :
       ∀ i (f : E i ⟶ X), H.map f.op a = 0 → f ≫ t = 0 := by
   let J := Σ i, { f : E i ⟶ X // H.map f.op a = 0 }
   let K : J → D := fun j ↦ E j.1
-  let k : ∐ K ⟶ X := Sigma.desc (fun j ↦ j.2.1)
+  let k : ∐ K ⟶ X := Sigma.desc (fun j ↦ j.2.val)
   have hk : H.map k.op a = 0 := by
     apply (coproduct_elements_bijective H K).1
     funext j
     dsimp only
     simp only [map_zero, ← ConcreteCategory.comp_apply, ← H.map_comp, ← op_comp]
-    simpa [k] using j.2.2
+    simpa [k] using j.2.property
   obtain ⟨Y, t, d, hT⟩ := distinguished_cocone_triangle k
   obtain ⟨b, hb⟩ := exists_map_op_eq_of_distTriang H _ _ _ hT a hk
   refine ⟨Y, t, b, hb, fun i f hf ↦ ?_⟩

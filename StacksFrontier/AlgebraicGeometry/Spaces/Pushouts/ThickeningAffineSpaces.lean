@@ -45,8 +45,7 @@ chart `U ⟶ X` and an affine `U ⟶ V` over a chart `V ⟶ Y`, together with th
 The quotient is formed with `AlgebraicGeometry.Space.quotientMap` and is an algebraic space by
 Stacks 02WW; its universal property comes from Stacks 07SY applied twice, to the chart span and
 to the relation span, together with the descent of morphisms along a surjective étale atlas
-(Stacks 0262).  The étale clause of Stacks 07RX that Stacks 07SY carries as a hypothesis is
-discharged here from `Stacks.Pushout.etale_gluingFunctor_obj_iff`.
+(Stacks 0262).
 
 That the morphism from the affine target is a thickening is read off the chart `V ⟶ P`, which
 is the right leg of a pushout of schemes and hence a thickening by Stacks 07RT; the étale-local
@@ -75,10 +74,11 @@ faithfulness is available
 essential surjectivity is not: that is Stacks 07VW, and it needs that the lifted space `V'` is
 a scheme whenever `V = X ×_{X'} V'` is, which is Stacks 05ZR.  In this library Stacks 05ZR
 rests on Stacks 07VT, an algebraic space admitting a surjective universally closed morphism
-from an affine scheme being affine, and that in turn on Stacks 09YA and Stacks 07SQ, neither of
-which is proved here.  So the gap is a chain of source results, not a missing piece of
-substrate, and it is not closed by restricting to first-order thickenings either, since
-Stacks 05ZR is needed at first order too.
+from an affine scheme being affine, which is proved outright as
+`AlgebraicGeometry.Space.isAffineSpace_of_isSurjective_of_universallyClosed_of_isAffineSpace`,
+though the library's form of Stacks 05ZR still goes through the conditional form of 07VT.  So
+the gap is a chain of source results, not a missing piece of substrate, and it is not closed by
+restricting to first-order thickenings either, since Stacks 05ZR is needed at first order too.
 
 ## References
 
@@ -106,18 +106,12 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 attribute [local instance] BigFppfOver.hasSheafify_type
 
-/-- The étale clause of Stacks 07RX, in the shape in which Stacks 07SY takes it as a
-hypothesis. -/
-private theorem etale_gluingFunctor_obj_iff_forall :
-    ∀ {Z Z' W : Scheme.{u}} (k : Z ⟶ Z') (g : Z ⟶ W) (hk : Stacks.Thickenings.IsThickening k)
-      [_root_.AlgebraicGeometry.IsAffineHom g] [HasPushout k g]
-      (T : Stacks.Pushout.gluingData k g),
-      Etale ((Stacks.Pushout.gluingFunctor k g hk).obj T).hom ↔
-        (Etale T.obj.left.hom ∧ Etale T.obj.right.hom) := by
-  intro Z Z' W k g hk hg hpo T
-  have := hg
-  have := hpo
-  exact Stacks.Pushout.etale_gluingFunctor_obj_iff k g hk T
+/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out
+without this shortcut). -/
+private instance (priority := high) hasPullback_presheaf_thickeningAffineSpaces
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
 
 /-- A compatible pair of étale scheme charts for a thickening `i : X ⟶ X'` and an affine
 morphism `f : X ⟶ Y` of algebraic spaces over `S`, together with the pushouts of schemes they
@@ -141,11 +135,11 @@ structure ThickeningAffineAtlas {X X' Y : AlgebraicSpaces B S hS} (i : X ⟶ X')
   /-- The pushout `R' ⨿_{R₀} T` of schemes. -/
   Rel : BigFppfOver B S hS
   /-- The chart map of `X`. -/
-  p : yoneda.obj U ⟶ X.1
+  p : yoneda.obj U ⟶ X.obj
   /-- The chart map of `X'`. -/
-  p' : yoneda.obj U' ⟶ X'.1
+  p' : yoneda.obj U' ⟶ X'.obj
   /-- The chart map of `Y`. -/
-  q : yoneda.obj V ⟶ Y.1
+  q : yoneda.obj V ⟶ Y.obj
   /-- The thickening of charts. -/
   k : U ⟶ U'
   /-- The affine morphism of charts. -/
@@ -260,7 +254,7 @@ theorem isPushout_quotient_of_thickeningAffineAtlas
     {X X' Y : AlgebraicSpaces B S hS} {i : X ⟶ X'} {f : X ⟶ Y}
     (A : ThickeningAffineAtlas B S hS i f) :
     ∃ (E : AlgebraicSpaces B S hS) (a : X' ⟶ E) (b : Y ⟶ E), IsPushout i f a b ∧
-      ∃ qm : yoneda.obj A.P ⟶ E.1,
+      ∃ qm : yoneda.obj A.P ⟶ E.obj,
         IsPullback (yoneda.map A.s) (yoneda.map A.t) qm qm ∧
         (MorphismProperty.presheaf (MorphismProperty.inverseImage
           (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
@@ -274,7 +268,7 @@ theorem isPushout_quotient_of_thickeningAffineAtlas
   have := A.isAffineHom_gR
   let E : AlgebraicSpaces B S hS :=
     ⟨_, isAlgebraicSpace_quotient_unconditional B S hS A.s A.t⟩
-  let qm : yoneda.obj A.P ⟶ E.1 := quotientMap B S hS A.s A.t
+  let qm : yoneda.obj A.P ⟶ E.obj := quotientMap B S hS A.s A.t
   have hqm : IsPullback (yoneda.map A.s) (yoneda.map A.t) qm qm :=
     (quotientMap_isPullback B S hS A.s A.t).flip
   have hqmS := quotientMap_surjective_unconditional B S hS A.s A.t
@@ -289,9 +283,9 @@ theorem isPushout_quotient_of_thickeningAffineAtlas
     (BigFppfOver.toScheme B S hS).map_injective
       (by simpa only [Functor.map_comp] using A.isPushout_chart.w)
   have hAB := isPushout_algebraicSpaces_of_isThickening_of_isAffineHom
-    etale_gluingFunctor_obj_iff_forall B S hS A.k A.g A.a A.b A.isThickening_k A.isPushout_chart
+    B S hS A.k A.g A.a A.b A.isThickening_k A.isPushout_chart
   have hRR := isPushout_algebraicSpaces_of_isThickening_of_isAffineHom
-    etale_gluingFunctor_obj_iff_forall B S hS A.kR A.gR A.aR A.bR A.isThickening_kR
+    B S hS A.kR A.gR A.aR A.bR A.isThickening_kR
     A.isPushout_relation
   let a : X' ⟶ E := ObjectProperty.homMk a₀
   let b : Y ⟶ E := ObjectProperty.homMk b₀
@@ -315,7 +309,7 @@ theorem isPushout_quotient_of_thickeningAffineAtlas
     apply ObjectProperty.hom_ext
     refine hom_ext_of_etale_atlas B S hS X.property.isSheaf E.property.isSheaf A.p
       A.surjective_p A.etale_p ?_
-    show A.p ≫ i.hom ≫ a₀ = A.p ≫ f.hom ≫ b₀
+    change A.p ≫ i.hom ≫ a₀ = A.p ≫ f.hom ≫ b₀
     rw [← reassoc_of% A.isPullback_thickening.w, reassoc_of% A.isPullback_affine.w, ha₀, hb₀]
     simp only [← Functor.map_comp_assoc, hab]
   refine ⟨E, a, b, IsPushout.mk' hw ?_ ?_, qm, hqm, hqmS, hqmE, ha₀, hb₀⟩
@@ -336,7 +330,7 @@ theorem isPushout_quotient_of_thickeningAffineAtlas
           (⟨yoneda.obj A.U, isAlgebraicSpace_yoneda B S hS A.U⟩ : AlgebraicSpaces B S hS) ⟶
             ⟨yoneda.obj A.V, isAlgebraicSpace_yoneda B S hS A.V⟩) ≫ (pY ≫ bZ) := by
       apply ObjectProperty.hom_ext
-      show yoneda.map A.k ≫ A.p' ≫ aZ.hom = yoneda.map A.g ≫ A.q ≫ bZ.hom
+      change yoneda.map A.k ≫ A.p' ≫ aZ.hom = yoneda.map A.g ≫ A.q ≫ bZ.hom
       rw [reassoc_of% A.isPullback_thickening.w, ← reassoc_of% A.isPullback_affine.w]
       exact congrArg (fun φ => A.p ≫ φ.hom) hwZ
     let h := hAB.desc (pX' ≫ aZ) (pY ≫ bZ) hc
@@ -366,11 +360,11 @@ theorem isPushout_quotient_of_thickeningAffineAtlas
     refine ⟨ObjectProperty.homMk l, ?_, ?_⟩ <;> apply ObjectProperty.hom_ext
     · refine hom_ext_of_etale_atlas B S hS X'.property.isSheaf Z.property.isSheaf A.p'
         A.surjective_p' A.etale_p' ?_
-      show A.p' ≫ a₀ ≫ l = A.p' ≫ aZ.hom
+      change A.p' ≫ a₀ ≫ l = A.p' ≫ aZ.hom
       rw [reassoc_of% ha₀, hl, hhA]
     · refine hom_ext_of_etale_atlas B S hS Y.property.isSheaf Z.property.isSheaf A.q
         A.surjective_q A.etale_q ?_
-      show A.q ≫ b₀ ≫ l = A.q ≫ bZ.hom
+      change A.q ≫ b₀ ≫ l = A.q ≫ bZ.hom
       rw [reassoc_of% hb₀, hl, hhB]
 
 /-- A thickening `i : X ⟶ X'` and an affine morphism `f : X ⟶ Y` of algebraic spaces over `S`
@@ -430,7 +424,7 @@ private theorem isPullback_of_isThickening_of_etale {Z W R P : Scheme.{u}}
     ⟨inferInstance, inferInstance⟩
   exact (IsPullback.of_hasPullback s b).of_iso (asIso l).symm
     (Iso.refl _) (Iso.refl _) (Iso.refl _)
-    (by simp [l, pullback.lift_fst]) (by simp [l, pullback.lift_snd]) (by simp) (by simp)
+    (by simp [l]) (by simp [l]) (by simp) (by simp)
 
 /-- The comparison isomorphism between the restricted functor of points of an object of the
 site and the presheaf it represents is natural. -/
@@ -451,10 +445,10 @@ private theorem sourceMap_relation_swap {R U : BigFppfOver B S hS} (s t : R ⟶ 
         (relation B S hS t s) =
       Stacks.Groupoids.targetMap (Over.post (X := B.obj hS) B.inclusion)
         (relation B S hS s t) := by
-  show (Over.post (X := B.obj hS) B.inclusion).op.whiskerLeft
+  change (Over.post (X := B.obj hS) B.inclusion).op.whiskerLeft
     (yoneda.map (prod.lift _ _ ≫ prod.snd)) = _
   rw [prod.lift_snd]
-  show _ = (Over.post (X := B.obj hS) B.inclusion).op.whiskerLeft
+  change _ = (Over.post (X := B.obj hS) B.inclusion).op.whiskerLeft
     (yoneda.map (prod.lift _ _ ≫ prod.fst))
   rw [prod.lift_fst]
 
@@ -468,7 +462,7 @@ private theorem sourceMap_comp_pointsYonedaIso_hom {R U : BigFppfOver B S hS} (s
       (pointsYonedaIso (Over.post (X := B.obj hS) B.inclusion) R).hom ≫ yoneda.map s := by
   rw [← whiskerLeft_pointsYonedaIso_hom B S hS s]
   congr 1
-  show (Over.post (X := B.obj hS) B.inclusion).op.whiskerLeft
+  change (Over.post (X := B.obj hS) B.inclusion).op.whiskerLeft
     (yoneda.map (prod.lift _ _ ≫ prod.snd)) = _
   rw [prod.lift_snd]
 
@@ -504,7 +498,7 @@ private theorem exists_quotientSheafIso_of_etale_atlas
       Stacks.Groupoids.toQuotientSheaf (BigFppfOver.topology B S hS)
         (Over.post B.inclusion) (relation B S hS s t), by rw [Iso.hom_inv_id_assoc]⟩
   have hkrel : yoneda.map s ≫ k = yoneda.map t ≫ k := by
-    refine (cancel_epi (pointsYonedaIso (Over.post B.inclusion) R).hom).mp ?_
+    refine (Iso.cancel_iso_hom_left (pointsYonedaIso (Over.post B.inclusion) R) _ _).mp ?_
     rw [← Category.assoc _ (yoneda.map s) k, ← Category.assoc _ (yoneda.map t) k,
       ← h1, ← h2, Category.assoc, Category.assoc, hk,
       Stacks.Groupoids.sourceMap_toQuotientSheaf]
@@ -521,7 +515,7 @@ private theorem exists_quotientSheafIso_of_etale_atlas
         Category.assoc, Category.assoc, hl]
     refine ⟨(Stacks.Groupoids.quotientSheafDesc (BigFppfOver.topology B S hS)
       (Over.post B.inclusion) (relation B S hS s t) ⟨W, hW⟩ _ hcond).hom, ?_, ?_⟩
-    · refine (cancel_epi (pointsYonedaIso (Over.post B.inclusion) U).hom).mp ?_
+    · refine (Iso.cancel_iso_hom_left (pointsYonedaIso (Over.post B.inclusion) U) _ _).mp ?_
       rw [← Category.assoc _ k _, hk,
         Stacks.Groupoids.toQuotientSheaf_quotientSheafDesc]
     · intro d hd
@@ -658,7 +652,7 @@ theorem isPullback_chart_of_isPullback_source
       ((Over.post (X := B.obj hS) B.inclusion).map c) hs07 ht07 ≫ ⟨eG.hom⟩ =
       (⟨eF.hom ≫ φ⟩ : _ ⟶ (⟨G, hG⟩ : Sheaf (BigFppfOver.topology B S hS) (Type u))) := by
     refine (key _ ?_).trans (key _ rfl).symm
-    show Stacks.Groupoids.toQuotientSheaf (BigFppfOver.topology B S hS)
+    change Stacks.Groupoids.toQuotientSheaf (BigFppfOver.topology B S hS)
       (Over.post B.inclusion) (relation B S hS s t) ≫
       (Stacks.Groupoids.quotientSheafMap (BigFppfOver.topology B S hS)
         (Over.post B.inclusion) (relation B S hS s t) (relation B S hS s' t')
@@ -691,7 +685,7 @@ private theorem isThickeningHom_comp_iso {X Y Z : AlgebraicSpaces B S hS} {g : X
     obtain ⟨y, hy⟩ := pointsMap_surjective_of_isIso B S hS e.hom.hom z
     obtain ⟨x, hx⟩ := hg.surjective_pointsMap y
     refine ⟨x, ?_⟩
-    show pointsMap B S hS X.1 (g.hom ≫ e.hom.hom) x = z
+    change pointsMap B S hS X.obj (g.hom ≫ e.hom.hom) x = z
     rw [pointsMap_comp]
     simp only [Function.comp_apply]
     rw [hx]
@@ -772,8 +766,8 @@ theorem pushout_inr_isThickening
     (presheafSurjective_iff_isSurjective_yoneda B S hS (yoneda.obj A.P)
       (isAlgebraicSpace_yoneda B S hS A.P) A.V (yoneda.map A.b)).mp hbS
   have hqmPts : Function.Surjective (pointsMap B S hS (yoneda.obj A.P) qm) :=
-    (presheafSurjective_iff_isSurjective_yoneda B S hS E.1 E.property A.P qm).mp hqmS
-  have hbSurj : Function.Surjective (pointsMap B S hS Y.1 b.hom) := by
+    (presheafSurjective_iff_isSurjective_yoneda B S hS E.obj E.property A.P qm).mp hqmS
+  have hbSurj : Function.Surjective (pointsMap B S hS Y.obj b.hom) := by
     intro e
     obtain ⟨z, hz⟩ := hqmPts e
     obtain ⟨v, hv⟩ := hbPts z

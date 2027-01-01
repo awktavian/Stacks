@@ -57,28 +57,28 @@ variable (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 henselizations, followed by the factorization through the tautologically pointed neighbourhood
 `U`, is the structure morphism of the strict henselization of `U`. -/
 public theorem strictHenselizationSquareMap_comp_strictHenselizationEtaleFactor
-    (U : SmallEtale B S hS) (s : GeometricPoint U.obj.left.1) :
+    (U : SmallEtale B S hS) (s : GeometricPoint U.obj.left.obj) :
     strictHenselizationSquareMap B U.obj.left.property hS (B.inclusion.map U.obj.hom) s ≫
         strictHenselizationEtaleFactor B S hS (s.map (B.inclusion.map U.obj.hom)) U
           ⟨s.hom, rfl⟩ =
-      strictHenselizationToBase B U.obj.left.1 U.obj.left.property s := by
+      strictHenselizationToBase B U.obj.left.obj U.obj.left.property s := by
   have hetale : Etale (B.inclusion.map U.obj.hom) := U.property
-  have hp : (geometricPointToStrictHenselization B U.obj.left.1 U.obj.left.property s)
+  have hp : (geometricPointToStrictHenselization B U.obj.left.obj U.obj.left.property s)
         (closedPoint s.residueField) =
-      closedPoint (CommRingCat.of ↥(etaleLocalRing B U.obj.left.1 U.obj.left.property s)) := by
+      closedPoint (CommRingCat.of ↥(etaleLocalRing B U.obj.left.obj U.obj.left.property s)) := by
     have : IsLocalHom (CommRingCat.ofHom
-        (structureSheafStalkToGeometricField B U.obj.left.1 U.obj.left.property s)).hom :=
-      isLocalHom_structureSheafStalkToGeometricField B U.obj.left.1 U.obj.left.property s
+        (structureSheafStalkToGeometricField B U.obj.left.obj U.obj.left.property s)).hom :=
+      isLocalHom_structureSheafStalkToGeometricField B U.obj.left.obj U.obj.left.property s
     exact Spec_closedPoint
   have huniq := exists_lift_of_strictlyHenselian_of_weaklyEtale
     (B.inclusion.map U.obj.hom)
-    (strictHenselizationToBase B U.obj.left.1 U.obj.left.property s ≫
+    (strictHenselizationToBase B U.obj.left.obj U.obj.left.property s ≫
       B.inclusion.map U.obj.hom)
-    (geometricPointToStrictHenselization B U.obj.left.1 U.obj.left.property s) hp s.hom
+    (geometricPointToStrictHenselization B U.obj.left.obj U.obj.left.property s) hp s.hom
     (by rw [← Category.assoc,
-      geometricPointToStrictHenselization_comp B U.obj.left.1 U.obj.left.property s])
+      geometricPointToStrictHenselization_comp B U.obj.left.obj U.obj.left.property s])
   refine huniq.unique ⟨?_, ?_⟩
-    ⟨rfl, geometricPointToStrictHenselization_comp B U.obj.left.1 U.obj.left.property s⟩
+    ⟨rfl, geometricPointToStrictHenselization_comp B U.obj.left.obj U.obj.left.property s⟩
   · rw [Category.assoc, strictHenselizationEtaleFactor_comp]
     exact strictHenselizationSquareMap_comp B U.obj.left.property hS
       (B.inclusion.map U.obj.hom) s
@@ -106,16 +106,16 @@ public theorem bijective_germ_lift_iff (U : SmallEtale B S hS)
     (P : (SmallEtale B S hS)ᵒᵖ ⥤ Type (u + 1)) {A : Type (u + 1)} (z : A → P.obj (op U))
     (s : GeometricPoint S) (x : (geometricPointFiber B S hS s).obj U) :
     Function.Bijective (fun a : A => (geometricPointSitePoint B S hS
-        ((⟨s.residueField, x.1⟩ : GeometricPoint U.obj.left.1).map
-          (B.inclusion.map U.obj.hom))).toPresheafFiber U ⟨x.1, rfl⟩ P (z a)) ↔
+        ((⟨s.residueField, x.val⟩ : GeometricPoint U.obj.left.obj).map
+          (B.inclusion.map U.obj.hom))).toPresheafFiber U ⟨x.val, rfl⟩ P (z a)) ↔
       Function.Bijective (fun a : A =>
         (geometricPointSitePoint B S hS s).toPresheafFiber U x P (z a)) :=
   bijective_germ_congr B S hS U P z
-    (s' := (⟨s.residueField, x.1⟩ : GeometricPoint U.obj.left.1).map
-      (B.inclusion.map U.obj.hom)) x ⟨x.1, rfl⟩
-    (congrArg (fun m => (⟨s.residueField, m⟩ : GeometricPoint S)) x.2)
+    (s' := (⟨s.residueField, x.val⟩ : GeometricPoint U.obj.left.obj).map
+      (B.inclusion.map U.obj.hom)) x ⟨x.val, rfl⟩
+    (congrArg (fun m => (⟨s.residueField, m⟩ : GeometricPoint S)) x.property)
     ((Subtype.heq_iff_coe_eq fun v => Iff.of_eq (congrArg
-      (fun m => v ≫ B.inclusion.map U.obj.hom = m) x.2)).2 rfl)
+      (fun m => v ≫ B.inclusion.map U.obj.hom = m) x.property)).2 rfl)
 
 /-- If all specialization maps on stalks of a presheaf of sets are bijective, then the map
 sending an index to the germ over `U` of the corresponding section is bijective at a geometric
@@ -125,13 +125,13 @@ public theorem bijective_germ_iff_of_specializes (U : SmallEtale B S hS)
     (P : (SmallEtale B S hS)ᵒᵖ ⥤ Type (u + 1))
     (hsp : ∀ (r : GeometricPoint S) (σ : GeometricSpecialization B S hS r),
       Function.Bijective (specializationMapOnStalks σ P))
-    {A : Type (u + 1)} (z : A → P.obj (op U)) (s t : GeometricPoint U.obj.left.1)
+    {A : Type (u + 1)} (z : A → P.obj (op U)) (s t : GeometricPoint U.obj.left.obj)
     (hts : t.hom default ⤳ s.hom default) :
     Function.Bijective (fun a : A => (geometricPointSitePoint B S hS
         (s.map (B.inclusion.map U.obj.hom))).toPresheafFiber U ⟨s.hom, rfl⟩ P (z a)) ↔
       Function.Bijective (fun a : A => (geometricPointSitePoint B S hS
         (t.map (B.inclusion.map U.obj.hom))).toPresheafFiber U ⟨t.hom, rfl⟩ P (z a)) := by
-  obtain ⟨l, hl, -⟩ := exists_lift_toStrictHenselization_of_specializes B U.obj.left.1
+  obtain ⟨l, hl, -⟩ := exists_lift_toStrictHenselization_of_specializes B U.obj.left.obj
     U.obj.left.property (t.hom default) (s.hom default) hts t s rfl rfl
   have hbase := strictHenselizationSquareMap_comp B U.obj.left.property hS
     (B.inclusion.map U.obj.hom) s
@@ -145,7 +145,7 @@ public theorem bijective_germ_iff_of_specializes (U : SmallEtale B S hS)
   have hσ : (specializationFiberHom σ).app U ⟨s.hom, rfl⟩ = ⟨t.hom, rfl⟩ := by
     apply Subtype.ext
     rw [specializationFiberHom_app_val]
-    show (l ≫ strictHenselizationSquareMap B U.obj.left.property hS
+    change (l ≫ strictHenselizationSquareMap B U.obj.left.property hS
       (B.inclusion.map U.obj.hom) s) ≫ _ = t.hom
     rw [Category.assoc, hfactor, hl]
   have hcomp : (fun a : A => (geometricPointSitePoint B S hS
@@ -159,7 +159,7 @@ public theorem bijective_germ_iff_of_specializes (U : SmallEtale B S hS)
         (s.map (B.inclusion.map U.obj.hom))) U ⟨s.hom, rfl⟩) (z a)) ?_)
     exact congrArg (fun y : (geometricPointFiber B S hS
         (t.map (B.inclusion.map U.obj.hom))).obj U =>
-      colimit.ι ((CategoryOfElements.π (geometricPointFiber B S hS
+      colimit.ι ((Functor.Elements.π (geometricPointFiber B S hS
         (t.map (B.inclusion.map U.obj.hom)))).op ⋙ P)
         (op (Functor.elementsMk (geometricPointFiber B S hS
           (t.map (B.inclusion.map U.obj.hom))) U y)) (z a)) hσ

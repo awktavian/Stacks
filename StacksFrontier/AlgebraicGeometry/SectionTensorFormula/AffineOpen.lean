@@ -77,8 +77,7 @@ private theorem surjective_of_tmul_mem_range {R M N P : Type*} [CommRing R] [Add
     [Module R M] [AddCommGroup N] [Module R N] [AddCommGroup P] (f : P →+ M ⊗[R] N)
     (h : ∀ (m : M) (n : N), ∃ x, f x = m ⊗ₜ[R] n) : Function.Surjective f := by
   intro z
-  induction z using TensorProduct.induction_on with
-  | zero => exact ⟨0, map_zero _⟩
+  induction z using TensorProduct.inductionOn with
   | tmul m n => exact h m n
   | add a b ha hb =>
       obtain ⟨x, hx⟩ := ha
@@ -121,8 +120,7 @@ theorem bijective_of_tmulChange_eq {P : Type*} [AddCommGroup P]
   refine bijective_of_bijective_comp f (surjective_tmulChange hsmul) ?_
   have hfg : ⇑f ∘ ⇑(tmulChange hsmul) = ⇑g := by
     refine funext fun z => ?_
-    induction z using TensorProduct.induction_on with
-    | zero => simp
+    induction z using TensorProduct.inductionOn with
     | tmul m n => exact h m n
     | add a b ha hb => simp only [Function.comp_apply, map_add] at ha hb ⊢; rw [ha, hb]
   rwa [hfg]
@@ -157,11 +155,25 @@ def tensorSheafUnitAdd (F G : X.Modules) (V : X.Opens) :
       (((Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor
         ⟨((X.toRingedSpace)).presheaf, ((X.toRingedSpace)).IsSheaf⟩))).obj (F, G)).val.obj
           (op V) :=
-  (Hom.app ((PresheafOfModules.sheafificationAdjunction
-      (R := Stacks.RingedSpace.structureRingSheaf (X.toRingedSpace))
-      (𝟙 (Stacks.RingedSpace.structureRingSheaf (X.toRingedSpace)).obj)).unit.app
+  (Hom.app ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction
+      ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩).unit.app
         (PresheafOfModules.tensorObj (O := (X.toRingedSpace).presheaf) (F).val (G).val))
     (op V)).hom.toAddMonoidHom
+
+/-- The sealed sheafification unit followed by the inverse of
+`Stacks.SheafOfModules.Tensor.sheafificationIso` is Mathlib's sheafification unit. -/
+private lemma unit_comp_sheafificationIso_inv_app
+    (M : PresheafOfModules.{u} (Stacks.RingedSpace.structureRingSheaf X.toRingedSpace).obj) :
+    (Stacks.SheafOfModules.Tensor.sheafificationAdjunction
+        ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩).unit.app M ≫
+        (SheafOfModules.forget _ ⋙ PresheafOfModules.restrictScalars (𝟙 _)).map
+          ((Stacks.SheafOfModules.Tensor.sheafificationIso
+            ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩).inv.app M) =
+      (PresheafOfModules.sheafificationAdjunction
+        (𝟙 (Stacks.RingedSpace.structureRingSheaf X.toRingedSpace).obj)).unit.app M :=
+  (Iso.comp_inv_eq ((SheafOfModules.forget _ ⋙ PresheafOfModules.restrictScalars (𝟙 _)).mapIso
+    ((Stacks.SheafOfModules.Tensor.sheafificationIso _).app M))).mpr
+      (Stacks.SheafOfModules.Tensor.unit_comp_sheafificationIso_hom_app _ M).symm
 
 /-- The comparison is the sheafification unit of the sectionwise tensor product, read in `F ⊗ G`
 through `tensorSheafIsoTensorObj`. -/
@@ -170,7 +182,9 @@ lemma tensorSectionLinear_apply (F G : X.Modules) (V : X.Opens)
     tensorSectionLinear F G V t =
       (tensorSheafIsoTensorObj X.presheaf (schemeSheafCondition X) F G).hom.val.app (op V)
         (tensorSheafUnitAdd F G V t) :=
-  rfl
+  congrArg ((sheafifyIsoTensorObj X.presheaf (schemeSheafCondition X) F G).hom.val.app (op V))
+    (PresheafOfModules.hom_congr_apply'
+      (unit_comp_sheafificationIso_inv_app (PresheafOfModules.tensorObj F.val G.val)) (op V) t).symm
 
 /-- The comparison is bijective over an open exactly when the sheafification unit of the
 sectionwise tensor product is. -/
@@ -250,7 +264,7 @@ lemma restrictTmulFun_add_left (F G : X.Modules) (W : Z.Opens)
     (n : Γ((Scheme.Modules.restrictFunctor j).obj G, W)) :
     restrictTmulFun j F G W (m + m') n =
       restrictTmulFun j F G W m n + restrictTmulFun j F G W m' n := by
-  show restrictSectionAdd j F W (m + m') ⊗ₜ[Γ(X, j ''ᵁ W)] restrictSectionAdd j G W n =
+  change restrictSectionAdd j F W (m + m') ⊗ₜ[Γ(X, j ''ᵁ W)] restrictSectionAdd j G W n =
     restrictSectionAdd j F W m ⊗ₜ[Γ(X, j ''ᵁ W)] restrictSectionAdd j G W n +
       restrictSectionAdd j F W m' ⊗ₜ[Γ(X, j ''ᵁ W)] restrictSectionAdd j G W n
   rw [map_add, TensorProduct.add_tmul]
@@ -261,7 +275,7 @@ lemma restrictTmulFun_add_right (F G : X.Modules) (W : Z.Opens)
     (n n' : Γ((Scheme.Modules.restrictFunctor j).obj G, W)) :
     restrictTmulFun j F G W m (n + n') =
       restrictTmulFun j F G W m n + restrictTmulFun j F G W m n' := by
-  show restrictSectionAdd j F W m ⊗ₜ[Γ(X, j ''ᵁ W)] restrictSectionAdd j G W (n + n') =
+  change restrictSectionAdd j F W m ⊗ₜ[Γ(X, j ''ᵁ W)] restrictSectionAdd j G W (n + n') =
     restrictSectionAdd j F W m ⊗ₜ[Γ(X, j ''ᵁ W)] restrictSectionAdd j G W n +
       restrictSectionAdd j F W m ⊗ₜ[Γ(X, j ''ᵁ W)] restrictSectionAdd j G W n'
   rw [map_add, TensorProduct.tmul_add]
@@ -272,7 +286,7 @@ lemma restrictTmulFun_smul (F G : X.Modules) (W : Z.Opens) (r : Γ(Z, W))
     (m : Γ((Scheme.Modules.restrictFunctor j).obj F, W))
     (n : Γ((Scheme.Modules.restrictFunctor j).obj G, W)) :
     restrictTmulFun j F G W (r • m) n = restrictTmulFun j F G W m (r • n) := by
-  show restrictSectionAdd j F W (r • m) ⊗ₜ[Γ(X, j ''ᵁ W)] restrictSectionAdd j G W n =
+  change restrictSectionAdd j F W (r • m) ⊗ₜ[Γ(X, j ''ᵁ W)] restrictSectionAdd j G W n =
     restrictSectionAdd j F W m ⊗ₜ[Γ(X, j ''ᵁ W)] restrictSectionAdd j G W (r • n)
   rw [restrictSectionAdd_smul, restrictSectionAdd_smul, TensorProduct.smul_tmul]
 
@@ -323,8 +337,7 @@ lemma restrictTensorAdd_comp (F G : X.Modules) (W : Z.Opens) :
       tensorSheafUnitAdd ((Scheme.Modules.restrictFunctor j).obj F)
         ((Scheme.Modules.restrictFunctor j).obj G) W := by
   refine AddMonoidHom.ext fun z => ?_
-  induction z using TensorProduct.induction_on with
-  | zero => rw [map_zero, map_zero]
+  induction z using TensorProduct.inductionOn with
   | tmul m n =>
       exact Stacks.AlgebraicGeometry.RestrictionSections.restrictTensorIso_hom_unit_tmul
         j F G W m n

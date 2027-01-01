@@ -47,7 +47,7 @@ over the spectrum of a ring** (Stacks 04SG). For `f : X ⟶ Y` with `Y` affine t
 `Y ≅ h_{(Spec A, g)}`, an algebraic space `X_A` over `Spec A` and an isomorphism `Λ X_A ≅ X`
 under which `f` is the lower-shriek extension of the structure morphism of `X_A`. -/
 theorem exists_relocalizeSpec_of_isAffineSpace {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (hY : IsAffineSpace B S hS Y.1) :
+    (hY : IsAffineSpace B S hS Y.obj) :
     ∃ (A : Type u) (_ : CommRing A) (hA : B.Contains (Spec (.of A)))
       (g : B.obj hA ⟶ B.obj hS) (eY : Y ≅ schemeSpace (Over.mk g))
       (XA : AlgebraicSpaces B (Spec (.of A)) hA) (e : relocalizeSpace B hA hS g XA ≅ X),

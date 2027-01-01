@@ -46,6 +46,10 @@ the dévissage of 03RM compares against.
 * [Stacks Project, Tag 03RM](https://stacks.math.columbia.edu/tag/03RM)
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -93,6 +97,7 @@ abbrev residueFieldDirectImage :
 a closed point of a curve this is one summand of the third term of the divisor sequence of
 Stacks 03RM. -/
 abbrev integerSkyscraper : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v} :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} (Spec (X.residueField x))
   (residueFieldDirectImage.{u, v} X x).obj
     ((constantSheaf (Spec (X.residueField x)).smallEtaleTopology
       AddCommGrpCat.{max (u + 1) v}).obj (AddCommGrpCat.of (ULift ℤ)))
@@ -100,6 +105,7 @@ abbrev integerSkyscraper : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1)
 /-- The sections of the skyscraper sheaf `i_{x,*} ℤ` over an étale `X`-scheme `U` are the
 sections of the constant sheaf `ℤ` over the fibre `U ×_X Spec κ(x)`. -/
 theorem integerSkyscraper_obj_obj (U : X.Etale) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} (Spec (X.residueField x))
     (integerSkyscraper.{u, v} X x).obj.obj (op U) =
       ((constantSheaf (Spec (X.residueField x)).smallEtaleTopology
         AddCommGrpCat.{max (u + 1) v}).obj (AddCommGrpCat.of (ULift ℤ))).obj.obj

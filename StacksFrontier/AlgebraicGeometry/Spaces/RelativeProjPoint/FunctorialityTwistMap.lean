@@ -397,7 +397,7 @@ namespace RelativeProjSituation
 section Generic
 
 variable (s : RelativeProjSituation.{u, m}) (V : BigFppfOver s.site s.base s.containsBase)
-  (v : yoneda.obj V ⟶ s.space.1)
+  (v : yoneda.obj V ⟶ s.space.obj)
 
 /-- The reading of the scheme of `V ×_X P` as `Proj_V(v^*𝒜)` is the identification of the second
 assertion of Stacks 084B. -/
@@ -423,20 +423,20 @@ section Map
 
 variable {X : AlgebraicSpaces B S hS}
   {𝒜₁ 𝒜₂ : SheafOfModules.GradedAlgebra.{u, m, u, u + 1} (structureRingSheaf B S hS X)}
-  (h₁c : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ) (a : (𝒜₁.piece i).val.obj U)
+  (h₁c : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ) (a : (𝒜₁.piece i).val.obj U)
     (b : (𝒜₁.piece j).val.obj U), HEq ((𝒜₁.mul i j).app U a b) ((𝒜₁.mul j i).app U b a))
   (h₁n : ∀ n : ℤ, n < 0 → Limits.IsZero (𝒜₁.piece n))
   (h₁q : ∀ n : ℤ, (𝒜₁.piece n).IsQuasicoherentOnSite)
-  (h₁k : ∀ (n : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ),
+  (h₁k : ∀ (n : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ),
     HasCardinalLT ↥((𝒜₁.piece n).val.obj U) B.cutoff)
-  (h₂c : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ) (a : (𝒜₂.piece i).val.obj U)
+  (h₂c : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ) (a : (𝒜₂.piece i).val.obj U)
     (b : (𝒜₂.piece j).val.obj U), HEq ((𝒜₂.mul i j).app U a b) ((𝒜₂.mul j i).app U b a))
   (h₂n : ∀ n : ℤ, n < 0 → Limits.IsZero (𝒜₂.piece n))
   (h₂q : ∀ n : ℤ, (𝒜₂.piece n).IsQuasicoherentOnSite)
-  (h₂k : ∀ (n : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ),
+  (h₂k : ∀ (n : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ),
     HasCardinalLT ↥((𝒜₂.piece n).val.obj U) B.cutoff)
   (ψ : SheafOfModules.GradedAlgebra.UnitalHom 𝒜₁ 𝒜₂)
-  (Px : Presentation B S hS X.1 X.2)
+  (Px : Presentation B S hS X.obj X.property)
 
 local notation "𝔰₁" => RelativeProjSituation.mk B S hS X 𝒜₁ h₁c h₁n h₁q h₁k
 local notation "𝔰₂" => RelativeProjSituation.mk B S hS X 𝒜₂ h₂c h₂n h₂q h₂k
@@ -446,7 +446,7 @@ local notation "𝒢" => relativeMapSpace h₁c h₁n h₁q h₁k h₂c h₂n h�
 /-- **The map `θ_n : r_ψ^*𝒪_P(n) ⟶ ι^*𝒪_Q(n)` of Stacks 085F on the chart `U(ψ)_U`** over a scheme
 point `u : U ⟶ X`: the degree-`n` component of Tag 07ZG's `θ` for `ψ|_U`, read on
 `U(ψ) ×_X U ≅ U(ψ|_U)`. -/
-def twistChartMap (U : BigFppfOver B S hS) (u : yoneda.obj U ⟶ X.1) (n : ℤ) :
+def twistChartMap (U : BigFppfOver B S hS) (u : yoneda.obj U ⟶ X.obj) (n : ℤ) :
     quasicoherentPullbackObj B S hS ((𝔥).chartMapHom U u) ((𝔰₁).twistPieceQcoh U u n) ⟶
       quasicoherentPullbackObj B S hS ((𝔥).chartIncl U u) ((𝔰₂).twistPieceQcoh U u n) :=
   (𝔥).chartTwistMap U u n ((𝔰₁).toRelativeProj U u) ((𝔰₁).toRelativeProj_eq_fibreIso_hom U u)
@@ -457,12 +457,12 @@ def twistChartMap (U : BigFppfOver B S hS) (u : yoneda.obj U ⟶ X.1) (n : ℤ) 
 with the transitions of the twists `𝒪_P(n)` and `𝒪_Q(n)`, there is a unique morphism
 `r_ψ^*𝒪_P(n) ⟶ ι^*𝒪_Q(n)` which is `θ_n` on the chart. -/
 theorem existsUnique_isDescendedChartHom_twistChartMap (n : ℤ)
-    (hθU : (𝔥).ChartTransitionsCompatible Px (𝒢).2 (𝔰₁).isAlgebraicSpace_relativeProjFunctor
+    (hθU : (𝔥).ChartTransitionsCompatible Px (𝒢).property (𝔰₁).isAlgebraicSpace_relativeProjFunctor
       (𝔰₂).isAlgebraicSpace_relativeProjFunctor ((𝔰₁).twistPieceQcoh Px.U Px.toSpace n)
       ((𝔰₁).twistTransition Px n) ((𝔰₂).twistPieceQcoh Px.U Px.toSpace n)
       ((𝔰₂).twistTransition Px n)
       (twistChartMap h₁c h₁n h₁q h₁k h₂c h₂n h₂q h₂k ψ Px.U Px.toSpace n)) :
-    ∃! χ, (𝔥).IsDescendedChartHom Px (𝒢).2 (𝔰₁).isAlgebraicSpace_relativeProjFunctor
+    ∃! χ, (𝔥).IsDescendedChartHom Px (𝒢).property (𝔰₁).isAlgebraicSpace_relativeProjFunctor
       (𝔰₂).isAlgebraicSpace_relativeProjFunctor ((𝔰₁).twistPieceQcoh Px.U Px.toSpace n)
       ((𝔰₁).twistTransition Px n) ((𝔰₁).presentationSchemeCocycle_twistTransition Px n)
       ((𝔰₁).presentationSchemeUnit_twistTransition Px n)
@@ -470,7 +470,7 @@ theorem existsUnique_isDescendedChartHom_twistChartMap (n : ℤ)
       ((𝔰₂).twistTransition Px n) ((𝔰₂).presentationSchemeCocycle_twistTransition Px n)
       ((𝔰₂).presentationSchemeUnit_twistTransition Px n)
       (twistChartMap h₁c h₁n h₁q h₁k h₂c h₂n h₂q h₂k ψ Px.U Px.toSpace n) χ :=
-  (𝔥).existsUnique_isDescendedChartHom Px (𝒢).2 (𝔰₁).isAlgebraicSpace_relativeProjFunctor
+  (𝔥).existsUnique_isDescendedChartHom Px (𝒢).property (𝔰₁).isAlgebraicSpace_relativeProjFunctor
       (𝔰₂).isAlgebraicSpace_relativeProjFunctor ((𝔰₁).twistPieceQcoh Px.U Px.toSpace n)
       ((𝔰₁).twistTransition Px n) ((𝔰₁).presentationSchemeCocycle_twistTransition Px n)
       ((𝔰₁).presentationSchemeUnit_twistTransition Px n)

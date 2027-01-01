@@ -49,6 +49,12 @@ constant sheaves.
 * [Stacks Project, Tag 09C6](https://stacks.math.columbia.edu/tag/09C6)
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.RingedSite.moduleHasSheafify
+  AlgebraicGeometry.RingedSite.moduleWEqualsLocallyBijective
+
+attribute [local instance] AlgebraicGeometry.ProEtale.adicQuotientConstantTower_obj_additive
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory CochainComplex.KFlatBifunctor

@@ -133,7 +133,7 @@ public theorem exists_distanceToZ_eq_one_specializes_of_no_component
     (hx' : x' ∈ depthTwoLocus S)
     (hcomponent : ¬ ∃ C : Set (S.Yι.base ⁻¹' closure ({S.U.ι.base x} : Set S.X)),
       C ∈ irreducibleComponents (S.Yι.base ⁻¹' closure ({S.U.ι.base x} : Set S.X)) ∧
-        C ⊆ {y | S.Yι.base y.1 ∈ Set.range S.Zι.base}) :
+        C ⊆ {y | S.Yι.base y.val ∈ Set.range S.Zι.base}) :
     ∃ (y : S.U.toScheme) (r : S.Y),
       S.U.ι.base y = S.Yι.base r ∧
       S.distanceToZ r = 1 ∧
@@ -204,7 +204,7 @@ public theorem one_le_depth_stalk_of_isImmediateSpecialization_notMem_depthTwoLo
   classical
   by_cases hcomponent : ∃ C : Set (S.Yι.base ⁻¹' closure ({S.U.ι.base x} : Set S.X)),
       C ∈ irreducibleComponents (S.Yι.base ⁻¹' closure ({S.U.ι.base x} : Set S.X)) ∧
-        C ⊆ {y | S.Yι.base y.1 ∈ Set.range S.Zι.base}
+        C ⊆ {y | S.Yι.base y.val ∈ Set.range S.Zι.base}
   · exact one_le_depth_stalk_of_component_subset_Z S F d hd K hK hcd hstrict x hx
       hcomponent
   · have hcat := Dualizing.isUniversallyCatenary_of_isDualizingComplex hK

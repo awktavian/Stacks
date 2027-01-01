@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.CategoryTheory.Sites.Limits
 public import StacksFrontier.AlgebraicGeometry.Spaces.AtlasMorphismDescent
 public import StacksFrontier.AlgebraicGeometry.Spaces.MonomorphicFieldRepresentative
 public import StacksFrontier.AlgebraicGeometry.Spaces.RecoveringMorphisms.ArbitraryBaseChartComparison
@@ -121,52 +122,52 @@ attribute [local instance] smallEtaleTopology_subcanonical
 variable (X Y) in
 /-- The sheaf `U ↦ Y(U)` on the small étale site of `X`: the morphisms from the étale charts of
 `X` into the algebraic space `Y`. -/
-def chartPointSheaf : Sheaf (SmallEtale.topology B S hS X.1) (Type u) :=
-  ⟨(SmallEtale.toOver B S hS X.1).op ⋙ Y.1,
-    SmallEtale.isSheaf_comp_toOver B S hS X.1 Y.2.isSheaf⟩
+def chartPointSheaf : Sheaf (SmallEtale.topology B S hS X.obj) (Type u) :=
+  ⟨(SmallEtale.toOver B S hS X.obj).op ⋙ Y.obj,
+    SmallEtale.isSheaf_comp_toOver B S hS X.obj Y.property.isSheaf⟩
 
 /-- For an affine étale chart `V` of `Y`, the map of sheaves `g⁻¹h_V ⟶ Ŷ` sending a section `s`
 over `U` to the composite `U ⟶ V ⟶ Y`, the first map being `f_s`. -/
-def chartPointMap' (V : SmallEtale B S hS Y.1) [IsAffine (chartSch V)] :
+def chartPointMap' (V : SmallEtale B S hS Y.obj) [IsAffine (chartSch V)] :
     invRep g V ⟶ chartPointSheaf X Y :=
-  ⟨{ app U := ↾fun s ↦ Y.1.map (OverBase.chartOverHom hover V U.unop s).op (yonedaEquiv V.obj.hom)
+  ⟨{ app U := ↾fun s ↦ Y.obj.map (OverBase.chartOverHom hover V U.unop s).op (yonedaEquiv V.obj.hom)
      naturality U U' i := by
       ext s
-      change Y.1.map (OverBase.chartOverHom hover V U'.unop ((invRep g V).obj.map i s)).op _ =
-        Y.1.map i.unop.hom.left.op (Y.1.map (OverBase.chartOverHom hover V U.unop s).op _)
+      change Y.obj.map (OverBase.chartOverHom hover V U'.unop ((invRep g V).obj.map i s)).op _ =
+        Y.obj.map i.unop.hom.left.op (Y.obj.map (OverBase.chartOverHom hover V U.unop s).op _)
       rw [show i = i.unop.op from rfl, OverBase.chartOverHom_restrict, op_comp,
         Functor.map_comp_apply]
       rfl }⟩
 
 /-- The value of `g⁻¹h_V ⟶ Ŷ` at a section `s`: the composite of `f_s` with the chart `V`. -/
-theorem chartPointMap_app' (V : SmallEtale B S hS Y.1) [IsAffine (chartSch V)]
-    (U : SmallEtale B S hS X.1) (s : (invRep g V).obj.obj (op U)) :
+theorem chartPointMap_app' (V : SmallEtale B S hS Y.obj) [IsAffine (chartSch V)]
+    (U : SmallEtale B S hS X.obj) (s : (invRep g V).obj.obj (op U)) :
     (chartPointMap' g hover V).hom.app (op U) s =
-      Y.1.map (OverBase.chartOverHom hover V U s).op (yonedaEquiv V.obj.hom) :=
+      Y.obj.map (OverBase.chartOverHom hover V U s).op (yonedaEquiv V.obj.hom) :=
   rfl
 
 /-- The maps `g⁻¹h_V ⟶ Ŷ` are natural in the affine chart `V`. -/
-theorem map_comp_chartPointMap' {V V' : SmallEtale B S hS Y.1} [IsAffine (chartSch V)]
+theorem map_comp_chartPointMap' {V V' : SmallEtale B S hS Y.obj} [IsAffine (chartSch V)]
     [IsAffine (chartSch V')] (c : V' ⟶ V) :
-    g.toToposHom.inverseImage.map ((SmallEtale.topology B S hS Y.1).yoneda.map c) ≫
+    g.toToposHom.inverseImage.map ((SmallEtale.topology B S hS Y.obj).yoneda.map c) ≫
       chartPointMap' g hover V = chartPointMap' g hover V' := by
   apply Sheaf.hom_ext
   ext U s
-  show Y.1.map (OverBase.chartOverHom hover V U.unop ((g.toToposHom.inverseImage.map
-      ((SmallEtale.topology B S hS Y.1).yoneda.map c)).hom.app (op U.unop) s)).op _ =
-    Y.1.map (OverBase.chartOverHom hover V' U.unop s).op _
+  change Y.obj.map (OverBase.chartOverHom hover V U.unop ((g.toToposHom.inverseImage.map
+      ((SmallEtale.topology B S hS Y.obj).yoneda.map c)).hom.app (op U.unop) s)).op _ =
+    Y.obj.map (OverBase.chartOverHom hover V' U.unop s).op _
   rw [OverBase.chartOverHom_map, op_comp, Functor.map_comp_apply, yonedaEquiv_naturality]
   congr 2
   exact CostructuredArrow.w c.hom
 
 /-- The section of `g_*Ŷ` over an affine chart `V` of `Y` adjoint to `g⁻¹h_V ⟶ Ŷ`. -/
-def chartPointSection' (V : SmallEtale B S hS Y.1) [IsAffine (chartSch V)] :
+def chartPointSection' (V : SmallEtale B S hS Y.obj) [IsAffine (chartSch V)] :
     (g.toToposHom.pushforward.obj (chartPointSheaf X Y)).obj.obj (op V) :=
-  (SmallEtale.topology B S hS Y.1).yonedaEquiv
+  (SmallEtale.topology B S hS Y.obj).yonedaEquiv
     (g.toToposHom.adj.homEquiv _ _ (chartPointMap' g hover V))
 
 /-- The sections of `g_*Ŷ` over the affine charts are compatible with restriction. -/
-theorem chartPointSection_restrict' {V V' : SmallEtale B S hS Y.1} [IsAffine (chartSch V)]
+theorem chartPointSection_restrict' {V V' : SmallEtale B S hS Y.obj} [IsAffine (chartSch V)]
     [IsAffine (chartSch V')] (c : V' ⟶ V) :
     (g.toToposHom.pushforward.obj (chartPointSheaf X Y)).obj.map c.op
       (chartPointSection' g hover V) = chartPointSection' g hover V' := by
@@ -177,9 +178,9 @@ theorem chartPointSection_restrict' {V V' : SmallEtale B S hS Y.1} [IsAffine (ch
 /-- The sections of `g_*Ŷ` over the affine charts of `Y`, as a map of presheaves on the affine
 étale site out of the terminal presheaf. -/
 def chartPointSectionsAffine' :
-    (AffineEtale.inclusion B S hS Y.1).op ⋙ (⊤_ Sheaf (SmallEtale.topology B S hS Y.1)
+    (AffineEtale.inclusion B S hS Y.obj).op ⋙ (⊤_ Sheaf (SmallEtale.topology B S hS Y.obj)
       (Type u)).obj ⟶
-      (AffineEtale.inclusion B S hS Y.1).op ⋙
+      (AffineEtale.inclusion B S hS Y.obj).op ⋙
         (g.toToposHom.pushforward.obj (chartPointSheaf X Y)).obj where
   app V := ↾fun _ ↦
     haveI : IsAffine (chartSch V.unop.obj) := V.unop.property
@@ -192,64 +193,72 @@ def chartPointSectionsAffine' :
 
 /-- The global section of `g_*Ŷ` glued from the sections over the affine charts of `Y`. -/
 def chartPointGlobalSection' :
-    ⊤_ Sheaf (SmallEtale.topology B S hS Y.1) (Type u) ⟶
+    ⊤_ Sheaf (SmallEtale.topology B S hS Y.obj) (Type u) ⟶
       g.toToposHom.pushforward.obj (chartPointSheaf X Y) :=
-  have := (AffineEtale.inclusion_isSpecialCocontinuous B S hS Y.1 Y.2).2
-  have := Functor.IsDenseSubsite.isCoverDense (AffineEtale.topology B S hS Y.1)
-    (SmallEtale.topology B S hS Y.1) (AffineEtale.inclusion B S hS Y.1)
-  have := Functor.IsDenseSubsite.isLocallyFull (AffineEtale.topology B S hS Y.1)
-    (SmallEtale.topology B S hS Y.1) (AffineEtale.inclusion B S hS Y.1)
+  have := (AffineEtale.inclusion_isSpecialCocontinuous B S hS Y.obj Y.property).2
+  have := Functor.IsDenseSubsite.isCoverDense (AffineEtale.topology B S hS Y.obj)
+    (SmallEtale.topology B S hS Y.obj) (AffineEtale.inclusion B S hS Y.obj)
+  have := Functor.IsDenseSubsite.isLocallyFull (AffineEtale.topology B S hS Y.obj)
+    (SmallEtale.topology B S hS Y.obj) (AffineEtale.inclusion B S hS Y.obj)
   ⟨Functor.IsCoverDense.restrictHomEquivHom (chartPointSectionsAffine' g hover)⟩
 
 /-- Over an affine chart, the glued global section is the section attached to that chart. -/
-theorem chartPointGlobalSection_app' (V : SmallEtale B S hS Y.1) [IsAffine (chartSch V)]
-    (x : (⊤_ Sheaf (SmallEtale.topology B S hS Y.1) (Type u)).obj.obj (op V)) :
+theorem chartPointGlobalSection_app' (V : SmallEtale B S hS Y.obj) [IsAffine (chartSch V)]
+    (x : (⊤_ Sheaf (SmallEtale.topology B S hS Y.obj) (Type u)).obj.obj (op V)) :
     (chartPointGlobalSection' g hover).hom.app (op V) x = chartPointSection' g hover V := by
-  have := (AffineEtale.inclusion_isSpecialCocontinuous B S hS Y.1 Y.2).2
-  have := Functor.IsDenseSubsite.isCoverDense (AffineEtale.topology B S hS Y.1)
-    (SmallEtale.topology B S hS Y.1) (AffineEtale.inclusion B S hS Y.1)
-  have := Functor.IsDenseSubsite.isLocallyFull (AffineEtale.topology B S hS Y.1)
-    (SmallEtale.topology B S hS Y.1) (AffineEtale.inclusion B S hS Y.1)
+  have := (AffineEtale.inclusion_isSpecialCocontinuous B S hS Y.obj Y.property).2
+  have := Functor.IsDenseSubsite.isCoverDense (AffineEtale.topology B S hS Y.obj)
+    (SmallEtale.topology B S hS Y.obj) (AffineEtale.inclusion B S hS Y.obj)
+  have := Functor.IsDenseSubsite.isLocallyFull (AffineEtale.topology B S hS Y.obj)
+    (SmallEtale.topology B S hS Y.obj) (AffineEtale.inclusion B S hS Y.obj)
   have h := congr_app ((Functor.IsCoverDense.restrictHomEquivHom
-    (G := AffineEtale.inclusion B S hS Y.1)
+    (G := AffineEtale.inclusion B S hS Y.obj)
     (ℱ' := g.toToposHom.pushforward.obj (chartPointSheaf X Y))).symm_apply_apply
       (chartPointSectionsAffine' g hover))
-    (op (⟨V, (inferInstance : IsAffine (chartSch V))⟩ : AffineEtale B S hS Y.1))
+    (op (⟨V, (inferInstance : IsAffine (chartSch V))⟩ : AffineEtale B S hS Y.obj))
   exact ConcreteCategory.congr_hom h x
 
 /-- The map from the terminal sheaf to `Ŷ` adjoint to the glued global section. -/
-def chartPointFamily' : g.toToposHom.inverseImage.obj (⊤_ Sheaf (SmallEtale.topology B S hS Y.1)
+def chartPointFamily' : g.toToposHom.inverseImage.obj (⊤_ Sheaf (SmallEtale.topology B S hS Y.obj)
     (Type u)) ⟶ chartPointSheaf X Y :=
   (g.toToposHom.adj.homEquiv _ _).symm (chartPointGlobalSection' g hover)
 
 /-- The sections of the inverse image of the terminal sheaf are singletons. -/
-instance uniqueInverseImageTerminal (U : SmallEtale B S hS X.1) :
-    Unique ((g.toToposHom.inverseImage.obj (⊤_ Sheaf (SmallEtale.topology B S hS Y.1)
+@[instance_reducible]
+def uniqueInverseImageTerminal (U : SmallEtale B S hS X.obj) :
+    Unique ((g.toToposHom.inverseImage.obj (⊤_ Sheaf (SmallEtale.topology B S hS Y.obj)
       (Type u))).obj.obj (op U)) :=
-  haveI := g.toToposHom.preservesFiniteLimits
-  Functor.uniqueTerminalObj (P := g.toToposHom.inverseImage ⋙
-    Sheaf.sectionsFunctor (SmallEtale.topology B S hS X.1) (op U))
+  have hF : PreservesFiniteProducts g.toToposHom.inverseImage :=
+    ⟨fun n => g.toToposHom.preservesFiniteLimits.preservesFiniteLimits (Discrete (Fin n))⟩
+  have hG : PreservesFiniteProducts
+      (Sheaf.sectionsFunctor (SmallEtale.topology B S hS X.obj) (op U)) := inferInstance
+  @Functor.uniqueTerminalObj _ _
+    (inferInstanceAs (HasFiniteProducts (Sheaf (SmallEtale.topology B S hS Y.obj) (Type u))))
+    (g.toToposHom.inverseImage ⋙ Sheaf.sectionsFunctor (SmallEtale.topology B S hS X.obj) (op U))
+    (@comp_preservesFiniteProducts _ _ _ _ _ _ _ _ hF hG)
+
+attribute [local instance] AlgebraicGeometry.Space.uniqueInverseImageTerminal
 
 /-- **The point of `Y` over an étale chart `U` of `X` recovered from `g`.** -/
-def recoveredPoint' (U : SmallEtale B S hS X.1) : Y.1.obj (op U.obj.left) :=
+def recoveredPoint' (U : SmallEtale B S hS X.obj) : Y.obj.obj (op U.obj.left) :=
   (chartPointFamily' g hover).hom.app (op U) default
 
 /-- The recovered points are compatible with the morphisms of charts. -/
-theorem recoveredPoint_restrict' {U U' : SmallEtale B S hS X.1} (i : U' ⟶ U) :
-    Y.1.map i.hom.left.op (recoveredPoint' g hover U) = recoveredPoint' g hover U' := by
+theorem recoveredPoint_restrict' {U U' : SmallEtale B S hS X.obj} (i : U' ⟶ U) :
+    Y.obj.map i.hom.left.op (recoveredPoint' g hover U) = recoveredPoint' g hover U' := by
   refine (ConcreteCategory.congr_hom ((chartPointFamily' g hover).hom.naturality i.op)
     default).symm.trans ?_
   exact congrArg ((chartPointFamily' g hover).hom.app (op U')) (Subsingleton.elim _ _)
 
 /-- **The recovered point over `U` is the composite `U ⟶ V ⟶ Y` for every section `s` over
 `U` of `g⁻¹h_V`**, `V` an affine étale chart of `Y`. -/
-theorem recoveredPoint_eq' (V : SmallEtale B S hS Y.1) [IsAffine (chartSch V)]
-    (U : SmallEtale B S hS X.1) (s : (invRep g V).obj.obj (op U)) :
+theorem recoveredPoint_eq' (V : SmallEtale B S hS Y.obj) [IsAffine (chartSch V)]
+    (U : SmallEtale B S hS X.obj) (s : (invRep g V).obj.obj (op U)) :
     recoveredPoint' g hover U = (chartPointMap' g hover V).hom.app (op U) s := by
-  let k := terminal.from ((SmallEtale.topology B S hS Y.1).yoneda.obj V)
+  let k := terminal.from ((SmallEtale.topology B S hS Y.obj).yoneda.obj V)
   have hk : k ≫ chartPointGlobalSection' g hover =
       g.toToposHom.adj.homEquiv _ _ (chartPointMap' g hover V) := by
-    apply (SmallEtale.topology B S hS Y.1).yonedaEquiv.injective
+    apply (SmallEtale.topology B S hS Y.obj).yonedaEquiv.injective
     rw [GrothendieckTopology.yonedaEquiv_comp, chartPointGlobalSection_app']
     rfl
   have h :
@@ -262,14 +271,15 @@ theorem recoveredPoint_eq' (V : SmallEtale B S hS Y.1) [IsAffine (chartSch V)]
 /-- **The morphism of algebraic spaces recovered from `g`**: the descent of the recovered
 points along the étale charts of `X`. -/
 def recoveredHom' : X ⟶ Y :=
-  ObjectProperty.homMk (Classical.choose (exists_hom_of_chartFamily B S hS X.2 Y.2.isSheaf
+  ObjectProperty.homMk (Classical.choose
+      (exists_hom_of_chartFamily B S hS X.property Y.property.isSheaf
     (recoveredPoint' g hover) (fun i ↦ recoveredPoint_restrict' g hover i)))
 
 /-- The recovered morphism restricts on every étale chart `U` of `X` to the recovered point
 over `U`. -/
-theorem chart_comp_recoveredHom' (U : SmallEtale B S hS X.1) :
+theorem chart_comp_recoveredHom' (U : SmallEtale B S hS X.obj) :
     U.obj.hom ≫ (recoveredHom' g hover).hom = yonedaEquiv.symm (recoveredPoint' g hover U) :=
-  Classical.choose_spec (exists_hom_of_chartFamily B S hS X.2 Y.2.isSheaf
+  Classical.choose_spec (exists_hom_of_chartFamily B S hS X.property Y.property.isSheaf
     (recoveredPoint' g hover) (fun i ↦ recoveredPoint_restrict' g hover i)) U
 
 /-- **The recovered morphism is compatible with every chart morphism `f_s`.** -/
@@ -286,6 +296,8 @@ theorem exists_isChartCompatible' : ∃ f : X ⟶ Y, OverBase.IsChartCompatible 
   ⟨recoveredHom' g hover, isChartCompatible_recoveredHom' g hover⟩
 
 end Recovered
+
+attribute [local instance] AlgebraicGeometry.Space.uniqueInverseImageTerminal
 
 /-! ### The original forms, over a terminal base
 
@@ -304,46 +316,46 @@ attribute [local instance] smallEtaleTopology_subcanonical
 
 /-- For an affine étale chart `V` of `Y`, the map of sheaves `g⁻¹h_V ⟶ Ŷ` sending a section `s`
 over `U` to the composite `U ⟶ V ⟶ Y`, the first map being `f_s`. -/
-def chartPointMap (V : SmallEtale B S hS Y.1) [IsAffine (chartSch V)] :
+def chartPointMap (V : SmallEtale B S hS Y.obj) [IsAffine (chartSch V)] :
     invRep g V ⟶ chartPointSheaf X Y :=
-  ⟨{ app U := ↾fun s ↦ Y.1.map (chartOverHom hS₀ g V U.unop s).op (yonedaEquiv V.obj.hom)
+  ⟨{ app U := ↾fun s ↦ Y.obj.map (chartOverHom hS₀ g V U.unop s).op (yonedaEquiv V.obj.hom)
      naturality U U' i := by
       ext s
-      change Y.1.map (chartOverHom hS₀ g V U'.unop ((invRep g V).obj.map i s)).op _ =
-        Y.1.map i.unop.hom.left.op (Y.1.map (chartOverHom hS₀ g V U.unop s).op _)
+      change Y.obj.map (chartOverHom hS₀ g V U'.unop ((invRep g V).obj.map i s)).op _ =
+        Y.obj.map i.unop.hom.left.op (Y.obj.map (chartOverHom hS₀ g V U.unop s).op _)
       rw [show i = i.unop.op from rfl, chartOverHom_restrict, op_comp,
         Functor.map_comp_apply]
       rfl }⟩
 
 /-- The value of `g⁻¹h_V ⟶ Ŷ` at a section `s`: the composite of `f_s` with the chart `V`. -/
-theorem chartPointMap_app (V : SmallEtale B S hS Y.1) [IsAffine (chartSch V)]
-    (U : SmallEtale B S hS X.1) (s : (invRep g V).obj.obj (op U)) :
+theorem chartPointMap_app (V : SmallEtale B S hS Y.obj) [IsAffine (chartSch V)]
+    (U : SmallEtale B S hS X.obj) (s : (invRep g V).obj.obj (op U)) :
     (chartPointMap hS₀ g V).hom.app (op U) s =
-      Y.1.map (chartOverHom hS₀ g V U s).op (yonedaEquiv V.obj.hom) :=
+      Y.obj.map (chartOverHom hS₀ g V U s).op (yonedaEquiv V.obj.hom) :=
   rfl
 
 /-- The maps `g⁻¹h_V ⟶ Ŷ` are natural in the affine chart `V`. -/
-theorem map_comp_chartPointMap {V V' : SmallEtale B S hS Y.1} [IsAffine (chartSch V)]
+theorem map_comp_chartPointMap {V V' : SmallEtale B S hS Y.obj} [IsAffine (chartSch V)]
     [IsAffine (chartSch V')] (c : V' ⟶ V) :
-    g.toToposHom.inverseImage.map ((SmallEtale.topology B S hS Y.1).yoneda.map c) ≫
+    g.toToposHom.inverseImage.map ((SmallEtale.topology B S hS Y.obj).yoneda.map c) ≫
       chartPointMap hS₀ g V = chartPointMap hS₀ g V' := by
   apply Sheaf.hom_ext
   ext U s
-  show Y.1.map (chartOverHom hS₀ g V U.unop ((g.toToposHom.inverseImage.map
-      ((SmallEtale.topology B S hS Y.1).yoneda.map c)).hom.app (op U.unop) s)).op _ =
-    Y.1.map (chartOverHom hS₀ g V' U.unop s).op _
+  change Y.obj.map (chartOverHom hS₀ g V U.unop ((g.toToposHom.inverseImage.map
+      ((SmallEtale.topology B S hS Y.obj).yoneda.map c)).hom.app (op U.unop) s)).op _ =
+    Y.obj.map (chartOverHom hS₀ g V' U.unop s).op _
   rw [chartOverHom_map, op_comp, Functor.map_comp_apply, yonedaEquiv_naturality]
   congr 2
   exact CostructuredArrow.w c.hom
 
 /-- The section of `g_*Ŷ` over an affine chart `V` of `Y` adjoint to `g⁻¹h_V ⟶ Ŷ`. -/
-def chartPointSection (V : SmallEtale B S hS Y.1) [IsAffine (chartSch V)] :
+def chartPointSection (V : SmallEtale B S hS Y.obj) [IsAffine (chartSch V)] :
     (g.toToposHom.pushforward.obj (chartPointSheaf X Y)).obj.obj (op V) :=
-  (SmallEtale.topology B S hS Y.1).yonedaEquiv
+  (SmallEtale.topology B S hS Y.obj).yonedaEquiv
     (g.toToposHom.adj.homEquiv _ _ (chartPointMap hS₀ g V))
 
 /-- The sections of `g_*Ŷ` over the affine charts are compatible with restriction. -/
-theorem chartPointSection_restrict {V V' : SmallEtale B S hS Y.1} [IsAffine (chartSch V)]
+theorem chartPointSection_restrict {V V' : SmallEtale B S hS Y.obj} [IsAffine (chartSch V)]
     [IsAffine (chartSch V')] (c : V' ⟶ V) :
     (g.toToposHom.pushforward.obj (chartPointSheaf X Y)).obj.map c.op
       (chartPointSection hS₀ g V) = chartPointSection hS₀ g V' := by
@@ -354,9 +366,9 @@ theorem chartPointSection_restrict {V V' : SmallEtale B S hS Y.1} [IsAffine (cha
 /-- The sections of `g_*Ŷ` over the affine charts of `Y`, as a map of presheaves on the affine
 étale site out of the terminal presheaf. -/
 def chartPointSectionsAffine :
-    (AffineEtale.inclusion B S hS Y.1).op ⋙ (⊤_ Sheaf (SmallEtale.topology B S hS Y.1)
+    (AffineEtale.inclusion B S hS Y.obj).op ⋙ (⊤_ Sheaf (SmallEtale.topology B S hS Y.obj)
       (Type u)).obj ⟶
-      (AffineEtale.inclusion B S hS Y.1).op ⋙
+      (AffineEtale.inclusion B S hS Y.obj).op ⋙
         (g.toToposHom.pushforward.obj (chartPointSheaf X Y)).obj where
   app V := ↾fun _ ↦
     haveI : IsAffine (chartSch V.unop.obj) := V.unop.property
@@ -369,56 +381,56 @@ def chartPointSectionsAffine :
 
 /-- The global section of `g_*Ŷ` glued from the sections over the affine charts of `Y`. -/
 def chartPointGlobalSection :
-    ⊤_ Sheaf (SmallEtale.topology B S hS Y.1) (Type u) ⟶
+    ⊤_ Sheaf (SmallEtale.topology B S hS Y.obj) (Type u) ⟶
       g.toToposHom.pushforward.obj (chartPointSheaf X Y) :=
-  have := (AffineEtale.inclusion_isSpecialCocontinuous B S hS Y.1 Y.2).2
-  have := Functor.IsDenseSubsite.isCoverDense (AffineEtale.topology B S hS Y.1)
-    (SmallEtale.topology B S hS Y.1) (AffineEtale.inclusion B S hS Y.1)
-  have := Functor.IsDenseSubsite.isLocallyFull (AffineEtale.topology B S hS Y.1)
-    (SmallEtale.topology B S hS Y.1) (AffineEtale.inclusion B S hS Y.1)
+  have := (AffineEtale.inclusion_isSpecialCocontinuous B S hS Y.obj Y.property).2
+  have := Functor.IsDenseSubsite.isCoverDense (AffineEtale.topology B S hS Y.obj)
+    (SmallEtale.topology B S hS Y.obj) (AffineEtale.inclusion B S hS Y.obj)
+  have := Functor.IsDenseSubsite.isLocallyFull (AffineEtale.topology B S hS Y.obj)
+    (SmallEtale.topology B S hS Y.obj) (AffineEtale.inclusion B S hS Y.obj)
   ⟨Functor.IsCoverDense.restrictHomEquivHom (chartPointSectionsAffine hS₀ g)⟩
 
 /-- Over an affine chart, the glued global section is the section attached to that chart. -/
-theorem chartPointGlobalSection_app (V : SmallEtale B S hS Y.1) [IsAffine (chartSch V)]
-    (x : (⊤_ Sheaf (SmallEtale.topology B S hS Y.1) (Type u)).obj.obj (op V)) :
+theorem chartPointGlobalSection_app (V : SmallEtale B S hS Y.obj) [IsAffine (chartSch V)]
+    (x : (⊤_ Sheaf (SmallEtale.topology B S hS Y.obj) (Type u)).obj.obj (op V)) :
     (chartPointGlobalSection hS₀ g).hom.app (op V) x = chartPointSection hS₀ g V := by
-  have := (AffineEtale.inclusion_isSpecialCocontinuous B S hS Y.1 Y.2).2
-  have := Functor.IsDenseSubsite.isCoverDense (AffineEtale.topology B S hS Y.1)
-    (SmallEtale.topology B S hS Y.1) (AffineEtale.inclusion B S hS Y.1)
-  have := Functor.IsDenseSubsite.isLocallyFull (AffineEtale.topology B S hS Y.1)
-    (SmallEtale.topology B S hS Y.1) (AffineEtale.inclusion B S hS Y.1)
+  have := (AffineEtale.inclusion_isSpecialCocontinuous B S hS Y.obj Y.property).2
+  have := Functor.IsDenseSubsite.isCoverDense (AffineEtale.topology B S hS Y.obj)
+    (SmallEtale.topology B S hS Y.obj) (AffineEtale.inclusion B S hS Y.obj)
+  have := Functor.IsDenseSubsite.isLocallyFull (AffineEtale.topology B S hS Y.obj)
+    (SmallEtale.topology B S hS Y.obj) (AffineEtale.inclusion B S hS Y.obj)
   have h := congr_app ((Functor.IsCoverDense.restrictHomEquivHom
-    (G := AffineEtale.inclusion B S hS Y.1)
+    (G := AffineEtale.inclusion B S hS Y.obj)
     (ℱ' := g.toToposHom.pushforward.obj (chartPointSheaf X Y))).symm_apply_apply
       (chartPointSectionsAffine hS₀ g))
-    (op (⟨V, (inferInstance : IsAffine (chartSch V))⟩ : AffineEtale B S hS Y.1))
+    (op (⟨V, (inferInstance : IsAffine (chartSch V))⟩ : AffineEtale B S hS Y.obj))
   exact ConcreteCategory.congr_hom h x
 
 /-- The map from the terminal sheaf to `Ŷ` adjoint to the glued global section. -/
-def chartPointFamily : g.toToposHom.inverseImage.obj (⊤_ Sheaf (SmallEtale.topology B S hS Y.1)
+def chartPointFamily : g.toToposHom.inverseImage.obj (⊤_ Sheaf (SmallEtale.topology B S hS Y.obj)
     (Type u)) ⟶ chartPointSheaf X Y :=
   (g.toToposHom.adj.homEquiv _ _).symm (chartPointGlobalSection hS₀ g)
 
 /-- **The point of `Y` over an étale chart `U` of `X` recovered from `g`.** -/
-def recoveredPoint (U : SmallEtale B S hS X.1) : Y.1.obj (op U.obj.left) :=
+def recoveredPoint (U : SmallEtale B S hS X.obj) : Y.obj.obj (op U.obj.left) :=
   (chartPointFamily hS₀ g).hom.app (op U) default
 
 /-- The recovered points are compatible with the morphisms of charts. -/
-theorem recoveredPoint_restrict {U U' : SmallEtale B S hS X.1} (i : U' ⟶ U) :
-    Y.1.map i.hom.left.op (recoveredPoint hS₀ g U) = recoveredPoint hS₀ g U' := by
+theorem recoveredPoint_restrict {U U' : SmallEtale B S hS X.obj} (i : U' ⟶ U) :
+    Y.obj.map i.hom.left.op (recoveredPoint hS₀ g U) = recoveredPoint hS₀ g U' := by
   refine (ConcreteCategory.congr_hom ((chartPointFamily hS₀ g).hom.naturality i.op)
     default).symm.trans ?_
   exact congrArg ((chartPointFamily hS₀ g).hom.app (op U')) (Subsingleton.elim _ _)
 
 /-- **The recovered point over `U` is the composite `U ⟶ V ⟶ Y` for every section `s` over
 `U` of `g⁻¹h_V`**, `V` an affine étale chart of `Y`. -/
-theorem recoveredPoint_eq (V : SmallEtale B S hS Y.1) [IsAffine (chartSch V)]
-    (U : SmallEtale B S hS X.1) (s : (invRep g V).obj.obj (op U)) :
+theorem recoveredPoint_eq (V : SmallEtale B S hS Y.obj) [IsAffine (chartSch V)]
+    (U : SmallEtale B S hS X.obj) (s : (invRep g V).obj.obj (op U)) :
     recoveredPoint hS₀ g U = (chartPointMap hS₀ g V).hom.app (op U) s := by
-  let k := terminal.from ((SmallEtale.topology B S hS Y.1).yoneda.obj V)
+  let k := terminal.from ((SmallEtale.topology B S hS Y.obj).yoneda.obj V)
   have hk : k ≫ chartPointGlobalSection hS₀ g =
       g.toToposHom.adj.homEquiv _ _ (chartPointMap hS₀ g V) := by
-    apply (SmallEtale.topology B S hS Y.1).yonedaEquiv.injective
+    apply (SmallEtale.topology B S hS Y.obj).yonedaEquiv.injective
     rw [GrothendieckTopology.yonedaEquiv_comp, chartPointGlobalSection_app]
     rfl
   have h : g.toToposHom.inverseImage.map k ≫ chartPointFamily hS₀ g = chartPointMap hS₀ g V := by
@@ -430,14 +442,15 @@ theorem recoveredPoint_eq (V : SmallEtale B S hS Y.1) [IsAffine (chartSch V)]
 /-- **The morphism of algebraic spaces recovered from `g`**: the descent of the recovered
 points along the étale charts of `X`. -/
 def recoveredHom : X ⟶ Y :=
-  ObjectProperty.homMk (Classical.choose (exists_hom_of_chartFamily B S hS X.2 Y.2.isSheaf
+  ObjectProperty.homMk (Classical.choose
+      (exists_hom_of_chartFamily B S hS X.property Y.property.isSheaf
     (recoveredPoint hS₀ g) (fun i ↦ recoveredPoint_restrict hS₀ g i)))
 
 /-- The recovered morphism restricts on every étale chart `U` of `X` to the recovered point
 over `U`. -/
-theorem chart_comp_recoveredHom (U : SmallEtale B S hS X.1) :
+theorem chart_comp_recoveredHom (U : SmallEtale B S hS X.obj) :
     U.obj.hom ≫ (recoveredHom hS₀ g).hom = yonedaEquiv.symm (recoveredPoint hS₀ g U) :=
-  Classical.choose_spec (exists_hom_of_chartFamily B S hS X.2 Y.2.isSheaf
+  Classical.choose_spec (exists_hom_of_chartFamily B S hS X.property Y.property.isSheaf
     (recoveredPoint hS₀ g) (fun i ↦ recoveredPoint_restrict hS₀ g i)) U
 
 /-- **The recovered morphism is compatible with every chart morphism `f_s`.** -/

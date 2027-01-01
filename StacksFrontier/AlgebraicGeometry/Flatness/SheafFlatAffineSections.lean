@@ -81,13 +81,14 @@ theorem isFlat_of_forall_flat_sections {X : Scheme.{u}} (F : X.Modules) [F.IsQua
       (J := Opens.grothendieckTopology X.toTopCat) (O := X.sheaf) F := by
   rw [← isFlatOver_id_iff_isFlat]
   refine ((isFlatOver_tfae (𝟙 X : X ⟶ X) F).out 4 1).mp ?_
-  refine ⟨X.affineOpens, fun V => V.1, iSup_affineOpens_eq_top X, fun V => V.2, fun V => ?_⟩
-  refine ⟨PUnit.{u + 1}, fun _ => V.1, by simp, fun _ => V.2, fun _ => ?_⟩
+  refine ⟨X.affineOpens, fun V => V.val, iSup_affineOpens_eq_top X, fun V => V.property,
+      fun V => ?_⟩
+  refine ⟨PUnit.{u + 1}, fun _ => V.val, by simp, fun _ => V.property, fun _ => ?_⟩
   intro hUV
-  show @Module.Flat _ _ _ _
-    (Module.compHom Γ(F, V.1) ((𝟙 X : X ⟶ X).appLE V.1 V.1 hUV).hom)
+  change @Module.Flat _ _ _ _
+    (Module.compHom Γ(F, V.val) ((𝟙 X : X ⟶ X).appLE V.val V.val hUV).hom)
   rw [Scheme.Hom.id_appLE_hom]
-  exact h V.1 V.2
+  exact h V.val V.property
 
 /-- **Stacks Tag 01U4 for the identity morphism.** A quasi-coherent `𝒪_X`-module is flat exactly
 when its module of sections over every affine open is flat over the functions on that open. -/

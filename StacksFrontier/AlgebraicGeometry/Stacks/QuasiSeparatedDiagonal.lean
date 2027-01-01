@@ -17,7 +17,10 @@ site `B`, representable by algebraic spaces. Then the following are equivalent:
 2. the relative diagonal `Δ_f` is quasi-compact, and
 3. `Δ_f` is of finite type,
 
-each condition on `Δ_f` being read in the sense of Properties of Stacks, Section 04XB.
+all three conditions being read in the sense of Properties of Stacks, Section 04XB. This is
+Stacks 04YT, proved in `StacksFrontier.AlgebraicGeometry.Stacks.QuasiSeparatedDiagonalTFAE`;
+condition (1) is `AlgebraicGeometry.Stack.IsQuasiSeparated B S hS f.hom`, every
+algebraic space representing a base change of `f` to a scheme being quasi-separated over it.
 
 ## Main definitions
 
@@ -31,11 +34,19 @@ each condition on `Δ_f` being read in the sense of Properties of Stacks, Sectio
 * `AlgebraicGeometry.Space.isQuasiSeparated_of_mono`: a monomorphism of algebraic spaces over `S`
   is quasi-separated.
 * `AlgebraicGeometry.Stack.AlgebraicStacks.isQuasiSeparated_iff_isQuasiCompact_relativeDiagonal`:
-  `f` is quasi-separated if and only if `Δ_f` is quasi-compact.
+  `f` is quasi-separated in the sense of Definition 04YW (`Δ_f` quasi-compact and
+  quasi-separated) if and only if `Δ_f` is quasi-compact.
 * `AlgebraicGeometry.Stack.AlgebraicStacks.isQuasiCompact_relativeDiagonal_of_isFiniteType`:
   if `Δ_f` is of finite type, it is quasi-compact.
 * `AlgebraicGeometry.Stack.AlgebraicStacks.isFiniteType_relativeDiagonal_of_isQuasiCompact`:
   if `Δ_f` is quasi-compact, it is of finite type.
+
+## Implementation notes
+
+Stacks 04YT itself, with condition (1) read in the sense of Section 04XB, is
+`AlgebraicGeometry.Stack.AlgebraicStacks.isQuasiSeparated_relativeDiagonal_tfae` in
+`StacksFrontier.AlgebraicGeometry.Stacks.QuasiSeparatedDiagonalTFAE`; the implications (2) ⇒ (3) and
+(3) ⇒ (2) proved here are two of its inputs.
 
 ## References
 
@@ -86,25 +97,30 @@ its base change along a scheme-valued point of the target has structural morphis
 type, read as a morphism of algebraic spaces over `S`. -/
 abbrev IsFiniteType (f : 𝒳 ⟶ 𝒴) : Prop :=
   ∀ (U : BigFppfOver B S hS)
-    (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj)
+    (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj)
     (_hy : y ⋙ 𝒴.val.p = Over.map U.hom)
-    (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-    (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+    (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+    (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒴.val.p y
           (CatFiberedInGroupoids.homFunctor f))
         (presheafOfCategories (F ⋙ typeToCat)).p) →
       Space.IsFiniteType B S hS
         (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)).hom
+          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩)).hom
 
 namespace AlgebraicStacks
 
 variable {𝒵 𝒯 : Stack.AlgebraicStacks.{u, w} B S hS}
 
 /-- A 1-morphism `f : 𝒳 ⟶ 𝒴` of algebraic stacks over `S` which is representable by algebraic
-spaces is quasi-separated if and only if its relative diagonal `Δ_f` is quasi-compact. -/
-@[stacks 04YT "the equivalence of parts (1) and (2)"]
+spaces is quasi-separated in the sense of Definition 04YW — its relative diagonal `Δ_f` is
+quasi-compact and quasi-separated — if and only if `Δ_f` is quasi-compact. The second conjunct is
+automatic because `Δ_f` is a monomorphism.
+
+This is not condition (1) of Stacks 04YT, which reads quasi-separatedness of `f` in the sense of
+Section 04XB; that equivalence is `isQuasiSeparated_relativeDiagonal_tfae`. Stacks cites 04YT to
+show that the two readings agree for a representable `f`. -/
 theorem isQuasiSeparated_iff_isQuasiCompact_relativeDiagonal (f : 𝒵 ⟶ 𝒯)
     (hf : IsRepresentableByAlgebraicSpaces B S hS f.hom.hom) :
     IsQuasiSeparated B S hS f ↔

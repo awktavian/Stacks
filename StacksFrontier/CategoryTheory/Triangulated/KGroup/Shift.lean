@@ -20,7 +20,7 @@ surjective as soon as every class of an object is in its range.
 ## Implementation notes
 
 `CategoryTheory.Pretriangulated.K0` is a quotient of the free abelian group on the objects of
-`C`, so surjectivity is read off that presentation by `FreeAbelianGroup.induction_on`; nothing
+`C`, so surjectivity is read off that presentation by `FreeAddCommGroup.induction_on`; nothing
 here uses the octahedron axiom.
 
 ## References
@@ -80,7 +80,7 @@ theorem surjective_of_forall_cls_mem_range {A : Type*} [AddCommGroup A] (φ : A 
     (h : ∀ Y : C, cls Y ∈ φ.range) : Function.Surjective φ := by
   intro y
   obtain ⟨x, rfl⟩ := QuotientAddGroup.mk_surjective y
-  induction x using FreeAbelianGroup.induction_on with
+  induction x using FreeAddCommGroup.induction_on with
   | zero => exact ⟨0, by simp⟩
   | of Y => exact h Y
   | neg Y hY => obtain ⟨a, ha⟩ := hY; exact ⟨-a, by rw [map_neg, ha]; rfl⟩

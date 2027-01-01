@@ -63,23 +63,23 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 variable {A X : AlgebraicSpaces B S hS}
 
 /-- An open subspace of an algebraic space, as an algebraic space. -/
-abbrev OpenSubspaces.toSpace (U : OpenSubspaces B S hS A.1) : AlgebraicSpaces B S hS :=
-  ⟨U.1.toFunctor, U.2.1⟩
+abbrev OpenSubspaces.toSpace (U : OpenSubspaces B S hS A.obj) : AlgebraicSpaces B S hS :=
+  ⟨U.val.toFunctor, U.property.1⟩
 
 /-- The inclusion of an open subspace, as a morphism of algebraic spaces. -/
-abbrev OpenSubspaces.toSpaceι (U : OpenSubspaces B S hS A.1) : U.toSpace ⟶ A :=
-  ObjectProperty.homMk U.1.ι
+abbrev OpenSubspaces.toSpaceι (U : OpenSubspaces B S hS A.obj) : U.toSpace ⟶ A :=
+  ObjectProperty.homMk U.val.ι
 
 /-- The restriction `X_U = X ×_A U` of `f : X ⟶ A` over an open subspace `U ⊆ A`. -/
-abbrev restrictOver (f : X ⟶ A) (U : OpenSubspaces B S hS A.1) : AlgebraicSpaces B S hS :=
+abbrev restrictOver (f : X ⟶ A) (U : OpenSubspaces B S hS A.obj) : AlgebraicSpaces B S hS :=
   AlgebraicSpaces.fiberProduct B S hS f U.toSpaceι
 
 /-- The inclusion `X_U ⟶ X`. -/
-abbrev restrictOverι (f : X ⟶ A) (U : OpenSubspaces B S hS A.1) : restrictOver f U ⟶ X :=
+abbrev restrictOverι (f : X ⟶ A) (U : OpenSubspaces B S hS A.obj) : restrictOver f U ⟶ X :=
   ObjectProperty.homMk (pullback.fst f.hom U.toSpaceι.hom)
 
 /-- The restriction `f_U : X_U ⟶ U`. -/
-abbrev restrictOverHom (f : X ⟶ A) (U : OpenSubspaces B S hS A.1) :
+abbrev restrictOverHom (f : X ⟶ A) (U : OpenSubspaces B S hS A.obj) :
     restrictOver f U ⟶ U.toSpace :=
   ObjectProperty.homMk (pullback.snd f.hom U.toSpaceι.hom)
 
@@ -88,20 +88,20 @@ subspace `Z` whose points avoid those of `U` -- so a `U`-admissible blowup -- su
 transform of `F` with respect to `b` is an `𝒪_{X ×_A A'}`-module of finite presentation, flat
 over `A'`. -/
 abbrev IsFlatteningBlowup {A' : AlgebraicSpaces B S hS} (f : X ⟶ A)
-    (F : Modules.{u, u} B S hS X.1 X.2) (U : OpenSubspaces B S hS A.1)
-    (Z : ClosedSubspaces B S hS A.1) (b : A' ⟶ A) : Prop :=
-  IsFinitePresentation B S hS Z.1.ι ∧
-    Disjoint (subspacePointSet B S hS A.1 U.1) (subspacePointSet B S hS A.1 Z.1) ∧
+    (F : Modules.{u, u} B S hS X.obj X.property) (U : OpenSubspaces B S hS A.obj)
+    (Z : ClosedSubspaces B S hS A.obj) (b : A' ⟶ A) : Prop :=
+  IsFinitePresentation B S hS Z.val.ι ∧
+    Disjoint (subspacePointSet B S hS A.obj U.val) (subspacePointSet B S hS A.obj Z.val) ∧
     IsBlowupAlong B S hS Z b ∧
-    (strictTransformSheaf B S hS f b (Z.1.preimage b.hom) F).IsFinitePresentationOnSite ∧
-    IsFlatOver B S hS (strictTransformPullback B S hS f b).2
+    (strictTransformSheaf B S hS f b (Z.val.preimage b.hom) F).IsFinitePresentationOnSite ∧
+    IsFlatOver B S hS (strictTransformPullback B S hS f b).property
       (strictTransformPullbackToBlowUp B S hS f b).hom
-      (strictTransformSheaf B S hS f b (Z.1.preimage b.hom) F)
+      (strictTransformSheaf B S hS f b (Z.val.preimage b.hom) F)
 
 /-- A flattening blowup is a `U`-admissible blowup in the sense of Stacks 086B. -/
 theorem IsFlatteningBlowup.isAdmissibleBlowup {A' : AlgebraicSpaces B S hS} {f : X ⟶ A}
-    {F : Modules.{u, u} B S hS X.1 X.2} {U : OpenSubspaces B S hS A.1}
-    {Z : ClosedSubspaces B S hS A.1} {b : A' ⟶ A} (h : IsFlatteningBlowup f F U Z b) :
+    {F : Modules.{u, u} B S hS X.obj X.property} {U : OpenSubspaces B S hS A.obj}
+    {Z : ClosedSubspaces B S hS A.obj} {b : A' ⟶ A} (h : IsFlatteningBlowup f F U Z b) :
     IsAdmissibleBlowup B S hS U b :=
   ⟨Z, h.1, h.2.1, h.2.2.1⟩
 

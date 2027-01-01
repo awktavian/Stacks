@@ -38,9 +38,6 @@ open scoped TensorProduct
 
 universe u
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {T : BigFppfOver B S hS}
@@ -51,23 +48,23 @@ namespace OpenAffineChartSquare
 variable (c : OpenAffineChartSquare f)
 
 /-- The sections `Γ(U, 𝓕)` of a module over the affine chart of an `OpenAffineChartSquare`. -/
-abbrev chartSections (F : Modules.{u, u} B S hS X.1 X.2) :
+abbrev chartSections (F : Modules.{u, u} B S hS X.obj X.property) :
     ModuleCat.{u} Γ(chartScheme c.toChartDiagram.U, ⊤) :=
-  haveI : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj c.U)) :=
+  haveI : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj c.U)) :=
     c.isAffine_U
-  (representedAffineSections B S hS ((SmallEtale.toOver B S hS X.1).obj c.U)).obj
+  (representedAffineSections B S hS ((SmallEtale.toOver B S hS X.obj).obj c.U)).obj
     ((modulePullback B S hS (chartToSpace B S hS X c.U)).obj F)
 
 /-- **The sections over an affine chart are invertible.** Let `𝓕` be quasi-coherent, flat over
 `T`, with finitely presented sections over the chart `U` of `c`, and with invertible pullbacks to
 the fibres of `f`. Then `Γ(U, 𝓕)` is an invertible `Γ(U)`-module. -/
-theorem module_invertible_chartSections (F : Modules.{u, u} B S hS X.1 X.2)
-    (hFq : F.IsQuasicoherentOnSite) (hflat : IsFlatOver B S hS X.2 f.hom F)
+theorem module_invertible_chartSections (F : Modules.{u, u} B S hS X.obj X.property)
+    (hFq : F.IsQuasicoherentOnSite) (hflat : IsFlatOver B S hS X.property f.hom F)
     (hfp : Module.FinitePresentation Γ(chartScheme c.toChartDiagram.U, ⊤) (c.chartSections F))
     (hfib : ∀ s, IsInvertibleModule (residueFibre f s)
       ((modulePullback B S hS (residueFibreι f s)).obj F)) :
     Module.Invertible Γ(chartScheme c.toChartDiagram.U, ⊤) (c.chartSections F) := by
-  have : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj c.U)) :=
+  have : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj c.U)) :=
     c.isAffine_U
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj c.U.obj.left) := c.isAffine_U
   let M := c.chartSections F
@@ -131,14 +128,14 @@ theorem module_invertible_chartSections (F : Modules.{u, u} B S hS X.1 X.2)
       Γ(chartScheme (residueFibreChart f s c.U), ⊤) :=
     (CommRingCat.isPushout_iff_isPushout).1 (isPushout_appTop_of_isPullback hsq)
   let W := residueFibreChart f s c.U
-  have : IsAffine ((BigFppfOver.toScheme B S hS).obj W.1.left) :=
+  have : IsAffine ((BigFppfOver.toScheme B S hS).obj W.obj.left) :=
     c.isAffine_residueFibreChart s hs
   have hW := modulePullbackInvertible
     (chartToSpace B S hS (residueFibre f s) W) _ (hfib s)
   have hPq : ((modulePullback B S hS (chartToSpace B S hS X c.U)).obj F).IsQuasicoherentOnSite :=
     isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS _ F hFq
   have := isIso_representedAffineAssociatedAdjunction_counit_app B S hS
-    (U := (SmallEtale.toOver B S hS X.1).obj c.U) _ hPq
+    (U := (SmallEtale.toOver B S hS X.obj).obj c.U) _ hPq
   let e₁ : (modulePullback B S hS (chartToSpace B S hS (residueFibre f s) W)).obj
         ((modulePullback B S hS (residueFibreι f s)).obj F) ≅
       (modulePullback B S hS (representedSpaceMap B S hS (residueFibreChartFst f s c.U))).obj
@@ -150,13 +147,13 @@ theorem module_invertible_chartSections (F : Modules.{u, u} B S hS X.1 X.2)
   let e₂ := (modulePullback B S hS
       (representedSpaceMap B S hS (residueFibreChartFst f s c.U))).mapIso
       (asIso ((representedAffineAssociatedAdjunction B S hS
-        ((SmallEtale.toOver B S hS X.1).obj c.U)).counit.app
+        ((SmallEtale.toOver B S hS X.obj).obj c.U)).counit.app
           ((modulePullback B S hS (chartToSpace B S hS X c.U)).obj F))).symm
   let e₃ := (representedAffineAssociatedModulePullbackIso B S hS
       (residueFibreChartFst f s c.U)).app M
   have : Module.Invertible Γ(chartScheme (residueFibreChart f s c.U), ⊤)
       (Γ(chartScheme (residueFibreChart f s c.U), ⊤) ⊗[Γ(chartScheme c.toChartDiagram.U, ⊤)] M) :=
-    (isInvertibleModule_representedAffineAssociated_iff B S hS W.1.left _).1
+    (isInvertibleModule_representedAffineAssociated_iff B S hS W.obj.left _).1
       (isInvertibleModule_of_iso (e₁ ≪≫ e₂ ≪≫ e₃) hW)
   exact Module.nonempty_linearEquiv_localizedModule_of_invertible_baseChange
     (R := Γ(chartScheme c.toChartDiagram.V, ⊤)) (k := Γ((BigFppfOver.toScheme B S hS).obj
@@ -169,8 +166,9 @@ end OpenAffineChartSquare
 algebraic space to a scheme and `𝓕` a quasi-coherent `𝒪_X`-module, flat over `T`, whose sections
 over the affine étale charts of `X` over affine opens of `T` are finitely presented. If the
 pullback of `𝓕` to every fibre `X_s` is invertible, then `𝓕` is invertible. -/
-theorem isInvertibleModule_of_isInvertibleModule_residueFibre (F : Modules.{u, u} B S hS X.1 X.2)
-    (hFq : F.IsQuasicoherentOnSite) (hflat : IsFlatOver B S hS X.2 f.hom F)
+theorem isInvertibleModule_of_isInvertibleModule_residueFibre (F : Modules.{u, u} B S hS X.obj
+    X.property)
+    (hFq : F.IsQuasicoherentOnSite) (hflat : IsFlatOver B S hS X.property f.hom F)
     (hfp : ∀ c : OpenAffineChartSquare f,
       Module.FinitePresentation Γ(chartScheme c.toChartDiagram.U, ⊤) (c.chartSections F))
     (hfib : ∀ s, IsInvertibleModule (residueFibre f s)
@@ -179,7 +177,8 @@ theorem isInvertibleModule_of_isInvertibleModule_residueFibre (F : Modules.{u, u
   refine isInvertibleModule_of_pullback_isFpqcCovering B S hS
     (fun c : OpenAffineChartSquare f => chartToSpace B S hS X c.U) ?_ F hFq fun c => ?_
   · refine isFpqcCovering_of_isEtaleCovering B S hS _ _
-      ⟨X.2, fun c => (chartSpace B S hS X c.U).2, fun c => isEtale_chartToSpace B S hS X c.U, ?_⟩
+      ⟨X.property, fun c => (chartSpace B S hS X c.U).property,
+          fun c => isEtale_chartToSpace B S hS X c.U, ?_⟩
     refine Set.eq_univ_of_forall fun x => ?_
     obtain ⟨O, hO, hxO, -⟩ := exists_isAffineOpen_mem_and_subset
       (U := (⊤ : ((BigFppfOver.toScheme B S hS).obj T).Opens))
@@ -187,11 +186,11 @@ theorem isInvertibleModule_of_isInvertibleModule_residueFibre (F : Modules.{u, u
     obtain ⟨c, -, hxc⟩ := OpenAffineChartSquare.exists_of_mem x O hO hxO
     exact Set.mem_iUnion.2 ⟨c, hxc⟩
   · have : IsAffine ((BigFppfOver.toScheme B S hS).obj
-        ((SmallEtale.toOver B S hS X.1).obj c.U)) := c.isAffine_U
+        ((SmallEtale.toOver B S hS X.obj).obj c.U)) := c.isAffine_U
     have hPq : ((modulePullback B S hS (chartToSpace B S hS X c.U)).obj F).IsQuasicoherentOnSite :=
       isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS _ F hFq
     have hI := isIso_representedAffineAssociatedAdjunction_counit_app B S hS
-      (U := (SmallEtale.toOver B S hS X.1).obj c.U) _ hPq
+      (U := (SmallEtale.toOver B S hS X.obj).obj c.U) _ hPq
     exact isInvertibleModule_of_iso (@asIso _ _ _ _ _ hI)
       ((isInvertibleModule_representedAffineAssociated_iff B S hS _ _).2
         (c.module_invertible_chartSections F hFq hflat (hfp c) hfib))

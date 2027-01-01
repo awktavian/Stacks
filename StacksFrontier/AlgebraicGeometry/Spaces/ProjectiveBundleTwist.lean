@@ -177,7 +177,7 @@ attribute [local instance 10000] smallEtaleModulesAbelian
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {A : AlgebraicSpaces B S hS}
   (G : GroupoidInAlgebraicSpaces B S hS A) {X : AlgebraicSpaces B S hS} (φ : G.objects ⟶ X)
   (hφet : IsEtale B S hS φ.hom) (hφ : G.target ≫ φ = G.source ≫ φ)
-  (hcov : IsEtaleCovering B S hS (fun _ : Unit => G.objects.1) (fun _ => φ.hom))
+  (hcov : IsEtaleCovering B S hS (fun _ : Unit => G.objects.obj) (fun _ => φ.hom))
   (hrep : yoneda.relativelyRepresentable φ.hom)
   (hpb : IsPullback G.target.hom G.source.hom φ.hom φ.hom)
 
@@ -186,8 +186,9 @@ omit hφ in
 objects of a groupoid is **compatible with the canonical transition morphism** of Stacks 03M3:
 there is `β : t^*L ⟶ s^*L` with `t^*q ≫ β = α ≫ s^*q`. -/
 def QuotientTransitionCompatible (hφ : G.target ≫ φ = G.source ≫ φ)
-    (M : Modules.{u, u} B S hS X.1 X.2)
-    {L : Modules.{u, u} B S hS G.objects.1 G.objects.2} (q : (modulePullback B S hS φ).obj M ⟶ L) :
+    (M : Modules.{u, u} B S hS X.obj X.property)
+    {L : Modules.{u, u} B S hS G.objects.obj G.objects.property} (q : (modulePullback B S hS
+        φ).obj M ⟶ L) :
     Prop :=
   ∃ β : (modulePullback B S hS G.target).obj L ⟶ (modulePullback B S hS G.source).obj L,
     (modulePullback B S hS G.target).map q ≫ β =
@@ -242,7 +243,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 `a^*q ≫ β = c_{a,b} ≫ b^*q`, for `c_{a,b} : a^*φ^*M ≅ b^*φ^*M` the canonical comparison of
 Stacks 04W5. -/
 def DescentCompatible {A A' X : AlgebraicSpaces B S hS} (a b : A' ⟶ A) (φ : A ⟶ X)
-    (h : a ≫ φ = b ≫ φ) (M : Modules.{u, u} B S hS X.1 X.2) {L : Modules.{u, u} B S hS A.1 A.2}
+    (h : a ≫ φ = b ≫
+        φ) (M : Modules.{u, u} B S hS X.obj X.property) {L : Modules.{u, u} B S hS A.obj A.property}
     (q : (modulePullback B S hS φ).obj M ⟶ L) : Prop :=
   IsoCompatible a b (QuasiCoherentDescent.canonicalComparison a b φ φ h M) q
 
@@ -250,7 +252,7 @@ def DescentCompatible {A A' X : AlgebraicSpaces B S hS} (a b : A' ⟶ A) (φ : A
 compatible with the canonical comparison.** -/
 theorem descentCompatible_of_quotientDescends {T' T : BigFppfOver B S hS} (g g' : T' ⟶ T)
     {P X : AlgebraicSpaces B S hS} (φ : representedAlgebraicSpace B S hS T ⟶ P) (π : P ⟶ X)
-    (E : Modules.{u, u} B S hS X.1 X.2)
+    (E : Modules.{u, u} B S hS X.obj X.property)
     (h : representedSpaceMap B S hS g ≫ φ = representedSpaceMap B S hS g' ≫ φ)
     {ψR : representedAlgebraicSpace B S hS T' ⟶ X}
     (wg : representedSpaceMap B S hS g ≫ (φ ≫ π) = ψR)
@@ -267,14 +269,14 @@ theorem descentCompatible_of_quotientDescends {T' T : BigFppfOver B S hS} (g g' 
 
 variable {Fp : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {hFp : IsAlgebraicSpace B S hS Fp}
   (Pp : Presentation B S hS Fp hFp) {X : AlgebraicSpaces B S hS}
-  (π : (⟨Fp, hFp⟩ : AlgebraicSpaces B S hS) ⟶ X) (E : Modules.{u, u} B S hS X.1 X.2)
+  (π : (⟨Fp, hFp⟩ : AlgebraicSpaces B S hS) ⟶ X) (E : Modules.{u, u} B S hS X.obj X.property)
 
 /-- **A morphism out of the inverse image of a module along the atlas of a presentation which is
 compatible with the canonical comparison of the two legs is compatible with the canonical
 transition morphism of Stacks 03M3.** -/
 theorem exists_comp_eq_spaceBaseDescent_of_descentCompatible
-    {L : Modules.{u, u} B S hS (presentationGroupoid Pp).objects.1
-      (presentationGroupoid Pp).objects.2}
+    {L : Modules.{u, u} B S hS (presentationGroupoid Pp).objects.obj
+      (presentationGroupoid Pp).objects.property}
     (q : (modulePullback B S hS (presentationAtlas Pp)).obj ((modulePullback B S hS π).obj E) ⟶ L)
     (h : DescentCompatible (presentationGroupoid Pp).target (presentationGroupoid Pp).source
       (presentationAtlas Pp) (presentationAtlas_comm Pp) ((modulePullback B S hS π).obj E) q) :
@@ -291,7 +293,7 @@ end Bridge
 section Twist
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
-  (E : Modules.{u, u} B S hS X.1 X.2) [hE : E.IsQuasicoherentOnSite]
+  (E : Modules.{u, u} B S hS X.obj X.property) [hE : E.IsQuasicoherentOnSite]
   (hfree : SheafOfModules.IsFiniteLocallyFreeOnSite E)
 
 omit hE in
@@ -303,7 +305,7 @@ private theorem epi_iso_hom_comp_iso_inv_comp {C : Type*} [Category C] {a b c d 
 
 /-- The tautological quotient of the presenting chart bundle is an epimorphism: its reading on
 the scheme `P_U` is the tautological quotient of `𝐏(ℰ|_U)` up to isomorphisms. -/
-instance epi_projectiveBundleChartQuotient : Epi (projectiveBundleChartQuotient E hfree) :=
+theorem epi_projectiveBundleChartQuotient : Epi (projectiveBundleChartQuotient E hfree) :=
   epi_of_epi_representedZariski_map (isQuasicoherentOnSite_projectiveBundleChartTwist E hfree) _
     (by
       rw [representedZariski_map_projectiveBundleChartQuotient]
@@ -311,6 +313,8 @@ instance epi_projectiveBundleChartQuotient : Epi (projectiveBundleChartQuotient 
       exact epi_iso_hom_comp_iso_inv_comp _ _ _
         (Stacks.RelativeProj.epi_tautologicalDatumUniv (chartBundleModule E (bundleBaseChart X)))
         _)
+
+attribute [local instance] AlgebraicGeometry.Space.epi_projectiveBundleChartQuotient
 
 /-- The tautological quotient of the presenting chart bundle is compatible with the canonical
 comparison of the two pullbacks of `π^*ℰ` to the relation chart bundle. -/
@@ -408,13 +412,13 @@ def projectiveBundleTwistChartReadingIso :
       (projectiveBundleTwistAtlasIso E hfree)) ≪≫ projectiveBundleChartTwistReadingIso E hfree
 
 /-- The twist `𝒪(1)` of a chart bundle `𝐏(ℰ|_V)` is invertible (Stacks 01OB). -/
-instance isInvertibleModule_chartBundleTwist (V : SmallEtale B S hS X.1) :
+instance isInvertibleModule_chartBundleTwist (V : SmallEtale B S hS X.obj) :
     Stacks.Ample.IsInvertibleModule (chartBundle E V) (chartBundleTwist E V) :=
   Stacks.RelativeProj.isInvertible_tautologicalDatumTwist (chartBundleModule E V)
 
 /-- The atlas `P_U ⟶ P` of the projective bundle is surjective on points. -/
 theorem surjective_pointsMap_projectiveBundleAtlas :
-    Function.Surjective (pointsMap B S hS (projectiveBundleGroupoid E hfree).objects.1
+    Function.Surjective (pointsMap B S hS (projectiveBundleGroupoid E hfree).objects.obj
       (projectiveBundleAtlas E hfree).hom) := by
   intro x
   have hx := (presentationAtlas_isEtaleCovering

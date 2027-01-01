@@ -232,12 +232,12 @@ theorem le_preimage_of_flatPullbackMult_ne_zero (p : X ⟶ D.space) (hp : D.IsGo
     (hflat : IsFlat D.site D.base D.base_mem f)
     (hr : HasRelativeDimension r D.site D.base D.base_mem f)
     (E : ClosedSubspaces D.site D.base D.base_mem X)
-    (W : IntegralClosedSubspace D.site D.base D.base_mem X) (hWE : W.subspace ≤ E.1)
+    (W : IntegralClosedSubspace D.site D.base D.base_mem X) (hWE : W.subspace ≤ E.val)
     (W' : IntegralClosedSubspace D.site D.base D.base_mem X')
     (hW' : flatPullbackMult D p' hp' p hp f hfbase r hflat hr W W' ≠ 0) :
-    W'.subspace ≤ E.1.preimage f := by
-  refine le_of_subspacePointSet_subset_of_integral D hp'.1 (E.1.preimage f)
-    (isClosedSubspace_preimage D.site D.base D.base_mem f E.1 hp.1 hp'.1 E.2) W' ?_
+    W'.subspace ≤ E.val.preimage f := by
+  refine le_of_subspacePointSet_subset_of_integral D hp'.1 (E.val.preimage f)
+    (isClosedSubspace_preimage D.site D.base D.base_mem f E.val hp.1 hp'.1 E.property) W' ?_
   rw [subspacePointSet_preimage]
   exact (subspacePointSet_subset_of_flatPullbackMult_ne_zero D p' hp' p hp f hfbase r hflat hr
     W W' hW').trans (Set.preimage_mono (subspacePointSet_mono_of_le D hWE))
@@ -254,11 +254,11 @@ integral. -/
 theorem closureImage_le_of_le (p : X ⟶ D.space) (hp : D.IsGood p) (f : X' ⟶ X)
     (E : ClosedSubspaces D.site D.base D.base_mem X)
     (E' : ClosedSubspaces D.site D.base D.base_mem X')
-    (g : E'.1.toFunctor ⟶ E.1.toFunctor) (hw : g ≫ E.1.ι = E'.1.ι ≫ f)
-    (W' : IntegralClosedSubspace D.site D.base D.base_mem X') (hW'E' : W'.subspace ≤ E'.1) :
+    (g : E'.val.toFunctor ⟶ E.val.toFunctor) (hw : g ≫ E.val.ι = E'.val.ι ≫ f)
+    (W' : IntegralClosedSubspace D.site D.base D.base_mem X') (hW'E' : W'.subspace ≤ E'.val) :
     (IntegralClosedSubspace.closureImage D.site D.base D.base_mem hp.1
-        (D.isDecentSpace_of_isGood p hp) f W').subspace ≤ E.1 := by
-  refine le_of_closure_subset D hp.1 E.1 E.2 _ ?_
+        (D.isDecentSpace_of_isGood p hp) f W').subspace ≤ E.val := by
+  refine le_of_closure_subset D hp.1 E.val E.property _ ?_
     (IntegralClosedSubspace.subspacePointSet_closureImage ..)
   rintro - ⟨x, hx, rfl⟩
   obtain ⟨t, rfl⟩ := subspacePointSet_mono_of_le D hW'E' hx
@@ -321,7 +321,7 @@ end Drop
 section Intersection
 
 variable (p : X ⟶ D.space) (hp : D.IsGood p)
-    (E : ClosedSubspaces D.site D.base D.base_mem X) (hE : D.IsGood (E.1.ι ≫ p))
+    (E : ClosedSubspaces D.site D.base D.base_mem X) (hE : D.IsGood (E.val.ι ≫ p))
 
 /-- The scheme-theoretic intersection `E ∩ W = i^{-1}(W)` of the closed subspace `E ⊆ X` with an
 integral closed subspace `W ⊆ X`, read as a closed subspace of `E`: the inverse image of `W`
@@ -330,19 +330,19 @@ along the closed immersion `i : E → X`, which is the fibre product `E ×_X W` 
 This is the object whose `k`-cycle is clause (1)(a) of Stacks 0ER1, and it is
 `AlgebraicGeometry.Space.interOnVanishingLocus` for an integral `W`. -/
 abbrev gysinIntersectionSubspace (W : IntegralClosedSubspace D.site D.base D.base_mem X) :
-    ClosedSubspaces D.site D.base D.base_mem E.1.toFunctor :=
-  ⟨W.subspace.preimage E.1.ι,
-    isClosedSubspace_preimage D.site D.base D.base_mem E.1.ι W.subspace hp.1 hE.1
+    ClosedSubspaces D.site D.base D.base_mem E.val.toFunctor :=
+  ⟨W.subspace.preimage E.val.ι,
+    isClosedSubspace_preimage D.site D.base D.base_mem E.val.ι W.subspace hp.1 hE.1
       W.isClosedSubspace⟩
 
 /-- The point set of `E ∩ W` inside `|E|` is the inverse image of `|W|` along `|i|`. -/
 theorem subspacePointSet_gysinIntersectionSubspace
     (W : IntegralClosedSubspace D.site D.base D.base_mem X) :
-    subspacePointSet D.site D.base D.base_mem E.1.toFunctor
-        (gysinIntersectionSubspace D p hp E hE W).1 =
-      pointsMap D.site D.base D.base_mem E.1.toFunctor E.1.ι ⁻¹'
+    subspacePointSet D.site D.base D.base_mem E.val.toFunctor
+        (gysinIntersectionSubspace D p hp E hE W).val =
+      pointsMap D.site D.base D.base_mem E.val.toFunctor E.val.ι ⁻¹'
         subspacePointSet D.site D.base D.base_mem X W.subspace :=
-  subspacePointSet_preimage D.site D.base D.base_mem E.1.ι W.subspace
+  subspacePointSet_preimage D.site D.base D.base_mem E.val.ι W.subspace
 
 include hp hE in
 /-- **The δ-dimension bound that makes clause (1)(a) of Stacks 0ER1 legitimate.** If an integral
@@ -361,20 +361,20 @@ theorem deltaDimensionSubspace_gysinIntersectionSubspace_le (k : ℤ)
     (W : IntegralClosedSubspace D.site D.base D.base_mem X)
     (hW : deltaDimension D p W = k + 1)
     (hgen : W.ambientGenericPoint D.site D.base D.base_mem ∉
-      subspacePointSet D.site D.base D.base_mem X E.1) :
-    deltaDimensionSubspace D (E.1.ι ≫ p) hE (gysinIntersectionSubspace D p hp E hE W).1
-        (gysinIntersectionSubspace D p hp E hE W).2 ≤ (k : EInt) := by
-  have hlqf : IsLocallyQuasiFinite D.site D.base D.base_mem E.1.ι :=
-    isLocallyQuasiFinite_of_isImmersion D.site D.base D.base_mem E.1.ι
-      (isImmersion_of_isClosedImmersion D.site D.base D.base_mem E.2.2)
+      subspacePointSet D.site D.base D.base_mem X E.val) :
+    deltaDimensionSubspace D (E.val.ι ≫ p) hE (gysinIntersectionSubspace D p hp E hE W).val
+        (gysinIntersectionSubspace D p hp E hE W).property ≤ (k : EInt) := by
+  have hlqf : IsLocallyQuasiFinite D.site D.base D.base_mem E.val.ι :=
+    isLocallyQuasiFinite_of_isImmersion D.site D.base D.base_mem E.val.ι
+      (isImmersion_of_isClosedImmersion D.site D.base D.base_mem E.property.2)
   rw [deltaDimensionSubspace_eq_deltaDimensionClosed]
-  refine (deltaDimensionClosed_le_coe_iff D (E.1.ι ≫ p) hE _ _ k).2 fun t ht => ?_
+  refine (deltaDimensionClosed_le_coe_iff D (E.val.ι ≫ p) hE _ _ k).2 fun t ht => ?_
   rw [subspacePointSet_gysinIntersectionSubspace D p hp E hE W] at ht
-  have hcomp : inducedDimensionValue D.site D.base D.base_mem D.delta (E.1.ι ≫ p) t =
+  have hcomp : inducedDimensionValue D.site D.base D.base_mem D.delta (E.val.ι ≫ p) t =
       inducedDimensionValue D.site D.base D.base_mem D.delta p
-        (pointsMap D.site D.base D.base_mem E.1.toFunctor E.1.ι t) :=
-    D.deltaValue_comp_of_isLocallyQuasiFinite hE.1 hp.1 E.1.ι p hlqf hp.2.2 t
-  have hne : pointsMap D.site D.base D.base_mem E.1.toFunctor E.1.ι t ≠
+        (pointsMap D.site D.base D.base_mem E.val.toFunctor E.val.ι t) :=
+    D.deltaValue_comp_of_isLocallyQuasiFinite hE.1 hp.1 E.val.ι p hlqf hp.2.2 t
+  have hne : pointsMap D.site D.base D.base_mem E.val.toFunctor E.val.ι t ≠
       W.ambientGenericPoint D.site D.base D.base_mem := fun h => hgen (h ▸ ⟨t, rfl⟩)
   rw [hcomp]
   exact inducedDimensionValue_le_of_mem_of_ne D p hp k W hW ht hne
@@ -389,11 +389,11 @@ puts the generic point of `W` off `E`, through
 `AlgebraicGeometry.Space.notMem_subspacePointSet_ambientGenericPoint_of_not_le`. -/
 theorem deltaDimensionSubspace_gysinIntersectionSubspace_le_of_not_le (k : ℤ)
     (W : IntegralClosedSubspace D.site D.base D.base_mem X)
-    (hW : deltaDimension D p W = k + 1) (hWE : ¬ W.subspace ≤ E.1) :
-    deltaDimensionSubspace D (E.1.ι ≫ p) hE (gysinIntersectionSubspace D p hp E hE W).1
-        (gysinIntersectionSubspace D p hp E hE W).2 ≤ (k : EInt) :=
+    (hW : deltaDimension D p W = k + 1) (hWE : ¬ W.subspace ≤ E.val) :
+    deltaDimensionSubspace D (E.val.ι ≫ p) hE (gysinIntersectionSubspace D p hp E hE W).val
+        (gysinIntersectionSubspace D p hp E hE W).property ≤ (k : EInt) :=
   deltaDimensionSubspace_gysinIntersectionSubspace_le D p hp E hE k W hW
-    (notMem_subspacePointSet_ambientGenericPoint_of_not_le D hp.1 E.1 E.2 W hWE)
+    (notMem_subspacePointSet_ambientGenericPoint_of_not_le D hp.1 E.val E.property W hWE)
 
 end Intersection
 
@@ -402,7 +402,7 @@ end Intersection
 section Rule
 
 variable (p : X ⟶ D.space) (hp : D.IsGood p)
-    (E : ClosedSubspaces D.site D.base D.base_mem X) (hE : D.IsGood (E.1.ι ≫ p)) (k : ℤ)
+    (E : ClosedSubspaces D.site D.base D.base_mem X) (hE : D.IsGood (E.val.ι ≫ p)) (k : ℤ)
 
 /-- **Clause (1)(a) of Stacks 0ER1.** The `k`-cycle `[E ∩ W]_k` on `E` of Stacks 0EE9 attached to
 the scheme-theoretic intersection of `E` with an integral closed subspace `W ⊆ X` of
@@ -413,22 +413,22 @@ The δ-dimension bound that Stacks 0EE9 needs is
 multiplicities are read, as everywhere `AlgebraicGeometry.Space.closedSubspaceCycle` is used, at
 the canonical geometric representative of each point. -/
 def gysinIntersectionCycle (W : IntegralClosedSubspace D.site D.base D.base_mem X)
-    (hW : deltaDimension D p W = k + 1) (hWE : ¬ W.subspace ≤ E.1) :
-    CycleGroup D (E.1.ι ≫ p) k :=
-  closedSubspaceCycle D (E.1.ι ≫ p) hE (gysinIntersectionSubspace D p hp E hE W).1
-    (gysinIntersectionSubspace D p hp E hE W).2 k
+    (hW : deltaDimension D p W = k + 1) (hWE : ¬ W.subspace ≤ E.val) :
+    CycleGroup D (E.val.ι ≫ p) k :=
+  closedSubspaceCycle D (E.val.ι ≫ p) hE (gysinIntersectionSubspace D p hp E hE W).val
+    (gysinIntersectionSubspace D p hp E hE W).property k
     (deltaDimensionSubspace_gysinIntersectionSubspace_le_of_not_le D p hp E hE k W hW hWE)
 
 /-- The coefficient family of `[E ∩ W]_k` is the one of Stacks 0EE9 for the intersection. -/
 @[simp]
 theorem gysinIntersectionCycle_coe (W : IntegralClosedSubspace D.site D.base D.base_mem X)
-    (hW : deltaDimension D p W = k + 1) (hWE : ¬ W.subspace ≤ E.1) :
-    (gysinIntersectionCycle D p hp E hE k W hW hWE).1 =
-      cycleCoeffOfClosedSubspace D (E.1.ι ≫ p) hE
-        (gysinIntersectionSubspace D p hp E hE W).1
-        (gysinIntersectionSubspace D p hp E hE W).2 k
+    (hW : deltaDimension D p W = k + 1) (hWE : ¬ W.subspace ≤ E.val) :
+    (gysinIntersectionCycle D p hp E hE k W hW hWE).val =
+      cycleCoeffOfClosedSubspace D (E.val.ι ≫ p) hE
+        (gysinIntersectionSubspace D p hp E hE W).val
+        (gysinIntersectionSubspace D p hp E hE W).property k
         (canonicalGeometricPoint D.site D.base D.base_mem
-          (gysinIntersectionSubspace D p hp E hE W).1.toFunctor) :=
+          (gysinIntersectionSubspace D p hp E hE W).val.toFunctor) :=
   rfl
 
 /-- **The support property of clause (1)(a), proved rather than assumed.** An integral closed
@@ -441,14 +441,15 @@ cycle of a closed subspace is contained in that subspace, by
 set of `E ∩ W` is `|i|^{-1}|W|`. -/
 theorem subspacePointSet_subset_of_gysinIntersectionCycle_ne_zero
     (W : IntegralClosedSubspace D.site D.base D.base_mem X)
-    (hW : deltaDimension D p W = k + 1) (hWE : ¬ W.subspace ≤ E.1)
-    (Z : IntegralClosedSubspace D.site D.base D.base_mem E.1.toFunctor)
-    (hZ : (gysinIntersectionCycle D p hp E hE k W hW hWE).1 Z ≠ 0) :
-    subspacePointSet D.site D.base D.base_mem E.1.toFunctor Z.subspace ⊆
-      pointsMap D.site D.base D.base_mem E.1.toFunctor E.1.ι ⁻¹'
+    (hW : deltaDimension D p W = k + 1) (hWE : ¬ W.subspace ≤ E.val)
+    (Z : IntegralClosedSubspace D.site D.base D.base_mem E.val.toFunctor)
+    (hZ : (gysinIntersectionCycle D p hp E hE k W hW hWE).val Z ≠ 0) :
+    subspacePointSet D.site D.base D.base_mem E.val.toFunctor Z.subspace ⊆
+      pointsMap D.site D.base D.base_mem E.val.toFunctor E.val.ι ⁻¹'
         subspacePointSet D.site D.base D.base_mem X W.subspace := by
-  have h := subspacePointSet_subset_of_closedSubspaceCycle_ne_zero D (E.1.ι ≫ p) hE
-    (gysinIntersectionSubspace D p hp E hE W).1 (gysinIntersectionSubspace D p hp E hE W).2 k
+  have h := subspacePointSet_subset_of_closedSubspaceCycle_ne_zero D (E.val.ι ≫ p) hE
+    (gysinIntersectionSubspace D p hp E hE W).val (gysinIntersectionSubspace D p hp E hE
+        W).property k
     (deltaDimensionSubspace_gysinIntersectionSubspace_le_of_not_le D p hp E hE k W hW hWE) Z hZ
   rwa [subspacePointSet_gysinIntersectionSubspace D p hp E hE W] at h
 
@@ -471,7 +472,7 @@ def canonicalGysinComponentRule (chern : FirstChernComponentCycleRule D p k) :
 theorem canonicalGysinComponentRule_intersectionCycle
     (chern : FirstChernComponentCycleRule D p k)
     (W : IntegralClosedSubspace D.site D.base D.base_mem X)
-    (hW : deltaDimension D p W = k + 1) (hWE : ¬ W.subspace ≤ E.1) :
+    (hW : deltaDimension D p W = k + 1) (hWE : ¬ W.subspace ≤ E.val) :
     (canonicalGysinComponentRule D p hp E hE k chern).intersectionCycle W hW hWE =
       gysinIntersectionCycle D p hp E hE k W hW hWE :=
   rfl
@@ -480,7 +481,7 @@ theorem canonicalGysinComponentRule_intersectionCycle
 @[simp]
 theorem canonicalGysinComponentRule_chernCycle (chern : FirstChernComponentCycleRule D p k)
     (W : IntegralClosedSubspace D.site D.base D.base_mem X)
-    (hW : deltaDimension D p W = k + 1) (hWE : W.subspace ≤ E.1) :
+    (hW : deltaDimension D p W = k + 1) (hWE : W.subspace ≤ E.val) :
     (canonicalGysinComponentRule D p hp E hE k chern).chernCycle W hW hWE = chern W hW :=
   rfl
 
@@ -495,7 +496,7 @@ on the right-hand side replaced by the cycle of Stacks 0EE9 that the source mean
 theorem gysinCycleMap_integralCycle_eq_gysinIntersectionCycle
     (chern : FirstChernComponentCycleRule D p k)
     {W : IntegralClosedSubspace D.site D.base D.base_mem X}
-    (hW : deltaDimension D p W = k + 1) (hWE : ¬ W.subspace ≤ E.1) :
+    (hW : deltaDimension D p W = k + 1) (hWE : ¬ W.subspace ≤ E.val) :
     gysinCycleMap D p E hE k (canonicalGysinComponentRule D p hp E hE k chern)
         (integralCycle D p (k + 1) W hW) =
       gysinIntersectionCycle D p hp E hE k W hW hWE := by

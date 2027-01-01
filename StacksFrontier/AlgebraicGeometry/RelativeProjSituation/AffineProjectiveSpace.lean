@@ -94,7 +94,7 @@ theorem image_of_one_subset_range_topGens :
   rintro z ⟨y, hy, rfl⟩
   refine ⟨⟨((g.equivFin ⟨y, hy⟩ : Fin g.card) : ℕ), by omega⟩, ?_⟩
   have hlt : (((g.equivFin ⟨y, hy⟩ : Fin g.card) : ℕ)) < g.card :=
-    (g.equivFin ⟨y, hy⟩).2
+    (g.equivFin ⟨y, hy⟩).isLt
   rw [topGens, dite_eq_left hlt]
   congr 1
   rw [show (⟨(((g.equivFin ⟨y, hy⟩ : Fin g.card) : ℕ)), hlt⟩ : Fin g.card) =
@@ -114,7 +114,7 @@ theorem adjoin_range_topGens_eq_top (hgen : s.algebra.IsGeneratedInDegreeOne (op
 the spanning family and the coefficients through the degree-zero identification. -/
 def topPolyHom : polyGrading ↥Γ(s.base, ⊤) g.card →+*ᵍ s.sectionRingGrading ⊤ :=
   (polyGradedHom (s.sectionRingGrading ⊤) (R := ↥(s.sectionRingGrading ⊤ 0))
-      (fun r => r.2) (topGens s g) (topGens_mem s g)).comp
+      (fun r => r.property) (topGens s g) (topGens_mem s g)).comp
     (coeffGradedHom ↥Γ(s.base, ⊤) g.card (sectionRingZeroMap s ⊤).hom)
 
 /-- **The presentation is surjective.** Coefficient change along a surjection is surjective, and

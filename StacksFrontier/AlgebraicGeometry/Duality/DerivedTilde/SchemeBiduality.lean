@@ -32,6 +32,10 @@ associated to a dualizing complex and to a complex with finite cohomology over `
 * [Stacks Project, Tag 06Z0](https://stacks.math.columbia.edu/tag/06Z0)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace AlgebraicGeometry
@@ -121,9 +125,9 @@ theorem isIso_derivedBiduality_of_isDualizingComplex {X : Scheme.{u}} [IsLocally
     IsIso (RingedSite.derivedBiduality (Stacks.SheafOfModules.ringedSite X.sheaf) K L) := by
   refine isIso_derivedBiduality_of_affineModels K L fun V hV => ?_
   have hR : IsNoetherianRing Γ(X, V) := IsLocallyNoetherian.component_noetherian ⟨V, hV⟩
-  obtain ⟨ω, hω, iK⟩ := exists_isDualizingComplex_iso_overFunctor_of_isDualizingComplex V K hV hK
-  obtain ⟨M, hM, iL⟩ := exists_finite_iso_overFunctor_of_isCoherent V hV L hL
-  exact ⟨ω, M, iK, iL, isIso_derivedBiduality_derivedTilde Γ(X, V) ω M hω hM⟩
+  exact (exists_isDualizingComplex_iso_overFunctor_of_isDualizingComplex V K hV hK).elim
+    fun ω hω => (exists_finite_iso_overFunctor_of_isCoherent V hV L hL).elim
+      fun M hM => ⟨ω, M, hω.2, hM.2, isIso_derivedBiduality_derivedTilde Γ(X, V) ω M hω.1 hM.1⟩
 
 end Stacks.Duality
 

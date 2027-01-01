@@ -33,6 +33,15 @@ functorial in `R'`. This is the form of Stacks 0A1Q.
   pullback maps.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePullback_additive
+attribute [local instance] AlgebraicGeometry.Space.pullbackModules_smallEtaleRingedToposHom_additive
+attribute [local instance] AlgebraicGeometry.Space.pullbackModules_smallEtale_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -104,11 +113,6 @@ theorem comp_map_eq_of_eq {C D : Type*} [Category* C] [Category* D] (R : C ⥤ D
 end Stacks.CategoryTheory.BaseChange
 
 namespace AlgebraicGeometry.Space
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
@@ -362,22 +366,22 @@ theorem exists_finiteProjective_model_derivedSections_of_perfectness
     (h0A1P : ∀ {X' Y' : AlgebraicSpaces B S hS} (f' : X' ⟶ Y')
       (hf' : IsFinitePresentation B S hS f'.hom)
       (E' : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X'))),
-      RingedSite.IsPerfect (smallEtaleRingedSite B S hS X'.1 X'.2) E' →
+      RingedSite.IsPerfect (smallEtaleRingedSite B S hS X'.obj X'.property) E' →
       ∀ G' : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X')) ℤ,
       {i : ℤ | ¬ IsZero (G'.X i)}.Finite → (∀ n, (G'.X n).IsFinitePresentation) →
-      (∀ n, IsFlatOver B S hS X'.2 f'.hom (G'.X n)) →
-      (∀ n, HasProperSupport B S hS X'.2 Y'.2 f'.hom
+      (∀ n, IsFlatOver B S hS X'.property f'.hom (G'.X n)) →
+      (∀ n, HasProperSupport B S hS X'.property Y'.property f'.hom
         (isLocallyOfFiniteType_of_isLocallyOfFinitePresentation B S hS hf'.1)
         ((SheafOfModules.toSheaf _).obj (G'.X n))) →
-      RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y'.1 Y'.2)
+      RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y'.obj Y'.property)
         ((derivedModulePushforward B S hS f').obj
           (((smallEtaleDerivedTensor B S hS X').obj E').obj (DerivedCategory.Q.obj G'))))
     {U : BigFppfOver B S hS} [IsAffine ((BigFppfOver.toScheme B S hS).obj U)]
     {X : AlgebraicSpaces B S hS} (f : X ⟶ ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩)
     (hf : IsFinitePresentation B S hS f.hom)
     (G : SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))
-    (hGfp : G.IsFinitePresentation) (hGflat : IsFlatOver B S hS X.2 f.hom G)
-    (hGsupp : HasProperSupport B S hS X.2 (isAlgebraicSpace_yoneda B S hS U) f.hom
+    (hGfp : G.IsFinitePresentation) (hGflat : IsFlatOver B S hS X.property f.hom G)
+    (hGsupp : HasProperSupport B S hS X.property (isAlgebraicSpace_yoneda B S hS U) f.hom
       (isLocallyOfFiniteType_of_isLocallyOfFinitePresentation B S hS hf.1)
       ((SheafOfModules.toSheaf _).obj G))
     (h0A1K : ∀ {U' : BigFppfOver B S hS} [IsAffine ((BigFppfOver.toScheme B S hS).obj U')]

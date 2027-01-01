@@ -6,6 +6,7 @@ public import Mathlib.CategoryTheory.Limits.ExactFunctor
 public import StacksFrontier.AlgebraicGeometry.Etale.FShriekStalk
 public import StacksFrontier.AlgebraicGeometry.Etale.FiniteSupportStalkIso
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.StalkExactnessCriterion
+public import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
 
 /-!
 # The stalks of the direct image with compact support, its exactness and its direct sums
@@ -89,13 +90,15 @@ Stacks 0F6P. -/
 @[stacks 0F5F "part (1), canonical comparison"]
 public theorem fShriekStalkIso_comp_sheafification (s : GeometricPoint Y.obj)
     (F : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{max (u + 1) v}) :
+    haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
     colim.map (Functor.whiskerLeft
-        (CategoryOfElements.π (geometricPointFiber B Y.obj Y.property s)).op
+        (Functor.Elements.π (geometricPointFiber B Y.obj Y.property s)).op
         (toSheafify (SmallEtale.topology B Y.obj Y.property)
           ((finiteSupportPushforward.{u, max (u + 1) v} B f
-            (fun _ => inferInstance)).1.obj F))) ≫
+            (fun _ => inferInstance)).val.obj F))) ≫
       (fShriekStalkIso.{u, v} B f s F).hom =
       (finiteSupportStalkIso.{u, max (u + 1) v} B f s F fun _ => inferInstance).hom :=
+  haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
   (etaleStalkFShriekFunctorIso.{u, v} B f s F).inv_hom_id_assoc _
 
 /-- **Stacks 0F5F, part (1).** The stalk decomposition of the direct image with compact support is
@@ -105,38 +108,41 @@ the geometric fibre by its maps on those stalks. -/
 public theorem fShriekStalkIso_natural (s : GeometricPoint Y.obj)
     {F G : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{max (u + 1) v}}
     (φ : F ⟶ G) :
+    haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
     colim.map (Functor.whiskerLeft
-        (CategoryOfElements.π (geometricPointFiber B Y.obj Y.property s)).op
-        ((fShriekFunctor.{u, v} B f).map φ).1) ≫ (fShriekStalkIso.{u, v} B f s G).hom =
+        (Functor.Elements.π (geometricPointFiber B Y.obj Y.property s)).op
+        ((fShriekFunctor.{u, v} B f).map φ).hom) ≫ (fShriekStalkIso.{u, v} B f s G).hom =
       (fShriekStalkIso.{u, v} B f s F).hom ≫
-        AddCommGrpCat.ofHom (fiberStalksMap.{u, max (u + 1) v} B f s φ) := by
+        AddCommGrpCat.ofHom (fiberStalksMap.{u, max (u + 1) v} B f s φ) :=
+  haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
+  by
   have hΘ : etaleStalkSheafificationMap B Y.obj Y.property s
-        ((finiteSupportPushforward.{u, max (u + 1) v} B f (fun _ => inferInstance)).1.obj F) ≫
+        ((finiteSupportPushforward.{u, max (u + 1) v} B f (fun _ => inferInstance)).val.obj F) ≫
         colim.map (Functor.whiskerLeft
-          (CategoryOfElements.π (geometricPointFiber B Y.obj Y.property s)).op
-          ((fShriekFunctor.{u, v} B f).map φ).1) =
+          (Functor.Elements.π (geometricPointFiber B Y.obj Y.property s)).op
+          ((fShriekFunctor.{u, v} B f).map φ).hom) =
       colim.map (Functor.whiskerLeft
-          (CategoryOfElements.π (geometricPointFiber B Y.obj Y.property s)).op
+          (Functor.Elements.π (geometricPointFiber B Y.obj Y.property s)).op
           ((finiteSupportPushforward.{u, max (u + 1) v} B f
-            (fun _ => inferInstance)).1.map φ)) ≫
+            (fun _ => inferInstance)).val.map φ)) ≫
         etaleStalkSheafificationMap B Y.obj Y.property s
           ((finiteSupportPushforward.{u, max (u + 1) v} B f
-            (fun _ => inferInstance)).1.obj G) := by
+            (fun _ => inferInstance)).val.obj G) := by
     have h := congrArg
       (etaleStalkPresheafFunctor B Y.obj Y.property s AddCommGrpCat.{max (u + 1) v}).map
       (toSheafify_naturality (J := SmallEtale.topology B Y.obj Y.property)
-        ((finiteSupportPushforward.{u, max (u + 1) v} B f (fun _ => inferInstance)).1.map φ))
+        ((finiteSupportPushforward.{u, max (u + 1) v} B f (fun _ => inferInstance)).val.map φ))
     rw [Functor.map_comp, Functor.map_comp] at h
     exact h.symm
   refine (cancel_epi (etaleStalkSheafificationMap B Y.obj Y.property s
-    ((finiteSupportPushforward.{u, max (u + 1) v} B f (fun _ => inferInstance)).1.obj F))).1 ?_
+    ((finiteSupportPushforward.{u, max (u + 1) v} B f (fun _ => inferInstance)).val.obj F))).1 ?_
   exact (Category.assoc _ _ _).symm.trans
     ((congrArg (fun z => z ≫ (fShriekStalkIso.{u, v} B f s G).hom) hΘ).trans
       ((Category.assoc _ _ _).trans
         ((congrArg (fun z => colim.map (Functor.whiskerLeft
-              (CategoryOfElements.π (geometricPointFiber B Y.obj Y.property s)).op
+              (Functor.Elements.π (geometricPointFiber B Y.obj Y.property s)).op
               ((finiteSupportPushforward.{u, max (u + 1) v} B f
-                (fun _ => inferInstance)).1.map φ)) ≫ z)
+                (fun _ => inferInstance)).val.map φ)) ≫ z)
             (fShriekStalkIso_comp_sheafification.{u, v} B f s G)).trans
           ((finiteSupportStalkToFiberStalks_natural B f s (fun _ => inferInstance) φ).trans
             ((congrArg (fun z => z ≫ AddCommGrpCat.ofHom
@@ -158,7 +164,7 @@ private theorem mono_etaleStalk_map (S : Scheme.{u}) (hS : B.Contains S) (s : Ge
     {F G : Sheaf (SmallEtale.topology B S hS) AddCommGrpCat.{max (u + 1) v}} (φ : F ⟶ G)
     [Mono φ] :
     Mono (colim.map (Functor.whiskerLeft
-      (CategoryOfElements.π (geometricPointFiber B S hS s)).op φ.1)) := by
+      (Functor.Elements.π (geometricPointFiber B S hS s)).op φ.hom)) := by
   have hfil : HasFilteredColimitsOfSize.{u, u} AddCommGrpCat.{max (u + 1) v} :=
     hasFilteredColimitsOfSize_of_univLE.{u, u, max (u + 1) v, max (u + 1) v}
   have hab : AB5OfSize.{u, u} AddCommGrpCat.{max (u + 1) v} :=
@@ -175,8 +181,8 @@ private theorem fiberStalksMap_injective (s : GeometricPoint Y.obj)
     (φ : F ⟶ G) [Mono φ] :
     Function.Injective (fiberStalksMap.{u, max (u + 1) v} B f s φ) := by
   have h : Function.Injective (DirectSum.map fun x : GeometricFiberPoint B f s =>
-      (colim.map (Functor.whiskerLeft (CategoryOfElements.π
-        (geometricPointFiber B X.obj X.property (x.toGeometricPoint B f s))).op φ.1)).hom) := by
+      (colim.map (Functor.whiskerLeft (Functor.Elements.π
+        (geometricPointFiber B X.obj X.property (x.toGeometricPoint B f s))).op φ.hom)).hom) := by
     refine (DirectSum.map_injective _).mpr fun x => ?_
     exact (AddCommGrpCat.mono_iff_injective _).mp
       (mono_etaleStalk_map B X.obj X.property (x.toGeometricPoint B f s) φ)
@@ -196,14 +202,14 @@ private theorem fShriekFunctor_preservesMonomorphisms :
       (AddCommGrpCat.mono_iff_injective _).2 (fiberStalksMap_injective B f s φ)
     have hnat := fShriekStalkIso_natural.{u, v} B f s φ
     have hcomp : Mono (colim.map (Functor.whiskerLeft
-        (CategoryOfElements.π (geometricPointFiber B Y.obj Y.property s)).op
-        ((fShriekFunctor.{u, v} B f).map φ).1) ≫ (fShriekStalkIso.{u, v} B f s G).hom) := by
+        (Functor.Elements.π (geometricPointFiber B Y.obj Y.property s)).op
+        ((fShriekFunctor.{u, v} B f).map φ).hom) ≫ (fShriekStalkIso.{u, v} B f s G).hom) := by
       rw [hnat]
       exact mono_comp' (@IsIso.mono_of_iso _ _ _ _ _
         (Iso.isIso_hom (fShriekStalkIso.{u, v} B f s F))) hm
     exact mono_of_mono (colim.map (Functor.whiskerLeft
-      (CategoryOfElements.π (geometricPointFiber B Y.obj Y.property s)).op
-      ((fShriekFunctor.{u, v} B f).map φ).1)) (fShriekStalkIso.{u, v} B f s G).hom
+      (Functor.Elements.π (geometricPointFiber B Y.obj Y.property s)).op
+      ((fShriekFunctor.{u, v} B f).map φ).hom)) (fShriekStalkIso.{u, v} B f s G).hom
   have := hfib
   exact (jointlyFaithful_etaleStalkSheafFiber.{u, v} B Y.obj
     Y.property).jointlyReflectMonomorphisms.mono _
@@ -343,7 +349,9 @@ private theorem fShriekFunctor_preservesColimitsOfShape {J : Type w} [Category J
       AddCommGrpCat.{max (u + 1) v})]
     [HasColimitsOfShape J (Sheaf (SmallEtale.topology B Y.obj Y.property)
       AddCommGrpCat.{max (u + 1) v})] :
-    PreservesColimitsOfShape J (fShriekFunctor.{u, v} B f) := by
+    PreservesColimitsOfShape J (fShriekFunctor.{u, v} B f) :=
+  haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
+  by
   have hreflect := (jointlyFaithful_etaleStalkSheafFiber.{u, v} B Y.obj
     Y.property).jointlyReflectsIsomorphisms
   have hcomp : ∀ s : GeometricPoint Y.obj, PreservesColimitsOfShape J
@@ -368,7 +376,12 @@ Preservation of finite colimits is the colimit preservation of the stalk decompo
 preservation of finite limits follows from it together with preservation of monomorphisms. -/
 @[stacks 0F5F "part (2), exactness"]
 public theorem fShriekFunctor_exact :
-    exactFunctor _ _ (fShriekFunctor.{u, v} B f) := by
+    haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
+    haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X.obj X.property
+    exactFunctor _ _ (fShriekFunctor.{u, v} B f) :=
+  haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
+  haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X.obj X.property
+  by
   rw [exactFunctor_iff]
   have hcol : PreservesFiniteColimits (fShriekFunctor.{u, v} B f) :=
     ⟨fun _ _ _ => fShriekFunctor_preservesColimitsOfShape B f⟩
@@ -390,7 +403,12 @@ public theorem fShriekFunctor_exact :
 morphism commutes with arbitrary direct sums of abelian étale sheaves. -/
 @[stacks 0F5F "part (2), direct sums"]
 public theorem fShriekFunctor_preservesCoproductsOfShape (I : Type (max (u + 1) v)) :
-    PreservesColimitsOfShape (Discrete I) (fShriekFunctor.{u, v} B f) := by
+    haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X.obj X.property
+    haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
+    PreservesColimitsOfShape (Discrete I) (fShriekFunctor.{u, v} B f) :=
+  haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X.obj X.property
+  haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
+  by
   have h1 : HasColimitsOfShape (Discrete I)
       (Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{max (u + 1) v}) :=
     Sheaf.instHasColimitsOfShape

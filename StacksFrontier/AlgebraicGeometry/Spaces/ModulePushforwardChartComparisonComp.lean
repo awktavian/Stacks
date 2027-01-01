@@ -85,7 +85,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 on sections.** -/
 theorem modulePushforwardChartIso_hom_app_chartModProj {X Y : AlgebraicSpaces B S hS}
     (f : X ⟶ Y) (hrep : yoneda.relativelyRepresentable f.hom)
-    (N : Modules.{u, u} B S hS X.1 X.2) (V : SmallEtale B S hS Y.1)
+    (N : Modules.{u, u} B S hS X.obj X.property) (V : SmallEtale B S hS Y.obj)
     (n : ((modulePushforward B S hS f).obj N).val.obj (op V)) :
     ((modulePushforwardChartIso B S hS f hrep).hom.app N).val.app (op V) n =
       chartModProj B S hS f hrep N V n :=
@@ -100,7 +100,7 @@ variable {A C D : AlgebraicSpaces B S hS} (h : D ⟶ A) (g : A ⟶ C)
     (hrephg : yoneda.relativelyRepresentable (h ≫ g).hom)
 
 attribute [local implicit_reducible] AlgebraicGeometry.Space.smallEtaleRingedSite
-  Stacks.SheafOfModules.Tensor.ringSheaf CategoryTheory.sheafCompose
+  Stacks.SheafOfModules.Tensor.ringSheaf
 
 /-! ### The contraction of the two base-change direct images -/
 
@@ -125,10 +125,10 @@ noncomputable abbrev smallBaseChangeChartPushforwardCompIso :
 of the direct image along `h` forward along `g`, and then comparing the direct image along `g` with
 base change, reads a section over an étale chart `V` of `C` as the value of `τ` on the chart
 projection to `V ×_C A`. -/
-theorem chartModProj_comp_chartIso (N : Modules.{u, u} B S hS D.1 D.2)
-    (V : SmallEtale B S hS C.1)
+theorem chartModProj_comp_chartIso (N : Modules.{u, u} B S hS D.obj D.property)
+    (V : SmallEtale B S hS C.obj)
     (x : ((modulePushforward B S hS h ⋙ modulePushforward B S hS g).obj N).val.obj (op V))
-    {Φ : Modules.{u, u} B S hS D.1 D.2 ⥤ Modules.{u, u} B S hS A.1 A.2}
+    {Φ : Modules.{u, u} B S hS D.obj D.property ⥤ Modules.{u, u} B S hS A.obj A.property}
     (τ : modulePushforward B S hS h ≅ Φ)
     {s : (Φ.obj N).val.obj (op ((smallBaseChange B S hS g hrepg).obj V))}
     (hs : (τ.hom.app N).val.app (op ((smallBaseChange B S hS g hrepg).obj V))
@@ -145,8 +145,8 @@ theorem chartModProj_comp_chartIso (N : Modules.{u, u} B S hS D.1 D.2)
 a section over an étale chart `V` of `C` as its iterated chart projection, restricted along the
 comparison `AlgebraicGeometry.Space.chartBaseChangeCompComparison` of `V ×_C D` with
 `(V ×_C A) ×_A D`. -/
-theorem chartIso_comp_contraction_val_app (N : Modules.{u, u} B S hS D.1 D.2)
-    (V : SmallEtale B S hS C.1)
+theorem chartIso_comp_contraction_val_app (N : Modules.{u, u} B S hS D.obj D.property)
+    (V : SmallEtale B S hS C.obj)
     (x : ((modulePushforward B S hS h ⋙ modulePushforward B S hS g).obj N).val.obj (op V)) :
     ((Functor.isoWhiskerRight (modulePushforwardChartIso B S hS h hreph)
               (modulePushforward B S hS g) ≪≫
@@ -178,8 +178,8 @@ theorem chartIso_comp_contraction_val_app (N : Modules.{u, u} B S hS D.1 D.2)
 /-- **The route through the contraction of Stacks 03LU, on sections.** Contracting the two direct
 images of Stacks 03LU and then comparing with base change along `h ≫ g` reads a section over an
 étale chart `V` of `C` as the same restricted iterated chart projection. -/
-theorem modulePushforwardCompIso_comp_chartIso_val_app (N : Modules.{u, u} B S hS D.1 D.2)
-    (V : SmallEtale B S hS C.1)
+theorem modulePushforwardCompIso_comp_chartIso_val_app (N : Modules.{u, u} B S hS D.obj D.property)
+    (V : SmallEtale B S hS C.obj)
     (x : ((modulePushforward B S hS h ⋙ modulePushforward B S hS g).obj N).val.obj (op V)) :
     ((modulePushforwardCompIso B S hS h g ≪≫
           modulePushforwardChartIso B S hS (h ≫ g) hrephg).hom.app N).val.app (op V) x =
@@ -196,8 +196,8 @@ theorem modulePushforwardCompIso_comp_chartIso_val_app (N : Modules.{u, u} B S h
 of the twice-pushed-forward module over an étale chart `V` of `C` as its iterated chart projection,
 restricted along the comparison `AlgebraicGeometry.Space.chartBaseChangeCompComparison` of
 `V ×_C D` with `(V ×_C A) ×_A D`. -/
-theorem modulePushforwardChartIso_comp_val_app (N : Modules.{u, u} B S hS D.1 D.2)
-    (V : SmallEtale B S hS C.1)
+theorem modulePushforwardChartIso_comp_val_app (N : Modules.{u, u} B S hS D.obj D.property)
+    (V : SmallEtale B S hS C.obj)
     (x : ((modulePushforward B S hS h ⋙ modulePushforward B S hS g).obj N).val.obj (op V)) :
     ((Functor.isoWhiskerRight (modulePushforwardChartIso B S hS h hreph)
               (modulePushforward B S hS g) ≪≫
@@ -232,7 +232,7 @@ theorem modulePushforwardChartIso_comp :
 /-- **The chart comparison of the direct image of modules is compatible with composition, at one
 module.** The two composites of morphisms of sheaves of modules on the small étale site of `C`
 agree at `N`. -/
-theorem modulePushforwardChartIso_comp_app (N : Modules.{u, u} B S hS D.1 D.2) :
+theorem modulePushforwardChartIso_comp_app (N : Modules.{u, u} B S hS D.obj D.property) :
     (modulePushforward B S hS g).map
           ((modulePushforwardChartIso B S hS h hreph).hom.app N) ≫
         (modulePushforwardChartIso B S hS g hrepg).hom.app

@@ -43,6 +43,16 @@ namespace `StacksDraft.PseudoCoherence`) concludes, by (P1).
 * `Crystalline.GlobalCrystallineSituation.SmallSite.isIso_baseChangeArrow07QC_of_levels`.
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyBigAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyOpensAddCommGrpCat
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
@@ -387,7 +397,7 @@ theorem derivedChangeBaseBigGlobalSectionsMap_paste_level (ι : SN.S ⟶ T.globa
     (Functor.mapDerivedCategoryPlusCompIsoh_compatible _) ?_ N
   intro M
   ext x
-  exact Subtype.ext <| funext fun A ↦ (x.2 ((changeBaseCompCompIso hσ h h'
+  exact Subtype.ext <| funext fun A ↦ (x.property ((changeBaseCompCompIso hσ h h'
     T.twistToClosedFiber_comp_closedFiberMap_specSigma hf hg).hom.app A.unop).op).symm
 
 variable [HasDerivedCategory.{wS} (ModuleSheaf T.global)]

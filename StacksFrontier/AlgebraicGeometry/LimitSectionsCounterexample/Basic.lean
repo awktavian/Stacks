@@ -104,10 +104,10 @@ variable {I : Type v} [Preorder I] [IsDirected I (· ≤ ·)]
 /-- The stages beyond the chosen base stage, regarded contravariantly as schemes over that base. -/
 def schemesOverBase (d : DescentSituation.{v, u} I) :
     {i : I // d.base ≤ i} ⥤ (Over (d.system.obj (op d.base)))ᵒᵖ where
-  obj i := op (Over.mk (d.system.map (homOfLE i.2).op))
+  obj i := op (Over.mk (d.system.map (homOfLE i.property).op))
   map {i j} f := (Over.homMk (d.system.map f.op) (by
-    change d.system.map f.op ≫ d.system.map (homOfLE i.2).op =
-      d.system.map (homOfLE j.2).op
+    change d.system.map f.op ≫ d.system.map (homOfLE i.property).op =
+      d.system.map (homOfLE j.property).op
     rw [← d.system.map_comp]
     exact congrArg (fun k ↦ d.system.map k) (Subsingleton.elim _ _))).op
   map_id i := by
@@ -138,13 +138,13 @@ the opposite of the over category. -/
 def schemesOverBaseToLimit (d : DescentSituation.{v, u} I) :
     schemesOverBase d ⟶
       (Functor.const {i : I // d.base ≤ i}).obj (op (limitOverBase d)) where
-  app i := (Over.homMk (d.limitCone.π.app (op i.1)) (by
-    exact d.limitCone.w (homOfLE i.2).op)).op
+  app i := (Over.homMk (d.limitCone.π.app (op i.val)) (by
+    exact d.limitCone.w (homOfLE i.property).op)).op
   naturality {i j} f := by
     apply Quiver.Hom.unop_inj
     ext
-    change d.limitCone.π.app (op j.1) ≫ d.system.map f.op =
-      d.limitCone.π.app (op i.1)
+    change d.limitCone.π.app (op j.val) ≫ d.system.map f.op =
+      d.limitCone.π.app (op i.val)
     simp
 
 /-- The canonical cocone from the universe lifts of `Γ(S_i, f_{i0}^* F₀)` to the universe lift of
@@ -204,7 +204,7 @@ theorem isZero_apex (F₀ : ((collapse.{u}).system.obj (op (collapse.{u}).base))
     [F₀.IsQuasicoherent] :
     IsZero (pullbackSectionsLimitCocone collapse.{u} F₀).pt :=
   @AddCommGrpCat.isZero_of_subsingleton _
-    ⟨fun _ _ => ULift.ext _ _ ((subsingleton_sections_limit.{u} F₀).allEq _ _)⟩
+    ⟨fun _ _ => ULift.ext ((subsingleton_sections_limit.{u} F₀).allEq _ _)⟩
 
 /-- **The colimit vanishes if the comparison map is an isomorphism.** If the canonical map out of
 the filtered colimit of the stagewise sections into the apex of the cocone
@@ -225,7 +225,7 @@ variable (F : Type (u + 1)) [Field F]
 /-- The stagewise sections at the ring level: the stage rings as abelian groups, over the tail of
 the index above the base stage `∅`, with the inclusions of subrings as transition maps. -/
 def stageGroupDiagram : {T : Finset F // (∅ : Finset F) ≤ T} ⥤ AddCommGrpCat.{u} where
-  obj T := AddCommGrpCat.of (stage F T.1)
+  obj T := AddCommGrpCat.of (stage F T.val)
   map {T T'} f := AddCommGrpCat.ofHom (stageMap F (leOfHom f)).toAddMonoidHom
   map_id T := by
     ext z
@@ -246,7 +246,7 @@ def fieldCocone : Cocone (stageSectionsDiagram F) where
   pt := AddCommGrpCat.of F
   ι :=
     { app := fun T => AddCommGrpCat.ofHom
-        ((stageToField F T.1).toAddMonoidHom.comp AddEquiv.ulift.toAddMonoidHom)
+        ((stageToField F T.val).toAddMonoidHom.comp AddEquiv.ulift.toAddMonoidHom)
       naturality := fun T T' f => by
         ext z
         exact stageEquiv_stageMap F (leOfHom f) z.down }
@@ -254,8 +254,8 @@ def fieldCocone : Cocone (stageSectionsDiagram F) where
 /-- The leg of `Stacks.LimitSectionsCounterexample.fieldCocone` at `T` sends the lift of an element
 of the stage at `T` to its image in `F` under `Stacks.EmptyLimitCounterexample.stageEquiv`. -/
 theorem fieldCocone_ι_app_apply (T : {T : Finset F // (∅ : Finset F) ≤ T})
-    (z : ULift.{u + 1, u} (stage F T.1)) :
-    ConcreteCategory.hom ((fieldCocone F).ι.app T) z = (stageEquiv F T.1 z.down : F) := rfl
+    (z : ULift.{u + 1, u} (stage F T.val)) :
+    ConcreteCategory.hom ((fieldCocone F).ι.app T) z = (stageEquiv F T.val z.down : F) := rfl
 
 /-- **The colimit of the stagewise sections is not zero.** The colimit of
 `Stacks.LimitSectionsCounterexample.stageSectionsDiagram` at

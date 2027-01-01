@@ -42,6 +42,11 @@ The identification of the composite rests on the comparison
 * [Stacks Project, Tag 0FQJ](https://stacks.math.columbia.edu/tag/0FQJ)
 -/
 
+attribute [local instance] AlgebraicGeometry.RingedSite.tensorWEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.isClosedUnderIsomorphisms_qcohDerivedProperty
+attribute [local instance] AlgebraicGeometry.isTriangulated_qcohDerivedProperty
+attribute [local instance] Stacks.Sites.FibredCategory.hasSheafify_addCommGrpCat
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -156,7 +161,7 @@ theorem exists_dga_quasiCoherentDerived_linearEquivalence_and_derivedTensor_iso
           (RingedSite.Rep.{u, u, u, u, u, u} (𝒮 X) R L).functor.obj
             (RingedSite.liftComplex.{u, u, u, u, u} (𝒮 X) K) ∧
         (∀ (n : ℤ) (a : (RingedSite.Rep.{u, u, u, u, u, u} (𝒮 X) R K).algebra.grading n),
-          (RingedSite.homBimodule (𝒮 X) R K L).leftAction.1.action n a =
+          (RingedSite.homBimodule (𝒮 X) R K L).leftAction.val.action n a =
             DifferentialGradedModule.homogeneousMapToCochain _
               ((RingedSite.Rep.{u, u, u, u, u, u} (𝒮 X) R L).functor.map
                 ((RingedSite.Rep.{u, u, u, u, u, u} (𝒮 X) R K).algebraHom n a))) ∧
@@ -171,7 +176,7 @@ theorem exists_dga_quasiCoherentDerived_linearEquivalence_and_derivedTensor_iso
           (RingedSite.Rep.{u, u, u, u, u, u} (𝒮 X) R K).functor.obj
             (RingedSite.liftComplex.{u, u, u, u, u} (𝒮 X) L) ∧
         (∀ (n : ℤ) (b : (RingedSite.Rep.{u, u, u, u, u, u} (𝒮 X) R L).algebra.grading n),
-          (RingedSite.homBimodule (𝒮 X) R L K).leftAction.1.action n b =
+          (RingedSite.homBimodule (𝒮 X) R L K).leftAction.val.action n b =
             DifferentialGradedModule.homogeneousMapToCochain _
               ((RingedSite.Rep.{u, u, u, u, u, u} (𝒮 X) R K).functor.map
                 ((RingedSite.Rep.{u, u, u, u, u, u} (𝒮 X) R L).algebraHom n b))) ∧

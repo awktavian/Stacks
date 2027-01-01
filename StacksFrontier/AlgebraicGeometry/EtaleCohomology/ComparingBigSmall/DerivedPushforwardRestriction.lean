@@ -341,44 +341,52 @@ section Modules
 
 /-- The big étale site over an object `X` of `B` with its structure sheaf `𝒪`, as a ringed
 topos. -/
-abbrev bigEtaleOverRingedTopos (X : B.Scheme) : RingedTopos.{u, u + 1, u} :=
+abbrev bigEtaleOverRingedTopos (X : B.Scheme) : RingedSite.{u + 1, u, u} :=
   (bigSiteRingedSite (τ := .etale) B X.obj X.property).toRingedTopos
 
 /-- The small étale site of an object `X` of `B` with its structure sheaf `𝒪_X`, as a ringed
 topos. -/
-abbrev smallEtaleRingedTopos (X : B.Scheme) : RingedTopos.{u, u + 1, u} :=
+abbrev smallEtaleRingedTopos (X : B.Scheme) : RingedSite.{u + 1, u, u} :=
   (smallEtaleRingedSite B X.obj X.property).toRingedTopos
 
 /-- Sheafification of abelian presheaves exists on the big étale site over `X`. -/
-instance bigEtaleOverRingedTopos_hasSheafify (X : B.Scheme) :
+theorem bigEtaleOverRingedTopos_hasSheafify (X : B.Scheme) :
     HasSheafify (bigEtaleOverRingedTopos B X).J AddCommGrpCat.{u} :=
   BigEtaleOver.hasSheafify' B X.obj X.property
 
+attribute [local instance] AlgebraicGeometry.bigEtaleOverRingedTopos_hasSheafify
+
 /-- Weak sheafification of abelian presheaves exists on the big étale site over `X`. -/
-instance bigEtaleOverRingedTopos_hasWeakSheafify (X : B.Scheme) :
+theorem bigEtaleOverRingedTopos_hasWeakSheafify (X : B.Scheme) :
     HasWeakSheafify (bigEtaleOverRingedTopos B X).J AddCommGrpCat.{u} :=
   (BigEtaleOver.hasSheafify' B X.obj X.property).isRightAdjoint
 
 /-- On the big étale site over `X`, a morphism of abelian presheaves becomes an isomorphism
 after sheafification exactly when it is locally bijective. -/
-instance bigEtaleOverRingedTopos_wEqualsLocallyBijective (X : B.Scheme) :
+theorem bigEtaleOverRingedTopos_wEqualsLocallyBijective (X : B.Scheme) :
     (bigEtaleOverRingedTopos B X).J.WEqualsLocallyBijective AddCommGrpCat.{u} :=
   BigEtaleOver.wEqualsLocallyBijective' B X.obj X.property
 
+attribute [local instance] AlgebraicGeometry.bigEtaleOverRingedTopos_wEqualsLocallyBijective
+
 /-- Sheafification of presheaves of types exists on the big étale site over `X`. -/
-instance bigEtaleOverRingedTopos_hasSheafifyType (X : B.Scheme) :
+theorem bigEtaleOverRingedTopos_hasSheafifyType (X : B.Scheme) :
     HasSheafify (bigEtaleOverRingedTopos B X).J (Type u) :=
   haveI : EssentiallySmall.{u} (bigEtaleOverRingedTopos B X).C :=
     essentiallySmall_overBase (τ := .etale) B X.obj X.property
   hasSheafifyEssentiallySmallSite.{u, u, u + 1, u + 1, u} _ _
 
+attribute [local instance] AlgebraicGeometry.bigEtaleOverRingedTopos_hasSheafifyType
+
 /-- The category of `𝒪`-modules on the big étale site over `X` is a Grothendieck abelian
 category. -/
-instance bigEtaleOverRingedTopos_isGrothendieckAbelian (X : B.Scheme) :
+theorem bigEtaleOverRingedTopos_isGrothendieckAbelian (X : B.Scheme) :
     IsGrothendieckAbelian.{u} (bigEtaleOverRingedTopos B X).Modules :=
   haveI : EssentiallySmall.{u} (bigEtaleOverRingedTopos B X).C :=
     essentiallySmall_overBase (τ := .etale) B X.obj X.property
   SheafOfModules.isGrothendieckAbelian_of_essentiallySmall (R := _)
+
+attribute [local instance] AlgebraicGeometry.bigEtaleOverRingedTopos_isGrothendieckAbelian
 
 /-- `π_X : ((Sch/X)_étale, 𝒪) ⟶ (X_étale, 𝒪_X)` as a morphism of ringed topoi. -/
 abbrev bigToSmallEtaleRingedToposHom (X : B.Scheme) :
@@ -391,22 +399,20 @@ abbrev bigEtaleRingedToposHom :
   (bigSiteRingedSiteHom (τ := .etale) B f).toRingedToposHom
 
 /-- The direct image `π_{X, *}` of `𝒪`-modules is additive. -/
-instance bigToSmallEtaleModules_additive (X : B.Scheme) :
+theorem bigToSmallEtaleModules_additive (X : B.Scheme) :
     (bigToSmallEtaleRingedToposHom B X).pushforwardModules.Additive :=
   RingedToposHom.pushforwardModules_additive (X := bigEtaleOverRingedTopos B X)
     (Y := smallEtaleRingedTopos B X) _
 
-/-- The direct image `f_{big, *}` of `𝒪`-modules is additive. -/
-instance bigEtaleModulePushforward_additive :
-    (bigEtaleRingedToposHom B f).pushforwardModules.Additive :=
-  RingedToposHom.pushforwardModules_additive (X := bigEtaleOverRingedTopos B T)
-    (Y := bigEtaleOverRingedTopos B S) _
+attribute [local instance] AlgebraicGeometry.bigToSmallEtaleModules_additive
 
 /-- The direct image `f_{small, *}` of `𝒪`-modules is additive. -/
-instance smallEtaleModulePushforward_additive :
+theorem smallEtaleModulePushforward_additive :
     (smallEtaleRingedToposHom B f).pushforwardModules.Additive :=
   RingedToposHom.pushforwardModules_additive (X := smallEtaleRingedTopos B T)
     (Y := smallEtaleRingedTopos B S) _
+
+attribute [local instance] AlgebraicGeometry.smallEtaleModulePushforward_additive
 
 /-- Restriction of `𝒪`-modules to the small étale site, `π_{X, *}`, is the restriction functor
 along the inclusion of the small étale site. -/
@@ -418,7 +424,7 @@ def bigToSmallEtaleModulesIso (X : B.Scheme) :
   (smallEtalePiRingedSiteHom B (S := X)).pushforwardToposIsoGeneral
 
 /-- The direct image `π_{X, *}` of `𝒪`-modules preserves finite limits. -/
-instance bigToSmallEtaleModules_preservesFiniteLimits (X : B.Scheme) :
+theorem bigToSmallEtaleModules_preservesFiniteLimits (X : B.Scheme) :
     PreservesFiniteLimits (bigToSmallEtaleRingedToposHom B X).pushforwardModules :=
   @preservesFiniteLimits_of_natIso _ _ _ _ _ _ (bigToSmallEtaleModulesIso B X).symm (by
     exact Stacks.SheafOfModules.restriction_preservesFiniteLimits
@@ -426,8 +432,10 @@ instance bigToSmallEtaleModules_preservesFiniteLimits (X : B.Scheme) :
       (BigEtaleOver.topology B X.obj X.property) (SmallEtale.inclusion B X.obj X.property)
       (Stacks.SheafOfModules.Tensor.ringSheaf (bigEtaleOverRingedTopos B X).O))
 
+attribute [local instance] AlgebraicGeometry.bigToSmallEtaleModules_preservesFiniteLimits
+
 /-- The direct image `π_{X, *}` of `𝒪`-modules preserves finite colimits. -/
-instance bigToSmallEtaleModules_preservesFiniteColimits (X : B.Scheme) :
+theorem bigToSmallEtaleModules_preservesFiniteColimits (X : B.Scheme) :
     PreservesFiniteColimits (bigToSmallEtaleRingedToposHom B X).pushforwardModules :=
   haveI := smallEtaleInclusion_isCocontinuous B X.obj X.property
   @preservesFiniteColimits_of_natIso _ _ _ _ _ _ (bigToSmallEtaleModulesIso B X).symm (by
@@ -435,6 +443,8 @@ instance bigToSmallEtaleModules_preservesFiniteColimits (X : B.Scheme) :
       (SmallEtale.topology B X.obj X.property)
       (BigEtaleOver.topology B X.obj X.property) (SmallEtale.inclusion B X.obj X.property)
       (Stacks.SheafOfModules.Tensor.ringSheaf (bigEtaleOverRingedTopos B X).O))
+
+attribute [local instance] AlgebraicGeometry.bigToSmallEtaleModules_preservesFiniteColimits
 
 /-- The two composite structure maps `𝒪_S ⟶ (π_S ∘ f_big)_* 𝒪` and `𝒪_S ⟶ (f_small ∘ π_T)_* 𝒪`
 agree: on an étale `V/S` both are pullback of functions along `T ×_S V ⟶ V`. -/
@@ -526,12 +536,8 @@ abbrev bigEtaleModuleInverseImage {X Y : B.Scheme} (g : X ⟶ Y) :
     (bigEtaleOverRingedTopos B Y).Modules ⥤ (bigEtaleOverRingedTopos B X).Modules :=
   (bigEtaleRestrictionRingedToposSiteHom B g).pushforwardTopos
 
-/-- The inverse image `g_big^*` of `𝒪`-modules is additive. -/
-instance bigEtaleModuleInverseImage_additive : (bigEtaleModuleInverseImage B g).Additive :=
-  RingedToposSiteHom.pushforwardTopos_additive _
-
 /-- The inverse image `g_big^*` of `𝒪`-modules preserves finite limits. -/
-instance bigEtaleModuleInverseImage_preservesFiniteLimits :
+theorem bigEtaleModuleInverseImage_preservesFiniteLimits :
     PreservesFiniteLimits (bigEtaleModuleInverseImage B g) :=
   letI := (bigEtaleRestrictionRingedToposSiteHom B g).isContinuous
   Stacks.SheafOfModules.restriction_preservesFiniteLimits
@@ -539,8 +545,10 @@ instance bigEtaleModuleInverseImage_preservesFiniteLimits :
     (bigEtaleRestrictionRingedToposSiteHom B g).u
     (Stacks.SheafOfModules.Tensor.ringSheaf (bigEtaleOverRingedTopos B Y).O)
 
+attribute [local instance] AlgebraicGeometry.bigEtaleModuleInverseImage_preservesFiniteLimits
+
 /-- The inverse image `g_big^*` of `𝒪`-modules preserves finite colimits. -/
-instance bigEtaleModuleInverseImage_preservesFiniteColimits :
+theorem bigEtaleModuleInverseImage_preservesFiniteColimits :
     PreservesFiniteColimits (bigEtaleModuleInverseImage B g) :=
   letI := (bigEtaleRestrictionRingedToposSiteHom B g).isContinuous
   letI : (bigEtaleRestrictionRingedToposSiteHom B g).u.IsCocontinuous
@@ -551,6 +559,8 @@ instance bigEtaleModuleInverseImage_preservesFiniteColimits :
     (bigEtaleRestrictionRingedToposSiteHom B g).u
     (Stacks.SheafOfModules.Tensor.ringSheaf (bigEtaleOverRingedTopos B Y).O)
 
+attribute [local instance] AlgebraicGeometry.bigEtaleModuleInverseImage_preservesFiniteColimits
+
 /-- **Stacks 08FI for the big étale sites.** `g_big^*` carries K-injective complexes of
 `𝒪`-modules to K-injective complexes. -/
 theorem isKInjective_bigEtaleModuleInverseImage
@@ -560,7 +570,7 @@ theorem isKInjective_bigEtaleModuleInverseImage
   have hs : EssentiallySmall.{u} (bigEtaleOverRingedTopos B Y).C :=
     essentiallySmall_overBase (τ := .etale) B Y.obj Y.property
   have hs' : EssentiallySmall.{u} (Over (Over.mk g : (bigEtaleOverRingedTopos B Y).C)) := by
-    show EssentiallySmall.{u} (CostructuredArrow (𝟭 _) _)
+    change EssentiallySmall.{u} (CostructuredArrow (𝟭 _) _)
     infer_instance
   exact Stacks.Cohomology.Localization.isKInjective_restriction_overMap_of_essentiallySmall
     B.topology g (bigEtaleOverRingedTopos B Y).J
@@ -671,19 +681,26 @@ def smallEtaleModuleRestrictionAlongIso {X Y : B.Scheme} (g : X ⟶ Y) :
     Functor.isoWhiskerLeft _ (smallEtalePiRingedSiteHom B (S := X)).pushforwardToposIsoGeneral.symm
 
 /-- The inverse image `i_g^*` of `𝒪`-modules is additive. -/
-instance smallEtaleModuleRestrictionAlong_additive {X Y : B.Scheme} (g : X ⟶ Y) :
+theorem smallEtaleModuleRestrictionAlong_additive {X Y : B.Scheme} (g : X ⟶ Y) :
     (smallEtaleModuleRestrictionAlong B g).Additive :=
   RingedToposSiteHom.pushforwardTopos_additive _
 
+attribute [local instance] AlgebraicGeometry.smallEtaleModuleRestrictionAlong_additive
+
 /-- The inverse image `i_g^*` of `𝒪`-modules preserves finite limits. -/
-instance smallEtaleModuleRestrictionAlong_preservesFiniteLimits {X Y : B.Scheme} (g : X ⟶ Y) :
+theorem smallEtaleModuleRestrictionAlong_preservesFiniteLimits {X Y : B.Scheme} (g : X ⟶ Y) :
     PreservesFiniteLimits (smallEtaleModuleRestrictionAlong B g) :=
   preservesFiniteLimits_of_natIso (smallEtaleModuleRestrictionAlongIso B g).symm
 
+attribute [local instance] AlgebraicGeometry.smallEtaleModuleRestrictionAlong_preservesFiniteLimits
+
 /-- The inverse image `i_g^*` of `𝒪`-modules preserves finite colimits. -/
-instance smallEtaleModuleRestrictionAlong_preservesFiniteColimits {X Y : B.Scheme} (g : X ⟶ Y) :
+theorem smallEtaleModuleRestrictionAlong_preservesFiniteColimits {X Y : B.Scheme} (g : X ⟶ Y) :
     PreservesFiniteColimits (smallEtaleModuleRestrictionAlong B g) :=
   preservesFiniteColimits_of_natIso (smallEtaleModuleRestrictionAlongIso B g).symm
+
+attribute [local instance]
+  AlgebraicGeometry.smallEtaleModuleRestrictionAlong_preservesFiniteColimits
 
 attribute [local instance 10000] HasDerivedCategory.standard in
 /-- In the situation of part (6), for `K` in `D((Sch/T)_étale, 𝒪)`,

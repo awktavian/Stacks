@@ -73,7 +73,7 @@ theorem elementsProjection_isFiberedInSetoids
     infer_instance
   have hgrp : ∀ U, IsGroupoid (p.Fiber U) := by
     intro U
-    show IsGroupoid ((presheafOfGroupoids (F ⋙ typeToGrpd)).p.Fiber U)
+    change IsGroupoid ((presheafOfGroupoids (F ⋙ typeToGrpd)).p.Fiber U)
     exact isGroupoid_fiber_presheafOfGroupoids (F ⋙ typeToGrpd) U
   have hthin : ∀ U, Quiver.IsThin (p.Fiber U) := by
     intro U
@@ -84,7 +84,7 @@ theorem elementsProjection_isFiberedInSetoids
     intro x y
     refine ⟨fun a b => ?_⟩
     have hdis : Subsingleton (e.symm.functor.obj x ⟶ e.symm.functor.obj y) := by
-      show Subsingleton (Discrete.mk _ ⟶ Discrete.mk _)
+      change Subsingleton (Discrete.mk _ ⟶ Discrete.mk _)
       infer_instance
     exact (Functor.map_injective e.symm.functor) (hdis.allEq _ _)
   exact ⟨(Functor.IsFiberedInGroupoids.iff_isFibered_and_fiber_isGroupoid).2
@@ -95,7 +95,7 @@ of the class of its target. -/
 private theorem isoClassMk_eq_map_of_isStronglyCartesian
     {C : Type (u + 1)} [Category.{u} C] {D : Type w} [Category.{v} D]
     {p : D ⥤ C} [p.IsFibered] {V U : C} (f : V ⟶ U) (a : p.Fiber U) (y : p.Fiber V)
-    (φ : y.1 ⟶ a.1) (hφ : p.IsStronglyCartesian f φ) :
+    (φ : y.val ⟶ a.val) (hφ : p.IsStronglyCartesian f φ) :
     Functor.isoClassMk p y = p.isoClassPresheaf.map f.op (Functor.isoClassMk p a) := by
   have : p.IsCartesian f φ := inferInstance
   exact (Functor.isoClassMk_eq_pullbackFiber_of_isCartesian f a y φ hφ.toIsHomLift this).trans
@@ -116,8 +116,8 @@ theorem exists_hom_of_isoClass_compatibility
     {V U : C} (f : V ⟶ U) (a : p.Fiber U) (b : p.Fiber V)
     (h : e (Opposite.op V) (Functor.isoClassMk p b) =
       F.map f.op (e (Opposite.op U) (Functor.isoClassMk p a))) :
-    ∃ g : b.1 ⟶ a.1, p.IsHomLift f g := by
-  obtain ⟨y, φ, hφ⟩ := hp.isFiberedInGroupoids.exists_lift f a.1 a.2
+    ∃ g : b.val ⟶ a.val, p.IsHomLift f g := by
+  obtain ⟨y, φ, hφ⟩ := hp.isFiberedInGroupoids.exists_lift f a.val a.property
   have hy : p.obj y = V := IsHomLift.domain_eq p f φ
   let y' : p.Fiber V := ⟨y, hy⟩
   have hpb := isoClassMk_eq_map_of_isStronglyCartesian f a y' φ
@@ -125,10 +125,10 @@ theorem exists_hom_of_isoClass_compatibility
   have hclass : Functor.isoClassMk p b = Functor.isoClassMk p y' :=
     (e (Opposite.op V)).injective (by rw [h, hpb, hnat])
   obtain ⟨i⟩ := Functor.exists_iso_of_isoClassMk_eq hclass
-  let ψ : b.1 ⟶ y'.1 := Functor.Fiber.fiberInclusion.map i.hom
+  let ψ : b.val ⟶ y'.val := Functor.Fiber.fiberInclusion.map i.hom
   have hψ : p.IsHomLift (𝟙 V) ψ := by
-    show p.IsHomLift (𝟙 V) i.hom.1
-    exact i.hom.2
+    change p.IsHomLift (𝟙 V) i.hom.val
+    exact i.hom.property
   refine ⟨ψ ≫ φ, ?_⟩
   simpa using IsHomLift.comp (p := p) (f := 𝟙 V) (g := f) ψ φ
 
@@ -246,7 +246,7 @@ theorem elementsForwardFunctor_fullyFaithful
     have h1 : q.IsHomLift H.1 (L.map g) := Functor.isHomLift_map_of_comp_eq hL H.1 g
     have h2 : q.IsHomLift H.1 φ := by
       have hbase : H.1 = q.map φ := by
-        show (PresheafOfCategories.homEquiv (F ⋙ typeToCat) (L.obj x) (L.obj y) φ).1 = _
+        change (PresheafOfCategories.homEquiv (F ⋙ typeToCat) (L.obj x) (L.obj y) φ).1 = _
         rfl
       rw [hbase]
       exact IsHomLift.map (p := q) φ
@@ -276,16 +276,16 @@ theorem elementsForwardFunctor_existsVerticalIso
         (𝟙 ((presheafOfCategories (F ⋙ typeToCat)).p.obj Y)) α.hom := by
   let c : p.isoClassPresheaf.obj (Opposite.op Y.base) := (e (Opposite.op Y.base)).symm Y.fiber.as
   let r : p.Fiber Y.base := Quotient.out c
-  let x : D := r.1
-  let f : p.obj x ⟶ Y.base := eqToHom r.2
+  let x : D := r.val
+  let f : p.obj x ⟶ Y.base := eqToHom r.property
   let y : p.Fiber (p.obj x) := ⟨x, rfl⟩
-  have hlift : p.IsHomLift f (𝟙 r.1) := by
-    apply IsHomLift.of_fac' p f (𝟙 r.1) rfl r.2
+  have hlift : p.IsHomLift f (𝟙 r.val) := by
+    apply IsHomLift.of_fac' p f (𝟙 r.val) rfl r.property
     simp [f]
   have hclass : p.isoClassPresheaf.map f.op c = Functor.isoClassMk p y := by
     rw [show c = Functor.isoClassMk p r from (Quotient.out_eq c).symm]
-    exact (isoClassMk_eq_map_of_isStronglyCartesian f r y (𝟙 r.1)
-      (hp.isFiberedInGroupoids.isStronglyCartesian_homLift f (𝟙 r.1))).symm
+    exact (isoClassMk_eq_map_of_isStronglyCartesian f r y (𝟙 r.val)
+      (hp.isFiberedInGroupoids.isStronglyCartesian_homLift f (𝟙 r.val))).symm
   have hval : e (Opposite.op (p.obj x)) (Functor.isoClassMk p y) =
       F.map f.op Y.fiber.as := by
     calc
@@ -298,8 +298,8 @@ theorem elementsForwardFunctor_existsVerticalIso
   let q := (presheafOfCategories (F ⋙ typeToCat)).p
   have hbase : q.map α = f := rfl
   have hα : (presheafOfCategories (F ⋙ typeToCat)).p.IsHomLift (𝟙 Y.base) α := by
-    apply IsHomLift.of_fac' q (𝟙 Y.base) α r.2 rfl
-    show q.map α = eqToHom r.2 ≫ 𝟙 Y.base ≫ eqToHom (rfl : Y.base = Y.base)
+    apply IsHomLift.of_fac' q (𝟙 Y.base) α r.property rfl
+    change q.map α = eqToHom r.property ≫ 𝟙 Y.base ≫ eqToHom (rfl : Y.base = Y.base)
     simpa [f] using hbase
   let hq : q.IsFiberedInSetoids := elementsProjection_isFiberedInSetoids F
   let := hq
@@ -478,19 +478,19 @@ private def fiberFunctorOfCompEq
     {C : Type (u + 1)} [Category.{u} C] {D : Type v} [Category.{w} D]
     {E : Type z} [Category.{a} E] {p : D ⥤ C} {q : E ⥤ C}
     (G : D ⥤ E) (hG : G ⋙ q = p) (U : C) : p.Fiber U ⥤ q.Fiber U where
-  obj x := ⟨G.obj x.1, by
-    have h := congrArg (fun H : D ⥤ C => H.obj x.1) hG
-    simpa [Functor.comp_obj] using h.trans x.2⟩
-  map {x y} f := ⟨G.map f.1, by
-    have : p.IsHomLift (𝟙 U) f.1 := f.2
-    exact Functor.isHomLift_map_of_comp_eq hG (𝟙 U) f.1⟩
+  obj x := ⟨G.obj x.val, by
+    have h := congrArg (fun H : D ⥤ C => H.obj x.val) hG
+    simpa [Functor.comp_obj] using h.trans x.property⟩
+  map {x y} f := ⟨G.map f.val, by
+    have : p.IsHomLift (𝟙 U) f.val := f.property
+    exact Functor.isHomLift_map_of_comp_eq hG (𝟙 U) f.val⟩
   map_id x := by
     apply Functor.Fiber.hom_ext
-    change G.map (𝟙 x.1) = 𝟙 (G.obj x.1)
+    change G.map (𝟙 x.val) = 𝟙 (G.obj x.val)
     simp
   map_comp f g := by
     apply Functor.Fiber.hom_ext
-    change G.map (f.1 ≫ g.1) = G.map f.1 ≫ G.map g.1
+    change G.map (f.val ≫ g.val) = G.map f.val ≫ G.map g.val
     simp
 
 private noncomputable def isoClassMapOnFibers
@@ -517,7 +517,7 @@ private theorem isoClassMapOnFibers_naturality
       q.isoClassPresheaf.map f.op
         (isoClassMapOnFibers G hG U (Functor.isoClassMk p x)) := by
   let a := Functor.pullbackFiber p x f
-  let φ := Functor.IsPreFibered.pullbackMap x.2 f
+  let φ := Functor.IsPreFibered.pullbackMap x.property f
   have : p.IsHomLift f φ := by infer_instance
   have hGφ : q.IsHomLift f (G.map φ) := Functor.isHomLift_map_of_comp_eq hG f φ
   exact isoClassMk_eq_map_of_isStronglyCartesian f ((fiberFunctorOfCompEq G hG U).obj x)
@@ -547,10 +547,10 @@ private noncomputable def isoClassEquivOfEquivalenceOver
           ((fiberFunctorOfCompEq e.inv.functor e.inv.w U).obj
             ((fiberFunctorOfCompEq e.hom.functor e.hom.w U).obj x)) =
         Functor.isoClassMk p x
-      have hvert := homLift_id_reindex x.2 (e.unitIso.hom.app x.1)
-        (e.isHomLift_unitIso_hom_app x.1)
+      have hvert := homLift_id_reindex x.property (e.unitIso.hom.app x.val)
+        (e.isHomLift_unitIso_hom_app x.val)
       exact (Functor.isoClassMk_eq_of_iso
-        (Functor.Fiber.isoMk (e.unitIso.app x.1) hvert)).symm
+        (Functor.Fiber.isoMk (e.unitIso.app x.val) hvert)).symm
   right_inv := by
     intro c
     induction c using Quotient.ind with
@@ -559,10 +559,10 @@ private noncomputable def isoClassEquivOfEquivalenceOver
           ((fiberFunctorOfCompEq e.hom.functor e.hom.w U).obj
             ((fiberFunctorOfCompEq e.inv.functor e.inv.w U).obj y)) =
         Functor.isoClassMk q y
-      have hvert := homLift_id_reindex y.2 (e.counitIso.hom.app y.1)
-        (e.isHomLift_counitIso_hom_app y.1)
+      have hvert := homLift_id_reindex y.property (e.counitIso.hom.app y.val)
+        (e.isHomLift_counitIso_hom_app y.val)
       exact Functor.isoClassMk_eq_of_iso
-        (Functor.Fiber.isoMk (e.counitIso.app y.1) hvert)
+        (Functor.Fiber.isoMk (e.counitIso.app y.val) hvert)
 
 private theorem isoClassEquivOfEquivalenceOver_naturality
     {C : Type (u + 1)} [Category.{u} C] {D : Type v} [Category.{w} D]
@@ -574,7 +574,7 @@ private theorem isoClassEquivOfEquivalenceOver_naturality
       q.isoClassPresheaf.map f.op (isoClassEquivOfEquivalenceOver e U c) := by
   induction c using Quotient.ind with
   | _ x =>
-    show isoClassMapOnFibers e.hom.functor e.hom.w V
+    change isoClassMapOnFibers e.hom.functor e.hom.w V
         (p.isoClassPresheaf.map f.op (Functor.isoClassMk p x)) =
       q.isoClassPresheaf.map f.op
         (isoClassMapOnFibers e.hom.functor e.hom.w U (Functor.isoClassMk p x))
@@ -586,7 +586,7 @@ presheaf of sets on the same site. -/
 public def IsAlgebraicSpaceIsoClassPresheaf
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (𝒳 : CatFiberedInGroupoids.{u, v, u + 1, w} (AlgebraicGeometry.BigFppfOver B S hS)) : Prop :=
-  let : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
+  let : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
   ∃ F : (AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u,
     AlgebraicGeometry.IsAlgebraicSpace B S hS F ∧
       ∃ e : ∀ U, (𝒳.val.p.isoClassPresheaf.obj U) ≃ F.obj U,
@@ -613,7 +613,7 @@ public theorem isRepresentableByAlgebraicSpace_iff
       (isoClassEquivOfEquivalenceOver e U.unop).trans (elementsIsoClassEquiv F U.unop)
     refine ⟨hp, F, hF, eclass, ?_⟩
     intro U V f c
-    show elementsIsoClassEquiv F V.unop
+    change elementsIsoClassEquiv F V.unop
         (isoClassEquivOfEquivalenceOver e V.unop
           (𝒳.val.p.isoClassPresheaf.map f c)) =
       F.map f (elementsIsoClassEquiv F U.unop

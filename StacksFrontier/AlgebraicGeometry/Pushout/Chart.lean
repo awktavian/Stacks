@@ -148,7 +148,7 @@ theorem exists_opens_preimage_eq_of_isPushout_base'
   have hUV' : (Scheme.forgetToLocallyRingedSpace.map i).base ⁻¹' (U : Set X) =
       (Scheme.forgetToLocallyRingedSpace.map j).base ⁻¹' (V : Set Y) :=
     congrArg (fun O : Z.Opens ↦ (O : Set Z)) hUV
-  refine ⟨⟨_, isOpen_inl_image_union_inr_image _ _ hi hbase hUV' U.2 V.2⟩, rfl,
+  refine ⟨⟨_, isOpen_inl_image_union_inr_image _ _ hi hbase hUV' U.is_open' V.is_open'⟩, rfl,
     TopologicalSpace.Opens.ext ?_, TopologicalSpace.Opens.ext ?_⟩
   · exact preimage_inl_image_union_inr_image _ _ hi hbase hUV'
   · exact preimage_inr_image_union_inr_image _ _ hi hbase hUV'
@@ -311,11 +311,11 @@ theorem exists_affineChart_of_isPushout [IsClosedImmersion i] [IsIntegralHom j]
     · subst hs
       change g.base ((Scheme.forgetToLocallyRingedSpace.map (affineModelInl _ _)).base x) ∈ W
       rw [hpt hga x]
-      exact hUW.le (show ((Scheme.forgetToLocallyRingedSpace.map U.ι).base x) ∈ U from x.2)
+      exact hUW.le (show ((Scheme.forgetToLocallyRingedSpace.map U.ι).base x) ∈ U from x.property)
     · subst hs
       change g.base ((Scheme.forgetToLocallyRingedSpace.map (affineModelInr _ _)).base y) ∈ W
       rw [hpt hgb y]
-      exact hVW.le (show ((Scheme.forgetToLocallyRingedSpace.map V.ι).base y) ∈ V from y.2)
+      exact hVW.le (show ((Scheme.forgetToLocallyRingedSpace.map V.ι).base y) ∈ V from y.property)
   have hg0 : IsIso (toOpens g.base W hgW) := by
     refine IsPushout.isIso_of_comp_eq hbaseQ ?_ (toOpens g.base W hgW) rfl rfl
     refine isPushout_of_isOpenEmbedding (Scheme.forgetToLocallyRingedSpace.map i).base
@@ -332,11 +332,12 @@ theorem exists_affineChart_of_isPushout [IsClosedImmersion i] [IsIntegralHom j]
     · rw [Category.assoc, toOpens_comp_inclusion]
       exact hbs hgb
     · rintro x ⟨p, hp⟩
-      exact ⟨⟨x, hUW.ge (show (a.base x : P) ∈ W from hp ▸ p.2)⟩, rfl⟩
+      exact ⟨⟨x, hUW.ge (show (a.base x : P) ∈ W from hp ▸ p.property)⟩, rfl⟩
     · rintro y ⟨p, hp⟩
-      exact ⟨⟨y, hVW.ge (show (b.base y : P) ∈ W from hp ▸ p.2)⟩, rfl⟩
+      exact ⟨⟨y, hVW.ge (show (b.base y : P) ∈ W from hp ▸ p.property)⟩, rfl⟩
     · rintro z ⟨p, hp⟩
-      exact ⟨⟨z, show ((Scheme.forgetToLocallyRingedSpace.map i).base z) ∈ U from hp ▸ p.2⟩, rfl⟩
+      exact ⟨⟨z,
+          show ((Scheme.forgetToLocallyRingedSpace.map i).base z) ∈ U from hp ▸ p.property⟩, rfl⟩
   have hrange : Set.range g.base = (W : Set P) := by
     have hs : Function.Surjective (toOpens g.base W hgW) :=
       (TopCat.homeoOfIso (@asIso _ _ _ _ _ hg0)).surjective

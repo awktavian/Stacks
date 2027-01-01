@@ -77,8 +77,8 @@ Everything below lives in the namespace `Crystalline.GlobalCrystallineSituation.
 
 ## Main results
 
-* `instWEqualsLocallyBijectiveAddCommGrpCat`, `instAbelianModuleSheaf`,
-  `instEnoughInjectivesModuleSheaf` — the raised-universe module category is abelian and has
+* `instWEqualsLocallyBijectiveAddCommGrpCat`, `instEnoughInjectivesModuleSheaf` — the
+  raised-universe module category is abelian (Mathlib's `SheafOfModules.instAbelian`) and has
   enough injectives, so derived functors out of it exist.  Together with the `HasSheafify`
   instance of `SmallSite/Cohomology.lean` these are the hypotheses the construction needs.
 * `homologyDerivedModuleGlobalSectionsIso` — **the derived and the graded module-valued theories
@@ -147,7 +147,8 @@ What is **not** proved here:
   in `Type u` there would have been nothing to compare them to.
 * The derived tensor product is available.  It is
   `CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars`
-  (`StacksFrontier/Homology/Tor/DerivedExtensionScalars.lean:1463`), instantiated for this chapter as
+  (`StacksFrontier/Homology/Tor/DerivedExtensionScalars.lean:1463`), instantiated for this chapter
+  as
   `...SmallSite.derivedBaseChangeTensor` in
   `StacksFrontier/AlgebraicGeometry/Crystalline/SmallSite/DerivedTensorBaseChange.lean`.  Condition
   (5) of [Stacks, Tag 07MU] — flatness of `F'` — is rendered as
@@ -168,8 +169,8 @@ What is **not** proved here:
   directly, so neither needs a universe-lift circumlocution.  Neither is proved: both reduce,
   through formula (07MK) of [Stacks, Tag 07MJ] and the distinguished triangle of
   [Stacks, Tag 07ML], to [Stacks, Tag 07LG], which is
-  `...SmallSite.crystalPairDeRhamComplex_computesCohomology` of
-  `SmallSite/CrystalDeRhamComputesCohomology.lean`; the reduction itself is not carried out.
+  `...SmallSite.crystalPairDeRhamDerivedPlusIso` of
+  `SmallSite/CrystalDeRhamDerived07LG.lean`; the reduction itself is not carried out.
 
   The statements in `CrisModuleDirectImage.lean` ask for quasi-coherence alone, which is this
   library's spelling of "crystal in quasi-coherent modules".  They do not also carry
@@ -208,11 +209,28 @@ variable (S : GlobalCrystallineSituation.{u})
 
 /-- Sheafification of abelian presheaves on the small crystalline site inverts exactly the
 locally bijective morphisms, with the coefficients at the universe `u + 1` of the objects of the
-site.  Together with the `HasSheafify` instance of `SmallSite/Cohomology.lean` this is what makes
-the sheaves of `𝒪_{X/S}`-modules with sections in `Type (u + 1)` an abelian category. -/
-instance instWEqualsLocallyBijectiveAddCommGrpCat :
+site.  Together with
+`Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat` this is what makes
+the sheaves of `𝒪_{X/S}`-modules with sections in `Type (u + 1)` an abelian category.  At this
+universe, the universe of the site, Mathlib's instances supply it (the plus construction
+`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover` and the
+generic `WEqualsLocallyBijective` instance); the proof is that instance (`inferInstance`).
+
+Not an instance.  The crystalline files install it with `attribute [local instance high]`, together
+with the `HasSheafify` theorems of the small, big and Zariski sites they see, as the one spelling of
+these instances in the crystalline family; see
+`Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat`. -/
+theorem instWEqualsLocallyBijectiveAddCommGrpCat :
     (smallTopology S).WEqualsLocallyBijective AddCommGrpCat.{u + 1} :=
-  GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat.{u + 1, u, u + 1} _
+  inferInstance
+
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
 
 /-- **The category of sheaves of `𝒪_{X/S}`-modules on the small crystalline site**, with the
 sections of a module in `Type (u + 1)` and the sections of the structure sheaf left in `Type u`.
@@ -226,13 +244,6 @@ defined on the image of this functor. -/
 abbrev toAbelianSheaf :
     ModuleSheaf S ⥤ Sheaf (smallTopology S) AddCommGrpCat.{u + 1} :=
   SheafOfModules.toSheaf.{u + 1} (structureSheaf S)
-
-/-- **Sheaves of `𝒪_{X/S}`-modules on the small crystalline site form an abelian category** at the
-raised module universe.  This is `SheafOfModules.instAbelian`, whose two hypotheses are the
-`HasSheafify` of `SmallSite/Cohomology.lean` and
-`instWEqualsLocallyBijectiveAddCommGrpCat`. -/
-instance instAbelianModuleSheaf : Abelian (ModuleSheaf S) :=
-  Stacks.Cohomology.SiteModules.moduleSheavesAbelian.{u + 1, u, u, u} (structureSheaf S)
 
 /-- **Sheaves of `𝒪_{X/S}`-modules on the small crystalline site have enough injectives**, so
 their cohomology can be computed by injective resolutions.  They form a Grothendieck abelian
@@ -310,19 +321,26 @@ an `A`-action on the *abelian-valued* `Crystalline.GlobalCrystallineSituation.Sm
 of the underlying abelian sheaf `(toAbelianSheaf S).obj M`.  So the two theories act by the same
 scalars even where they are not identified; see the module docstring. -/
 def baseSmulRingHom (M : ModuleSheaf S) : Γ(S.S.scheme, ⊤) →+* End M where
-  toFun a := baseSmul S a M
+  toFun a := End.of (baseSmul S a M)
   map_one' := by
+    ext1
+    change baseSmul S 1 M = 𝟙 M
     rw [baseSmul, map_one]
     exact Stacks.Cohomology.SiteModules.globalSmul_one (structureSheaf S) M
   map_mul' a b := by
+    ext1
     change baseSmul S (a * b) M = baseSmul S b M ≫ baseSmul S a M
     rw [baseSmul, baseSmul, baseSmul, mul_comm, map_mul]
     exact Stacks.Cohomology.SiteModules.globalSmul_mul (structureSheaf S)
       (baseRingHom S b) (baseRingHom S a) M
   map_zero' := by
+    ext1
+    change baseSmul S 0 M = 0
     rw [baseSmul, map_zero]
     exact Stacks.Cohomology.SiteModules.globalSmul_zero (structureSheaf S) M
   map_add' a b := by
+    ext1
+    change baseSmul S (a + b) M = baseSmul S a M + baseSmul S b M
     rw [baseSmul, baseSmul, baseSmul, map_add]
     exact Stacks.Cohomology.SiteModules.globalSmul_add (structureSheaf S)
       (baseRingHom S a) (baseRingHom S b) M

@@ -171,7 +171,7 @@ uniqueness of `eq_of_homOfLE_eq` packaged as a `Subsingleton`. -/
 theorem subsingleton_homOfLE_eq :
     Subsingleton {R : (⨆ i, localOpen f V L ψ i).toScheme ⟶ rp.scheme //
       ∀ i, X.homOfLE (le_iSup (localOpen f V L ψ) i) ≫ R = localChart rp f V hV L ψ i} :=
-  ⟨fun R R' => Subtype.ext (eq_of_homOfLE_eq rp f V hV L ψ R.2 R'.2)⟩
+  ⟨fun R R' => Subtype.ext (eq_of_homOfLE_eq rp f V hV L ψ R.property R'.property)⟩
 
 end Unique
 

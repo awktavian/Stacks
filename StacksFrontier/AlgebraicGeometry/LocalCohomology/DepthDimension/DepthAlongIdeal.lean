@@ -117,23 +117,23 @@ theorem exists_open_depth_localization_ge
         (LocalizedModule q.asIdeal.primeCompl M)
     ∃ U : Set ↑(PrimeSpectrum.zeroLocus (p.asIdeal : Set A)),
       IsOpen U ∧ U.Nonempty ∧
-        ∀ q ∈ U, (e : ℕ∞) ≤ depthAt q.1 := by
+        ∀ q ∈ U, (e : ℕ∞) ≤ depthAt q.val := by
   classical
   obtain ⟨xs, hlen, hmem, hregp⟩ :=
     exists_regular_sequence_at_prime_for_ideal I p.asIdeal e he
   obtain ⟨g, hgp, hker, _⟩ := L_choose_g p.asIdeal xs hregp
   let U : Set ↑(PrimeSpectrum.zeroLocus (p.asIdeal : Set A)) :=
     Subtype.val ⁻¹' PrimeSpectrum.basicOpen g
-  refine ⟨U, PrimeSpectrum.isOpen_basicOpen.preimage continuous_subtype_val,
+  refine ⟨U, PrimeSpectrum.isOpen_basicOpen.preimage continuous_subtypeVal,
     ⟨⟨p, (PrimeSpectrum.mem_zeroLocus p _).mpr fun _ hx => hx⟩,
       (PrimeSpectrum.mem_basicOpen g p).mpr hgp⟩, ?_⟩
   · intro q hq
-    have hregq := regular_sequence_at_specialization p q.1
-      ((PrimeSpectrum.mem_zeroLocus q.1 _).mp q.2) xs hregp g
-      ((PrimeSpectrum.mem_basicOpen g q.1).mp hq) hker
+    have hregq := regular_sequence_at_specialization p q.val
+      ((PrimeSpectrum.mem_zeroLocus q.val _).mp q.property) xs hregp g
+      ((PrimeSpectrum.mem_basicOpen g q.val).mp hq) hker
     have hbound := length_le_depth_of_regular
-      (J := I.map (algebraMap A (Localization.AtPrime q.1.asIdeal)))
-      (xs := xs.map (algebraMap A (Localization.AtPrime q.1.asIdeal)))
+      (J := I.map (algebraMap A (Localization.AtPrime q.val.asIdeal)))
+      (xs := xs.map (algebraMap A (Localization.AtPrime q.val.asIdeal)))
       (by
         intro y hy
         obtain ⟨x, hx, rfl⟩ := List.mem_map.mp hy

@@ -40,7 +40,7 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (x : GeometricPoint B S hS X.1)
+  {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (x : GeometricPoint B S hS X.obj)
 
 /-- **The base-change skyscraper comparison of sheaves of sets, on sections.**  Over an
 algebraic space `V` étale over `Y` and at a lift `v` of the image point `f ∘ x`, the component
@@ -80,10 +80,11 @@ scheme chart `V` of `Y` and at a lift `q` of the image point, the component of
 `AlgebraicGeometry.Space.smallEtaleSkyscraperIso` is the direct-image comparison of Stacks 03G8
 followed by the projection to the lift of `x` into `X ×_Y V` that the cartesian square of
 Stacks 03G2, part (1) assigns to `q`. -/
-theorem smallEtaleSkyscraperIso_hom_app_π (M : Type u) (V : SmallEtale B S hS Y.1)
-    (q : (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2).fiber.obj V) :
+theorem smallEtaleSkyscraperIso_hom_app_π (M : Type u) (V : SmallEtale B S hS Y.obj)
+    (q : (etaleSitePoint B S hS Y.obj (geometricPointMap f.hom x) Y.property).fiber.obj V) :
     ((smallEtaleSkyscraperIso B S hS f x).hom.app M).hom.app (op V) ≫
-        Pi.π (fun _ : (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2).fiber.obj V =>
+        Pi.π (fun
+            _ : (etaleSitePoint B S hS Y.obj (geometricPointMap f.hom x) Y.property).fiber.obj V =>
           M) q =
       ((smallEtaleRingedToposHom_pushforward B S hS f).hom.app
             ((spacesEtaleSitePoint x).skyscraperSheafFunctor.obj M)).hom.app (op V) ≫
@@ -97,18 +98,18 @@ theorem smallEtaleSkyscraperIso_hom_app_π (M : Type u) (V : SmallEtale B S hS Y
       (smallEtaleRingedToposHom_pushforward B S hS f).hom.app
           ((spacesEtaleSitePoint x).skyscraperSheafFunctor.obj M) ≫
         ((comparisonFunctor B S hS Y).sheafPushforwardContinuous (Type u)
-            (SmallEtale.topology B S hS Y.1) (SpacesEtale.topology B S hS Y)).map
+            (SmallEtale.topology B S hS Y.obj) (SpacesEtale.topology B S hS Y)).map
           ((spacesBaseChangeSkyscraperIso B S hS f x).hom.app M) := by
     have h0 : (smallEtaleSkyscraperIso B S hS f x).hom.app M =
         (smallEtaleRingedToposHom B S hS f).toToposHom.pushforward.map
-              (𝟙 (((etaleSitePoint B S hS X.1 x X.2).skyscraperSheafFunctor
+              (𝟙 (((etaleSitePoint B S hS X.obj x X.property).skyscraperSheafFunctor
                 (A := Type u)).obj M)) ≫
             𝟙 _ ≫
             (smallEtaleRingedToposHom_pushforward B S hS f).hom.app
               ((spacesEtaleSitePoint x).skyscraperSheafFunctor.obj M) ≫
             𝟙 _ ≫
             ((comparisonFunctor B S hS Y).sheafPushforwardContinuous (Type u)
-                (SmallEtale.topology B S hS Y.1) (SpacesEtale.topology B S hS Y)).map
+                (SmallEtale.topology B S hS Y.obj) (SpacesEtale.topology B S hS Y)).map
               ((spacesBaseChangeSkyscraperIso B S hS f x).hom.app M) ≫ 𝟙 _ := rfl
     rw [h0, CategoryTheory.Functor.map_id, Category.id_comp, Category.id_comp,
       Category.id_comp, Category.comp_id]

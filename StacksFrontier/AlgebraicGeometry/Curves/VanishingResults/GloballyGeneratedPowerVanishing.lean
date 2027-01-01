@@ -89,7 +89,7 @@ nonzero global section, and [Stacks, Tag 0B40] part (1) applies. -/
 theorem invertibleCurveDegree_nonneg_of_generatingSections {X : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) [IsProper f] [IsIntegral X]
     (hdim : topologicalKrullDim X ≤ 1) (L : X.Modules)
-    [hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     (σ : L.GeneratingSections) :
     0 ≤ invertibleCurveDegree k f hdim L := by
   obtain ⟨x⟩ : Nonempty X := inferInstance
@@ -103,22 +103,22 @@ theorem invertibleCurveDegree_nonneg_of_generatingSections {X : Scheme.{u}}
 of the restriction: pullback commutes with the integral tensor powers. -/
 private theorem invertibleCurveDegree_modulePullback_tensorPower_eq_mul {X Y : Scheme.{u}}
     (i : Y ⟶ X) (g : Y ⟶ Spec (.of k)) [IsProper g] (hdim : topologicalKrullDim Y ≤ 1)
-    (L : X.Modules) [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] (n : ℤ)
-    [hP : SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2
+    (L : X.Modules) [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] (n : ℤ)
+    [hP : SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property
       ((RingedSpaceModuleAdjunction.modulePullback i.toLRSHom.toShHom).obj
-        (tensorPower X.presheaf X.ringCatSheaf.2 L n))]
-    [SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2
+        (tensorPower X.presheaf X.ringCatSheaf.property L n))]
+    [SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property
       ((RingedSpaceModuleAdjunction.modulePullback i.toLRSHom.toShHom).obj L)] :
     invertibleCurveDegree k g hdim
         ((RingedSpaceModuleAdjunction.modulePullback i.toLRSHom.toShHom).obj
-          (tensorPower X.presheaf X.ringCatSheaf.2 L n)) =
+          (tensorPower X.presheaf X.ringCatSheaf.property L n)) =
       n * invertibleCurveDegree k g hdim
         ((RingedSpaceModuleAdjunction.modulePullback i.toLRSHom.toShHom).obj L) := by
-  have hT := tensorPower_isInvertible Y.presheaf Y.ringCatSheaf.2
+  have hT := tensorPower_isInvertible Y.presheaf Y.ringCatSheaf.property
     ((RingedSpaceModuleAdjunction.modulePullback i.toLRSHom.toShHom).obj L) n
   have e : (RingedSpaceModuleAdjunction.modulePullback i.toLRSHom.toShHom).obj
-      (tensorPower X.presheaf X.ringCatSheaf.2 L n) ≅
-      tensorPower Y.presheaf Y.ringCatSheaf.2
+      (tensorPower X.presheaf X.ringCatSheaf.property L n) ≅
+      tensorPower Y.presheaf Y.ringCatSheaf.property
         ((RingedSpaceModuleAdjunction.modulePullback i.toLRSHom.toShHom).obj L) n :=
     Stacks.TensorPowerPullback.pullbackIntPowIso i.toLRSHom.toShHom L n
   rw [@invertibleCurveDegree_eq_of_iso k _ Y g _ hdim _ _ hP hT e]
@@ -128,18 +128,18 @@ private theorem invertibleCurveDegree_modulePullback_tensorPower_eq_mul {X Y : S
 degree has nonpositive degree on that curve. -/
 private theorem invertibleCurveDegree_modulePullback_tensorPower_nonpos {X Y : Scheme.{u}}
     (i : Y ⟶ X) (g : Y ⟶ Spec (.of k)) [IsProper g] (hdim : topologicalKrullDim Y ≤ 1)
-    (L : X.Modules) [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] {n : ℤ}
+    (L : X.Modules) [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] {n : ℤ}
     (hn : n ≤ 0)
-    [SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2
+    [SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property
       ((RingedSpaceModuleAdjunction.modulePullback i.toLRSHom.toShHom).obj
-        (tensorPower X.presheaf X.ringCatSheaf.2 L n))]
-    [SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2
+        (tensorPower X.presheaf X.ringCatSheaf.property L n))]
+    [SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property
       ((RingedSpaceModuleAdjunction.modulePullback i.toLRSHom.toShHom).obj L)]
     (h0 : 0 ≤ invertibleCurveDegree k g hdim
       ((RingedSpaceModuleAdjunction.modulePullback i.toLRSHom.toShHom).obj L)) :
     invertibleCurveDegree k g hdim
       ((RingedSpaceModuleAdjunction.modulePullback i.toLRSHom.toShHom).obj
-        (tensorPower X.presheaf X.ringCatSheaf.2 L n)) ≤ 0 := by
+        (tensorPower X.presheaf X.ringCatSheaf.property L n)) ≤ 0 := by
   rw [invertibleCurveDegree_modulePullback_tensorPower_eq_mul k i g hdim L n]
   exact mul_nonpos_of_nonpos_of_nonneg hn h0
 
@@ -148,8 +148,8 @@ has nonnegative degree**: generating sections pull back to generating sections. 
 theorem invertibleCurveDegree_modulePullback_nonneg_of_generatingSections {X Y : Scheme.{u}}
     (i : Y ⟶ X) (g : Y ⟶ Spec (.of k)) [IsProper g] [IsIntegral Y]
     (hdim : topologicalKrullDim Y ≤ 1) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] (σ : L.GeneratingSections)
-    [SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] (σ : L.GeneratingSections)
+    [SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property
       ((RingedSpaceModuleAdjunction.modulePullback i.toLRSHom.toShHom).obj L)] :
     0 ≤ invertibleCurveDegree k g hdim
       ((RingedSpaceModuleAdjunction.modulePullback i.toLRSHom.toShHom).obj L) :=
@@ -163,15 +163,15 @@ of `ℒ`. -/
 theorem invertibleCurveDegree_modulePullback_nonneg_of_generatingSections_tensorPower
     {X Y : Scheme.{u}} (i : Y ⟶ X) (g : Y ⟶ Spec (.of k)) [IsProper g] [IsIntegral Y]
     (hdim : topologicalKrullDim Y ≤ 1) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] {m : ℤ} (hm : 0 < m)
-    (σ : (tensorPower X.presheaf X.ringCatSheaf.2 L m).GeneratingSections)
-    [SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] {m : ℤ} (hm : 0 < m)
+    (σ : (tensorPower X.presheaf X.ringCatSheaf.property L m).GeneratingSections)
+    [SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property
       ((RingedSpaceModuleAdjunction.modulePullback i.toLRSHom.toShHom).obj L)] :
     0 ≤ invertibleCurveDegree k g hdim
       ((RingedSpaceModuleAdjunction.modulePullback i.toLRSHom.toShHom).obj L) := by
-  have := tensorPower_isInvertible X.presheaf X.ringCatSheaf.2 L m
+  have := tensorPower_isInvertible X.presheaf X.ringCatSheaf.property L m
   have := RingedSpaceModuleAdjunction.modulePullback_isInvertible_scheme i
-    (tensorPower X.presheaf X.ringCatSheaf.2 L m)
+    (tensorPower X.presheaf X.ringCatSheaf.property L m)
   have h := invertibleCurveDegree_modulePullback_nonneg_of_generatingSections k i g hdim _ σ
   rw [invertibleCurveDegree_modulePullback_tensorPower_eq_mul k i g hdim L m] at h
   by_contra hneg
@@ -184,8 +184,8 @@ excludes rational tails, on which the dualizing sheaf has negative degree. -/
 theorem IsRationalTail.invertibleCurveDegree_nonneg_of_generatingSections_tensorPower
     {X : Scheme.{u}} [X.Over (Spec (.of k))] [IsProper (X ↘ Spec (.of k))]
     (hdim : topologicalKrullDim X ≤ 1) {C : X.IdealSheafData} (hC : IsRationalTail k X C)
-    (L : X.Modules) [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] {m : ℤ}
-    (hm : 0 < m) (σ : (tensorPower X.presheaf X.ringCatSheaf.2 L m).GeneratingSections) :
+    (L : X.Modules) [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] {m : ℤ}
+    (hm : 0 < m) (σ : (tensorPower X.presheaf X.ringCatSheaf.property L m).GeneratingSections) :
     haveI := RingedSpaceModuleAdjunction.modulePullback_isInvertible_scheme C.subschemeι L
     0 ≤ invertibleCurveDegree k (C.subschemeι ≫ (X ↘ Spec (.of k)))
       ((StacksTag09NX.topologicalKrullDim_le_of_isClosedImmersion C.subschemeι).trans hdim)
@@ -203,7 +203,7 @@ nonzero global sections or is trivial, and a trivial module has degree zero. -/
 theorem subsingleton_globalSections_of_invertibleCurveDegree_neg {X : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) [IsProper f] [IsReduced X] [ConnectedSpace X]
     (hequi : TopologicalSpace.Equidimensional X) (hdim : topologicalKrullDim X = 1)
-    (L : X.Modules) [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    (L : X.Modules) [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     (hdeg : ∀ (C : Set X) (hC : C ∈ irreducibleComponents X),
       haveI := RingedSpaceModuleAdjunction.modulePullback_isInvertible_scheme
         (Scheme.IdealSheafData.vanishingIdeal
@@ -235,12 +235,12 @@ component `C` has degree `n · deg(ℒ|_C) ≤ 0`, because `deg(ℒ|_C) ≥ 0`, 
 theorem subsingleton_globalSections_tensorPower_of_generatingSections {X : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) [IsProper f] [IsReduced X] [ConnectedSpace X]
     (hequi : TopologicalSpace.Equidimensional X) (hdim : topologicalKrullDim X = 1)
-    (L : X.Modules) [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] {m : ℤ}
-    (hm : 0 < m) (σ : (tensorPower X.presheaf X.ringCatSheaf.2 L m).GeneratingSections)
+    (L : X.Modules) [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] {m : ℤ}
+    (hm : 0 < m) (σ : (tensorPower X.presheaf X.ringCatSheaf.property L m).GeneratingSections)
     (hpos : 0 < invertibleCurveDegree k f hdim.le L) {n : ℤ} (hn : n < 0) :
-    haveI := tensorPower_isInvertible X.presheaf X.ringCatSheaf.2 L n
-    Subsingleton Γ(tensorPower X.presheaf X.ringCatSheaf.2 L n, ⊤) := by
-  have := tensorPower_isInvertible X.presheaf X.ringCatSheaf.2 L n
+    haveI := tensorPower_isInvertible X.presheaf X.ringCatSheaf.property L n
+    Subsingleton Γ(tensorPower X.presheaf X.ringCatSheaf.property L n, ⊤) := by
+  have := tensorPower_isInvertible X.presheaf X.ringCatSheaf.property L n
   refine subsingleton_globalSections_of_invertibleCurveDegree_neg k f hequi hdim _
     (fun C hC => ?_) ?_
   · let Z := Scheme.IdealSheafData.vanishingIdeal
@@ -250,7 +250,7 @@ theorem subsingleton_globalSections_tensorPower_of_generatingSections {X : Schem
         hC.1
     have := RingedSpaceModuleAdjunction.modulePullback_isInvertible_scheme Z.subschemeι L
     have := RingedSpaceModuleAdjunction.modulePullback_isInvertible_scheme Z.subschemeι
-      (tensorPower X.presheaf X.ringCatSheaf.2 L n)
+      (tensorPower X.presheaf X.ringCatSheaf.property L n)
     have hdimZ : topologicalKrullDim Z.subscheme ≤ 1 :=
       (StacksTag09NX.topologicalKrullDim_le_of_isClosedImmersion Z.subschemeι).trans hdim.le
     have h0 := invertibleCurveDegree_modulePullback_nonneg_of_generatingSections_tensorPower k
@@ -287,26 +287,26 @@ This is the vanishing in the genus `≥ 2` case of the proof of [Stacks, Tag 0E6
 `deg(ω_X) = 2g - 2 > 0`. -/
 theorem isZero_cohomologyOverField_one_dualizingSheafOverField_tensorPower [IsReduced S.X]
     (hequi : TopologicalSpace.Equidimensional S.X)
-    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2
+    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property
       (Stacks.Duality.dualizingSheafOverField S.f)]
     (hpos : 0 < invertibleCurveDegree S.k S.f S.dimension_one.le
       (Stacks.Duality.dualizingSheafOverField S.f))
     {m : ℤ} (hm : 2 ≤ m)
-    (σ : (tensorPower S.X.presheaf S.X.ringCatSheaf.2
+    (σ : (tensorPower S.X.presheaf S.X.ringCatSheaf.property
       (Stacks.Duality.dualizingSheafOverField S.f) m).GeneratingSections) :
-    haveI := tensorPower_isInvertible S.X.presheaf S.X.ringCatSheaf.2
+    haveI := tensorPower_isInvertible S.X.presheaf S.X.ringCatSheaf.property
       (Stacks.Duality.dualizingSheafOverField S.f) m
-    IsZero (cohomologyOverField S.k S.f (tensorPower S.X.presheaf S.X.ringCatSheaf.2
+    IsZero (cohomologyOverField S.k S.f (tensorPower S.X.presheaf S.X.ringCatSheaf.property
       (Stacks.Duality.dualizingSheafOverField S.f) m) 1) := by
   have := S.connectedSpace
   set ω := Stacks.Duality.dualizingSheafOverField S.f
-  have hM := tensorPower_isInvertible S.X.presheaf S.X.ringCatSheaf.2 ω (m - 1)
-  set M := tensorPower S.X.presheaf S.X.ringCatSheaf.2 ω (m - 1)
-  have := tensorPower_isInvertible S.X.presheaf S.X.ringCatSheaf.2 M (-1)
+  have hM := tensorPower_isInvertible S.X.presheaf S.X.ringCatSheaf.property ω (m - 1)
+  set M := tensorPower S.X.presheaf S.X.ringCatSheaf.property ω (m - 1)
+  have := tensorPower_isInvertible S.X.presheaf S.X.ringCatSheaf.property M (-1)
   have hm0 : (0 : ℤ) < m := by omega
   have hm1 : (0 : ℤ) < m - 1 := by omega
   -- `H⁰(X, M^{⊗ -1}) = 0`.
-  have hH0 : Subsingleton Γ(tensorPower S.X.presheaf S.X.ringCatSheaf.2 M (-1), ⊤) := by
+  have hH0 : Subsingleton Γ(tensorPower S.X.presheaf S.X.ringCatSheaf.property M (-1), ⊤) := by
     refine subsingleton_globalSections_of_invertibleCurveDegree_neg S.k S.f hequi
       S.dimension_one _ (fun C hC => ?_) ?_
     · let Z := Scheme.IdealSheafData.vanishingIdeal
@@ -317,7 +317,7 @@ theorem isZero_cohomologyOverField_one_dualizingSheafOverField_tensorPower [IsRe
       have := RingedSpaceModuleAdjunction.modulePullback_isInvertible_scheme Z.subschemeι ω
       have := RingedSpaceModuleAdjunction.modulePullback_isInvertible_scheme Z.subschemeι M
       have := RingedSpaceModuleAdjunction.modulePullback_isInvertible_scheme Z.subschemeι
-        (tensorPower S.X.presheaf S.X.ringCatSheaf.2 M (-1))
+        (tensorPower S.X.presheaf S.X.ringCatSheaf.property M (-1))
       have hdimZ : topologicalKrullDim Z.subscheme ≤ 1 :=
         (StacksTag09NX.topologicalKrullDim_le_of_isClosedImmersion Z.subschemeι).trans
           S.dimension_one.le
@@ -338,13 +338,13 @@ theorem isZero_cohomologyOverField_one_dualizingSheafOverField_tensorPower [IsRe
   let e : ((Stacks.SheafOfModules.Tensor.sheafTensor ⟨S.X.presheaf,
       Presheaf.isSheaf_of_isSheaf_comp _ S.X.presheaf (forget₂ CommRingCat RingCat)
         S.X.ringCatSheaf.property⟩).obj ω).obj M ≅
-      tensorPower S.X.presheaf S.X.ringCatSheaf.2 ω m :=
+      tensorPower S.X.presheaf S.X.ringCatSheaf.property ω m :=
     ((Stacks.SheafOfModules.Tensor.sheafTensor ⟨S.X.presheaf,
       Presheaf.isSheaf_of_isSheaf_comp _ S.X.presheaf (forget₂ CommRingCat RingCat)
         S.X.ringCatSheaf.property⟩).flip.obj M).mapIso
         (Stacks.SheafOfModules.TensorPower.tensorPowerOneIso S.X.presheaf
-          S.X.ringCatSheaf.2 ω).symm ≪≫
-      Stacks.SheafOfModules.TensorPower.tensorPowerMulIso S.X.presheaf S.X.ringCatSheaf.2 ω 1
+          S.X.ringCatSheaf.property ω).symm ≪≫
+      Stacks.SheafOfModules.TensorPower.tensorPowerMulIso S.X.presheaf S.X.ringCatSheaf.property ω 1
         (m - 1) ≪≫
       eqToIso (by rw [show (1 : ℤ) + (m - 1) = m by omega]; rfl)
   exact hH1.of_iso ((ModuleCat.restrictScalars _).mapIso

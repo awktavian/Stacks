@@ -161,6 +161,10 @@ the size of the environment.
   étale ringed topoi and its structure map.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory
@@ -205,7 +209,7 @@ derivation is by construction the structure map followed by a morphism of sheave
 section that `f♯` kills has the same image under it as the zero section, and the derivation's
 value map on sections is additive, so its value at the zero section is zero. -/
 theorem pushforwardUniversalDerivation_d_eq_zero (f : X' ⟶ X) (p : X ⟶ Y) (p' : X' ⟶ Y')
-    (q : Y' ⟶ Y) (hcomm : f ≫ p = p' ≫ q) (U : (SmallEtale B S hS X.1)ᵒᵖ)
+    (q : Y' ⟶ Y) (hcomm : f ≫ p = p' ≫ q) (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (t : ToType ((structureRingSheaf B S hS X).obj.obj U))
     (ht : ((structureSharp B S hS f).hom.app U).hom t = 0) :
     (pushforwardUniversalDerivation B S hS f p p' q hcomm).d t = 0 := by
@@ -239,8 +243,8 @@ transposed composite-is-zero clause of Stacks 05ZA is compared with the left-han
 morphism out of a sheaf submodule of the structure sheaf is not available as a term at the
 spelling in which that clause reads it. -/
 theorem modulePullbackAdjunction_homEquiv_zero_val_app_apply (f : X' ⟶ X)
-    (M : Modules.{u, u} B S hS X.1 X.2) (N : Modules.{u, u} B S hS X'.1 X'.2)
-    (U : (SmallEtale B S hS X.1)ᵒᵖ) (x : M.val.obj U) :
+    (M : Modules.{u, u} B S hS X.obj X.property) (N : Modules.{u, u} B S hS X'.obj X'.property)
+    (U : (SmallEtale B S hS X.obj)ᵒᵖ) (x : M.val.obj U) :
     (ModuleCat.Hom.hom
         ((((modulePullbackAdjunction B S hS f).homEquiv M N) 0).val.app U)) x = 0 := by
   have hz : (modulePushforward B S hS f).map

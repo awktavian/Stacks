@@ -53,6 +53,22 @@ these three maps, so it is invertible.
 * [Stacks Project, Tag 09CY](https://stacks.math.columbia.edu/tag/09CY)
 -/
 
+attribute [local instance]
+  Stacks.Sites.FibredCategory.FibredCategorySituation.abelianInverseImage_isRightAdjoint
+attribute [local instance]
+  Stacks.Sites.FibredCategory.FibredCategorySituation.abelianLowerShriek_additive
+attribute [local instance]
+  Stacks.Sites.FibredCategory.FibredCategorySituation.abelianLowerShriek_preservesFiniteColimits
+attribute [local instance]
+  Stacks.Sites.FibredCategory.FibredCategorySituation.hasSheafifyBaseTopology
+attribute [local instance] Stacks.Sites.FibredCategory.FibredCategorySituation.hasSheafifyTopology
+attribute [local instance] Stacks.Sites.FibredCategory.FibredCategorySituation.isCocontinuous
+attribute [local instance] Stacks.Sites.FibredCategory.FibredCategorySituation.isContinuous
+attribute [local instance]
+  Stacks.Sites.FibredCategory.FibredCategorySituation.isGrothendieckAbelian_baseSheaves
+attribute [local instance]
+  Stacks.Sites.FibredCategory.FibredCategorySituation.isGrothendieckAbelian_totalSheaves
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite CategoryTheory.Abelian
@@ -60,15 +76,11 @@ open Stacks.Cohomology.DerivedLowerShriek StacksDraft.UnboundedLeftDerivedFuncto
 
 universe u
 
-/- The abelian structure on sheaves of modules is the library's canonical
-`AlgebraicGeometry.SheafOfModules.instAbelianSheafOfModules`, the one the derived functors used
-here are built with; the alternative instance of `SiteModules` would produce a different derived
-category. -/
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 namespace Stacks.Sites.FibredCategory
 
 namespace FibredCategorySituation
+
+attribute [local instance] hasPointwiseLeftDerivedFunctor_abelianLowerShriekOnHomotopy
 
 variable (s : FibredCategorySituation.{u, u, u, u, u}) (O : Sheaf s.base.J RingCat.{u})
 
@@ -260,22 +272,26 @@ attribute [local instance] HasDerivedCategory.standard
 
 /-- **Stacks 08PC part (3) for the projection of a fibred category, existence**: the left derived
 functor `Lπ_!` of lower shriek on modules exists at every object. -/
-instance hasPointwiseLeftDerivedFunctor_lowerShriekOnHomotopy :
+theorem hasPointwiseLeftDerivedFunctor_lowerShriekOnHomotopy :
     (lowerShriekOnHomotopy s.topology s.base.J s.p O ⋙
       DerivedCategory.Qh).HasPointwiseLeftDerivedFunctor
       (sourceQuasiIso s.topology s.base.J s.p O) :=
   hasPointwiseLeftDerivedLowerShriek_of_acyclic_univLE s.topology s.base.J s.p O
     (s.lowerShriekModules_acyclic O)
 
+attribute [local instance] hasPointwiseLeftDerivedFunctor_lowerShriekOnHomotopy
+
 /-- `Lπ_!` followed by forgetting the module structure is again a left derived functor, `Lπ_!`
 being constructed by resolutions. -/
-instance isLeftDerivedFunctor_derivedLowerShriek_comp_forget :
+theorem isLeftDerivedFunctor_derivedLowerShriek_comp_forget :
     (derivedLowerShriek s.topology s.base.J s.p O ⋙
       (forgetTargetModules s.base.J O).mapDerivedCategory).IsLeftDerivedFunctor
         (derivedLowerShriekForgetCounit s.topology s.base.J s.p O)
         (sourceQuasiIso s.topology s.base.J s.p O) :=
   isLeftDerivedFunctor_derivedLowerShriek_comp_of_acyclic s.topology s.base.J s.p O
     (s.lowerShriekModules_acyclic O) _
+
+attribute [local instance] isLeftDerivedFunctor_derivedLowerShriek_comp_forget
 
 /-- **The comparison `Lπ_!^{Ab} ∘ forget ⟶ forget ∘ Lπ_!` of Stacks 07AE** for the projection of a
 fibred category: the unique natural transformation compatible with the two counits and the
@@ -304,14 +320,16 @@ lemma isIso_derivedLowerShriekComparison_app_of_cellular
     (hX : cellular (IsSumOfExtensionByZeroUnits (s.totalRing O)) X) :
     IsIso ((derivedLowerShriekComparison s.topology s.base.J s.p O).app X) := by
   have : HasExactColimitsOfShape ℕ (SheafOfModules.{u} (s.totalRing O)) :=
-    hasExactColimitsOfShape_nat _
-  have : HasExactColimitsOfShape ℕ (SheafOfModules.{u} O) := hasExactColimitsOfShape_nat _
+    hasExactColimitsOfShape_nat (s.totalRing O)
+  have : HasExactColimitsOfShape ℕ (SheafOfModules.{u} O) := hasExactColimitsOfShape_nat O
   have : PreservesColimitsOfShape ℕ (lowerShriekModules s.topology s.base.J s.p O) :=
     (Adjunction.leftAdjoint_preservesColimits.{0, 0}
       (adjunctionModules s.topology s.base.J s.p O)).preservesColimitsOfShape
   exact Stacks.ChaoticSite.isIso_app_of_cellular (F := lowerShriekModules s.topology s.base.J s.p O)
-    (IsSumOfExtensionByZeroUnits (s.totalRing O)) (fun _ _ => isSumOfExtensionByZeroUnits_biprod _)
-    (fun M => exists_epi_isSumOfExtensionByZeroUnits _ M) (s.lowerShriekModules_acyclic O)
+    (IsSumOfExtensionByZeroUnits (s.totalRing O))
+    (fun _ _ => isSumOfExtensionByZeroUnits_biprod (s.totalRing O))
+    (fun M => exists_epi_isSumOfExtensionByZeroUnits (s.totalRing O) M)
+    (s.lowerShriekModules_acyclic O)
     (derivedLowerShriek s.topology s.base.J s.p O)
     (derivedLowerShriekComparison s.topology s.base.J s.p O) X hX
 
@@ -329,7 +347,7 @@ lemma isIso_derivedLowerShriekAbelianComparison_app_of_cellular
   have : HasExactColimitsOfShape ℕ (Sheaf s.base.J AddCommGrpCat.{u}) :=
     hasExactColimitsOfShape_nat_sheafAb.{u} s.base.J
   have : HasExactColimitsOfShape ℕ (SheafOfModules.{u} (s.totalRing O)) :=
-    hasExactColimitsOfShape_nat _
+    hasExactColimitsOfShape_nat (s.totalRing O)
   have : PreservesColimitsOfShape ℕ s.abelianLowerShriek :=
     s.abelianLowerShriekAdjunction.leftAdjoint_preservesColimits.preservesColimitsOfShape
   have : PreservesColimitsOfShape ℕ (forgetSourceModules s.topology s.base.J s.p O) :=
@@ -398,12 +416,14 @@ resolved by a complex cellular for the direct sums of the `j_{U!}O_U` (Stacks 07
 comparison is invertible by `isIso_derivedForgetComparison_app_of_cellular`. -/
 instance isIso_derivedForgetComparison : IsIso (s.derivedForgetComparison O) := by
   have : HasExactColimitsOfShape ℕ (SheafOfModules.{u} (s.totalRing O)) :=
-    hasExactColimitsOfShape_nat _
+    hasExactColimitsOfShape_nat (s.totalRing O)
   rw [NatTrans.isIso_iff_isIso_app]
   intro K
   obtain ⟨R⟩ := hasLeftResolutions_cellularLocalizerMorphism
-    (IsSumOfExtensionByZeroUnits (s.totalRing O)) (fun _ _ => isSumOfExtensionByZeroUnits_biprod _)
-    (fun M => exists_epi_isSumOfExtensionByZeroUnits _ M) (DerivedCategory.Qh.objPreimage K)
+    (IsSumOfExtensionByZeroUnits (s.totalRing O))
+    (fun _ _ => isSumOfExtensionByZeroUnits_biprod (s.totalRing O))
+    (fun M => exists_epi_isSumOfExtensionByZeroUnits (s.totalRing O) M)
+    (DerivedCategory.Qh.objPreimage K)
   have : IsIso ((s.derivedForgetComparison O).app (DerivedCategory.Qh.obj
       ((cellularLocalizerMorphism (IsSumOfExtensionByZeroUnits (s.totalRing O))).functor.obj
         R.X₁))) :=

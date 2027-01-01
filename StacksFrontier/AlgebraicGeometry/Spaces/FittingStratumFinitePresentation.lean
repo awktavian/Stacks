@@ -92,7 +92,7 @@ presentation is of finite presentation.**
 The intersection is the fibre product of the two inclusions, so its projection to the first is
 the base change of the second, which is of finite presentation by Stacks 03XR; composing with
 the first, of finite presentation by Stacks 03XQ, gives the inclusion of the intersection. -/
-theorem isFinitePresentation_ι_inf (X : AlgebraicSpaces B S hS) (W U : Subfunctor X.1)
+theorem isFinitePresentation_ι_inf (X : AlgebraicSpaces B S hS) (W U : Subfunctor X.obj)
     (hWalg : IsAlgebraicSpace B S hS W.toFunctor)
     (hinfalg : IsAlgebraicSpace B S hS (W ⊓ U).toFunctor)
     (hUalg : IsAlgebraicSpace B S hS U.toFunctor)
@@ -118,11 +118,11 @@ theorem isFinitePresentation_ι_inf (X : AlgebraicSpaces B S hS) (W U : Subfunct
     ext A x
     rfl
   rw [← hmap]
-  exact isFinitePresentation_comp B S hS hinfalg hWalg X.2 q.hom i.hom hq hW
+  exact isFinitePresentation_comp B S hS hinfalg hWalg X.property q.hom i.hom hq hW
 
 /-! ### The second and third morphisms of Stacks 0CZ9 -/
 
-variable (X : AlgebraicSpaces B S hS) (G : Modules.{u, u} B S hS X.1 X.2)
+variable (X : AlgebraicSpaces B S hS) (G : Modules.{u, u} B S hS X.obj X.property)
 
 /-- **The inclusion of `X ∖ Z_r` is of finite presentation**, for the Fitting closed subspaces of
 a quasi-coherent `𝒪_X`-module of finite presentation.
@@ -133,11 +133,12 @@ immersion by Stacks 06CN; quasi-compact, which is
 quasi-separated, which holds because the inclusion of a subfunctor is a monomorphism. -/
 theorem isFinitePresentation_ι_openComplement_fittingClosedSubspace
     (hGqc : G.IsQuasicoherentOnSite) (hGfp : SheafOfModules.IsFinitePresentationOnSite G)
-    (Z : ℕ → ClosedSubspaces B S hS X.1)
-    (hZ : ∀ r, definingIdealSheaf B S hS X (Z r) = fittingIdeal B S hS X.1 X.2 G r) (r : ℕ) :
-    IsFinitePresentation B S hS (openComplement B S hS (Z r).1).ι :=
+    (Z : ℕ → ClosedSubspaces B S hS X.obj)
+    (hZ : ∀ r,
+        definingIdealSheaf B S hS X (Z r) = fittingIdeal B S hS X.obj X.property G r) (r : ℕ) :
+    IsFinitePresentation B S hS (openComplement B S hS (Z r).val).ι :=
   ⟨isLocallyOfFinitePresentation_of_isOpenImmersion B S hS
-      (isOpenSubspace_openComplement B S hS X.2 (Z r).1 (Z r).2).2,
+      (isOpenSubspace_openComplement B S hS X.property (Z r).val (Z r).property).2,
     isQuasiCompact_ι_openComplement_fittingClosedSubspace B S hS X G hGqc hGfp Z hZ r,
     isQuasiSeparated_of_mono B S hS _ inferInstance⟩
 
@@ -155,8 +156,9 @@ For `r = 0` the stratum is the open complement of `Z_0`.  For `r + 1` it is the 
 of `Z_{r+1}`. -/
 theorem isFinitePresentation_ι_fittingRankStratum
     (hGqc : G.IsQuasicoherentOnSite) (hGfp : SheafOfModules.IsFinitePresentationOnSite G)
-    (Z : ℕ → ClosedSubspaces B S hS X.1)
-    (hZ : ∀ r, definingIdealSheaf B S hS X (Z r) = fittingIdeal B S hS X.1 X.2 G r) (r : ℕ) :
+    (Z : ℕ → ClosedSubspaces B S hS X.obj)
+    (hZ : ∀ r,
+        definingIdealSheaf B S hS X (Z r) = fittingIdeal B S hS X.obj X.property G r) (r : ℕ) :
     IsFinitePresentation B S hS (fittingRankStratum B S hS X Z r).ι := by
   cases r with
   | zero =>
@@ -164,9 +166,9 @@ theorem isFinitePresentation_ι_fittingRankStratum
     exact isFinitePresentation_ι_openComplement_fittingClosedSubspace B S hS X G hGqc hGfp Z hZ 0
   | succ n =>
     rw [fittingRankStratum_succ]
-    exact isFinitePresentation_ι_inf B S hS X (Z n).1 _ (Z n).2.1
+    exact isFinitePresentation_ι_inf B S hS X (Z n).val _ (Z n).property.1
       (isLocallyClosedSubspace_fittingRankStratum B S hS X Z (n + 1)).1
-      (isOpenSubspace_openComplement B S hS X.2 (Z (n + 1)).1 (Z (n + 1)).2).1
+      (isOpenSubspace_openComplement B S hS X.property (Z (n + 1)).val (Z (n + 1)).property).1
       (isFinitePresentation_fittingClosedSubspace B S hS X G hGqc hGfp (Z n) n (hZ n))
       (isFinitePresentation_ι_openComplement_fittingClosedSubspace B S hS X G hGqc hGfp Z
         hZ (n + 1))
@@ -193,27 +195,27 @@ clauses (2) and (3) are arbitrary algebraic spaces rather than only schemes over
 @[stacks 0CZ9, ega "IV 1.4.5" "the closed subspaces"]
 theorem exists_fittingClosedSubspaces_spec (hGqc : G.IsQuasicoherentOnSite)
     (hGft : SheafOfModules.IsFiniteTypeOnSite G) :
-    ∃ Z : ℕ → ClosedSubspaces B S hS X.1,
-      (∀ r, definingIdealSheaf B S hS X (Z r) = fittingIdeal B S hS X.1 X.2 G r) ∧
-      (Antitone fun r ↦ (Z r).1) ∧
-      (⨅ r : ℕ, (Z r).1) = (⊥ : Subfunctor X.1).sheafify (BigFppfOver.topology B S hS) ∧
+    ∃ Z : ℕ → ClosedSubspaces B S hS X.obj,
+      (∀ r, definingIdealSheaf B S hS X (Z r) = fittingIdeal B S hS X.obj X.property G r) ∧
+      (Antitone fun r ↦ (Z r).val) ∧
+      (⨅ r : ℕ, (Z r).val) = (⊥ : Subfunctor X.obj).sheafify (BigFppfOver.topology B S hS) ∧
       (∀ (T : AlgebraicSpaces B S hS) (r : ℕ) (f : T ⟶ X),
-        (∀ x : points B S hS T.1, ∃ (U : SmallEtale B S hS T.1)
+        (∀ x : points B S hS T.obj, ∃ (U : SmallEtale B S hS T.obj)
             (s : Fin r → ((modulePullback B S hS f).obj G).val.obj (op U)),
-            IsAffine ((SmallEtale.toOver B S hS T.1 ⋙ BigFppfOver.toScheme B S hS).obj U) ∧
-              Submodule.span (chartRing B S hS T.1 T.2 U) (Set.range s) = ⊤ ∧
+            IsAffine ((SmallEtale.toOver B S hS T.obj ⋙ BigFppfOver.toScheme B S hS).obj U) ∧
+              Submodule.span (chartRing B S hS T.obj T.property U) (Set.range s) = ⊤ ∧
                 x ∈ Set.range (pointsMap B S hS
-                  (yoneda.obj ((SmallEtale.toOver B S hS T.1).obj U)) U.1.hom)) ↔
-          ∃! g : T.1 ⟶ (openComplement B S hS (Z r).1).toFunctor,
-            g ≫ (openComplement B S hS (Z r).1).ι = f.hom) ∧
+                  (yoneda.obj ((SmallEtale.toOver B S hS T.obj).obj U)) U.obj.hom)) ↔
+          ∃! g : T.obj ⟶ (openComplement B S hS (Z r).val).toFunctor,
+            g ≫ (openComplement B S hS (Z r).val).ι = f.hom) ∧
       (∀ (T : AlgebraicSpaces B S hS) (r : ℕ) (f : T ⟶ X),
-        RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS T.1 T.2)
+        RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS T.obj T.property)
             ((modulePullback B S hS f).obj G) r ↔
-          ∃! g : T.1 ⟶ (fittingRankStratum B S hS X Z r).toFunctor,
+          ∃! g : T.obj ⟶ (fittingRankStratum B S hS X Z r).toFunctor,
             g ≫ (fittingRankStratum B S hS X Z r).ι = f.hom) ∧
       (SheafOfModules.IsFinitePresentationOnSite G → ∀ r : ℕ,
         IsFinitePresentation B S hS (subspaceInclusion B S hS X (Z r)).hom ∧
-          IsFinitePresentation B S hS (openComplement B S hS (Z r).1).ι ∧
+          IsFinitePresentation B S hS (openComplement B S hS (Z r).val).ι ∧
             IsFinitePresentation B S hS (fittingRankStratum B S hS X Z r).ι) := by
   obtain ⟨Z, hZ, hanti, hbot⟩ :=
     exists_fittingClosedSubspaces_of_isFiniteTypeOnSite B S hS X G hGqc hGft

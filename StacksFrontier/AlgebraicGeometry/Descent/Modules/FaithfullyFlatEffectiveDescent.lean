@@ -120,7 +120,7 @@ public noncomputable def DescentData.invariantsBaseChangeEquiv
 @[simp]
 public theorem DescentData.invariantsBaseChangeEquiv_tmul
     (D : DescentData.{u, u, max u w} R A) (a : A) (m : invariantSubmodule R A D) :
-    DescentData.invariantsBaseChangeEquiv R A D (a ⊗ₜ[R] m) = a • (m.1 : D.module) :=
+    DescentData.invariantsBaseChangeEquiv R A D (a ⊗ₜ[R] m) = a • (m.val : D.module) :=
   descentCounitLinearEquiv_tmul R A _ D a m
 
 end ModuleCat

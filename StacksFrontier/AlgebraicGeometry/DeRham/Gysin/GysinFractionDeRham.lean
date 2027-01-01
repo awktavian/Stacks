@@ -162,15 +162,16 @@ variable {n : ℕ} (f : Fin (n + 1) → Γ(X, ⊤)) (F : X.Modules)
 `Fin (n+1)` is the product of all the equations: a strictly monotone self-map of a finite linear
 order is bijective. -/
 public theorem prod_ordIndex (t : CechCochains.OrdIndex (I := Fin (n + 1)) n) :
-    ∏ k, f (t.1 k) = ∏ i, f i :=
-  Fintype.prod_bijective t.1 (Finite.injective_iff_bijective.mp t.2.injective) _ _ fun _ => rfl
+    ∏ k, f (t.val k) = ∏ i, f i :=
+  Fintype.prod_bijective t.val (Finite.injective_iff_bijective.mp
+      t.property.injective) _ _ fun _ => rfl
 
 /-- The product of the equations restricts to a unit on the intersection of the basic opens of
 an increasing tuple of equations inside `V`. -/
 private theorem isUnit_map_prod_inter (V : X.Opens)
     (t : CechCochains.OrdIndex (I := Fin (n + 1)) n) :
     IsUnit (X.presheaf.map (homOfLE (show
-      CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) t.1 ≤ ⊤ from le_top)).op
+      CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) t.val ≤ ⊤ from le_top)).op
         (∏ i, f i)) := by
   rw [← prod_ordIndex f t]
   exact SupportedFraction.isUnit_prodEquations f V n t
@@ -191,7 +192,7 @@ public theorem secIso_fracTerm (V : X.Opens) (s : Γ(F, V))
   rw [SupportedFraction.restrictedModuleSection_smul, augR_section,
     SupportedFraction.ringMap_collapse (homOfLE (show V ≤ ⊤ from le_top))
       (homOfLE (interLe f n t V))
-      (homOfLE (show CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) t.1 ≤ ⊤ from le_top))]
+      (homOfLE (show CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) t.val ≤ ⊤ from le_top))]
     at hkey
   rw [secIso_apply, hπ, SupportedFraction.fractionCochain_apply, prod_ordIndex, ← hkey,
     SupportedFraction.ringInverse_smul_smul (isUnit_map_prod_inter f V t)]

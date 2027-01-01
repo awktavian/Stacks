@@ -187,9 +187,9 @@ theorem exists_uniform_derivedStalk_bound_of_closedFibre [IsProper f] [Flat f]
   obtain ⟨s, hs, hch⟩ :=
     exists_finset_affineOpens_mvPolynomial_surjective_chartHom_of_universallyClosed f
   choose d ψ hψ hψC using hch
-  let D : ℕ := ∑ V ∈ s.attach, d V.1 V.2
+  let D : ℕ := ∑ V ∈ s.attach, d V.val V.property
   have hD : ∀ (V : X.affineOpens) (hV : V ∈ s), d V hV ≤ D := fun V hV =>
-    Finset.single_le_sum (f := fun V : s => d V.1 V.2) (fun _ _ => Nat.zero_le _)
+    Finset.single_le_sum (f := fun V : s => d V.val V.property) (fun _ _ => Nat.zero_le _)
       (Finset.mem_attach s ⟨V, hV⟩)
   refine ⟨a - D, b, fun y => ?_⟩
   obtain ⟨x', hyx', x₀, rfl⟩ := exists_specializes_mem_range_closedFibreToTotal f I hI y
@@ -198,7 +198,7 @@ theorem exists_uniform_derivedStalk_bound_of_closedFibre [IsProper f] [Flat f]
     trivial
   simp only [TopologicalSpace.Opens.mem_iSup] at hmem
   obtain ⟨V, hV, hx₀⟩ := hmem
-  have h₁ := hasTorAmplitudeCanonical_derivedStalk_of_affineChart f I V.2 (d V hV) (ψ V hV)
+  have h₁ := hasTorAmplitudeCanonical_derivedStalk_of_affineChart f I V.property (d V hV) (ψ V hV)
     (hψ V hV) (hψC V hV) E hE x₀ hx₀ y hyx' a b (h₀' x₀)
   have h₂ := hasTorAmplitudeCanonical_mono (a' := a - (D : ℤ)) (b' := b)
     (by

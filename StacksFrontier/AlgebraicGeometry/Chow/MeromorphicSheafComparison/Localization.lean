@@ -46,7 +46,7 @@ theorem isLocalizedModule_of_comp {S T : Submonoid R} (hST : S ≤ T)
         smul_comm]
     obtain ⟨t, ht⟩ := IsLocalizedModule.exists_of_eq (S := T) (f := g) key
     simp only [Submonoid.smul_def] at ht
-    refine ⟨t * ⟨s₁, hST s₁.2⟩ * ⟨s₂, hST s₂.2⟩, ?_⟩
+    refine ⟨t * ⟨s₁, hST s₁.property⟩ * ⟨s₂, hST s₂.property⟩, ?_⟩
     have h2 := congrArg f ht
     simp only [map_smul, ← hs₁, ← hs₂] at h2
     simp only [Submonoid.smul_def, mul_smul]
@@ -58,10 +58,10 @@ theorem bijective_of_isLocalizedModule_of_isUnit {S : Submonoid R} (f : M →ₗ
   refine ⟨fun a b hab => ?_, fun z => ?_⟩
   · obtain ⟨s, hs⟩ := IsLocalizedModule.exists_of_eq (S := S) (f := f) hab
     simp only [Submonoid.smul_def] at hs
-    exact (hS s s.2).isSMulRegular M hs
+    exact (hS s s.property).isSMulRegular M hs
   · obtain ⟨⟨m, s⟩, hs⟩ := IsLocalizedModule.surj S f z
     simp only [Submonoid.smul_def] at hs
-    obtain ⟨u, hu⟩ := hS s s.2
+    obtain ⟨u, hu⟩ := hS s s.property
     refine ⟨(↑u⁻¹ : R) • m, ?_⟩
     rw [map_smul, ← hs, smul_smul, ← hu, ← Units.val_mul, inv_mul_cancel, Units.val_one, one_smul]
 

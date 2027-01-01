@@ -116,12 +116,12 @@ of schemes is invertible. This is the spelling
 `Stacks.Divisors.isTrivializedNear_of_isInvertible` consume, so stating the hypothesis in it
 avoids translating at every use. -/
 theorem isInvertible_presheaf_pullback {Y : Scheme.{u}} (L : Y.Modules)
-    [AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L]
+    [AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property L]
     {W : Scheme.{u}} (g : W ⟶ Y) :
-    AlgebraicGeometry.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.2
+    AlgebraicGeometry.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.property
       ((Scheme.Modules.pullback g).obj L) :=
   have : AlgebraicGeometry.SheafOfModules.IsInvertible Y.sheaf.obj Y.ringCatSheaf.property L :=
-    ‹AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L›
+    ‹AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property L›
   isInvertible_presheaf_modulePullback L g
 
 /-! ### The divisor of a meromorphic section against the divisor of a coordinate -/
@@ -139,7 +139,7 @@ is a coordinate at `z` only, and a different point calls for a different coordin
 theorem meromorphicDivisorCycle_apply_eq_principalDivisorCycle_apply (C : ChowSituation.{u})
     {A : Scheme.{u}} (q : A ⟶ C.S) [LocallyOfFiniteType q] [IsIntegral A]
     [IsLocallyNoetherian A] {m : ℤ} (hm : schemeDeltaDimension C q = (m : EInt)) (M : A.Modules)
-    [AlgebraicGeometry.SheafOfModules.IsInvertible A.presheaf A.ringCatSheaf.2 M]
+    [AlgebraicGeometry.SheafOfModules.IsInvertible A.presheaf A.ringCatSheaf.property M]
     (t : M.presheaf.stalk (genericPoint A)) {b : A.functionField} {z : A}
     (hb : IsCoordinateAt M z t b) :
     ((meromorphicDivisorCycleOfInvertible C q hm M t).val : AlgebraicCycle A ℤ) z =
@@ -188,30 +188,31 @@ theorem flatPullback_meromorphicDivisor_eq_sum_components (C : ChowSituation.{u}
     [LocallyOfFiniteType sY] [IsIntegral Y] (f : X ⟶ Y) [LocallyOfFiniteType f] [Flat f]
     (hbase : f ≫ sY = sX) (r : ℕ) (hf : AlgebraicGeometry.RelativeDimension f r) {n : ℤ}
     (hY : schemeDeltaDimension C sY = (n : EInt)) (L : Y.Modules)
-    [AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L]
+    [AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property L]
     (s : L.presheaf.stalk (genericPoint Y)) (hs : s ≠ 0) (x : X) :
     letI : IsLocallyNoetherian Y := LocallyOfFiniteType.isLocallyNoetherian sY
     (flatPullback C sX sY f hbase r hf (n - 1)
-        (meromorphicDivisorCycleOfInvertible C sY hY L s).val).1 x =
+        (meromorphicDivisorCycleOfInvertible C sY hY L s).val).val x =
       ∑ᶠ W : irreducibleComponents X,
-        (cycleAssociatedToClosedSubscheme C sX (𝟙 X) (n + (r : ℤ))).1 W.2.1.genericPoint *
-          (letI : IsIntegral (integralComponentAt W.2.1.genericPoint).subscheme :=
+        (cycleAssociatedToClosedSubscheme C sX (𝟙 X) (n + (r : ℤ))).val W.property.1.genericPoint *
+          (letI : IsIntegral (integralComponentAt W.property.1.genericPoint).subscheme :=
              isIntegral_integralComponentAt _
-           letI : IsLocallyNoetherian (integralComponentAt W.2.1.genericPoint).subscheme :=
+           letI : IsLocallyNoetherian (integralComponentAt W.property.1.genericPoint).subscheme :=
              LocallyOfFiniteType.isLocallyNoetherian
-               ((integralComponentAt W.2.1.genericPoint).subschemeι ≫ sX)
+               ((integralComponentAt W.property.1.genericPoint).subschemeι ≫ sX)
            letI := isDominant_subschemeι_integralComponentAt_comp f W
            letI := isInvertible_presheaf_pullback L
-             ((integralComponentAt W.2.1.genericPoint).subschemeι ≫ f)
-           (properPushforward C ((integralComponentAt W.2.1.genericPoint).subschemeι ≫ sX) sX
-             (integralComponentAt W.2.1.genericPoint).subschemeι rfl (n + (r : ℤ) - 1)
+             ((integralComponentAt W.property.1.genericPoint).subschemeι ≫ f)
+           (properPushforward C ((integralComponentAt W.property.1.genericPoint).subschemeι ≫ sX) sX
+             (integralComponentAt W.property.1.genericPoint).subschemeι rfl (n + (r : ℤ) - 1)
              (meromorphicDivisorCycleOfInvertible C
-               ((integralComponentAt W.2.1.genericPoint).subschemeι ≫ sX)
+               ((integralComponentAt W.property.1.genericPoint).subschemeι ≫ sX)
                (schemeDeltaDimension_integralComponentAt_comp C sX sY f hbase r hf hY W)
                ((Scheme.Modules.pullback
-                 ((integralComponentAt W.2.1.genericPoint).subschemeι ≫ f)).obj L)
+                 ((integralComponentAt W.property.1.genericPoint).subschemeι ≫ f)).obj L)
                (genericStalkPullback
-                 ((integralComponentAt W.2.1.genericPoint).subschemeι ≫ f) L s)).val).1 x) := by
+                 ((integralComponentAt W.property.1.genericPoint).subschemeι ≫ f) L
+                     s)).val).val x) := by
   classical
   let : IsLocallyNoetherian Y := LocallyOfFiniteType.isLocallyNoetherian sY
   let : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian sX
@@ -222,34 +223,35 @@ theorem flatPullback_meromorphicDivisor_eq_sum_components (C : ChowSituation.{u}
   have hEPH := flatPullback_principalDivisor_eq_sum_components C sX sY f hbase r hf hY a ha0 x
   -- the left hand sides agree, since `a` is a coordinate of `s` at `f x`
   have hleft : (flatPullback C sX sY f hbase r hf (n - 1)
-        (meromorphicDivisorCycleOfInvertible C sY hY L s).val).1 x =
-      (flatPullback C sX sY f hbase r hf (n - 1) (principalDivisorCycle C sY hY a)).1 x := by
+        (meromorphicDivisorCycleOfInvertible C sY hY L s).val).val x =
+      (flatPullback C sX sY f hbase r hf (n - 1) (principalDivisorCycle C sY hY a)).val x := by
     rw [flatPullback_apply, flatPullback_apply,
       meromorphicDivisorCycle_apply_eq_principalDivisorCycle_apply C sY hY L s ha]
   rw [hleft, hEPH]
   -- and the right hand sides agree component by component
   refine finsum_congr fun W ↦ ?_
-  let : IsIntegral (integralComponentAt W.2.1.genericPoint).subscheme :=
+  let : IsIntegral (integralComponentAt W.property.1.genericPoint).subscheme :=
     isIntegral_integralComponentAt _
-  let : IsLocallyNoetherian (integralComponentAt W.2.1.genericPoint).subscheme :=
+  let : IsLocallyNoetherian (integralComponentAt W.property.1.genericPoint).subscheme :=
     LocallyOfFiniteType.isLocallyNoetherian
-      ((integralComponentAt W.2.1.genericPoint).subschemeι ≫ sX)
+      ((integralComponentAt W.property.1.genericPoint).subschemeι ≫ sX)
   let := isDominant_subschemeι_integralComponentAt_comp f W
   let := isInvertible_presheaf_pullback L
-    ((integralComponentAt W.2.1.genericPoint).subschemeι ≫ f)
+    ((integralComponentAt W.property.1.genericPoint).subschemeι ≫ f)
   congr 1
-  by_cases hmem : x ∈ Set.range (integralComponentAt W.2.1.genericPoint).subschemeι.base
+  by_cases hmem : x ∈ Set.range (integralComponentAt W.property.1.genericPoint).subschemeι.base
   · obtain ⟨z, hz⟩ := hmem
-    have hbz : ((integralComponentAt W.2.1.genericPoint).subschemeι ≫ f).base z = f.base x := by
-      change f.base ((integralComponentAt W.2.1.genericPoint).subschemeι.base z) = f.base x
+    have hbz : ((integralComponentAt W.property.1.genericPoint).subschemeι ≫ f).base z =
+        f.base x := by
+      change f.base ((integralComponentAt W.property.1.genericPoint).subschemeι.base z) = f.base x
       rw [hz]
     have ha' : IsCoordinateAt L
-        (((integralComponentAt W.2.1.genericPoint).subschemeι ≫ f).base z) s a := by
+        (((integralComponentAt W.property.1.genericPoint).subschemeι ≫ f).base z) s a := by
       rw [hbz]; exact ha
     rw [← hz, properPushforward_apply_image_of_isClosedImmersion,
       properPushforward_apply_image_of_isClosedImmersion]
     exact (meromorphicDivisorCycle_apply_eq_principalDivisorCycle_apply C
-      ((integralComponentAt W.2.1.genericPoint).subschemeι ≫ sX)
+      ((integralComponentAt W.property.1.genericPoint).subschemeι ≫ sX)
       (schemeDeltaDimension_integralComponentAt_comp C sX sY f hbase r hf hY W) _ _
       ha'.pullback).symm
   · rw [properPushforward_apply_of_notMem_range C _ sX _ rfl _ _ hmem,

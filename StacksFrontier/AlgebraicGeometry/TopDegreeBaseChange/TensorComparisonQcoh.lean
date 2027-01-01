@@ -124,7 +124,7 @@ theorem isIso_higherDirectImageTensorMap_of_bijective_app [QuasiCompact f] [Quas
     IsIso (higherDirectImageTensorMap f F G n) :=
   AffineBaseChange.isIso_of_bijective_app_of_isOpenCover (higherDirectImageTensorMap f F G n)
     (fun V : Y.affineOpens => (V : Y.Opens)) (IsOpenCover.mk (iSup_affineOpens_eq_top Y))
-    (fun V => V.2) h
+    (fun V => V.property) h
 
 /-- **Over an affine base, a morphism between the two ends of the canonical map of
 [Stacks, Tag 0EX3] (b) is invertible as soon as it is bijective on global sections.**  Both ends

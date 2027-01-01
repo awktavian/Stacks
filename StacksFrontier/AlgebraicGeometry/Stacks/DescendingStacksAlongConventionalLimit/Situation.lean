@@ -204,7 +204,7 @@ abbrev stageStack (C : ConventionalStackDescentSystem B S hS hZ I)
 noncomputable abbrev limitStackProjection (C : ConventionalStackDescentSystem B S hS hZ I)
     (i : Iᵒᵖ) :
     C.limitStack.{u, w} ⟶ C.stageStack.{u, w} i :=
-  Bicategory.InducedBicategory.mkHom (associatedMap B S hS (limit.π C.diagram i)).1
+  Bicategory.InducedBicategory.mkHom (associatedMap B S hS (limit.π C.diagram i)).val
 
 /-! ### Stacks 07SK in the situation of Stacks 0CN4 -/
 

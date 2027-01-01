@@ -77,7 +77,7 @@ theorem isDualizingRingModule_map_stalk_normalizedBlowUp_of
         Stacks.Duality.IsDualizingRingModule (X.presheaf.stalk x) (J.map (baseToStalk f x))) :
     ∀ (B : Type u) [CommRing B] [IsLocalRing B] [IsNormalDomain B] (hN : IsNagataRing B),
       ringKrullDim B = 2 → DefinesRationalSingularity B →
-      ∀ (J : Ideal B), (letI := hN.1; Stacks.Duality.IsDualizingRingModule B J) →
+      ∀ (J : Ideal B), (letI := hN.isNoetherianRing; Stacks.Duality.IsDualizingRingModule B J) →
       ∀ (hW : ∀ U : (Spec (.of B)).Opens, IsCompact (U : Set (Spec (.of B))) →
           (irreducibleComponents U).Finite)
         (hc : IsClosed ({IsLocalRing.closedPoint B} : Set (Spec (.of B))))
@@ -92,7 +92,7 @@ theorem isDualizingRingModule_map_stalk_normalizedBlowUp_of
             (Stacks.Blowup.normalizedBlowUpScheme (Spec (.of B)) hW
               (IsLocalRing.closedPoint B) hc).presheaf.germ ⊤ x trivial).hom) := by
   intro B _ _ _ hN hdim hrat J hJ hW hc x
-  let : IsNoetherianRing B := hN.1
+  let : IsNoetherianRing B := hN.isNoetherianRing
   have : IsNormal (Spec (.of B)) :=
     isNormal_spec_of_isNormalRing (IsNormalRing.of_isIntegrallyClosed B)
   let S := rationalSingularitySituationOfModification B hN hdim hrat (𝟙 (Spec (.of B)))
@@ -127,7 +127,8 @@ theorem isDualizingRingModule_map_stalk_normalizedBlowUp_of
         have := Stacks.Duality.IsDualizingRingModule.nontrivial
           (M := ModuleCat.of B (⊥ : Ideal B)) hJ
         obtain ⟨a, b, hab⟩ := exists_pair_ne (⊥ : Ideal B)
-        exact hab (Subtype.ext ((Ideal.mem_bot.1 a.2).trans (Ideal.mem_bot.1 b.2).symm))
+        exact hab (Subtype.ext
+            ((Ideal.mem_bot.1 a.property).trans (Ideal.mem_bot.1 b.property).symm))
       exact hstalk (blowUpToBase (Stacks.Blowup.residuePoint B).ker) J hJne ωX N.isDualizing
         (S'.normalizedPullbackMap hJ N.normalizedIso) (hepi S hreg (ModuleCat.of B J) hJ ωX N) y
   -- transport along the normalization, an isomorphism
@@ -159,7 +160,7 @@ theorem isDualizingRingModule_map_stalk_normalizedBlowUp_of_epi
       Epi ((rationalSingularitySituationBlowUp S).normalizedPullbackMap hωA N.normalizedIso)) :
     ∀ (B : Type u) [CommRing B] [IsLocalRing B] [IsNormalDomain B] (hN : IsNagataRing B),
       ringKrullDim B = 2 → DefinesRationalSingularity B →
-      ∀ (J : Ideal B), (letI := hN.1; Stacks.Duality.IsDualizingRingModule B J) →
+      ∀ (J : Ideal B), (letI := hN.isNoetherianRing; Stacks.Duality.IsDualizingRingModule B J) →
       ∀ (hW : ∀ U : (Spec (.of B)).Opens, IsCompact (U : Set (Spec (.of B))) →
           (irreducibleComponents U).Finite)
         (hc : IsClosed ({IsLocalRing.closedPoint B} : Set (Spec (.of B))))

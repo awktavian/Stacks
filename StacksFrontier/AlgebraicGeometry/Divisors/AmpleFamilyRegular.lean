@@ -169,11 +169,11 @@ theorem exists_isAffineOpen_dense_mem_of_isNormal (X : Scheme.{u}) [IsNoetherian
   have hzi₀ : z i₀ = y₀ := by rw [hz]; exact Function.update_self ..
   -- an affine open around each of those points
   choose V hVmem using fun i => Stacks.Divisors.exists_affineOpens_mem (z i)
-  refine ⟨coproductComponentUnion Y e (fun i => (V i).1),
-    coproductComponentUnion_isAffineOpen Y e _ (fun i => (V i).2),
+  refine ⟨coproductComponentUnion Y e (fun i => (V i).val),
+    coproductComponentUnion_isAffineOpen Y e _ (fun i => (V i).property),
     coproductComponentUnion_dense Y e _ (fun i => ?_), Opens.mem_iSup.mpr ⟨i₀, ?_⟩⟩
   · have : IsIntegral (Y i) := hint i
-    exact (V i).1.isOpen.dense ⟨z i, hVmem i⟩
+    exact (V i).val.isOpen.dense ⟨z i, hVmem i⟩
   · exact ⟨⟨y₀, hzi₀ ▸ hVmem i₀⟩, hxi⟩
 
 /-- **Stacks Project, Tag 0GML.** A quasi-compact regular scheme whose diagonal is affine has an

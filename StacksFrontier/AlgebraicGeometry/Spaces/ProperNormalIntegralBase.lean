@@ -125,37 +125,39 @@ the structure map `𝒪_Y ⟶ f_* 𝒪_X` of Stacks 03G8 is an isomorphism.
 
 See the module documentation for the argument. -/
 theorem isIso_fSharp_of_isNormal_of_isIntegralSpace {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (hf : IsProper B S hS f.hom) (hYint : IsIntegralSpace B S hS Y.1)
-    (hYnormal : HasEtaleLocalProperty B S hS Y.1 (fun T : Scheme.{u} => IsNormal T))
-    (hXred : HasEtaleLocalProperty B S hS X.1 (fun T : Scheme.{u} => IsReduced T))
-    {ξ : points B S hS Y.1} (hξ : IsGenericPoint ξ Set.univ)
-    (hgen : ∀ x ∈ genericPoints (points B S hS X.1), pointsMap B S hS X.1 f.hom x = ξ)
+    (hf : IsProper B S hS f.hom) (hYint : IsIntegralSpace B S hS Y.obj)
+    (hYnormal : HasEtaleLocalProperty B S hS Y.obj (fun T : Scheme.{u} => IsNormal T))
+    (hXred : HasEtaleLocalProperty B S hS X.obj (fun T : Scheme.{u} => IsReduced T))
+    {ξ : points B S hS Y.obj} (hξ : IsGenericPoint ξ Set.univ)
+    (hgen : ∀ x ∈ genericPoints (points B S hS X.obj), pointsMap B S hS X.obj f.hom x = ξ)
     (h6 : Function.Bijective (globalFunctionsMap B S hS (pullback.snd f
-      (ObjectProperty.homMk (residueFieldMorphism B S hS Y.1 hYint.2.1 ξ) :
-        schemeSpace ((residueFieldRepresentative B S hS Y.1 hYint.2.1 ξ).1.siteObject B S hS Y.1) ⟶
+      (ObjectProperty.homMk (residueFieldMorphism B S hS Y.obj hYint.2.1 ξ) :
+        schemeSpace
+            ((residueFieldRepresentative B S hS Y.obj hYint.2.1 ξ).val.siteObject B S hS Y.obj) ⟶
           Y)))) :
     IsIso (smallEtaleRingedToposHom B S hS f).fSharp := by
   classical
-  have hYdec : IsDecentSpace B S hS Y.1 := hYint.2.1
-  have : IrreducibleSpace (points B S hS Y.1) := hYint.2.2
-  have hξgen : ξ ∈ genericPoints (points B S hS Y.1) := by
-    change closure {ξ} ∈ irreducibleComponents (points B S hS Y.1)
+  have hYdec : IsDecentSpace B S hS Y.obj := hYint.2.1
+  have : IrreducibleSpace (points B S hS Y.obj) := hYint.2.2
+  have hξgen : ξ ∈ genericPoints (points B S hS Y.obj) := by
+    change closure {ξ} ∈ irreducibleComponents (points B S hS Y.obj)
     rw [irreducibleComponents_eq_singleton, hξ.def]
     rfl
   obtain ⟨-, hqs⟩ := isQuasiCompact_isQuasiSeparated_of_isProper B S hS f hf
-  have hXdec : IsDecentSpace B S hS X.1 :=
-    isDecentSpace_of_isDecent B S hS X.2 Y.2 f.hom hYdec
-      (isDecent_of_isReasonable B S hS X.2 Y.2 f.hom
-        (isReasonable_of_isVeryReasonable B S hS X.2 Y.2
-          (isVeryReasonable_of_isQuasiSeparated B S hS X.2 Y.2 hqs)))
-  let py := (residueFieldRepresentative B S hS Y.1 hYdec ξ).1
-  have : Mono (yonedaEquiv.symm py.value) := (residueFieldRepresentative B S hS Y.1 hYdec ξ).2.2
-  let ρ : schemeSpace (py.siteObject B S hS Y.1) ⟶ Y :=
-    ObjectProperty.homMk (residueFieldMorphism B S hS Y.1 hYdec ξ)
-  refine Stacks.Sites.isIso_of_locallyBijective_app (SmallEtale.topology B S hS Y.1) _
-    fun U => ⟨_, generate_isNormal_isIntegral_mem_topology Y.2 hYnormal hYint U, ?_⟩
+  have hXdec : IsDecentSpace B S hS X.obj :=
+    isDecentSpace_of_isDecent B S hS X.property Y.property f.hom hYdec
+      (isDecent_of_isReasonable B S hS X.property Y.property f.hom
+        (isReasonable_of_isVeryReasonable B S hS X.property Y.property
+          (isVeryReasonable_of_isQuasiSeparated B S hS X.property Y.property hqs)))
+  let py := (residueFieldRepresentative B S hS Y.obj hYdec ξ).val
+  have : Mono (yonedaEquiv.symm py.value) := (residueFieldRepresentative B S hS Y.obj hYdec
+      ξ).property.2
+  let ρ : schemeSpace (py.siteObject B S hS Y.obj) ⟶ Y :=
+    ObjectProperty.homMk (residueFieldMorphism B S hS Y.obj hYdec ξ)
+  refine Stacks.Sites.isIso_of_locallyBijective_app (SmallEtale.topology B S hS Y.obj) _
+    fun U => ⟨_, generate_isNormal_isIntegral_mem_topology Y.property hYnormal hYint U, ?_⟩
   rintro V - ⟨hVaff, hVn, hVi⟩
-  let Vo := (SmallEtale.toOver B S hS Y.1).obj V
+  let Vo := (SmallEtale.toOver B S hS Y.obj).obj V
   let Vsch := (BigFppfOver.toScheme B S hS).obj Vo
   have : IsAffine Vsch := hVaff
   have : IsIntegral Vsch := hVi
@@ -177,27 +179,27 @@ theorem isIso_fSharp_of_isNormal_of_isIntegralSpace {X Y : AlgebraicSpaces B S h
   have : Nonempty ((BigFppfOver.toScheme B S hS).obj (q.siteObject B S hS (yoneda.obj Vo))) :=
     inferInstanceAs (Nonempty (Spec (CommRingCat.of (Vsch.residueField (genericPoint Vsch)))))
   let qx := FieldValuedPoint.map B S hS (yoneda.obj Vo) V.obj.hom q
-  have hqclass : qx.class B S hS Y.1 = ξ := by
+  have hqclass : qx.class B S hS Y.obj = ξ := by
     rw [← pointsMap_class]
-    refine pointsMap_eq_of_mem_genericPoints B S hS Y.2 hYdec
+    refine pointsMap_eq_of_mem_genericPoints B S hS Y.property hYdec
       (fun y => hξ.specializes (Set.mem_univ y)) Vo V.obj.hom V.property _ ?_
     rw [genericPoints_eq_singleton]
     exact hι _
   obtain ⟨g, hg, -⟩ :=
-    FieldValuedPoint.existsUnique_factor_of_class_eq_of_mono B S hS Y.1 Y.2 py qx
-      ((residueFieldRepresentative B S hS Y.1 hYdec ξ).2.1.trans hqclass.symm)
+    FieldValuedPoint.existsUnique_factor_of_class_eq_of_mono B S hS Y.obj Y.property py qx
+      ((residueFieldRepresentative B S hS Y.obj hYdec ξ).property.1.trans hqclass.symm)
   have hgsq : schemeSpaceMap g ≫ ρ =
       schemeSpaceMap ι ≫ ((comparisonFunctor B S hS Y).obj V).obj.hom := by
     apply ObjectProperty.hom_ext
     change yoneda.map g ≫ yonedaEquiv.symm py.value = yoneda.map ι ≫ V.obj.hom
-    rw [yonedaEquiv_symm_naturality_left g Y.1 py.value, hg]
+    rw [yonedaEquiv_symm_naturality_left g Y.obj py.value, hg]
     change yonedaEquiv.symm (V.obj.hom.app _ q.value) = _
     rw [← yonedaEquiv_symm_naturality_right]
     rfl
   have hbij := bijective_globalFunctionsMap_pullback_snd_of_factor f hf ρ
     (k := py.carrier) (Iso.refl _) h6 V ι g hgsq
   have hinj := injective_globalFunctionsMap_pullback_fst_of_genericPoint f hXred hXdec
-    (localRingDimension_eq_zero_of_mem_genericPoints B S hS Y.2 hYdec hξgen) hgen V ι hι
+    (localRingDimension_eq_zero_of_mem_genericPoints B S hS Y.property hYdec hξgen) hgen V ι hι
   exact bijective_algebraMap_pushforwardAlgebra_of_genericChart f hf.2.2 V ι hfrac
     (pullback.fst _ _) (pullback.snd _ _) pullback.condition hbij hinj
 

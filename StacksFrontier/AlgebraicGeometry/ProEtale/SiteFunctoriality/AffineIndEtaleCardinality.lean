@@ -193,28 +193,28 @@ private lemma cardinal_mk_etaleStageCode_le (A V : Type u) [CommRing A] [CommRin
 /-- The ind-étale `A`-algebra given by a finitely presented étale stage. -/
 private noncomputable abbrev FiniteEtaleSkeleton.toIndEtale {A : Type u} [CommRing A]
     (P : FiniteEtaleSkeleton A) : IndEtaleAlgebra A :=
-  ⟨Under.mk (CommRingCat.ofHom (algebraMap A P.1.eval.obj)), by
-    have hE : (CommAlgCat.etale A).ind.{u} (CommAlgCat.of A P.1.eval.obj) :=
-      ObjectProperty.le_ind _ _ P.2
+  ⟨Under.mk (CommRingCat.ofHom (algebraMap A P.val.eval.obj)), by
+    have hE : (CommAlgCat.etale A).ind.{u} (CommAlgCat.of A P.val.eval.obj) :=
+      ObjectProperty.le_ind _ _ P.property
     rwa [CommAlgCat.ind_etale_iff_ind_algebraMap, MorphismProperty.ind_iff_ind_underMk] at hE⟩
 
 /-- The morphism of `A ⧸ I`-structured rings induced by an `A`-algebra map from a stage into `V`. -/
 private noncomputable def stageUnderHom {A : Type u} [CommRing A] (I : Ideal A)
     (V : IndEtaleAlgebra (A ⧸ I)) [Algebra A V.obj.right]
     (hVA : algebraMap A V.obj.right = V.obj.hom.hom.comp (Ideal.Quotient.mk I))
-    (P : FiniteEtaleSkeleton A) (α : P.1.eval.obj →ₐ[A] V.obj.right) :
+    (P : FiniteEtaleSkeleton A) (α : P.val.eval.obj →ₐ[A] V.obj.right) :
     (FiniteEtaleSkeleton.toIndEtale P).obj ⟶
       (Under.map (CommRingCat.ofHom (Ideal.Quotient.mk I))).obj V.obj :=
   Under.homMk (CommRingCat.ofHom α.toRingHom) (by
     ext a
-    change α (algebraMap A P.1.eval.obj a) = (V.obj.hom.hom.comp (Ideal.Quotient.mk I)) a
+    change α (algebraMap A P.val.eval.obj a) = (V.obj.hom.hom.comp (Ideal.Quotient.mk I)) a
     rw [α.commutes, hVA])
 
 /-- The morphism out of the base change of a stage induced by an `A`-algebra map into `V`. -/
 private noncomputable def stageBaseChangeHom {A : Type u} [CommRing A] (I : Ideal A)
     (V : IndEtaleAlgebra (A ⧸ I)) [Algebra A V.obj.right]
     (hVA : algebraMap A V.obj.right = V.obj.hom.hom.comp (Ideal.Quotient.mk I))
-    (P : FiniteEtaleSkeleton A) (α : P.1.eval.obj →ₐ[A] V.obj.right) :
+    (P : FiniteEtaleSkeleton A) (α : P.val.eval.obj →ₐ[A] V.obj.right) :
     (indEtaleQuotientBaseChange A I).obj (FiniteEtaleSkeleton.toIndEtale P) ⟶ V :=
   ObjectProperty.homMk (((Under.mapPushoutAdj (CommRingCat.ofHom (Ideal.Quotient.mk I))).homEquiv
     _ V.obj).symm (stageUnderHom I V hVA P α))
@@ -234,8 +234,8 @@ private lemma exists_etaleStageCode_lift_eq (A : Type u) [CommRing A] (I : Ideal
     (hVA : algebraMap A V.obj.right = V.obj.hom.hom.comp (Ideal.Quotient.mk I))
     (P : FiniteEtaleSkeleton A)
     (f : FiniteEtaleSkeleton.toIndEtale P ⟶ (indEtaleQuotientLift A I).obj V)
-    (z : P.1.eval.obj) :
-    ∃ α : P.1.eval.obj →ₐ[A] V.obj.right,
+    (z : P.val.eval.obj) :
+    ∃ α : P.val.eval.obj →ₐ[A] V.obj.right,
       etaleStageCode_lift A I V hVA ⟨P, (α, z)⟩ = f.hom.right.hom z := by
   classical
   let Eobj : IndEtaleAlgebra A := FiniteEtaleSkeleton.toIndEtale P
@@ -244,7 +244,7 @@ private lemma exists_etaleStageCode_lift_eq (A : Type u) [CommRing A] (I : Ideal
   let k : (indEtaleQuotientBaseChange A I).obj Eobj ⟶ V := (adj.homEquiv Eobj V).symm f
   let sCode : Eobj.obj ⟶ (Under.map b).obj V.obj :=
     (Under.mapPushoutAdj b).homEquiv Eobj.obj V.obj k.hom
-  let α : P.1.eval.obj →ₐ[A] V.obj.right :=
+  let α : P.val.eval.obj →ₐ[A] V.obj.right :=
     { toRingHom := sCode.right.hom
       commutes' a := by
         rw [hVA]
@@ -292,9 +292,9 @@ private lemma etaleStageCode_lift_surjective (A : Type u) [CommRing A] (I : Idea
   let yS : S := y
   obtain ⟨α, hα⟩ := exists_etaleStageCode_lift_eq A I V rfl ⟨P, hEtaleP⟩ (t ≫ m) (eS yS)
   refine ⟨⟨⟨P, hEtaleP⟩, (α, eS yS)⟩, hα.trans ?_⟩
-  show m.hom.right.hom (t.hom.right.hom (eS yS)) = x
+  change m.hom.right.hom (t.hom.right.hom (eS yS)) = x
   rw [show t.hom.right.hom (eS yS) = y from eS.symm_apply_apply y]
-  show (ConcreteCategory.hom (Under.Hom.right (pres.ι.app j))) y = x
+  change (ConcreteCategory.hom (Under.Hom.right (pres.ι.app j))) y = x
   exact hy
 
 /-- The ind-étale lift of `V` across `A ⧸ I` has cardinality at most

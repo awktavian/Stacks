@@ -102,7 +102,7 @@ theorem isCompact_compl_nested (X : Scheme.{u}) (T : Set X)
       Set (X.toRingedSpace.restrict Z.isOpenEmbedding)) :
       Set ((X.toRingedSpace.restrict Z.isOpenEmbedding).restrict
         (nestedOpenOfLE V Z).isOpenEmbedding))ᶜ) := by
-  show IsCompact (((Subtype.val : ↥(nestedOpenOfLE V Z) → ↥Z) ⁻¹'
+  change IsCompact (((Subtype.val : ↥(nestedOpenOfLE V Z) → ↥Z) ⁻¹'
     ((Subtype.val : ↥Z → X.carrier) ⁻¹' T))ᶜ)
   rw [Topology.IsEmbedding.subtypeVal.isCompact_iff]
   have h1 : (Subtype.val : ↥(nestedOpenOfLE V Z) → ↥Z) ''
@@ -112,12 +112,12 @@ theorem isCompact_compl_nested (X : Scheme.{u}) (T : Set X)
     ext y
     refine ⟨?_, fun hy => ⟨⟨y, hy.2⟩, hy.1, rfl⟩⟩
     rintro ⟨z, hz, rfl⟩
-    exact ⟨hz, z.2⟩
+    exact ⟨hz, z.property⟩
   rw [h1]
-  show IsCompact ((Subtype.val : ↥Z → X.carrier) ⁻¹' (Tᶜ ∩ (V : Set X)))
+  change IsCompact ((Subtype.val : ↥Z → X.carrier) ⁻¹' (Tᶜ ∩ (V : Set X)))
   rw [Topology.IsEmbedding.subtypeVal.isCompact_iff,
     Set.image_preimage_eq_of_subset fun x hx => ⟨⟨x, hVZ hx.2⟩, rfl⟩]
-  exact hTc hV V.2
+  exact hTc hV V.is_open'
 
 /-- **The copies of two opens inside a third meet in the copy of their intersection.** Both sides
 are the preimage of the intersection under the subtype inclusion. -/
@@ -226,7 +226,7 @@ theorem exists_biprod_iso_hom_sup_of_homOfLE (X : Scheme.{u}) [QuasiSeparatedSpa
         (Stacks.Perfect.SupportedLiftStep.exists_isPerfect_supported_hom_biprod_shift_of_sup_eq_top
           Zs W' V'
           (Stacks.Perfect.SupportedLiftStep.nestedOpenOfLE_sup_nestedOpenOfLE_eq_top X W V) hinf
-          (Subtype.val ⁻¹' T) (hT.preimage continuous_subtype_val)
+          (Subtype.val ⁻¹' T) (hT.preimage continuous_subtypeVal)
           (isCompact_compl_nested X T hTc V (W ⊔ V) le_sup_right hV.isCompact)
           Ez hEz F hF.1 hF.2 α).imp fun _ h => h.imp fun _ h' =>
             h'.2.imp fun _ hc => ⟨h'.1, hc⟩)
@@ -426,7 +426,7 @@ theorem cohomologySupportedOn_derivedPullback_restrictTop (X : Scheme.{u}) (T : 
   have hset : Stacks.Cohomology.SupportedComplexes.closedSubsetPreimage
       (restrictTopIso X).inv (Subtype.val ⁻¹' T) = T := by
     ext x
-    show Subtype.val ((restrictTopIso X).inv.hom.base x) ∈ T ↔ x ∈ T
+    change Subtype.val ((restrictTopIso X).inv.hom.base x) ∈ T ↔ x ∈ T
     rw [show Subtype.val ((restrictTopIso X).inv.hom.base x) = x from
       congrArg (fun φ : X.toRingedSpace ⟶ X.toRingedSpace => φ.hom.base x)
         (restrictTopIso X).inv_hom_id]

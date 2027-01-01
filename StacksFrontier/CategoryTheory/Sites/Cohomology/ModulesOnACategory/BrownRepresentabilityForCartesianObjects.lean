@@ -30,6 +30,7 @@ of Tag 079Q for `D(O)`.
 
 ## Main results
 
+* `hasCoproducts_qc`: `QC(O)` has direct sums indexed by the module universe.
 * `exists_iso_preadditiveYoneda_of_isHomological_of_generating`: weak Brown
   representability for `QC(O)`, given a generating family.
 
@@ -69,6 +70,11 @@ universe w u v r
 
 variable {C : Type u} [Category.{v} C] {O : Cᵒᵖ ⥤ RingCat.{r}}
 
+/-- `QC(O)` has direct sums indexed by the module universe: `D(O)` has them, and `QC(O)` is closed
+under them in `D(O)` by Stacks 0GYW (`isQC_isClosedUnderColimitsOfShape`). -/
+theorem hasCoproducts_qc (bc : BaseChangeData.{w} O) : HasCoproducts.{max u v r w} (QC.{w} bc) :=
+  ⟨fun _ ↦ inferInstance⟩
+
 /-- **Weak Brown representability for `QC(O)`** (Stacks 0GYG applied to Stacks 0GYW). Let
 `E : ι → QC(O)` be a family of cartesian objects, indexed by a type in the module universe,
 such that every nonzero cartesian object receives a nonzero morphism from some `E i`, and such
@@ -89,6 +95,7 @@ theorem exists_iso_preadditiveYoneda_of_isHomological_of_generating
     (H : (QC.{w} bc)ᵒᵖ ⥤ AddCommGrpCat.{max u v r w}) [H.IsHomological]
     [∀ J : Type (max u v r w), PreservesLimitsOfShape (Discrete J) H] :
     ∃ K : QC.{w} bc, Nonempty (preadditiveYoneda.obj K ≅ H) :=
+  have := hasCoproducts_qc.{w} bc
   Pretriangulated.exists_iso_preadditiveYoneda_of_generating_of_factorsThroughSigma
     E hE hE' H
 

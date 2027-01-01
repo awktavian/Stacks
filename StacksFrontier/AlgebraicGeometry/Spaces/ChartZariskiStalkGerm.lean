@@ -131,7 +131,7 @@ noncomputable def chartZariskiSectionGerm {x : GeometricPoint B S hS X}
     (W : (etaleChartScheme B S hS V.chart).Opens) (hw : chartPoint B S hS X V ∈ W) :
     F.val.obj (op ((chartOpens B S hS V.chart).obj W)) →+
       chartZariskiModuleStalk B S hS X hX V F :=
-  (chartZariskiSectionGermData B S hS hX V F).1 W hw
+  (chartZariskiSectionGermData B S hS hX V F).val W hw
 
 /-- **Every element of the Zariski stalk is a germ.** Each element of the Zariski stalk of the
 restriction of `F` to the chart is the germ of a section of `F` over some Zariski open of the
@@ -142,7 +142,7 @@ theorem chartZariskiSectionGerm_jointly_surjective {x : GeometricPoint B S hS X}
     ∃ (W : (etaleChartScheme B S hS V.chart).Opens) (hw : chartPoint B S hS X V ∈ W)
       (s : F.val.obj (op ((chartOpens B S hS V.chart).obj W))),
       chartZariskiSectionGerm B S hS hX V F W hw s = z :=
-  (chartZariskiSectionGermData B S hS hX V F).2.1 z
+  (chartZariskiSectionGermData B S hS hX V F).property.1 z
 
 /-- The germ of a section of `F` over a Zariski open of the chart is unchanged by restricting
 the section to a smaller open which still contains the point. -/
@@ -154,7 +154,7 @@ theorem chartZariskiSectionGerm_map {x : GeometricPoint B S hS X}
     chartZariskiSectionGerm B S hS hX V F W' hw'
         (F.val.map ((chartOpens B S hS V.chart).map i).op s) =
       chartZariskiSectionGerm B S hS hX V F W hw s :=
-  (chartZariskiSectionGermData B S hS hX V F).2.2.1 W W' i hw' hw s
+  (chartZariskiSectionGermData B S hS hX V F).property.2.1 W W' i hw' hw s
 
 /-- **The germ map is semilinear along the ordinary germ map of the chart.** The germ of a
 regular function on a Zariski open of the chart acting on a section of `F` is the ordinary germ
@@ -171,7 +171,7 @@ theorem chartZariskiSectionGerm_smul {x : GeometricPoint B S hS X}
           ((chartRestrictionRingHom B S hS hX V.chart).app (op W)).hom a) • s) =
       (etaleChartScheme B S hS V.chart).presheaf.germ W (chartPoint B S hS X V) hw a •
         chartZariskiSectionGerm B S hS hX V F W hw s :=
-  (chartZariskiSectionGermData B S hS hX V F).2.2.2 W hw a s
+  (chartZariskiSectionGermData B S hS hX V F).property.2.2 W hw a s
 
 end AlgebraicGeometry.Space
 

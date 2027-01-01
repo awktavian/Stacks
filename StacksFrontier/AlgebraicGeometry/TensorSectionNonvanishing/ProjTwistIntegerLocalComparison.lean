@@ -130,8 +130,6 @@ namespace Stacks.AlgebraicGeometry.ProjTwistIntegerComparison
 universe u w
 
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable {S : Type u} [CommRing S] {σ : Type w} [SetLike σ S] [AddSubgroupClass σ S]
   (𝒮 : ℕ → σ) [GradedRing 𝒮]
@@ -250,7 +248,6 @@ private theorem mulTrivSection_numerSection_of (hf : f ∈ 𝒮 d) (n : ℕ)
   rw [mulTrivSection_numerSection, degreeComponent_of]
 
 variable [Module S (twistedGlobalSections 𝒮 F)]
-  [SetLike.GradedSMul 𝒮 (twistedGlobalSectionsGrading 𝒮 F)]
 
 /-- **The numerator maps are compatible with multiplying numerator and denominator by `f`**:
 this is what makes them descend to the degree-zero localization. -/
@@ -279,7 +276,6 @@ section ChartLift
 
 variable (F : SheafOfModules.{u} (projRingSheaf 𝒮))
   [Module S (twistedGlobalSections 𝒮 F)]
-  [SetLike.GradedSMul 𝒮 (twistedGlobalSectionsGrading 𝒮 F)]
 
 /-- **The numerator maps are semilinear** over the comparison map
 `A₍f₎ → Γ(D₊(f), 𝒪)`: acting by a homogeneous `r` of degree `m d` on a numerator of degree
@@ -301,9 +297,9 @@ theorem numerSection_smul (hsmul : IsTwistedSectionsSMul 𝒮 F) (hf : f ∈ �
   have hc : ∀ y : ProjectiveSpectrum.basicOpen 𝒮 f,
       HomogeneousLocalization.val
         (((ProjectiveSpectrum.Proj.awayToSection 𝒮 f).hom
-          (HomogeneousLocalization.Away.mk 𝒮 hf m r hr)).1 y) =
+          (HomogeneousLocalization.Away.mk 𝒮 hf m r hr)).val y) =
         Localization.mk r ⟨f ^ m,
-          y.1.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem (hW y.2) m⟩ := fun _ => rfl
+          y.val.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem (hW y.property) m⟩ := fun _ => rfl
   refine (bijective_mulTrivSection 𝒮 hf ((m + n : ℕ) : ℤ) F hW).1 ?_
   refine (mulTrivSection_numerSection 𝒮 F hf (m + n) hW _).trans ?_
   refine Eq.trans (restrict_degreeComponent_smul 𝒮 F hsmul hr' hk s
@@ -311,6 +307,8 @@ theorem numerSection_smul (hsmul : IsTwistedSectionsSMul 𝒮 F) (hf : f ∈ �
   refine Eq.trans ?_ (twistSheafScalarMap_mulTrivSection_smul 𝒮 hf hr' (Nat.add_comm m n) hk F
     hW _ hc _)
   exact congrArg _ (mulTrivSection_numerSection_of 𝒮 F hf n hW s).symm
+
+variable [SetLike.GradedSMul 𝒮 (twistedGlobalSectionsGrading 𝒮 F)]
 
 /-- **The comparison map on the chart `D₊(f)`, as an additive map**: the lift of the numerator
 maps to the degree-zero localization `M₍f₎`. -/
@@ -373,7 +371,7 @@ theorem chartAddHom_smul (hsmul : IsTwistedSectionsSMul 𝒮 F) (hf : f ∈ 𝒮
       (op (ProjectiveSpectrum.basicOpen 𝒮 f))) :
     chartAddHom 𝒮 F hsmul hf hd (a • z) =
       (ProjectiveSpectrum.Proj.awayToSection 𝒮 f).hom a • chartAddHom 𝒮 F hsmul hf hd z := by
-  show chartLift 𝒮 F hsmul hf
+  change chartLift 𝒮 F hsmul hf
       (associatedModuleSheafStandardOpenEquiv 𝒮 (twistedGlobalSectionsGrading 𝒮 F) hf hd
         (a • z)) = _
   rw [map_smul]
@@ -614,7 +612,7 @@ def positiveChartHom (hsmul : IsTwistedSectionsSMul 𝒮 F) (p : PositiveElem �
     (associatedModuleSheaf 𝒮 (twistedGlobalSectionsGrading 𝒮 F)).val.obj
         (op (positiveBasicOpen 𝒮 p)) ⟶
       F.val.obj (op (positiveBasicOpen 𝒮 p)) :=
-  chartHom 𝒮 F hsmul p.2.choose_spec.2 p.2.choose_spec.1
+  chartHom 𝒮 F hsmul p.property.choose_spec.2 p.property.choose_spec.1
 
 /-- The comparison maps on the positive-degree standard opens are compatible with
 restriction. -/
@@ -626,16 +624,16 @@ theorem positiveChartHom_restrict (hsmul : IsTwistedSectionsSMul 𝒮 F) (p q : 
         ((associatedModuleSheaf 𝒮 (twistedGlobalSectionsGrading 𝒮 F)).val.map
           (homOfLE h).op z) =
       F.val.map (homOfLE h).op (positiveChartHom 𝒮 F hsmul p z) :=
-  chartHom_restrict 𝒮 F hsmul p.2.choose_spec.2 p.2.choose_spec.1 q.2.choose_spec.2
-    q.2.choose_spec.1 h z
+  chartHom_restrict 𝒮 F hsmul p.property.choose_spec.2 p.property.choose_spec.1
+    q.property.choose_spec.2 q.property.choose_spec.1 h z
 
 /-- **The comparison map attached to a positive-degree element is the chart comparison for any
 degree in which the element is homogeneous**, not only for the degree `Exists.choose` picks out
 of its positivity witness. -/
 theorem positiveChartHom_eq_chartHom (hsmul : IsTwistedSectionsSMul 𝒮 F) (p : PositiveElem 𝒮)
-    (hf : (p.1 : S) ∈ 𝒮 d) (hd : 0 < d) :
+    (hf : (p.val : S) ∈ 𝒮 d) (hd : 0 < d) :
     positiveChartHom 𝒮 F hsmul p = chartHom 𝒮 F hsmul hf hd :=
-  chartHom_congr 𝒮 F hsmul p.2.choose_spec.2 p.2.choose_spec.1 hf hd
+  chartHom_congr 𝒮 F hsmul p.property.choose_spec.2 p.property.choose_spec.1 hf hd
 
 /-- **The local datum the chart comparisons form** — the `StandardOpenHomData` of Tag 0B5I's
 proof, for the integer-graded module of twisted global sections. -/
@@ -879,7 +877,7 @@ theorem localComparison_naturality (ψ : E ⟶ F) (p : PositiveElem 𝒮)
   let := DF.gradedSMul
   exact chartHom_naturality 𝒮 (isTwistedSectionsSMul_twistedGlobalSectionsModule 𝒮 E DE)
     (isTwistedSectionsSMul_twistedGlobalSectionsModule 𝒮 F DF) ψ
-    p.2.choose_spec.2 p.2.choose_spec.1 s
+    p.property.choose_spec.2 p.property.choose_spec.1 s
 
 /-- **Tag 0B5I: the comparison morphism is functorial in `ℱ`.** For a morphism `ψ : ℰ ⟶ ℱ` of
 modules on `Proj 𝒮`, the square

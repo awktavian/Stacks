@@ -31,6 +31,20 @@ sides are computed on a K-injective complex `I` representing `Lε^* F` by `Γ(X_
   **`RΓ(X, Lε^* F) ≅ RΓ(X_0, F)`** for `F ∈ D_QCoh(𝒪_{X_0})`.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_representedAffineSections
+attribute [local instance] AlgebraicGeometry.Space.additive_representedZariskiModulePullback
+attribute [local instance]
+  AlgebraicGeometry.Space.additive_representedZariskiModulePushforward
+attribute [local instance] AlgebraicGeometry.Space.hasRightDerivedFunctor_representedAffineSections
+attribute [local instance] AlgebraicGeometry.Space.isGrothendieckAbelian_representedSpaceModules
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteColimits_representedZariskiModulePullback
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteLimits_representedZariskiModulePullback
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -68,9 +82,6 @@ def specSectionsIso :
   NatIso.ofComponents (specSectionsIsoApp X) fun _ ↦ rfl
 
 end AlgebraicGeometry.Scheme
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace AlgebraicGeometry.Space
 

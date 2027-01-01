@@ -87,6 +87,8 @@ sheafification of presheaves of commutative rings on the small étale site is av
 * [Stacks Project, Tag 03G2](https://stacks.math.columbia.edu/tag/03G2)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_commRingCat
+
 @[expose] public section
 
 open CategoryTheory Opposite
@@ -165,21 +167,21 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 a representable morphism: the chart of `X` is the base-changed chart, the vertical morphism is
 the cartesian projection `V ×_Y X ⟶ V`, and the square commutes because it is the
 representability square of `f` at `V`. -/
-noncomputable def baseChangeChartDiagram (V : SmallEtale B S hS Y.1) :
-    ChartDiagram B S hS X.1 Y.1 f.hom where
+noncomputable def baseChangeChartDiagram (V : SmallEtale B S hS Y.obj) :
+    ChartDiagram B S hS X.obj Y.obj f.hom where
   U := (smallBaseChange B S hS f hr).obj V
   V := V
-  g := hr.snd V.1.hom
-  comm := hr.w V.1.hom
+  g := hr.snd V.obj.hom
+  comm := hr.w V.obj.hom
 
 /-- **The structure map of small-chart base change carries regular sections to regular
 sections**, when pullbacks of meromorphic functions are defined for `f`.  This is the hypothesis
 of Stacks 0EN8 applied to the commuting square of a chart and its base change, and it is what
 makes the comparison of sheaves of meromorphic functions exist. -/
 theorem le_comap_smallBaseChangeSharpCommRingCat
-    (hf : PullbacksMeromorphicSections B S hS f.hom) (V : (SmallEtale B S hS Y.1)ᵒᵖ) :
-    (regularSectionsSubpresheaf B S hS Y.1 Y.2).obj V ≤
-      ((regularSectionsSubpresheaf B S hS X.1 X.2).obj
+    (hf : PullbacksMeromorphicSections B S hS f.hom) (V : (SmallEtale B S hS Y.obj)ᵒᵖ) :
+    (regularSectionsSubpresheaf B S hS Y.obj Y.property).obj V ≤
+      ((regularSectionsSubpresheaf B S hS X.obj X.property).obj
           ((smallBaseChange B S hS f hr).op.obj V)).comap
         ((smallBaseChangeSharpCommRingCat B S hS f hr).hom.app V).hom :=
   fun s hs => hf (baseChangeChartDiagram B S hS f hr V.unop) s hs
@@ -191,14 +193,15 @@ over a chart `V` of `Y` the fraction `a/b` with regular denominator goes to `f^�
 is defined because `f^♯b` is again regular. -/
 noncomputable def meromorphicFunctionSheafPullback
     (hf : PullbacksMeromorphicSections B S hS f.hom) :
-    meromorphicFunctionSheaf B S hS Y.1 Y.2 ⟶
+    meromorphicFunctionSheaf B S hS Y.obj Y.property ⟶
       ((smallBaseChange B S hS f hr).sheafPushforwardContinuous CommRingCat.{u}
-          (SmallEtale.topology B S hS Y.1) (SmallEtale.topology B S hS X.1)).obj
-        (meromorphicFunctionSheaf B S hS X.1 X.2) :=
+          (SmallEtale.topology B S hS Y.obj) (SmallEtale.topology B S hS X.obj)).obj
+        (meromorphicFunctionSheaf B S hS X.obj X.property) :=
   RingedSite.MultiplicativeSubpresheaf.localizationSheafMapOfContinuous
-    (A := smallEtaleRingedSite B S hS Y.1 Y.2) (C := smallEtaleRingedSite B S hS X.1 X.2)
-    (regularSectionsSubpresheaf B S hS Y.1 Y.2) (smallBaseChange B S hS f hr)
-    (isContinuous_smallBaseChange B S hS f hr) (regularSectionsSubpresheaf B S hS X.1 X.2)
+    (A := smallEtaleRingedSite B S hS Y.obj Y.property) (C :=
+        smallEtaleRingedSite B S hS X.obj X.property)
+    (regularSectionsSubpresheaf B S hS Y.obj Y.property) (smallBaseChange B S hS f hr)
+    (isContinuous_smallBaseChange B S hS f hr) (regularSectionsSubpresheaf B S hS X.obj X.property)
     (smallBaseChangeSharpCommRingCat B S hS f hr)
     (le_comap_smallBaseChangeSharpCommRingCat B S hS f hr hf)
 
@@ -206,15 +209,16 @@ noncomputable def meromorphicFunctionSheafPullback
 `V` of `Y` as meromorphic and then applying the comparison is pulling it back along the
 cartesian projection and then regarding it as meromorphic. -/
 theorem meromorphicFunctionSheafPullback_app_toMeromorphicFunctionSheaf
-    (hf : PullbacksMeromorphicSections B S hS f.hom) (V : (SmallEtale B S hS Y.1)ᵒᵖ)
-    (r : (structurePresheaf B S hS Y.1).obj V) :
+    (hf : PullbacksMeromorphicSections B S hS f.hom) (V : (SmallEtale B S hS Y.obj)ᵒᵖ)
+    (r : (structurePresheaf B S hS Y.obj).obj V) :
     ((meromorphicFunctionSheafPullback B S hS f hr hf).hom.app V).hom
-        (((toMeromorphicFunctionSheaf B S hS Y.1 Y.2).hom.app V).hom r) =
-      ((toMeromorphicFunctionSheaf B S hS X.1 X.2).hom.app
+        (((toMeromorphicFunctionSheaf B S hS Y.obj Y.property).hom.app V).hom r) =
+      ((toMeromorphicFunctionSheaf B S hS X.obj X.property).hom.app
           ((smallBaseChange B S hS f hr).op.obj V)).hom
         (((smallBaseChangeSharpCommRingCat B S hS f hr).hom.app V).hom r) :=
   RingedSite.MultiplicativeSubpresheaf.localizationSheafMapOfContinuous_app_toLocalizationSheaf
-    (A := smallEtaleRingedSite B S hS Y.1 Y.2) (C := smallEtaleRingedSite B S hS X.1 X.2)
+    (A := smallEtaleRingedSite B S hS Y.obj Y.property) (C :=
+        smallEtaleRingedSite B S hS X.obj X.property)
     _ _ (isContinuous_smallBaseChange B S hS f hr) _ _
     (le_comap_smallBaseChangeSharpCommRingCat B S hS f hr hf) V r
 
@@ -223,13 +227,15 @@ the structure map of small-chart base change and to the comparison of sheaves of
 functions commutes. -/
 theorem smallBaseChangeSharp_comp_meromorphicFunctionSheafPullback
     (hf : PullbacksMeromorphicSections B S hS f.hom) :
-    toMeromorphicFunctionSheaf B S hS Y.1 Y.2 ≫ meromorphicFunctionSheafPullback B S hS f hr hf =
+    toMeromorphicFunctionSheaf B S hS Y.obj Y.property ≫
+      meromorphicFunctionSheafPullback B S hS f hr hf =
       smallBaseChangeSharpCommRingCat B S hS f hr ≫
         ((smallBaseChange B S hS f hr).sheafPushforwardContinuous CommRingCat.{u}
-            (SmallEtale.topology B S hS Y.1) (SmallEtale.topology B S hS X.1)).map
-          (toMeromorphicFunctionSheaf B S hS X.1 X.2) :=
+            (SmallEtale.topology B S hS Y.obj) (SmallEtale.topology B S hS X.obj)).map
+          (toMeromorphicFunctionSheaf B S hS X.obj X.property) :=
   RingedSite.MultiplicativeSubpresheaf.localizationSheafMapOfContinuous_comp
-    (A := smallEtaleRingedSite B S hS Y.1 Y.2) (C := smallEtaleRingedSite B S hS X.1 X.2)
+    (A := smallEtaleRingedSite B S hS Y.obj Y.property) (C :=
+        smallEtaleRingedSite B S hS X.obj X.property)
     _ _ (isContinuous_smallBaseChange B S hS f hr) _ _
     (le_comap_smallBaseChangeSharpCommRingCat B S hS f hr hf)
 
@@ -239,18 +245,19 @@ rings `𝒦_Y ⟶ f_* 𝒦_X` making the square of
 the comparison, by the universal property of the sheafified localization. -/
 theorem meromorphicFunctionSheafPullback_unique
     (hf : PullbacksMeromorphicSections B S hS f.hom)
-    (g : meromorphicFunctionSheaf B S hS Y.1 Y.2 ⟶
+    (g : meromorphicFunctionSheaf B S hS Y.obj Y.property ⟶
       ((smallBaseChange B S hS f hr).sheafPushforwardContinuous CommRingCat.{u}
-          (SmallEtale.topology B S hS Y.1) (SmallEtale.topology B S hS X.1)).obj
-        (meromorphicFunctionSheaf B S hS X.1 X.2))
-    (hg : toMeromorphicFunctionSheaf B S hS Y.1 Y.2 ≫ g =
+          (SmallEtale.topology B S hS Y.obj) (SmallEtale.topology B S hS X.obj)).obj
+        (meromorphicFunctionSheaf B S hS X.obj X.property))
+    (hg : toMeromorphicFunctionSheaf B S hS Y.obj Y.property ≫ g =
       smallBaseChangeSharpCommRingCat B S hS f hr ≫
         ((smallBaseChange B S hS f hr).sheafPushforwardContinuous CommRingCat.{u}
-            (SmallEtale.topology B S hS Y.1) (SmallEtale.topology B S hS X.1)).map
-          (toMeromorphicFunctionSheaf B S hS X.1 X.2)) :
+            (SmallEtale.topology B S hS Y.obj) (SmallEtale.topology B S hS X.obj)).map
+          (toMeromorphicFunctionSheaf B S hS X.obj X.property)) :
     g = meromorphicFunctionSheafPullback B S hS f hr hf :=
   RingedSite.MultiplicativeSubpresheaf.localizationSheafMapOfContinuous_unique
-    (A := smallEtaleRingedSite B S hS Y.1 Y.2) (C := smallEtaleRingedSite B S hS X.1 X.2)
+    (A := smallEtaleRingedSite B S hS Y.obj Y.property) (C :=
+        smallEtaleRingedSite B S hS X.obj X.property)
     _ _ (isContinuous_smallBaseChange B S hS f hr) _ _
     (le_comap_smallBaseChangeSharpCommRingCat B S hS f hr hf) g hg
 

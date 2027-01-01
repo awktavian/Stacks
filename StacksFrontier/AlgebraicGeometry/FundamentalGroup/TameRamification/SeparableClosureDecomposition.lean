@@ -61,7 +61,7 @@ private lemma restrictNormalHom_separableClosure_injective
   intro σ hσ
   have hfix : ∀ x ∈ separableClosure F E, σ x = x :=
     (AlgEquiv.restrictNormal_eq_one_iff (separableClosure F E) σ).mp hσ
-  have h : ({ σ.toRingEquiv.toRingHom with commutes' := fun y ↦ hfix (y : E) y.2 } :
+  have h : ({ σ.toRingEquiv.toRingHom with commutes' := fun y ↦ hfix (y : E) y.property } :
       E →ₐ[separableClosure F E] E) = AlgHom.id (separableClosure F E) E :=
     Subsingleton.elim _ _
   exact AlgEquiv.ext fun x ↦

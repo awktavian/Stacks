@@ -78,12 +78,12 @@ public def homologyIso_derivedSections_of_isAffineOpen (X : Scheme.{u})
     (L : DerivedCategory X.Modules)
     (hqc : ∀ q : ℤ, ((DerivedCategory.homologyFunctor X.Modules q).obj L).IsQuasicoherent)
     (U : X.affineOpens) (p : ℤ) :
-    (DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.1)) p).obj
-        ((derivedSections (structureSheafRing X.toRingedSpace) U.1).obj L) ≅
-      ModuleCat.of Γ(X, U.1) Γ((DerivedCategory.homologyFunctor X.Modules p).obj L, U.1) :=
+    (DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.val)) p).obj
+        ((derivedSections (structureSheafRing X.toRingedSpace) U.val).obj L) ≅
+      ModuleCat.of Γ(X, U.val) Γ((DerivedCategory.homologyFunctor X.Modules p).obj L, U.val) :=
   Stacks.Cohomology.AcyclicOpen.hypercohomologyIso X.toRingedSpace L
     X.affineOpens X.isBasis_affineOpens
-    (isZero_rightDerived_evaluation_homology_of_isQuasicoherent X L hqc) U.1 U.2 p
+    (isZero_rightDerived_evaluation_homology_of_isQuasicoherent X L hqc) U.val U.property p
 
 end Stacks.Algebraization
 

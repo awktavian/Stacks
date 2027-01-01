@@ -40,8 +40,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- Modules on the small étale site of an algebraic space have finite biproducts: they are the
 finite products, which exist because sheaves of modules on a site have all limits. -/
-instance hasFiniteBiproducts_modules (X : AlgebraicSpaces B S hS) :
-    HasFiniteBiproducts (Modules.{u, u} B S hS X.1 X.2) :=
+theorem hasFiniteBiproducts_modules (X : AlgebraicSpaces B S hS) :
+    HasFiniteBiproducts (Modules.{u, u} B S hS X.obj X.property) :=
   HasFiniteBiproducts.of_hasFiniteProducts
 
 end AlgebraicGeometry.Space

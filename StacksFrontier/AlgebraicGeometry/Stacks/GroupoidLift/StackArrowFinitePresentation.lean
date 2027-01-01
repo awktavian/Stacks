@@ -58,24 +58,24 @@ private theorem isLocallyOfFinitePresentation_iso_comp_iff
 /-- For an algebraic space `G` over `V`, the structure morphism of `G` is locally of finite
 presentation over the base iff the corresponding morphism of algebraic spaces over `S` is. -/
 private theorem spaceProperty_algebraicSpaceMap_iff_terminal
-    (V : BigFppfOver B S hS) (G : (BigFppfOver B V.left.1 V.left.2)ᵒᵖ ⥤ Type u)
-    (hG : IsAlgebraicSpace B V.left.1 V.left.2 G) :
+    (V : BigFppfOver B S hS) (G : (BigFppfOver B V.left.obj V.left.property)ᵒᵖ ⥤ Type u)
+    (hG : IsAlgebraicSpace B V.left.obj V.left.property G) :
     spaceProperty B S hS (fun _ _ g => Space.IsLocallyOfFinitePresentation B S hS g :
           MorphismProperty ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u))
         (algebraicSpaceMap B S hS V
-          ((spacesOverSmallerBaseFunctor B V.left.1 S V.left.2 hS V.hom).obj ⟨G, hG⟩)) ↔
-      Space.IsLocallyOfFinitePresentation B V.left.1 V.left.2 (terminal.from G) := by
+          ((spacesOverSmallerBaseFunctor B V.left.obj S V.left.property hS V.hom).obj ⟨G, hG⟩)) ↔
+      Space.IsLocallyOfFinitePresentation B V.left.obj V.left.property (terminal.from G) := by
   have hri : (spaceProperty B S hS
       (fun _ _ g => Space.IsLocallyOfFinitePresentation B S hS g :
         MorphismProperty ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u))).RespectsIso :=
     MorphismProperty.IsStableUnderBaseChange.respectsIso
   refine (prop_algebraicSpaceMap_iff B S hS _ V G hG).trans
-    ((Space.holdsOnEveryEtaleChart_relocalizeToYoneda_iff B V.left.1 S V.left.2 hS V.hom
+    ((Space.holdsOnEveryEtaleChart_relocalizeToYoneda_iff B V.left.obj S V.left.property hS V.hom
       (@AlgebraicGeometry.LocallyOfFinitePresentation.{u}) G).trans ?_)
-  exact ⟨Space.holdsOnEveryEtaleChart_of_isTerminal B V.left.1 V.left.2
-      (Over.mkIdTerminal.isTerminalObj yoneda (Over.mk (𝟙 (B.obj V.left.2))))
+  exact ⟨Space.holdsOnEveryEtaleChart_of_isTerminal B V.left.obj V.left.property
+      (Over.mkIdTerminal.isTerminalObj yoneda (Over.mk (𝟙 (B.obj V.left.property))))
       terminalIsTerminal _ _,
-    Space.holdsOnEveryEtaleChart_of_isTerminal B V.left.1 V.left.2 terminalIsTerminal
+    Space.holdsOnEveryEtaleChart_of_isTerminal B V.left.obj V.left.property terminalIsTerminal
       (Over.mkIdTerminal.isTerminalObj yoneda _) _ _⟩
 
 /-- **The base change of a locally finitely presented relative diagonal to a scheme-valued point.**
@@ -87,23 +87,23 @@ theorem isLocallyOfFinitePresentation_relVertHomPresheaf
     (hΔ : AlgebraicStacks.IsLocallyOfFinitePresentation B S hS
       (AlgebraicStacks.relativeDiagonal B S hS f))
     (U : BigFppfOver B S hS)
-    (Y : BigFppfOver B U.left.1 U.left.2 ⥤
+    (Y : BigFppfOver B U.left.obj U.left.property ⥤
       TwoFibreProductOver 𝒳.val.val.p 𝒳.val.val.p 𝒴.val.val.p f.hom.hom.toFunctor
         f.hom.hom.toFunctor)
     (hY : Y ⋙ RelProdP 𝒳.val.val.p 𝒴.val.val.p f.hom.hom.toFunctor = Over.map U.hom) :
-    Space.IsLocallyOfFinitePresentation B U.left.1 U.left.2
+    Space.IsLocallyOfFinitePresentation B U.left.obj U.left.property
       (terminal.from (relVertHomPresheaf 𝒴.val.isFiberedInGroupoids 𝒳.val.isFiberedInGroupoids
         hY f.hom.hom.w)) := by
   let Plfp : MorphismProperty ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
     fun _ _ g => Space.IsLocallyOfFinitePresentation B S hS g
   have hP := Space.isSmoothLocalOnSourceAndTarget_locallyOfFinitePresentation B S hS
   have hrep := isRepresentableByAlgebraicSpaces_relativeDiagonal_algebraicStacks B S hS f
-  have hsome := (hasPropertyOnEverySmoothDiagram_iff_some.{u, t} B S hS Plfp hP 𝒳.2
-    (AlgebraicStacks.twoFibreProduct B S hS f f).2 _).1 hΔ
-  have hrel := (hasPropertyOnSomeSmoothDiagram_iff_relative.{u, t, u + 1} B S hS Plfp hP 𝒳.2
-    (AlgebraicStacks.twoFibreProduct B S hS f f).2 _ hrep).1 hsome
+  have hsome := (hasPropertyOnEverySmoothDiagram_iff_some.{u, t} B S hS Plfp hP 𝒳.property
+    (AlgebraicStacks.twoFibreProduct B S hS f f).property _).1 hΔ
+  have hrel := (hasPropertyOnSomeSmoothDiagram_iff_relative.{u, t, u + 1} B S hS Plfp hP 𝒳.property
+    (AlgebraicStacks.twoFibreProduct B S hS f f).property _ hrep).1 hsome
   obtain ⟨G, hG, ⟨eG⟩⟩ := isAlgebraicSpace_relVertHomPresheaf_of_isAlgebraicStack.{u, u, u + 1}
-    B S hS 𝒳.val 𝒴.val f.hom 𝒳.2 𝒴.2 U Y hY
+    B S hS 𝒳.val 𝒴.val f.hom 𝒳.property 𝒴.property U Y hY
   have hE := (nonempty_equivalenceOver_fst_iff 𝒴.val.isFiberedInGroupoids
     𝒳.val.isFiberedInGroupoids hY f.hom.hom.w G).mpr ⟨eG⟩
   have h := hrel U Y hY G hG hE
@@ -114,7 +114,7 @@ theorem isLocallyOfFinitePresentation_relVertHomPresheaf
   rw [show terminal.from (relVertHomPresheaf 𝒴.val.isFiberedInGroupoids
       𝒳.val.isFiberedInGroupoids hY f.hom.hom.w) = hiso.hom ≫ terminal.from G from
     terminal.hom_ext _ _]
-  exact (isLocallyOfFinitePresentation_iso_comp_iff B U.left.1 U.left.2 hiso _).mpr h3
+  exact (isLocallyOfFinitePresentation_iso_comp_iff B U.left.obj U.left.property hiso _).mpr h3
 
 /-- Isomorphic presheaves have locally finitely presented structural morphisms together. -/
 theorem isLocallyOfFinitePresentation_terminal_of_iso
@@ -139,8 +139,8 @@ theorem relPair_left_eq (x : 𝒳.val.obj) : (F.obj x).left = 𝒳.val.p.obj x :
 
 /-- **Two objects over `V` with the same image in `Z`.** -/
 def SameImage {V : BigFppfOver B S hS} (x₀ x₁ : 𝒳.val.p.Fiber V) : Prop :=
-  eqToHom ((relPair_left_eq F hF x₀.1).trans x₀.2).symm ≫ (F.obj x₀.1).hom =
-    eqToHom ((relPair_left_eq F hF x₁.1).trans x₁.2).symm ≫ (F.obj x₁.1).hom
+  eqToHom ((relPair_left_eq F hF x₀.val).trans x₀.property).symm ≫ (F.obj x₀.val).hom =
+    eqToHom ((relPair_left_eq F hF x₁.val).trans x₁.property).symm ≫ (F.obj x₁.val).hom
 
 /-- For a morphism `c : y ⟶ x` lying over `g : W ⟶ V`, the structure morphism of `F.obj y` to `Z`
 factors as `g` followed by the structure morphism of `F.obj x`. -/
@@ -159,7 +159,7 @@ variable [𝒳.val.p.IsFibered] {V : BigFppfOver B S hS} (x₀ x₁ : 𝒳.val.p
 
 /-- The chosen-pullback functor of `x` on the big fppf site of `V`. -/
 noncomputable abbrev relPairCmp (x : 𝒳.val.p.Fiber V) :
-    BigFppfOver B V.left.1 V.left.2 ⥤ 𝒳.val.obj :=
+    BigFppfOver B V.left.obj V.left.property ⥤ 𝒳.val.obj :=
   Over.iteratedSliceBackward V ⋙ Functor.pullbackSliceFunctor 𝒳.val.p x
 
 /-- The chosen-pullback functor of `x` lies over the forgetful functor `Over.map V.hom`. -/
@@ -169,22 +169,23 @@ theorem relPairCmp_comp (x : 𝒳.val.p.Fiber V) :
 
 /-- The structure morphism to `Z` of the image of the chosen pullback of `x` along `a` is the
 composite of `a` with the structure morphism of the image of `x`. -/
-theorem relPair_hom_eq_obj (x : 𝒳.val.p.Fiber V) (a : BigFppfOver B V.left.1 V.left.2) :
+theorem relPair_hom_eq_obj (x : 𝒳.val.p.Fiber V) (a : BigFppfOver B V.left.obj V.left.property) :
     eqToHom ((relPair_left_eq F hF ((relPairCmp x).obj a)).trans
         (Functor.congr_obj (relPairCmp_comp x) a)).symm ≫ (F.obj ((relPairCmp x).obj a)).hom =
       ((Over.iteratedSliceBackward V).obj a).hom ≫
-        eqToHom ((relPair_left_eq F hF x.1).trans x.2).symm ≫ (F.obj x.1).hom := by
+        eqToHom ((relPair_left_eq F hF x.val).trans x.property).symm ≫ (F.obj x.val).hom := by
   have : 𝒳.val.p.IsHomLift ((Over.iteratedSliceBackward V).obj a).hom
-      (Functor.IsPreFibered.pullbackMap x.2 ((Over.iteratedSliceBackward V).obj a).hom) :=
+      (Functor.IsPreFibered.pullbackMap x.property ((Over.iteratedSliceBackward V).obj a).hom) :=
     inferInstance
   exact relPair_hom_eq F hF ((Over.iteratedSliceBackward V).obj a).hom
-    (Functor.IsPreFibered.pullbackMap x.2 ((Over.iteratedSliceBackward V).obj a).hom)
-    (Functor.IsPreFibered.pullbackObj_proj x.2 _) x.2
+    (Functor.IsPreFibered.pullbackMap x.property ((Over.iteratedSliceBackward V).obj a).hom)
+    (Functor.IsPreFibered.pullbackObj_proj x.property _) x.property
 
 variable {x₀ x₁}
 
 /-- The comparison isomorphism at `a` of the images of the two chosen pullbacks. -/
-noncomputable def relPairIso (hα : SameImage F hF x₀ x₁) (a : BigFppfOver B V.left.1 V.left.2) :
+noncomputable def relPairIso (hα : SameImage F hF x₀ x₁) (a : BigFppfOver B V.left.obj
+    V.left.property) :
     F.obj ((relPairCmp x₀).obj a) ≅ F.obj ((relPairCmp x₁).obj a) :=
   Over.isoMk (eqToIso (((relPair_left_eq F hF _).trans
       (Functor.congr_obj (relPairCmp_comp x₀) a)).trans
@@ -197,14 +198,16 @@ noncomputable def relPairIso (hα : SameImage F hF x₀ x₁) (a : BigFppfOver B
     simp)
 
 /-- The underlying morphism of `relPairIso` is an `eqToHom`. -/
-theorem relPairIso_hom_left (hα : SameImage F hF x₀ x₁) (a : BigFppfOver B V.left.1 V.left.2) :
+theorem relPairIso_hom_left (hα : SameImage F hF x₀ x₁) (a : BigFppfOver B V.left.obj
+    V.left.property) :
     (relPairIso F hF hα a).hom.left = eqToHom (((relPair_left_eq F hF _).trans
       (Functor.congr_obj (relPairCmp_comp x₀) a)).trans
     ((relPair_left_eq F hF _).trans (Functor.congr_obj (relPairCmp_comp x₁) a)).symm) := rfl
 
 /-- **The point `(x₀, x₁, α)` of the relative self-product over the big fppf site of `V`.** -/
 noncomputable def relPair (hα : SameImage F hF x₀ x₁) :
-    BigFppfOver B V.left.1 V.left.2 ⥤ RelProd 𝒳.val.p (schemeFibredCategory B S hS Z).val.p F where
+    BigFppfOver B V.left.obj V.left.property ⥤ RelProd 𝒳.val.p (schemeFibredCategory B S hS
+        Z).val.p F where
   obj a :=
     { base := (Over.map V.hom).obj a
       x := (relPairCmp x₀).obj a
@@ -260,13 +263,13 @@ noncomputable def relPairRelVertHomIso (hα : SameImage F hF x₀ x₁) :
         𝒳.isFiberedInGroupoids (relPair_comp F hF hα) hF ≅
       (Over.iteratedSliceBackward V).op ⋙ 𝒳.val.p.isomPresheaf x₀ x₁ :=
   (NatIso.ofComponents (fun a => Equiv.toIso
-      { toFun := fun (m : RelVertHom _ _ _) => m.1
+      { toFun := fun (m : RelVertHom _ _ _) => m.val
         invFun := fun m => ⟨m, by
-          have hm := m.2
+          have hm := m.property
           refine Over.OverMorphism.ext ?_
-          have e : (F.map m.1).left = eqToHom (relPair_left_eq F hF _) ≫ 𝒳.val.p.map m.1 ≫
-              eqToHom (relPair_left_eq F hF _).symm := Functor.congr_hom hF m.1
-          have e2 := IsHomLift.fac' 𝒳.val.p (𝟙 ((Over.map V.hom).obj a.unop)) m.1
+          have e : (F.map m.val).left = eqToHom (relPair_left_eq F hF _) ≫ 𝒳.val.p.map m.val ≫
+              eqToHom (relPair_left_eq F hF _).symm := Functor.congr_hom hF m.val
+          have e2 := IsHomLift.fac' 𝒳.val.p (𝟙 ((Over.map V.hom).obj a.unop)) m.val
           refine e.trans ?_
           rw [show ((relPair F hF hα).obj a.unop).iso = relPairIso F hF hα a.unop from rfl,
             relPairIso_hom_left]
@@ -320,15 +323,15 @@ theorem isLocallyOfFinitePresentation_arrSpace_of_diagonal
     (relPair f.hom.hom.toFunctor f.hom.hom.w hα) (relPair_comp f.hom.hom.toFunctor f.hom.hom.w hα)
   let G' := (Over.iteratedSliceBackward V).op ⋙ pairIsom a ι
   let c : _ ≅ G' := relPairRelVertHomIso f.hom.hom.toFunctor f.hom.hom.w hα
-  have hG' : Space.IsLocallyOfFinitePresentation B V.left.1 V.left.2 (terminal.from G') :=
-    isLocallyOfFinitePresentation_terminal_of_iso B V.left.1 V.left.2 c hL
+  have hG' : Space.IsLocallyOfFinitePresentation B V.left.obj V.left.property (terminal.from G') :=
+    isLocallyOfFinitePresentation_terminal_of_iso B V.left.obj V.left.property c hL
   have hI := (hasRepresentableDiagonal_iff_isAlgebraicSpaceIsomPresheaf B S hS 𝒳).mp
     (SelfIntersection.hasRepresentableDiagonal_of_isAlgebraicStack B S hS 𝒳 h𝒳)
   obtain ⟨F, hF, ⟨e⟩⟩ := hI V (pairObj₀ a ι) (pairObj₁ a ι)
   let e' : F ≅ G' :=
     ((Functor.FullyFaithful.ofFullyFaithful uliftFunctor.{u, u}).whiskeringRight _).preimageIso e
-  have hG'alg : IsAlgebraicSpace B V.left.1 V.left.2 G' :=
-    isAlgebraicSpace_of_iso B V.left.1 V.left.2 e'.symm hF
+  have hG'alg : IsAlgebraicSpace B V.left.obj V.left.property G' :=
+    isAlgebraicSpace_of_iso B V.left.obj V.left.property e'.symm hF
   have h3 := (spaceProperty_algebraicSpaceMap_iff_terminal B S hS V G' hG'alg).mpr hG'
   let E := (Over.iteratedSliceEquiv V).op.congrLeft (E := Type u)
   let e'' : E.inverse.obj G' ≅ pairIsom a ι := (E.unitIso.app _).symm
@@ -397,7 +400,7 @@ theorem finitePresentation_sectionsAlg_of_isLocallyOfFinitePresentation
     Algebra.FinitePresentation.trans (ringOf B S hS T') P.obj (P.obj ⊗[ringOf B S hS T'] P.obj)
   have hbase : LocallyOfFinitePresentation
       ((BigFppfOver.toScheme B S hS).map (specOverToBase (pairAlg P))) := by
-    show LocallyOfFinitePresentation (specToBase (pairAlg P))
+    change LocallyOfFinitePresentation (specToBase (pairAlg P))
     rw [specToBase]
     have : LocallyOfFinitePresentation
         (Spec.map (CommRingCat.ofHom (algebraMap (ringOf B S hS T') (pairAlg P).obj))) :=
@@ -447,7 +450,7 @@ private theorem exists_arrowChart_finitePresentation_aux (h𝒳 : IsAlgebraicSta
   have hX := isAlgebraicSpace_arrSpace a ι h𝒳
   obtain ⟨r₀, hr₀⟩ := relToArr_surjective a ι (Arr.idt (a := a) (ι := ι) w)
   obtain ⟨U, aU, haS, haE⟩ := hX.exists_atlas
-  set g : yoneda.obj (specOver C) ⟶ X := yonedaEquiv.symm r₀.1
+  set g : yoneda.obj (specOver C) ⟶ X := yonedaEquiv.symm r₀.val
   set hrep := haS.rep
   set q : hrep.pullback g ⟶ specOver C := hrep.snd g
   set k : hrep.pullback g ⟶ U := hrep.fst' g
@@ -467,20 +470,20 @@ private theorem exists_arrowChart_finitePresentation_aux (h𝒳 : IsAlgebraicSta
   set qQ := sectionsPoint π ξ
   have hqQ := formallyEtale_sectionsPoint π ξ hξ
   set jc : c ⟶ T' := r ≫ q ≫ specOverToBase C
-  have hk : aU.app _ k = X.map q.op r₀.1 := by
+  have hk : aU.app _ k = X.map q.op r₀.val := by
     have h := Space.app_tautological_section_representing B S hS (hrep.isPullback g)
     have hf : (hrep.fst g).app (op (hrep.pullback g)) (𝟙 _) = k := by
       rw [← hrep.map_fst']
       exact Category.id_comp (obj := BigFppfOver B S hS) k
     rwa [hf] at h
-  have hm : X.map m.op ξ = X.map (r ≫ q).op r₀.1 := by
+  have hm : X.map m.op ξ = X.map (r ≫ q).op r₀.val := by
     have h1 : X.map m.op ξ = aU.app _ (m ≫ s) := (NatTrans.naturality_apply aU m.op s).symm
     rw [h1, hms]
     have h2 : aU.app _ (r ≫ k) = X.map r.op (aU.app _ k) := NatTrans.naturality_apply aU r.op k
-    rw [h2, hk, ← FunctorToTypes.map_comp_apply, ← op_comp]
+    rw [h2, hk, ← Functor.map_comp_apply, ← op_comp]
   have hmj : m ≫ j₁ = jc := by
     have h := congrArg (π.app (op c)) hm
-    rw [app_map_eq, app_map_eq, r₀.2] at h
+    rw [app_map_eq, app_map_eq, r₀.property] at h
     exact h.trans (Category.assoc _ _ _)
   have hfpQ : Algebra.FinitePresentation (ringOf B S hS T') Q.obj :=
     finitePresentation_sectionsAlg_of_isLocallyOfFinitePresentation a ι hlfp ξ hξ
@@ -499,10 +502,10 @@ private theorem exists_arrowChart_finitePresentation_aux (h𝒳 : IsAlgebraicSta
     have hpt : (relPoints T' π).map (SmallAlg.homMk (sectionsMap m hmj).hom.hom) qQ =
         (relPoints T' π).map f₁ r₀ := by
       apply Subtype.ext
-      show X.map (specOverMap (sectionsMap m hmj)).op (X.map (sectionsHom U₁ j₁).op ξ) =
-        X.map (specOverMap f₁).op r₀.1
-      rw [← FunctorToTypes.map_comp_apply, ← op_comp, specOverMap_sectionsMap, op_comp,
-        FunctorToTypes.map_comp_apply, hm, ← FunctorToTypes.map_comp_apply, ← op_comp, hf₁]
+      change X.map (specOverMap (sectionsMap m hmj)).op (X.map (sectionsHom U₁ j₁).op ξ) =
+        X.map (specOverMap f₁).op r₀.val
+      rw [← Functor.map_comp_apply, ← op_comp, specOverMap_sectionsMap, op_comp,
+        Functor.map_comp_apply, hm, ← Functor.map_comp_apply, ← op_comp, hf₁]
     rw [hpt, relToArr_map, hr₀]
     exact Arr.map_idt f₁ w
 

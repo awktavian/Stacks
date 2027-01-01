@@ -33,6 +33,10 @@ source, Stacks 0DGC and 0734, collapses). The derived categories are in the mode
 `HasDerivedCategory.standard`, the model in which Stacks 0DD7 is available.
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -110,7 +114,7 @@ theorem isIso_phToBigEtaleAbelianAdjunction_unit_app_inverseImage
 (Stacks 0DGT, part (1), for abelian sheaves). -/
 theorem isIso_phToSmallEtaleAbelianAdjunction_unit :
     IsIso (phToSmallEtaleAbelianAdjunction P E h X).unit :=
-  Stacks.Adjunction.isIso_unit_of_comp_iso_id (phToSmallEtaleAbelianAdjunction P E h X)
+  CategoryTheory.Adjunction.isIso_unit_of_iso (phToSmallEtaleAbelianAdjunction P E h X)
     (phToSmallEtale_abelianInverseImage_comp_restrictionIso P E h X)
 
 /-- **`a_X⁻¹F` is acyclic for `ε_{X,*}`** for a torsion abelian sheaf `F` on `X_étale`: Stacks

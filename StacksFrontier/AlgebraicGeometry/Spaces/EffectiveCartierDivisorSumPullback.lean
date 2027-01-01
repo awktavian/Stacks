@@ -86,33 +86,33 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- **On the chart carrying the sum, the chart ideal sheaf of `D₁ + D₂` is the product of those
 of `D₁` and `D₂`.** -/
 theorem chartKer_sumClosedSubspaces (X : AlgebraicSpaces B S hS)
-    (D₁ D₂ : ClosedSubspaces B S hS X.1) :
+    (D₁ D₂ : ClosedSubspaces B S hS X.obj) :
     chartKer B S hS X (sumClosedSubspaces B S hS X D₁ D₂) (atlasHom B S hS X) =
       chartKer B S hS X D₁ (atlasHom B S hS X) * chartKer B S hS X D₂ (atlasHom B S hS X) := by
   have hinv := isInvariantSubscheme_mul_chartKer B S hS X (atlasHom_surjective B S hS X) D₁ D₂
   set J := chartKer B S hS X D₁ (atlasHom B S hS X) *
     chartKer B S hS X D₂ (atlasHom B S hS X)
   set Zs := sumClosedSubspaces B S hS X D₁ D₂
-  have hZ1 : Zs.1 = invariantSubspace B S hS (atlasHom B S hS X)
+  have hZ1 : Zs.val = invariantSubspace B S hS (atlasHom B S hS X)
       (Subobject.mk J.subschemeι) := rfl
   have himm1 : AlgebraicGeometry.IsImmersion (Subobject.mk ((BigFppfOver.toScheme B S hS).map
-      (Zs.2.2.rep.snd (atlasHom B S hS X)))).arrow := by
+      (Zs.property.2.rep.snd (atlasHom B S hS X)))).arrow := by
     rw [← Subobject.underlyingIso_hom_comp_eq_mk]
     infer_instance
   have himm2 : AlgebraicGeometry.IsImmersion (Subobject.mk J.subschemeι).arrow := by
     rw [← Subobject.underlyingIso_hom_comp_eq_mk]
     infer_instance
   have hpres : (Subobject.underlyingIso ((BigFppfOver.toScheme B S hS).map
-        (Zs.2.2.rep.snd (atlasHom B S hS X)))).symm.hom ≫
+        (Zs.property.2.rep.snd (atlasHom B S hS X)))).symm.hom ≫
       (Subobject.mk ((BigFppfOver.toScheme B S hS).map
-        (Zs.2.2.rep.snd (atlasHom B S hS X)))).arrow =
-      (BigFppfOver.toScheme B S hS).map (Zs.2.2.rep.snd (atlasHom B S hS X)) :=
+        (Zs.property.2.rep.snd (atlasHom B S hS X)))).arrow =
+      (BigFppfOver.toScheme B S hS).map (Zs.property.2.rep.snd (atlasHom B S hS X)) :=
     Subobject.underlyingIso_arrow _
   have hsp : subschemePoints B S hS (Subobject.mk ((BigFppfOver.toScheme B S hS).map
-        (Zs.2.2.rep.snd (atlasHom B S hS X)))) =
+        (Zs.property.2.rep.snd (atlasHom B S hS X)))) =
       subschemePoints B S hS (Subobject.mk J.subschemeι) := by
     rw [subschemePoints_eq_range B S hS _ _ hpres,
-      range_yoneda_snd_eq_preimage B S hS (atlasHom B S hS X) Zs.2.2.rep, hZ1,
+      range_yoneda_snd_eq_preimage B S hS (atlasHom B S hS X) Zs.property.2.rep, hZ1,
       preimage_invariantSubspace B S hS (atlasHom_surjective B S hS X) _ hinv]
   refine Scheme.IdealSheafData.subobject_mk_subschemeι_inj.1 ?_
   rw [subobject_mk_chartKer B S hS X Zs (atlasHom B S hS X)]
@@ -127,11 +127,11 @@ sheaf.** Let `f : Y ⟶ X` be a morphism of algebraic spaces, `Z ⊆ X` a closed
 étale scheme chart of `Y` and `r : A ⟶ W` a morphism of the site to a chart `p : W ⟶ X` lying
 over `f`.  Then the chart ideal sheaf of `f⁻¹(Z)` at `A` is the inverse image along `r` of the
 chart ideal sheaf of `Z` at `W`. -/
-theorem chartKer_preimage (f : Y ⟶ X) (Z : ClosedSubspaces B S hS X.1)
-    (A : SmallEtale B S hS Y.1) {W : BigFppfOver B S hS} (p : yoneda.obj W ⟶ X.1)
-    (r : A.1.left ⟶ W) (hr : yoneda.map r ≫ p = A.1.hom ≫ f.hom) :
-    chartKer B S hS Y ⟨Z.1.preimage f.hom,
-        isClosedSubspace_preimage B S hS f.hom Z.1 X.2 Y.2 Z.2⟩ A.1.hom =
+theorem chartKer_preimage (f : Y ⟶ X) (Z : ClosedSubspaces B S hS X.obj)
+    (A : SmallEtale B S hS Y.obj) {W : BigFppfOver B S hS} (p : yoneda.obj W ⟶ X.obj)
+    (r : A.obj.left ⟶ W) (hr : yoneda.map r ≫ p = A.obj.hom ≫ f.hom) :
+    chartKer B S hS Y ⟨Z.val.preimage f.hom,
+        isClosedSubspace_preimage B S hS f.hom Z.val X.property Y.property Z.property⟩ A.obj.hom =
       (chartKer B S hS X Z p).comap ((BigFppfOver.toScheme B S hS).map r) := by
   rw [chartKer_eq, chartKer_eq, schemeKer_snd_preimage B S hS f Z A, ← hr,
     schemeKer_snd_comp B S hS Z p r]
@@ -140,13 +140,13 @@ theorem chartKer_preimage (f : Y ⟶ X) (Z : ClosedSubspaces B S hS X.1)
 étale chart, the defining ideal of Stacks 083B is the ideal of global functions killed by the
 closed subscheme that the chart ideal sheaf cuts out. -/
 theorem definingIdealAt_eq_ker_appTop_of_chartKer_eq (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.1) (A : SmallEtale B S hS X.1)
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj A.1.left)]
-    (I : ((BigFppfOver.toScheme B S hS).obj A.1.left).IdealSheafData)
-    (h : chartKer B S hS X Z A.1.hom = I) :
+    (Z : ClosedSubspaces B S hS X.obj) (A : SmallEtale B S hS X.obj)
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj A.obj.left)]
+    (I : ((BigFppfOver.toScheme B S hS).obj A.obj.left).IdealSheafData)
+    (h : chartKer B S hS X Z A.obj.hom = I) :
     definingIdealAt B S hS X Z (op A) = RingHom.ker (I.subschemeι.appTop).hom :=
   (@Scheme.IdealSheafData.ker_appTop_subschemeι_ofIdealTop
-      ((BigFppfOver.toScheme B S hS).obj A.1.left) inferInstance
+      ((BigFppfOver.toScheme B S hS).obj A.obj.left) inferInstance
       (definingIdealAt B S hS X Z (op A))).symm.trans
     (congrArg (fun J => RingHom.ker (J.subschemeι.appTop).hom)
       ((ker_rep_snd_eq_ofIdealTop_definingIdealAt B S hS X Z A).symm.trans h))
@@ -156,46 +156,46 @@ theorem definingIdealAt_eq_ker_appTop_of_chartKer_eq (X : AlgebraicSpaces B S hS
 /-- The base change to `Y` of the chart of `X` carrying the sum, formed over the chart of `Y`
 carrying the sum: a scheme chart of `Y` which lies over the latter and, along `f`, over the
 former. -/
-noncomputable def sumChartOver (f : Y ⟶ X) : SmallEtale B S hS Y.1 :=
-  ⟨CostructuredArrow.mk (yoneda.map ((sumAtlasChart B S hS X).2.rep.snd
-        ((sumAtlasChart B S hS Y).1.hom ≫ f.hom)) ≫ (sumAtlasChart B S hS Y).1.hom),
-    etale_comp_of_scheme B S hS _ (sumAtlasChart B S hS Y).1.hom
-      ((sumAtlasChart B S hS X).2.property_snd _) (sumAtlasChart B S hS Y).2⟩
+noncomputable def sumChartOver (f : Y ⟶ X) : SmallEtale B S hS Y.obj :=
+  ⟨CostructuredArrow.mk (yoneda.map ((sumAtlasChart B S hS X).property.rep.snd
+        ((sumAtlasChart B S hS Y).obj.hom ≫ f.hom)) ≫ (sumAtlasChart B S hS Y).obj.hom),
+    etale_comp_of_scheme B S hS _ (sumAtlasChart B S hS Y).obj.hom
+      ((sumAtlasChart B S hS X).property.property_snd _) (sumAtlasChart B S hS Y).property⟩
 
 /-- The projection of `AlgebraicGeometry.Space.sumChartOver` to the chart of `Y` carrying the
 sum. -/
 noncomputable def sumChartOverToTarget (f : Y ⟶ X) :
     sumChartOver B S hS f ⟶ sumAtlasChart B S hS Y :=
-  ObjectProperty.homMk (CostructuredArrow.homMk ((sumAtlasChart B S hS X).2.rep.snd
-    ((sumAtlasChart B S hS Y).1.hom ≫ f.hom)) rfl)
+  ObjectProperty.homMk (CostructuredArrow.homMk ((sumAtlasChart B S hS X).property.rep.snd
+    ((sumAtlasChart B S hS Y).obj.hom ≫ f.hom)) rfl)
 
 /-- The projection of `AlgebraicGeometry.Space.sumChartOver` to the chart of `X` carrying the
 sum. -/
 noncomputable def sumChartOverToSource (f : Y ⟶ X) :
-    (sumChartOver B S hS f).1.left ⟶ (sumAtlasChart B S hS X).1.left :=
-  (sumAtlasChart B S hS X).2.rep.fst' ((sumAtlasChart B S hS Y).1.hom ≫ f.hom)
+    (sumChartOver B S hS f).obj.left ⟶ (sumAtlasChart B S hS X).obj.left :=
+  (sumAtlasChart B S hS X).property.rep.fst' ((sumAtlasChart B S hS Y).obj.hom ≫ f.hom)
 
 /-- The projection of `AlgebraicGeometry.Space.sumChartOver` to the chart of `X` lies over
 `f`. -/
 theorem sumChartOverToSource_w (f : Y ⟶ X) :
     yoneda.map (sumChartOverToSource B S hS f) ≫ atlasHom B S hS X =
-      (sumChartOver B S hS f).1.hom ≫ f.hom := by
-  show yoneda.map ((sumAtlasChart B S hS X).2.rep.fst'
-      ((sumAtlasChart B S hS Y).1.hom ≫ f.hom)) ≫ (sumAtlasChart B S hS X).1.hom =
-    (sumChartOver B S hS f).1.hom ≫ f.hom
-  rw [(sumAtlasChart B S hS X).2.rep.map_fst' ((sumAtlasChart B S hS Y).1.hom ≫ f.hom),
-    (sumAtlasChart B S hS X).2.rep.w ((sumAtlasChart B S hS Y).1.hom ≫ f.hom),
+      (sumChartOver B S hS f).obj.hom ≫ f.hom := by
+  change yoneda.map ((sumAtlasChart B S hS X).property.rep.fst'
+      ((sumAtlasChart B S hS Y).obj.hom ≫ f.hom)) ≫ (sumAtlasChart B S hS X).obj.hom =
+    (sumChartOver B S hS f).obj.hom ≫ f.hom
+  rw [(sumAtlasChart B S hS X).property.rep.map_fst' ((sumAtlasChart B S hS Y).obj.hom ≫ f.hom),
+    (sumAtlasChart B S hS X).property.rep.w ((sumAtlasChart B S hS Y).obj.hom ≫ f.hom),
     ← Category.assoc]
   rfl
 
 /-- The chart `AlgebraicGeometry.Space.sumChartOver` is surjective on points. -/
 theorem sumChartOver_isSurjective (f : Y ⟶ X) :
-    IsSurjective B S hS (sumChartOver B S hS f).1.hom :=
+    IsSurjective B S hS (sumChartOver B S hS f).obj.hom :=
   isSurjective_comp B S hS
     (isSurjective_of_presheafSurjective B S hS _
       (presheaf_yoneda_map_of_inverseImage B S hS inferInstance _
         ((atlasHom_surjective B S hS X).property_snd
-          ((sumAtlasChart B S hS Y).1.hom ≫ f.hom))))
+          ((sumAtlasChart B S hS Y).obj.hom ≫ f.hom))))
     (sumAtlasChart_isSurjective B S hS Y)
 
 /-! ### Stacks 0840 -/
@@ -203,38 +203,46 @@ theorem sumChartOver_isSurjective (f : Y ⟶ X) :
 /-- **Stacks 0840.** The inverse image of a sum of closed subspaces is the sum of the inverse
 images: `f^*(D₁ + D₂) = f^*D₁ + f^*D₂` for the sum of Stacks 083U. -/
 @[stacks 0840 "the inverse image commutes with the sum"]
-theorem preimage_sumClosedSubspaces (f : Y ⟶ X) (D₁ D₂ : ClosedSubspaces B S hS X.1) :
-    (⟨(sumClosedSubspaces B S hS X D₁ D₂).1.preimage f.hom,
-        isClosedSubspace_preimage B S hS f.hom (sumClosedSubspaces B S hS X D₁ D₂).1 X.2 Y.2
-          (sumClosedSubspaces B S hS X D₁ D₂).2⟩ : ClosedSubspaces B S hS Y.1) =
+theorem preimage_sumClosedSubspaces (f : Y ⟶ X) (D₁ D₂ : ClosedSubspaces B S hS X.obj) :
+    (⟨(sumClosedSubspaces B S hS X D₁ D₂).val.preimage f.hom,
+        isClosedSubspace_preimage B S hS f.hom (sumClosedSubspaces B S hS X D₁ D₂).val X.property
+            Y.property
+          (sumClosedSubspaces B S hS X D₁ D₂).property⟩ : ClosedSubspaces B S hS Y.obj) =
       sumClosedSubspaces B S hS Y
-        ⟨D₁.1.preimage f.hom, isClosedSubspace_preimage B S hS f.hom D₁.1 X.2 Y.2 D₁.2⟩
-        ⟨D₂.1.preimage f.hom, isClosedSubspace_preimage B S hS f.hom D₂.1 X.2 Y.2 D₂.2⟩ := by
+        ⟨D₁.val.preimage f.hom,
+            isClosedSubspace_preimage B S hS f.hom D₁.val X.property Y.property D₁.property⟩
+        ⟨D₂.val.preimage f.hom,
+            isClosedSubspace_preimage B S hS f.hom D₂.val X.property Y.property D₂.property⟩ := by
   refine definingIdealSheaf_injective B S hS Y ?_
   refine structureSubmodule_ext_of_forall_isAffine_hom B S hS Y (sumChartOver B S hS f)
     (sumChartOver_isSurjective B S hS f) _ _ fun A hA m => ?_
-  have hAff : IsAffine ((BigFppfOver.toScheme B S hS).obj A.1.left) := hA
-  have hw : yoneda.map ((SmallEtale.toOver B S hS Y.1).map m) ≫
-      (sumChartOver B S hS f).1.hom = A.1.hom := CostructuredArrow.w m.1
-  have hr : yoneda.map ((SmallEtale.toOver B S hS Y.1).map m ≫
+  have hAff : IsAffine ((BigFppfOver.toScheme B S hS).obj A.obj.left) := hA
+  have hw : yoneda.map ((SmallEtale.toOver B S hS Y.obj).map m) ≫
+      (sumChartOver B S hS f).obj.hom = A.obj.hom := CostructuredArrow.w m.hom
+  have hr : yoneda.map ((SmallEtale.toOver B S hS Y.obj).map m ≫
       sumChartOverToSource B S hS f) ≫ atlasHom B S hS X =
-      A.1.hom ≫ f.hom := by
+      A.obj.hom ≫ f.hom := by
     rw [Functor.map_comp, Category.assoc, sumChartOverToSource_w B S hS f, ← Category.assoc, hw]
-  have hprod : chartKer B S hS Y ⟨(sumClosedSubspaces B S hS X D₁ D₂).1.preimage f.hom,
-        isClosedSubspace_preimage B S hS f.hom (sumClosedSubspaces B S hS X D₁ D₂).1 X.2 Y.2
-          (sumClosedSubspaces B S hS X D₁ D₂).2⟩ A.1.hom =
-      chartKer B S hS Y ⟨D₁.1.preimage f.hom,
-          isClosedSubspace_preimage B S hS f.hom D₁.1 X.2 Y.2 D₁.2⟩ A.1.hom *
-        chartKer B S hS Y ⟨D₂.1.preimage f.hom,
-          isClosedSubspace_preimage B S hS f.hom D₂.1 X.2 Y.2 D₂.2⟩ A.1.hom := by
+  have hprod : chartKer B S hS Y ⟨(sumClosedSubspaces B S hS X D₁ D₂).val.preimage f.hom,
+        isClosedSubspace_preimage B S hS f.hom (sumClosedSubspaces B S hS X D₁ D₂).val X.property
+            Y.property
+          (sumClosedSubspaces B S hS X D₁ D₂).property⟩ A.obj.hom =
+      chartKer B S hS Y ⟨D₁.val.preimage f.hom,
+          isClosedSubspace_preimage B S hS f.hom D₁.val X.property Y.property
+              D₁.property⟩ A.obj.hom *
+        chartKer B S hS Y ⟨D₂.val.preimage f.hom,
+          isClosedSubspace_preimage B S hS f.hom D₂.val X.property Y.property
+              D₂.property⟩ A.obj.hom := by
     rw [chartKer_preimage B S hS f _ A (atlasHom B S hS X) _ hr,
       chartKer_preimage B S hS f D₁ A (atlasHom B S hS X) _ hr,
       chartKer_preimage B S hS f D₂ A (atlasHom B S hS X) _ hr,
       chartKer_sumClosedSubspaces B S hS X D₁ D₂, Stacks.IdealSheaf.comap_mul]
-  have e : ∀ D : ClosedSubspaces B S hS X.1, chartKer B S hS Y ⟨D.1.preimage f.hom,
-        isClosedSubspace_preimage B S hS f.hom D.1 X.2 Y.2 D.2⟩ A.1.hom =
+  have e : ∀ D : ClosedSubspaces B S hS X.obj, chartKer B S hS Y ⟨D.val.preimage f.hom,
+        isClosedSubspace_preimage B S hS f.hom D.val X.property Y.property D.property⟩ A.obj.hom =
       Scheme.IdealSheafData.ofIdealTop (definingIdealAt B S hS Y
-        ⟨D.1.preimage f.hom, isClosedSubspace_preimage B S hS f.hom D.1 X.2 Y.2 D.2⟩ (op A)) :=
+        ⟨D.val.preimage f.hom,
+            isClosedSubspace_preimage B S hS f.hom D.val X.property Y.property D.property⟩
+            (op A)) :=
     fun D => ker_rep_snd_eq_ofIdealTop_definingIdealAt B S hS Y _ A
   refine Eq.trans ?_ (definingIdealAt_sumClosedSubspaces_of_isAffine B S hS Y _ _ A
     (m ≫ sumChartOverToTarget B S hS f)).symm
@@ -245,14 +253,15 @@ theorem preimage_sumClosedSubspaces (f : Y ⟶ X) (D₁ D₂ : ClosedSubspaces B
 /-- **Stacks 0840.** If the pullbacks of two closed subspaces along `f : Y ⟶ X` are defined,
 then so is the pullback of their sum. -/
 @[stacks 0840 "the pullback of the sum is defined"]
-theorem isPullbackDefined_sumClosedSubspaces (f : Y ⟶ X) (D₁ D₂ : ClosedSubspaces B S hS X.1)
+theorem isPullbackDefined_sumClosedSubspaces (f : Y ⟶ X) (D₁ D₂ : ClosedSubspaces B S hS X.obj)
     (h₁ : IsPullbackDefined B S hS f D₁) (h₂ : IsPullbackDefined B S hS f D₂) :
     IsPullbackDefined B S hS f (sumClosedSubspaces B S hS X D₁ D₂) := by
   rw [show IsPullbackDefined B S hS f (sumClosedSubspaces B S hS X D₁ D₂) =
       IsEffectiveCartierDivisor B S hS Y
-        ⟨(sumClosedSubspaces B S hS X D₁ D₂).1.preimage f.hom,
-          isClosedSubspace_preimage B S hS f.hom (sumClosedSubspaces B S hS X D₁ D₂).1 X.2 Y.2
-            (sumClosedSubspaces B S hS X D₁ D₂).2⟩ from rfl,
+        ⟨(sumClosedSubspaces B S hS X D₁ D₂).val.preimage f.hom,
+          isClosedSubspace_preimage B S hS f.hom (sumClosedSubspaces B S hS X D₁ D₂).val X.property
+              Y.property
+            (sumClosedSubspaces B S hS X D₁ D₂).property⟩ from rfl,
     preimage_sumClosedSubspaces B S hS f D₁ D₂]
   exact isEffectiveCartierDivisor_sumClosedSubspaces B S hS Y _ _ h₁ h₂
 

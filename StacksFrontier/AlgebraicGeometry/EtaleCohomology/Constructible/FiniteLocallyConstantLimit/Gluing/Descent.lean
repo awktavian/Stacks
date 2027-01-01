@@ -64,78 +64,56 @@ variable (B : BigEtaleSite.{u}) (A : Type t) [Category.{v} A] (S : B.Scheme)
 
 /-- The functor from the small étale site of `S` to the big étale site, sending an étale scheme
 over `S` to its underlying scheme. -/
-public abbrev forget : SmallEtale B S.1 S.property ⥤ B.Scheme :=
-  SmallEtale.inclusion B S.1 S.property ⋙ BigEtaleOver.forget B S.1 S.property
+public abbrev forget : SmallEtale B S.obj S.property ⥤ B.Scheme :=
+  SmallEtale.inclusion B S.obj S.property ⋙ BigEtaleOver.forget B S.obj S.property
 
 /-- A morphism of the small étale site is étale. -/
-public instance etale_forget_map {U W : SmallEtale B S.1 S.property} (a : U ⟶ W) :
+public instance etale_forget_map {U W : SmallEtale B S.obj S.property} (a : U ⟶ W) :
     Etale (B.inclusion.map ((forget B S).map a)) :=
   B.etale_map_of_postcomp a.hom.left W.obj.hom U.obj.hom U.property W.property (Over.w a.hom)
 
 /-- The category of sheaves on the small étale site of the scheme underlying an object of the
 small étale site of `S`. -/
-public abbrev fibre (a : LocallyDiscrete (SmallEtale B S.1 S.property)ᵒᵖ) : Cat :=
-  Cat.of (Sheaf (SmallEtale.topology B ((forget B S).obj a.as.unop).1
+public abbrev fibre (a : LocallyDiscrete (SmallEtale B S.obj S.property)ᵒᵖ) : Cat :=
+  Cat.of (Sheaf (SmallEtale.topology B ((forget B S).obj a.as.unop).obj
     ((forget B S).obj a.as.unop).property) A)
 
 /-- The slice equivalence `AlgebraicGeometry.smallEtaleEquivalenceOver` on sheaves: sheaves on
 the slice of the small étale site of `S` over `U` are sheaves on the small étale site of the scheme
 underlying `U`. -/
-public abbrev fibreEquiv (a : LocallyDiscrete (SmallEtale B S.1 S.property)ᵒᵖ) :
-    ((SmallEtale.topology B S.1 S.property).pseudofunctorOver A).obj a ≌ fibre B A S a :=
-  ((smallEtaleEquivalenceOver B S.1 S.property a.as.unop).sheafCongr
-    (SmallEtale.topology B a.as.unop.obj.left.1 a.as.unop.obj.left.property)
-    ((SmallEtale.topology B S.1 S.property).over a.as.unop) A).symm
+public abbrev fibreEquiv (a : LocallyDiscrete (SmallEtale B S.obj S.property)ᵒᵖ) :
+    ((SmallEtale.topology B S.obj S.property).pseudofunctorOver A).obj a ≌ fibre B A S a :=
+  ((smallEtaleEquivalenceOver B S.obj S.property a.as.unop).sheafCongr
+    (SmallEtale.topology B a.as.unop.obj.left.obj a.as.unop.obj.left.property)
+    ((SmallEtale.topology B S.obj S.property).over a.as.unop) A).symm
 
 /-- The pseudofunctor of sheaves on the slices of the small étale site of `S`, transported along
 the slice equivalences to the sheaf categories of the small étale sites of the underlying
 schemes. -/
 public abbrev transported :
-    Pseudofunctor (LocallyDiscrete (SmallEtale B S.1 S.property)ᵒᵖ) Cat :=
-  ((SmallEtale.topology B S.1 S.property).pseudofunctorOver A).transport (fibre B A S)
+    Pseudofunctor (LocallyDiscrete (SmallEtale B S.obj S.property)ᵒᵖ) Cat :=
+  ((SmallEtale.topology B S.obj S.property).pseudofunctorOver A).transport (fibre B A S)
     (fibreEquiv B A S)
-
-variable [∀ (S T : B.Scheme) (f : T ⟶ S),
-    ((smallEtaleBaseChange B f).sheafPushforwardContinuous A
-      (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-
-/-- The identity constraint of the restricted pseudofunctor of inverse images, on components. -/
-public theorem restrict_mapId_hom_app (a : LocallyDiscrete (SmallEtale B S.1 S.property)ᵒᵖ)
-    (M : ↑(((pseudofunctor B A).restrict (forget B S)).obj a)) :
-    (((pseudofunctor B A).restrict (forget B S)).mapId a).hom.toNatTrans.app M =
-      ((conjugateEquiv Adjunction.id
-        ((smallEtaleBaseChange B (𝟙 ((forget B S).obj a.as.unop))).sheafAdjunctionContinuous
-          A _ _)).symm (pushforwardId B A ((forget B S).obj a.as.unop)).inv).app M := by
-  have hη : (((forget B S).op.toPseudofunctor).mapId a).hom = 𝟙 _ := Subsingleton.elim _ _
-  show ((pseudofunctor B A).map₂ (((forget B S).op.toPseudofunctor).mapId a).hom ≫
-    ((pseudofunctor B A).mapId _).hom).toNatTrans.app M = _
-  have h0 : (pseudofunctor B A).map₂ (((forget B S).op.toPseudofunctor).mapId a).hom = 𝟙 _ := by
-    rw [hη]
-    exact (pseudofunctor B A).map₂_id _
-  rw [h0]
-  exact (congrArg (fun φ => φ.toNatTrans.app M)
-    (Category.id_comp ((pseudofunctor B A).mapId _).hom)).trans rfl
 
 /-- The identity constraint of the transported pseudofunctor is the strict identity comparison of
 restriction along composition with an identity. -/
-public theorem transported_mapId_hom_app (U : SmallEtale B S.1 S.property)
-    (M : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property) A) :
+public theorem transported_mapId_hom_app (U : SmallEtale B S.obj S.property)
+    (M : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property) A) :
     ((transported B A S).mapId ⟨op U⟩).hom.toNatTrans.app M =
       (postSheafIdIso B A ((forget B S).obj U)).hom.app M := by
   apply Sheaf.hom_ext
   refine NatTrans.ext (funext fun V => ?_)
-  have e1 : ∀ (N : Sheaf ((SmallEtale.topology B S.1 S.property).over U) A)
+  have e1 : ∀ (N : Sheaf ((SmallEtale.topology B S.obj S.property).over U) A)
       (W : (Over U)ᵒᵖ),
-      ((((SmallEtale.topology B S.1 S.property).pseudofunctorOver A).mapId
+      ((((SmallEtale.topology B S.obj S.property).pseudofunctorOver A).mapId
         ⟨op U⟩).hom.toNatTrans.app N).hom.app W =
         N.obj.map ((Over.mapId U).inv.app W.unop).op :=
     fun _ _ => Category.comp_id _
-  show ((((SmallEtale.topology B S.1 S.property).pseudofunctorOver A).mapId
+  change ((((SmallEtale.topology B S.obj S.property).pseudofunctorOver A).mapId
       ⟨op U⟩).hom.toNatTrans.app
       ((fibreEquiv B A S ⟨op U⟩).inverse.obj M)).hom.app
-        (op ((smallEtaleEquivalenceOver B S.1 S.property U).functor.obj V.unop)) ≫
-      M.obj.map ((smallEtaleEquivalenceOver B S.1 S.property U).unitIso.hom.app V.unop).op = _
+        (op ((smallEtaleEquivalenceOver B S.obj S.property U).functor.obj V.unop)) ≫
+      M.obj.map ((smallEtaleEquivalenceOver B S.obj S.property U).unitIso.hom.app V.unop).op = _
   have e2 : ((postSheafIdIso B A ((forget B S).obj U)).hom.app M).hom.app V =
       M.obj.map ((postIdIso B ((forget B S).obj U)).inv.app V.unop).op :=
     Category.comp_id _
@@ -150,15 +128,15 @@ public theorem transported_mapId_hom_app (U : SmallEtale B S.1 S.property)
 
 /-- The composition constraint of the transported pseudofunctor is the strict composition
 comparison of restriction along composition with étale morphisms. -/
-public theorem transported_mapComp_hom_app {U V W : SmallEtale B S.1 S.property} (φ : V ⟶ U)
-    (ψ : W ⟶ V) (M : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property) A) :
+public theorem transported_mapComp_hom_app {U V W : SmallEtale B S.obj S.property} (φ : V ⟶ U)
+    (ψ : W ⟶ V) (M : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property) A) :
     ((transported B A S).mapComp φ.op.toLoc ψ.op.toLoc).hom.toNatTrans.app M =
       (postSheafCompIso B A ((forget B S).map ψ) ((forget B S).map φ)).inv.app M := by
   apply Sheaf.hom_ext
   refine NatTrans.ext (funext fun X => ?_)
-  simp only [Pseudofunctor.transport_mapComp, Pseudofunctor.transportMapComp_hom_app]
-  have e1 : ∀ (N : Sheaf ((SmallEtale.topology B S.1 S.property).over U) A) (Y : (Over W)ᵒᵖ),
-      ((((SmallEtale.topology B S.1 S.property).pseudofunctorOver A).mapComp φ.op.toLoc
+  simp only [Pseudofunctor.transportMapComp_hom_app]
+  have e1 : ∀ (N : Sheaf ((SmallEtale.topology B S.obj S.property).over U) A) (Y : (Over W)ᵒᵖ),
+      ((((SmallEtale.topology B S.obj S.property).pseudofunctorOver A).mapComp φ.op.toLoc
         ψ.op.toLoc).hom.toNatTrans.app N).hom.app Y =
         N.obj.map ((Over.mapComp ψ φ).inv.app Y.unop).op :=
     fun _ _ => Category.comp_id _
@@ -171,21 +149,42 @@ public theorem transported_mapComp_hom_app {U V W : SmallEtale B S.1 S.property}
   apply Quiver.Hom.unop_inj
   apply ObjectProperty.hom_ext
   apply Over.OverMorphism.ext
-  simp only [unop_comp, Quiver.Hom.unop_op, ObjectProperty.FullSubcategory.comp_hom,
-    Over.comp_left, Functor.op_map]
+  simp only [Quiver.Hom.unop_op, Functor.op_map]
   exact (Category.id_comp _).trans rfl
+
+variable [∀ (S T : B.Scheme) (f : T ⟶ S),
+    ((smallEtaleBaseChange B f).sheafPushforwardContinuous A
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+
+/-- The identity constraint of the restricted pseudofunctor of inverse images, on components. -/
+public theorem restrict_mapId_hom_app (a : LocallyDiscrete (SmallEtale B S.obj S.property)ᵒᵖ)
+    (M : ↑(((pseudofunctor B A).restrict (forget B S)).obj a)) :
+    (((pseudofunctor B A).restrict (forget B S)).mapId a).hom.toNatTrans.app M =
+      ((conjugateEquiv Adjunction.id
+        ((smallEtaleBaseChange B (𝟙 ((forget B S).obj a.as.unop))).sheafAdjunctionContinuous
+          A _ _)).symm (pushforwardId B A ((forget B S).obj a.as.unop)).inv).app M := by
+  have hη : (((forget B S).op.toPseudofunctor).mapId a).hom = 𝟙 _ := Subsingleton.elim _ _
+  change ((pseudofunctor B A).map₂ (((forget B S).op.toPseudofunctor).mapId a).hom ≫
+    ((pseudofunctor B A).mapId _).hom).toNatTrans.app M = _
+  have h0 : (pseudofunctor B A).map₂ (((forget B S).op.toPseudofunctor).mapId a).hom = 𝟙 _ := by
+    rw [hη]
+    exact (pseudofunctor B A).map₂_id _
+  rw [h0]
+  exact (congrArg (fun φ => φ.toNatTrans.app M)
+    (Category.id_comp ((pseudofunctor B A).mapId _).hom)).trans rfl
 
 /-- The composition constraint of the restricted pseudofunctor of inverse images, on
 components. -/
-public theorem restrict_mapComp_hom_app {U V W : SmallEtale B S.1 S.property} (φ : V ⟶ U)
-    (ψ : W ⟶ V) (M : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property) A) :
+public theorem restrict_mapComp_hom_app {U V W : SmallEtale B S.obj S.property} (φ : V ⟶ U)
+    (ψ : W ⟶ V) (M : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property) A) :
     (((pseudofunctor B A).restrict (forget B S)).mapComp φ.op.toLoc ψ.op.toLoc).hom.toNatTrans.app
         M =
       (smallEtaleSheafPullbackCompIso B _ _ _ ((forget B S).map ψ) ((forget B S).map φ) A).inv.app
         M := by
   have hη : (((forget B S).op.toPseudofunctor).mapComp φ.op.toLoc ψ.op.toLoc).hom = 𝟙 _ :=
     Subsingleton.elim _ _
-  show ((pseudofunctor B A).map₂ (((forget B S).op.toPseudofunctor).mapComp φ.op.toLoc
+  change ((pseudofunctor B A).map₂ (((forget B S).op.toPseudofunctor).mapComp φ.op.toLoc
     ψ.op.toLoc).hom ≫ ((pseudofunctor B A).mapComp ((forget B S).map φ).op.toLoc
       ((forget B S).map ψ).op.toLoc).hom).toNatTrans.app M = _
   have h0 : (pseudofunctor B A).map₂ (((forget B S).op.toPseudofunctor).mapComp φ.op.toLoc
@@ -201,7 +200,7 @@ public theorem restrict_mapComp_hom_app {U V W : SmallEtale B S.1 S.property} (�
 form of inverses on components. -/
 private theorem pullbackIsoRestriction_comp_inv_app {X Y Z : B.Scheme} (f : X ⟶ Y) (g : Y ⟶ Z)
     [Etale (B.inclusion.map f)] [Etale (B.inclusion.map g)] [Etale (B.inclusion.map (f ≫ g))]
-    (M : Sheaf (SmallEtale.topology B Z.1 Z.property) A) :
+    (M : Sheaf (SmallEtale.topology B Z.obj Z.property) A) :
     (pullbackIsoRestriction B A (f ≫ g)).inv.app M ≫
         (smallEtaleSheafPullbackCompIso B X Y Z f g A).inv.app M =
       (postSheafCompIso B A f g).inv.app M ≫
@@ -282,7 +281,7 @@ public def strongTrans :
 /-- The components of `AlgebraicGeometry.SmallEtaleGluing.strongTrans` are equivalences, being
 identities. -/
 public instance isEquivalence_strongTrans_app
-    (a : LocallyDiscrete (SmallEtale B S.1 S.property)ᵒᵖ) :
+    (a : LocallyDiscrete (SmallEtale B S.obj S.property)ᵒᵖ) :
     ((strongTrans B A S).app a).toFunctor.IsEquivalence :=
   Functor.isEquivalence_refl
 
@@ -291,7 +290,7 @@ objects `V k` of the small étale site of `S` covering its final object, the can
 sheaves on the small étale site of `S` to descent data for the structure morphisms of the `V k`,
 in the pseudofunctor of small étale inverse images, is an equivalence. -/
 public theorem isEquivalence_toDescentData [HasLimitsOfSize.{u + 1, u + 1} A]
-    {ι : Type*} (V : ι → SmallEtale B S.1 S.property)
+    {ι : Type*} (V : ι → SmallEtale B S.obj S.property)
     (hV : Sieve.ofArrows V (fun k => (SmallEtale.finalIsTerminal B S.obj S.property).from (V k)) ∈
       SmallEtale.topology B S.obj S.property (SmallEtale.final B S.obj S.property)) :
     ((pseudofunctor B A).toDescentData (fun k => (V k).obj.hom)).IsEquivalence := by

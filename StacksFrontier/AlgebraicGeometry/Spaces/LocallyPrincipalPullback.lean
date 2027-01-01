@@ -171,42 +171,42 @@ image.** For a morphism `f : Y ⟶ X` of algebraic spaces, a closed subspace `Z 
 étale scheme chart `V` of `Y`, the canonical base change of `f⁻¹(Z)` to `V` and the canonical
 base change of `Z` along the composite `V ⟶ Y ⟶ X` have the same range in `V`, hence cut out
 the same closed subscheme of `V`. -/
-private theorem range_snd_preimage_eq (f : Y ⟶ X) (Z : ClosedSubspaces B S hS X.1)
-    (V : SmallEtale B S hS Y.1) :
-    Subfunctor.range (yoneda.map ((⟨Z.1.preimage f.hom,
-        isClosedSubspace_preimage B S hS f.hom Z.1 X.2 Y.2 Z.2⟩ :
-        ClosedSubspaces B S hS Y.1).2.2.rep.snd V.1.hom)) =
-      Subfunctor.range (yoneda.map (Z.2.2.rep.snd (V.1.hom ≫ f.hom))) := by
-  rw [range_yoneda_snd_eq_preimage B S hS V.1.hom
-      (⟨Z.1.preimage f.hom,
-        isClosedSubspace_preimage B S hS f.hom Z.1 X.2 Y.2 Z.2⟩ :
-        ClosedSubspaces B S hS Y.1).2.2.rep,
-    range_yoneda_snd_eq_preimage B S hS (V.1.hom ≫ f.hom) Z.2.2.rep,
+private theorem range_snd_preimage_eq (f : Y ⟶ X) (Z : ClosedSubspaces B S hS X.obj)
+    (V : SmallEtale B S hS Y.obj) :
+    Subfunctor.range (yoneda.map ((⟨Z.val.preimage f.hom,
+        isClosedSubspace_preimage B S hS f.hom Z.val X.property Y.property Z.property⟩ :
+        ClosedSubspaces B S hS Y.obj).property.2.rep.snd V.obj.hom)) =
+      Subfunctor.range (yoneda.map (Z.property.2.rep.snd (V.obj.hom ≫ f.hom))) := by
+  rw [range_yoneda_snd_eq_preimage B S hS V.obj.hom
+      (⟨Z.val.preimage f.hom,
+        isClosedSubspace_preimage B S hS f.hom Z.val X.property Y.property Z.property⟩ :
+        ClosedSubspaces B S hS Y.obj).property.2.rep,
+    range_yoneda_snd_eq_preimage B S hS (V.obj.hom ≫ f.hom) Z.property.2.rep,
     Subfunctor.preimage_comp]
 
 /-- **The defining ideal of an inverse image, on a chart of the source.** On an étale scheme
 chart `V` of `Y` the defining ideal of `f⁻¹(Z)` is the kernel of pullback of regular functions
 along the canonical base change `Z ×_X V ⟶ V` formed along the composite `V ⟶ Y ⟶ X`. -/
-theorem definingIdealAt_preimage (f : Y ⟶ X) (Z : ClosedSubspaces B S hS X.1)
-    (V : SmallEtale B S hS Y.1) :
-    definingIdealAt B S hS Y (⟨Z.1.preimage f.hom,
-        isClosedSubspace_preimage B S hS f.hom Z.1 X.2 Y.2 Z.2⟩ :
-        ClosedSubspaces B S hS Y.1) (op V) =
+theorem definingIdealAt_preimage (f : Y ⟶ X) (Z : ClosedSubspaces B S hS X.obj)
+    (V : SmallEtale B S hS Y.obj) :
+    definingIdealAt B S hS Y (⟨Z.val.preimage f.hom,
+        isClosedSubspace_preimage B S hS f.hom Z.val X.property Y.property Z.property⟩ :
+        ClosedSubspaces B S hS Y.obj) (op V) =
       RingHom.ker (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
-        (Z.2.2.rep.snd (V.1.hom ≫ f.hom))).op).hom := by
+        (Z.property.2.rep.snd (V.obj.hom ≫ f.hom))).op).hom := by
   rw [definingIdealAt_eq_ker]
   exact ker_eq_of_range_eq B S hS _ _ (range_snd_preimage_eq B S hS f Z V)
 
 /-- **The ideal sheaf of an inverse image, on a chart of the source.** On an étale scheme chart
 `V` of `Y` the ideal sheaf of the canonical base change of `f⁻¹(Z)` is the ideal sheaf of the
 canonical base change of `Z` along the composite `V ⟶ Y ⟶ X`. -/
-theorem schemeKer_snd_preimage (f : Y ⟶ X) (Z : ClosedSubspaces B S hS X.1)
-    (V : SmallEtale B S hS Y.1) :
+theorem schemeKer_snd_preimage (f : Y ⟶ X) (Z : ClosedSubspaces B S hS X.obj)
+    (V : SmallEtale B S hS Y.obj) :
     ((BigFppfOver.toScheme B S hS).map
-        ((⟨Z.1.preimage f.hom,
-        isClosedSubspace_preimage B S hS f.hom Z.1 X.2 Y.2 Z.2⟩ :
-        ClosedSubspaces B S hS Y.1).2.2.rep.snd V.1.hom)).ker =
-      ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd (V.1.hom ≫ f.hom))).ker :=
+        ((⟨Z.val.preimage f.hom,
+        isClosedSubspace_preimage B S hS f.hom Z.val X.property Y.property Z.property⟩ :
+        ClosedSubspaces B S hS Y.obj).property.2.rep.snd V.obj.hom)).ker =
+      ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd (V.obj.hom ≫ f.hom))).ker :=
   schemeKer_eq_of_range_eq B S hS _ _ (range_snd_preimage_eq B S hS f Z V)
 
 /-! ### The defining ideal of an inverse image on an affine chart -/
@@ -214,16 +214,16 @@ theorem schemeKer_snd_preimage (f : Y ⟶ X) (Z : ClosedSubspaces B S hS X.1)
 /-- **The base change of a closed subspace along a composite.** The ideal sheaf of the
 canonical base change of `Z` along `yoneda.map r ≫ p` is the inverse image, along `r`, of the
 ideal sheaf of its canonical base change along `p`. -/
-theorem schemeKer_snd_comp (Z : ClosedSubspaces B S hS X.1)
-    {A A' : BigFppfOver B S hS} (p : yoneda.obj A ⟶ X.1) (r : A' ⟶ A) :
-    ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd (yoneda.map r ≫ p))).ker =
-      (((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd p)).ker).comap
+theorem schemeKer_snd_comp (Z : ClosedSubspaces B S hS X.obj)
+    {A A' : BigFppfOver B S hS} (p : yoneda.obj A ⟶ X.obj) (r : A' ⟶ A) :
+    ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd (yoneda.map r ≫ p))).ker =
+      (((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd p)).ker).comap
         ((BigFppfOver.toScheme B S hS).map r) := by
-  obtain ⟨l, hsq⟩ := exists_isPullback_snd_comp B S hS Z.2.2.rep p r _ rfl
+  obtain ⟨l, hsq⟩ := exists_isPullback_snd_comp B S hS Z.property.2.rep p r _ rfl
   have : _root_.AlgebraicGeometry.IsClosedImmersion
-      ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd p)) := Z.2.2.property_snd p
+      ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd p)) := Z.property.2.property_snd p
   rw [← Scheme.IdealSheafData.ker_fst_of_isClosedImmersion
-      ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd p))
+      ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd p))
       ((BigFppfOver.toScheme B S hS).map r),
     ← Scheme.Hom.ker_comp_of_isIso hsq.flip.isoPullback.hom,
     hsq.flip.isoPullback_hom_fst]
@@ -239,28 +239,28 @@ This is the whole content of the inverse image of a closed subspace read on char
 closed subscheme `Z ×_X V` of `V` is the base change of the closed subscheme `Z ×_X U` of `U`,
 and the ideal of a base change is the extension of the ideal. -/
 @[ega "IV 11.3.4" "more general"]
-theorem definingIdealAt_preimage_eq_map (f : Y ⟶ X) (Z : ClosedSubspaces B S hS X.1)
-    (U : SmallEtale B S hS X.1) (V : SmallEtale B S hS Y.1) (p : V.1.left ⟶ U.1.left)
-    (hp : yoneda.map p ≫ U.1.hom = V.1.hom ≫ f.hom)
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj U.1.left)]
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj V.1.left)] :
-    definingIdealAt B S hS Y (⟨Z.1.preimage f.hom,
-        isClosedSubspace_preimage B S hS f.hom Z.1 X.2 Y.2 Z.2⟩ :
-        ClosedSubspaces B S hS Y.1) (op V) =
+theorem definingIdealAt_preimage_eq_map (f : Y ⟶ X) (Z : ClosedSubspaces B S hS X.obj)
+    (U : SmallEtale B S hS X.obj) (V : SmallEtale B S hS Y.obj) (p : V.obj.left ⟶ U.obj.left)
+    (hp : yoneda.map p ≫ U.obj.hom = V.obj.hom ≫ f.hom)
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj U.obj.left)]
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj V.obj.left)] :
+    definingIdealAt B S hS Y (⟨Z.val.preimage f.hom,
+        isClosedSubspace_preimage B S hS f.hom Z.val X.property Y.property Z.property⟩ :
+        ClosedSubspaces B S hS Y.obj) (op V) =
       Ideal.map ((BigFppfOver.toScheme B S hS).map p).appTop.hom
         (definingIdealAt B S hS X Z (op U)) := by
   have hker : Scheme.IdealSheafData.ofIdealTop
-      (definingIdealAt B S hS Y (⟨Z.1.preimage f.hom,
-        isClosedSubspace_preimage B S hS f.hom Z.1 X.2 Y.2 Z.2⟩ :
-        ClosedSubspaces B S hS Y.1) (op V)) =
+      (definingIdealAt B S hS Y (⟨Z.val.preimage f.hom,
+        isClosedSubspace_preimage B S hS f.hom Z.val X.property Y.property Z.property⟩ :
+        ClosedSubspaces B S hS Y.obj) (op V)) =
       (Scheme.IdealSheafData.ofIdealTop (definingIdealAt B S hS X Z (op U))).comap
         ((BigFppfOver.toScheme B S hS).map p) := by
     rw [← ker_rep_snd_eq_ofIdealTop_definingIdealAt B S hS Y _ V,
       ← ker_rep_snd_eq_ofIdealTop_definingIdealAt B S hS X Z U,
       schemeKer_snd_preimage B S hS f Z V, ← hp,
-      schemeKer_snd_comp B S hS Z U.1.hom p]
+      schemeKer_snd_comp B S hS Z U.obj.hom p]
   have hsec := congrArg (fun J ↦ Scheme.IdealSheafData.ideal J
-    ⟨⊤, isAffineOpen_top ((BigFppfOver.toScheme B S hS).obj V.1.left)⟩) hker
+    ⟨⊤, isAffineOpen_top ((BigFppfOver.toScheme B S hS).obj V.obj.left)⟩) hker
   -- The canonical form of this fact, `Stacks.Divisors.ideal_ofIdealTop_top`, lives in a module
   -- which imports this one, so the one proof that needs it reproves it locally.
   have key : ∀ {W : Scheme.{u}} (hW : IsAffineOpen (⊤ : W.Opens)) (I : Ideal Γ(W, ⊤)),
@@ -270,15 +270,15 @@ theorem definingIdealAt_preimage_eq_map (f : Y ⟶ X) (Z : ClosedSubspaces B S h
       show (homOfLE (le_top (a := (⊤ : W.Opens)))) = 𝟙 _ from rfl]
     simp
   have e1 := key
-    (isAffineOpen_top ((BigFppfOver.toScheme B S hS).obj V.1.left))
-    (definingIdealAt B S hS Y (⟨Z.1.preimage f.hom,
-      isClosedSubspace_preimage B S hS f.hom Z.1 X.2 Y.2 Z.2⟩ :
-      ClosedSubspaces B S hS Y.1) (op V))
+    (isAffineOpen_top ((BigFppfOver.toScheme B S hS).obj V.obj.left))
+    (definingIdealAt B S hS Y (⟨Z.val.preimage f.hom,
+      isClosedSubspace_preimage B S hS f.hom Z.val X.property Y.property Z.property⟩ :
+      ClosedSubspaces B S hS Y.obj) (op V))
   have e2 := key
-    (isAffineOpen_top ((BigFppfOver.toScheme B S hS).obj U.1.left))
+    (isAffineOpen_top ((BigFppfOver.toScheme B S hS).obj U.obj.left))
     (definingIdealAt B S hS X Z (op U))
   have e3 := Stacks.IdealSheaf.ideal_comap_top_of_isAffine
-    (Scheme.IdealSheafData.ofIdealTop (X := (BigFppfOver.toScheme B S hS).obj U.1.left)
+    (Scheme.IdealSheafData.ofIdealTop (X := (BigFppfOver.toScheme B S hS).obj U.obj.left)
       (definingIdealAt B S hS X Z (op U)))
     ((BigFppfOver.toScheme B S hS).map p)
   exact e1.symm.trans (hsec.trans (e3.trans
@@ -299,14 +299,14 @@ private abbrev siteRestrict {A A' : BigFppfOver B S hS} (r : A' ⟶ A) :
 /-- **An affine étale chart around a point of a chart.** Every point of the scheme underlying
 an étale chart lies in an affine open of it, and that affine open is again an étale chart. -/
 theorem exists_affine_chart_at (T : SmallEtale B S hS F)
-    (w : (BigFppfOver.toScheme B S hS).obj T.1.left) :
+    (w : (BigFppfOver.toScheme B S hS).obj T.obj.left) :
     ∃ (T₀ : SmallEtale B S hS F) (ι : T₀ ⟶ T),
-      IsAffine ((BigFppfOver.toScheme B S hS).obj T₀.1.left) ∧
-      ∃ w₀ : (BigFppfOver.toScheme B S hS).obj T₀.1.left,
+      IsAffine ((BigFppfOver.toScheme B S hS).obj T₀.obj.left) ∧
+      ∃ w₀ : (BigFppfOver.toScheme B S hS).obj T₀.obj.left,
         ((BigFppfOver.toScheme B S hS).map
           ((SmallEtale.toOver B S hS F).map ι)) w₀ = w := by
   obtain ⟨_, ⟨O, hO, rfl⟩, hwO, -⟩ :=
-    ((BigFppfOver.toScheme B S hS).obj T.1.left).isBasis_affineOpens.exists_subset_of_mem_open
+    ((BigFppfOver.toScheme B S hS).obj T.obj.left).isBasis_affineOpens.exists_subset_of_mem_open
       (show w ∈ (⊤ : Set _) from trivial) isOpen_univ
   refine ⟨openChart B S hS F T O, openChartInclusion B S hS F T O, hO, ⟨w, hwO⟩, ?_⟩
   rw [toScheme_map_toOver_map_openChartInclusion]
@@ -316,8 +316,8 @@ theorem exists_affine_chart_at (T : SmallEtale B S hS F)
 space. -/
 abbrev etaleChartRestrict {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     {U V : SmallEtale B S hS F} (m : V ⟶ U) :
-    Γ((BigFppfOver.toScheme B S hS).obj U.1.left, ⊤) →+*
-      Γ((BigFppfOver.toScheme B S hS).obj V.1.left, ⊤) :=
+    Γ((BigFppfOver.toScheme B S hS).obj U.obj.left, ⊤) →+*
+      Γ((BigFppfOver.toScheme B S hS).obj V.obj.left, ⊤) :=
   ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS F).map m)).appTop.hom
 
 /-- `AlgebraicGeometry.Space.etaleChartRestrict` is pullback along the underlying morphism of
@@ -336,7 +336,7 @@ private theorem siteRestrict_comp {A A' A'' : BigFppfOver B S hS} (r : A' ⟶ A)
 
 /-- Pullback along a morphism of charts after pullback along a morphism of the site. -/
 private theorem etaleChartRestrict_siteRestrict_comp {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    {U V : SmallEtale B S hS F} (m : V ⟶ U) {A : BigFppfOver B S hS} (r : U.1.left ⟶ A)
+    {U V : SmallEtale B S hS F} (m : V ⟶ U) {A : BigFppfOver B S hS} (r : U.obj.left ⟶ A)
     (x : Γ((BigFppfOver.toScheme B S hS).obj A, ⊤)) :
     etaleChartRestrict B S hS m (siteRestrict B S hS r x) =
       siteRestrict B S hS ((SmallEtale.toOver B S hS F).map m ≫ r) x :=
@@ -345,7 +345,7 @@ private theorem etaleChartRestrict_siteRestrict_comp {F : (BigFppfOver B S hS)�
 /-- Pullback of regular functions along a composite of morphisms of étale charts. -/
 private theorem etaleChartRestrict_comp {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     {U V W : SmallEtale B S hS F} (m : V ⟶ U) (m' : W ⟶ V)
-    (x : Γ((BigFppfOver.toScheme B S hS).obj U.1.left, ⊤)) :
+    (x : Γ((BigFppfOver.toScheme B S hS).obj U.obj.left, ⊤)) :
     etaleChartRestrict B S hS m' (etaleChartRestrict B S hS m x) =
       etaleChartRestrict B S hS (m' ≫ m) x := by
   rw [etaleChartRestrict_eq_siteRestrict, etaleChartRestrict_eq_siteRestrict,
@@ -354,9 +354,9 @@ private theorem etaleChartRestrict_comp {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type
 /-- **A covering sieve of the small étale site is jointly surjective on scheme points.** -/
 theorem exists_mem_sieve_scheme_point (U : SmallEtale B S hS F) {R : Sieve U}
     (hR : R ∈ SmallEtale.topology B S hS F U)
-    (z : (BigFppfOver.toScheme B S hS).obj U.1.left) :
+    (z : (BigFppfOver.toScheme B S hS).obj U.obj.left) :
     ∃ (V : SmallEtale B S hS F) (g : V ⟶ U), R.arrows g ∧
-      ∃ z' : (BigFppfOver.toScheme B S hS).obj V.1.left,
+      ∃ z' : (BigFppfOver.toScheme B S hS).obj V.obj.left,
         ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS F).map g)) z' = z := by
   obtain ⟨x, hx⟩ := surjective_pointsToScheme B S hS ((SmallEtale.toOver B S hS F).obj U) z
   obtain ⟨V, g, hg, y, hy⟩ := SmallEtale.exists_mem_arrows_pointsMap_eq B S hS F hR x
@@ -387,52 +387,52 @@ private theorem sum_mul_eq_map_sum {R₀ R₁ : Type*} [CommRing R₀] [CommRing
 
 section Sections
 
-variable (X' : AlgebraicSpaces B S hS) (W : ClosedSubspaces B S hS X'.1)
+variable (X' : AlgebraicSpaces B S hS) (W : ClosedSubspaces B S hS X'.obj)
 
 /-- The sections of the defining ideal sheaf of a closed subspace `W ⊆ X'` over an étale chart
 `V` of `X'`. -/
-private abbrev idealSections (V : SmallEtale B S hS X'.1) :=
+private abbrev idealSections (V : SmallEtale B S hS X'.obj) :=
   ToType (((definingIdealSheaf B S hS X' W).toSheafOfModules).val.obj (op V))
 
 /-- **The regular function underlying a section of the defining ideal sheaf.** This is the
 identification of the sections of the structure sheaf of `X'` over an étale chart with the
 global functions of the chart scheme; it is stated once here, so that the proofs below never
 ask the elaborator to rediscover it. -/
-private def sectionFun {V : SmallEtale B S hS X'.1} (t : idealSections B S hS X' W V) :
-    Γ((BigFppfOver.toScheme B S hS).obj V.1.left, ⊤) :=
-  t.1
+private def sectionFun {V : SmallEtale B S hS X'.obj} (t : idealSections B S hS X' W V) :
+    Γ((BigFppfOver.toScheme B S hS).obj V.obj.left, ⊤) :=
+  t.val
 
 /-- The regular function underlying a section of the defining ideal sheaf lies in the defining
 ideal at that chart. -/
-private theorem sectionFun_mem {V : SmallEtale B S hS X'.1}
+private theorem sectionFun_mem {V : SmallEtale B S hS X'.obj}
     (t : idealSections B S hS X' W V) :
     sectionFun B S hS X' W t ∈ definingIdealAt B S hS X' W (op V) :=
-  t.2
+  t.property
 
 /-- A regular function lying in the defining ideal at a chart, as a section of the defining
 ideal sheaf there. -/
-private def sectionOfMem {V : SmallEtale B S hS X'.1}
-    (x : Γ((BigFppfOver.toScheme B S hS).obj V.1.left, ⊤))
+private def sectionOfMem {V : SmallEtale B S hS X'.obj}
+    (x : Γ((BigFppfOver.toScheme B S hS).obj V.obj.left, ⊤))
     (hx : x ∈ definingIdealAt B S hS X' W (op V)) :
     idealSections B S hS X' W V :=
   ⟨x, hx⟩
 
 /-- The regular function underlying `AlgebraicGeometry.Space.sectionOfMem` is the given one. -/
-private theorem sectionFun_sectionOfMem {V : SmallEtale B S hS X'.1}
-    (x : Γ((BigFppfOver.toScheme B S hS).obj V.1.left, ⊤))
+private theorem sectionFun_sectionOfMem {V : SmallEtale B S hS X'.obj}
+    (x : Γ((BigFppfOver.toScheme B S hS).obj V.obj.left, ⊤))
     (hx : x ∈ definingIdealAt B S hS X' W (op V)) :
     sectionFun B S hS X' W (sectionOfMem B S hS X' W x hx) = x :=
   rfl
 
 /-- A section of the defining ideal sheaf is determined by its underlying regular function. -/
-private theorem sectionFun_injective {V : SmallEtale B S hS X'.1}
+private theorem sectionFun_injective {V : SmallEtale B S hS X'.obj}
     {t t' : idealSections B S hS X' W V}
     (h : sectionFun B S hS X' W t = sectionFun B S hS X' W t') : t = t' :=
   Subtype.ext h
 
 /-- Restriction of a section of the defining ideal sheaf along a morphism of charts is pullback
 of its underlying regular function. -/
-private theorem sectionFun_restrict {V V' : SmallEtale B S hS X'.1} (g : V' ⟶ V)
+private theorem sectionFun_restrict {V V' : SmallEtale B S hS X'.obj} (g : V' ⟶ V)
     (t : idealSections B S hS X' W V) :
     sectionFun B S hS X' W
         (((definingIdealSheaf B S hS X' W).toSheafOfModules.val.restrictₛₗ g.op) t) =
@@ -441,14 +441,14 @@ private theorem sectionFun_restrict {V V' : SmallEtale B S hS X'.1} (g : V' ⟶ 
 
 /-- A global regular function on a chart scheme, as a section of the structure sheaf of `X'`
 over that chart. -/
-private def structureSection {V : SmallEtale B S hS X'.1}
-    (c : Γ((BigFppfOver.toScheme B S hS).obj V.1.left, ⊤)) :
+private def structureSection {V : SmallEtale B S hS X'.obj}
+    (c : Γ((BigFppfOver.toScheme B S hS).obj V.obj.left, ⊤)) :
     ToType ((structureRingSheaf B S hS X').obj.obj (op V)) :=
   c
 
 /-- The regular function underlying a multiple of a section of the defining ideal sheaf. -/
-private theorem sectionFun_smul {V : SmallEtale B S hS X'.1}
-    (c : Γ((BigFppfOver.toScheme B S hS).obj V.1.left, ⊤))
+private theorem sectionFun_smul {V : SmallEtale B S hS X'.obj}
+    (c : Γ((BigFppfOver.toScheme B S hS).obj V.obj.left, ⊤))
     (t : idealSections B S hS X' W V) :
     sectionFun B S hS X' W (structureSection B S hS X' c • t) =
       c * sectionFun B S hS X' W t :=
@@ -457,8 +457,8 @@ private theorem sectionFun_smul {V : SmallEtale B S hS X'.1}
 /-- **Pullback of regular functions preserves the defining ideal.** This is
 `AlgebraicGeometry.Space.definingIdealAt_map` with the restriction maps of the structure sheaf
 identified with pullback of global functions along the morphism of chart schemes. -/
-private theorem etaleChartRestrict_mem_definingIdealAt {U V : SmallEtale B S hS X'.1} (m : V ⟶ U)
-    (x : Γ((BigFppfOver.toScheme B S hS).obj U.1.left, ⊤))
+private theorem etaleChartRestrict_mem_definingIdealAt {U V : SmallEtale B S hS X'.obj} (m : V ⟶ U)
+    (x : Γ((BigFppfOver.toScheme B S hS).obj U.obj.left, ⊤))
     (hx : x ∈ definingIdealAt B S hS X' W (op U)) :
     etaleChartRestrict B S hS m x ∈ definingIdealAt B S hS X' W (op V) :=
   definingIdealAt_map B S hS X' W m.op x hx
@@ -468,10 +468,10 @@ chart `V` of `X'` lying over a chart `T` by `h`, a regular function `b` on `T` a
 `t` of the defining ideal sheaf over `V`, this is the sieve of morphisms `g` of charts to `V`
 on which the pullback of `t` is a multiple of the pullback of `b`.  It is downward closed
 because pullback of regular functions is multiplicative. -/
-private def multipleSieve {T V : SmallEtale B S hS X'.1} (h : V ⟶ T)
-    (b : Γ((BigFppfOver.toScheme B S hS).obj T.1.left, ⊤))
+private def multipleSieve {T V : SmallEtale B S hS X'.obj} (h : V ⟶ T)
+    (b : Γ((BigFppfOver.toScheme B S hS).obj T.obj.left, ⊤))
     (t : idealSections B S hS X' W V) : Sieve V where
-  arrows := fun T₂ g => ∃ c : Γ((BigFppfOver.toScheme B S hS).obj T₂.1.left, ⊤),
+  arrows := fun T₂ g => ∃ c : Γ((BigFppfOver.toScheme B S hS).obj T₂.obj.left, ⊤),
     c * etaleChartRestrict B S hS (g ≫ h) b = etaleChartRestrict B S hS g (sectionFun B S hS X' W t)
   downward_closed := by
     rintro T₂ T₃ g ⟨c, hc⟩ k
@@ -487,11 +487,11 @@ private def multipleSieve {T V : SmallEtale B S hS X'.1} (h : V ⟶ T)
     exact map_mul_eq_of_mul_eq (etaleChartRestrict B S hS k) hc
 
 /-- Membership in `AlgebraicGeometry.Space.multipleSieve`, unfolded. -/
-private theorem multipleSieve_arrows {T V T₂ : SmallEtale B S hS X'.1} (h : V ⟶ T)
-    (b : Γ((BigFppfOver.toScheme B S hS).obj T.1.left, ⊤))
+private theorem multipleSieve_arrows {T V T₂ : SmallEtale B S hS X'.obj} (h : V ⟶ T)
+    (b : Γ((BigFppfOver.toScheme B S hS).obj T.obj.left, ⊤))
     (t : idealSections B S hS X' W V) (g : T₂ ⟶ V) :
     (multipleSieve B S hS X' W h b t).arrows g ↔
-      ∃ c : Γ((BigFppfOver.toScheme B S hS).obj T₂.1.left, ⊤),
+      ∃ c : Γ((BigFppfOver.toScheme B S hS).obj T₂.obj.left, ⊤),
         c * etaleChartRestrict B S hS (g ≫ h) b =
           etaleChartRestrict B S hS g (sectionFun B S hS X' W t) :=
   Iff.rfl
@@ -506,7 +506,7 @@ private theorem exists_sum_of_mem_ideal_map {R₀ R₁ : Type*} [Semiring R₀] 
   have hspan : x ∈ Ideal.span (φ '' (I : Set R₀)) := hx
   rw [Submodule.mem_span_set'] at hspan
   obtain ⟨n, c, gg, hsum⟩ := hspan
-  choose k hkI hkv using fun l => (gg l).2
+  choose k hkI hkv using fun l => (gg l).property
   refine ⟨n, c, k, hkI, ?_⟩
   rw [← hsum]
   exact Finset.sum_congr rfl fun l _ => by rw [hkv l, smul_eq_mul]
@@ -526,34 +526,34 @@ private theorem map_mem_span_singleton {R₀ R₁ : Type*} [CommRing R₀] [Comm
 a morphism of étale charts of `X`.  The fibre product `T ×_{U₀} U'` is again an étale chart of
 `Y`, lies over `U'`, and carries any pair of compatible points. -/
 theorem exists_chart_pullback (f : Y ⟶ X)
-    (T : SmallEtale B S hS Y.1) {U₀ U' : SmallEtale B S hS X.1}
-    (p : T.1.left ⟶ U₀.1.left) (hp : yoneda.map p ≫ U₀.1.hom = T.1.hom ≫ f.hom)
+    (T : SmallEtale B S hS Y.obj) {U₀ U' : SmallEtale B S hS X.obj}
+    (p : T.obj.left ⟶ U₀.obj.left) (hp : yoneda.map p ≫ U₀.obj.hom = T.obj.hom ≫ f.hom)
     (m : U' ⟶ U₀)
-    (w : (BigFppfOver.toScheme B S hS).obj T.1.left)
-    (y : (BigFppfOver.toScheme B S hS).obj U'.1.left)
+    (w : (BigFppfOver.toScheme B S hS).obj T.obj.left)
+    (y : (BigFppfOver.toScheme B S hS).obj U'.obj.left)
     (hwy : ((BigFppfOver.toScheme B S hS).map p) w =
-      ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.1).map m)) y) :
-    ∃ (T' : SmallEtale B S hS Y.1) (π : T' ⟶ T) (p' : T'.1.left ⟶ U'.1.left),
-      yoneda.map p' ≫ U'.1.hom = T'.1.hom ≫ f.hom ∧
-      p' ≫ (SmallEtale.toOver B S hS X.1).map m =
-        (SmallEtale.toOver B S hS Y.1).map π ≫ p ∧
-      ∃ w' : (BigFppfOver.toScheme B S hS).obj T'.1.left,
+      ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.obj).map m)) y) :
+    ∃ (T' : SmallEtale B S hS Y.obj) (π : T' ⟶ T) (p' : T'.obj.left ⟶ U'.obj.left),
+      yoneda.map p' ≫ U'.obj.hom = T'.obj.hom ≫ f.hom ∧
+      p' ≫ (SmallEtale.toOver B S hS X.obj).map m =
+        (SmallEtale.toOver B S hS Y.obj).map π ≫ p ∧
+      ∃ w' : (BigFppfOver.toScheme B S hS).obj T'.obj.left,
         ((BigFppfOver.toScheme B S hS).map
-            ((SmallEtale.toOver B S hS Y.1).map π)) w' = w ∧
+            ((SmallEtale.toOver B S hS Y.obj).map π)) w' = w ∧
           ((BigFppfOver.toScheme B S hS).map p') w' = y := by
-  set m' := (SmallEtale.toOver B S hS X.1).map m with hm'
+  set m' := (SmallEtale.toOver B S hS X.obj).map m with hm'
   have hsq : CategoryTheory.IsPullback (Limits.pullback.fst p m') (Limits.pullback.snd p m')
       p m' := CategoryTheory.IsPullback.of_hasPullback p m'
   have hsch := (BigFppfOver.toScheme B S hS).map_isPullback hsq
   have hetm : Etale ((BigFppfOver.toScheme B S hS).map m') :=
-    etale_toScheme_toOver_map B S hS X.1 m
+    etale_toScheme_toOver_map B S hS X.obj m
   have hetfst : Etale ((BigFppfOver.toScheme B S hS).map (Limits.pullback.fst p m')) :=
     MorphismProperty.IsStableUnderBaseChange.of_isPullback hsch.flip hetm
   have hcond : Limits.pullback.fst p m' ≫ p = Limits.pullback.snd p m' ≫ m' :=
     Limits.pullback.condition
-  have hmw : yoneda.map m' ≫ U₀.1.hom = U'.1.hom := CategoryTheory.CostructuredArrow.w _
-  refine ⟨⟨CostructuredArrow.mk (yoneda.map (Limits.pullback.fst p m') ≫ T.1.hom),
-      etale_comp_of_scheme B S hS _ T.1.hom hetfst T.property⟩,
+  have hmw : yoneda.map m' ≫ U₀.obj.hom = U'.obj.hom := CategoryTheory.CostructuredArrow.w _
+  refine ⟨⟨CostructuredArrow.mk (yoneda.map (Limits.pullback.fst p m') ≫ T.obj.hom),
+      etale_comp_of_scheme B S hS _ T.obj.hom hetfst T.property⟩,
     ObjectProperty.homMk (CostructuredArrow.homMk (Limits.pullback.fst p m') rfl),
     Limits.pullback.snd p m', ?_, hcond.symm, ?_⟩
   · rw [← hmw, ← Category.assoc, ← Functor.map_comp, ← hcond, Functor.map_comp,
@@ -564,11 +564,11 @@ theorem exists_chart_pullback (f : Y ⟶ X)
       (g := (BigFppfOver.toScheme B S hS).map m') w y hwy
     refine ⟨hsch.isoPullback.inv z, ?_, ?_⟩
     · rw [← Scheme.Hom.comp_apply]
-      rw [show (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS Y.1).map
+      rw [show (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS Y.obj).map
         (ObjectProperty.homMk (CostructuredArrow.homMk (Limits.pullback.fst p m') rfl) :
-          (⟨CostructuredArrow.mk (yoneda.map (Limits.pullback.fst p m') ≫ T.1.hom),
-            etale_comp_of_scheme B S hS _ T.1.hom hetfst T.property⟩ :
-            SmallEtale B S hS Y.1) ⟶ T)) =
+          (⟨CostructuredArrow.mk (yoneda.map (Limits.pullback.fst p m') ≫ T.obj.hom),
+            etale_comp_of_scheme B S hS _ T.obj.hom hetfst T.property⟩ :
+            SmallEtale B S hS Y.obj) ⟶ T)) =
           (BigFppfOver.toScheme B S hS).map (Limits.pullback.fst p m') from rfl,
         hsch.isoPullback_inv_fst, hz1]
     · rw [← Scheme.Hom.comp_apply, hsch.isoPullback_inv_snd, hz2]
@@ -576,27 +576,28 @@ theorem exists_chart_pullback (f : Y ⟶ X)
 /-- **Base change of a chart of `X` to a chart of `Y`.** For a chart `U₀` of `X` and a chart
 `V` of `Y`, the fibre product `V ×_X U₀` is a chart of `Y` lying over `U₀`; when `U₀` is a
 surjective chart of `X` the projection to `V` is surjective, so every point of `V` lifts. -/
-theorem exists_chart_over (f : Y ⟶ X) (V : SmallEtale B S hS Y.1)
-    (U₀ : SmallEtale B S hS X.1)
+theorem exists_chart_over (f : Y ⟶ X) (V : SmallEtale B S hS Y.obj)
+    (U₀ : SmallEtale B S hS X.obj)
     (hU₀S : (MorphismProperty.inverseImage (@Surjective)
-      (BigFppfOver.toScheme B S hS)).presheaf U₀.1.hom)
-    (z : (BigFppfOver.toScheme B S hS).obj V.1.left) :
-    ∃ (V₁ : SmallEtale B S hS Y.1) (π : V₁ ⟶ V) (q : V₁.1.left ⟶ U₀.1.left),
-      yoneda.map q ≫ U₀.1.hom = V₁.1.hom ≫ f.hom ∧
-      ∃ z₁ : (BigFppfOver.toScheme B S hS).obj V₁.1.left,
+      (BigFppfOver.toScheme B S hS)).presheaf U₀.obj.hom)
+    (z : (BigFppfOver.toScheme B S hS).obj V.obj.left) :
+    ∃ (V₁ : SmallEtale B S hS Y.obj) (π : V₁ ⟶ V) (q : V₁.obj.left ⟶ U₀.obj.left),
+      yoneda.map q ≫ U₀.obj.hom = V₁.obj.hom ≫ f.hom ∧
+      ∃ z₁ : (BigFppfOver.toScheme B S hS).obj V₁.obj.left,
         ((BigFppfOver.toScheme B S hS).map
-          ((SmallEtale.toOver B S hS Y.1).map π)) z₁ = z := by
+          ((SmallEtale.toOver B S hS Y.obj).map π)) z₁ = z := by
   have hetsn : Etale ((BigFppfOver.toScheme B S hS).map
-      (U₀.2.rep.snd (V.1.hom ≫ f.hom))) := U₀.2.property_snd (V.1.hom ≫ f.hom)
+      (U₀.property.rep.snd (V.obj.hom ≫ f.hom))) := U₀.property.property_snd (V.obj.hom ≫ f.hom)
   have hsurjsn : Surjective ((BigFppfOver.toScheme B S hS).map
-      (U₀.2.rep.snd (V.1.hom ≫ f.hom))) := hU₀S.property_snd (V.1.hom ≫ f.hom)
+      (U₀.property.rep.snd (V.obj.hom ≫ f.hom))) := hU₀S.property_snd (V.obj.hom ≫ f.hom)
   obtain ⟨z₁, hz₁⟩ := hsurjsn.surj z
-  refine ⟨⟨CostructuredArrow.mk (yoneda.map (U₀.2.rep.snd (V.1.hom ≫ f.hom)) ≫ V.1.hom),
-      etale_comp_of_scheme B S hS _ V.1.hom hetsn V.property⟩,
+  refine ⟨⟨CostructuredArrow.mk (yoneda.map (U₀.property.rep.snd (V.obj.hom ≫ f.hom)) ≫ V.obj.hom),
+      etale_comp_of_scheme B S hS _ V.obj.hom hetsn V.property⟩,
     ObjectProperty.homMk (CostructuredArrow.homMk
-      (U₀.2.rep.snd (V.1.hom ≫ f.hom)) rfl),
-    U₀.2.rep.fst' (V.1.hom ≫ f.hom), ?_, z₁, hz₁⟩
-  rw [U₀.2.rep.map_fst' (V.1.hom ≫ f.hom), U₀.2.rep.w (V.1.hom ≫ f.hom), ← Category.assoc]
+      (U₀.property.rep.snd (V.obj.hom ≫ f.hom)) rfl),
+    U₀.property.rep.fst' (V.obj.hom ≫ f.hom), ?_, z₁, hz₁⟩
+  rw [U₀.property.rep.map_fst' (V.obj.hom ≫ f.hom), U₀.property.rep.w (V.obj.hom ≫ f.hom),
+      ← Category.assoc]
   rfl
 
 /-! ### Local generation of the defining ideal by one section -/
@@ -604,31 +605,31 @@ theorem exists_chart_over (f : Y ⟶ X) (V : SmallEtale B S hS Y.1)
 /-- **Generation of the defining ideal by one section, pointwise.** On every étale chart over
 `U`, every section of the defining ideal of `Z` becomes a multiple of the restriction of `a`
 on some further chart, through which a prescribed point of the first chart lifts. -/
-private def PointwiseGeneratedBy (Z : ClosedSubspaces B S hS X.1)
-    (U : SmallEtale B S hS X.1)
-    (a : Γ((BigFppfOver.toScheme B S hS).obj U.1.left, ⊤)) : Prop :=
-  ∀ (V : SmallEtale B S hS X.1) (m : V ⟶ U)
-      (k : Γ((BigFppfOver.toScheme B S hS).obj V.1.left, ⊤)),
+private def PointwiseGeneratedBy (Z : ClosedSubspaces B S hS X.obj)
+    (U : SmallEtale B S hS X.obj)
+    (a : Γ((BigFppfOver.toScheme B S hS).obj U.obj.left, ⊤)) : Prop :=
+  ∀ (V : SmallEtale B S hS X.obj) (m : V ⟶ U)
+      (k : Γ((BigFppfOver.toScheme B S hS).obj V.obj.left, ⊤)),
       k ∈ definingIdealAt B S hS X Z (op V) →
-      ∀ y : (BigFppfOver.toScheme B S hS).obj V.1.left,
-        ∃ (W : SmallEtale B S hS X.1) (g : W ⟶ V)
-          (y' : (BigFppfOver.toScheme B S hS).obj W.1.left),
-          ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.1).map g)) y' = y ∧
+      ∀ y : (BigFppfOver.toScheme B S hS).obj V.obj.left,
+        ∃ (W : SmallEtale B S hS X.obj) (g : W ⟶ V)
+          (y' : (BigFppfOver.toScheme B S hS).obj W.obj.left),
+          ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.obj).map g)) y' = y ∧
           etaleChartRestrict B S hS g k ∈ Ideal.span {etaleChartRestrict B S hS (g ≫ m) a}
 
 /-- A finite family of sections of the defining ideal becomes a family of multiples of `a` on
 a single chart, through which a prescribed point lifts. -/
-private theorem exists_chart_forall_mem_span (Z : ClosedSubspaces B S hS X.1)
-    (U : SmallEtale B S hS X.1)
-    (a : Γ((BigFppfOver.toScheme B S hS).obj U.1.left, ⊤))
+private theorem exists_chart_forall_mem_span (Z : ClosedSubspaces B S hS X.obj)
+    (U : SmallEtale B S hS X.obj)
+    (a : Γ((BigFppfOver.toScheme B S hS).obj U.obj.left, ⊤))
     (hgen : PointwiseGeneratedBy B S hS Z U a) (n : ℕ) :
-    ∀ (V : SmallEtale B S hS X.1) (m : V ⟶ U)
-      (k : Fin n → Γ((BigFppfOver.toScheme B S hS).obj V.1.left, ⊤)),
+    ∀ (V : SmallEtale B S hS X.obj) (m : V ⟶ U)
+      (k : Fin n → Γ((BigFppfOver.toScheme B S hS).obj V.obj.left, ⊤)),
       (∀ l, k l ∈ definingIdealAt B S hS X Z (op V)) →
-      ∀ y : (BigFppfOver.toScheme B S hS).obj V.1.left,
-        ∃ (W : SmallEtale B S hS X.1) (g : W ⟶ V)
-          (y' : (BigFppfOver.toScheme B S hS).obj W.1.left),
-          ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.1).map g)) y' = y ∧
+      ∀ y : (BigFppfOver.toScheme B S hS).obj V.obj.left,
+        ∃ (W : SmallEtale B S hS X.obj) (g : W ⟶ V)
+          (y' : (BigFppfOver.toScheme B S hS).obj W.obj.left),
+          ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.obj).map g)) y' = y ∧
           ∀ l, etaleChartRestrict B S hS g (k l) ∈
             Ideal.span {etaleChartRestrict B S hS (g ≫ m) a} := by
   induction n with
@@ -647,7 +648,7 @@ private theorem exists_chart_forall_mem_span (Z : ClosedSubspaces B S hS X.1)
       · refine Fin.cases ?_ ?_
         · have hmem := map_mem_span_singleton
             (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
-              ((SmallEtale.toOver B S hS X.1).map g₂)).op).hom h₁
+              ((SmallEtale.toOver B S hS X.obj).map g₂)).op).hom h₁
           rw [Category.assoc, ← etaleChartRestrict_comp B S hS (g₁ ≫ m) g₂ a,
             ← etaleChartRestrict_comp B S hS g₁ g₂ (k 0)]
           exact hmem
@@ -658,15 +659,15 @@ private theorem exists_chart_forall_mem_span (Z : ClosedSubspaces B S hS X.1)
 /-- **A single generating section generates pointwise.** A one-element family of sections of
 the defining ideal which generates it locally on the charts over `U` generates it in the
 pointwise sense, because a covering sieve is jointly surjective on the scheme points. -/
-private theorem pointwiseGeneratedBy_of_generatesLocally (Z : ClosedSubspaces B S hS X.1)
-    (U : SmallEtale B S hS X.1) {I : Type u} [Fintype I] [Unique I]
+private theorem pointwiseGeneratedBy_of_generatesLocally (Z : ClosedSubspaces B S hS X.obj)
+    (U : SmallEtale B S hS X.obj) {I : Type u} [Fintype I] [Unique I]
     (s : I → ToType (((definingIdealSheaf B S hS X Z).toSheafOfModules).val.obj (op U)))
-    (hGL : Stacks.SheafOfModules.GeneratesLocally (SmallEtale.topology B S hS X.1)
+    (hGL : Stacks.SheafOfModules.GeneratesLocally (SmallEtale.topology B S hS X.obj)
       ((definingIdealSheaf B S hS X Z).toSheafOfModules).val s) :
     PointwiseGeneratedBy B S hS Z U (s default).val := by
   intro V m k hk y
   obtain ⟨R, hR, hmem⟩ := hGL V m ⟨k, hk⟩
-  obtain ⟨W, g, hg, y', hy'⟩ := exists_mem_sieve_scheme_point B S hS X.1 V hR y
+  obtain ⟨W, g, hg, y', hy'⟩ := exists_mem_sieve_scheme_point B S hS X.obj V hR y
   obtain ⟨c, hc⟩ := hmem W g hg
   rw [Fintype.sum_unique] at hc
   exact ⟨W, g, y', hy', Ideal.mem_span_singleton'.mpr
@@ -675,11 +676,11 @@ private theorem pointwiseGeneratedBy_of_generatesLocally (Z : ClosedSubspaces B 
 /-- **Generating sections give the pointwise form of generation.** A family of generating
 sections of the defining ideal on a chart, indexed by a singleton, is a single section of the
 defining ideal generating it pointwise. -/
-private theorem exists_pointwiseGeneratedBy (Z : ClosedSubspaces B S hS X.1)
-    (U : SmallEtale B S hS X.1)
+private theorem exists_pointwiseGeneratedBy (Z : ClosedSubspaces B S hS X.obj)
+    (U : SmallEtale B S hS X.obj)
     (σ : (((definingIdealSheaf B S hS X Z).toSheafOfModules).over U).GeneratingSections)
     (e : σ.I ≃ Fin 1) :
-    ∃ a : Γ((BigFppfOver.toScheme B S hS).obj U.1.left, ⊤),
+    ∃ a : Γ((BigFppfOver.toScheme B S hS).obj U.obj.left, ⊤),
       a ∈ definingIdealAt B S hS X Z (op U) ∧ PointwiseGeneratedBy B S hS Z U a := by
   let _ : Unique σ.I := Equiv.unique e
   let _ : Fintype σ.I := Fintype.ofEquiv _ e.symm
@@ -720,14 +721,14 @@ defining ideal becomes a multiple of the pullback of `a` on a chart through whic
 point lifts, so `k` is not invertible at that point unless `a` is.  Only the zero loci agree:
 the two ideals need not, since generation holds after an étale covering. -/
 private theorem zeroLocus_definingIdealAt_eq_zeroLocus_singleton
-    (Z : ClosedSubspaces B S hS X.1) (U : SmallEtale B S hS X.1)
-    (a : Γ((BigFppfOver.toScheme B S hS).obj U.1.left, ⊤))
+    (Z : ClosedSubspaces B S hS X.obj) (U : SmallEtale B S hS X.obj)
+    (a : Γ((BigFppfOver.toScheme B S hS).obj U.obj.left, ⊤))
     (ha : a ∈ definingIdealAt B S hS X Z (op U))
     (hgen : PointwiseGeneratedBy B S hS Z U a) :
-    ((BigFppfOver.toScheme B S hS).obj U.1.left).zeroLocus
-        {k : Γ((BigFppfOver.toScheme B S hS).obj U.1.left, ⊤) |
+    ((BigFppfOver.toScheme B S hS).obj U.obj.left).zeroLocus
+        {k : Γ((BigFppfOver.toScheme B S hS).obj U.obj.left, ⊤) |
           k ∈ definingIdealAt B S hS X Z (op U)} =
-      ((BigFppfOver.toScheme B S hS).obj U.1.left).zeroLocus {a} := by
+      ((BigFppfOver.toScheme B S hS).obj U.obj.left).zeroLocus {a} := by
   refine Set.Subset.antisymm
     (Scheme.zeroLocus_mono _ (Set.singleton_subset_iff.mpr ha)) fun x hx => ?_
   rw [Scheme.mem_zeroLocus_iff] at hx ⊢
@@ -736,33 +737,34 @@ private theorem zeroLocus_definingIdealAt_eq_zeroLocus_singleton
   obtain ⟨c, hc⟩ := Ideal.mem_span_singleton'.mp hspan
   rw [Category.comp_id] at hc
   obtain ⟨c', he⟩ : ∃ c' : Γ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS X.1).obj W), ⊤),
+      ((SmallEtale.toOver B S hS X.obj).obj W), ⊤),
       ((BigFppfOver.toScheme B S hS).map
-          ((SmallEtale.toOver B S hS X.1).map g)).appTop.hom k =
+          ((SmallEtale.toOver B S hS X.obj).map g)).appTop.hom k =
         c' * ((BigFppfOver.toScheme B S hS).map
-          ((SmallEtale.toOver B S hS X.1).map g)).appTop.hom a := ⟨c, hc.symm⟩
+          ((SmallEtale.toOver B S hS X.obj).map g)).appTop.hom a := ⟨c, hc.symm⟩
   exact hx a rfl (mem_basicOpen_of_appTop_eq_mul _ he hx' hxk)
 
 /-- **An affine chart over a chart of `X` on which the defining ideal is pointwise generated.**
 For a locally principal `Z`, every point of a chart `U` lifts to an affine chart `W` over `U`
 carrying a section `a` of the defining ideal which generates it pointwise. -/
 private theorem exists_affine_chart_pointwiseGeneratedBy
-    {X : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
-    (hZ : IsLocallyPrincipal B S hS X Z) (U : SmallEtale B S hS X.1)
-    (x : (BigFppfOver.toScheme B S hS).obj U.1.left) :
-    ∃ (W : SmallEtale B S hS X.1) (g : W ⟶ U),
-      IsAffine ((BigFppfOver.toScheme B S hS).obj W.1.left) ∧
-      (∃ x' : (BigFppfOver.toScheme B S hS).obj W.1.left,
+    {X : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
+    (hZ : IsLocallyPrincipal B S hS X Z) (U : SmallEtale B S hS X.obj)
+    (x : (BigFppfOver.toScheme B S hS).obj U.obj.left) :
+    ∃ (W : SmallEtale B S hS X.obj) (g : W ⟶ U),
+      IsAffine ((BigFppfOver.toScheme B S hS).obj W.obj.left) ∧
+      (∃ x' : (BigFppfOver.toScheme B S hS).obj W.obj.left,
         ((BigFppfOver.toScheme B S hS).map
-          ((SmallEtale.toOver B S hS X.1).map g)) x' = x) ∧
-      ∃ a : Γ((BigFppfOver.toScheme B S hS).obj W.1.left, ⊤),
+          ((SmallEtale.toOver B S hS X.obj).map g)) x' = x) ∧
+      ∃ a : Γ((BigFppfOver.toScheme B S hS).obj W.obj.left, ⊤),
         a ∈ definingIdealAt B S hS X Z (op W) ∧ PointwiseGeneratedBy B S hS Z W a := by
   obtain ⟨SU, hSU⟩ := hZ U
-  obtain ⟨U', m, hm, y', hy'⟩ := exists_mem_sieve_scheme_point B S hS X.1 U SU.2 x
+  obtain ⟨U', m, hm, y', hy'⟩ := exists_mem_sieve_scheme_point B S hS X.obj U SU.property x
   obtain ⟨σ, ⟨e⟩⟩ := hSU U' m hm
-  obtain ⟨U'', ι', hU''aff, y'', hy''⟩ := exists_affine_chart_at B S hS X.1 U' y'
+  obtain ⟨U'', ι', hU''aff, y'', hy''⟩ := exists_affine_chart_at B S hS X.obj U' y'
   obtain ⟨a, ha, hgen⟩ := exists_pointwiseGeneratedBy B S hS Z U''
-    (Stacks.SheafOfModules.generatingSectionsOverMap _ ι' σ) e
+    (Stacks.SheafOfModules.generatingSectionsOverMap
+      (definingIdealSheaf B S hS X Z).toSheafOfModules ι' σ) e
   refine ⟨U'', ι' ≫ m, hU''aff, ⟨y'', ?_⟩, a, ha, hgen⟩
   rw [Functor.map_comp, Functor.map_comp, Scheme.Hom.comp_apply, hy'', hy']
 
@@ -776,19 +778,19 @@ which need not be affine, so the generator is transported to an affine open of a
 that covering by `AlgebraicGeometry.Space.exists_affine_chart_at`; the point is carried along
 because a covering sieve of the small étale site is jointly surjective on scheme points. -/
 theorem exists_affine_chart_zeroLocus_definingIdealAt_eq
-    (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.1)
-    (hZ : IsLocallyPrincipal B S hS X Z) (U : SmallEtale B S hS X.1)
-    (x : (BigFppfOver.toScheme B S hS).obj U.1.left) :
-    ∃ (W : SmallEtale B S hS X.1) (g : W ⟶ U),
-      IsAffine ((BigFppfOver.toScheme B S hS).obj W.1.left) ∧
-      (∃ x' : (BigFppfOver.toScheme B S hS).obj W.1.left,
+    (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.obj)
+    (hZ : IsLocallyPrincipal B S hS X Z) (U : SmallEtale B S hS X.obj)
+    (x : (BigFppfOver.toScheme B S hS).obj U.obj.left) :
+    ∃ (W : SmallEtale B S hS X.obj) (g : W ⟶ U),
+      IsAffine ((BigFppfOver.toScheme B S hS).obj W.obj.left) ∧
+      (∃ x' : (BigFppfOver.toScheme B S hS).obj W.obj.left,
         ((BigFppfOver.toScheme B S hS).map
-          ((SmallEtale.toOver B S hS X.1).map g)) x' = x) ∧
-      ∃ a : Γ((BigFppfOver.toScheme B S hS).obj W.1.left, ⊤),
-        ((BigFppfOver.toScheme B S hS).obj W.1.left).zeroLocus
-            {k : Γ((BigFppfOver.toScheme B S hS).obj W.1.left, ⊤) |
+          ((SmallEtale.toOver B S hS X.obj).map g)) x' = x) ∧
+      ∃ a : Γ((BigFppfOver.toScheme B S hS).obj W.obj.left, ⊤),
+        ((BigFppfOver.toScheme B S hS).obj W.obj.left).zeroLocus
+            {k : Γ((BigFppfOver.toScheme B S hS).obj W.obj.left, ⊤) |
               k ∈ definingIdealAt B S hS X Z (op W)} =
-          ((BigFppfOver.toScheme B S hS).obj W.1.left).zeroLocus {a} := by
+          ((BigFppfOver.toScheme B S hS).obj W.obj.left).zeroLocus {a} := by
   obtain ⟨W, g, hW, hx, a, ha, hgen⟩ :=
     exists_affine_chart_pointwiseGeneratedBy B S hS Z hZ U x
   exact ⟨W, g, hW, hx, a,
@@ -808,28 +810,28 @@ pullback of `a`.
 This is the algebra of the inverse image on charts, separated from the chart constructions of
 `AlgebraicGeometry.Space.exists_chart_mul_eq`. -/
 private theorem sum_mul_pullback_eq (X₁ Y₁ : AlgebraicSpaces B S hS)
-    (W : ClosedSubspaces B S hS Y₁.1)
-    {T V T₀ T' : SmallEtale B S hS Y₁.1} {U W' : SmallEtale B S hS X₁.1}
+    (W : ClosedSubspaces B S hS Y₁.obj)
+    {T V T₀ T' : SmallEtale B S hS Y₁.obj} {U W' : SmallEtale B S hS X₁.obj}
     (h : V ⟶ T) (ι : T₀ ⟶ V) (π : T' ⟶ T₀) (g' : W' ⟶ U)
-    (p : T.1.left ⟶ U.1.left) (p' : T'.1.left ⟶ W'.1.left)
-    (q : T₀.1.left ⟶ U.1.left)
-    (hq : q = (SmallEtale.toOver B S hS Y₁.1).map (ι ≫ h) ≫ p)
-    (a : Γ((BigFppfOver.toScheme B S hS).obj U.1.left, ⊤))
+    (p : T.obj.left ⟶ U.obj.left) (p' : T'.obj.left ⟶ W'.obj.left)
+    (q : T₀.obj.left ⟶ U.obj.left)
+    (hq : q = (SmallEtale.toOver B S hS Y₁.obj).map (ι ≫ h) ≫ p)
+    (a : Γ((BigFppfOver.toScheme B S hS).obj U.obj.left, ⊤))
     (t : idealSections B S hS Y₁ W V) {n : ℕ}
-    (cc : Fin n → Γ((BigFppfOver.toScheme B S hS).obj T₀.1.left, ⊤))
-    (k : Fin n → Γ((BigFppfOver.toScheme B S hS).obj U.1.left, ⊤))
-    (d : Fin n → Γ((BigFppfOver.toScheme B S hS).obj W'.1.left, ⊤))
+    (cc : Fin n → Γ((BigFppfOver.toScheme B S hS).obj T₀.obj.left, ⊤))
+    (k : Fin n → Γ((BigFppfOver.toScheme B S hS).obj U.obj.left, ⊤))
+    (d : Fin n → Γ((BigFppfOver.toScheme B S hS).obj W'.obj.left, ⊤))
     (hsum : ∑ l, cc l * siteRestrict B S hS q (k l) =
       etaleChartRestrict B S hS ι (sectionFun B S hS Y₁ W t))
-    (hcompat : p' ≫ (SmallEtale.toOver B S hS X₁.1).map g' =
-      (SmallEtale.toOver B S hS Y₁.1).map π ≫ q)
+    (hcompat : p' ≫ (SmallEtale.toOver B S hS X₁.obj).map g' =
+      (SmallEtale.toOver B S hS Y₁.obj).map π ≫ q)
     (hd : ∀ l, d l * etaleChartRestrict B S hS g' a = etaleChartRestrict B S hS g' (k l)) :
     (∑ l, etaleChartRestrict B S hS π (cc l) * siteRestrict B S hS p' (d l)) *
         etaleChartRestrict B S hS ((π ≫ ι) ≫ h) (siteRestrict B S hS p a) =
       etaleChartRestrict B S hS (π ≫ ι) (sectionFun B S hS Y₁ W t) := by
-  have hmor1 : (SmallEtale.toOver B S hS Y₁.1).map ((π ≫ ι) ≫ h) ≫ p =
-      (SmallEtale.toOver B S hS Y₁.1).map π ≫ q := by
-    rw [hq, ← Category.assoc ((SmallEtale.toOver B S hS Y₁.1).map π), ← Functor.map_comp,
+  have hmor1 : (SmallEtale.toOver B S hS Y₁.obj).map ((π ≫ ι) ≫ h) ≫ p =
+      (SmallEtale.toOver B S hS Y₁.obj).map π ≫ q := by
+    rw [hq, ← Category.assoc ((SmallEtale.toOver B S hS Y₁.obj).map π), ← Functor.map_comp,
       Category.assoc π ι h]
   have e1 : etaleChartRestrict B S hS ((π ≫ ι) ≫ h) (siteRestrict B S hS p a) =
       etaleChartRestrict B S hS π (siteRestrict B S hS q a) := by
@@ -847,41 +849,41 @@ private theorem sum_mul_pullback_eq (X₁ Y₁ : AlgebraicSpaces B S hS)
 
 /-- A morphism of charts of `Y` precomposed with a morphism `p` of the site lying over `f`
 again lies over `f`. -/
-private theorem yoneda_map_comp_hom_eq (f : Y ⟶ X) {T T' : SmallEtale B S hS Y.1}
-    {U : SmallEtale B S hS X.1} (g : T' ⟶ T) (p : T.1.left ⟶ U.1.left)
-    (hp : yoneda.map p ≫ U.1.hom = T.1.hom ≫ f.hom) :
-    yoneda.map ((SmallEtale.toOver B S hS Y.1).map g ≫ p) ≫ U.1.hom = T'.1.hom ≫ f.hom := by
+private theorem yoneda_map_comp_hom_eq (f : Y ⟶ X) {T T' : SmallEtale B S hS Y.obj}
+    {U : SmallEtale B S hS X.obj} (g : T' ⟶ T) (p : T.obj.left ⟶ U.obj.left)
+    (hp : yoneda.map p ≫ U.obj.hom = T.obj.hom ≫ f.hom) :
+    yoneda.map ((SmallEtale.toOver B S hS Y.obj).map g ≫ p) ≫ U.obj.hom = T'.obj.hom ≫ f.hom := by
   rw [Functor.map_comp, Category.assoc, hp, ← Category.assoc]
   exact congrArg (fun φ => φ ≫ f.hom) (CostructuredArrow.w g.hom)
 
 /-- **Every point of a chart of `Y` has a chart over it on which a given section of the
 inverse-image ideal is a multiple of the pullback of `a`.** -/
 private theorem exists_chart_mul_eq
-    (f : Y ⟶ X) (Z : ClosedSubspaces B S hS X.1) (W : ClosedSubspaces B S hS Y.1)
-    (U : SmallEtale B S hS X.1)
-    (hformula : ∀ (T₀ : SmallEtale B S hS Y.1) (q : T₀.1.left ⟶ U.1.left),
-      yoneda.map q ≫ U.1.hom = T₀.1.hom ≫ f.hom →
-      IsAffine ((BigFppfOver.toScheme B S hS).obj T₀.1.left) →
+    (f : Y ⟶ X) (Z : ClosedSubspaces B S hS X.obj) (W : ClosedSubspaces B S hS Y.obj)
+    (U : SmallEtale B S hS X.obj)
+    (hformula : ∀ (T₀ : SmallEtale B S hS Y.obj) (q : T₀.obj.left ⟶ U.obj.left),
+      yoneda.map q ≫ U.obj.hom = T₀.obj.hom ≫ f.hom →
+      IsAffine ((BigFppfOver.toScheme B S hS).obj T₀.obj.left) →
       definingIdealAt B S hS Y W (op T₀) =
         Ideal.map (siteRestrict B S hS q) (definingIdealAt B S hS X Z (op U)))
-    (T : SmallEtale B S hS Y.1) (p : T.1.left ⟶ U.1.left)
-    (hp : yoneda.map p ≫ U.1.hom = T.1.hom ≫ f.hom)
-    (a : Γ((BigFppfOver.toScheme B S hS).obj U.1.left, ⊤))
+    (T : SmallEtale B S hS Y.obj) (p : T.obj.left ⟶ U.obj.left)
+    (hp : yoneda.map p ≫ U.obj.hom = T.obj.hom ≫ f.hom)
+    (a : Γ((BigFppfOver.toScheme B S hS).obj U.obj.left, ⊤))
     (hgen : PointwiseGeneratedBy B S hS Z U a)
-    (V : SmallEtale B S hS Y.1) (h : V ⟶ T)
+    (V : SmallEtale B S hS Y.obj) (h : V ⟶ T)
     (t : idealSections B S hS Y W V)
-    (z : (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj V)) :
-    ∃ (T' : SmallEtale B S hS Y.1) (g : T' ⟶ V)
-      (c : Γ((BigFppfOver.toScheme B S hS).obj T'.1.left, ⊤)),
+    (z : (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj V)) :
+    ∃ (T' : SmallEtale B S hS Y.obj) (g : T' ⟶ V)
+      (c : Γ((BigFppfOver.toScheme B S hS).obj T'.obj.left, ⊤)),
       c * etaleChartRestrict B S hS (g ≫ h) (siteRestrict B S hS p a) =
         etaleChartRestrict B S hS g (sectionFun B S hS Y W t) ∧
       ∃ w' : (BigFppfOver.toScheme B S hS).obj
-          ((SmallEtale.toOver B S hS Y.1).obj T'),
-        ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS Y.1).map g)) w' = z := by
-  obtain ⟨T₀, ι, hT₀aff, z₀, hz₀⟩ := exists_affine_chart_at B S hS Y.1 V z
-  obtain ⟨q, hq⟩ : ∃ q : T₀.1.left ⟶ U.1.left,
-      q = (SmallEtale.toOver B S hS Y.1).map (ι ≫ h) ≫ p := ⟨_, rfl⟩
-  have hp₀ : yoneda.map q ≫ U.1.hom = T₀.1.hom ≫ f.hom := by
+          ((SmallEtale.toOver B S hS Y.obj).obj T'),
+        ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS Y.obj).map g)) w' = z := by
+  obtain ⟨T₀, ι, hT₀aff, z₀, hz₀⟩ := exists_affine_chart_at B S hS Y.obj V z
+  obtain ⟨q, hq⟩ : ∃ q : T₀.obj.left ⟶ U.obj.left,
+      q = (SmallEtale.toOver B S hS Y.obj).map (ι ≫ h) ≫ p := ⟨_, rfl⟩
+  have hp₀ : yoneda.map q ≫ U.obj.hom = T₀.obj.hom ≫ f.hom := by
     rw [hq]
     exact yoneda_map_comp_hom_eq B S hS f (ι ≫ h) p hp
   have ht₀ : etaleChartRestrict B S hS ι (sectionFun B S hS Y W t) ∈
@@ -889,8 +891,8 @@ private theorem exists_chart_mul_eq
     etaleChartRestrict_mem_definingIdealAt B S hS Y W ι _ (sectionFun_mem B S hS Y W t)
   rw [hformula T₀ q hp₀ hT₀aff] at ht₀
   obtain ⟨n, cc, k, hkI, hsum⟩ := exists_sum_of_mem_ideal_map
-    (R₀ := Γ((BigFppfOver.toScheme B S hS).obj U.1.left, ⊤))
-    (R₁ := Γ((BigFppfOver.toScheme B S hS).obj T₀.1.left, ⊤))
+    (R₀ := Γ((BigFppfOver.toScheme B S hS).obj U.obj.left, ⊤))
+    (R₁ := Γ((BigFppfOver.toScheme B S hS).obj T₀.obj.left, ⊤))
     (siteRestrict B S hS q) (definingIdealAt B S hS X Z (op U)) ht₀
   obtain ⟨W', g', y', hy', hspan⟩ := exists_chart_forall_mem_span B S hS Z U a hgen n
     U (𝟙 U) k hkI (((BigFppfOver.toScheme B S hS).map q) z₀)
@@ -909,24 +911,24 @@ hypothesis `hformula` is the chart computation
 `AlgebraicGeometry.Space.definingIdealAt_preimage_eq_map`; this lemma is the sheaf-theoretic
 half, and holds for any closed subspace satisfying that formula. -/
 private theorem generatesLocally_of_definingIdealAt_eq_map
-    (f : Y ⟶ X) (Z : ClosedSubspaces B S hS X.1) (W : ClosedSubspaces B S hS Y.1)
-    (U : SmallEtale B S hS X.1)
-    (hformula : ∀ (T₀ : SmallEtale B S hS Y.1) (q : T₀.1.left ⟶ U.1.left),
-      yoneda.map q ≫ U.1.hom = T₀.1.hom ≫ f.hom →
-      IsAffine ((BigFppfOver.toScheme B S hS).obj T₀.1.left) →
+    (f : Y ⟶ X) (Z : ClosedSubspaces B S hS X.obj) (W : ClosedSubspaces B S hS Y.obj)
+    (U : SmallEtale B S hS X.obj)
+    (hformula : ∀ (T₀ : SmallEtale B S hS Y.obj) (q : T₀.obj.left ⟶ U.obj.left),
+      yoneda.map q ≫ U.obj.hom = T₀.obj.hom ≫ f.hom →
+      IsAffine ((BigFppfOver.toScheme B S hS).obj T₀.obj.left) →
       definingIdealAt B S hS Y W (op T₀) =
         Ideal.map (siteRestrict B S hS q) (definingIdealAt B S hS X Z (op U)))
-    (T : SmallEtale B S hS Y.1) (p : T.1.left ⟶ U.1.left)
-    (hp : yoneda.map p ≫ U.1.hom = T.1.hom ≫ f.hom)
-    (a : Γ((BigFppfOver.toScheme B S hS).obj U.1.left, ⊤))
+    (T : SmallEtale B S hS Y.obj) (p : T.obj.left ⟶ U.obj.left)
+    (hp : yoneda.map p ≫ U.obj.hom = T.obj.hom ≫ f.hom)
+    (a : Γ((BigFppfOver.toScheme B S hS).obj U.obj.left, ⊤))
     (haT : siteRestrict B S hS p a ∈ definingIdealAt B S hS Y W (op T))
     (hgen : PointwiseGeneratedBy B S hS Z U a) :
-    Stacks.SheafOfModules.GeneratesLocally (SmallEtale.topology B S hS Y.1)
+    Stacks.SheafOfModules.GeneratesLocally (SmallEtale.topology B S hS Y.obj)
       ((definingIdealSheaf B S hS Y W).toSheafOfModules).val
       (fun _ : Fin 1 => sectionOfMem B S hS Y W (siteRestrict B S hS p a) haT) := by
   intro V h t
   refine ⟨multipleSieve B S hS Y W h (siteRestrict B S hS p a) t, ?_, ?_⟩
-  · refine smallEtale_sieve_of_pointwise_covering B S hS Y.1 V _ ?_
+  · refine smallEtale_sieve_of_pointwise_covering B S hS Y.obj V _ ?_
     intro z
     obtain ⟨T', g, c, hc, w', hw'⟩ :=
       exists_chart_mul_eq B S hS f Z W U hformula T p hp a hgen V h t z
@@ -944,17 +946,17 @@ affine étale chart of `X` on which the defining ideal of `Z` is generated by a 
 over `f`.  Then the defining ideal of a closed subspace `W` of `Y` satisfying the chart
 formula is generated on `T` by the pullback of `a`. -/
 private theorem exists_generatingSections_of_formula (f : Y ⟶ X)
-    (Z : ClosedSubspaces B S hS X.1) (W : ClosedSubspaces B S hS Y.1)
-    (U : SmallEtale B S hS X.1)
-    (hformula : ∀ (T₀ : SmallEtale B S hS Y.1) (q : T₀.1.left ⟶ U.1.left),
-      yoneda.map q ≫ U.1.hom = T₀.1.hom ≫ f.hom →
-      IsAffine ((BigFppfOver.toScheme B S hS).obj T₀.1.left) →
+    (Z : ClosedSubspaces B S hS X.obj) (W : ClosedSubspaces B S hS Y.obj)
+    (U : SmallEtale B S hS X.obj)
+    (hformula : ∀ (T₀ : SmallEtale B S hS Y.obj) (q : T₀.obj.left ⟶ U.obj.left),
+      yoneda.map q ≫ U.obj.hom = T₀.obj.hom ≫ f.hom →
+      IsAffine ((BigFppfOver.toScheme B S hS).obj T₀.obj.left) →
       definingIdealAt B S hS Y W (op T₀) =
         Ideal.map (siteRestrict B S hS q) (definingIdealAt B S hS X Z (op U)))
-    (T : SmallEtale B S hS Y.1) (p : T.1.left ⟶ U.1.left)
-    (hp : yoneda.map p ≫ U.1.hom = T.1.hom ≫ f.hom)
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj T.1.left)]
-    (a : Γ((BigFppfOver.toScheme B S hS).obj U.1.left, ⊤))
+    (T : SmallEtale B S hS Y.obj) (p : T.obj.left ⟶ U.obj.left)
+    (hp : yoneda.map p ≫ U.obj.hom = T.obj.hom ≫ f.hom)
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj T.obj.left)]
+    (a : Γ((BigFppfOver.toScheme B S hS).obj U.obj.left, ⊤))
     (ha : a ∈ definingIdealAt B S hS X Z (op U))
     (hgen : PointwiseGeneratedBy B S hS Z U a) :
     ∃ σ : ((definingIdealSheaf B S hS Y W).toSheafOfModules.over T).GeneratingSections,
@@ -978,17 +980,17 @@ is then inherited chart by chart: every point of a chart of `Y` has such a pair 
 it with the defining ideal of `Z` on `U` generated by a single section, and the pullback of that
 section generates the defining ideal of `f⁻¹(Z)` on `T`. -/
 @[stacks 083X]
-theorem isLocallyPrincipal_preimage (f : Y ⟶ X) (Z : ClosedSubspaces B S hS X.1)
+theorem isLocallyPrincipal_preimage (f : Y ⟶ X) (Z : ClosedSubspaces B S hS X.obj)
     (hZ : IsLocallyPrincipal B S hS X Z) :
-    IsLocallyPrincipal B S hS Y ⟨Z.1.preimage f.hom,
-      isClosedSubspace_preimage B S hS f.hom Z.1 X.2 Y.2 Z.2⟩ := by
-  set W : ClosedSubspaces B S hS Y.1 := ⟨Z.1.preimage f.hom,
-    isClosedSubspace_preimage B S hS f.hom Z.1 X.2 Y.2 Z.2⟩
-  have hformula : ∀ (U : SmallEtale B S hS X.1)
-      (_ : IsAffine ((BigFppfOver.toScheme B S hS).obj U.1.left))
-      (T₀ : SmallEtale B S hS Y.1) (q : T₀.1.left ⟶ U.1.left),
-      yoneda.map q ≫ U.1.hom = T₀.1.hom ≫ f.hom →
-      IsAffine ((BigFppfOver.toScheme B S hS).obj T₀.1.left) →
+    IsLocallyPrincipal B S hS Y ⟨Z.val.preimage f.hom,
+      isClosedSubspace_preimage B S hS f.hom Z.val X.property Y.property Z.property⟩ := by
+  set W : ClosedSubspaces B S hS Y.obj := ⟨Z.val.preimage f.hom,
+    isClosedSubspace_preimage B S hS f.hom Z.val X.property Y.property Z.property⟩
+  have hformula : ∀ (U : SmallEtale B S hS X.obj)
+      (_ : IsAffine ((BigFppfOver.toScheme B S hS).obj U.obj.left))
+      (T₀ : SmallEtale B S hS Y.obj) (q : T₀.obj.left ⟶ U.obj.left),
+      yoneda.map q ≫ U.obj.hom = T₀.obj.hom ≫ f.hom →
+      IsAffine ((BigFppfOver.toScheme B S hS).obj T₀.obj.left) →
       definingIdealAt B S hS Y W (op T₀) =
         Ideal.map (siteRestrict B S hS q) (definingIdealAt B S hS X Z (op U)) := by
     intro U hU T₀ q hq hT₀
@@ -999,10 +1001,11 @@ theorem isLocallyPrincipal_preimage (f : Y ⟶ X) (Z : ClosedSubspaces B S hS X.
   refine ⟨⟨⟨fun T _ => ∃ σ : ((definingIdealSheaf B S hS Y W).toSheafOfModules.over
       T).GeneratingSections, Nonempty (σ.I ≃ Fin 1), ?_⟩, ?_⟩, fun T g hg => hg⟩
   · rintro T T' g ⟨σ, ⟨e⟩⟩ k
-    exact ⟨Stacks.SheafOfModules.generatingSectionsOverMap _ k σ, ⟨e⟩⟩
-  · refine smallEtale_sieve_of_pointwise_covering B S hS Y.1 V _ ?_
+    exact ⟨Stacks.SheafOfModules.generatingSectionsOverMap
+      (definingIdealSheaf B S hS Y W).toSheafOfModules k σ, ⟨e⟩⟩
+  · refine smallEtale_sieve_of_pointwise_covering B S hS Y.obj V _ ?_
     intro z
-    obtain ⟨A₀, g₀, hg₀S, hg₀E⟩ := X.2.exists_atlas
+    obtain ⟨A₀, g₀, hg₀S, hg₀E⟩ := X.property.exists_atlas
     obtain ⟨V₁, π₁, q₁, hq₁, z₁, hz₁⟩ :=
       exists_chart_over B S hS f V ⟨CostructuredArrow.mk g₀, hg₀E⟩ hg₀S z
     obtain ⟨U'', ι, hU''aff, ⟨y'', hy''⟩, a, ha, hgen⟩ :=
@@ -1010,7 +1013,7 @@ theorem isLocallyPrincipal_preimage (f : Y ⟶ X) (Z : ClosedSubspaces B S hS X.
         (((BigFppfOver.toScheme B S hS).map q₁) z₁)
     obtain ⟨T₂, π₂, p₂, hp₂, hcompat₂, w₂, hw₂, -⟩ :=
       exists_chart_pullback B S hS f V₁ q₁ hq₁ ι z₁ y'' hy''.symm
-    obtain ⟨T₃, π₃, hT₃aff, w₃, hw₃⟩ := exists_affine_chart_at B S hS Y.1 T₂ w₂
+    obtain ⟨T₃, π₃, hT₃aff, w₃, hw₃⟩ := exists_affine_chart_at B S hS Y.obj T₂ w₂
     have := hT₃aff
     have hp₃ := yoneda_map_comp_hom_eq B S hS f π₃ p₂ hp₂
     refine ⟨T₃, π₃ ≫ π₂ ≫ π₁, ?_, w₃, ?_⟩

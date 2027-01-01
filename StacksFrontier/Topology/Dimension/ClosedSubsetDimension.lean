@@ -33,7 +33,7 @@ theorem isIrreducible_preimage_subtypeVal {T Z : Set X} (hZ : IsIrreducible Z) (
   rintro U V hU hV ⟨a, haZ, haU⟩ ⟨b, hbZ, hbV⟩
   obtain ⟨U', hU', rfl⟩ := isOpen_induced_iff.1 hU
   obtain ⟨V', hV', rfl⟩ := isOpen_induced_iff.1 hV
-  obtain ⟨c, hcZ, hcU, hcV⟩ := hZ.2 U' V' hU' hV' ⟨a.1, haZ, haU⟩ ⟨b.1, hbZ, hbV⟩
+  obtain ⟨c, hcZ, hcU, hcV⟩ := hZ.2 U' V' hU' hV' ⟨a.val, haZ, haU⟩ ⟨b.val, hbZ, hbV⟩
   exact ⟨⟨c, hZT hcZ⟩, hcZ, hcU, hcV⟩
 
 omit [TopologicalSpace X] in
@@ -58,7 +58,7 @@ theorem topologicalKrullDim_le_of_forall_closure [QuasiSober X] {S : Set X} (hS 
   -- the members of the chain, read as subsets of `X`
   set W : Fin (p.length + 1) → Set X := fun i => Subtype.val '' (p.toFun i : Set S)
   have hWirr : ∀ i, IsIrreducible (W i) := fun i =>
-    (p.toFun i).isIrreducible.image _ continuous_subtype_val.continuousOn
+    (p.toFun i).isIrreducible.image _ continuous_subtypeVal.continuousOn
   have hWcl : ∀ i, IsClosed (W i) := fun i =>
     hS.isClosedEmbedding_subtypeVal.isClosedMap _ (p.toFun i).isClosed
   -- the largest member is the closure of one of its points
@@ -70,7 +70,7 @@ theorem topologicalKrullDim_le_of_forall_closure [QuasiSober X] {S : Set X} (hS 
   -- the chain restricted to that closure
   let F : Fin (p.length + 1) → IrreducibleCloseds (closure ({ξ} : Set X)) := fun i =>
     ⟨Subtype.val ⁻¹' W i, isIrreducible_preimage_subtypeVal (hWirr i) (hWT i),
-      (hWcl i).preimage continuous_subtype_val⟩
+      (hWcl i).preimage continuous_subtypeVal⟩
   have hFmono : StrictMono F := by
     refine Fin.strictMono_iff_lt_succ.2 fun i => ?_
     have hlt := p.step i

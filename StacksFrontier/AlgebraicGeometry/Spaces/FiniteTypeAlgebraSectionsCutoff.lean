@@ -56,7 +56,7 @@ theorem mk_le_max_of_finiteType {R A : Type u} [CommRing R] [CommRing A] (f : R 
 /-- **An algebra sheaf of finite presentation satisfies the size condition of the bounded
 Stacks 081V**: it is of finite type. -/
 theorem AlgebraSheaf.sectionsBelowCutoff_of_isFinitePresentation {X : AlgebraicSpaces B S hS}
-    (A : AlgebraSheaf.{u, u} B S hS X.1 X.2) (hA : A.IsFinitePresentation) :
+    (A : AlgebraSheaf.{u, u} B S hS X.obj X.property) (hA : A.IsFinitePresentation) :
     AlgebraSheaf.SectionsBelowCutoff B S hS A :=
   AlgebraSheaf.sectionsBelowCutoff_of_isFiniteType B S hS A fun U hU =>
     RingHom.FiniteType.of_finitePresentation (hA U hU)

@@ -49,6 +49,9 @@ backtracking.
 * [Stacks Project, Tag 09BB](https://stacks.math.columbia.edu/tag/09BB)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite

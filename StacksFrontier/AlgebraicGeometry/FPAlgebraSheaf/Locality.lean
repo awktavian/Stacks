@@ -102,18 +102,18 @@ ring maps satisfies `RingHom.OfLocalizationSpan`. -/
 theorem finitePresentation_app_of_span (A : AlgebraSheaf X) [A.IsQuasicoherent] {U : X.Opens}
     (hU : IsAffineOpen U) (s : Set Γ(X, U)) (hs : Ideal.span s = ⊤)
     (hfp : ∀ f : s, RingHom.FinitePresentation
-      (A.hom.hom.app (op (X.basicOpen f.1))).hom) :
+      (A.hom.hom.app (op (X.basicOpen f.val))).hom) :
     RingHom.FinitePresentation (A.hom.hom.app (op U)).hom := by
   refine RingHom.OfLocalizationSpan.ofIsLocalization
     RingHom.finitePresentation_isLocal.ofLocalizationSpan
     RingHom.finitePresentation_respectsIso _ s hs fun f ↦ ?_
-  refine ⟨Γ(X, X.basicOpen f.1), AlgebraSheaf.sections A (X.basicOpen f.1), inferInstance,
-    inferInstance, algebraOfLE X (X.basicOpen_le f.1),
-    AlgebraSheaf.algebraRestrict A (X.basicOpen_le f.1), hU.isLocalization_basicOpen f.1,
-    isLocalization_away_sections A hU f.1, (A.hom.hom.app (op (X.basicOpen f.1))).hom, ?_,
+  refine ⟨Γ(X, X.basicOpen f.val), AlgebraSheaf.sections A (X.basicOpen f.val), inferInstance,
+    inferInstance, algebraOfLE X (X.basicOpen_le f.val),
+    AlgebraSheaf.algebraRestrict A (X.basicOpen_le f.val), hU.isLocalization_basicOpen f.val,
+    isLocalization_away_sections A hU f.val, (A.hom.hom.app (op (X.basicOpen f.val))).hom, ?_,
     hfp f⟩
   ext x
-  exact congr($(AlgebraSheaf.presheaf_map_comp_app A (X.basicOpen_le f.1)).hom x)
+  exact congr($(AlgebraSheaf.presheaf_map_comp_app A (X.basicOpen_le f.val)).hom x)
 
 /-- **Finite presentation of a quasi-coherent algebra is local on the base.**  It suffices to
 know finite presentation over the members of a family of affine opens covering `X`: an arbitrary
@@ -130,15 +130,15 @@ theorem isOfFinitePresentation_of_iSup_eq_top (A : X.QuasicoherentAlgebra)
   set s : Set Γ(X, V) := {f | ∃ i, X.basicOpen f ≤ W i} with hsdef
   have hspan : Ideal.span s = ⊤ := by
     rw [← hV.iSup_basicOpen_eq_self_iff]
-    refine le_antisymm (iSup_le fun f ↦ X.basicOpen_le f.1) fun x hx ↦ ?_
+    refine le_antisymm (iSup_le fun f ↦ X.basicOpen_le f.val) fun x hx ↦ ?_
     obtain ⟨i, hxi⟩ : ∃ i, x ∈ W i := by
       have hx' : x ∈ (⨆ i, W i) := hcov ▸ (show x ∈ (⊤ : X.Opens) from trivial)
       exact TopologicalSpace.Opens.mem_iSup.mp hx'
     obtain ⟨f, hfW, hxf⟩ := hV.exists_basicOpen_le (V := W i) ⟨x, hxi⟩ hx
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨f, i, hfW⟩, hxf⟩
   refine finitePresentation_app_of_span A hV s hspan fun f ↦ ?_
-  obtain ⟨i, hfW⟩ := f.2
+  obtain ⟨i, hfW⟩ := f.property
   exact Stacks.QcohAlgebraFPColimit.finitePresentation_app_of_le A
-    (hV.basicOpen f.1) (hW i) hfW (hfp i)
+    (hV.basicOpen f.val) (hW i) hfW (hfp i)
 
 end Stacks.FPAlgebraSheaf

@@ -64,7 +64,8 @@ object `𝒪_{Spec R}[0] = derivedTilde R (R[0])` — and Brown representability
 ## Implementation notes
 
 No `@[stacks]` attribute appears below. Tag 06Z0 is split into thirteen declarations, and a single
-attribute anywhere in this cluster would mark the whole tag as formalized; what is proved here is the
+attribute anywhere in this cluster would mark the whole tag as formalized; what is proved here is
+the
 *adjunction* together with reductions of the equivalence, not the equivalence. The one input still
 missing is recorded under "What is not done" below. No attribute for Tag 09IS either: that tag is
 the statement for a quasi-compact, quasi-separated scheme, and only the affine case is reached
@@ -300,10 +301,11 @@ theorem isZero_of_rightOrthogonal_shiftClosure_derivedTildeUnit
 they are transported from `D(R)` along the equivalence of [Stacks, Tag 06Z0]. -/
 theorem hasCoproducts_derivedQuasicoherentSpec :
     HasCoproducts.{u} (DerivedCategoryB.derivedCategoryB (A := (Spec R).Modules)
-      (SheafOfModules.isQuasicoherent (Spec R).ringCatSheaf)).FullSubcategory := fun J =>
-  have := Stacks.SmallDerivedCategory.hasCoproducts_derivedCategory (ModuleCat.{u} R) J
+      (SheafOfModules.isQuasicoherent (Spec R).ringCatSheaf)).FullSubcategory := ⟨fun J =>
+  have := Stacks.SmallDerivedCategory.hasColimitsOfShape_discrete_derivedCategory
+    (ModuleCat.{u} R) J
   Adjunction.hasColimitsOfShape_of_equivalence
-    (derivedTildeQuasicoherentEquivalence R).inverse
+    (derivedTildeQuasicoherentEquivalence R).inverse⟩
 
 /-- **Brown representability over `D_QCoh(𝒪_{Spec R})`, [Stacks, Tag 0A8G].** Granted the
 equivalence of [Stacks, Tag 06Z0], every exact functor out of `D_QCoh(𝒪_{Spec R})` which commutes

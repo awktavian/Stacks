@@ -65,33 +65,33 @@ variable {X : Scheme.{u}} (I : X.IdealSheafData)
 
 /-- The germ of a section pulled back to a chart is the image of its germ downstairs. -/
 theorem germ_blowUpChartMap (U : X.affineOpens) (a : I.ideal U) (x : blowUp I)
-    (hx : x ∈ (blowUpChartOpen I U a).1) (r : Γ(X, U.1)) :
-    (blowUp I).presheaf.germ (blowUpChartOpen I U a).1 x hx ((blowUpChartMap I U a).hom r)
+    (hx : x ∈ (blowUpChartOpen I U a).val) (r : Γ(X, U.val)) :
+    (blowUp I).presheaf.germ (blowUpChartOpen I U a).val x hx ((blowUpChartMap I U a).hom r)
       = ((blowUpToBase I).stalkMap x).hom
-          (X.presheaf.germ U.1 (blowUpToBase I x) (blowUpChartOpen_le I U a hx) r) := by
+          (X.presheaf.germ U.val (blowUpToBase I x) (blowUpChartOpen_le I U a hx) r) := by
   rw [show (blowUpChartMap I U a).hom r
       = ((blowUp I).presheaf.map (homOfLE (blowUpChartOpen_le I U a)).op).hom
-        (((blowUpToBase I).app U.1).hom r) from rfl,
+        (((blowUpToBase I).app U.val).hom r) from rfl,
     TopCat.Presheaf.germ_res_apply _ (homOfLE (blowUpChartOpen_le I U a)) x hx]
-  exact ((blowUpToBase I).germ_stalkMap_apply U.1 x (blowUpChartOpen_le I U a hx) r).symm
+  exact ((blowUpToBase I).germ_stalkMap_apply U.val x (blowUpChartOpen_le I U a hx) r).symm
 
 /-- A point lies on the chart at `a` exactly when it lies in the range of the affine chart. -/
 theorem mem_blowUpChartOpen_iff_mem_range (U : X.affineOpens) (a : I.ideal U) (x : blowUp I) :
-    x ∈ (blowUpChartOpen I U a).1 ↔ x ∈ Set.range (blowUpAffineChart I U a).base := by
-  rw [show (blowUpChartOpen I U a).1 = (blowUpAffineChart I U a).opensRange from
+    x ∈ (blowUpChartOpen I U a).val ↔ x ∈ Set.range (blowUpAffineChart I U a).base := by
+  rw [show (blowUpChartOpen I U a).val = (blowUpAffineChart I U a).opensRange from
     Scheme.Hom.image_top_eq_opensRange _]
   exact Iff.rfl
 
 /-- **A point lies on the chart at `a` exactly when `a` generates the exceptional ideal there.**
 This is [Stacks, Tag 0BFL], read on the affine open underlying the chart. -/
 theorem mem_blowUpChartOpen_iff (U : X.affineOpens) (a : I.ideal U) (x : blowUp I)
-    (hx : blowUpToBase I x ∈ U.1) :
-    x ∈ (blowUpChartOpen I U a).1 ↔
+    (hx : blowUpToBase I x ∈ U.val) :
+    x ∈ (blowUpChartOpen I U a).val ↔
       IdealSheafData.stalk (exceptionalIdeal I) x =
         Ideal.span {((blowUpToBase I).stalkMap x).hom
-          (X.presheaf.germ U.1 (blowUpToBase I x) hx (a : Γ(X, U.1)))} := by
-  let := (reesSituation I).sectionRingGradedRing U.1
-  let := (reesSituation I).sectionRingGradingGradedRing U.1
+                      (X.presheaf.germ U.val (blowUpToBase I x) hx (a : Γ(X, U.val)))} := by
+  let := (reesSituation I).sectionRingGradedRing U.val
+  let := (reesSituation I).sectionRingGradingGradedRing U.val
   rw [← mem_affineBlowupStandardOpen_iff_exceptionalIdeal_stalk_eq_span I U a x hx,
     mem_blowUpChartOpen_iff_mem_range]
   have hid : ∀ z, (affineBlowupStandardOpenIso I U a).hom
@@ -103,8 +103,8 @@ theorem mem_blowUpChartOpen_iff (U : X.affineOpens) (a : I.ideal U) (x : blowUp 
     exact ⟨(affineBlowupStandardOpenIso I U a).hom y, rfl⟩
   · rintro ⟨z, rfl⟩
     refine ⟨(affineBlowupStandardOpenIso I U a).inv z, ?_⟩
-    change ((Proj.basicOpen ((reesSituation I).sectionRingGrading U.1)
-        (reesDegreeOne I U a).1).ι ≫
+    change ((Proj.basicOpen ((reesSituation I).sectionRingGrading U.val)
+        (reesDegreeOne I U a).val).ι ≫
         Stacks.RelativeProj.Situation.relativeProjChart (reesSituation I) U)
       ((affineBlowupStandardOpenIso I U a).hom
         ((affineBlowupStandardOpenIso I U a).inv z)) = _
@@ -113,13 +113,13 @@ theorem mem_blowUpChartOpen_iff (U : X.affineOpens) (a : I.ideal U) (x : blowUp 
 /-- **A basic open on which one denominator divides another, with unit quotient, lies on the
 chart of the second.** -/
 theorem basicOpen_le_blowUpChartOpen (U : X.affineOpens) (a a' : I.ideal U)
-    (h : Γ(blowUp I, (blowUpChartOpen I U a).1))
-    (hh : (blowUpChartMap I U a).hom (a' : Γ(X, U.1))
-      = h * (blowUpChartMap I U a).hom (a : Γ(X, U.1))) :
-    (blowUp I).basicOpen h ≤ (blowUpChartOpen I U a').1 := by
+    (h : Γ(blowUp I, (blowUpChartOpen I U a).val))
+    (hh : (blowUpChartMap I U a).hom (a' : Γ(X, U.val))
+      = h * (blowUpChartMap I U a).hom (a : Γ(X, U.val))) :
+    (blowUp I).basicOpen h ≤ (blowUpChartOpen I U a').val := by
   intro x hx
-  have hxa : x ∈ (blowUpChartOpen I U a).1 := (blowUp I).basicOpen_le h hx
-  have hxU : blowUpToBase I x ∈ U.1 := blowUpChartOpen_le I U a hxa
+  have hxa : x ∈ (blowUpChartOpen I U a).val := (blowUp I).basicOpen_le h hx
+  have hxU : blowUpToBase I x ∈ U.val := blowUpChartOpen_le I U a hxa
   rw [mem_blowUpChartOpen_iff I U a' x hxU, ← germ_blowUpChartMap I U a x hxa, hh, map_mul,
     Ideal.span_singleton_mul_left_unit (((blowUp I).mem_basicOpen h x hxa).mp hx),
     germ_blowUpChartMap I U a x hxa]
@@ -144,8 +144,8 @@ private theorem exists_span_singleton_eq_of_span_finset_eq {R : Type*} [CommRing
         rw [← hu, Ideal.span_singleton_mul_left_unit (IsLocalRing.notMem_maximalIdeal.mp hu')])
     exact hu ▸ Submodule.mul_mem_mul hnu (Ideal.subset_span rfl)
   have hbot : Ideal.span ({g} : Set R) = ⊥ :=
-    Submodule.eq_bot_of_le_smul_of_le_jacobson_bot _ _ ⟨{g}, by simp⟩ (h ▸ hle)
-      (IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top).ge
+    Submodule.eq_bot_of_le_smul_of_le_jacobson _ _ ⟨{g}, by simp⟩ (h ▸ hle)
+      (IsLocalRing.ringJacobson_eq_maximalIdeal R).ge
   obtain ⟨s, hs⟩ := hS
   obtain rfl : s = 0 := by
     have hmem : s ∈ Ideal.span ({g} : Set R) := h ▸ Ideal.subset_span hs
@@ -155,27 +155,27 @@ private theorem exists_span_singleton_eq_of_span_finset_eq {R : Type*} [CommRing
 /-- **The charts attached to a generating family of the centre over an affine open cover the
 part of the blowup lying over that open.** -/
 theorem iSup_blowUpChartOpen (U : X.affineOpens) (A : Finset (I.ideal U)) (hA : A.Nonempty)
-    (hspan : Ideal.span ((fun a : I.ideal U => (a : Γ(X, U.1))) '' (A : Set (I.ideal U)))
+    (hspan : Ideal.span ((fun a : I.ideal U => (a : Γ(X, U.val))) '' (A : Set (I.ideal U)))
       = I.ideal U) :
-    ⨆ a ∈ A, (blowUpChartOpen I U a).1 = blowUpToBase I ⁻¹ᵁ U.1 := by
+    ⨆ a ∈ A, (blowUpChartOpen I U a).val = blowUpToBase I ⁻¹ᵁ U.val := by
   classical
   refine le_antisymm (iSup₂_le fun a _ => blowUpChartOpen_le I U a) fun x hx => ?_
-  have hxU : blowUpToBase I x ∈ U.1 := hx
+  have hxU : blowUpToBase I x ∈ U.val := hx
   obtain ⟨a, ha⟩ := exists_mem_range_blowUpAffineChart_of_mem I U x hx
-  set φ : Γ(X, U.1) → (blowUp I).presheaf.stalk x := fun r =>
-    ((blowUpToBase I).stalkMap x).hom (X.presheaf.germ U.1 (blowUpToBase I x) hxU r)
-  have hstalk : IdealSheafData.stalk (exceptionalIdeal I) x = Ideal.span {φ (a : Γ(X, U.1))} :=
+  set φ : Γ(X, U.val) → (blowUp I).presheaf.stalk x := fun r =>
+    ((blowUpToBase I).stalkMap x).hom (X.presheaf.germ U.val (blowUpToBase I x) hxU r)
+  have hstalk : IdealSheafData.stalk (exceptionalIdeal I) x = Ideal.span {φ (a : Γ(X, U.val))} :=
     (mem_blowUpChartOpen_iff I U a x hxU).mp ((mem_blowUpChartOpen_iff_mem_range I U a x).mpr ha)
   have hstalk2 : IdealSheafData.stalk (exceptionalIdeal I) x
-      = Ideal.span ((A.image fun s : I.ideal U => φ (s : Γ(X, U.1))) : Set _) := by
+      = Ideal.span ((A.image fun s : I.ideal U => φ (s : Γ(X, U.val))) : Set _) := by
     rw [show exceptionalIdeal I = I.comap (blowUpToBase I) from rfl,
       idealStalk_comap_eq_map (blowUpToBase I) I x,
       IdealSheafData.stalk_eq_map_germ I (blowUpToBase I x) U hxU,
-      congrArg (Ideal.map (X.presheaf.germ U.1 (blowUpToBase I x) hxU).hom) hspan.symm,
+      congrArg (Ideal.map (X.presheaf.germ U.val (blowUpToBase I x) hxU).hom) hspan.symm,
       Ideal.map_span, Ideal.map_span, Finset.coe_image, ← Set.image_comp, ← Set.image_comp]
     rfl
   obtain ⟨t, htmem, hts⟩ := exists_span_singleton_eq_of_span_finset_eq
-    (S := A.image fun s : I.ideal U => φ (s : Γ(X, U.1)))
+    (S := A.image fun s : I.ideal U => φ (s : Γ(X, U.val)))
     (hA.image _) (hstalk2 ▸ hstalk)
   obtain ⟨a', ha'A, rfl⟩ := Finset.mem_image.mp htmem
   exact Opens.mem_iSup.mpr ⟨a', Opens.mem_iSup.mpr
@@ -185,15 +185,15 @@ theorem iSup_blowUpChartOpen (U : X.affineOpens) (A : Finset (I.ideal U)) (hA : 
 section of the pushforward of `K`.** -/
 theorem mem_ideal_map_of_forall_chart (hI : I.IsFiniteType) (K : (blowUp I).IdealSheafData)
     (U : X.affineOpens) (A : Finset (I.ideal U))
-    (hcov : ⨆ a ∈ A, (blowUpChartOpen I U a).1 = blowUpToBase I ⁻¹ᵁ U.1)
-    (t : Γ(X, U.1))
+    (hcov : ⨆ a ∈ A, (blowUpChartOpen I U a).val = blowUpToBase I ⁻¹ᵁ U.val)
+    (t : Γ(X, U.val))
     (ht : ∀ a ∈ A, (blowUpChartMap I U a).hom t ∈ K.ideal (blowUpChartOpen I U a)) :
     t ∈ (K.map (blowUpToBase I)).ideal U := by
   have : QuasiCompact (blowUpToBase I) := Stacks.Blowup.quasiCompact_blowUpToBase hI
   rw [show K.map (blowUpToBase I) = (K.subschemeι ≫ blowUpToBase I).ker from rfl,
     Scheme.Hom.ker_apply, RingHom.mem_ker]
-  have hcover : K.subschemeι ⁻¹ᵁ (blowUpToBase I ⁻¹ᵁ U.1) ≤
-      ⨆ a : {x : I.ideal U // x ∈ A}, K.subschemeι ⁻¹ᵁ (blowUpChartOpen I U a.1).1 := by
+  have hcover : K.subschemeι ⁻¹ᵁ (blowUpToBase I ⁻¹ᵁ U.val) ≤
+      ⨆ a : {x : I.ideal U // x ∈ A}, K.subschemeι ⁻¹ᵁ (blowUpChartOpen I U a.val).val := by
     rw [← hcov]
     intro z hz
     obtain ⟨a, ha⟩ := Opens.mem_iSup.mp hz
@@ -201,27 +201,29 @@ theorem mem_ideal_map_of_forall_chart (hI : I.IsFiniteType) (K : (blowUp I).Idea
     exact Opens.mem_iSup.mpr ⟨⟨a, haA⟩, ha'⟩
   have key : ∀ a : {x : I.ideal U // x ∈ A},
       (K.subscheme.presheaf.map (homOfLE ((Opens.map K.subschemeι.base).map
-          (homOfLE (blowUpChartOpen_le I U a.1))).le).op).hom
-        (((K.subschemeι ≫ blowUpToBase I).app U.1).hom t) = 0 := by
+          (homOfLE (blowUpChartOpen_le I U a.val))).le).op).hom
+        (((K.subschemeι ≫ blowUpToBase I).app U.val).hom t) = 0 := by
     intro a
-    have hle : (blowUpChartOpen I U a.1).1 ≤ blowUpToBase I ⁻¹ᵁ U.1 := blowUpChartOpen_le I U a.1
+    have hle : (blowUpChartOpen I U a.val).val ≤ blowUpToBase I ⁻¹ᵁ U.val :=
+        blowUpChartOpen_le I U a.val
     have hres : K.subscheme.presheaf.map
           (homOfLE ((Opens.map K.subschemeι.base).map (homOfLE hle)).le).op
-          (((K.subschemeι ≫ blowUpToBase I).app U.1).hom t)
-        = ((K.subschemeι ≫ blowUpToBase I).appLE U.1
-            (K.subschemeι ⁻¹ᵁ (blowUpChartOpen I U a.1).1) _).hom t := rfl
-    rw [hres, ← Scheme.Hom.appLE_comp_appLE K.subschemeι (blowUpToBase I) U.1
-      (blowUpChartOpen I U a.1).1 (K.subschemeι ⁻¹ᵁ (blowUpChartOpen I U a.1).1) hle le_rfl]
-    change (K.subschemeι.appLE (blowUpChartOpen I U a.1).1
-        (K.subschemeι ⁻¹ᵁ (blowUpChartOpen I U a.1).1) le_rfl).hom
-        ((blowUpChartMap I U a.1).hom t) = 0
-    rw [Scheme.Hom.appLE_eq_app, ← RingHom.mem_ker, K.ker_subschemeι_app (blowUpChartOpen I U a.1)]
-    exact ht a.1 a.2
+          (((K.subschemeι ≫ blowUpToBase I).app U.val).hom t)
+        = ((K.subschemeι ≫ blowUpToBase I).appLE U.val
+            (K.subschemeι ⁻¹ᵁ (blowUpChartOpen I U a.val).val) _).hom t := rfl
+    rw [hres, ← Scheme.Hom.appLE_comp_appLE K.subschemeι (blowUpToBase I) U.val
+      (blowUpChartOpen I U a.val).val (K.subschemeι ⁻¹ᵁ (blowUpChartOpen I U a.val).val) hle le_rfl]
+    change (K.subschemeι.appLE (blowUpChartOpen I U a.val).val
+        (K.subschemeι ⁻¹ᵁ (blowUpChartOpen I U a.val).val) le_rfl).hom
+        ((blowUpChartMap I U a.val).hom t) = 0
+    rw [Scheme.Hom.appLE_eq_app, ← RingHom.mem_ker,
+        K.ker_subschemeι_app (blowUpChartOpen I U a.val)]
+    exact ht a.val a.property
   exact TopCat.Sheaf.eq_of_locally_eq' K.subscheme.sheaf
-    (fun a : {x : I.ideal U // x ∈ A} => K.subschemeι ⁻¹ᵁ (blowUpChartOpen I U a.1).1)
-    (K.subschemeι ⁻¹ᵁ (blowUpToBase I ⁻¹ᵁ U.1))
+    (fun a : {x : I.ideal U // x ∈ A} => K.subschemeι ⁻¹ᵁ (blowUpChartOpen I U a.val).val)
+    (K.subschemeι ⁻¹ᵁ (blowUpToBase I ⁻¹ᵁ U.val))
     (fun a => homOfLE ((Opens.map K.subschemeι.base).map
-      (homOfLE (blowUpChartOpen_le I U a.1))).le) hcover _ 0
+      (homOfLE (blowUpChartOpen_le I U a.val))).le) hcover _ 0
     fun a => (key a).trans (map_zero _).symm
 
 end AlgebraicGeometry

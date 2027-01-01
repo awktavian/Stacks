@@ -17,6 +17,10 @@ every shift. The question is local on the base, and over an affine open it is th
 case.
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
@@ -187,31 +191,31 @@ theorem isIso_derivedBaseChangeMap_of_affine_local
         g.toLRSHom.toShHom (toShHom_comm hsq.w) K) := by
   refine Stacks.Cohomology.isIso_of_isIso_jStar_mapDerivedCategory_map
     (structureSheafRing S'.toRingedSpace)
-    (fun V : S.affineOpens => g ⁻¹ᵁ (V.1 : S.Opens))
+    (fun V : S.affineOpens => g ⁻¹ᵁ (V.val : S.Opens))
     (g.iSup_preimage_eq_top (iSup_affineOpens_eq_top S)) _ fun V => ?_
   refine (NatIso.isIso_map_iff
     (Stacks.Cohomology.DerivedOpenImmersion.derivedPullbackOpenRestrictionIso
-      S'.toRingedSpace (g ⁻¹ᵁ (V.1 : S.Opens))) _).mp ?_
-  have : IsAffine (V.1 : Scheme.{u}) := V.2
-  have hgV : g ∣_ (V.1 : S.Opens) ≫ (V.1 : S.Opens).ι = (g ⁻¹ᵁ (V.1 : S.Opens)).ι ≫ g :=
+      S'.toRingedSpace (g ⁻¹ᵁ (V.val : S.Opens))) _).mp ?_
+  have : IsAffine (V.val : Scheme.{u}) := V.property
+  have hgV : g ∣_ (V.val : S.Opens) ≫ (V.val : S.Opens).ι = (g ⁻¹ᵁ (V.val : S.Opens)).ι ≫ g :=
     morphismRestrict_ι g _
-  have hA := IsPullback.of_hasPullback f' (g ⁻¹ᵁ (V.1 : S.Opens)).ι
-  have hD := IsPullback.of_hasPullback f (V.1 : S.Opens).ι
-  have hw : (pullback.fst f' (g ⁻¹ᵁ (V.1 : S.Opens)).ι ≫ g') ≫ f =
-      (pullback.snd f' (g ⁻¹ᵁ (V.1 : S.Opens)).ι ≫ g ∣_ (V.1 : S.Opens)) ≫
-        (V.1 : S.Opens).ι := by
+  have hA := IsPullback.of_hasPullback f' (g ⁻¹ᵁ (V.val : S.Opens)).ι
+  have hD := IsPullback.of_hasPullback f (V.val : S.Opens).ι
+  have hw : (pullback.fst f' (g ⁻¹ᵁ (V.val : S.Opens)).ι ≫ g') ≫ f =
+      (pullback.snd f' (g ⁻¹ᵁ (V.val : S.Opens)).ι ≫ g ∣_ (V.val : S.Opens)) ≫
+        (V.val : S.Opens).ι := by
     rw [Category.assoc, Category.assoc, hgV, hsq.w, ← Category.assoc, hA.w, Category.assoc]
   have hec := pullback.lift_fst _ _ hw
   have hout := hA.paste_horiz hsq
   rw [← hec, ← hgV] at hout
   have hC := IsPullback.of_right hout (pullback.lift_snd _ _ hw) hD
   exact isIso_derivedPullback_map_derivedBaseChangeMap_of_paste hsq K
-    (g ⁻¹ᵁ (V.1 : S.Opens)).ι (V.1 : S.Opens).ι (pullback.fst f' (g ⁻¹ᵁ (V.1 : S.Opens)).ι)
-    (pullback.snd f' (g ⁻¹ᵁ (V.1 : S.Opens)).ι) hA (pullback.fst f (V.1 : S.Opens).ι)
-    (pullback.snd f (V.1 : S.Opens).ι) hD
-    (pullback.lift (pullback.fst f' (g ⁻¹ᵁ (V.1 : S.Opens)).ι ≫ g')
-      (pullback.snd f' (g ⁻¹ᵁ (V.1 : S.Opens)).ι ≫ g ∣_ (V.1 : S.Opens)) hw)
-    (g ∣_ (V.1 : S.Opens)) hC hec hgV (hK (V.1 : S.Opens).ι _ _ hD _ _ _ hC)
+    (g ⁻¹ᵁ (V.val : S.Opens)).ι (V.val : S.Opens).ι (pullback.fst f' (g ⁻¹ᵁ (V.val : S.Opens)).ι)
+    (pullback.snd f' (g ⁻¹ᵁ (V.val : S.Opens)).ι) hA (pullback.fst f (V.val : S.Opens).ι)
+    (pullback.snd f (V.val : S.Opens).ι) hD
+    (pullback.lift (pullback.fst f' (g ⁻¹ᵁ (V.val : S.Opens)).ι ≫ g')
+      (pullback.snd f' (g ⁻¹ᵁ (V.val : S.Opens)).ι ≫ g ∣_ (V.val : S.Opens)) hw)
+    (g ∣_ (V.val : S.Opens)) hC hec hgV (hK (V.val : S.Opens).ι _ _ hD _ _ _ hC)
 
 /-- **Derived pullback along an open immersion of a shift of a module placed in degree zero** is
 the shift of the pullback of the module placed in degree zero. -/

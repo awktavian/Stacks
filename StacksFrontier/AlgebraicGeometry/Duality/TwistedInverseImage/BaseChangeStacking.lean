@@ -227,6 +227,65 @@ theorem derivedPushforwardSquareIso_vcomp (w : k ≫ f ≫ g = (f' ≫ g') ≫ m
 
 end Stacking
 
+section Lift
+
+/-- The vertical stacking identity read on full subcategories, for arbitrary functors with
+lifts and isomorphisms of lifts whose components are the ambient ones. It is stated for
+arbitrary functors so that the kernel compares the components of the ambient isomorphisms
+argument by argument; at the derived direct images themselves the same check unfolds them
+and runs out of time. -/
+private theorem lift_squareIso_vcomp {C₁ C₂ C₃ C₄ C₅ C₆ : Type*} [Category* C₁]
+    [Category* C₂] [Category* C₃] [Category* C₄] [Category* C₅] [Category* C₆]
+    {P₁ : ObjectProperty C₁}
+    {P₂ : ObjectProperty C₂} {P₃ : ObjectProperty C₃} {P₄ : ObjectProperty C₄}
+    {P₅ : ObjectProperty C₅} {P₆ : ObjectProperty C₆}
+    {Fk : C₁ ⥤ C₂} {Ff : C₂ ⥤ C₃} {Fg : C₃ ⥤ C₄} {Ff' : C₁ ⥤ C₅} {Fl : C₅ ⥤ C₃}
+    {Fg' : C₅ ⥤ C₆} {Fm : C₆ ⥤ C₄} {Ffg : C₂ ⥤ C₄} {Ff'g' : C₁ ⥤ C₆}
+    {hk : ∀ K, P₂ ((P₁.ι ⋙ Fk).obj K)} {hf : ∀ K, P₃ ((P₂.ι ⋙ Ff).obj K)}
+    {hg : ∀ K, P₄ ((P₃.ι ⋙ Fg).obj K)} {hf' : ∀ K, P₅ ((P₁.ι ⋙ Ff').obj K)}
+    {hl : ∀ K, P₃ ((P₅.ι ⋙ Fl).obj K)} {hg' : ∀ K, P₆ ((P₅.ι ⋙ Fg').obj K)}
+    {hm : ∀ K, P₄ ((P₆.ι ⋙ Fm).obj K)} {hfg : ∀ K, P₄ ((P₂.ι ⋙ Ffg).obj K)}
+    {hf'g' : ∀ K, P₆ ((P₁.ι ⋙ Ff'g').obj K)}
+    {cR : Ff ⋙ Fg ≅ Ffg} {cL : Ff' ⋙ Fg' ≅ Ff'g'} {sT : Fk ⋙ Ff ≅ Ff' ⋙ Fl}
+    {sB : Fl ⋙ Fg ≅ Fg' ⋙ Fm} {sO : Fk ⋙ Ffg ≅ Ff'g' ⋙ Fm}
+    (cR' : P₃.lift (P₂.ι ⋙ Ff) hf ⋙ P₄.lift (P₃.ι ⋙ Fg) hg ≅ P₄.lift (P₂.ι ⋙ Ffg) hfg)
+    (cL' : P₅.lift (P₁.ι ⋙ Ff') hf' ⋙ P₆.lift (P₅.ι ⋙ Fg') hg' ≅ P₆.lift (P₁.ι ⋙ Ff'g') hf'g')
+    (sT' : P₂.lift (P₁.ι ⋙ Fk) hk ⋙ P₃.lift (P₂.ι ⋙ Ff) hf ≅
+      P₅.lift (P₁.ι ⋙ Ff') hf' ⋙ P₃.lift (P₅.ι ⋙ Fl) hl)
+    (sB' : P₃.lift (P₅.ι ⋙ Fl) hl ⋙ P₄.lift (P₃.ι ⋙ Fg) hg ≅
+      P₆.lift (P₅.ι ⋙ Fg') hg' ⋙ P₄.lift (P₆.ι ⋙ Fm) hm)
+    (sO' : P₂.lift (P₁.ι ⋙ Fk) hk ⋙ P₄.lift (P₂.ι ⋙ Ffg) hfg ≅
+      P₆.lift (P₁.ι ⋙ Ff'g') hf'g' ⋙ P₄.lift (P₆.ι ⋙ Fm) hm)
+    (hcR : ∀ K, (cR'.inv.app K).hom = cR.inv.app K.obj)
+    (hcL : ∀ K, (cL'.hom.app K).hom = cL.hom.app K.obj)
+    (hsT : ∀ K, (sT'.hom.app K).hom = sT.hom.app K.obj)
+    (hsB : ∀ K, (sB'.hom.app K).hom = sB.hom.app K.obj)
+    (hsO : ∀ K, (sO'.hom.app K).hom = sO.hom.app K.obj)
+    (h : sO = isoWhiskerLeft Fk cR.symm ≪≫ (associator Fk Ff Fg).symm ≪≫
+      isoWhiskerRight sT Fg ≪≫ associator Ff' Fl Fg ≪≫ isoWhiskerLeft Ff' sB ≪≫
+        (associator Ff' Fg' Fm).symm ≪≫ isoWhiskerRight cL Fm) :
+    sO' = isoWhiskerLeft (P₂.lift (P₁.ι ⋙ Fk) hk) cR'.symm ≪≫
+      (associator (P₂.lift (P₁.ι ⋙ Fk) hk) (P₃.lift (P₂.ι ⋙ Ff) hf)
+        (P₄.lift (P₃.ι ⋙ Fg) hg)).symm ≪≫
+      isoWhiskerRight sT' (P₄.lift (P₃.ι ⋙ Fg) hg) ≪≫
+      associator (P₅.lift (P₁.ι ⋙ Ff') hf') (P₃.lift (P₅.ι ⋙ Fl) hl)
+        (P₄.lift (P₃.ι ⋙ Fg) hg) ≪≫
+      isoWhiskerLeft (P₅.lift (P₁.ι ⋙ Ff') hf') sB' ≪≫
+      (associator (P₅.lift (P₁.ι ⋙ Ff') hf') (P₆.lift (P₅.ι ⋙ Fg') hg')
+        (P₄.lift (P₆.ι ⋙ Fm) hm)).symm ≪≫
+      isoWhiskerRight cL' (P₄.lift (P₆.ι ⋙ Fm) hm) := by
+  refine Iso.ext (NatTrans.ext (funext fun K => ObjectProperty.hom_ext _ ?_))
+  have := NatTrans.congr_app (congrArg Iso.hom h) K.obj
+  simp only [Iso.trans_hom, Iso.symm_hom, Functor.isoWhiskerRight_hom,
+    Functor.isoWhiskerLeft_hom, NatTrans.comp_app, Functor.whiskerLeft_app,
+    Functor.whiskerRight_app, Functor.associator_hom_app, Functor.associator_inv_app,
+    Category.id_comp] at this ⊢
+  simp only [FullSubcategory.comp_hom, lift_map, homMk_hom,
+    Functor.comp_map, ι_map, hcR, hcL, hsT, hsB, hsO]
+  exact this
+
+end Lift
+
 /-! ### The vertical stacking identity on the quasi-coherent derived categories -/
 
 section QuasiCoherentStacking
@@ -288,18 +347,9 @@ theorem quasiCoherentDerivedPushforwardSquareIso_vcomp (w : k ≫ f ≫ g = (f' 
                     (quasiCoherentDerivedPushforward g' hpushg')
                     (quasiCoherentDerivedPushforward m hpushm)).symm ≪≫
                   isoWhiskerRight (quasiCoherentDerivedPushforwardCompIso f' g' hpushf'
-                    hpushg' hpushf'g') (quasiCoherentDerivedPushforward m hpushm) := by
-  have amb := congrArg Iso.hom (derivedPushforwardSquareIso_vcomp k f' f l g' g m w w₁ w₂)
-  refine Iso.ext (NatTrans.ext (funext fun K => ?_))
-  apply ObjectProperty.hom_ext
-  have h := NatTrans.congr_app amb K.obj
-  simp only [quasiCoherentDerivedPushforwardSquareIso, quasiCoherentDerivedPushforwardCompIso,
-    Iso.trans_hom, Iso.symm_hom, Functor.isoWhiskerRight_hom, Functor.isoWhiskerLeft_hom,
-    NatTrans.comp_app, Functor.whiskerLeft_app, Functor.whiskerRight_app,
-    Functor.associator_hom_app, Functor.associator_inv_app, Category.id_comp,
-    NatIso.ofComponents_hom_app, NatIso.ofComponents_inv_app, ObjectProperty.isoMk_hom,
-    ObjectProperty.isoMk_inv, ObjectProperty.homMk_hom] at h ⊢
-  exact h
+                    hpushg' hpushf'g') (quasiCoherentDerivedPushforward m hpushm) :=
+  lift_squareIso_vcomp _ _ _ _ _ (fun _ => rfl) (fun _ => rfl) (fun _ => rfl) (fun _ => rfl)
+    (fun _ => rfl) (derivedPushforwardSquareIso_vcomp k f' f l g' g m w w₁ w₂)
 
 end QuasiCoherentStacking
 

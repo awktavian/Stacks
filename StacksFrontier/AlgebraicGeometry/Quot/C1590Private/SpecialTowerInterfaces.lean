@@ -96,7 +96,7 @@ def towerTransitionAlgHom (n : ℕ) :
     letI := fun m => (towerLimitProj f m).toAlgebra
     R (n + 1) →ₐ[limit f] R n :=
   letI := fun m => (towerLimitProj f m).toAlgebra
-  { f n with commutes' := fun r => r.2 n }
+  { f n with commutes' := fun r => r.property n }
 
 /-- **Étale base change commutes with the limit of the tower.** For every étale
 `lim Rₙ`-algebra `C`, every compatible sequence of elements of `C ⊗ Rₙ` comes from exactly one
@@ -162,8 +162,8 @@ def SpecialTowerOpenVersality : Prop :=
       ∀ (x : 𝒳.val.obj) (hx : (𝒳.val.p ⋙ Over.post B.inclusion).obj x = U) (u₀ : U.left),
         IsFiniteTypePoint u₀ →
         IsVersalAt U (𝒳.val.p ⋙ Over.post B.inclusion) u₀ x hx →
-        ∃ W : U.left.Opens, u₀ ∈ W.1 ∧
-          ∀ u ∈ W.1, IsFiniteTypePoint u →
+        ∃ W : U.left.Opens, u₀ ∈ W.carrier ∧
+          ∀ u ∈ W.carrier, IsFiniteTypePoint u →
             IsVersalAt U (𝒳.val.p ⋙ Over.post B.inclusion) u x hx
 
 /-! ### The two-chart datum: shared by (C), (D) and (E) -/
@@ -227,11 +227,11 @@ def sections (k : ℕ) :
   letI := D.algebraV σ
   { carrier := {q | D.cechDiff k q = 0}
     add_mem' := fun {q₁ q₂} h₁ h₂ => by
-      simp only [Set.mem_setOf_eq, map_add] at h₁ h₂ ⊢
+      simp only [Set.mem_ofPred_eq, map_add] at h₁ h₂ ⊢
       rw [h₁, h₂, add_zero]
     zero_mem' := by simp
     smul_mem' := fun r q hq => by
-      simp only [Set.mem_setOf_eq] at hq ⊢
+      simp only [Set.mem_ofPred_eq] at hq ⊢
       have hU : D.resU (algebraMap R Γ(X, D.U) r) = D.resV (algebraMap R Γ(X, D.V) r) := by
         simp only [resU, resV, RingHom.algebraMap_toAlgebra, RingHom.comp_apply]
         rw [← CommRingCat.comp_apply, ← CommRingCat.comp_apply, ← Functor.map_comp,

@@ -72,8 +72,8 @@ lemma pullbackFiberComparison_pullback (x : q.Fiber U) {V W Z Z' : 𝒞} {f : V 
 /-- The descent datum of an object descends to that object, along its chosen cartesian lifts. -/
 lemma ofFiber_descends (x : q.Fiber U) (R : Sieve U) :
     (SieveDescentDatum.ofFiber x R).Descends q x
-      (fun {_V} f _ => IsPreFibered.pullbackMap x.2 f) :=
-  ⟨fun {_V} f _ => IsPreFibered.pullbackMap.IsCartesian x.2 f,
+      (fun {_V} f _ => IsPreFibered.pullbackMap x.property f) :=
+  ⟨fun {_V} f _ => IsPreFibered.pullbackMap.IsCartesian x.property f,
     fun {_V _W _Z} {_f} _ {_g} _ ε ε' heq => pullbackFiberComparison_hom_fac x ε ε' heq⟩
 
 end Comparison
@@ -96,17 +96,17 @@ variable (φ : ∀ ⦃V : 𝒞⦄ (f : V ⟶ U) (hf : R.arrows f),
 `F`-image of the chosen cartesian lift of `ε`, followed by the local isomorphism at `f` and the
 chosen cartesian lift of `f`. -/
 noncomputable def localMor ⦃V W : 𝒞⦄ (f : V ⟶ U) (hf : R.arrows f) (ε : W ⟶ V) :
-    ((Fiber.mapOfComp p q F hF.comp_eq W).obj (pullbackFiber p (z f hf) ε)).1 ⟶ x.1 :=
-  F.map (IsPreFibered.pullbackMap (z f hf).2 ε) ≫
-    Fiber.fiberInclusion.map (φ f hf).hom ≫ IsPreFibered.pullbackMap x.2 f
+    ((Fiber.mapOfComp p q F hF.comp_eq W).obj (pullbackFiber p (z f hf) ε)).val ⟶ x.val :=
+  F.map (IsPreFibered.pullbackMap (z f hf).property ε) ≫
+    Fiber.fiberInclusion.map (φ f hf).hom ≫ IsPreFibered.pullbackMap x.property f
 
 /-- Precomposing a strongly cartesian morphism with an isomorphism of the fibre keeps it strongly
 cartesian over the same base morphism. -/
 private lemma isStronglyCartesian_fiberInclusion_map_comp {q : 𝒴 ⥤ 𝒞} {V U : 𝒞}
-    {a b : q.Fiber V} (e : a ≅ b) {Y : 𝒴} (f : V ⟶ U) (g : b.1 ⟶ Y)
+    {a b : q.Fiber V} (e : a ≅ b) {Y : 𝒴} (f : V ⟶ U) (g : b.val ⟶ Y)
     [q.IsStronglyCartesian f g] : q.IsStronglyCartesian f (Fiber.fiberInclusion.map e.hom ≫ g) := by
   have h : q.IsStronglyCartesian (𝟙 V) (Fiber.fiberInclusion.map e.hom) :=
-    have : q.IsHomLift (𝟙 V) (Fiber.fiberInclusion.map e.hom) := e.hom.2
+    have : q.IsHomLift (𝟙 V) (Fiber.fiberInclusion.map e.hom) := e.hom.property
     IsStronglyCartesian.of_isIso q (𝟙 V) _
   simpa using (inferInstance : q.IsStronglyCartesian (𝟙 V ≫ f) _)
 
@@ -114,8 +114,9 @@ set_option backward.isDefEq.respectTransparency false in
 /-- `CategoryTheory.Functor.LocalPreimage.localMor` is strongly cartesian over `ε ≫ f`. -/
 lemma localMor_isStronglyCartesian ⦃V W : 𝒞⦄ (f : V ⟶ U) (hf : R.arrows f) (ε : W ⟶ V) :
     q.IsStronglyCartesian (ε ≫ f) (localMor hF z φ f hf ε) := by
-  have := hF.map_isStronglyCartesian ε (IsPreFibered.pullbackMap (z f hf).2 ε) inferInstance
-  have := isStronglyCartesian_fiberInclusion_map_comp (φ f hf) f (IsPreFibered.pullbackMap x.2 f)
+  have := hF.map_isStronglyCartesian ε (IsPreFibered.pullbackMap (z f hf).property ε) inferInstance
+  have := isStronglyCartesian_fiberInclusion_map_comp (φ f hf) f (IsPreFibered.pullbackMap
+      x.property f)
   rw [localMor]
   infer_instance
 
@@ -150,7 +151,7 @@ set_option backward.isDefEq.respectTransparency false in
 with the contraction of the iterated chosen pullback and the chosen cartesian lift of `γ`. -/
 lemma localMor_comp_base ⦃V W W' : 𝒞⦄ (f : V ⟶ U) (hf : R.arrows f) (ε : W ⟶ V) (γ : W' ⟶ W) :
     F.map (Fiber.fiberInclusion.map (pullbackFiberCompIso (z f hf) ε γ).inv) ≫
-        F.map (IsPreFibered.pullbackMap (pullbackFiber p (z f hf) ε).2 γ) ≫
+        F.map (IsPreFibered.pullbackMap (pullbackFiber p (z f hf) ε).property γ) ≫
         localMor hF z φ f hf ε =
       localMor hF z φ f hf (γ ≫ ε) := by
   rw [localMor, localMor, ← Category.assoc (F.map _) (F.map _), ← F.map_comp,
@@ -162,7 +163,7 @@ contraction of the iterated chosen pullback on the other side. -/
 lemma localMor_comp_base' ⦃V W W' : 𝒞⦄ (f : V ⟶ U) (hf : R.arrows f) (ε : W ⟶ V) (γ : W' ⟶ W) :
     F.map (Fiber.fiberInclusion.map (pullbackFiberCompIso (z f hf) ε γ).hom) ≫
         localMor hF z φ f hf (γ ≫ ε) =
-      F.map (IsPreFibered.pullbackMap (pullbackFiber p (z f hf) ε).2 γ) ≫
+      F.map (IsPreFibered.pullbackMap (pullbackFiber p (z f hf) ε).property γ) ≫
         localMor hF z φ f hf ε := by
   rw [localMor, localMor, ← Category.assoc (F.map _) (F.map _), ← F.map_comp,
     ← Category.assoc (F.map _) (F.map _), ← F.map_comp, pullbackFiberCompIso_hom_fac]
@@ -182,8 +183,8 @@ two chosen cartesian lifts to the cartesian morphism of the local data. -/
 @[reassoc]
 lemma imageIso_hom_fac ⦃V W : 𝒞⦄ (f : V ⟶ U) (hf : R.arrows f) (ε : W ⟶ V) :
     Fiber.fiberInclusion.map (imageIso hF z φ f hf ε).hom ≫
-        IsPreFibered.pullbackMap (pullbackFiber q x f).2 ε ≫
-        IsPreFibered.pullbackMap x.2 f =
+        IsPreFibered.pullbackMap (pullbackFiber q x f).property ε ≫
+        IsPreFibered.pullbackMap x.property f =
       localMor hF z φ f hf ε := by
   rw [imageIso, localMor]
   simp [Iso.trans_hom, Iso.symm_hom, pullbackFiberIso_hom, Functor.map_comp, Category.assoc,
@@ -196,7 +197,8 @@ lemma localIso_imageIso ⦃V W Z : 𝒞⦄ {f : V ⟶ U} (hf : R.arrows f) {g : 
     (localIso hF z φ hf hg ε ε' heq).hom ≫ (imageIso hF z φ g hg ε').hom =
       (imageIso hF z φ f hf ε).hom ≫ (pullbackFiberComparison x ε ε' heq).hom := by
   have hcart : q.IsCartesian (ε ≫ f)
-      (IsPreFibered.pullbackMap (pullbackFiber q x g).2 ε' ≫ IsPreFibered.pullbackMap x.2 g) := by
+      (IsPreFibered.pullbackMap (pullbackFiber q x g).property ε' ≫
+          IsPreFibered.pullbackMap x.property g) := by
     have h0 := isCartesian_pullbackMap_comp_pullbackMap x g ε' (ε' ≫ g) rfl
     rwa [← heq] at h0
   refine fiber_hom_ext_of_cartesian (ε ≫ f) _ hcart _ _ ?_
@@ -270,9 +272,9 @@ noncomputable def descentDatum : SieveDescentDatum p R where
     refine fibre_hom_ext hF z φ hf hg (γ ≫ ε) (γ ≫ ε') _ _ ?_
     have hswap : F.map (Fiber.fiberInclusion.map
           (pullbackFiberHom (glueIso hF z φ hf hg ε ε' heq).hom γ)) ≫
-        F.map (IsPreFibered.pullbackMap (pullbackFiber p (z g hg) ε').2 γ) ≫
+        F.map (IsPreFibered.pullbackMap (pullbackFiber p (z g hg) ε').property γ) ≫
           localMor hF z φ g hg ε' =
-      F.map (IsPreFibered.pullbackMap (pullbackFiber p (z f hf) ε).2 γ) ≫
+      F.map (IsPreFibered.pullbackMap (pullbackFiber p (z f hf) ε).property γ) ≫
         F.map (Fiber.fiberInclusion.map (glueIso hF z φ hf hg ε ε' heq).hom) ≫
           localMor hF z φ g hg ε' := by
       rw [← Category.assoc, ← Category.assoc, ← F.map_comp, ← F.map_comp, pullbackFiberHom_fac]
@@ -285,10 +287,10 @@ noncomputable def descentDatum : SieveDescentDatum p R where
 preimages descends to carries, over each member of the sieve, a cartesian morphism from the
 chosen pullback of `x`. -/
 noncomputable def imageDescendsMor {x₁ : p.Fiber U}
-    (ζ : ∀ ⦃V : 𝒞⦄ (f : V ⟶ U) (hf : R.arrows f), ((descentDatum hF z φ).obj f hf).1 ⟶ x₁.1)
+    (ζ : ∀ ⦃V : 𝒞⦄ (f : V ⟶ U) (hf : R.arrows f), ((descentDatum hF z φ).obj f hf).val ⟶ x₁.val)
     ⦃V : 𝒞⦄ (f : V ⟶ U) (hf : R.arrows f) :
-    ((SieveDescentDatum.ofFiber x R).obj f hf).1 ⟶
-      ((Fiber.mapOfComp p q F hF.comp_eq U).obj x₁).1 :=
+    ((SieveDescentDatum.ofFiber x R).obj f hf).val ⟶
+      ((Fiber.mapOfComp p q F hF.comp_eq U).obj x₁).val :=
   Fiber.fiberInclusion.map (φ f hf).inv ≫ F.map (ζ f hf)
 
 set_option backward.isDefEq.respectTransparency false in
@@ -296,12 +298,12 @@ set_option backward.isDefEq.respectTransparency false in
 `CategoryTheory.Functor.LocalPreimage.imageDescendsMor`, is the `F`-image of the corresponding
 composite in `𝒳`, after the comparison `CategoryTheory.Functor.LocalPreimage.imageIso`. -/
 lemma imageIso_hom_comp_imageDescendsMor {x₁ : p.Fiber U}
-    {ζ : ∀ ⦃V : 𝒞⦄ (f : V ⟶ U) (hf : R.arrows f), ((descentDatum hF z φ).obj f hf).1 ⟶ x₁.1}
+    {ζ : ∀ ⦃V : 𝒞⦄ (f : V ⟶ U) (hf : R.arrows f), ((descentDatum hF z φ).obj f hf).val ⟶ x₁.val}
     ⦃V W : 𝒞⦄ (f : V ⟶ U) (hf : R.arrows f) (ε : W ⟶ V) :
     Fiber.fiberInclusion.map (imageIso hF z φ f hf ε).hom ≫
-        IsPreFibered.pullbackMap (pullbackFiber q x f).2 ε ≫
+        IsPreFibered.pullbackMap (pullbackFiber q x f).property ε ≫
         imageDescendsMor hF z φ ζ f hf =
-      F.map (IsPreFibered.pullbackMap (z f hf).2 ε ≫ ζ f hf) := by
+      F.map (IsPreFibered.pullbackMap (z f hf).property ε ≫ ζ f hf) := by
   rw [imageIso, imageDescendsMor]
   simp only [Iso.trans_hom, Iso.symm_hom, pullbackFiberIso_hom, Functor.map_comp, Category.assoc,
     pullbackFiberHom_fac_assoc]
@@ -317,12 +319,12 @@ presheaves `Mor` of `q` are sheaves on `𝒞/U`. -/
 theorem nonempty_iso_of_descends {J : GrothendieckTopology 𝒞}
     (hmor : ∀ (a b : q.Fiber U), IsMorSheaf q J U a b) (hR : R ∈ J U)
     {x₁ : p.Fiber U}
-    {ζ : ∀ ⦃V : 𝒞⦄ (f : V ⟶ U) (hf : R.arrows f), ((descentDatum hF z φ).obj f hf).1 ⟶ x₁.1}
+    {ζ : ∀ ⦃V : 𝒞⦄ (f : V ⟶ U) (hf : R.arrows f), ((descentDatum hF z φ).obj f hf).val ⟶ x₁.val}
     (hζ : (descentDatum hF z φ).Descends p x₁ ζ) :
     Nonempty ((Fiber.mapOfComp p q F hF.comp_eq U).obj x₁ ≅ x) := by
   refine SieveDescentDatum.nonempty_iso_of_descends hmor hR
     (D := SieveDescentDatum.ofFiber x R)
-    (ζ := imageDescendsMor hF z φ ζ) (ξ := fun {_V} f _ => IsPreFibered.pullbackMap x.2 f)
+    (ζ := imageDescendsMor hF z φ ζ) (ξ := fun {_V} f _ => IsPreFibered.pullbackMap x.property f)
     ⟨?_, ?_⟩ (ofFiber_descends x R)
   · intro V f hf
     have := hF.map_isStronglyCartesian f (ζ f hf) (have := hζ.1 f hf; inferInstance)
@@ -331,9 +333,9 @@ theorem nonempty_iso_of_descends {J : GrothendieckTopology 𝒞}
     infer_instance
   · intro V W Z f hf g hg ε ε' heq
     have key : Fiber.fiberInclusion.map (pullbackFiberComparison x ε ε' heq).hom ≫
-          IsPreFibered.pullbackMap (pullbackFiber q x g).2 ε' ≫
+          IsPreFibered.pullbackMap (pullbackFiber q x g).property ε' ≫
           imageDescendsMor hF z φ ζ g hg =
-        IsPreFibered.pullbackMap (pullbackFiber q x f).2 ε ≫
+        IsPreFibered.pullbackMap (pullbackFiber q x f).property ε ≫
           imageDescendsMor hF z φ ζ f hf := by
       refine (cancel_epi (Fiber.fiberInclusion.map (imageIso hF z φ f hf ε).hom)).1 ?_
       rw [← Category.assoc, ← Fiber.fiberInclusion.map_comp,

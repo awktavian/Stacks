@@ -138,17 +138,19 @@ inverse image.**  For a closed subspace `E` of an algebraic space `X'` and an é
 the reading of `𝓘_E` on `U` (`AlgebraicGeometry.Space.baseChangeModule`) is the ideal sheaf of the
 closed subscheme `V(J)`. -/
 def baseChangeModuleDefiningIdealSheafIso {X' : AlgebraicSpaces B S hS}
-    (E : ClosedSubspaces B S hS X'.1) {U : BigFppfOver B S hS} (c : yoneda.obj U ⟶ X'.1)
+    (E : ClosedSubspaces B S hS X'.obj) {U : BigFppfOver B S hS} (c : yoneda.obj U ⟶ X'.obj)
     (hc : IsEtale B S hS c) {J : ((BigFppfOver.toScheme B S hS).obj U).IdealSheafData}
-    (hJ : ((BigFppfOver.toScheme B S hS).map (E.2.2.rep.snd c)).ker = J) :
+    (hJ : ((BigFppfOver.toScheme B S hS).map (E.property.2.rep.snd c)).ker = J) :
     baseChangeModule B S hS (definingIdealSheaf B S hS X' E).toSheafOfModules U c ≅
       Stacks.ClosedImmersion.idealSheaf J.subschemeι.toLRSHom.toShHom :=
   let c' : schemeSpace U ⟶ X' := ObjectProperty.homMk c
-  let E' : ClosedSubspaces B S hS (schemeSpace U).1 :=
-    ⟨E.1.preimage c'.hom, isClosedSubspace_preimage B S hS c'.hom E.1 X'.2 (schemeSpace U).2 E.2⟩
+  let E' : ClosedSubspaces B S hS (schemeSpace U).obj :=
+    ⟨E.val.preimage c'.hom,
+        isClosedSubspace_preimage B S hS c'.hom E.val X'.property (schemeSpace U).property
+        E.property⟩
   haveI : _root_.AlgebraicGeometry.IsClosedImmersion
       (chartBaseChangeHom B S hS (schemeSpace U) E' (idEtaleChart B S hS U)) :=
-    E'.2.2.property_snd _
+    E'.property.2.property_snd _
   (restrictToChartSchemeFunctor B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U)
       (idEtaleChart B S hS U)).mapIso
       ((modulePullbackIsoEtaleModulePullback B S hS c' hc).app
@@ -160,7 +162,7 @@ def baseChangeModuleDefiningIdealSheafIso {X' : AlgebraicSpaces B S hS}
       (idEtaleChart B S hS U) (definingIdealSheaf B S hS (schemeSpace U) E').toSheafOfModules ≪≫
     chartSchemePushforwardDefiningIdealIso B S hS (schemeSpace U) (idEtaleChart B S hS U) E' ≪≫
     idealSheafIsoSubschemeιOfKerEq _
-      ((ker_rep_snd_preimage_id E.2.2 c E'.2.2).trans hJ)
+      ((ker_rep_snd_preimage_id E.property.2 c E'.property.2).trans hJ)
 
 variable {X X' : AlgebraicSpaces B S hS}
 
@@ -173,13 +175,14 @@ See the module documentation for the proof: Stacks 0D3C reduces the claim to a s
 scheme chart of `X`, over which the blowup is the scheme blowup and `𝓘_E` is its twisting sheaf
 `𝒪(1)`. -/
 theorem isRelativelyAmple_idealSheafOfModules_of_isBlowupAlong
-    {Z : ClosedSubspaces B S hS X.1} (hfp : IsFinitePresentation B S hS Z.1.ι)
+    {Z : ClosedSubspaces B S hS X.obj} (hfp : IsFinitePresentation B S hS Z.val.ι)
     {b : X' ⟶ X} (hb : IsBlowupAlong B S hS Z b) :
     IsRelativelyAmple B S hS b (idealSheafOfModules B S hS X' (preimageClosedSubspace b Z)) := by
   let : HasSheafify (BigFppfOver.topology B S hS) (Type u) :=
     AlgebraicGeometry.hasSheafify_bigFppfOver B S hS
-  have hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X'.1)
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X'.1 X'.2).O)).property
+  have hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X'.obj)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X'.obj X'.property).O)).property
       (idealSheafOfModules B S hS X' (preimageClosedSubspace b Z)) :=
     (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).mpr hb.isPullbackDefined
   obtain ⟨V, a, ha, hasurj, hcU, hcR, hcRR⟩ :=
@@ -188,7 +191,7 @@ theorem isRelativelyAmple_idealSheafOfModules_of_isBlowupAlong
   refine (isRelativelyAmple_iff_forall_isRelativelyAmple_of_isFpqcCovering (I := PUnit.{1})
     (fun _ => sq.flip) _ hL ?_).mpr fun _ => ?_
   · exact isFpqcCovering_of_isEtaleCovering B S hS _ _
-      ⟨X.2, fun _ => (schemeSpace V).2, fun _ => ha,
+      ⟨X.property, fun _ => (schemeSpace V).property, fun _ => ha,
         Set.eq_univ_of_forall fun x => Set.mem_iUnion.2 ⟨PUnit.unit, hasurj x⟩⟩
   set K := reesChartIdeal (centreIdeal (preimageClosedSubspace a Z))
     (isCartesianOnAffineCharts_centreIdeal _) (selfPresentation B S hS V) with hK
@@ -197,10 +200,10 @@ theorem isRelativelyAmple_idealSheafOfModules_of_isBlowupAlong
     (Stacks.Blowup.reesSituationBlowUpIso K)
     (Stacks.Blowup.reesSituationBlowUpIso_hom_blowUpToBase K)
   have hL' : Stacks.SheafOfModules.IsInvertible
-      (structurePresheaf B S hS (AlgebraicSpaces.fiberProduct B S hS a b).1)
+      (structurePresheaf B S hS (AlgebraicSpaces.fiberProduct B S hS a b).obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-        (AlgebraicSpaces.fiberProduct B S hS a b).1
-        (AlgebraicSpaces.fiberProduct B S hS a b).2).O)).property
+        (AlgebraicSpaces.fiberProduct B S hS a b).obj
+        (AlgebraicSpaces.fiberProduct B S hS a b).property).O)).property
       ((modulePullback B S hS (ObjectProperty.homMk (pullback.snd a.hom b.hom))).obj
         (idealSheafOfModules B S hS X' (preimageClosedSubspace b Z))) :=
     (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).mpr
@@ -215,7 +218,7 @@ theorem isRelativelyAmple_idealSheafOfModules_of_isBlowupAlong
       schemeSpaceMap (blowUpObjHom V K) := by
     rw [← he', Iso.inv_hom_id_assoc]
   -- the chart `c : U ⟶ X'` of the blowup, étale, and the ideal it cuts out
-  set c : yoneda.obj (blowUpObj V K) ⟶ X'.1 :=
+  set c : yoneda.obj (blowUpObj V K) ⟶ X'.obj :=
     ((ObjectProperty.ι fun F ↦ IsAlgebraicSpace B S hS F).mapIso e'.symm).hom ≫
       (ObjectProperty.homMk (pullback.snd a.hom b.hom) :
         AlgebraicSpaces.fiberProduct B S hS a b ⟶ X').hom with hc_def
@@ -230,14 +233,16 @@ theorem isRelativelyAmple_idealSheafOfModules_of_isBlowupAlong
     rw [h, ← sq.w, ← Category.assoc, hinv]
     rfl
   have hJ : ((BigFppfOver.toScheme B S hS).map
-      ((preimageClosedSubspace b Z).2.2.rep.snd c)).ker =
+      ((preimageClosedSubspace b Z).property.2.rep.snd c)).ker =
         _root_.AlgebraicGeometry.exceptionalIdeal K := by
-    have hKa : ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd a.hom)).ker = K :=
-      (ker_rep_snd_preimage_id Z.2.2 a.hom (preimageClosedSubspace a Z).2.2).symm.trans
+    have hKa : ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd a.hom)).ker = K :=
+      (ker_rep_snd_preimage_id Z.property.2 a.hom
+          (preimageClosedSubspace a Z).property.2).symm.trans
         (ker_rep_snd_eq_reesChartIdeal B S hS (schemeSpace V) (preimageClosedSubspace a Z)
           (selfPresentation B S hS V))
-    exact (ker_rep_snd_preimage Z.2.2 b.hom (preimageClosedSubspace b Z).2.2 c).trans
-      ((congrArg (fun φ => ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd φ)).ker) hcb).trans
+    exact (ker_rep_snd_preimage Z.property.2 b.hom (preimageClosedSubspace b Z).property.2 c).trans
+      ((congrArg (fun φ => ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd φ)).ker)
+          hcb).trans
         ((schemeKer_snd_comp B S hS Z a.hom (blowUpObjHom V K)).trans
           (congrArg (fun J => J.comap ((BigFppfOver.toScheme B S hS).map (blowUpObjHom V K)))
             hKa)))
@@ -274,8 +279,8 @@ For every scheme `T` and morphism `T ⟶ X` the base change `T ×_X X'` is a sch
 relatively ample module `𝓘_E`
 (`AlgebraicGeometry.Space.isRelativelyAmple_idealSheafOfModules_of_isBlowupAlong`), and a
 relatively ample module lives on a representable morphism (Stacks 0D34). -/
-theorem relativelyRepresentable_of_isBlowupAlong {Z : ClosedSubspaces B S hS X.1}
-    (hfp : IsFinitePresentation B S hS Z.1.ι) {b : X' ⟶ X} (hb : IsBlowupAlong B S hS Z b) :
+theorem relativelyRepresentable_of_isBlowupAlong {Z : ClosedSubspaces B S hS X.obj}
+    (hfp : IsFinitePresentation B S hS Z.val.ι) {b : X' ⟶ X} (hb : IsBlowupAlong B S hS Z b) :
     yoneda.relativelyRepresentable b.hom :=
   (isRelativelyAmple_idealSheafOfModules_of_isBlowupAlong hfp hb).relativelyRepresentable
 
@@ -284,7 +289,7 @@ Stacks 086B is a blowup in a closed subspace whose closed immersion is of finite
 `AlgebraicGeometry.Space.relativelyRepresentable_of_isBlowupAlong` applies.  This is the
 representability that Stacks 088R asks of the blowup `Z' ⟶ Z` it constructs, and the source
 derives it from Stacks 084B. -/
-theorem relativelyRepresentable_of_isAdmissibleBlowup (V : OpenSubspaces B S hS X.1) (b : X' ⟶ X)
+theorem relativelyRepresentable_of_isAdmissibleBlowup (V : OpenSubspaces B S hS X.obj) (b : X' ⟶ X)
     (hb : IsAdmissibleBlowup B S hS V b) : yoneda.relativelyRepresentable b.hom := by
   obtain ⟨Z, hfp, -, hbl⟩ := hb
   exact relativelyRepresentable_of_isBlowupAlong hfp hbl

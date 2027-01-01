@@ -24,6 +24,13 @@ direct sums (Stacks 0E5T), the map is invertible on perfect objects (Stacks 0E5Q
 * [Stacks Project, Tag 0E5U](https://stacks.math.columbia.edu/tag/0E5U)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -41,13 +48,14 @@ flat morphism of finite presentation, with right adjoint `a` of
 Stacks 0E5P is an isomorphism for every `K ∈ D_QCoh(𝒪_Y)`. -/
 @[stacks 0E5U]
 theorem isIso_quasicoherentDerivedCompareWithPullback_app_of_isProper
-    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hYqc : IsQuasiCompactSpace B S hS Y.1)
-    (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1) (hf : IsProper B S hS f.hom)
+    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hYqc : IsQuasiCompactSpace B S hS Y.obj)
+    (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.obj) (hf : IsProper B S hS f.hom)
     (hfl : IsFlat B S hS f.hom) (hfp : IsFinitePresentation B S hS f.hom)
-    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2) :
+    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property) :
     IsIso ((quasicoherentDerivedCompareWithPullback hZ f
-      (isQuasiCompactSpace_of_isQuasiCompact B S hS Y.2 hYqc f.hom hfp.2.1)
-      (isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ X.2 hYqs hfp.2.2) hYqs).app K) := by
+      (isQuasiCompactSpace_of_isQuasiCompact B S hS Y.property hYqc f.hom hfp.2.1)
+      (isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ X.property hYqs hfp.2.2)
+          hYqs).app K) := by
   refine isIso_quasicoherentDerivedCompareWithPullback_app_of_preservesCoproducts hZ f _ _ hYqc hYqs
     (fun I => ?_) (fun K hK => isIso_quasicoherentDerivedCompareWithPullback_app_of_isPerfect hZ f
       _ _ hYqs K hK) K

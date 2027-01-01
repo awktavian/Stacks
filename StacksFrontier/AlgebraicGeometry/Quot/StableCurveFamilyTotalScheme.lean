@@ -69,15 +69,15 @@ structure morphism `X ⟶ S` of a family of curves carries a module ample relati
 sense of Stacks 0D31, then `X` is a scheme of the site: the morphism is representable and its
 target `S` is a scheme (Stacks 0D32). -/
 theorem exists_iso_schemeSpace_total_of_isRelativelyAmple (F : CurveFamily B hZ)
-    {L : Space.Modules.{u, u} B integerBase hZ F.total.1 F.total.2}
+    {L : Space.Modules.{u, u} B integerBase hZ F.total.obj F.total.property}
     (hL : Space.IsRelativelyAmple B integerBase hZ F.toBase L) :
     ∃ (X : Scheme.{u}) (hX : B.Contains X),
       Nonempty (F.total ≅ schemeSpace (integerSiteObject B hZ hX)) := by
-  have : (schemeSpace F.base).1.IsRepresentable :=
+  have : (schemeSpace F.base).obj.IsRepresentable :=
     inferInstanceAs (yoneda.obj F.base).IsRepresentable
-  have : F.total.1.IsRepresentable := hL.isRepresentable
+  have : F.total.obj.IsRepresentable := hL.isRepresentable
   obtain ⟨T, ⟨e⟩⟩ : ∃ T : BigFppfOver B integerBase hZ, Nonempty (F.total ≅ schemeSpace T) :=
-    ⟨F.total.1.reprX, ⟨(ObjectProperty.fullyFaithfulι _).preimageIso F.total.1.reprW.symm⟩⟩
+    ⟨F.total.obj.reprX, ⟨(ObjectProperty.fullyFaithfulι _).preimageIso F.total.obj.reprW.symm⟩⟩
   obtain ⟨⟨T, hT⟩, ⟨⟨⟩⟩, tHom⟩ := T
   obtain rfl : tHom = ObjectProperty.homMk (specULiftZIsTerminal.from _) :=
     ObjectProperty.hom_ext _ (specULiftZIsTerminal.hom_ext _ _)
@@ -95,7 +95,7 @@ module. Every fibre of `F` is stable, so this is Stacks 0E74 on one fibre
 applied to the identity of `F`. -/
 theorem isRelativelyAmple_of_isStableCurveFamily {F : CurveFamily B hZ}
     (hF : IsStableCurveFamily B hZ F)
-    {ω : Space.Modules.{u, u} B integerBase hZ F.total.1 F.total.2}
+    {ω : Space.Modules.{u, u} B integerBase hZ F.total.obj F.total.property}
     (hω : F.IsRelativeDualizingSheaf B hZ ω) :
     Space.IsRelativelyAmple B integerBase hZ F.toBase ω := by
   have hid : schemeSpaceMap (𝟙 F : F ⟶ F).baseMap = 𝟙 (schemeSpace F.base) :=
@@ -114,7 +114,7 @@ curves over a scheme `S`. Its relative dualizing sheaf (`hω`) is relatively amp
 theorem exists_iso_schemeSpace_total_of_isStableCurveFamily {F : CurveFamily B hZ}
     (hF : IsStableCurveFamily B hZ F)
     (hω : ∀ X : CurveFamily B hZ, IsPrestableCurveFamily B hZ X →
-      ∃ ω : Space.Modules.{u, u} B integerBase hZ X.total.1 X.total.2,
+      ∃ ω : Space.Modules.{u, u} B integerBase hZ X.total.obj X.total.property,
         X.IsRelativeDualizingSheaf B hZ ω) :
     ∃ (X : Scheme.{u}) (hX : B.Contains X),
       Nonempty (F.total ≅ schemeSpace (integerSiteObject B hZ hX)) := by
@@ -132,7 +132,7 @@ variable (B hZ) in
 spectrum of the ring. -/
 theorem stableFamilyTotalIsScheme_of (g : ℕ)
     (hω : ∀ X : CurveFamily B hZ, IsPrestableCurveFamily B hZ X →
-      ∃ ω : Space.Modules.{u, u} B integerBase hZ X.total.1 X.total.2,
+      ∃ ω : Space.Modules.{u, u} B integerBase hZ X.total.obj X.total.property,
         X.IsRelativeDualizingSheaf B hZ ω) :
     StableFamilyTotalIsScheme B hZ g := by
   intro R _ _ _ hR F _ hF

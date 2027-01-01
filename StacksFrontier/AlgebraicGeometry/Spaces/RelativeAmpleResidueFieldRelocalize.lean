@@ -50,7 +50,7 @@ the base.** If the pullback of `L` is ample on one base change of `F` along `e �
 an isomorphism, it is ample on every base change of `F` along `g'`. -/
 theorem isRelativelyAmple_of_isPullback_of_isIso {X Z Y₀ Y₀' X₀ X₀' : AlgebraicSpaces B S hS}
     {F : X ⟶ Z} {g' : Y₀' ⟶ Z} (e : Y₀ ≅ Y₀') {p : X₀ ⟶ X} {f₀ : X₀ ⟶ Y₀}
-    {p' : X₀' ⟶ X} {f₀' : X₀' ⟶ Y₀'} {L : Modules.{u, u} B S hS X.1 X.2}
+    {p' : X₀' ⟶ X} {f₀' : X₀' ⟶ Y₀'} {L : Modules.{u, u} B S hS X.obj X.property}
     (hsq₁ : IsPullback p f₀ F (e.hom ≫ g'))
     (h₁ : IsRelativelyAmple B S hS f₀ ((modulePullback B S hS p).obj L))
     (hsq₂ : IsPullback p' f₀' F g') :
@@ -76,7 +76,7 @@ theorem isPullback_relocalizeSpaceMap {P X Y Z : AlgebraicSpaces B W hW} {fst : 
   refine IsPullback.of_map (ObjectProperty.ι _) ?_
     ((AlgebraicSpaces.isPullback_hom B W hW hsq).map (OverShriek.relocalizePresheafFunctor h))
   ext1
-  show (OverShriek.relocalizePresheafFunctor h).map fst.hom ≫
+  change (OverShriek.relocalizePresheafFunctor h).map fst.hom ≫
       (OverShriek.relocalizePresheafFunctor h).map f.hom =
     (OverShriek.relocalizePresheafFunctor h).map snd.hom ≫
       (OverShriek.relocalizePresheafFunctor h).map g.hom
@@ -121,26 +121,26 @@ theorem relocalizeRepresentedIsoOfIso_comp {A U : BigFppfOver B W hW} {A' : BigF
     Category.assoc]
   congr 1
   ext1
-  show yoneda.map ((Over.map h).map a) = yoneda.map α.hom ≫ yoneda.map a'
+  change yoneda.map ((Over.map h).map a) = yoneda.map α.hom ≫ yoneda.map a'
   rw [← Functor.map_comp, ha]
 
 /-- The relocalization of the residue-field object of a point is the residue-field object of the
 point in the relocalized object. -/
-def residueFieldObjectRelocalizeIso (U : BigFppfOver B W hW) (x : U.left.1) :
+def residueFieldObjectRelocalizeIso (U : BigFppfOver B W hW) (x : U.left.obj) :
     (Over.map h).obj
         (residueFieldObject B W hW U x (B.residueField_spec_contains U.left.property x)) ≅
       residueFieldObject B S hS ((Over.map h).obj U) x
         (B.residueField_spec_contains ((Over.map h).obj U).left.property x) :=
   Over.isoMk (Iso.refl _) (by
     apply ObjectProperty.hom_ext
-    change 𝟙 _ ≫ U.left.1.fromSpecResidueField x ≫ (U.hom ≫ h).1 =
-      (U.left.1.fromSpecResidueField x ≫ U.hom.1) ≫ h.1
+    change 𝟙 _ ≫ U.left.obj.fromSpecResidueField x ≫ (U.hom ≫ h).hom =
+      (U.left.obj.fromSpecResidueField x ≫ U.hom.hom) ≫ h.hom
     rw [Category.id_comp, Category.assoc]
     rfl)
 
 /-- `residueFieldObjectRelocalizeIso` is compatible with the morphisms from the residue-field
 objects to `(Over.map h).obj U`. -/
-theorem residueFieldObjectRelocalizeIso_hom_comp (U : BigFppfOver B W hW) (x : U.left.1) :
+theorem residueFieldObjectRelocalizeIso_hom_comp (U : BigFppfOver B W hW) (x : U.left.obj) :
     (residueFieldObjectRelocalizeIso h U x).hom ≫
         residueFieldMap B S hS ((Over.map h).obj U) x
           (B.residueField_spec_contains ((Over.map h).obj U).left.property x) =
@@ -163,13 +163,15 @@ theorem ampleSpreadsFromResidueFieldsToOpens_of_relocalize
     have : IsIso ιU.hom.hom := inferInstanceAs
       (IsIso (relocalizedYonedaIso B (B.obj hW) (B.obj hS) h U).hom)
     exact (isProper_comp_isIso_iff B S hS _ ιU.hom.hom).2
-      ((isProper_relocalize_iff B W hW S hS h X'.2 (isAlgebraicSpace_yoneda B W hW U) f'.hom).2 hf')
+      ((isProper_relocalize_iff B W hW S hS h X'.property (isAlgebraicSpace_yoneda B W hW U)
+          f'.hom).2 hf')
   let E := moduleRelocalizeEquivalence B W S hW hS h X'
   let LS := E.inverse.obj L'
   have hLS : Stacks.SheafOfModules.IsInvertible
-      (structurePresheaf B S hS (relocalizeSpace B hW hS h X').1)
+      (structurePresheaf B S hS (relocalizeSpace B hW hS h X').obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-        (relocalizeSpace B hW hS h X').1 (relocalizeSpace B hW hS h X').2).O)).property LS :=
+        (relocalizeSpace B hW hS h X').obj
+            (relocalizeSpace B hW hS h X').property).O)).property LS :=
     (isInvertible_moduleDerelocalize_iff h X' LS).1
       (isInvertible_of_iso_modules (E.counitIso.app L').symm hL')
   -- reading a pullback of `L'` over `S`
@@ -182,9 +184,9 @@ theorem ampleSpreadsFromResidueFieldsToOpens_of_relocalize
       (modulePullback B W hW p₀).mapIso (E.counitIso.app L')
   have hinvread : ∀ {X₀ : AlgebraicSpaces B W hW} (p₀ : X₀ ⟶ X'),
       Stacks.SheafOfModules.IsInvertible
-        (structurePresheaf B S hS (relocalizeSpace B hW hS h X₀).1)
+        (structurePresheaf B S hS (relocalizeSpace B hW hS h X₀).obj)
         ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-          (relocalizeSpace B hW hS h X₀).1 (relocalizeSpace B hW hS h X₀).2).O)).property
+          (relocalizeSpace B hW hS h X₀).obj (relocalizeSpace B hW hS h X₀).property).O)).property
         ((modulePullback B S hS (relocalizeSpaceMap h p₀)).obj LS) := fun p₀ =>
     Stacks.SheafOfModules.isInvertible_pullbackModules_obj
       (f := smallEtaleRingedToposModulesHom B S hS (relocalizeSpaceMap h p₀)) (L := LS) (hL := hLS)
@@ -257,14 +259,14 @@ theorem exists_isOpenSubspace_factors_iff_isRelativelyAmple_of_ampleSpreadsOverI
     (hZ : B.Contains (⊤_ Scheme.{u})) (hdesc : RelativeAmpleFpqcDescends B S hS)
     (hcore : AmpleSpreadsFromResidueFieldsToOpens B (⊤_ Scheme.{u}) hZ)
     {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y} (hf : IsProper B S hS f.hom)
-    {L : Modules.{u, u} B S hS X.1 X.2}
-    (hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
+    {L : Modules.{u, u} B S hS X.obj X.property}
+    (hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X.1 X.2).O)).property L) :
-    ∃ V : Subfunctor Y.1, IsOpenSubspace B S hS V ∧
+        (smallEtaleRingedSite B S hS X.obj X.property).O)).property L) :
+    ∃ V : Subfunctor Y.obj, IsOpenSubspace B S hS V ∧
       ∀ ⦃X' Y' : AlgebraicSpaces B S hS⦄ (g : Y' ⟶ Y) (p : X' ⟶ X) (f' : X' ⟶ Y'),
         IsPullback p f' f g →
-          ((∃ l : Y'.1 ⟶ V.toFunctor, l ≫ V.ι = g.hom) ↔
+          ((∃ l : Y'.obj ⟶ V.toFunctor, l ≫ V.ι = g.hom) ↔
             IsRelativelyAmple B S hS f' ((modulePullback B S hS p).obj L)) :=
   exists_isOpenSubspace_factors_iff_isRelativelyAmple_of_ampleSpreadsFromResidueFields hdesc
     (ampleSpreadsFromResidueFields_of_toOpens

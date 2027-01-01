@@ -126,8 +126,8 @@ private theorem annihilator_eq_map_of_bijective {R R' M N : Type*} [CommRing R] 
 /-- The sections of the chart restriction over a Zariski open of the chart's scheme are the
 sections of the module over the étale chart that open cuts out, semilinearly over the
 comparison of rings `AlgebraicGeometry.Scheme.Opens.topIso`. -/
-def chartRestrictionSheafSectionsSemilinear (F : Modules.{u, u} B S hS X.1 X.2)
-    (A : SmallEtale B S hS X.1) (V : (chartScheme A).Opens) :
+def chartRestrictionSheafSectionsSemilinear (F : Modules.{u, u} B S hS X.obj X.property)
+    (A : SmallEtale B S hS X.obj) (V : (chartScheme A).Opens) :
     letI : Module (Γ(↑V, ⊤) : Type u)
         (F.val.obj (op ((chartOpens B S hS A).obj V)) : Type u) :=
       moduleChartSections B S hS X F ((chartOpens B S hS A).obj V)
@@ -149,31 +149,31 @@ open cuts out.
 The sections correspond semilinearly and bijectively by
 `AlgebraicGeometry.Space.chartRestrictionSheafSectionsSemilinear`, and over an affine chart the
 annihilator ideal of a quasi-coherent module is the annihilator of its sections. -/
-theorem annihilator_sections_chartRestrictionSheaf (F : Modules.{u, u} B S hS X.1 X.2)
-    (hF : F.IsQuasicoherentOnSite) (A : SmallEtale B S hS X.1)
+theorem annihilator_sections_chartRestrictionSheaf (F : Modules.{u, u} B S hS X.obj X.property)
+    (hF : F.IsQuasicoherentOnSite) (A : SmallEtale B S hS X.obj)
     (V : (chartScheme A).affineOpens) :
-    Module.annihilator Γ(chartScheme A, V.1) Γ(chartRestrictionSheaf B S hS X F A, V.1) =
-      Ideal.map (V.1.topIso.hom).hom
-        (annihilatorIdealAt B S hS X F (op ((chartOpens B S hS A).obj V.1))) := by
-  let : Module (Γ(↑(V.1), ⊤) : Type u)
-      (F.val.obj (op ((chartOpens B S hS A).obj V.1)) : Type u) :=
-    moduleChartSections B S hS X F ((chartOpens B S hS A).obj V.1)
-  rw [annihilator_eq_map_of_bijective (V.1.topIso.hom).hom
-    (ConcreteCategory.bijective_of_isIso V.1.topIso.hom).2
-    (chartRestrictionSheafSectionsSemilinear B S hS X F A V.1)
+    Module.annihilator Γ(chartScheme A, V.val) Γ(chartRestrictionSheaf B S hS X F A, V.val) =
+      Ideal.map (V.val.topIso.hom).hom
+        (annihilatorIdealAt B S hS X F (op ((chartOpens B S hS A).obj V.val))) := by
+  let : Module (Γ(↑(V.val), ⊤) : Type u)
+      (F.val.obj (op ((chartOpens B S hS A).obj V.val)) : Type u) :=
+    moduleChartSections B S hS X F ((chartOpens B S hS A).obj V.val)
+  rw [annihilator_eq_map_of_bijective (V.val.topIso.hom).hom
+    (ConcreteCategory.bijective_of_isIso V.val.topIso.hom).2
+    (chartRestrictionSheafSectionsSemilinear B S hS X F A V.val)
     ⟨fun _ _ h => ULift.up_injective h, fun y => ⟨y.down, rfl⟩⟩]
-  exact congrArg (Ideal.map (V.1.topIso.hom).hom)
+  exact congrArg (Ideal.map (V.val.topIso.hom).hom)
     (chartIdeal_annihilatorIdealSheaf_eq_annihilator B S hS X F hF
-      ((chartOpens B S hS A).obj V.1) V.2).symm
+      ((chartOpens B S hS A).obj V.val) V.property).symm
 
 /-- The image of the ideal of sections of a sheaf of ideals of `𝒪_X` over a chart is unchanged
 when the chart is replaced by an equal one and the ring map by one agreeing with it. -/
 private theorem map_submodule_obj_eq_of_chart_eq
     (N : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
-    {R : Type u} [CommRing R] {W W' : SmallEtale B S hS X.1} (h : W = W')
+    {R : Type u} [CommRing R] {W W' : SmallEtale B S hS X.obj} (h : W = W')
     (φ : ToType ((structureRingSheaf B S hS X).obj.obj (op W)) →+* R)
     (φ' : ToType ((structureRingSheaf B S hS X).obj.obj (op W')) →+* R)
-    (hφ : ∀ a, φ a = φ' (cast (congrArg (fun Y : SmallEtale B S hS X.1 =>
+    (hφ : ∀ a, φ a = φ' (cast (congrArg (fun Y : SmallEtale B S hS X.obj =>
       ToType ((structureRingSheaf B S hS X).obj.obj (op Y))) h) a)) :
     Ideal.map φ (N.obj (op W)) = Ideal.map φ' (N.obj (op W')) := by
   subst h
@@ -184,7 +184,7 @@ chart, with the open read as a chart by `AlgebraicGeometry.Space.chartOpens` rat
 `AlgebraicGeometry.Space.openChart`. -/
 theorem openChartIdeal_eq_map_chartOpens
     (N : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
-    (A : SmallEtale B S hS X.1) (V : (chartScheme A).Opens) :
+    (A : SmallEtale B S hS X.obj) (V : (chartScheme A).Opens) :
     openChartIdeal B S hS X N A V =
       Ideal.map (V.topIso.hom).hom (N.obj (op ((chartOpens B S hS A).obj V))) :=
   (map_submodule_obj_eq_of_chart_eq B S hS X N (chartOpens_obj_eq_openChart B S hS A V)
@@ -204,10 +204,10 @@ because the ideal cutting out the scheme-theoretic support is the annihilator id
 @[stacks 07U0 "part (1): on a scheme U étale over X the scheme-theoretic support of the \
 restriction of F, in the sense of schemes, is the sheaf of ideals that the scheme-theoretic \
 support of F cuts out on U"]
-theorem schemeTheoreticSupport_chartRestrictionSheaf (F : Modules.{u, u} B S hS X.1 X.2)
+theorem schemeTheoreticSupport_chartRestrictionSheaf (F : Modules.{u, u} B S hS X.obj X.property)
     (hF : F.IsQuasicoherentOnSite) (hFft : SheafOfModules.IsFiniteTypeOnSite F)
-    (Z : ClosedSubspaces B S hS X.1) (hZ : Z.1 = schemeTheoreticSupport B S hS X F)
-    (A : SmallEtale B S hS X.1) :
+    (Z : ClosedSubspaces B S hS X.obj) (hZ : Z.val = schemeTheoreticSupport B S hS X F)
+    (A : SmallEtale B S hS X.obj) :
     letI : (chartRestrictionSheaf B S hS X F A).IsQuasicoherent :=
       isQuasicoherent_chartRestrictionSheaf B S hS X F hF A
     letI : (chartRestrictionSheaf B S hS X F A).IsFiniteType :=
@@ -220,7 +220,7 @@ theorem schemeTheoreticSupport_chartRestrictionSheaf (F : Modules.{u, u} B S hS 
   obtain ⟨hZ', hid'⟩ := exists_isClosedSubspace_schemeTheoreticSupport B S hS X F hF
     (Stacks.SheafOfModules.presheaf_isFiniteType_of_isFiniteTypeOnSite F hFft)
   have hid : definingIdealSheaf B S hS X Z = annihilatorIdealSheaf B S hS X F := by
-    rw [show Z = (⟨schemeTheoreticSupport B S hS X F, hZ'⟩ : ClosedSubspaces B S hS X.1) from
+    rw [show Z = (⟨schemeTheoreticSupport B S hS X F, hZ'⟩ : ClosedSubspaces B S hS X.obj) from
       Subtype.ext hZ]
     exact hid'
   refine Scheme.IdealSheafData.ext (funext fun V => ?_)

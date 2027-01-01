@@ -51,14 +51,15 @@ theorem finrank_cohomologyOverField_zero_tensorPower_three_dualizingSheafOverFie
     haveI := connectedSpace_of_isIso_globalSections k (X ↘ Spec (.of k))
     letI := isInvertible_dualizingSheafOverField_of_hasAtWorstNodalSingularities k X hdim hnodal
     (Module.finrank k (cohomologyOverField k (X ↘ Spec (.of k))
-      (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2
+      (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property
         (Stacks.Duality.dualizingSheafOverField (X ↘ Spec (.of k))) 3) 0) : ℤ) =
       5 * (genus (X ↘ Spec (.of k)) : ℤ) - 5 := by
   have := connectedSpace_of_isIso_globalSections k (X ↘ Spec (.of k))
   let := isInvertible_dualizingSheafOverField_of_hasAtWorstNodalSingularities k X hdim hnodal
   have hdim' : topologicalKrullDim X ≤ 1 := hdim.le
   have hχ := finsum_alternating_finrank_cohomologyOverField_eq_sub_of_isZero k
-    (X ↘ Spec (.of k)) (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2
+    (X ↘ Spec (.of k)) (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf
+        X.ringCatSheaf.property
         (Stacks.Duality.dualizingSheafOverField (X ↘ Spec (.of k))) 3)
     (isZero_cohomologyOverField_two_le k (X ↘ Spec (.of k)) hdim' _)
   have hχO := finsum_alternating_finrank_cohomologyOverField_eq_sub_of_isZero k
@@ -71,7 +72,7 @@ theorem finrank_cohomologyOverField_zero_tensorPower_three_dualizingSheafOverFie
   have hω2 := invertibleCurveDegree_dualizingSheafOverField_of_isInvertible k
     (X ↘ Spec (.of k)) hdim'
   have hz : Module.finrank k (cohomologyOverField k (X ↘ Spec (.of k))
-      (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2
+      (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property
         (Stacks.Duality.dualizingSheafOverField (X ↘ Spec (.of k))) 3) 1) = 0 :=
     have := ModuleCat.subsingleton_of_isZero
       (isZero_cohomology_one_tensorPower_three_dualizingSheafOverField hdim hg hnodal hω)
@@ -103,17 +104,17 @@ theorem exists_isClosedImmersion_tensorPower_three_dualizingSheafOverField
         Nonempty ((Scheme.Modules.pullback φ).obj
             (Stacks.AmpleProjectiveImmersion.projectiveSpaceTwistingSheaf
               (5 * genus (X ↘ Spec (.of k)) - 6) (Spec (.of k))) ≅
-          Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2
+          Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property
             (Stacks.Duality.dualizingSheafOverField (X ↘ Spec (.of k))) 3) := by
   classical
   have := connectedSpace_of_isIso_globalSections k (X ↘ Spec (.of k))
   let := isInvertible_dualizingSheafOverField_of_hasAtWorstNodalSingularities k X hdim hnodal
   let := Stacks.SheafOfModules.Invertible.tensorPower_isInvertible X.presheaf
-    X.ringCatSheaf.2 (Stacks.Duality.dualizingSheafOverField (X ↘ Spec (.of k))) 3
+    X.ringCatSheaf.property (Stacks.Duality.dualizingSheafOverField (X ↘ Spec (.of k))) 3
   set n := 5 * genus (X ↘ Spec (.of k)) - 6 with hn
   set p := X ↘ Spec (.of k)
-  set L : X.Modules := Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2
-    (Stacks.Duality.dualizingSheafOverField p) 3
+  set L : X.Modules := Stacks.SheafOfModules.Invertible.tensorPower X.presheaf
+    X.ringCatSheaf.property (Stacks.Duality.dualizingSheafOverField p) 3
   have htail := forall_not_isRationalTail_of_isAmple_dualizingSheafOverField hdim hnodal hω
   have hgen := generatesStalks_id_of_isGeneratedByGlobalSections L
     (isGeneratedByGlobalSections_tensorPower_dualizingSheafOverField_of_forall_not_isRationalTail

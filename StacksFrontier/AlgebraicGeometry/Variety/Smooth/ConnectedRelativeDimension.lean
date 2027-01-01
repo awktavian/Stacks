@@ -45,7 +45,7 @@ theorem exists_smoothOfRelativeDimension_of_connectedSpace {k : Type u} [Field k
       exact topologicalKrullDim_eq_of_smoothOfRelativeDimension_over_field (n z) (W.ι ≫ f)
     exact_mod_cast (dim_eq y inf_le_right).symm.trans (dim_eq x inf_le_left)
   have hloc : IsLocallyConstant n := IsLocallyConstant.iff_exists_open _ |>.2 fun y =>
-    ⟨V y, (V y).2, hxV y, fun z hz => key y z hz⟩
+    ⟨V y, (V y).is_open', hxV y, fun z hz => key y z hz⟩
   have hall : ∀ y, n y = n x₀ := fun y => hloc.apply_eq_of_preconnectedSpace y x₀
   exact ⟨n x₀, IsZariskiLocalAtSource.of_iSup_eq_top V
     (top_unique fun y _ => TopologicalSpace.Opens.mem_iSup.2 ⟨y, hxV y⟩) fun i => hall i ▸ hn i⟩

@@ -44,6 +44,10 @@ polarization used in the proof of [Stacks, Tag 03U1].
   not change the family Fitting ideal sheaf.
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TensorProduct
@@ -66,7 +70,7 @@ theorem range_baseChange_eq (d : C₀ →ₗ[R] C₁) (S : Type u) [CommRing S] 
       (TensorProduct.AlgebraTensorModule.lTensor S S ((LinearMap.range d).subtype)) := by
   refine SetLike.ext' ?_
   have h1 : (⇑(d.baseChange S) : S ⊗[R] C₀ → S ⊗[R] C₁) = ⇑(LinearMap.lTensor S d) :=
-    LinearMap.baseChange_eq_ltensor d
+    LinearMap.baseChange_eq_lTensor d
   have h2 : (⇑(TensorProduct.AlgebraTensorModule.lTensor S S ((LinearMap.range d).subtype)) :
       S ⊗[R] (LinearMap.range d) → S ⊗[R] C₁) =
       ⇑(LinearMap.lTensor S (LinearMap.range d).subtype) :=
@@ -164,7 +168,7 @@ theorem cechFitting_baseChange {A A' : Type u} [CommRing A] [Algebra k A] [CommR
     (isAffineOpen_sqCover fX U hUaff gA fA hA)
   have hcongr := cechD_congr fA' (fun i => g ⁻¹ᵁ (sqCover U gA i)) e
   rw [cechFitting, cechFitting]
-  show _ = Ideal.map (algebraMap A A') _
+  change _ = Ideal.map (algebraMap A A') _
   rw [← fittingCoker_baseChange _ hmodel A']
   have h1 := (hmodel.baseChange A').of_linearEquiv _ _ _ hcomm
   have h2 := h1.of_linearEquiv _ _ _ hcongr
@@ -193,7 +197,7 @@ theorem specMap_chartAlgebra {A : CommRingCat.{u}} (j : Spec A ⟶ T) :
     letI := chartAlgebra tT j
     Spec.map (CommRingCat.ofHom (algebraMap k A)) = j ≫ tT := by
   let := chartAlgebra tT j
-  show Spec.map (CommRingCat.ofHom (Spec.preimage (j ≫ tT)).hom) = _
+  change Spec.map (CommRingCat.ofHom (Spec.preimage (j ≫ tT)).hom) = _
   rw [CommRingCat.ofHom_hom, Spec.map_preimage]
 
 omit [IsProper fX] in
@@ -271,20 +275,21 @@ theorem pullbackMap_id_eq :
 /-- **The Fitting ideal sheaf of `H¹` of a family**: the ideal sheaf on `T` whose ideal on an
 affine open `V` is `Fit₀(H¹(X ×_k V, M))`. -/
 def familyFitting : T.IdealSheafData where
-  ideal V := chartFitting fX U hU hUaff tT M V.2.fromSpec
+  ideal V := chartFitting fX U hU hUaff tT M V.property.fromSpec
   map_ideal_basicOpen V f := by
     have e : (Scheme.Modules.pullback (pullback.map fX tT fX tT (𝟙 _) (𝟙 T) (𝟙 _) (by simp)
         (by rw [Category.comp_id, Category.id_comp]))).obj M ≅ M :=
       (Scheme.Modules.pullbackCongr (pullbackMap_id_eq fX tT)).app M ≪≫
         (Scheme.Modules.pullbackId _).app M
     exact (chartFitting_baseChange fX U hU hUaff tT M tT (𝟙 T) (Category.id_comp _) M e
-      V.2.fromSpec (T.affineBasicOpen f).2.fromSpec _
-      (by rw [Category.comp_id]; exact IsAffineOpen.map_fromSpec V.2
-            (T.affineBasicOpen f).2 _)).symm
+      V.property.fromSpec (T.affineBasicOpen f).property.fromSpec _
+      (by rw [Category.comp_id]; exact IsAffineOpen.map_fromSpec V.property
+            (T.affineBasicOpen f).property _)).symm
 
 /-- The ideal of `familyFitting` on an affine open `V` is the chart Fitting ideal of `V ⟶ T`. -/
 theorem familyFitting_ideal (V : T.affineOpens) :
-    (familyFitting fX U hU hUaff tT M).ideal V = chartFitting fX U hU hUaff tT M V.2.fromSpec :=
+    (familyFitting fX U hU hUaff tT
+        M).ideal V = chartFitting fX U hU hUaff tT M V.property.fromSpec :=
   rfl
 
 end Family
@@ -297,27 +302,27 @@ section Comap
 `h : X ⟶ Y`, affine opens `V ⊆ Y` and `V' ⊆ h⁻¹ V`, the ideal of `I.comap h` on `V'` is generated
 by the image of the ideal of `I` on `V`. -/
 theorem ideal_comap_of_le {X Y : Scheme.{u}} (I : Y.IdealSheafData) (h : X ⟶ Y)
-    (V : Y.affineOpens) (V' : X.affineOpens) (hle : V'.1 ≤ h ⁻¹ᵁ V.1) :
-    (I.comap h).ideal V' = Ideal.map (h.appLE V.1 V'.1 hle).hom (I.ideal V) := by
-  have hV : IsAffine V.1.toScheme := V.2
-  have hV' : IsAffine V'.1.toScheme := V'.2
-  set r := h.resLE V.1 V'.1 hle
-  have hcomap : (I.comap V.1.ι).comap r = (I.comap h).comap V'.1.ι := by
+    (V : Y.affineOpens) (V' : X.affineOpens) (hle : V'.val ≤ h ⁻¹ᵁ V.val) :
+    (I.comap h).ideal V' = Ideal.map (h.appLE V.val V'.val hle).hom (I.ideal V) := by
+  have hV : IsAffine V.val.toScheme := V.property
+  have hV' : IsAffine V'.val.toScheme := V'.property
+  set r := h.resLE V.val V'.val hle
+  have hcomap : (I.comap V.val.ι).comap r = (I.comap h).comap V'.val.ι := by
     rw [← Scheme.IdealSheafData.comap_comp, ← Scheme.IdealSheafData.comap_comp,
       Scheme.Hom.resLE_comp_ι]
-  have key := Stacks.IdealSheaf.ideal_comap_top_of_isAffine (I.comap V.1.ι) r
-  have e1 := (congrArg (fun K : V'.1.toScheme.IdealSheafData =>
-      K.ideal ⟨⊤, isAffineOpen_top V'.1.toScheme⟩) hcomap).trans
-    (Stacks.IdealSheaf.ideal_comap_ι_top (I.comap h) V'.2 _)
-  have e2 := Stacks.IdealSheaf.ideal_comap_ι_top I V.2 (isAffineOpen_top V.1.toScheme)
-  have hgtop : r.appTop = V.1.topIso.hom ≫ h.appLE V.1 V'.1 hle ≫ V'.1.topIso.inv := by
+  have key := Stacks.IdealSheaf.ideal_comap_top_of_isAffine (I.comap V.val.ι) r
+  have e1 := (congrArg (fun K : V'.val.toScheme.IdealSheafData =>
+      K.ideal ⟨⊤, isAffineOpen_top V'.val.toScheme⟩) hcomap).trans
+    (Stacks.IdealSheaf.ideal_comap_ι_top (I.comap h) V'.property _)
+  have e2 := Stacks.IdealSheaf.ideal_comap_ι_top I V.property (isAffineOpen_top V.val.toScheme)
+  have hgtop : r.appTop = V.val.topIso.hom ≫ h.appLE V.val V'.val hle ≫ V'.val.topIso.inv := by
     rw [Scheme.Hom.appTop, Scheme.Hom.resLE_app_top]
-  have main : Ideal.map V'.1.topIso.inv.hom ((I.comap h).ideal V') =
-      Ideal.map V'.1.topIso.inv.hom (Ideal.map (h.appLE V.1 V'.1 hle).hom (I.ideal V)) := by
+  have main : Ideal.map V'.val.topIso.inv.hom ((I.comap h).ideal V') =
+      Ideal.map V'.val.topIso.inv.hom (Ideal.map (h.appLE V.val V'.val hle).hom (I.ideal V)) := by
     simp only at e1
     rw [← e1, key, e2, Ideal.map_map, ← CommRingCat.hom_comp, hgtop, Iso.inv_hom_id_assoc,
       CommRingCat.hom_comp, ← Ideal.map_map]
-  exact Stacks.IdealSheaf.ideal_map_hom_injective V'.1.topIso.symm main
+  exact Stacks.IdealSheaf.ideal_map_hom_injective V'.val.topIso.symm main
 
 variable {k : Type u} [Field k] {X : Scheme.{u}} (fX : X ⟶ Spec (.of k)) [IsProper fX]
   (U : Stacks.TwoAffineCech.Cover.{u} → X.Opens) (hU : (⊤ : X.Opens) = ⨆ i, U i)
@@ -332,8 +337,8 @@ theorem familyFitting_comap {T' : Scheme.{u}} (tT' : T' ⟶ Spec (.of k)) (h : T
     (e : (Scheme.Modules.pullback (pullback.map fX tT' fX tT (𝟙 _) h (𝟙 _) (by simp)
       (by rw [Category.comp_id, htT]))).obj M ≅ M') :
     (familyFitting fX U hU hUaff tT M).comap h = familyFitting fX U hU hUaff tT' M' := by
-  let ι := {p : T.affineOpens × T'.affineOpens // p.2.1 ≤ h ⁻¹ᵁ p.1.1}
-  refine Scheme.IdealSheafData.ext_of_iSup_eq_top (ι := ι) (fun p => p.1.2) ?_ ?_
+  let ι := {p : T.affineOpens × T'.affineOpens // p.2.val ≤ h ⁻¹ᵁ p.1.val}
+  refine Scheme.IdealSheafData.ext_of_iSup_eq_top (ι := ι) (fun p => p.val.2) ?_ ?_
   · refine eq_top_iff.2 fun x _ => ?_
     obtain ⟨_, ⟨V, hV, rfl⟩, hxV, -⟩ :=
       T.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (h x)) isOpen_univ
@@ -342,10 +347,10 @@ theorem familyFitting_comap {T' : Scheme.{u}} (tT' : T' ⟶ Spec (.of k)) (h : T
         (h ⁻¹ᵁ V).isOpen
     exact TopologicalSpace.Opens.mem_iSup.2 ⟨⟨(⟨V, hV⟩, ⟨V', hV'⟩), hV'le⟩, hxV'⟩
   · intro p
-    rw [ideal_comap_of_le _ h p.1.1 p.1.2 p.2, familyFitting_ideal, familyFitting_ideal]
-    exact (chartFitting_baseChange fX U hU hUaff tT M tT' h htT M' e p.1.1.2.fromSpec
-      p.1.2.2.fromSpec (h.appLE p.1.1.1 p.1.2.1 p.2)
-      (IsAffineOpen.SpecMap_appLE_fromSpec h p.1.1.2 p.1.2.2 p.2)).symm
+    rw [ideal_comap_of_le _ h p.val.1 p.val.2 p.property, familyFitting_ideal, familyFitting_ideal]
+    exact (chartFitting_baseChange fX U hU hUaff tT M tT' h htT M' e p.val.1.property.fromSpec
+      p.val.2.property.fromSpec (h.appLE p.val.1.val p.val.2.val p.property)
+      (IsAffineOpen.SpecMap_appLE_fromSpec h p.val.1.property p.val.2.property p.property)).symm
 
 end Comap
 
@@ -356,7 +361,8 @@ section Twist
 /-- **A Picard class is trivial on a neighbourhood of every point**, on an affine open. -/
 theorem exists_affineOpen_schemePullbackClass_fromSpec_eq_zero {T : Scheme.{u}}
     (N : Stacks.Picard.ofScheme T) (t : T) :
-    ∃ V : T.affineOpens, t ∈ V.1 ∧ Stacks.Picard.schemePullbackClass V.2.fromSpec N = 0 := by
+    ∃ V : T.affineOpens,
+      t ∈ V.val ∧ Stacks.Picard.schemePullbackClass V.property.fromSpec N = 0 := by
   obtain ⟨W, htW, hW⟩ := Stacks.Divisors.exists_isTrivial_restrict_preimage_of_isFinite (𝟙 T)
     (Stacks.PicardCurve.rep N) t
   have hW' : Stacks.Picard.schemePullbackClass ((𝟙 T) ⁻¹ᵁ W).ι N = 0 := by
@@ -383,7 +389,7 @@ theorem exists_affineOpen_schemePullbackClass_fromSpec_eq_zero {T : Scheme.{u}}
   have hVW' : V ≤ (𝟙 T) ⁻¹ᵁ W := hVW
   have hfac : hV'.fromSpec = (hV'.isoSpec.inv ≫ T.homOfLE hVW') ≫ ((𝟙 T) ⁻¹ᵁ W).ι := by
     rw [Category.assoc, Scheme.homOfLE_ι, IsAffineOpen.isoSpec_inv_ι]
-  show Stacks.Picard.schemePullbackClass hV'.fromSpec N = 0
+  change Stacks.Picard.schemePullbackClass hV'.fromSpec N = 0
   rw [hfac, ← Stacks.Picard.schemePullbackClass_comp, hW']
   exact (Stacks.Picard.schemePullbackClassHom (hV'.isoSpec.inv ≫ T.homOfLE hVW')).map_zero
 
@@ -428,21 +434,23 @@ theorem familyFitting_rep_add_pullback (x : Stacks.Picard.ofScheme (pullback fX 
     familyFitting fX U hU hUaff tT
         (Stacks.PicardCurve.rep (x + Stacks.Picard.schemePullbackClass (pullback.snd fX tT) n)) =
       familyFitting fX U hU hUaff tT (Stacks.PicardCurve.rep x) := by
-  let ι := {V : T.affineOpens // Stacks.Picard.schemePullbackClass V.2.fromSpec n = 0}
-  refine Scheme.IdealSheafData.ext_of_iSup_eq_top (ι := ι) (fun V => V.1) ?_ ?_
+  let ι := {V : T.affineOpens // Stacks.Picard.schemePullbackClass V.property.fromSpec n = 0}
+  refine Scheme.IdealSheafData.ext_of_iSup_eq_top (ι := ι) (fun V => V.val) ?_ ?_
   · refine eq_top_iff.2 fun t _ => ?_
     obtain ⟨V, htV, hV⟩ := exists_affineOpen_schemePullbackClass_fromSpec_eq_zero n t
     exact TopologicalSpace.Opens.mem_iSup.2 ⟨⟨V, hV⟩, htV⟩
   · intro V
     rw [familyFitting_ideal, familyFitting_ideal, chartFitting, chartFitting]
-    let := chartAlgebra tT V.1.2.fromSpec
-    refine cechFitting_congr fX U hU hUaff (pullback.fst fX (V.1.2.fromSpec ≫ tT))
-      (pullback.snd fX (V.1.2.fromSpec ≫ tT)) (isPullback_chart fX tT V.1.2.fromSpec) _ _ ?_
-    have hcl := schemePullbackClass_chartMap_add fX tT V.1.2.fromSpec x n V.2
+    let := chartAlgebra tT V.val.property.fromSpec
+    refine cechFitting_congr fX U hU hUaff (pullback.fst fX (V.val.property.fromSpec ≫ tT))
+      (pullback.snd fX (V.val.property.fromSpec ≫ tT)) (isPullback_chart fX tT
+          V.val.property.fromSpec) _ _ ?_
+    have hcl := schemePullbackClass_chartMap_add fX tT V.val.property.fromSpec x n V.property
     obtain ⟨e₁⟩ := Stacks.PicardCurve.nonempty_rep_schemePullbackClass_iso
-      (chartMap fX tT V.1.2.fromSpec) (x + Stacks.Picard.schemePullbackClass (pullback.snd fX tT) n)
+      (chartMap fX tT V.val.property.fromSpec) (x +
+          Stacks.Picard.schemePullbackClass (pullback.snd fX tT) n)
     obtain ⟨e₂⟩ := Stacks.PicardCurve.nonempty_rep_schemePullbackClass_iso
-      (chartMap fX tT V.1.2.fromSpec) x
+      (chartMap fX tT V.val.property.fromSpec) x
     exact ⟨e₁.symm ≪≫ eqToIso (congrArg Stacks.PicardCurve.rep hcl) ≪≫ e₂⟩
 
 end Twist

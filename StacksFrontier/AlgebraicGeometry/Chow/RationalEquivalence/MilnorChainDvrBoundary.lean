@@ -110,9 +110,9 @@ general one-dimensional case to [Kato-Milnor-K]. This is therefore a restriction
 hypothesis standing in for an unproved result. -/
 def HasDvrPointClosureStalks (j : ℤ) : Prop :=
   ∀ (x : pointsOfDimension C p (j + 1)) (x' : pointsOfDimension C p j)
-    (h : (x.1 : X) ⤳ (x'.1 : X)),
-    IsDiscreteValuationRing ↥((integralComponentAt (x.1 : X)).subscheme.presheaf.stalk
-      (pointClosurePoint (x.1 : X) (specializes_iff_mem_closure.mp h)))
+    (h : (x.val : X) ⤳ (x'.val : X)),
+    IsDiscreteValuationRing ↥((integralComponentAt (x.val : X)).subscheme.presheaf.stalk
+      (pointClosurePoint (x.val : X) (specializes_iff_mem_closure.mp h)))
 
 /-! ### The local component -/
 
@@ -158,10 +158,10 @@ of `δ`-dimension `j`: the local component applied to the class of the chain at 
 `x` does not specialize to `x'`. -/
 def milnorChainDvrBoundaryTerm (i : ℕ) (j : ℤ) (hdvr : HasDvrPointClosureStalks C p j)
     (ξ : MilnorChainGroup C p (j + 1) (i + 1)) (x : pointsOfDimension C p (j + 1))
-    (x' : pointsOfDimension C p j) : MilnorKTheory ↥(X.residueField x'.1) i :=
-  if h : (x.1 : X) ⤳ (x'.1 : X) then
-    pointClosureDvrMilnorBoundary x.1 (specializes_iff_mem_closure.mp h) (hdvr x x' h) i
-      (ξ.1 x)
+    (x' : pointsOfDimension C p j) : MilnorKTheory ↥(X.residueField x'.val) i :=
+  if h : (x.val : X) ⤳ (x'.val : X) then
+    pointClosureDvrMilnorBoundary x.val (specializes_iff_mem_closure.mp h) (hdvr x x' h) i
+      (ξ.val x)
   else 0
 
 open Classical in
@@ -171,10 +171,10 @@ class of the chain at `x`. -/
 theorem milnorChainDvrBoundaryTerm_of_specializes (i : ℕ) (j : ℤ)
     (hdvr : HasDvrPointClosureStalks C p j) (ξ : MilnorChainGroup C p (j + 1) (i + 1))
     (x : pointsOfDimension C p (j + 1)) (x' : pointsOfDimension C p j)
-    (h : (x.1 : X) ⤳ (x'.1 : X)) :
+    (h : (x.val : X) ⤳ (x'.val : X)) :
     milnorChainDvrBoundaryTerm C p i j hdvr ξ x x' =
-      pointClosureDvrMilnorBoundary x.1 (specializes_iff_mem_closure.mp h) (hdvr x x' h) i
-        (ξ.1 x) := by
+      pointClosureDvrMilnorBoundary x.val (specializes_iff_mem_closure.mp h) (hdvr x x' h) i
+        (ξ.val x) := by
   rw [milnorChainDvrBoundaryTerm]
   split
   · rfl
@@ -187,7 +187,7 @@ omit [LocallyOfFiniteType p] in
 theorem milnorChainDvrBoundaryTerm_of_not_specializes (i : ℕ) (j : ℤ)
     (hdvr : HasDvrPointClosureStalks C p j) (ξ : MilnorChainGroup C p (j + 1) (i + 1))
     (x : pointsOfDimension C p (j + 1)) (x' : pointsOfDimension C p j)
-    (h : ¬(x.1 : X) ⤳ (x'.1 : X)) :
+    (h : ¬(x.val : X) ⤳ (x'.val : X)) :
     milnorChainDvrBoundaryTerm C p i j hdvr ξ x x' = 0 := by
   rw [milnorChainDvrBoundaryTerm]
   split
@@ -200,7 +200,7 @@ omit [LocallyOfFiniteType p] in
 /-- Where the chain vanishes, the point contributes nothing. -/
 theorem milnorChainDvrBoundaryTerm_of_eq_zero (i : ℕ) (j : ℤ)
     (hdvr : HasDvrPointClosureStalks C p j) (ξ : MilnorChainGroup C p (j + 1) (i + 1))
-    {x : pointsOfDimension C p (j + 1)} (hx : ξ.1 x = 0) (x' : pointsOfDimension C p j) :
+    {x : pointsOfDimension C p (j + 1)} (hx : ξ.val x = 0) (x' : pointsOfDimension C p j) :
     milnorChainDvrBoundaryTerm C p i j hdvr ξ x x' = 0 := by
   rw [milnorChainDvrBoundaryTerm]
   split
@@ -218,7 +218,7 @@ theorem milnorChainDvrBoundaryTerm_add (i : ℕ) (j : ℤ) (hdvr : HasDvrPointCl
         milnorChainDvrBoundaryTerm C p i j hdvr η x x' := by
   rw [milnorChainDvrBoundaryTerm, milnorChainDvrBoundaryTerm, milnorChainDvrBoundaryTerm]
   split
-  · rw [show (ξ + η).1 x = ξ.1 x + η.1 x from rfl, map_add]
+  · rw [show (ξ + η).val x = ξ.val x + η.val x from rfl, map_add]
   · rw [add_zero]
 
 omit [LocallyOfFiniteType p] in
@@ -231,16 +231,16 @@ theorem finite_support_milnorChainDvrBoundaryTerm (i : ℕ) (j : ℤ)
     (Function.support fun x : pointsOfDimension C p (j + 1) ↦
       milnorChainDvrBoundaryTerm C p i j hdvr ξ x x').Finite := by
   obtain ⟨t, ht, hfin⟩ :=
-    locallyFinite_closure_milnorChainSupport C p (j + 1) (i + 1) ξ x'.1
+    locallyFinite_closure_milnorChainSupport C p (j + 1) (i + 1) ξ x'.val
   refine (Set.Finite.image
-    (fun q : {x : pointsOfDimension C p (j + 1) // ξ.1 x ≠ 0} ↦ q.1) hfin).subset ?_
+    (fun q : {x : pointsOfDimension C p (j + 1) // ξ.val x ≠ 0} ↦ q.val) hfin).subset ?_
   intro x hx
-  have hax : ξ.1 x ≠ 0 := fun h ↦
+  have hax : ξ.val x ≠ 0 := fun h ↦
     hx (milnorChainDvrBoundaryTerm_of_eq_zero C p i j hdvr ξ h x')
-  have hspec : (x.1 : X) ⤳ (x'.1 : X) := by
+  have hspec : (x.val : X) ⤳ (x'.val : X) := by
     by_contra hnot
     exact hx (milnorChainDvrBoundaryTerm_of_not_specializes C p i j hdvr ξ x x' hnot)
-  exact ⟨⟨x, hax⟩, ⟨x'.1, specializes_iff_mem_closure.mp hspec, mem_of_mem_nhds ht⟩, rfl⟩
+  exact ⟨⟨x, hax⟩, ⟨x'.val, specializes_iff_mem_closure.mp hspec, mem_of_mem_nhds ht⟩, rfl⟩
 
 /-! ### The coefficient -/
 
@@ -249,7 +249,7 @@ finite sum, over the points `x` of `δ`-dimension `j + 1`, of the local tame-sym
 the classes of the chain. -/
 def milnorChainDvrBoundaryCoeff (i : ℕ) (j : ℤ) (hdvr : HasDvrPointClosureStalks C p j)
     (ξ : MilnorChainGroup C p (j + 1) (i + 1)) (x' : pointsOfDimension C p j) :
-    MilnorKTheory ↥(X.residueField x'.1) i :=
+    MilnorKTheory ↥(X.residueField x'.val) i :=
   ∑ᶠ x : pointsOfDimension C p (j + 1), milnorChainDvrBoundaryTerm C p i j hdvr ξ x x'
 
 omit [LocallyOfFiniteType p] in
@@ -281,33 +281,34 @@ scheme `closure {x}`, so `Stacks.Chow.finite_stalkDvrMilnorBoundary_ne_zero` app
 theorem finite_milnorChainDvrBoundaryTerm_ne_zero (i : ℕ) (j : ℤ)
     (hdvr : HasDvrPointClosureStalks C p j) (ξ : MilnorChainGroup C p (j + 1) (i + 1))
     (x : pointsOfDimension C p (j + 1)) (U : X.Opens) (hU : IsCompact (U : Set X)) :
-    {x' : pointsOfDimension C p j | (x'.1 : X) ∈ (U : Set X) ∧
+    {x' : pointsOfDimension C p j | (x'.val : X) ∈ (U : Set X) ∧
       milnorChainDvrBoundaryTerm C p i j hdvr ξ x x' ≠ 0}.Finite := by
   classical
-  let _ : IsLocallyNoetherian (integralComponentAt x.1).subscheme :=
-    LocallyOfFiniteType.isLocallyNoetherian ((integralComponentAt x.1).subschemeι ≫ p)
-  have hVcompact : IsCompact ((((integralComponentAt x.1).subschemeι ⁻¹ᵁ U) :
-      Set (integralComponentAt x.1).subscheme) : Set (integralComponentAt x.1).subscheme) :=
-    ((integralComponentAt x.1).subschemeι.isClosedEmbedding.isInducing.isCompact_preimage
-      (integralComponentAt x.1).subschemeι.isClosedEmbedding.isClosed_range hU)
-  have hfin := finite_stalkDvrMilnorBoundary_ne_zero (pointClosureFunctionFieldEquiv x.1)
-    ((integralComponentAt x.1).subschemeι ⁻¹ᵁ U) hVcompact i (ξ.1 x)
-  refine Set.Finite.of_finite_image (f := fun x' : pointsOfDimension C p j ↦ (x'.1 : X))
-    ((hfin.image fun z ↦ ((integralComponentAt x.1).subschemeι z.1 : X)).subset ?_)
+  let _ : IsLocallyNoetherian (integralComponentAt x.val).subscheme :=
+    LocallyOfFiniteType.isLocallyNoetherian ((integralComponentAt x.val).subschemeι ≫ p)
+  have hVcompact : IsCompact ((((integralComponentAt x.val).subschemeι ⁻¹ᵁ U) :
+      Set (integralComponentAt x.val).subscheme) : Set (integralComponentAt x.val).subscheme) :=
+    ((integralComponentAt x.val).subschemeι.isClosedEmbedding.isInducing.isCompact_preimage
+      (integralComponentAt x.val).subschemeι.isClosedEmbedding.isClosed_range hU)
+  have hfin := finite_stalkDvrMilnorBoundary_ne_zero (pointClosureFunctionFieldEquiv x.val)
+    ((integralComponentAt x.val).subschemeι ⁻¹ᵁ U) hVcompact i (ξ.val x)
+  refine Set.Finite.of_finite_image (f := fun x' : pointsOfDimension C p j ↦ (x'.val : X))
+    ((hfin.image fun z ↦ ((integralComponentAt x.val).subschemeι z.val : X)).subset ?_)
     (Set.injOn_of_injective Subtype.val_injective)
   rintro _ ⟨x', ⟨hx'U, hx'ne⟩, rfl⟩
-  by_cases hspec : (x.1 : X) ⤳ (x'.1 : X)
-  · have hmem : (x'.1 : X) ∈ closure ({(x.1 : X)} : Set X) := specializes_iff_mem_closure.mp hspec
-    refine ⟨⟨pointClosurePoint x.1 hmem, hdvr x x' hspec⟩, ⟨?_, ?_⟩,
-      subschemeι_pointClosurePoint x.1 hmem⟩
-    · show (integralComponentAt x.1).subschemeι (pointClosurePoint x.1 hmem) ∈ (U : Set X)
-      rw [subschemeι_pointClosurePoint x.1 hmem]
+  by_cases hspec : (x.val : X) ⤳ (x'.val : X)
+  · have hmem : (x'.val : X) ∈ closure ({(x.val : X)} : Set X) :=
+      specializes_iff_mem_closure.mp hspec
+    refine ⟨⟨pointClosurePoint x.val hmem, hdvr x x' hspec⟩, ⟨?_, ?_⟩,
+      subschemeι_pointClosurePoint x.val hmem⟩
+    · change (integralComponentAt x.val).subschemeι (pointClosurePoint x.val hmem) ∈ (U : Set X)
+      rw [subschemeι_pointClosurePoint x.val hmem]
       exact hx'U
     · intro hzero
       refine hx'ne ?_
       rw [milnorChainDvrBoundaryTerm_of_specializes C p i j hdvr ξ x x' hspec]
-      exact pointClosureDvrMilnorBoundary_eq_zero_of_stalkDvrMilnorBoundary_eq_zero x.1 hmem
-        (hdvr x x' hspec) i (ξ.1 x) hzero
+      exact pointClosureDvrMilnorBoundary_eq_zero_of_stalkDvrMilnorBoundary_eq_zero x.val hmem
+        (hdvr x x' hspec) i (ξ.val x) hzero
   · exact absurd (milnorChainDvrBoundaryTerm_of_not_specializes C p i j hdvr ξ x x' hspec) hx'ne
 
 /-- **The family of coefficients is locally finite.** On a quasi-compact open `U` only finitely
@@ -317,11 +318,11 @@ contributes at only finitely many points of `U`. -/
 theorem finite_milnorChainDvrBoundaryCoeff_ne_zero (i : ℕ) (j : ℤ)
     (hdvr : HasDvrPointClosureStalks C p j) (ξ : MilnorChainGroup C p (j + 1) (i + 1))
     (U : X.Opens) (hU : IsCompact (U : Set X)) :
-    {x' : pointsOfDimension C p j | (x'.1 : X) ∈ (U : Set X) ∧
+    {x' : pointsOfDimension C p j | (x'.val : X) ∈ (U : Set X) ∧
       milnorChainDvrBoundaryCoeff C p i j hdvr ξ x' ≠ 0}.Finite := by
   classical
-  have hF : {x : pointsOfDimension C p (j + 1) | (x.1 : X) ∈ (U : Set X) ∧
-      ξ.1 x ≠ 0}.Finite := ξ.2 U hU
+  have hF : {x : pointsOfDimension C p (j + 1) | (x.val : X) ∈ (U : Set X) ∧
+      ξ.val x ≠ 0}.Finite := ξ.property U hU
   refine (hF.biUnion
     (fun x _ ↦ finite_milnorChainDvrBoundaryTerm_ne_zero C p i j hdvr ξ x U hU)).subset ?_
   rintro x' ⟨hx'U, hx'ne⟩
@@ -333,19 +334,19 @@ theorem finite_milnorChainDvrBoundaryCoeff_ne_zero (i : ℕ) (j : ℤ)
       finsum_congr fun x ↦ not_not.mp fun hne ↦ hall ⟨x, hne⟩]
     exact finsum_zero
   obtain ⟨x, hx⟩ := hsupp
-  have hax : ξ.1 x ≠ 0 := fun h ↦
+  have hax : ξ.val x ≠ 0 := fun h ↦
     hx (milnorChainDvrBoundaryTerm_of_eq_zero C p i j hdvr ξ h x')
-  have hspec : (x.1 : X) ⤳ (x'.1 : X) := by
+  have hspec : (x.val : X) ⤳ (x'.val : X) := by
     by_contra hnot
     exact hx (milnorChainDvrBoundaryTerm_of_not_specializes C p i j hdvr ξ x x' hnot)
-  have hxU : (x.1 : X) ∈ (U : Set X) := by
+  have hxU : (x.val : X) ∈ (U : Set X) := by
     obtain ⟨v, hvU, hv⟩ := mem_closure_iff.mp (specializes_iff_mem_closure.mp hspec)
-      (U : Set X) U.2 hx'U
+      (U : Set X) U.is_open' hx'U
     rw [← Set.mem_singleton_iff.mp hv]
     exact hvU
-  exact Set.mem_biUnion (show x ∈ {y : pointsOfDimension C p (j + 1) | (y.1 : X) ∈ (U : Set X) ∧
-    ξ.1 y ≠ 0} from ⟨hxU, hax⟩) (show x' ∈ {y' : pointsOfDimension C p j |
-      (y'.1 : X) ∈ (U : Set X) ∧
+  exact Set.mem_biUnion (show x ∈ {y : pointsOfDimension C p (j + 1) | (y.val : X) ∈ (U : Set X) ∧
+    ξ.val y ≠ 0} from ⟨hxU, hax⟩) (show x' ∈ {y' : pointsOfDimension C p j |
+      (y'.val : X) ∈ (U : Set X) ∧
       milnorChainDvrBoundaryTerm C p i j hdvr ξ x y' ≠ 0} from ⟨hx'U, hx⟩)
 
 /-! ### The arrow -/
@@ -378,7 +379,7 @@ def milnorChainDvrBoundary (i : ℕ) (j : ℤ) (hdvr : HasDvrPointClosureStalks 
 @[simp]
 theorem milnorChainDvrBoundary_apply (i : ℕ) (j : ℤ) (hdvr : HasDvrPointClosureStalks C p j)
     (ξ : MilnorChainGroup C p (j + 1) (i + 1)) (x' : pointsOfDimension C p j) :
-    (milnorChainDvrBoundary C p i j hdvr ξ).1 x' =
+    (milnorChainDvrBoundary C p i j hdvr ξ).val x' =
       milnorChainDvrBoundaryCoeff C p i j hdvr ξ x' := rfl
 
 end Stacks.Chow

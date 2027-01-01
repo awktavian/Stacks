@@ -330,10 +330,10 @@ theorem exists_finiteOpenFactorization {A B : Type u} [CommRing A] [CommRing B] 
     obtain ⟨S', hfg, r, hrp, hbij⟩ :=
       Algebra.QuasiFiniteAt.exists_fg_and_exists_notMem_and_awayMap_bijective
         (R := A) p.asIdeal
-    refine ⟨S', hfg, r.1, r.2, hrp, fun a ↦ ?_⟩
+    refine ⟨S', hfg, r.val, r.property, hrp, fun a ↦ ?_⟩
     obtain ⟨x, m, hx⟩ := Localization.awayMap_surjective_iff.1 hbij.2 a
     have hx' : (r : B) ^ m * a = (x : B) := by simpa using hx.symm
-    exact ⟨m, hx' ▸ x.2⟩
+    exact ⟨m, hx' ▸ x.property⟩
   choose S hfg ρ₀ hmem hnotmem hdom using hZMT
   have hspan : Ideal.span (Set.range ρ₀) = ⊤ := by
     by_contra hne
@@ -341,16 +341,16 @@ theorem exists_finiteOpenFactorization {A B : Type u} [CommRing A] [CommRing B] 
     exact hnotmem ⟨q, hq.isPrime⟩ (hqle (Ideal.subset_span ⟨⟨q, hq.isPrime⟩, rfl⟩))
   obtain ⟨T, hTsub, hT1⟩ :=
     Submodule.mem_span_finite_of_mem_span ((Ideal.eq_top_iff_one _).1 hspan)
-  choose π hπ using fun x : {y : B // y ∈ T} ↦ hTsub x.2
+  choose π hπ using fun x : {y : B // y ∈ T} ↦ hTsub x.property
   refine exists_finiteOpenFactorization_of_awayCover
-    (ι := {y : B // y ∈ T}) (fun i ↦ S (π i)) (fun i ↦ i.1)
+    (ι := {y : B // y ∈ T}) (fun i ↦ S (π i)) (fun i ↦ i.val)
     (fun i ↦ hfg (π i)) (fun i ↦ ?_) (fun i a ↦ ?_) ?_
   · rw [← hπ i]
     exact hmem (π i)
   · rw [← hπ i]
     exact hdom (π i) a
   · refine (Ideal.eq_top_iff_one _).2 ?_
-    have hr : (Set.range fun i : {y : B // y ∈ T} ↦ (i.1 : B)) = (T : Set B) :=
+    have hr : (Set.range fun i : {y : B // y ∈ T} ↦ (i.val : B)) = (T : Set B) :=
       Subtype.range_coe
     rw [hr]
     exact hT1

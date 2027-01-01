@@ -11,10 +11,10 @@ of `X` at `F'`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.RingedTopos.elementSiteMapIso`: the site of elements of `F` as the site of
+* `AlgebraicGeometry.RingedSite.elementSiteMapIso`: the site of elements of `F` as the site of
   elements of `F'`, for `F ≅ F'`, as a functor of sites over the site of `X`.
-* `AlgebraicGeometry.RingedTopos.localizedToposEquivalenceOfIso` and
-  `AlgebraicGeometry.RingedTopos.localizedRingedToposHomOfIso`: the localization depends on the
+* `AlgebraicGeometry.RingedSite.localizedToposEquivalenceOfIso` and
+  `AlgebraicGeometry.RingedSite.localizedRingedToposHomOfIso`: the localization depends on the
   sheaf only up to isomorphism, on the topoi and as a morphism of ringed topoi.
 -/
 
@@ -25,9 +25,9 @@ open Stacks.Sheaves.ToposPullback Stacks.Sheaves.ToposPushforward
 
 universe v u
 
-namespace AlgebraicGeometry.RingedTopos
+namespace AlgebraicGeometry.RingedSite
 
-variable (X : RingedTopos.{v, u, v}) [EssentiallySmall.{v} X.C]
+variable (X : RingedSite.{u, v, v}) [EssentiallySmall.{v} X.C]
 
 /-! ### Moving a localization along an isomorphism of sheaves -/
 
@@ -41,10 +41,6 @@ the isomorphism is an equivalence onto the site of elements of `F'`. It is a fun
 site of `X` (`elementSiteMapIso_comp_elementProjection`). -/
 abbrev elementSiteMapIso : elementSite X F ⥤ elementSite X F' :=
   (CostructuredArrow.mapIso ((sheafToPresheaf X.J (Type v)).mapIso e)).functor
-
-/-- `elementSiteMapIso X e` is an equivalence of categories. -/
-instance : (elementSiteMapIso X e).IsEquivalence :=
-  (CostructuredArrow.mapIso ((sheafToPresheaf X.J (Type v)).mapIso e)).isEquivalence_functor
 
 omit [EssentiallySmall.{v} X.C] in
 /-- **Post-composition with the isomorphism leaves the projection to the site of `X`
@@ -96,9 +92,10 @@ noncomputable def localizedToposEquivalenceOfIso :
   Functor.IsDenseSubsite.sheafEquiv (elementTopology X F) (elementTopology X F')
     (elementSiteMapIso X e) (Type v)
 
+omit [EssentiallySmall.{v} X.C] in
 /-- `elementSiteMapIso` is continuous for the topology `(localizedRingedTopos X F').J`, which is
 definitionally `elementTopology X F'` but has different discrimination-tree keys. -/
-instance isContinuous_elementSiteMapIso_localized :
+theorem isContinuous_elementSiteMapIso_localized :
     Functor.IsContinuous (elementSiteMapIso X e)
       (elementTopology X F) (localizedRingedTopos X F').J :=
   inferInstanceAs (Functor.IsContinuous (elementSiteMapIso X e)
@@ -145,6 +142,6 @@ noncomputable def localizedRingedToposHomOfIso :
 
 end OfIso
 
-end AlgebraicGeometry.RingedTopos
+end AlgebraicGeometry.RingedSite
 
 end

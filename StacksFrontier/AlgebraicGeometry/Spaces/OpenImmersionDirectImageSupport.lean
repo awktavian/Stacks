@@ -74,6 +74,9 @@ quotients of Stacks 082M are formed with; the separately constructed cokernel in
 * [Stacks Project, Tag 05VU](https://stacks.math.columbia.edu/tag/05VU)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -95,8 +98,9 @@ theorem preservesFiniteLimits_modulePullback_of_isEtale (f : U ⟶ X)
 
 /-- The restriction of the adjoint of a morphism `j^*A ⟶ Q`, followed by the counit, is that
 morphism. -/
-theorem modulePullback_map_homEquiv_comp_counit (j : U ⟶ X) (A : Modules.{u, u} B S hS X.1 X.2)
-    (Q : Modules.{u, u} B S hS U.1 U.2) (ψ : (modulePullback B S hS j).obj A ⟶ Q) :
+theorem modulePullback_map_homEquiv_comp_counit (j : U ⟶
+    X) (A : Modules.{u, u} B S hS X.obj X.property)
+    (Q : Modules.{u, u} B S hS U.obj U.property) (ψ : (modulePullback B S hS j).obj A ⟶ Q) :
     (modulePullback B S hS j).map ((modulePullbackAdjunction B S hS j).homEquiv A Q ψ) ≫
       (modulePullbackAdjunction B S hS j).counit.app Q = ψ := by
   have h := (modulePullbackAdjunction B S hS j).homEquiv_counit
@@ -106,12 +110,12 @@ theorem modulePullback_map_homEquiv_comp_counit (j : U ⟶ X) (A : Modules.{u, u
 /-- A module supported in the image of an open immersion vanishes as soon as its restriction
 does. -/
 theorem isZero_of_supportOfSheaf_subset_range_of_isZero_modulePullback (j : U ⟶ X)
-    (hj : IsOpenImmersion B S hS j.hom) (M : Modules.{u, u} B S hS X.1 X.2)
-    (hM : supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj M) ⊆
-      Set.range (pointsMap B S hS U.1 j.hom))
+    (hj : IsOpenImmersion B S hS j.hom) (M : Modules.{u, u} B S hS X.obj X.property)
+    (hM : supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj M) ⊆
+      Set.range (pointsMap B S hS U.obj j.hom))
     (h : IsZero ((modulePullback B S hS j).obj M)) : IsZero M := by
   refine isZero_of_supportOfSheaf_eq_empty B S hS X M ?_
-  have h0 : supportOfSheaf B S hS U.1
+  have h0 : supportOfSheaf B S hS U.obj
       ((SheafOfModules.toSheaf _).obj ((modulePullback B S hS j).obj M)) = ∅ :=
     (supportOfSheaf_eq_empty_iff_isZero B S hS U _).mpr h
   rw [supportOfSheaf_modulePullback_of_isEtale B S hS j (isEtale_of_isOpenImmersion B S hS hj)]
@@ -124,9 +128,9 @@ theorem isZero_of_supportOfSheaf_subset_range_of_isZero_modulePullback (j : U �
 soon as its restriction is.** The cokernel is supported in the support of the target, and its
 restriction is the cokernel of the restriction, which vanishes. -/
 theorem epi_of_epi_modulePullback_of_isOpenImmersion (j : U ⟶ X)
-    (hj : IsOpenImmersion B S hS j.hom) {M N : Modules.{u, u} B S hS X.1 X.2} (φ : M ⟶ N)
-    (hN : supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj N) ⊆
-      Set.range (pointsMap B S hS U.1 j.hom))
+    (hj : IsOpenImmersion B S hS j.hom) {M N : Modules.{u, u} B S hS X.obj X.property} (φ : M ⟶ N)
+    (hN : supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj N) ⊆
+      Set.range (pointsMap B S hS U.obj j.hom))
     (h : Epi ((modulePullback B S hS j).map φ)) : Epi φ := by
   have : PreservesColimitsOfSize.{0, 0} (modulePullback B S hS j) :=
     (modulePullbackAdjunction B S hS j).leftAdjoint_preservesColimits
@@ -142,9 +146,9 @@ theorem epi_of_epi_modulePullback_of_isOpenImmersion (j : U ⟶ X)
 soon as its restriction is.** The kernel is supported in the support of the source, and its
 restriction is the kernel of the restriction, which vanishes. -/
 theorem mono_of_mono_modulePullback_of_isOpenImmersion (j : U ⟶ X)
-    (hj : IsOpenImmersion B S hS j.hom) {M N : Modules.{u, u} B S hS X.1 X.2} (φ : M ⟶ N)
-    (hM : supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj M) ⊆
-      Set.range (pointsMap B S hS U.1 j.hom))
+    (hj : IsOpenImmersion B S hS j.hom) {M N : Modules.{u, u} B S hS X.obj X.property} (φ : M ⟶ N)
+    (hM : supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj M) ⊆
+      Set.range (pointsMap B S hS U.obj j.hom))
     (h : Mono ((modulePullback B S hS j).map φ)) : Mono φ := by
   have := preservesFiniteLimits_modulePullback_of_isEtale B S hS j
     (isEtale_of_isOpenImmersion B S hS hj)
@@ -161,13 +165,13 @@ closed image is that image**: `Supp(j_*Q) = |j|(Supp Q)`.  One inclusion is
 `AlgebraicGeometry.Space.supportOfSheaf_modulePushforward_subset_of_isClosed`; for the other, the
 counit `j^*j_*Q ⟶ Q` is an isomorphism, so `Supp Q = Supp(j^*j_*Q) ⊆ |j|⁻¹ Supp(j_*Q)`. -/
 theorem supportOfSheaf_modulePushforward_eq_image_of_isOpenImmersion (j : U ⟶ X)
-    (hj : IsOpenImmersion B S hS j.hom) (Q : Modules.{u, u} B S hS U.1 U.2)
-    (hcl : IsClosed (pointsMap B S hS U.1 j.hom ''
-      supportOfSheaf B S hS U.1 ((SheafOfModules.toSheaf _).obj Q))) :
-    supportOfSheaf B S hS X.1
+    (hj : IsOpenImmersion B S hS j.hom) (Q : Modules.{u, u} B S hS U.obj U.property)
+    (hcl : IsClosed (pointsMap B S hS U.obj j.hom ''
+      supportOfSheaf B S hS U.obj ((SheafOfModules.toSheaf _).obj Q))) :
+    supportOfSheaf B S hS X.obj
         ((SheafOfModules.toSheaf _).obj ((modulePushforward B S hS j).obj Q)) =
-      pointsMap B S hS U.1 j.hom ''
-        supportOfSheaf B S hS U.1 ((SheafOfModules.toSheaf _).obj Q) := by
+      pointsMap B S hS U.obj j.hom ''
+        supportOfSheaf B S hS U.obj ((SheafOfModules.toSheaf _).obj Q) := by
   refine subset_antisymm (supportOfSheaf_modulePushforward_subset_of_isClosed B S hS j Q _ hcl
     (Set.subset_preimage_image _ _)) ?_
   have := isIso_modulePullbackAdjunction_counit_of_isOpenImmersion B S hS j hj Q
@@ -190,7 +194,7 @@ theorem exists_geometricPointMap_eq_of_isOpenImmersion {F G : (BigFppfOver B S h
     ⟨K, hK, tK, vK⟩ q hx
   refine ⟨⟨⟨K, hK, tK, yonedaEquiv a⟩, hp⟩, ?_⟩
   apply Subtype.ext
-  show FieldValuedPoint.map B S hS G i ⟨K, hK, tK, yonedaEquiv a⟩ = ⟨K, hK, tK, vK⟩
+  change FieldValuedPoint.map B S hS G i ⟨K, hK, tK, yonedaEquiv a⟩ = ⟨K, hK, tK, vK⟩
   have hv : i.app _ (yonedaEquiv a) = vK := by
     rw [← yonedaEquiv_comp, ha, Equiv.apply_symm_apply]
   exact congrArg (fun v => (⟨K, hK, tK, v⟩ : FieldValuedPoint B S hS F)) hv
@@ -201,26 +205,26 @@ itself, since the open immersion is flat and the counit `j^*j_*Q ⟶ Q` is an is
 other geometric point the stalk vanishes, the support of `j_*Q` lying in the image. -/
 theorem isFlatOver_modulePushforward_of_isOpenImmersion {Y : AlgebraicSpaces B S hS}
     (j : U ⟶ X) (hj : IsOpenImmersion B S hS j.hom) (g : X ⟶ Y)
-    (Q : Modules.{u, u} B S hS U.1 U.2)
-    (hcl : IsClosed (pointsMap B S hS U.1 j.hom ''
-      supportOfSheaf B S hS U.1 ((SheafOfModules.toSheaf _).obj Q)))
+    (Q : Modules.{u, u} B S hS U.obj U.property)
+    (hcl : IsClosed (pointsMap B S hS U.obj j.hom ''
+      supportOfSheaf B S hS U.obj ((SheafOfModules.toSheaf _).obj Q)))
     (hqc : ((modulePushforward B S hS j).obj Q).IsQuasicoherentOnSite)
-    (hflat : IsFlatOver B S hS U.2 (j ≫ g).hom Q) :
-    IsFlatOver B S hS X.2 g.hom ((modulePushforward B S hS j).obj Q) := by
+    (hflat : IsFlatOver B S hS U.property (j ≫ g).hom Q) :
+    IsFlatOver B S hS X.property g.hom ((modulePushforward B S hS j).obj Q) := by
   have := isIso_modulePullbackAdjunction_counit_of_isOpenImmersion B S hS j hj Q
   let e : (modulePullback B S hS j).obj ((modulePushforward B S hS j).obj Q) ≅ Q :=
     asIso ((modulePullbackAdjunction B S hS j).counit.app Q)
   have hqc' : ((modulePullback B S hS j).obj
       ((modulePushforward B S hS j).obj Q)).IsQuasicoherentOnSite :=
     isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS j _ hqc
-  have hflat' : IsFlatOver B S hS U.2 (j ≫ g).hom
+  have hflat' : IsFlatOver B S hS U.property (j ≫ g).hom
       ((modulePullback B S hS j).obj ((modulePushforward B S hS j).obj Q)) :=
-    IsFlatOver.of_iso B S hS U.2 e.symm hflat
+    IsFlatOver.of_iso B S hS U.property e.symm hflat
   have := hqc
   have := hqc'
   rw [isFlatOver_iff_forall_isFlatOverAtGeometricPoint] at hflat' ⊢
   intro ybar
-  by_cases hy : ybar.image ∈ Set.range (pointsMap B S hS U.1 j.hom)
+  by_cases hy : ybar.image ∈ Set.range (pointsMap B S hS U.obj j.hom)
   · obtain ⟨xbar, rfl⟩ := exists_geometricPointMap_eq_of_isOpenImmersion B S hS j.hom hj ybar hy
     exact (isFlatOverAtGeometricPoint_modulePullback_iff_of_isFlatAt B S hS j g _ xbar
       (isFlatAt_of_isFlat B S hS j.hom (isFlat_of_isEtale B S hS
@@ -228,7 +232,7 @@ theorem isFlatOver_modulePushforward_of_isOpenImmersion {Y : AlgebraicSpaces B S
   · refine isFlatOverAtGeometricPoint_of_subsingleton_geometricModuleStalk B S hS g _ ybar ?_
     rw [← not_nontrivial_iff_subsingleton]
     intro hnt
-    have hmem : ybar.image ∈ supportOfSheaf B S hS X.1
+    have hmem : ybar.image ∈ supportOfSheaf B S hS X.obj
         ((SheafOfModules.toSheaf _).obj ((modulePushforward B S hS j).obj Q)) :=
       (mem_supportOfSheaf_iff_nontrivial_geometricModuleStalk B S hS X _ _).mpr ⟨ybar, rfl, hnt⟩
     rw [supportOfSheaf_modulePushforward_eq_image_of_isOpenImmersion B S hS j hj Q hcl] at hmem
@@ -240,17 +244,17 @@ has closed image.**  The open immersion and the complement of the image of the s
 target; the restriction of `j_*Q` to the first is `Q`, by the counit of Stacks 03LU, and to the
 second is zero, its support being the image of the support of `Q`. -/
 theorem isFinitePresentationOnSite_modulePushforward_of_isOpenImmersion (j : U ⟶ X)
-    (hj : IsOpenImmersion B S hS j.hom) (Q : Modules.{u, u} B S hS U.1 U.2)
+    (hj : IsOpenImmersion B S hS j.hom) (Q : Modules.{u, u} B S hS U.obj U.property)
     (hQ : Q.IsFinitePresentationOnSite)
-    (hcl : IsClosed (pointsMap B S hS U.1 j.hom ''
-      supportOfSheaf B S hS U.1 ((SheafOfModules.toSheaf _).obj Q))) :
+    (hcl : IsClosed (pointsMap B S hS U.obj j.hom ''
+      supportOfSheaf B S hS U.obj ((SheafOfModules.toSheaf _).obj Q))) :
     ((modulePushforward B S hS j).obj Q).IsFinitePresentationOnSite := by
-  set Z := pointsMap B S hS U.1 j.hom ''
-    supportOfSheaf B S hS U.1 ((SheafOfModules.toSheaf _).obj Q)
+  set Z := pointsMap B S hS U.obj j.hom ''
+    supportOfSheaf B S hS U.obj ((SheafOfModules.toSheaf _).obj Q)
   let W := openPointsSubspace B S hS X Zᶜ hcl.isOpen_compl
   let w := openPointsSubspaceHom B S hS X Zᶜ hcl.isOpen_compl
   have hw : IsOpenImmersion B S hS w.hom :=
-    (isOpenSubspace_openSubspaceOfPoints B S hS X.2 Zᶜ hcl.isOpen_compl).2
+    (isOpenSubspace_openSubspaceOfPoints B S hS X.property Zᶜ hcl.isOpen_compl).2
   let Uf : ULift.{u} Bool → AlgebraicSpaces B S hS := fun k ↦ bif k.down then U else W
   let jf : ∀ k, Uf k ⟶ X := fun k ↦ by
     rcases k with ⟨_ | _⟩
@@ -264,7 +268,7 @@ theorem isFinitePresentationOnSite_modulePushforward_of_isOpenImmersion (j : U �
     · obtain ⟨y, -, rfl⟩ := hx
       exact ⟨ULift.up true, y, rfl⟩
     · refine ⟨ULift.up false, ?_⟩
-      show x ∈ Set.range (pointsMap B S hS W.1 w.hom)
+      change x ∈ Set.range (pointsMap B S hS W.obj w.hom)
       rwa [range_pointsMap_openPointsSubspaceHom]
   · rintro ⟨_ | _⟩
     · refine SheafOfModules.IsFinitePresentationOnSite.of_isZero
@@ -297,16 +301,20 @@ of the support of `Q` is closed and proper over `T` by Stacks 0CZG, and it is th
 theorem hasProperSupport_modulePushforward_of_isOpenImmersion (j : U ⟶ X)
     (hj : IsOpenImmersion B S hS j.hom) (g : X ⟶ T) (hg : IsLocallyOfFiniteType B S hS g.hom)
     (hjg : IsLocallyOfFiniteType B S hS (j ≫ g).hom) (hsep : IsSeparated B S hS g.hom)
-    (Q : Modules.{u, u} B S hS U.1 U.2)
-    (hQ : HasProperSupport B S hS U.2 T.2 (j ≫ g).hom hjg ((SheafOfModules.toSheaf _).obj Q)) :
-    HasProperSupport B S hS X.2 T.2 g.hom hg
+    (Q : Modules.{u, u} B S hS U.obj U.property)
+    (hQ : HasProperSupport B S hS U.property T.property (j ≫ g).hom hjg
+        ((SheafOfModules.toSheaf _).obj Q)) :
+    HasProperSupport B S hS X.property T.property g.hom hg
       ((SheafOfModules.toSheaf _).obj ((modulePushforward B S hS j).obj Q)) := by
   obtain ⟨hcl, hproper⟩ := hQ
-  have himcl := isClosed_image_of_isProperOver B S hS U.2 X.2 T.2 j.hom (j ≫ g).hom g.hom rfl hjg
+  have himcl := isClosed_image_of_isProperOver B S hS U.property X.property T.property j.hom (j ≫
+      g).hom g.hom rfl hjg
     hg hsep _ hcl hproper
   unfold HasProperSupport
   rw [supportOfSheaf_modulePushforward_eq_image_of_isOpenImmersion B S hS j hj Q himcl]
-  exact ⟨himcl, isProperOver_image_of_isSeparated B S hS U.2 X.2 T.2 j.hom (j ≫ g).hom g.hom rfl
+  exact ⟨himcl,
+      isProperOver_image_of_isSeparated B S hS U.property X.property T.property j.hom (j ≫ g).hom
+      g.hom rfl
     hjg hg hsep _ hcl hproper himcl⟩
 
 end ProperSupport
@@ -315,32 +323,28 @@ end ProperSupport
 
 section Extension
 
--- The ambient-universe abelian structure on modules over a site cannot describe the modules
--- here, whose sections are in the universe of the schemes; left in place it is selected ahead
--- of `SheafOfModules.instAbelian` and leaves the module universe of the kernels unsolved.
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 -- The cokernels below must be the ones of the abelian structure, as for the quotients of
 -- Stacks 082M; the separately constructed cokernels of `𝒪`-modules are equal to them only
 -- through an expensive unfolding.
 attribute [-instance] AlgebraicGeometry.Space.hasCokernel_modules
 
-variable {C : Type*} [Category* C] {P₁ : C ⥤ Modules.{u, u} B S hS X.1 X.2}
-  {P₂ : C ⥤ Modules.{u, u} B S hS U.1 U.2}
+variable {C : Type*} [Category* C] {P₁ : C ⥤ Modules.{u, u} B S hS X.obj X.property}
+  {P₂ : C ⥤ Modules.{u, u} B S hS U.obj U.property}
 
 /-- **The direct image along an open immersion of a quotient of a restriction, as a quotient.**
 Given a comparison `e : P₂ ≅ P₁ ⋙ j^*` and a projection `p : P₂ M ⟶ Q`, the kernel of the adjoint
 `P₁ M ⟶ j_*Q` of `j^*P₁ M ≅ P₂ M ⟶ Q`. -/
 def extendSubobject (j : U ⟶ X) (e : P₂ ≅ P₁ ⋙ modulePullback B S hS j) {M : C}
-    {Q : Modules.{u, u} B S hS U.1 U.2} (p : P₂.obj M ⟶ Q) : Subobject (P₁.obj M) :=
+    {Q : Modules.{u, u} B S hS U.obj U.property} (p : P₂.obj M ⟶ Q) : Subobject (P₁.obj M) :=
   kernelSubobject ((modulePullbackAdjunction B S hS j).homEquiv (P₁.obj M) Q (e.inv.app M ≫ p))
 
 /-- The adjoint of an epimorphism `j^*A ⟶ Q` along an open immersion is an epimorphism as soon as
 the support of `j_*Q` lies in the image of the open immersion. -/
 theorem epi_homEquiv_of_isOpenImmersion (j : U ⟶ X) (hj : IsOpenImmersion B S hS j.hom)
-    (A : Modules.{u, u} B S hS X.1 X.2) (Q : Modules.{u, u} B S hS U.1 U.2)
+    (A : Modules.{u, u} B S hS X.obj X.property) (Q : Modules.{u, u} B S hS U.obj U.property)
     (ψ : (modulePullback B S hS j).obj A ⟶ Q) (hψ : Epi ψ)
-    (hQ : supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj
-      ((modulePushforward B S hS j).obj Q)) ⊆ Set.range (pointsMap B S hS U.1 j.hom)) :
+    (hQ : supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj
+      ((modulePushforward B S hS j).obj Q)) ⊆ Set.range (pointsMap B S hS U.obj j.hom)) :
     Epi ((modulePullbackAdjunction B S hS j).homEquiv A Q ψ) := by
   refine epi_of_epi_modulePullback_of_isOpenImmersion B S hS j hj _ hQ ?_
   have hε := isIso_modulePullbackAdjunction_counit_of_isOpenImmersion B S hS j hj Q
@@ -353,10 +357,10 @@ theorem epi_homEquiv_of_isOpenImmersion (j : U ⟶ X) (hj : IsOpenImmersion B S 
 /-- The adjoint `P₁ M ⟶ j_*Q` of the projection onto a quotient of the restriction is an
 epimorphism when the support of the quotient has closed image. -/
 theorem epi_extendSubobject_projection (j : U ⟶ X) (hj : IsOpenImmersion B S hS j.hom)
-    (e : P₂ ≅ P₁ ⋙ modulePullback B S hS j) {M : C} {Q : Modules.{u, u} B S hS U.1 U.2}
+    (e : P₂ ≅ P₁ ⋙ modulePullback B S hS j) {M : C} {Q : Modules.{u, u} B S hS U.obj U.property}
     (p : P₂.obj M ⟶ Q) [Epi p]
-    (hcl : IsClosed (pointsMap B S hS U.1 j.hom ''
-      supportOfSheaf B S hS U.1 ((SheafOfModules.toSheaf _).obj Q))) :
+    (hcl : IsClosed (pointsMap B S hS U.obj j.hom ''
+      supportOfSheaf B S hS U.obj ((SheafOfModules.toSheaf _).obj Q))) :
     Epi ((modulePullbackAdjunction B S hS j).homEquiv (P₁.obj M) Q (e.inv.app M ≫ p)) :=
   epi_homEquiv_of_isOpenImmersion B S hS j hj (P₁.obj M) Q (e.inv.app M ≫ p)
     (epi_comp' (IsIso.epi_of_iso _) inferInstance)
@@ -366,10 +370,10 @@ theorem epi_extendSubobject_projection (j : U ⟶ X) (hj : IsOpenImmersion B S h
 
 /-- **The quotient by the direct image of a quotient is the direct image of the quotient.** -/
 def extendSubobjectCokernelIso (j : U ⟶ X) (hj : IsOpenImmersion B S hS j.hom)
-    (e : P₂ ≅ P₁ ⋙ modulePullback B S hS j) {M : C} {Q : Modules.{u, u} B S hS U.1 U.2}
+    (e : P₂ ≅ P₁ ⋙ modulePullback B S hS j) {M : C} {Q : Modules.{u, u} B S hS U.obj U.property}
     (p : P₂.obj M ⟶ Q) [Epi p]
-    (hcl : IsClosed (pointsMap B S hS U.1 j.hom ''
-      supportOfSheaf B S hS U.1 ((SheafOfModules.toSheaf _).obj Q))) :
+    (hcl : IsClosed (pointsMap B S hS U.obj j.hom ''
+      supportOfSheaf B S hS U.obj ((SheafOfModules.toSheaf _).obj Q))) :
     cokernel (extendSubobject B S hS j e p).arrow ≅ (modulePushforward B S hS j).obj Q :=
   have := epi_extendSubobject_projection B S hS j hj e p hcl
   Abelian.cokernelKernelSubobjectIso _
@@ -377,24 +381,24 @@ def extendSubobjectCokernelIso (j : U ⟶ X) (hj : IsOpenImmersion B S hS j.hom)
 /-- The support of the quotient by the direct image of a quotient is the image of the support of
 the quotient. -/
 theorem supportOfSheaf_cokernel_extendSubobject (j : U ⟶ X) (hj : IsOpenImmersion B S hS j.hom)
-    (e : P₂ ≅ P₁ ⋙ modulePullback B S hS j) {M : C} {Q : Modules.{u, u} B S hS U.1 U.2}
+    (e : P₂ ≅ P₁ ⋙ modulePullback B S hS j) {M : C} {Q : Modules.{u, u} B S hS U.obj U.property}
     (p : P₂.obj M ⟶ Q) [Epi p]
-    (hcl : IsClosed (pointsMap B S hS U.1 j.hom ''
-      supportOfSheaf B S hS U.1 ((SheafOfModules.toSheaf _).obj Q))) :
-    supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj
-        (cokernel (extendSubobject B S hS j e p).arrow : Modules.{u, u} B S hS X.1 X.2)) =
-      pointsMap B S hS U.1 j.hom ''
-        supportOfSheaf B S hS U.1 ((SheafOfModules.toSheaf _).obj Q) := by
+    (hcl : IsClosed (pointsMap B S hS U.obj j.hom ''
+      supportOfSheaf B S hS U.obj ((SheafOfModules.toSheaf _).obj Q))) :
+    supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj
+        (cokernel (extendSubobject B S hS j e p).arrow : Modules.{u, u} B S hS X.obj X.property)) =
+      pointsMap B S hS U.obj j.hom ''
+        supportOfSheaf B S hS U.obj ((SheafOfModules.toSheaf _).obj Q) := by
   rw [supportOfSheaf_eq_of_iso B S hS X (extendSubobjectCokernelIso B S hS j hj e p hcl),
     supportOfSheaf_modulePushforward_eq_image_of_isOpenImmersion B S hS j hj _ hcl]
 
 /-- **The restriction of the direct image of a quotient is that quotient**, when the support of
 the quotient has closed image. -/
 theorem conjSubobject_extendSubobject (j : U ⟶ X) (hj : IsOpenImmersion B S hS j.hom)
-    (e : P₂ ≅ P₁ ⋙ modulePullback B S hS j) {M : C} {Q : Modules.{u, u} B S hS U.1 U.2}
+    (e : P₂ ≅ P₁ ⋙ modulePullback B S hS j) {M : C} {Q : Modules.{u, u} B S hS U.obj U.property}
     (p : P₂.obj M ⟶ Q) [Epi p]
-    (hcl : IsClosed (pointsMap B S hS U.1 j.hom ''
-      supportOfSheaf B S hS U.1 ((SheafOfModules.toSheaf _).obj Q))) :
+    (hcl : IsClosed (pointsMap B S hS U.obj j.hom ''
+      supportOfSheaf B S hS U.obj ((SheafOfModules.toSheaf _).obj Q))) :
     Functor.conjSubobject e (extendSubobject B S hS j e p) = kernelSubobject p := by
   have hepi := epi_extendSubobject_projection B S hS j hj e p hcl
   have hε := isIso_modulePullbackAdjunction_counit_of_isOpenImmersion B S hS j hj Q
@@ -410,7 +414,8 @@ Stacks 03LU is an isomorphism at the quotient — which is the case when its sup
 lies in the image of the open immersion.  The restriction is given by an epimorphism
 `p : P₂ M ⟶ Q` identified, by `θ`, with the conjugate projection of `L`. -/
 theorem extendSubobject_eq_of_isIso_unit (j : U ⟶ X) (e : P₂ ≅ P₁ ⋙ modulePullback B S hS j)
-    {M : C} (L : Subobject (P₁.obj M)) {Q : Modules.{u, u} B S hS U.1 U.2} (p : P₂.obj M ⟶ Q)
+    {M : C} (L : Subobject
+        (P₁.obj M)) {Q : Modules.{u, u} B S hS U.obj U.property} (p : P₂.obj M ⟶ Q)
     (θ : Q ≅ (modulePullback B S hS j).obj (cokernel L.arrow))
     (hθ : p ≫ θ.hom = Functor.conjQuotientProjection e L)
     (hη : IsIso ((modulePullbackAdjunction B S hS j).unit.app (cokernel L.arrow))) :

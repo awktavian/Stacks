@@ -85,15 +85,15 @@ abbrev IsFlat {𝒳 𝒴 : Stack.AlgebraicStacks.{u, w} B S hS} (f : 𝒳 ⟶ �
   ∃ (U V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
     (_hU : IsAlgebraicSpace B S hS U)
     (_hV : IsAlgebraicSpace B S hS V)
-    (a : Stack.fibredCategory B S hS U ⟶ 𝒳.1)
-    (b : Stack.fibredCategory B S hS V ⟶ 𝒴.1)
+    (a : Stack.fibredCategory B S hS U ⟶ 𝒳.val)
+    (b : Stack.fibredCategory B S hS V ⟶ 𝒴.val)
     (h : U ⟶ V),
-      Nonempty ((Stack.associatedMap B S hS h).1 ≫ b ≅ a ≫ f.hom) ∧
+      Nonempty ((Stack.associatedMap B S hS h).val ≫ b ≅ a ≫ f.hom) ∧
       (∃ ha : Stack.IsRepresentableByAlgebraicSpaces B S hS a.hom,
         Stack.HasRelativeProperty.{u, u, u + 1, u + 1} B S hS
           (Space.smoothMorphismProperty B S hS) a ha) ∧
       Stack.IsSurjectiveOnObjects B S hS
-        (Stack.fibredCategory B S hS U).val.p 𝒳.1.val.p
+        (Stack.fibredCategory B S hS U).val.p 𝒳.val.val.p
         (CatFiberedInGroupoids.homFunctor a) ∧
       (∃ hb : Stack.IsRepresentableByAlgebraicSpaces B S hS b.hom,
         Stack.HasRelativeProperty.{u, u, u + 1, u + 1} B S hS

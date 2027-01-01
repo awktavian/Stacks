@@ -50,20 +50,20 @@ theorem finite_and_card_sections_le_of_isFiniteLocallyFreeOfRank {K : Type u} [F
     rw [← Category.assoc f.appTop, ← Scheme.Hom.comp_appTop, hσ, Scheme.Hom.id_appTop,
       Category.id_comp, Iso.inv_hom_id]
   let Ψ : {σ : Spec (CommRingCat.of K) ⟶ Z // σ ≫ f = 𝟙 _} → (↑Γ(Z, ⊤) →ₐ[K] K) := fun σ ↦
-    { (σ.1.appTop ≫ (Scheme.ΓSpecIso (CommRingCat.of K)).hom).hom with
+    { (σ.val.appTop ≫ (Scheme.ΓSpecIso (CommRingCat.of K)).hom).hom with
       commutes' := fun x ↦ by
         have hx : algebraMap K ↑Γ(Z, ⊤) x =
             (Scheme.Hom.appTop f).hom
               ((Scheme.ΓSpecIso (CommRingCat.of K)).inv.hom x) := rfl
         have h := congrArg (fun φ : CommRingCat.of K ⟶ CommRingCat.of K ↦
-          (ConcreteCategory.hom φ) x) (halg σ.1 σ.2)
+          (ConcreteCategory.hom φ) x) (halg σ.val σ.property)
         rw [hx]
         simpa using h }
   have hinj : Function.Injective Ψ := by
     intro σ τ h
     refine Subtype.ext (ext_of_isAffine ?_)
-    have h' : σ.1.appTop ≫ (Scheme.ΓSpecIso (CommRingCat.of K)).hom =
-        τ.1.appTop ≫ (Scheme.ΓSpecIso (CommRingCat.of K)).hom := by
+    have h' : σ.val.appTop ≫ (Scheme.ΓSpecIso (CommRingCat.of K)).hom =
+        τ.val.appTop ≫ (Scheme.ΓSpecIso (CommRingCat.of K)).hom := by
       refine CommRingCat.hom_ext (RingHom.ext fun x ↦ ?_)
       exact congrFun (congrArg (fun ψ : ↑Γ(Z, ⊤) →ₐ[K] K ↦ (ψ : ↑Γ(Z, ⊤) → K)) h) x
     exact (cancel_mono (Scheme.ΓSpecIso (CommRingCat.of K)).hom).1 h'

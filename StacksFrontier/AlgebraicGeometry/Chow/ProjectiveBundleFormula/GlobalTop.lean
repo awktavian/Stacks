@@ -83,11 +83,11 @@ theorem IsLocallyProjectiveTower.bundleProjection_self (C : ChowSituation.{u}) {
     bundleProjection C sX sP π hsP n hπ (invCap C sP L) n k k (by ring) β = β := by
   obtain ⟨a, rfl⟩ := QuotientAddGroup.mk'_surjective _ β
   -- the reduced closed subscheme on the support of `a`
-  have hlf := locallyFinite_closure_support a.1.locallyFiniteSupport
-  set Z : Closeds X := ⟨⋃ x : Function.support a.1, closure {(x : X)},
+  have hlf := locallyFinite_closure_support a.val.locallyFiniteSupport
+  set Z : Closeds X := ⟨⋃ x : Function.support a.val, closure {(x : X)},
     hlf.isClosed_iUnion fun _ ↦ isClosed_closure⟩ with hZ
   set W := Scheme.IdealSheafData.vanishingIdeal Z with hW
-  have hWsupp : (W.support : Set X) = ⋃ x : Function.support a.1, closure {(x : X)} :=
+  have hWsupp : (W.support : Set X) = ⋃ x : Function.support a.val, closure {(x : X)} :=
     Scheme.IdealSheafData.coe_support_vanishingIdeal _
   set V : X.Opens := ⟨(W.support : Set X)ᶜ, W.support.isClosed.isOpen_compl⟩ with hV
   have hcompl : Set.range W.subschemeι.base = (Set.range V.ι.base)ᶜ := by
@@ -115,7 +115,7 @@ theorem IsLocallyProjectiveTower.bundleProjection_self (C : ChowSituation.{u}) {
     rw [hWsupp] at hmem
     obtain ⟨x, hx⟩ := Set.mem_iUnion.1 hmem
     exact (relativeDimension_le_of_specializes C sX (specializes_iff_mem_closure.2 hx)).trans
-      (le_of_eq ((mem_cyclesOfDimension_iff_forall_point C sX k a.1).1 a.2 _ x.2))
+      (le_of_eq ((mem_cyclesOfDimension_iff_forall_point C sX k a.val).1 a.property _ x.property))
   -- the computation on `T`
   let := locallyOfFiniteType_comapRestrict W π
   let := flat_comapRestrict W π
@@ -150,11 +150,11 @@ theorem IsLocallyProjectiveTower.bundleProjection_self (C : ChowSituation.{u}) {
       rw [chowGroupRestrict_mk, QuotientAddGroup.mk'_apply, QuotientAddGroup.eq_zero_iff,
         rationalEquivalences_eq_bot_of_relativeDimension_le C (V'.ι ≫ sT) k (fun v ↦ by
           rw [relativeDimension_comp_isOpenImmersion]; exact hdimT _)] at hz
-      have h0 := congrArg (fun c : CycleGroup C (V'.ι ≫ sT) k ↦ c.1 ⟨t, htV'⟩)
+      have h0 := congrArg (fun c : CycleGroup C (V'.ι ≫ sT) k ↦ c.val ⟨t, htV'⟩)
         (AddSubgroup.mem_bot.1 hz)
       exact h0
     · by_contra hne
-      exact hdt ((mem_cyclesOfDimension_iff_forall_point C sT k e.1).1 e.2 t hne)
+      exact hdt ((mem_cyclesOfDimension_iff_forall_point C sT k e.val).1 e.property t hne)
   -- push the identity on `T` forward to `X`
   rw [← hd, ← properChowPushforward_mk C _ sX W.subschemeι rfl k
     (properPushforwardFactorsThroughRationalEquivalence_of_isProper C _ sX _ rfl k),

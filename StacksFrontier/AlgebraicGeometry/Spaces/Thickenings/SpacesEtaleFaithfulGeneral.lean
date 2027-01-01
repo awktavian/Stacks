@@ -132,8 +132,8 @@ theorem faithful_spacesBaseChange_of_isSurjective (f : X ⟶ Y)
     (hf : IsSurjective B S hS f.hom) :
     (spacesBaseChange B S hS f).functor.Faithful where
   map_injective {V' V} {a b} hab := by
-    have hw : ∀ c : V' ⟶ V, ((SpacesEtale.toSpaces B S hS Y).map c).hom ≫ (V.1.hom).hom =
-        (V'.1.hom).hom := fun c ↦ congrArg (fun k ↦ k.hom) (Over.w c.hom)
+    have hw : ∀ c : V' ⟶ V, ((SpacesEtale.toSpaces B S hS Y).map c).hom ≫ (V.obj.hom).hom =
+        (V'.obj.hom).hom := fun c ↦ congrArg (fun k ↦ k.hom) (Over.w c.hom)
     have hnat : ∀ c : V' ⟶ V,
         ((spacesBaseChange B S hS f).projection.app V').hom ≫
             ((SpacesEtale.toSpaces B S hS Y).map c).hom =
@@ -150,7 +150,7 @@ theorem faithful_spacesBaseChange_of_isSurjective (f : X ⟶ Y)
         ((spacesBaseChange B S hS f).projection.app V').hom :=
       isSurjective_of_isPullback B S hS ((spacesBaseChange B S hS f).isPullback V').flip hf
     exact ObjectProperty.hom_ext _ (Over.OverMorphism.ext (ObjectProperty.hom_ext _
-      (eq_of_comp_eq_of_isSurjective B S hS (V.1.left).property Y.property (V.1.hom).hom
+      (eq_of_comp_eq_of_isSurjective B S hS (V.obj.left).property Y.property (V.obj.hom).hom
         (isUnramified_of_isEtale B S hS V.property) _ _ ((hw a).trans (hw b).symm) _ hps hpe)))
 
 /-- Let `G ⊂ X` be a thickening of algebraic spaces over `S`, of arbitrary order. Base change
@@ -160,7 +160,7 @@ along the inclusion, `V ↦ G ×_X V`, is faithful from the spaces-étale site o
 order is `AlgebraicGeometry.Space.full_spacesBaseChange_of_isThickening`; ESSENTIAL \
 SURJECTIVITY at arbitrary order is \
 `AlgebraicGeometry.Space.essSurj_spacesBaseChange_of_isThickening`"]
-theorem faithful_spacesBaseChange_of_isThickening {G : Subfunctor X.1}
+theorem faithful_spacesBaseChange_of_isThickening {G : Subfunctor X.obj}
     (hG : IsThickening B S hS X G) :
     (spacesBaseChange B S hS (IsThickening.inclusion B S hS hG)).functor.Faithful :=
   faithful_spacesBaseChange_of_isSurjective B S hS _ hG.2

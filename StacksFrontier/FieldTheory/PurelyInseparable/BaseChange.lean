@@ -33,13 +33,14 @@ i.e. each of its finitely generated subextensions has a separating transcendence
 
 * `exists_purelyInseparable_separablyGenerated_of_fg`: a finitely generated field extension
   becomes separably generated after a finite purely inseparable base change.
-* `exists_isPurelyInseparable_and_isSeparableExtension_of_essFiniteType`: the square exists inside
-  any perfect field extension `Ω/K`, with `K' = k'K` and `K' = (k' ⊗[k] K)_red`.
+* `exists_isPurelyInseparable_and_isTranscendentalSeparable_of_essFiniteType`: the square exists
+  inside any perfect field extension `Ω/K`, with `K' = k'K` and `K' = (k' ⊗[k] K)_red`.
 
 ## Implementation notes
 
-Separability of `K'/k'` in `exists_isPurelyInseparable_and_isSeparableExtension_of_essFiniteType`
-is `Algebra.IsSeparableExtension`, the notion of [stacks, 030O](2), and not Mathlib's
+Separability of `K'/k'` in
+`exists_isPurelyInseparable_and_isTranscendentalSeparable_of_essFiniteType` is
+`Algebra.IsTranscendentalSeparable`, the notion of [stacks, 030O](2), and not Mathlib's
 `Algebra.IsSeparable`: the latter forces algebraicity, while `K'/k'` is in general transcendental.
 
 `K/k` finitely generated as a field extension is `Algebra.EssFiniteType k K`
@@ -455,13 +456,13 @@ theorem finite_descent_separablyGenerated
     simpa only [hTdef, Finset.mem_image] using hw
   have hCwit'2 : ∀ y ∈ Δ₀,
       y ∈ IntermediateField.adjoin (↥(IntermediateField.adjoin k (↑C' : Set kp))) G :=
-    fun y hy => lift G y _ _ (((Finset.subset_biUnion_of_mem (fun z : Δ₀ => Cwit z.1 z.2)
+    fun y hy => lift G y _ _ (((Finset.subset_biUnion_of_mem (fun z : Δ₀ => Cwit z.val z.property)
       (Finset.mem_attach _ ⟨y, hy⟩)).trans Finset.subset_union_left).trans
         Finset.subset_union_left) (hCwit y hy)
   have hCwitS2 : ∀ y ∈ Δs,
       y ∈ IntermediateField.adjoin (↥(IntermediateField.adjoin k (↑C' : Set kp)))
         (↑s : Set Kp) :=
-    fun y hy => lift _ y _ _ (((Finset.subset_biUnion_of_mem (fun z : Δs => Cwits z.1 z.2)
+    fun y hy => lift _ y _ _ (((Finset.subset_biUnion_of_mem (fun z : Δs => Cwits z.val z.property)
       (Finset.mem_attach _ ⟨y, hy⟩)).trans Finset.subset_union_right).trans
         Finset.subset_union_left) (hCwits y hy)
   have hCT : ∀ a ∈ IntermediateField.adjoin k (↑C' : Set kp),
@@ -614,7 +615,7 @@ theorem finite_descent_separablyGenerated
       have hφeq : (K₁.subtype).comp (algebraMap (↥F₁) (↥K₁)) = ι := by
         ext a; rfl
       rw [hφeq]
-      show Polynomial.eval₂ ι γ gpoly = 0
+      change Polynomial.eval₂ ι γ gpoly = 0
       rw [← Polynomial.eval_map, hgpoly]
       rw [hPdef, Polynomial.eval_map, ← Polynomial.aeval_def]
       exact minpoly.aeval (↥F) γ
@@ -631,7 +632,7 @@ theorem finite_descent_separablyGenerated
       { toRingHom := algebraMap (↥K₁) Kp
         commutes' := by
           intro r
-          show ((algebraMap (↥k₁) (↥K₁) r : ↥K₁) : Kp) = algebraMap (↥k₁) Kp r
+          change ((algebraMap (↥k₁) (↥K₁) r : ↥K₁) : Kp) = algebraMap (↥k₁) Kp r
           rw [IsScalarTower.algebraMap_apply (↥k₁) kp Kp]; rfl }
     have hAI_x : AlgebraicIndependent (↥k₁) x := AlgebraicIndependent.of_comp φ hAI_k₁
     rw [hAI_x.isTranscendenceBasis_iff_isAlgebraic]
@@ -711,7 +712,7 @@ theorem exists_purelyInseparable_separablyGenerated_of_expChar
   have hcomm : (algebraMap (↥kpIF) (↥KpIF)).comp (algebraMap k (↥kpIF))
       = (algebraMap K (↥KpIF)).comp (algebraMap k K) := by
     ext y
-    show (algebraMap k (↥kpIF) y : Ω) = algebraMap K Ω (algebraMap k K y)
+    change (algebraMap k (↥kpIF) y : Ω) = algebraMap K Ω (algebraMap k K y)
     rw [← IsScalarTower.algebraMap_apply k K Ω]
     rfl
   have hki : IsPurelyInseparable k (↥kpIF) := inferInstance
@@ -738,7 +739,7 @@ theorem exists_purelyInseparable_separablyGenerated_of_expChar
     obtain ⟨n, a, ha⟩ := hxQ
     refine ⟨n, a, ?_⟩
     apply Subtype.ext
-    show (algebraMap K Ω a) = ((x : ↥KpIF) ^ p ^ n : ↥KpIF).val
+    change (algebraMap K Ω a) = ((x : ↥KpIF) ^ p ^ n : ↥KpIF).val
     rw [ha]; push_cast; rfl
   have hgen : IntermediateField.adjoin K (Set.range (algebraMap (↥kpIF) (↥KpIF))) = ⊤ := by
     set A : IntermediateField K (↥KpIF) :=
@@ -747,18 +748,18 @@ theorem exists_purelyInseparable_separablyGenerated_of_expChar
     have hkB : ∀ x : k, algebraMap k Ω x ∈ B := by
       intro x
       refine ⟨algebraMap K (↥KpIF) (algebraMap k K x), A.algebraMap_mem _, ?_⟩
-      show (algebraMap K Ω (algebraMap k K x)) = algebraMap k Ω x
+      change (algebraMap K Ω (algebraMap k K x)) = algebraMap k Ω x
       rw [← IsScalarTower.algebraMap_apply k K Ω]
     let C : IntermediateField k Ω := B.toIntermediateField hkB
     have hkpC : kpIF ≤ C := by
       intro w hw
-      show w ∈ B
+      change w ∈ B
       exact ⟨algebraMap (↥kpIF) (↥KpIF) ⟨w, hw⟩,
         IntermediateField.subset_adjoin _ _ ⟨⟨w, hw⟩, rfl⟩, hfkp w hw⟩
     have hadjC : IntermediateField.adjoin k (Set.range (algebraMap K Ω)) ≤ C := by
       apply IntermediateField.adjoin_le_iff.mpr
       rintro _ ⟨x, rfl⟩
-      show algebraMap K Ω x ∈ B
+      change algebraMap K Ω x ∈ B
       refine ⟨algebraMap K (↥KpIF) x, A.algebraMap_mem x, hfK x⟩
     have hKpC : KpIF ≤ C := sup_le hkpC hadjC
     rw [eq_top_iff]
@@ -786,7 +787,7 @@ theorem exists_purelyInseparable_separablyGenerated_of_fg
       (IsPurelyInseparable K K' ∧ Module.Finite K K') ∧
       -- (3) `K'/k'` separably generated
       SeparablyGenerated k' K' := by
-  show Stacks04KMConclusion k K
+  change Stacks04KMConclusion k K
   obtain ⟨q, hq⟩ := ExpChar.exists k
   rcases hq with hq1 | hqp
   · have : CharZero k := charZero_of_expChar_one' k
@@ -806,8 +807,7 @@ private lemma exists_pow_eq_one_tmul (k F K : Type*) [Field k] [Field F] [CommRi
     [Algebra k F] [Algebra k K] [Module.Finite k F] [IsPurelyInseparable k F]
     (q : ℕ) [ExpChar k q] [ExpChar (F ⊗[k] K) q] (x : F ⊗[k] K) :
     ∃ c : K, x ^ q ^ IsPurelyInseparable.exponent k F = (1 : F) ⊗ₜ[k] c := by
-  refine TensorProduct.induction_on x ⟨0, ?_⟩ (fun a b => ?_) (fun x y hx hy => ?_)
-  · rw [zero_pow (pow_ne_zero _ (expChar_pos k q).ne'), TensorProduct.tmul_zero]
+  refine TensorProduct.inductionOn x (fun a b => ?_) (fun x y hx hy => ?_)
   · obtain ⟨d, hd⟩ := IsPurelyInseparable.exponent_def' k q a
     exact ⟨d • b ^ q ^ IsPurelyInseparable.exponent k F, by
       rw [Algebra.TensorProduct.tmul_pow, ← hd, Algebra.algebraMap_eq_smul_one,
@@ -846,7 +846,7 @@ private lemma isSeparablyGenerated_of_ringEquiv {L L' E : Type*} [Field L] [Fiel
     [Algebra L E] [Algebra L' E] (i : L ≃+* L')
     (hi : (algebraMap L E : L → E) = (algebraMap L' E) ∘ i)
     [h : Algebra.IsSeparablyGenerated L E] : Algebra.IsSeparablyGenerated L' E := by
-  obtain ⟨s, hs, hsep⟩ := h.exists_isTranscendenceBasis_and_isSeparable
+  obtain ⟨s, hs, hsep⟩ := h.isSeparable
   let _ : Algebra L' L := (i.symm : L' →+* L).toAlgebra
   have hmap : (algebraMap L' L : L' → L) = i.symm := rfl
   have : IsScalarTower L' L E := IsScalarTower.of_algebraMap_eq fun x => by rw [hmap, hi]; simp
@@ -861,9 +861,10 @@ private lemma isSeparablyGenerated_of_ringEquiv {L L' E : Type*} [Field L] [Fiel
     rwa [IntermediateField.restrictScalars_adjoin_of_algEquiv i' hi] at h0
 
 /-- A separably generated extension is separable in the sense of [stacks, 030O](2). -/
-private lemma isSeparableExtension_of_isSeparablyGenerated (F E : Type*) [Field F] [Field E]
-    [Algebra F E] (h : Algebra.IsSeparablyGenerated F E) : Algebra.IsSeparableExtension F E := by
-  obtain ⟨s, hs, hsep⟩ := h.exists_isTranscendenceBasis_and_isSeparable
+private lemma isTranscendentalSeparable_of_isSeparablyGenerated (F E : Type*) [Field F] [Field E]
+    [Algebra F E] (h : Algebra.IsSeparablyGenerated F E) :
+    Algebra.IsTranscendentalSeparable F E := by
+  obtain ⟨s, hs, hsep⟩ := h.isSeparable
   refine ⟨fun L _ => ⟨?_⟩⟩
   obtain ⟨t, ht, htsep⟩ :=
     exists_isTranscendenceBasis_and_isSeparable_of_isSeparable_adjoin_of_essFiniteType
@@ -897,7 +898,7 @@ private lemma exists_algEquiv_and_adjoin_eq_top (k K Ω : Type*) [Field k] [Fiel
         IntermediateField.adjoin K (k' : Set ↥K') = ⊤ := by
   set T : Set Ω := (Subtype.val : ↥K₁ → Ω) '' (k₁ : Set ↥K₁) with hT
   have hmem : ∀ x : ↥k₁, ((x : ↥K₁) : Ω) ∈ IntermediateField.adjoin K T := fun x =>
-    IntermediateField.subset_adjoin K T ⟨(x : ↥K₁), x.2, rfl⟩
+    IntermediateField.subset_adjoin K T ⟨(x : ↥K₁), x.property, rfl⟩
   let g : ↥k₁ →ₐ[k] ↥(IntermediateField.adjoin K T) :=
     { toFun := fun x => ⟨((x : ↥K₁) : Ω), hmem x⟩
       map_one' := rfl
@@ -906,14 +907,14 @@ private lemma exists_algEquiv_and_adjoin_eq_top (k K Ω : Type*) [Field k] [Fiel
       map_add' := fun _ _ => rfl
       commutes' := fun _ => rfl }
   refine ⟨IntermediateField.adjoin K T,
-    IntermediateField.adjoin_le_iff.mpr (by rintro y ⟨z, -, rfl⟩; exact z.2),
+    IntermediateField.adjoin_le_iff.mpr (by rintro y ⟨z, -, rfl⟩; exact z.property),
     g.fieldRange, AlgEquiv.ofInjectiveField g, fun _ => rfl,
     IntermediateField.lift_injective _ ?_⟩
   rw [IntermediateField.lift_adjoin, IntermediateField.lift_top]
   congr 1
   ext y
   simp only [hT, Set.mem_image, SetLike.mem_coe, AlgHom.mem_fieldRange]
-  exact ⟨by rintro ⟨z, ⟨x, rfl⟩, rfl⟩; exact ⟨x, x.2, rfl⟩,
+  exact ⟨by rintro ⟨z, ⟨x, rfl⟩, rfl⟩; exact ⟨x, x.property, rfl⟩,
     by rintro ⟨z, hz, rfl⟩; exact ⟨g ⟨z, hz⟩, ⟨⟨z, hz⟩, rfl⟩, rfl⟩⟩
 
 /-- Let `K/k` be a finitely generated field extension and let `Ω/K` be a perfect field extension.
@@ -926,7 +927,7 @@ public theorem solution (k K Ω : Type*) [Field k] [Field K] [Field Ω] [Algebra
     ∃ (K' : IntermediateField K Ω) (k' : IntermediateField k ↥K'),
       Module.Finite K ↥K' ∧ IsPurelyInseparable K ↥K' ∧
       Module.Finite k ↥k' ∧ IsPurelyInseparable k ↥k' ∧
-      Algebra.IsSeparableExtension ↥k' ↥K' ∧
+      Algebra.IsTranscendentalSeparable ↥k' ↥K' ∧
       IntermediateField.adjoin K (k' : Set ↥K') = ⊤ ∧
       Function.Surjective (Algebra.TensorProduct.productMap
         (IsScalarTower.toAlgHom k ↥k' ↥K') (IsScalarTower.toAlgHom k K ↥K')) ∧
@@ -951,12 +952,12 @@ public theorem solution (k K Ω : Type*) [Field k] [Field K] [Field Ω] [Algebra
   have : Algebra.EssFiniteType ↥k' ↥K' := .of_comp k ↥k' ↥K'
   obtain ⟨s, hs, hsep⟩ :=
     (isSeparablyGenerated_of_ringEquiv (E := ↥K₁) e.toRingEquiv
-      (funext fun x => Subtype.ext (hev x).symm)).exists_isTranscendenceBasis_and_isSeparable
+      (funext fun x => Subtype.ext (hev x).symm)).isSeparable
   obtain ⟨t, ht, htsep⟩ :=
     @exists_isTranscendenceBasis_and_isSeparable_of_isSeparable_adjoin_of_essFiniteType
       ↥k' ↥K₁ ↥K' _ _ _ _ _ _ htower _ s hs hsep
   exact ⟨K', k', ‹_›, ‹_›, ‹_›, ‹_›,
-    isSeparableExtension_of_isSeparablyGenerated ↥k' ↥K' ⟨_, ht, htsep⟩, hcompos,
+    isTranscendentalSeparable_of_isSeparablyGenerated ↥k' ↥K' ⟨_, ht, htsep⟩, hcompos,
     surjective_productMap_of_adjoin_eq_top k' hcompos,
     ker_productMap_eq_nilradical k K ↥K' ↥k'⟩
 
@@ -977,13 +978,13 @@ with `k'/k` and `K'/K` finite purely inseparable and `K'/k'` separable in the se
 [stacks, 030O](2), in which moreover `K'` is the compositum `k'K` and the canonical map
 `k' ⊗[k] K → K'` is surjective with kernel the nilradical, i.e. `K' = (k' ⊗[k] K)_red`. -/
 @[stacks 030R, ega "0 19.6.6"]
-public theorem exists_isPurelyInseparable_and_isSeparableExtension_of_essFiniteType
+public theorem exists_isPurelyInseparable_and_isTranscendentalSeparable_of_essFiniteType
     (k K Ω : Type*) [Field k] [Field K] [Field Ω] [Algebra k K] [Algebra k Ω] [Algebra K Ω]
     [IsScalarTower k K Ω] [PerfectField Ω] [Algebra.EssFiniteType k K] :
     ∃ (K' : IntermediateField K Ω) (k' : IntermediateField k ↥K'),
       Module.Finite K ↥K' ∧ IsPurelyInseparable K ↥K' ∧
       Module.Finite k ↥k' ∧ IsPurelyInseparable k ↥k' ∧
-      Algebra.IsSeparableExtension ↥k' ↥K' ∧
+      Algebra.IsTranscendentalSeparable ↥k' ↥K' ∧
       IntermediateField.adjoin K (k' : Set ↥K') = ⊤ ∧
       Function.Surjective (Algebra.TensorProduct.productMap
         (IsScalarTower.toAlgHom k ↥k' ↥K') (IsScalarTower.toAlgHom k K ↥K')) ∧

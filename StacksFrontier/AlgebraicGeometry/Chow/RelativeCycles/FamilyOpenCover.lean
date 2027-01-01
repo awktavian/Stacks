@@ -68,14 +68,15 @@ theorem surjective_restrictedFiberMap_of_isOpenImmersion (t : V) :
 /-- Two families of cycles on the fibres of `W/T` with the same restriction along an open
 immersion `i : V ⟶ T` have the same member over every point in the range of `i`. -/
 theorem fiberCycle_eq_of_restrictedFamily_eq {r : ℕ} (β γ : FamilyOfCycles p r)
-    (h : (restrictedFamily p (pullback.snd p i) (pullback.fst p i) i pullback.condition r β).1 =
-      (restrictedFamily p (pullback.snd p i) (pullback.fst p i) i pullback.condition r γ).1)
+    (h : (restrictedFamily p (pullback.snd p i) (pullback.fst p i) i pullback.condition r β).val =
+      (restrictedFamily p (pullback.snd p i) (pullback.fst p i) i pullback.condition r γ).val)
     (t : V) : β (i t) = γ (i t) := by
   refine Subtype.ext <| Function.locallyFinsuppWithin.ext fun y => ?_
   obtain ⟨x, rfl⟩ := surjective_restrictedFiberMap_of_isOpenImmersion p i t y
   simpa only [(restrictedFamily p (pullback.snd p i) (pullback.fst p i) i
-      pullback.condition r β).2 t x,
-    (restrictedFamily p (pullback.snd p i) (pullback.fst p i) i pullback.condition r γ).2 t x]
+      pullback.condition r β).property t x,
+    (restrictedFamily p (pullback.snd p i) (pullback.fst p i) i pullback.condition r
+        γ).property t x]
     using congrArg (fun δ : FamilyOfCycles (pullback.snd p i) r =>
       (δ t : AlgebraicCycle ((pullback.snd p i).fiber t) ℤ) x) h
 
@@ -91,9 +92,9 @@ theorem familyOfCycles_eq_of_openCover {W T : Scheme.{u}} (p : W ⟶ T) [Locally
     [∀ k, IsOpenImmersion (i k)] (hcover : ∀ t : T, ∃ k, t ∈ Set.range (i k))
     (β γ : FamilyOfCycles p r)
     (h : ∀ k, (restrictedFamily p (pullback.snd p (i k)) (pullback.fst p (i k)) (i k)
-        pullback.condition r β).1 =
+        pullback.condition r β).val =
       (restrictedFamily p (pullback.snd p (i k)) (pullback.fst p (i k)) (i k)
-        pullback.condition r γ).1) :
+        pullback.condition r γ).val) :
     β = γ := by
   funext t
   obtain ⟨k, u, rfl⟩ := hcover t
@@ -105,13 +106,13 @@ theorem familyOfCycles_eq_of_coprod_base {W T₁ T₂ : Scheme.{u}}
     (p : W ⟶ (T₁ ⨿ T₂ : Scheme.{u})) [LocallyOfFiniteType p] {r : ℕ}
     (β γ : FamilyOfCycles p r)
     (h₁ : (restrictedFamily p (pullback.snd p (coprod.inl : T₁ ⟶ T₁ ⨿ T₂))
-        (pullback.fst p (coprod.inl : T₁ ⟶ T₁ ⨿ T₂)) coprod.inl pullback.condition r β).1 =
+        (pullback.fst p (coprod.inl : T₁ ⟶ T₁ ⨿ T₂)) coprod.inl pullback.condition r β).val =
       (restrictedFamily p (pullback.snd p (coprod.inl : T₁ ⟶ T₁ ⨿ T₂))
-        (pullback.fst p (coprod.inl : T₁ ⟶ T₁ ⨿ T₂)) coprod.inl pullback.condition r γ).1)
+        (pullback.fst p (coprod.inl : T₁ ⟶ T₁ ⨿ T₂)) coprod.inl pullback.condition r γ).val)
     (h₂ : (restrictedFamily p (pullback.snd p (coprod.inr : T₂ ⟶ T₁ ⨿ T₂))
-        (pullback.fst p (coprod.inr : T₂ ⟶ T₁ ⨿ T₂)) coprod.inr pullback.condition r β).1 =
+        (pullback.fst p (coprod.inr : T₂ ⟶ T₁ ⨿ T₂)) coprod.inr pullback.condition r β).val =
       (restrictedFamily p (pullback.snd p (coprod.inr : T₂ ⟶ T₁ ⨿ T₂))
-        (pullback.fst p (coprod.inr : T₂ ⟶ T₁ ⨿ T₂)) coprod.inr pullback.condition r γ).1) :
+        (pullback.fst p (coprod.inr : T₂ ⟶ T₁ ⨿ T₂)) coprod.inr pullback.condition r γ).val) :
     β = γ := by
   funext t
   obtain ⟨u | u, rfl⟩ := (coprodMk T₁ T₂).surjective t

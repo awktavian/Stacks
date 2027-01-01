@@ -279,7 +279,7 @@ theorem existsUnique_hom_of_openImmersion_cover {ι : Type u} {Z : ι → Scheme
     intro i W₁ W hW
     have hr : Set.range W.ι.base ⊆ Set.range (g i).base := by
       rintro _ ⟨x, rfl⟩
-      obtain ⟨y, -, hy⟩ : x.1 ∈ g i ''ᵁ W₁ := hW ▸ x.2
+      obtain ⟨y, -, hy⟩ : x.val ∈ g i ''ᵁ W₁ := hW ▸ x.property
       exact ⟨y, hy.trans (Scheme.Opens.ι_apply W x).symm⟩
     have hfac := IsOpenImmersion.lift_fac (g i) W.ι hr
     have : IsOpenImmersion (IsOpenImmersion.lift (g i) W.ι hr ≫ g i) := by

@@ -90,24 +90,24 @@ two conclusions of clause (3) are
 `AlgebraicGeometry.Space.supportOfSheaf_modulePullback_eq`. -/
 @[stacks 07TZ]
 theorem supportOfSheaf_of_isQuasicoherentOnSite_isFiniteTypeOnSite
-    (X : AlgebraicSpaces B S hS) (F : Modules.{u, u} B S hS X.1 X.2)
+    (X : AlgebraicSpaces B S hS) (F : Modules.{u, u} B S hS X.obj X.property)
     (hqc : F.IsQuasicoherentOnSite) (hft : SheafOfModules.IsFiniteTypeOnSite F) :
-    IsClosed (supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F)) ∧
-      (∀ (x : GeometricPoint B S hS X.1) (pt : points B S hS X.1), x.LiesOver pt →
-        (pt ∈ supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F) ↔
+    IsClosed (supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F)) ∧
+      (∀ (x : GeometricPoint B S hS X.obj) (pt : points B S hS X.obj), x.LiesOver pt →
+        (pt ∈ supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F) ↔
             Nontrivial (geometricModuleStalk B S hS X x F)) ∧
           (Nontrivial (geometricModuleStalk B S hS X x F) ↔
-            letI := isLocalRing_etaleLocalRing B S hS X.1 X.2 x
+            letI := isLocalRing_etaleLocalRing B S hS X.obj X.property x
             Nontrivial (geometricModuleResidueFibre B S hS X x F))) ∧
       ∀ (X' : AlgebraicSpaces B S hS) (g : X' ⟶ X),
         SheafOfModules.IsFiniteTypeOnSite ((modulePullback B S hS g).obj F) ∧
-          supportOfSheaf B S hS X'.1
+          supportOfSheaf B S hS X'.obj
               ((SheafOfModules.toSheaf _).obj ((modulePullback B S hS g).obj F)) =
-            pointsMap B S hS X'.1 g.hom ⁻¹'
-              supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F) := by
+            pointsMap B S hS X'.obj g.hom ⁻¹'
+              supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F) := by
   refine ⟨?_, fun x pt hx => ⟨?_, ?_⟩, fun X' g => ⟨?_, ?_⟩⟩
   · exact have := hft
-      isClosed_supportOfSheaf_of_isFiniteTypeOnSite B S hS X.1 X.property F
+      isClosed_supportOfSheaf_of_isFiniteTypeOnSite B S hS X.obj X.property F
   · exact have := hqc
       mem_supportOfSheaf_iff_nontrivial_geometricModuleStalk_of_liesOver B S hS X F x pt hx
   · exact nontrivial_geometricModuleStalk_iff_nontrivial_residueFibre B S hS X F hqc hft x

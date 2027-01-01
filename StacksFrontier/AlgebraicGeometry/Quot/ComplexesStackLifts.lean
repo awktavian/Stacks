@@ -46,12 +46,12 @@ have to see through `pullbackObject`.
 * [Stacks Project, Tag 0DLG](https://stacks.math.columbia.edu/tag/0DLG)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe u
 
@@ -267,10 +267,12 @@ def fibreTransport {x y : ComplexesObject D} (m : ComplexesHom x y) {k : x.T ⟶
     ((smallEtaleDerivedPullbackData B S hS).pull (D.relativeMap k)).obj y.E) hk.symm) ≫ m.fibre
 
 /-- The transported comparison `fibreTransport m hk` is an isomorphism. -/
-instance isIso_fibreTransport {x y : ComplexesObject D} (m : ComplexesHom x y) {k : x.T ⟶ y.T}
+theorem isIso_fibreTransport {x y : ComplexesObject D} (m : ComplexesHom x y) {k : x.T ⟶ y.T}
     (hk : m.base = k) : IsIso (fibreTransport m hk) := by
   unfold fibreTransport
   infer_instance
+
+attribute [local instance] AlgebraicGeometry.Space.ComplexesSituation.isIso_fibreTransport
 
 /-- The transported comparison of the morphism `⟨k, f, hf⟩` along an equality of its base map
 with `k` is `f`. -/

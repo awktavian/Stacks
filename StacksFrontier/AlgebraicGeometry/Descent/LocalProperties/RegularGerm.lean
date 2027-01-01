@@ -56,7 +56,7 @@ lemma isRegularLocalRing_stalk_iff_of_etale {U V : Scheme.{u}} (f : U ⟶ V) [Et
   have : q.IsPrime := (hU₀.primeIdealOf ⟨u, huU₀⟩).isPrime
   let : Algebra Γ(V, V₀) Γ(U, U₀) := (f.appLE V₀ U₀ hU₀V₀).hom.toAlgebra
   have : q.LiesOver p :=
-    ⟨congr($(IsAffineOpen.comap_primeIdealOf_appLE V₀ hV₀ U₀ hU₀ hU₀V₀ huU₀).1).symm⟩
+    ⟨congr($(IsAffineOpen.comap_primeIdealOf_appLE V₀ hV₀ U₀ hU₀ hU₀V₀ huU₀).asIdeal).symm⟩
   have : Algebra.Etale Γ(V, V₀) Γ(U, U₀) := hEtale
   let : Algebra Γ(V, V₀) (V.presheaf.stalk (f u)) :=
     V.presheaf.algebra_section_stalk ⟨f u, hU₀V₀ huU₀⟩

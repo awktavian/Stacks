@@ -69,6 +69,9 @@ named, instance search for it timing out.
 * [Stacks Project, Tag 00WV](https://stacks.math.columbia.edu/tag/00WV)
 -/
 
+attribute [local instance]
+  Stacks.Cohomology.DerivedLowerShriek.hasPointwiseLeftDerivedFunctor_lowerShriekOnHomotopy
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits

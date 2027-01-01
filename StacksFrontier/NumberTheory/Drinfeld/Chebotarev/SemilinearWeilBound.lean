@@ -143,17 +143,17 @@ theorem specMap_comp_closedPointsEquiv (φ : geometricBaseChange Ω r ⟶ geomet
     (hsnd : φ ≫ pullback.snd r (baseMap κ Ω) =
       pullback.snd r (baseMap κ Ω) ≫ Spec.map (CommRingCat.ofHom τ))
     (y : closedPoints (geometricBaseChange Ω r))
-    (hy : IsClosed ({φ.base y.1} : Set (geometricBaseChange Ω r))) :
-    Spec.map (CommRingCat.ofHom τ) ≫ (closedPointsEquiv Ω r ⟨_, hy⟩).1 =
-      (closedPointsEquiv Ω r y).1 ≫ a := by
+    (hy : IsClosed ({φ.base y.val} : Set (geometricBaseChange Ω r))) :
+    Spec.map (CommRingCat.ofHom τ) ≫ (closedPointsEquiv Ω r ⟨_, hy⟩).val =
+      (closedPointsEquiv Ω r y).val ≫ a := by
   set g := pullback.snd r (baseMap κ Ω)
   have heq : Spec.map (CommRingCat.ofHom τ) ≫ pointOfClosedPoint g _ hy =
-      pointOfClosedPoint g y.1 y.2 ≫ φ := by
+      pointOfClosedPoint g y.val y.property ≫ φ := by
     refine ext_of_apply_closedPoint_eq_of_comp_eq g hy ?_ ?_ ?_
     · exact pointOfClosedPoint_apply g _ hy _
-    · exact congrArg φ.base (pointOfClosedPoint_apply g y.1 y.2 _)
+    · exact congrArg φ.base (pointOfClosedPoint_apply g y.val y.property _)
     · rw [Category.assoc, Category.assoc, pointOfClosedPoint_comp g _ hy, hsnd,
-        reassoc_of% (pointOfClosedPoint_comp g y.1 y.2), Category.comp_id]
+        reassoc_of% (pointOfClosedPoint_comp g y.val y.property), Category.comp_id]
   simp only [closedPointsEquiv_apply]
   rw [← Category.assoc, heq, Category.assoc, hfst, Category.assoc]
 
@@ -164,22 +164,22 @@ theorem natCard_closed_fixed_semilinearBaseChange [PerfectRing κ p] [PerfectRin
     (hσ : σ ≫ r = r ≫ Spec.map (CommRingCat.ofHom (iterateFrobenius κ p E))) (m : ℕ) :
     Nat.card {y : geometricBaseChange Ω r | IsClosed ({y} : Set (geometricBaseChange Ω r)) ∧
         (⇑(semilinearBaseChange Ω r p σ E hσ).base)^[m] y = y} =
-      Nat.card {z : Stacks.EtaleCohomology.fieldValuedPoints r Ω // z.1 ≫ compPow σ m =
-        Spec.map (CommRingCat.ofHom (iterateFrobenius Ω p (E * m))) ≫ z.1} := by
+      Nat.card {z : Stacks.EtaleCohomology.fieldValuedPoints r Ω // z.val ≫ compPow σ m =
+        Spec.map (CommRingCat.ofHom (iterateFrobenius Ω p (E * m))) ≫ z.val} := by
   set Θ := semilinearBaseChange Ω r p σ E hσ
   have : IsIso Θ := isIso_semilinearBaseChange Ω r p σ E hσ
   set φ := compPow Θ m
   have : IsIso φ := isIso_compPow Θ m
   have hφ : (⇑Θ.base)^[m] = ⇑φ.base := base_iterate_eq_compPow Θ m
   have hcl : ∀ y : closedPoints (geometricBaseChange Ω r),
-      IsClosed ({φ.base y.1} : Set (geometricBaseChange Ω r)) := fun y => by
-    have h := (asIso φ).hom.homeomorph.isClosedMap _ y.2
+      IsClosed ({φ.base y.val} : Set (geometricBaseChange Ω r)) := fun y => by
+    have h := (asIso φ).hom.homeomorph.isClosedMap _ y.property
     rw [Set.image_singleton] at h
     exact h
-  have hiff : ∀ c : closedPoints (geometricBaseChange Ω r), (⇑Θ.base)^[m] c.1 = c.1 ↔
-      (closedPointsEquiv Ω r c).1 ≫ compPow σ m =
+  have hiff : ∀ c : closedPoints (geometricBaseChange Ω r), (⇑Θ.base)^[m] c.val = c.val ↔
+      (closedPointsEquiv Ω r c).val ≫ compPow σ m =
         Spec.map (CommRingCat.ofHom (iterateFrobenius Ω p (E * m))) ≫
-          (closedPointsEquiv Ω r c).1 := by
+          (closedPointsEquiv Ω r c).val := by
     intro c
     rw [hφ]
     have h := specMap_comp_closedPointsEquiv Ω r φ (compPow σ m) _
@@ -193,9 +193,9 @@ theorem natCard_closed_fixed_semilinearBaseChange [PerfectRing κ p] [PerfectRin
         (Subtype.ext (specMap_comp_injective (Y := Z) (iterateFrobenius Ω p (E * m)) h)))
   let e1 : {y : geometricBaseChange Ω r | IsClosed ({y} : Set (geometricBaseChange Ω r)) ∧
       (⇑Θ.base)^[m] y = y} ≃
-      {c : closedPoints (geometricBaseChange Ω r) // (⇑Θ.base)^[m] c.1 = c.1} :=
-    { toFun := fun y => ⟨⟨y.1, y.2.1⟩, y.2.2⟩
-      invFun := fun c => ⟨c.1.1, c.1.2, c.2⟩
+      {c : closedPoints (geometricBaseChange Ω r) // (⇑Θ.base)^[m] c.val = c.val} :=
+    { toFun := fun y => ⟨⟨y.val, y.property.1⟩, y.property.2⟩
+      invFun := fun c => ⟨c.val.val, c.val.property, c.property⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }
   exact Nat.card_congr (e1.trans ((closedPointsEquiv Ω r).subtypeEquiv hiff))
@@ -233,7 +233,7 @@ def fixedIterateFrobeniusEquiv (e : ℕ) (hq : Fintype.card κ = p ^ e) (K : Typ
     [Fintype K] [Algebra κ K] (N : ℕ) (hK : Module.finrank κ K = N) :
     Stacks.EtaleCohomology.fieldValuedPoints r K ≃
       {z : Stacks.EtaleCohomology.fieldValuedPoints r Ω //
-        z.1 = Spec.map (CommRingCat.ofHom (iterateFrobenius Ω p (e * N))) ≫ z.1} := by
+        z.val = Spec.map (CommRingCat.ofHom (iterateFrobenius Ω p (e * N))) ≫ z.val} := by
   let j : K →ₐ[κ] Ω := IsAlgClosed.lift
   let τ := frobeniusAlgEquiv Ω p e hq ^ N
   have hτ' : (τ.toAlgHom : Ω →+* Ω) = iterateFrobenius Ω p (e * N) := by
@@ -251,7 +251,7 @@ def fixedIterateFrobeniusEquiv (e : ℕ) (hq : Fintype.card κ = p ^ e) (K : Typ
   refine (fixedFieldValuedPointsEquiv r j τ.toAlgHom hj hτ).trans
     (Equiv.subtypeEquivRight fun z => ?_)
   refine Subtype.ext_iff.trans ?_
-  change Spec.map (CommRingCat.ofHom (τ.toAlgHom : Ω →+* Ω)) ≫ z.1 = z.1 ↔ _
+  change Spec.map (CommRingCat.ofHom (τ.toAlgHom : Ω →+* Ω)) ≫ z.val = z.val ↔ _
   rw [hτ', eq_comm]
 
 omit [CharP κ p] in
@@ -260,7 +260,7 @@ extension of `κ` of the corresponding degree. -/
 theorem natCard_fixed_iterateFrobenius (e : ℕ) (hq : Fintype.card κ = p ^ e) (K : Type u)
     [Field K] [Finite K] [Algebra κ K] (N : ℕ) (hK : Module.finrank κ K = N) :
     Nat.card {z : Stacks.EtaleCohomology.fieldValuedPoints r Ω //
-        z.1 = Spec.map (CommRingCat.ofHom (iterateFrobenius Ω p (e * N))) ≫ z.1} =
+        z.val = Spec.map (CommRingCat.ofHom (iterateFrobenius Ω p (e * N))) ≫ z.val} =
       Nat.card (Stacks.EtaleCohomology.fieldValuedPoints r K) := by
   have := Fintype.ofFinite K
   exact (Nat.card_congr (fixedIterateFrobeniusEquiv Ω r p e hq K N hK)).symm
@@ -279,8 +279,8 @@ theorem abs_natCard_semilinearFixed_sub_le [Fintype κ] [IsProper r] [Smooth r]
     (hE : 0 < E) (hσ : σ.hom ≫ r = r ≫ Spec.map (CommRingCat.ofHom (iterateFrobenius κ p E)))
     {n : ℕ} (hn : 0 < n) (hσn : compPow σ.hom n = 𝟙 Z) {m : ℕ} (hm : 0 < m) :
     |(Nat.card {z : Stacks.EtaleCohomology.fieldValuedPoints r (AlgebraicClosure κ) //
-        z.1 ≫ compPow σ.hom m =
-          Spec.map (CommRingCat.ofHom (iterateFrobenius (AlgebraicClosure κ) p (E * m))) ≫ z.1} :
+        z.val ≫ compPow σ.hom m =
+          Spec.map (CommRingCat.ofHom (iterateFrobenius (AlgebraicClosure κ) p (E * m))) ≫ z.val} :
         ℝ) - ((p ^ E : ℕ) : ℝ) ^ m - 1| ≤
       2 * genus r * Real.sqrt (p ^ E : ℕ) ^ m := by
   set Ω := AlgebraicClosure κ
@@ -305,7 +305,7 @@ theorem abs_natCard_semilinearFixed_sub_le [Fintype κ] [IsProper r] [Smooth r]
   have : Algebra.IsAlgebraic ℚ (AlgebraicClosure ℚ) := AlgebraicClosure.isAlgebraic ℚ
   let ι : AlgebraicClosure ℚ →ₐ[ℚ] ℂ := IsAlgClosed.lift
   set N : ℕ → ℕ := fun m => Nat.card {z : Stacks.EtaleCohomology.fieldValuedPoints r Ω //
-    z.1 ≫ compPow σ.hom m = Spec.map (CommRingCat.ofHom (iterateFrobenius Ω p (E * m))) ≫ z.1}
+    z.val ≫ compPow σ.hom m = Spec.map (CommRingCat.ofHom (iterateFrobenius Ω p (E * m))) ≫ z.val}
   have hNclosed : ∀ m : ℕ, N m = Nat.card {y : geometricBaseChange Ω r |
       IsClosed ({y} : Set (geometricBaseChange Ω r)) ∧ (⇑Θ.hom.base)^[m] y = y} := fun m =>
     (natCard_closed_fixed_semilinearBaseChange Ω r p σ.hom E hσ m).symm

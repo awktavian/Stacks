@@ -102,6 +102,17 @@ attribute [local instance] pointTopology
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+/-- Pullbacks of presheaves on `BigFppfOver B S hS`, given directly: instance search for them
+times out under Lean v4.35.0. -/
+local instance (priority := high) hasPullbacks_presheaf_BaseLocus :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  Limits.functorCategoryHasLimitsOfShape
+
+local instance (priority := high) hasPullback_presheaf_BaseLocus
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  (hasPullbacks_presheaf_BaseLocus B S hS).has_limit _
+
 /-! ### Point sets of inverse images of open subspaces -/
 
 /-- The point set of the inverse image of an open subspace is the inverse image of its point
@@ -196,16 +207,16 @@ private theorem isUnramified_pullbackSnd_iff (hX : IsAlgebraicSpace B S hS X)
 
 /-- The set of points of the target of a morphism of algebraic spaces over `S` lying in some
 open subspace above which the morphism is unramified. -/
-private def unramifiedBaseSet (f : X ⟶ Y) : Set (points B S hS Y) :=
+private noncomputable def unramifiedBaseSet (f : X ⟶ Y) : Set (points B S hS Y) :=
   ⋃ V : {V : Subfunctor Y // IsOpenSubspace B S hS V ∧
       IsUnramified B S hS (pullback.snd f V.ι)},
-    Set.range (pointsMap B S hS V.1.toFunctor V.1.ι)
+    Set.range (pointsMap B S hS V.val.toFunctor V.val.ι)
 
 /-- That set of points is open, being a union of point sets of open subspaces. -/
 private theorem isOpen_unramifiedBaseSet (f : X ⟶ Y) :
     IsOpen (unramifiedBaseSet B S hS f) :=
   isOpen_iUnion fun V =>
-    isOpen_range_pointsMap_of_isOpenImmersion B S hS V.1.ι V.2.1.2
+    isOpen_range_pointsMap_of_isOpenImmersion B S hS V.val.ι V.property.1.2
 
 /-- A morphism of algebraic spaces over `S` is unramified above the open subspace of its target
 cut out by `AlgebraicGeometry.Space.unramifiedBaseSet`.
@@ -239,28 +250,29 @@ private theorem isUnramified_pullbackSnd_unramifiedBaseSet
     rw [himage, ← hWrange]
     exact ⟨_, rfl⟩
   obtain ⟨V, hV⟩ := Set.mem_iUnion.mp hmem
-  have hZopen : IsOpenSubspace B S hS (V.1.preimage f) :=
-    isOpenSubspace_preimage B S hS f V.1 hY hX V.2.1
-  have hOopen : IsOpenSubspace B S hS ((V.1.preimage f).preimage (W.preimage f).ι) :=
-    isOpenSubspace_preimage B S hS (W.preimage f).ι (V.1.preimage f) hX hWpre.1 hZopen
+  have hZopen : IsOpenSubspace B S hS (V.val.preimage f) :=
+    isOpenSubspace_preimage B S hS f V.val hY hX V.property.1
+  have hOopen : IsOpenSubspace B S hS ((V.val.preimage f).preimage (W.preimage f).ι) :=
+    isOpenSubspace_preimage B S hS (W.preimage f).ι (V.val.preimage f) hX hWpre.1 hZopen
   have hUnram : IsUnramified B S hS
-      (((V.1.preimage f).preimage (W.preimage f).ι).ι ≫ ((W.preimage f).ι ≫ f)) := by
-    rw [show ((V.1.preimage f).preimage (W.preimage f).ι).ι ≫ ((W.preimage f).ι ≫ f) =
-        (V.1.preimage f).fromPreimage (W.preimage f).ι ≫ ((V.1.preimage f).ι ≫ f) by
+      (((V.val.preimage f).preimage (W.preimage f).ι).ι ≫ ((W.preimage f).ι ≫ f)) := by
+    rw [show ((V.val.preimage f).preimage (W.preimage f).ι).ι ≫ ((W.preimage f).ι ≫ f) =
+        (V.val.preimage f).fromPreimage (W.preimage f).ι ≫ ((V.val.preimage f).ι ≫ f) by
       rw [← Category.assoc, ← Subfunctor.fromPreimage_ι, Category.assoc]]
     exact isUnramified_comp B S hS hOopen.1 hZopen.1 hY _ _
       (isUnramified_fromPreimage B S hS hWpre.1 hX (W.preimage f).ι hZopen
         (isUnramified_of_isOpenImmersion B S hS hWpre.1 hX hWpre.2))
-      ((isUnramified_pullbackSnd_iff B S hS hX hY f V.2.1).mp V.2.2)
+      ((isUnramified_pullbackSnd_iff B S hS hX hY f V.property.1).mp V.property.2)
   have hx : x ∈ Set.range (pointsMap B S hS
-      ((V.1.preimage f).preimage (W.preimage f).ι).toFunctor
-      ((V.1.preimage f).preimage (W.preimage f).ι).ι) := by
-    rw [range_pointsMap_preimage B S hS hX hWpre.1 (W.preimage f).ι (V.1.preimage f) hZopen,
-      Set.mem_preimage, range_pointsMap_preimage B S hS hY hX f V.1 V.2.1, Set.mem_preimage,
+      ((V.val.preimage f).preimage (W.preimage f).ι).toFunctor
+      ((V.val.preimage f).preimage (W.preimage f).ι).ι) := by
+    rw [range_pointsMap_preimage B S hS hX hWpre.1 (W.preimage f).ι (V.val.preimage f) hZopen,
+      Set.mem_preimage, range_pointsMap_preimage B S hS hY hX f V.val V.property.1,
+          Set.mem_preimage,
       ← pointsMap_comp_apply]
     exact hV
   obtain ⟨x', hx'⟩ := hx
-  exact ⟨(V.1.preimage f).preimage (W.preimage f).ι, hOopen, x', hx', hUnram⟩
+  exact ⟨(V.val.preimage f).preimage (W.preimage f).ι, hOopen, x', hx', hUnram⟩
 
 /-- The supremum of the open subspaces of the target above which a morphism of algebraic spaces
 over `S` is unramified is the open subspace cut out by

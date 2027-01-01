@@ -209,8 +209,8 @@ public theorem isCoherent_and_isReflexive_dualSheaf_dualSheaf_of_adjunction (X :
     (F : X.Modules) (hF : _root_.Stacks.SheafOfModules.IsCoherent F) :
     _root_.Stacks.SheafOfModules.IsCoherent (dualSheaf (dualSheaf F)) ∧
       IsReflexive (dualSheaf (dualSheaf F)) := by
-  obtain ⟨h, -⟩ := p.2 ⟨F, hF⟩
-  exact ⟨h ▸ (p.1.1.obj ⟨F, hF⟩).obj.property, h ▸ (p.1.1.obj ⟨F, hF⟩).property⟩
+  obtain ⟨h, -⟩ := p.property ⟨F, hF⟩
+  exact ⟨h ▸ (p.val.1.obj ⟨F, hF⟩).obj.property, h ▸ (p.val.1.obj ⟨F, hF⟩).property⟩
 
 end Stacks.AlgebraicGeometry.ReflexiveModules
 

@@ -55,7 +55,6 @@ open CategoryTheory AlgebraicGeometry AlgebraicGeometry.Scheme.Hom Stacks.DeRham
 
 universe u
 
-attribute [-instance] Stacks.Cohomology.SpectralLimit.hasSheafifyOpensMax
 attribute [local instance] Stacks.PullbackGradedAlgebra.monoidalCategory
   Stacks.PullbackTensorCoherence.braidedCategory
 

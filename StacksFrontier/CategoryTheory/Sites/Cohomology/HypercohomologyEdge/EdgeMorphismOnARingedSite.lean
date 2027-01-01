@@ -178,7 +178,7 @@ public noncomputable def homologyComparisonData (K : CochainComplex A ℤ) (q : 
 public noncomputable def homologyComparison (K : CochainComplex A ℤ) (q : ℤ) :
     ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj K).homology q ⟶
       F.obj (K.homology q) :=
-  (homologyComparisonData F K q).1
+  (homologyComparisonData F K q).val
 
 /-- The projection from cycles followed by the homology comparison equals the cycles comparison
 followed by `F` applied to the projection from cycles. -/
@@ -187,7 +187,7 @@ public lemma homologyπ_comp_homologyComparison (K : CochainComplex A ℤ) (q : 
     ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj K).homologyπ q ≫
         homologyComparison F K q =
       cyclesComparison F K q ≫ F.map (K.homologyπ q) :=
-  (homologyComparisonData F K q).2
+  (homologyComparisonData F K q).property
 
 /-- The homology comparison is natural. -/
 @[reassoc]

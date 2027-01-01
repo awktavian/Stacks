@@ -104,9 +104,9 @@ theorem hasEnoughObjects_of_exists_preZeroHypercover [Small.{v} C]
   obtain ⟨𝒰, hmem, hP⟩ := h U
   -- The arrows of the covering family, as a subtype of `Σ V : C, V ⟶ U`, which is `v`-small.
   let A : Type (max u v) := { x : (Σ V : C, V ⟶ U) // Presieve.ofArrows 𝒰.X 𝒰.f x.2 }
-  let E : PreZeroHypercover.{max u v} U := ⟨A, fun x => x.1.1, fun x => x.1.2⟩
+  let E : PreZeroHypercover.{max u v} U := ⟨A, fun x => x.val.1, fun x => x.val.2⟩
   have hE : E.presieve₀ = Presieve.ofArrows 𝒰.X 𝒰.f :=
-    le_antisymm (fun W k hk => by obtain ⟨x⟩ := hk; exact x.2)
+    le_antisymm (fun W k hk => by obtain ⟨x⟩ := hk; exact x.property)
       fun W k hk => Presieve.ofArrows.mk (⟨⟨W, k⟩, hk⟩ : A)
   -- Reindexing it along `Shrink A ≃ A` puts the index in `Type v`.
   let F : PreZeroHypercover.{v} U := E.reindex (equivShrink A).symm
@@ -114,8 +114,8 @@ theorem hasEnoughObjects_of_exists_preZeroHypercover [Small.{v} C]
   · rw [show Sieve.ofArrows F.X F.f = 𝒰.sieve₀ from
       congrArg Sieve.generate ((E.presieve₀_reindex (equivShrink A).symm).trans hE)]
     exact hmem
-  · obtain ⟨j, hj, -⟩ := Presieve.ofArrows_surj 𝒰.f _ ((equivShrink A).symm i).2
-    change P ((((equivShrink A).symm i : A)).1.1)
+  · obtain ⟨j, hj, -⟩ := Presieve.ofArrows_surj 𝒰.f _ ((equivShrink A).symm i).property
+    change P ((((equivShrink A).symm i : A)).val.1)
     exact hj ▸ hP j
 
 end CategoryTheory.GrothendieckTopology

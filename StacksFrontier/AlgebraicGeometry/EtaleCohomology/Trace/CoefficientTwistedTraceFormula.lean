@@ -40,21 +40,21 @@ attribute [local instance] HasDerivedCategory.standard moduleCat_hasLimitsOfSize
 
 variable {ℓ : ℕ} [Fact ℓ.Prime] {O : Type} [CommRing O] [Algebra ℤ_[ℓ] O] {d : ℕ}
   (b : Module.Basis (Fin d) ℤ_[ℓ] O) {m : ℕ}
-  (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1] (x : GeometricPoint X.1)
-  (σ : EtaleFundamentalGroup X.1 x →* GL (Fin m) O)
+  (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj] (x : GeometricPoint X.obj)
+  (σ : EtaleFundamentalGroup X.obj x →* GL (Fin m) O)
   (hρ : Continuous ((Units.map (coefficientMatrixRingHom b m).toMonoidHom).comp σ))
   [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B f).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.1 S.property)
-      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.1 X.property)
+  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.obj X.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [IsNoetherian X.1]
-  {k : Type u} [Field k] [Fintype k] (f : X.1 ⟶ Spec (.of k)) [LocallyOfFiniteType f]
+  [IsNoetherian X.obj]
+  {k : Type u} [Field k] [Fintype k] (f : X.obj ⟶ Spec (.of k)) [LocallyOfFiniteType f]
   [QuasiCompact f] [IsSeparated f] (J : CompactificationOf (Over.mk f)) (kbar : Type u)
   [Field kbar] [IsAlgClosed kbar] [Algebra k kbar] [Algebra.IsAlgebraic k kbar]
   (p q : ℕ) [Fact p.Prime] [CharP k p] [CharP kbar p] (hcard : Fintype.card k = p ^ q)
@@ -65,7 +65,7 @@ local notation "e₀" => canonicalFiniteLocallyConstantAbelianSheafEquivalence B
 `∑ᵢ (-1)ⁱ Tr(π_X^* ∘ c | Hⁱ_c(X_k̄, ℱ) ⊗ ℚ_ℓ) = ∑_{x ∈ X(k)} Tr_{O/ℤ_ℓ}(c · tr σ(F_x))`, for `X`
 of dimension at most one over `k` and `ℓ ≠ p`. -/
 public theorem alternating_trace_coefficientScalar_comp [Module.Free ℤ_[ℓ] O]
-    [Module.Finite ℤ_[ℓ] O] (hℓp : ℓ ≠ p) (hdim : topologicalKrullDim X.1 ≤ 1)
+    [Module.Finite ℤ_[ℓ] O] (hℓp : ℓ ≠ p) (hdim : topologicalKrullDim X.obj ≤ 1)
     [Fintype (rationalPoints f)] (c : O) :
     ∑ᶠ i : ℤ, (if Even i then (1 : ℚ_[ℓ]) else -1) *
         LinearMap.trace ℚ_[ℓ]
@@ -81,7 +81,8 @@ public theorem alternating_trace_coefficientScalar_comp [Module.Free ℤ_[ℓ] O
                 (representationLAdicSheafMap B X x e₀ hρ hρ (coefficientScalarRingHom b m c)
                   (fun g => coefficientScalarRingHom_commute b m c (σ g).val)) i)).hom) =
       ((∑ y : rationalPoints f, Algebra.trace ℤ_[ℓ] O
-          (c * (σ (geometricFrobeniusFamily f x (rationalPointsEquivDegreeOne f y).1)).val.trace) :
+          (c * (σ (geometricFrobeniusFamily f x
+              (rationalPointsEquivDegreeOne f y).val)).val.trace) :
         ℤ_[ℓ]) : ℚ_[ℓ]) := by
   have hF := powExact_etaleLevel_representationLAdicSheaf B X x
     ((Units.map (coefficientMatrixRingHom b m).toMonoidHom).comp σ) hρ

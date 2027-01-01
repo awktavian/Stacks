@@ -68,10 +68,10 @@ theorem comp_app_apply {M N K : X.Modules} (f : M ⟶ N) (g : N ⟶ K) (U : X.Op
 
 /-- Two morphisms of `𝒪_X`-modules agreeing on the sections over every affine open are equal. -/
 theorem hom_ext_affine {M N : X.Modules} (φ ψ : M ⟶ N)
-    (h : ∀ U : X.affineOpens, φ.app U.1 = ψ.app U.1) : φ = ψ := by
+    (h : ∀ U : X.affineOpens, φ.app U.val = ψ.app U.val) : φ = ψ := by
   apply (Scheme.Modules.toPresheaf X).map_injective
   let N' : TopCat.Sheaf AddCommGrpCat X := ⟨N.presheaf, N.isSheaf⟩
-  exact TopCat.Sheaf.hom_ext M.presheaf N' (B := fun U : X.affineOpens => U.1)
+  exact TopCat.Sheaf.hom_ext M.presheaf N' (B := fun U : X.affineOpens => U.val)
     (by simpa only [Subtype.range_coe_subtype, Set.ofPred_mem_eq] using X.isBasis_affineOpens)
     h
 
@@ -145,15 +145,15 @@ variable [G.IsQuasicoherent]
 
 /-- Over an affine open `U`, a section of `ℱ` maps to zero in `ℱ / Iᵏℱ` if and only if it lies in
 `(I · Γ(X, U))ᵏ · Γ(ℱ, U)`. -/
-theorem quoπ_app_eq_zero_iff (k : ℕ) (U : X.affineOpens) (s : Γ(G, U.1)) :
-    (quoπ g I G k).app U.1 s = 0 ↔
-      s ∈ (I.map (baseSectionHom R g U.1)) ^ k • (⊤ : Submodule Γ(X, U.1) Γ(G, U.1)) := by
+theorem quoπ_app_eq_zero_iff (k : ℕ) (U : X.affineOpens) (s : Γ(G, U.val)) :
+    (quoπ g I G k).app U.val s = 0 ↔
+      s ∈ (I.map (baseSectionHom R g U.val)) ^ k • (⊤ : Submodule Γ(X, U.val) Γ(G, U.val)) := by
   rw [cokernel_π_idealPowerMultiple_app_eq_zero_iff, baseIdealSheaf_ideal_eq_map]
 
 /-- Over an affine open, the projection `ℱ ⟶ ℱ / Iᵏℱ` is surjective on sections. -/
 theorem surjective_quoπ_app (k : ℕ) (U : X.affineOpens) :
-    Function.Surjective ((quoπ g I G k).app U.1) :=
-  AlgebraicGeometry.surjective_app_of_epi_of_isAffineOpen _ U.2
+    Function.Surjective ((quoπ g I G k).app U.val) :=
+  AlgebraicGeometry.surjective_app_of_epi_of_isAffineOpen _ U.property
 
 /-- The image of an element of `Iᵐ` in `Γ(X, U)` lies in the `m`-th power of the extended ideal. -/
 theorem baseSectionHom_mem_pow (U : X.Opens) {a : R} {m : ℕ} (ha : a ∈ I ^ m) :
@@ -166,9 +166,9 @@ theorem globalSmul_comp_quoπ_eq_zero {a : R} {m : ℕ} (ha : a ∈ I ^ m) :
     AlgebraicGeometry.globalSmul (baseTop g a) G ≫ quoπ g I G m = 0 := by
   refine hom_ext_affine _ _ fun U => ?_
   ext y
-  change (AlgebraicGeometry.globalSmul (baseTop g a) G ≫ quoπ g I G m).app U.1 y = 0
+  change (AlgebraicGeometry.globalSmul (baseTop g a) G ≫ quoπ g I G m).app U.val y = 0
   rw [globalSmul_comp_quoπ_app, quoπ_app_eq_zero_iff]
-  exact Submodule.smul_mem_smul (baseSectionHom_mem_pow g I U.1 ha) Submodule.mem_top
+  exact Submodule.smul_mem_smul (baseSectionHom_mem_pow g I U.val ha) Submodule.mem_top
 
 variable {n : ℕ}
 
@@ -179,12 +179,12 @@ def mulMap {a : R} (ha : a ∈ I ^ (n + 1)) : quo g I G 1 ⟶ quo g I G (n + 2) 
     (AlgebraicGeometry.globalSmul (baseTop g a) G ≫ quoπ g I G (n + 2)) (by
       refine Stacks.Coherent.idealPowerMultiple_ι_comp_eq_zero_of_app_smul _ _ _
         fun U b hb y => ?_
-      change (quoπ g I G (n + 2)).app U.1
-        ((AlgebraicGeometry.globalSmul (baseTop g a) G).app U.1 (b • y)) = 0
+      change (quoπ g I G (n + 2)).app U.val
+        ((AlgebraicGeometry.globalSmul (baseTop g a) G).app U.val (b • y)) = 0
       rw [AlgebraicGeometry.globalSmul_app, restrictTop_baseTop, quoπ_app_eq_zero_iff, smul_smul]
       refine Submodule.smul_mem_smul ?_ Submodule.mem_top
       rw [pow_succ]
-      refine Ideal.mul_mem_mul (baseSectionHom_mem_pow g I U.1 ha) ?_
+      refine Ideal.mul_mem_mul (baseSectionHom_mem_pow g I U.val ha) ?_
       rwa [baseIdealSheaf_ideal_eq_map, pow_one] at hb)
 
 /-- On `ℱ`, `mulMap` is multiplication by `a` followed by the projection to `ℱ / Iⁿ⁺²ℱ`. -/
@@ -241,52 +241,52 @@ of `ℱ` over every affine open are flat over `R`, and the `rₖ ∈ Iⁿ⁺¹` 
 `Iⁿ⁺¹ / Iⁿ⁺²` over `R / I`, the map `(ℱ / Iℱ)ᵈ ⟶ Iⁿ⁺¹ℱ / Iⁿ⁺²ℱ`, `(xₖ) ↦ ∑ rₖ xₖ`, is an
 isomorphism. -/
 theorem isIso_gradedDesc
-    (hflat : ∀ U : X.affineOpens, (baseSectionHom R g U.1).Flat ∧
-      Module.Flat Γ(X, U.1) Γ(G, U.1))
+    (hflat : ∀ U : X.affineOpens, (baseSectionHom R g U.val).Flat ∧
+      Module.Flat Γ(X, U.val) Γ(G, U.val))
     (hspan : I ^ (n + 1) ≤ Ideal.span (Set.range r) ⊔ I ^ (n + 2))
     (hind : ∀ a : Fin d → R, ∑ k, a k * r k ∈ I ^ (n + 2) → ∀ k, a k ∈ I) :
     IsIso (gradedDesc g I G r hr) := by
   refine isIso_of_affine_sections_bijective _ fun U => ?_
-  change Function.Bijective ((gradedDesc g I G r hr).app U.1)
-  let A := Γ(X, U.1)
-  let φU := baseSectionHom R g U.1
+  change Function.Bijective ((gradedDesc g I G r hr).app U.val)
+  let A := Γ(X, U.val)
+  let φU := baseSectionHom R g U.val
   let : Algebra R A := φU.toAlgebra
-  let : Module R Γ(G, U.1) := Module.compHom Γ(G, U.1) φU
-  have : IsScalarTower R A Γ(G, U.1) := ⟨fun a b m => by
+  let : Module R Γ(G, U.val) := Module.compHom Γ(G, U.val) φU
+  have : IsScalarTower R A Γ(G, U.val) := ⟨fun a b m => by
     change (φU a * b) • m = φU a • b • m
     rw [mul_smul]⟩
   have : Module.Flat R A := (hflat U).1
-  have : Module.Flat A Γ(G, U.1) := (hflat U).2
-  have : Module.Flat R Γ(G, U.1) := Module.Flat.trans R A Γ(G, U.1)
-  have hπι : Function.Injective ((kernel.ι (C := X.Modules) (quoDrop g I G (n + 1))).app U.1) :=
-    Stacks.Algebraization.app_injective_of_mono _ inferInstance U.1
+  have : Module.Flat A Γ(G, U.val) := (hflat U).2
+  have : Module.Flat R Γ(G, U.val) := Module.Flat.trans R A Γ(G, U.val)
+  have hπι : Function.Injective ((kernel.ι (C := X.Modules) (quoDrop g I G (n + 1))).app U.val) :=
+    Stacks.Algebraization.app_injective_of_mono _ inferInstance U.val
   let P := fun _ : Fin d => quo g I G 1
   -- the element of the biproduct with components the classes of `y k`
-  let σ (y : Fin d → Γ(G, U.1)) : Γ(⨁ P, U.1) :=
-    ∑ k, (biproduct.ι P k).app U.1 ((quoπ g I G 1).app U.1 (y k))
+  let σ (y : Fin d → Γ(G, U.val)) : Γ(⨁ P, U.val) :=
+    ∑ k, (biproduct.ι P k).app U.val ((quoπ g I G 1).app U.val (y k))
   -- the value of `gradedDesc` composed with the kernel inclusion
-  have hval (y : Fin d → Γ(G, U.1)) :
-      (kernel.ι (C := X.Modules) (quoDrop g I G (n + 1))).app U.1
-          ((gradedDesc g I G r hr).app U.1 (σ y)) =
-        (quoπ g I G (n + 2)).app U.1 (∑ k, algebraMap R A (r k) • y k) := by
+  have hval (y : Fin d → Γ(G, U.val)) :
+      (kernel.ι (C := X.Modules) (quoDrop g I G (n + 1))).app U.val
+          ((gradedDesc g I G r hr).app U.val (σ y)) =
+        (quoπ g I G (n + 2)).app U.val (∑ k, algebraMap R A (r k) • y k) := by
     rw [gradedDesc_app, map_sum, map_sum]
     refine Finset.sum_congr rfl fun k _ => ?_
     rw [biproduct_π_app_sum, ← comp_app_apply, mulKer_ι, mulMap_app_quoπ_app]
     rfl
   refine ⟨(injective_iff_map_eq_zero _).2 fun w hw => ?_, fun z => ?_⟩
-  · choose y hy using fun k => surjective_quoπ_app g I G 1 U ((biproduct.π P k).app U.1 w)
+  · choose y hy using fun k => surjective_quoπ_app g I G 1 U ((biproduct.π P k).app U.val w)
     have hw' : w = σ y := by
-      conv_lhs => rw [biproduct_app_eq_sum P U.1 w]
+      conv_lhs => rw [biproduct_app_eq_sum P U.val w]
       simp only [σ, hy]
     have h0 := hval y
     rw [← hw', hw, map_zero, eq_comm, quoπ_app_eq_zero_iff] at h0
-    have hk : ∀ k, (quoπ g I G 1).app U.1 (y k) = 0 := fun k => by
+    have hk : ∀ k, (quoπ g I G 1).app U.val (y k) = 0 := fun k => by
       rw [quoπ_app_eq_zero_iff, pow_one]
       exact mem_smul_top_of_sum_smul_mem I n r hind y h0 k
     simp only [hw', σ, hk, map_zero, Finset.sum_const_zero]
   · obtain ⟨y, hy⟩ := surjective_quoπ_app g I G (n + 2) U
-      ((kernel.ι (C := X.Modules) (quoDrop g I G (n + 1))).app U.1 z)
-    have hdrop : (quoπ g I G (n + 1)).app U.1 y = 0 := by
+      ((kernel.ι (C := X.Modules) (quoDrop g I G (n + 1))).app U.val z)
+    have hdrop : (quoπ g I G (n + 1)).app U.val y = 0 := by
       rw [← quoπ_quoDrop, comp_app_apply, hy, ← comp_app_apply, kernel.condition]
       rfl
     rw [quoπ_app_eq_zero_iff] at hdrop

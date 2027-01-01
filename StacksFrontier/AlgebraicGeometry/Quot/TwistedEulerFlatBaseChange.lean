@@ -40,12 +40,15 @@ every point `t ∈ T` and every `n ∈ ℤ`,
 * [Stacks Project, Tag 08KB](https://stacks.math.columbia.edu/tag/08KB)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.isInvertible_invertibleTensorPower
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory Limits Opposite TensorProduct Stacks.Cohomology.SiteModules
 open Stacks.SheafOfModules.Tensor (ringSheaf)
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 
@@ -90,8 +93,8 @@ has the same dimension over `B` as `Hⁱ(X, 𝓕)` over `A`. -/
 theorem finrank_affineCohomologyTarget_eq (D : BaseChangeDiagram B S hS)
     (hg : IsFlat B S hS D.g.hom) (hqc : IsQuasiCompact B S hS D.f.hom)
     (hqs : IsQuasiSeparated B S hS D.f.hom)
-    (V₀ : SmallEtale B S hS D.Y.1) [IsIso V₀.obj.hom] [IsAffine (chartScheme V₀)]
-    (V₀' : SmallEtale B S hS D.Y'.1) [IsIso V₀'.obj.hom] [IsAffine (chartScheme V₀')]
+    (V₀ : SmallEtale B S hS D.Y.obj) [IsIso V₀.obj.hom] [IsAffine (chartScheme V₀)]
+    (V₀' : SmallEtale B S hS D.Y'.obj) [IsIso V₀'.obj.hom] [IsAffine (chartScheme V₀')]
     (hA : IsField (baseChartRing B S hS D.Y V₀)) (hB : IsField (baseChartRing B S hS D.Y' V₀'))
     (i : ℕ) :
     Module.finrank (baseChartRing B S hS D.Y' V₀')
@@ -114,7 +117,7 @@ section GlobalSections
 /-- The identity chart of the algebraic space of a scheme `V`, the chart presenting it as the
 scheme `V`. -/
 def schemeSpaceSelfChart (V : BigFppfOver B S hS) :
-    SmallEtale B S hS ((schemeSpaceFunctor B S hS).obj V).1 :=
+    SmallEtale B S hS ((schemeSpaceFunctor B S hS).obj V).obj :=
   selfChart B S hS V
 
 /-- The identity chart of the algebraic space of a scheme presents it as a scheme. -/
@@ -136,14 +139,14 @@ rings of Stacks 0732 along `φ`, precomposed with the identification of the func
 the global functions on the algebraic space of `V` given by its identity chart. -/
 theorem globalSectionsRingHom_eq_comp_baseChartBaseRingHom (X : AlgebraicSpaces B S hS)
     (V : BigFppfOver B S hS) (φ : X ⟶ (schemeSpaceFunctor B S hS).obj V) :
-    globalSectionsRingHom B S hS X.1 X.2 φ.hom =
+    globalSectionsRingHom B S hS X.obj X.property φ.hom =
       (globalSectionsRingHomSite B S hS φ).comp
         (baseChartBaseRingHom B S hS ((schemeSpaceFunctor B S hS).obj V)
           (isTerminal_of_isIso_chart B S hS _ (schemeSpaceSelfChart V))) := by
   ext a U
   have h := baseChartRingHom_apply B S hS φ
     (isTerminal_of_isIso_chart B S hS _ (schemeSpaceSelfChart V)) U.unop a
-  have hc : ∀ W : SmallEtale B S hS X.1, chartToScheme B S hS X.1 φ.hom W =
+  have hc : ∀ W : SmallEtale B S hS X.obj, chartToScheme B S hS X.obj φ.hom W =
       baseChartHom B S hS φ (schemeSpaceSelfChart V) W := by
     intro W
     apply yoneda.map_injective
@@ -155,7 +158,7 @@ theorem globalSectionsRingHom_eq_comp_baseChartBaseRingHom (X : AlgebraicSpaces 
     rw [e₂]
     exact (Category.comp_id (W.obj.hom ≫ φ.hom)).symm.trans (Category.assoc _ _ _)
   change (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
-      (chartToScheme B S hS X.1 φ.hom U.unop)).op).hom a = _
+      (chartToScheme B S hS X.obj φ.hom U.unop)).op).hom a = _
   rw [hc U.unop]
   exact h.symm
 
@@ -168,9 +171,9 @@ theorem finrank_restrictScalars_globalSectionsRingHom (X : AlgebraicSpaces B S h
     (V : BigFppfOver B S hS) (φ : X ⟶ (schemeSpaceFunctor B S hS).obj V) {k : Type u}
     [CommRing k] (e : k ≃+* Γ((BigFppfOver.toScheme B S hS).obj V, ⊤))
     (N : ModuleCat.{u + 1}
-      (GlobalSectionRing (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))) :
+      (GlobalSectionRing (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))) :
     Module.finrank k ((ModuleCat.restrictScalars
-        ((globalSectionsRingHom B S hS X.1 X.2 φ.hom).comp e.toRingHom)).obj N) =
+        ((globalSectionsRingHom B S hS X.obj X.property φ.hom).comp e.toRingHom)).obj N) =
       Module.finrank (baseChartRing B S hS ((schemeSpaceFunctor B S hS).obj V)
           (schemeSpaceSelfChart V))
         ((baseChartRestrictScalars B S hS ((schemeSpaceFunctor B S hS).obj V)
@@ -192,10 +195,10 @@ variable {D : CoherentSituation B S hS} {A A' : CoherentObject D}
 `Coh_{X/B}`, with the coefficient `𝓕'_{h(t)} ⊗ (L^{⊗ n})_{h(t)}` on `X_{h(t)}`, as data of
 Stacks 073J. -/
 def fibreBaseChangeDiagram (m : CoherentHom A A') (t : A.testScheme)
-    (M : Modules.{u, u} B S hS D.X.1 D.X.2)
-    [Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.1)
+    (M : Modules.{u, u} B S hS D.X.obj D.X.property)
+    [Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS D.X.1 D.X.2).O)).property M] :
+        (smallEtaleRingedSite B S hS D.X.obj D.X.property).O)).property M] :
     BaseChangeDiagram B S hS where
   X' := A.fibreSpace t
   X := A'.fibreSpace (m.baseScheme t)
@@ -207,8 +210,8 @@ def fibreBaseChangeDiagram (m : CoherentHom A A') (t : A.testScheme)
   g := (schemeSpaceFunctor B S hS).map (m.pointSchemeMap t)
   isPullback := m.isPullback_fibreMap t
   F := ((Stacks.SheafOfModules.Tensor.sheafTensor
-    (smallEtaleRingedSite B S hS (A'.fibreSpace (m.baseScheme t)).1
-      (A'.fibreSpace (m.baseScheme t)).2).O).obj
+    (smallEtaleRingedSite B S hS (A'.fibreSpace (m.baseScheme t)).obj
+      (A'.fibreSpace (m.baseScheme t)).property).O).obj
       (A'.fibreModule (m.baseScheme t))).obj
     ((modulePullback B S hS (baseChangeProjection D.f (A'.pointTest (m.baseScheme t)))).obj M)
   isQuasicoherent := A'.isQuasicoherentOnSite_fibreTwistedModule (m.baseScheme t) M
@@ -217,13 +220,13 @@ def fibreBaseChangeDiagram (m : CoherentHom A A') (t : A.testScheme)
 morphism `m : (T, 𝓕) ⟶ (T', 𝓕')` of `Coh_{X/B}` over `h : T ⟶ T'`, an invertible `𝒪_X`-module
 `L`, a point `t ∈ T` and `n ∈ ℤ`,
 `χ(X_t, 𝓕_t ⊗ L_t^{⊗ n}) = χ(X_{h(t)}, 𝓕'_{h(t)} ⊗ L_{h(t)}^{⊗ n})`. -/
-theorem twistedEuler_eq (L : Modules.{u, u} B S hS D.X.1 D.X.2)
-    [Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.1)
+theorem twistedEuler_eq (L : Modules.{u, u} B S hS D.X.obj D.X.property)
+    [Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS D.X.1 D.X.2).O)).property L]
+        (smallEtaleRingedSite B S hS D.X.obj D.X.property).O)).property L]
     (m : CoherentHom A A') (t : A.testScheme) (n : ℤ) :
     CoherentObject.twistedEuler L A t n = CoherentObject.twistedEuler L A' (m.baseScheme t) n := by
-  let E := m.fibreBaseChangeDiagram t (invertibleTensorPower B S hS D.X.1 D.X.2 L n)
+  let E := m.fibreBaseChangeDiagram t (invertibleTensorPower B S hS D.X.obj D.X.property L n)
   let e (T : Scheme.{u}) (x : T) :=
     (Scheme.ΓSpecIso (CommRingCat.of (T.residueField x))).commRingCatIsoToRingEquiv
   have hfld : ∀ (T : Scheme.{u}) (x : T), IsField Γ(Spec (CommRingCat.of (T.residueField x)), ⊤) :=

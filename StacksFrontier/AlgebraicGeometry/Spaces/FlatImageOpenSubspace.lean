@@ -83,7 +83,7 @@ variable {X Y : AlgebraicSpaces B S hS} (g : X ⟶ Y)
 the point space of the target. -/
 theorem isOpen_range_pointsMap_of_isFlat (hflat : IsFlat B S hS g.hom)
     (hlfp : IsLocallyOfFinitePresentation B S hS g.hom) :
-    IsOpen (Set.range (pointsMap B S hS X.1 g.hom)) :=
+    IsOpen (Set.range (pointsMap B S hS X.obj g.hom)) :=
   (isOpenMap_pointsMap_of_isFlat_of_isLocallyOfFinitePresentation B S hS X.property
     Y.property g.hom hflat hlfp).isOpen_range
 
@@ -92,7 +92,7 @@ presentation is an open subspace. -/
 theorem isOpenSubspace_flatImage (hflat : IsFlat B S hS g.hom)
     (hlfp : IsLocallyOfFinitePresentation B S hS g.hom) :
     IsOpenSubspace B S hS
-      (openSubspaceOfPoints B S hS Y.1 (Set.range (pointsMap B S hS X.1 g.hom))) :=
+      (openSubspaceOfPoints B S hS Y.obj (Set.range (pointsMap B S hS X.obj g.hom))) :=
   isOpenSubspace_openSubspaceOfPoints B S hS Y.property _
     (isOpen_range_pointsMap_of_isFlat B S hS g hflat hlfp)
 
@@ -100,7 +100,7 @@ theorem isOpenSubspace_flatImage (hflat : IsFlat B S hS g.hom)
 finite presentation, as an algebraic space over `S`. -/
 noncomputable def flatImage (hflat : IsFlat B S hS g.hom)
     (hlfp : IsLocallyOfFinitePresentation B S hS g.hom) : AlgebraicSpaces B S hS :=
-  ⟨(openSubspaceOfPoints B S hS Y.1 (Set.range (pointsMap B S hS X.1 g.hom))).toFunctor,
+  ⟨(openSubspaceOfPoints B S hS Y.obj (Set.range (pointsMap B S hS X.obj g.hom))).toFunctor,
     (isOpenSubspace_flatImage B S hS g hflat hlfp).1⟩
 
 variable (hflat : IsFlat B S hS g.hom) (hlfp : IsLocallyOfFinitePresentation B S hS g.hom)
@@ -108,7 +108,7 @@ variable (hflat : IsFlat B S hS g.hom) (hlfp : IsLocallyOfFinitePresentation B S
 /-- The inclusion of the image of `g` into the target. -/
 noncomputable def flatImageι : flatImage B S hS g hflat hlfp ⟶ Y :=
   ObjectProperty.homMk
-    (openSubspaceOfPoints B S hS Y.1 (Set.range (pointsMap B S hS X.1 g.hom))).ι
+    (openSubspaceOfPoints B S hS Y.obj (Set.range (pointsMap B S hS X.obj g.hom))).ι
 
 /-- The corestriction of `g` to its image. -/
 noncomputable def flatImageLift : X ⟶ flatImage B S hS g hflat hlfp :=
@@ -125,8 +125,8 @@ theorem flatImageLift_ι :
 /-- The inclusion of the image is a monomorphism. -/
 instance mono_flatImageι : Mono (flatImageι B S hS g hflat hlfp) :=
   (ObjectProperty.ι _).mono_of_mono_map
-    (inferInstanceAs (Mono (openSubspaceOfPoints B S hS Y.1
-      (Set.range (pointsMap B S hS X.1 g.hom))).ι))
+    (inferInstanceAs (Mono (openSubspaceOfPoints B S hS Y.obj
+      (Set.range (pointsMap B S hS X.obj g.hom))).ι))
 
 /-- The inclusion of the image is étale. -/
 theorem isEtale_flatImageι : IsEtale B S hS (flatImageι B S hS g hflat hlfp).hom :=
@@ -139,8 +139,8 @@ theorem isOpenImmersion_flatImageι :
 
 /-- The image of the inclusion is the image of `g`. -/
 theorem range_pointsMap_flatImageι :
-    Set.range (pointsMap B S hS (flatImage B S hS g hflat hlfp).1
-      (flatImageι B S hS g hflat hlfp).hom) = Set.range (pointsMap B S hS X.1 g.hom) :=
+    Set.range (pointsMap B S hS (flatImage B S hS g hflat hlfp).obj
+      (flatImageι B S hS g hflat hlfp).hom) = Set.range (pointsMap B S hS X.obj g.hom) :=
   range_pointsMap_ι_openSubspaceOfPoints B S hS _
 
 /-- The corestriction of `g` is the base change of `g` along the inclusion of its image. -/
@@ -201,9 +201,9 @@ theorem surjectiveFlatLfp_pullback_snd_of_fac {X Y T : AlgebraicSpaces B S hS} (
 of it, by open subspaces. -/
 theorem isEtaleCovering_flatImageι {I : Type v} {Y : I → AlgebraicSpaces B S hS}
     {X : AlgebraicSpaces B S hS} (g : ∀ i, Y i ⟶ X)
-    (hg : IsFppfCovering B S hS (fun i => (Y i).1) (fun i => (g i).hom)) :
+    (hg : IsFppfCovering B S hS (fun i => (Y i).obj) (fun i => (g i).hom)) :
     IsEtaleCovering B S hS
-      (fun i => (flatImage B S hS (g i) (hg.flat i) (hg.locallyOfFinitePresentation i)).1)
+      (fun i => (flatImage B S hS (g i) (hg.flat i) (hg.locallyOfFinitePresentation i)).obj)
       (fun i => (flatImageι B S hS (g i) (hg.flat i) (hg.locallyOfFinitePresentation i)).hom) where
   target_isAlgebraicSpace := X.property
   source_isAlgebraicSpace i :=

@@ -106,7 +106,7 @@ theorem residueDegree_eq_finrank_fieldRange {X Y : Scheme.{u}} (f : X ⟶ Y) (x 
 theorem finrank_dvd_finrank_of_subfield_le {L : Type*} [Field L] {C M : Subfield L} (h : C ≤ M) :
     Module.finrank M L ∣ Module.finrank C L := by
   let ιCM : C →+* M :=
-    { toFun := fun a => ⟨a.1, h a.2⟩
+    { toFun := fun a => ⟨a.val, h a.property⟩
       map_one' := rfl
       map_mul' := fun _ _ => rfl
       map_zero' := rfl
@@ -148,7 +148,7 @@ theorem compositumFrobenius_le_fieldRange_residueFieldMap_relativeFrobenius
   apply Subfield.closure_le.mpr
   rintro a (⟨b, rfl⟩ | ⟨b, rfl⟩)
   · refine hbase ⟨((Scheme.ΓSpecIso (.of k)).inv ≫ S.Γevaluation (pX x)).hom b, ?_⟩
-    show ((Scheme.ΓSpecIso (.of k)).inv ≫ S.Γevaluation (pX x) ≫
+    change ((Scheme.ΓSpecIso (.of k)).inv ≫ S.Γevaluation (pX x) ≫
         pX.residueFieldMap x).hom b =
       ((Scheme.ΓSpecIso (.of k)).inv ≫ pX.appTop ≫ X.Γevaluation x).hom b
     rw [Scheme.Γevaluation_naturality]

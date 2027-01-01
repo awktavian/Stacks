@@ -38,6 +38,19 @@ homomorphism `ψ : R →+* Γ(X, 𝒪_X)` along which the cohomology of coherent
 * [Stacks Project, Tag 0D0T](https://stacks.math.columbia.edu/tag/0D0T)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.isCoherent_containsZero
+attribute [local instance] AlgebraicGeometry.Space.isCoherent_isClosedUnderIsomorphisms
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite Abelian
@@ -46,8 +59,6 @@ open Stacks.Cohomology.SiteModules
 universe w u
 
 namespace AlgebraicGeometry.Space
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -63,7 +74,7 @@ of `X`. -/
 abbrev objectRingHom {X : AlgebraicSpaces B S hS}
     (f : X ⟶ (⟨yoneda.obj V, isAlgebraicSpace_yoneda B S hS V⟩ : AlgebraicSpaces B S hS)) :
     Γ((BigFppfOver.toScheme B S hS).obj V, ⊤) →+* GlobalSectionRing
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) :=
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O) :=
   pullbackToGlobalFunctions B S hS X V f
 
 end Chart
@@ -76,15 +87,17 @@ variable (V : BigFppfOver B S hS) {X : AlgebraicSpaces B S hS}
 
 /-- The global sections of an `𝒪_X`-module, read as a `Γ(V, 𝒪_V)`-module through `f`. -/
 abbrev globalSectionsOverObject (f : X ⟶ (schemeSpace V : AlgebraicSpaces B S hS)) :
-    Modules.{u, u} B S hS X.1 X.2 ⥤ ModuleCat.{u + 1} Γ((BigFppfOver.toScheme B S hS).obj V, ⊤) :=
+    Modules.{u, u} B S hS X.obj X.property ⥤ ModuleCat.{u + 1} Γ((BigFppfOver.toScheme B S
+        hS).obj V, ⊤) :=
   globalSectionsFunctor.{u + 1, u, u, u}
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)) ⋙
+      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)) ⋙
     ModuleCat.restrictScalars (objectRingHom V f)
 
 /-- The sections over the identity chart of `V` of the direct image along `f : X ⟶ V`, read as
 a `Γ(V, 𝒪_V)`-module and lifted to the universe of global sections. -/
 abbrev pushforwardSectionsOverObject (f : X ⟶ (schemeSpace V : AlgebraicSpaces B S hS)) :
-    Modules.{u, u} B S hS X.1 X.2 ⥤ ModuleCat.{u + 1} Γ((BigFppfOver.toScheme B S hS).obj V, ⊤) :=
+    Modules.{u, u} B S hS X.obj X.property ⥤ ModuleCat.{u + 1} Γ((BigFppfOver.toScheme B S
+        hS).obj V, ⊤) :=
   (modulePushforward B S hS f ⋙
     SheafOfModules.evaluation.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf
       (smallEtaleRingedSite B S hS (yoneda.obj V) (isAlgebraicSpace_yoneda B S hS V)).O))
@@ -96,7 +109,7 @@ abbrev pushforwardSectionsOverObject (f : X ⟶ (schemeSpace V : AlgebraicSpaces
 `Γ(V, 𝒪_V)`-linearly, for a morphism `f : X ⟶ V`. -/
 def globalSectionsLinearEquivPushforwardSectionsOverObject
     (f : X ⟶ (schemeSpace V : AlgebraicSpaces B S hS))
-    (M : Modules.{u, u} B S hS X.1 X.2) :
+    (M : Modules.{u, u} B S hS X.obj X.property) :
     (globalSectionsOverObject V f).obj M ≃ₗ[Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)]
       (pushforwardSectionsOverObject V f).obj M where
   toEquiv := globalSectionsEquivPushforwardSections V f M
@@ -112,7 +125,8 @@ def globalSectionsLinearEquivPushforwardSectionsOverObject
     refine (globalSectionsEquivPushforwardSections_sectionsMap V f _ s).trans ?_
     have key := (congrArg (fun g => (modulePushforward B S hS f).map
         (globalSmul (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS X.1 X.2).O) (pullbackToGlobalFunctions B S hS X V g a) M))
+          (smallEtaleRingedSite B S hS X.obj X.property).O)
+              (pullbackToGlobalFunctions B S hS X V g a) M))
         (Category.comp_id f).symm).trans
       (modulePushforward_map_globalSmul_pullbackToGlobalFunctions B S hS f (𝟙 _) M a)
     exact congrArg (fun φ : (modulePushforward B S hS f).obj M ⟶
@@ -149,12 +163,13 @@ theorem moduleFinite_cohomology_of_isProper_toAffineObject
     [IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj V)]
     (f : X ⟶ (⟨yoneda.obj V, isAlgebraicSpace_yoneda B S hS V⟩ : AlgebraicSpaces B S hS))
     (hf : IsProper B S hS f.hom)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : IsCoherent B S hS X.1 X.2 F) (i : ℕ) :
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : IsCoherent B S hS X.obj X.property
+        F) (i : ℕ) :
     Module.Finite Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)
       ((ModuleCat.restrictScalars (objectRingHom V f)).obj
         (((globalSectionsFunctor.{u + 1, u, u, u}
           (Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS X.1 X.2).O)).rightDerived i).obj F)) := by
+            (smallEtaleRingedSite B S hS X.obj X.property).O)).rightDerived i).obj F)) := by
   have hfin := hasFiniteCohomologyOver_of_isProper B S hS V hV f hf F hF i
   have := modulePushforward_additive B S hS f
   let O := (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS (yoneda.obj V)
@@ -169,7 +184,7 @@ theorem moduleFinite_cohomology_of_isProper_toAffineObject
   let Q := modulePushforward B S hS f ⋙
     SheafOfModules.evaluation.{u} O (op (idEtaleChart B S hS V))
   let Γ := globalSectionsFunctor.{u + 1, u, u, u}
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)
   have e₁ := (Functor.rightDerivedCompIso Γ
     (ModuleCat.restrictScalars.{u + 1} (objectRingHom V f)) i).app F
   have e₂ := (Functor.rightDerivedIsoOfNatIso
@@ -202,8 +217,6 @@ end Cohomology
 /-! ### Ext out of the structure sheaf, for an arbitrary action -/
 
 section ExtUnit
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 variable (B S hS) (X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hX : IsAlgebraicSpace B S hS X)
   {R : Type u} [CommRing R]
@@ -243,13 +256,13 @@ def unitHomLinearEquivOf (M : Modules.{u, u} B S hS X hX) :
       change (globalSmul _ (ψ a) _ ≫ φ).val.app U
           (1 : (Stacks.SheafOfModules.Tensor.ringSheaf
             (smallEtaleRingedSite B S hS X hX).O).obj.obj U) =
-        (ψ a).1 U • φ.val.app U
+        (ψ a).val U • φ.val.app U
           (1 : (Stacks.SheafOfModules.Tensor.ringSheaf
             (smallEtaleRingedSite B S hS X hX).O).obj.obj U)
-      change φ.val.app U ((ψ a).1 U •
+      change φ.val.app U ((ψ a).val U •
           (1 : (Stacks.SheafOfModules.Tensor.ringSheaf
             (smallEtaleRingedSite B S hS X hX).O).obj.obj U)) =
-        (ψ a).1 U • φ.val.app U
+        (ψ a).val U • φ.val.app U
           (1 : (Stacks.SheafOfModules.Tensor.ringSheaf
             (smallEtaleRingedSite B S hS X hX).O).obj.obj U)
       let φ' : SheafOfModules.unit _ ⟶ M := φ
@@ -493,8 +506,6 @@ end ExtUnit
 
 section Main
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 attribute [local instance] pointTopology
 
 attribute [local instance 10000] smallEtaleRingedSite_hasSheafify
@@ -671,18 +682,18 @@ theorem moduleFinite_hom_shift_of_isProper_toAffineObject (V : BigFppfOver B S h
     [IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj V)] {X : AlgebraicSpaces B S hS}
     (f : X ⟶ (schemeSpace V : AlgebraicSpaces B S hS))
     (hf : IsProper B S hS f.hom) :
-    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS X.1 X.2)
+    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS X.obj X.property)
     letI := Stacks.SheafOfModules.linearOver
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)
       (objectRingHom V f)
-    ∀ (K L : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)),
-      DerivedCategoryB.derivedCategoryBMinus (isCoherent.{u, u} B S hS X.1 X.2) K →
-      DerivedCategoryB.derivedCategoryBPlus (isCoherent.{u, u} B S hS X.1 X.2) L →
+    ∀ (K L : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)),
+      DerivedCategoryB.derivedCategoryBMinus (isCoherent.{u, u} B S hS X.obj X.property) K →
+      DerivedCategoryB.derivedCategoryBPlus (isCoherent.{u, u} B S hS X.obj X.property) L →
       ∀ n : ℤ, Module.Finite Γ((BigFppfOver.toScheme B S hS).obj V, ⊤) (K ⟶ L⟦n⟧) := by
   have : IsNoetherianRing Γ((BigFppfOver.toScheme B S hS).obj V, ⊤) :=
     have := hV
     IsLocallyNoetherian.component_noetherian ⟨⊤, isAffineOpen_top _⟩
-  exact moduleFinite_hom_shift_of_hasFiniteCoherentCohomologyOver B S hS X.1 X.2
+  exact moduleFinite_hom_shift_of_hasFiniteCoherentCohomologyOver B S hS X.obj X.property
     (objectRingHom V f)
     (isNoetherian_of_isProper_toAffine B S hS V hV f hf)
     (fun F hF i => moduleFinite_cohomology_of_isProper_toAffineObject V hV f hf F hF i)

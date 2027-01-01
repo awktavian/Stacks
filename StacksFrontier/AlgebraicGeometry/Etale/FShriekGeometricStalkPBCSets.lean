@@ -71,15 +71,16 @@ theorem ΓRes_relativeGlobalSectionsMap {X Y Z : Scheme.{u}} (f : Y ⟶ X) (g : 
         (((smallEtaleInverseImage g).obj ((smallEtaleInverseImage f).obj F)).obj.map k.op
           (smallEtaleSectionPullback.{u, v} g ((smallEtaleInverseImage f).obj F)
             (Scheme.Etale.mk (𝟙 Y))
-            (Sheaf.ΓRes ((smallEtaleInverseImage f).obj F) (op (Scheme.Etale.mk (𝟙 Y))) σ))) := by
+            (Sheaf.ΓRes ((smallEtaleInverseImage.{u, v} f).obj F) (op (Scheme.Etale.mk (𝟙 Y)))
+              σ))) := by
   have hr : relativeGlobalSectionsMap.{u, v} f g p hp F σ =
       (etaleGlobalSections.{u, v} Z).map ((etalePullbackCompIso f g p hp).hom.app F)
         (etaleGlobalPullback g ((smallEtaleInverseImage f).obj F) σ) := by
     rw [relativeGlobalSectionsMap, ConcreteCategory.comp_apply]
   rw [hr]
   have h := ConcreteCategory.congr_hom (Sheaf.ΓRes_naturality
-    ((etalePullbackCompIso f g p hp).hom.app F) (op V))
-    (etaleGlobalPullback g ((smallEtaleInverseImage f).obj F) σ)
+    ((etalePullbackCompIso.{u, v} f g p hp).hom.app F) (op V))
+    (etaleGlobalPullback.{u, v} g ((smallEtaleInverseImage.{u, v} f).obj F) σ)
   rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply] at h
   rw [h]
   refine congrArg (((etalePullbackCompIso f g p hp).hom.app F).hom.app (op V)) ?_
@@ -89,7 +90,7 @@ theorem ΓRes_relativeGlobalSectionsMap {X Y Z : Scheme.{u}} (f : Y ⟶ X) (g : 
         ((isTerminalSmallEtaleBaseChangeObj g terminalIsTerminal).from _)
         ((smallEtaleInverseImage.{u, v} f).obj F) σ := by
     unfold etaleGlobalPullback
-    rw [(globalSectionsSmallEtaleInverseImageComparison.{u, v} g).2]
+    rw [(globalSectionsSmallEtaleInverseImageComparison.{u, v} g).property]
   have e2 := ConcreteCategory.congr_hom
     (((smallEtaleInverseImage.{u, v} g).obj ((smallEtaleInverseImage.{u, v} f).obj F)).ΓRes_map
       (terminal.from V).op) (etaleGlobalPullback g ((smallEtaleInverseImage.{u, v} f).obj F) σ)
@@ -195,7 +196,7 @@ theorem geometricPointToStrictHenselization_comp_strictHenselizationAffineCone_�
     (a : etaleNeighborhoodAffineIndex B S hS s) :
     geometricPointToStrictHenselization B S hS s ≫
         (strictHenselizationAffineCone B S hS s).π.app a =
-      ((etaleNeighborhoodAffineInclusion B S hS s).obj a).2.1 := by
+      ((etaleNeighborhoodAffineInclusion B S hS s).obj a).val.val := by
   refine ext_of_isAffine ((Scheme.Hom.comp_appTop _ _).trans ?_)
   rw [← cancel_mono (Scheme.ΓSpecIso (CommRingCat.of s.residueField)).hom,
     Category.assoc, geometricPointToStrictHenselization, Scheme.ΓSpecIso_naturality]
@@ -221,7 +222,7 @@ the underlying scheme of `X`). -/
 abbrev neighborhoodBaseChangeSystem :
     etaleNeighborhoodAffineIndex B Y.obj Y.property y ⥤ X.obj.Etale :=
   etaleNeighborhoodAffineInclusion B Y.obj Y.property y ⋙
-    CategoryOfElements.π (geometricPointFiber B Y.obj Y.property y) ⋙
+    Functor.Elements.π (geometricPointFiber B Y.obj Y.property y) ⋙
       toEtaleSite B Y.obj Y.property ⋙
         Stacks.EtaleCohomology.smallEtaleBaseChange (B.inclusion.map f)
 
@@ -229,7 +230,7 @@ abbrev neighborhoodBaseChangeSystem :
 abbrev neighborhoodOverDiagram :
     etaleNeighborhoodAffineIndex B Y.obj Y.property y ⥤ Over Y.obj :=
   etaleNeighborhoodAffineInclusion B Y.obj Y.property y ⋙
-    CategoryOfElements.π (geometricPointFiber B Y.obj Y.property y) ⋙
+    Functor.Elements.π (geometricPointFiber B Y.obj Y.property y) ⋙
       toEtaleSite B Y.obj Y.property ⋙ Scheme.Etale.forget Y.obj
 
 /-- The strict henselization of `Y` at `ȳ`, over `Y`, as a cone on the affine étale
@@ -275,7 +276,7 @@ def neighborhoodBaseChangeConeIsLimit : IsLimit (neighborhoodBaseChangeCone B f 
 theorem neighborhoodBaseChangeCone_π_app_fst
     (a : etaleNeighborhoodAffineIndex B Y.obj Y.property y) :
     (neighborhoodBaseChangeCone B f y).π.app a ≫ pullback.fst (B.inclusion.map
-        ((etaleNeighborhoodAffineInclusion B Y.obj Y.property y).obj a).1.obj.hom)
+        ((etaleNeighborhoodAffineInclusion B Y.obj Y.property y).obj a).obj.obj.hom)
         (B.inclusion.map f) =
       pullback.snd (B.inclusion.map f) (strictHenselizationToBase B Y.obj Y.property y) ≫
         (strictHenselizationAffineCone B Y.obj Y.property y).π.app a :=
@@ -288,7 +289,7 @@ theorem neighborhoodBaseChangeCone_π_app_fst
 theorem neighborhoodBaseChangeCone_π_app_snd
     (a : etaleNeighborhoodAffineIndex B Y.obj Y.property y) :
     (neighborhoodBaseChangeCone B f y).π.app a ≫ pullback.snd (B.inclusion.map
-        ((etaleNeighborhoodAffineInclusion B Y.obj Y.property y).obj a).1.obj.hom)
+        ((etaleNeighborhoodAffineInclusion B Y.obj Y.property y).obj a).obj.obj.hom)
         (B.inclusion.map f) =
       pullback.fst (B.inclusion.map f) (strictHenselizationToBase B Y.obj Y.property y) :=
   (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) (pullback.lift_snd _ _ _)).trans
@@ -309,18 +310,18 @@ instance isAffineHom_neighborhoodBaseChangeSystem_map
     {a b : etaleNeighborhoodAffineIndex B Y.obj Y.property y} (e : a ⟶ b) :
     IsAffineHom ((neighborhoodBaseChangeSystem B f y).map e).left := by
   let m := ((toEtaleSite B Y.obj Y.property).map
-    ((etaleNeighborhoodAffineInclusion B Y.obj Y.property y).map e).1)
+    ((etaleNeighborhoodAffineInclusion B Y.obj Y.property y).map e).hom)
   have hsq := baseChange_square m.left
     ((toEtaleSite B Y.obj Y.property).obj ((etaleNeighborhoodAffineInclusion B Y.obj
-      Y.property y).obj b).1).hom
+      Y.property y).obj b).obj).hom
     ((toEtaleSite B Y.obj Y.property).obj ((etaleNeighborhoodAffineInclusion B Y.obj
-      Y.property y).obj a).1).hom (B.inclusion.map f) (MorphismProperty.Over.w m)
+      Y.property y).obj a).obj).hom (B.inclusion.map f) (MorphismProperty.Over.w m)
   have hm : IsAffineHom m.left := by
     have : AlgebraicGeometry.IsAffine ((toEtaleSite B Y.obj Y.property).obj
-        ((etaleNeighborhoodAffineInclusion B Y.obj Y.property y).obj a).1).left :=
+        ((etaleNeighborhoodAffineInclusion B Y.obj Y.property y).obj a).obj).left :=
       isAffine_etaleNeighborhoodAffineDiagram_obj B Y.obj Y.property y a
     have : AlgebraicGeometry.IsAffine ((toEtaleSite B Y.obj Y.property).obj
-        ((etaleNeighborhoodAffineInclusion B Y.obj Y.property y).obj b).1).left :=
+        ((etaleNeighborhoodAffineInclusion B Y.obj Y.property y).obj b).obj).left :=
       isAffine_etaleNeighborhoodAffineDiagram_obj B Y.obj Y.property y b
     exact isAffineHom_of_isAffine _
   exact MorphismProperty.of_isPullback hsq.flip hm
@@ -333,7 +334,7 @@ instance compactSpace_neighborhoodBaseChangeSystem_obj
     (a : etaleNeighborhoodAffineIndex B Y.obj Y.property y) :
     CompactSpace ((neighborhoodBaseChangeSystem B f y).obj a).left := by
   let V := (toEtaleSite B Y.obj Y.property).obj
-    ((etaleNeighborhoodAffineInclusion B Y.obj Y.property y).obj a).1
+    ((etaleNeighborhoodAffineInclusion B Y.obj Y.property y).obj a).obj
   have : AlgebraicGeometry.IsAffine ((𝟭 Scheme).obj V.left) :=
     isAffine_etaleNeighborhoodAffineDiagram_obj B Y.obj Y.property y a
   have : QuasiCompact (pullback.fst V.hom (B.inclusion.map f)) :=
@@ -348,7 +349,7 @@ instance quasiSeparatedSpace_neighborhoodBaseChangeSystem_obj
     (a : etaleNeighborhoodAffineIndex B Y.obj Y.property y) :
     QuasiSeparatedSpace ((neighborhoodBaseChangeSystem B f y).obj a).left := by
   let V := (toEtaleSite B Y.obj Y.property).obj
-    ((etaleNeighborhoodAffineInclusion B Y.obj Y.property y).obj a).1
+    ((etaleNeighborhoodAffineInclusion B Y.obj Y.property y).obj a).obj
   have : AlgebraicGeometry.IsAffine ((𝟭 Scheme).obj V.left) :=
     isAffine_etaleNeighborhoodAffineDiagram_obj B Y.obj Y.property y a
   have : QuasiSeparated (pullback.fst V.hom (B.inclusion.map f)) :=
@@ -388,10 +389,10 @@ site, as a morphism of Mathlib's small étale site of `X`. -/
 abbrev neighborhoodBaseChangeComparison
     (a : etaleNeighborhoodAffineIndex B Y.obj Y.property y) :
     (toEtaleSite B X.obj X.property).obj ((smallEtaleBaseChange B f).obj
-        ((etaleNeighborhoodAffineInclusion B Y.obj Y.property y).obj a).1) ⟶
+        ((etaleNeighborhoodAffineInclusion B Y.obj Y.property y).obj a).obj) ⟶
       (neighborhoodBaseChangeSystem B f y).obj a :=
   (toEtaleSiteBaseChangeComponent B f ((etaleNeighborhoodAffineInclusion B Y.obj Y.property
-    y).obj a).1).hom
+    y).obj a).obj).hom
 
 omit [IsProper (B.inclusion.map f)] in
 /-- The two routes from the geometric fibre to the base change `X_V` of an étale scheme `V` over
@@ -466,17 +467,17 @@ theorem exists_smallEtaleSectionPullback_eq_of_isProper
           (op (Scheme.Etale.mk (𝟙 (geometricFibreObj B f y hy).obj)))) :
     ∃ (N : (geometricPointFiber B Y.obj Y.property y).Elements)
       (s : H.obj.obj (op ((toEtaleSite B X.obj X.property).obj
-        ((smallEtaleBaseChange B f).obj N.1)))),
+        ((smallEtaleBaseChange B f).obj N.obj)))),
       ((Stacks.EtaleCohomology.smallEtaleInverseImage.{u, v}
           (B.inclusion.map (geometricFibreProj B f y hy))).obj H).obj.map
         (Stacks.EtaleCohomology.smallEtaleBaseChangeLift
           (B.inclusion.map (geometricFibreProj B f y hy))
-          ((toEtaleSite B X.obj X.property).obj ((smallEtaleBaseChange B f).obj N.1))
+          ((toEtaleSite B X.obj X.property).obj ((smallEtaleBaseChange B f).obj N.obj))
           (B.inclusion.map ((geometricFibreLift B f y hy N).hom.left ≫
             baseChangeObjProjection B (geometricFibreProj B f y hy)
-              ((smallEtaleBaseChange B f).obj N.1)))
+              ((smallEtaleBaseChange B f).obj N.obj)))
           (baseChangeLift_condition B (geometricFibreProj B f y hy)
-            ((smallEtaleBaseChange B f).obj N.1) (geometricFibreLift B f y hy N))).op
+            ((smallEtaleBaseChange B f).obj N.obj) (geometricFibreLift B f y hy N))).op
         (Stacks.EtaleCohomology.smallEtaleSectionPullback.{u, v}
           (B.inclusion.map (geometricFibreProj B f y hy)) H _ s) = t := by
   let p := B.inclusion.map (geometricFibreProj B f y hy)
@@ -517,13 +518,13 @@ theorem exists_smallEtaleSectionPullback_eq_of_isProper
   refine ⟨N, H.obj.map (neighborhoodBaseChangeComparison B f y i).op s₀, ?_⟩
   let k := Stacks.EtaleCohomology.smallEtaleBaseChangeLift g' (Scheme.Etale.mk (𝟙 _)) g'
     (Category.comp_id g')
-  let W := (toEtaleSite B X.obj X.property).obj ((smallEtaleBaseChange B f).obj N.1)
+  let W := (toEtaleSite B X.obj X.property).obj ((smallEtaleBaseChange B f).obj N.obj)
   let lift := Stacks.EtaleCohomology.smallEtaleBaseChangeLift p W
     (B.inclusion.map ((geometricFibreLift B f y hy N).hom.left ≫
       baseChangeObjProjection B (geometricFibreProj B f y hy)
-        ((smallEtaleBaseChange B f).obj N.1)))
+        ((smallEtaleBaseChange B f).obj N.obj)))
     (baseChangeLift_condition B (geometricFibreProj B f y hy)
-      ((smallEtaleBaseChange B f).obj N.1) (geometricFibreLift B f y hy N))
+      ((smallEtaleBaseChange B f).obj N.obj) (geometricFibreLift B f y hy N))
   let L := limitStageLift (neighborhoodBaseChangeSystem B f y) (neighborhoodBaseChangeCone B f y)
     π (neighborhoodBaseChangeCone_π_app_hom B f y) i
   have key : lift ≫ (Stacks.EtaleCohomology.smallEtaleBaseChange p).map
@@ -556,7 +557,7 @@ theorem exists_geometricFibreRestriction_eq_of_isProper
     (F : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{max (u + 1) v})
     (t : geometricFibreSections B f y hy F) :
     ∃ (N : (geometricPointFiber B Y.obj Y.property y).Elements)
-      (s : F.obj.obj (op ((smallEtaleBaseChange B f).obj N.1))),
+      (s : F.obj.obj (op ((smallEtaleBaseChange B f).obj N.obj))),
       geometricFibreRestriction B f y hy F N s = t :=
   exists_geometricFibreRestriction_eq_of_isProper_of_sets B f y hy
     (exists_smallEtaleSectionPullback_eq_of_isProper B f y hy) F t

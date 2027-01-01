@@ -85,7 +85,8 @@ theorem nonempty_finiteAffineCover [CompactSpace X] : Nonempty (FiniteAffineCove
       have hx : x ∈ (⨆ V : X.affineOpens, (V : X.Opens)) := top_eq_iSup_affineOpens X ▸ trivial
       obtain ⟨V, hV⟩ := Opens.mem_iSup.1 hx
       exact Set.mem_iUnion.2 ⟨V, hV⟩)
-  refine ⟨⟨t, fun i => (i.1 : X.Opens), fun i => i.1.2, (eq_top_iff.2 fun x _ => ?_).symm⟩⟩
+  refine ⟨⟨t, fun i => (i.val : X.Opens), fun i => i.val.property,
+      (eq_top_iff.2 fun x _ => ?_).symm⟩⟩
   obtain ⟨V, hV, hxV⟩ := Set.mem_iUnion₂.1 (ht (Set.mem_univ x))
   exact Opens.mem_iSup.2 ⟨⟨V, hV⟩, hxV⟩
 
@@ -234,38 +235,38 @@ def cechEquivBox (n : ℕ) :
 def kunnethIsoOfCovers (n : ℕ) :
     cohomologyK (pullback.fst f g ≫ f) (externalTensorProduct f g F G) n ≃ₗ[k]
       DirectSum {pq : ℕ × ℕ // pq.1 + pq.2 = n}
-        (fun pq => cohomologyK f F pq.1.1 ⊗[k] cohomologyK g G pq.1.2) :=
+        (fun pq => cohomologyK f F pq.val.1 ⊗[k] cohomologyK g G pq.val.2) :=
   (cechEquivProd f g CX CY F G n).symm.trans ((cechEquivBox f g CX CY F G n).symm.trans
     ((kunnethEquiv CX.U CY.U (sectionsK X (structureRingHom f) F)
       (sectionsK Y (structureRingHom g) G) n).symm.trans
     ((LinearEquiv.piCongrRight fun pq : Idx n =>
-      TensorProduct.congr (cechEquivX f CX F pq.1.1) (cechEquivX g CY G pq.1.2)).trans
+      TensorProduct.congr (cechEquivX f CX F pq.val.1) (cechEquivX g CY G pq.val.2)).trans
       (DirectSum.linearEquivFunOnFintype k (Idx n) _).symm)))
 
 /-- The Alexander–Whitney product of two Čech cochains of `ℱ` and `𝒢`, read as a Čech cochain of
 `ℱ ⊠ 𝒢` for the product covering: its value on `U_{i₀ … iₙ} × V_{j₀ … jₙ}` is the section
 `c_{i₀ … i_p}| ⊠ e_{j_p … jₙ}|`. -/
-def boxCup {n : ℕ} (pq : Idx n) (c : Cochain (sectionsK X (structureRingHom f) F) CX.U pq.1.1)
-    (e : Cochain (sectionsK Y (structureRingHom g) G) CY.U pq.1.2) :
+def boxCup {n : ℕ} (pq : Idx n) (c : Cochain (sectionsK X (structureRingHom f) F) CX.U pq.val.1)
+    (e : Cochain (sectionsK Y (structureRingHom g) G) CY.U pq.val.2) :
     Cochain (sectionsK (pullback f g) (structureRingHom (pullback.fst f g ≫ f))
       (externalTensorProduct f g F G)) ((boxOpen f g).obj ∘ prodCover CX.U CY.U) n :=
   transportCochain (boxOpen f g) _ (prodCover CX.U CY.U)
     (fun σ => boxOpen_inter_prodCover f g CX.U CY.U σ) n
     (mapCochain (prodCover CX.U CY.U) (boxMap (Scheme.ΓSpecIso (.of k)).inv.hom f g F G) n
-      (cup pq.2 c e))
+      (cup pq.property c e))
 
 omit [IsAffineHom (pullback.diagonal (terminal.from X))]
   [IsAffineHom (pullback.diagonal (terminal.from Y))] [F.IsQuasicoherent] [G.IsQuasicoherent] in
 /-- The product `boxCup` of two Čech cocycles is a Čech cocycle of `ℱ ⊠ 𝒢`. -/
 theorem d_boxCup {n : ℕ} (pq : Idx n)
-    {c : Cochain (sectionsK X (structureRingHom f) F) CX.U pq.1.1}
-    {e : Cochain (sectionsK Y (structureRingHom g) G) CY.U pq.1.2}
-    (hc : d _ CX.U pq.1.1 c = 0) (he : d _ CY.U pq.1.2 e = 0) :
+    {c : Cochain (sectionsK X (structureRingHom f) F) CX.U pq.val.1}
+    {e : Cochain (sectionsK Y (structureRingHom g) G) CY.U pq.val.2}
+    (hc : d _ CX.U pq.val.1 c = 0) (he : d _ CY.U pq.val.2 e = 0) :
     d _ _ n (boxCup f g CX CY F G pq c e) = 0 := by
   refine (transportCochain_d (boxOpen f g) _ (prodCover CX.U CY.U)
     (fun σ => boxOpen_inter_prodCover f g CX.U CY.U σ) n _).trans ?_
   change transportCochain _ _ _ _ (n + 1) (d (boxPresheaf _ f g F G) _ n _) = 0
-  rw [← mapCochain_d, d_cup_eq_zero pq.2 hc he, map_zero]
+  rw [← mapCochain_d, d_cup_eq_zero pq.property hc he, map_zero]
   exact map_zero (transportCochain (boxOpen f g) (sectionsK (pullback f g)
     (structureRingHom (pullback.fst f g ≫ f)) (externalTensorProduct f g F G))
     (prodCover CX.U CY.U) (fun σ => boxOpen_inter_prodCover f g CX.U CY.U σ) (n + 1))
@@ -299,17 +300,18 @@ omit [IsAffineHom (pullback.diagonal (terminal.from X))]
 /-- **The value of `boxCup`**: on the member of the nerve of the product covering selected by `σ`,
 it is the section `c_{σ₀ … σ_p} ⊠ e_{σ_p … σₙ}` of `ℱ ⊠ 𝒢`. -/
 theorem boxCup_apply {n : ℕ} (pq : Idx n)
-    (c : Cochain (sectionsK X (structureRingHom f) F) CX.U pq.1.1)
-    (e : Cochain (sectionsK Y (structureRingHom g) G) CY.U pq.1.2)
+    (c : Cochain (sectionsK X (structureRingHom f) F) CX.U pq.val.1)
+    (e : Cochain (sectionsK Y (structureRingHom g) G) CY.U pq.val.2)
     (σ : Fin (n + 1) → CX.I × CY.I) :
     boxCup f g CX CY F G pq c e σ =
       Stacks.Tag01VSPullbackTensor.externalTensorSection f g F G
         (show Γ(F, inter CX.U (Prod.fst ∘ σ ∘
-          Stacks.Cech.LinearCupProduct.frontIdx pq.1.1 n (by omega))) from
-          c (Prod.fst ∘ σ ∘ Stacks.Cech.LinearCupProduct.frontIdx pq.1.1 n (by omega)))
+          Stacks.Cech.LinearCupProduct.frontIdx pq.val.1 n (by omega))) from
+          c (Prod.fst ∘ σ ∘ Stacks.Cech.LinearCupProduct.frontIdx pq.val.1 n (by omega)))
         (show Γ(G, inter CY.U (Prod.snd ∘ σ ∘
-          Stacks.Cech.LinearCupProduct.backIdx pq.1.1 pq.1.2 n pq.2.le)) from
-          e (Prod.snd ∘ σ ∘ Stacks.Cech.LinearCupProduct.backIdx pq.1.1 pq.1.2 n pq.2.le))
+          Stacks.Cech.LinearCupProduct.backIdx pq.val.1 pq.val.2 n pq.property.le)) from
+          e (Prod.snd ∘ σ ∘
+              Stacks.Cech.LinearCupProduct.backIdx pq.val.1 pq.val.2 n pq.property.le))
         (inter ((boxOpen f g).obj ∘ prodCover CX.U CY.U) σ)
         (inter_boxOpen_prodCover_le_fst f g CX CY σ _)
         (inter_boxOpen_prodCover_le_snd f g CX CY σ _) :=
@@ -324,20 +326,21 @@ theorem boxCup_apply {n : ℕ} (pq : Idx n)
 of `ℱ` on `𝒰` and `e` of `𝒢` on `𝒱`, to the class of their Alexander–Whitney product on the
 product covering. -/
 theorem kunnethIsoOfCovers_symm_lof_tmul {n : ℕ} (pq : Idx n)
-    (c : Cochain (sectionsK X (structureRingHom f) F) CX.U pq.1.1) (hc : d _ CX.U pq.1.1 c = 0)
-    (e : Cochain (sectionsK Y (structureRingHom g) G) CY.U pq.1.2) (he : d _ CY.U pq.1.2 e = 0) :
+    (c : Cochain (sectionsK X (structureRingHom f) F) CX.U pq.val.1) (hc : d _ CX.U pq.val.1 c = 0)
+    (e : Cochain (sectionsK Y (structureRingHom g) G) CY.U pq.val.2)
+        (he : d _ CY.U pq.val.2 e = 0) :
     (kunnethIsoOfCovers f g CX CY F G n).symm (DirectSum.lof k _
-        (fun pq : Idx n => cohomologyK f F pq.1.1 ⊗[k] cohomologyK g G pq.1.2) pq
-        (cechEquivX f CX F pq.1.1 (Hmk _ _ c hc) ⊗ₜ cechEquivX g CY G pq.1.2 (Hmk _ _ e he))) =
+        (fun pq : Idx n => cohomologyK f F pq.val.1 ⊗[k] cohomologyK g G pq.val.2) pq
+        (cechEquivX f CX F pq.val.1 (Hmk _ _ c hc) ⊗ₜ cechEquivX g CY G pq.val.2 (Hmk _ _ e he))) =
       cechEquivProd f g CX CY F G n (Hmk _ _ (boxCup f g CX CY F G pq c e)
         (d_boxCup f g CX CY F G pq hc he)) := by
   simp only [kunnethIsoOfCovers, LinearEquiv.trans_symm, LinearEquiv.symm_symm,
     LinearEquiv.trans_apply, DirectSum.linearEquivFunOnFintype_lof]
   congr 1
   have h₁ : (LinearEquiv.piCongrRight fun pq : Idx n =>
-      TensorProduct.congr (cechEquivX f CX F pq.1.1) (cechEquivX g CY G pq.1.2)).symm
-        (Pi.single pq (cechEquivX f CX F pq.1.1 (Hmk _ _ c hc) ⊗ₜ
-          cechEquivX g CY G pq.1.2 (Hmk _ _ e he))) =
+      TensorProduct.congr (cechEquivX f CX F pq.val.1) (cechEquivX g CY G pq.val.2)).symm
+        (Pi.single pq (cechEquivX f CX F pq.val.1 (Hmk _ _ c hc) ⊗ₜ
+          cechEquivX g CY G pq.val.2 (Hmk _ _ e he))) =
       Pi.single pq (Hmk _ _ c hc ⊗ₜ Hmk _ _ e he) := by
     funext q
     rw [LinearEquiv.piCongrRight_symm, LinearEquiv.piCongrRight_apply]
@@ -348,7 +351,7 @@ theorem kunnethIsoOfCovers_symm_lof_tmul {n : ℕ} (pq : Idx n)
     · rw [Pi.single_eq_of_ne hq, Pi.single_eq_of_ne hq, map_zero]
   have h₂ : kunnethEquiv CX.U CY.U (sectionsK X (structureRingHom f) F)
       (sectionsK Y (structureRingHom g) G) n (Pi.single pq (Hmk _ _ c hc ⊗ₜ Hmk _ _ e he)) =
-      Hmk _ _ (cup pq.2 c e) (d_cup_eq_zero pq.2 hc he) := by
+      Hmk _ _ (cup pq.property c e) (d_cup_eq_zero pq.property hc he) := by
     change kunnethMap _ _ _ _ n _ = _
     rw [kunnethMap_apply, Fintype.sum_eq_single pq (fun q hq => by
       rw [Pi.single_eq_of_ne hq, map_zero]), Pi.single_eq_same]
@@ -376,7 +379,7 @@ cocycles"]
 def kunnethIsoOfAffineDiagonal [CompactSpace X] [CompactSpace Y] (n : ℕ) :
     cohomologyK (pullback.fst f g ≫ f) (externalTensorProduct f g F G) n ≃ₗ[k]
       DirectSum {pq : ℕ × ℕ // pq.1 + pq.2 = n}
-        (fun pq => cohomologyK f F pq.1.1 ⊗[k] cohomologyK g G pq.1.2) :=
+        (fun pq => cohomologyK f F pq.val.1 ⊗[k] cohomologyK g G pq.val.2) :=
   kunnethIsoOfCovers f g (finiteAffineCover X) (finiteAffineCover Y) F G n
 
 end Stacks.CechKunneth

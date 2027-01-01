@@ -47,7 +47,7 @@ locally free of rank `d`. -/
 theorem isFiniteLocallyFreeOfRank_conormalSheaf_diagonal :
     AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u}
       (R := X.ringCatSheaf) (Stacks.Conormal.conormalSheaf (pullback.diagonal f)) d :=
-  AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.of_iso
+  AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.of_iso (R := X.ringCatSheaf)
     (Stacks.Tag08S2Assembly.relativeDifferentialsIsoDiagonalConormal f)
     (Stacks.Discriminant.isFiniteLocallyFreeOfRank_relativeDifferentials f d)
 
@@ -84,8 +84,8 @@ def isoSingleFunctorExteriorPowerOfDerivedTensorIso (ω : DerivedCategory X.Modu
       Scheme.Modules.isFiniteLocallyFreeOfRank_exteriorPower _ d d
   have hfree : Stacks.FiniteLocallyFree.IsFiniteLocallyFree.{u, u, u} (R := X.ringCatSheaf)
       (Scheme.Modules.exteriorPower (Stacks.Conormal.conormalSheaf (pullback.diagonal f)) d) :=
-    ⟨(AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.isFiniteLocallyFree _ 1
-      (hM := hrank)).exists_isFiniteLocallyFreeData⟩
+    AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.isFiniteLocallyFree
+      (R := X.ringCatSheaf) _ 1 (hM := hrank)
   isoSingleFunctorOfDerivedTensorIso ω _ _ hfree
       (exteriorPowerNormalTensorConormalDiagonalIso f d) d h ≪≫
     (DerivedCategory.singleFunctor X.Modules (-d)).mapIso

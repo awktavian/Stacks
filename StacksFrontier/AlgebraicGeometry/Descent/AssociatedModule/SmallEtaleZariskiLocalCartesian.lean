@@ -41,8 +41,6 @@ open CategoryTheory CategoryTheory.Limits TopologicalSpace
 
 universe u
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 namespace AlgebraicGeometry.SmallEtale
 
 section Locality

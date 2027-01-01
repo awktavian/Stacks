@@ -132,8 +132,8 @@ theorem exists_finite_subfamily_pullback_cover_of_compactSpace {X : FppfSheaf B 
     fun x _ ↦ Set.mem_iUnion.2 (hpoint x)
   obtain ⟨s, hs⟩ := isCompact_univ.elim_finite_subcover
     (fun i ↦ Set.range ((BigFppfOver.toScheme B S hS).map (q i))) hOopen hOcover
-  refine ⟨{i : I // i ∈ s}, fun j ↦ j.1, fun j ↦ V j.1, fun j ↦ q j.1,
-    fun j ↦ ξ j.1, inferInstance, fun j ↦ hsq j.1, fun j ↦ hq j.1, fun x ↦ ?_⟩
+  refine ⟨{i : I // i ∈ s}, fun j ↦ j.val, fun j ↦ V j.val, fun j ↦ q j.val,
+    fun j ↦ ξ j.val, inferInstance, fun j ↦ hsq j.val, fun j ↦ hq j.val, fun x ↦ ?_⟩
   have hx := hs (Set.mem_univ x)
   simp only [Set.mem_iUnion, Set.mem_range] at hx
   obtain ⟨i, hi, w, hw⟩ := hx

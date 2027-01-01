@@ -111,7 +111,7 @@ theorem hasSectionCoverOver_of_localIsos (hW : Space.IsOpenSubspace B S hS W) {m
           F.x i)
         (algebraicSpaceStackMap.{u, w} B S hS hN.1 (F.isOpen j).1 (Subfunctor.homOfLe (hNU j)) ≫
           F.x j)),
-      (∀ i j k T v, (φ i j).1 T v ≫ (φ j k).1 T v = (φ i k).1 T v) →
+      (∀ i j k T v, (φ i j).val T v ≫ (φ j k).val T v = (φ i k).val T v) →
       HasSectionCoverOver hY f W hW hY₁ q₁ N) :
     HasSectionCoverOver hY f W hW hY₁ q₁ V₁ := by
   classical
@@ -143,21 +143,21 @@ theorem hasSectionCoverOver_of_localIsos (hW : Space.IsOpenSubspace B S hS W) {m
       (ψ j).some.restrict hN.1 (Subfunctor.homOfLe (hNO j))
     refine ⟨N, hN, hyN, hpiece N hN hNqc hNU (fun i j => (ψ' i).symm.comp (ψ' j)) ?_⟩
     intro i j k T v
-    have := isIso_fiberHom B S hS 𝒳 ((ψ' j).1 T v)
+    have := isIso_fiberHom B S hS 𝒳 ((ψ' j).val T v)
     simp only [IsomFamily.comp_apply, Category.assoc]
-    show _ ≫ (ψ' j).1 T v ≫ CategoryTheory.inv ((ψ' j).1 T v) ≫ _ = _
+    change _ ≫ (ψ' j).val T v ≫ CategoryTheory.inv ((ψ' j).val T v) ≫ _ = _
     rw [IsIso.hom_inv_id_assoc]
   choose N hN hyN hNc using hnbhd
   -- finitely many pieces cover `V₁`
   have hcpt := isCompact_range_pointsMap_of_isQuasiCompactSpace hV₁.1 hV₁qc V₁.ι
   obtain ⟨t, ht⟩ := hcpt.elim_finite_subcover
     (fun y : Set.range (Space.pointsMap B S hS V₁.toFunctor V₁.ι) =>
-      Set.range (Space.pointsMap B S hS (N y.1 y.2).toFunctor (N y.1 y.2).ι))
-    (fun y => Space.isOpen_range_pointsMap_ι_of_isOpenSubspace B S hS hY₁ _ (hN y.1 y.2))
+      Set.range (Space.pointsMap B S hS (N y.val y.property).toFunctor (N y.val y.property).ι))
+    (fun y => Space.isOpen_range_pointsMap_ι_of_isOpenSubspace B S hS hY₁ _ (hN y.val y.property))
     (fun y hy => Set.mem_iUnion.2 ⟨⟨y, hy⟩, hyN y hy⟩)
   have hfin := hasSectionCoverOver_openSubspaceOfPoints_biUnion hW hunion hempty
-    (fun y : Set.range (Space.pointsMap B S hS V₁.toFunctor V₁.ι) => N y.1 y.2)
-    (fun y => hNc y.1 y.2)
+    (fun y : Set.range (Space.pointsMap B S hS V₁.toFunctor V₁.ι) => N y.val y.property)
+    (fun y => hNc y.val y.property)
   refine (hfin t).mono ?_
   rw [Space.range_pointsMap_ι_openSubspaceOfPoints]
   exact ht

@@ -91,38 +91,38 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {T : BigFppf
 
 variable (X) in
 /-- The affine étale charts of `X`, as objects of the model of its small étale site. -/
-abbrev modelAffineChartFunctor : AffineEtale B S hS X.1 ⥤ (modelTopos X).C :=
-  AffineEtale.inclusion B S hS X.1 ⋙ (smallEtaleModelEquiv B S hS X).functor
+abbrev modelAffineChartFunctor : AffineEtale B S hS X.obj ⥤ (modelTopos X).C :=
+  AffineEtale.inclusion B S hS X.obj ⋙ (smallEtaleModelEquiv B S hS X).functor
 
 variable (X) in
 /-- The rings of the model over the affine étale charts are the rings of global functions of the
 charts, through the unit of the comparison of the model with `X_et`. -/
 def modelAffineChartRingIso :
-    Stacks.AffineSiteBaseChange.rings (AffineEtale.toScheme B S hS X.1) ≅
+    Stacks.AffineSiteBaseChange.rings (AffineEtale.toScheme B S hS X.obj) ≅
       (modelAffineChartFunctor X).op ⋙ (modelTopos X).O.obj :=
   Functor.isoWhiskerRight (NatIso.op (Functor.isoWhiskerRight
-    (Functor.isoWhiskerLeft (AffineEtale.inclusion B S hS X.1)
+    (Functor.isoWhiskerLeft (AffineEtale.inclusion B S hS X.obj)
       (smallEtaleModelEquiv B S hS X).unitIso)
-    (SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS))).symm Scheme.Γ
+    (SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS))).symm Scheme.Γ
 
 /-- The restriction maps of the rings of the model along the affine étale charts are those of the
 charts, read through `AlgebraicGeometry.Space.modelAffineChartRingIso`. -/
-theorem modelAffineChart_map_eq {U V : AffineEtale B S hS X.1} (g : U ⟶ V) :
+theorem modelAffineChart_map_eq {U V : AffineEtale B S hS X.obj} (g : U ⟶ V) :
     ((modelAffineChartFunctor X).op ⋙ (modelTopos X).O.obj).map g.op =
       (modelAffineChartRingIso X).inv.app (op V) ≫
-        (Stacks.AffineSiteBaseChange.rings (AffineEtale.toScheme B S hS X.1)).map g.op ≫
+        (Stacks.AffineSiteBaseChange.rings (AffineEtale.toScheme B S hS X.obj)).map g.op ≫
           (modelAffineChartRingIso X).hom.app (op U) := by
   rw [(modelAffineChartRingIso X).hom.naturality g.op, Iso.inv_hom_id_app_assoc]
 
 /-- The ring map of a morphism of affine étale charts is étale. -/
-theorem etale_appTop_affineEtale {U V : AffineEtale B S hS X.1} (g : U ⟶ V) :
-    ((AffineEtale.toScheme B S hS X.1).map g).appTop.hom.Etale := by
-  exact HasRingHomProperty.appTop (P := @Etale) _ (AffineEtale.etale_toScheme_map B S hS X.1 g)
+theorem etale_appTop_affineEtale {U V : AffineEtale B S hS X.obj} (g : U ⟶ V) :
+    ((AffineEtale.toScheme B S hS X.obj).map g).appTop.hom.Etale := by
+  exact HasRingHomProperty.appTop (P := @Etale) _ (AffineEtale.etale_toScheme_map B S hS X.obj g)
 
 /-- The restriction maps of the rings of the model along the affine étale charts are étale. -/
-theorem etale_modelAffineChart_map {U V : AffineEtale B S hS X.1} (g : U ⟶ V) :
+theorem etale_modelAffineChart_map {U V : AffineEtale B S hS X.obj} (g : U ⟶ V) :
     (((modelAffineChartFunctor X).op ⋙ (modelTopos X).O.obj).map g.op).hom.Etale := by
-  have hΓ : ((Stacks.AffineSiteBaseChange.rings (AffineEtale.toScheme B S hS X.1)).map
+  have hΓ : ((Stacks.AffineSiteBaseChange.rings (AffineEtale.toScheme B S hS X.obj)).map
       g.op).hom.Etale := etale_appTop_affineEtale g
   have h1 := RingHom.Etale.respectsIso.1 _
     ((modelAffineChartRingIso X).app (op U)).commRingCatIsoToRingEquiv hΓ
@@ -150,7 +150,7 @@ abbrev modelPresheafBaseHomology (i : ℤ) :=
 /-- **Along a morphism of affine étale charts, `W ↦ H^i(L_{𝒪(W)/Λ})` is a base change**: the ring
 map is étale and the base `Λ` does not change. -/
 theorem isIso_restrictionAdjoint_modelPresheafBaseHomology (i : ℤ)
-    {U V : AffineEtale B S hS X.1} (g : U ⟶ V) :
+    {U V : AffineEtale B S hS X.obj} (g : U ⟶ V) :
     IsIso (PresheafOfModules.homologyRestrictionAdjoint (modelTopos X).O
       (modelPresheafBaseComplex f) i ((modelAffineChartFunctor X).map g).op) :=
   CategoryTheory.Sheaf.isIso_presheafBaseHomologyRestrictionAdjoint (modelTopos X).J
@@ -160,40 +160,44 @@ theorem isIso_restrictionAdjoint_modelPresheafBaseHomology (i : ℤ)
 /-- **`W ↦ H^i(L_{𝒪(W)/Λ})` is a sheaf on the affine étale charts**: it is cartesian there, and a
 cartesian presheaf of modules on a flatly cofinal site of affine schemes is a sheaf. -/
 theorem isSheaf_modelPresheafBaseHomology (i : ℤ) :
-    Presheaf.IsSheaf (AffineEtale.topology B S hS X.1)
+    Presheaf.IsSheaf (AffineEtale.topology B S hS X.obj)
       ((modelAffineChartFunctor X).op ⋙ (modelPresheafBaseHomology f i).presheaf) :=
   Stacks.AffineSiteBaseChange.isSheaf_of_isIso_restrictionBaseChange_of_iso.{u}
-    (AffineEtale.toScheme B S hS X.1) (AffineEtale.isFlatCofinal B S hS X.1)
+    (AffineEtale.toScheme B S hS X.obj) (AffineEtale.isFlatCofinal B S hS X.obj)
     (modelAffineChartRingIso X)
     ((PresheafOfModules.pushforward₀ (modelAffineChartFunctor X) _).obj
       (modelPresheafBaseHomology f i))
     (fun {_ _} g => isIso_restrictionAdjoint_modelPresheafBaseHomology f i g.unop)
 
 /-- The comparison of the affine étale charts with the model is cocontinuous. -/
-instance isCocontinuous_modelAffineChartFunctor :
-    (modelAffineChartFunctor X).IsCocontinuous (AffineEtale.topology B S hS X.1)
+theorem isCocontinuous_modelAffineChartFunctor :
+    (modelAffineChartFunctor X).IsCocontinuous (AffineEtale.topology B S hS X.obj)
       (modelTopos X).J :=
-  haveI := (AffineEtale.inclusion_isSpecialCocontinuous B S hS X.1 X.2).1
-  CategoryTheory.isCocontinuous_comp (AffineEtale.inclusion B S hS X.1)
-    (smallEtaleModelEquiv B S hS X).functor (AffineEtale.topology B S hS X.1)
-    (SmallEtale.topology B S hS X.1)
+  haveI := (AffineEtale.inclusion_isSpecialCocontinuous B S hS X.obj X.property).1
+  CategoryTheory.isCocontinuous_comp (AffineEtale.inclusion B S hS X.obj)
+    (smallEtaleModelEquiv B S hS X).functor (AffineEtale.topology B S hS X.obj)
+    (SmallEtale.topology B S hS X.obj)
+
+attribute [local instance] AlgebraicGeometry.Space.isCocontinuous_modelAffineChartFunctor
 
 /-- The comparison of the affine étale charts with the model is continuous. -/
-instance isContinuous_modelAffineChartFunctor :
-    (modelAffineChartFunctor X).IsContinuous (AffineEtale.topology B S hS X.1)
+theorem isContinuous_modelAffineChartFunctor :
+    (modelAffineChartFunctor X).IsContinuous (AffineEtale.topology B S hS X.obj)
       (modelTopos X).J :=
-  haveI := (AffineEtale.inclusion_isSpecialCocontinuous B S hS X.1 X.2).2
-  Functor.isContinuous_comp _ _ _ (SmallEtale.topology B S hS X.1) _
+  haveI := (AffineEtale.inclusion_isSpecialCocontinuous B S hS X.obj X.property).2
+  Functor.isContinuous_comp _ _ _ (SmallEtale.topology B S hS X.obj) _
+
+attribute [local instance] AlgebraicGeometry.Space.isContinuous_modelAffineChartFunctor
 
 /-- **Sheafification does not change `W ↦ H^i(L_{𝒪(W)/Λ})` over the affine étale charts.** -/
-theorem isIso_toSheafify_modelPresheafBaseHomology_app (i : ℤ) (U : AffineEtale B S hS X.1) :
+theorem isIso_toSheafify_modelPresheafBaseHomology_app (i : ℤ) (U : AffineEtale B S hS X.obj) :
     IsIso ((toSheafify (modelTopos X).J (modelPresheafBaseHomology f i).presheaf).app
       (op ((modelAffineChartFunctor X).obj U))) := by
-  have : (AffineEtale.topology B S hS X.1).HasSheafCompose
+  have : (AffineEtale.topology B S hS X.obj).HasSheafCompose
       (CategoryTheory.forget AddCommGrpCat.{u}) :=
     ⟨fun _ hP ↦ Presheaf.isSheaf_comp_of_isSheaf _ _ _ hP⟩
   exact Presheaf.isIso_toSheafify_app_of_isCocontinuous_of_isContinuous
-    (AffineEtale.topology B S hS X.1) (modelTopos X).J (modelAffineChartFunctor X) _
+    (AffineEtale.topology B S hS X.obj) (modelTopos X).J (modelAffineChartFunctor X) _
     (isSheaf_modelPresheafBaseHomology f i) U
 
 end AlgebraicGeometry.Space

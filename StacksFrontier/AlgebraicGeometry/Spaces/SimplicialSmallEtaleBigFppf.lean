@@ -100,13 +100,15 @@ an algebraic space `V` étale over `U_n` goes to `V/U_n` in simplicial degree `n
 def toBigFppfTotal :
     SimplicialSpacesEtaleSite T.schemeSite S T.scheme_mem U ⥤
       Grothendieck (SimplicialOver.slices U) where
-  obj V := ⟨op V.degree, V.obj.1⟩
+  obj V := ⟨op V.degree, V.obj.obj⟩
   map g := ⟨g.base.op, Over.homMk g.hom g.w⟩
   map_id V := SimplicialOver.overMapHom_ext_simplicialSmallEtaleBigFppf U rfl
-    (SimplicialOver.overMap_id_fiber_left_simplicialSmallEtaleBigFppf U ⟨op V.degree, V.obj.1⟩).symm
+    (SimplicialOver.overMap_id_fiber_left_simplicialSmallEtaleBigFppf U
+        ⟨op V.degree, V.obj.obj⟩).symm
   map_comp {X Y Z} f g := SimplicialOver.overMapHom_ext_simplicialSmallEtaleBigFppf U rfl
     (SimplicialOver.overMap_comp_fiber_left_simplicialSmallEtaleBigFppf U
-      (A := ⟨op X.degree, X.obj.1⟩) (A' := ⟨op Y.degree, Y.obj.1⟩) (A'' := ⟨op Z.degree, Z.obj.1⟩)
+      (A := ⟨op X.degree, X.obj.obj⟩) (A' := ⟨op Y.degree, Y.obj.obj⟩)
+          (A'' := ⟨op Z.degree, Z.obj.obj⟩)
       ⟨f.base.op, Over.homMk f.hom f.w⟩ ⟨g.base.op, Over.homMk g.hom g.w⟩).symm
 
 /-- The base of the image under `u` of a morphism `g` is the map `g.base` of simplices. -/
@@ -134,8 +136,8 @@ def degreeInclusionCompToBigFppfTotalIso (n : SimplexCategory) :
       (f := (degreeInclusion U n ⋙ toBigFppfTotal U).map g)
       (g := (SpacesEtale.inclusion T.schemeSite S T.scheme_mem (U.obj (op n)) ⋙
         slicesι U n).map g) rfl
-      (SimplicialOver.overMap_ι_map_fiber_left_simplicialSmallEtaleBigFppf U (op n) (X := V.1)
-        (Y := W.1) g.hom).symm).trans
+      (SimplicialOver.overMap_ι_map_fiber_left_simplicialSmallEtaleBigFppf U (op n) (X := V.obj)
+        (Y := W.obj) g.hom).symm).trans
         (Category.id_comp _).symm))
 
 /-- The component inclusion of degree `n` is continuous for the big fppf topology of `U_n`. -/
@@ -176,7 +178,7 @@ instance toBigFppfTotal_isContinuous :
     have hG := ((isSheaf_iff_isSheaf_of_type _ _).1 ((Functor.sheafPushforwardContinuous
       (degreeInclusion U V.degree ⋙ toBigFppfTotal U) (Type (u + 1))
       (SpacesEtale.topology T.schemeSite S T.scheme_mem _)
-      (SimplicialOver.totalTopology T.topology U)).obj G).2) _
+      (SimplicialOver.totalTopology T.topology U)).obj G).property) _
       (Precoverage.generate_mem_toGrothendieck
         ((SpacesEtale.mem_precoverage_iff T.schemeSite S T.scheme_mem _).2 ⟨E, rfl, hE⟩))
     exact (Presieve.isSheafFor_iff_generate _).2 hG
@@ -194,8 +196,8 @@ theorem toBigFppfTotal_map_degreeInclusion {n : SimplexCategory}
     (f := (toBigFppfTotal U).map ((degreeInclusion U n).map f))
     (g := (slicesι U n).map
       ((SpacesEtale.inclusion T.schemeSite S T.scheme_mem (U.obj (op n))).map f)) rfl
-    (SimplicialOver.overMap_ι_map_fiber_left_simplicialSmallEtaleBigFppf U (op n) (X := V.1)
-      (Y := W.1) f.hom).symm
+    (SimplicialOver.overMap_ι_map_fiber_left_simplicialSmallEtaleBigFppf U (op n) (X := V.obj)
+      (Y := W.obj) f.hom).symm
 
 /-- The inclusion of the spaces-étale site of `U_n` into `(Spaces/U_n)_{fppf}` preserves finite
 limits, hence is representably flat. -/
@@ -249,13 +251,13 @@ theorem reducedHom_w (d : StructuredArrow ((slicesι U m).obj W) (toBigFppfTotal
       (toBigFppfTotal U).map (cartesianFst d.right d.hom.base.unop)) (g := d.hom)
     (Category.id_comp _)
     ((SimplicialOver.overMap_comp_fiber_left_simplicialSmallEtaleBigFppf U
-      (A := (slicesι U m).obj W) (A' := ⟨op m, (cartesianObj d.right d.hom.base.unop).1⟩)
-      (A'' := ⟨op d.right.degree, d.right.obj.1⟩)
+      (A := (slicesι U m).obj W) (A' := ⟨op m, (cartesianObj d.right d.hom.base.unop).obj⟩)
+      (A'' := ⟨op d.right.degree, d.right.obj.obj⟩)
       ((slicesι U m).map (reducedHom d))
       ((toBigFppfTotal U).map (cartesianFst d.right d.hom.base.unop))).trans
       ((congrArg (· ≫ pullback.fst _ _)
         (SimplicialOver.overMap_ι_map_fiber_left_simplicialSmallEtaleBigFppf U (op m)
-          (X := W) (Y := (cartesianObj d.right d.hom.base.unop).1) (reducedHom d))).trans
+          (X := W) (Y := (cartesianObj d.right d.hom.base.unop).obj) (reducedHom d))).trans
         (pullback.lift_fst _ _ _)))
 
 /-- The comparison of an arrow with its reduction to degree `m`. -/
@@ -276,20 +278,20 @@ theorem exists_eq_map_comp_reducedArrowHom
   have sw₁ : c.hom.left ≫ s.right.hom = (Grothendieck.Hom.fiber d.hom).left :=
     ((congrArg (· ≫ s.right.hom)
       (SimplicialOver.overMap_ι_map_fiber_left_simplicialSmallEtaleBigFppf U (op m)
-        (X := W) (Y := c.right.1) c.hom)).symm.trans
+        (X := W) (Y := c.right.obj) c.hom)).symm.trans
       (SimplicialOver.overMap_comp_fiber_left_simplicialSmallEtaleBigFppf U
-        (A := (slicesι U m).obj W) (A' := ⟨op m, c.right.1⟩)
-        (A'' := ⟨op d.right.degree, d.right.obj.1⟩)
+        (A := (slicesι U m).obj W) (A' := ⟨op m, c.right.obj⟩)
+        (A'' := ⟨op d.right.degree, d.right.obj.obj⟩)
         ((slicesι U m).map c.hom) ((toBigFppfTotal U).map s.right)).symm).trans
       (SimplicialOver.overMap_fiber_left_congr_simplicialSmallEtaleBigFppf U sw)
   have l₁ : (cartesianLift s.right hk).hom.left ≫
-      pullback.fst d.right.obj.1.hom (U.map d.hom.base.unop.op) = s.right.hom :=
+      pullback.fst d.right.obj.obj.hom (U.map d.hom.base.unop.op) = s.right.hom :=
     pullback.lift_fst _ _ _
   have l₂ : (cartesianLift s.right hk).hom.left ≫
-      pullback.snd d.right.obj.1.hom (U.map d.hom.base.unop.op) = c.right.1.hom :=
+      pullback.snd d.right.obj.obj.hom (U.map d.hom.base.unop.op) = c.right.obj.hom :=
     pullback.lift_snd _ _ _
   refine ⟨StructuredArrow.homMk (cartesianLift s.right hk) (Over.OverMorphism.ext ?_), ?_⟩
-  · show c.hom.left ≫ (cartesianLift s.right hk).hom.left = (reducedHom d).left
+  · change c.hom.left ≫ (cartesianLift s.right hk).hom.left = (reducedHom d).left
     apply pullback.hom_ext
     · exact (Category.assoc _ _ _).trans ((whisker_eq _ l₁).trans
         (sw₁.trans (pullback.lift_fst _ _ _).symm))

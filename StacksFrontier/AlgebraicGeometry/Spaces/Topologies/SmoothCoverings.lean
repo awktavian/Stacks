@@ -113,15 +113,15 @@ smooth covering of the source of `g`. -/
 theorem isSmoothCovering_fiberProduct
     {I : Type v} {X X' : AlgebraicSpaces B S hS} (Xi : I → AlgebraicSpaces B S hS)
     (f : ∀ i, Xi i ⟶ X) (g : X' ⟶ X)
-    (hf : IsSmoothCovering B S hS (fun i ↦ (Xi i).1) (fun i ↦ (f i).hom)) :
-    IsSmoothCovering B S hS (fun i ↦ (AlgebraicSpaces.fiberProduct B S hS g (f i)).1)
+    (hf : IsSmoothCovering B S hS (fun i ↦ (Xi i).obj) (fun i ↦ (f i).hom)) :
+    IsSmoothCovering B S hS (fun i ↦ (AlgebraicSpaces.fiberProduct B S hS g (f i)).obj)
       (fun i ↦ pullback.fst g.hom (f i).hom) := by
   refine ⟨X'.property, fun i ↦ (AlgebraicSpaces.fiberProduct B S hS g (f i)).property,
     fun i ↦ (isSmooth_isStableUnderBaseChange B S hS).of_isPullback
       (AlgebraicSpaces.isPullback_fiberProduct B S hS g (f i)).flip (hf.smooth i), ?_⟩
   refine Set.eq_univ_iff_forall.mpr fun x' ↦ ?_
   obtain ⟨i, xi, hxi⟩ := Set.mem_iUnion.mp (Set.eq_univ_iff_forall.mp hf.jointly_surjective
-    (pointsMap B S hS X'.1 g.hom x'))
+    (pointsMap B S hS X'.obj g.hom x'))
   obtain ⟨w, hw, -⟩ := exists_point_of_isPullback B S hS
     (AlgebraicSpaces.isPullback_fiberProduct B S hS g (f i)) x' xi hxi.symm
   exact Set.mem_iUnion.mpr ⟨i, ⟨w, hw⟩⟩

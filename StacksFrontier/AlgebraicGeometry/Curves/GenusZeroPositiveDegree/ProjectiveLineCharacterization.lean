@@ -79,7 +79,7 @@ of the field extension `Γ(X, 𝒪_X)/k` divides every degree ([Stacks, Tag 0C6P
 `1`. -/
 theorem isIso_globalSections_of_invertibleCurveDegree_eq_one [IsCurve k f] [IsProper f]
     (hdim : topologicalKrullDim X ≤ 1) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     (hdeg : invertibleCurveDegree k f hdim L = 1) :
     IsIso ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop) := by
   have : SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} L 1 :=
@@ -102,11 +102,11 @@ of odd degree and of degree `-2`, there is an invertible module of degree `1`: t
 subgroup of `ℤ` (`AlgebraicGeometry.invertibleCurveDegreeSubgroup`). -/
 theorem exists_invertibleCurveDegree_eq_one_of_odd [IsCurve k f] [IsProper f]
     (hdim : topologicalKrullDim X ≤ 1) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     (hodd : Odd (invertibleCurveDegree k f hdim L)) (N : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 N]
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property N]
     (hN : invertibleCurveDegree k f hdim N = -2) :
-    ∃ (M : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 M),
+    ∃ (M : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property M),
       invertibleCurveDegree k f hdim M = 1 := by
   obtain ⟨m, hm⟩ := hodd
   have hL : invertibleCurveDegree k f hdim L ∈ invertibleCurveDegreeSubgroup f hdim := ⟨L, ‹_›, rfl⟩

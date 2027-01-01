@@ -84,19 +84,19 @@ theorem isQuasicoherentOnSite_of_coversTop_hasGlobalPresentation'
     (hP : ∀ i, (M.over (W i)).HasGlobalPresentation) :
     M.IsQuasicoherentOnSite := by
   classical
-  refine ⟨fun U ↦ ⟨{f : Over U // Sieve.ofObjects W U f.hom}, fun a ↦ a.1.left,
-    fun a ↦ a.1.hom, ?_, ?_⟩⟩
-  · have hEq : Sieve.ofArrows (fun a : {f : Over U // Sieve.ofObjects W U f.hom} ↦ a.1.left)
-        (fun a ↦ a.1.hom) = Sieve.ofObjects W U := by
+  refine ⟨fun U ↦ ⟨{f : Over U // Sieve.ofObjects W U f.hom}, fun a ↦ a.val.left,
+    fun a ↦ a.val.hom, ?_, ?_⟩⟩
+  · have hEq : Sieve.ofArrows (fun a : {f : Over U // Sieve.ofObjects W U f.hom} ↦ a.val.left)
+        (fun a ↦ a.val.hom) = Sieve.ofObjects W U := by
       refine le_antisymm (fun Z g hg ↦ ?_) (fun Z g hg ↦ ?_)
       · obtain ⟨a, b, rfl⟩ := (Sieve.mem_ofArrows_iff _ _ _).mp hg
-        exact (Sieve.ofObjects W U).downward_closed a.2 b
+        exact (Sieve.ofObjects W U).downward_closed a.property b
       · rw [Sieve.mem_ofArrows_iff]
         exact ⟨⟨Over.mk g, hg⟩, 𝟙 Z, by simp⟩
     rw [hEq]
     exact hW U
   · intro a
-    obtain ⟨i, ⟨b⟩⟩ := (Sieve.mem_ofObjects_iff W a.1.hom).mp a.2
+    obtain ⟨i, ⟨b⟩⟩ := (Sieve.mem_ofObjects_iff W a.val.hom).mp a.property
     exact hasGlobalPresentation_overMap M b (hP i)
 
 /-- A sheaf of modules which has a global presentation on each member of a family covering the
@@ -119,8 +119,9 @@ theorem isQuasicoherentOnSite_iff_coversTop_hasGlobalPresentation (M : SheafOfMo
     M.IsQuasicoherentOnSite ↔
       ∃ (I : Type u) (W : I → C), J.CoversTop W ∧
         ∀ i : I, (M.over (W i)).HasGlobalPresentation := by
-  refine ⟨fun hM ↦ ⟨{V : C | (M.over V).HasGlobalPresentation}, fun i ↦ i.1, fun U ↦ ?_,
-    fun i ↦ i.2⟩, fun ⟨_, _, hW, hP⟩ ↦ isQuasicoherentOnSite_of_coversTop_hasGlobalPresentation
+  refine ⟨fun hM ↦ ⟨{V : C | (M.over V).HasGlobalPresentation}, fun i ↦ i.val, fun U ↦ ?_,
+    fun i ↦ i.property⟩,
+        fun ⟨_, _, hW, hP⟩ ↦ isQuasicoherentOnSite_of_coversTop_hasGlobalPresentation
       M hW hP⟩
   obtain ⟨I, V, f, hV, hP⟩ := hM.locally_hasGlobalPresentation U
   refine J.superset_covering ((Sieve.ofArrows_le_ofObjects V f).trans

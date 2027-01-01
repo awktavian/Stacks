@@ -19,19 +19,19 @@ fibres.**  This is Tag 0BRR.
 The proof is that of the reduced fibre theorem, Tag 09IL, with two changes.  The first paragraph
 needs no extension at all: under the separability hypothesis the reduction of the generic fibre
 already carries a dense smooth open
-(`AlgebraicGeometry.exists_dense_open_smooth_reduction_pullback_of_isSeparableExtension`), so the
-first replacement is along the integral closure of `A` in `K` itself.  The last paragraph uses the
-separable form of elimination of ramification, Tag 0BRP, in place of Tag 09II; its separability
+(`AlgebraicGeometry.exists_dense_open_smooth_reduction_pullback_of_isTranscendentalSeparable`), so
+the first replacement is along the integral closure of `A` in `K` itself.  The last paragraph uses
+the separable form of elimination of ramification, Tag 0BRP, in place of Tag 09II; its separability
 hypothesis at a bad point `x` — that the fraction field of `𝒪_{X, x}` is separable over `K` — is
 supplied by the dense smooth open of the generic fibre
-(`AlgebraicGeometry.isSeparableExtension_stalkFractionRing_of_dense_open_smooth`): the generic
+(`AlgebraicGeometry.isTranscendentalSeparable_stalkFractionRing_of_dense_open_smooth`): the generic
 point of the component through `x` lies in the smooth locus, where the local ring is a field
 formally smooth over `K`.  The two normalized base changes are then composed exactly as in the
 main theorem (`AlgebraicGeometry.smoothAt_asFiber_genericPoints_normalization_pullback_of_tower`).
 
 ## Main results
 
-* `AlgebraicGeometry.isSeparableExtension_stalkFractionRing_of_dense_open_smooth`: over a
+* `AlgebraicGeometry.isTranscendentalSeparable_stalkFractionRing_of_dense_open_smooth`: over a
   Dedekind base, a dense smooth open of the generic fibre of a normal flat scheme makes the
   fraction field of every local ring separable over `K`.
 * `AlgebraicGeometry.exists_finite_separable_forall_isSeparableSolution_of_dense_open_smooth`:
@@ -48,7 +48,7 @@ All declarations are in the namespace `AlgebraicGeometry`.
 The separability hypothesis is stated as in the source, at the generic points of `X`, over the
 residue field of `Spec A` at the image point and through the residue field map of `f`; flatness
 makes that image the generic point of `Spec A`, whose residue field is `K`.  Separability is the
-notion of Tag 030O, `Algebra.IsSeparableExtension`, which does not ask the extension to be
+notion of Tag 030O, `Algebra.IsTranscendentalSeparable`, which does not ask the extension to be
 algebraic; the extension `L / K` produced is finite, and its separability is Mathlib's
 `Algebra.IsSeparable`.
 
@@ -77,7 +77,7 @@ irreducible component. -/
 theorem exists_mem_genericPoints_specializes {α : Type*} [TopologicalSpace α] [QuasiSober α]
     (y : α) : ∃ η ∈ genericPoints α, η ⤳ y := by
   let c : irreducibleComponents α := ⟨_, irreducibleComponent_mem_irreducibleComponents y⟩
-  exact ⟨(genericPoints.ofComponent c).1, (genericPoints.ofComponent c).2,
+  exact ⟨(genericPoints.ofComponent c).val, (genericPoints.ofComponent c).property,
     (genericPoints.isGenericPoint_ofComponent c).specializes mem_irreducibleComponent⟩
 
 namespace AlgebraicGeometry
@@ -124,7 +124,7 @@ theorem bijective_algebraLocalizationAtPrimeBase (η : Y) (h : (g.base η).asIde
   refine ⟨IsFractionRing.injective _ K, fun k ↦ ?_⟩
   obtain ⟨⟨r, s⟩, rfl⟩ := IsLocalization.mk'_surjective (nonZeroDivisors R) k
   have hs : (s : R) ∈ (g.base η).asIdeal.primeCompl := by
-    show (s : R) ∉ (g.base η).asIdeal
+    change (s : R) ∉ (g.base η).asIdeal
     rw [h]
     exact nonZeroDivisors.coe_ne_zero s
   refine ⟨IsLocalization.mk' (Localization.AtPrime (g.base η).asIdeal) r ⟨s, hs⟩, ?_⟩
@@ -147,14 +147,14 @@ The generic point `η` of the irreducible component through `y` lies over the ge
 locus of `g`. So `K ⟶ 𝒪_{Y, η}` is formally smooth, and `𝒪_{Y, η}` is the fraction field of
 the domain `𝒪_{Y, y}`; a formally smooth field extension is separable. -/
 @[sga "1 II 5.7" "partial"]
-theorem isSeparableExtension_stalkFractionRing_of_dense_open_smooth
+theorem isTranscendentalSeparable_stalkFractionRing_of_dense_open_smooth
     (U : (g.fiber (genericPoint (Spec (.of R)))).Opens)
     (hU : Dense (U : Set (g.fiber (genericPoint (Spec (.of R))))))
     (hsmooth : Smooth (U.ι ≫ g.fiberToSpecResidueField (genericPoint (Spec (.of R)))))
     (y : Y) :
     letI : (g.base y).asIdeal.IsPrime := (g.base y).isPrime
     letI := algebraStalkFractionRing K g y
-    Algebra.IsSeparableExtension K (FractionRing (Y.presheaf.stalk y)) := by
+    Algebra.IsTranscendentalSeparable K (FractionRing (Y.presheaf.stalk y)) := by
   let : (g.base y).asIdeal.IsPrime := (g.base y).isPrime
   let := stalkAlgebraOfSpecHom g y
   let := algebraLocalizationAtPrimeBase K g y
@@ -239,7 +239,7 @@ theorem isSeparableExtension_stalkFractionRing_of_dense_open_smooth
     rw [hφ]
     exact RingHom.FormallySmooth.respectsIso.2 _ ea.symm
       (RingHom.FormallySmooth.respectsIso.1 _ eF.symm.toRingEquiv H1)
-  exact (Algebra.FormallySmooth.iff_isSeparableExtension _ _).1
+  exact (Algebra.FormallySmooth.iff_isTranscendentalSeparable _ _).1
     (RingHom.formallySmooth_algebraMap.1 hfs)
 
 end Separability
@@ -262,7 +262,7 @@ fibre not the generic one.
 
 The bad points are finitely many by Tag 054X, and at each of them the fraction field of the
 local ring is separable over `K`
-(`AlgebraicGeometry.isSeparableExtension_stalkFractionRing_of_dense_open_smooth`), so the
+(`AlgebraicGeometry.isTranscendentalSeparable_stalkFractionRing_of_dense_open_smooth`), so the
 separable form of elimination of ramification, Tag 0BRP, applies to all of them at once
 (`AlgebraicGeometry.exists_finite_extension_forall_isSeparableSolution_stalk`). -/
 theorem exists_finite_separable_forall_isSeparableSolution_of_dense_open_smooth
@@ -286,11 +286,11 @@ theorem exists_finite_separable_forall_isSeparableSolution_of_dense_open_smooth
   let _ : Fintype ↥S := hSfin.fintype
   let e : ↥S ≃ Fin (Fintype.card ↥S) := Fintype.equivFin ↥S
   let x' : Fin (Fintype.card ↥S) → X := fun i => (e.symm i : X)
-  have hmem : ∀ i, x' i ∈ S := fun i => (e.symm i).2
+  have hmem : ∀ i, x' i ∈ S := fun i => (e.symm i).property
   obtain ⟨K₁, hfield, halg, hmodfin, hsepK, hsol⟩ :=
     exists_finite_extension_forall_isSeparableSolution_stalk K f hA x'
       (fun i => (hmem i).2) (fun i => (hmem i).1.2)
-      (fun i => isSeparableExtension_stalkFractionRing_of_dense_open_smooth K f U hU hsmooth _)
+      (fun i => isTranscendentalSeparable_stalkFractionRing_of_dense_open_smooth K f U hU hsmooth _)
   let _ := hfield
   let _ := halg
   have _ := hmodfin
@@ -313,8 +313,8 @@ field of `Spec A` below it.  Then there is a finite separable extension `L / K` 
 
 The first paragraph of the proof needs no extension: the reduction of the generic fibre already
 has a dense smooth open
-(`AlgebraicGeometry.exists_dense_open_smooth_reduction_pullback_of_isSeparableExtension`), so `X`
-is replaced by the normalization `Y₀` of its base change to the integral closure `B₀` of `A` in
+(`AlgebraicGeometry.exists_dense_open_smooth_reduction_pullback_of_isTranscendentalSeparable`), so
+`X` is replaced by the normalization `Y₀` of its base change to the integral closure `B₀` of `A` in
 `K` itself.  The last paragraph runs with the separable form of elimination of ramification
 (`AlgebraicGeometry.exists_finite_separable_forall_isSeparableSolution_of_dense_open_smooth`),
 and the two normalized base changes are composed as in the main theorem
@@ -326,7 +326,7 @@ theorem exists_finiteSeparableExtension_smoothAt_asFiber_genericPoints_normaliza
     (hsep : ∀ x : X, x ∈ genericPoints X →
       letI : Algebra ((Spec (.of A)).residueField (f x)) (X.residueField x) :=
         (f.residueFieldMap x).hom.toAlgebra
-      Algebra.IsSeparableExtension ((Spec (.of A)).residueField (f x)) (X.residueField x)) :
+      Algebra.IsTranscendentalSeparable ((Spec (.of A)).residueField (f x)) (X.residueField x)) :
     ∃ (L : Type u) (_ : Field L) (_ : Algebra K L) (_ : FiniteDimensional K L)
       (_ : Algebra.IsSeparable K L) (_ : Algebra A L) (_ : IsScalarTower A K L),
       ∀ hW : ∀ U : (pullback f (Spec.map (CommRingCat.ofHom
@@ -346,7 +346,7 @@ theorem exists_finiteSeparableExtension_smoothAt_asFiber_genericPoints_normaliza
         (Spec.map (CommRingCat.ofHom (algebraMap A ↥(integralClosure A L))))) z := by
   -- the first paragraph: the reduction of the generic fibre has a dense smooth open already
   obtain ⟨Z, ρ, hci, hsurj, hZred, -, U, hU, hsm⟩ :=
-    exists_dense_open_smooth_reduction_pullback_of_isSeparableExtension K f hsep
+    exists_dense_open_smooth_reduction_pullback_of_isTranscendentalSeparable K f hsep
   have := hci
   have := hZred
   let : IsDedekindDomain ↥(integralClosure A K) :=
@@ -415,7 +415,7 @@ theorem exists_finiteSeparableExtension_smoothAt_genericPoints_fiber_normalizati
     (hsep : ∀ x : X, x ∈ genericPoints X →
       letI : Algebra ((Spec (.of A)).residueField (f x)) (X.residueField x) :=
         (f.residueFieldMap x).hom.toAlgebra
-      Algebra.IsSeparableExtension ((Spec (.of A)).residueField (f x)) (X.residueField x)) :
+      Algebra.IsTranscendentalSeparable ((Spec (.of A)).residueField (f x)) (X.residueField x)) :
     ∃ (L : Type u) (_ : Field L) (_ : Algebra K L) (_ : FiniteDimensional K L)
       (_ : Algebra.IsSeparable K L) (_ : Algebra A L) (_ : IsScalarTower A K L),
       ∃ hW : ∀ U : (pullback f (Spec.map (CommRingCat.ofHom
@@ -454,7 +454,7 @@ theorem exists_finiteSeparableExtension_smoothAt_genericPoints_fiber_normalizati
   have : Algebra.IsSeparable K L :=
     Algebra.IsSeparable.of_equiv_equiv e.symm.toRingEquiv (RingEquiv.refl L) (by
       ext x
-      show algebraMap (FractionRing A) L (e (e.symm x)) = _
+      change algebraMap (FractionRing A) L (e (e.symm x)) = _
       rw [e.apply_symm_apply]
       rfl)
   have : IsScalarTower A K L := IsScalarTower.of_algebraMap_eq fun a ↦ by

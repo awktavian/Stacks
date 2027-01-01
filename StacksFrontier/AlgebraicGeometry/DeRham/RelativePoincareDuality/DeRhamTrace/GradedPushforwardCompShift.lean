@@ -140,9 +140,8 @@ theorem derivedPushforwardCommShift_eq :
 
 section Comparison
 
-attribute [local implicit_reducible] TopCat.Sheaf StacksDraft.KFlat.modulePullback
-  StacksDraft.KFlat.modulePushforward CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local implicit_reducible] StacksDraft.KFlat.modulePullback
+  StacksDraft.KFlat.modulePushforward Stacks.SheafOfModules.Tensor.ringSheaf
 
 /-- The comparison `Q(f_*K) ⟶ Rf_*(QK)`, as a morphism of functors of the complex `K`. -/
 def pushforwardComparisonNatTrans :

@@ -189,14 +189,14 @@ Nothing is assumed beyond `Z ⊂ X'` being a first-order thickening: no chart pr
 affine chart square of `q`, no étale hypothesis on the charts of `q`.  **This is the shape
 only**; see "What is not done here" in the module documentation for the two properties that are
 still owed. -/
-def chartLiftDifferenceFamily (p : X' ⟶ Bb) (q : Y ⟶ Bb) (Z : ClosedSubspaces C S hS X'.1)
-    (hG : IsThickening C S hS X' Z.1) (hX : IsFirstOrderThickening C S hS X' Z.1)
-    (aZ : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS) ⟶ Y) :
+def chartLiftDifferenceFamily (p : X' ⟶ Bb) (q : Y ⟶ Bb) (Z : ClosedSubspaces C S hS X'.obj)
+    (hG : IsThickening C S hS X' Z.val) (hX : IsFirstOrderThickening C S hS X' Z.val)
+    (aZ : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS) ⟶ Y) :
     LiftDifferenceFamily C S hS p Z hG q aZ :=
   fun U' β γ =>
     liftActionSheafChartSectionsEquiv C S hS Z hG q aZ U'
       (IsThickening.inclusion C S hS
-          (isThickening_preimage C S hS Z.1 (chartToSpace C S hS X' U') hG) ≫
+          (isThickening_preimage C S hS Z.val (chartToSpace C S hS X' U') hG) ≫
         chartLiftHom C S hS p q aZ.hom U' γ)
       (ObjectProperty.hom_ext _
         (inclusion_comp_chartLiftHom C S hS p q aZ.hom hG U' γ))

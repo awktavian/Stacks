@@ -37,15 +37,15 @@ in that open subscheme. -/
 theorem exists_finite_affineOpens_cover_of_isCompact {Y : Scheme.{u}} (K : Set Y)
     (hK : IsCompact K) (W : Y.Opens) (hKW : K ⊆ (W : Set Y)) :
     ∃ (n : ℕ) (A : Fin n → Y.affineOpens),
-      (∀ j, (A j).1 ≤ W) ∧ K ⊆ ⋃ j : Fin n, ((A j).1 : Set Y) := by
+      (∀ j, (A j).val ≤ W) ∧ K ⊆ ⋃ j : Fin n, ((A j).val : Set Y) := by
   classical
-  have hcov : K ⊆ ⋃ A ∈ {A : Y.affineOpens | A.1 ≤ W}, (A.1 : Set Y) := fun x hx => by
+  have hcov : K ⊆ ⋃ A ∈ {A : Y.affineOpens | A.val ≤ W}, (A.val : Set Y) := fun x hx => by
     obtain ⟨s, ⟨A, hAaff, rfl⟩, hxs, hsW⟩ :=
       (Scheme.isBasis_affineOpens Y).mem_nhds_iff.mp (W.isOpen.mem_nhds (hKW hx))
     exact Set.mem_biUnion (x := (⟨A, hAaff⟩ : Y.affineOpens)) hsW hxs
-  obtain ⟨B, hBW, hBfin, hBcov⟩ := hK.elim_finite_subcover_image (fun A _ => A.1.isOpen) hcov
+  obtain ⟨B, hBW, hBfin, hBcov⟩ := hK.elim_finite_subcover_image (fun A _ => A.val.isOpen) hcov
   refine ⟨hBfin.toFinset.card, fun i => hBfin.toFinset.equivFin.symm i,
-    fun j => hBW (hBfin.mem_toFinset.mp (hBfin.toFinset.equivFin.symm j).2), fun x hx => ?_⟩
+    fun j => hBW (hBfin.mem_toFinset.mp (hBfin.toFinset.equivFin.symm j).property), fun x hx => ?_⟩
   obtain ⟨A, hAB, hxA⟩ := Set.mem_iUnion₂.mp (hBcov hx)
   exact Set.mem_iUnion.mpr
     ⟨hBfin.toFinset.equivFin ⟨A, hBfin.mem_toFinset.mpr hAB⟩, by simpa using hxA⟩
@@ -68,7 +68,7 @@ theorem exists_finitePresentation_closedImmersion {X S : Scheme.{u}} (f : X ⟶ 
     exact ⟨h.base x, rfl⟩
   obtain ⟨n, A, hAW, hKA⟩ :=
     exists_finite_affineOpens_cover_of_isCompact (Set.range i.base) hK j.opensRange hKj
-  set V : Y.Opens := ⨆ k : Fin n, (A k).1 with hV
+  set V : Y.Opens := ⨆ k : Fin n, (A k).val with hV
   have hKV : Set.range i.base ⊆ (V : Set Y) := by
     intro y hy
     obtain ⟨k, hk⟩ := Set.mem_iUnion.mp (hKA hy)
@@ -76,12 +76,12 @@ theorem exists_finitePresentation_closedImmersion {X S : Scheme.{u}} (f : X ⟶ 
   have hVj : V ≤ j.opensRange := iSup_le hAW
   have : CompactSpace V.toScheme :=
     isCompact_iff_compactSpace.mp (by
-      simpa [hV] using isCompact_iUnion fun k => (A k).2.isCompact)
+      simpa [hV] using isCompact_iUnion fun k => (A k).property.isCompact)
   have : QuasiSeparatedSpace Y :=
     (quasiSeparated_iff_quasiSeparatedSpace g).mp (FinitePresentation.quasiSeparated hg)
   have hVrange : Set.range (Scheme.Opens.ι V).base ⊆ Set.range j.base := by
     rintro y ⟨v, rfl⟩
-    exact Scheme.Hom.mem_opensRange.mp (hVj v.2)
+    exact Scheme.Hom.mem_opensRange.mp (hVj v.property)
   have hiVrange : Set.range i.base ⊆ Set.range (Scheme.Opens.ι V).base := by
     rintro y ⟨x, rfl⟩
     exact ⟨⟨i.base x, hKV ⟨x, rfl⟩⟩, rfl⟩

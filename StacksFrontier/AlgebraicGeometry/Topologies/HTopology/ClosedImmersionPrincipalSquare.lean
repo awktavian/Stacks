@@ -103,7 +103,7 @@ public theorem isPullback_of_isClosedImmersion_of_restrict_isIso
   set wS := (BigHOver.toScheme B S hS).map w
   choose Uo hUoMem hUoPrin using Stacks.Divisors.isLocallyPrincipal_comap wS I hprin
   let U0 : ((BigHOver.toScheme B S hS).obj W).OpenCover.{u} :=
-    Scheme.openCoverOfIsOpenCover _ (fun y ↦ (Uo y).1)
+    Scheme.openCoverOfIsOpenCover _ (fun y ↦ (Uo y).val)
       (TopologicalSpace.IsOpenCover.mk (TopologicalSpace.Opens.ext
         (Set.eq_univ_of_forall fun y ↦ by
           rw [TopologicalSpace.Opens.coe_iSup]
@@ -116,10 +116,10 @@ public theorem isPullback_of_isClosedImmersion_of_restrict_isIso
   set x : (BigHOver.toScheme B S hS).obj W := Equiv.ulift.{u + 1, u} i
   have hAffine :
       IsAffine ((BigHOver.toScheme B S hS).obj ((preZeroHypercoverOfOpenCover U).X i)) :=
-    (Uo x).2
+    (Uo x).property
   set h : (preZeroHypercoverOfOpenCover U).X i ⟶ X :=
     (preZeroHypercoverOfOpenCover U).f i ≫ w with hh
-  have hmapeq : (BigHOver.toScheme B S hS).map h = (Uo x).1.ι ≫ wS := by
+  have hmapeq : (BigHOver.toScheme B S hS).map h = (Uo x).val.ι ≫ wS := by
     rw [hh, Functor.map_comp]
     rfl
   refine ⟨pullback h b, pullback h z, pullback h (d ≫ b), pullback.fst h b, pullback.fst h z,
@@ -137,7 +137,7 @@ public theorem isPullback_of_isClosedImmersion_of_restrict_isIso
   have hεbfst := hεfst b
   have hεzfst := hεfst z
   have := hAffine
-  have hcomapeq : I.comap ((BigHOver.toScheme B S hS).map h) = (I.comap wS).comap (Uo x).1.ι := by
+  have hcomapeq : I.comap ((BigHOver.toScheme B S hS).map h) = (I.comap wS).comap (Uo x).val.ι := by
     rw [hmapeq]
     exact Scheme.IdealSheafData.comap_comp ..
   obtain ⟨t, ht0⟩ :=

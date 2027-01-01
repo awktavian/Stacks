@@ -61,12 +61,12 @@ isomorphism: an abelian étale sheaf on `U` is recovered from its extension by z
 restricting back to `U`. -/
 @[stacks 0F70 "extension_by_zero_unit"]
 public theorem abelianExtensionByZeroAdjunction_unit_isIso
-    (F : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property) AddCommGrpCat.{u + 1}) :
+    (F : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property) AddCommGrpCat.{u + 1}) :
     IsIso ((abelianExtensionByZeroAdjunction B X hX U).unit.app F) := by
   have : Mono U.obj.hom := B.inclusion.mono_of_mono_map inferInstance
   have : IsIso (abelianExtensionByZeroAdjunction B X hX U).unit :=
     Functor.isIso_unit_of_sheafPushforwardContinuous (smallEtalePostcompose B X hX U)
-      AddCommGrpCat.{u + 1} (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
+      AddCommGrpCat.{u + 1} (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
       (SmallEtale.topology B X hX) (abelianExtensionByZeroAdjunction B X hX U)
   infer_instance
 
@@ -75,7 +75,7 @@ its pointwise left Kan extension exists for a presheaf of `Λ`-modules in any un
 category indexing the colimit at an étale `V ⟶ X` has a terminal object when `V` maps to `U`
 over `X`, and is empty otherwise. -/
 public theorem smallEtalePostcompose_hasPointwiseLeftKanExtension_of_isOpenImmersion
-    (F : (SmallEtale B U.obj.left.1 U.obj.left.property)ᵒᵖ ⥤ ModuleCat.{w} Λ) :
+    (F : (SmallEtale B U.obj.left.obj U.obj.left.property)ᵒᵖ ⥤ ModuleCat.{w} Λ) :
     (smallEtalePostcompose B X hX U).op.HasPointwiseLeftKanExtension F := by
   classical
   have : Mono U.obj.hom := B.inclusion.mono_of_mono_map inferInstance
@@ -86,11 +86,11 @@ public theorem smallEtalePostcompose_hasPointwiseLeftKanExtension_of_isOpenImmer
       apply MorphismProperty.of_postcomp @Etale (W' := @Etale)
         _ (B.inclusion.map U.obj.hom) inferInstance
       simpa only [← Functor.map_comp, Over.w] using V.unop.property
-    let T : SmallEtale B U.obj.left.1 U.obj.left.property := ⟨Over.mk f.hom.left, hf⟩
+    let T : SmallEtale B U.obj.left.obj U.obj.left.property := ⟨Over.mk f.hom.left, hf⟩
     let e : (smallEtalePostcompose B X hX U).obj T ≅ V.unop :=
       (BigEtaleOver.IsEtaleOver B X hX).fullyFaithfulι.preimageIso
         (Over.isoMk (Iso.refl _) (by
-          show 𝟙 _ ≫ V.unop.obj.hom = f.hom.left ≫ U.obj.hom
+          change 𝟙 _ ≫ V.unop.obj.hom = f.hom.left ≫ U.obj.hom
           simpa only [Category.id_comp] using (Over.w f.hom).symm))
     let A : CostructuredArrow (smallEtalePostcompose B X hX U).op V :=
       CostructuredArrow.mk e.inv.op
@@ -98,7 +98,7 @@ public theorem smallEtalePostcompose_hasPointwiseLeftKanExtension_of_isOpenImmer
       CostructuredArrow.homMk
         ((smallEtalePostcompose B X hX U).preimage (e.hom ≫ Z.hom.unop)).op (by
           apply Quiver.Hom.unop_inj
-          show e.inv ≫ (smallEtalePostcompose B X hX U).map
+          change e.inv ≫ (smallEtalePostcompose B X hX U).map
             ((smallEtalePostcompose B X hX U).preimage (e.hom ≫ Z.hom.unop)) = Z.hom.unop
           rw [Functor.map_preimage, Iso.inv_hom_id_assoc])
     have hA : IsTerminal A := by
@@ -125,7 +125,7 @@ public theorem smallEtalePostcompose_hasPointwiseLeftKanExtension_of_isOpenImmer
 /-- Along an open immersion the left Kan extension of a presheaf of `Λ`-modules exists with no
 hypothesis on the module universe. -/
 public instance smallEtalePostcompose_hasLeftKanExtension_of_isOpenImmersion
-    (F : (SmallEtale B U.obj.left.1 U.obj.left.property)ᵒᵖ ⥤ ModuleCat.{w} Λ) :
+    (F : (SmallEtale B U.obj.left.obj U.obj.left.property)ᵒᵖ ⥤ ModuleCat.{w} Λ) :
     (smallEtalePostcompose B X hX U).op.HasLeftKanExtension F := by
   have := smallEtalePostcompose_hasPointwiseLeftKanExtension_of_isOpenImmersion B X hX U Λ F
   infer_instance
@@ -135,11 +135,11 @@ arbitrary module universe: the sheafification of the presheaf `V ↦ ⨁_{V → 
 coproduct has at most one summand ([Stacks, Tag 03S3], part (3)). -/
 public def moduleOpenExtensionByZero
     [HasWeakSheafify (SmallEtale.topology B X hX) (ModuleCat.{w} Λ)] :
-    Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property) (ModuleCat.{w} Λ) ⥤
+    Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property) (ModuleCat.{w} Λ) ⥤
       Sheaf (SmallEtale.topology B X hX) (ModuleCat.{w} Λ) :=
   Functor.sheafPullbackConstruction.sheafPullback
     (smallEtalePostcompose B X hX U) (ModuleCat.{w} Λ)
-    (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
+    (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
     (SmallEtale.topology B X hX)
 
 /-- Extension by zero along an open immersion is left adjoint to restriction. -/
@@ -149,7 +149,7 @@ public def moduleOpenExtensionByZeroAdjunction
     moduleOpenExtensionByZero B X hX U Λ ⊣ moduleRestriction B X hX U Λ :=
   Functor.sheafPullbackConstruction.sheafAdjunctionContinuous
     (smallEtalePostcompose B X hX U) (ModuleCat.{w} Λ)
-    (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
+    (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
     (SmallEtale.topology B X hX)
 
 /-- Extension by zero along an open immersion is a left adjoint, hence preserves colimits. -/

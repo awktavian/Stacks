@@ -194,7 +194,7 @@ def rationalPointsEquiv [IsCurve k f] [Smooth f] {d : ℕ} {H : Over (Spec (.of 
           (AlgebraicGeometry.isRelativeEffectiveCartierDivisor_of_isFiniteLocallyFree
             (pullback.snd f (Spec.map (CommRingCat.ofHom (algebraMap k k')))) Z.ideal).1,
           Z.isFiniteLocallyFreeOfRank⟩
-      invFun := fun D => ⟨D.1, D.2.2⟩
+      invFun := fun D => ⟨D.val, D.property.2⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }
 

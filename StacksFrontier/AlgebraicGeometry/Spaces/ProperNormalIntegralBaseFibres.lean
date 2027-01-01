@@ -76,31 +76,32 @@ is surjective.**  The fibre `X ×_Y Spec κ` over a field-valued point `p` of `Y
 nonempty, its global functions being those of `Spec κ`; so `ξ` is in the image of `f`, which is
 closed, and `ξ` is the generic point. -/
 theorem isSurjective_of_bijective_globalFunctionsMap_genericFibre {X Y : AlgebraicSpaces B S hS}
-    (f : X ⟶ Y) (hf : IsProper B S hS f.hom) {ξ : points B S hS Y.1}
-    (hξ : IsGenericPoint ξ Set.univ) (p : FieldValuedPoint B S hS Y.1)
-    (hp : p.class B S hS Y.1 = ξ)
+    (f : X ⟶ Y) (hf : IsProper B S hS f.hom) {ξ : points B S hS Y.obj}
+    (hξ : IsGenericPoint ξ Set.univ) (p : FieldValuedPoint B S hS Y.obj)
+    (hp : p.class B S hS Y.obj = ξ)
     (h6 : Function.Bijective (globalFunctionsMap B S hS (pullback.snd f
-      (ObjectProperty.homMk (fieldMorphism B S hS Y.1 p) :
-        schemeSpace (p.siteObject B S hS Y.1) ⟶ Y)))) :
+      (ObjectProperty.homMk (fieldMorphism B S hS Y.obj p) :
+        schemeSpace (p.siteObject B S hS Y.obj) ⟶ Y)))) :
     IsSurjective B S hS f.hom := by
-  let ρ : schemeSpace (p.siteObject B S hS Y.1) ⟶ Y :=
-    ObjectProperty.homMk (fieldMorphism B S hS Y.1 p)
-  have : Nontrivial Γ((BigFppfOver.toScheme B S hS).obj (p.siteObject B S hS Y.1), ⊤) :=
+  let ρ : schemeSpace (p.siteObject B S hS Y.obj) ⟶ Y :=
+    ObjectProperty.homMk (fieldMorphism B S hS Y.obj p)
+  have : Nontrivial Γ((BigFppfOver.toScheme B S hS).obj (p.siteObject B S hS Y.obj), ⊤) :=
     (Scheme.ΓSpecIso (CommRingCat.of p.carrier)).commRingCatIsoToRingEquiv.toEquiv.nontrivial
-  have : Nontrivial (globalFunctions B S hS (schemeSpace (p.siteObject B S hS Y.1)).obj) :=
-    (globalFunctionsYonedaRingEquiv B S hS (p.siteObject B S hS Y.1)).toEquiv.nontrivial
+  have : Nontrivial (globalFunctions B S hS (schemeSpace (p.siteObject B S hS Y.obj)).obj) :=
+    (globalFunctionsYonedaRingEquiv B S hS (p.siteObject B S hS Y.obj)).toEquiv.nontrivial
   have : Nontrivial (globalFunctions B S hS (pullback f ρ).obj) :=
     (RingEquiv.ofBijective _ h6).symm.toEquiv.nontrivial
   obtain ⟨x'⟩ := nonempty_points_of_nontrivial_globalFunctions (B := B) (S := S) (hS := hS)
     (F := (pullback f ρ).obj)
-  have hfx : pointsMap B S hS X.1 f.hom
+  have hfx : pointsMap B S hS X.obj f.hom
       (pointsMap B S hS _ (pullback.fst f ρ).hom x') = ξ := by
     rw [← pointsMap_comp_apply, ← ObjectProperty.FullSubcategory.comp_hom, pullback.condition,
       ObjectProperty.FullSubcategory.comp_hom, pointsMap_comp_apply]
     exact (pointsMap_fieldMorphism_eq_class B S hS p _).trans hp
-  have hsub : closure {ξ} ⊆ Set.range (pointsMap B S hS X.1 f.hom) :=
+  have hsub : closure {ξ} ⊆ Set.range (pointsMap B S hS X.obj f.hom) :=
     closure_minimal (Set.singleton_subset_iff.mpr ⟨_, hfx⟩)
-      (isClosedMap_pointsMap_of_pullback_fst_id B S hS f.hom (hf.2.2 Y.1 Y.2 (𝟙 _))).isClosed_range
+      (isClosedMap_pointsMap_of_pullback_fst_id B S hS f.hom
+          (hf.2.2 Y.obj Y.property (𝟙 _))).isClosed_range
   exact fun y => hsub (hξ.def ▸ Set.mem_univ y)
 
 /-- **The fibres over field-valued points of a proper surjective morphism with `f_* 𝒪_X = 𝒪_Y`
@@ -111,35 +112,35 @@ the base change of the fibre over `p` along the surjection `Spec k̄ ⟶ Spec k`
 the fibre over `p`. -/
 theorem connectedPullback_fieldMorphism_of_isProper_of_isIso_fSharp {X Y : AlgebraicSpaces B S hS}
     (f : X ⟶ Y) (hf : IsProper B S hS f.hom) (hfs : IsSurjective B S hS f.hom)
-    [IsIso (smallEtaleRingedToposHom B S hS f).fSharp] (p : FieldValuedPoint B S hS Y.1) :
-    ConnectedPullback B S hS f.hom (fieldMorphism B S hS Y.1 p) := by
+    [IsIso (smallEtaleRingedToposHom B S hS f).fSharp] (p : FieldValuedPoint B S hS Y.obj) :
+    ConnectedPullback B S hS f.hom (fieldMorphism B S hS Y.obj p) := by
   let k := p.carrier
   let Ω := AlgebraicClosure k
   have hΩ : B.Contains (Spec (.of Ω)) := contains_specAlgebraicClosure B k p.contained
   let c : (Over.mk (fieldExtensionMap B k Ω p.contained hΩ ≫ (⟨p.toBase⟩ : B.obj p.contained ⟶
-      B.obj hS)) : BigFppfOver B S hS) ⟶ p.siteObject B S hS Y.1 :=
+      B.obj hS)) : BigFppfOver B S hS) ⟶ p.siteObject B S hS Y.obj :=
     Over.homMk (fieldExtensionMap B k Ω p.contained hΩ) rfl
-  let gp : FieldValuedPoint B S hS Y.1 :=
+  let gp : FieldValuedPoint B S hS Y.obj :=
     { carrier := Ω
       contained := hΩ
       toBase := B.inclusion.map (fieldExtensionMap B k Ω p.contained hΩ) ≫ p.toBase
-      value := Y.1.map c.op p.value }
-  have hfac : yoneda.map c ≫ fieldMorphism B S hS Y.1 p = fieldMorphism B S hS Y.1 gp :=
-    yonedaEquiv_symm_naturality_left c Y.1 p.value
-  have hconn : ConnectedPullback B S hS f.hom (fieldMorphism B S hS Y.1 gp) :=
+      value := Y.obj.map c.op p.value }
+  have hfac : yoneda.map c ≫ fieldMorphism B S hS Y.obj p = fieldMorphism B S hS Y.obj gp :=
+    yonedaEquiv_symm_naturality_left c Y.obj p.value
+  have hconn : ConnectedPullback B S hS f.hom (fieldMorphism B S hS Y.obj gp) :=
     connectedPullback_of_isProper_of_isSurjective_of_isIso_fSharp f hf hfs
       ⟨gp, (inferInstance : IsAlgClosed Ω)⟩
   have : ConnectedSpace (points B S hS
-      (pullback (pullback.snd f.hom (fieldMorphism B S hS Y.1 p)) (yoneda.map c))) :=
+      (pullback (pullback.snd f.hom (fieldMorphism B S hS Y.obj p)) (yoneda.map c))) :=
     connectedSpace_of_presheafIso B S hS
-      (pullback_point_compIso f.hom (fieldMorphism B S hS Y.1 p) (yoneda.map c)
-        (fieldMorphism B S hS Y.1 gp) hfac) hconn
+      (pullback_point_compIso f.hom (fieldMorphism B S hS Y.obj p) (yoneda.map c)
+        (fieldMorphism B S hS Y.obj gp) hfac) hconn
   have hsurj : Function.Surjective
-      (pointsMap B S hS (yoneda.obj (gp.siteObject B S hS Y.1)) (yoneda.map c)) := fun _ =>
+      (pointsMap B S hS (yoneda.obj (gp.siteObject B S hS Y.obj)) (yoneda.map c)) := fun _ =>
     ⟨(FieldValuedPoint.tautological B S hS gp).class B S hS _,
       (subsingleton_points_yoneda_siteObject B S hS p).elim _ _⟩
   exact (surjective_pointsMap_of_isPullback B S hS
-    (IsPullback.of_hasPullback (pullback.snd f.hom (fieldMorphism B S hS Y.1 p))
+    (IsPullback.of_hasPullback (pullback.snd f.hom (fieldMorphism B S hS Y.obj p))
       (yoneda.map c)).flip hsurj).connectedSpace (continuous_pointsMap B S hS _)
 
 /-- **Stacks 0AYI.**  Let `f : X ⟶ Y` be a morphism of algebraic spaces over `S` such that
@@ -166,22 +167,23 @@ in the library. -/
 @[stacks 0AYI]
 theorem isIso_fSharp_and_connectedPullback_of_isNormal_of_isIntegralSpace
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (hf : IsProper B S hS f.hom) (hYint : IsIntegralSpace B S hS Y.1)
-    {ξ : points B S hS Y.1} (hξ : IsGenericPoint ξ Set.univ)
-    (hYnormal : HasEtaleLocalProperty B S hS Y.1 (fun T : Scheme.{u} => IsNormal T))
-    (hXred : HasEtaleLocalProperty B S hS X.1 (fun T : Scheme.{u} => IsReduced T))
-    (hgen : ∀ x ∈ genericPoints (points B S hS X.1), pointsMap B S hS X.1 f.hom x = ξ)
+    (hf : IsProper B S hS f.hom) (hYint : IsIntegralSpace B S hS Y.obj)
+    {ξ : points B S hS Y.obj} (hξ : IsGenericPoint ξ Set.univ)
+    (hYnormal : HasEtaleLocalProperty B S hS Y.obj (fun T : Scheme.{u} => IsNormal T))
+    (hXred : HasEtaleLocalProperty B S hS X.obj (fun T : Scheme.{u} => IsReduced T))
+    (hgen : ∀ x ∈ genericPoints (points B S hS X.obj), pointsMap B S hS X.obj f.hom x = ξ)
     (h6 : Function.Bijective (globalFunctionsMap B S hS (pullback.snd f
-      (ObjectProperty.homMk (residueFieldMorphism B S hS Y.1 hYint.2.1 ξ) :
-        schemeSpace ((residueFieldRepresentative B S hS Y.1 hYint.2.1 ξ).1.siteObject B S hS Y.1) ⟶
+      (ObjectProperty.homMk (residueFieldMorphism B S hS Y.obj hYint.2.1 ξ) :
+        schemeSpace
+            ((residueFieldRepresentative B S hS Y.obj hYint.2.1 ξ).val.siteObject B S hS Y.obj) ⟶
           Y)))) :
     IsIso (smallEtaleRingedToposHom B S hS f).fSharp ∧
-      ∀ p : FieldValuedPoint B S hS Y.1,
-        ConnectedPullback B S hS f.hom (fieldMorphism B S hS Y.1 p) := by
+      ∀ p : FieldValuedPoint B S hS Y.obj,
+        ConnectedPullback B S hS f.hom (fieldMorphism B S hS Y.obj p) := by
   have := isIso_fSharp_of_isNormal_of_isIntegralSpace f hf hYint hYnormal hXred hξ hgen h6
   have hfs : IsSurjective B S hS f.hom :=
     isSurjective_of_bijective_globalFunctionsMap_genericFibre f hf hξ _
-      (residueFieldRepresentative B S hS Y.1 hYint.2.1 ξ).2.1 h6
+      (residueFieldRepresentative B S hS Y.obj hYint.2.1 ξ).property.1 h6
   exact ⟨inferInstance, connectedPullback_fieldMorphism_of_isProper_of_isIso_fSharp f hf hfs⟩
 
 end AlgebraicGeometry.Space

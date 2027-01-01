@@ -79,12 +79,12 @@ theorem universallyPure_of_flat_geometricallyIntegral {X S : Scheme.{u}} (f : X 
       isFiniteType := structureSheaf_isFiniteType X
       isQuasicoherent := Stacks.AlgebraicGeometry.AffineQcohPushforward.isQuasicoherent_unit X
       s := s }
-  show ∀ D : ImpurityDiagram P, ¬ IsImpurity P D
+  change ∀ D : ImpurityDiagram P, ¬ IsImpurity P D
   rintro D ⟨hAss, hDisjoint⟩
   obtain ⟨s', x', hx', hxi⟩ :=
     (Stacks.Divisors.mem_relativeAssassin D.toT (D.pulledBack P) D.xi).mp hAss
   have hb (t : D.T) (z : D.toT.fiber t) : D.toT.base (D.toT.fiberι t z) = t :=
-    (D.toT.fiberHomeo t z).2
+    (D.toT.fiberHomeo t z).property
   obtain rfl : s' = D.t' := ((hb s' x').symm.trans (congrArg D.toT.base hxi)).trans D.xi_liesOver
   have _ : Flat D.toT := Flat.isStableUnderBaseChange.of_isPullback D.isPullback inferInstance
   have _ : GeometricallyIntegral D.toT :=

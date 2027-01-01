@@ -97,7 +97,7 @@ In the body of [Stacks Project, Tag 0D3X] this is `Spec(R₁) ⊆ Spec(Rₙ)`, c
 `Iₙ = Ker(Rₙ → R₁)`. -/
 abbrev squareZeroSubspace {T T' : BigFppfOver B S hS} (i : T ⟶ T')
     (hi : IsSquareZeroClosedImmersion B S hS i) :
-    ClosedSubspaces B S hS ((schemeSpaceFunctor B S hS).obj T').1 :=
+    ClosedSubspaces B S hS ((schemeSpaceFunctor B S hS).obj T').obj :=
   ⟨Subfunctor.range (yoneda.map i), isClosedSubspace_range_yoneda_map B S hS i hi.1⟩
 
 /-- **A square-zero closed immersion of the site is a first order thickening of algebraic
@@ -107,7 +107,7 @@ read at `AlgebraicGeometry.Space.squareZeroSubspace`. -/
 theorem isFirstOrderThickening_squareZeroSubspace {T T' : BigFppfOver B S hS} (i : T ⟶ T')
     (hi : IsSquareZeroClosedImmersion B S hS i) :
     IsFirstOrderThickening B S hS ((schemeSpaceFunctor B S hS).obj T')
-      (squareZeroSubspace B S hS i hi).1 :=
+      (squareZeroSubspace B S hS i hi).val :=
   isFirstOrderThickening_range_yoneda_map B S hS i hi
 
 /-- **The inverse image of a square-zero base extension is a first order thickening.**  Let
@@ -125,8 +125,8 @@ theorem isFirstOrderThickening_preimage_squareZeroSubspace {T T' : BigFppfOver B
     (i : T ⟶ T') (hi : IsSquareZeroClosedImmersion B S hS i)
     {X' : AlgebraicSpaces B S hS} (g : X' ⟶ (schemeSpaceFunctor B S hS).obj T') :
     IsFirstOrderThickening B S hS X'
-      (preimageSubspace B S hS g (squareZeroSubspace B S hS i hi)).1 :=
-  isFirstOrderThickening_preimage B S hS (squareZeroSubspace B S hS i hi).1 g
+      (preimageSubspace B S hS g (squareZeroSubspace B S hS i hi)).val :=
+  isFirstOrderThickening_preimage B S hS (squareZeroSubspace B S hS i hi).val g
     (isFirstOrderThickening_squareZeroSubspace B S hS i hi)
 
 /-- **The conormal comparison of the morphism of first order thickenings of

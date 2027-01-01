@@ -94,7 +94,7 @@ namespace AlgebraicGeometry.Space.RelativeProjSituation
 variable (s : RelativeProjSituation.{u, u})
     {Z : (BigFppfOver s.site s.base s.containsBase)ᵒᵖ ⥤ Type u} {i : Z ⟶ s.relativeProjFunctor}
     (hi : IsClosedImmersion s.site s.base s.containsBase i)
-    (T : BigFppfOver s.site s.base s.containsBase) (f : yoneda.obj T ⟶ s.space.1)
+    (T : BigFppfOver s.site s.base s.containsBase) (f : yoneda.obj T ⟶ s.space.obj)
 
 /-- **The base change of a closed subspace of `P` to the fibre `T ×_X P = Proj_T(f^*𝒜)`**, as an
 object of the site: the closed immersion `i` is representable, and this is the object
@@ -214,7 +214,7 @@ arbitrary situation `t`: the pullback to the represented space `T` preserves fin
 Zariski reading of a quasi-coherent module of finite type on a represented space is of finite
 type. -/
 theorem isFiniteType_pointAlgebra_piece_of (t : RelativeProjSituation.{u, u})
-    (T : BigFppfOver t.site t.base t.containsBase) (f : yoneda.obj T ⟶ t.space.1)
+    (T : BigFppfOver t.site t.base t.containsBase) (f : yoneda.obj T ⟶ t.space.obj)
     (hA : ∀ n : ℤ, SheafOfModules.IsFiniteTypeOnSite (t.algebra.piece n)) (n : ℤ) :
     SheafOfModules.IsFiniteType.{u, u, u} ((t.pointAlgebra T f).piece n) :=
   isFiniteType_zariskiReading_piece T _
@@ -222,8 +222,6 @@ theorem isFiniteType_pointAlgebra_piece_of (t : RelativeProjSituation.{u, u})
       (pointHom f) _ (t.isQuasicoherent n))
     (isFiniteTypeOnSite_modulePullback t.site t.base t.containsBase (pointHom f) _ (hA n))
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck in
 /-- **Hypothesis (5) of Stacks 085N passes to the restriction `f^*𝒜` at a scheme point.**  If
 every homogeneous piece of `𝒜` is of finite type, so is every homogeneous piece of the graded
 algebra `f^*𝒜` on the scheme of `T`. -/
@@ -231,8 +229,10 @@ theorem isFiniteType_pointAlgebra_piece
     (hA : ∀ n : ℤ, SheafOfModules.IsFiniteType (s.algebra.piece n)) (n : ℤ) :
     SheafOfModules.IsFiniteType.{u, u, u} ((s.shrink.pointAlgebra T f).piece n) := by
   refine isFiniteType_pointAlgebra_piece_of s.shrink T f (fun m => ?_) n
-  exact Stacks.SheafOfModules.isFiniteTypeOnSite_of_isFiniteType _
-    (Stacks.SheafOfModules.isFiniteType_of_epi (s.smallAlgebraPieceIso m).symm.hom (hA m))
+  refine Stacks.SheafOfModules.isFiniteTypeOnSite_of_isFiniteType _ ?_
+  obtain ⟨σ, hσ⟩ := (hA m).exists_localGeneratorsData
+  exact ⟨Stacks.FiniteLocallyFree.localGeneratorsDataOfIsIso (s.smallAlgebraPieceIso m).inv σ,
+    inferInstance⟩
 
 variable {T f} in
 /-- **The case of schemes, Stacks 0803, on the fibre of the constructed relative Proj over an
@@ -286,7 +286,7 @@ attribute [local instance] pointTopology in
 set `U` of points of `X` which misses the image of `Z` misses the image of the closed subscheme
 `Z_T ⊆ Proj_T(f^*𝒜)` in `T`. -/
 theorem inter_range_fibreClosedImmersion_eq_empty
-    {U : Set (points s.site s.base s.containsBase s.space.1)}
+    {U : Set (points s.site s.base s.containsBase s.space.obj)}
     (hZU : Disjoint U (Set.range fun z ↦
       pointsMap s.site s.base s.containsBase s.relativeProjFunctor s.relativeProjπ
         (pointsMap s.site s.base s.containsBase Z i z)))
@@ -307,7 +307,7 @@ theorem inter_range_fibreClosedImmersion_eq_empty
         z) = pointsMap s.site s.base s.containsBase _ (yoneda.map g) p := by
     apply (schemePointsHomeomorph s.site s.base s.containsBase T).injective
     rw [Homeomorph.apply_symm_apply]
-    show _ = pointsToScheme s.site s.base s.containsBase T _
+    change _ = pointsToScheme s.site s.base s.containsBase T _
     rw [pointsToScheme_pointsMap, hz, s.fibreClosedImmersion_comp_toBase]
   have hsq : yoneda.map g ≫ f = s.fibreClosedSubspaceToSpace hi T f ≫ i ≫ s.relativeProjπ := by
     rw [Functor.map_comp, Category.assoc, ← (s.relativeProjPoints.isPullback T f).w,
@@ -325,7 +325,7 @@ theorem exists_isCompact_opens_image_cover
       (@_root_.AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme s.site s.base s.containsBase)).presheaf f)
     (hsurj : Function.Surjective (pointsMap s.site s.base s.containsBase (yoneda.obj T) f))
-    {U : Set (points s.site s.base s.containsBase s.space.1)} (hU : IsOpen U)
+    {U : Set (points s.site s.base s.containsBase s.space.obj)} (hU : IsOpen U)
     (hUc : IsCompact U) :
     ∃ V : ((BigFppfOver.toScheme s.site s.base s.containsBase).obj T).Opens,
       IsCompact (V : Set ((BigFppfOver.toScheme s.site s.base s.containsBase).obj T)) ∧
@@ -342,8 +342,8 @@ theorem exists_isCompact_opens_image_cover
   let W : ((BigFppfOver.toScheme s.site s.base s.containsBase).obj T).Opens :=
     ⟨φ ⁻¹' U, hU.preimage hφc⟩
   let ι := {O : ((BigFppfOver.toScheme s.site s.base s.containsBase).obj T).affineOpens //
-    O.1 ≤ W}
-  have hcover : U ⊆ ⋃ O : ι, φ '' (SetLike.coe O.1.1) := by
+    O.val ≤ W}
+  have hcover : U ⊆ ⋃ O : ι, φ '' (SetLike.coe O.val.val) := by
     intro x hx
     obtain ⟨p, rfl⟩ := hsurj x
     set t := schemePointsHomeomorph s.site s.base s.containsBase T p
@@ -351,30 +351,30 @@ theorem exists_isCompact_opens_image_cover
       rw [hφ]
       exact congrArg _ ((schemePointsHomeomorph s.site s.base s.containsBase T).symm_apply_apply p)
     have htW : t ∈ W := by
-      show φ t ∈ U
+      change φ t ∈ U
       rwa [hφt]
     obtain ⟨_, ⟨O, hO, rfl⟩, htO, hOW⟩ :=
       (((BigFppfOver.toScheme s.site s.base s.containsBase).obj
-        T).isBasis_affineOpens).exists_subset_of_mem_open htW W.2
+        T).isBasis_affineOpens).exists_subset_of_mem_open htW W.is_open'
     exact Set.mem_iUnion.2 ⟨⟨⟨O, hO⟩, hOW⟩, t, htO, hφt⟩
-  obtain ⟨F, hF⟩ := hUc.elim_finite_subcover (fun O : ι ↦ φ '' (SetLike.coe O.1.1))
-    (fun O ↦ hφo _ O.1.1.2) hcover
-  have hcoe : ((F.sup fun O : ι ↦ O.1.1 :
+  obtain ⟨F, hF⟩ := hUc.elim_finite_subcover (fun O : ι ↦ φ '' (SetLike.coe O.val.val))
+    (fun O ↦ hφo _ O.val.val.is_open') hcover
+  have hcoe : ((F.sup fun O : ι ↦ O.val.val :
       ((BigFppfOver.toScheme s.site s.base s.containsBase).obj T).Opens) : Set _) =
-      ⋃ O ∈ F, (SetLike.coe O.1.1) := by
+      ⋃ O ∈ F, (SetLike.coe O.val.val) := by
     rw [TopologicalSpace.Opens.coe_finset_sup, Finset.sup_eq_iSup]
     rfl
-  refine ⟨F.sup fun O : ι ↦ O.1.1, ?_, ?_, ?_⟩
+  refine ⟨F.sup fun O : ι ↦ O.val.val, ?_, ?_, ?_⟩
   · rw [hcoe]
-    exact F.isCompact_biUnion fun O _ ↦ O.1.2.isCompact
+    exact F.isCompact_biUnion fun O _ ↦ O.val.property.isCompact
   · intro t ht
-    have ht' : t ∈ ⋃ O ∈ F, (SetLike.coe O.1.1) := by rwa [← hcoe]
+    have ht' : t ∈ ⋃ O ∈ F, (SetLike.coe O.val.val) := by rwa [← hcoe]
     obtain ⟨O, -, htO⟩ := Set.mem_iUnion₂.1 ht'
-    exact O.2 htO
+    exact O.property htO
   · intro x hx
     obtain ⟨O, hOF, y, hy, rfl⟩ := Set.mem_iUnion₂.1 (hF hx)
     refine ⟨y, ?_, rfl⟩
-    have : y ∈ ⋃ O ∈ F, (SetLike.coe O.1.1) := Set.mem_iUnion₂.2 ⟨O, hOF, hy⟩
+    have : y ∈ ⋃ O ∈ F, (SetLike.coe O.val.val) := Set.mem_iUnion₂.2 ⟨O, hOF, hy⟩
     rwa [← hcoe] at this
 
 attribute [local instance] pointTopology in
@@ -394,7 +394,7 @@ theorem exists_chart_finiteType_presentation_supp
     (hsurj : Function.Surjective (pointsMap s.site s.base s.containsBase (yoneda.obj T) f))
     (hπ : IsQuasiCompact s.site s.base s.containsBase s.relativeProjπ)
     (hfp : IsFinitePresentation s.site s.base s.containsBase i)
-    {U : Set (points s.site s.base s.containsBase s.space.1)}
+    {U : Set (points s.site s.base s.containsBase s.space.obj)}
     (hZU : Disjoint U (Set.range fun z ↦
       pointsMap s.site s.base s.containsBase s.relativeProjFunctor s.relativeProjπ
         (pointsMap s.site s.base s.containsBase Z i z)))

@@ -77,6 +77,7 @@ are reducibly `X`, `e.I` and `cokernel e.ι` in every statement below. -/
 noncomputable abbrev sc : ShortComplex A :=
   ShortComplex.mk e.ι (cokernel.π e.ι) (cokernel.condition e.ι)
 
+/-- The sequence `X → I → I/X` of an effacement is short exact. -/
 lemma sc_shortExact : e.sc.ShortExact :=
   ShortComplex.ShortExact.mk' (ShortComplex.exact_of_g_is_cokernel _ (cokernelIsCokernel e.ι))
     e.mono inferInstance
@@ -100,6 +101,8 @@ lemma map_π_comp_δ (H : DeltaFunctor A B) :
 
 variable {G : DeltaFunctor A B} (η : F.functor n ⟶ G.functor n)
 
+/-- `Fⁿ(I) → Fⁿ(I/X) → Gⁿ(I/X) → Gⁿ⁺¹(X)` composes to zero, for the short exact sequence of an
+effacement and any `η : Fⁿ ⟶ Gⁿ`. -/
 lemma map_g_comp_app_comp_δ :
     (F.functor n).map (cokernel.π e.ι) ≫ η.app (cokernel e.ι) ≫ G.δ e.sc_shortExact n = 0 := by
   rw [η.naturality_assoc, e.map_π_comp_δ G, comp_zero]
@@ -113,7 +116,7 @@ noncomputable def scHom (f : X ⟶ Y) (t : e.I ⟶ e'.I) (w : e.ι ≫ t = f ≫
     e.sc ⟶ e'.sc where
   τ₁ := f
   τ₂ := t
-  τ₃ := cokernel.map e.ι e'.ι f t w
+  τ₃ := cokernel.map e.ι e'.ι f t w.symm
   comm₁₂ := w.symm
   comm₂₃ := (cokernel.π_desc _ _ _).symm
 
@@ -125,13 +128,13 @@ variable [Balanced B]
 the descent of `η_{I/X} ≫ δ_G` along the cokernel `δ_F : Fⁿ(I/X) ⟶ Fⁿ⁺¹(X)`. -/
 noncomputable def lift : (F.functor (n + 1)).obj X ⟶ (G.functor (n + 1)).obj X :=
   (CokernelCofork.IsColimit.desc' e.δIsCokernel (η.app (cokernel e.ι) ≫ G.δ e.sc_shortExact n)
-    (e.map_g_comp_app_comp_δ η)).1
+    (e.map_g_comp_app_comp_δ η)).val
 
 /-- The characterising property of `lift`: `δ_F ≫ lift η = η ≫ δ_G`. -/
 @[reassoc (attr := simp)]
 lemma δ_comp_lift :
     F.δ e.sc_shortExact n ≫ e.lift η = η.app (cokernel e.ι) ≫ G.δ e.sc_shortExact n :=
-  (CokernelCofork.IsColimit.desc' e.δIsCokernel _ (e.map_g_comp_app_comp_δ η)).2
+  (CokernelCofork.IsColimit.desc' e.δIsCokernel _ (e.map_g_comp_app_comp_δ η)).property
 
 /-- `lift` is determined by its characterising property. -/
 lemma lift_unique (k : (F.functor (n + 1)).obj X ⟶ (G.functor (n + 1)).obj X)
@@ -174,11 +177,16 @@ noncomputable abbrev ofBiprod : F.Effacement X n where
     rw [biprod.lift_eq, Functor.map_add, Functor.map_comp, Functor.map_comp, Functor.map_comp,
       e.map_ι, e'.map_ι, zero_comp, comp_zero, zero_comp, add_zero]
 
+/-- The monomorphism of `e.ofBiprod e' f` is `biprod.lift e.ι (f ≫ e'.ι)`. -/
 lemma ofBiprod_ι : (e.ofBiprod e' f).ι = biprod.lift e.ι (f ≫ e'.ι) := rfl
 
+/-- `biprod.fst : e.I ⊞ e'.I ⟶ e.I` is compatible with the monomorphisms of `e.ofBiprod e' f`
+and `e`, over `𝟙 X`. -/
 lemma ofBiprod_ι_comp_fst : (e.ofBiprod e' f).ι ≫ biprod.fst = 𝟙 X ≫ e.ι := by
   rw [ofBiprod_ι, biprod.lift_fst, id_comp]
 
+/-- `biprod.snd : e.I ⊞ e'.I ⟶ e'.I` is compatible with the monomorphisms of `e.ofBiprod e' f`
+and `e'`, over `f`. -/
 lemma ofBiprod_ι_comp_snd : (e.ofBiprod e' f).ι ≫ biprod.snd = f ≫ e'.ι := by
   rw [ofBiprod_ι, biprod.lift_snd]
 
@@ -214,8 +222,10 @@ noncomputable abbrev ofPushout : F.Effacement S.X₁ n where
     infer_instance
   map_ι := by rw [Functor.map_comp, e.map_ι, zero_comp]
 
+/-- The monomorphism of `e.ofPushout hS` is `e.ι ≫ pushout.inr S.f e.ι`. -/
 lemma ofPushout_ι : (e.ofPushout hS).ι = e.ι ≫ pushout.inr S.f e.ι := rfl
 
+/-- The monomorphism of `e.ofPushout hS` is also `S.f ≫ pushout.inl S.f e.ι`. -/
 lemma ofPushout_ι_eq : (e.ofPushout hS).ι = S.f ≫ pushout.inl S.f e.ι := by
   rw [ofPushout_ι, pushout.condition]
 
@@ -230,11 +240,11 @@ noncomputable def pushoutHom : S ⟶ (e.ofPushout hS).sc where
   τ₁ := 𝟙 _
   τ₂ := pushout.inl S.f e.ι
   τ₃ := (CokernelCofork.IsColimit.desc' hS.gIsCokernel
-    (pushout.inl S.f e.ι ≫ cokernel.π (e.ofPushout hS).ι) (e.f_comp_inl_comp_π hS)).1
+    (pushout.inl S.f e.ι ≫ cokernel.π (e.ofPushout hS).ι) (e.f_comp_inl_comp_π hS)).val
   comm₁₂ := by
     rw [id_comp]
     exact e.ofPushout_ι_eq hS
-  comm₂₃ := (CokernelCofork.IsColimit.desc' hS.gIsCokernel _ (e.f_comp_inl_comp_π hS)).2.symm
+  comm₂₃ := (CokernelCofork.IsColimit.desc' hS.gIsCokernel _ (e.f_comp_inl_comp_π hS)).property.symm
 
 variable [Balanced B]
 
@@ -278,6 +288,7 @@ noncomputable def liftNatTrans {n : ℕ} (η : F.functor n ⟶ G.functor n) :
   app X := (effacement F X n).lift η
   naturality _ _ f := (Effacement.lift_naturality _ η _ f).symm
 
+/-- The component of `liftNatTrans η` at `X` is the lift of `η` along any effacement of `X`. -/
 lemma liftNatTrans_app {n : ℕ} (η : F.functor n ⟶ G.functor n) {X : A} (e : F.Effacement X n) :
     (liftNatTrans η).app X = e.lift η :=
   Effacement.lift_eq η _ e
@@ -293,8 +304,10 @@ noncomputable def liftFamily (t : F.functor 0 ⟶ G.functor 0) : ∀ n, F.functo
   | 0 => t
   | n + 1 => liftNatTrans (liftFamily t n)
 
+/-- In degree zero, `liftFamily t` is `t`. -/
 lemma liftFamily_zero (t : F.functor 0 ⟶ G.functor 0) : liftFamily t 0 = t := rfl
 
+/-- In degree `n + 1`, `liftFamily t` is the extension of its degree-`n` component. -/
 lemma liftFamily_succ (t : F.functor 0 ⟶ G.functor 0) (n : ℕ) :
     liftFamily t (n + 1) = liftNatTrans (liftFamily t n) := rfl
 
@@ -303,6 +316,7 @@ noncomputable def liftHom (t : F.functor 0 ⟶ G.functor 0) : F ⟶ G where
   app := liftFamily t
   comm hS n := by rw [liftFamily_succ, δ_comp_liftNatTrans]
 
+/-- The degree-zero component of `liftHom t` is `t`. -/
 @[simp]
 lemma liftHom_app_zero (t : F.functor 0 ⟶ G.functor 0) : (liftHom t).app 0 = t := rfl
 
@@ -368,10 +382,12 @@ noncomputable def isoOfIso (e : F.functor 0 ≅ G.functor 0) : F ≅ G where
   hom_inv_id := hom_ext_zero F (by simp)
   inv_hom_id := hom_ext_zero G (by simp)
 
+/-- The degree-zero component of `(isoOfIso e).hom` is `e.hom`. -/
 @[simp]
 lemma isoOfIso_hom_app_zero (e : F.functor 0 ≅ G.functor 0) : (isoOfIso e).hom.app 0 = e.hom :=
   lift_app_zero F e.hom
 
+/-- The degree-zero component of `(isoOfIso e).inv` is `e.inv`. -/
 @[simp]
 lemma isoOfIso_inv_app_zero (e : F.functor 0 ≅ G.functor 0) : (isoOfIso e).inv.app 0 = e.inv :=
   lift_app_zero G e.inv

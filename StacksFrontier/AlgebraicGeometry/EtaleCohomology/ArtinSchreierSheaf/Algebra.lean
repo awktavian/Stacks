@@ -131,7 +131,7 @@ public theorem exists_algebraMap_eq_of_pow_card_eq {L : Type*} [Field L] [Algebr
   push Not at hd
   have hq : 1 < Fintype.card k := Fintype.one_lt_card
   set P : L[X] := X ^ Fintype.card k - X
-  have hdeg : P.natDegree = Fintype.card k := FiniteField.X_pow_card_sub_X_natDegree_eq L hq
+  have hdeg : P.natDegree = Fintype.card k := natDegree_X_pow_sub_X hq
   have hP0 : P ≠ 0 := by
     intro h0
     rw [h0, natDegree_zero] at hdeg

@@ -67,7 +67,7 @@ theorem exists_directed_isFinite_isFinitePresentation_locallySurjective_of_isFin
         (SmallEtale.topology B S hS Y.obj) (D.map (homOfLE h)).hom.right.hom := by
   have := isFiniteTypeOnSite_underlyingModule_of_isFinite B S hS A.obj A.property hA
   obtain ⟨G, hGfp, p, hp⟩ := exists_epi_of_isFinitePresentationOnSite_of_isFiniteType B S hS
-    B.contains_terminal Y.2 hqc hqs (AlgebraSheaf.underlyingModule A.obj) A.property
+    B.contains_terminal Y.property hqc hqs (AlgebraSheaf.underlyingModule A.obj) A.property
   exact exists_directed_isFinite_isFinitePresentation_locallySurjective_of_epi B S hS Y A hqc hqs
     hA G (SheafOfModules.isQuasicoherentOnSite_of_isFinitePresentationOnSite G) hGfp p hp
 

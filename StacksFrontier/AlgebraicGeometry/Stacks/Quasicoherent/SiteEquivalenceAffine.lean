@@ -207,11 +207,11 @@ public theorem isSheafFppfOfQuasicoherentOnSite_siteKind (τ : SiteKind) :
     Φf.objObjPreimageIso _
   have nat : (inclusion B S hS p).op ⋙ Z.obj ≅ (inclusion B S hS p).op ⋙ M.val.presheaf :=
     (sheafToPresheaf _ _).mapIso eZ
-  have e : (⟨Z.obj, Z.cond.of_le (BigFppfOver.associatedTopology_le_fppf B S hS p τ)⟩ :
+  have e : (⟨Z.obj, Z.property.of_le (BigFppfOver.associatedTopology_le_fppf B S hS p τ)⟩ :
       Sheaf (BigFppfOver.associatedTopology B S hS p τ) AddCommGrpCat.{u}) ≅
       ⟨M.val.presheaf, M.isSheaf⟩ :=
     Φt.preimageIso ((sheafToPresheaf _ _).preimageIso nat)
-  exact (Presheaf.isSheaf_of_iso_iff ((sheafToPresheaf _ _).mapIso e)).mp Z.cond
+  exact (Presheaf.isSheaf_of_iso_iff ((sheafToPresheaf _ _).mapIso e)).mp Z.property
 
 /-- **The second input of Stacks 0EM8, at every one of the five topologies and with no
 hypothesis.**  A sheaf of modules on the inherited fppf site of a category fibred in groupoids
@@ -275,8 +275,10 @@ discharged by `AlgebraicGeometry.FibredSite.isSheafFppfOfQuasicoherentOnSite_zar
 `AlgebraicGeometry.FibredSite.isSheafFppfOfQuasicoherentOnSite_etale`,
 `AlgebraicGeometry.FibredSite.quasicoherentOnSiteOfLeFppf_zariski` and
 `AlgebraicGeometry.FibredSite.quasicoherentOnSiteOfLeFppf_etale`. -/
-@[stacks 0EM8 "the three-way equivalence, for a category fibred in groupoids over the big fppf \
-category of schemes over S and a presheaf of modules on it"]
+@[stacks 0EM8 "the three-way equivalence of the conditions at the Zariski, étale and fppf \
+topologies (a sheaf for the inherited topology and quasi-coherent on that ringed site), for any \
+category fibred in groupoids over (Sch/S)_fppf and any presheaf of modules on it; the inputs are \
+proved by isSheafFppfOfQuasicoherentOnSite_siteKind and quasicoherentOnSiteOfLeFppf_siteKind"]
 public theorem tfae_isQuasicoherentClause'
     (𝓕 : PresheafOfModules.{u} (structureRingPresheaf B S hS p hp)) :
     [IsQuasicoherentClause B S hS p hp .zariski 𝓕,

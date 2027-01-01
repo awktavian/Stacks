@@ -119,7 +119,7 @@ algebraic spaces, as an `𝒪_X`-module on the small étale site of `X`.
 The direct image is the pushforward half of Stacks 03LU,
 `AlgebraicGeometry.Space.modulePushforward`, applied to the structure sheaf of `Z` read as a
 module over itself. -/
-def structureSheafPushforward (i : Z ⟶ X) : Modules.{u, u} B S hS X.1 X.2 :=
+def structureSheafPushforward (i : Z ⟶ X) : Modules.{u, u} B S hS X.obj X.property :=
   (modulePushforward B S hS i).obj (SheafOfModules.unit (structureRingSheaf B S hS Z))
 
 /-- The canonical map `𝒪_X ⟶ i_*𝒪_Z` of `𝒪_X`-modules along a morphism `i : Z ⟶ X` of algebraic
@@ -144,14 +144,14 @@ def pushforwardStructureProjection (i : Z ⟶ X) :
 /-- The canonical map `𝒪_X ⟶ i_*𝒪_Z` acts on sections as the structure map of `i`. -/
 @[simp]
 theorem pushforwardStructureProjection_val_app_apply (i : Z ⟶ X)
-    (U : (SmallEtale B S hS X.1)ᵒᵖ) (a : (structureRingSheaf B S hS X).obj.obj U) :
+    (U : (SmallEtale B S hS X.obj)ᵒᵖ) (a : (structureRingSheaf B S hS X).obj.obj U) :
     (pushforwardStructureProjection B S hS i).val.app U a =
       (structureSharp B S hS i).hom.app U a :=
   rfl
 
 /-- The canonical map `𝒪_X ⟶ i_*𝒪_Z` on sections, as a function, is the structure map of `i`. -/
 theorem pushforwardStructureProjection_val_app_hom_eq (i : Z ⟶ X)
-    (U : (SmallEtale B S hS X.1)ᵒᵖ) :
+    (U : (SmallEtale B S hS X.obj)ᵒᵖ) :
     ⇑(ConcreteCategory.hom ((pushforwardStructureProjection B S hS i).val.app U)) =
       ⇑(ConcreteCategory.hom ((structureSharp B S hS i).hom.app U)) :=
   rfl
@@ -176,7 +176,7 @@ structure map as its map on sections, so the two have the same image sieves. -/
 theorem epi_pushforwardStructureProjection (i : Z ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom) :
     Epi (pushforwardStructureProjection B S hS i) := by
-  have h : Presheaf.IsLocallySurjective (SmallEtale.topology B S hS X.1)
+  have h : Presheaf.IsLocallySurjective (SmallEtale.topology B S hS X.obj)
       (structureSharp B S hS i).hom :=
     isLocallySurjective_structureSharp B S hS i hi
   rw [Presheaf.isLocallySurjective_iff_whisker_forget] at h
@@ -189,20 +189,20 @@ theorem epi_pushforwardStructureProjection (i : Z ⟶ X)
 as the structure map `i♯`, and the sections of the kernel ideal sheaf are by definition the kernel
 of `i♯` on that chart. -/
 theorem exact_val_app_pushforwardStructureProjection (i : Z ⟶ X)
-    (U : (SmallEtale B S hS X.1)ᵒᵖ) :
+    (U : (SmallEtale B S hS X.obj)ᵒᵖ) :
     Function.Exact ((kernelIdealSheaf B S hS i).ι.val.app U)
       ((pushforwardStructureProjection B S hS i).val.app U) := by
   intro y
   refine ⟨fun hy => ⟨⟨y, hy⟩, rfl⟩, ?_⟩
   rintro ⟨x, rfl⟩
-  exact x.2
+  exact x.property
 
 /-- **The canonical map `𝒪_X ⟶ i_*𝒪_Z` of a closed immersion is surjective on the sections over
 an affine étale chart.**  This is the sections form, over the affine charts, of the surjectivity
 clause of Stacks 03MB. -/
 theorem surjective_pushforwardStructureProjection_val_app_of_isAffine (i : Z ⟶ X)
-    (hi : IsClosedImmersion B S hS i.hom) (U : SmallEtale B S hS X.1)
-    (hU : IsAffine ((BigFppfOver.toScheme B S hS).obj U.1.left)) :
+    (hi : IsClosedImmersion B S hS i.hom) (U : SmallEtale B S hS X.obj)
+    (hU : IsAffine ((BigFppfOver.toScheme B S hS).obj U.obj.left)) :
     Function.Surjective ((pushforwardStructureProjection B S hS i).val.app (op U)) := by
   rw [pushforwardStructureProjection_val_app_hom_eq]
   exact surjective_structureSharp_app_of_isAffine B S hS i hi U hU
@@ -251,17 +251,17 @@ This is the case of the structure sheaf along a closed immersion of the coherenc
 Stacks 07UH, and unlike the general case it needs no chart case of Stacks 03DW: see the module
 documentation. -/
 theorem isCoherent_structureSheafPushforward
-    (hX : HasEtaleLocalProperty B S hS X.1 (fun T : Scheme.{u} => IsLocallyNoetherian T))
+    (hX : HasEtaleLocalProperty B S hS X.obj (fun T : Scheme.{u} => IsLocallyNoetherian T))
     (i : Z ⟶ X) (hi : IsClosedImmersion B S hS i.hom) :
-    IsCoherent B S hS X.1 X.2 (structureSheafPushforward B S hS i) := by
-  have hfact : Fact (HasEtaleLocalProperty B S hS X.1
+    IsCoherent B S hS X.obj X.property (structureSheafPushforward B S hS i) := by
+  have hfact : Fact (HasEtaleLocalProperty B S hS X.obj
     (fun V : Scheme.{u} => IsLocallyNoetherian V)) := ⟨hX⟩
   have hepi : Epi (pushforwardStructureProjection B S hS i) :=
     epi_pushforwardStructureProjection B S hS i hi
-  exact @isCoherent_of_epi_of_isQuasicoherentOnSite B S hS X.1 X.2 hfact _ _
+  exact @isCoherent_of_epi_of_isQuasicoherentOnSite B S hS X.obj X.property hfact _ _
     (pushforwardStructureProjection B S hS i) hepi
     (isQuasicoherentOnSite_structureSheafPushforward B S hS i hi)
-    (isCoherent_structureSheaf B S hS X.1 X.2)
+    (isCoherent_structureSheaf B S hS X.obj X.property)
 
 end AlgebraicGeometry.Space
 

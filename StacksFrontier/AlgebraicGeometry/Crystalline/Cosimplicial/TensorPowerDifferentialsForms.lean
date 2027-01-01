@@ -28,6 +28,13 @@ universal differential of the second.
   `Crystalline.tensorPowerDerivation` to `Crystalline.CosimplicialDPAlgebra.differential`.
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+
 @[expose] public section
 
 open DividedPowers
@@ -89,7 +96,7 @@ theorem tensorPowerDifferentialsFormsEquiv_tensorPowerDerivation (n : ℕ)
   have hFG : F = G := by
     refine adicCompletion_addMonoidHom_ext_of_of s.p fun b => ?_
     refine (congrArg (tensorPowerDifferentialsFormsEquiv s f hf n)
-      ((completedTensorPowerDifferential s f hf n).2.2 b)).trans ?_
+      ((completedTensorPowerDifferential s f hf n).2.property b)).trans ?_
     exact (PAdicCompletion.mapAddHom_of s.p E E
       (dividedPowerOneForm (s.A : Type u) E.dividedPowers) b).symm
   exact DFunLike.congr_fun hFG a

@@ -191,15 +191,15 @@ theorem associatedPointsClosureDimensionBound_unit_of_three_le_ringKrullDim (A :
     AssociatedPointsClosureDimensionBound A (Ideal.span {f}) (maximalIdeal A)
       (SheafOfModules.unit (complementZeroLocus A (maximalIdeal A) : Scheme).ringCatSheaf) := by
   rintro x hx hxI - z hxz haz
-  have hpass : IsAssociatedPrimeStacks A A x.1.asIdeal :=
+  have hpass : IsAssociatedPrimeStacks A A x.val.asIdeal :=
     Stacks.Divisors.isAssociatedPrimeStacks_of_mem_associatedPoints_complementZeroLocus
       A (maximalIdeal A) _ ((Scheme.Modules.isFiniteLocallyFree_iff _).2
         (Stacks.Algebraization.isFiniteLocallyFree_unit
           (complementZeroLocus A (maximalIdeal A) : Scheme))) hx
-  have hf : f ∉ x.1.asIdeal := fun h => hxI ((Ideal.span_singleton_le_iff_mem _).2 h)
-  have hbound : (3 : WithBot ℕ∞) ≤ ringKrullDim (A ⧸ x.1.asIdeal) :=
-    hdim x.1 (assoc_prime_mem_minimalPrimes_of_isReduced
-      ((Stacks.Depth.isAssociatedPrimeStacks_iff_mem_associatedPrimes x.1.asIdeal).1 hpass)) hf
+  have hf : f ∉ x.val.asIdeal := fun h => hxI ((Ideal.span_singleton_le_iff_mem _).2 h)
+  have hbound : (3 : WithBot ℕ∞) ≤ ringKrullDim (A ⧸ x.val.asIdeal) :=
+    hdim x.val (assoc_prime_mem_minimalPrimes_of_isReduced
+      ((Stacks.Depth.isAssociatedPrimeStacks_iff_mem_associatedPrimes x.val.asIdeal).1 hpass)) hf
   have hz : z = closedPoint A := by
     ext1
     exact ((maximalIdeal.isMaximal A).eq_of_le z.isPrime.ne_top haz).symm
@@ -207,7 +207,7 @@ theorem associatedPointsClosureDimensionBound_unit_of_three_le_ringKrullDim (A :
   have hcd : cohomologicalDimension A (Ideal.span {f})
       (Ideal.span {f}).fg_of_isNoetherianRing ≤ 1 :=
     Stacks.LocalCohomology.cohomologicalDimension_span_singleton_le_one A f
-  have hthree : ((3 : ℤ) : EInt) ≤ krullDimToEInt (ringKrullDim (A ⧸ x.1.asIdeal)) := by
+  have hthree : ((3 : ℤ) : EInt) ≤ krullDimToEInt (ringKrullDim (A ⧸ x.val.asIdeal)) := by
     refine le_trans (le_of_eq ?_) (krullDimToEInt_mono hbound)
     exact (krullDimToEInt_natCast 3).symm
   exact lt_of_lt_of_le (WithBotTop.coe_lt_coe.mpr (by omega))

@@ -57,17 +57,17 @@ it is surjective on points, hence its base changes are surjective. -/
 theorem exists_thickening_chart_pullback (T : BigFppfSite.{u}) (S : Scheme.{u})
     (hS : T.Contains S) {X X' : AlgebraicSpaces T S hS} (i : X ⟶ X') [Mono i.hom]
     (hi : IsThickening T S hS X' (Subfunctor.range i.hom))
-    (U : BigFppfOver T S hS) (q : yoneda.obj U ⟶ X'.1) :
-    ∃ (U₀ : BigFppfOver T S hS) (j : U₀ ⟶ U) (p : yoneda.obj U₀ ⟶ X.1),
+    (U : BigFppfOver T S hS) (q : yoneda.obj U ⟶ X'.obj) :
+    ∃ (U₀ : BigFppfOver T S hS) (j : U₀ ⟶ U) (p : yoneda.obj U₀ ⟶ X.obj),
       IsPullback p (yoneda.map j) i.hom q ∧
         Stacks.Thickenings.IsThickening ((BigFppfOver.toScheme T S hS).map j) := by
-  have hpoints : Function.Surjective (pointsMap T S hS X.1 i.hom) := by
+  have hpoints : Function.Surjective (pointsMap T S hS X.obj i.hom) := by
     intro x
     obtain ⟨y, hy⟩ := hi.2 x
     let t := Subfunctor.toRange i.hom
     have : IsIso t := inferInstance
     let z := pointsMap T S hS (Subfunctor.range i.hom).toFunctor (inv t) y
-    have hz : pointsMap T S hS X.1 t z = y := by
+    have hz : pointsMap T S hS X.obj t z = y := by
       have h := congrFun (pointsMap_comp T S hS
         (F := (Subfunctor.range i.hom).toFunctor) (inv t) t) y
       simp only [Function.comp_apply] at h
@@ -76,12 +76,12 @@ theorem exists_thickening_chart_pullback (T : BigFppfSite.{u}) (S : Scheme.{u})
       rfl
     refine ⟨z, ?_⟩
     calc
-      pointsMap T S hS X.1 i.hom z =
-          pointsMap T S hS X.1 (t ≫ (Subfunctor.range i.hom).ι) z :=
-        congrArg (fun k => pointsMap T S hS X.1 k z) (Subfunctor.toRange_ι i.hom).symm
+      pointsMap T S hS X.obj i.hom z =
+          pointsMap T S hS X.obj (t ≫ (Subfunctor.range i.hom).ι) z :=
+        congrArg (fun k => pointsMap T S hS X.obj k z) (Subfunctor.toRange_ι i.hom).symm
       _ = pointsMap T S hS (Subfunctor.range i.hom).toFunctor (Subfunctor.range i.hom).ι
-            (pointsMap T S hS X.1 t z) := by
-          have h := congrFun (pointsMap_comp T S hS (F := X.1) t
+            (pointsMap T S hS X.obj t z) := by
+          have h := congrFun (pointsMap_comp T S hS (F := X.obj) t
             (Subfunctor.range i.hom).ι) z
           simpa only [Function.comp_apply] using h
       _ = pointsMap T S hS (Subfunctor.range i.hom).toFunctor

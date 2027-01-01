@@ -41,6 +41,10 @@ structure sheaf.
 * [Stacks Project, Tag 0DN2](https://stacks.math.columbia.edu/tag/0DN2)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modules_enoughInjectives
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory Limits Stacks.Cohomology.SiteModules
@@ -48,8 +52,6 @@ open CategoryTheory Limits Stacks.Cohomology.SiteModules
 universe u w
 
 namespace AlgebraicGeometry.Space
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 section Instances
 
@@ -145,44 +147,45 @@ vanishing of cohomology.**  Let `0 → F₁ → F₂ → F₃ → 0` be a short 
 both for the cohomology of modules in the universe of the structure sheaf. Then
 `χ(X, F₂ ⊗ L^{⊗ n}) = χ(X, F₁ ⊗ L^{⊗ n}) + χ(X, F₃ ⊗ L^{⊗ n})` for every integral tuple `n`. -/
 theorem hasAdditiveTwistedEuler_of_shortExact_of_moduleFinite_of_exists_isZero {r : ℕ}
-    (f : X.1 ⟶ yoneda.obj (baseObject k B hk)) (hf : IsProper B (Spec (.of k)) hk f)
-    {Sc : ShortComplex (Modules.{u, u} B (Spec (.of k)) hk X.1 X.2)} (hSc : Sc.ShortExact)
-    (L : Fin r → Modules.{u, u} B (Spec (.of k)) hk X.1 X.2)
-    [∀ j, Stacks.SheafOfModules.IsInvertible (structurePresheaf B (Spec (.of k)) hk X.1)
+    (f : X.obj ⟶ yoneda.obj (baseObject k B hk)) (hf : IsProper B (Spec (.of k)) hk f)
+    {Sc : ShortComplex (Modules.{u, u} B (Spec (.of k)) hk X.obj X.property)} (hSc : Sc.ShortExact)
+    (L : Fin r → Modules.{u, u} B (Spec (.of k)) hk X.obj X.property)
+    [∀ j, Stacks.SheafOfModules.IsInvertible (structurePresheaf B (Spec (.of k)) hk X.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B (Spec (.of k)) hk X.1 X.2).O)).property (L j)]
-    [∀ n : Fin r → ℤ, IsCoherent B (Spec (.of k)) hk X.1 X.2
-      (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.1 X.2 Sc.X₁ L n)]
-    [∀ n : Fin r → ℤ, IsCoherent B (Spec (.of k)) hk X.1 X.2
-      (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.1 X.2 Sc.X₂ L n)]
-    [∀ n : Fin r → ℤ, IsCoherent B (Spec (.of k)) hk X.1 X.2
-      (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.1 X.2 Sc.X₃ L n)]
-    [hc₁ : IsCoherent B (Spec (.of k)) hk X.1 X.2 Sc.X₁]
-    [hc₃ : IsCoherent B (Spec (.of k)) hk X.1 X.2 Sc.X₃]
-    (hfin : ∀ (F : Modules.{u, u} B (Spec (.of k)) hk X.1 X.2)
-      [IsCoherent B (Spec (.of k)) hk X.1 X.2 F] (i : ℕ),
-      Module.Finite k ((ModuleCat.restrictScalars (baseRingHom k B hk X.1 X.2)).obj
+        (smallEtaleRingedSite B (Spec (.of k)) hk X.obj X.property).O)).property (L j)]
+    [∀ n : Fin r → ℤ, IsCoherent B (Spec (.of k)) hk X.obj X.property
+      (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.obj X.property Sc.X₁ L n)]
+    [∀ n : Fin r → ℤ, IsCoherent B (Spec (.of k)) hk X.obj X.property
+      (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.obj X.property Sc.X₂ L n)]
+    [∀ n : Fin r → ℤ, IsCoherent B (Spec (.of k)) hk X.obj X.property
+      (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.obj X.property Sc.X₃ L n)]
+    [hc₁ : IsCoherent B (Spec (.of k)) hk X.obj X.property Sc.X₁]
+    [hc₃ : IsCoherent B (Spec (.of k)) hk X.obj X.property Sc.X₃]
+    (hfin : ∀ (F : Modules.{u, u} B (Spec (.of k)) hk X.obj X.property)
+      [IsCoherent B (Spec (.of k)) hk X.obj X.property F] (i : ℕ),
+      Module.Finite k ((ModuleCat.restrictScalars (baseRingHom k B hk X.obj X.property)).obj
         (((globalSectionsFunctor.{u + 1, u, u, u}
           (Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B (Spec (.of k)) hk X.1 X.2).O)).rightDerived i).obj F)))
-    (hvan : ∃ N : ℕ, ∀ F : Modules.{u, u} B (Spec (.of k)) hk X.1 X.2,
+            (smallEtaleRingedSite B (Spec (.of k)) hk X.obj X.property).O)).rightDerived i).obj F)))
+    (hvan : ∃ N : ℕ, ∀ F : Modules.{u, u} B (Spec (.of k)) hk X.obj X.property,
       F.IsQuasicoherentOnSite → ∀ q, N ≤ q →
         IsZero (((globalSectionsFunctor.{u + 1, u, u, u}
           (Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B (Spec (.of k)) hk X.1 X.2).O)).rightDerived q).obj F)) :
+            (smallEtaleRingedSite B (Spec (.of k)) hk X.obj X.property).O)).rightDerived
+                q).obj F)) :
     HasAdditiveTwistedEuler.{u, w} k B hk X f hf Sc.X₁ Sc.X₂ Sc.X₃ L := by
   obtain ⟨N, hN⟩ := hvan
-  have : Fact (HasEtaleLocalProperty B (Spec (.of k)) hk X.1
+  have : Fact (HasEtaleLocalProperty B (Spec (.of k)) hk X.obj
       (fun V : Scheme.{u} => IsLocallyNoetherian V)) :=
-    ⟨hasEtaleLocalProperty_isLocallyNoetherian_of_isProper k B hk X.1 X.2 f hf⟩
-  have := fun n ↦ isCoherent_twistedModule B (Spec (.of k)) hk X.1 X.2 Sc.X₁ L n hc₁
-  have := fun n ↦ isCoherent_twistedModule B (Spec (.of k)) hk X.1 X.2 Sc.X₃ L n hc₃
+    ⟨hasEtaleLocalProperty_isLocallyNoetherian_of_isProper k B hk X.obj X.property f hf⟩
+  have := fun n ↦ isCoherent_twistedModule B (Spec (.of k)) hk X.obj X.property Sc.X₁ L n hc₁
+  have := fun n ↦ isCoherent_twistedModule B (Spec (.of k)) hk X.obj X.property Sc.X₃ L n hc₃
   refine hasAdditiveTwistedEuler_of_shortExact.{u, w} k B hk X f hf hSc L (fun _ ↦ N)
     (fun n i _ ↦ ?_) (fun n i _ ↦ ?_) (fun n i hi ↦ ?_) (fun n i hi ↦ ?_)
   iterate 2 exact (moduleFinite_cohomologyOverBase_uliftForPresentation_iff.{u, w}
-    k B hk X.1 X.2 _ i).2 (hfin _ i)
+    k B hk X.obj X.property _ i).2 (hfin _ i)
   iterate 2 exact (isZero_cohomologyOverBase_uliftForPresentation_iff.{u, w}
-    k B hk X.1 X.2 _ i).2 (hN _ inferInstance i hi)
+    k B hk X.obj X.property _ i).2 (hN _ inferInstance i hi)
 
 end Euler
 

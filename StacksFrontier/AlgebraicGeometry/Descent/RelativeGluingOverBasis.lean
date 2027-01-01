@@ -91,8 +91,8 @@ variable {S : Scheme.{u}}
 /-- The open cover of `S` by the members of a basis `B` of its topology, indexed by `B` itself. -/
 def basisCover (B : Set S.Opens) (hB : Opens.IsBasis B) : S.OpenCover where
   I₀ := B
-  X U := U.1
-  f U := U.1.ι
+  X U := U.val
+  f U := U.val.ι
   mem₀ := by
     rw [Scheme.presieve₀_mem_precoverage_iff]
     refine ⟨fun x ↦ ?_, inferInstance⟩
@@ -107,7 +107,7 @@ lemma basisCover_I₀ (B : Set S.Opens) (hB : Opens.IsBasis B) :
 /-- The morphism of `basisCover B hB` indexed by `U ∈ B` is the open immersion `U ⟶ S`. -/
 @[simp]
 lemma basisCover_f (B : Set S.Opens) (hB : Opens.IsBasis B) (U : B) :
-    (basisCover B hB).f U = U.1.ι := rfl
+    (basisCover B hB).f U = U.val.ι := rfl
 
 /-- The index type of `basisCover B hB` is ordered by inclusion of opens. -/
 instance (B : Set S.Opens) (hB : Opens.IsBasis B) : Preorder (basisCover B hB).I₀ :=
@@ -136,15 +136,15 @@ structure BasisGluingData (S : Scheme.{u}) (B : Set S.Opens) where
   /-- The scheme living over the member `U` of the basis. -/
   obj : B → Scheme.{u}
   /-- The structure morphism of `obj U`, as a morphism to `U`. -/
-  proj (U : B) : obj U ⟶ (U.1 : Scheme.{u})
+  proj (U : B) : obj U ⟶ (U.val : Scheme.{u})
   /-- The restriction morphism `ρ^U_V` attached to an inclusion `V ⊆ U` of members of `B`. -/
-  res {V U : B} (h : V.1 ≤ U.1) : obj V ⟶ obj U
+  res {V U : B} (h : V.val ≤ U.val) : obj V ⟶ obj U
   /-- The restriction morphism identifies `obj V` with the part of `obj U` lying over `V`. -/
-  isPullback_res {V U : B} (h : V.1 ≤ U.1) :
+  isPullback_res {V U : B} (h : V.val ≤ U.val) :
     IsPullback (res h) (proj V) (proj U) (S.homOfLE h)
   /-- The cocycle condition: restricting from `U` to `V` and then to `W` is restricting from `U`
   to `W`. -/
-  res_trans {W V U : B} (hWV : W.1 ≤ V.1) (hVU : V.1 ≤ U.1) :
+  res_trans {W V U : B} (hWV : W.val ≤ V.val) (hVU : V.val ≤ U.val) :
     res (hWV.trans hVU) = res hWV ≫ res hVU
 
 namespace BasisGluingData
@@ -156,9 +156,9 @@ identity.
 
 This is not part of the datum: the Cartesian square for `U ⊆ U` makes `res` a split epimorphism
 and the cocycle condition makes it idempotent, which forces it to be the identity. -/
-lemma res_self (U : B) (h : U.1 ≤ U.1) : D.res h = 𝟙 _ := by
-  have hpb : IsPullback (D.res h) (D.proj U) (D.proj U) (𝟙 (U.1 : Scheme.{u})) :=
-    S.homOfLE_rfl U.1 ▸ D.isPullback_res h
+lemma res_self (U : B) (h : U.val ≤ U.val) : D.res h = 𝟙 _ := by
+  have hpb : IsPullback (D.res h) (D.proj U) (D.proj U) (𝟙 (U.val : Scheme.{u})) :=
+    S.homOfLE_rfl U.val ▸ D.isPullback_res h
   have hl : hpb.lift (𝟙 _) (D.proj U) (by simp) ≫ D.res h = 𝟙 _ := hpb.lift_fst _ _ _
   calc D.res h = (hpb.lift (𝟙 _) (D.proj U) (by simp) ≫ D.res h) ≫ D.res h := by
         rw [hl, Category.id_comp]
@@ -167,7 +167,7 @@ lemma res_self (U : B) (h : U.1 ≤ U.1) : D.res h = 𝟙 _ := by
     _ = 𝟙 _ := hl
 
 /-- Each restriction morphism of a gluing datum is an open immersion. -/
-instance isOpenImmersion_res {V U : B} (h : V.1 ≤ U.1) : IsOpenImmersion (D.res h) :=
+instance isOpenImmersion_res {V U : B} (h : V.val ≤ U.val) : IsOpenImmersion (D.res h) :=
   MorphismProperty.of_isPullback (D.isPullback_res h).flip inferInstance
 
 /-- The diagram of the pieces of a gluing datum, indexed by the basis ordered by inclusion. -/
@@ -199,11 +199,11 @@ def chart (hB : Opens.IsBasis B) (U : B) : D.obj U ⟶ D.glued hB :=
 /-- The chart `D.obj U ⟶ D.glued hB` identifies `D.obj U`, with its structure morphism to `U`, with
 the fibre product of the glued scheme and `U` over `S`. -/
 lemma isPullback_proj_chart (hB : Opens.IsBasis B) (U : B) :
-    IsPullback (D.proj U) (D.chart hB U) U.1.ι (D.toBase hB) :=
+    IsPullback (D.proj U) (D.chart hB U) U.val.ι (D.toBase hB) :=
   (D.relativeGluingData hB).isPullback_natTrans_ι_toBase U
 
 /-- The charts of the glued scheme are compatible with the restriction morphisms. -/
-lemma res_comp_chart (hB : Opens.IsBasis B) {V U : B} (h : V.1 ≤ U.1) :
+lemma res_comp_chart (hB : Opens.IsBasis B) {V U : B} (h : V.val ≤ U.val) :
     D.res h ≫ D.chart hB U = D.chart hB V :=
   colimit.w (D.relativeGluingData hB).functor (homOfLE h)
 
@@ -220,9 +220,9 @@ structure Gluing where
   /-- The chart attached to a member of the basis. -/
   chart (U : B) : D.obj U ⟶ base
   /-- The chart identifies `D.obj U` with the part of the solution lying over `U`. -/
-  isPullback_chart (U : B) : IsPullback (D.proj U) (chart U) U.1.ι toBase
+  isPullback_chart (U : B) : IsPullback (D.proj U) (chart U) U.val.ι toBase
   /-- The charts are compatible with the restriction morphisms. -/
-  res_comp_chart {V U : B} (h : V.1 ≤ U.1) : D.res h ≫ chart U = chart V
+  res_comp_chart {V U : B} (h : V.val ≤ U.val) : D.res h ≫ chart U = chart V
 
 /-- The solution of the gluing problem produced by gluing. -/
 def gluing (hB : Opens.IsBasis B) : D.Gluing where
@@ -241,12 +241,12 @@ instance isOpenImmersion_chart (U : B) : IsOpenImmersion (G.chart U) :=
   MorphismProperty.of_isPullback (G.isPullback_chart U) inferInstance
 
 /-- A point in the image of the chart attached to `U` lies over `U`. -/
-lemma toBase_chart_apply (U : B) (y : D.obj U) : G.toBase ((G.chart U) y) ∈ U.1 := by
-  have h : (G.chart U ≫ G.toBase) y = (D.proj U ≫ U.1.ι) y := by
+lemma toBase_chart_apply (U : B) (y : D.obj U) : G.toBase ((G.chart U) y) ∈ U.val := by
+  have h : (G.chart U ≫ G.toBase) y = (D.proj U ≫ U.val.ι) y := by
     rw [← (G.isPullback_chart U).w]
   rw [Scheme.Hom.comp_apply] at h
   rw [h]
-  exact (D.proj U y).2
+  exact (D.proj U y).property
 
 /-- The open cover of a solution by its charts. -/
 def cover (hB : Opens.IsBasis B) : G.base.OpenCover where
@@ -270,13 +270,13 @@ corresponding members of the basis, which is covered by the members of the basis
 that intersection. -/
 lemma exists_lift_res_eq (hB : Opens.IsBasis B) (i j : B)
     (x : (pullback (G.chart i) (G.chart j)).carrier) :
-    ∃ (W : B) (h₁ : W.1 ≤ i.1) (h₂ : W.1 ≤ j.1) (y : D.obj W),
+    ∃ (W : B) (h₁ : W.val ≤ i.val) (h₂ : W.val ≤ j.val) (y : D.obj W),
       pullback.lift (D.res h₁) (D.res h₂)
         (by rw [G.res_comp_chart, G.res_comp_chart]) y = x := by
   have hcond : G.chart i (pullback.fst (G.chart i) (G.chart j) x)
       = G.chart j (pullback.snd (G.chart i) (G.chart j) x) := by
     rw [← Scheme.Hom.comp_apply, ← Scheme.Hom.comp_apply, pullback.condition]
-  have hmeet : G.toBase (G.chart i (pullback.fst (G.chart i) (G.chart j) x)) ∈ i.1 ⊓ j.1 := by
+  have hmeet : G.toBase (G.chart i (pullback.fst (G.chart i) (G.chart j) x)) ∈ i.val ⊓ j.val := by
     refine ⟨G.toBase_chart_apply i _, ?_⟩
     rw [hcond]
     exact G.toBase_chart_apply j _
@@ -358,8 +358,8 @@ with the part of `X` over `U`, compatibly with the restriction morphisms. -/
 part of it lying over the corresponding member of the basis"]
 theorem exists_isPullback_res_comp (hB : Opens.IsBasis B) (D : BasisGluingData S B) :
     ∃ (X : Scheme.{u}) (f : X ⟶ S) (i : ∀ U : B, D.obj U ⟶ X),
-      (∀ U : B, IsPullback (D.proj U) (i U) U.1.ι f) ∧
-        ∀ {V U : B} (h : V.1 ≤ U.1), D.res h ≫ i U = i V :=
+      (∀ U : B, IsPullback (D.proj U) (i U) U.val.ι f) ∧
+        ∀ {V U : B} (h : V.val ≤ U.val), D.res h ≫ i U = i V :=
   ⟨D.glued hB, D.toBase hB, D.chart hB, D.isPullback_proj_chart hB,
     fun h ↦ D.res_comp_chart hB h⟩
 
@@ -370,10 +370,10 @@ isomorphism compatible with the charts, and it is a morphism over `S`. -/
 theorem existsUnique_isoOver (hB : Opens.IsBasis B) (D : BasisGluingData S B)
     {X X' : Scheme.{u}} {f : X ⟶ S} {f' : X' ⟶ S}
     {i : ∀ U : B, D.obj U ⟶ X} {i' : ∀ U : B, D.obj U ⟶ X'}
-    (hi : ∀ U : B, IsPullback (D.proj U) (i U) U.1.ι f)
-    (hi' : ∀ U : B, IsPullback (D.proj U) (i' U) U.1.ι f')
-    (hres : ∀ {V U : B} (h : V.1 ≤ U.1), D.res h ≫ i U = i V)
-    (hres' : ∀ {V U : B} (h : V.1 ≤ U.1), D.res h ≫ i' U = i' V) :
+    (hi : ∀ U : B, IsPullback (D.proj U) (i U) U.val.ι f)
+    (hi' : ∀ U : B, IsPullback (D.proj U) (i' U) U.val.ι f')
+    (hres : ∀ {V U : B} (h : V.val ≤ U.val), D.res h ≫ i U = i V)
+    (hres' : ∀ {V U : B} (h : V.val ≤ U.val), D.res h ≫ i' U = i' V) :
     ∃! e : X ≅ X', (∀ U : B, i U ≫ e.hom = i' U) ∧ e.hom ≫ f' = f :=
   Gluing.existsUnique_isoOfGluing (D := D) ⟨X, f, i, hi, hres⟩ hB ⟨X', f', i', hi', hres'⟩
 

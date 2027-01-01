@@ -86,40 +86,40 @@ lemma mem_characterSections_iff {F : Cᵒᵖ ⥤ AddCommGrpCat.{v}} {s : F.obj (
 
 /-- The relations imposed by the character `χ` on the free abelian group on the morphisms
 `V ⟶ W`: the generator at `g ∘ φ` is `χ g` times the generator at `φ`. -/
-def characterRelations (V : C) : AddSubgroup (FreeAbelianGroup (V ⟶ W)) :=
+def characterRelations (V : C) : AddSubgroup (FreeAddCommGroup (V ⟶ W)) :=
   AddSubgroup.closure {x | ∃ (g : G) (φ : V ⟶ W),
-    x = FreeAbelianGroup.of (φ ≫ (act g).asIso.hom) - (χ g : ℤ) • FreeAbelianGroup.of φ}
+    x = FreeAddCommGroup.of (φ ≫ (act g).asIso.hom) - (χ g : ℤ) • FreeAddCommGroup.of φ}
 
 /-- Precomposition with a morphism of the site carries the relations imposed by `χ` into the
 relations imposed by `χ`. -/
 lemma characterRelations_le_comap {V V' : C} (f : V' ⟶ V) :
     characterRelations W act χ V ≤
-      AddSubgroup.comap (FreeAbelianGroup.map (fun φ : V ⟶ W => f ≫ φ))
+      AddSubgroup.comap (FreeAddCommGroup.map (fun φ : V ⟶ W => f ≫ φ))
         (characterRelations W act χ V') := by
   rw [characterRelations, AddSubgroup.closure_le]
   rintro x ⟨g, φ, rfl⟩
   refine AddSubgroup.subset_closure ⟨g, f ≫ φ, ?_⟩
-  simp only [map_sub, map_zsmul, FreeAbelianGroup.map_of_apply, Category.assoc]
+  simp only [map_sub, map_zsmul, FreeAddCommGroup.map_of_apply, Category.assoc]
 
 /-- Two homomorphisms out of the free abelian group on the morphisms `V ⟶ W` modulo the
 relations imposed by `χ` agree as soon as they agree on the classes of the generators. -/
 lemma characterRelations_hom_ext {V : C} {M : Type*} [AddCommGroup M]
-    (f f' : (FreeAbelianGroup (V ⟶ W) ⧸ characterRelations W act χ V) →+ M)
-    (h : ∀ φ : V ⟶ W, f (QuotientAddGroup.mk (FreeAbelianGroup.of φ)) =
-      f' (QuotientAddGroup.mk (FreeAbelianGroup.of φ))) : f = f' := by
+    (f f' : (FreeAddCommGroup (V ⟶ W) ⧸ characterRelations W act χ V) →+ M)
+    (h : ∀ φ : V ⟶ W, f (QuotientAddGroup.mk (FreeAddCommGroup.of φ)) =
+      f' (QuotientAddGroup.mk (FreeAddCommGroup.of φ))) : f = f' := by
   refine AddMonoidHom.ext fun x => ?_
   induction x using QuotientAddGroup.induction_on with
   | H z =>
-    exact congrArg (fun k => k z) (FreeAbelianGroup.lift_ext
+    exact congrArg (fun k => k z) (FreeAddCommGroup.lift_ext
       (f.comp (QuotientAddGroup.mk' _)) (f'.comp (QuotientAddGroup.mk' _)) h)
 
 /-- The free abelian presheaf on the representable presheaf of `W`, divided objectwise by the
 relations imposed by the character `χ`. -/
 def characterTwistPresheaf : Cᵒᵖ ⥤ AddCommGrpCat.{v} where
   obj V := AddCommGrpCat.of
-    (FreeAbelianGroup (V.unop ⟶ W) ⧸ characterRelations W act χ V.unop)
+    (FreeAddCommGroup (V.unop ⟶ W) ⧸ characterRelations W act χ V.unop)
   map {V V'} m := AddCommGrpCat.ofHom
-    (QuotientAddGroup.map _ _ (FreeAbelianGroup.map (fun φ : V.unop ⟶ W => m.unop ≫ φ))
+    (QuotientAddGroup.map _ _ (FreeAddCommGroup.map (fun φ : V.unop ⟶ W => m.unop ≫ φ))
       (characterRelations_le_comap W act χ m.unop))
   map_id V := by
     apply AddCommGrpCat.hom_ext
@@ -133,7 +133,7 @@ def characterTwistPresheaf : Cᵒᵖ ⥤ AddCommGrpCat.{v} where
 /-- The class of a morphism `φ : V ⟶ W` in the twisted free abelian presheaf. -/
 def twistedGenerator {V : C} (φ : V ⟶ W) :
     (characterTwistPresheaf W act χ).obj (op V) :=
-  QuotientAddGroup.mk (FreeAbelianGroup.of φ)
+  QuotientAddGroup.mk (FreeAddCommGroup.of φ)
 
 /-- Restricting the class of `φ : V ⟶ W` along `f : V' ⟶ V` gives the class of `f ≫ φ`. -/
 @[simp]
@@ -146,8 +146,8 @@ lemma characterTwistPresheaf_map_twistedGenerator {V V' : C} (f : V' ⟶ V) (φ 
 lemma twistedGenerator_act {V : C} (φ : V ⟶ W) (g : G) :
     twistedGenerator W act χ (φ ≫ (act g).asIso.hom) =
       (χ g : ℤ) • twistedGenerator W act χ φ := by
-  have h : FreeAbelianGroup.of (φ ≫ (act g).asIso.hom) -
-      (χ g : ℤ) • FreeAbelianGroup.of φ ∈ characterRelations W act χ V :=
+  have h : FreeAddCommGroup.of (φ ≫ (act g).asIso.hom) -
+      (χ g : ℤ) • FreeAddCommGroup.of φ ∈ characterRelations W act χ V :=
     AddSubgroup.subset_closure ⟨g, φ, rfl⟩
   have h' := (QuotientAddGroup.eq_iff_sub_mem (N := characterRelations W act χ V)).mpr h
   rwa [QuotientAddGroup.mk_zsmul] at h'
@@ -181,16 +181,16 @@ def characterSectionsApp (F : Cᵒᵖ ⥤ AddCommGrpCat.{v}) (s : characterSecti
     (V : Cᵒᵖ) : (characterTwistPresheaf W act χ).obj V ⟶ F.obj V :=
   AddCommGrpCat.ofHom
     (QuotientAddGroup.lift _
-      (FreeAbelianGroup.lift fun φ : V.unop ⟶ W => (F.map φ.op) s.1) (by
+      (FreeAddCommGroup.lift fun φ : V.unop ⟶ W => (F.map φ.op) s.val) (by
         intro x hx
         refine (show characterRelations W act χ V.unop ≤
-            (FreeAbelianGroup.lift fun φ : V.unop ⟶ W => (F.map φ.op) s.1).ker from ?_) hx
+            (FreeAddCommGroup.lift fun φ : V.unop ⟶ W => (F.map φ.op) s.val).ker from ?_) hx
         rw [characterRelations, AddSubgroup.closure_le]
         rintro y ⟨g, φ, rfl⟩
         simp only [SetLike.mem_coe, AddMonoidHom.mem_ker, map_sub, map_zsmul,
-          FreeAbelianGroup.lift_apply_of, sub_eq_zero, op_comp, Functor.map_comp]
-        rw [show (ConcreteCategory.hom (F.map ((act g).asIso.hom).op ≫ F.map φ.op)) s.1 =
-          (F.map φ.op) ((F.map ((act g).asIso.hom).op) s.1) from rfl, s.2 g, map_zsmul]))
+          FreeAddCommGroup.lift_apply_of, sub_eq_zero, op_comp, Functor.map_comp]
+        rw [show (ConcreteCategory.hom (F.map ((act g).asIso.hom).op ≫ F.map φ.op)) s.val =
+          (F.map φ.op) ((F.map ((act g).asIso.hom).op) s.val) from rfl, s.property g, map_zsmul]))
 
 /-- The map attached to a section `s` sends the class of `φ : V ⟶ W` to the restriction of
 `s` along `φ`. -/
@@ -198,9 +198,9 @@ def characterSectionsApp (F : Cᵒᵖ ⥤ AddCommGrpCat.{v}) (s : characterSecti
 lemma characterSectionsApp_twistedGenerator (F : Cᵒᵖ ⥤ AddCommGrpCat.{v})
     (s : characterSections W act χ F) {V : C} (φ : V ⟶ W) :
     (characterSectionsApp W act χ F s (op V)) (twistedGenerator W act χ φ) =
-      (F.map φ.op) s.1 := by
+      (F.map φ.op) s.val := by
   simp only [characterSectionsApp, twistedGenerator]
-  exact FreeAbelianGroup.lift_apply_of _ _
+  exact FreeAddCommGroup.lift_apply_of _ _
 
 /-- A map from the twisted free abelian presheaf to an abelian presheaf is the same thing as a
 section over `W` transforming according to the character `χ`. -/
@@ -290,7 +290,7 @@ def freeYonedaCharacterTwistProjectionPresheaf :
   naturality := by
     intro V₁ V₂ m
     apply AddCommGrpCat.hom_ext
-    refine FreeAbelianGroup.lift_ext _ _ fun φ => ?_
+    refine FreeAddCommGroup.lift_ext _ _ fun φ => ?_
     rfl
 
 /-- `ℤ(χ)` is a quotient of the free abelian sheaf on `W`. -/
@@ -305,7 +305,7 @@ of `φ`. -/
 @[simp]
 lemma freeYonedaCharacterTwistProjectionPresheaf_app_of {V : C} (φ : V ⟶ W) :
     ((freeYonedaCharacterTwistProjectionPresheaf W act χ).app (op V))
-        (FreeAbelianGroup.of φ) =
+        (FreeAddCommGroup.of φ) =
       twistedGenerator W act χ φ :=
   rfl
 

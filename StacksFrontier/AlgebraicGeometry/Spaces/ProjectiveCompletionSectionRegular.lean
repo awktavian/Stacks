@@ -45,6 +45,9 @@ up to isomorphisms, the map `ρ^*𝒪_U ⟶ ρ^*((ℰ ⊕ 𝒪_X)|_U) ⟶ 𝒪_{
 * [Stacks Project, Tag 03DX](https://stacks.math.columbia.edu/tag/03DX)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -177,7 +180,7 @@ variable {X : AlgebraicSpaces B S hS}
 /-- The reading on the scheme of `T` of the inverse image along `ψ : T ⟶ X` of a morphism of
 `𝒪_X`-modules. -/
 abbrev schemeReadingMap {T : BigFppfOver B S hS} (ψ : representedAlgebraicSpace B S hS T ⟶ X)
-    {E E' : Modules.{u, u} B S hS X.1 X.2} (u : E ⟶ E') :
+    {E E' : Modules.{u, u} B S hS X.obj X.property} (u : E ⟶ E') :
     schemeReading E ψ ⟶ schemeReading E' ψ :=
   (SmallEtale.restrictModule (associatedBigEtaleSite B)
       ((BigFppfOver.toScheme B S hS).obj T) T.left.property).map
@@ -187,7 +190,7 @@ abbrev schemeReadingMap {T : BigFppfOver B S hS} (ψ : representedAlgebraicSpace
 /-- **The comparison `g^* ℰ_T ≅ ℰ_{T'}` of readings is natural in the module.** -/
 theorem schemeReadingPullbackIso_hom_naturality {T' T : BigFppfOver B S hS} (g : T' ⟶ T)
     {ψ : representedAlgebraicSpace B S hS T ⟶ X} {ψ' : representedAlgebraicSpace B S hS T' ⟶ X}
-    (w : representedSpaceMap B S hS g ≫ ψ = ψ') {E E' : Modules.{u, u} B S hS X.1 X.2}
+    (w : representedSpaceMap B S hS g ≫ ψ = ψ') {E E' : Modules.{u, u} B S hS X.obj X.property}
     (hE : E.IsQuasicoherentOnSite) (hE' : E'.IsQuasicoherentOnSite) (u : E ⟶ E') :
     (Scheme.Modules.pullback
           (_root_.AlgebraicGeometry.SmallEtale.schemeHom (associatedBigEtaleSite B) g.left)).map
@@ -208,12 +211,12 @@ theorem schemeReadingPullbackIso_hom_naturality {T' T : BigFppfOver B S hS} (g :
 
 section Regular
 
-variable (E : Modules.{u, u} B S hS X.1 X.2) [hE : E.IsQuasicoherentOnSite]
+variable (E : Modules.{u, u} B S hS X.obj X.property) [hE : E.IsQuasicoherentOnSite]
     (hfree : SheafOfModules.IsFiniteLocallyFreeOnSite E)
 
 /-- The reading on the presenting chart bundle of the inverse image along `P_U ⟶ P ⟶ X`, with the
 inverse image written along the atlas of the groupoid. -/
-theorem schemeReadingMap_projectiveBundleAtlas_comp_eq {E' : Modules.{u, u} B S hS X.1 X.2}
+theorem schemeReadingMap_projectiveBundleAtlas_comp_eq {E' : Modules.{u, u} B S hS X.obj X.property}
     (u : E' ⟶ E) :
     schemeReadingMap (T := (projectiveBundleChartPresentation E hfree).U)
       (projectiveBundleAtlas E hfree ≫ projectiveBundleProj E hfree) u =
@@ -271,9 +274,9 @@ on an algebraic space.** For `σ : 𝒪_X ⟶ ℰ` with a retraction, the map
 `𝒪_P ≅ π^*𝒪_X ⟶ π^*ℰ ⟶ 𝒪_P(1)` on `π : P = 𝐏(ℰ) ⟶ X` is a monomorphism. -/
 theorem mono_projectiveBundleSectionHom_of_comp_eq_id
     (σ : SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS X.1 X.2).O)) ⟶ E)
+      (smallEtaleRingedSite B S hS X.obj X.property).O)) ⟶ E)
     (τ : E ⟶ SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS X.1 X.2).O))) (hστ : σ ≫ τ = 𝟙 _) :
+      (smallEtaleRingedSite B S hS X.obj X.property).O))) (hστ : σ ≫ τ = 𝟙 _) :
     Mono ((modulePullbackUnitIso B S hS (projectiveBundleProj E hfree)).inv ≫
       (modulePullback B S hS (projectiveBundleProj E hfree)).map σ ≫
         (projectiveBundleTautological E hfree).hom) := by
@@ -312,7 +315,7 @@ theorem mono_projectiveBundleSectionHom_of_comp_eq_id
     (QuasiCoherentDescent.pullbackComparison B S hS (projectiveBundleAtlas E hfree)
       (projectiveBundleProj E hfree) _ rfl
       (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X.1 X.2).O))))
+        (smallEtaleRingedSite B S hS X.obj X.property).O))))
     ((modulePullback B S hS (projectiveBundleAtlas E hfree ≫
       projectiveBundleProj E hfree)).map σ) ?nat _ _ _ ?_
   case nat => exact nat
@@ -323,7 +326,8 @@ theorem mono_projectiveBundleSectionHom_of_comp_eq_id
   rw [schemeReadingMap_projectiveBundleAtlas_comp_eq] at nat3
   refine mono_comp_inv_comp_of_naturality _ _
     (schemeReadingPullbackIso (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X.1 X.2).O))) (SheafOfModules.isQuasicoherentOnSite_unit _)
+        (smallEtaleRingedSite B S hS X.obj X.property).O)))
+            (SheafOfModules.isQuasicoherentOnSite_unit _)
       (projectiveBundleChartProj E hfree)
       (representedSpaceMap_projectiveBundleChartProj_comp E hfree))
     ((Scheme.Modules.pullback (_root_.AlgebraicGeometry.SmallEtale.schemeHom
@@ -332,11 +336,12 @@ theorem mono_projectiveBundleSectionHom_of_comp_eq_id
   case nat3 => exact nat3
   -- the reading on the chart bundle `𝐏(ℰ|_U) ⟶ U`
   have := isFiniteLocallyFree_chartBundleModule E hfree (bundleBaseChart X)
-  let uU : schemeReading (T := (SmallEtale.toOver B S hS X.1).obj (bundleBaseChart X))
+  let uU : schemeReading (T := (SmallEtale.toOver B S hS X.obj).obj (bundleBaseChart X))
       (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS X.1 X.2).O))) (chartToSpace B S hS X (bundleBaseChart X)) ≅
+      (smallEtaleRingedSite B S hS X.obj X.property).O))) (chartToSpace B S hS X
+          (bundleBaseChart X)) ≅
       Scheme.unitModule (chartScheme (bundleBaseChart X)) :=
-    schemeReadingChartIso _ _ ≪≫ restrictToChartSchemeUnitIso B S hS X.1 X.2 _
+    schemeReadingChartIso _ _ ≪≫ restrictToChartSchemeUnitIso B S hS X.obj X.property _
   refine Functor.mono_map_comp_of_iso
     (Scheme.Modules.pullback (chartBundleToChart E (bundleBaseChart X))) uU _ _ ?_
   refine Stacks.RelativeProj.mono_pullback_map_comp_tautologicalDatumUniv
@@ -349,17 +354,18 @@ end Regular
 
 section Completion
 
-variable (E : Modules.{u, u} B S hS X.1 X.2) {r : ℕ}
-    (hr : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.1 X.2) E r)
+variable (E : Modules.{u, u} B S hS X.obj X.property) {r : ℕ}
+    (hr : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.obj X.property) E r)
 
 /-- **The section `s` of `(0, 1)` of the projective completion `P = 𝐏(ℰ ⊕ 𝒪_X)` is regular**:
 the map `𝒪_P ⟶ 𝒪_P(1)` it defines is a monomorphism. -/
 theorem mono_projectiveCompletionSectionHom : Mono (projectiveCompletionSectionHom E hr) := by
   unfold projectiveCompletionSectionHom
   with_reducible
-    exact @mono_projectiveBundleSectionHom_of_comp_eq_id B S hS X (addUnit X.2 E)
-      (isQuasicoherentOnSite_addUnit hr) (isFiniteLocallyFreeOnSite_addUnit hr) (addUnitInr X.2 E)
-      (addUnitSnd X.2 E) (addUnitInr_addUnitSnd X.2 E)
+    exact @mono_projectiveBundleSectionHom_of_comp_eq_id B S hS X (addUnit X.property E)
+      (isQuasicoherentOnSite_addUnit hr) (isFiniteLocallyFreeOnSite_addUnit hr) (addUnitInr
+          X.property E)
+      (addUnitSnd X.property E) (addUnitInr_addUnitSnd X.property E)
 
 /-- **The section `s` of `(0, 1)` of the projective completion is a regular section of
 `𝒪_P(1)`.** -/
@@ -367,7 +373,7 @@ theorem isRegularSection_projectiveCompletionSection :
     AlgebraicGeometry.IsRegularSection (structureCommRings B S hS (projectiveCompletion E hr))
       (structureRingSheaf B S hS (projectiveCompletion E hr)).property
       (projectiveCompletionSection E hr) := by
-  show Mono ((projectiveCompletionTwist E hr).obj.unitHomEquiv.symm
+  change Mono ((projectiveCompletionTwist E hr).obj.unitHomEquiv.symm
     (projectiveCompletionSection E hr))
   rw [unitHomEquiv_symm_projectiveCompletionSection]
   exact mono_projectiveCompletionSectionHom E hr

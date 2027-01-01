@@ -73,7 +73,6 @@ universe u
 
 namespace Stacks.RelativeProj.Situation
 
-attribute [local instance_reducible] ProjectiveSpectrum.top
 attribute [local instance] ProjectiveSpectrum.isPrime
 
 variable (s : Situation.{u})
@@ -135,7 +134,7 @@ chart**, the numerator being the degree-zero element
 `Stacks.RelativeProj.Situation.sectionRingBaseMap U r`. -/
 theorem chartBaseSection_val (U : s.base.Opens) (hU : IsAffineOpen U) (r : Γ(s.base, U))
     (x : ProjectiveSpectrum.top (s.sectionRingGrading U)) :
-    HomogeneousLocalization.val ((s.chartBaseSection U hU r).1 ⟨x, trivial⟩) =
+    HomogeneousLocalization.val ((s.chartBaseSection U hU r).val ⟨x, trivial⟩) =
       algebraMap (s.sectionRing U) (Localization x.asHomogeneousIdeal.toIdeal.primeCompl)
         (s.sectionRingBaseMap U r) := by
   rw [chartBaseSection_eq]
@@ -152,7 +151,7 @@ def chartBaseSectionRes (U : s.base.Opens) (hU : IsAffineOpen U) (r : Γ(s.base,
 /-- The restricted pullback has the same value at a point of the open as the pullback itself. -/
 theorem chartBaseSectionRes_val (U : s.base.Opens) (hU : IsAffineOpen U) (r : Γ(s.base, U))
     {W : (AlgebraicGeometry.Proj (s.sectionRingGrading U)).Opens} (x : W) :
-    (s.chartBaseSectionRes U hU r W).1 x = (s.chartBaseSection U hU r).1 ⟨x.1, trivial⟩ := rfl
+    (s.chartBaseSectionRes U hU r W).val x = (s.chartBaseSection U hU r).val ⟨x.val, trivial⟩ := rfl
 
 /-- **The restricted pullback of `r` is the constant fraction of
 `Stacks.RelativeProj.Situation.sectionRingBaseMap U r` at every point.** This is the form the
@@ -161,11 +160,11 @@ have a goal that is not type-correct at `implicit` transparency once they are pl
 product, so `rw` cannot build a motive for either and the two have to be composed beforehand. -/
 theorem chartBaseSectionRes_val_eq (U : s.base.Opens) (hU : IsAffineOpen U) (r : Γ(s.base, U))
     {W : Opens (ProjectiveSpectrum.top (s.sectionRingGrading U))} (x : W) :
-    HomogeneousLocalization.val ((s.chartBaseSectionRes U hU r W).1 x) =
-      algebraMap (s.sectionRing U) (Localization x.1.asHomogeneousIdeal.toIdeal.primeCompl)
+    HomogeneousLocalization.val ((s.chartBaseSectionRes U hU r W).val x) =
+      algebraMap (s.sectionRing U) (Localization x.val.asHomogeneousIdeal.toIdeal.primeCompl)
         (s.sectionRingBaseMap U r) :=
   (congrArg HomogeneousLocalization.val (s.chartBaseSectionRes_val U hU r x)).trans
-    (s.chartBaseSection_val U hU r x.1)
+    (s.chartBaseSection_val U hU r x.val)
 
 /-- Restricting the pullback of `r` from one open of the chart to a smaller one gives the
 pullback there. -/
@@ -196,18 +195,18 @@ Together with `chartBaseSection_val` this is the identification the chartwise co
 pulled-back section as a section of the structure sheaf of the relative `Proj`, the twist side
 names it as a degree-zero element of the graded section ring, and the two have to be the same
 before the two trivializations over a chart can be multiplied together. -/
-theorem app_relativeProjChart_appLE (U : s.base.affineOpens) (r : Γ(s.base, U.1))
-    {V : s.relativeProj.Opens} (hV : V ≤ s.relativeProjToBase ⁻¹ᵁ U.1) :
-    ((s.relativeProjChart U).app V).hom ((s.relativeProjToBase).appLE U.1 V hV r)
-      = s.chartBaseSectionRes U.1 U.2 r (s.relativeProjChart U ⁻¹ᵁ V) := by
+theorem app_relativeProjChart_appLE (U : s.base.affineOpens) (r : Γ(s.base, U.val))
+    {V : s.relativeProj.Opens} (hV : V ≤ s.relativeProjToBase ⁻¹ᵁ U.val) :
+    ((s.relativeProjChart U).app V).hom ((s.relativeProjToBase).appLE U.val V hV r)
+      = s.chartBaseSectionRes U.val U.property r (s.relativeProjChart U ⁻¹ᵁ V) := by
   have h1 := Scheme.Hom.appLE_comp_appLE (s.relativeProjChart U) s.relativeProjToBase
-    U.1 V (s.relativeProjChart U ⁻¹ᵁ V) hV le_rfl
+    U.val V (s.relativeProjChart U ⁻¹ᵁ V) hV le_rfl
   rw [Scheme.Hom.appLE_eq_app] at h1
-  have h2 := appLE_congr ((s.relativeProjChart_isPullback U).w) U.1
+  have h2 := appLE_congr ((s.relativeProjChart_isPullback U).w) U.val
     (s.relativeProjChart U ⁻¹ᵁ V) (fun x hx => hV hx)
-    (fun x _ => s.chartToBase_mem U.1 U.2 x)
-  have h3 := Scheme.Hom.appLE_map (s.chartToBase U.1 U.2)
-    (s.top_le_preimage_chartToBase U.1 U.2)
+    (fun x _ => s.chartToBase_mem U.val U.property x)
+  have h3 := Scheme.Hom.appLE_map (s.chartToBase U.val U.property)
+    (s.top_le_preimage_chartToBase U.val U.property)
     (homOfLE (le_top (a := s.relativeProjChart U ⁻¹ᵁ V))).op
   have e1 := ConcreteCategory.congr_hom h1 r
   have e2 := ConcreteCategory.congr_hom (h2.trans h3.symm) r

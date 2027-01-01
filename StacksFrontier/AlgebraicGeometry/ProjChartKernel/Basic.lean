@@ -100,10 +100,6 @@ universe u w
 variable {S : Type u} [CommRing S] {σ : Type w} [SetLike σ S] [AddSubgroupClass σ S]
   (𝒮 : ℕ → σ) [GradedRing 𝒮]
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-  Stacks.SheafOfModules.TensorSheafification.structureSheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
-
 variable {f : S} {d : ℕ}
 
 /-- The twisting sheaf `𝒪_{Proj 𝒮}(m)`, with its type declared at `(Proj 𝒮).Modules`.
@@ -142,22 +138,22 @@ definitional. -/
 theorem twistTrivialization_apply (hf : f ∈ 𝒮 d) (n : ℕ) {m : ℤ} (hm : (n : ℤ) * (d : ℤ) = m)
     (a : Γ(Proj 𝒮, Proj.basicOpen 𝒮 f)) (x : ProjectiveSpectrum.basicOpen 𝒮 f) :
     ((hm ▸ trivializingEquiv 𝒮 hf (n : ℤ) (le_refl (ProjectiveSpectrum.basicOpen 𝒮 f))) a
-        : moduleSections 𝒮 (twistGrading (S := S) 𝒮 m) (ProjectiveSpectrum.basicOpen 𝒮 f)).1 x
-      = HomogeneousLocalization.val (a.1 x) * trivializingFun 𝒮 (n : ℤ) le_rfl x := by
+        : moduleSections 𝒮 (twistGrading (S := S) 𝒮 m) (ProjectiveSpectrum.basicOpen 𝒮 f)).val x
+      = HomogeneousLocalization.val (a.val x) * trivializingFun 𝒮 (n : ℤ) le_rfl x := by
   subst hm
   rfl
 
 /-- The chart function `b / f ^ n` attached to a homogeneous element `b` of degree `n * d`: a
 section of the structure sheaf over the standard open `D₊(f)`. -/
 def chartFraction (hf : f ∈ 𝒮 d) (n : ℕ) (b : 𝒮 (n • d)) : Γ(Proj 𝒮, Proj.basicOpen 𝒮 f) :=
-  (Proj.awayToSection 𝒮 f).hom (HomogeneousLocalization.Away.mk 𝒮 hf n (b : S) b.2)
+  (Proj.awayToSection 𝒮 f).hom (HomogeneousLocalization.Away.mk 𝒮 hf n (b : S) b.property)
 
 /-- The value of the chart function `b / f ^ n` in the local ring at a point of `D₊(f)`. -/
 theorem val_chartFraction_apply (hf : f ∈ 𝒮 d) (n : ℕ) (b : 𝒮 (n • d))
     (x : ProjectiveSpectrum.basicOpen 𝒮 f) :
-    HomogeneousLocalization.val ((chartFraction 𝒮 hf n b).1 x)
+    HomogeneousLocalization.val ((chartFraction 𝒮 hf n b).val x)
       = Localization.mk (b : S)
-          ⟨f ^ n, x.1.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem x.2 n⟩ := by
+          ⟨f ^ n, x.val.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem x.property n⟩ := by
   refine (ProjectiveSpectrum.Proj.awayToSection_apply 𝒮 f _ x).trans ?_
   rw [HomogeneousLocalization.Away.val_mk, Localization.mk_eq_mk', IsLocalization.map_mk',
     ← Localization.mk_eq_mk']
@@ -165,9 +161,9 @@ theorem val_chartFraction_apply (hf : f ∈ 𝒮 d) (n : ℕ) (b : 𝒮 (n • d
 
 /-- Multiplying the fraction `b / f ^ n` by the trivializing value `f ^ n` gives `b / 1`. -/
 theorem mk_mul_trivializingFun (n : ℕ) (x : ProjectiveSpectrum.basicOpen 𝒮 f) (b : S) :
-    Localization.mk b ⟨f ^ n, x.1.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem x.2 n⟩
+    Localization.mk b ⟨f ^ n, x.val.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem x.property n⟩
         * trivializingFun 𝒮 (n : ℤ) (le_refl (ProjectiveSpectrum.basicOpen 𝒮 f)) x
-      = Localization.mk b (1 : x.1.asHomogeneousIdeal.toIdeal.primeCompl) := by
+      = Localization.mk b (1 : x.val.asHomogeneousIdeal.toIdeal.primeCompl) := by
   rw [trivializingFun, Localization.mk_mul]
   refine Localization.mk_eq_mk_iff.mpr (Localization.r_of_eq ?_)
   simp [Int.toNat_natCast]
@@ -178,8 +174,8 @@ attached to a homogeneous element `b` of degree `k`: it is `b / 1`. -/
 theorem restrict_degreeSection_apply (k : ℕ) (b : 𝒮 k)
     (x : ProjectiveSpectrum.basicOpen 𝒮 f) :
     ((twistingSheafModule 𝒮 (k : ℤ)).presheaf.map
-          (homOfLE (le_top : Proj.basicOpen 𝒮 f ≤ ⊤)).op (degreeSection 𝒮 k b)).1 x
-      = LocalizedModule.mk (b : S) (1 : x.1.asHomogeneousIdeal.toIdeal.primeCompl) :=
+          (homOfLE (le_top : Proj.basicOpen 𝒮 f ≤ ⊤)).op (degreeSection 𝒮 k b)).val x
+      = LocalizedModule.mk (b : S) (1 : x.val.asHomogeneousIdeal.toIdeal.primeCompl) :=
   associatedModuleSheaf_restrict_apply (𝒜 := 𝒮) (𝒨 := twistGrading (S := S) 𝒮 (k : ℤ))
     (homOfLE (le_top : ProjectiveSpectrum.basicOpen 𝒮 f ≤ ⊤)) (degreeSection 𝒮 k b) x
 
@@ -231,7 +227,7 @@ theorem chartFraction_mem_ker_app_of_mem_idealOfClosedSubscheme (hf : f ∈ 𝒮
     (hb : (b : S) ∈ idealOfClosedSubscheme 𝒮 i) :
     chartFraction 𝒮 hf n b ∈ RingHom.ker (i.app (Proj.basicOpen 𝒮 f)).hom := by
   have hdec : (DirectSum.decompose 𝒮 (b : S) (n • d) : 𝒮 (n • d)) = b :=
-    Subtype.ext (DirectSum.decompose_of_mem_same 𝒮 b.2)
+    Subtype.ext (DirectSum.decompose_of_mem_same 𝒮 b.property)
   have hzero : pullbackGlobalSections i (twistingSheaf 𝒮 ((n • d : ℕ) : ℤ))
       (degreeSection 𝒮 (n • d) b) = 0 := by
     have h := (mem_idealOfClosedSubscheme_iff 𝒮 i (b : S)).mp hb (n • d)

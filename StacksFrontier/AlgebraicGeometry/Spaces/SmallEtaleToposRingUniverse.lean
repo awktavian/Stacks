@@ -174,7 +174,7 @@ small model; it is transported along the dense subsite inclusion of Stacks 03G1 
 instance hasSheafify_spacesEtale (X : AlgebraicSpaces B S hS) :
     HasSheafify (SpacesEtale.topology B S hS X) (Type u) :=
   Functor.IsDenseSubsite.hasSheafify_of_isEquivalence
-    (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X)
+    (SmallEtale.topology B S hS X.obj) (SpacesEtale.topology B S hS X)
     (comparisonFunctor B S hS X)
 
 /-! ### Base change of étale charts -/
@@ -188,13 +188,13 @@ of Stacks 03G2, part (1).  Unlike the base change itself it has `u`-small comma 
 left Kan extensions along it exist for sheaves of sets valued in the universe of the structure
 rings. -/
 noncomputable def spacesEtaleChartBaseChange {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) :
-    SmallEtale B S hS Y.1 ⥤ SpacesEtale B S hS X :=
+    SmallEtale B S hS Y.obj ⥤ SpacesEtale B S hS X :=
   comparisonFunctor B S hS Y ⋙ (spacesBaseChange B S hS f).functor
 
 /-- Base change of étale charts is continuous, being a composite of continuous functors. -/
 instance isContinuous_spacesEtaleChartBaseChange {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) :
     (spacesEtaleChartBaseChange B S hS f).IsContinuous
-      (SmallEtale.topology B S hS Y.1) (SpacesEtale.topology B S hS X) :=
+      (SmallEtale.topology B S hS Y.obj) (SpacesEtale.topology B S hS X) :=
   Functor.isContinuous_comp _ _ _ (SpacesEtale.topology B S hS Y) _
 
 /-- The comma categories indexing the left Kan extension along base change of étale charts have
@@ -212,7 +212,7 @@ instance hasColimitsOfShape_costructuredArrow_spacesEtaleChartBaseChange_op
 exist along base change of étale charts. -/
 instance hasPointwiseLeftKanExtension_spacesEtaleChartBaseChange
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (F : (SmallEtale B S hS Y.1)ᵒᵖ ⥤ Type u) :
+    (F : (SmallEtale B S hS Y.obj)ᵒᵖ ⥤ Type u) :
     (spacesEtaleChartBaseChange B S hS f).op.HasPointwiseLeftKanExtension F :=
   fun _ => inferInstance
 
@@ -228,9 +228,9 @@ theorem sheafPushforwardContinuous_spacesEtaleChartBaseChange
     ((spacesBaseChange B S hS f).functor.sheafPushforwardContinuous (Type u)
         (SpacesEtale.topology B S hS Y) (SpacesEtale.topology B S hS X)) ⋙
       (comparisonFunctor B S hS Y).sheafPushforwardContinuous (Type u)
-        (SmallEtale.topology B S hS Y.1) (SpacesEtale.topology B S hS Y) =
+        (SmallEtale.topology B S hS Y.obj) (SpacesEtale.topology B S hS Y) =
       (spacesEtaleChartBaseChange B S hS f).sheafPushforwardContinuous (Type u)
-        (SmallEtale.topology B S hS Y.1) (SpacesEtale.topology B S hS X) := rfl
+        (SmallEtale.topology B S hS Y.obj) (SpacesEtale.topology B S hS X) := rfl
 
 /-- The spaces-étale direct image of Stacks 03G2, part (1) has a left adjoint on sheaves of sets
 valued in the universe of the structure rings, so that
@@ -245,11 +245,11 @@ instance isRightAdjoint_sheafPushforwardContinuous_spacesBaseChange
     ((spacesBaseChange B S hS f).functor.sheafPushforwardContinuous (Type u)
       (SpacesEtale.topology B S hS Y) (SpacesEtale.topology B S hS X)).IsRightAdjoint := by
   set E := (comparisonFunctor B S hS Y).sheafPushforwardContinuous (Type u)
-    (SmallEtale.topology B S hS Y.1) (SpacesEtale.topology B S hS Y) with hE
+    (SmallEtale.topology B S hS Y.obj) (SpacesEtale.topology B S hS Y) with hE
   set R := (spacesBaseChange B S hS f).functor.sheafPushforwardContinuous (Type u)
     (SpacesEtale.topology B S hS Y) (SpacesEtale.topology B S hS X) with hR
   set T := (spacesEtaleChartBaseChange B S hS f).sheafPushforwardContinuous (Type u)
-    (SmallEtale.topology B S hS Y.1) (SpacesEtale.topology B S hS X) with hT
+    (SmallEtale.topology B S hS Y.obj) (SpacesEtale.topology B S hS X) with hT
   have hcomp : R ⋙ E = T :=
     sheafPushforwardContinuous_spacesEtaleChartBaseChange B S hS f
   have hiso : T ⋙ E.asEquivalence.inverse ≅ R :=

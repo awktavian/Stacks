@@ -65,16 +65,16 @@ theorem le_ker_appTop_of_hom_specQuotientOver [IsAffine S] (I : Ideal Γ(S, ⊤)
 /-- The object of the big fppf category over `S` underlying an étale scheme chart of the
 base-change space `X ×_Y T` maps to the test scheme `T`. -/
 def chartToTest (D : ModuleMapSituation.{u, u} B S hS) (T : D.SchemesOver)
-    (U : SmallEtale B S hS (D.baseChangeSpace T).1) :
+    (U : SmallEtale B S hS (D.baseChangeSpace T).obj) :
     chartFppfObject B S hS (D.baseChangeSpace T) U ⟶ T.left :=
-  yoneda.preimage (U.1.hom ≫ (D.baseChangeInclusion T).hom)
+  yoneda.preimage (U.obj.hom ≫ (D.baseChangeInclusion T).hom)
 
 /-- The ideal cutting out a closed subscheme of the affine base lies in the kernel of the
 structure morphism to the base of every étale scheme chart of `X ×_S Z`. -/
 theorem le_ker_appTop_chartToBase_baseChangeSpace [IsAffine S]
     (D : ModuleMapFlatTargetSituation B S hS) (I : Ideal Γ(S, ⊤))
     (U : SmallEtale B S hS ((D.toModuleMapSituation B S hS).baseChangeSpace
-      (D.specQuotientTest B S hS I)).1) :
+      (D.specQuotientTest B S hS I)).obj) :
     I ≤ RingHom.ker (chartToBase B S hS
       ((D.toModuleMapSituation B S hS).baseChangeSpace (D.specQuotientTest B S hS I))
         U).appTop.hom :=
@@ -92,7 +92,7 @@ morphism of the chart on global functions. -/
 theorem smul_chartRing_baseChangeSpace_eq_zero [IsAffine S]
     (D : ModuleMapFlatTargetSituation B S hS) (I : Ideal Γ(S, ⊤))
     (U : SmallEtale B S hS ((D.toModuleMapSituation B S hS).baseChangeSpace
-      (D.specQuotientTest B S hS I)).1) :
+      (D.specQuotientTest B S hS I)).obj) :
     letI : Module Γ(S, ⊤) (Γ(chartScheme U, ⊤) : Type u) :=
       Module.compHom _ (chartToBase B S hS
         ((D.toModuleMapSituation B S hS).baseChangeSpace (D.specQuotientTest B S hS I))

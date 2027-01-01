@@ -159,13 +159,13 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 subspace of finite presentation is quasi-compact and quasi-separated. -/
 theorem isQuasiCompactSpace_and_isAbsolutelyQuasiSeparated_of_isBlowupAlong
     (hZ : B.Contains (⊤_ Scheme.{u})) {X X' : AlgebraicSpaces B S hS}
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
-    {Zc : ClosedSubspaces B S hS X.1} (hfp : IsFinitePresentation B S hS Zc.1.ι) {b : X' ⟶ X}
+    (hXqc : IsQuasiCompactSpace B S hS X.obj) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
+    {Zc : ClosedSubspaces B S hS X.obj} (hfp : IsFinitePresentation B S hS Zc.val.ι) {b : X' ⟶ X}
     (hb : IsBlowupAlong B S hS Zc b) :
-    IsQuasiCompactSpace B S hS X'.1 ∧ IsAbsolutelyQuasiSeparated B S hS hZ X'.1 := by
+    IsQuasiCompactSpace B S hS X'.obj ∧ IsAbsolutelyQuasiSeparated B S hS hZ X'.obj := by
   have hP := isProper_of_isBlowupAlong_of_isFinitePresentation B S hS Zc b hfp hb
-  exact ⟨isQuasiCompactSpace_source_of_isQuasiCompact B S hS X.2 hXqc hP.2.1.2,
-    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ X'.2 hXqs
+  exact ⟨isQuasiCompactSpace_source_of_isQuasiCompact B S hS X.property hXqc hP.2.1.2,
+    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ X'.property hXqs
       (isQuasiSeparated_of_isSeparated B S hS hP.1)⟩
 
 /-- The base change of `g` along a smaller open subspace is an isomorphism if it is one along a

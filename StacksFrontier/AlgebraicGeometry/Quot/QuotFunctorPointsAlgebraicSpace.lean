@@ -34,6 +34,10 @@ into `Quot_{F/X/B}` are described as
 * [Stacks Project, Tag 0CZJ](https://stacks.math.columbia.edu/tag/0CZJ)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -43,12 +47,6 @@ namespace AlgebraicGeometry.Space
 universe u
 
 attribute [local instance] pointTopology
-
--- The modules here have their sections in the universe `u` of the schemes; the ambient-universe
--- abelian structure of the cohomology of modules would be selected ahead of
--- `SheafOfModules.instAbelian`.
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -66,7 +64,7 @@ theorem spaceIsProperlySupportedOver_of_spaceChart (C : QuotientSituation.SpaceC
       (D.quotientModule _ (D.spaceQuotientRestrict h C.α K))) :
     D.SpaceIsProperlySupportedOver h (cokernel K.arrow) :=
   D.spaceIsProperlySupportedOver_of_spaceQuotientRestrict h (a := C.α.hom)
-    ((surjective_iff_surjective_pointsMap B S hS T.1 T.2 C.U C.α.hom).2 C.surjective)
+    ((surjective_iff_surjective_pointsMap B S hS T.obj T.property C.U C.α.hom).2 C.surjective)
     ((isEtale_iff_presheaf_of_yoneda B S hS C.α.hom).1 C.etale) K hqc hft hK
 
 /-- The restriction of a pair over `T` in `Quot_{F/X/B}` to a scheme `U` of the site mapping

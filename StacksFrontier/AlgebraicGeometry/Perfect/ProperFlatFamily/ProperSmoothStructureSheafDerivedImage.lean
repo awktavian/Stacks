@@ -57,6 +57,10 @@ of the base-change, Leray and Čech results this file uses; the scope
 * [Stacks Project, Tag 08E9](https://stacks.math.columbia.edu/tag/08E9)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open scoped Stacks.StandardDerivedModel
@@ -348,7 +352,8 @@ theorem exists_derivedRestrictModules_derivedPushforward_unit_iso_biprod_of_isAf
     (T.mapBiprod _ _)).some
   have hPtor := hasTorAmplitude_derivedPullback_tilde eV _ 1 b hKtor
   exact ⟨_, isPerfect_derivedPullback_tilde eV _ hKperf,
-    Stacks.Cohomology.TorAmplitude.hasTorAmplitudeGE_of_hasTorAmplitude _ _ 1 b hPtor,
+    Stacks.Cohomology.TorAmplitude.hasTorAmplitudeGE_of_hasTorAmplitude
+      (S.toRingedSpace.restrict V.isOpenEmbedding) _ 1 b hPtor,
     nonempty_iso_singleFunctor_biprod_of_hasTorAmplitude
       (hasTorAmplitude_derivedPullback_tilde eV _ 0 0
         (hasTorAmplitudeCanonical_singleFunctor_of_flat

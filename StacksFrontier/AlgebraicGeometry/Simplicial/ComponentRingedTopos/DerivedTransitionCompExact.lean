@@ -30,6 +30,11 @@ compositor `f_ψ^* ⋙ f_φ^* ≅ f_{ψ ≫ φ}^*` of pullbacks of sheaves of mo
   complexes, by the compositor of pullbacks acting on complexes.
 -/
 
+attribute [local instance]
+  CategoryTheory.SimplicialSiteSituation.hasLeftDerivedFunctor_transitionPullbackOnHomotopy
+attribute [local instance]
+  CategoryTheory.SimplicialSiteSituation.isLeftDerivedFunctor_derivedTransitionPullback
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
@@ -46,13 +51,6 @@ variable (S : SimplicialSiteSituation.{u}) (O : Sheaf S.totalTopology CommRingCa
   [∀ (m n : SimplexCategory) (φ : m ⟶ n),
     (pullbackOnHomotopy (S.transitionRingedToposHom O φ)).HasLeftDerivedFunctor
       (targetQuasiIso (S.componentRingedTopos O m))]
-
-/-- Pullback of sheaves of modules along a transition morphism is right exact, being a left
-adjoint. -/
-instance transitionPullbackModules_preservesFiniteColimits {m n : SimplexCategory} (φ : m ⟶ n) :
-    PreservesFiniteColimits (S.transitionRingedToposHom O φ).toModulesHom.pullbackModules :=
-  AlgebraicGeometry.RingedToposHom.pullbackModules_preservesFiniteColimits
-    (S.transitionRingedToposHom O φ)
 
 section
 

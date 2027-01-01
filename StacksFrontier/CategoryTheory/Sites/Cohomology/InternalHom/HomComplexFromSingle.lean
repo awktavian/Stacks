@@ -103,8 +103,8 @@ termwise.** -/
 def sheafHomComplexSingleSourceIso :
     (sheafHomComplex Y ((single (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))
         (ComplexShape.up ℤ) 0).obj M) F).obj ≅
-      ((Stacks.SheafOfModules.InternalHom.internalHomSecondFunctor Y.J Y.O M).mapHomologicalComplex
-        (ComplexShape.up ℤ)).obj F :=
+      ((Stacks.SheafOfModules.InternalHom.internalHomSecondFunctor.{u, u, u, u}
+          Y.J Y.O M).mapHomologicalComplex (ComplexShape.up ℤ)).obj F :=
   Hom.isoOfComponents (homDegreeIsoSingleSource Y M F) (by
     rintro n _ rfl
     ext U s

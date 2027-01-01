@@ -75,7 +75,7 @@ variable {P : Ideal A → Prop} [IsWeakIdealSystem A P]
 followed by the identification of `A/I` with the global sections of `Spec (A/I)`. -/
 noncomputable def spfGammaComponentHomOn (I : SpfIndex A P) :
     CommRingCat.of A ⟶ Γ(Spec (spfQuotientOn A I), ⊤) :=
-  CommRingCat.ofHom (Ideal.Quotient.mk I.1) ≫ (Scheme.ΓSpecIso (spfQuotientOn A I)).inv
+  CommRingCat.ofHom (Ideal.Quotient.mk I.val) ≫ (Scheme.ΓSpecIso (spfQuotientOn A I)).inv
 
 /-- The component of the canonical map at an ideal of definition `I`: the quotient map `A → A/I`
 followed by the identification of `A/I` with the global sections of `Spec (A/I)`.
@@ -90,11 +90,12 @@ rings: the global sections of `𝒪_I` carry the pseudo-discrete topology, and t
 factors through the discrete `A/I`. -/
 noncomputable def spfGammaComponentOn (I : SpfIndex A P) :
     TopCommRingCat.of A ⟶ ((spfDiagramOn A P ⋙ pseudoDiscreteFunctor).obj I).obj (op ⊤) :=
-  letI : TopologicalSpace (A ⧸ I.1) := ⊥
-  letI : DiscreteTopology (A ⧸ I.1) := discreteTopology_bot _
+  letI : TopologicalSpace (A ⧸ I.val) := ⊥
+  letI : DiscreteTopology (A ⧸ I.val) := discreteTopology_bot _
   ⟨(spfGammaComponentHomOn A I).hom,
     continuous_pseudoDiscreteTopology_of_factorsThrough (spfComponentOn A I) ⊤
-      (Ideal.Quotient.mk I.1) (continuous_quotientMk_of_isOpen A I.1 I.isWeakIdealOfDefinition.1)
+      (Ideal.Quotient.mk I.val)
+          (continuous_quotientMk_of_isOpen A I.val I.isWeakIdealOfDefinition.1)
       (spfGammaComponentHomOn A I).hom (Scheme.ΓSpecIso (spfQuotientOn A I)).inv.hom fun _ => rfl⟩
 
 /-- The component of the canonical map at an ideal of definition, as a morphism of topological
@@ -110,7 +111,7 @@ omit [TopologicalSpace A] [IsTopologicalRing A] [IsWeakIdealSystem A P] in
 /-- The components of the canonical map are compatible with the transition maps of the inverse
 system: `A → A/I → A/J` is `A → A/J`, and the identifications of the quotients with rings of
 global sections are natural. -/
-theorem spfGammaComponentHomOn_comp {I J : SpfIndex A P} (h : I.1 ≤ J.1) :
+theorem spfGammaComponentHomOn_comp {I J : SpfIndex A P} (h : I.val ≤ J.val) :
     spfGammaComponentHomOn A I
         ≫ Scheme.Hom.appTop (Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h)))
       = spfGammaComponentHomOn A J := by
@@ -120,9 +121,9 @@ theorem spfGammaComponentHomOn_comp {I J : SpfIndex A P} (h : I.1 ≤ J.1) :
         ≫ (Scheme.ΓSpecIso (spfQuotientOn A J)).inv := by
     rw [Iso.inv_comp_eq, ← Category.assoc, ← Scheme.ΓSpecIso_naturality, Category.assoc,
       Iso.hom_inv_id, Category.comp_id]
-  have hmk : CommRingCat.ofHom (Ideal.Quotient.mk I.1)
+  have hmk : CommRingCat.ofHom (Ideal.Quotient.mk I.val)
         ≫ CommRingCat.ofHom (Ideal.Quotient.factor h)
-      = CommRingCat.ofHom (Ideal.Quotient.mk J.1) := by
+      = CommRingCat.ofHom (Ideal.Quotient.mk J.val) := by
     rw [← CommRingCat.ofHom_comp]
     exact congrArg CommRingCat.ofHom (RingHom.ext fun _ => rfl)
   rw [spfGammaComponentHomOn, spfGammaComponentHomOn, Category.assoc, key, ← Category.assoc, hmk]
@@ -133,7 +134,7 @@ system: `A → A/I → A/J` is `A → A/J`, and the identifications of the quoti
 global sections are natural.
 
 The ideals-of-definition case of `spfGammaComponentHomOn_comp`. -/
-theorem spfGammaComponentHom_comp {I J : IdealsOfDefinition A} (h : I.1 ≤ J.1) :
+theorem spfGammaComponentHom_comp {I J : IdealsOfDefinition A} (h : I.val ≤ J.val) :
     spfGammaComponentHom A I
         ≫ Scheme.Hom.appTop (Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h)))
       = spfGammaComponentHom A J :=

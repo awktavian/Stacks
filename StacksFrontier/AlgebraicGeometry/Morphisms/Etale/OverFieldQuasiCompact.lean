@@ -50,9 +50,9 @@ image, so every index occurs in a finite subcover. -/
 theorem finite_index_of_iso_sigma {I : Type u} {Z : I → Scheme.{u}} {U : Scheme.{u}}
     [CompactSpace U] (e : U ≅ ∐ Z) (z : ∀ i, Z i) : Finite I := by
   classical
-  have hOopen (i : I) : IsOpen ((Sigma.ι Z i).opensRange.1 : Set ↥(∐ Z)) :=
+  have hOopen (i : I) : IsOpen ((Sigma.ι Z i).opensRange.carrier : Set ↥(∐ Z)) :=
     (Sigma.ι Z i).opensRange.is_open'
-  have hCover : (Set.univ : Set ↥U) ⊆ ⋃ i, e.hom ⁻¹' (Sigma.ι Z i).opensRange.1 := by
+  have hCover : (Set.univ : Set ↥U) ⊆ ⋃ i, e.hom ⁻¹' (Sigma.ι Z i).opensRange.carrier := by
     intro x _hx
     obtain ⟨⟨i, y⟩, hy⟩ := (sigmaMk Z).surjective (e.hom x)
     rw [sigmaMk_mk] at hy

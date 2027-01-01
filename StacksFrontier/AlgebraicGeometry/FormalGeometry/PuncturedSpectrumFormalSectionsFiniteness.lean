@@ -175,7 +175,7 @@ public theorem maximalIdeal_mem_associatedPrimes_localization_iff (p : Ideal A) 
   rw [←
     Module.associatedPrimes.preimage_comap_associatedPrimes_eq_associatedPrimes_of_isLocalizedModule
     p.primeCompl (Localization.AtPrime p) (LocalizedModule.mkLinearMap p.primeCompl M)]
-  show (Ideal.comap (algebraMap A (Localization.AtPrime p))
+  change (Ideal.comap (algebraMap A (Localization.AtPrime p))
     (maximalIdeal (Localization.AtPrime p)) ∈ associatedPrimes A M) ↔ _
   rw [show Ideal.comap (algebraMap A (Localization.AtPrime p))
     (maximalIdeal (Localization.AtPrime p)) = p from
@@ -189,7 +189,7 @@ public theorem one_le_depth_localization_of_notMem_associatedPrimes (p : PrimeSp
     (1 : ℕ∞) ≤ Module.depth (Localization.AtPrime p.asIdeal)
       (maximalIdeal (Localization.AtPrime p.asIdeal))
       (LocalizedModule p.asIdeal.primeCompl M) := by
-  have _ : p.asIdeal.IsPrime := p.2
+  have _ : p.asIdeal.IsPrime := p.isPrime
   have _ : Module.Finite (Localization.AtPrime p.asIdeal)
       (LocalizedModule p.asIdeal.primeCompl M) :=
     Module.Finite.of_isLocalizedModule p.asIdeal.primeCompl
@@ -212,7 +212,7 @@ of a local ring `A` with `𝔭 ≠ 𝔪` the chain `𝔭 ⊊ 𝔪` lives in `V(�
 `A/𝔭`, so `dim(A/𝔭) ≥ 1`. -/
 public theorem one_le_ringKrullDim_quotient_of_ne_closedPoint (p : PrimeSpectrum A)
     (hp : p ≠ closedPoint A) : (1 : WithBot ℕ∞) ≤ ringKrullDim (A ⧸ p.asIdeal) := by
-  have _ : p.asIdeal.IsPrime := p.2
+  have _ : p.asIdeal.IsPrime := p.isPrime
   have hle : p ≤ closedPoint A :=
     (PrimeSpectrum.asIdeal_le_asIdeal _ _).1 (IsLocalRing.le_maximalIdeal_of_isPrime p.asIdeal)
   rw [ringKrullDim,
@@ -508,7 +508,7 @@ that the *class in the colimit* of such a section vanishes, which it does uncond
 public theorem injective_comparisonAt_of_associatedPoints_specializes_vanishing
     (hAss : ∀ x : (complementZeroLocus A a : Scheme),
       x ∈ Stacks.Divisors.associatedPoints F →
-      ∃ y : (complementZeroLocus A a : Scheme), x ⤳ y ∧ I ≤ y.1.asIdeal)
+      ∃ y : (complementZeroLocus A a : Scheme), x ⤳ y ∧ I ≤ y.val.asIdeal)
     (V : OpensNearVanishing A I a) :
     Function.Injective (ConcreteCategory.hom (comparisonAt A I a F V)) := by
   have _ : F.IsQuasicoherent := isQuasicoherent_of_isCoherent F

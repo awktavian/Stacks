@@ -73,8 +73,8 @@ theorem isAffineHom_algebraBaseChangeProjection :
 /-- If `f : X ⟶ h_T` is proper, then the projection `X_R ⟶ h_{Spec R}` is proper. -/
 theorem isProper_algebraBaseChangeStructure (hf : IsProper B S hS f.hom) :
     IsProper B S hS (algebraBaseChangeStructure B S hS T f R).hom :=
-  isProper_of_isPullback B S hS (algebraBaseChange B S hS T f R).2 X.2
-    (schemeSpace (algebraSpectrumOver B S hS T R)).2 (schemeSpace T).2
+  isProper_of_isPullback B S hS (algebraBaseChange B S hS T f R).property X.property
+    (schemeSpace (algebraSpectrumOver B S hS T R)).property (schemeSpace T).property
     (isPullback_algebraBaseChange B S hS T f R) hf
 
 /-- The morphism `X_{R'} ⟶ X_R` over `X` induced by an `A`-algebra map `φ : R →ₐ R'`. -/

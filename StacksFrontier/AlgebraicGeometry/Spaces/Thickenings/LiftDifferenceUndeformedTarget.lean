@@ -62,20 +62,21 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  {X W V : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
-  (hZ : IsFirstOrderThickening B S hS X Z.1)
-  (a : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶ W)
+  {X W V : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
+  (hZ : IsFirstOrderThickening B S hS X Z.val)
+  (a : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶ W)
 
 /-- An algebraic space is a thickening of itself: its top closed subspace. -/
 @[stacks 05ZK "part (1): an algebraic space is a thickening of itself"]
 theorem isThickening_top (Y : AlgebraicSpaces B S hS) : IsThickening B S hS Y ⊤ := by
   refine ⟨isClosedSubspace_top B S hS Y, fun y ↦
-    ⟨pointsMap B S hS Y.1 (inv (⊤ : Subfunctor Y.1).ι) y, ?_⟩⟩
-  have hid : pointsMap B S hS Y.1
-      (inv (⊤ : Subfunctor Y.1).ι ≫ (⊤ : Subfunctor Y.1).ι) = id := by
+    ⟨pointsMap B S hS Y.obj (inv (⊤ : Subfunctor Y.obj).ι) y, ?_⟩⟩
+  have hid : pointsMap B S hS Y.obj
+      (inv (⊤ : Subfunctor Y.obj).ι ≫ (⊤ : Subfunctor Y.obj).ι) = id := by
     rw [IsIso.inv_hom_id, pointsMap_id]
   exact congrArg (fun f ↦ f y)
-    ((pointsMap_comp B S hS Y.1 (inv (⊤ : Subfunctor Y.1).ι) (⊤ : Subfunctor Y.1).ι).symm.trans hid)
+    ((pointsMap_comp B S hS Y.obj (inv (⊤ : Subfunctor Y.obj).ι)
+        (⊤ : Subfunctor Y.obj).ι).symm.trans hid)
 
 /-- For two morphisms `c, c' : X ⟶ W` whose restrictions to the first order thickening
 `Z ⊂ X` are both `a`, their comorphisms read in `a_*(i^{-1}𝒪_X)` are a pair of lifts into the
@@ -120,7 +121,7 @@ sheaves. -/
 theorem isLocallySurjective_sheafHom_id_structureRingSheaf :
     Sheaf.IsLocallySurjective (𝟙 (structureRingSheaf B S hS W)) where
   imageSieve_mem {Vv} y := by
-    refine (SmallEtale.topology B S hS W.1).superset_covering (fun {Q} g _ ↦ ?_)
+    refine (SmallEtale.topology B S hS W.obj).superset_covering (fun {Q} g _ ↦ ?_)
       (GrothendieckTopology.top_mem _ _)
     exact ⟨(structureRingSheaf B S hS W).obj.map g.op y, rfl⟩
 
@@ -131,7 +132,7 @@ coming from `b^{-1}𝒪_V` through `b^♯ : b^{-1}𝒪_V ⟶ 𝒪_W`. -/
 theorem undeformedLiftDifferenceData_descend_eq_zero (c c' : X ⟶ W)
     (h : subspaceInclusion B S hS X Z ≫ c = a)
     (h' : subspaceInclusion B S hS X Z ≫ c' = a) (hb : c ≫ b = c' ≫ b)
-    (Vv : (SmallEtale B S hS W.1)ᵒᵖ)
+    (Vv : (SmallEtale B S hS W.obj)ᵒᵖ)
     (s : (inverseImageStructureSheaf B S hS b).obj.obj Vv) :
     letI := isLocallySurjective_sheafHom_id_structureRingSheaf B S hS (W := W)
     (undeformedLiftDifferenceData B S hS Z hZ a c c' h h').toQuotientDerivation.descend
@@ -152,9 +153,7 @@ theorem undeformedLiftDifferenceData_descend_eq_zero (c c' : X ⟶ W)
 /-- **The `𝒪_Z`-linear map `a^*Ω_{W/V} ⟶ 𝒞_{Z/X}` by which two lifts into an undeformed target
 differ.**  The sectionwise difference of their two comorphisms, read as a `V`-derivation of
 `𝒪_W` with values in `a_*𝒞_{Z/X}` and transposed to a map out of `a^*Ω_{W/V}`. -/
-@[stacks 0618 "the difference of two lifts of a morphism over a base along a first order \
-thickening of the source, for an UNDEFORMED target, where condition (3) of 061A is vacuous",
-  stacks 0619 "the difference read as a map out of the pulled back differentials, for an \
+@[stacks 0619 "the difference read as a map out of the pulled back differentials, for an \
 undeformed target"]
 def undeformedLiftDiff (c c' : X ⟶ W)
     (h : subspaceInclusion B S hS X Z ≫ c = a)

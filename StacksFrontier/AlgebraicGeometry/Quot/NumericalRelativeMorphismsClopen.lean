@@ -78,6 +78,13 @@ the condition defining `Coh^{P, L}_{Z ×_Q X / Q}` in Stacks 0DNF.
 * [Stacks Project, Tag 04MF](https://stacks.math.columbia.edu/tag/04MF)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite Topology
@@ -274,18 +281,19 @@ variable (B S hS) {Z X Q : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {z : Z ⟶ Q} 
     (hfp : IsFinitePresentation B S hS z) (hflat : IsFlat B S hS z) (hproper : IsProper B S hS z)
     (L : Modules.{u, u} B S hS
       (structureSheafQuotSituation (graphAmbientMap B S hS z x hZ hX hQ)
-        (isFinitePresentation_graphAmbientMap z x hZ hX hQ hfp hx_fp)).toCoherentSituation.X.1
+        (isFinitePresentation_graphAmbientMap z x hZ hX hQ hfp hx_fp)).toCoherentSituation.X.obj
       (structureSheafQuotSituation (graphAmbientMap B S hS z x hZ hX hQ)
-        (isFinitePresentation_graphAmbientMap z x hZ hX hQ hfp hx_fp)).toCoherentSituation.X.2)
+        (isFinitePresentation_graphAmbientMap z x hZ hX hQ hfp
+            hx_fp)).toCoherentSituation.X.property)
     [Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS
       (structureSheafQuotSituation (graphAmbientMap B S hS z x hZ hX hQ)
-        (isFinitePresentation_graphAmbientMap z x hZ hX hQ hfp hx_fp)).toCoherentSituation.X.1)
+        (isFinitePresentation_graphAmbientMap z x hZ hX hQ hfp hx_fp)).toCoherentSituation.X.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
         (structureSheafQuotSituation (graphAmbientMap B S hS z x hZ hX hQ)
-          (isFinitePresentation_graphAmbientMap z x hZ hX hQ hfp hx_fp)).toCoherentSituation.X.1
+          (isFinitePresentation_graphAmbientMap z x hZ hX hQ hfp hx_fp)).toCoherentSituation.X.obj
         (structureSheafQuotSituation (graphAmbientMap B S hS z x hZ hX hQ)
           (isFinitePresentation_graphAmbientMap z x hZ hX hQ
-            hfp hx_fp)).toCoherentSituation.X.2).O)).property
+            hfp hx_fp)).toCoherentSituation.X.property).O)).property
       L]
     (P : ℤ → ℤ)
 

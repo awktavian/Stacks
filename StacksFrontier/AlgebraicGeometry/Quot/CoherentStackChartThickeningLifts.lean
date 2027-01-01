@@ -85,47 +85,48 @@ variable {D x hx} {A' : Type u} [CommRing A']
 
 include hY in
 /-- The test scheme of a lift of `x` to `A'` is `Spec A'`. -/
-theorem thickeningLift_T_eq : y.1.right.T = D.thickeningTestScheme hY T :=
-  D.schemesOver_ext_of_isTerminal hY (congrArg (fun t => t.right) y.2)
+theorem thickeningLift_T_eq : y.val.right.T = D.thickeningTestScheme hY T :=
+  D.schemesOver_ext_of_isTerminal hY (congrArg (fun t => t.right) y.property)
 
 /-- The arrow `x ⟶ y` of a lift, as a morphism of `Coh_{X/Y}`. -/
-def thickeningLiftArrow : CoherentHom x y.1.right := y.1.hom
+def thickeningLiftArrow : CoherentHom x y.val.right := y.val.hom
 
 /-- The arrow of a lift lies over `Spec A ⟶ Spec A'`. -/
 theorem thickeningTestMap_comp_eqToHom :
     D.thickeningTestMap hY x hx T ≫ eqToHom (thickeningLift_T_eq hY y).symm =
       (thickeningLiftArrow y).base := by
-  have hw := Under.w (eqToHom y.2)
+  have hw := Under.w (eqToHom y.property)
   rw [Under.eqToHom_right] at hw
-  have hw' : (coherentCFG D).val.p.map y.1.hom ≫ eqToHom (congrArg (fun t => t.right) y.2) =
+  have hw' : (coherentCFG D).val.p.map y.val.hom ≫ eqToHom (congrArg (fun t => t.right)
+      y.property) =
       eqToHom hx ≫ T.arrow := hw
   apply CostructuredArrow.hom_ext
   rw [CostructuredArrow.comp_left, CostructuredArrow.eqToHom_left]
-  change (eqToHom hx ≫ T.arrow) ≫ _ = (coherentCFG D).val.p.map y.1.hom
+  change (eqToHom hx ≫ T.arrow) ≫ _ = (coherentCFG D).val.p.map y.val.hom
   exact (comp_eqToHom_iff _ _ _).2 hw'.symm
 
 /-- The module comparison of the lift attached to a lift of `x` to `A'`. -/
 def thickeningLiftFibreIso :
     (modulePullback B S hS (D.relativeMap (D.thickeningTestMap hY x hx T))).obj
         ((modulePullback B S hS (D.relativeMap (eqToHom (thickeningLift_T_eq hY y).symm))).obj
-          y.1.right.F) ≅ x.F :=
-  ((D.compComparison _ (eqToHom (thickeningLift_T_eq hY y).symm)).app y.1.right.F).symm ≪≫
-    eqToIso (congrArg (fun k => (modulePullback B S hS (D.relativeMap k)).obj y.1.right.F)
+          y.val.right.F) ≅ x.F :=
+  ((D.compComparison _ (eqToHom (thickeningLift_T_eq hY y).symm)).app y.val.right.F).symm ≪≫
+    eqToIso (congrArg (fun k => (modulePullback B S hS (D.relativeMap k)).obj y.val.right.F)
       (thickeningTestMap_comp_eqToHom hY y)) ≪≫
     @asIso _ _ _ _ (thickeningLiftArrow y).fibre (thickeningLiftArrow y).isIso_fibre
 
 /-- **The lift of the module of `x` attached to a lift of `x` to `A'`.** -/
 def thickeningLiftOfFiber : D.ThickeningLift x (D.thickeningTestMap hY x hx T) where
   F := (modulePullback B S hS (D.relativeMap (eqToHom (thickeningLift_T_eq hY y).symm))).obj
-    y.1.right.F
+    y.val.right.F
   quasicoherent := (pullbackObject' (modulePullbackStabilityOfFinitePresentation B S hS)
-    y.1.right (eqToHom (thickeningLift_T_eq hY y).symm)).quasicoherent
+    y.val.right (eqToHom (thickeningLift_T_eq hY y).symm)).quasicoherent
   finitePresentation := (pullbackObject' (modulePullbackStabilityOfFinitePresentation B S hS)
-    y.1.right (eqToHom (thickeningLift_T_eq hY y).symm)).finitePresentation
+    y.val.right (eqToHom (thickeningLift_T_eq hY y).symm)).finitePresentation
   flat := (pullbackObject' (modulePullbackStabilityOfFinitePresentation B S hS)
-    y.1.right (eqToHom (thickeningLift_T_eq hY y).symm)).flat
+    y.val.right (eqToHom (thickeningLift_T_eq hY y).symm)).flat
   properSupport := (pullbackObject' (modulePullbackStabilityOfFinitePresentation B S hS)
-    y.1.right (eqToHom (thickeningLift_T_eq hY y).symm)).properSupport
+    y.val.right (eqToHom (thickeningLift_T_eq hY y).symm)).properSupport
   fibre := (thickeningLiftFibreIso hY y).hom
   isIso_fibre := Iso.isIso_hom _
 
@@ -244,37 +245,37 @@ def kernelModuleIso {A' : Type u} [CommRing A']
   have hψφ : ∀ z, ψ (φ z) = z := (Scheme.ΓSpecIso (CommRingCat.of A')).hom_inv_id_apply
   have hkey := ringEquivOfEq_symm_appTop hU T
   let g := ((BigFppfOver.toScheme B S hS).map (eqToHom hU ≫ T.arrow)).appTop.hom
-  have hmem : ∀ z : RingHom.ker g, φ z.1 ∈ RingHom.ker T.q := fun z => by
-    rw [RingHom.mem_ker, ← hkey, show g z.1 = 0 from z.2, map_zero]
-  have hmem' : ∀ m : RingHom.ker T.q, ψ m.1 ∈ RingHom.ker g := fun m =>
+  have hmem : ∀ z : RingHom.ker g, φ z.val ∈ RingHom.ker T.q := fun z => by
+    rw [RingHom.mem_ker, ← hkey, show g z.val = 0 from z.property, map_zero]
+  have hmem' : ∀ m : RingHom.ker T.q, ψ m.val ∈ RingHom.ker g := fun m =>
     RingHom.mem_ker.2 <| (ringEquivOfEq hU).symm.injective <| by
       rw [map_zero]
-      change (ringEquivOfEq hU).symm (g (ψ m.1)) = 0
+      change (ringEquivOfEq hU).symm (g (ψ m.val)) = 0
       rw [hkey, hφψ]
-      exact m.2
+      exact m.property
   letI : Module Γ((BigFppfOver.toScheme B S hS).obj U, ⊤) (RingHom.ker T.q) :=
     Module.compHom _ (ringEquivOfEq hU).symm.toRingHom
   refine (LinearEquiv.toModuleIso (X₁ := RingHom.ker g) (X₂ := RingHom.ker T.q)
-    { toFun := fun z => (⟨φ z.1, hmem z⟩ : RingHom.ker T.q)
-      invFun := fun m => (⟨ψ m.1, hmem' m⟩ : RingHom.ker g)
-      left_inv := fun z => Subtype.ext (hψφ z.1)
-      right_inv := fun m => Subtype.ext (hφψ m.1)
-      map_add' := fun z z' => Subtype.ext (map_add φ z.1 z'.1)
+    { toFun := fun z => (⟨φ z.val, hmem z⟩ : RingHom.ker T.q)
+      invFun := fun m => (⟨ψ m.val, hmem' m⟩ : RingHom.ker g)
+      left_inv := fun z => Subtype.ext (hψφ z.val)
+      right_inv := fun m => Subtype.ext (hφψ m.val)
+      map_add' := fun z z' => Subtype.ext (map_add φ z.val z'.val)
       map_smul' := fun a z => ?_ }) ≪≫ Iso.refl _
   obtain ⟨y, rfl⟩ := Stacks.Smooth.surjective_appTop_of_isFirstOrderThickening hh a
   apply Subtype.ext
   have h1 : (((BigFppfOver.toScheme B S hS).map (eqToHom hU ≫ T.arrow)).appTop.hom y • z :
-      RingHom.ker g).1 = y * z.1 := by
+      RingHom.ker g).val = y * z.val := by
     rw [show ((BigFppfOver.toScheme B S hS).map (eqToHom hU ≫ T.arrow)).appTop.hom y • z =
       y • z from Stacks.Smooth.kerModule_smul _ _ y z]
     rfl
   change φ (((BigFppfOver.toScheme B S hS).map (eqToHom hU ≫ T.arrow)).appTop.hom y • z :
-      RingHom.ker g).1 = _
+      RingHom.ker g).val = _
   rw [h1, map_mul]
-  change φ y * φ z.1 = ((((ringEquivOfEq hU).symm (g y)) • (⟨φ z.1, hmem z⟩ : RingHom.ker T.q) :
+  change φ y * φ z.val = ((((ringEquivOfEq hU).symm (g y)) • (⟨φ z.val, hmem z⟩ : RingHom.ker T.q) :
     RingHom.ker T.q) : A')
   rw [hkey, Stacks.Smooth.kerModule_smul T.squareZeroSurjection.1
-    T.squareZeroSurjection.2 (φ y) ⟨φ z.1, hmem z⟩]
+    T.squareZeroSurjection.2 (φ y) ⟨φ z.val, hmem z⟩]
   rfl
 
 /-- **The kernel identification is natural in the thickening**: for a morphism of square-zero
@@ -290,15 +291,15 @@ theorem kernelModuleIso_hom_apply {A₁ A₂ : Type u} [CommRing A₁] [CommRing
       ((BigFppfOver.toScheme B S hS).map (eqToHom hU ≫ T₂.arrow)))
     (z : testKernelModule hU T₁ hh₁) :
     ((kernelModuleIso hU T₂ hh₂).hom
-      ⟨((BigFppfOver.toScheme B S hS).map (thickeningOverMap f)).appTop.hom z.1, by
+      ⟨((BigFppfOver.toScheme B S hS).map (thickeningOverMap f)).appTop.hom z.val, by
         rw [RingHom.mem_ker, ← CommRingCat.comp_apply, ← Scheme.Hom.comp_appTop,
           ← CategoryTheory.Functor.map_comp, Category.assoc, arrow_comp_thickeningOverMap]
-        exact z.2⟩ : RingHom.ker T₂.q).1 =
-      f.ringHom (((kernelModuleIso hU T₁ hh₁).hom z : RingHom.ker T₁.q).1) := by
+        exact z.property⟩ : RingHom.ker T₂.q).val =
+      f.ringHom (((kernelModuleIso hU T₁ hh₁).hom z : RingHom.ker T₁.q).val) := by
   change (Scheme.ΓSpecIso (CommRingCat.of A₂)).hom.hom
-      (((BigFppfOver.toScheme B S hS).map (thickeningOverMap f)).appTop.hom z.1) =
-    f.ringHom ((Scheme.ΓSpecIso (CommRingCat.of A₁)).hom.hom z.1)
-  exact congrArg (fun φ => φ.hom z.1) (Scheme.ΓSpecIso_naturality (CommRingCat.ofHom f.ringHom))
+      (((BigFppfOver.toScheme B S hS).map (thickeningOverMap f)).appTop.hom z.val) =
+    f.ringHom ((Scheme.ΓSpecIso (CommRingCat.of A₁)).hom.hom z.val)
+  exact congrArg (fun φ => φ.hom z.val) (Scheme.ΓSpecIso_naturality (CommRingCat.ofHom f.ringHom))
 
 end Kernel
 

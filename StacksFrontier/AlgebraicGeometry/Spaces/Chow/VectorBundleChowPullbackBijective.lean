@@ -35,7 +35,7 @@ namespace AlgebraicGeometry.Space
 variable (D : BaseSpaceDimensionSituation.{u}) (W : AlgebraicSpaces D.site D.base D.base_mem)
     (F : SheafOfModules.{u} (structureRingSheaf D.site D.base D.base_mem W)) (r : ℕ)
     [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank F r]
-    (sW : W.1 ⟶ D.space) (hW : D.IsGood sW)
+    (sW : W.obj ⟶ D.space) (hW : D.IsGood sW)
 
 /-- **Stacks 0ERW.** In Situation 0EDT let `X/B` be good, let `ℰ` be a finite locally free
 `𝒪_X`-module of rank `r` and let `p : E = Spec(Sym^*(ℰ)) → X` be the associated vector bundle.

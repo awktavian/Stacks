@@ -87,8 +87,8 @@ noncomputable def moduleStalkLarge (p : J.Point.{w}) (O : Sheaf J CommRingCat.{w
     ModuleCat.{max w m} ((p.presheafFiber (A := CommRingCat.{w})).obj O.obj) :=
   let D := FinallySmall.FilteredFinalModel.{w} (p.fiber.Elementsᵒᵖ)
   let G : D ⥤ p.fiber.Elementsᵒᵖ := FinallySmall.fromFilteredFinalModel _
-  let R := G ⋙ (CategoryOfElements.π p.fiber).op ⋙ (commRingSheafToRingSheaf O).obj
-  let M := G ⋙ (CategoryOfElements.π p.fiber).op ⋙
+  let R := G ⋙ (Functor.Elements.π p.fiber).op ⋙ (commRingSheafToRingSheaf O).obj
+  let M := G ⋙ (Functor.Elements.π p.fiber).op ⋙
     F.val.presheaf ⋙ AddCommGrpCat.uliftFunctor.{w}
   let cR := colimit.cocone R
   let hR : IsColimit cR := colimit.isColimit R
@@ -97,17 +97,17 @@ noncomputable def moduleStalkLarge (p : J.Point.{w}) (O : Sheaf J CommRingCat.{w
   letI (i : D) : Module (R.obj i) (M.obj i) := by
     change Module _ (ULift (F.val.obj _))
     letI : Module ((commRingSheafToRingSheaf O).obj.obj
-        ((CategoryOfElements.π p.fiber).op.obj (G.obj i)))
-        (F.val.obj ((CategoryOfElements.π p.fiber).op.obj (G.obj i))) :=
+        ((Functor.Elements.π p.fiber).op.obj (G.obj i)))
+        (F.val.obj ((Functor.Elements.π p.fiber).op.obj (G.obj i))) :=
       (F.val.obj _).isModule
     infer_instance
   letI : Module cR.pt cM.pt :=
     IsColimit.module R M (fun {i j} f r x => by
       let : Module (R.obj i)
-          (F.val.presheaf.obj ((CategoryOfElements.π p.fiber).op.obj (G.obj i))) :=
+          (F.val.presheaf.obj ((Functor.Elements.π p.fiber).op.obj (G.obj i))) :=
         (F.val.obj _).isModule
       let : Module (R.obj j)
-          (F.val.presheaf.obj ((CategoryOfElements.π p.fiber).op.obj (G.obj j))) :=
+          (F.val.presheaf.obj ((Functor.Elements.π p.fiber).op.obj (G.obj j))) :=
         (F.val.obj _).isModule
       change ULift.up (F.val.map _ (r • x.down)) = ULift.up (_ • F.val.map _ x.down)
       congr 1
@@ -116,7 +116,7 @@ noncomputable def moduleStalkLarge (p : J.Point.{w}) (O : Sheaf J CommRingCat.{w
       ((p.presheafFiber (A := CommRingCat.{w})).obj O.obj) :=
     Functor.Final.colimitIso G _ ≪≫
       (preservesColimitIso (forget₂ CommRingCat RingCat)
-        ((CategoryOfElements.π p.fiber).op ⋙ O.obj)).symm
+        ((Functor.Elements.π p.fiber).op ⋙ O.obj)).symm
   (ModuleCat.restrictScalars e.inv.hom).obj (ModuleCat.of cR.pt cM.pt)
 
 end Stacks
@@ -129,19 +129,20 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 with the étale local ring, together with its normalisation on every germ of a regular
 function on a small étale neighbourhood. -/
 noncomputable def pointStalkRingEquivData (X : AlgebraicSpaces B S hS)
-    (x : GeometricPoint B S hS X.1) :
-    { e : ((etaleSitePoint B S hS X.1 x X.2).presheafFiber (A := CommRingCat.{u})).obj
-        (smallEtaleRingedTopos B S hS X).O.obj ≃+* etaleLocalRing B S hS X.1 x //
+    (x : GeometricPoint B S hS X.obj) :
+    { e : ((etaleSitePoint B S hS X.obj x X.property).presheafFiber (A := CommRingCat.{u})).obj
+        (smallEtaleRingedTopos B S hS X).O.obj ≃+* etaleLocalRing B S hS X.obj x //
       ∀ (U : SmallEtaleNeighborhood x)
-        (a : (structurePresheaf B S hS X.1).obj (Opposite.op U.chart)),
-        e ((etaleSitePoint B S hS X.1 x X.2).toPresheafFiber U.chart ⟨U.point, U.point_comp⟩
+        (a : (structurePresheaf B S hS X.obj).obj (Opposite.op U.chart)),
+        e ((etaleSitePoint B S hS X.obj x X.property).toPresheafFiber U.chart
+            ⟨U.point, U.point_comp⟩
             (smallEtaleRingedTopos B S hS X).O.obj a) =
-          etaleLocalRingGerm B S hS X.1 x (Opposite.op U) a } := by
-  let p := etaleSitePoint B S hS X.1 x X.2
+          etaleLocalRingGerm B S hS X.obj x (Opposite.op U) a } := by
+  let p := etaleSitePoint B S hS X.obj x X.property
   let O := (smallEtaleRingedTopos B S hS X).O.obj
-  let D := SmallEtaleNeighborhood.sections (x := x) (liftedStructurePresheaf B S hS X.1)
+  let D := SmallEtaleNeighborhood.sections (x := x) (liftedStructurePresheaf B S hS X.obj)
   letI : IsCofiltered (SmallEtaleNeighborhood x) :=
-    isCofiltered_smallEtaleNeighborhood B S hS X.1 X.2 x
+    isCofiltered_smallEtaleNeighborhood B S hS X.obj X.property x
   letI : PreservesColimitsOfShape (SmallEtaleNeighborhood x)ᵒᵖ
       (forget CommRingCat.{u + 1}) :=
     preservesColimitsOfShape_of_equiv
@@ -186,14 +187,14 @@ noncomputable def pointStalkRingEquivData (X : AlgebraicSpaces B S hS)
       obtain ⟨V, f, v, hv, hab''⟩ :=
         (p.toPresheafFiber_eq_iff' U.unop.chart
           ⟨U.unop.point, U.unop.point_comp⟩ a.down b.down).mp hab'
-      let W : SmallEtaleNeighborhood x := ⟨V, v.1, v.2⟩
+      let W : SmallEtaleNeighborhood x := ⟨V, v.val, v.property⟩
       let g : W ⟶ U.unop := ⟨f, congrArg Subtype.val hv⟩
       exact (ConcreteCategory.congr_hom (colimit.w D g.op) a).symm.trans
         ((congrArg (colimit.ι D (Opposite.op W))
           (show D.map g.op a = D.map g.op b from congrArg ULift.up hab'')).trans
           (ConcreteCategory.congr_hom (colimit.w D g.op) b))
     · obtain ⟨U, v, s, hs⟩ := p.toPresheafFiber_jointly_surjective a.down
-      refine ⟨colimit.ι D (Opposite.op ⟨U, v.1, v.2⟩) (ULift.up s), ?_⟩
+      refine ⟨colimit.ι D (Opposite.op ⟨U, v.val, v.property⟩) (ULift.up s), ?_⟩
       rw [hq]
       change ULift.up (p.toPresheafFiber U v O s) = a
       exact congrArg ULift.up hs
@@ -207,34 +208,34 @@ noncomputable def pointStalkRingEquivData (X : AlgebraicSpaces B S hS)
 /-- The stalk of the structure sheaf at the point of the small étale site determined by a
 geometric point is the étale local ring at that geometric point. -/
 noncomputable def pointStalkRingEquiv (X : AlgebraicSpaces B S hS)
-    (x : GeometricPoint B S hS X.1) :
-    ((etaleSitePoint B S hS X.1 x X.2).presheafFiber (A := CommRingCat.{u})).obj
-      (smallEtaleRingedTopos B S hS X).O.obj ≃+* etaleLocalRing B S hS X.1 x :=
-  (pointStalkRingEquivData B S hS X x).1
+    (x : GeometricPoint B S hS X.obj) :
+    ((etaleSitePoint B S hS X.obj x X.property).presheafFiber (A := CommRingCat.{u})).obj
+      (smallEtaleRingedTopos B S hS X).O.obj ≃+* etaleLocalRing B S hS X.obj x :=
+  (pointStalkRingEquivData B S hS X x).val
 
 /-- The comparison with the étale local ring sends the germ at a lift of the geometric point
 of a regular function on an étale chart to the germ of that function on the corresponding
 small étale neighbourhood. -/
 theorem pointStalkRingEquiv_germ_neighborhood (X : AlgebraicSpaces B S hS)
-    (x : GeometricPoint B S hS X.1) (U : SmallEtaleNeighborhood x)
-    (a : (structurePresheaf B S hS X.1).obj (Opposite.op U.chart)) :
+    (x : GeometricPoint B S hS X.obj) (U : SmallEtaleNeighborhood x)
+    (a : (structurePresheaf B S hS X.obj).obj (Opposite.op U.chart)) :
     pointStalkRingEquiv B S hS X x
-        ((etaleSitePoint B S hS X.1 x X.2).toPresheafFiber U.chart ⟨U.point, U.point_comp⟩
+        ((etaleSitePoint B S hS X.obj x X.property).toPresheafFiber U.chart ⟨U.point, U.point_comp⟩
           (smallEtaleRingedTopos B S hS X).O.obj a) =
-      etaleLocalRingGerm B S hS X.1 x (Opposite.op U) a :=
-  (pointStalkRingEquivData B S hS X x).2 U a
+      etaleLocalRingGerm B S hS X.obj x (Opposite.op U) a :=
+  (pointStalkRingEquivData B S hS X x).property U a
 
 /-- The comparison with the étale local ring read off a lift of the geometric point into an
 étale chart rather than a small étale neighbourhood. -/
 theorem pointStalkRingEquiv_germ (X : AlgebraicSpaces B S hS)
-    (x : GeometricPoint B S hS X.1) (U : SmallEtale B S hS X.1)
-    (p : GeometricFiber B S hS X.1 x U)
-    (a : (structurePresheaf B S hS X.1).obj (Opposite.op U)) :
+    (x : GeometricPoint B S hS X.obj) (U : SmallEtale B S hS X.obj)
+    (p : GeometricFiber B S hS X.obj x U)
+    (a : (structurePresheaf B S hS X.obj).obj (Opposite.op U)) :
     pointStalkRingEquiv B S hS X x
-        ((etaleSitePoint B S hS X.1 x X.2).toPresheafFiber U p
-          (structurePresheaf B S hS X.1) a) =
-      etaleLocalRingGerm B S hS X.1 x (Opposite.op ⟨U, p.1, p.2⟩) a :=
-  pointStalkRingEquiv_germ_neighborhood B S hS X x ⟨U, p.1, p.2⟩ a
+        ((etaleSitePoint B S hS X.obj x X.property).toPresheafFiber U p
+          (structurePresheaf B S hS X.obj) a) =
+      etaleLocalRingGerm B S hS X.obj x (Opposite.op ⟨U, p.val, p.property⟩) a :=
+  pointStalkRingEquiv_germ_neighborhood B S hS X x ⟨U, p.val, p.property⟩ a
 
 /-- **Stacks 05VQ.** The stalk of an `𝒪_X`-module at a geometric point `x̄` of an algebraic
 space, as a module over the étale local ring `𝒪_{X, x̄}`: the stalk at the point of the small
@@ -242,10 +243,10 @@ space, as a module over the étale local ring `𝒪_{X, x̄}`: the stalk at the 
 `AlgebraicGeometry.Space.pointStalkRingEquiv`. -/
 @[stacks 05VQ "the module stalk at a geometric point"]
 noncomputable def geometricModuleStalk (X : AlgebraicSpaces B S hS)
-    (x : GeometricPoint B S hS X.1) (F : Modules.{u, m} B S hS X.1 X.2) :
-    ModuleCat (etaleLocalRing B S hS X.1 x) :=
+    (x : GeometricPoint B S hS X.obj) (F : Modules.{u, m} B S hS X.obj X.property) :
+    ModuleCat (etaleLocalRing B S hS X.obj x) :=
   (ModuleCat.extendScalars (pointStalkRingEquiv B S hS X x).toRingHom).obj
-    (Stacks.moduleStalkLarge (etaleSitePoint B S hS X.1 x X.2)
+    (Stacks.moduleStalkLarge (etaleSitePoint B S hS X.obj x X.property)
       (smallEtaleRingedTopos B S hS X).O F)
 
 end AlgebraicGeometry.Space

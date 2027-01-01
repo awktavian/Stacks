@@ -151,13 +151,13 @@ base-change clause into the same clause for a quotient onto the structure sheaf;
 theorem mono_pullback_map_tensorRight_iff
     (hg : Stacks.RingedSpace.PullbackStalkFormula g.toLRSHom.toShHom)
     (N : X.Modules)
-    [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 N]
+    [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property N]
     {A A' : X.Modules} (φ : A ⟶ A') :
     Mono ((Scheme.Modules.pullback g).map
         (((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.sheaf).flip.obj N).map
           φ)) ↔
       Mono ((Scheme.Modules.pullback g).map φ) := by
-  have hinv : AlgebraicGeometry.SheafOfModules.IsInvertible X'.presheaf X'.ringCatSheaf.2
+  have hinv : AlgebraicGeometry.SheafOfModules.IsInvertible X'.presheaf X'.ringCatSheaf.property
       ((Scheme.Modules.pullback g).obj N) :=
     Stacks.RingedSpace.algebraicGeometryIsInvertible_modulePullback g.toLRSHom.toShHom N
   have hcA := Stacks.RingedSpace.isIso_comparison_of_pullbackStalkFormula _ hg A N
@@ -195,7 +195,7 @@ theorem mono_pullback_map_tensorRight_iff
     (Stacks.RingedSpace.comparison g.toLRSHom.toShHom A' N) hsq).trans ?_
   have : ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X'.sheaf).flip.obj
       ((Scheme.Modules.pullback g).obj N)).IsEquivalence :=
-    tensorRightFunctor_isEquivalence X'.presheaf X'.ringCatSheaf.2
+    tensorRightFunctor_isEquivalence X'.presheaf X'.ringCatSheaf.property
       ((Scheme.Modules.pullback g).obj N)
   exact Stacks.mono_map_iff_of_isEquivalence
     ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X'.sheaf).flip.obj
@@ -220,7 +220,7 @@ theorem mono_quotientKernelBaseChangeMap_iff_tensorRight
     (hL : Q'.L ≅ (Scheme.Modules.pullback g).obj Q.L)
     (hq : Q'.q ≫ hL.hom = hE.hom ≫ (Scheme.Modules.pullback g).map Q.q)
     (N : X.Modules)
-    [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 N] :
+    [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property N] :
     Mono (quotientKernelBaseChangeMap g E E' hE Q Q' hL hq) ↔
       Mono ((Scheme.Modules.pullback g).map
         (((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.sheaf).flip.obj N).map
@@ -249,9 +249,9 @@ theorem mono_quotientKernelBaseChangeMap_iff_tensorPowerNegOne
     Mono (quotientKernelBaseChangeMap g E E' hE Q Q' hL hq) ↔
       Mono ((Scheme.Modules.pullback g).map
         (((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} X.sheaf).flip.obj
-          (tensorPower X.presheaf X.ringCatSheaf.2 Q.L (-1))).map (kernel.ι Q.q))) :=
+          (tensorPower X.presheaf X.ringCatSheaf.property Q.L (-1))).map (kernel.ι Q.q))) :=
   let := Q.invertible
-  have := tensorPower_isInvertible X.presheaf X.ringCatSheaf.2 Q.L (-1)
+  have := tensorPower_isInvertible X.presheaf X.ringCatSheaf.property Q.L (-1)
   mono_quotientKernelBaseChangeMap_iff_tensorRight g hg E E' hE Q Q' hL hq _
 
 end Stacks.Divisors

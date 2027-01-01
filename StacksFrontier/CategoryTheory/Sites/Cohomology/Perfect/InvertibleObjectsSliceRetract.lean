@@ -54,6 +54,11 @@ then of finite type only for a subterminal `W`.
 * [Stacks Project, Tag 0FPY](https://stacks.math.columbia.edu/tag/0FPY)
 -/
 
+attribute [local instance] AlgebraicGeometry.RingedSite.InvertibleDerived.hasSheafify_over'
+attribute [local instance] AlgebraicGeometry.RingedSite.InvertibleDerived.ovF_additive
+attribute [local instance]
+  AlgebraicGeometry.RingedSite.InvertibleDerived.wEqualsLocallyBijective_over'
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory AlgebraicGeometry
@@ -95,23 +100,12 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 attribute [local instance] ringSheafSectionsCommRing ringSheafOverSectionsCommRing
 
-attribute [local implicit_reducible]
-  Stacks.SheafOfModules.Tensor.tensorComplex
-  CategoryTheory.sheafCompose
-  CategoryTheory.Functor.sheafPushforwardContinuous
-  ModuleCat.restrictScalars
-  ModuleCat.RestrictScalars.obj'
-  PresheafOfModules.pushforward
-  PresheafOfModules.pushforward₀
-  PresheafOfModules.pushforward₀Obj
-  PresheafOfModules.presheaf
-  PresheafOfModules.toPresheaf
-  PresheafOfModules.restrictScalars
-  PresheafOfModules.restrictScalarsObj
-  SheafOfModules.pushforward
-  SheafOfModules.overFunctor
-  SheafOfModules.toSheaf
-  SheafOfModules.forget
+attribute [local implicit_reducible] Stacks.SheafOfModules.Tensor.tensorComplex
+  CategoryTheory.Functor.sheafPushforwardContinuous ModuleCat.restrictScalars
+  ModuleCat.RestrictScalars.obj' PresheafOfModules.pushforward PresheafOfModules.pushforward₀
+  PresheafOfModules.pushforward₀Obj PresheafOfModules.presheaf PresheafOfModules.toPresheaf
+  PresheafOfModules.restrictScalars PresheafOfModules.restrictScalarsObj SheafOfModules.pushforward
+  SheafOfModules.overFunctor SheafOfModules.toSheaf SheafOfModules.forget
 
 variable {X : RingedSite.{u, u, u}} [HasSheafify X.J AddCommGrpCat.{u}]
   [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
@@ -166,7 +160,8 @@ theorem unitHom_ext_of_terminal {W : X.C} {F : Mod (X.over W).O}
   refine (SheafOfModules.unitHomEquiv F).injective (Subtype.ext (funext fun V => ?_))
   obtain ⟨V⟩ := V
   let k : V ⟶ Over.mk (𝟙 W) := Over.homMk V.hom
-  rw [← (SheafOfModules.unitHomEquiv F f).2 k.op, ← (SheafOfModules.unitHomEquiv F g).2 k.op,
+  rw [← (SheafOfModules.unitHomEquiv F f).property k.op,
+      ← (SheafOfModules.unitHomEquiv F g).property k.op,
     SheafOfModules.unitHomEquiv_apply_coe, SheafOfModules.unitHomEquiv_apply_coe]
   exact congrArg (F.val.map k.op) h
 
@@ -197,15 +192,22 @@ theorem tensorComplexOverIso_hom_sum {W : X.C} (Mc Nc : CochainComplex (Mod X.O)
     tensorComplexOverIso_inv_tensorComplexSection X W Mc Nc (Over.mk (𝟙 W)) (deg i)
       (rdeg i) 0 (hdeg i) (a i) (b i)
 
+omit [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+    [∀ W : X.C, HasSheafify (X.J.over W) AddCommGrpCat.{u}]
+    [∀ W : X.C, (X.J.over W).WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- Restriction to the localized site preserves finite limits. -/
-instance ovFPreservesFiniteLimits (W : X.C) : PreservesFiniteLimits (ovF X W) :=
+theorem ovFPreservesFiniteLimits (W : X.C) : PreservesFiniteLimits (ovF X W) :=
   Stacks.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteLimits
     (R := Stacks.SheafOfModules.Tensor.ringSheaf X.O) W
 
+attribute [local instance] AlgebraicGeometry.RingedSite.InvertibleDerived.ovFPreservesFiniteLimits
+
 /-- Restriction to the localized site preserves finite colimits. -/
-instance ovFPreservesFiniteColimits (W : X.C) : PreservesFiniteColimits (ovF X W) :=
+theorem ovFPreservesFiniteColimits (W : X.C) : PreservesFiniteColimits (ovF X W) :=
   Stacks.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteColimits
     (R := Stacks.SheafOfModules.Tensor.ringSheaf X.O) W
+
+attribute [local instance] AlgebraicGeometry.RingedSite.InvertibleDerived.ovFPreservesFiniteColimits
 
 /-! ### The data on the localized site, at one spelling
 

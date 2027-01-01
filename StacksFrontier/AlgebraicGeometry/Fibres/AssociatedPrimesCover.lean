@@ -187,7 +187,7 @@ theorem injective_pi_iff_forall_exists_notMem [IsNoetherianRing R] (g : ι → R
     simpa using congrFun hm i
   · obtain ⟨s, hs⟩ :=
       (IsLocalizedModule.eq_zero_iff (Submonoid.powers (g i)) (l i)).mp (congrFun hm i)
-    obtain ⟨k, hk⟩ := (Submonoid.mem_powers_iff _ _).mp s.2
+    obtain ⟨k, hk⟩ := (Submonoid.mem_powers_iff _ _).mp s.property
     exact ⟨k, hk ▸ hs⟩
 
 /-- Over a Noetherian ring, the map `m ↦ (g i • m)` is injective exactly when the standard

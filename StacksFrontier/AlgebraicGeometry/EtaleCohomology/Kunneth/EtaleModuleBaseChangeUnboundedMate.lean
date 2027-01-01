@@ -41,6 +41,9 @@ sheaves of modules to the ringed one.
 * [Stacks Project, Tag 0F1H](https://stacks.math.columbia.edu/tag/0F1H)
 -/
 
+attribute [local instance] Stacks.EtaleCohomology.additive_etaleModulesEquivalence
+attribute [local instance] Stacks.EtaleCohomology.etaleRingedPullback_additive
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry

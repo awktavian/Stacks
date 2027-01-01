@@ -50,9 +50,7 @@ namespace Stacks.Cohomology.PerfectDualExt
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local implicit_reducible] structureSheafRing StrictlyPerfect.structureSheafOfRings
-  CategoryTheory.sheafCompose
   Stacks.SheafOfModules.Tensor.ringSheaf
-attribute [local instance_reducible] AlgebraicGeometry.SheafedSpace.sheaf
 
 variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
 

@@ -128,7 +128,7 @@ instance hasAffinePropertyIsQuasiAffineHom :
   eq_targetAffineLocally' := by
     ext X Y f
     rw [isQuasiAffineHom_iff]
-    exact ⟨fun h U ↦ h U.1 U.2, fun h U hU ↦ h ⟨U, hU⟩⟩
+    exact ⟨fun h U ↦ h U.val U.property, fun h U hU ↦ h ⟨U, hU⟩⟩
 
 /-- Quasi-affineness of a morphism of schemes is Zariski local on the target. -/
 theorem isQuasiAffineHom_isZariskiLocalAtTarget :
@@ -156,7 +156,7 @@ theorem isQuasiAffineHom_iff_exists_isOpenCover {X S : Scheme.{u}} (f : X ⟶ S)
       IsOpenCover (fun i ↦ (U i : S.Opens)) ∧
         ∀ i, Scheme.IsQuasiAffine (f ⁻¹ᵁ (U i : S.Opens)).toScheme :=
   ⟨fun hf ↦ ⟨S.affineOpens, id, iSup_affineOpens_eq_top S, fun i ↦
-      hf.isQuasiAffine_preimage (i : S.Opens) i.2⟩,
+      hf.isQuasiAffine_preimage (i : S.Opens) i.property⟩,
     fun ⟨_, U, hU, h⟩ ↦ (isQuasiAffineHom_iff_of_isOpenCover f U hU).mpr h⟩
 
 end AlgebraicGeometry

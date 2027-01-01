@@ -52,7 +52,7 @@ datum is the identification carrying the 03LU tag by
 by `Stacks.CategoryTheory.isoWhiskerLeft_trans_rightUnitor_hom_app`: no spelling of
 `AlgebraicGeometry.Space.modulePullback` is unfolded. -/
 theorem modulePullbackCompIso_id_left_hom_app {R Y : AlgebraicSpaces B S hS} (v : R ⟶ Y)
-    (M : Modules.{u, u} B S hS Y.1 Y.2) :
+    (M : Modules.{u, u} B S hS Y.obj Y.property) :
     (modulePullbackCompIso B S hS (𝟙 R) v).hom.app M =
       (modulePullbackIdIso B S hS R).hom.app ((modulePullback B S hS v).obj M) := by
   have h1 := (modulePushforwardCoherence B S hS).modulePullbackCompIso_id_left v
@@ -71,7 +71,7 @@ This is the hypothesis `hsite` of
 `κ = modulePullbackCompIso`, `r = 𝟙`, `ρr = (modulePullbackIdIso …).app Z` and `Fc = 𝟙`: the
 naturality of the unit law, with the transport along `𝟙 ≫ v = v` reflexive. -/
 theorem modulePullbackIdIso_hom_app_square {R Y : AlgebraicSpaces B S hS} (v : R ⟶ Y)
-    {M : Modules.{u, u} B S hS Y.1 Y.2} {Zr : Modules.{u, u} B S hS R.1 R.2}
+    {M : Modules.{u, u} B S hS Y.obj Y.property} {Zr : Modules.{u, u} B S hS R.obj R.property}
     (ζ : (modulePullback B S hS v).obj M ≅ Zr) (hv : 𝟙 R ≫ v = v) :
     (modulePullback B S hS (𝟙 R)).map ζ.hom ≫
         (modulePullbackIdIso B S hS R).hom.app Zr ≫ 𝟙 Zr =

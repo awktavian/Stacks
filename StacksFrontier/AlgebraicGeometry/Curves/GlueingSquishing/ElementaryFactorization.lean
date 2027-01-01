@@ -152,7 +152,8 @@ this from two ingredients, and the state of each is as follows.
   `0 → 𝒜/𝒪_X → f_*𝒪_{X'}/𝒪_X → f_*𝒪_{X'}/𝒜 → 0`, the fibre sum comparing the measure of the
   upper half with lengths over `𝒪_{X, x}`, strictness at both ends, and the measure itself are
   all proved — `Stacks.GlueSquishFactor.measureOver` in
-  `StacksFrontier.AlgebraicGeometry.Curves.GlueingSquishing.BadPointsSum`. What is still missing is the identification of each
+  `StacksFrontier.AlgebraicGeometry.Curves.GlueingSquishing.BadPointsSum`. What is still missing
+  is the identification of each
   half's measure with the corresponding drop; the implementation notes of
   `StacksFrontier.AlgebraicGeometry.Curves.GlueingSquishing.SubalgebraProducer` and of
   `StacksFrontier.AlgebraicGeometry.Curves.GlueingSquishing.StalkSubalgebraSpreadOut` set those
@@ -200,7 +201,7 @@ which is what lets a `k`-subalgebra of the fibre be pulled back to an `A`-subalg
 (`Subalgebra.mk` applied to the `k`-subalgebra `Subalgebra.comap (Ideal.Quotient.mkₐ k _) D`,
 whose membership is definitionally the right thing, hence the `Iff.rfl`). That correspondence
 transports `hmin` to the fibre. Nondegeneracy of the fibre is Nakayama in the form
-`Submodule.le_of_le_smul_of_le_jacobson_bot`, applied with `N' = ⊤` and `N` the image of `A`:
+`Submodule.le_of_le_smul_of_le_jacobson`, applied with `N' = ⊤` and `N` the image of `A`:
 the hypothesis `⊤ ≤ N ⊔ m_A • ⊤` is exactly the source's `B = A + m_A B`, and `m_A • ⊤` is the
 ideal `m_A B` by `Ideal.smul_top_eq_map`. With both in hand,
 `Algebra.algEquiv_prod_or_dualNumber_of_no_intermediateSubalgebra` ([Stacks, Tag 0C1I]) finishes.
@@ -300,9 +301,9 @@ theorem bot_eq_top_of_forall_sub_mem (A B : Type v) [CommRing A] [IsLocalRing A]
     rw [show b = algebraMap A B a + (b - algebraMap A B a) by ring]
     refine Submodule.add_mem_sup ((Algebra.mem_bot (R := A) (A := B)).mpr ⟨a, rfl⟩) ?_
     rwa [Ideal.smul_top_eq_map]
-  have hsub := Submodule.le_of_le_smul_of_le_jacobson_bot (I := IsLocalRing.maximalIdeal A)
+  have hsub := Submodule.le_of_le_smul_of_le_jacobson (I := IsLocalRing.maximalIdeal A)
     (N := (⊥ : Subalgebra A B).toSubmodule) (N' := (⊤ : Submodule A B)) Module.Finite.fg_top
-    (IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top).ge hle
+    (IsLocalRing.ringJacobson_eq_maximalIdeal A).ge hle
   exact eq_top_iff.mpr fun _ _ => hsub Submodule.mem_top
 
 /-- **A germ which is a scalar modulo `m_A B` differs from a scalar of `A` by an element of

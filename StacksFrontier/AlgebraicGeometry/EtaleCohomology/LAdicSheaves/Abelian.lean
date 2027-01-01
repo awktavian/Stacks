@@ -38,6 +38,10 @@ place, the two normality halves complete Mathlib's definition of an abelian cate
 * [Stacks Project, Tag 03UM](https://stacks.math.columbia.edu/tag/03UM)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.SmallEtale
@@ -51,15 +55,15 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (ℓ : ℕ)
 variable [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
   ((smallEtaleBaseChange B f).sheafPushforwardContinuous
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-    (SmallEtale.topology B S.1 S.property)
-    (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-  HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+    (SmallEtale.topology B S.obj S.property)
+    (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+  HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 variable [∀ n : ℕ, HasWeakSheafify
-  (SmallEtale.topology B X.1 X.property)
+  (SmallEtale.topology B X.obj X.property)
   (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-variable [Fact ℓ.Prime] [IsNoetherian X.1]
+variable [Fact ℓ.Prime] [IsNoetherian X.obj]
 
 attribute [local instance] underlyingLevelFunctor_additive
   underlyingLevelFunctor_preservesMonomorphisms underlyingLevelFunctor_isLeftAdjoint
@@ -145,8 +149,7 @@ public theorem normalized_epi_kernel_exists {F G : LAdicSheaf.{u, u + 1} B X ℓ
     intro n
     refine ⟨P.index n, P.le_index n, ?_⟩
     set m := P.index n
-    set x := kernel.ι ((underlyingLevelFunctor B X ℓ m).map (i.app m))
-    have hx : (x ≫ eh m) ≫ jn m = 0 := by
+    have hx : (kernel.ι ((underlyingLevelFunctor B X ℓ m).map (i.app m)) ≫ eh m) ≫ jn m = 0 := by
       rw [Category.assoc, ← hiapp m]
       exact kernel.condition _
     have hz : kernel.ι (jn m) ≫ towerMap (presentationTower P) (P.le_index n) = 0 :=
@@ -158,8 +161,11 @@ public theorem normalized_epi_kernel_exists {F G : LAdicSheaf.{u, u + 1} B X ℓ
       e.hom.naturality (homOfLE (P.le_index n)).op
     have := hehIso n
     refine (cancel_mono (eh n)).1 ?_
-    rw [Category.assoc, hnat, ← Category.assoc, zero_comp]
-    exact comp_eq_zero_of_kernel_ι_comp_eq_zero hx hz
+    -- In term mode: a `rw` here traverses the instance terms of the goal at every step.
+    exact ((Category.assoc _ _ _).trans
+      ((congrArg (kernel.ι ((underlyingLevelFunctor B X ℓ m).map (i.app m)) ≫ ·) hnat).trans
+        ((Category.assoc _ _ _).symm.trans (comp_eq_zero_of_kernel_ι_comp_eq_zero hx hz)))).trans
+      zero_comp.symm
   have : Mono i := Preadditive.mono_of_cancel_zero i (fun {A} a ha => by
     apply U.map_injective
     rw [U.map_zero]
@@ -225,11 +231,11 @@ public theorem image_factorization {F G : LAdicSheaf.{u, u + 1} B X ℓ} (f : F 
       Epi a ∧ Mono i ∧ a ≫ i = f ∧ Nonempty (NormalMono i) := by
   let p := cokernelSystemπ f
   have : Epi p := (epi_iff_app_epi p).2 (fun n => by
-    show Epi (cokernel.π (f.app n))
+    change Epi (cokernel.π (f.app n))
     infer_instance)
   obtain ⟨E, i, w, ⟨hi⟩, hb, hp⟩ := normalized_epi_kernel_exists B X ℓ p
-  let a := (KernelFork.IsLimit.lift' hi f (comp_cokernelSystemπ f)).1
-  have ha : a ≫ i = f := (KernelFork.IsLimit.lift' hi f _).2
+  let a := (KernelFork.IsLimit.lift' hi f (comp_cokernelSystemπ f)).val
+  have ha : a ≫ i = f := (KernelFork.IsLimit.lift' hi f _).property
   have : Mono i := Fork.IsLimit.mono hi
   have haepi : Epi a := by
     apply (epi_iff_app_epi a).2

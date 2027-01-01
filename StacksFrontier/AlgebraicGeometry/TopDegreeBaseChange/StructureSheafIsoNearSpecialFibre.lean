@@ -74,7 +74,7 @@ theorem conclusions_of_isOpen (f : X ⟶ Y) (q : Y ⟶ S) [IsProper f] (V : Y.Op
   have hiso : IsIso (Scheme.Modules.unitToPushforwardUnit (f ∣_ V)) :=
     isIso_of_bijective_modulesStalkFunctor_map _ fun v =>
       bijective_stalk_unitToPushforwardUnit_of_isPullback
-        (isPullback_morphismRestrict f V).flip v (hbij _ v.2)
+        (isPullback_morphismRestrict f V).flip v (hbij _ v.property)
   have hflatV : Flat (f ∣_ V ≫ V.ι ≫ q) := by
     rw [← Category.assoc, morphismRestrict_ι, Category.assoc]
     exact hflatX

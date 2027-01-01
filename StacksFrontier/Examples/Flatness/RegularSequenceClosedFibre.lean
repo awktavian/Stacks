@@ -115,7 +115,7 @@ theorem exists_regular_sequence_flat_quotient_not_koszulRegular_fiber :
       _ = Ideal.span {π₀} := by
         rw [Ideal.map_span]
         simp [π₀]
-  have hdenom : ∀ s : P.primeCompl, IsUnit (f s.1) := fun s => not_not.mp s.2
+  have hdenom : ∀ s : P.primeCompl, IsUnit (f s.val) := fun s => not_not.mp s.property
   let φ₀ : A₀ →+* R := IsLocalization.lift hdenom
   have hlocal₀ : IsLocalHom φ₀ := _root_.lift_isLocalHom_of_comap f P rfl hdenom
   let A := ULift.{u} A₀

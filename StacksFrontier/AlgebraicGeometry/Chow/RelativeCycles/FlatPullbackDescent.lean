@@ -115,12 +115,12 @@ theorem eq_zero_of_forall_flatPullback_eq_zero (C : ChowSituation.{u}) {Y : Sche
   obtain ⟨ξ, -, hιy⟩ := exists_comap_genericPoint_over (m i) y x hxy
   have hdim : relativeDimension C.dimensionFunction (sT i)
       ((((Scheme.IdealSheafData.vanishingIdeal
-        (Closeds.closure ({y} : Set Y))).comap (m i)).subschemeι).base ξ.1) = k + (e : ℤ) := by
+        (Closeds.closure ({y} : Set Y))).comap (m i)).subschemeι).base ξ.val) = k + (e : ℤ) := by
     rw [relativeDimension_comap_genericPoint_eq_add C sY (sT i) (m i) (hbase i) e (hrel i) y ξ,
-      (mem_cyclesOfDimension_iff_forall_point C sY k (c : AlgebraicCycle Y ℤ)).1 c.2 y hne]
-  have hcoeff : (flatPullback C (sT i) sY (m i) (hbase i) e (hrel i) k c).1
+      (mem_cyclesOfDimension_iff_forall_point C sY k (c : AlgebraicCycle Y ℤ)).1 c.property y hne]
+  have hcoeff : (flatPullback C (sT i) sY (m i) (hbase i) e (hrel i) k c).val
       ((((Scheme.IdealSheafData.vanishingIdeal
-        (Closeds.closure ({y} : Set Y))).comap (m i)).subschemeι).base ξ.1) = 0 := by
+        (Closeds.closure ({y} : Set Y))).comap (m i)).subschemeι).base ξ.val) = 0 := by
     rw [hpb i]
     rfl
   rw [flatPullback_apply C (sT i) sY (m i) (hbase i) e (hrel i) k c _, hιy] at hcoeff

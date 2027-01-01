@@ -224,7 +224,7 @@ theorem isReduced_iff_isLocally_isReduced (X : Scheme.{u}) :
       intro x
       obtain ⟨U, hxU, hred⟩ := h x
       have hredU : _root_.IsReduced Γ(X, (U : X.Opens)) := hred
-      have : IsReduced (U : X.Opens).toScheme := isReduced_of_isOpenImmersion U.2.isoSpec.hom
+      have : IsReduced (U : X.Opens).toScheme := isReduced_of_isOpenImmersion U.property.isoSpec.hom
       have : _root_.IsReduced ((U : X.Opens).toScheme.presheaf.stalk ⟨x, hxU⟩) :=
         isReduced_stalk_of_isReduced _ _
       exact isReduced_of_injective

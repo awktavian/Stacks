@@ -61,7 +61,6 @@ abbrev DerivedHomInB
   DerivedCategoryB.derivedCategoryB Bp
     (((derivedSheafHomBifunctor X).obj (op (DerivedCategory.Q.obj E))).obj L)
 
-omit [HasSheafify X.J AddCommGrpCat.{u}] in
 include hB in
 /-- A zero complex is in the class. -/
 theorem derivedHomInB_of_isZero
@@ -72,7 +71,6 @@ theorem derivedHomInB_of_isZero
       (((derivedSheafHomBifunctor X).flip.obj L).map_isZero
         (DerivedCategory.Q.map_isZero hE).op))
 
-omit [HasSheafify X.J AddCommGrpCat.{u}] in
 include hB in
 /-- The class is closed under retracts. -/
 theorem derivedHomInB_of_retract

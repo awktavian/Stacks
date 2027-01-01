@@ -77,7 +77,8 @@ affine schemes: with `𝓕` an arbitrary abelian sheaf on the big étale site of
 false, the degree-zero comparison being `colim_V 𝓕(g_V⁻¹U) ⟶ 𝓕(g⁻¹U)` and a product of copies of
 the structure sheaf refuting it. Tag 03Q6 takes the inverse images of a single sheaf on `X`, which
 is a condition the site of all schemes cannot express. The implementation notes of
-`StacksFrontier/AlgebraicGeometry/EtaleCohomology/Colimits/QcqsReduction.lean` give the counterexample
+`StacksFrontier/AlgebraicGeometry/EtaleCohomology/Colimits/QcqsReduction.lean` give the
+counterexample
 and say what Tag 03Q6 at its own hypotheses needs instead.
 
 ## References
@@ -109,7 +110,8 @@ abbrev EtaleNeighborhoodIndex : Type u := (etaleNeighborhoodAffineIndex B S hS s
 is a small filtered category, so this is `AB5OfSize` for `AddCommGrpCat`. -/
 instance hasExactColimitsOfShape_etaleNeighborhoodIndex :
     HasExactColimitsOfShape (EtaleNeighborhoodIndex B S hS s) AddCommGrpCat.{u + 1} :=
-  letI : AB5OfSize.{u, u} AddCommGrpCat.{u + 1} := AB5OfSize_of_univLE AddCommGrpCat.{u + 1}
+  letI : AB5OfSize.{u, u} AddCommGrpCat.{u + 1} :=
+    AB5OfSize_of_univLE.{u, u, u + 1, u + 1} AddCommGrpCat.{u + 1}
   AB5OfSize.ofShape (EtaleNeighborhoodIndex B S hS s)
 
 /-! ### The system and its limit, over `X` -/

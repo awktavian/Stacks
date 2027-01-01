@@ -55,12 +55,12 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 source: a point of `X'` is weakly associated to `φ^*F ⊗ (φ ≫ f)^*G` exactly when its image is
 weakly associated to `F ⊗ f^*G`. -/
 theorem isWeaklyAssociatedPoint_tensor_modulePullback_iff (φ : X' ⟶ X)
-    (hφ : IsEtale B S hS φ.hom) (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2)
-    (G : Modules.{u, u} B S hS Y.1 Y.2) (x : points B S hS X'.1) :
+    (hφ : IsEtale B S hS φ.hom) (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.obj X.property)
+    (G : Modules.{u, u} B S hS Y.obj Y.property) (x : points B S hS X'.obj) :
     IsWeaklyAssociatedPoint B S hS X'
         ((modulePullback B S hS φ).obj F ⊗ (modulePullback B S hS (φ ≫ f)).obj G) x ↔
       IsWeaklyAssociatedPoint B S hS X (F ⊗ (modulePullback B S hS f).obj G)
-        (pointsMap B S hS X'.1 φ.hom x) :=
+        (pointsMap B S hS X'.obj φ.hom x) :=
   (isWeaklyAssociatedPoint_congr B S hS
       (modulePullbackTensorCompIso B S hS φ f F G) x).symm.trans
     (isWeaklyAssociatedPoint_modulePullback_iff B S hS φ hφ _ x)
@@ -69,13 +69,13 @@ theorem isWeaklyAssociatedPoint_tensor_modulePullback_iff (φ : X' ⟶ X)
 source: a point of `X'` lies in `WeakAss_{X'/Y}(φ^*F)` above a weakly associated point of `G`
 exactly when its image lies in `WeakAss_{X/Y}(F)` above a weakly associated point of `G`. -/
 theorem isRelativeWeaklyAssociatedPoint_and_mem_modulePullback_iff (φ : X' ⟶ X)
-    (hφ : IsEtale B S hS φ.hom) (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2)
-    (G : Modules.{u, u} B S hS Y.1 Y.2) (x : points B S hS X'.1) :
+    (hφ : IsEtale B S hS φ.hom) (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.obj X.property)
+    (G : Modules.{u, u} B S hS Y.obj Y.property) (x : points B S hS X'.obj) :
     (IsRelativeWeaklyAssociatedPoint B S hS (φ ≫ f) ((modulePullback B S hS φ).obj F) x ∧
-        IsWeaklyAssociatedPoint B S hS Y G (pointsMap B S hS X'.1 (φ ≫ f).hom x)) ↔
-      (IsRelativeWeaklyAssociatedPoint B S hS f F (pointsMap B S hS X'.1 φ.hom x) ∧
+        IsWeaklyAssociatedPoint B S hS Y G (pointsMap B S hS X'.obj (φ ≫ f).hom x)) ↔
+      (IsRelativeWeaklyAssociatedPoint B S hS f F (pointsMap B S hS X'.obj φ.hom x) ∧
         IsWeaklyAssociatedPoint B S hS Y G
-          (pointsMap B S hS X.1 f.hom (pointsMap B S hS X'.1 φ.hom x))) :=
+          (pointsMap B S hS X.obj f.hom (pointsMap B S hS X'.obj φ.hom x))) :=
   and_congr (isRelativeWeaklyAssociatedPoint_modulePullback_iff B S hS φ hφ f F x)
     (by rw [show (φ ≫ f).hom = φ.hom ≫ f.hom from rfl, pointsMap_comp, Function.comp_apply])
 
@@ -84,17 +84,17 @@ theorem isRelativeWeaklyAssociatedPoint_and_mem_modulePullback_iff (φ : X' ⟶ 
 `F ⊗_{𝒪_X} f^*G` are the points of the relative weak assassin `WeakAss_{X/Y}(F)` lying above
 weakly associated points of `G`, *granted* the same formula on a surjective étale chart. -/
 theorem weaklyAssociatedPoints_tensor_modulePullback_eq_of_chart (f : X ⟶ Y)
-    (F : Modules.{u, u} B S hS X.1 X.2) (G : Modules.{u, u} B S hS Y.1 Y.2)
+    (F : Modules.{u, u} B S hS X.obj X.property) (G : Modules.{u, u} B S hS Y.obj Y.property)
     (φ : X' ⟶ X) (hφ : IsEtale B S hS φ.hom)
-    (hsurj : Function.Surjective (pointsMap B S hS X'.1 φ.hom))
-    (hchart : ∀ x : points B S hS X'.1,
+    (hsurj : Function.Surjective (pointsMap B S hS X'.obj φ.hom))
+    (hchart : ∀ x : points B S hS X'.obj,
       IsWeaklyAssociatedPoint B S hS X'
           ((modulePullback B S hS φ).obj F ⊗ (modulePullback B S hS (φ ≫ f)).obj G) x ↔
         (IsRelativeWeaklyAssociatedPoint B S hS (φ ≫ f) ((modulePullback B S hS φ).obj F) x ∧
-          IsWeaklyAssociatedPoint B S hS Y G (pointsMap B S hS X'.1 (φ ≫ f).hom x))) :
+          IsWeaklyAssociatedPoint B S hS Y G (pointsMap B S hS X'.obj (φ ≫ f).hom x))) :
     weaklyAssociatedPoints B S hS X (F ⊗ (modulePullback B S hS f).obj G) =
       {x | x ∈ relativeWeaklyAssociatedPoints B S hS f F ∧
-        pointsMap B S hS X.1 f.hom x ∈ weaklyAssociatedPoints B S hS Y G} := by
+        pointsMap B S hS X.obj f.hom x ∈ weaklyAssociatedPoints B S hS Y G} := by
   ext x
   obtain ⟨y, rfl⟩ := hsurj x
   simp only [Set.mem_ofPred_eq]

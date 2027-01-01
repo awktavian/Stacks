@@ -51,7 +51,7 @@ along the composite. -/
 lemma presheaf_map_map_apply_types {C : Type*} [Category* C] (P : Cᵒᵖ ⥤ Type (u + 1))
     {U V W : C} (k : U ⟶ V) (k' : V ⟶ W) (x : P.obj (op W)) :
     P.map k.op (P.map k'.op x) = P.map (k ≫ k').op x := by
-  rw [op_comp, FunctorToTypes.map_comp_apply]
+  rw [op_comp, Functor.map_comp_apply]
 
 section Units
 
@@ -97,7 +97,7 @@ lemma pullbackSectionsMap_map_unitApp {U : X.Etale} {W : Y.Etale}
   have h₂ : ((smallEtaleBaseChangeComp' g f gf hgf).inv.app W).left ≫
       ((smallEtaleBaseChangeComp' g f gf hgf).hom.app W).left = 𝟙 _ :=
     congrArg (fun φ => φ.left) ((smallEtaleBaseChangeComp' g f gf hgf).inv_hom_id_app W)
-  show (((smallEtaleBaseChange g).map k).left ≫
+  change (((smallEtaleBaseChange g).map k).left ≫
       ((smallEtaleBaseChangeComp' g f gf hgf).inv.app W).left) ≫ pullback.fst W.hom gf =
     k'.left ≫ pullback.fst W.hom gf
   rw [hk', ← smallEtaleBaseChangeComp'_fst_fst g f gf hgf W, Category.assoc, reassoc_of% h₂]
@@ -128,7 +128,7 @@ end Units
 
 section Descent
 
-variable {I : Type u} [SmallCategory I] [IsCofiltered I] {D : I ⥤ Scheme.{u}} {c : Cone D}
+variable {I : Type u} [SmallCategory I] {D : I ⥤ Scheme.{u}} {c : Cone D}
 
 /-- The restriction of the section given by a stage descent to the object of the limit is the
 given restriction of the image of the section of `H` under the unit. -/
@@ -236,6 +236,7 @@ variable {I : Type u} [SmallCategory I] [IsCofiltered I] {D : I ⥤ Scheme.{u}} 
   (hc : IsLimit c)
   [∀ {i j : I} (f : i ⟶ j), IsAffineHom (D.map f)]
 
+omit [IsCofiltered I] [∀ {i j : I} (f : i ⟶ j), IsAffineHom (D.map f)] in
 /-- **The comparison of the section given by a stage descent.** The image in the sections of
 `f_i⁻¹H` over the base change of `Z` of the section of `f_{ji}⁻¹H` given by `χ : Z ⟶ W ×_{X_i} X_j`
 is the restriction of the given section `s` along `Z ×_{X_j} X ≅ A ⟶ V`. -/
@@ -273,6 +274,7 @@ lemma unitApp_eq_of_pullbackSectionsMap_eq {X' X Y : Scheme.{u}} (g : X' ⟶ X)
     (((smallEtaleSheafPullbackCompApp (Type (u + 1)) g f gf hgf H).hom).hom.app
       (op ((smallEtaleBaseChange g).obj U)))).mp inferInstance).1 hy
 
+omit [IsCofiltered I] [∀ {i j : I} (f : i ⟶ j), IsAffineHom (D.map f)] in
 /-- **Agreement on overlaps of the sections given by two stage descents.** Two sections given by
 units over objects `Z₁, Z₂` of a stage, presenting objects `A₁, A₂` of the limit on which the
 given section `s` is described by the same units, agree over the base change to the limit of the
@@ -382,16 +384,16 @@ theorem exists_pullbackSectionsMap_eq_of_isLimit {i : I}
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover (fun x : V.left => Set.range (g x).left)
     (fun x => (g x).left.isOpenMap.isOpen_range) (fun x _ => Set.mem_iUnion.2 ⟨x, hgx x⟩)
   let T := {x : V.left // x ∈ t}
-  have hT : ∀ y : V.left, ∃ x : T, y ∈ Set.range (g x.1).left := fun y =>
+  have hT : ∀ y : V.left, ∃ x : T, y ∈ Set.range (g x.val).left := fun y =>
     let ⟨x, hx, hy⟩ := Set.mem_iUnion₂.1 (ht (Set.mem_univ y))
     ⟨⟨x, hx⟩, hy⟩
-  choose W' m h hm using fun x : T => hloc (g x.1) (hgS x.1)
+  choose W' m h hm using fun x : T => hloc (g x.val) (hgS x.val)
   -- A common stage where all of them descend.
   obtain ⟨a₁, ha₁⟩ := common_stage_of_finite i
-    (fun (a : Over i) (x : T) => StageDescent D c (A x.1) V₀ (W' x) (g x.1) (m x) a.hom)
+    (fun (a : Over i) (x : T) => StageDescent D c (A x.val) V₀ (W' x) (g x.val) (m x) a.hom)
     (fun {a b} φ x hb => hb.of_le φ.left a.hom (Over.w φ)) (fun x => by
-      have := hA x.1
-      obtain ⟨j, e, hd⟩ := exists_stageDescent D c hc (A x.1) V₀ (W' x) (g x.1) (m x)
+      have := hA x.val
+      obtain ⟨j, e, hd⟩ := exists_stageDescent D c hc (A x.val) V₀ (W' x) (g x.val) (m x)
       exact ⟨Over.mk e, hd⟩)
   let j := a₁.left
   let e : j ⟶ i := a₁.hom
@@ -443,11 +445,11 @@ theorem exists_pullbackSectionsMap_eq_of_isLimit {i : I}
               ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ (ψ x).left)
                 (smallEtaleBaseChangeHomMk_left_fst _ _ _))))
           have e₃ : ε.inv.left ≫ ε.hom.left = 𝟙 _ := congrArg (fun k => k.left) ε.inv_hom_id
-          show ((θ x) ≫ (ψ x).left) z = _
+          change ((θ x) ≫ (ψ x).left) z = _
           refine (congrArg (fun k => k z) (e₂.symm.trans e₁.symm)).trans ?_
-          show (pullback.fst B.hom (c.π.app j)) (ε.hom.left ((g x.1).left z)) = _
+          change (pullback.fst B.hom (c.π.app j)) (ε.hom.left ((g x.val).left z)) = _
           rw [hz]
-          show ((ε.inv.left ≫ ε.hom.left) ≫ pullback.fst B.hom (c.π.app j)) v = _
+          change ((ε.inv.left ≫ ε.hom.left) ≫ pullback.fst B.hom (c.π.app j)) v = _
           rw [e₃]
           exact hv)
       exact ⟨Over.mk f, hf⟩
@@ -460,7 +462,7 @@ theorem exists_pullbackSectionsMap_eq_of_isLimit {i : I}
         QuasiCompact.compactSpace_of_compactSpace (pullback.fst (ψ q.1) (ψ q.2)).left
       obtain ⟨j', f, hf⟩ := exists_smallEtaleSheafPullbackUnitApp_eq_of_isLimit D c hc FL
         (pullback (ψ q.1) (ψ q.2)) (d₁ q.1 q.2) (d₂ q.1 q.2)
-        (unitApp_eq_of_isPullback e H s (g q.1.1) (g q.2.1) (m q.1) (m q.2) (h q.1)
+        (unitApp_eq_of_isPullback e H s (g q.1.val) (g q.2.val) (m q.1) (m q.2) (h q.1)
           (h q.2) (hm q.1) (hm q.2) (hθ q.1) (hθ q.2) (ψ q.1) (ψ q.2) (hψ q.1) (hψ q.2)
           (χ q.1) (χ q.2) (hχ q.1) (hχ q.2))
       exact ⟨Over.mk f, hf⟩)
@@ -509,26 +511,26 @@ theorem exists_pullbackSectionsMap_eq_of_isLimit {i : I}
   refine ⟨k, ef, tg, ?_⟩
   -- The glued section restricts to the given one.
   refine smallEtale_section_ext ((smallEtaleSheafPullback (Type (u + 1)) (c.π.app i)).obj H)
-    (Sieve.ofArrows (fun x : T => A x.1) (fun x => g x.1)) ?_ _ _ ?_
+    (Sieve.ofArrows (fun x : T => A x.val) (fun x => g x.val)) ?_ _ _ ?_
   · exact (Scheme.ofArrows_mem_smallEtaleTopology_iff _).2
       (Set.eq_univ_of_forall fun y => Set.mem_iUnion.2 (hT y))
   rintro U' g' hg'
   obtain ⟨x, a, rfl⟩ := (Sieve.mem_ofArrows_iff _ _ _).1 hg'
-  rw [← presheaf_map_map_apply_types FX a (g x.1), ← presheaf_map_map_apply_types FX a (g x.1)]
+  rw [← presheaf_map_map_apply_types FX a (g x.val), ← presheaf_map_map_apply_types FX a (g x.val)]
   refine congrArg (FX.map a.op) ?_
-  let θk : (A x.1).left ⟶ (Zk x).left :=
-    pullback.lift (θ x) ((A x.1).hom ≫ c.π.app k) (by rw [(hθ x).w, Category.assoc, c.w])
-  have hθk : IsPullback θk (A x.1).hom (Zk x).hom (c.π.app k) :=
+  let θk : (A x.val).left ⟶ (Zk x).left :=
+    pullback.lift (θ x) ((A x.val).hom ≫ c.π.app k) (by rw [(hθ x).w, Category.assoc, c.w])
+  have hθk : IsPullback θk (A x.val).hom (Zk x).hom (c.π.app k) :=
     isPullback_lift_of_isPullback D c (hθ x) φ
   have hψk : θk ≫ (ψk x).left ≫ pullback.fst V₀.hom (D.map ef) =
-      (g x.1).left ≫ pullback.fst V₀.hom (c.π.app i) :=
+      (g x.val).left ≫ pullback.fst V₀.hom (c.π.app i) :=
     (congrArg (θk ≫ ·) (smallEtaleBaseChangeTransport_left_fst _ _ _ hef (ψ x))).trans
       ((pullback.lift_fst_assoc _ _ _ _).trans (hψ x))
   have hχk : θk ≫ (χk x).left ≫ pullback.fst (W' x).hom (D.map ef) =
       (m x).left ≫ pullback.fst (W' x).hom (c.π.app i) :=
     (congrArg (θk ≫ ·) (smallEtaleBaseChangeTransport_left_fst _ _ _ hef (χ x))).trans
       ((pullback.lift_fst_assoc _ _ _ _).trans (hχ x))
-  rw [presheaf_map_map_apply_types FX (g x.1),
+  rw [presheaf_map_map_apply_types FX (g x.val),
     StageDescent.comp_baseChangeComp ef hθk.w (ψk x) hψk, ← presheaf_map_map_apply_types FX,
     ← smallEtaleSheafPullbackSectionsMap_naturality, htg x, hm x]
   exact StageDescent.map_pullbackSectionsMap H ef hθk.w (χk x) hχk (h x)

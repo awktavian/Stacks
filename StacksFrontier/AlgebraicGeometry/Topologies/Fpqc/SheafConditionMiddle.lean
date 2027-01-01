@@ -7,6 +7,7 @@ public import StacksFrontier.AlgebraicGeometry.Morphisms.WeaklyEtale.IndQuasiAff
 public import StacksFrontier.AlgebraicGeometry.Spaces.EtaleChartSeparated
 public import StacksFrontier.AlgebraicGeometry.Topologies.Fpqc.CoveringRefinement
 import StacksCore.Tactic.EgaSgaAttribute
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # The fpqc sheaf condition for an algebraic space along one flat morphism

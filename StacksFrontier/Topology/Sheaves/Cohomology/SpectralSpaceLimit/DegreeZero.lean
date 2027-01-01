@@ -235,8 +235,8 @@ theorem IsCohomologyMap.eq_sectionsRestrictMap {X Y : TopCat.{u}} (f : X ⟶ Y)
       (sections.{u, u} Y V).rightDerivedZeroIsoSelf.hom.app G ≫
         sectionsRestrictMap f φ V U h ≫
           (sections.{u, u} X U).toRightDerivedZero.app F := by
-    rw [← hstar, ← Category.assoc, Functor.rightDerivedZeroIsoSelf_hom_inv_id_app,
-      Category.id_comp]
+    rw [← hstar, ← Category.assoc ((sections.{u, u} Y V).rightDerivedZeroIsoSelf.hom.app G),
+      Functor.rightDerivedZeroIsoSelf_hom_inv_id_app, Category.id_comp]
   rw [hmeq]
   exact ((conj_assoc eG.hom _ _ _ eF.inv).trans
     (congrArg (fun z ↦ eG.hom ≫ z ≫ eF.inv) key)).trans
@@ -445,7 +445,7 @@ theorem sections_skyscraperPtSpace_top (A : AddCommGrpCat.{0}) :
     A = (sections.{0, 0} (skyscraperPtCone A).pt
       ((skyscraperPtSystem A).globalOpenCone (skyscraperPtCone A)).pt).obj
         (skyscraperPtCone A).pt.sheaf := by
-  show _ = (skyscraperPresheaf (X := TopCat.of Unit) () A).obj (op ⊤)
+  change _ = (skyscraperPresheaf (X := TopCat.of Unit) () A).obj (op ⊤)
   simp [skyscraperPresheaf]
 
 /-- **The sections group on the vertex of the global clause is not a zero object** at the

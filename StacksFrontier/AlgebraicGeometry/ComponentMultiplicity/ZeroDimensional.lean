@@ -74,9 +74,9 @@ public theorem curveDegree_eq_zero_of_iso_biprodPow (k : Type u) [Field k] {X : 
 public theorem invertibleCurveDegree_eq_zero_of_discreteTopology (k : Type u) [Field k]
     {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f] [DiscreteTopology (X : Type u)]
     (hX : topologicalKrullDim X ≤ 1) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] :
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] :
     invertibleCurveDegree k f hX L = 0 := by
-  have : Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L :=
+  have : Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L :=
     Stacks.InvertibleBridge.stacksIsInvertible_of_algebraicGeometryIsInvertible
   obtain ⟨e⟩ := Stacks.SheafOfModules.nonempty_iso_unit_of_discreteTopology X L
   exact invertibleCurveDegree_eq_zero_of_iso_unit k f hX L e
@@ -125,7 +125,7 @@ at most zero.** -/
 public theorem curveDegree_eq_finsum_componentDegree_of_isInvertible_of_topologicalKrullDim_le_zero
     (k : Type u) [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f]
     (hX : topologicalKrullDim X ≤ 1) (hX0 : topologicalKrullDim X ≤ 0) (L : X.Modules)
-    [_root_.AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] :
+    [_root_.AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] :
     curveDegree k f hX L 1 =
       ∑ᶠ ξ : genericPointsOne X,
         (componentMultiplicity X ξ : ℤ) * componentDegree k f hX L 1 ξ := by
@@ -142,7 +142,7 @@ formula holds. -/
 public theorem exists_curveDegree_eq_finsum_of_isInvertible_of_topologicalKrullDim_le_zero
     (k : Type u) [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f]
     (hX : topologicalKrullDim X ≤ 1) (hX0 : topologicalKrullDim X ≤ 0) (L : X.Modules)
-    [_root_.AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] :
+    [_root_.AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] :
     ∃ (hproper : ∀ ξ : genericPointsOne X, IsProper (reducedComponentι X ξ ≫ f))
       (hdimC : ∀ ξ : genericPointsOne X, topologicalKrullDim (reducedComponent X ξ) ≤ 1)
       (hrank : ∀ ξ : genericPointsOne X,

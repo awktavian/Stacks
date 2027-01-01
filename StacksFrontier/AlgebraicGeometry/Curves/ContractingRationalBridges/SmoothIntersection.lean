@@ -47,7 +47,7 @@ The residue field of either branch at `x` is the residue field of `X` at `x`, a 
 inducing an isomorphism on residue fields
 (`Stacks.Curves.bijective_residueFieldMap_of_isClosedImmersion`), and that field is separable
 over `k` because `x` is a node
-(`Stacks.Curves.isSeparableExtension_residueField_of_isNode`). Over a field, smoothness at a
+(`Stacks.Curves.isTranscendentalSeparable_residueField_of_isNode`). Over a field, smoothness at a
 point with separable residue field is regularity of the local ring,
 `AlgebraicGeometry.smoothAt_iff_isRegularLocalRing_stalk`.
 
@@ -157,25 +157,26 @@ scheme there**, as an extension of the ground field; so separability over the gr
 transfers. The closed immersion induces an isomorphism on residue fields
 (`Stacks.Curves.bijective_residueFieldMap_of_isClosedImmersion`) compatible with the structure
 maps. -/
-theorem isSeparableExtension_residueField_subscheme (k : Type u) [Field k] (X : Scheme.{u})
+theorem isTranscendentalSeparable_residueField_subscheme (k : Type u) [Field k] (X : Scheme.{u})
     [X.Over (Spec (.of k))] {I : X.IdealSheafData} (z : I.subscheme)
     (hsep : letI : Algebra k (X.residueField (I.subschemeι.base z)) :=
         ((Scheme.ΓSpecIso (.of k)).inv ≫ (X ↘ Spec (.of k)).appTop ≫
           X.Γevaluation (I.subschemeι.base z)).hom.toAlgebra
-      Algebra.IsSeparableExtension k (X.residueField (I.subschemeι.base z))) :
+      Algebra.IsTranscendentalSeparable k (X.residueField (I.subschemeι.base z))) :
     letI : Algebra k (I.subscheme.residueField z) :=
       ((Scheme.ΓSpecIso (.of k)).inv ≫ (I.subschemeι ≫ (X ↘ Spec (.of k))).appTop ≫
         I.subscheme.Γevaluation z).hom.toAlgebra
-    Algebra.IsSeparableExtension k (I.subscheme.residueField z) := by
+    Algebra.IsTranscendentalSeparable k (I.subscheme.residueField z) := by
   let algX : Algebra k (X.residueField (I.subschemeι.base z)) :=
     ((Scheme.ΓSpecIso (.of k)).inv ≫ (X ↘ Spec (.of k)).appTop ≫
       X.Γevaluation (I.subschemeι.base z)).hom.toAlgebra
-  have hsepX : @Algebra.IsSeparableExtension k (X.residueField (I.subschemeι.base z)) _ _ algX :=
+  have hsepX :
+      @Algebra.IsTranscendentalSeparable k (X.residueField (I.subschemeι.base z)) _ _ algX :=
     hsep
   let algZ : Algebra k (I.subscheme.residueField z) :=
     ((Scheme.ΓSpecIso (.of k)).inv ≫ (I.subschemeι ≫ (X ↘ Spec (.of k))).appTop ≫
       I.subscheme.Γevaluation z).hom.toAlgebra
-  exact Algebra.IsSeparableExtension.of_algEquiv
+  exact Algebra.IsTranscendentalSeparable.of_algEquiv
     { __ := RingEquiv.ofBijective (I.subschemeι.residueFieldMap z).hom
         (bijective_residueFieldMap_of_isClosedImmersion I.subschemeι z)
       commutes' := fun r => by
@@ -200,11 +201,11 @@ theorem smoothAt_subscheme_of_mem_minimalPrimes
     (hsep : letI : Algebra k (X.residueField x) :=
         ((Scheme.ΓSpecIso (.of k)).inv ≫ (X ↘ Spec (.of k)).appTop ≫
           X.Γevaluation x).hom.toAlgebra
-      Algebra.IsSeparableExtension k (X.residueField x)) :
+      Algebra.IsTranscendentalSeparable k (X.residueField x)) :
     InfinitesimalLifting.SmoothAt (I.subschemeι ≫ (X ↘ Spec (.of k))) z := by
   subst hzx
   rw [smoothAt_iff_isRegularLocalRing_stalk (I.subschemeι ≫ (X ↘ Spec (.of k))) z
-    (isSeparableExtension_residueField_subscheme k X z hsep)]
+    (isTranscendentalSeparable_residueField_subscheme k X z hsep)]
   exact isRegularLocalRing_stalk_subscheme_of_mem_minimalPrimes k X z rfl hred hδ htwo hmin hdim
 
 end Branch
@@ -262,7 +263,7 @@ theorem smoothAt_bridge_intersection
   have hdimC : topologicalKrullDim C.subscheme = 1 :=
     (isReduced_and_equidimensional_and_dim_bridge hdim hC).2.2
   have hminC := stalk_mem_minimalPrimes_of_isRationalBridge hC hxC
-  have hsepC := isSeparableExtension_residueField_of_isNode k X hdim
+  have hsepC := isTranscendentalSeparable_residueField_of_isNode k X hdim
     ((intersectionWithComplementaryCurveIdeal C).subschemeι.base w)
     (isNode_of_mem_support_intersection_bridge hdim hnodal hC hx)
   exact smoothAt_subscheme_of_mem_minimalPrimes k X z hbase hred hδ htwo hminC hdimC hsepC

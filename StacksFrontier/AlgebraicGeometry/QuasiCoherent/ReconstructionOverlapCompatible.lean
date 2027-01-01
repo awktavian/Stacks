@@ -69,14 +69,16 @@ supplied by
 `StacksFrontier/AlgebraicGeometry/QuasiCoherent/AffineInvertiblePresentation.lean`.  So `hVcompat`
 is discharged.
 
-The third obstruction remains untouched: `hUcompat`, the mirror compatibility of the `(f i).inv`
-over `U i ⊓ U j`, is **not** proved here, and the one-sided version of the gluing is false — see
-the two-point counterexample in the module documentation of
-`StacksFrontier/AlgebraicGeometry/QuasiCoherent/ReconstructionGluedIso.lean`.  Obtaining it needs
-the inverse of a reconstruction pair, i.e. that the inverse of `pullbackTensorFunctor f.hom L`
-for an isomorphism `f` is `pullbackTensorFunctor f.inv` of an invertible sheaf.  Gluing the
-invertible modules `L i` into a single invertible `𝒪_Y`-module is a further, separate descent
-problem.
+The third obstruction, `hUcompat`, the mirror compatibility of the `(f i).inv` over
+`U i ⊓ U j`, is not proved in this file (the one-sided version of the gluing is false — see the
+two-point counterexample in the module documentation of
+`StacksFrontier/AlgebraicGeometry/QuasiCoherent/ReconstructionGluedIso.lean`).  It is proved
+downstream, from the inverse of a reconstruction pair, by
+`AlgebraicGeometry.exists_isOpenCover_schemeIso_mirrorOverlapCompatible_of_isAffineOpenCover`
+(`QuasiCoherent/ReconstructionGlobalSchemeIso.lean`); the gluing of the invertible modules is
+`QuasiCoherent/ReconstructionGlobalModule.lean`, and the whole of [Stacks, Tag 0GPJ] is
+`AlgebraicGeometry.exists_natIso_pullbackTensorFunctor_of_quasicoherentEquivalence`
+(`QuasiCoherent/ReconstructionGlobalComparison.lean`).
 
 ## Implementation notes
 
@@ -117,9 +119,8 @@ an invertibility hypothesis spelled with `ringCatSheaf.2` does not deliver
 `Stacks.SheafOfModules.tensorLeftFunctor_isEquivalence`.  The same list is declared in
 `StacksFrontier/AlgebraicGeometry/QuasiCoherent/AffineReconstruction.lean`. -/
 attribute [local implicit_reducible] Stacks.SheafOfModules.TensorSheafification.structureSheaf
-  AlgebraicGeometry.SheafedSpace.sheaf AlgebraicGeometry.Scheme.Modules
-  AlgebraicGeometry.Scheme.Modules.Hom AlgebraicGeometry.Scheme.Modules.instCategory
-  CategoryTheory.sheafCompose TopCat.Sheaf TopCat.Presheaf.IsSheaf
+  AlgebraicGeometry.Scheme.Modules AlgebraicGeometry.Scheme.Modules.Hom
+  AlgebraicGeometry.Scheme.Modules.instCategory
 
 /-! ### Transporting the tensor factor along an isomorphism of sheaves -/
 
@@ -159,8 +160,8 @@ statement. -/
 theorem eq_of_iso_pullbackTensorFunctor_of_isInvertible {W X : Scheme.{u}} [CompactSpace X]
     [QuasiSeparatedSpace X] (g g' : W ⟶ X) (U : X.Opens) (hU : IsAffineOpen U)
     (N N' : SheafOfModules.{u} W.ringCatSheaf)
-    [Stacks.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.2 N]
-    [Stacks.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.2 N']
+    [Stacks.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.property N]
+    [Stacks.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.property N']
     (θ : pullbackTensorFunctor g N ≅ pullbackTensorFunctor g' N')
     (hg : Set.range g ⊆ (U : Set X)) :
     g = g' := by
@@ -206,8 +207,8 @@ theorem homOfLE_comp_eq_of_chartIso_overlap {X Y : Scheme.{u}} [CompactSpace X]
     (f₁ : V₁.toScheme ≅ U₁.toScheme) (f₂ : V₂.toScheme ≅ U₂.toScheme)
     (L₁ : SheafOfModules.{u} V₁.toScheme.ringCatSheaf)
     (L₂ : SheafOfModules.{u} V₂.toScheme.ringCatSheaf)
-    [Stacks.SheafOfModules.IsInvertible V₁.toScheme.presheaf V₁.toScheme.ringCatSheaf.2 L₁]
-    [Stacks.SheafOfModules.IsInvertible V₂.toScheme.presheaf V₂.toScheme.ringCatSheaf.2 L₂]
+    [Stacks.SheafOfModules.IsInvertible V₁.toScheme.presheaf V₁.toScheme.ringCatSheaf.property L₁]
+    [Stacks.SheafOfModules.IsInvertible V₂.toScheme.presheaf V₂.toScheme.ringCatSheaf.property L₂]
     (α₁ : E ⋙ quasicoherentRestriction V₁.ι ≅ quasicoherentRestriction U₁.ι ⋙ F₁)
     (β₁ : F₁ ⋙ ObjectProperty.ι (SheafOfModules.isQuasicoherent V₁.toScheme.ringCatSheaf) ≅
       pullbackTensorFunctor f₁.hom L₁)
@@ -235,8 +236,8 @@ there are opens `V i` covering `Y` and isomorphisms `f i : V i ≅ U i` such tha
 
 The conclusion is verbatim the hypothesis `hVcompat` of
 `AlgebraicGeometry.exists_schemeIso_of_isOpenCover_of_overlapCompatible`, which glues the charts
-into a single isomorphism `Y ≅ X`.  Its mirror hypothesis `hUcompat` is a separate matter and is
-not proved; see the module documentation.
+into a single isomorphism `Y ≅ X`.  Its mirror hypothesis `hUcompat` is a separate matter, proved
+by `AlgebraicGeometry.exists_isOpenCover_schemeIso_mirrorOverlapCompatible_of_isAffineOpenCover`.
 
 This is `AlgebraicGeometry.exists_isOpenCover_schemeIso_invertibleSheaf_of_isAffineOpenCover`
 with the functors `F i`, the invertible sheaves `L i` and the two per-chart isomorphisms all

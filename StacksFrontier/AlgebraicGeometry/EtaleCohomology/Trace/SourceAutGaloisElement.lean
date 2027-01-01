@@ -57,10 +57,10 @@ theorem etaleFundamentalGroupMap_sourceAutElement {X Y : Scheme.{u}} [ConnectedS
       (z.map f).sourceAutElement α (by
         change α.hom ≫ z.hom ≫ f = z.hom ≫ f
         rw [← Category.assoc, hα]) := by
-  refine Iso.ext (NatTrans.ext (funext fun V => ?_))
+  refine Aut.ext (Iso.ext (NatTrans.ext (funext fun V => ?_)))
   ext q
   refine Subtype.ext ?_
-  change (α.hom ≫ pullback.lift q.1 z.hom q.2) ≫ pullback.fst V.hom f = α.hom ≫ q.1
+  change (α.hom ≫ pullback.lift q.val z.hom q.property) ≫ pullback.fst V.hom f = α.hom ≫ q.val
   rw [Category.assoc, pullback.lift_fst]
 
 /-- **The Galois element of Tag 0BNE is the element of an extension to `Ω`**: for `τ ∈ Aut(Ω/K)`
@@ -76,17 +76,17 @@ theorem galoisEquivEtaleFundamentalGroup_eq_sourceAutElement
     galoisEquivEtaleFundamentalGroup K L Ω σ =
       (algebraicClosureGeometricPoint K Ω).sourceAutElement
         (Scheme.Spec.mapIso (RingEquiv.toCommRingCatIso τ.toRingEquiv).op) hα := by
-  refine Iso.ext (NatTrans.ext (funext fun Y => ?_))
+  refine Aut.ext (Iso.ext (NatTrans.ext (funext fun Y => ?_)))
   ext p
   refine Subtype.ext ?_
   let y := (finiteEtaleFiberIso K L Ω).inv.app Y p
   have hy : (finiteEtaleFiberIso K L Ω).hom.app Y y = p :=
     congrArg (fun g => g p) (congrArg (fun η => η.app Y) (finiteEtaleFiberIso K L Ω).inv_hom_id)
-  have hf : p.1 = Spec.map (CommRingCat.ofHom (algebraMap L Ω)) ≫
-      (separableFiberEquiv K L Ω Y y).1 := by
+  have hf : p.val = Spec.map (CommRingCat.ofHom (algebraMap L Ω)) ≫
+      (separableFiberEquiv K L Ω Y y).val := by
     rw [← finiteEtaleFiberIso_apply K L Ω Y y, hy]
   refine (galoisEquivEtaleFundamentalGroup_apply K L Ω Y σ p _ hf).trans ?_
-  change _ = Spec.map (CommRingCat.ofHom (τ.toRingEquiv : Ω →+* Ω)) ≫ p.1
+  change _ = Spec.map (CommRingCat.ofHom (τ.toRingEquiv : Ω →+* Ω)) ≫ p.val
   rw [hf, ← Category.assoc, ← Category.assoc, ← Spec.map_comp, ← Spec.map_comp]
   congr 2
   ext l

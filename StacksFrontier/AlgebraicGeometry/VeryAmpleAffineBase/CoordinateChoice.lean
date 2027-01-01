@@ -126,7 +126,7 @@ theorem exists_fin_mem_adjoin_range {R : Type*} {A : Type u} {σ : Type w} [Comm
   refine ⟨m, y, fun i => ?_, fun t ht => ?_⟩
   · refine Fin.lastCases ?_ (fun k => ?_) i
     · simpa only [hy, Fin.lastCases_last] using zero_mem (𝒜 1)
-    · obtain ⟨t, _, hau⟩ := Finset.mem_biUnion.mp (eqv.symm k).2
+    · obtain ⟨t, _, hau⟩ := Finset.mem_biUnion.mp (eqv.symm k).property
       simpa only [hy, Fin.lastCases_castSucc, SetLike.mem_coe] using hu t hau
   · refine Algebra.adjoin_mono (fun a ha => ?_) (hmem t)
     have haU : a ∈ U := Finset.mem_biUnion.mpr ⟨t, ht, ha⟩
@@ -162,7 +162,7 @@ theorem sub_projZero_mem_span_of_mem_adjoin {ι : Type*} (y : ι → A) (hy : �
   | algebraMap r =>
     convert! zero_mem (Ideal.span _)
     rw [sub_eq_zero]
-    exact (DirectSum.decompose_of_mem_same 𝒜 r.2).symm
+    exact (DirectSum.decompose_of_mem_same 𝒜 r.property).symm
   | add x y hx hy _ _ =>
     rw [map_add, add_sub_add_comm]
     exact add_mem ‹_› ‹_›

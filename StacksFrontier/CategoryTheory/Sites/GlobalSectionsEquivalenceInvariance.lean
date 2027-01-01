@@ -71,8 +71,8 @@ the transported global section has at `X` the value the original family has at `
 theorem globalSectionsEquivSections_globalSectionsPrecompEquivOfInitial (u : C ⥤ D)
     [u.op.Initial] (F : Dᵒᵖ ⥤ Type w) (s : globalSections F) (X : C) :
     (globalSectionsEquivSections (u.op ⋙ F)
-        (globalSectionsPrecompEquivOfInitial u F s)).1 (op X) =
-      (globalSectionsEquivSections F s).1 (op (u.obj X)) := by
+        (globalSectionsPrecompEquivOfInitial u F s)).val (op X) =
+      (globalSectionsEquivSections F s).val (op (u.obj X)) := by
   simp only [globalSectionsPrecompEquivOfInitial, Equiv.trans_apply,
     Equiv.apply_symm_apply, Equiv.ofBijective_apply, Functor.sectionsPrecomp_coe,
     Functor.op_obj]
@@ -93,16 +93,16 @@ noncomputable def globalSectionsPrecompEquiv (e : C ≌ D) (F : Dᵒᵖ ⥤ Type
 theorem globalSectionsEquivSections_globalSectionsPrecompEquiv (e : C ≌ D) (F : Dᵒᵖ ⥤ Type w)
     (s : globalSections F) (X : C) :
     (globalSectionsEquivSections (e.functor.op ⋙ F)
-        (globalSectionsPrecompEquiv e F s)).1 (op X) =
-      (globalSectionsEquivSections F s).1 (op (e.functor.obj X)) :=
+        (globalSectionsPrecompEquiv e F s)).val (op X) =
+      (globalSectionsEquivSections F s).val (op (e.functor.obj X)) :=
   globalSectionsEquivSections_globalSectionsPrecompEquivOfInitial e.functor F s X
 
 /-- A global section of `F` read as a compatible family, pushed along a homomorphism `η` of
 presheaves, is the original family with `η` applied at each object. -/
 theorem globalSectionsEquivSections_comp {F H : Cᵒᵖ ⥤ Type w} (s : globalSections F)
     (η : F ⟶ H) (X : Cᵒᵖ) :
-    (globalSectionsEquivSections H (s ≫ η)).1 X =
-      η.app X ((globalSectionsEquivSections F s).1 X) :=
+    (globalSectionsEquivSections H (s ≫ η)).val X =
+      η.app X ((globalSectionsEquivSections F s).val X) :=
   rfl
 
 /-- `globalSectionsPrecompEquivOfInitial` is natural in the presheaf. -/

@@ -115,7 +115,7 @@ theorem isProper_projInclusionToOpen (U : s.base.Opens) (hU : IsAffineOpen U)
     IsProper (projInclusionToOpen s U hU) := by
   have : IsFinite (Spec.map (sectionRingZeroMap s U)) := (IsFinite.SpecMap_iff _).mpr hzero
   have : Algebra.FiniteType (s.sectionRingGrading U 0) (s.sectionRing U) := hdeg
-  show IsProper (Proj.toSpecZero (s.sectionRingGrading U) ≫
+  change IsProper (Proj.toSpecZero (s.sectionRingGrading U) ≫
     Spec.map (sectionRingZeroMap s U) ≫ hU.isoSpec.inv)
   infer_instance
 
@@ -177,7 +177,8 @@ theorem isLocallyProjective_relativeProjToBase (h₀ : s.IsDegreeZeroFiniteType)
   have key : IsProjective
       (((chartData s).chartIso U).hom ≫ (chartData s).toBase ∣_ (U : s.base.Opens)) := by
     rw [(chartData s).chartIso_hom_morphismRestrict U]
-    exact isProjective_projInclusionToOpen s U.1 U.2 (h₀ U.1 U.2) (hft U.1 U.2)
+    exact isProjective_projInclusionToOpen s U.val U.property (h₀ U.val U.property) (hft U.val
+        U.property)
   have hcancel := IsProjective.comp_iso ((chartData s).chartIso U).symm key
   rw [Iso.symm_hom, Iso.inv_hom_id_assoc] at hcancel
   exact hcancel

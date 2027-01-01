@@ -193,31 +193,31 @@ theorem mk_mem_closure_of_mem_adjoin (y : ι → A) (hy : ∀ j, y j ∈ 𝒜 1)
     Stacks.DegreeOneMonomial.exists_sum_monomials_of_mem_adjoin 𝒜 y hy hb hmem
   -- The decomposition, reindexed by the subtype of `t` so that the degree of every member is `D`.
   have hprod : ∀ m : {m : ι →₀ ℕ // m ∈ t},
-      (m.1.prod fun j k => y j ^ k) ∈ 𝒜 (D • 1) := by
+      (m.val.prod fun j k => y j ^ k) ∈ 𝒜 (D • 1) := by
     intro m
-    have h1 := Stacks.DegreeOneMonomial.finsuppProd_mem 𝒜 y hy m.1
-    rw [hdeg m.1 m.2] at h1
+    have h1 := Stacks.DegreeOneMonomial.finsuppProd_mem 𝒜 y hy m.val
+    rw [hdeg m.val m.property] at h1
     simpa using h1
   have hFmem : ∀ m : {m : ι →₀ ℕ // m ∈ t},
-      ((c m.1 : A) * m.1.prod fun j k => y j ^ k) ∈ 𝒜 (D • 1) :=
-    fun m => by simpa using SetLike.mul_mem_graded (c m.1).2 (hprod m)
-  have hbsum : b = ∑ m ∈ t.attach, (c m.1 : A) * m.1.prod fun j k => y j ^ k :=
+      ((c m.val : A) * m.val.prod fun j k => y j ^ k) ∈ 𝒜 (D • 1) :=
+    fun m => by simpa using SetLike.mul_mem_graded (c m.val).property (hprod m)
+  have hbsum : b = ∑ m ∈ t.attach, (c m.val : A) * m.val.prod fun j k => y j ^ k :=
     hsum.trans (Finset.sum_attach t _).symm
   -- The fraction is the corresponding sum of fractions.
   have key : Away.mk 𝒜 (hy i) D b (by simpa using hb) =
       ∑ m ∈ t.attach,
-        Away.mk 𝒜 (hy i) D ((c m.1 : A) * m.1.prod fun j k => y j ^ k) (hFmem m) := by
+        Away.mk 𝒜 (hy i) D ((c m.val : A) * m.val.prod fun j k => y j ^ k) (hFmem m) := by
     refine (mk_congr 𝒜 (hy i) rfl hbsum _ (sum_mem fun m _ => hFmem m)).trans ?_
     exact mk_sum 𝒜 (hy i) t.attach _ hFmem _
   rw [key]
   refine sum_mem fun m _ => ?_
-  have hc : ((c m.1 : A)) ∈ 𝒜 (0 • 1) := by simp
+  have hc : ((c m.val : A)) ∈ 𝒜 (0 • 1) := by simp
   rw [mk_mul 𝒜 (hy i) (zero_add D).symm (hFmem m) hc (hprod m),
-    mk_zero_eq_algebraMap 𝒜 (hy i) (c m.1) hc,
-    mk_finsuppProd 𝒜 y hy i m.1 (hdeg m.1 m.2).symm (hprod m)]
+    mk_zero_eq_algebraMap 𝒜 (hy i) (c m.val) hc,
+    mk_finsuppProd 𝒜 y hy i m.val (hdeg m.val m.property).symm (hprod m)]
   refine mul_mem (Subring.subset_closure (Set.mem_union_left _ ?_))
     (prod_mem fun j _ => pow_mem (Subring.subset_closure (Set.mem_union_right _ ?_)) _)
-  · exact ⟨c m.1, rfl⟩
+  · exact ⟨c m.val, rfl⟩
   · exact ⟨j, rfl⟩
 
 /-- **The fraction arithmetic of [Stacks, Tag 02NP], with the fractions spelled as
@@ -225,10 +225,10 @@ theorem mk_mem_closure_of_mem_adjoin (y : ι → A) (hy : ∀ j, y j ∈ 𝒜 1)
 into the coordinate ratios of the pinned family of sections. -/
 theorem mk_mem_closure_awayCoord (y : ι → 𝒜 1) (i : ι) {D : ℕ} {b : A} (hb : b ∈ 𝒜 D)
     (hmem : b ∈ Algebra.adjoin (𝒜 0) (Set.range fun j => (y j : A))) :
-    Away.mk 𝒜 (y i).2 D b (by simpa using hb) ∈
+    Away.mk 𝒜 (y i).property D b (by simpa using hb) ∈
       Subring.closure (Set.range (algebraMap (𝒜 0) (Away 𝒜 ((y i : A)))) ∪
-        Set.range (Stacks.CoordinateDictionary.awayCoord 𝒜 (y i).2 ∘ y)) :=
-  mk_mem_closure_of_mem_adjoin 𝒜 (fun j => (y j : A)) (fun j => (y j).2) i hb hmem
+        Set.range (Stacks.CoordinateDictionary.awayCoord 𝒜 (y i).property ∘ y)) :=
+  mk_mem_closure_of_mem_adjoin 𝒜 (fun j => (y j : A)) (fun j => (y j).property) i hb hmem
 
 end Coordinates
 

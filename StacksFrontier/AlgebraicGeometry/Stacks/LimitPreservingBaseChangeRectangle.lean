@@ -74,11 +74,11 @@ the cospan. The pasted square is 2-cartesian -- it is Stacks 02XI,
 the square of `p'` are 2-cartesian together. -/
 lemma isEquivalence_squareComparison_baseChangeRectangle_iff (E : I ⥤ BigFppfOver B S hS)
     (d : Cone E) :
-    letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-    letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
-    letI : 𝒵.val.p.IsFibered := 𝒵.2.isFibered
+    letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+    letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
+    letI : 𝒵.val.p.IsFibered := 𝒵.property.isFibered
     letI : (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).val.p.IsFibered :=
-      (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).2.isFibered
+      (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).property.isFibered
     letI := hasColimitsOfSize_cat_fiberDiagram.{u, v, w}
     (CategoricalPullback.squareComparison
           ((Deformation.Artin.colimitComparison
@@ -132,11 +132,11 @@ lemma isEquivalence_squareComparison_baseChangeRectangle_iff (E : I ⥤ BigFppfO
         (Deformation.Artin.colimitComparison 𝒵.val.p E d ⋙ AsSmall.up)
         (canonicalTwoCellUp.{u, v, w, max (u + 1) v w, max u v} B S hS
           (BigFppfOver.twoFibreProductSnd.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q) E d)).IsEquivalence :=
-  let : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-  let : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
-  let : 𝒵.val.p.IsFibered := 𝒵.2.isFibered
+  let : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+  let : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
+  let : 𝒵.val.p.IsFibered := 𝒵.property.isFibered
   let : (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).val.p.IsFibered :=
-    (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).2.isFibered
+    (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).property.isFibered
   let := hasColimitsOfSize_cat_fiberDiagram.{u, v, w}
   let := isEquivalence_squareComparison_baseChangeFiber.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q d.pt
   CategoricalPullback.isEquivalence_squareComparison_paste_iff _ _ _ _ _ _ _ _ _
@@ -149,8 +149,8 @@ commute with 2-fibre products
 right-hand square is 2-cartesian by hypothesis, so the rectangle is 2-cartesian. -/
 lemma isEquivalence_squareComparison_baseChangeColimitRectangle (E : I ⥤ BigFppfOver B S hS)
     (d : Cone E) [IsFiltered Iᵒᵖ]
-    (hp : letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-      letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+    (hp : letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+      letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
       letI := hasColimitsOfSize_cat_fiberDiagram.{u, v, w}
       (CategoricalPullback.squareComparison
         (Deformation.Artin.colimitComparison 𝒳.val.p E d ⋙ AsSmall.up)
@@ -161,11 +161,11 @@ lemma isEquivalence_squareComparison_baseChangeColimitRectangle (E : I ⥤ BigFp
         (Deformation.Artin.colimitComparison 𝒴.val.p E d ⋙ AsSmall.up)
         (canonicalTwoCellUp.{u, v, w, max (u + 1) v w, max u v}
           B S hS p E d)).IsEquivalence) :
-    letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-    letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
-    letI : 𝒵.val.p.IsFibered := 𝒵.2.isFibered
+    letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+    letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
+    letI : 𝒵.val.p.IsFibered := 𝒵.property.isFibered
     letI : (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).val.p.IsFibered :=
-      (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).2.isFibered
+      (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).property.isFibered
     letI := hasColimitsOfSize_cat_fiberDiagram.{u, v, w}
     (CategoricalPullback.squareComparison
       ((colimMap (fiberDiagramMap.{u, v, w, max (u + 1) v w, max u v} B S hS
@@ -199,11 +199,11 @@ lemma isEquivalence_squareComparison_baseChangeColimitRectangle (E : I ⥤ BigFp
         (Deformation.Artin.colimitComparison 𝒴.val.p E d ⋙ AsSmall.up)
         (canonicalTwoCellUp.{u, v, w, max (u + 1) v w, max u v}
           B S hS p E d))).IsEquivalence :=
-  let : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-  let : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
-  let : 𝒵.val.p.IsFibered := 𝒵.2.isFibered
+  let : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+  let : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
+  let : 𝒵.val.p.IsFibered := 𝒵.property.isFibered
   let : (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).val.p.IsFibered :=
-    (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).2.isFibered
+    (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).property.isFibered
   let := hasColimitsOfSize_cat_fiberDiagram.{u, v, w}
   let := hp
   (CategoricalPullback.isEquivalence_squareComparison_paste_iff _ _ _ _ _ _ _ _ _).mpr

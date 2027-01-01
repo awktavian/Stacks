@@ -13,10 +13,10 @@ public import StacksFrontier.Topology.Simplicial.CohomologySpectralSequence
 # The convergence of the cohomology spectral sequence of a simplicial space
 
 Let `X` be a simplicial topological space and `F` an abelian sheaf on `X_Zar`.  The spectral
-sequence of `StacksFrontier/Topology/Simplicial/CohomologySpectralSequence.lean`, the second spectral
-sequence of the double complex `A^{q,p} = I^q(X_p)` of the chosen injective resolution `F → I^•`,
-has first page `E_1^{p,q} = H^q(X_p, F_p)`.  This file proves the remaining clause of Stacks 09W6:
-it converges to `H^{p+q}(X_Zar, F)`, functorially in `F`.
+sequence of `StacksFrontier/Topology/Simplicial/CohomologySpectralSequence.lean`, the second
+spectral sequence of the double complex `A^{q,p} = I^q(X_p)` of the chosen injective resolution
+`F → I^•`, has first page `E_1^{p,q} = H^q(X_p, F_p)`.  This file proves the remaining clause of
+Stacks 09W6: it converges to `H^{p+q}(X_Zar, F)`, functorially in `F`.
 
 The proof is the source's.  The rows `p ↦ I^q(X_p)` of the double complex are
 `Mor_{PAb}(ℤ_{X_p}, I^q)`, the Hom complex out of the resolution `… → ℤ_{X_1} → ℤ_{X_0} → ℤ` of
@@ -170,6 +170,14 @@ variable [HasSheafify (SimplicialOpen.grothendieckTopology X) Ab.{w}]
 instance additive_sheafΓ : (Sheaf.Γ (SimplicialOpen.grothendieckTopology X) Ab.{w}).Additive :=
   haveI : PreservesLimitsOfSize.{0, 0} (Sheaf.Γ (SimplicialOpen.grothendieckTopology X) Ab.{w}) :=
     (constantSheafΓAdj (SimplicialOpen.grothendieckTopology X) Ab.{w}).rightAdjoint_preservesLimits
+  haveI : HasBinaryProducts ((SimplicialOpen X)ᵒᵖ ⥤ Ab.{w}) := functorCategoryHasLimitsOfShape
+  haveI : HasBinaryProducts (Sheaf (SimplicialOpen.grothendieckTopology X) Ab.{w}) :=
+    hasLimitsOfShape_of_hasLimitsOfShape_createsLimitsOfShape
+      (sheafToPresheaf (SimplicialOpen.grothendieckTopology X) Ab.{w})
+  haveI : (Sheaf.Γ (SimplicialOpen.grothendieckTopology X) Ab.{w}).IsRightAdjoint :=
+    ⟨_, ⟨constantSheafΓAdj (SimplicialOpen.grothendieckTopology X) Ab.{w}⟩⟩
+  haveI : (Sheaf.Γ (SimplicialOpen.grothendieckTopology X) Ab.{w}).PreservesZeroMorphisms :=
+    Functor.preservesZeroMorphisms_of_isRightAdjoint _
   Functor.additive_of_preserves_binary_products _
 
 /-- The whole space `X_0` in simplicial degree zero, as an object of the opposite of the site. -/
@@ -265,7 +273,7 @@ variable {X}
 /-- The generator `s` of the free abelian group on `S`, lifted to the coefficient universe. -/
 abbrev uliftFreeGen {S : Type} (s : S) :
     AddCommGrpCat.uliftFunctor.{w, 0}.obj (AddCommGrpCat.free.obj S) :=
-  ULift.up (FreeAbelianGroup.of s)
+  ULift.up (FreeAddCommGroup.of s)
 
 /-- Two morphisms out of a lifted free abelian group agree as soon as they agree on the
 generators. -/
@@ -273,7 +281,7 @@ lemma uliftFree_hom_ext {S : Type} {B : Ab.{w}}
     {α β : AddCommGrpCat.uliftFunctor.{w, 0}.obj (AddCommGrpCat.free.obj S) ⟶ B}
     (h : ∀ s : S, α.hom (uliftFreeGen s) = β.hom (uliftFreeGen s)) : α = β := by
   ext ⟨a⟩
-  induction a using FreeAbelianGroup.induction_on with
+  induction a using FreeAddCommGroup.induction_on with
   | zero => exact (map_zero α.hom).trans (map_zero β.hom).symm
   | of s => exact h s
   | neg a ha =>
@@ -293,18 +301,18 @@ lemma freeRepresentable_map_gen {U : SimplicialOpen X} {V : (SimplicialOpen X)�
     (g : V.unop ⟶ U) :
     (((freeRepresentable.{u, w} X).obj U).map g.op).hom (freeRepresentableGen U) =
       uliftFreeGen (S := V.unop ⟶ U) g := by
-  show ULift.up (FreeAbelianGroup.map ((yoneda.obj U).map g.op) (FreeAbelianGroup.of (𝟙 U))) =
+  change ULift.up (FreeAddCommGroup.map ((yoneda.obj U).map g.op) (FreeAddCommGroup.of (𝟙 U))) =
     _
-  rw [FreeAbelianGroup.map_of_apply]
-  exact congrArg (fun h => ULift.up (FreeAbelianGroup.of h)) (Category.comp_id g)
+  rw [FreeAddCommGroup.map_of_apply]
+  exact congrArg (fun h => ULift.up (FreeAddCommGroup.of h)) (Category.comp_id g)
 
 /-- `ℤ_U` applied to a morphism `U ⟶ U'` sends the generator to that morphism. -/
 lemma freeRepresentable_map_app_gen {U U' : SimplicialOpen X} (g : U ⟶ U') :
     (((freeRepresentable.{u, w} X).map g).app (op U)).hom (freeRepresentableGen U) =
       uliftFreeGen (S := U ⟶ U') g := by
-  show ULift.up (FreeAbelianGroup.map (fun h => h ≫ g) (FreeAbelianGroup.of (𝟙 U))) = _
-  rw [FreeAbelianGroup.map_of_apply]
-  exact congrArg (fun h => ULift.up (FreeAbelianGroup.of h)) (Category.id_comp g)
+  change ULift.up (FreeAddCommGroup.map (fun h => h ≫ g) (FreeAddCommGroup.of (𝟙 U))) = _
+  rw [FreeAddCommGroup.map_of_apply]
+  exact congrArg (fun h => ULift.up (FreeAddCommGroup.of h)) (Category.id_comp g)
 
 /-- **The additive Yoneda lemma for `ℤ_U`**: a morphism of abelian presheaves out of `ℤ_U` is
 determined by the image of the generator, which can be any section over `U`. -/
@@ -312,26 +320,27 @@ def freeRepresentableHomEquiv (U : SimplicialOpen X) (P : (SimplicialOpen X)ᵒ�
     ((freeRepresentable.{u, w} X).obj U ⟶ P) ≃+ P.obj (op U) where
   toFun φ := (φ.app (op U)).hom (freeRepresentableGen U)
   invFun x :=
-    { app V := AddCommGrpCat.ofHom ((FreeAbelianGroup.lift fun g : V.unop ⟶ U =>
+    { app V := AddCommGrpCat.ofHom ((FreeAddCommGroup.lift fun g : V.unop ⟶ U =>
           (P.map g.op).hom x).comp AddEquiv.ulift.toAddMonoidHom)
       naturality V V' f := uliftFree_hom_ext fun g => by
-        change FreeAbelianGroup.lift (fun g : V'.unop ⟶ U => (P.map g.op).hom x)
-            (FreeAbelianGroup.map (fun h => f.unop ≫ h) (FreeAbelianGroup.of g)) =
-          (P.map f).hom (FreeAbelianGroup.lift (fun g : V.unop ⟶ U => (P.map g.op).hom x)
-            (FreeAbelianGroup.of g))
-        rw [FreeAbelianGroup.map_of_apply, FreeAbelianGroup.lift_apply_of,
-          FreeAbelianGroup.lift_apply_of, op_comp, Functor.map_comp]
+        change FreeAddCommGroup.lift (fun g : V'.unop ⟶ U => (P.map g.op).hom x)
+            (FreeAddCommGroup.map (fun h => f.unop ≫ h) (FreeAddCommGroup.of g)) =
+          (P.map f).hom (FreeAddCommGroup.lift (fun g : V.unop ⟶ U => (P.map g.op).hom x)
+            (FreeAddCommGroup.of g))
+        rw [FreeAddCommGroup.map_of_apply, FreeAddCommGroup.lift_apply_of,
+          FreeAddCommGroup.lift_apply_of, op_comp, Functor.map_comp]
         rfl }
   left_inv φ := by
     ext V : 2
     refine uliftFree_hom_ext fun g => ?_
-    exact ((FreeAbelianGroup.lift_apply_of _ g).trans
-      (ConcreteCategory.congr_hom (φ.naturality (Quiver.Hom.op g)) _).symm).trans
-        (congrArg (φ.app V).hom (freeRepresentable_map_gen (V := V) g))
+    have h := congrArg (fun k => k.hom (freeRepresentableGen U)) (φ.naturality (Quiver.Hom.op g))
+    simp only [AddCommGrpCat.hom_comp, AddMonoidHom.comp_apply, freeRepresentable_map_gen] at h
+    exact (FreeAddCommGroup.lift_apply_of (fun g : V.unop ⟶ U =>
+      (P.map g.op).hom ((φ.app (op U)).hom (freeRepresentableGen U))) g).trans h.symm
   right_inv x := by
-    change FreeAbelianGroup.lift (fun g : U ⟶ U => (P.map g.op).hom x)
-      (FreeAbelianGroup.of (𝟙 U)) = x
-    rw [FreeAbelianGroup.lift_apply_of, op_id, P.map_id]
+    change FreeAddCommGroup.lift (fun g : U ⟶ U => (P.map g.op).hom x)
+      (FreeAddCommGroup.of (𝟙 U)) = x
+    rw [FreeAddCommGroup.lift_apply_of, op_id, P.map_id]
     rfl
   map_add' φ ψ := rfl
 
@@ -345,7 +354,7 @@ def freeRepresentableHomIso (P : (SimplicialOpen X)ᵒᵖ ⥤ Ab.{w}) :
     (fun U => ((freeRepresentableHomEquiv U.unop P).trans AddEquiv.ulift.symm).toAddCommGrpIso)
     (fun {U U'} f => by
       ext φ
-      refine ULift.ext _ _ ?_
+      refine ULift.ext ?_
       change (φ.app (op U'.unop)).hom
           ((((freeRepresentable.{u, w} X).map f.unop).app (op U'.unop)).hom
             (freeRepresentableGen U'.unop)) =
@@ -493,7 +502,7 @@ private lemma isZero_extend_X_of_neg {C : Type*} [Category C] [HasZeroMorphisms 
     [HasZeroObject C] (K : CochainComplex C ℕ) {j : ℤ} (hj : j < 0) :
     IsZero ((K.extend ComplexShape.embeddingUpNat).X j) :=
   HomologicalComplex.isZero_extend_X _ ComplexShape.embeddingUpNat j
-    fun k => by show ((k : ℕ) : ℤ) ≠ j; omega
+    fun k => by change ((k : ℕ) : ℤ) ≠ j; omega
 
 /-- **The double complex of a sheaf vanishes outside the first quadrant.**  The inner index is
 the simplicial degree, extended by zero from `ℕ` by `sheafWholeSpaceSectionsComplex`, and the outer
@@ -1046,10 +1055,10 @@ theorem cohomologyDoubleComplexHypotheses
   exactAt_of_ne_zero q p hp := by
     rcases lt_trichotomy p 0 with h | h | h
     · exact HomologicalComplex.extend_exactAt _ ComplexShape.embeddingUpNat p
-        fun j => by show ((j : ℕ) : ℤ) ≠ p; omega
+        fun j => by change ((j : ℕ) : ℤ) ≠ p; omega
     · exact absurd h hp
     · have hk : ComplexShape.embeddingUpNat.f p.toNat = p := by
-        show ((p.toNat : ℕ) : ℤ) = p; omega
+        change ((p.toNat : ℕ) : ℤ) = p; omega
       refine (HomologicalComplex.extend_exactAt_iff _ ComplexShape.embeddingUpNat hk).2 ?_
       have := hinj q
       exact sheafWholeSpaceSectionsComplexNat_exactAt_of_injective.{u, w} X (Z.X q) p.toNat

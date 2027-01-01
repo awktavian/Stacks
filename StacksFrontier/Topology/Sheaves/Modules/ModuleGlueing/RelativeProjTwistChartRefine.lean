@@ -87,8 +87,6 @@ namespace Stacks.RelativeProj.Situation
 open Stacks.SheafOfModules
 
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable (s : Situation.{u}) (n : ℤ)
 
@@ -186,13 +184,14 @@ public theorem twistPushforwardMap_eq_pushforwardTwistMap_comp :
     twistPushforwardMap s n h
       = (Scheme.Modules.pushforward (relativeProjChart s W')).map
             (Stacks.ProjTwistComparison.pushforwardTwistMap
-              (gradedSectionRestriction s W.1 W'.1 h)
-              (irrelevant_le_map_gradedSectionRestriction s W.1 W'.1 h W.2 W'.2) n)
+              (gradedSectionRestriction s W.val W'.val h)
+              (irrelevant_le_map_gradedSectionRestriction s W.val W'.val h W.property
+                  W'.property) n)
         ≫ (Scheme.Modules.pushforwardCongr (relativeProjChart_transition s h)).hom.app
             (twistChart s n W) :=
   (whisker_eq _ (eq_whisker
       (Stacks.AlgebraicGeometry.PushforwardCocycle.pushforwardComp_hom_app_eq_id
-        (projInclusionMap s W.1 W'.1 h W.2 W'.2) (relativeProjChart s W')
+        (projInclusionMap s W.val W'.val h W.property W'.property) (relativeProjChart s W')
         (twistChart s n W)) _)).trans
     (whisker_eq _ (Category.id_comp _))
 
@@ -209,18 +208,19 @@ and pseudofunctoriality comparisons — exactly as
 `Stacks.ProjTwistComparison.twistMap_comp_of_eq` is. -/
 public theorem pullbackCongr_inv_comp_twistMap :
     (Scheme.Modules.pullbackCongr (relativeProjChart_transition s h)).inv.app (twistSheaf s n)
-        ≫ (Scheme.Modules.pullbackComp (projInclusionMap s W.1 W'.1 h W.2 W'.2)
+        ≫ (Scheme.Modules.pullbackComp (projInclusionMap s W.val W'.val h W.property W'.property)
             (relativeProjChart s W')).inv.app (twistSheaf s n)
-        ≫ (Scheme.Modules.pullback (projInclusionMap s W.1 W'.1 h W.2 W'.2)).map
+        ≫ (Scheme.Modules.pullback (projInclusionMap s W.val W'.val h W.property W'.property)).map
             (((Scheme.Modules.restrictFunctorIsoPullback (relativeProjChart s W')).app
               (twistSheaf s n)).symm ≪≫ twistSheafChartIso s n W').hom
-        ≫ Stacks.ProjTwistComparison.twistMap (gradedSectionRestriction s W.1 W'.1 h)
-            (irrelevant_le_map_gradedSectionRestriction s W.1 W'.1 h W.2 W'.2) n
+        ≫ Stacks.ProjTwistComparison.twistMap (gradedSectionRestriction s W.val W'.val h)
+            (irrelevant_le_map_gradedSectionRestriction s W.val W'.val h W.property W'.property) n
       = (((Scheme.Modules.restrictFunctorIsoPullback (relativeProjChart s W)).app
             (twistSheaf s n)).symm ≪≫ twistSheafChartIso s n W).hom := by
   refine Stacks.AlgebraicGeometry.Tag07ZGTwist.transpose_injective _ _ ?_
   refine ((Stacks.AlgebraicGeometry.PushforwardCocycle.transpose_cocycle
-    (projInclusionMap s W.1 W'.1 h W.2 W'.2) (relativeProjChart s W') (relativeProjChart s W)
+    (projInclusionMap s W.val W'.val h W.property W'.property) (relativeProjChart s W')
+        (relativeProjChart s W)
     (relativeProjChart_transition s h) (twistSheaf s n) (twistChart s n W') (twistChart s n W)
     _ _ _ rfl).symm).trans ?_
   refine Eq.trans (eq_whisker (Stacks.AlgebraicGeometry.Tag07ZGTwist.transpose_restrictIso
@@ -228,8 +228,9 @@ public theorem pullbackCongr_inv_comp_twistMap :
     (twistSheafChartIso s n W')) _) ?_
   refine Eq.trans (whisker_eq _ (eq_whisker (congrArg
     (fun z => (Scheme.Modules.pushforward (relativeProjChart s W')).map z)
-    (Stacks.ProjTwistComparison.transpose_twistMap (gradedSectionRestriction s W.1 W'.1 h)
-      (irrelevant_le_map_gradedSectionRestriction s W.1 W'.1 h W.2 W'.2) n)) _)) ?_
+    (Stacks.ProjTwistComparison.transpose_twistMap (gradedSectionRestriction s W.val W'.val h)
+      (irrelevant_le_map_gradedSectionRestriction s W.val W'.val h W.property W'.property)
+          n)) _)) ?_
   refine Eq.trans (whisker_eq _
     (twistPushforwardMap_eq_pushforwardTwistMap_comp s n h).symm) ?_
   refine Eq.trans (Category.assoc _ _ _) ?_

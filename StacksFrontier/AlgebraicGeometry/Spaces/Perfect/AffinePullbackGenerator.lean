@@ -29,11 +29,16 @@ weak generator because `Hom(Lg^*G[n], K) = Hom(G[n], Rg_*K)` and `Rg_*` is conse
 * [Stacks Project, Tag 01S7](https://stacks.math.columbia.edu/tag/01S7)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.commShift_quasicoherentDerivedPushforward
+attribute [local instance] AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory
+attribute [local instance] AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedPushforward
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 
@@ -49,13 +54,14 @@ variable {B S hS}
 a compact weak generator.** -/
 theorem isCompactObject_and_isWeakTriangulatedGenerator_quasicoherentDerivedModulePullback
     {X X₀ : AlgebraicSpaces B S hS} (g : X ⟶ X₀) (hg : IsAffineHom B S hS g.hom)
-    (G : QuasicoherentDerivedCategory.{u, u} B S hS X₀.1 X₀.2) (hGc : IsCompactObject.{u} G)
+    (G : QuasicoherentDerivedCategory.{u, u} B S hS X₀.obj
+        X₀.property) (hGc : IsCompactObject.{u} G)
     (hG : (ObjectProperty.singleton G).IsWeakTriangulatedGenerator) :
     IsCompactObject.{u} ((quasicoherentDerivedModulePullback g).obj G) ∧
       (ObjectProperty.singleton
         ((quasicoherentDerivedModulePullback g).obj G)).IsWeakTriangulatedGenerator := by
-  have hqc := isQuasiCompact_of_isAffineHom' B S hS g.hom X.2 X₀.2 hg
-  have hqs := isQuasiSeparated_of_isAffineHom B S hS g.hom X.2 X₀.2 hg
+  have hqc := isQuasiCompact_of_isAffineHom' B S hS g.hom X.property X₀.property hg
+  have hqs := isQuasiSeparated_of_isAffineHom B S hS g.hom X.property X₀.property hg
   refine ⟨isCompactObject_quasicoherentDerivedModulePullback g hqc hqs G hGc, ?_⟩
   rw [ObjectProperty.isWeakTriangulatedGenerator_iff]
   intro K hK
@@ -78,15 +84,15 @@ theorem isCompactObject_and_isWeakTriangulatedGenerator_quasicoherentDerivedModu
 A property of objects of `D_QCoh(𝒪_X)` which is triangulated, stable under retracts and holds
 for a compact weak generator holds for every compact object (Stacks 09SR). -/
 theorem prop_of_isCompactObject_of_isWeakTriangulatedGenerator {X : AlgebraicSpaces B S hS}
-    (G : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) (hGc : IsCompactObject.{u} G)
+    (G : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property) (hGc : IsCompactObject.{u} G)
     (hG : (ObjectProperty.singleton G).IsWeakTriangulatedGenerator)
-    (Φ : ObjectProperty (QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2))
+    (Φ : ObjectProperty (QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property))
     [Φ.IsTriangulated] [Φ.IsStableUnderRetracts] (hΦG : Φ G)
-    (E : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) (hE : IsCompactObject.{u} E) :
+    (E : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property) (hE : IsCompactObject.{u} E) :
     Φ E := by
-  have := isGrothendieckAbelian_modules_ringUniverse B S hS X.1 X.2
-  have := enoughInjectives_modules_ringUniverse B S hS X.1 X.2
-  have := hasCoproducts_quasicoherentDerivedCategory_ringUniverse B S hS X.1 X.2
+  have := isGrothendieckAbelian_modules_ringUniverse B S hS X.obj X.property
+  have := enoughInjectives_modules_ringUniverse B S hS X.obj X.property
+  have := hasCoproducts_quasicoherentDerivedCategory_ringUniverse B S hS X.obj X.property
   have hle : (ObjectProperty.singleton G).triangEnvelope ≤ Φ := by
     rwa [ObjectProperty.triangEnvelope_le_iff, ObjectProperty.singleton_le_iff]
   exact hle _

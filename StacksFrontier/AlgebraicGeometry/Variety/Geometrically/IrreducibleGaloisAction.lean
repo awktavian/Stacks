@@ -138,20 +138,20 @@ public noncomputable def irreducibleComponentsAction {G : Type u} [Group G]
   let : MulAction G X.V := Action.instMulAction X
   let : MulAction G ↥(irreducibleComponents X.V) :=
     { smul g Z :=
-        ⟨(fun x => g • x) '' Z.1, by
+        ⟨(fun x => g • x) '' Z.val, by
           let e := TopCat.homeoOfIso (X.ρAut g).asIso
           exact image_mem_irreducibleComponents_of_isPreirreducible_fiber e e.continuous
             e.isOpenMap
             (fun x => (Set.subsingleton_singleton.preimage e.injective).isPreirreducible)
-            e.surjective Z.2⟩
+            e.surjective Z.property⟩
       one_smul Z := by
         apply Subtype.ext
-        change (fun x : X.V => (1 : G) • x) '' Z.1 = Z.1
+        change (fun x : X.V => (1 : G) • x) '' Z.val = Z.val
         simp
       mul_smul g h Z := by
         apply Subtype.ext
-        change (fun x : X.V => (g * h) • x) '' Z.1 =
-          (fun x : X.V => g • x) '' ((fun x : X.V => h • x) '' Z.1)
+        change (fun x : X.V => (g * h) • x) '' Z.val =
+          (fun x : X.V => g • x) '' ((fun x : X.V => h • x) '' Z.val)
         rw [Set.image_image]; simp only [mul_smul] }
   exact Action.ofMulAction G ↥(irreducibleComponents X.V)
 
@@ -173,8 +173,8 @@ public theorem galoisActionOnGeometricIrreducibleComponents_ρ_apply_coe
     (X : Over (Spec (.of R))) (σ : MulOpposite (S ≃ₐ[R] S))
     (Z : (galoisActionOnGeometricIrreducibleComponents R S X).V) :
     (ConcreteCategory.hom
-      ((galoisActionOnGeometricIrreducibleComponents R S X).ρ σ).asHom Z).1 =
-      (fun x => Scheme.forget.map ((galoisActionOnBaseChange R S X).ρ σ).asHom x) '' Z.1 :=
+      ((galoisActionOnGeometricIrreducibleComponents R S X).ρ σ).asHom Z).val =
+      (fun x => Scheme.forget.map ((galoisActionOnBaseChange R S X).ρ σ).asHom x) '' Z.val :=
   rfl
 
 /-- The canonical projection from the base change along `R → T` to the base change along
@@ -274,7 +274,7 @@ public theorem galoisActionOnGeometricIrreducibleComponents_equivariant
   change (baseChangeComparison k ksep ksep' X f).base ''
       ((fun x => Scheme.forget.map
         ((galoisActionOnBaseChange k ksep' (Over.mk f)).ρ
-          (MulOpposite.op (AlgEquiv.restrictScalars k σ.unop))).asHom x) '' Z.1) = _
+          (MulOpposite.op (AlgEquiv.restrictScalars k σ.unop))).asHom x) '' Z.val) = _
   rw [he Z]
   ext x
   constructor

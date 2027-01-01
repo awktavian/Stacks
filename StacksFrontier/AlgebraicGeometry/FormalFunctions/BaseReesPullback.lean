@@ -118,8 +118,8 @@ def baseReesPullbackHom :
 /-- The comparison `f^* B̃ ⟶ ⨁ₙ (Ĩ.comap f)ⁿ` is surjective on an affine chart in every
 nonnegative degree, for every `f`. -/
 theorem surjective_reesPullbackComparisonLinear_specIdealSheaf (n : ℤ) (hn : 0 ≤ n)
-    (U : (Spec (.of A)).affineOpens) (V : X.left.affineOpens) (hVU : V.1 ≤ X.hom ⁻¹ᵁ U.1) :
-    Function.Surjective (reesPullbackComparisonLinear X.hom (specIdealSheaf I) n V.1) :=
+    (U : (Spec (.of A)).affineOpens) (V : X.left.affineOpens) (hVU : V.val ≤ X.hom ⁻¹ᵁ U.val) :
+    Function.Surjective (reesPullbackComparisonLinear X.hom (specIdealSheaf I) n V.val) :=
   surjective_reesPullbackComparisonLinear X.hom (specIdealSheaf I) n hn U V hVU
 
 /-- For a flat `f` the comparison `Φ : f^* B̃ ⟶ ⨁_{n ≥ 0} ℐⁿ` is an isomorphism in every

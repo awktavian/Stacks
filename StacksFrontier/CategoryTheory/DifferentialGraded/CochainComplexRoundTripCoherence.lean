@@ -58,13 +58,13 @@ variable {B : Type u} [Category.{v} B] [Preadditive B]
 /-- An equality of cochain complexes, read as an isomorphism of the category of complexes of
 `CochainComplex.dgCategory B`, has `CategoryTheory.eqToHom` for its underlying cochain. -/
 private lemma eqCompIso_hom_val_ofHom {X Y : CochainComplex B ℤ} (e : X = Y) :
-    (DGCategory.eqCompIso (A := dgCategory B) e).hom.1 = Cochain.ofHom (eqToHom e) := by
+    (DGCategory.eqCompIso (A := dgCategory B) e).hom.val = Cochain.ofHom (eqToHom e) := by
   cases e
   rfl
 
 /-- The underlying cochain of a composite isomorphism of the category of complexes. -/
 private lemma compIso_hom_val {X Y Z : (dgCategory B).Comp} (α : X ≅ Y) (β : Y ≅ Z) :
-    (α ≪≫ β).hom.1 = (α.hom.1).comp (β.hom.1) (zero_add 0) := rfl
+    (α ≪≫ β).hom.val = (α.hom.val).comp (β.hom.val) (zero_add 0) := rfl
 
 /-- **`CategoryTheory.shiftFunctorCompIsoId` is the composite of the inverse of the comparison
 for `n + m`, the index change and the comparison for `0`**, which is the shape in which
@@ -87,7 +87,7 @@ private lemma roundTripIso_hom_val (n m : ℤ) (h : n + m = 0) (x : CochainCompl
     (((dgAddIso B n m x).symm ≪≫
         DGCategory.eqCompIso (A := dgCategory B)
           (congrArg (fun j : ℤ => (dgShiftFunctor B j).obj x) h) ≪≫
-        dgZeroIso B x).hom).1 =
+        dgZeroIso B x).hom).val =
       Cochain.ofHom ((CategoryTheory.shiftFunctorCompIsoId (CochainComplex B ℤ) n m
         h).hom.app x) := by
   rw [compIso_hom_val, compIso_hom_val, eqCompIso_hom_val_ofHom,
@@ -97,7 +97,7 @@ private lemma roundTripIso_hom_val (n m : ℤ) (h : n + m = 0) (x : CochainCompl
 /-- **The round trip `x[1][-1] ≅ x` of `CochainComplex.dgShiftAxiomBIso` is
 `CategoryTheory.shiftFunctorCompIsoId (CochainComplex B ℤ) 1 (-1)`.** -/
 theorem dgUnshiftIso_hom_val (x : CochainComplex B ℤ) :
-    ((dgShiftAxiomBIso B).unshiftIso x).hom.1 =
+    ((dgShiftAxiomBIso B).unshiftIso x).hom.val =
       Cochain.ofHom ((CategoryTheory.shiftFunctorCompIsoId (CochainComplex B ℤ) (1 : ℤ) (-1)
         (by omega)).hom.app x) :=
   roundTripIso_hom_val 1 (-1) (by omega) x
@@ -105,7 +105,7 @@ theorem dgUnshiftIso_hom_val (x : CochainComplex B ℤ) :
 /-- **The round trip `z[-1][1] ≅ z` of `CochainComplex.dgShiftAxiomBIso` is
 `CategoryTheory.shiftFunctorCompIsoId (CochainComplex B ℤ) (-1) 1`.** -/
 theorem dgReshiftIso_hom_val (z : CochainComplex B ℤ) :
-    ((dgShiftAxiomBIso B).reshiftIso z).hom.1 =
+    ((dgShiftAxiomBIso B).reshiftIso z).hom.val =
       Cochain.ofHom ((CategoryTheory.shiftFunctorCompIsoId (CochainComplex B ℤ) (-1 : ℤ) 1
         (by omega)).hom.app z) :=
   roundTripIso_hom_val (-1) 1 (by omega) z
@@ -119,7 +119,7 @@ theorem dgShiftAxiomBIso_roundTripCoherent (B : Type u) [Category.{v} B] [Preadd
     (dgShiftAxiomBIso B).RoundTripCoherent := by
   intro x
   apply Subtype.ext
-  have h1 : (dgShiftFunctor B 1).map (((dgShiftAxiomBIso B).unshiftIso x).hom.1) =
+  have h1 : (dgShiftFunctor B 1).map (((dgShiftAxiomBIso B).unshiftIso x).hom.val) =
       Cochain.ofHom ((CategoryTheory.shiftFunctor (CochainComplex B ℤ) (1 : ℤ)).map
         ((CategoryTheory.shiftFunctorCompIsoId (CochainComplex B ℤ) (1 : ℤ) (-1)
           (by omega)).hom.app x)) := by

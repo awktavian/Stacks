@@ -256,8 +256,10 @@ for an étale morphism, and the inverse image is the form in which base-change m
 étale sites are stated. -/
 theorem isIso_of_isIso_etaleAbelianInverseImage_of_coversTop
     (hcov : X.smallEtaleTopology.CoversTop fun i ↦ smallEtaleObj (u i))
-    (h : ∀ i, IsIso ((etaleAbelianInverseImage.{u, t} (u i)).map φ)) : IsIso φ :=
+    (h : ∀ i, haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) t} (U i)
+      IsIso ((etaleAbelianInverseImage.{u, t} (u i)).map φ)) : IsIso φ :=
   isIso_of_isIso_etaleRestrictionAt φ u hcov fun i ↦
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) t} (U i)
     (NatIso.isIso_map_iff (etaleAbelianInverseImageRestrictionIso.{u, t} (u i)) φ).mp (h i)
 
 end LocalityAbelian
@@ -452,8 +454,14 @@ source's own argument for it: both sides are the inverse image along the common 
 composite is the composite of the inverse images
 (`Stacks.EtaleCohomology.etaleAbelianInverseImageCompIso`). -/
 def etaleAbelianInverseImageRestrictionFactorizationIso (hfac : fU ≫ v = j ≫ f) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) t} X
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) t} U
     etaleAbelianInverseImage.{u, t} f ⋙ etaleRestriction.{u, t} j ≅
       etaleRestriction.{u, t} v ⋙ etaleAbelianInverseImage.{u, t} fU :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) t} X
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) t} S
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) t} U
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) t} V
   Functor.isoWhiskerLeft (etaleAbelianInverseImage.{u, t} f)
       (etaleAbelianInverseImageRestrictionIso.{u, t} j).symm ≪≫
     (etaleAbelianInverseImageCompIso.{u, t} j f).symm ≪≫

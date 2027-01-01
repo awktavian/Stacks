@@ -178,8 +178,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The transition isomorphism of the chartwise reading of a slice-indexed glueing datum: the
 chart-to-slice dictionary followed by the datum's own comparison isomorphism, read through the
 comparison equivalence of Stacks 04M0. -/
-def sliceToChartTransition (D : SiteGlueing.GlueingData.{u + 1} (SmallEtale.topology B S hS X.1))
-    {V U : SmallEtale B S hS X.1} (f : V ⟶ U) :
+def sliceToChartTransition (D : SiteGlueing.GlueingData.{u + 1} (SmallEtale.topology B S hS X.obj))
+    {V U : SmallEtale B S hS X.obj} (f : V ⟶ U) :
     (chartInverseImage B S hS X f).obj
         ((chartSliceSheafEquiv B S hS X U).functor.obj (D.sheaf U)) ≅
       (chartSliceSheafEquiv B S hS X V).functor.obj (D.sheaf V) :=
@@ -193,22 +193,22 @@ Stacks 03LS.  The cocycle condition is the dictionary square
 `AlgebraicGeometry.Space.chartInverseImage_overMapPullbackIso_comp` together with the datum's
 own cocycle condition. -/
 def sliceToChartGlueingData
-    (D : SiteGlueing.GlueingData.{u + 1} (SmallEtale.topology B S hS X.1)) :
+    (D : SiteGlueing.GlueingData.{u + 1} (SmallEtale.topology B S hS X.obj)) :
     ChartGlueingData B S hS X where
   sheaf U := (chartSliceSheafEquiv B S hS X U).functor.obj (D.sheaf U)
   transition f := sliceToChartTransition B S hS X D f
   transition_comp {W V U} f g := by
-    have key : (((SmallEtale.topology B S hS X.1).overMapPullbackComp (Type (u + 1)) g f).inv.app
+    have key : (((SmallEtale.topology B S hS X.obj).overMapPullbackComp (Type (u + 1)) g f).inv.app
           (D.sheaf U)) ≫
-        (((SmallEtale.topology B S hS X.1).overMapPullback (Type (u + 1)) g).map (D.iso f).hom ≫
+        (((SmallEtale.topology B S hS X.obj).overMapPullback (Type (u + 1)) g).map (D.iso f).hom ≫
           (D.iso g).hom) = (D.iso (g ≫ f)).hom := by
       rw [D.comp f g]
       simp
     have hcps : (chartSliceSheafEquiv B S hS X W).functor.map
-            (((SmallEtale.topology B S hS X.1).overMapPullbackComp (Type (u + 1)) g f).inv.app
+            (((SmallEtale.topology B S hS X.obj).overMapPullbackComp (Type (u + 1)) g f).inv.app
               (D.sheaf U)) ≫
           (chartSliceSheafEquiv B S hS X W).functor.map
-            (((SmallEtale.topology B S hS X.1).overMapPullback (Type (u + 1)) g).map
+            (((SmallEtale.topology B S hS X.obj).overMapPullback (Type (u + 1)) g).map
               (D.iso f).hom) ≫
             (chartSliceSheafEquiv B S hS X W).functor.map (D.iso g).hom =
         (chartSliceSheafEquiv B S hS X W).functor.map (D.iso (g ≫ f)).hom := by
@@ -225,7 +225,7 @@ def sliceToChartGlueingData
         ((chartSliceSheafEquiv B S hS X U).functor.obj (D.sheaf U)))
       ((chartInverseImage_overMapPullbackIso B S hS X (g ≫ f)).hom.app (D.sheaf U))
       ((chartSliceSheafEquiv B S hS X W).functor.map
-        (((SmallEtale.topology B S hS X.1).overMapPullbackComp (Type (u + 1)) g f).inv.app
+        (((SmallEtale.topology B S hS X.obj).overMapPullbackComp (Type (u + 1)) g f).inv.app
           (D.sheaf U)))
       ((chartSliceSheafEquiv B S hS X W).functor.map (D.iso (g ≫ f)).hom)
       ((chartInverseImage B S hS X g).map_comp _ _)
@@ -235,14 +235,14 @@ def sliceToChartGlueingData
 /-- **The slice-indexed description of Stacks 0GWK, read chartwise**, as a functor to the
 chartwise glueing data of Stacks 03LS. -/
 def sliceToChartFunctor :
-    SiteGlueing.GlueingData.{u + 1} (SmallEtale.topology B S hS X.1) ⥤
+    SiteGlueing.GlueingData.{u + 1} (SmallEtale.topology B S hS X.obj) ⥤
       ChartGlueingData B S hS X where
   obj D := sliceToChartGlueingData B S hS X D
   map {D E} α :=
     { app := fun U => (chartSliceSheafEquiv B S hS X U).functor.map (α.app U)
       w := fun {V U} f => by
         have hmix : (chartSliceSheafEquiv B S hS X V).functor.map
-                (((SmallEtale.topology B S hS X.1).overMapPullback (Type (u + 1)) f).map
+                (((SmallEtale.topology B S hS X.obj).overMapPullback (Type (u + 1)) f).map
                   (α.app U)) ≫
               (chartSliceSheafEquiv B S hS X V).functor.map (E.iso f).hom =
             (chartSliceSheafEquiv B S hS X V).functor.map (D.iso f).hom ≫
@@ -266,16 +266,16 @@ def sliceToChartFunctor :
 /-- The chartwise reading of a slice-indexed glueing datum carries the sheaf on a slice to the
 sheaf on the chart, by `rfl`. -/
 theorem sliceToChartFunctor_obj_sheaf
-    (D : SiteGlueing.GlueingData.{u + 1} (SmallEtale.topology B S hS X.1))
-    (U : SmallEtale B S hS X.1) :
+    (D : SiteGlueing.GlueingData.{u + 1} (SmallEtale.topology B S hS X.obj))
+    (U : SmallEtale B S hS X.obj) :
     ((sliceToChartFunctor B S hS X).obj D).sheaf U =
       (chartSliceSheafEquiv B S hS X U).functor.obj (D.sheaf U) := rfl
 
 /-- On morphisms, the chartwise reading of a slice-indexed glueing datum is the comparison
 equivalence of Stacks 04M0 chart by chart, by `rfl`. -/
 theorem sliceToChartFunctor_map_app
-    {D E : SiteGlueing.GlueingData.{u + 1} (SmallEtale.topology B S hS X.1)} (α : D ⟶ E)
-    (U : SmallEtale B S hS X.1) :
+    {D E : SiteGlueing.GlueingData.{u + 1} (SmallEtale.topology B S hS X.obj)} (α : D ⟶ E)
+    (U : SmallEtale B S hS X.obj) :
     ((sliceToChartFunctor B S hS X).map α).app U =
       (chartSliceSheafEquiv B S hS X U).functor.map (α.app U) := rfl
 
@@ -298,7 +298,7 @@ comparison isomorphisms because the dictionary comparison is an isomorphism and 
 chartwise compatibility can be moved across it. -/
 instance sliceToChartFunctor_full : (sliceToChartFunctor B S hS X).Full where
   map_surjective {D E} γ := by
-    choose ap hap using fun U : SmallEtale B S hS X.1 =>
+    choose ap hap using fun U : SmallEtale B S hS X.obj =>
       (chartSliceSheafEquiv B S hS X U).functor.map_surjective (γ.app U)
     refine ⟨{ app := ap, w := fun {V U} f => ?_ }, ChartGlueingData.hom_ext B S hS X hap⟩
     refine (chartSliceSheafEquiv B S hS X V).functor.map_injective ?_
@@ -310,7 +310,7 @@ instance sliceToChartFunctor_full : (sliceToChartFunctor B S hS X).Full where
       ((chartSliceSheafEquiv B S hS X V).functor.map (E.iso f).hom)
       ((chartInverseImage_overMapPullbackIso B S hS X f).hom.app (D.sheaf U))
       ((chartSliceSheafEquiv B S hS X V).functor.map
-        (((SmallEtale.topology B S hS X.1).overMapPullback (Type (u + 1)) f).map (ap U)))
+        (((SmallEtale.topology B S hS X.obj).overMapPullback (Type (u + 1)) f).map (ap U)))
       ((chartSliceSheafEquiv B S hS X V).functor.map (D.iso f).hom)
       ((chartSliceSheafEquiv B S hS X V).functor.map (ap V)) ?_ ?_
     · rw [← hap U]
@@ -324,17 +324,17 @@ instance sliceToChartFunctor_full : (sliceToChartFunctor B S hS X).Full where
 of its canonical slice-indexed glueing datum: restriction to a chart is restriction to the slice,
 and the comparison isomorphisms correspond by the dictionary square for the structure morphism of
 a chart. -/
-def chartGlueingFunctorHom (F : Sheaf (SmallEtale.topology B S hS X.1) (Type (u + 1))) :
+def chartGlueingFunctorHom (F : Sheaf (SmallEtale.topology B S hS X.obj) (Type (u + 1))) :
     (chartGlueingFunctor B S hS X).obj F ⟶
       (sliceToChartFunctor B S hS X).obj
-        ((SiteGlueing.canonicalFunctor (SmallEtale.topology B S hS X.1)).obj F) where
+        ((SiteGlueing.canonicalFunctor (SmallEtale.topology B S hS X.obj)).obj F) where
   app U := (chartRestriction_overPullbackIso B S hS X U).hom.app F
   w f := chartRestriction_overPullbackIso_comp B S hS X f F
 
 /-- The comparison `AlgebraicGeometry.Space.chartGlueingFunctorHom` is an isomorphism, since each
 of its components is. -/
 instance isIso_chartGlueingFunctorHom
-    (F : Sheaf (SmallEtale.topology B S hS X.1) (Type (u + 1))) :
+    (F : Sheaf (SmallEtale.topology B S hS X.obj) (Type (u + 1))) :
     IsIso (chartGlueingFunctorHom B S hS X F) :=
   ChartGlueingData.isIso_of_isIso_app B S hS X _ fun U =>
     inferInstanceAs (IsIso ((chartRestriction_overPullbackIso B S hS X U).app F).hom)
@@ -345,7 +345,7 @@ description of Stacks 0GWK, read chartwise.**  Its component at a sheaf is
 comparison isomorphisms is the dictionary square for the structure morphism of a chart. -/
 def chartGlueingFunctorIso :
     chartGlueingFunctor B S hS X ≅
-      SiteGlueing.canonicalFunctor (SmallEtale.topology B S hS X.1) ⋙
+      SiteGlueing.canonicalFunctor (SmallEtale.topology B S hS X.obj) ⋙
         sliceToChartFunctor B S hS X :=
   NatIso.ofComponents (fun F => asIso (chartGlueingFunctorHom B S hS X F)) fun {_ _} ψ =>
     ChartGlueingData.hom_ext B S hS X fun U =>
@@ -362,17 +362,17 @@ instance chartGlueingFunctor_full : (chartGlueingFunctor B S hS X).Full :=
 
 /-- The sheaf on the slice `X_étale/U` attached to a chartwise glueing datum, by the
 quasi-inverse of the comparison equivalence of Stacks 04M0. -/
-def chartToSliceSheaf (D : ChartGlueingData B S hS X) (U : SmallEtale B S hS X.1) :
-    Sheaf ((SmallEtale.topology B S hS X.1).over U) (Type (u + 1)) :=
+def chartToSliceSheaf (D : ChartGlueingData B S hS X) (U : SmallEtale B S hS X.obj) :
+    Sheaf ((SmallEtale.topology B S hS X.obj).over U) (Type (u + 1)) :=
   (chartSliceSheafEquiv B S hS X U).inverse.obj (D.sheaf U)
 
 /-- The transition isomorphism of a chartwise glueing datum, transported to the slice sheaves and
 read back on the charts: the chart-to-slice dictionary, the counits of the comparison equivalence
 of Stacks 04M0 at the two charts, and the datum's own transition. -/
-def chartToSliceTransitionIso (D : ChartGlueingData B S hS X) {V U : SmallEtale B S hS X.1}
+def chartToSliceTransitionIso (D : ChartGlueingData B S hS X) {V U : SmallEtale B S hS X.obj}
     (f : V ⟶ U) :
     (chartSliceSheafEquiv B S hS X V).functor.obj
-        (((SmallEtale.topology B S hS X.1).overMapPullback (Type (u + 1)) f).obj
+        (((SmallEtale.topology B S hS X.obj).overMapPullback (Type (u + 1)) f).obj
           (chartToSliceSheaf B S hS X D U)) ≅
       (chartSliceSheafEquiv B S hS X V).functor.obj (chartToSliceSheaf B S hS X D V) :=
   ((chartInverseImage_overMapPullbackIso B S hS X f).app
@@ -384,9 +384,9 @@ def chartToSliceTransitionIso (D : ChartGlueingData B S hS X) {V U : SmallEtale 
 /-- The transition isomorphism of the slice-indexed reading of a chartwise glueing datum: the
 preimage of `AlgebraicGeometry.Space.chartToSliceTransitionIso` under the comparison equivalence
 of Stacks 04M0, which is fully faithful. -/
-def chartToSliceTransition (D : ChartGlueingData B S hS X) {V U : SmallEtale B S hS X.1}
+def chartToSliceTransition (D : ChartGlueingData B S hS X) {V U : SmallEtale B S hS X.obj}
     (f : V ⟶ U) :
-    ((SmallEtale.topology B S hS X.1).overMapPullback (Type (u + 1)) f).obj
+    ((SmallEtale.topology B S hS X.obj).overMapPullback (Type (u + 1)) f).obj
         (chartToSliceSheaf B S hS X D U) ≅ chartToSliceSheaf B S hS X D V :=
   (chartSliceSheafEquiv B S hS X V).functor.preimageIso (chartToSliceTransitionIso B S hS X D f)
 
@@ -394,7 +394,7 @@ def chartToSliceTransition (D : ChartGlueingData B S hS X) {V U : SmallEtale B S
 `AlgebraicGeometry.Space.chartToSliceTransition` back to
 `AlgebraicGeometry.Space.chartToSliceTransitionIso`. -/
 theorem map_chartToSliceTransition_hom (D : ChartGlueingData B S hS X)
-    {V U : SmallEtale B S hS X.1} (f : V ⟶ U) :
+    {V U : SmallEtale B S hS X.obj} (f : V ⟶ U) :
     (chartSliceSheafEquiv B S hS X V).functor.map (chartToSliceTransition B S hS X D f).hom =
       (chartToSliceTransitionIso B S hS X D f).hom := by
   rw [chartToSliceTransition, Functor.preimageIso_hom, Functor.map_preimage]
@@ -404,7 +404,7 @@ square `AlgebraicGeometry.Space.chartInverseImage_overMapPullbackIso_comp` read 
 comparisons inverted, together with the chartwise cocycle condition and the naturality of the two
 composition comparisons. -/
 def chartToSliceGlueingData (D : ChartGlueingData B S hS X) :
-    SiteGlueing.GlueingData.{u + 1} (SmallEtale.topology B S hS X.1) where
+    SiteGlueing.GlueingData.{u + 1} (SmallEtale.topology B S hS X.obj) where
   sheaf U := chartToSliceSheaf B S hS X D U
   iso f := chartToSliceTransition B S hS X D f
   comp {W V U} f g := by
@@ -412,10 +412,10 @@ def chartToSliceGlueingData (D : ChartGlueingData B S hS X) :
           ((chartInverseImage_overMapPullbackIso B S hS X g).app
             (chartToSliceSheaf B S hS X D V)).hom =
         ((chartInverseImage_overMapPullbackIso B S hS X g).app
-            (((SmallEtale.topology B S hS X.1).overMapPullback (Type (u + 1)) f).obj
+            (((SmallEtale.topology B S hS X.obj).overMapPullback (Type (u + 1)) f).obj
               (chartToSliceSheaf B S hS X D U))).hom ≫
           (chartSliceSheafEquiv B S hS X W).functor.map
-            (((SmallEtale.topology B S hS X.1).overMapPullback (Type (u + 1)) g).map
+            (((SmallEtale.topology B S hS X.obj).overMapPullback (Type (u + 1)) g).map
               (chartToSliceTransition B S hS X D f).hom) := by
       rw [← map_chartToSliceTransition_hom B S hS X D f]
       exact (chartInverseImage_overMapPullbackIso B S hS X g).hom.naturality
@@ -445,10 +445,10 @@ def chartToSliceGlueingData (D : ChartGlueingData B S hS X) :
             (chartToSliceSheaf B S hS X D U)).hom) = 𝟙 _ := by
       rw [← Functor.map_comp, Iso.inv_hom_id, (chartInverseImage B S hS X g).map_id]
     have heh : (chartSliceSheafEquiv B S hS X W).functor.map
-          ((((SmallEtale.topology B S hS X.1).overMapPullbackComp (Type (u + 1)) g f).app
+          ((((SmallEtale.topology B S hS X.obj).overMapPullbackComp (Type (u + 1)) g f).app
             (chartToSliceSheaf B S hS X D U)).inv) ≫
         (chartSliceSheafEquiv B S hS X W).functor.map
-          ((((SmallEtale.topology B S hS X.1).overMapPullbackComp (Type (u + 1)) g f).app
+          ((((SmallEtale.topology B S hS X.obj).overMapPullbackComp (Type (u + 1)) g f).app
             (chartToSliceSheaf B S hS X D U)).hom) = 𝟙 _ := by
       rw [← Functor.map_comp, Iso.inv_hom_id, (chartSliceSheafEquiv B S hS X W).functor.map_id]
     have hεg : (chartSliceSheafEquiv B S hS X W).functor.map
@@ -473,20 +473,20 @@ def chartToSliceGlueingData (D : ChartGlueingData B S hS X) :
     rw [Functor.map_comp, Functor.map_comp]
     exact cocycle_transport
       ((chartSliceSheafEquiv B S hS X W).functor.map
-        (((SmallEtale.topology B S hS X.1).overMapPullback (Type (u + 1)) g).map
+        (((SmallEtale.topology B S hS X.obj).overMapPullback (Type (u + 1)) g).map
           (chartToSliceTransition B S hS X D f).hom))
       ((chartSliceSheafEquiv B S hS X W).functor.map
-        ((((SmallEtale.topology B S hS X.1).overMapPullbackComp (Type (u + 1)) g f).app
+        ((((SmallEtale.topology B S hS X.obj).overMapPullbackComp (Type (u + 1)) g f).app
           (chartToSliceSheaf B S hS X D U)).hom))
       ((chartSliceSheafEquiv B S hS X W).functor.map
         (chartToSliceTransition B S hS X D g).hom)
       ((chartSliceSheafEquiv B S hS X W).functor.map
         (chartToSliceTransition B S hS X D (g ≫ f)).hom)
       (((chartInverseImage_overMapPullbackIso B S hS X g).app
-        (((SmallEtale.topology B S hS X.1).overMapPullback (Type (u + 1)) f).obj
+        (((SmallEtale.topology B S hS X.obj).overMapPullback (Type (u + 1)) f).obj
           (chartToSliceSheaf B S hS X D U))).hom)
       (((chartInverseImage_overMapPullbackIso B S hS X g).app
-        (((SmallEtale.topology B S hS X.1).overMapPullback (Type (u + 1)) f).obj
+        (((SmallEtale.topology B S hS X.obj).overMapPullback (Type (u + 1)) f).obj
           (chartToSliceSheaf B S hS X D U))).inv)
       ((chartInverseImage B S hS X g).map (chartToSliceTransitionIso B S hS X D f).hom)
       (((chartInverseImage_overMapPullbackIso B S hS X g).app
@@ -519,7 +519,7 @@ def chartToSliceGlueingData (D : ChartGlueingData B S hS X) :
       (((chartInverseImage_overMapPullbackIso B S hS X (g ≫ f)).app
         (chartToSliceSheaf B S hS X D U)).inv)
       ((chartSliceSheafEquiv B S hS X W).functor.map
-        ((((SmallEtale.topology B S hS X.1).overMapPullbackComp (Type (u + 1)) g f).app
+        ((((SmallEtale.topology B S hS X.obj).overMapPullbackComp (Type (u + 1)) g f).app
           (chartToSliceSheaf B S hS X D U)).inv))
       (Iso.inv_hom_id _) hnat hεg (Iso.hom_inv_id _) hpgεf hcV (D.transition_comp f g)
       ((chartInverseImageComp B S hS X f g).hom.naturality
@@ -596,7 +596,7 @@ the slice-indexed one read through it
 (`AlgebraicGeometry.Space.chartGlueingFunctorIso`). -/
 @[stacks 03LS]
 def chartGlueingEquivalence :
-    Sheaf (SmallEtale.topology B S hS X.1) (Type (u + 1)) ≌ ChartGlueingData B S hS X :=
+    Sheaf (SmallEtale.topology B S hS X.obj) (Type (u + 1)) ≌ ChartGlueingData B S hS X :=
   (chartGlueingFunctor B S hS X).asEquivalence
 
 /-- The equivalence of Stacks 03LS is the canonical chartwise description: it sends a sheaf to
@@ -612,16 +612,16 @@ isomorphisms `AlgebraicGeometry.Space.chartRestrictionComp`.
 The comparison is the identity: the equivalence *is* the canonical chartwise description
 `AlgebraicGeometry.Space.chartGlueingFunctor`, whose datum carries exactly those restrictions. -/
 def chartGlueingEquivalenceRestriction :
-    { e : Sheaf (SmallEtale.topology B S hS X.1) (Type (u + 1)) ≌ ChartGlueingData B S hS X //
-      ∃ η : ∀ (F : Sheaf (SmallEtale.topology B S hS X.1) (Type (u + 1)))
-        (U : SmallEtale B S hS X.1),
+    { e : Sheaf (SmallEtale.topology B S hS X.obj) (Type (u + 1)) ≌ ChartGlueingData B S hS X //
+      ∃ η : ∀ (F : Sheaf (SmallEtale.topology B S hS X.obj) (Type (u + 1)))
+        (U : SmallEtale B S hS X.obj),
         (e.functor.obj F).sheaf U ≅ (chartRestriction B S hS X U).obj F,
-      (∀ (F G : Sheaf (SmallEtale.topology B S hS X.1) (Type (u + 1))) (a : F ⟶ G)
-        (U : SmallEtale B S hS X.1),
+      (∀ (F G : Sheaf (SmallEtale.topology B S hS X.obj) (Type (u + 1))) (a : F ⟶ G)
+        (U : SmallEtale B S hS X.obj),
         (e.functor.map a).app U ≫ (η G U).hom =
           (η F U).hom ≫ (chartRestriction B S hS X U).map a) ∧
-      (∀ (F : Sheaf (SmallEtale.topology B S hS X.1) (Type (u + 1)))
-        {V U : SmallEtale B S hS X.1} (f : V ⟶ U),
+      (∀ (F : Sheaf (SmallEtale.topology B S hS X.obj) (Type (u + 1)))
+        {V U : SmallEtale B S hS X.obj} (f : V ⟶ U),
         (chartInverseImage B S hS X f).map (η F U).hom ≫
             (chartRestrictionComp B S hS X f).hom.app F =
           ((e.functor.obj F).transition f).hom ≫ (η F V).hom) } :=

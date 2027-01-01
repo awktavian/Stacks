@@ -69,7 +69,7 @@ namespace AlgebraicGeometry
 subscheme of `V`. -/
 def Scheme.isHomeomorphComapOpens {V U : Scheme.{u}} {θ : V → U} (hθ : IsHomeomorph θ)
     (a : U.Opens) : V.Opens :=
-  ⟨θ ⁻¹' (a : Set U), a.2.preimage hθ.continuous⟩
+  ⟨θ ⁻¹' (a : Set U), a.is_open'.preimage hθ.continuous⟩
 
 /-- The underlying set of `Scheme.isHomeomorphComapOpens hθ a` is the preimage `θ ⁻¹' a`. -/
 @[simp]
@@ -83,21 +83,21 @@ theorem Scheme.size_le_max_of_locallyOfFiniteType_of_isHomeomorph {V U W : Schem
     (q : V ⟶ W) [LocallyOfFiniteType q] (θ : V → U) (hθ : IsHomeomorph θ) :
     V.size ≤ max U.size W.size := by
   have hne : Nonempty U.affineOpens := ⟨⟨⊥, isAffineOpen_bot U⟩⟩
-  have hcov : ⨆ a : U.affineOpens, Scheme.isHomeomorphComapOpens hθ a.1 = ⊤ := by
+  have hcov : ⨆ a : U.affineOpens, Scheme.isHomeomorphComapOpens hθ a.val = ⊤ := by
     refine eq_top_iff.2 fun x _ => ?_
-    have hx : θ x ∈ ⨆ a : U.affineOpens, (a.1 : U.Opens) := by
+    have hx : θ x ∈ ⨆ a : U.affineOpens, (a.val : U.Opens) := by
       rw [iSup_affineOpens_eq_top]
       trivial
     obtain ⟨a, ha⟩ := TopologicalSpace.Opens.mem_iSup.1 hx
     exact TopologicalSpace.Opens.mem_iSup.2 ⟨a, ha⟩
   refine (Scheme.size_le_of_iSup_eq_top _ hcov).trans (max_le ?_ (ciSup_le' fun a => ?_))
   · exact (Scheme.mk_affineOpens_le_size U).trans (le_max_left _ _)
-  · have hcptV : IsCompact ((Scheme.isHomeomorphComapOpens hθ a.1 : V.Opens) : Set V) :=
-      ((hθ.homeomorph θ).isCompact_preimage).2 a.2.isCompact
-    have : CompactSpace ((Scheme.isHomeomorphComapOpens hθ a.1 : V.Opens) : Scheme.{u}) :=
+  · have hcptV : IsCompact ((Scheme.isHomeomorphComapOpens hθ a.val : V.Opens) : Set V) :=
+      ((hθ.homeomorph θ).isCompact_preimage).2 a.property.isCompact
+    have : CompactSpace ((Scheme.isHomeomorphComapOpens hθ a.val : V.Opens) : Scheme.{u}) :=
       isCompact_iff_compactSpace.1 hcptV
     exact (Scheme.size_le_of_locallyOfFiniteType
-      ((Scheme.isHomeomorphComapOpens hθ a.1).ι ≫ q)).trans (le_max_right _ _)
+      ((Scheme.isHomeomorphComapOpens hθ a.val).ι ≫ q)).trans (le_max_right _ _)
 
 end AlgebraicGeometry
 
@@ -171,8 +171,8 @@ theorem exists_bigFppfOver_etale_pullback_iso_of_isClosedImmersion_of_surjective
         ((BigFppfOver.toScheme B S hS).map j) := by
   obtain ⟨V₀, q₀, hq₀, e, he, hV₀⟩ :=
     exists_etale_pullback_iso_contains_of_isClosedImmersion_of_surjective B
-      ((BigFppfOver.toScheme B S hS).map j) hj W.left.2
-      ((BigFppfOver.toScheme B S hS).obj U) U.left.2 p hp
+      ((BigFppfOver.toScheme B S hS).map j) hj W.left.property
+      ((BigFppfOver.toScheme B S hS).obj U) U.left.property p hp
   obtain ⟨q, hqmap⟩ := BigFppfOver.exists_hom_of_comp_eq B S hS
     (X := BigFppfOver.mk B S hS hV₀ (q₀ ≫ B.inclusion.map W.hom)) (Y := W) q₀ rfl
   refine ⟨BigFppfOver.mk B S hS hV₀ (q₀ ≫ B.inclusion.map W.hom), q, ?_⟩

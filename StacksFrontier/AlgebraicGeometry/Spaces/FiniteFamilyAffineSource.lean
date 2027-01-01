@@ -36,6 +36,12 @@ cover `|Z|`, and `|Z|` is irreducible.
 * [Stacks Project, Tag 07UT](https://stacks.math.columbia.edu/tag/07UT)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 noncomputable section
@@ -52,15 +58,14 @@ attribute [local instance] pointTopology
 
 section Step
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance] AlgebraicGeometry.Space.isContinuous_smallBaseChange
 
 variable (hZtop : B.Contains (⊤_ Scheme.{u}))
 
 /-- The base change of a finite morphism along a closed subspace is finite. -/
 private theorem isFinite_pullback_snd_closedSubfunctorι {X Y : AlgebraicSpaces B S hS}
-    (f : Y ⟶ X) (hf : IsFinite B S hS f.hom) {Z : Subfunctor X.1} (hZ : IsClosedSubspace B S hS Z) :
+    (f : Y ⟶
+        X) (hf : IsFinite B S hS f.hom) {Z : Subfunctor X.obj} (hZ : IsClosedSubspace B S hS Z) :
     IsFinite B S hS (pullback.snd f (closedSubfunctorι B S hS hZ)).hom :=
   isFinite_of_isPullback B S hS (AlgebraicSpaces.isPullback_hom B S hS
     (IsPullback.of_hasPullback f (closedSubfunctorι B S hS hZ))) hf
@@ -72,90 +77,91 @@ the surjectivity of `f : Y ⟶ X` weakened to surjectivity of its base change
 argument uses: it enters only through the support of `f'_*𝒪_{Y ×_X Z}` being all of `Z`
 (Stacks 0GF7). -/
 theorem property_idealPushforward_of_lt_of_isSurjective_pullback
-    (X Y : AlgebraicSpaces B S hS) (hX : IsNoetherian B S hS hZtop X.1)
+    (X Y : AlgebraicSpaces B S hS) (hX : IsNoetherian B S hS hZtop X.obj)
     (f : Y ⟶ X) (hf : IsFinite B S hS f.hom)
-    (P : Modules.{u, u} B S hS X.1 X.2 → Prop)
-    (hzero : ∀ M : Modules.{u, u} B S hS X.1 X.2, IsZero M → P M)
+    (P : Modules.{u, u} B S hS X.obj X.property → Prop)
+    (hzero : ∀ M : Modules.{u, u} B S hS X.obj X.property, IsZero M → P M)
     (hext : ClosedUnderCoherentExtensions B S hS X P)
-    (hsum : ∀ N : Modules.{u, u} B S hS X.1 X.2, IsCoherent B S hS X.1 X.2 N → ∀ r : ℕ, 0 < r →
+    (hsum : ∀ N : Modules.{u, u} B S hS X.obj X.property,
+        IsCoherent B S hS X.obj X.property N → ∀ r : ℕ, 0 < r →
       P (⨁ fun _ : Fin r => N) → P N)
-    (Z : Subfunctor X.1) (hZ : IsClosedSubspace B S hS Z)
+    (Z : Subfunctor X.obj) (hZ : IsClosedSubspace B S hS Z)
     (hfs : IsSurjective B S hS (pullback.snd f (closedSubfunctorι B S hS hZ)).hom)
-    (hbase : ∀ M : Modules.{u, u} B S hS (pullback f (closedSubfunctorι B S hS hZ)).1
-        (pullback f (closedSubfunctorι B S hS hZ)).2,
+    (hbase : ∀ M : Modules.{u, u} B S hS (pullback f (closedSubfunctorι B S hS hZ)).obj
+        (pullback f (closedSubfunctorι B S hS hZ)).property,
       M.IsQuasicoherentOnSite → IsCoherent B S hS _ _ M →
         P ((modulePushforward B S hS (closedSubfunctorι B S hS hZ)).obj
           ((modulePushforward B S hS (pullback.snd f (closedSubfunctorι B S hS hZ))).obj M)))
     (hint : IsReducedIrreducible B S hS Z)
     (I : QuasicoherentIdeals B S hS (closedSubfunctorSpace B S hS hZ))
-    (hsmall : ∀ N : Modules.{u, u} B S hS X.1 X.2, IsCoherent B S hS X.1 X.2 N →
+    (hsmall : ∀ N : Modules.{u, u} B S hS X.obj X.property, IsCoherent B S hS X.obj X.property N →
       moduleSupportSet B S hS X N ⊂ moduleSupportSet B S hS X
-        ((modulePushforward B S hS (closedSubfunctorι B S hS hZ)).obj I.1.toSheafOfModules) →
+        ((modulePushforward B S hS (closedSubfunctorι B S hS hZ)).obj I.val.toSheafOfModules) →
       P N) :
-    P ((modulePushforward B S hS (closedSubfunctorι B S hS hZ)).obj I.1.toSheafOfModules) := by
+    P ((modulePushforward B S hS (closedSubfunctorι B S hS hZ)).obj I.val.toSheafOfModules) := by
   let Zs := closedSubfunctorSpace B S hS hZ
   let iZ := closedSubfunctorι B S hS hZ
-  by_cases hI : I.1 = ⊥
+  by_cases hI : I.val = ⊥
   · exact hzero _ (isZero_modulePushforward_of_eq_bot B S hS X hZ I hI)
   have hNZ := isNoetherian_closedSubfunctor B S hS hZtop X hX hZ
   have hIimg := moduleSupportSet_idealPushforward_eq_image B S hS X hX.2.2 hZ hint I hI
   set f' := pullback.snd f iZ
   have hf' : IsFinite B S hS f'.hom := isFinite_pullback_snd_closedSubfunctorι B S hS f hf hZ
-  have : Fact (HasEtaleLocalProperty B S hS (pullback f iZ).1
+  have : Fact (HasEtaleLocalProperty B S hS (pullback f iZ).obj
       (fun T : Scheme.{u} ↦ IsLocallyNoetherian T)) :=
-    ⟨isLocallyNoetherian_of_isLocallyOfFiniteType B S hS (pullback f iZ).2 Zs.2 f'.hom
-      (isLocallyOfFiniteType_of_isFinite B S hS (pullback f iZ).2 Zs.2 hf') hNZ.2.2⟩
-  have hG : IsCoherent B S hS Zs.1 Zs.2 ((modulePushforward B S hS f').obj
+    ⟨isLocallyNoetherian_of_isLocallyOfFiniteType B S hS (pullback f iZ).property Zs.property f'.hom
+      (isLocallyOfFiniteType_of_isFinite B S hS (pullback f iZ).property Zs.property hf') hNZ.2.2⟩
+  have hG : IsCoherent B S hS Zs.obj Zs.property ((modulePushforward B S hS f').obj
       (SheafOfModules.unit (structureRingSheaf B S hS (pullback f iZ)))) :=
     isCoherent_modulePushforward_of_isFinite' B S hS f' hf' hNZ.2.2 _
-      (isCoherent_structureSheaf B S hS (pullback f iZ).1 (pullback f iZ).2)
+      (isCoherent_structureSheaf B S hS (pullback f iZ).obj (pullback f iZ).property)
   obtain ⟨J, hJI, hJq, hJne, r, hr, M, hMq, hMc, m, hm, hcok, hcoksupp⟩ :=
-    exists_mono_pi_modulePushforward B S hS hZtop f' hf' hNZ hint.1 hint.2 I.1 I.2 hI hG
+    exists_mono_pi_modulePushforward B S hS hZtop f' hf' hNZ hint.1 hint.2 I.val I.property hI hG
       (supportOfSheaf_modulePushforward_structureSheaf_eq_univ B S hS f' hfs)
   have hJbot : J ≠ ⊥ := ne_bot_of_idealUnitLocus_nonempty B S hS Zs J hJne
   have hJc := isCoherent_quasicoherentIdeal B S hS Zs hNZ.2.2 ⟨J, hJq⟩
-  have hPc : IsCoherent B S hS Zs.1 Zs.2
-      (∏ᶜ fun _ : Fin r => (J.toSheafOfModules : Modules.{u, u} B S hS Zs.1 Zs.2)) :=
-    isCoherent_piConst B S hS Zs.1 Zs.2 _ hJc r
+  have hPc : IsCoherent B S hS Zs.obj Zs.property
+      (∏ᶜ fun _ : Fin r => (J.toSheafOfModules : Modules.{u, u} B S hS Zs.obj Zs.property)) :=
+    isCoherent_piConst B S hS Zs.obj Zs.property _ hJc r
   have hiZf : IsFinite B S hS iZ.hom := isFinite_of_isClosedImmersion B S hS _ hZ.2
-  have hAc : IsCoherent B S hS Zs.1 Zs.2 ((modulePushforward B S hS f').obj M) :=
+  have hAc : IsCoherent B S hS Zs.obj Zs.property ((modulePushforward B S hS f').obj M) :=
     isCoherent_modulePushforward_of_isFinite' B S hS f' hf' hNZ.2.2 M hMc
   have hAX := isCoherent_modulePushforward_of_isFinite' B S hS iZ hiZf hX.2.2 _ hAc
   have hPX := isCoherent_modulePushforward_of_isFinite' B S hS iZ hiZf hX.2.2 _ hPc
-  have hlt : ∀ {A C : Modules.{u, u} B S hS Zs.1 Zs.2} (φ : A ⟶ C),
-      IsCoherent B S hS Zs.1 Zs.2 (cokernel φ) →
+  have hlt : ∀ {A C : Modules.{u, u} B S hS Zs.obj Zs.property} (φ : A ⟶ C),
+      IsCoherent B S hS Zs.obj Zs.property (cokernel φ) →
       moduleSupportSet B S hS Zs (cokernel φ) ⊆ idealZeroLocus B S hS Zs J →
       moduleSupportSet B S hS X (cokernel ((modulePushforward B S hS iZ).map φ)) ⊂
-        moduleSupportSet B S hS X ((modulePushforward B S hS iZ).obj I.1.toSheafOfModules) :=
+        moduleSupportSet B S hS X ((modulePushforward B S hS iZ).obj I.val.toSheafOfModules) :=
     fun φ hφ hsupp => by
       rw [hIimg, moduleSupportSet_cokernel_modulePushforward B S hS X Zs iZ hZ.2 φ hφ]
       exact lt_of_le_of_lt (Set.image_mono hsupp)
         (image_idealZeroLocus_ssubset B S hS hZ hint J hJbot)
   have hPprod := hext _ (shortExact_cokernelSequence_modulePushforward B S hS X Zs iZ m hm)
-    hAX hPX (isCoherent_cokernel B S hS X.1 X.2 hAX hPX _) (hbase M hMq hMc)
-    (hsmall _ (isCoherent_cokernel B S hS X.1 X.2 hAX hPX _) (hlt m hcok hcoksupp))
+    hAX hPX (isCoherent_cokernel B S hS X.obj X.property hAX hPX _) (hbase M hMq hMc)
+    (hsmall _ (isCoherent_cokernel B S hS X.obj X.property hAX hPX _) (hlt m hcok hcoksupp))
   have hJX := isCoherent_modulePushforward_quasicoherentIdeal B S hS hX.2.2 iZ hZ.2 ⟨J, hJq⟩
   have hPJ : P ((modulePushforward B S hS iZ).obj J.toSheafOfModules) :=
     hsum _ hJX r hr (property_of_iso B S hS X P hzero hext hPX
-      (isCoherent_of_iso B S hS X.2
+      (isCoherent_of_iso B S hS X.property
         (modulePushforwardBiproductConstIso B S hS X iZ r J.toSheafOfModules).symm hPX)
       (modulePushforwardBiproductConstIso B S hS X iZ r J.toSheafOfModules).symm hPprod)
-  let incl : J.toSheafOfModules ⟶ I.1.toSheafOfModules := I.1.factorThru J.ι
-    fun W x => hJI W x.2
+  let incl : J.toSheafOfModules ⟶ I.val.toSheafOfModules := I.val.factorThru J.ι
+    fun W x => hJI W x.property
   have hincl : Mono incl := by
-    have h : incl ≫ I.1.ι = J.ι := SheafOfModules.Submodule.factorThru_ι _ _ _
-    have : Mono (incl ≫ I.1.ι) := h ▸ SheafOfModules.Submodule.mono_ι_via_forget J
-    exact mono_of_mono _ I.1.ι
+    have h : incl ≫ I.val.ι = J.ι := SheafOfModules.Submodule.factorThru_ι _ _ _
+    have : Mono (incl ≫ I.val.ι) := h ▸ SheafOfModules.Submodule.mono_ι_via_forget J
+    exact mono_of_mono _ I.val.ι
   have hIc := isCoherent_quasicoherentIdeal B S hS Zs hNZ.2.2 I
-  have hcokI : IsCoherent B S hS Zs.1 Zs.2 (cokernel incl) :=
-    isCoherent_cokernel B S hS Zs.1 Zs.2 hJc hIc incl
+  have hcokI : IsCoherent B S hS Zs.obj Zs.property (cokernel incl) :=
+    isCoherent_cokernel B S hS Zs.obj Zs.property hJc hIc incl
   have hIX := isCoherent_modulePushforward_quasicoherentIdeal B S hS hX.2.2 iZ hZ.2 I
   have hltI := hlt incl hcokI
     (supportOfSheaf_cokernel_subset_idealZeroLocus_of_surjective B S hS Zs J incl
-      fun V hV s => ⟨⟨s.1, (Submodule.eq_top_iff'.1 hV) _⟩, rfl⟩)
+      fun V hV s => ⟨⟨s.val, (Submodule.eq_top_iff'.1 hV) _⟩, rfl⟩)
   exact hext _ (shortExact_cokernelSequence_modulePushforward B S hS X Zs iZ incl hincl) hJX hIX
-    (isCoherent_cokernel B S hS X.1 X.2 hJX hIX _) hPJ
-    (hsmall _ (isCoherent_cokernel B S hS X.1 X.2 hJX hIX _) hltI)
+    (isCoherent_cokernel B S hS X.obj X.property hJX hIX _) hPJ
+    (hsmall _ (isCoherent_cokernel B S hS X.obj X.property hJX hIX _) hltI)
 
 /-- **For a jointly surjective finite family, some base change along a reduced irreducible closed
 subspace is surjective.**  Let `fᵢ : Yᵢ ⟶ X`, `i` in a finite type, be finite morphisms whose
@@ -165,27 +171,28 @@ and they cover `|Z|`; an irreducible space is not a finite union of proper close
 theorem exists_isSurjective_pullback_snd_of_isReducedIrreducible {ι : Type*} [Finite ι]
     {X : AlgebraicSpaces B S hS} (Y : ι → AlgebraicSpaces B S hS) (f : ∀ i, Y i ⟶ X)
     (hf : ∀ i, IsFinite B S hS (f i).hom)
-    (hsurj : ∀ x : points B S hS X.1, ∃ i, ∃ y : points B S hS (Y i).1,
-      pointsMap B S hS (Y i).1 (f i).hom y = x)
-    (Z : Subfunctor X.1) (hZ : IsClosedSubspace B S hS Z) (hint : IsReducedIrreducible B S hS Z) :
+    (hsurj : ∀ x : points B S hS X.obj, ∃ i, ∃ y : points B S hS (Y i).obj,
+      pointsMap B S hS (Y i).obj (f i).hom y = x)
+    (Z : Subfunctor X.obj) (hZ : IsClosedSubspace B S hS Z) (hint : IsReducedIrreducible B S hS Z) :
     ∃ i, IsSurjective B S hS (pullback.snd (f i) (closedSubfunctorι B S hS hZ)).hom := by
   classical
   have := hint.2
   have := Fintype.ofFinite ι
   have hcl : ∀ i, IsClosed (Set.range (pointsMap B S hS
-      (pullback (f i) (closedSubfunctorι B S hS hZ)).1
+      (pullback (f i) (closedSubfunctorι B S hS hZ)).obj
       (pullback.snd (f i) (closedSubfunctorι B S hS hZ)).hom)) := by
     intro i
     have hf' := isFinite_pullback_snd_closedSubfunctorι B S hS (f i) (hf i) hZ
     have hproper : IsProper B S hS (pullback.snd (f i) (closedSubfunctorι B S hS hZ)).hom :=
       ((isFinite_iff_isAffineHom_and_isProper B S hS (pullback (f i)
-        (closedSubfunctorι B S hS hZ)).2 (closedSubfunctorSpace B S hS hZ).2 _).mp hf').2
+        (closedSubfunctorι B S hS hZ)).property (closedSubfunctorSpace B S hS hZ).property
+            _).mp hf').2
     rw [← Set.image_univ]
-    exact isClosed_of_universallyClosed B S hS (closedSubfunctorSpace B S hS hZ).2 _
+    exact isClosed_of_universallyClosed B S hS (closedSubfunctorSpace B S hS hZ).property _
       hproper.universallyClosed _ isClosed_univ
   set R := fun i => Set.range (pointsMap B S hS (pullback (f i)
-      (closedSubfunctorι B S hS hZ)).1 (pullback.snd (f i) (closedSubfunctorι B S hS hZ)).hom)
-  have hcover : (Set.univ : Set (points B S hS (closedSubfunctorSpace B S hS hZ).1)) ⊆
+      (closedSubfunctorι B S hS hZ)).obj (pullback.snd (f i) (closedSubfunctorι B S hS hZ)).hom)
+  have hcover : (Set.univ : Set (points B S hS (closedSubfunctorSpace B S hS hZ).obj)) ⊆
       ⋃₀ ↑(Finset.univ.image R) := by
     intro z _
     obtain ⟨i, y, hy⟩ := hsurj (pointsMap B S hS _ (closedSubfunctorι B S hS hZ).hom z)
@@ -193,7 +200,8 @@ theorem exists_isSurjective_pullback_snd_of_isReducedIrreducible {ι : Type*} [F
       (IsPullback.of_hasPullback (f i) (closedSubfunctorι B S hS hZ))
     obtain ⟨w, -, hw⟩ := exists_point_of_isPullback_presheaf B S hS sq y z hy
     exact Set.mem_sUnion.2 ⟨R i, by simp, w, hw⟩
-  have hirr : IsIrreducible (Set.univ : Set (points B S hS (closedSubfunctorSpace B S hS hZ).1)) :=
+  have hirr : IsIrreducible (Set.univ : Set
+      (points B S hS (closedSubfunctorSpace B S hS hZ).obj)) :=
     IrreducibleSpace.isIrreducible_univ _
   obtain ⟨z, hz, hi⟩ := isIrreducible_iff_sUnion_isClosed.mp hirr (Finset.univ.image R)
     (by
@@ -210,27 +218,27 @@ spaces whose images cover `|X|`: the member whose base change along `Z` is surje
 (`AlgebraicGeometry.Space.exists_isSurjective_pullback_snd_of_isReducedIrreducible`) does the
 work. -/
 theorem isZero_rightDerived_one_idealPushforward_of_lt_of_family {ι : Type*} [Finite ι]
-    (X : AlgebraicSpaces B S hS) (hX : IsNoetherian B S hS hZtop X.1)
+    (X : AlgebraicSpaces B S hS) (hX : IsNoetherian B S hS hZtop X.obj)
     (Y : ι → AlgebraicSpaces B S hS) (f : ∀ i, Y i ⟶ X) (hf : ∀ i, IsFinite B S hS (f i).hom)
-    (hsurj : ∀ x : points B S hS X.1, ∃ i, ∃ y : points B S hS (Y i).1,
-      pointsMap B S hS (Y i).1 (f i).hom y = x)
-    (hY : ∀ i, IsAffineSpace B S hS (Y i).1)
-    (Z : Subfunctor X.1) (hZ : IsClosedSubspace B S hS Z) (hint : IsReducedIrreducible B S hS Z)
+    (hsurj : ∀ x : points B S hS X.obj, ∃ i, ∃ y : points B S hS (Y i).obj,
+      pointsMap B S hS (Y i).obj (f i).hom y = x)
+    (hY : ∀ i, IsAffineSpace B S hS (Y i).obj)
+    (Z : Subfunctor X.obj) (hZ : IsClosedSubspace B S hS Z) (hint : IsReducedIrreducible B S hS Z)
     (I : QuasicoherentIdeals B S hS (closedSubfunctorSpace B S hS hZ))
-    (hsmall : ∀ N : Modules.{u, u} B S hS X.1 X.2, IsCoherent B S hS X.1 X.2 N →
+    (hsmall : ∀ N : Modules.{u, u} B S hS X.obj X.property, IsCoherent B S hS X.obj X.property N →
       moduleSupportSet B S hS X N ⊂ moduleSupportSet B S hS X
-        ((modulePushforward B S hS (closedSubfunctorι B S hS hZ)).obj I.1.toSheafOfModules) →
-      have := enoughInjectives_modules B S hS X.1 X.2
+        ((modulePushforward B S hS (closedSubfunctorι B S hS hZ)).obj I.val.toSheafOfModules) →
+      have := enoughInjectives_modules B S hS X.obj X.property
       IsZero (((globalSectionsFunctor.{u + 1, u, u, u} (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X.1 X.2).O)).rightDerived 1).obj N)) :
-    have := enoughInjectives_modules B S hS X.1 X.2
+        (smallEtaleRingedSite B S hS X.obj X.property).O)).rightDerived 1).obj N)) :
+    have := enoughInjectives_modules B S hS X.obj X.property
     IsZero (((globalSectionsFunctor.{u + 1, u, u, u} (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS X.1 X.2).O)).rightDerived 1).obj
-        ((modulePushforward B S hS (closedSubfunctorι B S hS hZ)).obj I.1.toSheafOfModules)) := by
-  have := enoughInjectives_modules B S hS X.1 X.2
-  have := hasInjectiveResolutions_modules B S hS X.1 X.2
+      (smallEtaleRingedSite B S hS X.obj X.property).O)).rightDerived 1).obj
+        ((modulePushforward B S hS (closedSubfunctorι B S hS hZ)).obj I.val.toSheafOfModules)) := by
+  have := enoughInjectives_modules B S hS X.obj X.property
+  have := hasInjectiveResolutions_modules B S hS X.obj X.property
   let Γ := globalSectionsFunctor.{u + 1, u, u, u} (Stacks.SheafOfModules.Tensor.ringSheaf
-    (smallEtaleRingedSite B S hS X.1 X.2).O)
+    (smallEtaleRingedSite B S hS X.obj X.property).O)
   obtain ⟨i, hi⟩ := exists_isSurjective_pullback_snd_of_isReducedIrreducible B S hS Y f hf hsurj
     Z hZ hint
   exact property_idealPushforward_of_lt_of_isSurjective_pullback B S hS hZtop X (Y i) hX (f i)
@@ -254,15 +262,16 @@ with its step replaced by
 theorem isAffineSpace_of_isFinite_of_forall_exists_pointsMap_eq {ι : Type*} [Finite ι]
     (X : AlgebraicSpaces B S hS) (Y : ι → AlgebraicSpaces B S hS) (f : ∀ i, Y i ⟶ X)
     (hf : ∀ i, IsFinite B S hS (f i).hom)
-    (hsurj : ∀ x : points B S hS X.1, ∃ i, ∃ y : points B S hS (Y i).1,
-      pointsMap B S hS (Y i).1 (f i).hom y = x)
-    (hY : ∀ i, IsAffineSpace B S hS (Y i).1) (hX : IsNoetherian B S hS hZtop X.1) :
-    IsAffineSpace B S hS X.1 := by
-  have := enoughInjectives_modules B S hS X.1 X.2
-  have := hasInjectiveResolutions_modules B S hS X.1 X.2
+    (hsurj : ∀ x : points B S hS X.obj, ∃ i, ∃ y : points B S hS (Y i).obj,
+      pointsMap B S hS (Y i).obj (f i).hom y = x)
+    (hY : ∀ i, IsAffineSpace B S hS (Y i).obj) (hX : IsNoetherian B S hS hZtop X.obj) :
+    IsAffineSpace B S hS X.obj := by
+  have := enoughInjectives_modules B S hS X.obj X.property
+  have := hasInjectiveResolutions_modules B S hS X.obj X.property
   let Γ := globalSectionsFunctor.{u + 1, u, u, u} (Stacks.SheafOfModules.Tensor.ringSheaf
-    (smallEtaleRingedSite B S hS X.1 X.2).O)
-  have hzero : ∀ N : Modules.{u, u} B S hS X.1 X.2, IsZero N → IsZero ((Γ.rightDerived 1).obj N) :=
+    (smallEtaleRingedSite B S hS X.obj X.property).O)
+  have hzero : ∀ N : Modules.{u, u} B S hS X.obj X.property, IsZero N → IsZero ((Γ.rightDerived
+      1).obj N) :=
     fun N hN => Functor.map_isZero _ hN
   have hext : ClosedUnderCoherentExtensions B S hS X (fun N => IsZero ((Γ.rightDerived 1).obj N)) :=
     fun E hE _ _ _ h1 h3 => Stacks.Cohomology.RightDerivedDelta.isZero_rightDerived_X₂ hE Γ 1 h1 h3

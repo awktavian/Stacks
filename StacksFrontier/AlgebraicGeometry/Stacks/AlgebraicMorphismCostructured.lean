@@ -50,7 +50,7 @@ theorem isAlgebraicStack_twoFibreProduct_of_costructuredArrow
     {𝒳 : BasedCategory.{vX, uX} (BigFppfOver B S hS)}
     {𝒴 : BasedCategory.{vY, uY} (BigFppfOver B S hS)}
     (h𝒳 : 𝒳.p.IsFiberedInGroupoids) (h𝒴 : 𝒴.p.IsFiberedInGroupoids) (f : 𝒳 ⥤ᵇ 𝒴)
-    (U : BigFppfOver B S hS) (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.obj)
+    (U : BigFppfOver B S hS) (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.obj)
     (hy : y ⋙ 𝒴.p = Over.map U.hom) {𝒟 : Type uD} [Category.{vD} 𝒟]
     (p𝒟 : 𝒟 ⥤ BigFppfOver B S hS)
     (E : 𝒟 ⥤ CostructuredArrow f.toFunctor (y.obj (Over.mk (𝟙 _)))) (hE : E.IsEquivalence)

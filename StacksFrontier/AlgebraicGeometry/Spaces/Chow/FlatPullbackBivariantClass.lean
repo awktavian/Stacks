@@ -176,37 +176,37 @@ private theorem chowClassCanonical_properCyclePushforward_flatPullbackMap_gysinC
     (hY' : D.IsGood (g ≫ sY)) (hX' : D.IsGood (pullback.fst f g ≫ sX))
     (L : Modules.{u, u} D.site D.base D.base_mem Y' hY'.1) (t : L.sections)
     (hL : IsInvertibleSheaf D (g ≫ sY) hY' L)
-    (hXd : D.IsGood (pullback.fst f ((vanishingLocus D (g ≫ sY) hY' L t).1.ι ≫ g) ≫ sX))
-    (iso : pullback f ((vanishingLocus D (g ≫ sY) hY' L t).1.ι ≫ g) ≅
+    (hXd : D.IsGood (pullback.fst f ((vanishingLocus D (g ≫ sY) hY' L t).val.ι ≫ g) ≫ sX))
+    (iso : pullback f ((vanishingLocus D (g ≫ sY) hY' L t).val.ι ≫ g) ≅
       (vanishingLocus D (pullback.fst f g ≫ sX) hX'
         (pullbackSheaf D (g ≫ sY) hY' (pullback.fst f g ≫ sX) hX'
           (ObjectProperty.homMk (pullback.snd f g)) L)
         (pullbackGlobalSection D (g ≫ sY) hY' (pullback.fst f g ≫ sX) hX'
-          (ObjectProperty.homMk (pullback.snd f g)) L t)).1.toFunctor)
+          (ObjectProperty.homMk (pullback.snd f g)) L t)).val.toFunctor)
     (hiso : iso.hom ≫ (vanishingLocus D (pullback.fst f g ≫ sX) hX'
         (pullbackSheaf D (g ≫ sY) hY' (pullback.fst f g ≫ sX) hX'
           (ObjectProperty.homMk (pullback.snd f g)) L)
         (pullbackGlobalSection D (g ≫ sY) hY' (pullback.fst f g ≫ sX) hX'
-          (ObjectProperty.homMk (pullback.snd f g)) L t)).1.ι =
-      bivariantBaseChangeMap D f g (vanishingLocus D (g ≫ sY) hY' L t).1.ι)
+          (ObjectProperty.homMk (pullback.snd f g)) L t)).val.ι =
+      bivariantBaseChangeMap D f g (vanishingLocus D (g ≫ sY) hY' L t).val.ι)
     (hbase : iso.hom ≫ ((vanishingLocus D (pullback.fst f g ≫ sX) hX'
         (pullbackSheaf D (g ≫ sY) hY' (pullback.fst f g ≫ sX) hX'
           (ObjectProperty.homMk (pullback.snd f g)) L)
         (pullbackGlobalSection D (g ≫ sY) hY' (pullback.fst f g ≫ sX) hX'
-          (ObjectProperty.homMk (pullback.snd f g)) L t)).1.ι ≫ pullback.fst f g ≫ sX) =
-      pullback.fst f ((vanishingLocus D (g ≫ sY) hY' L t).1.ι ≫ g) ≫ sX)
+          (ObjectProperty.homMk (pullback.snd f g)) L t)).val.ι ≫ pullback.fst f g ≫ sX) =
+      pullback.fst f ((vanishingLocus D (g ≫ sY) hY' L t).val.ι ≫ g) ≫ sX)
     (hisoProper : IsProper D.site D.base D.base_mem iso.hom) (k m : ℤ)
     (hm : k + (r : ℤ) = m) (hkm : k + 1 + (r : ℤ) = m + 1)
     (α : CycleGroup D (g ≫ sY) (k + 1)) :
     chowClassCanonical.{u + 1} D _ (isGood_vanishingLocus D (pullback.fst f g ≫ sX) hX' _ _) m
         (properCyclePushforward D
-          (pullback.fst f ((vanishingLocus D (g ≫ sY) hY' L t).1.ι ≫ g) ≫ sX) hXd
+          (pullback.fst f ((vanishingLocus D (g ≫ sY) hY' L t).val.ι ≫ g) ≫ sX) hXd
           _ (isGood_vanishingLocus D (pullback.fst f g ≫ sX) hX' _ _) hbase
           hisoProper.2.1.2 m
-          (flatPullbackMap D (pullback.fst f ((vanishingLocus D (g ≫ sY) hY' L t).1.ι ≫ g) ≫ sX)
-            hXd (((vanishingLocus D (g ≫ sY) hY' L t).1.ι ≫ g) ≫ sY)
+          (flatPullbackMap D (pullback.fst f ((vanishingLocus D (g ≫ sY) hY' L t).val.ι ≫ g) ≫ sX)
+            hXd (((vanishingLocus D (g ≫ sY) hY' L t).val.ι ≫ g) ≫ sY)
             (isGood_vanishingLocus D (g ≫ sY) hY' L t)
-            (pullback.snd f ((vanishingLocus D (g ≫ sY) hY' L t).1.ι ≫ g))
+            (pullback.snd f ((vanishingLocus D (g ≫ sY) hY' L t).val.ι ≫ g))
             (bivariantPullbackSnd_comp_base D sX sY hf _) r
             (isFlat_and_hasRelativeDimension_bivariantPullbackSnd D sX hX sY hY hf r hflat hr _
               (isGood_vanishingLocus D (g ≫ sY) hY' L t) hXd).1
@@ -241,15 +241,15 @@ private theorem chowClassCanonical_properCyclePushforward_flatPullbackMap_gysinC
     (isGood_vanishingLocus D (g ≫ sY) hY' L t) hXd
   have hg₀ := isFlat_and_hasRelativeDimension_gysinPullbackProjection D (g ≫ sY) hY'
     (pullback.fst f g ≫ sX) hX' (bivariantPullbackSnd_comp_base D sX sY hf g) r hf'.1 hf'.2 L t hsq
-  have hab : iso.hom ≫ g₀ = pullback.snd f ((vanishingLocus D (g ≫ sY) hY' L t).1.ι ≫ g) := by
-    rw [← cancel_mono (vanishingLocus D (g ≫ sY) hY' L t).1.ι, Category.assoc, hsq.w,
+  have hab : iso.hom ≫ g₀ = pullback.snd f ((vanishingLocus D (g ≫ sY) hY' L t).val.ι ≫ g) := by
+    rw [← cancel_mono (vanishingLocus D (g ≫ sY) hY' L t).val.ι, Category.assoc, hsq.w,
       ← Category.assoc, hiso]
     simp
   have h6 := chowClassCanonical_gysinCycleMap_flatPullbackMap_of_isPullback D (g ≫ sY) hY'
     (pullback.fst f g ≫ sX) hX' (bivariantPullbackSnd_comp_base D sX sY hf g) r hf'.1 hf'.2 L t hL
     hsq k m hm hkm α
   have h7 := properCyclePushforward_flatPullbackMap_of_isIso D
-    (pullback.fst f ((vanishingLocus D (g ≫ sY) hY' L t).1.ι ≫ g) ≫ sX) hXd
+    (pullback.fst f ((vanishingLocus D (g ≫ sY) hY' L t).val.ι ≫ g) ≫ sX) hXd
     _ (isGood_vanishingLocus D (pullback.fst f g ≫ sX) hX' _ _)
     _ (isGood_vanishingLocus D (g ≫ sY) hY' L t) hab
     (bivariantPullbackSnd_comp_base D sX sY hf _)
@@ -329,10 +329,10 @@ def flatPullbackBivariantClassCanonical :
       (isFlat_and_hasRelativeDimension_bivariantPullbackSnd D sX hX sY hY hf r hflat hr g hY' hX').1
       (isFlat_and_hasRelativeDimension_bivariantPullbackSnd D sX hX sY hY hf r hflat hr g hY' hX').2
       (k + 1) (k - -(r : ℤ) + 1) (by omega) α,
-      flatPullbackMap D (pullback.fst f ((vanishingLocus D (g ≫ sY) hY' L t).1.ι ≫ g) ≫ sX)
-        hXd (((vanishingLocus D (g ≫ sY) hY' L t).1.ι ≫ g) ≫ sY)
+      flatPullbackMap D (pullback.fst f ((vanishingLocus D (g ≫ sY) hY' L t).val.ι ≫ g) ≫ sX)
+        hXd (((vanishingLocus D (g ≫ sY) hY' L t).val.ι ≫ g) ≫ sY)
         (isGood_vanishingLocus D (g ≫ sY) hY' L t)
-        (pullback.snd f ((vanishingLocus D (g ≫ sY) hY' L t).1.ι ≫ g))
+        (pullback.snd f ((vanishingLocus D (g ≫ sY) hY' L t).val.ι ≫ g))
         (bivariantPullbackSnd_comp_base D sX sY hf _) r
         (isFlat_and_hasRelativeDimension_bivariantPullbackSnd D sX hX sY hY hf r hflat hr _
           (isGood_vanishingLocus D (g ≫ sY) hY' L t) hXd).1

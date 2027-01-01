@@ -258,7 +258,7 @@ theorem sectionsForgetComparison_isIso (U : X.C) :
       ((presheafToSheaf X.J AddCommGrpCat.{u}).obj (yoneda.obj U ⋙ AddCommGrpCat.free))
       (evaluationRepresentation X.J U).symm
       (isTorsionFree_sheafify X.J _ fun W => by
-        change Module.IsTorsionFree ℤ (FreeAbelianGroup (W.unop ⟶ U))
+        change Module.IsTorsionFree ℤ (FreeAddCommGroup (W.unop ⟶ U))
         exact Module.Flat.isTorsionFree)
       (derivedAbelianSections X U) (derivedAbelianSectionsUnit X U) I
     dsimp only [γ, sectionsForgetUnit, NatTrans.comp_app,
@@ -286,12 +286,6 @@ instance abelianGlobalSections_additive : (abelianGlobalSections X).Additive :=
 abbrev moduleGlobalSections :
     SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O) ⥤ AddCommGrpCat.{u} :=
   SheafOfModules.toSheaf (Stacks.SheafOfModules.Tensor.ringSheaf X.O) ⋙ abelianGlobalSections X
-
-/-- The global sections functor on sheaves of modules is additive. -/
-instance moduleGlobalSections_additive : (moduleGlobalSections X).Additive :=
-  inferInstanceAs
-    ((SheafOfModules.toSheaf (Stacks.SheafOfModules.Tensor.ringSheaf X.O) ⋙
-      abelianGlobalSections X)).Additive
 
 /-- Global sections of complexes of abelian sheaves, followed by localization. -/
 abbrev homotopyAbelianGlobalSections :

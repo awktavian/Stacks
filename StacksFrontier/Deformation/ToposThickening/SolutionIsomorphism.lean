@@ -127,7 +127,7 @@ argument here; the same for `(forget CommRingCat).ReflectsIsomorphisms`.
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (inverseImageCommRingFunctor)
 
 universe v u w v' u' w'
@@ -141,8 +141,8 @@ private theorem exists_eq_of_reduction_eq {A B R M : Type*} [Ring A] [Ring B] [R
 
 namespace Deformation.ToposThickening.RingedToposExtensionProblem
 
-variable {X : RingedTopos.{v, u, w}}
-  {B : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, v, w}}
+  {B : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget RingCat.{w})]
   [B.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]

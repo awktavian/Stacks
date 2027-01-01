@@ -22,6 +22,10 @@ which is the identification `H¹(X, F) ≅ H²(X, F[-1])` the de Rham first Cher
   `Hⁿ(F(X[s])) ≅ Hⁿ⁺ˢ(F X)` of `D⁺` compose, and are the identity at `s = 0`.
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits

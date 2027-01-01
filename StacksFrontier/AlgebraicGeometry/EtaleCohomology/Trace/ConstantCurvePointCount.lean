@@ -121,6 +121,15 @@ theorem natCast_natCard_fixedSections_geometricFrobeniusBaseChangePow (m : ℕ) 
 
 end Pow
 
+/-- `Spec` of a field extension is an epimorphism, being flat and surjective. -/
+lemma epi_SpecMap_algebraMap_of_field (F L : Type u) [Field F] [Field L] [Algebra F L] :
+    Epi (Spec.map (CommRingCat.ofHom (algebraMap F L))) :=
+  have : Flat (Spec.map (CommRingCat.ofHom (algebraMap F L))) :=
+    HasRingHomProperty.Spec_iff.mpr (.of_isField (Field.toIsField F) _)
+  have : Surjective (Spec.map (CommRingCat.ofHom (algebraMap F L))) :=
+    ⟨Function.surjective_to_subsingleton _⟩
+  Flat.epi_of_flat_of_surjective _
+
 /-! ### The fixed points of `π̄^m` -/
 
 section Fixed
@@ -131,8 +140,8 @@ variable {k : Type u} [Field k] [Fintype k] (Y : Over (Spec (.of k))) (kbar : Ty
 /-- The `k̄`-point of `Y_k̄` over a `K`-valued point of `Y`, `K ⊆ k̄`. -/
 def fieldValuedPointLift (K : IntermediateField k kbar) (b : fieldValuedPoints Y.hom K) :
     Spec (.of kbar) ⟶ fieldBaseChange Y kbar :=
-  pullback.lift (Spec.map (CommRingCat.ofHom (algebraMap K kbar)) ≫ b.1) (𝟙 _) (by
-    rw [Category.assoc, b.2, ← Spec.map_comp, ← CommRingCat.ofHom_comp,
+  pullback.lift (Spec.map (CommRingCat.ofHom (algebraMap K kbar)) ≫ b.val) (𝟙 _) (by
+    rw [Category.assoc, b.property, ← Spec.map_comp, ← CommRingCat.ofHom_comp,
       ← IsScalarTower.algebraMap_eq, Category.id_comp])
 
 omit [Fintype k] in
@@ -141,7 +150,7 @@ omit [Fintype k] in
 @[reassoc (attr := simp)]
 lemma fieldValuedPointLift_fst (K : IntermediateField k kbar) (b : fieldValuedPoints Y.hom K) :
     fieldValuedPointLift Y kbar K b ≫ pullback.fst Y.hom (specAlgebraMap k kbar) =
-      Spec.map (CommRingCat.ofHom (algebraMap K kbar)) ≫ b.1 :=
+      Spec.map (CommRingCat.ofHom (algebraMap K kbar)) ≫ b.val :=
   pullback.lift_fst _ _ _
 
 omit [Fintype k] in
@@ -163,8 +172,7 @@ theorem natCard_fixedSections_geometricFrobeniusBaseChangePow (m : ℕ) (K : Int
   have hk : IsInCharacteristic (Spec (.of kbar)) p := isInCharacteristic_specAlgebraMap k kbar p
   have hKc : IsInCharacteristic (Spec (.of K)) p := isInCharacteristic_specAlgebraMap k K p
   have hY : IsInCharacteristic Y.left p := isInCharacteristic_of_over Y
-  have hepi : Epi (Spec.map (CommRingCat.ofHom (algebraMap K kbar))) :=
-    Flat.epi_of_flat_of_surjective _
+  have hepi := epi_SpecMap_algebraMap_of_field K kbar
   have hFK : absoluteFrobeniusPow (Spec (.of K)) p hKc (q * m) = 𝟙 _ := by
     rw [← specMap_eq_absoluteFrobeniusPow (RingHom.id K) p (q * m) hKc (fun a => by
       rw [RingHom.id_apply, ← hK, FiniteField.pow_card])]
@@ -174,21 +182,22 @@ theorem natCard_fixedSections_geometricFrobeniusBaseChangePow (m : ℕ) (K : Int
     ⟨fieldValuedPointLift Y kbar K b, fieldValuedPointLift_snd Y kbar K b, by
       refine pullback.hom_ext ?_ ?_
       · rw [Category.assoc, geometricFrobeniusBaseChangePow_fst, fieldValuedPointLift_fst_assoc,
-          ← absoluteFrobeniusPow_naturality b.1 p hKc hY, hFK, Category.id_comp,
+          ← absoluteFrobeniusPow_naturality b.val p hKc hY, hFK, Category.id_comp,
           fieldValuedPointLift_fst]
       · rw [Category.assoc, geometricFrobeniusBaseChangePow_snd]⟩
   refine (Nat.card_eq_of_bijective Φ ⟨fun b b' hbb => ?_, fun s => ?_⟩).symm
-  · have h := congrArg (fun s => s.1 ≫ pullback.fst Y.hom (specAlgebraMap k kbar)) hbb
+  · have h := congrArg (fun s => s.val ≫ pullback.fst Y.hom (specAlgebraMap k kbar)) hbb
     simp only [Φ, fieldValuedPointLift_fst] at h
     exact Subtype.ext ((cancel_epi _).1 h)
-  · set a := s.1 ≫ pullback.fst Y.hom (specAlgebraMap k kbar) with ha_def
+  · set a := s.val ≫ pullback.fst Y.hom (specAlgebraMap k kbar) with ha_def
     have hfix : Spec.map (CommRingCat.ofHom (iterateFrobenius kbar p (q * m))) ≫ a = a := by
       rw [specMap_eq_absoluteFrobeniusPow (iterateFrobenius kbar p (q * m)) p (q * m) hk
           (fun z => by rw [iterateFrobenius_def]),
         absoluteFrobeniusPow_naturality a p hk hY, ha_def, Category.assoc,
-        ← geometricFrobeniusBaseChangePow_fst Y kbar p q hcard m, ← Category.assoc, s.2.2]
+        ← geometricFrobeniusBaseChangePow_fst Y kbar p q hcard m, ← Category.assoc, s.property.2]
     have hstr : a ≫ Y.hom = specAlgebraMap k kbar := by
-      rw [ha_def, Category.assoc, pullback.condition, ← Category.assoc, s.2.1, Category.id_comp]
+      rw [ha_def, Category.assoc, pullback.condition, ← Category.assoc, s.property.1,
+        Category.id_comp]
     obtain ⟨⟨y, ι⟩, hya⟩ := (Scheme.SpecToEquivOfField kbar Y.left).symm.surjective a
     simp only [Scheme.SpecToEquivOfField_symm_apply] at hya
     have hισ : ι ≫ CommRingCat.ofHom (iterateFrobenius kbar p (q * m)) = ι := by
@@ -207,7 +216,7 @@ theorem natCard_fixedSections_geometricFrobeniusBaseChangePow (m : ℕ) (K : Int
         rwa [hK]
       obtain ⟨c, hc⟩ := exists_algebraMap_eq_of_pow_card_eq kbar _ ht
       rw [← hc]
-      exact c.2
+      exact c.property
     let ι' : Y.left.residueField y ⟶ CommRingCat.of K :=
       CommRingCat.ofHom (ι.hom.codRestrict K hmem)
     have hιι' : ι' ≫ CommRingCat.ofHom (algebraMap K kbar) = ι := by
@@ -222,7 +231,7 @@ theorem natCard_fixedSections_geometricFrobeniusBaseChangePow (m : ℕ) (K : Int
     let b : fieldValuedPoints Y.hom K := ⟨b₀, hb₀str⟩
     refine ⟨b, Subtype.ext (pullback.hom_ext ?_ ?_)⟩
     · exact (fieldValuedPointLift_fst Y kbar K b).trans hb₀
-    · exact (fieldValuedPointLift_snd Y kbar K b).trans s.2.1.symm
+    · exact (fieldValuedPointLift_snd Y kbar K b).trans s.property.1.symm
 
 end Fixed
 

@@ -87,9 +87,9 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
-  (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
-  (x : GeometricPoint B S hS W.1)
+  {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
+  (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
+  (x : GeometricPoint B S hS W.obj)
 
 /-- **A lift of a geometric point to the intersection of an elementary distinguished square
 lifts it to the open subspace**, the morphism from the intersection being the composite through
@@ -97,7 +97,7 @@ the open subspace by definition. -/
 def edsInterLiftToOpen
     (t : GeometricPointLift B S hS (edsInterHom B S hS hsq).hom x) :
     GeometricPointLift B S hS (edsOpenHom B S hS hsq).hom x :=
-  ⟨(edsFst B S hS hsq).hom.app (op (x.val.siteObject B S hS W.1)) t.1, t.2⟩
+  ⟨(edsFst B S hS hsq).hom.app (op (x.val.siteObject B S hS W.obj)) t.val, t.property⟩
 
 /-- **A geometric point of the ambient space of an elementary distinguished square which lies in
 the open subspace has exactly one lift to it.** -/
@@ -105,7 +105,7 @@ the open subspace has exactly one lift to it.** -/
 def unique_geometricPointLift_edsOpenHom_of_mem
     (hx : x.image ∈ Set.range (pointsMap B S hS Uo.toFunctor Uo.ι)) :
     Unique (GeometricPointLift B S hS (edsOpenHom B S hS hsq).hom x) := by
-  have hne := (nonempty_geometricPointLift_ι_iff_mem_range_pointsMap B S hS W.2 Uo
+  have hne := (nonempty_geometricPointLift_ι_iff_mem_range_pointsMap B S hS W.property Uo
     hsq.isOpenSubspace x).2 hx
   haveI hss : Subsingleton (GeometricPointLift B S hS (edsOpenHom B S hS hsq).hom x) :=
     subsingleton_geometricPointLift_of_mono B S hS Uo.ι inferInstance x
@@ -117,7 +117,7 @@ theorem isEmpty_geometricPointLift_edsOpenHom_of_notMem
     (hx : x.image ∉ Set.range (pointsMap B S hS Uo.toFunctor Uo.ι)) :
     IsEmpty (GeometricPointLift B S hS (edsOpenHom B S hS hsq).hom x) :=
   not_nonempty_iff.1 fun h => hx ((nonempty_geometricPointLift_ι_iff_mem_range_pointsMap
-    B S hS W.2 Uo hsq.isOpenSubspace x).1 h)
+    B S hS W.property Uo hsq.isOpenSubspace x).1 h)
 
 /-- **A geometric point of the ambient space of an elementary distinguished square which does
 not lie in the open subspace has no lift to the intersection either.** -/
@@ -134,22 +134,22 @@ morphism restricting to an isomorphism over the reduced closed complement. -/
 def unique_geometricPointLift_edsEtaleHom_of_notMem
     (hx : x.image ∉ Set.range (pointsMap B S hS Uo.toFunctor Uo.ι)) :
     Unique (GeometricPointLift B S hS (edsEtaleHom B S hS hsq).hom x) := by
-  have hne := nonempty_geometricPointLift_of_notMem_range_pointsMap B S hS W.2 Uo fV hsq x hx
+  have hne := nonempty_geometricPointLift_of_notMem_range_pointsMap B S hS W.property Uo fV hsq x hx
   haveI hss : Subsingleton (GeometricPointLift B S hS (edsEtaleHom B S hS hsq).hom x) :=
-    subsingleton_geometricPointLift_of_notMem_range_pointsMap B S hS W.2 Uo fV hsq x hx
+    subsingleton_geometricPointLift_of_notMem_range_pointsMap B S hS W.property Uo fV hsq x hx
   exact uniqueOfSubsingleton hne.some
 
 /-! ### The three stalk degeneracies of the Mayer–Vietoris sequence -/
 
 section Stalks
 
-variable (G : Sheaf (SmallEtale.topology B S hS W.1) AddCommGrpCat.{u})
+variable (G : Sheaf (SmallEtale.topology B S hS W.obj) AddCommGrpCat.{u})
 
 /-- **At a geometric point outside the open subspace the extension by zero from the open
 subspace has vanishing stalk**, there being no lift of the point to the open subspace. -/
 theorem isZero_sheafFiber_edsOpen_shriek_of_notMem
     (hx : x.image ∉ Set.range (pointsMap B S hS Uo.toFunctor Uo.ι)) :
-    IsZero ((etaleSitePoint B S hS W.1 x W.2).sheafFiber.obj
+    IsZero ((etaleSitePoint B S hS W.obj x W.property).sheafFiber.obj
       ((abelianEtaleExtensionByZero B S hS (edsOpenHom B S hS hsq)
           (isEtale_edsOpenHom B S hS hsq)).obj
         ((abelianEtaleRestriction B S hS (edsOpenHom B S hS hsq)
@@ -162,7 +162,7 @@ theorem isZero_sheafFiber_edsOpen_shriek_of_notMem
 intersection has vanishing stalk**, there being no lift of the point to the intersection. -/
 theorem isZero_sheafFiber_edsInter_shriek_of_notMem
     (hx : x.image ∉ Set.range (pointsMap B S hS Uo.toFunctor Uo.ι)) :
-    IsZero ((etaleSitePoint B S hS W.1 x W.2).sheafFiber.obj
+    IsZero ((etaleSitePoint B S hS W.obj x W.property).sheafFiber.obj
       ((abelianEtaleExtensionByZero B S hS (edsInterHom B S hS hsq)
           (isEtale_edsInterHom B S hS hsq)).obj
         ((abelianEtaleRestriction B S hS (edsInterHom B S hS hsq)
@@ -176,7 +176,7 @@ the étale morphism of the square is invertible on stalks**, the point having ex
 along that morphism. -/
 theorem isIso_sheafFiber_edsEtale_counit_of_notMem
     (hx : x.image ∉ Set.range (pointsMap B S hS Uo.toFunctor Uo.ι)) :
-    IsIso ((etaleSitePoint B S hS W.1 x W.2).sheafFiber.map
+    IsIso ((etaleSitePoint B S hS W.obj x W.property).sheafFiber.map
       ((abelianEtaleExtensionByZeroAdjunction B S hS (edsEtaleHom B S hS hsq)
         (isEtale_edsEtaleHom B S hS hsq)).counit.app G)) :=
   have := unique_geometricPointLift_edsEtaleHom_of_notMem B S hS hsq x hx
@@ -187,7 +187,7 @@ theorem isIso_sheafFiber_edsEtale_counit_of_notMem
 open subspace is invertible on stalks**, the point having exactly one lift to it. -/
 theorem isIso_sheafFiber_edsOpen_counit_of_mem
     (hx : x.image ∈ Set.range (pointsMap B S hS Uo.toFunctor Uo.ι)) :
-    IsIso ((etaleSitePoint B S hS W.1 x W.2).sheafFiber.map
+    IsIso ((etaleSitePoint B S hS W.obj x W.property).sheafFiber.map
       ((abelianEtaleExtensionByZeroAdjunction B S hS (edsOpenHom B S hS hsq)
         (isEtale_edsOpenHom B S hS hsq)).counit.app G)) :=
   have := unique_geometricPointLift_edsOpenHom_of_mem B S hS hsq x hx

@@ -42,7 +42,7 @@ theorem hasFiniteCompactCofinalCovers_of_isCompact {X : TopCat.{u}}
   intro J V hVU hVcov
   have hnbhd : ∀ p : U, ∃ B : Opens X, IsCompact (B : Set X) ∧ (p : X) ∈ B ∧ ∃ j, B ≤ V j := by
     intro p
-    obtain ⟨j, hpj⟩ := Opens.mem_iSup.mp (hVcov p.2)
+    obtain ⟨j, hpj⟩ := Opens.mem_iSup.mp (hVcov p.property)
     obtain ⟨B, hBcp, hBo, hpB, hBV⟩ :=
       PrespectralSpace.exists_isCompact_and_isOpen_between (isCompact_singleton (x := (p : X)))
         (V j).isOpen (Set.singleton_subset_iff.mpr hpj)
@@ -50,9 +50,9 @@ theorem hasFiniteCompactCofinalCovers_of_isCompact {X : TopCat.{u}}
   choose B hBcp hBmem ref hBV using hnbhd
   obtain ⟨s, hs⟩ := hU.elim_finite_subcover (fun p : U ↦ (B p : Set X))
     (fun p ↦ (B p).isOpen) (fun x hx ↦ Set.mem_iUnion.mpr ⟨⟨x, hx⟩, hBmem ⟨x, hx⟩⟩)
-  refine ⟨↥s, inferInstance, fun p ↦ B p.1, fun p ↦ (hBV p.1).trans (hVU _), fun x hx ↦ ?_,
-    fun p ↦ ⟨ref p.1, hBV p.1⟩,
-    fun p q ↦ (hBcp p.1).inter_of_isOpen (hBcp q.1) (B p.1).isOpen (B q.1).isOpen⟩
+  refine ⟨↥s, inferInstance, fun p ↦ B p.val, fun p ↦ (hBV p.val).trans (hVU _), fun x hx ↦ ?_,
+    fun p ↦ ⟨ref p.val, hBV p.val⟩,
+    fun p q ↦ (hBcp p.val).inter_of_isOpen (hBcp q.val) (B p.val).isOpen (B q.val).isOpen⟩
   obtain ⟨p, hp, hxp⟩ := Set.mem_iUnion₂.mp (hs hx)
   exact Opens.mem_iSup.mpr ⟨⟨p, hp⟩, hxp⟩
 

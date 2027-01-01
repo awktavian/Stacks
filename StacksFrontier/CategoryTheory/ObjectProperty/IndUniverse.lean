@@ -75,10 +75,10 @@ theorem small_of_ind_finite_set {s : Set (Type v)}
     have : Finite ↥(pres.diag.obj j) := (hp j).to_subtype
     Countable.toSmall _
   refine small_of_surjective (f := fun p : Σ j : J, ↥(pres.diag.obj j) ↦
-    (⟨p.2.1, hub p.1 p.2.2⟩ : ↥s)) ?_
+    (⟨p.2.val, hub p.1 p.2.property⟩ : ↥s)) ?_
   intro y
-  obtain ⟨j, hj⟩ := Set.mem_iUnion.mp (hle y.2)
-  exact ⟨⟨j, ⟨y.1, hj⟩⟩, rfl⟩
+  obtain ⟨j, hj⟩ := Set.mem_iUnion.mp (hle y.property)
+  exact ⟨⟨j, ⟨y.val, hj⟩⟩, rfl⟩
 
 /-- The whole of `Type v` is the filtered colimit of its finite subsets, a presentation whose
 index category lives in `Type (v + 1)`. -/

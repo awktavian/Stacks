@@ -218,7 +218,7 @@ of `t₃'`, then the induced map from the cokernel of `t₃` to the cokernel of 
 monomorphism. -/
 public theorem mono_cokernelMap_of_mono_cokernelDesc {A₃ A₃' B₃ B₃' B₄ : A}
     {t₃ : A₃ ⟶ B₃} {t₃' : A₃' ⟶ B₃'} {u : A₃ ⟶ A₃'} {v : B₃ ⟶ B₃'}
-    {wF : B₃ ⟶ B₄} {wG : B₃' ⟶ B₄} (hcomm : t₃ ≫ v = u ≫ t₃')
+    {wF : B₃ ⟶ B₄} {wG : B₃' ⟶ B₄} (hcomm : u ≫ t₃' = t₃ ≫ v)
     (hw : v ≫ wG = wF) (hzF : t₃ ≫ wF = 0) (hzG : t₃' ≫ wG = 0)
     (hmono : Mono (cokernel.desc t₃ wF hzF)) :
     Mono (cokernel.map t₃ t₃' u v hcomm) := by
@@ -401,7 +401,7 @@ public theorem mono_cokernelMap_higherBaseChangeMapAb_app (hbc : BaseChangeHolds
       ((higherBaseChangeMapAb f' g h e sq.w (q + 1)).app G)
       ((higherBaseChangeSource f' g (q + 1)).map i)
       ((higherBaseChangeTarget h e (q + 1)).map i)
-      ((higherBaseChangeMapAb f' g h e sq.w (q + 1)).naturality i).symm) := by
+      ((higherBaseChangeMapAb f' g h e sq.w (q + 1)).naturality i)) := by
   have hw : (higherBaseChangeTarget h e (q + 1)).map i ≫
       (higherBaseChangeTarget h e (q + 1)).map k =
       (higherBaseChangeTarget h e (q + 1)).map (i ≫ k) :=

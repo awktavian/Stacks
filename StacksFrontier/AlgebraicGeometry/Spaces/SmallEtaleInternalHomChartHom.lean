@@ -112,12 +112,12 @@ quasi-coherent sheaves of modules on the Zariski site of the chart's scheme, by 
 Proposition 03DX (2), and the transport of Hom-sets along that reading is
 `AlgebraicGeometry.Space.chartSchemeModuleHomEquiv`. -/
 noncomputable def smallEtaleInternalHomChartSchemeHomEquiv
-    (M N : Modules.{u, u} B S hS X.1 X.2)
+    (M N : Modules.{u, u} B S hS X.obj X.property)
     (hM : M.IsQuasicoherentOnSite) (hN : N.IsQuasicoherentOnSite)
-    (V : SmallEtale B S hS X.1) :
-    (smallEtaleInternalHom B S hS X.1 X.2 M N).val.obj (op V) ≃
+    (V : SmallEtale B S hS X.obj) :
+    (smallEtaleInternalHom B S hS X.obj X.property M N).val.obj (op V) ≃
       (chartSchemeModule B S hS X M hM V ⟶ chartSchemeModule B S hS X N hN V) :=
-  (smallEtaleInternalHomChartHomEquiv B S hS X.1 X.2 M N V).trans
+  (smallEtaleInternalHomChartHomEquiv B S hS X.obj X.property M N V).trans
     (chartSchemeModuleHomEquiv B S hS X M N hM hN V)
 
 /-- **The affine-chart identification of the sections of the internal Hom.**
@@ -135,10 +135,10 @@ Hom over an affine étale chart.  The affineness of the chart enters only throug
 `Stacks.Algebraization.sectionsTop_bijective`, that a morphism of quasi-coherent modules on an
 affine scheme is its own map of global sections. -/
 noncomputable def smallEtaleInternalHomAffineChartHomEquiv
-    (M N : Modules.{u, u} B S hS X.1 X.2)
+    (M N : Modules.{u, u} B S hS X.obj X.property)
     (hM : M.IsQuasicoherentOnSite) (hN : N.IsQuasicoherentOnSite)
-    (V : SmallEtale B S hS X.1) (hV : IsAffine (chartScheme V)) :
-    (smallEtaleInternalHom B S hS X.1 X.2 M N).val.obj (op V) ≃
+    (V : SmallEtale B S hS X.obj) (hV : IsAffine (chartScheme V)) :
+    (smallEtaleInternalHom B S hS X.obj X.property M N).val.obj (op V) ≃
       (Γ(chartSchemeModule B S hS X M hM V, ⊤) →ₗ[Γ(chartScheme V, ⊤)]
         Γ(chartSchemeModule B S hS X N hN V, ⊤)) :=
   haveI := hV
@@ -150,10 +150,10 @@ noncomputable def smallEtaleInternalHomAffineChartHomEquiv
 /-- The affine-chart identification is the global-sections component of the morphism of chart
 restrictions which the chart identification produces. -/
 theorem smallEtaleInternalHomAffineChartHomEquiv_apply
-    (M N : Modules.{u, u} B S hS X.1 X.2)
+    (M N : Modules.{u, u} B S hS X.obj X.property)
     (hM : M.IsQuasicoherentOnSite) (hN : N.IsQuasicoherentOnSite)
-    (V : SmallEtale B S hS X.1) (hV : IsAffine (chartScheme V))
-    (α : (smallEtaleInternalHom B S hS X.1 X.2 M N).val.obj (op V)) :
+    (V : SmallEtale B S hS X.obj) (hV : IsAffine (chartScheme V))
+    (α : (smallEtaleInternalHom B S hS X.obj X.property M N).val.obj (op V)) :
     smallEtaleInternalHomAffineChartHomEquiv B S hS X M N hM hN V hV α =
       ((smallEtaleInternalHomChartSchemeHomEquiv B S hS X M N hM hN V α).val.app
         (op ⊤)).hom := rfl

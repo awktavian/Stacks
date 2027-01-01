@@ -126,11 +126,12 @@ theorem isUniversallyCatenary_iff_stalk_isUniversallyCatenary
     apply ringIsUniversallyCatenary_of_forall_primeLocalization
     intro p hp
     let y : PrimeSpectrum Γ(S, U) := ⟨p, hp⟩
-    let xU : U.1 := U.2.isoSpec.inv y
-    let x : S := xU.1
-    let : Algebra Γ(S, U.1) (S.presheaf.stalk x) :=
-      TopCat.Presheaf.algebra_section_stalk S.presheaf ⟨x, xU.2⟩
-    exact ⟨S.presheaf.stalk x, inferInstance, inferInstance, U.2.isLocalization_stalk' y xU.2,
+    let xU : U.val := U.property.isoSpec.inv y
+    let x : S := xU.val
+    let : Algebra Γ(S, U.val) (S.presheaf.stalk x) :=
+      TopCat.Presheaf.algebra_section_stalk S.presheaf ⟨x, xU.property⟩
+    exact ⟨S.presheaf.stalk x, inferInstance, inferInstance,
+        U.property.isLocalization_stalk' y xU.property,
       hStalk x⟩
 
 end AlgebraicGeometry.Scheme

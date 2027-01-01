@@ -235,7 +235,7 @@ theorem isIso_sheafifiedBaseChangeAdjSucc_counit_app
         (op V.obj))
       rw [e]
       exact isIso_restrictionBaseChange_of_isQuasicoherentOnSite_succ B S hS hM
-        (ht.from V.obj) V.2 htA
+        (ht.from V.obj) V.property htA
     exact (ConcreteCategory.isIso_iff_bijective (κ.app (op V.obj))).1 h'
   have h₁ : IsIso ((presheafToSheaf (topology B S hS) AddCommGrpCat.{u + 1}).map
       ((PresheafOfModules.toPresheaf _).map κ)) :=

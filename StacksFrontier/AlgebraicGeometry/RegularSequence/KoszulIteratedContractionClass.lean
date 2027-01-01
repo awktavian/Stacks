@@ -78,9 +78,10 @@ the two contractions then agree by proof irrelevance and the identity is definit
 whose ring sheaf is `Stacks.SheafOfModules.structureSheaf Rc`, written through
 `CategoryTheory.sheafCompose`; the evaluation API of `AlgebraicGeometry.RingedSite` is stated
 over the canonical `Stacks.SheafOfModules.Tensor.ringSheaf X.O`. The two are the same sheaf of
-rings by `rfl`, but `sheafCompose` and `Tensor.ringSheaf` are both plain definitions, so a goal
-written in one spelling does not match a lemma written in the other at the transparency a
-rewrite uses. Both are made `implicit_reducible` locally, as in
+rings by `rfl`, but `sheafCompose` and `Tensor.ringSheaf` are both definitions, so a goal written
+in one spelling matches a lemma written in the other at the transparency a rewrite uses only when
+both unfold there. `sheafCompose` is `@[implicit_reducible]` in Mathlib, and `Tensor.ringSheaf`
+is made `implicit_reducible` locally, as in
 `StacksFrontier.Topology.Sheaves.Cohomology.InternalHom.ExtFromStrictlyPerfectResolution`.
 
 **The recursion peels the last factor, and the tuple of the contraction is reversed.** The
@@ -105,8 +106,7 @@ open Stacks.ChainComplex Stacks.SheafOfModules
 
 universe u
 
-attribute [local implicit_reducible] CategoryTheory.sheafCompose
-  Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local implicit_reducible] Stacks.SheafOfModules.Tensor.ringSheaf
 
 namespace Stacks.RegularSequence.KoszulChainData
 

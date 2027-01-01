@@ -107,16 +107,16 @@ public theorem opensRange_openObjectHomOfLE (W : SmallEtale B S hS)
   rw [openObjectHomOfLE_map B S hS W h]
   refine Set.Subset.antisymm ?_ ?_
   · rintro _ ⟨y, rfl⟩
-    change (((SmallEtale.toScheme B S hS).obj W).homOfLE h y).1 ∈ V
-    exact Set.mem_of_eq_of_mem (Scheme.homOfLE_apply h y) y.2
+    change (((SmallEtale.toScheme B S hS).obj W).homOfLE h y).val ∈ V
+    exact Set.mem_of_eq_of_mem (Scheme.homOfLE_apply h y) y.property
   · intro y hy
-    exact ⟨⟨y.1, hy⟩, Subtype.ext (Scheme.homOfLE_apply h ⟨y.1, hy⟩)⟩
+    exact ⟨⟨y.val, hy⟩, Subtype.ext (Scheme.homOfLE_apply h ⟨y.val, hy⟩)⟩
 
 /-- The inclusion of one Zariski open into another does not move points. -/
 public theorem val_base_openObjectHomOfLE (W : SmallEtale B S hS)
     {V U : ((SmallEtale.toScheme B S hS).obj W).Opens} (h : V ≤ U)
     (z : ↥((SmallEtale.toScheme B S hS).obj (openObject B S hS W V))) :
-    (((SmallEtale.toScheme B S hS).map (openObjectHomOfLE B S hS W h)).base z).1 = z.1 := by
+    (((SmallEtale.toScheme B S hS).map (openObjectHomOfLE B S hS W h)).base z).val = z.val := by
   rw [openObjectHomOfLE_map B S hS W h]
   exact Scheme.homOfLE_apply h z
 
@@ -128,8 +128,8 @@ public theorem preimage_openObjectHomOfLE_preimage_ι (W : SmallEtale B S hS)
     ((SmallEtale.toScheme B S hS).map (openObjectHomOfLE B S hS W h)).base ⁻¹'
         (U.ι.base ⁻¹' T) = V.ι.base ⁻¹' T := by
   ext z
-  change (((SmallEtale.toScheme B S hS).map (openObjectHomOfLE B S hS W h)).base z).1 ∈ T ↔
-    z.1 ∈ T
+  change (((SmallEtale.toScheme B S hS).map (openObjectHomOfLE B S hS W h)).base z).val ∈ T ↔
+    z.val ∈ T
   rw [val_base_openObjectHomOfLE]
 
 /-- A section whose maximal Zariski zero locus is everything is zero. -/
@@ -156,7 +156,7 @@ public theorem eq_zero_of_map_openObjectHomOfLE_eq_zero (W : SmallEtale B S hS)
     fun h ha => ((opensRange_openObjectHomOfLE B S hS W h).symm.le).trans
       ((map_eq_zero_iff_le_zeroOpen B S hS F _ a _ (openObjectHomOfLE B S hS W h)).1 ha)
   refine eq_zero_of_zeroOpen_eq_top B S hS F _ a (top_le_iff.mp fun z _ => ?_)
-  rcases hcover z.2 with hz | hz
+  rcases hcover z.property with hz | hz
   · exact key h₁ ha₁ hz
   · exact key h₂ ha₂ hz
 
@@ -266,7 +266,7 @@ public theorem map_openObjectHomOfLE_supportedSectionsMap_eq_zero (W : SmallEtal
     rw [← preimage_openObjectHomOfLE_preimage_ι B S hS W hD Z]
     exact Set.preimage_mono (supportSection_supportedSectionsMap_subset B S hS F W Z Z'
       hZ hZ' hsub hcl a) h1
-  exact Set.eq_empty_iff_forall_notMem.1 hempty z.1 ⟨z.2, h2⟩
+  exact Set.eq_empty_iff_forall_notMem.1 hempty z.val ⟨z.property, h2⟩
 
 /-- The canonical open of a locally closed subset with a closed subset of the ambient object
 removed. This is the open on which one piece of a clopen decomposition of the subset lives, the
@@ -276,7 +276,7 @@ public def supportOpenSdiff (W : SmallEtale B S hS)
     {C : Set ((SmallEtale.toScheme B S hS).obj W)} (hC : IsClosed C) :
     ((SmallEtale.toScheme B S hS).obj W).Opens :=
   ⟨(supportOpen B S hS W Z hZ : Set ((SmallEtale.toScheme B S hS).obj W)) \ C,
-    (supportOpen B S hS W Z hZ).2.sdiff hC⟩
+    (supportOpen B S hS W Z hZ).is_open'.sdiff hC⟩
 
 /-- Removing a closed subset from the canonical open gives a smaller open. -/
 public theorem supportOpenSdiff_le (W : SmallEtale B S hS)
@@ -327,7 +327,8 @@ public theorem isClosed_preimage_ι_of_inter_supportOpen_eq (W : SmallEtale B S 
     {D : ((SmallEtale.toScheme B S hS).obj W).Opens} (hD : D ≤ supportOpen B S hS W Z hZ) :
     IsClosed (D.ι.base ⁻¹' T) := by
   rw [show D.ι.base ⁻¹' T = D.ι.base ⁻¹' C from Set.ext fun z =>
-    ⟨fun h => ((Set.ext_iff.1 hCeq z.1).2 h).1, fun h => (Set.ext_iff.1 hCeq z.1).1 ⟨h, hD z.2⟩⟩]
+    ⟨fun h => ((Set.ext_iff.1 hCeq z.val).2 h).1,
+        fun h => (Set.ext_iff.1 hCeq z.val).1 ⟨h, hD z.property⟩⟩]
   exact hC.preimage D.ι.continuous
 
 /-- A section supported on `Z ⊆ T ∪ T'`, restricted to an open of the canonical open of `Z`
@@ -344,7 +345,7 @@ public theorem supportSection_restrict_subset_of_inter_eq_empty (W : SmallEtale 
   rcases Set.preimage_mono hsub
     (supportSection_restrict_subset_preimage_of_supported B S hS F W hZ hD c hz) with h | h
   · exact h
-  · exact (Set.eq_empty_iff_forall_notMem.1 hD' z.1 ⟨z.2, h⟩).elim
+  · exact (Set.eq_empty_iff_forall_notMem.1 hD' z.val ⟨z.property, h⟩).elim
 
 /-- For an open support `Z`, the sections supported on `Z` are all the sections over `Z`: a
 section over `Z` has support inside `Z` for trivial reasons, so the subgroup cutting out the
@@ -362,10 +363,10 @@ public def supportedSectionsOpenEquivSections (W : SmallEtale B S hS)
       (Z : Set ((SmallEtale.toScheme B S hS).obj W)) hZ)
     (by
       rw [show Z.ι.base ⁻¹' (Z : Set ((SmallEtale.toScheme B S hS).obj W)) = Set.univ from
-        Set.eq_univ_iff_forall.2 fun x => x.2]
+        Set.eq_univ_iff_forall.2 fun x => x.property]
       exact isClosed_univ)).trans
   { toFun := fun a => a.val
-    invFun := fun a => ⟨a, fun x _ => x.2⟩
+    invFun := fun a => ⟨a, fun x _ => x.property⟩
     left_inv := fun _ => Subtype.ext rfl
     right_inv := fun _ => rfl
     map_add' := fun _ _ => rfl }

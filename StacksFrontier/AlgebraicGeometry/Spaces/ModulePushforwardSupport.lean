@@ -69,11 +69,11 @@ of `F` over every étale chart is supported in `T`, in the sense of
 `AlgebraicGeometry.Space.SectionSupportedIn`: the support of the section inside its chart maps
 into `T`. -/
 theorem supportOfSheaf_subset_iff_forall_sectionSupportedIn (X : AlgebraicSpaces B S hS)
-    (F : Modules.{u, u} B S hS X.1 X.2) (T : Set (points B S hS X.1)) :
-    supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F) ⊆ T ↔
-      ∀ (W : SmallEtale B S hS X.1) (s : F.val.obj (op W)),
-        SectionSupportedIn B S hS X.1 X.2 T F W s := by
-  rw [supportOfSheaf_eq_iUnion_image_supportOfSection B S hS X.1 X.2
+    (F : Modules.{u, u} B S hS X.obj X.property) (T : Set (points B S hS X.obj)) :
+    supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F) ⊆ T ↔
+      ∀ (W : SmallEtale B S hS X.obj) (s : F.val.obj (op W)),
+        SectionSupportedIn B S hS X.obj X.property T F W s := by
+  rw [supportOfSheaf_eq_iUnion_image_supportOfSection B S hS X.obj X.property
     ((SheafOfModules.toSheaf _).obj F), Set.iUnion_subset_iff]
   refine forall_congr' fun W => ?_
   rw [Set.iUnion_subset_iff]
@@ -83,28 +83,28 @@ theorem supportOfSheaf_subset_iff_forall_sectionSupportedIn (X : AlgebraicSpaces
 `T'`, then the subsheaves of sections supported in `T` and in `T'` coincide as submodules of
 `F`. -/
 theorem supportedSectionsSubmodule_eq_of_forall_sectionSupportedIn
-    (X : AlgebraicSpaces B S hS) (F : Modules.{u, u} B S hS X.1 X.2)
-    (T T' : Set (points B S hS X.1))
-    (h : ∀ (W : SmallEtale B S hS X.1) (s : F.val.obj (op W)),
-      SectionSupportedIn B S hS X.1 X.2 T F W s)
-    (h' : ∀ (W : SmallEtale B S hS X.1) (s : F.val.obj (op W)),
-      SectionSupportedIn B S hS X.1 X.2 T' F W s) :
-    supportedSectionsSubmodule B S hS X.1 X.2 T F =
-      supportedSectionsSubmodule B S hS X.1 X.2 T' F :=
+    (X : AlgebraicSpaces B S hS) (F : Modules.{u, u} B S hS X.obj X.property)
+    (T T' : Set (points B S hS X.obj))
+    (h : ∀ (W : SmallEtale B S hS X.obj) (s : F.val.obj (op W)),
+      SectionSupportedIn B S hS X.obj X.property T F W s)
+    (h' : ∀ (W : SmallEtale B S hS X.obj) (s : F.val.obj (op W)),
+      SectionSupportedIn B S hS X.obj X.property T' F W s) :
+    supportedSectionsSubmodule B S hS X.obj X.property T F =
+      supportedSectionsSubmodule B S hS X.obj X.property T' F :=
   SheafOfModules.Submodule.ext (PresheafOfModules.Submodule.ext fun W =>
     Submodule.ext fun s => iff_of_true (h W.unop s) (h' W.unop s))
 
 /-- Over an étale chart `W`, the image of the inclusion of the subsheaf of sections of `F`
 supported in `T` is the set of sections of `F` over `W` that are supported in `T`. -/
 theorem range_supportedSectionsSubmodule_ι (X : AlgebraicSpaces B S hS)
-    (T : Set (points B S hS X.1)) (F : Modules.{u, u} B S hS X.1 X.2)
-    (W : SmallEtale B S hS X.1) :
-    Set.range ((supportedSectionsSubmodule B S hS X.1 X.2 T F).ι.val.app (op W)) =
-      {s : F.val.obj (op W) | SectionSupportedIn B S hS X.1 X.2 T F W s} := by
+    (T : Set (points B S hS X.obj)) (F : Modules.{u, u} B S hS X.obj X.property)
+    (W : SmallEtale B S hS X.obj) :
+    Set.range ((supportedSectionsSubmodule B S hS X.obj X.property T F).ι.val.app (op W)) =
+      {s : F.val.obj (op W) | SectionSupportedIn B S hS X.obj X.property T F W s} := by
   ext s
   refine ⟨?_, fun hs => ⟨⟨s, hs⟩, rfl⟩⟩
   rintro ⟨t, rfl⟩
-  exact t.2
+  exact t.property
 
 /-! ### Every section of a direct image is supported on a closed set over which the module is -/
 
@@ -112,13 +112,13 @@ theorem range_supportedSectionsSubmodule_ι (X : AlgebraicSpaces B S hS)
 image as the subsheaf of sections supported in the whole point set, then every section of `G`
 over `W` is supported in `T`. -/
 theorem sectionSupportedIn_of_range_eq (Y : AlgebraicSpaces B S hS)
-    (T : Set (points B S hS Y.1)) (G : Modules.{u, u} B S hS Y.1 Y.2)
-    (W : SmallEtale B S hS Y.1)
-    (hW : Set.range ((supportedSectionsSubmodule B S hS Y.1 Y.2 T G).ι.val.app (op W)) =
-      Set.range ((supportedSectionsSubmodule B S hS Y.1 Y.2 Set.univ G).ι.val.app (op W)))
+    (T : Set (points B S hS Y.obj)) (G : Modules.{u, u} B S hS Y.obj Y.property)
+    (W : SmallEtale B S hS Y.obj)
+    (hW : Set.range ((supportedSectionsSubmodule B S hS Y.obj Y.property T G).ι.val.app (op W)) =
+      Set.range ((supportedSectionsSubmodule B S hS Y.obj Y.property Set.univ G).ι.val.app (op W)))
     (s : G.val.obj (op W)) :
-    SectionSupportedIn B S hS Y.1 Y.2 T G W s := by
-  have hs : s ∈ Set.range ((supportedSectionsSubmodule B S hS Y.1 Y.2 Set.univ
+    SectionSupportedIn B S hS Y.obj Y.property T G W s := by
+  have hs : s ∈ Set.range ((supportedSectionsSubmodule B S hS Y.obj Y.property Set.univ
       G).ι.val.app (op W)) := by
     rw [range_supportedSectionsSubmodule_ι]
     exact fun _ _ => Set.mem_univ _
@@ -130,19 +130,19 @@ variable {X Y : AlgebraicSpaces B S hS}
 supported in `|f|⁻¹T`, then every section of the direct image of `F` along the morphism of
 small étale ringed topoi of `f` is supported in `T`. -/
 theorem sectionSupportedIn_pushforwardModules_of_forall (f : X ⟶ Y)
-    (F : Modules.{u, u} B S hS X.1 X.2) (T : Set (points B S hS Y.1)) (hT : IsClosed T)
-    (h : ∀ (W : SmallEtale B S hS X.1) (s : F.val.obj (op W)),
-      SectionSupportedIn B S hS X.1 X.2 (pointsMap B S hS X.1 f.hom ⁻¹' T) F W s)
-    (W : SmallEtale B S hS Y.1)
+    (F : Modules.{u, u} B S hS X.obj X.property) (T : Set (points B S hS Y.obj)) (hT : IsClosed T)
+    (h : ∀ (W : SmallEtale B S hS X.obj) (s : F.val.obj (op W)),
+      SectionSupportedIn B S hS X.obj X.property (pointsMap B S hS X.obj f.hom ⁻¹' T) F W s)
+    (W : SmallEtale B S hS Y.obj)
     (s : (((smallEtaleRingedToposHom B S hS f).pushforwardModules).obj F).val.obj (op W)) :
-    SectionSupportedIn B S hS Y.1 Y.2 T
+    SectionSupportedIn B S hS Y.obj Y.property T
       (((smallEtaleRingedToposHom B S hS f).pushforwardModules).obj F) W s :=
-  have htriv : ∀ (W' : SmallEtale B S hS X.1) (t : F.val.obj (op W')),
-      SectionSupportedIn B S hS X.1 X.2
-        (pointsMap B S hS X.1 f.hom ⁻¹' Set.univ) F W' t :=
+  have htriv : ∀ (W' : SmallEtale B S hS X.obj) (t : F.val.obj (op W')),
+      SectionSupportedIn B S hS X.obj X.property
+        (pointsMap B S hS X.obj f.hom ⁻¹' Set.univ) F W' t :=
     fun _ _ _ _ => Set.mem_univ _
   have heq := supportedSectionsSubmodule_eq_of_forall_sectionSupportedIn B S hS X F
-    (pointsMap B S hS X.1 f.hom ⁻¹' T) (pointsMap B S hS X.1 f.hom ⁻¹' Set.univ) h htriv
+    (pointsMap B S hS X.obj f.hom ⁻¹' T) (pointsMap B S hS X.obj f.hom ⁻¹' Set.univ) h htriv
   sectionSupportedIn_of_range_eq B S hS Y T _ W
     ((pushforward_supportedSectionsSubmodule_range_eq B S hS f T hT F W).symm.trans
       ((congrArg (fun N : F.Submodule => Set.range
@@ -157,10 +157,10 @@ theorem sectionSupportedIn_pushforwardModules_of_forall (f : X ⟶ Y)
 `𝒪_X`-module `F` whose support lies in `|f|⁻¹T`, the support of the direct image `f_*F` is
 contained in `T`. -/
 theorem supportOfSheaf_modulePushforward_subset_of_isClosed (f : X ⟶ Y)
-    (F : Modules.{u, u} B S hS X.1 X.2) (T : Set (points B S hS Y.1)) (hT : IsClosed T)
-    (hF : supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F) ⊆
-      pointsMap B S hS X.1 f.hom ⁻¹' T) :
-    supportOfSheaf B S hS Y.1
+    (F : Modules.{u, u} B S hS X.obj X.property) (T : Set (points B S hS Y.obj)) (hT : IsClosed T)
+    (hF : supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F) ⊆
+      pointsMap B S hS X.obj f.hom ⁻¹' T) :
+    supportOfSheaf B S hS Y.obj
       ((SheafOfModules.toSheaf _).obj ((modulePushforward B S hS f).obj F)) ⊆ T := by
   rw [← pushforwardModules_eq_modulePushforward B S hS f,
     supportOfSheaf_subset_iff_forall_sectionSupportedIn B S hS Y _ T]
@@ -171,11 +171,11 @@ theorem supportOfSheaf_modulePushforward_subset_of_isClosed (f : X ⟶ Y)
 
 `Supp(f_*F) ⊆ closure(|f|(Supp F))`. -/
 theorem supportOfSheaf_modulePushforward_subset_closure (f : X ⟶ Y)
-    (F : Modules.{u, u} B S hS X.1 X.2) :
-    supportOfSheaf B S hS Y.1
+    (F : Modules.{u, u} B S hS X.obj X.property) :
+    supportOfSheaf B S hS Y.obj
         ((SheafOfModules.toSheaf _).obj ((modulePushforward B S hS f).obj F)) ⊆
-      closure (pointsMap B S hS X.1 f.hom ''
-        supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F)) :=
+      closure (pointsMap B S hS X.obj f.hom ''
+        supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F)) :=
   supportOfSheaf_modulePushforward_subset_of_isClosed B S hS f F _ isClosed_closure
     (Set.image_subset_iff.1 subset_closure)
 
@@ -184,12 +184,12 @@ closed, then
 
 `Supp(f_*F) ⊆ |f|(Supp F)`. -/
 theorem supportOfSheaf_modulePushforward_subset_image (f : X ⟶ Y)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hf : IsClosedMorphism B S hS f.hom)
-    (hsupp : IsClosed (supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F))) :
-    supportOfSheaf B S hS Y.1
+    (F : Modules.{u, u} B S hS X.obj X.property) (hf : IsClosedMorphism B S hS f.hom)
+    (hsupp : IsClosed (supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F))) :
+    supportOfSheaf B S hS Y.obj
         ((SheafOfModules.toSheaf _).obj ((modulePushforward B S hS f).obj F)) ⊆
-      pointsMap B S hS X.1 f.hom ''
-        supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F) :=
+      pointsMap B S hS X.obj f.hom ''
+        supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F) :=
   supportOfSheaf_modulePushforward_subset_of_isClosed B S hS f F _ (hf _ hsupp)
     (Set.subset_preimage_image _ _)
 
@@ -198,18 +198,18 @@ theorem supportOfSheaf_modulePushforward_subset_image (f : X ⟶ Y)
 /-- For a morphism `g : X' ⟶ X` of algebraic spaces and an `𝒪_X`-module `F`, the support of
 the inverse image `g^*F` is contained in the inverse image under `|g|` of the support of `F`. -/
 theorem supportOfSheaf_modulePullback_subset_preimage {X' X : AlgebraicSpaces B S hS}
-    (g : X' ⟶ X) (F : Modules.{u, u} B S hS X.1 X.2) :
-    supportOfSheaf B S hS X'.1
+    (g : X' ⟶ X) (F : Modules.{u, u} B S hS X.obj X.property) :
+    supportOfSheaf B S hS X'.obj
         ((SheafOfModules.toSheaf _).obj ((modulePullback B S hS g).obj F)) ⊆
-      pointsMap B S hS X'.1 g.hom ⁻¹'
-        supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F) := by
+      pointsMap B S hS X'.obj g.hom ⁻¹'
+        supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F) := by
   intro pt hpt
   rw [mem_supportOfSheaf_iff_nontrivial_geometricModuleStalk B S hS X' _ pt] at hpt
   obtain ⟨ybar, hyb, hnt⟩ := hpt
   rw [Set.mem_preimage, mem_supportOfSheaf_iff_nontrivial_geometricModuleStalk B S hS X F]
   refine ⟨geometricPointMap g.hom ybar,
     (geometricPointMap_image g.hom ybar).trans (congrArg _ hyb), ?_⟩
-  refine nontrivial_of_nontrivial_extendScalars (etaleLocalRingMap X'.2 g.hom ybar) _ ?_
+  refine nontrivial_of_nontrivial_extendScalars (etaleLocalRingMap X'.property g.hom ybar) _ ?_
   exact (Equiv.ofBijective _ (ConcreteCategory.bijective_of_isIso
     (geometricModuleStalkPullbackIso B S hS g ybar F).hom)).nontrivial_congr.1 hnt
 
@@ -217,10 +217,10 @@ theorem supportOfSheaf_modulePullback_subset_preimage {X' X : AlgebraicSpaces B 
 
 `|f|(Supp F) ⊆ Supp(f_*F)`. -/
 theorem image_supportOfSheaf_subset_supportOfSheaf_modulePushforward (f : X ⟶ Y)
-    (hf : IsClosedImmersion B S hS f.hom) (F : Modules.{u, u} B S hS X.1 X.2) :
-    pointsMap B S hS X.1 f.hom ''
-        supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F) ⊆
-      supportOfSheaf B S hS Y.1
+    (hf : IsClosedImmersion B S hS f.hom) (F : Modules.{u, u} B S hS X.obj X.property) :
+    pointsMap B S hS X.obj f.hom ''
+        supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F) ⊆
+      supportOfSheaf B S hS Y.obj
         ((SheafOfModules.toSheaf _).obj ((modulePushforward B S hS f).obj F)) := by
   have e : (modulePullback B S hS f).obj ((modulePushforward B S hS f).obj F) ≅ F :=
     (modulePullbackCounitIso B S hS f hf).app F
@@ -232,15 +232,15 @@ support,
 
 `Supp(f_*F) = |f|(Supp F)`. -/
 theorem supportOfSheaf_modulePushforward_eq_image_of_isClosedImmersion (f : X ⟶ Y)
-    (hf : IsClosedImmersion B S hS f.hom) (F : Modules.{u, u} B S hS X.1 X.2)
-    (hsupp : IsClosed (supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F))) :
-    supportOfSheaf B S hS Y.1
+    (hf : IsClosedImmersion B S hS f.hom) (F : Modules.{u, u} B S hS X.obj X.property)
+    (hsupp : IsClosed (supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F))) :
+    supportOfSheaf B S hS Y.obj
         ((SheafOfModules.toSheaf _).obj ((modulePushforward B S hS f).obj F)) =
-      pointsMap B S hS X.1 f.hom ''
-        supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F) :=
+      pointsMap B S hS X.obj f.hom ''
+        supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F) :=
   subset_antisymm
     (supportOfSheaf_modulePushforward_subset_image B S hS f F
-      (isClosedMorphism_of_isClosedImmersion B S hS X.2 Y.2 f.hom hf) hsupp)
+      (isClosedMorphism_of_isClosedImmersion B S hS X.property Y.property f.hom hf) hsupp)
     (image_supportOfSheaf_subset_supportOfSheaf_modulePushforward B S hS f hf F)
 
 /-- For a closed immersion `f : X ⟶ Y` of algebraic spaces and an `𝒪_X`-module `F` of finite
@@ -248,14 +248,14 @@ type on the small étale site,
 
 `Supp(f_*F) = |f|(Supp F)`. -/
 theorem supportOfSheaf_modulePushforward_eq_image_of_isFiniteTypeOnSite (f : X ⟶ Y)
-    (hf : IsClosedImmersion B S hS f.hom) (F : Modules.{u, u} B S hS X.1 X.2)
+    (hf : IsClosedImmersion B S hS f.hom) (F : Modules.{u, u} B S hS X.obj X.property)
     [SheafOfModules.IsFiniteTypeOnSite F] :
-    supportOfSheaf B S hS Y.1
+    supportOfSheaf B S hS Y.obj
         ((SheafOfModules.toSheaf _).obj ((modulePushforward B S hS f).obj F)) =
-      pointsMap B S hS X.1 f.hom ''
-        supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F) :=
+      pointsMap B S hS X.obj f.hom ''
+        supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F) :=
   supportOfSheaf_modulePushforward_eq_image_of_isClosedImmersion B S hS f hf F
-    (isClosed_supportOfSheaf_of_isFiniteTypeOnSite B S hS X.1 X.2 F)
+    (isClosed_supportOfSheaf_of_isFiniteTypeOnSite B S hS X.obj X.property F)
 
 end AlgebraicGeometry.Space
 

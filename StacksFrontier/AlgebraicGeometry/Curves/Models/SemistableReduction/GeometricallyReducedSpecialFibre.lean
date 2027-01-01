@@ -89,7 +89,7 @@ theorem isReduced_pullback_of_dense_iUnion_range {ι : Type u} [Finite ι]
     refine hp.mono ?_
     intro x hx
     obtain ⟨i, w, rfl⟩ := Set.mem_iUnion.mp hx
-    exact ⟨Sigma.ι W i w, by rw [← Scheme.Hom.comp_apply, Sigma.ι_desc]⟩
+    exact ⟨Sigma.ι W i w, by rw [← Scheme.Hom.comp_apply, Sigma.ι_comp_desc]⟩
   have : IsSchemeTheoreticallyDominant (Sigma.desc p) := .of_isDominant _
   suffices IsReduced (pullback (pullback.fst f g) (Sigma.desc p)) from
     IsSchemeTheoreticallyDominant.isReduced (pullback.fst (pullback.fst f g) (Sigma.desc p))
@@ -124,7 +124,7 @@ theorem geometricallyReduced_of_dense_iUnion_range {ι : Type u} [Finite ι]
 /-- Schemes mapping onto the irreducible components of `X` have jointly dense image. -/
 private lemma dense_iUnion_range_of_range_eq {X : Scheme.{u}}
     {W : irreducibleComponents X → Scheme.{u}} (p : ∀ Z, W Z ⟶ X)
-    (h : ∀ Z, Set.range (p Z) = Z.1) : Dense (⋃ Z, Set.range (p Z)) := by
+    (h : ∀ Z, Set.range (p Z) = Z.val) : Dense (⋃ Z, Set.range (p Z)) := by
   convert dense_univ
   refine Set.eq_univ_iff_forall.2 fun x => Set.mem_iUnion.2
     ⟨⟨_, irreducibleComponent_mem_irreducibleComponents x⟩, ?_⟩
@@ -139,7 +139,7 @@ theorem isReduced_pullback_of_irreducibleComponents {X Y S : Scheme.{u}} (f : X 
     (g : Y ⟶ S) [Flat g] [IsReduced X] [Finite (irreducibleComponents X)]
     (hred : ∀ Z : irreducibleComponents X,
       IsReduced (pullback ((Scheme.IdealSheafData.vanishingIdeal
-        ⟨Z.1, isClosed_of_mem_irreducibleComponents _ Z.2⟩).subschemeι ≫ f) g)) :
+        ⟨Z.val, isClosed_of_mem_irreducibleComponents _ Z.property⟩).subschemeι ≫ f) g)) :
     IsReduced (pullback f g) :=
   isReduced_pullback_of_dense_iUnion_range f g _
     (dense_iUnion_range_of_range_eq _ fun Z => by
@@ -156,7 +156,7 @@ theorem geometricallyReduced_of_irreducibleComponents {X S : Scheme.{u}} (f : X 
     [IsIntegral S] [Subsingleton S] [IsReduced X] [Finite (irreducibleComponents X)]
     (hgr : ∀ Z : irreducibleComponents X,
       GeometricallyReduced ((Scheme.IdealSheafData.vanishingIdeal
-        ⟨Z.1, isClosed_of_mem_irreducibleComponents _ Z.2⟩).subschemeι ≫ f)) :
+        ⟨Z.val, isClosed_of_mem_irreducibleComponents _ Z.property⟩).subschemeι ≫ f)) :
     GeometricallyReduced f :=
   geometricallyReduced_of_dense_iUnion_range f _
     (dense_iUnion_range_of_range_eq _ fun Z => by
@@ -175,7 +175,7 @@ variable (S : RegularModelSituation.{u})
 
 /-- The closed immersion of the component attached to `Z` into the special fibre has image `Z`. -/
 theorem range_specialFiberComponentι (Z : irreducibleComponents S.specialFiber) :
-    Set.range (S.specialFiberComponentι Z) = Z.1 := by
+    Set.range (S.specialFiberComponentι Z) = Z.val := by
   have h := congrArg (fun φ : (S.specialFiberComponentIdeal Z).subscheme ⟶ S.X => Set.range φ)
     (S.specialFiberComponentι_specialFiberι Z)
   simp only [Scheme.Hom.comp_base, TopCat.hom_comp, ContinuousMap.coe_comp, Set.range_comp,

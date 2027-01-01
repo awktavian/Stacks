@@ -112,7 +112,7 @@ theorem nonempty_flatteningNeighborhood_of_notMem_supp {X S : Scheme.{u}} (f : X
     @AlgebraicGeometry.SheafOfModules.modulePullback_isQuasicoherent _ _
       W.ι.toLRSHom.toShHom F ‹F.IsQuasicoherent›
   have hG : IsFlatOver (W.ι ≫ f).toLRSHom.toShHom G := fun y ↦
-    isFlatOverAt_of_notMem_supp _ _ _ (by rw [Stacks.Modules.supp_pullback]; exact y.2)
+    isFlatOverAt_of_notMem_supp _ _ _ (by rw [Stacks.Modules.supp_pullback]; exact y.property)
   exact ⟨{
     base := S
     source := W.toScheme

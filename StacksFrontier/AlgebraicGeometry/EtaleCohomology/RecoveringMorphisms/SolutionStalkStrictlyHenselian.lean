@@ -160,7 +160,7 @@ end AlgebraicGeometry
 
 namespace Stacks.EtaleCohomology
 
-open AlgebraicGeometry AlgebraicGeometry.RingedTopos
+open AlgebraicGeometry AlgebraicGeometry.RingedSite
 
 attribute [local instance] Stacks.sheafCommRingObj
   Stacks.Sheaves.PolynomialSystem.objCommRing

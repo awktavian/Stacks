@@ -53,27 +53,29 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 attribute [local instance] pointTopology
 
-variable (X : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS X.1)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+variable (X : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS X.obj)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
     (D : ResolutionPropertyDescentSituation B S hS hZ X hqc hqs)
 
 /-- **Stacks 0GV0, the direction towards the resolution property.**  In the situation of
 Stacks 0GUY with `X` Noetherian, if `π_*ℐ` is the quotient of a finite locally free
 `𝒪_X`-module, then `X` has the resolution property. -/
 theorem hasResolutionProperty_of_exists_epi_modulePushforwardIdeal
-    (hX : IsNoetherian B S hS hZ X.1)
-    (h : ∃ (E : Modules.{u, u} B S hS X.1 X.2) (_ : SheafOfModules.IsFiniteLocallyFreeOnSite E)
+    (hX : IsNoetherian B S hS hZ X.obj)
+    (h : ∃ (E : Modules.{u, u} B S hS X.obj X.property)
+        (_ : SheafOfModules.IsFiniteLocallyFreeOnSite E)
       (p : E ⟶ modulePushforwardIdeal B S hS hZ X hqc hqs D), Epi p) :
-    HasResolutionProperty.{u, u} B S hS X.1 X.2 := by
+    HasResolutionProperty.{u, u} B S hS X.obj X.property := by
   have hpow := exists_isFiniteLocallyFreeOnSite_epi_idealSheafPowPushforward_of_one B S hS
     (D.piHom B S hS hZ X hqc hqs) D.isFinite_π.isAffineHom D.I D.isFiniteTypeQuasicoherent_I.1 h
-  refine (hasResolutionProperty_iff B S hS X.1 X.2).2 fun M _ => ?_
-  have : Fact (HasEtaleLocalProperty B S hS X.1
+  refine (hasResolutionProperty_iff B S hS X.obj X.property).2 fun M _ => ?_
+  have : Fact (HasEtaleLocalProperty B S hS X.obj
       (fun T : Scheme.{u} => IsLocallyNoetherian T)) := ⟨hX.2.2⟩
-  have hM : IsCoherent B S hS X.1 X.2 M.obj :=
-    (isCoherent_iff_isCoherentOnSite B S hS X.1 X.2 M.obj).2
-      (isCoherentOnSite_of_isCartesian_of_isLocallyNoetherian B S hS X.1 X.2 M.obj
-        (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.1 X.2 M.obj M.property)
+  have hM : IsCoherent B S hS X.obj X.property M.obj :=
+    (isCoherent_iff_isCoherentOnSite B S hS X.obj X.property M.obj).2
+      (isCoherentOnSite_of_isCartesian_of_isLocallyNoetherian B S hS X.obj X.property M.obj
+        (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.obj X.property M.obj
+            M.property)
         (Stacks.SheafOfModules.presheaf_isFiniteType_of_isFiniteTypeOnSite M.obj ‹_›))
   obtain ⟨r, n, hn, hB, σ, hσ⟩ :=
     exists_epi_biproduct_idealSheafPowPushforward_of_le B S hS hZ X hqc hqs D hX M.obj hM 1
@@ -88,9 +90,10 @@ finite `π : Y ⟶ X`, and `ℐ ⊆ 𝒪_Y` a finite type quasi-coherent sheaf o
 if `π_*ℐ` is the quotient of a finite locally free `𝒪_X`-module. -/
 @[stacks 0GV0 "the whole statement, both directions"]
 theorem hasResolutionProperty_iff_exists_epi_modulePushforwardIdeal
-    (hX : IsNoetherian B S hS hZ X.1) :
-    HasResolutionProperty.{u, u} B S hS X.1 X.2 ↔
-      ∃ (E : Modules.{u, u} B S hS X.1 X.2) (_ : SheafOfModules.IsFiniteLocallyFreeOnSite E)
+    (hX : IsNoetherian B S hS hZ X.obj) :
+    HasResolutionProperty.{u, u} B S hS X.obj X.property ↔
+      ∃ (E : Modules.{u, u} B S hS X.obj
+          X.property) (_ : SheafOfModules.IsFiniteLocallyFreeOnSite E)
         (p : E ⟶ modulePushforwardIdeal B S hS hZ X hqc hqs D), Epi p :=
   ⟨exists_isFiniteLocallyFreeOnSite_epi_modulePushforwardIdeal B S hS hZ X hqc hqs D hX,
     hasResolutionProperty_of_exists_epi_modulePushforwardIdeal B S hS hZ X hqc hqs D hX⟩

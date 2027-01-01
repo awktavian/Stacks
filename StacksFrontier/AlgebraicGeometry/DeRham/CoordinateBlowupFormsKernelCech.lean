@@ -63,7 +63,7 @@ theorem injective_lamOf_tupleOpen (hn : 0 < n) {p : ℕ} (x : Fin (p + 1) → Fi
 /-- The functions over an intersection of charts, read as Laurent polynomials, are exactly the
 chart Laurent polynomials. -/
 theorem isChartLaurent_lamOf_tupleOpen (hn : 0 < n) {p : ℕ} (x : Fin (p + 1) → Fin n)
-    (z : Γ(coordinateBlowup R m n, (tupleOpen R m n x).1)) :
+    (z : Γ(coordinateBlowup R m n, (tupleOpen R m n x).val)) :
     IsChartLaurent (Set.range (ULift.up.{u} ∘ x))
       (lamOf R m n hn (punctured_le_tupleOpen R m n hn x) z) := by
   have hf := ((toFracOf_basicOpen_tupleRatio R m n hn x).2 _).1 ⟨z, rfl⟩
@@ -77,7 +77,7 @@ theorem isChartLaurent_lamOf_tupleOpen (hn : 0 < n) {p : ℕ} (x : Fin (p + 1) �
 of charts. -/
 theorem exists_lamOf_tupleOpen_eq (hn : 0 < n) {p : ℕ} (x : Fin (p + 1) → Fin n)
     (g : Lau R m n) (hg : IsChartLaurent (Set.range (ULift.up.{u} ∘ x)) g) :
-    ∃ z : Γ(coordinateBlowup R m n, (tupleOpen R m n x).1),
+    ∃ z : Γ(coordinateBlowup R m n, (tupleOpen R m n x).val),
       lamOf R m n hn (punctured_le_tupleOpen R m n hn x) z = g := by
   obtain ⟨h, hh1, hh2⟩ := exists_laurent_eq R m n 0 x g.coeff
     (Stacks.CechFinsupp.mem_supported.2 fun v hv ↦ by
@@ -156,7 +156,8 @@ theorem punctLam_punctPhi (r : Γ(coordinateBase R, ⊤)) (s : Fin m ⊕ Fin n) 
 
 include hn in
 /-- The torus `W₀` is an affine open. -/
-theorem isAffineOpen_punctured : IsAffineOpen (punctured R m n) := (puncturedAffine R m n hn).2
+theorem isAffineOpen_punctured : IsAffineOpen (punctured R m n) := (puncturedAffine R m n
+    hn).property
 
 /-- The identification of the `a`-forms over `W₀` with Kähler differentials. -/
 abbrev punctIso (a : ℕ) :=
@@ -389,7 +390,7 @@ end Kernel
 
 /-- A function on `X`, pulled back to an intersection of charts. -/
 abbrev tupleFn {p : ℕ} (x : Fin (p + 1) → Fin n) (z : Γ(coordinateAmbient R m n, ⊤)) :
-    Γ(coordinateBlowup R m n, (tupleOpen R m n x).1) :=
+    Γ(coordinateBlowup R m n, (tupleOpen R m n x).val) :=
   ((coordinateBlowup R m n).presheaf.map
     (homOfLE ((coordinateBlowup R m n).basicOpen_le (tupleRatio R m n x))).op).hom
     ((chartMap R m n (x 0)).hom z)
@@ -410,7 +411,7 @@ theorem tupleGen_eq {p : ℕ} (x : Fin (p + 1) → Fin n) :
 
 /-- A function over an intersection of charts whose Laurent polynomial is a unit is regular. -/
 theorem isRegular_of_isUnit_lamOf {p : ℕ} (x : Fin (p + 1) → Fin n)
-    (z : Γ(coordinateBlowup R m n, (tupleOpen R m n x).1))
+    (z : Γ(coordinateBlowup R m n, (tupleOpen R m n x).val))
     (hz : IsUnit (lamOf R m n hn (punctured_le_tupleOpen R m n hn x) z)) : IsRegular z := by
   have hinj := injective_lamOf_tupleOpen R m n hn x
   refine ⟨fun a b h ↦ hinj ?_, fun a b h ↦ hinj ?_⟩
@@ -426,7 +427,7 @@ theorem res_punctured_forms_injective {p : ℕ} (x : Fin (p + 1) → Fin n) (a :
     Function.Injective ((Scheme.Hom.relativeDifferentialForms (coordinateBlowupToBase R m n)
       (a : ℤ)).presheaf.map (homOfLE (punctured_le_tupleOpen R m n hn x)).op) := by
   have := Scheme.Hom.isQuasicoherent_relativeDifferentialForms (coordinateBlowupToBase R m n) a
-  set U := (tupleOpen R m n x).1
+  set U := (tupleOpen R m n x).val
   set gU := tupleFn R m n x (coordProd R m n)
   refine (injective_iff_map_eq_zero _).2 fun s hs ↦ ?_
   have hle : U ⊓ (coordinateBlowup R m n).basicOpen gU ≤ punctured R m n := by
@@ -442,7 +443,7 @@ theorem res_punctured_forms_injective {p : ℕ} (x : Fin (p + 1) → Fin n) (a :
       homOfLE hle ≫ homOfLE (punctured_le_tupleOpen R m n hn x) from rfl, op_comp,
       Functor.map_comp, ConcreteCategory.comp_apply, hs, map_zero]
   obtain ⟨k, hk⟩ := Scheme.Modules.exists_pow_smul_res_eq_zero_of_isCompact _ gU U
-    (tupleOpen R m n x).2.isCompact le_rfl s hz
+    (tupleOpen R m n x).property.isCompact le_rfl s hz
   have hid : (coordinateBlowup R m n).presheaf.map (homOfLE (le_refl U)).op gU = gU := by simp
   rw [hid] at hk
   have hreg : IsRegular (gU ^ k) := (isRegular_of_isUnit_lamOf R m n hn x gU (by
@@ -458,15 +459,16 @@ section Tuple
 variable {p : ℕ} (x : Fin (p + 1) → Fin n)
 
 /-- An intersection of charts is an affine open. -/
-theorem isAffineOpen_tupleOpen : IsAffineOpen (tupleOpen R m n x).1 := (tupleOpen R m n x).2
+theorem isAffineOpen_tupleOpen : IsAffineOpen (tupleOpen R m n x).val := (tupleOpen R m n
+    x).property
 
 /-- Reading functions over an intersection of charts as Laurent polynomials. -/
-abbrev tupleLam : Γ(coordinateBlowup R m n, (tupleOpen R m n x).1) →+* Lau R m n :=
+abbrev tupleLam : Γ(coordinateBlowup R m n, (tupleOpen R m n x).val) →+* Lau R m n :=
   lamOf R m n hn (punctured_le_tupleOpen R m n hn x)
 
 /-- The structure ring map of the forms over an intersection of charts. -/
-abbrev tuplePhi : Γ(coordinateBase R, ⊤) ⟶ Γ(coordinateBlowup R m n, (tupleOpen R m n x).1) :=
-  (coordinateBlowupToBase R m n).appLE ⊤ (tupleOpen R m n x).1 le_top
+abbrev tuplePhi : Γ(coordinateBase R, ⊤) ⟶ Γ(coordinateBlowup R m n, (tupleOpen R m n x).val) :=
+  (coordinateBlowupToBase R m n).appLE ⊤ (tupleOpen R m n x).val le_top
 
 /-- Each frame operator `frameOp s` vanishes on the Laurent polynomial of a function pulled back
 from the base to an intersection of charts. -/
@@ -481,7 +483,7 @@ abbrev tupleIso (a : ℕ) :=
 
 /-- **Restriction to `W₀`, in frame coordinates.** -/
 theorem punctCoord_res (a : ℕ) (ω : Γ(Scheme.Hom.relativeDifferentialForms
-      (coordinateBlowupToBase R m n) (a : ℤ), (tupleOpen R m n x).1)) :
+      (coordinateBlowupToBase R m n) (a : ℤ), (tupleOpen R m n x).val)) :
     punctCoord R m n hn a ((Scheme.Hom.relativeDifferentialForms (coordinateBlowupToBase R m n)
         (a : ℤ)).presheaf.map (homOfLE (punctured_le_tupleOpen R m n hn x)).op ω) =
       frameCoord R a (formsFrame (tuplePhi R m n x) (tupleLam R m n hn x)
@@ -498,7 +500,7 @@ theorem punctCoord_res (a : ℕ) (ω : Γ(Scheme.Hom.relativeDifferentialForms
 
 /-- **The frame coordinates of a form over an intersection of charts are allowed.** -/
 theorem frameAllowed_punctCoord_res (a : ℕ) (ω : Γ(Scheme.Hom.relativeDifferentialForms
-      (coordinateBlowupToBase R m n) (a : ℤ), (tupleOpen R m n x).1))
+      (coordinateBlowupToBase R m n) (a : ℤ), (tupleOpen R m n x).val))
     (e : FrameIndex m n a)
     (he : e ∈ (punctCoord R m n hn a ((Scheme.Hom.relativeDifferentialForms
       (coordinateBlowupToBase R m n) (a : ℤ)).presheaf.map
@@ -511,21 +513,21 @@ theorem frameAllowed_punctCoord_res (a : ℕ) (ω : Γ(Scheme.Hom.relativeDiffer
 
 /-- The preimage in `E` of an intersection of charts is an affine open. -/
 theorem isAffineOpen_exceptionalTuple :
-    IsAffineOpen ((coordinateExceptionalι R m n) ⁻¹ᵁ (tupleOpen R m n x).1) :=
+    IsAffineOpen ((coordinateExceptionalι R m n) ⁻¹ᵁ (tupleOpen R m n x).val) :=
   (isAffineOpen_tupleOpen R m n x).preimage _
 
 /-- The structure ring map of the forms of `E` over an intersection of charts. -/
 abbrev exceptionalPhi : Γ(coordinateBase R, ⊤) ⟶ Γ(coordinateExceptionalScheme R m n,
-    (coordinateExceptionalι R m n) ⁻¹ᵁ (tupleOpen R m n x).1) :=
+    (coordinateExceptionalι R m n) ⁻¹ᵁ (tupleOpen R m n x).val) :=
   (coordinateExceptionalι R m n ≫ coordinateBlowupToBase R m n).appLE ⊤ _ le_top
 
 /-- Pulling a function back from the base to `E` over an intersection of charts is pulling it
 back to `L` and restricting to `E`. -/
 theorem exceptionalPhi_eq (r : Γ(coordinateBase R, ⊤)) :
     exceptionalPhi R m n x r =
-      ((coordinateExceptionalι R m n).app (tupleOpen R m n x).1).hom (tuplePhi R m n x r) := by
-  have h : (tuplePhi R m n x) ≫ (coordinateExceptionalι R m n).appLE (tupleOpen R m n x).1
-      ((coordinateExceptionalι R m n) ⁻¹ᵁ (tupleOpen R m n x).1) le_rfl =
+      ((coordinateExceptionalι R m n).app (tupleOpen R m n x).val).hom (tuplePhi R m n x r) := by
+  have h : (tuplePhi R m n x) ≫ (coordinateExceptionalι R m n).appLE (tupleOpen R m n x).val
+      ((coordinateExceptionalι R m n) ⁻¹ᵁ (tupleOpen R m n x).val) le_rfl =
       exceptionalPhi R m n x :=
     Scheme.Hom.appLE_comp_appLE _ _ _ _ _ _ _
   rw [Scheme.Hom.app_eq_appLE]
@@ -551,35 +553,35 @@ abbrev exceptionalIso (a : ℕ) :=
 
 /-- The restriction of a form over an intersection of charts to the exceptional divisor. -/
 def toExceptional (a : ℕ) (ω : Γ(Scheme.Hom.relativeDifferentialForms
-      (coordinateBlowupToBase R m n) (a : ℤ), (tupleOpen R m n x).1)) :
+      (coordinateBlowupToBase R m n) (a : ℤ), (tupleOpen R m n x).val)) :
     Γ(Scheme.Hom.relativeDifferentialForms
       (coordinateExceptionalι R m n ≫ coordinateBlowupToBase R m n) (a : ℤ),
-        (coordinateExceptionalι R m n) ⁻¹ᵁ (tupleOpen R m n x).1) :=
+        (coordinateExceptionalι R m n) ⁻¹ᵁ (tupleOpen R m n x).val) :=
   (Scheme.Hom.formsDirectImageComparison (coordinateExceptionalι R m n)
-    (coordinateBlowupToBase R m n) (a : ℤ)).app (tupleOpen R m n x).1 ω
+    (coordinateBlowupToBase R m n) (a : ℤ)).app (tupleOpen R m n x).val ω
 
 /-- Restriction of forms to `E` is additive. -/
 theorem toExceptional_add (a : ℕ) (ω ω' : Γ(Scheme.Hom.relativeDifferentialForms
-      (coordinateBlowupToBase R m n) (a : ℤ), (tupleOpen R m n x).1)) :
+      (coordinateBlowupToBase R m n) (a : ℤ), (tupleOpen R m n x).val)) :
     toExceptional R m n x a (ω + ω') = toExceptional R m n x a ω + toExceptional R m n x a ω' :=
   map_add _ ω ω'
 
 /-- The restriction to `E` of the generator `c • gen g` is the generator built from the
 restrictions of `c` and of the `g i`. -/
-theorem toExceptional_smul_gen (a : ℕ) (c : Γ(coordinateBlowup R m n, (tupleOpen R m n x).1))
-    (g : Fin a → Γ(coordinateBlowup R m n, (tupleOpen R m n x).1)) :
+theorem toExceptional_smul_gen (a : ℕ) (c : Γ(coordinateBlowup R m n, (tupleOpen R m n x).val))
+    (g : Fin a → Γ(coordinateBlowup R m n, (tupleOpen R m n x).val)) :
     toExceptional R m n x a (c • FormsGenerators.gen _ _ g) =
-      ((coordinateExceptionalι R m n).app (tupleOpen R m n x).1).hom c •
+      ((coordinateExceptionalι R m n).app (tupleOpen R m n x).val).hom c •
         FormsGenerators.gen (coordinateExceptionalι R m n ≫ coordinateBlowupToBase R m n) _
-          fun i => ((coordinateExceptionalι R m n).app (tupleOpen R m n x).1).hom (g i) :=
+          fun i => ((coordinateExceptionalι R m n).app (tupleOpen R m n x).val).hom (g i) :=
   FormsGenerators.formsDirectImageComparison_app_smul_gen
-    (coordinateBlowupToBase R m n) (coordinateExceptionalι R m n) (tupleOpen R m n x).1 c g
+    (coordinateBlowupToBase R m n) (coordinateExceptionalι R m n) (tupleOpen R m n x).val c g
 
 /-- The frame coordinates of the forms of `E` over an intersection of charts. -/
 def exceptionalCoord (a : ℕ) :
     Γ(Scheme.Hom.relativeDifferentialForms
       (coordinateExceptionalι R m n ≫ coordinateBlowupToBase R m n) (a : ℤ),
-        (coordinateExceptionalι R m n) ⁻¹ᵁ (tupleOpen R m n x).1) →+ (FrameIndex m n a →₀ R) where
+        (coordinateExceptionalι R m n) ⁻¹ᵁ (tupleOpen R m n x).val) →+ (FrameIndex m n a →₀ R) where
   toFun ω := frameCoord R a (formsFrame (exceptionalPhi R m n x)
     (exceptionalChartLaurent R m n hn x) (exceptionalLam_exceptionalPhi R m n hn x) a
       ((exceptionalIso R m n x a).hom ω))
@@ -589,7 +591,7 @@ def exceptionalCoord (a : ℕ) :
 /-- The frame coordinates of the forms over an intersection of charts. -/
 def tupleFrameCoord (a : ℕ) :
     Γ(Scheme.Hom.relativeDifferentialForms (coordinateBlowupToBase R m n) (a : ℤ),
-      (tupleOpen R m n x).1) →+ (FrameIndex m n a →₀ R) where
+      (tupleOpen R m n x).val) →+ (FrameIndex m n a →₀ R) where
   toFun ω := frameCoord R a (formsFrame (tuplePhi R m n x) (tupleLam R m n hn x)
         (tupleLam_tuplePhi R m n hn x) a ((tupleIso R m n x a).hom ω))
   map_zero' := by simp
@@ -597,7 +599,7 @@ def tupleFrameCoord (a : ℕ) :
 
 /-- **Restriction of forms to `E`, in frame coordinates, is the weight-zero part.** -/
 theorem exceptionalCoord_toExceptional (a : ℕ) (ω : Γ(Scheme.Hom.relativeDifferentialForms
-      (coordinateBlowupToBase R m n) (a : ℤ), (tupleOpen R m n x).1)) :
+      (coordinateBlowupToBase R m n) (a : ℤ), (tupleOpen R m n x).val)) :
     exceptionalCoord R m n hn x a (toExceptional R m n x a ω) =
       (tupleFrameCoord R m n hn x a ω).filter (fun e => yDegree m n e.2 = 0) := by
   induction ω using FormsGenerators.induction_on_affine (coordinateBlowupToBase R m n)
@@ -610,8 +612,8 @@ theorem exceptionalCoord_toExceptional (a : ℕ) (ω : Γ(Scheme.Hom.relativeDif
       (coordinateExceptionalι R m n ≫ coordinateBlowupToBase R m n)
       (isAffineOpen_exceptionalTuple R m n x) (isAffineOpen_top _) le_top
       (exceptionalChartLaurent R m n hn x) (exceptionalLam_exceptionalPhi R m n hn x)
-      (((coordinateExceptionalι R m n).app (tupleOpen R m n x).1).hom c)
-      (fun i ↦ ((coordinateExceptionalι R m n).app (tupleOpen R m n x).1).hom (g i))
+      (((coordinateExceptionalι R m n).app (tupleOpen R m n x).val).hom c)
+      (fun i ↦ ((coordinateExceptionalι R m n).app (tupleOpen R m n x).val).hom (g i))
     have h3 := FormsGenerators.formsFrame_formsSectionsIso_smul_gen
       (coordinateBlowupToBase R m n) (isAffineOpen_tupleOpen R m n x) (isAffineOpen_top _) le_top
       (tupleLam R m n hn x) (tupleLam_tuplePhi R m n hn x) c g
@@ -620,7 +622,7 @@ theorem exceptionalCoord_toExceptional (a : ℕ) (ω : Γ(Scheme.Hom.relativeDif
       (fun i ↦ nonnegW_laurent_toFracOf_tupleOpen R m n hn x (g i))
     dsimp only [exceptionalCoord, tupleFrameCoord, AddMonoidHom.coe_mk, ZeroHom.coe_mk]
     have h5 : ∀ z, exceptionalChartLaurent R m n hn x
-        (((coordinateExceptionalι R m n).app (tupleOpen R m n x).1).hom z) =
+        (((coordinateExceptionalι R m n).app (tupleOpen R m n x).val).hom z) =
           wt0 R m n (tupleLam R m n hn x z) := fun z ↦ exceptionalChartLaurent_app R m n hn x z
     rw [toExceptional_smul_gen, h2, h3, h4]
     simp only [h5]
@@ -628,7 +630,7 @@ theorem exceptionalCoord_toExceptional (a : ℕ) (ω : Γ(Scheme.Hom.relativeDif
 /-- The frame coordinates over `W₀` of the restriction of a form over an intersection of charts
 are its frame coordinates `tupleFrameCoord`. -/
 theorem punctCoord_res_eq (a : ℕ) (ω : Γ(Scheme.Hom.relativeDifferentialForms
-      (coordinateBlowupToBase R m n) (a : ℤ), (tupleOpen R m n x).1)) :
+      (coordinateBlowupToBase R m n) (a : ℤ), (tupleOpen R m n x).val)) :
     punctCoord R m n hn a ((Scheme.Hom.relativeDifferentialForms (coordinateBlowupToBase R m n)
         (a : ℤ)).presheaf.map (homOfLE (punctured_le_tupleOpen R m n hn x)).op ω) =
       tupleFrameCoord R m n hn x a ω :=
@@ -636,7 +638,7 @@ theorem punctCoord_res_eq (a : ℕ) (ω : Γ(Scheme.Hom.relativeDifferentialForm
 
 /-- The generator `tupleGen` vanishes on `E`. -/
 theorem exceptionalι_app_tupleGen :
-    ((coordinateExceptionalι R m n).app (tupleOpen R m n x).1).hom (tupleGen R m n x) = 0 := by
+    ((coordinateExceptionalι R m n).app (tupleOpen R m n x).val).hom (tupleGen R m n x) = 0 := by
   change tupleGen R m n x ∈ RingHom.ker
     ((coordinateExceptional R m n).subschemeι.app (tupleOpen R m n x)).hom
   rw [(coordinateExceptional R m n).ker_subschemeι_app (tupleOpen R m n x), ideal_tupleOpen]
@@ -648,8 +650,8 @@ theorem tupleLam_tupleGen :
   rw [tupleGen_eq, lamOf_tupleFn, polyLaurent_coord]
 
 /-- **A generator vanishing along `E` restricts to zero on `E`.** -/
-theorem toExceptional_eq_zero (a : ℕ) (c : Γ(coordinateBlowup R m n, (tupleOpen R m n x).1))
-    (g : Fin a → Γ(coordinateBlowup R m n, (tupleOpen R m n x).1))
+theorem toExceptional_eq_zero (a : ℕ) (c : Γ(coordinateBlowup R m n, (tupleOpen R m n x).val))
+    (g : Fin a → Γ(coordinateBlowup R m n, (tupleOpen R m n x).val))
     (h : (∃ c', c = tupleGen R m n x * c') ∨ ∃ i, g i = tupleGen R m n x) :
     toExceptional R m n x a (c • FormsGenerators.gen _ _ g) = 0 := by
   rw [toExceptional_smul_gen]
@@ -658,7 +660,7 @@ theorem toExceptional_eq_zero (a : ℕ) (c : Γ(coordinateBlowup R m n, (tupleOp
   · have hgen := FormsGenerators.gen_eq_zero
       (coordinateExceptionalι R m n ≫ coordinateBlowupToBase R m n)
       (isAffineOpen_exceptionalTuple R m n x) (isAffineOpen_top _) le_top
-      (fun i => ((coordinateExceptionalι R m n).app (tupleOpen R m n x).1).hom (g i)) i
+      (fun i => ((coordinateExceptionalι R m n).app (tupleOpen R m n x).val).hom (g i)) i
       (by rw [hi]; exact exceptionalι_app_tupleGen R m n x)
     rw [hgen, smul_zero]
 
@@ -740,7 +742,7 @@ variable {p : ℕ} (x : Fin (p + 1) → Fin n)
 
 /-- Restriction of sections of `K` to `W₀`. -/
 def kerRes :
-    Γ(formsKer R m n a, (tupleOpen R m n x).1) →+ Γ(formsKer R m n a, punctured R m n) where
+    Γ(formsKer R m n a, (tupleOpen R m n x).val) →+ Γ(formsKer R m n a, punctured R m n) where
   toFun s := (formsKer R m n a).presheaf.map (homOfLE (punctured_le_tupleOpen R m n hn x)).op s
   map_zero' := map_zero _
   map_add' := map_add _
@@ -751,24 +753,24 @@ theorem kerVal_apply (t : Γ(formsKer R m n a, punctured R m n)) :
   rfl
 
 /-- The inclusion `K ⟶ Ω^a_{L/S}` commutes with restriction to `W₀`. -/
-theorem formsKerι_res (s : Γ(formsKer R m n a, (tupleOpen R m n x).1)) :
+theorem formsKerι_res (s : Γ(formsKer R m n a, (tupleOpen R m n x).val)) :
     (formsKerι R m n a).app (punctured R m n) (kerRes R m n hn a x s) =
       (Scheme.Hom.relativeDifferentialForms (coordinateBlowupToBase R m n) (a : ℤ)).presheaf.map
         (homOfLE (punctured_le_tupleOpen R m n hn x)).op
-          ((formsKerι R m n a).app (tupleOpen R m n x).1 s) := by
+          ((formsKerι R m n a).app (tupleOpen R m n x).val s) := by
   have h := ConcreteCategory.congr_hom ((formsKerι R m n a).mapPresheaf.naturality
     (homOfLE (punctured_le_tupleOpen R m n hn x)).op) s
   rwa [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply] at h
 
 /-- The frame coordinates over `W₀` of the restriction of a section of `K` over an intersection
 of charts are the frame coordinates `tupleFrameCoord` of its underlying form. -/
-theorem kerVal_kerRes (s : Γ(formsKer R m n a, (tupleOpen R m n x).1)) :
+theorem kerVal_kerRes (s : Γ(formsKer R m n a, (tupleOpen R m n x).val)) :
     kerVal R m n hn a (kerRes R m n hn a x s) =
-      tupleFrameCoord R m n hn x a ((formsKerι R m n a).app (tupleOpen R m n x).1 s) := by
+      tupleFrameCoord R m n hn x a ((formsKerι R m n a).app (tupleOpen R m n x).val s) := by
   rw [kerVal_apply, formsKerι_res, punctCoord_res_eq]
 
 /-- **The frame coordinates of a section of `K` over an intersection of charts are supported.** -/
-theorem kerVal_kerRes_mem (s : Γ(formsKer R m n a, (tupleOpen R m n x).1)) :
+theorem kerVal_kerRes_mem (s : Γ(formsKer R m n a, (tupleOpen R m n x).val)) :
     kerVal R m n hn a (kerRes R m n hn a x s) ∈
       Stacks.CechFinsupp.supported (kerOk m n a) frameNeed (Set.range (ULift.up.{u} ∘ x)) := by
   rw [Stacks.CechFinsupp.mem_supported]
@@ -776,20 +778,21 @@ theorem kerVal_kerRes_mem (s : Γ(formsKer R m n a, (tupleOpen R m n x).1)) :
   have he' : e ∈ (punctCoord R m n hn a ((Scheme.Hom.relativeDifferentialForms
       (coordinateBlowupToBase R m n) (a : ℤ)).presheaf.map
         (homOfLE (punctured_le_tupleOpen R m n hn x)).op
-          ((formsKerι R m n a).app (tupleOpen R m n x).1 s))).support := by
+          ((formsKerι R m n a).app (tupleOpen R m n x).val s))).support := by
     rwa [punctCoord_res_eq, ← kerVal_kerRes]
   have hall := frameAllowed_punctCoord_res R m n hn x a
-    ((formsKerι R m n a).app (tupleOpen R m n x).1 s) e he'
+    ((formsKerι R m n a).app (tupleOpen R m n x).val s) e he'
   refine ⟨⟨hall.1, ?_⟩, hall.2.2⟩
   by_contra hdeg
   have h0 : yDegree m n e.2 = 0 := by have := hall.2.1; omega
-  have hzero : toExceptional R m n x a ((formsKerι R m n a).app (tupleOpen R m n x).1 s) = 0 :=
+  have hzero : toExceptional R m n x a ((formsKerι R m n a).app (tupleOpen R m n x).val s) = 0 :=
     formsKerι_app_eq_zero R m n a _ s
-  have h1 : (tupleFrameCoord R m n hn x a ((formsKerι R m n a).app (tupleOpen R m n x).1 s)).filter
-      (fun e ↦ yDegree m n e.2 = 0) = 0 := by
+  have h1 :
+      (tupleFrameCoord R m n hn x a ((formsKerι R m n a).app (tupleOpen R m n x).val s)).filter
+        (fun e ↦ yDegree m n e.2 = 0) = 0 := by
     rw [← exceptionalCoord_toExceptional, hzero, map_zero]
   have h2 :
-      tupleFrameCoord R m n hn x a ((formsKerι R m n a).app (tupleOpen R m n x).1 s) e = 0 := by
+      tupleFrameCoord R m n hn x a ((formsKerι R m n a).app (tupleOpen R m n x).val s) e = 0 := by
     rw [← Finsupp.filter_apply_pos (fun e : FrameIndex m n a ↦ yDegree m n e.2 = 0) _ h0, h1,
       Finsupp.zero_apply]
   rw [kerVal_kerRes, Finsupp.mem_support_iff] at he
@@ -799,7 +802,7 @@ theorem kerVal_kerRes_mem (s : Γ(formsKer R m n a, (tupleOpen R m n x).1)) :
 theorem exists_kerVal_kerRes_eq (gf : FrameIndex m n a →₀ R)
     (hg : gf ∈ Stacks.CechFinsupp.supported (kerOk m n a) frameNeed
       (Set.range (ULift.up.{u} ∘ x))) :
-    ∃ s : Γ(formsKer R m n a, (tupleOpen R m n x).1),
+    ∃ s : Γ(formsKer R m n a, (tupleOpen R m n x).val),
       kerVal R m n hn a (kerRes R m n hn a x s) = gf := by
   classical
   set G := ((kerVal R m n hn a).comp (kerRes R m n hn a x)).range
@@ -821,11 +824,11 @@ theorem exists_kerVal_kerRes_eq (gf : FrameIndex m n a →₀ R)
     · exact Or.inr ⟨i, hinj (by rw [hgz, hi, tupleLam_tupleGen])⟩
   obtain ⟨s0, hs0⟩ := Stacks.Algebraization.exists_kernel_section
     (Scheme.Hom.formsDirectImageComparison
-      (coordinateExceptionalι R m n) (coordinateBlowupToBase R m n) (a : ℤ)) (tupleOpen R m n x).1
+      (coordinateExceptionalι R m n) (coordinateBlowupToBase R m n) (a : ℤ)) (tupleOpen R m n x).val
     (cz • FormsGenerators.gen (coordinateBlowupToBase R m n) _ gz)
     (toExceptional_eq_zero R m n x a cz gz hvan')
-  let s : Γ(formsKer R m n a, (tupleOpen R m n x).1) := s0
-  have hs : (formsKerι R m n a).app (tupleOpen R m n x).1 s =
+  let s : Γ(formsKer R m n a, (tupleOpen R m n x).val) := s0
+  have hs : (formsKerι R m n a).app (tupleOpen R m n x).val s =
       cz • FormsGenerators.gen (coordinateBlowupToBase R m n) _ gz := hs0
   refine ⟨s, ?_⟩
   change kerVal R m n hn a (kerRes R m n hn a x s) = _

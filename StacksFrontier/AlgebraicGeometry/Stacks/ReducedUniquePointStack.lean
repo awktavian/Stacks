@@ -306,21 +306,21 @@ theorem hasFlatFieldSpectrumCover_of_isReducedWithUniquePoint
   have x : X := pointsHomeomorphScheme B S hS U zU
   set η : genericPoints X := genericPoints.ofComponent
     ⟨irreducibleComponent x, irreducibleComponent_mem_irreducibleComponents x⟩ with hη
-  have hηfield : IsField (X.presheaf.stalk η.1) :=
-    isField_stalk_of_closure_mem_irreducibleComponents X η.1 η.2
-  let : Field (X.presheaf.stalk η.1) := hηfield.toField
-  have hjflat₀ : Flat (X.fromSpecStalk η.1) := flat_fromSpecStalk_of_isField η.1 hηfield
-  have hcontains : B.Contains (Spec (CommRingCat.of (X.presheaf.stalk η.1))) :=
-    BigFppfSite.contains_of_mono B (X.fromSpecStalk η.1) U.left.2
+  have hηfield : IsField (X.presheaf.stalk η.val) :=
+    isField_stalk_of_closure_mem_irreducibleComponents X η.val η.property
+  let : Field (X.presheaf.stalk η.val) := hηfield.toField
+  have hjflat₀ : Flat (X.fromSpecStalk η.val) := flat_fromSpecStalk_of_isField η.val hηfield
+  have hcontains : B.Contains (Spec (CommRingCat.of (X.presheaf.stalk η.val))) :=
+    BigFppfSite.contains_of_mono B (X.fromSpecStalk η.val) U.left.property
   obtain ⟨Z, j, e, hje⟩ :=
-    Space.exists_siteObject_toScheme_map_eq B S hS hcontains (X.fromSpecStalk η.1)
+    Space.exists_siteObject_toScheme_map_eq B S hS hcontains (X.fromSpecStalk η.val)
   have hjflat : Flat ((BigFppfOver.toScheme B S hS).map j) := by
     rw [hje]
     infer_instance
-  refine ⟨{ carrier := X.presheaf.stalk η.1, base := Z, isSpec := e },
+  refine ⟨{ carrier := X.presheaf.stalk η.val, base := Z, isSpec := e },
     Bicategory.InducedBicategory.mkHom (schemeFibredCategoryMap B S hS j) ≫ a, ?_, ?_⟩
   · obtain ⟨p⟩ := nonempty_points_fieldSpectrumStack.{u, w} B S hS
-      { carrier := X.presheaf.stalk η.1, base := Z, isSpec := e }
+      { carrier := X.presheaf.stalk η.val, base := Z, isSpec := e }
     exact fun _ => ⟨p, Subsingleton.elim _ _⟩
   · exact AlgebraicStacks.isFlat_comp B S hS _ a
       (isFlat_schemeFibredCategoryMap.{u, w} B S hS j hjflat)
@@ -361,7 +361,7 @@ theorem exists_mono_locallyOfFiniteType_specField {X : Scheme.{u}} (x : X) :
   set R := X.affineOpenCover.X (X.affineOpenCover.idx x) with hR
   set ι := X.affineOpenCover.f (X.affineOpenCover.idx x) with hι
   obtain ⟨y, -⟩ := X.affineOpenCover.covers x
-  obtain ⟨p, hp, -⟩ := Ideal.exists_le_maximal y.asIdeal y.2.ne_top
+  obtain ⟨p, hp, -⟩ := Ideal.exists_le_maximal y.asIdeal y.isPrime.ne_top
   obtain ⟨w, hw⟩ : ∃ w : Spec R, IsClosed {w} :=
     ⟨⟨p, hp.isPrime⟩, (PrimeSpectrum.isClosed_singleton_iff_isMaximal _).2 hp⟩
   have : _root_.AlgebraicGeometry.IsClosedImmersion
@@ -403,7 +403,7 @@ theorem hasLocallyOfFiniteTypeFlatFieldSpectrumCover_of_hasFlatFieldSpectrumCove
   have : Mono m := hmono
   have : LocallyOfFiniteType m := hlft
   have hcontains : B.Contains (Spec (CommRingCat.of k)) :=
-    BigFppfSite.contains_of_mono B m U.left.2
+    BigFppfSite.contains_of_mono B m U.left.property
   obtain ⟨Z, j, e, hje⟩ := Space.exists_siteObject_toScheme_map_eq B S hS hcontains m
   have hjlft : LocallyOfFiniteType ((BigFppfOver.toScheme B S hS).map j) := by
     rw [hje]

@@ -119,8 +119,8 @@ theorem isIso_unitToPushforwardObjUnit_of_isReduced_quotient [QuasiCompact f] [Q
       IsReduced (Γ(X, U) ⧸ Ideal.span {X.presheaf.map (homOfLE le_top).op s})) :
     IsIso (SheafOfModules.unitToPushforwardObjUnit f.toRingCatSheafHom) := by
   refine Scheme.Modules.isIso_of_isIso_app_affineOpens _ fun U => ?_
-  set sU : Γ(X, U.1) := X.presheaf.map (homOfLE le_top).op s with hsU
-  set φ : Γ(X, U.1) →+* Γ(W, f ⁻¹ᵁ U.1) := (f.app U.1).hom with hφ
+  set sU : Γ(X, U.val) := X.presheaf.map (homOfLE le_top).op s with hsU
+  set φ : Γ(X, U.val) →+* Γ(W, f ⁻¹ᵁ U.val) := (f.app U.val).hom with hφ
   have hφs : φ sU = W.presheaf.map (homOfLE le_top).op (f.appTop s) := by
     simp only [hφ, hsU, Scheme.Hom.appTop]
     rw [← CommRingCat.comp_apply, f.naturality]
@@ -132,13 +132,13 @@ theorem isIso_unitToPushforwardObjUnit_of_isReduced_quotient [QuasiCompact f] [Q
     rw [hsU, Scheme.basicOpen_res]
     exact inf_le_right
   -- localization on both sides
-  have hloc₁ : IsLocalization.Away sU Γ(X, X.basicOpen sU) := U.2.isLocalization_basicOpen sU
-  have hcpt : IsCompact (f ⁻¹ᵁ U.1 : Set W) :=
-    QuasiCompact.isCompact_preimage (f := f) _ U.1.isOpen U.2.isCompact
-  have : IsAffine U.1 := U.2
-  have : QuasiSeparatedSpace (f ⁻¹ᵁ U.1) := quasiSeparatedSpace_of_quasiSeparated (f ∣_ U.1)
-  have hqs : IsQuasiSeparated (f ⁻¹ᵁ U.1 : Set W) :=
-    (isQuasiSeparated_iff_quasiSeparatedSpace _ (f ⁻¹ᵁ U.1).isOpen).mpr (by exact this)
+  have hloc₁ : IsLocalization.Away sU Γ(X, X.basicOpen sU) := U.property.isLocalization_basicOpen sU
+  have hcpt : IsCompact (f ⁻¹ᵁ U.val : Set W) :=
+    QuasiCompact.isCompact_preimage (f := f) _ U.val.isOpen U.property.isCompact
+  have : IsAffine U.val := U.property
+  have : QuasiSeparatedSpace (f ⁻¹ᵁ U.val) := quasiSeparatedSpace_of_quasiSeparated (f ∣_ U.val)
+  have hqs : IsQuasiSeparated (f ⁻¹ᵁ U.val : Set W) :=
+    (isQuasiSeparated_iff_quasiSeparatedSpace _ (f ⁻¹ᵁ U.val).isOpen).mpr (by exact this)
   have hloc₂ : IsLocalization.Away (φ sU) Γ(W, W.basicOpen (φ sU)) :=
     isLocalization_basicOpen_of_qcqs hcpt hqs (φ sU)
   have hpre : f ⁻¹ᵁ X.basicOpen sU = W.basicOpen (φ sU) := Scheme.preimage_basicOpen f sU
@@ -148,21 +148,21 @@ theorem isIso_unitToPushforwardObjUnit_of_isReduced_quotient [QuasiCompact f] [Q
     have := hiso' _ hle
     exact ConcreteCategory.bijective_of_isIso (f.app (X.basicOpen sU) ≫
       W.presheaf.map (eqToHom hpre.symm).op)
-  have hcomm : ∀ a, φ' (algebraMap Γ(X, U.1) Γ(X, X.basicOpen sU) a) =
-      algebraMap Γ(W, f ⁻¹ᵁ U.1) Γ(W, W.basicOpen (φ sU)) (φ a) := by
+  have hcomm : ∀ a, φ' (algebraMap Γ(X, U.val) Γ(X, X.basicOpen sU) a) =
+      algebraMap Γ(W, f ⁻¹ᵁ U.val) Γ(W, W.basicOpen (φ sU)) (φ a) := by
     intro a
     have key : X.presheaf.map (homOfLE (X.basicOpen_le sU)).op ≫ f.app (X.basicOpen sU) ≫
         W.presheaf.map (eqToHom hpre.symm).op =
-        f.app U.1 ≫ W.presheaf.map (homOfLE (W.basicOpen_le (φ sU))).op := by
+        f.app U.val ≫ W.presheaf.map (homOfLE (W.basicOpen_le (φ sU))).op := by
       rw [f.naturality_assoc, ← Functor.map_comp]
       rfl
     exact congrArg (fun g => g.hom a) key
-  have hs : ∀ a : Γ(X, U.1), sU * a = 0 → a = 0 := hX U.1
-  have hφs : ∀ b : Γ(W, f ⁻¹ᵁ U.1), φ sU * b = 0 → b = 0 := by
+  have hs : ∀ a : Γ(X, U.val), sU * a = 0 → a = 0 := hX U.val
+  have hφs : ∀ b : Γ(W, f ⁻¹ᵁ U.val), φ sU * b = 0 → b = 0 := by
     intro b hb
     rw [hφs] at hb
     exact hW _ b hb
-  have hdet : ∀ (a : Γ(X, U.1)) (b : Γ(W, f ⁻¹ᵁ U.1)), φ a = φ sU * b → ∃ a', a = sU * a' := by
+  have hdet : ∀ (a : Γ(X, U.val)) (b : Γ(W, f ⁻¹ᵁ U.val)), φ a = φ sU * b → ∃ a', a = sU * a' := by
     intro a b hab
     refine mem_span_singleton_of_mem_radical (hred U) ?_
     have hbo : X.basicOpen a ≤ X.basicOpen sU := by
@@ -174,17 +174,17 @@ theorem isIso_unitToPushforwardObjUnit_of_isReduced_quotient [QuasiCompact f] [Q
       rw [hab, Scheme.basicOpen_mul] at hw
       have hw' : w ∈ f ⁻¹ᵁ X.basicOpen sU := by rw [hpre]; exact hw.1
       exact hw'
-    have h := U.2.fromSpec_preimage_basicOpen a
-    have h' := U.2.fromSpec_preimage_basicOpen sU
+    have h := U.property.fromSpec_preimage_basicOpen a
+    have h' := U.property.fromSpec_preimage_basicOpen sU
     have : PrimeSpectrum.basicOpen a ≤ PrimeSpectrum.basicOpen sU := by
       rw [← h, ← h']
       exact Scheme.Hom.preimage_mono _ hbo
     exact (PrimeSpectrum.basicOpen_le_basicOpen_iff a sU).mp this
   have hbij := bijective_of_bijective_localization_away (A' := Γ(X, X.basicOpen sU))
     (B' := Γ(W, W.basicOpen (φ sU))) φ sU φ' hφ' hcomm hs hφs hdet
-  have : IsIso (f.app U.1) := (ConcreteCategory.isIso_iff_bijective _).mpr hbij
+  have : IsIso (f.app U.val) := (ConcreteCategory.isIso_iff_bijective _).mpr hbij
   have h3 : IsIso ((forget₂ RingCat AddCommGrpCat).map
-      ((forget₂ CommRingCat RingCat).map (f.app U.1))) := inferInstance
+      ((forget₂ CommRingCat RingCat).map (f.app U.val))) := inferInstance
   exact h3
 
 end Geometry

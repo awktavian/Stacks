@@ -78,7 +78,7 @@ fppf site of `S` at `U`, of `CategoryTheory.PresheafOfCategories.sliceToElements
 1-morphism of categories of elements induced by `ξ`. -/
 def pointOfSchemePoint (U : BigFppfOver B S hS) {G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (ξ : yoneda.obj U ⟶ G) :
-    BigFppfOver B U.left.1 U.left.2 ⥤ (presheafOfCategories (G ⋙ typeToCat)).obj :=
+    BigFppfOver B U.left.obj U.left.property ⥤ (presheafOfCategories (G ⋙ typeToCat)).obj :=
   Over.iteratedSliceBackward U ⋙ sliceToElements U ⋙ elementsMap ξ
 
 /-- `AlgebraicGeometry.Stack.pointOfSchemePoint` is a scheme-valued point: it lies over
@@ -94,7 +94,7 @@ theorem pointOfSchemePoint_comp_eq (U : BigFppfOver B S hS)
 the point attached to a section, and it holds by construction. -/
 theorem sectionOfBasedFunctor_pointOfSchemePoint (U : BigFppfOver B S hS)
     {G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (ξ : yoneda.obj U ⟶ G)
-    (τ : BigFppfOver B U.left.1 U.left.2) :
+    (τ : BigFppfOver B U.left.obj U.left.property) :
     ξ.app (op ((Over.map U.hom).obj τ)) (overMapTautHom U.hom τ) =
       sectionOfBasedFunctor (pointOfSchemePoint B S hS U ξ)
         (pointOfSchemePoint_comp_eq B S hS U ξ) τ :=
@@ -116,29 +116,29 @@ theorem prop_pullback_iff_prop_representative
     {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (a : F ⟶ G)
     (ha : Space.IsRepresentableByAlgebraicSpaces B S hS a)
     (U : BigFppfOver B S hS)
-    (y : BigFppfOver B U.left.1 U.left.2 ⥤ (presheafOfCategories (G ⋙ typeToCat)).obj)
+    (y : BigFppfOver B U.left.obj U.left.property ⥤ (presheafOfCategories (G ⋙ typeToCat)).obj)
     (hy : y ⋙ discreteProjection G = Over.map U.hom)
-    (H : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-    (hH : IsAlgebraicSpace B U.left.1 U.left.2 H)
+    (H : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+    (hH : IsAlgebraicSpace B U.left.obj U.left.property H)
     (eH : StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map U.hom) (discreteProjection F) (discreteProjection G) y
         (elementsMap a)) (discreteProjection H))
     (ξ : yoneda.obj (Over.mk U.hom) ⟶ G)
-    (hξ : ∀ τ : BigFppfOver B U.left.1 U.left.2,
+    (hξ : ∀ τ : BigFppfOver B U.left.obj U.left.property,
       ξ.app (op ((Over.map U.hom).obj τ)) (overMapTautHom U.hom τ) =
         sectionOfBasedFunctor y hy τ) :
     P (ObjectProperty.homMk (pullback.fst ξ a) :
         (⟨pullback ξ a, ha (Over.mk U.hom) ξ⟩ : AlgebraicSpaces B S hS) ⟶
           ⟨yoneda.obj (Over.mk U.hom), isAlgebraicSpace_yoneda B S hS (Over.mk U.hom)⟩) ↔
       P (algebraicSpaceMap B S hS U
-        ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨H, hH⟩)) := by
+        ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨H, hH⟩)) := by
   obtain ⟨eW⟩ := nonempty_equivalenceOver_twoFibreProductPresheaf U.hom (elementsMap a)
     (elementsMap_comp_eq a) y hy
   have iso : H ≅ twoFibreProductPresheaf y hy (elementsMap a) (elementsMap_comp_eq a) :=
     isoOfEquivalenceOver eH eW
-  have hW : IsAlgebraicSpace B U.left.1 U.left.2
+  have hW : IsAlgebraicSpace B U.left.obj U.left.property
       (twoFibreProductPresheaf y hy (elementsMap a) (elementsMap_comp_eq a)) :=
-    Space.isAlgebraicSpace_of_iso B U.left.1 U.left.2 iso hH
+    Space.isAlgebraicSpace_of_iso B U.left.obj U.left.property iso hH
   obtain ⟨c, hc⟩ := exists_isPullback_relocalize_twoFibreProductPresheaf U.hom (elementsMap a)
     (elementsMap_comp_eq a) y hy ξ hξ
   rw [natTransOfBasedFunctor_elementsMap a] at hc

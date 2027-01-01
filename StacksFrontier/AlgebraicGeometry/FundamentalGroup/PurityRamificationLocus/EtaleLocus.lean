@@ -170,12 +170,12 @@ theorem exists_isAffineOpen_etaleAt_outside_closure {X Y : Scheme.{u}} [IsLocall
   have _ : NoetherianSpace (W : Set X) := noetherianSpace_of_isAffineOpen W hW
   have _ : QuasiSober (W : Set X) := (inferInstance : QuasiSober W.toScheme)
   obtain ⟨V, hV, hxV, hVU⟩ := exists_isOpen_subset_union_closure_singleton
-    {z : W | EtaleAt f z} ((isOpen_setOf_etaleAt f).preimage continuous_subtype_val)
-    ⟨x, hxW⟩ (fun z hz hne ↦ h z (hz.map continuous_subtype_val)
+    {z : W | EtaleAt f z} ((isOpen_setOf_etaleAt f).preimage continuous_subtypeVal)
+    ⟨x, hxW⟩ (fun z hz hne ↦ h z (hz.map continuous_subtypeVal)
       (fun heq ↦ hne (Subtype.ext heq)))
   obtain ⟨U, hU, hxU, hUV⟩ := X.isBasis_affineOpens.exists_subset_of_mem_open
     (show x ∈ Subtype.val '' V from ⟨⟨x, hxW⟩, hxV, rfl⟩)
-    (W.2.isOpenMap_subtype_val V hV)
+    (W.is_open'.isOpenMap_subtypeVal V hV)
   obtain ⟨U, hU, rfl⟩ := hU
   refine ⟨U, hU, hxU, ?_⟩
   intro z hz hzcl
@@ -183,7 +183,7 @@ theorem exists_isAffineOpen_etaleAt_outside_closure {X Y : Scheme.{u}} [IsLocall
   rcases hVU hzV with het | hcl
   · exact het
   · exact absurd (specializes_iff_mem_closure.mp
-      ((specializes_iff_mem_closure.mpr hcl : (⟨x, hxW⟩ : W) ⤳ z).map continuous_subtype_val))
+      ((specializes_iff_mem_closure.mpr hcl : (⟨x, hxW⟩ : W) ⤳ z).map continuous_subtypeVal))
       hzcl
 
 /-! ### Quasi-finiteness from the generizations -/

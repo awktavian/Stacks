@@ -33,11 +33,14 @@ target, which is the form in which Stacks 09TM uses it.
 * `AlgebraicGeometry.Space.isZero_rightDerived_modulePushforward_of_injective`.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 
@@ -56,29 +59,30 @@ theorem isZero_rightDerived_modulePushforward_of_injective_of_isAffine
     (hZ : B.Contains (⊤_ Scheme.{u}))
     (W : BigFppfOver B S hS) [IsAffine ((BigFppfOver.toScheme B S hS).obj W)]
     [IsNoetherianRing Γ((BigFppfOver.toScheme B S hS).obj W, ⊤)]
-    (hWN : IsNoetherian B S hS hZ (schemeSpace W).1) {Y : AlgebraicSpaces B S hS}
-    (g : schemeSpace W ⟶ Y) (hYqc : IsQuasiCompactSpace B S hS Y.1)
-    (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
-    (J : QuasicoherentSheaves.{u, u} B S hS (schemeSpace W).1 (schemeSpace W).2)
+    (hWN : IsNoetherian B S hS hZ (schemeSpace W).obj) {Y : AlgebraicSpaces B S hS}
+    (g : schemeSpace W ⟶ Y) (hYqc : IsQuasiCompactSpace B S hS Y.obj)
+    (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.obj)
+    (J : QuasicoherentSheaves.{u, u} B S hS (schemeSpace W).obj (schemeSpace W).property)
     (hJ : Injective J) (p : ℕ) :
     IsZero (((modulePushforward B S hS g).rightDerived (p + 1)).obj J.obj) := by
   obtain ⟨U, c₀, hU, hsurj, het⟩ :=
-    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS Y.1 Y.2).1 hYqc
+    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS Y.obj Y.property).1 hYqc
   let c : schemeSpace U ⟶ Y := ObjectProperty.homMk c₀
-  have hVaff : IsAffineSpace B S hS (schemeSpace U).1 := isAffineSpace_yoneda B S hS U hU
+  have hVaff : IsAffineSpace B S hS (schemeSpace U).obj := isAffineSpace_yoneda B S hS U hU
   let X₀ := AlgebraicSpaces.fiberProduct B S hS g c
-  have hX₀qc : IsQuasiCompactSpace B S hS X₀.1 :=
-    isQuasiCompactSpace_pullback B S hS hZ g.hom c.hom (schemeSpace W).2 Y.2 hWN.1
+  have hX₀qc : IsQuasiCompactSpace B S hS X₀.obj :=
+    isQuasiCompactSpace_pullback B S hS hZ g.hom c.hom (schemeSpace W).property Y.property hWN.1
       hVaff.isQuasiCompactSpace hYqs
-  have hX₀qs : IsAbsolutelyQuasiSeparated B S hS hZ X₀.1 :=
-    isAbsolutelyQuasiSeparated_pullback B S hS hZ g.hom c.hom (schemeSpace W).2
-      (schemeSpace U).2 Y.2 hWN.2.1 (hVaff.isAbsolutelyQuasiSeparated B S hS hZ)
+  have hX₀qs : IsAbsolutelyQuasiSeparated B S hS hZ X₀.obj :=
+    isAbsolutelyQuasiSeparated_pullback B S hS hZ g.hom c.hom (schemeSpace W).property
+      (schemeSpace U).property Y.property hWN.2.1 (hVaff.isAbsolutelyQuasiSeparated B S hS hZ)
   have sq := AlgebraicSpaces.isPullback_fiberProduct B S hS g c
   let i : X₀ ⟶ schemeSpace W := ObjectProperty.homMk (pullback.fst g.hom c.hom)
   let h : X₀ ⟶ schemeSpace U := ObjectProperty.homMk (pullback.snd g.hom c.hom)
   have hi : IsEtale B S hS i.hom := isEtale_of_isPullback B S hS h i c g sq.flip het
   have hvan := isZero_rightDerived_restriction_of_restrictionUnitPushforwardEpi B S hS hZ hX₀qc
-    hX₀qs i hi hVaff h J.obj J.2 (restrictionUnitPushforwardEpi_of_injective B S hS hZ W hWN J hJ)
+    hX₀qs i hi hVaff h J.obj J.property (restrictionUnitPushforwardEpi_of_injective B S hS hZ W
+        hWN J hJ)
   have := faithful_etaleModulePullback.{u, u} B S hS U c het hsurj
   have := etaleModulePullback_additive.{u, u} B S hS c het
   refine (etaleModulePullback.{u, u} B S hS c het).isZero_of_isZero_obj_of_faithful ?_
@@ -89,35 +93,38 @@ theorem isZero_rightDerived_modulePushforward_of_injective_of_isAffine
 vanish** along any morphism to a quasi-compact quasi-separated algebraic space (Stacks 09TL (2),
 for a quasi-compact target). -/
 theorem isZero_rightDerived_modulePushforward_of_injective (hZ : B.Contains (⊤_ Scheme.{u}))
-    {X Y : AlgebraicSpaces B S hS} (hX : IsNoetherian B S hS hZ X.1) (f : X ⟶ Y)
-    (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
-    (J : QuasicoherentSheaves.{u, u} B S hS X.1 X.2) (hJ : Injective J) (p : ℕ) :
+    {X Y : AlgebraicSpaces B S hS} (hX : IsNoetherian B S hS hZ X.obj) (f : X ⟶ Y)
+    (hYqc : IsQuasiCompactSpace B S hS Y.obj) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.obj)
+    (J : QuasicoherentSheaves.{u, u} B S hS X.obj X.property) (hJ : Injective J) (p : ℕ) :
     IsZero (((modulePushforward B S hS f).rightDerived (p + 1)).obj J.obj) := by
   obtain ⟨W, j₀, hW, hsurj, het⟩ :=
-    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS X.1 X.2).1 hX.1
+    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS X.obj X.property).1 hX.1
   let j : schemeSpace W ⟶ X := ObjectProperty.homMk j₀
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj W) := hW
-  have hWaff : IsAffineSpace B S hS (schemeSpace W).1 := isAffineSpace_yoneda B S hS W hW
-  have hWN : IsNoetherian B S hS hZ (schemeSpace W).1 :=
-    isNoetherian_of_isEtale_of_isAffineSpace B S hS hZ (schemeSpace W).2 X.2 j.hom het hWaff
+  have hWaff : IsAffineSpace B S hS (schemeSpace W).obj := isAffineSpace_yoneda B S hS W hW
+  have hWN : IsNoetherian B S hS hZ (schemeSpace W).obj :=
+    isNoetherian_of_isEtale_of_isAffineSpace B S hS hZ (schemeSpace
+        W).property X.property j.hom het hWaff
       hX.2.2
   have hWloc : IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj W) :=
-    (exists_atlas_iff_forall_etale B S hS X.1
-        (fun T : Scheme.{u} => IsLocallyNoetherian T) X.2).mp hX.2.2 W j₀
+    (exists_atlas_iff_forall_etale B S hS X.obj
+        (fun T : Scheme.{u} => IsLocallyNoetherian T) X.property).mp hX.2.2 W j₀
       ((isEtale_iff_presheaf_of_yoneda B S hS j₀).1 het)
   have : IsNoetherianRing Γ((BigFppfOver.toScheme B S hS).obj W, ⊤) :=
     IsLocallyNoetherian.component_noetherian ⟨⊤, isAffineOpen_top _⟩
   have hjqc : IsQuasiCompact B S hS j.hom :=
-    isQuasiCompact_of_isQuasiCompactSpace B S hS hZ X.2 hX.2.1 hWN.1 j.hom
+    isQuasiCompact_of_isQuasiCompactSpace B S hS hZ X.property hX.2.1 hWN.1 j.hom
   have hjqs : IsQuasiSeparated B S hS j.hom :=
-    isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ (schemeSpace W).2 hWN.2.1 j.hom
-  have hqc : ∀ M : QuasicoherentSheaves.{u, u} B S hS (schemeSpace W).1 (schemeSpace W).2,
+    isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ (schemeSpace
+        W).property hWN.2.1 j.hom
+  have hqc : ∀ M : QuasicoherentSheaves.{u, u} B S hS (schemeSpace W).obj (schemeSpace W).property,
       ((modulePushforward B S hS j).obj M.obj).IsQuasicoherentOnSite := fun M =>
-    isQuasicoherentOnSite_modulePushforward_of_qcqs B S hS j hjqc hjqs M.obj M.2
+    isQuasicoherentOnSite_modulePushforward_of_qcqs B S hS j hjqc hjqs M.obj M.property
   -- the retract of Stacks 09TJ
-  have hinj := quasicoherentSheaves_enoughInjectives B S hS (schemeSpace W).1 (schemeSpace W).2
+  have hinj := quasicoherentSheaves_enoughInjectives B S hS (schemeSpace W).obj (schemeSpace
+      W).property
   obtain ⟨P⟩ := EnoughInjectives.presentation
-    (C := QuasicoherentSheaves.{u, u} B S hS (schemeSpace W).1 (schemeSpace W).2)
+    (C := QuasicoherentSheaves.{u, u} B S hS (schemeSpace W).obj (schemeSpace W).property)
     ((quasicoherentPullbackOfIsEtale B S hS j het).obj J)
   have := faithful_modulePullback B S hS W j het hsurj
   have := faithful_quasicoherentPullbackOfIsEtale B S hS j het

@@ -71,8 +71,8 @@ the sections of `N.toSheafOfModules` over `A` are the ideal `N.obj (op A)` — s
 `Module.Finite.iff_fg`. -/
 theorem module_finite_chartIdeal_iff_fg
     (N : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
-    (A : SmallEtale B S hS X.1) :
-    Module.Finite (chartRing B S hS X.1 X.2 A) (chartIdeal B S hS X N A) ↔
+    (A : SmallEtale B S hS X.obj) :
+    Module.Finite (chartRing B S hS X.obj X.property A) (chartIdeal B S hS X N A) ↔
       (chartIdeal B S hS X N A).FG :=
   Module.Finite.iff_fg
 
@@ -88,10 +88,10 @@ chartwise readings supply. -/
 theorem isFiniteTypeOnSite_of_coversTop_fg_chartIdeal
     (N : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
     (hN : IsCartesianOnAffineCharts N.toSheafOfModules)
-    {I : Type (u + 1)} {Y : I → SmallEtale B S hS X.1}
-    (hcov : (SmallEtale.topology B S hS X.1).CoversTop Y)
+    {I : Type (u + 1)} {Y : I → SmallEtale B S hS X.obj}
+    (hcov : (SmallEtale.topology B S hS X.obj).CoversTop Y)
     (hYaff : ∀ j, IsAffine
-      ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj (Y j)))
+      ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj (Y j)))
     (hfg : ∀ j, (chartIdeal B S hS X N (Y j)).FG) :
     SheafOfModules.IsFiniteTypeOnSite N.toSheafOfModules :=
   isFiniteTypeOnSite_of_coversTop_module_finite_sections N.toSheafOfModules hN hcov hYaff
@@ -104,8 +104,8 @@ theorem isFiniteTypeOnSite_iff_forall_fg_chartIdeal
     (N : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
     (hN : IsCartesianOnAffineCharts N.toSheafOfModules) :
     SheafOfModules.IsFiniteTypeOnSite N.toSheafOfModules ↔
-      ∀ A : SmallEtale B S hS X.1,
-        IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj A) →
+      ∀ A : SmallEtale B S hS X.obj,
+        IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj A) →
           (chartIdeal B S hS X N A).FG := by
   refine Iff.trans (isFiniteTypeOnSite_iff_module_finite_sections N.toSheafOfModules hN) ?_
   exact forall_congr' fun A => forall_congr' fun _ =>

@@ -73,10 +73,10 @@ theorem exists_quasicoherentComplex_isoStandard_of_isAmple (X : Scheme.{u}) (L :
       (SheafOfModules.isQuasicoherent X.ringCatSheaf)).FullSubcategory) :
     ∃ G : CochainComplex
         (SheafOfModules.isQuasicoherent X.ringCatSheaf).FullSubcategory ℤ,
-      Nonempty (K.1 ≅ DerivedCategory.Q.obj
+      Nonempty (K.obj ≅ DerivedCategory.Q.obj
           (((SheafOfModules.isQuasicoherent X.ringCatSheaf).ι.mapHomologicalComplex
             (ComplexShape.up ℤ)).obj G)) ∧
-      Nonempty ((Stacks.Injectives.grothendieckModelEquiv X.Modules).inverse.obj K.1 ≅
+      Nonempty ((Stacks.Injectives.grothendieckModelEquiv X.Modules).inverse.obj K.obj ≅
         (@DerivedCategory.Q X.Modules _ _ (HasDerivedCategory.standard X.Modules)).obj
           (((SheafOfModules.isQuasicoherent X.ringCatSheaf).ι.mapHomologicalComplex
             (ComplexShape.up ℤ)).obj G)) := by
@@ -105,15 +105,15 @@ theorem exists_quasicoherentComplex_nonzeroHomology_of_isAmple (X : Scheme.{u}) 
         (SheafOfModules.isQuasicoherent X.ringCatSheaf).FullSubcategory ℤ) (p : ℤ),
       ¬ IsZero ((((SheafOfModules.isQuasicoherent X.ringCatSheaf).ι.mapHomologicalComplex
           (ComplexShape.up ℤ)).obj G).homology p) ∧
-      Nonempty ((Stacks.Injectives.grothendieckModelEquiv X.Modules).inverse.obj K.1 ≅
+      Nonempty ((Stacks.Injectives.grothendieckModelEquiv X.Modules).inverse.obj K.obj ≅
         (@DerivedCategory.Q X.Modules _ _ (HasDerivedCategory.standard X.Modules)).obj
           (((SheafOfModules.isQuasicoherent X.ringCatSheaf).ι.mapHomologicalComplex
             (ComplexShape.up ℤ)).obj G)) := by
-  have hKobj : ¬ IsZero K.1 := fun h => hK ((IsZero.iff_id_eq_zero K).2
+  have hKobj : ¬ IsZero K.obj := fun h => hK ((IsZero.iff_id_eq_zero K).2
     ((DerivedCategoryB.derivedCategoryB
       (SheafOfModules.isQuasicoherent X.ringCatSheaf)).ι.map_injective
-        (by simpa using (IsZero.iff_id_eq_zero K.1).1 h)))
-  obtain ⟨p, hp⟩ := StacksDraft.DerivedCategoryHomology.exists_nonzero_homology K.1 hKobj
+        (by simpa using (IsZero.iff_id_eq_zero K.obj).1 h)))
+  obtain ⟨p, hp⟩ := StacksDraft.DerivedCategoryHomology.exists_nonzero_homology K.obj hKobj
   obtain ⟨G, ⟨eSmall⟩, hStd⟩ := exists_quasicoherentComplex_isoStandard_of_isAmple X L hL K
   refine ⟨G, p, fun h => hp (IsZero.of_iso h ?_), hStd⟩
   exact ((DerivedCategory.homologyFunctor X.Modules p).mapIso eSmall).trans

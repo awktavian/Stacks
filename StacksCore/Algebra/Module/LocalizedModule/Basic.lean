@@ -13,7 +13,7 @@ universe u v
 
 lemma LocalizedModule.mk_cancel' {R : Type u} [CommSemiring R] {S : Submonoid R} {M : Type v}
     [AddCommMonoid M] [Module R M] (s : ↥S) (m : M) :
-  mk (s.1 • m) s = mk m 1 := mk_cancel ..
+  mk (s.val • m) s = mk m 1 := mk_cancel ..
 
 /-- Localization preserves invertibility of scalar actions: if `r : R` acts invertibly on
 `N`, then it acts invertibly on `LocalizedModule S N`. -/

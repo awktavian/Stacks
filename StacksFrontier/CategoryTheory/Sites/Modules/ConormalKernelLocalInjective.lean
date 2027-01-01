@@ -145,7 +145,7 @@ theorem exists_covering_mem_ker_sq_of_conormalClass_eq_zero (X : C)
   have hgd : (conormalPresheaf φ.hom).map g.op ((kernelIdeal φ.hom (op X)).toCotangent x) = 0 :=
     (congrArg ULift.down hg).trans (map_zero ((conormalPresheaf φ.hom).map g.op).hom)
   refine (Ideal.toCotangent_eq_zero (kernelIdeal φ.hom (op Y))
-    ⟨A.obj.map g.op (x : A.obj.obj (op X)), map_kernel φ.hom g.op x.2⟩).mp ?_
+    ⟨A.obj.map g.op (x : A.obj.obj (op X)), map_kernel φ.hom g.op x.property⟩).mp ?_
   exact hgd
 
 end OnePresentation

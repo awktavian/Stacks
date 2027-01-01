@@ -75,7 +75,7 @@ section FibreToSpace
 
 variable {s : RelativeProjSituation.{u, m}}
   (Px : Presentation s.site s.base s.containsBase s.space.obj s.space.property)
-  {T : BigFppfOver s.site s.base s.containsBase} {v : yoneda.obj T ⟶ s.space.1}
+  {T : BigFppfOver s.site s.base s.containsBase} {v : yoneda.obj T ⟶ s.space.obj}
   {Y : AlgebraicSpaces s.site s.base s.containsBase}
   {a : (⟨yoneda.obj T, isAlgebraicSpace_yoneda s.site s.base s.containsBase T⟩ :
     AlgebraicSpaces s.site s.base s.containsBase) ⟶ Y}

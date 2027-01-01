@@ -33,6 +33,10 @@ have vanishing higher cohomology on affine objects (Stacks 0DGQ).
 * [Stacks Project, Tag 0DGQ](https://stacks.math.columbia.edu/tag/0DGQ)
 -/
 
+attribute [local instance] AlgebraicGeometry.BigFppfSpaceSite.fppfToBigEtaleRingedHom_isContinuous
+attribute [local instance]
+  AlgebraicGeometry.BigFppfSpaceSite.fppfToSpacesEtale_pullbackTopos_additive
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -164,12 +168,15 @@ instance spacesEtaleRestriction_pushforwardTopos_additive :
   map_add := by intros; rfl
 
 /-- The pullback `π_X^*` of sheaves of modules is additive. -/
-instance spacesEtaleRestriction_pullbackTopos_additive :
+theorem spacesEtaleRestriction_pullbackTopos_additive :
     (BigEtaleSpaceSite.spacesEtaleRestrictionRingedSiteHom E
       (etaleSpace T E h X)).toRingedToposSiteHom.pullbackTopos.Additive :=
   (BigEtaleSpaceSite.spacesEtaleRestrictionRingedSiteHom E
     (etaleSpace T E h
       X)).toRingedToposSiteHom.pullbackPushforwardAdjunctionTopos.left_adjoint_additive
+
+attribute [local instance]
+  AlgebraicGeometry.BigFppfSpaceSite.spacesEtaleRestriction_pullbackTopos_additive
 
 /-- **Stacks 0DGQ (a): `𝓗_et ≅ ε_{X,*}𝓗_fppf`.** For a complex `𝓕₁ ⟶ 𝓕₂ ⟶ 𝓕₃` of
 quasi-coherent `𝒪_X`-modules, the homology of `π_X^*𝓕₁ ⟶ π_X^*𝓕₂ ⟶ π_X^*𝓕₃` on
@@ -221,10 +228,13 @@ theorem nonempty_homology_pullback_iso
 /-! ### The étale vanishing -/
 
 /-- The functor of `ε_X` is an equivalence of categories. -/
-instance fppfToBigEtaleRingedHom_u_isEquivalence :
+theorem fppfToBigEtaleRingedHom_u_isEquivalence :
     (fppfToBigEtaleRingedHom T E h X).toRingedToposSiteHom.u.IsEquivalence :=
   inferInstanceAs
-    (Over.postEquiv (canonicalSpaceEquivalence T E h).1 (X := X)).inverse.IsEquivalence
+    (Over.postEquiv (canonicalSpaceEquivalence T E h).val (X := X)).inverse.IsEquivalence
+
+attribute [local instance]
+  AlgebraicGeometry.BigFppfSpaceSite.fppfToBigEtaleRingedHom_u_isEquivalence
 
 /-- An affine object of the big étale site of `X` has affine image under `ε_X`. -/
 theorem isAffineSchemeOver_fppfToBigEtale_obj {U : Over (etaleSpace T E h X)}
@@ -266,6 +276,12 @@ theorem isZero_rightDerived_fppfToBigEtale_sheafPushforward_of_isZero_H'
       (BigFppfSpaceOver.topology T X) G p _).symm
 
 end AlgebraicGeometry.BigFppfSpaceSite
+
+attribute [local instance]
+  AlgebraicGeometry.BigFppfSpaceSite.fppfToBigEtaleRingedHom_u_isEquivalence
+
+attribute [local instance]
+  AlgebraicGeometry.BigFppfSpaceSite.spacesEtaleRestriction_pullbackTopos_additive
 
 namespace AlgebraicGeometry.BigEtaleSpaceSite
 

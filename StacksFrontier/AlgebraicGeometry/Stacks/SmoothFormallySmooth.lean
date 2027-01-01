@@ -198,11 +198,11 @@ surjective and smooth structural morphism, which is the relative property of Sta
 first into surjectivity on objects and Stacks 06FM the second into the smooth-diagram test. -/
 theorem exists_schemeChart_isSmooth_isSurjectiveOnObjects
     (𝒳 : Stack.AlgebraicStacks.{u, w} B S hS) :
-    ∃ (U : BigFppfOver B S hS) (a : schemeFibredCategory B S hS U ⟶ 𝒳.1),
+    ∃ (U : BigFppfOver B S hS) (a : schemeFibredCategory B S hS U ⟶ 𝒳.val),
       IsRepresentableByAlgebraicSpaces B S hS a.hom ∧
         HasPropertyOnSomeSmoothDiagram B S hS
             (fun {_ _} (q : _ ⟶ _) => Space.IsSmooth B S hS q) a ∧
-          IsSurjectiveOnObjects B S hS (schemeFibredCategory B S hS U).val.p 𝒳.1.val.p
+          IsSurjectiveOnObjects B S hS (schemeFibredCategory B S hS U).val.p 𝒳.val.val.p
             (CatFiberedInGroupoids.homFunctor a) := by
   rcases 𝒳.property with ⟨hXfib, _, hXdiag, U, atlas, _, hAtlas⟩
   let a0 : schemeFibredCategory B S hS U ⟶ CatFiberedInGroupoids.mk 𝒳.val.val hXfib :=
@@ -227,7 +227,7 @@ algebraic stack (Stacks 04T2); the square factors through `P` by the universal p
 theorem AlgebraicStacks.isFormallySmoothOnObjects_of_isSmooth
     {𝒳 𝒴 : Stack.AlgebraicStacks.{u, w} B S hS} (f : 𝒳 ⟶ 𝒴)
     (hf : AlgebraicStacks.IsSmooth B S hS f) :
-    IsFormallySmoothOnObjects B S hS 𝒳.1 𝒴.1 f.hom := by
+    IsFormallySmoothOnObjects B S hS 𝒳.val 𝒴.val f.hom := by
   refine (isFormallySmoothOnObjects_iff_nonempty_dottedArrow f).mpr fun d => ?_
   let y' : schemeStack.{u, w} B S hS d.T' ⟶ 𝒴 := Bicategory.InducedBicategory.mkHom d.y
   let Q := CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1} d.y f.hom
@@ -248,7 +248,7 @@ theorem AlgebraicStacks.isLocallyOfFinitePresentation_and_isFormallySmoothOnObje
     {𝒳 𝒴 : Stack.AlgebraicStacks.{u, w} B S hS} (f : 𝒳 ⟶ 𝒴)
     (hf : AlgebraicStacks.IsSmooth B S hS f) :
     AlgebraicStacks.IsLocallyOfFinitePresentation B S hS f ∧
-      IsFormallySmoothOnObjects B S hS 𝒳.1 𝒴.1 f.hom :=
+      IsFormallySmoothOnObjects B S hS 𝒳.val 𝒴.val f.hom :=
   ⟨AlgebraicStacks.isLocallyOfFinitePresentation_of_isSmooth B S hS f hf,
     AlgebraicStacks.isFormallySmoothOnObjects_of_isSmooth B S hS f hf⟩
 
@@ -265,7 +265,7 @@ diagram for `f`. -/
 theorem AlgebraicStacks.isSmooth_of_isLocallyOfFinitePresentation_of_isFormallySmoothOnObjects
     {𝒳 𝒴 : Stack.AlgebraicStacks.{u, w} B S hS} (f : 𝒳 ⟶ 𝒴)
     (hfp : AlgebraicStacks.IsLocallyOfFinitePresentation B S hS f)
-    (hformal : IsFormallySmoothOnObjects B S hS 𝒳.1 𝒴.1 f.hom) :
+    (hformal : IsFormallySmoothOnObjects B S hS 𝒳.val 𝒴.val f.hom) :
     AlgebraicStacks.IsSmooth B S hS f := by
   obtain ⟨U, a0, hAtlasRep', haSomeSmooth, hsurjAtlas⟩ :=
     exists_schemeChart_isSmooth_isSurjectiveOnObjects.{u, w} B S hS 𝒳
@@ -281,7 +281,7 @@ theorem AlgebraicStacks.isSmooth_of_isLocallyOfFinitePresentation_of_isFormallyS
       (spaceProperty B S hS Psm) a0 hAtlasRep' :=
     (hasPropertyOnSomeSmoothDiagram_isSmooth_iff_relative
       B S hS 𝒰.property 𝒳.property a0 hAtlasRep').1 haSomeSmooth
-  let b0 : Ucat ⟶ 𝒴.1 := a0 ≫ f.hom
+  let b0 : Ucat ⟶ 𝒴.val := a0 ≫ f.hom
   have hRep_b0 : IsRepresentableByAlgebraicSpaces B S hS b0.hom :=
     isRepresentableFromSchemes_of_hasRepresentableDiagonal B S hS 𝒴.val hYdiag U
       (BasedFunctor.comp a0.hom f.hom.hom)
@@ -308,13 +308,13 @@ theorem AlgebraicStacks.isSmooth_of_isLocallyOfFinitePresentation_of_isFormallyS
           (AlgebraicStacks.isLocallyOfFinitePresentation_of_isSmooth B S hS a haSomeSmooth) hfp))
   have hformalRel_b : BigFppfOver.IsRelativelyFormallySmooth B S hS b0 :=
     (BigFppfOver.isFormallySmoothOnObjects_iff_isRelativelyFormallySmooth B S hS b0 hRep_b0).mp
-      (BigFppfOver.isFormallySmoothOnObjects_comp B S hS Ucat 𝒳.1 𝒴.1 a0 f.hom
+      (BigFppfOver.isFormallySmoothOnObjects_comp B S hS Ucat 𝒳.val 𝒴.val a0 f.hom
         (isFormallySmoothOnObjects_of_isSmooth_unconditional.{u, w} B S hS 𝒰.property 𝒳.property
           a0 hAtlasRep' haSomeSmooth) hformal)
   have hRelSmooth_b : HasRelativeProperty.{u, u, u + 1, u + 1} B S hS
       (spaceProperty B S hS Psm) b0 hRep_b0 := by
     intro V y hy F hF hEquiv
-    let Fy := (spacesOverSmallerBaseFunctor B V.left.1 S V.left.2 hS V.hom).obj ⟨F, hF⟩
+    let Fy := (spacesOverSmallerBaseFunctor B V.left.obj S V.left.property hS V.hom).obj ⟨F, hF⟩
     have hglfp : Space.IsLocallyOfFinitePresentation B S hS
         (algebraicSpaceMap B S hS V Fy).hom := by
       simpa [Fy, Plfp, spaceProperty] using hRelLFP_b V y hy F hF hEquiv
@@ -331,7 +331,7 @@ theorem AlgebraicStacks.isSmooth_of_isLocallyOfFinitePresentation_of_isFormallyS
     ⟨isRepresentableByAlgebraicSpaces_comp B S hS aA a0 hRep_aA hAtlasRep',
       hasRelativeProperty_comp.{u, u, u + 1, u + 1} B S hS
         (spaceProperty B S hS Psm) aA a0 hRep_aA hAtlasRep' hRel_aA hRelSmoothA⟩,
-    isSurjectiveOnObjects_comp B S hS (fibredCategory B S hS A).val.p Ucat.val.p 𝒳.1.val.p
+    isSurjectiveOnObjects_comp B S hS (fibredCategory B S hS A).val.p Ucat.val.p 𝒳.val.val.p
       (CatFiberedInGroupoids.homFunctor aA) (CatFiberedInGroupoids.homFunctor a0)
       (CatFiberedInGroupoids.homFunctor_comp_p a0) hsurjCover hsurjAtlas, hbA, htop⟩
 
@@ -344,7 +344,7 @@ theorem AlgebraicStacks.isSmooth_iff_isLocallyOfFinitePresentation_and_isFormall
     {𝒳 𝒴 : Stack.AlgebraicStacks.{u, w} B S hS} (f : 𝒳 ⟶ 𝒴) :
     AlgebraicStacks.IsSmooth B S hS f ↔
       AlgebraicStacks.IsLocallyOfFinitePresentation B S hS f ∧
-        IsFormallySmoothOnObjects B S hS 𝒳.1 𝒴.1 f.hom :=
+        IsFormallySmoothOnObjects B S hS 𝒳.val 𝒴.val f.hom :=
   ⟨AlgebraicStacks.isLocallyOfFinitePresentation_and_isFormallySmoothOnObjects_of_isSmooth
       B S hS f,
     fun h => AlgebraicStacks.isSmooth_of_isLocallyOfFinitePresentation_of_isFormallySmoothOnObjects

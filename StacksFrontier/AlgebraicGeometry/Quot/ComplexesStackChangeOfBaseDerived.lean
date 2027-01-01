@@ -31,13 +31,17 @@ of `Complexes_{X/T}` with `Complexes_{X₁/T}` needs of it:
 * [Stacks Project, Tag 0DLD](https://stacks.math.columbia.edu/tag/0DLD)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance]
+  AlgebraicGeometry.Space.smallerBaseModulesEquivalenceOfIso_functor_additive
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
 universe u
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 attribute [local instance] AlgebraicGeometry.Space.instModulesHasDerivedCategory
 
@@ -57,9 +61,9 @@ section Triangle
 variable (B : BigFppfSite.{u}) {W S : Scheme.{u}} {hW : B.Contains W} {hS : B.Contains S}
   (h : B.obj hW ⟶ B.obj hS) {Z₁ Z₂ Z₃ : AlgebraicSpaces B W hW}
   {Y₁ Y₂ Y₃ : AlgebraicSpaces B S hS}
-  (ε₁ : (OverShriek.relocalizePresheafFunctor h).obj Z₁.1 ≅ Y₁.1)
-  (ε₂ : (OverShriek.relocalizePresheafFunctor h).obj Z₂.1 ≅ Y₂.1)
-  (ε₃ : (OverShriek.relocalizePresheafFunctor h).obj Z₃.1 ≅ Y₃.1)
+  (ε₁ : (OverShriek.relocalizePresheafFunctor h).obj Z₁.obj ≅ Y₁.obj)
+  (ε₂ : (OverShriek.relocalizePresheafFunctor h).obj Z₂.obj ≅ Y₂.obj)
+  (ε₃ : (OverShriek.relocalizePresheafFunctor h).obj Z₃.obj ≅ Y₃.obj)
   {f : Z₁ ⟶ Z₂} {f' : Z₂ ⟶ Z₃} {f₃ : Z₁ ⟶ Z₃} {k : Y₁ ⟶ Y₂} {k' : Y₂ ⟶ Y₃} {k₃ : Y₁ ⟶ Y₃}
   (hfk : ε₁.hom ≫ k.hom = (OverShriek.relocalizePresheafFunctor h).map f.hom ≫ ε₂.hom)
   (hf : yoneda.relativelyRepresentable f.hom) (hk : yoneda.relativelyRepresentable k.hom)

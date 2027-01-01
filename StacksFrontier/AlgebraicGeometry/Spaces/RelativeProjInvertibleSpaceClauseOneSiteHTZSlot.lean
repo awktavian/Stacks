@@ -63,11 +63,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : Algeb
       (smallEtaleRingedToposHom B S hS f)).obj A)
     (Stacks.SheafOfModules.TensorPower.laurentAlgebra (smallEtaleRingedTopos B S hS X).O.obj
       (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedTopos B S hS X).O).property L))
-  (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.1) (n : ℤ)
+  (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.obj) (n : ℤ)
 
-set_option maxHeartbeats 0 in
--- Elaborating the module pullbacks in the statement and substituting along them exceeds the
--- default heartbeat bound.
 /-- `AlgebraicGeometry.Space.compIso_hom_app_comp_eqToHom_comp_map_pointPsi_app` at objects and
 morphisms equal to its pieces: for `v = (f ∘ x)` as a point, `M = 𝒜_n`, `L_x = ℒ^{⊗ n}`,
 `ψ_d ≍ ψ_n`, `Z` the module attached to the Zariski reading of `(f ∘ x)^*𝒜_n`, `ζ` its
@@ -84,20 +81,20 @@ theorem compIso_hom_app_comp_eqToHom_comp_map_pointPsi_app_of_eq
         T x).piece n).IsQuasicoherentOnSite)
     {v : yonedaSpace B S hS T ⟶ Y} (hv : v = pointHom (x ≫ f.hom))
     (hxv : pointHom x ≫ f = v)
-    {M : Modules.{u, u} B S hS Y.1 Y.2} (hM : M = A.piece n)
-    {Lx : Modules.{u, u} B S hS X.1 X.2} {ψd : (modulePullback B S hS f).obj M ⟶ Lx}
+    {M : Modules.{u, u} B S hS Y.obj Y.property} (hM : M = A.piece n)
+    {Lx : Modules.{u, u} B S hS X.obj X.property} {ψd : (modulePullback B S hS f).obj M ⟶ Lx}
     (hLx : Lx = SheafOfModules.GradedAlgebra.piece (R := structureRingSheaf B S hS X)
       (Stacks.SheafOfModules.TensorPower.laurentAlgebra (smallEtaleRingedTopos B S hS X).O.obj
         (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedTopos B S hS X).O).property L) n)
     (hψ : HEq ψd (ψ.app n))
-    {Zr : Modules.{u, u} B S hS (yonedaSpace B S hS T).1 (yonedaSpace B S hS T).2}
+    {Zr : Modules.{u, u} B S hS (yonedaSpace B S hS T).obj (yonedaSpace B S hS T).property}
     (hZr : Zr = ((representedQuasicoherentSchemeEquivalence B S hS T).functor.obj
       (zariskiReadingQcoh T _
         (isQuasicoherentOnSite_etalePointAlgebra_piece A hA (x ≫ f.hom) n))).obj)
     {ζ : (modulePullback B S hS v).obj M ≅ Zr}
     (hζ : HEq ζ (zariskiReadingQuasicoherentIso T _
       (isQuasicoherentOnSite_etalePointAlgebra_piece A hA (x ≫ f.hom) n)))
-    {Lr : Modules.{u, u} B S hS (yonedaSpace B S hS T).1 (yonedaSpace B S hS T).2}
+    {Lr : Modules.{u, u} B S hS (yonedaSpace B S hS T).obj (yonedaSpace B S hS T).property}
     (hLr : Lr = ((representedQuasicoherentSchemeEquivalence B S hS T).functor.obj
       (pointLaurentPieceQcoh L T x n)).obj)
     {FG₂ : Zr ⟶ Lr}
@@ -144,9 +141,6 @@ variable {s : RelativeProjSituation.{u, m}}
   {W : BigFppfOver s.shrink.site s.shrink.base s.shrink.containsBase}
   (w : yoneda.obj W ⟶ (locusSpaceOfUnitalHom s f L ψ).obj) (d : ℕ)
 
-set_option maxHeartbeats 0 in
--- Elaborating the `type_of%` statement, which spells every module pullback over the site of `s`
--- in full, exceeds the default heartbeat bound.
 /-- **The hypothesis `hTZ` of the target square of clause (1) at a scheme point `w` of `U(ψ)`,
 over the site of `s`, in the syntax of the slot**: the comparison `x^*(f^*𝒜_d) ≅ (x ≫ f)^*𝒜_d` of
 Stacks 03LU, the transport along `x ≫ f = f ∘ x`, the identification `ζ` of `(f ∘ x)^*𝒜_d` with

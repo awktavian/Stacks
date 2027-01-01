@@ -114,7 +114,7 @@ private theorem exists_injective_geometricFiber_points
     have hcard' : (Fintype.card s : ℕ∞) = (d : ℕ∞) := by rw [Set.coe_fintypeCard, hs]
     exact_mod_cast hcard'
   let e : Fin d ≃ s := (finCongr hcard.symm).trans (Fintype.equivFin s).symm
-  exact ⟨fun i => (e i).1, fun i j hij => e.injective (Subtype.ext hij)⟩
+  exact ⟨fun i => (e i).val, fun i j hij => e.injective (Subtype.ext hij)⟩
 
 /-- Conversely, `d` distinct points of a geometric fibre bound the count from below. -/
 private lemma le_geometricIrreducibleComponentCount_of_injective
@@ -132,7 +132,7 @@ private lemma exists_injective_range_eq {α : Type*} {d : ℕ} (x₀ : Fin d →
   let : Fintype (Set.range x₀) := (Set.finite_range x₀).fintype
   let e : Fin (Fintype.card (Set.range x₀)) ≃ Set.range x₀ :=
     (Fintype.equivFin (Set.range x₀)).symm
-  refine ⟨Fintype.card (Set.range x₀), fun i => (e i).1,
+  refine ⟨Fintype.card (Set.range x₀), fun i => (e i).val,
     fun i j hij => e.injective (Subtype.ext hij), fun i => ?_⟩
   obtain ⟨j, hj⟩ := e.surjective ⟨x₀ i, ⟨i, rfl⟩⟩
   exact ⟨j, congrArg Subtype.val hj⟩
@@ -244,8 +244,8 @@ private lemma exists_geometricFiber_etale_iso
   let := a
   have hb : (algebraMap (Y'.residueField t) K).comp (g.residueFieldMap t).hom =
       algebraMap (Y.residueField (g t)) K := b.comp_algebraMap
-  exact ⟨a, (geometricFiberPullbackIsoData f g t K hb).1,
-    (geometricFiberPullbackIsoData f g t K hb).2⟩
+  exact ⟨a, (geometricFiberPullbackIsoData f g t K hb).val,
+    (geometricFiberPullbackIsoData f g t K hb).property⟩
 
 /-- The induced map of geometric fibres along a composite with an open immersion. -/
 private noncomputable def geometricFiberMapOfComp
@@ -277,7 +277,7 @@ private lemma range_geometricFiberMapOfComp
     (Scheme.Hom.fiberMapComp i f y) (𝟙 _) (𝟙 _) e₁ e₂
   have h := Scheme.Pullback.range_map ((i ≫ f).fiberToSpecResidueField y) r
     (f.fiberToSpecResidueField y) r (Scheme.Hom.fiberMapComp i f y) (𝟙 _) (𝟙 _) e₁ e₂
-  show Set.range m.base =
+  change Set.range m.base =
     (pullback.fst (f.fiberToSpecResidueField y) r).base ⁻¹'
       Set.range (Scheme.Hom.fiberMapComp i f y).base
   simpa only [Scheme.Hom.id_base, TopCat.hom_id, ContinuousMap.coe_id, Set.range_id,
@@ -351,11 +351,11 @@ private lemma exists_isOpen_le_geometricIrreducibleComponentCount
       (d : ℕ∞) ≤ geometricIrreducibleComponentCount (pullback.snd f U.toBase) u') :
     ∃ O : Y.Opens, y ∈ (O : Set Y) ∧
       (O : Set Y) ⊆ {z : Y | (d : ℕ∞) ≤ geometricIrreducibleComponentCount f z} := by
-  refine ⟨⟨U.toBase '' (V : Set U.scheme), U.toBase.isOpenMap _ V.2⟩, ?_, ?_⟩
+  refine ⟨⟨U.toBase '' (V : Set U.scheme), U.toBase.isOpenMap _ V.is_open'⟩, ?_, ?_⟩
   · simpa [U.map_point] using Set.mem_image_of_mem U.toBase hu
   · rintro z ⟨u', huV, rfl⟩
     have heq := congrFun (geometricIrreducibleComponentCount_pullback f U.toBase) u'
-    show (d : ℕ∞) ≤ geometricIrreducibleComponentCount f (U.toBase u')
+    change (d : ℕ∞) ≤ geometricIrreducibleComponentCount f (U.toBase u')
     exact (hlocal u' huV).trans_eq (by simpa [Function.comp_apply] using heq)
 
 /-- Pairwise disjoint opens of an étale base change, each meeting the fibre over the
@@ -399,7 +399,7 @@ private lemma injective_of_mem_opens_of_subsingleton {P U : Scheme.{u}} (p : P �
   have hmem (k : Fin d) :
       z k ∈ Set.range (geometricFiberMapOfComp (D (b k)).ι p u K).base := by
     rw [range_geometricFiberMapOfComp, Scheme.Hom.range_fiberMapComp]
-    show q (z k) ∈ Set.range (D (b k)).ι.base
+    change q (z k) ∈ Set.range (D (b k)).ι.base
     exact ⟨⟨q (z k), hb k⟩, rfl⟩
   obtain ⟨w, hw⟩ := hmem i
   have hjmem := hmem j
@@ -433,9 +433,9 @@ theorem isOpen_geometricIrreducibleComponentCount_ge {X Y : Scheme.{u}} (f : X �
   let z : Fin d → geometricFiber p U.point K := fun i => e.inv (z₀ i)
   have hz : Function.Injective z := e.inv.homeomorph.injective.comp hz₀
   have hzbase (i : Fin d) : p (q (z i)) = U.point :=
-    (p.fiberHomeo U.point (pullback.fst (p.fiberToSpecResidueField U.point) r (z i))).2
+    (p.fiberHomeo U.point (pullback.fst (p.fiberToSpecResidueField U.point) r (z i))).property
   have hehom (i : Fin d) : e.hom (z i) = z₀ i := by
-    show e.hom (e.inv (z₀ i)) = z₀ i
+    change e.hom (e.inv (z₀ i)) = z₀ i
     simp
   have hzfst (i : Fin d) : pullback.fst f U.toBase (q (z i)) = f.fiberι y (x₀ i) := by
     have h := congrArg (fun k : geometricFiber p U.point K ⟶ X => k (z i)) he
@@ -444,7 +444,7 @@ theorem isOpen_geometricIrreducibleComponentCount_ge {X Y : Scheme.{u}} (f : X �
   have hex (i : Fin d) : ∃ b : Σ j, Fin (m j),
       q (z i) ∈ (D (some b) : Set (pullback (C := Scheme) f U.toBase)) := by
     obtain ⟨j, hj⟩ := hxx i
-    have hmem : q (z i) ∈ ⋃ k, (D k).1 := by rw [hcover]; trivial
+    have hmem : q (z i) ∈ ⋃ k, (D k).carrier := by rw [hcover]; trivial
     obtain ⟨k, hk⟩ := Set.mem_iUnion.mp hmem
     cases k with
     | none =>

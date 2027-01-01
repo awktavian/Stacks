@@ -116,7 +116,7 @@ def SectionSupportedIn (T : Set (points B S hS F))
     (G : Modules.{u, m} B S hS F hF)
     (W : SmallEtale B S hS F) (s : G.val.obj (op W)) : Prop :=
   supportOfSection B S hS F (moduleAddSheaf B S hS F hF G) W s ⊆
-    pointsMap B S hS _ W.1.hom ⁻¹' T
+    pointsMap B S hS _ W.obj.hom ⁻¹' T
 
 variable {B S hS F hF} {T : Set (points B S hS F)} {G : Modules.{u, m} B S hS F hF}
 
@@ -213,7 +213,7 @@ noncomputable def supportedSectionsSubmoduleData (T : Set (points B S hS F))
 /-- The submodule sheaf whose local sections are supported in `T`. -/
 noncomputable def supportedSectionsSubmodule (T : Set (points B S hS F))
     (G : Modules.{u, m} B S hS F hF) : G.Submodule :=
-  (supportedSectionsSubmoduleData B S hS F hF T G).1
+  (supportedSectionsSubmoduleData B S hS F hF T G).val
 
 /-- A section of `G` over an étale chart lies in the supported-section subsheaf exactly when
 its support maps into `T`. -/
@@ -221,7 +221,7 @@ theorem mem_supportedSectionsSubmodule_iff (T : Set (points B S hS F))
     (G : Modules.{u, m} B S hS F hF) (W : SmallEtale B S hS F) (s : G.val.obj (op W)) :
     s ∈ (supportedSectionsSubmodule B S hS F hF T G).toSubmodule.obj (op W) ↔
       SectionSupportedIn B S hS F hF T G W s :=
-  (supportedSectionsSubmoduleData B S hS F hF T G).2 W s
+  (supportedSectionsSubmoduleData B S hS F hF T G).property W s
 
 /-! ### The closed subset on an affine chart -/
 
@@ -236,7 +236,7 @@ the scheme underlying the chart through the comparison homeomorphism
 `AlgebraicGeometry.Space.schemePointsHomeomorph`. -/
 noncomputable def chartPointsMap (W : SmallEtale B S hS F) :
     chartScheme W → points B S hS F :=
-  pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS F).obj W)) W.1.hom ∘
+  pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS F).obj W)) W.obj.hom ∘
     (schemePointsHomeomorph B S hS ((SmallEtale.toOver B S hS F).obj W)).symm
 
 /-- The preimage of a set of points of `F` in the scheme underlying an étale chart is the
@@ -244,13 +244,13 @@ preimage of its preimage on the points of the chart. -/
 theorem preimage_chartPointsMap (W : SmallEtale B S hS F) (A : Set (points B S hS F)) :
     chartPointsMap W ⁻¹' A =
       (schemePointsHomeomorph B S hS ((SmallEtale.toOver B S hS F).obj W)).symm ⁻¹'
-        (pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS F).obj W)) W.1.hom ⁻¹' A) :=
+        (pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS F).obj W)) W.obj.hom ⁻¹' A) :=
   rfl
 
 /-- The map on points induced by an étale chart is continuous. -/
 theorem continuous_chartPointsMap (W : SmallEtale B S hS F) :
     Continuous (chartPointsMap W) :=
-  (continuous_pointsMap B S hS W.1.hom).comp
+  (continuous_pointsMap B S hS W.obj.hom).comp
     (schemePointsHomeomorph B S hS ((SmallEtale.toOver B S hS F).obj W)).symm.continuous
 
 /-- The preimage in an affine étale chart of the points of an open subspace with quasi-compact
@@ -263,16 +263,16 @@ theorem isCompact_preimage_chartPointsMap_range (hF : IsAlgebraicSpace B S hS F)
     isAlgebraicSpace_yoneda B S hS _
   have hAqc : IsQuasiCompactSpace B S hS (yoneda.obj ((SmallEtale.toOver B S hS F).obj W)) :=
     isQuasiCompactSpace_yoneda_of_isAffine B S hS _ hW
-  have hPalg : IsAlgebraicSpace B S hS (pullback W.1.hom U.ι) :=
-    isAlgebraicSpace_pullback B S hS W.1.hom U.ι hAalg hU.1 hF
-  have hPcompact : CompactSpace (points B S hS (pullback W.1.hom U.ι)) :=
+  have hPalg : IsAlgebraicSpace B S hS (pullback W.obj.hom U.ι) :=
+    isAlgebraicSpace_pullback B S hS W.obj.hom U.ι hAalg hU.1 hF
+  have hPcompact : CompactSpace (points B S hS (pullback W.obj.hom U.ι)) :=
     (isQuasiCompactSpace_iff_compactSpace_points B S hS _ hPalg).1
-      (hUqc _ hAalg hAqc W.1.hom)
-  have hsq : IsPullback (pullback.fst W.1.hom U.ι) (pullback.snd W.1.hom U.ι) W.1.hom U.ι :=
+      (hUqc _ hAalg hAqc W.obj.hom)
+  have hsq : IsPullback (pullback.fst W.obj.hom U.ι) (pullback.snd W.obj.hom U.ι) W.obj.hom U.ι :=
     IsPullback.of_hasPullback _ _
-  have hrange : Set.range (pointsMap B S hS (pullback W.1.hom U.ι)
-        (pullback.fst W.1.hom U.ι)) =
-      pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS F).obj W)) W.1.hom ⁻¹'
+  have hrange : Set.range (pointsMap B S hS (pullback W.obj.hom U.ι)
+        (pullback.fst W.obj.hom U.ι)) =
+      pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS F).obj W)) W.obj.hom ⁻¹'
         Set.range (pointsMap B S hS U.toFunctor U.ι) := by
     ext x
     constructor
@@ -284,7 +284,7 @@ theorem isCompact_preimage_chartPointsMap_range (hF : IsAlgebraicSpace B S hS F)
       exact ⟨w, hw⟩
   rw [preimage_chartPointsMap, ← hrange]
   exact ((schemePointsHomeomorph B S hS _).symm.isCompact_preimage).2
-    (isCompact_range (continuous_pointsMap B S hS (pullback.fst W.1.hom U.ι)))
+    (isCompact_range (continuous_pointsMap B S hS (pullback.fst W.obj.hom U.ι)))
 
 /-- Let `T ⊆ |F|` be a closed subset of the points of an algebraic space `F`, and let `U ⊆ F` be
 the open subspace whose points are the complement of `T`. If the inclusion `U → F` is

@@ -78,25 +78,25 @@ variable (R : Type u) [CommRing R] (n : ℕ) (d : ℤ)
 
 /-- **The weight pieces of total degree `d` exhaust a Čech term.** -/
 theorem iSup_twistChartWeight_eq_top {r : ℕ} (s : Fin (r + 1) → Fin (n + 1)) :
-    (⨆ e : DegreeWeight n d, twistChartWeight R n d s e.1) = ⊤ := by
+    (⨆ e : DegreeWeight n d, twistChartWeight R n d s e.val) = ⊤ := by
   refine Submodule.map_injective_of_injective (twistWeightSpan R s d).injective_subtype ?_
   rw [Submodule.map_iSup, Submodule.map_top, Submodule.range_subtype]
   refine Eq.trans ?_ (iSup_chartWeight_eq_twistWeightSpan R s d)
   refine iSup_congr fun e => ?_
   rw [twistChartWeight, Submodule.map_comap_subtype, inf_eq_right]
-  exact chartWeight_le_twistWeightSpan R s d e.1 e.2
+  exact chartWeight_le_twistWeightSpan R s d e.val e.property
 
 /-- **The weight pieces of total degree `d` of a Čech term are independent.** -/
 theorem iSupIndep_twistChartWeight {r : ℕ} (s : Fin (r + 1) → Fin (n + 1)) :
-    iSupIndep (fun e : DegreeWeight n d => twistChartWeight R n d s e.1) := by
+    iSupIndep (fun e : DegreeWeight n d => twistChartWeight R n d s e.val) := by
   rw [iSupIndep_def] at *
   intro e
   refine Submodule.disjoint_def.2 fun v hv hv' => ?_
   have h := Submodule.disjoint_def.1 (iSupIndep_def.1 (iSupIndep_chartWeight R s d) e)
     (v : chartRing R s) hv
-  have hmap : (⨆ e' : DegreeWeight n d, ⨆ _ : e' ≠ e, twistChartWeight R n d s e'.1) ≤
+  have hmap : (⨆ e' : DegreeWeight n d, ⨆ _ : e' ≠ e, twistChartWeight R n d s e'.val) ≤
       Submodule.comap (twistWeightSpan R s d).subtype
-        (⨆ e' : DegreeWeight n d, ⨆ _ : e' ≠ e, chartWeight R s e'.1) :=
+        (⨆ e' : DegreeWeight n d, ⨆ _ : e' ≠ e, chartWeight R s e'.val) :=
     iSup₂_le fun e' he' =>
       Submodule.comap_mono (le_iSup₂_of_le e' he' le_rfl)
   exact Subtype.ext (h (hmap hv'))
@@ -118,7 +118,7 @@ theorem mem_piChartWeight {p : ℕ} (e : Fin (n + 1) →₀ ℤ)
 
 /-- **The weight pieces of total degree `d` exhaust the degree-`p` Čech term.** -/
 theorem iSup_piChartWeight_eq_top (p : ℕ) :
-    (⨆ e : DegreeWeight n d, piChartWeight R n d p e.1) = ⊤ := by
+    (⨆ e : DegreeWeight n d, piChartWeight R n d p e.val) = ⊤ := by
   classical
   refine le_antisymm le_top ?_
   rw [← Submodule.pi_top (Set.univ : Set (Fin (p + 1) → ULift.{u} (Fin (n + 1)))),
@@ -127,21 +127,21 @@ theorem iSup_piChartWeight_eq_top (p : ℕ) :
   rw [← iSup_twistChartWeight_eq_top R n d (chartIndices x), Submodule.map_iSup]
   refine iSup_le fun e => le_iSup_of_le e ?_
   exact Submodule.map_le_iff_le_comap.2
-    (Submodule.le_comap_single_pi fun y => twistChartWeight R n d (chartIndices y) e.1)
+    (Submodule.le_comap_single_pi fun y => twistChartWeight R n d (chartIndices y) e.val)
 
 /-- **The weight pieces of total degree `d` of the degree-`p` Čech term are independent.** -/
 theorem iSupIndep_piChartWeight (p : ℕ) :
-    iSupIndep (fun e : DegreeWeight n d => piChartWeight R n d p e.1) := by
+    iSupIndep (fun e : DegreeWeight n d => piChartWeight R n d p e.val) := by
   rw [iSupIndep_def]
   intro e
   refine Submodule.disjoint_def.2 fun g hg hg' => funext fun x => ?_
-  have hle : (⨆ e' : DegreeWeight n d, ⨆ _ : e' ≠ e, piChartWeight R n d p e'.1) ≤
+  have hle : (⨆ e' : DegreeWeight n d, ⨆ _ : e' ≠ e, piChartWeight R n d p e'.val) ≤
       Submodule.comap (LinearMap.proj x)
         (⨆ e' : DegreeWeight n d, ⨆ _ : e' ≠ e,
-          twistChartWeight R n d (chartIndices x) e'.1) :=
+          twistChartWeight R n d (chartIndices x) e'.val) :=
     iSup₂_le fun e' he' _ hh =>
       Submodule.mem_iSup_of_mem e'
-        (Submodule.mem_iSup_of_mem he' ((mem_piChartWeight R n d e'.1).1 hh x))
+        (Submodule.mem_iSup_of_mem he' ((mem_piChartWeight R n d e'.val).1 hh x))
   exact Submodule.disjoint_def.1
     (iSupIndep_def.1 (iSupIndep_twistChartWeight R n d (chartIndices x)) e) (g x)
     ((mem_piChartWeight R n d e).1 hg x) (hle hg')

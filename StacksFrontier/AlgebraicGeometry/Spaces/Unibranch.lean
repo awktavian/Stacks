@@ -65,12 +65,12 @@ four other branch criteria there. -/
 @[stacks 06DL "at a point"]
 noncomputable def IsGeometricallyUnibranchAt (x : points B S hS F) : Prop :=
   ∀ (U : SmallEtale B S hS F)
-      (p : FieldValuedPoint B S hS (yoneda.obj U.1.left)),
-    pointsMap B S hS (yoneda.obj U.1.left) U.1.hom
-        (p.class B S hS (yoneda.obj U.1.left)) = x →
+      (p : FieldValuedPoint B S hS (yoneda.obj U.obj.left)),
+    pointsMap B S hS (yoneda.obj U.obj.left) U.obj.hom
+        (p.class B S hS (yoneda.obj U.obj.left)) = x →
       _root_.IsGeometricallyUnibranch
-        (((BigFppfOver.toScheme B S hS).obj U.1.left).presheaf.stalk
-          (schemePoint B S hS U.1.left p))
+        (((BigFppfOver.toScheme B S hS).obj U.obj.left).presheaf.stalk
+          (schemePoint B S hS U.obj.left p))
 
 /-- **Stacks 06DL, at every point.** The presheaf `F` is geometrically unibranch when it is
 geometrically unibranch at every point of `|F|`. -/

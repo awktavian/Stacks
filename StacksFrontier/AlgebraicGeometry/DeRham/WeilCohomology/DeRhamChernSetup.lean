@@ -113,7 +113,7 @@ theorem c₁_central (X : C) (L : (T.obj X).left.picardGroup) (a : evenDeRhamRin
 (Tag 0FMD). -/
 theorem pull_c₁ {X Y : C} (f : X ⟶ Y) (L : (T.obj Y).left.Modules)
     (hL : AlgebraicGeometry.SheafOfModules.IsInvertible (T.obj Y).left.presheaf
-      (T.obj Y).left.ringCatSheaf.2 L) :
+      (T.obj Y).left.ringCatSheaf.property L) :
     pull T f (c₁ T Y (picardClassOf (T.obj Y).left L hL)) =
       c₁ T X (picardClassOf (T.obj X).left ((Scheme.Modules.pullback (T.map f).left).obj L)
         (isInvertible_pullback_obj (T.map f).left L hL)) := by
@@ -204,7 +204,7 @@ structure IsDeRhamChernCharacter [∀ X : C, Algebra ℚ (evenDeRhamRing (T.obj 
   /-- **Property (3)**: `ch([ℒ]) = exp(c₁^{dR}(ℒ))`. -/
   invertible : ∀ (X : C) (L : (T.obj X).left.Modules)
     (hL : AlgebraicGeometry.SheafOfModules.IsInvertible (T.obj X).left.presheaf
-      (T.obj X).left.ringCatSheaf.2 L) (n : ℕ),
+      (T.obj X).left.ringCatSheaf.property L) (n : ℕ),
     ch X (VectorBundleKZero.classOf (T.obj X).left L) n =
       algebraMap ℚ (evenDeRhamRing (T.obj X).hom) ((n.factorial : ℚ)⁻¹) *
         c₁ T X (picardClassOf (T.obj X).left L hL) ^ n

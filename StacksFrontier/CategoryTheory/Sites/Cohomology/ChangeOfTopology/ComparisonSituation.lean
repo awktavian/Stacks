@@ -11,6 +11,7 @@ public import StacksFrontier.CategoryTheory.Sites.Cohomology.Localization.Abelia
 import StacksCore.Tactic.StacksAttribute
 public import Mathlib.CategoryTheory.Sites.CoverLifting
 public import Mathlib.CategoryTheory.Sites.Pullback
+public import Mathlib.Algebra.Category.Grp.FilteredColimits
 
 /-!
 # The situation for comparing cohomology in two topologies

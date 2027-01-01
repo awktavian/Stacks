@@ -130,7 +130,7 @@ theorem isHomLift_chosenLift_phi :
 /-- **The value of the 2-Yoneda point of `x` at the tautological object is `x`**: the chosen lift
 there is strongly cartesian over an isomorphism of the base. -/
 noncomputable def liftFunctorTautIso :
-    (Over.iteratedSliceBackward U ⋙ liftFunctor p hp U x).obj (Over.mk (𝟙 U.left)) ≅ x.1 :=
+    (Over.iteratedSliceBackward U ⋙ liftFunctor p hp U x).obj (Over.mk (𝟙 U.left)) ≅ x.val :=
   @asIso _ _ _ _ (chosenLift p hp U x
       ((Over.iteratedSliceBackward U).obj (Over.mk (𝟙 U.left)))).φ
     (isIso_chosenLift_phi p hp U x)

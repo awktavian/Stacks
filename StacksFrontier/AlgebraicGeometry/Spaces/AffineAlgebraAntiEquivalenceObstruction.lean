@@ -45,6 +45,11 @@ anti-equivalence.
 * [Stacks Project, Tag 03WG](https://stacks.math.columbia.edu/tag/03WG)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Cardinal
@@ -64,7 +69,7 @@ theorem mk_sections_lt_cutoff {T : Scheme.{u}} (hT : B.Contains T) (U : T.Opens)
 /-- A quasi-coherent algebra with at least `B.cutoff` sections over some étale chart rules out
 every affine-algebra anti-equivalence. -/
 theorem not_nonempty_affineAlgebraAntiEquivalence_of_cutoff_le_mk_sections
-    {X : AlgebraicSpaces B S hS} (V : SmallEtale B S hS X.1)
+    {X : AlgebraicSpaces B S hS} (V : SmallEtale B S hS X.obj)
     (A : QuasicoherentAlgebra B S hS X)
     (hA : B.cutoff ≤ #(A.obj.right.obj.obj (op V))) :
     ¬ Nonempty (AffineAlgebraAntiEquivalence B S hS) := by
@@ -75,8 +80,8 @@ theorem not_nonempty_affineAlgebraAntiEquivalence_of_cutoff_le_mk_sections
   have i2 : (quasicoherentAlgebraInclusion B S hS X).obj A ≅
       pushforwardAlgebra B S hS Yop.unop.obj :=
     (quasicoherentAlgebraInclusion B S hS X).mapIso i1 ≪≫ E.pushforward_obj X Yop.unop
-  let ev : AlgebraSheaf.{u, u} B S hS X.1 X.2 ⥤ CommRingCat.{u} :=
-    AlgebraSheaf.forget (B := B) (S := S) (hS := hS) (F := X.1) (hF := X.2) ⋙
+  let ev : AlgebraSheaf.{u, u} B S hS X.obj X.property ⥤ CommRingCat.{u} :=
+    AlgebraSheaf.forget (B := B) (S := S) (hS := hS) (F := X.obj) (hF := X.property) ⋙
       sheafToPresheaf _ _ ⋙ (evaluation _ _).obj (op V)
   have h : #(A.obj.right.obj.obj (op V)) =
       #((pushforwardAlgebra B S hS Yop.unop.obj).right.obj.obj (op V)) :=

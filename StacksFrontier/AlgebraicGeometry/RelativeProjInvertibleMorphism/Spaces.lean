@@ -113,7 +113,7 @@ public def pointOfPair (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ Y)
     {T' : BigFppfOver B S hS} (r : T' ⟶ T)
     (P : F1Pair (d.algebra T x) TA ((BigFppfOver.toScheme B S hS).map r)) :
     yoneda.obj T' ⟶ Proj :=
-  ((d.pointEquivF1 TA i hgen rep T x r).symm (Quot.mk _ P)).1
+  ((d.pointEquivF1 TA i hgen rep T x r).symm (Quot.mk _ P)).val
 
 /-- **The classifying morphism lies over the point of the base.**  This is the assertion of
 Tag 0D2Z that `r_{ℒ,ψ}` is a morphism of algebraic spaces *over* `Y`. -/
@@ -121,7 +121,7 @@ public theorem pointOfPair_comp_toBase (T : BigFppfOver B S hS) (x : yoneda.obj 
     {T' : BigFppfOver B S hS} (r : T' ⟶ T)
     (P : F1Pair (d.algebra T x) TA ((BigFppfOver.toScheme B S hS).map r)) :
     d.pointOfPair TA i hgen rep T x r P ≫ π = yoneda.map r ≫ x :=
-  ((d.pointEquivF1 TA i hgen rep T x r).symm (Quot.mk _ P)).2
+  ((d.pointEquivF1 TA i hgen rep T x r).symm (Quot.mk _ P)).property
 
 /-- **The classifying morphism induces the class of the pair it was built from.** -/
 public theorem pointOfPair_spec (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ Y)
@@ -139,7 +139,7 @@ public theorem eq_pointOfPair_iff (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶
     {T' : BigFppfOver B S hS} (r : T' ⟶ T)
     (P : F1Pair (d.algebra T x) TA ((BigFppfOver.toScheme B S hS).map r))
     (u : {u : yoneda.obj T' ⟶ Proj // u ≫ π = yoneda.map r ≫ x}) :
-    u.1 = d.pointOfPair TA i hgen rep T x r P ↔
+    u.val = d.pointOfPair TA i hgen rep T x r P ↔
       d.pointEquivF1 TA i hgen rep T x r u = Quot.mk _ P := by
   refine ⟨fun h => ?_, fun h => ?_⟩
   · rw [show u = ⟨d.pointOfPair TA i hgen rep T x r P,

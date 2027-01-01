@@ -1,6 +1,7 @@
 module
 
-public import Mathlib.Algebra.Module.Lattice
+public import Mathlib.Algebra.Module.Lattice.Basic
+public import Mathlib.Algebra.Module.Lattice.Full
 public import Mathlib.RingTheory.DedekindDomain.IntegralClosure
 public import Mathlib.RingTheory.DedekindDomain.PID
 public import Mathlib.RingTheory.QuasiFinite.Basic
@@ -41,8 +42,8 @@ Drinfeld's proof of [Tag 03VU](https://stacks.math.columbia.edu/tag/03VU): the s
   `Stacks.Drinfeld.finrank_integralClosure`: `O_E` is a principal ideal domain, free of rank
   `[E : ℚ_ℓ]` over `ℤ_ℓ`.
 * `Stacks.Drinfeld.isOpen_integralClosure`: `O_E` is open in `E`.
-* `Stacks.Drinfeld.isLattice_integralStableLattice`,
-  `Stacks.Drinfeld.exists_conj_hasIntegralEntries`: the stable lattice is a lattice, so some
+* `Stacks.Drinfeld.isFullLattice_integralStableLattice`,
+  `Stacks.Drinfeld.exists_conj_hasIntegralEntries`: the stable lattice is a full lattice, so some
   conjugate of `ρ` is integral.
 * `Stacks.Drinfeld.map_integralClosureModel`: `ρ_O = P ρ P⁻¹` over `E`; and
   `Stacks.Drinfeld.map_characterTwist_integralClosureModel`: `ρ_O ⊗ χ_O = P (ρ ⊗ χ) P⁻¹`.
@@ -211,16 +212,16 @@ public theorem integralVectors_le_integralStableLattice :
     ⟨v, hv, ?_⟩
   simp
 
-omit [IsDomain R] [IsFractionRing R K] in
-/-- **The stable lattice is a lattice**, when `R` is open in `K` and `G` is compact: it is the
-finite sum of the translates by representatives of the cosets of the open, hence finite-index,
-integral stabiliser, and it contains `R^r`, which spans `K^r`. -/
-public theorem isLattice_integralStableLattice [IsNoetherianRing R] [TopologicalSpace K]
+omit [IsDomain R] in
+/-- **The stable lattice is a full lattice**, when `R` is open in `K` and `G` is compact: it is
+the finite sum of the translates by representatives of the cosets of the open, hence
+finite-index, integral stabiliser, and it contains `R^r`, which spans `K^r`. -/
+public theorem isFullLattice_integralStableLattice [IsNoetherianRing R] [TopologicalSpace K]
     [TopologicalSpace G]
     [IsTopologicalGroup G] [CompactSpace G] (hR : IsOpen ((algebraMap R K).range : Set K))
     (hρ : Continuous fun g => (ρ g : Matrix (Fin r) (Fin r) K)) :
-    Submodule.IsLattice K (integralStableLattice R ρ) where
-  fg := by
+    Submodule.IsFullLattice K (integralStableLattice R ρ) where
+  toIsLattice := .of_fg K <| by
     have hfin : Finite (G ⧸ integralEntriesStabiliser R ρ) :=
       Subgroup.quotient_finite_of_isOpen _ (isOpen_integralEntriesStabiliser R ρ hR hρ)
     have hle : integralStableLattice R ρ ≤ ⨆ q : G ⧸ integralEntriesStabiliser R ρ,
@@ -248,18 +249,18 @@ public theorem isLattice_integralStableLattice [IsNoetherianRing R] [Topological
     rintro _ ⟨i, rfl⟩
     simpa using single_one_mem_integralVectors (R := R) (K := K) i
 
-omit [IsDomain R] in
+omit [IsDomain R] [IsFractionRing R K] in
 /-- The coordinates in the extended basis of a lattice vector are the images of its integral
 coordinates. -/
-public theorem repr_extendOfIsLattice_coe {L : Submodule R (Fin r → K)}
-    [Submodule.IsLattice K L] (b : Basis (Fin r) R L) (m : L) (i : Fin r) :
-    (b.extendOfIsLattice K).repr (m : Fin r → K) i = algebraMap R K (b.repr m i) := by
-  set bK := b.extendOfIsLattice K
+public theorem repr_extendOfIsFullLattice_coe {L : Submodule R (Fin r → K)}
+    [Submodule.IsFullLattice K L] (b : Basis (Fin r) R L) (m : L) (i : Fin r) :
+    (b.extendOfIsFullLattice K).repr (m : Fin r → K) i = algebraMap R K (b.repr m i) := by
+  set bK := b.extendOfIsFullLattice K
   have hm : (m : Fin r → K) = ∑ j, algebraMap R K (b.repr m j) • bK j := by
     conv_lhs => rw [← b.sum_repr m]
     rw [Submodule.coe_sum]
     refine Finset.sum_congr rfl fun j _ => ?_
-    rw [Submodule.coe_smul_of_tower, Basis.extendOfIsLattice_apply, algebraMap_smul]
+    rw [Submodule.coe_smul_of_tower, Basis.extendOfIsFullLattice_apply, algebraMap_smul]
   rw [hm, ← bK.equivFun_apply, map_sum]
   simp only [map_smul, Basis.equivFun_self, Finset.sum_apply, Pi.smul_apply,
     smul_eq_mul, mul_ite, mul_one, mul_zero]
@@ -274,11 +275,13 @@ public theorem exists_conj_hasIntegralEntries [IsPrincipalIdealRing R] [Topologi
     (hR : IsOpen ((algebraMap R K).range : Set K))
     (hρ : Continuous fun g => (ρ g : Matrix (Fin r) (Fin r) K)) :
     ∃ P : GL (Fin r) K, ∀ g, HasIntegralEntries R (P * ρ g * P⁻¹).val := by
-  have := isLattice_integralStableLattice R ρ hR hρ
+  have := isFullLattice_integralStableLattice R ρ hR hρ
   have hrank : finrank R (integralStableLattice R ρ) = r := by
-    rw [Submodule.IsLattice.finrank_of_pi K, Fintype.card_fin]
-  let b : Basis (Fin r) R (integralStableLattice R ρ) := Module.finBasisOfFinrankEq _ _ hrank
-  let bK := b.extendOfIsLattice K
+    rw [Submodule.IsFullLattice.finrank_eq K, Module.finrank_fin_fun]
+  obtain ⟨b₀, -⟩ :=
+    Submodule.IsLattice.exists_basis_linearIndependent K (integralStableLattice R ρ)
+  let b : Basis (Fin r) R (integralStableLattice R ρ) := b₀.reindex (finCongr hrank)
+  let bK := b.extendOfIsFullLattice K
   let e := Pi.basisFun K (Fin r)
   let P : GL (Fin r) K :=
     ⟨e.toMatrix bK, bK.toMatrix e, Basis.toMatrix_mul_toMatrix_flip _ _,
@@ -289,10 +292,10 @@ public theorem exists_conj_hasIntegralEntries [IsPrincipalIdealRing R] [Topologi
     rw [inv_inv, ← basis_toMatrix_mul_linearMap_toMatrix_mul_basis_toMatrix bK e bK e,
       LinearMap.toMatrix_eq_toMatrix', LinearMap.toMatrix'_toLin']
     rfl
-  rw [hconj, LinearMap.toMatrix_apply, Matrix.toLin'_apply, Basis.extendOfIsLattice_apply]
+  rw [hconj, LinearMap.toMatrix_apply, Matrix.toLin'_apply, Basis.extendOfIsFullLattice_apply]
   have hmem : (ρ g).val *ᵥ (b j : Fin r → K) ∈ integralStableLattice R ρ :=
-    mulVec_mem_integralStableLattice R ρ g (b j).2
-  have := repr_extendOfIsLattice_coe R b ⟨_, hmem⟩ i
+    mulVec_mem_integralStableLattice R ρ g (b j).property
+  have := repr_extendOfIsFullLattice_coe R b ⟨_, hmem⟩ i
   simp only at this
   rw [this]
   exact ⟨_, rfl⟩
@@ -453,7 +456,7 @@ public theorem mem_integralClosure_iff_repr [Finite ι]
   rw [← ha i, Basis.localizationLocalization_apply]
   change (algebraMap ℤ_[ℓ] ℚ_[ℓ] (a i)) • ((b i : integralClosure ℤ_[ℓ] E) : E) ∈ _
   rw [Algebra.smul_def, ← IsScalarTower.algebraMap_apply ℤ_[ℓ] ℚ_[ℓ] E]
-  exact Subalgebra.mul_mem _ (Subalgebra.algebraMap_mem _ _) (b i).2
+  exact Subalgebra.mul_mem _ (Subalgebra.algebraMap_mem _ _) (b i).property
 
 variable [TopologicalSpace E] [IsModuleTopology ℚ_[ℓ] E]
 
@@ -476,7 +479,7 @@ public theorem isOpen_range_algebraMap_integralClosure :
     IsOpen ((algebraMap (integralClosure ℤ_[ℓ] E) E).range : Set E) := by
   convert isOpen_integralClosure ℓ E
   ext y
-  exact ⟨fun ⟨z, hz⟩ => hz ▸ z.2, fun hy => ⟨⟨y, hy⟩, rfl⟩⟩
+  exact ⟨fun ⟨z, hz⟩ => hz ▸ z.property, fun hy => ⟨⟨y, hy⟩, rfl⟩⟩
 
 /-! ### The integral model of a representation over `O_E` -/
 

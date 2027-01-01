@@ -80,8 +80,8 @@ theorem reesAlgebraCongr_mem_reesGrading {I : Ideal R} {J : Ideal R'}
     (h : J = I.map (e : R →+* R')) {k : ℕ} (b : ↥(reesGrading I k)) :
     reesAlgebraCongr e h (b : ↥(reesAlgebra I)) ∈ reesGrading J k := by
   intro i hi
-  show (((b : ↥(reesAlgebra I)) : Polynomial R).map (e : R →+* R')).coeff i = 0
-  rw [Polynomial.coeff_map, b.2 i hi, map_zero]
+  change (((b : ↥(reesAlgebra I)) : Polynomial R).map (e : R →+* R')).coeff i = 0
+  rw [Polynomial.coeff_map, b.property i hi, map_zero]
 
 /-- **The transport of the Rees algebra along a ring isomorphism is `e` on the degree-`k`
 coefficient**, the degree-`k` part of either Rees algebra being the corresponding power of the
@@ -108,13 +108,13 @@ concrete section is at hand. This is the homogeneous counterpart of
 `Stacks.Blowup.reesSectionsRingEquiv_algebraMap`, which is the degree-zero case. -/
 theorem reesSectionsRingEquiv_coe_reesGrading {X : Scheme.{u}} (J : X.IdealSheafData)
     (U : X.affineOpens) (k : ℕ) (c : ↥(reesGrading (J.ideal U) k))
-    (σ : (reesPiece J (k : ℤ)).val.obj (op U.1))
-    (hσ : reesPieceAmbient J (k : ℤ) U.1 σ =
-      ((reesGradingEquivPow (J.ideal U) k).symm c : Γ(X, U.1))) :
+    (σ : (reesPiece J (k : ℤ)).val.obj (op U.val))
+    (hσ : reesPieceAmbient J (k : ℤ) U.val σ =
+      ((reesGradingEquivPow (J.ideal U) k).symm c : Γ(X, U.val))) :
     reesSectionsRingEquiv J U (c : ↥(reesAlgebra (J.ideal U))) =
       (reesGradedAlgebra J).ungradedIncl (k : ℤ) σ := by
   have h1 : (AlgebraicGeometry.reesSectionRingEquiv J U) (DirectSum.of
-        ((AlgebraicGeometry.reesSituation J).sectionPieces U.1) k
+        ((AlgebraicGeometry.reesSituation J).sectionPieces U.val) k
         ((AlgebraicGeometry.reesGradedPieceEquiv J U k).symm c)) =
       (c : ↥(reesAlgebra (J.ideal U))) :=
     (AlgebraicGeometry.reesSectionToAddHom_of J U k _).trans
@@ -122,38 +122,38 @@ theorem reesSectionsRingEquiv_coe_reesGrading {X : Scheme.{u}} (J : X.IdealSheaf
         ((AlgebraicGeometry.reesGradedPieceEquiv J U k).apply_symm_apply c))
   have h1' : (AlgebraicGeometry.reesSectionRingEquiv J U).symm
         (c : ↥(reesAlgebra (J.ideal U))) =
-      DirectSum.of ((AlgebraicGeometry.reesSituation J).sectionPieces U.1) k
+      DirectSum.of ((AlgebraicGeometry.reesSituation J).sectionPieces U.val) k
         ((AlgebraicGeometry.reesGradedPieceEquiv J U k).symm c) := by
     rw [← h1, RingEquiv.symm_apply_apply]
   have hpe : ((AlgebraicGeometry.reesPieceEquiv J U k)
-        ((AlgebraicGeometry.reesGradedPieceEquiv J U k).symm c) : Γ(X, U.1)) =
-      ((reesGradingEquivPow (J.ideal U) k).symm c : Γ(X, U.1)) :=
-    congrArg (fun z : ↥(J.ideal U ^ k) => (z : Γ(X, U.1)))
+        ((AlgebraicGeometry.reesGradedPieceEquiv J U k).symm c) : Γ(X, U.val)) =
+      ((reesGradingEquivPow (J.ideal U) k).symm c : Γ(X, U.val)) :=
+    congrArg (fun z : ↥(J.ideal U ^ k) => (z : Γ(X, U.val)))
       ((AlgebraicGeometry.reesPieceEquiv J U k).apply_symm_apply _)
   have hσ₀ : σ = ((reesSituationModel J).compare U k).symm
       ((AlgebraicGeometry.reesGradedPieceEquiv J U k).symm c) := by
-    refine reesPieceAmbient_injective J (k : ℤ) (Int.natCast_nonneg k) U.1 (hσ.trans ?_)
+    refine reesPieceAmbient_injective J (k : ℤ) (Int.natCast_nonneg k) U.val (hσ.trans ?_)
     refine hpe.symm.trans (Eq.trans ?_
       (((reesSituationModel J).coe_reesPieceEquiv_compare U k _).trans
         (reesPieceAffineEquiv_coe J (k : ℤ) (Int.natCast_nonneg k) U _)))
-    exact congrArg (fun z => ((AlgebraicGeometry.reesPieceEquiv J U k z) : Γ(X, U.1)))
+    exact congrArg (fun z => ((AlgebraicGeometry.reesPieceEquiv J U k z) : Γ(X, U.val)))
       (((reesSituationModel J).compare U k).apply_symm_apply _).symm
   have hs : ((reesSituationModel J).sectionRingEquiv U).symm
-        (DirectSum.of ((AlgebraicGeometry.reesSituation J).sectionPieces U.1) k
+        (DirectSum.of ((AlgebraicGeometry.reesSituation J).sectionPieces U.val) k
           ((AlgebraicGeometry.reesGradedPieceEquiv J U k).symm c)) =
-      DirectSum.of ((reesSituation J).sectionPieces U.1) k
+      DirectSum.of ((reesSituation J).sectionPieces U.val) k
         (((reesSituationModel J).compare U k).symm
           ((AlgebraicGeometry.reesGradedPieceEquiv J U k).symm c)) :=
     (reesSituationModel J).sectionInv_of U k _
   refine Eq.trans ?_ (congrArg ((reesGradedAlgebra J).ungradedIncl (k : ℤ)) hσ₀).symm
   change Stacks.RelativeSpec.totalSectionsRingEquiv X (reesGradedAlgebra J)
-      (fun i j W a b => reesMultiplication_comm J i j W a b) U.2
-      (Situation.sectionRingTotalEquiv (reesSituation J) U.1
+      (fun i j W a b => reesMultiplication_comm J i j W a b) U.property
+      (Situation.sectionRingTotalEquiv (reesSituation J) U.val
         (((reesSituationModel J).sectionRingEquiv U).symm
           ((AlgebraicGeometry.reesSectionRingEquiv J U).symm
             (c : ↥(reesAlgebra (J.ideal U)))))) = _
   rw [h1', hs]
-  exact congrArg _ (Situation.sectionRingToTotal_of (reesSituation J) U.1 k _)
+  exact congrArg _ (Situation.sectionRingToTotal_of (reesSituation J) U.val k _)
 
 end Stacks.Blowup
 

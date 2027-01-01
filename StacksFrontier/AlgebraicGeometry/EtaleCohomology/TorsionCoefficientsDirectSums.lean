@@ -67,8 +67,8 @@ the underlying abelian sheaf of an injective sheaf of `Λ`-modules is acyclic fo
 direct image and for abelian global sections (the acyclicity behind [Stacks, Tag 03FD]), so that
 forgetting the module structure commutes with taking higher direct images and cohomology
 (`Stacks.Cohomology.AcyclicCollapse.rightDerivedCompIsoOfAcyclic`, [Stacks, Tag 015M]). The
-acyclicity is proved in
-`StacksFrontier/CategoryTheory/Sites/Cohomology/HigherDirectImage/InjectiveModuleSheafAcyclicity.lean`
+acyclicity is proved in the module
+`StacksFrontier.CategoryTheory.Sites.Cohomology.HigherDirectImage.InjectiveModuleSheafAcyclicity`
 for sheaves of modules over a sheaf of rings; it is transported to sheaves valued in
 `ModuleCat Λ` through the equivalence
 `Stacks.ConstantSheaf.constantSheafModuleEquivalence` with sheaves of modules over the constant
@@ -197,7 +197,7 @@ private theorem torsionSheafProperty_etaleModuleForget_obj_aux (Λ : Type) [Ring
     Stacks.Torsion.torsionSheafProperty X.smallEtaleTopology
       ((etaleModuleForget Λ X).obj F) :=
   fun U x => ⟨⊤, X.smallEtaleTopology.top_mem U, fun V g _ => ⟨n, hn, by
-    show n • ((F.obj.map g.op).hom x : F.obj.obj (op V)) = 0
+    change n • ((F.obj.map g.op).hom x : F.obj.obj (op V)) = 0
     rw [← Nat.cast_smul_eq_nsmul Λ, hΛ, zero_smul]⟩⟩
 
 /-- **The underlying abelian sheaf of a sheaf of `ℤ/nℤ`-modules is torsion**, for `n ≥ 1`: every
@@ -235,6 +235,8 @@ theorem exists_injective_sheafOfModules_toSheaf_iso (I : EtaleModules.{u, 0} Λ 
   let : X.smallEtaleTopology.HasSheafCompose
       (forget₂ (ModuleCat.{u + 1} (ULift.{u + 1} Λ)) AddCommGrpCat.{u + 1}) :=
     Stacks.ModuleSheaf.hasSheafCompose_forget₂.{u + 1} (ULift.{u + 1} Λ) _
+  let : HasSheafify X.smallEtaleTopology CommRingCat.{u + 1} :=
+    Stacks.SheafifyCommRing.hasSheafifyCommRingCat.{u + 1, u, u + 1} X.smallEtaleTopology
   let E₂ := Stacks.ConstantSheaf.constantSheafModuleEquivalence X.smallEtaleTopology
     (R := ULift.{u + 1} Λ)
   refine ⟨_, E₂.functor.obj (E₁.functor.obj I),
@@ -563,7 +565,9 @@ Here `cd(f)` is `AlgebraicGeometry.Scheme.Hom.etaleCohomologicalDimension`, [Sta
 and `Rf_*` is any unbounded right derived functor `RF` of the direct image of sheaves of
 `Λ`-modules on the small étale sites, with derivation unit `α`, in any model of the two derived
 categories. -/
-@[stacks 0F11 "(1)"]
+@[stacks 0F11 "(1): Rf_* : D(X_étale, Λ) ⟶ D(Y_étale, Λ) commutes with direct sums for f
+quasi-compact and quasi-separated with cd(f) < ∞, for every commutative ring Λ with n = 0 in Λ
+for some n ≥ 1 (the source's case is Λ = ℤ/nℤ)"]
 theorem preservesColimitsOfShape_derivedDirectImage_of_natCast_eq_zero
     {X Y : Scheme.{u}} (f : X ⟶ Y) [QuasiCompact f] [QuasiSeparated f]
     (hcd : f.etaleCohomologicalDimension < ⊤)
@@ -590,7 +594,9 @@ Here `cd(X)` is `AlgebraicGeometry.Scheme.etaleCohomologicalDimension`, [Stacks,
 `RΓ(X, -)` is any unbounded right derived functor `RF` of the global sections of sheaves of
 `Λ`-modules on the small étale site, with derivation unit `α`, in any model of the two derived
 categories. -/
-@[stacks 0F11 "(2)"]
+@[stacks 0F11 "(2): RΓ(X, -) : D(X_étale, Λ) ⟶ D(Λ) commutes with direct sums for X
+quasi-compact and quasi-separated with cd(X) < ∞, for every commutative ring Λ with n = 0 in Λ
+for some n ≥ 1 (the source's case is Λ = ℤ/nℤ)"]
 theorem preservesColimitsOfShape_derivedGlobalSections_of_natCast_eq_zero
     (X : Scheme.{u}) [CompactSpace X] [QuasiSeparatedSpace X]
     (hcd : Scheme.etaleCohomologicalDimension X < ⊤)

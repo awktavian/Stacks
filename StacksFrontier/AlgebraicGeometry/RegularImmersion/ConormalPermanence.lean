@@ -22,6 +22,8 @@ run over the image of `Z`.  If `I` and `J` are Koszul-regular and the map of cot
 `I_x/𝔪_x I_x ⟶ J_x/𝔪_x J_x` is injective, then the ideal of `Z` in `Y` is Koszul-regular.  This
 is part (3) of [Stacks Project, Tag 068Z] with the injectivity — the one consequence the source
 draws from exactness and local splitness of the conormal sequence — taken as the hypothesis.
+Part (3) as stated, from exactness and local splitness of the conormal sequence, is
+`Stacks.AlgebraicGeometry.isKoszulRegularImmersion_of_comp_of_isSplitExactConormalSequence`.
 
 ## Main definitions
 
@@ -141,7 +143,7 @@ of `J`. -/
 @[simp]
 theorem cotangentFibreMap_mk {I J : Ideal R} (h : I ≤ J) (x : I) :
     cotangentFibreMap h (Submodule.Quotient.mk x) =
-      Submodule.Quotient.mk ⟨(x : R), h x.2⟩ :=
+      Submodule.Quotient.mk ⟨(x : R), h x.property⟩ :=
   rfl
 
 /-! ### Local Koszul-regular generators from a basis of the cotangent fibre -/
@@ -188,23 +190,23 @@ theorem exists_koszulRegular_sections_of_basis {X : LocallyRingedSpace.{u}}
   obtain ⟨hrs, U, hxU, iUV, fU, a, haunit, hgerm, heq⟩ :=
     exists_invertible_change_of_local_generators J x f b hf hsupp V hxV g hgen' hqr
   subst hrs
-  replace heq : ∀ i, (fU i).1 = ∑ k, a i k * X.presheaf.map iUV.op (g k) := by
+  replace heq : ∀ i, (fU i).val = ∑ k, a i k * X.presheaf.map iUV.op (g k) := by
     simpa using heq
   have hUV : U ≤ V := leOfHom iUV
   have hres : iUV = homOfLE hUV := Subsingleton.elim _ _
   have key : ∀ (y : X) (hy : y ∈ U),
-      Jid (germFamily X.toRingedSpace U (fun i ↦ (fU i).1) y hy) =
+      Jid (germFamily X.toRingedSpace U (fun i ↦ (fU i).val) y hy) =
         Jid (fun k ↦ X.presheaf.germ V y (hUV hy) (g k)) := by
     intro y hy
     have hunit : IsUnit (a.map (X.presheaf.germ U y hy).hom) := by
       simpa [RingHom.mapMatrix_apply] using
         haunit.map (RingHom.mapMatrix (X.presheaf.germ U y hy).hom)
-    have hfam : germFamily X.toRingedSpace U (fun i ↦ (fU i).1) y hy =
+    have hfam : germFamily X.toRingedSpace U (fun i ↦ (fU i).val) y hy =
         (a.map (X.presheaf.germ U y hy).hom).mulVec
           (fun k ↦ X.presheaf.germ V y (hUV hy) (g k)) := by
       funext i
-      have h1 : germFamily X.toRingedSpace U (fun i ↦ (fU i).1) y hy i =
-          X.presheaf.germ U y hy (fU i).1 := rfl
+      have h1 : germFamily X.toRingedSpace U (fun i ↦ (fU i).val) y hy i =
+          X.presheaf.germ U y hy (fU i).val := rfl
       have h2 : (a.map (X.presheaf.germ U y hy).hom).mulVec
             (fun k ↦ X.presheaf.germ V y (hUV hy) (g k)) i =
           ∑ k, X.presheaf.germ U y hy (a i k) * X.presheaf.germ V y (hUV hy) (g k) := rfl
@@ -212,12 +214,12 @@ theorem exists_koszulRegular_sections_of_basis {X : LocallyRingedSpace.{u}}
       refine Finset.sum_congr rfl fun k _ ↦ ?_
       rw [map_mul, hres, X.presheaf.germ_res_apply]
     rw [hfam, Jid, Jid, span_range_mulVec_eq hunit]
-  refine ⟨U, hxU, fun i ↦ (fU i).1, hgerm, ?_, fun y hy ↦ ?_⟩
+  refine ⟨U, hxU, fun i ↦ (fU i).val, hgerm, ?_, fun y hy ↦ ?_⟩
   · exact isGeneratedByOn_of_forall_stalkIdeal_eq J _ fun y hy ↦ by
       rw [key y hy, hgen' y (hUV hy)]
   · exact (Koszul.regularity_of_generators_of_eq_span_range
       (Jid (fun k ↦ X.presheaf.germ V y (hUV hy) (g k)))
-      (germFamily X.toRingedSpace U (fun i ↦ (fU i).1) y hy) (key y hy)).2.2
+      (germFamily X.toRingedSpace U (fun i ↦ (fU i).val) y hy) (key y hy)).2.2
       ⟨_, rfl, hK y (hUV hy)⟩
 
 /-! ### Linear independence of the image of a basis of the cotangent fibre -/
@@ -337,7 +339,7 @@ theorem exists_adapted_koszulRegular_sections
     (IsLocalRing.maximalIdeal (X.presheaf.stalk x) •
       (⊤ : Submodule (X.presheaf.stalk x) (stalkIdeal J x))) (bJ (Sum.inr b))
   set fJ : Fin (nI + m) → stalkIdeal J x :=
-    Fin.append (fun a ↦ ⟨(fI a : X.presheaf.stalk x), hle (fI a).2⟩) w with hfJdef
+    Fin.append (fun a ↦ ⟨(fI a : X.presheaf.stalk x), hle (fI a).property⟩) w with hfJdef
   set bJ' := bJ.reindex finSumFinEquiv with hbJ'def
   have hfJ : ∀ k, bJ' k = Submodule.Quotient.mk (fJ k) := by
     intro k
@@ -404,11 +406,11 @@ sheaf of `i` is Koszul-regular.
 Over an affine open `U` of `X` around the image of the point, local generators `f` of the ideal
 of `Y` extend to local generators `f, g` of the ideal of `Z`, both Koszul-regular, and the
 images of the `g` under `j` on sections generate the ideal of `Z` in `Y` and are Koszul-regular
-by [Stacks Project, Tag 068M]. -/
-@[stacks 068Z "part (3) for closed immersions: Koszul-regularity of `j` and of `i ≫ j` together \
-with injectivity of the cotangent-fibre map `I_x/𝔪_x I_x ⟶ J_x/𝔪_x J_x` gives Koszul-regularity \
-of `i`. That injectivity is a hypothesis here, not derived from exactness and local splitness of \
-the conormal sequence"]
+by [Stacks Project, Tag 068M].
+
+Part (3) of [Stacks Project, Tag 068Z] as stated, for immersions with an exact and locally split
+conormal sequence, is
+`Stacks.AlgebraicGeometry.isKoszulRegularImmersion_of_comp_of_isSplitExactConormalSequence`. -/
 theorem isKoszulRegularIdealSheaf_of_comp (i : Z ⟶ Y) (j : Y ⟶ X)
     [IsClosedImmersion i] [IsClosedImmersion j]
     (hinj : ∀ z : Z, Function.Injective (conormalFibreMap i j z))

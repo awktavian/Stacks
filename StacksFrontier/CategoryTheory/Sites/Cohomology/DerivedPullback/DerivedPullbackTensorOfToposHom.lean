@@ -81,7 +81,7 @@ attribute [local instance] hasLeftDerivedFunctor_pullbackOnHomotopy
 
 attribute [local instance 2000] CategoryTheory.Abelian.hasBinaryBiproducts
 
-variable {X : RingedTopos.{u, c, u}} {Y : RingedTopos.{u, c', u}}
+variable {X : RingedSite.{c, u, u}} {Y : RingedSite.{c', u, u}}
   [X.J.HasSheafCompose (forget RingCat.{u})] [Y.J.HasSheafCompose (forget RingCat.{u})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -169,6 +169,7 @@ def pullbackTensorTotalComplexIso
         (Stacks.SheafOfModules.Tensor.sheafTensor X.O) (ComplexShape.up ℤ) :=
   pullbackTensorTotalIso f.toModulesHom K L
 
+omit [HasSheafify X.J (Type u)] [HasSheafify Y.J (Type u)] in
 /-- The comparison of total tensor complexes of Stacks 03EL is natural in the pair of
 complexes. -/
 lemma pullbackTensorTotalComplexIso_hom_naturality
@@ -188,8 +189,8 @@ lemma pullbackTensorTotalComplexIso_hom_naturality
 
 section Models
 
-variable (TX : Stacks.SheafOfModules.DerivedTensorProduct.{c, u, u} X.toRingedSite)
-  (TY : Stacks.SheafOfModules.DerivedTensorProduct.{c', u, u} Y.toRingedSite)
+variable (TX : Stacks.SheafOfModules.DerivedTensorProduct.{c, u, u} X)
+  (TY : Stacks.SheafOfModules.DerivedTensorProduct.{c', u, u} Y)
 
 /-- **Steps 1 and 2 of the chain**: for K-flat `K` and `L` with flat terms, `Lf^*(K ⊗^L L)` is
 the image in `D(O)` of the degreewise pullback of the total tensor complex. -/

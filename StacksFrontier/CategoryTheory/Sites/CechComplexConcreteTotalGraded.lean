@@ -87,9 +87,10 @@ variable [Fintype ι] [DecidableEq ι]
 /-- **The tensor product with a total Čech complex, degreewise**: each term is a finite product,
 and tensor products commute with finite products. -/
 def tensorTotEquiv (n : ℤ) : N ⊗[A] TotX U Q n ≃ₗ[A] TotX U (tensorCoeff N Q) n :=
-  (TensorProduct.piRight A A N (fun i : TotIndex n => Cochain U (Q.X i.1.2) i.1.1)).trans
+  (TensorProduct.piRight A A N (fun i : TotIndex n => Cochain U (Q.X i.val.2) i.val.1)).trans
     (LinearEquiv.piCongrRight fun i =>
-      TensorProduct.piRight A A N (fun t : Fin (i.1.1 + 1) → ι => (Q.X i.1.2).obj (op (inter U t))))
+      TensorProduct.piRight A A N
+          (fun t : Fin (i.val.1 + 1) → ι => (Q.X i.val.2).obj (op (inter U t))))
 
 /-- `tensorTotEquiv` sends `ν ⊗ x` to the cochain with components `ν ⊗ x_{i,t}`. -/
 theorem tensorTotEquiv_tmul (n : ℤ) (ν : N) (x : TotX U Q n) :
@@ -153,7 +154,7 @@ restriction. -/
 theorem gradedCres_mk (k a : ℕ) {m : ℕ} (t : Fin (m + 2) → ι) (j : Fin (m + 2))
     (y : F.step k a (t ∘ Fin.succAbove j)) :
     F.gradedCres k a t j (Submodule.Quotient.mk y) =
-      Submodule.Quotient.mk ⟨cres U (P.X a) (Fin.succAbove j) t y, F.cres_mem k a t j y.2⟩ :=
+      Submodule.Quotient.mk ⟨cres U (P.X a) (Fin.succAbove j) t y, F.cres_mem k a t j y.property⟩ :=
   rfl
 
 /-- The differential, on the graded pieces of the coefficients. -/
@@ -168,7 +169,7 @@ the differential. -/
 theorem gradedD_mk (k a : ℕ) {m : ℕ} (t : Fin (m + 1) → ι) (y : F.step k a t) :
     F.gradedD k a t (Submodule.Quotient.mk y) =
       Submodule.Quotient.mk ⟨((P.d a (a + 1)).app (op (inter U t))).hom y,
-        F.d_le k a t ⟨y, y.2, rfl⟩⟩ :=
+        F.d_le k a t ⟨y, y.property, rfl⟩⟩ :=
   rfl
 
 /-- An element of the `k`-th step in degree `a < k` vanishes. -/
@@ -183,7 +184,8 @@ theorem subsingleton_gradedValue {k a : ℕ} (h : a < k) {m : ℕ} (t : Fin (m +
   induction x using Submodule.Quotient.induction_on with | H x =>
   induction y using Submodule.Quotient.induction_on with | H y =>
   congr 1
-  exact Subtype.ext ((F.eq_zero_of_mem_step h x.2).trans (F.eq_zero_of_mem_step h y.2).symm)
+  exact Subtype.ext ((F.eq_zero_of_mem_step h x.property).trans
+      (F.eq_zero_of_mem_step h y.property).symm)
 
 
 /-- In the `k`-th graded piece, the class of the Čech differential `(δs)_t` is the alternating
@@ -254,22 +256,22 @@ variable {U N Q} {F : InterFiltration U P} {k : ℕ} (D : GradedTensorData U N Q
 
 /-- The index `(p, k + b)` of degree `n` corresponding to the index `(p, b)` of degree `n - k`. -/
 abbrev upIndex {n : ℤ} (j : TotIndex (n - k)) : TotIndex n :=
-  ⟨(j.1.1, k + j.1.2), by have := j.2; push_cast; omega⟩
+  ⟨(j.val.1, k + j.val.2), by have := j.property; push_cast; omega⟩
 
 /-- The componentwise identification of the graded pieces, in degree `n`. -/
 def gradedMap (n : ℤ) :
-    (∀ (i : TotIndex n) (t : Fin (i.1.1 + 1) → ι), F.GradedValue (U := U) k i.1.2 t) →+
+    (∀ (i : TotIndex n) (t : Fin (i.val.1 + 1) → ι), F.GradedValue (U := U) k i.val.2 t) →+
       TotX U (tensorCoeff N Q) (n - k) where
-  toFun x j t := (D.Φ j.1.2 t).symm (x (upIndex j) t)
+  toFun x j t := (D.Φ j.val.2 t).symm (x (upIndex j) t)
   map_zero' := by funext j t; exact map_zero _
   map_add' x y := by funext j t; exact map_add _ _ _
 
 /-- The component of `gradedMap` at the index `j` is the inverse identification applied to the
 component at `upIndex j`. -/
 theorem gradedMap_apply (n : ℤ)
-    (x : ∀ (i : TotIndex n) (t : Fin (i.1.1 + 1) → ι), F.GradedValue (U := U) k i.1.2 t)
-    (j : TotIndex (n - k)) (t : Fin (j.1.1 + 1) → ι) :
-    D.gradedMap n x j t = (D.Φ j.1.2 t).symm (x (upIndex j) t) :=
+    (x : ∀ (i : TotIndex n) (t : Fin (i.val.1 + 1) → ι), F.GradedValue (U := U) k i.val.2 t)
+    (j : TotIndex (n - k)) (t : Fin (j.val.1 + 1) → ι) :
+    D.gradedMap n x j t = (D.Φ j.val.2 t).symm (x (upIndex j) t) :=
   rfl
 
 /-- `gradedMap` is injective. -/
@@ -287,9 +289,9 @@ theorem gradedMap_injective (n : ℤ) : Function.Injective (D.gradedMap n) := by
 theorem gradedMap_surjective (n : ℤ) : Function.Surjective (D.gradedMap n) := by
   intro z
   classical
-  refine ⟨fun i t => if h : k ≤ i.1.2 then
-    (Nat.add_sub_cancel' h) ▸ D.Φ (i.1.2 - k) t (z ⟨(i.1.1, i.1.2 - k), by
-      have := i.2; push_cast [Nat.cast_sub h]; omega⟩ t) else 0, ?_⟩
+  refine ⟨fun i t => if h : k ≤ i.val.2 then
+    (Nat.add_sub_cancel' h) ▸ D.Φ (i.val.2 - k) t (z ⟨(i.val.1, i.val.2 - k), by
+      have := i.property; push_cast [Nat.cast_sub h]; omega⟩ t) else 0, ?_⟩
   funext ⟨⟨p, b⟩, hpb⟩ t
   rw [gradedMap_apply]
   simp only [upIndex, Nat.le_add_right, dite_true]
@@ -325,10 +327,10 @@ def degreeEquiv (n : ℤ) :
 /-- At the index `j`, `degreeEquiv` sends the class of an element `y` of the `k`-th step to the
 inverse identification of the class of the component of `y` at `upIndex j`. -/
 theorem degreeEquiv_mk (n : ℤ) (y : F.totStep (U := U) k n) (j : TotIndex (n - k))
-    (t : Fin (j.1.1 + 1) → ι) :
+    (t : Fin (j.val.1 + 1) → ι) :
     D.degreeEquiv n (Submodule.Quotient.mk y) j t =
-      (D.Φ j.1.2 t).symm
-        (Submodule.Quotient.mk ⟨(y : TotX U P n) (upIndex j) t, y.2 (upIndex j) t⟩) :=
+      (D.Φ j.val.2 t).symm
+        (Submodule.Quotient.mk ⟨(y : TotX U P n) (upIndex j) t, y.property (upIndex j) t⟩) :=
   rfl
 
 /-- `degreeEquiv` sends the class of an element `y` of the `k`-th step to the cochain whose
@@ -336,8 +338,8 @@ component at `j` is the inverse identification of the class of the component of 
 `upIndex j`. -/
 theorem degreeEquiv_mk' (n : ℤ) (y : F.totStep (U := U) k n) :
     D.degreeEquiv n (Submodule.Quotient.mk y) = fun j t =>
-      (D.Φ j.1.2 t).symm
-        (Submodule.Quotient.mk ⟨(y : TotX U P n) (upIndex j) t, y.2 (upIndex j) t⟩) :=
+      (D.Φ j.val.2 t).symm
+        (Submodule.Quotient.mk ⟨(y : TotX U P n) (upIndex j) t, y.property (upIndex j) t⟩) :=
   rfl
 
 /-- The differential of `gr^k Tot(Č(U, P))` sends the class of `y` to the class of the total
@@ -346,7 +348,7 @@ theorem graded_d_mk (n m : ℤ) (h : n + 1 = m) (y : F.totStep (U := U) k n) :
     ((F.totFiltration (U := U)).graded k).d n m (Submodule.Quotient.mk y) =
       Submodule.Quotient.mk (⟨totDTo U P n m h y, by
         rw [← cechTot_d_apply' U P h]
-        exact (F.totFiltration (U := U)).map_d_le k n m (Submodule.mem_map_of_mem y.2)⟩ :
+        exact (F.totFiltration (U := U)).map_d_le k n m (Submodule.mem_map_of_mem y.property)⟩ :
           F.totStep (U := U) k m) := by
   change Submodule.Quotient.mk (⟨((cechTot U P).d n m).hom y, _⟩ : F.totStep (U := U) k m) = _
   congr 2

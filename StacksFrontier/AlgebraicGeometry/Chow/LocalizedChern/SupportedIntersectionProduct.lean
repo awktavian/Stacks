@@ -387,9 +387,8 @@ theorem supportedIntersectionMul_cap
   change chowPush C _ _ _ _ _ (chowPush C _ _ _ _ _ (chowPush C _ _ _ _ _ _)) = _
   rw [chowPush_comp C _ _ _ _ _ _ rfl, chowPush_comp C _ _ _ _ _ _ rfl]
   · rfl
-  all_goals
-    rw [← comp_comp_eq_of_isPullback C sX f₁ f₂ sq iW hW]
-    simp [transportPullbackIso]
+  rw [← comp_comp_eq_of_isPullback C sX f₁ f₂ sq iW hW]
+  simp [transportPullbackIso]
 
 /-- **The product caps to zero where the second factor does.** -/
 theorem BivariantClass.CapVanishesOver.supportedIntersectionMul_right {V : Scheme.{u}}

@@ -58,7 +58,7 @@ theorem isInvertible_hullForms (hreg : AlgebraicGeometry.IsRegular W)
     (U : W.Opens) (hU : ∃ x : W, x ∈ U)
     [SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u}
       ((Scheme.Hom.relativeDifferentials (h ≫ p)).over U) r] :
-    Stacks.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.2 (hullForms p (r : ℤ) h) :=
+    Stacks.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.property (hullForms p (r : ℤ) h) :=
   AlgebraicGeometry.isInvertible_reflexiveHull_exteriorPower_of_genericRank W hreg hdim
     (Scheme.Hom.relativeDifferentials (h ≫ p)) r U hU
 

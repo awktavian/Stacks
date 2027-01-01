@@ -245,7 +245,7 @@ noncomputable def restrictionPairEquivSubtype {X Z Q : AlgebraicSpaces B S hS} (
     {p : RelativeMorphism B S hS Z.obj X.obj Q.obj z.hom (x.hom ≫ z.hom) T //
         RelativeMorphism.LiesOverZ x z p} ≃
       RestrictionPair B S hS x z T where
-  toFun p := ⟨p.1.base, p.1.morphism, p.2⟩
+  toFun p := ⟨p.val.base, p.val.morphism, p.property⟩
   invFun p := ⟨p.toRelativeMorphism, p.over⟩
   left_inv := by
     rintro ⟨⟨base, morphism, commutes⟩, hp⟩
@@ -265,16 +265,16 @@ noncomputable def restrictionOfScalarsPresheaf {X Z Q : AlgebraicSpaces B S hS} 
   let H := relativeHomData B S hS Z.obj X.obj Q.obj z.hom (x.hom ≫ z.hom)
     Z.property X.property Q.property
   { obj := fun T => {v : H.functor.obj T // RelativeMorphism.LiesOverZ x z (H.sections T.unop v)}
-    map := fun {T U} f => ↾fun v => ⟨H.functor.map f.unop.op v.1, by
-      obtain ⟨-, q, -, hsnd, hmor⟩ := H.sections_map f.unop v.1
-      change (H.sections U.unop (H.functor.map f.unop.op v.1)).morphism ≫ x.hom = _
-      rw [hmor, Category.assoc, v.2, hsnd]⟩
+    map := fun {T U} f => ↾fun v => ⟨H.functor.map f.unop.op v.val, by
+      obtain ⟨-, q, -, hsnd, hmor⟩ := H.sections_map f.unop v.val
+      change (H.sections U.unop (H.functor.map f.unop.op v.val)).morphism ≫ x.hom = _
+      rw [hmor, Category.assoc, v.property, hsnd]⟩
     map_id := fun T => by
       ext v
-      exact Functor.map_id_apply H.functor T v.1
+      exact Functor.map_id_apply H.functor T v.val
     map_comp := fun {T U V} f g => by
       ext v
-      exact Functor.map_comp_apply H.functor f g v.1 }
+      exact Functor.map_comp_apply H.functor f g v.val }
 
 /-- The data the restriction-of-scalars functor of Stacks 05YA is specified by: a presheaf on
 the big fppf site of `S`, the identification of its sections over a scheme `T` with the pairs of
@@ -309,15 +309,15 @@ noncomputable def restrictionOfScalars {X Z Q : AlgebraicSpaces B S hS} (x : X �
     pairEquiv := fun T =>
       (Equiv.subtypeEquiv (H.sections T) fun _ => Iff.rfl).trans
         (restrictionPairEquivSubtype x z (yoneda.obj T))
-    natural := fun f v => H.sections_map f v.1
+    natural := fun f v => H.sections_map f v.val
     projection :=
-      { app := fun T => ↾fun v => yonedaEquiv ((H.sections T.unop v.1).base)
+      { app := fun T => ↾fun v => yonedaEquiv ((H.sections T.unop v.val).base)
         naturality := fun T U f => by
           ext v
-          obtain ⟨hbase, -⟩ := H.sections_map f.unop v.1
-          change yonedaEquiv ((H.sections U.unop (H.functor.map f.unop.op v.1)).base) = _
+          obtain ⟨hbase, -⟩ := H.sections_map f.unop v.val
+          change yonedaEquiv ((H.sections U.unop (H.functor.map f.unop.op v.val)).base) = _
           rw [hbase]
-          exact (yonedaEquiv_naturality ((H.sections T.unop v.1).base) f.unop).symm }
+          exact (yonedaEquiv_naturality ((H.sections T.unop v.val).base) f.unop).symm }
     projection_pairEquiv := fun _T _v => rfl }
 
 end AlgebraicGeometry.Space

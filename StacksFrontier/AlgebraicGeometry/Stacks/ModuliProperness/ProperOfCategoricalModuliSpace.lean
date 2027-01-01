@@ -50,15 +50,15 @@ theorem isProper_of_isCategoricalModuliSpace_of_isProper_comp
     {M₀ : AlgebraicSpaces B S hS} (f₀ : 𝒳 ⟶ algebraicSpaceStack.{u, w} B S hS M₀.obj M₀.property)
     (hf₀ : IsCategoricalModuliSpace B S hS M₀ f₀.hom)
     (hf₀UH : AlgebraicStacks.UniversalHomeomorphism B S hS f₀)
-    (hlft : ∀ g₀ : M₀.obj ⟶ Y, Nonempty (f₀.hom ≫ (associatedMap B S hS g₀).1 ≅ p.hom) →
+    (hlft : ∀ g₀ : M₀.obj ⟶ Y, Nonempty (f₀.hom ≫ (associatedMap B S hS g₀).val ≅ p.hom) →
       Space.IsLocallyOfFiniteType B S hS g₀)
     {M : AlgebraicSpaces B S hS} (f : 𝒳 ⟶ algebraicSpaceStack.{u, w} B S hS M.obj M.property)
     (hf : IsCategoricalModuliSpace B S hS M f.hom)
-    (g : M.obj ⟶ Y) (hfg : Nonempty (f.hom ≫ (associatedMap B S hS g).1 ≅ p.hom)) :
+    (g : M.obj ⟶ Y) (hfg : Nonempty (f.hom ≫ (associatedMap B S hS g).val ≅ p.hom)) :
     Space.IsProper B S hS g := by
   obtain ⟨e, he⟩ := exists_iso_of_isCategoricalModuliSpace B S hS hf₀ hf
   obtain ⟨η⟩ := hfg
-  have h₀ : Nonempty (f₀.hom ≫ (associatedMap B S hS (e.hom.hom ≫ g)).1 ≅ p.hom) := by
+  have h₀ : Nonempty (f₀.hom ≫ (associatedMap B S hS (e.hom.hom ≫ g)).val ≅ p.hom) := by
     rw [associatedMap_comp]
     exact ⟨(Bicategory.associator _ _ _).symm ≪≫ eqToIso (by rw [he]) ≪≫ η⟩
   have hprop := isProper_of_universalHomeomorphism_of_isProper_comp B S hS M₀.property hY f₀

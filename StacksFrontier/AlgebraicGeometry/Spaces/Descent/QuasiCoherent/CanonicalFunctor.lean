@@ -129,7 +129,7 @@ def canonicalComparisonIso {A P Q R : AlgebraicSpaces B S hS} (a : P ⟶ Q) (b :
 comparison of the two inverse images of that module. -/
 theorem canonicalComparisonIso_app {A P Q R : AlgebraicSpaces B S hS} (a : P ⟶ Q) (b : P ⟶ R)
     (fi : Q ⟶ A) (fj : R ⟶ A) (h : a ≫ fi = b ≫ fj)
-    (M : Modules.{u, u} B S hS A.1 A.2) :
+    (M : Modules.{u, u} B S hS A.obj A.property) :
     (canonicalComparisonIso B S hS a b fi fj h).app M = canonicalComparison a b fi fj h M := by
   rw [canonicalComparison_eq]
   exact Iso.trans_eqToIso_symm_app (modulePullbackCompIso B S hS a fi)
@@ -138,7 +138,7 @@ theorem canonicalComparisonIso_app {A P Q R : AlgebraicSpaces B S hS} (a : P ⟶
 /-- The canonical comparison of the two inverse images of a module is natural in the module. -/
 theorem canonicalComparison_naturality {A P Q R : AlgebraicSpaces B S hS} (a : P ⟶ Q)
     (b : P ⟶ R) (fi : Q ⟶ A) (fj : R ⟶ A) (h : a ≫ fi = b ≫ fj)
-    {M N : Modules.{u, u} B S hS A.1 A.2} (φ : M ⟶ N) :
+    {M N : Modules.{u, u} B S hS A.obj A.property} (φ : M ⟶ N) :
     (modulePullback B S hS a).map ((modulePullback B S hS fi).map φ) ≫
         (canonicalComparison a b fi fj h N).hom =
       (canonicalComparison a b fi fj h M).hom ≫
@@ -157,7 +157,7 @@ The family is a parameter, pinned to the inverse images of `φ` by a hypothesis 
 written out, so that the statement is the compatibility field of
 `AlgebraicGeometry.Space.QuasiCoherentDescent.DescentDatum.Hom` on the nose: the two descent
 data enter only through their projections, exactly as they do in that field. -/
-theorem canonicalDescentDatum_naturality (M N : Modules.{u, u} B S hS X.1 X.2)
+theorem canonicalDescentDatum_naturality (M N : Modules.{u, u} B S hS X.obj X.property)
     (hM : M.IsQuasicoherentOnSite) (hN : N.IsQuasicoherentOnSite) (φ : M ⟶ N)
     (a : ∀ i, (canonicalDescentDatum B S hS Y f M hM).F i ⟶
       (canonicalDescentDatum B S hS Y f N hN).F i)
@@ -172,7 +172,7 @@ theorem canonicalDescentDatum_naturality (M N : Modules.{u, u} B S hS X.1 X.2)
 
 /-- The morphism of canonical descent data induced by a morphism of quasi-coherent
 `𝒪_X`-modules: the inverse image of that morphism along each member of the family. -/
-def canonicalDescentHom (M N : Modules.{u, u} B S hS X.1 X.2)
+def canonicalDescentHom (M N : Modules.{u, u} B S hS X.obj X.property)
     (hM : M.IsQuasicoherentOnSite) (hN : N.IsQuasicoherentOnSite) (φ : M ⟶ N) :
     canonicalDescentDatum B S hS Y f M hM ⟶
       canonicalDescentDatum B S hS Y f N hN :=
@@ -184,14 +184,14 @@ def canonicalDescentHom (M N : Modules.{u, u} B S hS X.1 X.2)
 quasi-coherent modules is the inverse image of that morphism along the `i`-th member of the
 family. -/
 @[simp]
-theorem canonicalDescentHom_app (M N : Modules.{u, u} B S hS X.1 X.2)
+theorem canonicalDescentHom_app (M N : Modules.{u, u} B S hS X.obj X.property)
     (hM : M.IsQuasicoherentOnSite) (hN : N.IsQuasicoherentOnSite) (φ : M ⟶ N) (i : I) :
     (canonicalDescentHom B S hS Y f M N hM hN φ).app i =
       (modulePullback B S hS (f i)).map φ :=
   rfl
 
 /-- The morphism of canonical descent data induced by an identity is an identity. -/
-theorem canonicalDescentHom_id (M : Modules.{u, u} B S hS X.1 X.2)
+theorem canonicalDescentHom_id (M : Modules.{u, u} B S hS X.obj X.property)
     (hM : M.IsQuasicoherentOnSite) :
     canonicalDescentHom B S hS Y f M M hM hM (𝟙 M) =
       𝟙 (canonicalDescentDatum B S hS Y f M hM) :=
@@ -199,7 +199,7 @@ theorem canonicalDescentHom_id (M : Modules.{u, u} B S hS X.1 X.2)
 
 /-- The morphism of canonical descent data induced by a composite is the composite of the
 induced morphisms. -/
-theorem canonicalDescentHom_comp (M N P : Modules.{u, u} B S hS X.1 X.2)
+theorem canonicalDescentHom_comp (M N P : Modules.{u, u} B S hS X.obj X.property)
     (hM : M.IsQuasicoherentOnSite) (hN : N.IsQuasicoherentOnSite)
     (hP : P.IsQuasicoherentOnSite) (φ : M ⟶ N) (ψ : N ⟶ P) :
     canonicalDescentHom B S hS Y f M P hM hP (φ ≫ ψ) =
@@ -212,7 +212,7 @@ it sends a quasi-coherent `𝒪_X`-module to its canonical descent datum `(M|_{Y
 Stacks 04W5, and a morphism of modules to its inverse images along the members of the
 family. -/
 def canonicalDescentFunctor :
-    QuasicoherentSheaves.{u, u} B S hS X.1 X.2 ⥤ DescentDatum B S hS Y f where
+    QuasicoherentSheaves.{u, u} B S hS X.obj X.property ⥤ DescentDatum B S hS Y f where
   obj M := canonicalDescentDatum B S hS Y f M.obj M.property
   map {M N} φ :=
     canonicalDescentHom B S hS Y f M.obj N.obj M.property N.property φ.hom
@@ -224,14 +224,14 @@ def canonicalDescentFunctor :
 /-- The canonical descent functor sends a quasi-coherent module to its canonical descent
 datum. -/
 @[simp]
-theorem canonicalDescentFunctor_obj (M : QuasicoherentSheaves.{u, u} B S hS X.1 X.2) :
+theorem canonicalDescentFunctor_obj (M : QuasicoherentSheaves.{u, u} B S hS X.obj X.property) :
     (canonicalDescentFunctor B S hS Y f).obj M =
       canonicalDescentDatum B S hS Y f M.obj M.property :=
   rfl
 
 /-- The image of a morphism of quasi-coherent modules under the canonical descent functor is
 the morphism of canonical descent data it induces. -/
-theorem canonicalDescentFunctor_map {M N : QuasicoherentSheaves.{u, u} B S hS X.1 X.2}
+theorem canonicalDescentFunctor_map {M N : QuasicoherentSheaves.{u, u} B S hS X.obj X.property}
     (φ : M ⟶ N) :
     (canonicalDescentFunctor B S hS Y f).map φ =
       canonicalDescentHom B S hS Y f M.obj N.obj M.property N.property φ.hom :=
@@ -241,7 +241,7 @@ theorem canonicalDescentFunctor_map {M N : QuasicoherentSheaves.{u, u} B S hS X.
 canonical descent functor. -/
 @[simp]
 theorem canonicalDescentFunctor_map_app
-    {M N : QuasicoherentSheaves.{u, u} B S hS X.1 X.2} (φ : M ⟶ N) (i : I) :
+    {M N : QuasicoherentSheaves.{u, u} B S hS X.obj X.property} (φ : M ⟶ N) (i : I) :
     ((canonicalDescentFunctor B S hS Y f).map φ).app i =
       (modulePullback B S hS (f i)).map φ.hom :=
   canonicalDescentHom_app B S hS Y f M.obj N.obj M.property N.property φ.hom i

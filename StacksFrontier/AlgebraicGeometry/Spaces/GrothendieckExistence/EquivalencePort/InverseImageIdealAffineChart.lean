@@ -38,12 +38,12 @@ namespace AlgebraicGeometry.Space
 open _root_.AlgebraicGeometry.Space.C1573
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : yoneda.relativelyRepresentable f.hom)
-  (I : (SheafOfModules.unit (smallEtaleRingSheaf B S hS X.1 X.2)).Submodule)
+  (I : (SheafOfModules.unit (smallEtaleRingSheaf B S hS X.obj X.property)).Submodule)
 
 /-- The extension of the sections of `I` over a chart `Q` of `X` to a chart `V` of `Y` lying over
 `Q ×_X Y` lies in the inverse-image ideal. -/
-theorem C1573.map_le_pullbackIdealSubsheaf_obj (Q : SmallEtale B S hS X.1)
-    (V : SmallEtale B S hS Y.1)
+theorem C1573.map_le_pullbackIdealSubsheaf_obj (Q : SmallEtale B S hS X.obj)
+    (V : SmallEtale B S hS Y.obj)
     (v : V ⟶ (smallBaseChange B S hS f hf).obj Q) :
     Ideal.map (chartSectionsRestrict B S hS Y v)
         (Ideal.map (chartIdealPullbackHom B S hS f hf Q) (chartSectionsIdeal B S hS X I Q)) ≤
@@ -57,11 +57,11 @@ For an ideal `I ⊆ 𝒪_X` cartesian on affine charts, an affine chart `Q` of `
 `V` of `Y` with a morphism `v : V ⟶ Q ×_X Y`, the sections of `f⁻¹I · 𝒪_Y` over `V` are the
 extension of `I(Q)` along `𝒪_X(Q) ⟶ 𝒪_Y(Q ×_X Y) ⟶ 𝒪_Y(V)`. -/
 theorem C1573.pullbackIdealSubsheaf_obj_of_isAffine
-    (hI : IsCartesianOnAffineCharts (hF := X.2) I.toSheafOfModules)
-    (Q : SmallEtale B S hS X.1)
-    (hQ : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj Q))
-    (V : SmallEtale B S hS Y.1) (v : V ⟶ (smallBaseChange B S hS f hf).obj Q)
-    (hV : IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj V)) :
+    (hI : IsCartesianOnAffineCharts (hF := X.property) I.toSheafOfModules)
+    (Q : SmallEtale B S hS X.obj)
+    (hQ : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj Q))
+    (V : SmallEtale B S hS Y.obj) (v : V ⟶ (smallBaseChange B S hS f hf).obj Q)
+    (hV : IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj V)) :
     chartSectionsIdeal B S hS Y (pullbackIdealSubsheaf B S hS f hf I) V =
       Ideal.map (chartSectionsRestrict B S hS Y v)
         (Ideal.map (chartIdealPullbackHom B S hS f hf Q) (chartSectionsIdeal B S hS X I Q)) := by

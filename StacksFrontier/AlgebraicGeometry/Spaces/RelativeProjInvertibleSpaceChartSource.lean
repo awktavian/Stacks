@@ -160,8 +160,8 @@ difference is in an implicit one, and the two cures that worked for the bridge o
 represented algebraic space is spelled by its constructor on both sides.  The next spelling to
 align is in those four factors -- the transports and the comparisons of Stacks 03LU of
 `AlgebraicGeometry.Space.modulePullback_sourceChain_eq` against those of
-`AlgebraicGeometry.Space.modulePullback_map_reading_comp`.  One lead, read off the instance priorities: of the
-files those factors come from, only this one and
+`AlgebraicGeometry.Space.modulePullback_map_reading_comp`.  One lead, read off the instance
+priorities: of the files those factors come from, only this one and
 `StacksFrontier.AlgebraicGeometry.Spaces.RelativeProjTwistDescent.PointTwistNatural` raise
 `AlgebraicGeometry.Space.SmallEtale.instHasSheafify` and `…instWEqualsLocallyBijective` to
 priority 5000, so a `Category` instance synthesised in
@@ -209,7 +209,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 inverse comparison along `rc`, the comparison along `rτ`, the transports and the comparison for
 the total composite contract to the comparison along `rτ` for `rc ≫ b'`. -/
 theorem modulePullback_sourceChain_left_inner (rτ : V ⟶ W) (rc : W ⟶ F) (b' : F ⟶ P)
-    {m q : V ⟶ F} (M : Modules.{u, u} B S hS P.1 P.2) (p₁ : rτ ≫ rc = m) (p₂ : m = q)
+    {m q : V ⟶ F} (M : Modules.{u, u} B S hS P.obj P.property) (p₁ : rτ ≫ rc = m) (p₂ : m = q)
     (e : rτ ≫ rc ≫ b' = q ≫ b') :
     (modulePullback B S hS rτ).map (modulePullbackCompInv B S hS rc b' M) ≫
         modulePullbackCompHom B S hS rτ rc ((modulePullback B S hS b').obj M) ≫
@@ -219,7 +219,7 @@ theorem modulePullback_sourceChain_left_inner (rτ : V ⟶ W) (rc : W ⟶ F) (b'
       modulePullbackCompHom B S hS rτ (rc ≫ b') M ≫ pullbackTransport M e := by
   subst p₂
   subst p₁
-  have hrfl : ∀ {T X : AlgebraicSpaces B S hS} (M : Modules.{u, u} B S hS X.1 X.2)
+  have hrfl : ∀ {T X : AlgebraicSpaces B S hS} (M : Modules.{u, u} B S hS X.obj X.property)
       (k : T ⟶ X), pullbackTransport M (rfl : k = k) = 𝟙 _ := fun _ _ => rfl
   rw [hrfl, Category.id_comp, Category.id_comp,
     modulePullbackCompHom_comp_compHom rτ rc b' M,
@@ -229,7 +229,7 @@ theorem modulePullback_sourceChain_left_inner (rτ : V ⟶ W) (rc : W ⟶ F) (b'
 inverse image of the transport along the factorisation, followed by the comparison along `rτ` for
 `rc ≫ b'`, is the comparison along `rτ` for `A ≫ b`. -/
 theorem modulePullback_sourceChain_left_outer (rτ : V ⟶ W) (A : W ⟶ L) (b : L ⟶ P) (rc : W ⟶ F)
-    (b' : F ⟶ P) {q : V ⟶ F} (M : Modules.{u, u} B S hS P.1 P.2) (hab : A ≫ b = rc ≫ b')
+    (b' : F ⟶ P) {q : V ⟶ F} (M : Modules.{u, u} B S hS P.obj P.property) (hab : A ≫ b = rc ≫ b')
     (e : rτ ≫ rc ≫ b' = q ≫ b') (eQ : rτ ≫ A ≫ b = q ≫ b') :
     (modulePullback B S hS rτ).map (pullbackTransport M hab) ≫
         modulePullbackCompHom B S hS rτ (rc ≫ b') M ≫ pullbackTransport M e =
@@ -240,7 +240,7 @@ theorem modulePullback_sourceChain_left_outer (rτ : V ⟶ W) (A : W ⟶ L) (b :
 /-- The chain of comparisons of Stacks 03LU through the inverse image along `rc`, composed with
 the comparison for the total composite, is the canonical comparison. -/
 theorem modulePullback_sourceChain_left_comp_compHom (rτ : V ⟶ W) (A : W ⟶ L) (b : L ⟶ P)
-    (rc : W ⟶ F) (b' : F ⟶ P) {m q : V ⟶ F} (M : Modules.{u, u} B S hS P.1 P.2)
+    (rc : W ⟶ F) (b' : F ⟶ P) {m q : V ⟶ F} (M : Modules.{u, u} B S hS P.obj P.property)
     (hab : A ≫ b = rc ≫ b') (p₁ : rτ ≫ rc = m) (p₂ : m = q)
     (e : rτ ≫ rc ≫ b' = q ≫ b') (eQ : rτ ≫ A ≫ b = q ≫ b') :
     (modulePullback B S hS rτ).map (modulePullbackCompHom B S hS A b M) ≫
@@ -259,7 +259,7 @@ theorem modulePullback_sourceChain_left_comp_compHom (rτ : V ⟶ W) (A : W ⟶ 
 composed with the comparison for the total composite, is the canonical comparison. -/
 theorem modulePullback_sourceChain_right_comp_compHom (rτ : V ⟶ W) (A : W ⟶ L) (A₁ : V ⟶ L)
     (b : L ⟶ P) (b' : F ⟶ P) (rc₁ : V ⟶ F') (b'₁ : F' ⟶ P) (ry : F' ⟶ F) {q : V ⟶ F}
-    (M : Modules.{u, u} B S hS P.1 P.2) (h : rτ ≫ A = A₁) (hab₁ : A₁ ≫ b = rc₁ ≫ b'₁)
+    (M : Modules.{u, u} B S hS P.obj P.property) (h : rτ ≫ A = A₁) (hab₁ : A₁ ≫ b = rc₁ ≫ b'₁)
     (hfy : ry ≫ b' = b'₁) (p₃ : rc₁ ≫ ry = q) (eQ : rτ ≫ A ≫ b = q ≫ b') :
     modulePullbackCompHom B S hS rτ A ((modulePullback B S hS b).obj M) ≫
         pullbackTransport ((modulePullback B S hS b).obj M) h ≫
@@ -292,7 +292,7 @@ of the comparisons of Stacks 03LU and transports `rτ^*(A^*(b^*𝒯)) ⟶ q^*(b'
 through `rτ^*(rc^*(b'^*𝒯))` and the one through `A₁^*(b^*𝒯)` and `rc₁^*(ry^*(b'^*𝒯))`. -/
 theorem modulePullback_sourceChain_eq (rτ : V ⟶ W) (A : W ⟶ L) (A₁ : V ⟶ L) (b : L ⟶ P)
     (rc : W ⟶ F) (b' : F ⟶ P) (rc₁ : V ⟶ F') (b'₁ : F' ⟶ P) (ry : F' ⟶ F) {m q : V ⟶ F}
-    (M : Modules.{u, u} B S hS P.1 P.2) (h : rτ ≫ A = A₁) (hab : A ≫ b = rc ≫ b')
+    (M : Modules.{u, u} B S hS P.obj P.property) (h : rτ ≫ A = A₁) (hab : A ≫ b = rc ≫ b')
     (hab₁ : A₁ ≫ b = rc₁ ≫ b'₁) (hfy : ry ≫ b' = b'₁) (p₁ : rτ ≫ rc = m) (p₂ : m = q)
     (p₃ : rc₁ ≫ ry = q) :
     (modulePullback B S hS rτ).map (modulePullbackCompHom B S hS A b M) ≫
@@ -322,9 +322,9 @@ theorem modulePullback_sourceChain_eq (rτ : V ⟶ W) (A : W ⟶ L) (A₁ : V �
 /-- `AlgebraicGeometry.Space.modulePullback_sourceChain_eq` with a trailing morphism. -/
 theorem modulePullback_sourceChain_eq_comp (rτ : V ⟶ W) (A : W ⟶ L) (A₁ : V ⟶ L) (b : L ⟶ P)
     (rc : W ⟶ F) (b' : F ⟶ P) (rc₁ : V ⟶ F') (b'₁ : F' ⟶ P) (ry : F' ⟶ F) {m q : V ⟶ F}
-    (M : Modules.{u, u} B S hS P.1 P.2) (h : rτ ≫ A = A₁) (hab : A ≫ b = rc ≫ b')
+    (M : Modules.{u, u} B S hS P.obj P.property) (h : rτ ≫ A = A₁) (hab : A ≫ b = rc ≫ b')
     (hab₁ : A₁ ≫ b = rc₁ ≫ b'₁) (hfy : ry ≫ b' = b'₁) (p₁ : rτ ≫ rc = m) (p₂ : m = q)
-    (p₃ : rc₁ ≫ ry = q) {K : Modules.{u, u} B S hS V.1 V.2}
+    (p₃ : rc₁ ≫ ry = q) {K : Modules.{u, u} B S hS V.obj V.property}
     (k : (modulePullback B S hS q).obj ((modulePullback B S hS b').obj M) ⟶ K) :
     (modulePullback B S hS rτ).map (modulePullbackCompHom B S hS A b M) ≫
         (modulePullback B S hS rτ).map (pullbackTransport M hab) ≫
@@ -624,7 +624,7 @@ copies of this composite, and gluing them asks the kernel for a defeq that it an
 unfolding `AlgebraicGeometry.Space.modulePullbackCompIso` -- the uniqueness of a left adjoint. -/
 def attachedSourceReadingComp (c₁ : Tt' ⟶ Ff') (y : Ff' ⟶ Ff)
     (b' : (⟨yoneda.obj Ff, isAlgebraicSpace_yoneda B S hS Ff⟩ : AlgebraicSpaces B S hS) ⟶ P)
-    (Tm : Modules.{u, u} B S hS P.1 P.2)
+    (Tm : Modules.{u, u} B S hS P.obj P.property)
     {N : (SheafOfModules.isQuasicoherent
       ((BigFppfOver.toScheme B S hS).obj Ff).ringCatSheaf).FullSubcategory}
     {N' : (SheafOfModules.isQuasicoherent
@@ -654,7 +654,7 @@ theorem modulePullback_map_attachedSource_target_reading_eq (c₁ : Tt' ⟶ Ff')
     (b' : (⟨yoneda.obj Ff, isAlgebraicSpace_yoneda B S hS Ff⟩ : AlgebraicSpaces B S hS) ⟶ P)
     (b'₁ : (⟨yoneda.obj Ff', isAlgebraicSpace_yoneda B S hS Ff'⟩ : AlgebraicSpaces B S hS) ⟶ P)
     (hfy : representedSpaceMap B S hS y ≫ b' = b'₁)
-    (Tm : Modules.{u, u} B S hS P.1 P.2)
+    (Tm : Modules.{u, u} B S hS P.obj P.property)
     {N : (SheafOfModules.isQuasicoherent
       ((BigFppfOver.toScheme B S hS).obj Ff).ringCatSheaf).FullSubcategory}
     {N' : (SheafOfModules.isQuasicoherent
@@ -695,7 +695,7 @@ The statement is the instance of `AlgebraicGeometry.Space.sourceReading_chase` (
 theorem modulePullback_map_attachedSource_reading_eq (τ : Tt' ⟶ Tt) (c : Tt ⟶ Ff) (c₁ : Tt' ⟶ Ff')
     (y : Ff' ⟶ Ff) (hwc : τ ≫ c = c₁ ≫ y)
     (b' : (⟨yoneda.obj Ff, isAlgebraicSpace_yoneda B S hS Ff⟩ : AlgebraicSpaces B S hS) ⟶ P)
-    (Tm : Modules.{u, u} B S hS P.1 P.2)
+    (Tm : Modules.{u, u} B S hS P.obj P.property)
     {N : (SheafOfModules.isQuasicoherent
       ((BigFppfOver.toScheme B S hS).obj Ff).ringCatSheaf).FullSubcategory}
     {N' : (SheafOfModules.isQuasicoherent
@@ -739,8 +739,8 @@ variable (s : RelativeProjSituation.{u, m})
 `f ∘ τ`: the base change identification of Stacks 084D at `v` is the transport along
 `(T' ×_X P ⟶ P) = y ≫ (T ×_X P ⟶ P)` followed by the transfer along `y` of the identification
 at `f`. -/
-theorem fibreToSpaceTwistModuleIso_comp_of_eq (f : yoneda.obj T ⟶ s.space.1)
-    (v : yoneda.obj T' ⟶ s.space.1) (hv : yoneda.map τ ≫ f = v)
+theorem fibreToSpaceTwistModuleIso_comp_of_eq (f : yoneda.obj T ⟶ s.space.obj)
+    (v : yoneda.obj T' ⟶ s.space.obj) (hv : yoneda.map τ ≫ f = v)
     (y : s.relativeProjPoints.fibre T' v ⟶ s.relativeProjPoints.fibre T f)
     (hy : s.relativeProjPoints.LiesOver y τ) (n : ℤ)
     (hfy : representedSpaceMap s.site s.base s.containsBase y ≫ s.fibreToSpaceHom T f =

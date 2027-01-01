@@ -84,14 +84,14 @@ lemma exists_germSections_of_isOpenEmbedding {Y Z Z' : TopCat.{u}} {𝒢 : Y.Pre
     (hcomp : ∀ z, p' z = p (e z))
     (σ : (GermPullback.sheaf p' 𝒢).presheaf.obj (op ⊤)) :
     ∃ τ : (GermPullback.sheaf p 𝒢).presheaf.obj (op ⟨Set.range e, he.isOpen_range⟩),
-      ∀ z : Z', τ.1 ⟨e z, ⟨z, rfl⟩⟩ = σ.1 ⟨z, trivial⟩ := by
+      ∀ z : Z', τ.val ⟨e z, ⟨z, rfl⟩⟩ = σ.val ⟨z, trivial⟩ := by
   classical
   set O : Opens Z := ⟨Set.range e, he.isOpen_range⟩
-  have hmem : ∀ z : O, ∃ y : Z', e y = z.1 := fun z => z.2
+  have hmem : ∀ z : O, ∃ y : Z', e y = z.val := fun z => z.property
   choose pick hpick using hmem
-  have hpick_eq : ∀ (z : O) (y : Z'), e y = z.1 → pick z = y := fun z y h =>
+  have hpick_eq : ∀ (z : O) (y : Z'), e y = z.val → pick z = y := fun z y h =>
     he.injective ((hpick z).trans h.symm)
-  refine ⟨⟨fun z => σ.1 ⟨pick z, trivial⟩, fun z => ?_⟩, fun y => ?_⟩
+  refine ⟨⟨fun z => σ.val ⟨pick z, trivial⟩, fun z => ?_⟩, fun y => ?_⟩
   · obtain ⟨A₀, hyA₀, i, V₀, hV₀, s, hs⟩ :=
       GermPullback.exists_repr σ (trivial : pick z ∈ (⊤ : Opens Z'))
     have hBopen : IsOpen (e '' (A₀ : Set Z')) := he.isOpenMap _ A₀.isOpen
@@ -99,8 +99,8 @@ lemma exists_germSections_of_isOpenEmbedding {Y Z Z' : TopCat.{u}} {𝒢 : Y.Pre
     have hBO : B₀ ≤ O := by
       rintro a ⟨y, -, rfl⟩
       exact ⟨y, rfl⟩
-    have hrepr : ∀ w : B₀, ∃ y : Z', y ∈ A₀ ∧ e y = w.1 := fun w => w.2
-    have hV : ∀ w : B₀, p w.1 ∈ V₀ := by
+    have hrepr : ∀ w : B₀, ∃ y : Z', y ∈ A₀ ∧ e y = w.val := fun w => w.property
+    have hV : ∀ w : B₀, p w.val ∈ V₀ := by
       intro w
       obtain ⟨y, hy, hw⟩ := hrepr w
       rw [← hw, ← hcomp y]
@@ -108,9 +108,9 @@ lemma exists_germSections_of_isOpenEmbedding {Y Z Z' : TopCat.{u}} {𝒢 : Y.Pre
     refine ⟨B₀, ⟨pick z, hyA₀, hpick z⟩, homOfLE hBO, V₀, hV, s, fun w => ?_⟩
     obtain ⟨y, hy, hw⟩ := hrepr w
     have hpw : pick ((homOfLE hBO) w) = y := hpick_eq _ y hw
-    exact (congrArg σ.1 (Subtype.ext hpw)).trans ((hs ⟨y, hy⟩).trans
+    exact (congrArg σ.val (Subtype.ext hpw)).trans ((hs ⟨y, hy⟩).trans
       (GermPullback.Germs.mk_eq_mk s ((hcomp y).trans (congrArg p hw)) _ _))
-  · exact congrArg σ.1 (Subtype.ext (hpick_eq ⟨e y, ⟨y, rfl⟩⟩ y rfl))
+  · exact congrArg σ.val (Subtype.ext (hpick_eq ⟨e y, ⟨y, rfl⟩⟩ y rfl))
 
 /-- **A morphism of the site factors through an open embedding covering its image.** If `b` is a
 morphism of the site whose underlying map is an open embedding, then any morphism `a` of the site
@@ -208,14 +208,14 @@ lemma germSections_apply_eq_of_map_eq
     (hopen : Topology.IsOpenEmbedding ((siteToTop S).map m.left))
     (y : (siteToTop S).obj W'.left) (z : (siteToTop S).obj W''.left)
     (hyz : ((siteToTop S).map m.left) y = ((siteToTop S).map k.left) z) :
-    (x m hm).1 ⟨y, trivial⟩ = (x k hk).1 ⟨z, trivial⟩ := by
+    (x m hm).val ⟨y, trivial⟩ = (x k hk).val ⟨z, trivial⟩ := by
   let U : Opens ((siteToTop S).obj W''.left) :=
     ⟨((siteToTop S).map k.left) ⁻¹' Set.range ((siteToTop S).map m.left),
       hopen.isOpen_range.preimage
         (ConcreteCategory.hom ((siteToTop S).map k.left)).continuous⟩
-  let D := (S.opensToSlice W''.left).1.obj U
-  have hDrange : Set.range ((siteToTop S).map D.hom) = U.1 :=
-    ((S.opensToSlice W''.left).2 U).2
+  let D := (S.opensToSlice W''.left).val.obj U
+  have hDrange : Set.range ((siteToTop S).map D.hom) = U.carrier :=
+    ((S.opensToSlice W''.left).property U).2
   obtain ⟨d, hd⟩ : ∃ d, ((siteToTop S).map D.hom) d = z := hDrange.symm.subset ⟨y, hyz⟩
   have hsub : Set.range ((siteToTop S).map (D.hom ≫ k.left)) ⊆
       Set.range ((siteToTop S).map m.left) := by
@@ -229,7 +229,7 @@ lemma germSections_apply_eq_of_map_eq
       (Over.homMk D.hom : Over.mk (D.hom ≫ W''.hom) ⟶ W'') ≫ k :=
     Over.OverMorphism.ext (by simpa using hc)
   have h1 := congrArg (fun σ : (germSectionsPresheaf S X' F).obj
-    (op (Over.mk (D.hom ≫ W''.hom))) => σ.1 ⟨d, trivial⟩) (hx _ _ hm hk hcomm)
+    (op (Over.mk (D.hom ≫ W''.hom))) => σ.val ⟨d, trivial⟩) (hx _ _ hm hk hcomm)
   simp only [germSectionsPresheaf_map_val, unop_op] at h1
   have hcd : ((siteToTop S).map c) d = y := by
     refine hopen.injective ?_
@@ -248,10 +248,10 @@ lemma germSections_apply_eq_of_restrict_eq
     {σ : (germSectionsPresheaf S X' F).obj (op W')}
     (h : (germSectionsPresheaf S X' F).map m.op ρ = σ)
     {y : (siteToTop S).obj W'.left} {z : (⊤ : Opens ((siteToTop S).obj W.left))}
-    (hy : ((siteToTop S).map m.left) y = z.1) :
-    ρ.1 z = σ.1 ⟨y, trivial⟩ :=
-  (congrArg ρ.1 (Subtype.ext hy.symm)).trans
-    (congrArg (fun σ' : (germSectionsPresheaf S X' F).obj (op W') => σ'.1 ⟨y, trivial⟩) h)
+    (hy : ((siteToTop S).map m.left) y = z.val) :
+    ρ.val z = σ.val ⟨y, trivial⟩ :=
+  (congrArg ρ.val (Subtype.ext hy.symm)).trans
+    (congrArg (fun σ' : (germSectionsPresheaf S X' F).obj (op W') => σ'.val ⟨y, trivial⟩) h)
 
 /-- **The germ-model sections presheaf is a sheaf.** The presheaf on the localized Zariski site
 `LC_Zar/X'` whose sections over `h : W ⟶ X'` are the global sections of the germ-model inverse
@@ -273,33 +273,33 @@ theorem isSheaf_germSectionsPresheaf
     fun i => siteToTop_hom_apply S (Over.homMk (g i) : Over.mk (g i ≫ W.hom) ⟶ W)
   let xa : ∀ i : ι, (germSectionsPresheaf S X' F).obj (op (Over.mk (g i ≫ W.hom))) :=
     fun i => x (Over.homMk (g i)) (hRg i)
-  choose τ hτ using fun i : ι => exists_germSections_of_isOpenEmbedding (𝒢 := F.1)
+  choose τ hτ using fun i : ι => exists_germSections_of_isOpenEmbedding (𝒢 := F.obj)
     (p := ⇑((siteToTop S).map W.hom)) (hopenMap i) (hcompat i) (xa i)
   have hτ' : ∀ (i : ι) (yi : (siteToTop S).obj (Z i)) (z : (siteToTop S).obj W.left)
-      (hyi : ((siteToTop S).map (g i)) yi = z), (τ i).1 ⟨z, yi, hyi⟩ = (xa i).1 ⟨yi, trivial⟩ :=
-    fun i yi _ hyi => (congrArg (τ i).1 (Subtype.ext hyi.symm)).trans (hτ i yi)
+      (hyi : ((siteToTop S).map (g i)) yi = z), (τ i).val ⟨z, yi, hyi⟩ = (xa i).val ⟨yi, trivial⟩ :=
+    fun i yi _ hyi => (congrArg (τ i).val (Subtype.ext hyi.symm)).trans (hτ i yi)
   have hagree : ∀ (i j : ι) (z : (siteToTop S).obj W.left)
       (hz : z ∈ (⟨Set.range ((siteToTop S).map (g i)), (hopenMap i).isOpen_range⟩ :
         Opens ((siteToTop S).obj W.left)))
       (hz' : z ∈ (⟨Set.range ((siteToTop S).map (g j)), (hopenMap j).isOpen_range⟩ :
         Opens ((siteToTop S).obj W.left))),
-      (τ i).1 ⟨z, hz⟩ = (τ j).1 ⟨z, hz'⟩ := by
+      (τ i).val ⟨z, hz⟩ = (τ j).val ⟨z, hz'⟩ := by
     intro i j z hz hz'
     obtain ⟨yi, hyi⟩ := hz
     obtain ⟨yj, hyj⟩ := hz'
     exact (hτ' i yi z hyi).trans ((germSections_apply_eq_of_map_eq S F hx (hRg i) (hRg j)
       (hopenMap i) yi yj (hyi.trans hyj.symm)).trans (hτ' j yj z hyj).symm)
-  obtain ⟨ρ, hρ⟩ := GermPullback.exists_glue (𝒢 := F.1) (g := ⇑((siteToTop S).map W.hom))
+  obtain ⟨ρ, hρ⟩ := GermPullback.exists_glue (𝒢 := F.obj) (g := ⇑((siteToTop S).map W.hom))
     (W := ⊤) (fun i : ι => (⟨Set.range ((siteToTop S).map (g i)), (hopenMap i).isOpen_range⟩ :
       Opens ((siteToTop S).obj W.left)))
     (fun _ => le_top) (fun z _ => hjoint' z) τ hagree
   have hamalg : x.IsAmalgamation (ρ : (germSectionsPresheaf S X' F).obj (op W)) := by
     refine fun W'' k hk => GermPullback.ext fun z => ?_
-    obtain ⟨i, yi, hyi⟩ := hjoint' (((siteToTop S).map k.left) z.1)
+    obtain ⟨i, yi, hyi⟩ := hjoint' (((siteToTop S).map k.left) z.val)
     exact ((hρ i _ ⟨yi, hyi⟩).trans (hτ' i yi _ hyi)).trans
-      (germSections_apply_eq_of_map_eq S F hx (hRg i) hk (hopenMap i) yi z.1 hyi)
+      (germSections_apply_eq_of_map_eq S F hx (hRg i) hk (hopenMap i) yi z.val hyi)
   refine ⟨ρ, hamalg, fun ρ' hρ' => GermPullback.ext fun z => ?_⟩
-  obtain ⟨i, yi, hyi⟩ := hjoint' z.1
+  obtain ⟨i, yi, hyi⟩ := hjoint' z.val
   exact (germSections_apply_eq_of_restrict_eq S F (hρ' _ (hRg i)) hyi).trans
     (germSections_apply_eq_of_restrict_eq S F (hamalg _ (hRg i)) hyi).symm
 
@@ -318,7 +318,7 @@ def germSectionsSheaf
 lemma germSectionsSheaf_obj
     (S : LocallyQuasiCompactZariskiSituation.{u, w} S₀ Bound) (X' : S.category)
     (F : Sheaf (Opens.grothendieckTopology X'.obj) (Type (max u t))) :
-    (germSectionsSheaf S X' F).1 = germSectionsPresheaf S X' F := rfl
+    (germSectionsSheaf S X' F).obj = germSectionsPresheaf S X' F := rfl
 
 end Stacks.Topology.LocallyQuasiCompactZariskiSituation
 

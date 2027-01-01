@@ -209,23 +209,23 @@ theorem exists_grpObj_nonempty_equivalenceOver_quotientStackToBase_of_section_of
       (BasedFunctor.id (Stack.fibredCategory B S hS U.obj).val).w (fun y => ?_)
     have ha : 𝒳.val.val.p.IsHomLift
         (𝟙 ((Stack.fibredCategory B S hS U.obj).val.p.obj y))
-        (𝒢P.extends_f.1.hom.app y) := 𝒢P.extends_f.2 y
+        (𝒢P.extends_f.val.hom.app y) := 𝒢P.extends_f.property y
     have hb : (Stack.fibredCategory B S hS U.obj).val.p.IsHomLift
         (𝟙 ((Stack.fibredCategory B S hS U.obj).val.p.obj y))
-        ((CatFiberedInGroupoids.homFunctor π.hom).map (𝒢P.extends_f.1.hom.app y)) :=
+        ((CatFiberedInGroupoids.homFunctor π.hom).map (𝒢P.extends_f.val.hom.app y)) :=
       Functor.isHomLift_map_of_comp_eq (CatFiberedInGroupoids.homFunctor_comp_p π.hom) _
-        (𝒢P.extends_f.1.hom.app y)
+        (𝒢P.extends_f.val.hom.app y)
     have hc := CatFiberedInGroupoids.isHomLift_app hxi.hom y
     have hd : (Stack.fibredCategory B S hS U.obj).val.p.IsHomLift
         (𝟙 ((Stack.fibredCategory B S hS U.obj).val.p.obj y))
-        ((CatFiberedInGroupoids.homFunctor π.hom).map (𝒢P.extends_f.1.hom.app y) ≫
+        ((CatFiberedInGroupoids.homFunctor π.hom).map (𝒢P.extends_f.val.hom.app y) ≫
           hxi.hom.hom.toNatTrans.app y) :=
       @IsHomLift.comp_of_lift_id _ _ _ _ (Stack.fibredCategory B S hS U.obj).val.p
         ((Stack.fibredCategory B S hS U.obj).val.p.obj y) _ _ _ _ _ hb hc
     exact (@Functor.IsFiberedInSets.eq_of_isHomLift _ _ _ _
       (Stack.fibredCategory B S hS U.obj).val.p _ _ _
       (𝟙 ((Stack.fibredCategory B S hS U.obj).val.p.obj y)) _ _ _
-      ((CatFiberedInGroupoids.homFunctor π.hom).map (𝒢P.extends_f.1.hom.app y) ≫
+      ((CatFiberedInGroupoids.homFunctor π.hom).map (𝒢P.extends_f.val.hom.app y) ≫
         hxi.hom.hom.toNatTrans.app y)
       (𝟙 y) hd (IsHomLift.id rfl)).choose
   -- the two 1-morphisms `[U/G] ⟶ U` agree, so the equivalence is one over `U`
@@ -238,8 +238,8 @@ theorem exists_grpObj_nonempty_equivalenceOver_quotientStackToBase_of_section_of
     refine Eq.trans ?_ (Stack.quotientStackProjection_comp_toBase A.groupoid).symm
     exact (congrArg
       (BasedFunctor.comp
-        (Stack.associatedMap B S hS ι.hom.toGroupoidHom.mapObjects).1.hom) hprojL).trans
-      (congrArg (fun k => (Stack.associatedMap B S hS k).1.hom) hιobj)
+        (Stack.associatedMap B S hS ι.hom.toGroupoidHom.mapObjects).val.hom) hprojL).trans
+      (congrArg (fun k => (Stack.associatedMap B S hS k).val.hom) hιobj)
   -- part (2): the stabilizer is flat and locally of finite presentation over the object space
   have hsrcflat :=
     isFlat_source_selfIntersectionPresentation_of_section_of_isGerbeOver B S hS eR π hx hπ
@@ -261,7 +261,7 @@ theorem exists_grpObj_nonempty_equivalenceOver_quotientStackToBase_of_section_of
         Space.IsLocallyOfFinitePresentation B S hS g.hom)
       (Space.isLocallyOfFinitePresentation_isStableUnderBaseChange B S hS).respectsIso hsrclfp
   refine ⟨GroupoidInAlgebraicSpaces.stabilizer 𝒢,
-    (GroupoidInAlgebraicSpaces.stabilizerGroupStructure 𝒢).1, hstab, hGflat, hGlfp, A,
+    (GroupoidInAlgebraicSpaces.stabilizerGroupStructure 𝒢).val, hstab, hGflat, hGlfp, A,
     ⟨StacksRepresentableCFG.EquivalenceOver.symm
       (StacksRepresentableCFG.EquivalenceOver.ofIsFiberedInSetsBase
         (Stack.fibredCategory B S hS U.obj).val.p

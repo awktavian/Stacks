@@ -139,15 +139,15 @@ chosen lift `p` to `q`, composed with the projection onto the cokernel of the di
 the equivalence is pinned to the data it is built from, and is not an arbitrary
 reparametrisation of either side. -/
 theorem liftEquivFactorizationOfAct_apply (q : L) :
-    (liftEquivFactorizationOfAct P G ξ act hact p κ θ₀ q).1 =
-      θ₀.1 + cokernel.π P.d ≫ κ (equivOfExistsUniqueAct act hact p q) := rfl
+    (liftEquivFactorizationOfAct P G ξ act hact p κ θ₀ q).val =
+      θ₀.val + cokernel.π P.d ≫ κ (equivOfExistsUniqueAct act hact p q) := rfl
 
 /-- The lift attached to a factorization `θ` is the translate of the chosen lift `p` by the
 actor that `κ` matches with the difference of `θ` and the chosen factorization `θ₀`. -/
 theorem liftEquivFactorizationOfAct_symm_apply (θ : {θ : P.base ⟶ G // P.d ≫ θ = ξ}) :
     (liftEquivFactorizationOfAct P G ξ act hact p κ θ₀).symm θ =
-      act (κ.symm (cokernel.desc P.d (θ.1 - θ₀.1) (by
-        rw [Preadditive.comp_sub, θ.2, θ₀.2, sub_self]))) p := rfl
+      act (κ.symm (cokernel.desc P.d (θ.val - θ₀.val) (by
+        rw [Preadditive.comp_sub, θ.property, θ₀.property, sub_self]))) p := rfl
 
 end Factorization
 

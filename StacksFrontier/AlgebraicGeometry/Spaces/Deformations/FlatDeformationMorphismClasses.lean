@@ -94,7 +94,8 @@ theorem isPullback_f : IsPullback D.iX.hom D.f.hom D.f'.hom D.iY.hom :=
 
 /-- The ambient morphism `f'` of a flat deformation diagram is locally of finite presentation. -/
 theorem isLocallyOfFinitePresentation_f' : IsLocallyOfFinitePresentation B S hS D.f'.hom :=
-  isLocallyOfFinitePresentation_of_comp B S hS D.X'.2 D.Y'.2 D.B'.2 D.f'.hom D.g'.hom
+  isLocallyOfFinitePresentation_of_comp B S hS D.X'.property D.Y'.property D.B'.property D.f'.hom
+    D.g'.hom
     D.finitePresentation_X' D.finiteType_Y'
 
 /-- The ambient morphism `f'` of a flat deformation diagram is locally of finite type. -/
@@ -103,7 +104,7 @@ theorem isLocallyOfFiniteType_f' : IsLocallyOfFiniteType B S hS D.f'.hom :=
 
 /-- The morphism `f` of a flat deformation diagram is locally of finite type. -/
 theorem isLocallyOfFiniteType_f : IsLocallyOfFiniteType B S hS D.f.hom :=
-  IsLocallyOfFiniteType.of_isPullback B S hS D.isPullback_f.flip D.X'.2 D.Y'.2
+  IsLocallyOfFiniteType.of_isPullback B S hS D.isPullback_f.flip D.X'.property D.Y'.property
     D.isLocallyOfFiniteType_f'
 
 end FlatDeformationDiagram
@@ -115,14 +116,16 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 theorem relativelyRepresentable_iff_of_flatDeformationDiagram (D : FlatDeformationDiagram B S hS) :
     yoneda.relativelyRepresentable D.f.hom ↔ yoneda.relativelyRepresentable D.f'.hom :=
   relativelyRepresentable_iff_relativelyRepresentable_of_isClosedImmersion_square_unconditional
-    B S hS D.X.2 D.X'.2 D.Y'.2 D.f.hom D.f'.hom D.isThickeningHom_iX.isClosedImmersion
+    B S hS D.X.property D.X'.property D.Y'.property D.f.hom D.f'.hom
+    D.isThickeningHom_iX.isClosedImmersion
     D.isThickeningHom_iX.surjective_pointsMap D.isThickeningHom_iY.isClosedImmersion D.f_comp_iY
 
 /-- Quasi-compactness of a morphism of algebraic spaces is invariant under a flat deformation. -/
 @[stacks 0CGX "part (5): quasi-compact"]
 theorem isQuasiCompact_iff_of_flatDeformationDiagram (D : FlatDeformationDiagram B S hS) :
     IsQuasiCompact B S hS D.f.hom ↔ IsQuasiCompact B S hS D.f'.hom :=
-  isQuasiCompact_iff_isQuasiCompact_of_isClosedImmersion_square B S hS D.X.2 D.X'.2 D.Y.2 D.Y'.2
+  isQuasiCompact_iff_isQuasiCompact_of_isClosedImmersion_square B S hS D.X.property D.X'.property
+    D.Y.property D.Y'.property
     D.f.hom D.f'.hom D.isThickeningHom_iX.isClosedImmersion
     D.isThickeningHom_iX.surjective_pointsMap D.isThickeningHom_iY.isClosedImmersion D.f_comp_iY
 
@@ -131,8 +134,9 @@ deformation. -/
 @[stacks 0CGX "part (6): universally closed"]
 theorem universallyClosed_iff_of_flatDeformationDiagram (D : FlatDeformationDiagram B S hS) :
     UniversallyClosed B S hS D.f.hom ↔ UniversallyClosed B S hS D.f'.hom :=
-  universallyClosed_iff_universallyClosed_of_isClosedImmersion_square B S hS D.X.2 D.X'.2 D.Y.2
-    D.Y'.2 D.f.hom D.f'.hom D.isThickeningHom_iX.isClosedImmersion
+  universallyClosed_iff_universallyClosed_of_isClosedImmersion_square B S hS D.X.property
+    D.X'.property D.Y.property
+    D.Y'.property D.f.hom D.f'.hom D.isThickeningHom_iX.isClosedImmersion
     D.isThickeningHom_iX.surjective_pointsMap D.isThickeningHom_iY.isClosedImmersion D.f_comp_iY
 
 /-- Separatedness, and quasi-separatedness, of a morphism of algebraic spaces are each invariant
@@ -142,12 +146,14 @@ theorem isSeparated_iff_and_isQuasiSeparated_iff_of_flatDeformationDiagram
     (D : FlatDeformationDiagram B S hS) :
     (IsSeparated B S hS D.f.hom ↔ IsSeparated B S hS D.f'.hom) ∧
       (IsQuasiSeparated B S hS D.f.hom ↔ IsQuasiSeparated B S hS D.f'.hom) :=
-  ⟨isSeparated_iff_isSeparated_of_isClosedImmersion_square B S hS D.X.2 D.X'.2 D.Y.2 D.Y'.2
+  ⟨isSeparated_iff_isSeparated_of_isClosedImmersion_square B S hS D.X.property D.X'.property
+      D.Y.property D.Y'.property
       D.f.hom D.f'.hom D.isThickeningHom_iX.isClosedImmersion
       D.isThickeningHom_iX.surjective_pointsMap D.isThickeningHom_iY.isClosedImmersion
       D.f_comp_iY,
-    isQuasiSeparated_iff_isQuasiSeparated_of_isClosedImmersion_square B S hS D.X.2 D.X'.2 D.Y.2
-      D.Y'.2 D.f.hom D.f'.hom D.isThickeningHom_iX.isClosedImmersion
+    isQuasiSeparated_iff_isQuasiSeparated_of_isClosedImmersion_square B S hS D.X.property
+        D.X'.property D.Y.property
+      D.Y'.property D.f.hom D.f'.hom D.isThickeningHom_iX.isClosedImmersion
       D.isThickeningHom_iX.surjective_pointsMap D.isThickeningHom_iY.isClosedImmersion
       D.f_comp_iY⟩
 
@@ -155,7 +161,8 @@ theorem isSeparated_iff_and_isQuasiSeparated_iff_of_flatDeformationDiagram
 @[stacks 0CGX "part (11): affine"]
 theorem isAffineHom_iff_of_flatDeformationDiagram (D : FlatDeformationDiagram B S hS) :
     IsAffineHom B S hS D.f.hom ↔ IsAffineHom B S hS D.f'.hom :=
-  isAffineHom_iff_isAffineHom_of_isClosedImmersion_square_unconditional B S hS D.X.2 D.X'.2 D.Y'.2
+  isAffineHom_iff_isAffineHom_of_isClosedImmersion_square_unconditional B S hS D.X'.property
+    D.Y'.property
     D.f.hom D.f'.hom D.isThickeningHom_iX.isClosedImmersion
     D.isThickeningHom_iX.surjective_pointsMap D.isThickeningHom_iY.isClosedImmersion D.f_comp_iY
 
@@ -163,8 +170,9 @@ theorem isAffineHom_iff_of_flatDeformationDiagram (D : FlatDeformationDiagram B 
 @[stacks 0CGX "part (14): universally open"]
 theorem universallyOpen_iff_of_flatDeformationDiagram (D : FlatDeformationDiagram B S hS) :
     UniversallyOpen B S hS D.f.hom ↔ UniversallyOpen B S hS D.f'.hom :=
-  universallyOpen_iff_universallyOpen_of_isClosedImmersion_square B S hS D.X.2 D.X'.2 D.Y.2
-    D.Y'.2 D.f.hom D.f'.hom D.isThickeningHom_iX.isClosedImmersion
+  universallyOpen_iff_universallyOpen_of_isClosedImmersion_square B S hS D.X.property D.X'.property
+    D.Y.property
+    D.Y'.property D.f.hom D.f'.hom D.isThickeningHom_iX.isClosedImmersion
     D.isThickeningHom_iX.surjective_pointsMap D.isThickeningHom_iY.isClosedImmersion
     D.isThickeningHom_iY.surjective_pointsMap D.f_comp_iY
 
@@ -172,7 +180,7 @@ theorem universallyOpen_iff_of_flatDeformationDiagram (D : FlatDeformationDiagra
 theorem isIntegralHom_iff_of_flatDeformationDiagram (D : FlatDeformationDiagram B S hS) :
     IsIntegralHom B S hS D.f.hom ↔ IsIntegralHom B S hS D.f'.hom :=
   isIntegralHom_iff_isIntegralHom_of_isClosedImmersion_square_unconditional
-    B S hS D.X.2 D.X'.2 D.Y.2 D.Y'.2
+    B S hS D.X.property D.X'.property D.Y.property D.Y'.property
     D.f.hom D.f'.hom D.isThickeningHom_iX.isClosedImmersion
     D.isThickeningHom_iX.surjective_pointsMap D.isThickeningHom_iY.isClosedImmersion D.f_comp_iY
 
@@ -185,7 +193,7 @@ theorem mono_iff_of_flatDeformationDiagram (D : FlatDeformationDiagram B S hS) :
     isUnramified_of_isLocallyOfFiniteType_of_mono B S hS D.f.hom D.isLocallyOfFiniteType_f hf
   have hu' : IsUnramified B S hS D.f'.hom :=
     (isUnramified_iff_isUnramified_deformation B S hS D).mp hu
-  exact ((isUnramified_mono_iff_isUnramified_universallyInjective B S hS D.X'.2 D.Y'.2
+  exact ((isUnramified_mono_iff_isUnramified_universallyInjective B S hS D.X'.property D.Y'.property
     D.f'.hom).mpr ⟨hu', (universallyInjective_iff_of_flatDeformationDiagram B S hS D).mp
       (universallyInjective_of_mono B S hS D.f.hom hf)⟩).2
 
@@ -197,10 +205,11 @@ theorem isLocallyOfFiniteType_and_hasRelativeDimension_iff_of_flatDeformationDia
     (D : FlatDeformationDiagram B S hS) (d : ℕ) :
     (IsLocallyOfFiniteType B S hS D.f.hom ∧ HasRelativeDimension d B S hS D.f.hom) ↔
       (IsLocallyOfFiniteType B S hS D.f'.hom ∧ HasRelativeDimension d B S hS D.f'.hom) := by
-  have key (x : points B S hS D.X.1) :
-      HasRelativeDimensionAt (d : ℕ∞) B S hS D.f'.hom (pointsMap B S hS D.X.1 D.iX.hom x) ↔
+  have key (x : points B S hS D.X.obj) :
+      HasRelativeDimensionAt (d : ℕ∞) B S hS D.f'.hom (pointsMap B S hS D.X.obj D.iX.hom x) ↔
         HasRelativeDimensionAt (d : ℕ∞) B S hS D.f.hom x :=
-    hasRelativeDimensionAt_iff_of_isPullback B S hS D.isPullback_f D.X'.2 D.Y.2 D.Y'.2
+    hasRelativeDimensionAt_iff_of_isPullback B S hS D.isPullback_f D.X'.property D.Y.property
+      D.Y'.property
       D.isLocallyOfFiniteType_f' x (d : ℕ∞)
   refine ⟨fun ⟨_, h⟩ ↦ ⟨D.isLocallyOfFiniteType_f', fun y ↦ ?_⟩,
     fun ⟨_, h⟩ ↦ ⟨D.isLocallyOfFiniteType_f, fun x ↦ (key x).mp (h _)⟩⟩
@@ -221,9 +230,10 @@ theorem isProper_iff_of_flatDeformationDiagram (D : FlatDeformationDiagram B S h
 theorem isFinite_iff_of_flatDeformationDiagram (D : FlatDeformationDiagram B S hS) :
     IsFinite B S hS D.f.hom ↔ IsFinite B S hS D.f'.hom := by
   have hint := isIntegralHom_iff_of_flatDeformationDiagram B S hS D
-  exact ⟨fun h ↦ isFinite_of_isIntegralHom_of_isLocallyOfFiniteType B S hS D.f'.hom D.X'.2
-      D.Y'.2 (hint.mp h.isIntegralHom) D.isLocallyOfFiniteType_f',
-    fun h ↦ isFinite_of_isIntegralHom_of_isLocallyOfFiniteType B S hS D.f.hom D.X.2 D.Y.2
+  exact ⟨fun h ↦ isFinite_of_isIntegralHom_of_isLocallyOfFiniteType B S hS D.f'.hom D.X'.property
+      D.Y'.property (hint.mp h.isIntegralHom) D.isLocallyOfFiniteType_f',
+    fun h ↦ isFinite_of_isIntegralHom_of_isLocallyOfFiniteType B S hS D.f.hom D.X.property
+        D.Y.property
       (hint.mpr h.isIntegralHom) D.isLocallyOfFiniteType_f⟩
 
 end AlgebraicGeometry.Space

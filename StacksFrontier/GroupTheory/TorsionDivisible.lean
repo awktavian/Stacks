@@ -237,7 +237,7 @@ theorem isTorsionBasis_of_addEquiv {n : ℕ} [DecidableEq ι]
       ext j; simp [Finset.sum_apply, Pi.single_apply]
     rw [← this, map_sum, AddSubgroup.val_finsetSum]
     exact Finset.sum_congr rfl fun i _ => by rw [map_zsmul, AddSubgroup.coe_zsmul]
-  refine ⟨fun i => (Submodule.mem_torsionBy_iff _ _).mp (e.symm (Pi.single i 1)).2,
+  refine ⟨fun i => (Submodule.mem_torsionBy_iff _ _).mp (e.symm (Pi.single i 1)).property,
     fun c hc i => ?_, fun h hh => ?_⟩
   · rw [hsum] at hc
     have h0 : e.symm (fun i => (c i : ZMod n)) = 0 := Subtype.ext hc

@@ -149,7 +149,7 @@ to a dominating valuation ring. -/
 abbrev DiscreteExistenceAlong (h : 𝒰 ⟶ 𝒳) (f : 𝒳 ⟶ 𝒴) : Prop :=
   ∀ q : ValuativeSquare B S hS f, IsDiscreteValuationRing q.R →
     ∀ u : schemeFibredCategory B S hS (siteObject B S hS q.field_mem
-        (Spec.map (CommRingCat.ofHom (algebraMap q.R q.K)) ≫ q.base)) ⟶ 𝒰.1,
+        (Spec.map (CommRingCat.ofHom (algebraMap q.R q.K)) ≫ q.base)) ⟶ 𝒰.val,
       q.x = u ≫ h.hom →
         ∃ e : q.DominatingExtension,
           Nonempty (DottedArrow (e.k ≫ q.x) e.j f.hom (e.a ≫ q.y) e.inducedGamma)
@@ -162,7 +162,7 @@ theorem DiscreteExistenceAlong.of_iso {h : 𝒰 ⟶ 𝒳} {f : 𝒳 ⟶ 𝒴}
     (hf : DiscreteExistenceAlong B S hS h f) (q : ValuativeSquare B S hS f)
     (hq : IsDiscreteValuationRing q.R)
     (u : schemeFibredCategory B S hS (siteObject B S hS q.field_mem
-        (Spec.map (CommRingCat.ofHom (algebraMap q.R q.K)) ≫ q.base)) ⟶ 𝒰.1)
+        (Spec.map (CommRingCat.ofHom (algebraMap q.R q.K)) ≫ q.base)) ⟶ 𝒰.val)
     (θ : q.x ≅ u ≫ h.hom) :
     ∃ e : q.DominatingExtension,
       Nonempty (DottedArrow (e.k ≫ q.x) e.j f.hom (e.a ≫ q.y) e.inducedGamma) := by
@@ -229,7 +229,7 @@ This is `AlgebraicGeometry.Stack.ValuativeCriterion.DiscreteUniqueness` of Stack
 to the diagrams whose generic point factors through `h`. -/
 abbrev DiscreteUniquenessAlong (h : 𝒰 ⟶ 𝒳) (f : 𝒳 ⟶ 𝒴) : Prop :=
   ∀ D : ValuativeDiagram B S hS 𝒳 𝒴 f, @IsDiscreteValuationRing D.R D.ring D.domain →
-    ∀ u : schemeFibredCategory B S hS D.generic ⟶ 𝒰.1, D.x = u ≫ h.hom →
+    ∀ u : schemeFibredCategory B S hS D.generic ⟶ 𝒰.val, D.x = u ≫ h.hom →
       IsSetoidCategory (CategoryTheory.DottedArrow D.x D.j f.hom D.y D.γ) ∧
         ∀ a b : CategoryTheory.DottedArrow D.x D.j f.hom D.y D.γ, Nonempty (a ≅ b)
 

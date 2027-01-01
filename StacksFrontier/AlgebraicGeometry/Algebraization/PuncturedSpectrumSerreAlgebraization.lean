@@ -198,7 +198,7 @@ private theorem supportDim_localized_ge_length {R : Type u} [CommRing R] (M : Ty
   let t : LTSeries (Module.support (Localization.AtPrime p.asIdeal)
       (LocalizedModule.AtPrime p.asIdeal M)) :=
     LTSeries.mk s.length
-      (fun i => ⟨e.symm ⟨(s i).1,
+      (fun i => ⟨e.symm ⟨(s i).val,
         (show (s i).val ≤ s.last.val from s.strictMono.monotone (Fin.le_last i)).trans hs⟩, by
           rw [hsup]
           change (e (e.symm _)).val ∈ Module.support R M
@@ -360,7 +360,7 @@ private theorem three_le_moduleDepth_add_coheight_of_propertySkModule {R : Type 
       moduleDepth (Localization.AtPrime p.asIdeal) (LocalizedModule.AtPrime p.asIdeal M) +
         Order.coheight (PrimeSpectrum.comap (algebraMap R (Localization T)) p) := by
   let e := IsLocalization.primeSpectrumOrderIso T (Localization T)
-  let p₀ : PrimeSpectrum R := (e p).1
+  let p₀ : PrimeSpectrum R := (e p).val
   change 1 ≤ Order.coheight p₀ at hpos
   change 3 ≤ _ + Order.coheight p₀
   by_cases h3 : 3 ≤ Order.coheight p₀
@@ -388,22 +388,22 @@ private theorem three_le_moduleDepth_add_coheight_of_propertySkModule {R : Type 
   · exact (show (3 : ℕ∞) = 1 + 2 by norm_num).le.trans (add_le_add h1 h2)
   have hc : Order.coheight p₀ = 1 :=
     le_antisymm ((ENat.lt_add_one_iff (by simp)).mp (lt_of_not_ge h2)) hpos
-  have hq₀p₀ : (e q).1 < p₀ := e.strictMono hqp
-  have hncov : ¬ (e q).1 ⋖ p₀ := by
+  have hq₀p₀ : (e q).val < p₀ := e.strictMono hqp
+  have hncov : ¬ (e q).val ⋖ p₀ := by
     intro hcov
     have h := coheight_covby_of_catenary hcat _ _ hcov
-    change (3 : ℕ∞) ≤ Order.coheight (e q).1 at hq3
+    change (3 : ℕ∞) ≤ Order.coheight (e q).val at hq3
     rw [h, hc] at hq3
     norm_num at hq3
   obtain ⟨r, hqr, hrp⟩ := (not_covBy_iff hq₀p₀).mp hncov
-  let r' : PrimeSpectrum (Localization T) := e.symm ⟨r, (e p).2.mono_right hrp.le⟩
+  let r' : PrimeSpectrum (Localization T) := e.symm ⟨r, (e p).property.mono_right hrp.le⟩
   have hqr' : q < r' := by
     refine e.lt_iff_lt.mp ?_
-    change (e q).1 < (e r').1
+    change (e q).val < (e r').val
     simpa [r'] using hqr
   have hrp' : r' < p := by
     refine e.lt_iff_lt.mp ?_
-    change (e r').1 < (e p).1
+    change (e r').val < (e p).val
     simpa [r', p₀] using hrp
   have hr : r' ∈ Module.support (Localization T) M := Module.mem_support_mono hqr'.le hq
   have hd2 : (2 : ℕ∞) ≤
@@ -451,7 +451,7 @@ public theorem two_lt_depth_add_ringKrullDim_of_propertySkModule_away {R : Type 
       (Ideal.disjoint_powers_iff_notMem_of_isPrime (I := p.asIdeal) g).mpr hp
     let q := e.symm ⟨p, hdis⟩
     have hq : PrimeSpectrum.comap (algebraMap R (Localization.Away g)) q = p := by
-      change (e q).1 = p
+      change (e q).val = p
       simp [q]
     have hqsupp : q ∈ Module.support (Localization.Away g) (LocalizedModule.Away g M) := by
       rw [(LocalizedModule.isBaseChange (Submonoid.powers g) M).support_eq_preimage_comap]
@@ -575,13 +575,9 @@ private theorem adicStalkParameter_mem_maximalIdeal (S : AlgebraizationSituation
     AdicCompletion.isAdicComplete_self _
       (Ideal.fg_of_isNoetherianRing (IdealSheafData.stalk (idealOnOpen S) y))
   have hjac : completedLocalIdeal (idealOnOpen S) y ≤
-      IsLocalRing.maximalIdeal (completedLocalRing (idealOnOpen S) y) := by
-    refine (IsAdicComplete.le_jacobson_bot
-      (I := completedLocalIdeal (idealOnOpen S) y)).trans ?_
-    change sInf {N : Ideal (completedLocalRing (idealOnOpen S) y) |
-      (⊥ : Ideal (completedLocalRing (idealOnOpen S) y)) ≤ N ∧ N.IsMaximal} ≤ _
-    exact sInf_le ⟨bot_le,
-      IsLocalRing.maximalIdeal.isMaximal (completedLocalRing (idealOnOpen S) y)⟩
+      IsLocalRing.maximalIdeal (completedLocalRing (idealOnOpen S) y) :=
+    (IsAdicComplete.le_jacobson (completedLocalIdeal (idealOnOpen S) y)).trans
+      (IsLocalRing.ringJacobson_eq_maximalIdeal _).le
   exact hjac (Ideal.mem_map_of_mem _
     ((stalk_idealOnOpen_eq_span_singleton S f hI y).ge
       (Ideal.subset_span (Set.mem_singleton _))))

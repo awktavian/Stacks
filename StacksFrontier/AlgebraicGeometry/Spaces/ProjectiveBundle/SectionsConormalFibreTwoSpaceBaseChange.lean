@@ -63,7 +63,7 @@ section TwoSpaceCocycle
 
 /-- The comparison `a^* d^* ≅ (a ≫ d)^*` followed by the identification along `d = d'`. -/
 theorem modulePullbackCompIso_inv_app_map_eqToHom_app {W Y X₀ : AlgebraicSpaces B S hS}
-    (a : W ⟶ Y) {d d' : Y ⟶ X₀} (hd : d = d') (M : Modules.{u, u} B S hS X₀.1 X₀.2) :
+    (a : W ⟶ Y) {d d' : Y ⟶ X₀} (hd : d = d') (M : Modules.{u, u} B S hS X₀.obj X₀.property) :
     (modulePullbackCompIso B S hS a d).inv.app M ≫
         (modulePullback B S hS a).map ((eqToHom (congrArg (modulePullback B S hS) hd)).app M) =
       eqToHom (show (modulePullback B S hS (a ≫ d)).obj M = (modulePullback B S hS (a ≫ d')).obj M
@@ -74,7 +74,7 @@ theorem modulePullbackCompIso_inv_app_map_eqToHom_app {W Y X₀ : AlgebraicSpace
 /-- The comparisons `a^*(b ≫ c)^* ≅ (a ≫ b ≫ c)^*` and `a^* b^* c^* ≅ ((a ≫ b) ≫ c)^*` of
 Stacks 03LU. -/
 theorem modulePullbackCompIso_inv_app_map_inv_app_hom_app {W Y Y₂ X₀ : AlgebraicSpaces B S hS}
-    (a : W ⟶ Y) (b : Y ⟶ Y₂) (c : Y₂ ⟶ X₀) (M : Modules.{u, u} B S hS X₀.1 X₀.2) :
+    (a : W ⟶ Y) (b : Y ⟶ Y₂) (c : Y₂ ⟶ X₀) (M : Modules.{u, u} B S hS X₀.obj X₀.property) :
     (modulePullbackCompIso B S hS a (b ≫ c)).inv.app M ≫
         (modulePullback B S hS a).map ((modulePullbackCompIso B S hS b c).inv.app M) ≫
         (modulePullbackCompIso B S hS a b).hom.app ((modulePullback B S hS c).obj M) =
@@ -88,7 +88,7 @@ theorem modulePullbackCompIso_inv_app_map_inv_app_hom_app {W Y Y₂ X₀ : Algeb
 /-- The comparison `a^* d^* ≅ (a ≫ d)^*` followed by an identification of inverse images along
 equal morphisms `d = d'`, at a module. -/
 theorem modulePullbackCompIso_inv_app_map_eqToHom {W Y X₀ : AlgebraicSpaces B S hS}
-    (a : W ⟶ Y) {d d' : Y ⟶ X₀} (hd : d = d') (M : Modules.{u, u} B S hS X₀.1 X₀.2)
+    (a : W ⟶ Y) {d d' : Y ⟶ X₀} (hd : d = d') (M : Modules.{u, u} B S hS X₀.obj X₀.property)
     (p : (modulePullback B S hS d).obj M = (modulePullback B S hS d').obj M) :
     (modulePullbackCompIso B S hS a d).inv.app M ≫ (modulePullback B S hS a).map (eqToHom p) =
       eqToHom (show (modulePullback B S hS (a ≫ d)).obj M = (modulePullback B S hS (a ≫ d')).obj M
@@ -102,7 +102,7 @@ comparison along `a` and `d`, the identification `d^* = (b' ≫ c')^*` and the c
 `b'`, `c'` and along `a`, `b'` give the comparison along `a ≫ b'` and `c'`. -/
 theorem modulePullbackCompIso_inv_app_map_eqToHom_comp {W Y Y₂ X₀ : AlgebraicSpaces B S hS}
     (a : W ⟶ Y) (b' : Y ⟶ Y₂) (c' : Y₂ ⟶ X₀) {d : Y ⟶ X₀} (hd : d = b' ≫ c') {z : W ⟶ X₀}
-    (M : Modules.{u, u} B S hS X₀.1 X₀.2)
+    (M : Modules.{u, u} B S hS X₀.obj X₀.property)
     (p₂ : (modulePullback B S hS d).obj M = (modulePullback B S hS (b' ≫ c')).obj M)
     (p₅ : (modulePullback B S hS z).obj M = (modulePullback B S hS (a ≫ d)).obj M)
     (p₆ : (modulePullback B S hS z).obj M = (modulePullback B S hS ((a ≫ b') ≫ c')).obj M) :
@@ -122,7 +122,7 @@ then the comparisons along `a`, `b` and along `b`, `c` and the identification al
 `b ≫ c = d`, is the comparison along `a` and `d`. -/
 theorem modulePullbackCompIso_inv_app_twoSpace_comp {W Y X₁ X₀ : AlgebraicSpaces B S hS}
     (a : W ⟶ Y) (b : Y ⟶ X₁) (c : X₁ ⟶ X₀) {d : Y ⟶ X₀} (hd : b ≫ c = d) {x : W ⟶ X₁}
-    (hx : x = a ≫ b) {z : W ⟶ X₀} (M : Modules.{u, u} B S hS X₀.1 X₀.2)
+    (hx : x = a ≫ b) {z : W ⟶ X₀} (M : Modules.{u, u} B S hS X₀.obj X₀.property)
     (P : (modulePullback B S hS z).obj M = (modulePullback B S hS (x ≫ c)).obj M)
     (ψ : (modulePullback B S hS (x ≫ c)).obj M ⟶
       (modulePullback B S hS x).obj ((modulePullback B S hS c).obj M))
@@ -148,7 +148,7 @@ theorem modulePullbackCompIso_inv_app_twoSpace_comp {W Y X₁ X₀ : AlgebraicSp
 `z^* = (x ≫ c)^*` followed by the comparison `(x ≫ c)^* M ≅ x^* c^* M`. -/
 theorem modulePullbackCompObjIso_twoSpace_comp {W Y X₁ X₀ : AlgebraicSpaces B S hS}
     (a : W ⟶ Y) (b : Y ⟶ X₁) (c : X₁ ⟶ X₀) {d : Y ⟶ X₀} (hd : b ≫ c = d) {x : W ⟶ X₁}
-    (hx : x = a ≫ b) {z : W ⟶ X₀} (M : Modules.{u, u} B S hS X₀.1 X₀.2)
+    (hx : x = a ≫ b) {z : W ⟶ X₀} (M : Modules.{u, u} B S hS X₀.obj X₀.property)
     (P : (modulePullback B S hS z).obj M = (modulePullback B S hS (x ≫ c)).obj M)
     (p₁ : (modulePullback B S hS x).obj ((modulePullback B S hS c).obj M) =
       (modulePullback B S hS (a ≫ b)).obj ((modulePullback B S hS c).obj M))

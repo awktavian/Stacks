@@ -39,11 +39,11 @@ injections `j i : Y i ⟶ V₀`; `b₀` is relatively representable, its source 
 theorem exists_isColimit_cofan_affine_etale_surjective (Y : AlgebraicSpaces B S hS) :
     ∃ (ι : Type u) (Yi : ι → AlgebraicSpaces B S hS) (V₀ : AlgebraicSpaces B S hS)
       (j : ∀ i, Yi i ⟶ V₀) (b₀ : V₀ ⟶ Y),
-      (∀ i, IsAffineSpace B S hS (Yi i).1) ∧ IsEtale B S hS b₀.hom ∧
+      (∀ i, IsAffineSpace B S hS (Yi i).obj) ∧ IsEtale B S hS b₀.hom ∧
         IsSurjective B S hS b₀.hom ∧ yoneda.relativelyRepresentable b₀.hom ∧
         Nonempty (IsColimit (Cofan.mk ((algebraicSpacesToSheaf B S hS).obj V₀)
           fun i => (algebraicSpacesToSheaf B S hS).map (j i))) := by
-  obtain ⟨U, p, hpS, hpE⟩ := Y.2.exists_atlas
+  obtain ⟨U, p, hpS, hpE⟩ := Y.property.exists_atlas
   obtain ⟨ι, X, V, j, q, hXaff, -, -, -, hqsurj, hqet, -, ⟨hV⟩⟩ :=
     BigFppfOver.exists_affineOpens_surjective_etale_sigma' B S hS U
   let J := BigFppfOver.topology B S hS
@@ -61,7 +61,7 @@ theorem exists_isColimit_cofan_affine_etale_surjective (Y : AlgebraicSpaces B S 
       (isEtale_of_presheaf_etale B S hS hpE),
     isSurjective_comp B S hS (fun w => mem_range_pointsMap_yoneda_map B S hS q w
       (hqsurj.surj _)) (isSurjective_of_presheafSurjective B S hS p hpS),
-    Functor.relativelyRepresentable.of_diag Y.2.diagonal_representable _, ⟨hY⟩⟩
+    Functor.relativelyRepresentable.of_diag Y.property.diagonal_representable _, ⟨hY⟩⟩
 
 end AlgebraicGeometry.Space
 

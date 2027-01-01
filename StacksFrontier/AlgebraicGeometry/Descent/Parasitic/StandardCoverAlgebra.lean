@@ -243,7 +243,7 @@ public theorem faithfullyFlat_standardCoverAlgebra
   obtain ⟨i, hi⟩ : ∃ i : Fin m, f i ∉ p.asIdeal := by
     by_contra! h
     have hle : Ideal.span (Set.range f) ≤ p.asIdeal := Ideal.span_le.2 (Set.range_subset_iff.2 h)
-    exact p.2.ne_top (top_le_iff.mp (hspan ▸ hle))
+    exact p.isPrime.ne_top (top_le_iff.mp (hspan ▸ hle))
   obtain ⟨q, hq⟩ :
       p ∈ Set.range (PrimeSpectrum.comap (algebraMap R (Localization.Away (f i)))) := by
     rw [PrimeSpectrum.localization_comap_range (R := R)

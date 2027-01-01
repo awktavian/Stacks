@@ -80,10 +80,10 @@ theorem eqToHom_comp_comorphismOnOpens_eq (hf : f ≫ pY = pX)
         (TopCat.Sheaf.pullback CommRingCat.{u} t.toLRSHom.toShHom.hom.base).obj
           (baseSpec (residueFieldBase Λ k)).toRingedSpace.sheaf)
         ((specialMap_comp_schemeMorphismPushStructure pX xε).trans hf.symm).symm) ≫
-      Scheme.liftTargetBaseMap xε.1.specialMap (schemeMorphismPushStructure pX xε) ≫
+      Scheme.liftTargetBaseMap xε.val.specialMap (schemeMorphismPushStructure pX xε) ≫
         (fiberSolution (maximalIdeal_squareZeroExtensionArtinian_pow_two (Λ := Λ) M)
           xε).thickenedSheafIsoInverseImage.inv := by
-  rw [show Scheme.liftTargetBaseMap xε.1.specialMap (schemeMorphismPushStructure pX xε) ≫
+  rw [show Scheme.liftTargetBaseMap xε.val.specialMap (schemeMorphismPushStructure pX xε) ≫
       (fiberSolution (maximalIdeal_squareZeroExtensionArtinian_pow_two (Λ := Λ) M)
         xε).thickenedSheafIsoInverseImage.inv = _ from
     fiberSolution_liftTargetBaseMap_comp_inv (maximalIdeal_squareZeroExtensionArtinian_pow_two
@@ -91,21 +91,21 @@ theorem eqToHom_comp_comorphismOnOpens_eq (hf : f ≫ pY = pX)
   rfl
 
 variable
-  (c : IdealRestriction.{u, u, u, u} (Scheme.liftSourceReduction yε.1.specialMap f)
+  (c : IdealRestriction.{u, u, u, u} (Scheme.liftSourceReduction yε.val.specialMap f)
     (schemeMorphismPushCoefficients f pY M))
-  (u : M → ↥((Scheme.liftSource yε.1.specialMap f).obj.obj (Opposite.op ⊤)))
+  (u : M → ↥((Scheme.liftSource yε.val.specialMap f).obj.obj (Opposite.op ⊤)))
   (hu_eq : ∀ m, u m = (((TopCat.Sheaf.pullbackPushforwardAdjunction CommRingCat.{u}
-      (f ≫ yε.1.specialMap).toLRSHom.toShHom.hom.base).unit.app
-        yε.1.scheme.toRingedSpace.sheaf).hom.app (Opposite.op ⊤)).hom
-      ((yε.1.rebase yε.2).toBase.appTop (squareZeroSpecFunction (Λ := Λ) M m)))
-  (hu : ∀ m, u m ∈ kernelIdeal (Scheme.liftSourceReduction yε.1.specialMap f).hom (Opposite.op ⊤))
+      (f ≫ yε.val.specialMap).toLRSHom.toShHom.hom.base).unit.app
+        yε.val.scheme.toRingedSpace.sheaf).hom.app (Opposite.op ⊤)).hom
+      ((yε.val.rebase yε.property).toBase.appTop (squareZeroSpecFunction (Λ := Λ) M m)))
+  (hu : ∀ m, u m ∈ kernelIdeal (Scheme.liftSourceReduction yε.val.specialMap f).hom (Opposite.op ⊤))
   (hc : ∀ m, c.app (Opposite.op ⊤) ⟨u m, hu m⟩ = coefficientSheafSection (f ≫ pY) M m)
-  (hgen : ∀ (V : Opens X.carrier) (z : ↥((Scheme.liftSource yε.1.specialMap f).obj.obj
+  (hgen : ∀ (V : Opens X.carrier) (z : ↥((Scheme.liftSource yε.val.specialMap f).obj.obj
       (Opposite.op V))),
-    z ∈ kernelIdeal (Scheme.liftSourceReduction yε.1.specialMap f).hom (Opposite.op V) →
+    z ∈ kernelIdeal (Scheme.liftSourceReduction yε.val.specialMap f).hom (Opposite.op V) →
     ∃ (J : Type u) (W : J → Opens X.carrier) (hW : ∀ j, W j ≤ V), V ≤ iSup W ∧
-      ∀ j, ((Scheme.liftSource yε.1.specialMap f).obj.map (homOfLE (hW j)).op).hom z ∈
-        Ideal.span (Set.range fun m => ((Scheme.liftSource yε.1.specialMap f).obj.map
+      ∀ j, ((Scheme.liftSource yε.val.specialMap f).obj.map (homOfLE (hW j)).op).hom z ∈
+        Ideal.span (Set.range fun m => ((Scheme.liftSource yε.val.specialMap f).obj.map
           (homOfLE (le_top (a := W j))).op).hom (u m)))
   (ι : IdealRestriction.{u, u, u, u}
     (fiberSolution (maximalIdeal_squareZeroExtensionArtinian_pow_two (Λ := Λ) M)
@@ -126,7 +126,7 @@ variable
       (TopCat.Sheaf.pullback CommRingCat.{u} t.toLRSHom.toShHom.hom.base).obj
         (baseSpec (residueFieldBase Λ k)).toRingedSpace.sheaf)
       ((specialMap_comp_schemeMorphismPushStructure pX xε).trans hf.symm).symm) ≫
-    Scheme.liftTargetBaseMap xε.1.specialMap (schemeMorphismPushStructure pX xε) ≫
+    Scheme.liftTargetBaseMap xε.val.specialMap (schemeMorphismPushStructure pX xε) ≫
       (fiberSolution (maximalIdeal_squareZeroExtensionArtinian_pow_two (Λ := Λ) M)
         xε).thickenedSheafIsoInverseImage.inv)
 
@@ -135,28 +135,31 @@ include hu_eq hc hgen hX in
 identifications of the two ideals exactly when `b` pulls each function `(0, m)` of `Y'` back to
 that of `X'`. -/
 theorem sheafLift_ideal_compat_iff
-    (b : { b : xε.1.scheme ⟶ yε.1.scheme //
+    (b : { b : xε.val.scheme ⟶ yε.val.scheme //
         b ≫ schemeMorphismPushStructure pY yε = schemeMorphismPushStructure pX xε ∧
-          xε.1.specialMap ≫ b = f ≫ yε.1.specialMap }) :
+          xε.val.specialMap ≫ b = f ≫ yε.val.specialMap }) :
     (∀ (V : (Opens X.carrier)ᵒᵖ)
-        (z : ↥(kernelIdeal (Scheme.liftSourceReduction yε.1.specialMap f).hom V)),
-        (schemeMorphismSheafLiftEquiv xε yε hf b).1.hom.app V z =
+        (z : ↥(kernelIdeal (Scheme.liftSourceReduction yε.val.specialMap f).hom V)),
+        (schemeMorphismSheafLiftEquiv xε yε hf b).val.hom.app V z =
           ((thickenedExtensionOfIdeal xε ι).fibreExtensionData f.toLRSHom.toShHom hι
             (schemeMorphismInverseImageBase f pY) v hv).ι.app V (c.app V z)) ↔
-      ∀ m : M, b.1.appTop ((yε.1.rebase yε.2).toBase.appTop (squareZeroSpecFunction (Λ := Λ) M m)) =
-        (xε.1.rebase xε.2).toBase.appTop (squareZeroSpecFunction (Λ := Λ) M m) := by
+      ∀ m : M, b.val.appTop ((yε.val.rebase yε.property).toBase.appTop
+          (squareZeroSpecFunction (Λ := Λ) M m)) =
+        (xε.val.rebase xε.property).toBase.appTop (squareZeroSpecFunction (Λ := Λ) M m) := by
   refine (((thickenedExtensionOfIdeal xε ι).fibreExtensionData f.toLRSHom.toShHom hι
     (schemeMorphismInverseImageBase f pY) v hv).ideal_compat_iff_generators
-    (schemeMorphismPushExtension f pY yε c) _ (schemeMorphismSheafLiftEquiv xε yε hf b).2.1 u hu
+    (schemeMorphismPushExtension f pY yε c) _
+        (schemeMorphismSheafLiftEquiv xε yε hf b).property.1 u hu
     hgen).trans (forall_congr' fun m => ?_)
-  have hY : (schemeMorphismSheafLiftEquiv xε yε hf b).1.hom.app (Opposite.op ⊤) (u m) =
-      b.1.appTop ((yε.1.rebase yε.2).toBase.appTop (squareZeroSpecFunction (Λ := Λ) M m)) := by
+  have hY : (schemeMorphismSheafLiftEquiv xε yε hf b).val.hom.app (Opposite.op ⊤) (u m) =
+      b.val.appTop ((yε.val.rebase yε.property).toBase.appTop
+          (squareZeroSpecFunction (Λ := Λ) M m)) := by
     rw [hu_eq]
     exact schemeMorphismSheafLiftEquiv_apply_unit xε yε hf b _
   have hXm : ((thickenedExtensionOfIdeal xε ι).fibreExtensionData f.toLRSHom.toShHom hι
       (schemeMorphismInverseImageBase f pY) v hv).ι.app (Opposite.op ⊤)
         ((schemeMorphismPushExtension f pY yε c).ideal.app (Opposite.op ⊤) ⟨u m, hu m⟩) =
-      (xε.1.rebase xε.2).toBase.appTop (squareZeroSpecFunction (Λ := Λ) M m) := by
+      (xε.val.rebase xε.property).toBase.appTop (squareZeroSpecFunction (Λ := Λ) M m) := by
     change (thickenedExtensionOfIdeal xε ι).idealIncl hι (Opposite.op ⊤)
       (c.app (Opposite.op ⊤) ⟨u m, hu m⟩) = _
     have hab : (thickenedExtensionOfIdeal xε ι).adjointBase =
@@ -186,7 +189,8 @@ theorem pushClass_eq_pullClass_iff :
         (schemeMorphismCoefficientSheaf f pY M)
         ((thickenedExtensionOfIdeal xε ι).fibreExtensionData f.toLRSHom.toShHom hι
           (schemeMorphismInverseImageBase f pY) v hv).toExtension.toPresented.extClass ↔
-      Nonempty (globalLiftsOverBase f xε.1 yε.1 (eqToHom (yε.2.trans xε.2.symm))) := by
+      Nonempty (globalLiftsOverBase f xε.val yε.val
+          (eqToHom (yε.property.trans xε.property.symm))) := by
   refine (EmbeddingLike.apply_eq_iff_eq _).trans
     ((((thickenedExtensionOfIdeal xε ι).fibreExtensionData f.toLRSHom.toShHom hι
       (schemeMorphismInverseImageBase f pY) v hv).extClass_eq_extClass_toExtension_iff
@@ -195,18 +199,18 @@ theorem pushClass_eq_pullClass_iff :
   constructor
   · rintro ⟨φ, h1, h2, h3⟩
     let b := (schemeMorphismSheafLiftEquiv xε yε hf).symm ⟨φ, h1, h2⟩
-    have hb : (schemeMorphismSheafLiftEquiv xε yε hf b).1 = φ :=
+    have hb : (schemeMorphismSheafLiftEquiv xε yε hf b).val = φ :=
       congrArg Subtype.val ((schemeMorphismSheafLiftEquiv xε yε hf).apply_symm_apply _)
-    exact ⟨(globalLiftsOverBaseEquivField f xε yε).symm ⟨b.1, b.2,
+    exact ⟨(globalLiftsOverBaseEquivField f xε yε).symm ⟨b.val, b.property,
       (sheafLift_ideal_compat_iff hf xε yε c u hu_eq hu hc hgen ι hι hX _ hv b).1 (hb ▸ h3)⟩⟩
   · rintro ⟨ℓ⟩
     let e := globalLiftsOverBaseEquivField f xε yε ℓ
-    let b : { b : xε.1.scheme ⟶ yε.1.scheme //
+    let b : { b : xε.val.scheme ⟶ yε.val.scheme //
         b ≫ schemeMorphismPushStructure pY yε = schemeMorphismPushStructure pX xε ∧
-          xε.1.specialMap ≫ b = f ≫ yε.1.specialMap } := ⟨e.1, e.2.1⟩
-    exact ⟨_, (schemeMorphismSheafLiftEquiv xε yε hf b).2.1,
-      (schemeMorphismSheafLiftEquiv xε yε hf b).2.2,
-      (sheafLift_ideal_compat_iff hf xε yε c u hu_eq hu hc hgen ι hι hX _ hv b).2 e.2.2⟩
+          xε.val.specialMap ≫ b = f ≫ yε.val.specialMap } := ⟨e.val, e.property.1⟩
+    exact ⟨_, (schemeMorphismSheafLiftEquiv xε yε hf b).property.1,
+      (schemeMorphismSheafLiftEquiv xε yε hf b).property.2,
+      (sheafLift_ideal_compat_iff hf xε yε c u hu_eq hu hc hgen ι hι hX _ hv b).2 e.property.2⟩
 
 end Deformation.Examples
 

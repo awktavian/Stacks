@@ -513,7 +513,7 @@ theorem exists_valuationRing_with_spectrum_chain :
     valuationSubring_isValuationRing hahnValuation, ?_⟩
   refine ⟨hahnPrimeSpectrumPoint, hahnPrimeIdeal_zero, hahnPrimeIdeal_chain_strict, ?_⟩
   · intro q
-    rcases hahnPrimeIdeal_eq_of_prime q.asIdeal q.2 with hmax | ⟨n, hEq⟩
+    rcases hahnPrimeIdeal_eq_of_prime q.asIdeal q.isPrime with hmax | ⟨n, hEq⟩
     · left
       apply PrimeSpectrum.ext
       simpa [IsLocalRing.closedPoint] using hmax
@@ -528,7 +528,7 @@ private theorem succ_ne_closedPoint {R : Type*} [CommRing R] [IsLocalRing R]
   intro h
   have hle : (p (n + 2)).asIdeal ≤ (p (n + 1)).asIdeal := by
     rw [h]
-    exact IsLocalRing.le_maximalIdeal (p (n + 2)).2.1
+    exact IsLocalRing.le_maximalIdeal (p (n + 2)).isPrime.ne_top'
   exact (hchain (n + 1)).not_ge hle
 
 /-- Removing the unique closed point from a local spectrum with the indicated
@@ -546,7 +546,7 @@ theorem puncturedSpectrum_no_closed_points
         (Spec (.of R)).Opens),
       ¬ IsClosed ({x} : Set _) := by
   intro x hx
-  obtain ⟨n, hn⟩ := (hexhaust x.1).resolve_left x.2
+  obtain ⟨n, hn⟩ := (hexhaust x.val).resolve_left x.property
   let y : Scheme.Opens.toScheme
       (⟨({IsLocalRing.closedPoint R} : Set (PrimeSpectrum R))ᶜ,
         (IsLocalRing.isClosed_singleton_closedPoint R).isOpen_compl⟩ :
@@ -557,7 +557,7 @@ theorem puncturedSpectrum_no_closed_points
     exact (PrimeSpectrum.le_iff_specializes (p n) (p (n + 1))).mp (hchain n).le
   have hyeq : y = x := by simpa [hx.closure_eq] using specializes_iff_mem_closure.mp hspec
   have hxy : (p (n + 1)).asIdeal = (p n).asIdeal := by
-    simpa [y, hn] using congrArg (fun z => z.1.asIdeal) hyeq
+    simpa [y, hn] using congrArg (fun z => z.val.asIdeal) hyeq
   exact (hchain n).not_ge hxy.le
 
 /-- A nonempty scheme may have no closed points. -/

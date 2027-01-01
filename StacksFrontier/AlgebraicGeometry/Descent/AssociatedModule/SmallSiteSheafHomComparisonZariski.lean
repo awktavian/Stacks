@@ -82,25 +82,6 @@ namespace AlgebraicGeometry.SmallZariski
 
 variable (B : BigZariskiSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- The underlying category of the small Zariski ringed site of `S` is `u`-essentially small. -/
-instance smallZariskiRingedSite_essentiallySmall :
-    EssentiallySmall.{u} (smallZariskiRingedSite B S hS).C := by
-  change EssentiallySmall.{u} (SmallZariski B S hS)
-  infer_instance
-
-/-- Presheaves of abelian groups on the small Zariski ringed site of `S` admit sheafification. -/
-instance smallZariskiRingedSite_hasSheafify :
-    HasWeakSheafify (smallZariskiRingedSite B S hS).J AddCommGrpCat.{u} := by
-  change HasWeakSheafify (topology B S hS) AddCommGrpCat.{u}
-  infer_instance
-
-/-- On the small Zariski ringed site of `S`, a morphism of presheaves of abelian groups becomes an
-isomorphism after sheafification exactly when it is locally bijective. -/
-instance smallZariskiRingedSite_wEqualsLocallyBijective :
-    (smallZariskiRingedSite B S hS).J.WEqualsLocallyBijective AddCommGrpCat.{u} := by
-  change (topology B S hS).WEqualsLocallyBijective AddCommGrpCat.{u}
-  infer_instance
-
 /-- **The pushforward of an internal Hom out of a pullback.**  For `𝒪_S`-modules `𝓕` and an
 `𝒪`-module `𝓖` on the small Zariski site of schemes over `S`,
 

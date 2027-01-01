@@ -88,7 +88,7 @@ theorem exists_isUnit_mul_toTotalQuotientSheaf_eq (X : Scheme.{u}) (U : X.Opens)
       ((toSheafify (Opens.grothendieckTopology X)
         X.presheaf.totalQuotientPresheaf).app (op V)).hom
         (algebraMap Γ(X, V) (X.presheaf.totalQuotientPresheaf.obj (op V)) r) := fun _ => rfl
-  refine ⟨V, hVU, hxV, a, b.1, ?_, ?_⟩
+  refine ⟨V, hVU, hxV, a, b.val, ?_, ?_⟩
   · rw [hα]
     exact (IsLocalization.map_units (M := nonZeroDivisors Γ(X, V))
       (X.presheaf.totalQuotientPresheaf.obj (op V)) b).map _

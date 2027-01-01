@@ -64,9 +64,9 @@ variable {Λ : Type u} {A : Type v} {k : Type w}
 /-- For a surjection `A → k` with kernel `𝔪_A`, the class of `C a` in the conormal module of
 the polynomial presentation of `k` over `A` lies in the kernel of its structure map. -/
 private theorem C_mem_ker_self (x : RingHom.ker (algebraMap A k)) :
-    C x.1 ∈ (Algebra.Generators.self A k).ker := by
+    C x.val ∈ (Algebra.Generators.self A k).ker := by
   simpa [Algebra.Generators.ker_eq_ker_aeval_val, RingHom.mem_ker]
-    using RingHom.mem_ker.mp x.2
+    using RingHom.mem_ker.mp x.property
 
 /-- For a `Λ`-algebra surjection `A → k` with kernel `𝔪_A`, the conormal module `𝔪_A/𝔪_A²` is
 the first homology of the naive cotangent complex of `k` over `A`. -/
@@ -81,13 +81,13 @@ public theorem δ_cotangentEquivH1Cotangent_toCotangent
     (h : Function.Surjective (algebraMap A k)) (x : RingHom.ker (algebraMap A k)) :
     Algebra.H1Cotangent.δ Λ A k
         (cotangentEquivH1Cotangent h ((RingHom.ker (algebraMap A k)).toCotangent x)) =
-      1 ⊗ₜ[A] D Λ A x.1 := by
+      1 ⊗ₜ[A] D Λ A x.val := by
   have hid : Algebra.H1Cotangent.map A A k k = LinearMap.id :=
     (Algebra.Extension.H1Cotangent.map_eq _ (.id _)).trans
       Algebra.Extension.H1Cotangent.map_id
   have h1 : cotangentEquivH1Cotangent h ((RingHom.ker (algebraMap A k)).toCotangent x) =
       ⟨Algebra.Extension.Cotangent.mk (P := (Algebra.Generators.self A k).toExtension)
-        ⟨C x.1, C_mem_ker_self x⟩,
+        ⟨C x.val, C_mem_ker_self x⟩,
        Algebra.Extension.Cotangent.mk_C_mem_ker_cotangentComplex _ (C_mem_ker_self x)⟩ := by
     apply Algebra.Extension.h1Cotangentι_ext
     change _ = Algebra.Extension.Cotangent.mk _

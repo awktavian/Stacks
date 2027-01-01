@@ -155,10 +155,12 @@ products.
 The content is `AlgebraicGeometry.Space.SmallEtale.instHasBinaryProducts`; this restates it for
 the projection of `AlgebraicGeometry.Space.smallEtaleRingedSite`, which instance search does
 not unfold. -/
-instance smallEtaleRingedSite_hasBinaryProducts (hF : IsAlgebraicSpace B S hS F) :
+theorem smallEtaleRingedSite_hasBinaryProducts (hF : IsAlgebraicSpace B S hS F) :
     HasBinaryProducts (smallEtaleRingedSite B S hS F hF).C := by
   change HasBinaryProducts (SmallEtale B S hS F)
   infer_instance
+
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasBinaryProducts
 
 /-- The underlying category of the small étale ringed site of an algebraic space has a small
 model at the universe of its schemes.
@@ -176,7 +178,7 @@ breaks `AlgebraicGeometry.Space.wEqualsLocallyBijective_smallEtaleRingedSite_add
 outright for any module importing both. Consumers should use this lemma with `have`. -/
 theorem smallEtaleRingedSite_essentiallySmall (hF : IsAlgebraicSpace B S hS F) :
     EssentiallySmall.{u} (smallEtaleRingedSite B S hS F hF).C := by
-  show EssentiallySmall.{u} (SmallEtale B S hS F)
+  change EssentiallySmall.{u} (SmallEtale B S hS F)
   infer_instance
 
 /-- Presheaves of abelian groups on every slice of the small étale ringed site of an algebraic
@@ -186,7 +188,7 @@ The content is `AlgebraicGeometry.Space.SmallEtale.instHasSheafifyOver`; this re
 the projections of `AlgebraicGeometry.Space.smallEtaleRingedSite`, which instance search does
 not unfold.  It is the `HasSheafify` companion of
 `AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over`. -/
-instance smallEtaleRingedSite_hasSheafify_over (hF : IsAlgebraicSpace B S hS F) :
+theorem smallEtaleRingedSite_hasSheafify_over (hF : IsAlgebraicSpace B S hS F) :
     ∀ U : (smallEtaleRingedSite B S hS F hF).C,
       HasSheafify ((smallEtaleRingedSite B S hS F hF).J.over U) AddCommGrpCat.{u} := by
   change ∀ U : SmallEtale B S hS F,

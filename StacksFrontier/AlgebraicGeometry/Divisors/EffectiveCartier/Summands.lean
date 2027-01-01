@@ -99,7 +99,7 @@ theorem exists_finset_factorization_of_mul_eq_span_singleton {A : Type u} [CommR
   obtain ⟨a, ha, hsum⟩ :=
     (Submodule.mem_ideal_smul_span_iff_exists_sum I (fun y : J => (y : A)) f).mp hfmem
   choose b hb using fun i : J =>
-    Ideal.mem_span_singleton.mp (hIJ ▸ Ideal.mul_mem_mul (ha i) i.2)
+    Ideal.mem_span_singleton.mp (hIJ ▸ Ideal.mul_mem_mul (ha i) i.property)
   have hkey : f * ∑ i ∈ a.support, b i = f * 1 := by
     rw [Finset.mul_sum, mul_one]
     calc (∑ i ∈ a.support, f * b i) = ∑ i ∈ a.support, a i * (i : A) :=
@@ -132,14 +132,14 @@ theorem isEffectiveCartierDivisor_left_of_mul (I J : X.IdealSheafData)
     isRegular_res_of_isAffineOpen hU hf hWU
   have hcW : IsUnit ((X.presheaf.map (homOfLE hWU).op).hom (c i)) :=
     X.toRingedSpace.isUnit_res_basicOpen (c i)
-  refine ⟨W, W.2, (X.mem_basicOpen (c i) x hxU).2 hunit,
+  refine ⟨W, W.property, (X.mem_basicOpen (c i) x hxU).2 hunit,
     (X.presheaf.map (homOfLE hWU).op).hom (a i), ?_, ?_⟩
   · have h := congrArg (X.presheaf.map (homOfLE hWU).op).hom (hfactor i hi)
     rw [map_mul, map_mul] at h
     exact IsRegular.of_mul_left (h ▸ hcW.isRegular.mul hfW)
   · rw [← I.map_ideal hWU]
     exact Ideal.map_eq_span_singleton_of_mul_eq_span_singleton
-      (X.presheaf.map (homOfLE hWU).op).hom (hfactor i hi) (hmem i hi) i.2 hprod hcW hfW
+      (X.presheaf.map (homOfLE hWU).op).hom (hfactor i hi) (hmem i hi) i.property hprod hcW hfW
 
 /-- **Stacks Project, Tag 07ZV.**  If the product of the ideal sheaves of two closed subschemes
 of a scheme cuts out an effective Cartier divisor, then the second subscheme is an effective

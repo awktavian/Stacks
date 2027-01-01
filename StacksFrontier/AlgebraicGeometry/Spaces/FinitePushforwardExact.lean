@@ -106,7 +106,7 @@ theorem smallEtalePushforward_preservesEpimorphisms_of_isFinite
     IsPullback.of_map_of_faithful (ObjectProperty.ι _) (hrep.isPullback a)
   have hg : IsEtale B S hS g.hom := isEtale_of_presheaf_etale B S hS haetale
   have hgs : IsSurjective B S hS g.hom :=
-    (presheafSurjective_iff_isSurjective_yoneda B S hS Y.1 Y.property T a).mp hasurj
+    (presheafSurjective_iff_isSurjective_yoneda B S hS Y.obj Y.property T a).mp hasurj
   -- the base change is finite, so its morphism of schemes is finite, hence integral
   have hfin' : IsFinite B S hS f'.hom :=
     (isFinite_iff_holdsOnAffineBaseChange f'.hom).mpr

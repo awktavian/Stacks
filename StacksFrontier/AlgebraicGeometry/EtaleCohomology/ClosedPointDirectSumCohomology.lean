@@ -180,11 +180,11 @@ public theorem subsingleton_sheafH_sigma_closedPointPushforward_smallEtale {k : 
     [CompactSpace X] [QuasiSeparatedSpace X] (q : ℕ) (hq : 1 ≤ q) :
     Subsingleton (Sheaf.H.{u + 1, u + 1}
       (∐ fun x : closedPoints X ↦
-        (smallEtalePushforwardAb (X.fromSpecResidueField x.1)).obj
-          ((constantSheaf (smallEtaleTopology (Spec (X.residueField x.1))) Ab.{u + 1}).obj
+        (smallEtalePushforwardAb (X.fromSpecResidueField x.val)).obj
+          ((constantSheaf (smallEtaleTopology (Spec (X.residueField x.val))) Ab.{u + 1}).obj
             (AddCommGrpCat.of (ULift.{u + 1} ℤ)))) q) :=
   subsingleton_sheafH_sigma_smallEtale_small.{u + 1} X q _ fun x ↦
-    subsingleton_sheafH_closedPointPushforward g x.1 x.2 _ q hq
+    subsingleton_sheafH_closedPointPushforward g x.val x.property _ q hq
 
 end Stacks.EtaleCohomology
 

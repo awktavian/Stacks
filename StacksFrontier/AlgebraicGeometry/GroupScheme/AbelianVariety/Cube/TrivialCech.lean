@@ -107,10 +107,10 @@ theorem exists_section_of_cechD_eq_zero (G : X.Modules) (hcov : (⊤ : X.Opens) 
       G.presheaf.map (homOfLE h1).op (x a) = G.presheaf.map (homOfLE h2).op (x b) := by
     intro a b hab O h1 h2; subst hab; rfl
   let ℱ : TopCat.Sheaf Ab X := ⟨G.presheaf, Scheme.Modules.isSheaf G⟩
-  let t : ∀ i, ℱ.1.obj (op (W i)) := fun i =>
+  let t : ∀ i, ℱ.obj.obj (op (W i)) := fun i =>
     G.presheaf.map (homOfLE (le_of_eq (by simp [CechCochains.inter]))).op (x (fun _ => i))
-  have hcompat : ∀ i j, ℱ.1.map (homOfLE (inf_le_left : W i ⊓ W j ≤ W i)).op (t i) =
-      ℱ.1.map (homOfLE (inf_le_right : W i ⊓ W j ≤ W j)).op (t j) := by
+  have hcompat : ∀ i j, ℱ.obj.map (homOfLE (inf_le_left : W i ⊓ W j ≤ W i)).op (t i) =
+      ℱ.obj.map (homOfLE (inf_le_right : W i ⊓ W j ≤ W j)).op (t j) := by
     intro i j
     have h0 := congrFun hx (![i, j])
     rw [cechD_apply', Fin.sum_univ_two] at h0
@@ -140,7 +140,7 @@ theorem exists_section_of_cechD_eq_zero (G : X.Modules) (hcov : (⊤ : X.Opens) 
     rw [← ConcreteCategory.comp_apply, ← Functor.map_comp, ← op_comp]
     rfl
   rw [step1]
-  change G.presheaf.map _ (ℱ.1.map _ s) = _
+  change G.presheaf.map _ (ℱ.obj.map _ s) = _
   rw [hsi]
   simp only [t, ← ConcreteCategory.comp_apply, ← Functor.map_comp, ← op_comp]
   refine (key _ _ e3.symm _ _ (le_refl _)).trans ?_

@@ -125,7 +125,7 @@ abbrev DegreeNegativeOnRationalTails : Prop :=
     Stacks.Curves.HasAtWorstNodalSingularities k X →
     ∀ (C : X.IdealSheafData), IsRationalTail k X C →
     ∀ (hCdim : topologicalKrullDim C.subscheme ≤ 1)
-      [SheafOfModules.IsInvertible C.subscheme.presheaf C.subscheme.ringCatSheaf.2
+      [SheafOfModules.IsInvertible C.subscheme.presheaf C.subscheme.ringCatSheaf.property
         ((Scheme.Modules.pullback C.subschemeι).obj
           (Stacks.Duality.dualizingSheafOverField (X ↘ Spec (.of k))))],
       invertibleCurveDegree k (C.subschemeι ≫ (X ↘ Spec (.of k))) hCdim
@@ -150,7 +150,7 @@ abbrev DegreeZeroOnRationalBridges : Prop :=
     Stacks.Curves.HasAtWorstNodalSingularities k X →
     ∀ (C : X.IdealSheafData), IsRationalBridge k X C →
     ∀ (hCdim : topologicalKrullDim C.subscheme ≤ 1)
-      [SheafOfModules.IsInvertible C.subscheme.presheaf C.subscheme.ringCatSheaf.2
+      [SheafOfModules.IsInvertible C.subscheme.presheaf C.subscheme.ringCatSheaf.property
         ((Scheme.Modules.pullback C.subschemeι).obj
           (Stacks.Duality.dualizingSheafOverField (X ↘ Spec (.of k))))],
       invertibleCurveDegree k (C.subschemeι ≫ (X ↘ Spec (.of k))) hCdim
@@ -204,7 +204,8 @@ theorem noRationalTail_noRationalBridge_of_isAmple_dualizingSheafOverField
       (∀ C : X.IdealSheafData, ¬ IsRationalBridge k X C) := by
   have hpos : ∀ (C : X.IdealSheafData), IsCurve k (C.subschemeι ≫ (X ↘ Spec (.of k))) →
       ∃ (hCdim : topologicalKrullDim C.subscheme ≤ 1) (_ : SheafOfModules.IsInvertible
-        C.subscheme.presheaf C.subscheme.ringCatSheaf.2 ((Scheme.Modules.pullback C.subschemeι).obj
+        C.subscheme.presheaf C.subscheme.ringCatSheaf.property
+            ((Scheme.Modules.pullback C.subschemeι).obj
           (Stacks.Duality.dualizingSheafOverField (X ↘ Spec (.of k))))),
       0 < invertibleCurveDegree k (C.subschemeι ≫ (X ↘ Spec (.of k))) hCdim
         ((Scheme.Modules.pullback C.subschemeι).obj

@@ -218,7 +218,7 @@ public theorem fractionLift_mk_mul {T : Type w} [CommRing T] (x : projectiveSpac
 homogeneous coordinates going to the corresponding fraction. -/
 public def residueHom (x : projectiveSpaceOfModule k V) :
     localRing x →+* coneResidueField x :=
-  fractionLift x (toConeResidueField x) fun s => isUnit_toConeResidueField x s.2
+  fractionLift x (toConeResidueField x) fun s => isUnit_toConeResidueField x s.property
 
 /-- The residue map clears denominators: the value at a fraction, times the image of the
 denominator, is the image of the numerator. -/
@@ -606,7 +606,7 @@ public theorem isUnit_dualNumberLift (x : projectiveSpaceOfModule k V) (v₀ : V
 /-- The first-order expansion, extended to the local ring at `x`. -/
 public def dualNumberHom (x : projectiveSpaceOfModule k V) (v₀ : V) (μ : Module.Dual k V) :
     localRing x →+* DualNumber (coneResidueField x) :=
-  fractionLift x (dualNumberLift x v₀ μ).toRingHom fun s => isUnit_dualNumberLift x v₀ μ s.2
+  fractionLift x (dualNumberLift x v₀ μ).toRingHom fun s => isUnit_dualNumberLift x v₀ μ s.property
 
 /-- The first-order expansion clears denominators on the local ring. -/
 public theorem dualNumberHom_mk_mul (x : projectiveSpaceOfModule k V) (v₀ : V)
@@ -727,16 +727,17 @@ public theorem exists_sub_chartGerm_mem_maximalIdeal_sq
   obtain ⟨y, rfl⟩ := HomogeneousLocalization.mk_surjective ξ
   have htd : SymmetricAlgebra.ι k V v₀ ^ y.deg ∈ SymPow.symmetricPower y.deg k V := by
     simpa using SetLike.pow_mem_graded y.deg (ι_mem_symmetricPower_one k V v₀)
-  have ha : chartFraction hv₀ y.num.2 ∈ maximalIdeal (localRing x) :=
-    (chartFraction_mem_maximalIdeal_iff hv₀ y.num.2).mpr ((mk_mem_maximalIdeal_iff x y).mp hξ)
+  have ha : chartFraction hv₀ y.num.property ∈ maximalIdeal (localRing x) :=
+    (chartFraction_mem_maximalIdeal_iff hv₀
+        y.num.property).mpr ((mk_mem_maximalIdeal_iff x y).mp hξ)
   have hbc : HomogeneousLocalization.mk
       (⟨y.deg, ⟨SymmetricAlgebra.ι k V v₀ ^ y.deg, htd⟩, y.den, y.den_mem⟩ :
         HomogeneousLocalization.NumDenSameDeg (fun n => SymPow.symmetricPower n k V)
           x.asHomogeneousIdeal.toIdeal.primeCompl) -
       algebraMap k (localRing x) (evalDual f (y.den : SymmetricAlgebra k V))⁻¹ ∈
         maximalIdeal (localRing x) :=
-    mk_pow_sub_algebraMap_mem_maximalIdeal hfx hv₀ hf1 y.den.2 y.den_mem htd
-  have hab : (HomogeneousLocalization.mk y : localRing x) = chartFraction hv₀ y.num.2 *
+    mk_pow_sub_algebraMap_mem_maximalIdeal hfx hv₀ hf1 y.den.property y.den_mem htd
+  have hab : (HomogeneousLocalization.mk y : localRing x) = chartFraction hv₀ y.num.property *
       HomogeneousLocalization.mk
         ⟨y.deg, ⟨SymmetricAlgebra.ι k V v₀ ^ y.deg, htd⟩, y.den, y.den_mem⟩ := by
     apply HomogeneousLocalization.val_injective
@@ -745,27 +746,27 @@ public theorem exists_sub_chartGerm_mem_maximalIdeal_sq
       Localization.r_iff_exists]
     exact ⟨1, by push_cast; ring⟩
   obtain ⟨c₂, w₂, hw₂, hind⟩ :=
-    exists_chartFraction_sub_mem_maximalIdeal_sq hfx hv₀ hf1 y.num.2
+    exists_chartFraction_sub_mem_maximalIdeal_sq hfx hv₀ hf1 y.num.property
   have hc₂ : c₂ = 0 := by
     refine (algebraMap_mem_maximalIdeal_iff x c₂).mp ?_
     have hmem := Ideal.sub_mem _ (Ideal.sub_mem _ ha (Ideal.pow_le_self two_ne_zero hind))
       (chartGerm_mem_maximalIdeal hv₀ hw₂)
-    have heq : chartFraction hv₀ y.num.2 -
-        (chartFraction hv₀ y.num.2 - algebraMap k (localRing x) c₂ - chartGerm x hv₀ w₂) -
+    have heq : chartFraction hv₀ y.num.property -
+        (chartFraction hv₀ y.num.property - algebraMap k (localRing x) c₂ - chartGerm x hv₀ w₂) -
         chartGerm x hv₀ w₂ = algebraMap k (localRing x) c₂ := by ring
     rwa [heq] at hmem
   rw [hc₂, _root_.map_zero, sub_zero] at hind
   set c : k := (evalDual f (y.den : SymmetricAlgebra k V))⁻¹
   refine ⟨c • w₂, Submodule.smul_mem _ _ hw₂, ?_⟩
   have hsplit : (HomogeneousLocalization.mk y : localRing x) - chartGerm x hv₀ (c • w₂) =
-      chartFraction hv₀ y.num.2 *
+      chartFraction hv₀ y.num.property *
         (HomogeneousLocalization.mk
             (⟨y.deg, ⟨SymmetricAlgebra.ι k V v₀ ^ y.deg, htd⟩, y.den, y.den_mem⟩ :
               HomogeneousLocalization.NumDenSameDeg (fun n => SymPow.symmetricPower n k V)
                 x.asHomogeneousIdeal.toIdeal.primeCompl) -
           algebraMap k (localRing x) c) +
         algebraMap k (localRing x) c *
-          (chartFraction hv₀ y.num.2 - chartGerm x hv₀ w₂) := by
+          (chartFraction hv₀ y.num.property - chartGerm x hv₀ w₂) := by
     rw [LinearMap.map_smul, Algebra.smul_def, hab]
     ring
   rw [hsplit]
@@ -783,7 +784,7 @@ public def cotangentMk (x : projectiveSpaceOfModule k V) {v₀ : V}
   (Ideal.toCotangent (maximalIdeal (localRing x))).restrictScalars k ∘ₗ
     LinearMap.codRestrict ((maximalIdeal (localRing x)).restrictScalars k)
       ((chartGerm x hv₀).comp (pointSubmodule k V x).subtype)
-      fun w => chartGerm_mem_maximalIdeal hv₀ w.2
+      fun w => chartGerm_mem_maximalIdeal hv₀ w.property
 
 /-- The cotangent vector of `w` is the class in `𝔪_x / 𝔪_x²` of its chart germ
 `chartGerm x hv₀ w`. -/
@@ -791,7 +792,7 @@ public def cotangentMk (x : projectiveSpaceOfModule k V) {v₀ : V}
 public theorem cotangentMk_apply (x : projectiveSpaceOfModule k V) {v₀ : V}
     (hv₀ : v₀ ∉ pointSubmodule k V x) (w : ↥(pointSubmodule k V x)) :
     cotangentMk x hv₀ w =
-      Ideal.toCotangent _ ⟨chartGerm x hv₀ (w : V), chartGerm_mem_maximalIdeal hv₀ w.2⟩ :=
+      Ideal.toCotangent _ ⟨chartGerm x hv₀ (w : V), chartGerm_mem_maximalIdeal hv₀ w.property⟩ :=
   rfl
 
 /-- The cotangent vector of `w` is the class of `ξ` as soon as `ξ` and `chartGerm x hv₀ w`
@@ -837,7 +838,7 @@ public theorem bijective_cotangentMk
     exact Subtype.ext (eq_zero_of_chartGerm_mem_maximalIdeal_sq hv₀ ha)
   · intro ζ
     obtain ⟨ξ, rfl⟩ := Ideal.toCotangent_surjective _ ζ
-    obtain ⟨w, hw, hd⟩ := exists_sub_chartGerm_mem_sq hx hv₀ ξ.2
+    obtain ⟨w, hw, hd⟩ := exists_sub_chartGerm_mem_sq hx hv₀ ξ.property
     exact ⟨⟨w, hw⟩, cotangentMk_eq_toCotangent hv₀ _ _ hd⟩
 
 /-- **The cotangent space of `𝐏(V)` at a rational point is the hyperplane `W_x` of degree-one
@@ -949,7 +950,7 @@ public theorem cotangentMk_indep {v₀ v₁ : V} (hv₀ : v₀ ∉ pointSubmodul
   refine LinearMap.ext fun w => ?_
   rw [cotangentMk_apply x hv₁]
   exact cotangentMk_eq_toCotangent hv₀ w _
-    (chartGerm_sub_chartGerm_mem_maximalIdeal_sq hv₀ hv₁ hsub w.2)
+    (chartGerm_sub_chartGerm_mem_maximalIdeal_sq hv₀ hv₁ hsub w.property)
 
 /-- The identification of the cotangent space does not depend on the chart. -/
 public theorem cotangentEquiv_indep

@@ -208,14 +208,15 @@ def completionSubfunctorMap {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (a : X
     (ha : pointsMap B S hS X a '' T ⊆ T') :
     (completionSubfunctor B S hS X T).toFunctor ⟶
       (completionSubfunctor B S hS Y T').toFunctor where
-  app W := ↾fun x => ⟨ULift.up (a.app W x.1.down), by
-    change HasImageIn B S hS Y T' W.unop (a.app W x.1.down)
+  app W := ↾fun x => ⟨ULift.up (a.app W x.val.down), by
+    change HasImageIn B S hS Y T' W.unop (a.app W x.val.down)
     rw [hasImageIn_iff_range_subset, yonedaEquiv_symm_app, pointsMap_comp]
     rintro _ ⟨w, rfl⟩
-    exact ha ⟨_, (hasImageIn_iff_range_subset B S hS T W.unop x.1.down).mp x.2 ⟨w, rfl⟩, rfl⟩⟩
+    exact ha
+      ⟨_, (hasImageIn_iff_range_subset B S hS T W.unop x.val.down).mp x.property ⟨w, rfl⟩, rfl⟩⟩
   naturality W W' k := by
     ext x
-    exact Subtype.ext (congrArg ULift.up (NatTrans.naturality_apply a k x.1.down))
+    exact Subtype.ext (congrArg ULift.up (NatTrans.naturality_apply a k x.val.down))
 
 /-- Two morphisms whose completions along `T` agree agree on every morphism from a representable
 presheaf whose point-set image lies in `T`. -/
@@ -258,7 +259,7 @@ theorem comp_eq_of_range_subset_compl
 /-- The site object representing the source of a monomorphism of schemes into a site object. -/
 private def monoSiteObj {V : BigFppfOver B S hS} {A : Scheme.{u}}
     (h : A ⟶ (BigFppfOver.toScheme B S hS).obj V) [Mono h] : BigFppfOver B S hS :=
-  BigFppfOver.mk B S hS (B.contains_of_mono h V.left.2) (h ≫ B.inclusion.map V.hom)
+  BigFppfOver.mk B S hS (B.contains_of_mono h V.left.property) (h ≫ B.inclusion.map V.hom)
 
 /-- The morphism of site objects underlying a monomorphism of schemes into a site object. -/
 private def monoSiteHom {V : BigFppfOver B S hS} {A : Scheme.{u}}

@@ -97,7 +97,7 @@ theorem injective_localizationInverseImage_obj
     overPullback_preservesInjective.{v, u, max u v t} J (K.obj i) I
   have hfam : Injective ((componentInverseImage J K AddCommGrpCat.{max u v t}).obj I) :=
     injective_of_forall hcomp
-  let e := (formalCoproductSliceSheavesEquivalence J K AddCommGrpCat.{max u v t}).1
+  let e := (formalCoproductSliceSheavesEquivalence J K AddCommGrpCat.{max u v t}).val
   exact (e.map_injective_iff _).1 (Injective.of_iso
     ((localizationInverseImageCompEquivalenceIso J K AddCommGrpCat.{max u v t}).app I).symm hfam)
 

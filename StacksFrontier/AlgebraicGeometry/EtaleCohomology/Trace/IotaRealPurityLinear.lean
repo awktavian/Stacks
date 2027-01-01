@@ -105,14 +105,14 @@ public theorem exists_norm_eq_pow_of_isRoot_toSquareBlock_linear (ι : K →+* �
   have hH : ∀ ψ : H → K, (∀ a b, ψ (a * b) = ψ a + ψ b) → Continuous ψ →
       (∀ a b : H, (b : Γ) = φ * a * φ⁻¹ → ψ b = ψ a) → ψ = 0 := by
     intro ψ hadd hcont hinv
-    have hmem : ∀ a : ↥(H ⊓ ⊤), (a : Γ) ∈ H := fun a => a.2.1
+    have hmem : ∀ a : ↥(H ⊓ ⊤), (a : Γ) ∈ H := fun a => a.property.1
     set ψ' : ↥(H ⊓ ⊤) → K := fun a => ψ ⟨a, hmem a⟩
     have h0 := hD1 ⊤ inferInstance isOpen_univ ψ'
       (fun a b => hadd ⟨a, hmem a⟩ ⟨b, hmem b⟩)
-      (hcont.comp ((continuous_subtype_val).subtype_mk _))
+      (hcont.comp (continuous_subtypeVal.subtype_mk _))
       (fun a b hab => hinv _ _ (by rw [Subgroup.index_top, pow_one] at hab; exact hab))
     funext a
-    exact congrFun h0 ⟨a, a.2, Subgroup.mem_top _⟩
+    exact congrFun h0 ⟨a, a.property, Subgroup.mem_top _⟩
   have hGH : ∀ g ∈ (H ⊓ U).map σ', ∃ h ∈ H, σ' h = g := by
     rintro _ ⟨h, hh, rfl⟩
     exact ⟨h, hh.1, rfl⟩
@@ -122,7 +122,7 @@ public theorem exists_norm_eq_pow_of_isRoot_toSquareBlock_linear (ι : K →+* �
   have hσbd : ∀ g i j, d i ≠ d j → (σ' g : Matrix (Fin r) (Fin r) K) i j = 0 := by
     intro g i j h
     rw [hσ' g]
-    exact if_neg h
+    exact ite_eq_right h
   have hstab : ∀ (Q : ℤ → Prop) [DecidablePred Q] (g : Γ), (σ' g : Matrix (Fin r) (Fin r) K) ∈
       stabilizerSubalgebra (coordSubspace (K := K) fun i => Q (d i)) := fun Q _ g =>
     mem_stabilizerSubalgebra_coordSubspace_of_blockDiag (hσbd g) Q
@@ -154,7 +154,7 @@ public theorem exists_norm_eq_pow_of_isRoot_toSquareBlock_linear (ι : K →+* �
   by_cases hne : ∃ i, d i = t
   swap
   · refine ⟨1, one_pos, fun y c hc => ?_⟩
-    have : IsEmpty {i // d i = t} := ⟨fun i => hne ⟨i.1, i.2⟩⟩
+    have : IsEmpty {i // d i = t} := ⟨fun i => hne ⟨i.val, i.property⟩⟩
     rw [Matrix.charpoly, Matrix.det_isEmpty, Polynomial.map_one] at hc
     simp at hc
   obtain ⟨i₀, hi₀⟩ := hne
@@ -181,7 +181,7 @@ public theorem exists_norm_eq_pow_of_isRoot_toSquareBlock_linear (ι : K →+* �
   set Zq := (exp B).toSquareBlockProp fun i => ¬ p i with hZq_def
   have hzc : (exp B).charpoly = Zp.charpoly * Zq.charpoly :=
     charpoly_eq_mul_toSquareBlockProp _ p fun i hi j hj =>
-      hzbd i j fun e => hi (by show β < rr (d i); rw [e]; exact hj)
+      hzbd i j fun e => hi (by change β < rr (d i); rw [e]; exact hj)
   have hroots : (exp B).charpoly.roots = Zp.charpoly.roots + Zq.charpoly.roots := by
     rw [hzc, Polynomial.roots_mul]
     exact ((Matrix.charpoly_monic _).mul (Matrix.charpoly_monic _)).ne_zero
@@ -295,7 +295,7 @@ public theorem exists_norm_eq_pow_of_isRoot_toSquareBlock_linear (ι : K →+* �
         Matrix.charpoly_units_conj', Matrix.charpoly_map]
     rw [hρc, ← charpoly_exteriorPowerRepresentation_map k (algebraMap F K) ρ (Fr y)] at hE
     have hα := hrank y (ι (μ * LinearMap.det (f.restrict hWf)))
-      (by rw [← Polynomial.map_map]; exact Polynomial.IsRoot.map hE)
+      (by rw [← Polynomial.map_map]; exact Polynomial.IsRoot.map _ hE)
     have hdetW : ‖ι (LinearMap.det (f.restrict hWf))‖ ^ e = D ^ deg y := by
       rw [← hD, det_restrict_coordSubspace hWf]
       exact hdet (fun s => β < rr s) y
@@ -404,7 +404,7 @@ public theorem exists_norm_eq_pow_of_isGradedUpper_linear (ι : K →+* ℂ) (H 
   have hσv : ∀ g, (σ' g : Matrix (Fin r) (Fin r) K) = gradedDiag d (T g) := fun g => rfl
   have hgd : Continuous (gradedDiag d : Matrix (Fin r) (Fin r) K → Matrix (Fin r) (Fin r) K) := by
     refine continuous_pi fun i => continuous_pi fun j => ?_
-    show Continuous fun T : Matrix (Fin r) (Fin r) K => if d i = d j then T i j else 0
+    change Continuous fun T : Matrix (Fin r) (Fin r) K => if d i = d j then T i j else 0
     split_ifs
     · exact (continuous_apply j).comp (continuous_apply i)
     · exact continuous_const
@@ -416,7 +416,7 @@ public theorem exists_norm_eq_pow_of_isGradedUpper_linear (ι : K →+* ℂ) (H 
       stabilizerSubalgebra (coordSubspace (K := K) fun i => Q (d i)) := fun Q _ g =>
     mem_stabilizerSubalgebra_coordSubspace_of_blockDiag (fun i j h => by
       rw [hσv]
-      exact if_neg h) Q
+      exact ite_eq_right h) Q
   set S : Set (Module.End K (Fin r → K)) :=
     Set.range fun g => Matrix.toLin' (σ' g : Matrix (Fin r) (Fin r) K) with hS_def
   have hSiff : ∀ X : Submodule K (Fin r → K), IsStableUnder S X ↔

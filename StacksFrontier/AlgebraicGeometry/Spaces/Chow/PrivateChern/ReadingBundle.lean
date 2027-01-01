@@ -50,7 +50,7 @@ abbrev siteSchemeHom {T' T : BigFppfOver B S hS} (g : T' ⟶ T) :
     (BigFppfOver.toScheme B S hS).obj T' ⟶ (BigFppfOver.toScheme B S hS).obj T :=
   _root_.AlgebraicGeometry.SmallEtale.schemeHom (associatedBigEtaleSite B) g.left
 
-variable (E : Modules.{u, u} B S hS X.1 X.2) [hE : E.IsQuasicoherentOnSite]
+variable (E : Modules.{u, u} B S hS X.obj X.property) [hE : E.IsQuasicoherentOnSite]
 include hE
 
 /-- The reading `ℰ_ψ` of `ℰ` on a scheme `T` over `X` is quasi-coherent. -/
@@ -192,15 +192,15 @@ theorem readingBundleSiteMap_comp {T'' T' T : BigFppfOver B S hS} (h : T'' ⟶ T
   Over.OverMorphism.ext (ObjectProperty.hom_ext _ (readingBundleMap_comp E h g w w' w''))
 
 /-- Over an étale chart of `X` the bundle is the chart bundle of the projective bundle of `ℰ`. -/
-theorem readingBundleSite_chartToSpace (V : SmallEtale B S hS X.1) :
+theorem readingBundleSite_chartToSpace (V : SmallEtale B S hS X.obj) :
     readingBundleSite E hfree (chartToSpace B S hS X V) = (projectiveBundleChartFamily E
         hfree).site V :=
   rfl
 
 /-- Over a morphism of étale charts of `X` the base-change morphism is the transition morphism
 of the chart bundles of the projective bundle of `ℰ`. -/
-theorem readingBundleSiteMap_chart {V V' : SmallEtale B S hS X.1} (h : V' ⟶ V) :
-    readingBundleSiteMap E hfree ((SmallEtale.toOver B S hS X.1).map h)
+theorem readingBundleSiteMap_chart {V V' : SmallEtale B S hS X.obj} (h : V' ⟶ V) :
+    readingBundleSiteMap E hfree ((SmallEtale.toOver B S hS X.obj).map h)
         (representedSpaceMap_toOver_map_comp_chartToSpace h) =
       (projectiveBundleChartFamily E hfree).siteMap h :=
   rfl

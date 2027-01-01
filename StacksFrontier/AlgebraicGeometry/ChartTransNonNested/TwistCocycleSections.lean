@@ -53,8 +53,7 @@ open Stacks.AlgebraicGeometry.ChartTransRelativeProj
 
 namespace Stacks.AlgebraicGeometry.ChartTransRelativeProj
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
-attribute [local instance_reducible] ProjectiveSpectrum.top
+attribute [local implicit_reducible] AlgebraicGeometry.Proj
 
 universe u
 
@@ -462,7 +461,7 @@ public theorem projInclusionTwistIso_degreeSection (k : ℕ) (c : (A.grading U) 
     (projInclusionTwistIso A W U h hW hU (k : ℤ)).hom.val.app (op ⊤)
         (pullbackSection (projInclusionMap A W U h hW hU)
           (twistingSheaf (A.grading U) (k : ℤ)) (degreeSection (A.grading U) k c)) =
-      degreeSection (A.grading W) k ⟨A.res h c, (A.res h).map_mem c.2⟩ :=
+      degreeSection (A.grading W) k ⟨A.res h c, (A.res h).map_mem c.property⟩ :=
   (congrArg
       (fun ψ : (Scheme.Modules.pullback (projInclusionMap A W U h hW hU)).obj
             (twistingSheaf (A.grading U) (k : ℤ)) ⟶ twistingSheaf (A.grading W) (k : ℤ) =>
@@ -498,7 +497,7 @@ public theorem cmpNested_degreeSection (k : ℕ) (V : (relativeProj A).scheme.Op
           (degreeSection (A.grading U) k c))
       = (((Scheme.Modules.pushforward ((relativeProj A).chart W hW)).obj
             (twistingSheaf (A.grading W) (k : ℤ))).val.map jV.op)
-          (degreeSection (A.grading W) k ⟨A.res h c, (A.res h).map_mem c.2⟩) :=
+          (degreeSection (A.grading W) k ⟨A.res h c, (A.res h).map_mem c.property⟩) :=
   push_app_apply_cmp (projInclusionMap A W U h hW hU)
     ((relativeProj A).chart U hU) ((relativeProj A).chart W hW)
     ((relativeProj A).chart_transition W U h hW hU)
@@ -532,13 +531,13 @@ The containment `W ≤ U` is a free argument; it agrees with the composite of th
 proof irrelevance. -/
 public theorem res_res (W W' U : S.Opens) (hWW' : W ≤ W') (hW'U : W' ≤ U) (hWU : W ≤ U) (k : ℕ)
     (c : (A.grading U) k) :
-    (⟨A.res hWW' (⟨A.res hW'U c, (A.res hW'U).map_mem c.2⟩ : (A.grading W') k),
+    (⟨A.res hWW' (⟨A.res hW'U c, (A.res hW'U).map_mem c.property⟩ : (A.grading W') k),
         (A.res hWW').map_mem
-          (⟨A.res hW'U c, (A.res hW'U).map_mem c.2⟩ : (A.grading W') k).2⟩ :
+          (⟨A.res hW'U c, (A.res hW'U).map_mem c.property⟩ : (A.grading W') k).property⟩ :
         (A.grading W) k)
-      = ⟨A.res hWU c, (A.res hWU).map_mem c.2⟩ := by
+      = ⟨A.res hWU c, (A.res hWU).map_mem c.property⟩ := by
   refine Subtype.ext ?_
-  show A.resRingHom hWW' (A.resRingHom hW'U (c : A.sectionRing U)) = A.resRingHom hWU c
+  change A.resRingHom hWW' (A.resRingHom hW'U (c : A.sectionRing U)) = A.resRingHom hWU c
   rw [← RingHom.comp_apply, ← A.resRingHom_comp]
 
 /-- **The nested cocycle, on the homogeneous global sections.** For affine opens
@@ -570,7 +569,7 @@ public theorem cmpNested_degreeSection_comp (k : ℕ) (W W' U : S.Opens)
   refine Eq.trans (app_congr_arg (cmpNested A W W' hWW' hW hW' (k : ℤ)) hV
     (cmpNested_degreeSection A W' U hW'U hW' hU k V hV' jV c)) ?_
   refine Eq.trans (cmpNested_degreeSection A W W' hWW' hW hW' k V hV jV
-    ⟨A.res hW'U c, (A.res hW'U).map_mem c.2⟩) ?_
+    ⟨A.res hW'U c, (A.res hW'U).map_mem c.property⟩) ?_
   refine Eq.trans (map_congr jV (congrArg (degreeSection (A.grading W) k)
     (res_res A W W' U hWW' hW'U hWU k c))) ?_
   exact (cmpNested_degreeSection A W U hWU hW hU k V hV jV c).symm

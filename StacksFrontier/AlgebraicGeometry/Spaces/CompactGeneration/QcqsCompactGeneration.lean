@@ -27,11 +27,16 @@ As a consequence, for a morphism `f : X ⟶ Y` of quasi-compact quasi-separated 
   left adjointness statement.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.commShift_quasicoherentDerivedPushforward
+attribute [local instance] AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory
+attribute [local instance] AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedPushforward
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Pretriangulated
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 
@@ -48,8 +53,8 @@ quasi-separated algebraic space `X`: there is a compact object `G` of `D_QCoh(�
 object `E` with `Hom(G[n], E) = 0` for all `n` is zero. This is the compact form of
 [Stacks, Tag 09IY]. -/
 theorem exists_isCompactObject_isWeakTriangulatedGenerator_of_qcqs (X : AlgebraicSpaces B S hS)
-    (hqc : IsQuasiCompactSpace B S hS X.1) (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) :
-    ∃ G : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2,
+    (hqc : IsQuasiCompactSpace B S hS X.obj) (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj) :
+    ∃ G : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property,
       IsCompactObject.{u} G ∧ (ObjectProperty.singleton G).IsWeakTriangulatedGenerator :=
   qcqs_induction_on_self B S hS hZ X hqc hqs
     (fun Z _ => ∀ hZ' : IsAlgebraicSpace B S hS Z,
@@ -60,7 +65,7 @@ theorem exists_isCompactObject_isWeakTriangulatedGenerator_of_qcqs (X : Algebrai
     (fun _ _ _ _ _ hsq _ hWqs hUqc hVa hPU _ _ _ => by
       obtain ⟨G, hGc, hG⟩ := hPU hsq.isOpenSubspace.1
       exact exists_compact_generator_of_eds hZ hsq hVa hUqc hWqs G hGc hG)
-    X.2
+    X.property
 
 variable {B S hS}
 
@@ -71,25 +76,25 @@ carries a shift structure for which the adjunction `Rf_* ⊣ a` is triangulated.
 the canonical `AlgebraicGeometry.Space.quasicoherentDerivedPushforward`, `f` being quasi-compact
 because `X` is quasi-compact and `Y` quasi-separated, and quasi-separated because `X` is. -/
 theorem exists_isTriangulated_rightAdjoint_quasicoherentDerivedPushforward
-    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
-    (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1) :
-    ∃ (a : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2 ⥤
-        QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2)
+    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hXqc : IsQuasiCompactSpace B S hS X.obj)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
+    (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.obj) :
+    ∃ (a : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property ⥤
+        QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property)
       (adj : quasicoherentDerivedPushforward B S hS f
-        (isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Y.2 hYqs hXqc f.hom)
-        (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ X.2 hXqs f.hom) ⊣ a)
+        (isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Y.property hYqs hXqc f.hom)
+        (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ X.property hXqs f.hom) ⊣ a)
       (_ : a.CommShift ℤ), adj.IsTriangulated := by
   obtain ⟨G, hGc, hG⟩ := exists_isCompactObject_isWeakTriangulatedGenerator_of_qcqs B S hS hZ X
     hXqc hXqs
-  have := isGrothendieckAbelian_modules_ringUniverse B S hS X.1 X.2
-  have := isGrothendieckAbelian_modules_ringUniverse B S hS Y.1 Y.2
-  have := enoughInjectives_modules_ringUniverse B S hS X.1 X.2
-  have := enoughInjectives_modules_ringUniverse B S hS Y.1 Y.2
-  have := hasCoproducts_quasicoherentDerivedCategory_ringUniverse B S hS X.1 X.2
+  have := isGrothendieckAbelian_modules_ringUniverse B S hS X.obj X.property
+  have := isGrothendieckAbelian_modules_ringUniverse B S hS Y.obj Y.property
+  have := enoughInjectives_modules_ringUniverse B S hS X.obj X.property
+  have := enoughInjectives_modules_ringUniverse B S hS Y.obj Y.property
+  have := hasCoproducts_quasicoherentDerivedCategory_ringUniverse B S hS X.obj X.property
   have := fun J : Type u => preservesCoproducts_quasicoherentDerivedPushforward B S hS f
-    (isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Y.2 hYqs hXqc f.hom)
-    (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ X.2 hXqs f.hom) J
+    (isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Y.property hYqs hXqc f.hom)
+    (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ X.property hXqs f.hom) J
   have := hGc
   exact exists_isTriangulated_rightAdjoint_of_compact_generator _ G hG
 
@@ -97,11 +102,11 @@ theorem exists_isTriangulated_rightAdjoint_quasicoherentDerivedPushforward
 quasi-separated algebraic spaces over `S`. Then `Rf_* : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_Y)` has a right
 adjoint. -/
 theorem isLeftAdjoint_quasicoherentDerivedPushforward {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
-    (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1) :
+    (hXqc : IsQuasiCompactSpace B S hS X.obj) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
+    (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.obj) :
     (quasicoherentDerivedPushforward B S hS f
-      (isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Y.2 hYqs hXqc f.hom)
-      (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ X.2 hXqs
+      (isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Y.property hYqs hXqc f.hom)
+      (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ X.property hXqs
         f.hom)).IsLeftAdjoint :=
   let ⟨_, adj, _, _⟩ :=
     exists_isTriangulated_rightAdjoint_quasicoherentDerivedPushforward hZ f hXqc hXqs hYqs

@@ -141,9 +141,9 @@ private lemma exists_distTriang_triangleMap_of_eq_three_mul_add_one
       show (3 * n + 1 + 1 + 1) % 3 = 0 by omega])
   exact ⟨S.rotate, rot_of_distTriang S (Triangle.shift_distinguished T hT n), e₀, e₁,
     e₂ ≪≫ α.app T.obj₁,
-    (by simpa [e₀, e₁] using triangleMap_of_eq_three_mul_add_one T (3 * n + 1) n rfl :
+    (by simpa [e₀, e₁, S] using triangleMap_of_eq_three_mul_add_one T (3 * n + 1) n rfl :
       triangleMap T _ = e₀.hom ≫ S.mor₂ ≫ e₁.inv),
-    (by simpa [e₁, e₂, α] using
+    (by simpa [e₁, e₂, α, S] using
         triangleMap_of_eq_three_mul_add_two T (3 * n + 1 + 1) n (by omega) :
       triangleMap T _ = e₁.hom ≫ S.mor₃ ≫ α.inv.app T.obj₁ ≫ e₂.inv)⟩
 
@@ -180,8 +180,7 @@ private lemma exists_distTriang_triangleMap_of_eq_three_mul_add_two
       show (3 * n + 2 + 1 + 1) % 3 = 1 by omega, V])
   have hUR : U.mor₁ = R.mor₃ := by
     dsimp [U, R, Triangle.shiftFunctor]
-    simp [S, Triangle.shiftFunctor]
-    rfl
+    simp [S]
   have hbridge : ε₁.hom ≫ R.mor₃ = V.mor₁ ≫ ε₂.hom := by
     rw [← hUR]
     exact (β.hom.app T).comm₁.symm

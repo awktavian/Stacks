@@ -102,12 +102,12 @@ theorem globalFunctionsChartRestriction_limitEtaleChart (hX : IsAlgebraicSpace B
     (hI : A.ChartsBounded)
     (hf₀ : IsEtaleChart B S hS (A.system.obj (op A.base)) (CostructuredArrow.mk f₀))
     (hsurj : IsSurjective B S hS f₀) (hpb : IsPullback t (yoneda.map s) f₀ f₀)
-    (i : A.Stages) (σ : globalFunctions B S hS (A.stage i.1).obj) :
+    (i : A.Stages) (σ : globalFunctions B S hS (A.stage i.val).obj) :
     globalFunctionsChartRestriction B S hS (A.limitSpace hX)
         (A.limitEtaleChart (A.chartSystem U₀ f₀) (A.chartLimitBridgeOfChartsBounded U₀ f₀ hI) hf₀)
-        (globalFunctionsMap B S hS (A.projection hX i.1) σ)
+        (globalFunctionsMap B S hS (A.projection hX i.val) σ)
       = ((A.chartStagesConeOfChartsBounded U₀ f₀ hI).π.app (op i)).appTop.hom
-          (globalFunctionsChartRestriction B S hS (A.stage i.1)
+          (globalFunctionsChartRestriction B S hS (A.stage i.val)
             (A.stagesEtaleChart (A.chartSystem U₀ f₀) hf₀ i) σ) := by
   have h := A.limitGlobalFunctionsEquiv_naturality hX hI hf₀ hsurj hpb i σ
   rw [A.limitGlobalFunctionsEquiv_val hX hI hf₀ hsurj hpb,

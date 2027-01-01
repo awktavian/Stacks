@@ -79,14 +79,14 @@ theorem generatedIdealOn_obj_self_eq_span (hU : IsAffineOpen U) (f : Fin r → �
     let _ := X.presheaf.algebra_section_stalk z
     have _ := hU.isLocalization_stalk z
     have hmz : (hU.primeIdealOf z).asIdeal = m := congrArg PrimeSpectrum.asIdeal hz
-    have hmem : algebraMap Γ(X, U) (X.presheaf.stalk z.1) s ∈
-        (Ideal.span (Set.range f)).map (algebraMap Γ(X, U) (X.presheaf.stalk z.1)) := by
-      refine (Ideal.span_le.mpr ?_ : Jid (germFamily X.toRingedSpace U f z.1 z.2) ≤ _)
-        ((mem_generatedIdealOn_iff U f U le_rfl s).mp hs z.1 z.2)
+    have hmem : algebraMap Γ(X, U) (X.presheaf.stalk z.val) s ∈
+        (Ideal.span (Set.range f)).map (algebraMap Γ(X, U) (X.presheaf.stalk z.val)) := by
+      refine (Ideal.span_le.mpr ?_ : Jid (germFamily X.toRingedSpace U f z.val z.property) ≤ _)
+        ((mem_generatedIdealOn_iff U f U le_rfl s).mp hs z.val z.property)
       rintro _ ⟨i, rfl⟩
       exact Ideal.mem_map_of_mem _ (Ideal.subset_span ⟨i, rfl⟩)
     obtain ⟨t, htm, hts⟩ := (IsLocalization.algebraMap_mem_map_algebraMap_iff
-      (hU.primeIdealOf z).asIdeal.primeCompl (X.presheaf.stalk z.1)
+      (hU.primeIdealOf z).asIdeal.primeCompl (X.presheaf.stalk z.val)
       (Ideal.span (Set.range f)) s).mp hmem
     exact ⟨t, hmz ▸ htm, hts⟩
   · exact Ideal.span_le.mpr (Set.range_subset_iff.mpr (mem_generatedIdealOn X.toRingedSpace U f))
@@ -117,9 +117,9 @@ proof of the lemma begins. -/
 theorem exists_affineOpen_isGeneratedByOn
     {J : (structureSheafModule X.toRingedSpace).Submodule} (f : Fin r → Γ(X, U))
     (h : IsGeneratedByOn X.toRingedSpace J U f) {x : X} (hx : x ∈ U) :
-    ∃ (V : X.affineOpens) (_hx : x ∈ V.1) (hVU : V.1 ≤ U),
-      IsGeneratedByOn X.toRingedSpace J V.1 (fun i => X.presheaf.map (homOfLE hVU).op (f i)) ∧
-        J.obj (op V.1)
+    ∃ (V : X.affineOpens) (_hx : x ∈ V.val) (hVU : V.val ≤ U),
+      IsGeneratedByOn X.toRingedSpace J V.val (fun i => X.presheaf.map (homOfLE hVU).op (f i)) ∧
+        J.obj (op V.val)
           = Ideal.span (Set.range fun i => X.presheaf.map (homOfLE hVU).op (f i)) := by
   obtain ⟨V, hV, hxV, hVU⟩ := Opens.isBasis_iff_nbhd.mp X.isBasis_affineOpens hx
   exact ⟨⟨V, hV⟩, hxV, hVU, isGeneratedByOn_of_le U f h V hVU,

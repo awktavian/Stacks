@@ -132,31 +132,31 @@ along a field-valued point `p` of the carrying object it is a thickening of the 
 field; being surjective on points it accounts for the unique point there, whose image in `|X|`
 is the point represented by `p` composed with the section. -/
 theorem hasImageIn_of_mem_completionSubspaceSubfunctor
-    (X : AlgebraicSpaces B S hS) (Z : Subfunctor X.1) (U : BigFppfOver B S hS)
-    (g : X.1.obj (op U))
-    (hg : (ULift.up g : (X.1 ⋙ uliftFunctor.{u + 1}).obj (op U)) ∈
+    (X : AlgebraicSpaces B S hS) (Z : Subfunctor X.obj) (U : BigFppfOver B S hS)
+    (g : X.obj.obj (op U))
+    (hg : (ULift.up g : (X.obj ⋙ uliftFunctor.{u + 1}).obj (op U)) ∈
       (completionSubspaceSubfunctor B S hS X Z).obj (op U)) :
-    HasImageIn B S hS X.1 (subspacePoints B S hS Z) U g := by
+    HasImageIn B S hS X.obj (subspacePoints B S hS Z) U g := by
   obtain ⟨n, hn⟩ := hg
   intro p
   -- The base change of the inverse image of `Z` along `p` is the inverse image of `Z`
   -- along the composite `Spec(k) ⟶ U ⟶ X`.
-  set h : yoneda.obj p.siteObject ⟶ X.1 :=
-    yonedaEquiv.symm (X.1.map p.value.op g) with hh
-  have hsub : ((Z.preimage (yonedaEquiv.symm g : yoneda.obj U ⟶ X.1)).preimage
+  set h : yoneda.obj p.siteObject ⟶ X.obj :=
+    yonedaEquiv.symm (X.obj.map p.value.op g) with hh
+  have hsub : ((Z.preimage (yonedaEquiv.symm g : yoneda.obj U ⟶ X.obj)).preimage
       (yoneda.map p.value) : Subfunctor (yoneda.obj p.siteObject)) = Z.preimage h := by
     rw [← Subfunctor.preimage_comp, hh, yonedaEquiv_symm_map p.value.op g]
     rfl
   have hsurj₀ : Function.Surjective (pointsMap B S hS
-      ((Z.preimage (yonedaEquiv.symm g : yoneda.obj U ⟶ X.1)).preimage
+      ((Z.preimage (yonedaEquiv.symm g : yoneda.obj U ⟶ X.obj)).preimage
           (yoneda.map p.value) : Subfunctor (yoneda.obj p.siteObject)).toFunctor
-      ((Z.preimage (yonedaEquiv.symm g : yoneda.obj U ⟶ X.1)).preimage
+      ((Z.preimage (yonedaEquiv.symm g : yoneda.obj U ⟶ X.obj)).preimage
           (yoneda.map p.value) : Subfunctor (yoneda.obj p.siteObject)).ι) :=
     (hn p.siteObject (yoneda.map p.value)).1.2
   rw [hsub] at hsurj₀
   -- The spectrum of a field has one point, which therefore comes from the inverse image.
-  set q : FieldValuedPoint B S hS X.1 :=
-    ⟨p.carrier, p.contained, p.toBase, X.1.map p.value.op g⟩ with hq
+  set q : FieldValuedPoint B S hS X.obj :=
+    ⟨p.carrier, p.contained, p.toBase, X.obj.map p.value.op g⟩ with hq
   obtain ⟨y, hy⟩ := hsurj₀
     ((FieldValuedPoint.tautological B S hS q).class B S hS (yoneda.obj p.siteObject))
   refine ⟨pointsMap B S hS (Z.preimage h).toFunctor (Z.fromPreimage h) y, ?_⟩
@@ -171,9 +171,9 @@ theorem hasImageIn_of_mem_completionSubspaceSubfunctor
 /-- The subfunctor of sections of `X` lying in the union of the infinitesimal neighbourhoods
 of `Z` is contained in the subfunctor of sections with point-set image in `|Z|`. -/
 theorem completionSubspaceSubfunctor_le_completionSubfunctor
-    (X : AlgebraicSpaces B S hS) (Z : Subfunctor X.1) :
+    (X : AlgebraicSpaces B S hS) (Z : Subfunctor X.obj) :
     completionSubspaceSubfunctor B S hS X Z ≤
-      completionSubfunctor B S hS X.1 (subspacePoints B S hS Z) :=
+      completionSubfunctor B S hS X.obj (subspacePoints B S hS Z) :=
   fun U g hg ↦ hasImageIn_of_mem_completionSubspaceSubfunctor B S hS X Z U.unop g.down hg
 
 /-! ### The canonical comparison morphism -/
@@ -182,9 +182,9 @@ theorem completionSubspaceSubfunctor_le_completionSubfunctor
 space `X` over `S` along a closed subspace `Z` with its completion along the point set
 `T = |Z|`: the sheafification of the inclusion of the union of the infinitesimal
 neighbourhoods of `Z` into the subfunctor of sections supported on `T`. -/
-def completionSubspaceComparison (X : AlgebraicSpaces B S hS) (Z : Subfunctor X.1) :
+def completionSubspaceComparison (X : AlgebraicSpaces B S hS) (Z : Subfunctor X.obj) :
     completionSubspace B S hS X Z ⟶
-      completionSheaf B S hS X.1 (subspacePoints B S hS Z) :=
+      completionSheaf B S hS X.obj (subspacePoints B S hS Z) :=
   ObjectProperty.homMk ((BigFppfOver.topology B S hS).sheafifyMap
     (Subfunctor.homOfLe
       (completionSubspaceSubfunctor_le_completionSubfunctor B S hS X Z)))
@@ -192,12 +192,12 @@ def completionSubspaceComparison (X : AlgebraicSpaces B S hS) (Z : Subfunctor X.
 /-- The comparison morphism is a morphism over `X`: composing it with the inclusion of
 `X_{/T}` into `X` gives the inclusion of `X^∧_Z` into `X`. -/
 theorem completionSubspaceComparison_comp_completionSheafInclusion
-    (X : AlgebraicSpaces B S hS) (Z : Subfunctor X.1) :
+    (X : AlgebraicSpaces B S hS) (Z : Subfunctor X.obj) :
     completionSubspaceComparison B S hS X Z ≫
-        completionSheafInclusion B S hS X.1 (subspacePoints B S hS Z) =
+        completionSheafInclusion B S hS X.obj (subspacePoints B S hS Z) =
       completionSubspaceToAmbient B S hS X Z := by
   apply Sheaf.hom_ext
-  show (BigFppfOver.topology B S hS).sheafifyMap _ ≫
+  change (BigFppfOver.topology B S hS).sheafifyMap _ ≫
       (BigFppfOver.topology B S hS).sheafifyMap _ =
     (BigFppfOver.topology B S hS).sheafifyMap _
   rw [← GrothendieckTopology.sheafifyMap_comp]
@@ -246,17 +246,17 @@ theorem isNthOrderThickening_of_isRepresentedAtOrder (n : ℕ)
       (hG.2.rep.snd (𝟙 (yoneda.obj V)))).2 hn.isThickening.2
     have hw : hG.2.rep.fst (𝟙 (yoneda.obj V)) ≫ G.ι =
         yoneda.map (hG.2.rep.snd (𝟙 (yoneda.obj V))) := by
-      simpa using hsq.w
+      exact hsq.w.trans (Category.comp_id _)
     rw [← hw, pointsMap_comp] at hs0
     exact hs0.of_comp
   refine ⟨⟨hG, hsurj⟩, fun W ↦ ?_⟩
   -- The chart morphism, read with the target spelled as the representable presheaf.
   have hn : Stacks.Thickenings.IsNthOrderThickening n
       ((BigFppfOver.toScheme B S hS).map
-        (hG.2.rep.snd (W.1.hom : yoneda.obj W.1.left ⟶ yoneda.obj V))) :=
+        (hG.2.rep.snd (W.obj.hom : yoneda.obj W.obj.left ⟶ yoneda.obj V))) :=
     hQ.property_snd _
   have hkey : RingHom.ker ((BigFppfOver.toScheme B S hS).map
-        (hG.2.rep.snd (W.1.hom : yoneda.obj W.1.left ⟶ yoneda.obj V))).appTop.hom ^ (n + 1) =
+        (hG.2.rep.snd (W.obj.hom : yoneda.obj W.obj.left ⟶ yoneda.obj V))).appTop.hom ^ (n + 1) =
       ⊥ :=
     Scheme.ker_appTop_pow_eq_bot _ (by have := hn.1; infer_instance) hn.2
   rw [definingIdealAt_eq_ker B S hS ((schemeSpaceFunctor B S hS).obj V) ⟨G, hG⟩ W, Scheme.Γ_map_op]
@@ -393,7 +393,8 @@ private theorem exists_isRepresentedNthOrder_of_isAffine {V : BigFppfOver B S hS
   have hP : (MorphismProperty.inverseImage (thickOrder.{u} m)
       (BigFppfOver.toScheme B S hS)).presheaf (yoneda.map i₀) :=
     (BigFppfOver.presheaf_inverseImage_yoneda_map_iff B S hS _ i₀).2 ⟨hci, hpow⟩
-  have hw : hG.2.rep.fst (𝟙 (yoneda.obj V)) ≫ G.ι = yoneda.map i₀ := by simpa using hsq.w
+  have hw : hG.2.rep.fst (𝟙 (yoneda.obj V)) ≫ G.ι = yoneda.map i₀ :=
+    hsq.w.trans (Category.comp_id _)
   have hiso : IsIso (hG.2.rep.fst (𝟙 (yoneda.obj V))) :=
     MorphismProperty.IsStableUnderBaseChange.of_isPullback
       (P := MorphismProperty.isomorphisms ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u))
@@ -407,14 +408,14 @@ private theorem exists_isRepresentedNthOrder_of_isAffine {V : BigFppfOver B S hS
 points: the point set of the inverse image is the inverse image of the point set, by Stacks
 083Q and Stacks 03MH. -/
 private theorem surjective_pointsMap_preimage_of_hasImageIn
-    (X : AlgebraicSpaces B S hS) (Z : Subfunctor X.1) {U : BigFppfOver B S hS}
-    (g : X.1.obj (op U)) (hg : HasImageIn B S hS X.1 (subspacePoints B S hS Z) U g) :
+    (X : AlgebraicSpaces B S hS) (Z : Subfunctor X.obj) {U : BigFppfOver B S hS}
+    (g : X.obj.obj (op U)) (hg : HasImageIn B S hS X.obj (subspacePoints B S hS Z) U g) :
     Function.Surjective (pointsMap B S hS
-      (Z.preimage (yonedaEquiv.symm g : yoneda.obj U ⟶ X.1)).toFunctor
-      (Z.preimage (yonedaEquiv.symm g : yoneda.obj U ⟶ X.1)).ι) := by
+      (Z.preimage (yonedaEquiv.symm g : yoneda.obj U ⟶ X.obj)).toFunctor
+      (Z.preimage (yonedaEquiv.symm g : yoneda.obj U ⟶ X.obj)).ι) := by
   intro x
   have hmem : x ∈ subspacePointSet B S hS (yoneda.obj U)
-      (Z.preimage (yonedaEquiv.symm g : yoneda.obj U ⟶ X.1)) := by
+      (Z.preimage (yonedaEquiv.symm g : yoneda.obj U ⟶ X.obj)) := by
     rw [subspacePointSet_preimage]
     induction x using Quot.ind with | _ p => ?_
     rw [Set.mem_preimage, pointsMap_class]
@@ -430,15 +431,15 @@ finite presentation as a base change of `Z ⟶ X`, and is surjective on points b
 section is supported on `|Z|`; so some power of its defining ideal vanishes, uniformly in all
 base changes, which is exactly the required finite order. -/
 private theorem mem_completionSubspaceSubfunctor_of_hasImageIn_of_isAffine
-    (X : AlgebraicSpaces B S hS) (Z : Subfunctor X.1) (hZ : IsClosedSubspace B S hS Z)
+    (X : AlgebraicSpaces B S hS) (Z : Subfunctor X.obj) (hZ : IsClosedSubspace B S hS Z)
     (hfp : IsFinitePresentation B S hS Z.ι) {U : BigFppfOver B S hS}
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj U)] (g : X.1.obj (op U))
-    (hg : HasImageIn B S hS X.1 (subspacePoints B S hS Z) U g) :
-    (ULift.up g : (X.1 ⋙ uliftFunctor.{u + 1}).obj (op U)) ∈
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj U)] (g : X.obj.obj (op U))
+    (hg : HasImageIn B S hS X.obj (subspacePoints B S hS Z) U g) :
+    (ULift.up g : (X.obj ⋙ uliftFunctor.{u + 1}).obj (op U)) ∈
       (completionSubspaceSubfunctor B S hS X Z).obj (op U) := by
-  set h : yoneda.obj U ⟶ X.1 := yonedaEquiv.symm g with hh
+  set h : yoneda.obj U ⟶ X.obj := yonedaEquiv.symm g with hh
   have hcs : IsClosedSubspace B S hS (Z.preimage h) :=
-    isClosedSubspace_preimage B S hS h Z X.2 (isAlgebraicSpace_yoneda B S hS U) hZ
+    isClosedSubspace_preimage B S hS h Z X.property (isAlgebraicSpace_yoneda B S hS U) hZ
   have hsqA : IsPullback
       (ObjectProperty.homMk (Z.fromPreimage h) :
         (⟨(Z.preimage h).toFunctor, hcs.1⟩ : AlgebraicSpaces B S hS) ⟶
@@ -476,7 +477,7 @@ bijective morphism of sheaves of types is an isomorphism.
 The negative half of the source's statement — that `c` is *not* an isomorphism in general — is
 not formalized here; see the module documentation. -/
 @[stacks 0H8N "the comparison is an isomorphism for a closed subspace of finite presentation"]
-theorem isIso_completionSubspaceComparison (X : AlgebraicSpaces B S hS) (Z : Subfunctor X.1)
+theorem isIso_completionSubspaceComparison (X : AlgebraicSpaces B S hS) (Z : Subfunctor X.obj)
     (hZ : IsClosedSubspace B S hS Z) (hfp : IsFinitePresentation B S hS Z.ι) :
     IsIso (completionSubspaceComparison B S hS X Z) := by
   have hle := completionSubspaceSubfunctor_le_completionSubfunctor B S hS X Z
@@ -494,16 +495,16 @@ theorem isIso_completionSubspaceComparison (X : AlgebraicSpaces B S hS) (Z : Sub
     have : IsAffine ((BigFppfOver.toScheme B S hS).obj
         ((BigAffineFppf.inclusion B S hS).obj W₀)) :=
       BigAffineFppf.isAffine_toScheme_obj B S hS W₀
-    set t₀ := (completionSubfunctor B S hS X.1 (subspacePoints B S hS Z)).toFunctor.map
+    set t₀ := (completionSubfunctor B S hS X.obj (subspacePoints B S hS Z)).toFunctor.map
       map₀.op s
-    have hmemA : t₀.1 ∈ (completionSubspaceSubfunctor B S hS X Z).obj
+    have hmemA : t₀.val ∈ (completionSubspaceSubfunctor B S hS X Z).obj
         (op ((BigAffineFppf.inclusion B S hS).obj W₀)) :=
       mem_completionSubspaceSubfunctor_of_hasImageIn_of_isAffine B S hS X Z hZ hfp
-        t₀.1.down t₀.2
+        t₀.val.down t₀.property
     refine ⟨⟨_, (completionSubspaceSubfunctor B S hS X Z).map lift.op hmemA⟩, ?_⟩
     apply Subtype.ext
-    show (X.1 ⋙ uliftFunctor.{u + 1}).map lift.op
-      ((X.1 ⋙ uliftFunctor.{u + 1}).map map₀.op s.1) = _
+    change (X.obj ⋙ uliftFunctor.{u + 1}).map lift.op
+      ((X.obj ⋙ uliftFunctor.{u + 1}).map map₀.op s.val) = _
     rw [← Functor.map_comp_apply, ← op_comp, hfac]
     rfl
   have hinj : Presheaf.IsLocallyInjective (BigFppfOver.topology B S hS)

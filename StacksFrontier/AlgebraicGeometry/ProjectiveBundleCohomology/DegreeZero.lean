@@ -53,7 +53,7 @@ public theorem isIso_of_bijective_app_basis {Y : Scheme.{u}} {M N : Y.Modules} (
       ⟨N.presheaf, N.isSheaf⟩ := ⟨φ.mapPresheaf⟩
   have hψ : IsIso ψ := TopCat.Sheaf.isIso_iff_isIso_basis (B := (Subtype.val : B → Y.Opens))
     (by simpa using hB) fun i =>
-      (ConcreteCategory.isIso_iff_bijective (ψ.hom.app (.op i.1))).2 (h i.1 i.2)
+      (ConcreteCategory.isIso_iff_bijective (ψ.hom.app (.op i.val))).2 (h i.val i.property)
   exact @Functor.map_isIso _ _ _ _ _ _ (TopCat.Sheaf.forget Ab.{u} Y.toTopCat) ψ hψ
 
 /-- **A sheaf of modules on a scheme whose sections over every member of a basis of opens are
@@ -77,6 +77,7 @@ variable {S : Scheme.{u}} (E : S.Modules) [E.IsQuasicoherent]
   (hqc : Stacks.SymGraded.IsQuasicoherentPieces E)
   (D : TwistData (Stacks.SymGraded.schemeSheafGradedAlgebra E hqc))
 
+omit [E.IsQuasicoherent] in
 /-- The comparison of the chart over an affine open is bijective on global sections. -/
 public theorem bijective_mapSection {V : S.Opens} (hV : IsAffineOpen V) (d : ℤ) :
     Function.Bijective (D.chartData.mapSection V hV d ⊤) := by
@@ -108,7 +109,7 @@ public theorem bijective_psi_app {n : ℕ} (hn : 0 < n) {V : S.Opens} (hV : IsAf
     ⟨fun a a' h => DirectSum.of_injective k (congrArg Subtype.val h),
       fun z => by
         obtain ⟨a, ha⟩ :=
-          ((Stacks.SymGraded.schemeSheafGradedAlgebra E hqc).mem_grading_iff V z.1).mp z.2
+          ((Stacks.SymGraded.schemeSheafGradedAlgebra E hqc).mem_grading_iff V z.val).mp z.property
         exact ⟨a, Subtype.ext ha⟩⟩
   refine (Function.Bijective.of_comp_iff' (bijective_eqRec
     (fun W => (D.algebra.piece (k : ℤ)).val.obj (op W)) (D.chartData.chart_range V hV).symm)
@@ -122,7 +123,7 @@ public theorem isIso_psi {n : ℕ} (hn : 0 < n)
     (hfree : Scheme.Modules.IsFiniteLocallyFreeOfRank E (n + 1)) (k : ℕ) :
     IsIso (D.ψ k) :=
   isIso_of_bijective_app_basis _ (ProjectiveBundleVanishing.isBasis_trivializing E hfree)
-    fun V hV => bijective_psi_app E hqc D hn hV.1 hV.2.some k
+    fun V hV => bijective_psi_app E hqc D hn (V := V) hV.1 hV.2.some k
 
 /-- **`π_* 𝒪_{𝐏(E)}(d) = 0` for `d < 0`**, for `E` finite locally free of constant rank `n + 1`
 with `n ≥ 1`. -/

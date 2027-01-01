@@ -382,8 +382,8 @@ theorem finite_nonzero_etaleModuleBalancedTensorBicomplex (a b : ℤ) [R.IsStric
     Finite {j // ¬ IsZero (((((etaleModuleBalancedTensor Λ X).mapBifunctorHomologicalComplex
       (ComplexShape.up ℤ) (ComplexShape.up ℤ)).obj R).obj F).toGradedObject.mapObjFun
         (ComplexShape.π (ComplexShape.up ℤ) (ComplexShape.up ℤ) (ComplexShape.up ℤ)) n j)} := by
-  refine Finite.of_injective (β := Set.Icc a b) (fun j => ⟨j.1.1.1, ?_⟩) ?_
-  · exact mem_Icc_of_not_isZero_etaleModuleBalancedTensor_obj_obj R a b j.2
+  refine Finite.of_injective (β := Set.Icc a b) (fun j => ⟨j.val.val.1, ?_⟩) ?_
+  · exact mem_Icc_of_not_isZero_etaleModuleBalancedTensor_obj_obj R a b j.property
   · rintro ⟨⟨⟨q, p⟩, hqp⟩, hj⟩ ⟨⟨⟨q', p'⟩, hqp'⟩, hj'⟩ h
     simp only [Set.mem_preimage, Set.mem_singleton_iff, Subtype.mk.injEq] at h hqp hqp' ⊢
     have h1 : q + p = n := hqp
@@ -463,14 +463,14 @@ theorem rightAcyclic_of_isColimit_cofan_of_finite_nonzero {C D : Type*} [Categor
     (hM : ∀ j, Φ.rightAcyclic (M j)) : Φ.rightAcyclic c.pt := by
   let S : Set J := {j | ¬ IsZero (M j)}
   have : Finite S := ‹Finite {j // ¬ IsZero (M j)}›
-  let g := fun j : S => M j.1
+  let g := fun j : S => M j.val
   have := Abelian.hasFiniteBiproducts (C := C)
   have hc' := StacksDraft.TotalComplexQuasiIso.isColimitRestrictCofan c hc S
     (fun j h => by_contra fun h' => h h')
   let e : c.pt ≅ ∏ᶜ g :=
     hc'.coconePointUniqueUpToIso (biproduct.isColimit g) ≪≫ biproduct.isoProduct g
   exact Stacks.RightAcyclicProduct.rightAcyclic_of_iso Φ e.symm
-    (Stacks.RightAcyclicProduct.rightAcyclic_pi Φ g (fun j => hM j.1))
+    (Stacks.RightAcyclicProduct.rightAcyclic_pi Φ g (fun j => hM j.val))
 
 variable {Y : Scheme.{u}} (π : X ⟶ Y)
 
@@ -504,7 +504,7 @@ theorem rightAcyclic_etaleModuleBalancedTensorTotal_X (a b : ℤ) [R.IsStrictlyG
   have := finite_nonzero_etaleModuleBalancedTensorBicomplex R a b I n
   exact rightAcyclic_of_isColimit_cofan_of_finite_nonzero _
     (GradedObject.isColimitCofanMapObj _ _ n)
-    (fun j => rightAcyclic_etaleModuleBalancedTensor_obj_obj π (R.X j.1.1) (I.X j.1.2))
+    (fun j => rightAcyclic_etaleModuleBalancedTensor_obj_obj π (R.X j.val.1) (I.X j.val.2))
 
 end Acyclic
 

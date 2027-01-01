@@ -84,9 +84,13 @@ def levelOpenRestriction
     (derivedPullback (S.levelOpenInclusion U n).toLRSHom.toShHom).obj
         ((derivedPullback U.ι.toLRSHom.toShHom).obj K) ⟶
       (derivedPullback (S.levelOpen U n).ι.toLRSHom.toShHom).obj (S.K n) :=
-  (derivedPullbackCompIsoCanonical _ _).hom.app K ≫
-    eqToHom (congrArg (fun t => (derivedPullback t).obj K) (S.levelOpenInclusion_comp_ι U n)) ≫
-    (derivedPullbackCompIsoCanonical _ _).inv.app K ≫
+  (derivedPullbackCompIsoCanonical (S.levelOpenInclusion U n).toLRSHom.toShHom
+      U.ι.toLRSHom.toShHom).hom.app K ≫
+    eqToHom (congrArg
+      (fun t : (S.levelOpen U n).toScheme.toRingedSpace ⟶ S.X.left.toRingedSpace =>
+        (derivedPullback t).obj K) (S.levelOpenInclusion_comp_ι U n)) ≫
+    (derivedPullbackCompIsoCanonical (S.levelOpen U n).ι.toLRSHom.toShHom
+      (S.levelInclusion n)).inv.app K ≫
     (derivedPullback (S.levelOpen U n).ι.toLRSHom.toShHom).map c
 
 /-- The restriction to `Uₙ` of an isomorphism `c : Liₙ^*K ⟶ Kₙ` is an isomorphism. -/

@@ -21,6 +21,12 @@ For an algebraic space `X`, this module defines perfectness of an object of
 * [Stacks Project, Tag 08G5](https://stacks.math.columbia.edu/tag/08G5)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory
@@ -35,6 +41,6 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 standard model `spaceHasDerivedCategory X`. -/
 abbrev spaceIsPerfect (X : AlgebraicSpaces B S hS) (E : spaceDerivedCategory B S hS X) : Prop :=
   letI := spaceHasDerivedCategory B S hS X
-  (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect E
+  (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect E
 
 end AlgebraicGeometry.Space

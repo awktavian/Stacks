@@ -32,6 +32,10 @@ formula being Proposition 0FMT; Proposition 0FI5 then gives the unique rule.
 * [Stacks Project, Tag 0FW9](https://stacks.math.columbia.edu/tag/0FW9)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
@@ -53,7 +57,7 @@ theorem bijective_sum_cup_bundle_picardClassOf {X S : Scheme.{u}} (g : X ⟶ S) 
     (r : ℕ) [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} E r] (k : ℤ) :
     letI := AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.isFiniteLocallyFree E r
     ∀ hL : AlgebraicGeometry.SheafOfModules.IsInvertible (Stacks.Chow.bundle E).presheaf
-        (Stacks.Chow.bundle E).ringCatSheaf.2 (Stacks.Chow.bundleTwist E),
+        (Stacks.Chow.bundle E).ringCatSheaf.property (Stacks.Chow.bundleTwist E),
       Function.Bijective (fun a : ∀ i : Fin r, SheafOfModules.deRhamCohomology
           (Scheme.Hom.deRhamAlgebras g)
           (SheafOfModules.deRhamDifferential (Scheme.Hom.deRhamAlgebras g))
@@ -89,8 +93,11 @@ theorem bundleFormula_qcqs (B : Scheme.{u}) (X : (QCQSScheme B).FullSubcategory)
         c₁ (QCQSScheme B).ι (QCQSScheme.bundleObject X E r hE).toBundleDatum.bundle
             (QCQSScheme.bundleObject X E r hE).toBundleDatum.twistClass ^ (i : ℕ) *
           pull (QCQSScheme B).ι (QCQSScheme.bundleObject X E r hE).toBundleDatum.proj (a i) :=
+  -- the base scheme spelled as in `bundleFormula_of_degreewise`: read off `X.obj.hom` it would be
+  -- `X.obj.left`, and unifying the two spellings throughout the statement takes over ten minutes
   bundleFormula_of_degreewise X E r hE fun n =>
-    bijective_sum_cup_bundle_picardClassOf X.obj.hom E (r + 1) ((2 * n : ℕ) : ℤ) _
+    bijective_sum_cup_bundle_picardClassOf (X := ((QCQSScheme B).ι ⋙ Over.forget B).obj X)
+      X.obj.hom E (r + 1) ((2 * n : ℕ) : ℤ) _
 
 /-- **The de Rham situation of the proof of Tag 0FW9**: quasi-compact and quasi-separated schemes
 with `A(X) = ⨁_i H^{2i}_{dR}(X/𝐙)`. -/

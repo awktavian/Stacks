@@ -63,14 +63,15 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- **The sections of Stacks 084B at two scheme points `g` and `g ∘ h` lie over each other** along
 the base change of relative Proj. -/
-theorem pointsEquivSections_baseChange {T T' : BigFppfOver B S hS} (g : yoneda.obj T ⟶ X.1)
+theorem pointsEquivSections_baseChange {T T' : BigFppfOver B S hS} (g : yoneda.obj T ⟶ X.obj)
     (h : T' ⟶ T)
-    (u : {u : yoneda.obj T ⟶ (relativeProjSymmetricAlgebra X E hE hb).1 //
+    (u : {u : yoneda.obj T ⟶ (relativeProjSymmetricAlgebra X E hE hb).obj //
       u ≫ (projectiveBundleπ X E hE hb).hom = g}) :
     haveI := isQuasicoherent_pointZariskiModule X E hE T g
     haveI := isQuasicoherent_pointZariskiModule X E hE T' (yoneda.map h ≫ g)
     (pointsEquivSections X E hE hb T' (yoneda.map h ≫ g)
-        ⟨yoneda.map h ≫ u.1, (Category.assoc _ _ _).trans (congrArg (yoneda.map h ≫ ·) u.2)⟩).1 ≫
+        ⟨yoneda.map h ≫ u.val,
+            (Category.assoc _ _ _).trans (congrArg (yoneda.map h ≫ ·) u.property)⟩).val ≫
         Stacks.RelativeProj.Situation.relativeProjBaseChange
           (s := Stacks.AlgebraicGeometry.RelativeProjBaseChangeTwist.situation
             (pointSymmetricAlgebra X E hE T g))
@@ -83,12 +84,12 @@ theorem pointsEquivSections_baseChange {T T' : BigFppfOver B S hS} (g : yoneda.o
           (fun m => isIso_symmetricPullbackSituationHom_app ((BigFppfOver.toScheme B S hS).map h)
             (pointZariskiModule X E T g) (pointZariskiModule X E T' (yoneda.map h ≫ g))
             (pointZariskiModuleBaseChangeIso X E hE g h) m) =
-      (BigFppfOver.toScheme B S hS).map h ≫ (pointsEquivSections X E hE hb T g u).1 := by
+      (BigFppfOver.toScheme B S hS).map h ≫ (pointsEquivSections X E hE hb T g u).val := by
   have := isQuasicoherent_pointZariskiModule X E hE T g
   have := isQuasicoherent_pointZariskiModule X E hE T' (yoneda.map h ≫ g)
-  have hA := toScheme_map_comp_sectionOfPoint X E hE hb g h u.1
-    ((congrArg (u.1 ≫ ·) rfl).trans (u.2.trans (yoneda_map_id_comp_eq g).symm))
-    (((Category.assoc _ _ _).trans (congrArg (yoneda.map h ≫ ·) u.2)).trans
+  have hA := toScheme_map_comp_sectionOfPoint X E hE hb g h u.val
+    ((congrArg (u.val ≫ ·) rfl).trans (u.property.trans (yoneda_map_id_comp_eq g).symm))
+    (((Category.assoc _ _ _).trans (congrArg (yoneda.map h ≫ ·) u.property)).trans
       (yoneda_map_id_comp_eq _).symm)
   have hB := toScheme_map_projComparison_comp_pointProjIso X E hE hb g h
   exact ((Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) ((Category.assoc _ _ _).trans
@@ -100,7 +101,7 @@ variable (σ : X ⟶ relativeProjSymmetricAlgebra X E hE hb)
 
 /-- The section `s_{x ∘ h}` is the section of Stacks 084B at the restriction of the point
 `x ≫ σ` along `h`. -/
-theorem sectionPointSection_comp {T T' : BigFppfOver B S hS} (x : yoneda.obj T ⟶ X.1)
+theorem sectionPointSection_comp {T T' : BigFppfOver B S hS} (x : yoneda.obj T ⟶ X.obj)
     (h : T' ⟶ T) :
     sectionPointSection X E hE hb σ hσ T' (yoneda.map h ≫ x) =
       pointsEquivSections X E hE hb T' (yoneda.map h ≫ x)
@@ -113,14 +114,14 @@ theorem sectionPointSection_comp {T T' : BigFppfOver B S hS} (x : yoneda.obj T �
 /-- **The section `s_{x ∘ h}` lies over `s_x`** along the base-change morphism of projective
 bundles `𝐏((x'^*ℰ)_Zar) ⟶ 𝐏((x^*ℰ)_Zar)`. -/
 theorem sectionPointBundleSection_baseChange {T T' : BigFppfOver B S hS}
-    (x : yoneda.obj T ⟶ X.1) (h : T' ⟶ T) :
+    (x : yoneda.obj T ⟶ X.obj) (h : T' ⟶ T) :
     haveI := isQuasicoherent_pointZariskiModule X E hE T x
     haveI := isQuasicoherent_pointZariskiModule X E hE T' (yoneda.map h ≫ x)
-    (sectionPointBundleSection X E hE hb σ hσ T' (yoneda.map h ≫ x)).1 ≫
+    (sectionPointBundleSection X E hE hb σ hσ T' (yoneda.map h ≫ x)).val ≫
         Stacks.RelativeProj.projectiveBundleBaseChange ((BigFppfOver.toScheme B S hS).map h)
           (pointZariskiModule X E T x) (pointZariskiModule X E T' (yoneda.map h ≫ x))
           (pointZariskiModuleBaseChangeIso X E hE x h) =
-      (BigFppfOver.toScheme B S hS).map h ≫ (sectionPointBundleSection X E hE hb σ hσ T x).1 := by
+      (BigFppfOver.toScheme B S hS).map h ≫ (sectionPointBundleSection X E hE hb σ hσ T x).val := by
   have := isQuasicoherent_pointZariskiModule X E hE T x
   have := isQuasicoherent_pointZariskiModule X E hE T' (yoneda.map h ≫ x)
   have h1 := pointsEquivSections_baseChange X E hE hb x h
@@ -130,7 +131,7 @@ theorem sectionPointBundleSection_baseChange {T T' : BigFppfOver B S hS}
     ((BigFppfOver.toScheme B S hS).map h) (pointZariskiModule X E T x)
     (pointZariskiModule X E T' (yoneda.map h ≫ x)) (pointZariskiModuleBaseChangeIso X E hE x h)
   refine (congrArg (· ≫ _) ((situationSectionsEquiv_apply_coe _ _).trans
-    (congrArg (fun s => s.1 ≫ (situationProjectiveBundleIso _).hom)
+    (congrArg (fun s => s.val ≫ (situationProjectiveBundleIso _).hom)
       (sectionPointSection_comp X E hE hb σ hσ x h)))).trans ?_
   refine (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) h2).trans ?_)
   refine (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) h1).trans ?_)
@@ -138,7 +139,7 @@ theorem sectionPointBundleSection_baseChange {T T' : BigFppfOver B S hS}
 
 
 /-- The pullback `x^*ℒ` of the invertible module of `q` to a scheme point is quasi-coherent. -/
-theorem isQuasicoherentOnSite_pointPullback_L (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.1) :
+theorem isQuasicoherentOnSite_pointPullback_L (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.obj) :
     ((modulePullback B S hS (pointHom x)).obj Q.L).IsQuasicoherentOnSite :=
   isQuasicoherentOnSite_of_isInvertibleModule (yonedaSpace B S hS T) _
     (Q.baseChange (pointHom x) (Iso.refl _)).invertible
@@ -146,7 +147,7 @@ theorem isQuasicoherentOnSite_pointPullback_L (T : BigFppfOver B S hS) (x : yone
 /-- **The identification `ℒ_{x ∘ h} ≅ τ^*ℒ_x`** of the invertible modules of `q_{x ∘ h}` and of
 the pullback of `q_x`: the composition comparison of Stacks 03LU and the base change of the
 Zariski reading. -/
-def sectionPointQuotientBaseChangeL {T T' : BigFppfOver B S hS} (x : yoneda.obj T ⟶ X.1)
+def sectionPointQuotientBaseChangeL {T T' : BigFppfOver B S hS} (x : yoneda.obj T ⟶ X.obj)
     (h : T' ⟶ T) :
     (sectionPointQuotient X E hE Q T' (yoneda.map h ≫ x)).L ≅
       (Scheme.Modules.pullback ((BigFppfOver.toScheme B S hS).map h)).obj
@@ -182,7 +183,7 @@ theorem map_comp_map_inv_app_comp_inv_eq {𝒞 𝒴 𝒟 𝒮 𝒮' : Type*} {_ 
 
 /-- **The quotient `q_{x ∘ h}` is the pullback of `q_x` along `τ`**, through
 `ℰ_{x ∘ h} ≅ τ^*ℰ_x` and `ℒ_{x ∘ h} ≅ τ^*ℒ_x`. -/
-theorem sectionPointQuotient_baseChange_q {T T' : BigFppfOver B S hS} (x : yoneda.obj T ⟶ X.1)
+theorem sectionPointQuotient_baseChange_q {T T' : BigFppfOver B S hS} (x : yoneda.obj T ⟶ X.obj)
     (h : T' ⟶ T) :
     (sectionPointQuotient X E hE Q T' (yoneda.map h ≫ x)).q ≫
         (sectionPointQuotientBaseChangeL X E hE Q x h).hom =
@@ -193,7 +194,7 @@ theorem sectionPointQuotient_baseChange_q {T T' : BigFppfOver B S hS} (x : yoned
     (isQuasicoherentOnSite_pointPullback_L X E Q T x)
   have hIE := isIso_zariskiReadingPullbackHom_app h _
     (isQuasicoherentOnSite_pointPullback X E hE T x)
-  have e : ∀ {T : BigFppfOver B S hS} (y : yoneda.obj T ⟶ X.1),
+  have e : ∀ {T : BigFppfOver B S hS} (y : yoneda.obj T ⟶ X.obj),
       (sectionPointQuotient X E hE Q T y).q =
         (zariskiReadingFunctor T).map ((modulePullback B S hS (pointHom y)).map Q.q) :=
     fun _ => (zariskiReadingFunctor _).congr_map (Category.id_comp _)
@@ -214,15 +215,15 @@ change along `τ`**: the instance at the scheme points of `σ` of
 `Stacks.RelativeProj.projectiveBundleConormalIso_baseChange`. -/
 theorem sectionPointConormalIso_baseChange
     (hQ : projectiveBundleSectionsEquiv X E hE hb ⟨σ, hσ⟩ = Quotient.mk _ Q)
-    {T T' : BigFppfOver B S hS} (x : yoneda.obj T ⟶ X.1) (h : T' ⟶ T) :
+    {T T' : BigFppfOver B S hS} (x : yoneda.obj T ⟶ X.obj) (h : T' ⟶ T) :
     haveI := isQuasicoherent_pointZariskiModule X E hE T x
     haveI := isQuasicoherent_pointZariskiModule X E hE T' (yoneda.map h ≫ x)
     haveI := Stacks.RelativeProj.isClosedImmersion_of_section_projectiveBundleToBase _ _
-      (sectionPointBundleSection X E hE hb σ hσ T x).1
-      (sectionPointBundleSection X E hE hb σ hσ T x).2
+      (sectionPointBundleSection X E hE hb σ hσ T x).val
+      (sectionPointBundleSection X E hE hb σ hσ T x).property
     haveI := Stacks.RelativeProj.isClosedImmersion_of_section_projectiveBundleToBase _ _
-      (sectionPointBundleSection X E hE hb σ hσ T' (yoneda.map h ≫ x)).1
-      (sectionPointBundleSection X E hE hb σ hσ T' (yoneda.map h ≫ x)).2
+      (sectionPointBundleSection X E hE hb σ hσ T' (yoneda.map h ≫ x)).val
+      (sectionPointBundleSection X E hE hb σ hσ T' (yoneda.map h ≫ x)).property
     (Stacks.Divisors.conormalSourceBaseChange ((BigFppfOver.toScheme B S hS).map h)
         (pointZariskiModule X E T x) (pointZariskiModule X E T' (yoneda.map h ≫ x))
         (pointZariskiModuleBaseChangeIso X E hE x h) (sectionPointQuotient X E hE Q T x)
@@ -242,10 +243,10 @@ theorem sectionPointConormalIso_baseChange
     (sectionPointQuotient X E hE Q T' (yoneda.map h ≫ x))
     (sectionPointQuotientBaseChangeL X E hE Q x h)
     (sectionPointQuotient_baseChange_q X E hE Q x h)
-    (sectionPointBundleSection X E hE hb σ hσ T x).2
+    (sectionPointBundleSection X E hE hb σ hσ T x).property
     (exists_sectionPointQuotient_iso X E hE hb σ hσ Q hQ T x).choose
     (exists_sectionPointQuotient_iso X E hE hb σ hσ Q hQ T x).choose_spec
-    (sectionPointBundleSection X E hE hb σ hσ T' (yoneda.map h ≫ x)).2
+    (sectionPointBundleSection X E hE hb σ hσ T' (yoneda.map h ≫ x)).property
     (exists_sectionPointQuotient_iso X E hE hb σ hσ Q hQ T' (yoneda.map h ≫ x)).choose
     (exists_sectionPointQuotient_iso X E hE hb σ hσ Q hQ T' (yoneda.map h ≫ x)).choose_spec
     (sectionPointBundleSection_baseChange X E hE hb σ hσ x h)

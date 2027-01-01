@@ -78,7 +78,7 @@ theorem preimage_target_le_preimage_source
   let f : G.source.hom.app T a ⟶ G.target.hom.app T a :=
     (P.arrowEquiv _ _).symm ⟨a, rfl, rfl⟩
   let b := P.arrowEquiv (G.target.hom.app T a) (G.source.hom.app T a) (Groupoid.inv f)
-  have hb := b.2
+  have hb := b.property
   have := hW T (show (b : G.arrows.obj.obj T) ∈ (W.preimage G.source.hom).obj T by
     simpa [hb.1] using hmem)
   simpa [hb.2] using this

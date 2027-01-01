@@ -45,6 +45,12 @@ surjective.
 * [Stacks Project, Tag 00XU](https://stacks.math.columbia.edu/tag/00XU)
 -/
 
+attribute [local instance] AlgebraicGeometry.RingedSite.essSurj_denseRestrictModules
+attribute [local instance] AlgebraicGeometry.RingedSite.faithful_denseRestrictModules
+attribute [local instance] AlgebraicGeometry.RingedSite.full_denseRestrictModules
+attribute [local instance] AlgebraicGeometry.RingedSite.hasSheafify_denseRestrict
+attribute [local instance] AlgebraicGeometry.RingedSite.wEqualsLocallyBijective_denseRestrict
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -67,13 +73,12 @@ def smallModelModulesEquivalence :
   haveI : (denseRestrictModules (smallTopology X) X (smallFunctor X)).IsEquivalence := {}
   (denseRestrictModules (smallTopology X) X (smallFunctor X)).asEquivalence
 
+omit [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- Restriction of sheaves of modules to the small model is an additive functor. -/
-instance : (smallModelModulesEquivalence X).functor.Additive :=
+theorem additive_smallModelModulesEquivalence : (smallModelModulesEquivalence X).functor.Additive :=
   Functor.additive_of_preserves_binary_products _
 
-/-- The inverse of restriction of sheaves of modules to the small model is an additive functor. -/
-instance : (smallModelModulesEquivalence X).inverse.Additive :=
-  Functor.additive_of_preserves_binary_products _
+attribute [local instance] AlgebraicGeometry.RingedSite.additive_smallModelModulesEquivalence
 
 /-- **The derived categories of a ringed site and of its small model are equivalent**, by the
 equivalence induced by restriction of sheaves of modules. -/

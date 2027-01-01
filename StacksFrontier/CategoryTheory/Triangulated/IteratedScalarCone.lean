@@ -91,7 +91,7 @@ biproduct of the second object and the shift of the first.** -/
 theorem exists_iso_biprod_of_mor₁_eq_zero (T : Triangle C) (hT : T ∈ distTriang C)
     (h : T.mor₁ = 0) : Nonempty (T.obj₃ ≅ T.obj₂ ⊞ T.obj₁⟦(1 : ℤ)⟧) := by
   obtain ⟨e, -, -⟩ := exists_iso_binaryBiproduct_of_distTriang T.rotate
-    (rot_of_distTriang T hT) (by simp [h]; rfl)
+    (rot_of_distTriang T hT) (by simp [h])
   exact ⟨e⟩
 
 variable {A : Type*} [Semiring A] [Linear A C]

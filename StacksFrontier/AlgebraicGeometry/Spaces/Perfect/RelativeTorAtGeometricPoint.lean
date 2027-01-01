@@ -42,6 +42,11 @@ structure map of Stacks 03G8 (`AlgebraicGeometry.Space.stalkStructureMap`).
 * [Stacks Project, Lemma 76.54.5 (0DL5)](https://stacks.math.columbia.edu/tag/0DL5)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.geometricStalkFunctor_additive
+attribute [local instance] AlgebraicGeometry.Space.geometricStalkFunctor_preservesFiniteColimits
+attribute [local instance] AlgebraicGeometry.Space.geometricStalkFunctor_preservesFiniteLimits
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -67,7 +72,7 @@ theorem bijective_extendRestrictScalarsAdj_unit_app (M : ModuleCat.{u} R) :
     have h1 : (LinearEquiv.ofBijective βₗ hβ).symm (1 : R') = 1 :=
       (LinearEquiv.ofBijective βₗ hβ).symm_apply_eq.2 (map_one β).symm
     refine (congrArg c (extendRestrictScalarsAdj_unit_app_apply β M m)).trans ?_
-    show TensorProduct.lid R M ((LinearEquiv.ofBijective βₗ hβ).symm (1 : R') ⊗ₜ m) = m
+    change TensorProduct.lid R M ((LinearEquiv.ofBijective βₗ hβ).symm (1 : R') ⊗ₜ m) = m
     rw [h1, TensorProduct.lid_tmul, one_smul]
   exact ⟨Function.LeftInverse.injective hc, fun t => ⟨c t, c.injective (hc (c t))⟩⟩
 
@@ -107,22 +112,23 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- The map of stalks of `f⁻¹𝒪_Y ⟶ 𝒪_X` at a geometric point is the fibre of the inverse-image
 structure map of the morphism of small étale ringed topoi: the two agree on germs. -/
-theorem inverseImageStalkRingHom_eq_sheafFiber_map (x : GeometricPoint B S hS X.1)
-    (w : ((etaleSitePoint B S hS X.1 x X.2).presheafFiber (A := CommRingCat.{u})).obj
+theorem inverseImageStalkRingHom_eq_sheafFiber_map (x : GeometricPoint B S hS X.obj)
+    (w : ((etaleSitePoint B S hS X.obj x X.property).presheafFiber (A := CommRingCat.{u})).obj
       (inverseImageRingedSite B S hS f).O.obj) :
     inverseImageStalkRingHom B S hS f x w =
-      ((etaleSitePoint B S hS X.1 x X.2).presheafFiber.map
+      ((etaleSitePoint B S hS X.obj x X.property).presheafFiber.map
         (smallEtaleRingedToposHom B S hS f).fSharpInverseImage.hom).hom w := by
   obtain ⟨U, ξ, a, rfl⟩ := Stacks.ringStalkGerm_jointly_surjective
-    (etaleSitePoint B S hS X.1 x X.2) (inverseImageRingedSite B S hS f).O w
+    (etaleSitePoint B S hS X.obj x X.property) (inverseImageRingedSite B S hS f).O w
   refine (Stacks.restrictScalarsStalkRingHom_ringStalkGerm _ _ U ξ a).trans ?_
-  exact (ConcreteCategory.congr_hom ((etaleSitePoint B S hS X.1 x X.2).toPresheafFiber_naturality
+  exact (ConcreteCategory.congr_hom
+      ((etaleSitePoint B S hS X.obj x X.property).toPresheafFiber_naturality
     (smallEtaleRingedToposHom B S hS f).fSharpInverseImage.hom U ξ) a).symm
 
 /-- **The map of stalks of `f⁻¹𝒪_Y ⟶ 𝒪_X`, read through Stacks 04K2, is the map of geometric
 stalks of the structure map.** -/
-theorem inverseImageStalkRingHom_fiberRingIso (x : GeometricPoint B S hS X.1)
-    (z : ((etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2).sheafFiber
+theorem inverseImageStalkRingHom_fiberRingIso (x : GeometricPoint B S hS X.obj)
+    (z : ((etaleSitePoint B S hS Y.obj (geometricPointMap f.hom x) Y.property).sheafFiber
       (A := CommRingCat.{u})).obj (smallEtaleRingedTopos B S hS Y).O) :
     inverseImageStalkRingHom B S hS f x
         (((smallEtaleInverseImageFiberRingIso B S hS f x).hom.app
@@ -196,7 +202,7 @@ theorem chartLocalRingToEtaleLocalRing_algebraMap (a : A) :
         (op (yonedaIdentityNeighborhood (specFppfOver B S hS hA g) ū))
         ((Scheme.ΓSpecIso (CommRingCat.of A)).inv a : (Γ(chartScheme
           (yonedaIdentityNeighborhood (specFppfOver B S hS hA g) ū).chart, ⊤))) := by
-  show chartLocalRingToEtaleLocalRing B S hS (yoneda.obj (specFppfOver B S hS hA g))
+  change chartLocalRingToEtaleLocalRing B S hS (yoneda.obj (specFppfOver B S hS hA g))
       (isAlgebraicSpace_yoneda B S hS _) (yonedaIdentityNeighborhood (specFppfOver B S hS hA g) ū)
       ((StructureSheaf.toStalk A (identityChartPrime B S hS hA g ū)).hom a) = _
   rw [← germ_ΓSpecIso_inv]
@@ -305,8 +311,7 @@ end ChartPoint
 
 section ChartTorAmplitude
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.hasSheafCompose_forget₂_commRingCat
+attribute [-instance] Stacks.hasSheafCompose_forget₂_commRingCat
 -- `representedDerivedAssociatedModule`, the two geometric-stalk computations of
 -- `DualizingComplexGeometricStalk.lean` and `StacksDraft.TorAmplitude.HasTorAmplitudeCanonical`
 -- are stated at the standard model of the derived categories they involve.
@@ -371,7 +376,7 @@ theorem etaleLocalRingMap_comp_etaleLocalRingGerm (r : R) :
 
 /-- The stalk of `f⁻¹𝒪_𝒮` at the image in `X` of a geometric point `ū` of the chart. -/
 abbrev chartImageInverseImageStalkRing : CommRingCat.{u} :=
-  ((etaleSitePoint B S hS X.1 (geometricPointMap φ.hom ū) X.2).presheafFiber
+  ((etaleSitePoint B S hS X.obj (geometricPointMap φ.hom ū) X.property).presheafFiber
     (A := CommRingCat.{u})).obj (inverseImageRingedSite B S hS f).O.obj
 
 include hφf in
@@ -487,7 +492,7 @@ theorem chartStalkRingHom_comp_baseLocalizationStalkRingHom :
         (pointStalkRingEquiv B S hS X x w') :=
     RingHom.congr_fun (pointStalkRingEquiv_comp_smallEtaleStalkPullbackRingMap B S hS φ ū) w'
   have h₂ : pointStalkRingEquiv B S hS X x w' =
-      etaleLocalRingMap X.2 f.hom x
+      etaleLocalRingMap X.property f.hom x
         (pointStalkRingEquiv B S hS 𝒮 (geometricPointMap f.hom (geometricPointMap φ.hom ū)) z') :=
     (congrArg (fun z => pointStalkRingEquiv B S hS X x ((stalkStructureMap B S hS f x).hom z))
       ((pointStalkRingEquiv B S hS 𝒮
@@ -526,7 +531,7 @@ theorem flat_baseLocalizationStalkRingHom_iff
       (geometricPointMap f.hom (geometricPointMap φ.hom ū)) N).trans
       (Module.Flat.compHom_ringEquiv_iff _ _ N e₀))
 
-variable (hφ : IsEtale B S hS φ.hom) (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+variable (hφ : IsEtale B S hS φ.hom) (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
   (P : CochainComplex (ModuleCat.{u} A) ℤ)
   (eP : letI := etaleModulePullback_additive.{u, u} B S hS φ hφ
     letI := preservesFiniteLimits_etaleModulePullback B S hS φ hφ

@@ -90,7 +90,7 @@ theorem IntermediateField.adjoin_pow_finrank_eq_of_forall_pow_eq_one
     have hζ := hK _ <| hroots (Algebra.norm F z / z ^ d) <| by
       rw [div_pow, hN, div_self (pow_ne_zero _ (pow_ne_zero _ hz0))]
     rw [show z ^ d = Algebra.norm F z / (Algebra.norm F z / z ^ d) by field_simp]
-    exact div_mem (Algebra.norm F z).2 hζ
+    exact div_mem (Algebra.norm F z).property hζ
   have hle : K⟮z ^ d⟯ ≤ F := adjoin_simple_le_iff.mpr hmem
   refine eq_of_le_of_finrank_le hle (Nat.le_of_mul_le_mul_right ?_ hd)
   rw [Module.finrank_mul_finrank K F L, ← Module.finrank_mul_finrank K K⟮z ^ d⟯ L]
@@ -100,4 +100,4 @@ theorem IntermediateField.adjoin_pow_finrank_eq_of_forall_pow_eq_one
   rw [← finrank_top', ← htop, finrank_adjoin]
   have hp : aeval z (X ^ d - C (⟨z ^ d, mem_adjoin_simple_self K _⟩ : F')) = 0 := by simp
   exact (natDegree_le_of_dvd (minpoly.dvd F' z hp) (X_pow_sub_C_ne_zero hd _)).trans
-    natDegree_X_pow_sub_C.le
+    (natDegree_X_pow_sub_C _).le

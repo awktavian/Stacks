@@ -74,7 +74,9 @@ theorem preservesFiniteColimits_pushforwardModules_projectionRingedToposHom
   let := preservesEpimorphisms_projectionRingedToposHom_pushforward B S hS F p hp hF e
   RingedToposHom.preservesFiniteColimits_pushforwardModules _
 
-attribute [instance] preservesFiniteColimits_pushforwardModules_projectionRingedToposHom
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteColimits_pushforwardModules_projectionRingedToposHom
+
 
 /-- The restriction of sheaves of modules to the small étale site of `F` is exact. -/
 theorem exactFunctor_pushforwardModules_projectionRingedToposHom

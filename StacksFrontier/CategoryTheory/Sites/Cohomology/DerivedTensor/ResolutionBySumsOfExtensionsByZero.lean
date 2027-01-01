@@ -251,11 +251,6 @@ def IsSumOfExtensionByZeroStructureSheaves
           ((Stacks.SheafOfModules.Tensor.ringSheaf.{u, u, u} R).over (U i))) :
       SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf.{u, u, u} R)) ≅ M)
 
-/-- Sheaves of modules on a ringed site form an abelian category. -/
-noncomputable instance instAbelian :
-    Abelian (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf.{u, u, u} R)) :=
-  AlgebraicGeometry.SheafOfModules.instAbelianSheafOfModules _
-
 /-- Sequential colimits of sheaves of modules on a ringed site are exact. -/
 noncomputable instance instHasExactColimitsOfShapeNat :
     HasExactColimitsOfShape ℕ

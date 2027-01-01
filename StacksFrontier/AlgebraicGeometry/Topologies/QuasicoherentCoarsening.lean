@@ -259,7 +259,8 @@ theorem isQuasicoherentOnSite_of_coarser (h : J' ≤ J) {R : Sheaf J RingCat.{r}
     (hM : ((ofLE.{u, v, r, max u v r m} h R).obj M).IsQuasicoherentOnSite) :
     M.IsQuasicoherentOnSite := by
   have : ∀ X : C, HasWeakSheafify (J.over X) AddCommGrpCat.{max u v r m} := fun X ↦
-    (GrothendieckTopology.hasSheafify_addCommGrpCat.{max u v r m, v, max u v} (J.over X)).1
+    (GrothendieckTopology.hasSheafify_addCommGrpCat.{max u v r m, v, max u v}
+        (J.over X)).isRightAdjoint
   have : ∀ X : C, (J.over X).WEqualsLocallyBijective AddCommGrpCat.{max u v r m} := fun X ↦
     AlgebraicGeometry.SheafOfModules.wEqualsLocallyBijective_addCommGrpCat.{max u v r m,
       max u v, v} (J.over X)

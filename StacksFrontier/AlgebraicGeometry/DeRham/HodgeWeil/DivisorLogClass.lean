@@ -276,7 +276,7 @@ theorem abelianCohomology_logarithmicDifferential_negativeTwist_eq_zero :
       (show TopCat.Sheaf AddCommGrpCat.{u} X.carrier from
         (_root_.SheafOfModules.toSheaf _).obj (logPolesFormsBase f I 1)).presheaf :=
     ⟨Stacks.Cohomology.CechOne.push Ui Φ.hom 1 z.val,
-      Stacks.Cohomology.CechOne.cechD_push Ui _ 1 z.val z.2⟩
+      Stacks.Cohomology.CechOne.cechD_push Ui _ 1 z.val z.property⟩
   let t : CechCochains.Cochain Ui
       (show TopCat.Sheaf AddCommGrpCat.{u} X.carrier from
         (_root_.SheafOfModules.toSheaf _).obj (logPolesFormsBase f I 1)).presheaf 0 :=
@@ -308,8 +308,7 @@ open AlgebraicGeometry.SheafOfModules
 open Stacks.Cohomology.DerivedGlobalCupProduct (cohomologyModule cohomologyMap)
 open Stacks.Cohomology.GlobalKunneth (baseSections)
 
-attribute [local implicit_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
-  Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local implicit_reducible] Stacks.SheafOfModules.Tensor.ringSheaf
 attribute [local instance 2000] HomotopyCategory.Plus.instHasPointwiseRightDerivedFunctorQuasiIso
 attribute [local instance] AlgebraicGeometry.SheafOfModules.abelianModules
   AlgebraicGeometry.SheafOfModules.hasSheafifyOpens
@@ -354,7 +353,7 @@ theorem cohomologyMap_single_hodgeComponentAbelianIso_eq_zero (p i : ℕ)
   have hsq : (hodgeSingleUnderlyingIso B D p).hom ≫ T.mapCochainComplexPlus.map a =
       (Stacks.DerivedIndexing.singlePlusFunctor (AbelianSheaf Y.carrier) 0).map (T.map ψ) ≫ m := by
     refine ObjectProperty.hom_ext _ (HomologicalComplex.from_single_hom_ext ?_)
-    show (hodgeSingleUnderlyingIso B D p).hom.hom.f 0 ≫
+    change (hodgeSingleUnderlyingIso B D p).hom.hom.f 0 ≫
         T.map (((HomologicalComplex.extendSingleIso ComplexShape.embeddingUpNat
           ((deRhamComplex B D).X p) 0 0 rfl).hom ≫
             (HomologicalComplex.single _ (ComplexShape.up ℤ) 0).map ψ).f 0) =
@@ -410,7 +409,7 @@ theorem cohomologyMap_single_hodgeComponentAbelianIso_eq_zero (p i : ℕ)
       ((deRhamComplex B D).X p) 0 0 rfl).hom
     ((HomologicalComplex.single _ (ComplexShape.up ℤ) 0).map ψ) i _).trans ?_
   simp only at hN
-  show (cohomologyMap (S := baseRingedSpace A) a.hom i).hom _ = 0
+  change (cohomologyMap (S := baseRingedSpace A) a.hom i).hom _ = 0
   refine hN.symm.trans ?_
   simp only at h2
   refine (congrArg (Stacks.Cech.Hypercohomology.realizationUnbounded (baseRingedSpace A) N₂
@@ -425,8 +424,7 @@ section Divisor
 
 open Stacks.Cohomology.LerayLowDegree (abelianCohomology)
 
-attribute [local implicit_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
-  Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local implicit_reducible] Stacks.SheafOfModules.Tensor.ringSheaf
 
 variable {X S : Scheme.{u}} (f : X ⟶ S) (I : X.IdealSheafData)
   (hI : Stacks.Divisors.IsEffectiveCartierDivisor I)

@@ -154,7 +154,7 @@ theorem exists_isPerfectRelativeTo_noetherianModel {X S : Scheme.{u}} [IsAffine 
   let ψ : Scheme.Hom.ringedArrow R.structureMapLimit ≅ Scheme.Hom.ringedArrow f :=
     Arrow.isoMk (Scheme.forgetToRingedSpace.mapIso eX) (Scheme.forgetToRingedSpace.mapIso eS)
       (by
-        show Scheme.forgetToRingedSpace.map eX.hom ≫ Scheme.forgetToRingedSpace.map f =
+        change Scheme.forgetToRingedSpace.map eX.hom ≫ Scheme.forgetToRingedSpace.map f =
           Scheme.forgetToRingedSpace.map R.structureMapLimit ≫
             Scheme.forgetToRingedSpace.map eS.hom
         rw [← Functor.map_comp, ← Functor.map_comp, hw])
@@ -162,7 +162,7 @@ theorem exists_isPerfectRelativeTo_noetherianModel {X S : Scheme.{u}} [IsAffine 
   have : CompactSpace R.limitScheme := (Scheme.homeoOfIso eX.symm).compactSpace
   have hElim := (Scheme.Hom.isPerfectRelativeTo_arrowIso_iff R.structureMapLimit f ψ E).2 hE
   obtain ⟨i, Ei, hEi, ⟨eE⟩⟩ := R.perfectEssentiallySurjectiveCanonical _ hElim
-  have : IsNoetherian (R.descent.system.obj (op i.1)) := hN i.1
+  have : IsNoetherian (R.descent.system.obj (op i.val)) := hN i.val
   have : Flat (R.structureMapAt i) := MorphismProperty.IsStableUnderBaseChange.of_isPullback
     (IsPullback.of_hasPullback R.X₀.hom (R.baseMap i)) inferInstance
   have : IsProper (R.structureMapAt i) := MorphismProperty.IsStableUnderBaseChange.of_isPullback
@@ -171,15 +171,15 @@ theorem exists_isPerfectRelativeTo_noetherianModel {X S : Scheme.{u}} [IsAffine 
     MorphismProperty.IsStableUnderBaseChange.of_isPullback
       (IsPullback.of_hasPullback R.X₀.hom (R.baseMap i)) inferInstance
   have hsq : IsPullback (eX.inv ≫ R.projection i) f (R.structureMapAt i)
-      (eS.inv ≫ R.descent.limitCone.π.app (op i.1)) := by
+      (eS.inv ≫ R.descent.limitCone.π.app (op i.val)) := by
     refine (IsPullback.of_hasPullback (R.structureMapAt i)
-      (R.descent.limitCone.π.app (op i.1))).of_iso (R.limitIsoPullback i ≪≫ eX) (Iso.refl _) eS
+      (R.descent.limitCone.π.app (op i.val))).of_iso (R.limitIsoPullback i ≪≫ eX) (Iso.refl _) eS
       (Iso.refl _) ?_ ?_ (by simp) (by simp)
     · simp [R.limitIsoPullback_hom_projection i]
     · rw [Iso.trans_hom, Category.assoc, hw, ← Category.assoc,
         R.limitIsoPullback_hom_structureMapLimit i]
   refine ⟨_, _, inferInstance, R.structureMapAt i, inferInstance, inferInstance, inferInstance,
-    eS.inv ≫ R.descent.limitCone.π.app (op i.1), eX.inv ≫ R.projection i, hsq, Ei, hEi, ⟨?_⟩⟩
+    eS.inv ≫ R.descent.limitCone.π.app (op i.val), eX.inv ≫ R.projection i, hsq, Ei, hEi, ⟨?_⟩⟩
   exact ((Stacks.DerivedPullback.schemeFactorIso eX.inv (R.projection i) _ rfl).app Ei).symm ≪≫
     (derivedPullback eX.inv.toLRSHom.toShHom).mapIso eE ≪≫
     (Stacks.DerivedPullback.schemeFactorIso eX.inv eX.hom (𝟙 _) eX.inv_hom_id).app E ≪≫

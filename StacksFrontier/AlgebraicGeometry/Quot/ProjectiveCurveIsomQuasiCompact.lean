@@ -56,8 +56,6 @@ concludes.
 
 open CategoryTheory CategoryTheory.Limits
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 universe u
 
 namespace AlgebraicGeometry.ProjectiveCurveIsomQuasiCompact
@@ -203,25 +201,25 @@ theorem mem_hilbertModelSubfunctor_graph
     (hproper : Space.IsProper B integerBase B.contains_integerBase (yoneda.map q₁))
     {K : Type u} [Field K] {T : BigFppfOver B integerBase B.contains_integerBase}
     (eT : (𝒯).obj T ≅ Spec (.of K)) (v : (isomSub q₁ q₂).toFunctor.obj (Opposite.op T))
-    (hdim : topologicalKrullDim ((𝒯).obj (pullback (graphBase (homSections q₁ q₂ T v.1)) q₁)) ≤ 1)
+    (hdim : topologicalKrullDim ((𝒯).obj (pullback (graphBase (homSections q₁ q₂ T v.val)) q₁)) ≤ 1)
     (pt : Spec (.of K)) :
     ((isomSub q₁ q₂).ι ≫ Space.graphHilbertModelMap q₁ q₂ N (graphEmbedding q₁ q₂ (siteEmbedding i))
         (graphEmbedding_comp (siteEmbedding_comp i hi)) (isClosedImmersion_graphEmbedding hi'c)
         hsep hfp hflat hproper).app _ v ∈
       (hilbertModelSubfunctor N U (graphPolynomial e
         (fibreEulerCharacteristic ((𝒯).map q₁) A
-          ((eT.inv ≫ (𝒯).map (graphBase (homSections q₁ q₂ T v.1))).base pt))
+          ((eT.inv ≫ (𝒯).map (graphBase (homSections q₁ q₂ T v.val))).base pt))
         (fibreEulerCharacteristic ((𝒯).map q₂) B'
-          ((eT.inv ≫ (𝒯).map (graphBase (homSections q₁ q₂ T v.1))).base pt))
+          ((eT.inv ≫ (𝒯).map (graphBase (homSections q₁ q₂ T v.val))).base pt))
         (fibreEulerCharacteristic ((𝒯).map q₁) (unitModule _)
-          ((eT.inv ≫ (𝒯).map (graphBase (homSections q₁ q₂ T v.1))).base pt)))).obj _ := by
+          ((eT.inv ≫ (𝒯).map (graphBase (homSections q₁ q₂ T v.val))).base pt)))).obj _ := by
   classical
-  set rv := homSections q₁ q₂ T v.1 with hrv
+  set rv := homSections q₁ q₂ T v.val with hrv
   set x := (eT.inv ≫ (𝒯).map (graphBase rv)).base pt with hx
   set P := graphPolynomial e (fibreEulerCharacteristic ((𝒯).map q₁) A x)
     (fibreEulerCharacteristic ((𝒯).map q₂) B' x)
     (fibreEulerCharacteristic ((𝒯).map q₁) (unitModule _) x) with hP
-  have hv : rv.IsRelativeIso := v.2
+  have hv : rv.IsRelativeIso := v.property
   have hi' := siteEmbedding_comp i hi
   have hj : IsClosedImmersion ((𝒯).map (graphClosedMap rv hi')) :=
     isClosedImmersion_graphClosedMap rv hi' hi'c hsep
@@ -230,13 +228,14 @@ theorem mem_hilbertModelSubfunctor_graph
     (isClosedImmersion_graphEmbedding hi'c) hsep hfp hflat hproper).app _ v with hs
   have h1 : (Space.HilbertPresheafModel.canonical _).familyEquiv T
       ((Space.morToHilbertModel (yoneda.map q₁) (yoneda.map q₂) _ _ _
-        (Space.HilbertPresheafModel.canonical _) hsep hfp hflat hproper).app (Opposite.op T) v.1) =
-      (Space.graphTransformation _ _ _ hsep hfp hflat hproper).app (Opposite.op T) ⟨v.1⟩ :=
+        (Space.HilbertPresheafModel.canonical _) hsep hfp hflat hproper).app
+            (Opposite.op T) v.val) =
+      (Space.graphTransformation _ _ _ hsep hfp hflat hproper).app (Opposite.op T) ⟨v.val⟩ :=
     types_congr_hom ((Space.HilbertPresheafModel.canonical _).iso.inv_hom_id_app (Opposite.op T)) _
   have hfam : (projectiveSpaceHilbertModel N U).familyEquiv T s =
       Space.hilbertFamilyOverImageOfClosed (graphEmbedding_comp hi')
         (isClosedImmersion_graphEmbedding hi'c) T
-        ((Space.graphTransformation _ _ _ hsep hfp hflat hproper).app (Opposite.op T) ⟨v.1⟩) :=
+        ((Space.graphTransformation _ _ _ hsep hfp hflat hproper).app (Opposite.op T) ⟨v.val⟩) :=
     (Space.familyEquiv_hilbertModelMapOfClosed _ _ _ _ T _).trans (congrArg _ h1)
   have hZ : ((projectiveSpaceHilbertModel N U).familyEquiv T s).family.Z =
       Subfunctor.range (yoneda.map (graphClosedMap rv hi') ≫
@@ -248,7 +247,7 @@ theorem mem_hilbertModelSubfunctor_graph
       (congrArg Subfunctor.range (graphClosedMap_spaceIso rv hi').symm)
   obtain ⟨eQ⟩ := ProjectiveHilbertModelReading.nonempty_quotient_modelQuotient_iso U s
     (graphClosedMap rv hi') hZ
-  have hQfp := (modelQuotient N U s).2.1
+  have hQfp := (modelQuotient N U s).property.1
   have hpush : ((Scheme.Modules.pushforward ((𝒯).map (graphClosedMap rv hi'))).obj
       (unitModule ((𝒯).obj (pullback (graphBase rv) q₁)))).IsFinitePresentation :=
     Stacks.SheafOfModules.Intrinsic.isFinitePresentation_of_iso eQ hQfp
@@ -298,7 +297,7 @@ theorem mem_hilbertModelSubfunctor_graph
       (eulerSum_eq_fibreEulerCharacteristic_of_isInvertibleModule _ hfp₂ B' K _ _ _
         (isPullback_comp_iso hsq₂ eT) pt)
   have key : Set.range ((𝒯).map (𝟙 T)) ⊆
-      fibreHilbertLocus P (quotient (modelQuotient N U s).1) := by
+      fibreHilbertLocus P (quotient (modelQuotient N U s).val) := by
     rintro _ ⟨t, rfl⟩ d
     have hH := @fibreHilbert_pushforward_unitModule_eq_eulerSum N ((𝒯).obj T) K _ eT _
         ((𝒯).map (graphClosedMap rv hi')) hj hpush hinv ((𝒯).map (𝟙 T) t) d
@@ -347,7 +346,7 @@ theorem isQuasiCompact_isomSubfunctor (q₁ : Z₁ ⟶ U) (q₂ : Z₂ ⟶ U)
     ProjectivePairProductEmbedding.exists_isClosedImmersion_twist ((𝒯).map q₁) ((𝒯).map q₂)
       hq₁ hq₂
   have hi'c : IsClosedImmersion ((𝒯).map (siteEmbedding i)) := by
-    show IsClosedImmersion ((PreservesPullback.iso (𝒯) q₁ q₂).hom ≫ i)
+    change IsClosedImmersion ((PreservesPullback.iso (𝒯) q₁ q₂).hom ≫ i)
     infer_instance
   have hsep : Space.IsSeparated B integerBase B.contains_integerBase (yoneda.map q₂) :=
     (Space.isSeparated_yoneda_map_iff B integerBase B.contains_integerBase q₂).2 inferInstance
@@ -371,7 +370,7 @@ theorem isQuasiCompact_isomSubfunctor (q₁ : Z₁ ⟶ U) (q₂ : Z₂ ⟶ U)
     hfin.toFinset fun p => ?_
   have hsub : Subsingleton ((𝒯).obj (Over.mk (⟨p.toBase⟩ : B.obj p.contained ⟶
       B.obj B.contains_integerBase))) := by
-    show Subsingleton (Spec (.of p.carrier))
+    change Subsingleton (Spec (.of p.carrier))
     infer_instance
   exact ⟨_, hfin.mem_toFinset.2 ⟨_, rfl⟩, mem_hilbertModelSubfunctor_graph i hi hi'c A B' e eL
     hfp₁ hfp₂ hsep hfp hflat hproper (Iso.refl _) p.value (hdim _ hsub)

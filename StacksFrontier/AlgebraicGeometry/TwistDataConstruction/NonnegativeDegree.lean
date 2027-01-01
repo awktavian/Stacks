@@ -115,10 +115,8 @@ namespace Stacks.AlgebraicGeometry.TwistDataConstruction
 
 universe u u' w w' v
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 attribute [local implicit_reducible]
   Stacks.SheafOfModules.TensorSheafification.structureSheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 /-- A power of a homogeneous element of degree one is homogeneous of the degree of the
 exponent. -/
@@ -137,7 +135,7 @@ is the fraction `f ^ N / 1`: the numerator is `f ^ N` and the denominator `f ^ 0
 public theorem trivializingFun_natCast (N : ℕ) {W : Opens (ProjectiveSpectrum.top 𝒜)}
     (hW : W ≤ ProjectiveSpectrum.basicOpen 𝒜 f) (x : W) :
     trivializingFun 𝒜 (N : ℤ) hW x =
-      LocalizedModule.mk (f ^ N) (1 : x.1.asHomogeneousIdeal.toIdeal.primeCompl) :=
+      LocalizedModule.mk (f ^ N) (1 : x.val.asHomogeneousIdeal.toIdeal.primeCompl) :=
   LocalizedModule.mk_eq.mpr ⟨1, by simp⟩
 
 variable {α : ∀ n : ℤ, twistingSheaf 𝒜 n ⟶ twistingSheaf 𝒜 n}
@@ -183,22 +181,22 @@ public theorem app_eq_self (N : ℕ)
     (t : (twistingSheaf 𝒜 (N : ℤ)).val.obj (op V)) :
     (α (N : ℤ)).val.app (op V) t = t := by
   refine Subtype.ext (funext fun x => ?_)
-  obtain ⟨g, hg, hnv, hfixg⟩ := hpt x.1
-  have hmem : x.1 ∈ V ⊓ ProjectiveSpectrum.basicOpen 𝒜 g := ⟨x.2, hnv⟩
+  obtain ⟨g, hg, hnv, hfixg⟩ := hpt x.val
+  have hmem : x.val ∈ V ⊓ ProjectiveSpectrum.basicOpen 𝒜 g := ⟨x.property, hnv⟩
   have hle : V ⊓ ProjectiveSpectrum.basicOpen 𝒜 g ≤ V := inf_le_left
   have hlocal := app_eq_self_of_le_basicOpen (α := α) (by simp) hg (pow_mem_one 𝒜 hg N) hfixg
     (inf_le_right : V ⊓ ProjectiveSpectrum.basicOpen 𝒜 g ≤ ProjectiveSpectrum.basicOpen 𝒜 g)
     ((twistingSheaf 𝒜 (N : ℤ)).val.map (homOfLE hle).op t)
-  calc ((α (N : ℤ)).val.app (op V) t).1 x
+  calc ((α (N : ℤ)).val.app (op V) t).val x
       = ((twistingSheaf 𝒜 (N : ℤ)).val.map (homOfLE hle).op
-          ((α (N : ℤ)).val.app (op V) t)).1 ⟨x.1, hmem⟩ := rfl
+          ((α (N : ℤ)).val.app (op V) t)).val ⟨x.val, hmem⟩ := rfl
     _ = ((α (N : ℤ)).val.app (op (V ⊓ ProjectiveSpectrum.basicOpen 𝒜 g))
-          ((twistingSheaf 𝒜 (N : ℤ)).val.map (homOfLE hle).op t)).1 ⟨x.1, hmem⟩ :=
+          ((twistingSheaf 𝒜 (N : ℤ)).val.map (homOfLE hle).op t)).val ⟨x.val, hmem⟩ :=
           TwistRigidity.twist_val_congr 𝒜
             (PresheafOfModules.naturality_apply (α (N : ℤ)).val (homOfLE hle).op t).symm _
-    _ = ((twistingSheaf 𝒜 (N : ℤ)).val.map (homOfLE hle).op t).1 ⟨x.1, hmem⟩ :=
+    _ = ((twistingSheaf 𝒜 (N : ℤ)).val.map (homOfLE hle).op t).val ⟨x.val, hmem⟩ :=
           TwistRigidity.twist_val_congr 𝒜 hlocal _
-    _ = t.1 x := rfl
+    _ = t.val x := rfl
 
 /-- **Rigidity in a nonnegative degree, with no multiplicativity hypothesis.** A family of
 endomorphisms of the graded twists on `Proj 𝒜` is the identity in degree `N` as soon as, at every
@@ -234,10 +232,10 @@ public theorem eq_id_of_generates (N : ℕ) {ψ : ℬ →+*ᵍ 𝒜}
   refine eq_id N fun x => ?_
   obtain ⟨a, ha⟩ := hdeg x
   obtain ⟨d, c, hnvd, heq⟩ := hgen 1 a x
-  have hmemg : (a : R) * ψ (d : R') ∈ 𝒜 1 := heq ▸ ψ.map_mem c.2
+  have hmemg : (a : R) * ψ (d : R') ∈ 𝒜 1 := heq ▸ ψ.map_mem c.property
   exact ⟨(a : R) * ψ (d : R'), hmemg,
     Submonoid.mul_mem (Ideal.primeCompl x.asHomogeneousIdeal.toIdeal) ha hnvd,
-    RelativeTwistRigidity.fixes_of_eq_res hfix N ⟨(c : R') ^ N, pow_mem_one ℬ c.2 N⟩
+    RelativeTwistRigidity.fixes_of_eq_res hfix N ⟨(c : R') ^ N, pow_mem_one ℬ c.property N⟩
       ⟨((a : R) * ψ (d : R')) ^ N, pow_mem_one 𝒜 hmemg N⟩
       ((congrArg (· ^ N) heq).trans (map_pow ψ (c : R') N).symm)⟩
 
@@ -300,8 +298,8 @@ public theorem eq_id_res_legEndo (W U : S.Opens) (h : W ≤ U) (hW : IsAffineOpe
       ∃ a : (A.grading W) 1, (a : A.sectionRing W) ∉ x.asHomogeneousIdeal)
     (hfix : ∀ (k : ℕ) (c : (A.grading U) k),
       (legEndo p₁ p₂ p₃ hp (e₂ (k : ℤ)) (e₁ (k : ℤ)) (e₃ (k : ℤ))).val.app (op ⊤)
-          (degreeSection (A.grading W) k ⟨A.res h c, (A.res h).map_mem c.2⟩) =
-        degreeSection (A.grading W) k ⟨A.res h c, (A.res h).map_mem c.2⟩) :
+          (degreeSection (A.grading W) k ⟨A.res h c, (A.res h).map_mem c.property⟩) =
+        degreeSection (A.grading W) k ⟨A.res h c, (A.res h).map_mem c.property⟩) :
     legEndo p₁ p₂ p₃ hp (e₂ (N : ℤ)) (e₁ (N : ℤ)) (e₃ (N : ℤ)) =
       𝟙 (twistingSheaf (A.grading W) (N : ℤ)) :=
   eq_id_res A W U h hW hU N
@@ -411,7 +409,7 @@ public theorem isQuasicoherent_of_chartIso (M : (relativeProj A).scheme.Modules)
       Scheme.Modules.restrict M ((relativeProj A).chart U hU) ≅ twistingSheaf (A.grading U) n) :
     M.IsQuasicoherent := by
   refine Stacks.Modules.isQuasicoherent_of_restrict M
-    (fun U : S.affineOpens => (relativeProj A).toBase ⁻¹ᵁ (U.1 : S.Opens))
+    (fun U : S.affineOpens => (relativeProj A).toBase ⁻¹ᵁ (U.val : S.Opens))
     (RelativeProjTwistGlue.iSup_toBase_preimage_eq_top (relativeProj A)) ?_
   rintro ⟨U, hU⟩
   have : IsOpenImmersion ((relativeProj A).chart U hU) :=

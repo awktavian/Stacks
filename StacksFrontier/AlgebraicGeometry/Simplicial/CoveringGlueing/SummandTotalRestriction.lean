@@ -25,6 +25,9 @@ restricting it to the slice over that summand, by an isomorphism which fixes sec
   The inverse of `summandTotalRestrictionIso` fixes sections.
 -/
 
+attribute [local instance]
+  CategoryTheory.SimplicialSemiRepresentable.totalForget_isContinuous_totalRingedTopos
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry
@@ -97,20 +100,26 @@ variable {C : Type u} [SmallCategory C] [HasPullbacks C] (P : Pretopology C) {X 
 attribute [local instance] pretopologyRingedSite_over_hasPullbacks
 
 /-- `j_total` is continuous, for the topologies of the total and the augmentation ringed topoi. -/
-instance totalForget_isContinuous_augmentationRingedTopos :
+theorem totalForget_isContinuous_augmentationRingedTopos :
     (totalForget K).IsContinuous
       ((situation (P.toGrothendieck.over X) K).totalRingedTopos
         (structureSheafAugmentation P K OC).O).J
       (structureSheafAugmentation P K OC).augmentationRingedTopos.J :=
   totalForget_isContinuous _ K
 
+attribute [local instance]
+  CategoryTheory.SimplicialSemiRepresentable.totalForget_isContinuous_augmentationRingedTopos
+
 /-- The component inclusion is continuous, for the topology of the total ringed topos. -/
-instance componentFunctor_isContinuous_totalRingedTopos (n : SimplexCategory) :
+theorem componentFunctor_isContinuous_totalRingedTopos (n : SimplexCategory) :
     ((situation (P.toGrothendieck.over X) K).componentFunctor n).IsContinuous
       ((situation (P.toGrothendieck.over X) K).componentTopology n)
       ((situation (P.toGrothendieck.over X) K).totalRingedTopos
         (structureSheafAugmentation P K OC).O).J :=
   SimplicialSiteSituation.componentFunctor_isContinuous _ n
+
+attribute [local instance]
+  CategoryTheory.SimplicialSemiRepresentable.componentFunctor_isContinuous_totalRingedTopos
 
 /-- The composite of the summand inclusion, the component inclusion and `j_total` is the
 forgetful functor of the slice. -/

@@ -43,8 +43,6 @@ are schemes.
 
 open CategoryTheory CategoryTheory.Limits
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 universe u
 
 namespace AlgebraicGeometry.Space
@@ -93,10 +91,10 @@ every scheme `W` of the site with affine underlying scheme and every `ξ : h_W �
 subfunctor `Quot^{P, L_W}_{F_W/X_W/W}` of the base change of `F/X/B` to `W` is represented by a
 scheme proper over `W`. -/
 theorem isProperAlgebraicSpaceOver_hilbertPolynomialQuot_of_isRepresentedProper
-    (L : Modules.{u, u} B S hS D.X.1 D.X.2)
-    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.1)
+    (L : Modules.{u, u} B S hS D.X.obj D.X.property)
+    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS D.X.1 D.X.2).O)).property L]
+        (smallEtaleRingedSite B S hS D.X.obj D.X.property).O)).property L]
     (P : ℤ → ℤ)
     (h : ∀ (W : BigFppfOver B S hS) (ξ : yoneda.obj W ⟶ D.Y.obj),
       IsAffine ((BigFppfOver.toScheme B S hS).obj W) →
@@ -117,10 +115,10 @@ end QuotSituation
 namespace QuotPushforwardSituation
 
 variable (D : QuotPushforwardSituation B S hS) (hπ : IsClosedImmersion B S hS D.π.hom)
-  (M : Modules.{u, u} B S hS D.Y.1 D.Y.2)
-  [hM : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.Y.1)
+  (M : Modules.{u, u} B S hS D.Y.obj D.Y.property)
+  [hM : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.Y.obj)
     ((Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS D.Y.1 D.Y.2).O)).property M]
+      (smallEtaleRingedSite B S hS D.Y.obj D.Y.property).O)).property M]
   (P : ℤ → ℤ)
 
 include hπ in
@@ -138,9 +136,9 @@ theorem isRepresentedProper_hilbertPolynomialQuot_of_directImage
   let i := D.directImageHilbertPolynomialQuotIso hπ M P
   refine ⟨Z, e ≪≫ i.symm, q, Eq.trans ?_ he, hq⟩
   ext T z
-  show ULift.up (yonedaEquiv (i.hom.app T (i.inv.app T (e.hom.app T z))).1.toBase.hom) =
-    ULift.up (yonedaEquiv (e.hom.app T z).1.toBase.hom)
-  exact congrArg (fun y => ULift.up.{u + 1} (yonedaEquiv y.1.toBase.hom))
+  change ULift.up (yonedaEquiv (i.hom.app T (i.inv.app T (e.hom.app T z))).val.toBase.hom) =
+    ULift.up (yonedaEquiv (e.hom.app T z).val.toBase.hom)
+  exact congrArg (fun y => ULift.up.{u + 1} (yonedaEquiv y.val.toBase.hom))
     (types_congr_hom (i.inv_hom_id_app T) (e.hom.app T z))
 
 end QuotPushforwardSituation

@@ -74,8 +74,6 @@ open Stacks.AlgebraicGeometry.Tag07ZGTwist
 
 namespace Stacks.AlgebraicGeometry.ProjThetaCompare
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 universe u
 
@@ -104,50 +102,53 @@ public theorem pushforwardCongr_map_comp {X Y Z : Scheme.{u}} {f g : X ⟶ Y} (h
 section Instance
 
 variable {S : Scheme.{u}} (A : SheafGradedAlgebra S) (n : ℤ) (T U : S.affineOpens)
-  (h : (T.1 : S.Opens) ≤ (U.1 : S.Opens))
+  (h : (T.val : S.Opens) ≤ (U.val : S.Opens))
 
 /-- **The chart factorization of a nested pair of affine opens of the base, with the transition
 morphism written as `AlgebraicGeometry.Proj.map` of the restriction map.** -/
 public theorem projMap_res_comp_chart :
-    AlgebraicGeometry.Proj.map (A.res h) (irrelevant_le_map_res A T.1 U.1 h T.2 U.2)
-        ≫ (relativeProj A).chart (U.1 : S.Opens) U.2
-      = (relativeProj A).chart (T.1 : S.Opens) T.2 :=
-  (congrArg (· ≫ (relativeProj A).chart (U.1 : S.Opens) U.2)
-      (projMap_res_eq_projInclusionMap A T.1 U.1 h T.2 U.2)).trans
-    ((relativeProj A).chart_transition (T.1 : S.Opens) (U.1 : S.Opens) h T.2 U.2)
+    AlgebraicGeometry.Proj.map (A.res h) (irrelevant_le_map_res A T.val U.val h T.property
+        U.property)
+        ≫ (relativeProj A).chart (U.val : S.Opens) U.property
+      = (relativeProj A).chart (T.val : S.Opens) T.property :=
+  (congrArg (· ≫ (relativeProj A).chart (U.val : S.Opens) U.property)
+      (projMap_res_eq_projInclusionMap A T.val U.val h T.property U.property)).trans
+    ((relativeProj A).chart_transition (T.val : S.Opens) (U.val : S.Opens) h T.property U.property)
 
 /-- **Tag 01NO's pushed-forward twist comparison is the direct image of
 `Stacks.ProjTwistComparison.pushforwardTwistMap`**, followed by the congruence isomorphism for the
 chart factorization. -/
 public theorem pushNested_eq_pushforwardTwistMap :
-    ChartTransRelativeProj.pushNested A (T.1 : S.Opens) (U.1 : S.Opens) h T.2 U.2 n
-      = (Scheme.Modules.pushforward ((relativeProj A).chart (U.1 : S.Opens) U.2)).map
+    ChartTransRelativeProj.pushNested A (T.val : S.Opens) (U.val : S.Opens) h T.property
+      U.property n
+      = (Scheme.Modules.pushforward ((relativeProj A).chart (U.val : S.Opens) U.property)).map
             (Stacks.ProjTwistComparison.pushforwardTwistMap (A.res h)
-              (irrelevant_le_map_res A T.1 U.1 h T.2 U.2) n)
+              (irrelevant_le_map_res A T.val U.val h T.property U.property) n)
         ≫ (Scheme.Modules.pushforwardCongr (projMap_res_comp_chart A T U h)).hom.app
-            (twistingSheaf (A.grading (T.1 : S.Opens)) n) := by
-  refine Eq.trans (ChartTransRelativeProj.pushNested_eq A (T.1 : S.Opens) (U.1 : S.Opens) h
-    T.2 U.2 n) ?_
+            (twistingSheaf (A.grading (T.val : S.Opens)) n) := by
+  refine Eq.trans (ChartTransRelativeProj.pushNested_eq A (T.val : S.Opens) (U.val : S.Opens) h
+    T.property U.property n) ?_
   refine Eq.trans (eq_whisker (congrArg
-    (fun z => (Scheme.Modules.pushforward ((relativeProj A).chart (U.1 : S.Opens) U.2)).map z)
-    (transpose_projInclusionTwistIso_eq A T.1 U.1 h T.2 U.2 n)) _) ?_
+    (fun z =>
+        (Scheme.Modules.pushforward ((relativeProj A).chart (U.val : S.Opens) U.property)).map z)
+    (transpose_projInclusionTwistIso_eq A T.val U.val h T.property U.property n)) _) ?_
   refine Eq.trans (eq_whisker (CategoryTheory.Functor.map_comp _ _ _) _) ?_
   refine Eq.trans (Category.assoc _ _ _) ?_
   exact whisker_eq _ (pushforwardCongr_map_comp
-    (projMap_res_eq_projInclusionMap A T.1 U.1 h T.2 U.2)
-    ((relativeProj A).chart (U.1 : S.Opens) U.2)
-    ((relativeProj A).chart_transition (T.1 : S.Opens) (U.1 : S.Opens) h T.2 U.2)
-    (projMap_res_comp_chart A T U h) (twistingSheaf (A.grading (T.1 : S.Opens)) n))
+    (projMap_res_eq_projInclusionMap A T.val U.val h T.property U.property)
+    ((relativeProj A).chart (U.val : S.Opens) U.property)
+    ((relativeProj A).chart_transition (T.val : S.Opens) (U.val : S.Opens) h T.property U.property)
+    (projMap_res_comp_chart A T U h) (twistingSheaf (A.grading (T.val : S.Opens)) n))
 
 /-- **Tag 01NR's two-chart compatibility of the chart identifications, with
 `Stacks.ProjTwistComparison.pushforwardTwistMap` as the comparison of the chart twists.** -/
 public theorem chartTheta_comp_pushforwardTwistMap :
     chartTheta A n U
-        ≫ (Scheme.Modules.pushforward ((relativeProj A).chart (U.1 : S.Opens) U.2)).map
+        ≫ (Scheme.Modules.pushforward ((relativeProj A).chart (U.val : S.Opens) U.property)).map
             (Stacks.ProjTwistComparison.pushforwardTwistMap (A.res h)
-              (irrelevant_le_map_res A T.1 U.1 h T.2 U.2) n)
+              (irrelevant_le_map_res A T.val U.val h T.property U.property) n)
         ≫ (Scheme.Modules.pushforwardCongr (projMap_res_comp_chart A T U h)).hom.app
-            (twistingSheaf (A.grading (T.1 : S.Opens)) n)
+            (twistingSheaf (A.grading (T.val : S.Opens)) n)
       = chartTheta A n T :=
   Eq.trans (whisker_eq _ (pushNested_eq_pushforwardTwistMap A n T U h).symm)
     (chartTheta_comp_pushNested A n T U h)
@@ -158,9 +159,9 @@ public theorem chartTheta_comp_pushforwardTwistMap :
 twist datum carries it in. `Stacks.AlgebraicGeometry.Tag07ZGTwist.chartTwistIso` is this followed
 by the identification of restriction with inverse image. -/
 public abbrev chartRestrictTwistIso :
-    (relativeTwist A n).restrict ((relativeProj A).chart (U.1 : S.Opens) U.2) ≅
-      twistingSheaf (A.grading (U.1 : S.Opens)) n :=
-  (GluedTwistAlgebra.twistDataOfGradedAlgebra A).chartData.chartIso (U.1 : S.Opens) U.2 n
+    (relativeTwist A n).restrict ((relativeProj A).chart (U.val : S.Opens) U.property) ≅
+      twistingSheaf (A.grading (U.val : S.Opens)) n :=
+  (GluedTwistAlgebra.twistDataOfGradedAlgebra A).chartData.chartIso (U.val : S.Opens) U.property n
 
 /-- **The chart-refinement law of the glueing of Tag 01NR's relative twists**, with the comparison
 of the chart twists written as `Stacks.ProjTwistComparison.twistMap`.
@@ -173,41 +174,46 @@ glueing of the relative twists is already available as
 Proved on the other side of the adjunction, where it is
 `Stacks.AlgebraicGeometry.ProjThetaCompare.chartTheta_comp_pushforwardTwistMap`. -/
 public theorem pullbackIsoOfRestrictIso_comp_twistMap_relativeTwist :
-    (Scheme.Modules.pullbackIsoOfRestrictIso ((relativeProj A).chart (U.1 : S.Opens) U.2)
+    (Scheme.Modules.pullbackIsoOfRestrictIso ((relativeProj A).chart (U.val : S.Opens) U.property)
           (chartRestrictTwistIso A n U)
-          (AlgebraicGeometry.Proj.map (A.res h) (irrelevant_le_map_res A T.1 U.1 h T.2 U.2))
+          (AlgebraicGeometry.Proj.map (A.res h)
+              (irrelevant_le_map_res A T.val U.val h T.property U.property))
           (projMap_res_comp_chart A T U h).symm).hom
         ≫ Stacks.ProjTwistComparison.twistMap (A.res h)
-            (irrelevant_le_map_res A T.1 U.1 h T.2 U.2) n
+            (irrelevant_le_map_res A T.val U.val h T.property U.property) n
       = (((Scheme.Modules.restrictFunctorIsoPullback
-            ((relativeProj A).chart (T.1 : S.Opens) T.2)).app (relativeTwist A n)).symm
+            ((relativeProj A).chart (T.val : S.Opens) T.property)).app (relativeTwist A n)).symm
           ≪≫ chartRestrictTwistIso A n T).hom := by
-  refine transpose_injective ((relativeProj A).chart (T.1 : S.Opens) T.2)
+  refine transpose_injective ((relativeProj A).chart (T.val : S.Opens) T.property)
     (relativeTwist A n) ?_
-  refine Eq.trans (congrArg (fun z => transpose ((relativeProj A).chart (T.1 : S.Opens) T.2)
+  refine Eq.trans (congrArg
+      (fun z => transpose ((relativeProj A).chart (T.val : S.Opens) T.property)
       (relativeTwist A n) z)
     ((eq_whisker (Scheme.Modules.pullbackIsoOfRestrictIso_hom
-        ((relativeProj A).chart (U.1 : S.Opens) U.2) (chartRestrictTwistIso A n U)
-        (AlgebraicGeometry.Proj.map (A.res h) (irrelevant_le_map_res A T.1 U.1 h T.2 U.2))
+        ((relativeProj A).chart (U.val : S.Opens) U.property) (chartRestrictTwistIso A n U)
+        (AlgebraicGeometry.Proj.map (A.res h)
+            (irrelevant_le_map_res A T.val U.val h T.property U.property))
         (projMap_res_comp_chart A T U h).symm) _).trans
       (((Category.assoc _ _ _).trans (whisker_eq _ (Category.assoc _ _ _))).trans
         (eq_whisker (Scheme.Modules.pullbackCongr_symm_hom_app
           (projMap_res_comp_chart A T U h) (relativeTwist A n)) _)))) ?_
   refine ((transpose_cocycle
-    (AlgebraicGeometry.Proj.map (A.res h) (irrelevant_le_map_res A T.1 U.1 h T.2 U.2))
-    ((relativeProj A).chart (U.1 : S.Opens) U.2)
-    ((relativeProj A).chart (T.1 : S.Opens) T.2) (projMap_res_comp_chart A T U h)
-    (relativeTwist A n) (twistingSheaf (A.grading (U.1 : S.Opens)) n)
-    (twistingSheaf (A.grading (T.1 : S.Opens)) n)
+    (AlgebraicGeometry.Proj.map (A.res h)
+        (irrelevant_le_map_res A T.val U.val h T.property U.property))
+    ((relativeProj A).chart (U.val : S.Opens) U.property)
+    ((relativeProj A).chart (T.val : S.Opens) T.property) (projMap_res_comp_chart A T U h)
+    (relativeTwist A n) (twistingSheaf (A.grading (U.val : S.Opens)) n)
+    (twistingSheaf (A.grading (T.val : S.Opens)) n)
     (((Scheme.Modules.restrictFunctorIsoPullback
-        ((relativeProj A).chart (U.1 : S.Opens) U.2)).app (relativeTwist A n)).symm
+        ((relativeProj A).chart (U.val : S.Opens) U.property)).app (relativeTwist A n)).symm
       ≪≫ chartRestrictTwistIso A n U).hom
     (Stacks.ProjTwistComparison.twistMap (A.res h)
-      (irrelevant_le_map_res A T.1 U.1 h T.2 U.2) n) _ rfl).symm).trans ?_
+      (irrelevant_le_map_res A T.val U.val h T.property U.property) n) _ rfl).symm).trans ?_
   refine Eq.trans (whisker_eq _ (eq_whisker (congrArg
-    (fun z => (Scheme.Modules.pushforward ((relativeProj A).chart (U.1 : S.Opens) U.2)).map z)
+    (fun z =>
+        (Scheme.Modules.pushforward ((relativeProj A).chart (U.val : S.Opens) U.property)).map z)
     (Stacks.ProjTwistComparison.transpose_twistMap (A.res h)
-      (irrelevant_le_map_res A T.1 U.1 h T.2 U.2) n)) _)) ?_
+      (irrelevant_le_map_res A T.val U.val h T.property U.property) n)) _)) ?_
   exact chartTheta_comp_pushforwardTwistMap A n T U h
 
 end Instance

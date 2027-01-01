@@ -163,7 +163,7 @@ def quotMap (a : ℕ) : quot σ a ⟶ quot σ (e + a) :=
   cokernel.map (mulMap σ a) (mulMap σ (e + a)) (mulMap t a)
     (mulMap t (1 + a) ≫
       Stacks.GradedSections.powCongr L (by omega : e + (1 + a) = 1 + (e + a)))
-    (mulMap_comm' σ t a)
+    (mulMap_comm' σ t a).symm
 
 /-- `quotMap` on the image of a section of `ℒ^{⊗ 1 + a}`. -/
 theorem π_quotMap (a : ℕ) :

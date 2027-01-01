@@ -135,20 +135,20 @@ variable {X : Scheme.{u}} {r d : ℕ}
 instance depends on the module; after substituting, the two instances are proofs of the same
 proposition and so are definitionally equal. -/
 public theorem tensorPower_congr {M N : X.Modules} (h : M = N)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 M]
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 N] (m : ℤ) :
-    tensorPower X.presheaf X.ringCatSheaf.2 M m =
-      tensorPower X.presheaf X.ringCatSheaf.2 N m := by
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property M]
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property N] (m : ℤ) :
+    tensorPower X.presheaf X.ringCatSheaf.property M m =
+      tensorPower X.presheaf X.ringCatSheaf.property N m := by
   subst h
   rfl
 
 /-- **A slot with exponent `0` does not see its module**: the zeroth tensor power of any
 invertible module is the structure sheaf. -/
 public theorem tensorPower_eq_of_eq_zero (M N : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 M]
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 N] {m : ℤ} (hm : m = 0) :
-    tensorPower X.presheaf X.ringCatSheaf.2 M m =
-      tensorPower X.presheaf X.ringCatSheaf.2 N m := by
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property M]
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property N] {m : ℤ} (hm : m = 0) :
+    tensorPower X.presheaf X.ringCatSheaf.property M m =
+      tensorPower X.presheaf X.ringCatSheaf.property N m := by
   subst hm
   rfl
 
@@ -156,25 +156,25 @@ public theorem tensorPower_eq_of_eq_zero (M N : X.Modules)
 is an equality of sheaves, not merely an isomorphism: the fold is a `List.foldl` and the two
 folding functions are equal. -/
 public theorem twistList_eq_of_forall_tensorPower_eq {L L' : Fin r → X.Modules}
-    [∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L q)]
-    [∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L' q)] (e : Fin r → ℤ)
-    (h : ∀ q, tensorPower X.presheaf X.ringCatSheaf.2 (L q) (e q) =
-      tensorPower X.presheaf X.ringCatSheaf.2 (L' q) (e q))
+    [∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L q)]
+    [∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L' q)] (e : Fin r → ℤ)
+    (h : ∀ q, tensorPower X.presheaf X.ringCatSheaf.property (L q) (e q) =
+      tensorPower X.presheaf X.ringCatSheaf.property (L' q) (e q))
     (l : List (Fin r)) (M : X.Modules) : twistList L e l M = twistList L' e l M :=
   congrArg (fun g : X.Modules → Fin r → X.Modules => List.foldl g M l)
     (funext fun N => funext fun q =>
       congrArg (fun A => (((Stacks.SheafOfModules.Tensor.sheafTensor ⟨X.presheaf,
           Presheaf.isSheaf_of_isSheaf_comp _ (X.presheaf) (forget₂ CommRingCat RingCat)
-          (X.ringCatSheaf.2)⟩).obj (N)).obj (A))) (h q))
+          (X.ringCatSheaf.property)⟩).obj (N)).obj (A))) (h q))
 
 /-- The twist by two families whose tensor powers at the given exponents agree is the same
 sheaf. -/
 public theorem twistedSheaf_eq_of_forall_tensorPower_eq (F : X.Modules)
     {L L' : Fin r → X.Modules}
-    [∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L q)]
-    [∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L' q)] (e : Fin r → ℤ)
-    (h : ∀ q, tensorPower X.presheaf X.ringCatSheaf.2 (L q) (e q) =
-      tensorPower X.presheaf X.ringCatSheaf.2 (L' q) (e q)) :
+    [∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L q)]
+    [∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L' q)] (e : Fin r → ℤ)
+    (h : ∀ q, tensorPower X.presheaf X.ringCatSheaf.property (L q) (e q) =
+      tensorPower X.presheaf X.ringCatSheaf.property (L' q) (e q)) :
     twistedSheaf F L e = twistedSheaf F L' e :=
   twistList_eq_of_forall_tensorPower_eq e h (List.finRange r) F
 
@@ -182,7 +182,8 @@ public theorem twistedSheaf_eq_of_forall_tensorPower_eq (F : X.Modules)
 an arbitrary exponent vector;  `AlgebraicGeometry.twistList_map_succ` is the special case of an
 exponent vector written as `Fin.cons`. -/
 public theorem twistList_map_succ_tail (M : Fin (d + 1) → X.Modules)
-    [∀ t, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (M t)] (n : Fin (d + 1) → ℤ)
+    [∀ t, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (M t)] (n : Fin
+        (d + 1) → ℤ)
     (l : List (Fin d)) (F : X.Modules) : twistList M n (l.map Fin.succ) F =
       twistList (fun q : Fin d => M q.succ) (fun q => n q.succ) l F :=
   List.foldl_map ..
@@ -192,33 +193,34 @@ the twist, by the family shifted along `Fin.succ`, of `ℱ ⊗ 𝓛_0^{⊗ n_0}`
 `List.finRange (d + 1)` is `0 :: (List.finRange d).map Fin.succ`, and the fold over a mapped
 list is the fold of the composite. -/
 public theorem twistedSheaf_succ_eq (F : X.Modules) (M : Fin (d + 1) → X.Modules)
-    [∀ t, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (M t)] (n : Fin (d + 1) → ℤ) :
+    [∀ t, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (M t)] (n : Fin
+        (d + 1) → ℤ) :
     twistedSheaf F M n =
       twistedSheaf ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨X.presheaf,
           Presheaf.isSheaf_of_isSheaf_comp _ (X.presheaf) (forget₂ CommRingCat RingCat)
-          (X.ringCatSheaf.2)⟩).obj (F)).obj
-          ((tensorPower X.presheaf X.ringCatSheaf.2 (M 0) (n 0)))))
+          (X.ringCatSheaf.property)⟩).obj (F)).obj
+          ((tensorPower X.presheaf X.ringCatSheaf.property (M 0) (n 0)))))
         (fun q : Fin d => M q.succ) (fun q => n q.succ) := by
-  show twistList M n (List.finRange (d + 1)) F = _
+  change twistList M n (List.finRange (d + 1)) F = _
   rw [List.finRange_succ]
   exact twistList_map_succ_tail M n (List.finRange d) _
 
 /-- **The twist with first exponent `1`** is the twist by the shifted family, tensored by
 `𝓛_0`. -/
 public noncomputable def twistedSheafConsOneIso (F : X.Modules) (M : Fin (d + 1) → X.Modules)
-    [∀ t, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (M t)] (e : Fin d → ℤ) :
+    [∀ t, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (M t)] (e : Fin d → ℤ) :
     twistedSheaf F M (Fin.cons 1 e) ≅
       (((Stacks.SheafOfModules.Tensor.sheafTensor ⟨X.presheaf, Presheaf.isSheaf_of_isSheaf_comp _
-          (X.presheaf) (forget₂ CommRingCat RingCat) (X.ringCatSheaf.2)⟩).obj
+          (X.presheaf) (forget₂ CommRingCat RingCat) (X.ringCatSheaf.property)⟩).obj
           ((twistedSheaf F (fun q : Fin d => M q.succ) e))).obj ((M 0))) :=
-  have he : tensorPower X.presheaf X.ringCatSheaf.2 (M 0)
+  have he : tensorPower X.presheaf X.ringCatSheaf.property (M 0)
         ((Fin.cons 1 e : Fin (d + 1) → ℤ) 0) =
-      tensorPower X.presheaf X.ringCatSheaf.2 (M 0) 1 := by
+      tensorPower X.presheaf X.ringCatSheaf.property (M 0) 1 := by
     simp
   eqToIso (twistedSheaf_succ_eq F M (Fin.cons 1 e)) ≪≫
     twistListIso (fun q : Fin d => M q.succ) e (List.finRange d)
-      (tensorProductIso X.presheaf X.ringCatSheaf.2 (Iso.refl F)
-        (eqToIso he ≪≫ tensorPowerOneIso X.presheaf X.ringCatSheaf.2 (M 0))) ≪≫
+      (tensorProductIso X.presheaf X.ringCatSheaf.property (Iso.refl F)
+        (eqToIso he ≪≫ tensorPowerOneIso X.presheaf X.ringCatSheaf.property (M 0))) ≪≫
     twistListTensorIso (fun q : Fin d => M q.succ) e (List.finRange d) F (M 0)
 
 /-- **Splitting off the factor of one slot.**  If the exponent vector `n` exceeds `m` by one in
@@ -226,11 +228,11 @@ the slot `j` and agrees with it in every other slot, the twist by `n` is the twi
 tensored by `𝓛_j`.  This is `AlgebraicGeometry.twistedSheafUpdateIso` with the two exponent
 vectors described by hypotheses rather than by `Function.update`. -/
 public noncomputable def twistedSheafSplitIso (F : X.Modules) (N : Fin r → X.Modules)
-    [∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (N q)] {n m : Fin r → ℤ}
+    [∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (N q)] {n m : Fin r → ℤ}
     (j : Fin r) (hj : n j = m j + 1) (h : ∀ q, q ≠ j → n q = m q) :
     twistedSheaf F N n ≅
       (((Stacks.SheafOfModules.Tensor.sheafTensor ⟨X.presheaf, Presheaf.isSheaf_of_isSheaf_comp _
-          (X.presheaf) (forget₂ CommRingCat RingCat) (X.ringCatSheaf.2)⟩).obj
+          (X.presheaf) (forget₂ CommRingCat RingCat) (X.ringCatSheaf.property)⟩).obj
           ((twistedSheaf F N m))).obj ((N j))) :=
   twistListUpdateIso N j hj (List.finRange r) (List.nodup_finRange r) (List.mem_finRange j)
     (fun q _ hq => h q hq) F
@@ -239,22 +241,22 @@ public noncomputable def twistedSheafSplitIso (F : X.Modules) (N : Fin r → X.M
 a family of `d` invertible modules together with one further invertible module as a family of
 `d + 1` invertible modules. -/
 public theorem isInvertible_finCons (M : X.Modules) (N : Fin d → X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 M]
-    [∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (N q)] (t : Fin (d + 1)) :
-    SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property M]
+    [∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (N q)] (t : Fin (d + 1)) :
+    SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
       (Fin.cons (α := fun _ => X.Modules) M N t) := by
   refine Fin.cases ?_ (fun q => ?_) t
   · simpa only [Fin.cons_zero] using
-      (inferInstance : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 M)
+      (inferInstance : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property M)
   · simpa only [Fin.cons_succ] using
-      (inferInstance : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (N q))
+      (inferInstance : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (N q))
 
 /-- **A family of invertible modules with one member replaced by an invertible module is
 invertible.** -/
 public theorem isInvertible_update (N : Fin d → X.Modules)
-    [∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (N q)] (j : Fin d)
-    (M : X.Modules) [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 M] (q : Fin d) :
-    SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (Function.update N j M q) := by
+    [∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (N q)] (j : Fin d)
+    (M : X.Modules) [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property M] (q : Fin d) :
+    SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (Function.update N j M q) := by
   by_cases hq : q = j
   · subst hq
     rw [Function.update_self]
@@ -276,9 +278,9 @@ are definitionally equal, so nothing is bridged and the tag is not repeated here
 public noncomputable def pullbackTensorObjIso {X Z : Scheme.{u}} (i : Z ⟶ X) (A B : X.Modules) :
     (Scheme.Modules.pullback i).obj ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨X.presheaf,
         Presheaf.isSheaf_of_isSheaf_comp _ (X.presheaf) (forget₂ CommRingCat RingCat)
-        (X.ringCatSheaf.2)⟩).obj (A)).obj (B))) ≅
+        (X.ringCatSheaf.property)⟩).obj (A)).obj (B))) ≅
       (((Stacks.SheafOfModules.Tensor.sheafTensor ⟨Z.presheaf, Presheaf.isSheaf_of_isSheaf_comp _
-          (Z.presheaf) (forget₂ CommRingCat RingCat) (Z.ringCatSheaf.2)⟩).obj
+          (Z.presheaf) (forget₂ CommRingCat RingCat) (Z.ringCatSheaf.property)⟩).obj
           (((Scheme.Modules.pullback i).obj A))).obj (((Scheme.Modules.pullback i).obj B))) :=
   (Stacks.PullbackTensorIso.pullbackTensorIso i.toLRSHom.toShHom).app (A, B)
 
@@ -315,7 +317,7 @@ end Chi
 public theorem intersectionNumber_eq_sum_chiOverField (k : Type u) [Field k] {X Z : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) [IsProper f] (i : Z ⟶ X) [IsClosedImmersion i]
     (d : ℕ) (hd : topologicalKrullDim Z ≤ d) (L : Fin d → X.Modules)
-    [∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L q)] :
+    [∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L q)] :
     intersectionNumber k f i d hd L =
       ∑ T : Finset (Fin d), (-1 : ℤ) ^ (d - T.card) *
         chiOverField k (i ≫ f) (twistedSheaf (SheafOfModules.unit Z.ringCatSheaf)
@@ -338,7 +340,7 @@ which the mixed difference computes by
 public theorem sum_neg_one_pow_mul_sub_chiOverField_twistedSheaf_eq_zero (k : Type u) [Field k]
     {X Z : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f] (i : Z ⟶ X) [IsClosedImmersion i]
     (d : ℕ) (hd : topologicalKrullDim Z ≤ d) (M : Fin (d + 1) → X.Modules)
-    [∀ t, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (M t)] :
+    [∀ t, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (M t)] :
     ∑ T : Finset (Fin d), (-1 : ℤ) ^ (d - T.card) *
         (chiOverField k (i ≫ f) (twistedSheaf (SheafOfModules.unit Z.ringCatSheaf)
             (fun t => (Scheme.Modules.pullback i).obj (M t))
@@ -475,8 +477,9 @@ public theorem sum_neg_one_pow_mul_eq_add_of_sum_sub_eq_zero {d : ℕ} (j : Fin 
 /-- Twists of `𝒪_Z` by the pullbacks of two families agreeing away from `j` are equal when the
 exponent at `j` is `0`. -/
 private theorem twistedSheaf_pullback_eq_of_eq_off {X Z : Scheme.{u}} {d : ℕ} (i : Z ⟶ X)
-    (A B : Fin d → X.Modules) [∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (A q)]
-    [∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (B q)] (e : Fin d → ℤ)
+    (A B : Fin d → X.Modules) [∀ q,
+        SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (A q)]
+    [∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (B q)] (e : Fin d → ℤ)
     (j : Fin d) (hj : e j = 0) (h : ∀ q, q ≠ j → A q = B q) :
     twistedSheaf (SheafOfModules.unit Z.ringCatSheaf)
         (fun q => (Scheme.Modules.pullback i).obj (A q)) e =
@@ -499,13 +502,13 @@ from `j`, then
 public theorem intersectionNumber_tensor (k : Type u) [Field k] {X Z : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) [IsProper f] (i : Z ⟶ X) [IsClosedImmersion i]
     (d : ℕ) (hd : topologicalKrullDim Z ≤ d) (j : Fin d) (L L' L'' : Fin d → X.Modules)
-    [∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L q)]
-    [∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L' q)]
-    [∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L'' q)]
+    [∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L q)]
+    [∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L' q)]
+    [∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L'' q)]
     (hL' : ∀ q, q ≠ j → L' q = L q) (hL'' : ∀ q, q ≠ j → L'' q = L q)
     (hj : L j ≅ (((Stacks.SheafOfModules.Tensor.sheafTensor ⟨X.presheaf,
         Presheaf.isSheaf_of_isSheaf_comp _ (X.presheaf) (forget₂ CommRingCat RingCat)
-        (X.ringCatSheaf.2)⟩).obj ((L' j))).obj ((L'' j)))) :
+        (X.ringCatSheaf.property)⟩).obj ((L' j))).obj ((L'' j)))) :
     intersectionNumber k f i d hd L =
       intersectionNumber k f i d hd L' + intersectionNumber k f i d hd L'' := by
   have hinv := isInvertible_finCons (L'' j) L'
@@ -516,7 +519,8 @@ public theorem intersectionNumber_tensor (k : Type u) [Field k] {X Z : Scheme.{u
             (Fin.cons (α := fun _ => X.Modules) (L'' j) L' t))
           (Fin.cons 1 fun q => if q ∈ T then 1 else 0) ≅
         (((Stacks.SheafOfModules.Tensor.sheafTensor ⟨Z.presheaf, Presheaf.isSheaf_of_isSheaf_comp _
-            (Z.presheaf) (forget₂ CommRingCat RingCat) (Z.ringCatSheaf.2)⟩).obj ((twistedSheaf
+            (Z.presheaf) (forget₂ CommRingCat RingCat) (Z.ringCatSheaf.property)⟩).obj
+                ((twistedSheaf
             (SheafOfModules.unit Z.ringCatSheaf)
             (fun q => (Scheme.Modules.pullback i).obj (L' q))
             (fun q => if q ∈ T then 1 else 0)))).obj (((Scheme.Modules.pullback i).obj (L'' j)))) :=
@@ -556,7 +560,8 @@ public theorem intersectionNumber_tensor (k : Type u) [Field k] {X Z : Scheme.{u
           (fun q => (Scheme.Modules.pullback i).obj (L' q))
           (fun q => if q ∈ T then 1 else 0) ≅
         (((Stacks.SheafOfModules.Tensor.sheafTensor ⟨Z.presheaf, Presheaf.isSheaf_of_isSheaf_comp _
-            (Z.presheaf) (forget₂ CommRingCat RingCat) (Z.ringCatSheaf.2)⟩).obj ((twistedSheaf
+            (Z.presheaf) (forget₂ CommRingCat RingCat) (Z.ringCatSheaf.property)⟩).obj
+                ((twistedSheaf
             (SheafOfModules.unit Z.ringCatSheaf)
             (fun q => (Scheme.Modules.pullback i).obj (L' q))
             (fun q => if q ∈ T.erase j then 1 else 0)))).obj
@@ -566,7 +571,8 @@ public theorem intersectionNumber_tensor (k : Type u) [Field k] {X Z : Scheme.{u
           (fun q => (Scheme.Modules.pullback i).obj (L q))
           (fun q => if q ∈ T then 1 else 0) ≅
         (((Stacks.SheafOfModules.Tensor.sheafTensor ⟨Z.presheaf, Presheaf.isSheaf_of_isSheaf_comp _
-            (Z.presheaf) (forget₂ CommRingCat RingCat) (Z.ringCatSheaf.2)⟩).obj ((twistedSheaf
+            (Z.presheaf) (forget₂ CommRingCat RingCat) (Z.ringCatSheaf.property)⟩).obj
+                ((twistedSheaf
             (SheafOfModules.unit Z.ringCatSheaf)
             (fun q => (Scheme.Modules.pullback i).obj (L q))
             (fun q => if q ∈ T.erase j then 1 else 0)))).obj
@@ -576,11 +582,11 @@ public theorem intersectionNumber_tensor (k : Type u) [Field k] {X Z : Scheme.{u
       j (by simp [hTe]) hL'
     exact chiOverField_eq_of_iso k (i ≫ f)
       (hcons T ≪≫
-        tensorProductIso Z.presheaf Z.ringCatSheaf.2 hsplit'
+        tensorProductIso Z.presheaf Z.ringCatSheaf.property hsplit'
           (Iso.refl ((Scheme.Modules.pullback i).obj (L'' j))) ≪≫
-        tensorProductAssociator Z.presheaf Z.ringCatSheaf.2 _
+        tensorProductAssociator Z.presheaf Z.ringCatSheaf.property _
           ((Scheme.Modules.pullback i).obj (L' j)) ((Scheme.Modules.pullback i).obj (L'' j)) ≪≫
-        tensorProductIso Z.presheaf Z.ringCatSheaf.2 (eqToIso heq)
+        tensorProductIso Z.presheaf Z.ringCatSheaf.property (eqToIso heq)
           (((Scheme.Modules.pullback i).mapIso hj ≪≫
             pullbackTensorObjIso i (L' j) (L'' j)).symm) ≪≫
         hsplit.symm)
@@ -599,14 +605,15 @@ public theorem intersectionNumber_tensor (k : Type u) [Field k] {X Z : Scheme.{u
           (fun q => (Scheme.Modules.pullback i).obj (L'' q))
           (fun q => if q ∈ insert j T then 1 else 0) ≅
         (((Stacks.SheafOfModules.Tensor.sheafTensor ⟨Z.presheaf, Presheaf.isSheaf_of_isSheaf_comp _
-            (Z.presheaf) (forget₂ CommRingCat RingCat) (Z.ringCatSheaf.2)⟩).obj ((twistedSheaf
+            (Z.presheaf) (forget₂ CommRingCat RingCat) (Z.ringCatSheaf.property)⟩).obj
+                ((twistedSheaf
             (SheafOfModules.unit Z.ringCatSheaf)
             (fun q => (Scheme.Modules.pullback i).obj (L'' q))
             (fun q => if q ∈ T then 1 else 0)))).obj (((Scheme.Modules.pullback i).obj (L'' j)))) :=
       twistedSheafSplitIso _ _ j (by simp [hT]) fun q hq => by simp [Finset.mem_insert, hq]
     exact chiOverField_eq_of_iso k (i ≫ f)
       (hcons T ≪≫
-        tensorProductIso Z.presheaf Z.ringCatSheaf.2 (eqToIso heq)
+        tensorProductIso Z.presheaf Z.ringCatSheaf.property (eqToIso heq)
           (Iso.refl ((Scheme.Modules.pullback i).obj (L'' j))) ≪≫
         hsplit.symm)
   have hagree : ∀ T : Finset (Fin d), j ∉ T →
@@ -638,12 +645,12 @@ the two families on the right being the given one with its `j`-th member replace
 public theorem intersectionNumber_update_tensor (k : Type u) [Field k] {X Z : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) [IsProper f] (i : Z ⟶ X) [IsClosedImmersion i]
     (d : ℕ) (hd : topologicalKrullDim Z ≤ d) (j : Fin d) (L : Fin d → X.Modules)
-    [∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L q)] (M N : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 M]
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 N]
+    [∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L q)] (M N : X.Modules)
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property M]
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property N]
     (hj : L j ≅ (((Stacks.SheafOfModules.Tensor.sheafTensor ⟨X.presheaf,
         Presheaf.isSheaf_of_isSheaf_comp _ (X.presheaf) (forget₂ CommRingCat RingCat)
-        (X.ringCatSheaf.2)⟩).obj (M)).obj (N))) :
+        (X.ringCatSheaf.property)⟩).obj (M)).obj (N))) :
     intersectionNumber k f i d hd L =
       intersectionNumber k f i d hd (Function.update L j M) +
         intersectionNumber k f i d hd (Function.update L j N) :=

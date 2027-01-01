@@ -302,7 +302,7 @@ private lemma stalkToSkyscraperPsh_germ (X : Scheme.{u}) (x : X)
     (eqToHom (OXModule.skyscraperPOM_presheaf_obj_eq x N (op V) hx))
         ((stalkToSkyscraperPsh X x F N f).app (op V) m) =
       f.hom (stalkGerm X x F V hx m) := by
-  show ((stalkToSkyscraperPsh X x F N f).app (op V) ≫
+  change ((stalkToSkyscraperPsh X x F N f).app (op V) ≫
     eqToHom (OXModule.skyscraperPOM_presheaf_obj_eq x N (op V) hx)) m = _
   rw [stalkToSkyscraperPsh_app_of_mem X x F N f (op V) hx]
   simp only [unop_op, Category.assoc, eqToHom_trans, eqToHom_refl, Category.comp_id]
@@ -406,7 +406,7 @@ private lemma moduleHomToStalk_germ (X : Scheme.{u}) (x : X)
     (m : F.val.obj (op V)) :
     (moduleHomToStalk X x F N g).hom (stalkGerm X x F V hx m) =
       (eqToHom (OXModule.skyscraperPOM_presheaf_obj_eq x N (op V) hx)) (g.val.app (op V) m) := by
-  show (OXModule.sheafify_skyscraperPOM_stalkIso_skyscraper_addEquiv x N)
+  change (OXModule.sheafify_skyscraperPOM_stalkIso_skyscraper_addEquiv x N)
     (OXModule.stalkMapAdd F ((skyscraperModuleSheafFunctor X x).obj N) g x
       (TopCat.Presheaf.germ F.val.presheaf V x hx m)) = _
   -- Term mode: the goal mixes `F.val.obj U` with `((toPresheaf _).obj F.val).obj U`, so it is
@@ -455,7 +455,7 @@ private lemma skyscraperStalkIso_naturality (X : Scheme.{u}) (x : X)
   ext z
   obtain ⟨V, hx, m, rfl⟩ :=
     exists_stalkGerm X x ((skyscraperModuleSheafFunctor X x).obj N) z
-  show (moduleHomToStalk X x ((skyscraperModuleSheafFunctor X x).obj N) N'
+  change (moduleHomToStalk X x ((skyscraperModuleSheafFunctor X x).obj N) N'
       ((skyscraperModuleSheafFunctor X x).map f)).hom
       (stalkGerm X x ((skyscraperModuleSheafFunctor X x).obj N) V hx m) =
     f.hom (skyscraperStalkAddEquiv X x N
@@ -631,7 +631,7 @@ private lemma skyscraperPOMFunctor_preservesFiniteColimits (X : Scheme.{u}) (x :
           · let G := skyscraperPOMFunctor X x ⋙
               PresheafOfModules.evaluation (OXModule.ringSheaf X.toRingedSpace).obj U
             have hG : IsZero G := G.isZero (fun N => by
-              show IsZero (OXModule.skyscraperObj x N U)
+              change IsZero (OXModule.skyscraperObj x N U)
               exact ModuleCat.isZero_iff_subsingleton.mpr
                 (subsingleton_skyscraperObj_of_notMem x N U hx))
             have := G.preservesColimitsOfSize_of_isZero hG
@@ -980,8 +980,7 @@ private lemma exists_nonzero_hom_to_residueField_of_finite
   have hμ' : μ = 0 := ModuleCat.hom_ext_iff.mp hμ
   have hzero : ∀ y : TensorProduct R (IsLocalRing.ResidueField R) (↑M), φ y = 0 := by
     intro y
-    induction y using TensorProduct.induction_on with
-    | zero => simp
+    induction y using TensorProduct.inductionOn with
     | tmul a m =>
         have hm := congrArg (fun f : (↑M) →ₗ[R] IsLocalRing.ResidueField R => f m) hμ'
         simp only [μ, LinearMap.coe_comp, Function.comp_apply, TensorProduct.mk_apply,
@@ -1091,14 +1090,11 @@ public theorem stalkHomology_isZero_iff_hom_residueFieldSkyscraper_subsingleton
 
 /-- A complex with no nonzero map to any shift of the residue-field skyscraper at `x` is zero on
 an open neighbourhood of `x`: every cohomology sheaf has vanishing stalk at every point of that
-neighbourhood. -/
-@[stacks 0G03 "part (4), with the source's hypotheses `X` regular of finite type over a field \
-and `K` in `D_perf(𝒪_X)` replaced by `X` Noetherian and `K` bounded with coherent cohomology, \
-that is `K` in `D^b_Coh(𝒪_X)`.  The source's class of pairs sits inside this one, but the \
-containment — a perfect object of `D(𝒪_X)` in the sense of \
-`Stacks.Cohomology.PerfectComplexes.IsPerfect` is bounded with coherent cohomology, Tags 0BCJ \
-and 08E8 — is not bridged in the library, so that is what is granted here.  `K` being zero near \
-`x` is read as the vanishing of every cohomology stalk at every point of the neighbourhood"]
+neighbourhood. Here `X` is Noetherian and `K` is bounded with coherent cohomology, that is `K` lies
+in `D^b_Coh(𝒪_X)`; a perfect object of `D(𝒪_X)` on a Noetherian scheme is one, by
+`Stacks.AlgebraicGeometry.PerfectCohomology.isBoundedCoherent_of_isPerfect`, and this is how
+[Stacks, Tag 0G03] part (4) is proved in
+`exists_mem_forall_isZero_stalkHomology_of_subsingleton_hom_to_residueFieldSkyscraper`. -/
 public theorem exists_mem_forall_stalkHomology_isZero_of_hom_residueFieldSkyscraper
     (X : Scheme.{u}) [IsNoetherian X] (x : X)
     [HasDerivedCategory (SheafOfModules.{u} X.ringCatSheaf)]

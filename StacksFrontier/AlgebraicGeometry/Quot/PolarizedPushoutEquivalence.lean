@@ -111,25 +111,25 @@ theorem exists_glue_family {xS xT' xT : PolarizedFamily B} {S' : B.Schemes}
   let v0 : yT ⟶ yT' := xT.transportTotalInv ξT ≫ ⟨i, vt, vc, vl⟩ ≫ xT'.transportTotalHom ξT'
   have hu0t : u0.totalMap = commonToTarget (B.inclusion.map i) (B.inclusion.map f) q := by
     apply pullback.hom_ext
-    · show (ξT.inv ≫ ut ≫ ξS.hom) ≫ _ = _
+    · change (ξT.inv ≫ ut ≫ ξS.hom) ≫ _ = _
       rw [commonToTarget, pullback.lift_fst, Category.assoc, Category.assoc,
         IsPullback.isoPullback_hom_fst, uc.w, ← Category.assoc, IsPullback.isoPullback_inv_fst]
-    · show (ξT.inv ≫ ut ≫ ξS.hom) ≫ _ = _
+    · change (ξT.inv ≫ ut ≫ ξS.hom) ≫ _ = _
       rw [commonToTarget, pullback.lift_snd, Category.assoc, Category.assoc,
         IsPullback.isoPullback_hom_snd, hP.w, IsPullback.isoPullback_inv_snd]
   have hv0t : v0.totalMap = commonToAmbient (B.inclusion.map i) (B.inclusion.map f) q := by
     apply pullback.hom_ext
-    · show (ξT.inv ≫ vt ≫ ξT'.hom) ≫ _ = _
+    · change (ξT.inv ≫ vt ≫ ξT'.hom) ≫ _ = _
       rw [commonToAmbient, pullback.lift_fst, Category.assoc, Category.assoc,
         IsPullback.isoPullback_hom_fst, vc.w, ← Category.assoc, IsPullback.isoPullback_inv_fst]
-    · show (ξT.inv ≫ vt ≫ ξT'.hom) ≫ _ = _
+    · change (ξT.inv ≫ vt ≫ ξT'.hom) ≫ _ = _
       rw [commonToAmbient, pullback.lift_snd, Category.assoc, Category.assoc,
         IsPullback.isoPullback_hom_snd, IsPullback.isoPullback_inv_snd]
   have hu0b : u0.baseMap = f := by
-    show 𝟙 _ ≫ f ≫ 𝟙 _ = f
+    change 𝟙 _ ≫ f ≫ 𝟙 _ = f
     rw [Category.id_comp, Category.comp_id]
   have hv0b : v0.baseMap = i := by
-    show 𝟙 _ ≫ i ≫ 𝟙 _ = i
+    change 𝟙 _ ≫ i ≫ 𝟙 _ = i
     rw [Category.id_comp, Category.comp_id]
   have hxu : xT.transportTotalHom ξT ≫ u0 = (⟨f, ut, uc, ul⟩ : xT ⟶ xS) ≫
       xS.transportTotalHom ξS := by
@@ -170,21 +170,25 @@ theorem exists_glue_family {xS xT' xT : PolarizedFamily B} {S' : B.Schemes}
   have : Stacks.SheafOfModules.IsInvertible
       ((sheafToPresheaf _ _).obj
         (Limits.pullback (pushout.inr (B.inclusion.map i) (B.inclusion.map f)) q).sheaf)
-      (Limits.pullback (pushout.inr (B.inclusion.map i) (B.inclusion.map f)) q).ringCatSheaf.2
+      (Limits.pullback (pushout.inr (B.inclusion.map i) (B.inclusion.map f))
+        q).ringCatSheaf.property
       yS.lineBundle := yS.invertible
   have : Stacks.SheafOfModules.IsInvertible
       ((sheafToPresheaf _ _).obj
         (Limits.pullback (pushout.inl (B.inclusion.map i) (B.inclusion.map f)) q).sheaf)
-      (Limits.pullback (pushout.inl (B.inclusion.map i) (B.inclusion.map f)) q).ringCatSheaf.2
+      (Limits.pullback (pushout.inl (B.inclusion.map i) (B.inclusion.map f))
+        q).ringCatSheaf.property
       yT'.lineBundle := yT'.invertible
   have hVinv : AlgebraicGeometry.SheafOfModules.IsInvertible
       (Limits.pullback (pushout.inr (B.inclusion.map i) (B.inclusion.map f)) q).presheaf
-      (Limits.pullback (pushout.inr (B.inclusion.map i) (B.inclusion.map f)) q).ringCatSheaf.2
+      (Limits.pullback (pushout.inr (B.inclusion.map i) (B.inclusion.map f))
+        q).ringCatSheaf.property
       ((Scheme.Modules.pullback (targetRestriction (B.inclusion.map i) (B.inclusion.map f)
         q)).obj M) := Stacks.SheafOfModules.isInvertible_of_iso _ _ μl.symm
   have hUinv : AlgebraicGeometry.SheafOfModules.IsInvertible
       (Limits.pullback (pushout.inl (B.inclusion.map i) (B.inclusion.map f)) q).presheaf
-      (Limits.pullback (pushout.inl (B.inclusion.map i) (B.inclusion.map f)) q).ringCatSheaf.2
+      (Limits.pullback (pushout.inl (B.inclusion.map i) (B.inclusion.map f))
+        q).ringCatSheaf.property
       ((Scheme.Modules.pullback (ambientRestriction (B.inclusion.map i) (B.inclusion.map f)
         q)).obj M) := Stacks.SheafOfModules.isInvertible_of_iso _ _ νl.symm
   have hMfp : M.IsFinitePresentation :=
@@ -242,9 +246,10 @@ theorem exists_glue_family {xS xT' xT : PolarizedFamily B} {S' : B.Schemes}
         exact isPullback_ambientRestriction i f a g e q hg rfl
       lineBundleIso := νl }
   have key : (⟨f, _, u0c, u0l⟩ : yT ⟶ yS) ≫ μ0 = (⟨i, _, v0c, v0l⟩ : yT ⟶ yT') ≫ ν0 := by
-    refine Hom.ext_of_lineBundleIso_hom hsq (commonToTarget_comp_targetRestriction _ _ q) ?_
+    refine Hom.ext_of_arrow_mk_lineBundleIso_hom hsq
+      (commonToTarget_comp_targetRestriction _ _ q) ?_
     rw [comp_lineBundleIso_hom, comp_lineBundleIso_hom]
-    exact pullbackComp_inv_comp_eq_of_compatible _ _ q M μl νl u0l v0l hcomm
+    exact arrow_mk_pullbackComp_inv_comp_of_compatible _ _ q M μl νl u0l v0l hcomm
   refine ⟨a, rfl, xS.transportTotalHom ξS ≫ μ0, xT'.transportTotalHom ξT' ≫ ν0,
     (Category.id_comp _).trans (Category.comp_id _).symm,
     (Category.id_comp _).trans (Category.comp_id _).symm, ?_⟩

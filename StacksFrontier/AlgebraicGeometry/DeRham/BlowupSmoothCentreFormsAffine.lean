@@ -197,12 +197,14 @@ section RestrictBase
 
 variable {S X Z : Scheme.{u}} (f : X ⟶ S) (i : Z ⟶ X) [IsClosedImmersion i]
 
+omit [IsClosedImmersion i] in
 /-- Over an open `V` of the base, the centre restricted to `f⁻¹(V)` followed by `f` restricted to
 `V` is the restriction of `i ≫ f`. -/
 theorem restrictCentre_comp_morphismRestrict (V : S.Opens) :
     restrictCentre i (f ⁻¹ᵁ V) ≫ f ∣_ V = (i ≫ f) ∣_ V := by
   rw [morphismRestrict_comp, restrictCentre, Scheme.Hom.resLE_eq_morphismRestrict]
 
+omit [IsClosedImmersion i] in
 /-- A centre with empty interior restricts to a centre with empty interior. -/
 theorem interior_range_restrictCentre (hint : interior (Set.range i.base) = ∅) (U : X.Opens) :
     interior (Set.range (restrictCentre i U).base) = ∅ := by
@@ -221,6 +223,7 @@ theorem interior_range_restrictCentre (hint : interior (Set.range i.base) = ∅)
   rw [hint] at this
   exact this ⟨x, hx, rfl⟩
 
+omit [IsClosedImmersion i] in
 /-- The centre restricted over an affine open of the base is smooth over that open. -/
 private theorem smooth_restrictCentre_comp_morphismRestrict (V : S.Opens)
     [Smooth (i ≫ f)] :
@@ -248,18 +251,18 @@ containing no nonempty open of X (positive codimension everywhere)"]
 theorem isIso_blowupFormsDirectImage_of_smooth (hint : interior (Set.range i.base) = ∅) (a : ℕ) :
     IsIso (blowupFormsDirectImage i f (a : ℤ)) := by
   have := quasiCompact_blowUpToBase_of_smooth f i
-  have hcov : ∀ V : S.affineOpens, IsIso ((Scheme.Modules.pullback (f ⁻¹ᵁ V.1).ι).map
+  have hcov : ∀ V : S.affineOpens, IsIso ((Scheme.Modules.pullback (f ⁻¹ᵁ V.val).ι).map
       (blowupFormsDirectImage i f (a : ℤ))) := by
     intro V
-    have : IsAffine V.1.toScheme := V.2
-    have := smooth_restrictCentre_comp_morphismRestrict f i V.1
-    have h := isIso_blowupFormsDirectImage_of_coordinate (f ∣_ V.1)
-      (restrictCentre i (f ⁻¹ᵁ V.1)) (interior_range_restrictCentre i hint _) a
+    have : IsAffine V.val.toScheme := V.property
+    have := smooth_restrictCentre_comp_morphismRestrict f i V.val
+    have h := isIso_blowupFormsDirectImage_of_coordinate (f ∣_ V.val)
+      (restrictCentre i (f ⁻¹ᵁ V.val)) (interior_range_restrictCentre i hint _) a
       (fun m n hn => isIso_blowupFormsDirectImage_coordinateSubspaceEmbedding_of_isAffine
-        V.1.toScheme m n hn a)
-    exact isIso_pullback_map_blowupFormsDirectImage_of_isPullback f (f ∣_ V.1)
-      (isPullback_restrictCentre i (f ⁻¹ᵁ V.1)) V.1.ι (morphismRestrict_ι f V.1).symm a h
-  refine Scheme.Modules.isIso_of_isIso_pullback_ι (fun V : S.affineOpens => f ⁻¹ᵁ V.1) ?_ _ hcov
+        V.val.toScheme m n hn a)
+    exact isIso_pullback_map_blowupFormsDirectImage_of_isPullback f (f ∣_ V.val)
+      (isPullback_restrictCentre i (f ⁻¹ᵁ V.val)) V.val.ι (morphismRestrict_ι f V.val).symm a h
+  refine Scheme.Modules.isIso_of_isIso_pullback_ι (fun V : S.affineOpens => f ⁻¹ᵁ V.val) ?_ _ hcov
   rw [← Scheme.Hom.preimage_iSup, iSup_affineOpens_eq_top, Scheme.Hom.preimage_top]
 
 /-- **[Stacks, Tag 0FUU], clause (2).** Let `f : X ⟶ S` be smooth and let `i : Z ⟶ X` be a closed
@@ -276,18 +279,18 @@ containing no nonempty open of X (positive codimension everywhere)"]
 theorem isIso_exceptionalFormsDirectImage_of_smooth (hint : interior (Set.range i.base) = ∅)
     (a : ℕ) : IsIso (exceptionalFormsDirectImage i f (a : ℤ)) := by
   have := quasiCompact_blowUpToBase_of_smooth f i
-  have hcov : ∀ V : S.affineOpens, IsIso ((Scheme.Modules.pullback (i ⁻¹ᵁ f ⁻¹ᵁ V.1).ι).map
+  have hcov : ∀ V : S.affineOpens, IsIso ((Scheme.Modules.pullback (i ⁻¹ᵁ f ⁻¹ᵁ V.val).ι).map
       (exceptionalFormsDirectImage i f (a : ℤ))) := by
     intro V
-    have : IsAffine V.1.toScheme := V.2
-    have := smooth_restrictCentre_comp_morphismRestrict f i V.1
-    have h := isIso_exceptionalFormsDirectImage_of_coordinate (f ∣_ V.1)
-      (restrictCentre i (f ⁻¹ᵁ V.1)) (interior_range_restrictCentre i hint _) a
+    have : IsAffine V.val.toScheme := V.property
+    have := smooth_restrictCentre_comp_morphismRestrict f i V.val
+    have h := isIso_exceptionalFormsDirectImage_of_coordinate (f ∣_ V.val)
+      (restrictCentre i (f ⁻¹ᵁ V.val)) (interior_range_restrictCentre i hint _) a
       (fun m n hn => isIso_exceptionalFormsDirectImage_coordinateSubspaceEmbedding_of_isAffine
-        V.1.toScheme m n hn a)
-    exact isIso_pullback_map_exceptionalFormsDirectImage_of_isPullback f (f ∣_ V.1)
-      (isPullback_restrictCentre i (f ⁻¹ᵁ V.1)) V.1.ι (morphismRestrict_ι f V.1).symm a h
-  refine Scheme.Modules.isIso_of_isIso_pullback_ι (fun V : S.affineOpens => i ⁻¹ᵁ f ⁻¹ᵁ V.1)
+        V.val.toScheme m n hn a)
+    exact isIso_pullback_map_exceptionalFormsDirectImage_of_isPullback f (f ∣_ V.val)
+      (isPullback_restrictCentre i (f ⁻¹ᵁ V.val)) V.val.ι (morphismRestrict_ι f V.val).symm a h
+  refine Scheme.Modules.isIso_of_isIso_pullback_ι (fun V : S.affineOpens => i ⁻¹ᵁ f ⁻¹ᵁ V.val)
     ?_ _ hcov
   rw [← Scheme.Hom.preimage_iSup, ← Scheme.Hom.preimage_iSup, iSup_affineOpens_eq_top,
     Scheme.Hom.preimage_top, Scheme.Hom.preimage_top]

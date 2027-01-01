@@ -28,6 +28,7 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.ReducedFactorThroughClosed
 public import StacksFrontier.AlgebraicGeometry.Topologies.Fppf.Coverings
 public import StacksFrontier.AlgebraicGeometry.Variety.OneDimensional.NormalizationOverField
 public import StacksFrontier.Topology.Irreducible.GenericPoints
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Normalization of an algebraic space
@@ -85,7 +86,6 @@ point.
 ## References
 
 * [Stacks Project, Tag 03ZQ](https://stacks.math.columbia.edu/tag/03ZQ)
-* [Stacks Project, Tag 0AYG](https://stacks.math.columbia.edu/tag/0AYG)
 * [Stacks Project, Tag 0BB1](https://stacks.math.columbia.edu/tag/0BB1)
 * [Stacks Project, Tag 0BB2](https://stacks.math.columbia.edu/tag/0BB2)
 * [Stacks Project, Tag 0BB3](https://stacks.math.columbia.edu/tag/0BB3)
@@ -123,7 +123,7 @@ private theorem finite_irreducibleComponents_of_finite_genericPoints
   have : Finite (genericPoints Y) := hfin
   have : Finite (genericPoints X) :=
     Finite.of_injective
-      (fun x : genericPoints X ↦ (⟨e x.1, e.mem_genericPoints x.2⟩ : genericPoints Y))
+      (fun x : genericPoints X ↦ (⟨e x.val, e.mem_genericPoints x.property⟩ : genericPoints Y))
       fun x y h ↦ Subtype.ext (e.injective (congrArg Subtype.val h))
   exact Finite.of_equiv (genericPoints X) (genericPoints.equiv (α := X))
 
@@ -179,7 +179,7 @@ private theorem exists_isQuasiCompactSpace_isEtale_of_isCompact
   · refine ⟨W, 𝟙 _, ?_, (surjective_iff_surjective_pointsMap B S hS (yoneda.obj W)
       (isAlgebraicSpace_yoneda B S hS W) W (𝟙 _)).2
         (isSurjective_id B S hS (yoneda.obj W)), isEtale_id B S hS (yoneda.obj W)⟩
-    show CompactSpace V.toScheme
+    change CompactSpace V.toScheme
     exact isCompact_iff_compactSpace.mp (by simpa using hV)
   · refine (isEtale_iff_presheaf_of_yoneda B S hS _).mpr
       (etale_comp_of_scheme B S hS j f ?_ ((isEtale_iff_presheaf_of_yoneda B S hS f).mp hf))
@@ -250,14 +250,14 @@ theorem hasLocallyFiniteIrreducibleComponents_iff_finite_codimensionZeroPoints
     have : Finite (genericPoints ((BigFppfOver.toScheme B S hS).obj U)) :=
       genericPoints.finite hXcomp
     refine (Set.toFinite (Set.range fun η : genericPoints ((BigFppfOver.toScheme B S hS).obj U) ↦
-      pointsMap B S hS (yoneda.obj U) v ((schemePointsHomeomorph B S hS U).symm η.1))).subset ?_
+      pointsMap B S hS (yoneda.obj U) v ((schemePointsHomeomorph B S hS U).symm η.val))).subset ?_
     intro x hx
     obtain ⟨y, hy⟩ :=
       hvSurj x
     refine ⟨⟨pointsToScheme B S hS U y,
       (localRingDimension_eq_zero_iff_all_etale_genericPoints B S hS hG x).mp hx U v _ hvEtale
         (hy ▸ chartPoint_pointsToScheme B S hS U v y)⟩, ?_⟩
-    show pointsMap B S hS (yoneda.obj U) v
+    change pointsMap B S hS (yoneda.obj U) v
       ((schemePointsHomeomorph B S hS U).symm (pointsToScheme B S hS U y)) = x
     rw [← schemePointsHomeomorph_apply B S hS U y,
       (schemePointsHomeomorph B S hS U).symm_apply_apply y]
@@ -270,7 +270,7 @@ theorem hasLocallyFiniteIrreducibleComponents_iff_finite_codimensionZeroPoints
       intro p hp
       exact (localRingDimension_eq_zero_iff_genericPoint_of_isRepresentable B S hS
         (isAlgebraicSpace_yoneda B S hS W) inferInstance p).mpr hp
-    show (irreducibleComponents V.toScheme).Finite
+    change (irreducibleComponents V.toScheme).Finite
     rw [← hW]
     exact finite_irreducibleComponents_of_finite_genericPoints
       (schemePointsHomeomorph B S hS W).symm hgeneric
@@ -377,7 +377,7 @@ private theorem existsUnique_comp_eq_of_normalization {U Uν Q : BigFppfOver B S
       e.hom ≫ Scheme.normalization ((BigFppfOver.toScheme B S hS).obj U) hU)
     [IsNormal ((BigFppfOver.toScheme B S hS).obj Q)] (a : Q ⟶ U)
     (ha : ∀ η : genericPoints ((BigFppfOver.toScheme B S hS).obj Q),
-      (BigFppfOver.toScheme B S hS).map a η.1 ∈
+      (BigFppfOver.toScheme B S hS).map a η.val ∈
         genericPoints ((BigFppfOver.toScheme B S hS).obj U)) :
     ∃! d : Q ⟶ Uν, d ≫ p = a := by
   obtain ⟨l, hl, hu⟩ := Scheme.existsUnique_lift_normalization hU _ ha
@@ -665,7 +665,7 @@ theorem bijOn_codimensionZeroPoints_hom (D : NormalizationData B S hS F)
       refine localRingDimension_eq_zero_of_mem_genericPoints B S hS hF U f hfe' _ ?_
       rw [pointsToScheme_pointsMap B S hS p z]
       exact hbij.1 hu
-    show localRingDimension B S hS (pointsMap B S hS D.space D.hom x) = 0
+    change localRingDimension B S hS (pointsMap B S hS D.space D.hom x) = 0
     rw [← hz, ← hcomm z]
     exact hgoal
   · obtain ⟨zU, hzU⟩ := hfSurj (pointsMap B S hS D.space D.hom x)
@@ -728,12 +728,12 @@ theorem existsUnique_lift_hom (D : NormalizationData B S hS F)
   have hqEtale : AlgebraicGeometry.Etale (T.map q) :=
     huEtaleP.property (v ≫ f) (yoneda.map b) q hWpb
   have _ : IsNormal (T.obj W) := isNormal_of_etale (T.map q)
-  have hgenericb : ∀ η : genericPoints (T.obj W), T.map b η.1 ∈ genericPoints (T.obj U) := by
+  have hgenericb : ∀ η : genericPoints (T.obj W), T.map b η.val ∈ genericPoints (T.obj U) := by
     intro η
-    obtain ⟨zW, hzW⟩ := surjective_pointsToScheme B S hS W η.1
-    have hqgen : T.map q η.1 ∈ genericPoints (T.obj V) :=
+    obtain ⟨zW, hzW⟩ := surjective_pointsToScheme B S hS W η.val
+    have hqgen : T.map q η.val ∈ genericPoints (T.obj V) :=
       genericPoints_image_of_generalizingMap _
-        (AlgebraicGeometry.Flat.generalizingMap (T.map q)) η.2
+        (AlgebraicGeometry.Flat.generalizingMap (T.map q)) η.property
     have hdimZ : localRingDimension B S hS
         (pointsMap B S hS (yoneda.obj V) v
           (pointsMap B S hS (yoneda.obj W) (yoneda.map q) zW)) = 0 :=
@@ -777,11 +777,11 @@ theorem existsUnique_lift_hom (D : NormalizationData B S hS F)
     hwEtale.property (yoneda.map q ≫ v) (yoneda.map s) t hR
   have _ : IsNormal (T.obj R) := isNormal_of_etale (T.map s)
   have hgenericcomp : ∀ m : R ⟶ W, AlgebraicGeometry.Etale (T.map m) →
-      ∀ η : genericPoints (T.obj R), T.map (m ≫ b) η.1 ∈ genericPoints (T.obj U) :=
+      ∀ η : genericPoints (T.obj R), T.map (m ≫ b) η.val ∈ genericPoints (T.obj U) :=
     fun m _ η ↦ by
       simpa only [Functor.map_comp, AlgebraicGeometry.Scheme.Hom.comp_apply] using
-        hgenericb ⟨T.map m η.1, genericPoints_image_of_generalizingMap _
-          (AlgebraicGeometry.Flat.generalizingMap (T.map m)) η.2⟩
+        hgenericb ⟨T.map m η.val, genericPoints_image_of_generalizingMap _
+          (AlgebraicGeometry.Flat.generalizingMap (T.map m)) η.property⟩
   obtain ⟨R₀, r₁, r₂, hR₀⟩ := exists_isPullback_yoneda_map B S hS hF u u
   have hxy : yoneda.map (s ≫ b) ≫ u = yoneda.map (t ≫ b) ≫ u := by
     have hsw : yoneda.map s ≫ yoneda.map q ≫ v ≫ f = yoneda.map t ≫ yoneda.map q ≫ v ≫ f := by
@@ -803,12 +803,12 @@ theorem existsUnique_lift_hom (D : NormalizationData B S hS F)
   have ha₀Surj : IsSurjective B S hS a₀ :=
     surjective_pointsMap_yoneda_map_comp B S hS r₁ u hr₁Surj huSurj
   obtain ⟨hR₀fin, R₀ν, p₀, g₀, e₀, hnormR₀, hpbR₀⟩ := D.chart R₀ a₀ ha₀Surj ha₀Etale
-  have hrGeneric : ∀ η : genericPoints (T.obj R), T.map r η.1 ∈ genericPoints (T.obj R₀) := by
+  have hrGeneric : ∀ η : genericPoints (T.obj R), T.map r η.val ∈ genericPoints (T.obj R₀) := by
     intro η
-    have hbGeneric : T.map r₁ (T.map r η.1) ∈ genericPoints (T.obj U) := by
+    have hbGeneric : T.map r₁ (T.map r η.val) ∈ genericPoints (T.obj U) := by
       rw [← AlgebraicGeometry.Scheme.Hom.comp_apply, ← Functor.map_comp, hr₁]
       exact hgenericcomp s hsEtale η
-    obtain ⟨zR₀, hzR₀⟩ := surjective_pointsToScheme B S hS R₀ (T.map r η.1)
+    obtain ⟨zR₀, hzR₀⟩ := surjective_pointsToScheme B S hS R₀ (T.map r η.val)
     have hdim : localRingDimension B S hS (pointsMap B S hS (yoneda.obj R₀) a₀ zR₀) = 0 := by
       rw [show pointsMap B S hS (yoneda.obj R₀) a₀ zR₀ =
         pointsMap B S hS (yoneda.obj U) u
@@ -864,7 +864,7 @@ theorem existsUnique_lift_hom (D : NormalizationData B S hS F)
   refine ⟨gSheaf.hom, ?_, ?_⟩
   · refine Sheaf.hom_ext_iff.mp (Cofork.IsColimit.hom_ext hcol
       (k := gSheaf ≫ (⟨D.hom⟩ : NF ⟶ FF)) (l := (⟨f⟩ : ZF ⟶ FF)) (Sheaf.hom_ext ?_))
-    show ((yoneda.map q ≫ v) ≫ gSheaf.hom) ≫ D.hom = (yoneda.map q ≫ v) ≫ f
+    change ((yoneda.map q ≫ v) ≫ gSheaf.hom) ≫ D.hom = (yoneda.map q ≫ v) ≫ f
     rw [hfg, hgW]
   · intro g' hg'
     have hcompat : ((yoneda.map q ≫ v) ≫ g') ≫ D.hom = yoneda.map b ≫ u := by
@@ -878,7 +878,7 @@ theorem existsUnique_lift_hom (D : NormalizationData B S hS F)
     have hafter : (yoneda.map q ≫ v) ≫ g' = gW := by rw [← hdg, hdSite]
     refine Sheaf.hom_ext_iff.mp (Cofork.IsColimit.hom_ext hcol
       (k := (⟨g'⟩ : ZF ⟶ NF)) (l := gSheaf) (Sheaf.hom_ext ?_))
-    show (yoneda.map q ≫ v) ≫ g' = (yoneda.map q ≫ v) ≫ gSheaf.hom
+    change (yoneda.map q ≫ v) ≫ g' = (yoneda.map q ≫ v) ≫ gSheaf.hom
     rw [hafter, hfg]
 
 /-! ### Finiteness of the normalization of a Nagata algebraic space -/
@@ -1018,7 +1018,7 @@ theorem hasLocallyFiniteIrreducibleComponents_of_range_pointsMap_eq_univ
   refine (exists_surjective_etale_chart_iff_hasLocallyFiniteIrreducibleComponents
     B S hS hR.1).mp ⟨P, i, hiSurj, hiEtale, fun V hV ↦ ?_⟩
   have himage := hU ⟨e '' (V : Set ((BigFppfOver.toScheme B S hS).obj P)),
-    e.isOpen_image.mpr V.2⟩ (hV.image e.continuous)
+    e.isOpen_image.mpr V.is_open'⟩ (hV.image e.continuous)
   exact (ncard_irreducibleComponents_le_of_surjective
     ((e.image (V : Set ((BigFppfOver.toScheme B S hS).obj P))).trans
       (Homeomorph.setCongr rfl)).symm
@@ -1144,9 +1144,5 @@ end NormalizationData
 add_to_stacks 0BB2 AlgebraicGeometry.Space.NormalizationData.hom
 
 end AlgebraicGeometry.Space
-
-/-! ### Generic points of a relative normalization of schemes -/
-
-add_to_stacks 0AYG AlgebraicGeometry.exists_genericPoint_irreducibleComponent_mapping_to
 
 end

@@ -81,7 +81,6 @@ theorem constantAdjunction_unit_app :
       (toSheafify (Opens.grothendieckTopology ↥X)
         ((Functor.const _).obj (CommRingCat.of Λ))).app (op ⊤) := by
   simp [constantAdjunction, constantSheafAdj, Adjunction.comp_unit_app]
-  rfl
 
 /-- The germ at `x` of the constant presheaf with value `Λ` is bijective on global sections. -/
 theorem bijective_germ_const (x : X) :

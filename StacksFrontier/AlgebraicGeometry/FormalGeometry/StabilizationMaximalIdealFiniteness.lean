@@ -120,13 +120,13 @@ public theorem depthAddDimGtOnZeroLocus_maximalIdeal_iff {I : Ideal A} (s : ℤ)
   rcases eq_or_ne I ⊤ with rfl | hI
   · have hempty : ∀ p : PrimeSpectrum A,
         p ∉ PrimeSpectrum.zeroLocus ((⊤ : Ideal A) : Set A) := fun p hp ↦
-      p.2.ne_top (top_le_iff.mp
+      p.isPrime.ne_top (top_le_iff.mp
         (SetLike.coe_subset_coe.mp ((PrimeSpectrum.mem_zeroLocus _ _).mp hp)))
     exact ⟨fun _ p hp ↦ absurd hp (hempty p), fun _ p hp ↦ absurd hp (hempty p)⟩
   refine ⟨fun h p hp hne ↦ ?_, fun h p hp hmm q hq ↦ ?_⟩
   · have h' := h p hp (fun hmm ↦ hne (by
       rwa [zeroLocus_maximalIdeal_inter hI, Set.mem_singleton_iff] at hmm)) (closedPoint A)
-      ⟨⟨closedPoint_mem_zeroLocus p.2.ne_top,
+      ⟨⟨closedPoint_mem_zeroLocus p.isPrime.ne_top,
         closedPoint_mem_zeroLocus (maximalIdeal.isMaximal A).ne_top⟩,
         closedPoint_mem_zeroLocus hI⟩
     rwa [ringKrullDim_localization_quotient_map_of_eq_closedPoint rfl] at h'

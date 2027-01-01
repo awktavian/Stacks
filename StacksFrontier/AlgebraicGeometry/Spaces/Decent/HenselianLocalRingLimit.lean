@@ -123,17 +123,17 @@ def isColimitHenselianCocone [G.Initial] :
     exact (congrArg m.hom (e.symm_apply_apply r)).symm.trans
       (DFunLike.congr_fun ((hext s).unique hψ' (hext s).exists.choose_spec) (e r))
 
-variable (hGaff : ∀ i, IsAffine (G.obj i).scheme.left.1)
+variable (hGaff : ∀ i, IsAffine (G.obj i).scheme.left.obj)
 
 /-- The stages are isomorphic to the spectra of their rings of global sections, naturally. -/
 def henselianStageIso :
     G ⋙ neighborhoodScheme B S hS X hX x ≅
       (G.op ⋙ globalSections B S hS X hX x).rightOp ⋙ Scheme.Spec :=
-  NatIso.ofComponents (fun i => haveI := hGaff i; (G.obj i).scheme.left.1.isoSpec) (by
+  NatIso.ofComponents (fun i => haveI := hGaff i; (G.obj i).scheme.left.obj.isoSpec) (by
     intro i j f
     have := hGaff i
     have := hGaff j
-    exact (Scheme.isoSpec_hom_naturality ((G.map f).hom.left.1)).symm)
+    exact (Scheme.isoSpec_hom_naturality ((G.map f).hom.left.hom)).symm)
 
 /-- The cone of schemes over `I` with vertex `Spec R`: the spectrum of the colimit cocone of
 rings, transported along the isomorphisms of the affine stages with the spectra of their rings
@@ -151,7 +151,7 @@ theorem henselianSchemeCone_pt :
 theorem henselianSchemeCone_π_app (i : I) :
     (henselianSchemeCone B S hS hX x hdec G e hGaff).π.app i =
       Spec.map (CommRingCat.ofHom (henselianLeg B S hS hX x hdec G e i)) ≫
-        (haveI := hGaff i; (G.obj i).scheme.left.1.isoSpec.inv) := rfl
+        (haveI := hGaff i; (G.obj i).scheme.left.obj.isoSpec.inv) := rfl
 
 /-- **`Spec R` is the limit of the affine stages.** -/
 def isLimitHenselianSchemeCone [G.Initial] :

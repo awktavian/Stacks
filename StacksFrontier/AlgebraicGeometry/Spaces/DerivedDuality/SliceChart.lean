@@ -27,13 +27,21 @@ of `K` to the slice at `V`.
 * [Stacks Project, Tag 04M0](https://stacks.math.columbia.edu/tag/04M0)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_representedAssociatedModule
+attribute [local instance] AlgebraicGeometry.Space.chartSliceEquiv_inverse_isDenseSubsite
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteColimits_representedAssociatedModule
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_representedAssociatedModule
+attribute [local instance] AlgebraicGeometry.Space.reprSite_hasPullbacks
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
 universe u
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 namespace AlgebraicGeometry.Space
 
@@ -98,9 +106,11 @@ variable (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hF : IsAlgebraicSpace B S 
   (V : SmallEtaleModel B S hS F)
 
 /-- The slice of the model at `V` has fibre products. -/
-instance sliceModel_hasPullbacks :
+theorem sliceModel_hasPullbacks :
     HasPullbacks ((smallEtaleModelRingedSite B S hS F hF).over V).C :=
   inferInstanceAs (HasPullbacks (Over (show SmallEtaleModel B S hS F from V)))
+
+attribute [local instance] AlgebraicGeometry.Space.sliceModel_hasPullbacks
 
 /-- **Restriction to the slice at `V`, on derived categories**: the restriction of `K` to the
 slice of the model at `V` is the transport along `chartSliceEquiv` of the transport to the model
@@ -206,10 +216,10 @@ def AffineChart : Type u :=
 /-- **The affine charts cover the model of the small étale site.** -/
 theorem affineChart_coversTop :
     (smallEtaleModelRingedSite B S hS F hF).J.CoversTop
-      (fun i : AffineChart B S hS F => (i.1 : (smallEtaleModelRingedSite B S hS F hF).C)) := by
+      (fun i : AffineChart B S hS F => (i.val : (smallEtaleModelRingedSite B S hS F hF).C)) := by
   intro W
   let e := smallEtaleModelEquivalence B S hS F
-  show Sieve.ofObjects _ W ∈ smallEtaleModelTopology B S hS F W
+  change Sieve.ofObjects _ W ∈ smallEtaleModelTopology B S hS F W
   refine (Functor.functorPushforward_mem_iff (G := e.functor) (smallEtaleModelTopology B S hS F)
     (SmallEtale.topology B S hS F)).1 ?_
   apply smallEtale_sieve_of_pointwise_covering B S hS F (e.functor.obj W)
@@ -230,7 +240,7 @@ theorem affineChart_coversTop :
     exact IsAffine.of_isIso ((BigFppfOver.toScheme B S hS).map
       ((SmallEtale.toOver B S hS F).map (e.counit.app c')))
   refine ⟨c', g, ⟨e.inverse.obj c', e.inverse.map g ≫ e.unitInv.app W, e.counitInv.app c',
-    (show ∃ i : AffineChart B S hS F, Nonempty (e.inverse.obj c' ⟶ i.1) from
+    (show ∃ i : AffineChart B S hS F, Nonempty (e.inverse.obj c' ⟶ i.val) from
       ⟨⟨e.inverse.obj c', hW'⟩, ⟨𝟙 _⟩⟩), eq_counitInv_comp_functor_map e g⟩, ⟨z, hzA⟩, ?_⟩
   rw [show (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS F).map g) = A.ι from
     chartOpenRestrictionHom_toScheme B S hS F (e.functor.obj W) A]

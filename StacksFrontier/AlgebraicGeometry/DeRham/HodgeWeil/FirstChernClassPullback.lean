@@ -114,8 +114,7 @@ section Realization
 
 open AlgebraicGeometry.SheafOfModules
 
-attribute [local implicit_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
-  Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local implicit_reducible] Stacks.SheafOfModules.Tensor.ringSheaf
 
 attribute [local instance] AlgebraicGeometry.SheafOfModules.abelianModules
   AlgebraicGeometry.SheafOfModules.hasSheafifyOpens
@@ -698,7 +697,7 @@ c₁^{Hodge}(f^*ℒ)` for an invertible `𝒪_X`-module `ℒ`, in the spelling
 `Stacks.WeilCohomology.picardClassOf` of `Stacks.WeilCohomology.FirstChernClassData.PullbackAxiom`,
 the pulled-back module being invertible by `Stacks.WeilCohomology.isInvertible_pullback_obj`. -/
 theorem hodgePullback_hodgeFirstChernClassModule_picardClassOf (L : X.Modules)
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L) :
+    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L) :
     hodgePullback g f' f h w 1 1
         (hodgeFirstChernClassModule f (Stacks.WeilCohomology.picardClassOf X L hL)) =
       hodgeFirstChernClassModule f'

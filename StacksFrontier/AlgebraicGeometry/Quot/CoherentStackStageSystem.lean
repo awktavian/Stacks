@@ -69,16 +69,16 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- The base change `X_T` of the situation to an affine test scheme is quasi-compact. -/
 theorem isQuasiCompactSpace_space (T : SchemesOver D.Y)
     (hT : IsAffine ((BigFppfOver.toScheme B S hS).obj T.left)) :
-    IsQuasiCompactSpace B S hS (D.space T).1 :=
+    IsQuasiCompactSpace B S hS (D.space T).obj :=
   isQuasiCompactSpace_of_isFinitePresentation B S hS (D.projection T).hom
-    ((schemeSpaceFunctor B S hS).obj T.left).2
+    ((schemeSpaceFunctor B S hS).obj T.left).property
     (isQuasiCompactSpace_yoneda_of_isAffine B S hS T.left hT) (D.isFinitePresentation_projection T)
 
 /-- The base change `X_T` of the situation to an affine test scheme is quasi-separated. -/
 theorem isAbsolutelyQuasiSeparated_space (hZ : B.Contains (⊤_ Scheme.{u})) (T : SchemesOver D.Y)
     (hT : IsAffine ((BigFppfOver.toScheme B S hS).obj T.left)) :
-    IsAbsolutelyQuasiSeparated B S hS hZ (D.space T).1 :=
-  isAbsolutelyQuasiSeparated_of_isFinitePresentation B S hS hZ (D.space T).2
+    IsAbsolutelyQuasiSeparated B S hS hZ (D.space T).obj :=
+  isAbsolutelyQuasiSeparated_of_isFinitePresentation B S hS hZ (D.space T).property
     (isAbsolutelyQuasiSeparated_of_isQuasiSeparatedScheme B S hS _ hZ
       ⟨T.left, inferInstance, ⟨Functor.RepresentableBy.yoneda T.left⟩⟩)
     (D.isFinitePresentation_projection T)
@@ -189,7 +189,7 @@ theorem isAffineHom_stageSpaceSystem_map {k k' : Over i} (m : k ⟶ k') :
 /-- The stages of the system of base changes are algebraic spaces. -/
 theorem isAlgebraicSpace_stageSpaceSystem (k : Over i) :
     IsAlgebraicSpace B S hS ((D.stageSpaceSystem E g).obj k) :=
-  (D.space ((D.stageTestSystem E g).obj k)).2
+  (D.space ((D.stageTestSystem E g).obj k)).property
 
 /-- The stages of the system of base changes are quasi-compact. -/
 theorem isQuasiCompactSpace_stageSpaceSystem (k : Over i) :

@@ -101,10 +101,10 @@ theorem hasFiniteChartAndRelationFibersAt_of_isEtale (f : X ⟶ Y) (hf : IsEtale
     let targetFiber := pointsMap B S hS RY θY ⁻¹' {y}
     have : Finite ↑targetFiber := hfinite.2.to_subtype
     let fiberMap : sourceFiber → targetFiber := fun z =>
-      ⟨pointsMap B S hS R ρ z.1, by
-        show pointsMap B S hS RY θY (pointsMap B S hS R ρ z.1) = y
+      ⟨pointsMap B S hS R ρ z.val, by
+        change pointsMap B S hS RY θY (pointsMap B S hS R ρ z.val) = y
         rw [← pointsMap_comp_apply, hρθ, pointsMap_comp_apply]
-        exact congrArg (pointsMap B S hS X f) z.2⟩
+        exact congrArg (pointsMap B S hS X f) z.property⟩
     exact Set.finite_coe_iff.mp <| Finite.of_injective fiberMap fun a b h => Subtype.ext
       ((pointsMap_injective_of_mono B S hS ρ) (congrArg Subtype.val h))
 

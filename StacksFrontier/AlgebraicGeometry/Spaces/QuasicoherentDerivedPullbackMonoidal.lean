@@ -31,6 +31,9 @@ needed: `Lf^*𝒪_Y ≅ 𝒪_X`, so the tensor structure determines a unit satis
 * [Stacks Project, Tag 07A4](https://stacks.math.columbia.edu/tag/07A4)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory MonoidalCategory
@@ -63,19 +66,20 @@ end CategoryTheory
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS}
 
 /-- Stacks 07A4 on `D_QCoh` is invertible. -/
-instance isIso_quasicoherentDerivedPullbackTensorComparison_app (f : X ⟶ Y)
-    (P : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2 ×
-      QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2) :
+theorem isIso_quasicoherentDerivedPullbackTensorComparison_app (f : X ⟶ Y)
+    (P : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property ×
+      QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property) :
     IsIso ((quasicoherentDerivedPullbackTensorComparison f).app P) :=
   (ObjectProperty.isIso_hom_iff _).1
     (inferInstanceAs (IsIso ((smallEtaleDerivedPullbackTensorIso f).hom.app (P.2.obj, P.1.obj))))
+
+attribute [local instance]
+  AlgebraicGeometry.Space.isIso_quasicoherentDerivedPullbackTensorComparison_app
 
 /-- **Stacks 07A4 on `D_QCoh` is compatible with the associators**, given that it is on `D(𝒪)`. -/
 theorem quasicoherentDerivedPullbackTensorComparison_associativity (f : X ⟶ Y)
@@ -95,7 +99,7 @@ theorem quasicoherentDerivedPullbackTensorComparison_associativity (f : X ⟶ Y)
           ((smallEtaleDerivedModulePullback B S hS f).obj A)
           ((smallEtaleDerivedModulePullback B S hS f).obj A')
           ((smallEtaleDerivedModulePullback B S hS f).obj A'')).hom)
-    (K L M : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2) :
+    (K L M : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property) :
     letI := quasicoherentDerivedMonoidal X
     letI := quasicoherentDerivedMonoidal Y
     (quasicoherentDerivedPullbackTensorComparison f).app (M, K ⊗ L) ≫
@@ -175,11 +179,6 @@ theorem isIso_quasicoherentDerivedPullbackOplaxMonoidal_η (f : X ⟶ Y)
   let := quasicoherentDerivedMonoidal Y
   OplaxOfAssoc.isIso_counit (quasicoherentDerivedModulePullback f)
     (fun K L => (quasicoherentDerivedPullbackTensorComparison f).app (L, K))
-    (fun g L => CategoryTheory.swapUncurry_naturality_left _ _ _
-      (quasicoherentDerivedPullbackTensorComparison f) g L)
-    (fun K g => CategoryTheory.swapUncurry_naturality_right _ _ _
-      (quasicoherentDerivedPullbackTensorComparison f) K g)
-    (quasicoherentDerivedPullbackTensorComparison_associativity f hassoc)
     (quasicoherentDerivedPullbackUnitIso f)
 
 /-- **Derived pullback is a monoidal functor on `D_QCoh`**, with the isomorphisms of Stacks 07A4
@@ -199,7 +198,7 @@ def quasicoherentDerivedPullbackMonoidal (f : X ⟶ Y) (hassoc : PullbackTensorA
 
 /-- The tensor structure map of `quasicoherentDerivedPullbackMonoidal` is Stacks 07A4. -/
 theorem quasicoherentDerivedPullbackMonoidal_δ (f : X ⟶ Y) (hassoc : PullbackTensorAssociativity f)
-    (K L : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2) :
+    (K L : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property) :
     @Functor.OplaxMonoidal.δ _ _ (quasicoherentDerivedMonoidal Y) _ _
         (quasicoherentDerivedMonoidal X) _
         (quasicoherentDerivedPullbackMonoidal f hassoc).toOplaxMonoidal K L =

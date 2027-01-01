@@ -41,7 +41,7 @@ theorem not_isRationalBridge_of_isAmple_dualizingSheafOverField (k : Type u) [Fi
     (hdim : topologicalKrullDim X = 1)
     [IsIso ((Scheme.ΓSpecIso (.of k)).inv ≫ (X ↘ Spec (.of k)).appTop)]
     (hnodal : Stacks.Curves.HasAtWorstNodalSingularities k X)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
       (Stacks.Duality.dualizingSheafOverField (X ↘ Spec (.of k)))]
     (hL : Scheme.Modules.IsAmple X (Stacks.Duality.dualizingSheafOverField (X ↘ Spec (.of k))))
     (C : X.IdealSheafData) : ¬ IsRationalBridge k X C := by
@@ -53,7 +53,7 @@ theorem not_isRationalBridge_of_isAmple_dualizingSheafOverField (k : Type u) [Fi
   let fC : C.subscheme ⟶ Spec (.of k) := C.subschemeι ≫ (X ↘ Spec (.of k))
   have hpos := invertibleCurveDegree_pullback_pos_of_isAmple_of_isAffineHom k fC hCdim
     C.subschemeι _ hL
-  let : SheafOfModules.IsInvertible C.subscheme.presheaf C.subscheme.ringCatSheaf.2
+  let : SheafOfModules.IsInvertible C.subscheme.presheaf C.subscheme.ringCatSheaf.property
       ((Scheme.Modules.pullback C.subschemeι).obj
         (Stacks.Duality.dualizingSheafOverField (X ↘ Spec (.of k)))) :=
     Stacks.Modules.isInvertible_pullback C.subschemeι _

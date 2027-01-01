@@ -44,15 +44,14 @@ which the universal quotient comes from `G`, again proper over `B`.
 
 open CategoryTheory CategoryTheory.Limits
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 universe u
 
 namespace AlgebraicGeometry.Space.QuotSituation
 
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (D : QuotSituation B S hS)
-  {G : Modules.{u, u} B S hS D.X.1 D.X.2} {hG : G.IsQuasicoherentOnSite} (φ : D.F ⟶ G) [Epi φ]
+  {G : Modules.{u, u} B S hS D.X.obj D.X.property} {hG : G.IsQuasicoherentOnSite} (φ : D.F ⟶
+      G) [Epi φ]
 
 /-- The quotient `F_T ⟶ G_T ⟶ 𝒬` over `T ⟶ B` induced by a quotient `G_T ⟶ 𝒬` over `T ⟶ B`. -/
 def inclusionFamily {T : BigFppfOver B S hS} (x : QuotFamilyOver (D.withModule G hG) T) :
@@ -127,10 +126,10 @@ def inclusionFamilyCohHom {T : BigFppfOver B S hS} (x : QuotFamilyOver (D.withMo
     (D.quotientSubobjectIso φ (CostructuredArrow.mk x.toBase) x.subobject).symm).hom
   isIso_fibre := Iso.isIso_hom _
 
-variable (L : Modules.{u, u} B S hS D.X.1 D.X.2)
-  [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.1)
+variable (L : Modules.{u, u} B S hS D.X.obj D.X.property)
+  [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.obj)
     ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS D.X.1 D.X.2).O)).property L]
+        (smallEtaleRingedSite B S hS D.X.obj D.X.property).O)).property L]
 
 /-- **The induced quotient has the same twisted Euler characteristics** as the quotient of
 `G_T`. -/
@@ -141,9 +140,9 @@ theorem twistedEuler_inclusionFamily {T : BigFppfOver B S hS}
       @CoherentObject.twistedEuler B S hS D.toCoherentSituation L hL
         (D.withModuleCohObject x) t n := by
   have : Stacks.SheafOfModules.IsInvertible
-      (structurePresheaf B S hS D.toCoherentSituation.X.1)
+      (structurePresheaf B S hS D.toCoherentSituation.X.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-        D.toCoherentSituation.X.1 D.toCoherentSituation.X.2).O)).property L := hL
+        D.toCoherentSituation.X.obj D.toCoherentSituation.X.property).O)).property L := hL
   exact CoherentHom.twistedEuler_eq (A := (D.inclusionFamily φ x).cohObject)
     (A' := D.withModuleCohObject x) L (D.inclusionFamilyCohHom φ x) t n
 
@@ -155,7 +154,7 @@ theorem mem_hilbertPolynomialQuot_withModule_iff {T : (BigFppfOver B S hS)ᵒᵖ
     x ∈ ((D.withModule G hG).hilbertPolynomialQuot L P).obj T ↔
       (D.quotSiteInclusion φ).app T x ∈ (D.hilbertPolynomialQuot L P).obj T := by
   rw [mem_hilbertPolynomialQuot_iff, mem_hilbertPolynomialQuot_iff]
-  show (∀ (t : (BigFppfOver.toScheme B S hS).obj T.unop) (n : ℤ),
+  change (∀ (t : (BigFppfOver.toScheme B S hS).obj T.unop) (n : ℤ),
       P n = @CoherentObject.twistedEuler B S hS D.toCoherentSituation L hL
         (D.withModuleCohObject (T := T.unop) x) t n) ↔
     ∀ (t : (BigFppfOver.toScheme B S hS).obj T.unop) (n : ℤ),
@@ -214,24 +213,24 @@ surjection `φ : F ⟶ G` of quasi-coherent `𝒪_X`-modules, an invertible `L` 
 `Quot^{P, L}_{F/X/B}` is represented by a scheme proper over `B`, so is `Quot^{P, L}_{G/X/B}`,
 by a closed subscheme of it (the image locus of `Quot_{G/X/B} ⟶ Quot_{F/X/B}`). -/
 theorem isRepresentedProper_hilbertPolynomialQuot_withModule_of_epi
-    (L : Modules.{u, u} B S hS D.X.1 D.X.2)
-    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.1)
+    (L : Modules.{u, u} B S hS D.X.obj D.X.property)
+    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS D.X.1 D.X.2).O)).property L]
+        (smallEtaleRingedSite B S hS D.X.obj D.X.property).O)).property L]
     (P : ℤ → ℤ) (h : D.IsRepresentedProper (D.hilbertPolynomialQuot L P)) :
     (D.withModule G hG).IsRepresentedProper ((D.withModule G hG).hilbertPolynomialQuot L P) := by
   obtain ⟨Z, e, q, he, hq⟩ := h
   let ι := D.quotSiteInclusion (hG := hG) φ
   let u : (D.hilbertPolynomialQuot L P).toFunctor.obj (Opposite.op Z) :=
     e.hom.app (Opposite.op Z) ⟨𝟙 Z⟩
-  let y : D.quotSitePresheaf.obj (Opposite.op Z) := u.1
+  let y : D.quotSitePresheaf.obj (Opposite.op Z) := u.val
   have e_nat : ∀ {T : BigFppfOver B S hS} (g : T ⟶ Z),
-      (e.hom.app (Opposite.op T) ⟨g⟩).1 = D.quotSitePresheaf.map g.op y := by
+      (e.hom.app (Opposite.op T) ⟨g⟩).val = D.quotSitePresheaf.map g.op y := by
     intro T g
     have := types_congr_hom (e.hom.naturality g.op) (⟨𝟙 Z⟩ : ULift.{u + 1} (Z ⟶ Z))
     have h1 : (yoneda.obj Z ⋙ uliftFunctor.{u + 1, u}).map g.op ⟨𝟙 Z⟩ = ⟨g⟩ :=
       congrArg ULift.up (Category.comp_id g)
-    exact (congrArg (fun w => (e.hom.app (Opposite.op T) w).1) h1.symm).trans
+    exact (congrArg (fun w => (e.hom.app (Opposite.op T) w).val) h1.symm).trans
       (congrArg Subtype.val this)
   have e_toBase : ∀ {T : BigFppfOver B S hS} (g : T ⟶ Z),
       yonedaEquiv (D.quotSitePresheaf.map g.op y).toBase.hom = q.app (Opposite.op T) g := by
@@ -245,10 +244,10 @@ theorem isRepresentedProper_hilbertPolynomialQuot_withModule_of_epi
   have hymem : ∀ {T : BigFppfOver B S hS} (g : T ⟶ Z),
       D.quotSitePresheaf.map g.op y ∈ (D.hilbertPolynomialQuot L P).obj (Opposite.op T) := by
     intro T g
-    exact e_nat g ▸ (e.hom.app (Opposite.op T) ⟨g⟩).2
+    exact e_nat g ▸ (e.hom.app (Opposite.op T) ⟨g⟩).property
   have hx₀mem : x₀ ∈ ((D.withModule G hG).hilbertPolynomialQuot L P).obj (Opposite.op T₀) := by
     rw [D.mem_hilbertPolynomialQuot_withModule_iff φ L P x₀]
-    show ι.app _ x₀ ∈ _
+    change ι.app _ x₀ ∈ _
     rw [hx₀]
     exact hymem s
   have hιmap : ∀ {T : BigFppfOver B S hS} (g : T ⟶ T₀),
@@ -256,8 +255,8 @@ theorem isRepresentedProper_hilbertPolynomialQuot_withModule_of_epi
         D.quotSitePresheaf.map (g ≫ s).op y := by
     intro T g
     rw [D.quotSiteInclusion_map φ g.op x₀]
-    show D.quotSitePresheaf.map g.op (ι.app _ x₀) = _
-    rw [hx₀, op_comp, FunctorToTypes.map_comp_apply]
+    change D.quotSitePresheaf.map g.op (ι.app _ x₀) = _
+    rw [hx₀, op_comp, Functor.map_comp_apply]
   let f : ∀ T : (BigFppfOver B S hS)ᵒᵖ,
       (yoneda.obj T₀ ⋙ uliftFunctor.{u + 1, u}).obj T →
         ((D.withModule G hG).hilbertPolynomialQuot L P).toFunctor.obj T := fun T g =>
@@ -267,7 +266,7 @@ theorem isRepresentedProper_hilbertPolynomialQuot_withModule_of_epi
     intro T
     constructor
     · rintro ⟨g⟩ ⟨g'⟩ hgg
-      have h1 := congrArg (fun w => ι.app T w.1) hgg
+      have h1 := congrArg (fun w => ι.app T w.val) hgg
       simp only [f, hιmap] at h1
       have h2 : e.hom.app T ⟨g ≫ s⟩ = e.hom.app T ⟨g' ≫ s⟩ :=
         Subtype.ext ((e_nat (g ≫ s)).trans (h1.trans (e_nat (g' ≫ s)).symm))
@@ -291,19 +290,19 @@ theorem isRepresentedProper_hilbertPolynomialQuot_withModule_of_epi
       intro T T' k
       ext ⟨g⟩
       refine Subtype.ext ?_
-      show (D.withModule G hG).quotSitePresheaf.map (k.unop ≫ g).op x₀ =
+      change (D.withModule G hG).quotSitePresheaf.map (k.unop ≫ g).op x₀ =
         (D.withModule G hG).quotSitePresheaf.map k
           ((D.withModule G hG).quotSitePresheaf.map g.op x₀)
-      rw [op_comp, FunctorToTypes.map_comp_apply]
+      rw [op_comp, Functor.map_comp_apply]
       rfl)
   have hsi : IsClosedImmersion B S hS (yoneda.map s) :=
     (presheaf_yoneda_map_iff B S hS inferInstance s).2 hs
   refine ⟨T₀, e₀, yoneda.map s ≫ q, ?_, isProper_comp' B S hS _ _
-    (isAlgebraicSpace_yoneda B S hS Z) D.Y.2
+    (isAlgebraicSpace_yoneda B S hS Z) D.Y.property
     (isProper_of_isClosedImmersion B S hS (isAlgebraicSpace_yoneda B S hS T₀)
       (isAlgebraicSpace_yoneda B S hS Z) _ hsi) hq⟩
   ext T ⟨g⟩
-  show ULift.up (yonedaEquiv ((D.withModule G hG).quotSitePresheaf.map g.op x₀).toBase.hom) =
+  change ULift.up (yonedaEquiv ((D.withModule G hG).quotSitePresheaf.map g.op x₀).toBase.hom) =
     ULift.up ((yoneda.map s ≫ q).app T g)
   congr 1
   rw [← D.quotSiteInclusion_app_toBase φ, hιmap g]
@@ -313,11 +312,11 @@ theorem isRepresentedProper_hilbertPolynomialQuot_withModule_of_epi
 surjection `φ : F ⟶ G` of quasi-coherent `𝒪_X`-modules, if `Quot^{P, L}_{F/X/B}` is represented
 by a scheme proper over `B`, so is `Quot^{P, L}_{G/X/B}`. -/
 theorem isRepresentedProper_hilbertPolynomialQuot_withModule (D : QuotSituation B S hS)
-    {G : Modules.{u, u} B S hS D.X.1 D.X.2} (hG : G.IsQuasicoherentOnSite) (φ : D.F ⟶ G)
-    [Epi φ] (L : Modules.{u, u} B S hS D.X.1 D.X.2)
-    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.1)
+    {G : Modules.{u, u} B S hS D.X.obj D.X.property} (hG : G.IsQuasicoherentOnSite) (φ : D.F ⟶ G)
+    [Epi φ] (L : Modules.{u, u} B S hS D.X.obj D.X.property)
+    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS D.X.1 D.X.2).O)).property L]
+        (smallEtaleRingedSite B S hS D.X.obj D.X.property).O)).property L]
     (P : ℤ → ℤ) (h : D.IsRepresentedProper (D.hilbertPolynomialQuot L P)) :
     (D.withModule G hG).IsRepresentedProper ((D.withModule G hG).hilbertPolynomialQuot L P) :=
   D.isRepresentedProper_hilbertPolynomialQuot_withModule_of_epi (hG := hG) φ L P h

@@ -98,9 +98,9 @@ category of families of curves by an equivalence `E` over the site. A smooth fam
 local complete intersection morphism whose singular locus is empty, hence finite over the base. -/
 theorem pointSet_curvesSmooth_subset_lciPlus_of_equivalence :
     (curvesOpenSubstackOfIsOpenCurvesLocus B hZ (isOpenCurvesLocus_isSmoothFamily B hZ) 𝒳 E
-        hE).1.pointSet B integerBase hZ ⊆
+        hE).val.pointSet B integerBase hZ ⊆
       (curvesOpenSubstackOfIsOpenCurvesLocus B hZ (isOpenCurvesLocus_lciPlus B hZ) 𝒳 E
-        hE).1.pointSet B integerBase hZ :=
+        hE).val.pointSet B integerBase hZ :=
   Stack.OpenSubstack.pointSet_mono B integerBase hZ
     (curvesOpenSubstackOfIsOpenCurvesLocus_mono B hZ _ _ (isSmoothFamily_le_lciPlus B hZ) _ _ _)
 
@@ -111,17 +111,17 @@ substack is open (Stacks 06FJ), and it is contained in `|Curves^{lci+}|`. -/
 theorem isOpen_pointSet_curvesSmooth_in_lciPlus_of_equivalence :
     letI := Stack.pointTopology B integerBase hZ 𝒳.val
     (curvesOpenSubstackOfIsOpenCurvesLocus B hZ (isOpenCurvesLocus_isSmoothFamily B hZ) 𝒳 E
-        hE).1.pointSet B integerBase hZ ⊆
+        hE).val.pointSet B integerBase hZ ⊆
       (curvesOpenSubstackOfIsOpenCurvesLocus B hZ (isOpenCurvesLocus_lciPlus B hZ) 𝒳 E
-        hE).1.pointSet B integerBase hZ ∧
+        hE).val.pointSet B integerBase hZ ∧
     IsOpen (Subtype.val ⁻¹'
       (curvesOpenSubstackOfIsOpenCurvesLocus B hZ (isOpenCurvesLocus_isSmoothFamily B hZ) 𝒳 E
-        hE).1.pointSet B integerBase hZ :
+        hE).val.pointSet B integerBase hZ :
       Set ((curvesOpenSubstackOfIsOpenCurvesLocus B hZ (isOpenCurvesLocus_lciPlus B hZ) 𝒳 E
-        hE).1.pointSet B integerBase hZ)) := by
+        hE).val.pointSet B integerBase hZ)) := by
   let := Stack.pointTopology B integerBase hZ 𝒳.val
   exact ⟨pointSet_curvesSmooth_subset_lciPlus_of_equivalence B hZ 𝒳 E hE,
-    (Stack.OpenSubstack.isOpen_pointSet B integerBase hZ _).preimage continuous_subtype_val⟩
+    (Stack.OpenSubstack.isOpen_pointSet B integerBase hZ _).preimage continuous_subtypeVal⟩
 
 include hE in
 /-- A morphism of families of curves, read in an algebraic stack `𝒳` through an equivalence `E`
@@ -149,7 +149,7 @@ theorem pointsWithin_closure_curvesSmooth_of_scheme_of_equivalence {k : Type u} 
     Stack.pointsWithin 𝒳
       (@closure _ (Stack.pointTopology B integerBase hZ 𝒳.val)
         ((curvesOpenSubstackOfIsOpenCurvesLocus B hZ (isOpenCurvesLocus_isSmoothFamily B hZ) 𝒳 E
-          hE).1.pointSet B integerBase hZ))
+          hE).val.pointSet B integerBase hZ))
       (E.functor.obj (curveFamilyOfScheme X B hZ hk hdim)) := by
   have hsyn : Syntomic X.hom :=
     (syntomic_iff_flat_and_isLocalCompleteIntersectionMorphism X.hom).2 ⟨inferInstance, hlci⟩
@@ -193,7 +193,7 @@ theorem pointsWithin_closure_curvesSmooth_of_scheme_of_equivalence {k : Type u} 
       totalMap := schemeSpaceMap (integerSiteMap B hZ hYη hY (g.fiberι η))
       cartesian := isPullback_schemeSpaceMap_integerSiteMap (IsPullback.of_hasPullback g _) }
   have hx₁ : (curvesOpenSubstackOfIsOpenCurvesLocus B hZ (isOpenCurvesLocus_isSmoothFamily B hZ)
-      𝒳 E hE).1.property (E.functor.obj x₁) :=
+      𝒳 E hE).val.property (E.functor.obj x₁) :=
     (curvesOpenSubstackOfIsOpenCurvesLocus_property_iff B hZ _ 𝒳 E hE x₁).2
       ((Space.isSmooth_yoneda_map_iff B integerBase hZ _).2 hsm)
   have := isHomLift_curvesEquivalence_map B hZ 𝒳 E hE m₁
@@ -213,10 +213,10 @@ the closure of `|Curves^{smooth}|`. -/
 theorem mem_closure_pointSet_curvesSmooth_of_mem_lciPlus_of_equivalence
     (x : Stack.AlgebraicStacks.points B integerBase hZ 𝒳)
     (hx : x ∈ (curvesOpenSubstackOfIsOpenCurvesLocus B hZ (isOpenCurvesLocus_lciPlus B hZ) 𝒳 E
-      hE).1.pointSet B integerBase hZ) :
+      hE).val.pointSet B integerBase hZ) :
     x ∈ @closure _ (Stack.pointTopology B integerBase hZ 𝒳.val)
       ((curvesOpenSubstackOfIsOpenCurvesLocus B hZ (isOpenCurvesLocus_isSmoothFamily B hZ) 𝒳 E
-        hE).1.pointSet B integerBase hZ) := by
+        hE).val.pointSet B integerBase hZ) := by
   obtain ⟨_, _, hK, X, _, hdim, hlci, hfin, q, rfl, ⟨m⟩⟩ :=
     exists_fieldValuedPoint_hom_curveFamilyOfScheme_of_mem_lciPlus_of_equivalence B hZ 𝒳 E hE x hx
   exact pointsWithin_closure_curvesSmooth_of_scheme_of_equivalence B hZ 𝒳 E hE hK X hdim hlci hfin
@@ -232,25 +232,25 @@ second, and it is dense there. -/
 theorem isOpen_dense_pointSet_curvesSmooth_in_lciPlus_of_equivalence :
     letI := Stack.pointTopology B integerBase hZ 𝒳.val
     (curvesOpenSubstackOfIsOpenCurvesLocus B hZ (isOpenCurvesLocus_isSmoothFamily B hZ) 𝒳 E
-        hE).1.pointSet B integerBase hZ ⊆
+        hE).val.pointSet B integerBase hZ ⊆
       (curvesOpenSubstackOfIsOpenCurvesLocus B hZ (isOpenCurvesLocus_lciPlus B hZ) 𝒳 E
-        hE).1.pointSet B integerBase hZ ∧
+        hE).val.pointSet B integerBase hZ ∧
     IsOpen (Subtype.val ⁻¹'
       (curvesOpenSubstackOfIsOpenCurvesLocus B hZ (isOpenCurvesLocus_isSmoothFamily B hZ) 𝒳 E
-        hE).1.pointSet B integerBase hZ :
+        hE).val.pointSet B integerBase hZ :
       Set ((curvesOpenSubstackOfIsOpenCurvesLocus B hZ (isOpenCurvesLocus_lciPlus B hZ) 𝒳 E
-        hE).1.pointSet B integerBase hZ)) ∧
+        hE).val.pointSet B integerBase hZ)) ∧
     Dense (Subtype.val ⁻¹'
       (curvesOpenSubstackOfIsOpenCurvesLocus B hZ (isOpenCurvesLocus_isSmoothFamily B hZ) 𝒳 E
-        hE).1.pointSet B integerBase hZ :
+        hE).val.pointSet B integerBase hZ :
       Set ((curvesOpenSubstackOfIsOpenCurvesLocus B hZ (isOpenCurvesLocus_lciPlus B hZ) 𝒳 E
-        hE).1.pointSet B integerBase hZ)) := by
+        hE).val.pointSet B integerBase hZ)) := by
   let := Stack.pointTopology B integerBase hZ 𝒳.val
   have hsub := pointSet_curvesSmooth_subset_lciPlus_of_equivalence B hZ 𝒳 E hE
   refine ⟨hsub, (isOpen_pointSet_curvesSmooth_in_lciPlus_of_equivalence B hZ 𝒳 E hE).2,
     fun x => ?_⟩
   rw [closure_subtype, Subtype.image_preimage_coe, Set.inter_eq_right.2 hsub]
-  exact mem_closure_pointSet_curvesSmooth_of_mem_lciPlus_of_equivalence B hZ 𝒳 E hE x x.2
+  exact mem_closure_pointSet_curvesSmooth_of_mem_lciPlus_of_equivalence B hZ 𝒳 E hE x x.property
 
 end Equivalence
 

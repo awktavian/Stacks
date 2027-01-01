@@ -16,6 +16,10 @@ shift of `K`. Then `RSheafHom(K', K)` is an invertible object of `D(O)`: on such
 of Stacks 0FPY holds, and clause (3) implies clause (1) on a locally ringed site.
 -/
 
+attribute [local instance] AlgebraicGeometry.RingedSite.InvertibleDerived.hasSheafify_over'
+attribute [local instance]
+  AlgebraicGeometry.RingedSite.InvertibleDerived.wEqualsLocallyBijective_over'
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite

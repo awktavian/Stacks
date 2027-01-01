@@ -45,16 +45,16 @@ namespace EtaleShriekStalk
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
-  (x : GeometricPoint B S hS Y.1)
+  (x : GeometricPoint B S hS Y.obj)
 
 section Presheaf
 
-variable (F : Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u})
+variable (F : Sheaf (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u})
 
 /-- The decomposition of the stalk of the extension by zero of `F` as the direct sum of the stalks
 of `F` at the lifts, with its source the fibre of the presheaf underlying the extension by zero. -/
 private def pStalkIso :
-    (etaleSitePoint B S hS Y.1 x Y.2).presheafFiber.obj
+    (etaleSitePoint B S hS Y.obj x Y.property).presheafFiber.obj
         ((abelianEtaleExtensionByZero B S hS f hf).obj F).obj ≅
       ∐ fun t : GeometricPointLift B S hS f.hom x =>
         (liftSitePoint B S hS f t).sheafFiber.obj F :=
@@ -71,11 +71,11 @@ private def pι (t : GeometricPointLift B S hS f.hom x) :
 
 /-- The decomposition `pStalkIso` sends the germ of a section over `W`, read in the extension by
 zero through the unit, to its germ at the induced lift in the corresponding summand. -/
-private theorem pStalkIso_germ (W : SmallEtale B S hS X.1)
+private theorem pStalkIso_germ (W : SmallEtale B S hS X.obj)
     (t : GeometricPointLift B S hS f.hom x)
     (w : (liftSitePoint B S hS f t).fiber.obj W) :
     extensionByZeroUnitApp B S hS f hf F W ≫
-        (etaleSitePoint B S hS Y.1 x Y.2).toPresheafFiber
+        (etaleSitePoint B S hS Y.obj x Y.property).toPresheafFiber
             ((smallEtalePostcomp B S hS f hf).obj W) (pushLift B S hS f hf W t w)
             ((abelianEtaleExtensionByZero B S hS f hf).obj F).obj ≫
           (pStalkIso B S hS f hf x F).hom =
@@ -85,13 +85,13 @@ private theorem pStalkIso_germ (W : SmallEtale B S hS X.1)
 /-- The germ at a lift, pushed into the fibre of the extension by zero through the inverse of
 `pStalkIso`, is the germ over the composite chart of that section read in the extension by zero
 through the unit. -/
-private theorem pι_pStalkIso_inv (W : SmallEtale B S hS X.1)
+private theorem pι_pStalkIso_inv (W : SmallEtale B S hS X.obj)
     (t : GeometricPointLift B S hS f.hom x)
     (w : (liftSitePoint B S hS f t).fiber.obj W) :
     ((liftSitePoint B S hS f t).toPresheafFiber W w F.obj ≫ pι B S hS f x F t) ≫
         (pStalkIso B S hS f hf x F).inv =
       extensionByZeroUnitApp B S hS f hf F W ≫
-        (etaleSitePoint B S hS Y.1 x Y.2).toPresheafFiber
+        (etaleSitePoint B S hS Y.obj x Y.property).toPresheafFiber
           ((smallEtalePostcomp B S hS f hf).obj W) (pushLift B S hS f hf W t w)
           ((abelianEtaleExtensionByZero B S hS f hf).obj F).obj := by
   rw [← pStalkIso_germ B S hS f hf x F W t w, Category.assoc, Category.assoc, Iso.hom_inv_id,
@@ -101,24 +101,24 @@ end Presheaf
 
 section Counit
 
-variable (G : Sheaf (SmallEtale.topology B S hS Y.1) AddCommGrpCat.{u})
+variable (G : Sheaf (SmallEtale.topology B S hS Y.obj) AddCommGrpCat.{u})
 
 /-- The identification of the stalk of `G|_X` at a lift with the stalk of `G` at `x̄`, between
 the fibres of the underlying presheaves. -/
 private def pRestr (t : GeometricPointLift B S hS f.hom x) :
     (liftSitePoint B S hS f t).presheafFiber.obj
         ((abelianEtaleRestriction B S hS f hf).obj G).obj ⟶
-      (etaleSitePoint B S hS Y.1 x Y.2).presheafFiber.obj G.obj :=
+      (etaleSitePoint B S hS Y.obj x Y.property).presheafFiber.obj G.obj :=
   (restrictionSheafFiberIso B S hS f hf t).hom.app G
 
 /-- `pRestr` sends the germ at a lift of a section of `G|_X` over `W` to the germ at `x̄` of the
 same section over the composite chart. -/
 private theorem pRestr_germ (t : GeometricPointLift B S hS f.hom x)
-    (W : SmallEtale B S hS X.1) (w : (liftSitePoint B S hS f t).fiber.obj W) :
+    (W : SmallEtale B S hS X.obj) (w : (liftSitePoint B S hS f t).fiber.obj W) :
     (liftSitePoint B S hS f t).toPresheafFiber W w
           ((abelianEtaleRestriction B S hS f hf).obj G).obj ≫
         pRestr B S hS f hf x G t =
-      (etaleSitePoint B S hS Y.1 x Y.2).toPresheafFiber
+      (etaleSitePoint B S hS Y.obj x Y.property).toPresheafFiber
         ((smallEtalePostcomp B S hS f hf).obj W) (pushLift B S hS f hf W t w) G.obj :=
   restrictionSheafFiberIso_toPresheafFiber B S hS f hf t G W w
 
@@ -126,7 +126,7 @@ private theorem pRestr_germ (t : GeometricPointLift B S hS f.hom x)
 private theorem pι_pStalkIsoC_inv_counit (t : GeometricPointLift B S hS f.hom x) :
     pι B S hS f x ((abelianEtaleRestriction B S hS f hf).obj G) t ≫
         (pStalkIso B S hS f hf x ((abelianEtaleRestriction B S hS f hf).obj G)).inv ≫
-          (etaleSitePoint B S hS Y.1 x Y.2).presheafFiber.map
+          (etaleSitePoint B S hS Y.obj x Y.property).presheafFiber.map
             ((abelianEtaleExtensionByZeroAdjunction B S hS f hf).counit.app G).hom =
       pRestr B S hS f hf x G t := by
   apply (liftSitePoint B S hS f t).presheafFiber_hom_ext
@@ -138,23 +138,23 @@ private theorem pι_pStalkIsoC_inv_counit (t : GeometricPointLift B S hS f.hom x
     congrArg (fun k : (abelianEtaleRestriction B S hS f hf).obj G ⟶
         (abelianEtaleRestriction B S hS f hf).obj G => k.hom.app (op W))
       ((abelianEtaleExtensionByZeroAdjunction B S hS f hf).right_triangle_components (Y := G))
-  have hnat : (etaleSitePoint B S hS Y.1 x Y.2).toPresheafFiber
+  have hnat : (etaleSitePoint B S hS Y.obj x Y.property).toPresheafFiber
           ((smallEtalePostcomp B S hS f hf).obj W) (pushLift B S hS f hf W t w)
           ((abelianEtaleExtensionByZero B S hS f hf).obj
             ((abelianEtaleRestriction B S hS f hf).obj G)).obj ≫
-        (etaleSitePoint B S hS Y.1 x Y.2).presheafFiber.map
+        (etaleSitePoint B S hS Y.obj x Y.property).presheafFiber.map
           ((abelianEtaleExtensionByZeroAdjunction B S hS f hf).counit.app G).hom =
       ((abelianEtaleExtensionByZeroAdjunction B S hS f hf).counit.app G).hom.app
           (op ((smallEtalePostcomp B S hS f hf).obj W)) ≫
-        (etaleSitePoint B S hS Y.1 x Y.2).toPresheafFiber
+        (etaleSitePoint B S hS Y.obj x Y.property).toPresheafFiber
           ((smallEtalePostcomp B S hS f hf).obj W) (pushLift B S hS f hf W t w) G.obj :=
-    (etaleSitePoint B S hS Y.1 x Y.2).toPresheafFiber_naturality
+    (etaleSitePoint B S hS Y.obj x Y.property).toPresheafFiber_naturality
       ((abelianEtaleExtensionByZeroAdjunction B S hS f hf).counit.app G).hom
       ((smallEtalePostcomp B S hS f hf).obj W) (pushLift B S hS f hf W t w)
   have hfin := congrArg
     (fun m : ((abelianEtaleRestriction B S hS f hf).obj G).obj.obj (op W) ⟶
         ((abelianEtaleRestriction B S hS f hf).obj G).obj.obj (op W) =>
-      m ≫ (etaleSitePoint B S hS Y.1 x Y.2).toPresheafFiber
+      m ≫ (etaleSitePoint B S hS Y.obj x Y.property).toPresheafFiber
         ((smallEtalePostcomp B S hS f hf).obj W) (pushLift B S hS f hf W t w) G.obj) h3
   rw [pRestr_germ, ← Category.assoc, ← Category.assoc, pι_pStalkIso_inv, Category.assoc, hnat]
   exact (Category.assoc _ _ _).symm.trans (hfin.trans (Category.id_comp _))
@@ -168,7 +168,7 @@ theorem liftedStalkι_stalkExtensionByZeroIso_inv_counit
     liftedStalkι B S hS f x ((abelianEtaleRestriction B S hS f hf).obj G) t ≫
         (stalkExtensionByZeroIso B S hS f hf x
             ((abelianEtaleRestriction B S hS f hf).obj G)).inv ≫
-          (etaleSitePoint B S hS Y.1 x Y.2).sheafFiber.map
+          (etaleSitePoint B S hS Y.obj x Y.property).sheafFiber.map
             ((abelianEtaleExtensionByZeroAdjunction B S hS f hf).counit.app G) =
       (restrictionSheafFiberIso B S hS f hf t).hom.app G :=
   pι_pStalkIsoC_inv_counit B S hS f hf x G t
@@ -182,12 +182,12 @@ identification. -/
 theorem stalkExtensionByZeroIso_inv_counit :
     (stalkExtensionByZeroIso B S hS f hf x
           ((abelianEtaleRestriction B S hS f hf).obj G)).inv ≫
-        (etaleSitePoint B S hS Y.1 x Y.2).sheafFiber.map
+        (etaleSitePoint B S hS Y.obj x Y.property).sheafFiber.map
           ((abelianEtaleExtensionByZeroAdjunction B S hS f hf).counit.app G) =
       Sigma.desc fun t : GeometricPointLift B S hS f.hom x =>
         (restrictionSheafFiberIso B S hS f hf t).hom.app G := by
   refine Sigma.hom_ext _ _ fun t => ?_
-  rw [Sigma.ι_desc]
+  rw [Sigma.ι_comp_desc]
   exact liftedStalkι_stalkExtensionByZeroIso_inv_counit B S hS f hf x G t
 
 end Counit
@@ -206,9 +206,9 @@ theorem isIso_sigma_ι_of_unique {I : Type u} [Unique I] (K : I → AddCommGrpCa
 /-- At a geometric point of `Y` with exactly one lift to `X`, the stalk of the counit of
 extension by zero is an isomorphism. -/
 theorem isIso_sheafFiber_counit_of_unique
-    (G : Sheaf (SmallEtale.topology B S hS Y.1) AddCommGrpCat.{u})
+    (G : Sheaf (SmallEtale.topology B S hS Y.obj) AddCommGrpCat.{u})
     [Unique (GeometricPointLift B S hS f.hom x)] :
-    IsIso ((etaleSitePoint B S hS Y.1 x Y.2).sheafFiber.map
+    IsIso ((etaleSitePoint B S hS Y.obj x Y.property).sheafFiber.map
       ((abelianEtaleExtensionByZeroAdjunction B S hS f hf).counit.app G)) := by
   have h := liftedStalkι_stalkExtensionByZeroIso_inv_counit B S hS f hf x G default
   have h₁ : IsIso (liftedStalkι B S hS f x
@@ -218,13 +218,13 @@ theorem isIso_sheafFiber_counit_of_unique
         ((abelianEtaleRestriction B S hS f hf).obj G) default ≫
       (stalkExtensionByZeroIso B S hS f hf x
           ((abelianEtaleRestriction B S hS f hf).obj G)).inv ≫
-        (etaleSitePoint B S hS Y.1 x Y.2).sheafFiber.map
+        (etaleSitePoint B S hS Y.obj x Y.property).sheafFiber.map
           ((abelianEtaleExtensionByZeroAdjunction B S hS f hf).counit.app G)) := by
     rw [h]
     infer_instance
   have h₃ : IsIso ((stalkExtensionByZeroIso B S hS f hf x
         ((abelianEtaleRestriction B S hS f hf).obj G)).inv ≫
-      (etaleSitePoint B S hS Y.1 x Y.2).sheafFiber.map
+      (etaleSitePoint B S hS Y.obj x Y.property).sheafFiber.map
         ((abelianEtaleExtensionByZeroAdjunction B S hS f hf).counit.app G)) :=
     IsIso.of_isIso_comp_left (liftedStalkι B S hS f x
       ((abelianEtaleRestriction B S hS f hf).obj G) default) _
@@ -233,9 +233,9 @@ theorem isIso_sheafFiber_counit_of_unique
 
 /-- At a geometric point of `Y` with no lift to `X`, the stalk of `f_!(G|_X)` vanishes. -/
 theorem isZero_sheafFiber_restriction_shriek_of_isEmpty
-    (G : Sheaf (SmallEtale.topology B S hS Y.1) AddCommGrpCat.{u})
+    (G : Sheaf (SmallEtale.topology B S hS Y.obj) AddCommGrpCat.{u})
     [IsEmpty (GeometricPointLift B S hS f.hom x)] :
-    IsZero ((etaleSitePoint B S hS Y.1 x Y.2).sheafFiber.obj
+    IsZero ((etaleSitePoint B S hS Y.obj x Y.property).sheafFiber.obj
       ((abelianEtaleExtensionByZero B S hS f hf).obj
         ((abelianEtaleRestriction B S hS f hf).obj G))) :=
   isZero_stalkExtensionByZero_of_isEmpty B S hS f hf x _

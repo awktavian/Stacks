@@ -199,13 +199,13 @@ variable (hm : maximalIdeal R' ≤ Ideal.map (algebraMap R R') (maximalIdeal R))
 
 /-- The image of an admissible symbol of `M` in `M'`. -/
 def mapAdmissibleSequence (e : AdmissibleSequence R M) : AdmissibleSequence R' M' :=
-  ⟨mapSequence g hlen e.1, isAdmissibleSequence_mapSequence hm g hlen e.2⟩
+  ⟨mapSequence g hlen e.val, isAdmissibleSequence_mapSequence hm g hlen e.property⟩
 
 omit [IsLocalHom (algebraMap R R')] in
 /-- The underlying sequence of `mapAdmissibleSequence hm g hlen e` is the image of that of `e`. -/
 @[simp]
 theorem mapAdmissibleSequence_val (e : AdmissibleSequence R M) :
-    (mapAdmissibleSequence hm g hlen e).1 = mapSequence g hlen e.1 :=
+    (mapAdmissibleSequence hm g hlen e).val = mapSequence g hlen e.val :=
   rfl
 
 /-- The map on the free vector spaces of admissible symbols, semilinear over the induced map of
@@ -226,36 +226,38 @@ the image of `c` in `κ'` times the symbol of the image of `e`. -/
 theorem determinantFreeMap_single (e : AdmissibleSequence R M) (c : ResidueField R) :
     determinantFreeMap hm g hlen (Finsupp.single e c) =
       ResidueField.map (algebraMap R R') c • symbol (mapAdmissibleSequence hm g hlen e) := by
-  show (Finsupp.single e c).sum (fun e c ↦ ResidueField.map (algebraMap R R') c •
+  change (Finsupp.single e c).sum (fun e c ↦ ResidueField.map (algebraMap R R') c •
     symbol (mapAdmissibleSequence hm g hlen e)) = _
   exact Finsupp.sum_single_index (by simp)
 
 /-- The map `determinantFreeMap` kills the admissible relation swapping two adjacent terms. -/
 theorem determinantFreeMap_swap (e : AdmissibleSequence R M) (a b : Fin (moduleLength R M))
-    (hba : b.val + 1 = a.val) (ha : ∀ r ∈ maximalIdeal R, r • e.1 a ∈ spanBefore (R := R) e.1 b)
+    (hba : b.val + 1 = a.val) (ha : ∀ r ∈ maximalIdeal R, r • e.val a ∈ spanBefore (R := R) e.val b)
     (hswap : IsAdmissibleSequence (R := R)
-      (Function.update (Function.update e.1 b (e.1 a)) a (e.1 b))) :
+      (Function.update (Function.update e.val b (e.val a)) a (e.val b))) :
     determinantFreeMap hm g hlen (Finsupp.single e 1 +
-      Finsupp.single ⟨Function.update (Function.update e.1 b (e.1 a)) a (e.1 b), hswap⟩ 1) = 0 := by
+      Finsupp.single ⟨Function.update (Function.update e.val b (e.val a)) a (e.val b), hswap⟩ 1)
+          = 0 := by
   rw [map_add, determinantFreeMap_single, determinantFreeMap_single, map_one, one_smul,
     one_smul, add_eq_zero_iff_eq_neg]
   have ha' : ∀ r ∈ maximalIdeal R',
-      r • (mapAdmissibleSequence hm g hlen e).1 (Fin.cast hlen.symm a) ∈
-        spanBefore (R := R') (mapAdmissibleSequence hm g hlen e).1 (Fin.cast hlen.symm b) := by
+      r • (mapAdmissibleSequence hm g hlen e).val (Fin.cast hlen.symm a) ∈
+        spanBefore (R := R') (mapAdmissibleSequence hm g hlen e).val (Fin.cast hlen.symm b) := by
     intro r hr
     rw [spanBefore, mapAdmissibleSequence_val, image_mapSequence_Iio]
     exact smul_mem_span_image_of_le_map hm g ha r hr
   have hupdate : mapSequence g hlen
-      (Function.update (Function.update e.1 b (e.1 a)) a (e.1 b)) =
-      Function.update (Function.update (mapAdmissibleSequence hm g hlen e).1
-          (Fin.cast hlen.symm b) ((mapAdmissibleSequence hm g hlen e).1 (Fin.cast hlen.symm a)))
-        (Fin.cast hlen.symm a) ((mapAdmissibleSequence hm g hlen e).1 (Fin.cast hlen.symm b)) := by
+      (Function.update (Function.update e.val b (e.val a)) a (e.val b)) =
+      Function.update (Function.update (mapAdmissibleSequence hm g hlen e).val
+          (Fin.cast hlen.symm b) ((mapAdmissibleSequence hm g hlen e).val (Fin.cast hlen.symm a)))
+        (Fin.cast hlen.symm a)
+            ((mapAdmissibleSequence hm g hlen e).val (Fin.cast hlen.symm b)) := by
     rw [mapSequence_update, mapSequence_update]
     rfl
   have hswap' : IsAdmissibleSequence (R := R')
-      (Function.update (Function.update (mapAdmissibleSequence hm g hlen e).1
-          (Fin.cast hlen.symm b) ((mapAdmissibleSequence hm g hlen e).1 (Fin.cast hlen.symm a)))
-        (Fin.cast hlen.symm a) ((mapAdmissibleSequence hm g hlen e).1 (Fin.cast hlen.symm b))) :=
+      (Function.update (Function.update (mapAdmissibleSequence hm g hlen e).val
+          (Fin.cast hlen.symm b) ((mapAdmissibleSequence hm g hlen e).val (Fin.cast hlen.symm a)))
+        (Fin.cast hlen.symm a) ((mapAdmissibleSequence hm g hlen e).val (Fin.cast hlen.symm b))) :=
     hupdate ▸ isAdmissibleSequence_mapSequence hm g hlen hswap
   rw [symbol_swap (mapAdmissibleSequence hm g hlen e) (Fin.cast hlen.symm a)
     (Fin.cast hlen.symm b) hba ha' hswap']
@@ -272,20 +274,20 @@ theorem determinantRelations_le_ker :
   | dependent e a ha =>
     rw [determinantFreeMap_single, map_one, one_smul]
     exact symbol_eq_zero_of_mem_spanBefore _ (Fin.cast hlen.symm a)
-      (map_mem_spanBefore g hlen e.1 (Fin.cast hlen.symm a) ha)
+      (map_mem_spanBefore g hlen e.val (Fin.cast hlen.symm a) ha)
   | unitChange e a unit replacement y ha hy hreplacement =>
     rw [map_sub, LinearMap.map_smulₛₗ, determinantFreeMap_single, determinantFreeMap_single,
       map_one, one_smul, one_smul, sub_eq_zero]
-    have ha' : (mapAdmissibleSequence hm g hlen e).1 (Fin.cast hlen.symm a) =
+    have ha' : (mapAdmissibleSequence hm g hlen e).val (Fin.cast hlen.symm a) =
         ((Units.map (algebraMap R R').toMonoidHom unit : R'ˣ) : R') • g replacement + g y := by
       rw [mapAdmissibleSequence_val, mapSequence_cast_symm, ha, map_add, map_smul,
-        Units.coe_map, RingHom.toMonoidHom_eq_coe, MonoidHom.coe_coe, algebraMap_smul]
+        Units.coe_map, RingHom.toMonoidHom_eq_coe, MonoidHom.coe_ofClass, algebraMap_smul]
     have hy' : g y ∈ spanBefore (R := R')
-        (mapAdmissibleSequence hm g hlen e).1 (Fin.cast hlen.symm a) :=
-      map_mem_spanBefore g hlen e.1 (Fin.cast hlen.symm a) hy
-    have hupdate := mapSequence_update g hlen e.1 a replacement
+        (mapAdmissibleSequence hm g hlen e).val (Fin.cast hlen.symm a) :=
+      map_mem_spanBefore g hlen e.val (Fin.cast hlen.symm a) hy
+    have hupdate := mapSequence_update g hlen e.val a replacement
     have hrep' : IsAdmissibleSequence (R := R')
-        (Function.update (mapAdmissibleSequence hm g hlen e).1 (Fin.cast hlen.symm a)
+        (Function.update (mapAdmissibleSequence hm g hlen e).val (Fin.cast hlen.symm a)
           (g replacement)) :=
       hupdate ▸ isAdmissibleSequence_mapSequence hm g hlen hreplacement
     rw [symbol_unitChange (mapAdmissibleSequence hm g hlen e) (Fin.cast hlen.symm a)
@@ -322,7 +324,7 @@ variable {R : Type u} {R' : Type v} [CommRing R] [IsLocalRing R] [CommRing R'] [
 def rangeMap (g : N →ₗ[R] N') (φ : N →ₗ[R] N) (φ' : N' →ₗ[R'] N')
     (hgφ : ∀ n, g (φ n) = φ' (g n)) : LinearMap.range φ →ₗ[R] LinearMap.range φ' where
   toFun z := ⟨g z, by
-    obtain ⟨n, hn⟩ := z.2
+    obtain ⟨n, hn⟩ := z.property
     exact ⟨g n, by rw [← hgφ, hn]⟩⟩
   map_add' _ _ := Subtype.ext (map_add g _ _)
   map_smul' c z := Subtype.ext (map_smul g c (z : N))
@@ -376,8 +378,8 @@ theorem map_periodicDeterminant_of_map
   obtain ⟨y, -, hys⟩ := AlgebraicGeometry.exists_spanning_symbol hψr
   have hx := span_symbol_eq_top hφr x hxs
   have hy := span_symbol_eq_top hψr y hys
-  choose xLift hxLift using fun i ↦ (x.1 i).2
-  choose yLift hyLift using fun j ↦ (y.1 j).2
+  choose xLift hxLift using fun i ↦ (x.val i).property
+  choose yLift hyLift using fun j ↦ (y.val j).property
   obtain ⟨hl, hr, hleft, hright, hd⟩ := AlgebraicGeometry.periodicDeterminant_symbol_eq
     φ ψ hφψ hψφ hN x y hx hy xLift yLift hxLift hyLift
   let x' := mapAdmissibleSequence hm (rangeMap g φ φ' hgφ) hlenφ x
@@ -388,9 +390,9 @@ theorem map_periodicDeterminant_of_map
     (span_range_mapSequence _ (span_range_rangeMap g hg ψ ψ' hgψ) hlenψ hys)
   let xLift' := mapSequence g hlenφ xLift
   let yLift' := mapSequence g hlenψ yLift
-  have hxLift' : ∀ i, φ' (xLift' i) = (x'.1 i : N') := fun i ↦
+  have hxLift' : ∀ i, φ' (xLift' i) = (x'.val i : N') := fun i ↦
     (hgφ _).symm.trans (congrArg g (hxLift _))
-  have hyLift' : ∀ j, ψ' (yLift' j) = (y'.1 j : N') := fun j ↦
+  have hyLift' : ∀ j, ψ' (yLift' j) = (y'.val j : N') := fun j ↦
     (hgψ _).symm.trans (congrArg g (hyLift _))
   obtain ⟨hl', hr', hleft', hright', -⟩ := AlgebraicGeometry.periodicDeterminant_symbol_eq
     φ' ψ' hφψ' hψφ' hN' x' y' hx' hy' xLift' yLift' hxLift' hyLift'
@@ -400,15 +402,15 @@ theorem map_periodicDeterminant_of_map
   have key := congrArg (determinantMap hm g hlen) hd
   rw [LinearMap.map_smulₛₗ, determinantMap_symbol, determinantMap_symbol] at key
   have e1 : mapAdmissibleSequence hm g hlen
-      ⟨fun i ↦ Fin.append (fun j ↦ (x.1 j : N)) yLift (Fin.cast hl i), hleft⟩ =
-      ⟨fun i ↦ Fin.append (fun j ↦ (x'.1 j : N')) yLift' (Fin.cast hl' i), hleft'⟩ :=
+      ⟨fun i ↦ Fin.append (fun j ↦ (x.val j : N)) yLift (Fin.cast hl i), hleft⟩ =
+      ⟨fun i ↦ Fin.append (fun j ↦ (x'.val j : N')) yLift' (Fin.cast hl' i), hleft'⟩ :=
     Subtype.ext (funext fun i ↦
-      map_append_cast g (fun j ↦ (x.1 j : N)) yLift hlenφ hlenψ hl hl' hlen i)
+      map_append_cast g (fun j ↦ (x.val j : N)) yLift hlenφ hlenψ hl hl' hlen i)
   have e2 : mapAdmissibleSequence hm g hlen
-      ⟨fun i ↦ Fin.append (fun j ↦ (y.1 j : N)) xLift (Fin.cast hr i), hright⟩ =
-      ⟨fun i ↦ Fin.append (fun j ↦ (y'.1 j : N')) xLift' (Fin.cast hr' i), hright'⟩ :=
+      ⟨fun i ↦ Fin.append (fun j ↦ (y.val j : N)) xLift (Fin.cast hr i), hright⟩ =
+      ⟨fun i ↦ Fin.append (fun j ↦ (y'.val j : N')) xLift' (Fin.cast hr' i), hright'⟩ :=
     Subtype.ext (funext fun i ↦
-      map_append_cast g (fun j ↦ (y.1 j : N)) xLift hlenψ hlenφ hr hr' hlen i)
+      map_append_cast g (fun j ↦ (y.val j : N)) xLift hlenψ hlenφ hr hr' hlen i)
   rw [e1, e2] at key
   rw [key]
   congr 1

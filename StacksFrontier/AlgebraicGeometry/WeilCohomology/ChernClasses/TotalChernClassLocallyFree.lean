@@ -80,7 +80,7 @@ structure IsTotalChernClassOnLocallyFree (𝔄 : ChernSetup.{u, v, v₁, w} C S)
   /-- Property (3): `c^A([ℒ]) = 1 + c₁^A(ℒ)` for an invertible module `ℒ`. -/
   invertible : ∀ (X : C) (L : (S.obj X).Modules)
     (hL : AlgebraicGeometry.SheafOfModules.IsInvertible (S.obj X).presheaf
-      (S.obj X).ringCatSheaf.2 L) (n : ℕ),
+      (S.obj X).ringCatSheaf.property L) (n : ℕ),
     c X (VectorBundleKZero.classOf (S.obj X) L) n =
       if n = 0 then 1 else if n = 1 then 𝔄.c₁ X (picardClassOf (S.obj X) L hL) else 0
 
@@ -91,7 +91,7 @@ private theorem eq_on_sum_classOf_invertible_onLocallyFree {𝔄 : ChernSetup.{u
     (hc' : IsTotalChernClassOnLocallyFree 𝔄 c') (P : C) (k : ℕ) :
     ∀ (L : Fin k → (S.obj P).Modules)
       (_ : ∀ j, AlgebraicGeometry.SheafOfModules.IsInvertible (S.obj P).presheaf
-        (S.obj P).ringCatSheaf.2 (L j)) (n : ℕ),
+        (S.obj P).ringCatSheaf.property (L j)) (n : ℕ),
       c P (∑ j, VectorBundleKZero.classOf (S.obj P) (L j)) n =
         c' P (∑ j, VectorBundleKZero.classOf (S.obj P) (L j)) n := by
   induction k with
@@ -167,7 +167,7 @@ theorem chernClass_central (j : ℕ) (b : 𝔄.A X) :
         refine Finset.sum_congr rfl fun i _ => ?_
         rw [map_mul, ← mul_assoc, hx (𝔄.pull (𝔄.bundleDatum X E r hE).proj b) (i : ℕ),
           mul_assoc]
-      show ∑ i : Fin (r + 1), _ * _ = ∑ i : Fin (r + 1), _ * _
+      change ∑ i : Fin (r + 1), _ * _ = ∑ i : Fin (r + 1), _ * _
       rw [hL, hR, topTerm, neg_mul, mul_neg, smul_mul_assoc, mul_smul_comm,
         hx (𝔄.pull (𝔄.bundleDatum X E r hE).proj b) (r + 1)]
     exact fun i => congrFun heq i
@@ -213,7 +213,7 @@ theorem chernClass_eq_of_relation (d : ℕ → 𝔄.A X) (hd0 : d 0 = 1)
   · rw [hd0, 𝔄.chernClass_zero X E r hE]
   rcases le_or_gt j (r + 1) with hle | hgt
   · rw [𝔄.chernClass_of_le X E r hE (by omega) hle, ← htuple]
-    show d j = ((-1 : ℤ) ^ (r + 1 - j)) • (((-1 : ℤ) ^ (r + 1 - j)) • d (r + 1 - (r + 1 - j)))
+    change d j = ((-1 : ℤ) ^ (r + 1 - j)) • (((-1 : ℤ) ^ (r + 1 - j)) • d (r + 1 - (r + 1 - j)))
     rw [show r + 1 - (r + 1 - j) = j from by omega, smul_smul, ← pow_add,
       show (r + 1 - j) + (r + 1 - j) = 2 * (r + 1 - j) from by omega, pow_mul]
     simp

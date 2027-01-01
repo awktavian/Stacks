@@ -78,7 +78,7 @@ variable {X Y Z : AlgebraicSpaces B S hS}
 function on an étale scheme chart of `Z` killed by `g♯ : 𝒪_Z ⟶ g_*𝒪_Y` is killed by
 `(f ≫ g)♯ : 𝒪_Z ⟶ (f ≫ g)_*𝒪_X`, for an arbitrary `f : X ⟶ Y`. -/
 theorem structureSharp_comp_app_apply_eq_zero (f : X ⟶ Y) (g : Y ⟶ Z)
-    (U : (SmallEtale B S hS Z.1)ᵒᵖ) (a : ToType ((structureRingSheaf B S hS Z).obj.obj U))
+    (U : (SmallEtale B S hS Z.obj)ᵒᵖ) (a : ToType ((structureRingSheaf B S hS Z).obj.obj U))
     (ha : ((structureSharp B S hS g).hom.app U).hom a = 0) :
     ((structureSharp B S hS (f ≫ g)).hom.app U).hom a = 0 := by
   have hzero : ((smallEtaleRingedToposHom B S hS g).fSharp.hom.app U).hom a = 0 :=
@@ -94,7 +94,7 @@ theorem structureSharp_comp_app_apply_eq_zero (f : X ⟶ Y) (g : Y ⟶ Z)
 scheme chart of `Z` the kernel of `g♯` is contained in the kernel of `(f ≫ g)♯`, for an arbitrary
 `f`. -/
 theorem ker_structureSharp_le_comp (f : X ⟶ Y) (g : Y ⟶ Z)
-    (U : (SmallEtale B S hS Z.1)ᵒᵖ) :
+    (U : (SmallEtale B S hS Z.obj)ᵒᵖ) :
     RingHom.ker ((structureSharp B S hS g).hom.app U).hom ≤
       RingHom.ker ((structureSharp B S hS (f ≫ g)).hom.app U).hom := fun _ ha =>
   RingHom.mem_ker.2 (structureSharp_comp_app_apply_eq_zero B S hS f g U _ (RingHom.mem_ker.1 ha))
@@ -102,7 +102,7 @@ theorem ker_structureSharp_le_comp (f : X ⟶ Y) (g : Y ⟶ Z)
 /-- **Precomposition with an isomorphism does not change the kernel of the structure map.** On
 sections over an étale scheme chart of `Z` the kernel of `(e.hom ≫ f)♯` is the kernel of `f♯`. -/
 theorem ker_structureSharp_iso_comp (e : X ≅ Y) (f : Y ⟶ Z)
-    (U : (SmallEtale B S hS Z.1)ᵒᵖ) :
+    (U : (SmallEtale B S hS Z.obj)ᵒᵖ) :
     RingHom.ker ((structureSharp B S hS (e.hom ≫ f)).hom.app U).hom =
       RingHom.ker ((structureSharp B S hS f).hom.app U).hom := by
   refine le_antisymm ?_ (ker_structureSharp_le_comp B S hS e.hom f U)

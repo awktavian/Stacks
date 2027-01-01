@@ -122,7 +122,7 @@ public noncomputable def rawComparison
       ⋀[IsLocalRing.ResidueField R]^(moduleLength R M) M :=
   Finsupp.linearCombination (IsLocalRing.ResidueField R)
     (fun e : AdmissibleSequence R M ↦
-      exteriorPower.ιMulti (IsLocalRing.ResidueField R) (moduleLength R M) e.1)
+      exteriorPower.ιMulti (IsLocalRing.ResidueField R) (moduleLength R M) e.val)
 
 /-- `rawComparison` on a single symbol. -/
 public lemma rawComparison_single
@@ -130,7 +130,7 @@ public lemma rawComparison_single
     [Module (IsLocalRing.ResidueField R) M] [IsScalarTower R (IsLocalRing.ResidueField R) M]
     (e : AdmissibleSequence R M) :
     rawComparison R M (Finsupp.single e 1) =
-      exteriorPower.ιMulti (IsLocalRing.ResidueField R) (moduleLength R M) e.1 := by
+      exteriorPower.ιMulti (IsLocalRing.ResidueField R) (moduleLength R M) e.val := by
   simp [rawComparison]
 
 /-- `rawComparison` kills every admissible relation. -/
@@ -146,30 +146,30 @@ public lemma rawComparison_relation
   | dependent e a ha =>
     rw [rawComparison_single]
     simpa only [Function.update_eq_self] using
-      alternatingMap_update_eq_zero_of_mem_spanBefore f e.1 a (e.1 a)
-        (spanBefore_le_residue R M e.1 a _ ha)
+      alternatingMap_update_eq_zero_of_mem_spanBefore f e.val a (e.val a)
+        (spanBefore_le_residue R M e.val a _ ha)
   | unitChange e a unit replacement x ha hx hreplacement =>
     simp only [map_sub, map_smul, rawComparison_single, sub_eq_zero]
-    show f e.1 = (IsLocalRing.residue R unit) •
-      f (Function.update e.1 a replacement)
-    have hxa : f (Function.update e.1 a x) = 0 :=
-      alternatingMap_update_eq_zero_of_mem_spanBefore f e.1 a x
-        (spanBefore_le_residue R M e.1 a x hx)
+    change f e.val = (IsLocalRing.residue R unit) •
+      f (Function.update e.val a replacement)
+    have hxa : f (Function.update e.val a x) = 0 :=
+      alternatingMap_update_eq_zero_of_mem_spanBefore f e.val a x
+        (spanBefore_le_residue R M e.val a x hx)
     calc
-      f e.1 = f (Function.update e.1 a ((unit : R) • replacement + x)) := by
+      f e.val = f (Function.update e.val a ((unit : R) • replacement + x)) := by
         rw [← ha, Function.update_eq_self]
-      _ = f (Function.update e.1 a ((unit : R) • replacement)) +
-            f (Function.update e.1 a x) := f.map_update_add e.1 a _ _
-      _ = (IsLocalRing.residue R unit) • f (Function.update e.1 a replacement) := by
+      _ = f (Function.update e.val a ((unit : R) • replacement)) +
+            f (Function.update e.val a x) := f.map_update_add e.val a _ _
+      _ = (IsLocalRing.residue R unit) • f (Function.update e.val a replacement) := by
         rw [hxa, add_zero, ← IsScalarTower.algebraMap_smul K (unit : R) replacement,
           f.map_update_smul, IsLocalRing.ResidueField.algebraMap_eq]
   | swap e a b hba ha hswap =>
     simp only [map_add, rawComparison_single, add_eq_zero_iff_eq_neg]
-    show f e.1 = -f (Function.update (Function.update e.1 b (e.1 a)) a (e.1 b))
+    change f e.val = -f (Function.update (Function.update e.val b (e.val a)) a (e.val b))
     have hab : a ≠ b := by omega
     have hswapFun :
-        Function.update (Function.update e.1 b (e.1 a)) a (e.1 b) =
-          e.1 ∘ Equiv.swap a b := by
+        Function.update (Function.update e.val b (e.val a)) a (e.val b) =
+          e.val ∘ Equiv.swap a b := by
       funext j
       by_cases hja : j = a
       · subst j
@@ -178,7 +178,7 @@ public lemma rawComparison_relation
       · subst j
         simp [Equiv.swap_apply_right, hab.symm]
       simp [hja, hjb, Equiv.swap_apply_of_ne_of_ne hja hjb]
-    rw [hswapFun, f.map_swap e.1 hab]
+    rw [hswapFun, f.map_swap e.val hab]
     simp
 
 /-- The map from the determinant to the top exterior power induced by `rawComparison`. -/
@@ -198,7 +198,7 @@ public lemma comparisonMap_symbol
     [Module (IsLocalRing.ResidueField R) M] [IsScalarTower R (IsLocalRing.ResidueField R) M]
     (e : AdmissibleSequence R M) :
     comparisonMap R M (symbol e) =
-      exteriorPower.ιMulti (IsLocalRing.ResidueField R) (moduleLength R M) e.1 :=
+      exteriorPower.ιMulti (IsLocalRing.ResidueField R) (moduleLength R M) e.val :=
   rawComparison_single R M e
 
 /-- `comparisonMap` is surjective. -/
@@ -245,7 +245,7 @@ public structure DeterminantExteriorPowerComparison
     equiv (symbol e) =
       exteriorPower.ιMulti (IsLocalRing.ResidueField R)
         (Module.finrank (IsLocalRing.ResidueField R) M)
-        (fun i ↦ e.1 (Fin.cast length_eq_finrank.symm i))
+        (fun i ↦ e.val (Fin.cast length_eq_finrank.symm i))
 
 /-- For a finite-dimensional module over the residue field of a local ring, the determinant
 defined from admissible symbols is isomorphic to its top exterior power. Under this

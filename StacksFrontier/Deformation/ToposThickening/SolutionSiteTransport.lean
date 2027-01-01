@@ -29,8 +29,8 @@ This is how the problem on the small étale site of an algebraic space, whose ob
 
 ## Main definitions
 
-* `AlgebraicGeometry.RingedTopos.ofSiteEquivalence`: the ringed topos `X'`.
-* `AlgebraicGeometry.RingedTopos.ofSiteEquivalenceToposHom`: the equivalence `Sh(𝒟) ⟶ Sh(𝒞)` as a
+* `AlgebraicGeometry.RingedSite.ofSiteEquivalence`: the ringed topos `X'`.
+* `AlgebraicGeometry.RingedSite.ofSiteEquivalenceToposHom`: the equivalence `Sh(𝒟) ⟶ Sh(𝒞)` as a
   morphism of topoi, with inverse image restriction along `G`.
 * `Deformation.ToposThickening.RingedToposExtensionProblem.siteTransport`: the problem `S'`.
 * `Deformation.ToposThickening.RingedToposExtensionProblem.siteTransportIsomorphismClassesEquiv`:
@@ -50,14 +50,14 @@ open Stacks.Sheaves.ToposPullback
 
 universe u v₁ w₁ v₂ w₂ v' u' z t
 
-namespace AlgebraicGeometry.RingedTopos
+namespace AlgebraicGeometry.RingedSite
 
-variable (X : RingedTopos.{w₁, v₁, u}) {D : Type v₂} [Category.{w₂} D]
+variable (X : RingedSite.{v₁, w₁, u}) {D : Type v₂} [Category.{w₂} D]
   (K : GrothendieckTopology D) (e : X.C ≌ D) [e.inverse.IsDenseSubsite K X.J]
 
 /-- **The ringed topos `(Sh(𝒟), G^s𝒪)`** on a site `𝒟` equivalent to the site of `X`, with the
 restriction of the structure sheaf along `G = e.inverse`. -/
-abbrev ofSiteEquivalence : RingedTopos.{w₂, v₂, u} where
+abbrev ofSiteEquivalence : RingedSite.{v₂, w₂, u} where
   C := D
   J := K
   O := (e.inverse.sheafPushforwardContinuous CommRingCat.{u} K X.J).obj X.O
@@ -70,7 +70,7 @@ def ofSiteEquivalenceToposHom : MorphismOfTopoi (X.ofSiteEquivalence K e).Topos 
   adj := (Equivalence.sheafCongr X.J K e (Type u)).toAdjunction
   preservesFiniteLimits := inferInstance
 
-end AlgebraicGeometry.RingedTopos
+end AlgebraicGeometry.RingedSite
 
 namespace Deformation.AlgebraExtension
 
@@ -272,7 +272,7 @@ namespace Deformation.ToposThickening.RingedToposExtensionProblem
 
 open AlgebraicGeometry
 
-variable {X : RingedTopos.{w₁, v₁, u}} {B : RingedTopos.{v', u', u}}
+variable {X : RingedSite.{v₁, w₁, u}} {B : RingedSite.{u', v', u}}
   [X.J.HasSheafCompose (forget RingCat.{u})] [B.J.HasSheafCompose (forget RingCat.{u})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [B.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]

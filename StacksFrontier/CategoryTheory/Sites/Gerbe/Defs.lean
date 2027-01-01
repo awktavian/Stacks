@@ -119,7 +119,7 @@ theorem locallyNonempty_iff_family {p : 𝒮 ⥤ 𝒞} (hp : p.IsFiberedInGroupo
     refine ⟨Sieve.ofArrows V f, hcov, fun W g hg ↦ ?_⟩
     obtain ⟨i, a, rfl⟩ := Sieve.mem_ofArrows_iff .. |>.1 hg
     obtain ⟨x⟩ := hne i
-    obtain ⟨y, φ, hφ⟩ := hp.exists_lift a x.1 x.2
+    obtain ⟨y, φ, hφ⟩ := hp.exists_lift a x.val x.property
     exact ⟨⟨y, IsHomLift.domain_eq p a φ⟩⟩
 
 /-- For a category fibred in groupoids, local connectedness is equivalent to its covering-family

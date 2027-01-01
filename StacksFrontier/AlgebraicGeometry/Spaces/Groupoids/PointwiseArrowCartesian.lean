@@ -62,10 +62,10 @@ theorem evaluationMap_map_eq_iff {C : Type u} [Category.{v} C]
     (G : GroupoidInFunctors.{u, v, w} C) {T T' : C} (f : T ⟶ T')
     {x y : G.Evaluation T} (δ₁ δ₂ : x ⟶ y) :
     (evaluationMap G f).map δ₁ = (evaluationMap G f).map δ₂ ↔
-      G.arrows.map f (G.evaluationArrowEquiv T x y δ₁).1 =
-        G.arrows.map f (G.evaluationArrowEquiv T x y δ₂).1 :=
+      G.arrows.map f (G.evaluationArrowEquiv T x y δ₁).val =
+        G.arrows.map f (G.evaluationArrowEquiv T x y δ₂).val :=
   ⟨fun h => (evaluationMap_map_arrow G f δ₁).symm.trans
-      ((congrArg (fun t => (G.evaluationArrowEquiv T' _ _ t).1) h).trans
+      ((congrArg (fun t => (G.evaluationArrowEquiv T' _ _ t).val) h).trans
         (evaluationMap_map_arrow G f δ₂)),
     fun h => (G.evaluationArrowEquiv T' _ _).injective (Subtype.ext
       ((evaluationMap_map_arrow G f δ₁).trans (h.trans (evaluationMap_map_arrow G f δ₂).symm)))⟩
@@ -124,8 +124,8 @@ theorem pointwiseToQuotientStack_comp_ι_map_eq_iff (G : GroupoidInAlgebraicSpac
         μ ≫ (pointwiseToQuotientStack G).map
           ((CoGrothendieck.ι (evaluationGroupoidFunctor G.toGroupoidInFunctors ⋙
             Grpd.forgetToCat).toPseudofunctor' T).map δ₂) ↔
-      G.arrows.obj.map χ.op (G.toGroupoidInFunctors.evaluationArrowEquiv (op T) a a' δ₁).1 =
-        G.arrows.obj.map χ.op (G.toGroupoidInFunctors.evaluationArrowEquiv (op T) a a' δ₂).1 := by
+      G.arrows.obj.map χ.op (G.toGroupoidInFunctors.evaluationArrowEquiv (op T) a a' δ₁).val =
+        G.arrows.obj.map χ.op (G.toGroupoidInFunctors.evaluationArrowEquiv (op T) a a' δ₂).val := by
   refine Iff.trans (Functor.map_comp_eq_iff_of_isStronglyCartesian
     (isFibredOneMorphism_pointwiseToQuotientStack G) (faithful_pointwiseToQuotientStack G)
     (CoGrothendieck.cartesianLift (F := (evaluationGroupoidFunctor

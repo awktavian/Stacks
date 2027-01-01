@@ -71,7 +71,7 @@ theorem isFiniteLocallyFreeOnSite_of_pullback_isFpqcCovering
   refine
     (Stacks.SheafOfModules.isFiniteLocallyFreeOnSite_iff_exists_cover_isFiniteLocallyFreeOnSite
       (smallEtaleRingedSite B S hS X.obj X.property) F).2
-      ⟨{T : SmallEtale B S hS X.obj // IsAffine (chartScheme T)}, fun T ↦ T.1,
+      ⟨{T : SmallEtale B S hS X.obj // IsAffine (chartScheme T)}, fun T ↦ T.val,
         SmallEtale.coversTop_affineCharts B S hS X.obj, ?_⟩
   rintro ⟨T, hT⟩
   obtain ⟨M, hMqc, hfree, htransport⟩ := hchart T hT

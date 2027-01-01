@@ -150,10 +150,12 @@ variable (s : FibredCategorySituation.{uD, vD, uC, vC, max w uD vD uC vC})
 /-- Abelian sheaves can be sheafified for the topology the target of the reduced situation
 inherits, that topology being the topology of the base site. Instance search does not see that
 identification, so the instance is restated here. -/
-instance hasWeakSheafifyToMorphismSituationTotalTopology :
+theorem hasWeakSheafifyToMorphismSituationTotalTopology :
     HasWeakSheafify s.toMorphismSituation.totalTopology AddCommGrpCat.{max w uD vD uC vC} := by
   rw [s.toMorphismSituation_totalTopology]
   exact s.hasSheafifyBaseTopology.isRightAdjoint
+
+attribute [local instance] hasWeakSheafifyToMorphismSituationTotalTopology
 
 /-- `g^{-1}` of the reduced situation is `π^{-1}`: both are restriction of abelian sheaves along
 `p` between the same two sites. -/

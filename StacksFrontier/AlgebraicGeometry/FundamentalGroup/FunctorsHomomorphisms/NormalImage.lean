@@ -70,11 +70,11 @@ private theorem normal_range_iff_open_overgroups
     let L : ClosedSubgroup K :=
       { toSubgroup := MonoidHom.range f.toMonoidHom
         isClosed' := by
-          show IsClosed (Set.range f.toContinuousMap)
+          change IsClosed (Set.range f.toContinuousMap)
           simpa only [Set.image_univ] using (isCompact_univ.image f.continuous).isClosed }
     refine ⟨fun a ha g ↦ ?_⟩
     obtain ⟨x, rfl⟩ := MonoidHom.mem_range.mp ha
-    show g * f x * g⁻¹ ∈ (L : Subgroup K)
+    change g * f x * g⁻¹ ∈ (L : Subgroup K)
     rw [ProfiniteGrp.closedSubgroup_eq_sInf_open L]
     exact Subgroup.mem_sInf.mpr fun N hN ↦ hU ⟨N, hN.1⟩ (fun y ↦ hN.2 ⟨y, rfl⟩) g x
 
@@ -114,7 +114,7 @@ private theorem fixed_point_gives_morphism
       comm := by
         intro g
         ext z
-        show y = g • y
+        change y = g • y
         exact (hy g).symm }
   obtain ⟨f, -⟩ := (PreGaloisCategory.functorToAction F).map_surjective p
   exact ⟨f⟩
@@ -138,13 +138,13 @@ private theorem inducedHom_app_apply
     {C : Type u'} [Category.{v'} C] {D : Type u''} [Category.{v''} D]
     (F : C ⥤ FintypeCat.{w}) (F' : D ⥤ FintypeCat.{w}) (H : C ⥤ D)
     (t : H ⋙ F' ≅ F) (σ : Aut F') (X : C) (y : (F'.obj (H.obj X)).obj) :
-    ((inducedHom F F' H t σ).hom.app X) ((t.hom.app X) y) =
-      (t.hom.app X) ((σ.hom.app (H.obj X)) y) := by
+    ((inducedHom F F' H t σ).asIso.hom.app X) ((t.hom.app X) y) =
+      (t.hom.app X) ((σ.asIso.hom.app (H.obj X)) y) := by
   let β := ((Functor.whiskeringLeft C D FintypeCat).obj H).mapAut F' σ
-  have hβ : β.hom.app X = σ.hom.app (H.obj X) := rfl
-  show ((t.conjAut β).hom.app X) ((t.hom.app X) y) = _
+  have hβ : β.asIso.hom.app X = σ.asIso.hom.app (H.obj X) := rfl
+  change ((t.conjAut β).asIso.hom.app X) ((t.hom.app X) y) = _
   rw [Iso.conjAut_apply]
-  show ((t.symm.hom.app X ≫ β.hom.app X ≫ t.hom.app X).hom) ((t.hom.app X) y) = _
+  change ((t.symm.hom.app X ≫ β.asIso.hom.app X ≫ t.hom.app X).hom) ((t.hom.app X) y) = _
   simp [hβ]
 
 private theorem finite_coproduct_terminal_of_action_trivial
@@ -218,14 +218,14 @@ public theorem normal_range_iff_connected_image_finite_coproduct_of_terminal
     let x : (F'.obj X').obj := (t'.hom.app X').hom y
     have hmapAuto (σ : Aut F'') :
         d'.hom σ = inducedHom F' F'' H' t' σ := by
-      show d'.hom.toMonoidHom σ = _
+      change d'.hom.toMonoidHom σ = _
       exact congrArg (fun m : Aut F'' →* Aut F' => m σ) d'.hom_toMonoidHom
     have hx : ∀ σ : Aut F'', d'.hom σ • x = x := by
       intro σ
       have hfix := inducedHom_app_apply F' F'' H' t' σ X' y
       rw [← hmapAuto σ] at hfix
-      show d'.hom σ • x = x
-      have hy' : (σ.hom.app (H'.obj X')) y = y := by
+      change d'.hom σ • x = x
+      have hy' : (σ.asIso.hom.app (H'.obj X')) y = y := by
         simpa only [PreGaloisCategory.mulAction_def] using hy σ
       simpa [x, PreGaloisCategory.mulAction_def, hy'] using hfix
     have : Nonempty ((F'.obj X').obj) :=
@@ -242,11 +242,11 @@ public theorem normal_range_iff_connected_image_finite_coproduct_of_terminal
     refine finite_coproduct_terminal_of_action_trivial F'' (H'.obj X') fun σ a ↦ ?_
     let b : (F'.obj X').obj := (t'.hom.app X') a
     have hcomm := htriv σ b
-    change ((d'.hom σ).hom.app X') b = b at hcomm
+    change ((d'.hom σ).asIso.hom.app X') b = b at hcomm
     rw [hmapAuto σ, inducedHom_app_apply F' F'' H' t' σ X' a] at hcomm
     have hinj : Function.Injective (t'.hom.app X') :=
       ((ConcreteCategory.isIso_iff_bijective (t'.hom.app X')).mp inferInstance).1
-    have h' : (σ.hom.app (H'.obj X')) a = a := hinj (by simpa [b] using hcomm)
+    have h' : (σ.asIso.hom.app (H'.obj X')) a = a := hinj (by simpa [b] using hcomm)
     simpa only [b, PreGaloisCategory.mulAction_def] using h'
   · intro hobjects
     refine (normal_range_iff_open_overgroups d'.hom).2 fun U hU g σ ↦ ?_
@@ -254,7 +254,7 @@ public theorem normal_range_iff_connected_image_finite_coproduct_of_terminal
     have hess : (PreGaloisCategory.functorToContAction F').EssSurj := inferInstance
     obtain ⟨X', ⟨e⟩⟩ := hess.mem_essImage Q
     have : MulAction.IsPretransitive (Aut F') (quotientContAction U).obj.V := by
-      show MulAction.IsPretransitive (Aut F') (Aut F' ⧸ U.toSubgroup)
+      change MulAction.IsPretransitive (Aut F') (Aut F' ⧸ U.toSubgroup)
       infer_instance
     have : MulAction.IsPretransitive (Aut F') Q.obj.V :=
       pretransitive_uSwitch (A := (quotientContAction U).obj)
@@ -264,7 +264,7 @@ public theorem normal_range_iff_connected_image_finite_coproduct_of_terminal
         (⟦1⟧ : Aut F' ⧸ U.toSubgroup)
     have : Nonempty ((F'.obj X').obj) := ⟨eA.inv.hom.hom qid⟩
     have : MulAction.IsPretransitive (Aut F') ((F'.obj X').obj) := by
-      show MulAction.IsPretransitive (Aut F')
+      change MulAction.IsPretransitive (Aut F')
         (((PreGaloisCategory.functorToContAction F').obj X').obj.V)
       exact pretransitive_of_actionIso eA.symm
     let eH := (ContAction.res FintypeCat d'.hom).mapIso e.symm ≪≫ d'.actionIso.app X'
@@ -299,13 +299,13 @@ public theorem normal_range_iff_connected_image_finite_coproduct_of_terminal
           (Action.FintypeCat.ofMulAction (Aut F')
             (FintypeCat.of (Aut F' ⧸ U.toSubgroup))).V.obj) := by
       change (FintypeCat.uSwitch.map
-        ((quotientContAction U).obj.ρ (d'.hom σ))) _ = _ at hfix
+        ((quotientContAction U).obj.ρ (d'.hom σ)).asHom) _ = _ at hfix
       have h' := congrArg (FintypeCat.uSwitchEquiv (quotientContAction U).obj.V) hfix
       rw [← FintypeCat.uSwitchEquiv_naturality] at h'
       have hqg : FintypeCat.uSwitchEquiv (quotientContAction U).obj.V qg =
           (⟦g⁻¹⟧ : Aut F' ⧸ U.toSubgroup) := Equiv.apply_symm_apply _ _
       rw [hqg] at h'
-      change ConcreteCategory.hom ((Aut F' ⧸ₐ U.toSubgroup).ρ (d'.hom σ))
+      change ConcreteCategory.hom ((Aut F' ⧸ₐ U.toSubgroup).ρ (d'.hom σ)).asHom
         (QuotientGroup.mk g⁻¹) = _ at h'
       change (QuotientGroup.mk (d'.hom σ * g⁻¹) : Aut F' ⧸ U.toSubgroup) =
         QuotientGroup.mk g⁻¹ at h'

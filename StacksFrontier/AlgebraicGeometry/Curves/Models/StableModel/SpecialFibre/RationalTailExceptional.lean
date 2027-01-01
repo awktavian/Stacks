@@ -110,7 +110,7 @@ theorem comap_specialFiberComponentIdeal_specialFiberι (Z : irreducibleComponen
 the closed immersion `C_Z ⟶ X_k` is the reduced induced structure on its image `Z`. -/
 theorem ker_specialFiberComponentι (Z : irreducibleComponents S.specialFiber) :
     (S.specialFiberComponentι Z).ker =
-      Scheme.IdealSheafData.vanishingIdeal (Closeds.closure Z.1) := by
+      Scheme.IdealSheafData.vanishingIdeal (Closeds.closure Z.val) := by
   have := S.toRegularModelSituation.isIntegral_specialFiberComponentIdeal Z
   rw [Scheme.Hom.ker_eq_vanishingIdeal_closure_range, S.range_specialFiberComponentι]
 
@@ -149,7 +149,7 @@ theorem _root_.AlgebraicGeometry.finrank_structureSheafCohomology_zero_sup_compl
       ((I ⊔ complementaryCurveIdeal (⊥ : X.IdealSheafData)).subschemeι ≫ f) 0) = 0 := by
   have hc : complementaryCurveIdeal (⊥ : X.IdealSheafData) = ⊤ := by
     rw [complementaryCurveIdeal, Scheme.Hom.ker_eq_top_iff_isEmpty]
-    exact ⟨fun x => absurd (Set.mem_univ x.1) x.2⟩
+    exact ⟨fun x => absurd (Set.mem_univ x.val) x.property⟩
   rw [hc, sup_top_eq]
   let : Algebra k Γ((⊤ : X.IdealSheafData).subscheme, ⊤) :=
     ((Scheme.ΓSpecIso (.of k)).inv ≫ ((⊤ : X.IdealSheafData).subschemeι ≫ f).appTop).hom.toAlgebra
@@ -177,30 +177,30 @@ theorem sum_specialFiberIntersectionMatrix_erase_eq
   have : LocallyOfFiniteType (S.specialFiber ↘ Spec (.of S.k)) :=
     inferInstanceAs (LocallyOfFiniteType S.specialFiberToSpec)
   let Λ : Finset (Set S.specialFiber) :=
-    Finset.univ.image (fun Y : irreducibleComponents S.specialFiber => Y.1)
+    Finset.univ.image (fun Y : irreducibleComponents S.specialFiber => Y.val)
   have hΛ : ∀ T : Set S.specialFiber, T ∈ Λ ↔ T ∈ irreducibleComponents S.specialFiber ∧
       T ⊆ ((⊥ : S.specialFiber.IdealSheafData).support : Set S.specialFiber) := by
     intro T
     simp only [Λ, Finset.mem_image, Finset.mem_univ, true_and,
       Scheme.IdealSheafData.support_bot, Closeds.coe_top, Set.subset_univ, and_true]
-    exact ⟨fun ⟨Y, hY⟩ => hY ▸ Y.2, fun hT => ⟨⟨T, hT⟩, rfl⟩⟩
-  have hZΛ : Z.1 ∈ Λ := Finset.mem_image_of_mem _ (Finset.mem_univ Z)
+    exact ⟨fun ⟨Y, hY⟩ => hY ▸ Y.property, fun hT => ⟨⟨T, hT⟩, rfl⟩⟩
+  have hZΛ : Z.val ∈ Λ := Finset.mem_image_of_mem _ (Finset.mem_univ Z)
   have key : Module.finrank S.k (structureSheafCohomology
-      ((Scheme.IdealSheafData.vanishingIdeal (Closeds.closure Z.1) ⊔
+      ((Scheme.IdealSheafData.vanishingIdeal (Closeds.closure Z.val) ⊔
         complementaryCurveIdeal (Scheme.IdealSheafData.vanishingIdeal
-          (Closeds.closure Z.1))).subschemeι ≫ S.specialFiberToSpec) 0) =
+          (Closeds.closure Z.val))).subschemeι ≫ S.specialFiberToSpec) 0) =
       Module.finrank S.k (structureSheafCohomology
-        ((Scheme.IdealSheafData.vanishingIdeal (Closeds.closure Z.1) ⊔
+        ((Scheme.IdealSheafData.vanishingIdeal (Closeds.closure Z.val) ⊔
           complementaryCurveIdeal (⊥ : S.specialFiber.IdealSheafData)).subschemeι ≫
             S.specialFiberToSpec) 0) +
-        ∑ T ∈ Λ.erase Z.1, Module.finrank S.k (structureSheafCohomology
-          ((Scheme.IdealSheafData.vanishingIdeal (Closeds.closure Z.1) ⊔
+        ∑ T ∈ Λ.erase Z.val, Module.finrank S.k (structureSheafCohomology
+          ((Scheme.IdealSheafData.vanishingIdeal (Closeds.closure Z.val) ⊔
             Scheme.IdealSheafData.vanishingIdeal (Closeds.closure T)).subschemeι ≫
               S.specialFiberToSpec) 0) :=
     Stacks.Curves.finrank_structureSheafCohomology_zero_sup_complementaryCurveIdeal_component
       (S.topologicalKrullDim_specialFiber S.nonempty_specialFiber) hnodal ⊥ Λ hΛ hZΛ
   rw [finrank_structureSheafCohomology_zero_sup_complementary_bot, zero_add] at key
-  have himg : Λ.erase Z.1 = (Finset.univ.erase Z).image (fun Y => Y.1) := by
+  have himg : Λ.erase Z.val = (Finset.univ.erase Z).image (fun Y => Y.val) := by
     rw [Finset.image_erase Subtype.val_injective]
   rw [S.ker_specialFiberComponentι Z, key, Nat.cast_sum, himg,
     Finset.sum_image (fun _ _ _ _ h => Subtype.ext h)]

@@ -97,13 +97,13 @@ theorem coordProjHom_X_one (k : Type u) [CommRing k] :
 /-- The graded coordinate projection sends `S₀` to `T₀`. -/
 theorem coordProjGradedHom_X_zero (k : Type u) [CommRing k] :
     (coordProjGradedHom k) (MvPolynomial.X (0 : Fin 2)) = MvPolynomial.X (0 : Fin 3) := by
-  show coordProjHom k (MvPolynomial.X (0 : Fin 2)) = _
+  change coordProjHom k (MvPolynomial.X (0 : Fin 2)) = _
   exact coordProjHom_X_zero k
 
 /-- The graded coordinate projection sends `S₁` to `T₁`. -/
 theorem coordProjGradedHom_X_one (k : Type u) [CommRing k] :
     (coordProjGradedHom k) (MvPolynomial.X (1 : Fin 2)) = MvPolynomial.X (1 : Fin 3) := by
-  show coordProjHom k (MvPolynomial.X (1 : Fin 2)) = _
+  change coordProjHom k (MvPolynomial.X (1 : Fin 2)) = _
   exact coordProjHom_X_one k
 
 /-! ### The coordinates of `𝐏¹_k` and of `𝐏²_k` as homogeneous elements -/
@@ -434,7 +434,7 @@ theorem planeCubicProjectionFunctionFieldMap_eq (k : Type u) [Field k] [ExpChar 
             (subschemeChart (planeCubicEmbedding k a) 0)).hom
           (((planeCubicProjection k a).appLE _ _ hle).hom s) := fun s =>
     AlgebraicGeometry.dominantFunctionFieldMap_germToFunctionField_of_mem
-      (planeCubicProjection k a) x0.1 _ (hle x0.2) _ x0.2 hle s
+      (planeCubicProjection k a) x0.val _ (hle x0.property) _ x0.property hle s
   refine IsLocalization.ringHom_ext (nonZeroDivisors (Polynomial k)) ?_
   refine Polynomial.ringHom_ext (fun c => ?_) ?_
   · simp only [RingHom.coe_comp, Function.comp_apply, RingEquiv.toRingHom_eq_coe,

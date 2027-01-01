@@ -92,19 +92,20 @@ theorem schemeWeaklyAssociatedPoints_subset_genericPoints (X : Scheme.{u})
   let C : irreducibleComponents X :=
     ⟨irreducibleComponent x, irreducibleComponent_mem_irreducibleComponents x⟩
   let η : genericPoints X := genericPoints.ofComponent C
-  have hηx : η.1 ⤳ x := specializes_iff_mem_closure.mpr <|
+  have hηx : η.val ⤳ x := specializes_iff_mem_closure.mpr <|
     (genericPoints.isGenericPoint_ofComponent C).symm ▸ mem_irreducibleComponent
-  have hη_eq : η.1 = x := by
+  have hη_eq : η.val = x := by
     by_contra hne
-    exact hX x ⟨hassoc, ⟨η.1,
+    exact hX x ⟨hassoc, ⟨η.val,
       AlgebraicGeometry.mem_schemeAssociatedPoints_of_isGenericPoint_irreducibleComponent
         X C.property (genericPoints.isGenericPoint_ofComponent C), hηx, hne⟩⟩
   exact hη_eq ▸ η.property
 
 /-- **Stacks Project, Tag 0EMH.** On a locally Noetherian scheme without embedded points, the
 `𝒪_X`-module of meromorphic functions is the product, over the generic points of the irreducible
-components, of the structure sheaves of the local schemes there, pushed forward to `X`. -/
-@[stacks 0EMH "meromorphic functions as a product"]
+components, of the structure sheaves of the local schemes there, pushed forward to `X`.
+One clause of [Stacks, Tag 0EMH]; the complete statement is
+`AlgebraicGeometry.genericPointDecomposition_of_hasNoEmbeddedPoints`. -/
 theorem meromorphicFunctions_iso_product_of_noEmbeddedPoints (X : Scheme.{u})
     [IsLocallyNoetherian X] (hX : AlgebraicGeometry.HasNoEmbeddedPoints X) :
     Nonempty (meromorphicFunctions X ≅

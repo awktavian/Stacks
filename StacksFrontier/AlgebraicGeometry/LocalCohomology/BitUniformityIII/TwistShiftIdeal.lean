@@ -172,14 +172,15 @@ theorem smul_mem_degreeZeroFractions (x : ProjectiveSpectrum.top 𝒮)
     HomogeneousLocalization.val r • z ∈ degreeZeroFractions 𝒮 𝒨 x := by
   obtain ⟨d, m, s, hm, hs, rfl⟩ := hz
   obtain ⟨c, rfl⟩ := HomogeneousLocalization.mk_surjective r
-  have hnum₀ : (c.num : S) • m ∈ 𝒨 (c.deg +ᵥ (d : ℤ)) := SetLike.GradedSMul.smul_mem c.num.2 hm
+  have hnum₀ : (c.num : S) • m ∈ 𝒨 (c.deg +ᵥ
+      (d : ℤ)) := SetLike.GradedSMul.smul_mem c.num.property hm
   have hnum : (c.num : S) • m ∈ 𝒨 ((c.deg + d : ℕ) : ℤ) := by
     change (c.num : S) • m ∈ 𝒨 ((c.deg : ℤ) + (d : ℤ)) at hnum₀
     simpa only [Nat.cast_add] using hnum₀
-  have hden : (c.den : S) * (s : S) ∈ 𝒮 (c.deg + d) := SetLike.mul_mem_graded c.den.2 hs
+  have hden : (c.den : S) * (s : S) ∈ 𝒮 (c.deg + d) := SetLike.mul_mem_graded c.den.property hs
   have hcden : (c.den : S) ∈ x.asHomogeneousIdeal.toIdeal.primeCompl := c.den_mem
   refine ⟨c.deg + d, (c.num : S) • m,
-    ⟨(c.den : S) * (s : S), x.asHomogeneousIdeal.toIdeal.primeCompl.mul_mem hcden s.2⟩,
+    ⟨(c.den : S) * (s : S), x.asHomogeneousIdeal.toIdeal.primeCompl.mul_mem hcden s.property⟩,
     hnum, hden, ?_⟩
   rw [HomogeneousLocalization.val_mk]
   exact LocalizedModule.mk_smul_mk _ _ _ _
@@ -208,7 +209,7 @@ theorem degreeZeroModuleAt_toAddSubgroup (x : ProjectiveSpectrum.top 𝒮) :
     | add z₁ z₂ _ _ ih₁ ih₂ => simpa only [smul_add] using add_mem ih₁ ih₂
     | neg z _ ih => simpa only [smul_neg] using neg_mem ih
   refine le_antisymm ?_ ?_
-  · show (degreeZeroModuleAt 𝒮 𝒨 x) ≤ Submodule.mk
+  · change (degreeZeroModuleAt 𝒮 𝒨 x) ≤ Submodule.mk
       ⟨⟨AddSubgroup.closure (degreeZeroFractions 𝒮 𝒨 x), fun {_ _} => add_mem⟩, zero_mem _⟩
       (fun r _ hz => hscalar r hz)
     exact Submodule.span_le.2 fun z hz => AddSubgroup.subset_closure hz
@@ -240,10 +241,10 @@ theorem reesDegOne_mul_reesShift (t : ℤ) {b : A} (hb : b ∈ I) (m : reesTrunc
     (reesDegOne I hb) * (reesShift I t m : reesAlgebra I) =
       reesConst I b * (m : reesAlgebra I) := by
   apply Subtype.ext
-  show (monomial 1 b : A[X]) * divX (((m : reesAlgebra I) : A[X])) =
+  change (monomial 1 b : A[X]) * divX (((m : reesAlgebra I) : A[X])) =
     C b * ((m : reesAlgebra I) : A[X])
   rw [← C_mul_X_eq_monomial, mul_assoc,
-    X_mul_divX_of_coeff_zero (coeff_zero_eq_zero_of_mem_reesTruncation I t m.2)]
+    X_mul_divX_of_coeff_zero (coeff_zero_eq_zero_of_mem_reesTruncation I t m.property)]
 
 /-- **Every point of the blowup has a degree-one coordinate coming from `I` invertible at it.**
 The standard opens `D₊(b⁽¹⁾)`, `b ∈ I`, cover `Proj(S)`, because the Rees algebra is generated
@@ -259,8 +260,8 @@ theorem exists_reesDegOne_mem_primeCompl (x : ProjectiveSpectrum.top (reesGradin
     exact TopologicalSpace.Opens.mem_iSup.mp hx
   obtain ⟨b, hb, hfeq⟩ : ∃ (b : A) (hb : b ∈ I), (f : reesAlgebra I) = reesDegOne I hb := by
     refine ⟨((f : reesAlgebra I) : A[X]).coeff 1,
-      by simpa [pow_one] using (f : reesAlgebra I).2 1, ?_⟩
-    exact Subtype.ext (coe_eq_monomial I f.2)
+      by simpa [pow_one] using (f : reesAlgebra I).property 1, ?_⟩
+    exact Subtype.ext (coe_eq_monomial I f.property)
   rw [hfeq] at hxf
   exact ⟨b, hb, (ProjectiveSpectrum.mem_basicOpen (reesGrading I) _ x).mp hxf⟩
 
@@ -292,7 +293,7 @@ theorem map_reesShift_mk (t : ℤ) (x : ProjectiveSpectrum.top (reesGrading I))
         (LocalizedModule.mk m s) =
       reesConst I b • LocalizedModule.mk ((m : reesAlgebra I))
         ⟨(reesDegOne I hb : reesAlgebra I) * (s : reesAlgebra I),
-          x.asHomogeneousIdeal.toIdeal.primeCompl.mul_mem hbx s.2⟩ := by
+          x.asHomogeneousIdeal.toIdeal.primeCompl.mul_mem hbx s.property⟩ := by
   have hmul : (reesConst I b) • (m : reesAlgebra I) =
       (reesDegOne I hb : reesAlgebra I) • (reesShift I t m : reesAlgebra I) := by
     simp only [smul_eq_mul]
@@ -324,7 +325,7 @@ theorem exists_mem_degreeZeroModuleAt_map_reesShift_mk (t : ℤ)
     exact LocalizedModule.zero_mk s
   · refine ⟨LocalizedModule.mk ((m : reesAlgebra I))
       ⟨(reesDegOne I hb : reesAlgebra I) * (s : reesAlgebra I),
-        x.asHomogeneousIdeal.toIdeal.primeCompl.mul_mem hbx s.2⟩, ?_,
+        x.asHomogeneousIdeal.toIdeal.primeCompl.mul_mem hbx s.property⟩, ?_,
       map_reesShift_mk I t x hb hbx m s⟩
     have hden : (reesDegOne I hb : reesAlgebra I) * (s : reesAlgebra I) ∈
         reesGrading I (1 + d) :=
@@ -332,6 +333,8 @@ theorem exists_mem_degreeZeroModuleAt_map_reesShift_mk (t : ℤ)
     exact Submodule.subset_span ⟨1 + d, (m : reesAlgebra I), _,
       mem_twistGrading_succ_of_mem_reesTruncationGrading I t hd m hm, hden, rfl⟩
 
+set_option maxHeartbeats 400000 in
+-- the proof elaborates `LocalizedModule.map` and graded-submodule closures over the Rees algebra
 /-- **[Stacks, Tag 02OS] part (3) in the degree-zero localization at a point.**
 
 At a point `x` of the blowup at which the degree-one element `b⁽¹⁾` is invertible, the map
@@ -383,8 +386,6 @@ open Stacks.AlgebraicGeometry.ProjSheafFunctoriality (associatedModuleSheafMap)
 open TopologicalSpace (Opens)
 open Opposite (op)
 
-attribute [local instance_reducible] ProjectiveSpectrum.top
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 /-- **`twistShiftMap` on sections over an arbitrary open**: the comparison isomorphism inverted,
 followed by the map `divX` induces. This is `twistShiftMap_eq` read on sections, by an explicit

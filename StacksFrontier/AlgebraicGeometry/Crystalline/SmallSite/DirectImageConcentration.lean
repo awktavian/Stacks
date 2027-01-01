@@ -18,7 +18,8 @@ of `SmallSite/ZariskiDimensionVanishing.lean`, and the concentration of `Ru_{X/S
 `≤ e`.  This file is about the second.
 
 The statement that `Ru_{X/S, *}F` lives in degrees `≤ e` as soon as `R^j u_{X/S, *}F = 0` for
-`j > e` is the theorem `isLE_derivedZariskiDirectImage_obj`, together with its converse — the two are the two directions
+`j > e` is the theorem `isLE_derivedZariskiDirectImage_obj`,
+together with its converse — the two are the two directions
 of the t-structure characterization of boundedness above, [Stacks, Tag 0118], at `D⁺(Ab(X_Zar))`.
 So the reduction of the degreewise vanishing to the derived-category concentration costs nothing,
 and what clause (1) is owed is the degreewise vanishing itself.
@@ -123,6 +124,16 @@ proposition as a hypothesis, so it is not clause (1).
 * [Stacks Project, Tag 07JH](https://stacks.math.columbia.edu/tag/07JH)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyBigAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyOpensAddCommGrpCat
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated AlgebraicGeometry
@@ -136,7 +147,8 @@ namespace Crystalline.GlobalCrystallineSituation.SmallSite
 
 variable (S : GlobalCrystallineSituation.{u})
   [HasDerivedCategory.{w} (Sheaf (smallTopology S) AddCommGrpCat.{u + 1})]
-  [HasDerivedCategory.{w'} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})]
+  [haveI := instHasSheafifyOpensAddCommGrpCat S;
+    HasDerivedCategory.{w'} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})]
 
 /-! ### The two formulations of the concentration -/
 
@@ -154,7 +166,9 @@ hypercohomology bound of [Stacks, Tag 07K7].  It does not supply the vanishing: 
 theorem isLE_derivedZariskiDirectImage_obj
     (F : Sheaf (smallTopology S) AddCommGrpCat.{u + 1}) (e : ℤ)
     (h : ∀ j : ℤ, e < j → IsZero ((higherZariskiDirectImage S j).obj F)) :
+    haveI := instHasSheafifyOpensAddCommGrpCat S
     ((derivedZariskiDirectImage S).obj F).IsLE e :=
+  haveI := instHasSheafifyOpensAddCommGrpCat S
   (DerivedCategory.Plus.isLE_iff ((derivedZariskiDirectImage S).obj F) e).2 h
 
 /-- **`R^j u_{X/S, *}F = 0` for `j > e` when `Ru_{X/S, *}F` is concentrated in degrees `≤ e`**,
@@ -165,8 +179,10 @@ derived-category one are the same statement, so that nothing is lost by stating 
 clause (1) of [Stacks, Tag 07MR] in either. -/
 theorem isZero_higherZariskiDirectImage_of_isLE
     (F : Sheaf (smallTopology S) AddCommGrpCat.{u + 1}) (e : ℤ)
-    (h : ((derivedZariskiDirectImage S).obj F).IsLE e) (j : ℤ) (hj : e < j) :
+    (h : haveI := instHasSheafifyOpensAddCommGrpCat S;
+      ((derivedZariskiDirectImage S).obj F).IsLE e) (j : ℤ) (hj : e < j) :
     IsZero ((higherZariskiDirectImage S j).obj F) :=
+  haveI := instHasSheafifyOpensAddCommGrpCat S
   (DerivedCategory.Plus.isLE_iff ((derivedZariskiDirectImage S).obj F) e).1 h j hj
 
 /-- **`Ru_{X/S, *}F` lives in the band `[0, e]`** once `R^j u_{X/S, *}F = 0` for `j > e`: the
@@ -180,6 +196,7 @@ degrees `≤ e + d`, which is the bound `d + e` of clause (1) of [Stacks, Tag 07
 theorem isGE_zero_and_isLE_derivedZariskiDirectImage_obj
     (F : Sheaf (smallTopology S) AddCommGrpCat.{u + 1}) (e : ℤ)
     (h : ∀ j : ℤ, e < j → IsZero ((higherZariskiDirectImage S j).obj F)) :
+    haveI := instHasSheafifyOpensAddCommGrpCat S
     ((derivedZariskiDirectImage S).obj F).IsGE 0 ∧
       ((derivedZariskiDirectImage S).obj F).IsLE e :=
   ⟨isGE_derivedZariskiDirectImage_obj S F, isLE_derivedZariskiDirectImage_obj S F e h⟩
@@ -217,6 +234,7 @@ attribute [local instance] Stacks.DerivedIndexing.commShiftRightDerivedFunctorPl
   Stacks.DerivedIndexing.natTransCommShiftRightDerivedFunctorPlusUnit
   Stacks.DerivedIndexing.isTriangulated_rightDerivedFunctorPlus
 
+omit [HasDerivedCategory.{w} (Sheaf (smallTopology S) AddCommGrpCat.{u + 1})] in
 /-- **`RΓ(X_Zar, K)` is concentrated in degrees `≤ e + d` for `K` concentrated in `[0, e]`**, on
 the small Zariski site of an `X` of topological Krull dimension at most `d`.
 
@@ -246,9 +264,12 @@ The weak Serre subcategory of the dévissage is taken to be everything, `⊤`: t
 holds for an arbitrary abelian sheaf, so no condition on the cohomology sheaves of `K` is needed,
 and none is imposed. -/
 theorem isLE_derivedZariskiGlobalSections_obj [CompactSpace ↥S.X] [QuasiSeparatedSpace ↥S.X]
-    (K : DerivedCategory.Plus (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})) (d e : ℕ)
+    (K : haveI := instHasSheafifyOpensAddCommGrpCat S;
+      DerivedCategory.Plus (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})) (d e : ℕ)
     (hdim : topologicalKrullDim ↥S.X ≤ (d : WithBot ℕ∞))
-    (hGE : K.IsGE 0) (hLE : K.IsLE (e : ℤ)) :
+    (hGE : haveI := instHasSheafifyOpensAddCommGrpCat S;
+      K.IsGE 0) (hLE : haveI := instHasSheafifyOpensAddCommGrpCat S;
+      K.IsLE (e : ℤ)) :
     ((derivedZariskiGlobalSectionsFunctor S).obj K).IsLE ((e : ℤ) + (d : ℤ)) := by
   let G := (zariskiGlobalSections S).rightDerivedFunctorPlus ⋙ DerivedCategory.Plus.ι
   have : G.IsTriangulated := by
@@ -297,6 +318,10 @@ def AbelianVanishing07MRClauseTwo : Prop :=
                 S.toClosedFiber.HasEmbeddingDimensionLE e →
                   ∀ i : ℕ, q + e < i → Subsingleton (cohomology S (abelianSheaf F) i)
 
+omit [HasDerivedCategory.{w} (Sheaf (smallTopology S) AddCommGrpCat.{u + 1})]
+  [haveI := instHasSheafifyOpensAddCommGrpCat S;
+    HasDerivedCategory.{w'} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})]
+  [HasDerivedCategory.{w''} AddCommGrpCat.{u + 1}] in
 /-- **The abelian form of [Stacks, Tag 07MR] is exactly its two clauses.**  Both clauses carry the
 same hypotheses, so the decomposition is by `fun … => ⟨_, _⟩` and no hypothesis is duplicated or
 dropped; this is what makes `AbelianVanishing07MRClauseOne` a faithful reading of clause (1). -/
@@ -346,7 +371,6 @@ theorem abelianVanishing07MRClauseOne_of_directImageVanishing07MR
       ((derivedZariskiGlobalSectionsFunctor S).obj
         ((derivedZariskiDirectImage S).obj (abelianSheaf F)))) :=
     (DerivedCategory.Plus.isLE_iff _ ((e : ℤ) + (d : ℤ))).1 hLE (i : ℤ) (by
-      push_cast
       omega)
   have hRΓ : IsZero ((DerivedCategory.Plus.homologyFunctor AddCommGrpCat.{u + 1} (i : ℤ)).obj
       ((derivedGlobalSections S).obj (abelianSheaf F))) :=

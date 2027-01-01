@@ -95,7 +95,7 @@ lemma coequifibered_subAffineStructureMap (hQ : IsQcoh P) :
     (subAffineStructureMap P).Coequifibered := by
   rw [Scheme.AffineZariskiSite.coequifibered_iff_forall_isLocalizationAway]
   intro U r
-  exact hQ U.1 U.2 r
+  exact hQ U.val U.property r
 
 /-- The relative gluing datum of the algebra of denominators. -/
 def subGluingData (hQ : IsQcoh P) :
@@ -115,14 +115,14 @@ def subSpecToBase (hQ : IsQcoh P) : subSpec P hQ ⟶ Y := (subGluingData P hQ).t
 
 /-- The chart of the relative spectrum over an affine open of the base. -/
 def subChart (hQ : IsQcoh P) (U : Y.AffineZariskiSite) :
-    Spec ((subPresheaf P).obj (op U.1)) ⟶ subSpec P hQ :=
+    Spec ((subPresheaf P).obj (op U.val)) ⟶ subSpec P hQ :=
   colimit.ι (subGluingData P hQ).functor U
 
 /-- The chart over an affine open `U` followed by the structure morphism is the spectrum of the
 structure morphism over `U` followed by the inclusion `Spec Γ(Y, U) ⟶ Y`. -/
 lemma subChart_comp_toBase (hQ : IsQcoh P) (U : Y.AffineZariskiSite) :
     subChart P hQ U ≫ subSpecToBase P hQ
-      = Spec.map ((subStructureMap P).app (op U.1)) ≫ U.2.fromSpec := by
+      = Spec.map ((subStructureMap P).app (op U.val)) ≫ U.property.fromSpec := by
   refine ((subGluingData P hQ).ι_toBase U).trans ?_
   rw [IsAffineOpen.fromSpec, ← Category.assoc]
   rfl
@@ -135,9 +135,9 @@ instance isOpenImmersion_subChart (hQ : IsQcoh P) (U : Y.AffineZariskiSite) :
 /-- The image of the chart over an affine open `U` is the preimage of `U` under the structure
 morphism. -/
 lemma opensRange_subChart (hQ : IsQcoh P) (U : Y.AffineZariskiSite) :
-    (subChart P hQ U).opensRange = subSpecToBase P hQ ⁻¹ᵁ U.1 :=
+    (subChart P hQ U).opensRange = subSpecToBase P hQ ⁻¹ᵁ U.val :=
   ((subGluingData P hQ).toBase_preimage_eq_opensRange_ι U).symm.trans
-    (congrArg _ (Scheme.Opens.opensRange_ι U.1))
+    (congrArg _ (Scheme.Opens.opensRange_ι U.val))
 
 /-! ### Integrality and surjectivity -/
 
@@ -163,9 +163,9 @@ instance isIntegralHom_subSpecToBase (hQ : IsQcoh P) : IsIntegralHom (subSpecToB
     (Scheme.AffineZariskiSite.directedCover Y)).mpr fun U => ?_
   refine prop_pullback_snd_of_isPullback
     ((subGluingData P hQ).isPullback_natTrans_ι_toBase U).flip ?_
-  have h1 : IsIntegralHom (Spec.map ((subStructureMap P).app (op U.1))) :=
+  have h1 : IsIntegralHom (Spec.map ((subStructureMap P).app (op U.val))) :=
     IsIntegralHom.SpecMap_iff.mpr fun γ => isIntegral_sub P γ
-  change IsIntegralHom (Spec.map ((subStructureMap P).app (op U.1)) ≫ U.2.isoSpec.inv)
+  change IsIntegralHom (Spec.map ((subStructureMap P).app (op U.val)) ≫ U.property.isoSpec.inv)
   infer_instance
 
 /-- If `Y` is reduced, `Ω` is dense and `φ` is a `Γ(Y, Ω)`-linear form on `S` with `φ 1 = 1`, the
@@ -177,15 +177,15 @@ theorem surjective_subSpecToBase [IsReduced Y] (hΩ : Dense (Ω : Set Y))
     (Scheme.AffineZariskiSite.directedCover Y)).mpr fun U => ?_
   refine prop_pullback_snd_of_isPullback
     ((subGluingData P hQ).isPullback_natTrans_ι_toBase U).flip ?_
-  have hint : Algebra.IsIntegral Γ(Y, U.1) (sub P U.1) :=
+  have hint : Algebra.IsIntegral Γ(Y, U.val) (sub P U.val) :=
     ⟨fun γ => isIntegral_sub P γ⟩
-  have hfaith : FaithfulSMul Γ(Y, U.1) (sub P U.1) := by
-    refine (faithfulSMul_iff_algebraMap_injective Γ(Y, U.1) (sub P U.1)).mpr ?_
+  have hfaith : FaithfulSMul Γ(Y, U.val) (sub P U.val) := by
+    refine (faithfulSMul_iff_algebraMap_injective Γ(Y, U.val) (sub P U.val)).mpr ?_
     rw [RingHom.algebraMap_toAlgebra]
-    exact injective_toSub P hΩ U.1 φ hφ
-  have h1 : Surjective (Spec.map ((subStructureMap P).app (op U.1))) :=
-    ⟨Algebra.IsIntegral.comap_surjective Γ(Y, U.1) (sub P U.1)⟩
-  show Surjective (Spec.map ((subStructureMap P).app (op U.1)) ≫ U.2.isoSpec.inv)
+    exact injective_toSub P hΩ U.val φ hφ
+  have h1 : Surjective (Spec.map ((subStructureMap P).app (op U.val))) :=
+    ⟨Algebra.IsIntegral.comap_surjective Γ(Y, U.val) (sub P U.val)⟩
+  change Surjective (Spec.map ((subStructureMap P).app (op U.val)) ≫ U.property.isoSpec.inv)
   infer_instance
 
 /-! ### The morphism to the spectrum of `S` over an affine open of `Ω` -/
@@ -226,7 +226,7 @@ morphism of the algebra of denominators. -/
 lemma inclS_comp_algebraMap {U : Y.Opens} (hUΩ : U ≤ Ω) :
     (inclS P hUΩ).comp (algebraMap Γ(Y, Ω) S) = (toSub P U).comp (resHom hUΩ) := by
   refine RingHom.ext fun a => Subtype.ext ?_
-  show (1 : Γ(Y, U ⊓ Ω)) ⊗ₜ[Γ(Y, Ω)] (algebraMap Γ(Y, Ω) S a)
+  change (1 : Γ(Y, U ⊓ Ω)) ⊗ₜ[Γ(Y, Ω)] (algebraMap Γ(Y, Ω) S a)
     = resHom (inf_le_left : U ⊓ Ω ≤ U) (resHom hUΩ a) ⊗ₜ[Γ(Y, Ω)] (1 : S)
   rw [Algebra.algebraMap_eq_smul_one, tmul_smul, smul_tmul', smul_inf, mul_one, resHom_resHom]
 

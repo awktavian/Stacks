@@ -44,7 +44,7 @@ members of a covering. The covering is
 `Stacks.AlgebraicGeometry.Tag07ZGTwistLocality.iSup_preimage_chartImage_eq_top`, and the passage
 from "equal restriction along the inclusion of a piece" to "equal on the sections over the opens
 inside that piece" is `Stacks.AlgebraicGeometry.TwistUnique.app_eq_of_restrictFunctor_map_eq_of_le`
-together with `Stacks.AlgebraicGeometry.RelativeProjMapDomain.opensRange_homOfLE`,
+together with `AlgebraicGeometry.Scheme.opensRange_homOfLE`,
 which identifies the range of
 the inclusion of a piece with the corresponding open of `U(ψ)`.
 
@@ -93,15 +93,15 @@ public theorem iSup_preimage_chartImage_eq_top :
     (⨆ U : AffineOpen S, ψ.relativeMapDomain.ι ⁻¹ᵁ chartImage ψ U) = ⊤ := by
   refine top_le_iff.mp fun x _ => ?_
   obtain ⟨U, hU⟩ := TopologicalSpace.Opens.mem_iSup.mp
-    (show (x.1 : (relativeProj B).scheme) ∈ ⨆ U : AffineOpen S, chartImage ψ U from
-      (relativeMapDomain_eq_iSup ψ) ▸ x.2)
+    (show (x.val : (relativeProj B).scheme) ∈ ⨆ U : AffineOpen S, chartImage ψ U from
+      (relativeMapDomain_eq_iSup ψ) ▸ x.property)
   exact TopologicalSpace.Opens.mem_iSup.mpr ⟨U, hU⟩
 
 /-- The range of the inclusion of a piece into `U(ψ)` is the corresponding open of `U(ψ)`. -/
 public theorem image_top_homOfLE_chartImage_le (U : AffineOpen S) :
     (relativeProj B).scheme.homOfLE (chartImage_le ψ U) ''ᵁ ⊤ =
       ψ.relativeMapDomain.ι ⁻¹ᵁ chartImage ψ U := by
-  rw [Scheme.Hom.image_top_eq_opensRange, opensRange_homOfLE]
+  rw [Scheme.Hom.image_top_eq_opensRange, Scheme.opensRange_homOfLE]
 
 /-- **A morphism of sheaves of modules on `U(ψ)` is determined by its restrictions to the pieces.**
 

@@ -131,27 +131,27 @@ theorem deltaDimensionClosed_univ_irreducibleComponentSubspace
     (hintY : IsIntegralSpace D.site D.base D.base_mem Y) {n : ℤ}
     (hnY : deltaDimensionClosed D sY hY Set.univ isClosed_univ = (n : EInt))
     (W : IrreducibleComponentSubspace D.site D.base D.base_mem hX.1)
-    (hgood : D.IsGood (W.1.subspace.ι ≫ sX))
-    (hdom : pointsMap D.site D.base D.base_mem W.1.subspace.toFunctor (W.1.subspace.ι ≫ f)
-          (genericPoint D.site D.base D.base_mem hgood.1 W.1.isIntegralSpace) =
+    (hgood : D.IsGood (W.val.subspace.ι ≫ sX))
+    (hdom : pointsMap D.site D.base D.base_mem W.val.subspace.toFunctor (W.val.subspace.ι ≫ f)
+          (genericPoint D.site D.base D.base_mem hgood.1 W.val.isIntegralSpace) =
         genericPoint D.site D.base D.base_mem hY.1 hintY) :
-    deltaDimensionClosed D (W.1.subspace.ι ≫ sX) hgood Set.univ isClosed_univ = (n : EInt) := by
-  have h1 := D.deltaValue_comp_of_isLocallyQuasiFinite hgood.1 hX.1 W.1.subspace.ι sX
-    (isLocallyQuasiFinite_of_isImmersion D.site D.base D.base_mem W.1.subspace.ι
-      (isImmersion_of_isClosedImmersion D.site D.base D.base_mem W.1.isClosedSubspace.2))
-    hX.2.2 (genericPoint D.site D.base D.base_mem hgood.1 W.1.isIntegralSpace)
+    deltaDimensionClosed D (W.val.subspace.ι ≫ sX) hgood Set.univ isClosed_univ = (n : EInt) := by
+  have h1 := D.deltaValue_comp_of_isLocallyQuasiFinite hgood.1 hX.1 W.val.subspace.ι sX
+    (isLocallyQuasiFinite_of_isImmersion D.site D.base D.base_mem W.val.subspace.ι
+      (isImmersion_of_isClosedImmersion D.site D.base D.base_mem W.val.isClosedSubspace.2))
+    hX.2.2 (genericPoint D.site D.base D.base_mem hgood.1 W.val.isIntegralSpace)
   have h2 := D.deltaValue_comp_of_isLocallyQuasiFinite hX.1 hY.1 f sY
     (isLocallyQuasiFinite_of_isEtale D.site D.base D.base_mem hY.1 hetale) hY.2.2
-    (pointsMap D.site D.base D.base_mem W.1.subspace.toFunctor W.1.subspace.ι
-      (genericPoint D.site D.base D.base_mem hgood.1 W.1.isIntegralSpace))
+    (pointsMap D.site D.base D.base_mem W.val.subspace.toFunctor W.val.subspace.ι
+      (genericPoint D.site D.base D.base_mem hgood.1 W.val.isIntegralSpace))
   rw [hbase] at h2
   have h3 : pointsMap D.site D.base D.base_mem X f
-        (pointsMap D.site D.base D.base_mem W.1.subspace.toFunctor W.1.subspace.ι
-          (genericPoint D.site D.base D.base_mem hgood.1 W.1.isIntegralSpace)) =
+        (pointsMap D.site D.base D.base_mem W.val.subspace.toFunctor W.val.subspace.ι
+          (genericPoint D.site D.base D.base_mem hgood.1 W.val.isIntegralSpace)) =
       genericPoint D.site D.base D.base_mem hY.1 hintY := by
     simpa only [pointsMap_comp, Function.comp_apply] using hdom
-  rw [deltaDimensionClosed_univ_eq_deltaValue_genericPoint D (W.1.subspace.ι ≫ sX) hgood
-      W.1.isIntegralSpace, h1, h2, h3,
+  rw [deltaDimensionClosed_univ_eq_deltaValue_genericPoint D (W.val.subspace.ι ≫ sX) hgood
+      W.val.isIntegralSpace, h1, h2, h3,
     ← deltaDimensionClosed_univ_eq_deltaValue_genericPoint D sY hY hintY]
   exact hnY
 
@@ -185,60 +185,60 @@ structure EtaleComponentDivisorData (D : BaseSpaceDimensionSituation.{u})
     (g : rationalFunctions D.site D.base D.base_mem hY.1) where
   /-- Each irreducible component of `X` is good over the base. -/
   good : ∀ W : IrreducibleComponentSubspace D.site D.base D.base_mem hX.1,
-    D.IsGood (W.1.subspace.ι ≫ sX)
+    D.IsGood (W.val.subspace.ι ≫ sX)
   /-- The henselian local ring at the generic point of a prime divisor of an irreducible
   component is nontrivial. -/
   nontrivial : ∀ (W : IrreducibleComponentSubspace D.site D.base D.base_mem hX.1)
-    (P : PrimeDivisor D.site D.base D.base_mem W.1.subspace.toFunctor),
+    (P : PrimeDivisor D.site D.base D.base_mem W.val.subspace.toFunctor),
     Nontrivial ↥(P.genericHenselianLocalRing D.site D.base D.base_mem (good W).1
-      W.1.isIntegralSpace.2.1)
+      W.val.isIntegralSpace.2.1)
   /-- That henselian local ring is Noetherian. -/
   noetherian : ∀ (W : IrreducibleComponentSubspace D.site D.base D.base_mem hX.1)
-    (P : PrimeDivisor D.site D.base D.base_mem W.1.subspace.toFunctor),
+    (P : PrimeDivisor D.site D.base D.base_mem W.val.subspace.toFunctor),
     IsNoetherianRing ↥(P.genericHenselianLocalRing D.site D.base D.base_mem (good W).1
-      W.1.isIntegralSpace.2.1)
+      W.val.isIntegralSpace.2.1)
   /-- That henselian local ring has Krull dimension at most one. -/
   krullDimLE : ∀ (W : IrreducibleComponentSubspace D.site D.base D.base_mem hX.1)
-    (P : PrimeDivisor D.site D.base D.base_mem W.1.subspace.toFunctor),
+    (P : PrimeDivisor D.site D.base D.base_mem W.val.subspace.toFunctor),
     Ring.KrullDimLE 1 ↥(P.genericHenselianLocalRing D.site D.base D.base_mem (good W).1
-      W.1.isIntegralSpace.2.1)
+      W.val.isIntegralSpace.2.1)
   /-- The embeddings `R(X') → Q(𝒪^h_{X',ξ})` at the generic points of the prime
   divisors of an irreducible component. -/
   emb : ∀ (W : IrreducibleComponentSubspace D.site D.base D.base_mem hX.1)
-    (P : PrimeDivisor D.site D.base D.base_mem W.1.subspace.toFunctor),
+    (P : PrimeDivisor D.site D.base D.base_mem W.val.subspace.toFunctor),
     rationalFunctions D.site D.base D.base_mem (good W).1 →+*
       P.genericTotalFractionRing D.site D.base D.base_mem (good W).1
-        W.1.isIntegralSpace.2.1
+        W.val.isIntegralSpace.2.1
   /-- The restriction of `f` to an irreducible component is dominant: it carries the generic
   point of the component to the generic point of `Y`. -/
   dom : ∀ W : IrreducibleComponentSubspace D.site D.base D.base_mem hX.1,
-    pointsMap D.site D.base D.base_mem W.1.subspace.toFunctor (W.1.subspace.ι ≫ f)
-        (genericPoint D.site D.base D.base_mem (good W).1 W.1.isIntegralSpace) =
+    pointsMap D.site D.base D.base_mem W.val.subspace.toFunctor (W.val.subspace.ι ≫ f)
+        (genericPoint D.site D.base D.base_mem (good W).1 W.val.isIntegralSpace) =
       genericPoint D.site D.base D.base_mem hY.1 hintY
   /-- `g ∘ f|_{X'}` lies in `R(X')^*`. -/
   unit : ∀ (W : IrreducibleComponentSubspace D.site D.base D.base_mem hX.1)
-    (P : PrimeDivisor D.site D.base D.base_mem W.1.subspace.toFunctor),
+    (P : PrimeDivisor D.site D.base D.base_mem W.val.subspace.toFunctor),
     IsUnit (emb W P (rationalFunctionMap D.site D.base D.base_mem (good W).1 hY.1
-      W.1.isIntegralSpace hintY (W.1.subspace.ι ≫ f) (dom W) g))
+      W.val.isIntegralSpace hintY (W.val.subspace.ι ≫ f) (dom W) g))
   /-- The prime divisors of `X'` along which `g ∘ f|_{X'}` has nonzero order of vanishing are
   locally finite in `|X'|`. -/
   locallyFinite : ∀ W : IrreducibleComponentSubspace D.site D.base D.base_mem hX.1,
     letI := nontrivial W
     letI := noetherian W
     letI := krullDimLE W
-    LocallyFinite fun P : PrimeDivisor D.site D.base D.base_mem W.1.subspace.toFunctor =>
+    LocallyFinite fun P : PrimeDivisor D.site D.base D.base_mem W.val.subspace.toFunctor =>
       if principalDivisorCoefficients D.site D.base D.base_mem (good W).1
-            W.1.isIntegralSpace.2.1 (emb W)
+            W.val.isIntegralSpace.2.1 (emb W)
             (rationalFunctionMap D.site D.base D.base_mem (good W).1 hY.1
-              W.1.isIntegralSpace hintY (W.1.subspace.ι ≫ f) (dom W) g) (unit W) P = 0 then ∅
-        else P.support D.site D.base D.base_mem W.1.subspace.toFunctor
+              W.val.isIntegralSpace hintY (W.val.subspace.ι ≫ f) (dom W) g) (unit W) P = 0 then ∅
+        else P.support D.site D.base D.base_mem W.val.subspace.toFunctor
   /-- A dimension function on `|X'|`. -/
   dimFun : ∀ W : IrreducibleComponentSubspace D.site D.base D.base_mem hX.1,
-    DimensionFunction (points D.site D.base D.base_mem W.1.subspace.toFunctor)
+    DimensionFunction (points D.site D.base D.base_mem W.val.subspace.toFunctor)
   /-- That dimension function is `δ_{X'/B}`. -/
   dimFun_eq : ∀ (W : IrreducibleComponentSubspace D.site D.base D.base_mem hX.1)
-    (x : points D.site D.base D.base_mem W.1.subspace.toFunctor),
-    dimFun W x = D.deltaValue (W.1.subspace.ι ≫ sX) x
+    (x : points D.site D.base D.base_mem W.val.subspace.toFunctor),
+    dimFun W x = D.deltaValue (W.val.subspace.ι ≫ sX) x
 
 namespace EtaleComponentDivisorData
 
@@ -255,27 +255,27 @@ variable {D : BaseSpaceDimensionSituation.{u}}
 /-- `g ∘ f|_{X'} ∈ R(X')`: the image of `g` under the extension of function fields induced by
 the dominant morphism `f|_{X'} : X' ⟶ Y`. -/
 def componentRationalFunction : rationalFunctions D.site D.base D.base_mem (data.good W).1 :=
-  rationalFunctionMap D.site D.base D.base_mem (data.good W).1 hY.1 W.1.isIntegralSpace hintY
-    (W.1.subspace.ι ≫ f) (data.dom W) g
+  rationalFunctionMap D.site D.base D.base_mem (data.good W).1 hY.1 W.val.isIntegralSpace hintY
+    (W.val.subspace.ι ≫ f) (data.dom W) g
 
 /-- The principal divisor `div_{X'}(g ∘ f|_{X'}) = ∑_Z ord_Z(g ∘ f|_{X'}) [Z]` on an
 irreducible component `X'`, as an element of `Z_{n-1}(X')`. -/
-def componentDivisorCycle : CycleGroup D (W.1.subspace.ι ≫ sX) (n - 1) :=
+def componentDivisorCycle : CycleGroup D (W.val.subspace.ι ≫ sX) (n - 1) :=
   letI := data.nontrivial W
   letI := data.noetherian W
   letI := data.krullDimLE W
-  principalDivisorCycle D (W.1.subspace.ι ≫ sX) (data.good W) W.1.isIntegralSpace.2.1
+  principalDivisorCycle D (W.val.subspace.ι ≫ sX) (data.good W) W.val.isIntegralSpace.2.1
     (data.emb W) (data.componentRationalFunction W) (data.unit W) (data.locallyFinite W)
-    W.1.isIntegralSpace (data.dimFun W) (data.dimFun_eq W)
+    W.val.isIntegralSpace (data.dimFun W) (data.dimFun_eq W)
     (deltaDimensionClosed_univ_irreducibleComponentSubspace D sX hX sY hY hbase hetale hintY
       hnY W (data.good W) (data.dom W))
 
 /-- The pushforward `(X' → X)_* div_{X'}(g ∘ f|_{X'})` along the inclusion of an irreducible
 component, as an element of `Z_{n-1}(X)`. -/
 def componentDivisorPushforward : CycleGroup D sX (n - 1) :=
-  properCyclePushforward D (W.1.subspace.ι ≫ sX) (data.good W) sX hX
-    (f := W.1.subspace.ι) rfl
-    (isQuasiCompact_of_isClosedImmersion' D.site D.base D.base_mem W.1.isClosedSubspace.2)
+  properCyclePushforward D (W.val.subspace.ι ≫ sX) (data.good W) sX hX
+    (f := W.val.subspace.ι) rfl
+    (isQuasiCompact_of_isClosedImmersion' D.site D.base D.base_mem W.val.isClosedSubspace.2)
     (n - 1) (data.componentDivisorCycle W)
 
 /-- The right-hand side of Stacks 0EQ2, coefficientwise: the coefficient at an integral closed
@@ -283,7 +283,7 @@ subspace `Z ⊆ X` of `∑_{X'} (X' → X)_* div_{X'}(g ∘ f|_{X'})`, the sum b
 irreducible components `X'` of `X`. -/
 def componentPushforwardCoeff (Z : IntegralClosedSubspace D.site D.base D.base_mem X) : ℤ :=
   ∑ᶠ W : IrreducibleComponentSubspace D.site D.base D.base_mem hX.1,
-    (data.componentDivisorPushforward W).1 Z
+    (data.componentDivisorPushforward W).val Z
 
 /-- The right-hand side of Stacks 0EQ2 vanishes at an integral closed subspace of `X` whose
 δ-dimension is not `n - 1`. -/
@@ -293,7 +293,7 @@ theorem componentPushforwardCoeff_eq_zero
     data.componentPushforwardCoeff Z = 0 :=
   finsum_eq_zero_of_forall_eq_zero fun W => by
     by_contra hne
-    exact hZ ((data.componentDivisorPushforward W).2.2 Z hne)
+    exact hZ ((data.componentDivisorPushforward W).property.2 Z hne)
 
 end EtaleComponentDivisorData
 
@@ -360,12 +360,12 @@ theorem etalePullback_principalDivisorCycle_eq_sum_components_iff
     (data : EtaleComponentDivisorData D sX hX sY hY f hbase hetale hintY n hnY g) :
     (∀ Z : IntegralClosedSubspace D.site D.base D.base_mem X,
         (etalePullbackPrincipalDivisorCycle D sX hX sY hY hbase hetale hrel hintY embY g hg
-            hfinY dY hdY hnY).1 Z =
+            hfinY dY hdY hnY).val Z =
           data.componentPushforwardCoeff Z) ↔
       ∀ Z : IntegralClosedSubspace D.site D.base D.base_mem X,
         deltaDimension D sX Z = n - 1 →
           (etalePullbackPrincipalDivisorCycle D sX hX sY hY hbase hetale hrel hintY embY g hg
-              hfinY dY hdY hnY).1 Z =
+              hfinY dY hdY hnY).val Z =
             data.componentPushforwardCoeff Z := by
   refine ⟨fun h Z _ => h Z, fun h Z => ?_⟩
   by_cases hZ : deltaDimension D sX Z = n - 1
@@ -373,7 +373,7 @@ theorem etalePullback_principalDivisorCycle_eq_sum_components_iff
   · rw [data.componentPushforwardCoeff_eq_zero hZ]
     by_contra hne
     exact hZ ((etalePullbackPrincipalDivisorCycle D sX hX sY hY hbase hetale hrel hintY embY g
-      hg hfinY dY hdY hnY).2.2 Z hne)
+      hg hfinY dY hdY hnY).property.2 Z hne)
 
 end Identity
 

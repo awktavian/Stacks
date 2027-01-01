@@ -59,22 +59,22 @@ variable {A C D P Q R : AlgebraicSpaces B S hS}
 postcomposing along `h ≫ g`. -/
 theorem smallEtalePostcomp_obj_comp (h : D ⟶ A) (g : A ⟶ C) (hh : IsEtale B S hS h.hom)
     (hg : IsEtale B S hS g.hom) (hhg : IsEtale B S hS (h ≫ g).hom)
-    (U : SmallEtale B S hS D.1) :
+    (U : SmallEtale B S hS D.obj) :
     (smallEtalePostcomp B S hS g hg).obj ((smallEtalePostcomp B S hS h hh).obj U) =
       (smallEtalePostcomp B S hS (h ≫ g) hhg).obj U :=
   rfl
 
 /-- Postcomposition of charts along equal morphisms gives equal charts. -/
 theorem smallEtalePostcomp_obj_congr {k l : D ⟶ C} (hk : IsEtale B S hS k.hom)
-    (hl : IsEtale B S hS l.hom) (hkl : k = l) (U : SmallEtale B S hS D.1) :
+    (hl : IsEtale B S hS l.hom) (hkl : k = l) (U : SmallEtale B S hS D.obj) :
     (smallEtalePostcomp B S hS k hk).obj U = (smallEtalePostcomp B S hS l hl).obj U := by
   subst hkl
   rfl
 
 /-- A section of the inverse image `g^*M` of a module along an étale morphism `g`, over a chart
 `U`, read as a section of `M` over the composite chart. -/
-def etaleSect (g : D ⟶ C) (hg : IsEtale B S hS g.hom) (M : Modules.{u, u} B S hS C.1 C.2)
-    (U : SmallEtale B S hS D.1)
+def etaleSect (g : D ⟶ C) (hg : IsEtale B S hS g.hom) (M : Modules.{u, u} B S hS C.obj C.property)
+    (U : SmallEtale B S hS D.obj)
     (m : ((modulePullback B S hS g).obj M).val.obj (.op U)) :
     M.val.obj (.op ((smallEtalePostcomp B S hS g hg).obj U)) :=
   ((modulePullbackIsoEtaleModulePullback B S hS g hg).hom.app M).val.app (.op U) m
@@ -83,13 +83,13 @@ def etaleSect (g : D ⟶ C) (hg : IsEtale B S hS g.hom) (M : Modules.{u, u} B S 
 along an equality of morphisms: the transport of the section is the restriction of the read
 section along the equality of the two composite charts. -/
 theorem etaleSect_eqToHom {k l : D ⟶ C} (hk : IsEtale B S hS k.hom)
-    (hl : IsEtale B S hS l.hom) (hkl : k = l) (M : Modules.{u, u} B S hS C.1 C.2)
-    (U : SmallEtale B S hS D.1)
+    (hl : IsEtale B S hS l.hom) (hkl : k = l) (M : Modules.{u, u} B S hS C.obj C.property)
+    (U : SmallEtale B S hS D.obj)
     (m : ((modulePullback B S hS k).obj M).val.obj (.op U)) :
     etaleSect B S hS l hl M U
         ((eqToHom (congrArg (fun r : D ⟶ C => (modulePullback B S hS r).obj M) hkl)).val.app
           (.op U) m) =
-      eqToHom (congrArg (fun V : SmallEtale B S hS C.1 => M.val.presheaf.obj (.op V))
+      eqToHom (congrArg (fun V : SmallEtale B S hS C.obj => M.val.presheaf.obj (.op V))
           (smallEtalePostcomp_obj_congr B S hS hk hl hkl U)) (etaleSect B S hS k hk M U m) := by
   subst hkl
   simp only [etaleSect, eqToHom_refl]
@@ -105,8 +105,8 @@ structure ModulePullbackCompIsoEtaleRestriction (B : BigFppfSite.{u}) (S : Schem
   reading it over the two charts in turn. -/
   comp_app : ∀ {C A D : AlgebraicSpaces B S hS} (h : D ⟶ A) (g : A ⟶ C)
       (hh : IsEtale B S hS h.hom) (hg : IsEtale B S hS g.hom)
-      (hhg : IsEtale B S hS (h ≫ g).hom) (M : Modules.{u, u} B S hS C.1 C.2)
-      (U : SmallEtale B S hS D.1)
+      (hhg : IsEtale B S hS (h ≫ g).hom) (M : Modules.{u, u} B S hS C.obj C.property)
+      (U : SmallEtale B S hS D.obj)
       (m : ((modulePullback B S hS h).obj ((modulePullback B S hS g).obj M)).val.obj (.op U)),
     etaleSect B S hS (h ≫ g) hhg M U
         (((modulePullbackCompIso B S hS h g).hom.app M).val.app (.op U) m) =
@@ -123,7 +123,7 @@ structure EtaleRestrictionComp (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Co
     (hhg : IsEtale B S hS (h ≫ g).hom) : Prop where
   /-- Reading a section of the iterated inverse image along this pair through the comparison of
   Stacks 03LU is reading it over the two charts in turn. -/
-  comp_app : ∀ (M : Modules.{u, u} B S hS C'.1 C'.2) (U : SmallEtale B S hS D'.1)
+  comp_app : ∀ (M : Modules.{u, u} B S hS C'.obj C'.property) (U : SmallEtale B S hS D'.obj)
       (m : ((modulePullback B S hS h).obj ((modulePullback B S hS g).obj M)).val.obj (.op U)),
     etaleSect B S hS (h ≫ g) hhg M U
         (((modulePullbackCompIso B S hS h g).hom.app M).val.app (.op U) m) =
@@ -143,8 +143,8 @@ theorem etaleSect_comp_inv (h : D ⟶ A)
     (g : A ⟶ C) (hh : IsEtale B S hS h.hom) (hg : IsEtale B S hS g.hom)
     (hhg : IsEtale B S hS (h ≫ g).hom)
     (hcomp : EtaleRestrictionComp B S hS h g hh hg hhg)
-    (M : Modules.{u, u} B S hS C.1 C.2)
-    (U : SmallEtale B S hS D.1)
+    (M : Modules.{u, u} B S hS C.obj C.property)
+    (U : SmallEtale B S hS D.obj)
     (m : ((modulePullback B S hS (h ≫ g)).obj M).val.obj (.op U)) :
     etaleSect B S hS g hg M ((smallEtalePostcomp B S hS h hh).obj U)
         (etaleSect B S hS h hh ((modulePullback B S hS g).obj M) U
@@ -161,8 +161,8 @@ theorem etaleSect_comp_inv (h : D ⟶ A)
 
 /-- Reading a section through a composite of three isomorphisms of modules is reading it
 through the three in turn. -/
-theorem trans_hom_val_app {X Y Z W : Modules.{u, u} B S hS A.1 A.2} (α : X ≅ Y) (β : Y ≅ Z)
-    (γ : Z ≅ W) (U : SmallEtale B S hS A.1) (m : X.val.obj (.op U)) :
+theorem trans_hom_val_app {X Y Z W : Modules.{u, u} B S hS A.obj A.property} (α : X ≅ Y) (β : Y ≅ Z)
+    (γ : Z ≅ W) (U : SmallEtale B S hS A.obj) (m : X.val.obj (.op U)) :
     ((α ≪≫ β ≪≫ γ).hom).val.app (.op U) m =
       γ.hom.val.app (.op U) (β.hom.val.app (.op U) (α.hom.val.app (.op U) m)) :=
   rfl
@@ -177,14 +177,14 @@ theorem etaleSect_comparisonComposite
     (hafi : IsEtale B S hS (a ≫ fi).hom) (hbfj : IsEtale B S hS (b ≫ fj).hom)
     (hca : EtaleRestrictionComp B S hS a fi ha hfi hafi)
     (hcb : EtaleRestrictionComp B S hS b fj hb hfj hbfj)
-    (M : Modules.{u, u} B S hS A.1 A.2) (U : SmallEtale B S hS P.1)
+    (M : Modules.{u, u} B S hS A.obj A.property) (U : SmallEtale B S hS P.obj)
     (m : ((modulePullback B S hS a).obj ((modulePullback B S hS fi).obj M)).val.obj (.op U)) :
     etaleSect B S hS fj hfj M ((smallEtalePostcomp B S hS b hb).obj U)
         (etaleSect B S hS b hb ((modulePullback B S hS fj).obj M) U
           (((modulePullbackCompIso B S hS b fj).inv.app M).val.app (.op U)
             ((eqToHom (congrArg (fun q : P ⟶ A => (modulePullback B S hS q).obj M) h)).val.app
               (.op U) (((modulePullbackCompIso B S hS a fi).hom.app M).val.app (.op U) m)))) =
-      eqToHom (congrArg (fun V : SmallEtale B S hS A.1 => M.val.presheaf.obj (.op V))
+      eqToHom (congrArg (fun V : SmallEtale B S hS A.obj => M.val.presheaf.obj (.op V))
           (smallEtalePostcomp_obj_congr B S hS hafi hbfj h U))
         (etaleSect B S hS fi hfi M ((smallEtalePostcomp B S hS a ha).obj U)
           (etaleSect B S hS a ha ((modulePullback B S hS fi).obj M) U m)) := by

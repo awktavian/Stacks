@@ -320,9 +320,9 @@ theorem isProjective_tfae_seven_of_exists_isAmple
             Stacks.Ample.IsAmple X L,
         IsProper f ∧
           ∃ (L : X.Modules) (hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf
-              X.ringCatSheaf.2 L),
+              X.ringCatSheaf.property L),
             letI : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf
-              X.ringCatSheaf.2 L := hL
+              X.ringCatSheaf.property L := hL
             Stacks.RelativeAmple.IsRelativelyAmple f L,
         IsProper f ∧
           ∃ (L : X.Modules) (hL : Stacks.Ample.IsInvertibleModule X L),
@@ -389,9 +389,9 @@ theorem isProjective_tfae_of_exists_isAmple
             Stacks.Ample.IsAmple X L,
         IsProper f ∧
           ∃ (L : X.Modules) (hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf
-              X.ringCatSheaf.2 L),
+              X.ringCatSheaf.property L),
             letI : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf
-              X.ringCatSheaf.2 L := hL
+              X.ringCatSheaf.property L := hL
             Stacks.RelativeAmple.IsRelativelyAmple f L,
         IsProper f ∧
           ∃ (L : X.Modules) (hL : Stacks.Ample.IsInvertibleModule X L),
@@ -441,9 +441,9 @@ theorem isProjective_tfae_of_exists_isAmple'
             Stacks.Ample.IsAmple X L,
         IsProper f ∧
           ∃ (L : X.Modules) (hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf
-              X.ringCatSheaf.2 L),
+              X.ringCatSheaf.property L),
             letI : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf
-              X.ringCatSheaf.2 L := hL
+              X.ringCatSheaf.property L := hL
             Stacks.RelativeAmple.IsRelativelyAmple f L,
         IsProper f ∧
           ∃ (L : X.Modules) (hL : Stacks.Ample.IsInvertibleModule X L),

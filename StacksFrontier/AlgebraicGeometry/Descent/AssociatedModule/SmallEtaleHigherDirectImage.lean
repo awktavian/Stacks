@@ -46,6 +46,10 @@ affine objects, which cover every object; it is therefore locally bijective.
 * [Stacks Project, Tag 04HR](https://stacks.math.columbia.edu/tag/04HR)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -70,7 +74,7 @@ theorem W_of_bijective_app_of_isAffine
     (topology B S hS).W φ := by
   have hbij : ∀ (T : SmallEtale B S hS) (i : (affineSubordinateCover B S hS T).I₀),
       Function.Bijective (φ.app (op ((affineSubordinateCover B S hS T).X i))) :=
-    fun T i => hφ _ i.down.1.2
+    fun T i => hφ _ i.down.1.property
   have hinj : Presheaf.IsLocallyInjective (topology B S hS) φ := by
     refine ⟨fun {T} x y hxy => ?_⟩
     refine (topology B S hS).superset_covering ?_

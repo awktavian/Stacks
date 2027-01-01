@@ -49,7 +49,7 @@ noncomputable section
 
 namespace Stacks.Cohomology.DerivedPullbackCompositionOfToposHom
 
-variable {Sn Sm Sl Cn Cm Cl : RingedTopos.{v, u, w}}
+variable {Sn Sm Sl Cn Cm Cl : RingedSite.{u, v, w}}
   [Sn.J.HasSheafCompose (forget RingCat.{w})] [Sm.J.HasSheafCompose (forget RingCat.{w})]
   [Sl.J.HasSheafCompose (forget RingCat.{w})] [Cn.J.HasSheafCompose (forget RingCat.{w})]
   [Cm.J.HasSheafCompose (forget RingCat.{w})] [Cl.J.HasSheafCompose (forget RingCat.{w})]
@@ -79,7 +79,7 @@ variable {Sn Sm Sl Cn Cm Cl : RingedTopos.{v, u, w}}
 
 /-- The square of derived pullbacks of a 2-isomorphism `τ : t ∘ s ≅ s' ∘ x`:
 `Lt^* ⋙ Ls^* ≅ Ls'^* ⋙ Lx^*`. -/
-def derivedPullbackTwoIsoSquareIso {S S' C C' : RingedTopos.{v, u, w}}
+def derivedPullbackTwoIsoSquareIso {S S' C C' : RingedSite.{u, v, w}}
     [S.J.HasSheafCompose (forget RingCat.{w})] [S'.J.HasSheafCompose (forget RingCat.{w})]
     [C.J.HasSheafCompose (forget RingCat.{w})] [C'.J.HasSheafCompose (forget RingCat.{w})]
     [S.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]

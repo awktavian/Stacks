@@ -91,13 +91,13 @@ variable {c : KernelFork g'}
 `g'`, and a commuting square `g ≫ γ = β ≫ g'`, the morphism `f ≫ β` factors through `c`. -/
 public def kernelForkLift (hc : IsLimit c) (hfg : f ≫ g = 0) (hsq : g ≫ γ = β ≫ g') :
     A ⟶ c.pt :=
-  (KernelFork.IsLimit.lift' hc (f ≫ β) (comp_comp_eq_zero_of_square hfg hsq)).1
+  (KernelFork.IsLimit.lift' hc (f ≫ β) (comp_comp_eq_zero_of_square hfg hsq)).val
 
 /-- The lift into a kernel makes the left-hand square of the diagram commute. -/
 @[reassoc (attr := simp)]
 public theorem kernelForkLift_comp_ι (hc : IsLimit c) (hfg : f ≫ g = 0)
     (hsq : g ≫ γ = β ≫ g') : kernelForkLift hc hfg hsq ≫ Fork.ι c = f ≫ β :=
-  (KernelFork.IsLimit.lift' hc (f ≫ β) (comp_comp_eq_zero_of_square hfg hsq)).2
+  (KernelFork.IsLimit.lift' hc (f ≫ β) (comp_comp_eq_zero_of_square hfg hsq)).property
 
 /-- The lift into a kernel is the only morphism making the left-hand square commute. -/
 public theorem eq_kernelForkLift (hc : IsLimit c) (hfg : f ≫ g = 0) (hsq : g ≫ γ = β ≫ g')

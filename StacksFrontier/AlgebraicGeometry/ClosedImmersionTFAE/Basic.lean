@@ -93,7 +93,8 @@ theorem isLocallySurjective_c_of_isClosedImmersion {Z X : Scheme.{u}} (i : Z ⟶
     [IsClosedImmersion i] : TopCat.Presheaf.IsLocallySurjective i.toLRSHom.c := by
   rw [TopCat.Presheaf.isLocallySurjective_iff]
   intro U t x hx
-  obtain ⟨-, ⟨V, hV, rfl⟩, hxV, hVU⟩ := X.isBasis_affineOpens.exists_subset_of_mem_open hx U.2
+  obtain ⟨-, ⟨V, hV, rfl⟩, hxV, hVU⟩ :=
+      X.isBasis_affineOpens.exists_subset_of_mem_open hx U.is_open'
   exact ⟨V, hVU, i.app_surjective V hV (t |_ V), hxV⟩
 
 /-- The map on structure sheaves of a closed immersion of schemes is an epimorphism of sheaves of
@@ -129,7 +130,7 @@ theorem surjectiveOnStalks_of_epi_unitToPushforwardObjUnit {Z X : Scheme.{u}} (i
       CommRingCat hi.isInducing Z.presheaf z
   obtain ⟨a, ha⟩ := hc ((asIso (Z.presheaf.stalkPushforward CommRingCat i.base z)).inv.hom b)
   refine ⟨a, ?_⟩
-  show (Z.presheaf.stalkPushforward CommRingCat i.base z).hom
+  change (Z.presheaf.stalkPushforward CommRingCat i.base z).hom
     (((TopCat.Presheaf.stalkFunctor CommRingCat (i.base z)).map i.toLRSHom.c).hom a) = b
   rw [ha]
   simp

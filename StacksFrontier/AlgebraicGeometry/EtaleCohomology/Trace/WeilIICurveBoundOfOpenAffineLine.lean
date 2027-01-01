@@ -38,7 +38,7 @@ public theorem weilIICurveBound_of_openAffineLine (h : WeilIICurveBoundOpenAffin
     WeilIICurveBound.{u} :=
   weilIICurveBound_of_satisfiesWeightBound fun B U ℓ _ _ _ _ _ _ k _ _ f _ _ _ _ kbar _ _ _ _ p n
       _ _ hcard hℓ ι => by
-    have : Nonempty U.1 := ConnectedSpace.toNonempty
+    have : Nonempty U.obj := ConnectedSpace.toNonempty
     exact LAdicSheaf.satisfiesWeightBound_of_topologicalKrullDim_le_one (hcard := hcard) (ι := ι)
       h hℓ U f (topologicalKrullDim_eq_of_smoothOfRelativeDimension_over_field 1 f).le
 

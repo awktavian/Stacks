@@ -164,7 +164,7 @@ abbrev ThinData : Prop :=
 
 /-- The automorphism of `X R.x` attached to an object of the self-intersection. -/
 def auto (sep : SeparationData p𝒰 p𝒳 X) (R : Relation p𝒰 p𝒳 X) : Aut (X.obj R.x) :=
-  .of (R.iso ≪≫ (X.mapIso (sep R).1).symm)
+  .of (R.iso ≪≫ (X.mapIso (sep R).val).symm)
 
 /-- The automorphism attached to an object of the self-intersection lies over an identity: both
 of its factors do. -/
@@ -172,13 +172,13 @@ lemma isHomLift_auto_hom (hX : X ⋙ p𝒳 = p𝒰) (sep : SeparationData p𝒰 
     (R : Relation p𝒰 p𝒳 X) :
     p𝒳.IsHomLift (𝟙 R.base) (auto p𝒰 p𝒳 X sep R).asIso.hom := by
   have h₁ : p𝒳.IsHomLift (𝟙 R.base) R.iso.hom := R.vertical
-  have h₂ : p𝒰.IsHomLift (𝟙 R.base) (sep R).1.inv :=
-    isHomLift_inv p𝒰 (sep R).1 (sep R).2
-  have h₃ : p𝒳.IsHomLift (𝟙 R.base) (X.map (sep R).1.inv) :=
+  have h₂ : p𝒰.IsHomLift (𝟙 R.base) (sep R).val.inv :=
+    isHomLift_inv p𝒰 (sep R).val (sep R).property
+  have h₃ : p𝒳.IsHomLift (𝟙 R.base) (X.map (sep R).val.inv) :=
     isHomLift_map p𝒰 p𝒳 X hX (𝟙 R.base) _ h₂
   have := h₁
   have := h₃
-  change p𝒳.IsHomLift (𝟙 R.base) (R.iso.hom ≫ X.map (sep R).1.inv)
+  change p𝒳.IsHomLift (𝟙 R.base) (R.iso.hom ≫ X.map (sep R).val.inv)
   infer_instance
 
 /-- The `X`-image of the first end of an object of the self-intersection lies over its base
@@ -214,12 +214,12 @@ def toInertiaBase (hX : X ⋙ p𝒳 = p𝒰) (sep : SeparationData p𝒰 p𝒳 X
           comm := by
             change X.map h.a ≫ (auto p𝒰 p𝒳 X sep T).asIso.hom
               = (auto p𝒰 p𝒳 X sep R).asIso.hom ≫ X.map h.a
-            have key : h.b ≫ (sep T).1.inv = (sep R).1.inv ≫ h.a := by
+            have key : h.b ≫ (sep T).val.inv = (sep R).val.inv ≫ h.a := by
               refine thin h.hbase _ _ ?_ ?_
-              · exact isHomLift_comp_vertical p𝒰 h.hbase h.b (sep T).1.inv h.hb
-                  (isHomLift_inv p𝒰 (sep T).1 (sep T).2)
-              · exact isHomLift_vertical_comp p𝒰 h.hbase (sep R).1.inv h.a
-                  (isHomLift_inv p𝒰 (sep R).1 (sep R).2) h.ha
+              · exact isHomLift_comp_vertical p𝒰 h.hbase h.b (sep T).val.inv h.hb
+                  (isHomLift_inv p𝒰 (sep T).val (sep T).property)
+              · exact isHomLift_vertical_comp p𝒰 h.hbase (sep R).val.inv h.a
+                  (isHomLift_inv p𝒰 (sep R).val (sep R).property) h.ha
             simp only [auto, Iso.trans_hom, Iso.symm_hom, Functor.mapIso_inv, Category.assoc]
             rw [← Category.assoc, h.w, Category.assoc, ← X.map_comp, key, X.map_comp] }
       b := h.a
@@ -278,16 +278,16 @@ inertia. -/
 def preimage (sep : SeparationData p𝒰 p𝒳 X)
     {R T : Relation p𝒰 p𝒳 X} (k : R.base ⟶ T.base) (m : R.x ⟶ T.x)
     (hm : p𝒰.IsHomLift k m)
-    (hcomm : X.map m ≫ T.iso.hom ≫ X.map (sep T).1.inv
-      = (R.iso.hom ≫ X.map (sep R).1.inv) ≫ X.map m) : R ⟶ T where
+    (hcomm : X.map m ≫ T.iso.hom ≫ X.map (sep T).val.inv
+      = (R.iso.hom ≫ X.map (sep R).val.inv) ≫ X.map m) : R ⟶ T where
   hbase := k
   a := m
-  b := (sep R).1.inv ≫ m ≫ (sep T).1.hom
+  b := (sep R).val.inv ≫ m ≫ (sep T).val.hom
   ha := hm
-  hb := isHomLift_vertical_comp p𝒰 k _ _ (isHomLift_inv p𝒰 (sep R).1 (sep R).2)
-    (isHomLift_comp_vertical p𝒰 k m (sep T).1.hom hm (sep T).2)
+  hb := isHomLift_vertical_comp p𝒰 k _ _ (isHomLift_inv p𝒰 (sep R).val (sep R).property)
+    (isHomLift_comp_vertical p𝒰 k m (sep T).val.hom hm (sep T).property)
   w := by
-    have step := congrArg (fun z => z ≫ X.map (sep T).1.hom) hcomm
+    have step := congrArg (fun z => z ≫ X.map (sep T).val.hom) hcomm
     simp only [Category.assoc, ← Functor.map_comp, Iso.inv_hom_id, Functor.map_id,
       Category.comp_id] at step
     exact step
@@ -335,9 +335,9 @@ include thin in
 /-- For that object the separating isomorphism is the identity: both its ends are the same
 object, and the fibres are thin. -/
 lemma sep_ofInertiaBase_inv (P : InertiaBase p𝒰 p𝒳 X) :
-    (sep (ofInertiaBase P)).1.inv = 𝟙 P.y :=
+    (sep (ofInertiaBase P)).val.inv = 𝟙 P.y :=
   thin (𝟙 P.base) _ _
-    (isHomLift_inv p𝒰 (sep (ofInertiaBase P)).1 (sep (ofInertiaBase P)).2)
+    (isHomLift_inv p𝒰 (sep (ofInertiaBase P)).val (sep (ofInertiaBase P)).property)
     (isHomLift_id_y P)
 
 include thin in
@@ -347,7 +347,7 @@ lemma auto_ofInertiaBase (P : InertiaBase p𝒰 p𝒳 X) :
     (auto p𝒰 p𝒳 X sep (ofInertiaBase P)).asIso.hom
       = P.iso.inv ≫ P.x.auto.asIso.hom ≫ P.iso.hom := by
   change (P.iso.inv ≫ P.x.auto.asIso.hom ≫ P.iso.hom)
-      ≫ X.map (sep (ofInertiaBase P)).1.inv
+      ≫ X.map (sep (ofInertiaBase P)).val.inv
     = P.iso.inv ≫ P.x.auto.asIso.hom ≫ P.iso.hom
   rw [sep_ofInertiaBase_inv sep thin P, X.map_id, Category.comp_id]
 

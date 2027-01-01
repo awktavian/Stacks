@@ -69,13 +69,13 @@ theorem globalFunctionsChartRestriction_injective (X : AlgebraicSpaces B S hS)
   apply Subtype.ext
   funext V
   let hrep := D.etale.1
-  let W := hrep.pullback V.unop.1.hom
-  let i := hrep.fst' V.unop.1.hom
-  let j := hrep.snd V.unop.1.hom
-  let hp := hrep.isPullback' V.unop.1.hom
-  have hjEtale := D.etale.property V.unop.1.hom (yoneda.map i) j hp
-  let WC := chartFromEtaleHom B S hS X W (yoneda.map j ≫ V.unop.1.hom)
-    (chart_preimage_etale B S hS X V.unop.1.hom V.unop.2 j hjEtale)
+  let W := hrep.pullback V.unop.obj.hom
+  let i := hrep.fst' V.unop.obj.hom
+  let j := hrep.snd V.unop.obj.hom
+  let hp := hrep.isPullback' V.unop.obj.hom
+  have hjEtale := D.etale.property V.unop.obj.hom (yoneda.map i) j hp
+  let WC := chartFromEtaleHom B S hS X W (yoneda.map j ≫ V.unop.obj.hom)
+    (chart_preimage_etale B S hS X V.unop.obj.hom V.unop.property j hjEtale)
   let AC := chartFromEtaleHom B S hS X D.U D.f D.etale
   let iC : WC ⟶ AC := ObjectProperty.homMk (CostructuredArrow.homMk i hp.w)
   let jC : WC ⟶ V.unop := ObjectProperty.homMk (CostructuredArrow.homMk j rfl)
@@ -86,7 +86,7 @@ theorem globalFunctionsChartRestriction_injective (X : AlgebraicSpaces B S hS)
     rw [← congrFun hi a, ← congrFun hi b]
     exact congrArg (Scheme.Γ.map (op ((BigFppfOver.toScheme B S hS).map i))) hab
   have _ : Surjective ((BigFppfOver.toScheme B S hS).map j) :=
-    D.surjective.property V.unop.1.hom (yoneda.map i) j hp
+    D.surjective.property V.unop.obj.hom (yoneda.map i) j hp
   have _ : Etale ((BigFppfOver.toScheme B S hS).map j) := hjEtale
   exact Scheme.Hom.appTop_injective_of_flat_of_surjective
     ((BigFppfOver.toScheme B S hS).map j) ((congrFun hj a).trans (hw.trans (congrFun hj b).symm))
@@ -95,7 +95,7 @@ theorem globalFunctionsChartRestriction_injective (X : AlgebraicSpaces B S hS)
 the chart carrying a chosen surjective étale atlas is an injection into the ring of global
 regular functions of a scheme, which is a `u`-type. -/
 instance small_globalFunctions (X : AlgebraicSpaces B S hS) :
-    Small.{u} (globalFunctions B S hS X.1) :=
+    Small.{u} (globalFunctions B S hS X.obj) :=
   small_of_injective
     (globalFunctionsChartRestriction_injective B S hS X (chosenAtlasKernelPair B S hS X))
 

@@ -97,13 +97,13 @@ theorem eq_zero_of_mem_supportedSectionsSubmodule_cokernel (Z : Set X) (F : X.Mo
     intro V p
     refine (Scheme.Modules.mem_supportedSectionsSubmodule_iff Z F V.unop (a.val.app V p)).mpr ?_
     intro y hy hyZ
-    have hab : π.val.app V (a.val.app V p) = (b.val.app V p).1 :=
+    have hab : π.val.app V (a.val.app V p) = (b.val.app V p).val :=
       congrArg (fun g : pullback π hι' ⟶ Q ↦ g.val.app V p) pullback.condition
     have hgq : TopCat.Presheaf.germ Q.val.presheaf V.unop y hy
         (π.val.app V (a.val.app V p)) = 0 := by
       rw [hab]
       exact (Scheme.Modules.mem_supportedSectionsSubmodule_iff Z Q V.unop _).mp
-        (b.val.app V p).2 y hy hyZ
+        (b.val.app V p).property y hy hyZ
     set T := AlgebraicGeometry.SheafOfModules.stalkFunctor X.ringCatSheaf y
     have hiso : IsIso (T.map π) :=
       isIso_map_cokernelπ_of_isZero T hι (isZero_stalkFunctor_obj_supportedSections Z F hyZ)

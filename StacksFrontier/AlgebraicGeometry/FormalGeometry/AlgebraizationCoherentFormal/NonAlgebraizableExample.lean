@@ -1076,7 +1076,7 @@ private lemma laurent_recurrence_eq_zero (ψ : ℕ → ℕ)
   classical
   intro d
   induction d using Nat.strong_induction_on with
-  | h d ih =>
+  | ind d ih =>
     apply AddMonoidAlgebra.ext
     ext z
     obtain ⟨n, hnx, hny⟩ := hgap z.1 z.2

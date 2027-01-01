@@ -179,16 +179,16 @@ variable {B : BigFppfSite.{u}} {hZ : B.Contains integerBase} {F : CurveFamily B 
 /-! ### The module system of the relative dualizing sheaves of the charts -/
 
 /-- A morphism of étale charts of the total space lies over the base. -/
-theorem toOver_map_comp_chartToBase {U V : Space.SmallEtale B integerBase hZ F.total.1}
+theorem toOver_map_comp_chartToBase {U V : Space.SmallEtale B integerBase hZ F.total.obj}
     (g : V ⟶ U) :
-    (Space.SmallEtale.toOver B integerBase hZ F.total.1).map g ≫ F.chartToBase U =
+    (Space.SmallEtale.toOver B integerBase hZ F.total.obj).map g ≫ F.chartToBase U =
       F.chartToBase V := by
   apply Yoneda.fullyFaithful.map_injective
   rw [Functor.map_comp, yoneda_map_chartToBase, yoneda_map_chartToBase, ← Category.assoc,
     Space.yoneda_map_toOver_map_comp_hom]
 
 /-- The square of a morphism of étale charts over the identity of the base commutes. -/
-theorem chartSchemeMap_comp_chartMorphism {U V : Space.SmallEtale B integerBase hZ F.total.1}
+theorem chartSchemeMap_comp_chartMorphism {U V : Space.SmallEtale B integerBase hZ F.total.obj}
     (g : V ⟶ U) :
     Space.chartSchemeMap g ≫ F.chartMorphism U = F.chartMorphism V ≫ 𝟙 _ := by
   rw [Category.comp_id]
@@ -197,7 +197,7 @@ theorem chartSchemeMap_comp_chartMorphism {U V : Space.SmallEtale B integerBase 
 
 /-- **The chart square of a morphism of étale charts** `g : V ⟶ U`, from `U ⟶ S` to `V ⟶ S`
 over the identity of `S`. -/
-abbrev chartHomChartSquare {U V : Space.SmallEtale B integerBase hZ F.total.1} (g : V ⟶ U) :
+abbrev chartHomChartSquare {U V : Space.SmallEtale B integerBase hZ F.total.obj} (g : V ⟶ U) :
     Scheme.Hom.ChartSquare (F.chartMorphism U) (F.chartMorphism V) :=
   haveI := Space.etale_chartSchemeMap g
   Scheme.Hom.ChartSquare.ofEtale (Space.chartSchemeMap g) (chartSchemeMap_comp_chartMorphism g)
@@ -205,7 +205,7 @@ abbrev chartHomChartSquare {U V : Space.SmallEtale B integerBase hZ F.total.1} (
 /-- For a nodal family, the relative dualizing complex of a chart has no cohomology above
 degree `-1`. -/
 theorem isLE_chartDualizingComplex (hF : Space.IsAtWorstNodalOfRelativeDimensionOne B
-      integerBase hZ F.toBase.hom) (U : Space.SmallEtale B integerBase hZ F.total.1) :
+      integerBase hZ F.toBase.hom) (U : Space.SmallEtale B integerBase hZ F.total.obj) :
     letI := HasDerivedCategory.standard
       (StrictlyPerfect.OXMod.{u, u} (Space.chartScheme U).toRingedSpace)
     DerivedCategory.TStructure.t.IsLE (F.chartDualizingComplex U) (-1) :=
@@ -225,7 +225,7 @@ def chartDualizingTransition (hF : Space.IsAtWorstNodalOfRelativeDimensionOne B
     (hEt : ∀ {Y T X' : Scheme.{u}} {fY : Y ⟶ T} {f' : X' ⟶ T} [Flat fY]
       [LocallyOfFinitePresentation fY] [Flat f'] [LocallyOfFinitePresentation f'] (e : X' ⟶ Y)
       [Etale e] (comm : e ≫ fY = f' ≫ 𝟙 T), Scheme.Hom.HasRelDualizingTransition e (𝟙 T) comm)
-    {U V : Space.SmallEtale B integerBase hZ F.total.1} (g : V ⟶ U) :
+    {U V : Space.SmallEtale B integerBase hZ F.total.obj} (g : V ⟶ U) :
     (Scheme.Modules.pullback (Space.chartSchemeMap g)).obj (F.chartDualizingSheaf U) ≅
       F.chartDualizingSheaf V :=
   Scheme.Hom.relDualizingModuleTransition (chartHomChartSquare g).g' (chartHomChartSquare g).g
@@ -271,7 +271,7 @@ def gluedRelativeDualizingSheaf (hF : Space.IsAtWorstNodalOfRelativeDimensionOne
     (hEt : ∀ {Y T X' : Scheme.{u}} {fY : Y ⟶ T} {f' : X' ⟶ T} [Flat fY]
       [LocallyOfFinitePresentation fY] [Flat f'] [LocallyOfFinitePresentation f'] (e : X' ⟶ Y)
       [Etale e] (comm : e ≫ fY = f' ≫ 𝟙 T), Scheme.Hom.HasRelDualizingTransition e (𝟙 T) comm) :
-    Space.Modules.{u, u} B integerBase hZ F.total.1 F.total.2 :=
+    Space.Modules.{u, u} B integerBase hZ F.total.obj F.total.property :=
   (F.dualizingSystem hF hEt).glue
 
 /-- **The relative dualizing sheaf of a nodal family of curves is invertible** on the small
@@ -281,9 +281,9 @@ theorem isInvertible_relativeDualizingSheaf (hF : Space.IsAtWorstNodalOfRelative
     (hEt : ∀ {Y T X' : Scheme.{u}} {fY : Y ⟶ T} {f' : X' ⟶ T} [Flat fY]
       [LocallyOfFinitePresentation fY] [Flat f'] [LocallyOfFinitePresentation f'] (e : X' ⟶ Y)
       [Etale e] (comm : e ≫ fY = f' ≫ 𝟙 T), Scheme.Hom.HasRelDualizingTransition e (𝟙 T) comm) :
-    Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B integerBase hZ F.total.1)
+    Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B integerBase hZ F.total.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (Space.smallEtaleRingedSite B integerBase hZ F.total.1 F.total.2).O)).property
+        (Space.smallEtaleRingedSite B integerBase hZ F.total.obj F.total.property).O)).property
       (F.gluedRelativeDualizingSheaf hF hEt) :=
   (F.dualizingSystem hF hEt).isInvertible_glue fun U => isInvertibleModule_chartDualizingSheaf hF U
 

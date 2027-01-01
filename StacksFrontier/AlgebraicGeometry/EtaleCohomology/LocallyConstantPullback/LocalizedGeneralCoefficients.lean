@@ -147,10 +147,10 @@ public lemma exists_trivializing_cover {T : C} (hT : IsTerminal T) (G : Sheaf J 
       Sieve.ofArrows X' f' ∈ J U ∧ ∀ i, ∃ E : A, Q E ∧ Nonempty
         ((constantSheaf (J.over (X' i)) A).obj E ≅ (J.overPullback A (X' i)).obj G) := by
   refine ⟨Σ V : C, {g : V ⟶ U // (Sieve.pullback (hT.from U) (Sieve.ofArrows X f)).arrows g},
-    fun p => p.1, fun p => p.2.1,
+    fun p => p.1, fun p => p.2.val,
     sieve_ofArrows_arrows_mem J _ (J.pullback_stable (hT.from U) hf), fun p => ?_⟩
-  have h1 : (Sieve.ofArrows X f).arrows (p.2.1 ≫ hT.from U) := p.2.2
-  rw [hT.hom_ext (p.2.1 ≫ hT.from U) (hT.from p.1)] at h1
+  have h1 : (Sieve.ofArrows X f).arrows (p.2.val ≫ hT.from U) := p.2.property
+  rw [hT.hom_ext (p.2.val ≫ hT.from U) (hT.from p.1)] at h1
   obtain ⟨i, h, -⟩ := (Sieve.mem_ofArrows_iff _ _ _).mp h1
   obtain ⟨E, hE, ⟨e⟩⟩ := hc i
   exact ⟨E, hE, ⟨overPullbackIsoOfMap J A h G E e⟩⟩

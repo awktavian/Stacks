@@ -26,8 +26,10 @@ The category structure on the objects is a parameter.
 
 * `AlgebraicGeometry.Space.coherentProjection_isFiberedInGroupoids_schemesOver'`: the projection
   of `Coh_{X/Y}` to the test schemes over `Y` is fibred in groupoids.
-* `AlgebraicGeometry.Space.coherentProjection_isFiberedInGroupoids'`: **Stacks 08W5** for a given
-  category structure on the objects.
+* `AlgebraicGeometry.Space.coherentProjection_isFiberedInGroupoids'`: the assertion of
+  Stacks 08W5 for any value of `AlgebraicGeometry.Space.CoherentCategoryData`; Stacks 08W5 at the
+  constructed category is
+  `AlgebraicGeometry.Space.CoherentSituation.projection_isFiberedInGroupoids`.
 
 ## Implementation notes
 
@@ -130,7 +132,7 @@ theorem coherentProjection_isFiberedInGroupoids_schemesOver'
   let _ : Category.{u + 1} (CoherentObject D) := cd.category
   have hst := modulePullbackStabilityOfFinitePresentation B S hS
   have key : ∀ {A A' : CoherentObject D} (m : A ⟶ A'),
-      ((Equiv.cast (cd.hom_type A A')) m).base =
+      (cd.homEquiv m).base =
         eqToHom (cd.projection_obj A).symm ≫ cd.projection.map m ≫
           eqToHom (cd.projection_obj A') := by
     intro A A' m
@@ -140,28 +142,28 @@ theorem coherentProjection_isFiberedInGroupoids_schemesOver'
   · intro V U f x hx
     generalize hg : f ≫ eqToHom (hx.symm.trans (cd.projection_obj x)) = g
     refine ⟨CoherentSituation.pullbackObject' hst x g,
-      (Equiv.cast (cd.hom_type _ _)).symm (CoherentSituation.pullbackHom' hst x g),
+      cd.homEquiv.symm (CoherentSituation.pullbackHom' hst x g),
       IsHomLift.of_fac' cd.projection f _ (cd.projection_obj _) hx ?_⟩
     rw [cd.projection_map, Equiv.apply_symm_apply, CoherentSituation.pullbackHom_base', ← hg]
     simp only [CoherentSituation.pullbackObject_T', Category.assoc, eqToHom_trans]
   · intro x y z φ ψ f hf
-    generalize hΦ : Equiv.cast (cd.hom_type y x) φ = Φ
-    generalize hΨ : Equiv.cast (cd.hom_type z x) ψ = Ψ
+    generalize hΦ : cd.homEquiv φ = Φ
+    generalize hΨ : cd.homEquiv ψ = Ψ
     generalize hβ : eqToHom (cd.projection_obj z).symm ≫ f ≫ eqToHom (cd.projection_obj y) = β
     have hbase : β ≫ Φ.base = Ψ.base := by
       rw [← hΦ, ← hΨ, ← hβ, key φ, key ψ, ← hf]
       simp
     obtain ⟨Ψb, Ψf, Ψi⟩ := Ψ
     obtain rfl : β ≫ Φ.base = Ψb := hbase
-    refine ⟨(Equiv.cast (cd.hom_type z y)).symm
+    refine ⟨(cd.homEquiv (A := z) (A' := y)).symm
       (CoherentSituation.fillIn Φ β Ψf), ⟨?_, ?_⟩, ?_⟩
     · rw [cd.projection_map, Equiv.apply_symm_apply, CoherentSituation.fillIn_base, ← hβ]
       simp
-    · refine (Equiv.cast (cd.hom_type z x)).injective ?_
+    · refine (cd.homEquiv (A := z) (A' := x)).injective ?_
       rw [cd.composition, Equiv.apply_symm_apply, hΦ, hΨ]
       exact CoherentSituation.fillIn_comp Φ β Ψf Ψi
     · intro χ hχ
-      refine (Equiv.cast (cd.hom_type z y)).injective ?_
+      refine (cd.homEquiv (A := z) (A' := y)).injective ?_
       rw [Equiv.apply_symm_apply]
       refine CoherentSituation.eq_fillIn Φ β Ψf Ψi ?_ ?_
       · rw [key χ, hχ.1, hβ]
@@ -171,10 +173,13 @@ theorem coherentProjection_isFiberedInGroupoids_schemesOver'
 
 /-! ### Stacks 08W5 -/
 
-/-- **Stacks 08W5.**  In the situation of Stacks 08KB the projection
-`p : Coh_{X/Y} ⟶ (Sch/S)_fppf`, which sends an object `(T, g, F)` to its test scheme `T`, is
-fibred in groupoids. -/
-@[stacks 08W5 "for a given category structure on the objects"]
+/-- In the situation of Stacks 08KB the projection `p : Coh_{X/Y} ⟶ (Sch/S)_fppf`, which sends
+an object `(T, g, F)` to its test scheme `T`, is fibred in groupoids, for any value `cd` of the
+specification `AlgebraicGeometry.Space.CoherentCategoryData` of the category of Stacks 08KB.
+
+Stacks 08W5 at the constructed category
+`AlgebraicGeometry.Space.CoherentSituation.categoryData` is
+`AlgebraicGeometry.Space.CoherentSituation.projection_isFiberedInGroupoids`. -/
 theorem coherentProjection_isFiberedInGroupoids'
     (hc : ModulePushforwardCoherence B S hS) {D : CoherentSituation B S hS}
     (cd : CoherentCategoryData hc D) :

@@ -55,7 +55,8 @@ presentation, with the images of the two projections, is the fibre product of th
 atlas with itself. The inverse image along the inclusion of big fppf sites is left exact
 (`AlgebraicGeometry.inclusionOver_preservesFiniteLimits_sheafPullback`) and carries `h_T` to
 `h_{i T}` naturally in `T`. -/
-theorem isPullback_chartHom {X : AlgebraicSpaces B S hS} (P : Presentation B S hS X.1 X.2) :
+theorem isPullback_chartHom {X : AlgebraicSpaces B S hS} (P : Presentation B S hS X.obj
+    X.property) :
     IsPullback (yoneda.map ((inclusionOver h S hS).map P.target))
       (yoneda.map ((inclusionOver h S hS).map P.source))
       (chartHom B B' h S hS X P.toSpace) (chartHom B B' h S hS X P.toSpace) := by
@@ -93,9 +94,9 @@ variable (hS' : B'.Contains S)
 
 /-- **The transported presentation**: the same presenting scheme and relation scheme, read in the
 larger site, with the transported atlas. -/
-def transportPresentation {X : AlgebraicSpaces B S hS} (P : Presentation B S hS X.1 X.2) :
-    Presentation B' S hS' ((changeBigSite B B' h S hS).obj X).1
-      ((changeBigSite B B' h S hS).obj X).2 where
+def transportPresentation {X : AlgebraicSpaces B S hS} (P : Presentation B S hS X.obj X.property) :
+    Presentation B' S hS' ((changeBigSite B B' h S hS).obj X).obj
+      ((changeBigSite B B' h S hS).obj X).property where
   U := (inclusionOver h S hS).obj P.U
   R := (inclusionOver h S hS).obj P.R
   target := (inclusionOver h S hS).map P.target
@@ -119,14 +120,15 @@ def transportChartedPresentation {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y}
     ((congrArg (chartHom B B' h S hS Y) C.comm).trans (chartHom_comp B B' h S hS Y C.α C.Q.toSpace))
 
 /-- The presenting chart of the transported presentation is the transported presenting chart. -/
-def presentationChartTransportIso {X : AlgebraicSpaces B S hS} (P : Presentation B S hS X.1 X.2) :
+def presentationChartTransportIso {X : AlgebraicSpaces B S hS} (P : Presentation B S hS X.obj
+    X.property) :
     presentationChart (transportPresentation h hS' P) ≅
       (chartTransport B B' h S hS X).obj (presentationChart P) :=
   Iso.refl _
 
 /-- The relation chart of the transported presentation is the transported relation chart. -/
 def presentationRelationChartTransportIso {X : AlgebraicSpaces B S hS}
-    (P : Presentation B S hS X.1 X.2) :
+    (P : Presentation B S hS X.obj X.property) :
     presentationRelationChart (transportPresentation h hS' P) ≅
       (chartTransport B B' h S hS X).obj (presentationRelationChart P) :=
   ObjectProperty.isoMk _ (CostructuredArrow.isoMk (Iso.refl _)

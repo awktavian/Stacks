@@ -45,8 +45,8 @@ variable (X : RingedSite.{u, u, u}) [HasSheafify X.J AddCommGrpCat.{u}]
 variable {X} in
 /-- A global section of `O`, read as an element of `GlobalSection`. -/
 def toGS (r : GammaRing X) : GlobalSection X where
-  val U := r.1 U
-  map_val _ _ f := r.2 f
+  val U := r.val U
+  map_val _ _ f := r.property f
 
 /-- **The ring-level splitting.** -/
 theorem exists_ring_splitting
@@ -164,7 +164,7 @@ def assocUnitIso : (assocF X).obj (ModuleCat.of (GammaRing X) (GammaRing X)) ≅
         (Stacks.SheafOfModules.Tensor.ringSheaf X.O)))
 
 /-- The restriction of a global section of `O` to an object. -/
-abbrev globalRes (r : GammaRing X) (W : X.C) : (X.O.obj.obj (op W) : Type u) := r.1 (op W)
+abbrev globalRes (r : GammaRing X) (W : X.C) : (X.O.obj.obj (op W) : Type u) := r.val (op W)
 
 open Stacks.Cohomology.InvertibleDerived in
 /-- **A linear form on a cohomology module produces a global section killed by every local

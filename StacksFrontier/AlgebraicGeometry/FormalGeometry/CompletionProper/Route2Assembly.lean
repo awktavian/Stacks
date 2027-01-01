@@ -165,6 +165,7 @@ section IdealSheaf
 variable {X : Scheme.{u}} [IsLocallyNoetherian X] (J : X.IdealSheafData) {V : X.Opens}
   (hV : IsAffineOpen V)
 
+omit [IsLocallyNoetherian X] in
 /-- **The ideal sheaf `𝒥(V) 𝒪` of `Spec Γ(X, V)` is the inverse image of `𝒥|_V` along the
 inverse of `AlgebraicGeometry.IsAffineOpen.isoSpec`.** For an affine open `V ⊆ X`,
 
@@ -193,6 +194,7 @@ variable {X X₂ Y Y₂ : Scheme.{u}} [IsNoetherian X] [IsNoetherian X₂] [IsNo
 
 include w
 
+omit [AlgebraicGeometry.IsNoetherian X] in
 /-- **The comparison `ι` of the two completed direct images across a square whose horizontal
 morphisms are isomorphisms is itself an isomorphism.**
 `Stacks.Algebraization.isoSquareCompletedComparison` is by construction the completion of the
@@ -222,8 +224,10 @@ variable {X' X : Scheme.{u}} [IsNoetherian X'] [IsNoetherian X] (π : X' ⟶ X) 
   (J K : X.IdealSheafData) (G : CoherentAdicSystems J)
   (𝓕 : AlgebraicGeometry.SheafOfModules.CoherentModules X'.ringCatSheaf)
   (β : (coherentAdicPullback π J).obj G ≅ (completionFunctor X' (J.comap π)).obj 𝓕)
-  (V : X.affineOpens) [IsNoetherianRing ↥Γ(X, V.1)]
+  (V : X.affineOpens) [IsNoetherianRing ↥Γ(X, V.val)]
 
+omit [AlgebraicGeometry.IsNoetherian X'] [AlgebraicGeometry.IsNoetherian X]
+    [IsProper π] [IsNoetherianRing ↥Γ(X, V.val)] in
 /-- **The square of the affine open and its spectrum.** For `V ⊆ X` an affine open and
 `e = V.2.isoSpec : V ≅ Spec Γ(X, V)`,
 
@@ -234,8 +238,8 @@ isomorphisms, and which `Stacks.Algebraization.exists_isDirectImageCharacterized
 read at. Nothing happens upstairs: the scheme `π ⁻¹ V` and the module on it are untouched by the
 transport, only the base travels. -/
 public theorem morphismRestrict_isoSpec_square :
-    𝟙 (π ⁻¹ᵁ V.1).toScheme ≫ (π ∣_ V.1) =
-      ((π ∣_ V.1) ≫ V.2.isoSpec.hom) ≫ V.2.isoSpec.inv := by
+    𝟙 (π ⁻¹ᵁ V.val).toScheme ≫ (π ∣_ V.val) =
+      ((π ∣_ V.val) ≫ V.property.isoSpec.hom) ≫ V.property.isoSpec.inv := by
   rw [Category.id_comp, Category.assoc, Iso.hom_inv_id, Category.comp_id]
 
 /-- **Route 2 at one affine open: the local solution of [Stacks, Tag 088B] for the restricted
@@ -273,62 +277,64 @@ No `stacks` attribute is attached: the second paragraph of Stacks 088B is regist
 and this is the transport of that statement along an isomorphism of the base. -/
 public theorem exists_isDirectImageCharacterized_isKernelCokernel_morphismRestrict_of_route2
     (hc : ∀ 𝒜 : AlgebraicGeometry.SheafOfModules.CoherentModules
-        (Spec (.of (AdicCompletion (J.ideal V) ↥Γ(X, V.1)))).ringCatSheaf,
-      ((coherentAdicPullback (adicCompletionSpecMap ↥Γ(X, V.1) (J.ideal V))
-              ((J.comap V.1.ι).comap V.2.isoSpec.inv)).obj
-            ((coherentAdicPullback V.2.isoSpec.inv (J.comap V.1.ι)).obj
-              ((Stacks.Coherent.restrictFunctor J V.1.ι).obj G)) ≅
-          (completionFunctor (Spec (.of (AdicCompletion (J.ideal V) ↥Γ(X, V.1))))
-            (((J.comap V.1.ι).comap V.2.isoSpec.inv).comap
-              (adicCompletionSpecMap ↥Γ(X, V.1) (J.ideal V)))).obj 𝒜) →
+        (Spec (.of (AdicCompletion (J.ideal V) ↥Γ(X, V.val)))).ringCatSheaf,
+      ((coherentAdicPullback (adicCompletionSpecMap ↥Γ(X, V.val) (J.ideal V))
+              ((J.comap V.val.ι).comap V.property.isoSpec.inv)).obj
+            ((coherentAdicPullback V.property.isoSpec.inv (J.comap V.val.ι)).obj
+              ((Stacks.Coherent.restrictFunctor J V.val.ι).obj G)) ≅
+          (completionFunctor (Spec (.of (AdicCompletion (J.ideal V) ↥Γ(X, V.val))))
+            (((J.comap V.val.ι).comap V.property.isoSpec.inv).comap
+              (adicCompletionSpecMap ↥Γ(X, V.val) (J.ideal V)))).obj 𝒜) →
         IsIso ((Scheme.Modules.restrictFunctor (Scheme.Opens.ι
-            ((((K.comap V.1.ι).comap V.2.isoSpec.inv).comap
-              (adicCompletionSpecMap ↥Γ(X, V.1) (J.ideal V))).support.compl))).map
+            ((((K.comap V.val.ι).comap V.property.isoSpec.inv).comap
+              (adicCompletionSpecMap ↥Γ(X, V.val) (J.ideal V))).support.compl))).map
           ((Scheme.Modules.pullbackPushforwardAdjunction
-            (adicBaseChangeMap ↥Γ(X, V.1) (J.ideal V)
-              ((π ∣_ V.1) ≫ V.2.isoSpec.hom))).unit.app 𝒜.obj))) :
-    ∃ ψ : ((Stacks.Coherent.restrictFunctor J V.1.ι).obj G).obj ⟶
-        ((completionFunctor V.1.toScheme (J.comap V.1.ι)).obj
-          (properPushforwardCoherent (π ∣_ V.1)
-            (restrictCoherentModules (π ⁻¹ᵁ V.1).ι 𝓕))).obj,
-      IsDirectImageCharacterized (π ∣_ V.1) (J.comap V.1.ι)
-          ((Stacks.Coherent.restrictFunctor J V.1.ι).obj G)
-          (restrictCoherentModules (π ⁻¹ᵁ V.1).ι 𝓕)
-          (restrictDirectImageIso π V.1 J G 𝓕 β) ψ ∧
-        IsKernelCokernelAnnihilatedByPower (K.comap V.1.ι) ψ := by
+            (adicBaseChangeMap ↥Γ(X, V.val) (J.ideal V)
+              ((π ∣_ V.val) ≫ V.property.isoSpec.hom))).unit.app 𝒜.obj))) :
+    ∃ ψ : ((Stacks.Coherent.restrictFunctor J V.val.ι).obj G).obj ⟶
+        ((completionFunctor V.val.toScheme (J.comap V.val.ι)).obj
+          (properPushforwardCoherent (π ∣_ V.val)
+            (restrictCoherentModules (π ⁻¹ᵁ V.val).ι 𝓕))).obj,
+      IsDirectImageCharacterized (π ∣_ V.val) (J.comap V.val.ι)
+          ((Stacks.Coherent.restrictFunctor J V.val.ι).obj G)
+          (restrictCoherentModules (π ⁻¹ᵁ V.val).ι 𝓕)
+          (restrictDirectImageIso π V.val J G 𝓕 β) ψ ∧
+        IsKernelCokernelAnnihilatedByPower (K.comap V.val.ι) ψ := by
   have sq := morphismRestrict_isoSpec_square π V
-  have ι := isIso_isoSquareCompletedComparison _ _ _ _ sq (J.comap V.1.ι)
-    (restrictCoherentModules (π ⁻¹ᵁ V.1).ι 𝓕)
+  have ι := isIso_isoSquareCompletedComparison _ _ _ _ sq (J.comap V.val.ι)
+    (restrictCoherentModules (π ⁻¹ᵁ V.val).ι 𝓕)
   obtain ⟨α₂, hα₂, hann₂⟩ :=
     exists_isDirectImageCharacterized_isKernelCokernel_adicBaseChangeGamma_of_eq
-      ↥Γ(X, V.1) (J.ideal V) ((π ∣_ V.1) ≫ V.2.isoSpec.hom)
-      ((pullbackCoherentModules (𝟙 (π ⁻¹ᵁ V.1).toScheme)).obj
-        (restrictCoherentModules (π ⁻¹ᵁ V.1).ι 𝓕))
-      (adicIdealSheaf_eq_comap_isoSpec_inv J V.2)
-      ((coherentAdicPullback V.2.isoSpec.inv (J.comap V.1.ι)).obj
-        ((Stacks.Coherent.restrictFunctor J V.1.ι).obj G))
-      (isoSquareAlgebraizationIso _ _ _ _ sq (J.comap V.1.ι)
-        (restrictCoherentModules (π ⁻¹ᵁ V.1).ι 𝓕)
-        ((Stacks.Coherent.restrictFunctor J V.1.ι).obj G)
-        (restrictDirectImageIso π V.1 J G 𝓕 β))
-      ((K.comap V.1.ι).comap V.2.isoSpec.inv) hc
+      ↥Γ(X, V.val) (J.ideal V) ((π ∣_ V.val) ≫ V.property.isoSpec.hom)
+      ((pullbackCoherentModules (𝟙 (π ⁻¹ᵁ V.val).toScheme)).obj
+        (restrictCoherentModules (π ⁻¹ᵁ V.val).ι 𝓕))
+      (adicIdealSheaf_eq_comap_isoSpec_inv J V.property)
+      ((coherentAdicPullback V.property.isoSpec.inv (J.comap V.val.ι)).obj
+        ((Stacks.Coherent.restrictFunctor J V.val.ι).obj G))
+      (isoSquareAlgebraizationIso _ _ _ _ sq (J.comap V.val.ι)
+        (restrictCoherentModules (π ⁻¹ᵁ V.val).ι 𝓕)
+        ((Stacks.Coherent.restrictFunctor J V.val.ι).obj G)
+        (restrictDirectImageIso π V.val J G 𝓕 β))
+      ((K.comap V.val.ι).comap V.property.isoSpec.inv) hc
   obtain ⟨α, hα, hpb⟩ :=
-    exists_isDirectImageCharacterized_of_isoSquare _ _ _ _ sq (J.comap V.1.ι)
-      (restrictCoherentModules (π ⁻¹ᵁ V.1).ι 𝓕)
-      ((Stacks.Coherent.restrictFunctor J V.1.ι).obj G)
-      (restrictDirectImageIso π V.1 J G 𝓕 β) (fun _ => rfl) α₂ hα₂
+    exists_isDirectImageCharacterized_of_isoSquare _ _ _ _ sq (J.comap V.val.ι)
+      (restrictCoherentModules (π ⁻¹ᵁ V.val).ι 𝓕)
+      ((Stacks.Coherent.restrictFunctor J V.val.ι).obj G)
+      (restrictDirectImageIso π V.val J G 𝓕 β) (fun _ => rfl) α₂ hα₂
   obtain ⟨t, ht, hkc⟩ :=
     (isKernelCokernelAnnihilatedByPower_comp_iso_iff
-      ((K.comap V.1.ι).comap V.2.isoSpec.inv) α₂ (@asIso _ _ _ _ _ ι)).2 hann₂
-  refine ⟨α, hα, isKernelCokernelAnnihilatedByPower_of_pullback_app V.2.isoSpec.inv
-    (J.comap V.1.ι)
+      ((K.comap V.val.ι).comap V.property.isoSpec.inv) α₂ (@asIso _ _ _ _ _ ι)).2 hann₂
+  refine ⟨α, hα, isKernelCokernelAnnihilatedByPower_of_pullback_app V.property.isoSpec.inv
+    (J.comap V.val.ι)
     (fun {_ _} _ _ {_ _} huv =>
-      (Scheme.Modules.pullback V.2.isoSpec.inv).map_injective huv)
-    (K.comap V.1.ι) α t ht (fun k => ?_) (fun k => ?_)⟩
+      (Scheme.Modules.pullback V.property.isoSpec.inv).map_injective huv)
+    (K.comap V.val.ι) α t ht (fun k => ?_) (fun k => ?_)⟩
   · exact cast (congrArg (fun z => idealPowerMultiple
-      ((K.comap V.1.ι).comap V.2.isoSpec.inv) t (kernel z) = ⊥) (hpb (op k))).symm (hkc k).1
+      ((K.comap V.val.ι).comap V.property.isoSpec.inv) t (kernel z) = ⊥)
+          (hpb (op k))).symm (hkc k).1
   · exact cast (congrArg (fun z => idealPowerMultiple
-      ((K.comap V.1.ι).comap V.2.isoSpec.inv) t (cokernel z) = ⊥) (hpb (op k))).symm (hkc k).2
+      ((K.comap V.val.ι).comap V.property.isoSpec.inv) t (cokernel z) = ⊥)
+          (hpb (op k))).symm (hkc k).2
 
 end Route2
 
@@ -374,25 +380,25 @@ No `stacks` attribute is attached: this is a hypothesis, not a statement of the 
 public def HasAdicBaseChangeUnitCondition : Prop :=
   ∀ {X' X : Scheme.{u}} [IsNoetherian X'] [IsNoetherian X] (π : X' ⟶ X) [IsProper π]
     (J K : X.IdealSheafData) (G : CoherentAdicSystems J)
-    (𝓕 : AlgebraicGeometry.SheafOfModules.CoherentModules X'.ringCatSheaf)
-    (β : (coherentAdicPullback π J).obj G ≅ (completionFunctor X' (J.comap π)).obj 𝓕),
+    (𝓕 : AlgebraicGeometry.SheafOfModules.CoherentModules X'.ringCatSheaf),
+    ((coherentAdicPullback π J).obj G ≅ (completionFunctor X' (J.comap π)).obj 𝓕) →
     IsIso (π ∣_ K.support.compl) → ∀ V : X.affineOpens,
-      letI : IsNoetherianRing ↥Γ(X, V.1) := IsLocallyNoetherian.component_noetherian V
+      letI : IsNoetherianRing ↥Γ(X, V.val) := IsLocallyNoetherian.component_noetherian V
       ∀ 𝒜 : AlgebraicGeometry.SheafOfModules.CoherentModules
-          (Spec (.of (AdicCompletion (J.ideal V) ↥Γ(X, V.1)))).ringCatSheaf,
-        ((coherentAdicPullback (adicCompletionSpecMap ↥Γ(X, V.1) (J.ideal V))
-                ((J.comap V.1.ι).comap V.2.isoSpec.inv)).obj
-              ((coherentAdicPullback V.2.isoSpec.inv (J.comap V.1.ι)).obj
-                ((Stacks.Coherent.restrictFunctor J V.1.ι).obj G)) ≅
-            (completionFunctor (Spec (.of (AdicCompletion (J.ideal V) ↥Γ(X, V.1))))
-              (((J.comap V.1.ι).comap V.2.isoSpec.inv).comap
-                (adicCompletionSpecMap ↥Γ(X, V.1) (J.ideal V)))).obj 𝒜) →
+          (Spec (.of (AdicCompletion (J.ideal V) ↥Γ(X, V.val)))).ringCatSheaf,
+        ((coherentAdicPullback (adicCompletionSpecMap ↥Γ(X, V.val) (J.ideal V))
+                ((J.comap V.val.ι).comap V.property.isoSpec.inv)).obj
+              ((coherentAdicPullback V.property.isoSpec.inv (J.comap V.val.ι)).obj
+                ((Stacks.Coherent.restrictFunctor J V.val.ι).obj G)) ≅
+            (completionFunctor (Spec (.of (AdicCompletion (J.ideal V) ↥Γ(X, V.val))))
+              (((J.comap V.val.ι).comap V.property.isoSpec.inv).comap
+                (adicCompletionSpecMap ↥Γ(X, V.val) (J.ideal V)))).obj 𝒜) →
           IsIso ((Scheme.Modules.restrictFunctor (Scheme.Opens.ι
-              ((((K.comap V.1.ι).comap V.2.isoSpec.inv).comap
-                (adicCompletionSpecMap ↥Γ(X, V.1) (J.ideal V))).support.compl))).map
+              ((((K.comap V.val.ι).comap V.property.isoSpec.inv).comap
+                (adicCompletionSpecMap ↥Γ(X, V.val) (J.ideal V))).support.compl))).map
             ((Scheme.Modules.pullbackPushforwardAdjunction
-              (adicBaseChangeMap ↥Γ(X, V.1) (J.ideal V)
-                ((π ∣_ V.1) ≫ V.2.isoSpec.hom))).unit.app 𝒜.obj))
+              (adicBaseChangeMap ↥Γ(X, V.val) (J.ideal V)
+                ((π ∣_ V.val) ≫ V.property.isoSpec.hom))).unit.app 𝒜.obj))
 
 /-- **`Stacks.Algebraization.HasAffineLocalDirectImageSolution` from the source's condition `hc`
 alone.** The local solution of Stacks 088B over an affine open of the base — the single remaining
@@ -412,7 +418,7 @@ public theorem hasAffineLocalDirectImageSolution_of_adicBaseChangeUnitCondition
     (h : HasAdicBaseChangeUnitCondition.{u}) : HasAffineLocalDirectImageSolution.{u} := by
   refine hasAffineLocalDirectImageSolution_of_morphismRestrict ?_
   intro X' X _ _ π _ J K G 𝓕 β hiso V
-  let : IsNoetherianRing ↥Γ(X, V.1) := IsLocallyNoetherian.component_noetherian V
+  let : IsNoetherianRing ↥Γ(X, V.val) := IsLocallyNoetherian.component_noetherian V
   exact exists_isDirectImageCharacterized_isKernelCokernel_morphismRestrict_of_route2
     π J K G 𝓕 β V (h π J K G 𝓕 β hiso V)
 

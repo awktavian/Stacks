@@ -121,7 +121,6 @@ universe u
 
 namespace Stacks.AlgebraicGeometry.ProjEulerSequence
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 /-! #### Composites and vanishing of stalk maps -/
 
@@ -229,7 +228,6 @@ open Stacks.AlgebraicGeometry.ProjPolyChart
 open Stacks.AlgebraicGeometry.ProjTrivialization
 open AlgebraicGeometry.ProjectiveSpectrum.Proj
 
-attribute [local instance_reducible] ProjectiveSpectrum.top
 attribute [local instance] MvPolynomial.gradedAlgebra
 
 variable (R : Type u) [CommRing R] (n : ℕ)
@@ -312,8 +310,8 @@ theorem projFormsStalkEquiv_stalkMapL_eulerWedgeQuotient (p : ℕ)
       eulerWedgeStalkProj R n p x w := by
   have h : PresheafOfModules.stalkMapL x (eulerWedgeQuotient R n p).val w =
       (projFormsStalkEquiv R n p x).symm (eulerWedgeStalkProj R n p x w) :=
-    stalkMapL_factorThruMono _ _ _ _ x w _
-      (stalkMapL_exteriorPowerMap_projFormsStalkEquiv_symm R n p x w)
+    stalkMapL_factorThruMono (Oc := ProjectiveSpectrum.Proj.structureSheaf (polyGrading R n))
+      _ _ _ _ x w _ (stalkMapL_exteriorPowerMap_projFormsStalkEquiv_symm R n p x w)
   refine Eq.trans (congrArg (projFormsStalkEquiv R n p x) h) ?_
   exact (projFormsStalkEquiv R n p x).apply_symm_apply _
 

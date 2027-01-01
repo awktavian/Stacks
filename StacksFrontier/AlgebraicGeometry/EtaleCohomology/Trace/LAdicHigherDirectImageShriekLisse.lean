@@ -75,35 +75,35 @@ section Transport
 
 attribute [local instance] moduleCat_hasLimitsOfSize
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) [IsNoetherian X.1] (ℓ : ℕ) [Fact ℓ.Prime]
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) [IsNoetherian X.obj] (ℓ : ℕ) [Fact ℓ.Prime]
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.1 S.property)
-      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.1 T.property)
+  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 
-omit [AlgebraicGeometry.IsNoetherian X.1]
+omit [AlgebraicGeometry.IsNoetherian X.obj]
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.1 S.property)
-      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.1 T.property)
+  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))] in
 /-- A sheaf of `ℤ_ℓ`-modules on Mathlib's small étale site which is locally constant of finite type
 has, on the small étale site of Stacks 021B, a locally constant underlying abelian sheaf. -/
-theorem isLocallyConstant_padicForget {P : EtaleModules.{u, 0} ℤ_[ℓ] X.1}
+theorem isLocallyConstant_padicForget {P : EtaleModules.{u, 0} ℤ_[ℓ] X.obj}
     (hP : Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant.{u + 1} ℤ_[ℓ]
-      X.1.smallEtaleTopology P) :
-    Stacks.ConstantSheaf.IsLocallyConstant (SmallEtale.topology B X.1 X.property)
+      X.obj.smallEtaleTopology P) :
+    Stacks.ConstantSheaf.IsLocallyConstant (SmallEtale.topology B X.obj X.property)
       ((padicForget B X ℓ).obj P) := by
   constructor
   intro U
@@ -111,9 +111,9 @@ theorem isLocallyConstant_padicForget {P : EtaleModules.{u, 0} ℤ_[ℓ] X.1}
     (SmallEtale.isFiniteTypeLocallyConstant_sheafEquiv_inverse_iff B X ℤ_[ℓ] P).2 hP U
   refine ⟨I, V, f, hcov, fun i => ?_⟩
   obtain ⟨E, -, ⟨e⟩⟩ := hc i
-  let J := SmallEtale.topology B X.1 X.property
+  let J := SmallEtale.topology B X.obj X.property
   have : Sheaf.IsConstant (J.over (V i)) ((J.overPullback (ModuleCat.{u + 1} ℤ_[ℓ]) (V i)).obj
-      ((SmallEtale.sheafEquiv B X.1 X.property (ModuleCat.{u + 1} ℤ_[ℓ])).inverse.obj P)) :=
+      ((SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} ℤ_[ℓ])).inverse.obj P)) :=
     Sheaf.isConstant_of_iso _ e.symm
   have : (J.over (V i)).PreservesSheafification
       (forget₂ (ModuleCat.{u + 1} ℤ_[ℓ]) AddCommGrpCat.{u + 1}) :=
@@ -121,25 +121,25 @@ theorem isLocallyConstant_padicForget {P : EtaleModules.{u, 0} ℤ_[ℓ] X.1}
   exact Sheaf.isConstant_congr _ (Iso.refl ((sheafCompose (J.over (V i))
     (forget₂ (ModuleCat.{u + 1} ℤ_[ℓ]) AddCommGrpCat.{u + 1})).obj
       ((J.overPullback (ModuleCat.{u + 1} ℤ_[ℓ]) (V i)).obj
-        ((SmallEtale.sheafEquiv B X.1 X.property (ModuleCat.{u + 1} ℤ_[ℓ])).inverse.obj P))))
+        ((SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} ℤ_[ℓ])).inverse.obj P))))
 
-omit [AlgebraicGeometry.IsNoetherian X.1]
+omit [AlgebraicGeometry.IsNoetherian X.obj]
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.1 S.property)
-      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.1 T.property)
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))] in
 /-- **The level `n` of the ℓ-adic sheaf of a strict tower is locally constant** as soon as `Hₙ` is
 locally constant of finite type on Mathlib's small étale site. -/
-theorem isLocallyConstant_strictTowerLevel (H : ℕᵒᵖ ⥤ EtaleModules.{u, 0} ℤ_[ℓ] X.1)
+theorem isLocallyConstant_strictTowerLevel (H : ℕᵒᵖ ⥤ EtaleModules.{u, 0} ℤ_[ℓ] X.obj)
     (hH : IsStrict H ℓ) (n : ℕ)
-    (hn : Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant.{u + 1} ℤ_[ℓ] X.1.smallEtaleTopology
+    (hn : Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant.{u + 1} ℤ_[ℓ] X.obj.smallEtaleTopology
       (towerObj H n)) :
-    Stacks.ConstantSheaf.IsLocallyConstant (SmallEtale.topology B X.1 X.property)
+    Stacks.ConstantSheaf.IsLocallyConstant (SmallEtale.topology B X.obj X.property)
       (strictTowerLevel H hH n) := by
-  let J := SmallEtale.topology B X.1 X.property
+  let J := SmallEtale.topology B X.obj X.property
   have : ∀ V, (J.over V).PreservesSheafification
       (forget₂ (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1)))) AddCommGrpCat.{u + 1}) := fun V =>
     ModuleSheaf.preservesSheafification_forget₂.{u + 1} _ _
@@ -158,25 +158,27 @@ variable (B : BigEtaleSite.{u}) (ℓ : ℕ) [Fact ℓ.Prime]
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.1 S.property)
-      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.1 T.property)
+  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  {U W : B.Scheme} [IsNoetherian U.1] [IsNoetherian W.1] (g : U ⟶ W)
+  {U W : B.Scheme} [IsNoetherian U.obj] [IsNoetherian W.obj] (g : U ⟶ W)
   [LocallyOfFiniteType (B.inclusion.map g)] [QuasiCompact (B.inclusion.map g)]
   [IsSeparated (B.inclusion.map g)]
   (jg : CompactificationOf (Over.mk (B.inclusion.map g)))
 
+omit [LocallyOfFiniteType (B.inclusion.map g)] [QuasiCompact (B.inclusion.map g)]
+  [IsSeparated (B.inclusion.map g)] in
 /-- **`Rʳ g_! G` is lisse as soon as every `Rʳ g_! G'ₘ` is locally constant of finite type**,
 `G'` the flat model of `G`. Its levels are the stable images of the `Rʳ g_! G'ₘ`, which are then
 locally constant of finite type, and local constancy descends to the levels as sheaves of
 `ℤ/ℓⁿ⁺¹`-modules on Stacks 021B. If the construction's hypotheses fail, `Rʳ g_! G = 0`. -/
 theorem LAdicSheaf.isLisse_higherDirectImageShriek (G : LAdicSheaf B U ℓ) (r : ℕ)
     (hT : ∀ m, Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant.{u + 1} ℤ_[ℓ]
-      W.1.smallEtaleTopology (towerObj (LAdicSheaf.lowerShriekTower B ℓ g jg G r) m)) :
+      W.obj.smallEtaleTopology (towerObj (LAdicSheaf.lowerShriekTower B ℓ g jg G r) m)) :
     (LAdicSheaf.higherDirectImageShriek B ℓ g jg G r).IsLisse := by
   unfold LAdicSheaf.higherDirectImageShriek
   split_ifs with h
@@ -192,7 +194,7 @@ section Devissage
 
 attribute [local instance] HasDerivedCategory.standard moduleCat_hasLimitsOfSize
 
-omit [AlgebraicGeometry.IsNoetherian W.1] [LocallyOfFiniteType (B.inclusion.map g)]
+omit [AlgebraicGeometry.IsNoetherian W.obj] [LocallyOfFiniteType (B.inclusion.map g)]
   [QuasiCompact (B.inclusion.map g)] [IsSeparated (B.inclusion.map g)] in
 /-- **Dévissage along the flat model.** If every `Rˢ g_! G'₀` is locally constant of finite type,
 then so is every `Rʳ g_! G'ₘ`: the short exact sequences `0 → G'₀ → G'ₘ₊₁ → G'ₘ → 0` of the flat
@@ -200,14 +202,14 @@ model and the long exact sequence of `R g_!` place `Rʳ g_! G'ₘ₊₁` in a fi
 whose other terms are locally constant of finite type, and these form a weak Serre class. -/
 theorem LAdicSheaf.isFiniteTypeLocallyConstant_lowerShriekTower (G : LAdicSheaf B U ℓ)
     (h0 : ∀ s : ℤ, Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant.{u + 1} ℤ_[ℓ]
-      W.1.smallEtaleTopology ((lowerShriekHomology ℤ_[ℓ] (B.inclusion.map g) jg s).obj
+      W.obj.smallEtaleTopology ((lowerShriekHomology ℤ_[ℓ] (B.inclusion.map g) jg s).obj
         (towerObj (LAdicSheaf.padicTower B U ℓ (LAdicSheaf.flatModel B ℓ G)) 0)))
     (r : ℤ) (m : ℕ) :
-    Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant.{u + 1} ℤ_[ℓ] W.1.smallEtaleTopology
+    Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant.{u + 1} ℤ_[ℓ] W.obj.smallEtaleTopology
       (towerObj (LAdicSheaf.lowerShriekTower B ℓ g jg G r) m) := by
-  let P : ObjectProperty (EtaleModules.{u, 0} ℤ_[ℓ] W.1) :=
+  let P : ObjectProperty (EtaleModules.{u, 0} ℤ_[ℓ] W.obj) :=
     Stacks.ConstantSheaf.IsFiniteTypeLocallyConstantModuleSheaf.{u, u + 1, 0}
-      W.1.smallEtaleTopology ℤ_[ℓ]
+      W.obj.smallEtaleTopology ℤ_[ℓ]
   let F := LAdicSheaf.flatModel B ℓ G
   exact prop_singleHomology_of_shortExact_tower
     (derivedLowerShriek.{u, 0} (B.inclusion.map g) jg ℤ_[ℓ]) P

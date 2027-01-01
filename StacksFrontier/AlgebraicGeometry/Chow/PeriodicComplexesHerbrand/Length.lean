@@ -65,11 +65,11 @@ private noncomputable def rangeCodRestrictEquiv {R : Type u} [Ring R]
     {M N : Type v} [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
     (f : M →ₗ[R] N) (P : Submodule R N) (h : ∀ x, f x ∈ P) :
     LinearMap.range (f.codRestrict P h) ≃ₗ[R] LinearMap.range f where
-  toFun x := ⟨x.1.1, by
-    obtain ⟨y, hy⟩ := x.2; exact ⟨y, congr_arg Subtype.val hy⟩⟩
-  invFun x := ⟨⟨x.1, by
-    obtain ⟨y, hy⟩ := x.2; rw [← hy]; exact h y⟩, by
-    obtain ⟨y, hy⟩ := x.2; exact ⟨y, Subtype.ext hy⟩⟩
+  toFun x := ⟨x.val.val, by
+    obtain ⟨y, hy⟩ := x.property; exact ⟨y, congr_arg Subtype.val hy⟩⟩
+  invFun x := ⟨⟨x.val, by
+    obtain ⟨y, hy⟩ := x.property; rw [← hy]; exact h y⟩, by
+    obtain ⟨y, hy⟩ := x.property; exact ⟨y, Subtype.ext hy⟩⟩
   left_inv x := by ext; rfl
   right_inv x := by ext; rfl
   map_add' _ _ := rfl

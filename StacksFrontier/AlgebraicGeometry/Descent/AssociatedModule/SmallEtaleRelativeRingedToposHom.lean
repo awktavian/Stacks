@@ -124,10 +124,9 @@ What *is* proved is that the derivations over `ε⁻¹f⁻¹𝒪_Y` are exactly 
 `StacksFrontier/AlgebraicGeometry/Descent/AssociatedModule/SmallEtaleRelativeDerivation.lean`.
 
 The Zariski-side ringed topos repeats the three fields of
-`AlgebraicGeometry.Scheme.Hom.inverseImageRingedSite` rather than being derived from it:
-`AlgebraicGeometry.RingedSite` and `AlgebraicGeometry.RingedTopos` are distinct structures with
-the same fields, and the comparison is a `AlgebraicGeometry.RingedToposSiteHom`, which is the
-only one of the two whose two sides may have different object universes — the small Zariski
+`AlgebraicGeometry.Scheme.Hom.inverseImageRingedSite` rather than being derived from it: the
+comparison is a `AlgebraicGeometry.RingedToposSiteHom`, the morphism of ringed topoi whose two
+sides may have different object universes — the small Zariski
 site of `X` is presented by the opens of its space, one universe below the objects of the small
 étale site.  All the projections agree by `rfl`, so a result stated for either spelling is a
 result about the other.
@@ -176,7 +175,7 @@ def inverseImageCommRingSheaf : Sheaf (Opens.grothendieckTopology ↥X) CommRing
 /-- The **inverse-image ringed topos** `(X_Zar, f⁻¹𝒪_Y)` of a morphism of schemes `f : X ⟶ Y`:
 the small Zariski site of `X`, equipped with the inverse image of the structure sheaf of `Y`.
 This is `AlgebraicGeometry.Scheme.Hom.inverseImageRingedSite` as a ringed topos. -/
-abbrev inverseImageRingedTopos : RingedTopos.{u, u, u} where
+abbrev inverseImageRingedTopos : RingedSite.{u, u, u} where
   C := X.Opens
   J := Opens.grothendieckTopology ↥X
   O := inverseImageCommRingSheaf f
@@ -217,7 +216,7 @@ abbrev relativeStructureSheaf : Sheaf (topology B X hX) CommRingCat.{u} :=
 
 /-- The ringed topos `(X_étale, ε⁻¹f⁻¹𝒪_Y)`: the small étale site of `X`, equipped with the
 inverse image along `ε` of the inverse-image structure sheaf of `f`. -/
-abbrev relativeRingedTopos : RingedTopos.{u, u + 1, u} where
+abbrev relativeRingedTopos : RingedSite.{u + 1, u, u} where
   C := SmallEtale B X hX
   J := topology B X hX
   O := relativeStructureSheaf B X hX f

@@ -162,6 +162,7 @@ theorem locallyAnnihilated_pos_iff_torsionSheafProperty (F : Sheaf J AddCommGrpC
 variable [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   {S : ShortComplex (Sheaf J AddCommGrpCat.{w})}
 
+omit [J.WEqualsLocallyBijective AddCommGrpCat.{w}] in
 /-- Local annihilation descends from the middle term of a short exact sequence of abelian
 sheaves to the sub-sheaf. -/
 theorem locallyAnnihilated_X₁_of_shortExact (P : ℕ → Prop) (hS : S.ShortExact)
@@ -190,7 +191,7 @@ theorem locallyAnnihilated_X₃_of_shortExact (P : ℕ → Prop) (hS : S.ShortEx
   set φ := S.g.hom
   let T : ∀ ⦃V : C⦄ (f : V ⟶ U), Presheaf.imageSieve φ y f → Sieve V :=
     fun V f hf => (h₂ V (Presheaf.localPreimage φ y f hf)).choose
-  refine ⟨Sieve.bind (Presheaf.imageSieve φ y).1 T, ?_, ?_⟩
+  refine ⟨Sieve.bind (Presheaf.imageSieve φ y).arrows T, ?_, ?_⟩
   · refine J.transitive (Presheaf.imageSieve_mem J φ y) _ fun V f hf => ?_
     refine J.superset_covering (Sieve.le_pullback_bind _ T _ hf) ?_
     exact (h₂ V (Presheaf.localPreimage φ y f hf)).choose_spec.1
@@ -322,7 +323,8 @@ end SmallEtaleSite
 section SmallEtaleSiteLargeCoefficients
 
 variable {X : Scheme.{u}}
-  [HasExt.{w'} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+  [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X;
+    HasExt.{w'} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
   {S : ShortComplex (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})}
 
 /-- On the small étale site of a scheme, the characteristic-primary vanishing assertion for
@@ -335,19 +337,21 @@ groups on `X.Etale`, a category with objects in `Type (u + 1)`, has sections lar
 contain its own matching families, so the coefficients cannot be taken in `AddCommGrpCat.{u}`.
 The two coefficient-universe side conditions of the site-generic statement are discharged by
 `AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology` and
-`AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology`. Both are supplied by name
-rather than by instance search: Mathlib's instance at `AddCommGrpCat.{u}` is tried first and the
-universe unifier gets stuck on `u =?= max (u + 1) v` instead of rejecting it. -/
+`AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology`, both supplied by name:
+neither is an instance, as Mathlib's plus construction does not reach this coefficient universe.
+The statement names the first, which `Sheaf.H` needs. -/
 theorem subsingleton_etaleCohomology_of_shortExact_of_isPrimePowerTorsion'
     (l : ℕ) (hS : S.ShortExact)
-    (hleft : Stacks.Torsion.IsPrimePowerTorsion X.smallEtaleTopology l S.X₁ →
-      ∀ q : ℕ, 1 < q → Subsingleton (Sheaf.H.{w', max (u + 1) v} S.X₁ q))
-    (hright : Stacks.Torsion.IsPrimePowerTorsion X.smallEtaleTopology l S.X₃ →
-      ∀ q : ℕ, 1 < q → Subsingleton (Sheaf.H.{w', max (u + 1) v} S.X₃ q))
+    (hleft : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+      Stacks.Torsion.IsPrimePowerTorsion X.smallEtaleTopology l S.X₁ →
+        ∀ q : ℕ, 1 < q → Subsingleton (Sheaf.H.{w', max (u + 1) v} S.X₁ q))
+    (hright : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+      Stacks.Torsion.IsPrimePowerTorsion X.smallEtaleTopology l S.X₃ →
+        ∀ q : ℕ, 1 < q → Subsingleton (Sheaf.H.{w', max (u + 1) v} S.X₃ q))
     (h₂ : Stacks.Torsion.IsPrimePowerTorsion X.smallEtaleTopology l S.X₂) (q : ℕ) (hq : 1 < q) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
     Subsingleton (Sheaf.H.{w', max (u + 1) v} S.X₂ q) :=
-  let : HasSheafify X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v} :=
-    Scheme.hasSheafify_smallEtaleTopology X
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
   let : X.smallEtaleTopology.WEqualsLocallyBijective AddCommGrpCat.{max (u + 1) v} :=
     Scheme.wEqualsLocallyBijective_smallEtaleTopology X
   subsingleton_sheafCohomology_of_shortExact_of_isPrimePowerTorsion_one_lt l hS

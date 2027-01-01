@@ -97,16 +97,16 @@ theorem isIso_sheafComparison_app_iff
       (etaleTopology_le_topology B))) :
     IsIso ((sheafComparison B E h S hS p hp φ).app F) ↔
       Presheaf.IsLocallyInjective
-          (SmallEtale.topology E (p.obj x).left.1 (contains_base B E h S hS p x))
+          (SmallEtale.topology E (p.obj x).left.obj (contains_base B E h S hS p x))
           ((PresheafOfModules.toPresheaf _).map
             (restrictModulePullbackComparisonUnivLE B E h S hS p hp φ (etaleTopology B)
               (etaleTopology_le_topology B) F.val)) ∧
         Presheaf.IsLocallySurjective
-          (SmallEtale.topology E (p.obj x).left.1 (contains_base B E h S hS p x))
+          (SmallEtale.topology E (p.obj x).left.obj (contains_base B E h S hS p x))
           ((PresheafOfModules.toPresheaf _).map
             (restrictModulePullbackComparisonUnivLE B E h S hS p hp φ (etaleTopology B)
               (etaleTopology_le_topology B) F.val)) := by
-  have : (SmallEtale.topology E (p.obj x).left.1
+  have : (SmallEtale.topology E (p.obj x).left.obj
       (contains_base B E h S hS p x)).WEqualsLocallyBijective AddCommGrpCat.{u} :=
     GrothendieckTopology.WEqualsLocallyBijective.ofEssentiallySmall _
   rw [← GrothendieckTopology.W_iff_isLocallyBijective, GrothendieckTopology.W_iff,
@@ -227,7 +227,7 @@ def isColimitMapCoconeFppfToEtaleModules {K : Type u} [Category.{u} K]
                 ((congrArg SheafOfModules.Hom.val (colimit.w (D ⋙ R) f)).trans
                   (Category.comp_id _).symm) } }
   have hc' : IsColimit (R.mapCocone c') := colimit.isColimit (D ⋙ R)
-  exact hc'.ofIsoColimit ((Cocones.functoriality D R).mapIso
+  exact hc'.ofIsoColimit ((Cocone.functoriality D R).mapIso
     (hc.uniqueUpToIso (isColimitOfReflects R hc'))).symm
 
 /-- **The fppf half of Stacks 0771, part (5).**  `LQCoh^fbc(𝒪_𝒳)` is closed under small colimits in
@@ -256,8 +256,9 @@ In order: `LQCoh^fbc(𝒪_𝒳)`, read inside `Mod(𝒪_𝒳)`, has small colimi
 preserves them; read inside `Mod(𝒳_étale, 𝒪_𝒳)` the same holds; and restricting a colimit
 cocone in `Mod(𝒪_𝒳)` of objects of `LQCoh^fbc(𝒪_𝒳)` to the étale site gives a colimit cocone in
 `Mod(𝒳_étale, 𝒪_𝒳)`, so the two readings compute the same colimits. -/
-@[stacks 0771 "part (5): LQCoh^fbc(𝒪_𝒳) has small colimits, agreeing with those of Mod(𝒪_𝒳) \
-  and of Mod(𝒳_étale, 𝒪_𝒳)"]
+@[stacks 0771 "part (5): LQCoh^fbc(𝒪_𝒳) has u-small colimits, preserved by its inclusions into \
+  Mod(𝒪_𝒳) and into Mod(𝒳_étale, 𝒪_𝒳), and a colimit in Mod(𝒪_𝒳) of members restricts to a \
+  colimit in Mod(𝒳_étale, 𝒪_𝒳); flat base change property of 0762 read on sheaves"]
 theorem lqcohSheafFbc_hasColimits_and_agree :
     HasColimitsOfSize.{u, u} (lqcohSheafFbcFppfModules.{u, w, u} B E h S hS 𝒳).FullSubcategory ∧
       PreservesColimitsOfSize.{u, u} (lqcohSheafFbcFppfModules.{u, w, u} B E h S hS 𝒳).ι ∧

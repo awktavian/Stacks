@@ -128,8 +128,7 @@ theorem pullbackUnitRightUnitor_naturality (g : Z' ⟶ Z)
     (Functor.uncurry.obj (derivedTensorProductFunctor Z'.toSheafedSpace.sheaf)).map
         (x ×ₘ 𝟙 ((derivedPullback g.toLRSHom.toShHom).obj (unitObject Z.toSheafedSpace))) ≫
         (pullbackUnitRightUnitor g B').hom = (pullbackUnitRightUnitor g B).hom ≫ x := by
-  simp only [pullbackUnitRightUnitor, Iso.trans_hom, Functor.mapIso_hom, Iso.prod_hom,
-    Iso.refl_hom]
+  simp only [pullbackUnitRightUnitor]
   exact unitor_comp_naturality _
     (Stacks.RingedSpace.derivedPullbackSingleUnitIso g.toLRSHom.toShHom).hom
     (fun B => (rightUnitor B).hom)
@@ -191,8 +190,6 @@ theorem derivedBaseChangeMap_homEquiv_symm (sq : IsPullback i' g f i)
 section InternalHomSpelling
 
 attribute [local implicit_reducible] structureSheafRing
-attribute [local instance_reducible] CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf
 
 /-- The naturality in the source variable of the bijection of [Stacks, Tag 08DI], at the
 spelling `tensorHomEquiv` the map of [Stacks, Tag 08I3] is built over: the bijection is, as a
@@ -220,8 +217,6 @@ section InternalHomSpelling
 -- derived pullback and the derived internal Hom name the structure sheaf of a ringed space
 -- differently, and the two spellings agree only after unfolding these definitions.
 attribute [local implicit_reducible] structureSheafRing
-attribute [local instance_reducible] CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf
 
 /-- **Stacks Project, Tag 0E2L.** Consider a cartesian square of schemes
 

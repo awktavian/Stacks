@@ -35,7 +35,7 @@ evaluated form: Stacks 04J3's comparison at `V` by
 and at `U` by
 `RingedSite.left_representableLocalizationForwardInverseImageIso_inv_app_comp_counit`,
 Stacks 04J4's base-change comparison by
-`AlgebraicGeometry.RingedTopos.forget_map_relocalizationInverseImageSliceIso_hom_app`, and
+`AlgebraicGeometry.RingedSite.forget_map_relocalizationInverseImageSliceIso_hom_app`, and
 Stacks 00Y1's identification by
 `AlgebraicGeometry.RingedSite.shriek_sheafEquivalence_unitInv`. What remains after those is one
 statement about Stacks 04IL (1) alone,
@@ -87,8 +87,8 @@ end CategoryTheory
 
 namespace AlgebraicGeometry.RingedSite
 
-attribute [local instance] AlgebraicGeometry.RingedTopos.isContinuous_elementPostcomp
-  AlgebraicGeometry.RingedTopos.isCocontinuous_elementPostcomp
+attribute [local instance] AlgebraicGeometry.RingedSite.isContinuous_elementPostcomp
+  AlgebraicGeometry.RingedSite.isCocontinuous_elementPostcomp
   CategoryTheory.Functor.isContinuous_overPost_of_isContinuous
 
 attribute [local implicit_reducible] AlgebraicGeometry.RingedToposHom.comp
@@ -155,15 +155,15 @@ identification is composed of annihilate, by
 `AlgebraicGeometry.RingedSite.representableLocalizationEquivalence_counitInv_comp`. -/
 theorem counit_comp_map_representableLocalizationInverseImageIso (W : X.C)
     (A : Sheaf X.J (Type u)) :
-    (RingedTopos.localizationEquivalence X.ringedTopos (representableSheaf X W)).functor.map
+    (RingedSite.localizationEquivalence X.ringedTopos (representableSheaf X W)).functor.map
           ((X.representableLocalizationEquivalence W).counitIso.inv.app
-            ((RingedTopos.localizationMorphism X.ringedTopos
+            ((RingedSite.sheafLocalizationMorphism X.ringedTopos
               (representableSheaf X W)).toToposHom.inverseImage.obj A)) ≫
-        (RingedTopos.localizationEquivalence X.ringedTopos
+        (RingedSite.localizationEquivalence X.ringedTopos
               (representableSheaf X W)).counitIso.hom.app
             ((CategoryTheory.OverShriek.sheafFunctorToOver (U := W) X.J).obj
               ((X.representableLocalizationEquivalence W).inverse.obj
-                ((RingedTopos.localizationMorphism X.ringedTopos
+                ((RingedSite.sheafLocalizationMorphism X.ringedTopos
                   (representableSheaf X W)).toToposHom.inverseImage.obj A))) ≫
           (CategoryTheory.OverShriek.sheafEquivalence (U := W) X.J).functor.map
             ((X.representableLocalizationInverseImageIso W).hom.app A) =
@@ -226,32 +226,32 @@ The two counit factors are absorbed by
 carried past Stacks 04IL (1) by the naturality of the latter. -/
 theorem comparisonCore_comp_map_representableLocalizationInverseImageIso
     (A : Sheaf X.J (Type u)) :
-    ((RingedTopos.relocalizationInverseImageSliceIso X.ringedTopos
+    ((RingedSite.relocalizationInverseImageSliceIso X.ringedTopos
               (representableSheafMap X f)).hom.app
-            ((RingedTopos.localizationMorphism X.ringedTopos
+            ((RingedSite.sheafLocalizationMorphism X.ringedTopos
               (representableSheaf X U)).toToposHom.inverseImage.obj A) ≫
           (Over.pullback (representableSheafMap X f)).map
-              ((RingedTopos.localizationEquivalence X.ringedTopos
+              ((RingedSite.localizationEquivalence X.ringedTopos
                     (representableSheaf X U)).functor.map
                   ((X.representableLocalizationEquivalence U).counitIso.inv.app
-                    ((RingedTopos.localizationMorphism X.ringedTopos
+                    ((RingedSite.sheafLocalizationMorphism X.ringedTopos
                       (representableSheaf X U)).toToposHom.inverseImage.obj A)) ≫
-                (RingedTopos.localizationEquivalence X.ringedTopos
+                (RingedSite.localizationEquivalence X.ringedTopos
                       (representableSheaf X U)).counitIso.hom.app
                   ((CategoryTheory.OverShriek.sheafFunctorToOver (U := U) X.J).obj
                     ((X.representableLocalizationEquivalence U).inverse.obj
-                      ((RingedTopos.localizationMorphism X.ringedTopos
+                      ((RingedSite.sheafLocalizationMorphism X.ringedTopos
                         (representableSheaf X U)).toToposHom.inverseImage.obj A)))) ≫
             (CategoryTheory.OverShriek.inverseImageCompSheafFunctorToOverIso f X.J).inv.app
               ((X.representableLocalizationEquivalence U).inverse.obj
-                ((RingedTopos.localizationMorphism X.ringedTopos
+                ((RingedSite.sheafLocalizationMorphism X.ringedTopos
                   (representableSheaf X U)).toToposHom.inverseImage.obj A))) ≫
         (CategoryTheory.OverShriek.sheafEquivalence (U := V) X.J).functor.map
           ((X.relocalizationRingedToposHom f).toToposHom.inverseImage.map
             ((X.representableLocalizationInverseImageIso U).hom.app A)) =
-      (RingedTopos.relocalizationInverseImageSliceIso X.ringedTopos
+      (RingedSite.relocalizationInverseImageSliceIso X.ringedTopos
               (representableSheafMap X f)).hom.app
-            ((RingedTopos.localizationMorphism X.ringedTopos
+            ((RingedSite.sheafLocalizationMorphism X.ringedTopos
               (representableSheaf X U)).toToposHom.inverseImage.obj A) ≫
           (Over.pullback (representableSheafMap X f)).map
               ((representableLocalizationForwardInverseImageIso X U).inv.app A) ≫
@@ -291,12 +291,12 @@ theorem forget_pullback_map_comp_inverseImageCompSheafFunctorToOverIso_comp_coun
             ((X.J.overPullback (Type u) V).obj A) ≫
           ((Over.forget V).sheafAdjunctionContinuous (Type u) (X.J.over V) X.J).counit.app A =
       pullback.fst
-            ((RingedTopos.localizationEquivalence X.ringedTopos
+            ((RingedSite.localizationEquivalence X.ringedTopos
                   (representableSheaf X U)).functor.obj
-              ((RingedTopos.localizationMorphism X.ringedTopos
+              ((RingedSite.sheafLocalizationMorphism X.ringedTopos
                 (representableSheaf X U)).toToposHom.inverseImage.obj A)).hom
             (representableSheafMap X f) ≫
-          (RingedTopos.localizationShriekAdjunction X.ringedTopos
+          (RingedSite.localizationShriekAdjunction X.ringedTopos
             (representableSheaf X U)).counit.app A := by
   refine Eq.trans (CategoryTheory.comp_right_of_eq
     ((Over.forget (representableSheaf X V)).map_comp
@@ -324,12 +324,12 @@ the localization at `h_V^#`.
 The last two factors are discharged by
 `forget_pullback_map_comp_inverseImageCompSheafFunctorToOverIso_comp_counit`, and Stacks 04J4's
 comparison by
-`AlgebraicGeometry.RingedTopos.forget_map_relocalizationInverseImageSliceIso_hom_app`. -/
+`AlgebraicGeometry.RingedSite.forget_map_relocalizationInverseImageSliceIso_hom_app`. -/
 theorem forget_comparisonCore_comp_counit (A : Sheaf X.J (Type u)) :
     (Over.forget (representableSheaf X V)).map
-          ((RingedTopos.relocalizationInverseImageSliceIso X.ringedTopos
+          ((RingedSite.relocalizationInverseImageSliceIso X.ringedTopos
                 (representableSheafMap X f)).hom.app
-              ((RingedTopos.localizationMorphism X.ringedTopos
+              ((RingedSite.sheafLocalizationMorphism X.ringedTopos
                 (representableSheaf X U)).toToposHom.inverseImage.obj A) ≫
             (Over.pullback (representableSheafMap X f)).map
                 ((representableLocalizationForwardInverseImageIso X U).inv.app A) ≫
@@ -338,9 +338,9 @@ theorem forget_comparisonCore_comp_counit (A : Sheaf X.J (Type u)) :
         (CategoryTheory.OverShriek.sheafFunctorToOverForgetIso X.J).hom.app
             ((X.J.overPullback (Type u) V).obj A) ≫
           ((Over.forget V).sheafAdjunctionContinuous (Type u) (X.J.over V) X.J).counit.app A =
-      (RingedTopos.localizationShriekAdjunction X.ringedTopos
+      (RingedSite.localizationShriekAdjunction X.ringedTopos
         (representableSheaf X V)).counit.app A := by
-  refine Eq.trans ?_ (RingedTopos.forget_map_relocalizationInverseImageSliceIso_hom_app
+  refine Eq.trans ?_ (RingedSite.forget_map_relocalizationInverseImageSliceIso_hom_app
     X.ringedTopos (representableSheafMap X f) A)
   exact Eq.trans (Functor.map_comp_assoc _ _ _ _) (CategoryTheory.comp_left_of_eq _
     (X.forget_pullback_map_comp_inverseImageCompSheafFunctorToOverIso_comp_counit f A))
@@ -352,7 +352,7 @@ theorem shriek_representableRelocalizationSheafMapCompInverseImageIso_hom_app_co
     (A : Sheaf X.J (Type u)) :
     ((Over.forget V).sheafPullback (Type u) (X.J.over V) X.J).map
           ((representableRelocalizationSheafMapCompInverseImageIso X f).hom.app
-            ((RingedTopos.localizationMorphism X.ringedTopos
+            ((RingedSite.sheafLocalizationMorphism X.ringedTopos
               (representableSheaf X U)).toToposHom.inverseImage.obj A)) ≫
         ((Over.forget V).sheafPullback (Type u) (X.J.over V) X.J).map
             ((X.relocalizationRingedToposHom f).toToposHom.inverseImage.map
@@ -397,7 +397,7 @@ Both sides are morphisms into `j_V^{-1}A`, so the equation is equivalent to its 
 theorem representableRelocalizationSheafMapCompInverseImageIso_hom_app_comp
     (A : Sheaf X.J (Type u)) :
     (representableRelocalizationSheafMapCompInverseImageIso X f).hom.app
-          ((RingedTopos.localizationMorphism X.ringedTopos
+          ((RingedSite.sheafLocalizationMorphism X.ringedTopos
             (representableSheaf X U)).toToposHom.inverseImage.obj A) ≫
         (X.relocalizationRingedToposHom f).toToposHom.inverseImage.map
           ((X.representableLocalizationInverseImageIso U).hom.app A) =

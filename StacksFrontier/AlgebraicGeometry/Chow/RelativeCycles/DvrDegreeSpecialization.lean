@@ -152,7 +152,7 @@ theorem closedPoint_ne_genericPoint (R : Type u) [CommRing R] [IsDomain R]
     (IsLocalRing.closedPoint R : ↥(Spec (CommRingCat.of R))) ≠
       genericPoint (Spec (CommRingCat.of R)) := by
   intro h
-  refine maximalIdeal_ne_bot_of_isDiscreteValuationRing R ?_
+  refine IsDiscreteValuationRing.not_a_field R ?_
   have h2 := congrArg (fun x : ↥(Spec (CommRingCat.of R)) ↦ (x : PrimeSpectrum R).asIdeal) h
   rw [asIdeal_genericPoint_spec] at h2
   exact h2
@@ -368,7 +368,7 @@ theorem properPushforward_fiberSubschemeCycle_bot
         relativeDimension (dvrChowSituation R).dimensionFunction sV x = (r : ℤ) :=
       (mem_cyclesOfDimension_iff_forall_point (dvrChowSituation R) sV (r : ℤ) _).mp
         (cycleAssociatedToClosedSubscheme (dvrChowSituation R) sV
-          ((sV.fiberι (IsLocalRing.closedPoint R)).ker).subschemeι (r : ℤ)).2
+          ((sV.fiberι (IsLocalRing.closedPoint R)).ker).subschemeι (r : ℤ)).property
     have hyne : (sV'.fiberι (IsLocalRing.closedPoint R)).base z ≠ genericPoint V' := by
       intro hy
       have hys := base_fiberι sV' (IsLocalRing.closedPoint R) z

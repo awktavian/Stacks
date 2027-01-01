@@ -52,8 +52,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 `i : X ⟶ X'`, a map from a surjective scheme chart `p` of `X`. -/
 private theorem surjective_of_comp_eq_of_isThickeningHom {X X' : AlgebraicSpaces B S hS}
     {i : X ⟶ X'} (hi : IsThickeningHom B S hS i) {U U' : BigFppfOver B S hS}
-    {p : yoneda.obj U ⟶ X.1}
-    {p' : yoneda.obj U' ⟶ X'.1} {k : U ⟶ U'} (w : yoneda.map k ≫ p' = p ≫ i.hom)
+    {p : yoneda.obj U ⟶ X.obj}
+    {p' : yoneda.obj U' ⟶ X'.obj} {k : U ⟶ U'} (w : yoneda.map k ≫ p' = p ≫ i.hom)
     (hp : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS))) p)
@@ -62,10 +62,10 @@ private theorem surjective_of_comp_eq_of_isThickeningHom {X X' : AlgebraicSpaces
       (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS))) p' := by
   refine (surjective_iff_pointsMap_surjective B S hS (isAlgebraicSpace_yoneda B S hS _)
-    X'.2 p' hp').2 fun x' => ?_
+    X'.property p' hp').2 fun x' => ?_
   obtain ⟨x, rfl⟩ := hi.surjective_pointsMap x'
   obtain ⟨y, rfl⟩ := (surjective_iff_pointsMap_surjective B S hS
-    (isAlgebraicSpace_yoneda B S hS _) X.2 p hp.1).1 hp x
+    (isAlgebraicSpace_yoneda B S hS _) X.property p hp.1).1 hp x
   refine ⟨pointsMap B S hS _ (yoneda.map k) y, ?_⟩
   rw [← Function.comp_apply (f := pointsMap B S hS _ p'), ← pointsMap_comp, w,
     pointsMap_comp, Function.comp_apply]
@@ -86,21 +86,21 @@ theorem hasEtaleChartLifts : HasEtaleChartLifts B S hS := by
   let ε := (SpacesEtale.toSpaces B S hS X).mapIso
     ((spacesBaseChange B S hS i).functor.objObjPreimageIso C)
   have sq : IsPullback (ε.inv ≫ (spacesBaseChange B S hS i).projection.app V')
-      (ObjectProperty.homMk p : representedAlgebraicSpace B S hS U ⟶ X) V'.1.hom i := by
+      (ObjectProperty.homMk p : representedAlgebraicSpace B S hS U ⟶ X) V'.obj.hom i := by
     refine IsPullback.of_iso ((spacesBaseChange B S hS i).isPullback V') ε (Iso.refl _)
       (Iso.refl _) (Iso.refl _) (by simp) ?_ (by simp) (by simp)
     rw [Iso.refl_hom, Category.comp_id]
     exact (Over.w ((spacesBaseChange B S hS i).functor.objObjPreimageIso C).hom.hom).symm
   -- `V'` is a scheme, by Stacks 05ZR
-  have hrep : V'.1.left.1.IsRepresentable :=
+  have hrep : V'.obj.left.obj.IsRepresentable :=
     isRepresentable_of_isThickeningHom_of_isRepresentable B S hS _
       (isThickeningHom_of_isPullback B S hS sq.flip hi)
       (inferInstance : (yoneda.obj U).IsRepresentable)
-  let eU := Functor.reprW V'.1.left.1
-  let p' : yoneda.obj (Functor.reprX V'.1.left.1) ⟶ X'.1 := eU.hom ≫ V'.1.hom.hom
-  let top : yoneda.obj U ⟶ V'.1.left.1 :=
+  let eU := Functor.reprW V'.obj.left.obj
+  let p' : yoneda.obj (Functor.reprX V'.obj.left.obj) ⟶ X'.obj := eU.hom ≫ V'.obj.hom.hom
+  let top : yoneda.obj U ⟶ V'.obj.left.obj :=
     (ε.inv ≫ (spacesBaseChange B S hS i).projection.app V').hom
-  obtain ⟨k, hk0⟩ : ∃ k : U ⟶ Functor.reprX V'.1.left.1, yoneda.map k = top ≫ eU.inv :=
+  obtain ⟨k, hk0⟩ : ∃ k : U ⟶ Functor.reprX V'.obj.left.obj, yoneda.map k = top ≫ eU.inv :=
     ⟨_, Functor.map_preimage _ _⟩
   have sqP : IsPullback (yoneda.map k) p p' i.hom :=
     IsPullback.of_iso (AlgebraicSpaces.isPullback_hom B S hS sq) (Iso.refl _) eU.symm
@@ -109,8 +109,8 @@ theorem hasEtaleChartLifts : HasEtaleChartLifts B S hS := by
   have hp'et : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS))) p' :=
-    V'.2 _ eU.hom (presheaf_etale_of_iso B S hS eU)
-  refine ⟨Functor.reprX V'.1.left.1, p', k,
+    V'.property _ eU.hom (presheaf_etale_of_iso B S hS eU)
+  refine ⟨Functor.reprX V'.obj.left.obj, p', k,
     surjective_of_comp_eq_of_isThickeningHom B S hS hi sqP.w hpsurj hp'et.1, hp'et, sqP, ?_⟩
   -- the morphism of charts is the base change of `i` along `p'`, a thickening
   obtain ⟨J, j, η, hpb, hjci, hjsurj⟩ :=

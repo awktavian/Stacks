@@ -192,7 +192,7 @@ open Stacks.Sheaves.LocallyRingedTopos
 
 universe v₁ u₁ w₁ v₂ u₂ w₂
 
-variable {X : RingedTopos.{v₁, u₁, w₁}} {Y : RingedTopos.{v₂, u₂, w₂}}
+variable {X : RingedSite.{u₁, v₁, w₁}} {Y : RingedSite.{u₂, v₂, w₂}}
   [X.J.HasSheafCompose (forget RingCat.{w₁})]
   [Y.J.HasSheafCompose (forget RingCat.{w₂})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w₁} RingCat.{w₁})]
@@ -225,18 +225,18 @@ for sheaves of commutative rings is the direct image of the structure map of `k`
 rings.**  Both are the transport of the ring operations along the same functor of sheaves of
 sets. -/
 theorem forget₂_pushforwardCommRingFunctor_map_structureSharpCommRing (f : X ⟶ Y) (k : Z ⟶ X) :
-    (sheafCompose (SmallEtale.topology B S hS Y.1)
+    (sheafCompose (SmallEtale.topology B S hS Y.obj)
           (forget₂ CommRingCat.{u} RingCat.{u})).map
         ((pushforwardCommRingFunctor.{u, u, u, u + 1, u, u + 1}
             (smallToposMorphismTypeU B S hS f)).map
           (structureSharpCommRing B S hS k)) =
-      pullbackRingSheafMap.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS Y.1)
+      pullbackRingSheafMap.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS Y.obj)
         (smallEtaleDirectImage B S hS f) (structureSharp B S hS k) :=
   (forgetCommRingSheaf_map_pullbackCommRingSheafMap.{u, u, u, u + 1, u, u + 1}
-      (SmallEtale.topology B S hS Y.1) (smallToposMorphismTypeU B S hS f).pushforward
+      (SmallEtale.topology B S hS Y.obj) (smallToposMorphismTypeU B S hS f).pushforward
       (structureSharpCommRing B S hS k)).trans
     (congrArg (fun m ↦ pullbackRingSheafMap.{u, u, u, u + 1, u, u + 1}
-      (SmallEtale.topology B S hS Y.1) (smallEtaleDirectImage B S hS f) m)
+      (SmallEtale.topology B S hS Y.obj) (smallEtaleDirectImage B S hS f) m)
       (map_structureSharpCommRing B S hS k))
 
 end Push
@@ -245,7 +245,7 @@ end Push
 
 section Restrict
 
-variable {X' Y' : AlgebraicSpaces B S hS} {G : Subfunctor X'.1}
+variable {X' Y' : AlgebraicSpaces B S hS} {G : Subfunctor X'.obj}
   (hG : IsThickening B S hS X' G) (a' b' : X' ⟶ Y')
   (h : IsThickening.inclusion B S hS hG ≫ a' = IsThickening.inclusion B S hS hG ≫ b')
 
@@ -256,7 +256,7 @@ rings is the comparison for sheaves of rings.**  Both
 ring operations of `𝒪_{X'}` along `AlgebraicGeometry.Space.smallEtalePushforwardIsoOfRestrictEq`,
 so forgetting commutativity in the first gives the second. -/
 theorem forget₂_pushforwardCommRingFunctorIsoOfRestrictEq :
-    (sheafCompose (SmallEtale.topology B S hS Y'.1)
+    (sheafCompose (SmallEtale.topology B S hS Y'.obj)
           (forget₂ CommRingCat.{u} RingCat.{u})).map
         ((pushforwardCommRingFunctorIsoOfRestrictEq B S hS hG a' b' h).hom.app
           (smallEtaleRingedTopos B S hS X').O) =
@@ -280,9 +280,9 @@ theorem structureSharpCommRing_comp_pushforwardCommRingFunctorIsoOfRestrictEq :
             (smallToposMorphismTypeU B S hS b')).map
           (structureSharpCommRing B S hS (IsThickening.inclusion B S hS hG)) :=
   Stacks.CategoryTheory.eq_of_faithful_map_eq
-    (sheafCompose (SmallEtale.topology B S hS Y'.1) (forget₂ CommRingCat.{u} RingCat.{u}))
+    (sheafCompose (SmallEtale.topology B S hS Y'.obj) (forget₂ CommRingCat.{u} RingCat.{u}))
     (fun _ _ ↦ (fullyFaithfulForgetCommRingSheaf.{u, u, u + 1}
-      (SmallEtale.topology B S hS Y'.1)).map_injective)
+      (SmallEtale.topology B S hS Y'.obj)).map_injective)
     (map_structureSharpCommRing B S hS a')
     (forget₂_pushforwardCommRingFunctorIsoOfRestrictEq B S hS hG a' b' h)
     (forget₂_pushforwardCommRingFunctor_map_structureSharpCommRing B S hS b'
@@ -365,14 +365,12 @@ lives.
 The forgetful functor is applied to the whole equation, so nothing has to be known about what it
 does to the comparison of the two inverse images — only about the structure map of the
 inclusion, which is `AlgebraicGeometry.Space.map_structureSharpCommRing`. -/
-@[stacks 0618 "the two structure maps of two lifts, as a pair of parallel homomorphisms into \
-the structure sheaf of the thickening which agree after the structure map of the inclusion"]
 theorem inverseImageStructureSharpOfRestrictEq_comp_structureSharp :
-    (sheafCompose (SmallEtale.topology B S hS X'.1)
+    (sheafCompose (SmallEtale.topology B S hS X'.obj)
             (forget₂ CommRingCat.{u} RingCat.{u})).map
           (inverseImageStructureSharpOfRestrictEq B S hS hG a' b' h) ≫
         structureSharp B S hS (subspaceInclusion B S hS X' ⟨G, hG.1⟩) =
-      (sheafCompose (SmallEtale.topology B S hS X'.1)
+      (sheafCompose (SmallEtale.topology B S hS X'.obj)
             (forget₂ CommRingCat.{u} RingCat.{u})).map
           (structureSharpInverseImage B S hS b') ≫
         structureSharp B S hS (subspaceInclusion B S hS X' ⟨G, hG.1⟩) :=
@@ -390,18 +388,16 @@ Its four defining equations are `AlgebraicGeometry.Space.liftDifference_add`,
 `AlgebraicGeometry.Space.liftDifference_smul_add_smul`,
 `AlgebraicGeometry.Space.liftDifference_app_eq_zero` and
 `AlgebraicGeometry.Space.liftDifference_naturality`, which apply to it verbatim. -/
-@[stacks 0618 "the derivation, for the two structure maps of two morphisms of a thickening \
-agreeing on its closed subspace"]
-noncomputable def liftPairDifference (U : (SmallEtale B S hS X'.1)ᵒᵖ)
-    (r : ((sheafCompose (SmallEtale.topology B S hS X'.1)
+noncomputable def liftPairDifference (U : (SmallEtale B S hS X'.obj)ᵒᵖ)
+    (r : ((sheafCompose (SmallEtale.topology B S hS X'.obj)
       (forget₂ CommRingCat.{u} RingCat.{u})).obj
         (inverseImageStructureSheaf B S hS b')).obj.obj U) :
     definingIdealAt B S hS X' ⟨G, hG.1⟩ U :=
   liftDifference B S hS ⟨G, hG.1⟩
-    ((sheafCompose (SmallEtale.topology B S hS X'.1)
+    ((sheafCompose (SmallEtale.topology B S hS X'.obj)
         (forget₂ CommRingCat.{u} RingCat.{u})).map
       (inverseImageStructureSharpOfRestrictEq B S hS hG a' b' h))
-    ((sheafCompose (SmallEtale.topology B S hS X'.1)
+    ((sheafCompose (SmallEtale.topology B S hS X'.obj)
         (forget₂ CommRingCat.{u} RingCat.{u})).map
       (structureSharpInverseImage B S hS b'))
     (inverseImageStructureSharpOfRestrictEq_comp_structureSharp B S hS hG a' b' h) U r

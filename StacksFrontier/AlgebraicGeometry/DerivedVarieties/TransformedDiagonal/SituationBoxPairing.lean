@@ -404,7 +404,7 @@ theorem isTensorPairing_externalTensorProductPairing (k : Type u) [Field k]
     letI : Linear k (Limits.pullback X.hom Y.hom).Modules :=
       modulesLinear k (externalTensorOver k X Y)
     IsTensorPairing k (E ⟶ E₂) (G ⟶ G₂)
-      (FreeAbelianGroup.lift fun p : (E ⟶ E₂) × (G ⟶ G₂) =>
+      (FreeAddCommGroup.lift fun p : (E ⟶ E₂) × (G ⟶ G₂) =>
         externalTensorProductMap X.hom Y.hom p.1 p.2) := by
   let := modulesLinear k X
   let := modulesLinear k Y
@@ -441,9 +441,9 @@ theorem isTensorPairing_externalTensorProductPairing (k : Type u) [Field k]
     app_externalTensorDualTensorHomEquiv_tensorIso_zero k X Y E E₂ G G₂ hE hG
   have hDneg : ∀ φ, D (-φ) = -D φ :=
     app_externalTensorDualTensorHomEquiv_tensorIso_neg k X Y E E₂ G G₂ hE hG
-  set p : FreeAbelianGroup ((E ⟶ E₂) × (G ⟶ G₂)) →+
+  set p : FreeAddCommGroup ((E ⟶ E₂) × (G ⟶ G₂)) →+
       (externalTensorProduct X.hom Y.hom E G ⟶ externalTensorProduct X.hom Y.hom E₂ G₂) :=
-    FreeAbelianGroup.lift fun q : (E ⟶ E₂) × (G ⟶ G₂) =>
+    FreeAddCommGroup.lift fun q : (E ⟶ E₂) × (G ⟶ G₂) =>
       externalTensorProductMap X.hom Y.hom q.1 q.2 with hp
   -- the comparison bijection out of the tensor product of the two Hom groups
   set Θ := (globalBoxSectionMap k X.hom Y.hom (E₂ ⊗ dualSheaf E) (G₂ ⊗ dualSheaf G)).comp
@@ -454,12 +454,12 @@ theorem isTensorPairing_externalTensorProductPairing (k : Type u) [Field k]
   -- the square commutes
   have hsq : ∀ u, D (p u) = Θ (freeAbelianGroupToTensor k (E ⟶ E₂) (G ⟶ G₂) u) := by
     intro u
-    induction u using FreeAbelianGroup.induction_on with
+    induction u using FreeAddCommGroup.induction_on with
     | zero =>
       simp only [map_zero, hDzero]
       rfl
     | of q =>
-      rw [hp, FreeAbelianGroup.lift_apply_of, freeAbelianGroupToTensor_of, hΘ]
+      rw [hp, FreeAddCommGroup.lift_apply_of, freeAbelianGroupToTensor_of, hΘ]
       refine Eq.trans (app_externalTensorDualTensorHomEquiv_tensorIso_externalTensorProductMap
         k X Y E E₂ G G₂ hE hG q.1 q.2) ?_
       exact congrArg _ (TensorProduct.congr_tmul Φ Ψ q.1 q.2).symm

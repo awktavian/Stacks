@@ -60,40 +60,40 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (ℓ : ℕ)
 variable [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
   ((AlgebraicGeometry.smallEtaleBaseChange B f).sheafPushforwardContinuous
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-    (SmallEtale.topology B S.1 S.property)
-    (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-  HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+    (SmallEtale.topology B S.obj S.property)
+    (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+  HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 variable [∀ n : ℕ, HasWeakSheafify
-  (SmallEtale.topology B X.1 X.property)
+  (SmallEtale.topology B X.obj X.property)
   (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-variable [IsNoetherian X.1] [Fact ℓ.Prime]
+variable [IsNoetherian X.obj] [Fact ℓ.Prime]
 
 /-! ### Composites of endomorphisms -/
 
 /-- The level-`n` action of a composite is the composite of the actions. -/
-theorem finiteLevelStalkEnd_comp (F : LAdicSheaf B X ℓ) {s : GeometricPoint X.1}
+theorem finiteLevelStalkEnd_comp (F : LAdicSheaf B X ℓ) {s : GeometricPoint X.obj}
     (a b : GeometricPoint.Hom s s) (n : ℕ) :
     finiteLevelStalkEnd B X ℓ F (a.comp b) n =
       finiteLevelStalkEnd B X ℓ F b n ≫ finiteLevelStalkEnd B X ℓ F a n :=
   congrArg (fun α => NatTrans.app α (F.level n).obj)
-    (geometricPointStalkMap_comp B X.1 X.property a b (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1)))))
+    (geometricPointStalkMap_comp B X.obj X.property a b (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1)))))
 
 /-- The action of a composite on the rational stalk is the composite of the actions. -/
-theorem LAdicSheaf.rationalStalkEnd_comp (F : LAdicSheaf B X ℓ) {s : GeometricPoint X.1}
+theorem LAdicSheaf.rationalStalkEnd_comp (F : LAdicSheaf B X ℓ) {s : GeometricPoint X.obj}
     (a b : GeometricPoint.Hom s s) :
     LAdicSheaf.rationalStalkEnd B X ℓ F (a.comp b) =
       LAdicSheaf.rationalStalkEnd B X ℓ F a ∘ₗ LAdicSheaf.rationalStalkEnd B X ℓ F b := by
   have h : LAdicSheaf.stalkEnd B X ℓ F (a.comp b) =
       LAdicSheaf.stalkEnd B X ℓ F a ∘ₗ LAdicSheaf.stalkEnd B X ℓ F b := by
     refine LinearMap.ext fun v => Subtype.ext (funext fun n => ?_)
-    exact congrArg (fun g => g.hom (v.1 n)) (finiteLevelStalkEnd_comp B X ℓ F a b n)
+    exact congrArg (fun g => g.hom (v.val n)) (finiteLevelStalkEnd_comp B X ℓ F a b n)
   rw [LAdicSheaf.rationalStalkEnd, h, LinearMap.baseChange_comp]
   rfl
 
 /-- **The action of an iterate on the rational stalk is the iterate of the action.** -/
-theorem LAdicSheaf.rationalStalkEnd_iterate (F : LAdicSheaf B X ℓ) {s : GeometricPoint X.1}
+theorem LAdicSheaf.rationalStalkEnd_iterate (F : LAdicSheaf B X ℓ) {s : GeometricPoint X.obj}
     (a : GeometricPoint.Hom s s) (e : ℕ) :
     LAdicSheaf.rationalStalkEnd B X ℓ F (a.iterate e) =
       LAdicSheaf.rationalStalkEnd B X ℓ F a ^ (e + 1) := by
@@ -107,17 +107,17 @@ theorem LAdicSheaf.rationalStalkEnd_iterate (F : LAdicSheaf B X ℓ) {s : Geomet
 
 section PointChange
 
-variable (F : LAdicSheaf B X ℓ) {s t : GeometricPoint X.1} (θ : GeometricPoint.Hom s t)
+variable (F : LAdicSheaf B X ℓ) {s t : GeometricPoint X.obj} (θ : GeometricPoint.Hom s t)
 
 /-- The level-`n` stalk map `F_t ⟶ F_s` along a morphism `θ : s ⟶ t` of geometric points, an
 isomorphism ([Stacks, Tag 04FN]). -/
 def finiteLevelStalkPointIso (n : ℕ) :
     finiteLevelStalk B X ℓ F t n ≅ finiteLevelStalk B X ℓ F s n :=
-  @asIso _ _ _ _ ((geometricPointStalkMap B X.1 X.property θ
+  @asIso _ _ _ _ ((geometricPointStalkMap B X.obj X.property θ
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))).app (F.level n).obj)
-    (@NatIso.isIso_app_of_isIso _ _ _ _ _ _ (geometricPointStalkMap B X.1 X.property θ
+    (@NatIso.isIso_app_of_isIso _ _ _ _ _ _ (geometricPointStalkMap B X.obj X.property θ
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1)))))
-      (geometricPointStalkMap_isIso B X.1 X.property θ (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1)))))
+      (geometricPointStalkMap_isIso B X.obj X.property θ (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1)))))
       (F.level n).obj)
 
 /-- If `θ : s ⟶ t` carries `a : s ⟶ s` to `b : t ⟶ t`, the level-`n` stalk isomorphism
@@ -127,12 +127,12 @@ theorem finiteLevelStalkEnd_comp_finiteLevelStalkPointIso (a : GeometricPoint.Ho
     finiteLevelStalkEnd B X ℓ F b n ≫ (finiteLevelStalkPointIso B X ℓ F θ n).hom =
       (finiteLevelStalkPointIso B X ℓ F θ n).hom ≫ finiteLevelStalkEnd B X ℓ F a n :=
   (congrArg (fun α => NatTrans.app α (F.level n).obj)
-    (geometricPointStalkMap_comp B X.1 X.property θ b
+    (geometricPointStalkMap_comp B X.obj X.property θ b
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1)))))).symm.trans
-    ((congrArg (fun c => NatTrans.app (geometricPointStalkMap B X.1 X.property c
+    ((congrArg (fun c => NatTrans.app (geometricPointStalkMap B X.obj X.property c
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))) (F.level n).obj) h).trans
       (congrArg (fun α => NatTrans.app α (F.level n).obj)
-        (geometricPointStalkMap_comp B X.1 X.property a θ
+        (geometricPointStalkMap_comp B X.obj X.property a θ
           (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1)))))))
 
 /-- **Endomorphisms related by a morphism of geometric points have the same trace on the rational

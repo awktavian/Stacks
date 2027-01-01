@@ -62,7 +62,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 its ideal read as `𝒪_{X₀} ⊗_k 𝔪_A` through
 `AlgebraicGeometry.Space.deformationTensorLinearIdealIso`. -/
 def deformationKernelExtension :
-    AlgebraExtension (J := SmallEtale.topology B S hS y₀.obj.obj.left.1)
+    AlgebraExtension (J := SmallEtale.topology B S hS y₀.obj.obj.left.obj)
       (inverseImageBaseMap B S hS (baseStructureMap B S hS (y₀ := y₀)))
       ((baseRingTensorModule B S hS y₀.obj.obj.left (baseFieldHom B S hS (hy₀ := hy₀))).obj
         (RingHom.squareZeroKer (residueMap x.algebra) (residueMap_surjective' x.algebra) hsq)) :=
@@ -87,26 +87,26 @@ structure morphism of `x₀`. Morphisms `NL_{X₀/k} ⟶ (𝒪_{X₀} ⊗_k V)[1
 `Ext¹(NL_{X₀/k}, 𝒪_{X₀} ⊗_k V)`. -/
 abbrev deformationClassFunctor :=
   baseRingTensorModule B S hS y₀.obj.obj.left (baseFieldHom B S hS (hy₀ := hy₀)) ⋙
-    moduleRes (smallEtaleModelTopology B S hS y₀.obj.obj.left.1)
+    moduleRes (smallEtaleModelTopology B S hS y₀.obj.obj.left.obj)
       (modelEquiv B S hS y₀.obj.obj.left).inverse
-      (structureSheaf B S hS y₀.obj.obj.left.1 y₀.obj.obj.left.2) ⋙
+      (structureSheaf B S hS y₀.obj.obj.left.obj y₀.obj.obj.left.property) ⋙
     DerivedCategory.singleFunctor (SheafOfModules.{u}
-      ((sheafCompose (smallEtaleModelTopology B S hS y₀.obj.obj.left.1)
+      ((sheafCompose (smallEtaleModelTopology B S hS y₀.obj.obj.left.obj)
         (forget₂ CommRingCat.{u} RingCat.{u})).obj
-        ((ringRes (smallEtaleModelTopology B S hS y₀.obj.obj.left.1)
+        ((ringRes (smallEtaleModelTopology B S hS y₀.obj.obj.left.obj)
           (modelEquiv B S hS y₀.obj.obj.left).inverse).obj
-          (structureSheaf B S hS y₀.obj.obj.left.1 y₀.obj.obj.left.2)))) 0 ⋙
+          (structureSheaf B S hS y₀.obj.obj.left.obj y₀.obj.obj.left.property)))) 0 ⋙
     shiftFunctor _ (1 : ℤ)
 
 /-- The functor `V ↦ (𝒪_{X₀} ⊗_k V)[1]` is additive. -/
 instance : (deformationClassFunctor B S hS Λ y₀ hy₀).Additive := by
   have := baseRingTensorModule_additive B S hS y₀.obj.obj.left (baseFieldHom B S hS (hy₀ := hy₀))
-  have : (moduleRes (smallEtaleModelTopology B S hS y₀.obj.obj.left.1)
+  have : (moduleRes (smallEtaleModelTopology B S hS y₀.obj.obj.left.obj)
       (modelEquiv B S hS y₀.obj.obj.left).inverse
-      (structureSheaf B S hS y₀.obj.obj.left.1 y₀.obj.obj.left.2)).Additive := ⟨rfl⟩
-  exact ⟨fun {M N f g} => (congrArg (moduleRes (smallEtaleModelTopology B S hS y₀.obj.obj.left.1)
+      (structureSheaf B S hS y₀.obj.obj.left.obj y₀.obj.obj.left.property)).Additive := ⟨rfl⟩
+  exact ⟨fun {M N f g} => (congrArg (moduleRes (smallEtaleModelTopology B S hS y₀.obj.obj.left.obj)
       (modelEquiv B S hS y₀.obj.obj.left).inverse
-      (structureSheaf B S hS y₀.obj.obj.left.1 y₀.obj.obj.left.2) ⋙
+      (structureSheaf B S hS y₀.obj.obj.left.obj y₀.obj.obj.left.property) ⋙
     DerivedCategory.singleFunctor _ 0 ⋙ shiftFunctor _ (1 : ℤ)).map
       ((baseRingTensorModule B S hS y₀.obj.obj.left (baseFieldHom B S hS (hy₀ := hy₀))).map_add
         (f := f) (g := g))).trans (Functor.map_add _)⟩
@@ -174,7 +174,7 @@ theorem map_arrow_comp_tangentRetraction :
 
 /-- **The extension of a deformation over `k[V]`, with ideal `𝒪_{X₀} ⊗_k V`.** -/
 def deformationTangentExtension :
-    AlgebraExtension (J := SmallEtale.topology B S hS y₀.obj.obj.left.1)
+    AlgebraExtension (J := SmallEtale.topology B S hS y₀.obj.obj.left.obj)
       (inverseImageBaseMap B S hS (baseStructureMap B S hS (y₀ := y₀)))
       ((baseRingTensorModule B S hS y₀.obj.obj.left (baseFieldHom B S hS (hy₀ := hy₀))).obj
         ((forget₂ (FGModuleCat.{u} k) (ModuleCat.{u} k)).obj V)) :=

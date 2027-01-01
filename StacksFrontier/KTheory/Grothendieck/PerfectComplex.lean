@@ -583,7 +583,7 @@ private theorem exists_eulerChar_representative
 private noncomputable def eulerCharPerfect
     [HasDerivedCategory.{w} (ModuleCat.{u} R)]
     (K : {K : DerivedCategory (ModuleCat.{u} R) // StacksDraft.Perfect.IsPerfect K}) : K0 R :=
-  Classical.choose (exists_eulerChar_representative R K.1 K.2)
+  Classical.choose (exists_eulerChar_representative R K.val K.property)
 
 private theorem eulerCharPerfect_eq
     [HasDerivedCategory.{w} (ModuleCat.{u} R)]

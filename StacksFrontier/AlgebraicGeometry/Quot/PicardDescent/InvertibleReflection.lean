@@ -61,7 +61,7 @@ theorem isInvertible_pullback_objHom (𝓕 : S.Modules) [𝓕.IsQuasicoherent]
         ((associatedModule B S hS).obj 𝓕).over U,
       Nonempty (IsColimit (Cofan.mk (((associatedModule B S hS).obj 𝓕).over U) ι))) :
     Stacks.SheafOfModules.IsInvertible (objScheme B S hS U).presheaf
-      (objScheme B S hS U).ringCatSheaf.2
+      (objScheme B S hS U).ringCatSheaf.property
       ((Scheme.Modules.pullback (objHom B S hS U)).obj 𝓕) := by
   have hYc : B.Contains (objScheme B S hS U) := contains_objScheme B S hS U
   have hcross : ∃ ι : ∀ _ : Fin 1,
@@ -102,7 +102,7 @@ theorem isInvertible_of_isFiniteLocallyFreeOfRank_one_associatedModule (𝓕 : S
     [𝓕.IsQuasicoherent]
     (h : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS)
       ((associatedModule B S hS).obj 𝓕) 1) :
-    Stacks.SheafOfModules.IsInvertible S.presheaf S.ringCatSheaf.2 𝓕 := by
+    Stacks.SheafOfModules.IsInvertible S.presheaf S.ringCatSheaf.property 𝓕 := by
   obtain ⟨I, U, hU, hfree⟩ :=
     (RingedSite.isFiniteLocallyFreeOfRank_iff_exists_cover_isColimit
       (smallEtaleRingedSite B S hS) ((associatedModule B S hS).obj 𝓕) 1).1 h

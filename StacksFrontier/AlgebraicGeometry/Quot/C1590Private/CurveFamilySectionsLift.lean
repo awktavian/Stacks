@@ -40,6 +40,9 @@ The hypothesis that `P` is a closed immersion cannot be dropped: for `S = Spec �
 
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -47,7 +50,6 @@ open Stacks.Cohomology.SiteModules (globalSectionsFunctor)
 
 namespace AlgebraicGeometry.C1590Private
 
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] Space.hasInjectiveResolutions_modules
 
 universe u
@@ -57,14 +59,16 @@ variable (B : BigFppfSite.{u}) (hZ : B.Contains integerBase)
 /-- Restriction of global sections is onto: `Γ(Y, 𝓝) ⟶ Γ(Y', g^*𝓝)`, the inverse image of
 global sections along `g : Y' ⟶ Y`, is surjective. -/
 def SectionsPullbackSurjective {S : Scheme.{u}} {hS : B.Contains S}
-    {Y Y' : AlgebraicSpaces B S hS} (g : Y' ⟶ Y) (N : Space.Modules.{u, u} B S hS Y.1 Y.2) :
+    {Y Y' : AlgebraicSpaces B S hS} (g : Y' ⟶
+        Y) (N : Space.Modules.{u, u} B S hS Y.obj Y.property) :
     Prop :=
   Function.Surjective (Space.globalSectionsPullbackMap B S hS g N).hom
 
 /-- `AlgebraicGeometry.C1590Private.SectionsPullbackSurjective` is surjectivity of the inverse
 image of global sections. -/
 theorem sectionsPullbackSurjective_iff {S : Scheme.{u}} {hS : B.Contains S}
-    {Y Y' : AlgebraicSpaces B S hS} (g : Y' ⟶ Y) (N : Space.Modules.{u, u} B S hS Y.1 Y.2) :
+    {Y Y' : AlgebraicSpaces B S hS} (g : Y' ⟶
+        Y) (N : Space.Modules.{u, u} B S hS Y.obj Y.property) :
     SectionsPullbackSurjective B g N ↔
       Function.Surjective (Space.globalSectionsPullbackMap B S hS g N).hom :=
   Iff.rfl
@@ -81,17 +85,17 @@ def SectionsLiftOfFibreH1Zero : Prop :=
   ∀ (X : CurveFamily B hZ)
     (_ : IsAffine ((BigFppfOver.toScheme B integerBase hZ).obj X.base))
     (_ : IsLocallyNoetherian ((BigFppfOver.toScheme B integerBase hZ).obj X.base))
-    (F : Space.Modules.{u, u} B integerBase hZ X.total.1 X.total.2)
-    (_ : Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B integerBase hZ X.total.1)
+    (F : Space.Modules.{u, u} B integerBase hZ X.total.obj X.total.property)
+    (_ : Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B integerBase hZ X.total.obj)
       (Stacks.SheafOfModules.Tensor.ringSheaf
-        (Space.smallEtaleRingedSite B integerBase hZ X.total.1 X.total.2).O).property F)
+        (Space.smallEtaleRingedSite B integerBase hZ X.total.obj X.total.property).O).property F)
     (P : Space.FieldValuedPoint B integerBase hZ (schemeSpace X.base).obj)
     (V : BigFppfOver B integerBase hZ) (v : V ⟶ P.siteObject) (q : yoneda.obj V ⟶ X.total.obj)
     (_ : IsPullback q (yoneda.map v) X.toBase.hom (yonedaEquiv.symm P.value))
     (_ : IsClosedImmersion ((BigFppfOver.toScheme B integerBase hZ).map P.value))
     (_ : Limits.IsZero (((globalSectionsFunctor.{u + 1, u, u, u}
       (Stacks.SheafOfModules.Tensor.ringSheaf (Space.smallEtaleRingedSite B integerBase hZ
-        (schemeSpace V).1 (schemeSpace V).2).O)).rightDerived 1).obj
+        (schemeSpace V).obj (schemeSpace V).property).O)).rightDerived 1).obj
         ((Space.modulePullback B integerBase hZ
           (ObjectProperty.homMk q : schemeSpace V ⟶ X.total)).obj F))),
     ∃ (U' : BigFppfOver B integerBase hZ) (j : U' ⟶ X.base),
@@ -110,15 +114,16 @@ variable {B' : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B'.Contains S}
 /-- Surjectivity of the inverse image of global sections descends along a factorization: if
 `Γ(Y, 𝓝) ⟶ Γ(Y'', (h ≫ g)^*𝓝)` is onto, so is `Γ(Y', g^*𝓝) ⟶ Γ(Y'', h^*g^*𝓝)`. -/
 theorem surjective_globalSectionsPullbackMap_of_comp (h : Y'' ⟶ Y') (g : Y' ⟶ Y)
-    (k : Y'' ⟶ Y) (hk : h ≫ g = k) (N : Space.Modules.{u, u} B' S hS Y.1 Y.2)
+    (k : Y'' ⟶ Y) (hk : h ≫ g = k) (N : Space.Modules.{u, u} B' S hS Y.obj Y.property)
     (hs : Function.Surjective (Space.globalSectionsPullbackMap B' S hS k N).hom) :
     Function.Surjective (Space.globalSectionsPullbackMap B' S hS h
       ((Space.modulePullback B' S hS g).obj N)).hom := by
   subst hk
   let Γ := globalSectionsFunctor.{u + 1, u, u, u}
-    (Stacks.SheafOfModules.Tensor.ringSheaf (Space.smallEtaleRingedSite B' S hS Y.1 Y.2).O)
+    (Stacks.SheafOfModules.Tensor.ringSheaf (Space.smallEtaleRingedSite B' S hS Y.obj Y.property).O)
   let Γ' := globalSectionsFunctor.{u + 1, u, u, u}
-    (Stacks.SheafOfModules.Tensor.ringSheaf (Space.smallEtaleRingedSite B' S hS Y'.1 Y'.2).O)
+    (Stacks.SheafOfModules.Tensor.ringSheaf
+        (Space.smallEtaleRingedSite B' S hS Y'.obj Y'.property).O)
   let ψ := Space.globalSectionsPushforwardIsoSite B' S hS (h ≫ g)
   let ψg := Space.globalSectionsPushforwardIsoSite B' S hS g
   let ψh := Space.globalSectionsPushforwardIsoSite B' S hS h
@@ -166,7 +171,7 @@ end Composite
 `AlgebraicGeometry.C1590Private.SectionsPullbackSurjective`. -/
 theorem sectionsPullbackSurjective_of_comp {S : Scheme.{u}} {hS : B.Contains S}
     {Y Y' Y'' : AlgebraicSpaces B S hS} (h : Y'' ⟶ Y') (g : Y' ⟶ Y) (k : Y'' ⟶ Y)
-    (hk : h ≫ g = k) (N : Space.Modules.{u, u} B S hS Y.1 Y.2)
+    (hk : h ≫ g = k) (N : Space.Modules.{u, u} B S hS Y.obj Y.property)
     (hs : SectionsPullbackSurjective B k N) :
     SectionsPullbackSurjective B h ((Space.modulePullback B S hS g).obj N) :=
   surjective_globalSectionsPullbackMap_of_comp h g k hk N hs
@@ -180,17 +185,18 @@ which is a closed immersion (a closed point with its residue field). If
 theorem surjective_globalSectionsPullbackMap_of_fibreH1Zero (X : CurveFamily B hZ)
     (hA : IsAffine ((BigFppfOver.toScheme B integerBase hZ).obj X.base))
     (hN : IsLocallyNoetherian ((BigFppfOver.toScheme B integerBase hZ).obj X.base))
-    (F : Space.Modules.{u, u} B integerBase hZ X.total.1 X.total.2)
-    (hinv : Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B integerBase hZ X.total.1)
+    (F : Space.Modules.{u, u} B integerBase hZ X.total.obj X.total.property)
+    (hinv : Stacks.SheafOfModules.IsInvertible
+        (Space.structurePresheaf B integerBase hZ X.total.obj)
       (Stacks.SheafOfModules.Tensor.ringSheaf
-        (Space.smallEtaleRingedSite B integerBase hZ X.total.1 X.total.2).O).property F)
+        (Space.smallEtaleRingedSite B integerBase hZ X.total.obj X.total.property).O).property F)
     (P : Space.FieldValuedPoint B integerBase hZ (schemeSpace X.base).obj)
     (V : BigFppfOver B integerBase hZ) (v : V ⟶ P.siteObject) (q : yoneda.obj V ⟶ X.total.obj)
     (hq : IsPullback q (yoneda.map v) X.toBase.hom (yonedaEquiv.symm P.value))
     (hP : IsClosedImmersion ((BigFppfOver.toScheme B integerBase hZ).map P.value))
     (h1 : Limits.IsZero (((globalSectionsFunctor.{u + 1, u, u, u}
       (Stacks.SheafOfModules.Tensor.ringSheaf (Space.smallEtaleRingedSite B integerBase hZ
-        (schemeSpace V).1 (schemeSpace V).2).O)).rightDerived 1).obj
+        (schemeSpace V).obj (schemeSpace V).property).O)).rightDerived 1).obj
         ((Space.modulePullback B integerBase hZ
           (ObjectProperty.homMk q : schemeSpace V ⟶ X.total)).obj F))) :
     Function.Surjective (Space.globalSectionsPullbackMap B integerBase hZ
@@ -198,13 +204,13 @@ theorem surjective_globalSectionsPullbackMap_of_fibreH1Zero (X : CurveFamily B h
   let p : P.siteObject ⟶ X.base := P.value
   have hpb : IsPullback q (yoneda.map v) X.toBase.hom (yoneda.map p) :=
     yonedaEquiv_symm_eq_yoneda_map p ▸ hq
-  have : Fact (Space.HasEtaleLocalProperty B integerBase hZ X.total.1
+  have : Fact (Space.HasEtaleLocalProperty B integerBase hZ X.total.obj
       (fun V : Scheme.{u} ↦ IsLocallyNoetherian V)) :=
     ⟨Space.hasEtaleLocalProperty_isLocallyNoetherian_of_isLocallyOfFiniteType B integerBase hZ
       X.total.property (isAlgebraicSpace_yoneda B integerBase hZ X.base) X.toBase.hom
       X.proper.2.1.1 (Space.hasEtaleLocalProperty_of_representable B integerBase hZ _ _ X.base
         (Iso.refl _) hN)⟩
-  have : Space.IsCoherent B integerBase hZ X.total.1 X.total.2 F :=
+  have : Space.IsCoherent B integerBase hZ X.total.obj X.total.property F :=
     Space.isCoherent_of_isInvertible F hinv
   have sq : IsPullback (fibrePresentationMap q) (schemeSpaceMap v) X.toBase (schemeSpaceMap p) :=
     IsPullback.of_map (ObjectProperty.ι _) (ObjectProperty.hom_ext _ hpb.w) hpb

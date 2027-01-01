@@ -67,7 +67,7 @@ theorem flat_structureSheaf_map_of_flat {𝒳 : Type v} [Category.{w} 𝒳]
     (hx : IsAffine ((BigFppfOver.toScheme B S hS).obj (p.obj x)))
     (hy : IsAffine ((BigFppfOver.toScheme B S hS).obj (p.obj y))) :
     ((structureSheaf B S hS p hp τ hτ).obj.map φ.op).hom.Flat := by
-  show (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (p.map φ)).op).hom.Flat
+  change (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (p.map φ)).op).hom.Flat
   rw [Scheme.Γ_map_op]
   have : Flat ((BigFppfOver.toScheme B S hS).map (p.map φ)) := hφ
   exact (HasRingHomProperty.iff_of_isAffine (P := @Flat)
@@ -90,10 +90,10 @@ theorem surjective_val_app_of_shortExact_succ
     (hx : IsAffine ((BigFppfOver.toScheme B S hS).obj (r.obj x))) :
     Function.Surjective (Tc.g.val.app (op x)) := by
   let := abelian_etaleModuleSheavesSucc B S hS r hr
-  let : HasSheafify (SmallEtale.topology E (r.obj x).left.1 (contains_base B E h S hS r x))
+  let : HasSheafify (SmallEtale.topology E (r.obj x).left.obj (contains_base B E h S hS r x))
       AddCommGrpCat.{u + 1} :=
     hasSheafify_smallEtale_freeModuleUniverse.{u, u} E _ _
-  let : Abelian (SheafOfModules.{u + 1} (SmallEtale.structureSheaf E (r.obj x).left.1
+  let : Abelian (SheafOfModules.{u + 1} (SmallEtale.structureSheaf E (r.obj x).left.obj
       (contains_base B E h S hS r x))) :=
     SheafOfModules.instAbelian.{u + 1, u, u, u + 1} _
   let := hasSheafify_associatedTopology_of_category_succ B S hS r
@@ -107,7 +107,7 @@ theorem surjective_val_app_of_shortExact_succ
     B E h S hS r hr x
   have hW : IsAffine ((SmallEtale.toScheme E _ _).obj (etaleTop B E h S hS r x)) := hx
   have hs := SmallEtale.surjective_val_app_of_shortExact_freeModuleUniverse.{u, u} B E h
-    (r.obj x).left.1 (contains_base B E h S hS r x) (Tc.map rx) (hTc.map_of_exact rx)
+    (r.obj x).left.obj (contains_base B E h S hS r x) (Tc.map rx) (hTc.map_of_exact rx)
     ((isLocallyQuasicoherent_iff B E h S hS r hr Tc.X₁).1 h₁ x) (etaleTop B E h S hS r x) hW
   have hf : Etale (B.inclusion.map (r.map (𝟙 x)).left) := by
     rw [r.map_id, Over.id_left, CategoryTheory.Functor.map_id]
@@ -138,17 +138,17 @@ theorem isWeakSerreClass_isLocallyQuasicoherent_isCartesianOnFlatAffineArrows_su
       ModuleCat.{u + 1} ((O ⋙ forget₂ CommRingCat RingCat).obj X) := fun X =>
     PresheafOfModules.evaluation _ X
   let ex : ∀ i : FlatAffineArrowIndex B S hS r,
-      ModuleCat.{u + 1} ((O ⋙ forget₂ CommRingCat RingCat).obj (op i.1.2.1)) ⥤
-        ModuleCat.{u + 1} ((O ⋙ forget₂ CommRingCat RingCat).obj (op i.1.1)) := fun i =>
-    ModuleCat.extendScalars.{u, u, u + 1} (O.map i.1.2.2.op).hom
+      ModuleCat.{u + 1} ((O ⋙ forget₂ CommRingCat RingCat).obj (op i.val.2.1)) ⥤
+        ModuleCat.{u + 1} ((O ⋙ forget₂ CommRingCat RingCat).obj (op i.val.1)) := fun i =>
+    ModuleCat.extendScalars.{u, u, u + 1} (O.map i.val.2.2.op).hom
   let T : ∀ i : FlatAffineArrowIndex B S hS r, SheafOfModules.{u + 1} 𝒪 ⥤
-      ModuleCat.{u + 1} ((O ⋙ forget₂ CommRingCat RingCat).obj (op i.1.1)) := fun i =>
-    fo ⋙ ev (op i.1.2.1) ⋙ ex i
+      ModuleCat.{u + 1} ((O ⋙ forget₂ CommRingCat RingCat).obj (op i.val.1)) := fun i =>
+    fo ⋙ ev (op i.val.2.1) ⋙ ex i
   let R : ∀ i : FlatAffineArrowIndex B S hS r, SheafOfModules.{u + 1} 𝒪 ⥤
-      ModuleCat.{u + 1} ((O ⋙ forget₂ CommRingCat RingCat).obj (op i.1.1)) := fun i =>
-    fo ⋙ ev (op i.1.1)
+      ModuleCat.{u + 1} ((O ⋙ forget₂ CommRingCat RingCat).obj (op i.val.1)) := fun i =>
+    fo ⋙ ev (op i.val.1)
   let c : ∀ i, T i ⟶ R i := fun i =>
-    Functor.whiskerLeft fo (restrictionBaseChangeNatTrans.{u + 1, u, u, u + 1} O i.1.2.2.op)
+    Functor.whiskerLeft fo (restrictionBaseChangeNatTrans.{u + 1, u, u, u + 1} O i.val.2.2.op)
   have hfo : PreservesFiniteLimits fo :=
     PreservesLimitsOfSize.preservesFiniteLimits.{u + 1, u + 1} (SheafOfModules.forget 𝒪)
   have hev : ∀ X, PreservesFiniteLimits (ev X) := fun X =>
@@ -156,32 +156,33 @@ theorem isWeakSerreClass_isLocallyQuasicoherent_isCartesianOnFlatAffineArrows_su
   have hex : ∀ i, PreservesFiniteLimits (ex i) := fun i =>
     StacksDraft.PseudoCoherence.preservesFiniteLimits_extendScalars_of_flat _
       (flat_structureSheaf_map_of_flat B S hS r hr (etaleTopology B)
-        (etaleTopology_le_topology B) i.1.2.2 i.2.1 i.2.2.1 i.2.2.2)
+        (etaleTopology_le_topology B) i.val.2.2 i.property.1 i.property.2.1 i.property.2.2)
   have : fo.PreservesZeroMorphisms := ⟨fun _ _ => rfl⟩
   have : ∀ X, (ev X).PreservesZeroMorphisms := fun X => ⟨fun _ _ => rfl⟩
   have : ∀ i, (ex i).IsLeftAdjoint := fun i =>
-    (ModuleCat.extendRestrictScalarsAdj.{u + 1, u, u} (O.map i.1.2.2.op).hom).isLeftAdjoint
+    (ModuleCat.extendRestrictScalarsAdj.{u + 1, u, u} (O.map i.val.2.2.op).hom).isLeftAdjoint
   have : ∀ i, (ex i).PreservesZeroMorphisms := fun i =>
     Functor.preservesZeroMorphisms_of_isLeftAdjoint _
   have : ∀ i, PreservesFiniteLimits (T i) := fun i =>
-    comp_preservesFiniteLimits fo (ev (op i.1.2.1) ⋙ ex i)
+    comp_preservesFiniteLimits fo (ev (op i.val.2.1) ⋙ ex i)
   have : ∀ i, (T i).PreservesZeroMorphisms := fun i => by dsimp only [T]; infer_instance
   have : ∀ i, PreservesFiniteLimits (R i) := fun i => comp_preservesFiniteLimits fo _
   have : ∀ i, (R i).PreservesZeroMorphisms := fun i => by dsimp only [R]; infer_instance
   have hR : ∀ i (Sc : ShortComplex _), Sc.ShortExact → Q Sc.X₁ → Epi ((R i).map Sc.g) :=
     fun i Sc hSc h₁ => (ModuleCat.epi_iff_surjective _).2
-      (surjective_val_app_of_shortExact_succ B E h S hS r hr Sc hSc h₁ i.1.1 i.2.2.1)
+      (surjective_val_app_of_shortExact_succ B E h S hS r hr Sc hSc h₁ i.val.1 i.property.2.1)
   have hT : ∀ i (Sc : ShortComplex _), Sc.ShortExact → Q Sc.X₁ → Epi ((T i).map Sc.g) := by
     intro i Sc hSc h₁
-    have : Epi ((fo ⋙ ev (op i.1.2.1)).map Sc.g) := (ModuleCat.epi_iff_surjective _).2
-      (surjective_val_app_of_shortExact_succ B E h S hS r hr Sc hSc h₁ i.1.2.1 i.2.2.2)
-    exact Functor.map_epi (ex i) ((fo ⋙ ev (op i.1.2.1)).map Sc.g)
+    have : Epi ((fo ⋙ ev (op i.val.2.1)).map Sc.g) := (ModuleCat.epi_iff_surjective _).2
+      (surjective_val_app_of_shortExact_succ B E h S hS r hr Sc hSc h₁ i.val.2.1 i.property.2.2)
+    exact Functor.map_epi (ex i) ((fo ⋙ ev (op i.val.2.1)).map Sc.g)
   have hmain := ObjectProperty.isWeakSerreClass_isoLocus_of_epi Q T R c hT hR
   convert hmain using 1
   funext F
   apply propext
   refine and_congr Iff.rfl ⟨fun hF i => ?_, fun hF x y φ hφ hx hy => ?_⟩
-  · exact (ConcreteCategory.isIso_iff_bijective _).2 (hF i.1.2.2 i.2.1 i.2.2.1 i.2.2.2)
+  · exact (ConcreteCategory.isIso_iff_bijective _).2 (hF i.val.2.2 i.property.1 i.property.2.1
+      i.property.2.2)
   · exact (ConcreteCategory.isIso_iff_bijective _).1 (hF ⟨⟨x, y, φ⟩, hφ, hx, hy⟩)
 
 end Succ

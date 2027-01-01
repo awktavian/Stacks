@@ -107,7 +107,8 @@ worked around here rather than suppressed — raising the limit is not available
 In particular the cost is in the proof and not in elaborating the *statement*: the statement of
 `exists_restrict_appTwistShift_eq_smul` costs no measurable time, as the conclusion of a
 declaration and not merely as a hypothesis — a file holding it with the proof replaced by a
-single cheap tactic checks as fast as an empty one. Neither of the following is a difficulty. `PresheafOfModules.map` has its target
+single cheap tactic checks as fast as an empty one. Neither of the following is a difficulty.
+`PresheafOfModules.map` has its target
 wrapped in `ModuleCat.restrictScalars`, so `map_eq_smul_of_pointwise` does compare an element of
 that wrapper with a plain section, and a single `Subtype.ext` discharges it; `M.val.presheaf.map`
 is not needed anywhere. The subtype constructor `⟨y.1, hVU y.2⟩` under an existentially bound
@@ -130,7 +131,7 @@ open AlgebraicGeometry
 open AlgebraicGeometry.ProjectiveSpectrum.Proj (twistingSheaf twistGrading associatedModuleSheaf
   ModuleFiber structureSheaf)
 open Stacks.GradedModule
-open Stacks.SheafOfModules.TensorStalkRingedSpace (sheafifyUnit)
+open Stacks.SheafOfModules.TensorStalkRingedSpace (JX)
 open Stacks.AlgebraicGeometry.ProjSheafFunctoriality (associatedModuleSheafMap)
 open Stacks.AlgebraicGeometry.ProjStalkGlobalSections (associatedModuleSheafMap_app_apply)
 open scoped TensorProduct
@@ -173,8 +174,9 @@ theorem tensorObjTmul_smul_right (U : (Opens X.carrier)ᵒᵖ) (r : X.presheaf.o
 theorem tensorObjTmul_zero_left (U : (Opens X.carrier)ᵒᵖ) (b : B.val.obj U) :
     tensorObjTmul X A B U (0 : A.val.obj U) b = 0 :=
   (congrArg (tensorObjSection X A B U) (TensorProduct.zero_tmul _ b)).trans
-    (map_zero ((sheafifyUnit X
-      ((PresheafOfModules.tensorObj (O := (X).presheaf) (A.val) (B.val)))).app U).hom)
+    (map_zero (((Stacks.SheafOfModules.Tensor.sheafificationAdjunction
+      (⟨X.presheaf, X.IsSheaf⟩ : Sheaf (JX X) CommRingCat.{u})).unit.app
+        (PresheafOfModules.tensorObj (O := X.presheaf) A.val B.val)).app U).hom)
 
 /-- **A pure tensor whose left factor is the image of `1` and whose right factor carries a
 scalar killed by the same map is zero.** This is the shape in which the two halves of the
@@ -221,8 +223,6 @@ end Stacks.SheafOfModules.OnSpace
 namespace Stacks.Blowup
 
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local instance_reducible] ProjectiveSpectrum.top
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 variable {A : Type u} [CommRing A] (I : Ideal A)
 
@@ -251,18 +251,18 @@ def shiftFractionSection (t : ℤ) {b : A} (hb : b ∈ I) {d : ℕ} (hd : -t ≤
     (m : reesTruncation I t) (hm : m ∈ reesTruncationGrading I t (d : ℤ))
     (σ : reesAlgebra I) (hσ : σ ∈ reesGrading I d)
     (V : Opens (ProjectiveSpectrum.top (reesGrading I)))
-    (hV : ∀ y : V, (σ : reesAlgebra I) ∈ y.1.asHomogeneousIdeal.toIdeal.primeCompl)
+    (hV : ∀ y : V, (σ : reesAlgebra I) ∈ y.val.asHomogeneousIdeal.toIdeal.primeCompl)
     (hVb : ∀ y : V,
-      (reesDegOne I hb : reesAlgebra I) ∈ y.1.asHomogeneousIdeal.toIdeal.primeCompl) :
+      (reesDegOne I hb : reesAlgebra I) ∈ y.val.asHomogeneousIdeal.toIdeal.primeCompl) :
     (twistingSheaf (reesGrading I) t).val.obj (op V) :=
   ⟨fun y => LocalizedModule.mk ((m : reesAlgebra I))
       ⟨(reesDegOne I hb : reesAlgebra I) * (σ : reesAlgebra I),
-        y.1.asHomogeneousIdeal.toIdeal.primeCompl.mul_mem (hVb y) (hV y)⟩,
-    fun y => ⟨V, y.2, 𝟙 _, 1 + d, (m : reesAlgebra I),
+        y.val.asHomogeneousIdeal.toIdeal.primeCompl.mul_mem (hVb y) (hV y)⟩,
+    fun y => ⟨V, y.property, 𝟙 _, 1 + d, (m : reesAlgebra I),
       (reesDegOne I hb : reesAlgebra I) * (σ : reesAlgebra I),
       mem_twistGrading_succ_of_mem_reesTruncationGrading I t hd m hm,
       SetLike.mul_mem_graded (reesDegOne_mem_reesGrading I hb) hσ,
-      fun z => z.1.asHomogeneousIdeal.toIdeal.primeCompl.mul_mem (hVb z) (hV z),
+      fun z => z.val.asHomogeneousIdeal.toIdeal.primeCompl.mul_mem (hVb z) (hV z),
       fun _ => rfl⟩⟩
 
 /-- `appTwistShift` at a point, for a section of the truncation sheaf representing it: the
@@ -275,9 +275,9 @@ theorem appTwistShift_val_of_eq (t : ℤ)
       (associatedModuleSheafMap (reesGrading I) (reesTruncationGrading I t)
         (twistGrading (S := reesAlgebra I) (reesGrading I) t) (reesShift I t)
         (reesShift_mem_twistGrading I t)).val.app (op U) s') (y : U) :
-    (appTwistShift I t (op U) s).1 y =
-      LocalizedModule.map y.1.asHomogeneousIdeal.toIdeal.primeCompl (reesShift I t) (s'.1 y) :=
-  (congrArg (fun z : (twistingSheaf (reesGrading I) t).val.obj (op U) => z.1 y) hs').trans
+    (appTwistShift I t (op U) s).val y =
+      LocalizedModule.map y.val.asHomogeneousIdeal.toIdeal.primeCompl (reesShift I t) (s'.val y) :=
+  (congrArg (fun z : (twistingSheaf (reesGrading I) t).val.obj (op U) => z.val y) hs').trans
     (associatedModuleSheafMap_app_apply (reesGrading I) (reesTruncationGrading I t)
       (twistGrading (S := reesAlgebra I) (reesGrading I) t) (reesShift I t)
       (reesShift_mem_twistGrading I t) U s' y)
@@ -297,9 +297,9 @@ theorem exists_forall_appTwistShift_val (t : ℤ)
     (U : Opens (ProjectiveSpectrum.top (reesGrading I)))
     (s : (twistingSheaf (reesGrading I) (t + 1)).val.obj (op U)) :
     ∃ s' : (associatedModuleSheaf (reesGrading I) (reesTruncationGrading I t)).val.obj (op U),
-      ∀ y : U, (appTwistShift I t (op U) s).1 y =
-        LocalizedModule.map y.1.asHomogeneousIdeal.toIdeal.primeCompl (reesShift I t)
-          (s'.1 y) :=
+      ∀ y : U, (appTwistShift I t (op U) s).val y =
+        LocalizedModule.map y.val.asHomogeneousIdeal.toIdeal.primeCompl (reesShift I t)
+          (s'.val y) :=
   ⟨(reesTruncationComparison I t).inv.val.app (op U) s,
     fun y => appTwistShift_val_of_eq I t U s _
       ((appTwistShift_eq I t (op U) s).trans (app_twistShiftMap I t (op U) s)) y⟩
@@ -313,7 +313,7 @@ theorem map_reesShift_eq_zero (t : ℤ) (y : ProjectiveSpectrum.top (reesGrading
     LocalizedModule.map y.asHomogeneousIdeal.toIdeal.primeCompl (reesShift I t)
         (LocalizedModule.mk m σ) =
       r • (0 : ModuleFiber (M := reesAlgebra I) (reesGrading I) y) := by
-  rw [hm0, LocalizedModule.zero_mk, map_zero, smul_zero]
+  rw [hm0, LocalizedModule.zero_mk, LinearMap.map_zero, smul_zero]
 
 /-- **The fraction identity with the scalar read as a degree-zero fraction of the structure
 sheaf.** This is `Stacks.Blowup.map_reesShift_mk` with `b` replaced by any element of the
@@ -333,7 +333,7 @@ theorem map_reesShift_eq_val_smul (t : ℤ) {b : A} (hb : b ∈ I)
       HomogeneousLocalization.val r •
         LocalizedModule.mk ((m : reesAlgebra I))
           ⟨(reesDegOne I hb : reesAlgebra I) * (σ : reesAlgebra I),
-            y.asHomogeneousIdeal.toIdeal.primeCompl.mul_mem hby σ.2⟩ := by
+            y.asHomogeneousIdeal.toIdeal.primeCompl.mul_mem hby σ.property⟩ := by
   rw [hr, algebraMap_smul]
   exact map_reesShift_mk I t y hb hby m σ
 
@@ -343,7 +343,7 @@ the scalar action is pointwise. -/
 theorem eq_smul_of_pointwise (t : ℤ) (V : Opens (ProjectiveSpectrum.top (reesGrading I)))
     (ρ : (structureSheaf (reesGrading I)).obj.obj (op V))
     (z c : (twistingSheaf (reesGrading I) t).val.obj (op V))
-    (h : ∀ y : V, z.1 y = HomogeneousLocalization.val (ρ.1 y) • c.1 y) :
+    (h : ∀ y : V, z.val y = HomogeneousLocalization.val (ρ.val y) • c.val y) :
     z = ρ • c :=
   Subtype.ext (funext h)
 
@@ -362,8 +362,8 @@ theorem map_eq_smul_of_pointwise (t : ℤ)
     (z : (twistingSheaf (reesGrading I) t).val.obj (op U))
     (ρ : (structureSheaf (reesGrading I)).obj.obj (op U))
     (c : (twistingSheaf (reesGrading I) t).val.obj (op V))
-    (h : ∀ y : V, z.1 ⟨y.1, hVU y.2⟩ =
-      HomogeneousLocalization.val (ρ.1 ⟨y.1, hVU y.2⟩) • c.1 y) :
+    (h : ∀ y : V, z.val ⟨y.val, hVU y.property⟩ =
+      HomogeneousLocalization.val (ρ.val ⟨y.val, hVU y.property⟩) • c.val y) :
     ((twistingSheaf (reesGrading I) t).val.map (homOfLE hVU).op).hom z =
       ((structureSheaf (reesGrading I)).obj.map (homOfLE hVU).op ρ) • c :=
   Subtype.ext (funext h)
@@ -401,8 +401,8 @@ theorem exists_restrict_appTwistShift_eq_smul (t : ℤ)
     {b : A} (hb : b ∈ I)
     (hbx : (reesDegOne I hb : reesAlgebra I) ∈ x.asHomogeneousIdeal.toIdeal.primeCompl)
     (ρ : (structureSheaf (reesGrading I)).obj.obj (op U))
-    (hρ : ∀ y : U, HomogeneousLocalization.val (ρ.1 y) =
-      algebraMap (reesAlgebra I) (Localization y.1.asHomogeneousIdeal.toIdeal.primeCompl)
+    (hρ : ∀ y : U, HomogeneousLocalization.val (ρ.val y) =
+      algebraMap (reesAlgebra I) (Localization y.val.asHomogeneousIdeal.toIdeal.primeCompl)
         ((reesConst I b : reesAlgebra I))) :
     ∃ (V : Opens (ProjectiveSpectrum.top (reesGrading I))) (hVU : V ≤ U), x ∈ V ∧
       ∃ c : (twistingSheaf (reesGrading I) t).val.obj (op V),
@@ -410,34 +410,34 @@ theorem exists_restrict_appTwistShift_eq_smul (t : ℤ)
             (appTwistShift I t (op U) s) =
           ((structureSheaf (reesGrading I)).obj.map (homOfLE hVU).op ρ) • c := by
   refine (exists_forall_appTwistShift_val I t U s).elim fun s' hs' => ?_
-  refine (s'.2 ⟨x, hx⟩).elim fun V h => h.elim fun hxV h => h.elim fun iV h =>
+  refine (s'.property ⟨x, hx⟩).elim fun V h => h.elim fun hxV h => h.elim fun iV h =>
     h.elim fun d h => h.elim fun m h => h.elim fun σ h => h.2.2.elim fun hnz hfrac => ?_
   refine ⟨V ⊓ ProjectiveSpectrum.basicOpen (reesGrading I) (reesDegOne I hb),
     fun y hy => leOfHom iV hy.1,
     ⟨hxV, (ProjectiveSpectrum.mem_basicOpen (reesGrading I) _ x).mpr hbx⟩, ?_⟩
   have hWσ : ∀ y : (V ⊓ ProjectiveSpectrum.basicOpen (reesGrading I) (reesDegOne I hb) :
       Opens (ProjectiveSpectrum.top (reesGrading I))),
-      (σ : reesAlgebra I) ∈ y.1.asHomogeneousIdeal.toIdeal.primeCompl :=
-    fun y => hnz ⟨y.1, y.2.1⟩
+      (σ : reesAlgebra I) ∈ y.val.asHomogeneousIdeal.toIdeal.primeCompl :=
+    fun y => hnz ⟨y.val, y.property.1⟩
   have hWb : ∀ y : (V ⊓ ProjectiveSpectrum.basicOpen (reesGrading I) (reesDegOne I hb) :
       Opens (ProjectiveSpectrum.top (reesGrading I))),
-      (reesDegOne I hb : reesAlgebra I) ∈ y.1.asHomogeneousIdeal.toIdeal.primeCompl :=
-    fun y => (ProjectiveSpectrum.mem_basicOpen (reesGrading I) _ y.1).mp y.2.2
-  have hkey : ∀ y : V, (appTwistShift I t (op U) s).1 ⟨y.1, leOfHom iV y.2⟩ =
-      LocalizedModule.map y.1.asHomogeneousIdeal.toIdeal.primeCompl (reesShift I t)
+      (reesDegOne I hb : reesAlgebra I) ∈ y.val.asHomogeneousIdeal.toIdeal.primeCompl :=
+    fun y => (ProjectiveSpectrum.mem_basicOpen (reesGrading I) _ y.val).mp y.property.2
+  have hkey : ∀ y : V, (appTwistShift I t (op U) s).val ⟨y.val, leOfHom iV y.property⟩ =
+      LocalizedModule.map y.val.asHomogeneousIdeal.toIdeal.primeCompl (reesShift I t)
         (LocalizedModule.mk m ⟨σ, hnz y⟩) :=
     fun y => (hs' _).trans (congrArg _ (hfrac y))
   refine (le_or_gt (-t) (d : ℤ)).elim (fun hd => ?_) (fun hd => ?_)
   · refine ⟨shiftFractionSection I t hb hd m h.1 σ h.2.1 _ hWσ hWb,
       map_eq_smul_of_pointwise I t _ _ ρ _ fun y => ?_⟩
-    exact (hkey ⟨y.1, y.2.1⟩).trans (map_reesShift_eq_val_smul I t hb y.1 (hWb y) m
-      ⟨σ, hWσ y⟩ (ρ.1 ⟨y.1, leOfHom iV y.2.1⟩) (hρ _))
+    exact (hkey ⟨y.val, y.property.1⟩).trans (map_reesShift_eq_val_smul I t hb y.val (hWb y) m
+      ⟨σ, hWσ y⟩ (ρ.val ⟨y.val, leOfHom iV y.property.1⟩) (hρ _))
   · refine ⟨0, map_eq_smul_of_pointwise I t _ _ ρ _ fun y => ?_⟩
     have hm0 : m = 0 := AddSubgroup.mem_bot.mp
       (truncationAboveGrading_eq_bot (reesGrading I)
         (twistGrading (S := reesAlgebra I) (reesGrading I) (t + 1)) (-t) hd ▸ h.1)
-    exact (hkey ⟨y.1, y.2.1⟩).trans (map_reesShift_eq_zero I t y.1 hm0 ⟨σ, hWσ y⟩
-      (HomogeneousLocalization.val (ρ.1 ⟨y.1, leOfHom iV y.2.1⟩)))
+    exact (hkey ⟨y.val, y.property.1⟩).trans (map_reesShift_eq_zero I t y.val hm0 ⟨σ, hWσ y⟩
+      (HomogeneousLocalization.val (ρ.val ⟨y.val, leOfHom iV y.property.1⟩)))
 
 end Stacks.Blowup
 

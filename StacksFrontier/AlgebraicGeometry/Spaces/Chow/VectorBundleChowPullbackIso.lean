@@ -46,6 +46,8 @@ Chow groups of Stacks 0EQ6 at the canonical embeddings of Stacks 0ENK
 * [Stacks Project, Tag 0ERG](https://stacks.math.columbia.edu/tag/0ERG)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.isIso_infinityLocusIso
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -64,7 +66,7 @@ variable (D : BaseSpaceDimensionSituation.{u}) (W : AlgebraicSpaces D.site D.bas
     (F : SheafOfModules.{u} (structureRingSheaf D.site D.base D.base_mem W))
     [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree F] (r : ℕ)
     [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank F r]
-    (sW : W.1 ⟶ D.space) (hW : D.IsGood sW)
+    (sW : W.obj ⟶ D.space) (hW : D.IsGood sW)
 
 /-- **The surjectivity half of Stacks 0ERW on Chow groups.** For a finite locally free module `ℰ`
 of rank `r` on a good `W/B`, the flat pullback `p^* : CH_k(W) → CH_{k+r}(E)` along the vector
@@ -92,10 +94,10 @@ end Surjective
 section Injective
 
 variable (D : BaseSpaceDimensionSituation.{u})
-    {X : AlgebraicSpaces D.site D.base D.base_mem} (sX : X.1 ⟶ D.space)
-    (hX : D.IsGood sX) (E : Modules.{u, u} D.site D.base D.base_mem X.1 X.2) (m : ℕ)
+    {X : AlgebraicSpaces D.site D.base D.base_mem} (sX : X.obj ⟶ D.space)
+    (hX : D.IsGood sX) (E : Modules.{u, u} D.site D.base D.base_mem X.obj X.property) (m : ℕ)
     (hr : RingedSite.IsFiniteLocallyFreeOfRank
-      (smallEtaleRingedSite D.site D.base D.base_mem X.1 X.2) E (m + 1))
+      (smallEtaleRingedSite D.site D.base D.base_mem X.obj X.property) E (m + 1))
     [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree
       (show SheafOfModules.{u} (structureRingSheaf D.site D.base D.base_mem X) from E)]
 
@@ -104,7 +106,7 @@ the complement of the zero scheme `Z(s)`, read as the vanishing locus of `s`. -/
 theorem range_vanishingLocus_ι_eq_compl_range_projectiveCompletionVectorBundleImmersion :
     Set.range (pointsMap D.site D.base D.base_mem _
         (vanishingLocus D _ (isGood_projectiveCompletionProj_comp D sX hX E m hr)
-          (projectiveCompletionTwist E hr).obj (projectiveCompletionSection E hr)).1.ι) =
+          (projectiveCompletionTwist E hr).obj (projectiveCompletionSection E hr)).val.ι) =
       (Set.range (pointsMap D.site D.base D.base_mem _
         (projectiveCompletionVectorBundleImmersion E hr).hom))ᶜ := by
   rw [range_pointsMap_projectiveCompletionVectorBundleImmersion_eq_compl_zeroScheme, compl_compl]
@@ -119,24 +121,25 @@ theorem injective_flatPullbackChowMapCanonical_vectorBundleProjection_of_bundleF
     (htw : (modulePullback D.site D.base D.base_mem
         (projectiveCompletionInfinityImmersion E hr)).obj (projectiveCompletionTwist E hr).obj ≅
       (@projectiveBundleTwist D.site D.base D.base_mem X E
-        (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr)
+        (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr)
         hr.isFiniteLocallyFreeOnSite).obj)
     (hQ : BundleFormulaSurjective D sX hX _
       (isGood_projectiveBundleProj_comp_of_rank D sX hX E m hr)
       (@projectiveBundleProj D.site D.base D.base_mem X E
-        (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr)
+        (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr)
         hr.isFiniteLocallyFreeOnSite).hom rfl m
       (@isFlat_projectiveBundleProj D.site D.base D.base_mem X E
-        (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr) m hr
+        (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr) m hr
         hr.isFiniteLocallyFreeOnSite)
       (@hasRelativeDimension_projectiveBundleProj D.site D.base D.base_mem X E
-        (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr) m hr
+        (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr) m hr
         hr.isFiniteLocallyFreeOnSite)
       (@projectiveBundleTwist D.site D.base D.base_mem X E
-        (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr)
+        (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr)
         hr.isFiniteLocallyFreeOnSite).obj
       (@isInvertibleModule_projectiveBundleTwist D.site D.base D.base_mem X E
-        (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr) hr.isFiniteLocallyFreeOnSite))
+        (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr)
+            hr.isFiniteLocallyFreeOnSite))
     (hP : ∀ (N : ℤ) (d : Fin (m + 2) → ℤ) (hd : ∀ i, d i + ((m + 1 : ℕ) : ℤ) = N + (i : ℕ)),
       Function.Injective (bundleFormulaMap D sX hX _
         (isGood_projectiveCompletionProj_comp D sX hX E m hr) (projectiveCompletionProj E hr).hom
@@ -152,10 +155,6 @@ theorem injective_flatPullbackChowMapCanonical_vectorBundleProjection_of_bundleF
       (@hasRelativeDimension_vectorBundleProjection D.site D.base D.base_mem X E _ (m + 1)
         (isFiniteLocallyFreeOfRank_sheafOfModules E hr)) k
       (k + ((m + 1 : ℕ) : ℤ)) rfl) := by
-  have hPg := isGood_projectiveCompletionProj_comp D sX hX E m hr
-  have hQg := isGood_projectiveBundleProj_comp_of_rank D sX hX E m hr
-  have hZg := isGood_vanishingLocus D _ hPg (projectiveCompletionTwist E hr).obj
-    (projectiveCompletionSection E hr)
   have hE := isRelativeEffectiveCartierDivisor_projectiveCompletionZeroScheme D sX hX E m hr
   have hjq : (projectiveCompletionVectorBundleImmersion E hr).hom ≫
       (projectiveCompletionProj E hr).hom =
@@ -166,25 +165,29 @@ theorem injective_flatPullbackChowMapCanonical_vectorBundleProjection_of_bundleF
       ((projectiveCompletionProj E hr).hom ≫ sX) =
         (vectorBundleProjection D.site D.base D.base_mem X E).hom ≫ sX := by
     rw [← Category.assoc, hjq]
-  have hD := BundleFormulaSurjective.of_iso D sX hX _ hQg _ hZg _ rfl _ rfl m _ _
-    (@isProper_projectiveBundleProj D.site D.base D.base_mem X E
-      (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr) hr.isFiniteLocallyFreeOnSite)
-    hE.2 (hasRelativeDimension_ι_comp D _ hPg sX hX _ rfl m
-      (hasRelativeDimension_projectiveCompletionProj E hr) _ hE)
-    (isProper_vanishingLocus_ι_comp D sX hX _ hPg _ (isProper_projectiveCompletionProj E hr)
-      (projectiveCompletionTwist E hr).obj (projectiveCompletionSection E hr))
+  -- The goodness proofs are written out rather than bound by `have`: `infinityLocusIso` and
+  -- `infinityLocusTwistIso` spell `Z(s)` and the twists restricted to it at these proofs, and with
+  -- `have`-bound proofs the elaborator compared the two spellings by unfolding the twists.
+  have hD := BundleFormulaSurjective.of_iso D sX hX _
+    (isGood_projectiveBundleProj_comp_of_rank D sX hX E m hr) _
+    (isGood_vanishingLocus D _ (isGood_projectiveCompletionProj_comp D sX hX E m hr)
+      (projectiveCompletionTwist E hr).obj (projectiveCompletionSection E hr)) _ rfl _ rfl m _ _
+    hE.2 (hasRelativeDimension_ι_comp D _ (isGood_projectiveCompletionProj_comp D sX hX E m hr)
+      sX hX _ rfl m (hasRelativeDimension_projectiveCompletionProj E hr) _ hE)
     _ _ _
-    (modulePullbackInvertible (closedSubspaceHom D.site D.base D.base_mem hPg.1
-      (vanishingLocus D _ hPg (projectiveCompletionTwist E hr).obj
-        (projectiveCompletionSection E hr)).1
-      (vanishingLocus D _ hPg (projectiveCompletionTwist E hr).obj
-        (projectiveCompletionSection E hr)).2) _
+    (modulePullbackInvertible (closedSubspaceHom D.site D.base D.base_mem
+      (isGood_projectiveCompletionProj_comp D sX hX E m hr).1
+      (vanishingLocus D _ (isGood_projectiveCompletionProj_comp D sX hX E m hr)
+        (projectiveCompletionTwist E hr).obj (projectiveCompletionSection E hr)).val
+      (vanishingLocus D _ (isGood_projectiveCompletionProj_comp D sX hX E m hr)
+        (projectiveCompletionTwist E hr).obj (projectiveCompletionSection E hr)).property) _
       (isInvertibleModule_projectiveCompletionTwist E hr))
     (inv (infinityLocusIso D sX hX E m hr))
     (by rw [← Category.assoc, ← zeroScheme_ι_comp_projectiveCompletionProj]; rfl)
     (zeroScheme_ι_comp_projectiveCompletionProj D sX hX E m hr).symm
     (infinityLocusTwistIso D sX hX E m hr htw) hQ
-  exact injective_flatPullbackChowMapCanonical_of_vanishingLocus D sX hX _ hPg
+  exact injective_flatPullbackChowMapCanonical_of_vanishingLocus D sX hX _
+    (isGood_projectiveCompletionProj_comp D sX hX E m hr)
     (projectiveCompletionProj E hr).hom rfl m (isFlat_projectiveCompletionProj E hr)
     (hasRelativeDimension_projectiveCompletionProj E hr) (projectiveCompletionTwist E hr).obj
     (isInvertibleModule_projectiveCompletionTwist E hr) (projectiveCompletionSection E hr) hE _
@@ -212,9 +215,9 @@ theorem coe_flatPullbackMap_inv_flatPullbackMap (m n : ℤ) (hmn : m + ((0 : ℕ
     (hψ : IsFlat D.site D.base D.base_mem (inv π) ∧
       HasRelativeDimension 0 D.site D.base D.base_mem (inv π)) (α : CycleGroup D sX m) :
     (flatPullbackMap D sX hX sP hP (inv π) hψB 0 hψ.1 hψ.2 n m hnm
-      (flatPullbackMap D sP hP sX hX π hπB 0 hflat hrel m n hmn α)).1 = α.1 := by
-  have hid := isFlat_and_hasRelativeDimension_zero_of_isIso D sX hX sX hX (𝟙 X)
-  have h1 := congrArg (fun ψ => (ψ α).1)
+      (flatPullbackMap D sP hP sX hX π hπB 0 hflat hrel m n hmn α)).val = α.val := by
+  have hid := isFlat_and_hasRelativeDimension_zero_of_isIso D sX hX (𝟙 X)
+  have h1 := congrArg (fun ψ => (ψ α).val)
     (flatPullbackMap_comp D sX hX sP hP sX hX (inv π) π hψB hπB 0 0 hψ.1 hψ.2 hflat hrel m m
       (by simp))
   refine (Eq.trans ?_ h1.symm).trans ((flatPullbackMap_coe_congr D sX hX sX hX
@@ -233,7 +236,7 @@ theorem injective_flatPullbackChowMapCanonical_of_isIso (m n : ℤ)
   intro a ha
   obtain ⟨α, rfl⟩ := QuotientAddGroup.mk_surjective a
   have hψB : inv π ≫ sP = sX := by rw [← hπB, IsIso.inv_hom_id_assoc]
-  have hψ := isFlat_and_hasRelativeDimension_zero_of_isIso D sP hP sX hX (inv π)
+  have hψ := isFlat_and_hasRelativeDimension_zero_of_isIso D sP hP (inv π)
   have h := isRationallyEquivalentToZeroCanonical_flatPullbackMap.{u + 1} D sX hX sP hP (inv π)
     hψB 0 hψ.1 hψ.2 n m (by omega)
     ((chowClassCanonical_eq_zero_iff.{u + 1} D sP hP n _).1 ha)
@@ -255,7 +258,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (W : Algebra
 omit [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank F 0] in
 /-- On an affine chart `V` on which `ℰ` is free of rank `0`, the projection `E ×_W V ⟶ V` of the
 vector bundle is an isomorphism: it is `𝐀^0_V ⟶ V`. -/
-theorem isIso_vectorBundleChartHom_of_rank_zero (V : SmallEtale B S hS W.1)
+theorem isIso_vectorBundleChartHom_of_rank_zero (V : SmallEtale B S hS W.obj)
     [IsAffine (chartScheme V)] {ι : Type u}
     (e : F.over V ≅ SheafOfModules.free (R := (structureRingSheaf B S hS W).over V) ι)
     (ε : ι ≃ Fin 0) : IsIso (vectorBundleChartHom B S hS W F V) := by
@@ -272,7 +275,7 @@ since it is one over a covering family of affine charts trivializing `ℰ`
 theorem isIso_vectorBundleProjection_of_rank_zero :
     IsIso (vectorBundleProjection B S hS W F).hom := by
   classical
-  let P := presentationOfIsAlgebraicSpace B S hS W.1 W.2
+  let P := presentationOfIsAlgebraicSpace B S hS W.obj W.property
   let a : (BigFppfOver.toScheme B S hS).obj P.U ≃ points B S hS (yoneda.obj P.U) :=
     (Equiv.ofBijective _ ⟨injective_pointsToScheme B S hS P.U,
       surjective_pointsToScheme B S hS P.U⟩).symm
@@ -282,17 +285,17 @@ theorem isIso_vectorBundleProjection_of_rank_zero :
   have hiso : ∀ x, IsIso (vectorBundleChartHom B S hS W F (V x)) := fun x =>
     have : IsAffine (chartScheme (V x)) := hV x
     isIso_vectorBundleChartHom_of_rank_zero B S hS W F (V x) (e x) (ε x)
-  have hcov : ∀ p : points B S hS W.1, ∃ k,
+  have hcov : ∀ p : points B S hS W.obj, ∃ k,
       p ∈ Set.range (pointsMap B S hS _ (V k).obj.hom) := fun p => by
     obtain ⟨a', rfl⟩ := Presentation.pointsMap_surjective P p
     refine ⟨pointsToScheme B S hS P.U a',
-      (pointsEquivScheme B S hS ((SmallEtale.toOver B S hS W.1).obj (V _))).symm (z _), ?_⟩
-    refine ((chartSchemeToPoints_eq_pointsMap_pointsEquivScheme_symm B S hS W.1 (V _)
+      (pointsEquivScheme B S hS ((SmallEtale.toOver B S hS W.obj).obj (V _))).symm (z _), ?_⟩
+    refine ((chartSchemeToPoints_eq_pointsMap_pointsEquivScheme_symm B S hS W.obj (V _)
       (z _)).symm.trans (hz _)).trans ?_
     exact congrArg _ ((Equiv.ofBijective _ _).symm_apply_apply a')
   refine Presheaf.isIso_of_isPullback_family (BigFppfOver.topology B S hS)
-    (vectorBundle B S hS W F).obj.left.2.isSheaf W.2.isSheaf
-    (vectorBundleProjection B S hS W F).hom (𝟙 W.1) (vectorBundleProjection B S hS W F).hom
+    (vectorBundle B S hS W F).obj.left.property.isSheaf W.property.isSheaf
+    (vectorBundleProjection B S hS W F).hom (𝟙 W.obj) (vectorBundleProjection B S hS W F).hom
     (Category.comp_id _) (fun x => (V x).obj.hom)
     (familyImageSieve_chartHom_mem_topology V hcov)
     (fun x => vectorBundleChartToTotal B S hS W F (V x))
@@ -312,7 +315,7 @@ theorem injective_flatPullbackChowMapCanonical_vectorBundleProjection_of_rank_ze
     (F : SheafOfModules.{u} (structureRingSheaf D.site D.base D.base_mem W))
     [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree F]
     [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank F 0]
-    (sW : W.1 ⟶ D.space) (hW : D.IsGood sW) (k : ℤ) :
+    (sW : W.obj ⟶ D.space) (hW : D.IsGood sW) (k : ℤ) :
     Function.Injective (flatPullbackChowMapCanonical.{u + 1} D
       ((vectorBundleProjection D.site D.base D.base_mem W F).hom ≫ sW)
       (isGood_vectorBundle D W F sW hW) sW hW
@@ -347,62 +350,62 @@ in rank `0` and
 `injective_flatPullbackChowMapCanonical_vectorBundleProjection_of_bundleFormula`
 in rank `m + 1`. -/
 theorem bijective_flatPullbackChowMapCanonical_vectorBundleProjection_of_bundleFormula
-    (hQ : ∀ (X : AlgebraicSpaces D.site D.base D.base_mem) (sX : X.1 ⟶ D.space) (hX : D.IsGood sX)
-      (E : Modules.{u, u} D.site D.base D.base_mem X.1 X.2) (n : ℕ)
+    (hQ : ∀ (X : AlgebraicSpaces D.site D.base D.base_mem) (sX : X.obj ⟶ D.space) (hX : D.IsGood sX)
+      (E : Modules.{u, u} D.site D.base D.base_mem X.obj X.property) (n : ℕ)
       (hr : RingedSite.IsFiniteLocallyFreeOfRank
-        (smallEtaleRingedSite D.site D.base D.base_mem X.1 X.2) E (n + 1)),
+        (smallEtaleRingedSite D.site D.base D.base_mem X.obj X.property) E (n + 1)),
       BundleFormulaSurjective D sX hX _ (isGood_projectiveBundleProj_comp_of_rank D sX hX E n hr)
         (@projectiveBundleProj D.site D.base D.base_mem X E
-          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr)
+          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr)
           hr.isFiniteLocallyFreeOnSite).hom rfl n
         (@isFlat_projectiveBundleProj D.site D.base D.base_mem X E
-          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr) n hr
+          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr) n hr
           hr.isFiniteLocallyFreeOnSite)
         (@hasRelativeDimension_projectiveBundleProj D.site D.base D.base_mem X E
-          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr) n hr
+          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr) n hr
           hr.isFiniteLocallyFreeOnSite)
         (@projectiveBundleTwist D.site D.base D.base_mem X E
-          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr)
+          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr)
           hr.isFiniteLocallyFreeOnSite).obj
         (@isInvertibleModule_projectiveBundleTwist D.site D.base D.base_mem X E
-          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr)
+          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr)
           hr.isFiniteLocallyFreeOnSite))
-    (hP : ∀ (X : AlgebraicSpaces D.site D.base D.base_mem) (sX : X.1 ⟶ D.space) (hX : D.IsGood sX)
-      (E : Modules.{u, u} D.site D.base D.base_mem X.1 X.2) (n : ℕ)
+    (hP : ∀ (X : AlgebraicSpaces D.site D.base D.base_mem) (sX : X.obj ⟶ D.space) (hX : D.IsGood sX)
+      (E : Modules.{u, u} D.site D.base D.base_mem X.obj X.property) (n : ℕ)
       (hr : RingedSite.IsFiniteLocallyFreeOfRank
-        (smallEtaleRingedSite D.site D.base D.base_mem X.1 X.2) E (n + 1))
+        (smallEtaleRingedSite D.site D.base D.base_mem X.obj X.property) E (n + 1))
       (N : ℤ) (d : Fin (n + 1) → ℤ) (hd : ∀ i, d i + (n : ℤ) = N + (i : ℕ)),
       Function.Injective (bundleFormulaMap D sX hX _
         (isGood_projectiveBundleProj_comp_of_rank D sX hX E n hr)
         (@projectiveBundleProj D.site D.base D.base_mem X E
-          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr)
+          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr)
           hr.isFiniteLocallyFreeOnSite).hom rfl n
         (@isFlat_projectiveBundleProj D.site D.base D.base_mem X E
-          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr) n hr
+          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr) n hr
           hr.isFiniteLocallyFreeOnSite)
         (@hasRelativeDimension_projectiveBundleProj D.site D.base D.base_mem X E
-          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr) n hr
+          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr) n hr
           hr.isFiniteLocallyFreeOnSite)
         (@projectiveBundleTwist D.site D.base D.base_mem X E
-          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr)
+          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr)
           hr.isFiniteLocallyFreeOnSite).obj
         (@isInvertibleModule_projectiveBundleTwist D.site D.base D.base_mem X E
-          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr)
+          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr)
           hr.isFiniteLocallyFreeOnSite) N d hd))
     (htw : ∀ (X : AlgebraicSpaces D.site D.base D.base_mem)
-      (E : Modules.{u, u} D.site D.base D.base_mem X.1 X.2) (n : ℕ)
+      (E : Modules.{u, u} D.site D.base D.base_mem X.obj X.property) (n : ℕ)
       (hr : RingedSite.IsFiniteLocallyFreeOfRank
-        (smallEtaleRingedSite D.site D.base D.base_mem X.1 X.2) E (n + 1)),
+        (smallEtaleRingedSite D.site D.base D.base_mem X.obj X.property) E (n + 1)),
       (modulePullback D.site D.base D.base_mem
           (projectiveCompletionInfinityImmersion E hr)).obj (projectiveCompletionTwist E hr).obj ≅
         (@projectiveBundleTwist D.site D.base D.base_mem X E
-          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr)
+          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr)
           hr.isFiniteLocallyFreeOnSite).obj)
     (W : AlgebraicSpaces D.site D.base D.base_mem)
     (F : SheafOfModules.{u} (structureRingSheaf D.site D.base D.base_mem W))
     [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree F] (r : ℕ)
     [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank F r]
-    (sW : W.1 ⟶ D.space) (hW : D.IsGood sW) (k : ℤ) :
+    (sW : W.obj ⟶ D.space) (hW : D.IsGood sW) (k : ℤ) :
     Function.Bijective (flatPullbackChowMapCanonical.{u + 1} D
       ((vectorBundleProjection D.site D.base D.base_mem W F).hom ≫ sW)
       (isGood_vectorBundle D W F sW hW) sW hW
@@ -416,12 +419,12 @@ theorem bijective_flatPullbackChowMapCanonical_vectorBundleProjection_of_bundleF
     exact injective_flatPullbackChowMapCanonical_vectorBundleProjection_of_rank_zero D W F sW hW k
   | succ m =>
     have hr : RingedSite.IsFiniteLocallyFreeOfRank
-        (smallEtaleRingedSite D.site D.base D.base_mem W.1 W.2) F (m + 1) :=
+        (smallEtaleRingedSite D.site D.base D.base_mem W.obj W.property) F (m + 1) :=
       isFiniteLocallyFreeOfRank_of_sheafOfModules F
     exact injective_flatPullbackChowMapCanonical_vectorBundleProjection_of_bundleFormula D sW hW F m
       hr (htw W F m hr) (hQ W sW hW F m hr)
-      (fun N d hd => hP W sW hW (addUnit W.2 F) (m + 1) (isFiniteLocallyFreeOfRank_addUnit hr) N d
-        hd) k
+      (fun N d hd => hP W sW hW (addUnit W.property F) (m + 1)
+        (isFiniteLocallyFreeOfRank_addUnit hr) N d hd) k
 
 end Assembly
 

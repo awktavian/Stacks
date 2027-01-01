@@ -114,7 +114,7 @@ public theorem le_annihilator_ker_iff (J : Ideal A) (φ : M →ₗ[A] N) :
       (Module.mem_annihilator.mp (h hr) ⟨x, LinearMap.mem_ker.mpr hx⟩)
   · intro h r hr
     rw [Module.mem_annihilator]
-    exact fun z => Subtype.ext (h r hr z.1 (LinearMap.mem_ker.mp z.2))
+    exact fun z => Subtype.ext (h r hr z.val (LinearMap.mem_ker.mp z.property))
 
 /-- An ideal annihilates the cokernel of a linear map exactly when each of its elements carries
 every element of the target into the image. -/
@@ -300,7 +300,7 @@ private theorem smul_top_ker_eq_bot {A M N : Type*} [CommRing A] [AddCommGroup M
     [AddCommGroup N] [Module A N] (J : Ideal A) (φ : M →ₗ[A] N)
     (h : ∀ r ∈ J, ∀ x : M, φ x = 0 → r • x = 0) :
     J • (⊤ : Submodule A ↥(LinearMap.ker φ)) = ⊥ :=
-  (ideal_smul_top_eq_bot_iff _).2 fun r hr z => Subtype.ext (h r hr z.1 z.2)
+  (ideal_smul_top_eq_bot_iff _).2 fun r hr z => Subtype.ext (h r hr z.val z.property)
 
 /-- **Annihilation on global sections, at a fixed exponent.** On an affine scheme, if `K ^ n`
 kills every global section of the source annihilated by `a` and carries every global section of

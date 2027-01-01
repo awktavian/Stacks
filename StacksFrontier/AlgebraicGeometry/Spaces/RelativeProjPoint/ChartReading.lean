@@ -71,15 +71,15 @@ morphism of charts `k : W' ⟶ W` with `a ≫ b = e ≫ k`, the comparison
 `φ^*(f^*M) ⟶ f'^*M` sends the unit section along `a` of the unit section along `b` of `s` to the
 unit section along `e` of the restriction of `s` to `W'`. -/
 theorem modulePullbackCompIso_transport_unitSection (φ : P' ⟶ P) (f : P ⟶ Y) (f' : P' ⟶ Y)
-    (h : φ ≫ f = f') (M : Modules.{u, u} B S hS Y.1 Y.2)
-    {U : SmallEtale B S hS P'.1} {V : SmallEtale B S hS P.1} {W W' : SmallEtale B S hS Y.1}
-    (a : (SmallEtale.toOver B S hS P'.1).obj U ⟶ (SmallEtale.toOver B S hS P.1).obj V)
-    (b : (SmallEtale.toOver B S hS P.1).obj V ⟶ (SmallEtale.toOver B S hS Y.1).obj W)
-    (ha : U.1.hom ≫ φ.hom = yoneda.map a ≫ V.1.hom)
-    (hb : V.1.hom ≫ f.hom = yoneda.map b ≫ W.1.hom)
-    (e : (SmallEtale.toOver B S hS P'.1).obj U ⟶ (SmallEtale.toOver B S hS Y.1).obj W')
-    (he : U.1.hom ≫ f'.hom = yoneda.map e ≫ W'.1.hom) (k : W' ⟶ W)
-    (hk : a ≫ b = e ≫ (SmallEtale.toOver B S hS Y.1).map k) (s : M.val.obj (op W)) :
+    (h : φ ≫ f = f') (M : Modules.{u, u} B S hS Y.obj Y.property)
+    {U : SmallEtale B S hS P'.obj} {V : SmallEtale B S hS P.obj} {W W' : SmallEtale B S hS Y.obj}
+    (a : (SmallEtale.toOver B S hS P'.obj).obj U ⟶ (SmallEtale.toOver B S hS P.obj).obj V)
+    (b : (SmallEtale.toOver B S hS P.obj).obj V ⟶ (SmallEtale.toOver B S hS Y.obj).obj W)
+    (ha : U.obj.hom ≫ φ.hom = yoneda.map a ≫ V.obj.hom)
+    (hb : V.obj.hom ≫ f.hom = yoneda.map b ≫ W.obj.hom)
+    (e : (SmallEtale.toOver B S hS P'.obj).obj U ⟶ (SmallEtale.toOver B S hS Y.obj).obj W')
+    (he : U.obj.hom ≫ f'.hom = yoneda.map e ≫ W'.obj.hom) (k : W' ⟶ W)
+    (hk : a ≫ b = e ≫ (SmallEtale.toOver B S hS Y.obj).map k) (s : M.val.obj (op W)) :
     ((modulePullbackCompIso B S hS φ f).hom.app M ≫ pullbackTransport M h).val.app (op U)
         (modulePullbackUnitSection B S hS φ ((modulePullback B S hS f).obj M) ⟨U, V, a, ha⟩
           (modulePullbackUnitSection B S hS f M ⟨V, W, b, hb⟩ s)) =
@@ -106,33 +106,34 @@ variable {X : AlgebraicSpaces B S hS}
 /-- **The chart diagram of a Zariski open of an étale chart**: for an étale chart `V = (T, v)` of
 `X` and a Zariski open `O` of `T`, the chart of `O` in the small étale site of `T`, over `V` by
 the open immersion `O ⊆ T`. -/
-def selfOpensChartDiagram (V : SmallEtale B S hS X.1)
-    (O : (chartScheme (idEtaleChart B S hS V.1.left)).Opens) :
-    ChartDiagram B S hS (yoneda.obj V.1.left) X.1 (pointHom (X := X) V.1.hom).hom where
-  U := (selfOpensFunctor B S hS V.1.left).obj O
+def selfOpensChartDiagram (V : SmallEtale B S hS X.obj)
+    (O : (chartScheme (idEtaleChart B S hS V.obj.left)).Opens) :
+    ChartDiagram B S hS (yoneda.obj V.obj.left) X.obj (pointHom (X := X) V.obj.hom).hom where
+  U := (selfOpensFunctor B S hS V.obj.left).obj O
   V := V
-  g := Yoneda.fullyFaithful.preimage ((selfOpensFunctor B S hS V.1.left).obj O).1.hom
+  g := Yoneda.fullyFaithful.preimage ((selfOpensFunctor B S hS V.obj.left).obj O).obj.hom
   comm := by
     rw [Functor.FullyFaithful.map_preimage]
     rfl
 
 /-- The image under the Yoneda embedding of the structure morphism of `selfOpensChartDiagram V O`
 is the structure morphism of the chart of `O` in the small étale site of `V.1.left`. -/
-theorem yoneda_map_selfOpensChartDiagram_g (V : SmallEtale B S hS X.1)
-    (O : (chartScheme (idEtaleChart B S hS V.1.left)).Opens) :
+theorem yoneda_map_selfOpensChartDiagram_g (V : SmallEtale B S hS X.obj)
+    (O : (chartScheme (idEtaleChart B S hS V.obj.left)).Opens) :
     yoneda.map (selfOpensChartDiagram V O).g =
-      ((selfOpensFunctor B S hS V.1.left).obj O).1.hom :=
-  Yoneda.fullyFaithful.map_preimage ((selfOpensFunctor B S hS V.1.left).obj O).1.hom
+      ((selfOpensFunctor B S hS V.obj.left).obj O).obj.hom :=
+  Yoneda.fullyFaithful.map_preimage ((selfOpensFunctor B S hS V.obj.left).obj O).obj.hom
 
 /-- **The reading of a section over an étale chart on a Zariski open.**  For an étale chart
 `V = (T, v)` of `X`, a Zariski open `O` of `T` and a section `a` of `𝒜_n` over `V`, the section of
 the restriction `(v^*𝒜)_n` of Stacks 084A over `O`: the chart component of the unit of
 Stacks 03D7 at the chart diagram `O ⊆ T ⟶ V`. -/
 def chartOpenReading (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS X))
-    (V : SmallEtale B S hS X.1) (O : (chartScheme (idEtaleChart B S hS V.1.left)).Opens) (n : ℤ)
+    (V : SmallEtale B S hS X.obj) (O : (chartScheme (idEtaleChart B S hS V.obj.left)).Opens) (n : ℤ)
     (a : (A.piece n).val.obj (op V)) :
-    ((zariskiReading V.1.left (etalePointAlgebra A V.1.left V.1.hom)).piece n).val.obj (op O) :=
-  modulePullbackUnitSection B S hS (pointHom V.1.hom) (A.piece n) (selfOpensChartDiagram V O) a
+    ((zariskiReading V.obj.left (etalePointAlgebra A V.obj.left V.obj.hom)).piece
+        n).val.obj (op O) :=
+  modulePullbackUnitSection B S hS (pointHom V.obj.hom) (A.piece n) (selfOpensChartDiagram V O) a
 
 end Charts
 
@@ -183,9 +184,9 @@ def preimageOpensChartMap (τ : T' ⟶ T) (O : (chartScheme (idEtaleChart B S hS
 `τ`. -/
 theorem preimageOpensChartMap_comm (τ : T' ⟶ T)
     (O : (chartScheme (idEtaleChart B S hS T)).Opens) :
-    ((selfOpensFunctor B S hS T').obj (preimageOpens τ O)).1.hom ≫
+    ((selfOpensFunctor B S hS T').obj (preimageOpens τ O)).obj.hom ≫
         (representedSpaceMap B S hS τ).hom =
-      yoneda.map (preimageOpensChartMap τ O) ≫ ((selfOpensFunctor B S hS T).obj O).1.hom :=
+      yoneda.map (preimageOpensChartMap τ O) ≫ ((selfOpensFunctor B S hS T).obj O).obj.hom :=
   (chartDiagramOfIndex B S hS (representedSpaceMap B S hS τ)
     ((selfOpensFunctor B S hS T).obj O) (preimageOpensIndex τ O)).comm
 
@@ -227,8 +228,8 @@ theorem modulePushforwardCounitApp_preimageOpensChartDiagram (τ : T' ⟶ T)
 /-- The chart diagram `τ⁻¹(O) ⟶ O` lies over `τ`. -/
 theorem yoneda_map_preimageOpensChartMap (τ : T' ⟶ T)
     (O : (chartScheme (idEtaleChart B S hS T)).Opens) :
-    yoneda.map (preimageOpensChartMap τ O) ≫ ((selfOpensFunctor B S hS T).obj O).1.hom =
-      ((selfOpensFunctor B S hS T').obj (preimageOpens τ O)).1.hom ≫ yoneda.map τ :=
+    yoneda.map (preimageOpensChartMap τ O) ≫ ((selfOpensFunctor B S hS T).obj O).obj.hom =
+      ((selfOpensFunctor B S hS T').obj (preimageOpens τ O)).obj.hom ≫ yoneda.map τ :=
   (preimageOpensChartMap_comm τ O).symm
 
 end Preimage
@@ -240,7 +241,8 @@ section Main
 /-- The unit of the adjunction of the morphism of small étale ringed topoi is, on sections, the
 unit of the Stacks 03D7 adjunction. -/
 theorem etaleModuleAdjunction_unit_val_app {P P' : AlgebraicSpaces B S hS} (φ : P' ⟶ P)
-    (N : Modules.{u, u} B S hS P.1 P.2) (W : (SmallEtale B S hS P.1)ᵒᵖ) (y : N.val.obj W) :
+    (N : Modules.{u, u} B S hS P.obj
+        P.property) (W : (SmallEtale B S hS P.obj)ᵒᵖ) (y : N.val.obj W) :
     ((etaleModuleAdjunction φ).unit.app N).val.app W y =
       ((modulePullbackAdjunction B S hS φ).unit.app N).val.app W y := by
   have hu : (etaleModuleAdjunction φ).unit.app N =
@@ -265,14 +267,14 @@ comparison of Stacks 03LU (`AlgebraicGeometry.Space.homEquiv_symm_gradedPullRest
 theorem homEquiv_symm_gradedPullRestrictionApp_unitSection {P' P X : AlgebraicSpaces B S hS}
     (φ : P' ⟶ P) (f : P ⟶ X) (f' : P' ⟶ X) (h : φ ≫ f = f')
     (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS X)) (n : ℤ)
-    {U : SmallEtale B S hS P'.1} {V : SmallEtale B S hS P.1} {W W' : SmallEtale B S hS X.1}
-    (a : (SmallEtale.toOver B S hS P'.1).obj U ⟶ (SmallEtale.toOver B S hS P.1).obj V)
-    (b : (SmallEtale.toOver B S hS P.1).obj V ⟶ (SmallEtale.toOver B S hS X.1).obj W)
-    (ha : U.1.hom ≫ φ.hom = yoneda.map a ≫ V.1.hom)
-    (hb : V.1.hom ≫ f.hom = yoneda.map b ≫ W.1.hom)
-    (e : (SmallEtale.toOver B S hS P'.1).obj U ⟶ (SmallEtale.toOver B S hS X.1).obj W')
-    (he : U.1.hom ≫ f'.hom = yoneda.map e ≫ W'.1.hom) (k : W' ⟶ W)
-    (hk : a ≫ b = e ≫ (SmallEtale.toOver B S hS X.1).map k) (s : (A.piece n).val.obj (op W)) :
+    {U : SmallEtale B S hS P'.obj} {V : SmallEtale B S hS P.obj} {W W' : SmallEtale B S hS X.obj}
+    (a : (SmallEtale.toOver B S hS P'.obj).obj U ⟶ (SmallEtale.toOver B S hS P.obj).obj V)
+    (b : (SmallEtale.toOver B S hS P.obj).obj V ⟶ (SmallEtale.toOver B S hS X.obj).obj W)
+    (ha : U.obj.hom ≫ φ.hom = yoneda.map a ≫ V.obj.hom)
+    (hb : V.obj.hom ≫ f.hom = yoneda.map b ≫ W.obj.hom)
+    (e : (SmallEtale.toOver B S hS P'.obj).obj U ⟶ (SmallEtale.toOver B S hS X.obj).obj W')
+    (he : U.obj.hom ≫ f'.hom = yoneda.map e ≫ W'.obj.hom) (k : W' ⟶ W)
+    (hk : a ≫ b = e ≫ (SmallEtale.toOver B S hS X.obj).map k) (s : (A.piece n).val.obj (op W)) :
     (((etaleModuleAdjunction φ).homEquiv _ _).symm
         (gradedPullRestrictionApp φ f f' h A n)).val.app (op U)
         (modulePullbackUnitSection B S hS φ ((modulePullback B S hS f).obj (A.piece n))
@@ -290,21 +292,9 @@ theorem homEquiv_symm_gradedPullRestrictionApp_unitSection {P' P X : AlgebraicSp
 
 variable {X : AlgebraicSpaces B S hS}
   (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS X))
-  {T T' : BigFppfOver B S hS} (τ : T' ⟶ T) (f : yoneda.obj T ⟶ X.1)
-  (f' : yoneda.obj T' ⟶ X.1) (hf : yoneda.map τ ≫ f = f') (n : ℤ)
+  {T T' : BigFppfOver B S hS} (τ : T' ⟶ T) (f : yoneda.obj T ⟶ X.obj)
+  (f' : yoneda.obj T' ⟶ X.obj) (hf : yoneda.map τ ≫ f = f') (n : ℤ)
   (O : (chartScheme (idEtaleChart B S hS T)).Opens)
-
-/-- The restriction map of Stacks 084A on a section over a Zariski open, unfolded: the
-identification of sections of the direct image along `τ`, applied to the restriction map of the
-pulled-back algebras. -/
-theorem pointRestriction_app_val_app
-    (x : ((zariskiReading T (etalePointAlgebra A T f)).piece n).val.obj (op O)) :
-    ((pointRestriction A τ f f' hf).app n).val.app (op O) x =
-      directImageSelfOpensSection τ O
-        ((Sheaf.moduleSheafFunctor (testRing T')).obj ((etalePointAlgebra A T' f').piece n))
-        (((gradedPullRestriction (representedSpaceMap B S hS τ) (pointHom f) (pointHom f')
-          (pointHom_comp τ hf) A).app n).val.app (op ((selfOpensFunctor B S hS T).obj O)) x) :=
-  rfl
 
 /-- The identification of sections of a direct image along `τ`, on the unit of the étale
 adjunction, is the unit section at the chart diagram `τ⁻¹(O) ⟶ O`. -/
@@ -418,18 +408,18 @@ is that comparison applied to a unit section along `τ⁻¹(O) ⟶ O`
 (`AlgebraicGeometry.Space.modulePushforwardCounitApp_preimageOpensChartDiagram`), and the
 comparison of a unit section of a unit section is the unit section of the composite
 (`AlgebraicGeometry.Space.modulePullbackCompIso_transport_unitSection`). -/
-theorem pointRestriction_modulePullbackUnitSection {W W' : SmallEtale B S hS X.1}
+theorem pointRestriction_modulePullbackUnitSection {W W' : SmallEtale B S hS X.obj}
     (b : (SmallEtale.toOver B S hS (yoneda.obj T)).obj ((selfOpensFunctor B S hS T).obj O) ⟶
-      (SmallEtale.toOver B S hS X.1).obj W)
-    (hb : ((selfOpensFunctor B S hS T).obj O).1.hom ≫ (pointHom (X := X) f).hom =
-      yoneda.map b ≫ W.1.hom)
+      (SmallEtale.toOver B S hS X.obj).obj W)
+    (hb : ((selfOpensFunctor B S hS T).obj O).obj.hom ≫ (pointHom (X := X) f).hom =
+      yoneda.map b ≫ W.obj.hom)
     (e : (SmallEtale.toOver B S hS (yoneda.obj T')).obj
         ((selfOpensFunctor B S hS T').obj (preimageOpens τ O)) ⟶
-      (SmallEtale.toOver B S hS X.1).obj W')
-    (he : ((selfOpensFunctor B S hS T').obj (preimageOpens τ O)).1.hom ≫
-        (pointHom (X := X) f').hom = yoneda.map e ≫ W'.1.hom)
+      (SmallEtale.toOver B S hS X.obj).obj W')
+    (he : ((selfOpensFunctor B S hS T').obj (preimageOpens τ O)).obj.hom ≫
+        (pointHom (X := X) f').hom = yoneda.map e ≫ W'.obj.hom)
     (k : W' ⟶ W)
-    (hk : preimageOpensChartMap τ O ≫ b = e ≫ (SmallEtale.toOver B S hS X.1).map k)
+    (hk : preimageOpensChartMap τ O ≫ b = e ≫ (SmallEtale.toOver B S hS X.obj).map k)
     (s : (A.piece n).val.obj (op W)) :
     ((pointRestriction A τ f f' hf).app n).val.app (op O)
         (modulePullbackUnitSection B S hS (pointHom f) (A.piece n)
@@ -447,11 +437,11 @@ theorem pointRestriction_modulePullbackUnitSection {W W' : SmallEtale B S hS X.1
 omit A in
 /-- The chart diagrams of a Zariski open, of its preimage, and the morphism of charts below
 commute. -/
-theorem preimageOpensChartDiagram_g_comp_selfOpensChartDiagram_g {V V' : SmallEtale B S hS X.1}
-    (k : V' ⟶ V) (O : (chartScheme (idEtaleChart B S hS V.1.left)).Opens) :
+theorem preimageOpensChartDiagram_g_comp_selfOpensChartDiagram_g {V V' : SmallEtale B S hS X.obj}
+    (k : V' ⟶ V) (O : (chartScheme (idEtaleChart B S hS V.obj.left)).Opens) :
     preimageOpensChartMap k.hom.left O ≫ (selfOpensChartDiagram V O).g =
       (selfOpensChartDiagram V' (preimageOpens k.hom.left O)).g ≫
-        (SmallEtale.toOver B S hS X.1).map k := by
+        (SmallEtale.toOver B S hS X.obj).map k := by
   refine Yoneda.fullyFaithful.map_injective ?_
   refine (Functor.map_comp yoneda _ _).trans (Eq.trans ?_ (Functor.map_comp yoneda _ _).symm)
   refine (congrArg (yoneda.map (preimageOpensChartMap k.hom.left O) ≫ ·)
@@ -466,12 +456,12 @@ omit τ f f' hf O in
 `τ : T' ⟶ T`, a Zariski open `O` of `T` and a section `a` of `𝒜_n` over `V`, the restriction map
 `v^*𝒜 ⟶ τ_*(v'^*𝒜)` (`AlgebraicGeometry.Space.pointRestriction`) carries the reading of `a` on
 `O` to the reading of `a|_{V'}` on `τ⁻¹(O)`. -/
-theorem pointRestriction_chartOpenReading {V V' : SmallEtale B S hS X.1} (k : V' ⟶ V)
-    (O : (chartScheme (idEtaleChart B S hS V.1.left)).Opens) (a : (A.piece n).val.obj (op V)) :
-    ((pointRestriction A k.hom.left V.1.hom V'.1.hom (CostructuredArrow.w k.hom)).app n).val.app
+theorem pointRestriction_chartOpenReading {V V' : SmallEtale B S hS X.obj} (k : V' ⟶ V)
+    (O : (chartScheme (idEtaleChart B S hS V.obj.left)).Opens) (a : (A.piece n).val.obj (op V)) :
+    ((pointRestriction A k.hom.left V.obj.hom V'.obj.hom (CostructuredArrow.w k.hom)).app n).val.app
         (op O) (chartOpenReading A V O n a) =
       chartOpenReading A V' (preimageOpens k.hom.left O) n ((A.piece n).val.map k.op a) :=
-  pointRestriction_modulePullbackUnitSection A k.hom.left V.1.hom V'.1.hom
+  pointRestriction_modulePullbackUnitSection A k.hom.left V.obj.hom V'.obj.hom
     (CostructuredArrow.w k.hom) n O _ (selfOpensChartDiagram V O).comm _
     (selfOpensChartDiagram V' (preimageOpens k.hom.left O)).comm k
     (preimageOpensChartDiagram_g_comp_selfOpensChartDiagram_g k O) a

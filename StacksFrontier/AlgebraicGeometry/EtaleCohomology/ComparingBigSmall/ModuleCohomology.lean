@@ -177,7 +177,7 @@ sheaves of modules is right exact (Stacks 04BD (2)). -/
 public instance smallEtaleModuleRestriction_preservesFiniteColimits :
     PreservesFiniteColimits (smallEtaleModuleRestriction B T S f) :=
   open Stacks.SheafOfModules.PushforwardRightExact in
-  preservesFiniteColimits_pushforward_of_isAlmostCocontinuous
+  preservesFiniteColimits_pushforward_of_isAlmostCocontinuous.{u + 1}
     (smallEtaleToBigEtaleFunctor B T S f) _
     (isAlmostCocontinuous_of_isCocontinuous (smallEtaleToBigEtaleFunctor B T S f)
       (SmallEtale.topology B T.obj T.property)

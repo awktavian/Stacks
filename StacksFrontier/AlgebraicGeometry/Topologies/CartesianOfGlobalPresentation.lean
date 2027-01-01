@@ -137,11 +137,11 @@ theorem exists_finite_cover_of_mem_generated
     fun _ R hR => ⟨R, ⟨hP R hR, Precoverage.generate_mem_toGrothendieck hR⟩, Sieve.le_generate R⟩
   obtain ⟨R, hR, hRS⟩ := (Pretopology.mem_toGrothendieck K U S).mp (hle U hS)
   let I := R.uncurry
-  refine ⟨I, hR.1.to_subtype, fun i => i.1.1, fun i => i.1.2, ?_, fun i => hRS _ _ i.2⟩
-  have he : Presieve.ofArrows (fun i : I => i.1.1) (fun i => i.1.2) = R := by
+  refine ⟨I, hR.1.to_subtype, fun i => i.val.1, fun i => i.val.2, ?_, fun i => hRS _ _ i.property⟩
+  have he : Presieve.ofArrows (fun i : I => i.val.1) (fun i => i.val.2) = R := by
     funext V f
-    exact propext ⟨fun ⟨i⟩ => i.2, fun hf => .mk (⟨⟨V, f⟩, hf⟩ : I)⟩
-  show Sieve.generate (Presieve.ofArrows _ _) ∈ J U
+    exact propext ⟨fun ⟨i⟩ => i.property, fun hf => .mk (⟨⟨V, f⟩, hf⟩ : I)⟩
+  change Sieve.generate (Presieve.ofArrows _ _) ∈ J U
   exact he ▸ hR.2
 
 end Stacks.Sites

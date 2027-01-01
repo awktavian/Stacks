@@ -56,14 +56,17 @@ at that model too.
 * [Stacks Project, Tag 09SR](https://stacks.math.columbia.edu/tag/09SR)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 
@@ -85,16 +88,16 @@ compact objects). Such a `G` exists by [Stacks, Tag 09IY]; see
 `AlgebraicGeometry.Space.exists_isPerfect_isWeakTriangulatedGenerator_triangEnvelope_eq`. -/
 @[stacks 0GFC]
 theorem triangEnvelope_eq_isPerfect_of_isWeakTriangulatedGenerator (X : AlgebraicSpaces B S hS)
-    (hqc : IsQuasiCompactSpace B S hS X.1)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1)
-    (G : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2)
-    (hG : (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect G.obj)
+    (hqc : IsQuasiCompactSpace B S hS X.obj)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.obj)
+    (G : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property)
+    (hG : (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect G.obj)
     (hgen : (ObjectProperty.singleton G).IsWeakTriangulatedGenerator) :
     (ObjectProperty.singleton G).triangEnvelope =
-      fun E => (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect E.obj := by
-  have := isGrothendieckAbelian_modules_ringUniverse B S hS X.1 X.2
-  have := enoughInjectives_modules_ringUniverse B S hS X.1 X.2
-  have := hasCoproducts_quasicoherentDerivedCategory_ringUniverse B S hS X.1 X.2
+      fun E => (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect E.obj := by
+  have := isGrothendieckAbelian_modules_ringUniverse B S hS X.obj X.property
+  have := enoughInjectives_modules_ringUniverse B S hS X.obj X.property
+  have := hasCoproducts_quasicoherentDerivedCategory_ringUniverse B S hS X.obj X.property
   have : IsCompactObject.{u} G := (isCompactObject_iff_isPerfect X hqc hqs G).2 hG
   exact ObjectProperty.triangEnvelope_singleton_eq_of_isCompactObject_iff_of_locallySmall G hgen _
     (isCompactObject_iff_isPerfect X hqc hqs)
@@ -107,13 +110,13 @@ compact generator of `exists_isCompactObject_isWeakTriangulatedGenerator_of_qcqs
 [Stacks, Tag 09M8], exactly as in the proof of `exists_isPerfect_generator`. -/
 @[stacks 0GFC "the existence of a perfect generator G of D_QCoh(O_X), by 09IY"]
 theorem exists_isPerfect_isWeakTriangulatedGenerator_triangEnvelope_eq
-    (X : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS X.1)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1) :
-    ∃ G : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2,
-      (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect G.obj ∧
+    (X : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS X.obj)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.obj) :
+    ∃ G : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property,
+      (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect G.obj ∧
         (ObjectProperty.singleton G).IsWeakTriangulatedGenerator ∧
           (ObjectProperty.singleton G).triangEnvelope =
-            fun E => (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect E.obj := by
+            fun E => (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect E.obj := by
   obtain ⟨G, hGc, hgen⟩ := exists_isCompactObject_isWeakTriangulatedGenerator_of_qcqs B S hS
     B.contains_terminal X hqc hqs
   have hG := (isCompactObject_iff_isPerfect X hqc hqs G).1 hGc

@@ -61,7 +61,8 @@ public theorem intersectionNumber_pullback_of_isIso (k : Type u) [Field k] {Y X 
     (pY : Y ⟶ Spec (.of k)) (pX : X ⟶ Spec (.of k)) [IsProper pY] [IsProper pX]
     (g : Y ⟶ X) [IsIso g] (hg : g ≫ pX = pY) [IsIntegral Y] (d : ℕ)
     (hY : topologicalKrullDim Y = (d : WithBot ℕ∞)) (hX : topologicalKrullDim X ≤ d)
-    (L : Fin d → X.Modules) [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L j)] :
+    (L : Fin d → X.Modules) [∀ j,
+        SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L j)] :
     intersectionNumber k pY (𝟙 Y) d hY.le (fun j => (Scheme.Modules.pullback g).obj (L j)) =
       intersectionNumber k pX (𝟙 X) d hX L := by
   have : IsIntegral X := IsIntegral.of_isIso g

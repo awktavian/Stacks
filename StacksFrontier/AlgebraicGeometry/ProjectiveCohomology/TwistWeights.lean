@@ -196,12 +196,12 @@ abbrev TwistWeight (s : Fin (r + 1) → Fin (n + 1)) (d : ℤ) : Type :=
 
 /-- The Laurent monomial `Tᵉ` of a weight of total degree `d`. -/
 def twistWeightMonomial (d : ℤ) (e : TwistWeight s d) : chartRing R s :=
-  basisLocalizedModuleProdX R s ⟨e.1, e.2.2⟩
+  basisLocalizedModuleProdX R s ⟨e.val, e.property.2⟩
 
 /-- **A Laurent monomial of a Čech term is a single fraction.** -/
 theorem twistWeightMonomial_eq_mk (d : ℤ) (e : TwistWeight s d) (m : ℕ)
     (μ : Fin (n + 1) →₀ ℕ)
-    (h : ∀ i, e.1 i + m * (chartExponent s i : ℤ) = (μ i : ℤ)) :
+    (h : ∀ i, e.val i + m * (chartExponent s i : ℤ) = (μ i : ℤ)) :
     twistWeightMonomial R s d e =
       LocalizedModule.mk (MvPolynomial.monomial μ (1 : R))
         (⟨(∏ j, MvPolynomial.X (s j) : MvPolynomial (Fin (n + 1)) R) ^ m,
@@ -218,7 +218,8 @@ theorem twistWeightMonomial_eq_mk (d : ℤ) (e : TwistWeight s d) (m : ℕ)
 theorem linearIndependent_twistWeightMonomial (d : ℤ) :
     LinearIndependent R (twistWeightMonomial R s d) :=
   (basisLocalizedModuleProdX R s).linearIndependent.comp
-    (fun e : TwistWeight s d => ⟨e.1, e.2.2⟩) fun _ _ hxy => Subtype.ext (by simpa using hxy)
+    (fun e : TwistWeight s d =>
+        ⟨e.val, e.property.2⟩) fun _ _ hxy => Subtype.ext (by simpa using hxy)
 
 /-- **The degree-`d` part of the Čech term, spanned by its Laurent monomials.** -/
 def twistWeightSpan (d : ℤ) : Submodule R (chartRing R s) :=
@@ -271,11 +272,11 @@ theorem awayGradingSubmodule_eq_twistWeightSpan (d : ℤ) :
         have hw' : μ.degree = (((m * (r + 1) : ℕ) : ℤ) + d).toNat := by
           rwa [Finsupp.degree_eq_weight_one, ← Pi.one_def]
         rw [← Finsupp.degree_eq_sum, hw', Int.toNat_of_nonneg hj]
-      rw [show a = ∑ μ ∈ a.support, MvPolynomial.monomial μ (MvPolynomial.coeff μ a) from
+      rw [show a = ∑ μ ∈ a.support, MvPolynomial.monomial μ (a.coeff μ) from
         a.as_sum, mk_sum (S := Submonoid.powers _)]
       refine sum_mem fun μ hμ => ?_
-      rw [show MvPolynomial.monomial μ (MvPolynomial.coeff μ a) =
-          MvPolynomial.coeff μ a • MvPolynomial.monomial μ (1 : R) from by
+      rw [show MvPolynomial.monomial μ (a.coeff μ) =
+          a.coeff μ • MvPolynomial.monomial μ (1 : R) from by
         rw [MvPolynomial.smul_monomial, smul_eq_mul, mul_one], ← LocalizedModule.smul'_mk]
       refine Submodule.smul_mem _ _ ?_
       have hw : ∀ i, ((μ i : ℤ) - m * (chartExponent s i : ℤ)) +
@@ -294,16 +295,16 @@ theorem awayGradingSubmodule_eq_twistWeightSpan (d : ℤ) :
       exact zero_mem _
   · rw [twistWeightSpan, Submodule.span_le]
     rintro x ⟨e, rfl⟩
-    have hmem : (Finsupp.equivFunOnFinite.symm e.1 : Fin (n + 1) →₀ ℤ) ∈
+    have hmem : (Finsupp.equivFunOnFinite.symm e.val : Fin (n + 1) →₀ ℤ) ∈
         exponentMonoid (↑(chartExponent s).support : Set (Fin (n + 1))) := by
       intro i hi
-      exact e.2.2 i (by rwa [← coe_support_sum_single s])
+      exact e.property.2 i (by rwa [← coe_support_sum_single s])
     obtain ⟨m, μ, hmμ⟩ := exists_nsmul_add_eq (chartExponent s) hmem
-    have hw : ∀ i, e.1 i + m * (chartExponent s i : ℤ) = (μ i : ℤ) := fun i => by
+    have hw : ∀ i, e.val i + m * (chartExponent s i : ℤ) = (μ i : ℤ) := fun i => by
       simpa [nsmul_eq_mul] using congrArg (fun t : Fin (n + 1) →₀ ℤ => t i) hmμ
     rw [twistWeightMonomial_eq_mk R s d e m μ hw]
     refine mk_mem_awayGrading _ (prod_X_mem_degree R s) ?_
-    rw [← (sum_eq_iff_sum_cast_eq s d m e.1 μ hw).1 e.2.1, integerGrading_natCast]
+    rw [← (sum_eq_iff_sum_cast_eq s d m e.val μ hw).1 e.property.1, integerGrading_natCast]
     exact MvPolynomial.isHomogeneous_monomial 1 (Finsupp.degree_eq_sum μ)
 
 /-- **The degree-`d` part of a Čech term is free on the Laurent monomials of total
@@ -329,10 +330,10 @@ degree `d` are the same subgroup. -/
 def awayGradingAddEquivTwistWeightSpan (d : ℤ) :
     awayGrading (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R)
         (prod_X_mem_degree R s) d ≃+ twistWeightSpan R s d where
-  toFun z := ⟨z.1, by
-    rw [← SetLike.mem_coe, ← coe_awayGrading_eq_twistWeightSpan R s d]; exact z.2⟩
-  invFun z := ⟨z.1, by
-    rw [← SetLike.mem_coe, coe_awayGrading_eq_twistWeightSpan R s d]; exact z.2⟩
+  toFun z := ⟨z.val, by
+    rw [← SetLike.mem_coe, ← coe_awayGrading_eq_twistWeightSpan R s d]; exact z.property⟩
+  invFun z := ⟨z.val, by
+    rw [← SetLike.mem_coe, coe_awayGrading_eq_twistWeightSpan R s d]; exact z.property⟩
   left_inv _ := rfl
   right_inv _ := rfl
   map_add' _ _ := rfl

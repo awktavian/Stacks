@@ -116,14 +116,15 @@ theorem ContinuousHom.stageMap_comp_transition {B : BigFppfSite.{u}} {S : Scheme
     {hS : B.Contains S} {R Q : Type u} [CommRing R] [TopologicalSpace R] [CommRing Q]
     [TopologicalSpace Q] {D : QuotientSystem B S hS R} {E : QuotientSystem B S hS Q}
     (f : ContinuousHom D E) {J J' : TopologicalRing.WeakIdealOfDefinitionIndex R}
-    {K K' : TopologicalRing.WeakIdealOfDefinitionIndex Q} (hJ : J'.1 ≤ J.1) (hK : K'.1 ≤ K.1)
-    (h : J.1 ≤ Ideal.comap f.toRingHom K.1) (h' : J'.1 ≤ Ideal.comap f.toRingHom K'.1) :
+    {K K' : TopologicalRing.WeakIdealOfDefinitionIndex Q} (hJ : J'.val ≤
+        J.val) (hK : K'.val ≤ K.val)
+    (h : J.val ≤ Ideal.comap f.toRingHom K.val) (h' : J'.val ≤ Ideal.comap f.toRingHom K'.val) :
     f.stageMap J K h ≫ D.transition hJ = E.transition hK ≫ f.stageMap J' K' h' := by
   apply stage_hom_ext
-  show Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.1 f.toRingHom h)) ≫
+  change Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.val f.toRingHom h)) ≫
       Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor hJ)) =
     Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor hK)) ≫
-      Spec.map (CommRingCat.ofHom (Ideal.quotientMap K'.1 f.toRingHom h'))
+      Spec.map (CommRingCat.ofHom (Ideal.quotientMap K'.val f.toRingHom h'))
   rw [← Spec.map_comp, ← Spec.map_comp, ← CommRingCat.ofHom_comp, ← CommRingCat.ofHom_comp]
   congr 2
   refine Ideal.Quotient.ringHom_ext (RingHom.ext fun a => ?_)
@@ -134,9 +135,9 @@ identity. -/
 theorem QuotientSystem.transition_refl {B : BigFppfSite.{u}} {S : Scheme.{u}}
     {hS : B.Contains S} {R : Type u} [CommRing R] [TopologicalSpace R]
     (D : QuotientSystem B S hS R) {J : TopologicalRing.WeakIdealOfDefinitionIndex R}
-    (h : J.1 ≤ J.1) : D.transition h = 𝟙 (D.stage J) := by
+    (h : J.val ≤ J.val) : D.transition h = 𝟙 (D.stage J) := by
   apply stage_hom_ext
-  show Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h)) = 𝟙 _
+  change Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h)) = 𝟙 _
   rw [← Spec.map_id, Spec.map_inj]
   exact CommRingCat.hom_ext (Ideal.Quotient.ringHom_ext (RingHom.ext fun a => by simp))
 
@@ -145,10 +146,10 @@ composite inclusion of ideals. -/
 theorem QuotientSystem.transition_comp {B : BigFppfSite.{u}} {S : Scheme.{u}}
     {hS : B.Contains S} {R : Type u} [CommRing R] [TopologicalSpace R]
     (D : QuotientSystem B S hS R) {J J' J'' : TopologicalRing.WeakIdealOfDefinitionIndex R}
-    (h : J'.1 ≤ J.1) (h' : J''.1 ≤ J'.1) :
+    (h : J'.val ≤ J.val) (h' : J''.val ≤ J'.val) :
     D.transition h ≫ D.transition h' = D.transition (h'.trans h) := by
   apply stage_hom_ext
-  show Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h)) ≫
+  change Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h)) ≫
       Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h')) =
     Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor (h'.trans h)))
   rw [← Spec.map_comp, ← CommRingCat.ofHom_comp]
@@ -324,43 +325,44 @@ the two rings: the intersection of a chosen weak ideal of definition with the tw
 def baseIdeal (i : TopologicalRing.WeakIdealOfDefinitionIndex A)
     (j : TopologicalRing.WeakIdealOfDefinitionIndex B) :
     TopologicalRing.WeakIdealOfDefinitionIndex C :=
-  ⟨P.weaklyAdmissibleBase.1.choose ⊓ Ideal.comap P.toLeft.toRingHom i.1 ⊓
-      Ideal.comap P.toRight.toRingHom j.1,
+  ⟨P.weaklyAdmissibleBase.1.choose ⊓ Ideal.comap P.toLeft.toRingHom i.val ⊓
+      Ideal.comap P.toRight.toRingHom j.val,
     TopologicalRing.isWeakIdealOfDefinition_inf_of_isOpen_right
       (TopologicalRing.isWeakIdealOfDefinition_inf_of_isOpen_right
-        P.weaklyAdmissibleBase.1.choose_spec (i.2.1.preimage P.toLeft.continuous))
-      (j.2.1.preimage P.toRight.continuous)⟩
+        P.weaklyAdmissibleBase.1.choose_spec (i.property.1.preimage P.toLeft.continuous))
+      (j.property.1.preimage P.toRight.continuous)⟩
 
 /-- The auxiliary ideal of the base lies in the preimage of the given ideal of `A`. -/
 theorem baseIdeal_le_comap_left (i : TopologicalRing.WeakIdealOfDefinitionIndex A)
     (j : TopologicalRing.WeakIdealOfDefinitionIndex B) :
-    (P.baseIdeal i j).1 ≤ Ideal.comap P.toLeft.toRingHom i.1 :=
+    (P.baseIdeal i j).val ≤ Ideal.comap P.toLeft.toRingHom i.val :=
   inf_le_left.trans inf_le_right
 
 /-- The auxiliary ideal of the base lies in the preimage of the given ideal of `B`. -/
 theorem baseIdeal_le_comap_right (i : TopologicalRing.WeakIdealOfDefinitionIndex A)
     (j : TopologicalRing.WeakIdealOfDefinitionIndex B) :
-    (P.baseIdeal i j).1 ≤ Ideal.comap P.toRight.toRingHom j.1 :=
+    (P.baseIdeal i j).val ≤ Ideal.comap P.toRight.toRingHom j.val :=
   inf_le_right
 
 /-- The auxiliary ideal of the base lies in the preimage of the given ideal of `A` under
 `algebraMap C A`. -/
 theorem baseIdeal_le_comap_algebraMap_left (i : TopologicalRing.WeakIdealOfDefinitionIndex A)
     (j : TopologicalRing.WeakIdealOfDefinitionIndex B) :
-    (P.baseIdeal i j).1 ≤ Ideal.comap (algebraMap C A) i.1 := by
+    (P.baseIdeal i j).val ≤ Ideal.comap (algebraMap C A) i.val := by
   rw [P.algebraMap_eq_left]; exact P.baseIdeal_le_comap_left i j
 
 /-- The auxiliary ideal of the base lies in the preimage of the given ideal of `B` under
 `algebraMap C B`. -/
 theorem baseIdeal_le_comap_algebraMap_right (i : TopologicalRing.WeakIdealOfDefinitionIndex A)
     (j : TopologicalRing.WeakIdealOfDefinitionIndex B) :
-    (P.baseIdeal i j).1 ≤ Ideal.comap (algebraMap C B) j.1 := by
+    (P.baseIdeal i j).val ≤ Ideal.comap (algebraMap C B) j.val := by
   rw [P.algebraMap_eq_right]; exact P.baseIdeal_le_comap_right i j
 
 /-- The auxiliary ideal of the base shrinks when the two ideals shrink. -/
 theorem baseIdeal_antitone {i i' : TopologicalRing.WeakIdealOfDefinitionIndex A}
-    {j j' : TopologicalRing.WeakIdealOfDefinitionIndex B} (hi : i'.1 ≤ i.1) (hj : j'.1 ≤ j.1) :
-    (P.baseIdeal i' j').1 ≤ (P.baseIdeal i j).1 :=
+    {j j' : TopologicalRing.WeakIdealOfDefinitionIndex B} (hi : i'.val ≤
+        i.val) (hj : j'.val ≤ j.val) :
+    (P.baseIdeal i' j').val ≤ (P.baseIdeal i j).val :=
   inf_le_inf (inf_le_inf le_rfl (Ideal.comap_mono hi)) (Ideal.comap_mono hj)
 
 /-! ### The stages and their coordinate rings -/
@@ -383,15 +385,15 @@ theorem toScheme_leftStageMap (i : TopologicalRing.WeakIdealOfDefinitionIndex A)
     (j : TopologicalRing.WeakIdealOfDefinitionIndex B) :
     (BigFppfOver.toScheme 𝔅 S hS).map
         ((BigAffineFppf.inclusion 𝔅 S hS).map (P.leftStageMap i j)) =
-      Spec.map (CommRingCat.ofHom (Ideal.quotientMap i.1 (algebraMap C A)
+      Spec.map (CommRingCat.ofHom (Ideal.quotientMap i.val (algebraMap C A)
         (P.baseIdeal_le_comap_algebraMap_left i j))) := by
-  have hring : Ideal.quotientMap i.1 P.toLeft.toRingHom (P.baseIdeal_le_comap_left i j) =
-      Ideal.quotientMap i.1 (algebraMap C A)
+  have hring : Ideal.quotientMap i.val P.toLeft.toRingHom (P.baseIdeal_le_comap_left i j) =
+      Ideal.quotientMap i.val (algebraMap C A)
         (P.baseIdeal_le_comap_algebraMap_left i j) := by
     refine Ideal.Quotient.ringHom_ext (RingHom.ext fun c => ?_)
     simp [Ideal.quotientMap_mk, P.algebraMap_eq_left]
-  show Spec.map (CommRingCat.ofHom
-    (Ideal.quotientMap i.1 P.toLeft.toRingHom (P.baseIdeal_le_comap_left i j))) = _
+  change Spec.map (CommRingCat.ofHom
+    (Ideal.quotientMap i.val P.toLeft.toRingHom (P.baseIdeal_le_comap_left i j))) = _
   rw [hring]
 
 /-- The scheme morphism underlying `rightStageMap` is `Spec` of the quotient map of
@@ -400,26 +402,26 @@ theorem toScheme_rightStageMap (i : TopologicalRing.WeakIdealOfDefinitionIndex A
     (j : TopologicalRing.WeakIdealOfDefinitionIndex B) :
     (BigFppfOver.toScheme 𝔅 S hS).map
         ((BigAffineFppf.inclusion 𝔅 S hS).map (P.rightStageMap i j)) =
-      Spec.map (CommRingCat.ofHom (Ideal.quotientMap j.1 (algebraMap C B)
+      Spec.map (CommRingCat.ofHom (Ideal.quotientMap j.val (algebraMap C B)
         (P.baseIdeal_le_comap_algebraMap_right i j))) := by
-  have hring : Ideal.quotientMap j.1 P.toRight.toRingHom (P.baseIdeal_le_comap_right i j) =
-      Ideal.quotientMap j.1 (algebraMap C B)
+  have hring : Ideal.quotientMap j.val P.toRight.toRingHom (P.baseIdeal_le_comap_right i j) =
+      Ideal.quotientMap j.val (algebraMap C B)
         (P.baseIdeal_le_comap_algebraMap_right i j) := by
     refine Ideal.Quotient.ringHom_ext (RingHom.ext fun c => ?_)
     simp [Ideal.quotientMap_mk, P.algebraMap_eq_right]
-  show Spec.map (CommRingCat.ofHom
-    (Ideal.quotientMap j.1 P.toRight.toRingHom (P.baseIdeal_le_comap_right i j))) = _
+  change Spec.map (CommRingCat.ofHom
+    (Ideal.quotientMap j.val P.toRight.toRingHom (P.baseIdeal_le_comap_right i j))) = _
   rw [hring]
 
 omit [IsTopologicalRing A] [IsLinearTopology A A] [IsTopologicalRing B] [IsLinearTopology B B] in
 /-- The inclusion of weak ideals of `A` underlying a morphism of the index. -/
 theorem le_left_of_tensorIndex_hom {p q : TensorIndex A B} (f : p ⟶ q) :
-    (TensorIndex.left A B q).1 ≤ (TensorIndex.left A B p).1 := (leOfHom f).1
+    (TensorIndex.left A B q).val ≤ (TensorIndex.left A B p).val := (leOfHom f).1
 
 omit [IsTopologicalRing A] [IsLinearTopology A A] [IsTopologicalRing B] [IsLinearTopology B B] in
 /-- The inclusion of weak ideals of `B` underlying a morphism of the index. -/
 theorem le_right_of_tensorIndex_hom {p q : TensorIndex A B} (f : p ⟶ q) :
-    (TensorIndex.right A B q).1 ≤ (TensorIndex.right A B p).1 := (leOfHom f).2
+    (TensorIndex.right A B q).val ≤ (TensorIndex.right A B p).val := (leOfHom f).2
 
 /-- The auxiliary weak ideals of definition of the base decrease along the index. -/
 theorem monotone_baseIdeal :
@@ -547,9 +549,9 @@ spectra over the auxiliary stage spectrum of the base. -/
 theorem isPullback_toScheme_tensorStage (p : TensorIndex A B) :
     IsPullback ((BigFppfOver.toScheme 𝔅 S hS).map (P.tensorStageFst.app p))
       ((BigFppfOver.toScheme 𝔅 S hS).map (P.tensorStageSnd.app p))
-      (Spec.map (CommRingCat.ofHom (Ideal.quotientMap (TensorIndex.left A B p).1
+      (Spec.map (CommRingCat.ofHom (Ideal.quotientMap (TensorIndex.left A B p).val
         (algebraMap C A) (P.baseIdeal_le_comap_algebraMap_left _ _))))
-      (Spec.map (CommRingCat.ofHom (Ideal.quotientMap (TensorIndex.right A B p).1
+      (Spec.map (CommRingCat.ofHom (Ideal.quotientMap (TensorIndex.right A B p).val
         (algebraMap C B) (P.baseIdeal_le_comap_algebraMap_right _ _)))) := by
   have := preservesPullbacks_bigFppfOverToScheme 𝔅 S hS
   exact isPullback_congr_cospan
@@ -561,7 +563,7 @@ theorem isPullback_toScheme_tensorStage (p : TensorIndex A B) :
 the two stage rings. -/
 def tensorStageSpecIso (p : TensorIndex A B) :
     (BigFppfOver.toScheme 𝔅 S hS).obj (P.tensorStageDiagramOver.obj p) ≅
-      Spec (.of ((A ⧸ (TensorIndex.left A B p).1) ⊗[C] (B ⧸ (TensorIndex.right A B p).1))) :=
+      Spec (.of ((A ⧸ (TensorIndex.left A B p).val) ⊗[C] (B ⧸ (TensorIndex.right A B p).val))) :=
   IsPullback.isoIsPullback _ _ (P.isPullback_toScheme_tensorStage p)
     (isPullback_specQuotientTensor (P.baseIdeal_le_comap_algebraMap_left _ _)
       (P.baseIdeal_le_comap_algebraMap_right _ _))
@@ -571,8 +573,8 @@ def tensorStageSpecIso (p : TensorIndex A B) :
 theorem tensorStageSpecIso_hom_includeLeft (p : TensorIndex A B) :
     (P.tensorStageSpecIso p).hom ≫ Spec.map (CommRingCat.ofHom
         (Algebra.TensorProduct.includeLeftRingHom :
-          (A ⧸ (TensorIndex.left A B p).1) →+*
-            (A ⧸ (TensorIndex.left A B p).1) ⊗[C] (B ⧸ (TensorIndex.right A B p).1))) =
+          (A ⧸ (TensorIndex.left A B p).val) →+*
+            (A ⧸ (TensorIndex.left A B p).val) ⊗[C] (B ⧸ (TensorIndex.right A B p).val))) =
       (BigFppfOver.toScheme 𝔅 S hS).map (P.tensorStageFst.app p) :=
   IsPullback.isoIsPullback_hom_fst _ _ (P.isPullback_toScheme_tensorStage p)
     (isPullback_specQuotientTensor (P.baseIdeal_le_comap_algebraMap_left _ _)
@@ -583,9 +585,9 @@ theorem tensorStageSpecIso_hom_includeLeft (p : TensorIndex A B) :
 theorem tensorStageSpecIso_hom_includeRight (p : TensorIndex A B) :
     (P.tensorStageSpecIso p).hom ≫ Spec.map (CommRingCat.ofHom
         ((Algebra.TensorProduct.includeRight :
-          (B ⧸ (TensorIndex.right A B p).1) →ₐ[C]
-            (A ⧸ (TensorIndex.left A B p).1) ⊗[C]
-              (B ⧸ (TensorIndex.right A B p).1)).toRingHom)) =
+          (B ⧸ (TensorIndex.right A B p).val) →ₐ[C]
+            (A ⧸ (TensorIndex.left A B p).val) ⊗[C]
+              (B ⧸ (TensorIndex.right A B p).val)).toRingHom)) =
       (BigFppfOver.toScheme 𝔅 S hS).map (P.tensorStageSnd.app p) :=
   IsPullback.isoIsPullback_hom_snd _ _ (P.isPullback_toScheme_tensorStage p)
     (isPullback_specQuotientTensor (P.baseIdeal_le_comap_algebraMap_left _ _)
@@ -618,7 +620,8 @@ theorem tensorStageDiagram_map {p q : TensorIndex A B} (f : p ⟶ q) :
 product induce. -/
 theorem quotientTensorTransition_stageProjection
     {i i' : TopologicalRing.WeakIdealOfDefinitionIndex A}
-    {j j' : TopologicalRing.WeakIdealOfDefinitionIndex B} (hi : i'.1 ≤ i.1) (hj : j'.1 ≤ j.1)
+    {j j' : TopologicalRing.WeakIdealOfDefinitionIndex B} (hi : i'.val ≤
+        i.val) (hj : j'.val ≤ j.val)
     (z : TopologicalRing.CompletedTensorProduct (R := C) (M := A) (N := B)) :
     quotientTensorTransition C hi hj
         (TopologicalRing.stageProjection C P.weaklyAdmissibleLeft P.weaklyAdmissibleRight
@@ -633,8 +636,10 @@ of a weak ideal of definition of the completed tensor product, whose elements ar
 topologically nilpotent, and the next stage ideal is open. -/
 theorem quotientTensorTransition_ker_le_nilradical
     {i i' : TopologicalRing.WeakIdealOfDefinitionIndex A}
-    {j j' : TopologicalRing.WeakIdealOfDefinitionIndex B} (hi : i'.1 ≤ i.1) (hj : j'.1 ≤ j.1) :
-    RingHom.ker (quotientTensorTransition C hi hj) ≤ nilradical ((A ⧸ i'.1) ⊗[C] (B ⧸ j'.1)) := by
+    {j j' : TopologicalRing.WeakIdealOfDefinitionIndex B} (hi : i'.val ≤
+        i.val) (hj : j'.val ≤ j.val) :
+    RingHom.ker (quotientTensorTransition C hi hj) ≤ nilradical ((A ⧸ i'.val) ⊗[C]
+        (B ⧸ j'.val)) := by
   intro y hy
   obtain ⟨x, rfl⟩ := TopologicalRing.stageProjection_surjective C P.weaklyAdmissibleLeft
     P.weaklyAdmissibleRight i' j' y
@@ -709,7 +714,7 @@ theorem isThickening_tensorStageDiagram_map {p q : TensorIndex A B} (f : p ⟶ q
     refine ⟨IsClosedImmersion.spec_of_surjective _
       (quotientTensorTransition_surjective C (le_left_of_tensorIndex_hom f)
         (le_right_of_tensorIndex_hom f)), ?_⟩
-    show Function.Surjective (PrimeSpectrum.comap
+    change Function.Surjective (PrimeSpectrum.comap
       (quotientTensorTransition C (le_left_of_tensorIndex_hom f)
         (le_right_of_tensorIndex_hom f)))
     intro x
@@ -792,7 +797,7 @@ theorem isPullback_tensorStage_sheaf (p : TensorIndex A B) :
     intro J K g
     apply Sheaf.mono_sheafifiedYoneda_map_of_mono_underlying
       (BigFppfOver.topology 𝔅 S hS) (BigFppfOver.toScheme 𝔅 S hS)
-    show Mono (Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor (leOfHom g))))
+    change Mono (Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor (leOfHom g))))
     have : IsClosedImmersion (Spec.map (CommRingCat.ofHom
         (Ideal.Quotient.factor (leOfHom g)))) :=
       IsClosedImmersion.spec_of_surjective _ (Ideal.Quotient.factor_surjective (leOfHom g))
@@ -810,16 +815,16 @@ theorem isPullback_tensorStage_sheaf (p : TensorIndex A B) :
 
 /-- The sections of a stage of the fibre product: the tensor product of the two stage rings. -/
 def sectionsIso (p : TensorIndex A B) :
-    CommRingCat.of ((A ⧸ (TensorIndex.left A B p).1) ⊗[C]
-        (B ⧸ (TensorIndex.right A B p).1)) ≅
+    CommRingCat.of ((A ⧸ (TensorIndex.left A B p).val) ⊗[C]
+        (B ⧸ (TensorIndex.right A B p).val)) ≅
       Γ((BigFppfOver.toScheme 𝔅 S hS).obj (P.tensorStageDiagramOver.obj p), ⊤) :=
-  (Scheme.ΓSpecIso (CommRingCat.of ((A ⧸ (TensorIndex.left A B p).1) ⊗[C]
-      (B ⧸ (TensorIndex.right A B p).1)))).symm ≪≫
+  (Scheme.ΓSpecIso (CommRingCat.of ((A ⧸ (TensorIndex.left A B p).val) ⊗[C]
+      (B ⧸ (TensorIndex.right A B p).val)))).symm ≪≫
     Scheme.Γ.mapIso (P.tensorStageSpecIso p).op
 
 /-- The inverse of `sectionsIso` undoes it on elements. -/
 theorem sectionsIso_inv_hom_apply (p : TensorIndex A B)
-    (x : (A ⧸ (TensorIndex.left A B p).1) ⊗[C] (B ⧸ (TensorIndex.right A B p).1)) :
+    (x : (A ⧸ (TensorIndex.left A B p).val) ⊗[C] (B ⧸ (TensorIndex.right A B p).val)) :
     ((P.sectionsIso p).inv).hom (((P.sectionsIso p).hom).hom x) = x := by
   simp
 
@@ -843,7 +848,7 @@ theorem proj_surjective (p : TensorIndex A B) : Function.Surjective (P.proj p) :
     P.weaklyAdmissibleRight (TensorIndex.left A B p) (TensorIndex.right A B p)
     (((P.sectionsIso p).inv).hom y)
   refine ⟨x, ?_⟩
-  show ((P.sectionsIso p).hom).hom (TopologicalRing.stageProjection C _ _ _ _ x) = y
+  change ((P.sectionsIso p).hom).hom (TopologicalRing.stageProjection C _ _ _ _ x) = y
   rw [hx, P.sectionsIso_hom_inv_apply]
 
 /-- The kernel of the projection onto the sections of a stage is the corresponding stage ideal. -/
@@ -857,7 +862,7 @@ theorem ker_proj (p : TensorIndex A B) :
     have h2 := congrArg ((P.sectionsIso p).inv).hom h
     rw [P.sectionsIso_inv_hom_apply, map_zero] at h2
     exact h2
-  · show ((P.sectionsIso p).hom).hom (TopologicalRing.stageProjection C
+  · change ((P.sectionsIso p).hom).hom (TopologicalRing.stageProjection C
       P.weaklyAdmissibleLeft P.weaklyAdmissibleRight (TensorIndex.left A B p)
       (TensorIndex.right A B p) x) = 0
     rw [RingHom.mem_ker.mp hx, map_zero]
@@ -875,8 +880,8 @@ theorem coe_ker_proj (p : TensorIndex A B) :
     (RingHom.ker (P.proj p) : Set (TopologicalRing.CompletedTensorProduct
         (R := C) (M := A) (N := B))) =
       (TopologicalRing.projectionKernel (B := C) (A := A) (C := B)
-        (fun i : TopologicalRing.WeakIdealOfDefinitionIndex A => i.1)
-        (fun j : TopologicalRing.WeakIdealOfDefinitionIndex B => j.1)
+        (fun i : TopologicalRing.WeakIdealOfDefinitionIndex A => i.val)
+        (fun j : TopologicalRing.WeakIdealOfDefinitionIndex B => j.val)
         (TopologicalRing.hasBasis_nhds_zero_weakIdealOfDefinitionIndex P.weaklyAdmissibleLeft)
         (TopologicalRing.hasBasis_nhds_zero_weakIdealOfDefinitionIndex P.weaklyAdmissibleRight)
         (TensorIndex.left A B p) (TensorIndex.right A B p) : Set _) := by
@@ -889,8 +894,8 @@ theorem hasBasis_nhds_zero_ker_proj :
     (nhds (0 : TopologicalRing.CompletedTensorProduct (R := C) (M := A) (N := B))).HasBasis
       (fun _ : TensorIndex A B => True) (fun p => (RingHom.ker (P.proj p) : Set _)) := by
   refine (TopologicalRing.hasBasis_projectionKernel (B := C) (A := A) (C := B)
-    (fun i : TopologicalRing.WeakIdealOfDefinitionIndex A => i.1)
-    (fun j : TopologicalRing.WeakIdealOfDefinitionIndex B => j.1)
+    (fun i : TopologicalRing.WeakIdealOfDefinitionIndex A => i.val)
+    (fun j : TopologicalRing.WeakIdealOfDefinitionIndex B => j.val)
     (TopologicalRing.hasBasis_nhds_zero_weakIdealOfDefinitionIndex P.weaklyAdmissibleLeft)
     (TopologicalRing.hasBasis_nhds_zero_weakIdealOfDefinitionIndex
       P.weaklyAdmissibleRight)).to_hasBasis ?_ ?_
@@ -915,8 +920,8 @@ theorem sectionsIso_hom_comp_appTop {p q : TensorIndex A B} (f : p ⟶ q) :
     congrArg Scheme.Hom.appTop (P.toScheme_tensorStage_map_comp_specIso f)
   (Category.assoc _ _ _).trans
     ((congrArg (fun z => (Scheme.ΓSpecIso (CommRingCat.of
-          ((A ⧸ (TensorIndex.left A B q).1) ⊗[C]
-            (B ⧸ (TensorIndex.right A B q).1)))).inv ≫ z) h2).trans
+          ((A ⧸ (TensorIndex.left A B q).val) ⊗[C]
+            (B ⧸ (TensorIndex.right A B q).val)))).inv ≫ z) h2).trans
       ((Category.assoc _ _ _).symm.trans
         ((congrArg (fun z => z ≫ ((P.tensorStageSpecIso p).hom).appTop)
           (Scheme.ΓSpecIso_inv_naturality (CommRingCat.ofHom
@@ -1011,9 +1016,6 @@ attribute [local instance] sheaf_hasColimits
 over `S`, the two morphisms being the ones induced by continuous homomorphisms `C ⟶ A` and
 `C ⟶ B` over `S`. Then the fibre product `X ×_Z Y` is the formal spectrum of the completed
 tensor product `A ⊗̂_C B`, which is again weakly admissible. -/
-@[stacks 0AN3 "clause (3): the fibre product of two McQuillan affine formal algebraic spaces \
-over a McQuillan affine separated one is the formal spectrum of the completed tensor product \
-of their weakly admissible topological rings, at the hypotheses of the source"]
 theorem exists_formalSpectrum_completedTensorProduct (𝔅 : BigFppfSite.{u}) (S : Scheme.{u})
     (hS : 𝔅.Contains S) {A B C : Type u} [CommRing A] [TopologicalSpace A]
     [IsTopologicalRing A] [IsLinearTopology A A] [CommRing B] [TopologicalSpace B]

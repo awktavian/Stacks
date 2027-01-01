@@ -38,35 +38,24 @@ is coherent, the derived internal Hom out of a strictly perfect complex preserve
   cohomology, then every cohomology sheaf of `N` is coherent.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
 universe u
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 namespace AlgebraicGeometry.Space
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hF : IsAlgebraicSpace B S hS F)
-
-/-- The model equivalence preserves finite limits. -/
-instance modulesEquivModelModules_functor_preservesFiniteLimits :
-    PreservesFiniteLimits (modulesEquivModelModules B S hS F hF).functor := inferInstance
-
-/-- The model equivalence preserves finite colimits. -/
-instance modulesEquivModelModules_functor_preservesFiniteColimits :
-    PreservesFiniteColimits (modulesEquivModelModules B S hS F hF).functor := inferInstance
-
-/-- The inverse of the model equivalence is additive. -/
-instance modulesEquivModelModules_inverse_additive :
-    (modulesEquivModelModules B S hS F hF).inverse.Additive where
-  map_add := by intros; ext; rfl
 
 /-- The coherence class on the slice of the model at the model object of an étale chart `V`:
 the modules whose transport to the slice of `X` at `V` is coherent. -/
@@ -86,18 +75,6 @@ theorem isWeakSerre_modelSliceCoherent (V : (smallEtaleRingedSite B S hS F hF).C
     (SheafOfModules.isCoherentOnSite ((Stacks.SheafOfModules.Tensor.ringSheaf
       (smallEtaleRingedSite B S hS F hF).O).over V))
   WeakSerre.isWeakSerre_of_isWeakSerreClass _
-
-/-- Restriction of model modules to a slice preserves finite limits. -/
-instance modelOverFunctor_preservesFiniteLimits (W : (smallEtaleModelRingedSite B S hS F hF).C) :
-    PreservesFiniteLimits (SheafOfModules.overFunctor.{u}
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleModelRingedSite B S hS F hF).O) W) :=
-  Stacks.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteLimits W
-
-/-- Restriction of model modules to a slice preserves finite colimits. -/
-instance modelOverFunctor_preservesFiniteColimits (W : (smallEtaleModelRingedSite B S hS F hF).C) :
-    PreservesFiniteColimits (SheafOfModules.overFunctor.{u}
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleModelRingedSite B S hS F hF).O) W) :=
-  Stacks.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteColimits W
 
 /-- The inverse of the slice equivalence is additive. -/
 instance modelSliceModulesEquiv_inverse_additive (V : (smallEtaleRingedSite B S hS F hF).C) :

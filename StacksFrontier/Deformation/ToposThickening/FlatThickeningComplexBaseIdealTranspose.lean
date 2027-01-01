@@ -20,7 +20,7 @@ The transpose along `(f')^* ⊣ (f')_*` of the reduction `(f')^*𝒥 ⟶ i_*f^*�
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (pushforwardCommRingFunctor pushforwardModuleFunctor)
 open Stacks.Sheaves.RingedToposModules.RingedToposHom (pullbackModules)
 
@@ -28,8 +28,8 @@ universe v u w v' u' vS uS wS vS' uS' wS'
 
 namespace Deformation.ToposThickening
 
-variable {X : RingedTopos.{v, u, w}} {X' : RingedTopos.{v', u', w}}
-  {S : RingedTopos.{vS, uS, wS}} {S' : RingedTopos.{vS', uS', wS'}}
+variable {X : RingedSite.{u, v, w}} {X' : RingedSite.{u', v', w}}
+  {S : RingedSite.{uS, vS, wS}} {S' : RingedSite.{uS', vS', wS'}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [X'.J.HasSheafCompose (forget RingCat.{w})]
   [S.J.HasSheafCompose (forget RingCat.{wS})] [S'.J.HasSheafCompose (forget RingCat.{wS'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -43,7 +43,6 @@ variable {X : RingedTopos.{v, u, w}} {X' : RingedTopos.{v', u', w}}
   [HasWeakSheafify X'.J AddCommGrpCat.{w}] [X'.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   [HasWeakSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   [HasWeakSheafify S.J AddCommGrpCat.{wS}] [S.J.WEqualsLocallyBijective AddCommGrpCat.{wS}]
-  [HasSheafify X'.J AddCommGrpCat.{w}]
   (i : RingedToposHom X X') (t : RingedToposHom S S')
   (f : RingedToposHom X S) (f' : RingedToposHom X' S')
   (hi : FirstOrderThickening i) (ht : FirstOrderThickening t)
@@ -66,13 +65,18 @@ theorem basePullbackIdealIsoPullback_inv :
       eqToHom (congrArg (fun φ => (pullbackModules φ).obj
           ((pullbackModules f'.toModulesHom).obj ht.idealOfThickening.I))
           i.toModulesHom_eq_toRingedToposModulesHom).symm ≫
-      (eqToIso (basePullbackIdealIsoPullback._proof_3 t f ht) ≪≫
+      (eqToIso (basePullbackIdeal_eq_pullbackModules_toModulesHom t f ht) ≪≫
         ((MorphismOfThickenings.ofFirstOrderThickenings i t f f' hi ht comm).pullbackComparison.app
-          ht.idealOfThickening.I).symm).inv := by
-  unfold basePullbackIdealIsoPullback
-  exact iso_mpr_inv (fun φ => (pullbackModules φ).obj
+          ht.idealOfThickening.I).symm).inv :=
+  iso_mpr_inv (fun φ => (pullbackModules φ).obj
     ((pullbackModules f'.toModulesHom).obj ht.idealOfThickening.I))
-    i.toModulesHom_eq_toRingedToposModulesHom _ _
+    i.toModulesHom_eq_toRingedToposModulesHom
+    (eqToIso (basePullbackIdeal_eq_pullbackModules_toModulesHom t f ht) ≪≫
+        ((MorphismOfThickenings.ofFirstOrderThickenings i t f f' hi ht comm).pullbackComparison.app
+          ht.idealOfThickening.I).symm)
+    (congrArg (fun φ => basePullbackIdeal t f ht ≅ (pullbackModules φ).obj
+      ((pullbackModules f'.toModulesHom).obj ht.idealOfThickening.I))
+      i.toModulesHom_eq_toRingedToposModulesHom.symm)
 
 omit [X.J.HasSheafCompose (forget RingCat.{w})] in
 /-- Two mutually inverse transports, followed by a morphism. -/
@@ -94,7 +98,7 @@ theorem eqToHom_comp_basePullbackIdealIsoPullback_inv_eq :
       eqToHom (congrArg (fun φ => (pullbackModules φ).obj
           ((pullbackModules f'.toModulesHom).obj ht.idealOfThickening.I))
           i.toModulesHom_eq_toRingedToposModulesHom).symm ≫
-      (eqToIso (basePullbackIdealIsoPullback._proof_3 t f ht) ≪≫
+      (eqToIso (basePullbackIdeal_eq_pullbackModules_toModulesHom t f ht) ≪≫
         ((MorphismOfThickenings.ofFirstOrderThickenings i t f f' hi ht comm).pullbackComparison.app
           ht.idealOfThickening.I).symm).inv :=
   congrArg (fun x => eqToHom (congrArg (fun g => (pullbackModules g).obj
@@ -110,7 +114,7 @@ theorem eqToHom_comp_basePullbackIdealIsoPullback_inv :
           ((pullbackModules f'.toModulesHom).obj ht.idealOfThickening.I))
           i.toModulesHom_eq_toRingedToposModulesHom.symm).symm ≫
       (basePullbackIdealIsoPullback i t f f' hi ht comm).inv =
-      (eqToIso (basePullbackIdealIsoPullback._proof_3 t f ht) ≪≫
+      (eqToIso (basePullbackIdeal_eq_pullbackModules_toModulesHom t f ht) ≪≫
         ((MorphismOfThickenings.ofFirstOrderThickenings i t f f' hi ht comm).pullbackComparison.app
           ht.idealOfThickening.I).symm).inv :=
   (eqToHom_comp_basePullbackIdealIsoPullback_inv_eq i t f f' hi ht comm).trans
@@ -203,7 +207,6 @@ theorem eqToHom_comp_basePullbackIdealIsoPullback_inv_eq_squarePullbackCompariso
         ((squarePullbackComparison i t f f' hi ht comm).app ht.idealOfThickening.I).symm).inv :=
   eqToHom_comp_basePullbackIdealIsoPullback_inv i t f f' hi ht comm
 
-omit [HasSheafify X'.J AddCommGrpCat.{w}] in
 include comm in
 /-- The conjugate of the comparison of the two composite left adjoints is the comparison
 `t_*f_* = (t ∘ f)_* = (f' ∘ i)_* = f'_*i_*` of direct images. -/
@@ -218,7 +221,6 @@ theorem conjugateEquiv_squarePullbackComparison_hom :
   conjugateEquiv_pullbackComparison_hom
     (MorphismOfThickenings.ofFirstOrderThickenings i t f f' hi ht comm)
 
-omit [HasSheafify X'.J AddCommGrpCat.{w}] in
 include comm in
 /-- The unit property of the comparison of direct images. -/
 theorem unit_comp_pushforwardComparison_app :
@@ -243,7 +245,6 @@ theorem unit_comp_pushforwardComparison_app :
       (RingedToposHom.pullbackAdjPushforwardModules i))
     (squarePullbackComparison i t f f' hi ht comm).hom ht.idealOfThickening.I
 
-omit [HasSheafify X'.J AddCommGrpCat.{w}] in
 include comm in
 /-- **The transpose of the reduction `(f')^*𝒥 ⟶ i_*f^*𝒥` along `f'`** is the unit of
 `t^*f^* ⊣ f_*t_*` at `𝒥`, read through `t_*f_* = (t ∘ f)_* = (f' ∘ i)_* = f'_*i_*`. -/
@@ -275,8 +276,7 @@ theorem unit_comp_map_basePullbackIdealReduction :
     (unit_comp_pushforwardComparison_app i t f f' hi ht comm)
 
 omit [HasWeakSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
-  [HasWeakSheafify S.J AddCommGrpCat.{wS}] [S.J.WEqualsLocallyBijective AddCommGrpCat.{wS}]
-  [HasSheafify X'.J AddCommGrpCat.{w}] in
+  [HasWeakSheafify S.J AddCommGrpCat.{wS}] [S.J.WEqualsLocallyBijective AddCommGrpCat.{wS}] in
 include comm in
 /-- The induced map of defining ideals `(f')^*𝒥 ⟶ I` of Stacks 08M7, transposed along `f'`. -/
 theorem homEquiv_ofFirstOrderThickenings_idealMap_comp_incl :
@@ -286,6 +286,12 @@ theorem homEquiv_ofFirstOrderThickenings_idealMap_comp_incl :
           hi.idealOfThickening.incl) =
       ht.idealOfThickening.incl ≫ RingedToposHom.unitStructureMap f' :=
   (MorphismOfThickenings.ofFirstOrderThickenings i t f f' hi ht comm).homEquiv_idealMap_comp_incl
+
+/-! The identification `f^*𝒥 = I` of Situation 08VV assumes `HasSheafify` on `Sh(D)`. -/
+
+section IdealIdentification
+
+variable [HasSheafify X'.J AddCommGrpCat.{w}]
 
 include comm in
 /-- The reduction followed by the identification `f^*𝒥 = I` and the inclusion `I ⊂ O'`. -/
@@ -329,5 +335,7 @@ theorem unit_comp_map_comp_basePullbackIdealIsoIdeal_comp_incl (hf' : f'.IsFlat)
       hstrict]
   exact (Adjunction.homEquiv_unit _ _ _ _).symm.trans
     (homEquiv_ofFirstOrderThickenings_idealMap_comp_incl i t f f' hi ht comm)
+
+end IdealIdentification
 
 end Deformation.ToposThickening

@@ -63,22 +63,23 @@ spaces over `S`. -/
 theorem prop_algebraicSpaceMap_congr
     (P : MorphismProperty (AlgebraicSpaces B S hS)) [P.RespectsIso]
     (U : BigFppfOver B S hS)
-    {F F' : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u}
-    (hF : IsAlgebraicSpace B U.left.1 U.left.2 F)
-    (hF' : IsAlgebraicSpace B U.left.1 U.left.2 F')
+    {F F' : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u}
+    (hF : IsAlgebraicSpace B U.left.obj U.left.property F)
+    (hF' : IsAlgebraicSpace B U.left.obj U.left.property F')
     (i : F ≅ F') :
     P (algebraicSpaceMap B S hS U
-        ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)) ↔
+        ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩)) ↔
       P (algebraicSpaceMap B S hS U
-        ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F', hF'⟩)) := by
+        ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
+            ⟨F', hF'⟩)) := by
   rw [prop_algebraicSpaceMap_iff B S hS P U F hF, prop_algebraicSpaceMap_iff B S hS P U F' hF']
   refine P.arrow_mk_iso_iff (Arrow.isoMk
     (ObjectProperty.isoMk _ ((OverShriek.relocalizePresheafFunctor U.hom).mapIso i))
     (Iso.refl _) ?_)
   apply ObjectProperty.hom_ext
-  show (OverShriek.relocalizePresheafFunctor U.hom).map i.hom ≫
+  change (OverShriek.relocalizePresheafFunctor U.hom).map i.hom ≫
     OverShriek.relocalizeToYoneda U.hom F' = _ ≫ 𝟙 _
-  exact (relocalizeToYoneda_naturality B U.left.1 S U.left.2 hS U.hom i.hom).trans
+  exact (relocalizeToYoneda_naturality B U.left.obj S U.left.property hS U.hom i.hom).trans
     (Category.comp_id _).symm
 
 /-- **One representing algebraic space suffices to test a relative property.** A 1-morphism
@@ -91,16 +92,16 @@ theorem hasRelativeProperty_of_exists_representing
     {𝒳 𝒴 : CatFiberedInGroupoids.{u, u, u + 1, u + 1} (BigFppfOver B S hS)} (f : 𝒳 ⟶ 𝒴)
     (hf : IsRepresentableByAlgebraicSpaces B S hS f.hom)
     (h : ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj)
+      (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj)
       (_hy : y ⋙ 𝒴.val.p = Over.map U.hom),
-      ∃ (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-        (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+      ∃ (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+        (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒴.val.p y
             (CatFiberedInGroupoids.homFunctor f))
           (presheafOfCategories (F ⋙ typeToCat)).p) ∧
         P (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩))) :
+          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩))) :
     HasRelativeProperty B S hS P f hf := by
   intro U y hy F' hF' he'
   obtain ⟨e'⟩ := he'
@@ -111,7 +112,7 @@ theorem hasRelativeProperty_of_exists_representing
       (CatFiberedInGroupoids.homFunctor f) 𝒳.isFiberedInGroupoids 𝒴.isFiberedInGroupoids hy
       (CatFiberedInGroupoids.homFunctor_comp_p f)
   exact (prop_algebraicSpaceMap_congr B S hS P U hF hF'
-    (representingIso B U.left.1 U.left.2
+    (representingIso B U.left.obj U.left.property
       (𝒲 := CatFiberedInGroupoids.mk (BasedCategory.ofFunctor _) hfib) F F' e e')).mp hP
 
 /-- The inclusion of a subfunctor of `yoneda` of the terminal object of the big fppf site of `W`
@@ -126,22 +127,22 @@ theorem subfunctor_ι_eq_toYonedaId (W : Scheme.{u}) (hW : B.Contains W)
 /-- **An open subspace of the terminal object of the big fppf site of `U` has open immersion
 structural morphism over `S`.** -/
 theorem isOpenImmersion_algebraicSpaceMap_of_isOpenSubspace (U : BigFppfOver B S hS)
-    (G : Subfunctor (yoneda.obj (Over.mk (𝟙 (B.obj U.left.2))) :
-      (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u))
-    (hG : Space.IsOpenSubspace B U.left.1 U.left.2 G) :
+    (G : Subfunctor (yoneda.obj (Over.mk (𝟙 (B.obj U.left.property))) :
+      (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u))
+    (hG : Space.IsOpenSubspace B U.left.obj U.left.property G) :
     Space.IsOpenImmersion B S hS
       (algebraicSpaceMap B S hS U
-        ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj
+        ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
           ⟨G.toFunctor, hG.1⟩)).hom := by
   have := Space.openImmersion_isLocalAtTarget_fpqc.{u, u} B S hS
   refine (prop_algebraicSpaceMap_iff B S hS (Space.openImmersionProperty B S hS) U
     G.toFunctor hG.1).mpr ?_
-  show Space.IsOpenImmersion B S hS (OverShriek.relocalizeToYoneda U.hom G.toFunctor)
-  have _ := isIso_relocalizeToYoneda_yonedaId B U.left.1 S U.left.2 hS U.hom
-  rw [← relocalizeToYoneda_eq_map_toYonedaId B U.left.1 S U.left.2 hS U.hom G.toFunctor]
+  change Space.IsOpenImmersion B S hS (OverShriek.relocalizeToYoneda U.hom G.toFunctor)
+  have _ := isIso_relocalizeToYoneda_yonedaId B U.left.obj S U.left.property hS U.hom
+  rw [← relocalizeToYoneda_eq_map_toYonedaId B U.left.obj S U.left.property hS U.hom G.toFunctor]
   refine (MorphismProperty.cancel_right_of_respectsIso _ _ _).mpr ?_
   refine OverShriek.presheaf_map_relocalize U.hom (fun _ hm => hm) ?_
-  rw [← subfunctor_ι_eq_toYonedaId B U.left.1 U.left.2 G]
+  rw [← subfunctor_ι_eq_toYonedaId B U.left.obj U.left.property G]
   exact hG.2
 
 variable (𝒳 : AlgebraicStacks.{u, w} B S hS)

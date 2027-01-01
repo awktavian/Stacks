@@ -183,7 +183,7 @@ private lemma affine_isOpenMap_tensorProduct_includeLeft_of_forall_isOpenMap_mvP
         PrimeSpectrum.basicOpen p) := by
     have hh := h k W (by
       dsimp [W]
-      exact (PrimeSpectrum.basicOpen p).2)
+      exact (PrimeSpectrum.basicOpen p).is_open')
     change IsOpen (⇑(Spec.map (CommRingCat.ofHom
       (MvPolynomial.map (σ := ULift.{u} (Fin k)) (algebraMap A B)))) '' W) at hh
     rw [hmap] at hh

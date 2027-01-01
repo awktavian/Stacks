@@ -207,7 +207,7 @@ theorem isQuasicoherent_homology_derivedPushforward {X Y : Scheme.{u}} (f : X ‚ü
     ((DerivedCategory.homologyFunctor Y.Modules i).obj
       ((derivedPushforward f).obj K.obj)).IsQuasicoherent :=
   AlgebraicGeometry.AnyModel.isQuasicoherent_homologyFunctor_derivedPushforward_of_qcqs_anyTarget
-    f K.obj K.2 i
+    f K.obj K.property i
 
 end Stacks.Duality
 

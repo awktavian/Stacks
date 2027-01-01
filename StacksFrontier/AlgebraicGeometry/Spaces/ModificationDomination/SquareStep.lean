@@ -90,9 +90,9 @@ is an isomorphism over a quasi-compact open subspace `U ⊆ Y` is dominated by a
 blowup: there are a `U`-admissible blowup `b : Y' ⟶ Y` and a morphism `g : Y' ⟶ X` with
 `g ≫ f = b`. -/
 def DominatesModifications (Y : AlgebraicSpaces B S hS) : Prop :=
-  ∀ (U : OpenSubspaces B S hS Y.1), IsQuasiCompactSpace B S hS U.1.toFunctor →
+  ∀ (U : OpenSubspaces B S hS Y.obj), IsQuasiCompactSpace B S hS U.val.toFunctor →
     ∀ (X : AlgebraicSpaces B S hS) (f : X ⟶ Y), IsProper B S hS f.hom →
-      IsIso (pullback.snd f.hom U.1.ι) →
+      IsIso (pullback.snd f.hom U.val.ι) →
         ∃ (Y' : AlgebraicSpaces B S hS) (b : Y' ⟶ Y), IsAdmissibleBlowup B S hS U b ∧
           ∃ g : Y' ⟶ X, g ≫ f = b
 
@@ -102,7 +102,7 @@ theorem DominatesSections.dominatesModifications {Y : AlgebraicSpaces B S hS}
     (h : DominatesSections Y) : DominatesModifications Y := by
   intro U hUqc X f hf hiso
   obtain ⟨Y', b, hb, g, hg, -⟩ := h U hUqc X f hf
-    (inv (pullback.snd f.hom U.1.ι) ≫ pullback.fst f.hom U.1.ι)
+    (inv (pullback.snd f.hom U.val.ι) ≫ pullback.fst f.hom U.val.ι)
     (by rw [Category.assoc, pullback.condition, IsIso.inv_hom_id_assoc])
   exact ⟨Y', b, hb, g, hg⟩
 
@@ -115,18 +115,20 @@ theorem isIso_snd_of_isPullback_comp {C : Type*} [Category C] [HasPullbacks C] {
 
 /-- The projection to the source of the base change of a proper morphism `b` along `φ` is proper. -/
 private theorem isProper_fst_pullback_of_isProper {W W₁ : AlgebraicSpaces B S hS}
-    {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hV : IsAlgebraicSpace B S hS V) (φ : V ⟶ W.1)
+    {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hV : IsAlgebraicSpace B S hS V) (φ : V ⟶ W.obj)
     {b : W₁ ⟶ W} (hb : IsProper B S hS b.hom) : IsProper B S hS (pullback.fst φ b.hom) :=
-  isProper_of_isPullback B S hS (isAlgebraicSpace_pullback B S hS φ b.hom hV W₁.2 W.2) W₁.2 hV W.2
+  isProper_of_isPullback B S hS (isAlgebraicSpace_pullback B S hS φ b.hom hV W₁.property
+      W.property) W₁.property hV W.property
     (IsPullback.of_hasPullback φ b.hom).flip hb
 
 /-- **The base change of an admissible blowup along an affine étale morphism dominates sections**:
 it is a quasi-compact quasi-separated scheme. -/
 theorem dominatesSections_pullback_of_isAffineSpace {W W₁ : AlgebraicSpaces B S hS}
     {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hV : IsAlgebraicSpace B S hS V)
-    (hVaff : IsAffineSpace B S hS V) (φ : V ⟶ W.1) (hφ : IsEtale B S hS φ)
-    {U₀ : OpenSubspaces B S hS W.1} {b₁ : W₁ ⟶ W} (hb₁ : IsAdmissibleBlowup B S hS U₀ b₁) :
-    DominatesSections (⟨pullback φ b₁.hom, isAlgebraicSpace_pullback B S hS φ b₁.hom hV W₁.2 W.2⟩ :
+    (hVaff : IsAffineSpace B S hS V) (φ : V ⟶ W.obj) (hφ : IsEtale B S hS φ)
+    {U₀ : OpenSubspaces B S hS W.obj} {b₁ : W₁ ⟶ W} (hb₁ : IsAdmissibleBlowup B S hS U₀ b₁) :
+    DominatesSections (⟨pullback φ b₁.hom,
+        isAlgebraicSpace_pullback B S hS φ b₁.hom hV W₁.property W.property⟩ :
       AlgebraicSpaces B S hS) := by
   let : HasSheafify (BigFppfOver.topology B S hS) (Type u) :=
     AlgebraicGeometry.hasSheafify_bigFppfOver B S hS
@@ -135,17 +137,19 @@ theorem dominatesSections_pullback_of_isAffineSpace {W W₁ : AlgebraicSpaces B 
   obtain ⟨T, hTaff, ⟨eV⟩⟩ := hVaff
   obtain ⟨Z₁, hZ₁fp, -, hZ₁bl⟩ := hb₁
   have hV₁ : IsAlgebraicSpace B S hS (pullback φ b₁.hom) :=
-    isAlgebraicSpace_pullback B S hS φ b₁.hom hV W₁.2 W.2
+    isAlgebraicSpace_pullback B S hS φ b₁.hom hV W₁.property W.property
   let a : schemeSpace T ⟶ W := ObjectProperty.homMk (eV.inv ≫ φ)
   have ha : IsEtale B S hS a.hom := isEtale_comp B S hS (isEtale_of_iso B S hS eV.symm) hφ
   have hsqp : IsPullback (pullback.fst φ b₁.hom ≫ eV.hom) (pullback.snd φ b₁.hom)
       (eV.inv ≫ φ) b₁.hom :=
     (IsPullback.of_hasPullback φ b₁.hom).of_iso (Iso.refl _) eV (Iso.refl _) (Iso.refl _)
       (by simp) (by simp) (by simp) (by simp)
-  have hsq := isPullback_homMk B S hS (isAlgebraicSpace_yoneda B S hS T) W₁.2 W.2 hV₁ hsqp
-  have hpfp : IsFinitePresentation B S hS (preimageClosedSubspace a Z₁).1.ι :=
-    isFinitePresentation_of_isPullback B S hS (preimageClosedSubspace a Z₁).2.1 Z₁.2.1
-      (isAlgebraicSpace_yoneda B S hS T) W.2 (Subfunctor.isPullback_preimage a.hom Z₁.1) hZ₁fp
+  have hsq := isPullback_homMk B S hS (isAlgebraicSpace_yoneda B S hS
+      T) W₁.property W.property hV₁ hsqp
+  have hpfp : IsFinitePresentation B S hS (preimageClosedSubspace a Z₁).val.ι :=
+    isFinitePresentation_of_isPullback B S hS (preimageClosedSubspace a Z₁).property.1 Z₁.property.1
+      (isAlgebraicSpace_yoneda B S hS T) W.property (Subfunctor.isPullback_preimage a.hom
+          Z₁.val) hZ₁fp
   have hcU := contains_reesChartSituation_centreIdeal _ hpfp (selfPresentation B S hS T)
   have hcR := contains_reesRelationSituation_centreIdeal _ hpfp (selfPresentation B S hS T)
   have hcRR := contains_reesDoubleSituation_centreIdeal _ hpfp (selfPresentation B S hS T)
@@ -179,10 +183,10 @@ theorem dominatesSections_pullback_of_isAffineSpace {W W₁ : AlgebraicSpaces B 
 `(U ⊆ W, φ : V ⟶ W)` be an elementary distinguished square with `W` quasi-compact and
 quasi-separated, `U` quasi-compact and `V` affine. If `U` dominates modifications, so does `W`. -/
 theorem dominatesModifications_of_isElementaryDistinguishedSquare {W : AlgebraicSpaces B S hS}
-    {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (U : Subfunctor W.1) (φ : V ⟶ W.1)
-    (hsq : IsElementaryDistinguishedSquare B S hS W.2 U φ)
-    (hWqc : IsQuasiCompactSpace B S hS W.1)
-    (hWqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal W.1)
+    {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (U : Subfunctor W.obj) (φ : V ⟶ W.obj)
+    (hsq : IsElementaryDistinguishedSquare B S hS W.property U φ)
+    (hWqc : IsQuasiCompactSpace B S hS W.obj)
+    (hWqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal W.obj)
     (hUqc : IsQuasiCompactSpace B S hS U.toFunctor) (hVaff : IsAffineSpace B S hS V)
     (hPU : DominatesModifications
       (⟨U.toFunctor, hsq.isOpenSubspace.1⟩ : AlgebraicSpaces B S hS)) :
@@ -194,57 +198,59 @@ theorem dominatesModifications_of_isElementaryDistinguishedSquare {W : Algebraic
   have hUo : IsOpenSubspace B S hS U := hsq.isOpenSubspace
   have hV : IsAlgebraicSpace B S hS V := hsq.isAlgebraicSpace
   let A : OpenSubspaces B S hS U.toFunctor :=
-    ⟨U₀.1.preimage U.ι, isOpenSubspace_preimage B S hS U.ι U₀.1 W.2 hUo.1 U₀.2⟩
-  have hAqc : IsQuasiCompactSpace B S hS A.1.toFunctor :=
-    isQuasiCompactSpace_preimage_toFunctor B S hS hZ W.2 hWqs hUo.1 hUqc U₀.1 hU₀qc U.ι
+    ⟨U₀.val.preimage U.ι, isOpenSubspace_preimage B S hS U.ι U₀.val W.property hUo.1 U₀.property⟩
+  have hAqc : IsQuasiCompactSpace B S hS A.val.toFunctor :=
+    isQuasiCompactSpace_preimage_toFunctor B S hS hZ W.property hWqs hUo.1 hUqc U₀.val hU₀qc U.ι
   let XU : AlgebraicSpaces B S hS :=
-    ⟨pullback f.hom U.ι, isAlgebraicSpace_pullback B S hS f.hom U.ι X.2 hUo.1 W.2⟩
+    ⟨pullback f.hom U.ι, isAlgebraicSpace_pullback B S hS f.hom U.ι X.property hUo.1 W.property⟩
   let fU : XU ⟶ (⟨U.toFunctor, hUo.1⟩ : AlgebraicSpaces B S hS) :=
     ObjectProperty.homMk (pullback.snd f.hom U.ι)
   have hfU : IsProper B S hS fU.hom :=
-    isProper_of_isPullback B S hS XU.2 X.2 hUo.1 W.2 (IsPullback.of_hasPullback f.hom U.ι) hf
-  have hisoU : IsIso (pullback.snd fU.hom A.1.ι) := by
-    have h := (IsPullback.of_hasPullback (pullback.snd f.hom U.ι) A.1.ι).paste_horiz
+    isProper_of_isPullback B S hS XU.property X.property hUo.1 W.property (IsPullback.of_hasPullback
+        f.hom U.ι) hf
+  have hisoU : IsIso (pullback.snd fU.hom A.val.ι) := by
+    have h := (IsPullback.of_hasPullback (pullback.snd f.hom U.ι) A.val.ι).paste_horiz
       (IsPullback.of_hasPullback f.hom U.ι)
     rw [← Subfunctor.fromPreimage_ι] at h
-    exact isIso_snd_of_isPullback_comp f.hom U₀.1.ι _ h
+    exact isIso_snd_of_isPullback_comp f.hom U₀.val.ι _ h
   obtain ⟨U', bU, hbU, gU, hgU⟩ := hPU A hAqc XU fU hfU hisoU
   /- Extend the blowup of `U` to `W` (Stacks 086D). -/
   obtain ⟨W₁, b₁, hb₁, e₁, he₁⟩ := exists_isAdmissibleBlowup_isPullback' hZ hWqc hWqs U₀
     ⟨U, hUo⟩ hU₀qc hUqc bU hbU
   have hφ : IsEtale B S hS φ := hsq.isEtale
   let V₁ : AlgebraicSpaces B S hS :=
-    ⟨pullback φ b₁.hom, isAlgebraicSpace_pullback B S hS φ b₁.hom hV W₁.2 W.2⟩
+    ⟨pullback φ b₁.hom, isAlgebraicSpace_pullback B S hS φ b₁.hom hV W₁.property W.property⟩
   have hDV₁ : DominatesSections V₁ := dominatesSections_pullback_of_isAffineSpace hV hVaff φ hφ hb₁
-  let p : V₁.1 ⟶ W.1 := pullback.fst φ b₁.hom ≫ φ
+  let p : V₁.obj ⟶ W.obj := pullback.fst φ b₁.hom ≫ φ
   have hp : p = pullback.snd φ b₁.hom ≫ b₁.hom := pullback.condition
   have hVqc : IsQuasiCompactSpace B S hS V := IsAffineSpace.isQuasiCompactSpace hVaff
   have hfstp := isProper_fst_pullback_of_isProper hV φ (IsAdmissibleBlowup.isProper B S hS hb₁)
-  have hV₁qc : IsQuasiCompactSpace B S hS V₁.1 :=
+  have hV₁qc : IsQuasiCompactSpace B S hS V₁.obj :=
     isQuasiCompactSpace_of_isQuasiCompact B S hS hV hVqc _ hfstp.2.1.2
-  let O₀ : OpenSubspaces B S hS W.1 := openSubspaceUnion B S hS W U₀ ⟨U, hUo⟩
-  have hO₀qc : IsQuasiCompactSpace B S hS O₀.1.toFunctor := by
-    refine isQuasiCompactSpace_of_isCompact_range B S hS W.2 O₀.2 ?_
-    show IsCompact (subspacePointSet B S hS W.1 O₀.1)
+  let O₀ : OpenSubspaces B S hS W.obj := openSubspaceUnion B S hS W U₀ ⟨U, hUo⟩
+  have hO₀qc : IsQuasiCompactSpace B S hS O₀.val.toFunctor := by
+    refine isQuasiCompactSpace_of_isCompact_range B S hS W.property O₀.property ?_
+    change IsCompact (subspacePointSet B S hS W.obj O₀.val)
     rw [subspacePointSet_openSubspaceUnion]
     refine IsCompact.union ?_ ?_
-    · have := compactSpace_points_of_isQuasiCompactSpace B S hS U₀.2.1 hU₀qc
-      exact isCompact_range (continuous_pointsMap B S hS U₀.1.ι)
+    · have := compactSpace_points_of_isQuasiCompactSpace B S hS U₀.property.1 hU₀qc
+      exact isCompact_range (continuous_pointsMap B S hS U₀.val.ι)
     · have := compactSpace_points_of_isQuasiCompactSpace B S hS hUo.1 hUqc
       exact isCompact_range (continuous_pointsMap B S hS U.ι)
-  let O : OpenSubspaces B S hS V₁.1 :=
-    ⟨O₀.1.preimage p, isOpenSubspace_preimage B S hS p O₀.1 W.2 V₁.2 O₀.2⟩
-  have hOqc : IsQuasiCompactSpace B S hS O.1.toFunctor :=
-    isQuasiCompactSpace_preimage_toFunctor B S hS hZ W.2 hWqs V₁.2 hV₁qc O₀.1 hO₀qc p
-  let Pa : Subfunctor O.1.toFunctor := U₀.1.preimage (O.1.ι ≫ p)
-  let Pb : Subfunctor O.1.toFunctor := U.preimage (O.1.ι ≫ p)
+  let O : OpenSubspaces B S hS V₁.obj :=
+    ⟨O₀.val.preimage p, isOpenSubspace_preimage B S hS p O₀.val W.property V₁.property O₀.property⟩
+  have hOqc : IsQuasiCompactSpace B S hS O.val.toFunctor :=
+    isQuasiCompactSpace_preimage_toFunctor B S hS hZ W.property hWqs V₁.property hV₁qc O₀.val
+      hO₀qc p
+  let Pa : Subfunctor O.val.toFunctor := U₀.val.preimage (O.val.ι ≫ p)
+  let Pb : Subfunctor O.val.toFunctor := U.preimage (O.val.ι ≫ p)
   have hPa : IsOpenSubspace B S hS Pa :=
-    isOpenSubspace_preimage B S hS (O.1.ι ≫ p) U₀.1 W.2 O.2.1 U₀.2
+    isOpenSubspace_preimage B S hS (O.val.ι ≫ p) U₀.val W.property O.property.1 U₀.property
   have hPb : IsOpenSubspace B S hS Pb :=
-    isOpenSubspace_preimage B S hS (O.1.ι ≫ p) U W.2 O.2.1 hUo
+    isOpenSubspace_preimage B S hS (O.val.ι ≫ p) U W.property O.property.1 hUo
   have hcovE : IsEtaleCovering B S hS (fun | false => Pa.toFunctor | true => Pb.toFunctor)
       (fun | false => Pa.ι | true => Pb.ι) := by
-    refine ⟨O.2.1, ?_, ?_, ?_⟩
+    refine ⟨O.property.1, ?_, ?_, ?_⟩
     · rintro (_ | _)
       · exact hPa.1
       · exact hPb.1
@@ -252,33 +258,33 @@ theorem dominatesModifications_of_isElementaryDistinguishedSquare {W : Algebraic
       · exact isEtale_of_presheaf_etale B S hS (presheaf_etale_of_isOpenImmersion B S hS hPa.2)
       · exact isEtale_of_presheaf_etale B S hS (presheaf_etale_of_isOpenImmersion B S hS hPb.2)
     · refine Set.eq_univ_iff_forall.mpr fun x => ?_
-      have hx : pointsMap B S hS _ (O.1.ι ≫ p) x ∈ subspacePointSet B S hS W.1 O₀.1 := by
-        have h : pointsMap B S hS _ O.1.ι x ∈ subspacePointSet B S hS V₁.1 O.1 := ⟨x, rfl⟩
+      have hx : pointsMap B S hS _ (O.val.ι ≫ p) x ∈ subspacePointSet B S hS W.obj O₀.val := by
+        have h : pointsMap B S hS _ O.val.ι x ∈ subspacePointSet B S hS V₁.obj O.val := ⟨x, rfl⟩
         rw [subspacePointSet_preimage B S hS] at h
         rwa [pointsMap_comp_apply]
       rw [subspacePointSet_openSubspaceUnion] at hx
       rcases hx with hx | hx
-      · have h : x ∈ subspacePointSet B S hS O.1.toFunctor Pa := by
+      · have h : x ∈ subspacePointSet B S hS O.val.toFunctor Pa := by
           rwa [subspacePointSet_preimage B S hS]
         exact Set.mem_iUnion.mpr ⟨false, h⟩
-      · have h : x ∈ subspacePointSet B S hS O.1.toFunctor Pb := by
+      · have h : x ∈ subspacePointSet B S hS O.val.toFunctor Pb := by
           rwa [subspacePointSet_preimage B S hS]
         exact Set.mem_iUnion.mpr ⟨true, h⟩
   have hcov := isFppfCovering_of_isEtaleCovering B S hS hcovE
-  have : IsIso (pullback.snd f.hom U₀.1.ι) := hiso
+  have : IsIso (pullback.snd f.hom U₀.val.ι) := hiso
   have he₁' : IsPullback bU.hom e₁.hom U.ι b₁.hom := AlgebraicSpaces.isPullback_hom B S hS he₁
   have hgU' : gU.hom ≫ pullback.snd f.hom U.ι = bU.hom := congrArg (fun m => m.hom) hgU
   have hgUf : gU.hom ≫ pullback.fst f.hom U.ι ≫ f.hom = bU.hom ≫ U.ι := by
     rw [pullback.condition, ← Category.assoc, hgU']
-  let ga : Pa.toFunctor ⟶ X.1 := U₀.1.fromPreimage (O.1.ι ≫ p) ≫
-    inv (pullback.snd f.hom U₀.1.ι) ≫ pullback.fst f.hom U₀.1.ι
-  have hga : ga ≫ f.hom = U₀.1.fromPreimage (O.1.ι ≫ p) ≫ U₀.1.ι := by
+  let ga : Pa.toFunctor ⟶ X.obj := U₀.val.fromPreimage (O.val.ι ≫ p) ≫
+    inv (pullback.snd f.hom U₀.val.ι) ≫ pullback.fst f.hom U₀.val.ι
+  have hga : ga ≫ f.hom = U₀.val.fromPreimage (O.val.ι ≫ p) ≫ U₀.val.ι := by
     simp only [ga, Category.assoc, pullback.condition, IsIso.inv_hom_id_assoc]
-  let ℓb : Pb.toFunctor ⟶ U'.1 := he₁'.lift (U.fromPreimage (O.1.ι ≫ p))
-    (Pb.ι ≫ O.1.ι ≫ pullback.snd φ b₁.hom)
+  let ℓb : Pb.toFunctor ⟶ U'.obj := he₁'.lift (U.fromPreimage (O.val.ι ≫ p))
+    (Pb.ι ≫ O.val.ι ≫ pullback.snd φ b₁.hom)
     (by rw [Subfunctor.fromPreimage_ι, Category.assoc, Category.assoc, ← hp])
-  let gb : Pb.toFunctor ⟶ X.1 := ℓb ≫ gU.hom ≫ pullback.fst f.hom U.ι
-  have hgb : gb ≫ f.hom = U.fromPreimage (O.1.ι ≫ p) ≫ U.ι := by
+  let gb : Pb.toFunctor ⟶ X.obj := ℓb ≫ gU.hom ≫ pullback.fst f.hom U.ι
+  have hgb : gb ≫ f.hom = U.fromPreimage (O.val.ι ≫ p) ≫ U.ι := by
     simp only [gb, Category.assoc]
     rw [hgUf, ← Category.assoc, he₁'.lift_fst]
   have hPaa : pullback.fst Pa.ι Pa.ι = pullback.snd Pa.ι Pa.ι :=
@@ -286,149 +292,157 @@ theorem dominatesModifications_of_isElementaryDistinguishedSquare {W : Algebraic
   have hPbb : pullback.fst Pb.ι Pb.ι = pullback.snd Pb.ι Pb.ι :=
     (cancel_mono Pb.ι).1 pullback.condition
   have hab : pullback.fst Pa.ι Pb.ι ≫ ga = pullback.snd Pa.ι Pb.ι ≫ gb := by
-    refine eq_of_comp_eq_of_isIso_pullback_snd f.hom U₀.1
-      (pullback.fst Pa.ι Pb.ι ≫ U₀.1.fromPreimage (O.1.ι ≫ p)) ?_ ?_
+    refine eq_of_comp_eq_of_isIso_pullback_snd f.hom U₀.val
+      (pullback.fst Pa.ι Pb.ι ≫ U₀.val.fromPreimage (O.val.ι ≫ p)) ?_ ?_
     · rw [Category.assoc, hga, Category.assoc]
     · rw [Category.assoc, hgb, Subfunctor.fromPreimage_ι, ← Category.assoc,
         ← pullback.condition, Category.assoc, Category.assoc, Subfunctor.fromPreimage_ι]
   obtain ⟨σ, hσ, -⟩ := existsUnique_desc_of_isFppfCovering B S hS
     (fun | false => Pa.toFunctor | true => Pb.toFunctor) (fun | false => Pa.ι | true => Pb.ι)
-    hcov X.2.isSheaf (fun | false => ga | true => gb) (by
+    hcov X.property.isSheaf (fun | false => ga | true => gb) (by
       rintro (_ | _) (_ | _)
       · exact hPaa ▸ rfl
       · exact hab
       · rw [← pullbackSymmetry_hom_comp_snd, Category.assoc, ← hab, ← Category.assoc,
           pullbackSymmetry_hom_comp_fst]
       · exact hPbb ▸ rfl)
-  have hσf : σ ≫ f.hom = O.1.ι ≫ p := by
+  have hσf : σ ≫ f.hom = O.val.ι ≫ p := by
     obtain ⟨d, -, hd⟩ := existsUnique_desc_of_isFppfCovering B S hS
       (fun | false => Pa.toFunctor | true => Pb.toFunctor) (fun | false => Pa.ι | true => Pb.ι)
-      hcov W.2.isSheaf (fun | false => Pa.ι ≫ O.1.ι ≫ p | true => Pb.ι ≫ O.1.ι ≫ p) (by
+      hcov W.property.isSheaf (fun | false => Pa.ι ≫ O.val.ι ≫ p | true => Pb.ι ≫ O.val.ι ≫ p) (by
         rintro (_ | _) (_ | _) <;> simp only [← Category.assoc, pullback.condition])
     have h1 := hd (σ ≫ f.hom) (by
       rintro (_ | _)
-      · show Pa.ι ≫ σ ≫ f.hom = _
+      · change Pa.ι ≫ σ ≫ f.hom = _
         rw [← Category.assoc, hσ false]
-        show ga ≫ f.hom = _
+        change ga ≫ f.hom = _
         rw [hga, Subfunctor.fromPreimage_ι]
-      · show Pb.ι ≫ σ ≫ f.hom = _
+      · change Pb.ι ≫ σ ≫ f.hom = _
         rw [← Category.assoc, hσ true]
-        show gb ≫ f.hom = _
+        change gb ≫ f.hom = _
         rw [hgb, Subfunctor.fromPreimage_ι])
-    have h2 := hd (O.1.ι ≫ p) (by rintro (_ | _) <;> rfl)
+    have h2 := hd (O.val.ι ≫ p) (by rintro (_ | _) <;> rfl)
     exact h1.trans h2.symm
   let X₁ : AlgebraicSpaces B S hS :=
-    ⟨pullback f.hom p, isAlgebraicSpace_pullback B S hS f.hom p X.2 V₁.2 W.2⟩
+    ⟨pullback f.hom p, isAlgebraicSpace_pullback B S hS f.hom p X.property V₁.property W.property⟩
   let f₁ : X₁ ⟶ V₁ := ObjectProperty.homMk (pullback.snd f.hom p)
   have hf₁ : IsProper B S hS f₁.hom :=
-    isProper_of_isPullback B S hS X₁.2 X.2 V₁.2 W.2 (IsPullback.of_hasPullback f.hom p) hf
-  let σ₁ : O.1.toFunctor ⟶ X₁.1 := pullback.lift σ O.1.ι hσf
-  have hσ₁ : σ₁ ≫ f₁.hom = O.1.ι := pullback.lift_snd _ _ _
+    isProper_of_isPullback B S hS X₁.property X.property V₁.property W.property
+      (IsPullback.of_hasPullback f.hom p) hf
+  let σ₁ : O.val.toFunctor ⟶ X₁.obj := pullback.lift σ O.val.ι hσf
+  have hσ₁ : σ₁ ≫ f₁.hom = O.val.ι := pullback.lift_snd _ _ _
   obtain ⟨V₂, b₂, hb₂, g₂, hg₂, hext₂⟩ := hDV₁ O hOqc X₁ f₁ hf₁ σ₁ hσ₁
   obtain ⟨Z₂, hZ₂fp, hZ₂disj, hZ₂bl⟩ := hb₂
-  have sq₁ := isElementaryDistinguishedSquare_preimage B S hS W.2 W₁.2 U φ hsq b₁.hom
+  have sq₁ := isElementaryDistinguishedSquare_preimage B S hS W.property W₁.property U φ hsq b₁.hom
   let UW₁ : AlgebraicSpaces B S hS := ⟨(U.preimage b₁.hom).toFunctor, sq₁.isOpenSubspace.1⟩
   let E := emptyClosedSubspace UW₁
-  have hptsUO : subspacePointSet B S hS V₁.1 (U.preimage p) ⊆ subspacePointSet B S hS V₁.1 O.1 := by
-    show subspacePointSet B S hS V₁.1 (U.preimage p) ⊆
-      subspacePointSet B S hS V₁.1 (O₀.1.preimage p)
+  have hptsUO : subspacePointSet B S hS V₁.obj (U.preimage
+      p) ⊆ subspacePointSet B S hS V₁.obj O.val := by
+    change subspacePointSet B S hS V₁.obj (U.preimage p) ⊆
+      subspacePointSet B S hS V₁.obj (O₀.val.preimage p)
     rw [subspacePointSet_preimage B S hS, subspacePointSet_preimage B S hS,
       subspacePointSet_openSubspaceUnion]
     exact Set.preimage_mono Set.subset_union_right
   have hcompat : ∀ (Y : BigFppfOver B S hS) (a : (U.preimage b₁.hom).toFunctor.obj (Opposite.op Y))
-      (b : V₁.1.obj (Opposite.op Y)),
+      (b : V₁.obj.obj (Opposite.op Y)),
       (U.preimage b₁.hom).ι.app (Opposite.op Y) a = (pullback.snd φ b₁.hom).app (Opposite.op Y) b →
-        (a ∈ E.1.obj (Opposite.op Y) ↔ b ∈ Z₂.1.obj (Opposite.op Y)) := by
+        (a ∈ E.val.obj (Opposite.op Y) ↔ b ∈ Z₂.val.obj (Opposite.op Y)) := by
     intro Y a b hab
-    have hEZ : (⊥ : Subfunctor V₁.1).sheafify (BigFppfOver.topology B S hS) ≤ Z₂.1 :=
-      Subfunctor.sheafify_le (G := ⊥) (G' := Z₂.1) bot_le
-        ((isSheaf_iff_isSheaf_of_type _ _).1 V₁.2.isSheaf)
-        ((isSheaf_iff_isSheaf_of_type _ _).1 Z₂.2.1.isSheaf)
+    have hEZ : (⊥ : Subfunctor V₁.obj).sheafify (BigFppfOver.topology B S hS) ≤ Z₂.val :=
+      Subfunctor.sheafify_le (G := ⊥) (G' := Z₂.val) bot_le
+        ((isSheaf_iff_isSheaf_of_type _ _).1 V₁.property.isSheaf)
+        ((isSheaf_iff_isSheaf_of_type _ _).1 Z₂.property.1.isSheaf)
     constructor
     · intro ha
-      exact hEZ _ (show b ∈ ((⊥ : Subfunctor V₁.1).sheafify
+      exact hEZ _ (show b ∈ ((⊥ : Subfunctor V₁.obj).sheafify
         (BigFppfOver.topology B S hS)).obj (Opposite.op Y) from ha)
     · intro hb
-      have hAE : Z₂.1 ⊓ U.preimage p ≤
-          (⊥ : Subfunctor V₁.1).sheafify (BigFppfOver.topology B S hS) := by
+      have hAE : Z₂.val ⊓ U.preimage p ≤
+          (⊥ : Subfunctor V₁.obj).sheafify (BigFppfOver.topology B S hS) := by
         refine le_of_range_pointsMap_ι_subset B S hS
-          (isOpenSubspace_sheafify_bot B S hS V₁.1 V₁.2) ?_
+          (isOpenSubspace_sheafify_bot B S hS V₁.obj V₁.property) ?_
         rintro _ ⟨x, rfl⟩
         exfalso
-        have hmem : ∀ {G : Subfunctor V₁.1} (hG : Z₂.1 ⊓ U.preimage p ≤ G),
-            pointsMap B S hS _ (Z₂.1 ⊓ U.preimage p).ι x ∈ subspacePointSet B S hS V₁.1 G :=
+        have hmem : ∀ {G : Subfunctor V₁.obj} (hG : Z₂.val ⊓ U.preimage p ≤ G),
+            pointsMap B S hS _ (Z₂.val ⊓ U.preimage p).ι x ∈ subspacePointSet B S hS V₁.obj G :=
           fun hG => ⟨pointsMap B S hS _ (Subfunctor.homOfLe hG) x, by
             rw [← pointsMap_comp_apply, Subfunctor.homOfLe_ι]⟩
         exact Set.disjoint_left.1 hZ₂disj (hptsUO (hmem inf_le_right)) (hmem inf_le_left)
       have hbU : b ∈ (U.preimage p).obj (Opposite.op Y) := by
-        show p.app (Opposite.op Y) b ∈ U.obj (Opposite.op Y)
+        change p.app (Opposite.op Y) b ∈ U.obj (Opposite.op Y)
         rw [hp]
-        show b₁.hom.app (Opposite.op Y) ((pullback.snd φ b₁.hom).app (Opposite.op Y) b) ∈ _
+        change b₁.hom.app (Opposite.op Y) ((pullback.snd φ b₁.hom).app (Opposite.op Y) b) ∈ _
         rw [← hab]
-        exact a.2
+        exact a.property
       exact hAE _ ⟨hb, hbU⟩
-  have hEc : IsClosedSubspace B S hS E.1 := E.2
-  let Z := squareGlue B S hS (U.preimage b₁.hom) (pullback.snd φ b₁.hom) E.1 Z₂.1
-  have hZc : IsClosedSubspace B S hS Z := isClosedSubspace_squareGlue W₁.2 sq₁ hEc Z₂.2 hcompat
-  have hZfp : IsFinitePresentation B S hS Z.ι := isFinitePresentation_squareGlue W₁.2 sq₁ hEc Z₂.2
+  have hEc : IsClosedSubspace B S hS E.val := E.property
+  let Z := squareGlue B S hS (U.preimage b₁.hom) (pullback.snd φ b₁.hom) E.val Z₂.val
+  have hZc : IsClosedSubspace B S hS Z :=
+    isClosedSubspace_squareGlue W₁.property sq₁ hEc Z₂.property hcompat
+  have hZfp : IsFinitePresentation B S hS Z.ι := isFinitePresentation_squareGlue W₁.property sq₁ hEc
+    Z₂.property
     hcompat (isFinitePresentation_ι_emptyClosedSubspace UW₁) hZ₂fp
-  have hZU : Z.preimage (U.preimage b₁.hom).ι = E.1 := preimage_ι_squareGlue W₁.2 sq₁ Z₂.2 hcompat
-  have hZV : Z.preimage (pullback.snd φ b₁.hom) = Z₂.1 := preimage_squareGlue W₁.2 sq₁ Z₂.2 hcompat
+  have hZU : Z.preimage (U.preimage
+      b₁.hom).ι = E.val := preimage_ι_squareGlue W₁.property sq₁ Z₂.property hcompat
+  have hZV : Z.preimage (pullback.snd φ
+      b₁.hom) = Z₂.val := preimage_squareGlue W₁.property sq₁ Z₂.property hcompat
   obtain ⟨Y', c, hc⟩ := exists_isBlowupAlong_of_isFinitePresentation (X := W₁) ⟨Z, hZc⟩ hZfp
-  have hcdisj : Disjoint (subspacePointSet B S hS W₁.1 (U₀.1.preimage b₁.hom))
-      (subspacePointSet B S hS W₁.1 Z) := by
+  have hcdisj : Disjoint (subspacePointSet B S hS W₁.obj (U₀.val.preimage b₁.hom))
+      (subspacePointSet B S hS W₁.obj Z) := by
     refine Set.disjoint_left.2 fun x hx₀ hxZ => ?_
-    rcases mem_range_or_mem_range_of_isElementaryDistinguishedSquare B S hS W₁.2 _ _ sq₁ x with
-      ⟨y, rfl⟩ | ⟨v, rfl⟩
-    · have hy : y ∈ subspacePointSet B S hS UW₁.1 (Z.preimage (U.preimage b₁.hom).ι) := by
+    rcases mem_range_or_mem_range_of_isElementaryDistinguishedSquare B S hS W₁.property _ _ sq₁
+      x with ⟨y, rfl⟩ | ⟨v, rfl⟩
+    · have hy : y ∈ subspacePointSet B S hS UW₁.obj (Z.preimage (U.preimage b₁.hom).ι) := by
         rwa [subspacePointSet_preimage B S hS]
       rwa [hZU, subspacePointSet_emptyClosedSubspace] at hy
-    · have hv₂ : v ∈ subspacePointSet B S hS V₁.1 Z₂.1 := by
+    · have hv₂ : v ∈ subspacePointSet B S hS V₁.obj Z₂.val := by
         rwa [← hZV, subspacePointSet_preimage B S hS]
-      have hv₀ : v ∈ subspacePointSet B S hS V₁.1 O.1 := by
-        show v ∈ subspacePointSet B S hS V₁.1 (O₀.1.preimage p)
+      have hv₀ : v ∈ subspacePointSet B S hS V₁.obj O.val := by
+        change v ∈ subspacePointSet B S hS V₁.obj (O₀.val.preimage p)
         rw [subspacePointSet_preimage B S hS, subspacePointSet_openSubspaceUnion]
         left
         rw [subspacePointSet_preimage B S hS] at hx₀
         rwa [hp, pointsMap_comp_apply]
       exact Set.disjoint_left.1 hZ₂disj hv₀ hv₂
   have hcadm : IsAdmissibleBlowup B S hS
-      ⟨U₀.1.preimage b₁.hom, isOpenSubspace_preimage B S hS b₁.hom U₀.1 W.2 W₁.2 U₀.2⟩ c :=
+      ⟨U₀.val.preimage b₁.hom,
+          isOpenSubspace_preimage B S hS b₁.hom U₀.val W.property W₁.property U₀.property⟩ c :=
     ⟨⟨Z, hZc⟩, hZfp, hcdisj, hc⟩
   have hbadm := isAdmissibleBlowup_comp_of_isQuasiCompactSpace hZ hWqc hWqs U₀ hb₁ hcadm
   refine ⟨Y', c ≫ b₁, hbadm, ?_⟩
-  have sq₂ := isElementaryDistinguishedSquare_preimage B S hS W₁.2 Y'.2 (U.preimage b₁.hom)
+  have sq₂ := isElementaryDistinguishedSquare_preimage B S hS W₁.property Y'.property
+    (U.preimage b₁.hom)
     (pullback.snd φ b₁.hom) sq₁ c.hom
-  have hpo := isPushout_elementaryDistinguishedSquare B S hS Y'.2 _ _ sq₂
-  let Aset : Subfunctor Y'.1 := (U.preimage b₁.hom).preimage c.hom
+  have hpo := isPushout_elementaryDistinguishedSquare B S hS Y'.property _ _ sq₂
+  let Aset : Subfunctor Y'.obj := (U.preimage b₁.hom).preimage c.hom
   let sndC := pullback.snd (pullback.snd φ b₁.hom) c.hom
   let fstC := pullback.fst (pullback.snd φ b₁.hom) c.hom
   have hCalg := sq₂.isAlgebraicSpace
-  let ℓ₁ : (U.preimage b₁.hom).toFunctor ⟶ U'.1 :=
+  let ℓ₁ : (U.preimage b₁.hom).toFunctor ⟶ U'.obj :=
     he₁'.lift (U.fromPreimage b₁.hom) (U.preimage b₁.hom).ι (Subfunctor.fromPreimage_ι _ _)
-  let gA : Aset.toFunctor ⟶ X.1 :=
+  let gA : Aset.toFunctor ⟶ X.obj :=
     (U.preimage b₁.hom).fromPreimage c.hom ≫ ℓ₁ ≫ gU.hom ≫ pullback.fst f.hom U.ι
   have hφ₁flat : IsFlat B S hS (pullback.snd φ b₁.hom) := isFlat_of_isEtale B S hS sq₁.isEtale
   let Ca : AlgebraicSpaces B S hS := ⟨pullback (pullback.snd φ b₁.hom) c.hom, hCalg⟩
   let φ₁a : V₁ ⟶ W₁ := ObjectProperty.homMk (pullback.snd φ b₁.hom)
-  have hsqC := isPullback_homMk B S hS V₁.2 Y'.2 W₁.2 hCalg
+  have hsqC := isPullback_homMk B S hS V₁.property Y'.property W₁.property hCalg
     (IsPullback.of_hasPullback (pullback.snd φ b₁.hom) c.hom)
   have hbC := isBlowupAlong_preimage_of_isPullback_of_isFlat (g := φ₁a) hφ₁flat hc hsqC
   have hpreZ : preimageClosedSubspace φ₁a ⟨Z, hZc⟩ = Z₂ := Subtype.ext hZV
   rw [hpreZ] at hbC
   obtain ⟨e₂, he₂⟩ := hbC.exists_iso hZ₂bl
   have he₂' : e₂.hom.hom ≫ b₂.hom = fstC := congrArg (fun m => m.hom) he₂
-  let gC : Ca.1 ⟶ X.1 := e₂.hom.hom ≫ g₂.hom ≫ pullback.fst f.hom p
+  let gC : Ca.obj ⟶ X.obj := e₂.hom.hom ≫ g₂.hom ≫ pullback.fst f.hom p
   have hg₂' : g₂.hom ≫ pullback.snd f.hom p = b₂.hom := congrArg (fun m => m.hom) hg₂
-  have hUO₀ : U ≤ O₀.1 := by
-    calc U = openSubspaceOfPoints B S hS W.1 (Set.range (pointsMap B S hS U.toFunctor U.ι)) :=
-          eq_openSubspaceOfPoints_range_pointsMap B S hS W.2 U hUo
-      _ ≤ O₀.1 := openSubspaceOfPoints_mono B S hS Set.subset_union_right
+  have hUO₀ : U ≤ O₀.val := by
+    calc U = openSubspaceOfPoints B S hS W.obj (Set.range (pointsMap B S hS U.toFunctor U.ι)) :=
+          eq_openSubspaceOfPoints_range_pointsMap B S hS W.property U hUo
+      _ ≤ O₀.val := openSubspaceOfPoints_mono B S hS Set.subset_union_right
   have he₁mono : Mono e₁.hom := he₁'.mono_snd_of_mono
   have hagree : pullback.snd Aset.ι sndC ≫ gC = pullback.fst Aset.ι sndC ≫ gA := by
     let t₁ := pullback.fst Aset.ι sndC
     let t₂ := pullback.snd Aset.ι sndC
-    let m : pullback Aset.ι sndC ⟶ V₂.1 := t₂ ≫ e₂.hom.hom
+    let m : pullback Aset.ι sndC ⟶ V₂.obj := t₂ ≫ e₂.hom.hom
     have hmb : m ≫ b₂.hom ≫ p = t₁ ≫ Aset.ι ≫ c.hom ≫ b₁.hom := by
       simp only [m, Category.assoc]
       rw [← Category.assoc e₂.hom.hom, he₂', hp, ← Category.assoc fstC,
@@ -438,24 +452,24 @@ theorem dominatesModifications_of_isElementaryDistinguishedSquare {W : Algebraic
         (m ≫ b₂.hom ≫ p).app Y x ∈ U.obj Y := by
       intro Y x
       rw [hmb]
-      exact (t₁.app Y x).2
-    let kO : pullback Aset.ι sndC ⟶ O.1.toFunctor := Subfunctor.lift (m ≫ b₂.hom) (by
+      exact (t₁.app Y x).property
+    let kO : pullback Aset.ι sndC ⟶ O.val.toFunctor := Subfunctor.lift (m ≫ b₂.hom) (by
       rintro Y _ ⟨x, rfl⟩
       exact hUO₀ Y (by simpa [Category.assoc] using hmemU Y x))
-    have hkO : kO ≫ O.1.ι = m ≫ b₂.hom := Subfunctor.lift_ι _ _
+    have hkO : kO ≫ O.val.ι = m ≫ b₂.hom := Subfunctor.lift_ι _ _
     let kb : pullback Aset.ι sndC ⟶ Pb.toFunctor := Subfunctor.lift kO (by
       rintro Y _ ⟨x, rfl⟩
-      show (O.1.ι ≫ p).app Y (kO.app Y x) ∈ U.obj Y
-      rw [← FunctorToTypes.comp, ← Category.assoc, hkO]
+      change (O.val.ι ≫ p).app Y (kO.app Y x) ∈ U.obj Y
+      rw [← NatTrans.comp_app_apply, ← Category.assoc, hkO]
       simpa [Category.assoc] using hmemU Y x)
     have hkb : kb ≫ Pb.ι = kO := Subfunctor.lift_ι _ _
-    let kpre : pullback Aset.ι sndC ⟶ (O.1.preimage b₂.hom).toFunctor :=
-      (Subfunctor.isPullback_preimage b₂.hom O.1).lift kO m hkO
-    have hkpre₁ : kpre ≫ (O.1.preimage b₂.hom).ι = m := IsPullback.lift_snd _ _ _ _
-    have hkpre₂ : kpre ≫ O.1.fromPreimage b₂.hom = kO := IsPullback.lift_fst _ _ _ _
+    let kpre : pullback Aset.ι sndC ⟶ (O.val.preimage b₂.hom).toFunctor :=
+      (Subfunctor.isPullback_preimage b₂.hom O.val).lift kO m hkO
+    have hkpre₁ : kpre ≫ (O.val.preimage b₂.hom).ι = m := IsPullback.lift_snd _ _ _ _
+    have hkpre₂ : kpre ≫ O.val.fromPreimage b₂.hom = kO := IsPullback.lift_fst _ _ _ _
     have hC : t₂ ≫ gC = kb ≫ ℓb ≫ gU.hom ≫ pullback.fst f.hom U.ι := by
       have h1 : t₂ ≫ gC = kO ≫ σ := by
-        show m ≫ g₂.hom ≫ pullback.fst f.hom p = _
+        change m ≫ g₂.hom ≫ pullback.fst f.hom p = _
         rw [← hkpre₁, Category.assoc, ← Category.assoc _ g₂.hom, hext₂, Category.assoc,
           (show σ₁ ≫ pullback.fst f.hom p = σ from pullback.lift_fst _ _ _),
           ← Category.assoc, hkpre₂]
@@ -466,7 +480,7 @@ theorem dominatesModifications_of_isElementaryDistinguishedSquare {W : Algebraic
       simp only [Category.assoc]
       rw [he₁'.lift_snd, he₁'.lift_snd, Subfunctor.fromPreimage_ι, ← Category.assoc kb,
         hkb, ← Category.assoc kO, hkO]
-      show ((t₂ ≫ e₂.hom.hom) ≫ b₂.hom) ≫ pullback.snd φ b₁.hom = _
+      change ((t₂ ≫ e₂.hom.hom) ≫ b₂.hom) ≫ pullback.snd φ b₁.hom = _
       rw [Category.assoc, Category.assoc, ← Category.assoc e₂.hom.hom, he₂', pullback.condition,
         ← Category.assoc, ← pullback.condition, Category.assoc]
     rw [hC, ← Category.assoc kb, hℓ]
@@ -478,9 +492,10 @@ theorem dominatesModifications_of_isElementaryDistinguishedSquare {W : Algebraic
   have hw : (ObjectProperty.homMk (pullback.snd Aset.ι sndC) :
       AlgebraicSpaces.fiberProduct B S hS
         (ObjectProperty.homMk Aset.ι :
-          (⟨Aset.toFunctor, sq₂.isOpenSubspace.1⟩ : AlgebraicSpaces B S hS) ⟶ ⟨Y'.1, Y'.2⟩)
-        (ObjectProperty.homMk sndC : (⟨Ca.1, hCalg⟩ : AlgebraicSpaces B S hS) ⟶ ⟨Y'.1, Y'.2⟩) ⟶
-          ⟨Ca.1, hCalg⟩) ≫ gCa =
+          (⟨Aset.toFunctor, sq₂.isOpenSubspace.1⟩ : AlgebraicSpaces B S hS) ⟶ ⟨Y'.obj, Y'.property⟩)
+        (ObjectProperty.homMk sndC : (⟨Ca.obj, hCalg⟩ : AlgebraicSpaces B S hS) ⟶
+            ⟨Y'.obj, Y'.property⟩) ⟶
+          ⟨Ca.obj, hCalg⟩) ≫ gCa =
       (ObjectProperty.homMk (pullback.fst Aset.ι sndC) : _ ⟶
         (⟨Aset.toFunctor, sq₂.isOpenSubspace.1⟩ : AlgebraicSpaces B S hS)) ≫ gAa :=
     ObjectProperty.hom_ext _ hagree
@@ -488,13 +503,13 @@ theorem dominatesModifications_of_isElementaryDistinguishedSquare {W : Algebraic
   refine hpo.hom_ext ?_ ?_
   · rw [← Category.assoc, hpo.inl_desc]
     refine ObjectProperty.hom_ext _ ?_
-    show (e₂.hom.hom ≫ g₂.hom ≫ pullback.fst f.hom p) ≫ f.hom = sndC ≫ c.hom ≫ b₁.hom
+    change (e₂.hom.hom ≫ g₂.hom ≫ pullback.fst f.hom p) ≫ f.hom = sndC ≫ c.hom ≫ b₁.hom
     simp only [Category.assoc]
     rw [pullback.condition, ← Category.assoc g₂.hom, hg₂', ← Category.assoc, he₂', hp,
       ← Category.assoc, pullback.condition, Category.assoc]
   · rw [← Category.assoc, hpo.inr_desc]
     refine ObjectProperty.hom_ext _ ?_
-    show ((U.preimage b₁.hom).fromPreimage c.hom ≫ ℓ₁ ≫ gU.hom ≫ pullback.fst f.hom U.ι) ≫
+    change ((U.preimage b₁.hom).fromPreimage c.hom ≫ ℓ₁ ≫ gU.hom ≫ pullback.fst f.hom U.ι) ≫
       f.hom = Aset.ι ≫ c.hom ≫ b₁.hom
     simp only [Category.assoc]
     rw [hgUf, ← Category.assoc ℓ₁, he₁'.lift_fst,

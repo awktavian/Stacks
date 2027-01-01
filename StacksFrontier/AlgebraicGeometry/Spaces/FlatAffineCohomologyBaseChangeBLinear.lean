@@ -64,6 +64,11 @@ in every degree `i ≥ 0`, as `B`-modules: the left by its tensor factor `B`, th
 * [Stacks Project, Tag 0733](https://stacks.math.columbia.edu/tag/0733)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.modules_enoughInjectives
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite TensorProduct
@@ -72,7 +77,6 @@ open Stacks.FlatDevissage
 open Stacks.SheafOfModules.Tensor (ringSheaf)
 open Stacks.TensorByBaseModule hiding ringSheaf
 
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] AlgebraicGeometry.RingedSite.globalSectionsCommRing
 
 noncomputable section
@@ -180,8 +184,7 @@ def baseLinearEquivOfEquivariant {A : Type u} [CommRing A] {R : Type u} [CommRin
     φ.toLinearMap ∘ₗ (TensorProduct.comm A R P).toLinearMap with hψ
   have hsmul : ∀ (b : R) (z : R ⊗[A] P), ψ (b • z) = b • ψ z := by
     intro b z
-    induction z using TensorProduct.induction_on with
-    | zero => rw [smul_zero, map_zero, smul_zero]
+    induction z using TensorProduct.inductionOn with
     | tmul c x =>
       rw [TensorProduct.smul_tmul']
       change φ ((TensorProduct.comm A R P) ((b * c) ⊗ₜ[A] x)) =
@@ -202,14 +205,14 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- **The derived global sections of a multiplication by a global regular function are
 multiplication by that function.** -/
 theorem rightDerived_globalSections_map_globalSmul (X : AlgebraicSpaces B S hS)
-    [HasInjectiveResolutions (Modules.{u, u} B S hS X.1 X.2)]
-    (σ : GlobalSectionRing (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
-    (M : Modules.{u, u} B S hS X.1 X.2) (i : ℕ) :
+    [HasInjectiveResolutions (Modules.{u, u} B S hS X.obj X.property)]
+    (σ : GlobalSectionRing (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))
+    (M : Modules.{u, u} B S hS X.obj X.property) (i : ℕ) :
     ((globalSectionsFunctor.{u + 1, u, u, u}
-          (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).rightDerived i).map
+          (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)).rightDerived i).map
         (globalSmul _ σ M) =
       σ • 𝟙 (((globalSectionsFunctor.{u + 1, u, u, u}
-        (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).rightDerived i).obj M) := by
+        (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)).rightDerived i).obj M) := by
   rw [globalSmul_eq_smul_id]
   exact (Functor.linear_iff _ _).1 inferInstance M σ
 
@@ -217,13 +220,13 @@ theorem rightDerived_globalSections_map_globalSmul (X : AlgebraicSpaces B S hS)
 the coordinate ring, built from `AlgebraicGeometry.Space.baseChartCoefficientMap`, is the one built
 from `AlgebraicGeometry.Space.geometricCoefficientMap`. -/
 theorem tensorByBaseChartModule_eq {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    {V₀ : SmallEtale B S hS Y.1} (hV₀ : IsTerminal V₀) [IsIso V₀.obj.hom]
-    (𝓕 : Modules.{u, u} B S hS X.1 X.2) :
+    {V₀ : SmallEtale B S hS Y.obj} (hV₀ : IsTerminal V₀) [IsIso V₀.obj.hom]
+    (𝓕 : Modules.{u, u} B S hS X.obj X.property) :
     tensorByBaseChartModule B S hS f hV₀ 𝓕 =
-      tensorByBaseModuleOfHom (baseChartRing B S hS Y V₀) (SmallEtale.topology B S hS X.1)
-        (structureSheaf B S hS X.1 X.2) 𝓕 (geometricCoefficientMap B S hS f V₀) :=
+      tensorByBaseModuleOfHom (baseChartRing B S hS Y V₀) (SmallEtale.topology B S hS X.obj)
+        (structureSheaf B S hS X.obj X.property) 𝓕 (geometricCoefficientMap B S hS f V₀) :=
   congrArg (fun θ => tensorByBaseModuleOfHom (baseChartRing B S hS Y V₀)
-      (SmallEtale.topology B S hS X.1) (structureSheaf B S hS X.1 X.2) 𝓕 θ)
+      (SmallEtale.topology B S hS X.obj) (structureSheaf B S hS X.obj X.property) 𝓕 θ)
     (baseChartCoefficientMap_eq B S hS f hV₀)
 
 variable {B S hS}
@@ -238,7 +241,7 @@ quasi-coherent `𝓕'`. -/
 theorem isZero_rightDerived_pushforward_pulledBack
     (hg' : yoneda.relativelyRepresentable D.g'.hom) (haff : IsAffineHom B S hS D.g'.hom)
     (n : ℕ) (hn : 0 < n) :
-    have := hasInjectiveResolutions_modules B S hS D.X'.1 D.X'.2
+    have := hasInjectiveResolutions_modules B S hS D.X'.obj D.X'.property
     IsZero (((modulePushforward B S hS D.g').rightDerived n).obj D.pulledBack) :=
   isZero_rightDerived_modulePushforward_of_chartwise B S hS D.g' hg' D.pulledBack n
     (chartwiseIsZeroHigherDirectImage_of_isAffineHom B S hS D.g' haff hg' D.pulledBack
@@ -247,19 +250,19 @@ theorem isZero_rightDerived_pushforward_pulledBack
 /-- **The collapse step of Stacks 073K, part (2), in a form that is natural in the coefficient**:
 `H^i(X', 𝓕') ≅ H^i(X, g'_*𝓕')`, as `Γ(X, 𝒪_X)`-modules, through the Leray collapse
 `Stacks.RightDerivedComp.objIso`. -/
-def naturalCohomologyPushforwardIso (hg : IsFlat B S hS D.g.hom) (hY : IsAffineSpace B S hS D.Y.1)
-    (hY' : IsAffineSpace B S hS D.Y'.1) (i : ℕ) :
-    have := hasInjectiveResolutions_modules B S hS D.X'.1 D.X'.2
-    have := enoughInjectives_modules B S hS D.X.1 D.X.2
+def naturalCohomologyPushforwardIso (hg : IsFlat B S hS D.g.hom) (hY : IsAffineSpace B S hS D.Y.obj)
+    (hY' : IsAffineSpace B S hS D.Y'.obj) (i : ℕ) :
+    have := hasInjectiveResolutions_modules B S hS D.X'.obj D.X'.property
+    have := enoughInjectives_modules B S hS D.X.obj D.X.property
     ((globalSectionsRestrictScalars B S hS D.g').obj
         (((globalSectionsFunctor.{u + 1, u, u, u}
-            (ringSheaf (smallEtaleRingedSite B S hS D.X'.1 D.X'.2).O)).rightDerived
+            (ringSheaf (smallEtaleRingedSite B S hS D.X'.obj D.X'.property).O)).rightDerived
           i).obj D.pulledBack) ≅
       ((globalSectionsFunctor.{u + 1, u, u, u}
-          (ringSheaf (smallEtaleRingedSite B S hS D.X.1 D.X.2).O)).rightDerived i).obj
+          (ringSheaf (smallEtaleRingedSite B S hS D.X.obj D.X.property).O)).rightDerived i).obj
         ((modulePushforward B S hS D.g').obj D.pulledBack)) :=
-  have _h2 := hasInjectiveResolutions_modules B S hS D.X'.1 D.X'.2
-  have _h3 := enoughInjectives_modules B S hS D.X.1 D.X.2
+  have _h2 := hasInjectiveResolutions_modules B S hS D.X'.obj D.X'.property
+  have _h3 := enoughInjectives_modules B S hS D.X.obj D.X.property
   haveI := preservesInjectiveObjects_modulePushforward_of_isFlat B S hS D.g' (D.isFlat_g' hg)
   ((derivedGlobalSectionsPushforwardIso B S hS D.g' i).app D.pulledBack).symm ≪≫
     Stacks.RightDerivedComp.objIso (modulePushforward B S hS D.g')
@@ -267,53 +270,54 @@ def naturalCohomologyPushforwardIso (hg : IsFlat B S hS D.g.hom) (hY : IsAffineS
       (D.isZero_rightDerived_pushforward_pulledBack (D.relativelyRepresentable_g' hY hY')
         (D.isAffineHom_g' hY hY'))
       (globalSectionsFunctor.{u + 1, u, u, u}
-        (ringSheaf (smallEtaleRingedSite B S hS D.X.1 D.X.2).O)) i
+        (ringSheaf (smallEtaleRingedSite B S hS D.X.obj D.X.property).O)) i
 
 /-- **The collapse is natural at an endomorphism of the coefficient.** -/
 theorem naturalCohomologyPushforwardIso_naturality (hg : IsFlat B S hS D.g.hom)
-    (hY : IsAffineSpace B S hS D.Y.1)
-    (hY' : IsAffineSpace B S hS D.Y'.1) (i : ℕ) (ν : D.pulledBack ⟶ D.pulledBack) :
-    have := hasInjectiveResolutions_modules B S hS D.X'.1 D.X'.2
-    have := enoughInjectives_modules B S hS D.X.1 D.X.2
+    (hY : IsAffineSpace B S hS D.Y.obj)
+    (hY' : IsAffineSpace B S hS D.Y'.obj) (i : ℕ) (ν : D.pulledBack ⟶ D.pulledBack) :
+    have := hasInjectiveResolutions_modules B S hS D.X'.obj D.X'.property
+    have := enoughInjectives_modules B S hS D.X.obj D.X.property
     ((globalSectionsFunctor.{u + 1, u, u, u}
-              (ringSheaf (smallEtaleRingedSite B S hS D.X'.1 D.X'.2).O)).rightDerived i ⋙
+              (ringSheaf (smallEtaleRingedSite B S hS D.X'.obj D.X'.property).O)).rightDerived i ⋙
             globalSectionsRestrictScalars B S hS D.g').map ν ≫
         (D.naturalCohomologyPushforwardIso hg hY hY' i).hom =
       (D.naturalCohomologyPushforwardIso hg hY hY' i).hom ≫
         ((globalSectionsFunctor.{u + 1, u, u, u}
-            (ringSheaf (smallEtaleRingedSite B S hS D.X.1 D.X.2).O)).rightDerived
+            (ringSheaf (smallEtaleRingedSite B S hS D.X.obj D.X.property).O)).rightDerived
           i).map ((modulePushforward B S hS D.g').map ν) :=
-  have _h2 := hasInjectiveResolutions_modules B S hS D.X'.1 D.X'.2
-  have _h3 := enoughInjectives_modules B S hS D.X.1 D.X.2
+  have _h2 := hasInjectiveResolutions_modules B S hS D.X'.obj D.X'.property
+  have _h3 := enoughInjectives_modules B S hS D.X.obj D.X.property
   have := preservesInjectiveObjects_modulePushforward_of_isFlat B S hS D.g' (D.isFlat_g' hg)
   Stacks.RightDerivedComp.objIso_comp_naturality (modulePushforward B S hS D.g')
     (globalSectionsFunctor.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS D.X.1 D.X.2).O)) i
+      (ringSheaf (smallEtaleRingedSite B S hS D.X.obj D.X.property).O)) i
     (D.isZero_rightDerived_pushforward_pulledBack (D.relativelyRepresentable_g' hY hY')
       (D.isAffineHom_g' hY hY'))
     (derivedGlobalSectionsPushforwardIso B S hS D.g' i) ν
 
 
 variable (hg' : yoneda.relativelyRepresentable D.g'.hom)
-  (V₀ : SmallEtale B S hS D.Y.1) [IsIso V₀.obj.hom]
-  (V₀' : SmallEtale B S hS D.Y'.1) [IsIso V₀'.obj.hom]
+  (V₀ : SmallEtale B S hS D.Y.obj) [IsIso V₀.obj.hom]
+  (V₀' : SmallEtale B S hS D.Y'.obj) [IsIso V₀'.obj.hom]
 
 /-- **The comparison of sections is equivariant for the second tensor factor, over a chart.**
 Multiplying the second factor of `s ⊗ (c ⊗ b')` by `b` multiplies the image under
 `AlgebraicGeometry.Space.BaseChangeDiagram.pushforwardTensorAppLinear` by the pullback of `b` to
 the base-changed chart. -/
-theorem pushforwardTensorAppLinear_tmul_mul (U : SmallEtale B S hS D.X.1)
-    (s : D.F.val.obj (op U)) (c : chartRing B S hS D.X.1 D.X.2 U)
+theorem pushforwardTensorAppLinear_tmul_mul (U : SmallEtale B S hS D.X.obj)
+    (s : D.F.val.obj (op U)) (c : chartRing B S hS D.X.obj D.X.property U)
     (b b' : baseChartRing B S hS D.Y' V₀') :
     letI := D.chartBaseAlgebra V₀ U
     letI := baseChartAlgebra B S hS D.g V₀ V₀'
     letI := D.pushforwardSectionsModule hg' U
     D.pushforwardTensorAppLinear hg' V₀ V₀' U
-        (s ⊗ₜ[chartRing B S hS D.X.1 D.X.2 U]
+        (s ⊗ₜ[chartRing B S hS D.X.obj D.X.property U]
           (c ⊗ₜ[baseChartRing B S hS D.Y V₀] (b * b'))) =
       D.baseChangeChartBaseHom hg' V₀' U b •
         D.pushforwardTensorAppLinear hg' V₀ V₀' U
-          (s ⊗ₜ[chartRing B S hS D.X.1 D.X.2 U] (c ⊗ₜ[baseChartRing B S hS D.Y V₀] b')) := by
+          (s ⊗ₜ[chartRing B S hS D.X.obj D.X.property U]
+              (c ⊗ₜ[baseChartRing B S hS D.Y V₀] b')) := by
   let := D.chartBaseAlgebra V₀ U
   let := baseChartAlgebra B S hS D.g V₀ V₀'
   let := D.chartBaseChangeChartAlgebra hg' U
@@ -328,7 +332,7 @@ theorem pushforwardTensorAppLinear_tmul_mul (U : SmallEtale B S hS D.X.1)
     ring
   have key : ∀ y : baseChartRing B S hS D.Y' V₀',
       D.pushforwardTensorAppLinear hg' V₀ V₀' U
-          (s ⊗ₜ[chartRing B S hS D.X.1 D.X.2 U] (c ⊗ₜ[baseChartRing B S hS D.Y V₀] y)) =
+          (s ⊗ₜ[chartRing B S hS D.X.obj D.X.property U] (c ⊗ₜ[baseChartRing B S hS D.Y V₀] y)) =
         D.chartRingTensorHom hg' V₀ V₀' U (c ⊗ₜ[baseChartRing B S hS D.Y V₀] y) •
           D.unitSection hg' U s := fun _ => rfl
   rw [key (b * b'), key b', hring, smul_eq_mul, mul_smul]
@@ -336,19 +340,19 @@ theorem pushforwardTensorAppLinear_tmul_mul (U : SmallEtale B S hS D.X.1)
 /-- **Over a chart, the comparison of sections intertwines multiplication of the second tensor
 factor by `b` with the geometric action of `b` on `𝓕'`.** -/
 theorem pushforwardTensorAppLinear_globalSmul (hV₀' : IsTerminal V₀')
-    (b : baseChartRing B S hS D.Y' V₀') (U : SmallEtale B S hS D.X.1)
-    (s : D.F.val.obj (op U)) (c : chartRing B S hS D.X.1 D.X.2 U)
+    (b : baseChartRing B S hS D.Y' V₀') (U : SmallEtale B S hS D.X.obj)
+    (s : D.F.val.obj (op U)) (c : chartRing B S hS D.X.obj D.X.property U)
     (b' : baseChartRing B S hS D.Y' V₀') :
     letI := D.chartBaseAlgebra V₀ U
     letI := baseChartAlgebra B S hS D.g V₀ V₀'
     letI := D.pushforwardSectionsModule hg' U
     D.pushforwardTensorAppLinear hg' V₀ V₀' U
-        (s ⊗ₜ[chartRing B S hS D.X.1 D.X.2 U]
+        (s ⊗ₜ[chartRing B S hS D.X.obj D.X.property U]
           (c ⊗ₜ[baseChartRing B S hS D.Y V₀] (b * b'))) =
       (globalSmul _ (baseChartGlobalSectionRingHom B S hS D.f' hV₀' b)
           D.pulledBack).val.app (op (D.baseChangeChart hg' U))
         (D.pushforwardTensorAppLinear hg' V₀ V₀' U
-          (s ⊗ₜ[chartRing B S hS D.X.1 D.X.2 U]
+          (s ⊗ₜ[chartRing B S hS D.X.obj D.X.property U]
             (c ⊗ₜ[baseChartRing B S hS D.Y V₀] b'))) := by
   let := D.chartBaseAlgebra V₀ U
   let := baseChartAlgebra B S hS D.g V₀ V₀'
@@ -374,48 +378,47 @@ def pulledBackMul (hV₀' : IsTerminal V₀') (b : baseChartRing B S hS D.Y' V�
 
 /-- **The presheaf-level comparison is equivariant, on a tensor `s ⊗ n`.** -/
 theorem pushforwardTensorApp_globalSmul_tmul (hV₀' : IsTerminal V₀')
-    (b : baseChartRing B S hS D.Y' V₀') {W : (SmallEtale B S hS D.X.1)ᵒᵖ}
+    (b : baseChartRing B S hS D.Y' V₀') {W : (SmallEtale B S hS D.X.obj)ᵒᵖ}
     (s : D.F.val.obj W)
     (n : ((Stacks.PresheafOfModules.ChangeOfRings.changeOfRings
         (geometricCoefficientMap B S hS D.f V₀)).obj
       ((Stacks.TensorByBaseModule.constantModulePresheaf
         (baseChartRing B S hS D.Y V₀)).obj (D.baseModule V₀ V₀'))).obj W) :
     (((tensorByBaseModulePresheafOfHom (baseChartRing B S hS D.Y V₀)
-              (SmallEtale.topology B S hS D.X.1) (structureSheaf B S hS D.X.1 D.X.2) D.F
+              (SmallEtale.topology B S hS D.X.obj) (structureSheaf B S hS D.X.obj D.X.property) D.F
               (geometricCoefficientMap B S hS D.f V₀)).map (D.baseModuleMul V₀ V₀' b) ≫
           D.pushforwardTensorComparison hg' V₀ V₀').app W).hom (s ⊗ₜ n) =
       ((D.pushforwardTensorComparison hg' V₀ V₀' ≫
           (PresheafOfModules.restrictScalars
-              (𝟙 (Stacks.TensorByBaseModule.ringSheaf (SmallEtale.topology B S hS D.X.1)
-                (structureSheaf B S hS D.X.1 D.X.2)).obj)).map
+              (𝟙 (Stacks.TensorByBaseModule.ringSheaf (SmallEtale.topology B S hS D.X.obj)
+                (structureSheaf B S hS D.X.obj D.X.property)).obj)).map
             ((SheafOfModules.forget _).map
               ((smallBaseChangeModulePushforward B S hS D.g' hg').map
                 (D.pulledBackMul V₀' hV₀' b)))).app W).hom (s ⊗ₜ n) := by
   let := ((geometricCoefficientMap B S hS D.f V₀).app W).hom.toAlgebra
-  let : Module (((structureSheaf B S hS D.X.1 D.X.2).obj ⋙
+  let : Module (((structureSheaf B S hS D.X.obj D.X.property).obj ⋙
         forget₂ CommRingCat.{u} RingCat.{u}).obj W) (D.F.val.obj W) :=
     (D.F.val.obj W).isModule
   let : Module ((Stacks.TensorByBaseModule.constantRingPresheaf
-        (C := SmallEtale B S hS D.X.1) (baseChartRing B S hS D.Y V₀)).obj W)
+        (C := SmallEtale B S hS D.X.obj) (baseChartRing B S hS D.Y V₀)).obj W)
       (((Stacks.TensorByBaseModule.constantModulePresheaf
         (baseChartRing B S hS D.Y V₀)).obj (D.baseModule V₀ V₀')).obj W) :=
     (((Stacks.TensorByBaseModule.constantModulePresheaf
       (baseChartRing B S hS D.Y V₀)).obj (D.baseModule V₀ V₀')).obj W).isModule
-  let : Module (((structureSheaf B S hS D.X.1 D.X.2).obj ⋙
+  let : Module (((structureSheaf B S hS D.X.obj D.X.property).obj ⋙
         forget₂ CommRingCat.{u} RingCat.{u}).obj W)
-      ((structureSheaf B S hS D.X.1 D.X.2).obj.obj W ⊗[
+      ((structureSheaf B S hS D.X.obj D.X.property).obj.obj W ⊗[
           (Stacks.TensorByBaseModule.constantRingPresheaf
-            (C := SmallEtale B S hS D.X.1) (baseChartRing B S hS D.Y V₀)).obj W]
+            (C := SmallEtale B S hS D.X.obj) (baseChartRing B S hS D.Y V₀)).obj W]
         (((Stacks.TensorByBaseModule.constantModulePresheaf
           (baseChartRing B S hS D.Y V₀)).obj (D.baseModule V₀ V₀')).obj W)) :=
     (((Stacks.PresheafOfModules.ChangeOfRings.changeOfRings
         (geometricCoefficientMap B S hS D.f V₀)).obj
       ((Stacks.TensorByBaseModule.constantModulePresheaf
         (baseChartRing B S hS D.Y V₀)).obj (D.baseModule V₀ V₀'))).obj W).isModule
-  induction n using TensorProduct.induction_on with
-  | zero =>
-    exact ((congrArg _ (TensorProduct.tmul_zero _ s)).trans (map_zero _)).trans
-      (((congrArg _ (TensorProduct.tmul_zero _ s)).trans (map_zero _)).symm)
+  let : Module ((structureSheaf B S hS D.X.obj D.X.property).obj.obj W) (D.F.val.obj W) :=
+    (D.F.val.obj W).isModule
+  induction n using TensorProduct.inductionOn with
   | add x y hx hy =>
     exact ((congrArg _ (TensorProduct.tmul_add s x y)).trans (map_add _ _ _)).trans
       ((congrArg₂ (· + ·) hx hy).trans
@@ -428,19 +431,18 @@ multiplication of the second tensor factor by `b` and the geometric action of `b
 theorem pushforwardTensorComparison_globalSmul (hV₀' : IsTerminal V₀')
     (b : baseChartRing B S hS D.Y' V₀') :
     (tensorByBaseModulePresheafOfHom (baseChartRing B S hS D.Y V₀)
-          (SmallEtale.topology B S hS D.X.1) (structureSheaf B S hS D.X.1 D.X.2) D.F
+          (SmallEtale.topology B S hS D.X.obj) (structureSheaf B S hS D.X.obj D.X.property) D.F
           (geometricCoefficientMap B S hS D.f V₀)).map (D.baseModuleMul V₀ V₀' b) ≫
         D.pushforwardTensorComparison hg' V₀ V₀' =
       D.pushforwardTensorComparison hg' V₀ V₀' ≫
         (PresheafOfModules.restrictScalars
-            (𝟙 (Stacks.TensorByBaseModule.ringSheaf (SmallEtale.topology B S hS D.X.1)
-              (structureSheaf B S hS D.X.1 D.X.2)).obj)).map
+            (𝟙 (Stacks.TensorByBaseModule.ringSheaf (SmallEtale.topology B S hS D.X.obj)
+              (structureSheaf B S hS D.X.obj D.X.property)).obj)).map
           ((SheafOfModules.forget _).map
             ((smallBaseChangeModulePushforward B S hS D.g' hg').map
               (D.pulledBackMul V₀' hV₀' b))) := by
   refine PresheafOfModules.hom_ext fun W => ModuleCat.hom_ext (LinearMap.ext fun t => ?_)
-  induction t using TensorProduct.induction_on with
-  | zero => exact (map_zero _).trans (map_zero _).symm
+  induction t using TensorProduct.inductionOn with
   | add x y hx hy =>
     exact (map_add _ x y).trans ((congrArg₂ (· + ·) hx hy).trans (map_add _ x y).symm)
   | tmul s n => exact D.pushforwardTensorApp_globalSmul_tmul hg' V₀ V₀' hV₀' b s n
@@ -451,8 +453,8 @@ theorem pushforwardTensorIso_hom (_hV₀' : IsTerminal V₀')
     [IsAffine (chartScheme V₀)] [IsAffine (chartScheme V₀')] :
     (D.pushforwardTensorIso hg' V₀ V₀').hom =
       (PresheafOfModules.sheafificationHomEquiv.{u}
-        (𝟙 (Stacks.TensorByBaseModule.ringSheaf (SmallEtale.topology B S hS D.X.1)
-          (structureSheaf B S hS D.X.1 D.X.2)).obj)).symm
+        (𝟙 (Stacks.TensorByBaseModule.ringSheaf (SmallEtale.topology B S hS D.X.obj)
+          (structureSheaf B S hS D.X.obj D.X.property)).obj)).symm
         (D.pushforwardTensorComparison hg' V₀ V₀') :=
   rfl
 
@@ -462,49 +464,49 @@ theorem pushforwardTensorIso_globalSmul (hV₀' : IsTerminal V₀')
     [IsAffine (chartScheme V₀)] [IsAffine (chartScheme V₀')]
     (b : baseChartRing B S hS D.Y' V₀') :
     (tensorByBaseModuleOfHom (baseChartRing B S hS D.Y V₀)
-          (SmallEtale.topology B S hS D.X.1) (structureSheaf B S hS D.X.1 D.X.2) D.F
+          (SmallEtale.topology B S hS D.X.obj) (structureSheaf B S hS D.X.obj D.X.property) D.F
           (geometricCoefficientMap B S hS D.f V₀)).map (D.baseModuleMul V₀ V₀' b) ≫
         (D.pushforwardTensorIso hg' V₀ V₀').hom =
       (D.pushforwardTensorIso hg' V₀ V₀').hom ≫
         (smallBaseChangeModulePushforward B S hS D.g' hg').map (D.pulledBackMul V₀' hV₀' b) := by
   have hHE : (PresheafOfModules.sheafificationHomEquiv.{u}
-        (𝟙 (Stacks.TensorByBaseModule.ringSheaf (SmallEtale.topology B S hS D.X.1)
-          (structureSheaf B S hS D.X.1 D.X.2)).obj)
+        (𝟙 (Stacks.TensorByBaseModule.ringSheaf (SmallEtale.topology B S hS D.X.obj)
+          (structureSheaf B S hS D.X.obj D.X.property)).obj)
         (P := (tensorByBaseModulePresheafOfHom (baseChartRing B S hS D.Y V₀)
-          (SmallEtale.topology B S hS D.X.1) (structureSheaf B S hS D.X.1 D.X.2) D.F
+          (SmallEtale.topology B S hS D.X.obj) (structureSheaf B S hS D.X.obj D.X.property) D.F
           (geometricCoefficientMap B S hS D.f V₀)).obj (D.baseModule V₀ V₀'))
         (F := D.pushforwardPulledBack hg')) =
       (PresheafOfModules.sheafificationAdjunction.{u}
-        (𝟙 (Stacks.TensorByBaseModule.ringSheaf (SmallEtale.topology B S hS D.X.1)
-          (structureSheaf B S hS D.X.1 D.X.2)).obj)).homEquiv _ _ :=
+        (𝟙 (Stacks.TensorByBaseModule.ringSheaf (SmallEtale.topology B S hS D.X.obj)
+          (structureSheaf B S hS D.X.obj D.X.property)).obj)).homEquiv _ _ :=
     Equiv.ext fun _ => rfl
   have hhom : (D.pushforwardTensorIso hg' V₀ V₀').hom =
       (PresheafOfModules.sheafification.{u}
-          (𝟙 (Stacks.TensorByBaseModule.ringSheaf (SmallEtale.topology B S hS D.X.1)
-            (structureSheaf B S hS D.X.1 D.X.2)).obj)).map
+          (𝟙 (Stacks.TensorByBaseModule.ringSheaf (SmallEtale.topology B S hS D.X.obj)
+            (structureSheaf B S hS D.X.obj D.X.property)).obj)).map
           (D.pushforwardTensorComparison hg' V₀ V₀') ≫
         (PresheafOfModules.sheafificationAdjunction.{u}
-          (𝟙 (Stacks.TensorByBaseModule.ringSheaf (SmallEtale.topology B S hS D.X.1)
-            (structureSheaf B S hS D.X.1 D.X.2)).obj)).counit.app
+          (𝟙 (Stacks.TensorByBaseModule.ringSheaf (SmallEtale.topology B S hS D.X.obj)
+            (structureSheaf B S hS D.X.obj D.X.property)).obj)).counit.app
           (D.pushforwardPulledBack hg') := by
     rw [D.pushforwardTensorIso_hom hg' V₀ V₀' hV₀', hHE]
     rfl
   have hmap : (tensorByBaseModuleOfHom (baseChartRing B S hS D.Y V₀)
-        (SmallEtale.topology B S hS D.X.1) (structureSheaf B S hS D.X.1 D.X.2) D.F
+        (SmallEtale.topology B S hS D.X.obj) (structureSheaf B S hS D.X.obj D.X.property) D.F
         (geometricCoefficientMap B S hS D.f V₀)).map (D.baseModuleMul V₀ V₀' b) =
       (PresheafOfModules.sheafification.{u}
-        (𝟙 (Stacks.TensorByBaseModule.ringSheaf (SmallEtale.topology B S hS D.X.1)
-          (structureSheaf B S hS D.X.1 D.X.2)).obj)).map
+        (𝟙 (Stacks.TensorByBaseModule.ringSheaf (SmallEtale.topology B S hS D.X.obj)
+          (structureSheaf B S hS D.X.obj D.X.property)).obj)).map
         ((tensorByBaseModulePresheafOfHom (baseChartRing B S hS D.Y V₀)
-          (SmallEtale.topology B S hS D.X.1) (structureSheaf B S hS D.X.1 D.X.2) D.F
+          (SmallEtale.topology B S hS D.X.obj) (structureSheaf B S hS D.X.obj D.X.property) D.F
           (geometricCoefficientMap B S hS D.f V₀)).map (D.baseModuleMul V₀ V₀' b)) := rfl
   have hnat := (PresheafOfModules.sheafificationAdjunction.{u}
-    (𝟙 (Stacks.TensorByBaseModule.ringSheaf (SmallEtale.topology B S hS D.X.1)
-      (structureSheaf B S hS D.X.1 D.X.2)).obj)).counit.naturality
+    (𝟙 (Stacks.TensorByBaseModule.ringSheaf (SmallEtale.topology B S hS D.X.obj)
+      (structureSheaf B S hS D.X.obj D.X.property)).obj)).counit.naturality
       ((smallBaseChangeModulePushforward B S hS D.g' hg').map (D.pulledBackMul V₀' hV₀' b))
   have h1 := Functor.map_comm (PresheafOfModules.sheafification.{u}
-    (𝟙 (Stacks.TensorByBaseModule.ringSheaf (SmallEtale.topology B S hS D.X.1)
-      (structureSheaf B S hS D.X.1 D.X.2)).obj))
+    (𝟙 (Stacks.TensorByBaseModule.ringSheaf (SmallEtale.topology B S hS D.X.obj)
+      (structureSheaf B S hS D.X.obj D.X.property)).obj))
     (D.pushforwardTensorComparison_globalSmul hg' V₀ V₀' hV₀' b)
   rw [hmap, hhom]
   exact endComm_comp h1 hnat
@@ -514,14 +516,14 @@ omit [IsIso V₀'.obj.hom] in
 /-- **The comparison of the two spellings of the coefficient map is equivariant**, after any
 functor out of the `𝒪_X`-modules. -/
 theorem spellingSquare {E : Type (u + 2)} [Category.{u + 1} E] (hV₀ : IsTerminal V₀)
-    (G : Modules.{u, u} B S hS D.X.1 D.X.2 ⥤ E) (b : baseChartRing B S hS D.Y' V₀') :
+    (G : Modules.{u, u} B S hS D.X.obj D.X.property ⥤ E) (b : baseChartRing B S hS D.Y' V₀') :
     G.map ((tensorByBaseChartModule B S hS D.f hV₀ D.F).map (D.baseModuleMul V₀ V₀' b)) ≫
         G.map (Functor.eqToIsoObj (tensorByBaseChartModule_eq B S hS D.f hV₀ D.F)
           (D.baseModule V₀ V₀')).hom =
       G.map (Functor.eqToIsoObj (tensorByBaseChartModule_eq B S hS D.f hV₀ D.F)
           (D.baseModule V₀ V₀')).hom ≫
         G.map ((tensorByBaseModuleOfHom (baseChartRing B S hS D.Y V₀)
-          (SmallEtale.topology B S hS D.X.1) (structureSheaf B S hS D.X.1 D.X.2) D.F
+          (SmallEtale.topology B S hS D.X.obj) (structureSheaf B S hS D.X.obj D.X.property) D.F
           (geometricCoefficientMap B S hS D.f V₀)).map (D.baseModuleMul V₀ V₀' b)) :=
   Functor.map_comm G
     (Functor.eqToIsoObj_comm (tensorByBaseChartModule_eq B S hS D.f hV₀ D.F)
@@ -530,9 +532,9 @@ theorem spellingSquare {E : Type (u + 2)} [Category.{u + 1} E] (hV₀ : IsTermin
 /-- **The gluing isomorphism is equivariant**, after any functor out of the `𝒪_X`-modules. -/
 theorem gluingSquare {E : Type (u + 2)} [Category.{u + 1} E] (hV₀' : IsTerminal V₀')
     [IsAffine (chartScheme V₀)] [IsAffine (chartScheme V₀')]
-    (G : Modules.{u, u} B S hS D.X.1 D.X.2 ⥤ E) (b : baseChartRing B S hS D.Y' V₀') :
+    (G : Modules.{u, u} B S hS D.X.obj D.X.property ⥤ E) (b : baseChartRing B S hS D.Y' V₀') :
     G.map ((tensorByBaseModuleOfHom (baseChartRing B S hS D.Y V₀)
-          (SmallEtale.topology B S hS D.X.1) (structureSheaf B S hS D.X.1 D.X.2) D.F
+          (SmallEtale.topology B S hS D.X.obj) (structureSheaf B S hS D.X.obj D.X.property) D.F
           (geometricCoefficientMap B S hS D.f V₀)).map (D.baseModuleMul V₀ V₀' b)) ≫
         G.map (D.pushforwardTensorIso hg' V₀ V₀').hom =
       G.map (D.pushforwardTensorIso hg' V₀ V₀').hom ≫
@@ -544,7 +546,7 @@ omit [IsIso V₀'.obj.hom] in
 /-- **The comparison of the two direct images is equivariant**, after any functor out of the
 `𝒪_X`-modules. -/
 theorem chartComparisonSquare {E : Type (u + 2)} [Category.{u + 1} E] (hV₀' : IsTerminal V₀')
-    (G : Modules.{u, u} B S hS D.X.1 D.X.2 ⥤ E) (b : baseChartRing B S hS D.Y' V₀') :
+    (G : Modules.{u, u} B S hS D.X.obj D.X.property ⥤ E) (b : baseChartRing B S hS D.Y' V₀') :
     G.map ((smallBaseChangeModulePushforward B S hS D.g' hg').map
           (D.pulledBackMul V₀' hV₀' b)) ≫
         G.map ((modulePushforwardChartIso B S hS D.g' hg').app D.pulledBack).inv =
@@ -558,25 +560,25 @@ theorem chartComparisonSquare {E : Type (u + 2)} [Category.{u + 1} E] (hV₀' : 
 omit [IsIso V₀'.obj.hom] in
 /-- **The collapse is equivariant**, after any functor out of the `Γ(X, 𝒪_X)`-modules. -/
 theorem collapseSquare {E : Type (u + 2)} [Category.{u + 1} E] (hg : IsFlat B S hS D.g.hom)
-    (hY : IsAffineSpace B S hS D.Y.1) (hY' : IsAffineSpace B S hS D.Y'.1)
+    (hY : IsAffineSpace B S hS D.Y.obj) (hY' : IsAffineSpace B S hS D.Y'.obj)
     (hV₀' : IsTerminal V₀') (i : ℕ)
     (G : ModuleCat.{u + 1} (RingCat.sectionsSubring
-      (ringSheaf (smallEtaleRingedSite B S hS D.X.1 D.X.2).O).obj) ⥤ E)
+      (ringSheaf (smallEtaleRingedSite B S hS D.X.obj D.X.property).O).obj) ⥤ E)
     (b : baseChartRing B S hS D.Y' V₀') :
-    have := hasInjectiveResolutions_modules B S hS D.X.1 D.X.2
-    have := hasInjectiveResolutions_modules B S hS D.X'.1 D.X'.2
-    have := enoughInjectives_modules B S hS D.X.1 D.X.2
+    have := hasInjectiveResolutions_modules B S hS D.X.obj D.X.property
+    have := hasInjectiveResolutions_modules B S hS D.X'.obj D.X'.property
+    have := enoughInjectives_modules B S hS D.X.obj D.X.property
     G.map (((globalSectionsFunctor.{u + 1, u, u, u}
-            (ringSheaf (smallEtaleRingedSite B S hS D.X.1 D.X.2).O)).rightDerived i).map
+            (ringSheaf (smallEtaleRingedSite B S hS D.X.obj D.X.property).O)).rightDerived i).map
           ((modulePushforward B S hS D.g').map (D.pulledBackMul V₀' hV₀' b))) ≫
         G.map (D.naturalCohomologyPushforwardIso hg hY hY' i).inv =
       G.map (D.naturalCohomologyPushforwardIso hg hY hY' i).inv ≫
         G.map ((((globalSectionsFunctor.{u + 1, u, u, u}
-              (ringSheaf (smallEtaleRingedSite B S hS D.X'.1 D.X'.2).O)).rightDerived i ⋙
+              (ringSheaf (smallEtaleRingedSite B S hS D.X'.obj D.X'.property).O)).rightDerived i ⋙
             globalSectionsRestrictScalars B S hS D.g').map (D.pulledBackMul V₀' hV₀' b))) :=
-  have _h1 := hasInjectiveResolutions_modules B S hS D.X.1 D.X.2
-  have _h2 := hasInjectiveResolutions_modules B S hS D.X'.1 D.X'.2
-  have _h3 := enoughInjectives_modules B S hS D.X.1 D.X.2
+  have _h1 := hasInjectiveResolutions_modules B S hS D.X.obj D.X.property
+  have _h2 := hasInjectiveResolutions_modules B S hS D.X'.obj D.X'.property
+  have _h3 := enoughInjectives_modules B S hS D.X.obj D.X.property
   Functor.map_comm G
     (Iso.comm_inv (D.naturalCohomologyPushforwardIso hg hY hY' i)
       (D.naturalCohomologyPushforwardIso_naturality hg hY hY' i (D.pulledBackMul V₀' hV₀' b)))
@@ -585,22 +587,22 @@ theorem collapseSquare {E : Type (u + 2)} [Category.{u + 1} E] (hg : IsFlat B S 
 of the coefficient map, the gluing isomorphism `𝓕 ⊗_{\underline A} \underline B ≅ g'_*𝓕'`, the
 identification of the two direct images, and the collapse `H^i(X, g'_*𝓕') ≅ H^i(X', 𝓕')` of the
 Leray spectral sequence along the affine morphism `g'`. -/
-def cohomologyTensorTargetIso (hg : IsFlat B S hS D.g.hom) (hY : IsAffineSpace B S hS D.Y.1)
-    (hY' : IsAffineSpace B S hS D.Y'.1) (hV₀ : IsTerminal V₀)
+def cohomologyTensorTargetIso (hg : IsFlat B S hS D.g.hom) (hY : IsAffineSpace B S hS D.Y.obj)
+    (hY' : IsAffineSpace B S hS D.Y'.obj) (hV₀ : IsTerminal V₀)
     [IsAffine (chartScheme V₀)] [IsAffine (chartScheme V₀')] (i : ℕ) :
-    have := hasInjectiveResolutions_modules B S hS D.X.1 D.X.2
-    have := hasInjectiveResolutions_modules B S hS D.X'.1 D.X'.2
-    have := enoughInjectives_modules B S hS D.X.1 D.X.2
+    have := hasInjectiveResolutions_modules B S hS D.X.obj D.X.property
+    have := hasInjectiveResolutions_modules B S hS D.X'.obj D.X'.property
+    have := enoughInjectives_modules B S hS D.X.obj D.X.property
     (cohomologyTensorFunctor B S hS D.f hV₀ D.F i).obj (D.baseModule V₀ V₀') ≅
       (globalSectionsRestrictScalars B S hS D.f ⋙
           baseChartRestrictScalars B S hS D.Y hV₀).obj
         ((globalSectionsRestrictScalars B S hS D.g').obj
           (((globalSectionsFunctor.{u + 1, u, u, u}
-            (ringSheaf (smallEtaleRingedSite B S hS D.X'.1 D.X'.2).O)).rightDerived
+            (ringSheaf (smallEtaleRingedSite B S hS D.X'.obj D.X'.property).O)).rightDerived
               i).obj D.pulledBack)) :=
-  have _h1 := hasInjectiveResolutions_modules B S hS D.X.1 D.X.2
-  have _h2 := hasInjectiveResolutions_modules B S hS D.X'.1 D.X'.2
-  have _h3 := enoughInjectives_modules B S hS D.X.1 D.X.2
+  have _h1 := hasInjectiveResolutions_modules B S hS D.X.obj D.X.property
+  have _h2 := hasInjectiveResolutions_modules B S hS D.X'.obj D.X'.property
+  have _h3 := enoughInjectives_modules B S hS D.X.obj D.X.property
   (cohomologyFunctorOverBaseChart B S hS D.f hV₀ i).mapIso
       (Functor.eqToIsoObj (tensorByBaseChartModule_eq B S hS D.f hV₀ D.F)
         (D.baseModule V₀ V₀')) ≪≫
@@ -616,25 +618,25 @@ def cohomologyTensorTargetIso (hg : IsFlat B S hS D.g.hom) (hY : IsAffineSpace B
 second tensor factor by `b` with the endomorphism induced by the geometric action of `b` on
 `𝓕'`. -/
 theorem cohomologyTensorTargetIso_globalSmul (hg : IsFlat B S hS D.g.hom)
-    (hY : IsAffineSpace B S hS D.Y.1) (hY' : IsAffineSpace B S hS D.Y'.1)
+    (hY : IsAffineSpace B S hS D.Y.obj) (hY' : IsAffineSpace B S hS D.Y'.obj)
     (hV₀ : IsTerminal V₀) (hV₀' : IsTerminal V₀')
     [IsAffine (chartScheme V₀)] [IsAffine (chartScheme V₀')] (i : ℕ)
     (b : baseChartRing B S hS D.Y' V₀') :
-    have := hasInjectiveResolutions_modules B S hS D.X.1 D.X.2
-    have := hasInjectiveResolutions_modules B S hS D.X'.1 D.X'.2
-    have := enoughInjectives_modules B S hS D.X.1 D.X.2
+    have := hasInjectiveResolutions_modules B S hS D.X.obj D.X.property
+    have := hasInjectiveResolutions_modules B S hS D.X'.obj D.X'.property
+    have := enoughInjectives_modules B S hS D.X.obj D.X.property
     (cohomologyTensorFunctor B S hS D.f hV₀ D.F i).map (D.baseModuleMul V₀ V₀' b) ≫
         (D.cohomologyTensorTargetIso hg' V₀ V₀' hg hY hY' hV₀ i).hom =
       (D.cohomologyTensorTargetIso hg' V₀ V₀' hg hY hY' hV₀ i).hom ≫
         (globalSectionsRestrictScalars B S hS D.f ⋙
             baseChartRestrictScalars B S hS D.Y hV₀).map
           ((((globalSectionsFunctor.{u + 1, u, u, u}
-                (ringSheaf (smallEtaleRingedSite B S hS D.X'.1 D.X'.2).O)).rightDerived
+                (ringSheaf (smallEtaleRingedSite B S hS D.X'.obj D.X'.property).O)).rightDerived
               i ⋙ globalSectionsRestrictScalars B S hS D.g').map
             (D.pulledBackMul V₀' hV₀' b))) :=
-  have _h1 := hasInjectiveResolutions_modules B S hS D.X.1 D.X.2
-  have _h2 := hasInjectiveResolutions_modules B S hS D.X'.1 D.X'.2
-  have _h3 := enoughInjectives_modules B S hS D.X.1 D.X.2
+  have _h1 := hasInjectiveResolutions_modules B S hS D.X.obj D.X.property
+  have _h2 := hasInjectiveResolutions_modules B S hS D.X'.obj D.X'.property
+  have _h3 := enoughInjectives_modules B S hS D.X.obj D.X.property
   endComm_comp (D.spellingSquare V₀ V₀' hV₀ (cohomologyFunctorOverBaseChart B S hS D.f hV₀ i) b)
     (endComm_comp
       (D.gluingSquare hg' V₀ V₀' hV₀'
@@ -649,24 +651,24 @@ theorem cohomologyTensorTargetIso_globalSmul (hg : IsFlat B S hS D.g.hom)
 theorem (**Stacks 058G**) followed by
 `AlgebraicGeometry.Space.BaseChangeDiagram.cohomologyTensorTargetIso`. -/
 def affineCohomologyBaseChangeCoreIso (hZ : B.Contains (⊤_ Scheme.{u})) (hg : IsFlat B S hS D.g.hom)
-    (hY : IsAffineSpace B S hS D.Y.1) (hY' : IsAffineSpace B S hS D.Y'.1)
+    (hY : IsAffineSpace B S hS D.Y.obj) (hY' : IsAffineSpace B S hS D.Y'.obj)
     (hV₀ : IsTerminal V₀) [IsAffine (chartScheme V₀)] [IsAffine (chartScheme V₀')]
-    (hXqc : IsQuasiCompactSpace B S hS D.X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ D.X.1) (i : ℕ) :
-    have := hasInjectiveResolutions_modules B S hS D.X.1 D.X.2
-    have := hasInjectiveResolutions_modules B S hS D.X'.1 D.X'.2
-    have := enoughInjectives_modules B S hS D.X.1 D.X.2
+    (hXqc : IsQuasiCompactSpace B S hS D.X.obj)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ D.X.obj) (i : ℕ) :
+    have := hasInjectiveResolutions_modules B S hS D.X.obj D.X.property
+    have := hasInjectiveResolutions_modules B S hS D.X'.obj D.X'.property
+    have := enoughInjectives_modules B S hS D.X.obj D.X.property
     (tensorLeftFunctor.{u, u + 1, u} (D.affineCohomologyOverBaseChart V₀ i)).obj
         (D.baseModule V₀ V₀') ≅
       (globalSectionsRestrictScalars B S hS D.f ⋙
           baseChartRestrictScalars B S hS D.Y hV₀).obj
         ((globalSectionsRestrictScalars B S hS D.g').obj
           (((globalSectionsFunctor.{u + 1, u, u, u}
-            (ringSheaf (smallEtaleRingedSite B S hS D.X'.1 D.X'.2).O)).rightDerived
+            (ringSheaf (smallEtaleRingedSite B S hS D.X'.obj D.X'.property).O)).rightDerived
               i).obj D.pulledBack)) :=
-  have _h1 := hasInjectiveResolutions_modules B S hS D.X.1 D.X.2
-  have _h2 := hasInjectiveResolutions_modules B S hS D.X'.1 D.X'.2
-  have _h3 := enoughInjectives_modules B S hS D.X.1 D.X.2
+  have _h1 := hasInjectiveResolutions_modules B S hS D.X.obj D.X.property
+  have _h2 := hasInjectiveResolutions_modules B S hS D.X'.obj D.X'.property
+  have _h3 := enoughInjectives_modules B S hS D.X.obj D.X.property
   haveI := D.flat_baseModule hg V₀ V₀'
   haveI : IsIso ((cohomologyTensorComparison B S hS hZ D.f hV₀ hXqc hXqs D.F i).app
       (D.baseModule V₀ V₀')) :=
@@ -682,15 +684,15 @@ def affineCohomologyBaseChangeCoreIso (hZ : B.Contains (⊤_ Scheme.{u})) (hg : 
 `b` and the geometric action of `b` on `𝓕'`. -/
 theorem affineCohomologyBaseChangeCoreIso_globalSmul (hZ : B.Contains (⊤_ Scheme.{u}))
     (hg : IsFlat B S hS D.g.hom)
-    (hY : IsAffineSpace B S hS D.Y.1) (hY' : IsAffineSpace B S hS D.Y'.1)
+    (hY : IsAffineSpace B S hS D.Y.obj) (hY' : IsAffineSpace B S hS D.Y'.obj)
     (hV₀ : IsTerminal V₀) (hV₀' : IsTerminal V₀')
     [IsAffine (chartScheme V₀)] [IsAffine (chartScheme V₀')]
-    (hXqc : IsQuasiCompactSpace B S hS D.X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ D.X.1) (i : ℕ)
+    (hXqc : IsQuasiCompactSpace B S hS D.X.obj)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ D.X.obj) (i : ℕ)
     (b : baseChartRing B S hS D.Y' V₀') :
-    have := hasInjectiveResolutions_modules B S hS D.X.1 D.X.2
-    have := hasInjectiveResolutions_modules B S hS D.X'.1 D.X'.2
-    have := enoughInjectives_modules B S hS D.X.1 D.X.2
+    have := hasInjectiveResolutions_modules B S hS D.X.obj D.X.property
+    have := hasInjectiveResolutions_modules B S hS D.X'.obj D.X'.property
+    have := enoughInjectives_modules B S hS D.X.obj D.X.property
     (tensorLeftFunctor.{u, u + 1, u} (D.affineCohomologyOverBaseChart V₀ i)).map
           (D.baseModuleMul V₀ V₀' b) ≫
         (D.affineCohomologyBaseChangeCoreIso hg' V₀ V₀' hZ hg hY hY' hV₀ hXqc hXqs i).hom =
@@ -698,12 +700,12 @@ theorem affineCohomologyBaseChangeCoreIso_globalSmul (hZ : B.Contains (⊤_ Sche
         (globalSectionsRestrictScalars B S hS D.f ⋙
             baseChartRestrictScalars B S hS D.Y hV₀).map
           ((((globalSectionsFunctor.{u + 1, u, u, u}
-                (ringSheaf (smallEtaleRingedSite B S hS D.X'.1 D.X'.2).O)).rightDerived
+                (ringSheaf (smallEtaleRingedSite B S hS D.X'.obj D.X'.property).O)).rightDerived
               i ⋙ globalSectionsRestrictScalars B S hS D.g').map
             (D.pulledBackMul V₀' hV₀' b))) :=
-  have _h1 := hasInjectiveResolutions_modules B S hS D.X.1 D.X.2
-  have _h2 := hasInjectiveResolutions_modules B S hS D.X'.1 D.X'.2
-  have _h3 := enoughInjectives_modules B S hS D.X.1 D.X.2
+  have _h1 := hasInjectiveResolutions_modules B S hS D.X.obj D.X.property
+  have _h2 := hasInjectiveResolutions_modules B S hS D.X'.obj D.X'.property
+  have _h3 := enoughInjectives_modules B S hS D.X.obj D.X.property
   endComm_comp (tensorLeftObjIso_comm (cohomologyTensorFunctorUnitIso B S hS D.f hV₀ D.F i).symm
       (D.baseModuleMul V₀ V₀' b))
     (endComm_comp ((cohomologyTensorComparison B S hS hZ D.f hV₀ hXqc hXqs D.F i).naturality
@@ -715,18 +717,18 @@ omit [IsIso V₀.obj.hom] [IsIso V₀'.obj.hom] in
 `b`** for the `B`-module structure the right hand side of Stacks 073K, part (2) carries through
 `f'`. -/
 theorem pulledBackMul_rightDerived_apply
-    [HasInjectiveResolutions (Modules.{u, u} B S hS D.X'.1 D.X'.2)]
+    [HasInjectiveResolutions (Modules.{u, u} B S hS D.X'.obj D.X'.property)]
     (hV₀ : IsTerminal V₀) (hV₀' : IsTerminal V₀') (i : ℕ)
     (b : baseChartRing B S hS D.Y' V₀')
     (y : (cohomologyFunctorOverBaseChart B S hS D.f' hV₀' i).obj D.pulledBack) :
     ((globalSectionsRestrictScalars B S hS D.f ⋙
           baseChartRestrictScalars B S hS D.Y hV₀).map
         ((((globalSectionsFunctor.{u + 1, u, u, u}
-              (ringSheaf (smallEtaleRingedSite B S hS D.X'.1 D.X'.2).O)).rightDerived
+              (ringSheaf (smallEtaleRingedSite B S hS D.X'.obj D.X'.property).O)).rightDerived
             i ⋙ globalSectionsRestrictScalars B S hS D.g').map
           (D.pulledBackMul V₀' hV₀' b)))).hom y = b • y := by
   have key : (((globalSectionsFunctor.{u + 1, u, u, u}
-        (ringSheaf (smallEtaleRingedSite B S hS D.X'.1 D.X'.2).O)).rightDerived i).map
+        (ringSheaf (smallEtaleRingedSite B S hS D.X'.obj D.X'.property).O)).rightDerived i).map
           (D.pulledBackMul V₀' hV₀' b)) =
       (baseChartGlobalSectionRingHom B S hS D.f' hV₀' b) • 𝟙 _ :=
     rightDerived_globalSections_map_globalSmul B S hS D.X'
@@ -746,25 +748,25 @@ def affineCohomologyBaseChangeIsoBase (hZ : B.Contains (⊤_ Scheme.{u}))
     (hg : IsFlat B S hS D.g.hom) (hqc : IsQuasiCompact B S hS D.f.hom)
     (hqs : IsQuasiSeparated B S hS D.f.hom)
     [IsAffine (chartScheme V₀)] [IsAffine (chartScheme V₀')] (i : ℕ) :
-    have := hasInjectiveResolutions_modules B S hS D.X.1 D.X.2
-    have := hasInjectiveResolutions_modules B S hS D.X'.1 D.X'.2
-    have := enoughInjectives_modules B S hS D.X.1 D.X.2
+    have := hasInjectiveResolutions_modules B S hS D.X.obj D.X.property
+    have := hasInjectiveResolutions_modules B S hS D.X'.obj D.X'.property
+    have := enoughInjectives_modules B S hS D.X.obj D.X.property
     letI := baseChartAlgebra B S hS D.g V₀ V₀'
     ModuleCat.of (baseChartRing B S hS D.Y' V₀')
         (baseChartRing B S hS D.Y' V₀' ⊗[baseChartRing B S hS D.Y V₀]
           ↥(D.affineCohomologyOverBaseChart V₀ i)) ≅
       (baseChartRestrictScalars B S hS D.Y' (isTerminal_of_isIso_chart B S hS D.Y' V₀')).obj
         (D.affineCohomologyTarget i) := by
-  have h1 := hasInjectiveResolutions_modules B S hS D.X.1 D.X.2
-  have h2 := hasInjectiveResolutions_modules B S hS D.X'.1 D.X'.2
-  have h3 := enoughInjectives_modules B S hS D.X.1 D.X.2
+  have h1 := hasInjectiveResolutions_modules B S hS D.X.obj D.X.property
+  have h2 := hasInjectiveResolutions_modules B S hS D.X'.obj D.X'.property
+  have h3 := enoughInjectives_modules B S hS D.X.obj D.X.property
   letI := baseChartAlgebra B S hS D.g V₀ V₀'
-  have hY : IsAffineSpace B S hS D.Y.1 := isAffineSpace_of_isIso_chart B S hS D.Y V₀
-  have hY' : IsAffineSpace B S hS D.Y'.1 := isAffineSpace_of_isIso_chart B S hS D.Y' V₀'
+  have hY : IsAffineSpace B S hS D.Y.obj := isAffineSpace_of_isIso_chart B S hS D.Y V₀
+  have hY' : IsAffineSpace B S hS D.Y'.obj := isAffineSpace_of_isIso_chart B S hS D.Y' V₀'
   have hg' : yoneda.relativelyRepresentable D.g'.hom := D.relativelyRepresentable_g' hY hY'
-  have hXqc : IsQuasiCompactSpace B S hS D.X.1 :=
+  have hXqc : IsQuasiCompactSpace B S hS D.X.obj :=
     isQuasiCompactSpace_of_isQuasiCompact_of_isAffineSpace B S hS D.f.hom hY hqc
-  have hXqs : IsAbsolutelyQuasiSeparated B S hS hZ D.X.1 :=
+  have hXqs : IsAbsolutelyQuasiSeparated B S hS hZ D.X.obj :=
     isAbsolutelyQuasiSeparated_of_isQuasiSeparated_of_isAffineSpace B S hS hZ D.f.hom
       D.X.property hY hqs
   letI : Module (baseChartRing B S hS D.Y' V₀') ↥(D.affineCohomologyTarget i) :=
@@ -775,7 +777,7 @@ def affineCohomologyBaseChangeIsoBase (hZ : B.Contains (⊤_ Scheme.{u}))
       baseChartRestrictScalars B S hS D.Y (isTerminal_of_isIso_chart B S hS D.Y V₀)).obj
         ((globalSectionsRestrictScalars B S hS D.g').obj
           (((globalSectionsFunctor.{u + 1, u, u, u}
-            (ringSheaf (smallEtaleRingedSite B S hS D.X'.1 D.X'.2).O)).rightDerived
+            (ringSheaf (smallEtaleRingedSite B S hS D.X'.obj D.X'.property).O)).rightDerived
               i).obj D.pulledBack))).isModule
   refine LinearEquiv.toModuleIso (baseLinearEquivOfEquivariant
     ((D.affineCohomologyBaseChangeCoreIso hg' V₀ V₀' hZ hg hY hY'
@@ -791,7 +793,7 @@ def affineCohomologyBaseChangeIsoBase (hZ : B.Contains (⊤_ Scheme.{u}))
             (isTerminal_of_isIso_chart B S hS D.Y V₀)).obj
         ((globalSectionsRestrictScalars B S hS D.g').obj
           (((globalSectionsFunctor.{u + 1, u, u, u}
-            (ringSheaf (smallEtaleRingedSite B S hS D.X'.1 D.X'.2).O)).rightDerived
+            (ringSheaf (smallEtaleRingedSite B S hS D.X'.obj D.X'.property).O)).rightDerived
               i).obj D.pulledBack)) =>
       ModuleCat.Hom.hom m (x ⊗ₜ[baseChartRing B S hS D.Y V₀] c))
     (D.affineCohomologyBaseChangeCoreIso_globalSmul hg' V₀ V₀' hZ hg hY hY'

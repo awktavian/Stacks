@@ -172,7 +172,7 @@ private theorem isReduced_stalk_of_specializes
     _root_.IsReduced (X.presheaf.stalk x) := by
   obtain ⟨U, hU, hyU, _⟩ :=
     exists_isAffineOpen_mem_and_subset (U := ⊤) (x := y) (by simp)
-  have hxU : x ∈ U := hxy.mem_open U.2 hyU
+  have hxU : x ∈ U := hxy.mem_open U.is_open' hyU
   let px := hU.primeIdealOf ⟨x, hxU⟩
   let py := hU.primeIdealOf ⟨y, hyU⟩
   have hmapped : hU.fromSpec px ⤳ hU.fromSpec py := by
@@ -386,9 +386,9 @@ theorem isReduced_quotient_localization_of_isReduced_fiber
   let qbar : PrimeSpectrum (y.asIdeal.Fiber A) := α ⟨q, hq'⟩
   have hunder : Ideal.comap Algebra.TensorProduct.includeRight.toRingHom qbar.asIdeal =
       q.asIdeal := by
-    change (α.invFun qbar).1.asIdeal = q.asIdeal
+    change (α.invFun qbar).val.asIdeal = q.asIdeal
     simpa [qbar, α, PrimeSpectrum.preimageEquivFiber] using
-      congrArg (fun z : {r // PrimeSpectrum.comap (algebraMap R A) r = y} => z.1.asIdeal)
+      congrArg (fun z : {r // PrimeSpectrum.comap (algebraMap R A) r = y} => z.val.asIdeal)
         (α.left_inv ⟨q, hq'⟩)
   let eArrow := Spec.fiberToSpecResidueFieldIso R A y
   have : IsReduced (Spec (.of (y.asIdeal.Fiber A))) := by
@@ -517,10 +517,10 @@ private theorem isOpenImmersion_genericPoint_residueField
     change IsFractionRing (↑R) ((⊥ : Ideal (↑R)).ResidueField)
     infer_instance
   have : IsLocalization.Away π (Localization.Away π) := inferInstance
-  have hN : ∀ z : nonZeroDivisors (↑R), ∃ m : (↑R), m * z.1 ∈ Submonoid.powers π := by
+  have hN : ∀ z : nonZeroDivisors (↑R), ∃ m : (↑R), m * z.val ∈ Submonoid.powers π := by
     intro z
     obtain ⟨n, hn⟩ := IsDiscreteValuationRing.associated_pow_irreducible
-      (mem_nonZeroDivisors_iff_ne_zero.mp z.2) hπ
+      (mem_nonZeroDivisors_iff_ne_zero.mp z.property) hπ
     obtain ⟨v, hv⟩ := hn.symm
     refine ⟨↑v⁻¹, ?_⟩
     rw [← hv]

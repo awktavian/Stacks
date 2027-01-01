@@ -67,7 +67,7 @@ by the sum of the exponents. -/
 private lemma power_apply_power {R : Type u} [Ring R] {M : Type v}
     [AddCommGroup M] [Module R M] (φ : Module.End R M) (a b : ℕ) (x : M) :
     (φ ^ a) ((φ ^ b) x) = (φ ^ (a + b)) x := by
-  rw [← Module.End.mul_apply, ← pow_add]
+  rw [← mul_apply_eq_comp, ← pow_add]
 
 /-- The kernels of the powers of an endomorphism increase with the exponent. -/
 private lemma powerKer_mono {R : Type u} [Ring R] {M : Type v}
@@ -99,25 +99,25 @@ private lemma kernel_grade_length {R : Type u} [Ring R] {M : Type v}
     ((φ ^ a).comp (powerKer φ (a + 1)).subtype).codRestrict (firstLayer φ a)
       (fun x => by
         constructor
-        · change φ ((φ ^ a) x.1) = 0
-          rw [← Module.End.mul_apply, ← pow_succ']
-          exact x.2
-        · exact ⟨x.1, rfl⟩)
+        · change φ ((φ ^ a) x.val) = 0
+          rw [← mul_apply_eq_comp, ← pow_succ']
+          exact x.property
+        · exact ⟨x.val, rfl⟩)
   have hF : Function.Surjective F := by
     intro y
-    obtain ⟨x, hx⟩ := y.2.2
+    obtain ⟨x, hx⟩ := y.property.2
     have hk : x ∈ powerKer φ (a + 1) := by
       change (φ ^ (a + 1)) x = 0
       rw [← Nat.add_comm 1 a, ← power_apply_power φ 1 a, hx]
-      exact y.2.1
+      exact y.property.1
     exact ⟨⟨x, hk⟩, Subtype.ext hx⟩
   have hpre : ((firstLayer φ (a + b)).comap (firstLayer φ a).subtype).comap F =
       (powerKer φ a ⊔ powerRange φ b).comap (powerKer φ (a + 1)).subtype := by
     ext x
     constructor
     · intro hx
-      obtain ⟨y, hy⟩ : (φ ^ a) x.1 ∈ powerRange φ (a + b) :=
-        (show (F x).1 ∈ firstLayer φ (a + b) from hx).2
+      obtain ⟨y, hy⟩ : (φ ^ a) x.val ∈ powerRange φ (a + b) :=
+        (show (F x).val ∈ firstLayer φ (a + b) from hx).2
       let z := (φ ^ b) y
       have hz : z ∈ powerRange φ b := ⟨y, rfl⟩
       have hk : (x : M) - z ∈ powerKer φ a := by
@@ -127,9 +127,9 @@ private lemma kernel_grade_length {R : Type u} [Ring R] {M : Type v}
     · intro hx
       obtain ⟨u, hu, v, hv, huv⟩ := Submodule.mem_sup.mp hx
       obtain ⟨y, hy⟩ := hv
-      change (φ ^ a) x.1 ∈ firstLayer φ (a + b)
-      refine ⟨(F x).2.1, y, ?_⟩
-      change (φ ^ (a + b)) y = (φ ^ a) x.1
+      change (φ ^ a) x.val ∈ firstLayer φ (a + b)
+      refine ⟨(F x).property.1, y, ?_⟩
+      change (φ ^ (a + b)) y = (φ ^ a) x.val
       rw [← power_apply_power φ a b, hy]
       simpa [LinearMap.mem_ker.mp hu] using congrArg (φ ^ a) huv
   rw [← hpre]

@@ -1,6 +1,7 @@
 module
 
 public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.ModuleSheafSideConditions
+public import StacksFrontier.AlgebraicGeometry.Etale.FShriekStalk
 public import
   StacksFrontier.AlgebraicGeometry.EtaleCohomology.ConstructibleComplexes.EtaleModulesCtfPullback
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.EtaleModuleRestrictScalars
@@ -36,6 +37,9 @@ base change of the site of Tag 021B commutes with forgetting the module structur
 `Stacks.EtaleCohomology.isIso_coefficientSheafPullbackTwoSquare`: the forgetful functor preserves
 the left Kan extensions defining inverse image, base change being representably flat.
 -/
+
+attribute [local instance high]
+  AlgebraicGeometry.hasSheafify_smallEtaleTopology
 
 @[expose] public noncomputable section
 
@@ -119,7 +123,7 @@ def forget₂SheafPullbackIso {S T : B.Scheme} (f : T ⟶ S)
     (SmallEtale.topology B T.obj T.property)
   asIso ((Stacks.EtaleCohomology.coefficientSheafPullbackTwoSquare (smallEtaleBaseChange B f)
     (SmallEtale.topology B S.obj S.property) (SmallEtale.topology B T.obj T.property)
-    (forget₂ (ModuleCat.{max (u + 1) r} Λ) AddCommGrpCat.{max (u + 1) r})).natTrans.app F)
+    (forget₂ (ModuleCat.{max (u + 1) r} Λ) AddCommGrpCat.{max (u + 1) r})).app F)
 
 /-- **Over a finite ring, the underlying abelian sheaf of a constructible flat sheaf of modules is
 constructible**, on the small étale site of Tag 021B: the stratification which makes the sheaf of

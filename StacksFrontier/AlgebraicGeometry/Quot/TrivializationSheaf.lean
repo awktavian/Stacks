@@ -129,7 +129,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 section ModuleHom
 
-variable {V W Y Z : AlgebraicSpaces B S hS} (N : Modules.{u, u} B S hS Z.1 Z.2)
+variable {V W Y Z : AlgebraicSpaces B S hS} (N : Modules.{u, u} B S hS Z.obj Z.property)
 
 /-- **A trivialisation read as a homomorphism of inverse images.**  For `r : W ⟶ V` with
 `r ≫ a = b`, a trivialisation `𝒪_W ≅ b^*N` gives `r^*𝒪_V ≅ 𝒪_W ≅ b^*N ≅ r^*a^*N`. -/
@@ -140,11 +140,13 @@ def trivializationModuleHom {a : V ⟶ Z} {b : W ⟶ Z} (r : W ⟶ V) (h : r ≫
   (structureModulePullbackIso r).inv ≫ α.hom ≫ (modulePullbackTriangle B S hS h).hom.app N
 
 /-- The homomorphism attached to a trivialisation is an isomorphism. -/
-instance isIso_trivializationModuleHom {a : V ⟶ Z} {b : W ⟶ Z} (r : W ⟶ V) (h : r ≫ a = b)
+theorem isIso_trivializationModuleHom {a : V ⟶ Z} {b : W ⟶ Z} (r : W ⟶ V) (h : r ≫ a = b)
     (α : structureModule W ≅ (modulePullback B S hS b).obj N) :
     IsIso (trivializationModuleHom N r h α) := by
   rw [trivializationModuleHom]
   infer_instance
+
+attribute [local instance] AlgebraicGeometry.Space.isIso_trivializationModuleHom
 
 /-- The homomorphism attached to the inverse image of a trivialisation `β` is the inverse image
 of `β`. -/
@@ -181,14 +183,17 @@ theorem moduleHomRefine_trivializationModuleHom {a : V ⟶ Z} {b : W ⟶ Z} {c :
 
 end ModuleHom
 
+attribute [local instance] AlgebraicGeometry.Space.isIso_trivializationModuleHom
+
 section Sheaf
 
 variable (U : BigFppfOver B S hS)
-  (N : Modules.{u, u} B S hS ((schemeSpaceFunctor B S hS).obj U).1
-    ((schemeSpaceFunctor B S hS).obj U).2)
+  (N : Modules.{u, u} B S hS ((schemeSpaceFunctor B S hS).obj U).obj
+    ((schemeSpaceFunctor B S hS).obj U).property)
 
 /-- The structure map of the iterated slice of `f : W ⟶ V` is compatible with `f`. -/
-private theorem map_iteratedSliceBackward_left_comp_hom {V W : BigFppfOver B U.left.1 U.left.2}
+private theorem map_iteratedSliceBackward_left_comp_hom
+    {V W : BigFppfOver B U.left.obj U.left.property}
     (f : W ⟶ V) :
     (schemeSpaceFunctor B S hS).map (U.iteratedSliceBackward.map f).left ≫
       (schemeSpaceFunctor B S hS).map (U.iteratedSliceBackward.obj V).hom =
@@ -198,9 +203,10 @@ private theorem map_iteratedSliceBackward_left_comp_hom {V W : BigFppfOver B U.l
 /-- **A compatible family of trivialisations agrees over a scheme mapping to two members.**  If
 `Q` maps to the members `f₁` and `f₂` of a presieve on `V` compatibly over `V`, the inverse
 images to `Q` of the trivialisations over `f₁` and over `f₂` agree. -/
-theorem trivializationPullback_eq_of_compatible {V : BigFppfOver B U.left.1 U.left.2}
+theorem trivializationPullback_eq_of_compatible {V : BigFppfOver B U.left.obj U.left.property}
     {R : Presieve V} {x : Presieve.FamilyOfElements (trivializationsSliceFunctor U N) R}
-    (hx : x.Compatible) {W₁ W₂ : BigFppfOver B U.left.1 U.left.2} {f₁ : W₁ ⟶ V} {f₂ : W₂ ⟶ V}
+    (hx : x.Compatible) {W₁ W₂ : BigFppfOver B U.left.obj U.left.property} {f₁ : W₁ ⟶ V}
+    {f₂ : W₂ ⟶ V}
     (h₁ : R f₁) (h₂ : R f₂) {Q : BigFppfOver B S hS}
     (u₁ : Q ⟶ (U.iteratedSliceBackward.obj W₁).left)
     (u₂ : Q ⟶ (U.iteratedSliceBackward.obj W₂).left)
@@ -214,7 +220,7 @@ theorem trivializationPullback_eq_of_compatible {V : BigFppfOver B U.left.1 U.le
     trivializationPullback N ((schemeSpaceFunctor B S hS).map u₁) hc₁ (x f₁ h₁) =
       trivializationPullback N ((schemeSpaceFunctor B S hS).map u₂) hc₂ (x f₂ h₂) := by
   have hl : u₁.left ≫ f₁.left = u₂.left ≫ f₂.left := congrArg CommaMorphism.left hu
-  let Q' : BigFppfOver B U.left.1 U.left.2 := Over.mk (u₁.left ≫ W₁.hom)
+  let Q' : BigFppfOver B U.left.obj U.left.property := Over.mk (u₁.left ≫ W₁.hom)
   let g₁ : Q' ⟶ W₁ := Over.homMk u₁.left rfl
   let g₂ : Q' ⟶ W₂ := Over.homMk u₂.left
     ((congrArg (u₂.left ≫ ·) (Over.w f₂)).symm.trans ((Category.assoc _ _ _).symm.trans
@@ -232,7 +238,7 @@ theorem trivializationPullback_eq_of_compatible {V : BigFppfOver B U.left.1 U.le
       (schemeSpaceFunctor B S hS).map (U.iteratedSliceBackward.obj Q').hom = c := by
     rw [← hc₁, ← Functor.map_comp, ← Functor.map_comp]
     exact congrArg _ (Over.OverMorphism.ext (Category.id_comp _))
-  have step : ∀ {W : BigFppfOver B U.left.1 U.left.2} {f : W ⟶ V} (hf : R f) (g : Q' ⟶ W)
+  have step : ∀ {W : BigFppfOver B U.left.obj U.left.property} {f : W ⟶ V} (hf : R f) (g : Q' ⟶ W)
       (u : Q ⟶ (U.iteratedSliceBackward.obj W).left)
       (hu : e ≫ (U.iteratedSliceBackward.map g).left = u)
       (hc : (schemeSpaceFunctor B S hS).map u ≫
@@ -253,14 +259,14 @@ theorem trivializationPullback_eq_of_compatible {V : BigFppfOver B U.left.1 U.le
 large types on the site of `U`.  A compatible family over a covering sieve descends, together
 with the family of inverses, by Descent, Proposition 023T for quasi-coherent modules. -/
 theorem isSheaf_trivializationsSliceFunctor (hN : N.IsQuasicoherentOnSite) :
-    Presieve.IsSheaf (BigFppfOver.topology B U.left.1 U.left.2)
+    Presieve.IsSheaf (BigFppfOver.topology B U.left.obj U.left.property)
       (trivializationsSliceFunctor U N) := by
   intro V R hR x hx
-  have hri : ∀ i : Σ W : BigFppfOver B U.left.1 U.left.2, {f : W ⟶ V // R f},
-      (schemeSpaceFunctor B S hS).map (U.iteratedSliceBackward.map i.2.1).left ≫
+  have hri : ∀ i : Σ W : BigFppfOver B U.left.obj U.left.property, {f : W ⟶ V // R f},
+      (schemeSpaceFunctor B S hS).map (U.iteratedSliceBackward.map i.2.val).left ≫
         (schemeSpaceFunctor B S hS).map (U.iteratedSliceBackward.obj V).hom =
       (schemeSpaceFunctor B S hS).map (U.iteratedSliceBackward.obj i.1).hom := fun i ↦
-    map_iteratedSliceBackward_left_comp_hom U i.2.1
+    map_iteratedSliceBackward_left_comp_hom U i.2.val
   have hM : (structureModule ((schemeSpaceFunctor B S hS).obj
       (U.iteratedSliceBackward.obj V).left)).IsQuasicoherentOnSite :=
     isQuasicoherentOnSite_of_isInvertibleModule _ _ (isInvertibleModule_structureModule _)
@@ -268,39 +274,39 @@ theorem isSheaf_trivializationsSliceFunctor (hN : N.IsQuasicoherentOnSite) :
       (U.iteratedSliceBackward.obj V).hom)).obj N).IsQuasicoherentOnSite :=
     isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS _ N hN
   have hr : Sieve.generate (Presieve.ofArrows
-      (fun i : Σ W : BigFppfOver B U.left.1 U.left.2, {f : W ⟶ V // R f} ↦
+      (fun i : Σ W : BigFppfOver B U.left.obj U.left.property, {f : W ⟶ V // R f} ↦
         (U.iteratedSliceBackward.obj i.1).left)
-      (fun i ↦ (U.iteratedSliceBackward.map i.2.1).left)) ∈
+      (fun i ↦ (U.iteratedSliceBackward.map i.2.val).left)) ∈
       BigFppfOver.topology B S hS (U.iteratedSliceBackward.obj V).left := by
     refine (GrothendieckTopology.mem_over_iff _ _).2
       (B.topology.superset_covering ?_ ((B.topology.mem_over_iff R).1 hR))
     intro Z g hg
     refine (Sieve.overEquiv_iff _ g).2 ?_
     have hg' := (Sieve.overEquiv_iff R g).1 hg
-    let i : Σ W : BigFppfOver B U.left.1 U.left.2, {f : W ⟶ V // R f} := ⟨_, _, hg'⟩
+    let i : Σ W : BigFppfOver B U.left.obj U.left.property, {f : W ⟶ V // R f} := ⟨_, _, hg'⟩
     let k : (Over.mk (g ≫ (U.iteratedSliceBackward.obj V).left.hom) : BigFppfOver B S hS) ⟶
         (U.iteratedSliceBackward.obj i.1).left :=
       Over.homMk (𝟙 Z) ((Category.id_comp _).trans (Category.assoc _ _ _))
-    have hk : k ≫ (U.iteratedSliceBackward.map i.2.1).left = Over.homMk g :=
+    have hk : k ≫ (U.iteratedSliceBackward.map i.2.val).left = Over.homMk g :=
       Over.OverMorphism.ext (Category.id_comp _)
     have hmem := (Sieve.generate _).downward_closed
       (Sieve.le_generate (Presieve.ofArrows
-        (fun i : Σ W : BigFppfOver B U.left.1 U.left.2, {f : W ⟶ V // R f} ↦
+        (fun i : Σ W : BigFppfOver B U.left.obj U.left.property, {f : W ⟶ V // R f} ↦
           (U.iteratedSliceBackward.obj i.1).left)
-        (fun i ↦ (U.iteratedSliceBackward.map i.2.1).left)) _ _ (Presieve.ofArrows.mk i)) k
+        (fun i ↦ (U.iteratedSliceBackward.map i.2.val).left)) _ _ (Presieve.ofArrows.mk i)) k
     rwa [hk] at hmem
   have hα : ModuleHomFamilyCompatible _ _
-      (fun i : Σ W : BigFppfOver B U.left.1 U.left.2, {f : W ⟶ V // R f} ↦
-        (schemeSpaceFunctor B S hS).map (U.iteratedSliceBackward.map i.2.1).left)
-      (fun i ↦ trivializationModuleHom N _ (hri i) (x i.2.1 i.2.2)) := by
+      (fun i : Σ W : BigFppfOver B U.left.obj U.left.property, {f : W ⟶ V // R f} ↦
+        (schemeSpaceFunctor B S hS).map (U.iteratedSliceBackward.map i.2.val).left)
+      (fun i ↦ trivializationModuleHom N _ (hri i) (x i.2.val i.2.property)) := by
     intro Y i j a b h
     have hpb : IsPullback
-        ((schemeSpaceFunctor B S hS).map (pullback.fst (U.iteratedSliceBackward.map i.2.1).left
-          (U.iteratedSliceBackward.map j.2.1).left))
-        ((schemeSpaceFunctor B S hS).map (pullback.snd (U.iteratedSliceBackward.map i.2.1).left
-          (U.iteratedSliceBackward.map j.2.1).left))
-        ((schemeSpaceFunctor B S hS).map (U.iteratedSliceBackward.map i.2.1).left)
-        ((schemeSpaceFunctor B S hS).map (U.iteratedSliceBackward.map j.2.1).left) :=
+        ((schemeSpaceFunctor B S hS).map (pullback.fst (U.iteratedSliceBackward.map i.2.val).left
+          (U.iteratedSliceBackward.map j.2.val).left))
+        ((schemeSpaceFunctor B S hS).map (pullback.snd (U.iteratedSliceBackward.map i.2.val).left
+          (U.iteratedSliceBackward.map j.2.val).left))
+        ((schemeSpaceFunctor B S hS).map (U.iteratedSliceBackward.map i.2.val).left)
+        ((schemeSpaceFunctor B S hS).map (U.iteratedSliceBackward.map j.2.val).left) :=
       IsPullback.of_map_of_faithful (ObjectProperty.ι _)
         ((IsPullback.of_hasPullback _ _).map yoneda)
     obtain ⟨l, rfl, rfl⟩ := hpb.exists_lift a b h
@@ -315,10 +321,10 @@ theorem isSheaf_trivializationsSliceFunctor (hN : N.IsQuasicoherentOnSite) :
       _ _).trans ?_
     refine Eq.trans ?_ (trivializationPullback_comp N _ _ hjc.symm
       (by simp only [Category.assoc, hri]) _ _).symm
-    exact congrArg _ (trivializationPullback_eq_of_compatible U N hx i.2.2 j.2.2 _ _
+    exact congrArg _ (trivializationPullback_eq_of_compatible U N hx i.2.property j.2.property _ _
       pullback.condition rfl hjc.symm)
-  have hiso := fun i : Σ W : BigFppfOver B U.left.1 U.left.2, {f : W ⟶ V // R f} ↦
-    isIso_trivializationModuleHom N _ (hri i) (x i.2.1 i.2.2)
+  have hiso := fun i : Σ W : BigFppfOver B U.left.obj U.left.property, {f : W ⟶ V // R f} ↦
+    isIso_trivializationModuleHom N _ (hri i) (x i.2.val i.2.property)
   obtain ⟨b, hb, hbu⟩ := existsUnique_modulePullback_map_eq_of_moduleHomFamilyCompatible _ _ _
     hM hP _ _ hr _ hα
   obtain ⟨c, hc, -⟩ := existsUnique_modulePullback_map_eq_of_moduleHomFamilyCompatible _ _ _
@@ -341,14 +347,14 @@ theorem isSheaf_trivializationsSliceFunctor (hN : N.IsQuasicoherentOnSite) :
     exact (trivializationModuleHom_trivializationPullback N _ _ _).trans (hb ⟨W, f, hf⟩)
   · refine Iso.ext (hbu β.hom fun i ↦ ?_)
     refine (trivializationModuleHom_trivializationPullback N _ (hri i) β).symm.trans ?_
-    exact congrArg _ ((trivializationsSliceFunctor_map_apply U N i.2.1.op β).symm.trans
-      (hβ i.2.1 i.2.2))
+    exact congrArg _ ((trivializationsSliceFunctor_map_apply U N i.2.val.op β).symm.trans
+      (hβ i.2.val i.2.property))
 
 /-- **The trivialisations of a quasi-coherent module form an fppf sheaf**, as a presheaf in the
 universe of the site. -/
 theorem isSheaf_trivializationsSitePresheaf_of_isQuasicoherentOnSite
     (hN : N.IsQuasicoherentOnSite) :
-    Presheaf.IsSheaf (BigFppfOver.topology B U.left.1 U.left.2)
+    Presheaf.IsSheaf (BigFppfOver.topology B U.left.obj U.left.property)
       (trivializationsSitePresheaf U N) := by
   rw [isSheaf_iff_isSheaf_of_type]
   exact (Presieve.isSheaf_comp_uliftFunctor_iff _).1 (Presieve.isSheaf_iso _
@@ -358,7 +364,7 @@ theorem isSheaf_trivializationsSitePresheaf_of_isQuasicoherentOnSite
 proof of Stacks 0D2A is a sheaf on the big fppf site of `U`. -/
 theorem isSheaf_trivializationsSitePresheaf
     (hN : IsInvertibleModule ((schemeSpaceFunctor B S hS).obj U) N) :
-    Presheaf.IsSheaf (BigFppfOver.topology B U.left.1 U.left.2)
+    Presheaf.IsSheaf (BigFppfOver.topology B U.left.obj U.left.property)
       (trivializationsSitePresheaf U N) :=
   isSheaf_trivializationsSitePresheaf_of_isQuasicoherentOnSite U N
     (isQuasicoherentOnSite_of_isInvertibleModule _ N hN)
@@ -368,23 +374,25 @@ end Sheaf
 /-- **`Isom(𝒪_T, N)` is represented by a scheme smooth, surjective and affine over `T`**, for an
 invertible module `N` on a scheme `T` of the site. -/
 theorem exists_iso_yoneda_trivializationsSitePresheaf (U : BigFppfOver B S hS)
-    (N : Modules.{u, u} B S hS ((schemeSpaceFunctor B S hS).obj U).1
-      ((schemeSpaceFunctor B S hS).obj U).2)
+    (N : Modules.{u, u} B S hS ((schemeSpaceFunctor B S hS).obj U).obj
+      ((schemeSpaceFunctor B S hS).obj U).property)
     (hN : IsInvertibleModule ((schemeSpaceFunctor B S hS).obj U) N) :
-    ∃ (W : BigFppfOver B U.left.1 U.left.2) (_ : trivializationsSitePresheaf U N ≅ yoneda.obj W),
-      Smooth ((BigFppfOver.toScheme B U.left.1 U.left.2).map (Over.mkIdTerminal.from W)) ∧
-      Surjective ((BigFppfOver.toScheme B U.left.1 U.left.2).map (Over.mkIdTerminal.from W)) ∧
+    ∃ (W : BigFppfOver B U.left.obj U.left.property) (_ : trivializationsSitePresheaf U N ≅
+        yoneda.obj W),
+      Smooth ((BigFppfOver.toScheme B U.left.obj U.left.property).map (Over.mkIdTerminal.from W)) ∧
+      Surjective ((BigFppfOver.toScheme B U.left.obj U.left.property).map
+          (Over.mkIdTerminal.from W)) ∧
       _root_.AlgebraicGeometry.IsAffineHom
-        ((BigFppfOver.toScheme B U.left.1 U.left.2).map (Over.mkIdTerminal.from W)) :=
+        ((BigFppfOver.toScheme B U.left.obj U.left.property).map (Over.mkIdTerminal.from W)) :=
   exists_iso_yoneda_trivializationsSitePresheaf_of_isSheaf U N hN
     (isSheaf_trivializationsSitePresheaf U N hN)
 
 /-- The presheaf of trivialisations on the schemes over `U` agrees, along the iterated slice, with
 the presheaf of trivialisations on the big fppf site of `U`. -/
 theorem trivializationsPresheaf_map_iteratedSliceBackward (U : BigFppfOver B S hS)
-    (N : Modules.{u, u} B S hS ((schemeSpaceFunctor B S hS).obj U).1
-      ((schemeSpaceFunctor B S hS).obj U).2)
-    {V V' : BigFppfOver B U.left.1 U.left.2} (k : V ⟶ V')
+    (N : Modules.{u, u} B S hS ((schemeSpaceFunctor B S hS).obj U).obj
+      ((schemeSpaceFunctor B S hS).obj U).property)
+    {V V' : BigFppfOver B U.left.obj U.left.property} (k : V ⟶ V')
     (x : (trivializationsPresheaf U N).obj (op (U.iteratedSliceBackward.obj V'))) :
     (trivializationsPresheaf U N).map (U.iteratedSliceBackward.map k).op x =
       (trivializationsSliceFunctor U N).map k.op x :=
@@ -394,8 +402,8 @@ theorem trivializationsPresheaf_map_iteratedSliceBackward (U : BigFppfOver B S h
 /-- The presheaf of trivialisations on the big fppf site of `U` is the presheaf of
 trivialisations on the schemes over `U`, read along the iterated slice. -/
 theorem trivializationsSliceFunctor_eq (U : BigFppfOver B S hS)
-    (N : Modules.{u, u} B S hS ((schemeSpaceFunctor B S hS).obj U).1
-      ((schemeSpaceFunctor B S hS).obj U).2) :
+    (N : Modules.{u, u} B S hS ((schemeSpaceFunctor B S hS).obj U).obj
+      ((schemeSpaceFunctor B S hS).obj U).property) :
     trivializationsSliceFunctor U N = U.iteratedSliceBackward.op ⋙ trivializationsPresheaf U N :=
   rfl
 
@@ -403,8 +411,8 @@ theorem trivializationsSliceFunctor_eq (U : BigFppfOver B S hS)
 `W ⟶ T` which is smooth and surjective**: every trivialisation over `V ⟶ T` is the restriction of
 the universal one along a unique morphism `V ⟶ W` over `T`. -/
 theorem exists_universal_trivializationsPresheaf (U : BigFppfOver B S hS)
-    (N : Modules.{u, u} B S hS ((schemeSpaceFunctor B S hS).obj U).1
-      ((schemeSpaceFunctor B S hS).obj U).2)
+    (N : Modules.{u, u} B S hS ((schemeSpaceFunctor B S hS).obj U).obj
+      ((schemeSpaceFunctor B S hS).obj U).property)
     (hN : IsInvertibleModule ((schemeSpaceFunctor B S hS).obj U) N) :
     ∃ (W : Over U) (τ : (trivializationsPresheaf U N).obj (op W)),
       (∀ T : Over U, Function.Bijective

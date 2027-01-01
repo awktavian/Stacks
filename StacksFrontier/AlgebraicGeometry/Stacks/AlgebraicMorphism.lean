@@ -51,7 +51,7 @@ abbrev IsAlgebraicMorphism.{u, wX, wY, w, vX, uX, vY, uY}
       (BigFppfOver.topology B S hS)}
     (f : 𝒳.toBasedCategory ⥤ᵇ 𝒴.toBasedCategory) : Prop :=
   ∀ (U : BigFppfOver B S hS)
-    (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.toBasedCategory.obj)
+    (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.toBasedCategory.obj)
     (_hy : y ⋙ 𝒴.toBasedCategory.p = Over.map U.hom),
     IsAlgebraicStack.{u, w} B S hS
       (BasedCategory.ofFunctor

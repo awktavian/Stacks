@@ -61,7 +61,7 @@ a quasi-coherent module to any open `V` which *equals* the principal open of `g 
 exhibits `Γ(F, V)` as the localization of `Γ(F, W)` away from `g`. -/
 @[ega "I 9.6.2" "Γ(D(f)"]
 theorem isLocalizedModule_restrictₗ_of_eq {X : Scheme.{u}} (F : X.Modules) [F.IsQuasicoherent]
-    {W : X.Opens} (hWc : IsCompact W.1) (hWs : IsQuasiSeparated W.1) (g : Γ(X, W))
+    {W : X.Opens} (hWc : IsCompact W.carrier) (hWs : IsQuasiSeparated W.carrier) (g : Γ(X, W))
     {V : X.Opens} (hV : V = X.basicOpen g) (hVW : V ≤ W) :
     let _ := moduleOfLE F hVW
     IsLocalizedModule.Away g (restrictₗ F hVW) := by
@@ -82,7 +82,7 @@ instance quasiCompact_ι_of_isLocallyNoetherian {X : Scheme.{u}} [IsLocallyNoeth
   have hN : NoetherianSpace (V : Set X) := noetherianSpace_of_isAffineOpen V hV
   have hcap : IsCompact ((V : Set X) ∩ (U : Set X)) := by
     rw [← Subtype.image_preimage_coe (V : Set X) (U : Set X)]
-    exact (NoetherianSpace.isCompact (α := ((V : Set X) : Type u)) _).image continuous_subtype_val
+    exact (NoetherianSpace.isCompact (α := ((V : Set X) : Type u)) _).image continuous_subtypeVal
   have hemb : Topology.IsOpenEmbedding U.ι.base := U.isOpenEmbedding
   rw [show ((U.ι ⁻¹ᵁ V : U.toScheme.Opens) : Set U.toScheme)
       = U.ι.base ⁻¹' (V : Set X) from rfl,

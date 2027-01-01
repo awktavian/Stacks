@@ -72,17 +72,18 @@ the two along `AlgebraicGeometry.RingedToposSiteHom.toToposHom` would need a com
 isomorphism of the two pullbacks and is not constructed here; see the implementation notes of
 `StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedPullback/DerivedPullbackOfToposHom.lean`.
 
-*Universes.*  Both ringed topoi are at `AlgebraicGeometry.RingedTopos.{u, u, u}`, although
+*Universes.*  Both ringed topoi are at `AlgebraicGeometry.RingedSite.{u, u, u}`, although
 `Lf^*` itself (`Stacks.Cohomology.DerivedPullbackOfToposHom.derivedPullback`), `Rf_*`
 (`Stacks.Cohomology.DerivedPushforward.derivedPushforward`) and the conditional statements of
 `PullbackAdjunction` all exist with the six universes of the two ringed topoi free.  The
-narrowing is the *exactness* half of the datum's, and it is **not** the resolving half's.  The resolving half is free: Stacks 06YS is
+narrowing is the *exactness* half of the datum's, and it is **not** the resolving half's.
+The resolving half is free: Stacks 06YS is
 `Stacks.SheafOfModules.KFlatResolution.exists_kFlatResolution_ofSize`, which resolves by flat
 modules at three independent universes rather than by a direct sum of extensions by zero indexed
 by sections over objects, and the class it resolves,
 `Stacks.Cohomology.DerivedPullbackPushforwardAdjunction.hasResolutions_isKFlat`, is stated at
 independent universes too, so both reach the small étale ringed topos of an algebraic space,
-`AlgebraicGeometry.RingedTopos.{u, u + 1, u}`, whose objects live in `Type (u + 1)` while its
+`AlgebraicGeometry.RingedSite.{u + 1, u, u}`, whose objects live in `Type (u + 1)` while its
 sections live in `Type u`.  Assembling `kFlatLeftDerivedPullback` through
 `LeftDerivedPullback.ofResolving` with the two ringed topoi free leaves exactly one unsatisfied
 argument, and it is the exactness half:
@@ -115,7 +116,7 @@ invertible on *every* complex, which the K-flat class does not give.
 `Stacks.Cohomology.DerivedPushforward.derivedPushforward`.  The name is already taken in that
 namespace: `Stacks.Cohomology.DerivedPushforward.derivedPushforwardUnit`, in
 `StacksFrontier/CategoryTheory/Sites/Simplicial/RingedToposMorphismDerivedPushforward.lean`, is the
-same abbreviation at `RingedTopos.{u, u, u}` with its two ringed topoi as explicit arguments.
+same abbreviation at `RingedSite.{u, u, u}` with its two ringed topoi as explicit arguments.
 Lifting it to `DerivedPushforward/Existence.lean` beside `derivedPushforward`, at the six free
 universes and with those arguments implicit, is the right home for it and would let both this
 statement and that module read it off a name; it is a change to an existing signature in another
@@ -154,7 +155,7 @@ open AlgebraicGeometry.RingedToposHom
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
@@ -178,7 +179,8 @@ def kFlatLeftDerivedPullback (f : RingedToposHom X Y) : LeftDerivedPullback f :=
     (fun M ↦ hasResolutions_isKFlat (Y := Y) M)
     (fun s hs hK hM ↦ pullbackInvertsQuasiIso_isKFlat f s hs hK hM)
 
-attribute [local instance] hasLeftDerivedFunctor_pullbackOnHomotopy
+attribute [local instance]
+  Stacks.Cohomology.DerivedPullbackOfToposHom.hasLeftDerivedFunctor_pullbackOnHomotopy
 
 /-- **Stacks 07A6 for a morphism of ringed topoi.**  The total left derived pullback `Lf^*` is
 left adjoint to the total right derived direct image `Rf_*`,

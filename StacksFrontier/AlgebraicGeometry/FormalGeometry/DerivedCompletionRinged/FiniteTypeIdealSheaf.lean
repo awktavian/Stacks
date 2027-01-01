@@ -114,7 +114,7 @@ theorem generates_idealOfGlobalSectionsGenerator (U : X.C) :
     PresheafOfModules.Generates X.J (idealOfGlobalSections X f).toSheafOfModules.val
       (idealOfGlobalSectionsGenerator X f U) := by
   refine Stacks.SheafOfModules.generates_submodule _ _ fun V g t => ?_
-  obtain ⟨S, hS, hSmem⟩ := (mem_idealOfGlobalSections_iff X f (op V)).1 t.2
+  obtain ⟨S, hS, hSmem⟩ := (mem_idealOfGlobalSections_iff X f (op V)).1 t.property
   refine ⟨S, hS, fun W k hk => ?_⟩
   obtain ⟨c, hc⟩ := exists_fun_of_mem_span_restrictGlobalSections X f (op W) (hSmem k hk)
   exact ⟨c, Eq.trans (Finset.sum_congr rfl fun i _ =>

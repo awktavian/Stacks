@@ -59,7 +59,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 def modulesPseudofunctor :
     Pseudofunctor (LocallyDiscrete (AlgebraicSpaces B S hS)ᵒᵖ) Cat :=
   LocallyDiscrete.mkPseudofunctor
-    (fun X => Cat.of (Modules.{u, u} B S hS X.unop.1 X.unop.2))
+    (fun X => Cat.of (Modules.{u, u} B S hS X.unop.obj X.unop.property))
     (fun {_ _} f => (modulePullback B S hS f.unop).toCatHom)
     (fun X => Cat.Hom.isoMk ((modulePushforwardCoherence B S hS).modulePullbackIdIso X.unop))
     (fun {_ _ _} f g => Cat.Hom.isoMk (modulePullbackCompIso B S hS g.unop f.unop).symm)
@@ -68,7 +68,10 @@ def modulesPseudofunctor :
       have key := congrArg Iso.hom (modulePullbackCompIso_assoc B S hS h.unop g.unop f.unop)
       simp only [Iso.trans_hom, Functor.isoWhiskerLeft_hom, Functor.isoWhiskerRight_hom,
         Iso.symm_hom] at key
-      simp
+      simp only [Cat.of_α, unop_comp, Functor.toCatHom_toFunctor, Cat.Hom.isoMk_hom, Iso.symm_hom,
+        Cat.Hom.isoMk_inv, Iso.symm_inv, Cat.Hom.toNatTrans_comp, Cat.Hom.comp_toFunctor,
+        NatTrans.toCatHom₂_toNatTrans, Cat.whiskerRight_toNatTrans, Cat.associator_hom_toNatTrans,
+        Cat.whiskerLeft_toNatTrans, eqToHom_refl, Cat.Hom.toNatTrans_id]
       rw [key]
       simp [← Functor.whiskerRight_comp_assoc])
     (fun {_ _} f => by

@@ -296,7 +296,7 @@ lemma cechDoubleSheaf₂_map
         ((cechDoubleNatSheaf₂ X J).map fφ) := by
   dsimp [cechDoubleSheaf₂, cechDoubleNatSheaf₂, cechDoubleSheafBifunctor, cechDoubleBifunctor,
     cechDoubleOuterBifunctor]
-  rw [Functor.map_comp, Functor.map_comp]
+  rw [HomologicalComplex.extendMap_comp, Functor.map_comp]
 
 /-- **The extension half of the coefficient comparison**, at the Čech double complex: taking
 `H^p_{II}(H^q_I(-))` of the `ℤ × ℤ`-indexed Čech double complex of a pair is the iterated homology
@@ -474,9 +474,7 @@ lemma innerCoefficientIso_naturality (q : ℕ)
     refine map_comp_eq_map_comp _
       (Stacks.Cohomology.cohomologyPresheafIsoResolution_hom_naturality J fg.2
         (injectiveResolution KF.2) (injectiveResolution LG.2)
-        ⟨InjectiveResolution.desc fg.2 _ _, by
-          simpa using InjectiveResolution.desc_commutes_zero fg.2
-            (injectiveResolution LG.2) (injectiveResolution KF.2)⟩ q)
+        ⟨InjectiveResolution.desc fg.2 _ _, by simp⟩ q)
   rw [innerCoefficientIso_hom, innerCoefficientIso_hom]
   dsimp only [cechInnerBifunctor, pageTwoInner, Functor.uncurry, Functor.comp_map,
     Functor.comp_obj, Functor.whiskeringLeft_obj_obj, Functor.whiskeringLeft_obj_map,
@@ -636,8 +634,7 @@ functor. The two are the same functor -- `hypercoveringSpectralSequence` *is* th
 and composition of functors is associative definitionally -- but checking that at the ambient
 heartbeat budget means unfolding `CategoryTheory.SpectralSequence.natRestrictE₂Comp` inside a
 functor-level defeq, which does not finish. -/
-@[stacks 01GY "spectral_sequence",
-  sga "4 V 7.4.0" "(7.4.0.3) E₂ page",
+@[sga "4 V 7.4.0" "(7.4.0.3) E₂ page",
   sga "4 Vbis 2.5.6" "E_2 term"]
 def hypercoveringPageTwoIso (p q : ℕ) :
     (ObjectProperty.ι (fun K : SimplicialObject (Limits.FormalCoproduct.{v} (Over X)) =>

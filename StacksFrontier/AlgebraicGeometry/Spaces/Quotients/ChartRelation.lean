@@ -5,6 +5,7 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.Category
 public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.Quotient.Restriction
 public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.Quotient.RestrictionComparison
 public import StacksFrontier.AlgebraicGeometry.Spaces.OpenCoverAtlas02WRb
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Restricting a relation of algebraic spaces to a scheme chart

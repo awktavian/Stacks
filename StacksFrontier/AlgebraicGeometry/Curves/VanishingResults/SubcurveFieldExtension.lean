@@ -116,7 +116,7 @@ theorem exists_mem_irreducibleComponents_subset_of_isPreconnected {α : Type*}
     · obtain ⟨z, -, hz1, hz2⟩ := isPreconnected_closed_iff.mp hTc {x} R hxcl hRcl hcov
         ⟨x, hx, rfl⟩ ⟨y, hy, h⟩
       exact absurd (Set.mem_singleton_iff.mp hz1 ▸ hz2) hxR
-  have : Subsingleton T := ⟨fun a b => Subtype.ext ((hsub a.2).trans (hsub b.2).symm)⟩
+  have : Subsingleton T := ⟨fun a b => Subtype.ext ((hsub a.property).trans (hsub b.property).symm)⟩
   exact hT0 topologicalKrullDim_nonpos_of_subsingleton
 
 /-! ### The rational function field -/
@@ -212,7 +212,7 @@ in `X_{k(t)}` is the base change of the reduced structure `Y` on `T`
 (`AlgebraicGeometry.exists_isPullback_vanishingIdeal_preimage`, the base change being reduced by
 [Stacks, Tag 035Z]), so [Stacks, Tag 0BY9], flat base change and [Stacks, Tag 0B59] apply. -/
 theorem baseChange_fractionRing_polynomial_vanishingIdeal [IsProper f] (L : X.Modules)
-    [hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] (T : Closeds X) :
+    [hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] (T : Closeds X) :
     topologicalKrullDim (vanishingIdeal (T.preimage
         (pullback.snd (specFractionRingPolynomial k) f).continuous)).subscheme =
         topologicalKrullDim (vanishingIdeal T).subscheme ∧
@@ -306,7 +306,7 @@ identifies the dimension, `h¹(𝒪)` and the degree of `ℒ` on the reduced str
 `T'`. -/
 theorem baseChange_fractionRing_polynomial_subcurve_bound [IsProper f]
     (hdim : topologicalKrullDim X ≤ 1) (L : X.Modules)
-    [hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     (h : ∀ (Y : X.IdealSheafData) [IsReduced Y.subscheme] [ConnectedSpace Y.subscheme]
       (hY : topologicalKrullDim Y.subscheme = 1),
       letI := Stacks.AlgebraicGeometry.Tag09NY.isInvertible_modulePullback Y.subschemeι L hL
@@ -401,7 +401,7 @@ theorem baseChange_fractionRing_polynomial_subcurve_bound [IsProper f]
         isClosed_closure⟩, Closeds.ext ?_,
       (hT'c.image _
         (pullback.snd (specFractionRingPolynomial k) f).continuous.continuousOn).closure⟩
-    show (⇑(pullback.snd (specFractionRingPolynomial k) f)) ⁻¹'
+    change (⇑(pullback.snd (specFractionRingPolynomial k) f)) ⁻¹'
       closure ((⇑(pullback.snd (specFractionRingPolynomial k) f)) '' T') = T'
     rw [hopen.preimage_closure_eq_closure_preimage
       (pullback.snd (specFractionRingPolynomial k) f).continuous, hpre, T'.isClosed.closure_eq]
@@ -435,7 +435,7 @@ and in general the hypothesis passes to `X_{k(t)}`
 of the base change of `ℒ` descends to `ℒ` ([Stacks, Tag 0B57]). -/
 theorem isGeneratedByGlobalSections_of_forall_subcurve_lt (f : X ⟶ Spec (.of k)) [IsProper f]
     [IsReduced X] (hdim : topologicalKrullDim X ≤ 1) (L : X.Modules)
-    [hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     (h : ∀ (Y : X.IdealSheafData) [IsReduced Y.subscheme] [ConnectedSpace Y.subscheme]
       (hY : topologicalKrullDim Y.subscheme = 1),
       letI := Stacks.AlgebraicGeometry.Tag09NY.isInvertible_modulePullback Y.subschemeι L hL
@@ -485,7 +485,7 @@ theorem finrank_cohomologyOverField_bot_unit [IsProper f] (n : ℕ) :
 
 /-- The degree of `ℒ` on the closed subscheme `⊥`, which is `X`, is the degree of `ℒ`. -/
 theorem invertibleCurveDegree_bot [IsProper f] (hdim : topologicalKrullDim X ≤ 1) (L : X.Modules)
-    [hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     (hY : topologicalKrullDim (⊥ : X.IdealSheafData).subscheme ≤ 1) :
     letI := Stacks.AlgebraicGeometry.Tag09NY.isInvertible_modulePullback
       (⊥ : X.IdealSheafData).subschemeι L hL
@@ -515,7 +515,7 @@ subscheme `Y ⊊ X` of dimension one, and with `-2 χ(X, 𝒪_X) < deg(ℒ)` and
 subscheme with support `X` is `⊥`, whose invariants are those of `X`). -/
 theorem isGeneratedByGlobalSections_of_subcurve_bounds (f : X ⟶ Spec (.of k)) [IsProper f]
     [IsReduced X] (hdim : topologicalKrullDim X ≤ 1) (L : X.Modules)
-    [hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     (ha : ∀ (Y : X.IdealSheafData) [IsReduced Y.subscheme] [ConnectedSpace Y.subscheme]
       (hY : topologicalKrullDim Y.subscheme = 1), Y ≠ ⊥ →
       letI := Stacks.AlgebraicGeometry.Tag09NY.isInvertible_modulePullback Y.subschemeι L hL
@@ -556,7 +556,7 @@ As `h⁰(Y, 𝒪_Y) ≥ 1`, the bound gives `-2 χ(Y, 𝒪_Y) < deg(ℒ|_Y)` and
 @[stacks 0E3F]
 theorem isGeneratedByGlobalSections_of_forall_subcurve (f : X ⟶ Spec (.of k)) [IsProper f]
     [IsReduced X] (hdim : topologicalKrullDim X = 1) (L : X.Modules)
-    [hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     (h : ∀ (Y : X.IdealSheafData) [IsReduced Y.subscheme] [ConnectedSpace Y.subscheme]
       (hY : topologicalKrullDim Y.subscheme = 1),
       letI := Stacks.AlgebraicGeometry.Tag09NY.isInvertible_modulePullback Y.subschemeι L hL

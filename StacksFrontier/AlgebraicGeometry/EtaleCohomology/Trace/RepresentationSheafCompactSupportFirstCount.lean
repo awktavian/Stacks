@@ -37,19 +37,19 @@ namespace AlgebraicGeometry
 
 attribute [local instance] compactSpace_etaleFundamentalGroup
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.1 ⟶ Spec (.of k))
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k))
   [IsCurve k f] [Smooth f] [GeometricallyConnected f] (kbar : Type u) [Field kbar]
   [Algebra k kbar] [IsAlgClosed kbar] [Algebra.IsAlgebraic k kbar]
   (y : GeometricPoint (fieldBaseChange (Over.mk f) kbar)) (j : CompactificationOf (Over.mk f))
-  [ConnectedSpace X.1] [ConnectedSpace (fieldBaseChange (Over.mk f) kbar)] [CompactSpace X.1]
-  [QuasiSeparatedSpace X.1]
+  [ConnectedSpace X.obj] [ConnectedSpace (fieldBaseChange (Over.mk f) kbar)] [CompactSpace X.obj]
+  [QuasiSeparatedSpace X.obj]
 
 /-- **`H¹_c(X_k̄, ℱ_P)` and `H¹(X_k̄, ℱ_P)` for a permutation module `P = N[Γ/H]`**, `H` open
 normal, are `H¹(V̄, j_! E)` and `H¹(V, E)` for a smooth curve `V` and an open immersion `V ⟶ V̄`
 into a smooth proper curve, which depend only on `H`, and `E = N^I` with `I = Γ/(π₁(X_k̄)H)`
 (Mackey), for every finite ring `Λ` and finite `Λ`-module `N`. -/
 theorem exists_cover_compactSupportRepresentationHomology_one_linearEquiv
-    (H : OpenSubgroup (EtaleFundamentalGroup X.1 (y.map (fieldBaseChangeObjProj B X f kbar
+    (H : OpenSubgroup (EtaleFundamentalGroup X.obj (y.map (fieldBaseChangeObjProj B X f kbar
       (contains_fieldBaseChange_of_isCurve B X f kbar)).hom)))
     [H.toSubgroup.Normal] :
     ∃ (V Vb : Scheme.{u}) (qV : V ⟶ Spec (.of kbar)) (qb : Vb ⟶ Spec (.of kbar)) (jV : V ⟶ Vb)

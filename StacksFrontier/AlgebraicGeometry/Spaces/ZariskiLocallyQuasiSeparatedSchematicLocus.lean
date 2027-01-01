@@ -26,8 +26,8 @@ scheme is assumed to be an object of the site (`hZ`).
   locally quasi-separated algebraic space is decent.
 * `AlgebraicGeometry.Space.denseRange_schematicLocus_of_isZariskiLocallyQuasiSeparatedOver`:
   the schematic locus of such a space is dense in its space of points.
-* `AlgebraicGeometry.Space.stacksSober_points_of_isZariskiLocallyQuasiSeparatedOver`: the point
-  space of such a space is sober, with
+* `AlgebraicGeometry.Space.t0Space_and_quasiSober_points_of_isZariskiLocallyQuasiSeparatedOver`:
+  the point space of such a space is sober, with
   `AlgebraicGeometry.Space.t0Space_points_of_isZariskiLocallyQuasiSeparatedOver` and
   `AlgebraicGeometry.Space.quasiSober_points_of_isZariskiLocallyQuasiSeparatedOver` its two
   halves.
@@ -115,11 +115,11 @@ theorem quasiSober_points_of_isZariskiLocallyQuasiSeparatedOver
 /-- The space of points of a Zariski locally quasi-separated algebraic space over `S` is sober:
 every irreducible closed subset of it has a unique generic point. -/
 @[stacks 06NJ]
-theorem stacksSober_points_of_isZariskiLocallyQuasiSeparatedOver
+theorem t0Space_and_quasiSober_points_of_isZariskiLocallyQuasiSeparatedOver
     (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hF : IsAlgebraicSpace B S hS F)
     (hqs : IsZariskiLocallyQuasiSeparatedOver B S hS F) :
-    StacksSober (points B S hS F) :=
-  stacksSober_points_of_isDecentSpace B S hS hF
+    T0Space (points B S hS F) ∧ QuasiSober (points B S hS F) :=
+  t0Space_and_quasiSober_points_of_isDecentSpace B S hS hF
     (isDecentSpace_of_isZariskiLocallyQuasiSeparatedOver B S hS hZ F hF hqs)
 
 /-- A quasi-separated algebraic space over `S` is Zariski locally quasi-separated over `S`. -/

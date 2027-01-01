@@ -28,11 +28,6 @@ open CategoryTheory CategoryTheory.Limits CategoryTheory.Sheaf Opposite
 
 universe u
 
-/- The global instance `Abelian (SheafOfModules.{max u v r w} O)` leaves a stuck universe
-constraint against the `𝒪_X`-modules at the universe of the schemes. -/
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 namespace AlgebraicGeometry.ProperFlatFibre
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -111,7 +106,7 @@ theorem baseRingTensorSection_towerProblemKernelIso_inv_eq_modulePullbackGlobalS
           (Space.rangeConormalModule B S hS (c.ι.app 0) (isSquareZeroClosedImmersion_limitBase ξ
               hsurj hsq e cR hcR c eLimit hc).1)).hom : SheafOfModules.unit ((sheafCompose
               (Space.SmallEtale.topology B S hS
-        (schemeSpace (towerBase ξ 0)).1) (forget₂ CommRingCat.{u} RingCat.{u})).obj
+        (schemeSpace (towerBase ξ 0)).obj) (forget₂ CommRingCat.{u} RingCat.{u})).obj
         (Space.smallEtaleRingedTopos B S hS (schemeSpace (towerBase ξ 0))).O) ⟶ limitBaseConormal ξ
             hsurj hsq e cR hcR c eLimit hc) :=
   baseRingTensorSection_towerProblemKernelIso_inv_eq_modulePullbackGlobalSection_rangeConormalModule

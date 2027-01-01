@@ -96,7 +96,7 @@ def descFiniteContinuousAbelian
         refine apply_eq_of_apply_eq_finiteContinuousAbelian a b hex g hg ?_
         have hb' := ConcreteCategory.congr_hom (b.hom.hom.hom.comm h) (Function.surjInv hb y)
         refine Eq.trans ?_ hb'.symm
-        change _ = (A.obj.obj.obj.ρ h).hom (b.hom.hom.hom.hom.hom (Function.surjInv hb y))
+        change _ = (A.obj.obj.obj.ρ h).asHom.hom (b.hom.hom.hom.hom.hom (Function.surjInv hb y))
         rw [Function.surjInv_eq hb, Function.surjInv_eq hb]
         rfl }))
 
@@ -129,9 +129,10 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (R : Type) [Ring R]
 
 /-- The underlying abelian sheaf of a sheaf of modules on the small étale site of Stacks 021B. -/
 abbrev moduleSheafForget :
-    Sheaf (SmallEtale.topology B X.1 X.2) (ModuleCat.{u + 1} R) ⥤
-      Sheaf (SmallEtale.topology B X.1 X.2) AddCommGrpCat.{u + 1} :=
-  sheafCompose (SmallEtale.topology B X.1 X.2) (forget₂ (ModuleCat.{u + 1} R) AddCommGrpCat.{u + 1})
+    Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} R) ⥤
+      Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{u + 1} :=
+  sheafCompose (SmallEtale.topology B X.obj X.property) (forget₂ (ModuleCat.{u + 1} R)
+      AddCommGrpCat.{u + 1})
 
 variable {B X R} in
 /-- **Cokernels of sheaves of modules are detected on the underlying abelian sheaves**: if the
@@ -140,7 +141,7 @@ underlying map of abelian sheaves of `g` is a cokernel of that of `f`, then `g` 
 commutes with the scalar operations because `g` is an epimorphism, hence is a map of sheaves of
 modules (`CategoryTheory.moduleSheafScalarActionEquivalence`). -/
 def isColimitModuleSheafCokernelCofork
-    {A₁ A₀ A : Sheaf (SmallEtale.topology B X.1 X.2) (ModuleCat.{u + 1} R)} (f : A₁ ⟶ A₀)
+    {A₁ A₀ A : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} R)} (f : A₁ ⟶ A₀)
     (g : A₀ ⟶ A) (w : f ≫ g = 0)
     (hc : IsColimit (CokernelCofork.ofπ (f := (moduleSheafForget B X R).map f)
       ((moduleSheafForget B X R).map g)
@@ -148,13 +149,14 @@ def isColimitModuleSheafCokernelCofork
     IsColimit (CokernelCofork.ofπ g w) := by
   let F := moduleSheafForget B X R
   haveI hepi : Epi (F.map g) := epi_of_isColimit_cofork hc
-  let S := moduleSheafToScalarAction.{u, u + 1, u + 1} (SmallEtale.topology B X.1 X.2) R
-  have hscal : ∀ {T : Sheaf (SmallEtale.topology B X.1 X.2) (ModuleCat.{u + 1} R)} (h : A₀ ⟶ T)
-      (a : R), (S.obj A₀).obj.map (X := SingleObj.star _) (Y := SingleObj.star _) a ≫ F.map h =
+  let S := moduleSheafToScalarAction.{u, u + 1, u + 1} (SmallEtale.topology B X.obj X.property) R
+  have hscal : ∀ {T : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} R)}
+      (h : A₀ ⟶ T) (a : R),
+      (S.obj A₀).obj.map (X := SingleObj.star _) (Y := SingleObj.star _) a ≫ F.map h =
         F.map h ≫ (S.obj T).obj.map (X := SingleObj.star _) (Y := SingleObj.star _) a :=
     fun h a => ((S.map h).hom.naturality (X := SingleObj.star _) (Y := SingleObj.star _) a)
-  have key : ∀ {T : Sheaf (SmallEtale.topology B X.1 X.2) (ModuleCat.{u + 1} R)} (h : A₀ ⟶ T),
-      f ≫ h = 0 → ∃ m : A ⟶ T, F.map g ≫ F.map m = F.map h := by
+  have key : ∀ {T : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} R)}
+      (h : A₀ ⟶ T), f ≫ h = 0 → ∃ m : A ⟶ T, F.map g ≫ F.map m = F.map h := by
     intro T h hh
     have hw : F.map f ≫ F.map h = 0 := by rw [← Functor.map_comp, hh, Functor.map_zero]
     let d : F.obj A ⟶ F.obj T := hc.desc (CokernelCofork.ofπ (f := F.map f) (F.map h) hw)
@@ -174,10 +176,12 @@ def isColimitModuleSheafCokernelCofork
     let θ : S.obj A ⟶ S.obj T := ObjectProperty.homMk
       { app := fun _ => d
         naturality := fun _ _ a => hnat a }
-    refine ⟨(moduleSheafScalarActionEquivalence.{u, u + 1, u + 1} (SmallEtale.topology B X.1 X.2)
+    refine ⟨(moduleSheafScalarActionEquivalence.{u, u + 1, u + 1}
+        (SmallEtale.topology B X.obj X.property)
       R).fullyFaithfulFunctor.preimage θ, ?_⟩
     have hpre := congrArg (fun φ => φ.hom.app (SingleObj.star R))
-      ((moduleSheafScalarActionEquivalence.{u, u + 1, u + 1} (SmallEtale.topology B X.1 X.2)
+      ((moduleSheafScalarActionEquivalence.{u, u + 1, u + 1}
+          (SmallEtale.topology B X.obj X.property)
         R).fullyFaithfulFunctor.map_preimage θ)
     exact (congrArg (F.map g ≫ ·) hpre).trans hd
   refine CokernelCofork.IsColimit.ofπ _ _ (fun h hh => (key h hh).choose)
@@ -193,30 +197,30 @@ end ModuleSheaf
 
 section Lisse
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1] (x : GeometricPoint X.1)
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj] (x : GeometricPoint X.obj)
   (Λ : Type) [CommRing Λ] [Finite Λ]
 
 /-- Sheafification of sheaves of `Λ`-modules on the small étale site of Stacks 021B. -/
 local instance hasSheafify_smallEtaleObj_moduleCat :
-    HasSheafify (SmallEtale.topology B X.1 X.2) (ModuleCat.{u + 1} Λ) :=
+    HasSheafify (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} Λ) :=
   Stacks.ConstantSheaf.hasSheafify_moduleCat.{u + 1, u, 0, u + 1} _ Λ
 
 /-- **The lisse sheaf `ℱ_P`** of a finite `Λ`-module `P` with a continuous action of `π₁(X, x̄)`:
 the inverse of the equivalence of Tag 0DV5 (3), on the small étale site of Stacks 021B. -/
 abbrev lisseSheaf :
-    FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 x) ⥤
-      Sheaf (SmallEtale.topology B X.1 X.2) (ModuleCat.{u + 1} Λ) :=
+    FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj x) ⥤
+      Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} Λ) :=
   (finiteTypeLocallyConstantModuleSheafEquivalence B X x Λ).inverse ⋙ ObjectProperty.ι _
 
 /-- `ℱ_P` read on Mathlib's small étale site. -/
 abbrev lisseEtaleSheaf :
-    FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 x) ⥤
-      EtaleModules.{u, 0} Λ X.1 :=
-  lisseSheaf B X x Λ ⋙ (SmallEtale.sheafEquiv B X.1 X.2 (ModuleCat.{u + 1} Λ)).functor
+    FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj x) ⥤
+      EtaleModules.{u, 0} Λ X.obj :=
+  lisseSheaf B X x Λ ⋙ (SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} Λ)).functor
 
 /-- **The levels of `ℱ_ρ` are the lisse sheaves of the level modules.** -/
 theorem lisseSheaf_obj_levelModule {ℓ : ℕ} [Fact ℓ.Prime] {r : ℕ}
-    (ρ : EtaleFundamentalGroup X.1 x →* GL (Fin r) ℤ_[ℓ]) (hρ : Continuous ρ) (k : ℕ)
+    (ρ : EtaleFundamentalGroup X.obj x →* GL (Fin r) ℤ_[ℓ]) (hρ : Continuous ρ) (k : ℕ)
     [NeZero (ℓ ^ k)] :
     (lisseSheaf B X x (ZMod (ℓ ^ k))).obj (levelModule.{u + 1, u + 1} ρ hρ k) =
       representationLevelSheaf B X x (canonicalFiniteLocallyConstantAbelianSheafEquivalence B X x)
@@ -224,7 +228,7 @@ theorem lisseSheaf_obj_levelModule {ℓ : ℕ} [Fact ℓ.Prime] {r : ℕ}
   rfl
 
 variable {B X x Λ}
-variable {P₁ P₀ P : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 x)}
+variable {P₁ P₀ P : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj x)}
   (a : P₁ ⟶ P₀) (b : P₀ ⟶ P) (w : a ≫ b = 0)
   (hb : Function.Surjective b.hom.hom.hom.hom.hom)
   (hex : ∀ y, b.hom.hom.hom.hom.hom y = 0 → ∃ z, a.hom.hom.hom.hom.hom z = y)
@@ -234,7 +238,7 @@ include w in
 theorem lisseSheaf_map_comp_map_eq_zero :
     (lisseSheaf B X x Λ).map a ≫ (lisseSheaf B X x Λ).map b = 0 := by
   let e := canonicalFiniteLocallyConstantAbelianSheafEquivalence B X x
-  let φ := finiteTypeContinuousModuleForgetAbelian Λ (EtaleFundamentalGroup X.1 x)
+  let φ := finiteTypeContinuousModuleForgetAbelian Λ (EtaleFundamentalGroup X.obj x)
   have w' : φ.map a ≫ φ.map b = 0 := by
     apply finiteContinuousAbelianHom_ext
     ext y
@@ -249,7 +253,7 @@ include w in
 /-- The same on Mathlib's small étale site. -/
 theorem lisseEtaleSheaf_map_comp_map_eq_zero :
     (lisseEtaleSheaf B X x Λ).map a ≫ (lisseEtaleSheaf B X x Λ).map b = 0 := by
-  have h := congrArg (SmallEtale.sheafEquiv B X.1 X.2 (ModuleCat.{u + 1} Λ)).functor.map
+  have h := congrArg (SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} Λ)).functor.map
     (lisseSheaf_map_comp_map_eq_zero a b w)
   rw [Functor.map_comp, Functor.map_zero] at h
   exact h
@@ -261,16 +265,16 @@ def isColimitLisseSheafCokernelCofork :
     IsColimit (CokernelCofork.ofπ (f := (lisseSheaf B X x Λ).map a) ((lisseSheaf B X x Λ).map b)
       (lisseSheaf_map_comp_map_eq_zero a b w)) := by
   let e := canonicalFiniteLocallyConstantAbelianSheafEquivalence B X x
-  let φ := finiteTypeContinuousModuleForgetAbelian Λ (EtaleFundamentalGroup X.1 x)
+  let φ := finiteTypeContinuousModuleForgetAbelian Λ (EtaleFundamentalGroup X.obj x)
   have w' : φ.map a ≫ φ.map b = 0 := by
     apply finiteContinuousAbelianHom_ext
     ext y
     exact congrArg (fun t => t.hom.hom.hom.hom.hom y) w
-  haveI := hasSheafify_addCommGrp.{u, u + 1, u + 1} (SmallEtale.topology B X.1 X.2)
+  haveI := hasSheafify_addCommGrp.{u, u + 1, u + 1} (SmallEtale.topology B X.obj X.property)
   haveI := isWeakSerreClass_isFiniteLocallyConstantAbelianSheaf.{u, u + 1, u + 1}
-    (SmallEtale.topology B X.1 X.2)
+    (SmallEtale.topology B X.obj X.property)
   haveI := (isFiniteLocallyConstantAbelianSheaf.{u, u + 1, u + 1}
-    (SmallEtale.topology B X.1 X.2)).preservesCokernels_ι (e.inverse.map (φ.map a))
+    (SmallEtale.topology B X.obj X.property)).preservesCokernels_ι (e.inverse.map (φ.map a))
   exact isColimitModuleSheafCokernelCofork _ _ _ (CokernelCofork.mapIsColimit _
     (CokernelCofork.mapIsColimit _
       (isColimitCokernelCoforkFiniteContinuousAbelian (φ.map a) (φ.map b) w' hb hex) e.inverse)
@@ -283,7 +287,7 @@ def isColimitLisseEtaleSheafCokernelCofork :
       ((lisseEtaleSheaf B X x Λ).map b)
       (lisseEtaleSheaf_map_comp_map_eq_zero a b w)) :=
   CokernelCofork.mapIsColimit _ (isColimitLisseSheafCokernelCofork a b w hb hex)
-    (SmallEtale.sheafEquiv B X.1 X.2 (ModuleCat.{u + 1} Λ)).functor
+    (SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} Λ)).functor
 
 include w hb hex in
 /-- The exact sequence `ℱ_{P₁} → ℱ_{P₀} → ℱ_P → 0` on Mathlib's small étale site. -/
@@ -294,16 +298,17 @@ theorem exact_lisseEtaleSheaf_map :
   have h := isColimitLisseEtaleSheafCokernelCofork a b w hb hex
   exact ⟨ShortComplex.exact_of_g_is_cokernel _ h, epi_of_isColimit_cofork h⟩
 
-variable {k : Type u} [Field k] [Fintype k] (fX : X.1 ⟶ Spec (.of k))
-  [LocallyOfFiniteType fX] [QuasiCompact fX] [IsSeparated fX]
+variable {k : Type u} [Field k] [Fintype k] (fX : X.obj ⟶ Spec (.of k))
+  [LocallyOfFiniteType fX] [QuasiCompact fX]
   (j : CompactificationOf (Over.mk fX)) (kbar : Type u) [Field kbar] [Algebra k kbar]
   [IsAlgClosed kbar]
 
 omit [Fintype k] in
 /-- **Right exactness of `P ↦ H²_c(X_k̄, ℱ_P)` on a curve.** -/
 theorem exact_compactSupportSheafCohomology_two_lisseEtaleSheaf_map [Finite k] (m : ℕ) [NeZero m]
-    (hdim : topologicalKrullDim X.1 ≤ 1)
-    {P₁ P₀ P : FiniteTypeContinuousModule.{0, u + 1, u + 1} (ZMod m) (EtaleFundamentalGroup X.1 x)}
+    (hdim : topologicalKrullDim X.obj ≤ 1)
+    {P₁ P₀ P : FiniteTypeContinuousModule.{0, u + 1, u + 1} (ZMod m) (EtaleFundamentalGroup
+        X.obj x)}
     (a : P₁ ⟶ P₀) (b : P₀ ⟶ P) (w : a ≫ b = 0)
     (hb : Function.Surjective b.hom.hom.hom.hom.hom)
     (hex : ∀ y, b.hom.hom.hom.hom.hom y = 0 → ∃ z, a.hom.hom.hom.hom.hom z = y) :

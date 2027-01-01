@@ -71,7 +71,7 @@ theorem Away.of_subalgebra (r : A) [IsLocalization.Away (algebraMap A B r) Bf]
       rw [← hmap, ← hmap, hxy]
     obtain ⟨m, hm⟩ :=
       (IsLocalization.eq_iff_exists (Submonoid.powers (algebraMap A B r)) Bf).mp hB
-    obtain ⟨n, hn⟩ := m.2
+    obtain ⟨n, hn⟩ := m.property
     have hn' : algebraMap A B r ^ n = (m : B) := hn
     refine ⟨⟨algebraMap A C r ^ n, n, rfl⟩, Subtype.ext ?_⟩
     push_cast

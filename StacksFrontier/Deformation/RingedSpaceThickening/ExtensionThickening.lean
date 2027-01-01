@@ -62,7 +62,7 @@ theorem thickening_comp_over : P.thickening ≫ P.over = k := by
       k.hom.base).homEquiv_naturality_right _ _).symm.trans
       ((congrArg _ P.base_comp_reduction).trans (Equiv.apply_symm_apply _ _))
   refine InducedCategory.hom_ext ?_
-  show PresheafedSpace.Hom.mk k.hom.base
+  change PresheafedSpace.Hom.mk k.hom.base
     (((TopCat.Sheaf.pullbackPushforwardAdjunction CommRingCat.{u} k.hom.base).homEquiv _ _
       P.base ≫ (TopCat.Sheaf.pushforward CommRingCat.{u} k.hom.base).map P.reduction).hom) = k.hom
   rw [h]
@@ -84,7 +84,7 @@ theorem thickening_mul_eq_zero (U : (Opens P.space.carrier)ᵒᵖ)
 /-- `i : X ⟶ X'` is a thickening of ringed spaces. -/
 theorem isThickening_thickening : IsThickening P.thickening := by
   refine ⟨?_, ?_, ?_⟩
-  · show IsIso (𝟙 X.carrier)
+  · change IsIso (𝟙 X.carrier)
     infer_instance
   · have h : Presheaf.IsLocallySurjective (Opens.grothendieckTopology P.space.carrier)
         ((PresheafOfModules.toPresheaf _).map
@@ -231,12 +231,12 @@ abbrev thickeningExtensionOf : SquareZeroAlgebraExtension k G :=
 theorem thickeningExtensionOf_incl_ideal (U : (Opens X.carrier)ᵒᵖ)
     (y : Stacks.Sites.Conormal.kernelIdeal P.reduction.hom U) :
     P.thickeningExtensionOf.incl U (P.ideal.app U y) =
-      (inverseImageUnit P.thickening).hom.app U y.1 := by
+      (inverseImageUnit P.thickening).hom.app U y.val := by
   have h1 : P.thickeningKernelIso.hom.val.app U (P.thickeningKernelIso.inv.val.app U
       (P.ideal.app U y)) = P.ideal.app U y :=
     ConcreteCategory.congr_hom (congrArg (fun φ => φ.val.app U) P.thickeningKernelIso.inv_hom_id) _
   have h2 : (kernel.ι (structureSheafModuleHom P.thickening)).val.app U
-      (P.thickeningKernelIso.inv.val.app U (P.ideal.app U y)) = y.1 :=
+      (P.thickeningKernelIso.inv.val.app U (P.ideal.app U y)) = y.val :=
     (congrArg (fun φ => φ.val.app U (P.ideal.app U y)) P.thickeningKernelIso_inv_ι).trans
       (P.incl_ideal U y)
   have h3 := thickeningExtension_incl_kernelIso P.isFirstOrderThickening_thickening P.over k

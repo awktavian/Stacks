@@ -43,6 +43,11 @@ search.
 * [Stacks Project, Tag 04KH](https://stacks.math.columbia.edu/tag/04KH)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -63,12 +68,15 @@ This is the one-level form of
 `AlgebraicGeometry.Space.smallEtaleRingedSite` are not unfolded by instance search, so the
 instance of `AlgebraicGeometry.Space.SmallEtale` does not fire at a goal phrased in terms of the
 ringed site. -/
-instance smallEtaleRingedSite_hasSheafify_over_addCommGrpCat :
+theorem smallEtaleRingedSite_hasSheafify_over_addCommGrpCat :
     ∀ V : (smallEtaleRingedSite B S hS F hF).C,
       HasSheafify ((smallEtaleRingedSite B S hS F hF).J.over V) AddCommGrpCat.{u} := by
   change ∀ V : SmallEtale B S hS F,
     HasSheafify ((SmallEtale.topology B S hS F).over V) AddCommGrpCat.{u}
   infer_instance
+
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
 
 /-- **The structure sheaf of an algebraic space, in degree zero, is a perfect object of
 `D(𝒪_F)`.**  It is represented by the complex `𝒪_F[0]`, which is strictly perfect, and strict

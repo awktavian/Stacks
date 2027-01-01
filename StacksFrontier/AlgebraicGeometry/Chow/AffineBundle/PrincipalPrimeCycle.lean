@@ -61,11 +61,11 @@ variable (C : ChowSituation.{u}) {Z : Scheme.{u}} (p : Z ⟶ C.S) [LocallyOfFini
 /-- On an integral scheme every irreducible component is the whole space, so the generic point of
 a component is the generic point of the scheme. -/
 private theorem genericPoint_irreducibleComponents_eq (W : irreducibleComponents Z) :
-    W.2.1.genericPoint = genericPoint Z := by
-  have hη : IsGenericPoint W.2.1.genericPoint (W : Set Z) :=
-    W.2.1.isGenericPoint_genericPoint (isClosed_of_mem_irreducibleComponents _ W.2)
+    W.property.1.genericPoint = genericPoint Z := by
+  have hη : IsGenericPoint W.property.1.genericPoint (W : Set Z) :=
+    W.property.1.isGenericPoint_genericPoint (isClosed_of_mem_irreducibleComponents _ W.property)
   have hWuniv : (W : Set Z) = Set.univ := by
-    simpa [irreducibleComponents_eq_singleton] using W.2
+    simpa [irreducibleComponents_eq_singleton] using W.property
   exact IsGenericPoint.eq (Eq.trans hη hWuniv) (genericPoint_spec Z)
 
 /-- On an integral scheme of delta-dimension `m` over the base, every irreducible component has
@@ -73,7 +73,7 @@ relative dimension `m` at its generic point: there is only one component, and th
 delta-dimension of the scheme is computed at its generic point. -/
 private theorem relativeDimension_genericPoint_irreducibleComponents {m : ℤ}
     (hm : schemeDeltaDimension C p = (m : EInt)) (W : irreducibleComponents Z) :
-    relativeDimension C.dimensionFunction p W.2.1.genericPoint = m := by
+    relativeDimension C.dimensionFunction p W.property.1.genericPoint = m := by
   rw [genericPoint_irreducibleComponents_eq W]
   exact WithBotTop.coe_injective ((schemeDeltaDimension_eq_genericPoint C p).symm.trans hm)
 
@@ -110,7 +110,7 @@ theorem isRationallyEquivalentToZero_primeCycle_of_span_germ_eq_maximalIdeal {m 
     ht (Scheme.germToFunctionField_injective Z ⊤ (by simpa [hfdef] using h))
   -- the prime cycle of `w` is the principal divisor of `t`
   have hcycle : (cycleAssociatedToClosedSubscheme C p
-      (integralComponentAt w).subschemeι (m - 1)).1 = principalCycle Z f := by
+      (integralComponentAt w).subschemeι (m - 1)).val = principalCycle Z f := by
     refine Function.locallyFinsuppWithin.ext fun z ↦ ?_
     rw [principalCycle_apply]
     by_cases hz1 : coheight z = 1
@@ -129,7 +129,7 @@ theorem isRationallyEquivalentToZero_primeCycle_of_span_germ_eq_maximalIdeal {m 
           rw [hw, hzdim] at hlt
           omega
         rw [cycleAssociatedToClosedSubscheme_integralComponentAt_of_ne C p (m - 1) w hzw,
-          ord_eq_ringOrd_germ hz1 (V := ⊤) trivial t ht (n := 0) (ord_eq_zero_of_isUnit hunit)]
+          ord_eq_ringOrd_germ hz1 (V := ⊤) trivial t ht (n := 0) (Ring.ord_of_isUnit hunit)]
         norm_num
     · rw [Scheme.ord_eq_zero_of_coheight_neq_one hz1 f]
       exact cycleAssociatedToClosedSubscheme_integralComponentAt_of_ne C p (m - 1) w

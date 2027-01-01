@@ -304,11 +304,11 @@ theorem limitPreserving_flatDimensionFunctor_iff (D : FlatDimensionSituation.{u}
 /-- Condition (2) of Stacks 0CWS is condition (3) for a quasi-coherent module of finite type on the
 small étale site. -/
 private theorem isFlatOverInDimensionsGEOnEveryChartDiagram_iff_hasTrdegLt_of_onSite
-    {Xs Ys : AlgebraicSpaces B S hS} (f : Xs ⟶ Ys) (F : Modules.{u, u} B S hS Xs.1 Xs.2)
+    {Xs Ys : AlgebraicSpaces B S hS} (f : Xs ⟶ Ys) (F : Modules.{u, u} B S hS Xs.obj Xs.property)
     (hf : IsLocallyOfFiniteType B S hS f.hom) (hqc : F.IsQuasicoherentOnSite)
     (hft : SheafOfModules.IsFiniteTypeOnSite F) (n : ℕ) :
-    IsFlatOverInDimensionsGEOnEveryChartDiagram B S hS Xs.2 f.hom F n ↔
-      HasTrdegLtAtNonflatPoints B S hS Xs.2 f.hom F n :=
+    IsFlatOverInDimensionsGEOnEveryChartDiagram B S hS Xs.property f.hom F n ↔
+      HasTrdegLtAtNonflatPoints B S hS Xs.property f.hom F n :=
   isFlatOverInDimensionsGEOnEveryChartDiagram_iff_hasTrdegLt B S hS f F hf
     (isQuasicoherentOnCharts_of_isQuasicoherentOnSite B S hS _ _ hqc)
     (isFiniteTypeOnCharts_of_isFiniteTypeOnSite B S hS _ _ hqc hft) n
@@ -366,7 +366,7 @@ theorem isFlatInDimensionsGEAfterBaseChange_of_mem_fpqcTopology
     hqcTi (isFiniteTypeOnSite_modulePullback B S hS (baseChangeMap D.f (k i)) _
       (D.isFiniteTypeOnSite_baseChangeModule T)) n).1 ?_
   exact (isFlatOverInDimensionsGEOnEveryChartDiagram_iff_of_moduleIso B S hS
-    (baseChangeSpace D.f (T' i)).2 (baseChangeInclusion D.f (T' i)).hom
+    (baseChangeSpace D.f (T' i)).property (baseChangeInclusion D.f (T' i)).hom
     ((modulePullbackTriangle B S hS (baseChangeMap_comp_projection D.f (k i))).app D.F)
     n).1 (hT (k i) (hk i))
 

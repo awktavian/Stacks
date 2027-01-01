@@ -23,6 +23,8 @@ equivalence.
   statement for a slice followed by an equivalence of ringed sites.
 -/
 
+attribute [local instance] AlgebraicGeometry.RingedSite.sliceEquivTransport_additive
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -119,7 +121,6 @@ section SliceTransport
 
 attribute [local implicit_reducible]
   Stacks.SheafOfModules.Tensor.ringSheaf
-  CategoryTheory.sheafCompose
   CategoryTheory.Functor.sheafPushforwardContinuous
   ModuleCat.restrictScalars
   ModuleCat.RestrictScalars.obj'

@@ -155,7 +155,7 @@ theorem mem_nonvanishingLocus_pullbackSectionHom {X Y : Scheme.{u}} (f : Y ⟶ X
       (pullbackSectionHom f M ⊤ ⊤ h s) := by
   have hsec : pullbackSectionHom f M ⊤ ⊤ h s =
       Stacks.NonvanishingPullback.pullbackGlobalSection f M s := by
-    show ((Scheme.Modules.pullback f).obj M).presheaf.map
+    change ((Scheme.Modules.pullback f).obj M).presheaf.map
         (eqToHom (show f ⁻¹ᵁ (⊤ : X.Opens) = ⊤ from rfl)).op
         (Stacks.NonvanishingPullback.pullbackGlobalSection f M s) = _
     exact Functor.map_id_apply _ _ _
@@ -268,9 +268,9 @@ variable {σ : Type w} {A : Type u} [CommRing A] [SetLike σ A] [AddSubgroupClas
 lies inside it; so `m f` is nonvanishing on `W f`. -/
 theorem le_nonvanishingOpen_pullbackDegreeSection_of_glue (hd : 0 < d)
     (ψ : VeroneseSections 𝒜 d L) {φ : Y ⟶ (degreeOpen 𝒜 d).toScheme} {W : 𝒜 d → Y.Opens}
-    (hWle : ∀ g : 𝒜 d, W g ≤ nonvanishingOpen Y (natTensorPow L 1) (ψ.pow g.2 1))
+    (hWle : ∀ g : 𝒜 d, W g ≤ nonvanishingOpen Y (natTensorPow L 1) (ψ.pow g.property 1))
     (hcover : ⨆ g : 𝒜 d, W g = ⊤)
-    (hglue : ∀ g : 𝒜 d, (W g).ι ≫ φ = ψ.toDegreeOpen g.2 (hWle g) hd) (f : 𝒜 d) :
+    (hglue : ∀ g : 𝒜 d, (W g).ι ≫ φ = ψ.toDegreeOpen g.property (hWle g) hd) (f : 𝒜 d) :
     W f ≤ nonvanishingOpen Y (pullbackTwist 𝒜 φ (d : ℤ)) (pullbackDegreeSection 𝒜 φ f) :=
   le_nonvanishingOpen_pullbackDegreeSection 𝒜 φ f
     ((hWle f).trans
@@ -288,12 +288,12 @@ is `le_nonvanishingOpen_pullbackDegreeSection_of_glue`; `hmatch` is the source's
 `α_f` agree because the regular functions `s/s'` and `ψ_{(f')}(f/f')` agree". -/
 def alpha (hd : 0 < d) (ψ : VeroneseSections 𝒜 d L)
     {φ : Y ⟶ (degreeOpen 𝒜 d).toScheme} {W : 𝒜 d → Y.Opens}
-    (hWle : ∀ g : 𝒜 d, W g ≤ nonvanishingOpen Y (natTensorPow L 1) (ψ.pow g.2 1))
+    (hWle : ∀ g : 𝒜 d, W g ≤ nonvanishingOpen Y (natTensorPow L 1) (ψ.pow g.property 1))
     (hcover : ⨆ g : 𝒜 d, W g = ⊤)
-    (hglue : ∀ g : 𝒜 d, (W g).ι ≫ φ = ψ.toDegreeOpen g.2 (hWle g) hd)
-    (hmatch : Matching (pullbackDegreeSection 𝒜 φ) (fun g : 𝒜 d => ψ.pow g.2 1) W) :
+    (hglue : ∀ g : 𝒜 d, (W g).ι ≫ φ = ψ.toDegreeOpen g.property (hWle g) hd)
+    (hmatch : Matching (pullbackDegreeSection 𝒜 φ) (fun g : 𝒜 d => ψ.pow g.property 1) W) :
     pullbackTwist 𝒜 φ (d : ℤ) ≅ natTensorPow L 1 :=
-  glueIso (pullbackDegreeSection 𝒜 φ) (fun g : 𝒜 d => ψ.pow g.2 1) W
+  glueIso (pullbackDegreeSection 𝒜 φ) (fun g : 𝒜 d => ψ.pow g.property 1) W
     (le_nonvanishingOpen_pullbackDegreeSection_of_glue 𝒜 hd ψ hWle hcover hglue) hWle hcover
     hmatch
 
@@ -302,13 +302,14 @@ def alpha (hd : 0 < d) (ψ : VeroneseSections 𝒜 d L)
 `Stacks.AlgebraicGeometry.ProjSectionsUnique.iso_eq_of_app_eq` consumes. -/
 theorem alpha_hom_app_top (hd : 0 < d) (ψ : VeroneseSections 𝒜 d L)
     {φ : Y ⟶ (degreeOpen 𝒜 d).toScheme} {W : 𝒜 d → Y.Opens}
-    (hWle : ∀ g : 𝒜 d, W g ≤ nonvanishingOpen Y (natTensorPow L 1) (ψ.pow g.2 1))
+    (hWle : ∀ g : 𝒜 d, W g ≤ nonvanishingOpen Y (natTensorPow L 1) (ψ.pow g.property 1))
     (hcover : ⨆ g : 𝒜 d, W g = ⊤)
-    (hglue : ∀ g : 𝒜 d, (W g).ι ≫ φ = ψ.toDegreeOpen g.2 (hWle g) hd)
-    (hmatch : Matching (pullbackDegreeSection 𝒜 φ) (fun g : 𝒜 d => ψ.pow g.2 1) W) (f : 𝒜 d) :
+    (hglue : ∀ g : 𝒜 d, (W g).ι ≫ φ = ψ.toDegreeOpen g.property (hWle g) hd)
+    (hmatch : Matching (pullbackDegreeSection 𝒜 φ) (fun g : 𝒜 d => ψ.pow g.property 1) W)
+        (f : 𝒜 d) :
     (alpha 𝒜 hd ψ hWle hcover hglue hmatch).hom.app ⊤ (pullbackDegreeSection 𝒜 φ f) =
-      ψ.pow f.2 1 :=
-  glueIso_hom_app_top (pullbackDegreeSection 𝒜 φ) (fun g : 𝒜 d => ψ.pow g.2 1) W
+      ψ.pow f.property 1 :=
+  glueIso_hom_app_top (pullbackDegreeSection 𝒜 φ) (fun g : 𝒜 d => ψ.pow g.property 1) W
     (le_nonvanishingOpen_pullbackDegreeSection_of_glue 𝒜 hd ψ hWle hcover hglue) hWle hcover
     hmatch f
 
@@ -318,14 +319,14 @@ theorem alpha_hom_app_top (hd : 0 < d) (ψ : VeroneseSections 𝒜 d L)
 `Stacks.AlgebraicGeometry.ProjSectionsUnique.iso_eq_of_app_eq`. -/
 theorem eq_alpha (hd : 0 < d) (ψ : VeroneseSections 𝒜 d L)
     {φ : Y ⟶ (degreeOpen 𝒜 d).toScheme} {W : 𝒜 d → Y.Opens}
-    (hWle : ∀ g : 𝒜 d, W g ≤ nonvanishingOpen Y (natTensorPow L 1) (ψ.pow g.2 1))
+    (hWle : ∀ g : 𝒜 d, W g ≤ nonvanishingOpen Y (natTensorPow L 1) (ψ.pow g.property 1))
     (hcover : ⨆ g : 𝒜 d, W g = ⊤)
-    (hglue : ∀ g : 𝒜 d, (W g).ι ≫ φ = ψ.toDegreeOpen g.2 (hWle g) hd)
-    (hmatch : Matching (pullbackDegreeSection 𝒜 φ) (fun g : 𝒜 d => ψ.pow g.2 1) W)
+    (hglue : ∀ g : 𝒜 d, (W g).ι ≫ φ = ψ.toDegreeOpen g.property (hWle g) hd)
+    (hmatch : Matching (pullbackDegreeSection 𝒜 φ) (fun g : 𝒜 d => ψ.pow g.property 1) W)
     (β : pullbackTwist 𝒜 φ (d : ℤ) ≅ natTensorPow L 1)
-    (hβ : ∀ f : 𝒜 d, β.hom.app ⊤ (pullbackDegreeSection 𝒜 φ f) = ψ.pow f.2 1) :
+    (hβ : ∀ f : 𝒜 d, β.hom.app ⊤ (pullbackDegreeSection 𝒜 φ f) = ψ.pow f.property 1) :
     β = alpha 𝒜 hd ψ hWle hcover hglue hmatch :=
-  eq_glueIso (pullbackDegreeSection 𝒜 φ) (fun g : 𝒜 d => ψ.pow g.2 1) W
+  eq_glueIso (pullbackDegreeSection 𝒜 φ) (fun g : 𝒜 d => ψ.pow g.property 1) W
     (le_nonvanishingOpen_pullbackDegreeSection_of_glue 𝒜 hd ψ hWle hcover hglue) hWle hcover
     hmatch β hβ
 

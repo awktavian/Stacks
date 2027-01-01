@@ -40,7 +40,7 @@ spaces along `yoneda.map r ≫ p` is the inverse image, along `r`, of the ideal 
 canonical base change along `p`. -/
 theorem schemeKer_snd_comp_of_isClosedImmersion (i : Y ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom)
-    {A A' : BigFppfOver B S hS} (p : yoneda.obj A ⟶ X.1) (r : A' ⟶ A) :
+    {A A' : BigFppfOver B S hS} (p : yoneda.obj A ⟶ X.obj) (r : A' ⟶ A) :
     ((BigFppfOver.toScheme B S hS).map (hi.rep.snd (yoneda.map r ≫ p))).ker =
       (((BigFppfOver.toScheme B S hS).map (hi.rep.snd p)).ker).comap
         ((BigFppfOver.toScheme B S hS).map r) := by
@@ -61,7 +61,7 @@ end Charts
 
 section Sections
 
-variable (X' : AlgebraicSpaces B S hS) (W : ClosedSubspaces B S hS X'.1)
+variable (X' : AlgebraicSpaces B S hS) (W : ClosedSubspaces B S hS X'.obj)
 
 end Sections
 

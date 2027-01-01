@@ -64,7 +64,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- The morphism of chart schemes underlying `AlgebraicGeometry.Space.chartOpensHom` is the
 inclusion of the open. -/
-theorem chartSchemeMap_chartOpensHom (A : SmallEtale B S hS X.1)
+theorem chartSchemeMap_chartOpensHom (A : SmallEtale B S hS X.obj)
     (V : (chartScheme A).Opens) :
     chartSchemeMap (chartOpensHom B S hS X A V) = V.ι :=
   rfl
@@ -72,54 +72,54 @@ theorem chartSchemeMap_chartOpensHom (A : SmallEtale B S hS X.1)
 /-- The inverse image of the chart restriction along a Zariski open of the chart is the chart
 restriction at the étale chart that open cuts out. -/
 theorem nonempty_pullback_opens_restrictToChart
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite)
-    (A : SmallEtale B S hS X.1) (W : (chartScheme A).Opens) :
-    Nonempty ((Scheme.Modules.pullback W.ι).obj (restrictToChart B S hS X.2 F A) ≅
-      restrictToChart B S hS X.2 F ((chartOpens B S hS A).obj W)) := by
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : F.IsQuasicoherentOnSite)
+    (A : SmallEtale B S hS X.obj) (W : (chartScheme A).Opens) :
+    Nonempty ((Scheme.Modules.pullback W.ι).obj (restrictToChart B S hS X.property F A) ≅
+      restrictToChart B S hS X.property F ((chartOpens B S hS A).obj W)) := by
   obtain ⟨e⟩ := nonempty_pullback_restrictToChartScheme B S hS X F hF
     (chartOpensHom B S hS X A W)
   exact ⟨eqToIso (congrArg (fun N => (Scheme.Modules.pullback W.ι).obj N)
-      (restrictToChart_eq_restrictToChartScheme B S hS X.2 F A)) ≪≫ e ≪≫
-    eqToIso (restrictToChart_eq_restrictToChartScheme B S hS X.2 F
+      (restrictToChart_eq_restrictToChartScheme B S hS X.property F A)) ≪≫ e ≪≫
+    eqToIso (restrictToChart_eq_restrictToChartScheme B S hS X.property F
       ((chartOpens B S hS A).obj W)).symm⟩
 
 /-- The restriction of the chart restriction to the slice of the Zariski site of the chart at a
 Zariski open `W`, carried to the open subscheme by `AlgebraicGeometry.Scheme.Modules.overEquiv`,
 is the chart restriction at the étale chart `W` cuts out. -/
 theorem nonempty_over_restrictToChart_chartOpens
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite)
-    (A : SmallEtale B S hS X.1) (W : (chartScheme A).Opens) :
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : F.IsQuasicoherentOnSite)
+    (A : SmallEtale B S hS X.obj) (W : (chartScheme A).Opens) :
     Nonempty ((Scheme.Modules.overEquiv W).functor.obj
-        ((restrictToChart B S hS X.2 F A).over W) ≅
-      restrictToChart B S hS X.2 F ((chartOpens B S hS A).obj W)) := by
+        ((restrictToChart B S hS X.property F A).over W) ≅
+      restrictToChart B S hS X.property F ((chartOpens B S hS A).obj W)) := by
   obtain ⟨e⟩ := nonempty_pullback_opens_restrictToChart B S hS X F hF A W
-  exact ⟨(Scheme.Modules.overFunctorEquiv W).app (restrictToChart B S hS X.2 F A) ≪≫
+  exact ⟨(Scheme.Modules.overFunctorEquiv W).app (restrictToChart B S hS X.property F A) ≪≫
     (Scheme.Modules.restrictFunctorIsoPullback W.ι).app
-      (restrictToChart B S hS X.2 F A) ≪≫ e⟩
+      (restrictToChart B S hS X.property F A) ≪≫ e⟩
 
 /-- The restriction of the chart restriction to the open subspace `W` is the chart restriction
 at the étale chart `W` cuts out. -/
 theorem nonempty_restrictMod_restrictToChart_chartOpens
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite)
-    (A : SmallEtale B S hS X.1) (W : (chartScheme A).Opens) :
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : F.IsQuasicoherentOnSite)
+    (A : SmallEtale B S hS X.obj) (W : (chartScheme A).Opens) :
     Nonempty (_root_.LocallyFreeRank.restrictMod (TopCat.of ↥(chartScheme A)) W
-        (chartScheme A).ringCatSheaf (restrictToChart B S hS X.2 F A) ≅
-      restrictToChart B S hS X.2 F ((chartOpens B S hS A).obj W)) := by
+        (chartScheme A).ringCatSheaf (restrictToChart B S hS X.property F A) ≅
+      restrictToChart B S hS X.property F ((chartOpens B S hS A).obj W)) := by
   obtain ⟨e⟩ := nonempty_over_restrictToChart_chartOpens B S hS X F hF A W
   exact ⟨(_root_.LocallyFreeRank.restrictModIsoOver (TopCat.of ↥(chartScheme A)) W
-    (chartScheme A).ringCatSheaf (restrictToChart B S hS X.2 F A)).symm ≪≫ e⟩
+    (chartScheme A).ringCatSheaf (restrictToChart B S hS X.property F A)).symm ≪≫ e⟩
 
 /-- At a Zariski open `W` of the chart of a small étale neighbourhood containing the chosen
 point, the restriction of the chart restriction to the slice at `W`, carried to the open
 subscheme, is the chart restriction at the chart of
 `AlgebraicGeometry.Space.chartOpenNeighborhood`. -/
 theorem nonempty_over_restrictToChart_chartOpenNeighborhood
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite)
-    {xbar : GeometricPoint B S hS X.1} (N : SmallEtaleNeighborhood xbar)
-    (W : (chartScheme N.chart).Opens) (hw : chartPoint B S hS X.1 N ∈ W) :
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : F.IsQuasicoherentOnSite)
+    {xbar : GeometricPoint B S hS X.obj} (N : SmallEtaleNeighborhood xbar)
+    (W : (chartScheme N.chart).Opens) (hw : chartPoint B S hS X.obj N ∈ W) :
     Nonempty ((Scheme.Modules.overEquiv W).functor.obj
-        ((restrictToChart B S hS X.2 F N.chart).over W) ≅
-      restrictToChart B S hS X.2 F (chartOpenNeighborhood B S hS N W hw).chart) :=
+        ((restrictToChart B S hS X.property F N.chart).over W) ≅
+      restrictToChart B S hS X.property F (chartOpenNeighborhood B S hS N W hw).chart) :=
   nonempty_over_restrictToChart_chartOpens B S hS X F hF N.chart W
 
 end AlgebraicGeometry.Space

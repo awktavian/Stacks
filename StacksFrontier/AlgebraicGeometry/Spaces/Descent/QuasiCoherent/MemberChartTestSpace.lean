@@ -90,16 +90,16 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 morphism of `V` gives `V` back.**  Postcomposition of charts composes the structure morphisms, and
 the structure morphism of the identity chart is the identity. -/
 theorem smallEtalePostcomp_chartToSpace_idEtaleChart (X : AlgebraicSpaces B S hS)
-    (V : SmallEtale B S hS X.1) :
+    (V : SmallEtale B S hS X.obj) :
     (smallEtalePostcomp B S hS (chartToSpace B S hS X V)
         (isEtale_chartToSpace B S hS X V)).obj
-      (idEtaleChart B S hS ((SmallEtale.toOver B S hS X.1).obj V)) = V :=
+      (idEtaleChart B S hS ((SmallEtale.toOver B S hS X.obj).obj V)) = V :=
   rfl
 
 /-- The chart space of a chart is unchanged when the chart is pushed along an étale morphism:
 postcomposition leaves the underlying object of the big fppf site alone. -/
 theorem chartSpace_smallEtalePostcomp {X Y : AlgebraicSpaces B S hS} (g : Y ⟶ X)
-    (hg : IsEtale B S hS g.hom) (V : SmallEtale B S hS Y.1) :
+    (hg : IsEtale B S hS g.hom) (V : SmallEtale B S hS Y.obj) :
     chartSpace B S hS X ((smallEtalePostcomp B S hS g hg).obj V) = chartSpace B S hS Y V :=
   rfl
 
@@ -111,8 +111,8 @@ variable {I : Type v} {X : AlgebraicSpaces B S hS} (Yi : I → AlgebraicSpaces B
 /-- The morphism from the chart space of the source chart of a morphism of the site of the charts
 of the members to the target member: the morphism of chart spaces that the morphism of charts of
 `X` represents, followed by the structure morphism of the target chart. -/
-def memberChartMap {i j : I} (V : SmallEtale B S hS (Yi i).1)
-    (V' : SmallEtale B S hS (Yi j).1)
+def memberChartMap {i j : I} (V : SmallEtale B S hS (Yi i).obj)
+    (V' : SmallEtale B S hS (Yi j).obj)
     (k : (smallEtalePostcomp B S hS (f j) (hf j)).obj V' ⟶
       (smallEtalePostcomp B S hS (f i) (hf i)).obj V) :
     chartSpace B S hS (Yi j) V' ⟶ Yi i :=
@@ -121,8 +121,8 @@ def memberChartMap {i j : I} (V : SmallEtale B S hS (Yi i).1)
 /-- The morphism to the target member of a morphism of the charts of the members is étale: it is
 a morphism of chart spaces of `X`, which is étale by cancellation, followed by the structure
 morphism of a chart. -/
-theorem isEtale_memberChartMap {i j : I} (V : SmallEtale B S hS (Yi i).1)
-    (V' : SmallEtale B S hS (Yi j).1)
+theorem isEtale_memberChartMap {i j : I} (V : SmallEtale B S hS (Yi i).obj)
+    (V' : SmallEtale B S hS (Yi j).obj)
     (k : (smallEtalePostcomp B S hS (f j) (hf j)).obj V' ⟶
       (smallEtalePostcomp B S hS (f i) (hf i)).obj V) :
     IsEtale B S hS (memberChartMap B S hS Yi f hf V V' k).hom :=
@@ -131,8 +131,8 @@ theorem isEtale_memberChartMap {i j : I} (V : SmallEtale B S hS (Yi i).1)
 /-- **The two morphisms out of the chart space of the source chart have equal composites to
 `X`.**  Both are the structure morphism of the induced chart of `X` of the source: that is the
 commuting triangle over `X` of the morphism of charts. -/
-theorem memberChartMap_comp {i j : I} (V : SmallEtale B S hS (Yi i).1)
-    (V' : SmallEtale B S hS (Yi j).1)
+theorem memberChartMap_comp {i j : I} (V : SmallEtale B S hS (Yi i).obj)
+    (V' : SmallEtale B S hS (Yi j).obj)
     (k : (smallEtalePostcomp B S hS (f j) (hf j)).obj V' ⟶
       (smallEtalePostcomp B S hS (f i) (hf i)).obj V) :
     memberChartMap B S hS Yi f hf V V' k ≫ f i =
@@ -142,8 +142,8 @@ theorem memberChartMap_comp {i j : I} (V : SmallEtale B S hS (Yi i).1)
 /-- The morphism from the chart space of the source chart of a morphism of the site of the charts
 of the members to the pairwise fibre product `Y i ×_X Y j`, whose two projections are the
 morphism to the target member and the structure morphism of the source chart. -/
-def memberChartPair {i j : I} (V : SmallEtale B S hS (Yi i).1)
-    (V' : SmallEtale B S hS (Yi j).1)
+def memberChartPair {i j : I} (V : SmallEtale B S hS (Yi i).obj)
+    (V' : SmallEtale B S hS (Yi j).obj)
     (k : (smallEtalePostcomp B S hS (f j) (hf j)).obj V' ⟶
       (smallEtalePostcomp B S hS (f i) (hf i)).obj V) :
     chartSpace B S hS (Yi j) V' ⟶ pair B S hS Yi f i j :=
@@ -153,8 +153,8 @@ def memberChartPair {i j : I} (V : SmallEtale B S hS (Yi i).1)
 
 /-- The first projection of the morphism to the pairwise fibre product is the morphism to the
 target member. -/
-theorem memberChartPair_fst {i j : I} (V : SmallEtale B S hS (Yi i).1)
-    (V' : SmallEtale B S hS (Yi j).1)
+theorem memberChartPair_fst {i j : I} (V : SmallEtale B S hS (Yi i).obj)
+    (V' : SmallEtale B S hS (Yi j).obj)
     (k : (smallEtalePostcomp B S hS (f j) (hf j)).obj V' ⟶
       (smallEtalePostcomp B S hS (f i) (hf i)).obj V) :
     memberChartPair B S hS Yi f hf V V' k ≫ pairFst B S hS Yi f i j =
@@ -163,8 +163,8 @@ theorem memberChartPair_fst {i j : I} (V : SmallEtale B S hS (Yi i).1)
 
 /-- The second projection of the morphism to the pairwise fibre product is the structure morphism
 of the source chart. -/
-theorem memberChartPair_snd {i j : I} (V : SmallEtale B S hS (Yi i).1)
-    (V' : SmallEtale B S hS (Yi j).1)
+theorem memberChartPair_snd {i j : I} (V : SmallEtale B S hS (Yi i).obj)
+    (V' : SmallEtale B S hS (Yi j).obj)
     (k : (smallEtalePostcomp B S hS (f j) (hf j)).obj V' ⟶
       (smallEtalePostcomp B S hS (f i) (hf i)).obj V) :
     memberChartPair B S hS Yi f hf V V' k ≫ pairSnd B S hS Yi f i j =

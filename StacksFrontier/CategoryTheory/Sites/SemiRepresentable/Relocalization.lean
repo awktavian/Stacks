@@ -230,10 +230,10 @@ theorem sliceHasWeakSheafify (J : GrothendieckTopology C) [HasWeakSheafify J (Ty
         invFun := fun x => ?_
         left_inv := ?_
         right_inv := ?_ }
-      · exact ⟨(pullback.fst φ η).app X x.1, hpair x.1 W.unop.hom x.2⟩
-      · refine ⟨ePB.symm ⟨⟨x.1, W.unop.hom⟩, ?_⟩, ?_⟩
-        · change φ.app X x.1 = η.app X W.unop.hom
-          exact x.2
+      · exact ⟨(pullback.fst φ η).app X x.val, hpair x.val W.unop.hom x.property⟩
+      · refine ⟨ePB.symm ⟨⟨x.val, W.unop.hom⟩, ?_⟩, ?_⟩
+        · change φ.app X x.val = η.app X W.unop.hom
+          exact x.property
         · have hInv : (asIso (pullbackComparison eval φ η)).inv ≫
               eval.map (pullback.snd φ η) = pullback.snd (eval.map φ) (eval.map η) := by
             rw [← pullbackComparison_comp_snd]
@@ -241,7 +241,7 @@ theorem sliceHasWeakSheafify (J : GrothendieckTopology C) [HasWeakSheafify J (Ty
           change ((asIso (pullbackComparison eval φ η)).inv ≫
             eval.map (pullback.snd φ η))
               ((Types.pullbackIsoPullback (eval.map φ) (eval.map η)).inv
-                ⟨⟨x.1, W.unop.hom⟩, by exact x.2⟩) = W.unop.hom
+                ⟨⟨x.val, W.unop.hom⟩, by exact x.property⟩) = W.unop.hom
           rw [hInv]
           simp
       · intro x
@@ -250,10 +250,10 @@ theorem sliceHasWeakSheafify (J : GrothendieckTopology C) [HasWeakSheafify J (Ty
         rw [ePB.apply_symm_apply]
         apply Subtype.ext
         rw [hePB]
-        exact Prod.ext rfl x.2.symm
+        exact Prod.ext rfl x.property.symm
       · intro x
         apply Subtype.ext
-        have h := hePB (ePB.symm ⟨⟨x.1, W.unop.hom⟩, x.2⟩)
+        have h := hePB (ePB.symm ⟨⟨x.val, W.unop.hom⟩, x.property⟩)
         rw [ePB.apply_symm_apply] at h
         exact (congrArg (·.1) h).symm
     refine NatIso.ofComponents (fun T => ?_) ?_
@@ -263,10 +263,10 @@ theorem sliceHasWeakSheafify (J : GrothendieckTopology C) [HasWeakSheafify J (Ty
       apply Subtype.ext
       let φ := ((Over.post I).obj T).hom
       change (pullback.fst φ η).app (op W'.unop.left)
-          ((pullback φ η).map k.unop.left.op x.1) =
+          ((pullback φ η).map k.unop.left.op x.val) =
         ((Over.post I).obj T).left.map k.unop.left.op
-          ((pullback.fst φ η).app (op W.unop.left) x.1)
-      exact NatTrans.naturality_apply (pullback.fst φ η) k.unop.left.op x.1
+          ((pullback.fst φ η).app (op W.unop.left) x.val)
+      exact NatTrans.naturality_apply (pullback.fst φ η) k.unop.left.op x.val
     · intro T T' g
       ext W x
       apply Subtype.ext
@@ -274,9 +274,9 @@ theorem sliceHasWeakSheafify (J : GrothendieckTopology C) [HasWeakSheafify J (Ty
       let φ' := ((Over.post I).obj T').hom
       let k := (Over.post I).map g
       change (pullback.fst φ' η).app (op W.unop.left)
-          (((Over.pullback η).map k).left.app (op W.unop.left) x.1) =
+          (((Over.pullback η).map k).left.app (op W.unop.left) x.val) =
         k.left.app (op W.unop.left)
-          ((pullback.fst φ η).app (op W.unop.left) x.1)
+          ((pullback.fst φ η).app (op W.unop.left) x.val)
       have hSq :
           pullback.lift (pullback.fst φ η ≫ k.left) (pullback.snd φ η)
               (by
@@ -284,7 +284,7 @@ theorem sliceHasWeakSheafify (J : GrothendieckTopology C) [HasWeakSheafify J (Ty
                 exact pullback.condition) ≫
               pullback.fst φ' η = pullback.fst φ η ≫ k.left :=
         pullback.lift_fst _ _ _
-      have h2 := congrArg (fun q => q.app (op W.unop.left) x.1) hSq
+      have h2 := congrArg (fun q => q.app (op W.unop.left) x.val) hSq
       simp only [NatTrans.comp_app, ConcreteCategory.comp_apply] at h2
       dsimp [Over.pullback]
       exact h2

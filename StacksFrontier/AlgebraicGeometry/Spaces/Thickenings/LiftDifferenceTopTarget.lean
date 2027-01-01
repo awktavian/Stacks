@@ -74,8 +74,8 @@ order thickening, by `AlgebraicGeometry.Space.isNthOrderThickening_top`, and its
 module vanishes, by `AlgebraicGeometry.Space.isZero_conormalModule_top`. -/
 theorem eq_zero_of_app_structureSharpRingInverseImage_top (W : AlgebraicSpaces B S hS)
     (V : (SmallEtale B S hS
-      (⟨(⊤ : Subfunctor W.1).toFunctor, (isClosedSubspace_top B S hS W).1⟩ :
-        AlgebraicSpaces B S hS).1)ᵒᵖ)
+      (⟨(⊤ : Subfunctor W.obj).toFunctor, (isClosedSubspace_top B S hS W).1⟩ :
+        AlgebraicSpaces B S hS).obj)ᵒᵖ)
     (x : (structureRingSheafInverseImage B S hS
       (subspaceInclusion B S hS W ⟨⊤, isClosedSubspace_top B S hS W⟩)).obj.obj V)
     (hx : (structureSharpRingInverseImage B S hS
@@ -101,12 +101,10 @@ This is the hypothesis `hker` of
 `AlgebraicGeometry.Space.restrictedLiftDifferenceData`, discharged in the case of
 Remark [Stacks Project, Tag 061D]: the target of the lifting problem is not deformed, so the
 map `A` out of the conormal module `𝒞_{W/W}` is zero. -/
-@[stacks 0618 "hypothesis (2) for two morphisms into an undeformed target: the kernel of the \
-reduction has no nonzero sections, so the two comorphisms agree on it"]
 theorem restrictedSharpThroughThickening_app_eq_of_top {X W : AlgebraicSpaces B S hS}
-    (Z : ClosedSubspaces B S hS X.1)
-    (e₀ : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨(⊤ : Subfunctor W.1).toFunctor, (isClosedSubspace_top B S hS W).1⟩ :
+    (Z : ClosedSubspaces B S hS X.obj)
+    (e₀ : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨(⊤ : Subfunctor W.obj).toFunctor, (isClosedSubspace_top B S hS W).1⟩ :
         AlgebraicSpaces B S hS))
     (c c' : X ⟶ W)
     (h : subspaceInclusion B S hS X Z ≫ c =
@@ -114,8 +112,8 @@ theorem restrictedSharpThroughThickening_app_eq_of_top {X W : AlgebraicSpaces B 
     (h' : subspaceInclusion B S hS X Z ≫ c' =
       e₀ ≫ subspaceInclusion B S hS W ⟨⊤, isClosedSubspace_top B S hS W⟩)
     (V : (SmallEtale B S hS
-      (⟨(⊤ : Subfunctor W.1).toFunctor, (isClosedSubspace_top B S hS W).1⟩ :
-        AlgebraicSpaces B S hS).1)ᵒᵖ)
+      (⟨(⊤ : Subfunctor W.obj).toFunctor, (isClosedSubspace_top B S hS W).1⟩ :
+        AlgebraicSpaces B S hS).obj)ᵒᵖ)
     (x : (structureRingSheafInverseImage B S hS
       (subspaceInclusion B S hS W ⟨⊤, isClosedSubspace_top B S hS W⟩)).obj.obj V)
     (hx : (structureSharpRingInverseImage B S hS

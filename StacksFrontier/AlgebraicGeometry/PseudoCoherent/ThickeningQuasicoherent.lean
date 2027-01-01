@@ -202,7 +202,7 @@ public def derivedTensorDerivedTildeIsoOfKFlatStandard (R : CommRingCat.{u})
       ((tilde.functor R).mapDerivedCategoryFactors.app P') ≪≫
     (Stacks.Cohomology.TorAmplitude.derTensor (Spec R).toRingedSpace).comparison _ _
       (kFlat_tilde P hP) (kFlat_tilde P' hP') ≪≫
-    DerivedCategory.Q.mapIso (affineTensorComplexIso R P P').1.symm ≪≫
+    DerivedCategory.Q.mapIso (affineTensorComplexIso R P P').val.symm ≪≫
     ((tilde.functor R).mapDerivedCategoryFactors.app (P ⊗ P')).symm
 
 /-- **The derived tensor product of two derived sheafifications is a derived sheafification**, at

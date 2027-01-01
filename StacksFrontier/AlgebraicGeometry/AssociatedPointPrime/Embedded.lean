@@ -77,8 +77,8 @@ theorem isAssociatedPoint_iff_mem_associatedPrimes_of_primeIdealOf [IsLocallyNoe
     (F : X.Modules) [F.IsQuasicoherent] {U : X.Opens} (hU : IsAffineOpen U) (u : U)
     {q : Ideal Γ(X, U)} (hu : (hU.primeIdealOf u).asIdeal = q) :
     IsAssociatedPoint F (u : X) ↔ q ∈ associatedPrimes Γ(X, U) Γ(F, U) := by
-  have hu' : (hU.primeIdealOf ⟨(u : X), u.2⟩).asIdeal = q := hu
-  rw [isAssociatedPoint_iff_mem_associatedPrimes F hU u.2, hu']
+  have hu' : (hU.primeIdealOf ⟨(u : X), u.property⟩).asIdeal = q := hu
+  rw [isAssociatedPoint_iff_mem_associatedPrimes F hU u.property, hu']
 
 /-- **No embedded associated points, read on an affine open.** If a quasi-coherent module on a
 locally Noetherian scheme has no embedded associated points, then no associated prime of its
@@ -90,7 +90,7 @@ theorem eq_of_le_of_mem_associatedPrimes [IsLocallyNoetherian X] (F : X.Modules)
     q = p := by
   have key : ∀ r ∈ associatedPrimes Γ(X, U) Γ(F, U), ∃ y : U,
       (hU.primeIdealOf y).asIdeal = r ∧ IsAssociatedPoint F (y : X) := fun r hr =>
-    have h := congrArg PrimeSpectrum.asIdeal (primeIdealOf_isoSpec_inv hU ⟨r, hr.1⟩)
+    have h := congrArg PrimeSpectrum.asIdeal (primeIdealOf_isoSpec_inv hU ⟨r, hr.toIsPrime⟩)
     ⟨_, h, (isAssociatedPoint_iff_mem_associatedPrimes_of_primeIdealOf F hU _ h).mpr hr⟩
   obtain ⟨yp, hep, hap⟩ := key p hp
   obtain ⟨yq, heq, haq⟩ := key q hq

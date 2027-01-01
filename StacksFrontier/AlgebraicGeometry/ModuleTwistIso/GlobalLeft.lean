@@ -76,9 +76,6 @@ open Stacks.SheafOfModules.Invertible
 
 universe u w
 
-attribute [local implicit_reducible] CategoryTheory.sheafCompose TopCat.Sheaf
-  AlgebraicGeometry.SheafedSpace.sheaf TopCat.Presheaf.IsSheaf
-
 variable {S : Type u} {σ : Type w} [CommRing S] [SetLike σ S] [AddSubgroupClass σ S]
   (𝒮 : ℕ → σ) [GradedRing 𝒮]
 
@@ -114,7 +111,7 @@ public theorem isIso_twistSheafMultiplicationMap_of_isIso_twistMultiplicationMap
   let tensorProduct := Functor.uncurry.obj
     (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
       (ProjectiveSpectrum.Proj.structureSheaf 𝒮))
-  show IsIso (_ ≫ _ ≫ _ ≫ _)
+  change IsIso (_ ≫ _ ≫ _ ≫ _)
   have firstIso : IsIso (tensorProductAssociator O hO (L n) F (L m)).inv := inferInstance
   have secondIso : IsIso (tensorProduct.map
       (((tensorProductBraiding O hO (L n) F).hom, 𝟙 (L m)) : (_, _) ⟶ (_, _))) :=
@@ -134,8 +131,6 @@ namespace Stacks.AlgebraicGeometry.ModuleTwistIso
 
 universe u w
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable {S : Type u} {σ : Type w} [CommRing S] [SetLike σ S] [AddSubgroupClass σ S]
   (𝒮 : ℕ → σ) [GradedRing 𝒮]
@@ -165,7 +160,7 @@ public theorem isIso_twistMultiplicationMap_left_of_ratioLocus_eq_top {d : ℕ}
       (twistMultiplicationMap 𝒮 ((d : ℤ) * n) m))
   exact @isIso_of_reflects_iso _ _ _ _ _ _ _ (SheafOfModules.toSheaf
     (structureSheafRing (AlgebraicGeometry.Proj 𝒮).toRingedSpace)) h
-    (PresheafOfModules.instReflectsIsomorphismsSheafOfModulesSheafAddCommGrpCatToSheaf_1
+    (PresheafOfModules.instReflectsIsomorphismsSheafOfModulesSheafAddCommGrpCatToSheaf
       (R := structureSheafRing (AlgebraicGeometry.Proj 𝒮).toRingedSpace))
 
 /-- **Equation 03GJ on all of `Proj S`, with the second index arbitrary.** If the ratio locus of

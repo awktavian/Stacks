@@ -35,6 +35,13 @@ Everything is in the namespace `Crystalline.GlobalCrystallineSituation.SmallSite
 * [Stacks Project, Tag 01I9](https://stacks.math.columbia.edu/tag/01I9)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+
 @[expose] public section
 
 open CategoryTheory AlgebraicGeometry Opposite
@@ -212,15 +219,13 @@ def crisBaseChangeCrossEquiv :
   invFun := crisBaseChangeCrossInv F k
   map_add' := map_add (crisBaseChangeCross F k)
   left_inv z := by
-    induction z using TensorProduct.induction_on with
-    | zero => rw [map_zero, map_zero]
+    induction z using TensorProduct.inductionOn with
     | tmul t s =>
         rw [crisBaseChangeCross_tmul, crisBaseChangeCrossInv_tmul, ← crysSectionTopEquiv_apply,
           AddEquiv.symm_apply_apply]
     | add z z' hz hz' => rw [map_add, map_add, hz, hz']
   right_inv w := by
-    induction w using TensorProduct.induction_on with
-    | zero => rw [map_zero, map_zero]
+    induction w using TensorProduct.inductionOn with
     | tmul t x =>
         rw [crisBaseChangeCrossInv_tmul, crisBaseChangeCross_tmul, ← crysSectionTopEquiv_apply,
           AddEquiv.apply_symm_apply]
@@ -243,10 +248,7 @@ theorem crisSectionTop_crisBaseChangeAlong
     crysSectionTop F A₁ (crisBaseChangeAlong F k z) =
       ambientBaseChangeTensorFun k.hom (moduleRestrictionSheaf F A₀)
         (moduleRestrictionSheaf F A₁) (moduleFMapSheaf F k) (crisBaseChangeCross F k z) := by
-  induction z using TensorProduct.induction_on with
-  | zero =>
-      rw [map_zero, map_zero, ← crysSectionTopHom_apply, map_zero,
-        ambientBaseChangeTensorFun_zero]
+  induction z using TensorProduct.inductionOn with
   | tmul t s =>
       rw [crisBaseChangeAlong_tmul, crisBaseChangeCross_tmul, ambientBaseChangeTensorFun_tmul,
         fmapTopSection_crysSectionTop, crisSectionTop_smul]
@@ -315,7 +317,7 @@ theorem exists_sum_eq_crisBaseChangeAlong
     rw [TensorProduct.span_tmul_eq_top]
     exact Submodule.mem_top
   obtain ⟨n, c, w, hw⟩ := Submodule.mem_span_set'.mp hz
-  choose a b hab using fun j ↦ (w j).2
+  choose a b hab using fun j ↦ (w j).property
   refine ⟨n, fun j ↦ siteRingAlong k.hom (c j • a j), b, ?_⟩
   rw [← hw, map_sum]
   refine Finset.sum_congr rfl fun j _ ↦ ?_

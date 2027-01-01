@@ -29,6 +29,10 @@ derived pullbacks along these identifications, which are equivalences, are compu
 * `AlgebraicGeometry.BigEtaleSpaceSite.exists_slice_homology_derivedPullback_iso`.
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
@@ -48,13 +52,16 @@ variable {X Y Z : RingedSite.{u, u, u}}
   [HasSheafify Z.J AddCommGrpCat.{u}] [Z.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
 
 /-- The derived pullback along a morphism of ringed sites exists. -/
-instance hasLeftDerivedFunctor_pullbackOnHomotopy_toRingedToposSiteHom (f : RingedSite.Hom X Y) :
+theorem hasLeftDerivedFunctor_pullbackOnHomotopy_toRingedToposSiteHom (f : RingedSite.Hom X Y) :
     (pullbackOnHomotopy f.toRingedToposSiteHom).HasLeftDerivedFunctor
       (HomotopyCategory.quasiIso (SheafOfModules.{u}
         (Stacks.SheafOfModules.Tensor.ringSheaf (RingedSite.ringedTopos.{u, u, u} Y).O))
         (ComplexShape.up ℤ)) :=
   Stacks.Cohomology.DerivedPullbackOnRingedTopoi.hasLeftDerivedFunctor_pullbackOnHomotopy.{u} _
     f.isMorphismOfSites
+
+attribute [local instance]
+  AlgebraicGeometry.RingedSite.Hom.hasLeftDerivedFunctor_pullbackOnHomotopy_toRingedToposSiteHom
 
 /-- Derived pullbacks along equal morphisms of ringed sites agree. -/
 def derivedPullbackObjIsoOfEq {f g : RingedSite.Hom X Y} (h : f = g)
@@ -85,6 +92,9 @@ def derivedPullbackCompObjIso (f : RingedSite.Hom X Y) (g : RingedSite.Hom Y Z)
 
 end AlgebraicGeometry.RingedSite.Hom
 
+attribute [local instance]
+  AlgebraicGeometry.RingedSite.Hom.hasLeftDerivedFunctor_pullbackOnHomotopy_toRingedToposSiteHom
+
 namespace AlgebraicGeometry.BigEtaleSpaceSite
 
 variable {S : Scheme.{u}} (E : BigEtaleSpaceSite S) {X : E.Spaces}
@@ -92,7 +102,7 @@ variable {S : Scheme.{u}} (E : BigEtaleSpaceSite S) {X : E.Spaces}
 /-- The direct image along the slice identification of the big étale site is an equivalence:
 it is the inverse of the equivalence of module categories induced by the iterated slice
 equivalence. -/
-instance isEquivalence_sliceRingedSiteHom_pushforwardTopos (W : Over X) :
+theorem isEquivalence_sliceRingedSiteHom_pushforwardTopos (W : Over X) :
     (sliceRingedSiteHom E W).toRingedToposSiteHom.pushforwardTopos.IsEquivalence :=
   letI : (Over.iteratedSliceEquiv W).functor.IsContinuous ((E.bigEtaleRingedSite X).over W).J
       (E.bigEtaleRingedSite W.left).J :=
@@ -106,13 +116,16 @@ instance isEquivalence_sliceRingedSiteHom_pushforwardTopos (W : Over X) :
     (R := Stacks.SheafOfModules.Tensor.ringSheaf (E.bigEtaleRingedSite W.left).O)
     (𝟙 _) (sliceRingedSiteHom E W).toRingedToposSiteHom.fSharpRing
     (by ext : 2; exact (Stacks.SheafOfModules.Tensor.ringSheaf
-      (E.bigEtaleRingedSite W.left).O).1.map_id _)
+      (E.bigEtaleRingedSite W.left).O).obj.map_id _)
     (by ext : 2; exact (Stacks.SheafOfModules.Tensor.ringSheaf
-      ((E.bigEtaleRingedSite X).over W).O).1.map_id _)).isEquivalence_inverse
+      ((E.bigEtaleRingedSite X).over W).O).obj.map_id _)).isEquivalence_inverse
+
+attribute [local instance]
+  AlgebraicGeometry.BigEtaleSpaceSite.isEquivalence_sliceRingedSiteHom_pushforwardTopos
 
 /-- The direct image along the slice identification of the spaces-étale site is an
 equivalence. -/
-instance isEquivalence_smallSliceRingedSiteHom_pushforwardTopos
+theorem isEquivalence_smallSliceRingedSiteHom_pushforwardTopos
     (Q : Space.SpacesEtale E.fppfSite S E.fppf_mem X) :
     (smallSliceRingedSiteHom E Q).toRingedToposSiteHom.pushforwardTopos.IsEquivalence :=
   letI : (Space.SpacesEtale.sliceEquivSmall E.fppfSite S E.fppf_mem Q).functor.IsContinuous
@@ -133,9 +146,12 @@ instance isEquivalence_smallSliceRingedSiteHom_pushforwardTopos
       (Space.spacesEtaleRingedSite E.fppfSite S E.fppf_mem Q.obj.left).O)
     (𝟙 _) (smallSliceRingedSiteHom E Q).toRingedToposSiteHom.fSharpRing
     (by ext : 2; exact (Stacks.SheafOfModules.Tensor.ringSheaf
-      (Space.spacesEtaleRingedSite E.fppfSite S E.fppf_mem Q.obj.left).O).1.map_id _)
+      (Space.spacesEtaleRingedSite E.fppfSite S E.fppf_mem Q.obj.left).O).obj.map_id _)
     (by ext : 2; exact (Stacks.SheafOfModules.Tensor.ringSheaf
-      ((Space.spacesEtaleRingedSite E.fppfSite S E.fppf_mem X).over Q).O).1.map_id _))
+      ((Space.spacesEtaleRingedSite E.fppfSite S E.fppf_mem X).over Q).O).obj.map_id _))
+
+attribute [local instance]
+  AlgebraicGeometry.BigEtaleSpaceSite.isEquivalence_smallSliceRingedSiteHom_pushforwardTopos
 
 /-- The inverse image along the slice identification of the big étale site is an equivalence. -/
 instance isEquivalence_sliceRingedSiteHom_pullbackTopos (W : Over X) :
@@ -152,42 +168,60 @@ instance isEquivalence_smallSliceRingedSiteHom_pullbackTopos
     (smallSliceRingedSiteHom E Q).toRingedToposSiteHom.pullbackPushforwardAdjunctionTopos
 
 /-- `Lπ_X^*` exists. -/
-instance hasLeftDerivedFunctor_spacesEtaleRestriction (Y : E.Spaces) :
+theorem hasLeftDerivedFunctor_spacesEtaleRestriction (Y : E.Spaces) :
     (pullbackOnHomotopy
         (spacesEtaleRestrictionRingedSiteHom E Y).toRingedToposSiteHom).HasLeftDerivedFunctor
       (HomotopyCategory.quasiIso (SheafOfModules.{u + 1} (Stacks.SheafOfModules.Tensor.ringSheaf
         (RingedSite.ringedTopos.{u + 1, u + 1, u + 1}
           (Space.spacesEtaleRingedSite E.fppfSite S E.fppf_mem Y)).O)) (ComplexShape.up ℤ)) :=
-  RingedSite.Hom.hasLeftDerivedFunctor_pullbackOnHomotopy_toRingedToposSiteHom _
+  RingedSite.Hom.hasLeftDerivedFunctor_pullbackOnHomotopy_toRingedToposSiteHom
+    (spacesEtaleRestrictionRingedSiteHom E Y)
+
+attribute [local instance]
+  AlgebraicGeometry.BigEtaleSpaceSite.hasLeftDerivedFunctor_spacesEtaleRestriction
 
 /-- The derived pullback along the slice identification of the big étale site exists. -/
-instance hasLeftDerivedFunctor_sliceRingedSiteHom (W : Over X) :
+theorem hasLeftDerivedFunctor_sliceRingedSiteHom (W : Over X) :
     (pullbackOnHomotopy (sliceRingedSiteHom E W).toRingedToposSiteHom).HasLeftDerivedFunctor
       (HomotopyCategory.quasiIso (SheafOfModules.{u + 1} (Stacks.SheafOfModules.Tensor.ringSheaf
         (RingedSite.ringedTopos.{u + 1, u + 1, u + 1} (E.bigEtaleRingedSite W.left)).O))
         (ComplexShape.up ℤ)) :=
-  RingedSite.Hom.hasLeftDerivedFunctor_pullbackOnHomotopy_toRingedToposSiteHom _
+  RingedSite.Hom.hasLeftDerivedFunctor_pullbackOnHomotopy_toRingedToposSiteHom
+    (sliceRingedSiteHom E W)
+
+attribute [local instance]
+  AlgebraicGeometry.BigEtaleSpaceSite.hasLeftDerivedFunctor_sliceRingedSiteHom
 
 /-- The derived pullback along the slice identification of the spaces-étale site exists. -/
-instance hasLeftDerivedFunctor_smallSliceRingedSiteHom
+theorem hasLeftDerivedFunctor_smallSliceRingedSiteHom
     (Q : Space.SpacesEtale E.fppfSite S E.fppf_mem X) :
     (pullbackOnHomotopy (smallSliceRingedSiteHom E Q).toRingedToposSiteHom).HasLeftDerivedFunctor
       (HomotopyCategory.quasiIso (SheafOfModules.{u + 1} (Stacks.SheafOfModules.Tensor.ringSheaf
         (RingedSite.ringedTopos.{u + 1, u + 1, u + 1}
           (Space.spacesEtaleRingedSite E.fppfSite S E.fppf_mem Q.obj.left)).O))
         (ComplexShape.up ℤ)) :=
-  RingedSite.Hom.hasLeftDerivedFunctor_pullbackOnHomotopy_toRingedToposSiteHom _
+  RingedSite.Hom.hasLeftDerivedFunctor_pullbackOnHomotopy_toRingedToposSiteHom
+    (smallSliceRingedSiteHom E Q)
+
+attribute [local instance]
+  AlgebraicGeometry.BigEtaleSpaceSite.hasLeftDerivedFunctor_smallSliceRingedSiteHom
 
 /-- The direct image along the slice identification of the big étale site is additive. -/
-instance sliceRingedSiteHom_pushforwardTopos_additive (W : Over X) :
+theorem sliceRingedSiteHom_pushforwardTopos_additive (W : Over X) :
     (sliceRingedSiteHom E W).toRingedToposSiteHom.pushforwardTopos.Additive :=
   RingedToposSiteHom.pushforwardTopos_additive _
 
+attribute [local instance]
+  AlgebraicGeometry.BigEtaleSpaceSite.sliceRingedSiteHom_pushforwardTopos_additive
+
 /-- The direct image along the slice identification of the spaces-étale site is additive. -/
-instance smallSliceRingedSiteHom_pushforwardTopos_additive
+theorem smallSliceRingedSiteHom_pushforwardTopos_additive
     (Q : Space.SpacesEtale E.fppfSite S E.fppf_mem X) :
     (smallSliceRingedSiteHom E Q).toRingedToposSiteHom.pushforwardTopos.Additive :=
   RingedToposSiteHom.pushforwardTopos_additive _
+
+attribute [local instance]
+  AlgebraicGeometry.BigEtaleSpaceSite.smallSliceRingedSiteHom_pushforwardTopos_additive
 
 /-- The inverse image along the slice identification of the big étale site is additive. -/
 instance sliceRingedSiteHom_pullbackTopos_additive (W : Over X) :
@@ -289,12 +323,33 @@ theorem exists_slice_homology_derivedPullback_iso
 
 end AlgebraicGeometry.BigEtaleSpaceSite
 
+attribute [local instance]
+  AlgebraicGeometry.BigEtaleSpaceSite.hasLeftDerivedFunctor_sliceRingedSiteHom
+
+attribute [local instance]
+  AlgebraicGeometry.BigEtaleSpaceSite.hasLeftDerivedFunctor_smallSliceRingedSiteHom
+
+attribute [local instance]
+  AlgebraicGeometry.BigEtaleSpaceSite.hasLeftDerivedFunctor_spacesEtaleRestriction
+
+attribute [local instance]
+  AlgebraicGeometry.BigEtaleSpaceSite.isEquivalence_sliceRingedSiteHom_pushforwardTopos
+
+attribute [local instance]
+  AlgebraicGeometry.BigEtaleSpaceSite.isEquivalence_smallSliceRingedSiteHom_pushforwardTopos
+
+attribute [local instance]
+  AlgebraicGeometry.BigEtaleSpaceSite.sliceRingedSiteHom_pushforwardTopos_additive
+
+attribute [local instance]
+  AlgebraicGeometry.BigEtaleSpaceSite.smallSliceRingedSiteHom_pushforwardTopos_additive
+
 namespace AlgebraicGeometry.BigFppfSpaceSite
 
 variable {S : Scheme.{u}} (T : BigFppfSpaceSite S) {X : T.Spaces}
 
 /-- The direct image along the slice identification of the big fppf site is an equivalence. -/
-instance isEquivalence_sliceRingedSiteHom_pushforwardTopos (W : Over X) :
+theorem isEquivalence_sliceRingedSiteHom_pushforwardTopos (W : Over X) :
     (sliceRingedSiteHom T W).toRingedToposSiteHom.pushforwardTopos.IsEquivalence :=
   letI : (Over.iteratedSliceEquiv W).functor.IsContinuous ((bigFppfRingedSite T X).over W).J
       (bigFppfRingedSite T W.left).J :=
@@ -308,9 +363,12 @@ instance isEquivalence_sliceRingedSiteHom_pushforwardTopos (W : Over X) :
     (R := Stacks.SheafOfModules.Tensor.ringSheaf (bigFppfRingedSite T W.left).O)
     (𝟙 _) (sliceRingedSiteHom T W).toRingedToposSiteHom.fSharpRing
     (by ext : 2; exact (Stacks.SheafOfModules.Tensor.ringSheaf
-      (bigFppfRingedSite T W.left).O).1.map_id _)
+      (bigFppfRingedSite T W.left).O).obj.map_id _)
     (by ext : 2; exact (Stacks.SheafOfModules.Tensor.ringSheaf
-      ((bigFppfRingedSite T X).over W).O).1.map_id _)).isEquivalence_inverse
+      ((bigFppfRingedSite T X).over W).O).obj.map_id _)).isEquivalence_inverse
+
+attribute [local instance]
+  AlgebraicGeometry.BigFppfSpaceSite.isEquivalence_sliceRingedSiteHom_pushforwardTopos
 
 /-- The inverse image along the slice identification of the big fppf site is an equivalence. -/
 instance isEquivalence_sliceRingedSiteHom_pullbackTopos (W : Over X) :

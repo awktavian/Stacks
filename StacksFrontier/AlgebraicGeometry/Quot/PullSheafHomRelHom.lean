@@ -54,6 +54,8 @@ and `T ↦ Hom(Lq^*P, Lq^*M)` at every cone.
 * [Stacks Project, Tag 0D6D](https://stacks.math.columbia.edu/tag/0D6D)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+
 @[expose] public noncomputable section
 
 namespace CategoryTheory.Functor
@@ -135,8 +137,6 @@ theorem bijective_comp_isIso {C : Type*} [Category* C] {Y Z : C} (X : C) (i : Y 
 end CategoryTheory.Functor
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe u
 

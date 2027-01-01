@@ -52,9 +52,7 @@ universe u w
 variable {S : Type u} [CommRing S] {σ : Type w} [SetLike σ S] [AddSubgroupClass σ S]
   (𝒮 : ℕ → σ) [GradedRing 𝒮]
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-  Stacks.SheafOfModules.TensorSheafification.structureSheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
+attribute [local implicit_reducible] Stacks.SheafOfModules.TensorSheafification.structureSheaf
 
 /-- The homogeneous ideal of a point of `Proj 𝒮` is a prime ideal. -/
 local instance (x : ProjectiveSpectrum.top 𝒮) : x.asHomogeneousIdeal.toIdeal.IsPrime :=
@@ -95,16 +93,16 @@ lemma toNat_degree_add (n : ℤ) (d k : ℕ) :
 numerator `f ^ max n 0` and denominator `f ^ max (-n) 0`. -/
 noncomputable def trivializingFun (n : ℤ) {W : Opens (ProjectiveSpectrum.top 𝒮)}
     (hW : W ≤ ProjectiveSpectrum.basicOpen 𝒮 f) (x : W) :
-    Localization x.1.asHomogeneousIdeal.toIdeal.primeCompl :=
+    Localization x.val.asHomogeneousIdeal.toIdeal.primeCompl :=
   Localization.mk (f ^ n.toNat)
-    ⟨f ^ (-n).toNat, x.1.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem (hW x.2) _⟩
+    ⟨f ^ (-n).toNat, x.val.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem (hW x.property) _⟩
 
 /-- The inverse of `trivializingFun`, namely `f ^ (-n)`. -/
 noncomputable def trivializingFunInv (n : ℤ) {W : Opens (ProjectiveSpectrum.top 𝒮)}
     (hW : W ≤ ProjectiveSpectrum.basicOpen 𝒮 f) (x : W) :
-    Localization x.1.asHomogeneousIdeal.toIdeal.primeCompl :=
+    Localization x.val.asHomogeneousIdeal.toIdeal.primeCompl :=
   Localization.mk (f ^ (-n).toNat)
-    ⟨f ^ n.toNat, x.1.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem (hW x.2) _⟩
+    ⟨f ^ n.toNat, x.val.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem (hW x.property) _⟩
 
 /-- `trivializingFunInv` is a right inverse of `trivializingFun`. -/
 lemma trivializingFun_mul_inv (n : ℤ) {W : Opens (ProjectiveSpectrum.top 𝒮)}
@@ -126,10 +124,10 @@ lemma trivializingFun_mem (hf : f ∈ 𝒮 d) (n : ℤ) {W : Opens (ProjectiveSp
     (hW : W ≤ ProjectiveSpectrum.basicOpen 𝒮 f) :
     trivializingFun 𝒮 n hW ∈ moduleSections 𝒮 (twistGrading 𝒮 (n * d)) W := by
   intro x
-  refine ⟨W, x.2, 𝟙 _, (-n).toNat * d, f ^ n.toNat, f ^ (-n).toNat, ?_,
+  refine ⟨W, x.property, 𝟙 _, (-n).toNat * d, f ^ n.toNat, f ^ (-n).toNat, ?_,
     pow_toNat_mem 𝒮 hf _,
-    fun y ↦ y.1.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem (hW y.2) _, fun y ↦ rfl⟩
-  show f ^ n.toNat ∈ integerGrading 𝒮 ((((-n).toNat * d : ℕ) : ℤ) + n * d)
+    fun y ↦ y.val.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem (hW y.property) _, fun y ↦ rfl⟩
+  change f ^ n.toNat ∈ integerGrading 𝒮 ((((-n).toNat * d : ℕ) : ℤ) + n * d)
   rw [show (((-n).toNat * d : ℕ) : ℤ) + n * d = ((n.toNat * d : ℕ) : ℤ) by
     have h := toNat_degree_add n d 0
     push_cast at h ⊢
@@ -155,14 +153,14 @@ noncomputable def trivializingHom (hf : f ∈ 𝒮 d) (n : ℤ)
 lemma trivializingHom_apply (hf : f ∈ 𝒮 d) (n : ℤ) {W : Opens (ProjectiveSpectrum.top 𝒮)}
     (hW : W ≤ ProjectiveSpectrum.basicOpen 𝒮 f)
     (r : (ProjectiveSpectrum.Proj.structureSheaf 𝒮).obj.obj (op W)) (x : W) :
-    (trivializingHom 𝒮 hf n hW r).1 x =
-      HomogeneousLocalization.val (r.1 x) * trivializingFun 𝒮 n hW x := rfl
+    (trivializingHom 𝒮 hf n hW r).val x =
+      HomogeneousLocalization.val (r.val x) * trivializingFun 𝒮 n hW x := rfl
 
 /-- Two elements of the local ring whose products with the trivializing value agree are
 equal. -/
 lemma eq_of_val_mul_eq (n : ℤ) {W : Opens (ProjectiveSpectrum.top 𝒮)}
     (hW : W ≤ ProjectiveSpectrum.basicOpen 𝒮 f) (x : W)
-    {ρ ρ' : HomogeneousLocalization.AtPrime 𝒮 x.1.asHomogeneousIdeal.toIdeal}
+    {ρ ρ' : HomogeneousLocalization.AtPrime 𝒮 x.val.asHomogeneousIdeal.toIdeal}
     (h : HomogeneousLocalization.val ρ * trivializingFun 𝒮 n hW x =
       HomogeneousLocalization.val ρ' * trivializingFun 𝒮 n hW x) : ρ = ρ' :=
   HomogeneousLocalization.val_injective _
@@ -173,16 +171,16 @@ whose numerator and denominator are homogeneous of the same degree. -/
 lemma exists_isFraction_of_mem (hf : f ∈ 𝒮 d) (n : ℤ) {W : Opens (ProjectiveSpectrum.top 𝒮)}
     (hW : W ≤ ProjectiveSpectrum.basicOpen 𝒮 f)
     (a : moduleSections 𝒮 (twistGrading 𝒮 (n * d)) W) (x : W) :
-    ∃ (V : Opens (ProjectiveSpectrum.top 𝒮)) (_ : x.1 ∈ V) (i : V ⟶ W) (N : ℕ) (u v : S)
-      (_ : u ∈ 𝒮 N) (_ : v ∈ 𝒮 N) (hv : ∀ y : V, v ∉ y.1.asHomogeneousIdeal),
-      ∀ y : V, Localization.mk u ⟨v, hv y⟩ * trivializingFun 𝒮 n hW (i y) = a.1 (i y) := by
-  obtain ⟨V, hxV, i, k, m, s, hm, hs, hnin, heq⟩ := a.2 x
+    ∃ (V : Opens (ProjectiveSpectrum.top 𝒮)) (_ : x.val ∈ V) (i : V ⟶ W) (N : ℕ) (u v : S)
+      (_ : u ∈ 𝒮 N) (_ : v ∈ 𝒮 N) (hv : ∀ y : V, v ∉ y.val.asHomogeneousIdeal),
+      ∀ y : V, Localization.mk u ⟨v, hv y⟩ * trivializingFun 𝒮 n hW (i y) = a.val (i y) := by
+  obtain ⟨V, hxV, i, k, m, s, hm, hs, hnin, heq⟩ := a.property x
   refine ⟨V, hxV, i, k + n.toNat * d, m * f ^ (-n).toNat, s * f ^ n.toNat,
     mul_pow_mem_of_mem_integerGrading 𝒮 hf hm (toNat_degree_add n d k),
     SetLike.mul_mem_graded hs (pow_toNat_mem 𝒮 hf n.toNat),
-    fun y ↦ y.1.asHomogeneousIdeal.toIdeal.primeCompl.mul_mem (hnin y)
-      (y.1.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem (hW (i y).2) _), fun y ↦ ?_⟩
-  have hy : a.1 (i y) = Localization.mk m ⟨s, hnin y⟩ := heq y
+    fun y ↦ y.val.asHomogeneousIdeal.toIdeal.primeCompl.mul_mem (hnin y)
+      (y.val.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem (hW (i y).property) _), fun y ↦ ?_⟩
+  have hy : a.val (i y) = Localization.mk m ⟨s, hnin y⟩ := heq y
   rw [trivializingFun, Localization.mk_mul, hy]
   exact Localization.mk_eq_mk_iff.mpr
     (Localization.r_of_eq (by simp only [Submonoid.coe_mul]; ring))
@@ -192,16 +190,16 @@ an element of the local ring. -/
 lemma exists_val_mul_eq (hf : f ∈ 𝒮 d) (n : ℤ) {W : Opens (ProjectiveSpectrum.top 𝒮)}
     (hW : W ≤ ProjectiveSpectrum.basicOpen 𝒮 f)
     (a : moduleSections 𝒮 (twistGrading 𝒮 (n * d)) W) (x : W) :
-    ∃ ρ : HomogeneousLocalization.AtPrime 𝒮 x.1.asHomogeneousIdeal.toIdeal,
-      HomogeneousLocalization.val ρ * trivializingFun 𝒮 n hW x = a.1 x := by
+    ∃ ρ : HomogeneousLocalization.AtPrime 𝒮 x.val.asHomogeneousIdeal.toIdeal,
+      HomogeneousLocalization.val ρ * trivializingFun 𝒮 n hW x = a.val x := by
   obtain ⟨V, hxV, i, N, u, v, hu, hv, hvn, heq⟩ := exists_isFraction_of_mem 𝒮 hf n hW a x
-  exact ⟨HomogeneousLocalization.mk ⟨N, ⟨u, hu⟩, ⟨v, hv⟩, hvn ⟨x.1, hxV⟩⟩, heq ⟨x.1, hxV⟩⟩
+  exact ⟨HomogeneousLocalization.mk ⟨N, ⟨u, hu⟩, ⟨v, hv⟩, hvn ⟨x.val, hxV⟩⟩, heq ⟨x.val, hxV⟩⟩
 
 /-- The pointwise quotient of a section of `𝒪(nd)` by the trivializing value. -/
 noncomputable def preimageFun (hf : f ∈ 𝒮 d) (n : ℤ) {W : Opens (ProjectiveSpectrum.top 𝒮)}
     (hW : W ≤ ProjectiveSpectrum.basicOpen 𝒮 f)
     (a : moduleSections 𝒮 (twistGrading 𝒮 (n * d)) W) (x : W) :
-    HomogeneousLocalization.AtPrime 𝒮 x.1.asHomogeneousIdeal.toIdeal :=
+    HomogeneousLocalization.AtPrime 𝒮 x.val.asHomogeneousIdeal.toIdeal :=
   (exists_val_mul_eq 𝒮 hf n hW a x).choose
 
 /-- `preimageFun` times the trivializing value is the given section. -/
@@ -209,7 +207,7 @@ lemma preimageFun_spec (hf : f ∈ 𝒮 d) (n : ℤ) {W : Opens (ProjectiveSpect
     (hW : W ≤ ProjectiveSpectrum.basicOpen 𝒮 f)
     (a : moduleSections 𝒮 (twistGrading 𝒮 (n * d)) W) (x : W) :
     HomogeneousLocalization.val (preimageFun 𝒮 hf n hW a x) * trivializingFun 𝒮 n hW x =
-      a.1 x :=
+      a.val x :=
   (exists_val_mul_eq 𝒮 hf n hW a x).choose_spec
 
 /-- The pointwise quotient of a section of `𝒪(nd)` by the trivializing value is a section of
@@ -248,8 +246,8 @@ times the trivializing value, is the value of `t`. -/
 lemma val_trivializingEquiv_symm_mul (hf : f ∈ 𝒮 d) (n : ℤ)
     {W : Opens (ProjectiveSpectrum.top 𝒮)} (hW : W ≤ ProjectiveSpectrum.basicOpen 𝒮 f)
     (t : moduleSections 𝒮 (twistGrading 𝒮 (n * d)) W) (x : W) :
-    HomogeneousLocalization.val (((trivializingEquiv 𝒮 hf n hW).symm t).1 x) *
-      trivializingFun 𝒮 n hW x = t.1 x :=
+    HomogeneousLocalization.val (((trivializingEquiv 𝒮 hf n hW).symm t).val x) *
+      trivializingFun 𝒮 n hW x = t.val x :=
   congr_fun (congr_arg Subtype.val ((trivializingEquiv 𝒮 hf n hW).apply_symm_apply t)) x
 
 /-- The structure sheaf of `Proj 𝒮`, read as a sheaf of (not necessarily commutative) rings on

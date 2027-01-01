@@ -55,15 +55,15 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 `f : X ⟶ Y` of algebraic spaces is finite locally free. -/
 theorem isFiniteLocallyFreeOnSite_etaleModulePullback_of_isEtale
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
-    (M : Modules.{u, u} B S hS Y.1 Y.2)
+    (M : Modules.{u, u} B S hS Y.obj Y.property)
     (hM : SheafOfModules.IsFiniteLocallyFreeOnSite M) :
     SheafOfModules.IsFiniteLocallyFreeOnSite ((etaleModulePullback B S hS f hf).obj M) := by
   refine
     (Stacks.SheafOfModules.isFiniteLocallyFreeOnSite_iff_exists_cover_isFiniteLocallyFreeOnSite
-      (smallEtaleRingedSite B S hS X.1 X.2) ((etaleModulePullback B S hS f hf).obj M)).2
-      ⟨ULift.{u + 1} (smallEtaleRingedSite B S hS X.1 X.2).C, fun i => i.down,
+      (smallEtaleRingedSite B S hS X.obj X.property) ((etaleModulePullback B S hS f hf).obj M)).2
+      ⟨ULift.{u + 1} (smallEtaleRingedSite B S hS X.obj X.property).C, fun i => i.down,
         Stacks.SheafOfModules.coversTop_ulift_self
-          (smallEtaleRingedSite B S hS X.1 X.2).J, fun i => ?_⟩
+          (smallEtaleRingedSite B S hS X.obj X.property).J, fun i => ?_⟩
   exact (isFiniteLocallyFreeOnSite_over_etaleModulePullback_iff B S hS f hf M i.down).2
     (hM.over _)
 
@@ -73,7 +73,7 @@ of algebraic spaces is finite locally free. -/
   algebraic spaces"]
 theorem isFiniteLocallyFreeOnSite_modulePullback_of_isEtale
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
-    (M : Modules.{u, u} B S hS Y.1 Y.2)
+    (M : Modules.{u, u} B S hS Y.obj Y.property)
     (hM : SheafOfModules.IsFiniteLocallyFreeOnSite M) :
     SheafOfModules.IsFiniteLocallyFreeOnSite ((modulePullback B S hS f).obj M) :=
   SheafOfModules.IsFiniteLocallyFreeOnSite.of_iso
@@ -208,16 +208,16 @@ along a morphism `a : X ⟶ Y` of algebraic spaces over `S` is finite locally fr
   module: the source assumes no such hypothesis, and it is carried here because the reduction to
   the representable case runs through the comparison of Stacks 03DX (2), which needs it"]
 theorem isFiniteLocallyFreeOnSite_modulePullback {X Y : AlgebraicSpaces B S hS} (a : X ⟶ Y)
-    (N : Modules.{u, u} B S hS Y.1 Y.2) (hN : N.IsQuasicoherentOnSite)
+    (N : Modules.{u, u} B S hS Y.obj Y.property) (hN : N.IsQuasicoherentOnSite)
     (h : SheafOfModules.IsFiniteLocallyFreeOnSite N) :
     SheafOfModules.IsFiniteLocallyFreeOnSite ((modulePullback B S hS a).obj N) := by
   refine
     (Stacks.SheafOfModules.isFiniteLocallyFreeOnSite_iff_exists_cover_isFiniteLocallyFreeOnSite
-      (smallEtaleRingedSite B S hS X.1 X.2) ((modulePullback B S hS a).obj N)).2
-      ⟨{W : SmallEtale B S hS X.1 // HasAffineChartDiagram B S hS a W},
+      (smallEtaleRingedSite B S hS X.obj X.property) ((modulePullback B S hS a).obj N)).2
+      ⟨{W : SmallEtale B S hS X.obj // HasAffineChartDiagram B S hS a W},
         affineChartDiagramCharts B S hS a, coversTop_affineChartDiagramCharts B S hS a,
         fun i => ?_⟩
-  obtain ⟨-, V, q, hq, -⟩ := i.2
+  obtain ⟨-, V, q, hq, -⟩ := i.property
   have hNV : SheafOfModules.IsFiniteLocallyFreeOnSite
       ((modulePullback B S hS (chartToSpace B S hS Y V)).obj N) :=
     isFiniteLocallyFreeOnSite_modulePullback_of_isEtale B S hS _
@@ -230,18 +230,18 @@ theorem isFiniteLocallyFreeOnSite_modulePullback {X Y : AlgebraicSpaces B S hS} 
         ((modulePullback B S hS (chartToSpace B S hS Y V)).obj N)) :=
     isFiniteLocallyFreeOnSite_modulePullback_representedSpaceMap B S hS q _ hNVqc hNV
   have hfac : SheafOfModules.IsFiniteLocallyFreeOnSite
-      ((modulePullback B S hS (chartToSpace B S hS X i.1)).obj
+      ((modulePullback B S hS (chartToSpace B S hS X i.val)).obj
         ((modulePullback B S hS a).obj N)) :=
     SheafOfModules.IsFiniteLocallyFreeOnSite.of_iso
       ((modulePullbackCommSquareIso B S hS
         (chartSpaceMapOver_comp_chartToSpace B S hS a q hq)).app N) hrep
   refine (isFiniteLocallyFreeOnSite_chartSmallEtaleRestriction_iff B S hS X
-    ((modulePullback B S hS a).obj N) i.1).1 ?_
+    ((modulePullback B S hS a).obj N) i.val).1 ?_
   refine SheafOfModules.IsFiniteLocallyFreeOnSite.of_iso
-    (chartSmallEtaleRestrictionFunctorObjIso X ((modulePullback B S hS a).obj N) i.1).symm ?_
+    (chartSmallEtaleRestrictionFunctorObjIso X ((modulePullback B S hS a).obj N) i.val).symm ?_
   exact SheafOfModules.IsFiniteLocallyFreeOnSite.of_iso
-    ((modulePullbackIsoEtaleModulePullback B S hS (chartToSpace B S hS X i.1)
-      (isEtale_chartToSpace B S hS X i.1)).app _) hfac
+    ((modulePullbackIsoEtaleModulePullback B S hS (chartToSpace B S hS X i.val)
+      (isEtale_chartToSpace B S hS X i.val)).app _) hfac
 
 end AlgebraicGeometry.Space
 

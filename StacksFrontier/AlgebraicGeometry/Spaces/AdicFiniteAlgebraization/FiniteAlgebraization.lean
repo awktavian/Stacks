@@ -68,12 +68,12 @@ theorem exists_isFinite_adicFibre_iso_of_tower [IsAdicComplete I A]
     (hprop : IsProper B (Spec (.of A)) hA ((y 0).hom ≫ adicFibreSnd A I B hA f 0)) :
     ∃ (Z : AlgebraicSpaces B (Spec (.of A)) hA) (π : Z ⟶ ⟨X, hX⟩),
       IsFinite B (Spec (.of A)) hA π.hom ∧ IsProper B (Spec (.of A)) hA (π.hom ≫ f) ∧
-      ∃ e : ∀ n, Y n ≅ adicFibreSpace A I B hA Z.2 (π.hom ≫ f) n,
+      ∃ e : ∀ n, Y n ≅ adicFibreSpace A I B hA Z.property (π.hom ≫ f) n,
         (∀ n, (e n).hom.hom ≫
           adicFibreMap A I B hA (contains_adicThickening A I B hA) π.hom rfl n = (y n).hom) ∧
         (∀ n, tY n ≫ (e (n + 1)).hom =
-          (e n).hom ≫ adicFibreSuccHom A I B hA Z.2 (π.hom ≫ f) n) ∧
-        (∀ n, IsPullback ((e n).hom ≫ adicFibreFst A I B hA Z.2 (π.hom ≫ f) n) (y n) π
+          (e n).hom ≫ adicFibreSuccHom A I B hA Z.property (π.hom ≫ f) n) ∧
+        (∀ n, IsPullback ((e n).hom ≫ adicFibreFst A I B hA Z.property (π.hom ≫ f) n) (y n) π
           (adicFibreFstHom A I B hA hX f n)) := by
   obtain ⟨P, p, hpaff, hpfp, g, hg, hgcl, hgcomp⟩ :=
     exists_isClosedImmersion_tower_of_isFinite A I B hA hX f hsep hft Y y tY hcart hfin0 hprop
@@ -81,7 +81,7 @@ theorem exists_isFinite_adicFibre_iso_of_tower [IsAdicComplete I A]
     (y := y) (tY := tY) (hcart := hcart) (p := p) (g := g) (hg := hg) (hgcl := hgcl)
     (hcomp := hgcomp)
   have hpsep : IsSeparated B (Spec (.of A)) hA p.hom :=
-    isSeparated_of_isAffineHom B (Spec (.of A)) hA p.hom P.2 hX hpaff
+    isSeparated_of_isAffineHom B (Spec (.of A)) hA p.hom P.property hX hpaff
   have hPsep : IsSeparated B (Spec (.of A)) hA (p.hom ≫ f) :=
     isSeparated_comp B (Spec (.of A)) hA p.hom f hpsep hsep
   have hPft : IsFiniteType B (Spec (.of A)) hA (p.hom ≫ f) :=
@@ -91,8 +91,10 @@ theorem exists_isFinite_adicFibre_iso_of_tower [IsAdicComplete I A]
       IsProper B (Spec (.of A)) hA ((c 0).hom ≫ adicFibreSnd A I B hA (p.hom ≫ f) 0) := by
     rwa [← hcy 0, Category.assoc, adicFibreMap_snd] at hprop
   obtain ⟨Z, j, hjcl, hjprop, e, he⟩ := exists_closedSubspace_algebraization_of_existence A I B hA
-    P.2 (p.hom ≫ f) hPsep hPft (existenceEssSurj_holds A I B hA P.2 (p.hom ≫ f) hPsep hPft)
-    (existenceFullyFaithful_holds A I B hA P.2 (p.hom ≫ f) hPsep hPft) Y c tY hccart hccl hproper
+    P.property (p.hom ≫
+        f) hPsep hPft (existenceEssSurj_holds A I B hA P.property (p.hom ≫ f) hPsep hPft)
+    (existenceFullyFaithful_holds A I B hA P.property (p.hom ≫ f) hPsep
+        hPft) Y c tY hccart hccl hproper
   have hjmono : Mono j.hom := mono_of_isClosedImmersion B (Spec (.of A)) hA _ hjcl
   have hπaff : IsAffineHom B (Spec (.of A)) hA (j ≫ p).hom :=
     isAffineHom_comp B (Spec (.of A)) hA j.hom p.hom
@@ -100,8 +102,9 @@ theorem exists_isFinite_adicFibre_iso_of_tower [IsAdicComplete I A]
   have hπprop : IsProper B (Spec (.of A)) hA ((j ≫ p).hom ≫ f) := by
     rwa [ObjectProperty.FullSubcategory.comp_hom, Category.assoc]
   have hπfin : IsFinite B (Spec (.of A)) hA (j ≫ p).hom :=
-    (isFinite_iff_isAffineHom_and_isProper B (Spec (.of A)) hA Z.2 hX _).2 ⟨hπaff,
-      isProper_of_comp_of_isSeparated B (Spec (.of A)) hA Z.2 hX (isAlgebraicSpace_yoneda B _ hA _)
+    (isFinite_iff_isAffineHom_and_isProper B (Spec (.of A)) hA Z.property hX _).2 ⟨hπaff,
+      isProper_of_comp_of_isSeparated B (Spec (.of A)) hA Z.property hX
+          (isAlgebraicSpace_yoneda B _ hA _)
         _ f hπprop hsep⟩
   have ha : ∀ n, (e n).hom.hom ≫
       adicFibreMap A I B hA (contains_adicThickening A I B hA) (j ≫ p).hom rfl n = (y n).hom := by
@@ -121,10 +124,10 @@ theorem exists_isFinite_adicFibre_iso_of_tower [IsAdicComplete I A]
     exact congrArg _ (adicFibreSucc_adicFibreMap A I B hA (contains_adicThickening A I B hA)
       j.hom rfl n).symm
   · have h0 := isPullback_adicFibreMap_adicFibreFst A I B hA (P := ⟨X, hX⟩) f (j ≫ p) n
-    have h1 : IsPullback (adicFibreFst A I B hA Z.2 ((j ≫ p).hom ≫ f) n)
+    have h1 : IsPullback (adicFibreFst A I B hA Z.property ((j ≫ p).hom ≫ f) n)
         (ObjectProperty.homMk (adicFibreMap A I B hA (contains_adicThickening A I B hA)
           (j ≫ p).hom rfl n) :
-          adicFibreSpace A I B hA Z.2 ((j ≫ p).hom ≫ f) n ⟶ adicFibreSpace A I B hA hX f n)
+          adicFibreSpace A I B hA Z.property ((j ≫ p).hom ≫ f) n ⟶ adicFibreSpace A I B hA hX f n)
         (j ≫ p) (adicFibreFstHom A I B hA hX f n) :=
       IsPullback.of_map_of_faithful
         (F := ObjectProperty.ι

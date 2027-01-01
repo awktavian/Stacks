@@ -73,6 +73,9 @@ reading of it at one site, in one universe.
 * [Stacks Project, Tag 0GNC](https://stacks.math.columbia.edu/tag/0GNC)
 -/
 
+attribute [local instance] AlgebraicGeometry.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits

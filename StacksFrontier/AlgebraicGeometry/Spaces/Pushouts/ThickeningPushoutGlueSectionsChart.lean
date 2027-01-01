@@ -61,15 +61,16 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The pullback of functions along the cartesian chart diagram of a chart `V`, as a ring map into
 the functions on the base-changed chart. -/
 abbrev baseChangeChartRestrict (hf : yoneda.relativelyRepresentable f.hom)
-    (V : SmallEtale B S hS Y.1) :
-    chartRing B S hS Y.1 Y.2 V →+* chartRing B S hS X.1 X.2 ((smallBaseChange B S hS f hf).obj V) :=
+    (V : SmallEtale B S hS Y.obj) :
+    chartRing B S hS Y.obj Y.property V →+* chartRing B S hS X.obj X.property ((smallBaseChange B S
+        hS f hf).obj V) :=
   chartDiagramRestrict B S hS f (baseChangeChartDiagram B S hS f hf V)
 
 /-- **The chart projection of a direct image is semilinear** over the pullback of functions
 along the cartesian chart diagram. -/
 theorem chartModProj_smul (hf : yoneda.relativelyRepresentable f.hom)
-    (N : Modules.{u, u} B S hS X.1 X.2) (V : SmallEtale B S hS Y.1)
-    (r : chartRing B S hS Y.1 Y.2 V)
+    (N : Modules.{u, u} B S hS X.obj X.property) (V : SmallEtale B S hS Y.obj)
+    (r : chartRing B S hS Y.obj Y.property V)
     (z : ((modulePushforward B S hS f).obj N).val.obj (op V)) :
     chartModProj B S hS f hf N V (r • z) =
       baseChangeChartRestrict B S hS f hf V r • chartModProj B S hS f hf N V z :=
@@ -81,7 +82,7 @@ theorem chartModProj_smul (hf : yoneda.relativelyRepresentable f.hom)
 
 /-- The chart projection of a direct image is additive. -/
 theorem chartModProj_add (hf : yoneda.relativelyRepresentable f.hom)
-    (N : Modules.{u, u} B S hS X.1 X.2) (V : SmallEtale B S hS Y.1)
+    (N : Modules.{u, u} B S hS X.obj X.property) (V : SmallEtale B S hS Y.obj)
     (z z' : ((modulePushforward B S hS f).obj N).val.obj (op V)) :
     chartModProj B S hS f hf N V (z + z') =
       chartModProj B S hS f hf N V z + chartModProj B S hS f hf N V z' :=
@@ -93,25 +94,25 @@ theorem chartModProj_add (hf : yoneda.relativelyRepresentable f.hom)
 /-- **The base change comparison of an inverse image over a chart diagram**, as an isomorphism
 of modules out of the extension of scalars along the pullback of functions, when it is
 bijective. -/
-def chartBaseChangeIso (M : Modules.{u, u} B S hS Y.1 Y.2)
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom)
+def chartBaseChangeIso (M : Modules.{u, u} B S hS Y.obj Y.property)
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom)
     (hd : letI := chartDiagramAlgebra B S hS f d
       Function.Bijective (modulePullbackChartBaseChange B S hS f M d)) :
     (ModuleCat.extendScalars (chartDiagramRestrict B S hS f d)).obj
-        (ModuleCat.of (chartRing B S hS Y.1 Y.2 d.V) (M.val.obj (op d.V))) ≅
-      ModuleCat.of (chartRing B S hS X.1 X.2 d.U)
+        (ModuleCat.of (chartRing B S hS Y.obj Y.property d.V) (M.val.obj (op d.V))) ≅
+      ModuleCat.of (chartRing B S hS X.obj X.property d.U)
         (((modulePullback B S hS f).obj M).val.obj (op d.U)) :=
   letI := chartDiagramAlgebra B S hS f d
   (LinearEquiv.ofBijective (modulePullbackChartBaseChange B S hS f M d) hd).toModuleIso
 
 /-- The base change comparison carries `1 ⊗ s` to the chart section of `s`. -/
-theorem chartBaseChangeIso_hom_one_tmul (M : Modules.{u, u} B S hS Y.1 Y.2)
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom)
+theorem chartBaseChangeIso_hom_one_tmul (M : Modules.{u, u} B S hS Y.obj Y.property)
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom)
     (hd : letI := chartDiagramAlgebra B S hS f d
       Function.Bijective (modulePullbackChartBaseChange B S hS f M d))
     (s : M.val.obj (op d.V)) :
     (chartBaseChangeIso B S hS f M d hd).hom
-        ((1 : chartRing B S hS X.1 X.2 d.U) ⊗ₜ[chartRing B S hS Y.1 Y.2 d.V,
+        ((1 : chartRing B S hS X.obj X.property d.U) ⊗ₜ[chartRing B S hS Y.obj Y.property d.V,
           chartDiagramRestrict B S hS f d] s) =
       modulePullbackChartSection B S hS f M d s :=
   let := chartDiagramAlgebra B S hS f d
@@ -120,27 +121,27 @@ theorem chartBaseChangeIso_hom_one_tmul (M : Modules.{u, u} B S hS Y.1 Y.2)
 /-- `AlgebraicGeometry.Space.chartBaseChangeIso` at the cartesian chart diagram of a chart `V`,
 with the base-changed chart spelled as `(smallBaseChange f hf).obj V`. -/
 def baseChangeChartIso (hf : yoneda.relativelyRepresentable f.hom)
-    (M : Modules.{u, u} B S hS Y.1 Y.2) (V : SmallEtale B S hS Y.1)
+    (M : Modules.{u, u} B S hS Y.obj Y.property) (V : SmallEtale B S hS Y.obj)
     (hd : letI := chartDiagramAlgebra B S hS f (baseChangeChartDiagram B S hS f hf V)
       Function.Bijective (modulePullbackChartBaseChange B S hS f M
         (baseChangeChartDiagram B S hS f hf V))) :
     (ModuleCat.extendScalars (baseChangeChartRestrict B S hS f hf V)).obj
-        (ModuleCat.of (chartRing B S hS Y.1 Y.2 V) (M.val.obj (op V))) ≅
-      ModuleCat.of (chartRing B S hS X.1 X.2 ((smallBaseChange B S hS f hf).obj V))
+        (ModuleCat.of (chartRing B S hS Y.obj Y.property V) (M.val.obj (op V))) ≅
+      ModuleCat.of (chartRing B S hS X.obj X.property ((smallBaseChange B S hS f hf).obj V))
         (((modulePullback B S hS f).obj M).val.obj (op ((smallBaseChange B S hS f hf).obj V))) :=
   chartBaseChangeIso B S hS f M (baseChangeChartDiagram B S hS f hf V) hd
 
 /-- The base change comparison at the cartesian chart diagram carries `1 ⊗ s` to the chart
 section of `s`. -/
 theorem baseChangeChartIso_hom_one_tmul (hf : yoneda.relativelyRepresentable f.hom)
-    (M : Modules.{u, u} B S hS Y.1 Y.2) (V : SmallEtale B S hS Y.1)
+    (M : Modules.{u, u} B S hS Y.obj Y.property) (V : SmallEtale B S hS Y.obj)
     (hd : letI := chartDiagramAlgebra B S hS f (baseChangeChartDiagram B S hS f hf V)
       Function.Bijective (modulePullbackChartBaseChange B S hS f M
         (baseChangeChartDiagram B S hS f hf V)))
     (s : M.val.obj (op V)) :
     (baseChangeChartIso B S hS f hf M V hd).hom
-        ((1 : chartRing B S hS X.1 X.2 ((smallBaseChange B S hS f hf).obj V)) ⊗ₜ[
-          chartRing B S hS Y.1 Y.2 V, baseChangeChartRestrict B S hS f hf V] s) =
+        ((1 : chartRing B S hS X.obj X.property ((smallBaseChange B S hS f hf).obj V)) ⊗ₜ[
+          chartRing B S hS Y.obj Y.property V, baseChangeChartRestrict B S hS f hf V] s) =
       modulePullbackChartSection B S hS f M (baseChangeChartDiagram B S hS f hf V) s :=
   chartBaseChangeIso_hom_one_tmul B S hS f M (baseChangeChartDiagram B S hS f hf V) hd s
 
@@ -164,17 +165,17 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
     (hau : yoneda.relativelyRepresentable (a ≫ u').hom)
 
 /-- The chart diagram `W_U ⟶ W_V` over `t`, for a chart `W` of `V'`. -/
-abbrev targetDiagram (W : SmallEtale B S hS V'.1) : ChartDiagram B S hS U.1 V.1 t.hom :=
+abbrev targetDiagram (W : SmallEtale B S hS V'.obj) : ChartDiagram B S hS U.obj V.obj t.hom :=
   (baseChangeChartDiagram B S hS t ht ((smallBaseChange B S hS v hv).obj W)).precompSource
     (chartBaseChangeCompComparison B S hS t v ht hv htv W)
 
 /-- The chart diagram `W_U ⟶ W_{U'}` over `a`, for a chart `W` of `V'`. -/
-abbrev ambientDiagram (W : SmallEtale B S hS V'.1) : ChartDiagram B S hS U.1 U'.1 a.hom :=
+abbrev ambientDiagram (W : SmallEtale B S hS V'.obj) : ChartDiagram B S hS U.obj U'.obj a.hom :=
   (baseChangeChartDiagram B S hS a ha ((smallBaseChange B S hS u' hu').obj W)).precompSource
     (eqToHom (smallBaseChange_obj_congr h.symm htv hau W) ≫
       chartBaseChangeCompComparison B S hS a u' ha hu' hau W)
 
-variable (T : SquareTriple t a) (W : SmallEtale B S hS V'.1)
+variable (T : SquareTriple t a) (W : SmallEtale B S hS V'.obj)
 
 /-- The first coordinate of a section of the glued module over a chart: its first component,
 read on `W_V`. -/

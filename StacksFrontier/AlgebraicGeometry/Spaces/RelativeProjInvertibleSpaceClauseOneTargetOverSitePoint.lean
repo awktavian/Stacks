@@ -62,9 +62,6 @@ variable {s : RelativeProjSituation.{u, m}}
   {W : BigFppfOver s.shrink.site s.shrink.base s.shrink.containsBase}
   (w : yoneda.obj W ⟶ (locusSpaceOfUnitalHom s f L ψ).obj) (d : ℕ)
 
-set_option maxHeartbeats 0 in
--- the application below fills dozens of explicit slots, several by `rfl` between large terms,
--- and takes about two minutes to elaborate
 /-- **The target square of clause (1) of [Stacks, Tag 0D2Z] over the site of `s`, at the chart
 data, in the spelling of the slot lemmas**: `…clauseOneTarget_square_overSite_of_slots` with
 `R = ⟨yoneda.obj W, _⟩` and `τZ = pullbackTransport`. -/

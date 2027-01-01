@@ -181,7 +181,7 @@ def gradedIsoOfCorrFunctorIso : GradedIso W W' where
     let t := ((corrFunctorμIso hA hB hC (dz X) (dz X)).hom (i + j)).hom
       ((ιTensorObj ((corrFunctor hA hB hC).obj (dz X)) ((corrFunctor hA hB hC).obj (dz X)) i j
         (i + j) rfl).hom (a ⊗ₜ b))
-    have h₁ : (⟨a * b, SetLike.GradedMul.mul_mem a.2 b.2⟩ : W.grade X (i + j)) =
+    have h₁ : (⟨a * b, SetLike.GradedMul.mul_mem a.property b.property⟩ : W.grade X (i + j)) =
         corrHomMap hA hB hC f (i + j) t := by
       rw [hf W hA hB hC]
       exact Subtype.ext ((W.pull_diag_mul X a b).symm.trans (congrArg (W.pull (diag X))

@@ -53,7 +53,7 @@ variable {B : Type u} [CommRing B] [IsDomain B] (M : ProperModel B)
 theorem range_center_subset {U : M.Y.Opens} (hc : M.centerPoint V hV ∈ U) :
     Set.range (M.center V hV) ⊆ U := by
   rintro _ ⟨x, rfl⟩
-  exact ((specializes_closedPoint x).map (M.center V hV).continuous).mem_open U.2 hc
+  exact ((specializes_closedPoint x).map (M.center V hV).continuous).mem_open U.is_open' hc
 
 /-- **Continuity of the center at an affine open.** If the center of `V` lies in an affine open
 `U` of the model, there is a finite subset `S ⊆ V` of `Frac B` (the images of generators of
@@ -91,7 +91,7 @@ theorem exists_finset_of_isAffineOpen {U : M.Y.Opens} (hU : IsAffineOpen U)
   · intro x hx
     obtain ⟨a, -, rfl⟩ := Finset.mem_image.1 hx
     rw [hρdef]
-    exact (τ.hom a).2
+    exact (τ.hom a).property
   have hall : ∀ a : Γ(M.Y, U), ρ.hom a ∈ V' := by
     let A' : Subalgebra B Γ(M.Y, U) :=
       { V'.toSubring.comap ρ.hom with

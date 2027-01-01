@@ -46,13 +46,13 @@ theorem card_filter_smul_eq_eq_card_stabilizer {w v : W} {σ₀ : H} (hσ₀ : �
     (Finset.univ.filter fun σ : H => σ • w = v).card = Nat.card (stabilizer H w) := by
   rw [← Nat.card_eq_finsetCard]
   refine Nat.card_congr
-    { toFun := fun σ => ⟨σ₀⁻¹ * σ.1, ?_⟩
-      invFun := fun τ => ⟨σ₀ * τ.1, ?_⟩
+    { toFun := fun σ => ⟨σ₀⁻¹ * σ.val, ?_⟩
+      invFun := fun τ => ⟨σ₀ * τ.val, ?_⟩
       left_inv := fun σ => by simp
       right_inv := fun τ => by simp }
-  · rw [mem_stabilizer_iff, mul_smul, (Finset.mem_filter.1 σ.2).2, ← hσ₀, inv_smul_smul]
+  · rw [mem_stabilizer_iff, mul_smul, (Finset.mem_filter.1 σ.property).2, ← hσ₀, inv_smul_smul]
   · simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    rw [mul_smul, (mem_stabilizer_iff).1 τ.2, hσ₀]
+    rw [mul_smul, (mem_stabilizer_iff).1 τ.property, hσ₀]
 
 /-- Along a finite orbit the orders of the stabilizers add up to `|H|`. -/
 theorem sum_card_stabilizer_orbit (w₀ : W) (hO : (orbit H w₀).Finite) :

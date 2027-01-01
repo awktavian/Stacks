@@ -194,7 +194,7 @@ theorem squarefree_X_pow_three_sub_C_iff_forall_pow_ne {k : Type u} [Field k] [E
     (a : k) :
     Squarefree (Polynomial.X ^ 3 - Polynomial.C a : Polynomial k) ↔ ∀ b : k, b ^ 3 ≠ a := by
   refine ⟨fun hsq b hb => ?_, fun ha =>
-    (X_pow_sub_C_irreducible_of_prime Nat.prime_three ha).squarefree⟩
+    (irreducible_X_pow_sub_C_of_prime Nat.prime_three ha).squarefree⟩
   have hfac : (Polynomial.X ^ 3 - Polynomial.C a : Polynomial k) =
       (Polynomial.X - Polynomial.C b) ^ 3 := by
     rw [← hb, map_pow, sub_pow_expChar]
@@ -324,7 +324,7 @@ theorem planeCubic_irreducible (k : Type u) [Field k] (a : k) :
   change Irreducible (cubicChart k (-planeCubic k a))
   rw [cubicChart_neg_planeCubic]
   refine irreducible_X_pow_sub_C_of_prime_dvd_notDvd_sq
-    (p := (MvPolynomial.X 1 : MvPolynomial (Fin 2) k)) MvPolynomial.X_prime
+    (p := (MvPolynomial.X 1 : MvPolynomial (Fin 2) k)) MvPolynomial.prime_X
     ⟨MvPolynomial.X 0 ^ 2 + MvPolynomial.C a * MvPolynomial.X 1 ^ 2,
       by rw [planeCubicCoefficient]; ring⟩
     (planeCubicCoefficient_notDvd_sq k a) (by decide)
@@ -359,7 +359,7 @@ theorem isPurelyInseparable_and_finrank_adjoinRoot_X_pow_sub_C {F : Type u} [Fie
       Module.finrank F
         (AdjoinRoot (Polynomial.X ^ p - Polynomial.C c : Polynomial F)) = p := by
   have hfact : Fact (Irreducible (Polynomial.X ^ p - Polynomial.C c : Polynomial F)) :=
-    ⟨X_pow_sub_C_irreducible_of_prime hp hc⟩
+    ⟨irreducible_X_pow_sub_C_of_prime hp hc⟩
   have hne : (Polynomial.X ^ p - Polynomial.C c : Polynomial F) ≠ 0 := hfact.out.ne_zero
   refine ⟨?_, ?_⟩
   · refine isPurelyInseparable_of_adjoin_singleton_eq_top p

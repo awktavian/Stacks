@@ -165,7 +165,7 @@ def moduleSectionsConeIsLimit (R : Sheaf J RingCat.{u}) (M : SheafOfModules.{u} 
   have hb : Function.Bijective
       (Types.sectionOfCone ((forget AddCommGrpCat.{u}).mapCone c)) :=
     ⟨fun s t h => PresheafOfModules.sections_ext _ _ fun U =>
-      congrArg (fun z : ((F ⋙ forget AddCommGrpCat.{u}).sections) => z.1 U) h,
+      congrArg (fun z : ((F ⋙ forget AddCommGrpCat.{u}).sections) => z.val U) h,
       fun s => ⟨s, rfl⟩⟩
   exact Classical.choice ((Types.isLimit_iff_bijective_sectionOfCone _).2 hb)
 
@@ -276,7 +276,7 @@ theorem subsingleton_ext_constantSheaf_of_isTotallyAcyclic [HasExt.{u} (Sheaf J 
       hExtSh
   -- The free abelian sheaf on the final presheaf is the constant sheaf on `ℤ`.
   let eFree : AddCommGrpCat.free.obj PUnit.{u + 1} ≅ AddCommGrpCat.of (ULift.{u} ℤ) :=
-    ((FreeAbelianGroup.uniqueEquiv PUnit.{u + 1}).trans
+    ((FreeAddCommGroup.uniqueEquiv PUnit.{u + 1}).trans
       { toFun := ULift.up
         invFun := ULift.down
         left_inv := fun _ => rfl

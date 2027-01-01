@@ -317,7 +317,7 @@ theorem cube_wD (D : FormalGlueingSituation B S hS) :
 /-- **Stacks 0AF0**, as an equivalence: the functor of Stacks 0AEW is an equivalence
 `QCoh(𝒪_X) ≌ QCoh(Y → X, Z)` with quasi-inverse the functor of Stacks 0AEX. -/
 def glueingEquivalence (D : FormalGlueingSituation B S hS) :
-    QuasicoherentSheaves.{u, u} B S hS D.spaceX.1 D.spaceX.2 ≌ D.moduleGlueingData :=
+    QuasicoherentSheaves.{u, u} B S hS D.spaceX.obj D.spaceX.property ≌ D.moduleGlueingData :=
   D.glueingAdjunction.toEquivalenceOfIsIso D.isIso_glueingAdjunction_unit_counit.1
     D.isIso_glueingAdjunction_unit_counit.2
 

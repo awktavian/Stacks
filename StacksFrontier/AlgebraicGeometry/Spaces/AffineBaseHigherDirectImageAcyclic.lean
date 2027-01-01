@@ -36,13 +36,15 @@ carries only the acyclicity of the direct image of an injective module, Stacks 0
 * [Stacks Project, Tag 072Z](https://stacks.math.columbia.edu/tag/072Z)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 open Stacks.SheafOfModules.Tensor (ringSheaf)
 open Stacks.Cohomology.SiteModules
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 noncomputable section
 
@@ -57,9 +59,9 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 algebraic space and every higher direct image `R^q f_*F` is quasi-coherent, then every `R^q f_*F`
 is acyclic for global sections on `Y`. -/
 theorem acyclicHigherDirectImages_of_isAffineSpace (f : X ⟶ Y)
-    (hY : IsAffineSpace B S hS Y.1) (F : Modules.{u, u} B S hS X.1 X.2)
+    (hY : IsAffineSpace B S hS Y.obj) (F : Modules.{u, u} B S hS X.obj X.property)
     (hqc : ∀ q : ℕ,
-      have := hasInjectiveResolutions_modules B S hS X.1 X.2
+      have := hasInjectiveResolutions_modules B S hS X.obj X.property
       (((modulePushforward B S hS f).rightDerived q).obj F).IsQuasicoherentOnSite) :
     AcyclicHigherDirectImages B S hS f F :=
   fun q _ hp ↦
@@ -69,8 +71,8 @@ theorem acyclicHigherDirectImages_of_isAffineSpace (f : X ⟶ Y)
 affine base**, with nothing carried: every higher direct image `R^q f_*F` of a quasi-coherent
 `F` is acyclic for global sections on `Y`. -/
 theorem acyclicHigherDirectImages_of_isAffineSpace_of_affineTarget (f : X ⟶ Y)
-    (hY : IsAffineSpace B S hS Y.1) (hfqc : IsQuasiCompact B S hS f.hom)
-    (hfqs : IsQuasiSeparated B S hS f.hom) (F : Modules.{u, u} B S hS X.1 X.2)
+    (hY : IsAffineSpace B S hS Y.obj) (hfqc : IsQuasiCompact B S hS f.hom)
+    (hfqs : IsQuasiSeparated B S hS f.hom) (F : Modules.{u, u} B S hS X.obj X.property)
     [F.IsQuasicoherentOnSite] :
     AcyclicHigherDirectImages B S hS f F :=
   acyclicHigherDirectImages_of_isAffineSpace B S hS f hY F fun q ↦
@@ -86,15 +88,15 @@ for global sections of the direct image of an injective module. The other hypoth
 the source carries in clause (2) of **Stacks 073K**: `f` quasi-compact and quasi-separated, `F`
 quasi-coherent, the base affine. -/
 def globalSectionsRightDerivedIsoOfIsAffineSpace (f : X ⟶ Y)
-    (hY : IsAffineSpace B S hS Y.1) (hfqc : IsQuasiCompact B S hS f.hom)
-    (hfqs : IsQuasiSeparated B S hS f.hom) (F : Modules.{u, u} B S hS X.1 X.2)
+    (hY : IsAffineSpace B S hS Y.obj) (hfqc : IsQuasiCompact B S hS f.hom)
+    (hfqs : IsQuasiSeparated B S hS f.hom) (F : Modules.{u, u} B S hS X.obj X.property)
     [F.IsQuasicoherentOnSite] (h072Z : AcyclicPushforwardOfInjective B S hS f) (n : ℕ) :
-    have := hasInjectiveResolutions_modules B S hS X.1 X.2
-    have := enoughInjectives_modules B S hS Y.1 Y.2
+    have := hasInjectiveResolutions_modules B S hS X.obj X.property
+    have := enoughInjectives_modules B S hS Y.obj Y.property
     ((modulePushforward B S hS f ⋙ globalSectionsFunctor.{u + 1, u, u, u}
-          (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)).rightDerived n).obj F ≅
+          (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)).rightDerived n).obj F ≅
       (globalSectionsFunctor.{u + 1, u, u, u}
-          (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)).obj
+          (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)).obj
         (((modulePushforward B S hS f).rightDerived n).obj F) :=
   globalSectionsRightDerivedIso B S hS f F h072Z
     (acyclicHigherDirectImages_of_isAffineSpace_of_affineTarget B S hS f hY hfqc hfqs F) n

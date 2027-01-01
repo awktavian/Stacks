@@ -413,7 +413,7 @@ noncomputable def evalKernelIsLimit :
 /-- `eval i` preserves the kernel of `g`. -/
 lemma preservesLimit_parallelPair_eval : PreservesLimit (parallelPair g 0) (eval i) :=
   preservesLimit_of_preserves_limit_cone (kernelIsKernel g)
-    ((KernelFork.isLimitMapConeEquiv _ _).2 (evalKernelIsLimit g i))
+    ((KernelFork.isLimitMapConeEquiv _ _).invFun (evalKernelIsLimit g i))
 
 end EvalKernel
 

@@ -165,11 +165,11 @@ part (2), with both inputs discharged for a closed immersion; neither is done in
 development, so no tag is carried. -/
 def fullyFaithfulSmallEtaleRestriction (A : Type w) [Category.{v} A] (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom)
-    (hcd : (smallBaseChange B S hS f hf).IsCoverDense (SmallEtale.topology B S hS X.1))
-    (hlf : (smallBaseChange B S hS f hf).IsLocallyFull (SmallEtale.topology B S hS X.1)) :
+    (hcd : (smallBaseChange B S hS f hf).IsCoverDense (SmallEtale.topology B S hS X.obj))
+    (hlf : (smallBaseChange B S hS f hf).IsLocallyFull (SmallEtale.topology B S hS X.obj)) :
     letI := (smallBaseChange_isMorphismOfSites B S hS f hf).toIsContinuous
     ((smallBaseChange B S hS f hf).sheafPushforwardContinuous A
-      (SmallEtale.topology B S hS Y.1) (SmallEtale.topology B S hS X.1)).FullyFaithful :=
+      (SmallEtale.topology B S hS Y.obj) (SmallEtale.topology B S hS X.obj)).FullyFaithful :=
   letI := (smallBaseChange_isMorphismOfSites B S hS f hf).toIsContinuous
   haveI := hcd
   haveI := hlf
@@ -187,8 +187,8 @@ statement with the two hypotheses discharged for a closed immersion; that is don
 `StacksFrontier/AlgebraicGeometry/Spaces/ClosedImmersionChartBaseChangeDense.lean`, so no tag is
 carried here. -/
 def fullyFaithfulSmallEtalePushforward (f : X ⟶ Y) (hf : yoneda.relativelyRepresentable f.hom)
-    (hcd : (smallBaseChange B S hS f hf).IsCoverDense (SmallEtale.topology B S hS X.1))
-    (hlf : (smallBaseChange B S hS f hf).IsLocallyFull (SmallEtale.topology B S hS X.1)) :
+    (hcd : (smallBaseChange B S hS f hf).IsCoverDense (SmallEtale.topology B S hS X.obj))
+    (hlf : (smallBaseChange B S hS f hf).IsLocallyFull (SmallEtale.topology B S hS X.obj)) :
     (smallToposMorphismTypeU B S hS f).pushforward.FullyFaithful :=
   Functor.FullyFaithful.ofIso
     (fullyFaithfulSmallEtaleRestriction B S hS (Type u) f hf hcd hlf)
@@ -214,11 +214,11 @@ inverse is opaque; this identifies it, on the nose, with
 Stacks 03BZ. -/
 theorem openSubspacesOrderIso_symm_val_eq_openSubspaceOfPoints
     (hF : IsAlgebraicSpace B S hS F) (W : TopologicalSpace.Opens (points B S hS F)) :
-    ((openSubspacesOrderIso B S hS F hF).symm W).1 =
+    ((openSubspacesOrderIso B S hS F hF).symm W).val =
       openSubspaceOfPoints B S hS F (W : Set (points B S hS F)) := by
   have h : (openSubspacesOrderIso B S hS F hF).symm W =
       ⟨openSubspaceOfPoints B S hS F (W : Set (points B S hS F)),
-        isOpenSubspace_openSubspaceOfPoints B S hS hF _ W.2⟩ :=
+        isOpenSubspace_openSubspaceOfPoints B S hS hF _ W.is_open'⟩ :=
     (OrderIso.symm_apply_eq _).mpr (TopologicalSpace.Opens.ext
       ((openSubspacesOrderIso_apply B S hS F hF _).trans
         (range_pointsMap_ι_openSubspaceOfPoints B S hS _)).symm)
@@ -233,8 +233,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The open complement `X \ Z` of a closed immersion `i : Z ⟶ X` of algebraic spaces over
 `S`, as a subfunctor of `X`: the subfunctor cut out by the complement of the point set of
 `i`. -/
-def closedImmersionComplementSubfunctor : Subfunctor X.1 :=
-  openSubspaceOfPoints B S hS X.1 (Set.range (pointsMap B S hS Z.1 i.hom))ᶜ
+def closedImmersionComplementSubfunctor : Subfunctor X.obj :=
+  openSubspaceOfPoints B S hS X.obj (Set.range (pointsMap B S hS Z.obj i.hom))ᶜ
 
 include hi in
 /-- The open complement of a closed immersion is an open subspace, by Stacks 04CD and part (1)
@@ -273,16 +273,16 @@ set of the immersion, by part (1) of Stacks 03BZ.
 This is what makes the essential-image clause below a statement about `X \ Z`: the subspace it
 restricts along is the one whose points are exactly the points of `X` outside `Z`. -/
 theorem range_pointsMap_closedImmersionComplementHom :
-    Set.range (pointsMap B S hS (closedImmersionComplement B S hS i hi).1
+    Set.range (pointsMap B S hS (closedImmersionComplement B S hS i hi).obj
         (closedImmersionComplementHom B S hS i hi).hom) =
-      (Set.range (pointsMap B S hS Z.1 i.hom))ᶜ :=
+      (Set.range (pointsMap B S hS Z.obj i.hom))ᶜ :=
   range_pointsMap_ι_openSubspaceOfPoints B S hS _
 
 /-! ### The two site-theoretic inputs -/
 
 variable
-    (h04FW : (smallBaseChange B S hS i hi.1).IsCoverDense (SmallEtale.topology B S hS Z.1))
-    (h04FV : (smallBaseChange B S hS i hi.1).IsLocallyFull (SmallEtale.topology B S hS Z.1))
+    (h04FW : (smallBaseChange B S hS i hi.1).IsCoverDense (SmallEtale.topology B S hS Z.obj))
+    (h04FV : (smallBaseChange B S hS i hi.1).IsLocallyFull (SmallEtale.topology B S hS Z.obj))
 
 /-! ### Sheaves of sets -/
 
@@ -296,8 +296,8 @@ give fullness of the direct image for any coefficient category. -/
 theorem smallEtalePushforward_full :
     letI := (smallBaseChange_isMorphismOfSites B S hS i hi.1).toIsContinuous
     ((smallBaseChange B S hS i hi.1).sheafPushforwardContinuous
-      (Type (max (u + 1) v)) (SmallEtale.topology B S hS X.1)
-      (SmallEtale.topology B S hS Z.1)).Full := by
+      (Type (max (u + 1) v)) (SmallEtale.topology B S hS X.obj)
+      (SmallEtale.topology B S hS Z.obj)).Full := by
   exact (fullyFaithfulSmallEtaleRestriction B S hS _ i hi.1 h04FW h04FV).full
 
 include h04FW h04FV in
@@ -306,8 +306,8 @@ base change of the closed immersion. -/
 theorem smallEtalePushforward_faithful :
     letI := (smallBaseChange_isMorphismOfSites B S hS i hi.1).toIsContinuous
     ((smallBaseChange B S hS i hi.1).sheafPushforwardContinuous
-      (Type (max (u + 1) v)) (SmallEtale.topology B S hS X.1)
-      (SmallEtale.topology B S hS Z.1)).Faithful := by
+      (Type (max (u + 1) v)) (SmallEtale.topology B S hS X.obj)
+      (SmallEtale.topology B S hS Z.obj)).Faithful := by
   exact (fullyFaithfulSmallEtaleRestriction B S hS _ i hi.1 h04FW h04FV).faithful
 
 include h04FW h04FV in
@@ -319,11 +319,11 @@ This is the easy direction of
 `AlgebraicGeometry.Space.smallEtalePushforward_counit_isIso_iff_fullyFaithful`, which is Stacks
 04D6, applied to the full faithfulness just obtained. -/
 theorem smallEtaleAdjunction_counit_isIso
-    (G : Sheaf (SmallEtale.topology B S hS Z.1) (Type (max (u + 1) v))) :
+    (G : Sheaf (SmallEtale.topology B S hS Z.obj) (Type (max (u + 1) v))) :
     letI := (smallBaseChange_isMorphismOfSites B S hS i hi.1).toIsContinuous
     IsIso (((smallBaseChange B S hS i hi.1).sheafAdjunctionContinuous
-      (Type (max (u + 1) v)) (SmallEtale.topology B S hS X.1)
-      (SmallEtale.topology B S hS Z.1)).counit.app G) := by
+      (Type (max (u + 1) v)) (SmallEtale.topology B S hS X.obj)
+      (SmallEtale.topology B S hS Z.obj)).counit.app G) := by
   exact (smallEtalePushforward_counit_isIso_iff_fullyFaithful.{v} B S hS i hi.1).mpr
     ⟨inferInstance, inferInstance⟩ G
 
@@ -344,41 +344,41 @@ theorem smallEtalePushforward_essImage_iff
         (closedImmersionComplementHom B S hS i hi)
         (relativelyRepresentable_closedImmersionComplementHom B S hS i hi)).toIsContinuous
       letI := (smallBaseChange_isMorphismOfSites B S hS i hi.1).toIsContinuous
-      ∀ G : Sheaf (SmallEtale.topology B S hS Z.1) (Type (max (u + 1) v)),
+      ∀ G : Sheaf (SmallEtale.topology B S hS Z.obj) (Type (max (u + 1) v)),
         Nonempty (IsTerminal (((smallBaseChange B S hS
           (closedImmersionComplementHom B S hS i hi)
           (relativelyRepresentable_closedImmersionComplementHom B S hS i hi)).sheafPullback
-            (Type (max (u + 1) v)) (SmallEtale.topology B S hS X.1)
-            (SmallEtale.topology B S hS (closedImmersionComplement B S hS i hi).1)).obj
+            (Type (max (u + 1) v)) (SmallEtale.topology B S hS X.obj)
+            (SmallEtale.topology B S hS (closedImmersionComplement B S hS i hi).obj)).obj
           (((smallBaseChange B S hS i hi.1).sheafPushforwardContinuous
-            (Type (max (u + 1) v)) (SmallEtale.topology B S hS X.1)
-            (SmallEtale.topology B S hS Z.1)).obj G))))
+            (Type (max (u + 1) v)) (SmallEtale.topology B S hS X.obj)
+            (SmallEtale.topology B S hS Z.obj)).obj G))))
     (h04CA : letI := (smallBaseChange_isMorphismOfSites B S hS
         (closedImmersionComplementHom B S hS i hi)
         (relativelyRepresentable_closedImmersionComplementHom B S hS i hi)).toIsContinuous
       letI := (smallBaseChange_isMorphismOfSites B S hS i hi.1).toIsContinuous
-      ∀ F : Sheaf (SmallEtale.topology B S hS X.1) (Type (max (u + 1) v)),
+      ∀ F : Sheaf (SmallEtale.topology B S hS X.obj) (Type (max (u + 1) v)),
         Nonempty (IsTerminal (((smallBaseChange B S hS
           (closedImmersionComplementHom B S hS i hi)
           (relativelyRepresentable_closedImmersionComplementHom B S hS i hi)).sheafPullback
-            (Type (max (u + 1) v)) (SmallEtale.topology B S hS X.1)
-            (SmallEtale.topology B S hS (closedImmersionComplement B S hS i hi).1)).obj F)) →
+            (Type (max (u + 1) v)) (SmallEtale.topology B S hS X.obj)
+            (SmallEtale.topology B S hS (closedImmersionComplement B S hS i hi).obj)).obj F)) →
           IsIso (((smallBaseChange B S hS i hi.1).sheafAdjunctionContinuous
-            (Type (max (u + 1) v)) (SmallEtale.topology B S hS X.1)
-            (SmallEtale.topology B S hS Z.1)).unit.app F))
-    (F : Sheaf (SmallEtale.topology B S hS X.1) (Type (max (u + 1) v))) :
+            (Type (max (u + 1) v)) (SmallEtale.topology B S hS X.obj)
+            (SmallEtale.topology B S hS Z.obj)).unit.app F))
+    (F : Sheaf (SmallEtale.topology B S hS X.obj) (Type (max (u + 1) v))) :
     letI := (smallBaseChange_isMorphismOfSites B S hS i hi.1).toIsContinuous
     ((smallBaseChange B S hS i hi.1).sheafPushforwardContinuous
-      (Type (max (u + 1) v)) (SmallEtale.topology B S hS X.1)
-      (SmallEtale.topology B S hS Z.1)).essImage F ↔
+      (Type (max (u + 1) v)) (SmallEtale.topology B S hS X.obj)
+      (SmallEtale.topology B S hS Z.obj)).essImage F ↔
       letI := (smallBaseChange_isMorphismOfSites B S hS
         (closedImmersionComplementHom B S hS i hi)
         (relativelyRepresentable_closedImmersionComplementHom B S hS i hi)).toIsContinuous
       Nonempty (IsTerminal (((smallBaseChange B S hS
         (closedImmersionComplementHom B S hS i hi)
         (relativelyRepresentable_closedImmersionComplementHom B S hS i hi)).sheafPullback
-          (Type (max (u + 1) v)) (SmallEtale.topology B S hS X.1)
-          (SmallEtale.topology B S hS (closedImmersionComplement B S hS i hi).1)).obj F)) := by
+          (Type (max (u + 1) v)) (SmallEtale.topology B S hS X.obj)
+          (SmallEtale.topology B S hS (closedImmersionComplement B S hS i hi).obj)).obj F)) := by
   let _ := (smallBaseChange_isMorphismOfSites B S hS i hi.1).toIsContinuous
   let _ := (smallBaseChange_isMorphismOfSites B S hS
     (closedImmersionComplementHom B S hS i hi)
@@ -407,12 +407,12 @@ its five mathematical clauses are still conditional on `h04FW` and `h04FV`. -/
 theorem smallEtalePushforward_isRightAdjoint_abelian :
     letI := (smallBaseChange_isMorphismOfSites B S hS i hi.1).toIsContinuous
     Nonempty (((smallBaseChange B S hS i hi.1).sheafPushforwardContinuous
-      AddCommGrpCat.{max (u + 1) v} (SmallEtale.topology B S hS X.1)
-      (SmallEtale.topology B S hS Z.1)).IsRightAdjoint) := by
+      AddCommGrpCat.{max (u + 1) v} (SmallEtale.topology B S hS X.obj)
+      (SmallEtale.topology B S hS Z.obj)).IsRightAdjoint) := by
   let _ := (smallBaseChange_isMorphismOfSites B S hS i hi.1).toIsContinuous
-  have : HasSheafify (SmallEtale.topology B S hS Z.1) AddCommGrpCat.{max (u + 1) v} :=
+  have : HasSheafify (SmallEtale.topology B S hS Z.obj) AddCommGrpCat.{max (u + 1) v} :=
     GrothendieckTopology.hasSheafify_addCommGrpCat.{max (u + 1) v, u, u + 1}
-      (SmallEtale.topology B S hS Z.1)
+      (SmallEtale.topology B S hS Z.obj)
   exact ⟨inferInstance⟩
 
 include h04FW h04FV in
@@ -421,8 +421,8 @@ change of the closed immersion. -/
 theorem smallEtalePushforward_full_abelian :
     letI := (smallBaseChange_isMorphismOfSites B S hS i hi.1).toIsContinuous
     ((smallBaseChange B S hS i hi.1).sheafPushforwardContinuous
-      AddCommGrpCat.{max (u + 1) v} (SmallEtale.topology B S hS X.1)
-      (SmallEtale.topology B S hS Z.1)).Full := by
+      AddCommGrpCat.{max (u + 1) v} (SmallEtale.topology B S hS X.obj)
+      (SmallEtale.topology B S hS Z.obj)).Full := by
   exact (fullyFaithfulSmallEtaleRestriction B S hS _ i hi.1 h04FW h04FV).full
 
 include h04FW h04FV in
@@ -431,8 +431,8 @@ base change of the closed immersion. -/
 theorem smallEtalePushforward_faithful_abelian :
     letI := (smallBaseChange_isMorphismOfSites B S hS i hi.1).toIsContinuous
     ((smallBaseChange B S hS i hi.1).sheafPushforwardContinuous
-      AddCommGrpCat.{max (u + 1) v} (SmallEtale.topology B S hS X.1)
-      (SmallEtale.topology B S hS Z.1)).Faithful := by
+      AddCommGrpCat.{max (u + 1) v} (SmallEtale.topology B S hS X.obj)
+      (SmallEtale.topology B S hS Z.obj)).Faithful := by
   exact (fullyFaithfulSmallEtaleRestriction B S hS _ i hi.1 h04FW h04FV).faithful
 
 include h04FW h04FV in
@@ -443,12 +443,12 @@ The adjunction is the one whose existence is
 `AlgebraicGeometry.Space.smallEtalePushforward_isRightAdjoint_abelian`, as in the source, where
 part (2) presupposes it. -/
 theorem smallEtaleAdjunction_counit_isIso_abelian
-    (G : Sheaf (SmallEtale.topology B S hS Z.1) AddCommGrpCat.{max (u + 1) v}) :
+    (G : Sheaf (SmallEtale.topology B S hS Z.obj) AddCommGrpCat.{max (u + 1) v}) :
     letI := (smallBaseChange_isMorphismOfSites B S hS i hi.1).toIsContinuous
     letI := Classical.choice (smallEtalePushforward_isRightAdjoint_abelian.{v, u} B S hS i hi)
     IsIso (((smallBaseChange B S hS i hi.1).sheafAdjunctionContinuous
-      AddCommGrpCat.{max (u + 1) v} (SmallEtale.topology B S hS X.1)
-      (SmallEtale.topology B S hS Z.1)).counit.app G) := by
+      AddCommGrpCat.{max (u + 1) v} (SmallEtale.topology B S hS X.obj)
+      (SmallEtale.topology B S hS Z.obj)).counit.app G) := by
   exact (smallEtalePushforwardAb_counit_isIso_iff_fullyFaithful.{v} B S hS i hi.1).mpr
     ⟨inferInstance, inferInstance⟩ G
 
@@ -464,30 +464,30 @@ an isomorphism of abelian sheaves uses parts (5) of Stacks 04KB; `h04CA` is the 
 source proves by reduction to the case of schemes. -/
 theorem smallEtalePushforward_essImage_iff_abelian
     (h04FX : letI := (smallBaseChange_isMorphismOfSites B S hS i hi.1).toIsContinuous
-      ∀ G : Sheaf (SmallEtale.topology B S hS Z.1) AddCommGrpCat.{max (u + 1) v},
-        supportOfSheaf B S hS X.1 (((smallBaseChange B S hS i hi.1).sheafPushforwardContinuous
-            AddCommGrpCat.{max (u + 1) v} (SmallEtale.topology B S hS X.1)
-            (SmallEtale.topology B S hS Z.1)).obj G) ⊆
-          Set.range (pointsMap B S hS Z.1 i.hom))
+      ∀ G : Sheaf (SmallEtale.topology B S hS Z.obj) AddCommGrpCat.{max (u + 1) v},
+        supportOfSheaf B S hS X.obj (((smallBaseChange B S hS i hi.1).sheafPushforwardContinuous
+            AddCommGrpCat.{max (u + 1) v} (SmallEtale.topology B S hS X.obj)
+            (SmallEtale.topology B S hS Z.obj)).obj G) ⊆
+          Set.range (pointsMap B S hS Z.obj i.hom))
     (h04CA : letI := (smallBaseChange_isMorphismOfSites B S hS i hi.1).toIsContinuous
       letI := Classical.choice (smallEtalePushforward_isRightAdjoint_abelian.{v, u} B S hS i hi)
-      ∀ F : Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{max (u + 1) v},
-        supportOfSheaf B S hS X.1 F ⊆ Set.range (pointsMap B S hS Z.1 i.hom) →
+      ∀ F : Sheaf (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{max (u + 1) v},
+        supportOfSheaf B S hS X.obj F ⊆ Set.range (pointsMap B S hS Z.obj i.hom) →
           IsIso (((smallBaseChange B S hS i hi.1).sheafAdjunctionContinuous
-            AddCommGrpCat.{max (u + 1) v} (SmallEtale.topology B S hS X.1)
-            (SmallEtale.topology B S hS Z.1)).unit.app F))
-    (F : Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{max (u + 1) v}) :
+            AddCommGrpCat.{max (u + 1) v} (SmallEtale.topology B S hS X.obj)
+            (SmallEtale.topology B S hS Z.obj)).unit.app F))
+    (F : Sheaf (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{max (u + 1) v}) :
     letI := (smallBaseChange_isMorphismOfSites B S hS i hi.1).toIsContinuous
     ((smallBaseChange B S hS i hi.1).sheafPushforwardContinuous
-      AddCommGrpCat.{max (u + 1) v} (SmallEtale.topology B S hS X.1)
-      (SmallEtale.topology B S hS Z.1)).essImage F ↔
-      supportOfSheaf B S hS X.1 F ⊆ Set.range (pointsMap B S hS Z.1 i.hom) := by
+      AddCommGrpCat.{max (u + 1) v} (SmallEtale.topology B S hS X.obj)
+      (SmallEtale.topology B S hS Z.obj)).essImage F ↔
+      supportOfSheaf B S hS X.obj F ⊆ Set.range (pointsMap B S hS Z.obj i.hom) := by
   let _ := (smallBaseChange_isMorphismOfSites B S hS i hi.1).toIsContinuous
   let _ := Classical.choice (smallEtalePushforward_isRightAdjoint_abelian.{v, u} B S hS i hi)
   refine ⟨?_, fun h => ?_⟩
   · rintro ⟨G, ⟨e⟩⟩
     exact fun x hx => h04FX G
-      (supportOfSheaf_subset_of_isLocallySurjective B S hS X.1 X.property e.hom hx)
+      (supportOfSheaf_subset_of_isLocallySurjective B S hS X.obj X.property e.hom hx)
   · exact (Adjunction.isIso_unit_app_iff_mem_essImage _).mp (h04CA F h)
 
 end AlgebraicGeometry.Space

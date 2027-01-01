@@ -256,7 +256,7 @@ noncomputable def frobeniusPullback : X.Vect ⥤ X.Vect :=
   ObjectProperty.lift _
     (ObjectProperty.ι _ ⋙ Scheme.Modules.pullback (absoluteFrobenius X p hX))
     (fun M ↦ SheafOfModules.IsFiniteLocallyFree.pullback_scheme
-      (absoluteFrobenius X p hX) M.1 M.2)
+      (absoluteFrobenius X p hX) M.obj M.property)
 
 /-- The sequential diagram `Vect(X) →F* Vect(X) →F* ⋯` whose colimit is `colim_F Vect(X)`,
 formed in the category of small categories. -/
@@ -337,7 +337,7 @@ is assembled from these. -/
 noncomputable def frobeniusStageFunctor (n : ℕ) :
     X.Vect ⥤ frobeniusColimitVectorBundles X p hX :=
   ObjectProperty.lift _ (ObjectProperty.ι _ ⋙ frobeniusStageExtendScalars X p hX n)
-    (fun M ↦ isFiniteLocallyFree_frobeniusStageExtendScalars X p hX n M.1 M.2)
+    (fun M ↦ isFiniteLocallyFree_frobeniusStageExtendScalars X p hX n M.obj M.property)
 
 /-- The Frobenius endomorphism of the structure sheaf, read as the structure map of a
 morphism of ringed spaces whose underlying continuous map is the identity of `X`. -/
@@ -421,7 +421,7 @@ noncomputable def frobeniusStageFunctorIso (n : ℕ) :
     frobeniusPullback X p hX ⋙ frobeniusStageFunctor X p hX (n + 1) ≅
       frobeniusStageFunctor X p hX n :=
   NatIso.ofComponents
-    (fun E ↦ ObjectProperty.isoMk _ ((frobeniusPullbackStageIso X p hX n).app E.1))
+    (fun E ↦ ObjectProperty.isoMk _ ((frobeniusPullbackStageIso X p hX n).app E.obj))
     (fun f ↦ (ObjectProperty.ι _).map_injective
       ((frobeniusPullbackStageIso X p hX n).hom.naturality f.hom))
 

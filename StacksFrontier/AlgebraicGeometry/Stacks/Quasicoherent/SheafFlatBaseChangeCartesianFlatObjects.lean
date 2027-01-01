@@ -47,21 +47,21 @@ variable (B : BigFppfSite.{u}) (E : BigEtaleSite.{u}) (h : E.cutoff = B.cutoff)
 /-- The arrow `ι_T : x_T ⟶ x` from the image of an object `T` of the small étale site of the
 scheme below `x` under the index functor of Stacks 06W1 to `x`. -/
 noncomputable abbrev etaleIndexArrow (x : 𝒳)
-    (T : SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x)) :
+    (T : SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x)) :
     (etaleIndex B E h S hS p hp x).obj T ⟶ x :=
   letI := isEquivalence_overPost B S hS p hp x
   ((Over.post (X := x) (p ⋙ Over.forget (B.obj hS))).inv.obj
-    ((smallEtaleInclusion B E h (p.obj x).left.1 (contains_base B E h S hS p x)).obj T)).hom
+    ((smallEtaleInclusion B E h (p.obj x).left.obj (contains_base B E h S hS p x)).obj T)).hom
 
 /-- The scheme morphism below `ι_T` is the structure morphism of `T`, up to the identification of
 Stacks 06W0 of the scheme below `x_T` with the scheme of `T`. -/
 theorem inclusion_map_etaleIndexArrow (x : 𝒳)
-    (T : SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x)) :
+    (T : SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x)) :
     B.inclusion.map (p.map (etaleIndexArrow B E h S hS p hp x T)).left =
       (etaleIndexIso B E h S hS p hp x T).hom ≫ E.inclusion.map T.obj.hom := by
   let := isEquivalence_overPost B S hS p hp x
   have := Over.w ((Over.post (X := x) (p ⋙ Over.forget (B.obj hS))).asEquivalence.counitIso.hom.app
-    ((smallEtaleInclusion B E h (p.obj x).left.1 (contains_base B E h S hS p x)).obj T))
+    ((smallEtaleInclusion B E h (p.obj x).left.obj (contains_base B E h S hS p x)).obj T))
   have h2 := congrArg (fun k => B.inclusion.map k) this
   simp only [Functor.map_comp] at h2
   exact h2.symm
@@ -69,16 +69,16 @@ theorem inclusion_map_etaleIndexArrow (x : 𝒳)
 /-- The arrow `ι_T` is compatible with the index functor. -/
 @[reassoc]
 theorem etaleIndex_map_etaleIndexArrow (x : 𝒳)
-    {T T' : SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x)} (g : T ⟶ T') :
+    {T T' : SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x)} (g : T ⟶ T') :
     (etaleIndex B E h S hS p hp x).map g ≫ etaleIndexArrow B E h S hS p hp x T' =
       etaleIndexArrow B E h S hS p hp x T := by
   let := isEquivalence_overPost B S hS p hp x
   exact Over.w ((Over.post (X := x) (p ⋙ Over.forget (B.obj hS))).inv.map
-    ((smallEtaleInclusion B E h (p.obj x).left.1 (contains_base B E h S hS p x)).map g))
+    ((smallEtaleInclusion B E h (p.obj x).left.obj (contains_base B E h S hS p x)).map g))
 
 /-- The arrow `ι_T` lies over an étale morphism of schemes. -/
 theorem etale_etaleIndexArrow (x : 𝒳)
-    (T : SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x)) :
+    (T : SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x)) :
     Etale (B.inclusion.map (p.map (etaleIndexArrow B E h S hS p hp x T)).left) := by
   rw [inclusion_map_etaleIndexArrow]
   infer_instance
@@ -119,9 +119,9 @@ private theorem bijective_restrictionBaseChange_etaleIndexArrow_comp_of_factoriz
     (h₁ : χ ≫ π₁ = κ) (h₂ : χ ≫ π₂ = κ ≫ φ)
     (hz : IsAffine ((p ⋙ BigFppfOver.toScheme B S hS).obj z))
     (hy : IsAffine ((p ⋙ BigFppfOver.toScheme B S hS).obj y))
-    (U : SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x))
+    (U : SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x))
     (hU : IsAffine ((SmallEtale.toScheme E _ _).obj U))
-    (V : SmallEtale E (p.obj z').left.1 (contains_base B E h S hS p z'))
+    (V : SmallEtale E (p.obj z').left.obj (contains_base B E h S hS p z'))
     (hV : IsAffine ((SmallEtale.toScheme E _ _).obj V))
     (kV : V ⟶ (smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p χ)).obj U) :
     Function.Bijective (restrictionBaseChange.{v, w, u, max (u + 1) v w m}
@@ -192,14 +192,14 @@ theorem exists_isAffine_bijective_restrictionBaseChange_of_factorization
     (hz : IsAffine ((p ⋙ BigFppfOver.toScheme B S hS).obj z))
     (hy : IsAffine ((p ⋙ BigFppfOver.toScheme B S hS).obj y))
     (s : B.inclusion.obj (p.obj z').left) :
-    ∃ V : SmallEtale E (p.obj z').left.1 (contains_base B E h S hS p z'),
+    ∃ V : SmallEtale E (p.obj z').left.obj (contains_base B E h S hS p z'),
       IsAffine ((SmallEtale.toScheme E _ _).obj V) ∧
         s ∈ Set.range (E.inclusion.map V.obj.hom) ∧
         Function.Bijective (restrictionBaseChange.{v, w, u, max (u + 1) v w m}
           (R := (structureSheaf B S hS p hp (etaleTopology B) (etaleTopology_le_topology B)).obj)
           F (etaleIndexArrow B E h S hS p hp z' V ≫ κ ≫ φ).op) := by
-  let topX := SmallEtale.final E (p.obj x).left.1 (contains_base B E h S hS p x)
-  let topZ := SmallEtale.final E (p.obj z').left.1 (contains_base B E h S hS p z')
+  let topX := SmallEtale.final E (p.obj x).left.obj (contains_base B E h S hS p x)
+  let topZ := SmallEtale.final E (p.obj z').left.obj (contains_base B E h S hS p z')
   let b := smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p χ)
   have hbT : IsTerminal (b.obj topX) := (SmallEtale.finalIsTerminal E _ _).isTerminalObj b
   let eT := hbT.uniqueUpToIso (SmallEtale.finalIsTerminal E _ (contains_base B E h S hS p z'))
@@ -239,7 +239,7 @@ omit hF in
 /-- The point bookkeeping of a chart: a point in the image of the structure morphism of `T` is in
 the image of the scheme morphism below `ι_T ≫ f`, for any arrow `f`. -/
 theorem mem_range_etaleIndexArrow_comp {x x' : 𝒳}
-    (T : SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x)) (f : x ⟶ x')
+    (T : SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x)) (f : x ⟶ x')
     (s : B.inclusion.obj (p.obj x).left) (hs : s ∈ Set.range (E.inclusion.map T.obj.hom)) :
     B.inclusion.map (p.map f).left s ∈
       Set.range (B.inclusion.map (p.map (etaleIndexArrow B E h S hS p hp x T ≫ f)).left) := by

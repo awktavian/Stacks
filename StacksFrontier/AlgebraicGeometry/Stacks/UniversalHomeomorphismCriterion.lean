@@ -58,17 +58,18 @@ map `|𝒵 ×_𝒴 𝒳| → |𝒵|` of topological spaces is a homeomorphism. -
 theorem representable_universalHomeomorphism_iff
     {𝒳 𝒴 : AlgebraicStacks.{u, w} B S hS} (f : 𝒳 ⟶ 𝒴)
     (hf : IsRepresentableByAlgebraicSpaces B S hS f.hom.hom) :
-    (∀ (U : BigFppfOver B S hS) (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.val.obj)
+    (∀ (U : BigFppfOver B S hS) (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.val.obj)
         (_hy : y ⋙ 𝒴.val.val.p = Over.map U.hom)
-        (T : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-        (hT : IsAlgebraicSpace B U.left.1 U.left.2 T),
+        (T : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+        (hT : IsAlgebraicSpace B U.left.obj U.left.property T),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.val.p 𝒴.val.val.p y
             (CatFiberedInGroupoids.homFunctor f.hom))
           (presheafOfCategories (T ⋙ typeToCat)).p) →
         Space.UniversalHomeomorphism B S hS
           (algebraicSpaceMap B S hS U
-            ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨T, hT⟩)).hom) ↔
+            ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
+                ⟨T, hT⟩)).hom) ↔
       AlgebraicStacks.UniversalHomeomorphism B S hS f := by
   have := respectsIso_pointMapProperty B S hS homeomorphProperty.{u}
     isConjInvariant_homeomorphProperty

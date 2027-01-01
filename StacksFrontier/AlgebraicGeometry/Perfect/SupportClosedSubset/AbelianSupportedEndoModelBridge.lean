@@ -381,8 +381,9 @@ theorem supportCohomologyForgetAbMap_eq {F G : X.Modules}
       (endoForgetIsoApp hT n F).hom ≫
         (abelianLocalCohomologyPushforward X.toRingedSpace T hT n).map (abHom ψ) ≫
         (endoForgetIsoApp hT n G).inv := by
-  rw [endoForgetIsoApp, endoForgetIsoApp, Iso.trans_hom, Iso.trans_inv, Category.assoc,
-    reassoc_of% (model_conj hT n (abHom ψ)), forgetPush_conj hT n ψ]
+  rw [endoForgetIsoApp, endoForgetIsoApp, Iso.trans_hom, Iso.trans_inv, Category.assoc]
+  slice_rhs 2 4 => rw [model_conj hT n (abHom ψ)]
+  rw [forgetPush_conj hT n ψ]
 
 /-- **[Stacks, Tag 0G74] part (2) at a module, built from the classical model**: the value at a
 module of `Stacks.Perfect.GysinAbelianSquare.pushforwardLocalCohomologyForgetIso`, with both ends

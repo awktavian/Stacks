@@ -115,7 +115,7 @@ theorem exists_finite_extension_forall_isSolution_stalk_of_dense_open_smooth [Qu
   let x' : Fin (Fintype.card ↥S) → X := fun i => (e.symm i : X)
   obtain ⟨K₁, hfield, halg, hmodfin, hsol⟩ :=
     exists_finite_extension_forall_isSolution_stalk K f x'
-      (fun i => (e.symm i).2.2) (fun i => (e.symm i).2.1.2)
+      (fun i => (e.symm i).property.2) (fun i => (e.symm i).property.1.2)
   refine ⟨K₁, hfield, halg, hmodfin, fun x hx hs hg => ?_⟩
   have hxS : x ∈ S := ⟨⟨hx, hg⟩, hs⟩
   have hxe : x' (e ⟨x, hxS⟩) = x := congrArg Subtype.val (e.symm_apply_apply ⟨x, hxS⟩)

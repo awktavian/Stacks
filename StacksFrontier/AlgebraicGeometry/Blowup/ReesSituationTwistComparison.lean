@@ -59,7 +59,7 @@ rings.** The comparison of two gluing data is stated at the restriction map of t
 lemmas about graded rings of sections at `Stacks.RelativeProj.Situation.gradedSectionRestriction`;
 this identity passes between the two. -/
 public theorem chartData_restrict (t : Situation.{u}) {W W' : t.base.affineOpens} (h : W ≤ W') :
-    (chartData t).restrict h = gradedSectionRestriction t W.1 W'.1 h :=
+    (chartData t).restrict h = gradedSectionRestriction t W.val W'.val h :=
   rfl
 
 end Stacks.RelativeProj.Situation
@@ -84,9 +84,9 @@ written at `Stacks.RelativeProj.Situation.gradedSectionRestriction` on both side
 `Stacks.RelativeProj.Data.Iso.restrict_comp_inv` read through
 `Stacks.RelativeProj.Situation.chartData_restrict`. -/
 public theorem gradedSectionRestriction_comp_inv {W W' : s.base.affineOpens} (h : W' ≤ W) :
-    (gradedSectionRestriction s W'.1 W.1 h).comp (m.dataIso.inv W)
+    (gradedSectionRestriction s W'.val W.val h).comp (m.dataIso.inv W)
       = (m.dataIso.inv W').comp
-          (gradedSectionRestriction (AlgebraicGeometry.reesSituation J) W'.1 W.1 h) := by
+          (gradedSectionRestriction (AlgebraicGeometry.reesSituation J) W'.val W.val h) := by
   rw [← chartData_restrict s h, ← chartData_restrict (AlgebraicGeometry.reesSituation J) h]
   exact m.dataIso.restrict_comp_inv h
 

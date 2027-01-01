@@ -39,32 +39,32 @@ include hσ in
 /-- The underlying morphism of the section `σ`, composed with that of `π`, is the identity of
 `X`. -/
 theorem section_hom_comp_projectiveBundleπ_hom :
-    σ.hom ≫ (projectiveBundleπ X E hE hb).hom = 𝟙 X.1 :=
+    σ.hom ≫ (projectiveBundleπ X E hE hb).hom = 𝟙 X.obj :=
   congrArg InducedCategory.Hom.hom hσ
 
 include hσ in
 /-- For a scheme point `x` of `X`, the point `x ≫ σ` of `𝐏(ℰ)` lies over `x`. -/
-theorem point_comp_section_comp (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.1) :
+theorem point_comp_section_comp (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.obj) :
     (x ≫ σ.hom) ≫ (projectiveBundleπ X E hE hb).hom = yoneda.map (𝟙 T) ≫ x := by
   rw [Category.assoc, section_hom_comp_projectiveBundleπ_hom X E hE hb σ hσ, Category.comp_id,
     CategoryTheory.Functor.map_id, Category.id_comp]
 
 /-- **The section of the fibre `𝐏(ℰ)_T` attached to a section `σ` and a scheme point `x`**: the
 lift of the point `x ≫ σ` of Stacks 084B. -/
-def sectionFibreLift (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.1) :
+def sectionFibreLift (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.obj) :
     T ⟶ (projectiveBundleSituation X E hE hb).relativeProjPoints.fibre T x :=
   ((projectiveBundleSituation X E hE hb).relativeProjPoints.pointEquivOver T x (𝟙 T)
-    ⟨x ≫ σ.hom, point_comp_section_comp X E hE hb σ hσ T x⟩).1
+    ⟨x ≫ σ.hom, point_comp_section_comp X E hE hb σ hσ T x⟩).val
 
 /-- The lift `k_x` is a section of the projection `𝐏(ℰ)_T ⟶ T` of the fibre. -/
-theorem sectionFibreLift_comp_fibreHom (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.1) :
+theorem sectionFibreLift_comp_fibreHom (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.obj) :
     sectionFibreLift X E hE hb σ hσ T x ≫
         (projectiveBundleSituation X E hE hb).relativeProjPoints.fibreHom T x = 𝟙 T :=
   ((projectiveBundleSituation X E hE hb).relativeProjPoints.pointEquivOver T x (𝟙 T)
-    ⟨x ≫ σ.hom, point_comp_section_comp X E hE hb σ hσ T x⟩).2
+    ⟨x ≫ σ.hom, point_comp_section_comp X E hE hb σ hσ T x⟩).property
 
 /-- The lift `k_x`, composed with the projection `𝐏(ℰ)_T ⟶ 𝐏(ℰ)`, is the point `x ≫ σ`. -/
-theorem yoneda_map_sectionFibreLift_comp (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.1) :
+theorem yoneda_map_sectionFibreLift_comp (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.obj) :
     yoneda.map (sectionFibreLift X E hE hb σ hσ T x) ≫
         (projectiveBundleSituation X E hE hb).relativeProjPoints.fibreToSpace T x = x ≫ σ.hom :=
   congrArg Subtype.val
@@ -72,7 +72,7 @@ theorem yoneda_map_sectionFibreLift_comp (T : BigFppfOver B S hS) (x : yoneda.ob
       ⟨x ≫ σ.hom, point_comp_section_comp X E hE hb σ hσ T x⟩)
 
 /-- The square `k_x`, `x`, `σ`, `𝐏(ℰ)_T ⟶ 𝐏(ℰ)` is cartesian. -/
-theorem isPullback_sectionFibreLift (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.1) :
+theorem isPullback_sectionFibreLift (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.obj) :
     IsPullback (pointHom x) (yonedaSpaceMap (sectionFibreLift X E hE hb σ hσ T x)) σ
       (pointHom ((projectiveBundleSituation X E hE hb).relativeProjPoints.fibreToSpace T x)) := by
   have H := ((projectiveBundleSituation X E hE hb).relativeProjPoints.isPullback T x).flip
@@ -91,7 +91,7 @@ theorem isPullback_sectionFibreLift (T : BigFppfOver B S hS) (x : yoneda.obj T �
   exact IsPullback.of_map_of_faithful (ObjectProperty.ι _) sq
 
 /-- The projection `𝐏(ℰ)_T ⟶ 𝐏(ℰ)` of the fibre over an étale scheme point is étale. -/
-theorem isEtale_fibreToSpace (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.1)
+theorem isEtale_fibreToSpace (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.obj)
     (hx : IsEtale B S hS x) :
     IsEtale B S hS ((projectiveBundleSituation X E hE hb).relativeProjPoints.fibreToSpace T x) :=
   have sq : IsPullback (pointHom
@@ -107,7 +107,8 @@ theorem isEtale_fibreToSpace (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.1)
 the morphism `σ` itself, so that its uses in maps of conormal algebras along squares through `σ`
 need no identification of `σ` with the morphism built from `σ.hom`. -/
 def sectionConormalTargetPieceIso :
-    conormalModuleOfImmersion B S hS (relativeProjSymmetricAlgebra X E hE hb).2 X.2 σ.hom
+    conormalModuleOfImmersion B S hS (relativeProjSymmetricAlgebra X E hE
+        hb).property X.property σ.hom
         (isImmersion_of_isClosedImmersion B S hS
           (isClosedImmersion_of_section_projectiveBundleπ X E hE hb σ hσ)) ≅
       (conormalAlgebra B S hS σ).piece 1 :=
@@ -116,10 +117,11 @@ def sectionConormalTargetPieceIso :
 /-- **The conormal module of a section, restricted to an étale scheme point `x`, is the conormal
 module of the section `k_x` of the fibre** (Stacks 09RR along the étale projection of the fibre).
 -/
-def sectionConormalChartIso (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.1)
+def sectionConormalChartIso (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.obj)
     (hx : IsEtale B S hS x) :
     (modulePullback B S hS (pointHom x)).obj
-        (conormalModuleOfImmersion B S hS (relativeProjSymmetricAlgebra X E hE hb).2 X.2 σ.hom
+        (conormalModuleOfImmersion B S hS (relativeProjSymmetricAlgebra X E hE hb).property
+            X.property σ.hom
           (isImmersion_of_isClosedImmersion B S hS
             (isClosedImmersion_of_section_projectiveBundleπ X E hE hb σ hσ))) ≅
       (conormalAlgebra B S hS (yonedaSpaceMap (sectionFibreLift X E hE hb σ hσ T x))).piece 1 :=

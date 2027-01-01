@@ -271,7 +271,7 @@ private theorem flatOverAt_iff_flat_localizedSections
     (F : (Spec B).Modules) [F.IsQuasicoherent] (q : Spec B) :
     AlgebraicGeometry.IsFlatOverAt (Spec.map φ ≫ hV.fromSpec).toLRSHom.toShHom F q ↔
       let M := AlgebraicGeometry.moduleSpecΓFunctor.obj F
-      letI : q.asIdeal.IsPrime := q.2
+      letI : q.asIdeal.IsPrime := q.isPrime
       letI : Algebra Γ(S, V) B := φ.hom.toAlgebra
       letI : Module Γ(S, V) (↑M) := Module.compHom _ φ.hom
       letI : IsScalarTower Γ(S, V) B (↑M) :=
@@ -286,7 +286,7 @@ private theorem flatOverAt_iff_flat_localizedSections
   let M := AlgebraicGeometry.moduleSpecΓFunctor.obj F
   let G := AlgebraicGeometry.tilde M
   let e : F ≅ G := (asIso F.fromTildeΓ).symm
-  let : q.asIdeal.IsPrime := q.2
+  let : q.asIdeal.IsPrime := q.isPrime
   let : Algebra Γ(S, V) B := φ.hom.toAlgebra
   let : Module Γ(S, V) (↑M) := Module.compHom _ φ.hom
   let : IsScalarTower Γ(S, V) B (↑M) :=
@@ -454,18 +454,18 @@ private theorem finitePresentation_localizedModule_of_sections
 private theorem finitePresentation_localizedSectionsAtPrime
     {B : CommRingCat.{u}} (F : (Spec B).Modules) [F.IsQuasicoherent]
     (q : Spec B)
-    (hfp : letI : q.asIdeal.IsPrime := q.2
+    (hfp : letI : q.asIdeal.IsPrime := q.isPrime
       letI : Module ((Spec B).presheaf.stalk q) (F.presheaf.stalk q) :=
         AlgebraicGeometry.Scheme.Modules.moduleStalkPresheaf F q
       Module.FinitePresentation ((Spec B).presheaf.stalk q)
       (F.presheaf.stalk q)) :
-    letI : q.asIdeal.IsPrime := q.2
+    letI : q.asIdeal.IsPrime := q.isPrime
     Module.FinitePresentation (Localization.AtPrime q.asIdeal)
       (LocalizedModule.AtPrime q.asIdeal
         (AlgebraicGeometry.moduleSpecΓFunctor.obj F)) := by
   let M := AlgebraicGeometry.moduleSpecΓFunctor.obj F
   let G := AlgebraicGeometry.tilde M
-  let : q.asIdeal.IsPrime := q.2
+  let : q.asIdeal.IsPrime := q.isPrime
   have hIso : IsIso F.fromTildeΓ :=
     @Scheme.Modules.isIso_fromTildeΓ_of_isQuasicoherent B F inferInstance
   let e : G ≅ F := @asIso _ _ _ _ F.fromTildeΓ hIso
@@ -530,23 +530,23 @@ private theorem finitePresentation_localized_of_restrict
     Module.FinitePresentation (Localization.Away b)
       (LocalizedModule.Away b (moduleSpecΓFunctor.obj F)) := by
   let D : (Spec B).affineOpens := ⟨PrimeSpectrum.basicOpen b, IsAffineOpen.Spec_basicOpen b⟩
-  let : IsOpenImmersion D.2.fromSpec := D.2.isOpenImmersion_fromSpec
-  let G := F.restrict D.2.fromSpec
+  let : IsOpenImmersion D.property.fromSpec := D.property.isOpenImmersion_fromSpec
+  let G := F.restrict D.property.fromSpec
   have : G.IsFinitePresentation := hfp
-  have : Module.FinitePresentation Γ(Spec B, D.1) Γ(G, ⊤) :=
+  have : Module.FinitePresentation Γ(Spec B, D.val) Γ(G, ⊤) :=
     globalSections_finitePresentation_of_affine_module G
-  have : Module.FinitePresentation Γ(Spec B, D.1) Γ(F, D.1) :=
-    Module.FinitePresentation.of_equiv (affineSectionsLinearEquiv F D.2)
-  let : Algebra B Γ(Spec B, D.1) := by
-    change Algebra B ((Spec.structureSheaf B).obj.obj (.op D.1))
+  have : Module.FinitePresentation Γ(Spec B, D.val) Γ(F, D.val) :=
+    Module.FinitePresentation.of_equiv (affineSectionsLinearEquiv F D.property)
+  let : Algebra B Γ(Spec B, D.val) := by
+    change Algebra B ((Spec.structureSheaf B).obj.obj (.op D.val))
     exact StructureSheaf.openAlgebra B _
-  let : IsLocalization.Away b Γ(Spec B, D.1) := by
+  let : IsLocalization.Away b Γ(Spec B, D.val) := by
     change IsLocalization.Away b ((Spec.structureSheaf B).obj.obj (.op (PrimeSpectrum.basicOpen b)))
     exact StructureSheaf.IsLocalization.to_basicOpen B b
   exact finitePresentation_localizedModule_of_sections
-    (A := Γ(Spec B, D.1)) (M := Γ(F, ⊤)) (N := Γ(F, D.1))
-    (IsScalarTower.of_compHom B Γ(Spec B, D.1) Γ(F, D.1)) (Submonoid.powers b)
-    ((modulesSpecToSheaf.obj F).obj.map D.1.leTop.op).hom
+    (A := Γ(Spec B, D.val)) (M := Γ(F, ⊤)) (N := Γ(F, D.val))
+    (IsScalarTower.of_compHom B Γ(Spec B, D.val) Γ(F, D.val)) (Submonoid.powers b)
+    ((modulesSpecToSheaf.obj F).obj.map D.val.leTop.op).hom
     ((isIso_fromTildeΓ_iff_isLocalizing F).mp inferInstance b)
 
 private theorem finiteType_restrict
@@ -570,7 +570,7 @@ private theorem dense_localizations_injective
   intro x hx
   have hxD : x ∈ D := by
     obtain ⟨z, hz, rfl⟩ := hx
-    exact z.2
+    exact z.property
   rw [ha] at hxD
   obtain ⟨i, hi⟩ := TopologicalSpace.Opens.mem_iSup.mp hxD
   have hle : PrimeSpectrum.basicOpen (a i) ≤ D.ι ''ᵁ D.ι ⁻¹ᵁ ⊤ := by
@@ -664,35 +664,35 @@ private theorem finitePresentation_affine_chart
     (U : S.Opens) (hUretro : IsRetrocompact (U : Set S))
     (hUdense : AlgebraicGeometry.Scheme.Opens.IsSchemeTheoreticallyDense U)
     (hfp : ((Scheme.Modules.pullback (f ⁻¹ᵁ U).ι).obj F).IsFinitePresentation)
-    (V : S.affineOpens) (W : X.affineOpens) (hle : W.1 ≤ f ⁻¹ᵁ V.1) :
-    (letI : IsOpenImmersion W.2.fromSpec := W.2.isOpenImmersion_fromSpec;
-      (F.restrict W.2.fromSpec).IsFinitePresentation) := by
-  let : IsOpenImmersion W.2.fromSpec := W.2.isOpenImmersion_fromSpec
-  let j := W.2.fromSpec
+    (V : S.affineOpens) (W : X.affineOpens) (hle : W.val ≤ f ⁻¹ᵁ V.val) :
+    (letI : IsOpenImmersion W.property.fromSpec := W.property.isOpenImmersion_fromSpec;
+      (F.restrict W.property.fromSpec).IsFinitePresentation) := by
+  let : IsOpenImmersion W.property.fromSpec := W.property.isOpenImmersion_fromSpec
+  let j := W.property.fromSpec
   let G := F.restrict j
-  let φ := f.appLE V.1 W.1 hle
-  have he : Spec.map φ ≫ V.2.fromSpec = j ≫ f :=
-    IsAffineOpen.SpecMap_appLE_fromSpec f V.2 W.2 hle
+  let φ := f.appLE V.val W.val hle
+  have he : Spec.map φ ≫ V.property.fromSpec = j ≫ f :=
+    IsAffineOpen.SpecMap_appLE_fromSpec f V.property W.property hle
   have : G.IsQuasicoherent := Scheme.Modules.isQuasicoherent_restrictFunctor j F
   have : G.IsFiniteType := finiteType_restrict j F
-  have : LocallyOfFinitePresentation (Spec.map φ ≫ V.2.fromSpec) := by
+  have : LocallyOfFinitePresentation (Spec.map φ ≫ V.property.fromSpec) := by
     rw [he]
     infer_instance
   have hflatG : AlgebraicGeometry.IsFlatOver
-      (Spec.map φ ≫ V.2.fromSpec).toLRSHom.toShHom G := by
+      (Spec.map φ ≫ V.property.fromSpec).toLRSHom.toShHom G := by
     rw [he]
     exact fun q ↦ (flatOverAt_iff_restrict j f F q).mpr (hflat (j q))
-  apply finitePresentation_affine_source V.2 φ
-    (f.finitePresentation_appLE V.2 W.2 hle) G hflatG U hUretro hUdense
+  apply finitePresentation_affine_source V.property φ
+    (f.finitePresentation_appLE V.property W.property hle) G hflatG U hUretro hUdense
   intro b hb
   let d := (IsAffineOpen.Spec_basicOpen b).fromSpec
   have hrange : Set.range (d ≫ j) ⊆ Set.range (f ⁻¹ᵁ U).ι := by
     rintro _ ⟨q, rfl⟩
     have hsub : Set.range d ⊆
-        ((Spec.map φ ≫ V.2.fromSpec) ⁻¹ᵁ U : Set (Spec Γ(X, W.1))) :=
+        ((Spec.map φ ≫ V.property.fromSpec) ⁻¹ᵁ U : Set (Spec Γ(X, W.val))) :=
       (le_of_eq (IsAffineOpen.Spec_basicOpen b).range_fromSpec).trans hb
     have hmem := hsub (Set.mem_range_self q)
-    change (Spec.map φ ≫ V.2.fromSpec) (d q) ∈ U at hmem
+    change (Spec.map φ ≫ V.property.fromSpec) (d q) ∈ U at hmem
     rw [he] at hmem
     exact ⟨⟨(d ≫ j) q, hmem⟩, rfl⟩
   let k := IsOpenImmersion.lift (f ⁻¹ᵁ U).ι (d ≫ j) hrange
@@ -717,7 +717,7 @@ public theorem isFinitePresentation_of_isFlatOver_of_retrocompact_dense_open
     F.IsFinitePresentation := by
   classical
   have hcharts (x : X) : ∃ (V : S.affineOpens) (W : X.affineOpens),
-      x ∈ W.1 ∧ W.1 ≤ f ⁻¹ᵁ V.1 := by
+      x ∈ W.val ∧ W.val ≤ f ⁻¹ᵁ V.val := by
     obtain ⟨V, hV, hxV, _⟩ := exists_isAffineOpen_mem_and_subset
       (show f x ∈ (⊤ : S.Opens) from trivial)
     obtain ⟨W, hW, hxW, hWV⟩ := exists_isAffineOpen_mem_and_subset
@@ -725,16 +725,16 @@ public theorem isFinitePresentation_of_isFlatOver_of_retrocompact_dense_open
     exact ⟨⟨V, hV⟩, ⟨W, hW⟩, hxW, hWV⟩
   choose V W hxW hWV using hcharts
   let 𝒰 : X.OpenCover := Scheme.Cover.mkOfCovers X
-    (fun x ↦ Spec Γ(X, (W x).1)) (fun x ↦ (W x).2.fromSpec)
-    (fun x ↦ ⟨x, show x ∈ Set.range (W x).2.fromSpec by
-      rw [(W x).2.range_fromSpec]
+    (fun x ↦ Spec Γ(X, (W x).val)) (fun x ↦ (W x).property.fromSpec)
+    (fun x ↦ ⟨x, show x ∈ Set.range (W x).property.fromSpec by
+      rw [(W x).property.range_fromSpec]
       exact hxW x⟩)
-    (fun x ↦ (W x).2.isOpenImmersion_fromSpec)
+    (fun x ↦ (W x).property.isOpenImmersion_fromSpec)
   apply AlgebraicGeometry.isFinitePresentation_of_pullback_fpqcCover F
     (𝒰.weaken Scheme.zariskiPrecoverage_le_fpqcPrecoverage)
   intro x
-  let : IsOpenImmersion (W x).2.fromSpec := (W x).2.isOpenImmersion_fromSpec
-  exact (isFinitePresentation_pullback_iff_restrict (W x).2.fromSpec F).2
+  let : IsOpenImmersion (W x).property.fromSpec := (W x).property.isOpenImmersion_fromSpec
+  exact (isFinitePresentation_pullback_iff_restrict (W x).property.fromSpec F).2
     (finitePresentation_affine_chart f F hflat U hUretro hUdense hfp (V x) (W x) (hWV x))
 
 section Morphism

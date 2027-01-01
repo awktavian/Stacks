@@ -87,8 +87,8 @@ instance Scheme.Hom.isFinitePresentation_relativeDifferentials (f : X ⟶ S)
     (Scheme.Hom.relativeDifferentials f).IsFinitePresentation := by
   choose A W hxA hAW using Scheme.exists_affineOpen_le_preimage_affineOpen f
   refine Stacks.AlgebraicGeometry.FinitePresentationLocal.isFinitePresentation_of_affineCover
-    _ (fun x => (A x).1) ?_ (fun x => (A x).2) fun x =>
-      finitePresentation_sections_relativeDifferentials f (A x).2 (W x).2 (hAW x)
+    _ (fun x => (A x).val) ?_ (fun x => (A x).property) fun x =>
+      finitePresentation_sections_relativeDifferentials f (A x).property (W x).property (hAW x)
   refine IsOpenCover.mk (top_le_iff.mp fun x _ => ?_)
   exact TopologicalSpace.Opens.mem_iSup.mpr ⟨x, hxA x⟩
 

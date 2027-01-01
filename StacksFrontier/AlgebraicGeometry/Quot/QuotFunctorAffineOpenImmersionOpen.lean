@@ -49,13 +49,6 @@ In the namespace `AlgebraicGeometry.Space`:
 
 open CategoryTheory CategoryTheory.Limits
 
--- The modules here have their sections in the universe of the schemes, which the ambient-universe
--- abelian structure of `Stacks.Cohomology.SiteModules.moduleSheavesAbelian` cannot describe; left
--- in place it is selected ahead of `SheafOfModules.instAbelian` and leaves the module universe
--- of the subobjects and cokernels below unsolved.
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 namespace AlgebraicGeometry.Space
 
 universe u
@@ -176,7 +169,7 @@ theorem isOpenImmersion_mapFrom_directImageQuotSitePresheafMap
       have hnat := NatTrans.naturality_apply q (Quiver.Hom.op g) (𝟙 T)
       rw [yonedaEquiv_apply]
       simpa using hnat
-    show q.app U g ∈ Set.range ((MY.mapFrom (MX.iso.hom ≫ Φ)).app U) ↔
+    change q.app U g ∈ Set.range ((MY.mapFrom (MX.iso.hom ≫ Φ)).app U) ↔
       g ∈ (D.directImageSituation.supportLocus D.comp y).obj U
     have hmem' : ∀ z, z ∈ Set.range ((MY.mapFrom (MX.iso.hom ≫ Φ)).app U) ↔
         ∃ x, D.directImageQuotFamilyOver hmem x = MY.familyEquiv U.unop z := by

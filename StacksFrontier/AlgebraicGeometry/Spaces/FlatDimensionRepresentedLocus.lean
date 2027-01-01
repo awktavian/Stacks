@@ -11,8 +11,8 @@ for every test scheme `V` over `Y` whose structure morphism is locally quasi-fin
 of the source's proof of Stacks 0CX1: the question is Zariski local on `V`, so `V` may be taken
 affine; then the fibre dimensions are bounded, `F_n` is everything for `n` large, and a
 descending induction on `n` reduces to the key case of
-`StacksFrontier/AlgebraicGeometry/Spaces/FlatDimensionKeyCase.lean`, applied over `Z_{n+1}`, which is
-quasi-finite over `V` as a monomorphism of finite presentation, so that purity still applies.
+`StacksFrontier/AlgebraicGeometry/Spaces/FlatDimensionKeyCase.lean`, applied over `Z_{n+1}`, which
+is quasi-finite over `V` as a monomorphism of finite presentation, so that purity still applies.
 
 ## Main results
 
@@ -53,7 +53,8 @@ theorem isRepresentedOver_of_affine_local (n : ℕ) (V : SchemesOver D.Y)
   refine D.isRepresentedOver_of_etale_local n V fun t ↦ ?_
   let C := ((BigFppfOver.toScheme B S hS).obj V.left).affineCover
   obtain ⟨a, t', ht'⟩ := C.exists_eq t
-  have hc : B.Contains (C.X a) := B.contains_of_locallyOfFinitePresentation (C.f a) V.left.left.2
+  have hc : B.Contains (C.X a) := B.contains_of_locallyOfFinitePresentation (C.f
+      a) V.left.left.property
   refine ⟨schemesOverOfContained V hc (C.f a), schemesOverOfContainedMap V hc (C.f a),
     inferInstanceAs (Etale (C.f a)), ⟨t', ht'⟩,
     h _ (inferInstanceAs (IsAffine (C.X a)))
@@ -107,7 +108,7 @@ theorem isRepresentedOver_of_isAffine (hf : IsFinitePresentation B S hS D.f.hom)
     have := hZm
     obtain ⟨h1, h2, h3⟩ := hZfp
     have hZc : B.Contains Z.left :=
-      (Scheme.size_le_of_locallyOfFiniteType_of_quasiCompact Z.hom).trans_lt V.left.left.2
+      (Scheme.size_le_of_locallyOfFiniteType_of_quasiCompact Z.hom).trans_lt V.left.left.property
     have : LocallyQuasiFinite Z.hom := (isSeparated_and_locallyQuasiFinite_of_mono Z.hom).2
     let VZ := schemesOverOfContained V hZc Z.hom
     let βZ : VZ ⟶ V := schemesOverOfContainedMap V hZc Z.hom

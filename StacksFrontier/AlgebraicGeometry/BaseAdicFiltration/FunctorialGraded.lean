@@ -138,27 +138,27 @@ variable {A : Type u} [CommRing A] {U : Scheme.{u}} (p : U ⟶ Spec (CommRingCat
 `Stacks.Algebraization.comp_idealPowerComponent_comp_ι` asks for: the `I`-projection of
 `ℱ/Iⁿ⁺¹ℱ` followed by `Stacks.BaseAdicFiltration.specialFibreIso`. -/
 def specialFibreProj : adicQuotient p I (n + 1) F ⟶ specialFibre p I F :=
-  adicProj p I 1 (adicQuotient p I (n + 1) F) ≫ (specialFibreIso p I n F).1.hom
+  adicProj p I 1 (adicQuotient p I (n + 1) F) ≫ (specialFibreIso p I n F).val.hom
 
 /-- The two projections out of `ℱ` compose to the projection onto the special fibre. -/
 @[reassoc]
 theorem adicProj_comp_specialFibreProj :
     adicProj p I (n + 1) F ≫ specialFibreProj p I n F = adicProj p I 1 F :=
-  (specialFibreIso p I n F).2
+  (specialFibreIso p I n F).property
 
 /-- The projection onto the special fibre is an epimorphism. -/
 instance epi_specialFibreProj : Epi (C := U.Modules) (specialFibreProj p I n F) := by
-  have : IsIso (C := U.Modules) (specialFibreIso p I n F).1.hom :=
+  have : IsIso (C := U.Modules) (specialFibreIso p I n F).val.hom :=
     inferInstanceAs (IsIso (C := U.Modules) (Iso.hom _))
   change Epi (C := U.Modules)
-    (adicProj p I 1 (adicQuotient p I (n + 1) F) ≫ (specialFibreIso p I n F).1.hom)
+    (adicProj p I 1 (adicQuotient p I (n + 1) F) ≫ (specialFibreIso p I n F).val.hom)
   infer_instance
 
 /-- The second map of `Stacks.BaseAdicFiltration.gradedShortComplex` is the projection
 `ℱ/Iⁿ⁺¹ℱ ⟶ ℱ/Iⁿℱ`: its composite with the projection out of `ℱ` is that of `ℱ`. -/
 theorem adicProj_comp_gradedShortComplex_g :
     adicProj p I (n + 1) F ≫ (gradedShortComplex p I n F).g = adicProj p I n F :=
-  (adicQuotientIso p I n F).2
+  (adicQuotientIso p I n F).property
 
 end SpecialFibreProj
 
@@ -176,7 +176,8 @@ theorem isIso_gradedDesc {A : Type u} [CommRing A] {U : Scheme.{u}}
     (e : adicQuotient p I 1 (adicQuotient p I (n + 1) F) ≅ specialFibre p I F)
     (he : adicProj p I (n + 1) F ≫ adicProj p I 1 (adicQuotient p I (n + 1) F) ≫ e.hom =
       adicProj p I 1 F) :
-    IsIso (C := U.Modules) (gradedDesc p I n F (fun i => (rep i : A)) (fun i => (rep i).2) e) := by
+    IsIso (C :=
+        U.Modules) (gradedDesc p I n F (fun i => (rep i : A)) (fun i => (rep i).property) e) := by
   refine AlgebraicGeometry.isIso_of_forall_modulesStalk _ fun x => ?_
   rw [ConcreteCategory.isIso_iff_bijective]
   exact bijective_stalk_gradedDesc p I n F hflat e₀ rep hrep e he x
@@ -224,13 +225,13 @@ theorem adicQuotientComparison_comm :
 variable (hSEU : ((gradedShortComplex pU I n FU).map
   (Scheme.Modules.pushforward g)).ShortExact)
 
-include hg hSEU in
+include hg in
 /-- The composite `Iⁿ(ℱ_V/Iⁿ⁺¹ℱ_V) ⟶ ℱ_V/Iⁿ⁺¹ℱ_V ⟶ g_*(ℱ_U/Iⁿ⁺¹ℱ_U)` lands in the kernel of the
 second map of the direct image sequence. -/
 theorem gradedShortComplex_f_comp_comparison_comp_g :
     ((gradedShortComplex pV I n FV).f ≫ adicQuotientComparison pV hg I (n + 1) φ) ≫
       ((gradedShortComplex pU I n FU).map (Scheme.Modules.pushforward g)).g = 0 := by
-  show ((gradedShortComplex pV I n FV).f ≫ adicQuotientComparison pV hg I (n + 1) φ) ≫
+  change ((gradedShortComplex pV I n FV).f ≫ adicQuotientComparison pV hg I (n + 1) φ) ≫
       (Scheme.Modules.pushforward g).map ((gradedShortComplex pU I n FU).g) = 0
   refine Eq.trans (Category.assoc _ _ _) ?_
   refine Eq.trans (congrArg (fun ψ => (gradedShortComplex pV I n FV).f ≫ ψ)
@@ -251,7 +252,7 @@ def gradedPieceComparison :
       ((gradedShortComplex pU I n FU).map (Scheme.Modules.pushforward g)).X₁ :=
   haveI := hSEU.mono_f
   hSEU.exact.lift ((gradedShortComplex pV I n FV).f ≫ adicQuotientComparison pV hg I (n + 1) φ)
-    (gradedShortComplex_f_comp_comparison_comp_g pV hg I n φ hSEU)
+    (gradedShortComplex_f_comp_comparison_comp_g pV hg I n φ)
 
 include hg in
 /-- The comparison of the graded pieces is compatible with their inclusions: this is `comm₁₂` of
@@ -364,23 +365,23 @@ theorem idealPowerComponent_comp_gradedPieceComparison {a : A} (ha : a ∈ I ^ n
     idealPowerComponent (adicQuotient pV I (n + 1) FV) n
           (adicFiltration_adicQuotient_eq_bot pV I n FV)
           (fun W => restrictMemIdealPow_baseScalarMap pV n ha W)
-          (specialFibreIso pV I n FV).1 ≫
+          (specialFibreIso pV I n FV).val ≫
         gradedPieceComparison pV hg I n φ hSEU =
       adicQuotientComparison pV hg I 1 φ ≫
         (Scheme.Modules.pushforward g).map
           (idealPowerComponent (adicQuotient pU I (n + 1) FU) n
             (adicFiltration_adicQuotient_eq_bot pU I n FU)
             (fun W => restrictMemIdealPow_baseScalarMap pU n ha W)
-            (specialFibreIso pU I n FU).1) :=
+            (specialFibreIso pU I n FU).val) :=
   comp_gradedPieceComparison_of_comp_ι pV hg I n φ hSEU a
     (comp_idealPowerComponent_comp_ι (adicQuotient pV I (n + 1) FV) n
       (adicFiltration_adicQuotient_eq_bot pV I n FV)
       (fun W => restrictMemIdealPow_baseScalarMap pV n ha W)
-      (specialFibreIso pV I n FV).1 (t := specialFibreProj pV I n FV) rfl)
+      (specialFibreIso pV I n FV).val (t := specialFibreProj pV I n FV) rfl)
     (comp_idealPowerComponent_comp_ι (adicQuotient pU I (n + 1) FU) n
       (adicFiltration_adicQuotient_eq_bot pU I n FU)
       (fun W => restrictMemIdealPow_baseScalarMap pU n ha W)
-      (specialFibreIso pU I n FU).1 (t := specialFibreProj pU I n FU) rfl)
+      (specialFibreIso pU I n FU).val (t := specialFibreProj pU I n FU) rfl)
 
 include hg hSEU in
 /-- **The square of the graded comparisons commutes.**  For a tuple `rep` of elements of `Iⁿ`, the
@@ -390,15 +391,15 @@ comparison on `U`.  Componentwise this is
 `Stacks.BaseAdicFiltration.idealPowerComponent_comp_gradedPieceComparison`. -/
 private theorem gradedDesc_comp_gradedPieceComparison
     [IsIso (adicQuotientComparison pV hg I 1 φ)] {k : ℕ} (rep : Fin k → ↥(I ^ n)) :
-    gradedDesc pV I n FV (fun i => (rep i : A)) (fun i => (rep i).2)
-          (specialFibreIso pV I n FV).1 ≫ gradedPieceComparison pV hg I n φ hSEU =
+    gradedDesc pV I n FV (fun i => (rep i : A)) (fun i => (rep i).property)
+          (specialFibreIso pV I n FV).val ≫ gradedPieceComparison pV hg I n φ hSEU =
       (biproduct.mapIso (C := V.Modules) fun _ : Fin k =>
           asIso (adicQuotientComparison pV hg I 1 φ)).hom ≫
         ((Scheme.Modules.pushforward g).mapBiproduct
           (fun _ : Fin k => specialFibre pU I FU)).inv ≫
         (Scheme.Modules.pushforward g).map
-          (gradedDesc pU I n FU (fun i => (rep i : A)) (fun i => (rep i).2)
-            (specialFibreIso pU I n FU).1) := by
+          (gradedDesc pU I n FU (fun i => (rep i : A)) (fun i => (rep i).property)
+            (specialFibreIso pU I n FU).val) := by
   classical
   refine biproduct.hom_ext' _ _ fun i => ?_
   -- the `i`-th component on the left is the `i`-th component of `gradedDesc`
@@ -406,17 +407,17 @@ private theorem gradedDesc_comp_gradedPieceComparison
   refine Eq.trans (congrArg (fun ψ => ψ ≫ gradedPieceComparison pV hg I n φ hSEU)
     (biproduct.ι_desc (fun j => idealPowerComponent (adicQuotient pV I (n + 1) FV) n
       (adicFiltration_adicQuotient_eq_bot pV I n FV)
-      (fun W => restrictMemIdealPow_baseScalarMap pV n (rep j).2 W)
-      (specialFibreIso pV I n FV).1) i)) ?_
+      (fun W => restrictMemIdealPow_baseScalarMap pV n (rep j).property W)
+      (specialFibreIso pV I n FV).val) i)) ?_
   refine Eq.trans (idealPowerComponent_comp_gradedPieceComparison pV hg I n φ hSEU
-    (rep i).2) ?_
+    (rep i).property) ?_
   -- and the `i`-th component on the right is `c₁` followed by the direct image of it
   refine Eq.trans ?_ (Category.assoc _ _ _)
   refine Eq.trans ?_ (congrArg (fun ψ => ψ ≫ ((((Scheme.Modules.pushforward g).mapBiproduct
         (fun _ : Fin k => specialFibre pU I FU)).inv) ≫
       (Scheme.Modules.pushforward g).map
-        (gradedDesc pU I n FU (fun j => (rep j : A)) (fun j => (rep j).2)
-          (specialFibreIso pU I n FU).1)))
+        (gradedDesc pU I n FU (fun j => (rep j : A)) (fun j => (rep j).property)
+          (specialFibreIso pU I n FU).val)))
     (biproduct.ι_map (fun _ : Fin k =>
       (asIso (adicQuotientComparison pV hg I 1 φ)).hom) i)).symm
   refine Eq.trans ?_ (Category.assoc _ _ _).symm
@@ -426,13 +427,13 @@ private theorem gradedDesc_comp_gradedPieceComparison
     (biproduct.mapBiproduct_inv_map_desc (F := Scheme.Modules.pushforward g)
       (g := fun j => idealPowerComponent (adicQuotient pU I (n + 1) FU) n
         (adicFiltration_adicQuotient_eq_bot pU I n FU)
-        (fun W => restrictMemIdealPow_baseScalarMap pU n (rep j).2 W)
-        (specialFibreIso pU I n FU).1))).symm
+        (fun W => restrictMemIdealPow_baseScalarMap pU n (rep j).property W)
+        (specialFibreIso pU I n FU).val))).symm
   exact (biproduct.ι_desc (fun j => (Scheme.Modules.pushforward g).map
     (idealPowerComponent (adicQuotient pU I (n + 1) FU) n
       (adicFiltration_adicQuotient_eq_bot pU I n FU)
-      (fun W => restrictMemIdealPow_baseScalarMap pU n (rep j).2 W)
-      (specialFibreIso pU I n FU).1)) i).symm
+      (fun W => restrictMemIdealPow_baseScalarMap pU n (rep j).property W)
+      (specialFibreIso pU I n FU).val)) i).symm
 
 include hg hSEU in
 /-- **The comparison of graded pieces is invertible once the comparison of special fibres is.**
@@ -452,46 +453,46 @@ theorem isIso_gradedPieceComparison [IsNoetherianRing A] [I.IsMaximal]
     Submodule.Quotient.mk_surjective (I • (⊤ : Submodule A ↥(I ^ n)))
       (e₀.symm (Pi.single i (1 : A ⧸ I)))
   have : IsIso (C := V.Modules) (gradedDesc pV I n FV (fun i => (rep i : A))
-      (fun i => (rep i).2) (specialFibreIso pV I n FV).1) :=
+      (fun i => (rep i).property) (specialFibreIso pV I n FV).val) :=
     isIso_gradedDesc pV I n FV hflatV e₀ rep (fun i => (hrep i).symm)
-      (specialFibreIso pV I n FV).1 (specialFibreIso pV I n FV).2
+      (specialFibreIso pV I n FV).val (specialFibreIso pV I n FV).property
   have : IsIso (C := U.Modules) (gradedDesc pU I n FU (fun i => (rep i : A))
-      (fun i => (rep i).2) (specialFibreIso pU I n FU).1) :=
+      (fun i => (rep i).property) (specialFibreIso pU I n FU).val) :=
     isIso_gradedDesc pU I n FU hflatU e₀ rep (fun i => (hrep i).symm)
-      (specialFibreIso pU I n FU).1 (specialFibreIso pU I n FU).2
+      (specialFibreIso pU I n FU).val (specialFibreIso pU I n FU).property
   have hsq := gradedDesc_comp_gradedPieceComparison pV hg I n φ hSEU rep
   have : IsIso (C := V.Modules) ((biproduct.mapIso (C := V.Modules) fun _ : Fin k =>
       asIso (adicQuotientComparison pV hg I 1 φ)).hom) := Iso.isIso_hom _
   have : IsIso (C := V.Modules) (((Scheme.Modules.pushforward g).mapBiproduct
       (fun _ : Fin k => specialFibre pU I FU)).inv) := Iso.isIso_inv _
   have : IsIso (C := V.Modules) ((Scheme.Modules.pushforward g).map
-      (gradedDesc pU I n FU (fun i => (rep i : A)) (fun i => (rep i).2)
-        (specialFibreIso pU I n FU).1)) :=
+      (gradedDesc pU I n FU (fun i => (rep i : A)) (fun i => (rep i).property)
+        (specialFibreIso pU I n FU).val)) :=
     ((Scheme.Modules.pushforward g).mapIso (asIso (C := U.Modules)
-      (gradedDesc pU I n FU (fun i => (rep i : A)) (fun i => (rep i).2)
-        (specialFibreIso pU I n FU).1))).isIso_hom
+      (gradedDesc pU I n FU (fun i => (rep i : A)) (fun i => (rep i).property)
+        (specialFibreIso pU I n FU).val))).isIso_hom
   -- the right-hand side of `hsq` is the underlying morphism of an isomorphism
   have hE : (biproduct.mapIso (C := V.Modules) fun _ : Fin k =>
         asIso (adicQuotientComparison pV hg I 1 φ)).hom ≫
       ((Scheme.Modules.pushforward g).mapBiproduct
           (fun _ : Fin k => specialFibre pU I FU)).inv ≫
         (Scheme.Modules.pushforward g).map
-          (gradedDesc pU I n FU (fun i => (rep i : A)) (fun i => (rep i).2)
-            (specialFibreIso pU I n FU).1) =
+          (gradedDesc pU I n FU (fun i => (rep i : A)) (fun i => (rep i).property)
+            (specialFibreIso pU I n FU).val) =
       ((biproduct.mapIso (C := V.Modules) fun _ : Fin k =>
             asIso (adicQuotientComparison pV hg I 1 φ)) ≪≫
           ((Scheme.Modules.pushforward g).mapBiproduct
             (fun _ : Fin k => specialFibre pU I FU)).symm ≪≫
           (Scheme.Modules.pushforward g).mapIso (asIso (C := U.Modules)
-            (gradedDesc pU I n FU (fun i => (rep i : A)) (fun i => (rep i).2)
-              (specialFibreIso pU I n FU).1))).hom := rfl
+            (gradedDesc pU I n FU (fun i => (rep i : A)) (fun i => (rep i).property)
+              (specialFibreIso pU I n FU).val))).hom := rfl
   have : IsIso (C := V.Modules) (gradedDesc pV I n FV (fun i => (rep i : A))
-      (fun i => (rep i).2) (specialFibreIso pV I n FV).1 ≫
+      (fun i => (rep i).property) (specialFibreIso pV I n FV).val ≫
       gradedPieceComparison pV hg I n φ hSEU) := by
     rw [hsq, hE]
     exact Iso.isIso_hom _
   exact IsIso.of_isIso_comp_left (C := V.Modules) (gradedDesc pV I n FV (fun i => (rep i : A))
-    (fun i => (rep i).2) (specialFibreIso pV I n FV).1) _
+    (fun i => (rep i).property) (specialFibreIso pV I n FV).val) _
 
 end Comparison
 

@@ -61,9 +61,9 @@ theorem subsingleton_cohomologyOverBase_of_subsingleton_adicCohomologyTower (G :
     Subsingleton (cohomologyOverBase A f p G) := by
   obtain ⟨c, hc, -, -⟩ :=
     exists_uniform_bound_cohomology_idealPowerQuotient_of_02O8 A f ‹IsProper f› I G
-      ⟨hG.1, hG.2⟩ p
+      ⟨hG.isFiniteType, hG.kernel_isFiniteType⟩ p
       (fun A' _ _ I' X' hX' F' hF' p' =>
-        let : _root_.SheafOfModules.IsCoherent F' := ⟨hF'.1, hF'.2⟩
+        let : _root_.SheafOfModules.IsCoherent F' := ⟨hF'.isFiniteType, hF'.kernel_isFiniteType⟩
         isCohomologyReesFinite I' X' F' p' hX')
   have : Module.Finite A (cohomologyOverBase A f p G) :=
     Stacks.AlgebraicGeometry.GradedProperCohomology.tag02O6 A ‹IsNoetherianRing A› X f
@@ -75,8 +75,7 @@ theorem subsingleton_cohomologyOverBase_of_subsingleton_adicCohomologyTower (G :
       LinearMap.mem_ker.2 (@Subsingleton.elim _ (htower (m + c)) _ 0)
     have h := hc (m + c) (Nat.le_add_left c m) hx
     rwa [Nat.add_sub_cancel] at h
-  rw [Ideal.iInf_pow_smul_eq_bot_of_le_jacobson I (IsAdicComplete.le_jacobson_bot (I := I))]
-    at hle
+  rw [Ideal.iInf_pow_smul_eq_bot_of_le_jacobson I (IsAdicComplete.le_jacobson I)] at hle
   refine ⟨fun x y => ?_⟩
   have hx := hle (Submodule.mem_top (x := x))
   have hy := hle (Submodule.mem_top (x := y))

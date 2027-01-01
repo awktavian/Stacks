@@ -141,11 +141,12 @@ public def cotangentIntEquivKerEvalZero :
       have h1 : ∀ d < 2, ((m - n) • (Polynomial.X : Polynomial ℤ)).coeff d = 0 :=
         mem_sq_ker_evalRingHom_zero_int.mp (by simpa using h0)
       have h2 := h1 1 (by norm_num)
-      simp only [Polynomial.coeff_smul, Polynomial.coeff_X_one, smul_eq_mul, mul_one] at h2
+      simp only [AddMonoidAlgebra.coeff_smul_apply, Polynomial.coeff_X_one, smul_eq_mul,
+        mul_one] at h2
       exact sub_eq_zero.mp h2
     · obtain ⟨p, rfl⟩ := Ideal.toCotangent_surjective _ y
       have hp0 : (p : Polynomial ℤ).coeff 0 = 0 := by
-        have hp := p.2
+        have hp := p.property
         rw [RingHom.mem_ker] at hp
         simpa [Polynomial.coeff_zero_eq_eval_zero] using hp
       refine ⟨(p : Polynomial ℤ).coeff 1, ?_⟩

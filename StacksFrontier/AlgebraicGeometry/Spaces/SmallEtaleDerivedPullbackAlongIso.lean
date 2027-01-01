@@ -43,6 +43,12 @@ the resulting equivalence has `Le^*` as its functor and `L(e.inv)^*` as its inve
 * [Stacks Project, Tag 08H6](https://stacks.math.columbia.edu/tag/08H6)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -108,9 +114,9 @@ theorem smallEtaleDerivedModulePullbackEquivalence_inverse (e : X ≅ Y) :
 perfectness of Stacks 08G5. -/
 theorem isPerfect_smallEtaleDerivedModulePullback_hom_iff (e : X ≅ Y)
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y))) :
-    RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2)
+    RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property)
         ((smallEtaleDerivedModulePullback B S hS e.hom).obj E) ↔
-      RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.1 Y.2) E :=
+      RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.obj Y.property) E :=
   ⟨fun h => RingedSite.IsPerfect.of_iso _ (isPerfect_smallEtaleDerivedModulePullback e.inv _ h)
       ((smallEtaleDerivedModulePullbackInvHomIso B S hS e).app E),
     isPerfect_smallEtaleDerivedModulePullback e.hom E⟩

@@ -195,11 +195,11 @@ theorem isSeparable_globalSections_of_isRationalTail
   let algX : Algebra k (X.residueField y) :=
     ((Scheme.ΓSpecIso (.of k)).inv ≫ (X ↘ Spec (.of k)).appTop ≫ X.Γevaluation y).hom.toAlgebra
   have : Module.Finite k (X.residueField y) := hfin
-  have : Algebra.IsSeparableExtension k (X.residueField y) := hsep
+  have : Algebra.IsTranscendentalSeparable k (X.residueField y) := hsep
   have : Algebra.IsAlgebraic k (X.residueField y) := Algebra.IsAlgebraic.of_finite k _
   have : Algebra.IsSeparable k (X.residueField y) :=
-    Stacks.AlgebraicGeometry.ProperSectionsGeom.isSeparable_of_isSeparableExtension_of_isAlgebraic
-      k _
+    (Algebra.isSeparable_iff_isTranscendentalSeparable_and_isAlgebraic k _).mpr
+      ⟨inferInstance, inferInstance⟩
   have : IsIso (C.subscheme.Γevaluation x) := hC.isIso_Γevaluation_attachingPoint
   let algCx : Algebra k (C.subscheme.residueField x) :=
     ((Scheme.ΓSpecIso (.of k)).inv ≫ (C.subschemeι ≫ (X ↘ Spec (.of k))).appTop ≫

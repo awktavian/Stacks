@@ -45,8 +45,6 @@ universe u v w d
 
 namespace AlgebraicGeometry.RingedSite
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 attribute [local instance] Stacks.hasSheafCompose_forget₂_commRingCat
 
 variable {Z : RingedSite.{u, v, w}} [LocallySmall.{w} Z.C]
@@ -67,7 +65,7 @@ lemma presheafFiberOverIso_hom_toPresheafFiber' {A : Type*} [Category A]
         ((GrothendieckTopology.Point.presheafFiberOverIso Φ x A).app P).hom =
       Φ.toPresheafFiber W.left y.val P :=
   Functor.Final.ι_colimitIso_hom (GrothendieckTopology.Point.overElements Φ x).op
-    ((CategoryOfElements.π Φ.fiber).op ⋙ P) (op ⟨W, y⟩)
+    ((Functor.Elements.π Φ.fiber).op ⋙ P) (op ((Φ.over x).fiber.elementsMk W y))
 
 /-- The fibre comparison of the structure sheaf takes ring germs to ring germs. -/
 lemma overRingFiberIso_ringStalkGerm (W : Over V) (y : (Φ.over x).fiber.obj W)
@@ -335,19 +333,31 @@ def overStalkFunctor :
       ModuleCat.{w} (((Φ.over x).presheafFiber (A := CommRingCat.{w})).obj (Z.over V).O.obj) :=
   Stacks.sheafModuleFiberOfCommRing (Φ.over x) (Z.over V).O
 
+omit [HasSheafify Z.J AddCommGrpCat.{w}] [Z.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
+    hSliceDerived hd in
 /-- The stalk functor at `Φ.over x` is additive. -/
-instance overStalkFunctor_additive : (overStalkFunctor Φ x).Additive :=
+theorem overStalkFunctor_additive : (overStalkFunctor Φ x).Additive :=
   Stacks.instAdditiveSheafModuleFiberOfCommRing (Φ.over x) (Z.over V).O
 
+attribute [local instance] AlgebraicGeometry.RingedSite.overStalkFunctor_additive
+
+omit [HasSheafify Z.J AddCommGrpCat.{w}] [Z.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
+    hSliceDerived hd in
 /-- The stalk functor at `Φ.over x` preserves finite limits. -/
-instance overStalkFunctor_preservesFiniteLimits :
+theorem overStalkFunctor_preservesFiniteLimits :
     PreservesFiniteLimits (overStalkFunctor Φ x) :=
   Stacks.preservesFiniteLimits_sheafModuleFiberOfCommRing (Φ.over x) (Z.over V).O
 
+attribute [local instance] AlgebraicGeometry.RingedSite.overStalkFunctor_preservesFiniteLimits
+
+omit [HasSheafify Z.J AddCommGrpCat.{w}] [Z.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
+    hSliceDerived hd in
 /-- The stalk functor at `Φ.over x` preserves finite colimits. -/
-instance overStalkFunctor_preservesFiniteColimits :
+theorem overStalkFunctor_preservesFiniteColimits :
     PreservesFiniteColimits (overStalkFunctor Φ x) :=
   Stacks.instPreservesFiniteColimitsSheafModuleFiberOfCommRing (Φ.over x) (Z.over V).O
+
+attribute [local instance] AlgebraicGeometry.RingedSite.overStalkFunctor_preservesFiniteColimits
 
 /-- `overModuleStalkNatIso`, read through `overStalkFunctor` and `stalkFunctor`. -/
 def overModuleStalkNatIso' :
@@ -416,12 +426,17 @@ theorem hasTorAmplitudeCanonical_derivedModuleFiber_over_iff
 
 end AlgebraicGeometry.RingedSite
 
+attribute [local instance] AlgebraicGeometry.RingedSite.overStalkFunctor_additive
+
+attribute [local instance] AlgebraicGeometry.RingedSite.overStalkFunctor_preservesFiniteColimits
+
+attribute [local instance] AlgebraicGeometry.RingedSite.overStalkFunctor_preservesFiniteLimits
+
 
 namespace Stacks.SheafOfModules.DerivedTensorProduct
 
 open _root_.AlgebraicGeometry
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance] Stacks.hasSheafCompose_forget₂_commRingCat
 

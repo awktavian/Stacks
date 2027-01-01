@@ -122,7 +122,7 @@ theorem exists_fiber_iso_of_essImage
     {𝒵 𝒳 : BasedCategory.{u + 1, u + 1} (BigFppfOver C S hS)} (f : 𝒵 ⥤ᵇ 𝒳)
     (h𝒵 : 𝒵.p.IsFiberedInGroupoids) (h𝒳 : 𝒳.p.IsFiberedInGroupoids)
     [𝒵.p.IsFibered] {V : BigFppfOver C S hS} (y : 𝒳.p.Fiber V)
-    (hy : f.toFunctor.essImage y.1) :
+    (hy : f.toFunctor.essImage y.val) :
     ∃ z : 𝒵.p.Fiber V,
       Nonempty ((Functor.Fiber.mapOfComp 𝒵.p 𝒳.p f.toFunctor f.w V).obj z ≅ y) := by
   obtain ⟨yo, hyo⟩ := y
@@ -171,8 +171,8 @@ theorem essImage_of_locally_essImage
     {R : Sieve V} (hR : R ∈ BigFppfOver.topology C S hS V)
     (hloc : ∀ ⦃V' : BigFppfOver C S hS⦄ (k : V' ⟶ V), R.arrows k →
       (CatFiberedInGroupoids.homFunctor i).essImage
-        (Functor.pullbackFiber (quotientStack G).p x k).1) :
-    (CatFiberedInGroupoids.homFunctor i).essImage x.1 := by
+        (Functor.pullbackFiber (quotientStack G).p x k).val) :
+    (CatFiberedInGroupoids.homFunctor i).essImage x.val := by
   have hFib𝒵 : 𝒵.val.p.IsFibered := h𝒵.isFibered
   have hF := isFibredOneMorphism_homFunctor i
   have _h1 := hfull
@@ -181,11 +181,11 @@ theorem essImage_of_locally_essImage
     ((isStack_quotientStack G).isMorSheaf V) x hR
     (fun {V'} k hk => exists_fiber_iso_of_essImage i.hom 𝒵.property
       (isFiberedInGroupoids_quotientStack G) _ (hloc k hk))
-  exact ⟨x₁.1, ⟨(Functor.Fiber.fiberInclusion (p := (quotientStack G).p)).mapIso e⟩⟩
+  exact ⟨x₁.val, ⟨(Functor.Fiber.fiberInclusion (p := (quotientStack G).p)).mapIso e⟩⟩
 
 /-- A section of a subfunctor, read in the ambient presheaf, lies in that subfunctor. -/
 theorem subfunctor_ι_app_mem {D : Type w} [Category.{t} D] {F : Dᵒᵖ ⥤ Type v}
-    (A : Subfunctor F) (T : Dᵒᵖ) (y : A.toFunctor.obj T) : A.ι.app T y ∈ A.obj T := y.2
+    (A : Subfunctor F) (T : Dᵒᵖ) (y : A.toFunctor.obj T) : A.ι.app T y ∈ A.obj T := y.property
 
 /-- Two subfunctors with the same membership predicate are equal. -/
 private theorem subfunctor_eq_of_mem_iff {D : Type w} [Category.{t} D] {F : Dᵒᵖ ⥤ Type v}
@@ -315,37 +315,37 @@ theorem locallyEssSurjOnFibers_comparison
     𝒵.property _ ?_
   -- the comparison, in `[U/R]`, of the image of the chosen pullback with the image of a point
   -- of `U`
-  have ecmp : (quotientStackProjection G).obj ((objectSpaceLiftDown G).obj zl.1) ≅
-      (CatFiberedInGroupoids.homFunctor i).obj (Functor.pullbackFiber 𝒵.val.p x kk).1 :=
+  have ecmp : (quotientStackProjection G).obj ((objectSpaceLiftDown G).obj zl.val) ≅
+      (CatFiberedInGroupoids.homFunctor i).obj (Functor.pullbackFiber 𝒵.val.p x kk).val :=
     Functor.Fiber.fiberInclusion.mapIso e0 ≪≫ Functor.Fiber.fiberInclusion.mapIso e1
   -- that point lies in `Z`
-  have hmemu : ((objectSpaceLiftDown G).obj zl.1).fiber.as ∈
-      Z.obj (Opposite.op ((objectSpaceLiftDown G).obj zl.1).base) :=
-    (hmem (Opposite.op ((objectSpaceLiftDown G).obj zl.1).base)
-      ((objectSpaceLiftDown G).obj zl.1).fiber.as).mpr
-      ⟨(Functor.pullbackFiber 𝒵.val.p x kk).1, ⟨ecmp.symm⟩⟩
+  have hmemu : ((objectSpaceLiftDown G).obj zl.val).fiber.as ∈
+      Z.obj (Opposite.op ((objectSpaceLiftDown G).obj zl.val).base) :=
+    (hmem (Opposite.op ((objectSpaceLiftDown G).obj zl.val).base)
+      ((objectSpaceLiftDown G).obj zl.val).fiber.as).mpr
+      ⟨(Functor.pullbackFiber 𝒵.val.p x kk).val, ⟨ecmp.symm⟩⟩
   -- the point of `Z` above it, and the object of `[Z/R_Z]` it presents
   have hmapζ : (G.restrict (subspaceInclusion G Z hZalg)).hom.toGroupoidHom.mapObjects.app
-      (Opposite.op ((objectSpaceLiftDown G).obj zl.1).base)
-      ⟨((objectSpaceLiftDown G).obj zl.1).fiber.as, hmemu⟩ =
-        ((objectSpaceLiftDown G).obj zl.1).fiber.as := by
+      (Opposite.op ((objectSpaceLiftDown G).obj zl.val).base)
+      ⟨((objectSpaceLiftDown G).obj zl.val).fiber.as, hmemu⟩ =
+        ((objectSpaceLiftDown G).obj zl.val).fiber.as := by
     rw [(G.restrict (subspaceInclusion G Z hZalg)).mapObjects_eq]
     rfl
   have hobj : (objectSpaceMap (G.restrict (subspaceInclusion G Z hZalg)).hom).obj
-      ⟨((objectSpaceLiftDown G).obj zl.1).base,
-        Discrete.mk ⟨((objectSpaceLiftDown G).obj zl.1).fiber.as, hmemu⟩⟩ =
-      (objectSpaceLiftDown G).obj zl.1 := by
+      ⟨((objectSpaceLiftDown G).obj zl.val).base,
+        Discrete.mk ⟨((objectSpaceLiftDown G).obj zl.val).fiber.as, hmemu⟩⟩ =
+      (objectSpaceLiftDown G).obj zl.val := by
     rw [associatedMap_obj C S hS
       (G.restrict (subspaceInclusion G Z hZalg)).hom.toGroupoidHom.mapObjects
-      (⟨((objectSpaceLiftDown G).obj zl.1).base,
-        Discrete.mk ⟨((objectSpaceLiftDown G).obj zl.1).fiber.as, hmemu⟩⟩ :
+      (⟨((objectSpaceLiftDown G).obj zl.val).base,
+        Discrete.mk ⟨((objectSpaceLiftDown G).obj zl.val).fiber.as, hmemu⟩⟩ :
         (fibredCategory C S hS
           (G.restrict (subspaceInclusion G Z hZalg)).groupoid.objects.obj).val.obj)]
-    exact congrArg (fun y => (⟨((objectSpaceLiftDown G).obj zl.1).base, Discrete.mk y⟩ :
+    exact congrArg (fun y => (⟨((objectSpaceLiftDown G).obj zl.val).base, Discrete.mk y⟩ :
       (fibredCategory C S hS G.objects.obj).val.obj)) hmapζ
   refine ⟨(quotientStackProjection (G.restrict (subspaceInclusion G Z hZalg)).groupoid).obj
-    ⟨((objectSpaceLiftDown G).obj zl.1).base,
-      Discrete.mk ⟨((objectSpaceLiftDown G).obj zl.1).fiber.as, hmemu⟩⟩, ⟨?_⟩⟩
+    ⟨((objectSpaceLiftDown G).obj zl.val).base,
+      Discrete.mk ⟨((objectSpaceLiftDown G).obj zl.val).fiber.as, hmemu⟩⟩, ⟨?_⟩⟩
   refine (CatFiberedInGroupoids.homFunctor i).preimageIso ?_
   exact ((BasedNatTrans.forgetful
       (quotientStack (G.restrict (subspaceInclusion G Z hZalg)).groupoid)
@@ -486,7 +486,10 @@ equivalence together with the 2-commutative triangle is
 `AlgebraicGeometry.Stack.exists_equivalenceOver_quotientStack_restrict`, whose two inputs are
 full faithfulness of `i` (**Stacks 05UK** at the monomorphism **Stacks 042R** supplies, which is
 **Stacks 0504**) and the pointwise description of `Z`. -/
-@[stacks 0505]
+@[stacks 0505 "for i an immersion (representable by algebraic spaces with the 04XB immersion \
+property, Stacks 04YL part (3)) out of a stack, a 1-morphism into the quotient stack of a smooth \
+groupoid: the R-invariant locally closed Z, the presentation [Z/R_Z] ≃ 𝒵 with its 2-commutative \
+triangle over [U/R], and Z closed (resp. open) when i is a closed (resp. open) immersion"]
 theorem exists_isInvariantLocallyClosed_groupoidPresentation_of_isImmersion
     (G : GroupoidInAlgebraicSpaces C S hS (baseSpace C S hS))
     (hG : GroupoidInAlgebraicSpaces.IsSmooth C S hS G)

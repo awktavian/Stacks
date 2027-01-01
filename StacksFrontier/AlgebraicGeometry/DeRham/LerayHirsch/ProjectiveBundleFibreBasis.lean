@@ -87,6 +87,13 @@ def coeffDeRhamPullbackEquiv [IsIso ψ] (m : ℤ) :
   LinearEquiv.ofBijective (coeffDeRhamPullback ψ p p' w m)
     (Stacks.DeRhamBaseChange.bijective_deRhamPullbackSquare_of_isIso ψ p' p w m)
 
+/-- The `R`-linear isomorphism `coeffDeRhamPullbackEquiv` agrees, as a function, with
+`Stacks.DeRhamBaseChange.deRhamPullbackSquare`. -/
+theorem coeffDeRhamPullbackEquiv_apply [IsIso ψ] (m : ℤ) (x : coeffDeRhamModule p m) :
+    coeffDeRhamPullbackEquiv ψ p p' w m x =
+      Stacks.DeRhamBaseChange.deRhamPullbackSquare ψ p' p (𝟙 _) w m x :=
+  rfl
+
 end Linear
 
 /-! ### The first Chern class of the tautological twist -/
@@ -98,7 +105,7 @@ variable {X S : Scheme.{u}} (p : X ⟶ S)
 /-- **The de Rham first Chern class of an invertible module is its first Chern class on the
 Picard group**: both are logarithmic differentiation, carried to the module realization. -/
 theorem deRhamCohomologyFirstChernClass_eq_deRhamFirstChernClassPicard (L : X.Modules)
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L)
+    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L)
     (hL' : Stacks.SheafOfModules.IsInvertible X.toRingedSpace.sheaf.obj
       (_root_.structureSheaf X.toRingedSpace.sheaf).property L) :
     Stacks.DeRhamBaseChange.deRhamFirstChernClassPicard p
@@ -165,7 +172,8 @@ theorem exists_basis_fibreClassOverS_classPow (y : X) :
   let q : AlgebraicGeometry.Proj
       (Stacks.AlgebraicGeometry.ProjPolyChart.polyGrading (X.residueField y) n) ⟶
       Spec (X.residueField y) := projToSpecCoeff (X.residueField y) n
-  let ψ := hpb.isoPullback
+  -- the fibre spelled `(projectiveBundleToBase X E).fiber y`, as in the pullbacks of `key`
+  let ψ : _ ≅ (projectiveBundleToBase X E).fiber y := hpb.isoPullback
   have hψ1 : ψ.hom ≫ (projectiveBundleToBase X E).fiberι y = φ := hpb.isoPullback_hom_fst
   have hψ2 : ψ.hom ≫ (projectiveBundleToBase X E).fiberToSpecResidueField y = q :=
     hpb.isoPullback_hom_snd
@@ -189,34 +197,52 @@ theorem exists_basis_fibreClassOverS_classPow (y : X) :
       ((2 * (i : ℕ) : ℕ) : ℤ) (DeRhamLerayHirsch.classPow (projectiveBundleToBase X E ≫ g) 2
         (DeRhamLerayHirsch.projectiveBundleChernClass g E) i)) =
       SheafOfModules.deRhamCohomologyPow _ _ 2 (projectiveChernClass (X.residueField y) n) i := by
+    -- Each junction of the chain below meets the same maps, applied to the same classes, on both
+    -- sides: unifying a map applied in one spelling with the map applied in another unfolds both
+    -- through the realizations of de Rham cohomology. Hence the fibre class is read as a pullback,
+    -- the powers as `SheafOfModules.deRhamCohomologyPow`, and the degree `((2 : ℕ) : ℤ)` and the
+    -- morphism `q` are matched on the maps themselves (`DFunLike.congr_fun`, `DFunLike.congr`).
+    rw [fibreClassOverS_eq]
+    simp only [DeRhamLerayHirsch.classPow]
     have h_comp := Stacks.DeRhamBaseChange.deRhamPullbackSquare_comp
       ((projectiveBundleToBase X E).fiberι y)
       ((projectiveBundleToBase X E).fiberToSpecResidueField y) (projectiveBundleToBase X E ≫ g)
       (X.fromSpecResidueField y ≫ g) (DeRhamLerayHirsch.fiberι_comp_comp _ g y) ψ.hom q (𝟙 _) w w3
-      _ (DeRhamLerayHirsch.classPow (projectiveBundleToBase X E ≫ g) 2
+      _ (SheafOfModules.deRhamCohomologyPow _ _ 2
         (DeRhamLerayHirsch.projectiveBundleChernClass g E) i)
     have h_congr := Stacks.DeRhamBaseChange.deRhamPullbackSquare_congr (f' := q)
       (f := projectiveBundleToBase X E ≫ g) hψ1 (Category.id_comp _) w3 w4 _
-      (DeRhamLerayHirsch.classPow (projectiveBundleToBase X E ≫ g) 2
+      (SheafOfModules.deRhamCohomologyPow _ _ 2
         (DeRhamLerayHirsch.projectiveBundleChernClass g E) i)
     have h_pow := Stacks.DeRhamBaseChange.deRhamPullbackSquare_deRhamCohomologyPow φ q
       (projectiveBundleToBase X E ≫ g) (X.fromSpecResidueField y ≫ g) w4 2
       (DeRhamLerayHirsch.projectiveBundleChernClass g E) i
     have h_c : Stacks.DeRhamBaseChange.deRhamPullbackSquare φ q (projectiveBundleToBase X E ≫ g)
         (X.fromSpecResidueField y ≫ g) w4 _ (DeRhamLerayHirsch.projectiveBundleChernClass g E) =
-        projectiveChernClass (X.residueField y) n :=
-      (congrArg (Stacks.DeRhamBaseChange.deRhamPullbackSquare φ q (projectiveBundleToBase X E ≫ g)
-        (X.fromSpecResidueField y ≫ g) w4 _)
+        projectiveChernClass (X.residueField y) n := by
+      refine ((congrArg (Stacks.DeRhamBaseChange.deRhamPullbackSquare φ q
+        (projectiveBundleToBase X E ≫ g) (X.fromSpecResidueField y ≫ g) w4 _)
           (projectiveBundleChernClass_eq_deRhamFirstChernClassPicard g E)).trans
+        ((DFunLike.congr_fun (f := Stacks.DeRhamBaseChange.deRhamPullbackSquare φ q
+          (projectiveBundleToBase X E ≫ g) (X.fromSpecResidueField y ≫ g) w4 ((2 : ℕ) : ℤ))
+          (g := Stacks.DeRhamBaseChange.deRhamPullbackSquare φ q (projectiveBundleToBase X E ≫ g)
+            (X.fromSpecResidueField y ≫ g) w4 2) rfl _).trans
         ((Stacks.DeRhamBaseChange.deRhamPullbackSquare_deRhamFirstChernClassPicard φ q
           (projectiveBundleToBase X E ≫ g) (X.fromSpecResidueField y ≫ g) w4
           (tautologicalDatumTwist E) (isInvertible_tautologicalDatumTwist E)).trans
           (congrArg (Stacks.DeRhamBaseChange.deRhamFirstChernClassPicard q)
-            ((Stacks.ProjectiveBundleFibre.pullbackPicardHom_picardClassOf φ _ _).symm.trans htw)))
-    exact (h_comp.trans h_congr).trans
-      (h_pow.trans (congrArg (fun c => SheafOfModules.deRhamCohomologyPow _ _ 2 c i) h_c))
+            ((Stacks.ProjectiveBundleFibre.pullbackPicardHom_picardClassOf φ _ _).symm.trans
+              htw))))).trans ?_
+      unfold projectiveChernClass
+      exact DFunLike.congr rfl rfl
+    exact (coeffDeRhamPullbackEquiv_apply ψ.hom
+      ((projectiveBundleToBase X E).fiberToSpecResidueField y) q w _ _).trans
+      ((h_comp.trans h_congr).trans
+        (h_pow.trans (congrArg (fun c => SheafOfModules.deRhamCohomologyPow _ _ 2 c i) h_c)))
   rw [← key]
-  exact (DFinsupp.mapRange_single (hf := fun m => map_zero (e m))).symm
+  -- through `Stacks.mapRange_linearEquiv_lof`: unifying the goal with `mapRange_single` here
+  -- unfolds the coercions of `e` through `coeffDeRhamPullbackEquiv`
+  exact (mapRange_linearEquiv_lof _ _ e _ _).symm
 
 end FibreBasis
 

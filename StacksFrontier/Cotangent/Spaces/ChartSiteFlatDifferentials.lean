@@ -93,9 +93,6 @@ variable (Λ : Type u) [CommRing Λ] (B : BigFppfSite.{u})
   (X : (BigFppfOver B (Spec (CommRingCat.of Λ)) hS)ᵒᵖ ⥤ Type u)
   (hX : IsAlgebraicSpace B (Spec (CommRingCat.of Λ)) hS X)
 
-attribute [-instance] CategoryTheory.Sheaf.hasSheafifyAddCommGrpCat
-  CategoryTheory.Sheaf.wEqualsLocallyBijectiveAddCommGrpCat
-
 attribute [local instance] hasSheafify_addCommGrpCat_topology wEqualsLocallyBijective_topology
 
 /-- The ring of functions on the affine space of a chart is the polynomial algebra it is
@@ -157,7 +154,7 @@ theorem isFlat_chartDifferentials :
   have := KaehlerDifferential.flat_ulift_of_free.{u, u + 1} Λ
     ((affinePresheaf Λ B hS X hX).obj P) hfree
   have : Module.Flat ((Stacks.ringPresheaf (liftedAffinePresheaf Λ B hS X hX)).obj P)
-      ((PresheafOfModules.DifferentialsConstruction.relativeDifferentials'
+      ((PresheafOfModulesOfCommRing.DifferentialsConstruction.relativeDifferentials'
         (liftedBasePresheafMap Λ B hS X hX)).obj P) := this
   exact Module.Flat.of_linearEquiv ULift.moduleEquiv
 

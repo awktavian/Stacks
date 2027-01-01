@@ -64,7 +64,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- `AlgebraicGeometry.Space.TransitionCommutes` for a morphism equal to one for which it holds. -/
 theorem transitionCommutes_of_hom_eq {U V : AlgebraicSpaces B S hS} {a b : V ⟶ U}
-    {F G : Modules.{u, u} B S hS U.1 U.2}
+    {F G : Modules.{u, u} B S hS U.obj U.property}
     {α : (modulePullback B S hS a).obj F ⟶ (modulePullback B S hS b).obj F}
     {β : (modulePullback B S hS a).obj G ⟶ (modulePullback B S hS b).obj G} {f g : F ⟶ G}
     (e : f = g) (hg : TransitionCommutes B S hS α β g) : TransitionCommutes B S hS α β f :=

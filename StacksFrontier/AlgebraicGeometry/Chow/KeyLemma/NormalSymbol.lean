@@ -108,12 +108,12 @@ discrete valuation ring; the uniformizer it is built from does not matter, by
 `Stacks.Chow.dvrRegularTameSymbol_irreducible_congr`. -/
 noncomputable def normalHeightOneSymbol {A : Type u} [CommRing A] [IsDomain A]
     [IsNoetherianRing A] [IsIntegrallyClosed A] (p : HeightOnePrime A) :
-    RegularTameSymbol (Localization.AtPrime p.1.asIdeal) :=
-  let _ : IsDiscreteValuationRing (Localization.AtPrime p.1.asIdeal) :=
-    isDiscreteValuationRing_localization_of_height_eq_one p.1.asIdeal p.2
+    RegularTameSymbol (Localization.AtPrime p.val.asIdeal) :=
+  let _ : IsDiscreteValuationRing (Localization.AtPrime p.val.asIdeal) :=
+    isDiscreteValuationRing_localization_of_height_eq_one p.val.asIdeal p.property
   dvrRegularTameSymbol
     (Classical.choose_spec
-      (IsDiscreteValuationRing.exists_irreducible (Localization.AtPrime p.1.asIdeal)))
+      (IsDiscreteValuationRing.exists_irreducible (Localization.AtPrime p.val.asIdeal)))
 
 /-- **A Noetherian domain with a nonzero nonunit has a height-one prime.** A minimal prime over
 the principal ideal the element generates has height at most one by Krull's height theorem, and

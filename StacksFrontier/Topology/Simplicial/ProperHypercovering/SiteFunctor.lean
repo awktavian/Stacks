@@ -68,49 +68,49 @@ section OpensLift
 variable {S} (Y : S.category) (V : Opens Y.obj)
 
 /-- The open immersion `V → Y` attached to an open subset is a monomorphism of the site. -/
-instance instMonoOpensToSliceHom : Mono ((S.opensToSlice Y).1.obj V).hom :=
-  ConcreteCategory.mono_of_injective _ ((S.opensToSlice Y).2 V).1.injective
+instance instMonoOpensToSliceHom : Mono ((S.opensToSlice Y).val.obj V).hom :=
+  ConcreteCategory.mono_of_injective _ ((S.opensToSlice Y).property V).1.injective
 
 /-- Two maps into an open subspace agree as soon as they agree after the open immersion. -/
-theorem opensToSlice_hom_ext {Z : S.category} {f g : Z ⟶ ((S.opensToSlice Y).1.obj V).left}
-    (h : f ≫ ((S.opensToSlice Y).1.obj V).hom = g ≫ ((S.opensToSlice Y).1.obj V).hom) :
+theorem opensToSlice_hom_ext {Z : S.category} {f g : Z ⟶ ((S.opensToSlice Y).val.obj V).left}
+    (h : f ≫ ((S.opensToSlice Y).val.obj V).hom = g ≫ ((S.opensToSlice Y).val.obj V).hom) :
     f = g :=
   (cancel_mono _).1 h
 
 /-- A map which factors through an open subspace has its image in that open subset. -/
-theorem mem_of_factors {Z : S.category} (f : Z ⟶ ((S.opensToSlice Y).1.obj V).left)
-    (z : Z.obj) : (f ≫ ((S.opensToSlice Y).1.obj V).hom) z ∈ V := by
-  have h := ((S.opensToSlice Y).2 V).2
-  show _ ∈ V.1
+theorem mem_of_factors {Z : S.category} (f : Z ⟶ ((S.opensToSlice Y).val.obj V).left)
+    (z : Z.obj) : (f ≫ ((S.opensToSlice Y).val.obj V).hom) z ∈ V := by
+  have h := ((S.opensToSlice Y).property V).2
+  change _ ∈ V.carrier
   rw [← h]
   exact ⟨f z, rfl⟩
 
 /-- A map `Z → Y` whose image lies in an open subset `V` has every value in the image of the open
 immersion `V → Y`. -/
 theorem opensFactor_exists {Z : S.category} (g : Z ⟶ Y) (hg : ∀ z : Z.obj, g z ∈ V)
-    (z : Z.obj) : ∃ y : ((S.opensToSlice Y).1.obj V).left.obj,
-      ((S.opensToSlice Y).1.obj V).hom y = g z := by
-  have h := ((S.opensToSlice Y).2 V).2
-  have hz : g z ∈ V.1 := hg z
+    (z : Z.obj) : ∃ y : ((S.opensToSlice Y).val.obj V).left.obj,
+      ((S.opensToSlice Y).val.obj V).hom y = g z := by
+  have h := ((S.opensToSlice Y).property V).2
+  have hz : g z ∈ V.carrier := hg z
   rw [← h] at hz
   exact hz
 
 /-- The function underlying the factorization of a map through an open subspace containing its
 image. -/
 def opensFactorFun {Z : S.category} (g : Z ⟶ Y) (hg : ∀ z : Z.obj, g z ∈ V) :
-    Z.obj → ((S.opensToSlice Y).1.obj V).left.obj :=
+    Z.obj → ((S.opensToSlice Y).val.obj V).left.obj :=
   fun z => (opensFactor_exists Y V g hg z).choose
 
 /-- The function `opensFactorFun Y V g hg` followed by the open immersion `V → Y` is `g`. -/
 theorem opensFactorFun_spec {Z : S.category} (g : Z ⟶ Y) (hg : ∀ z : Z.obj, g z ∈ V)
-    (z : Z.obj) : ((S.opensToSlice Y).1.obj V).hom (opensFactorFun Y V g hg z) = g z :=
+    (z : Z.obj) : ((S.opensToSlice Y).val.obj V).hom (opensFactorFun Y V g hg z) = g z :=
   (opensFactor_exists Y V g hg z).choose_spec
 
 /-- The function `opensFactorFun` is continuous. -/
 theorem continuous_opensFactorFun {Z : S.category} (g : Z ⟶ Y) (hg : ∀ z : Z.obj, g z ∈ V) :
     Continuous (opensFactorFun Y V g hg) := by
-  rw [((S.opensToSlice Y).2 V).1.isEmbedding.continuous_iff]
-  have : (((S.opensToSlice Y).1.obj V).hom : _ → Y.obj) ∘ opensFactorFun Y V g hg = g :=
+  rw [((S.opensToSlice Y).property V).1.isEmbedding.continuous_iff]
+  have : (((S.opensToSlice Y).val.obj V).hom : _ → Y.obj) ∘ opensFactorFun Y V g hg = g :=
     funext (opensFactorFun_spec Y V g hg)
   rw [this]
   exact (ConcreteCategory.hom ((toTop S).map g)).continuous
@@ -118,19 +118,19 @@ theorem continuous_opensFactorFun {Z : S.category} (g : Z ⟶ Y) (hg : ∀ z : Z
 /-- The factorization of a map through an open subspace containing its image, on underlying
 spaces. -/
 def opensFactorTop {Z : S.category} (g : Z ⟶ Y) (hg : ∀ z : Z.obj, g z ∈ V) :
-    (toTop S).obj Z ⟶ (toTop S).obj ((S.opensToSlice Y).1.obj V).left :=
+    (toTop S).obj Z ⟶ (toTop S).obj ((S.opensToSlice Y).val.obj V).left :=
   TopCat.ofHom ⟨opensFactorFun Y V g hg, continuous_opensFactorFun Y V g hg⟩
 
 /-- A map `Z → Y` whose image lies in an open subset `V` factors through the open subspace
 `V`. -/
 def opensFactor {Z : S.category} (g : Z ⟶ Y) (hg : ∀ z : Z.obj, g z ∈ V) :
-    Z ⟶ ((S.opensToSlice Y).1.obj V).left :=
+    Z ⟶ ((S.opensToSlice Y).val.obj V).left :=
   (toTopFullyFaithful S).preimage (opensFactorTop Y V g hg)
 
 /-- The factorization through an open subspace is a factorization. -/
 @[reassoc (attr := simp)]
 theorem opensFactor_comp {Z : S.category} (g : Z ⟶ Y) (hg : ∀ z : Z.obj, g z ∈ V) :
-    opensFactor Y V g hg ≫ ((S.opensToSlice Y).1.obj V).hom = g := by
+    opensFactor Y V g hg ≫ ((S.opensToSlice Y).val.obj V).hom = g := by
   apply (toTopFullyFaithful S).map_injective
   rw [Functor.map_comp, opensFactor, Functor.FullyFaithful.map_preimage]
   ext z
@@ -153,7 +153,7 @@ abbrev spaceAugmentation :
 /-- The open immersion `V → U_n` attached to a simplicial open `V ⊆ U_n`, as an object over
 `U_n`. -/
 abbrev simplicialOpenSlice (P : SimplicialOpen (simplicialSpace S U)) : Over (U.obj P.degree) :=
-  (S.opensToSlice (U.obj P.degree)).1.obj P.toOpens
+  (S.opensToSlice (U.obj P.degree)).val.obj P.toOpens
 
 variable {S U}
 
@@ -395,17 +395,17 @@ theorem siteFunctor_coverPreserving :
   obtain ⟨R₀, ⟨hlev, hcov⟩, hle⟩ := (SimplicialOpen.mem_grothendieckTopology _ P R).1 hR
   let B : S.category := (simplicialOpenSlice S U P).left
   let ι := {p : Σ Q : SimplicialOpen (simplicialSpace S U), Q ⟶ P // R₀ p.2}
-  let T : Presieve B := Presieve.ofArrows (fun i : ι => (simplicialOpenSlice S U i.1.1).left)
-    (fun i => siteFunctorMapLeft S U i.1.2)
-  have hiso : ∀ i : ι, IsIso (U.map i.1.2.base) := fun i => by
-    obtain ⟨e, he⟩ := hlev _ _ i.2
+  let T : Presieve B := Presieve.ofArrows (fun i : ι => (simplicialOpenSlice S U i.val.1).left)
+    (fun i => siteFunctorMapLeft S U i.val.2)
+  have hiso : ∀ i : ι, IsIso (U.map i.val.2.base) := fun i => by
+    obtain ⟨e, he⟩ := hlev _ _ i.property
     rw [he]
     infer_instance
   have hT : T ∈ S.zariskiPrecoverage B := by
-    show T ∈ (TopCat.precoverage.comap (toTop S)) B
+    change T ∈ (TopCat.precoverage.comap (toTop S)) B
     rw [Precoverage.mem_comap_iff]
     simp only [T, Presieve.map_ofArrows]
-    show _ ∧ _
+    change _ ∧ _
     constructor
     · rw [Presieve.ofArrows_mem_comap_jointlySurjectivePrecoverage_iff]
       intro y
@@ -414,23 +414,23 @@ theorem siteFunctor_coverPreserving :
       obtain ⟨Q, f, hf, y', hy', hfy⟩ := hcov _ hy
       refine ⟨⟨⟨Q, f⟩, hf⟩, ?_⟩
       obtain ⟨w, hw⟩ : y' ∈ Set.range ((simplicialOpenSlice S U Q).hom : _ → _) := by
-        rw [((S.opensToSlice (U.obj Q.degree)).2 Q.toOpens).2]
+        rw [((S.opensToSlice (U.obj Q.degree)).property Q.toOpens).2]
         exact hy'
       refine ⟨w, ?_⟩
-      apply ((S.opensToSlice (U.obj P.degree)).2 P.toOpens).1.injective
+      apply ((S.opensToSlice (U.obj P.degree)).property P.toOpens).1.injective
       have hc := ConcreteCategory.congr_hom (siteFunctorMapLeft_comp S U f) w
       exact hc.trans ((congrArg _ hw).trans hfy)
     · rw [MorphismProperty.ofArrows_mem_precoverage]
       intro i
       have := hiso i
-      have hwhole := ((S.opensToSlice (U.obj P.degree)).2 P.toOpens).1
+      have hwhole := ((S.opensToSlice (U.obj P.degree)).property P.toOpens).1
       have hinto : Topology.IsOpenEmbedding
-          (((simplicialOpenSlice S U i.1.1).hom ≫ U.map i.1.2.base : _ ⟶ _) : _ → _) :=
-        (TopCat.homeoOfIso (asIso ((toTop S).map (U.map i.1.2.base)))).isOpenEmbedding.comp
-          ((S.opensToSlice (U.obj i.1.1.degree)).2 i.1.1.toOpens).1
-      rw [← siteFunctorMapLeft_comp S U i.1.2] at hinto
+          (((simplicialOpenSlice S U i.val.1).hom ≫ U.map i.val.2.base : _ ⟶ _) : _ → _) :=
+        (TopCat.homeoOfIso (asIso ((toTop S).map (U.map i.val.2.base)))).isOpenEmbedding.comp
+          ((S.opensToSlice (U.obj i.val.1.degree)).property i.val.1.toOpens).1
+      rw [← siteFunctorMapLeft_comp S U i.val.2] at hinto
       exact Topology.IsOpenEmbedding.of_comp _ hwhole hinto
-  show verticalSieve _ ∈ (S.qcSite.grothendieckTopology.over X)
+  change verticalSieve _ ∈ (S.qcSite.grothendieckTopology.over X)
     ((siteFunctor.{x} S U a).obj P).left
   rw [GrothendieckTopology.mem_over_iff]
   apply S.zariskiTopology_le_qc
@@ -439,7 +439,7 @@ theorem siteFunctor_coverPreserving :
   apply (Sieve.generate_le_iff _ _).2
   rintro W g ⟨i⟩
   refine (Sieve.overEquiv_iff (Y := ((siteFunctor.{x} S U a).obj P).left) _
-    (siteFunctorMapLeft S U i.1.2)).2 ?_
+    (siteFunctorMapLeft S U i.val.2)).2 ?_
   obtain ⟨⟨⟨d, VQ⟩, f⟩, hf⟩ := i
   obtain ⟨e, he⟩ := hlev _ f hf
   dsimp only at e
@@ -449,7 +449,7 @@ theorem siteFunctor_coverPreserving :
   let g' : Over.mk (siteFunctorMapLeft S U f ≫ ((siteFunctor.{x} S U a).obj P).left.hom) ⟶
       ((siteFunctor.{x} S U a).obj Q).left :=
     Over.homMk (𝟙 _) (by
-      show 𝟙 _ ≫ (simplicialOpenSlice S U Q).hom ≫ a.app P.degree =
+      change 𝟙 _ ≫ (simplicialOpenSlice S U Q).hom ≫ a.app P.degree =
         siteFunctorMapLeft S U f ≫ (simplicialOpenSlice S U P).hom ≫ a.app P.degree
       rw [siteFunctorMapLeft_comp_assoc, hbase, CategoryTheory.Functor.map_id,
         Category.id_comp, Category.id_comp])
@@ -458,7 +458,7 @@ theorem siteFunctor_coverPreserving :
   let k : verticalObject ((siteFunctor.{x} S U a).obj P) gP ⟶ (siteFunctor.{x} S U a).obj Q :=
     qcTotalHomMk g' (𝟙 _) (by
       rw [structureMap_verticalObject]
-      show 𝟙 _ ≫ structureMap (siteFunctorObj.{x} S U a Q) =
+      change 𝟙 _ ≫ structureMap (siteFunctorObj.{x} S U a Q) =
         siteFunctorMapLeft S U f ≫ structureMap (siteFunctorObj.{x} S U a P) ≫ U.map (𝟙 _)
       rw [structureMap_siteFunctorObj, structureMap_siteFunctorObj,
         CategoryTheory.Functor.map_id, Category.comp_id, Category.id_comp,
@@ -467,7 +467,7 @@ theorem siteFunctor_coverPreserving :
   apply Comma.hom_ext
   · apply Over.OverMorphism.ext
     exact (Category.id_comp _).symm
-  · show 𝟙 _ = 𝟙 _ ≫ f.base
+  · change 𝟙 _ = 𝟙 _ ≫ f.base
     rw [hbase, Category.id_comp]
 
 /-- The functor `U_Zar → (LC_qc/U)_total`, `V ↦ V/U_n`, is continuous. -/

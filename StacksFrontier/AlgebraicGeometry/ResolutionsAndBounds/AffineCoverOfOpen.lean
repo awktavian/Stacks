@@ -49,8 +49,8 @@ variable {X : Scheme.{u}}
 
 /-- The underlying set of an open together with finitely many affine opens is the union. -/
 private theorem coe_sup_biSup_affineOpens (U : X.Opens) (s : Finset X.affineOpens) :
-    (U ⊔ ⨆ V ∈ s, (V : X.Opens) : X.Opens).1
-      = U.1 ∪ ⋃ V ∈ s, ((V : X.Opens) : Set X) := by
+    (U ⊔ ⨆ V ∈ s, (V : X.Opens) : X.Opens).carrier
+      = U.carrier ∪ ⋃ V ∈ s, ((V : X.Opens) : Set X) := by
   simp
 
 /-- On a quasi-compact scheme, any open together with finitely many affine opens covers the whole
@@ -64,24 +64,24 @@ theorem exists_finset_affineOpens_sup_eq_top [CompactSpace X] (U : X.Opens) :
     have hx : x ∈ (⨆ V : X.affineOpens, (V : X.Opens)) := by rw [hcover]; trivial
     simpa using hx
   obtain ⟨s, hs⟩ := isCompact_univ.elim_finite_subcover
-    (fun V : X.affineOpens => ((V : X.Opens) : Set X)) (fun V => (V : X.Opens).2) hsub
+    (fun V : X.affineOpens => ((V : X.Opens) : Set X)) (fun V => (V : X.Opens).is_open') hsub
   refine ⟨s, Opens.ext ?_⟩
   exact (coe_sup_biSup_affineOpens U s).trans
     (Set.univ_subset_iff.mp (hs.trans Set.subset_union_right))
 
 /-- A quasi-compact open together with finitely many affine opens is quasi-compact. -/
-theorem isCompact_sup_biSup_affineOpens {U : X.Opens} (hU : IsCompact U.1)
+theorem isCompact_sup_biSup_affineOpens {U : X.Opens} (hU : IsCompact U.carrier)
     (s : Finset X.affineOpens) :
-    IsCompact ((U ⊔ ⨆ V ∈ s, (V : X.Opens)) : X.Opens).1 := by
+    IsCompact ((U ⊔ ⨆ V ∈ s, (V : X.Opens)) : X.Opens).carrier := by
   classical
   rw [coe_sup_biSup_affineOpens]
-  exact hU.union (s.isCompact_biUnion fun V _ => V.2.isCompact)
+  exact hU.union (s.isCompact_biUnion fun V _ => V.property.isCompact)
 
 /-- The inclusion of a quasi-compact open of a quasi-separated scheme is a quasi-compact
 morphism. -/
-theorem quasiCompact_opens_ι [QuasiSeparatedSpace X] {U : X.Opens} (hU : IsCompact U.1) :
+theorem quasiCompact_opens_ι [QuasiSeparatedSpace X] {U : X.Opens} (hU : IsCompact U.carrier) :
     QuasiCompact U.ι :=
   quasiCompact_iff_isSpectralMap.mpr
-    (IsRetrocompact_iff_isSpectralMap_subtypeVal.mp (hU.isRetrocompact U.2))
+    (IsRetrocompact_iff_isSpectralMap_subtypeVal.mp (hU.isRetrocompact U.is_open'))
 
 end AlgebraicGeometry

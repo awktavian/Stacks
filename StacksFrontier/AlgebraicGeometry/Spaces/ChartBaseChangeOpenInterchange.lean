@@ -63,7 +63,7 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.1)
+    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.obj)
 
 /-- The cartesian projection `V ×_Y X ⟶ V` of Stacks 03G2, part (4), read on the underlying
 schemes of the two charts. -/
@@ -77,19 +77,19 @@ variable (O : (chartScheme V).Opens)
 `V ×_Y X ⟶ V` to the Zariski open `O` and its preimage, read as a morphism of the big fppf
 category over `S` from the open chart of `V ×_Y X` to the open chart of `V`. -/
 def openChartSmallBaseChangeProjection :
-    (SmallEtale.toOver B S hS X.1).obj (openChart B S hS X.1
+    (SmallEtale.toOver B S hS X.obj).obj (openChart B S hS X.obj
         ((smallBaseChange B S hS f hf).obj V)
         (smallBaseChangeSchemeProjection B S hS f hf V ⁻¹ᵁ O)) ⟶
-      (SmallEtale.toOver B S hS Y.1).obj (openChart B S hS Y.1 V O) :=
+      (SmallEtale.toOver B S hS Y.obj).obj (openChart B S hS Y.obj V O) :=
   openSubHomOfRestrict (hf.snd V.obj.hom) O
 
 /-- **The open chart of `V ×_Y X` cut out by the preimage of `O` is a fibre product of
 `openChart V O` along `f`.** -/
 theorem isPullback_openChart_smallBaseChange :
-    IsPullback (openChart B S hS X.1 ((smallBaseChange B S hS f hf).obj V)
+    IsPullback (openChart B S hS X.obj ((smallBaseChange B S hS f hf).obj V)
         (smallBaseChangeSchemeProjection B S hS f hf V ⁻¹ᵁ O)).obj.hom
       (yoneda.map (openChartSmallBaseChangeProjection B S hS f hf V O)) f.hom
-      (openChart B S hS Y.1 V O).obj.hom :=
+      (openChart B S hS Y.obj V O).obj.hom :=
   ((isPullback_openSubHomOfRestrict (hf.snd V.obj.hom) O).map yoneda).paste_horiz
     (hf.isPullback V.obj.hom)
 
@@ -97,17 +97,17 @@ theorem isPullback_openChart_smallBaseChange :
 `openChart V O` is isomorphic to the open subobject of the object representing `V ×_Y X` that
 the preimage of `O` cuts out. -/
 def openChartBaseChangeIso :
-    hf.pullback (openChart B S hS Y.1 V O).obj.hom ≅
-      (openChart B S hS X.1 ((smallBaseChange B S hS f hf).obj V)
+    hf.pullback (openChart B S hS Y.obj V O).obj.hom ≅
+      (openChart B S hS X.obj ((smallBaseChange B S hS f hf).obj V)
         (smallBaseChangeSchemeProjection B S hS f hf V ⁻¹ᵁ O)).obj.left :=
-  yoneda.preimageIso ((hf.isPullback (openChart B S hS Y.1 V O).obj.hom).isoIsPullback _ _
+  yoneda.preimageIso ((hf.isPullback (openChart B S hS Y.obj V O).obj.hom).isoIsPullback _ _
     (isPullback_openChart_smallBaseChange B S hS f hf V O))
 
 /-- `AlgebraicGeometry.Space.openChartBaseChangeIso` is, after `CategoryTheory.yoneda`, the
 comparison isomorphism of the two fibre products of `openChart V O ⟶ Y ⟵ X`. -/
 theorem yoneda_map_openChartBaseChangeIso_hom :
     yoneda.map (openChartBaseChangeIso B S hS f hf V O).hom =
-      ((hf.isPullback (openChart B S hS Y.1 V O).obj.hom).isoIsPullback _ _
+      ((hf.isPullback (openChart B S hS Y.obj V O).obj.hom).isoIsPullback _ _
         (isPullback_openChart_smallBaseChange B S hS f hf V O)).hom :=
   yoneda.map_preimage _
 
@@ -115,9 +115,9 @@ theorem yoneda_map_openChartBaseChangeIso_hom :
 the open subobject of `V ×_Y X` it is the chart of the base change of `openChart V O`. -/
 theorem openChartBaseChangeIso_hom_comp_hom :
     yoneda.map (openChartBaseChangeIso B S hS f hf V O).hom ≫
-        (openChart B S hS X.1 ((smallBaseChange B S hS f hf).obj V)
+        (openChart B S hS X.obj ((smallBaseChange B S hS f hf).obj V)
           (smallBaseChangeSchemeProjection B S hS f hf V ⁻¹ᵁ O)).obj.hom =
-      hf.fst (openChart B S hS Y.1 V O).obj.hom :=
+      hf.fst (openChart B S hS Y.obj V O).obj.hom :=
   by
   rw [yoneda_map_openChartBaseChangeIso_hom]
   exact IsPullback.isoIsPullback_hom_fst _ _ _ _
@@ -128,7 +128,7 @@ cartesian projection of the smaller chart it is the cartesian projection of the 
 theorem openChartBaseChangeIso_hom_comp_projection :
     (openChartBaseChangeIso B S hS f hf V O).hom ≫
         openChartSmallBaseChangeProjection B S hS f hf V O =
-      hf.snd (openChart B S hS Y.1 V O).obj.hom :=
+      hf.snd (openChart B S hS Y.obj V O).obj.hom :=
   yoneda.map_injective (by
     rw [yoneda.map_comp, yoneda_map_openChartBaseChangeIso_hom]
     exact IsPullback.isoIsPullback_hom_snd _ _ _ _)
@@ -138,10 +138,10 @@ theorem openChartBaseChangeIso_hom_comp_projection :
 `chartScheme V`, the base change of the open chart `openChart V O` is the open chart of
 `V ×_Y X` cut out by the preimage of `O` along the cartesian projection. -/
 def smallBaseChangeOpenChartIso :
-    (smallBaseChange B S hS f hf).obj (openChart B S hS Y.1 V O) ≅
-      openChart B S hS X.1 ((smallBaseChange B S hS f hf).obj V)
+    (smallBaseChange B S hS f hf).obj (openChart B S hS Y.obj V O) ≅
+      openChart B S hS X.obj ((smallBaseChange B S hS f hf).obj V)
         (smallBaseChangeSchemeProjection B S hS f hf V ⁻¹ᵁ O) :=
-  (IsEtaleChart B S hS X.1).isoMk (CostructuredArrow.isoMk
+  (IsEtaleChart B S hS X.obj).isoMk (CostructuredArrow.isoMk
     (openChartBaseChangeIso B S hS f hf V O)
     (openChartBaseChangeIso_hom_comp_hom B S hS f hf V O))
 
@@ -149,8 +149,8 @@ def smallBaseChangeOpenChartIso :
 of the open chart rather than as the fibre product of the representability witness; the two
 spellings are definitionally but not syntactically equal. -/
 def smallBaseChangeOpenChartLeftIso :
-    ((smallBaseChange B S hS f hf).obj (openChart B S hS Y.1 V O)).obj.left ≅
-      (openChart B S hS X.1 ((smallBaseChange B S hS f hf).obj V)
+    ((smallBaseChange B S hS f hf).obj (openChart B S hS Y.obj V O)).obj.left ≅
+      (openChart B S hS X.obj ((smallBaseChange B S hS f hf).obj V)
         (smallBaseChangeSchemeProjection B S hS f hf V ⁻¹ᵁ O)).obj.left :=
   openChartBaseChangeIso B S hS f hf V O
 
@@ -161,7 +161,7 @@ at the open chart. -/
 theorem smallBaseChangeOpenChartLeftIso_hom_comp_projection :
     (smallBaseChangeOpenChartLeftIso B S hS f hf V O).hom ≫
         openChartSmallBaseChangeProjection B S hS f hf V O =
-      (smallBaseChangeProjection B S hS f hf).app (openChart B S hS Y.1 V O) :=
+      (smallBaseChangeProjection B S hS f hf).app (openChart B S hS Y.obj V O) :=
   openChartBaseChangeIso_hom_comp_projection B S hS f hf V O
 
 /-! ### Naturality in the open -/
@@ -179,10 +179,10 @@ theorem smallBaseChangeSchemeProjection_preimage_mono (hO : O₁ ≤ O₂) :
 /-- The inclusion of the open charts of `V ×_Y X` cut out by the preimages of two nested
 Zariski opens of `chartScheme V`, as a morphism of the big fppf category over `S`. -/
 def openChartSmallBaseChangeHomOfLE (hO : O₁ ≤ O₂) :
-    (SmallEtale.toOver B S hS X.1).obj (openChart B S hS X.1
+    (SmallEtale.toOver B S hS X.obj).obj (openChart B S hS X.obj
         ((smallBaseChange B S hS f hf).obj V)
         (smallBaseChangeSchemeProjection B S hS f hf V ⁻¹ᵁ O₁)) ⟶
-      (SmallEtale.toOver B S hS X.1).obj (openChart B S hS X.1
+      (SmallEtale.toOver B S hS X.obj).obj (openChart B S hS X.obj
         ((smallBaseChange B S hS f hf).obj V)
         (smallBaseChangeSchemeProjection B S hS f hf V ⁻¹ᵁ O₂)) :=
   openSubHomOfLE _ (smallBaseChangeSchemeProjection_preimage_mono B S hS f hf V hO)
@@ -194,9 +194,9 @@ theorem openChartSmallBaseChangeHomOfLE_comp_projection (hO : O₁ ≤ O₂) :
     openChartSmallBaseChangeHomOfLE B S hS f hf V hO ≫
         openChartSmallBaseChangeProjection B S hS f hf V O₂ =
       openChartSmallBaseChangeProjection B S hS f hf V O₁ ≫
-        (openChartHomOfLE B S hS Y.1 V hO).hom.left := by
+        (openChartHomOfLE B S hS Y.obj V hO).hom.left := by
   refine Over.OverMorphism.ext (B.inclusion.map_injective ?_)
-  show (chartScheme ((smallBaseChange B S hS f hf).obj V)).homOfLE
+  change (chartScheme ((smallBaseChange B S hS f hf).obj V)).homOfLE
         (smallBaseChangeSchemeProjection_preimage_mono B S hS f hf V hO) ≫
       (smallBaseChangeSchemeProjection B S hS f hf V ∣_ O₂) =
     (smallBaseChangeSchemeProjection B S hS f hf V ∣_ O₁) ≫ (chartScheme V).homOfLE hO
@@ -206,23 +206,23 @@ theorem openChartSmallBaseChangeHomOfLE_comp_projection (hO : O₁ ≤ O₂) :
 /-- **The isomorphism `AlgebraicGeometry.Space.smallBaseChangeOpenChartIso` is natural in the
 Zariski open.** -/
 theorem smallBaseChangeOpenChartIso_naturality (hO : O₁ ≤ O₂) :
-    (smallBaseChange B S hS f hf).map (openChartHomOfLE B S hS Y.1 V hO) ≫
+    (smallBaseChange B S hS f hf).map (openChartHomOfLE B S hS Y.obj V hO) ≫
         (smallBaseChangeOpenChartIso B S hS f hf V O₂).hom =
       (smallBaseChangeOpenChartIso B S hS f hf V O₁).hom ≫
-        openChartHomOfLE B S hS X.1 ((smallBaseChange B S hS f hf).obj V)
+        openChartHomOfLE B S hS X.obj ((smallBaseChange B S hS f hf).obj V)
           (smallBaseChangeSchemeProjection_preimage_mono B S hS f hf V hO) := by
   refine ObjectProperty.hom_ext _ (CostructuredArrow.hom_ext _ _ (yoneda.map_injective ?_))
   refine (isPullback_openChart_smallBaseChange B S hS f hf V O₂).hom_ext ?_ ?_
   · exact (CostructuredArrow.w (((smallBaseChange B S hS f hf).map
-        (openChartHomOfLE B S hS Y.1 V hO) ≫
+        (openChartHomOfLE B S hS Y.obj V hO) ≫
         (smallBaseChangeOpenChartIso B S hS f hf V O₂).hom).hom)).trans
       (CostructuredArrow.w (((smallBaseChangeOpenChartIso B S hS f hf V O₁).hom ≫
-        openChartHomOfLE B S hS X.1 ((smallBaseChange B S hS f hf).obj V)
+        openChartHomOfLE B S hS X.obj ((smallBaseChange B S hS f hf).obj V)
           (smallBaseChangeSchemeProjection_preimage_mono B S hS f hf V hO)).hom)).symm
   · refine (yoneda.map_comp _ _).symm.trans
       ((congrArg yoneda.map ?_).trans (yoneda.map_comp _ _))
-    show (smallBaseChange B S hS f hf ⋙ SmallEtale.toOver B S hS X.1).map
-          (openChartHomOfLE B S hS Y.1 V hO) ≫
+    change (smallBaseChange B S hS f hf ⋙ SmallEtale.toOver B S hS X.obj).map
+          (openChartHomOfLE B S hS Y.obj V hO) ≫
         (smallBaseChangeOpenChartLeftIso B S hS f hf V O₂).hom ≫
           openChartSmallBaseChangeProjection B S hS f hf V O₂ =
       (smallBaseChangeOpenChartLeftIso B S hS f hf V O₁).hom ≫
@@ -232,15 +232,15 @@ theorem smallBaseChangeOpenChartIso_naturality (hO : O₁ ≤ O₂) :
       openChartSmallBaseChangeHomOfLE_comp_projection, ← Category.assoc,
       smallBaseChangeOpenChartLeftIso_hom_comp_projection]
     exact (smallBaseChangeProjection B S hS f hf).naturality
-      (openChartHomOfLE B S hS Y.1 V hO)
+      (openChartHomOfLE B S hS Y.obj V hO)
 
 /-- **Chart base change commutes with Zariski opens, as a natural isomorphism of functors of the
 open.**  Cutting a Zariski open out of `V` and then base changing along `f` is, naturally in the
 open, cutting its preimage out of `V ×_Y X`. -/
 def smallBaseChangeOpenChartFunctorIso :
-    openChartFunctor B S hS Y.1 V ⋙ smallBaseChange B S hS f hf ≅
+    openChartFunctor B S hS Y.obj V ⋙ smallBaseChange B S hS f hf ≅
       Opens.map (smallBaseChangeSchemeProjection B S hS f hf V).base ⋙
-        openChartFunctor B S hS X.1 ((smallBaseChange B S hS f hf).obj V) :=
+        openChartFunctor B S hS X.obj ((smallBaseChange B S hS f hf).obj V) :=
   NatIso.ofComponents (fun O ↦ smallBaseChangeOpenChartIso B S hS f hf V O)
     (fun i ↦ smallBaseChangeOpenChartIso_naturality B S hS f hf V i.le)
 
@@ -258,12 +258,12 @@ theorem smallBaseChangeOpenChartIso_hom_hom_left :
 change of the open chart `openChart V O` are the regular functions on the Zariski open of
 `V ×_Y X` that `O` pulls back to. -/
 def structureSheafSmallBaseChangeOpenChartIso :
-    (structureSheaf B S hS X.1 X.2).obj.obj
-        (op ((smallBaseChange B S hS f hf).obj (openChart B S hS Y.1 V O))) ≅
-      (structureSheaf B S hS X.1 X.2).obj.obj
-        (op (openChart B S hS X.1 ((smallBaseChange B S hS f hf).obj V)
+    (structureSheaf B S hS X.obj X.property).obj.obj
+        (op ((smallBaseChange B S hS f hf).obj (openChart B S hS Y.obj V O))) ≅
+      (structureSheaf B S hS X.obj X.property).obj.obj
+        (op (openChart B S hS X.obj ((smallBaseChange B S hS f hf).obj V)
           (smallBaseChangeSchemeProjection B S hS f hf V ⁻¹ᵁ O))) :=
-  (structureSheaf B S hS X.1 X.2).obj.mapIso
+  (structureSheaf B S hS X.obj X.property).obj.mapIso
     (smallBaseChangeOpenChartIso B S hS f hf V O).symm.op
 
 end AlgebraicGeometry.Space

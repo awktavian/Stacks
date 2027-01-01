@@ -9,6 +9,7 @@ public import StacksFrontier.AlgebraicGeometry.FormalSpace.Representable
 public import StacksFrontier.AlgebraicGeometry.Spaces.EtaleCharts
 public import StacksFrontier.AlgebraicGeometry.Topologies.Fppf.FibreProducts
 import StacksFrontier.AlgebraicGeometry.Spaces.Category
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Étale coverings by formal algebraic spaces

@@ -39,16 +39,16 @@ charts, is the prime of the target chart at the image point: the germ maps inter
 map with the local map of stalks, and a local map pulls the maximal ideal back to the maximal
 ideal. -/
 theorem comap_chartPrimeAt {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom) (x : chartScheme d.U) :
-    (chartPrimeAt B S hS X.2 d.U x).comap (chartDiagramPullback B S hS f d).hom =
-      chartPrimeAt B S hS Y.2 d.V (((BigFppfOver.toScheme B S hS).map d.g).base x) := by
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom) (x : chartScheme d.U) :
+    (chartPrimeAt B S hS X.property d.U x).comap (chartDiagramPullback B S hS f d).hom =
+      chartPrimeAt B S hS Y.property d.V (((BigFppfOver.toScheme B S hS).map d.g).base x) := by
   set r := (BigFppfOver.toScheme B S hS).map d.g
   ext a
   have h : ((chartScheme d.U).presheaf.germ ⊤ x trivial).hom
         ((chartDiagramPullback B S hS f d).hom a) =
       (r.stalkMap x).hom (((chartScheme d.V).presheaf.germ ⊤ (r.base x) trivial).hom a) :=
     (Scheme.Hom.germ_stalkMap_apply r ⊤ x trivial a).symm
-  show ((chartScheme d.U).presheaf.germ ⊤ x trivial).hom
+  change ((chartScheme d.U).presheaf.germ ⊤ x trivial).hom
       ((chartDiagramPullback B S hS f d).hom a) ∈ IsLocalRing.maximalIdeal _ ↔
     ((chartScheme d.V).presheaf.germ ⊤ (r.base x) trivial).hom a ∈ IsLocalRing.maximalIdeal _
   rw [h, ← Ideal.mem_comap, IsLocalRing.maximalIdeal_comap]
@@ -84,10 +84,10 @@ theorem bijective_chartPrimeAt (W : SmallEtale B S hS X) (hW : IsAffine (chartSc
     simp only [chartPrimeAt_eq_asIdeal_chartIsoSpecHomeo B S hS hX W hW] at h'
     exact congrArg Subtype.val ((chartIsoSpecHomeo B S hS W hW).injective (PrimeSpectrum.ext h'))
   · obtain ⟨w, hw⟩ := (chartIsoSpecHomeo B S hS W hW).surjective
-      (⟨P.asIdeal, P.2⟩ : PrimeSpectrum Γ(chartScheme W, ⊤))
-    exact ⟨w.1, PrimeSpectrum.ext <| by
+      (⟨P.asIdeal, P.isPrime⟩ : PrimeSpectrum Γ(chartScheme W, ⊤))
+    exact ⟨w.val, PrimeSpectrum.ext <| by
       rw [← congrArg PrimeSpectrum.asIdeal hw]
-      exact chartPrimeAt_eq_asIdeal_chartIsoSpecHomeo B S hS hX W hW w.1⟩
+      exact chartPrimeAt_eq_asIdeal_chartIsoSpecHomeo B S hS hX W hW w.val⟩
 
 /-- On an affine chart, the prime at `u` is contained in the prime at `v` exactly when `u`
 specializes to `v`. -/

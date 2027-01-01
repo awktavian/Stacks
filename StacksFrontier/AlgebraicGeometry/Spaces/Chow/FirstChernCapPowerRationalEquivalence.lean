@@ -93,7 +93,7 @@ theorem IsRationallyEquivalentToZeroWithinCanonical.firstChernCap {k : ℤ}
       (integralClosedSubspacePushforward D sX hX (W j) (k + 1) (c j)))
     (fun j => subspacePointSet D.site D.base D.base_mem X (W j).subspace) hWfin
     (fun j =>
-      isRationallyEquivalentToZeroWithinCanonical_firstChernCapCycleMap_integralClosedSubspacePushforward
+isRationallyEquivalentToZeroWithinCanonical_firstChernCapCycleMap_integralClosedSubspacePushforward
         D sX hX k N hN (W j) (c j) (hdim j) (hprin j))
     (fun Z => firstChernCapCycleMap_cycleFamilySum_apply D sX hX k _ W hWfin c Z)).mono
     (Set.iUnion_subset hsub)
@@ -194,46 +194,47 @@ integral closed subspaces of `X` inside `|Y|`
 (`exists_firstChernCapCycleMap_closedSubspaceCyclePushforward_sub_eq_cycleFamilySum`), hence the
 pushforward of such a sum on `Y`. -/
 theorem exists_firstChernCapCycleMap_closedSubspaceCyclePushforward_eq {k : ℤ}
-    (β : CycleGroup D (Y.1.ι ≫ sX) (k + 1)) :
-    ∃ R : CycleGroup D (Y.1.ι ≫ sX) k,
-      IsRationallyEquivalentToZeroCanonical.{u + 1} D (Y.1.ι ≫ sX)
+    (β : CycleGroup D (Y.val.ι ≫ sX) (k + 1)) :
+    ∃ R : CycleGroup D (Y.val.ι ≫ sX) k,
+      IsRationallyEquivalentToZeroCanonical.{u + 1} D (Y.val.ι ≫ sX)
           (isGood_closedSubspace D sX hX Y) k R ∧
         firstChernCapCycleMap D sX hX k (canonicalFirstChernRule D sX hX N hN k)
             (closedSubspaceCyclePushforward D sX hX Y (k + 1) β) =
           closedSubspaceCyclePushforward D sX hX Y k
-            (firstChernCapCycleMap D (Y.1.ι ≫ sX) (isGood_closedSubspace D sX hX Y) k
-              (canonicalFirstChernRule D (Y.1.ι ≫ sX) (isGood_closedSubspace D sX hX Y)
+            (firstChernCapCycleMap D (Y.val.ι ≫ sX) (isGood_closedSubspace D sX hX Y) k
+              (canonicalFirstChernRule D (Y.val.ι ≫ sX) (isGood_closedSubspace D sX hX Y)
                 (closedSubspaceModuleRestrict D sX hX N Y)
-                (modulePullbackInvertible (closedSubspaceHom D.site D.base D.base_mem hX.1 Y.1
-                  Y.2) N hN) k) β + R) := by
+                (modulePullbackInvertible (closedSubspaceHom D.site D.base D.base_mem hX.1 Y.val
+                  Y.property) N hN) k) β + R) := by
   obtain ⟨hk, g, h⟩ :=
     exists_firstChernCapCycleMap_closedSubspaceCyclePushforward_sub_eq_cycleFamilySum D sX hX Y
       N hN β
   have hwithin : IsCanonicallyRationallyEquivalentToZeroWithin.{u, u + 1} D sX hX k
       (firstChernCapCycleMap D sX hX k (canonicalFirstChernRule D sX hX N hN k)
           (closedSubspaceCyclePushforward D sX hX Y (k + 1) β) -
-        closedSubspaceCyclePushforward D sX hX Y k (firstChernCapCycleMap D (Y.1.ι ≫ sX)
-          (isGood_closedSubspace D sX hX Y) k (canonicalFirstChernRule D (Y.1.ι ≫ sX)
+        closedSubspaceCyclePushforward D sX hX Y k (firstChernCapCycleMap D (Y.val.ι ≫ sX)
+          (isGood_closedSubspace D sX hX Y) k (canonicalFirstChernRule D (Y.val.ι ≫ sX)
             (isGood_closedSubspace D sX hX Y) (closedSubspaceModuleRestrict D sX hX N Y)
-            (modulePullbackInvertible (closedSubspaceHom D.site D.base D.base_mem hX.1 Y.1 Y.2)
+            (modulePullbackInvertible
+                (closedSubspaceHom D.site D.base D.base_mem hX.1 Y.val Y.property)
               N hN) k) β))
-      (Set.range (pointsMap D.site D.base D.base_mem Y.1.toFunctor Y.1.ι)) := by
+      (Set.range (pointsMap D.site D.base D.base_mem Y.val.toFunctor Y.val.ι)) := by
     rw [h]
     refine ⟨_, _, locallyFinite_closedSubspaceComponentImage_of_ne_zero D sX hX Y β, _,
       fun V => ?_, fun V => ⟨hk V, g V, rfl⟩, rfl⟩
     rw [IntegralClosedSubspace.subspacePointSet_pushforward]
     exact Set.image_subset_range _ _
-  obtain ⟨R, hR, hpush⟩ := hwithin.exists_cycleGroupClosedPushforward_eq D sX hX (Y.1.ι ≫ sX)
-    (isGood_closedSubspace D sX hX Y) Y.2.2 rfl subset_rfl
+  obtain ⟨R, hR, hpush⟩ := hwithin.exists_cycleGroupClosedPushforward_eq D sX hX (Y.val.ι ≫ sX)
+    (isGood_closedSubspace D sX hX Y) Y.property.2 rfl subset_rfl
   refine ⟨R, hR.isRationallyEquivalentToZeroCanonical, ?_⟩
   rw [map_add]
   exact (eq_add_of_sub_eq' hpush.symm)
 
 /-- Reading a cycle on `Y` in another, equal, degree commutes with pushing it forward to `X`. -/
 theorem cycleGroupCast_closedSubspaceCyclePushforward {a b : ℤ} (h : a = b)
-    (β : CycleGroup D (Y.1.ι ≫ sX) a) :
+    (β : CycleGroup D (Y.val.ι ≫ sX) a) :
     cycleGroupCast D sX h (closedSubspaceCyclePushforward D sX hX Y a β) =
-      closedSubspaceCyclePushforward D sX hX Y b (cycleGroupCast D (Y.1.ι ≫ sX) h β) :=
+      closedSubspaceCyclePushforward D sX hX Y b (cycleGroupCast D (Y.val.ι ≫ sX) h β) :=
   Subtype.ext rfl
 
 /-- **The `s`-fold cap product along the inclusion of a closed subspace, as a pushforward.** For
@@ -248,17 +249,17 @@ equivalent to zero on `Y`
 (`AlgebraicGeometry.Space.exists_firstChernCapCycleMap_closedSubspaceCyclePushforward_eq`), and
 the cap product on `Y` preserves rational equivalence to zero (Stacks 0EQY). -/
 theorem exists_firstChernCapPowCycleMap_closedSubspaceCyclePushforward_eq (s : ℕ) (m : ℤ)
-    (β : CycleGroup D (Y.1.ι ≫ sX) (m + s)) :
-    ∃ R : CycleGroup D (Y.1.ι ≫ sX) m,
-      IsRationallyEquivalentToZeroCanonical.{u + 1} D (Y.1.ι ≫ sX)
+    (β : CycleGroup D (Y.val.ι ≫ sX) (m + s)) :
+    ∃ R : CycleGroup D (Y.val.ι ≫ sX) m,
+      IsRationallyEquivalentToZeroCanonical.{u + 1} D (Y.val.ι ≫ sX)
           (isGood_closedSubspace D sX hX Y) m R ∧
         firstChernCapPowCycleMap D sX hX N hN s m
             (closedSubspaceCyclePushforward D sX hX Y (m + s) β) =
           closedSubspaceCyclePushforward D sX hX Y m
-            (firstChernCapPowCycleMap D (Y.1.ι ≫ sX) (isGood_closedSubspace D sX hX Y)
+            (firstChernCapPowCycleMap D (Y.val.ι ≫ sX) (isGood_closedSubspace D sX hX Y)
               (closedSubspaceModuleRestrict D sX hX N Y)
-              (modulePullbackInvertible (closedSubspaceHom D.site D.base D.base_mem hX.1 Y.1
-                Y.2) N hN) s m β + R) := by
+              (modulePullbackInvertible (closedSubspaceHom D.site D.base D.base_mem hX.1 Y.val
+                Y.property) N hN) s m β + R) := by
   induction s generalizing m with
   | zero =>
     refine ⟨0, isRationallyEquivalentToZeroCanonical_zero D _ _ m, ?_⟩
@@ -266,19 +267,19 @@ theorem exists_firstChernCapPowCycleMap_closedSubspaceCyclePushforward_eq (s : �
     exact Subtype.ext rfl
   | succ s ih =>
     have hYg := isGood_closedSubspace D sX hX Y
-    have hNY := modulePullbackInvertible (closedSubspaceHom D.site D.base D.base_mem hX.1 Y.1 Y.2)
-      N hN
+    have hNY := modulePullbackInvertible
+      (closedSubspaceHom D.site D.base D.base_mem hX.1 Y.val Y.property) N hN
     have hcast : m + ((s + 1 : ℕ) : ℤ) = m + 1 + (s : ℤ) := by push_cast; ring
-    obtain ⟨R₁, hR₁, h₁⟩ := ih (m + 1) (cycleGroupCast D (Y.1.ι ≫ sX) hcast β)
+    obtain ⟨R₁, hR₁, h₁⟩ := ih (m + 1) (cycleGroupCast D (Y.val.ι ≫ sX) hcast β)
     obtain ⟨R₂, hR₂, h₂⟩ := exists_firstChernCapCycleMap_closedSubspaceCyclePushforward_eq D sX hX
-      Y N hN (firstChernCapPowCycleMap D (Y.1.ι ≫ sX) hYg
+      Y N hN (firstChernCapPowCycleMap D (Y.val.ι ≫ sX) hYg
         (closedSubspaceModuleRestrict D sX hX N Y) hNY s (m + 1)
-          (cycleGroupCast D (Y.1.ι ≫ sX) hcast β) + R₁)
-    refine ⟨firstChernCapCycleMap D (Y.1.ι ≫ sX) hYg m (canonicalFirstChernRule D (Y.1.ι ≫ sX)
+          (cycleGroupCast D (Y.val.ι ≫ sX) hcast β) + R₁)
+    refine ⟨firstChernCapCycleMap D (Y.val.ι ≫ sX) hYg m (canonicalFirstChernRule D (Y.val.ι ≫ sX)
       hYg (closedSubspaceModuleRestrict D sX hX N Y) hNY m) R₁ + R₂,
       isRationallyEquivalentToZeroCanonical_add D _ hYg m
         (isRationallyEquivalentToZeroCanonical_firstChernCapCycleMap_canonicalFirstChernRule D
-          (Y.1.ι ≫ sX) hYg m (closedSubspaceModuleRestrict D sX hX N Y) hNY hR₁) hR₂, ?_⟩
+          (Y.val.ι ≫ sX) hYg m (closedSubspaceModuleRestrict D sX hX N Y) hNY hR₁) hR₂, ?_⟩
     simp only [firstChernCapPowCycleMap, AddMonoidHom.comp_apply]
     rw [cycleGroupCast_closedSubspaceCyclePushforward, h₁, h₂]
     exact congrArg _ ((congrArg (· + R₂) (map_add _ _ _)).trans (add_assoc _ _ _))
@@ -331,7 +332,7 @@ theorem properCyclePushforward_firstChernCapPowCycleMap_flatPullbackMap_apply_eq
     (properCyclePushforward D sP hP sX hX hbase hproper.2.1.2 k
         (firstChernCapPowCycleMap D sP hP L hL n k
           (flatPullbackMap D sP hP sX hX π hbase n hflat hr k (k + n) rfl
-            (integralCycle D sX k T hT)))).1 T =
+            (integralCycle D sX k T hT)))).val T =
       (properCyclePushforward D ((T.subspace.preimage π).ι ≫ sP)
           (isGood_ι_preimage_integralClosedSubspace D sP hP sX hX π T)
           (T.subspace.ι ≫ sX) (isGood_integralClosedSubspace D sX hX T)
@@ -353,7 +354,7 @@ theorem properCyclePushforward_firstChernCapPowCycleMap_flatPullbackMap_apply_eq
               k (k + n) rfl
               (integralCycle D (T.subspace.ι ≫ sX) k
                 (IntegralClosedSubspace.top D.site D.base D.base_mem T.isClosedSubspace.1
-                  T.isIntegralSpace) htop)))).1
+                  T.isIntegralSpace) htop)))).val
         (IntegralClosedSubspace.top D.site D.base D.base_mem T.isClosedSubspace.1
           T.isIntegralSpace) := by
   set E : ClosedSubspaces D.site D.base D.base_mem P := ⟨T.subspace.preimage π,
@@ -373,7 +374,7 @@ theorem properCyclePushforward_firstChernCapPowCycleMap_flatPullbackMap_apply_eq
       (isFlat_and_hasRelativeDimension_fromPreimage D sP hP sX hX π hbase n hflat hr T).2
       k (k + n) rfl (integralCycle D (T.subspace.ι ≫ sX) k top htop))
   rw [h₂]
-  rw [properCyclePushforward_cycleGroupClosedPushforward_of_comp_eq D hP hX hEg hTg E.2.2 rfl
+  rw [properCyclePushforward_cycleGroupClosedPushforward_of_comp_eq D hP hX hEg hTg E.property.2 rfl
     T.isClosedSubspace.2 rfl (Subfunctor.fromPreimage_ι T.subspace π) hbase hproper.2.1.2
     (fromPreimage_comp_ι_comp D sP sX π hbase T)
     (isProper_fromPreimage D sX hX sP hP hproper T).2.1.2 k]
@@ -498,7 +499,7 @@ theorem properCyclePushforward_firstChernCapPowCycleMap_flatPullbackMap_apply_pr
     (C : irreducibleComponents (Z.preimagePointSet D.site D.base D.base_mem h)) :
     (properCyclePushforward D sP hP sT hT hπB hproper.2.1.2 k
         (firstChernCapPowCycleMap D sP hP L hL n k
-          (flatPullbackMap D sP hP sT hT π hπB n hflat hr k (k + n) rfl α))).1 Z =
+          (flatPullbackMap D sP hP sT hT π hπB n hflat hr k (k + n) rfl α))).val Z =
       (properCyclePushforward D sP' hP' sU hU hπ'B
           (isProper_of_isPullback D.site D.base D.base_mem hP'.1 hP.1 hU.1 hT.1 sq
             hproper).2.1.2 k
@@ -511,7 +512,7 @@ theorem properCyclePushforward_firstChernCapPowCycleMap_flatPullbackMap_apply_pr
               (flatPullbackMap D sU hU sT hT h hhB 0
                 (isFlat_of_isEtale D.site D.base D.base_mem hh)
                 (hasRelativeDimension_zero_of_isEtale D.site D.base D.base_mem h hT.1 hh) k k
-                (by simp) α)))).1
+                (by simp) α)))).val
         (Z.preimageComponent D.site D.base D.base_mem h hU.1 (D.isDecentSpace_of_isGood sU hU)
           hT.1 C) := by
   have hhflat := isFlat_of_isEtale D.site D.base D.base_mem hh
@@ -527,7 +528,7 @@ theorem properCyclePushforward_firstChernCapPowCycleMap_flatPullbackMap_apply_pr
       (by simp) _ Z C,
     flatPullback_properPushforward_unconditional D sP' hP' sP hP sU hU sT hT hh'B hπ'B hπB hhB 0
       hhflat hhrel sq hproper k k (by simp) Ψ]
-  refine congrArg (fun γ : CycleGroup D sU k => γ.1 _) ?_
+  refine congrArg (fun γ : CycleGroup D sU k => γ.val _) ?_
   have hβ : flatPullbackMap D sP' hP' sP hP h' hh'B 0 hh'.2.1 hh'.2.2 (k + n) (k + n) (by simp)
       (flatPullbackMap D sP hP sT hT π hπB n hflat hr k (k + n) rfl α) =
       flatPullbackMap D sP' hP' sU hU π' hπ'B n hπ'.2.1 hπ'.2.2 k (k + n) rfl

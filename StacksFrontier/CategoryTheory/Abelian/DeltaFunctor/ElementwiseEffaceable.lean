@@ -238,7 +238,7 @@ lemma liftFun_naturality {X X' : A} (f : X ⟶ X') (x : (F.functor (n + 1)).obj 
   let φ : effSeq ι ⟶ effSeq ι' :=
     { τ₁ := f
       τ₂ := pushout.inl ι f
-      τ₃ := cokernel.map ι ι' f (pushout.inl ι f) pushout.condition
+      τ₃ := cokernel.map ι ι' f (pushout.inl ι f) pushout.condition.symm
       comm₁₂ := pushout.condition.symm
       comm₂₃ := by simp }
   rw [← δ_map_τ₃_apply F hS hS' φ n y, liftFun_δ η hS', liftFun_δ η hS,

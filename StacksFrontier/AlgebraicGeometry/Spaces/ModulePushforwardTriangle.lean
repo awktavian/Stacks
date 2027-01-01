@@ -103,7 +103,7 @@ theorem modulePushforwardTriangle_congr_left {f f' : X ⟶ Y} (hff : f = f') {g 
 written as `g_*(f_*N) ≅ k_*N` rather than as `(f_* ⋙ g_*).obj N ≅ k_*.obj N`. -/
 def modulePushforwardTriangleApp (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y Z : AlgebraicSpaces B S hS} {f : X ⟶ Y} {g : Y ⟶ Z} {k : X ⟶ Z} (hk : f ≫ g = k)
-    (N : Modules.{u, u} B S hS X.1 X.2) :
+    (N : Modules.{u, u} B S hS X.obj X.property) :
     (modulePushforward B S hS g).obj ((modulePushforward B S hS f).obj N) ≅
       (modulePushforward B S hS k).obj N :=
   (modulePushforwardTriangle B S hS hk).app N
@@ -111,7 +111,7 @@ def modulePushforwardTriangleApp (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.
 /-- The `hom` of `AlgebraicGeometry.Space.modulePushforwardTriangleApp` is the component of the
 comparison of `AlgebraicGeometry.Space.modulePushforwardTriangle`. -/
 theorem modulePushforwardTriangleApp_hom {f : X ⟶ Y} {g : Y ⟶ Z} {k : X ⟶ Z} (hk : f ≫ g = k)
-    (N : Modules.{u, u} B S hS X.1 X.2) :
+    (N : Modules.{u, u} B S hS X.obj X.property) :
     (modulePushforwardTriangleApp B S hS hk N).hom =
       (modulePushforwardTriangle B S hS hk).hom.app N := rfl
 
@@ -152,7 +152,7 @@ theorem modulePushforwardTriangle_assoc
 theorem modulePushforwardTriangle_hom_app_assoc
     {f : V ⟶ W} {g : W ⟶ X} {p : X ⟶ Z} {k : V ⟶ X} {q : W ⟶ Z} {r : V ⟶ Z}
     (hk : f ≫ g = k) (hq : g ≫ p = q) (hr : f ≫ q = r) (hkr : k ≫ p = r)
-    (N : Modules.{u, u} B S hS V.1 V.2) :
+    (N : Modules.{u, u} B S hS V.obj V.property) :
     (modulePushforward B S hS p).map ((modulePushforwardTriangle B S hS hk).hom.app N) ≫
         (modulePushforwardTriangle B S hS hkr).hom.app N =
       (modulePushforwardTriangle B S hS hq).hom.app ((modulePushforward B S hS f).obj N) ≫

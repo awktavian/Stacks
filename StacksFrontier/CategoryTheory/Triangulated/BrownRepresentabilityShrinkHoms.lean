@@ -166,7 +166,7 @@ theorem mem_addSubgroup_of_isColimit {J : Type u₁} [Category.{v₁} J]
   have helement := ConcreteCategory.congr_hom equality element
   simp only [ConcreteCategory.comp_apply, AddCommGrpCat.hom_ofHom,
     AddMonoidHom.id_apply] at helement
-  exact helement ▸ (ConcreteCategory.hom (hcocone.desc restricted) element).2
+  exact helement ▸ (ConcreteCategory.hom (hcocone.desc restricted) element).property
 
 /-- For a compact object `generator` and a family `family : I → C` indexed by the universe of the
 coproducts, the comparison morphism `⨁ Hom(generator, family i) ⟶ Hom(generator, ∐ family)` is an
@@ -267,7 +267,7 @@ theorem isLeftAdjoint_of_compact_generator
   let : sourceEquivalence.inverse.IsTriangulated :=
     sourceEquivalence.toAdjunction.isTriangulated_rightAdjoint
   let : HasCoproducts.{u₃} (ShrinkHoms C) :=
-    fun I => Adjunction.hasColimitsOfShape_of_equivalence sourceEquivalence.inverse
+    ⟨fun I => Adjunction.hasColimitsOfShape_of_equivalence sourceEquivalence.inverse⟩
   let shrunkFunctor := sourceEquivalence.inverse ⋙ functor ⋙ targetEquivalence.functor
   let shrunkGenerator := sourceEquivalence.functor.obj generator
   let : shrunkFunctor.CommShift ℤ := by

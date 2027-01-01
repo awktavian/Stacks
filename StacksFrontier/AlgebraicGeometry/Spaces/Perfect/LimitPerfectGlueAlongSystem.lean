@@ -38,6 +38,13 @@ square isomorphisms of derived pullback
 * [Stacks Project, Lemma 75.10.8 (Tag 08HB)](https://stacks.math.columbia.edu/tag/08HB)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -46,7 +53,6 @@ universe w u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 2000] SheafOfModules.instAbelian
 attribute [local instance 3000] Abelian.toPreadditive
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -56,11 +62,11 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 section Cube
 
 variable {Wi Wm Wl : AlgebraicSpaces B S hS} {Vi Vm Vl : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Ui : Subfunctor Wi.1} {Um : Subfunctor Wm.1} {Ul : Subfunctor Wl.1}
-  {fi : Vi ⟶ Wi.1} {fm : Vm ⟶ Wm.1} {fl : Vl ⟶ Wl.1}
-  {hi : IsElementaryDistinguishedSquare B S hS Wi.2 Ui fi}
-  {hm : IsElementaryDistinguishedSquare B S hS Wm.2 Um fm}
-  {hl : IsElementaryDistinguishedSquare B S hS Wl.2 Ul fl}
+  {Ui : Subfunctor Wi.obj} {Um : Subfunctor Wm.obj} {Ul : Subfunctor Wl.obj}
+  {fi : Vi ⟶ Wi.obj} {fm : Vm ⟶ Wm.obj} {fl : Vl ⟶ Wl.obj}
+  {hi : IsElementaryDistinguishedSquare B S hS Wi.property Ui fi}
+  {hm : IsElementaryDistinguishedSquare B S hS Wm.property Um fm}
+  {hl : IsElementaryDistinguishedSquare B S hS Wl.property Ul fl}
 
 /-- **Glueing descended perfect objects across a morphism of elementary distinguished squares.**
 Let `q : W_l ⟶ W_m` be covered by a morphism of elementary distinguished squares (`rU`, `rV`,
@@ -96,12 +102,13 @@ theorem exists_isPerfect_iso_of_factorHom_eq_limitComparisonIso (q : Wl ⟶ Wm)
       (ringedToposStructureRingSheaf B S hS (edsEtale B S hS hi)))
         _ _ (HasDerivedCategory.standard _))
     (hA : letI := HasDerivedCategory.standard (Modules.{u, u} B S hS
-        (edsOpen B S hS hi).1 (edsOpen B S hS hi).2)
-      (smallEtaleRingedSite B S hS (edsOpen B S hS hi).1 (edsOpen B S hS hi).2).IsPerfect A)
-    (hBo : letI := HasDerivedCategory.standard (Modules.{u, u} B S hS (edsEtale B S hS hi).1
-      (edsEtale B S hS hi).2)
-      (smallEtaleRingedSite B S hS (edsEtale B S hS hi).1
-      (edsEtale B S hS hi).2).IsPerfect Bo)
+        (edsOpen B S hS hi).obj (edsOpen B S hS hi).property)
+      (smallEtaleRingedSite B S hS (edsOpen B S hS hi).obj
+          (edsOpen B S hS hi).property).IsPerfect A)
+    (hBo : letI := HasDerivedCategory.standard (Modules.{u, u} B S hS (edsEtale B S hS hi).obj
+      (edsEtale B S hS hi).property)
+      (smallEtaleRingedSite B S hS (edsEtale B S hS hi).obj
+      (edsEtale B S hS hi).property).IsPerfect Bo)
     (αU : (smallEtaleDerivedModulePullback B S hS qU).obj A ≅
       (smallEtaleDerivedModulePullback B S hS (edsOpenHom B S hS hl)).obj E)
     (αV : (smallEtaleDerivedModulePullback B S hS qV).obj Bo ≅
@@ -114,10 +121,10 @@ theorem exists_isPerfect_iso_of_factorHom_eq_limitComparisonIso (q : Wl ⟶ Wm)
       ((DerivedPullbackComposition.canonical B S hS).limitComparisonIso (edsFst B S hS hl) qU qP
         (edsFst B S hS hi) h₃ (edsSnd B S hS hl) qV (edsSnd B S hS hi) k₃ (edsOpenHom B S hS hl)
         (edsEtaleHom B S hS hl) (isPullback_edsInter B S hS hl).flip.w A Bo E αU αV).hom) :
-    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS Wm.1 Wm.2)
+    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS Wm.obj Wm.property)
     ∃ F : @DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Wm))
       _ _ (HasDerivedCategory.standard _),
-      (smallEtaleRingedSite B S hS Wm.1 Wm.2).IsPerfect F ∧
+      (smallEtaleRingedSite B S hS Wm.obj Wm.property).IsPerfect F ∧
         Nonempty ((smallEtaleDerivedModulePullback B S hS q).obj F ≅ E) := by
   let := fun (X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hX : IsAlgebraicSpace B S hS X) =>
     HasDerivedCategory.standard (Modules.{u, u} B S hS X hX)

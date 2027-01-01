@@ -70,7 +70,7 @@ theorem mem_locallyClosedPoints_stratum_iff
       (∀ a ∈ i.val, a ∉ q.asIdeal) ∧
         ∀ a ∈ ((E : Set A) \ (i.val : Set A)), a ∈ q.asIdeal := by
   classical
-  show Ideal.span (↑(E \ i.val) : Set A) ≤ q.asIdeal ∧
+  change Ideal.span (↑(E \ i.val) : Set A) ≤ q.asIdeal ∧
       i.val.prod id ∉ q.asIdeal ↔ _
   constructor
   · rintro ⟨hspan, hprod⟩
@@ -108,7 +108,7 @@ theorem isUnit_algebraMap_stratumLocalization
     simpa [f, stratumOpenElement] using
       (Finset.dvd_prod_of_mem (fun x : A => Ideal.Quotient.mk I x) ha)
   have hcoord : IsUnit (locallyClosedCoordinateMap I f a) := by
-    show IsUnit (algebraMap (A ⧸ I) L (Ideal.Quotient.mk I a))
+    change IsUnit (algebraMap (A ⧸ I) L (Ideal.Quotient.mk I a))
     exact IsLocalization.Away.isUnit_of_dvd
       (R := A ⧸ I) (S := L) (x := Ideal.Quotient.mk I f) hdiv
   have hmem : a ∈ localizationSubmonoid I f :=
@@ -201,7 +201,7 @@ lemma localizationSubmonoid_notMem_of_mem_locallyClosedPoints
     (q : PrimeSpectrum A)
     (hq : q ∈ locallyClosedPoints I f) : s ∉ q.asIdeal := by
   classical
-  have : q.asIdeal.IsPrime := q.2
+  have : q.asIdeal.IsPrime := q.isPrime
   let k := q.asIdeal.ResidueField
   let qbar : A ⧸ I →+* k := Ideal.Quotient.lift I (algebraMap A k) (by
     intro x hx
@@ -238,7 +238,7 @@ lemma isClopen_stratumClosedPoints
     (E : Finset A) (i : {E' : Finset A // E' ⊆ E})
     :
     IsClopen {c : closedPoints (PrimeSpectrum B) |
-      PrimeSpectrum.comap f c.1 ∈
+      PrimeSpectrum.comap f c.val ∈
         locallyClosedPoints (stratumIdeal E i)
           (stratumOpenElement i.val)} := by
   exact isClopen_preimage_closedPoints_of_isConstructible
@@ -257,7 +257,7 @@ theorem mem_stratumClopen_iff
     (x : PrimeSpectrum B) :
     x ∈ stratumClopen f E i ↔
       ∃ c : closedPoints (PrimeSpectrum B),
-        Specializes x c.1 ∧ c ∈ stratumClosedPointsClopen f E i :=
+        Specializes x c.val ∧ c ∈ stratumClosedPointsClopen f E i :=
   mem_stratumClopen_iff_closedSpecialization f E i x
 
 /-- The element cutting out a clopen piece of `Spec B` is idempotent. -/
@@ -308,7 +308,7 @@ theorem completeOrthogonalIdempotents_stratumIdempotent
       rw [PrimeSpectrum.basicOpen_mul, hbot, PrimeSpectrum.basicOpen_zero]
     have hid : IsIdempotentElem
         (stratumIdempotent f E i * stratumIdempotent f E j) := by
-      show (stratumIdempotent f E i * stratumIdempotent f E j) *
+      change (stratumIdempotent f E i * stratumIdempotent f E j) *
         (stratumIdempotent f E i * stratumIdempotent f E j) = _
       calc
         _ = stratumIdempotent f E i * stratumIdempotent f E i *
@@ -353,7 +353,8 @@ noncomputable def stratumIndexFintype
   have : Finite {s : Set A // s ⊆ (E : Set A)} := E.finite_toSet.finite_subsets.to_subtype
   have : Finite {E' : Finset A // E' ⊆ E} :=
     Finite.of_injective
-      (fun i => (⟨(i.1 : Set A), Finset.coe_subset.mpr i.2⟩ : {s : Set A // s ⊆ (E : Set A)}))
+      (fun i =>
+          (⟨(i.val : Set A), Finset.coe_subset.mpr i.property⟩ : {s : Set A // s ⊆ (E : Set A)}))
       (fun _ _ h => Subtype.ext (Finset.coe_injective (congrArg Subtype.val h)))
   Fintype.ofFinite _
 
@@ -424,7 +425,7 @@ theorem stratumQuotientPiEquiv_symm_single_one
         _ = 0 := by rw [horth]; simp
   have heval : e (stratumIdempotent f E i) = Pi.single i 1 := by
     ext j
-    show Ideal.Quotient.mk _ (stratumIdempotent f E i) =
+    change Ideal.Quotient.mk _ (stratumIdempotent f E i) =
       ((Pi.single i (1 : B ⧸ Ideal.span {1 - stratumIdempotent f E i}) :
         ∀ j : {E' : Finset A // E' ⊆ E},
           B ⧸ Ideal.span {1 - stratumIdempotent f E j}) j)

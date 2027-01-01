@@ -113,12 +113,12 @@ def ComparisonSurjectivity : Prop :=
       IsAdicComplete J B →
       (∃ K : DerivedCategory (ModuleCat.{v} B), Dualizing.IsDualizingComplex K) →
       (∀ x : (complementZeroLocus B b : Scheme),
-        x ∈ Stacks.Divisors.associatedPoints G → ¬ J ≤ x.1.asIdeal →
+        x ∈ Stacks.Divisors.associatedPoints G → ¬ J ≤ x.val.asIdeal →
         (∃ y : PrimeSpectrum B,
-          x.1.asIdeal ≤ y.asIdeal ∧ J ≤ y.asIdeal ∧ ¬ b ≤ y.asIdeal) →
-        ∀ z : PrimeSpectrum B, x.1.asIdeal ≤ z.asIdeal → b ≤ z.asIdeal →
+          x.val.asIdeal ≤ y.asIdeal ∧ J ≤ y.asIdeal ∧ ¬ b ≤ y.asIdeal) →
+        ∀ z : PrimeSpectrum B, x.val.asIdeal ≤ z.asIdeal → b ≤ z.asIdeal →
           ((cohomologicalDimension B J J.fg_of_isNoetherianRing + 1).toNat : WithBot ℕ∞) <
-            closureLocalDimension B x.1 z) →
+            closureLocalDimension B x.val z) →
       Function.Surjective (ConcreteCategory.hom (comparisonMap B J b G))
 
 /-- **Stacks 0H49, the injectivity half.** For a coherent module `ℱ` on

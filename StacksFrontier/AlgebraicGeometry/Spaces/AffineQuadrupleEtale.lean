@@ -44,7 +44,8 @@ theorem isEtale_of_isPullback_of_etaleQuadruple {X Y X' Y' U V V' U' : Algebraic
   -- `m : U ⟶ Q` is étale, a morphism over `X` between spaces étale over `X`
   let m : U ⟶ pullback b f := pullback.lift f₀ a hfa
   have hm : IsEtale B S hS m.hom :=
-    isEtale_of_isEtale_over B S hS U.2 (pullback b f).2 X.2 m.hom a.hom (pullback.snd b f).hom ha
+    isEtale_of_isEtale_over B S hS U.property (pullback b
+        f).property X.property m.hom a.hom (pullback.snd b f).hom ha
       (isEtale_of_isPullback B S hS (pullback.fst b f) (pullback.snd b f) b f hQ hb)
       (congrArg (fun k => k.hom) (pullback.lift_snd f₀ a hfa))
   -- `P = Q ×_V V'`

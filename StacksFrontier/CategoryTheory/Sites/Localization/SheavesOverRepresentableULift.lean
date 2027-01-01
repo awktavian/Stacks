@@ -150,8 +150,8 @@ variable (T : Over (uliftYoneda.{w}.obj U))
 sections over `(X, a)` are the `s ∈ F(X)` with `φ(s) = a`. -/
 def fiberULift : (Over U)ᵒᵖ ⥤ Type (max w v) where
   obj W := {s : T.left.obj (op W.unop.left) // T.hom.app (op W.unop.left) s = ULift.up W.unop.hom}
-  map {W W'} g := ↾fun s => ⟨T.left.map g.unop.left.op s.1, by
-    rw [NatTrans.naturality_apply T.hom g.unop.left.op s.1, s.2]
+  map {W W'} g := ↾fun s => ⟨T.left.map g.unop.left.op s.val, by
+    rw [NatTrans.naturality_apply T.hom g.unop.left.op s.val, s.property]
     exact congrArg ULift.up (Over.w g.unop)⟩
   map_id _ := by ext s; simp
   map_comp f g := by
@@ -161,7 +161,7 @@ def fiberULift : (Over U)ᵒᵖ ⥤ Type (max w v) where
 
 /-- The inclusion of the fibre presheaf into the restriction of `F` to `C/U`. -/
 def fiberULiftι : fiberULift.{w} T ⟶ (Over.forget U).op ⋙ T.left where
-  app := fun _ => ↾fun s => s.1
+  app := fun _ => ↾fun s => s.val
   naturality _ _ _ := rfl
 
 end Fiber
@@ -169,12 +169,12 @@ end Fiber
 /-- A morphism of presheaves over `h_U` induces a map of fibre presheaves. -/
 def fiberULiftMap {T T' : Over (uliftYoneda.{w}.obj U)} (f : T ⟶ T') :
     fiberULift.{w} T ⟶ fiberULift.{w} T' where
-  app W := ↾fun s => ⟨f.left.app (op W.unop.left) s.1, by
-    rw [← NatTrans.comp_app_apply, Over.w f, s.2]⟩
+  app W := ↾fun s => ⟨f.left.app (op W.unop.left) s.val, by
+    rw [← NatTrans.comp_app_apply, Over.w f, s.property]⟩
   naturality {W W'} g := by
     ext s
     refine Subtype.ext ?_
-    exact NatTrans.naturality_apply f.left g.unop.left.op s.1
+    exact NatTrans.naturality_apply f.left g.unop.left.op s.val
 
 /-- The fibre construction as a functor `PSh(C)/h_U ⥤ PSh(C/U)`. -/
 @[sga "3 I 1.4"]
@@ -197,10 +197,10 @@ def presheafUnitEquivULift (G : (Over U)ᵒᵖ ⥤ Type (max w v)) (W : (Over U)
 /-- A presheaf `F` over `h_U` is the disjoint union of the fibres of its structural map. -/
 def presheafCounitEquivULift (T : Over (uliftYoneda.{w}.obj U)) (V : Cᵒᵖ) :
     (presheafULift.{w} (fiberULift.{w} T)).obj V ≃ T.left.obj V where
-  toFun p := p.2.1
+  toFun p := p.2.val
   invFun x := ⟨(T.hom.app V x).down, ⟨x, rfl⟩⟩
   left_inv p := Sigma.subtype_ext (β := T.left.obj V)
-    (p := fun φ x => T.hom.app V x = ULift.up φ) (congrArg ULift.down p.2.2) rfl
+    (p := fun φ x => T.hom.app V x = ULift.up φ) (congrArg ULift.down p.2.property) rfl
   right_inv _ := rfl
 
 /-- The unit isomorphism of `CategoryTheory.OverShriek.presheafEquivalenceULift`. -/
@@ -258,10 +258,10 @@ lemma isSheaf_fiberULift {K : GrothendieckTopology (Over U)} (T : Over (uliftYon
     refine (hA S hS).ext (fun {Y} {f} hf => ?_)
     simp only [Functor.comp_map, Functor.op_map, Over.forget_map, Quiver.Hom.unop_op]
     rw [← NatTrans.naturality_apply T.hom f.left.op t,
-      show T.left.map f.left.op t = (x f hf).1 from ht f hf, (x f hf).2]
+      show T.left.map f.left.op t = (x f hf).val from ht f hf, (x f hf).property]
     exact congrArg ULift.up (Over.w f).symm
   exact ⟨⟨t, hmem⟩, fun {Y} f hf => Subtype.ext (ht f hf),
-    fun y hy => Subtype.ext (htu y.1 fun {Y} f hf => congrArg Subtype.val (hy f hf))⟩
+    fun y hy => Subtype.ext (htu y.val fun {Y} f hf => congrArg Subtype.val (hy f hf))⟩
 
 variable {G : (Over U)ᵒᵖ ⥤ Type (max w v)}
 

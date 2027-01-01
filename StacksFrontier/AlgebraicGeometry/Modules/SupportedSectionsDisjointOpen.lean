@@ -59,7 +59,7 @@ theorem supportedSections_restrict_isZero
   intro x hx
   have hxW : x ∈ W := by
     obtain ⟨y, hy, rfl⟩ := hx
-    exact y.2
+    exact y.property
   exact (s.property x hx (Set.disjoint_left.mp hW hxW)).trans (map_zero _).symm
 
 /-- `supportedSections_restrict_isZero` in the `pullback` spelling: the two functors are

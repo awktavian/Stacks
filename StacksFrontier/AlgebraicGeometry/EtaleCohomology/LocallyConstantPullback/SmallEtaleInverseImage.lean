@@ -229,7 +229,7 @@ public theorem exists_stratification_isFiniteLocallyConstant_pair (X : B.Scheme)
     (hF : IsStratifiedSheaf B X (isFiniteLocallyConstantSmallEtale B (FA := FA) (CA := CA)) F)
     (hG : IsStratifiedSheaf B X (isFiniteLocallyConstantSmallEtale B (FA := FA) (CA := CA)) G)
     (V : X.obj.affineOpens) :
-    ∃ r : ConstructibleStratification B X V.1, ∀ k,
+    ∃ r : ConstructibleStratification B X V.val, ∀ k,
       isFiniteLocallyConstantSmallEtale B (FA := FA) (CA := CA) (r.piece k)
           (((smallEtaleBaseChange B (r.inclusion k)).sheafPullback A
             (SmallEtale.topology B X.obj X.property)

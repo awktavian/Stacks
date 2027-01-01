@@ -56,11 +56,10 @@ it is used only through the cartesian square above: the atlas of the subspace is
 of the finite morphism `q` along the inclusion of the subspace, so it is finite, and hence so is
 its own kernel pair.
 
-Openness of the subspace is Tag 07TW, whose three statements in the library carry the effective
-descent of immersions along surjective étale morphisms as a hypothesis. That hypothesis is not
-needed here: only the open-immersion case is used, and effective descent of open immersions is
-`AlgebraicGeometry.Space.isEffectiveDescentAlongSurjectiveEtale_isOpenImmersion`, which is
-proved outright.
+Openness of the subspace is Tag 07TW, whose three statements are proved in the library in
+`StacksFrontier/AlgebraicGeometry/Descent/ImmersionEtaleDescent.lean`. Only the open-immersion
+case is used here, and for it the effective descent of open immersions,
+`AlgebraicGeometry.Space.isEffectiveDescentAlongSurjectiveEtale_isOpenImmersion`, suffices.
 
 ## References
 
@@ -82,6 +81,13 @@ attribute [local instance] pointTopology
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {U : BigFppfOver B S hS}
+
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+private instance (priority := high) hasPullback_presheaf
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
 
 /-- An algebraic space over `S` with a surjective étale atlas whose source is affine and whose
 relation is affine with finite locally free projections is represented by a scheme.
@@ -111,7 +117,7 @@ theorem isRepresentable_of_isAffine_atlas_of_isFiniteLocallyFree_relation
   obtain ⟨A, _, g, π, hsize, hflf, hsurjπ, hpb⟩ :=
     exists_quotient_of_isFiniteLocallyFree_relation S
       ((Over.post B.inclusion).map t) ((Over.post B.inclusion).map s)
-  have hAcontains : B.Contains (Spec (CommRingCat.of A)) := lt_of_le_of_lt hsize U.left.2
+  have hAcontains : B.Contains (Spec (CommRingCat.of A)) := lt_of_le_of_lt hsize U.left.property
   obtain ⟨m, e, -, -⟩ :=
     exists_iso_yoneda_of_isPullback B S hS hF q t s hR hqsurj hqetale
       (U' := Over.mk (⟨g⟩ : B.obj hAcontains ⟶ B.obj hS)) π
@@ -243,7 +249,7 @@ theorem exists_isRepresentable_isOpenSubspace_mem_range
       (@QuasiCompact.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS) := by
     intro A A' f hf
     have _ : _root_.AlgebraicGeometry.IsFinite ((BigFppfOver.toScheme B S hS).map f) := hf
-    show QuasiCompact ((BigFppfOver.toScheme B S hS).map f)
+    change QuasiCompact ((BigFppfOver.toScheme B S hS).map f)
     infer_instance
   have hqcfst : IsQuasiCompact B S hS (pullback.fst q q) :=
     isQuasiCompact_of_presheaf_quasiCompact B S hS
@@ -291,7 +297,7 @@ theorem exists_isRepresentable_isOpenSubspace_mem_range
         (BigFppfOver.toScheme B S hS).map (atlasRelationSource B S hS hqsurj') ⁻¹ᵁ W := by
       ext r
       exact (hWinvset r).symm
-    show (Subobject.pullback ((BigFppfOver.toScheme B S hS).map
+    change (Subobject.pullback ((BigFppfOver.toScheme B S hS).map
         (atlasRelationTarget B S hS hqsurj'))).obj (Subobject.mk W.ι) =
       (Subobject.pullback ((BigFppfOver.toScheme B S hS).map
         (atlasRelationSource B S hS hqsurj'))).obj (Subobject.mk W.ι)
@@ -317,7 +323,7 @@ theorem exists_isRepresentable_isOpenSubspace_mem_range
         ⟨pointsToScheme B S hS U a₀, hWmem⟩)
     refine ⟨a', injective_pointsToScheme B S hS U ?_⟩
     rw [pointsToScheme_pointsMap, ha']
-    show (((Subobject.underlyingIso W.ι).symm.hom ≫ e.inv) ≫
+    change (((Subobject.underlyingIso W.ι).symm.hom ≫ e.inv) ≫
         (BigFppfOver.toScheme B S hS).map i)
       ⟨pointsToScheme B S hS U a₀, hWmem⟩ = pointsToScheme B S hS U a₀
     rw [hfac]

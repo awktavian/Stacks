@@ -58,7 +58,7 @@ variable (k : Type u) [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k))
 coherent with support of dimension at most zero and `ℳ` invertible, `ℳ ⊗ 𝒢` is coherent and
 `χ(X, ℳ ⊗ 𝒢) = 1 · χ(X, 𝒢)`. -/
 theorem exists_eulerCharacteristic_tensorSheaf_eq_mul_of_isInvertible [IsProper f]
-    (M G : X.Modules) [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 M]
+    (M G : X.Modules) [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property M]
     [hG : SheafOfModules.IsCoherent G]
     (hdim : topologicalKrullDim (_root_.SheafOfModules.supp G) ≤ 0) :
     ∃ hT : ((((Stacks.SheafOfModules.Tensor.sheafTensor
@@ -92,7 +92,7 @@ theorem exists_eulerCharacteristic_tensorSheaf_eq_mul_of_isFiniteLocallyFreeOfRa
       @eulerCharacteristic k _ X f _ ((((Stacks.SheafOfModules.Tensor.sheafTensor
           ⟨((X.toRingedSpace)).presheaf, ((X.toRingedSpace)).IsSheaf⟩).obj (E)).obj (G))) hT =
         (1 : ℤ) * eulerCharacteristic k f G :=
-  have : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 E :=
+  have : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property E :=
     (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ E).1
       ((Stacks.SheafOfModules.Scheme.isInvertible_iff_isFiniteLocallyFreeOfRank_one X E).2 ‹_›)
   exists_eulerCharacteristic_tensorSheaf_eq_mul_of_isInvertible k f E G hdim

@@ -175,15 +175,15 @@ def LiftSet (V : T'.Opens) : Type u :=
 both conditions defining a lift are stable under shrinking the open. -/
 noncomputable def liftSetRes {V W : T'.Opens} (hWV : W ≤ V) :
     LiftSet f i a h V ⟶ LiftSet f i a h W :=
-  TypeCat.ofHom fun b => ⟨T'.homOfLE hWV ≫ b.1, by
-    rw [Category.assoc, b.2.1, ← Category.assoc, Scheme.homOfLE_ι], by
-    rw [← Category.assoc, morphismRestrict_homOfLE i W V hWV, Category.assoc, b.2.2,
+  TypeCat.ofHom fun b => ⟨T'.homOfLE hWV ≫ b.val, by
+    rw [Category.assoc, b.property.1, ← Category.assoc, Scheme.homOfLE_ι], by
+    rw [← Category.assoc, morphismRestrict_homOfLE i W V hWV, Category.assoc, b.property.2,
       ← Category.assoc, Scheme.homOfLE_ι]⟩
 
 /-- The underlying morphism of a restricted lift is the composite of the inclusion with the
 lift. -/
 theorem liftSetRes_coe {V W : T'.Opens} (hWV : W ≤ V) (b : LiftSet f i a h V) :
-    (liftSetRes f i a h hWV b).1 = T'.homOfLE hWV ≫ b.1 := rfl
+    (liftSetRes f i a h hWV b).val = T'.homOfLE hWV ≫ b.val := rfl
 
 /-- **The presheaf of lifts of `a` on `T'`**, the assignment of `Stacks.Smooth.LiftSet` to an
 open of `T'` together with its restriction maps. -/
@@ -193,11 +193,12 @@ noncomputable def liftPresheaf : TopCat.Presheaf (Type u) T'.carrier where
   map_id V := by
     ext c
     exact Subtype.ext
-      ((congrArg (fun z => z ≫ c.1) (Scheme.homOfLE_rfl T' V.unop)).trans (Category.id_comp c.1))
+      ((congrArg (fun z => z ≫ c.val) (Scheme.homOfLE_rfl T' V.unop)).trans
+          (Category.id_comp c.val))
   map_comp g g' := by
     ext c
     exact Subtype.ext
-      ((congrArg (fun z => z ≫ c.1)
+      ((congrArg (fun z => z ≫ c.val)
         (Scheme.homOfLE_homOfLE T' g'.unop.le g.unop.le).symm).trans (Category.assoc _ _ _))
 
 section Glue
@@ -233,19 +234,19 @@ assembled from, its restrictions to an open cover, and both conditions defining 
 local. -/
 theorem isSheaf_liftPresheaf : (liftPresheaf f i a h).IsSheaf := by
   refine TopCat.Presheaf.isSheaf_of_isSheafUniqueGluing_types _ (fun K U sf hsf => ?_)
-  have hc : ∀ k l, T'.homOfLE (inf_le_left : U k ⊓ U l ≤ U k) ≫ (sf k).1 =
-      T'.homOfLE (inf_le_right : U k ⊓ U l ≤ U l) ≫ (sf l).1 :=
+  have hc : ∀ k l, T'.homOfLE (inf_le_left : U k ⊓ U l ≤ U k) ≫ (sf k).val =
+      T'.homOfLE (inf_le_right : U k ⊓ U l ≤ U l) ≫ (sf l).val :=
     fun k l => congrArg Subtype.val (hsf k l)
-  refine ⟨⟨Stacks.Thickenings.glueCompatibleLifts U (fun k => (sf k).1) hc,
-    glueCompatibleLifts_comp f h U _ hc (fun k => (sf k).2.1),
-    glueCompatibleLifts_morphismRestrict i a U _ hc (fun k => (sf k).2.2)⟩,
+  refine ⟨⟨Stacks.Thickenings.glueCompatibleLifts U (fun k => (sf k).val) hc,
+    glueCompatibleLifts_comp f h U _ hc (fun k => (sf k).property.1),
+    glueCompatibleLifts_morphismRestrict i a U _ hc (fun k => (sf k).property.2)⟩,
     fun k => ?_, fun s hs => ?_⟩
   · exact Subtype.ext
-      (Stacks.Thickenings.homOfLE_glueCompatibleLifts U (fun k => (sf k).1) hc k)
+      (Stacks.Thickenings.homOfLE_glueCompatibleLifts U (fun k => (sf k).val) hc k)
   · refine Subtype.ext (Stacks.Thickenings.hom_ext_of_opens U (fun k => le_iSup U k)
       (fun _ hx => Opens.mem_iSup.mp hx) _ _ (fun k => ?_))
     exact (congrArg Subtype.val (hs k)).trans
-      (Stacks.Thickenings.homOfLE_glueCompatibleLifts U (fun k => (sf k).1) hc k).symm
+      (Stacks.Thickenings.homOfLE_glueCompatibleLifts U (fun k => (sf k).val) hc k).symm
 
 /-- **Local projectivity of the sheaf of relative differentials from the affine-local
 criterion.** This is [Stacks Project, Tag 06B5] with formal smoothness read on sections over
@@ -257,24 +258,24 @@ theorem isLocallyProjective_relativeDifferentials_of_appLE {X S : Scheme.{u}} (f
     Scheme.Modules.IsLocallyProjective (Scheme.Hom.relativeDifferentials f) := by
   rw [AlgebraicGeometry.isLocallyProjective_iff_exists_affineOpen_cover]
   refine ⟨Σ V : S.affineOpens, {U : X.affineOpens // (U : X.Opens) ≤ f ⁻¹ᵁ (V : S.Opens)},
-    fun j => (j.2.1 : X.Opens), TopologicalSpace.IsOpenCover.mk ?_, fun j => j.2.1.2, ?_⟩
+    fun j => (j.2.val : X.Opens), TopologicalSpace.IsOpenCover.mk ?_, fun j => j.2.val.property, ?_⟩
   · rw [iSup_sigma]
     exact Eq.trans
       (iSup_congr fun V : S.affineOpens => iSup_affineOpens_le_eq X (f ⁻¹ᵁ (V : S.Opens)))
       (f.iSup_preimage_eq_top (iSup_affineOpens_eq_top S))
   · rintro ⟨V, U, hUV⟩
-    show Module.Projective Γ(X, (U : X.Opens))
+    change Module.Projective Γ(X, (U : X.Opens))
       Γ(Scheme.Hom.relativeDifferentials f, (U : X.Opens))
-    have _ : IsAffine (U : X.Opens) := U.2
-    have _ : IsAffine (V : S.Opens) := V.2
+    have _ : IsAffine (U : X.Opens) := U.property
+    have _ : IsAffine (V : S.Opens) := V.property
     let _ : Algebra Γ(S, (V : S.Opens)) Γ(X, (U : X.Opens)) :=
       (f.appLE (V : S.Opens) (U : X.Opens) hUV).hom.toAlgebra
     have : Algebra.FormallySmooth Γ(S, (V : S.Opens)) Γ(X, (U : X.Opens)) := by
       rw [← RingHom.formallySmooth_algebraMap]
-      exact hf _ U.2 _ V.2 hUV
+      exact hf _ U.property _ V.property hUV
     obtain ⟨e, -⟩ :=
       Stacks.AlgebraicGeometry.AffineDifferentialsIso.existsUnique_affineDifferentialsIso
-        f U.2 hUV V.2
+        f U.property hUV V.property
     have eL : Ω[Γ(X, (U : X.Opens))⁄Γ(S, (V : S.Opens))] ≃ₗ[Γ(X, (U : X.Opens))]
         Γ(Scheme.Hom.relativeDifferentials f, (U : X.Opens)) := e.symm.toLinearEquiv
     exact Module.Projective.of_equiv' eL
@@ -388,12 +389,12 @@ private theorem nonempty_of_homeomorph_action {Z W : TopCat.{u}} (e : Z ≅ W)
     { act := fun {V} g s => act (E.inverse.obj V) ((q V).hom g.toAdd) s
       one_act := by
         intro V s
-        show act _ ((q V).hom 0) s = s
+        change act _ ((q V).hom 0) s = s
         rw [map_zero]
         exact hzero _ _
       mul_act := by
         intro V g g' s
-        show act _ ((q V).hom
+        change act _ ((q V).hom
           ((show H.obj.obj (.op V) from g) + (show H.obj.obj (.op V) from g'))) s = _
         rw [map_add]
         exact hadd _ _ _ _
@@ -411,7 +412,7 @@ private theorem nonempty_of_homeomorph_action {Z W : TopCat.{u}} (e : Z ≅ W)
           (E.inverse.map (homOfLE hle)).le ((q V).hom (Multiplicative.toAdd g)) s
         rw [show homOfLE (E.inverse.map (homOfLE hle)).le =
           E.inverse.map (homOfLE hle) from Subsingleton.elim _ _] at hr
-        show F.obj.map ((E.inverse.map (homOfLE hle)).op)
+        change F.obj.map ((E.inverse.map (homOfLE hle)).op)
             (act _ ((q V).hom (Multiplicative.toAdd g)) s) = _
         rw [hr]
         congr 1 }
@@ -419,12 +420,12 @@ private theorem nonempty_of_homeomorph_action {Z W : TopCat.{u}} (e : Z ≅ W)
     refine ⟨fun V hV => ⟨hV, fun s t => ?_⟩, fun x => ?_⟩
     · obtain ⟨g, hg, hgu⟩ := hunique (E.inverse.obj V) s t
       refine ⟨Multiplicative.ofAdd ((q V).inv g), ?_, fun g' hg' => ?_⟩
-      · show act _ ((q V).hom ((q V).inv g)) s = t
+      · change act _ ((q V).hom ((q V).inv g)) s = t
         rw [(q V).inv_hom_id_apply g]
         exact hg
       · apply Multiplicative.toAdd.injective
         apply (ConcreteCategory.bijective_of_isIso (q V).hom).injective
-        show (q V).hom (Multiplicative.toAdd g') = (q V).hom ((q V).inv g)
+        change (q V).hom (Multiplicative.toAdd g') = (q V).hom ((q V).inv g)
         rw [(q V).inv_hom_id_apply g]
         exact hgu ((q V).hom (Multiplicative.toAdd g')) hg'
     · obtain ⟨V, hx, ⟨s⟩⟩ := hne (e.hom x)
@@ -497,8 +498,8 @@ noncomputable def deformationHomSectionsEquiv (V : T'.Opens) :
       Stacks.Thickenings.deformationHomSections i a (𝟙 X ≫ f) V where
   toFun θ := (pullbackRelativeDifferentialsIso f a).inv.over (i ⁻¹ᵁ V) ≫ θ
   invFun φ := (pullbackRelativeDifferentialsIso f a).hom.over (i ⁻¹ᵁ V) ≫ φ
-  left_inv θ := Iso.map_hom_inv_id_assoc (pullbackRelativeDifferentialsIso f a) _ θ
-  right_inv φ := Iso.map_inv_hom_id_assoc (pullbackRelativeDifferentialsIso f a) _ φ
+  left_inv θ := Iso.hom_inv_id_map_assoc (pullbackRelativeDifferentialsIso f a) _ θ
+  right_inv φ := Iso.inv_hom_id_map_assoc (pullbackRelativeDifferentialsIso f a) _ φ
   map_add' _ _ := Preadditive.comp_add _ _ _ _ _ _
 
 /-- **`Stacks.Smooth.deformationHomSectionsEquiv` commutes with restriction of sections**:
@@ -553,10 +554,10 @@ sheaves. The third condition is vacuous because `𝒞_{X/X} = 0`
 the same morphisms. -/
 def liftSetEquivCompatibleLifts (V : T'.Opens) :
     LiftSet f i a h V ≃ Stacks.Thickenings.compatibleLifts h f a A V where
-  toFun b := ⟨b.1, (Stacks.Thickenings.isCompatibleLift_iff_of_isIso h f a A V b.1).mpr
-    ⟨b.2.1, b.2.2.trans (Category.comp_id _).symm⟩⟩
-  invFun c := ⟨c.1, c.2.1,
-    (((Stacks.Thickenings.isCompatibleLift_iff_of_isIso h f a A V c.1).mp c.2).2).trans
+  toFun b := ⟨b.val, (Stacks.Thickenings.isCompatibleLift_iff_of_isIso h f a A V b.val).mpr
+    ⟨b.property.1, b.property.2.trans (Category.comp_id _).symm⟩⟩
+  invFun c := ⟨c.val, c.property.1,
+    (((Stacks.Thickenings.isCompatibleLift_iff_of_isIso h f a A V c.val).mp c.property).2).trans
       (Category.comp_id _)⟩
   left_inv _ := Subtype.ext rfl
   right_inv _ := Subtype.ext rfl
@@ -742,21 +743,21 @@ theorem formallySmooth_of_formallySmooth_appLE {X S : Scheme.{u}} (f : X ⟶ S)
   obtain ⟨b⟩ := nonempty_of_homeomorph_action (asIso i.base)
     ((SheafOfModules.toSheaf T.ringCatSheaf).obj H.obj)
     ⟨liftPresheaf f i a h, isSheaf_liftPresheaf f i a h⟩ act hzero hadd hres huniq hne hH1
-  refine ⟨T'.topIso.inv ≫ b.1, ?_, ?_⟩
-  · rw [Category.assoc, b.2.1, ← Category.assoc,
+  refine ⟨T'.topIso.inv ≫ b.val, ?_, ?_⟩
+  · rw [Category.assoc, b.property.1, ← Category.assoc,
       show T'.topIso.inv ≫ (⊤ : T'.Opens).ι = 𝟙 T' from T'.topIso.inv_hom_id, Category.id_comp]
   · have _ : IsIso (i ⁻¹ᵁ (⊤ : T'.Opens)).ι := by
       rw [i.preimage_top]
       exact T.topIso.isIso_hom
     refine (cancel_epi (i ⁻¹ᵁ (⊤ : T'.Opens)).ι).mp ?_
-    calc (i ⁻¹ᵁ (⊤ : T'.Opens)).ι ≫ i ≫ T'.topIso.inv ≫ b.1
-        = (i ∣_ (⊤ : T'.Opens)) ≫ ((⊤ : T'.Opens).ι ≫ T'.topIso.inv) ≫ b.1 := by
+    calc (i ⁻¹ᵁ (⊤ : T'.Opens)).ι ≫ i ≫ T'.topIso.inv ≫ b.val
+        = (i ∣_ (⊤ : T'.Opens)) ≫ ((⊤ : T'.Opens).ι ≫ T'.topIso.inv) ≫ b.val := by
           rw [← Category.assoc, ← morphismRestrict_ι]
           simp only [Category.assoc]
-      _ = (i ∣_ (⊤ : T'.Opens)) ≫ b.1 := by
+      _ = (i ∣_ (⊤ : T'.Opens)) ≫ b.val := by
           rw [show (⊤ : T'.Opens).ι ≫ T'.topIso.inv = 𝟙 _ from T'.topIso.hom_inv_id,
             Category.id_comp]
-      _ = (i ⁻¹ᵁ (⊤ : T'.Opens)).ι ≫ a := b.2.2
+      _ = (i ⁻¹ᵁ (⊤ : T'.Opens)).ι ≫ a := b.property.2
 
 end Assembly
 

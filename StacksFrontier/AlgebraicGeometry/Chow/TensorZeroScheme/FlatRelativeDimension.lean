@@ -78,9 +78,9 @@ theorem hasLocalModelChart : HasLocalModelChart Y L₁ L₂ s := by
   intro y
   obtain ⟨V, hyV, hW, u₁, u₂, ψ, hψC, h₀, h₁⟩ := exists_ambientTwoVariableChart Y L₁ L₂ y
   obtain ⟨e₁, e₂, hf⟩ := Stacks.Divisors.exists_pullbackTensorTrivialization
-    (totalProj Y L₁ L₂) L₁ L₂ s V.2 hW u₁ u₂
-  refine ⟨(V.1 : Y.Opens), V.2, hyV, hW, e₁, e₂, ψ,
-    tensorTrivialization L₁ L₂ V.2 u₁ u₂
+    (totalProj Y L₁ L₂) L₁ L₂ s V.property hW u₁ u₂
+  refine ⟨(V.val : Y.Opens), V.property, hyV, hW, e₁, e₂, ψ,
+    tensorTrivialization L₁ L₂ V.property u₁ u₂
       ((tensorModules L₁ L₂).presheaf.map (homOfLE le_top).op s), fun c ↦ ?_, hf, ?_, ?_⟩
   · rw [Scheme.Hom.appLE_preimage_self]
     exact hψC c
@@ -88,15 +88,15 @@ theorem hasLocalModelChart : HasLocalModelChart Y L₁ L₂ s := by
     have key : ∀ (M : (totalSpace Y L₁ L₂).Modules)
         [AlgebraicGeometry.SheafOfModules.IsInvertible
           (totalSpace Y L₁ L₂).sheaf.obj (totalSpace Y L₁ L₂).ringCatSheaf.property M]
-        (c : Γ(M, ⊤)) (e : Γ(M, totalProj Y L₁ L₂ ⁻¹ᵁ (V.1 : Y.Opens)) ≃ₗ[Γ(totalSpace Y L₁ L₂,
-          totalProj Y L₁ L₂ ⁻¹ᵁ (V.1 : Y.Opens))] Γ(totalSpace Y L₁ L₂,
-          totalProj Y L₁ L₂ ⁻¹ᵁ (V.1 : Y.Opens))) (g),
+        (c : Γ(M, ⊤)) (e : Γ(M, totalProj Y L₁ L₂ ⁻¹ᵁ (V.val : Y.Opens)) ≃ₗ[Γ(totalSpace Y L₁ L₂,
+          totalProj Y L₁ L₂ ⁻¹ᵁ (V.val : Y.Opens))] Γ(totalSpace Y L₁ L₂,
+          totalProj Y L₁ L₂ ⁻¹ᵁ (V.val : Y.Opens))) (g),
         (Stacks.Divisors.zeroScheme (totalSpace Y L₁ L₂) M c).ideal
-          ⟨totalProj Y L₁ L₂ ⁻¹ᵁ (V.1 : Y.Opens), hW⟩ = Ideal.span {ψ.symm g} →
+          ⟨totalProj Y L₁ L₂ ⁻¹ᵁ (V.val : Y.Opens), hW⟩ = Ideal.span {ψ.symm g} →
         Ideal.span {ψ (e (M.presheaf.map (homOfLE le_top).op c))} = Ideal.span {g} := by
       intro M _ c e g h
       have hA := Stacks.Divisors.zeroScheme_ideal_of_trivialization (totalSpace Y L₁ L₂) M c
-        ⟨totalProj Y L₁ L₂ ⁻¹ᵁ (V.1 : Y.Opens), hW⟩ e _ rfl
+        ⟨totalProj Y L₁ L₂ ⁻¹ᵁ (V.val : Y.Opens), hW⟩ e _ rfl
       have hmap := congrArg (Ideal.map (ψ : _ ≃+* _).toRingHom) (hA.symm.trans h)
       rw [Ideal.map_span, Ideal.map_span, Set.image_singleton, Set.image_singleton] at hmap
       simpa using hmap

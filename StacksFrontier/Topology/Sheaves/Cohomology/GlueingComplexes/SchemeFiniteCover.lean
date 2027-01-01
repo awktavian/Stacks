@@ -62,7 +62,7 @@ theorem subsingleton_hom_derivedCategory_of_isEmpty {Y : Scheme.{u}} [IsEmpty Y]
 
 /-- The empty open of a scheme is an empty scheme. -/
 instance isEmpty_bot_toScheme {X : Scheme.{u}} : IsEmpty (⊥ : X.Opens).toScheme :=
-  ⟨fun x => by simpa using x.2⟩
+  ⟨fun x => by simpa using x.property⟩
 
 variable {X : Scheme.{u}}
   (K E : DerivedCategory (SheafOfModules.{u} (structureSheafRing X.toRingedSpace)))

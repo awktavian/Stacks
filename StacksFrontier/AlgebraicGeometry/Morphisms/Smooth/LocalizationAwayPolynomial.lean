@@ -131,7 +131,7 @@ theorem dense_rationalPoints_of_isLocalization_away_mvPolynomial (k : Type u) [F
   have hps' : a * algebraMap (MvPolynomial σ k) A (s : MvPolynomial σ k) =
       algebraMap (MvPolynomial σ k) A p := hps
   have hsunit : IsUnit (algebraMap (MvPolynomial σ k) A (s : MvPolynomial σ k)) := by
-    obtain ⟨n, hn⟩ := s.2
+    obtain ⟨n, hn⟩ := s.property
     rw [← hn, map_pow]
     exact (IsLocalization.Away.algebraMap_isUnit h).pow n
   have hp : p ≠ 0 := by

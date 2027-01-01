@@ -109,14 +109,14 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.1)
+  (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.obj)
 
 /-- The sequence `𝓘 ⟶ 𝒪_X ⟶ i_*𝒪_Z` of
 `AlgebraicGeometry.Space.definingIdealShortComplex`, read in sheaves of abelian groups on the
 small étale site of `X`.  The implementation notes say why it is written out instead of being
 obtained as the image of the module-level complex. -/
 noncomputable def definingIdealAbelianShortComplex :
-    ShortComplex (Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u}) :=
+    ShortComplex (Sheaf (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u}) :=
   ShortComplex.mk
     ((SheafOfModules.toSheaf (structureRingSheaf B S hS X)).map
       (definingIdealSheaf B S hS X Z).ι)
@@ -164,7 +164,7 @@ noncomputable def isColimitAbelianCokernelCofork :
 section Desc
 
 variable {X Z}
-variable (W : Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u})
+variable (W : Sheaf (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u})
     (φ : (definingIdealAbelianShortComplex B S hS X Z).X₂ ⟶ W)
     (hφ : (definingIdealAbelianShortComplex B S hS X Z).f ≫ φ = 0)
 

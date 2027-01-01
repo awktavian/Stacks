@@ -6,6 +6,7 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.GroupSpaces.Sepa
 public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.Stabilizer.Diagonal
 public import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.LocallySeparated
 public import StacksFrontier.AlgebraicGeometry.Spaces.SeparatedTfae
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Separation conditions for a groupoid in algebraic spaces

@@ -75,7 +75,7 @@ theorem isClopen_setOf_forall_eq_of_isLocallyConstant {T : Type*} [TopologicalSp
       exact (Int.cast_injective h1).trans (ht₀ d)
     rw [heq]
     exact isClopen_biInter_finset fun i _ => (hχ (i : ℤ)).isClopen_fiber _
-  · rw [Set.eq_empty_iff_forall_notMem.2 fun t ht => h ⟨t, ht⟩]
+  · rw [Set.eq_empty_of_forall_notMem (s := {t | ∀ d, χ t d = P d}) fun t ht => h ⟨t, ht⟩]
     exact isClopen_empty
 
 end AlgebraicGeometry

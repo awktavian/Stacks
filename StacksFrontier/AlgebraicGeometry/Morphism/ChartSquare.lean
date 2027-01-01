@@ -99,7 +99,7 @@ theorem hom_ext_of_le_iSup {X Z : Scheme.{u}} (O : X.Opens) {ι : Type*} (V : ι
     (hV : ∀ i, V i ≤ O) (hcov : O ≤ ⨆ i, V i) (f g : O.toScheme ⟶ Z)
     (H : ∀ i, X.homOfLE (hV i) ≫ f = X.homOfLE (hV i) ≫ g) : f = g := by
   refine Scheme.hom_ext_of_forall f g fun x => ?_
-  obtain ⟨i, hi⟩ := TopologicalSpace.Opens.mem_iSup.mp (hcov x.2)
+  obtain ⟨i, hi⟩ := TopologicalSpace.Opens.mem_iSup.mp (hcov x.property)
   refine ⟨O.ι ⁻¹ᵁ V i, hi, ?_⟩
   have hle : O.ι ⁻¹ᵁ V i ≤ O.ι ⁻¹ᵁ V i := le_rfl
   have hfac : (O.ι ⁻¹ᵁ V i).ι = O.ι.resLE (V i) (O.ι ⁻¹ᵁ V i) hle ≫ X.homOfLE (hV i) := by
@@ -187,10 +187,10 @@ theorem relativeMapHom_comp_of_chartSquare :
     relativeMapHom ψ' ≫ cA =
       cB.resLE ψ.relativeMapDomain ψ'.relativeMapDomain
           (preimage_relativeMapDomain_of_chartSquare hsq).ge ≫ relativeMapHom ψ := by
-  set I := {p : AffineOpen Y' // Nonempty (ChartSquare ψ ψ' cA cB p.1 p.2)}
-  have hpiece : ∀ i : I, chartImage ψ' i.1 ≤ ψ'.relativeMapDomain :=
-    fun i => chartImage_le ψ' i.1
-  refine hom_ext_of_le_iSup _ (fun i : I => chartImage ψ' i.1) hpiece ?_ _ _ ?_
+  set I := {p : AffineOpen Y' // Nonempty (ChartSquare ψ ψ' cA cB p.val p.property)}
+  have hpiece : ∀ i : I, chartImage ψ' i.val ≤ ψ'.relativeMapDomain :=
+    fun i => chartImage_le ψ' i.val
+  refine hom_ext_of_le_iSup _ (fun i : I => chartImage ψ' i.val) hpiece ?_ _ _ ?_
   · intro x hx
     obtain ⟨W', hW', hy, hne⟩ := hsq ((relativeProj B').toBase x)
     refine TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨⟨W', hW'⟩, hne⟩, ?_⟩

@@ -83,7 +83,7 @@ theorem isConstructibleModuleSheaf'_constantSheaf (M : ModuleCat.{max (u + 1) w}
     (hM : ModuleCat.isFG Λ M) :
     IsConstructibleModuleSheaf'.{u, max (u + 1) w, w} X Λ
       ((constantSheaf (Scheme.ProEt.topology X) (ModuleCat.{max (u + 1) w} Λ)).obj M) :=
-  fun U => ⟨Scheme.ConstructibleStratification.single X U.1, fun _ =>
+  fun U => ⟨Scheme.ConstructibleStratification.single X U.val, fun _ =>
     isFiniteTypeLocallyConstantModuleSheaf_proetaleModuleInverseImage _ _
       (Stacks.ConstantSheaf.isFiniteTypeLocallyConstantModuleSheaf_of_constant _ Λ hM
         (Iso.refl _))⟩

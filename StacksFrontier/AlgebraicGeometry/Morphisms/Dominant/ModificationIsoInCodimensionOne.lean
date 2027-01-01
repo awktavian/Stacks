@@ -71,13 +71,13 @@ theorem IsModification.exists_isIso_morphismRestrict_of_isNormal {X Y : Scheme.{
       hh.isBirational y hx)
   refine ⟨V, ?_, hmemV⟩
   have hgenV : genericPoint X ∈ V := hmemV _ (by
-    show ringKrullDim X.functionField ≤ 1
+    change ringKrullDim X.functionField ≤ 1
     rw [ringKrullDim_eq_zero_of_field]
     exact zero_le_one)
   have : Nonempty V := ⟨⟨_, hgenV⟩⟩
   have : Nonempty (h ⁻¹ᵁ V) :=
     ⟨⟨genericPoint Y, by
-      show h (genericPoint Y) ∈ V
+      change h (genericPoint Y) ∈ V
       rwa [IsBirational.genericPoint_eq h hh.isBirational]⟩⟩
   -- Every fibre of `h ∣_ V` is zero-dimensional.
   have hdim : ∀ v : V.toScheme,
@@ -87,7 +87,7 @@ theorem IsModification.exists_isIso_morphismRestrict_of_isNormal {X Y : Scheme.{
     refine iSup_le fun z => ?_
     set w := (h ∣_ V).fiberι v z
     have hx : (h ∣_ V) w = v :=
-      Set.mem_singleton_iff.mp (Set.mem_preimage.mp ((h ∣_ V).fiberHomeo v z).2)
+      Set.mem_singleton_iff.mp (Set.mem_preimage.mp ((h ∣_ V).fiberHomeo v z).property)
     have hpoint : fiberHomeomorphOfEq (h ∣_ V) hx ((h ∣_ V).asFiber w) = z := by
       refine ((h ∣_ V).fiberι v).isEmbedding.injective ?_
       rw [fiberι_fiberHomeomorphOfEq]
@@ -96,7 +96,7 @@ theorem IsModification.exists_isIso_morphismRestrict_of_isNormal {X Y : Scheme.{
       ← topologicalKrullDimAt_eq_of_homeomorph (fiberHomeomorphOfEq (h ∣_ V) hx),
       fiberDimensionAt_eq_of_open_square (h ⁻¹ᵁ V).ι h (h ∣_ V) V.ι (morphismRestrict_ι h V).symm w]
     by_contra hw
-    exact (w.2 : h w.1 ∈ V) ⟨w.1, hw, rfl⟩
+    exact (w.property : h w.val ∈ V) ⟨w.val, hw, rfl⟩
   have : IsFinite (h ∣_ V) :=
     isFinite_of_isProper_of_forall_topologicalKrullDim_fiber_le_zero _ hdim
   exact isIso_of_isIntegralHom_of_isBirational_of_isNormal _

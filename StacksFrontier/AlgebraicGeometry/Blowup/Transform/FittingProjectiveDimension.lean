@@ -89,32 +89,33 @@ identification of the Fitting ideal sheaf on an affine open with the Fitting ide
 of sections (`AlgebraicGeometry.fittingIdeal_ideal`). -/
 theorem hasProjectiveDimensionLE_one_sections_of_fittingIdeal_ideal_eq_span
     {X : Scheme.{u}} (F : X.Modules) [F.IsFinitePresentation] (r : ℕ) (V : X.affineOpens)
-    (g : Γ(X, V.1)) (hg : IsRegular g)
+    (g : Γ(X, V.val)) (hg : IsRegular g)
     (hspan : (fittingIdeal F (r : ℤ)).ideal V = Ideal.span {g})
     (hpred : (fittingIdeal F ((r : ℤ) - 1)).ideal V = ⊥) :
-    let T := LinearMap.ker (LinearMap.lsmul Γ(X, V.1) Γ(F, V.1) g)
-    let Q := Γ(F, V.1) ⧸ T
-    HasProjectiveDimensionLE (ModuleCat.of Γ(X, V.1) (ULift.{u} Γ(F, V.1))) 1 ∧
-      T = Submodule.torsion' Γ(X, V.1) Γ(F, V.1) (Submonoid.powers g) ∧
-      HasProjectiveDimensionLE (ModuleCat.of Γ(X, V.1) (ULift.{u} T)) 1 ∧
-      (∃ hfin : Module.Finite Γ(X, V.1) Q,
+    let T := LinearMap.ker (LinearMap.lsmul Γ(X, V.val) Γ(F, V.val) g)
+    let Q := Γ(F, V.val) ⧸ T
+    HasProjectiveDimensionLE (ModuleCat.of Γ(X, V.val) (ULift.{u} Γ(F, V.val))) 1 ∧
+      T = Submodule.torsion' Γ(X, V.val) Γ(F, V.val) (Submonoid.powers g) ∧
+      HasProjectiveDimensionLE (ModuleCat.of Γ(X, V.val) (ULift.{u} T)) 1 ∧
+      (∃ hfin : Module.Finite Γ(X, V.val) Q,
         letI := hfin
-        ∃ hproj : Module.Projective Γ(X, V.1) Q,
+        ∃ hproj : Module.Projective Γ(X, V.val) Q,
           letI := hproj
-          Module.rankAtStalk (R := Γ(X, V.1)) Q = fun _ => r) ∧
-      Nonempty (Γ(F, V.1) ≃ₗ[Γ(X, V.1)] Q × T) := by
+          Module.rankAtStalk (R := Γ(X, V.val)) Q = fun _ => r) ∧
+      Nonempty (Γ(F, V.val) ≃ₗ[Γ(X, V.val)] Q × T) := by
   have : F.IsFiniteType := SheafOfModules.instIsFiniteTypeOfIsFinitePresentation F
   have : F.IsQuasicoherent := SheafOfModules.instIsQuasicoherentOfIsFinitePresentation F
-  have hfinV : Module.Finite Γ(X, V.1) Γ(F, V.1) := moduleFinite_sections_on_affine F V.1 V.2
-  have hfpV : Module.FinitePresentation Γ(X, V.1) Γ(F, V.1) :=
+  have hfinV : Module.Finite Γ(X, V.val) Γ(F, V.val) :=
+      moduleFinite_sections_on_affine F V.val V.property
+  have hfpV : Module.FinitePresentation Γ(X, V.val) Γ(F, V.val) :=
     finitePresentation_sections_on_affine F V
-  have hspan' : _root_.fittingIdeal (R := Γ(X, V.1)) (M := Γ(F, V.1)) (r : ℤ) =
+  have hspan' : _root_.fittingIdeal (R := Γ(X, V.val)) (M := Γ(F, V.val)) (r : ℤ) =
       Ideal.span {g} := by
     rw [← fittingIdeal_ideal F (r : ℤ) V]; exact hspan
-  have hpred' : _root_.fittingIdeal (R := Γ(X, V.1)) (M := Γ(F, V.1)) ((r : ℤ) - 1) = ⊥ := by
+  have hpred' : _root_.fittingIdeal (R := Γ(X, V.val)) (M := Γ(F, V.val)) ((r : ℤ) - 1) = ⊥ := by
     rw [← fittingIdeal_ideal F ((r : ℤ) - 1) V]; exact hpred
   exact hasProjectiveDimensionLE_one_and_split_of_fittingIdeal_eq_span_singleton
-    (R := Γ(X, V.1)) (M := Γ(F, V.1)) r g hg hspan' hpred'
+    (R := Γ(X, V.val)) (M := Γ(F, V.val)) r g hg hspan' hpred'
 
 /-! ### The two Fitting ideals of the pullback to the blowup -/
 
@@ -160,8 +161,8 @@ theorem ideal_fittingIdeal_pullback_pred_eq_bot [F.IsFinitePresentation] (U : X.
   have hGfp : G.IsFinitePresentation := isFinitePresentation_pullback_blowUpToBase F r
   have hGft : G.IsFiniteType := SheafOfModules.instIsFiniteTypeOfIsFinitePresentation G
   have hGqc : G.IsQuasicoherent := SheafOfModules.instIsQuasicoherentOfIsFinitePresentation G
-  have hfinV : Module.Finite Γ(blowUp (fittingIdeal F (r : ℤ)), V.1) Γ(G, V.1) :=
-    moduleFinite_sections_on_affine G V.1 V.2
+  have hfinV : Module.Finite Γ(blowUp (fittingIdeal F (r : ℤ)), V.val) Γ(G, V.val) :=
+    moduleFinite_sections_on_affine G V.val V.property
   rcases rank_eq_zero_or_fittingIdeal_pred_eq_bot F U r hU hrank with hr | hfit
   · -- `r = 0`: the index is `-1`, where every Fitting ideal vanishes.
     rw [fittingIdeal_ideal G ((r : ℤ) - 1) V]

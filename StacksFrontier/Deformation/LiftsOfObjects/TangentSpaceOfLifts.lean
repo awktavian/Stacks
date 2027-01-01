@@ -66,13 +66,13 @@ public noncomputable def liftToLocalizedFiber
     {A : ArtinianLocalAlgCat.{u, w, w} Λ k}
     (e : A ⟶ residueFieldObject Λ k)
     (x₀ : p.Fiber (residueFieldObject Λ k)) :
-    Lift p e x₀ ⥤ (objectsOverFunctor p x₀.1).Fiber A where
+    Lift p e x₀ ⥤ (objectsOverFunctor p x₀.val).Fiber A where
   obj a :=
     ⟨Over.mk a.hom, by
       dsimp only [objectsOverFunctor]
       exact CategoryTheory.IsHomLift.domain_eq p e a.hom⟩
   map {a b} f := by
-    let q := objectsOverFunctor p x₀.1
+    let q := objectsOverFunctor p x₀.val
     let ha : q.obj (Over.mk a.hom) = A := CategoryTheory.IsHomLift.domain_eq p e a.hom
     let hb : q.obj (Over.mk b.hom) = A := CategoryTheory.IsHomLift.domain_eq p e b.hom
     refine ⟨Over.homMk f.hom f.fac, ?_⟩
@@ -87,25 +87,25 @@ public noncomputable def localizedFiberToLift
     {A : ArtinianLocalAlgCat.{u, w, w} Λ k}
     (e : A ⟶ residueFieldObject Λ k)
     (x₀ : p.Fiber (residueFieldObject Λ k)) :
-    (objectsOverFunctor p x₀.1).Fiber A ⥤ Lift p e x₀ where
+    (objectsOverFunctor p x₀.val).Fiber A ⥤ Lift p e x₀ where
   obj y := by
-    let a := y.1
+    let a := y.val
     let hA : p.obj a.left = A := by
       dsimp only [objectsOverFunctor] at y
-      exact y.2
+      exact y.property
     have hres :
-        eqToHom hA.symm ≫ p.map a.hom ≫ eqToHom x₀.2 = e :=
+        eqToHom hA.symm ≫ p.map a.hom ≫ eqToHom x₀.property = e :=
       homToResidueFieldObject_unique _ _
-    refine ⟨a.left, a.hom, CategoryTheory.IsHomLift.of_fac' p e a.hom hA x₀.2 ?_⟩
-    simpa using congrArg (fun z => eqToHom hA ≫ z ≫ eqToHom x₀.2.symm) hres
+    refine ⟨a.left, a.hom, CategoryTheory.IsHomLift.of_fac' p e a.hom hA x₀.property ?_⟩
+    simpa using congrArg (fun z => eqToHom hA ≫ z ≫ eqToHom x₀.property.symm) hres
   map {y z} f := by
-    refine ⟨f.1.left, ?_, f.1.w⟩
-    let q := objectsOverFunctor p x₀.1
-    let _ : q.IsHomLift (𝟙 A) f.1 := f.2
-    have hdom := CategoryTheory.IsHomLift.domain_eq q (𝟙 A) f.1
-    have hcod := CategoryTheory.IsHomLift.codomain_eq q (𝟙 A) f.1
-    apply CategoryTheory.IsHomLift.of_fac' p (𝟙 A) f.1.left hdom hcod
-    simpa [q, objectsOverFunctor] using CategoryTheory.IsHomLift.fac' q (𝟙 A) f.1
+    refine ⟨f.val.left, ?_, f.val.w⟩
+    let q := objectsOverFunctor p x₀.val
+    let _ : q.IsHomLift (𝟙 A) f.val := f.property
+    have hdom := CategoryTheory.IsHomLift.domain_eq q (𝟙 A) f.val
+    have hcod := CategoryTheory.IsHomLift.codomain_eq q (𝟙 A) f.val
+    apply CategoryTheory.IsHomLift.of_fac' p (𝟙 A) f.val.left hdom hcod
+    simpa [q, objectsOverFunctor] using CategoryTheory.IsHomLift.fac' q (𝟙 A) f.val
   map_id _ := Lift.Hom.ext rfl
   map_comp _ _ := Lift.Hom.ext rfl
 
@@ -115,7 +115,7 @@ public noncomputable def liftLocalizedClassesEquiv
     (e : A ⟶ residueFieldObject Λ k)
     (x₀ : p.Fiber (residueFieldObject Λ k)) :
     LiftClasses p e x₀ ≃
-      ThinSkeleton ((objectsOverFunctor p x₀.1).Fiber A) where
+      ThinSkeleton ((objectsOverFunctor p x₀.val).Fiber A) where
   toFun := (ThinSkeleton.map (liftToLocalizedFiber p e x₀)).obj
   invFun := (ThinSkeleton.map (localizedFiberToLift p e x₀)).obj
   left_inv z := Quotient.inductionOn z fun a ↦ Quotient.sound ⟨eqToIso (by cases a; rfl)⟩
@@ -130,7 +130,7 @@ public noncomputable def liftClassesEquivObjectsOver
     {A : ArtinianLocalAlgCat.{u, w, w} Λ k}
     (e : A ⟶ residueFieldObject Λ k)
     (x₀ : p.Fiber (residueFieldObject Λ k)) :
-    let q := objectsOverFunctor p x₀.1
+    let q := objectsOverFunctor p x₀.val
     let hq := (isPredeformationCategory_objectsOverFunctor p hp x₀).cofibered
     { comparison : LiftClasses p e x₀ ≃
         (isomorphismClasses (BasedCategory.ofFunctor q) hq).obj A //
@@ -138,7 +138,7 @@ public noncomputable def liftClassesEquivObjectsOver
         classOf (BasedCategory.ofFunctor q) hq
           (⟨Over.mk a.hom,
             IsHomLift.domain_eq p e a.hom⟩ : q.Fiber A) } := by
-  let q := objectsOverFunctor p x₀.1
+  let q := objectsOverFunctor p x₀.val
   let hq := (isPredeformationCategory_objectsOverFunctor p hp x₀).cofibered
   let 𝓕 := BasedCategory.ofFunctor q
   let H := isomorphismClasses 𝓕 hq
@@ -167,9 +167,9 @@ public structure LiftTangentSpaceData
     (e : (squareZeroExtensionArtinian Λ k).obj V ⟶ residueFieldObject Λ k) where
   /-- The associated functor of the localized predeformation category satisfies (S2). -/
   associatedS2 :
-    let q := objectsOverFunctor p x₀.1
+    let q := objectsOverFunctor p x₀.val
     SchlessingerConditionS2
-      (CategoryOfElements.π (isomorphismClasses
+      (Functor.Elements.π (isomorphismClasses
         (BasedCategory.ofFunctor q)
         (isPredeformationCategory_objectsOverFunctor p hp x₀).cofibered))
   /-- Addition on isomorphism classes of lifts. -/
@@ -179,11 +179,11 @@ public structure LiftTangentSpaceData
     Module k (LiftClasses p e x₀)
   /-- The canonical tensor-product description of the lifts. -/
   equiv :
-    let q := objectsOverFunctor p x₀.1
+    let q := objectsOverFunctor p x₀.val
     let hpq := isPredeformationCategory_objectsOverFunctor p hp x₀
     letI : Fact (IsPredeformationCategory (BasedCategory.ofFunctor q).p) := ⟨hpq⟩
     letI : Fact (SchlessingerConditionS2
-      (CategoryOfElements.π (isomorphismClasses
+      (Functor.Elements.π (isomorphismClasses
         (BasedCategory.ofFunctor q) hpq.cofibered))) := ⟨associatedS2⟩
     letI : AddCommGroup
       (artinianTangentSpace Λ k
@@ -202,12 +202,12 @@ public structure LiftTangentSpaceData
   /-- The equivalence agrees pointwise with the canonical tensor map for the associated functor,
   after comparing lifts with localized isomorphism classes. -/
   canonical :
-    let q := objectsOverFunctor p x₀.1
+    let q := objectsOverFunctor p x₀.val
     let hpq := isPredeformationCategory_objectsOverFunctor p hp x₀
     let 𝓕 := BasedCategory.ofFunctor q
     let H := isomorphismClasses 𝓕 hpq.cofibered
     letI : Fact (IsPredeformationCategory 𝓕.p) := ⟨hpq⟩
-    letI : Fact (SchlessingerConditionS2 (CategoryOfElements.π H)) :=
+    letI : Fact (SchlessingerConditionS2 (Functor.Elements.π H)) :=
       ⟨associatedS2⟩
     letI : AddCommGroup (artinianTangentSpace Λ k H) :=
       associatedTangentSpaceAddCommGroupUnlifted 𝓕
@@ -216,7 +216,7 @@ public structure LiftTangentSpaceData
     letI := addCommGroup
     letI := module
     ∀ z : TensorProduct k (artinianTangentSpace Λ k H) V,
-      (liftClassesEquivObjectsOver p hp e x₀).1 (equiv z) =
+      (liftClassesEquivObjectsOver p hp e x₀).val (equiv z) =
         cast (congrArg (fun G : FGModuleCat.{w} k ⥤ Type (max u₁ v₁) ↦ G.obj V)
           (associatedTangentSpaceModuleStructureUnlifted 𝓕 hpq associatedS2).forget_comp)
           (associatedTangentSpaceFunctor_iso_tensorLeftUnlifted 𝓕 hpq associatedS2 V z)
@@ -231,11 +231,11 @@ public noncomputable def liftClassesTangentSpace
     (V : FGModuleCat.{w} k)
     (e : (squareZeroExtensionArtinian Λ k).obj V ⟶ residueFieldObject Λ k) :
     LiftTangentSpaceData p hp hS2 x₀ V e := by
-  let q := objectsOverFunctor p x₀.1
+  let q := objectsOverFunctor p x₀.val
   let hpq := isPredeformationCategory_objectsOverFunctor p hp x₀
   let 𝓕 := BasedCategory.ofFunctor q
   let H := isomorphismClasses 𝓕 hpq.cofibered
-  let hS2q := schlessingerConditionS2_objectsOverFunctor p x₀.1 hS2
+  let hS2q := schlessingerConditionS2_objectsOverFunctor p x₀.val hS2
   let associatedS2 :=
     schlessingerConditionS2_of_isIsomorphismClasses 𝓕 hpq.cofibered hS2q (.inl hpq)
   let moduleStructure := associatedTangentSpaceModuleStructureUnlifted 𝓕 hpq associatedS2
@@ -248,15 +248,15 @@ public noncomputable def liftClassesTangentSpace
       moduleStructure.forget_comp
   let hcarrierEquiv := Equiv.cast hcarrier
   letI : Fact (IsPredeformationCategory 𝓕.p) := ⟨hpq⟩
-  letI : Fact (SchlessingerConditionS2 (CategoryOfElements.π H)) := ⟨associatedS2⟩
+  letI : Fact (SchlessingerConditionS2 (Functor.Elements.π H)) := ⟨associatedS2⟩
   letI : AddCommGroup (artinianTangentSpace Λ k H) :=
     associatedTangentSpaceAddCommGroupUnlifted 𝓕
   letI : Module k (artinianTangentSpace Λ k H) :=
     associatedTangentSpaceModuleUnlifted 𝓕
   letI : AddCommGroup (H.obj A) := Equiv.addCommGroup hcarrierEquiv.symm
   letI : Module k (H.obj A) := (Equiv.addEquiv hcarrierEquiv.symm).module k
-  letI : AddCommGroup (LiftClasses p e x₀) := Equiv.addCommGroup comparison.1
-  letI : Module k (LiftClasses p e x₀) := (Equiv.addEquiv comparison.1).module k
+  letI : AddCommGroup (LiftClasses p e x₀) := Equiv.addCommGroup comparison.val
+  letI : Module k (LiftClasses p e x₀) := (Equiv.addEquiv comparison.val).module k
   let hcarrierLinear :
       ((L.obj V : ModuleCat.{max u₁ v₁} k) : Type (max u₁ v₁)) ≃ₗ[k] H.obj A :=
     ((Equiv.addEquiv hcarrierEquiv.symm).linearEquiv k).symm
@@ -265,7 +265,7 @@ public noncomputable def liftClassesTangentSpace
   let equiv : TensorProduct k (artinianTangentSpace Λ k H) V ≃ₗ[k]
       LiftClasses p e x₀ :=
     tangentEquiv.trans
-      (hcarrierLinear.trans ((Equiv.addEquiv comparison.1).linearEquiv k).symm)
+      (hcarrierLinear.trans ((Equiv.addEquiv comparison.val).linearEquiv k).symm)
   refine
     { associatedS2 := associatedS2
       addCommGroup := inferInstance
@@ -273,13 +273,13 @@ public noncomputable def liftClassesTangentSpace
       equiv := equiv
       canonical := ?_ }
   change ∀ z : TensorProduct k (artinianTangentSpace Λ k H) V,
-    comparison.1 (equiv z) =
+    comparison.val (equiv z) =
       cast (congrArg (fun G : FGModuleCat.{w} k ⥤ Type (max u₁ v₁) ↦ G.obj V)
         moduleStructure.forget_comp)
         (associatedTangentSpaceFunctor_iso_tensorLeftUnlifted
           𝓕 hpq associatedS2 V z)
   intro z
-  change comparison.1 (equiv z) = cast hcarrier (tangentEquiv z)
+  change comparison.val (equiv z) = cast hcarrier (tangentEquiv z)
   simp [equiv, hcarrierLinear, comparison, hcarrierEquiv, tangentEquiv]
 
 /-- The tensor identification of lifts commutes with every linear map of finite-dimensional vector
@@ -293,25 +293,25 @@ public theorem liftClassesTangentSpace_naturality
     (eV : (squareZeroExtensionArtinian Λ k).obj V ⟶ residueFieldObject Λ k)
     (eW : (squareZeroExtensionArtinian Λ k).obj W ⟶ residueFieldObject Λ k)
     (f : V ⟶ W) :
-    let q := objectsOverFunctor p x₀.1
+    let q := objectsOverFunctor p x₀.val
     let hpq := isPredeformationCategory_objectsOverFunctor p hp x₀
     let H := isomorphismClasses (BasedCategory.ofFunctor q) hpq.cofibered
     let DV := liftClassesTangentSpace p hp hS2 x₀ V eV
     let DW := liftClassesTangentSpace p hp hS2 x₀ W eW
     letI : Fact (IsPredeformationCategory (BasedCategory.ofFunctor q).p) := ⟨hpq⟩
-    letI : Fact (SchlessingerConditionS2 (CategoryOfElements.π H)) := ⟨DV.associatedS2⟩
+    letI : Fact (SchlessingerConditionS2 (Functor.Elements.π H)) := ⟨DV.associatedS2⟩
     letI : AddCommGroup (artinianTangentSpace Λ k H) :=
       associatedTangentSpaceAddCommGroupUnlifted (BasedCategory.ofFunctor q)
     letI : Module k (artinianTangentSpace Λ k H) :=
       associatedTangentSpaceModuleUnlifted (BasedCategory.ofFunctor q)
     ∀ z : TensorProduct k (artinianTangentSpace Λ k H) V,
-      (liftClassesEquivObjectsOver p hp eW x₀).1
+      (liftClassesEquivObjectsOver p hp eW x₀).val
           (DW.equiv (TensorProduct.map
             (LinearMap.id : artinianTangentSpace Λ k H →ₗ[k]
               artinianTangentSpace Λ k H) f.hom.hom z)) =
         H.map ((squareZeroExtensionArtinian Λ k).map f)
-          ((liftClassesEquivObjectsOver p hp eV x₀).1 (DV.equiv z)) := by
-  let q := objectsOverFunctor p x₀.1
+          ((liftClassesEquivObjectsOver p hp eV x₀).val (DV.equiv z)) := by
+  let q := objectsOverFunctor p x₀.val
   let hpq := isPredeformationCategory_objectsOverFunctor p hp x₀
   let 𝓕 := BasedCategory.ofFunctor q
   let H := isomorphismClasses 𝓕 hpq.cofibered
@@ -333,7 +333,7 @@ public theorem liftClassesTangentSpace_naturality
   let forgetIso : (L ⋙ CategoryTheory.forget (ModuleCat.{max u₁ v₁} k)) ≅ Fset :=
     eqToIso hfun
   let : Fact (IsPredeformationCategory 𝓕.p) := ⟨hpq⟩
-  let : Fact (SchlessingerConditionS2 (CategoryOfElements.π H)) := ⟨associatedS2⟩
+  let : Fact (SchlessingerConditionS2 (Functor.Elements.π H)) := ⟨associatedS2⟩
   let : AddCommGroup (artinianTangentSpace Λ k H) :=
     associatedTangentSpaceAddCommGroupUnlifted 𝓕
   let : Module k (artinianTangentSpace Λ k H) :=

@@ -188,7 +188,7 @@ public theorem nonempty_quotient_stalk_linearEquiv_of_pushforward_iso (J : X.Ide
     ((idealPowerQuotientStalkLinearEquiv J t G y).trans
       ((modulesStalkFunctor X y).mapIso e).toLinearEquiv).trans f₃
   have : AlgebraicGeometry.SheafOfModules.IsInvertible (J ^ t).subscheme.presheaf
-      (J ^ t).subscheme.ringCatSheaf.2 N := hN
+      (J ^ t).subscheme.ringCatSheaf.property N := hN
   obtain ⟨p⟩ := Stacks.InvertibleStalk.nonempty_linearEquiv_stalk N z
   have p' : N.presheaf.stalk z ≃ₗ[X.presheaf.stalk y] (J ^ t).subscheme.presheaf.stalk z :=
     { toFun := p
@@ -259,22 +259,22 @@ public theorem exists_isInvertibleModule_restrict_of_forall_mem_isoUnit (M : Y.M
       Stacks.Ample.IsInvertibleModule V.toScheme (M.restrict V.ι) := by
   classical
   set T := {U : Y.Opens // Nonempty (M.over U ≅ SheafOfModules.unit (Y.ringCatSheaf.over U))}
-  set V : Y.Opens := ⨆ U : T, U.1
+  set V : Y.Opens := ⨆ U : T, U.val
   refine ⟨V, ?_,
     Stacks.InvertibleRankOneScheme.isInvertibleModule_of_forall_exists_mem_isoUnit_over
       V.toScheme (M.restrict V.ι) fun x => ?_⟩
   · intro x hx
     obtain ⟨U, hxU, he⟩ := h x hx
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨U, he⟩, hxU⟩
-  · obtain ⟨U, hxU⟩ := TopologicalSpace.Opens.mem_iSup.mp x.2
-    set W : V.toScheme.Opens := V.ι ⁻¹ᵁ U.1
-    set f := V.ι ∣_ U.1
+  · obtain ⟨U, hxU⟩ := TopologicalSpace.Opens.mem_iSup.mp x.property
+    set W : V.toScheme.Opens := V.ι ⁻¹ᵁ U.val
+    set f := V.ι ∣_ U.val
     have he : (M.restrict V.ι).restrict W.ι ≅ SheafOfModules.unit W.toScheme.ringCatSheaf :=
       ((Scheme.Modules.restrictFunctorComp W.ι V.ι).app M).symm ≪≫
-        (Scheme.Modules.restrictFunctorCongr (morphismRestrict_ι V.ι U.1).symm).app M ≪≫
-        (Scheme.Modules.restrictFunctorComp f U.1.ι).app M ≪≫
+        (Scheme.Modules.restrictFunctorCongr (morphismRestrict_ι V.ι U.val).symm).app M ≪≫
+        (Scheme.Modules.restrictFunctorComp f U.val.ι).app M ≪≫
         (Scheme.Modules.restrictFunctor f).mapIso
-          (restrictUnitIsoOfOverIso U.1 U.2.some) ≪≫
+          (restrictUnitIsoOfOverIso U.val U.property.some) ≪≫
         Scheme.Modules.restrictUnitIso f
     exact ⟨W, hxU, ⟨overUnitIsoOfRestrictIso W he⟩⟩
 

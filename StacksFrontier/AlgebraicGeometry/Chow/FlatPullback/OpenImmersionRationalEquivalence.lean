@@ -206,48 +206,48 @@ theorem flatPullbackFactorsThroughRationalEquivalence_of_opensι (C : ChowSituat
     refine hj ?_
     have hmem := support_principalDivisorPushforward_subset C f (W j) (hW j) (g j) hne
     rw [support_eq_closure_genericPointOf (W j) (hW j)] at hmem
-    obtain ⟨x, hxV, hx⟩ := mem_closure_iff.mp hmem (V : Set X) V.2 y.2
+    obtain ⟨x, hxV, hx⟩ := mem_closure_iff.mp hmem (V : Set X) V.is_open' y.property
     rw [Set.mem_singleton_iff] at hx
     exact hx ▸ hxV
   -- The surviving inverse images are integral closed subschemes of `V`.
   have hW' : ∀ jj : {j : J // genericPointOf (W j) (hW j) ∈ V},
-      IsIntegral ((W jj.1).comap V.ι).subscheme := by
+      IsIntegral ((W jj.val).comap V.ι).subscheme := by
     intro jj
-    have hmem : genericPointOf (W jj.1) (hW jj.1) ∈ Set.range V.ι.base := by
+    have hmem : genericPointOf (W jj.val) (hW jj.val) ∈ Set.range V.ι.base := by
       rw [Scheme.Opens.range_ι]
-      exact jj.2
+      exact jj.property
     obtain ⟨z, hz⟩ := hmem
-    have hcomap : (W jj.1).comap V.ι = integralComponentAt z := by
+    have hcomap : (W jj.val).comap V.ι = integralComponentAt z := by
       rw [← comap_integralComponentAt_of_isOpenImmersion V.ι z, hz,
-        integralComponentAt_genericPointOf (W jj.1) (hW jj.1)]
+        integralComponentAt_genericPointOf (W jj.val) (hW jj.val)]
     rw [hcomap]
     exact isIntegral_integralComponentAt z
-  refine ⟨{j : J // genericPointOf (W j) (hW j) ∈ V}, fun jj ↦ (W jj.1).comap V.ι, hW', ?_, ?_,
-    fun jj ↦ comapRationalFunctionUnit V.ι (W jj.1) (hW jj.1) (hW' jj) (g jj.1), ?_⟩
+  refine ⟨{j : J // genericPointOf (W j) (hW j) ∈ V}, fun jj ↦ (W jj.val).comap V.ι, hW', ?_, ?_,
+    fun jj ↦ comapRationalFunctionUnit V.ι (W jj.val) (hW jj.val) (hW' jj) (g jj.val), ?_⟩
   · intro jj
-    have := hW jj.1
+    have := hW jj.val
     have := hW' jj
-    have hsq : comapOpenImmersionMap V.ι (W jj.1) ≫ ((W jj.1).subschemeι ≫ f) =
-        ((W jj.1).comap V.ι).subschemeι ≫ (V.ι ≫ f) := by
+    have hsq : comapOpenImmersionMap V.ι (W jj.val) ≫ ((W jj.val).subschemeι ≫ f) =
+        ((W jj.val).comap V.ι).subschemeι ≫ (V.ι ≫ f) := by
       rw [← Category.assoc, comapOpenImmersionMap_comp_subschemeι, Category.assoc]
-    rw [← schemeDeltaDimension_eq_of_isOpenImmersion C (comapOpenImmersionMap V.ι (W jj.1))
-      ((W jj.1).subschemeι ≫ f) (((W jj.1).comap V.ι).subschemeι ≫ (V.ι ≫ f)) hsq, hDim jj.1]
+    rw [← schemeDeltaDimension_eq_of_isOpenImmersion C (comapOpenImmersionMap V.ι (W jj.val))
+      ((W jj.val).subschemeι ≫ f) (((W jj.val).comap V.ι).subschemeι ≫ (V.ι ≫ f)) hsq, hDim jj.val]
     norm_num
   · simp_rw [coe_support_comap_opensι]
     exact (hLocal.preimage_continuous V.ι.continuous).comp_injective Subtype.val_injective
   · intro y
-    have hval : (flatPullback C (V.ι ≫ f) f V.ι rfl 0 (relativeDimension_opensι V) k α).1 y =
-        α.1 (V.ι.base y) := by
+    have hval : (flatPullback C (V.ι ≫ f) f V.ι rfl 0 (relativeDimension_opensι V) k α).val y =
+        α.val (V.ι.base y) := by
       rw [flatPullback_opensι C f V (relativeDimension_opensι V) k α]
       rfl
     rw [hval, hg (V.ι.base y)]
     simp only [principalDivisorFamilyCoefficient]
     have hterm : ∀ jj : {j : J // genericPointOf (W j) (hW j) ∈ V},
-        principalDivisorPushforward C (V.ι ≫ f) ((W jj.1).comap V.ι) (hW' jj)
-            (comapRationalFunctionUnit V.ι (W jj.1) (hW jj.1) (hW' jj) (g jj.1)) y =
-          principalDivisorPushforward C f (W jj.1) (hW jj.1) (g jj.1) (V.ι.base y) :=
-      fun jj ↦ principalDivisorPushforward_comap_opensι C f V (W jj.1) (hW jj.1) (hW' jj)
-        (g jj.1) y
+        principalDivisorPushforward C (V.ι ≫ f) ((W jj.val).comap V.ι) (hW' jj)
+            (comapRationalFunctionUnit V.ι (W jj.val) (hW jj.val) (hW' jj) (g jj.val)) y =
+          principalDivisorPushforward C f (W jj.val) (hW jj.val) (g jj.val) (V.ι.base y) :=
+      fun jj ↦ principalDivisorPushforward_comap_opensι C f V (W jj.val) (hW jj.val) (hW' jj)
+        (g jj.val) y
     rw [finsum_congr hterm]
     set F : J → ℤ := fun j ↦ principalDivisorPushforward C f (W j) (hW j) (g j) (V.ι.base y)
     have hinter : {j : J | genericPointOf (W j) (hW j) ∈ V} ∩ Function.support F =

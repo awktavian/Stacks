@@ -131,11 +131,11 @@ abbrev HasSheafFlatBaseChangeProperty [UnivLE.{u, m}]
     (F : PresheafOfModules.{m} (ringStructureSheafCore B S hS p hp τ hτ).obj) : Prop :=
   ∀ {x y : 𝒳} (φ : x ⟶ y), Flat (B.inclusion.map (p.map φ).left) →
     Presheaf.IsLocallyInjective
-        (SmallEtale.topology E (p.obj x).left.1 (contains_base B E h S hS p x))
+        (SmallEtale.topology E (p.obj x).left.obj (contains_base B E h S hS p x))
         ((PresheafOfModules.toPresheaf _).map
           (restrictModulePullbackComparisonUnivLE B E h S hS p hp φ τ hτ F)) ∧
       Presheaf.IsLocallySurjective
-        (SmallEtale.topology E (p.obj x).left.1 (contains_base B E h S hS p x))
+        (SmallEtale.topology E (p.obj x).left.obj (contains_base B E h S hS p x))
         ((PresheafOfModules.toPresheaf _).map
           (restrictModulePullbackComparisonUnivLE B E h S hS p hp φ τ hτ F))
 
@@ -166,23 +166,23 @@ theorem hasSheafFlatBaseChangeProperty_iff_isIso_presheafToSheaf [UnivLE.{u, m}]
     HasSheafFlatBaseChangeProperty B E h S hS p hp τ hτ F ↔
       ∀ {x y : 𝒳} (φ : x ⟶ y), Flat (B.inclusion.map (p.map φ).left) →
         haveI : EssentiallySmall.{m}
-            (SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x)) :=
+            (SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x)) :=
           essentiallySmall_trans_univLE inferInstance
         haveI := hasSheafifyEssentiallySmallSite.{_, _, _, _, m}
-          (SmallEtale.topology E (p.obj x).left.1 (contains_base B E h S hS p x))
+          (SmallEtale.topology E (p.obj x).left.obj (contains_base B E h S hS p x))
           AddCommGrpCat.{m}
         IsIso ((presheafToSheaf
-          (SmallEtale.topology E (p.obj x).left.1 (contains_base B E h S hS p x))
+          (SmallEtale.topology E (p.obj x).left.obj (contains_base B E h S hS p x))
           AddCommGrpCat.{m}).map ((PresheafOfModules.toPresheaf _).map
             (restrictModulePullbackComparisonUnivLE B E h S hS p hp φ τ hτ F))) := by
   refine forall_congr' fun x => forall_congr' fun y => forall_congr' fun φ =>
     imp_congr_right fun _ => ?_
   have : EssentiallySmall.{m}
-      (SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x)) :=
+      (SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x)) :=
     essentiallySmall_trans_univLE inferInstance
   have := hasSheafifyEssentiallySmallSite.{_, _, _, _, m}
-    (SmallEtale.topology E (p.obj x).left.1 (contains_base B E h S hS p x)) AddCommGrpCat.{m}
-  have : (SmallEtale.topology E (p.obj x).left.1
+    (SmallEtale.topology E (p.obj x).left.obj (contains_base B E h S hS p x)) AddCommGrpCat.{m}
+  have : (SmallEtale.topology E (p.obj x).left.obj
       (contains_base B E h S hS p x)).WEqualsLocallyBijective AddCommGrpCat.{m} :=
     GrothendieckTopology.WEqualsLocallyBijective.ofEssentiallySmall.{_, _, _, _, m} _
   rw [← GrothendieckTopology.W_iff, GrothendieckTopology.W_iff_isLocallyBijective]
@@ -207,7 +207,7 @@ theorem hasSheafFlatBaseChangeProperty_of_iso [UnivLE.{u, m}]
   intro x y φ hflat
   obtain ⟨h₁, h₂⟩ := hF φ hflat
   let T := PresheafOfModules.toPresheaf
-    (SmallEtale.structureSheaf E (p.obj x).left.1 (contains_base B E h S hS p x)).obj
+    (SmallEtale.structureSheaf E (p.obj x).left.obj (contains_base B E h S hS p x)).obj
   let a := T.map
     ((PresheafOfModules.pullback.{m}
         (F := smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ))

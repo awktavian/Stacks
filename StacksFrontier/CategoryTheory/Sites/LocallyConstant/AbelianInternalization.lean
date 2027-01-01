@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.CategoryTheory.Sites.Over
+public import Mathlib.Algebra.Category.Grp.FilteredColimits
 public import StacksFrontier.CategoryTheory.Sites.AbelianSheafification
 public import StacksFrontier.CategoryTheory.Sites.Point.SkyscraperStalkSplitting
 import StacksCore.Tactic.EgaSgaAttribute

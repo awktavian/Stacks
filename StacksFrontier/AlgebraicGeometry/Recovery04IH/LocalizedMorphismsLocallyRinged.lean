@@ -81,7 +81,7 @@ left-hand square of the pasting has both horizontal edges invertible.
 Clause (8) is to clause (7) what clause (4) is to clause (3): Stacks 04J8 *defines* `f_s` to be
 the morphism of 04IF composed with the relocalization morphism of 04J4 along `s`, so the clause
 is `AlgebraicGeometry.RingedToposHom.isLocallyRinged_comp` applied to clause (7) and to
-clause (6), `AlgebraicGeometry.RingedTopos.relocalizationMorphism_isLocallyRinged`.
+clause (6), `AlgebraicGeometry.RingedSite.sheafRelocalizationMorphism_isLocallyRinged`.
 
 Like the two files it rests on, nothing here assumes the hypotheses of Stacks 03EF: the continuity
 of `u' = Over.post u` comes from `f.isMorphismOfSites` through
@@ -206,12 +206,12 @@ theorem Hom.localizedRingedToposHom_isLocallyRinged (V : Y.C)
   obtain ⟨t, ht⟩ := hf
   have := (X.overMorphismOfTopoi (f.u.obj V)).preservesFiniteLimits
   refine ⟨(SliceTopos.overPullbackCompSheafPullbackOverPostIso Y.J X.J f.u V
-      f.isMorphismOfSites).hom.app (RingedTopos.units (ringedTopos Y)) ≫
+      f.isMorphismOfSites).hom.app (RingedSite.units (ringedTopos Y)) ≫
     (X.J.overPullback (Type u) (f.u.obj V)).map t, ?_⟩
   rw [f.fSharpSet_localizedRingedToposHom V]
   exact isPullback_app_comp_map_of_isIso
     (SliceTopos.overPullbackCompSheafPullbackOverPostIso Y.J X.J f.u V f.isMorphismOfSites).hom
-    (RingedTopos.unitsι (ringedTopos Y)) ht
+    (RingedSite.unitsι (ringedTopos Y)) ht
 
 /-- **Stacks 04IH (4).** The relocalized morphism `(f_c, f_c♯)` of Stacks 04J1 is a morphism of
 locally ringed topoi as soon as `(f, f♯)` is a morphism of locally ringed sites.
@@ -233,7 +233,7 @@ end AlgebraicGeometry.RingedSite
 
 namespace AlgebraicGeometry.RingedToposHom
 
-variable {X Y : RingedTopos.{u, u, u}} (f : RingedToposHom X Y) (G : Y.Topos)
+variable {X Y : RingedSite.{u, u, u}} (f : RingedToposHom X Y) (G : Y.Topos)
 
 /-- The structure map of the morphism of Stacks 04IF, in inverse-image form on underlying sheaves
 of sets: it is `j_{f⁻¹G}⁻¹` of the structure map of `f`, preceded by 04IF's comparison of inverse
@@ -245,14 +245,14 @@ structure maps read as adjuncts of their direct-image forms. -/
 theorem fSharpSet_localized :
     fSharpSet (f.localized G) =
       (f.inverseImageCompLocalizationIso G).inv.app (Y.forgetRing.obj Y.O) ≫
-        (X.localizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage.map
+        (X.sheafLocalizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage.map
           (fSharpSet f) :=
   have hL : fSharpSet (f.localized G) =
       (X.localizedRingedTopos (f.toToposHom.inverseImage.obj G)).forgetRing.map
         (f.localized G).fSharpInverseImage :=
     (fSharpInverseImage_forget_homEquiv (f.localized G)).symm
   have key : (f.inverseImageCompLocalizationIso G).inv.app (Y.forgetRing.obj Y.O) ≫
-        (X.localizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage.map
+        (X.sheafLocalizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage.map
           (X.forgetRing.map f.fSharpInverseImage) =
       (X.localizedRingedTopos (f.toToposHom.inverseImage.obj G)).forgetRing.map
         (f.localized G).fSharpInverseImage :=
@@ -267,7 +267,7 @@ theorem fSharpSet_localized :
   hL.trans (key.symm.trans
     (congrArg (fun z => (f.inverseImageCompLocalizationIso G).inv.app
         (Y.forgetRing.obj Y.O) ≫
-      (X.localizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage.map z)
+      (X.sheafLocalizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage.map z)
       (fSharpInverseImage_forget_homEquiv f)))
 
 /-- **Stacks 04IH (7).** The localized morphism `(f', (f')♯)` of Stacks 04IF is a morphism of
@@ -282,13 +282,14 @@ components form a square of isomorphisms on the left of the pasting. -/
 theorem localized_isLocallyRinged (hf : f.IsLocallyRinged) :
     (f.localized G).IsLocallyRinged := by
   obtain ⟨t, ht⟩ := hf
-  have := (X.localizationMorphism
+  have := (X.sheafLocalizationMorphism
     (f.toToposHom.inverseImage.obj G)).toToposHom.preservesFiniteLimits
-  refine ⟨(f.inverseImageCompLocalizationIso G).inv.app (RingedTopos.units Y) ≫
-    (X.localizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage.map t, ?_⟩
+  refine ⟨(f.inverseImageCompLocalizationIso G).inv.app (RingedSite.units Y) ≫
+    (X.sheafLocalizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage.map t,
+    ?_⟩
   rw [f.fSharpSet_localized G]
   exact isPullback_app_comp_map_of_isIso (f.inverseImageCompLocalizationIso G).inv
-    (RingedTopos.unitsι Y) ht
+    (RingedSite.unitsι Y) ht
 
 /-- **Stacks 04IH (8).** The relocalized morphism `(f_s, f_s♯)` of Stacks 04J8 is a morphism of
 locally ringed topoi as soon as `(f, f♯)` is.
@@ -300,8 +301,8 @@ composite of locally ringed morphisms is locally ringed by Stacks 04IG. -/
 theorem relocalized_isLocallyRinged {F : X.Topos}
     (s : F ⟶ f.toToposHom.inverseImage.obj G) (hf : f.IsLocallyRinged) :
     (f.relocalized s).IsLocallyRinged :=
-  isLocallyRinged_comp (f.localized G) (X.relocalizationMorphism s)
-    (f.localized_isLocallyRinged G hf) (X.relocalizationMorphism_isLocallyRinged s)
+  isLocallyRinged_comp (f.localized G) (X.sheafRelocalizationMorphism s)
+    (f.localized_isLocallyRinged G hf) (X.sheafRelocalizationMorphism_isLocallyRinged s)
 
 end AlgebraicGeometry.RingedToposHom
 

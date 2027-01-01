@@ -15,6 +15,15 @@ objects of the big sites of `Y` by Stacks 0DGQ.
 * `AlgebraicGeometry.BigFppfSpaceSite.locallyGood_of_kFlatModel`.
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance]
+  AlgebraicGeometry.BigEtaleSpaceSite.hasLeftDerivedFunctor_spacesEtaleRestriction
+attribute [local instance]
+  AlgebraicGeometry.BigFppfSpaceSite.spacesEtaleRestriction_pullbackTopos_additive
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry

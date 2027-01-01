@@ -152,12 +152,12 @@ end Deformation.AlgebraExtension
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  {X Y : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
+  {X Y : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
 
 /-- The reduction `i^♯ : i^{-1}𝒪_X ⟶ 𝒪_Z`, forgetting commutativity, is the ring-level
 inverse-image form `structureSharpRingInverseImage` of the structure map. -/
 theorem forget₂_map_structureSharpInverseImage (f : X ⟶ Y) :
-    (sheafCompose (SmallEtale.topology B S hS X.1) (forget₂ CommRingCat.{u} RingCat.{u})).map
+    (sheafCompose (SmallEtale.topology B S hS X.obj) (forget₂ CommRingCat.{u} RingCat.{u})).map
         (structureSharpInverseImage B S hS f) =
       structureSharpRingInverseImage B S hS f :=
   fSharpInverseImage_eq_structureSharpRingInverseImage B S hS f
@@ -166,18 +166,19 @@ theorem forget₂_map_structureSharpInverseImage (f : X ⟶ Y) :
 inclusion `i` and a morphism `g : X ⟶ Y`, the inverse image `i^{-1}𝒪_X` with the reduction
 `i^♯ : i^{-1}𝒪_X ⟶ 𝒪_Z` is an extension of `(i ≫ g)^{-1}𝒪_Y`-algebras of `𝒪_Z` by the conormal
 module `𝒞_{Z/X}`, on the small étale site of `Z`. -/
-def firstOrderAlgebraExtension (hZ : IsFirstOrderThickening B S hS X Z.1) (g : X ⟶ Y) :
+def firstOrderAlgebraExtension (hZ : IsFirstOrderThickening B S hS X Z.val) (g : X ⟶ Y) :
     Deformation.AlgebraExtension
-      (J := SmallEtale.topology B S hS Z.1.toFunctor)
+      (J := SmallEtale.topology B S hS Z.val.toFunctor)
       (structureSharpInverseImage B S hS (subspaceInclusion B S hS X Z ≫ g))
       (conormalModule B S hS X Z) :=
-  Deformation.AlgebraExtension.ofKernelInclusion (J := SmallEtale.topology B S hS Z.1.toFunctor)
+  Deformation.AlgebraExtension.ofKernelInclusion (J := SmallEtale.topology B S hS Z.val.toFunctor)
     (A := inverseImageStructureSheaf B S hS (subspaceInclusion B S hS X Z ≫ g))
-    (O := (smallEtaleRingedTopos B S hS ⟨Z.1.toFunctor, Z.2.1⟩).O)
+    (O := (smallEtaleRingedTopos B S hS ⟨Z.val.toFunctor, Z.property.1⟩).O)
     (M := conormalModule B S hS X Z)
     (inverseImageStructureSheaf B S hS (subspaceInclusion B S hS X Z))
     (structureSharpInverseImage B S hS (subspaceInclusion B S hS X Z))
-    (isLocallySurjective_structureSharpInverseImage B S hS (subspaceInclusion B S hS X Z) Z.2.2)
+    (isLocallySurjective_structureSharpInverseImage B S hS (subspaceInclusion B S hS X Z)
+        Z.property.2)
     (inverseImageStructureSheafMap B S hS (subspaceInclusion B S hS X Z) g)
     (inverseImageStructureSheafMap_comp_structureSharpInverseImage B S hS _ g)
     (structureSharpRingInverseImage B S hS (subspaceInclusion B S hS X Z))
@@ -193,7 +194,7 @@ def firstOrderAlgebraExtension (hZ : IsFirstOrderThickening B S hS X Z.1) (g : X
 
 /-- The middle term of the extension of a first-order thickening is `i^{-1}𝒪_X`. -/
 @[simp]
-theorem firstOrderAlgebraExtension_extension (hZ : IsFirstOrderThickening B S hS X Z.1)
+theorem firstOrderAlgebraExtension_extension (hZ : IsFirstOrderThickening B S hS X Z.val)
     (g : X ⟶ Y) :
     (firstOrderAlgebraExtension B S hS Z hZ g).extension =
       inverseImageStructureSheaf B S hS (subspaceInclusion B S hS X Z) :=
@@ -201,7 +202,7 @@ theorem firstOrderAlgebraExtension_extension (hZ : IsFirstOrderThickening B S hS
 
 /-- The reduction of the extension of a first-order thickening is `i^♯`. -/
 @[simp]
-theorem firstOrderAlgebraExtension_reduction (hZ : IsFirstOrderThickening B S hS X Z.1)
+theorem firstOrderAlgebraExtension_reduction (hZ : IsFirstOrderThickening B S hS X Z.val)
     (g : X ⟶ Y) :
     (firstOrderAlgebraExtension B S hS Z hZ g).reduction =
       structureSharpInverseImage B S hS (subspaceInclusion B S hS X Z) :=
@@ -210,7 +211,7 @@ theorem firstOrderAlgebraExtension_reduction (hZ : IsFirstOrderThickening B S hS
 /-- The algebra structure of the extension of a first-order thickening is the inverse image
 of `g^♯`. -/
 @[simp]
-theorem firstOrderAlgebraExtension_algebraMap (hZ : IsFirstOrderThickening B S hS X Z.1)
+theorem firstOrderAlgebraExtension_algebraMap (hZ : IsFirstOrderThickening B S hS X Z.val)
     (g : X ⟶ Y) :
     (firstOrderAlgebraExtension B S hS Z hZ g).algebraMap =
       inverseImageStructureSheafMap B S hS (subspaceInclusion B S hS X Z) g :=
@@ -220,16 +221,16 @@ theorem firstOrderAlgebraExtension_algebraMap (hZ : IsFirstOrderThickening B S h
 
 section Flat
 
-variable {X' : AlgebraicSpaces B S hS} (Z' : ClosedSubspaces B S hS X'.1) (q : X ⟶ X')
-  (f : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-    (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS))
+variable {X' : AlgebraicSpaces B S hS} (Z' : ClosedSubspaces B S hS X'.obj) (q : X ⟶ X')
+  (f : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+    (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS))
 
 /-- The upper closed subspace of a fibre product square whose lower closed subspace is a
 first-order thickening is a first-order thickening. -/
-theorem isFirstOrderThickening_of_isPullback (hcart : IsPullback Z.1.ι f.hom q.hom Z'.1.ι)
-    (hZ' : IsFirstOrderThickening B S hS X' Z'.1) : IsFirstOrderThickening B S hS X Z.1 := by
+theorem isFirstOrderThickening_of_isPullback (hcart : IsPullback Z.val.ι f.hom q.hom Z'.val.ι)
+    (hZ' : IsFirstOrderThickening B S hS X' Z'.val) : IsFirstOrderThickening B S hS X Z.val := by
   rw [closedSubspaces_eq_preimageSubspace_of_isPullback B S hS Z Z' q f hcart]
-  exact isFirstOrderThickening_preimage B S hS Z'.1 q hZ'
+  exact isFirstOrderThickening_preimage B S hS Z'.val q hZ'
 
 /-- **The extension of a flat first-order deformation, by the pulled-back ideal.** Let
 ```
@@ -247,11 +248,11 @@ thickening `Z ⊆ X` (`AlgebraicGeometry.Space.firstOrderAlgebraExtension`) with
 `𝒞_{Z/X}` identified with `f^*𝒞_{Z'/X'}` through the conormal map. -/
 def flatFirstOrderAlgebraExtension
     (hsq : subspaceInclusion B S hS X Z ≫ q = f ≫ subspaceInclusion B S hS X' Z')
-    (hcart : IsPullback Z.1.ι f.hom q.hom Z'.1.ι)
+    (hcart : IsPullback Z.val.ι f.hom q.hom Z'.val.ι)
     (hq : (smallEtaleRingedToposHom B S hS q).IsFlat)
-    (hZ' : IsFirstOrderThickening B S hS X' Z'.1) (g : X ⟶ Y) :
+    (hZ' : IsFirstOrderThickening B S hS X' Z'.val) (g : X ⟶ Y) :
     Deformation.AlgebraExtension
-      (J := SmallEtale.topology B S hS Z.1.toFunctor)
+      (J := SmallEtale.topology B S hS Z.val.toFunctor)
       (structureSharpInverseImage B S hS (subspaceInclusion B S hS X Z ≫ g))
       ((modulePullback B S hS f).obj (conormalModule B S hS X' Z')) :=
   haveI := isIso_conormalMap_of_isPullback_of_isFlat B S hS Z Z' q f hsq hcart hq
@@ -264,10 +265,10 @@ spaces.** `AlgebraicGeometry.Space.flatFirstOrderAlgebraExtension` with `q` flat
 of algebraic spaces. -/
 def flatFirstOrderAlgebraExtensionOfIsFlat
     (hsq : subspaceInclusion B S hS X Z ≫ q = f ≫ subspaceInclusion B S hS X' Z')
-    (hcart : IsPullback Z.1.ι f.hom q.hom Z'.1.ι) (hq : IsFlat B S hS q.hom)
-    (hZ' : IsFirstOrderThickening B S hS X' Z'.1) (g : X ⟶ Y) :
+    (hcart : IsPullback Z.val.ι f.hom q.hom Z'.val.ι) (hq : IsFlat B S hS q.hom)
+    (hZ' : IsFirstOrderThickening B S hS X' Z'.val) (g : X ⟶ Y) :
     Deformation.AlgebraExtension
-      (J := SmallEtale.topology B S hS Z.1.toFunctor)
+      (J := SmallEtale.topology B S hS Z.val.toFunctor)
       (structureSharpInverseImage B S hS (subspaceInclusion B S hS X Z ≫ g))
       ((modulePullback B S hS f).obj (conormalModule B S hS X' Z')) :=
   flatFirstOrderAlgebraExtension B S hS Z Z' q f hsq hcart

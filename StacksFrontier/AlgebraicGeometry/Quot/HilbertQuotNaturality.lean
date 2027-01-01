@@ -75,13 +75,12 @@ unfolds the heavy definitions.
 * [Stacks Project, Tag 0D00](https://stacks.math.columbia.edu/tag/0D00)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-
--- Left in place, this instance is selected ahead of `SheafOfModules.instAbelian` and leaves the
--- module universe of every subobject and cokernel below unsolved.
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 namespace AlgebraicGeometry.Space
 
@@ -129,7 +128,7 @@ section Preimage
 variable (f : X ⟶ Y) (hf : IsFinitePresentation B S hS f.hom)
   {T T' : SchemesOverPresheaf B S hS Y}
   (h : (structureSheafTestScheme T' : SchemesOver Y) ⟶ structureSheafTestScheme T)
-  (Zd : ClosedSubspaces B S hS (baseChangeSpace f (structureSheafTestScheme T)).1)
+  (Zd : ClosedSubspaces B S hS (baseChangeSpace f (structureSheafTestScheme T)).obj)
 
 /-- **The map `g^*𝓘_Z ⟶ 𝓘_{g⁻¹(Z)}` of Stacks 04CP for the transition map of base changes**, at
 the fibre product square whose upper closed subspace is the inverse image of `Z` of
@@ -211,9 +210,10 @@ theorem baseChangeIdealSheafMap_comp_definingIdealSheaf_ι_comp_baseChangeCompar
 variable (K : Subobject ((structureSheafQuotSituation f hf).baseChangeModule
     (structureSheafTestScheme T)))
   (κ : (K : Modules.{u, u} B S hS
-      ((structureSheafQuotSituation f hf).space (structureSheafTestScheme T)).1
-      ((structureSheafQuotSituation f hf).space (structureSheafTestScheme T)).2) ≅
-    (definingIdealSheaf B S hS (baseChangeSpace f (structureSheafTestScheme T)) Zd).toSheafOfModules)
+      ((structureSheafQuotSituation f hf).space (structureSheafTestScheme T)).obj
+      ((structureSheafQuotSituation f hf).space (structureSheafTestScheme T)).property) ≅
+    (definingIdealSheaf B S hS (baseChangeSpace f (structureSheafTestScheme T))
+      Zd).toSheafOfModules)
 
 /-- The image under `g^*` of the arrow of a subobject identified with the defining ideal sheaf,
 split along that identification. -/

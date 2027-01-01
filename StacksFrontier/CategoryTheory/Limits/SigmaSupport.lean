@@ -57,15 +57,16 @@ variable [HasZeroMorphisms C]
 predicate.** The isomorphism is the cofan of the inclusions of the summands where `p` holds; its
 inverse is the inclusion on a summand where `p` holds and zero on one where it does not. -/
 noncomputable def sigmaSubtypeIsoOfIsZero (P : ι → C) (p : ι → Prop) [DecidablePred p]
-    [HasCoproduct P] [HasCoproduct fun j : Subtype p => P j.1]
+    [HasCoproduct P] [HasCoproduct fun j : Subtype p => P j.val]
     (h : ∀ i, ¬ p i → IsZero (P i)) :
-    (∐ fun j : Subtype p => P j.1) ≅ ∐ P where
-  hom := Sigma.desc fun j => Sigma.ι P j.1
+    (∐ fun j : Subtype p => P j.val) ≅ ∐ P where
+  hom := Sigma.desc fun j => Sigma.ι P j.val
   inv := Sigma.desc fun i =>
-    if hi : p i then Sigma.ι (fun j : Subtype p => P j.1) ⟨i, hi⟩ else 0
+    if hi : p i then Sigma.ι (fun j : Subtype p => P j.val) ⟨i, hi⟩ else 0
   hom_inv_id := by
     refine Sigma.hom_ext _ _ fun j => ?_
-    rw [Category.comp_id, ← Category.assoc, Sigma.ι_comp_desc, Sigma.ι_comp_desc, dite_eq_left j.2]
+    rw [Category.comp_id, ← Category.assoc, Sigma.ι_comp_desc, Sigma.ι_comp_desc,
+        dite_eq_left j.property]
   inv_hom_id := by
     refine Sigma.hom_ext _ _ fun i => ?_
     rw [Category.comp_id, ← Category.assoc, Sigma.ι_comp_desc]
@@ -78,20 +79,20 @@ noncomputable def sigmaSubtypeIsoOfIsZero (P : ι → C) (p : ι → Prop) [Deci
 by `j : Subtype p` to the inclusion of `P j.1` into `∐ P`. -/
 @[reassoc]
 lemma ι_comp_sigmaSubtypeIsoOfIsZero_hom (P : ι → C) (p : ι → Prop) [DecidablePred p]
-    [HasCoproduct P] [HasCoproduct fun j : Subtype p => P j.1]
+    [HasCoproduct P] [HasCoproduct fun j : Subtype p => P j.val]
     (h : ∀ i, ¬ p i → IsZero (P i)) (j : Subtype p) :
-    Sigma.ι (fun j : Subtype p => P j.1) j ≫ (sigmaSubtypeIsoOfIsZero P p h).hom =
-      Sigma.ι P j.1 :=
+    Sigma.ι (fun j : Subtype p => P j.val) j ≫ (sigmaSubtypeIsoOfIsZero P p h).hom =
+      Sigma.ι P j.val :=
   Sigma.ι_comp_desc _ _
 
 /-- The inverse of `sigmaSubtypeIsoOfIsZero P p h` carries the inclusion of `P i` into `∐ P`, for
 `p i`, to the inclusion of the summand indexed by `⟨i, hi⟩` into the subtype coproduct. -/
 @[reassoc]
 lemma sigmaSubtypeIsoOfIsZero_hom_comp_ι (P : ι → C) (p : ι → Prop) [DecidablePred p]
-    [HasCoproduct P] [HasCoproduct fun j : Subtype p => P j.1]
+    [HasCoproduct P] [HasCoproduct fun j : Subtype p => P j.val]
     (h : ∀ i, ¬ p i → IsZero (P i)) {i : ι} (hi : p i) :
     Sigma.ι P i ≫ (sigmaSubtypeIsoOfIsZero P p h).inv =
-      Sigma.ι (fun j : Subtype p => P j.1) ⟨i, hi⟩ := by
+      Sigma.ι (fun j : Subtype p => P j.val) ⟨i, hi⟩ := by
   rw [sigmaSubtypeIsoOfIsZero, Sigma.ι_comp_desc, dite_eq_left hi]
 
 end Limits

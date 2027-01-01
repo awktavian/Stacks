@@ -115,7 +115,7 @@ from, along a morphism `U ⟶ X ×_Y Y`; and `X ×_Y Y` is again terminal, by
 theorem equivSectionsSpacesDirectImage_val
     (H : Sheaf (SpacesEtale.topology B S hS X) (Type (u + 1)))
     (τ : ((spacesDirectImageRestriction B S hS f).obj H).obj.sections)
-    (U : SmallEtale B S hS X.1) (V : SmallEtale B S hS Y.1)
+    (U : SmallEtale B S hS X.obj) (V : SmallEtale B S hS Y.obj)
     (k : (comparisonFunctor B S hS X).obj U ⟶ chartBaseChange B S hS f V) :
     (equivSectionsSpacesDirectImage B S hS f H τ).val (op U) =
       H.obj.map k.op (τ.val (op V)) := by

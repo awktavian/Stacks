@@ -64,10 +64,11 @@ that lift the lower edge are the sections of the right-hand base change. -/
 private def isPullbackSectionEquiv {C : Type*} [Category* C] {P X Y Z : C} {fst : P ⟶ X}
     {snd : P ⟶ Y} {f : X ⟶ Z} {g : Y ⟶ Z} (h : IsPullback fst snd f g) :
     { u : Y ⟶ X // u ≫ f = g } ≃ { σ : Y ⟶ P // σ ≫ snd = 𝟙 Y } where
-  toFun u := ⟨h.lift u.1 (𝟙 Y) (by simpa using u.2), h.lift_snd _ _ _⟩
-  invFun σ := ⟨σ.1 ≫ fst, by rw [Category.assoc, h.w, ← Category.assoc, σ.2, Category.id_comp]⟩
+  toFun u := ⟨h.lift u.val (𝟙 Y) (by simpa using u.property), h.lift_snd _ _ _⟩
+  invFun σ := ⟨σ.val ≫ fst,
+      by rw [Category.assoc, h.w, ← Category.assoc, σ.property, Category.id_comp]⟩
   left_inv u := Subtype.ext (h.lift_fst _ _ _)
-  right_inv σ := Subtype.ext (h.hom_ext (by simp) (by simp [σ.2]))
+  right_inv σ := Subtype.ext (h.hom_ext (by simp) (by simp [σ.property]))
 
 /-- The `R`-rational points of the spectrum of an `R`-algebra `A` are the `R`-algebra maps
 `A → R`. -/
@@ -75,9 +76,9 @@ private def specSectionEquivAlgHom (R A : Type u) [CommRing R] [CommRing A] [Alg
     { σ : Spec (.of R) ⟶ Spec (.of A) //
         σ ≫ Spec.map (CommRingCat.ofHom (algebraMap R A)) = 𝟙 _ } ≃ (A →ₐ[R] R) where
   toFun σ := by
-    refine AlgHom.mk (Spec.preimage σ.1).hom fun r ↦ ?_
-    have h : CommRingCat.ofHom (algebraMap R A) ≫ Spec.preimage σ.1 = 𝟙 _ := by
-      have h2 := congrArg Spec.preimage σ.2
+    refine AlgHom.mk (Spec.preimage σ.val).hom fun r ↦ ?_
+    have h : CommRingCat.ofHom (algebraMap R A) ≫ Spec.preimage σ.val = 𝟙 _ := by
+      have h2 := congrArg Spec.preimage σ.property
       rwa [Spec.preimage_comp, Spec.preimage_map, Spec.preimage_id] at h2
     exact congrArg (fun φ : CommRingCat.of R ⟶ CommRingCat.of R ↦ φ.hom r) h
   invFun f := ⟨Spec.map (CommRingCat.ofHom f.toRingHom), by

@@ -96,7 +96,7 @@ theorem principalDivisorPushforward_mem_cyclesOfDimension (C : ChowSituation.{u}
   have : IsLocallyNoetherian V.subscheme :=
     LocallyOfFiniteType.isLocallyNoetherian (V.subschemeι ≫ p)
   have hc : principalCycle V.subscheme
-      ((rationalFunctionsEquivFunctionField V.subscheme).1 (g : rationalFunctions V.subscheme))
+      ((rationalFunctionsEquivFunctionField V.subscheme).val (g : rationalFunctions V.subscheme))
       ∈ cyclesOfDimension C (V.subschemeι ≫ p) k := by
     simpa only [add_sub_cancel_right] using
       principalCycle_mem_cyclesOfDimension C (V.subschemeι ≫ p) hDim _
@@ -114,7 +114,7 @@ theorem exists_principalDivisorFamilySum (C : ChowSituation.{u}) {X : Scheme.{u}
     (hLocal : LocallyFinite fun j ↦ ((W j).support : Set X))
     (g : ∀ j, (rationalFunctions (W j).subscheme)ˣ) :
     ∃ α : CycleGroup C p k,
-      ∀ x : X, α.1 x = principalDivisorFamilyCoefficient C p W hW g x := by
+      ∀ x : X, α.val x = principalDivisorFamilyCoefficient C p W hW g x := by
   have hloc := locallyFiniteSupport_finsum_of_locallyFinite
     (fun j ↦ ((W j).support : Set X)) hLocal
     (fun j x ↦ principalDivisorPushforward C p (W j) (hW j) (g j) x)

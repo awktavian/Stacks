@@ -52,7 +52,7 @@ The map below is that one followed by `R(f')_*` of the map of Stacks 08JF,
 shape `a ≫ R(f')_* b` gives the transpose of `a` followed by `b`, which is the adjoint
 characterization.
 
-The two ringed topoi of the top row are taken at `RingedTopos.{u, u, u}`, where the derived
+The two ringed topoi of the top row are taken at `RingedSite.{u, u, u}`, where the derived
 tensor product of Stacks 06YU and the derived internal Hom of Stacks 0A97 are available; the
 universes of the two ringed topoi of the bottom row are free.
 
@@ -80,8 +80,8 @@ attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance]
   Stacks.Cohomology.DerivedPullbackOfToposHom.hasLeftDerivedFunctor_pullbackOnHomotopy
 
-variable {C' C : RingedTopos.{u, u, u}}
-  {D' : RingedTopos.{vD', uD', wD'}} {D : RingedTopos.{vD, uD, wD}}
+variable {C' C : RingedSite.{u, u, u}}
+  {D' : RingedSite.{uD', vD', wD'}} {D : RingedSite.{uD, vD, wD}}
   [C'.J.HasSheafCompose (forget RingCat.{u})] [C.J.HasSheafCompose (forget RingCat.{u})]
   [D'.J.HasSheafCompose (forget RingCat.{wD'})] [D.J.HasSheafCompose (forget RingCat.{wD})]
   [C'.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -118,12 +118,12 @@ def derivedBaseChangeSheafHomMap :
     (derivedPullback g).obj
         ((derivedPushforward f).obj
           (((RingedSite.derivedSheafHomBifunctor
-            (RingedTopos.toRingedSite C)).obj (op K)).obj L)) ⟶
+            C).obj (op K)).obj L)) ⟶
       (derivedPushforward f').obj
-        (((RingedSite.derivedSheafHomBifunctor (RingedTopos.toRingedSite C')).obj
+        (((RingedSite.derivedSheafHomBifunctor C').obj
             (op ((derivedPullback h).obj K))).obj ((derivedPullback h).obj L)) :=
   derivedBaseChangeMap f h f' g sq
-      (((RingedSite.derivedSheafHomBifunctor (RingedTopos.toRingedSite C)).obj (op K)).obj L) ≫
+      (((RingedSite.derivedSheafHomBifunctor C).obj (op K)).obj L) ≫
     (derivedPushforward f').map (RingedToposHom.derivedPullbackSheafHomMap h K L)
 
 /-- **Stacks 08JG, the adjoint characterization.**  Under the derived adjunction
@@ -138,33 +138,33 @@ theorem derivedBaseChangeSheafHomMap_adjoint :
     ((derivedAdjunction f').homEquiv
         ((derivedPullback g).obj ((derivedPushforward f).obj
           (((RingedSite.derivedSheafHomBifunctor
-            (RingedTopos.toRingedSite C)).obj (op K)).obj L)))
-        (((RingedSite.derivedSheafHomBifunctor (RingedTopos.toRingedSite C')).obj
+            C).obj (op K)).obj L)))
+        (((RingedSite.derivedSheafHomBifunctor C').obj
             (op ((derivedPullback h).obj K))).obj ((derivedPullback h).obj L))).symm
         (derivedBaseChangeSheafHomMap f h f' g sq K L) =
       (derivedPullbackCompIsoLeft f' g).hom.app
           ((derivedPushforward f).obj
             (((RingedSite.derivedSheafHomBifunctor
-              (RingedTopos.toRingedSite C)).obj (op K)).obj L)) ≫
+              C).obj (op K)).obj L)) ≫
         (derivedPullbackCompIsoRight f h f' g sq).inv.app
           ((derivedPushforward f).obj
             (((RingedSite.derivedSheafHomBifunctor
-              (RingedTopos.toRingedSite C)).obj (op K)).obj L)) ≫
+              C).obj (op K)).obj L)) ≫
         (derivedPullback h).map ((derivedAdjunction f).counit.app
           (((RingedSite.derivedSheafHomBifunctor
-            (RingedTopos.toRingedSite C)).obj (op K)).obj L)) ≫
+            C).obj (op K)).obj L)) ≫
         RingedToposHom.derivedPullbackSheafHomMap h K L := by
   refine (Adjunction.homEquiv_naturality_right_symm _ _ _).trans ?_
   exact (congrArg (fun arrow => arrow ≫ RingedToposHom.derivedPullbackSheafHomMap h K L)
       (derivedBaseChangeMap_adjoint f h f' g sq
         (((RingedSite.derivedSheafHomBifunctor
-          (RingedTopos.toRingedSite C)).obj (op K)).obj L))).trans
+          C).obj (op K)).obj L))).trans
     ((Category.assoc _ _ _).trans
       (congrArg (fun arrow =>
         (derivedPullbackCompIsoLeft f' g).hom.app
           ((derivedPushforward f).obj
             (((RingedSite.derivedSheafHomBifunctor
-              (RingedTopos.toRingedSite C)).obj (op K)).obj L)) ≫ arrow)
+              C).obj (op K)).obj L)) ≫ arrow)
         (Category.assoc _ _ _)))
 
 end Stacks.Cohomology.DerivedInternalHomBaseChangeOfToposHom

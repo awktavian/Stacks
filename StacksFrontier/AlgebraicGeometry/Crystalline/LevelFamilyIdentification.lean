@@ -135,6 +135,13 @@ object of `Cris(X/S)` on which `p^m` does not vanish admits no morphism to `T_e`
 * [Stacks Project, Tag 07JN](https://stacks.math.columbia.edu/tag/07JN)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+
 @[expose] public section
 
 open CategoryTheory
@@ -253,7 +260,7 @@ abbrev completedPresentationEnvelope
       (A := (presentationEnvelope s f).object) s.p) (presentationEnvelope s f).object)
     (DividedPowers.completionIdeal (presentationEnvelope s f).object.ideal s.p hp)
     (DividedPowers.completedDividedPowers (presentationEnvelope s f).object.ideal
-      (presentationEnvelope s f).object.dividedPowers s.p hp).1
+      (presentationEnvelope s f).object.dividedPowers s.p hp).val
 
 /-- **The completed envelope divided power ring of `AffineSite/Coproduct.lean` is the ring whose
 finite quotients `AffineSite/Completed.lean` compares.**  `Crystalline.completedEnvelopeDPRing` is
@@ -368,7 +375,7 @@ def levelFamilyIso (hf : Function.Surjective f)
     Σ' N : ℕ, ∀ e, N ≤ e →
       Σ' h : IsPAdicLevel X.ring.ideal X.ring.dividedPowers s.p e,
         Σ' he : (levelCrystallineThickening s f hf).1 ≤ e,
-          (levelThickeningObj X e h ≅ ((levelCrystallineThickening s f hf).2 e he).1) := by
+          (levelThickeningObj X e h ≅ ((levelCrystallineThickening s f hf).2 e he).val) := by
   classical
   obtain ⟨Xring, XfromBase, XisComplete, XtoQuotient, Xcommutes, Xbij⟩ := X
   dsimp only at hXring hXfrom hXquot ⊢
@@ -441,16 +448,16 @@ beyond surjectivity of the presentation: `Crystalline.levelFamilyIso` at the obj
 construction takes, supplied here by projection. -/
 def completedLevelFamilyIso (hf : Function.Surjective f) :
     Σ' N : ℕ, ∀ e, N ≤ e →
-      Σ' h : IsPAdicLevel ((completedCrystallineThickening s f hf).2.1).ring.ideal
-          ((completedCrystallineThickening s f hf).2.1).ring.dividedPowers s.p e,
+      Σ' h : IsPAdicLevel ((completedCrystallineThickening s f hf).2.val).ring.ideal
+          ((completedCrystallineThickening s f hf).2.val).ring.dividedPowers s.p e,
         Σ' he : (levelCrystallineThickening s f hf).1 ≤ e,
-          (levelThickeningObj (completedCrystallineThickening s f hf).2.1 e h ≅
-            ((levelCrystallineThickening s f hf).2 e he).1) :=
-  levelFamilyIso f hf (completedCrystallineThickening s f hf).2.1
+          (levelThickeningObj (completedCrystallineThickening s f hf).2.val e h ≅
+            ((levelCrystallineThickening s f hf).2 e he).val) :=
+  levelFamilyIso f hf (completedCrystallineThickening s f hf).2.val
     (completedCrystallineThickening s f hf).1
-    (completedCrystallineThickening s f hf).2.2.1
-    (completedCrystallineThickening s f hf).2.2.2.1
-    (completedCrystallineThickening s f hf).2.2.2.2
+    (completedCrystallineThickening s f hf).2.property.1
+    (completedCrystallineThickening s f hf).2.property.2.1
+    (completedCrystallineThickening s f hf).2.property.2.2
 
 /-- **[Stacks, Tag 07HP] for the second family of levels: every divided power thickening of `C/A`
 receives a morphism from a finite level `D̂/(p)^e` of the completed envelope.**
@@ -489,9 +496,9 @@ property, which is `...SmallSite.moduleRestrictionSheafMap_eq_of_hom` of
 theorem exists_levelThickening_hom (hf : Function.Surjective f)
     (hP : ∃ σ : Type u, Nonempty (MvPolynomial σ s.A ≃ₐ[s.A] P))
     (B : DividedPowerThickening.{u, u, u} s) :
-    ∃ (e : ℕ) (h : IsPAdicLevel ((completedCrystallineThickening s f hf).2.1).ring.ideal
-        ((completedCrystallineThickening s f hf).2.1).ring.dividedPowers s.p e),
-      Nonempty (levelThickeningObj (completedCrystallineThickening s f hf).2.1 e h ⟶ B) := by
+    ∃ (e : ℕ) (h : IsPAdicLevel ((completedCrystallineThickening s f hf).2.val).ring.ideal
+        ((completedCrystallineThickening s f hf).2.val).ring.dividedPowers s.p e),
+      Nonempty (levelThickeningObj (completedCrystallineThickening s f hf).2.val e h ⟶ B) := by
   classical
   refine ⟨max (completedLevelFamilyIso f hf).1
       (exists_forall_le_levelEnvelope_hom s hP f hf B).choose, ?_, ?_⟩

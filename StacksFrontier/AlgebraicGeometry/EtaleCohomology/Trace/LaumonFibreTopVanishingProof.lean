@@ -120,7 +120,7 @@ theorem laumonFibreTopVanishingInput : LaumonFibreTopVanishingInput.{u} := by
   intro B U ℓ _ _ _ _ _ _ k _ _ f _ _ _ _ _ e _ _ he j kbar _ _ _ _ p n _ _ hcard hℓp x E _ _ _ d b
     m σ hσ K _ _ _ hirr hζ ι' β _ hpure ψ hψ
   classical
-  obtain ⟨N, hN⟩ := exists_mem_curvePointInertia_isUnit_restrictScalarsMatrix_sub_one ℓ k U.1 e p
+  obtain ⟨N, hN⟩ := exists_mem_curvePointInertia_isUnit_restrictScalarsMatrix_sub_one ℓ k U.obj e p
     x E b σ hσ ψ hψ
   refine ⟨N, fun n₀ hn₀ hpn₀ ↦ ?_⟩
   intro k' _ _ _ hX' _ _ x' hx' a c hac p₀ hτ _ _ _ j' kbar' _ _ _ p' n' _ _ hcard'

@@ -189,6 +189,6 @@ theorem dense_closedPoints_with_finite_separable_residueField_of_smooth
   rw [hchart] at hy
   obtain ⟨hfin, hsep⟩ := finite_isSeparable_residueField_of_isOpenImmersion V.ι f _
     (finite_isSeparable_residueField_of_isOpenImmersion U.ι g y hy)
-  exact ⟨_, (U.ι y).2, mem_closedPoints_of_finite_residueField f _ hfin, hfin, hsep⟩
+  exact ⟨_, (U.ι y).property, mem_closedPoints_of_finite_residueField f _ hfin, hfin, hsep⟩
 
 end AlgebraicGeometry

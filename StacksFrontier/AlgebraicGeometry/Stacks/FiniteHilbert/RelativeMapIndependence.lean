@@ -71,7 +71,7 @@ theorem RelativeMapData.exists_iso_map_comp (D₁ D₂ : RelativeMapData P) :
     rw [hb]
     have h2 : 𝒴.toBasedCategory.p.IsHomLift (𝟙 P.U) (inv D₂.yUnit) :=
       IsHomLift.lift_id_inv_isIso _ _ D₂.yUnit
-    show 𝒴.toBasedCategory.p.IsHomLift (𝟙 P.U) (D₁.yUnit ≫ inv D₂.yUnit)
+    change 𝒴.toBasedCategory.p.IsHomLift (𝟙 P.U) (D₁.yUnit ≫ inv D₂.yUnit)
     simpa using IsHomLift.comp 𝒴.toBasedCategory.p (𝟙 P.U) (𝟙 P.U) D₁.yUnit (inv D₂.yUnit)
   obtain ⟨θ, hθ, hθid⟩ := StacksRepresentableCFG.exists_natIso_of_iso_at_id_app_id P.U.hom
     D₁.y D₂.y D₁.y_comp D₂.y_comp hY θ₀ hθ₀
@@ -110,7 +110,7 @@ theorem RelativeMapData.exists_iso_map_comp (D₁ D₂ : RelativeMapData P) :
   refine ⟨TwoFibreProductOver.mapFstIsoPresheafIso θ hθ D₁.e D₂.e, ?_⟩
   apply yonedaEquiv.injective
   rw [yonedaEquiv_comp]
-  show (TwoFibreProductOver.mapFstIsoPresheafIso θ hθ D₁.e D₂.e).hom.app (op P.coverOver)
+  change (TwoFibreProductOver.mapFstIsoPresheafIso θ hθ D₁.e D₂.e).hom.app (op P.coverOver)
       (yonedaEquiv (relativeMap F D₁.y D₁.e D₁.isAlgebraicSpace P.coverOver P.x
         P.x_over_coverOver D₁.α D₁.α_over).hom) =
     yonedaEquiv (relativeMap F D₂.y D₂.e D₂.isAlgebraicSpace P.coverOver P.x
@@ -134,14 +134,15 @@ theorem RelativeMapData.exists_iso_map_comp (D₁ D₂ : RelativeMapData P) :
 choices.** An object of `ℋ_d(𝒳/𝒴)` whose relative map, for one set of data exhibiting it, is
 unramified and a local complete intersection morphism lies in `ℋ_{d,lci}(𝒳/𝒴)`. -/
 theorem lciLocus_of_relativeMapData (D : RelativeMapData P)
-    (hD : Space.IsUnramified B P.U.left.1 P.U.left.2 D.map.hom ∧
-      Space.IsLocalCompleteIntersection B P.U.left.1 P.U.left.2 D.map.hom) :
+    (hD : Space.IsUnramified B P.U.left.obj P.U.left.property D.map.hom ∧
+      Space.IsLocalCompleteIntersection B P.U.left.obj P.U.left.property D.map.hom) :
     lciLocus (B := B) (S := S) (hS := hS) (𝒳 := 𝒳) (𝒴 := 𝒴) (F := F) (d := d) P := by
   intro D'
   obtain ⟨φ, hφ⟩ := D.exists_iso_map_comp D'
   rw [← hφ]
-  exact ⟨(Space.holdsOnEveryEtaleChart_comp_iso_iff B P.U.left.1 P.U.left.2 _ _ φ.hom).2 hD.1,
-    (Space.holdsOnEveryEtaleChart_comp_iso_iff B P.U.left.1 P.U.left.2 _ _ φ.hom).2 hD.2⟩
+  exact ⟨(Space.holdsOnEveryEtaleChart_comp_iso_iff B P.U.left.obj P.U.left.property _ _
+      φ.hom).2 hD.1,
+    (Space.holdsOnEveryEtaleChart_comp_iso_iff B P.U.left.obj P.U.left.property _ _ φ.hom).2 hD.2⟩
 
 end AlgebraicGeometry.Stack.FiniteHilbert
 

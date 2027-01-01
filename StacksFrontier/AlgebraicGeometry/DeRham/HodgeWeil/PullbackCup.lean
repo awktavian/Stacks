@@ -114,9 +114,8 @@ universe u
 
 namespace Stacks.HodgeWeil
 
-attribute [local implicit_reducible] TopCat.Sheaf StacksDraft.KFlat.modulePullback
-  StacksDraft.KFlat.modulePushforward CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local implicit_reducible] StacksDraft.KFlat.modulePullback
+  StacksDraft.KFlat.modulePushforward Stacks.SheafOfModules.Tensor.ringSheaf
 
 attribute [local instance] HasDerivedCategory.standard
 attribute [local instance] AlgebraicGeometry.SheafOfModules.abelianModules
@@ -146,7 +145,7 @@ theorem totalCupPairing_naturality_apply {S : RingedSpace.{u, u}}
     ((Stacks.Cohomology.DerivedPullbackTensor.derivedToTensorNatTrans S).naturality
       (X := (K, M)) (Y := (K', M')) (f ×ₘ g)).trans (congrArg (_ ≫ DerivedCategory.Q.map ·)
         (Stacks.Cohomology.DerivedPullbackTensor.totalComplexPair_map _ f g))
-  show ((DerivedCategory.homologyFunctor _ (i + j)).map ((baseSections S).map
+  change ((DerivedCategory.homologyFunctor _ (i + j)).map ((baseSections S).map
       ((Stacks.Cohomology.DerivedPullbackTensor.derivedToTensorNatTrans S).app (K', M')))).hom
       ((Stacks.Cohomology.DerivedGlobalCupProduct.cupPairing
         (Stacks.Cohomology.DerivedGlobalCupProduct.cupProductOnSpace S) _ _ i j).hom
@@ -227,7 +226,7 @@ theorem ι_singleIntMultiplication_f
   have hm' : m'.f 0 = AlgebraicGeometry.SheafOfModules.singleMultiplicationX m ≫
       (HomologicalComplex.singleObjXSelf (up ℕ) 0 H).inv :=
     HomologicalComplex.mkHomToSingle_f _ _
-  show HomologicalComplex.ιMapBifunctor (singleInt F) (singleInt G)
+  change HomologicalComplex.ιMapBifunctor (singleInt F) (singleInt G)
       (sheafTensor.{u, u, u, u, u} A) (up ℤ) 0 0 0 (add_zero 0) ≫
       (HomologicalComplex.mapBifunctorMap
         (HomologicalComplex.extendSingleIso embeddingUpNat F 0 0 embeddingUpNat_f_zero).inv
@@ -245,7 +244,7 @@ theorem ι_singleIntMultiplication_f
     HomologicalComplex.ι_mapBifunctorDesc_assoc]
   simp only [HomologicalComplex.singleObjXSelf, Functor.map_comp, NatTrans.comp_app,
     Category.assoc, NatTrans.naturality_assoc, Iso.map_inv_hom_id_app_assoc,
-    Iso.map_inv_hom_id_assoc]
+    Iso.inv_hom_id_map_assoc]
 
 /-- On the class of a local pure tensor of the summand `F ⊗_A G` in degree `0`, the
 multiplication of complexes concentrated in degree `0` is the underlying morphism. -/
@@ -255,27 +254,30 @@ theorem singleIntMultiplication_val_app
     (x : ((singleInt F).X 0).val.obj U) (y : ((singleInt G).X 0).val.obj U) :
     (HomologicalComplex.ιMapBifunctor (singleInt F) (singleInt G) (sheafTensor.{u, u, u, u, u} A)
         (up ℤ) 0 0 0 (add_zero 0) ≫ (singleIntMultiplication m).f 0).val.app U
-        (((PresheafOfModules.sheafificationAdjunction
-          (R := Stacks.SheafOfModules.Tensor.ringSheaf A)
-          (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf A).obj)).unit.app
+        (((Stacks.SheafOfModules.Tensor.sheafificationAdjunction A).unit.app
           (PresheafOfModules.tensorObj ((singleInt F).X 0).val ((singleInt G).X 0).val)).app U
             (x ⊗ₜ[A.obj.obj U] y)) =
       (HomologicalComplex.singleObjXSelf (up ℤ) 0 H).inv.val.app U
-        (m.val.app U (((PresheafOfModules.sheafificationAdjunction
-          (R := Stacks.SheafOfModules.Tensor.ringSheaf A)
-          (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf A).obj)).unit.app
+        (m.val.app U (((Stacks.SheafOfModules.Tensor.sheafificationAdjunction A).unit.app
           (PresheafOfModules.tensorObj F.val G.val)).app U
             ((HomologicalComplex.singleObjXSelf (up ℤ) 0 F).hom.val.app U x ⊗ₜ[A.obj.obj U]
               (HomologicalComplex.singleObjXSelf (up ℤ) 0 G).hom.val.app U y))) := by
   rw [ι_singleIntMultiplication_f]
   refine congrArg (fun t => (HomologicalComplex.singleObjXSelf (up ℤ) 0 H).inv.val.app U
     (m.val.app U t)) ?_
+  refine (congrArg (fun t => ((((sheafTensor.{u, u, u, u, u} A).map
+      (HomologicalComplex.singleObjXSelf (up ℤ) 0 F).hom).app _ ≫
+        ((sheafTensor.{u, u, u, u, u} A).obj F).map
+          (HomologicalComplex.singleObjXSelf (up ℤ) 0 G).hom).val.app U) t)
+    (Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction_unit_app_app_apply
+      A _ U _).symm).trans ?_
   refine (congrArg (fun t => ((((sheafTensor.{u, u, u, u, u} A).obj F).map
       (HomologicalComplex.singleObjXSelf (up ℤ) 0 G).hom).val.app U) t)
     (Stacks.SheafOfModules.FlatSquareZero.tensorRight_map_tmul A ((singleInt G).X 0)
       (HomologicalComplex.singleObjXSelf (up ℤ) 0 F).hom U x y)).trans ?_
-  exact Stacks.SheafOfModules.FlatSquareZero.tensorLeft_map_tmul A F
-    (HomologicalComplex.singleObjXSelf (up ℤ) 0 G).hom U _ y
+  exact (Stacks.SheafOfModules.FlatSquareZero.tensorLeft_map_tmul A F
+    (HomologicalComplex.singleObjXSelf (up ℤ) 0 G).hom U _ y).trans
+      (Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction_unit_app_app_apply A _ U _)
 
 variable {φ : A ⟶ X.sheaf}
   (B : _root_.SheafOfModules.TensorExteriorSymmetricAlgebras
@@ -465,9 +467,8 @@ theorem formsSingleWedge_val_app (f : X ⟶ S) (p p' : ℕ) (U : (Opens X.carrie
     (HomologicalComplex.ιMapBifunctor (formsSingleModules f p) (formsSingleModules f p')
         (sheafTensor.{u, u, u, u, u} (inverseImageBase f).sheaf) (up ℤ) 0 0 0 (add_zero 0) ≫
         (formsSingleWedge f p p').f 0).val.app U
-        (((PresheafOfModules.sheafificationAdjunction
-          (R := Stacks.SheafOfModules.Tensor.ringSheaf (inverseImageBase f).sheaf)
-          (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf (inverseImageBase f).sheaf).obj)).unit.app
+        (((Stacks.SheafOfModules.Tensor.sheafificationAdjunction
+          (inverseImageBase f).sheaf).unit.app
           (PresheafOfModules.tensorObj ((formsSingleModules f p).X 0).val
             ((formsSingleModules f p').X 0).val)).app U
             (x ⊗ₜ[(inverseImageBase f).sheaf.obj.obj U] y)) =
@@ -487,8 +488,7 @@ abbrev tensorSectionClass (Z : RingedSpace.{u, u})
     {F G : AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Z}
     (U : (Opens Z.carrier)ᵒᵖ) (x : F.val.obj U) (y : G.val.obj U) :
     (((sheafTensor.{u, u, u, u, u} Z.sheaf).obj F).obj G).val.obj U :=
-  ((PresheafOfModules.sheafificationAdjunction
-    (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf Z.sheaf).obj)).unit.app
+  ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction Z.sheaf).unit.app
       (F.val.tensorObj G.val)).app U (x ⊗ₜ[Z.sheaf.obj.obj U] y)
 
 /-- The total tensor complex of two canonical maps of forms, on a local pure tensor in degree
@@ -859,17 +859,17 @@ theorem hodgePullback_reindexHodgeDeg {p : ℕ} {q q' : ℤ} (h : q = q')
 `hodgePullback` on each summand `H^q(X, Ω^p_{X/S})`. -/
 def hodgePiecePullback (n : ℤ) :
     hodgePiece (formsAlgebras f) n →+ hodgePiece (formsAlgebras f') n :=
-  DirectSum.map fun i => (hodgePullback g' f' f g w i.1.1 (i.1.2 : ℤ)).toAddMonoidHom
+  DirectSum.map fun i => (hodgePullback g' f' f g w i.val.1 (i.val.2 : ℤ)).toAddMonoidHom
 
 /-- On a class of pure bidegree the pullback on `H^n_{Hodge}` is the pullback `hodgePullback`. -/
 theorem hodgePiecePullback_of (n : ℤ) (i : HodgeBidegreeInt n)
-    (x : hodgeCohomologyComponent (formsAlgebras f) i.1.1 (i.1.2 : ℤ)) :
+    (x : hodgeCohomologyComponent (formsAlgebras f) i.val.1 (i.val.2 : ℤ)) :
     hodgePiecePullback g' f' f g w n (DirectSum.of _ i x) =
       DirectSum.of (fun k : HodgeBidegreeInt n =>
-          (hodgeCohomologyComponent (formsAlgebras f') k.1.1 (k.1.2 : ℤ) : Type u)) i
-        (hodgePullback g' f' f g w i.1.1 (i.1.2 : ℤ) x) :=
+          (hodgeCohomologyComponent (formsAlgebras f') k.val.1 (k.val.2 : ℤ) : Type u)) i
+        (hodgePullback g' f' f g w i.val.1 (i.val.2 : ℤ) x) :=
   DirectSum.map_of (fun i : HodgeBidegreeInt n =>
-    (hodgePullback g' f' f g w i.1.1 (i.1.2 : ℤ)).toAddMonoidHom) i x
+    (hodgePullback g' f' f g w i.val.1 (i.val.2 : ℤ)).toAddMonoidHom) i x
 
 /-- The pullback on `H^n_{Hodge}` is semilinear over the ring map of the square. -/
 theorem hodgePiecePullback_smul (n : ℤ) (a : hodgeBaseRing f)
@@ -883,8 +883,8 @@ theorem hodgePiecePullback_smul (n : ℤ) (a : hodgeBaseRing f)
     exact (congrArg (hodgePiecePullback g' f' f g w n) (DirectSum.of_smul _ i a ξ).symm).trans
       ((hodgePiecePullback_of g' f' f g w n i (a • ξ)).trans
         ((congrArg (DirectSum.of (fun k : HodgeBidegreeInt n => (hodgeCohomologyComponent
-            (formsAlgebras f') k.1.1 (k.1.2 : ℤ) : Type u)) i)
-          ((hodgePullback g' f' f g w i.1.1 (i.1.2 : ℤ)).map_smulₛₗ a ξ)).trans
+            (formsAlgebras f') k.val.1 (k.val.2 : ℤ) : Type u)) i)
+          ((hodgePullback g' f' f g w i.val.1 (i.val.2 : ℤ)).map_smulₛₗ a ξ)).trans
           ((DirectSum.of_smul _ i _ _).trans
             (congrArg (hodgeBaseRingHom g' f' f g w a • ·)
               (hodgePiecePullback_of g' f' f g w n i ξ).symm))))
@@ -908,7 +908,7 @@ theorem hodgePiecePullback_mul (n m : ℤ) (x : hodgePiece (formsAlgebras f) n)
       (hodgePieceMul_of (formsAlgebras f) i j ξ ζ)).trans
     ((hodgePiecePullback_of g' f' f g w (n + m) _ _).trans
       ((congrArg (DirectSum.of (fun k : HodgeBidegreeInt (n + m) => (hodgeCohomologyComponent
-          (formsAlgebras f') k.1.1 (k.1.2 : ℤ) : Type u)) ⟨_, hodgeBidegreeInt_add i j⟩)
+          (formsAlgebras f') k.val.1 (k.val.2 : ℤ) : Type u)) ⟨_, hodgeBidegreeInt_add i j⟩)
         ((hodgePullback_reindexHodgeDeg g' f' f g w _ _).trans
         (congrArg (reindexHodgeDeg (formsAlgebras f') _)
           (hodgePullback_hodgeCohomologyCup g' f' f g w _ _ _ _ ξ ζ)))).trans
@@ -923,7 +923,7 @@ theorem hodgePiecePullback_one :
       hodgePieceOne (formsAlgebras f') :=
   (hodgePiecePullback_of g' f' f g w 0 ⟨(0, 0), rfl⟩ (hodgeOne (formsAlgebras f))).trans
     (congrArg (DirectSum.of (fun k : HodgeBidegreeInt 0 => (hodgeCohomologyComponent
-        (formsAlgebras f') k.1.1 (k.1.2 : ℤ) : Type u)) ⟨(0, 0), rfl⟩)
+        (formsAlgebras f') k.val.1 (k.val.2 : ℤ) : Type u)) ⟨(0, 0), rfl⟩)
         (hodgePullback_hodgeOne g' f' f g w))
 
 /-- **The pullback `g'^* : H^*_{Hodge}(X/S) ⟶ H^*_{Hodge}(X'/S')` is a homomorphism of rings.** -/
@@ -1006,7 +1006,7 @@ theorem hodgePiecePullback_id (f : X ⟶ S) (w : 𝟙 X ≫ f = f ≫ 𝟙 S) (n
   | of i ξ =>
     exact (hodgePiecePullback_of (𝟙 X) f f (𝟙 S) w n i ξ).trans
       (congrArg (DirectSum.of (fun k : HodgeBidegreeInt n => (hodgeCohomologyComponent
-          (formsAlgebras f) k.1.1 (k.1.2 : ℤ) : Type u)) i) (hodgePullback_id f w _ _ ξ))
+          (formsAlgebras f) k.val.1 (k.val.2 : ℤ) : Type u)) i) (hodgePullback_id f w _ _ ξ))
 
 /-- **The identity square induces the identity on `H^*_{Hodge}(X/S)`.** -/
 theorem hodgeAlgebraPullback_id (f : X ⟶ S) (w : 𝟙 X ≫ f = f ≫ 𝟙 S) :
@@ -1030,7 +1030,7 @@ theorem hodgePiecePullback_comp (n : ℤ) (x : hodgePiece (formsAlgebras f) n) :
   | of i ξ =>
     exact (hodgePiecePullback_of _ _ _ _ w'' n i ξ).trans
       ((congrArg (DirectSum.of (fun k : HodgeBidegreeInt n => (hodgeCohomologyComponent
-          (formsAlgebras f'') k.1.1 (k.1.2 : ℤ) : Type u)) i)
+          (formsAlgebras f'') k.val.1 (k.val.2 : ℤ) : Type u)) i)
           (hodgePullback_comp g' f' f g w g'' f'' h w' w'' _ _ ξ)).trans
         ((hodgePiecePullback_of g'' f'' f' h w' n i _).symm.trans
           (congrArg (hodgePiecePullback g'' f'' f' h w' n)

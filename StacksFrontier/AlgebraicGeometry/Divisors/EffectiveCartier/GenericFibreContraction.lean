@@ -107,7 +107,7 @@ private theorem isEffectiveCartierDivisor_of_affine_generic_contraction
   let U : X.Opens := X.basicOpen r
   have hU : IsAffineOpen U := (isAffineOpen_top X).basicOpen r
   have hxU : x ∈ U := by
-    show x ∈ X.basicOpen r
+    change x ∈ X.basicOpen r
     have hr' : r ∉ ((isAffineOpen_top X).primeIdealOf
         ⟨x, Set.mem_univ x⟩).asIdeal := hr
     have hspec : (isAffineOpen_top X).primeIdealOf
@@ -147,7 +147,7 @@ private theorem isEffectiveCartierDivisor_of_affine_generic_contraction
     simp only [Set.image_singleton]
     rfl
   refine ⟨U, hU, hxU, f', hf', ?_⟩
-  show I.ideal (X.affineBasicOpen (U := ⟨⊤, isAffineOpen_top X⟩) r) =
+  change I.ideal (X.affineBasicOpen (U := ⟨⊤, isAffineOpen_top X⟩) r) =
     Ideal.span {f'}
   rw [← I.map_ideal_basicOpen ⟨⊤, isAffineOpen_top X⟩ r, hI]
   exact hmap
@@ -176,7 +176,7 @@ private theorem isEffectiveCartierDivisor_of_affine_generic_pushout
   have : IsScalarTower R A C := .of_algebraMap_eq' rfl
   have : IsScalarTower R K C := by
     apply IsScalarTower.of_algebraMap_eq'
-    show p.appTop.hom.comp (algebraMap R A) = β.hom.comp (algebraMap R K)
+    change p.appTop.hom.comp (algebraMap R A) = β.hom.comp (algebraMap R K)
     exact congrArg (fun f => f.hom) hP.w
   have : Algebra.IsPushout R A K C :=
     CommRingCat.isPushout_iff_isPushout.mp hP
@@ -191,7 +191,7 @@ private theorem isEffectiveCartierDivisor_of_affine_generic_pushout
       L.comap (algebraMap A (A ⊗[R] K)) := by
     rw [hSat]
     ext a
-    show p.appTop.hom a ∈ J.ideal ⟨⊤, isAffineOpen_top W⟩ ↔
+    change p.appTop.hom a ∈ J.ideal ⟨⊤, isAffineOpen_top W⟩ ↔
       e (algebraMap A (A ⊗[R] K) a) ∈
         J.ideal ⟨⊤, isAffineOpen_top W⟩
     rw [e.commutes]
@@ -200,7 +200,7 @@ private theorem isEffectiveCartierDivisor_of_affine_generic_pushout
 
 private theorem isEffectiveCartierDivisor_of_invertible_affineIdeals
     {X : Scheme.{u}} (I : X.IdealSheafData)
-    (hI : ∀ U : X.affineOpens, Module.Invertible Γ(X, U.1) (I.ideal U)) :
+    (hI : ∀ U : X.affineOpens, Module.Invertible Γ(X, U.val) (I.ideal U)) :
     Stacks.Divisors.IsEffectiveCartierDivisor I := by
   apply isEffectiveCartierDivisor_of_affineLocal_span I
   intro x hx
@@ -220,7 +220,7 @@ private theorem isEffectiveCartierDivisor_of_invertible_affineIdeals
   let U : X.Opens := X.basicOpen r
   have hU : IsAffineOpen U := hV.basicOpen r
   have hxU : x ∈ U := by
-    show x ∈ X.basicOpen r
+    change x ∈ X.basicOpen r
     have hr' : r ∉ (hV.primeIdealOf
         ⟨x, hxV⟩).asIdeal := hr
     have hspec : hV.primeIdealOf
@@ -260,7 +260,7 @@ private theorem isEffectiveCartierDivisor_of_invertible_affineIdeals
     simp only [Set.image_singleton]
     rfl
   refine ⟨U, hU, hxU, f', hf', ?_⟩
-  show I.ideal (X.affineBasicOpen (U := V') r) =
+  change I.ideal (X.affineBasicOpen (U := V') r) =
     Ideal.span {f'}
   rw [← I.map_ideal_basicOpen V' r]
   exact hmap
@@ -268,13 +268,13 @@ private theorem isEffectiveCartierDivisor_of_invertible_affineIdeals
 private theorem invertible_ideal_of_cartier_comap_open
     {X : Scheme.{u}} (I : X.IdealSheafData) (U : X.affineOpens)
     (hI : Stacks.Divisors.IsEffectiveCartierDivisor
-      (I.comap U.1.ι)) : Module.Invertible Γ(X, U.1) (I.ideal U) := by
-  have h := invertible_ideal_top_of_isEffectiveCartierDivisor (I.comap U.1.ι) hI
-  rw [I.ideal_comap_of_isOpenImmersion U.1.ι, Scheme.Opens.ι_appIso] at h
-  let V : X.affineOpens := ⟨U.1.ι ''ᵁ ⊤,
-    (isAffineOpen_top U.1.toScheme).image_of_isOpenImmersion U.1.ι⟩
-  change Module.Invertible Γ(X, V.1) (I.ideal V) at h
-  have hV : V = U := Subtype.ext (Scheme.Opens.ι_image_top U.1)
+      (I.comap U.val.ι)) : Module.Invertible Γ(X, U.val) (I.ideal U) := by
+  have h := invertible_ideal_top_of_isEffectiveCartierDivisor (I.comap U.val.ι) hI
+  rw [I.ideal_comap_of_isOpenImmersion U.val.ι, Scheme.Opens.ι_appIso] at h
+  let V : X.affineOpens := ⟨U.val.ι ''ᵁ ⊤,
+    (isAffineOpen_top U.val.toScheme).image_of_isOpenImmersion U.val.ι⟩
+  change Module.Invertible Γ(X, V.val) (I.ideal V) at h
+  have hV : V = U := Subtype.ext (Scheme.Opens.ι_image_top U.val)
   exact hV ▸ h
 
 private theorem isEffectiveCartierDivisor_of_affine_generic_kernel
@@ -300,7 +300,7 @@ private theorem isEffectiveCartierDivisor_of_affine_generic_kernel
   rw [Stacks.IdealSheaf.ideal_comap_top_of_isAffine, hI, Scheme.Hom.ker_apply]
   have hb : b.appTop.hom = t.appTop.hom.comp p.appTop.hom := by
     rw [← ht, Scheme.Hom.comp_appTop, CommRingCat.hom_comp]
-  show RingHom.ker b.appTop.hom =
+  change RingHom.ker b.appTop.hom =
     Ideal.comap p.appTop.hom (Ideal.map p.appTop.hom (RingHom.ker b.appTop.hom))
   rw [hb, ← RingHom.comap_ker, Ideal.comap_map_comap]
 
@@ -332,26 +332,26 @@ theorem isEffectiveCartierDivisor_of_generic_kernel
   apply isEffectiveCartierDivisor_of_invertible_affineIdeals I
   intro U
   apply invertible_ideal_of_cartier_comap_open I U
-  let V : W.Opens := p ⁻¹ᵁ U.1
-  have : IsAffine V.toScheme := U.2.preimage p
-  let b' := b ∣_ U.1
-  let p' := p ∣_ U.1
+  let V : W.Opens := p ⁻¹ᵁ U.val
+  have : IsAffine V.toScheme := U.property.preimage p
+  let b' := b ∣_ U.val
+  let p' := p ∣_ U.val
   let q' := V.ι ≫ q
-  let f' := U.1.ι ≫ f
+  let f' := U.val.ι ≫ f
   have H' : IsPullback p' q' f'
       (Spec.map (CommRingCat.ofHom (algebraMap R K))) :=
-    (isPullback_morphismRestrict p U.1).paste_vert H
-  let t' : (b ⁻¹ᵁ U.1).toScheme ⟶ V.toScheme :=
-    (isPullback_morphismRestrict p U.1).lift b' ((b ⁻¹ᵁ U.1).ι ≫ t) (by
+    (isPullback_morphismRestrict p U.val).paste_vert H
+  let t' : (b ⁻¹ᵁ U.val).toScheme ⟶ V.toScheme :=
+    (isPullback_morphismRestrict p U.val).lift b' ((b ⁻¹ᵁ U.val).ι ≫ t) (by
       rw [Category.assoc, ht]
-      exact morphismRestrict_ι b U.1)
+      exact morphismRestrict_ι b U.val)
   have ht' : t' ≫ p' = b' :=
-    (isPullback_morphismRestrict p U.1).lift_fst _ _ _
+    (isPullback_morphismRestrict p U.val).lift_fst _ _ _
   apply isEffectiveCartierDivisor_of_affine_generic_kernel f' p' q' H' b' t' ht'
-    (I.comap U.1.ι)
+    (I.comap U.val.ι)
   · rw [hI]
-    exact ker_comap_of_isOpenImmersion b U.1.ι b' (b ⁻¹ᵁ U.1).ι
-      (isPullback_morphismRestrict b U.1)
+    exact ker_comap_of_isOpenImmersion b U.val.ι b' (b ⁻¹ᵁ U.val).ι
+      (isPullback_morphismRestrict b U.val)
   · have h := Stacks.Divisors.isPullbackDefined_of_flat V.ι (I.comap p) hJ
     change Stacks.Divisors.IsEffectiveCartierDivisor
       ((I.comap p).comap V.ι) at h

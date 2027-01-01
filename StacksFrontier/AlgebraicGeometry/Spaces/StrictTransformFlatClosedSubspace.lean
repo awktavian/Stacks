@@ -70,22 +70,22 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 section Complement
 
 variable {A X A' : AlgebraicSpaces B S hS} (f : X ⟶ A) (b : A' ⟶ A)
-  (Z : ClosedSubspaces B S hS A.1)
+  (Z : ClosedSubspaces B S hS A.obj)
 
 /-- **The strict transform contains the complement of the exceptional preimage.**  For `b` the
 blowup of `A` in `Z`, the open complement of `pr_{A'}^{-1}(b⁻¹Z)` in `X ×_A A'` is contained in
 the strict transform of `X`, the exceptional divisor `b⁻¹Z` being effective Cartier. -/
 theorem exceptionalPreimageComplement_le_strictTransformSubfunctor
     (hb : IsBlowupAlong B S hS Z b) :
-    (exceptionalPreimageComplement B S hS f b Z).1 ≤
-      strictTransformSubfunctor B S hS f b (Z.1.preimage b.hom) := by
+    (exceptionalPreimageComplement B S hS f b Z).val ≤
+      strictTransformSubfunctor B S hS f b (Z.val.preimage b.hom) := by
   have h := range_le_strictTransformSubfunctor_of_points_notMem B S hS f b
     (preimageClosedSubspace b Z) hb.isPullbackDefined
     (exceptionalPreimageComplementι B S hS f b Z)
     (subspacePointSet_openComplement B S hS (strictTransformPullback B S hS f b)
       (exceptionalPreimageClosedSubspace B S hS f b Z)).le
   rwa [show (exceptionalPreimageComplementι B S hS f b Z).hom =
-      (exceptionalPreimageComplement B S hS f b Z).1.ι from rfl, Subfunctor.range_ι] at h
+      (exceptionalPreimageComplement B S hS f b Z).val.ι from rfl, Subfunctor.range_ι] at h
 
 end Complement
 
@@ -95,44 +95,45 @@ end Complement
 subspace `C` of an algebraic space `P` contains the open complement of a closed subspace `D`,
 then on every étale chart the defining ideal of `C` consists of functions supported on `|D|`. -/
 theorem definingIdealAt_le_supportedSections_of_openComplement_le {P : AlgebraicSpaces B S hS}
-    (D C : ClosedSubspaces B S hS P.1)
-    (hC : (openComplementOfClosedSubspace B S hS P D).1 ≤ C.1) (W : SmallEtale B S hS P.1) :
+    (D C : ClosedSubspaces B S hS P.obj)
+    (hC : (openComplementOfClosedSubspace B S hS P D).val ≤ C.val) (W : SmallEtale B S hS P.obj) :
     definingIdealAt B S hS P C (op W) ≤
-      (supportedSectionsSubmodule B S hS P.1 P.2 (subspacePointSet B S hS P.1 D.1)
+      (supportedSectionsSubmodule B S hS P.obj P.property (subspacePointSet B S hS P.obj D.val)
         (SheafOfModules.unit (structureRingSheaf B S hS P))).toSubmodule.obj (op W) := by
-  have hT : IsClosed (subspacePointSet B S hS P.1 D.1) :=
-    isClosed_range_pointsMap_of_isClosedImmersion B S hS P.2 D.1.ι D.2.2
+  have hT : IsClosed (subspacePointSet B S hS P.obj D.val) :=
+    isClosed_range_pointsMap_of_isClosedImmersion B S hS P.property D.val.ι D.property.2
   intro s hs
-  refine (mem_supportedSectionsSubmodule_iff B S hS P.1 P.2 (subspacePointSet B S hS P.1 D.1)
+  refine (mem_supportedSectionsSubmodule_iff B S hS P.obj P.property
+      (subspacePointSet B S hS P.obj D.val)
     (SheafOfModules.unit (structureRingSheaf B S hS P)) W s).2 ?_
   refine sectionSupportedIn_of_restrict_eq_zero_of_imageInOpen B S hS P _ hT
     (SheafOfModules.unit (structureRingSheaf B S hS P)) W s fun U₀ i hi => ?_
   set Y₀ : AlgebraicSpaces B S hS :=
-    ⟨yoneda.obj ((SmallEtale.toOver B S hS P.1).obj U₀),
+    ⟨yoneda.obj ((SmallEtale.toOver B S hS P.obj).obj U₀),
       AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS _⟩ with hY₀
-  have hw : yoneda.map ((SmallEtale.toOver B S hS P.1).map i) ≫ W.1.hom = U₀.1.hom :=
+  have hw : yoneda.map ((SmallEtale.toOver B S hS P.obj).map i) ≫ W.obj.hom = U₀.obj.hom :=
     CostructuredArrow.w i.hom
-  have hrange : Set.range (pointsMap B S hS Y₀.1 U₀.1.hom) ⊆
-      Set.range (pointsMap B S hS (openComplementOfClosedSubspace B S hS P D).1.toFunctor
-        (openComplementOfClosedSubspace B S hS P D).1.ι) := by
+  have hrange : Set.range (pointsMap B S hS Y₀.obj U₀.obj.hom) ⊆
+      Set.range (pointsMap B S hS (openComplementOfClosedSubspace B S hS P D).val.toFunctor
+        (openComplementOfClosedSubspace B S hS P D).val.ι) := by
     rintro y ⟨z, rfl⟩
     rw [show Set.range (pointsMap B S hS
-        (openComplementOfClosedSubspace B S hS P D).1.toFunctor
-        (openComplementOfClosedSubspace B S hS P D).1.ι) =
-        subspacePointSet B S hS P.1 (openComplementOfClosedSubspace B S hS P D).1 from rfl,
+        (openComplementOfClosedSubspace B S hS P D).val.toFunctor
+        (openComplementOfClosedSubspace B S hS P D).val.ι) =
+        subspacePointSet B S hS P.obj (openComplementOfClosedSubspace B S hS P D).val from rfl,
       subspacePointSet_openComplement]
     have hz := hi z
     rw [← hw, pointsMap_comp]
     exact hz
-  obtain ⟨g, hg⟩ := (factorsThrough_openSubspace_iff_points B S hS P.2 Y₀.2 _
-    (openComplementOfClosedSubspace B S hS P D).2 U₀.1.hom).2 hrange
-  have hD : Subfunctor.range U₀.1.hom ≤ C.1 := by
+  obtain ⟨g, hg⟩ := (factorsThrough_openSubspace_iff_points B S hS P.property Y₀.property _
+    (openComplementOfClosedSubspace B S hS P D).property U₀.obj.hom).2 hrange
+  have hD : Subfunctor.range U₀.obj.hom ≤ C.val := by
     rw [← hg]
     exact (Subfunctor.range_comp_le _ _).trans ((Subfunctor.range_ι _).le.trans hC)
-  refine definingIdealAt_le_ker_of_comp_eq B S hS P Y₀ C (ObjectProperty.homMk U₀.1.hom)
-    (ObjectProperty.homMk (Subfunctor.lift U₀.1.hom hD))
+  refine definingIdealAt_le_ker_of_comp_eq B S hS P Y₀ C (ObjectProperty.homMk U₀.obj.hom)
+    (ObjectProperty.homMk (Subfunctor.lift U₀.obj.hom hD))
     (ObjectProperty.hom_ext _ (Subfunctor.lift_ι _ hD)) W
-    ((SmallEtale.toOver B S hS P.1).map i) (𝟙 _) ?_ hs
+    ((SmallEtale.toOver B S hS P.obj).map i) (𝟙 _) ?_ hs
   rw [Category.id_comp]
   exact hw
 
@@ -140,26 +141,26 @@ theorem definingIdealAt_le_supportedSections_of_openComplement_le {P : Algebraic
 Let `D ⊆ A'` be an effective Cartier divisor and `q : P ⟶ A'`.  If `C₂ ⊆ P` contains the open
 complement of `q⁻¹D` and `C₁ ⊆ P` is flat over `A'`, then `C₁ ⊆ C₂`. -/
 theorem le_of_isFlat_of_openComplement_le {A' P : AlgebraicSpaces B S hS} (q : P ⟶ A')
-    (D : ClosedSubspaces B S hS A'.1) (hD : IsEffectiveCartierDivisor B S hS A' D)
-    (C₁ C₂ : ClosedSubspaces B S hS P.1)
-    (h₂ : (openComplementOfClosedSubspace B S hS P (preimageClosedSubspace q D)).1 ≤ C₂.1)
-    (h₁ : IsFlat B S hS (C₁.1.ι ≫ q.hom)) :
-    C₁.1 ≤ C₂.1 := by
-  set Q : AlgebraicSpaces B S hS := ⟨C₁.1.toFunctor, C₁.2.1⟩ with hQ
-  set ι : Q ⟶ P := ObjectProperty.homMk C₁.1.ι with hι
-  set T := subspacePointSet B S hS P.1 (preimageClosedSubspace q D).1 with hTdef
+    (D : ClosedSubspaces B S hS A'.obj) (hD : IsEffectiveCartierDivisor B S hS A' D)
+    (C₁ C₂ : ClosedSubspaces B S hS P.obj)
+    (h₂ : (openComplementOfClosedSubspace B S hS P (preimageClosedSubspace q D)).val ≤ C₂.val)
+    (h₁ : IsFlat B S hS (C₁.val.ι ≫ q.hom)) :
+    C₁.val ≤ C₂.val := by
+  set Q : AlgebraicSpaces B S hS := ⟨C₁.val.toFunctor, C₁.property.1⟩ with hQ
+  set ι : Q ⟶ P := ObjectProperty.homMk C₁.val.ι with hι
+  set T := subspacePointSet B S hS P.obj (preimageClosedSubspace q D).val with hTdef
   have hT : IsClosed T :=
-    isClosed_range_pointsMap_of_isClosedImmersion B S hS P.2 _
-      (preimageClosedSubspace q D).2.2
-  have hset : Set.range (pointsMap B S hS (D.1.preimage (ι ≫ q).hom).toFunctor
-        (D.1.preimage (ι ≫ q).hom).ι) = pointsMap B S hS Q.1 ι.hom ⁻¹' T := by
+    isClosed_range_pointsMap_of_isClosedImmersion B S hS P.property _
+      (preimageClosedSubspace q D).property.2
+  have hset : Set.range (pointsMap B S hS (D.val.preimage (ι ≫ q).hom).toFunctor
+        (D.val.preimage (ι ≫ q).hom).ι) = pointsMap B S hS Q.obj ι.hom ⁻¹' T := by
     rw [range_pointsMap_preimage_ι, hTdef,
-      show subspacePointSet B S hS P.1 (preimageClosedSubspace q D).1 =
-        Set.range (pointsMap B S hS (D.1.preimage q.hom).toFunctor
-          (D.1.preimage q.hom).ι) from rfl,
+      show subspacePointSet B S hS P.obj (preimageClosedSubspace q D).val =
+        Set.range (pointsMap B S hS (D.val.preimage q.hom).toFunctor
+          (D.val.preimage q.hom).ι) from rfl,
       range_pointsMap_preimage_ι, ← Set.preimage_comp, ← pointsMap_comp]
     rfl
-  have hno : HasNoSectionsSupportedIn B S hS Q (pointsMap B S hS Q.1 ι.hom ⁻¹' T)
+  have hno : HasNoSectionsSupportedIn B S hS Q (pointsMap B S hS Q.obj ι.hom ⁻¹' T)
       (SheafOfModules.unit (structureRingSheaf B S hS Q)) := by
     have h := hasNoSectionsSupportedIn_preimage_of_isFlatAt B S hS (ι ≫ q) D
       (hasEffectiveCartierEtalePullbacks_of_isEffectiveCartier B S hS A' D hD)
@@ -175,11 +176,11 @@ theorem le_of_isFlat_of_openComplement_le {A' P : AlgebraicSpaces B S hS} (q : P
 /-- **Two closed subspaces flat over `A'` and containing `P ∖ q⁻¹D` coincide**, for `D ⊆ A'` an
 effective Cartier divisor and `q : P ⟶ A'`. -/
 theorem eq_of_isFlat_of_openComplement_le {A' P : AlgebraicSpaces B S hS} (q : P ⟶ A')
-    (D : ClosedSubspaces B S hS A'.1) (hD : IsEffectiveCartierDivisor B S hS A' D)
-    (C₁ C₂ : ClosedSubspaces B S hS P.1)
-    (h₁ : (openComplementOfClosedSubspace B S hS P (preimageClosedSubspace q D)).1 ≤ C₁.1)
-    (h₂ : (openComplementOfClosedSubspace B S hS P (preimageClosedSubspace q D)).1 ≤ C₂.1)
-    (hf₁ : IsFlat B S hS (C₁.1.ι ≫ q.hom)) (hf₂ : IsFlat B S hS (C₂.1.ι ≫ q.hom)) :
+    (D : ClosedSubspaces B S hS A'.obj) (hD : IsEffectiveCartierDivisor B S hS A' D)
+    (C₁ C₂ : ClosedSubspaces B S hS P.obj)
+    (h₁ : (openComplementOfClosedSubspace B S hS P (preimageClosedSubspace q D)).val ≤ C₁.val)
+    (h₂ : (openComplementOfClosedSubspace B S hS P (preimageClosedSubspace q D)).val ≤ C₂.val)
+    (hf₁ : IsFlat B S hS (C₁.val.ι ≫ q.hom)) (hf₂ : IsFlat B S hS (C₂.val.ι ≫ q.hom)) :
     C₁ = C₂ :=
   Subtype.ext (le_antisymm (le_of_isFlat_of_openComplement_le B S hS q D hD C₁ C₂ h₂ hf₁)
     (le_of_isFlat_of_openComplement_le B S hS q D hD C₂ C₁ h₁ hf₂))
@@ -189,16 +190,16 @@ theorem eq_of_isFlat_of_openComplement_le {A' P : AlgebraicSpaces B S hS} (q : P
 section StrictTransform
 
 variable {A X A' : AlgebraicSpaces B S hS} (f : X ⟶ A) (b : A' ⟶ A)
-  (Z : ClosedSubspaces B S hS A.1)
+  (Z : ClosedSubspaces B S hS A.obj)
 
 /-- **A closed subspace of `X ×_A A'` flat over the blowup and containing the complement of the
 exceptional preimage is the strict transform of `X`**, for `b` the blowup of `A` in `Z`. -/
 theorem strictTransformSubfunctor_eq_of_isFlat (hb : IsBlowupAlong B S hS Z b)
-    (C : ClosedSubspaces B S hS (strictTransformPullback B S hS f b).1)
-    (hC : (exceptionalPreimageComplement B S hS f b Z).1 ≤ C.1)
-    (hflat : IsFlat B S hS (C.1.ι ≫ (strictTransformPullbackToBlowUp B S hS f b).hom)) :
-    strictTransformSubfunctor B S hS f b (Z.1.preimage b.hom) = C.1 := by
-  refine le_antisymm (sInf_le ⟨C.2, fun U _ => ?_⟩) ?_
+    (C : ClosedSubspaces B S hS (strictTransformPullback B S hS f b).obj)
+    (hC : (exceptionalPreimageComplement B S hS f b Z).val ≤ C.val)
+    (hflat : IsFlat B S hS (C.val.ι ≫ (strictTransformPullbackToBlowUp B S hS f b).hom)) :
+    strictTransformSubfunctor B S hS f b (Z.val.preimage b.hom) = C.val := by
+  refine le_antisymm (sInf_le ⟨C.property, fun U _ => ?_⟩) ?_
   · exact definingIdealAt_le_supportedSections_of_openComplement_le B S hS
       (exceptionalPreimageClosedSubspace B S hS f b Z) C hC U
   · exact le_of_isFlat_of_openComplement_le B S hS (strictTransformPullbackToBlowUp B S hS f b)

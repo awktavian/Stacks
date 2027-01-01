@@ -68,6 +68,10 @@ applied to a covering with one member.
 * [Stacks Project, Tag 09VF](https://stacks.math.columbia.edu/tag/09VF)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -76,8 +80,6 @@ open Stacks.Cohomology.DerivedAdjunctionOnRingedSpaces (derivedPullback)
 universe w u
 
 namespace AlgebraicGeometry.Space
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -330,7 +332,7 @@ theorem isPseudoCoherentFromOnEtaleSquare_of_forall_derivedSections
   let rmap : openChartObject B S hS U Ux ⟶ openChartObject B S hS V Vx :=
     Over.homMk ⟨(T.map g).resLE Vx Ux hUxV⟩ (by
       apply ObjectProperty.hom_ext
-      show (T.map g).resLE Vx Ux hUxV ≫ (Vx.ι ≫ V.hom.hom) = Ux.ι ≫ U.hom.hom
+      change (T.map g).resLE Vx Ux hUxV ≫ (Vx.ι ≫ V.hom.hom) = Ux.ι ≫ U.hom.hom
       rw [← Category.assoc, Scheme.Hom.resLE_comp_ι]
       exact congrArg (fun φ ↦ Ux.ι ≫ φ) (congrArg (fun φ ↦ φ.hom) g.w))
   have hsquare : rmap ≫ tIncl = sIncl ≫ g := by

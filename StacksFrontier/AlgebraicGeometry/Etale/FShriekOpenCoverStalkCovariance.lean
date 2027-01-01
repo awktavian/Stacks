@@ -90,6 +90,7 @@ public theorem etaleStalkFShriekFunctorIso_inv_comp_sheafFiber_openCovariance :
           ((openCovarianceShriekMap.{u, v} B j f).app F) =
       openCovarianceStalkMap.{u, v} B j f F s ≫
         (etaleStalkFShriekFunctorIso.{u, v} B f s F).inv := by
+  have := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
   have h := congrArg
     (etaleStalkPresheafFunctor B Y.obj Y.property s AddCommGrpCat.{max (u + 1) v}).map
     (toSheafify_naturality (J := SmallEtale.topology B Y.obj Y.property)
@@ -177,7 +178,7 @@ public theorem ofHom_of_comp_fShriekStalkIso_openCovariance
           ↑(etaleStalk B X.obj X.property (x.toGeometricPoint B f s) F.obj))
             (openFiberPoint B j f s y)) := by
   refine ConcreteCategory.hom_ext _ _ fun w => ?_
-  show (finiteSupportStalkIso.{u, max (u + 1) v} B f s F (fun _ => inferInstance)).hom
+  change (finiteSupportStalkIso.{u, max (u + 1) v} B f s F (fun _ => inferInstance)).hom
       ((etaleStalkFShriekFunctorIso.{u, v} B f s F).hom
         (((geometricPointSitePoint B Y.obj Y.property s).sheafFiber
               (A := AddCommGrpCat.{max (u + 1) v})).map
@@ -205,9 +206,9 @@ variable (B : BigEtaleSite.{u}) {X Y : B.Scheme} (f : X ⟶ Y)
 containing it, read as a point of the geometric fibre of the intersection cut out by the tuple. -/
 public def coverFiberLift (x : GeometricFiberPoint B f s) {n : ℕ}
     (q : Fin n → fiberPointCoverIndex.{u, v} B f U s x) :
-    GeometricFiberPoint B (openSchemeι B (coverOpen B U fun k => (q k).1) ≫ f) s :=
-  (openSchemeFiberPointEquiv B f s (coverOpen B U fun k => (q k).1)).symm
-    ⟨x, (mem_coverOpen_iff.{u, v} B U _ _).2 fun k => (q k).2⟩
+    GeometricFiberPoint B (openSchemeι B (coverOpen B U fun k => (q k).val) ≫ f) s :=
+  (openSchemeFiberPointEquiv B f s (coverOpen B U fun k => (q k).val)).symm
+    ⟨x, (mem_coverOpen_iff.{u, v} B U _ _).2 fun k => (q k).property⟩
 
 /-- The reindexing of the Čech index set by the geometric fibre takes a point of the fibre
 together with a tuple of indices of opens containing it to that tuple and the corresponding point
@@ -215,7 +216,7 @@ of the fibre of the intersection. -/
 public theorem coverFiberTupleEquiv_symm_apply (x : GeometricFiberPoint B f s) {n : ℕ}
     (q : Fin n → fiberPointCoverIndex.{u, v} B f U s x) :
     (coverFiberTupleEquiv.{u, v} B f s U n).symm ⟨x, q⟩ =
-      ⟨fun k => (q k).1, coverFiberLift.{u, v} B f U s x q⟩ :=
+      ⟨fun k => (q k).val, coverFiberLift.{u, v} B f U s x q⟩ :=
   rfl
 
 /-- The reindexing of the Čech index set by the geometric fibre takes a point of the fibre of an
@@ -223,14 +224,14 @@ intersection obtained from a tuple back to the point and the tuple. -/
 public theorem coverFiberTupleEquiv_coverFiberLift (x : GeometricFiberPoint B f s) {n : ℕ}
     (q : Fin n → fiberPointCoverIndex.{u, v} B f U s x) :
     coverFiberTupleEquiv.{u, v} B f s U n
-        ⟨fun k => (q k).1, coverFiberLift.{u, v} B f U s x q⟩ = ⟨x, q⟩ := by
+        ⟨fun k => (q k).val, coverFiberLift.{u, v} B f U s x q⟩ = ⟨x, q⟩ := by
   rw [← coverFiberTupleEquiv_symm_apply.{u, v} B f U s x q, Equiv.apply_symm_apply]
 
 /-- The point of the geometric fibre of `f` underlying the lift of a point of the fibre into the
 intersection cut out by a tuple of indices of opens containing it is that point. -/
 public theorem openFiberPoint_coverFiberLift (x : GeometricFiberPoint B f s) {n : ℕ}
     (q : Fin n → fiberPointCoverIndex.{u, v} B f U s x) :
-    openFiberPoint B (openSchemeι B (coverOpen B U fun k => (q k).1)) f s
+    openFiberPoint B (openSchemeι B (coverOpen B U fun k => (q k).val)) f s
         (coverFiberLift.{u, v} B f U s x q) = x :=
   congrArg Sigma.fst (coverFiberTupleEquiv_coverFiberLift.{u, v} B f U s x q)
 

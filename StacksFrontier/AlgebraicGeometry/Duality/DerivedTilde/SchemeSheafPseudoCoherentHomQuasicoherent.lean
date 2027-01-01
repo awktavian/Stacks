@@ -180,7 +180,7 @@ theorem derivedCategoryB_derivedSheafHom_of_isPseudoCoherent (Y : Scheme.{u})
     (R := Y.ringCatSheaf) (U : Y.Opens)
   have := Stacks.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteColimits
     (R := Y.ringCatSheaf) (U : Y.Opens)
-  have : IsAffine (U : Y.Opens).toScheme := U.2
+  have : IsAffine (U : Y.Opens).toScheme := U.property
   have hres := derivedCategoryB_derivedSheafHom_of_isPseudoCoherent_of_isAffine
     (U : Y.Opens).toScheme
     ((Scheme.Modules.restrictFunctor (U : Y.Opens).ι).mapDerivedCategory.obj E)

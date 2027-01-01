@@ -69,7 +69,7 @@ theorem finite_connectedComponents_of_noetherianSpace [NoetherianSpace α] :
   have hfin : (irreducibleComponents α).Finite := NoetherianSpace.finite_irreducibleComponents
   have := hfin.to_subtype
   refine Finite.of_surjective
-    (fun t : irreducibleComponents α ↦ ConnectedComponents.mk t.2.1.1.some) fun c ↦ ?_
+    (fun t : irreducibleComponents α ↦ ConnectedComponents.mk t.property.1.1.some) fun c ↦ ?_
   obtain ⟨x, rfl⟩ := ConnectedComponents.surjective_coe c
   refine ⟨⟨irreducibleComponent x, irreducibleComponent_mem_irreducibleComponents x⟩, ?_⟩
   refine ConnectedComponents.coe_eq_coe'.mpr ?_

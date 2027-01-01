@@ -52,21 +52,21 @@ attribute [local instance] cohCategory
 /-- The morphism of `Coh_{X/Y}` read as a morphism of the structure
 `AlgebraicGeometry.Space.CoherentHom`. -/
 abbrev homOf {A A' : CoherentObject D} (m : A ⟶ A') : CoherentHom A A' :=
-  Equiv.cast (D.categoryData.hom_type A A') m
+  D.categoryData.homEquiv m
 
 /-- The point `g ∈ Y(T)` of an object of `Coh_{X/Y}`. -/
-abbrev basePoint (A : CoherentObject D) : D.Y.1.obj (op A.T.left) :=
+abbrev basePoint (A : CoherentObject D) : D.Y.obj.obj (op A.T.left) :=
   yonedaEquiv A.T.hom.hom
 
 /-- The point of the source of a morphism is the restriction of the point of the target. -/
 theorem basePoint_eq_map {T T' : SchemesOver D.Y} (g : T ⟶ T') :
-    yonedaEquiv T.hom.hom = D.Y.1.map g.left.op (yonedaEquiv T'.hom.hom) :=
+    yonedaEquiv T.hom.hom = D.Y.obj.map g.left.op (yonedaEquiv T'.hom.hom) :=
   ((yonedaEquiv_naturality T'.hom.hom g.left).trans
     (congrArg yonedaEquiv (congrArg (fun f => f.hom) (CostructuredArrow.w g)))).symm
 
 /-- **The functor `Coh_{X/Y} ⥤ S_Y`** forgetting the module. -/
 def toBaseElements :
-    CoherentObject D ⥤ (Stack.fibredCategory B S hS D.Y.1).val.obj where
+    CoherentObject D ⥤ (Stack.fibredCategory B S hS D.Y.obj).val.obj where
   obj A := ⟨A.T.left, Discrete.mk (yonedaEquiv A.T.hom.hom)⟩
   map {A A'} m :=
     { base := (D.homOf m).base.left
@@ -84,7 +84,7 @@ def toBaseElements :
 
 /-- The functor `Coh_{X/Y} ⥤ S_Y` lies over the site. -/
 theorem toBaseElements_comp_p :
-    D.toBaseElements ⋙ (Stack.fibredCategory B S hS D.Y.1).val.p =
+    D.toBaseElements ⋙ (Stack.fibredCategory B S hS D.Y.obj).val.p =
       coherentSiteProjection D.categoryData :=
   rfl
 

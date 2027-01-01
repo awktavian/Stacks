@@ -138,43 +138,43 @@ variable {X : Scheme.{u}} (I : X.IdealSheafData) (U : X.affineOpens)
 
 /-- The homogeneous section of degree `n` of the Rees algebra of `I` over the affine open `U`
 attached to an element of `I(U)ⁿ`. -/
-private noncomputable def reesLift (n : ℕ) (a : X.presheaf.obj (op U.1))
-    (ha : a ∈ I.ideal U ^ n) : (AlgebraicGeometry.reesSituation I).sectionRing U.1 :=
-  DirectSum.of ((AlgebraicGeometry.reesSituation I).sectionPieces U.1) n
+private noncomputable def reesLift (n : ℕ) (a : X.presheaf.obj (op U.val))
+    (ha : a ∈ I.ideal U ^ n) : (AlgebraicGeometry.reesSituation I).sectionRing U.val :=
+  DirectSum.of ((AlgebraicGeometry.reesSituation I).sectionPieces U.val) n
     (((AlgebraicGeometry.reesAlgebraData I).pieceEquiv (n : ℤ) (by omega) U).symm
       ⟨a, by simpa using ha⟩)
 
-private theorem reesLift_add : ∀ (n : ℕ) (a b : X.presheaf.obj (op U.1))
+private theorem reesLift_add : ∀ (n : ℕ) (a b : X.presheaf.obj (op U.val))
     (ha : a ∈ I.ideal U ^ n) (hb : b ∈ I.ideal U ^ n),
     reesLift I U n (a + b) (by exact add_mem ha hb) =
       reesLift I U n a ha + reesLift I U n b hb := by
   let situ := AlgebraicGeometry.reesSituation I
   let data := AlgebraicGeometry.reesAlgebraData I
   intro n a b ha hb
-  change (DirectSum.of (situ.sectionPieces U.1) n)
+  change (DirectSum.of (situ.sectionPieces U.val) n)
       ((data.pieceEquiv (n : ℤ) (by omega) U).symm ⟨a + b, by simpa using add_mem ha hb⟩) = _
   rw [show (data.pieceEquiv (n : ℤ) (by omega) U).symm ⟨a + b, by simpa using add_mem ha hb⟩ =
     (data.pieceEquiv (n : ℤ) (by omega) U).symm ⟨a, ha⟩ +
       (data.pieceEquiv (n : ℤ) (by omega) U).symm ⟨b, hb⟩ by
     apply (data.pieceEquiv (n : ℤ) (by omega) U).injective
     simp]
-  exact (DirectSum.of (situ.sectionPieces U.1) n).map_add _ _
+  exact (DirectSum.of (situ.sectionPieces U.val) n).map_add _ _
 
 private theorem reesLift_zero : ∀ n : ℕ, reesLift I U n 0 (by simp) = 0 := fun n => by
   simpa using reesLift_add I U n 0 0 (zero_mem _) (zero_mem _)
 
-private theorem reesLift_smul : ∀ (n : ℕ) (r a : X.presheaf.obj (op U.1))
+private theorem reesLift_smul : ∀ (n : ℕ) (r a : X.presheaf.obj (op U.val))
     (ha : a ∈ I.ideal U ^ n),
     reesLift I U n (r * a) ((I.ideal U ^ n).mul_mem_left r ha) =
-      (AlgebraicGeometry.reesSituation I).sectionRingBaseMap U.1 r * reesLift I U n a ha := by
+      (AlgebraicGeometry.reesSituation I).sectionRingBaseMap U.val r * reesLift I U n a ha := by
   let situ := AlgebraicGeometry.reesSituation I
   let data := AlgebraicGeometry.reesAlgebraData I
-  let R := X.presheaf.obj (op U.1)
+  let R := X.presheaf.obj (op U.val)
   let J : Ideal R := I.ideal U
   intro n r a ha
-  let : Module (situ.sectionPieces U.1 0) (situ.sectionPieces U.1 n) := inferInstance
+  let : Module (situ.sectionPieces U.val 0) (situ.sectionPieces U.val n) := inferInstance
   let q := data.pieceEquiv (n : ℤ) (by omega) U
-  let rS : X.ringCatSheaf.obj.obj (op U.1) := r
+  let rS : X.ringCatSheaf.obj.obj (op U.val) := r
   have hq : q.symm ⟨r * a, (J ^ n).mul_mem_left r ha⟩ = rS • q.symm ⟨a, ha⟩ := by
     apply q.injective
     rw [q.apply_symm_apply]
@@ -182,95 +182,95 @@ private theorem reesLift_smul : ∀ (n : ℕ) (r a : X.presheaf.obj (op U.1))
     simpa [q, rS] using (data.pieceEquiv_smul (n : ℤ) (by omega) U rS
       (q.symm ⟨a, ha⟩)).symm
   rw [Stacks.RelativeProj.Situation.sectionRingBaseMap,
-    (Stacks.RelativeProj.Situation.sectionRingStructure situ).baseMap_apply U.1 rS]
-  change DirectSum.of (situ.sectionPieces U.1) n
+    (Stacks.RelativeProj.Situation.sectionRingStructure situ).baseMap_apply U.val rS]
+  change DirectSum.of (situ.sectionPieces U.val) n
         (q.symm ⟨r * a, (J ^ n).mul_mem_left r ha⟩) =
-    DirectSum.of (situ.sectionPieces U.1) 0
-        (rS • situ.algebra.one.eval (op U.1)) *
-      DirectSum.of (situ.sectionPieces U.1) n (q.symm ⟨a, ha⟩)
+    DirectSum.of (situ.sectionPieces U.val) 0
+        (rS • situ.algebra.one.eval (op U.val)) *
+      DirectSum.of (situ.sectionPieces U.val) n (q.symm ⟨a, ha⟩)
   rw [hq, DirectSum.of_mul_of]
-  let M : ℤ → Type u := fun i => ((situ.algebra.piece i).val.obj (op U.1)).1
+  let M : ℤ → Type u := fun i => ((situ.algebra.piece i).val.obj (op U.val)).carrier
   have hidx : (0 : ℤ) + (n : ℤ) = (n : ℤ) := Int.zero_add _
-  let e := situ.algebra.one.eval (op U.1)
-  have honeHEq := situ.algebra.one_mul (n : ℤ) (op U.1) (q.symm ⟨a, ha⟩)
+  let e := situ.algebra.one.eval (op U.val)
+  have honeHEq := situ.algebra.one_mul (n : ℤ) (op U.val) (q.symm ⟨a, ha⟩)
   let hTy := type_eq_of_heq honeHEq
-  have honeCast : cast hTy ((situ.algebra.mul 0 (n : ℤ)).app (op U.1) e
+  have honeCast : cast hTy ((situ.algebra.mul 0 (n : ℤ)).app (op U.val) e
       (q.symm ⟨a, ha⟩)) = q.symm ⟨a, ha⟩ := cast_heq_eq honeHEq
   have hpTy : hTy = congrArg M hidx := Subsingleton.elim _ _
   have hGMul := (Stacks.RelativeProj.Situation.sectionRingStructure situ).mul_homogeneous
-    U.1 0 n (rS • e) (q.symm ⟨a, ha⟩)
+    U.val 0 n (rS • e) (q.symm ⟨a, ha⟩)
   let hGMulTy := type_eq_of_heq hGMul.symm
-  let hNatTy := congrArg (situ.sectionPieces U.1) (Nat.zero_add n)
+  let hNatTy := congrArg (situ.sectionPieces U.val) (Nat.zero_add n)
   have hcoeff : rS • q.symm ⟨a, ha⟩ = cast hNatTy
-      (GradedMonoid.GMul.mul (A := situ.sectionPieces U.1) (i := 0) (j := n)
+      (GradedMonoid.GMul.mul (A := situ.sectionPieces U.val) (i := 0) (j := n)
         (rS • e) (q.symm ⟨a, ha⟩)) := by
     calc
       rS • q.symm ⟨a, ha⟩ = rS • cast hTy
-          ((situ.algebra.mul 0 (n : ℤ)).app (op U.1) e (q.symm ⟨a, ha⟩)) := by
+          ((situ.algebra.mul 0 (n : ℤ)).app (op U.val) e (q.symm ⟨a, ha⟩)) := by
         rw [honeCast]
       _ = cast hTy (rS •
-          (situ.algebra.mul 0 (n : ℤ)).app (op U.1) e (q.symm ⟨a, ha⟩)) := by
+          (situ.algebra.mul 0 (n : ℤ)).app (op U.val) e (q.symm ⟨a, ha⟩)) := by
         simpa [hpTy] using (cast_smul_indexed M hidx rS
-          ((situ.algebra.mul 0 (n : ℤ)).app (op U.1) e (q.symm ⟨a, ha⟩))).symm
-      _ = cast hTy ((situ.algebra.mul 0 (n : ℤ)).app (op U.1) (rS • e)
+          ((situ.algebra.mul 0 (n : ℤ)).app (op U.val) e (q.symm ⟨a, ha⟩))).symm
+      _ = cast hTy ((situ.algebra.mul 0 (n : ℤ)).app (op U.val) (rS • e)
           (q.symm ⟨a, ha⟩)) :=
         congrArg (cast hTy) ((situ.algebra.mul 0 (n : ℤ)).map_smul_left
-          (op U.1) rS e (q.symm ⟨a, ha⟩)).symm
-      _ = cast hNatTy (cast hGMulTy ((situ.algebra.mul 0 (n : ℤ)).app (op U.1) (rS • e)
+          (op U.val) rS e (q.symm ⟨a, ha⟩)).symm
+      _ = cast hNatTy (cast hGMulTy ((situ.algebra.mul 0 (n : ℤ)).app (op U.val) (rS • e)
           (q.symm ⟨a, ha⟩))) := by
         rw [show hTy = hGMulTy.trans hNatTy from Subsingleton.elim _ _]
         simp
-      _ = cast hNatTy (GradedMonoid.GMul.mul (A := situ.sectionPieces U.1)
+      _ = cast hNatTy (GradedMonoid.GMul.mul (A := situ.sectionPieces U.val)
           (i := 0) (j := n) (rS • e) (q.symm ⟨a, ha⟩)) :=
         congrArg (cast hNatTy) (cast_heq_eq hGMul.symm)
   have hSigma : GradedMonoid.mk n (rS • q.symm ⟨a, ha⟩) =
       GradedMonoid.mk (0 + n) (GradedMonoid.GMul.mul
-        (A := situ.sectionPieces U.1) (i := 0) (j := n)
+        (A := situ.sectionPieces U.val) (i := 0) (j := n)
         (rS • e) (q.symm ⟨a, ha⟩)) :=
     Sigma.ext (Nat.zero_add n).symm ((heq_of_eq hcoeff).trans (cast_heq _ _))
   exact DirectSum.of_eq_of_gradedMonoid_eq hSigma
 
-private theorem reesLift_mul : ∀ (n m : ℕ) (a b : X.presheaf.obj (op U.1))
+private theorem reesLift_mul : ∀ (n m : ℕ) (a b : X.presheaf.obj (op U.val))
     (ha : a ∈ I.ideal U ^ n) (hb : b ∈ I.ideal U ^ m),
     reesLift I U (n + m) (a * b) (mul_mem_pow_add ha hb) =
       reesLift I U n a ha * reesLift I U m b hb := by
   let situ := AlgebraicGeometry.reesSituation I
   let data := AlgebraicGeometry.reesAlgebraData I
-  let R := X.presheaf.obj (op U.1)
+  let R := X.presheaf.obj (op U.val)
   intro n m a b ha hb
   let qn := data.pieceEquiv (n : ℤ) (by omega) U
   let qm := data.pieceEquiv (m : ℤ) (by omega) U
   let qnm := data.pieceEquiv ((n + m : ℕ) : ℤ) (by omega) U
-  change DirectSum.of (situ.sectionPieces U.1) (n + m)
+  change DirectSum.of (situ.sectionPieces U.val) (n + m)
       (qnm.symm ⟨a * b, _⟩) =
-    DirectSum.of (situ.sectionPieces U.1) n (qn.symm ⟨a, ha⟩) *
-      DirectSum.of (situ.sectionPieces U.1) m (qm.symm ⟨b, hb⟩)
+    DirectSum.of (situ.sectionPieces U.val) n (qn.symm ⟨a, ha⟩) *
+      DirectSum.of (situ.sectionPieces U.val) m (qm.symm ⟨b, hb⟩)
   rw [DirectSum.of_mul_of]
-  apply congrArg (DirectSum.of (situ.sectionPieces U.1) (n + m))
+  apply congrArg (DirectSum.of (situ.sectionPieces U.val) (n + m))
   apply qnm.injective
   have hmul := data.pieceEquiv_mul (n : ℤ) (m : ℤ) (by omega) (by omega) U
     (qn.symm ⟨a, ha⟩) (qm.symm ⟨b, hb⟩)
   have hGMul := (Stacks.RelativeProj.Situation.sectionRingStructure situ).mul_homogeneous
-    U.1 n m (qn.symm ⟨a, ha⟩) (qm.symm ⟨b, hb⟩)
-  let M : ℤ → Type u := fun i => ((situ.algebra.piece i).val.obj (op U.1)).1
+    U.val n m (qn.symm ⟨a, ha⟩) (qm.symm ⟨b, hb⟩)
+  let M : ℤ → Type u := fun i => ((situ.algebra.piece i).val.obj (op U.val)).carrier
   have hidx : ((n + m : ℕ) : ℤ) = (n : ℤ) + (m : ℤ) := Int.natCast_add _ _
   let hTy : M ((n + m : ℕ) : ℤ) = M ((n : ℤ) + (m : ℤ)) := congrArg M hidx
   have hGMulCast : cast hTy (GradedMonoid.GMul.mul
-      (A := situ.sectionPieces U.1) (i := n) (j := m)
+      (A := situ.sectionPieces U.val) (i := n) (j := m)
       (qn.symm ⟨a, ha⟩) (qm.symm ⟨b, hb⟩)) =
-      (situ.algebra.mul (n : ℤ) (m : ℤ)).app (op U.1)
+      (situ.algebra.mul (n : ℤ) (m : ℤ)).app (op U.val)
         (qn.symm ⟨a, ha⟩) (qm.symm ⟨b, hb⟩) := by
     have hp : type_eq_of_heq hGMul = hTy := Subsingleton.elim _ _
     simpa [hp] using cast_heq_eq hGMul
   let qnmInt := data.pieceEquiv ((n : ℤ) + (m : ℤ)) (by omega) U
   apply Subtype.ext
   have hqnmCast : (qnmInt (cast hTy (GradedMonoid.GMul.mul
-      (A := situ.sectionPieces U.1) (i := n) (j := m)
+      (A := situ.sectionPieces U.val) (i := n) (j := m)
       (qn.symm ⟨a, ha⟩) (qm.symm ⟨b, hb⟩))) : R) =
-      (qnm (GradedMonoid.GMul.mul (A := situ.sectionPieces U.1) (i := n) (j := m)
+      (qnm (GradedMonoid.GMul.mul (A := situ.sectionPieces U.val) (i := n) (j := m)
         (qn.symm ⟨a, ha⟩) (qm.symm ⟨b, hb⟩)) : R) := by
     simp [qnm, qnmInt, Int.natCast_add]
-  have hcoeff : (qnmInt ((situ.algebra.mul (n : ℤ) (m : ℤ)).app (op U.1)
+  have hcoeff : (qnmInt ((situ.algebra.mul (n : ℤ) (m : ℤ)).app (op U.val)
       (qn.symm ⟨a, ha⟩) (qm.symm ⟨b, hb⟩)) : R) = a * b := by
     simpa [qn, qm, qnmInt] using hmul
   simpa using (hqnmCast.symm.trans
@@ -278,52 +278,52 @@ private theorem reesLift_mul : ∀ (n m : ℕ) (a b : X.presheaf.obj (op U.1))
 
 /-- The degree-one homogeneous section of the Rees algebra attached to a chosen generator of
 `I(U)`. -/
-private noncomputable def reesGen (s : Finset (X.presheaf.obj (op U.1)))
-    (hJ : I.ideal U = Ideal.span (s : Set (X.presheaf.obj (op U.1)))) (z : ↥s) :
-    (AlgebraicGeometry.reesSituation I).sectionRing U.1 :=
-  reesLift I U 1 z.1 (by rw [pow_one, hJ]; exact Ideal.subset_span z.2)
+private noncomputable def reesGen (s : Finset (X.presheaf.obj (op U.val)))
+    (hJ : I.ideal U = Ideal.span (s : Set (X.presheaf.obj (op U.val)))) (z : ↥s) :
+    (AlgebraicGeometry.reesSituation I).sectionRing U.val :=
+  reesLift I U 1 z.val (by rw [pow_one, hJ]; exact Ideal.subset_span z.property)
 
-private theorem reesGen_mem_degree_one (s : Finset (X.presheaf.obj (op U.1)))
-    (hJ : I.ideal U = Ideal.span (s : Set (X.presheaf.obj (op U.1)))) (z : ↥s) :
-    reesGen I U s hJ z ∈ (AlgebraicGeometry.reesSituation I).sectionRingGrading U.1 1 :=
-  ⟨((AlgebraicGeometry.reesAlgebraData I).pieceEquiv 1 (by omega) U).symm ⟨z.1, by
-    have hmem : (z : X.presheaf.obj (op U.1)) ∈ I.ideal U := by
+private theorem reesGen_mem_degree_one (s : Finset (X.presheaf.obj (op U.val)))
+    (hJ : I.ideal U = Ideal.span (s : Set (X.presheaf.obj (op U.val)))) (z : ↥s) :
+    reesGen I U s hJ z ∈ (AlgebraicGeometry.reesSituation I).sectionRingGrading U.val 1 :=
+  ⟨((AlgebraicGeometry.reesAlgebraData I).pieceEquiv 1 (by omega) U).symm ⟨z.val, by
+    have hmem : (z : X.presheaf.obj (op U.val)) ∈ I.ideal U := by
       rw [hJ]
-      exact Ideal.subset_span z.2
+      exact Ideal.subset_span z.property
     simpa using hmem⟩, rfl⟩
 
 /-- The irrelevant ideal of the section ring of the Rees algebra over `U` is contained in the
 ideal generated by the degree-one sections attached to a generating set of `I(U)`. -/
-private theorem irrelevant_le_span_reesGen (s : Finset (X.presheaf.obj (op U.1)))
-    (hJ : I.ideal U = Ideal.span (s : Set (X.presheaf.obj (op U.1)))) :
+private theorem irrelevant_le_span_reesGen (s : Finset (X.presheaf.obj (op U.val)))
+    (hJ : I.ideal U = Ideal.span (s : Set (X.presheaf.obj (op U.val)))) :
     (HomogeneousIdeal.irrelevant
-        ((AlgebraicGeometry.reesSituation I).sectionRingGrading U.1)).toIdeal ≤
+        ((AlgebraicGeometry.reesSituation I).sectionRingGrading U.val)).toIdeal ≤
       Ideal.span (Set.range (reesGen I U s hJ)) := by
   classical
   let situ := AlgebraicGeometry.reesSituation I
   let data := AlgebraicGeometry.reesAlgebraData I
-  let R := X.presheaf.obj (op U.1)
+  let R := X.presheaf.obj (op U.val)
   let J : Ideal R := I.ideal U
-  let P := situ.sectionRingGrading U.1
+  let P := situ.sectionRingGrading U.val
   let lift := reesLift I U
   let g := reesGen I U s hJ
   have hG : ∀ b (hb : b ∈ (s : Set R)),
       lift 1 b (by rw [pow_one, hJ]; exact Ideal.subset_span hb) = g ⟨b, hb⟩ :=
     fun _ _ => rfl
-  have hpositive : ∀ n (hn : 0 < n) (z : situ.sectionRing U.1),
+  have hpositive : ∀ n (hn : 0 < n) (z : situ.sectionRing U.val),
       z ∈ P n → z ∈ Ideal.span (Set.range g) := by
     intro n hn z hz
     rcases hz with ⟨v, rfl⟩
     let hcoeff := data.pieceEquiv (n : ℤ) (by omega) U v
-    have h := pow_span_lift J s hJ (situ.sectionRingBaseMap U.1) lift
+    have h := pow_span_lift J s hJ (situ.sectionRingBaseMap U.val) lift
       (reesLift_zero I U) (reesLift_add I U) (reesLift_smul I U) (reesLift_mul I U)
       g hG hn hcoeff.property
-    have hEq : lift n hcoeff hcoeff.property = DirectSum.of (situ.sectionPieces U.1) n v := by
+    have hEq : lift n hcoeff hcoeff.property = DirectSum.of (situ.sectionPieces U.val) n v := by
       have hv : (data.pieceEquiv (n : ℤ) (by omega) U).symm
-          ⟨(hcoeff : X.presheaf.obj (op U.1)), by simp⟩ = v := by
+          ⟨(hcoeff : X.presheaf.obj (op U.val)), by simp⟩ = v := by
         rw [Subtype.coe_eta]
         exact (data.pieceEquiv (n : ℤ) (by omega) U).symm_apply_apply v
-      exact congrArg (DirectSum.of (situ.sectionPieces U.1) n) hv
+      exact congrArg (DirectSum.of (situ.sectionPieces U.val) n) hv
     exact hEq ▸ h
   rw [HomogeneousIdeal.irrelevant_eq_span]
   refine Ideal.span_le.mpr fun z hz ↦ ?_
@@ -573,16 +573,16 @@ private theorem isZero_rightDerived_blowUp_of_two_generators {X : Scheme.{u}} [I
   classical
   let situ : Stacks.RelativeProj.Situation := AlgebraicGeometry.reesSituation I
   let U : X.affineOpens := ⟨⊤, isAffineOpen_top X⟩
-  let P := situ.sectionRingGrading U.1
-  let g : ↥s → situ.sectionRing U.1 := reesGen I U s hJ
-  let f : Fin 2 → situ.sectionRing U.1 := fun i => g (e i)
-  let sProj : Finset (situ.sectionRing U.1) := Finset.univ.image f
-  have hfRange : Set.range f = (sProj : Set (situ.sectionRing U.1)) := by
+  let P := situ.sectionRingGrading U.val
+  let g : ↥s → situ.sectionRing U.val := reesGen I U s hJ
+  let f : Fin 2 → situ.sectionRing U.val := fun i => g (e i)
+  let sProj : Finset (situ.sectionRing U.val) := Finset.univ.image f
+  have hfRange : Set.range f = (sProj : Set (situ.sectionRing U.val)) := by
     ext z
     simp [sProj]
   have hrangeGen : Set.range f = Set.range g := e.surjective.range_comp g
   have hspanProj : (HomogeneousIdeal.irrelevant P).toIdeal ≤
-      Ideal.span (sProj : Set (situ.sectionRing U.1)) := by
+      Ideal.span (sProj : Set (situ.sectionRing U.val)) := by
     rw [← hfRange, hrangeGen]
     exact irrelevant_le_span_reesGen I U s hJ
   have hcoverP : (⨆ i : Fin 2, Proj.basicOpen P (f i)) = ⊤ := by
@@ -596,7 +596,7 @@ private theorem isZero_rightDerived_blowUp_of_two_generators {X : Scheme.{u}} [I
     rcases Opens.mem_iSup.mp hz with ⟨hzS, hxz⟩
     rcases Finset.mem_image.mp hzS with ⟨i, -, rfl⟩
     exact Opens.mem_iSup.mpr ⟨i, hxz⟩
-  have : IsIso U.1.ι := by
+  have : IsIso U.val.ι := by
     change IsIso ((⊤ : X.Opens).ι)
     rw [← Scheme.topIso_hom]
     infer_instance
@@ -635,7 +635,7 @@ private theorem exists_two_generators_of_regular_dim_two (A : Type u) [CommRing 
   classical
   let X : Scheme := Spec (CommRingCat.of A)
   let U : X.affineOpens := ⟨⊤, isAffineOpen_top X⟩
-  let R := X.presheaf.obj (op U.1)
+  let R := X.presheaf.obj (op U.val)
   let I : X.IdealSheafData :=
     Scheme.IdealSheafData.ofIdealTop
       (Ideal.map (Scheme.ΓSpecIso (CommRingCat.of A)).inv.hom (IsLocalRing.maximalIdeal A))

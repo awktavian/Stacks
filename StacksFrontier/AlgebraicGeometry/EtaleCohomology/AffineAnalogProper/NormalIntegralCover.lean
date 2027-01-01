@@ -80,6 +80,10 @@ Part (2) of 09ZD is
 * [Stacks Project, Tag 03Q6](https://stacks.math.columbia.edu/tag/03Q6)
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -217,8 +221,10 @@ theorem subsingleton_etaleH_constantSheaf_of_isClosedImmersion_of_isNormal
       Stacks.EtaleCohomology.EtaleDescentForFiniteEtaleRepresentability B)
     {W Z : Scheme.{u}} [IsAffine W] [IsIntegral W] [IsNormal W] [IsSepClosed W.functionField]
     (i : Z ⟶ W) [IsClosedImmersion i] (M : AddCommGrpCat.{max (u + 1) v}) [Finite M]
-    [HasExt.{w} (Sheaf Z.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})] (q : ℕ)
+    [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Z;
+      HasExt.{w} (Sheaf Z.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})] (q : ℕ)
     (hq : 0 < q) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Z
     Subsingleton (Sheaf.H.{w}
       ((constantSheaf Z.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}).obj M) q) := by
   have : IsGrothendieckAbelian.{u} (Sheaf Z.smallEtaleTopology AddCommGrpCat.{u}) :=

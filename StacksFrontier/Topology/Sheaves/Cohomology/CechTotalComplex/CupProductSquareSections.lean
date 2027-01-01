@@ -46,8 +46,6 @@ ringed space `S`, do not carry it.
 
 @[expose] public noncomputable section
 
-attribute [local instance_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf
 
 open CategoryTheory CategoryTheory.Limits ComplexShape Opposite TopologicalSpace
 open AlgebraicGeometry
@@ -305,7 +303,7 @@ private theorem sectionsUnit_paste {C : Type*} [Category* C] {x0 x1 x2 x3 x4 x5 
 functor of sections and the comparison of the two models, is `sectionsUnitQ`. -/
 theorem sectionsToBaseSections_app_eq
     (T : CochainComplex.Plus (SheafOfModules.{u} (ringSheaf.{u, u, u} S.sheaf))) :
-    (sectionsToBaseSections S).app T = sectionsUnitQ S ⊤ T.1 := by
+    (sectionsToBaseSections S).app T = sectionsUnitQ S ⊤ T.obj := by
   have h := Stacks.Cohomology.DerivedSectionsModels.boundedDerivedSectionsIso_hom_app S ⊤
     ((HomotopyCategory.Plus.quotient _).obj T)
   have hn := (Stacks.Cohomology.DerivedSectionsModels.boundedDerivedSectionsIso S ⊤).hom.naturality
@@ -313,7 +311,8 @@ theorem sectionsToBaseSections_app_eq
       (SheafOfModules.{u} (structureSheafRing S))).hom.app T)
   have hι : DerivedCategory.Plus.ι.map ((StacksDraft.DerivedSectionsComparison.quotientQhIsoQ
       (SheafOfModules.{u} (structureSheafRing S))).hom.app T) =
-      (DerivedCategory.quotientCompQhIso (SheafOfModules.{u} (structureSheafRing S))).hom.app T.1 :=
+      (DerivedCategory.quotientCompQhIso
+          (SheafOfModules.{u} (structureSheafRing S))).hom.app T.obj :=
     StacksDraft.DerivedSectionsComparison.liftNatIso_hom_app _ _ _ _ T
   rw [sectionsToBaseSections_app]
   dsimp only [Stacks.Cech.Linear.sectionsToDerived, Stacks.Cech.Linear.sectionsToDerivedNat,
@@ -351,28 +350,29 @@ theorem augmentation_comp_cechRightLeg {I : Type u} (Ui : I → Opens S.carrier)
     (K M : CochainComplex.Plus (SheafOfModules.{u} (ringSheaf.{u, u, u} S.sheaf))) :
     (Functor.uncurry.obj (tensorBase S)).map
           (DerivedCategory.Q.map
-              (Stacks.Cech.SheafTensorPairing.augmentationA S.sheaf ⊤ Ui hU K.1) ×ₘ
+              (Stacks.Cech.SheafTensorPairing.augmentationA S.sheaf ⊤ Ui hU K.obj) ×ₘ
             DerivedCategory.Q.map
-              (Stacks.Cech.SheafTensorPairing.augmentationA S.sheaf ⊤ Ui hU M.1)) ≫
+              (Stacks.Cech.SheafTensorPairing.augmentationA S.sheaf ⊤ Ui hU M.obj)) ≫
         cechRightLeg S Ui hU K M =
       canonicalDerivedToTensorComp (CoeffRing.{u} S.sheaf ⊤) _ _ _
-          (naiveCupProductA S.sheaf ⊤ K.1 M.1) ≫
+          (naiveCupProductA S.sheaf ⊤ K.obj M.obj) ≫
         sectionsAtTerminalToBaseSections S (tensorPlus S K M) := by
   have hB : ∀ T : CochainComplex.Plus (SheafOfModules.{u} (ringSheaf.{u, u, u} S.sheaf)),
       sectionsAtTerminalToBaseSections S T =
-        DerivedCategory.Q.map (sectionsAtTerminalIso S.sheaf ⊤ T.1).hom ≫
-          sectionsUnitQ S ⊤ T.1 :=
-    fun T => congrArg (fun z => DerivedCategory.Q.map (sectionsAtTerminalIso S.sheaf ⊤ T.1).hom ≫ z)
-      (sectionsToBaseSections_app_eq S T)
+        DerivedCategory.Q.map (sectionsAtTerminalIso S.sheaf ⊤ T.obj).hom ≫
+          sectionsUnitQ S ⊤ T.obj :=
+    fun T =>
+      congrArg (fun z => DerivedCategory.Q.map (sectionsAtTerminalIso S.sheaf ⊤ T.obj).hom ≫ z)
+        (sectionsToBaseSections_app_eq S T)
   have hK := (augmentationA_comp_cechToBaseSectionsA S Ui hU K).trans (hB K)
   have hM := (augmentationA_comp_cechToBaseSectionsA S Ui hU M).trans (hB M)
   have hnv := (DerivedCategory.Q.map_comp _ _).symm.trans
     ((congrArg DerivedCategory.Q.map
-      (Stacks.Cech.SheafTensorPairing.naiveCupProductA_comp_iso S.sheaf ⊤ K.1 M.1)).trans
+      (Stacks.Cech.SheafTensorPairing.naiveCupProductA_comp_iso S.sheaf ⊤ K.obj M.obj)).trans
       (DerivedCategory.Q.map_comp _ _))
   have hnat := canonicalDerivedToTensorNatTrans_naturality (CoeffRing.{u} S.sheaf ⊤)
-    (sectionsAtTerminalIso S.sheaf ⊤ K.1).hom (sectionsAtTerminalIso S.sheaf ⊤ M.1).hom
-  have hG := globalCupProduct_naiveCupProduct S K.1 M.1
+    (sectionsAtTerminalIso S.sheaf ⊤ K.obj).hom (sectionsAtTerminalIso S.sheaf ⊤ M.obj).hom
+  have hG := globalCupProduct_naiveCupProduct S K.obj M.obj
   rw [hB (tensorPlus S K M)]
   exact (right_paste (Functor.uncurry.obj (tensorBase S)) _ _ _ _ _ _ _ _ hK hM _ _ _ _ _ hG
     _ _ hnat _ _ hnv).trans (Category.assoc _ _ _).symm

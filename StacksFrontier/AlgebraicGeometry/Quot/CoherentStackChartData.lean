@@ -15,6 +15,8 @@ obstruction classes along surjections of thickenings.
 This module is a helper and carries no `@[stacks]` attribute.
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Deformation.Artin
@@ -22,7 +24,6 @@ open Stacks.Sheaves.ToposPushforward (pushforwardCommRingFunctor)
 
 attribute [local instance 2000] CategoryTheory.instHasWeakSheafifyOfHasSheafify
 attribute [local instance 6000] IsIso.epi_of_iso IsIso.mono_of_iso
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 5000] Abelian.has_kernels Abelian.has_cokernels
 
 universe u
@@ -37,7 +38,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (D : Coheren
   {x : CoherentObject D}
   (hx : (coherentCFG D).val.p.obj x = Deformation.Artin.algebraOver A B S hS toS hA)
   [IsAffine ((BigFppfOver.toScheme B S hS).obj x.T.left)]
-  (hRS : SatisfiesRSStar B S hS (coherentCFG D).val.p (coherentCFG D).2)
+  (hRS : SatisfiesRSStar B S hS (coherentCFG D).val.p (coherentCFG D).property)
 
 /-- The obstruction class of a square-zero thickening, with the standard `Ext` groups. -/
 def chartObstructionStd {A' : Type u} [CommRing A']
@@ -50,7 +51,7 @@ def chartObstructionStd {A' : Type u} [CommRing A']
   haveI := HasExt.standard (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
     (smallEtaleRingedTopos B S hS
       (D.relativeSquareSituation.space (D.thickeningTestScheme hY T))).O))
-  haveI := HasExt.standard (Modules.{u, u} B S hS (D.space x.T).1 (D.space x.T).2)
+  haveI := HasExt.standard (Modules.{u, u} B S hS (D.space x.T).obj (D.space x.T).property)
   chartObstruction hY hx T hflat
 
 /-- **The deformation data of an object of `Coh_{X/B}` over a chart**, from a tangent
@@ -58,12 +59,12 @@ identification natural along surjections and the functoriality of the obstructio
 surjections of square-zero thickenings. -/
 theorem nonempty_chartObstructionData
     (τ : ∀ M : SiteModule A B,
-      ((tangentFunctor A B S hS toS hA (coherentCFG D).val.p x hx (coherentCFG D).2
+      ((tangentFunctor A B S hS toS hA (coherentCFG D).val.p x hx (coherentCFG D).property
         hRS).functor.obj M : Type _) ≃ D.extGroup x (D.chartRingEquiv x hx) M.obj 1)
     (hτ : ∀ {M N : SiteModule A B} (f : M ⟶ N), Function.Surjective f.hom →
-      ∀ (t : (tangentFunctor A B S hS toS hA (coherentCFG D).val.p x hx (coherentCFG D).2
+      ∀ (t : (tangentFunctor A B S hS toS hA (coherentCFG D).val.p x hx (coherentCFG D).property
         hRS).functor.obj M),
-      τ N ((tangentFunctor A B S hS toS hA (coherentCFG D).val.p x hx (coherentCFG D).2
+      τ N ((tangentFunctor A B S hS toS hA (coherentCFG D).val.p x hx (coherentCFG D).property
         hRS).functor.map f t) = D.extGroupMap x (D.chartRingEquiv x hx) f.hom 1 (τ M t))
     (hob : ∀ (A₁ A₂ : Type u) [CommRing A₁] [CommRing A₂]
       (T₁ : SquareZeroThickening A B S hS toS hA A₁)
@@ -83,7 +84,7 @@ theorem nonempty_chartObstructionData
        have := HasExt.standard (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
          (smallEtaleRingedTopos B S hS
            (D.relativeSquareSituation.space (D.thickeningTestScheme hY T))).O))
-       have := HasExt.standard (Modules.{u, u} B S hS (D.space x.T).1 (D.space x.T).2)
+       have := HasExt.standard (Modules.{u, u} B S hS (D.space x.T).obj (D.space x.T).property)
        exact nonempty_fiber_iff_chartObstruction_eq_zero hY hx T hflat
      ob_natural := hob }⟩
 

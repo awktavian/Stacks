@@ -161,23 +161,23 @@ theorem isIso_projectionFormulaMap_of_isDQCoh_of_affineBase
     IsIso (projectionFormulaMap f.toLRSHom.toShHom E K) := by
   refine Stacks.Cohomology.isIso_of_isIso_jStar_mapDerivedCategory_map
     (structureSheafRing Y.toRingedSpace)
-    (fun V : Y.affineOpens => (V.1 : Y.Opens))
+    (fun V : Y.affineOpens => (V.val : Y.Opens))
     (AlgebraicGeometry.iSup_affineOpens_eq_top Y) _ fun V => ?_
   refine (NatIso.isIso_map_iff
     (Stacks.Cohomology.DerivedOpenImmersion.derivedPullbackOpenRestrictionIso
-      Y.toRingedSpace (V.1 : Y.Opens)) _).mp ?_
-  have : IsAffine (V.1 : Scheme.{u}) := V.2
+      Y.toRingedSpace (V.val : Y.Opens)) _).mp ?_
+  have : IsAffine (V.val : Scheme.{u}) := V.property
   exact Stacks.Cohomology.ProjectionFormulaPerfect.isIso_derivedPullback_map_projectionFormulaMap
-    (Limits.pullback.fst f V.1.ι).toLRSHom.toShHom
-    (Limits.pullback.snd f V.1.ι).toLRSHom.toShHom
-    f.toLRSHom.toShHom V.1.ι.toLRSHom.toShHom
+    (Limits.pullback.fst f V.val.ι).toLRSHom.toShHom
+    (Limits.pullback.snd f V.val.ι).toLRSHom.toShHom
+    f.toLRSHom.toShHom V.val.ι.toLRSHom.toShHom
     (Stacks.Cohomology.DerivedBaseChange.isPullback_toShHom_of_isOpenImmersion
-      (Limits.pullback.fst f V.1.ι) (Limits.pullback.snd f V.1.ι) f V.1.ι
-      (IsPullback.of_hasPullback f V.1.ι))
+      (Limits.pullback.fst f V.val.ι) (Limits.pullback.snd f V.val.ι) f V.val.ι
+      (IsPullback.of_hasPullback f V.val.ι))
     E K
-    (haff _ _ (Limits.pullback.snd f V.1.ι) inferInstance inferInstance inferInstance _ _
-      (isDQCoh_derivedPullback (Limits.pullback.fst f V.1.ι) E hE)
-      (isDQCoh_derivedPullback V.1.ι K hK))
+    (haff _ _ (Limits.pullback.snd f V.val.ι) inferInstance inferInstance inferInstance _ _
+      (isDQCoh_derivedPullback (Limits.pullback.fst f V.val.ι) E hE)
+      (isDQCoh_derivedPullback V.val.ι K hK))
 
 end Stacks.Cohomology.ProjectionFormulaQCohLocalization
 

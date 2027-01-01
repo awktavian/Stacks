@@ -179,7 +179,7 @@ theorem eq_of_appLE_eq (hd : 0 < d) {φ φ' : Y ⟶ (degreeOpen 𝒜 d).toScheme
   obtain ⟨f, hf⟩ := exists_mem_of_iSup_eq_top hcover p
   refine ⟨W f, hf, ?_⟩
   have haff : IsAffine (AlgebraicGeometry.Proj.basicOpen 𝒜 (f : A)).toScheme :=
-    AlgebraicGeometry.Proj.isAffineOpen_basicOpen 𝒜 (f : A) f.2 hd
+    AlgebraicGeometry.Proj.isAffineOpen_basicOpen 𝒜 (f : A) f.property hd
   rw [← Scheme.Hom.resLE_comp_ι (toProj 𝒜 φ) (hW f).ge,
     ← Scheme.Hom.resLE_comp_ι (toProj 𝒜 φ') (hW' f).ge]
   refine congrArg (· ≫ _) (AlgebraicGeometry.ext_of_isAffine ?_)
@@ -194,18 +194,18 @@ theorem eq_of_appLE_eq_on_away (hd : 0 < d) {φ φ' : Y ⟶ (degreeOpen 𝒜 d).
     (hW' : ∀ f : 𝒜 d, toProj 𝒜 φ' ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 (f : A) = W f)
     (happ : ∀ (f : 𝒜 d) (n : ℕ) (a : A) (ha : a ∈ 𝒜 (n • d)),
       (toProj 𝒜 φ).appLE (AlgebraicGeometry.Proj.basicOpen 𝒜 (f : A)) (W f) (hW f).ge
-          (AlgebraicGeometry.Proj.awayToSection 𝒜 (f : A) (Away.mk 𝒜 f.2 n a ha)) =
+          (AlgebraicGeometry.Proj.awayToSection 𝒜 (f : A) (Away.mk 𝒜 f.property n a ha)) =
         (toProj 𝒜 φ').appLE (AlgebraicGeometry.Proj.basicOpen 𝒜 (f : A)) (W f) (hW' f).ge
-          (AlgebraicGeometry.Proj.awayToSection 𝒜 (f : A) (Away.mk 𝒜 f.2 n a ha))) :
+          (AlgebraicGeometry.Proj.awayToSection 𝒜 (f : A) (Away.mk 𝒜 f.property n a ha))) :
     φ = φ' := by
   refine eq_of_appLE_eq 𝒜 hd hW hW' fun f ↦ ?_
   ext z
-  obtain ⟨n, a, ha, hmk⟩ := Away.mk_surjective 𝒜 f.2
-    ((AlgebraicGeometry.Proj.basicOpenIsoAway 𝒜 (f : A) f.2 hd).inv z)
-  have hz : AlgebraicGeometry.Proj.awayToSection 𝒜 (f : A) (Away.mk 𝒜 f.2 n a ha) = z := by
-    rw [← AlgebraicGeometry.Proj.basicOpenIsoAway_hom 𝒜 (f : A) f.2 hd, hmk]
+  obtain ⟨n, a, ha, hmk⟩ := Away.mk_surjective 𝒜 f.property
+    ((AlgebraicGeometry.Proj.basicOpenIsoAway 𝒜 (f : A) f.property hd).inv z)
+  have hz : AlgebraicGeometry.Proj.awayToSection 𝒜 (f : A) (Away.mk 𝒜 f.property n a ha) = z := by
+    rw [← AlgebraicGeometry.Proj.basicOpenIsoAway_hom 𝒜 (f : A) f.property hd, hmk]
     exact ConcreteCategory.congr_hom
-      (AlgebraicGeometry.Proj.basicOpenIsoAway 𝒜 (f : A) f.2 hd).inv_hom_id z
+      (AlgebraicGeometry.Proj.basicOpenIsoAway 𝒜 (f : A) f.property hd).inv_hom_id z
   exact hz ▸ happ f n a ha
 
 /-- Two morphisms `φ, φ' : Y ⟶ U_d` with the same preimage `W f` of each standard open `D₊(f)`,
@@ -223,11 +223,11 @@ theorem eq_of_smul_appLE_eq (hd : 0 < d) {φ φ' : Y ⟶ (degreeOpen 𝒜 d).toS
     (psi : ∀ (f : 𝒜 d) (n : ℕ) (a : A), a ∈ 𝒜 (n • d) → Γ(M n, W f))
     (hpsi : ∀ (f : 𝒜 d) (n : ℕ) (a : A) (ha : a ∈ 𝒜 (n • d)), psi f n a ha =
       (toProj 𝒜 φ).appLE (AlgebraicGeometry.Proj.basicOpen 𝒜 (f : A)) (W f) (hW f).ge
-          (AlgebraicGeometry.Proj.awayToSection 𝒜 (f : A) (Away.mk 𝒜 f.2 n a ha)) •
+          (AlgebraicGeometry.Proj.awayToSection 𝒜 (f : A) (Away.mk 𝒜 f.property n a ha)) •
         (M n).presheaf.map (homOfLE (le_top : W f ≤ ⊤)).op (sPow f n))
     (hpsi' : ∀ (f : 𝒜 d) (n : ℕ) (a : A) (ha : a ∈ 𝒜 (n • d)), psi f n a ha =
       (toProj 𝒜 φ').appLE (AlgebraicGeometry.Proj.basicOpen 𝒜 (f : A)) (W f) (hW' f).ge
-          (AlgebraicGeometry.Proj.awayToSection 𝒜 (f : A) (Away.mk 𝒜 f.2 n a ha)) •
+          (AlgebraicGeometry.Proj.awayToSection 𝒜 (f : A) (Away.mk 𝒜 f.property n a ha)) •
         (M n).presheaf.map (homOfLE (le_top : W f ≤ ⊤)).op (sPow f n)) :
     φ = φ' :=
   eq_of_appLE_eq_on_away 𝒜 hd hW hW' fun f n a ha ↦
@@ -261,9 +261,9 @@ theorem pair_eq (hd : 0 < d) {L : Y.Modules} [Stacks.Ample.IsInvertibleModule Y 
     (hW' : ∀ f : 𝒜 d, toProj 𝒜 q.1 ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 (f : A) = W f)
     (happ : ∀ (f : 𝒜 d) (n : ℕ) (a : A) (ha : a ∈ 𝒜 (n • d)),
       (toProj 𝒜 p.1).appLE (AlgebraicGeometry.Proj.basicOpen 𝒜 (f : A)) (W f) (hW f).ge
-          (AlgebraicGeometry.Proj.awayToSection 𝒜 (f : A) (Away.mk 𝒜 f.2 n a ha)) =
+          (AlgebraicGeometry.Proj.awayToSection 𝒜 (f : A) (Away.mk 𝒜 f.property n a ha)) =
         (toProj 𝒜 q.1).appLE (AlgebraicGeometry.Proj.basicOpen 𝒜 (f : A)) (W f) (hW' f).ge
-          (AlgebraicGeometry.Proj.awayToSection 𝒜 (f : A) (Away.mk 𝒜 f.2 n a ha)))
+          (AlgebraicGeometry.Proj.awayToSection 𝒜 (f : A) (Away.mk 𝒜 f.property n a ha)))
     {t : 𝒜 d → Γ(L, ⊤)}
     (hcover : ⨆ f : 𝒜 d, Stacks.NonvanishingOpen.nonvanishingOpen Y L (t f) = ⊤)
     {m : ∀ ψ : Y ⟶ (degreeOpen 𝒜 d).toScheme, 𝒜 d → Γ(pullbackTwist 𝒜 ψ (d : ℤ), ⊤)}

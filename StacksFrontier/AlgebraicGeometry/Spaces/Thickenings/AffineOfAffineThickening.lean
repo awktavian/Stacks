@@ -51,25 +51,25 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 `h_{U₀} → P, i : U₀ → U` is a pullback of `j` along `f`, the defining ideal of the image of `j`
 at `T` is the kernel of `i^* : Γ(U) → Γ(U₀)`. -/
 theorem definingIdealAt_range_eq_ker {P : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    (W : AlgebraicSpaces B S hS) (j : P ⟶ W.1) (hP : IsAlgebraicSpace B S hS P)
-    (hj : IsClosedImmersion B S hS j) (T : SmallEtale B S hS W.1) {U₀ : BigFppfOver B S hS}
-    (i : U₀ ⟶ T.1.left) (k : yoneda.obj U₀ ⟶ P) (hk : IsPullback k (yoneda.map i) j T.1.hom) :
+    (W : AlgebraicSpaces B S hS) (j : P ⟶ W.obj) (hP : IsAlgebraicSpace B S hS P)
+    (hj : IsClosedImmersion B S hS j) (T : SmallEtale B S hS W.obj) {U₀ : BigFppfOver B S hS}
+    (i : U₀ ⟶ T.obj.left) (k : yoneda.obj U₀ ⟶ P) (hk : IsPullback k (yoneda.map i) j T.obj.hom) :
     definingIdealAt B S hS W ⟨Subfunctor.range j,
         isClosedSubspace_range_of_isClosedImmersion B S hS j hP hj⟩ (Opposite.op T) =
       RingHom.ker ((BigFppfOver.toScheme B S hS).map i).appTop.hom := by
-  let Z : ClosedSubspaces B S hS W.1 :=
+  let Z : ClosedSubspaces B S hS W.obj :=
     ⟨Subfunctor.range j, isClosedSubspace_range_of_isClosedImmersion B S hS j hP hj⟩
   rw [definingIdealAt_eq_ker B S hS W Z T]
   have hmono : Mono j := mono_of_isClosedImmersion B S hS j hj
   have : IsIso (Subfunctor.toRange j) := inferInstance
-  have hk' : IsPullback (k ≫ Subfunctor.toRange j) (yoneda.map i) Z.1.ι T.1.hom :=
+  have hk' : IsPullback (k ≫ Subfunctor.toRange j) (yoneda.map i) Z.val.ι T.obj.hom :=
     IsPullback.of_iso hk (Iso.refl _) (asIso (Subfunctor.toRange j)) (Iso.refl _) (Iso.refl _)
       (by simp) (by simp) (by simp [Z]) (by simp)
-  let e := hk'.isoIsPullback _ _ (Z.2.2.rep.isPullback T.1.hom)
+  let e := hk'.isoIsPullback _ _ (Z.property.2.rep.isPullback T.obj.hom)
   let e' := yoneda.preimageIso e
-  have he : e'.hom ≫ Z.2.2.rep.snd T.1.hom = i := yoneda.map_injective (by
+  have he : e'.hom ≫ Z.property.2.rep.snd T.obj.hom = i := yoneda.map_injective (by
     rw [yoneda.map_comp, Functor.preimageIso_hom, Functor.map_preimage]
-    exact hk'.isoIsPullback_hom_snd _ _ (Z.2.2.rep.isPullback T.1.hom))
+    exact hk'.isoIsPullback_hom_snd _ _ (Z.property.2.rep.isPullback T.obj.hom))
   have hiso : IsIso ((BigFppfOver.toScheme B S hS).map e'.hom).appTop := by
     have : IsIso ((BigFppfOver.toScheme B S hS).map e'.hom) :=
       ((BigFppfOver.toScheme B S hS).mapIso e').isIso_hom
@@ -80,8 +80,8 @@ theorem definingIdealAt_range_eq_ker {P : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
   ext a
   simp only [RingHom.mem_ker]
   rw [← he, Functor.map_comp, Scheme.Hom.comp_appTop]
-  show _ ↔ ((BigFppfOver.toScheme B S hS).map e'.hom).appTop.hom
-    (((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd T.1.hom)).appTop.hom a) = 0
+  change _ ↔ ((BigFppfOver.toScheme B S hS).map e'.hom).appTop.hom
+    (((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd T.obj.hom)).appTop.hom a) = 0
   rw [← map_zero ((BigFppfOver.toScheme B S hS).map e'.hom).appTop.hom, hinj.eq_iff]
   rfl
 

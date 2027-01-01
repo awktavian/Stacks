@@ -113,7 +113,7 @@ public theorem formallyEtale_of_isPullback (B : BigFppfSite.{u}) (S : Scheme.{u}
     {fst : W ⟶ X} {snd : W ⟶ Y} (sq : IsPullback fst snd f g)
     (hf : FormallyEtale f.hom) : FormallyEtale snd.hom := by
   let D : FppfFunctorPullbackSituation.{u, u} :=
-    { B := B, S := S, hS := hS, F := X.1, G := Z.1, H := Y.1, a := f.hom, b := g.hom }
+    { B := B, S := S, hS := hS, F := X.obj, G := Z.obj, H := Y.obj, a := f.hom, b := g.hom }
   have hsq : IsPullback snd.hom fst.hom g.hom f.hom :=
     (AlgebraicGeometry.AlgebraicSpaces.isPullback_hom B S hS sq).flip
   rw [← D.isPullback.isoIsPullback_inv_fst _ _ hsq]

@@ -54,13 +54,13 @@ below `ψ`, is the map below `ψ ∘ φ` followed by restriction along the ident
 base changes. -/
 @[stacks 075D "part (1), for the maps of structure sheaves below an arrow"]
 theorem smallEtaleStructureComparison_app_comp
-    (W : (SmallEtale E (p.obj z).left.1 (contains_base B E h S hS p z))ᵒᵖ)
-    (r : (SmallEtale.structureSheaf E (p.obj z).left.1
+    (W : (SmallEtale E (p.obj z).left.obj (contains_base B E h S hS p z))ᵒᵖ)
+    (r : (SmallEtale.structureSheaf E (p.obj z).left.obj
       (contains_base B E h S hS p z)).obj.obj W) :
     (smallEtaleStructureComparison B E h S hS p hp φ τ hτ).app
         ((smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p ψ)).op.obj W)
         ((smallEtaleStructureComparison B E h S hS p hp ψ τ hτ).app W r) =
-      (SmallEtale.structureSheaf E (p.obj x).left.1
+      (SmallEtale.structureSheaf E (p.obj x).left.obj
           (contains_base B E h S hS p x)).obj.map
         ((smallEtaleBaseChangeCompIso B E h S hS p φ ψ).hom.app W.unop).op
         ((smallEtaleStructureComparison B E h S hS p hp (φ ≫ ψ) τ hτ).app W r) := by
@@ -88,7 +88,7 @@ identification of the two base changes. -/
 @[stacks 075D "part (1), for the direct-image comparison of a presheaf of modules"]
 theorem restrictModulePushforwardComparison_app_comp
     (F : PresheafOfModules.{m} (ringStructureSheafCore B S hS p hp τ hτ).obj)
-    (W : (SmallEtale E (p.obj z).left.1 (contains_base B E h S hS p z))ᵒᵖ)
+    (W : (SmallEtale E (p.obj z).left.obj (contains_base B E h S hS p z))ᵒᵖ)
     (n : (restrictModuleToSmallEtale B E h S hS p hp z τ hτ F).obj W) :
     (restrictModulePushforwardComparison B E h S hS p hp φ τ hτ F).app
         ((smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p ψ)).op.obj W)

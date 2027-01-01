@@ -62,12 +62,12 @@ object of criterion (3) of Stacks 0GE5.** It is affine and lies over an affine o
 assumption, and its structure morphism is locally of finite type, being the composite of a
 morphism of finite presentation with an open immersion. -/
 theorem isAffineFiniteTypeOverAffineOpen_of_finitePresentation {X : Over S} (hX : IsAffine X.left)
-    (U : S.affineOpens) (g : X.left ⟶ U.1.toScheme) (hg : g ≫ U.1.ι = X.hom)
+    (U : S.affineOpens) (g : X.left ⟶ U.val.toScheme) (hg : g ≫ U.val.ι = X.hom)
     (hfp : FinitePresentation g) : IsAffineFiniteTypeOverAffineOpen X := by
   refine ⟨⟨hX, U, g, hg⟩, ?_⟩
   have hlfp : LocallyOfFinitePresentation g := hfp.1
   have hgt : LocallyOfFiniteType g := inferInstance
-  have : LocallyOfFiniteType (g ≫ U.1.ι) := inferInstance
+  have : LocallyOfFiniteType (g ≫ U.val.ι) := inferInstance
   rw [← hg]
   exact this
 

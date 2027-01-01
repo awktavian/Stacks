@@ -102,12 +102,12 @@ theorem Space.holdsOnEveryEtaleChart_toYonedaId_iteratedSliceFiber
     (P : MorphismProperty Scheme.{u}) (V : BigFppfOver B S hS)
     {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (q : F ⟶ yoneda.obj V)
     (hq : Space.HoldsOnEveryEtaleChart B S hS P q) :
-    Space.HoldsOnEveryEtaleChart B V.left.1 V.left.2 P
-      (Space.toYonedaId B V.left.1 V.left.2
+    Space.HoldsOnEveryEtaleChart B V.left.obj V.left.property P
+      (Space.toYonedaId B V.left.obj V.left.property
         ((Over.iteratedSliceBackward V).op ⋙ OverShriek.fiber (𝟙 (yoneda.obj V)) q)) := by
   rw [OverShriek.iteratedSliceBackward_comp_fiber_eq_fibreOfSection]
   obtain ⟨e, he⟩ := Space.relocalizeToYoneda_fibreOfSection_eq B S hS V q
-  exact (Space.holdsOnEveryEtaleChart_relocalizeToYoneda_iff B V.left.1 S V.left.2 hS
+  exact (Space.holdsOnEveryEtaleChart_relocalizeToYoneda_iff B V.left.obj S V.left.property hS
     V.hom P _).1 (he ▸ (Space.holdsOnEveryEtaleChart_iso_comp_iff B S hS P e.hom q).2 hq)
 
 end AlgebraicGeometry

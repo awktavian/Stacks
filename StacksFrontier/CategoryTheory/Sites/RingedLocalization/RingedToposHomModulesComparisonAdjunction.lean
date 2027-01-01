@@ -38,14 +38,14 @@ open Stacks.Sheaves.RingedToposModules Stacks.Sheaves.ToposPullback Stacks.Sheav
 universe w w' v u v' u'
 
 /-- `eqToHom` of sheaves of modules is the identity on local sections. -/
-private theorem eqToHom_val_app_heq {Y : RingedTopos.{v', u', w'}}
+private theorem eqToHom_val_app_heq {Y : RingedSite.{u', v', w'}}
     {M N : _root_.SheafOfModules.{w'} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)}
     (p : M = N) {V : Y.Cᵒᵖ} (y : M.val.obj V) : HEq ((eqToHom p).val.app V y) y := by
   subst p; rfl
 
 namespace AlgebraicGeometry.RingedToposHom
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget RingCat.{w})]
   [Y.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -101,7 +101,7 @@ end AlgebraicGeometry.RingedToposHom
 
 namespace Stacks.Sheaves.RingedToposModules
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]

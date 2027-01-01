@@ -129,7 +129,7 @@ theorem conormalAlgebraPieceSquareMap_comp (i : Z ⟶ X) (p₁ : Z₁ ⟶ Z)
 
 /-- `AlgebraicGeometry.Space.conormalAlgebraPieceSquareMapOfIso`, unfolded. -/
 theorem conormalAlgebraPieceSquareMapOfIso_eq_comp (p : ZU ⟶ Z) (iU : ZU ⟶ U) (i : Z ⟶ X)
-    (φ : U ⟶ X) (hsq : iU ≫ φ = p ≫ i) (n : ℤ) {M : Modules.{u, u} B S hS Z.1 Z.2}
+    (φ : U ⟶ X) (hsq : iU ≫ φ = p ≫ i) (n : ℤ) {M : Modules.{u, u} B S hS Z.obj Z.property}
     (κ : M ≅ (conormalAlgebra B S hS i).piece n) :
     conormalAlgebraPieceSquareMapOfIso B S hS p iU i φ hsq n κ =
       (modulePullback B S hS p).map κ.hom ≫ conormalAlgebraPieceSquareMap B S hS p iU i φ hsq n :=
@@ -143,7 +143,7 @@ theorem conormalAlgebraPieceSquareMapOfIso_comp_of_eq (i : Z ⟶ X) (p₁ : Z₁
     (iU₁ : Z₁ ⟶ U₁) (φ₁ : U₁ ⟶ X) (p₂ : Z₂ ⟶ Z₁) (iU₂ : Z₂ ⟶ U₂) (φ₂ : U₂ ⟶ U₁)
     (h₁ : iU₁ ≫ φ₁ = p₁ ≫ i) (h₂ : iU₂ ≫ φ₂ = p₂ ≫ iU₁) (p₁₂ : Z₂ ⟶ Z) (hp : p₂ ≫ p₁ = p₁₂)
     (φ₁₂ : U₂ ⟶ X) (hφ : φ₂ ≫ φ₁ = φ₁₂) (h₁₂ : iU₂ ≫ φ₁₂ = p₁₂ ≫ i) (n : ℤ)
-    {M : Modules.{u, u} B S hS Z.1 Z.2} (κ : M ≅ (conormalAlgebra B S hS i).piece n) :
+    {M : Modules.{u, u} B S hS Z.obj Z.property} (κ : M ≅ (conormalAlgebra B S hS i).piece n) :
     (modulePullbackCompIso B S hS p₂ p₁).hom.app M ≫
         eqToHom (congrArg (fun k : Z₂ ⟶ Z => (modulePullback B S hS k).obj M) hp) ≫
         conormalAlgebraPieceSquareMapOfIso B S hS p₁₂ iU₂ i φ₁₂ h₁₂ n κ =

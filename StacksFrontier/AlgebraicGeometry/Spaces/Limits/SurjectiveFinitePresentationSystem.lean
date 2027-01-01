@@ -139,6 +139,9 @@ the hypothesis `hfiltered`, and the tag's clause says so.
 * [Stacks Project, Tag 01BB](https://stacks.math.columbia.edu/tag/01BB)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
@@ -277,7 +280,7 @@ theorem kernelDiagramInclusion_app {A : J ⥤ C} (a : A ⟶ (Functor.const J).ob
 theorem kernelDiagramInclusion_comp {A : J ⥤ C} (a : A ⟶ (Functor.const J).obj (kernel p)) :
     kernelDiagramInclusion p a ≫ (Functor.const J).map p = 0 := by
   refine NatTrans.ext (funext fun j => ?_)
-  show (a.app j ≫ kernel.ι p) ≫ p = 0
+  change (a.app j ≫ kernel.ι p) ≫ p = 0
   rw [Category.assoc, kernel.condition, comp_zero]
 
 /-- The cocone on the quotient system with vertex `M`, whose leg at `j` is induced by `p`. -/

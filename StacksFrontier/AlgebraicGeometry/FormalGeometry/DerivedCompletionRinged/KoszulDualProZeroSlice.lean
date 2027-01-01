@@ -88,11 +88,11 @@ degree `0` carrying the quotient `ℱ/(f_1^{n+1}, …, f_r^{n+1})ℱ`. -/
 theorem exists_koszulDualSystemOn_over_homologyMap_eq_zero (n : ℕ) (p : ℤ) (hp : p < r) :
     ∃ (m : ℕ) (hnm : n ≤ m), HomologicalComplex.homologyMap
       ((_root_.AlgebraicGeometry.RingedSite.koszulDualSystemOn
-          ((_root_.Stacks.SheafOfModules.opensRingedSite Y.sheaf).over U.1)
+          ((_root_.Stacks.SheafOfModules.opensRingedSite Y.sheaf).over U.val)
           (fun i => _root_.AlgebraicGeometry.RingedSite.globalSectionOver
-            (_root_.Stacks.SheafOfModules.opensRingedSite Y.sheaf) U.1 (f i))
+            (_root_.Stacks.SheafOfModules.opensRingedSite Y.sheaf) U.val (f i))
           ((SheafOfModules.overFunctor.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf
-              (_root_.Stacks.SheafOfModules.opensRingedSite Y.sheaf).O)) U.1).obj
+              (_root_.Stacks.SheafOfModules.opensRingedSite Y.sheaf).O)) U.val).obj
             (show SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf
               (_root_.Stacks.SheafOfModules.opensRingedSite Y.sheaf).O)) from ℱ))).map
         (homOfLE hnm).op) p = 0 := by
@@ -100,24 +100,24 @@ theorem exists_koszulDualSystemOn_over_homologyMap_eq_zero (n : ℕ) (p : ℤ) (
     Stacks.AlgebraicGeometry.CoherentTFAE.isQuasicoherent_isFiniteType_of_isCoherent ℱ
   have := hqc
   have := IsLocallyNoetherian.component_noetherian U
-  have : Module.Finite Γ(Y, U.1) Γ(ℱ, U.1) :=
-    AlgebraicGeometry.moduleFinite_sections_on_affine ℱ U.1 U.2
+  have : Module.Finite Γ(Y, U.val) Γ(ℱ, U.val) :=
+    AlgebraicGeometry.moduleFinite_sections_on_affine ℱ U.val U.property
   refine exists_koszulDualSystemOn_homologyMap_eq_zero_of_model
-    ((_root_.Stacks.SheafOfModules.opensRingedSite Y.sheaf).over U.1) _ _
-    Γ(Y, U.1) (fun i => RingedSite.globalSectionVal (f i) (op U.1))
-    (ModuleCat.of Γ(Y, U.1) Γ(ℱ, U.1)) (fun W => ?_) n p hp
-  refine ⟨fun Z _ => ∃ g : Γ(Y, U.1), Z = Over.mk (homOfLE (Y.basicOpen_le g)), ?_, ?_⟩
+    ((_root_.Stacks.SheafOfModules.opensRingedSite Y.sheaf).over U.val) _ _
+    Γ(Y, U.val) (fun i => RingedSite.globalSectionVal (f i) (op U.val))
+    (ModuleCat.of Γ(Y, U.val) Γ(ℱ, U.val)) (fun W => ?_) n p hp
+  refine ⟨fun Z _ => ∃ g : Γ(Y, U.val), Z = Over.mk (homOfLE (Y.basicOpen_le g)), ?_, ?_⟩
   · intro x hx
     obtain ⟨g, hgle, hxg⟩ :=
-      U.2.exists_basicOpen_le (V := W.unop.left) ⟨x, hx⟩ (leOfHom W.unop.hom hx)
+      U.property.exists_basicOpen_le (V := W.unop.left) ⟨x, hx⟩ (leOfHom W.unop.hom hx)
     refine ⟨Y.basicOpen g, homOfLE hgle, ?_, hxg⟩
     rw [Sieve.overEquiv_iff]
     exact ⟨_, 𝟙 _, Over.homMk (homOfLE hgle), ⟨g, rfl⟩, by simp⟩
   · rintro Z i ⟨g, rfl⟩
-    refine ⟨basicOpenRestrict Y U.1 g, ModuleCat.of Γ(Y, U.1) Γ(Y, Y.basicOpen g),
+    refine ⟨basicOpenRestrict Y U.val g, ModuleCat.of Γ(Y, U.val) Γ(Y, Y.basicOpen g),
       fun j => ?_, flat_sections_basicOpen Y U g, ⟨basicOpenModelIso Y ℱ U g⟩⟩
     rw [RingedSite.globalSectionVal_globalSectionOver]
-    exact basicOpenRestrict_globalSectionVal Y f U.1 g j
+    exact basicOpenRestrict_globalSectionVal Y f U.val g j
 
 end Slice
 

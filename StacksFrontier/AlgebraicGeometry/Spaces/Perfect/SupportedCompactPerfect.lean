@@ -46,6 +46,16 @@ perfect".
 * [Stacks Project, Tag 09SR](https://stacks.math.columbia.edu/tag/09SR)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.isClosedUnderIsomorphisms_cohomologySupportedOn
+attribute [local instance]
+  AlgebraicGeometry.Space.isTriangulated_derivedCategoryB_isQuasicoherentOnSite
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated ZeroObject
@@ -53,9 +63,6 @@ open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated ZeroObj
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 attribute [local instance] HasDerivedCategory.standard smallEtaleRingedSite_hasSheafify
   smallEtaleRingedSite_wEqualsLocallyBijective
@@ -75,18 +82,20 @@ support as in Stacks 08GF); compactness is `CategoryTheory.IsCompactObject` (Sta
 category, for direct sums indexed by the universe `u` of the site. -/
 @[stacks 0AED]
 theorem isCompactObject_iff_isPerfect_of_supported (X : AlgebraicSpaces B S hS)
-    (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1)
-    (T : Set (points B S hS X.1)) (hT : IsClosed T) (hTc : IsCompact Tᶜ)
+    (hXqc : IsQuasiCompactSpace B S hS X.obj)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.obj)
+    (T : Set (points B S hS X.obj)) (hT : IsClosed T) (hTc : IsCompact Tᶜ)
     (E : (quasicoherentDerivedSupportedOn X T).FullSubcategory) :
-    IsCompactObject.{u} E ↔ (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect E.obj.obj := by
-  have := isGrothendieckAbelian_modules_ringUniverse B S hS X.1 X.2
-  have := enoughInjectives_modules_ringUniverse B S hS X.1 X.2
-  have := hasCoproducts_quasicoherentDerivedCategory_ringUniverse B S hS X.1 X.2
+    IsCompactObject.{u} E ↔ (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect E.obj.obj := by
+  have := isGrothendieckAbelian_modules_ringUniverse B S hS X.obj X.property
+  have := enoughInjectives_modules_ringUniverse B S hS X.obj X.property
+  have := hasCoproducts_quasicoherentDerivedCategory_ringUniverse B S hS X.obj X.property
   have := fun J : Type u =>
     isClosedUnderColimitsOfShape_quasicoherentDerivedSupportedOn X T hT J
+  have : HasCoproducts.{u} (quasicoherentDerivedSupportedOn X T).FullSubcategory :=
+    ⟨fun _ => inferInstance⟩
   have hcomp : ∀ F : (quasicoherentDerivedSupportedOn X T).FullSubcategory,
-      (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect F.obj.obj → IsCompactObject.{u} F :=
+      (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect F.obj.obj → IsCompactObject.{u} F :=
     fun F hF => isCompactObject_of_fullyFaithful (ObjectProperty.ι _) F
       (isCompactObject_of_isPerfect X hXqc hXqs F.obj hF)
   refine ⟨fun hE => ?_, hcomp E⟩
@@ -101,17 +110,19 @@ theorem isCompactObject_iff_isPerfect_of_supported (X : AlgebraicSpaces B S hS)
   -- The objects of `D_{QCoh,T}(𝒪_X)` that are perfect in `D(𝒪_X)` form a triangulated
   -- subcategory stable under direct summands.
   let Φ : ObjectProperty (quasicoherentDerivedSupportedOn X T).FullSubcategory :=
-    fun F => (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect F.obj.obj
+    fun F => (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect F.obj.obj
   have : Φ.IsTriangulated :=
     { exists_zero := ⟨0, isZero_zero _, isPerfect_of_iso' B S hS
         ((isZero_zero _).iso ((quasicoherentDerivedSupportedOnι X T).map_isZero (isZero_zero _)))
-        (RingedSite.isPerfect_obj₃_of_distinguished_general (smallEtaleRingedSite B S hS X.1 X.2)
+        (RingedSite.isPerfect_obj₃_of_distinguished_general
+            (smallEtaleRingedSite B S hS X.obj X.property)
           _ (contractible_distinguished P) hP hP)⟩
       isStableUnderShiftBy := fun n => ⟨fun F hF => isPerfect_of_iso' B S hS
         (((quasicoherentDerivedSupportedOnι X T).commShiftIso n).app F).symm
-        (RingedSite.isPerfect_shift_general (smallEtaleRingedSite B S hS X.1 X.2) hF n)⟩
+        (RingedSite.isPerfect_shift_general (smallEtaleRingedSite B S hS X.obj X.property) hF n)⟩
       ext₂' := fun Tri hTri h₁ h₃ => ObjectProperty.le_isoClosure _ _
-        (RingedSite.isPerfect_obj₂_of_distinguished_general (smallEtaleRingedSite B S hS X.1 X.2)
+        (RingedSite.isPerfect_obj₂_of_distinguished_general
+            (smallEtaleRingedSite B S hS X.obj X.property)
           ((ObjectProperty.ι _).mapTriangle.obj
             ((ObjectProperty.ι (quasicoherentDerivedSupportedOn X T)).mapTriangle.obj Tri))
           ((ObjectProperty.ι _).map_distinguished _

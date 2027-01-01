@@ -39,6 +39,16 @@ zero `M ⊗̂_D Ω^•_D ⟶ M' ⊗̂_{D'} Ω^•_{D'}`.
 * [Stacks Project, Proposition 60.21.3, Tag 07LG](https://stacks.math.columbia.edu/tag/07LG)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyBigAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyOpensAddCommGrpCat
+
 @[expose] public section
 
 open CategoryTheory AlgebraicGeometry Opposite
@@ -120,13 +130,13 @@ def sectionsMapArrowIso07Q9 :
   Arrow.isoMk (openSectionsMooreIso07Q9 S hV hW hVW F hF)
     (sourceSectionsMooreIso07Q9 S hV hW hVW f hW₂ (chainPresentation07Q9 S hW hVW f hW₂ ch e)
       (surjective_chainPresentation07Q9 S hW hVW f hW₂ ch e he)
-      (chainPresentationRename07Q9 S hW hVW f hW₂) (chainPresentationRename07Q9_C S hW hVW f hW₂)
+      (chainPresentationRename07Q9 S hW hVW f hW₂)
       (chainPresentation07Q9_comp_rename S hW hVW f hW₂ ch e) F hF
       (chainEnvelopeHom07Q9 S hW hVW f hW₂ ch e) (fun _ _ ↦ rfl))
     (sectionsMap_sourceSectionsMooreIso07Q9 S hV hW hVW f hW₂
       (chainPresentation07Q9 S hW hVW f hW₂ ch e)
       (surjective_chainPresentation07Q9 S hW hVW f hW₂ ch e he)
-      (chainPresentationRename07Q9 S hW hVW f hW₂) (chainPresentationRename07Q9_C S hW hVW f hW₂)
+      (chainPresentationRename07Q9 S hW hVW f hW₂)
       (chainPresentation07Q9_comp_rename S hW hVW f hW₂ ch e) F hF
       (chainEnvelopeHom07Q9 S hW hVW f hW₂ ch e) (fun _ _ ↦ rfl)).symm
 

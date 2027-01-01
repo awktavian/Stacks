@@ -34,11 +34,11 @@ changes along `e₀ ≫ p₀`.
 * [Stacks Project, Tag 0DKQ](https://stacks.math.columbia.edu/tag/0DKQ)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe u v
 
@@ -52,7 +52,6 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 section SourceIso
 
-attribute [local instance 2000] SheafOfModules.instAbelian
 attribute [local instance 3000] Abelian.toPreadditive
 
 local notation "𝐋" f => smallEtaleDerivedModulePullback _ _ _ f

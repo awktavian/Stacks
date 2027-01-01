@@ -28,9 +28,11 @@ Nothing here is registered.
 * [Stacks Project, Tag 0DLL](https://stacks.math.columbia.edu/tag/0DLL)
 -/
 
-@[expose] public noncomputable section
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Deformation.Artin Deformation.ComplexLift
   Stacks.TensorByBaseModule
@@ -94,12 +96,12 @@ def fibreLiftIdentification (y : FibreLift D iΛ x₀ hx₀ hk ((fgSiteModule B 
     (T : DerivedExtensionOfScalars.{d, u + 1}
       (sqZeroExtSheafAnySiteProj
         ((coefficientModule (fieldPointCoefficientMap D iΛ x₀ hx₀ hk)).obj V))) :
-    T.baseChange.obj ((fibreLiftDerivedEquivalence y).inverse.obj y.1.right.x.E) ≅ x₀.E :=
+    T.baseChange.obj ((fibreLiftDerivedEquivalence y).inverse.obj y.val.right.x.E) ≅ x₀.E :=
   (fibreLiftDerivedPullbackIso y T).app _ ≪≫
     (derivedPull B S hS (hasDerivedModulePullbacks B S hS)
       (D.relativeMap (fibreLiftSection y))).mapIso
-        ((fibreLiftDerivedEquivalence y).counitIso.app y.1.right.x.E) ≪≫
-    @asIso _ _ _ _ y.1.hom.a.fibre y.1.hom.a.isIso_fibre
+        ((fibreLiftDerivedEquivalence y).counitIso.app y.val.right.x.E) ≪≫
+    @asIso _ _ _ _ y.val.hom.a.fibre y.val.hom.a.isIso_fibre
 
 /-- **The lift of `E₀` to `𝒪_{X₀}[𝒪_{X₀} ⊗_k V]` attached to a lift `y` of `w₀` over `k[V]`**
 (Stacks 0DIZ): the complex `E_y` of `y` on `X_T`, carried to the site of `X₀` by the derived
@@ -111,7 +113,7 @@ def fibreLiftDerivedLift (y : FibreLift D iΛ x₀ hx₀ hk ((fgSiteModule B hk)
     DerivedLift (derivedExtensionOfScalarsData.{d, u + 1}
       (sqZeroExtSheafAnySiteProj
         ((coefficientModule (fieldPointCoefficientMap D iΛ x₀ hx₀ hk)).obj V))) ⟨x₀.E, hK⟩ where
-  K := ⟨(fibreLiftDerivedEquivalence y).inverse.obj y.1.right.x.E, by
+  K := ⟨(fibreLiftDerivedEquivalence y).inverse.obj y.val.right.x.E, by
     obtain ⟨n, hn⟩ := hK
     have : x₀.E.IsLE n := hn
     exact ⟨n, isLE_of_isLE_baseChange_sqZeroExt _ n _

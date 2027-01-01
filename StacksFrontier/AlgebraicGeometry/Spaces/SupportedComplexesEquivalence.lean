@@ -131,10 +131,10 @@ def fullyFaithfulDerivedSmallEtaleAbelianPushforward :
 /-- Being supported on a subset of the point set is invariant under isomorphism in the derived
 category, the cohomology sheaves being functorial. -/
 theorem cohomologySupportedOn.of_iso {Y : AlgebraicSpaces B S hS}
-    {T : Set (points B S hS Y.1)} {K L : smallEtaleDerivedCategory.{u + 1} B S hS Y} (e : K ≅ L)
+    {T : Set (points B S hS Y.obj)} {K L : smallEtaleDerivedCategory.{u + 1} B S hS Y} (e : K ≅ L)
     (hK : cohomologySupportedOn.{u + 1} B S hS Y T K) :
     cohomologySupportedOn.{u + 1} B S hS Y T L := fun n ↦
-  (supportOfSheaf_subset_of_isLocallySurjective B S hS Y.1 Y.property
+  (supportOfSheaf_subset_of_isLocallySurjective B S hS Y.obj Y.property
     ((DerivedCategory.homologyFunctor (abelianSheaves.{u + 1} B S hS Y) n).mapIso e).hom).trans
     (hK n)
 
@@ -143,7 +143,7 @@ cohomology sheaves of `i_*K` are supported on the point set of `Z`. -/
 theorem cohomologySupportedOn_mapDerivedCategory
     (K : smallEtaleDerivedCategory.{u + 1} B S hS Z) :
     letI := preservesFiniteColimits_smallEtaleAbelianPushforward_of_isClosedImmersion B S hS i hi
-    cohomologySupportedOn.{u + 1} B S hS X (Set.range (pointsMap B S hS Z.1 i.hom))
+    cohomologySupportedOn.{u + 1} B S hS X (Set.range (pointsMap B S hS Z.obj i.hom))
       ((smallEtaleAbelianPushforward.{u + 1} B S hS i hi.rep).mapDerivedCategory.obj K) := by
   let := preservesFiniteColimits_smallEtaleAbelianPushforward_of_isClosedImmersion B S hS i hi
   exact fun n ↦ supportOfSheaf_subset_of_essImage B S hS i hi _ (Functor.essImage.ofIso
@@ -155,7 +155,7 @@ invertible. -/
 theorem isIso_derivedUnit_of_cohomologySupportedOn
     (K : smallEtaleDerivedCategory.{u + 1} B S hS X)
     (hK : cohomologySupportedOn.{u + 1} B S hS X
-      (Set.range (pointsMap B S hS Z.1 i.hom)) K) :
+      (Set.range (pointsMap B S hS Z.obj i.hom)) K) :
     letI := additive_smallEtaleAbelianInverseImage B S hS i hi.rep
     letI := preservesFiniteLimits_smallEtaleAbelianInverseImage B S hS i hi.rep
     letI := preservesFiniteColimits_smallEtaleAbelianInverseImage B S hS i hi.rep
@@ -189,7 +189,7 @@ a complex on `Z_étale`. -/
 theorem essImage_mapDerivedCategory_of_cohomologySupportedOn
     (K : smallEtaleDerivedCategory.{u + 1} B S hS X)
     (hK : cohomologySupportedOn.{u + 1} B S hS X
-      (Set.range (pointsMap B S hS Z.1 i.hom)) K) :
+      (Set.range (pointsMap B S hS Z.obj i.hom)) K) :
     letI := preservesFiniteColimits_smallEtaleAbelianPushforward_of_isClosedImmersion B S hS i hi
     (smallEtaleAbelianPushforward.{u + 1} B S hS i hi.rep).mapDerivedCategory.essImage K := by
   let := additive_smallEtaleAbelianInverseImage B S hS i hi.rep
@@ -219,7 +219,7 @@ def derivedSmallEtalePushforwardSupportedEquivalence :
     exactAdjunctionDerived_counit_isIso
       (smallEtaleAbelianInverseImageAdjunction B S hS i hi.rep)
   exact equivalenceOfUnitIso (derivedSmallEtaleAbelianInverseImageAdjunction B S hS i hi)
-    (cohomologySupportedOn.{u + 1} B S hS X (Set.range (pointsMap B S hS Z.1 i.hom)))
+    (cohomologySupportedOn.{u + 1} B S hS X (Set.range (pointsMap B S hS Z.obj i.hom)))
     (cohomologySupportedOn_mapDerivedCategory B S hS i hi)
     (isIso_derivedUnit_of_cohomologySupportedOn B S hS i hi)
 
@@ -230,7 +230,7 @@ induced by the exact direct image `i_*`. -/
 def derivedSmallEtalePushforwardSupportedEquivalence_functor :
     letI := preservesFiniteColimits_smallEtaleAbelianPushforward_of_isClosedImmersion B S hS i hi
     (derivedSmallEtalePushforwardSupportedEquivalence B S hS i hi).functor ⋙
-        (cohomologySupportedOn.{u + 1} B S hS X (Set.range (pointsMap B S hS Z.1 i.hom))).ι ≅
+        (cohomologySupportedOn.{u + 1} B S hS X (Set.range (pointsMap B S hS Z.obj i.hom))).ι ≅
       (smallEtaleAbelianPushforward.{u + 1} B S hS i hi.rep).mapDerivedCategory := by
   letI := additive_smallEtaleAbelianInverseImage B S hS i hi.rep
   letI := preservesFiniteLimits_smallEtaleAbelianInverseImage B S hS i hi.rep
@@ -248,7 +248,7 @@ def derivedSmallEtalePushforwardSupportedEquivalence_inverse :
     letI := preservesFiniteColimits_smallEtaleAbelianInverseImage B S hS i hi.rep
     (derivedSmallEtalePushforwardSupportedEquivalence B S hS i hi).inverse ≅
       (cohomologySupportedOn.{u + 1} B S hS X
-          (Set.range (pointsMap B S hS Z.1 i.hom))).ι ⋙
+          (Set.range (pointsMap B S hS Z.obj i.hom))).ι ⋙
         (smallEtaleAbelianInverseImage B S hS i hi.rep).mapDerivedCategory := by
   letI := additive_smallEtaleAbelianInverseImage B S hS i hi.rep
   letI := preservesFiniteLimits_smallEtaleAbelianInverseImage B S hS i hi.rep

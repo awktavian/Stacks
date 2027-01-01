@@ -165,7 +165,7 @@ Laurent sections. -/
 @[simp]
 theorem lineCechDiff_apply
     (x : twistChart R 1 d ({0} : Set (Fin 2))) (y : twistChart R 1 d ({1} : Set (Fin 2))) :
-    lineCechDiff R d (x, y) = x.1 - y.1 := by
+    lineCechDiff R d (x, y) = x.val - y.val := by
   simp [lineCechDiff, sub_eq_add_neg]
 
 /-- The image of the Čech differential is the sum of the two one-variable charts. -/
@@ -230,9 +230,9 @@ def lineDiag :
       (twistChart R 1 d ({0} : Set (Fin 2))) × (twistChart R 1 d ({1} : Set (Fin 2))) :=
   LinearMap.prod
     (LinearMap.codRestrict _ (twistChart R 1 d (∅ : Set (Fin 2))).subtype
-      (fun z => twistChart_mono (Set.empty_subset _) z.2))
+      (fun z => twistChart_mono (Set.empty_subset _) z.property))
     (LinearMap.codRestrict _ (twistChart R 1 d (∅ : Set (Fin 2))).subtype
-      (fun z => twistChart_mono (Set.empty_subset _) z.2))
+      (fun z => twistChart_mono (Set.empty_subset _) z.property))
 
 /-- The first component of `lineDiag R d z` is `z` itself, as a Laurent section. -/
 @[simp]
@@ -266,7 +266,7 @@ theorem range_lineDiag :
       (mem_ker_lineCechDiff_iff (x, y)).1 hz
     have hx : (x : (Fin 2 → ℤ) →₀ R) ∈ twistChart R 1 d (∅ : Set (Fin 2)) := by
       rw [mem_twistChart, ← laurentMonomials_inter_fin_two d]
-      exact Set.subset_inter (mem_twistChart.1 x.2) (hxy ▸ mem_twistChart.1 y.2)
+      exact Set.subset_inter (mem_twistChart.1 x.property) (hxy ▸ mem_twistChart.1 y.property)
     exact ⟨⟨(x : (Fin 2 → ℤ) →₀ R), hx⟩, Prod.ext (Subtype.ext rfl) (Subtype.ext hxy)⟩
 
 /-- The degree-zero Čech cohomology of the two-chart cover of the projective line is the

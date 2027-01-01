@@ -60,7 +60,7 @@ noncomputable def baseChange (B : BigFppfSite.{u})
     IsAlgebraicSpace B S hS F)
     ((ObjectProperty.ι (fun F : (BigFppfOver B T hT)ᵒᵖ ⥤ Type u =>
       IsAlgebraicSpace B T hT F)) ⋙ OverShriek.relocalizeRestrict g)
-    (fun F => isAlgebraicSpace_relocalizeRestrict B S T hS hT g F.1 F.2)
+    (fun F => isAlgebraicSpace_relocalizeRestrict B S T hS hT g F.obj F.property)
 
 /-- Cartesian triples of algebraic spaces over `U ← U' → X'`. An object has
 three components and two arrows from the middle component to the restrictions
@@ -135,12 +135,12 @@ structure GlueingFunctorSpec
     baseChange B X' X hX' hX jX'
   /-- The arrow to the `U`-restriction is induced by iterated base change. -/
   toU_eq (Y : AlgebraicSpaces B X hX) :
-    (functor.obj Y).1.left.hom ≫
+    (functor.obj Y).obj.left.hom ≫
       (baseChange B U' U hU' hU gU).map (overUIso.hom.app Y) =
     overU'Iso.hom.app Y ≫ eqToHom (by rfl)
   /-- The arrow to the `X'`-restriction is induced by the commutative square. -/
   toX'_eq (Y : AlgebraicSpaces B X hX) :
-    (functor.obj Y).1.hom ≫
+    (functor.obj Y).obj.hom ≫
       (baseChange B U' X' hU' hX' gX').map (overX'Iso.hom.app Y) =
     overU'Iso.hom.app Y ≫ eqToHom (by rw [hcomm]; rfl)
 
@@ -251,8 +251,8 @@ private theorem canonicalGlueingDataFunctor_toU_eq
     (jX' : B.obj hX' ⟶ B.obj hX)
     (hcomm : gU ≫ jU = gX' ≫ jX')
     (Y : AlgebraicSpaces B X hX) :
-    (canonicalGlueingDataFunctor B U' U X' X hU' hU hX' hX
-      gU gX' jU jX' hcomm).obj Y |>.1.left.hom ≫
+    ((canonicalGlueingDataFunctor B U' U X' X hU' hU hX' hX
+      gU gX' jU jX' hcomm).obj Y).obj.left.hom ≫
         (baseChange B U' U hU' hU gU).map
           (𝟙 ((baseChange B U X hU hX jU).obj Y)) =
       (baseChangeIterToDirectIso B U' U X hU' hU hX gU jU).hom.app Y ≫
@@ -278,8 +278,8 @@ private theorem canonicalGlueingDataFunctor_toX'_eq
     (jX' : B.obj hX' ⟶ B.obj hX)
     (hcomm : gU ≫ jU = gX' ≫ jX')
     (Y : AlgebraicSpaces B X hX) :
-    (canonicalGlueingDataFunctor B U' U X' X hU' hU hX' hX
-      gU gX' jU jX' hcomm).obj Y |>.1.hom ≫
+    ((canonicalGlueingDataFunctor B U' U X' X hU' hU hX' hX
+      gU gX' jU jX' hcomm).obj Y).obj.hom ≫
         (baseChange B U' X' hU' hX' gX').map
           (𝟙 ((baseChange B X' X hX' hX jX').obj Y)) =
       (baseChangeIterToDirectIso B U' U X hU' hU hX gU jU).hom.app Y ≫

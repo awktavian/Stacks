@@ -45,6 +45,11 @@ All names are in the namespace `AlgebraicGeometry`.
 * [Stacks Project, Tag 04ZK](https://stacks.math.columbia.edu/tag/04ZK)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -106,23 +111,24 @@ chosen total right derived functor of the direct image of all modules along `j`,
 `AlgebraicGeometry.Space.affineEtaleDerivedPushforwardSquareCommutes_of_kInjectives` turns that
 into the commuting square. -/
 theorem affineEtaleDerivedPushforwardSquareCommutes_of_isNoetherian_of_computedOnKInjectives
-    (X : AlgebraicSpaces B S hS) (hN : IsNoetherian B S hS hZ X.1)
-    (hcomp : ∀ (V W : AlgebraicSpaces B S hS), IsNoetherian B S hS hZ V.1 →
-      IsNoetherian B S hS hZ W.1 → ∀ (j : V ⟶ W)
-      (Rj : DerivedCategory (Modules.{u, u} B S hS V.1 V.2) ⥤
-        DerivedCategory (Modules.{u, u} B S hS W.1 W.2))
+    (X : AlgebraicSpaces B S hS) (hN : IsNoetherian B S hS hZ X.obj)
+    (hcomp : ∀ (V W : AlgebraicSpaces B S hS), IsNoetherian B S hS hZ V.obj →
+      IsNoetherian B S hS hZ W.obj → ∀ (j : V ⟶ W)
+      (Rj : DerivedCategory (Modules.{u, u} B S hS V.obj V.property) ⥤
+        DerivedCategory (Modules.{u, u} B S hS W.obj W.property))
       (βj : (modulePushforward B S hS j).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
         DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ Rj),
       Rj.IsRightDerivedFunctor βj
-          (HomotopyCategory.quasiIso (Modules.{u, u} B S hS V.1 V.2) (ComplexShape.up ℤ)) →
+          (HomotopyCategory.quasiIso (Modules.{u, u} B S hS V.obj V.property) (ComplexShape.up ℤ)) →
         DerivedPushforwardComputedOnKInjectives B S hS j Rj βj) :
-    ExistsAffineEtaleDerivedPushforwardSquare B S hS X.1 X.2 := by
-  refine affineEtaleDerivedPushforwardSquareCommutes_of_kInjectives B S hS X.1 X.2 ?_
+    ExistsAffineEtaleDerivedPushforwardSquare B S hS X.obj X.property := by
+  refine affineEtaleDerivedPushforwardSquareCommutes_of_kInjectives B S hS X.obj X.property ?_
   intro W jW hjW hWqc V j hj hV _
-  have hW : IsNoetherian B S hS hZ W.1 :=
-    isNoetherian_of_isOpenImmersion_of_isQuasiCompactSpace B S hS hZ W.2 X.2 jW.hom hjW hWqc hN
-  have hV' : IsNoetherian B S hS hZ V.1 :=
-    isNoetherian_of_isEtale_of_isAffineSpace B S hS hZ V.2 W.2 j.hom hj hV hW.2.2
+  have hW : IsNoetherian B S hS hZ W.obj :=
+    isNoetherian_of_isOpenImmersion_of_isQuasiCompactSpace B S hS hZ W.property X.property jW.hom
+      hjW hWqc hN
+  have hV' : IsNoetherian B S hS hZ V.obj :=
+    isNoetherian_of_isEtale_of_isAffineSpace B S hS hZ V.property W.property j.hom hj hV hW.2.2
   have := hasRightDerivedFunctor_modulePushforward B S hS j
   let F := (modulePushforward B S hS j).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
     DerivedCategory.Qh

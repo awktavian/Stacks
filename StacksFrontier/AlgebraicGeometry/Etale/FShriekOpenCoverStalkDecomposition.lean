@@ -105,6 +105,7 @@ public def cechStalkSuccIso (n : ℕ) :
       ∐ fun q : Σ x : GeometricFiberPoint B f s,
           Fin (n + 1) → fiberPointCoverIndex.{u, v} B f U s x =>
         fiberPointStalk.{u, v} B f s F q.1 := by
+  have := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
   have hcol : HasColimitsOfShape (Discrete (Fin (n + 1) → I))
       (Sheaf (SmallEtale.topology B Y.obj Y.property) AddCommGrpCat.{max (u + 1) v}) :=
     Sheaf.instHasColimitsOfShape

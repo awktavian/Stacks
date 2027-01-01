@@ -74,7 +74,7 @@ theorem exists_iso_pointwiseToQuotientStack_of_fieldValuedPoint {A : AlgebraicSp
     {G : AlgebraicGeometry.GroupoidInAlgebraicSpaces B S hS A}
     {𝒰 : AlgebraicStacks.{u, w} B S hS} (E : 𝒰.val.val ⥤ᵇ quotientStack G)
     (p : FieldValuedPoint B S hS 𝒰.val.val) (x : G.objects.obj.obj (op p.base))
-    (j : E.obj p.obj ≅ ((pointwiseToQuotientStackFiber G p.base).obj x).1)
+    (j : E.obj p.obj ≅ ((pointwiseToQuotientStackFiber G p.base).obj x).val)
     (hj : (quotientStack G).p.IsHomLift (𝟙 p.base) j.hom)
     (a : (schemeStack.{u, w} B S hS p.base).val.val.obj) :
     Nonempty (E.obj ((CatFiberedInGroupoids.homFunctor
@@ -148,7 +148,7 @@ theorem hasSelfProductEquivalenceAt_of_quotientStackMap_realization
     (x : (H.realization B hS hHU hHR hHP).objects.obj.obj (op p.base))
     (hx : Hom.IsOverPoint B hS hHU hHR hHP ((eqToHom e.symm).left.base u) p.base x)
     (j : E.obj p.obj ≅
-      ((pointwiseToQuotientStackFiber (H.realization B hS hHU hHR hHP) p.base).obj x).1)
+      ((pointwiseToQuotientStackFiber (H.realization B hS hHU hHR hHP) p.base).obj x).val)
     (hj : (quotientStack (H.realization B hS hHU hHR hHP)).p.IsHomLift (𝟙 p.base) j.hom) :
     HasSelfProductEquivalenceAt B S hS f
       (pointClass B S hS 𝒰.val.val 𝒰.val.isFiberedInGroupoids p) := by

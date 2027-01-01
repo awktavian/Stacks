@@ -49,15 +49,15 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (ℓ : ℕ)
 variable [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
   ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-    (SmallEtale.topology B S.1 S.property)
-    (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-  HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+    (SmallEtale.topology B S.obj S.property)
+    (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+  HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 variable [∀ n : ℕ, HasWeakSheafify
-  (SmallEtale.topology B X.1 X.property)
+  (SmallEtale.topology B X.obj X.property)
   (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-variable [IsNoetherian X.1] [Fact ℓ.Prime]
+variable [IsNoetherian X.obj] [Fact ℓ.Prime]
 
 local notation "model" F => LAdicSheaf.torsionFreeModel F (LAdicSheaf.torsionBound F)
 
@@ -73,10 +73,10 @@ theorem LAdicSheaf.isConstructibleFlatEtaleModule_etaleLevel_torsionFreeModel
       (fun s => flat_of_isPowExact (LAdicSheaf.isPowExact_finiteLevelStalk (model F) s n
         (LAdicSheaf.powExact_torsionFreeModel_level F le_rfl n)))
   exact isConstructibleFlatModuleSheaf_congr B X _
-    ((SmallEtale.sheafEquiv B X.1 X.property (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))).unitIso.app
+    ((SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))).unitIso.app
       ((model F).level n)) h0
 
-variable {k : Type u} [Field k] [Fintype k] (f : X.1 ⟶ Spec (.of k))
+variable {k : Type u} [Field k] [Fintype k] (f : X.obj ⟶ Spec (.of k))
   [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
   (j : CompactificationOf (Over.mk f)) (kbar : Type u) [Field kbar] [IsAlgClosed kbar]
   [Algebra k kbar] (p q : ℕ) [Fact p.Prime] [CharP k p] [CharP kbar p]
@@ -91,7 +91,7 @@ theorem LAdicSheaf.levelTraceFormula_of_topologicalKrullDim_le_one [Algebra.IsAl
     (hℓp : ℓ ≠ p)
     (hcore : ∀ (n : ℕ) (hΛ : (Nat.card (ZMod (ℓ ^ (n + 1))) : k) ≠ 0),
       CurveTraceCore (ZMod (ℓ ^ (n + 1))) k hΛ kbar p q hcard)
-    (hdim : topologicalKrullDim X.1 ≤ 1) (F : LAdicSheaf.{u, u + 1} B X ℓ)
+    (hdim : topologicalKrullDim X.obj ≤ 1) (F : LAdicSheaf.{u, u + 1} B X ℓ)
     [Fintype (rationalPoints f)] (n : ℕ) :
     traceAtLevel (LAdicSheaf.geometricPerfectTower B X ℓ f j kbar p q hcard (model F)
         (LAdicSheaf.powExact_etaleLevel_torsionFreeModel B X ℓ F le_rfl)
@@ -101,7 +101,7 @@ theorem LAdicSheaf.levelTraceFormula_of_topologicalKrullDim_le_one [Algebra.IsAl
         (perfectDerivedTrace (ZMod (ℓ ^ (n + 1))) ⟨_,
           LAdicSheaf.isPerfect_rationalPointStalkComplex_torsionFreeModel B X ℓ f kbar F n y⟩
           (DerivedCategory.Q.map (rationalPointStalkFrobenius.{u, 0} (ZMod (ℓ ^ (n + 1))) kbar p
-            q hcard y.1 (LAdicSheaf.levelComplex B X ℓ (model F) n)))) := by
+            q hcard y.val (LAdicSheaf.levelComplex B X ℓ (model F) n)))) := by
   have hΛ : (Nat.card (ZMod (ℓ ^ (n + 1))) : k) ≠ 0 := by
     rw [Nat.card_zmod, Nat.cast_pow]
     refine pow_ne_zero _ ?_
@@ -130,15 +130,16 @@ theorem LAdicSheaf.traceFormula_of_topologicalKrullDim_le_one [Algebra.IsAlgebra
     (hℓp : ℓ ≠ p)
     (hcore : ∀ (n : ℕ) (hΛ : (Nat.card (ZMod (ℓ ^ (n + 1))) : k) ≠ 0),
       CurveTraceCore (ZMod (ℓ ^ (n + 1))) k hΛ kbar p q hcard)
-    (hdim : topologicalKrullDim X.1 ≤ 1) (F : LAdicSheaf.{u, u + 1} B X ℓ) :
+    (hdim : topologicalKrullDim X.obj ≤ 1) (F : LAdicSheaf.{u, u + 1} B X ℓ) :
     (∀ i : ℤ, Module.Finite ℚ_[ℓ]
       (LAdicSheaf.rationalGeometricCompactlySupportedCohomology B X ℓ f j kbar F i)) ∧
     (∀ i : ℤ, Nontrivial
         (LAdicSheaf.rationalGeometricCompactlySupportedCohomology B X ℓ f j kbar F i) →
-      0 ≤ i ∧ ∃ d : ℕ, topologicalKrullDim X.1 = d ∧ i ≤ 2 * (d : ℤ)) ∧
-    ∑ᶠ (x : closedPoints X.1) (_ : residueDegree f x.1 = 1),
+      0 ≤ i ∧ ∃ d : ℕ, topologicalKrullDim X.obj = d ∧ i ≤ 2 * (d : ℤ)) ∧
+    ∑ᶠ (x : closedPoints X.obj) (_ : residueDegree f x.val = 1),
         LinearMap.trace ℚ_[ℓ] _
-          (LAdicSheaf.rationalStalkFrobenius B X ℓ F x.1 (finite_residueField f x.1 x.2)) =
+          (LAdicSheaf.rationalStalkFrobenius B X ℓ F x.val
+              (finite_residueField f x.val x.property)) =
       ∑ᶠ i : ℤ, (if Even i then (1 : ℚ_[ℓ]) else -1) *
         LinearMap.trace ℚ_[ℓ]
           (LAdicSheaf.rationalGeometricCompactlySupportedCohomology B X ℓ f j kbar F i)

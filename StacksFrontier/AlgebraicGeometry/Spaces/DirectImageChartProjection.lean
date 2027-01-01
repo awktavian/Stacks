@@ -75,66 +75,66 @@ comparison of the two forms, followed by `AlgebraicGeometry.Space.chartProjectio
 
 Being a natural transformation of functors of the sheaf, it commutes with the direct image of
 every morphism of sheaves. -/
-noncomputable def directImageChartProjection (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
+noncomputable def directImageChartProjection (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op) :
     smallEtaleDirectImage B S hS f ⋙
-        Sheaf.sectionsFunctor (SmallEtale.topology B S hS Y.1) (op V) ⟶
-      Sheaf.sectionsFunctor (SmallEtale.topology B S hS X.1) j.right :=
+        Sheaf.sectionsFunctor (SmallEtale.topology B S hS Y.obj) (op V) ⟶
+      Sheaf.sectionsFunctor (SmallEtale.topology B S hS X.obj) j.right :=
   Functor.whiskerRight (smallEtaleDirectImageRanIso B S hS f).hom
-      (Sheaf.sectionsFunctor (SmallEtale.topology B S hS Y.1) (op V)) ≫
+      (Sheaf.sectionsFunctor (SmallEtale.topology B S hS Y.obj) (op V)) ≫
     chartProjection B S hS f V j
 
 /-- **The chart projection commutes with the direct image of a morphism of sheaves of sets.** -/
-theorem directImageChartProjection_map (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
+theorem directImageChartProjection_map (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op)
-    {F F' : Sheaf (SmallEtale.topology B S hS X.1) (Type u)} (ψ : F ⟶ F')
+    {F F' : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)} (ψ : F ⟶ F')
     (z : (smallEtaleDirectImage B S hS f ⋙
-      Sheaf.sectionsFunctor (SmallEtale.topology B S hS Y.1) (op V)).obj F) :
+      Sheaf.sectionsFunctor (SmallEtale.topology B S hS Y.obj) (op V)).obj F) :
     (directImageChartProjection B S hS f V j).app F'
         ((smallEtaleDirectImage B S hS f ⋙
-          Sheaf.sectionsFunctor (SmallEtale.topology B S hS Y.1) (op V)).map ψ z) =
+          Sheaf.sectionsFunctor (SmallEtale.topology B S hS Y.obj) (op V)).map ψ z) =
       ψ.hom.app j.right ((directImageChartProjection B S hS f V j).app F z) :=
   Functor.natTrans_app_map_apply (directImageChartProjection B S hS f V j) ψ z
 
 /-- **The chart projection commutes with the direct image of a morphism of sheaves of rings.** -/
-theorem directImageChartProjection_ringSheafMap (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
+theorem directImageChartProjection_ringSheafMap (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op)
-    {O O' : Sheaf (SmallEtale.topology B S hS X.1) RingCat.{u}} (φ : O ⟶ O')
+    {O O' : Sheaf (SmallEtale.topology B S hS X.obj) RingCat.{u}} (φ : O ⟶ O')
     (z : (smallEtaleDirectImage B S hS f ⋙
-      Sheaf.sectionsFunctor (SmallEtale.topology B S hS Y.1) (op V)).obj
-      ((sheafCompose (SmallEtale.topology B S hS X.1)
+      Sheaf.sectionsFunctor (SmallEtale.topology B S hS Y.obj) (op V)).obj
+      ((sheafCompose (SmallEtale.topology B S hS X.obj)
         (CategoryTheory.forget RingCat.{u})).obj O)) :
     (directImageChartProjection B S hS f V j).app
-        ((sheafCompose (SmallEtale.topology B S hS X.1)
+        ((sheafCompose (SmallEtale.topology B S hS X.obj)
           (CategoryTheory.forget RingCat.{u})).obj O')
-        ((pullbackRingSheafMap (SmallEtale.topology B S hS Y.1)
+        ((pullbackRingSheafMap (SmallEtale.topology B S hS Y.obj)
           (smallEtaleDirectImage B S hS f) φ).hom.app (op V) z) =
       φ.hom.app j.right
         ((directImageChartProjection B S hS f V j).app
-          ((sheafCompose (SmallEtale.topology B S hS X.1)
+          ((sheafCompose (SmallEtale.topology B S hS X.obj)
             (CategoryTheory.forget RingCat.{u})).obj O) z) := by
   have hset : (smallEtaleDirectImage B S hS f ⋙
-        Sheaf.sectionsFunctor (SmallEtale.topology B S hS Y.1) (op V)).map
-        ((sheafCompose (SmallEtale.topology B S hS X.1)
+        Sheaf.sectionsFunctor (SmallEtale.topology B S hS Y.obj) (op V)).map
+        ((sheafCompose (SmallEtale.topology B S hS X.obj)
           (CategoryTheory.forget RingCat.{u})).map φ) z =
-      (pullbackRingSheafMap (SmallEtale.topology B S hS Y.1)
+      (pullbackRingSheafMap (SmallEtale.topology B S hS Y.obj)
         (smallEtaleDirectImage B S hS f) φ).hom.app (op V) z :=
     ConcreteCategory.congr_hom
       (congrArg (fun m : (smallEtaleDirectImage B S hS f).obj
-            ((sheafCompose (SmallEtale.topology B S hS X.1)
+            ((sheafCompose (SmallEtale.topology B S hS X.obj)
               (CategoryTheory.forget RingCat.{u})).obj O) ⟶
           (smallEtaleDirectImage B S hS f).obj
-            ((sheafCompose (SmallEtale.topology B S hS X.1)
+            ((sheafCompose (SmallEtale.topology B S hS X.obj)
               (CategoryTheory.forget RingCat.{u})).obj O') => m.hom.app (op V))
-        (ringSheafMap_pullbackRingSheafMap (SmallEtale.topology B S hS Y.1)
+        (ringSheafMap_pullbackRingSheafMap (SmallEtale.topology B S hS Y.obj)
           (smallEtaleDirectImage B S hS f) φ)) z
   rw [← hset]
   exact directImageChartProjection_map B S hS f V j
-    ((sheafCompose (SmallEtale.topology B S hS X.1)
+    ((sheafCompose (SmallEtale.topology B S hS X.obj)
       (CategoryTheory.forget RingCat.{u})).map φ) z
 
 /-- **The chart projection of `f^♯(b)` is the chartwise pullback of `b`.** -/
-theorem directImageChartProjection_structureSharpSet (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
+theorem directImageChartProjection_structureSharpSet (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op)
     (b : (structureSetSheaf B S hS Y).obj.obj (op V)) :
     (directImageChartProjection B S hS f V j).app (structureSetSheaf B S hS X)
@@ -152,7 +152,7 @@ theorem directImageChartProjection_structureSharpSet (f : X ⟶ Y) (V : SmallEta
     Sheaf.hom_congr_app_apply
       (((smallEtaleDirectImageRanIso B S hS f).app
         (structureSetSheaf B S hS X)).inv_hom_id) (op V) _
-  show (chartProjection B S hS f V j).app (structureSetSheaf B S hS X)
+  change (chartProjection B S hS f V j).app (structureSetSheaf B S hS X)
       (((smallEtaleDirectImageRanIso B S hS f).hom.app
         (structureSetSheaf B S hS X)).hom.app (op V)
         ((structureSharpSet B S hS f).hom.app (op V) b)) = _
@@ -163,7 +163,7 @@ theorem directImageChartProjection_structureSharpSet (f : X ⟶ Y) (V : SmallEta
 `AlgebraicGeometry.Space.chartDiagramPullback`**, pullback of regular functions along the
 vertical morphism of schemes of the diagram. -/
 theorem directImageChartProjection_structureSharpSet_chartDiagram (f : X ⟶ Y)
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom)
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom)
     (b : (structureSetSheaf B S hS Y).obj.obj (op d.V)) :
     (directImageChartProjection B S hS f d.V
           (StructuredArrow.mk (Y := op d.U)
@@ -193,17 +193,17 @@ projection.**  For `φ : 𝒪_X ⟶ O` and a regular function `b` on the chart `
 of `φ` at the pullback of `b` to the chart `d.U` of `X` is the chart projection of the direct
 image of `φ` at `f^♯(b)`. -/
 theorem app_chartDiagramPullback_eq_directImageChartProjection (f : X ⟶ Y)
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom)
-    {O : Sheaf (SmallEtale.topology B S hS X.1) RingCat.{u}}
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom)
+    {O : Sheaf (SmallEtale.topology B S hS X.obj) RingCat.{u}}
     (φ : structureRingSheaf B S hS X ⟶ O)
     (b : (structureSetSheaf B S hS Y).obj.obj (op d.V)) :
     φ.hom.app (op d.U) ((chartDiagramPullback B S hS f d).hom b) =
       (directImageChartProjection B S hS f d.V
             (StructuredArrow.mk (Y := op d.U)
               (baseChangeArrowOfChartDiagram B S hS f d).op)).app
-          ((sheafCompose (SmallEtale.topology B S hS X.1)
+          ((sheafCompose (SmallEtale.topology B S hS X.obj)
             (CategoryTheory.forget RingCat.{u})).obj O)
-          ((pullbackRingSheafMap (SmallEtale.topology B S hS Y.1)
+          ((pullbackRingSheafMap (SmallEtale.topology B S hS Y.obj)
             (smallEtaleDirectImage B S hS f) φ).hom.app (op d.V)
             ((structureSharpSet B S hS f).hom.app (op d.V) b)) :=
   (congrArg (φ.hom.app (op d.U))

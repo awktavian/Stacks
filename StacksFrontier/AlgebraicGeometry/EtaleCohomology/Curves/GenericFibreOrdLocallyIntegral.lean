@@ -164,10 +164,10 @@ theorem genericFibreOrdOfOpen_homOfLE {W W' : Y.Opens}
     [AlgebraicGeometry.IsIntegral W.toScheme] [AlgebraicGeometry.IsIntegral W'.toScheme]
     (hle : W ≤ W') (y : W)
     (a : Additive ((Γ(pullback g (genericPointInclusion X), ⊤))ˣ)) :
-    genericFibreOrdOfOpen g W y a = genericFibreOrdOfOpen g W' ⟨y.1, hle y.2⟩ a := by
+    genericFibreOrdOfOpen g W y a = genericFibreOrdOfOpen g W' ⟨y.val, hle y.property⟩ a := by
   have hcomm : Y.homOfLE hle ≫ (W'.ι ≫ g) = W.ι ≫ g := by
     rw [← Category.assoc, Scheme.homOfLE_ι]
-  have hbase : (Y.homOfLE hle).base y = ⟨y.1, hle y.2⟩ := by
+  have hbase : (Y.homOfLE hle).base y = ⟨y.val, hle y.property⟩ := by
     apply Subtype.ext
     simp
   rw [genericFibreOrdOfOpen_apply, genericFibreOrdOfOpen_apply, ← hbase,
@@ -199,11 +199,11 @@ the point.** -/
 theorem genericFibreOrdOfPoint_eq_genericFibreOrdOfOpen {W : Y.Opens}
     [AlgebraicGeometry.IsIntegral W.toScheme] (y : W)
     (a : Additive ((Γ(pullback g (genericPointInclusion X), ⊤))ˣ)) :
-    genericFibreOrdOfPoint g y.1 a = genericFibreOrdOfOpen g W y a := by
-  have h := exists_isIntegral_opens_of_etale g y.1
+    genericFibreOrdOfPoint g y.val a = genericFibreOrdOfOpen g W y a := by
+  have h := exists_isIntegral_opens_of_etale g y.val
   have : AlgebraicGeometry.IsIntegral h.choose.toScheme := h.choose_spec.2
-  have hmem : (y : Y) ∈ (W ⊓ h.choose : Y.Opens) := ⟨y.2, h.choose_spec.1⟩
-  have := isIntegral_inf_opens_of_mem (W := W) y.2 h.choose_spec.1
+  have hmem : (y : Y) ∈ (W ⊓ h.choose : Y.Opens) := ⟨y.property, h.choose_spec.1⟩
+  have := isIntegral_inf_opens_of_mem (W := W) y.property h.choose_spec.1
   rw [genericFibreOrdOfPoint,
     ← genericFibreOrdOfOpen_homOfLE g (inf_le_right (a := W) (b := h.choose)) ⟨y, hmem⟩ a,
     genericFibreOrdOfOpen_homOfLE g (inf_le_left (a := W) (b := h.choose)) ⟨y, hmem⟩ a]

@@ -80,8 +80,8 @@ private theorem iSup_eq_top_of_forall_mem {α ι : Type*} [TopologicalSpace α] 
 
 /-- **The charts of a closed subscheme over the affine opens of the ambient scheme cover it.** -/
 theorem iSup_preimage_affineOpens_subschemeι (I : X.IdealSheafData) :
-    (⨆ U : X.affineOpens, I.subschemeι ⁻¹ᵁ U.1) = ⊤ :=
-  iSup_eq_top_of_forall_mem fun x ↦ (Opens.mem_iSup (s := fun U : X.affineOpens ↦ U.1)).mp
+    (⨆ U : X.affineOpens, I.subschemeι ⁻¹ᵁ U.val) = ⊤ :=
+  iSup_eq_top_of_forall_mem fun x ↦ (Opens.mem_iSup (s := fun U : X.affineOpens ↦ U.val)).mp
     ((iSup_affineOpens_eq_top X).ge (Set.mem_univ (I.subschemeι x)))
 
 /-- **Each step of the adic filtration is a first-order thickening.**  The defining ideal sheaf of
@@ -94,7 +94,7 @@ theorem isFirstOrderThickening_inclusion_pow (I : X.IdealSheafData) (k : ℕ)
     IsFirstOrderThickening (Scheme.IdealSheafData.inclusion h) := by
   refine ⟨inferInstance, ?_⟩
   refine Scheme.IdealSheafData.ext_of_iSup_eq_top
-    (fun U : X.affineOpens ↦ ⟨(I ^ (k + 2)).subschemeι ⁻¹ᵁ U.1, U.2.preimage _⟩)
+    (fun U : X.affineOpens ↦ ⟨(I ^ (k + 2)).subschemeι ⁻¹ᵁ U.val, U.property.preimage _⟩)
     (iSup_preimage_affineOpens_subschemeι _) fun U ↦ ?_
   simp only [Scheme.IdealSheafData.ideal_pow, Pi.pow_apply, Scheme.IdealSheafData.ideal_bot,
     Pi.bot_apply, Stacks.ClosedImmersion.ker_inclusion_ideal h U, ← Ideal.map_pow,
@@ -168,7 +168,7 @@ theorem IsThickening.exists_finite_isAffineOpen_cover_preimage_eq_basicOpen [IsA
   have := hi.compactSpace
   choose V a hVaff hxV hpre using hi.exists_isAffineOpen_preimage_eq_basicOpen
   obtain ⟨s, hs⟩ := isCompact_univ.elim_finite_subcover (fun x : X' ↦ (V x : Set X'))
-    (fun x ↦ (V x).2) fun x _ ↦ Set.mem_iUnion.mpr ⟨x, hxV x⟩
+    (fun x ↦ (V x).is_open') fun x _ ↦ Set.mem_iUnion.mpr ⟨x, hxV x⟩
   refine ⟨s.card, fun j ↦ V (s.equivFin.symm j), fun j ↦ a (s.equivFin.symm j),
     fun j ↦ hVaff _, ?_, fun j ↦ hpre _, ?_⟩
   · refine iSup_eq_top_of_forall_mem fun x ↦ ?_

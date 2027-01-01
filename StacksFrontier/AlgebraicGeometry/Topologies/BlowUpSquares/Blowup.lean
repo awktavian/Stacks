@@ -50,7 +50,7 @@ namespace AlgebraicGeometry
 /-- A morphism of schemes whose map on sections over every affine open of the target is injective
 has trivial kernel. -/
 public theorem Scheme.Hom.ker_eq_bot_of_forall_app_injective {X Y : Scheme.{u}} (f : X ⟶ Y)
-    (h : ∀ U : Y.affineOpens, Function.Injective (f.app U.1).hom) : f.ker = ⊥ :=
+    (h : ∀ U : Y.affineOpens, Function.Injective (f.app U.val).hom) : f.ker = ⊥ :=
   Scheme.IdealSheafData.ext_of_iSup_eq_top (fun U : Y.affineOpens ↦ U)
     (iSup_affineOpens_eq_top Y) fun U ↦
       le_bot_iff.mp ((f.ideal_ker_le U).trans_eq
@@ -62,7 +62,7 @@ public theorem supportedSectionsIdeal_eq_bot_of_isEffectiveCartierDivisor {X : S
     supportedSectionsIdeal (I.support : Set X) = ⊥ := by
   rw [supportedSectionsIdeal_eq_complementKernel (I.support : Set X) I.support.isClosed]
   exact Scheme.Hom.ker_eq_bot_of_forall_app_injective _ fun U ↦
-    Stacks.Divisors.injective_app_compl_support I hI U.1
+    Stacks.Divisors.injective_app_compl_support I hI U.val
 
 /-- For a locally Noetherian scheme `X` and a quasi-coherent ideal sheaf `I` on it which is
 finitely generated on every affine open, the blowup morphism of `X` in `I` is the modification of

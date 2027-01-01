@@ -76,18 +76,18 @@ include hij hW hi hj in
 fixed `K`-points of `φ` over `K` are those of `φ_W`. -/
 theorem natCard_fixedSections_eq
     (hV : ∀ y : Spec (.of K) ⟶ V, y ≫ j ≫ f = 𝟙 _ → y ≫ φV ≠ y) :
-    Nat.card (fixedSections f φ) = Nat.card {y : EtaleSections fW // y.1 = y.1 ≫ φW} := by
+    Nat.card (fixedSections f φ) = Nat.card {y : EtaleSections fW // y.val = y.val ≫ φW} := by
   refine (Nat.card_congr (Equiv.ofBijective
-    (fun y : {y : EtaleSections fW // y.1 = y.1 ≫ φW} =>
-      (⟨y.1.1 ≫ i, by rw [Category.assoc, ← hW]; exact y.1.2,
-        by rw [Category.assoc, ← hi, ← Category.assoc, ← y.2]⟩ : fixedSections f φ))
+    (fun y : {y : EtaleSections fW // y.val = y.val ≫ φW} =>
+      (⟨y.val.val ≫ i, by rw [Category.assoc, ← hW]; exact y.val.property,
+        by rw [Category.assoc, ← hi, ← Category.assoc, ← y.property]⟩ : fixedSections f φ))
     ⟨fun a b h => ?_, fun x => ?_⟩)).symm
   · exact Subtype.ext (Subtype.ext ((cancel_mono i).1 (congrArg Subtype.val h)))
-  · obtain ⟨g, hg, hga⟩ := exists_fixed_lift i φW φ hi x.2.2 (by
+  · obtain ⟨g, hg, hga⟩ := exists_fixed_lift i φW φ hi x.property.2 (by
       by_contra h
-      obtain ⟨g, hg, hga⟩ := exists_fixed_lift j φV φ hj x.2.2 (by rw [hij]; exact h)
-      exact hV g (by rw [← Category.assoc, hg]; exact x.2.1) hga)
-    exact ⟨⟨⟨g, by rw [hW, ← Category.assoc, hg]; exact x.2.1⟩, hga.symm⟩, Subtype.ext hg⟩
+      obtain ⟨g, hg, hga⟩ := exists_fixed_lift j φV φ hj x.property.2 (by rw [hij]; exact h)
+      exact hV g (by rw [← Category.assoc, hg]; exact x.property.1) hga)
+    exact ⟨⟨⟨g, by rw [hW, ← Category.assoc, hg]; exact x.property.1⟩, hga.symm⟩, Subtype.ext hg⟩
 
 end FixedPoints
 

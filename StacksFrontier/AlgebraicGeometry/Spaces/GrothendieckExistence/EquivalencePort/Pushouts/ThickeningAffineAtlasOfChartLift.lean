@@ -96,7 +96,7 @@ theorem C1573.exists_isPushout_toScheme_of_isThickening {Z Z' W : BigFppfOver B 
     (Stacks.Pushout.C1573.size_le_of_isPushout hk hpo).trans_lt
       (max_lt Z'.left.property W.left.property)
   have hw : Φ.map k ≫ B.inclusion.map Z'.hom = Φ.map g ≫ B.inclusion.map W.hom := by
-    show B.inclusion.map k.left ≫ B.inclusion.map Z'.hom =
+    change B.inclusion.map k.left ≫ B.inclusion.map Z'.hom =
       B.inclusion.map g.left ≫ B.inclusion.map W.hom
     rw [← Functor.map_comp, ← Functor.map_comp, Over.w k, Over.w g]
   let σ := pushout.desc (B.inclusion.map Z'.hom) (B.inclusion.map W.hom) hw
@@ -142,8 +142,8 @@ change of the kernel pairs of the charts of `X'` and of `Y` along the first proj
 theorem C1573.exists_thickeningAffineAtlas_of_isPullback
     {X X' Y : AlgebraicSpaces B S hS} {i : X ⟶ X'} {f : X ⟶ Y}
     (hi : IsThickeningHom B S hS i) (hf : IsAffineHom B S hS f.hom)
-    {U U' V : BigFppfOver B S hS} (q : yoneda.obj V ⟶ Y.1) (p : yoneda.obj U ⟶ X.1)
-    (p' : yoneda.obj U' ⟶ X'.1) (k : U ⟶ U') (g : U ⟶ V)
+    {U U' V : BigFppfOver B S hS} (q : yoneda.obj V ⟶ Y.obj) (p : yoneda.obj U ⟶ X.obj)
+    (p' : yoneda.obj U' ⟶ X'.obj) (k : U ⟶ U') (g : U ⟶ V)
     (hqS : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS))) q)
@@ -184,8 +184,8 @@ theorem C1573.exists_thickeningAffineAtlas_of_isPullback
   -- the chart of `X'` is surjective, because the chart of `X` and the thickening are
   have hp'S : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u}) Φ)) p' := by
-    refine (presheafSurjective_iff_isSurjective_yoneda B S hS X'.1 X'.property U' p').2 ?_
-    have hpPts := (presheafSurjective_iff_isSurjective_yoneda B S hS X.1 X.property U p).1 hpS
+    refine (presheafSurjective_iff_isSurjective_yoneda B S hS X'.obj X'.property U' p').2 ?_
+    have hpPts := (presheafSurjective_iff_isSurjective_yoneda B S hS X.obj X.property U p).1 hpS
     intro x
     obtain ⟨y, rfl⟩ := hi.surjective_pointsMap x
     obtain ⟨z, rfl⟩ := hpPts y
@@ -327,8 +327,8 @@ provides; it is surjective because `p` and `i` are. -/
 theorem C1573.nonempty_thickeningAffineAtlas_of_isPullback
     {X X' Y : AlgebraicSpaces B S hS} {i : X ⟶ X'} {f : X ⟶ Y}
     (hi : IsThickeningHom B S hS i) (hf : IsAffineHom B S hS f.hom)
-    {U U' V : BigFppfOver B S hS} (q : yoneda.obj V ⟶ Y.1) (p : yoneda.obj U ⟶ X.1)
-    (p' : yoneda.obj U' ⟶ X'.1) (k : U ⟶ U') (g : U ⟶ V)
+    {U U' V : BigFppfOver B S hS} (q : yoneda.obj V ⟶ Y.obj) (p : yoneda.obj U ⟶ X.obj)
+    (p' : yoneda.obj U' ⟶ X'.obj) (k : U ⟶ U') (g : U ⟶ V)
     (hqS : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS))) q)
@@ -352,8 +352,8 @@ restricted to `X`, lifts to an étale chart of `X'`. -/
 theorem C1573.hasPushout_of_isPullback_chart
     {X X' Y : AlgebraicSpaces B S hS} {i : X ⟶ X'} {f : X ⟶ Y}
     (hi : IsThickeningHom B S hS i) (hf : IsAffineHom B S hS f.hom)
-    {U U' V : BigFppfOver B S hS} (q : yoneda.obj V ⟶ Y.1) (p : yoneda.obj U ⟶ X.1)
-    (p' : yoneda.obj U' ⟶ X'.1) (k : U ⟶ U') (g : U ⟶ V)
+    {U U' V : BigFppfOver B S hS} (q : yoneda.obj V ⟶ Y.obj) (p : yoneda.obj U ⟶ X.obj)
+    (p' : yoneda.obj U' ⟶ X'.obj) (k : U ⟶ U') (g : U ⟶ V)
     (hqS : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS))) q)
@@ -378,8 +378,8 @@ from `Y` into the pushout `Y ⨿_X X'` is a thickening. -/
 theorem C1573.pushout_inr_isThickening_of_isPullback_chart
     {X X' Y : AlgebraicSpaces B S hS} {i : X ⟶ X'} {f : X ⟶ Y}
     (hi : IsThickeningHom B S hS i) (hf : IsAffineHom B S hS f.hom)
-    {U U' V : BigFppfOver B S hS} (q : yoneda.obj V ⟶ Y.1) (p : yoneda.obj U ⟶ X.1)
-    (p' : yoneda.obj U' ⟶ X'.1) (k : U ⟶ U') (g : U ⟶ V)
+    {U U' V : BigFppfOver B S hS} (q : yoneda.obj V ⟶ Y.obj) (p : yoneda.obj U ⟶ X.obj)
+    (p' : yoneda.obj U' ⟶ X'.obj) (k : U ⟶ U') (g : U ⟶ V)
     (hqS : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS))) q)
@@ -403,8 +403,8 @@ what [Stacks Project, Tag 05ZS] provides. -/
 theorem C1573.hasThickeningAffineAtlases_of_forall_chartLift
     (hlift : ∀ {X X' Y : AlgebraicSpaces B S hS} (i : X ⟶ X') (f : X ⟶ Y),
       IsThickeningHom B S hS i → IsAffineHom B S hS f.hom →
-      ∃ (U U' V : BigFppfOver B S hS) (q : yoneda.obj V ⟶ Y.1) (p : yoneda.obj U ⟶ X.1)
-        (p' : yoneda.obj U' ⟶ X'.1) (k : U ⟶ U') (g : U ⟶ V),
+      ∃ (U U' V : BigFppfOver B S hS) (q : yoneda.obj V ⟶ Y.obj) (p : yoneda.obj U ⟶ X.obj)
+        (p' : yoneda.obj U' ⟶ X'.obj) (k : U ⟶ U') (g : U ⟶ V),
         (MorphismProperty.presheaf (MorphismProperty.inverseImage
           (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
           (BigFppfOver.toScheme B S hS))) q ∧

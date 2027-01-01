@@ -62,8 +62,6 @@ namespace Stacks.AlgebraicGeometry.ProjStalkGlobalSections
 universe u w
 
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable {S : Type u} {σ : Type w} [CommRing S] [SetLike σ S] [AddSubgroupClass σ S]
   (𝒮 : ℕ → σ) [GradedRing 𝒮]
@@ -114,7 +112,7 @@ theorem val_twistingSheafZeroStalkEquiv_germ (x : ProjectiveSpectrum.top 𝒮)
       (twistGrading (S := S) 𝒮 0)).val.obj (op U))
     {z : ProjectiveSpectrum.Proj.ModuleFiber (M := S) 𝒮 x}
     (ha : ((ProjectiveSpectrum.Proj.associatedModuleSheafSectionsEquiv 𝒮
-        (twistGrading (S := S) 𝒮 0) U).toFun a).1 ⟨x, hxU⟩ = z) :
+        (twistGrading (S := S) 𝒮 0) U).toFun a).val ⟨x, hxU⟩ = z) :
     HomogeneousLocalization.val (Proj.stalkIso' 𝒮 x
         (twistingSheafZeroStalkEquiv 𝒮 x
           (associatedModuleSheafGerm 𝒮 (twistGrading (S := S) 𝒮 0) x U hxU a))) = z := by

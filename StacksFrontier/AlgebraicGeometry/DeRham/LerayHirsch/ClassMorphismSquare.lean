@@ -27,8 +27,6 @@ Let `ι : X' ⟶ X` over `h₀ : S' ⟶ S` be a commutative square of schemes an
 
 @[expose] public section
 
-attribute [local instance_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf
 
 open CategoryTheory Opposite TopologicalSpace
 open Stacks.DeRhamDirectImage Stacks.DeRhamBaseChange

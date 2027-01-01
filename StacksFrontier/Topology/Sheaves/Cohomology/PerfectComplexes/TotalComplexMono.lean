@@ -101,10 +101,10 @@ private theorem mono_mapBifunctorMap_f_aux {C : Type u} [SmallCategory.{u} C]
   refine MorphismProperty.colimitsOfShape_le (W := MorphismProperty.monomorphisms (Mod R))
     (J := Discrete {ij : ℤ × ℤ // ij.1 + ij.2 = n}) _
     (MorphismProperty.colimitsOfShape.mk' _ _ _ _ hc₁ hc₂
-      (Discrete.natTrans fun ij => ((curriedTensor (Mod R)).map (j.f ij.as.1.1)).app
-        (B.X ij.as.1.2)) (fun ij => mono_whiskerRight_of_isFlat_aux _ _ (hB _)) _ fun ij => ?_)
+      (Discrete.natTrans fun ij => ((curriedTensor (Mod R)).map (j.f ij.as.val.1)).app
+        (B.X ij.as.val.2)) (fun ij => mono_whiskerRight_of_isFlat_aux _ _ (hB _)) _ fun ij => ?_)
   have e := HomologicalComplex.ι_mapBifunctorMap j (𝟙 B) (curriedTensor (Mod R))
-    (ComplexShape.up ℤ) ij.as.1.1 ij.as.1.2 n (by simpa using ij.as.2)
+    (ComplexShape.up ℤ) ij.as.val.1 ij.as.val.2 n (by simpa using ij.as.property)
   rwa [HomologicalComplex.id_f, CategoryTheory.Functor.map_id, Category.id_comp] at e
 
 /-- **The total tensor complex preserves monomorphisms against flat terms.** If `j : K ⟶ A` is

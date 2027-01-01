@@ -77,14 +77,14 @@ theorem finsum_cycleGroupClosedPushforward_mul_eq {k : ℤ} (c : CycleGroup D sY
     (γ : IntegralClosedSubspace D.site D.base D.base_mem X → ℤ) :
     (∑ᶠ T : IntegralClosedSubspace D.site D.base D.base_mem X,
         (cycleGroupClosedPushforward D hX.1 hY (D.isDecentSpace_of_isGood sX hX) hi sX hX.2.2
-          sY hic k c).1 T * γ T) =
+          sY hic k c).val T * γ T) =
       ∑ᶠ T₀ : IntegralClosedSubspace D.site D.base D.base_mem Y,
-        c.1 T₀ * γ (IntegralClosedSubspace.pushforward D.site D.base D.base_mem hX.1 hY
+        c.val T₀ * γ (IntegralClosedSubspace.pushforward D.site D.base D.base_mem hX.1 hY
           (D.isDecentSpace_of_isGood sX hX) hi T₀) := by
   have hsupp : ∀ T ∈ Function.support
       (fun T : IntegralClosedSubspace D.site D.base D.base_mem X =>
         (cycleGroupClosedPushforward D hX.1 hY (D.isDecentSpace_of_isGood sX hX) hi sX hX.2.2
-          sY hic k c).1 T * γ T),
+          sY hic k c).val T * γ T),
       T ∈ Set.range (IntegralClosedSubspace.pushforward D.site D.base D.base_mem hX.1 hY
           (D.isDecentSpace_of_isGood sX hX) hi) ↔ T ∈ Set.univ := by
     intro T hT
@@ -92,17 +92,17 @@ theorem finsum_cycleGroupClosedPushforward_mul_eq {k : ℤ} (c : CycleGroup D sY
     by_contra hnot
     exact Function.mem_support.1 hT (mul_eq_zero_of_left
       (cycleClosedPushforward_apply_of_forall_ne D hX.1 hY (D.isDecentSpace_of_isGood sX hX) hi
-        c.1 T fun T₀ hT₀ => hnot ⟨T₀, hT₀⟩) _)
+        c.val T fun T₀ hT₀ => hnot ⟨T₀, hT₀⟩) _)
   rw [← finsum_mem_univ (fun T : IntegralClosedSubspace D.site D.base D.base_mem X =>
       (cycleGroupClosedPushforward D hX.1 hY (D.isDecentSpace_of_isGood sX hX) hi sX hX.2.2
-        sY hic k c).1 T * γ T),
+        sY hic k c).val T * γ T),
     ← finsum_mem_inter_support_eq' _
       (Set.range (IntegralClosedSubspace.pushforward D.site D.base D.base_mem hX.1 hY
         (D.isDecentSpace_of_isGood sX hX) hi)) Set.univ hsupp,
     finsum_mem_range (IntegralClosedSubspace.injective_pushforward D.site D.base D.base_mem
       hX.1 hY (D.isDecentSpace_of_isGood sX hX) hi)]
   exact finsum_congr fun T₀ => congrArg (· * _) (cycleClosedPushforward_apply_pushforward D hX.1
-    hY (D.isDecentSpace_of_isGood sX hX) hi c.1 T₀)
+    hY (D.isDecentSpace_of_isGood sX hX) hi c.val T₀)
 
 /-- **The coefficient of `c₁(𝒩) ∩ i_*c` as a sum over the closed subspace pushed from.**  The
 defining sum of the cap product of Stacks 0EQJ over a cycle pushed forward from a closed
@@ -118,14 +118,14 @@ theorem firstChernCapCycleMap_cycleGroupClosedPushforward_apply (k : ℤ)
     (T : IntegralClosedSubspace D.site D.base D.base_mem X) :
     (firstChernCapCycleMap D sX hX k chern
         (cycleGroupClosedPushforward D hX.1 hY (D.isDecentSpace_of_isGood sX hX) hi sX hX.2.2
-          sY hic (k + 1) c)).1 T =
+          sY hic (k + 1) c)).val T =
       ∑ᶠ T₀ : IntegralClosedSubspace D.site D.base D.base_mem Y,
-        c.1 T₀ * (firstChernComponentCycle D sX hX k chern
+        c.val T₀ * (firstChernComponentCycle D sX hX k chern
           (IntegralClosedSubspace.pushforward D.site D.base D.base_mem hX.1 hY
-            (D.isDecentSpace_of_isGood sX hX) hi T₀)).1 T := by
+            (D.isDecentSpace_of_isGood sX hX) hi T₀)).val T := by
   rw [firstChernCapCycleMap_apply]
   exact finsum_cycleGroupClosedPushforward_mul_eq D sX hX hY hi sY hic c
-    fun V => (firstChernComponentCycle D sX hX k chern V).1 T
+    fun V => (firstChernComponentCycle D sX hX k chern V).val T
 
 end AlgebraicGeometry.Space
 

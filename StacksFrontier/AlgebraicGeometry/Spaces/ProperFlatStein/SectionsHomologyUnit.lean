@@ -18,6 +18,10 @@ map `𝒪_T ⟶ q_* 𝒪_Q` is an isomorphism. Then `H⁰(RΓ(T, Rq_* 𝒪_Q)) �
   structure map of the base change is an isomorphism.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.isIso_representedAffineAssociatedAdjunction_unit
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -25,15 +29,10 @@ open Stacks.Sheaves.RingedToposModules
 
 universe u v w
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 namespace AlgebraicGeometry.Space.ProperFlatStein
 
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance] hasProductsOfShape_nat_modules_ringUniverse
   enoughInjectives_modules_ringUniverse isGrothendieckAbelian_modules_ringUniverse
@@ -45,7 +44,7 @@ def homologyZeroIsoRepresentedSections (T : BigFppfOver B S hS)
     [IsAffine ((BigFppfOver.toScheme B S hS).obj T)] {Q : AlgebraicSpaces B S hS}
     (q : Q ⟶ ⟨yoneda.obj T, isAlgebraicSpace_yoneda B S hS T⟩)
     (hqc : IsQuasiCompact B S hS q.hom) (hqs : IsQuasiSeparated B S hS q.hom)
-    (F : Modules.{u, u} B S hS Q.1 Q.2) (eF : F ≅ structureModule Q) :
+    (F : Modules.{u, u} B S hS Q.obj Q.property) (eF : F ≅ structureModule Q) :
     (@DerivedCategory.homologyFunctor (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj T, ⊤))
         _ _ (HasDerivedCategory.standard _) 0).obj
       ((representedAffineDerivedSections B S hS T).obj
@@ -53,7 +52,7 @@ def homologyZeroIsoRepresentedSections (T : BigFppfOver B S hS)
           ((@DerivedCategory.singleFunctor _ _ _ (HasDerivedCategory.standard _) 0).obj F))) ≅
       (representedAffineSections B S hS T).obj
         ((modulePushforward B S hS q).obj (structureModule Q)) :=
-  letI := HasDerivedCategory.standard (Modules.{u, u} B S hS Q.1 Q.2)
+  letI := HasDerivedCategory.standard (Modules.{u, u} B S hS Q.obj Q.property)
   letI := HasDerivedCategory.standard
     (Modules.{u, u} B S hS (yoneda.obj T) (isAlgebraicSpace_yoneda B S hS T))
   letI := HasDerivedCategory.standard (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj T, ⊤))
@@ -63,8 +62,8 @@ def homologyZeroIsoRepresentedSections (T : BigFppfOver B S hS)
           ((DerivedCategory.singleFunctor _ 0).mapIso eF))) ≪≫
     representedAffineDerivedSectionsHomologyIso B S hS T _
       (qcohDerived_derivedModulePushforward_obj B S hS q hqc hqs _
-        (qcohDerived_singleFunctor_structureModule (B := B) (S := S) (hS := hS) (X := Q.1)
-          (hX := Q.2))) 0 ≪≫
+        (qcohDerived_singleFunctor_structureModule (B := B) (S := S) (hS := hS) (X := Q.obj)
+          (hX := Q.property))) 0 ≪≫
     (representedAffineSections B S hS T).mapIso
       ((derivedModulePushforwardSingleHomologyZeroIso B S hS q).app (structureModule Q))
 

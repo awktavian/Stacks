@@ -226,13 +226,13 @@ public theorem exists_lift_succ {S : Type u} [CommRing S] [Algebra A S]
     with hF
   have hmemF : ∀ x : levelQuot R p (e + 1), (π x, r x) ∈ F := by
     intro x
-    show levelMap ρ p e (π x) = π' (r x)
+    change levelMap ρ p e (π x) = π' (r x)
     exact congrArg (fun g : levelQuot R p (e + 1) →ₐ[A] levelQuot R' p e => g x)
       (levelTrans_comp_levelMap (A := A) ρ p (Nat.le_succ e)).symm
   set φ : levelQuot R p (e + 1) →ₐ[A] F := (π.prod r).codRestrict F hmemF with hφ
   have hmemg : ∀ x : S, (βe x, c x) ∈ F := by
     intro x
-    show levelMap ρ p e (βe x) = π' (c x)
+    change levelMap ρ p e (βe x) = π' (c x)
     exact (congrArg (fun g : S →ₐ[A] levelQuot R' p e => g x) hc).symm
   set g : S →ₐ[A] F := (βe.prod c).codRestrict F hmemg with hg
   -- `φ` is surjective: this is the surjectivity of `R → R'` on the powers of `(p)`.
@@ -248,10 +248,10 @@ public theorem exists_lift_succ {S : Type u} [CommRing S] [Algebra A S]
     obtain ⟨w, hwmem, hwρ⟩ := exists_mem_pAdicIdeal_pow_map_eq ρ.toRingHom hρ p e hw'mem
     have h1 : π (Ideal.Quotient.mk (pAdicIdeal (A := R) p ^ (e + 1)) (a₀ + w)) =
         Ideal.Quotient.mk (pAdicIdeal (A := R) p ^ e) a₀ := by
-      show Ideal.Quotient.mk (pAdicIdeal (A := R) p ^ e) (a₀ + w) = _
+      change Ideal.Quotient.mk (pAdicIdeal (A := R) p ^ e) (a₀ + w) = _
       rw [map_add, Ideal.Quotient.eq_zero_iff_mem.mpr hwmem, add_zero]
     have h2 : r (Ideal.Quotient.mk (pAdicIdeal (A := R) p ^ (e + 1)) (a₀ + w)) = v := by
-      show Ideal.Quotient.mk (pAdicIdeal (A := R') p ^ (e + 1)) (ρ (a₀ + w)) = v
+      change Ideal.Quotient.mk (pAdicIdeal (A := R') p ^ (e + 1)) (ρ (a₀ + w)) = v
       have hww : Ideal.Quotient.mk (pAdicIdeal (A := R') p ^ (e + 1)) (ρ w) =
           v - Ideal.Quotient.mk (pAdicIdeal (A := R') p ^ (e + 1)) (ρ a₀) := by
         rw [show ρ w = w' from hwρ]
@@ -330,24 +330,24 @@ public theorem exists_compatible_lifts {S : Type u} [CommRing S] [Algebra A S]
   let T : ℕ → Type u := fun e =>
     {f : S →ₐ[A] levelQuot R p e // (levelMap ρ p e).comp f = redc e}
   have hstep : ∀ (n : ℕ) (x : T (n₀ + n)), ∃ y : T (n₀ + n + 1),
-      (levelTrans A R p (Nat.le_succ (n₀ + n))).comp y.1 = x.1 := by
+      (levelTrans A R p (Nat.le_succ (n₀ + n))).comp y.val = x.val := by
     intro n x
     have hcompat : (levelTrans A R' p (Nat.le_succ (n₀ + n))).comp (redc (n₀ + n + 1)) =
-        (levelMap ρ p (n₀ + n)).comp x.1 := by
-      rw [x.2]
+        (levelMap ρ p (n₀ + n)).comp x.val := by
+      rw [x.property]
       exact hredcTrans (n₀ + n) (n₀ + n + 1) (Nat.le_succ (n₀ + n))
     obtain ⟨β, hβ1, hβ2⟩ :=
-      exists_lift_succ hS ρ hρ p (by omega : 1 ≤ n₀ + n) x.1 (redc (n₀ + n + 1)) hcompat
+      exists_lift_succ hS ρ hρ p (by omega : 1 ≤ n₀ + n) x.val (redc (n₀ + n + 1)) hcompat
     exact ⟨⟨β, hβ2⟩, hβ1⟩
   obtain ⟨β0, hβ0⟩ := hbase
   let G : (n : ℕ) → T (n₀ + n) := fun n =>
     Nat.rec (motive := fun n => T (n₀ + n)) ⟨β0, hβ0⟩
       (fun k ih => Classical.choose (hstep k ih)) n
   have hG : ∀ n : ℕ,
-      (levelTrans A R p (Nat.le_succ (n₀ + n))).comp (G (n + 1)).1 = (G n).1 :=
+      (levelTrans A R p (Nat.le_succ (n₀ + n))).comp (G (n + 1)).val = (G n).val :=
     fun n => Classical.choose_spec (hstep n (G n))
   have key : ∀ (m e : ℕ) (h : m ≤ e),
-      (levelTrans A R p (by omega : n₀ + m ≤ n₀ + e)).comp (G e).1 = (G m).1 := by
+      (levelTrans A R p (by omega : n₀ + m ≤ n₀ + e)).comp (G e).val = (G m).val := by
     intro m e h
     induction e, h using Nat.le_induction with
     | base => rw [levelTrans_self]; rfl
@@ -355,19 +355,19 @@ public theorem exists_compatible_lifts {S : Type u} [CommRing S] [Algebra A S]
         rw [← ih, ← hG k, ← AlgHom.comp_assoc,
           levelTrans_comp_levelTrans (A := A) p
             (by omega : n₀ + m ≤ n₀ + k) (Nat.le_succ (n₀ + k))]
-  refine ⟨fun e => (levelTrans A R p (Nat.le_add_left e n₀)).comp (G e).1, ?_, ?_⟩
+  refine ⟨fun e => (levelTrans A R p (Nat.le_add_left e n₀)).comp (G e).val, ?_, ?_⟩
   · intro m e h
-    show (levelTrans A R p h).comp ((levelTrans A R p (Nat.le_add_left e n₀)).comp (G e).1) =
-      (levelTrans A R p (Nat.le_add_left m n₀)).comp (G m).1
+    change (levelTrans A R p h).comp ((levelTrans A R p (Nat.le_add_left e n₀)).comp (G e).val) =
+      (levelTrans A R p (Nat.le_add_left m n₀)).comp (G m).val
     rw [← AlgHom.comp_assoc, levelTrans_comp_levelTrans (A := A) p h (Nat.le_add_left e n₀),
       ← key m e h, ← AlgHom.comp_assoc,
       levelTrans_comp_levelTrans (A := A) p (Nat.le_add_left m n₀)
         (by omega : n₀ + m ≤ n₀ + e)]
   · intro e
-    show (levelMap ρ p e).comp ((levelTrans A R p (Nat.le_add_left e n₀)).comp (G e).1) =
+    change (levelMap ρ p e).comp ((levelTrans A R p (Nat.le_add_left e n₀)).comp (G e).val) =
       (Ideal.Quotient.mkₐ A (pAdicIdeal (A := R') p ^ e)).comp c
     rw [← AlgHom.comp_assoc, ← levelTrans_comp_levelMap (A := A) ρ p (Nat.le_add_left e n₀),
-      AlgHom.comp_assoc, (G e).2]
+      AlgHom.comp_assoc, (G e).property]
     exact hredcTrans e (n₀ + e) (Nat.le_add_left e n₀)
 
 end SuccessiveLifting
@@ -442,14 +442,14 @@ public theorem exists_envelopeHom_of_lift {A : DividedPowerRing.{u}} {B : Type v
       IdealPair.Hom.ofDPMorphism aE :=
     IdealPair.Hom.ext_toRingHom _ _ hb
   let data := (D.homEquiv E aE).symm ⟨pr, hpr⟩
-  refine ⟨data.1, data.2, ?_⟩
+  refine ⟨data.val, data.property, ?_⟩
   have hh := D.homEquiv_apply E aE data
-  have hval : (D.homEquiv E aE data).1 = pr :=
+  have hval : (D.homEquiv E aE data).val = pr :=
     congrArg Subtype.val ((D.homEquiv E aE).apply_symm_apply ⟨pr, hpr⟩)
-  have hpair : pr = IdealPair.Hom.comp (IdealPair.Hom.ofDPMorphism data.1) D.algebraMap :=
+  have hpair : pr = IdealPair.Hom.comp (IdealPair.Hom.ofDPMorphism data.val) D.algebraMap :=
     hval.symm.trans hh
   have hr := congrArg IdealPair.Hom.toRingHom hpair.symm
-  change data.1.toRingHom.comp D.algebraMap.toRingHom = pr.toRingHom at hr
+  change data.val.toRingHom.comp D.algebraMap.toRingHom = pr.toRingHom at hr
   simpa only [pr, IdealPair.Hom.ofRingHom] using hr
 
 end EnvelopeUniversal
@@ -490,12 +490,14 @@ section LevelRetract
 variable (s : AffineCrystallineSituation.{u, v})
 variable {P P' : Type u} [CommRing P] [Algebra s.A P] [CommRing P'] [Algebra s.A P']
 
-/-- **The retract of [Stacks, Tag 07L5] at every finite level of the `p`-adic tower.**
+/-- **The retract of [Stacks, Tag 07L5] at every finite level of the `p`-adic tower**, for a
+presentation with the strong lifting property of [Stacks, Tag 07K4].
 
-Let `A → P' → C` be a smooth presentation in the affine situation of [Stacks, Tag 07MD] and
-let `q : P ↠ P'` be any surjection of `A`-algebras, so that `A → P → C` is a second
-presentation.  Write `D = D_{P, γ}(J)` and `D' = D_{P', γ}(J')` for the two divided power
-envelopes.
+Let `A → P' → C` be a presentation in the affine situation of [Stacks, Tag 07MD] such that
+`P'/A` has the strong lifting property (`Algebra.HasStrongLiftingProperty`; a smooth `P'` has it,
+which is the case of [Stacks, Tag 07L5]) and let `q : P ↠ P'` be any surjection of
+`A`-algebras, so that `A → P → C` is a second presentation.  Write `D = D_{P, γ}(J)` and
+`D' = D_{P', γ}(J')` for the two divided power envelopes.
 
 Then the canonical map `ρ : D → D'` of [Stacks, Tag 07HB] is surjective, the divided power
 ideal `I_D` is the **full preimage** of `I_{D'}` under it, and for every level `e` at which the
@@ -519,8 +521,8 @@ endomorphism `b ∘ a` of `D̂`, through
 `Crystalline.map_algebraMap_comp_of_retract`: the preimage property makes the map induced by `a`
 on the augmentation targets injective, and the compatibility of `θ_e` with `A` is what makes `b`
 a map over `A` in the limit. -/
-public theorem exists_compatible_levelRetract (q : P →ₐ[s.A] P') (f' : P' →ₐ[s.A] s.C)
-    [Algebra.Smooth (s.A : Type u) P']
+public theorem exists_compatible_levelRetract_of_hasStrongLiftingProperty (q : P →ₐ[s.A] P')
+    (f' : P' →ₐ[s.A] s.C) (hSLP : Algebra.HasStrongLiftingProperty (s.A : Type u) P')
     (hq : Function.Surjective q) (hf' : Function.Surjective f') :
     ∃ ρ : DividedPowers.DPMorphism
         (presentationEnvelope s (f'.comp q)).object.dividedPowers
@@ -562,8 +564,6 @@ public theorem exists_compatible_levelRetract (q : P →ₐ[s.A] P') (f' : P' �
                         (A := (presentationEnvelope s (f'.comp q)).object) s.p ^ e)).comp
                     (presentationEnvelope s (f'.comp q)).structureMap.toRingHom := by
   classical
-  have hSLP : Algebra.HasStrongLiftingProperty (s.A : Type u) P' :=
-    Algebra.HasStrongLiftingProperty.of_smooth _ _
   set f : P →ₐ[s.A] s.C := f'.comp q with hf
   have hfsurj : Function.Surjective f := by
     intro y
@@ -583,7 +583,7 @@ public theorem exists_compatible_levelRetract (q : P →ₐ[s.A] P') (f' : P' �
       (by
         rw [Ideal.map_le_iff_le_comap]
         intro x hx
-        show f' (algebraMap s.A P' x) = 0
+        change f' (algebraMap s.A P' x) = 0
         rw [f'.commutes]
         have hx' : algebraMap s.A s.C x ∈ s.A.ideal.map (algebraMap s.A s.C) :=
           Ideal.mem_map_of_mem _ hx
@@ -596,9 +596,9 @@ public theorem exists_compatible_levelRetract (q : P →ₐ[s.A] P') (f' : P' �
     refine Ideal.span_le.mpr ?_
     rintro x ⟨n, hn, k, hk, rfl⟩
     have hkJ : k ∈ presentationKernel s f := by
-      show f k = 0
+      change f k = 0
       rw [hf]
-      show f' (q k) = 0
+      change f' (q k) = 0
       rw [show q k = 0 from hk]
       exact map_zero f'
     exact R.dividedPowers.dpow_mem (Nat.ne_of_gt hn)
@@ -646,7 +646,7 @@ public theorem exists_compatible_levelRetract (q : P →ₐ[s.A] P') (f' : P' �
       Type u))) := by
     intro e he
     refine ⟨e, ?_⟩
-    show ((s.p : ℕ) : levelQuot R s.p e) ^ e = 0
+    change ((s.p : ℕ) : levelQuot R s.p e) ^ e = 0
     rw [← map_natCast (Ideal.Quotient.mk (pAdicIdeal (A := R) s.p ^ e)) s.p, ← map_pow,
       Ideal.Quotient.eq_zero_iff_mem]
     exact Ideal.pow_mem_pow (Ideal.subset_span (Set.mem_singleton _)) e
@@ -750,10 +750,10 @@ public theorem exists_compatible_levelRetract (q : P →ₐ[s.A] P') (f' : P' �
         DFunLike.congr_fun (hθstruct e he he') x
       have hρx : ρ (env.structureMap x) = env'.structureMap x :=
         DFunLike.congr_fun hρstruct x
-      show (levelMap ρalg s.p e) ((θ e he he') (env'.structureMap x)) =
+      change (levelMap ρalg s.p e) ((θ e he he') (env'.structureMap x)) =
         Ideal.Quotient.mk (pAdicIdeal (A := R') s.p ^ e) (env'.structureMap x)
       rw [hθx]
-      show Ideal.Quotient.mk (pAdicIdeal (A := R') s.p ^ e) (ρ (env.structureMap x)) = _
+      change Ideal.Quotient.mk (pAdicIdeal (A := R') s.p ^ e) (ρ (env.structureMap x)) = _
       rw [hρx]
     · apply RingHom.ext
       intro x
@@ -762,7 +762,7 @@ public theorem exists_compatible_levelRetract (q : P →ₐ[s.A] P') (f' : P' �
       have h3 : (levelMap ρalg s.p e) ((β e) x) =
           Ideal.Quotient.mk (pAdicIdeal (A := R') s.p ^ e) (c x) :=
         DFunLike.congr_fun (hβlift e) x
-      show (levelMap ρalg s.p e) ((θ e he he') (env'.algebraMap.toRingHom x)) =
+      change (levelMap ρalg s.p e) ((θ e he he') (env'.algebraMap.toRingHom x)) =
         Ideal.Quotient.mk (pAdicIdeal (A := R') s.p ^ e) (env'.algebraMap.toRingHom x)
       rw [hβx, h3]
       rfl
@@ -798,7 +798,7 @@ public theorem exists_compatible_levelRetract (q : P →ₐ[s.A] P') (f' : P' �
         DFunLike.congr_fun (hθstruct e he he') x
       have h2 : (θ m hm hm') (env'.structureMap x) = (aQ m hm) x :=
         DFunLike.congr_fun (hθstruct m hm hm') x
-      show Ideal.Quotient.factor
+      change Ideal.Quotient.factor
           (Ideal.pow_le_pow_right (I := pAdicIdeal (A := R) s.p) hme)
           ((θ e he he') (env'.structureMap x)) = (θ m hm hm') (env'.structureMap x)
       rw [h1, h2]
@@ -813,7 +813,7 @@ public theorem exists_compatible_levelRetract (q : P →ₐ[s.A] P') (f' : P' �
         DFunLike.congr_fun (hβcompat m e hme) x
       have h4 := DFunLike.congr_fun
         (levelTrans_toRingHom (A := (s.A : Type u)) (R := (R : Type u)) s.p hme) ((β e) x)
-      show Ideal.Quotient.factor
+      change Ideal.Quotient.factor
           (Ideal.pow_le_pow_right (I := pAdicIdeal (A := R) s.p) hme)
           ((θ e he he') (env'.algebraMap.toRingHom x)) =
         (θ m hm hm') (env'.algebraMap.toRingHom x)
@@ -829,6 +829,56 @@ public theorem exists_compatible_levelRetract (q : P →ₐ[s.A] P') (f' : P' �
       (hθcompat m e (hNn₀.trans hm) (hN'n₀.trans hm) (hNn₀.trans he) (hN'n₀.trans he) hme)
   · exact congrArg DividedPowers.DPMorphism.toRingHom
       (hθstruct e (hNn₀.trans he) (hN'n₀.trans he))
+
+/-- **The retract of [Stacks, Tag 07L5] at every finite level of the `p`-adic tower**, for a
+smooth presentation `A → P' → C`: the smooth instance of
+`Crystalline.exists_compatible_levelRetract_of_hasStrongLiftingProperty`, smoothness entering only
+through the strong lifting property of [Stacks, Tag 07K4]
+(`Algebra.HasStrongLiftingProperty.of_smooth`). -/
+public theorem exists_compatible_levelRetract (q : P →ₐ[s.A] P') (f' : P' →ₐ[s.A] s.C)
+    [Algebra.Smooth (s.A : Type u) P']
+    (hq : Function.Surjective q) (hf' : Function.Surjective f') :
+    ∃ ρ : DividedPowers.DPMorphism
+        (presentationEnvelope s (f'.comp q)).object.dividedPowers
+        (presentationEnvelope s f').object.dividedPowers,
+      ρ.comp (presentationEnvelope s (f'.comp q)).structureMap =
+          (presentationEnvelope s f').structureMap ∧
+        ρ.toRingHom.comp (presentationEnvelope s (f'.comp q)).algebraMap.toRingHom =
+          (presentationEnvelope s f').algebraMap.toRingHom.comp q.toRingHom ∧
+        Function.Surjective ρ ∧
+        (∀ u : (presentationEnvelope s (f'.comp q)).object,
+          ρ u ∈ (presentationEnvelope s f').object.ideal →
+            u ∈ (presentationEnvelope s (f'.comp q)).object.ideal) ∧
+        ∃ (N : ℕ) (hlev : ∀ e, N ≤ e →
+            pAdicIdeal (A := (presentationEnvelope s (f'.comp q)).object) s.p ^ e ≤
+                (presentationEnvelope s (f'.comp q)).object.ideal ∧
+              (presentationEnvelope s (f'.comp q)).object.dividedPowers.IsSubDPIdeal
+                (pAdicIdeal (A := (presentationEnvelope s (f'.comp q)).object) s.p ^ e)),
+          ∃ θ : ∀ (e : ℕ) (he : N ≤ e), DividedPowers.DPMorphism
+              (presentationEnvelope s f').object.dividedPowers
+              (DividedPowers.quotientDividedPowers
+                (presentationEnvelope s (f'.comp q)).object.ideal
+                (presentationEnvelope s (f'.comp q)).object.dividedPowers s.p e
+                (hlev e he).1 (hlev e he).2),
+            (∀ e (he : N ≤ e),
+              (Ideal.quotientMap
+                  (pAdicIdeal (A := (presentationEnvelope s f').object) s.p ^ e) ρ.toRingHom
+                  (levelPAdicIdeal_pow_le_comap ρ.toRingHom s.p e)).comp (θ e he).toRingHom =
+                Ideal.Quotient.mk
+                  (pAdicIdeal (A := (presentationEnvelope s f').object) s.p ^ e)) ∧
+              (∀ (m e : ℕ) (hm : N ≤ m) (he : N ≤ e) (hme : m ≤ e),
+                (Ideal.Quotient.factor (Ideal.pow_le_pow_right
+                    (I := pAdicIdeal
+                      (A := (presentationEnvelope s (f'.comp q)).object) s.p) hme)).comp
+                  (θ e he).toRingHom = (θ m hm).toRingHom) ∧
+              ∀ (e : ℕ) (he : N ≤ e),
+                (θ e he).toRingHom.comp (presentationEnvelope s f').structureMap.toRingHom =
+                  (Ideal.Quotient.mk
+                      (pAdicIdeal
+                        (A := (presentationEnvelope s (f'.comp q)).object) s.p ^ e)).comp
+                    (presentationEnvelope s (f'.comp q)).structureMap.toRingHom :=
+  exists_compatible_levelRetract_of_hasStrongLiftingProperty s q f'
+    (Algebra.HasStrongLiftingProperty.of_smooth _ _) hq hf'
 
 end LevelRetract
 
@@ -916,7 +966,7 @@ private theorem adicCompletion_ext_evalₐ {R : Type u} [CommRing R] (J : Ideal 
     simpa [RingHom.injective_iff_ker_eq_bot, Ideal.Quotient.factor_ker] using
       Ideal.map_mk_eq_bot_of_le (le_of_eq hEq.symm)
   refine hinj ?_
-  show (Ideal.Quotient.factor (le_of_eq hEq)) (AdicCompletion.eval J R n x) =
+  change (Ideal.Quotient.factor (le_of_eq hEq)) (AdicCompletion.eval J R n x) =
     (Ideal.Quotient.factor (le_of_eq hEq)) (AdicCompletion.eval J R n y)
   simpa [← AdicCompletion.factor_eval_eq_evalₐ] using h n
 
@@ -968,10 +1018,10 @@ public theorem exists_completionRetract [Fact p.Prime]
     (hcompat : ∀ (m e : ℕ) (hm : N ≤ m) (he : N ≤ e) (hme : m ≤ e),
       (Ideal.Quotient.factor (Ideal.pow_le_pow_right (I := pAdicIdeal (A := A) p) hme)).comp
           (θ e he).toRingHom = (θ m hm).toRingHom) :
-    ∃ (a : (completedDividedPowers I γ p hp).1.DPMorphism
-        (completedDividedPowers I' γ' p hp').1)
-      (b : (completedDividedPowers I' γ' p hp').1.DPMorphism
-        (completedDividedPowers I γ p hp).1),
+    ∃ (a : (completedDividedPowers I γ p hp).val.DPMorphism
+        (completedDividedPowers I' γ' p hp').val)
+      (b : (completedDividedPowers I' γ' p hp').val.DPMorphism
+        (completedDividedPowers I γ p hp).val),
       a.comp b = DividedPowers.DPMorphism.id _ ∧
       (∀ x : A, a.toRingHom (algebraMap A (AdicCompletion (pAdicIdeal (A := A) p) A) x) =
         algebraMap A' (AdicCompletion (pAdicIdeal (A := A') p) A') (ρ.toRingHom x)) ∧
@@ -984,10 +1034,10 @@ public theorem exists_completionRetract [Fact p.Prime]
     DividedPowers.eventually_isDividedPowerCompletionLimit.{u, u} I γ p hp
   obtain ⟨NB, hlevB, hlimB⟩ :=
     DividedPowers.eventually_isDividedPowerCompletionLimit.{u, u} I' γ' p hp'
-  change (∀ e (he : NA ≤ e), (completedDividedPowers I γ p hp).1.IsDPMorphism
+  change (∀ e (he : NA ≤ e), (completedDividedPowers I γ p hp).val.IsDPMorphism
       (quotientDividedPowers I γ p e (hlevA e he).1 (hlevA e he).2)
       (AdicCompletion.evalₐ (pAdicIdeal (A := A) p) e).toRingHom) ∧ _ at hlimA
-  change (∀ e (he : NB ≤ e), (completedDividedPowers I' γ' p hp').1.IsDPMorphism
+  change (∀ e (he : NB ≤ e), (completedDividedPowers I' γ' p hp').val.IsDPMorphism
       (quotientDividedPowers I' γ' p e (hlevB e he).1 (hlevB e he).2)
       (AdicCompletion.evalₐ (pAdicIdeal (A := A') p) e).toRingHom) ∧ _ at hlimB
   set N₀ : ℕ := max (max N NA) NB with hN₀def
@@ -1004,7 +1054,7 @@ public theorem exists_completionRetract [Fact p.Prime]
   have hleρ : ∀ e : ℕ, pAdicIdeal (A := A) p ^ k e ≤
       (pAdicIdeal (A := A') p ^ e).comap ρ.toRingHom := fun e =>
     le_trans (Ideal.pow_le_pow_right (hek e)) (levelPAdicIdeal_pow_le_comap ρ.toRingHom p e)
-  let coneA : ∀ (e : ℕ) (he : NB ≤ e), (completedDividedPowers I γ p hp).1.DPMorphism
+  let coneA : ∀ (e : ℕ) (he : NB ≤ e), (completedDividedPowers I γ p hp).val.DPMorphism
       (quotientDividedPowers I' γ' p e (hlevB e he).1 (hlevB e he).2) := fun e he =>
     DividedPowers.DPMorphism.comp
       (DividedPowers.DPMorphism.mk' (isDPMorphism_levelQuotientMap γ γ' p ρ (hleρ e)
@@ -1026,7 +1076,7 @@ public theorem exists_completionRetract [Fact p.Prime]
       (AdicCompletion.evalₐ (pAdicIdeal (A := A) p) (k e) x)
     rw [← hw]
     rfl
-  obtain ⟨a, ha, -⟩ := hlimB.2 (completionIdeal I p hp) (completedDividedPowers I γ p hp).1
+  obtain ⟨a, ha, -⟩ := hlimB.2 (completionIdeal I p hp) (completedDividedPowers I γ p hp).val
     coneA hconeA
   -- the cone `Â' → A ⧸ (p)^e` whose limit is `b`
   have hdescB : ∀ e : ℕ, DividedPowers.IsDPMorphism
@@ -1035,7 +1085,7 @@ public theorem exists_completionRetract [Fact p.Prime]
       (levelDescend p (k e) (θ (k e) (hkN e)).toRingHom) := fun e =>
     isDPMorphism_levelDescend γ γ' p (k e) (θ (k e) (hkN e)).toRingHom _ _ _ _
       (θ (k e) (hkN e)).isDPMorphism
-  let coneB : ∀ (e : ℕ) (he : NA ≤ e), (completedDividedPowers I' γ' p hp').1.DPMorphism
+  let coneB : ∀ (e : ℕ) (he : NA ≤ e), (completedDividedPowers I' γ' p hp').val.DPMorphism
       (quotientDividedPowers I γ p e (hlevA e he).1 (hlevA e he).2) := fun e he =>
     DividedPowers.DPMorphism.comp
       (DividedPowers.DPMorphism.mk' (isDPMorphism_factorPow I γ p
@@ -1063,14 +1113,14 @@ public theorem exists_completionRetract [Fact p.Prime]
     have hθ := congrArg (fun g : A' →+* A ⧸ pAdicIdeal (A := A) p ^ k m => g y)
       (hcompat (k m) (k e) (hkN m) (hkN e) (hkmono hme))
     simp only [RingHom.comp_apply] at hθ
-    show Ideal.Quotient.factor _ (Ideal.Quotient.factor _ ((θ (k e) (hkN e)).toRingHom y)) =
+    change Ideal.Quotient.factor _ (Ideal.Quotient.factor _ ((θ (k e) (hkN e)).toRingHom y)) =
       Ideal.Quotient.factor _ ((θ (k m) (hkN m)).toRingHom y)
     rw [← hθ]
     obtain ⟨w, hw⟩ := Ideal.Quotient.mk_surjective ((θ (k e) (hkN e)).toRingHom y)
     rw [← hw]
     rfl
   obtain ⟨b, hb, -⟩ := hlimA.2 (completionIdeal I' p hp')
-    (completedDividedPowers I' γ' p hp').1 coneB hconeB
+    (completedDividedPowers I' γ' p hp').val coneB hconeB
   -- `b` reduces to `θ_e` at every level at which both are defined
   have hbval : ∀ (e : ℕ) (heA : NA ≤ e) (heN : N ≤ e)
       (x : AdicCompletion (pAdicIdeal (A := A') p) A'),
@@ -1090,11 +1140,11 @@ public theorem exists_completionRetract [Fact p.Prime]
     have hθ := congrArg (fun g : A' →+* A ⧸ pAdicIdeal (A := A) p ^ e => g y)
       (hcompat e (k e) heN (hkN e) (hek e))
     simp only [RingHom.comp_apply] at hθ
-    show Ideal.Quotient.factor _ ((θ (k e) (hkN e)).toRingHom y) = (θ e heN).toRingHom y
+    change Ideal.Quotient.factor _ ((θ (k e) (hkN e)).toRingHom y) = (θ e heN).toRingHom y
     exact hθ
   refine ⟨a, b, ?_, ?_, ?_⟩
   · -- `a ∘ b = id`, by the uniqueness half of the universal property of `Â'`
-    refine (hlimB.2 (completionIdeal I' p hp') (completedDividedPowers I' γ' p hp').1
+    refine (hlimB.2 (completionIdeal I' p hp') (completedDividedPowers I' γ' p hp').val
       (fun e he => DividedPowers.DPMorphism.mk' (hlimB.1 e he))
       (fun m e hm he hme => RingHom.ext fun x ↦
         AdicCompletion.factorPow_evalₐ (pAdicIdeal (A := A') p) hme x)).unique ?_ (fun e he => rfl)
@@ -1104,7 +1154,7 @@ public theorem exists_completionRetract [Fact p.Prime]
       A' ⧸ pAdicIdeal (A := A') p ^ e => g (b.toRingHom x)) (ha e he)
     simp only [RingHom.comp_apply] at hax
     rw [RingHom.comp_apply]
-    show AdicCompletion.evalₐ (pAdicIdeal (A := A') p) e (a.toRingHom (b.toRingHom x)) =
+    change AdicCompletion.evalₐ (pAdicIdeal (A := A') p) e (a.toRingHom (b.toRingHom x)) =
       AdicCompletion.evalₐ (pAdicIdeal (A := A') p) e x
     rw [show AdicCompletion.evalₐ (pAdicIdeal (A := A') p) e (a.toRingHom (b.toRingHom x)) =
         (coneA e he).toRingHom (b.toRingHom x) from hax, hconeAval e he,
@@ -1117,12 +1167,12 @@ public theorem exists_completionRetract [Fact p.Prime]
       (hsplit (k e) (hkN e))
     simp only [RingHom.comp_apply] at hs
     obtain ⟨w, hw⟩ := Ideal.Quotient.mk_surjective ((θ (k e) (hkN e)).toRingHom y)
-    show Ideal.quotientMap _ ρ.toRingHom (hleρ e)
+    change Ideal.quotientMap _ ρ.toRingHom (hleρ e)
         (levelDescend p (k e) (θ (k e) (hkN e)).toRingHom (Ideal.Quotient.mk _ y)) =
       Ideal.Quotient.factor _ (Ideal.Quotient.mk _ y)
     rw [levelDescend_mk, ← hw]
     rw [← hw] at hs
-    show Ideal.Quotient.mk (pAdicIdeal (A := A') p ^ e) (ρ.toRingHom w) =
+    change Ideal.Quotient.mk (pAdicIdeal (A := A') p ^ e) (ρ.toRingHom w) =
       Ideal.Quotient.mk (pAdicIdeal (A := A') p ^ e) y
     have hs' : Ideal.Quotient.mk (pAdicIdeal (A := A') p ^ k e) (ρ.toRingHom w) =
         Ideal.Quotient.mk (pAdicIdeal (A := A') p ^ k e) y := hs
@@ -1161,9 +1211,12 @@ section CompletedRetract
 variable (s : AffineCrystallineSituation.{u, v})
 variable {P P' : Type u} [CommRing P] [Algebra s.A P] [CommRing P'] [Algebra s.A P']
 
-/-- **The retract of [Stacks, Lemma 60.17.5, Tag 07L5] between the `p`-adic completions.**
+/-- **The retract of [Stacks, Lemma 60.17.5, Tag 07L5] between the `p`-adic completions**, for a
+presentation with the strong lifting property of [Stacks, Tag 07K4].
 
-Let `A → P' → C` be a smooth presentation in the affine situation of [Stacks, Tag 07MD] and let
+Let `A → P' → C` be a presentation in the affine situation of [Stacks, Tag 07MD] such that
+`P'/A` has the strong lifting property (`Algebra.HasStrongLiftingProperty`; a smooth `P'` has it)
+and let
 `q : P ↠ P'` be any surjection of `A`-algebras, so that `A → P → C` is a second presentation.
 Write `D = D_{P, γ}(J)` and `D' = D_{P', γ}(J')` for the two divided power envelopes and `D̂`,
 `D̂'` for their `p`-adic completions.
@@ -1197,8 +1250,8 @@ the proof of [Stacks, Proposition 60.17.4, Tag 07JH] and then says "It remains t
 this map is horizontal, i.e., compatible with connections, which we omit."  That horizontality
 is `Crystalline.nabla_taylorSum_eq`.  The equivalence itself is
 `Crystalline.exists_presentation_retract_pairEquivalence`. -/
-public theorem exists_completedEnvelopeRetract (q : P →ₐ[s.A] P') (f' : P' →ₐ[s.A] s.C)
-    [Algebra.Smooth (s.A : Type u) P']
+public theorem exists_completedEnvelopeRetract_of_hasStrongLiftingProperty (q : P →ₐ[s.A] P')
+    (f' : P' →ₐ[s.A] s.C) (hSLP : Algebra.HasStrongLiftingProperty (s.A : Type u) P')
     (hq : Function.Surjective q) (hf' : Function.Surjective f') :
     ∃ ρ : DividedPowers.DPMorphism
         (presentationEnvelope s (f'.comp q)).object.dividedPowers
@@ -1214,20 +1267,20 @@ public theorem exists_completedEnvelopeRetract (q : P →ₐ[s.A] P') (f' : P' �
           ∃ (a : (DividedPowers.completedDividedPowers
                 (presentationEnvelope s (f'.comp q)).object.ideal
                 (presentationEnvelope s (f'.comp q)).object.dividedPowers s.p
-                (presentationEnvelope_prime_nilpotent s (f'.comp q) (hf'.comp hq))).1.DPMorphism
+                (presentationEnvelope_prime_nilpotent s (f'.comp q) (hf'.comp hq))).val.DPMorphism
               (DividedPowers.completedDividedPowers
                 (presentationEnvelope s f').object.ideal
                 (presentationEnvelope s f').object.dividedPowers s.p
-                (presentationEnvelope_prime_nilpotent s f' hf')).1)
+                (presentationEnvelope_prime_nilpotent s f' hf')).val)
             (b : (DividedPowers.completedDividedPowers
                 (presentationEnvelope s f').object.ideal
                 (presentationEnvelope s f').object.dividedPowers s.p
-                (presentationEnvelope_prime_nilpotent s f' hf')).1.DPMorphism
+                (presentationEnvelope_prime_nilpotent s f' hf')).val.DPMorphism
               (DividedPowers.completedDividedPowers
                 (presentationEnvelope s (f'.comp q)).object.ideal
                 (presentationEnvelope s (f'.comp q)).object.dividedPowers s.p
                 (presentationEnvelope_prime_nilpotent s (f'.comp q)
-                  (hf'.comp hq))).1),
+                  (hf'.comp hq))).val),
             a.comp b = DividedPowers.DPMorphism.id _ ∧
               (∀ x : (presentationEnvelope s (f'.comp q)).object,
                 a.toRingHom (algebraMap _ _ x) = algebraMap _ _ (ρ.toRingHom x)) ∧
@@ -1237,7 +1290,7 @@ public theorem exists_completedEnvelopeRetract (q : P →ₐ[s.A] P') (f' : P' �
                   ((presentationEnvelope s (f'.comp q)).structureMap.toRingHom x) := by
   classical
   obtain ⟨ρ, hρstruct, hρalg, hρsurj, hρpre, N, hlev, θ, hsplit, hcompat, hθstruct⟩ :=
-    exists_compatible_levelRetract s q f' hq hf'
+    exists_compatible_levelRetract_of_hasStrongLiftingProperty s q f' hSLP hq hf'
   refine ⟨ρ, hρstruct, hρalg, hρsurj, hρpre, ?_⟩
   let : Algebra (DividedPowers.IntegersAtPrime s.p)
       ((presentationEnvelope s (f'.comp q)).object : Type u) :=
@@ -1260,6 +1313,52 @@ public theorem exists_completedEnvelopeRetract (q : P →ₐ[s.A] P') (f' : P' �
   exact (DFunLike.congr_fun (hθstruct e he) x).trans
     (AdicCompletion.evalₐ_of
       (pAdicIdeal (A := (presentationEnvelope s (f'.comp q)).object) s.p) e _).symm
+
+/-- **The retract of the first assertion of [Stacks, Lemma 60.17.5, Tag 07L5] between the
+`p`-adic completions**, for a smooth presentation `A → P' → C`: the smooth instance of
+`Crystalline.exists_completedEnvelopeRetract_of_hasStrongLiftingProperty`, smoothness entering
+only through the strong lifting property of [Stacks, Tag 07K4]
+(`Algebra.HasStrongLiftingProperty.of_smooth`). -/
+public theorem exists_completedEnvelopeRetract (q : P →ₐ[s.A] P') (f' : P' →ₐ[s.A] s.C)
+    [Algebra.Smooth (s.A : Type u) P']
+    (hq : Function.Surjective q) (hf' : Function.Surjective f') :
+    ∃ ρ : DividedPowers.DPMorphism
+        (presentationEnvelope s (f'.comp q)).object.dividedPowers
+        (presentationEnvelope s f').object.dividedPowers,
+      ρ.comp (presentationEnvelope s (f'.comp q)).structureMap =
+          (presentationEnvelope s f').structureMap ∧
+        ρ.toRingHom.comp (presentationEnvelope s (f'.comp q)).algebraMap.toRingHom =
+            (presentationEnvelope s f').algebraMap.toRingHom.comp q.toRingHom ∧
+          Function.Surjective ρ ∧
+          (∀ u : (presentationEnvelope s (f'.comp q)).object,
+            ρ u ∈ (presentationEnvelope s f').object.ideal →
+              u ∈ (presentationEnvelope s (f'.comp q)).object.ideal) ∧
+          ∃ (a : (DividedPowers.completedDividedPowers
+                (presentationEnvelope s (f'.comp q)).object.ideal
+                (presentationEnvelope s (f'.comp q)).object.dividedPowers s.p
+                (presentationEnvelope_prime_nilpotent s (f'.comp q) (hf'.comp hq))).val.DPMorphism
+              (DividedPowers.completedDividedPowers
+                (presentationEnvelope s f').object.ideal
+                (presentationEnvelope s f').object.dividedPowers s.p
+                (presentationEnvelope_prime_nilpotent s f' hf')).val)
+            (b : (DividedPowers.completedDividedPowers
+                (presentationEnvelope s f').object.ideal
+                (presentationEnvelope s f').object.dividedPowers s.p
+                (presentationEnvelope_prime_nilpotent s f' hf')).val.DPMorphism
+              (DividedPowers.completedDividedPowers
+                (presentationEnvelope s (f'.comp q)).object.ideal
+                (presentationEnvelope s (f'.comp q)).object.dividedPowers s.p
+                (presentationEnvelope_prime_nilpotent s (f'.comp q)
+                  (hf'.comp hq))).val),
+            a.comp b = DividedPowers.DPMorphism.id _ ∧
+              (∀ x : (presentationEnvelope s (f'.comp q)).object,
+                a.toRingHom (algebraMap _ _ x) = algebraMap _ _ (ρ.toRingHom x)) ∧
+              ∀ x : (s.A : Type u), b.toRingHom
+                  (algebraMap _ _ ((presentationEnvelope s f').structureMap.toRingHom x)) =
+                algebraMap _ _
+                  ((presentationEnvelope s (f'.comp q)).structureMap.toRingHom x) :=
+  exists_completedEnvelopeRetract_of_hasStrongLiftingProperty s q f'
+    (Algebra.HasStrongLiftingProperty.of_smooth _ _) hq hf'
 
 end CompletedRetract
 

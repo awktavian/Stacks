@@ -209,7 +209,7 @@ theorem isIso_toRange (f : F' ⟶ F) (h : ∀ U, Function.Injective (f.app U).ho
   have : ∀ U, IsIso ((toRange f).app U) := fun U ↦ by
     rw [ConcreteCategory.isIso_iff_bijective]
     refine ⟨fun x y hxy ↦ h U (congrArg Subtype.val hxy), fun y ↦ ?_⟩
-    obtain ⟨x, hx⟩ := RingHom.mem_range.mp y.2
+    obtain ⟨x, hx⟩ := RingHom.mem_range.mp y.property
     exact ⟨x, Subtype.ext hx⟩
   exact NatIso.isIso_of_isIso_app _
 

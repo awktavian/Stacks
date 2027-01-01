@@ -53,11 +53,11 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- **The sections of a power of the kernel ideal sheaf over an étale chart are fewer than the
 cutoff**: they are regular functions on the chart. -/
 theorem hasCardinalLT_kernelIdealSheafZPow_sections {X Z : AlgebraicSpaces B S hS} (i : Z ⟶ X)
-    (n : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ) :
+    (n : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ) :
     HasCardinalLT ((kernelIdealSheafZPow B S hS i n).toSheafOfModules.val.obj U) B.cutoff := by
   refine (hasCardinalLT_iff_cardinal_mk_lt _ _).2 ?_
   refine lt_of_le_of_lt ?_ (mk_sections_structureRingSheaf_lt_cutoff B S hS X U.unop)
-  exact Cardinal.mk_le_of_injective (f := fun x => (x.1 :
+  exact Cardinal.mk_le_of_injective (f := fun x => (x.val :
     ToType ((structureRingSheaf B S hS X).obj.obj U))) fun _ _ h => Subtype.ext h
 
 attribute [local instance] pointTopology
@@ -98,7 +98,7 @@ theorem hasBoundedChartSections_conormalAlgebraSheafOfImmersion
     power_lt_of_isStrongPrelimit B.aleph0_lt_cutoff B.cutoff_isStrongPrelimit hsup
       B.aleph0_lt_cutoff, fun O => ?_⟩
   have hO : IsAffine ((SmallEtale.toOver B S hS Z₀ ⋙ BigFppfOver.toScheme B S hS).obj
-      (openChart B S hS Z₀ V (O : (chartScheme V).Opens))) := O.2
+      (openChart B S hS Z₀ V (O : (chartScheme V).Opens))) := O.property
   exact mk_gradedAlgebraSheaf_sections_le B S hS _ _ _
     (fun _ hn => isZero_conormalAlgebraOfImmersion_piece_of_neg B S hS hX hZ i hi hn) _ hO
     fun n => (hcΩ n O).trans (le_ciSup Cardinal.bddAbove_of_small (⟨n⟩ : ULift.{u} ℕ))

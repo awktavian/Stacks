@@ -122,9 +122,9 @@ private theorem notMem_of_dense_preimage_compl {α β : Type*} [TopologicalSpace
   have hxR : x ∈ Set.range g := by
     have hx : x ∈ closure ({x} : Set β) := subset_closure rfl
     obtain ⟨c, -, hcx⟩ := hxC ▸ hx
-    exact hcx ▸ c.2
+    exact hcx ▸ c.property
   have hUopen : IsOpen (((↑) : ↥(Set.range g) → β) ⁻¹' Nᶜ) :=
-    hN.isOpen_compl.preimage continuous_subtype_val
+    hN.isOpen_compl.preimage continuous_subtypeVal
   have hUdense : Dense (((↑) : ↥(Set.range g) → β) ⁻¹' Nᶜ) := by
     have himg : ((↑) : ↥(Set.range g) → β) '' (((↑) : ↥(Set.range g) → β) ⁻¹' Nᶜ) =
         Nᶜ ∩ Set.range g := by
@@ -138,12 +138,12 @@ private theorem notMem_of_dense_preimage_compl {α β : Type*} [TopologicalSpace
   have hlf' : LocallyFinite fun C : irreducibleComponents ↥(Set.range g) ↦
       (C : Set ↥(Set.range g)) := by
     simpa [Set.preimage_image_eq _ Subtype.val_injective] using
-      hlf.preimage_continuous (continuous_subtype_val (p := fun y ↦ y ∈ Set.range g))
+      hlf.preimage_continuous (continuous_subtypeVal (p := fun y ↦ y ∈ Set.range g))
   have hCeq : (C : Set ↥(Set.range g)) = closure {(⟨x, hxR⟩ : ↥(Set.range g))} := by
     rw [hval.isInducing.closure_eq_preimage_closure_image, Set.image_singleton, hxC,
       Set.preimage_image_eq _ Subtype.val_injective]
   have hgp : closure ({(⟨x, hxR⟩ : ↥(Set.range g))} : Set ↥(Set.range g)) ∈
-      irreducibleComponents ↥(Set.range g) := hCeq ▸ C.2
+      irreducibleComponents ↥(Set.range g) := hCeq ▸ C.property
   exact mem_of_mem_genericPoints_of_dense_of_locallyFinite hlf' hUopen hUdense hgp
 
 variable (p : X ⟶ D.space) (hp : D.IsGood p)
@@ -162,54 +162,54 @@ component of `|Z|` by Stacks 0EE6; the components of `|Z|` are locally finite by
 that dense open subset contains the generic point of `W`; and a `W` inside `E` would have that
 point in `|E|`. -/
 theorem not_le_vanishingLocus_of_cycleCoeffOfClosedSubspace_ne_zero
-    (hZdim : deltaDimensionSubspace D p hp Z.1 Z.2 ≤ (k : EInt))
-    (hCartier : IsEffectiveCartierDivisor D.site D.base D.base_mem ⟨Z.1.toFunctor, Z.2.1⟩
+    (hZdim : deltaDimensionSubspace D p hp Z.val Z.property ≤ (k : EInt))
+    (hCartier : IsEffectiveCartierDivisor D.site D.base D.base_mem ⟨Z.val.toFunctor, Z.property.1⟩
       (interOnClosedSubspace D p hp L s Z))
-    (γZ : points D.site D.base D.base_mem Z.1.toFunctor →
-      GeometricPoint D.site D.base D.base_mem Z.1.toFunctor)
+    (γZ : points D.site D.base D.base_mem Z.val.toFunctor →
+      GeometricPoint D.site D.base D.base_mem Z.val.toFunctor)
     (W : IntegralClosedSubspace D.site D.base D.base_mem X)
-    (hW : cycleCoeffOfClosedSubspace D p hp Z.1 Z.2 k γZ W ≠ 0) :
-    ¬ W.subspace ≤ (vanishingLocus D p hp L s).1 := by
+    (hW : cycleCoeffOfClosedSubspace D p hp Z.val Z.property k γZ W ≠ 0) :
+    ¬ W.subspace ≤ (vanishingLocus D p hp L s).val := by
   intro hle
   obtain ⟨C, hC⟩ := exists_irreducibleComponents_of_cycleCoeffOfClosedSubspace_ne_zero D p hp
-    Z.1 Z.2 k γZ hZdim W hW
+    Z.val Z.property k γZ hZdim W hW
   have hgen : closure {W.ambientGenericPoint D.site D.base D.base_mem} =
       subspacePointSet D.site D.base D.base_mem X W.subspace :=
     W.isGenericPoint_ambientGenericPoint D.site D.base D.base_mem hp.1
-  have hTcl : IsClosed (subspacePointSet D.site D.base D.base_mem X Z.1) :=
-    isClosed_subspacePointSet_of_isClosedSubspace D hp.1 Z.1 Z.2
+  have hTcl : IsClosed (subspacePointSet D.site D.base D.base_mem X Z.val) :=
+    isClosed_subspacePointSet_of_isClosedSubspace D hp.1 Z.val Z.property
   have hEcl : IsClosed (subspacePointSet D.site D.base D.base_mem X
-      (vanishingLocus D p hp L s).1) :=
-    isClosed_subspacePointSet_of_isClosedSubspace D hp.1 _ (vanishingLocus D p hp L s).2
+      (vanishingLocus D p hp L s).val) :=
+    isClosed_subspacePointSet_of_isClosedSubspace D hp.1 _ (vanishingLocus D p hp L s).property
   have hg : Topology.IsClosedEmbedding
-      (pointsMap D.site D.base D.base_mem Z.1.toFunctor Z.1.ι) :=
-    isClosedEmbedding_pointsMap_of_isClosedImmersion D.site D.base D.base_mem hp.1 Z.2.2
-  have hcompl : subspacePointSet D.site D.base D.base_mem Z.1.toFunctor
-      (openComplement D.site D.base D.base_mem (interOnClosedSubspace D p hp L s Z).1) =
-      (subspacePointSet D.site D.base D.base_mem Z.1.toFunctor
-        (interOnClosedSubspace D p hp L s Z).1)ᶜ :=
+      (pointsMap D.site D.base D.base_mem Z.val.toFunctor Z.val.ι) :=
+    isClosedEmbedding_pointsMap_of_isClosedImmersion D.site D.base D.base_mem hp.1 Z.property.2
+  have hcompl : subspacePointSet D.site D.base D.base_mem Z.val.toFunctor
+      (openComplement D.site D.base D.base_mem (interOnClosedSubspace D p hp L s Z).val) =
+      (subspacePointSet D.site D.base D.base_mem Z.val.toFunctor
+        (interOnClosedSubspace D p hp L s Z).val)ᶜ :=
     range_pointsMap_ι_openComplement D.site D.base D.base_mem _
-  have hinter : subspacePointSet D.site D.base D.base_mem Z.1.toFunctor
-      (interOnClosedSubspace D p hp L s Z).1 =
-      pointsMap D.site D.base D.base_mem Z.1.toFunctor Z.1.ι ⁻¹'
-        subspacePointSet D.site D.base D.base_mem X (vanishingLocus D p hp L s).1 :=
-    subspacePointSet_preimage D.site D.base D.base_mem Z.1.ι (vanishingLocus D p hp L s).1
-  have hdense : Dense (pointsMap D.site D.base D.base_mem Z.1.toFunctor Z.1.ι ⁻¹'
-      (subspacePointSet D.site D.base D.base_mem X (vanishingLocus D p hp L s).1)ᶜ) := by
-    have h : Dense (subspacePointSet D.site D.base D.base_mem Z.1.toFunctor
-        (openComplement D.site D.base D.base_mem (interOnClosedSubspace D p hp L s Z).1)) :=
+  have hinter : subspacePointSet D.site D.base D.base_mem Z.val.toFunctor
+      (interOnClosedSubspace D p hp L s Z).val =
+      pointsMap D.site D.base D.base_mem Z.val.toFunctor Z.val.ι ⁻¹'
+        subspacePointSet D.site D.base D.base_mem X (vanishingLocus D p hp L s).val :=
+    subspacePointSet_preimage D.site D.base D.base_mem Z.val.ι (vanishingLocus D p hp L s).val
+  have hdense : Dense (pointsMap D.site D.base D.base_mem Z.val.toFunctor Z.val.ι ⁻¹'
+      (subspacePointSet D.site D.base D.base_mem X (vanishingLocus D p hp L s).val)ᶜ) := by
+    have h : Dense (subspacePointSet D.site D.base D.base_mem Z.val.toFunctor
+        (openComplement D.site D.base D.base_mem (interOnClosedSubspace D p hp L s Z).val)) :=
       dense_subspacePointSet_of_isSchemeTheoreticallyDense D.site D.base D.base_mem
-        (X := ⟨Z.1.toFunctor, Z.2.1⟩)
-        (openComplement D.site D.base D.base_mem (interOnClosedSubspace D p hp L s Z).1)
+        (X := ⟨Z.val.toFunctor, Z.property.1⟩)
+        (openComplement D.site D.base D.base_mem (interOnClosedSubspace D p hp L s Z).val)
         (isSchemeTheoreticallyDense_openComplement_of_isEffectiveCartierDivisor D.site D.base
-          D.base_mem ⟨Z.1.toFunctor, Z.2.1⟩ (interOnClosedSubspace D p hp L s Z) hCartier)
+          D.base_mem ⟨Z.val.toFunctor, Z.property.1⟩ (interOnClosedSubspace D p hp L s Z) hCartier)
     rwa [hcompl, hinter, ← Set.preimage_compl] at h
   have hN := isLocallyNoetherian_of_isLocallyOfFiniteType D.site D.base D.base_mem hp.1
     D.isAlgebraicSpace p hp.2.2 D.locallyNoetherian
   refine notMem_of_dense_preimage_compl hg (locallyFinite_irreducibleComponents_of_isClosed
     D.site D.base D.base_mem X hp.1 hN _ hTcl) hEcl hdense (hgen.trans hC) ?_
   have hsub : subspacePointSet D.site D.base D.base_mem X W.subspace ⊆
-      subspacePointSet D.site D.base D.base_mem X (vanishingLocus D p hp L s).1 := by
+      subspacePointSet D.site D.base D.base_mem X (vanishingLocus D p hp L s).val := by
     rintro - ⟨y, rfl⟩
     rw [← Subfunctor.homOfLe_ι hle, pointsMap_comp]
     exact ⟨_, rfl⟩
@@ -223,7 +223,7 @@ section Main
 
 variable (p : X ⟶ D.space) (hp : D.IsGood p)
     (L : Modules.{u, u} D.site D.base D.base_mem X hp.1) (s : L.sections) (k : ℤ)
-    (hE : D.IsGood ((vanishingLocus D p hp L s).1.ι ≫ p))
+    (hE : D.IsGood ((vanishingLocus D p hp L s).val.ι ≫ p))
     (rule : GysinComponentRule D p (vanishingLocus D p hp L s) k)
     (Z : ClosedSubspaces D.site D.base D.base_mem X)
 
@@ -242,38 +242,40 @@ integral closed subspace occurring in `[Z]_{k+1}` is contained in `E` is
 `AlgebraicGeometry.Space.not_le_vanishingLocus_of_cycleCoeffOfClosedSubspace_ne_zero`. -/
 theorem gysinCycleMap_closedSubspaceCycle_eq
     (_hL : IsInvertibleSheaf D p hp L)
-    (hZdim : deltaDimensionSubspace D p hp Z.1 Z.2 ≤ ((k + 1 : ℤ) : EInt))
-    (hCartier : IsEffectiveCartierDivisor D.site D.base D.base_mem ⟨Z.1.toFunctor, Z.2.1⟩
+    (hZdim : deltaDimensionSubspace D p hp Z.val Z.property ≤ ((k + 1 : ℤ) : EInt))
+    (hCartier : IsEffectiveCartierDivisor D.site D.base D.base_mem ⟨Z.val.toFunctor, Z.property.1⟩
       (interOnClosedSubspace D p hp L s Z))
     (γEZ : points D.site D.base D.base_mem
-        (interOnVanishingLocus D p hp L s Z).1.toFunctor →
+        (interOnVanishingLocus D p hp L s Z).val.toFunctor →
       GeometricPoint D.site D.base D.base_mem
-        (interOnVanishingLocus D p hp L s Z).1.toFunctor)
-    (β : CycleGroup D ((vanishingLocus D p hp L s).1.ι ≫ p) k)
-    (hβ : β.1 = cycleCoeffOfClosedSubspace D ((vanishingLocus D p hp L s).1.ι ≫ p) hE
-      (interOnVanishingLocus D p hp L s Z).1 (interOnVanishingLocus D p hp L s Z).2 k γEZ)
+        (interOnVanishingLocus D p hp L s Z).val.toFunctor)
+    (β : CycleGroup D ((vanishingLocus D p hp L s).val.ι ≫ p) k)
+    (hβ : β.val = cycleCoeffOfClosedSubspace D ((vanishingLocus D p hp L s).val.ι ≫ p) hE
+      (interOnVanishingLocus D p hp L s Z).val (interOnVanishingLocus D p hp L s Z).property k γEZ)
     (ic : IntegralClosedSubspace D.site D.base D.base_mem X →
-      CycleGroup D ((vanishingLocus D p hp L s).1.ι ≫ p) k)
+      CycleGroup D ((vanishingLocus D p hp L s).val.ι ≫ p) k)
     (hic : ∀ (W : IntegralClosedSubspace D.site D.base D.base_mem X)
       (hW : deltaDimension D p W = k + 1)
-      (hWE : ¬ W.subspace ≤ (vanishingLocus D p hp L s).1),
+      (hWE : ¬ W.subspace ≤ (vanishingLocus D p hp L s).val),
       ic W = rule.intersectionCycle W hW hWE)
     (hsum : ∀ T : IntegralClosedSubspace D.site D.base D.base_mem
-        (vanishingLocus D p hp L s).1.toFunctor,
-      cycleCoeffOfClosedSubspace D ((vanishingLocus D p hp L s).1.ι ≫ p) hE
-          (interOnVanishingLocus D p hp L s Z).1 (interOnVanishingLocus D p hp L s Z).2 k γEZ T =
+        (vanishingLocus D p hp L s).val.toFunctor,
+      cycleCoeffOfClosedSubspace D ((vanishingLocus D p hp L s).val.ι ≫ p) hE
+          (interOnVanishingLocus D p hp L s Z).val (interOnVanishingLocus D p hp L s Z).property
+              k γEZ T =
         ∑ᶠ W : IntegralClosedSubspace D.site D.base D.base_mem X,
-          (closedSubspaceCycle D p hp Z.1 Z.2 (k + 1) hZdim).1 W * (ic W).1 T) :
+          (closedSubspaceCycle D p hp Z.val Z.property (k + 1) hZdim).val W * (ic W).val T) :
     gysinCycleMap D p (vanishingLocus D p hp L s) hE k rule
-        (closedSubspaceCycle D p hp Z.1 Z.2 (k + 1) hZdim) = β := by
+        (closedSubspaceCycle D p hp Z.val Z.property (k + 1) hZdim) = β := by
   refine Subtype.ext (funext fun T => ?_)
   rw [gysinCycleMap_apply, hβ, hsum T]
   refine finsum_congr fun W => ?_
-  by_cases hW0 : (closedSubspaceCycle D p hp Z.1 Z.2 (k + 1) hZdim).1 W = 0
+  by_cases hW0 : (closedSubspaceCycle D p hp Z.val Z.property (k + 1) hZdim).val W = 0
   · rw [hW0, zero_mul, zero_mul]
   rw [closedSubspaceCycle_coe] at hW0
   have hWdim : deltaDimension D p W = k + 1 := not_not.1 fun hne =>
-    hW0 (cycleCoeffOfClosedSubspace_eq_zero_of_deltaDimension_ne D p hp Z.1 Z.2 (k + 1) _ W hne)
+    hW0 (cycleCoeffOfClosedSubspace_eq_zero_of_deltaDimension_ne D p hp Z.val Z.property
+        (k + 1) _ W hne)
   have hWE := not_le_vanishingLocus_of_cycleCoeffOfClosedSubspace_ne_zero D p hp L s (k + 1) Z
     hZdim hCartier _ W hW0
   rw [gysinComponentCycle_of_not_le D p (vanishingLocus D p hp L s) hE k rule hWdim hWE,

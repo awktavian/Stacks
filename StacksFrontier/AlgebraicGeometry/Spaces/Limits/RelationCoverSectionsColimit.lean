@@ -59,13 +59,13 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 section Generic
 
-variable {Y : AlgebraicSpaces B S hS} (N : Modules.{u, u} B S hS Y.1 Y.2)
+variable {Y : AlgebraicSpaces B S hS} (N : Modules.{u, u} B S hS Y.obj Y.property)
 
 /-- **A global section of a module is determined by its value on an étale chart surjective on
 points.**  This is the injectivity half of Stacks 03M8,
 `AlgebraicGeometry.Space.moduleSectionsEquivEqualizer`, at a self fibre product of the chart. -/
-theorem moduleSections_ext_of_isSurjective {U : SmallEtale B S hS Y.1}
-    (hU : IsSurjective B S hS U.1.hom) {σ τ : N.sections}
+theorem moduleSections_ext_of_isSurjective {U : SmallEtale B S hS Y.obj}
+    (hU : IsSurjective B S hS U.obj.hom) {σ τ : N.sections}
     (h : moduleSectionValue N σ (op U) = moduleSectionValue N τ (op U)) : σ = τ := by
   obtain ⟨R, p, q, hR⟩ := exists_etaleChart_isPullback_self B S hS Y
     (SpacesEtale.idObj B S hS Y) U ((SpacesEtale.isTerminal_idObj B S hS Y).from _)
@@ -74,7 +74,7 @@ theorem moduleSections_ext_of_isSurjective {U : SmallEtale B S hS Y.1}
       (h.trans (moduleSectionsEquivEqualizer_apply_val B S hS N hU hR τ).symm)))
 
 /-- The value of a global section on a chart restricts to its value on another chart. -/
-theorem moduleSectionValue_map {U W : SmallEtale B S hS Y.1} (a : W ⟶ U) (σ : N.sections) :
+theorem moduleSectionValue_map {U W : SmallEtale B S hS Y.obj} (a : W ⟶ U) (σ : N.sections) :
     (moduleSetSheaf B S hS Y N).obj.map a.op (moduleSectionValue N σ (op U))
       = moduleSectionValue N σ (op W) :=
   σ.property a.op
@@ -84,8 +84,8 @@ theorem moduleSectionValue_map {U W : SmallEtale B S hS Y.1} (a : W ⟶ U) (σ :
 such that every section over `U` with equal restrictions along `a` and `b` is the value of a
 global section.  Then evaluation at `U` identifies the global sections of `N` with the sections
 over `U` equalized by `a` and `b`. -/
-noncomputable def moduleSectionsEquivCoverEqualizer {U W : SmallEtale B S hS Y.1}
-    (hU : IsSurjective B S hS U.1.hom) (a b : W ⟶ U)
+noncomputable def moduleSectionsEquivCoverEqualizer {U W : SmallEtale B S hS Y.obj}
+    (hU : IsSurjective B S hS U.obj.hom) (a b : W ⟶ U)
     (hglue : ∀ x : (moduleSetSheaf B S hS Y N).obj.obj (op U),
       (moduleSetSheaf B S hS Y N).obj.map a.op x = (moduleSetSheaf B S hS Y N).obj.map b.op x →
         ∃ σ : N.sections, σ.val (op U) = x) :
@@ -95,15 +95,15 @@ noncomputable def moduleSectionsEquivCoverEqualizer {U W : SmallEtale B S hS Y.1
     (fun σ => ⟨moduleSectionValue N σ (op U),
       (moduleSectionValue_map N a σ).trans (moduleSectionValue_map N b σ).symm⟩)
     ⟨fun _ _ h => moduleSections_ext_of_isSurjective N hU (congrArg Subtype.val h),
-      fun x => let ⟨σ, hσ⟩ := hglue x.1 x.2; ⟨σ, Subtype.ext hσ⟩⟩
+      fun x => let ⟨σ, hσ⟩ := hglue x.val x.property; ⟨σ, Subtype.ext hσ⟩⟩
 
 /-- The presentation over a cover of the relation is evaluation at the chart. -/
-theorem moduleSectionsEquivCoverEqualizer_apply {U W : SmallEtale B S hS Y.1}
-    (hU : IsSurjective B S hS U.1.hom) (a b : W ⟶ U)
+theorem moduleSectionsEquivCoverEqualizer_apply {U W : SmallEtale B S hS Y.obj}
+    (hU : IsSurjective B S hS U.obj.hom) (a b : W ⟶ U)
     (hglue : ∀ x : (moduleSetSheaf B S hS Y N).obj.obj (op U),
       (moduleSetSheaf B S hS Y N).obj.map a.op x = (moduleSetSheaf B S hS Y N).obj.map b.op x →
         ∃ σ : N.sections, σ.val (op U) = x) (σ : N.sections) :
-    (moduleSectionsEquivCoverEqualizer N hU a b hglue σ).1 = moduleSectionValue N σ (op U) :=
+    (moduleSectionsEquivCoverEqualizer N hU a b hglue σ).val = moduleSectionValue N σ (op U) :=
   rfl
 
 end Generic
@@ -126,7 +126,7 @@ variable {hZ : B.Contains (⊤_ Scheme.{u})} {X : (BigFppfOver B S hS)ᵒᵖ ⥤
 morphism `τ : W₀ ⟶ U₀` over `X₀`. -/
 noncomputable def chartStageCoverRestriction {τ : _} (hτ : τ ≫ f₀ = g₀) (i : A.Stages) :
     A.chartStageSections F₀ hf₀ i → A.chartStageSections F₀ hg₀ i :=
-  (moduleSetSheaf B S hS (A.stage i.1) (A.stageModule F₀ i)).obj.map
+  (moduleSetSheaf B S hS (A.stage i.val) (A.stageModule F₀ i)).obj.map
     (A.stagesEtaleChartMap (A.chartSystem U₀ f₀) hf₀ (A.chartSystem W₀ g₀) hg₀ hτ i).op
 
 /-- **The restriction `ℱ(U) → ℱ(W)` at the limit along one of the two maps of limit charts**
@@ -142,12 +142,13 @@ noncomputable def chartLimitCoverRestriction (hX : IsAlgebraicSpace B S hS X)
 `Γ(Xᵢ, ℱᵢ) ≃ {x : ℱᵢ(Uᵢ) // a^*x = b^*x}` for the two maps `a, b : Wᵢ ⟶ Uᵢ`, given the gluing
 property `hglue` of `AlgebraicGeometry.Space.LimitSituation.exists_relationCover_stages_limit`. -/
 noncomputable def stageSectionsEquivCoverEqualizer (hsurj : IsSurjective B S hS f₀)
-    (hglue : ∀ (i : A.Stages) (N : Modules.{u, u} B S hS (A.stage i.1).obj (A.stage i.1).property)
-      (x : (moduleSetSheaf B S hS (A.stage i.1) N).obj.obj
+    (hglue : ∀ (i : A.Stages)
+        (N : Modules.{u, u} B S hS (A.stage i.val).obj (A.stage i.val).property)
+      (x : (moduleSetSheaf B S hS (A.stage i.val) N).obj.obj
         (op (A.stagesEtaleChart (A.chartSystem U₀ f₀) hf₀ i))),
-      (moduleSetSheaf B S hS (A.stage i.1) N).obj.map
+      (moduleSetSheaf B S hS (A.stage i.val) N).obj.map
           (A.stagesEtaleChartMap (A.chartSystem U₀ f₀) hf₀ (A.chartSystem W₀ g₀) hg₀ ht i).op x =
-        (moduleSetSheaf B S hS (A.stage i.1) N).obj.map
+        (moduleSetSheaf B S hS (A.stage i.val) N).obj.map
           (A.stagesEtaleChartMap (A.chartSystem U₀ f₀) hf₀ (A.chartSystem W₀ g₀) hg₀ hv i).op x →
       ∃ σ : N.sections, σ.val (op (A.stagesEtaleChart (A.chartSystem U₀ f₀) hf₀ i)) = x)
     (i : A.Stages) :
@@ -160,16 +161,17 @@ noncomputable def stageSectionsEquivCoverEqualizer (hsurj : IsSurjective B S hS 
 
 /-- The stagewise presentation over a cover of the relation is evaluation at the chart. -/
 theorem stageSectionsEquivCoverEqualizer_apply (hsurj : IsSurjective B S hS f₀)
-    (hglue : ∀ (i : A.Stages) (N : Modules.{u, u} B S hS (A.stage i.1).obj (A.stage i.1).property)
-      (x : (moduleSetSheaf B S hS (A.stage i.1) N).obj.obj
+    (hglue : ∀ (i : A.Stages)
+        (N : Modules.{u, u} B S hS (A.stage i.val).obj (A.stage i.val).property)
+      (x : (moduleSetSheaf B S hS (A.stage i.val) N).obj.obj
         (op (A.stagesEtaleChart (A.chartSystem U₀ f₀) hf₀ i))),
-      (moduleSetSheaf B S hS (A.stage i.1) N).obj.map
+      (moduleSetSheaf B S hS (A.stage i.val) N).obj.map
           (A.stagesEtaleChartMap (A.chartSystem U₀ f₀) hf₀ (A.chartSystem W₀ g₀) hg₀ ht i).op x =
-        (moduleSetSheaf B S hS (A.stage i.1) N).obj.map
+        (moduleSetSheaf B S hS (A.stage i.val) N).obj.map
           (A.stagesEtaleChartMap (A.chartSystem U₀ f₀) hf₀ (A.chartSystem W₀ g₀) hg₀ hv i).op x →
       ∃ σ : N.sections, σ.val (op (A.stagesEtaleChart (A.chartSystem U₀ f₀) hf₀ i)) = x)
     (i : A.Stages) (σ : A.stageSections F₀ i) :
-    (A.stageSectionsEquivCoverEqualizer F₀ hf₀ hg₀ ht hv hsurj hglue i σ).1
+    (A.stageSectionsEquivCoverEqualizer F₀ hf₀ hg₀ ht hv hsurj hglue i σ).val
       = moduleSectionValue (A.stageModule F₀ i) σ
           (op (A.stagesEtaleChart (A.chartSystem U₀ f₀) hf₀ i)) :=
   moduleSectionsEquivCoverEqualizer_apply _ _ _ _ _ σ
@@ -211,7 +213,7 @@ theorem limitSectionsEquivCoverEqualizer_apply (hX : IsAlgebraicSpace B S hS X)
       ∃ σ : N.sections, σ.val (op (A.limitEtaleChart (A.chartSystem U₀ f₀)
         (A.chartLimitBridge U₀ f₀ hI) hf₀)) = x)
     (σ : A.limitSections F₀ hX) :
-    (A.limitSectionsEquivCoverEqualizer F₀ hf₀ hg₀ ht hv hX hI hsurj hglue σ).1
+    (A.limitSectionsEquivCoverEqualizer F₀ hf₀ hg₀ ht hv hX hI hsurj hglue σ).val
       = moduleSectionValue (A.limitModule F₀ hX) σ
           (op (A.limitEtaleChart (A.chartSystem U₀ f₀) (A.chartLimitBridge U₀ f₀ hI) hf₀)) :=
   moduleSectionsEquivCoverEqualizer_apply _ _ _ _ _ σ
@@ -234,12 +236,13 @@ the presentations
 hypotheses. -/
 theorem isSectionsColimit_of_coverColimits (hX : IsAlgebraicSpace B S hS X)
     (hI : #A.I < B.cutoff.ord.cof) (hsurj : IsSurjective B S hS f₀)
-    (hglue : ∀ (i : A.Stages) (N : Modules.{u, u} B S hS (A.stage i.1).obj (A.stage i.1).property)
-      (x : (moduleSetSheaf B S hS (A.stage i.1) N).obj.obj
+    (hglue : ∀ (i : A.Stages)
+        (N : Modules.{u, u} B S hS (A.stage i.val).obj (A.stage i.val).property)
+      (x : (moduleSetSheaf B S hS (A.stage i.val) N).obj.obj
         (op (A.stagesEtaleChart (A.chartSystem U₀ f₀) hf₀ i))),
-      (moduleSetSheaf B S hS (A.stage i.1) N).obj.map
+      (moduleSetSheaf B S hS (A.stage i.val) N).obj.map
           (A.stagesEtaleChartMap (A.chartSystem U₀ f₀) hf₀ (A.chartSystem W₀ g₀) hg₀ ht i).op x =
-        (moduleSetSheaf B S hS (A.stage i.1) N).obj.map
+        (moduleSetSheaf B S hS (A.stage i.val) N).obj.map
           (A.stagesEtaleChartMap (A.chartSystem U₀ f₀) hf₀ (A.chartSystem W₀ g₀) hg₀ hv i).op x →
       ∃ σ : N.sections, σ.val (op (A.stagesEtaleChart (A.chartSystem U₀ f₀) hf₀ i)) = x)
     (hglueX : ∀ (N : Modules.{u, u} B S hS (A.limitSpace hX).obj (A.limitSpace hX).property)

@@ -150,9 +150,9 @@ theorem exists_germTensor_eq {X₀ : C} (x₀ : Φ.fiber.obj X₀)
   let := εΦ.toAlgebra
   obtain ⟨T, rfl⟩ := TensorProduct.exists_finset ξ
   obtain ⟨X, g, x, hx, s, hs⟩ := Φ.exists_toPresheafFiber_eq_fin x₀ T.card
-    (fun k => (T.equivFin.symm k).1.1)
+    (fun k => (T.equivFin.symm k).val.1)
   let := (ε X).toAlgebra
-  refine ⟨X, g, x, hx, ∑ k : Fin T.card, s k ⊗ₜ (T.equivFin.symm k).1.2, ?_⟩
+  refine ⟨X, g, x, hx, ∑ k : Fin T.card, s k ⊗ₜ (T.equivFin.symm k).val.2, ?_⟩
   simp only [map_sum, germTensor_tmul, hs]
   rw [← Finset.sum_coe_sort T fun i => i.1 ⊗ₜ[Γ] i.2]
   exact Fintype.sum_equiv T.equivFin.symm _ _ (fun _ => rfl)
@@ -183,7 +183,7 @@ theorem exists_restrictTensor_eq_zero_finsupp {ι : Type*} {X : C} (x : Φ.fiber
     rw [hcoord t, ht, map_zero, Finsupp.zero_apply]
   let S := (e t).support
   obtain ⟨Y, h, y, hy, hvan⟩ := Φ.exists_map_eq_zero_fin x S.card
-    (fun k => e t (S.equivFin.symm k).1) (fun k => hzero _)
+    (fun k => e t (S.equivFin.symm k).val) (fun k => hzero _)
   let := (ε Y).toAlgebra
   let eY := TensorProduct.finsuppScalarRight Γ Γ (P.obj (op Y)) ι
   refine ⟨Y, h, y, hy, eY.injective ?_⟩

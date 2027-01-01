@@ -105,7 +105,7 @@ theorem exists_mem_primeCompl_mul_eq_germ {X : Scheme.{u}} [IsIntegral X] [IsLoc
     isLocalization_basicOpen_of_qcqs (isCompact_of_le_isAffineOpen hV₀ hSV)
       ((isQuasiSeparated_univ (α := X)).of_subset (Set.subset_univ _)) gS
   obtain ⟨⟨x, s⟩, hxs⟩ := IsLocalization.surj (Submonoid.powers gS) t'
-  obtain ⟨n, hn⟩ := s.2
+  obtain ⟨n, hn⟩ := s.property
   have hk : X.germToFunctionField (X.basicOpen gS) t' = k := by
     rw [ht', TopCat.Presheaf.germ_res_apply]
     exact ht

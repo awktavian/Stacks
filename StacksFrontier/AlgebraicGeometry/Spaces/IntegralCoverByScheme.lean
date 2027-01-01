@@ -67,7 +67,7 @@ public theorem boundsFiberDegrees_compl_range_lift_of_isPullback {U X T P : Sche
   have hOG : O = e.hom ⁻¹ᵁ G := by
     ext x
     rw [hO]
-    show _ ↔ e.hom.base x ∈ (G : Set _)
+    change _ ↔ e.hom.base x ∈ (G : Set _)
     rw [coe_openImmersionGraphCompl]
     simp only [Set.mem_compl_iff, Set.mem_range, ← hlift, Scheme.Hom.comp_apply,
       (ConcreteCategory.bijective_of_isIso e.hom.base).1.eq_iff]
@@ -88,6 +88,13 @@ namespace AlgebraicGeometry.Space
 attribute [local instance] pointTopology
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance (priority := high) hasPullback_presheaf_integralCoverByScheme
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
 
 namespace NormalizationInData
 

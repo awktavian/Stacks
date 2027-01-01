@@ -54,12 +54,12 @@ variable {B' : BigFppfSite.{u}} (hS' : B'.Contains S)
 
 /-- **The chart thickening `U'` as a scheme over `S` in a site `B'` containing it**, with
 structure morphism `E.chartRealizedSchemeToBaseScheme U`. -/
-noncomputable def chartRealizedSchemeOver (U : SmallEtale B S hS X.1)
+noncomputable def chartRealizedSchemeOver (U : SmallEtale B S hS X.obj)
     (hU : B'.Contains (E.chartRealizedScheme U)) : BigFppfOver B' S hS' :=
   BigFppfOver.mk B' S hS' hU (E.chartRealizedSchemeToBaseScheme U)
 
 /-- **`V' ⟶ U'` as a morphism of the big fppf site of `S` in `B'`.** -/
-noncomputable def chartRealizedSchemeOverMap {U V : SmallEtale B S hS X.1} (g : V ⟶ U)
+noncomputable def chartRealizedSchemeOverMap {U V : SmallEtale B S hS X.obj} (g : V ⟶ U)
     (hU : B'.Contains (E.chartRealizedScheme U)) (hV : B'.Contains (E.chartRealizedScheme V)) :
     E.chartRealizedSchemeOver hS' V hV ⟶ E.chartRealizedSchemeOver hS' U hU :=
   BigFppfOver.homMk B' S hS' hU _ (E.chartRealizedSchemeMap g)
@@ -67,7 +67,7 @@ noncomputable def chartRealizedSchemeOverMap {U V : SmallEtale B S hS X.1} (g : 
 
 /-- The underlying morphism of schemes of `chartRealizedSchemeOverMap` is
 `E.chartRealizedSchemeMap g`. -/
-theorem toScheme_map_chartRealizedSchemeOverMap {U V : SmallEtale B S hS X.1} (g : V ⟶ U)
+theorem toScheme_map_chartRealizedSchemeOverMap {U V : SmallEtale B S hS X.obj} (g : V ⟶ U)
     (hU : B'.Contains (E.chartRealizedScheme U)) (hV : B'.Contains (E.chartRealizedScheme V)) :
     (BigFppfOver.toScheme B' S hS').map (E.chartRealizedSchemeOverMap hS' g hU hV) =
       E.chartRealizedSchemeMap g :=

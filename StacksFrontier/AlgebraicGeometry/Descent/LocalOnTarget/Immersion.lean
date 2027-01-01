@@ -58,7 +58,7 @@ theorem ker_pullback_snd_eq_comap_of_flat {X Y V : Scheme.{u}}
   have hdom : IsSchemeTheoreticallyDominant h := by
     rw [isSchemeTheoreticallyDominant_iff]
     refine Scheme.IdealSheafData.ext_of_iSup_eq_top
-      (fun U : Y.affineOpens ↦ ⟨i ⁻¹ᵁ U.1, U.2.preimage i⟩)
+      (fun U : Y.affineOpens ↦ ⟨i ⁻¹ᵁ U.val, U.property.preimage i⟩)
       (TopologicalSpace.IsOpenCover.comap (iSup_affineOpens_eq_top Y) i.base.hom) fun U ↦ ?_
     simp only [Scheme.Hom.ker_apply, Scheme.IdealSheafData.ideal_bot, Pi.bot_apply]
     rw [← RingHom.injective_iff_ker_eq_bot]

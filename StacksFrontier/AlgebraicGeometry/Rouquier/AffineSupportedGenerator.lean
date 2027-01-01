@@ -139,7 +139,7 @@ theorem isZero_derivedRestrict_of_derivedSupported {X : Scheme.{u}} (T : Set X) 
     (Scheme.Modules.restrictFunctor_additive U.ι) hL hC _
     (cohomologySupportedOn_of_derivedSupported X.ringCatSheaf T E hE)
   exact Stacks.DerivedQCoh.isZero_of_cohomologySupportedOn_empty _ _
-    fun i y _ => hpre i y fun h => hU y.2 h
+    fun i y _ => hpre i y fun h => hU y.property h
 
 /-! ### The supporting set of a closed subset with quasi-compact complement -/
 

@@ -73,8 +73,8 @@ theorem preservesColimit_pushforward_comp_restrictFunctor [IsAffineHom f] (V : S
     {D : K ⥤ X.Modules} (hD : ∀ k, (D.obj k).IsQuasicoherent) :
     PreservesColimit D
       (Scheme.Modules.pushforward f ⋙ Scheme.Modules.restrictFunctor (V : S.Opens).ι) := by
-  have _hV : IsAffine (V : S.Opens).toScheme := V.2
-  have _hU : IsAffine (f ⁻¹ᵁ (V : S.Opens)).toScheme := V.2.preimage f
+  have _hV : IsAffine (V : S.Opens).toScheme := V.property
+  have _hU : IsAffine (f ⁻¹ᵁ (V : S.Opens)).toScheme := V.property.preimage f
   have hD' : ∀ k,
       ((D ⋙ Scheme.Modules.restrictFunctor (f ⁻¹ᵁ (V : S.Opens)).ι).obj k).IsQuasicoherent :=
     fun k ↦

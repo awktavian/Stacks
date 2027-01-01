@@ -31,11 +31,11 @@ variable (D : FlatSheafExistenceSituation.{u})
 
 /-- The ring map `A = lim Aₙ ⟶ Γ(U, 𝒪_U)` of an étale chart `U` of `X`: the global sections of
 the composite `U ⟶ X ⟶ Spec A`, preceded by the identification `A ≅ Γ(Spec A, 𝒪)`. -/
-def chartBaseRingHom (U : SmallEtale D.B D.S D.containsLimitBase D.X.left.1) :
+def chartBaseRingHom (U : SmallEtale D.B D.S D.containsLimitBase D.X.left.obj) :
     (limit D.system : CommRingCat.{u}) →+*
-      chartRing D.B D.S D.containsLimitBase D.X.left.1 D.X.left.2 U :=
+      chartRing D.B D.S D.containsLimitBase D.X.left.obj D.X.left.property U :=
   ((BigFppfOver.toScheme D.B D.S D.containsLimitBase).map
-      (yoneda.preimage (U.1.hom ≫ D.X.hom.hom))).appTop.hom.comp
+      (yoneda.preimage (U.obj.hom ≫ D.X.hom.hom))).appTop.hom.comp
     (Scheme.ΓSpecIso (limit D.system)).inv.hom
 
 end FlatSheafExistenceSituation

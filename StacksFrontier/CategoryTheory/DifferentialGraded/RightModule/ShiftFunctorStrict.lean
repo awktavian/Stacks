@@ -55,13 +55,13 @@ variable {R : Type r} [CommRing R]
 
 /-- Cocycles over equal pairs of objects agree as soon as their underlying morphisms do. -/
 theorem cocycle_heq (A : DGCategory.{v, u} R) {x x' y y' : A.Obj} (hx : x = x') (hy : y = y')
-    {f : A.Cocycle x y} {g : A.Cocycle x' y'} (h : HEq f.1 g.1) : HEq f g := by
+    {f : A.Cocycle x y} {g : A.Cocycle x' y'} (h : HEq f.val g.val) : HEq f g := by
   subst hx; subst hy
   exact heq_of_eq (Subtype.ext (eq_of_heq h))
 
 /-- Homotopy classes over equal pairs of objects agree as soon as their representatives do. -/
 theorem homotopyClass_heq (A : DGCategory.{v, u} R) {x x' y y' : A.Obj} (hx : x = x')
-    (hy : y = y') {f : A.Cocycle x y} {g : A.Cocycle x' y'} (h : HEq f.1 g.1) :
+    (hy : y = y') {f : A.Cocycle x y} {g : A.Cocycle x' y'} (h : HEq f.val g.val) :
     HEq (Quotient.mk (A.homotopySetoid x y) f) (Quotient.mk (A.homotopySetoid x' y') g) := by
   subst hx; subst hy
   exact heq_of_eq (congrArg (Quotient.mk _) (Subtype.ext (eq_of_heq h)))
@@ -146,7 +146,7 @@ theorem rightModuleShift_onComp_zero :
   refine CategoryTheory.Functor.hext (fun M => RightModule.shift_zero M) ?_
   intro M N f
   exact cocycle_heq _ (RightModule.shift_zero M) (RightModule.shift_zero N)
-    (RightModule.shiftMap_zero f.1)
+    (RightModule.shiftMap_zero f.val)
 
 /-- The shift by a sum induces the composite on the category of complexes. -/
 theorem rightModuleShift_onComp_add (n m : ℤ) :
@@ -155,7 +155,7 @@ theorem rightModuleShift_onComp_add (n m : ℤ) :
   refine CategoryTheory.Functor.hext (fun M => rightModuleShift_obj_add C n m M) ?_
   intro M N f
   refine cocycle_heq _ (rightModuleShift_obj_add C n m M) (rightModuleShift_obj_add C n m N) ?_
-  exact RightModule.shiftMap_add_comm f.1 n m
+  exact RightModule.shiftMap_add_comm f.val n m
 
 /-- The shift by `0` induces the identity on the homotopy category. -/
 theorem rightModuleShift_onK_zero :
@@ -164,7 +164,7 @@ theorem rightModuleShift_onK_zero :
   intro M N f
   refine Quotient.inductionOn f (fun f => ?_)
   exact homotopyClass_heq _ (RightModule.shift_zero M) (RightModule.shift_zero N)
-    (RightModule.shiftMap_zero f.1)
+    (RightModule.shiftMap_zero f.val)
 
 /-- The shift by a sum induces the composite on the homotopy category. -/
 theorem rightModuleShift_onK_add (n m : ℤ) :
@@ -175,6 +175,6 @@ theorem rightModuleShift_onK_add (n m : ℤ) :
   refine Quotient.inductionOn f (fun f => ?_)
   refine homotopyClass_heq _ (rightModuleShift_obj_add C n m M)
     (rightModuleShift_obj_add C n m N) ?_
-  exact RightModule.shiftMap_add_comm f.1 n m
+  exact RightModule.shiftMap_add_comm f.val n m
 
 end DGCategory

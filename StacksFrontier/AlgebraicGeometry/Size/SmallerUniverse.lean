@@ -73,7 +73,7 @@ namespace Scheme
 /-- A scheme with `w`-small many affine opens has a `w`-small underlying type. -/
 theorem small_of_small_affineOpens (X : Scheme.{u}) [Small.{w} X.affineOpens] :
     Small.{w} X := by
-  apply small_of_injective (f := fun x : X => {U : X.affineOpens | x ∈ U.1})
+  apply small_of_injective (f := fun x : X => {U : X.affineOpens | x ∈ U.val})
   intro x y hxy
   apply Inseparable.eq
   apply X.isBasis_affineOpens.inseparable_iff.mpr
@@ -82,7 +82,7 @@ theorem small_of_small_affineOpens (X : Scheme.{u}) [Small.{w} X.affineOpens] :
 
 /-- A stalk of a scheme with `w`-small rings of sections on affine opens is `w`-small. -/
 theorem small_stalk (X : Scheme.{u})
-    (hsections : ∀ U : X.affineOpens, Small.{w} Γ(X, U.1)) (x : X) :
+    (hsections : ∀ U : X.affineOpens, Small.{w} Γ(X, U.val)) (x : X) :
     Small.{w} (X.presheaf.stalk x) := by
   obtain ⟨U, hU, hxU, -⟩ :=
     exists_isAffineOpen_mem_and_subset (X := X) (U := ⊤) (x := x) trivial
@@ -143,7 +143,7 @@ end Scheme
 
 /-- The rings of sections on affine opens of a scheme of bounded size are `w`-small. -/
 private theorem small_sections_of_size_le (X : Scheme.{u}) (bound : Cardinal.{u})
-    [Small.{w} bound.out] (h : X.size ≤ bound) (U : X.affineOpens) : Small.{w} Γ(X, U.1) :=
+    [Small.{w} bound.out] (h : X.size ≤ bound) (U : X.affineOpens) : Small.{w} Γ(X, U.val) :=
   small_of_mk_le bound ((X.mk_sections_le_size U).trans h)
 
 /-- The cutoff category of schemes is locally small at `w` as soon as the cutoff has a `w`-small
@@ -170,7 +170,7 @@ theorem essentiallySmall_schemeBelow_of_small_out (bound : Cardinal.{u})
   let _ : Small.{w} carrier := inferInstance
   let _ : Small.{w} enlarged.out := small_out_cardinalMk carrier
   have bound_lt : max bound Cardinal.aleph0 < enlarged := by
-    show max bound Cardinal.aleph0 < Cardinal.mk (Set (ULift.{u} ℕ ⊕ bound.out))
+    change max bound Cardinal.aleph0 < Cardinal.mk (Set (ULift.{u} ℕ ⊕ bound.out))
     rw [Cardinal.mk_set, Cardinal.mk_sum]
     simp only [Cardinal.mk_uLift, Cardinal.mk_nat, Cardinal.mk_out, Cardinal.lift_id]
     simpa only [Cardinal.lift_aleph0] using
@@ -232,7 +232,7 @@ theorem essentiallySmall_schemeBelow_of_small_out (bound : Cardinal.{u})
           (Sum.inr_injective (α := ULift.{w} ℕ))).trans_lt (Order.lt_succ _)
       let embedding : X.obj.affineOpens ↪ bound.out :=
         (nonempty_embedding_out_of_mk_le hopens).some
-      exact hbound.of_injective (fun U => embedding ⟨U.1, U.2⟩)
+      exact hbound.of_injective (fun U => embedding ⟨U.val, U.property⟩)
         (fun _ _ h => Subtype.ext (congrArg Subtype.val (embedding.injective h)))
     let _ : generated.IsClosedUnderColimitsOfShape X.obj.AffineZariskiSite :=
       affines.isClosedUnderColimitsOfShape_colimitsCardinalClosure closure _
@@ -241,14 +241,14 @@ theorem essentiallySmall_schemeBelow_of_small_out (bound : Cardinal.{u})
       (Scheme.AffineZariskiSite.toOpensFunctor X.obj ⋙
         X.obj.presheaf.rightOp ⋙ Scheme.Spec)
       (fun U => by
-        show (Spec Γ(X.obj, U.1)).size < enlarged
+        change (Spec Γ(X.obj, U.val)).size < enlarged
         rw [Scheme.size_Spec]
         exact (max_le X.obj.aleph0_le_size
-          (X.obj.mk_sections_le_size ⟨U.1, U.2⟩)).trans_lt X.property)
+          (X.obj.mk_sections_le_size ⟨U.val, U.property⟩)).trans_lt X.property)
     let cocone : Cocone diagram :=
       { pt := X
         ι :=
-          { app := fun U => ObjectProperty.homMk U.2.fromSpec
+          { app := fun U => ObjectProperty.homMk U.property.fromSpec
             naturality := fun U V f => by
               apply ObjectProperty.hom_ext
               exact (Scheme.AffineZariskiSite.cocone X.obj).ι.naturality f } }
@@ -257,7 +257,7 @@ theorem essentiallySmall_schemeBelow_of_small_out (bound : Cardinal.{u})
     apply generated.prop_of_isColimit hcolimit
     intro U
     apply affines.le_colimitsCardinalClosure closure
-    exact ⟨_, (X.obj.mk_sections_le_size ⟨U.1, U.2⟩).trans hX.le, ⟨Iso.refl _⟩⟩
+    exact ⟨_, (X.obj.mk_sections_le_size ⟨U.val, U.property⟩).trans hX.le, ⟨Iso.refl _⟩⟩
   let _ : ObjectProperty.EssentiallySmall.{w} bounded :=
     ObjectProperty.EssentiallySmall.of_le bounded_le
   let _ : EssentiallySmall.{w} bounded.FullSubcategory := inferInstance

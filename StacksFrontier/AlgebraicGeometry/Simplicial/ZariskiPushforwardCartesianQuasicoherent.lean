@@ -85,7 +85,7 @@ public theorem isQuasicoherentOnSite_componentModule_modulePushforward
   have := hqs
   have := isQuasicoherent_componentModule V k G hGqc
   have := isQuasicoherent_componentModule_modulePushforward f k G
-  exact SheafOfModules.isQuasicoherentOnSite_of_isQuasicoherent _
+  exact SheafOfModules.isQuasicoherentOnSite_of_isQuasicoherent.{u, u, u} _
 
 /-- **The right-hand side of Stacks 0D7M for the direct image, under the hypotheses of
 Stacks 07TJ.** Let `f : V ⟶ U` be a cartesian morphism of simplicial schemes whose base has flat

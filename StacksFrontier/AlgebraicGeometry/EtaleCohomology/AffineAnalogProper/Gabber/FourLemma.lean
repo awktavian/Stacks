@@ -2,8 +2,7 @@ module
 
 public import
   StacksFrontier.AlgebraicGeometry.EtaleCohomology.ProperBaseChange.RestrictionLongExactSequence
-public import
-  StacksFrontier.AlgebraicGeometry.EtaleCohomology.TorsionSheavesCurves.CurveStatementsFilteredColimit
+public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.TorsionSheavesCurves.CurveStatementsFilteredColimit
 
 /-!
 # The four lemma for restriction on étale cohomology
@@ -21,6 +20,10 @@ colimits.
 * `Stacks.EtaleCohomology.surjective_etaleCohomologyRestrictionMap_X₁_of_injective_X₃`.
 * `Stacks.EtaleCohomology.injective_etaleCohomologyRestrictionMap_of_isColimit`.
 -/
+
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
 
 @[expose] public noncomputable section
 

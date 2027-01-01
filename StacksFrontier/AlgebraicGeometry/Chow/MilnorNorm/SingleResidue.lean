@@ -75,7 +75,7 @@ private theorem mk'_mem_of_mem_milnorKTensorGrading_length :
       obtain ⟨r, rfl⟩ := ht
       have hval : (milnorKSteinbergIdeal k).ringCon.mk'
           ((Algebra.linearMap ℤ (MilnorKTensorAlgebra k)) r) = r • (1 : MilnorKRing k) := by
-        show (milnorKSteinbergIdeal k).ringCon.mk'
+        change (milnorKSteinbergIdeal k).ringCon.mk'
           (algebraMap ℤ (MilnorKTensorAlgebra k) r) = _
         rw [Algebra.algebraMap_eq_smul_one, map_zsmul, map_one]
       rw [hval]
@@ -93,7 +93,7 @@ private theorem mk'_mem_of_mem_milnorKTensorGrading_length :
         refine ih (H := AddSubgroup.comap
           (AddMonoidHom.mulRight (milnorKSymbol k (Additive.toMul m))) H) ?_ ha
         intro l hl
-        show milnorKSymbolProd k l * milnorKSymbol k (Additive.toMul m) ∈ H
+        change milnorKSymbolProd k l * milnorKSymbol k (Additive.toMul m) ∈ H
         rw [← milnorKSymbolProd_singleton (Additive.toMul m), ← milnorKSymbolProd_append]
         exact hH _ (by rw [List.length_append, hl, List.length_singleton])
       · intro a b ha hb
@@ -114,7 +114,7 @@ theorem milnorKGrading_le_of_forall_length {H : AddSubgroup (MilnorKRing k)} {n 
 theorem milnorKRingMap_mem_milnorKGrading {k' : Type u} [Field k'] (f : k →+* k') {n : ℕ}
     {x : MilnorKRing k} (hx : x ∈ milnorKGrading k n) :
     milnorKRingMap f x ∈ milnorKGrading k' n := by
-  have h := (milnorKTransport f n ⟨x, hx⟩).2
+  have h := (milnorKTransport f n ⟨x, hx⟩).property
   rwa [milnorKTransport_coe] at h
 
 end Generation
@@ -136,7 +136,7 @@ theorem infinityResidueRing_mem_milnorKGrading {i : ℕ} {y : MilnorKRing (RatFu
     (hy : y ∈ milnorKGrading (RatFunc k) (i + 1)) :
     infinityResidueRing k y ∈ milnorKGrading k i := by
   rw [← coe_infinityResidue i ⟨y, hy⟩]
-  exact (infinityResidue i ⟨y, hy⟩).2
+  exact (infinityResidue i ⟨y, hy⟩).property
 
 /-! ### The diagonal surjectivity in a fixed degree -/
 

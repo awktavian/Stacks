@@ -209,9 +209,9 @@ theorem moduliSmoothCurves_openClosedDecomposition (G : CurveFamily B hZ)
 isomorphic to `y(S)` lies in `𝓜_g`. -/
 private theorem exists_lift_iff_isSmoothH0FamilyOfFibreGenus (g : ℕ)
     (U : BigFppfOver B integerBase hZ)
-    (y : BigFppfOver B U.left.1 U.left.2 ⥤ CurveFamily B hZ) (X : CurveFamily B hZ)
+    (y : BigFppfOver B U.left.obj U.left.property ⥤ CurveFamily B hZ) (X : CurveFamily B hZ)
     (e : y.obj (Over.mk (𝟙 U.left)) ≅ X) :
-    (∃ z : BigFppfOver B U.left.1 U.left.2 ⥤
+    (∃ z : BigFppfOver B U.left.obj U.left.property ⥤
         ObjectProperty.FullSubcategory (IsSmoothH0FamilyOfFibreGenus B hZ g),
         z ⋙ ObjectProperty.ι (IsSmoothH0FamilyOfFibreGenus B hZ g) = y) ↔
       IsSmoothH0FamilyOfFibreGenus B hZ g X := by
@@ -242,10 +242,10 @@ with the relative dimension one that membership in `𝓜` (Stacks 0E81) requires
 arbitrary relative dimension, (b) ⟹ (a) fails for g = 0, see \
 not_factors_moduliSmoothCurvesOfGenus_zero_of_identity"]
 theorem factors_moduliSmoothCurvesOfGenus_iff (g : ℕ) (U : BigFppfOver B integerBase hZ)
-    (y : BigFppfOver B U.left.1 U.left.2 ⥤ CurveFamily B hZ)
+    (y : BigFppfOver B U.left.obj U.left.property ⥤ CurveFamily B hZ)
     (_hy : y ⋙ curvesProjectionOver B hZ = Over.map U.hom) (X : CurveFamily B hZ)
     (e : y.obj (Over.mk (𝟙 U.left)) ≅ X) :
-    (∃ z : BigFppfOver B U.left.1 U.left.2 ⥤
+    (∃ z : BigFppfOver B U.left.obj U.left.property ⥤
         ObjectProperty.FullSubcategory (IsSmoothH0FamilyOfFibreGenus B hZ g),
         z ⋙ ObjectProperty.ι (IsSmoothH0FamilyOfFibreGenus B hZ g) = y) ↔
       IsSmoothDimOneFamily B hZ X ∧ HasUniversallyBijectiveGlobalFunctions B hZ X ∧
@@ -325,10 +325,10 @@ theorem factors_moduliSmoothCurvesOfGenus_over_field_iff (g : ℕ) {k : Type u} 
     (hdim : topologicalKrullDim X.left ≤ 1) (K : Type u) [Field K] [Algebra k K]
     [IsAlgClosure k K] :
     (∀ (U : BigFppfOver B integerBase hZ)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤ CurveFamily B hZ),
+      (y : BigFppfOver B U.left.obj U.left.property ⥤ CurveFamily B hZ),
       y ⋙ curvesProjectionOver B hZ = Over.map U.hom →
       (y.obj (Over.mk (𝟙 U.left)) ≅ curveFamilyOfScheme X B hZ hk hdim) →
-      ((∃ z : BigFppfOver B U.left.1 U.left.2 ⥤
+      ((∃ z : BigFppfOver B U.left.obj U.left.property ⥤
           ObjectProperty.FullSubcategory (IsSmoothH0FamilyOfFibreGenus B hZ g),
           z ⋙ ObjectProperty.ι (IsSmoothH0FamilyOfFibreGenus B hZ g) = y) ↔
         Smooth X.hom ∧ topologicalKrullDim X.left = 1 ∧
@@ -366,11 +366,11 @@ theorem not_factors_moduliSmoothCurvesOfGenus_zero_of_identity {k : Type u} [Fie
       CurveFamily.HasGenus B hZ
         (curveFamilyOfScheme (Over.mk (𝟙 (Spec (.of k)))) B hZ hk hdim) 0 ∧
       ∀ (U : BigFppfOver B integerBase hZ)
-        (y : BigFppfOver B U.left.1 U.left.2 ⥤ CurveFamily B hZ),
+        (y : BigFppfOver B U.left.obj U.left.property ⥤ CurveFamily B hZ),
         y ⋙ curvesProjectionOver B hZ = Over.map U.hom →
         (y.obj (Over.mk (𝟙 U.left)) ≅
           curveFamilyOfScheme (Over.mk (𝟙 (Spec (.of k)))) B hZ hk hdim) →
-        ¬ ∃ z : BigFppfOver B U.left.1 U.left.2 ⥤
+        ¬ ∃ z : BigFppfOver B U.left.obj U.left.property ⥤
             ObjectProperty.FullSubcategory (IsSmoothH0FamilyOfFibreGenus B hZ 0),
             z ⋙ ObjectProperty.ι (IsSmoothH0FamilyOfFibreGenus B hZ 0) = y := by
   have : IsProper (Over.mk (𝟙 (Spec (.of k)))).hom := inferInstanceAs (IsProper (𝟙 _))
@@ -382,7 +382,7 @@ theorem not_factors_moduliSmoothCurvesOfGenus_zero_of_identity {k : Type u} [Fie
   have hH : HasUniversallyBijectiveGlobalFunctions B hZ
       (curveFamilyOfScheme (Over.mk (𝟙 (Spec (.of k)))) B hZ hk hdim) :=
     (hasUniversallyBijectiveGlobalFunctions_curveFamilyOfScheme_iff hk _ hdim).2 (by
-      show IsIso ((Scheme.ΓSpecIso (.of k)).inv ≫ Scheme.Hom.appTop (𝟙 (Spec (.of k))))
+      change IsIso ((Scheme.ΓSpecIso (.of k)).inv ≫ Scheme.Hom.appTop (𝟙 (Spec (.of k))))
       rw [Scheme.Hom.id_appTop, Category.comp_id]
       infer_instance)
   have hgen : genus (Over.mk (𝟙 (Spec (.of k)))).hom = 0 := by

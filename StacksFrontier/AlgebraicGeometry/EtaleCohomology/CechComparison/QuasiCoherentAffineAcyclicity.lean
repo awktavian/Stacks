@@ -152,7 +152,7 @@ public theorem isZero_sheafCohomology_succ_overAffine (U : Over (base B S hS))
   obtain ⟨hV, hstd⟩ := hE
   have : IsAffine ((overToSlice τ B S hS).obj V).left := hV
   exact isZero_cechCohomology_succ_quasiCoherentPresheaf ((overToSlice τ B S hS).obj V) τ F
-    (E.1.map (overToSlice τ B S hS)) hstd q hq
+    (E.val.map (overToSlice τ B S hS)) hstd q hq
 
 /-! ### The small étale site -/
 
@@ -178,7 +178,7 @@ public theorem isZero_sheafCohomology_succ_smallEtaleAffine (U : S.Etale)
     IsZero (Sheaf.H' (((Scheme.Etale.forget S).sheafPushforwardContinuous AddCommGrpCat.{u}
       (Scheme.smallEtaleTopology S) (Scheme.fpqcTopology.{u}.over S)).obj
         (fpqcOverAssociatedSheaf S F)) p U) := by
-  refine sheafCohomology_isZero_of_cechCohomology_isZero_of_functor_of_enoughInjectives
+  refine sheafCohomology_isZero_of_cechCohomology_isZero_of_functor_of_enoughInjectives.{u, u}
     (Scheme.smallEtaleTopology S) (Scheme.fpqcTopology.{u}.over S) (Scheme.Etale.forget S)
     (smallEtaleAffineObjects S) (smallEtaleStandardCoverings S)
     (smallEtaleStandardCoverings_hasProducts S)
@@ -191,7 +191,7 @@ public theorem isZero_sheafCohomology_succ_smallEtaleAffine (U : S.Etale)
   obtain ⟨hV, hstd⟩ := hE
   have : IsAffine ((Scheme.Etale.forget S).obj V).left := hV
   exact isZero_cechCohomology_succ_quasiCoherentPresheaf ((Scheme.Etale.forget S).obj V) .etale F
-    (E.1.map (Scheme.Etale.forget S)) hstd q hq
+    (E.val.map (Scheme.Etale.forget S)) hstd q hq
 
 end AlgebraicGeometry
 

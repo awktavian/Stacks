@@ -82,7 +82,7 @@ theorem hasGenericDecomposition_of_trivialization (C : ChowSituation.{u}) {A B :
     q hq r hr mA hmAs U.ι rfl p rfl hmAq (relativeDimension_affineSpaceOver U.toScheme r) k
     (e.hom.base w) (fun t ht heq ↦ ht ?_) h
   rw [hrange, Set.mem_preimage, heq, hw1]
-  exact w.2
+  exact w.property
 
 /-- **The generic decomposition from the trivial bundle.** If flat pullback along the projection
 `𝔸^r_B ⟶ B` is surjective on Chow groups in degree `k` for every base `B`, then every

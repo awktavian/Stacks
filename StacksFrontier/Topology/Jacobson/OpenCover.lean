@@ -33,29 +33,22 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.JacobsonSpace
 public import Mathlib.Topology.Sheaves.Init
 import StacksCore.Tactic.EgaSgaAttribute
+import StacksCore.Tactic.StacksAttribute
 
 /-!
 # Jacobson spaces and open coverings
 
 ## Main results
 
-* `jacobsonSpace_iff_of_isOpenCover`: a topological space is Jacobson if and only if every
-  member of an open covering of it is Jacobson.
+* `TopologicalSpace.IsOpenCover.jacobsonSpace_iff` (Mathlib): a topological space is Jacobson
+  if and only if every member of an open covering of it is Jacobson; tagged here.
 * `closedPoints_eq_iUnion_image_closedPoints_of_isOpenCover`: the closed points of a Jacobson
   space are the union of the images of the closed points of the members of an open covering.
 -/
 
 @[expose] public section
 
-/-- For an open covering `U : ι → TopologicalSpace.Opens X` of a topological space `X`, the space
-`X` is Jacobson if and only if each `U i`, with the subspace topology, is Jacobson. -/
-@[stacks 005W, ega "IV 10.3.3", ega "IV 10.3.2" "special case"]
-theorem jacobsonSpace_iff_of_isOpenCover
-    {X : Type*} [TopologicalSpace X]
-    {ι : Type*} {U : ι → TopologicalSpace.Opens X}
-    (hU : TopologicalSpace.IsOpenCover U) :
-    JacobsonSpace X ↔ ∀ i, JacobsonSpace (U i) :=
-  hU.jacobsonSpace_iff
+add_to_stacks 005W TopologicalSpace.IsOpenCover.jacobsonSpace_iff
 
 /-- For an open covering `U : ι → TopologicalSpace.Opens X` of a Jacobson space `X`, the set of
 closed points of `X` is the union over `i` of the images of the closed points of `U i` under the

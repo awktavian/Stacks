@@ -122,9 +122,9 @@ omit [IsLocallyNoetherian X] [Etale π] in
 open immersion `j` identifies such an affine open with an affine open of `U`, and `π` is finite,
 hence affine. -/
 public theorem isAffineOpen_preimage_comp_of_le_opensRange (W : X.affineOpens)
-    (hW : W.1 ≤ j.opensRange) : IsAffineOpen ((π ≫ j) ⁻¹ᵁ W.1) := by
+    (hW : W.val ≤ j.opensRange) : IsAffineOpen ((π ≫ j) ⁻¹ᵁ W.val) := by
   rw [Scheme.Hom.comp_preimage]
-  exact (W.2.preimage_of_isOpenImmersion j hW).preimage π
+  exact (W.property.preimage_of_isOpenImmersion j hW).preimage π
 
 /-- **The comparison morphism identifies the cover with the restriction of the extension to the
 open subscheme.** This is the pullback clause of [Stacks, Tag 0EY6]: the square formed by the

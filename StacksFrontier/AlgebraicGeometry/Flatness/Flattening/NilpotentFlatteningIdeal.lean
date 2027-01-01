@@ -116,7 +116,7 @@ theorem exists_annihilator_of_locally_sq {I : Ideal A} (hIfg : I.FG) (g : A)
   obtain ⟨r, hr1, hr2⟩ :=
     Submodule.exists_sub_one_mem_and_smul_eq_zero_of_fg_of_le_smul K (K : Submodule L L) hKfg hKle
   obtain ⟨⟨y, s⟩, hs⟩ := IsLocalization.surj (Submonoid.powers g) (S := L) r
-  obtain ⟨k, hk⟩ := s.2
+  obtain ⟨k, hk⟩ := s.property
   have hs' : r * algebraMap A L (g ^ k) = algebraMap A L y := by
     rw [show g ^ k = (s : A) from hk]
     exact hs
@@ -258,17 +258,17 @@ theorem eq_bot_of_le_sectionsKernel {A : Type u} [CommRing A] [IsLocalRing A] {�
   set K : Ideal L := I.map (algebraMap A L) with hK
   have hKfg : K.FG := hIfg.map _
   have hKsq : K ≤ K ^ 2 := map_le_sq_of_locally_sq (g i) fun y hy => hsq y hy i
-  have hKnil : K ≤ (⊥ : Ideal L).radical := by
-    rw [Ideal.radical_eq_sInf]
+  have hKnil : K ≤ nilradical L := by
+    rw [nilradical_eq_sInf]
     refine le_sInf ?_
-    rintro P ⟨-, hP⟩
+    rintro P (hP : P.IsPrime)
     have hcomap : (P.comap (algebraMap A L)).IsPrime := hP.comap _
     have hgP : g i ∉ P.comap (algebraMap A L) := fun h => hP.ne_top
       (Ideal.eq_top_of_isUnit_mem _ h (IsLocalization.Away.algebraMap_isUnit (S := L) (g i)))
     exact Ideal.map_le_iff_le_comap.mpr
       (hkey _ hcomap fun h => hgP (h (Ideal.subset_span ⟨i, rfl⟩)))
-  have hKbot : K = ⊥ := Submodule.eq_bot_of_le_smul_of_le_jacobson_bot K K hKfg
-    (by rwa [smul_eq_mul, ← pow_two]) (hKnil.trans Ideal.radical_le_jacobson)
+  have hKbot : K = ⊥ := Submodule.eq_bot_of_le_smul_of_le_jacobson K K hKfg
+    (by rwa [smul_eq_mul, ← pow_two]) (hKnil.trans (nilradical_le_jacobson L))
   have hx0 : algebraMap A L x = 0 := by
     have : algebraMap A L x ∈ K := Ideal.mem_map_of_mem _ hx
     rwa [hKbot, Submodule.mem_bot] at this
@@ -376,7 +376,7 @@ theorem not_forall_exists_fg_isNilpotent_flat_quotient :
     Submodule.Quotient.mk (p := ((⊥ : Ideal A) • (⊤ : Submodule A N)))
       (Ideal.Quotient.mk P 1) with hxdef
   have h21 : ((2 : ℕ) : A) • (Ideal.Quotient.mk P 1 : N) = 0 := by
-    show Ideal.Quotient.mk P (((2 : ℕ) : A) * 1) = 0
+    change Ideal.Quotient.mk P (((2 : ℕ) : A) * 1) = 0
     rw [mul_one]
     exact Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.subset_span rfl)
   have hsmul : (Ideal.Quotient.mk (⊥ : Ideal A) (((2 : ℕ) : A))) • x = 0 := by

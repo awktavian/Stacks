@@ -90,25 +90,25 @@ abbrev toSpaces : SpacesEtale B S hS X ⥤ AlgebraicSpaces B S hS :=
   inclusion B S hS X ⋙ Over.forget X
 
 private theorem pointsMap_toSpaces_comp {A C D : SpacesEtale B S hS X} (f : A ⟶ C) (g : C ⟶ D)
-    (x : points B S hS ((toSpaces B S hS X).obj A).1) :
-    pointsMap B S hS ((toSpaces B S hS X).obj A).1 ((toSpaces B S hS X).map (f ≫ g)).hom x =
-      pointsMap B S hS ((toSpaces B S hS X).obj C).1 ((toSpaces B S hS X).map g).hom
-        (pointsMap B S hS ((toSpaces B S hS X).obj A).1
+    (x : points B S hS ((toSpaces B S hS X).obj A).obj) :
+    pointsMap B S hS ((toSpaces B S hS X).obj A).obj ((toSpaces B S hS X).map (f ≫ g)).hom x =
+      pointsMap B S hS ((toSpaces B S hS X).obj C).obj ((toSpaces B S hS X).map g).hom
+        (pointsMap B S hS ((toSpaces B S hS X).obj A).obj
           ((toSpaces B S hS X).map f).hom x) := by
   simp
 
 private theorem pointsMap_toSpaces_inv {A C : SpacesEtale B S hS X} (f : A ⟶ C) [IsIso f]
-    (x : points B S hS ((toSpaces B S hS X).obj C).1) :
-    pointsMap B S hS ((toSpaces B S hS X).obj A).1 ((toSpaces B S hS X).map f).hom
-        (pointsMap B S hS ((toSpaces B S hS X).obj C).1
+    (x : points B S hS ((toSpaces B S hS X).obj C).obj) :
+    pointsMap B S hS ((toSpaces B S hS X).obj A).obj ((toSpaces B S hS X).map f).hom
+        (pointsMap B S hS ((toSpaces B S hS X).obj C).obj
           ((toSpaces B S hS X).map (inv f)).hom x) = x := by
   have hmaps : ((toSpaces B S hS X).map (inv f)).hom ≫ ((toSpaces B S hS X).map f).hom = 𝟙 _ := by
     have hcat : (toSpaces B S hS X).map (inv f) ≫ (toSpaces B S hS X).map f =
         𝟙 ((toSpaces B S hS X).obj C) := by
       rw [← Functor.map_comp]
       simp
-    simpa using congrArg (fun k ↦ k.hom) hcat
-  have hcomp := congrFun (pointsMap_comp B S hS ((toSpaces B S hS X).obj C).1
+    simp
+  have hcomp := congrFun (pointsMap_comp B S hS ((toSpaces B S hS X).obj C).obj
     ((toSpaces B S hS X).map (inv f)).hom ((toSpaces B S hS X).map f).hom) x
   simpa only [hmaps, pointsMap_id, id_eq, Function.comp_apply] using hcomp.symm
 
@@ -116,9 +116,9 @@ private theorem pointsMap_toSpaces_inv {A C : SpacesEtale B S hS X} (f : A ⟶ C
 target lifts to a point of some member of the family. -/
 @[stacks 03G0 "coverings"]
 abbrev IsCovering (E : Covering (SpacesEtale B S hS X)) : Prop :=
-  ∀ x : points B S hS ((toSpaces B S hS X).obj E.1).1,
-    ∃ i : E.2.I₀, ∃ y : points B S hS ((toSpaces B S hS X).obj (E.2.X i)).1,
-      pointsMap B S hS ((toSpaces B S hS X).obj (E.2.X i)).1
+  ∀ x : points B S hS ((toSpaces B S hS X).obj E.1).obj,
+    ∃ i : E.2.I₀, ∃ y : points B S hS ((toSpaces B S hS X).obj (E.2.X i)).obj,
+      pointsMap B S hS ((toSpaces B S hS X).obj (E.2.X i)).obj
         ((toSpaces B S hS X).map (E.2.f i)).hom y = x
 
 /-- The precoverage presented by the jointly point-surjective families of the spaces-étale
@@ -147,25 +147,25 @@ theorem isSite : IsSite (IsCovering B S hS X) := by
   · intro U V f hf
     have _ : IsIso f := hf
     intro x
-    exact ⟨⟨⟩, pointsMap B S hS ((toSpaces B S hS X).obj U).1
+    exact ⟨⟨⟩, pointsMap B S hS ((toSpaces B S hS X).obj U).obj
       ((toSpaces B S hS X).map (inv f)).hom x, pointsMap_toSpaces_inv B S hS X f x⟩
   · intro E hE F hF htarget x
     obtain ⟨i, y, hy⟩ := hE x
     let e : (F i).1 ⟶ E.2.X i := eqToHom (htarget i)
-    obtain ⟨j, z, hz⟩ := hF i (pointsMap B S hS ((toSpaces B S hS X).obj (E.2.X i)).1
+    obtain ⟨j, z, hz⟩ := hF i (pointsMap B S hS ((toSpaces B S hS X).obj (E.2.X i)).obj
       ((toSpaces B S hS X).map (inv e)).hom y)
     refine ⟨⟨i, j⟩, z, ?_⟩
-    show pointsMap B S hS ((toSpaces B S hS X).obj ((F i).2.X j)).1
+    change pointsMap B S hS ((toSpaces B S hS X).obj ((F i).2.X j)).obj
       ((toSpaces B S hS X).map (((F i).2.f j ≫ e) ≫ E.2.f i)).hom z = x
     calc
-      _ = pointsMap B S hS ((toSpaces B S hS X).obj (E.2.X i)).1
+      _ = pointsMap B S hS ((toSpaces B S hS X).obj (E.2.X i)).obj
             ((toSpaces B S hS X).map (E.2.f i)).hom
-            (pointsMap B S hS ((toSpaces B S hS X).obj (F i).1).1
+            (pointsMap B S hS ((toSpaces B S hS X).obj (F i).1).obj
               ((toSpaces B S hS X).map e).hom
-              (pointsMap B S hS ((toSpaces B S hS X).obj ((F i).2.X j)).1
+              (pointsMap B S hS ((toSpaces B S hS X).obj ((F i).2.X j)).obj
                 ((toSpaces B S hS X).map ((F i).2.f j)).hom z)) := by
             simp only [pointsMap_toSpaces_comp]
-      _ = pointsMap B S hS ((toSpaces B S hS X).obj (E.2.X i)).1
+      _ = pointsMap B S hS ((toSpaces B S hS X).obj (E.2.X i)).obj
             ((toSpaces B S hS X).map (E.2.f i)).hom y := by
             rw [hz, pointsMap_toSpaces_inv]
       _ = x := hy
@@ -196,12 +196,12 @@ theorem isSite : IsSite (IsCovering B S hS X) := by
       have hp₂ : IsEtale B S hS (p₂ i).hom :=
         isEtale_of_isPullback B S hS (p₁ i) (p₂ i) (α i) β (hpb i) hα
       have hv : IsEtale B S hS vOver.hom.hom := V.property
-      show IsEtale B S hS (p₂ i ≫ vOver.hom).hom
+      change IsEtale B S hS (p₂ i ≫ vOver.hom).hom
       exact isEtale_comp B S hS hp₂ hv
     let P : E.2.I₀ → SpacesEtale B S hS X := fun i ↦ ⟨zOver i, hp i⟩
     let r₁ (i : E.2.I₀) : zOver i ⟶ (inclusion B S hS X).obj (E.2.X i) :=
       Over.homMk (p₁ i) (by
-        show p₁ i ≫ ((inclusion B S hS X).obj (E.2.X i)).hom = p₂ i ≫ vOver.hom
+        change p₁ i ≫ ((inclusion B S hS X).obj (E.2.X i)).hom = p₂ i ≫ vOver.hom
         rw [← hfg (E.2.f i), ← Category.assoc, (hpb i).w, Category.assoc, hfg g])
     let r₂ (i : E.2.I₀) : zOver i ⟶ vOver := Over.homMk (p₂ i) rfl
     let π₁ (i : E.2.I₀) : P i ⟶ E.2.X i := ObjectProperty.homMk (r₁ i)
@@ -216,7 +216,7 @@ theorem isSite : IsSite (IsCovering B S hS X) := by
       refine IsPullback.of_map (Over.forget X) hcommOver ?_
       simpa [π₁, π₂, r₁, r₂, P, zOver, p₁, p₂, W, α, β, vOver] using hpb i
     · intro x
-      obtain ⟨i, y, hy⟩ := hE (pointsMap B S hS ((toSpaces B S hS X).obj V).1 β.hom x)
+      obtain ⟨i, y, hy⟩ := hE (pointsMap B S hS ((toSpaces B S hS X).obj V).obj β.hom x)
       obtain ⟨w, -, hw₂⟩ := exists_point_of_isPullback B S hS (hpb i) y x hy
       exact ⟨i, w, by simpa [IsCovering, π₂, r₂, P, zOver, p₂, W, β] using hw₂⟩
 
@@ -269,7 +269,7 @@ noncomputable def terminalSpace : AlgebraicSpaces B S hS :=
 /-- There is exactly one morphism from any algebraic space over `S` to the base scheme. -/
 noncomputable instance terminalSpace_unique (A : AlgebraicSpaces B S hS) :
     Unique (A ⟶ terminalSpace B S hS) where
-  default := ObjectProperty.homMk ((baseTerminal_yonedaIsTerminal B S hS).from A.1)
+  default := ObjectProperty.homMk ((baseTerminal_yonedaIsTerminal B S hS).from A.obj)
   uniq _ := ObjectProperty.hom_ext _ ((baseTerminal_yonedaIsTerminal B S hS).hom_ext _ _)
 
 /-- The base scheme is the final algebraic space over `S`. -/
@@ -307,7 +307,7 @@ noncomputable def final : SpacesEtale B S hS X :=
 identity of `X`. -/
 noncomputable instance final_unique (A : SpacesEtale B S hS X) :
     Unique (A ⟶ final B S hS X) where
-  default := ObjectProperty.homMk (Over.mkIdTerminal.from A.1)
+  default := ObjectProperty.homMk (Over.mkIdTerminal.from A.obj)
   uniq _ := ObjectProperty.hom_ext _ (Over.mkIdTerminal.hom_ext _ _)
 
 /-- The identity of `X` is the final object of the spaces-étale site of `X`. -/

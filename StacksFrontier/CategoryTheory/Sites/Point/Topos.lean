@@ -50,6 +50,12 @@ form `PointOfTopos.*_pushforward`:
 6. it reflects surjections (`reflectsEpimorphisms_pushforward`);
 7. it reflects isomorphisms (`reflectsIsomorphisms_pushforward`).
 
+The eighth, "it commutes with coequalizers", is false as stated
+(`Point.not_preservesCoequalizers_pushforward_pointOfTopos_pointBot`, below); its corrected form,
+that `p_*` commutes with the coequalizer of a pair which is an equivalence relation on its
+target, is `preservesColimit_pushforward_of_equivalence`. Both are in
+`StacksFrontier/CategoryTheory/Sites/Point/ToposCoequalizer.lean`.
+
 As in `StacksFrontier/CategoryTheory/Sites/Subtopos/ClosedImmersion.lean`, "injection", "surjection"
 and "isomorphism" of
 sheaves are rendered as monomorphism, epimorphism and isomorphism.
@@ -85,7 +91,8 @@ any functor whatsoever.
 ### The eighth property of Stacks 05UY is false
 
 The remaining assertion of Stacks 05UY is that `p_*` commutes with coequalizers. That is
-false, and no declaration below claims it.
+false, and no declaration below claims it; the counterexample below is
+`Point.not_preservesCoequalizers_pushforward_pointOfTopos_pointBot`.
 
 The failure is proved here in the form
 `Point.subsingleton_fiber_of_preservesCoequalizers`: if the skyscraper presheaf functor
@@ -128,7 +135,9 @@ The gap in the Stacks proof is the step "it follows immediately from this formul
 it does not preserve coequalizers as soon as `A` has more than one element. What is true —
 and what the applications use — is that `Map(A, -)` preserves quotients by *equivalence
 relations*, i.e. `p_*` preserves the coequalizer of a pair which is an equivalence relation on
-its target. That corrected statement is not proved here either.
+its target. That corrected statement is `PointOfTopos.preservesColimit_pushforward_of_equivalence`,
+for an arbitrary point of an arbitrary topos: the quotient of a set by an equivalence relation is
+a split coequalizer (`Types.isSplitCoequalizerOfEquivalence`), which every functor preserves.
 
 ### Relation to Stacks 04EL
 
@@ -431,22 +440,22 @@ private theorem isCofiltered_presheafFiber
 
 /-- Every element of `p⁻¹(P^#)` comes from `p⁻¹(h_U^#)` along a map of the canonical
 colimit presentation of `P` by representables. -/
-private theorem exists_map_coconeOfRepresentable_eq
+private theorem exists_map_uliftYonedaCocone_eq
     {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
     (p : PointOfTopos.{max u v, v, u} J) (P : Cᵒᵖ ⥤ Type max u v)
     (x : (presheafToSheaf J (Type max u v) ⋙ p.inverseImage).obj P) :
     ∃ (j : P.Elementsᵒᵖ)
       (z : (presheafToSheaf J (Type max u v) ⋙ p.inverseImage).obj
-        ((Presheaf.functorToRepresentables P).obj j)),
+        (((Functor.Elements.π P).leftOp ⋙ uliftYoneda.{u}).obj j)),
       (presheafToSheaf J (Type max u v) ⋙ p.inverseImage).map
-        ((Presheaf.coconeOfRepresentable P).ι.app j) z = x := by
+        ((Functor.Elements.uliftYonedaCocone P).ι.app j) z = x := by
   have : PreservesColimitsOfSize.{v, max u v} (presheafToSheaf J (Type max u v)) :=
     (sheafificationAdjunction J (Type max u v)).leftAdjoint_preservesColimits
   have : PreservesColimitsOfSize.{v, max u v} p.inverseImage :=
     p.adj.leftAdjoint_preservesColimits
   exact Types.jointly_surjective_of_isColimit
     (isColimitOfPreserves (presheafToSheaf J (Type max u v) ⋙ p.inverseImage)
-      (Presheaf.colimitOfRepresentable P)) x
+      (Functor.Elements.isColimitUliftYonedaCocone P)) x
 
 private theorem isCofiltered_sheafifiedYoneda_fiber
     {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
@@ -461,9 +470,9 @@ private theorem isCofiltered_sheafifiedYoneda_fiber
   change IsCofiltered (F ⋙ G).Elements
   apply cofiltered_elements_comp_of_full_faithful F G
   rintro @⟨P, x⟩
-  obtain ⟨j, y, hy⟩ := p.exists_map_coconeOfRepresentable_eq P x
+  obtain ⟨j, y, hy⟩ := p.exists_map_uliftYonedaCocone_eq P x
   exact ⟨.mk (obj := j.unop.obj.unop) y,
-    ⟨Functor.Elements.homMk ((Presheaf.coconeOfRepresentable P).ι.app j) hy⟩⟩
+    ⟨Functor.Elements.homMk ((Functor.Elements.uliftYonedaCocone P).ι.app j) hy⟩⟩
 
 private theorem initiallySmall_sheafifiedYoneda_fiber
     {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
@@ -484,7 +493,7 @@ private theorem sieve_uliftFunctorInclusion_isIso
     Presheaf.isLocallyInjective_of_injective J f (fun Y x y h => by
       apply ULift.ext
       apply Subtype.ext
-      change ULift.up x.down.1 = ULift.up y.down.1 at h
+      change ULift.up x.down.val = ULift.up y.down.val at h
       exact congrArg ULift.down h)
   have : Presheaf.IsLocallySurjective J f := by
     constructor
@@ -504,12 +513,12 @@ private theorem sieve_uliftFunctorInclusion_isIso
   rw [← J.W_iff]
   exact J.W_of_isLocallyBijective f
 
-private theorem sieve_coconeOfRepresentable_comp
+private theorem sieve_uliftYonedaCocone_comp
     {C : Type u} [Category.{v} C] {X : C} (S : Sieve X)
     (j : (S.uliftFunctor.{u}).Elementsᵒᵖ) :
-    (Presheaf.coconeOfRepresentable (S.uliftFunctor.{u})).ι.app j ≫
+    (Functor.Elements.uliftYonedaCocone (S.uliftFunctor.{u})).ι.app j ≫
       S.uliftFunctorInclusion =
-        uliftYoneda.map j.unop.val.down.1 := by
+        uliftYoneda.map j.unop.val.down.val := by
   ext Y t
   rfl
 
@@ -539,22 +548,24 @@ theorem exists_sitePoint_fiber_eq {C : Type u} [Category.{v} C] {J : Grothendiec
     dsimp [G]
     infer_instance
   let y : G.obj P := inv (G.map f) x
-  obtain ⟨j, z, hz⟩ := p.exists_map_coconeOfRepresentable_eq P y
-  refine ⟨j.unop.obj.unop, j.unop.val.down.1, j.unop.val.down.2, z, ?_⟩
-  change G.map (uliftYoneda.map j.unop.val.down.1) z = x
-  let l := (Presheaf.coconeOfRepresentable P).ι.app j
+  obtain ⟨j, z, hz⟩ := p.exists_map_uliftYonedaCocone_eq P y
+  refine ⟨j.unop.obj.unop, j.unop.val.down.val, j.unop.val.down.property, z, ?_⟩
+  change G.map (uliftYoneda.map j.unop.val.down.val) z = x
+  let l := (Functor.Elements.uliftYonedaCocone P).ι.app j
   have hz' : G.map l z = y := hz
-  have hmaps : G.map (uliftYoneda.map j.unop.val.down.1) =
+  have hmaps : G.map (uliftYoneda.map j.unop.val.down.val) =
       G.map l ≫ G.map f :=
-    (congrArg G.map (sieve_coconeOfRepresentable_comp S j)).symm.trans (G.map_comp l f)
-  have hcalc : G.map (uliftYoneda.map j.unop.val.down.1) z =
+    (congrArg G.map (sieve_uliftYonedaCocone_comp S j)).symm.trans (G.map_comp l f)
+  have hcalc : G.map (uliftYoneda.map j.unop.val.down.val) z =
       G.map f (G.map l z) :=
     (ConcreteCategory.congr_hom hmaps z).trans
       (CategoryTheory.comp_apply (G.map l) (G.map f) z)
   rw [hcalc, hz']
   exact IsIso.inv_hom_id_apply (G.map f) x
 
-private noncomputable def fiberToSheafYoneda
+/-- The identification `u(X) = p⁻¹(h_X^#)` of Stacks 00YA for a point `Φ` of the site: the fibre of
+`Φ` at `X` is the stalk at `Φ` of the sheafified representable `h_X^#`. -/
+noncomputable def fiberToSheafYoneda
     {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
     (Φ : GrothendieckTopology.Point.{max u v} J) (X : C) :
     Φ.fiber.obj X ≅ Φ.sheafFiber.obj ((Sheaf.sheafifiedYoneda J).obj X) :=
@@ -563,7 +574,9 @@ private noncomputable def fiberToSheafYoneda
       ((Φ.presheafToSheafCompSheafFiberIso (Type max u v)).app
         (uliftYoneda.obj X)).symm
 
-private theorem fiberToSheafYoneda_hom_apply
+/-- The identification `u(X) = p⁻¹(h_X^#)` sends `x` to the germ at `(X, x)` of the tautological
+section of `h_X^#`. -/
+theorem fiberToSheafYoneda_hom_apply
     {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
     (Φ : GrothendieckTopology.Point.{max u v} J) (X : C) (x : Φ.fiber.obj X) :
     (fiberToSheafYoneda Φ X).hom x =
@@ -770,7 +783,7 @@ computed objectwise, so this yields an actual counterexample to the clause as st
 `p_* : Set ⥤ Sh(C)`: take `C = WalkingParallelPair`, `J = ⊥` and `Φ = pointBot zero`
 (Mathlib's `GrothendieckTopology.pointBot`), whose fibre functor is `Hom(zero, -)`, so that
 `u(one) = {left, right}` has two elements. The transport of the statement below across
-`Sh(C, ⊥) ≃ PSh(C)` is not formalized here. -/
+`Sh(C, ⊥) ≃ PSh(C)` is `not_preservesCoequalizers_pushforward_pointOfTopos_pointBot`. -/
 theorem subsingleton_fiber_of_preservesCoequalizers (Φ : Point.{w} J)
     (h : PreservesColimitsOfShape WalkingParallelPair (Φ.skyscraperPresheafFunctor (A := Type w)))
     (X : C) : Subsingleton (Φ.fiber.obj X) := by

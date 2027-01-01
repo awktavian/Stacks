@@ -9,6 +9,7 @@ public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.CategoryTheory.Sites.Hypercovering.Construction.ObjectsInCollection
 public import StacksFrontier.CategoryTheory.Sites.Hypercovering.Presheaf
 public import Mathlib.CategoryTheory.Sites.Over
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Hypercoverings of the final presheaf by objects in a covering collection
@@ -351,10 +352,10 @@ private theorem yonedaConjugate_comp
   let b : B ⟶ D := ULift.down (uliftYonedaEquiv.{max w u} g)
   have hf : f = uliftYoneda.map a := by
     apply uliftYonedaEquiv.injective
-    simp [a]
+    rw [uliftYonedaEquiv_uliftYoneda_map]
   have hg : g = uliftYoneda.map b := by
     apply uliftYonedaEquiv.injective
-    simp [b]
+    rw [uliftYonedaEquiv_uliftYoneda_map]
   rw [hf, hg]
   rw [← uliftYoneda.map_comp]
   simp only [uliftYonedaEquiv_uliftYoneda_map, ULift.down_up]

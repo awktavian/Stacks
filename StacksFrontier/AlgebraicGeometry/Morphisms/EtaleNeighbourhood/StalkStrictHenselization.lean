@@ -86,7 +86,7 @@ theorem StacksDraft.exists_isLocalHom_algHom_of_indEtale
   have hτ : (τ : (maximalIdeal B).ResidueField →+* ResidueField C).comp
       (residueFieldMapFib (maximalIdeal A) (maximalIdeal B) hpq)
       = residueFieldMapBase (maximalIdeal A) hp := τ.comp_algebraMap
-  exact ⟨algHom hAB (maximalIdeal A) hp (maximalIdeal B) hpq _ hτ, ((local_hom_TFAE _).out 5 1).mp
+  exact ⟨algHom hAB (maximalIdeal A) hp (maximalIdeal B) hpq _ hτ, ((local_hom_tfae _).out 5 1).mp
     (comap_maximalIdeal_algHom hAB (maximalIdeal A) hp (maximalIdeal B) hpq _ hτ).symm⟩
 
 /-- **A strict henselization of a local ring is one of every local ind-étale algebra over it.**

@@ -129,9 +129,9 @@ lemma associatedPrime_add_map_maximalIdeal_ne_top
     exact hsmul (hsq.trans (smul_zero s).symm)
   have hqRange : q.asIdeal ∈ Set.range (fun z : PrimeSpectrum T => z.asIdeal.under S) :=
     ⟨⟨Ideal.map (algebraMap S T) q.asIdeal,
-      IsLocalization.isPrime_of_isPrime_disjoint sigma T q.asIdeal q.2 hdisj⟩,
+      IsLocalization.isPrime_of_isPrime_disjoint sigma T q.asIdeal q.isPrime hdisj⟩,
       IsLocalization.under_map_of_isPrime_disjoint (M := sigma) (S := T)
-        (I := q.asIdeal) q.2 hdisj⟩
+        (I := q.asIdeal) q.isPrime hdisj⟩
   rw [Stacks.UniversalInjectivity.range_under_localization_nonZeroSMulDivisors
     (R := R) (S := S) (N := N') (T := T)] at hqRange
   rcases hqRange with ⟨_, p, hp, hqp⟩

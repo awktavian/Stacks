@@ -74,8 +74,8 @@ variable {𝒞 : Type uC} [Category.{vC} 𝒞] {X : Type uX} [Category.{vX} X]
 /-- A 1-morphism over the base takes an object of a fibre to an object of the same fibre. -/
 private abbrev fiberOfMorphismOver (m : StacksRepresentableCFG.MorphismOver p q) {V : 𝒞}
     (x : p.Fiber V) : q.Fiber V :=
-  ⟨m.functor.obj x.1, show (m.functor ⋙ q).obj x.1 = V from
-    (Functor.congr_obj m.w x.1).trans x.2⟩
+  ⟨m.functor.obj x.val, show (m.functor ⋙ q).obj x.val = V from
+    (Functor.congr_obj m.w x.val).trans x.property⟩
 
 /-- A 1-morphism over the base takes a morphism lying over a morphism of the base to a morphism
 lying over the same morphism. -/
@@ -129,8 +129,8 @@ lemma descentObj_of_equivalenceOver (e : StacksRepresentableCFG.EquivalenceOver 
     (h : DescentObj q D c) : DescentObj p D c := by
   intro x
   obtain ⟨i, yi, ε, hε⟩ := h (fiberOfMorphismOver e.hom x)
-  refine ⟨i, fiberOfMorphismOver e.inv yi, e.unitIso.hom.app x.1 ≫ e.inv.functor.map ε, ?_⟩
-  exact isHomLift_unitIso_hom_comp_map e _ ε hε x.2
+  refine ⟨i, fiberOfMorphismOver e.inv yi, e.unitIso.hom.app x.val ≫ e.inv.functor.map ε, ?_⟩
+  exact isHomLift_unitIso_hom_comp_map e _ ε hε x.property
 
 /-- **Descent of vertical morphisms transports along an equivalence over the base.** -/
 lemma descentHom_of_equivalenceOver (e : StacksRepresentableCFG.EquivalenceOver p q)
@@ -144,13 +144,13 @@ lemma descentHom_of_equivalenceOver (e : StacksRepresentableCFG.EquivalenceOver 
       (isHomLift_map_of_morphismOver e.hom (c.π.app i) ε hε)
       (e.hom.functor.map φ) (isHomLift_map_of_morphismOver e.hom (𝟙 c.pt) φ hφ)
   refine ⟨k, s, fiberOfMorphismOver e.inv xk, fiberOfMorphismOver e.inv yk,
-    e.inv.functor.map dx ≫ e.unitIso.inv.app xi.1,
-    e.inv.functor.map dy ≫ e.unitIso.inv.app yi.1,
-    e.unitIso.hom.app x.1 ≫ e.inv.functor.map δk, e.inv.functor.map ψ,
+    e.inv.functor.map dx ≫ e.unitIso.inv.app xi.val,
+    e.inv.functor.map dy ≫ e.unitIso.inv.app yi.val,
+    e.unitIso.hom.app x.val ≫ e.inv.functor.map δk, e.inv.functor.map ψ,
     ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · exact isHomLift_map_comp_unitIso_inv e _ dx hdx xi.2
-  · exact isHomLift_map_comp_unitIso_inv e _ dy hdy yi.2
-  · exact isHomLift_unitIso_hom_comp_map e _ δk hδk x.2
+  · exact isHomLift_map_comp_unitIso_inv e _ dx hdx xi.property
+  · exact isHomLift_map_comp_unitIso_inv e _ dy hdy yi.property
+  · exact isHomLift_unitIso_hom_comp_map e _ δk hδk x.property
   · exact isHomLift_map_of_morphismOver e.inv (𝟙 (D.obj k)) ψ hψ
   · simpa only [Functor.map_comp, Category.assoc] using unitIso_conj e δ h₁
   · simpa only [Functor.map_comp, Category.assoc] using unitIso_conj e (φ ≫ ε)
@@ -170,14 +170,14 @@ lemma descentEq_of_equivalenceOver (e : StacksRepresentableCFG.EquivalenceOver p
       (isHomLift_map_of_morphismOver e.hom (𝟙 (D.obj i)) ψ' hψ')
       (by rw [← Functor.map_comp, ← Functor.map_comp, hδψ])
   refine ⟨k, s, fiberOfMorphismOver e.inv xk,
-    e.inv.functor.map dx ≫ e.unitIso.inv.app xi.1, ?_, ?_⟩
-  · exact isHomLift_map_comp_unitIso_inv e _ dx hdx xi.2
-  have key : ∀ χ : xi.1 ⟶ yi.1,
-      (e.inv.functor.map dx ≫ e.unitIso.inv.app xi.1) ≫ χ =
-        e.inv.functor.map (dx ≫ e.hom.functor.map χ) ≫ e.unitIso.inv.app yi.1 := by
+    e.inv.functor.map dx ≫ e.unitIso.inv.app xi.val, ?_, ?_⟩
+  · exact isHomLift_map_comp_unitIso_inv e _ dx hdx xi.property
+  have key : ∀ χ : xi.val ⟶ yi.val,
+      (e.inv.functor.map dx ≫ e.unitIso.inv.app xi.val) ≫ χ =
+        e.inv.functor.map (dx ≫ e.hom.functor.map χ) ≫ e.unitIso.inv.app yi.val := by
     intro χ
-    have hn : e.unitIso.inv.app xi.1 ≫ χ =
-        e.inv.functor.map (e.hom.functor.map χ) ≫ e.unitIso.inv.app yi.1 :=
+    have hn : e.unitIso.inv.app xi.val ≫ χ =
+        e.inv.functor.map (e.hom.functor.map χ) ≫ e.unitIso.inv.app yi.val :=
       (e.unitIso.inv.naturality χ).symm
     rw [Category.assoc, hn, ← Category.assoc, ← Functor.map_comp]
   rw [key ψ, key ψ', hres]
@@ -227,8 +227,8 @@ theorem isLimitPreserving_of_equivalenceOver
     (e : StacksRepresentableCFG.EquivalenceOver 𝒳.val.p 𝒴.val.p)
     (h𝒴 : Deformation.Artin.IsLimitPreserving.{u, v, w, uY, vY} B S hS 𝒴) :
     Deformation.Artin.IsLimitPreserving.{u, v, w, uX, vX} B S hS 𝒳 := by
-  have hp : 𝒳.val.p.IsFiberedInGroupoids := 𝒳.2
-  have hq : 𝒴.val.p.IsFiberedInGroupoids := 𝒴.2
+  have hp : 𝒳.val.p.IsFiberedInGroupoids := 𝒳.property
+  have hq : 𝒴.val.p.IsFiberedInGroupoids := 𝒴.property
   have : 𝒳.val.p.IsFibered := hp.isFibered
   have : 𝒴.val.p.IsFibered := hq.isFibered
   intro J _ _ D c hc

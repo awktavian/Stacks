@@ -247,7 +247,7 @@ private theorem iInf_ker_eq_bot {Z : Scheme.{u}} {ι : Type*} {V : ι → Scheme
     (iSup_affineOpens_eq_top Z) fun U ↦ ?_
   simp only [Scheme.IdealSheafData.ideal_bot, Pi.bot_apply]
   refine le_antisymm (fun s hs ↦ ?_) bot_le
-  exact Ideal.mem_bot.mpr (eq_zero_of_app_eq_zero_of_flat_family q hflat hsurj U.1 fun i ↦
+  exact Ideal.mem_bot.mpr (eq_zero_of_app_eq_zero_of_flat_family q hflat hsurj U.val fun i ↦
     (q i).ideal_ker_le U (Scheme.IdealSheafData.le_def.mp (iInf_le (fun i ↦ (q i).ker) i) U hs))
 
 /-- Base changing a jointly surjective family of flat morphisms along a morphism `f` gives a

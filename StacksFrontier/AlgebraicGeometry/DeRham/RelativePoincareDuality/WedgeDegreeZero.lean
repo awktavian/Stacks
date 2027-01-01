@@ -23,6 +23,10 @@ shift.
   `Ω^0 ⊗^L Ω^b[n] ⟶ Ω^c[n]` for `0 + b = c`.
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open scoped Stacks.StandardDerivedModel Stacks.Topology.SheafTensorAdditiveOnOpens
@@ -105,7 +109,7 @@ theorem isIso_mulSheaf_zero (b : ℤ) :
 /-- `Ω^0_{X/S}` placed in degree zero is a K-flat complex: it is isomorphic to `𝒪_X` placed in
 degree zero. -/
 theorem kFlat_single_formsZero :
-    Stacks.SheafOfModules.KFlat.KFlat X.sheaf
+    Stacks.SheafOfModules.IsKFlat X.sheaf
       ((HomologicalComplex.single X.Modules (ComplexShape.up ℤ) 0).obj
         (relativeDifferentialForms f 0)) :=
   CochainComplex.KFlatBifunctor.KFlat.of_iso _ (Stacks.SheafOfModules.isKFlat_single_unit X.sheaf)

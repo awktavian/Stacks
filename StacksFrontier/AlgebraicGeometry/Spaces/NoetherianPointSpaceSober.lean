@@ -17,18 +17,19 @@ Tag 06NJ.  Noetherianity uses quasi-compactness and local Noetherianity, and is 
 
 ## Main results
 
-* `AlgebraicGeometry.Space.stacksSober_points_of_isNoetherian` and
+* `AlgebraicGeometry.Space.t0Space_and_quasiSober_points_of_isNoetherian` and
   `AlgebraicGeometry.Space.noetherianSpace_points_of_isNoetherian` are the two halves of
-  Tag 04ZG, and `AlgebraicGeometry.Space.stacksSober_and_noetherianSpace_points_of_isNoetherian`
+  Tag 04ZG, and
+  `AlgebraicGeometry.Space.t0Space_and_quasiSober_and_noetherianSpace_points_of_isNoetherian`
   is their conjunction.
 
 ## Implementation notes
 
-Sobriety is `StacksSober` of Definition 004X, existence together with uniqueness of generic
-points, as in Tag 06NJ; Noetherianity of a topological space is Mathlib's
-`TopologicalSpace.NoetherianSpace`.  The topology on the space of points is
-`AlgebraicGeometry.Space.pointTopology`, installed as a local instance as elsewhere in this
-directory.
+Sobriety is `T0Space` together with `QuasiSober`, which is Definition 004X (existence together
+with uniqueness of generic points) by `sober_iff_t0Space_and_quasiSober`, as in Tag 06NJ;
+Noetherianity of a topological space is Mathlib's `TopologicalSpace.NoetherianSpace`. The
+topology on the space of points is `AlgebraicGeometry.Space.pointTopology`, installed as a local
+instance as elsewhere in this directory.
 
 Quasi-separatedness in `AlgebraicGeometry.Space.IsNoetherian` is the absolute notion of
 Tag 03BS, part (3), which is the form Tag 03JX, `(η) ⇒ (ζ)` takes as input; its conclusion is
@@ -67,9 +68,9 @@ generic point.
 Only quasi-separatedness is used: it makes the space Zariski locally quasi-separated by
 Tag 03JX, `(η) ⇒ (ζ)` and Tag 03W7, so Tag 06NJ applies. -/
 @[stacks 04ZG "sobriety"]
-theorem stacksSober_points_of_isNoetherian (hF : IsAlgebraicSpace B S hS F)
-    (hN : IsNoetherian B S hS hZ F) : StacksSober (points B S hS F) :=
-  stacksSober_points_of_isZariskiLocallyQuasiSeparatedOver B S hS hZ F hF
+theorem t0Space_and_quasiSober_points_of_isNoetherian (hF : IsAlgebraicSpace B S hS F)
+    (hN : IsNoetherian B S hS hZ F) : T0Space (points B S hS F) ∧ QuasiSober (points B S hS F) :=
+  t0Space_and_quasiSober_points_of_isZariskiLocallyQuasiSeparatedOver B S hS hZ F hF
     (isZariskiLocallyQuasiSeparatedOver_of_isAbsolutelyZariskiLocallyQuasiSeparated B S hS hZ hF
       (isAbsolutelyZariskiLocallyQuasiSeparated_of_isAbsolutelyQuasiSeparated B S hS F hZ hF
         hN.2.1))
@@ -86,10 +87,11 @@ theorem noetherianSpace_points_of_isNoetherian (hF : IsAlgebraicSpace B S hS F)
 /-- **Stacks 04ZG.** The space of points of a Noetherian algebraic space over `S` is a sober
 Noetherian topological space. -/
 @[stacks 04ZG]
-theorem stacksSober_and_noetherianSpace_points_of_isNoetherian
+theorem t0Space_and_quasiSober_and_noetherianSpace_points_of_isNoetherian
     (hF : IsAlgebraicSpace B S hS F) (hN : IsNoetherian B S hS hZ F) :
-    StacksSober (points B S hS F) ∧ NoetherianSpace (points B S hS F) :=
-  ⟨stacksSober_points_of_isNoetherian B S hS hZ hF hN,
+    (T0Space (points B S hS F) ∧ QuasiSober (points B S hS F)) ∧
+      NoetherianSpace (points B S hS F) :=
+  ⟨t0Space_and_quasiSober_points_of_isNoetherian B S hS hZ hF hN,
     noetherianSpace_points_of_isNoetherian B S hS hZ hF hN⟩
 
 end AlgebraicGeometry.Space

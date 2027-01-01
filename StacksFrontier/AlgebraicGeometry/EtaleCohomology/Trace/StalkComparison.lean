@@ -93,7 +93,7 @@ public def toEtaleSiteFiberIso :
       geometricPointFiber B S hS s :=
   NatIso.ofComponents (fun U ↦ Equiv.toIso
     { toFun f := ⟨f.left, Over.w f⟩
-      invFun p := Over.homMk p.1 p.2
+      invFun p := Over.homMk p.val p.property
       left_inv _ := Over.OverMorphism.ext rfl
       right_inv _ := rfl })
     (by intro U V g; ext f; apply Subtype.ext; rfl)

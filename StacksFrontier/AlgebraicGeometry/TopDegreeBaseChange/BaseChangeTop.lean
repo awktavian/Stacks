@@ -64,7 +64,7 @@ theorem isIso_topDirectImageBaseChangeMap_of_bijective_app_plus_affineOpens_of_i
     (h' : X'' ⟶ S.X') (f'' : X'' ⟶ Y'') (h : Y'' ⟶ S.Y')
     (sq : IsPullback h' f'' S.f' h)
     (hbij : ∀ V : S.Y'.Opens, IsAffineOpen V → ∀ W : Y''.Opens, IsAffineOpen W →
-      W.1 ⊆ (h ⁻¹ᵁ V).1 →
+      W.carrier ⊆ (h ⁻¹ᵁ V).carrier →
       Function.Bijective
         ((topDirectImageBaseChangeMapPlus S F' h' f'' h
           (toShHom_comm_of_isPullback h' f'' h sq)).val.app (op W))) :

@@ -203,8 +203,8 @@ noncomputable def toFamilyDatum :
       (fun _ _ _ => IsPullback.of_hasPullback _ _)
       (tripleProj₁ R) (tripleProj₂ R) (tripleProj₃ R)
       (fun _ _ _ => rfl) (fun _ _ _ => rfl) (fun _ _ _ => rfl) where
-  x i := (D.obj _ (arrowHom_mem R i)).1
-  hx i := (D.obj _ (arrowHom_mem R i)).2
+  x i := (D.obj _ (arrowHom_mem R i)).val
+  hx i := (D.obj _ (arrowHom_mem R i)).property
   xrij i j := pullbackRestriction (D.obj _ (arrowHom_mem R i)) (Limits.pullback.fst _ _)
   xrji i j := pullbackRestriction (D.obj _ (arrowHom_mem R j)) (Limits.pullback.snd _ _)
   φ i j := Fiber.fiberInclusion.map

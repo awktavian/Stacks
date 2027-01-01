@@ -166,7 +166,7 @@ theorem isRationallyEquivalentToZeroWithin_leftCoeff_of_zeroScheme_pair (C : Cho
       schemeDeltaDimension C (((ℱ.toKeyFormulaData C q).component i).subschemeι ≫ q) =
         ((k + 1 : ℤ) : EInt))
     (α : CycleGroup C q k)
-    (hα : ∀ y : Y, α.1 y = (ℱ.toKeyFormulaData C q).leftCoeff C q y) :
+    (hα : ∀ y : Y, α.val y = (ℱ.toKeyFormulaData C q).leftCoeff C q y) :
     IsRationallyEquivalentToZeroWithin C q k α
       (((Stacks.Divisors.zeroScheme Y M t).support : Set Y) ∩
         ((Stacks.Divisors.zeroScheme Y M' t').support : Set Y)) := by
@@ -180,14 +180,14 @@ theorem isRationallyEquivalentToZeroWithin_leftCoeff_of_zeroScheme_pair (C : Cho
     · exact Or.inl (hratioL i fun hle ↦
         h ((le_integralComponentAt_iff_mem_support _ _).1 hle))
   · refine Set.iUnion_subset fun j ↦ ?_
-    have hcl : (((ℱ.toKeyFormulaData C q).component j.1).support : Set Y) =
-        closure {ℱ.componentPoint j.1} := coe_support_integralComponentAt _
+    have hcl : (((ℱ.toKeyFormulaData C q).component j.val).support : Set Y) =
+        closure {ℱ.componentPoint j.val} := coe_support_integralComponentAt _
     rw [hcl]
     refine Set.subset_inter ?_ ?_
     · exact ((Stacks.Divisors.zeroScheme Y M t).support.isClosed.closure_subset_iff).mpr
-        (Set.singleton_subset_iff.mpr j.2.1)
+        (Set.singleton_subset_iff.mpr j.property.1)
     · exact ((Stacks.Divisors.zeroScheme Y M' t').support.isClosed.closure_subset_iff).mpr
-        (Set.singleton_subset_iff.mpr j.2.2)
+        (Set.singleton_subset_iff.mpr j.property.2)
 
 /-- **The rational equivalence of the key formula for two sections is witnessed inside the
 intersection of their zero schemes.** This is
@@ -204,7 +204,7 @@ theorem isRationallyEquivalentToZeroWithin_leftCoeff_gysinPair (C : ChowSituatio
           ((((withGysinGeneratorsPair M M' t t' ℱ).toKeyFormulaData C q).component i).subschemeι
             ≫ q) = ((k + 1 : ℤ) : EInt))
     (α : CycleGroup C q k)
-    (hα : ∀ y : Y, α.1 y =
+    (hα : ∀ y : Y, α.val y =
       ((withGysinGeneratorsPair M M' t t' ℱ).toKeyFormulaData C q).leftCoeff C q y) :
     IsRationallyEquivalentToZeroWithin C q k α
       (((Stacks.Divisors.zeroScheme Y M t).support : Set Y) ∩

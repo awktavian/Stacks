@@ -56,9 +56,10 @@ terminal-object gymnastics of `zariskiRightDerivedSectionsOverIso` disappears.
 The three `EnoughInjectives` hypotheses have to be binders, because `Functor.rightDerived` needs
 `HasInjectiveResolutions` already to *state* the isomorphism; but they are not restrictions on
 the generality, and `enoughInjectives_sheafOpens_site` and `enoughInjectives_zariskiSliceSheaf`
-discharge them at every object of the situation. `HasSheafify` is an instance of the situation,
-`hasSheafify_opens` and `hasSheafify_zariskiOver`, including in the `∀ U` form that cohomology
-along a morphism of localized sites asks for.
+discharge them at every object of the situation. `HasSheafify` comes from the theorems
+`hasSheafify_opens` and `hasSheafify_zariskiOver` (with `Stacks.Topology.hasSheafify_opens` for
+the opens of the underlying space), which the declaration names, including in the `∀ U` form that
+cohomology along a morphism of localized sites asks for.
 
 The coefficients of `Stacks.Topology.inverseImageUnivLE` are a free universe, so writing `q^{-1}J`
 through it rather than through `TopCat.Sheaf.pullback` is what lets the statement be read at
@@ -101,18 +102,28 @@ def zariskiRightDerivedPresheafOverOpensIso {T X : S.category} (q : T ⟶ X)
     [EnoughInjectives (Sheaf (S.zariskiTopology.over X) AddCommGrpCat.{max (u + 1) v})]
     (p : ℕ)
     (J : Sheaf (Opens.grothendieckTopology X.obj) AddCommGrpCat.{max (u + 1) v}) :
+    haveI := hasSheafify_opens.{u, w, v} S T
+    haveI := hasSheafify_zariskiOver.{u, w, v} S T
+    haveI := hasSheafify_zariskiOver.{u, w, v} S X
     (((sheafToPresheaf (Opens.grothendieckTopology T.obj)
             AddCommGrpCat.{max (u + 1) v}).rightDerived p).obj
         ((inverseImageUnivLE.{max (u + 1) v}
           ((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map q)).obj J)) ≅
-      (S.opensToSlice T).1.op ⋙ (Over.map q).op ⋙
+      (S.opensToSlice T).val.op ⋙ (Over.map q).op ⋙
         (((sheafToPresheaf (S.zariskiTopology.over X)
             AddCommGrpCat.{max (u + 1) v}).rightDerived p).obj
           ((S.abelianComparisonInverseImage.{u, w, max (u + 1) v} X).obj J)) :=
+  haveI := hasSheafify_opens.{u, w, v} S T
+  haveI := hasSheafify_zariskiOver.{u, w, v} S T
+  haveI := hasSheafify_zariskiOver.{u, w, v} S X
+  haveI := Stacks.Topology.hasSheafify_opens.{max (u + 1) v}
+    ((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).obj T)
+  haveI : ∀ U : S.category, HasSheafify (S.zariskiTopology.over U) AddCommGrpCat.{max (u + 1) v} :=
+    fun U ↦ hasSheafify_zariskiOver.{u, w, v} S U
   (zariskiRightDerivedPresheafComparisonIso.{u, w, v} S T p).app
       ((inverseImageUnivLE.{max (u + 1) v}
         ((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map q)).obj J) ≪≫
-    Functor.isoWhiskerLeft (S.opensToSlice T).1.op
+    Functor.isoWhiskerLeft (S.opensToSlice T).val.op
       ((((sheafToPresheaf (S.zariskiTopology.over T)
               AddCommGrpCat.{max (u + 1) v}).rightDerived p).mapIso
             ((abelianZariskiComparisonSquareIso.{u, w, v} S q).app J)) ≪≫

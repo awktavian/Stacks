@@ -133,20 +133,22 @@ def comparisonDescent (H : IsPullback g' f' f g) (F : X.Modules) (G : S'.Modules
       intro U cov hcov hU x hx
       refine TopCat.Sheaf.eq_of_locally_eq' (⟨F.presheaf, F.isSheaf⟩ : TopCat.Sheaf Ab.{u} _)
         (fun V : {V : X.Opens // V ∈ cov} => (V : X.Opens)) U
-        (fun V => homOfLE (hcov V.1 V.2)) (by rw [← sSup_eq_iSup']; exact hU) x 0 (fun V => ?_)
+        (fun V => homOfLE (hcov V.val V.property)) (by rw [← sSup_eq_iSup']; exact hU) x 0
+        (fun V => ?_)
       rw [map_zero]
-      exact hx V.1 V.2
+      exact hx V.val V.property
     sepN := by
       intro U cov hcov hU y hy
       refine TopCat.Sheaf.eq_of_locally_eq'
         (⟨(tensorPullback g' f' F G).presheaf, (tensorPullback g' f' F G).isSheaf⟩ :
           TopCat.Sheaf Ab.{u} _)
         (fun V : {V : X.Opens // V ∈ cov} => g' ⁻¹ᵁ (V : X.Opens)) (g' ⁻¹ᵁ U)
-        (fun V => homOfLE (Scheme.Hom.preimage_mono g' (hcov V.1 V.2))) ?_ y 0 (fun V => ?_)
+        (fun V => homOfLE (Scheme.Hom.preimage_mono g' (hcov V.val V.property))) ?_ y 0
+          (fun V => ?_)
       · rw [← Scheme.Hom.preimage_iSup]
         exact Scheme.Hom.preimage_mono g' (by rw [← sSup_eq_iSup']; exact hU)
       · rw [map_zero]
-        exact hy V.1 V.2
+        exact hy V.val V.property
     glueM := by
       intro U₁ U₂ x₁ x₂ hx
       exact sheaf_glue_pair (⟨F.presheaf, F.isSheaf⟩ : TopCat.Sheaf Ab.{u} _) U₁ U₂ x₁ x₂ hx }
@@ -164,10 +166,11 @@ theorem comparisonDescent_cmp (H : IsPullback g' f' f g) (F : X.Modules) (G : S'
 
 /-- A quasi-compact open is the union of finitely many affine opens contained in it. -/
 private theorem exists_finite_affineOpens_cover {U : X.Opens} (hU : IsCompact (X := X) U) :
-    ∃ (I : Set X.affineOpens) (_ : Finite I), (∀ i : I, (i.1 : X.Opens) ≤ U) ∧
-      U ≤ ⨆ i : I, (i.1 : X.Opens) := by
+    ∃ (I : Set X.affineOpens) (_ : Finite I), (∀ i : I, (i.val : X.Opens) ≤ U) ∧
+      U ≤ ⨆ i : I, (i.val : X.Opens) := by
   obtain ⟨I, hI, e⟩ := isCompact_iff_finite_and_eq_biUnion_affineOpens.mp hU
-  exact ⟨I, hI.to_subtype, fun i => by rw [e]; exact le_iSup_of_le i.1 (le_iSup_of_le i.2 le_rfl),
+  exact ⟨I, hI.to_subtype,
+      fun i => by rw [e]; exact le_iSup_of_le i.val (le_iSup_of_le i.property le_rfl),
     le_of_eq (by rw [e, iSup_subtype'])⟩
 
 /-- **The comparison is injective over a quasi-compact open.** A quasi-compact open is covered by
@@ -192,8 +195,8 @@ theorem injective_comparisonMap_of_isCompact [IsAffine S] [IsAffine S']
     baseModule f' (tensorPullback g' f' F G) (g' ⁻¹ᵁ V)
   let := hflat
   obtain ⟨I, hIfin, hle, hcov⟩ := exists_finite_affineOpens_cover hU
-  exact (comparisonDescent H F G).injective_of_iSup U (fun i : I => (i.1 : X.Opens)) hle hcov
-    (fun i => (bijective_comparisonMap_of_isAffineOpen H F G i.1.2).injective)
+  exact (comparisonDescent H F G).injective_of_iSup U (fun i : I => (i.val : X.Opens)) hle hcov
+    (fun i => (bijective_comparisonMap_of_isAffineOpen H F G i.val.property).injective)
 
 /-- **The comparison is bijective over a quasi-compact quasi-separated open.** The two pieces of
 a Mayer–Vietoris step are handled by the induction on a finite affine cover; the comparison is
@@ -217,11 +220,11 @@ theorem bijective_comparisonMap_of_isCompact [IsAffine S] [IsAffine S']
     baseModule f' (tensorPullback g' f' F G) (g' ⁻¹ᵁ V)
   let := hflat
   obtain ⟨I, hIfin, hle, hcov⟩ := exists_finite_affineOpens_cover hU
-  refine (comparisonDescent H F G).bijective_of_iSup U (fun i : I => (i.1 : X.Opens)) hle hcov
-    (fun i => bijective_comparisonMap_of_isAffineOpen H F G i.1.2) (fun i j => ?_)
+  refine (comparisonDescent H F G).bijective_of_iSup U (fun i : I => (i.val : X.Opens)) hle hcov
+    (fun i => bijective_comparisonMap_of_isAffineOpen H F G i.val.property) (fun i j => ?_)
   refine injective_comparisonMap_of_isCompact H F G hflat ?_
-  have h := hUqs (i.1 : X.Opens) (j.1 : X.Opens) (hle i) (i.1 : X.Opens).isOpen
-    i.1.2.isCompact (hle j) (j.1 : X.Opens).isOpen j.1.2.isCompact
+  have h := hUqs (i.val : X.Opens) (j.val : X.Opens) (hle i) (i.val : X.Opens).isOpen
+    i.val.property.isCompact (hle j) (j.val : X.Opens).isOpen j.val.property.isCompact
   simpa using h
 
 /-- **The comparison is bijective over the whole of `X`.** For a cartesian square with `S` and

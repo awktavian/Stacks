@@ -45,7 +45,7 @@ private theorem exists_mul_mem_of_map_mem
     (hz : algebraMap B (Localization (S.map A.subtype)) z ∈ Set.range
       (IsLocalization.map (M := S) (S := Localization S) (T := S.map A.subtype)
         (Localization (S.map A.subtype)) A.subtype S.le_comap_map)) :
-    ∃ s : S, (s.1 : B) * z ∈ A := by
+    ∃ s : S, (s.val : B) * z ∈ A := by
   let T : Submonoid B := S.map A.subtype
   let f := IsLocalization.map (M := S) (S := Localization S) (T := T)
     (Localization T) A.subtype S.le_comap_map
@@ -80,13 +80,13 @@ theorem exists_numerator_not_mem_of_localization
           (Localization (S.map A.subtype)) A.subtype S.le_comap_map)) :
     ∃ (s : S) (y : B),
       x = IsLocalization.mk' (Localization (S.map A.subtype)) y
-          ⟨A.subtype s.1, Submonoid.mem_map_of_mem A.subtype s.2⟩ ∧
+          ⟨A.subtype s.val, Submonoid.mem_map_of_mem A.subtype s.property⟩ ∧
         y ∉ A ∧ ∀ i, b i * y ^ (i.val + 1) ∈ A := by
   let T : Submonoid B := S.map A.subtype
   let f := IsLocalization.map (M := S) (S := Localization S) (T := T)
     (Localization T) A.subtype S.le_comap_map
   let den (s : S) : T :=
-    ⟨A.subtype s.1, Submonoid.mem_map_of_mem A.subtype s.2⟩
+    ⟨A.subtype s.val, Submonoid.mem_map_of_mem A.subtype s.property⟩
   have hfin (F : Finset (Fin n)) :
       ∃ (s : S) (y : B), x = IsLocalization.mk' (Localization T) y (den s) ∧
         ∀ i ∈ F, b i * y ^ (i.val + 1) ∈ A := by
@@ -107,7 +107,7 @@ theorem exists_numerator_not_mem_of_localization
           algebraMap B (Localization T) (y ^ k) := by
         simpa [mul_pow, map_pow] using congrArg (fun z : Localization T => z ^ k) hspec
       have hden : algebraMap B (Localization T) ((s : B) ^ k) ∈ Set.range f :=
-        ⟨algebraMap A (Localization S) (s.1 ^ k), by simp [f, IsLocalization.map_eq]⟩
+        ⟨algebraMap A (Localization S) (s.val ^ k), by simp [f, IsLocalization.map_eq]⟩
       have hz : algebraMap B (Localization T) (b i * y ^ k) ∈ Set.range f := by
         have hm : (algebraMap B (Localization T) (b i) * x ^ k) *
             algebraMap B (Localization T) ((s : B) ^ k) ∈ Set.range f :=
@@ -128,9 +128,9 @@ theorem exists_numerator_not_mem_of_localization
       · intro j hj
         rcases Finset.mem_insert.mp hj with rfl | hj
         · simpa [k, pow_succ, mul_pow, mul_assoc, mul_comm, mul_left_comm] using
-            (A.mul_mem (A.pow_mem c.1.property j.val) hc)
+            (A.mul_mem (A.pow_mem c.val.property j.val) hc)
         · simpa [mul_pow, mul_assoc, mul_comm, mul_left_comm] using
-            (A.mul_mem (A.pow_mem c.1.property (j.val + 1)) (hprev j hj))
+            (A.mul_mem (A.pow_mem c.val.property (j.val + 1)) (hprev j hj))
   obtain ⟨s, y, hrep, hy⟩ := hfin Finset.univ
   refine ⟨s, y, hrep, fun hya => hx ?_, fun i => hy i (Finset.mem_univ i)⟩
   rw [hrep]

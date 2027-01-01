@@ -66,7 +66,10 @@ second — and to reach the component by `congrArg Iso.inv` afterwards,
 `rightDerivedCompNatIso_eq_rightDerivedCompIso` supplying the other half at the mirror's own
 spelling, where there is no crossing at all. This is the ordering discipline this subtree records:
 a definitional crossing is paid in the statement it is written into, so no proof step may be asked
-to make it a second time.
+to make it a second time. For the same reason the function given to that `congrArg` carries no
+binder type: spelling out the type of the isomorphism elaborates it a second time, at about the
+cost of the statement itself (some 100,000 of the 200,000 heartbeats the declaration may use),
+while the binder type inferred from `rightDerivedCompNatIso_eq_rightDerivedCompIso` is free.
 
 ## Main results
 
@@ -169,13 +172,7 @@ theorem rightDerivedCompNatIsoTop_inv_app_eq_restrictScalarsRightDerivedIso
         (sectionsOverOpen X.toSheafedSpace ((opensMap g.toLRSHom.toShHom).obj ⊤))
         (preimageRestrictScalars g.toLRSHom.toShHom ⊤) n hpl).inv.app Z =
       (Stacks.Cohomology.AffineComparison.restrictScalarsRightDerivedIso g (E.obj Z) n).inv :=
-  (congrArg
-      (fun i : E ⋙ (sectionsOverOpen X.toSheafedSpace
-            ((opensMap g.toLRSHom.toShHom).obj ⊤)).rightDerived n ⋙
-            preimageRestrictScalars g.toLRSHom.toShHom ⊤ ≅
-          E ⋙ (sectionsOverOpen X.toSheafedSpace ((opensMap g.toLRSHom.toShHom).obj ⊤) ⋙
-            preimageRestrictScalars g.toLRSHom.toShHom ⊤).rightDerived n =>
-        i.inv.app Z)
+  (congrArg (fun i => i.inv.app Z)
       (Stacks.Cohomology.AffineBase.rightDerivedCompNatIso_eq_rightDerivedCompIso E
         (sectionsOverOpen X.toSheafedSpace ((opensMap g.toLRSHom.toShHom).obj ⊤))
         (preimageRestrictScalars g.toLRSHom.toShHom ⊤) n hpl)).trans

@@ -76,12 +76,12 @@ abbrev ringSheafMap : O X ⟶ KRing X :=
 def kAsOModule (L : SheafOfModules.{u} (O X)) : SheafOfModules.{u} (O X) :=
   (SheafOfModules.restrictScalars (ringSheafMap X)).obj (K X L)
 
-/-- The canonical morphism from `L` to its sheaf of meromorphic sections: the unit of extension
-of scalars along `𝒪_X ⟶ K_X`. -/
+/-- The canonical morphism from `L` to its sheaf of meromorphic sections: the unit at `L` of the
+adjunction `Stacks.Sheaves.ChangeOfRings.changeOfRingsRestrictScalarsAdjunction` between extension
+and restriction of scalars along `𝒪_X ⟶ K_X`. -/
 def toK (L : SheafOfModules.{u} (O X)) : L ⟶ kAsOModule X L :=
-  (Stacks.Sheaves.RingedToposModules.extendRestrictScalarsAdjunction
-    (Opens.grothendieckTopology X) (toTotalQuotientSheaf X.sheaf).hom
-    (O X).property (KRing X).property).unit.app L
+  (Stacks.Sheaves.ChangeOfRings.changeOfRingsRestrictScalarsAdjunction
+    (Opens.grothendieckTopology X) (toTotalQuotientSheaf X.sheaf)).unit.app L
 
 /-- Multiplication by a meromorphic section, as a morphism from the structure sheaf to the sheaf
 of meromorphic sections. -/

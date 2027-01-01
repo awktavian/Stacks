@@ -127,7 +127,7 @@ theorem isOpen_range_hom (hD : IsDescentLocus p L D)
   refine isOpen_iff_forall_mem_open.2 fun z hz => ?_
   obtain ⟨U, hzU, k, hk⟩ := hD.exists_hom_ι hnbhd hz
   exact ⟨(U : Set Z), fun w hw => ⟨k ⟨w, hw⟩, (apply_eq_of_comp_eq hk _).trans (by simp)⟩,
-    U.2, hzU⟩
+    U.is_open', hzU⟩
 
 /-- **A closed descent locus that contains a neighbourhood of each of its points is an open
 immersion.** -/

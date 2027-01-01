@@ -94,13 +94,13 @@ def invariantFibrePrimeMap (p' : Spec (.of (invariantRing G'))) :
       {x : PrimeSpectrum Γ(G.objects.left, ⊤) //
         PrimeSpectrum.comap (invariantRing G).subtype x =
           PrimeSpectrum.comap (invariantRingMap F) p'} :=
-  fun x' => ⟨PrimeSpectrum.comap F.mapObjects.left.appTop.hom x'.1, by
+  fun x' => ⟨PrimeSpectrum.comap F.mapObjects.left.appTop.hom x'.val, by
     refine PrimeSpectrum.ext ?_
     change Ideal.comap (invariantRing G).subtype
-        (Ideal.comap F.mapObjects.left.appTop.hom x'.1.asIdeal) =
+        (Ideal.comap F.mapObjects.left.appTop.hom x'.val.asIdeal) =
       Ideal.comap (invariantRingMap F) p'.asIdeal
     rw [Ideal.comap_comap, ← invariantRingMap_comp_subtype_appTop, ← Ideal.comap_comap]
-    exact congrArg (Ideal.comap (invariantRingMap F)) (congrArg PrimeSpectrum.asIdeal x'.2)⟩
+    exact congrArg (Ideal.comap (invariantRingMap F)) (congrArg PrimeSpectrum.asIdeal x'.property)⟩
 
 /-- The prime underlying the image of `x'` under `invariantFibrePrimeMap` is the contraction of
 `x'` along the map `Γ(U, ⊤) → Γ(U', ⊤)`. -/
@@ -108,8 +108,8 @@ def invariantFibrePrimeMap (p' : Spec (.of (invariantRing G'))) :
 theorem invariantFibrePrimeMap_coe (p' : Spec (.of (invariantRing G')))
     (x' : {x' : PrimeSpectrum Γ(G'.objects.left, ⊤) //
       PrimeSpectrum.comap (invariantRing G').subtype x' = p'}) :
-    (invariantFibrePrimeMap F p' x').1 =
-      PrimeSpectrum.comap F.mapObjects.left.appTop.hom x'.1 :=
+    (invariantFibrePrimeMap F p' x').val =
+      PrimeSpectrum.comap F.mapObjects.left.appTop.hom x'.val :=
   rfl
 
 /-- **The bijection of fibres of the "Claim" of [Stacks Project, Tag 0DT9], read on prime
@@ -128,7 +128,7 @@ theorem bijective_invariantFibrePrimeMap [IsAffine G.objects.left] [IsAffine G'.
     obtain ⟨u', rfl⟩ := (invariantFibreEquivPrimeSpectrum G' p').surjective x'
     refine Subtype.ext ?_
     simp only [Function.comp_apply, Equiv.symm_apply_apply, invariantFibrePrimeMap_coe]
-    exact (Scheme.carrierEquivPrimeSpectrum_naturality F.mapObjects.left u'.1).symm
+    exact (Scheme.carrierEquivPrimeSpectrum_naturality F.mapObjects.left u'.val).symm
   rw [hcomm]
   exact (Equiv.comp_bijective _ _).2 ((Equiv.bijective_comp _ _).2 hbij)
 

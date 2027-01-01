@@ -82,6 +82,10 @@ the statements below carries a `HasRightDerivedFunctor` hypothesis.
 * [Stacks Project, Tag 0D5V](https://stacks.math.columbia.edu/tag/0D5V)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
@@ -559,8 +563,8 @@ private lemma isIso_jStar_map_of_cover {X : TopCat.{u}}
     IsIso ((jStar (⨆ i, V i) O).map h) := by
   apply isIso_of_stalk_isIso (resRing (⨆ i, V i) O)
   intro y
-  obtain ⟨i, hi⟩ := TopologicalSpace.Opens.mem_iSup.mp y.2
-  have hstalk := isIso_stalk_of_isIso_restrict O (V i) h (hV i) y.1 hi
+  obtain ⟨i, hi⟩ := TopologicalSpace.Opens.mem_iSup.mp y.property
+  have hstalk := isIso_stalk_of_isIso_restrict O (V i) h (hV i) y.val hi
   have hw := (TopCat.Presheaf.isIso_stalkFunctor_map_whiskerLeft_iff (⨆ i, V i) _ _
     ((toAb O).map h) y).mpr hstalk
   rw [← toAb_jStar_map (⨆ i, V i) O h] at hw

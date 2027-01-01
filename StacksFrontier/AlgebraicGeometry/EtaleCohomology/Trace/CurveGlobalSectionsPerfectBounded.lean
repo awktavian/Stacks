@@ -3,6 +3,7 @@ module
 public import StacksFrontier.Algebra.Homology.DerivedCategory.RightDerivedFunctorInjective
 public import StacksFrontier.Homology.Perfect.Basic
 public import StacksFrontier.Homology.Perfect.LargeUniverse
+import StacksFrontier.Algebra.Homology.Embedding.StupidTruncHomology
 
 /-!
 # Perfectness of a right derived functor on bounded complexes
@@ -97,10 +98,10 @@ lemma isPerfect_rightDerivedFunctorPlus_of_bounded_aux (m : ℕ) :
           (Functor.stupidTruncTrianglehPlus_distinguished C a hC)))
     have h₁ : IsPerfect T.obj₁ := ih _ (a + 1) _ (fun i hi => by
         rcases hi with hi | hi
-        · exact Functor.isZero_stupidTruncGE_X_of_lt C (a + 1) i hi
+        · exact C.isZero_X_stupidTrunc_embeddingUpIntGE (a + 1) i hi
         · exact Functor.isZero_stupidTrunc_X_of_isZero C _ i (hz i (by omega)))
       (fun i hi hi' => hiso (C.stupidTruncXIso (embeddingUpIntGE (a + 1))
-        (i := (i - (a + 1)).toNat) (by rw [Functor.embeddingUpIntGE_f']; omega)).symm
+        (i := (i - (a + 1)).toNat) (by rw [ComplexShape.embeddingUpIntGE_f]; omega)).symm
         (hg i (by omega) (by omega)))
     have h₃ : IsPerfect T.obj₃ := isPerfect_rightDerivedFunctorPlus_of_single F good hgood _ _ a
       (fun i hi => by
@@ -108,7 +109,7 @@ lemma isPerfect_rightDerivedFunctorPlus_of_bounded_aux (m : ℕ) :
         · exact Functor.isZero_stupidTrunc_X_of_isZero C _ i (hz i (by omega))
         · exact Functor.isZero_stupidTruncLE_X_of_lt C a i hi)
       (hiso (C.stupidTruncXIso (embeddingUpIntLE a) (i := 0)
-        (by rw [Functor.embeddingUpIntLE_f']; omega)).symm (hg a le_rfl (by omega)))
+        (by rw [ComplexShape.embeddingUpIntLE_f]; omega)).symm (hg a le_rfl (by omega)))
     exact (isPerfect_of_distinguished T hT).2.1 h₁ h₃
 
 include hiso hgood in

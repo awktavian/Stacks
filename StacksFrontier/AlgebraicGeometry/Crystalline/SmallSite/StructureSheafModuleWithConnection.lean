@@ -67,6 +67,14 @@ form should write `⟨T.structureCoherentModuleWithConnection⟩`.
 * [Stacks Project, Tag 07I0](https://stacks.math.columbia.edu/tag/07I0)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
+
 @[expose] public section
 
 open CategoryTheory TopologicalSpace Opposite AlgebraicGeometry

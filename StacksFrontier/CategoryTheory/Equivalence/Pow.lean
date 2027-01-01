@@ -48,9 +48,6 @@ namespace CategoryTheory.Equivalence
 
 variable {C : Type u} [Category.{v} C] (e : C ≌ C)
 
-/-- The functor of the identity equivalence is the identity functor. -/
-theorem refl_functor_eq : (Equivalence.refl (C := C)).functor = 𝟭 C := rfl
-
 /-- The `-m`-th power of `e.symm` is the `m`-th power of `e`. -/
 theorem pow_symm_neg (m : ℤ) : e.symm ^ (-m) = e ^ m := by
   match m with

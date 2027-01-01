@@ -31,6 +31,10 @@ degreewise one, `ε^*(M^~|_{X_0}) ≅ Φ(M)`, which is
   complexes.
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.hasLeftDerivedFunctor_representedZariskiPullbackOnHomotopy
+attribute [local instance] AlgebraicGeometry.Space.isIso_representedZariskiDerivedPullbackComparison
+
 -- This file uses the locally small derived-category models below, which are not
 -- global instances (see `StacksFrontier.Homology.DerivedCategory.LocallySmall`):
 -- `D(R)` for `R`-modules.
@@ -47,9 +51,6 @@ open Stacks.Cohomology.DerivedPullbackOfToposHom
 open AlgebraicGeometry.RingedToposHom
 
 universe u
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace CategoryTheory.Functor
 

@@ -72,6 +72,10 @@ The site-object and site-morphism universes are independent of the universe of s
 * [Stacks Project, Tag 08SS](https://stacks.math.columbia.edu/tag/08SS)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite Simplicial
@@ -88,6 +92,8 @@ biproducts. -/
 private instance (priority := 100000) hasBinaryBiproductCochainComplexTargetModules
     (P : Sheaf J CommRingCat.{max u v w})
     (X Y : CochainComplex (targetModules.{u, v, w} J P) ℤ) : HasBinaryBiproduct X Y :=
+  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   inferInstance
 
 /-! ## The product sheaf of rings and the two projection squares -/
@@ -154,17 +160,23 @@ noncomputable abbrev prodCotangentSummandSnd :
 
 /-- The direct sum `L_{B/A} ⊕ L_{B'/A}` of complexes of sheaves of `B ⨯ B'`-modules. -/
 noncomputable abbrev prodCotangentSum : CochainComplex (targetModules.{u, v, w} J (B ⨯ B')) ℤ :=
+  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   prodCotangentSummandFst J f (B' := B') ⊞ prodCotangentSummandSnd J f' (B := B)
 
 /-- The projection of the direct sum onto `L_{B/A}`. -/
 noncomputable abbrev prodCotangentSumFst :
     prodCotangentSum J f f' ⟶ prodCotangentSummandFst J f (B' := B') :=
+  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   biprod.fst (X := prodCotangentSummandFst J f (B' := B'))
     (Y := prodCotangentSummandSnd J f' (B := B))
 
 /-- The projection of the direct sum onto `L_{B'/A}`. -/
 noncomputable abbrev prodCotangentSumSnd :
     prodCotangentSum J f f' ⟶ prodCotangentSummandSnd J f' (B := B) :=
+  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   biprod.snd (X := prodCotangentSummandFst J f (B' := B'))
     (Y := prodCotangentSummandSnd J f' (B := B))
 
@@ -191,6 +203,8 @@ projection. -/
 @[stacks 08SY "the comparison map"]
 noncomputable def prodCotangentComparison :
     cotangentComplex.{u, v, w} J (prodRingHom J f f') ⟶ prodCotangentSum J f f' :=
+  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   biprod.lift (prodCotangentComponentFst J f f') (prodCotangentComponentSnd J f f')
 
 /-- The first component of the comparison map is the map of cotangent complexes induced by the
@@ -255,27 +269,45 @@ lemma prodCotangentComparison_snd_derivation (n : ℕ) (U : Cᵒᵖ)
 `D(B ⨯ B')`. -/
 @[stacks 08SY "the comparison map in the derived category"]
 noncomputable abbrev prodCotangentComparisonDerived
-    [HasDerivedCategory.{t} (targetModules.{u, v, w} J (B ⨯ B'))] :
+    [haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+     haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
+     HasDerivedCategory.{t} (targetModules.{u, v, w} J (B ⨯ B'))] :
+    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     cotangentComplexDerived.{u, v, w, t} J (prodRingHom J f f') ⟶
       DerivedCategory.Q.obj (prodCotangentSum J f f') :=
+  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   DerivedCategory.Q.map (prodCotangentComparison J f f')
 
 /-- In the derived category the first component of the comparison map is still the map of
 cotangent complexes induced by the first projection. -/
 lemma prodCotangentComparisonDerived_fst
-    [HasDerivedCategory.{t} (targetModules.{u, v, w} J (B ⨯ B'))] :
+    [haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+     haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
+     HasDerivedCategory.{t} (targetModules.{u, v, w} J (B ⨯ B'))] :
+    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     prodCotangentComparisonDerived.{u, v, w, t} J f f' ≫
         DerivedCategory.Q.map (prodCotangentSumFst J f f') =
       DerivedCategory.Q.map (prodCotangentComponentFst J f f') := by
+  have := hasSheafifyAddCommGrpCat.{u, v, w} J
+  have := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   rw [← Functor.map_comp, prodCotangentComparison_fst]
 
 /-- In the derived category the second component of the comparison map is still the map of
 cotangent complexes induced by the second projection. -/
 lemma prodCotangentComparisonDerived_snd
-    [HasDerivedCategory.{t} (targetModules.{u, v, w} J (B ⨯ B'))] :
+    [haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+     haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
+     HasDerivedCategory.{t} (targetModules.{u, v, w} J (B ⨯ B'))] :
+    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     prodCotangentComparisonDerived.{u, v, w, t} J f f' ≫
         DerivedCategory.Q.map (prodCotangentSumSnd J f f') =
       DerivedCategory.Q.map (prodCotangentComponentSnd J f f') := by
+  have := hasSheafifyAddCommGrpCat.{u, v, w} J
+  have := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   rw [← Functor.map_comp, prodCotangentComparison_snd]
 
 end CategoryTheory.Sheaf

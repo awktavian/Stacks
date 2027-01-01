@@ -92,7 +92,7 @@ Every diagram of étale scheme charts whose chart of the target is `V` is of thi
 commutativity of the diagram being the triangle of the morphism of charts. This is the form in
 which the diagrams over a fixed `V` are indexed. -/
 def chartDiagramOfChartHom (W : SmallEtale B S hS F)
-    (ζ : (CostructuredArrow.map fSpace.hom).obj W.1 ⟶ V.1) :
+    (ζ : (CostructuredArrow.map fSpace.hom).obj W.obj ⟶ V.obj) :
     ChartDiagram B S hS F G fSpace.hom where
   U := W
   V := V
@@ -101,20 +101,20 @@ def chartDiagramOfChartHom (W : SmallEtale B S hS F)
 
 /-- The chart of the source of `AlgebraicGeometry.Space.chartDiagramOfChartHom W ζ` is `W`. -/
 @[simp] theorem chartDiagramOfChartHom_U (W : SmallEtale B S hS F)
-    (ζ : (CostructuredArrow.map fSpace.hom).obj W.1 ⟶ V.1) :
+    (ζ : (CostructuredArrow.map fSpace.hom).obj W.obj ⟶ V.obj) :
     (chartDiagramOfChartHom B S hS F G hF hG fSpace V W ζ).U = W :=
   rfl
 
 /-- The chart of the target of `AlgebraicGeometry.Space.chartDiagramOfChartHom W ζ` is `V`. -/
 @[simp] theorem chartDiagramOfChartHom_V (W : SmallEtale B S hS F)
-    (ζ : (CostructuredArrow.map fSpace.hom).obj W.1 ⟶ V.1) :
+    (ζ : (CostructuredArrow.map fSpace.hom).obj W.obj ⟶ V.obj) :
     (chartDiagramOfChartHom B S hS F G hF hG fSpace V W ζ).V = V :=
   rfl
 
 /-- The vertical morphism of schemes of `AlgebraicGeometry.Space.chartDiagramOfChartHom W ζ` is
 the morphism of schemes underlying `ζ`. -/
 @[simp] theorem chartDiagramOfChartHom_g (W : SmallEtale B S hS F)
-    (ζ : (CostructuredArrow.map fSpace.hom).obj W.1 ⟶ V.1) :
+    (ζ : (CostructuredArrow.map fSpace.hom).obj W.obj ⟶ V.obj) :
     (chartDiagramOfChartHom B S hS F G hF hG fSpace V W ζ).g = ζ.left :=
   rfl
 
@@ -132,7 +132,7 @@ charts, read as a morphism of presheaves. -/
 noncomputable abbrev chartDiagramArrowHom (d : ChartDiagram B S hS F G fSpace.hom) :
     yoneda.obj ((SmallEtale.toOver B S hS F).obj d.U) ⟶
       ((SpacesEtale.toSpaces B S hS (⟨F, hF⟩ : AlgebraicSpaces B S hS)).obj
-        (chartBaseChange B S hS fSpace d.V)).1 :=
+        (chartBaseChange B S hS fSpace d.V)).obj :=
   ((SpacesEtale.toSpaces B S hS (⟨F, hF⟩ : AlgebraicSpaces B S hS)).map
     (baseChangeArrowOfChartDiagram B S hS fSpace d)).hom
 
@@ -145,7 +145,7 @@ theorem isEtale_chartDiagramArrowHom (d : ChartDiagram B S hS F G fSpace.hom) :
     (isAlgebraicSpace_yoneda B S hS ((SmallEtale.toOver B S hS F).obj d.U))
     ((SpacesEtale.toSpaces B S hS (⟨F, hF⟩ : AlgebraicSpaces B S hS)).obj
       (chartBaseChange B S hS fSpace d.V)).property
-    hF _ d.U.1.hom (chartBaseChange B S hS fSpace d.V).1.hom.hom
+    hF _ d.U.obj.hom (chartBaseChange B S hS fSpace d.V).obj.hom.hom
     (isEtale_of_presheaf_etale B S hS d.U.property)
     (chartBaseChange B S hS fSpace d.V).property
     (congrArg (fun k ↦ k.hom)
@@ -155,8 +155,8 @@ theorem isEtale_chartDiagramArrowHom (d : ChartDiagram B S hS F G fSpace.hom) :
 base change, is the structure morphism of the chart of `F`. -/
 theorem chartDiagramArrowHom_comp_structure (d : ChartDiagram B S hS F G fSpace.hom) :
     chartDiagramArrowHom B S hS F G hF hG fSpace d ≫
-        (chartBaseChange B S hS fSpace d.V).1.hom.hom =
-      d.U.1.hom :=
+        (chartBaseChange B S hS fSpace d.V).obj.hom.hom =
+      d.U.obj.hom :=
   congrArg (fun k ↦ k.hom) (Over.w (baseChangeArrowOfChartDiagram B S hS fSpace d).hom)
 
 /-- The arrow of a diagram of charts into `F ×_G V`, followed by the cartesian projection, is the
@@ -174,13 +174,13 @@ they agree after the structure morphism to `F` and after the cartesian projectio
 is an algebraic space. -/
 theorem chartBaseChange_hom_ext (T : BigFppfOver B S hS)
     {a b : yoneda.obj T ⟶ ((SpacesEtale.toSpaces B S hS
-      (⟨F, hF⟩ : AlgebraicSpaces B S hS)).obj (chartBaseChange B S hS fSpace V)).1}
+      (⟨F, hF⟩ : AlgebraicSpaces B S hS)).obj (chartBaseChange B S hS fSpace V)).obj}
     (hproj : a ≫ ((spacesBaseChange B S hS fSpace).projection.app
         ((comparisonFunctor B S hS (⟨G, hG⟩ : AlgebraicSpaces B S hS)).obj V)).hom =
       b ≫ ((spacesBaseChange B S hS fSpace).projection.app
         ((comparisonFunctor B S hS (⟨G, hG⟩ : AlgebraicSpaces B S hS)).obj V)).hom)
-    (hstr : a ≫ (chartBaseChange B S hS fSpace V).1.hom.hom =
-      b ≫ (chartBaseChange B S hS fSpace V).1.hom.hom) :
+    (hstr : a ≫ (chartBaseChange B S hS fSpace V).obj.hom.hom =
+      b ≫ (chartBaseChange B S hS fSpace V).obj.hom.hom) :
     a = b := by
   have := ((spacesBaseChange B S hS fSpace).isPullback
     ((comparisonFunctor B S hS (⟨G, hG⟩ : AlgebraicSpaces B S hS)).obj V)).hom_ext
@@ -207,14 +207,14 @@ is the chart of the other factor. Its universal property is the universal proper
 product of presheaves, so it is available against an arbitrary scheme chart of `F` and not only
 against an étale one. -/
 theorem exists_chartDiagramRefine (W₁ W₂ : SmallEtale B S hS F)
-    (ζ₁ : (CostructuredArrow.map fSpace.hom).obj W₁.1 ⟶ V.1)
-    (ζ₂ : (CostructuredArrow.map fSpace.hom).obj W₂.1 ⟶ V.1) :
+    (ζ₁ : (CostructuredArrow.map fSpace.hom).obj W₁.obj ⟶ V.obj)
+    (ζ₂ : (CostructuredArrow.map fSpace.hom).obj W₂.obj ⟶ V.obj) :
     ∃ (W₃ : SmallEtale B S hS F) (k₁ : W₃ ⟶ W₁) (k₂ : W₃ ⟶ W₂),
       (SmallEtale.toOver B S hS F).map k₁ ≫ ζ₁.left =
           (SmallEtale.toOver B S hS F).map k₂ ≫ ζ₂.left ∧
-        ∀ (Y₀ : CostructuredArrow yoneda F) (μ₁ : Y₀ ⟶ W₁.1) (μ₂ : Y₀ ⟶ W₂.1),
+        ∀ (Y₀ : CostructuredArrow yoneda F) (μ₁ : Y₀ ⟶ W₁.obj) (μ₂ : Y₀ ⟶ W₂.obj),
           μ₁.left ≫ ζ₁.left = μ₂.left ≫ ζ₂.left →
-          ∃ μ₃ : Y₀ ⟶ W₃.1,
+          ∃ μ₃ : Y₀ ⟶ W₃.obj,
             μ₃ ≫ (SmallEtale.inclusion B S hS F).map k₁ = μ₁ ∧
               μ₃ ≫ (SmallEtale.inclusion B S hS F).map k₂ = μ₂ := by
   set d₁ := chartDiagramOfChartHom B S hS F G hF hG fSpace V W₁ ζ₁ with hd₁
@@ -230,15 +230,15 @@ theorem exists_chartDiagramRefine (W₁ W₂ : SmallEtale B S hS F)
     hpre.rep.isPullback' u₂
   have hEtSnd : AlgebraicGeometry.Etale ((BigFppfOver.toScheme B S hS).map (r.snd u₂)) :=
     hpre.property_snd u₂
-  have hiff : ∀ {T : BigFppfOver B S hS} (a : yoneda.obj T ⟶ yoneda.obj W₁.1.left)
-      (b : yoneda.obj T ⟶ yoneda.obj W₂.1.left), a ≫ u₁ = b ≫ u₂ ↔
-        a ≫ yoneda.map ζ₁.left = b ≫ yoneda.map ζ₂.left ∧ a ≫ W₁.1.hom = b ≫ W₂.1.hom := by
+  have hiff : ∀ {T : BigFppfOver B S hS} (a : yoneda.obj T ⟶ yoneda.obj W₁.obj.left)
+      (b : yoneda.obj T ⟶ yoneda.obj W₂.obj.left), a ≫ u₁ = b ≫ u₂ ↔
+        a ≫ yoneda.map ζ₁.left = b ≫ yoneda.map ζ₂.left ∧ a ≫ W₁.obj.hom = b ≫ W₂.obj.hom := by
     have e₁ : u₁ ≫ _ = yoneda.map ζ₁.left :=
       chartDiagramArrowHom_comp_projection B S hS F G hF hG fSpace d₁
     have e₂ : u₂ ≫ _ = yoneda.map ζ₂.left :=
       chartDiagramArrowHom_comp_projection B S hS F G hF hG fSpace d₂
-    have s₁ : u₁ ≫ _ = W₁.1.hom := chartDiagramArrowHom_comp_structure B S hS F G hF hG fSpace d₁
-    have s₂ : u₂ ≫ _ = W₂.1.hom := chartDiagramArrowHom_comp_structure B S hS F G hF hG fSpace d₂
+    have s₁ : u₁ ≫ _ = W₁.obj.hom := chartDiagramArrowHom_comp_structure B S hS F G hF hG fSpace d₁
+    have s₂ : u₂ ≫ _ = W₂.obj.hom := chartDiagramArrowHom_comp_structure B S hS F G hF hG fSpace d₂
     intro T a b
     refine ⟨fun h ↦ ⟨?_, ?_⟩, fun h ↦ chartBaseChange_hom_ext B S hS F G hF hG fSpace V T ?_ ?_⟩
     · exact (congrArg (a ≫ ·) e₁.symm).trans ((Category.assoc _ _ _).symm.trans
@@ -250,12 +250,12 @@ theorem exists_chartDiagramRefine (W₁ W₂ : SmallEtale B S hS F)
     · exact (Category.assoc _ _ _).trans ((congrArg (a ≫ ·) s₁).trans
         (h.2.trans ((congrArg (b ≫ ·) s₂).symm.trans (Category.assoc _ _ _).symm)))
   have hstr := ((hiff _ _).mp hpb.w).2
-  have hEtW₃ : IsEtale B S hS (yoneda.map (r.snd u₂) ≫ W₂.1.hom) :=
+  have hEtW₃ : IsEtale B S hS (yoneda.map (r.snd u₂) ≫ W₂.obj.hom) :=
     isEtale_comp B S hS
       (isEtale_of_presheaf_etale B S hS
         ((presheaf_yoneda_map_etale_iff B S hS (r.snd u₂)).mpr hEtSnd))
       (isEtale_of_presheaf_etale B S hS W₂.property)
-  refine ⟨⟨CostructuredArrow.mk (yoneda.map (r.snd u₂) ≫ W₂.1.hom),
+  refine ⟨⟨CostructuredArrow.mk (yoneda.map (r.snd u₂) ≫ W₂.obj.hom),
       presheaf_etale_of_isEtale B S hS hEtW₃⟩,
     ObjectProperty.homMk (CostructuredArrow.homMk (r.fst' u₂) hstr),
     ObjectProperty.homMk (CostructuredArrow.homMk (r.snd u₂) rfl), ?_, ?_⟩
@@ -269,9 +269,9 @@ theorem exists_chartDiagramRefine (W₁ W₂ : SmallEtale B S hS F)
       · exact (CostructuredArrow.w μ₁).trans (CostructuredArrow.w μ₂).symm
     refine ⟨CostructuredArrow.homMk (r.lift' μ₁.left μ₂.left hlift) ?_, ?_, ?_⟩
     · change yoneda.map (r.lift' μ₁.left μ₂.left hlift) ≫
-        (yoneda.map (r.snd u₂) ≫ W₂.1.hom) = Y₀.hom
-      exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ W₂.1.hom)
-        (yoneda.map_comp _ _).symm).trans ((congrArg (yoneda.map · ≫ W₂.1.hom)
+        (yoneda.map (r.snd u₂) ≫ W₂.obj.hom) = Y₀.hom
+      exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ W₂.obj.hom)
+        (yoneda.map_comp _ _).symm).trans ((congrArg (yoneda.map · ≫ W₂.obj.hom)
           (r.lift'_snd μ₁.left μ₂.left hlift)).trans (CostructuredArrow.w μ₂)))
     · exact CostructuredArrow.hom_ext _ _ (r.lift'_fst μ₁.left μ₂.left hlift)
     · exact CostructuredArrow.hom_ext _ _ (r.lift'_snd μ₁.left μ₂.left hlift)
@@ -296,9 +296,9 @@ each composite as the compatibility `ha` at the chart followed by the image of a
 scheme charts of `G`, together with faithfulness of `schemeChartFunctor`. -/
 theorem schemeChartHom_comp_eq_of_comparisonChartHom_eq
     (W₁ W₂ : SmallEtale B S hS F)
-    (ζ₁ : (CostructuredArrow.map fSpace.hom).obj W₁.1 ⟶ V.1)
-    (ζ₂ : (CostructuredArrow.map fSpace.hom).obj W₂.1 ⟶ V.1)
-    (Y₀ : CostructuredArrow yoneda F) (μ₁ : Y₀ ⟶ W₁.1) (μ₂ : Y₀ ⟶ W₂.1)
+    (ζ₁ : (CostructuredArrow.map fSpace.hom).obj W₁.obj ⟶ V.obj)
+    (ζ₂ : (CostructuredArrow.map fSpace.hom).obj W₂.obj ⟶ V.obj)
+    (Y₀ : CostructuredArrow yoneda F) (μ₁ : Y₀ ⟶ W₁.obj) (μ₂ : Y₀ ⟶ W₂.obj)
     (hn : f.map ((schemeChartFunctor B S hS F p eF).map μ₁) ≫
           comparisonChartHom B S hS p q eF eG f fSpace ha
             (chartDiagramOfChartHom B S hS F G hF hG fSpace V W₁ ζ₁) =
@@ -306,8 +306,8 @@ theorem schemeChartHom_comp_eq_of_comparisonChartHom_eq
           comparisonChartHom B S hS p q eF eG f fSpace ha
             (chartDiagramOfChartHom B S hS F G hF hG fSpace V W₂ ζ₂)) :
     μ₁.left ≫ ζ₁.left = μ₂.left ≫ ζ₂.left := by
-  have key : ∀ {W : SmallEtale B S hS F} (ζ : (CostructuredArrow.map fSpace.hom).obj W.1 ⟶ V.1)
-      (μ : Y₀ ⟶ W.1),
+  have key : ∀ {W : SmallEtale B S hS F} (ζ : (CostructuredArrow.map fSpace.hom).obj W.obj ⟶ V.obj)
+      (μ : Y₀ ⟶ W.obj),
       f.map ((schemeChartFunctor B S hS F p eF).map μ) ≫
           comparisonChartHom B S hS p q eF eG f fSpace ha
             (chartDiagramOfChartHom B S hS F G hF hG fSpace V W ζ) =
@@ -336,8 +336,8 @@ theorem fMap_app_congr_of_comparisonChartHom_eq
     (K : 𝒳ᵒᵖ ⥤ Type u) (Qp : (SmallEtale B S hS G)ᵒᵖ ⥤ Type u)
     (ρ : FMap B S hS F G fSpace.hom ((restrictionFunctor B S hS F p eF).op ⋙ K) Qp)
     (t : Qp.obj (op V)) (W₁ W₂ : SmallEtale B S hS F)
-    (ζ₁ : (CostructuredArrow.map fSpace.hom).obj W₁.1 ⟶ V.1)
-    (ζ₂ : (CostructuredArrow.map fSpace.hom).obj W₂.1 ⟶ V.1)
+    (ζ₁ : (CostructuredArrow.map fSpace.hom).obj W₁.obj ⟶ V.obj)
+    (ζ₂ : (CostructuredArrow.map fSpace.hom).obj W₂.obj ⟶ V.obj)
     (Y : 𝒳) (n₁ : Y ⟶ (restrictionFunctor B S hS F p eF).obj W₁)
     (n₂ : Y ⟶ (restrictionFunctor B S hS F p eF).obj W₂)
     (hn : f.map n₁ ≫ comparisonChartHom B S hS p q eF eG f fSpace ha
@@ -352,7 +352,7 @@ theorem fMap_app_congr_of_comparisonChartHom_eq
       ⟨(schemeChartFunctor B S hS F p eF).objObjPreimageIso Y⟩⟩
   -- the two morphisms of `𝒳` are the images of morphisms of scheme charts, up to `ι`
   have hpre : ∀ {W : SmallEtale B S hS F} (n : Y ⟶ (restrictionFunctor B S hS F p eF).obj W),
-      ∃ μ : Y₀ ⟶ W.1, n = ι.inv ≫ (schemeChartFunctor B S hS F p eF).map μ := fun n ↦
+      ∃ μ : Y₀ ⟶ W.obj, n = ι.inv ≫ (schemeChartFunctor B S hS F p eF).map μ := fun n ↦
     ⟨(schemeChartFunctor B S hS F p eF).preimage (ι.hom ≫ n), by
       rw [(schemeChartFunctor B S hS F p eF).map_preimage]
       exact (ι.inv_hom_id_assoc n).symm⟩
@@ -370,7 +370,7 @@ theorem fMap_app_congr_of_comparisonChartHom_eq
   obtain ⟨μ₃, hμ₃₁, hμ₃₂⟩ := hlift Y₀ μ₁ μ₂ hμ
   -- and over the refinement the two diagrams of charts coincide
   have hres : ∀ {W : SmallEtale B S hS F}
-      (ζ : (CostructuredArrow.map fSpace.hom).obj W.1 ⟶ V.1) (k : W₃ ⟶ W),
+      (ζ : (CostructuredArrow.map fSpace.hom).obj W.obj ⟶ V.obj) (k : W₃ ⟶ W),
       K.map (ι.inv ≫ (schemeChartFunctor B S hS F p eF).map
           (μ₃ ≫ (SmallEtale.inclusion B S hS F).map k)).op
         (ρ.app (chartDiagramOfChartHom B S hS F G hF hG fSpace V W ζ) t) =

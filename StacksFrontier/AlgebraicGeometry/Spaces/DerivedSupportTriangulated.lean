@@ -38,6 +38,9 @@ sheaves are all supported on `T`, form a triangulated subcategory of `D(𝒪_X)`
 * [Stacks Project, Tag 02MO](https://stacks.math.columbia.edu/tag/02MO)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite ZeroObject
@@ -46,18 +49,16 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : AlgebraicSpaces B S hS)
 
 /-- The `𝒪_X`-modules supported on a subset `T` of `|X|`: those whose support, in the sense of
 Stacks 04KA, is contained in `T`. -/
-def supportedModules (T : Set (points B S hS X.1)) :
-    ObjectProperty (Modules.{u, u} B S hS X.1 X.2) :=
-  fun F ↦ supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F) ⊆ T
+def supportedModules (T : Set (points B S hS X.obj)) :
+    ObjectProperty (Modules.{u, u} B S hS X.obj X.property) :=
+  fun F ↦ supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F) ⊆ T
 
 /-- The `𝒪_X`-modules supported on `T` form a Serre class. -/
-theorem supportedModules_isSerreClass (T : Set (points B S hS X.1)) :
+theorem supportedModules_isSerreClass (T : Set (points B S hS X.obj)) :
     (supportedModules B S hS X T).IsSerreClass :=
   { exists_zero := ⟨0, isZero_zero _, by
       simp [supportedModules,
@@ -70,28 +71,31 @@ theorem supportedModules_isSerreClass (T : Set (points B S hS X.1)) :
       (supportOfSheaf_middle_subset_union B S hS X _ hE).trans (Set.union_subset h₁ h₃) }
 
 /-- Local instance form of `supportedModules_isSerreClass`. -/
-private instance (T : Set (points B S hS X.1)) : (supportedModules B S hS X T).IsSerreClass :=
+private theorem isSerreClass_supportedModules
+    (T : Set (points B S hS X.obj)) : (supportedModules B S hS X T).IsSerreClass :=
   supportedModules_isSerreClass ..
+
+attribute [local instance] AlgebraicGeometry.Space.isSerreClass_supportedModules
 
 /-- The objects of `D(𝒪_X)` supported on `T`, in the sense of Stacks 08GF, form a triangulated
 subcategory, for any model of the derived category. -/
-theorem derivedCategoryB_supportedModules_isTriangulated (T : Set (points B S hS X.1))
-    [HasDerivedCategory (Modules.{u, u} B S hS X.1 X.2)] :
+theorem derivedCategoryB_supportedModules_isTriangulated (T : Set (points B S hS X.obj))
+    [HasDerivedCategory (Modules.{u, u} B S hS X.obj X.property)] :
     (DerivedCategoryB.derivedCategoryB (supportedModules B S hS X T)).IsTriangulated :=
   DerivedCategoryB.derivedCategoryB_isTriangulated _ (WeakSerre.isWeakSerre_of_isWeakSerreClass _)
 
 /-- The objects of `D(𝒪_X)` supported on `T` are closed under isomorphisms. -/
-theorem derivedCategoryB_supportedModules_isClosedUnderIsomorphisms (T : Set (points B S hS X.1))
-    [HasDerivedCategory (Modules.{u, u} B S hS X.1 X.2)] :
+theorem derivedCategoryB_supportedModules_isClosedUnderIsomorphisms (T : Set (points B S hS X.obj))
+    [HasDerivedCategory (Modules.{u, u} B S hS X.obj X.property)] :
     (DerivedCategoryB.derivedCategoryB (supportedModules B S hS X T)).IsClosedUnderIsomorphisms :=
   DerivedCategoryB.derivedCategoryB_isClosedUnderIsomorphisms _
     (WeakSerre.isWeakSerre_of_isWeakSerreClass _)
 
 /-- At the standard model, the objects supported on `T` in the sense of Stacks 08GF are those
 of `DerivedCategoryB.derivedCategoryB` of `supportedModules`. -/
-theorem cohomologySupportedOn_eq_derivedCategoryB (T : Set (points B S hS X.1)) :
-    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS X.1 X.2)
-    (CohomologySupportedOn B S hS X.1 X.2 T : ObjectProperty _) =
+theorem cohomologySupportedOn_eq_derivedCategoryB (T : Set (points B S hS X.obj)) :
+    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS X.obj X.property)
+    (CohomologySupportedOn B S hS X.obj X.property T : ObjectProperty _) =
       DerivedCategoryB.derivedCategoryB (supportedModules B S hS X T) :=
   rfl
 

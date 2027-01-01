@@ -104,7 +104,7 @@ theorem exists_blowup_chartCover :
   let ℐ := Stacks.LocalCohomology.specIdealSheaf S.A S.I
   let U₀ : S.X.affineOpens := ⟨⊤, isAffineOpen_top _⟩
   let W : ℐ.ideal U₀ → (situationBlowUp S).affineOpens := fun r =>
-    ⟨Stacks.Blowup.blowUpAffineChart ℐ U₀ r.2 ''ᵁ ⊤,
+    ⟨Stacks.Blowup.blowUpAffineChart ℐ U₀ r.property ''ᵁ ⊤,
       (isAffineOpen_top _).image_of_isOpenImmersion _⟩
   have hW : ⨆ r, (W r : (situationBlowUp S).Opens) = ⊤ := by
     simp only [W, Scheme.Hom.image_top_eq_opensRange]
@@ -112,14 +112,14 @@ theorem exists_blowup_chartCover :
     rfl
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover
     (fun r => ((W r : (situationBlowUp S).Opens) : Set (situationBlowUp S)))
-    (fun r => (W r).1.isOpen) (fun x _ => by
+    (fun r => (W r).val.isOpen) (fun x _ => by
       have : x ∈ (⨆ r, (W r : (situationBlowUp S).Opens)) := hW ▸ trivial
       exact Set.mem_iUnion.mpr (Opens.mem_iSup.mp this))
-  refine ⟨t, inferInstance, fun r => W r.1, ?_, fun r => ?_⟩
+  refine ⟨t, inferInstance, fun r => W r.val, ?_, fun r => ?_⟩
   · refine top_le_iff.mp fun x _ => ?_
     obtain ⟨r, hr, hx⟩ := Set.mem_iUnion₂.mp (ht (Set.mem_univ x))
     exact Opens.mem_iSup.mpr ⟨⟨r, hr⟩, hx⟩
-  · exact Stacks.Blowup.exists_span_eq_ideal_exceptionalIdeal_blowUpAffineChart ℐ U₀ r.1.2
+  · exact Stacks.Blowup.exists_span_eq_ideal_exceptionalIdeal_blowUpAffineChart ℐ U₀ r.val.property
 
 end Stacks.Algebraization
 

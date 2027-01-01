@@ -51,7 +51,8 @@ theorem isLocallyPrincipal_zeroScheme (s : Γ(L, ⊤)) :
       (structureSheafRing Y.toRingedSpace).property L).2 ‹_›
   obtain ⟨W, hyW, a, hbij⟩ :=
     Stacks.SheafOfModules.exists_bijective_smul_of_isInvertible (X := Y.toRingedSpace) L y
-  obtain ⟨_, ⟨V, hV, rfl⟩, hyV, hVW⟩ := Y.isBasis_affineOpens.exists_subset_of_mem_open hyW W.2
+  obtain ⟨_, ⟨V, hV, rfl⟩, hyV, hVW⟩ :=
+    Y.isBasis_affineOpens.exists_subset_of_mem_open hyW W.is_open'
   obtain ⟨b, hb⟩ := (hbij V hVW).2 (L.presheaf.map (homOfLE le_top).op s)
   refine ⟨⟨V, hV⟩, hyV, ⟨b, ?_⟩⟩
   rw [zeroScheme_ideal_eq_span_singleton_of_bijective_smul Y L s ⟨V, hV⟩ _ (hbij V hVW) b hb.symm]

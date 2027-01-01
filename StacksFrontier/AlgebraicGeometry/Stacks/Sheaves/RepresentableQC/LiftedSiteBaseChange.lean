@@ -34,6 +34,10 @@ They give the invertibility of the `ε`-unit on every slice of `X↑` at a deriv
 * [Stacks Project, Tag 0GZS](https://stacks.math.columbia.edu/tag/0GZS)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -43,13 +47,10 @@ open Stacks.ModulesOnACategory.MorphismsOverAnObject (comm_overRingPresheaf)
 open Stacks.ModulesOnACategory.TerminalMorphismOfSites (morphismOfSites)
 open Stacks.Cohomology.SubsiteQuasiCoherentEquivalence (slicePullback)
 
--- The ambient-universe instances on sheaves of modules state their universe as a `max` pattern
--- that the module universes below do not match syntactically; they are supplied explicitly.
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-  Stacks.Cohomology.SiteModules.moduleSheavesEnoughInjectives
-  Stacks.ModulesOnACategory.ChaoticComparison.sheafOfModules_isGrothendieckAbelian
-  Stacks.ModulesOnACategory.ChaoticComparison.sheafOfModules_hasDerivedCategory
+-- The ambient-universe instance `sheafOfModules_hasDerivedCategory` states its universe as a
+-- `max` pattern that the module universes below do not match syntactically; it is supplied
+-- explicitly.
+attribute [-instance] Stacks.ModulesOnACategory.ChaoticComparison.sheafOfModules_hasDerivedCategory
 
 attribute [local instance] Stacks.SheafOfModulesEvaluation.evaluation_additive
   HasDerivedCategory.standard
@@ -149,7 +150,8 @@ theorem baseChangeAcyclic_affineLiftedSite :
 
 section Unit
 
--- The instance priorities of `StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedPullback/SubsiteQuasiCoherentEquivalence.lean`.
+-- The instance priorities of `SubsiteQuasiCoherentEquivalence.lean`, in
+-- `StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedPullback/`.
 attribute [local instance 1500] HasDerivedCategory.standard
 attribute [local instance 2000]
   Stacks.ModulesOnACategory.QuasiCoherentEquivalence.derivedPresheafCategory

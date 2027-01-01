@@ -42,6 +42,9 @@ comparison with Stacks 08DW and 08D5 is `AlgebraicGeometry.Scheme.Hom.zariskiDer
   Stacks 08GH.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 -- This file uses the locally small derived-category models below, which are not
 -- global instances (see `StacksFrontier.Homology.DerivedCategory.LocallySmall`):
 -- `D(𝒪_X)` for a scheme.
@@ -53,9 +56,6 @@ open CategoryTheory CategoryTheory.Limits
 open Stacks.Cohomology.DerivedPullbackOfToposHom
 
 universe u
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace StacksDraft.DerivedModel
 
@@ -120,14 +120,6 @@ section
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-/-- The derived pullback along a morphism of schemes read as a morphism of Zariski ringed topoi
-exists. -/
-instance hasLeftDerivedFunctor_pullbackOnHomotopy_zariskiRingedToposHom :
-    (pullbackOnHomotopy (X := X.zariskiRingedTopos) (Y := Y.zariskiRingedTopos)
-      f.zariskiRingedToposHom).HasLeftDerivedFunctor (quasiIsoTarget (Y := Y.zariskiRingedTopos)) :=
-  hasLeftDerivedFunctor_pullbackOnHomotopy (X := X.zariskiRingedTopos) (Y := Y.zariskiRingedTopos)
-    f.zariskiRingedToposHom
-
 /-- `zariskiPullbackModulesIsoSchemeModules` with the pullback of modules of ringed spaces as
 target. -/
 def zariskiPullbackModulesIsoModulePullback :
@@ -175,7 +167,8 @@ theorem isLeftDerivedFunctor_derivedPullback_zariski :
         f.toLRSHom.toShHom) (HomotopyCategory.quasiIso
           (SheafOfModules.{u} (structureSheafRing Y.toRingedSpace)) (ComplexShape.up ℤ)) :=
     inferInstance
-  @Functor.IsLeftDerivedFunctor.mk _ _ _ _ _ _ _ _ _ _ _ (isLocalization_zariskiQh Y) h.1
+  @Functor.IsLeftDerivedFunctor.mk _ _ _ _ _ _ _ _ _ _ _ (isLocalization_zariskiQh
+      Y) h.isRightKanExtension
 
 /-- Derived pullback along `f` read as a morphism of Zariski ringed topoi is derived pullback
 along `f` read as a morphism of ringed spaces, both at the standard model. -/
@@ -251,7 +244,8 @@ theorem isRightDerivedFunctor_derivedPushforward_zariski :
         f.toLRSHom.toShHom) (HomotopyCategory.quasiIso
           (SheafOfModules.{u} (structureSheafRing X.toRingedSpace)) (ComplexShape.up ℤ)) :=
     inferInstance
-  @Functor.IsRightDerivedFunctor.mk _ _ _ _ _ _ _ _ _ _ _ (isLocalization_zariskiQh_source X) h.1
+  @Functor.IsRightDerivedFunctor.mk _ _ _ _ _ _ _ _ _ _ _ (isLocalization_zariskiQh_source
+      X) h.isLeftKanExtension
 
 /-- Derived direct image along `f` read as a morphism of Zariski ringed topoi is derived direct
 image along `f` read as a morphism of ringed spaces, both at the standard model. -/
@@ -295,8 +289,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 def representedDualityQuasicoherentDerivedEquivalence (T : BigFppfOver B S hS) :
     Stacks.Duality.quasiCoherentDerivedCategory
         (representedSchemeRepresentedZariskiRingedToposHom B S hS T) ≌
-      QuasicoherentDerivedCategory.{u, u} B S hS (representedSpace T).1
-        (representedSpace T).2 :=
+      QuasicoherentDerivedCategory.{u, u} B S hS (representedSpace T).obj
+        (representedSpace T).property :=
   (Stacks.Duality.quasiCoherentDerivedCategoryModelEquiv
       (representedSchemeRepresentedZariskiRingedToposHom B S hS T)).symm.trans
     (representedZariskiQuasicoherentDerivedEquivalence B S hS T)

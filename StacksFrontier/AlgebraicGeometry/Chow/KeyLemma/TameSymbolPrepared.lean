@@ -102,19 +102,19 @@ This is the sharp termwise condition.
 parts come from `A`, so that both orders are zero; here they may be any units of the localization,
 as the finite modification of Stacks 0EAG produces. -/
 theorem tameSymbolOrderAt_eq_zero_of_factorization_order (hdim : ringKrullDim A = 2)
-    (p : HeightOnePrime A) (symb : RegularTameSymbol (Localization.AtPrime p.1.asIdeal))
-    (a b : nonZeroDivisors A) (π : nonZeroDivisors (Localization.AtPrime p.1.asIdeal))
-    (u v : (Localization.AtPrime p.1.asIdeal)ˣ) (e f : ℕ)
-    (ha : (toLocalizationNonZeroDivisor p.1.asIdeal a :
-        Localization.AtPrime p.1.asIdeal) =
-      u * (π : Localization.AtPrime p.1.asIdeal) ^ e)
-    (hb : (toLocalizationNonZeroDivisor p.1.asIdeal b :
-        Localization.AtPrime p.1.asIdeal) =
-      v * (π : Localization.AtPrime p.1.asIdeal) ^ f)
+    (p : HeightOnePrime A) (symb : RegularTameSymbol (Localization.AtPrime p.val.asIdeal))
+    (a b : nonZeroDivisors A) (π : nonZeroDivisors (Localization.AtPrime p.val.asIdeal))
+    (u v : (Localization.AtPrime p.val.asIdeal)ˣ) (e f : ℕ)
+    (ha : (toLocalizationNonZeroDivisor p.val.asIdeal a :
+        Localization.AtPrime p.val.asIdeal) =
+      u * (π : Localization.AtPrime p.val.asIdeal) ^ e)
+    (hb : (toLocalizationNonZeroDivisor p.val.asIdeal b :
+        Localization.AtPrime p.val.asIdeal) =
+      v * (π : Localization.AtPrime p.val.asIdeal) ^ f)
     (horder : (f : ℤ) * heightOneOrd hdim p
-          (Units.map (residue (Localization.AtPrime p.1.asIdeal)).toMonoidHom u) =
+          (Units.map (residue (Localization.AtPrime p.val.asIdeal)).toMonoidHom u) =
         (e : ℤ) * heightOneOrd hdim p
-          (Units.map (residue (Localization.AtPrime p.1.asIdeal)).toMonoidHom v)) :
+          (Units.map (residue (Localization.AtPrime p.val.asIdeal)).toMonoidHom v)) :
     tameSymbolOrderAt hdim p symb a b = 0 := by
   rw [tameSymbolOrderAt_eq_of_factorization hdim p symb a b π u v e f ha hb, horder,
     sub_self, mul_zero]
@@ -130,21 +130,21 @@ and there the termwise condition of
 `Stacks.Chow.tameSymbolOrderAt_eq_zero_of_factorization_order` is automatic. -/
 theorem exists_factorization_order_of_notMem (hdim : ringKrullDim A = 2)
     (p : HeightOnePrime A) (a b : nonZeroDivisors A)
-    (ha : (a : A) ∉ p.1.asIdeal) (hb : (b : A) ∉ p.1.asIdeal) :
-    ∃ (π : nonZeroDivisors (Localization.AtPrime p.1.asIdeal))
-      (u v : (Localization.AtPrime p.1.asIdeal)ˣ) (e f : ℕ),
-      (toLocalizationNonZeroDivisor p.1.asIdeal a :
-          Localization.AtPrime p.1.asIdeal) =
-        u * (π : Localization.AtPrime p.1.asIdeal) ^ e ∧
-      (toLocalizationNonZeroDivisor p.1.asIdeal b :
-          Localization.AtPrime p.1.asIdeal) =
-        v * (π : Localization.AtPrime p.1.asIdeal) ^ f ∧
+    (ha : (a : A) ∉ p.val.asIdeal) (hb : (b : A) ∉ p.val.asIdeal) :
+    ∃ (π : nonZeroDivisors (Localization.AtPrime p.val.asIdeal))
+      (u v : (Localization.AtPrime p.val.asIdeal)ˣ) (e f : ℕ),
+      (toLocalizationNonZeroDivisor p.val.asIdeal a :
+          Localization.AtPrime p.val.asIdeal) =
+        u * (π : Localization.AtPrime p.val.asIdeal) ^ e ∧
+      (toLocalizationNonZeroDivisor p.val.asIdeal b :
+          Localization.AtPrime p.val.asIdeal) =
+        v * (π : Localization.AtPrime p.val.asIdeal) ^ f ∧
       (f : ℤ) * heightOneOrd hdim p
-          (Units.map (residue (Localization.AtPrime p.1.asIdeal)).toMonoidHom u) =
+          (Units.map (residue (Localization.AtPrime p.val.asIdeal)).toMonoidHom u) =
         (e : ℤ) * heightOneOrd hdim p
-          (Units.map (residue (Localization.AtPrime p.1.asIdeal)).toMonoidHom v) := by
-  refine ⟨1, (isUnit_toLocalizationNonZeroDivisor p.1.asIdeal a ha).unit,
-    (isUnit_toLocalizationNonZeroDivisor p.1.asIdeal b hb).unit, 0, 0, ?_, ?_, ?_⟩
+          (Units.map (residue (Localization.AtPrime p.val.asIdeal)).toMonoidHom v) := by
+  refine ⟨1, (isUnit_toLocalizationNonZeroDivisor p.val.asIdeal a ha).unit,
+    (isUnit_toLocalizationNonZeroDivisor p.val.asIdeal b hb).unit, 0, 0, ?_, ?_, ?_⟩
   · rw [pow_zero, mul_one, IsUnit.unit_spec]
   · rw [pow_zero, mul_one, IsUnit.unit_spec]
   · rw [Nat.cast_zero, zero_mul, zero_mul]
@@ -158,25 +158,25 @@ localization, then the reciprocity sum is the explicit sum
 in which the tame symbol no longer appears. This is the case the proof of Stacks 0EAW reaches
 after the finite modification of Stacks 0EAG, and the sum it has to show vanishes. -/
 theorem tameSymbolOrderAt_finsum_eq_finsum_order (hdim : ringKrullDim A = 2)
-    (symb : ∀ p : HeightOnePrime A, RegularTameSymbol (Localization.AtPrime p.1.asIdeal))
+    (symb : ∀ p : HeightOnePrime A, RegularTameSymbol (Localization.AtPrime p.val.asIdeal))
     (a b : nonZeroDivisors A)
-    (π : ∀ p : HeightOnePrime A, nonZeroDivisors (Localization.AtPrime p.1.asIdeal))
-    (u v : ∀ p : HeightOnePrime A, (Localization.AtPrime p.1.asIdeal)ˣ)
+    (π : ∀ p : HeightOnePrime A, nonZeroDivisors (Localization.AtPrime p.val.asIdeal))
+    (u v : ∀ p : HeightOnePrime A, (Localization.AtPrime p.val.asIdeal)ˣ)
     (e f : HeightOnePrime A → ℕ)
     (ha : ∀ p : HeightOnePrime A,
-      (toLocalizationNonZeroDivisor p.1.asIdeal a : Localization.AtPrime p.1.asIdeal) =
-        u p * (π p : Localization.AtPrime p.1.asIdeal) ^ e p)
+      (toLocalizationNonZeroDivisor p.val.asIdeal a : Localization.AtPrime p.val.asIdeal) =
+        u p * (π p : Localization.AtPrime p.val.asIdeal) ^ e p)
     (hb : ∀ p : HeightOnePrime A,
-      (toLocalizationNonZeroDivisor p.1.asIdeal b : Localization.AtPrime p.1.asIdeal) =
-        v p * (π p : Localization.AtPrime p.1.asIdeal) ^ f p) :
+      (toLocalizationNonZeroDivisor p.val.asIdeal b : Localization.AtPrime p.val.asIdeal) =
+        v p * (π p : Localization.AtPrime p.val.asIdeal) ^ f p) :
     ∑ᶠ p : HeightOnePrime A, tameSymbolOrderAt hdim p (symb p) a b =
       ∑ᶠ p : HeightOnePrime A,
-        ((Ring.ord (Localization.AtPrime p.1.asIdeal)
-            (π p : Localization.AtPrime p.1.asIdeal)).toNat *
+        ((Ring.ord (Localization.AtPrime p.val.asIdeal)
+            (π p : Localization.AtPrime p.val.asIdeal)).toNat *
           ((f p : ℤ) * heightOneOrd hdim p
-              (Units.map (residue (Localization.AtPrime p.1.asIdeal)).toMonoidHom (u p)) -
+              (Units.map (residue (Localization.AtPrime p.val.asIdeal)).toMonoidHom (u p)) -
             (e p : ℤ) * heightOneOrd hdim p
-              (Units.map (residue (Localization.AtPrime p.1.asIdeal)).toMonoidHom (v p)))) :=
+              (Units.map (residue (Localization.AtPrime p.val.asIdeal)).toMonoidHom (v p)))) :=
   finsum_congr fun p =>
     tameSymbolOrderAt_eq_of_factorization hdim p (symb p) a b (π p) (u p) (v p) (e p) (f p)
       (ha p) (hb p)
@@ -186,25 +186,26 @@ of vanishing.** Both directions, so this is a reformulation of the relation and 
 statement: the content left over after the finite modification of Stacks 0EAG is exactly that the
 order defects of the unit parts cancel. -/
 theorem tameSymbolOrderAt_finsum_eq_zero_iff_finsum_order (hdim : ringKrullDim A = 2)
-    (symb : ∀ p : HeightOnePrime A, RegularTameSymbol (Localization.AtPrime p.1.asIdeal))
+    (symb : ∀ p : HeightOnePrime A, RegularTameSymbol (Localization.AtPrime p.val.asIdeal))
     (a b : nonZeroDivisors A)
-    (π : ∀ p : HeightOnePrime A, nonZeroDivisors (Localization.AtPrime p.1.asIdeal))
-    (u v : ∀ p : HeightOnePrime A, (Localization.AtPrime p.1.asIdeal)ˣ)
+    (π : ∀ p : HeightOnePrime A, nonZeroDivisors (Localization.AtPrime p.val.asIdeal))
+    (u v : ∀ p : HeightOnePrime A, (Localization.AtPrime p.val.asIdeal)ˣ)
     (e f : HeightOnePrime A → ℕ)
     (ha : ∀ p : HeightOnePrime A,
-      (toLocalizationNonZeroDivisor p.1.asIdeal a : Localization.AtPrime p.1.asIdeal) =
-        u p * (π p : Localization.AtPrime p.1.asIdeal) ^ e p)
+      (toLocalizationNonZeroDivisor p.val.asIdeal a : Localization.AtPrime p.val.asIdeal) =
+        u p * (π p : Localization.AtPrime p.val.asIdeal) ^ e p)
     (hb : ∀ p : HeightOnePrime A,
-      (toLocalizationNonZeroDivisor p.1.asIdeal b : Localization.AtPrime p.1.asIdeal) =
-        v p * (π p : Localization.AtPrime p.1.asIdeal) ^ f p) :
+      (toLocalizationNonZeroDivisor p.val.asIdeal b : Localization.AtPrime p.val.asIdeal) =
+        v p * (π p : Localization.AtPrime p.val.asIdeal) ^ f p) :
     (∑ᶠ p : HeightOnePrime A, tameSymbolOrderAt hdim p (symb p) a b = 0) ↔
       ∑ᶠ p : HeightOnePrime A,
-        ((Ring.ord (Localization.AtPrime p.1.asIdeal)
-            (π p : Localization.AtPrime p.1.asIdeal)).toNat *
+        ((Ring.ord (Localization.AtPrime p.val.asIdeal)
+            (π p : Localization.AtPrime p.val.asIdeal)).toNat *
           ((f p : ℤ) * heightOneOrd hdim p
-              (Units.map (residue (Localization.AtPrime p.1.asIdeal)).toMonoidHom (u p)) -
+              (Units.map (residue (Localization.AtPrime p.val.asIdeal)).toMonoidHom (u p)) -
             (e p : ℤ) * heightOneOrd hdim p
-              (Units.map (residue (Localization.AtPrime p.1.asIdeal)).toMonoidHom (v p)))) = 0 := by
+              (Units.map (residue (Localization.AtPrime p.val.asIdeal)).toMonoidHom (v p))))
+                  = 0 := by
   rw [tameSymbolOrderAt_finsum_eq_finsum_order hdim symb a b π u v e f ha hb]
 
 /-- **The prepared-case interface for Stacks 0EAW.** A proof that the explicit order defects of the
@@ -212,24 +213,24 @@ unit parts sum to zero gives the reciprocity relation. This is the companion of
 `Stacks.Chow.tameSymbolOrderAt_finsum_eq_zero_of_multiplicity`: the multiplicity identity of the
 source is one way to supply this sum, and it is the way the source chooses. -/
 theorem tameSymbolOrderAt_finsum_eq_zero_of_finsum_order (hdim : ringKrullDim A = 2)
-    (symb : ∀ p : HeightOnePrime A, RegularTameSymbol (Localization.AtPrime p.1.asIdeal))
+    (symb : ∀ p : HeightOnePrime A, RegularTameSymbol (Localization.AtPrime p.val.asIdeal))
     (a b : nonZeroDivisors A)
-    (π : ∀ p : HeightOnePrime A, nonZeroDivisors (Localization.AtPrime p.1.asIdeal))
-    (u v : ∀ p : HeightOnePrime A, (Localization.AtPrime p.1.asIdeal)ˣ)
+    (π : ∀ p : HeightOnePrime A, nonZeroDivisors (Localization.AtPrime p.val.asIdeal))
+    (u v : ∀ p : HeightOnePrime A, (Localization.AtPrime p.val.asIdeal)ˣ)
     (e f : HeightOnePrime A → ℕ)
     (ha : ∀ p : HeightOnePrime A,
-      (toLocalizationNonZeroDivisor p.1.asIdeal a : Localization.AtPrime p.1.asIdeal) =
-        u p * (π p : Localization.AtPrime p.1.asIdeal) ^ e p)
+      (toLocalizationNonZeroDivisor p.val.asIdeal a : Localization.AtPrime p.val.asIdeal) =
+        u p * (π p : Localization.AtPrime p.val.asIdeal) ^ e p)
     (hb : ∀ p : HeightOnePrime A,
-      (toLocalizationNonZeroDivisor p.1.asIdeal b : Localization.AtPrime p.1.asIdeal) =
-        v p * (π p : Localization.AtPrime p.1.asIdeal) ^ f p)
+      (toLocalizationNonZeroDivisor p.val.asIdeal b : Localization.AtPrime p.val.asIdeal) =
+        v p * (π p : Localization.AtPrime p.val.asIdeal) ^ f p)
     (hsum : ∑ᶠ p : HeightOnePrime A,
-      ((Ring.ord (Localization.AtPrime p.1.asIdeal)
-          (π p : Localization.AtPrime p.1.asIdeal)).toNat *
+      ((Ring.ord (Localization.AtPrime p.val.asIdeal)
+          (π p : Localization.AtPrime p.val.asIdeal)).toNat *
         ((f p : ℤ) * heightOneOrd hdim p
-            (Units.map (residue (Localization.AtPrime p.1.asIdeal)).toMonoidHom (u p)) -
+            (Units.map (residue (Localization.AtPrime p.val.asIdeal)).toMonoidHom (u p)) -
           (e p : ℤ) * heightOneOrd hdim p
-            (Units.map (residue (Localization.AtPrime p.1.asIdeal)).toMonoidHom (v p)))) = 0) :
+            (Units.map (residue (Localization.AtPrime p.val.asIdeal)).toMonoidHom (v p)))) = 0) :
     ∑ᶠ p : HeightOnePrime A, tameSymbolOrderAt hdim p (symb p) a b = 0 :=
   (tameSymbolOrderAt_finsum_eq_zero_iff_finsum_order hdim symb a b π u v e f ha hb).mpr hsum
 
@@ -242,22 +243,22 @@ alone. It contains `Stacks.Chow.tameSymbolOrderAt_finsum_eq_zero_of_global_facto
 the unit parts come from `A` and both orders are zero. Outside it the summands do not vanish
 individually and the sum is zero only by cancellation. -/
 theorem tameSymbolOrderAt_finsum_eq_zero_of_factorization_order (hdim : ringKrullDim A = 2)
-    (symb : ∀ p : HeightOnePrime A, RegularTameSymbol (Localization.AtPrime p.1.asIdeal))
+    (symb : ∀ p : HeightOnePrime A, RegularTameSymbol (Localization.AtPrime p.val.asIdeal))
     (a b : nonZeroDivisors A)
-    (π : ∀ p : HeightOnePrime A, nonZeroDivisors (Localization.AtPrime p.1.asIdeal))
-    (u v : ∀ p : HeightOnePrime A, (Localization.AtPrime p.1.asIdeal)ˣ)
+    (π : ∀ p : HeightOnePrime A, nonZeroDivisors (Localization.AtPrime p.val.asIdeal))
+    (u v : ∀ p : HeightOnePrime A, (Localization.AtPrime p.val.asIdeal)ˣ)
     (e f : HeightOnePrime A → ℕ)
     (ha : ∀ p : HeightOnePrime A,
-      (toLocalizationNonZeroDivisor p.1.asIdeal a : Localization.AtPrime p.1.asIdeal) =
-        u p * (π p : Localization.AtPrime p.1.asIdeal) ^ e p)
+      (toLocalizationNonZeroDivisor p.val.asIdeal a : Localization.AtPrime p.val.asIdeal) =
+        u p * (π p : Localization.AtPrime p.val.asIdeal) ^ e p)
     (hb : ∀ p : HeightOnePrime A,
-      (toLocalizationNonZeroDivisor p.1.asIdeal b : Localization.AtPrime p.1.asIdeal) =
-        v p * (π p : Localization.AtPrime p.1.asIdeal) ^ f p)
+      (toLocalizationNonZeroDivisor p.val.asIdeal b : Localization.AtPrime p.val.asIdeal) =
+        v p * (π p : Localization.AtPrime p.val.asIdeal) ^ f p)
     (horder : ∀ p : HeightOnePrime A,
       (f p : ℤ) * heightOneOrd hdim p
-          (Units.map (residue (Localization.AtPrime p.1.asIdeal)).toMonoidHom (u p)) =
+          (Units.map (residue (Localization.AtPrime p.val.asIdeal)).toMonoidHom (u p)) =
         (e p : ℤ) * heightOneOrd hdim p
-          (Units.map (residue (Localization.AtPrime p.1.asIdeal)).toMonoidHom (v p))) :
+          (Units.map (residue (Localization.AtPrime p.val.asIdeal)).toMonoidHom (v p))) :
     ∑ᶠ p : HeightOnePrime A, tameSymbolOrderAt hdim p (symb p) a b = 0 := by
   rw [finsum_congr fun p => tameSymbolOrderAt_eq_zero_of_factorization_order hdim p (symb p)
     a b (π p) (u p) (v p) (e p) (f p) (ha p) (hb p) (horder p), finsum_zero]

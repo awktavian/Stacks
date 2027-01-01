@@ -130,7 +130,7 @@ theorem adicQuotientReduction_comp_map
             (Stacks.Sites.adicQuotientModuleMap (X := X) I h)) =
       adicQuotientReduction X I K m := by
   rw [adicQuotientReduction, adicQuotientReduction, Category.assoc, ← Functor.map_comp,
-    ← Functor.map_comp, Stacks.Sites.adicQuotientModuleπ_comp_adicQuotientModuleMap]
+    ← Functor.map_comp, Stacks.Sites.adicQuotientModuleπ_comp_adicQuotientModuleMap (X := X)]
 
 end Tensor
 

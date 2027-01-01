@@ -63,7 +63,7 @@ theorem etaleAt_left_of_comp_etaleAt_of_specializes_genericPoint
   have : Unramified fU := unramified_of_comp fU g
   have : LocallyOfFiniteType fU :=
     ((unramified_iff_locallyOfFiniteType_and_formallyUnramified fU).mp ‹Unramified fU›).1
-  have hx'U : x' ∈ U := (specializes_iff_forall_open.mp hxx') U U.2 hxU
+  have hx'U : x' ∈ U := (specializes_iff_forall_open.mp hxx') U U.is_open' hxU
   let xu : U.toScheme := ⟨x, hxU⟩
   let xu' : U.toScheme := ⟨x', hx'U⟩
   have hspecU : xu' ⤳ xu := U.ι.isOpenEmbedding.isInducing.specializes_iff.mp hxx'
@@ -120,9 +120,9 @@ private theorem exists_specializes_genericPoint_of_dominant_component
     ∃ x' : X, x' ⤳ x ∧ f x' = genericPoint Y := by
   let C : irreducibleComponents X :=
     ⟨irreducibleComponent x, irreducibleComponent_mem_irreducibleComponents x⟩
-  have hη : IsGenericPoint C.2.1.genericPoint (C : Set X) :=
-    C.2.1.isGenericPoint_genericPoint (isClosed_of_mem_irreducibleComponents _ C.2)
-  refine ⟨C.2.1.genericPoint, hη.specializes mem_irreducibleComponent, ?_⟩
+  have hη : IsGenericPoint C.property.1.genericPoint (C : Set X) :=
+    C.property.1.isGenericPoint_genericPoint (isClosed_of_mem_irreducibleComponents _ C.property)
+  refine ⟨C.property.1.genericPoint, hη.specializes mem_irreducibleComponent, ?_⟩
   have hfg := hη.image f.continuous
   rw [hdom C] at hfg
   exact hfg.eq (genericPoint_spec Y)

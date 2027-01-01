@@ -179,7 +179,7 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  {X' : AlgebraicSpaces B S hS} {G : Subfunctor X'.1}
+  {X' : AlgebraicSpaces B S hS} {G : Subfunctor X'.obj}
 
 /-! ### The equivalence of small étale topoi at the universe of the structure rings -/
 
@@ -200,14 +200,14 @@ theorem isEquivalence_smallEtaleDirectImage_of_isThickening (hG : IsThickening B
   let := isContinuous_smallBaseChange B S hS (IsThickening.inclusion B S hS hG)
     (isClosedImmersion_inclusion_of_isThickening B S hS hG).rep
   let := thickeningChartBaseChange_isDenseSubsite B S hS hG
-  let : ∀ W : (SmallEtale B S hS (IsThickening.space B S hS hG).1)ᵒᵖ,
+  let : ∀ W : (SmallEtale B S hS (IsThickening.space B S hS hG).obj)ᵒᵖ,
       HasLimitsOfShape (StructuredArrow W (thickeningChartBaseChange B S hS hG).op) (Type u) :=
     fun W => hasLimitsOfShape_structuredArrow_smallBaseChange_op B S hS
       (IsThickening.inclusion B S hS hG)
       (isClosedImmersion_inclusion_of_isThickening B S hS hG).rep W
   have hE : ((thickeningChartBaseChange B S hS hG).sheafPushforwardContinuous (Type u)
-      (SmallEtale.topology B S hS X'.1)
-      (SmallEtale.topology B S hS (IsThickening.space B S hS hG).1)).IsEquivalence :=
+      (SmallEtale.topology B S hS X'.obj)
+      (SmallEtale.topology B S hS (IsThickening.space B S hS hG).obj)).IsEquivalence :=
     inferInstance
   exact Functor.isEquivalence_of_iso
     (smallEtaleRingedToposHom_representable B S hS (IsThickening.inclusion B S hS hG)
@@ -222,8 +222,8 @@ This is `AlgebraicGeometry.Space.spacesEtaleSheafEquiv_of_isThickening` presente
 equivalence is the geometric direct image itself, which is what lets it be cancelled from a
 composite of direct images. -/
 noncomputable def smallEtaleToposEquivOfIsThickening (hG : IsThickening B S hS X' G) :
-    Sheaf (SmallEtale.topology B S hS (IsThickening.space B S hS hG).1) (Type u) ≌
-      Sheaf (SmallEtale.topology B S hS X'.1) (Type u) :=
+    Sheaf (SmallEtale.topology B S hS (IsThickening.space B S hS hG).obj) (Type u) ≌
+      Sheaf (SmallEtale.topology B S hS X'.obj) (Type u) :=
   letI := isEquivalence_smallEtaleDirectImage_of_isThickening B S hS hG
   (smallToposMorphismTypeU B S hS (IsThickening.inclusion B S hS hG)).pushforward.asEquivalence
 
@@ -283,7 +283,7 @@ This is the characterising property of the comparison: it says what the isomorph
 since `i_*` is an equivalence every sheaf is of that form, so nothing is left unsaid.  It is
 `CategoryTheory.Equivalence.cancelCompLeft_hom_app`. -/
 theorem smallEtalePushforwardIsoOfRestrictEq_hom_app_pushforward
-    (F : Sheaf (SmallEtale.topology B S hS (IsThickening.space B S hS hG).1) (Type u)) :
+    (F : Sheaf (SmallEtale.topology B S hS (IsThickening.space B S hS hG).obj) (Type u)) :
     (smallEtalePushforwardIsoOfRestrictEq B S hS hG a' b' h).hom.app
         ((smallToposMorphismTypeU B S hS (IsThickening.inclusion B S hS hG)).pushforward.obj F) =
       (smallEtaleCompPushforwardIsoOfRestrictEq B S hS hG a' b' h).hom.app F :=
@@ -325,7 +325,7 @@ restriction of the morphism to the closed subspace"]
 noncomputable def structureRingSheafDirectImageIsoOfRestrictEq :
     structureRingSheafDirectImage B S hS a' ≅ structureRingSheafDirectImage B S hS b' :=
   pullbackRingSheafIsoOfNatIso.{u, u, u, u + 1, u, u + 1}
-    (SmallEtale.topology B S hS Y'.1) (structureRingSheaf B S hS X')
+    (SmallEtale.topology B S hS Y'.obj) (structureRingSheaf B S hS X')
     (smallEtalePushforwardIsoOfRestrictEq B S hS hG a' b' h)
 
 /-- **The structure-sheaf half of [Stacks Project, Tag 05ZM] for sheaves of commutative
@@ -340,7 +340,7 @@ noncomputable def pushforwardCommRingFunctorIsoOfRestrictEq :
       pushforwardCommRingFunctor.{u, u, u, u + 1, u, u + 1}
         (smallToposMorphismTypeU B S hS b') :=
   pullbackCommRingSheafFunctorIsoOfNatIso.{u, u, u, u + 1, u, u + 1}
-    (SmallEtale.topology B S hS Y'.1)
+    (SmallEtale.topology B S hS Y'.obj)
     (Φ := (smallToposMorphismTypeU B S hS a').pushforward)
     (Φ' := (smallToposMorphismTypeU B S hS b').pushforward)
     (smallEtalePushforwardIsoOfRestrictEq B S hS hG a' b' h)
@@ -355,13 +355,13 @@ the values of the comparison of sheaves of sets — notably
 `AlgebraicGeometry.Space.smallEtalePushforwardIsoOfRestrictEq_hom_app_pushforward` — is known
 about it. -/
 theorem forget_structureRingSheafDirectImageIsoOfRestrictEq :
-    (sheafCompose (SmallEtale.topology B S hS Y'.1) (forget RingCat.{u})).map
+    (sheafCompose (SmallEtale.topology B S hS Y'.obj) (forget RingCat.{u})).map
         (structureRingSheafDirectImageIsoOfRestrictEq B S hS hG a' b' h).hom =
       (smallEtalePushforwardIsoOfRestrictEq B S hS hG a' b' h).hom.app
-        ((sheafCompose (SmallEtale.topology B S hS X'.1) (forget RingCat.{u})).obj
+        ((sheafCompose (SmallEtale.topology B S hS X'.obj) (forget RingCat.{u})).obj
           (structureRingSheaf B S hS X')) :=
   ringSheafMap_pullbackRingSheafMapOfNatTrans.{u, u, u, u + 1, u, u + 1}
-    (SmallEtale.topology B S hS Y'.1) (structureRingSheaf B S hS X')
+    (SmallEtale.topology B S hS Y'.obj) (structureRingSheaf B S hS X')
     (smallEtalePushforwardIsoOfRestrictEq B S hS hG a' b' h).hom
 
 /-- The same for the comparison of sheaves of commutative rings: on underlying sheaves of sets
@@ -369,14 +369,14 @@ theorem forget_structureRingSheafDirectImageIsoOfRestrictEq :
 `AlgebraicGeometry.Space.smallEtalePushforwardIsoOfRestrictEq`.  So the commutative and the
 non-commutative comparisons are the same comparison. -/
 theorem forget_pushforwardCommRingFunctorIsoOfRestrictEq :
-    (sheafCompose (SmallEtale.topology B S hS Y'.1) (forget CommRingCat.{u})).map
+    (sheafCompose (SmallEtale.topology B S hS Y'.obj) (forget CommRingCat.{u})).map
         ((pushforwardCommRingFunctorIsoOfRestrictEq B S hS hG a' b' h).hom.app
           (smallEtaleRingedTopos B S hS X').O) =
       (smallEtalePushforwardIsoOfRestrictEq B S hS hG a' b' h).hom.app
-        ((sheafCompose (SmallEtale.topology B S hS X'.1) (forget CommRingCat.{u})).obj
+        ((sheafCompose (SmallEtale.topology B S hS X'.obj) (forget CommRingCat.{u})).obj
           (smallEtaleRingedTopos B S hS X').O) :=
   pullbackCommRingSheafIsoOfNatIso_hom_forget.{u, u, u, u + 1, u, u + 1}
-    (SmallEtale.topology B S hS Y'.1)
+    (SmallEtale.topology B S hS Y'.obj)
     (smallEtalePushforwardIsoOfRestrictEq B S hS hG a' b' h)
     (smallEtaleRingedTopos B S hS X').O
 

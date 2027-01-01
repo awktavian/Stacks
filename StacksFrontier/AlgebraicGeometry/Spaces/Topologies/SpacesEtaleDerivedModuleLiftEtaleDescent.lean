@@ -29,18 +29,19 @@ projection `V ×_X U ⟶ V` covers `V`, so the sections of `N` over `V` inject i
   `u`-small sections.
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.hasLeftDerivedFunctor_pullbackOnHomotopy_spacesEtaleRingedToposHom
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
 universe u
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 namespace AlgebraicGeometry.BigEtaleSpaceSite
 
-attribute [local instance 5000] SheafOfModules.instAbelian
 -- No global `HasDerivedCategory` instance applies to modules on the small étale site, which is
 -- not a `SmallCategory`; at low priority the standard model chooses nothing where a global one
 -- exists. The spaces-étale model is passed explicitly.
@@ -117,14 +118,14 @@ theorem small_val_obj_of_small_pullbackModules
     rw [Space.SpacesEtale.mem_topology_iff_sievePointwiseCover]
     intro x
     obtain ⟨y, hy⟩ := Space.isSurjective_of_isPullback T.fppfSite S T.fppf_mem
-      (IsPullback.of_hasPullback V.unop.1.hom a).flip hsurj x
+      (IsPullback.of_hasPullback V.unop.obj.hom a).flip hsurj x
     exact ⟨_, c, Sieve.le_generate _ _ _ (Presieve.singleton_self c), y, hy⟩
   have hinj : Function.Injective (N.val.presheaf.map c.op) := by
     intro x y hxy
     refine ((SheafOfModules.toSheaf _).obj N).isSeparated _ _ hcov x y ?_
     rintro Z f ⟨Z', g, k, hk, rfl⟩
     cases hk
-    show N.val.presheaf.map (g ≫ c).op x = N.val.presheaf.map (g ≫ c).op y
+    change N.val.presheaf.map (g ≫ c).op x = N.val.presheaf.map (g ≫ c).op y
     rw [op_comp, Functor.map_comp, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, hxy]
   exact @small_of_injective _ _ h₁ _ hinj
 
@@ -142,12 +143,12 @@ theorem exists_toSpacesEtaleDerivedModules_obj_iso_of_derivedPullback_iso
       (SheafOfModules.isQuasicoherentOnSite.{u + 1, u + 1, u + 1, u + 1}
         (Stacks.SheafOfModules.Tensor.ringSheaf
           (Space.spacesEtaleRingedSite T.fppfSite S T.fppf_mem X).O)) K)
-    (L₀ : DerivedCategory (Space.Modules.{u, u} T.fppfSite S T.fppf_mem U.1 U.2))
+    (L₀ : DerivedCategory (Space.Modules.{u, u} T.fppfSite S T.fppf_mem U.obj U.property))
     (e : (derivedPullback (X := Space.spacesEtaleRingedTopos T.fppfSite S T.fppf_mem U)
         (Y := Space.spacesEtaleRingedTopos T.fppfSite S T.fppf_mem X)
         (spacesEtaleRingedToposHom a)).obj K ≅
       (Space.toSpacesEtaleDerivedModules T.fppfSite S T.fppf_mem U).obj L₀) :
-    ∃ L : DerivedCategory (Space.Modules.{u, u} T.fppfSite S T.fppf_mem X.1 X.2),
+    ∃ L : DerivedCategory (Space.Modules.{u, u} T.fppfSite S T.fppf_mem X.obj X.property),
       Space.QcohDerived T.fppfSite S T.fppf_mem X L ∧
         Nonempty ((Space.toSpacesEtaleDerivedModules T.fppfSite S T.fppf_mem X).obj L ≅ K) := by
   let := Space.spacesEtaleHasDerivedCategory T.fppfSite S T.fppf_mem X
@@ -155,8 +156,10 @@ theorem exists_toSpacesEtaleDerivedModules_obj_iso_of_derivedPullback_iso
   have : (spacesEtaleRingedToposHom a).toModulesHom.pullbackModules.Additive :=
     Stacks.Sheaves.DerivedPullback.pullbackModules_additive
       (spacesEtaleRingedToposHom a).toModulesHom
-  have := Space.preservesFiniteLimits_spacesEtaleRingedToposHom_pullbackModules_spacesEtaleModulePullbackFlatExact a
-    (Space.isFlat_of_isEtale T.fppfSite S T.fppf_mem ha)
+  open Space in
+  have := (
+  preservesFiniteLimits_spacesEtaleRingedToposHom_pullbackModules_spacesEtaleModulePullbackFlatExact
+    a (Space.isFlat_of_isEtale T.fppfSite S T.fppf_mem ha))
   have : PreservesFiniteColimits (spacesEtaleRingedToposHom a).toModulesHom.pullbackModules :=
     Stacks.Sheaves.DerivedPullback.pullbackModules_preservesFiniteColimits
       (spacesEtaleRingedToposHom a).toModulesHom

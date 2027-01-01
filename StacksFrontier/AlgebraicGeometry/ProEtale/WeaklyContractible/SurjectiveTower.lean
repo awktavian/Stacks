@@ -60,7 +60,7 @@ namespace Stacks.WeaklyContractible
 above any prescribed element of its bottom term. -/
 private theorem surjective_sections_eval_zero_of_surjective_succ {F : ℕᵒᵖ ⥤ Type w}
     (hF : ∀ n : ℕ, Function.Surjective (F.map (homOfLE (Nat.le_succ n)).op)) :
-    Function.Surjective fun s : F.sections ↦ s.1 ⟨0⟩ := by
+    Function.Surjective fun s : F.sections ↦ s.val ⟨0⟩ := by
   intro y
   let g : ∀ n : ℕ, F.obj ⟨n⟩ := Nat.rec y fun n a ↦ Classical.choose (hF n a)
   have hg : ∀ n : ℕ, F.map (homOfLE (Nat.le_succ n)).op (g (n + 1)) = g n :=

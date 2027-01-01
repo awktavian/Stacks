@@ -163,7 +163,7 @@ theorem isQuasicoherent_homology_derivedPushforward_qcqs {X Y : Scheme.{u}} (f :
         ((derivedPushforward f).obj K.obj)).IsQuasicoherent :=
   fun K i =>
     AlgebraicGeometry.AnyModel.isQuasicoherent_homologyFunctor_derivedPushforward_of_qcqs
-      f K.obj K.2 i
+      f K.obj K.property i
 
 end Stacks.Duality
 

@@ -119,7 +119,7 @@ section Reading
 
 variable {I : Type v} {X R : AlgebraicSpaces B S hS} (W : I → AlgebraicSpaces B S hS)
   (w : ∀ i, W i ⟶ R) (ρ : R ⟶ X) (D : DescentDatum B S hS W (fun t => w t ≫ ρ))
-  (N : Modules.{u, u} B S hS R.1 R.2)
+  (N : Modules.{u, u} B S hS R.obj R.property)
   (ε : ∀ i, D.F i ≅ (modulePullback B S hS (w i)).obj N)
 
 /-- **The pairwise isomorphism of `D` at `i`, `j`, read on a test space carrying `α : T ⟶ W i`

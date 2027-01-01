@@ -66,14 +66,15 @@ public theorem small_fiber_twoFibreProduct
   have := h₂
   refine small_of_injective
     (β := Σ ab : 𝒯₁.val.p.Fiber V × 𝒯₂.val.p.Fiber V,
-      (x.toFunctor.obj ab.1.1 ⟶ y.toFunctor.obj ab.2.1))
-    (f := fun P => ⟨(⟨P.1.x, P.1.hx.trans P.2⟩, ⟨P.1.y, P.1.hy.trans P.2⟩), P.1.iso.hom⟩) ?_
+      (x.toFunctor.obj ab.1.val ⟶ y.toFunctor.obj ab.2.val))
+    (f := fun P => ⟨(⟨P.val.x, P.val.hx.trans P.property⟩, ⟨P.val.y, P.val.hy.trans P.property⟩),
+      P.val.iso.hom⟩) ?_
   rintro ⟨⟨bP, xP, yP, hxP, hyP, isoP, vP⟩, hP⟩ ⟨⟨bQ, xQ, yQ, hxQ, hyQ, isoQ, vQ⟩, hQ⟩ h
   obtain ⟨hab, hiso⟩ := Sigma.mk.inj_iff.1 h
   have hbP : bP = V := hP
   have hbQ : bQ = V := hQ
-  have hx : xP = xQ := congrArg (fun t => t.1.1) hab
-  have hy : yP = yQ := congrArg (fun t => t.2.1) hab
+  have hx : xP = xQ := congrArg (fun t => t.1.val) hab
+  have hy : yP = yQ := congrArg (fun t => t.2.val) hab
   subst hbP hbQ hx hy
   obtain rfl : isoP = isoQ := Iso.ext (eq_of_heq hiso)
   rfl

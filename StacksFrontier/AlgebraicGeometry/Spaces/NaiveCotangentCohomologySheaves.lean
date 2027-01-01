@@ -94,8 +94,13 @@ objects of the small étale site, which is one above the universe of its structu
 site's own sheafification instances are stated at the universe of the structure rings, so they do
 not cover this case; it is the companion of
 `AlgebraicGeometry.Space.objUniverseWEqualsLocallyBijective`, and like it the content is only a
-universe specialization — the site is essentially small at the universe of its schemes. -/
-instance objUniverseHasSheafify (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :
+universe specialization — the site is essentially small at the universe of its schemes.
+
+Not an instance: instance search finds this through Mathlib's plus construction
+(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover` and
+the generic `WEqualsLocallyBijective` instance), so that the abelian structures built on it have one
+elaborated form; use it by name only where a term is wanted. -/
+theorem objUniverseHasSheafify (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :
     HasSheafify (SmallEtale.topology B S hS F) AddCommGrpCat.{u + 1} :=
   GrothendieckTopology.hasSheafify_addCommGrpCat.{u + 1, u, u + 1} _
 

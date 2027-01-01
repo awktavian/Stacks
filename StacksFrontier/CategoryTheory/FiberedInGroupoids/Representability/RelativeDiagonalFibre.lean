@@ -135,23 +135,23 @@ private lemma map_eq_eqToHom_of_isHomLift_id {E : Type*} [Category E] {R : 𝒞}
 /-- A vertical morphism between the values at `a` of two functors over `𝒞` has, as its image
 under `p`, the canonical identification of the two images of `a`. -/
 lemma map_eq (h₁ : Y₁ ⋙ p = p𝒯) (h₂ : Y₂ ⋙ p = p𝒯) {a : 𝒯} (m : VertHom p p𝒯 Y₁ Y₂ a) :
-    p.map m.1 = eqToHom (Functor.congr_obj h₁ a) ≫ eqToHom (Functor.congr_obj h₂ a).symm := by
-  have := m.2
-  exact map_eq_eqToHom_of_isHomLift_id p m.1 (Functor.congr_obj h₁ a) (Functor.congr_obj h₂ a)
+    p.map m.val = eqToHom (Functor.congr_obj h₁ a) ≫ eqToHom (Functor.congr_obj h₂ a).symm := by
+  have := m.property
+  exact map_eq_eqToHom_of_isHomLift_id p m.val (Functor.congr_obj h₁ a) (Functor.congr_obj h₂ a)
 
 /-- A vertical morphism is invertible when `p` is fibred in groupoids: it lies over an
 identity, hence over an isomorphism, and a strongly cartesian morphism over an isomorphism is
 an isomorphism. -/
-lemma isIso (hp : p.IsFiberedInGroupoids) {a : 𝒯} (m : VertHom p p𝒯 Y₁ Y₂ a) : IsIso m.1 := by
-  have hm := m.2
-  have := hp.isStronglyCartesian_homLift (𝟙 (p𝒯.obj a)) m.1
-  exact Functor.IsStronglyCartesian.isIso_of_base_isIso p (𝟙 (p𝒯.obj a)) m.1
+lemma isIso (hp : p.IsFiberedInGroupoids) {a : 𝒯} (m : VertHom p p𝒯 Y₁ Y₂ a) : IsIso m.val := by
+  have hm := m.property
+  have := hp.isStronglyCartesian_homLift (𝟙 (p𝒯.obj a)) m.val
+  exact Functor.IsStronglyCartesian.isIso_of_base_isIso p (𝟙 (p𝒯.obj a)) m.val
 
 /-- The image under `p` of the inverse of a vertical morphism. -/
 lemma map_inv_eq (hp : p.IsFiberedInGroupoids) (h₁ : Y₁ ⋙ p = p𝒯) (h₂ : Y₂ ⋙ p = p𝒯)
     {a : 𝒯} (m : VertHom p p𝒯 Y₁ Y₂ a) :
     letI := isIso hp m
-    p.map (CategoryTheory.inv m.1) = eqToHom (Functor.congr_obj h₂ a) ≫
+    p.map (CategoryTheory.inv m.val) = eqToHom (Functor.congr_obj h₂ a) ≫
       eqToHom (Functor.congr_obj h₁ a).symm := by
   have := isIso hp m
   simp [p.map_inv, map_eq h₁ h₂ m]
@@ -163,13 +163,13 @@ lemma comp_comp_eq (hF : F ⋙ q = p) (h₁ : Y₁ ⋙ p = p𝒯) : (Y₁ ⋙ F)
 /-- The image under `F` of a vertical morphism `Y₁ a ⟶ Y₂ a`. -/
 def pushforward (hF : F ⋙ q = p) {a : 𝒯} (m : VertHom p p𝒯 Y₁ Y₂ a) :
     VertHom q p𝒯 (Y₁ ⋙ F) (Y₂ ⋙ F) a :=
-  ⟨F.map m.1, by
-    have := m.2
-    exact Functor.isHomLift_map_of_comp_eq hF (𝟙 (p𝒯.obj a)) m.1⟩
+  ⟨F.map m.val, by
+    have := m.property
+    exact Functor.isHomLift_map_of_comp_eq hF (𝟙 (p𝒯.obj a)) m.val⟩
 
 /-- The underlying morphism of `pushforward`. -/
 @[simp] lemma pushforward_coe (hF : F ⋙ q = p) {a : 𝒯} (m : VertHom p p𝒯 Y₁ Y₂ a) :
-    (pushforward hF m).1 = F.map m.1 := rfl
+    (pushforward hF m).val = F.map m.val := rfl
 
 /-- **Pushing forward along `F` commutes with restriction.** Both sides are vertical fill-ins of
 `F (Y₁ h) ≫ F m` against `F (Y₂ h)`, which is strongly cartesian in `𝒴` because `q` is fibred
@@ -323,55 +323,55 @@ lemma isHomLift_comp_q (hY : Y ⋙ RelProdP p q F = p𝒯) (hF : F ⋙ q = p)
 lemma map_restrict (hq : q.IsFiberedInGroupoids) (hp : p.IsFiberedInGroupoids)
     (hY : Y ⋙ RelProdP p q F = p𝒯) (hF : F ⋙ q = p)
     {a' a : 𝒯} (h : a' ⟶ a) (m : VertHom p p𝒯 (Y₁' Y) (Y₂' Y) a)
-    (hm : F.map m.1 = (Y.obj a).iso.hom) :
-    F.map (VertHom.restrict hp (h1' hY) (h2' hY) h m).1 = (Y.obj a').iso.hom := by
+    (hm : F.map m.val = (Y.obj a).iso.hom) :
+    F.map (VertHom.restrict hp (h1' hY) (h2' hY) h m).val = (Y.obj a').iso.hom := by
   set r := VertHom.restrict hp (h1' hY) (h2' hY) h m
   have hlift := isHomLift_map_q hY hF h
   have _hsc : q.IsStronglyCartesian (p𝒯.map h) (F.map ((Y₂' Y).map h)) :=
     hq.isStronglyCartesian_homLift _ _
   have hφ' := isHomLift_comp_q hY hF h
-  have hr1 : q.IsHomLift (𝟙 (p𝒯.obj a')) (F.map r.1) := (VertHom.pushforward hF r).2
+  have hr1 : q.IsHomLift (𝟙 (p𝒯.obj a')) (F.map r.val) := (VertHom.pushforward hF r).property
   have hr2 := isHomLift_vertical_iso hY a'
-  have keyr : F.map r.1 ≫ F.map ((Y₂' Y).map h)
+  have keyr : F.map r.val ≫ F.map ((Y₂' Y).map h)
       = F.map ((Y₁' Y).map h) ≫ (Y.obj a).iso.hom := by
     rw [← F.map_comp, VertHom.restrict_fac hp (h1' hY) (h2' hY) h m, F.map_comp, hm]
   have key := Functor.IsStronglyCartesian.map_uniq q (p𝒯.map h) (F.map ((Y₂' Y).map h))
     (Category.id_comp _).symm (F.map ((Y₁' Y).map h) ≫ (Y.obj a).iso.hom)
-  exact (key (F.map r.1) keyr).trans (key _ (iso_naturality h).symm).symm
+  exact (key (F.map r.val) keyr).trans (key _ (iso_naturality h).symm).symm
 
 end Rel
 
 /-- The type of vertical morphisms `Y₁ a ⟶ Y₂ a` of `X` whose image under `F` is the comparison
 isomorphism of `Y` at `a`. -/
 def RelVertHom (p𝒯 : 𝒯 ⥤ 𝒞) (Y : 𝒯 ⥤ RelProd p q F) (a : 𝒯) : Type v₃ :=
-  {m : VertHom p p𝒯 (Y₁' Y) (Y₂' Y) a // F.map m.1 = (Y.obj a).iso.hom}
+  {m : VertHom p p𝒯 (Y₁' Y) (Y₂' Y) a // F.map m.val = (Y.obj a).iso.hom}
 
 namespace RelVertHom
 
 /-- An element of `RelVertHom` is determined by the underlying morphism of `X`. -/
-@[ext] lemma ext {a : 𝒯} {m n : RelVertHom p𝒯 Y a} (h : m.1.1 = n.1.1) : m = n :=
+@[ext] lemma ext {a : 𝒯} {m n : RelVertHom p𝒯 Y a} (h : m.val.val = n.val.val) : m = n :=
   Subtype.ext (Subtype.ext h)
 
 /-- Restriction of an element of `RelVertHom` along `h : a' ⟶ a`. -/
 noncomputable def restrict (hq : q.IsFiberedInGroupoids) (hp : p.IsFiberedInGroupoids)
     (hY : Y ⋙ RelProdP p q F = p𝒯) (hF : F ⋙ q = p) {a' a : 𝒯} (h : a' ⟶ a)
     (m : RelVertHom p𝒯 Y a) : RelVertHom p𝒯 Y a' :=
-  ⟨VertHom.restrict hp (h1' hY) (h2' hY) h m.1, map_restrict hq hp hY hF h m.1 m.2⟩
+  ⟨VertHom.restrict hp (h1' hY) (h2' hY) h m.val, map_restrict hq hp hY hF h m.val m.property⟩
 
 /-- Restriction is the unique vertical fill-in: an element of `RelVertHom` over `a'` whose
 composite with `Y₂ h` is `Y₁ h` followed by a given element over `a` is its restriction. -/
 lemma restrict_uniq (hq : q.IsFiberedInGroupoids) (hp : p.IsFiberedInGroupoids)
     (hY : Y ⋙ RelProdP p q F = p𝒯) (hF : F ⋙ q = p) {a' a : 𝒯} (h : a' ⟶ a)
     (m : RelVertHom p𝒯 Y a) (n : RelVertHom p𝒯 Y a')
-    (hn : n.1.1 ≫ (Y₂' Y).map h = (Y₁' Y).map h ≫ m.1.1) :
+    (hn : n.val.val ≫ (Y₂' Y).map h = (Y₁' Y).map h ≫ m.val.val) :
     n = restrict hq hp hY hF h m :=
-  Subtype.ext (VertHom.restrict_uniq hp (h1' hY) (h2' hY) h m.1 n.1 hn)
+  Subtype.ext (VertHom.restrict_uniq hp (h1' hY) (h2' hY) h m.val n.val hn)
 
 /-- Restriction along an identity is the identity. -/
 lemma restrict_id (hq : q.IsFiberedInGroupoids) (hp : p.IsFiberedInGroupoids)
     (hY : Y ⋙ RelProdP p q F = p𝒯) (hF : F ⋙ q = p) {a : 𝒯} (m : RelVertHom p𝒯 Y a) :
     restrict hq hp hY hF (𝟙 a) m = m :=
-  Subtype.ext (VertHom.restrict_id hp (h1' hY) (h2' hY) m.1)
+  Subtype.ext (VertHom.restrict_id hp (h1' hY) (h2' hY) m.val)
 
 /-- Restriction along a composite is the composite of restrictions. -/
 lemma restrict_comp (hq : q.IsFiberedInGroupoids) (hp : p.IsFiberedInGroupoids)
@@ -379,7 +379,7 @@ lemma restrict_comp (hq : q.IsFiberedInGroupoids) (hp : p.IsFiberedInGroupoids)
     (m : RelVertHom p𝒯 Y a) :
     restrict hq hp hY hF (g ≫ f) m
       = restrict hq hp hY hF g (restrict hq hp hY hF f m) :=
-  Subtype.ext (VertHom.restrict_comp hp (h1' hY) (h2' hY) g f m.1)
+  Subtype.ext (VertHom.restrict_comp hp (h1' hY) (h2' hY) g f m.val)
 
 /-- The presheaf on `𝒯` whose sections over `a` are the vertical morphisms `Y₁ a ⟶ Y₂ a` whose
 image under `F` is the comparison isomorphism of `Y` at `a`. -/
@@ -421,37 +421,37 @@ noncomputable def objOf (hp : p.IsFiberedInGroupoids) (hY : Y ⋙ RelProdP p q F
   hx := rfl
   hy := Functor.congr_obj (h2' hY) a
   iso :=
-    have := VertHom.isIso hp m.1
+    have := VertHom.isIso hp m.val
     { hom :=
         { hbase := eqToHom ((base_eq_of_obj hY a).trans
             (Functor.congr_obj (h2' hY) a).symm)
-          a := m.1.1
+          a := m.val.val
           b := 𝟙 _
           ha := by
             refine IsHomLift.of_fac' p _ _ (Y.obj a).hx rfl ?_
-            rw [VertHom.map_eq (h1' hY) (h2' hY) m.1]
+            rw [VertHom.map_eq (h1' hY) (h2' hY) m.val]
             simp
           hb := by
             refine IsHomLift.of_fac' p _ _ (Y.obj a).hy rfl ?_
             simp
           w := by
-            rw [show ((RelDiag hF).obj ((Y₂' Y).obj a)).iso.hom = 𝟙 _ from rfl, m.2]
+            rw [show ((RelDiag hF).obj ((Y₂' Y).obj a)).iso.hom = 𝟙 _ from rfl, m.property]
             simp }
       inv :=
         { hbase := eqToHom (((base_eq_of_obj hY a).trans
             (Functor.congr_obj (h2' hY) a).symm).symm)
-          a := CategoryTheory.inv m.1.1
+          a := CategoryTheory.inv m.val.val
           b := 𝟙 _
           ha := by
             refine IsHomLift.of_fac' p _ _ rfl (Y.obj a).hx ?_
-            rw [VertHom.map_inv_eq hp (h1' hY) (h2' hY) m.1]
+            rw [VertHom.map_inv_eq hp (h1' hY) (h2' hY) m.val]
             simp
           hb := by
             refine IsHomLift.of_fac' p _ _ rfl (Y.obj a).hy ?_
             simp
           w := by
-            have hmm : F.map m.1.1 = (Y.obj a).iso.hom := m.2
-            have hinv : F.map (CategoryTheory.inv m.1.1) ≫ F.map m.1.1
+            have hmm : F.map m.val.val = (Y.obj a).iso.hom := m.property
+            have hinv : F.map (CategoryTheory.inv m.val.val) ≫ F.map m.val.val
                 = 𝟙 (F.obj ((Y₂' Y).obj a)) := by
               rw [← F.map_comp, IsIso.inv_hom_id]
               exact F.map_id _
@@ -483,7 +483,7 @@ noncomputable def objOf (hp : p.IsFiberedInGroupoids) (hY : Y ⋙ RelProdP p q F
 /-- The first component of the comparison isomorphism of `objOf`. -/
 @[simp] lemma objOf_iso_hom_a (hp : p.IsFiberedInGroupoids) (hY : Y ⋙ RelProdP p q F = p𝒯)
     (hF : F ⋙ q = p) (a : 𝒯) (m : RelVertHom p𝒯 Y a) :
-    (objOf hp hY hF a m).iso.hom.a = m.1.1 := rfl
+    (objOf hp hY hF a m).iso.hom.a = m.val.val := rfl
 
 /-- The second component of the comparison isomorphism of `objOf`. -/
 @[simp] lemma objOf_iso_hom_b (hp : p.IsFiberedInGroupoids) (hY : Y ⋙ RelProdP p q F = p𝒯)
@@ -498,7 +498,7 @@ noncomputable def objOf (hp : p.IsFiberedInGroupoids) (hY : Y ⋙ RelProdP p q F
 /-- The section of the object attached to a vertical morphism is that morphism. -/
 @[simp] lemma sectOf_objOf (hp : p.IsFiberedInGroupoids) (hY : Y ⋙ RelProdP p q F = p𝒯)
     (hF : F ⋙ q = p) (a : 𝒯) (m : RelVertHom p𝒯 Y a) :
-    sectOf (objOf hp hY hF a m) = m.1.1 := by
+    sectOf (objOf hp hY hF a m) = m.val.val := by
   rw [sectOf_def]
   exact Category.comp_id _
 
@@ -595,7 +595,7 @@ noncomputable def ofElements (hq : q.IsFiberedInGroupoids) (hp : p.IsFiberedInGr
         · have hfib : P.fiber.as
               = RelVertHom.restrict hq hp hY hF u.base Q.fiber.as :=
             Discrete.eq_of_hom u.fiber
-          have hfac := VertHom.restrict_fac hp (h1' hY) (h2' hY) u.base Q.fiber.as.1
+          have hfac := VertHom.restrict_fac hp (h1' hY) (h2' hY) u.base Q.fiber.as.val
           simp only [comp_a]
           rw [hfib]
           exact hfac.symm
@@ -755,7 +755,7 @@ def alphaSection (hY : Y ⋙ RelProdP p q F = p𝒯) (a : 𝒯) :
 
 /-- The underlying morphism of `alphaSection`. -/
 @[simp] lemma alphaSection_coe (hY : Y ⋙ RelProdP p q F = p𝒯) (a : 𝒯) :
-    (alphaSection hY a).1 = (Y.obj a).iso.hom := rfl
+    (alphaSection hY a).val = (Y.obj a).iso.hom := rfl
 
 /-- **The fibre condition, intrinsically.** A vertical morphism `m : Y₁ a ⟶ Y₂ a` defines an
 element of `RelVertHom` exactly when its image under `F` is the `α`-section at `a`, so
@@ -763,7 +763,7 @@ element of `RelVertHom` exactly when its image under `F` is the `α`-section at 
 `CategoryTheory.TwoFibreProductOver.DiagonalFibre.VertHom.presheafMap` over `alphaSection`. -/
 lemma pushforward_eq_alphaSection_iff (hY : Y ⋙ RelProdP p q F = p𝒯) (hF : F ⋙ q = p)
     (a : 𝒯) (m : VertHom p p𝒯 (Y₁' Y) (Y₂' Y) a) :
-    VertHom.pushforward hF m = alphaSection hY a ↔ F.map m.1 = (Y.obj a).iso.hom :=
+    VertHom.pushforward hF m = alphaSection hY a ↔ F.map m.val = (Y.obj a).iso.hom :=
   ⟨fun h => congrArg Subtype.val h, fun h => Subtype.ext h⟩
 
 /-- **The `α`-section is a section of the presheaf**, i.e. it is compatible with restriction.

@@ -29,6 +29,13 @@ is affine or an open immersion, and are stable under composition.
 * [Stacks Project, Tag 0E4R](https://stacks.math.columbia.edu/tag/0E4R)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.commShift_quasicoherentDerivedPushforward
+attribute [local instance] AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory
+attribute [local instance] AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedPushforward
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -38,14 +45,13 @@ universe u
 namespace AlgebraicGeometry.Space
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {X Y Z : AlgebraicSpaces B S hS}
 
 /-- An object of `D_QCoh(𝒪_X)` is zero if and only if its underlying object of `D(𝒪_X)` is. -/
 theorem isZero_quasicoherentDerivedCategory_iff
-    (K : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) :
+    (K : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property) :
     IsZero K ↔ IsZero K.obj :=
   ⟨fun h => (ObjectProperty.ι _).map_isZero h,
     fun h => IsZero.of_full_of_faithful_of_isZero (ObjectProperty.ι _) K h⟩
@@ -58,13 +64,13 @@ spaces and `E` a generator of `D_QCoh(𝒪_Y)`. The following are equivalent:
 @[stacks 0E4R "the equivalence of (1), (2) and (3)"]
 theorem tfae_reflectsIsomorphisms_quasicoherentDerivedPushforward (f : X ⟶ Y)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
-    (E : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2)
-    (hE : ∀ K : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2,
+    (E : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property)
+    (hE : ∀ K : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property,
       IsZero K ↔ ∀ n : ℤ, Subsingleton (E⟦n⟧ ⟶ K)) :
-    List.TFAE [∀ K : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2,
+    List.TFAE [∀ K : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property,
         IsZero ((quasicoherentDerivedPushforward B S hS f hfqc hfqs).obj K) ↔ IsZero K,
       (quasicoherentDerivedPushforward B S hS f hfqc hfqs).ReflectsIsomorphisms,
-      ∀ K : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2,
+      ∀ K : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property,
         IsZero K ↔ ∀ n : ℤ, Subsingleton (((quasicoherentDerivedModulePullback f).obj E)⟦n⟧ ⟶ K)] :=
   Pretriangulated.tfae_reflectsIsomorphisms_of_adjunction
     (quasicoherentDerivedModuleAdjunction B S hS f hfqc hfqs) E hE
@@ -74,7 +80,8 @@ theorem tfae_reflectsIsomorphisms_quasicoherentDerivedPushforward (f : X ⟶ Y)
 @[stacks 0E4R "the conditions hold if f is affine"]
 theorem isZero_quasicoherentDerivedPushforward_obj_iff_of_isAffineHom (f : X ⟶ Y)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
-    (hf : IsAffineHom B S hS f.hom) (K : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) :
+    (hf : IsAffineHom B S hS f.hom) (K : QuasicoherentDerivedCategory.{u, u} B S hS X.obj
+        X.property) :
     IsZero ((quasicoherentDerivedPushforward B S hS f hfqc hfqs).obj K) ↔ IsZero K := by
   refine ⟨fun h => ?_, Functor.map_isZero _⟩
   rw [isZero_quasicoherentDerivedCategory_iff] at h ⊢
@@ -86,7 +93,7 @@ only if `K = 0`: the restriction of `Rj_*K` to the open is `K`. -/
 theorem isZero_quasicoherentDerivedPushforward_obj_iff_of_isOpenImmersion (f : X ⟶ Y)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
     (hf : IsOpenImmersion B S hS f.hom)
-    (K : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) :
+    (K : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property) :
     IsZero ((quasicoherentDerivedPushforward B S hS f hfqc hfqs).obj K) ↔ IsZero K := by
   have het : IsEtale B S hS f.hom := isEtale_of_isOpenImmersion B S hS hf
   have : Mono f.hom := mono_of_isOpenImmersion B S hS f.hom hf
@@ -104,11 +111,11 @@ theorem isZero_quasicoherentDerivedPushforward_obj_iff_comp (f : X ⟶ Y) (g : Y
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
     (hgqc : IsQuasiCompact B S hS g.hom) (hgqs : IsQuasiSeparated B S hS g.hom)
     (hfgqc : IsQuasiCompact B S hS (f ≫ g).hom) (hfgqs : IsQuasiSeparated B S hS (f ≫ g).hom)
-    (hf : ∀ K : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2,
+    (hf : ∀ K : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property,
       IsZero ((quasicoherentDerivedPushforward B S hS f hfqc hfqs).obj K) ↔ IsZero K)
-    (hg : ∀ K : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2,
+    (hg : ∀ K : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property,
       IsZero ((quasicoherentDerivedPushforward B S hS g hgqc hgqs).obj K) ↔ IsZero K)
-    (K : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) :
+    (K : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property) :
     IsZero ((quasicoherentDerivedPushforward B S hS (f ≫ g) hfgqc hfgqs).obj K) ↔ IsZero K := by
   have e := (quasicoherentDerivedPushforwardCompIso f g hfqc hfqs hgqc hgqs hfgqc hfgqs).app K
   exact ⟨fun h => (hf K).1 ((hg _).1 (h.of_iso e)), fun h => ((hg _).2 ((hf K).2 h)).of_iso e.symm⟩

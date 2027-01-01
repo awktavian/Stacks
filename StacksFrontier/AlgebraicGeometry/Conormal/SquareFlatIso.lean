@@ -150,9 +150,9 @@ private theorem isInducedConormalSheafMap_squareMapOfConormalAlgebra (i : Z ⟶ 
   have hclU := isClosedImmersion_resLE_of_affineModel i U hU I eZ heZ
   have hclV := isClosedImmersion_resLE_of_affineModel i' V hV J eW heW
   have ha1 : (a : Γ(X', V)) ∈ chartIdeal i' ⟨V, hV⟩ ^ 1 := by
-    rw [pow_one, chartIdeal_eq_of_affineModel i' V hV J eW heW]; exact a.2
+    rw [pow_one, chartIdeal_eq_of_affineModel i' V hV J eW heW]; exact a.property
   have hb1 : (b : Γ(X, U)) ∈ chartIdeal i ⟨U, hU⟩ ^ 1 := by
-    rw [pow_one, chartIdeal_eq_of_affineModel i U hU I eZ heZ]; exact b.2
+    rw [pow_one, chartIdeal_eq_of_affineModel i U hU I eZ heZ]; exact b.property
   have hST : i ⁻¹ᵁ U ≤ f ⁻¹ᵁ (i' ⁻¹ᵁ V) :=
     Stacks.Immersion.preimage_le_preimage_of_square comm U V hUV
   have hΦ : ((modulePullbackPushforwardAdjunction f.toLRSHom.toShHom).homEquiv _ _
@@ -237,9 +237,9 @@ private theorem isInducedConormalSheafMap_squareMapOfConormalAlgebra (i : Z ⟶ 
 /-- The affine formula for the degree-one comparison, in the vocabulary of
 `Stacks.Conormal.affineConormalIsoCotangent`, over one affine open. -/
 private theorem isDegreeOneAffineFormulaAt (i : Z ⟶ X) [IsImmersion i] (Ua : X.affineOpens) :
-    IsDegreeOneAffineFormulaAt i Ua.1 Ua.2 := by
+    IsDegreeOneAffineFormulaAt i Ua.val Ua.property := by
   intro hcl I e he c hc
-  have hI := chartIdeal_eq_of_affineModel i Ua.1 Ua.2 I e he
+  have hI := chartIdeal_eq_of_affineModel i Ua.val Ua.property I e he
   subst hI
   exact Stacks.Conormal.conormalDegreeOneHom_localMap i Ua hcl e he c
 

@@ -61,12 +61,12 @@ theorem exists_mem_univ_subset_of_isIrreducible_step (G : Set (Set X)) (hne : G.
       intro C₁ C₂
       rcases eq_or_ne (C₁ : Set X) C₂ with h | h
       · exact ⟨C₁, le_rfl, by simp only [h, le_refl]⟩
-      · rcases hch C₁.2 C₂.2 h with h₁ | h₁
+      · rcases hch C₁.property C₂.property h with h₁ | h₁
         · exact ⟨C₁, le_rfl, compl_subset_compl.2 h₁⟩
         · exact ⟨C₂, compl_subset_compl.2 h₁, le_rfl⟩
     obtain ⟨C, hC⟩ := (hcpt s hs).elim_directed_cover _
-      (fun C => (hc C.2).1.isOpen_compl) hcover hdir
-    exact (hc C.2).2 s hs (compl_subset_compl.1 hC)
+      (fun C => (hc C.property).1.isOpen_compl) hcover hdir
+    exact (hc C.property).2 s hs (compl_subset_compl.1 hC)
   obtain ⟨m, -, hm⟩ := zorn_superset_nonempty Bad hchain univ huniv
   -- A closed set properly contained in `m` lies in a member of `G`.
   have hsmall : ∀ C' : Set X, IsClosed C' → C' ⊂ m → ∃ s ∈ G, C' ⊆ s := by
@@ -75,7 +75,7 @@ theorem exists_mem_univ_subset_of_isIrreducible_step (G : Set (Set X)) (hne : G.
     push Not at h
     exact hlt.2 (hm.2 ⟨hC', h⟩ hlt.1)
   have hnonempty : m.Nonempty := by
-    rw [nonempty_iff_ne_empty]
+    rw [← ne_empty_iff_nonempty]
     rintro rfl
     obtain ⟨s, hs⟩ := hne
     exact hm.1.2 s hs (empty_subset s)

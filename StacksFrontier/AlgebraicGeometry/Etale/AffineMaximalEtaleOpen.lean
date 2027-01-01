@@ -101,8 +101,8 @@ private theorem exists_nhd_isAffineOpen_preimage_of_affine_stalk_preimage
   let cR : Cocone G := {
     pt := X.presheaf.stalk x
     ι := {
-      app := fun i => X.presheaf.germ i.unop.1 x i.unop.2
-      naturality := fun i j f => X.presheaf.germ_res' f x j.unop.2 } }
+      app := fun i => X.presheaf.germ i.unop.val x i.unop.property
+      naturality := fun i j f => X.presheaf.germ_res' f x j.unop.property } }
   have hcR : IsColimit cR :=
     IsColimit.ofIsoColimit (colimit.isColimit G) (Cocone.ext (Iso.refl _) fun _ => rfl)
   let D := G.op ⋙ Scheme.Spec
@@ -119,7 +119,7 @@ private theorem exists_nhd_isAffineOpen_preimage_of_affine_stalk_preimage
   have hpre : c.π.app i₀ ⁻¹ᵁ U = X.fromSpecStalk x ⁻¹ᵁ V := by
     rw [← Scheme.Hom.comp_preimage, hcomp]
   have : IsAffine (opensCone D c i₀ U).pt := by
-    show IsAffineOpen (c.π.app i₀ ⁻¹ᵁ U)
+    change IsAffineOpen (c.π.app i₀ ⁻¹ᵁ U)
     rwa [hpre]
   have : ∀ {i j} (f : i ⟶ j), IsAffineHom (D.map f) := by
     intro i j f
@@ -139,7 +139,7 @@ private theorem exists_nhd_isAffineOpen_preimage_of_affine_stalk_preimage
       (D.map j.hom ⁻¹ᵁ U).isOpen).mp (.of_quasiSeparatedSpace _)
   obtain ⟨j, hj⟩ := Scheme.exists_isAffine_of_isLimit _ _
     (isLimitOpensCone D c hc i₀ U)
-  exact ⟨_, j.left.unop.unop.2, (hj : IsAffineOpen (D.map j.hom ⁻¹ᵁ U))⟩
+  exact ⟨_, j.left.unop.unop.property, (hj : IsAffineOpen (D.map j.hom ⁻¹ᵁ U))⟩
 
 private theorem isAffineOpen_ι_preimage_of_fromSpec_preimage {X : Scheme.{u}}
     (V : X.Opens) {W : X.Opens} (hW : IsAffineOpen W)
@@ -261,7 +261,7 @@ private theorem normal_stalk_isNormalRingPropForm
   exact IsNormalRing.of_isIntegrallyClosed _
 
 private theorem isExcellent_stalk_of_exists_affineOpen
-    (X : Scheme.{u}) (hX : ∀ x : X, ∃ U : X.affineOpens, x ∈ U.1 ∧ IsExcellent Γ(X, U))
+    (X : Scheme.{u}) (hX : ∀ x : X, ∃ U : X.affineOpens, x ∈ U.val ∧ IsExcellent Γ(X, U))
     (x : X) : IsExcellent (X.presheaf.stalk x) := by
   obtain ⟨⟨U, hU⟩, hxU, hUex⟩ := hX x
   let : Algebra Γ(X, U) (X.presheaf.stalk x) := (X.presheaf.germ U x hxU).hom.toAlgebra
@@ -275,7 +275,7 @@ private theorem isExcellent_stalk_of_exists_affineOpen
 
 private theorem isExcellent_stalk_of_locallyOfFiniteType
     {X Y : Scheme.{u}} (f : X ⟶ Y) [LocallyOfFiniteType f]
-    (hY : ∀ y : Y, ∃ U : Y.affineOpens, y ∈ U.1 ∧ IsExcellent Γ(Y, U)) (x : X) :
+    (hY : ∀ y : Y, ∃ U : Y.affineOpens, y ∈ U.val ∧ IsExcellent Γ(Y, U)) (x : X) :
     IsExcellent (X.presheaf.stalk x) := by
   let := (f.stalkMap x).hom.toAlgebra
   have : Algebra.EssFiniteType (Y.presheaf.stalk (f x)) (X.presheaf.stalk x) := by
@@ -388,7 +388,7 @@ private theorem complementZeroLocus_vanishingIdeal_compl
       (PrimeSpectrum.vanishingIdeal (U : Set (Spec (.of A)))ᶜ : Set A))ᶜ,
       (PrimeSpectrum.isClosed_zeroLocus _).isOpen_compl⟩ : (Spec (.of A)).Opens) = U := by
   apply SetLike.coe_injective
-  show (PrimeSpectrum.zeroLocus
+  change (PrimeSpectrum.zeroLocus
     (PrimeSpectrum.vanishingIdeal (U : Set (Spec (.of A)))ᶜ : Set A))ᶜ =
       (U : Set (Spec (.of A)))
   have h : PrimeSpectrum.zeroLocus
@@ -421,7 +421,7 @@ private theorem isAffineHom_restriction_of_stalk_preimages
     IsAffineHom (((f ⁻¹ᵁ P).ι ⁻¹ᵁ V).ι) := by
   let U := f ⁻¹ᵁ P
   exact isAffineHom_of_affine_stalk_preimages _ fun z =>
-    isAffineOpen_stalk_preimage_of_flat_preimmersion U.ι V z (h (U.ι z) z.2)
+    isAffineOpen_stalk_preimage_of_flat_preimmersion U.ι V z (h (U.ι z) z.property)
 
 private theorem isNormal_pullback_fromSpecStalk
     {X Y : Scheme.{u}} (f : X ⟶ Y) [IsNormal X] (y : Y) :
@@ -476,7 +476,7 @@ private theorem isGreatest_etaleOpen_preimage_of_flat_base
   constructor
   · apply (etale_iff_forall_etaleAt _).mpr
     intro x'
-    obtain ⟨U, hxU, hU⟩ := (etaleAt_iff_exists_open f' x'.1).mp ((hmem x'.1).mpr x'.2)
+    obtain ⟨U, hxU, hU⟩ := (etaleAt_iff_exists_open f' x'.val).mp ((hmem x'.val).mpr x'.property)
     have : Etale (U.ι ≫ f') := hU
     let W := (g' ⁻¹ᵁ V).ι ⁻¹ᵁ U
     refine (etaleAt_iff_exists_open _ x').mpr ⟨W, hxU, ?_⟩
@@ -498,7 +498,7 @@ private theorem formallyUnramified_stalkMap_of_etaleAt
   have hh := FormallyUnramified.stalkMap (U.ι ≫ f) xU
   have heq : (U.ι ≫ f).stalkMap xU ≫ inv (U.ι.stalkMap xU) = f.stalkMap x := by
     rw [Scheme.Hom.stalkMap_comp]
-    show (f.stalkMap x ≫ U.ι.stalkMap xU) ≫ inv (U.ι.stalkMap xU) = f.stalkMap x
+    change (f.stalkMap x ≫ U.ι.stalkMap xU) ≫ inv (U.ι.stalkMap xU) = f.stalkMap x
     exact (Category.assoc _ _ _).trans ((congrArg (fun k => f.stalkMap x ≫ k)
       (IsIso.hom_inv_id (U.ι.stalkMap xU))).trans (Category.comp_id _))
   have hcomp : ((U.ι ≫ f).stalkMap xU ≫ inv (U.ι.stalkMap xU)).hom.FormallyUnramified := by
@@ -509,7 +509,7 @@ private theorem formallyUnramified_stalkMap_of_etaleAt
 
 private theorem isClosed_singleton_in_fiber_of_quasiFiniteAt
     {X Y : Scheme.{u}} (f : X ⟶ Y) [LocallyOfFiniteType f]
-    (y : Y) (z : f ⁻¹' {y}) (hz : f.QuasiFiniteAt z.1) :
+    (y : Y) (z : f ⁻¹' {y}) (hz : f.QuasiFiniteAt z.val) :
     IsClosed ({z} : Set (f ⁻¹' {y})) := by
   obtain ⟨z, hzfy⟩ := z
   change f z = y at hzfy
@@ -531,7 +531,7 @@ private theorem exists_punctured_target_map_of_no_closed_fiber
   have hsubset : Set.range (V.ι ≫ f) ⊆ Set.range P.ι := by
     rintro q ⟨z, rfl⟩
     rw [Scheme.Opens.range_ι]
-    exact (mem_complementZeroLocus_maximalIdeal_iff A _).mpr (h (V.ι z) z.2)
+    exact (mem_complementZeroLocus_maximalIdeal_iff A _).mpr (h (V.ι z) z.property)
   exact ⟨_, IsOpenImmersion.lift_fac P.ι (V.ι ≫ f) hsubset⟩
 
 private theorem isAffineHom_punctured_target_of_affine_open_restriction
@@ -549,9 +549,9 @@ private theorem isAffineHom_punctured_target_of_affine_open_restriction
     intro z hz
     have heq := congrArg (fun k : V.toScheme ⟶ Spec (.of A) => k ⟨z, hz⟩) hg
     change P.ι (g ⟨z, hz⟩) = f z at heq
-    show f z ∈ P
+    change f z ∈ P
     rw [← heq]
-    exact (g ⟨z, hz⟩).2
+    exact (g ⟨z, hz⟩).property
   let e := Scheme.Opens.isoOfLE hVU
   have : IsAffineHom f := inferInstance
   have : IsAffineHom (f ∣_ P) :=
@@ -588,7 +588,7 @@ private theorem finite_etale_points_over
     ext z
     exact ⟨fun _ => trivial, fun _ => Scheme.Hom.mem_quasiFiniteLocus.mpr (hqf z)⟩
   have : NoetherianSpace V.toScheme := by
-    show NoetherianSpace (V : Set X)
+    change NoetherianSpace (V : Set X)
     infer_instance
   have : QuasiCompact fV := inferInstance
   have hfinite := Scheme.Hom.finite_preimage_singleton fV y
@@ -596,7 +596,7 @@ private theorem finite_etale_points_over
     ext x
     constructor
     · rintro ⟨z, hz, rfl⟩
-      exact ⟨z.2, hz⟩
+      exact ⟨z.property, hz⟩
     · rintro ⟨hx, hxy⟩
       exact ⟨⟨x, hx⟩, hxy, rfl⟩
   rw [← hset]
@@ -616,10 +616,10 @@ private theorem exists_affine_open_avoiding_etale_fiber
   have hTclosed : IsClosed T := by
     have hclosed (z : f ⁻¹' {f x}) (hz : z ∈ T) :
         IsClosed ({z} : Set (f ⁻¹' {f x})) := by
-      have hzV : z.1 ∈ V := hz.1
+      have hzV : z.val ∈ V := hz.1
       exact isClosed_singleton_in_fiber_of_quasiFiniteAt f (f x) z
-        (AlgebraicGeometry.quasiFiniteAt_of_etaleAt f z.1
-          ((etaleAt_iff_mem_maximalEtaleOpen f V hV z.1).mpr hzV)).2
+        (AlgebraicGeometry.quasiFiniteAt_of_etaleAt f z.val
+          ((etaleAt_iff_mem_maximalEtaleOpen f V hV z.val).mpr hzV)).2
     have hclosedUnion : IsClosed (⋃ z ∈ T, ({z} : Set (f ⁻¹' {f x}))) :=
       hT.isClosed_biUnion hclosed
     convert hclosedUnion using 1
@@ -723,13 +723,13 @@ private theorem exists_isAffineOpen_isIntegral_mem
   let z : Σ i, Z i := (sigmaMk Z).symm (e.hom x)
   let j : Z z.1 ⟶ X := Sigma.ι Z z.1 ≫ e.inv
   have hj : j z.2 = x := by
-    show (Sigma.ι Z z.1 ≫ e.inv) z.2 = x
+    change (Sigma.ι Z z.1 ≫ e.inv) z.2 = x
     rw [Scheme.Hom.comp_apply]
     have hz : Sigma.ι Z z.1 z.2 = e.hom x := by
       rw [← sigmaMk_mk]
       exact (sigmaMk Z).apply_symm_apply (e.hom x)
     rw [hz]
-    show (e.hom ≫ e.inv) x = x
+    change (e.hom ≫ e.inv) x = x
     rw [e.hom_inv_id]
     rfl
   have : IsOpenImmersion j := by dsimp [j]; infer_instance
@@ -762,7 +762,7 @@ private theorem isAffine_pullback_of_affine_source_over_target_stalk
   have hf : Set.range (W.ι ≫ f) ⊆ Set.range B.ι := by
     rintro z ⟨w, rfl⟩
     rw [Scheme.Opens.range_ι]
-    exact hWB w.2
+    exact hWB w.property
   have htop : Y.fromSpecStalk y ⁻¹ᵁ B = ⊤ :=
     Scheme.preimage_eq_top_of_closedPoint_mem (f := Y.fromSpecStalk y)
       (by simpa only [Scheme.fromSpecStalk_closedPoint] using hyB)
@@ -805,7 +805,7 @@ private theorem exists_affine_open_avoiding_etale_fiber_in_target_open
   let W : X.Opens := W₀.ι ''ᵁ W₁
   refine ⟨W, ⟨x₀, hx₁, rfl⟩, hW₁.image_of_isOpenImmersion W₀.ι, ?_, ?_⟩
   · rintro z ⟨z₀, hz₀, rfl⟩
-    exact hWB z₀.2
+    exact hWB z₀.property
   · rintro z ⟨z₀, hz₀, rfl⟩ hzfx hzV
     exact hAvoid z₀ hz₀ hzfx hzV
 
@@ -818,7 +818,7 @@ private theorem one_le_ringKrullDim_quotient_of_nonmaximal_prime
   apply Order.one_le_krullDim_iff.mpr
   have hpm : p ≤ IsLocalRing.closedPoint A := le_top
   refine ⟨⟨p, hp⟩, ⟨IsLocalRing.closedPoint A, hp.trans hpm⟩, ?_⟩
-  show p < IsLocalRing.closedPoint A
+  change p < IsLocalRing.closedPoint A
   exact lt_top_iff_ne_top.mpr hne
 
 private theorem vanishingIdeal_compl_map_eq_bot_of_generic_not_mem
@@ -1142,7 +1142,7 @@ private theorem exists_affineHom_map_etaleOpen_to_punctured_target
     have hy : f (W.ι ((pullback.fst f₀ (Y.fromSpecStalk y)) z)) = y := by
       simpa only [f₀, q, heq, Scheme.fromSpecStalk_closedPoint,
         Scheme.Hom.comp_apply] using hcomm
-    exact hAvoid _ ((pullback.fst f₀ (Y.fromSpecStalk y)) z).2 hy hz
+    exact hAvoid _ ((pullback.fst f₀ (Y.fromSpecStalk y)) z).property hy hz
   obtain ⟨g, hg⟩ :=
     exists_punctured_target_map_of_no_closed_fiber
       (Y.presheaf.stalk y) q U hAway
@@ -1225,7 +1225,7 @@ private theorem cohomologicalDimension_le_sub_one_maximalEtaleOpen
   let B := Localization.AtPrime p.asIdeal
   let J := I.map (algebraMap C B)
   let hJ : J.FG := (Ideal.fg_of_isNoetherianRing I).map (algebraMap C B)
-  show Stacks.LocalCohomology.cohomologicalDimension B J hJ ≤ (d : ℤ) - 1
+  change Stacks.LocalCohomology.cohomologicalDimension B J hJ ≤ (d : ℤ) - 1
   let e := (Spec.stalkIso (CommRingCat.of C) p).commRingCatIsoToRingEquiv
   have : IsDomain ((Spec (.of C)).presheaf.stalk p) :=
     IsNormal.stalk_isDomain (X := Spec (.of C)) p
@@ -1234,7 +1234,7 @@ private theorem cohomologicalDimension_le_sub_one_maximalEtaleOpen
   · have hUI : complementZeroLocus C I = U := complementZeroLocus_vanishingIdeal_compl C U
     have hp' : p ∈ complementZeroLocus C I := by rwa [hUI]
     have hnot : ¬ I ≤ p.asIdeal := hp'
-    obtain ⟨a, ha, han⟩ := SetLike.not_le_iff_exists.mp hnot
+    obtain ⟨a, ha, han⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
     have htop : J = ⊤ := Ideal.eq_top_of_isUnit_mem J
       (Ideal.mem_map_of_mem _ ha) (IsLocalization.map_units B (⟨a, han⟩ : p.asIdeal.primeCompl))
     have hzero : Stacks.LocalCohomology.cohomologicalDimension B J hJ ≤ 0 :=
@@ -1244,7 +1244,7 @@ private theorem cohomologicalDimension_le_sub_one_maximalEtaleOpen
   · let w : PrimeSpectrum C := PrimeSpectrum.comap (algebraMap C B) ⊥
     by_cases hw : w ∈ U
     · have hwp : w ≤ p :=
-        ((IsLocalization.AtPrime.primeSpectrumOrderIso B p.asIdeal) ⊥).2
+        ((IsLocalization.AtPrime.primeSpectrumOrderIso B p.asIdeal) ⊥).property
       have : IsDomain A := IsRegularLocalRing.isDomain A
       have hdim := localDimension_le_of_etale_generization f U hU.1 p w hw
         ((PrimeSpectrum.le_iff_specializes w p).mp hwp)
@@ -1358,7 +1358,7 @@ private theorem isAffineOpen_fromSpecStalk_preimage_of_isAffineHom_baseChange
   rw [← Scheme.Hom.comp_preimage, hafst] at ha
   have heq : Spec.map (W.ι.stalkMap xW) ⁻¹ᵁ (X.fromSpecStalk x ⁻¹ᵁ V) =
       W.toScheme.fromSpecStalk xW ⁻¹ᵁ (W.ι ⁻¹ᵁ V) := by
-    show (Spec.map (W.ι.stalkMap xW) ≫ X.fromSpecStalk (W.ι xW)) ⁻¹ᵁ V =
+    change (Spec.map (W.ι.stalkMap xW) ≫ X.fromSpecStalk (W.ι xW)) ⁻¹ᵁ V =
       (W.toScheme.fromSpecStalk xW ≫ W.ι) ⁻¹ᵁ V
     rw [Scheme.SpecMap_stalkMap_fromSpecStalk]
   have hpre : IsAffineOpen (Spec.map (W.ι.stalkMap xW) ⁻¹ᵁ (X.fromSpecStalk x ⁻¹ᵁ V)) := by
@@ -1382,7 +1382,7 @@ private theorem isAffineOpen_stalk_maximalEtaleOpen
       IsAffineOpen (X.fromSpecStalk x ⁻¹ᵁ V) := by
     intro d
     induction d using Nat.strong_induction_on with
-    | h d ih =>
+    | ind d ih =>
       intro x hdim
       by_cases hx : x ∈ V
       · have htop : X.fromSpecStalk x ⁻¹ᵁ V = ⊤ :=
@@ -1452,7 +1452,7 @@ theorem isAffineHom_maximalEtaleOpen
     {X Y : Scheme.{u}} (f : X ⟶ Y)
     [LocallyOfFiniteType f] [QuasiCompact f] [IsNormal X]
     (hYregular : IsRegular Y)
-    (hYexcellent : ∀ y : Y, ∃ U : Y.affineOpens, y ∈ U.1 ∧ IsExcellent Γ(Y, U))
+    (hYexcellent : ∀ y : Y, ∃ U : Y.affineOpens, y ∈ U.val ∧ IsExcellent Γ(Y, U))
     (k : Type u) [Field k] (g : Y ⟶ Spec (.of k))
     (V : X.Opens) (hV : IsGreatest {U : X.Opens | Etale (U.ι ≫ f)} V) :
     IsAffineHom V.ι := by

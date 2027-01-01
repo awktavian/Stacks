@@ -56,7 +56,7 @@ private theorem bigSyntomicSite_exists_covering_refining_sieve (B : BigSyntomicS
 /-- A standard syntomic covering of an object of a big syntomic site is tautologically
 equivalent to one of the site's own covering families. -/
 private theorem exists_siteCovering_tautologicallyEquivalent_standardSyntomic
-    (B : BigSyntomicSite.{u}) (T : B.category) (𝒰 : PreZeroHypercover.{v} T.1)
+    (B : BigSyntomicSite.{u}) (T : B.category) (𝒰 : PreZeroHypercover.{v} T.obj)
     (h𝒰 : IsSyntomicCovering 𝒰.X 𝒰.f)
     (hstandard : IsStandardSyntomicCovering 𝒰.X 𝒰.f) :
     ∃ 𝒱 : PreZeroHypercover.{u + 1} T,
@@ -65,28 +65,28 @@ private theorem exists_siteCovering_tautologicallyEquivalent_standardSyntomic
   apply B.exists_isCovering_tautologicallyEquivalent_of_sources_iso T 𝒰 h𝒰
   intro i
   let : IsAffine (𝒰.X i) := hstandard.affine_source i
-  let : IsAffine T.1 := hstandard.affine_target
-  let : Algebra Γ(T.1, ⊤) Γ(𝒰.X i, ⊤) := (𝒰.f i).appTop.hom.toAlgebra
-  let : Algebra.Syntomic Γ(T.1, ⊤) Γ(𝒰.X i, ⊤) :=
+  let : IsAffine T.obj := hstandard.affine_target
+  let : Algebra Γ(T.obj, ⊤) Γ(𝒰.X i, ⊤) := (𝒰.f i).appTop.hom.toAlgebra
+  let : Algebra.Syntomic Γ(T.obj, ⊤) Γ(𝒰.X i, ⊤) :=
     have : Algebra.IsRelativeGlobalCompleteIntersection _ _ := hstandard.standard_syntomic i
     Algebra.Syntomic.of_isRelativeGlobalCompleteIntersection _ _
   let : LocallyOfFiniteType (𝒰.f i) :=
     (HasRingHomProperty.iff_of_isAffine (P := @LocallyOfFiniteType)).2
       (RingHom.finiteType_algebraMap.mpr inferInstance)
-  exact ⟨⟨𝒰.X i, Scheme.size_lt_of_locallyOfFiniteType_of_quasiCompact (𝒰.f i) T.2⟩,
+  exact ⟨⟨𝒰.X i, Scheme.size_lt_of_locallyOfFiniteType_of_quasiCompact (𝒰.f i) T.property⟩,
     ⟨Iso.refl _⟩⟩
 
 /-- A Zariski covering of an object of a big syntomic site is tautologically equivalent to one
 of the site's own covering families. -/
 private theorem exists_siteCovering_tautologicallyEquivalent_openCover
-    (B : BigSyntomicSite.{u}) (T : B.category) (𝒰 : Scheme.OpenCover.{v} T.1) :
+    (B : BigSyntomicSite.{u}) (T : B.category) (𝒰 : Scheme.OpenCover.{v} T.obj) :
     ∃ 𝒱 : PreZeroHypercover.{u + 1} T,
       B.IsCovering ⟨T, 𝒱⟩ ∧
         PreZeroHypercover.TautologicallyEquivalent 𝒰.toPreZeroHypercover
           (𝒱.map B.inclusion) :=
   B.exists_isCovering_tautologicallyEquivalent_of_sources_iso T 𝒰.toPreZeroHypercover
     (isSyntomicCovering_of_mem_zariskiPrecoverage 𝒰.mem₀)
-    (fun i ↦ ⟨⟨𝒰.X i, Scheme.size_lt_of_isOpenImmersion (𝒰.f i) T.2⟩, ⟨Iso.refl _⟩⟩)
+    (fun i ↦ ⟨⟨𝒰.X i, Scheme.size_lt_of_isOpenImmersion (𝒰.f i) T.property⟩, ⟨Iso.refl _⟩⟩)
 
 private theorem exists_affine_covering_refining_sieve (B : BigSyntomicSite.{u})
     {T : B.category} [IsAffine ((ObjectProperty.ι _).obj T)] {R : Sieve T}
@@ -99,7 +99,7 @@ private theorem exists_affine_covering_refining_sieve (B : BigSyntomicSite.{u})
   classical
   obtain ⟨E, hE, hER⟩ := bigSyntomicSite_exists_covering_refining_sieve B hR
   have hEsyn : IsSyntomicCovering
-      (fun i ↦ (E.X i).1) (fun i ↦ (ObjectProperty.ι _).map (E.f i)) := by
+      (fun i ↦ (E.X i).obj) (fun i ↦ (ObjectProperty.ι _).map (E.f i)) := by
     simpa [SyntomicCovering] using hE.1
   let U : ((ObjectProperty.ι _).obj T).Cover
       (Scheme.precoverage (@Syntomic)) :=
@@ -131,25 +131,25 @@ private theorem exists_affine_covering_refining_sieve (B : BigSyntomicSite.{u})
     simpa [β', PreZeroHypercover.map] using hβ i
   let I := Set.range α'
   let : Finite I := Finite.of_surjective (fun i : Q.I₀ => (⟨α' i, ⟨i, rfl⟩⟩ : I))
-    fun i ↦ ⟨i.2.choose, Subtype.ext i.2.choose_spec⟩
+    fun i ↦ ⟨i.property.choose, Subtype.ext i.property.choose_spec⟩
   let P : PreZeroHypercover T :=
     { I₀ := I
-      X := fun i => W.X i.1
-      f := fun i => W.f i.1 }
+      X := fun i => W.X i.val
+      f := fun i => W.f i.val }
   have hPaff : ∀ i, IsAffine ((ObjectProperty.ι _).obj (P.X i)) := by
     intro i
-    obtain ⟨e, _⟩ := hβ' i.1
-    let : IsAffine (Q.X (β' i.1)) := isAffine_Spec (V.X (β' i.1))
+    obtain ⟨e, _⟩ := hβ' i.val
+    let : IsAffine (Q.X (β' i.val)) := isAffine_Spec (V.X (β' i.val))
     exact IsAffine.of_isIso e.hom
   have hPstandard : ∀ i (hPi : IsAffine ((ObjectProperty.ι _).obj (P.X i))),
       @IsStandardSyntomic _ _ hPi _ ((ObjectProperty.ι _).map (P.f i)) := by
     intro i hPi
-    obtain ⟨e, he⟩ := hβ' i.1
+    obtain ⟨e, he⟩ := hβ' i.val
     let : IsAffine ((ObjectProperty.ι _).obj (P.X i)) := hPi
-    have he' : e.inv ≫ (ObjectProperty.ι _).map (P.f i) = Q.f (β' i.1) :=
+    have he' : e.inv ≫ (ObjectProperty.ι _).map (P.f i) = Q.f (β' i.val) :=
       (Iso.inv_comp_eq e).2 he.symm
-    exact standardSyntomic_of_sourceIso (Q.f (β' i.1))
-      ((ObjectProperty.ι _).map (P.f i)) e.symm he' (hVstandard (β' i.1))
+    exact standardSyntomic_of_sourceIso (Q.f (β' i.val))
+      ((ObjectProperty.ι _).map (P.f i)) e.symm he' (hVstandard (β' i.val))
   have hPsurj : (⋃ i : I, Set.range ((ObjectProperty.ι _).map (P.f i))) = Set.univ := by
     refine Set.eq_univ_iff_forall.mpr fun x => ?_
     have hx : x ∈ (⋃ i, Set.range (Q.f i)) := by rw [hQsyn.2]; trivial
@@ -160,29 +160,29 @@ private theorem exists_affine_covering_refining_sieve (B : BigSyntomicSite.{u})
     change (e.hom ≫ (ObjectProperty.ι _).map (P.f j)) y = x
     rwa [he]
   have hPsyn : IsSyntomicCovering
-      (fun i ↦ (P.X i).1) (fun i ↦ (ObjectProperty.ι _).map (P.f i)) := by
+      (fun i ↦ (P.X i).obj) (fun i ↦ (ObjectProperty.ι _).map (P.f i)) := by
     refine ⟨fun i ↦ ?_, hPsurj⟩
     let : IsAffine ((ObjectProperty.ι _).obj (P.X i)) := hPaff i
-    let : IsAffine ((P.X i).1) := hPaff i
+    let : IsAffine ((P.X i).obj) := hPaff i
     exact syntomic_of_standardSyntomic (hPstandard i (hPaff i))
   have hPcover : B.IsCovering ⟨T, P⟩ := by
     change SyntomicCovering B.cutoff ⟨T, P⟩ ∧
       Cardinal.mk P.I₀ ≤ B.coveringBound
     exact ⟨by simpa [SyntomicCovering] using hPsyn,
-      le_trans (Cardinal.mk_le_of_injective (f := fun i : I => (i.1 : W.I₀))
+      le_trans (Cardinal.mk_le_of_injective (f := fun i : I => (i.val : W.I₀))
         Subtype.val_injective) hW.2⟩
   have hPR : P.presieve₀ ≤ R := by
     rw [Presieve.ofArrows_le_iff]
     intro j
-    obtain ⟨e, he⟩ := hβ' j.1
-    let k := β' j.1
+    obtain ⟨e, he⟩ := hβ' j.val
+    let k := β' j.val
     let g : P.X j ⟶ E.X (hVref.s₀ k) :=
       ObjectProperty.homMk (e.hom ≫ hVref.h₀ k)
     have hg : g ≫ E.f (hVref.s₀ k) = P.f j := by
       apply (ObjectProperty.ι _).map_injective
       change (e.hom ≫ hVref.h₀ k) ≫
           (ObjectProperty.ι _).map (E.f (hVref.s₀ k)) =
-        (ObjectProperty.ι _).map (W.f j.1)
+        (ObjectProperty.ι _).map (W.f j.val)
       calc
         (e.hom ≫ hVref.h₀ k) ≫ (ObjectProperty.ι _).map (E.f (hVref.s₀ k)) =
             e.hom ≫ Q.f k := by
@@ -190,7 +190,7 @@ private theorem exists_affine_covering_refining_sieve (B : BigSyntomicSite.{u})
               change hVref.h₀ k ≫ (ObjectProperty.ι _).map (E.f (hVref.s₀ k)) = Q.f k at hw
               rw [← hw]
               exact Category.assoc _ _ _
-        _ = (ObjectProperty.ι _).map (W.f j.1) := he
+        _ = (ObjectProperty.ι _).map (W.f j.val) := he
     simpa only [← hg] using R.downward_closed (hER _ _ ⟨hVref.s₀ k⟩) g
   exact ⟨P, inferInstance, hPaff, (fun i _ ↦ hPstandard i (hPaff i)), hPcover, hPR⟩
 
@@ -243,7 +243,7 @@ private theorem inclusion_isCocontinuous (B : BigSyntomicSite.{u})
   let u := BigAffineSyntomic.inclusion B S hS
   let Y := u.obj X
   let T : B.category := Y.left
-  let : IsAffine ((ObjectProperty.ι _).obj T) := X.2
+  let : IsAffine ((ObjectProperty.ι _).obj T) := X.property
   have hRB : (Sieve.overEquiv Y) R ∈ B.topology T := by
     rwa [BigSyntomicOver.topology, GrothendieckTopology.mem_over_iff] at hR
   obtain ⟨P, hPfinite, hPaff, hPstandard, hPcover, hPR⟩ :=

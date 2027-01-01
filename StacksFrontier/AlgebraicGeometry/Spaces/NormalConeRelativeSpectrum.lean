@@ -127,7 +127,7 @@ theorem hasBoundedChartSections_conormalSymmetricAlgebraSheafOfImmersion
   refine ⟨c ^ ℵ₀, power_lt_of_isStrongPrelimit B.aleph0_lt_cutoff B.cutoff_isStrongPrelimit hc
     B.aleph0_lt_cutoff, fun O => ?_⟩
   have hO : IsAffine ((SmallEtale.toOver B S hS Z₀ ⋙ BigFppfOver.toScheme B S hS).obj
-      (openChart B S hS Z₀ V (O : (chartScheme V).Opens))) := O.2
+      (openChart B S hS Z₀ V (O : (chartScheme V).Opens))) := O.property
   refine mk_gradedAlgebraSheaf_sections_le B S hS _ _ _
     (fun n hn => @PresheafOfModules.isZero_symmetricAlgebraSheafify_piece _ _
       (SmallEtale.topology B S hS Z₀) (structureSheaf B S hS Z₀ hZ).obj

@@ -30,11 +30,11 @@ type.
 * [Stacks Project, Tag 083R](https://stacks.math.columbia.edu/tag/083R)
 -/
 
+attribute [local instance] AlgebraicGeometry.ProjectiveQuotOverSpace.isInvertible_twistingModule
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 namespace AlgebraicGeometry.ProjectiveQuotOverSpace
 

@@ -162,7 +162,7 @@ theorem properPushforward_perfectCoherentSMul_perfectPullbackKZero {X Y : Scheme
             (RingedSpace.perfectPullbackKZero f.toLRSHom.toShHom)) :
           PerfectKZero Y →+ CoherentKZero Y) =
         (perfectCoherentSMul Y).flip (ProperPushforwardKZero.properPushforward f (KZero.mk _ F)) :=
-    fun F => QuotientAddGroup.addMonoidHom_ext _ (FreeAbelianGroup.lift_ext _ _ fun P =>
+    fun F => QuotientAddGroup.addMonoidHom_ext _ (FreeAddCommGroup.lift_ext _ _ fun P =>
       properPushforward_perfectCoherentSMul_cls_mk f P F)
   have h₂ : (ProperPushforwardKZero.properPushforward f).comp
         (perfectCoherentSMul X (RingedSpace.perfectPullbackKZero f.toLRSHom.toShHom β)) =

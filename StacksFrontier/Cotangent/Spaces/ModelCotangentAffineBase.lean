@@ -61,7 +61,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {T : BigFppf
 
 /-- The inverse image of sheaves of commutative rings along the transported morphism of `f`. -/
 abbrev modelInverseImage :
-    Sheaf (SmallEtale.topology B S hS (schemeSpace T).1) CommRingCat.{u} ⥤
+    Sheaf (SmallEtale.topology B S hS (schemeSpace T).obj) CommRingCat.{u} ⥤
       Sheaf (modelTopos X).J CommRingCat.{u} :=
   Stacks.Sheaves.ToposPushforward.inverseImageCommRingFunctor.{u, u, u, u, u, u + 1}
     (modelRingedToposHom f).toToposHom
@@ -82,7 +82,7 @@ abbrev modelTowerLower : modelTowerBase f ⟶ modelTowerMiddle f :=
 /-- **The lower map of the tower has acyclic stalkwise cotangent complex**: at the point of a
 geometric point `x̄` of `X` its stalk is the stalk map `Λ → 𝒪_{T, f(x̄)}` of `T` (Stacks 04K2). -/
 theorem isCotangentAcyclicAt_modelTowerLower
-    (hT : IsAffine ((BigFppfOver.toScheme B S hS).obj T)) (x : GeometricPoint B S hS X.1) :
+    (hT : IsAffine ((BigFppfOver.toScheme B S hS).obj T)) (x : GeometricPoint B S hS X.obj) :
     CategoryTheory.Sheaf.IsCotangentAcyclicAt.{u, u, u} (modelTowerLower f)
       (modelSitePoint B S hS X x) := by
   let y := geometricPointMap f.hom x
@@ -127,10 +127,10 @@ theorem quasiIso_modelTowerChangeOfBase (hT : IsAffine ((BigFppfOver.toScheme B 
 
 /-- Restriction of sheaves of commutative rings from `X_et` to the model. -/
 abbrev modelRingRestriction :
-    Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u} ⥤
+    Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u} ⥤
       Sheaf (modelTopos X).J CommRingCat.{u} :=
   (smallEtaleModelEquiv B S hS X).inverse.sheafPushforwardContinuous CommRingCat.{u}
-    (smallEtaleModelTopology B S hS X.1) (SmallEtale.topology B S hS X.1)
+    (smallEtaleModelTopology B S hS X.obj) (SmallEtale.topology B S hS X.obj)
 
 /-- The constant presheaf of rings with value `Λ = Γ(T, 𝒪_T)` on the model. -/
 abbrev modelConstantPresheaf : ((modelTopos X).C)ᵒᵖ ⥤ CommRingCat.{u} :=
@@ -142,19 +142,19 @@ sheafification map of the constant presheaf on `X_et`, followed by the identific
 the restriction of the inverse image along `f`. -/
 def modelConstantBaseMap : modelConstantPresheaf (X := X) (T := T) ⟶ (modelTowerBase f).obj :=
   Functor.whiskerLeft (smallEtaleModelEquiv B S hS X).inverse.op
-      (toSheafify (SmallEtale.topology B S hS X.1)
-        ((Functor.const (SmallEtale B S hS X.1)ᵒᵖ).obj (CommRingCat.of (baseRing B S hS T)))) ≫
+      (toSheafify (SmallEtale.topology B S hS X.obj)
+        ((Functor.const (SmallEtale B S hS X.obj)ᵒᵖ).obj (CommRingCat.of (baseRing B S hS T)))) ≫
     ((modelRingRestriction (X := X)).map
       ((constantSheafInverseImageIso f).hom.app (CommRingCat.of (baseRing B S hS T)))).hom ≫
     ((modelInverseImageRingIso f).inv.app (chartBaseConstantRing (X := schemeSpace T) (T := T))).hom
 
 /-- **`f⁻¹Λ̲` is the sheafification of the constant presheaf `Λ` on the model.** -/
 theorem W_modelConstantBaseMap : (modelTopos X).J.W (modelConstantBaseMap f) := by
-  have hw : (smallEtaleModelTopology B S hS X.1).W (Functor.whiskerLeft
-      (smallEtaleModelEquiv B S hS X).inverse.op (toSheafify (SmallEtale.topology B S hS X.1)
-        ((Functor.const (SmallEtale B S hS X.1)ᵒᵖ).obj (CommRingCat.of (baseRing B S hS T))))) :=
-    (GrothendieckTopology.W_whiskerLeft_iff (SmallEtale.topology B S hS X.1)
-      (smallEtaleModelTopology B S hS X.1) (smallEtaleModelEquiv B S hS X).inverse _).2
+  have hw : (smallEtaleModelTopology B S hS X.obj).W (Functor.whiskerLeft
+      (smallEtaleModelEquiv B S hS X).inverse.op (toSheafify (SmallEtale.topology B S hS X.obj)
+        ((Functor.const (SmallEtale B S hS X.obj)ᵒᵖ).obj (CommRingCat.of (baseRing B S hS T))))) :=
+    (GrothendieckTopology.W_whiskerLeft_iff (SmallEtale.topology B S hS X.obj)
+      (smallEtaleModelTopology B S hS X.obj) (smallEtaleModelEquiv B S hS X).inverse _).2
       (GrothendieckTopology.W_toSheafify _ _)
   rw [GrothendieckTopology.W_iff] at hw ⊢
   rw [modelConstantBaseMap, Functor.map_comp]
@@ -177,7 +177,7 @@ theorem modelRingedToposHom_fSharpInverseImage_eq :
           (smallEtaleRingedToposHom B S hS f).fSharpInverseImage :=
   Deformation.ToposThickening.RingedToposExtensionProblem.siteTransportHom_fSharpInverseImage
     (X := smallEtaleRingedTopos B S hS X) (B := smallEtaleRingedTopos B S hS (schemeSpace T))
-    (smallEtaleModelTopology B S hS X.1) (smallEtaleModelEquiv B S hS X)
+    (smallEtaleModelTopology B S hS X.obj) (smallEtaleModelEquiv B S hS X)
     (smallEtaleRingedToposHom B S hS f)
 
 /-- The tower on the model, read from `f⁻¹Λ̲_T` restricted from `X_et`, is the restriction of the
@@ -212,8 +212,8 @@ theorem modelConstantBaseMap_comp :
   refine Eq.trans ?_ hg
   refine Eq.trans ?_ (congrArg (fun t => Functor.whiskerLeft
     (smallEtaleModelEquiv B S hS X).inverse.op
-    (toSheafify (SmallEtale.topology B S hS X.1)
-      ((Functor.const (SmallEtale B S hS X.1)ᵒᵖ).obj (CommRingCat.of (baseRing B S hS T)))) ≫ t)
+    (toSheafify (SmallEtale.topology B S hS X.obj)
+      ((Functor.const (SmallEtale B S hS X.obj)ᵒᵖ).obj (CommRingCat.of (baseRing B S hS T)))) ≫ t)
     h1)
   rfl
 

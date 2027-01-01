@@ -271,7 +271,7 @@ morphisms of the charts, where the three equalities of morphisms of algebraic sp
 `AlgebraicGeometry.Space.chartMap_comp_chartToSpace` twice and
 `AlgebraicGeometry.Space.chartMap_comp`. -/
 @[stacks 03LS "the cocycle condition for the chartwise restrictions"]
-theorem chartRestrictionComp_cocycle {W V U : SmallEtale B S hS X.1} (f : V ⟶ U) (g : W ⟶ V) :
+theorem chartRestrictionComp_cocycle {W V U : SmallEtale B S hS X.obj} (f : V ⟶ U) (g : W ⟶ V) :
     Functor.whiskerRight (chartRestrictionComp B S hS X f).hom
         (chartInverseImage B S hS X g) ≫ (chartRestrictionComp B S hS X g).hom =
     Functor.whiskerLeft (chartRestriction B S hS X U)
@@ -292,7 +292,7 @@ sheaf of sets on the small étale site of `X` to the étale scheme charts of `X`
 comparison isomorphisms of `AlgebraicGeometry.Space.chartRestrictionComp` and the cocycle
 condition `AlgebraicGeometry.Space.chartRestrictionComp_cocycle`. -/
 noncomputable def canonicalChartGlueingData
-    (F : Sheaf (SmallEtale.topology B S hS X.1) (Type (u + 1))) : ChartGlueingData B S hS X where
+    (F : Sheaf (SmallEtale.topology B S hS X.obj) (Type (u + 1))) : ChartGlueingData B S hS X where
   sheaf U := (chartRestriction B S hS X U).obj F
   transition f := (chartRestrictionComp B S hS X f).app F
   transition_comp f g := NatTrans.congr_app (chartRestrictionComp_cocycle B S hS X f g) F
@@ -303,7 +303,7 @@ the étale scheme charts of `X`, and a morphism of sheaves to the family of its 
 is compatible with the comparison isomorphisms by naturality of
 `AlgebraicGeometry.Space.chartRestrictionComp`. -/
 noncomputable def chartGlueingFunctor :
-    Sheaf (SmallEtale.topology B S hS X.1) (Type (u + 1)) ⥤ ChartGlueingData B S hS X where
+    Sheaf (SmallEtale.topology B S hS X.obj) (Type (u + 1)) ⥤ ChartGlueingData B S hS X where
   obj F := canonicalChartGlueingData B S hS X F
   map {_F _G} ψ :=
     { app := fun U => (chartRestriction B S hS X U).map ψ
@@ -314,14 +314,14 @@ noncomputable def chartGlueingFunctor :
 
 /-- The canonical chartwise description sends a sheaf to the family of its restrictions to the
 charts, by `rfl`. -/
-theorem chartGlueingFunctor_obj_sheaf (F : Sheaf (SmallEtale.topology B S hS X.1) (Type (u + 1)))
-    (U : SmallEtale B S hS X.1) :
+theorem chartGlueingFunctor_obj_sheaf (F : Sheaf (SmallEtale.topology B S hS X.obj) (Type (u + 1)))
+    (U : SmallEtale B S hS X.obj) :
     ((chartGlueingFunctor B S hS X).obj F).sheaf U = (chartRestriction B S hS X U).obj F := rfl
 
 /-- On morphisms the canonical chartwise description is restriction to the charts, by `rfl`. -/
 theorem chartGlueingFunctor_map_app
-    {F G : Sheaf (SmallEtale.topology B S hS X.1) (Type (u + 1))} (ψ : F ⟶ G)
-    (U : SmallEtale B S hS X.1) :
+    {F G : Sheaf (SmallEtale.topology B S hS X.obj) (Type (u + 1))} (ψ : F ⟶ G)
+    (U : SmallEtale B S hS X.obj) :
     ((chartGlueingFunctor B S hS X).map ψ).app U = (chartRestriction B S hS X U).map ψ := rfl
 
 /-- **The canonical chartwise description of Stacks 03LS is faithful**: a morphism of sheaves on
@@ -334,24 +334,24 @@ slice followed by an equivalence
 instance chartGlueingFunctor_faithful : (chartGlueingFunctor B S hS X).Faithful where
   map_injective := by
     intro F G ψ ψ' h
-    have hU : ∀ U : SmallEtale B S hS X.1,
-        ((SmallEtale.topology B S hS X.1).overPullback (Type (u + 1)) U).map ψ =
-          ((SmallEtale.topology B S hS X.1).overPullback (Type (u + 1)) U).map ψ' := by
+    have hU : ∀ U : SmallEtale B S hS X.obj,
+        ((SmallEtale.topology B S hS X.obj).overPullback (Type (u + 1)) U).map ψ =
+          ((SmallEtale.topology B S hS X.obj).overPullback (Type (u + 1)) U).map ψ' := by
       intro U
       have h1 : (chartRestriction B S hS X U).map ψ = (chartRestriction B S hS X U).map ψ' :=
         congrArg (fun α : (chartGlueingFunctor B S hS X).obj F ⟶
           (chartGlueingFunctor B S hS X).obj G => ChartGlueingData.Hom.app α U) h
       set r := chartRestriction_overPullbackIso B S hS X U with hr
-      have h2 : ((SmallEtale.topology B S hS X.1).overPullback (Type (u + 1)) U ⋙
+      have h2 : ((SmallEtale.topology B S hS X.obj).overPullback (Type (u + 1)) U ⋙
             (chartSliceSheafEquiv B S hS X U).functor).map ψ =
-          ((SmallEtale.topology B S hS X.1).overPullback (Type (u + 1)) U ⋙
+          ((SmallEtale.topology B S hS X.obj).overPullback (Type (u + 1)) U ⋙
             (chartSliceSheafEquiv B S hS X U).functor).map ψ' :=
         haveI : IsIso (r.hom.app F) := inferInstance
         (cancel_epi (r.hom.app F)).mp
           (by rw [← r.hom.naturality ψ, h1, r.hom.naturality ψ'])
       simp only [Functor.comp_map] at h2
       exact (chartSliceSheafEquiv B S hS X U).functor.map_injective h2
-    exact (SiteGlueing.canonicalFunctor (SmallEtale.topology B S hS X.1)).map_injective
+    exact (SiteGlueing.canonicalFunctor (SmallEtale.topology B S hS X.obj)).map_injective
       (SiteGlueing.GlueingData.hom_ext hU)
 
 end AlgebraicGeometry.Space

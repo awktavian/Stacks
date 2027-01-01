@@ -72,14 +72,6 @@ sequence splits; that is the content of
 is `Stacks.Cohomology.SiteModules.globalSectionsPushforwardIso` for a morphism of ringed topoi.
 That comparison is not transported to `AlgebraicGeometry.Space.modulePushforward` here.
 
-*`Stacks.Cohomology.SiteModules.moduleSheavesAbelian` is switched off.*  It is a global
-instance `Abelian (SheafOfModules.{max u v r w} O)` whose universe is a `max` of four
-variables, so instance search for `Abelian (AlgebraicGeometry.Space.Modules.{u, u} …)` against
-it leaves a stuck universe constraint and even the binder
-`[HasDerivedCategory.{u + 1} (Modules.{u, u} …)]` fails to elaborate.  The erasure is
-section-scoped, and the `Abelian` instance actually used is the one that
-`StacksFrontier.AlgebraicGeometry.Spaces.ModulesAbelian` provides at the pinned universes.
-
 *Functoriality.*  The first four maps are produced by the universal property of the right
 derived functor, `CategoryTheory.Functor.rightDerivedNatTrans`.  The connecting map is the one
 `DerivedCategory.triangleOfSESδ` attaches to the Mayer–Vietoris sequence at a chosen termwise
@@ -115,6 +107,8 @@ surjectivity on the right is the étale-local vanishing of an obstruction in
 * [Stacks Project, Tag 01FW](https://stacks.math.columbia.edu/tag/01FW)
 * [Stacks Project, Tag 071H](https://stacks.math.columbia.edu/tag/071H)
 -/
+
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
 
 @[expose] public noncomputable section
 
@@ -360,7 +354,7 @@ lemma zero_mvCochain (K : CochainComplex A ℤ) :
         (-((NatTrans.mapHomologicalComplex (Functor.whiskerRight dV G)
           (ComplexShape.up ℤ)).app K)) = 0 := by
   ext n
-  show (HomologicalComplex.eval C (ComplexShape.up ℤ) n).map (_ ≫ _) = 0
+  change (HomologicalComplex.eval C (ComplexShape.up ℤ) n).map (_ ≫ _) = 0
   rw [Functor.map_comp, eval_map_mvLift ηU ηV G K n, Category.assoc,
     eval_map_mvDesc dU dV G K n, zero_map_mayerVietoris ηU ηV dU dV hzero G (K.X n)]
 
@@ -695,8 +689,6 @@ namespace AlgebraicGeometry.Space
 
 open CategoryTheory.PushforwardMayerVietoris
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 attribute [local instance] etaleModulePullback_additive
   preservesFiniteLimits_etaleModulePullback preservesFiniteColimits_etaleModulePullback
 
@@ -705,13 +697,14 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 section Sections
 
 variable {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
-  (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
-  [HasSheafify (smallEtaleRingedSite B S hS W.1 W.2).J AddCommGrpCat.{u}]
-  [(smallEtaleRingedSite B S hS W.1 W.2).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [HasDerivedCategory.{u + 1} (Modules.{u, u} B S hS W.1 W.2)]
+  {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
+  (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
+  [HasSheafify (smallEtaleRingedSite B S hS W.obj W.property).J AddCommGrpCat.{u}]
+  [(smallEtaleRingedSite B S hS W.obj W.property).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+  [HasDerivedCategory.{u + 1} (Modules.{u, u} B S hS W.obj W.property)]
   [HasDerivedCategory.{w'} (ModuleCat.{u + 1} (RingCat.sectionsSubring
-    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS W.1 W.2).O)).obj))]
+    ((Stacks.SheafOfModules.Tensor.ringSheaf
+        (smallEtaleRingedSite B S hS W.obj W.property).O)).obj))]
 
 /-- The Mayer–Vietoris distinguished triangle of global sections, granted part (1) of Stacks
 08GW at an arbitrary module.
@@ -738,56 +731,57 @@ quantified; for the functoriality in `E` of the triangle see
 `AlgebraicGeometry.Space.exists_natTrans_mem_distTriang_edsSectionsMayerVietoris_unconditional`.
 -/
 theorem exists_mem_distTriang_edsSectionsMayerVietoris
-    (RX RU RV RP : DerivedCategory (Modules.{u, u} B S hS W.1 W.2) ⥤
+    (RX RU RV RP : DerivedCategory (Modules.{u, u} B S hS W.obj W.property) ⥤
       DerivedCategory (ModuleCat.{u + 1} (RingCat.sectionsSubring
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS W.1 W.2).O)).obj)))
+        ((Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS W.obj W.property).O)).obj)))
     (αX : (Stacks.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
         ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS W.1 W.2).O))).mapHomotopyCategory
+          (smallEtaleRingedSite B S hS W.obj W.property).O))).mapHomotopyCategory
         (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RX)
     (αU : (edsRestrictPushOpen B S hS hsq ⋙
         Stacks.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
           ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS W.1 W.2).O))).mapHomotopyCategory
+            (smallEtaleRingedSite B S hS W.obj W.property).O))).mapHomotopyCategory
         (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RU)
     (αV : (edsRestrictPushEtale B S hS hsq ⋙
         Stacks.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
           ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS W.1 W.2).O))).mapHomotopyCategory
+            (smallEtaleRingedSite B S hS W.obj W.property).O))).mapHomotopyCategory
         (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RV)
     (αP : (edsRestrictPushInter B S hS hsq ⋙
         Stacks.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
           ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS W.1 W.2).O))).mapHomotopyCategory
+            (smallEtaleRingedSite B S hS W.obj W.property).O))).mapHomotopyCategory
         (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RP)
     (hRX : RX.IsRightDerivedFunctor αX
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)))
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ)))
     (hRU : RU.IsRightDerivedFunctor αU
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)))
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ)))
     (hRV : RV.IsRightDerivedFunctor αV
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)))
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ)))
     (hRP : RP.IsRightDerivedFunctor αP
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)))
-    (ηU : 𝟭 (Modules.{u, u} B S hS W.1 W.2) ⟶ edsRestrictPushOpen B S hS hsq)
-    (ηV : 𝟭 (Modules.{u, u} B S hS W.1 W.2) ⟶ edsRestrictPushEtale B S hS hsq)
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ)))
+    (ηU : 𝟭 (Modules.{u, u} B S hS W.obj W.property) ⟶ edsRestrictPushOpen B S hS hsq)
+    (ηV : 𝟭 (Modules.{u, u} B S hS W.obj W.property) ⟶ edsRestrictPushEtale B S hS hsq)
     (dU : edsRestrictPushOpen B S hS hsq ⟶ edsRestrictPushInter B S hS hsq)
     (dV : edsRestrictPushEtale B S hS hsq ⟶ edsRestrictPushInter B S hS hsq)
     (hzero : ∀ M, biprod.lift (ηU.app M) (ηV.app M) ≫
       biprod.desc (dU.app M) (-(dV.app M)) = 0)
     (hMV : ∀ M, (ShortComplex.mk (biprod.lift (ηU.app M) (ηV.app M))
       (biprod.desc (dU.app M) (-(dV.app M))) (hzero M)).ShortExact)
-    (E : DerivedCategory (Modules.{u, u} B S hS W.1 W.2)) :
+    (E : DerivedCategory (Modules.{u, u} B S hS W.obj W.property)) :
     ∃ (fU : RX.obj E ⟶ RU.obj E) (fV : RX.obj E ⟶ RV.obj E) (gU : RU.obj E ⟶ RP.obj E)
       (gV : RV.obj E ⟶ RP.obj E) (δ : RP.obj E ⟶ (RX.obj E)⟦(1 : ℤ)⟧),
       Triangle.mk (biprod.lift fU fV) (biprod.desc gU (-gV)) δ ∈
         distTriang (DerivedCategory (ModuleCat.{u + 1} (RingCat.sectionsSubring
           ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS W.1 W.2).O)).obj))) :=
+            (smallEtaleRingedSite B S hS W.obj W.property).O)).obj))) :=
   exists_mem_distTriang_mapMayerVietoris ηU ηV dU dV hzero
     (Stacks.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS W.1 W.2).O)))
+      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS W.obj W.property).O)))
     (Iso.refl _) (Iso.refl _) (Iso.refl _) (Iso.refl _)
-    (exists_quasiIso_isKInjective_injective_modules B S hS W.1 W.2) hMV
+    (exists_quasiIso_isKInjective_injective_modules B S hS W.obj W.property) hMV
     RX RU RV RP αX αU αV αP hRX hRU hRV hRP E
 
 /-- The Mayer–Vietoris long exact cohomology sequence, granted part (1) of Stacks 08GW at an
@@ -805,53 +799,55 @@ and so carries the biproduct `RΓ(U,E) ⊕ RΓ(V,E)` to `H^n(U,E) ⊕ H^n(V,E)`.
 is `CategoryTheory.Functor.homologySequenceδ` of the triangle, and the exactness is Stacks 0152
 read through Mathlib's homology sequence of a distinguished triangle. -/
 theorem exists_homologySequence_exact_edsSectionsMayerVietoris
-    (RX RU RV RP : DerivedCategory (Modules.{u, u} B S hS W.1 W.2) ⥤
+    (RX RU RV RP : DerivedCategory (Modules.{u, u} B S hS W.obj W.property) ⥤
       DerivedCategory (ModuleCat.{u + 1} (RingCat.sectionsSubring
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS W.1 W.2).O)).obj)))
+        ((Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS W.obj W.property).O)).obj)))
     (αX : (Stacks.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
         ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS W.1 W.2).O))).mapHomotopyCategory
+          (smallEtaleRingedSite B S hS W.obj W.property).O))).mapHomotopyCategory
         (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RX)
     (αU : (edsRestrictPushOpen B S hS hsq ⋙
         Stacks.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
           ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS W.1 W.2).O))).mapHomotopyCategory
+            (smallEtaleRingedSite B S hS W.obj W.property).O))).mapHomotopyCategory
         (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RU)
     (αV : (edsRestrictPushEtale B S hS hsq ⋙
         Stacks.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
           ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS W.1 W.2).O))).mapHomotopyCategory
+            (smallEtaleRingedSite B S hS W.obj W.property).O))).mapHomotopyCategory
         (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RV)
     (αP : (edsRestrictPushInter B S hS hsq ⋙
         Stacks.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
           ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS W.1 W.2).O))).mapHomotopyCategory
+            (smallEtaleRingedSite B S hS W.obj W.property).O))).mapHomotopyCategory
         (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RP)
     (hRX : RX.IsRightDerivedFunctor αX
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)))
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ)))
     (hRU : RU.IsRightDerivedFunctor αU
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)))
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ)))
     (hRV : RV.IsRightDerivedFunctor αV
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)))
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ)))
     (hRP : RP.IsRightDerivedFunctor αP
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)))
-    (ηU : 𝟭 (Modules.{u, u} B S hS W.1 W.2) ⟶ edsRestrictPushOpen B S hS hsq)
-    (ηV : 𝟭 (Modules.{u, u} B S hS W.1 W.2) ⟶ edsRestrictPushEtale B S hS hsq)
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ)))
+    (ηU : 𝟭 (Modules.{u, u} B S hS W.obj W.property) ⟶ edsRestrictPushOpen B S hS hsq)
+    (ηV : 𝟭 (Modules.{u, u} B S hS W.obj W.property) ⟶ edsRestrictPushEtale B S hS hsq)
     (dU : edsRestrictPushOpen B S hS hsq ⟶ edsRestrictPushInter B S hS hsq)
     (dV : edsRestrictPushEtale B S hS hsq ⟶ edsRestrictPushInter B S hS hsq)
     (hzero : ∀ M, biprod.lift (ηU.app M) (ηV.app M) ≫
       biprod.desc (dU.app M) (-(dV.app M)) = 0)
     (hMV : ∀ M, (ShortComplex.mk (biprod.lift (ηU.app M) (ηV.app M))
       (biprod.desc (dU.app M) (-(dV.app M))) (hzero M)).ShortExact)
-    (E : DerivedCategory (Modules.{u, u} B S hS W.1 W.2)) :
+    (E : DerivedCategory (Modules.{u, u} B S hS W.obj W.property)) :
     ∃ (fU : RX.obj E ⟶ RU.obj E) (fV : RX.obj E ⟶ RV.obj E) (gU : RU.obj E ⟶ RP.obj E)
       (gV : RV.obj E ⟶ RP.obj E) (δ : RP.obj E ⟶ (RX.obj E)⟦(1 : ℤ)⟧),
       Triangle.mk (biprod.lift fU fV) (biprod.desc gU (-gV)) δ ∈
         distTriang (DerivedCategory (ModuleCat.{u + 1} (RingCat.sectionsSubring
           ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS W.1 W.2).O)).obj))) ∧
+            (smallEtaleRingedSite B S hS W.obj W.property).O)).obj))) ∧
       ∀ n : ℤ, ((DerivedCategory.homologyFunctor (ModuleCat.{u + 1} (RingCat.sectionsSubring
-          ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS W.1 W.2).O)).obj))
+          ((Stacks.SheafOfModules.Tensor.ringSheaf
+              (smallEtaleRingedSite B S hS W.obj W.property).O)).obj))
           0).homologySequenceComposableArrows₅
         (Triangle.mk (biprod.lift fU fV) (biprod.desc gU (-gV)) δ) n (n + 1) rfl).Exact :=
   exists_homologySequence_exact_of_exists_mem_distTriang
@@ -871,38 +867,39 @@ exact cohomology sequence is the homology sequence of that natural triangle.  Th
 transformations are `CategoryTheory.Functor.rightDerivedNatTrans` applied to the units `η_U`,
 `η_V` and the comparisons `d_U`, `d_V` whiskered with global sections. -/
 theorem exists_natTrans_mem_distTriang_edsSectionsMayerVietoris
-    (RX RU RV RP : DerivedCategory (Modules.{u, u} B S hS W.1 W.2) ⥤
+    (RX RU RV RP : DerivedCategory (Modules.{u, u} B S hS W.obj W.property) ⥤
       DerivedCategory (ModuleCat.{u + 1} (RingCat.sectionsSubring
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS W.1 W.2).O)).obj)))
+        ((Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS W.obj W.property).O)).obj)))
     (αX : (Stacks.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
         ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS W.1 W.2).O))).mapHomotopyCategory
+          (smallEtaleRingedSite B S hS W.obj W.property).O))).mapHomotopyCategory
         (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RX)
     (αU : (edsRestrictPushOpen B S hS hsq ⋙
         Stacks.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
           ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS W.1 W.2).O))).mapHomotopyCategory
+            (smallEtaleRingedSite B S hS W.obj W.property).O))).mapHomotopyCategory
         (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RU)
     (αV : (edsRestrictPushEtale B S hS hsq ⋙
         Stacks.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
           ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS W.1 W.2).O))).mapHomotopyCategory
+            (smallEtaleRingedSite B S hS W.obj W.property).O))).mapHomotopyCategory
         (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RV)
     (αP : (edsRestrictPushInter B S hS hsq ⋙
         Stacks.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
           ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS W.1 W.2).O))).mapHomotopyCategory
+            (smallEtaleRingedSite B S hS W.obj W.property).O))).mapHomotopyCategory
         (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RP)
     (hRX : RX.IsRightDerivedFunctor αX
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)))
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ)))
     (hRU : RU.IsRightDerivedFunctor αU
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)))
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ)))
     (hRV : RV.IsRightDerivedFunctor αV
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)))
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ)))
     (hRP : RP.IsRightDerivedFunctor αP
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)))
-    (ηU : 𝟭 (Modules.{u, u} B S hS W.1 W.2) ⟶ edsRestrictPushOpen B S hS hsq)
-    (ηV : 𝟭 (Modules.{u, u} B S hS W.1 W.2) ⟶ edsRestrictPushEtale B S hS hsq)
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ)))
+    (ηU : 𝟭 (Modules.{u, u} B S hS W.obj W.property) ⟶ edsRestrictPushOpen B S hS hsq)
+    (ηV : 𝟭 (Modules.{u, u} B S hS W.obj W.property) ⟶ edsRestrictPushEtale B S hS hsq)
     (dU : edsRestrictPushOpen B S hS hsq ⟶ edsRestrictPushInter B S hS hsq)
     (dV : edsRestrictPushEtale B S hS hsq ⟶ edsRestrictPushInter B S hS hsq)
     (hzero : ∀ M, biprod.lift (ηU.app M) (ηV.app M) ≫
@@ -913,23 +910,24 @@ theorem exists_natTrans_mem_distTriang_edsSectionsMayerVietoris
       (δ : RP ⟶ RX ⋙ shiftFunctor (DerivedCategory (ModuleCat.{u + 1}
         (RingCat.sectionsSubring
           ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS W.1 W.2).O)).obj))) (1 : ℤ)),
-      ∀ E : DerivedCategory (Modules.{u, u} B S hS W.1 W.2),
+            (smallEtaleRingedSite B S hS W.obj W.property).O)).obj))) (1 : ℤ)),
+      ∀ E : DerivedCategory (Modules.{u, u} B S hS W.obj W.property),
         Triangle.mk (biprod.lift (aU.app E) (aV.app E))
             (biprod.desc (bU.app E) (-(bV.app E))) (δ.app E) ∈
           distTriang (DerivedCategory (ModuleCat.{u + 1} (RingCat.sectionsSubring
             ((Stacks.SheafOfModules.Tensor.ringSheaf
-              (smallEtaleRingedSite B S hS W.1 W.2).O)).obj))) ∧
+              (smallEtaleRingedSite B S hS W.obj W.property).O)).obj))) ∧
         ∀ n : ℤ, ((DerivedCategory.homologyFunctor (ModuleCat.{u + 1} (RingCat.sectionsSubring
-            ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS W.1 W.2).O)).obj))
+            ((Stacks.SheafOfModules.Tensor.ringSheaf
+                (smallEtaleRingedSite B S hS W.obj W.property).O)).obj))
             0).homologySequenceComposableArrows₅
           (Triangle.mk (biprod.lift (aU.app E) (aV.app E))
             (biprod.desc (bU.app E) (-(bV.app E))) (δ.app E)) n (n + 1) rfl).Exact :=
   exists_natTrans_homologySequence_exact_of_exists_natTrans
     (exists_natTrans_mem_distTriang_mapMayerVietoris ηU ηV dU dV hzero
       (Stacks.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS W.1 W.2).O)))
-      (exists_quasiIso_isKInjective_injective_modules B S hS W.1 W.2) hMV
+        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS W.obj W.property).O)))
+      (exists_quasiIso_isKInjective_injective_modules B S hS W.obj W.property) hMV
       RX RU RV RP αX αU αV αP hRX hRU hRV hRP)
 
 end Sections
@@ -940,71 +938,74 @@ attribute [local instance] smallEtaleRingedSite_hasSheafify_addCommGrpCat
   smallEtaleRingedSite_wEqualsLocallyBijective_addCommGrpCat
 
 variable {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
-  (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
-  {shriekU : Modules.{u, u} B S hS (edsOpen B S hS hsq).1 (edsOpen B S hS hsq).2 ⥤
-    Modules.{u, u} B S hS W.1 W.2}
-  {shriekV : Modules.{u, u} B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2 ⥤
-    Modules.{u, u} B S hS W.1 W.2}
-  {shriekP : Modules.{u, u} B S hS (edsInter B S hS hsq).1 (edsInter B S hS hsq).2 ⥤
-    Modules.{u, u} B S hS W.1 W.2}
+  {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
+  (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
+  {shriekU : Modules.{u, u} B S hS (edsOpen B S hS hsq).obj (edsOpen B S hS hsq).property ⥤
+    Modules.{u, u} B S hS W.obj W.property}
+  {shriekV : Modules.{u, u} B S hS (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property ⥤
+    Modules.{u, u} B S hS W.obj W.property}
+  {shriekP : Modules.{u, u} B S hS (edsInter B S hS hsq).obj (edsInter B S hS hsq).property ⥤
+    Modules.{u, u} B S hS W.obj W.property}
   (adjU : shriekU ⊣ etaleModulePullback.{u, u} B S hS (edsOpenHom B S hS hsq)
     (isEtale_edsOpenHom B S hS hsq))
   (adjV : shriekV ⊣ etaleModulePullback.{u, u} B S hS (edsEtaleHom B S hS hsq)
     (isEtale_edsEtaleHom B S hS hsq))
   (adjP : shriekP ⊣ etaleModulePullback.{u, u} B S hS (edsInterHom B S hS hsq)
     (isEtale_edsInterHom B S hS hsq))
-  [HasDerivedCategory.{u + 1} (Modules.{u, u} B S hS W.1 W.2)]
+  [HasDerivedCategory.{u + 1} (Modules.{u, u} B S hS W.obj W.property)]
   [HasDerivedCategory.{w'} (ModuleCat.{u + 1} (RingCat.sectionsSubring
-    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS W.1 W.2).O)).obj))]
+    ((Stacks.SheafOfModules.Tensor.ringSheaf
+        (smallEtaleRingedSite B S hS W.obj W.property).O)).obj))]
 
 include adjU adjV adjP in
 /-- All three clauses of Stacks 0CRS, given a left adjoint of restriction along each of the
 three étale morphisms of the square (extension by zero). -/
 theorem exists_natTrans_mem_distTriang_edsSectionsMayerVietoris_of_shriek
-    (RX RU RV RP : DerivedCategory (Modules.{u, u} B S hS W.1 W.2) ⥤
+    (RX RU RV RP : DerivedCategory (Modules.{u, u} B S hS W.obj W.property) ⥤
       DerivedCategory (ModuleCat.{u + 1} (RingCat.sectionsSubring
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS W.1 W.2).O)).obj)))
+        ((Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS W.obj W.property).O)).obj)))
     (αX : (Stacks.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
         ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS W.1 W.2).O))).mapHomotopyCategory
+          (smallEtaleRingedSite B S hS W.obj W.property).O))).mapHomotopyCategory
         (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RX)
     (αU : (edsRestrictPushOpen B S hS hsq ⋙
         Stacks.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
           ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS W.1 W.2).O))).mapHomotopyCategory
+            (smallEtaleRingedSite B S hS W.obj W.property).O))).mapHomotopyCategory
         (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RU)
     (αV : (edsRestrictPushEtale B S hS hsq ⋙
         Stacks.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
           ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS W.1 W.2).O))).mapHomotopyCategory
+            (smallEtaleRingedSite B S hS W.obj W.property).O))).mapHomotopyCategory
         (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RV)
     (αP : (edsRestrictPushInter B S hS hsq ⋙
         Stacks.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
           ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS W.1 W.2).O))).mapHomotopyCategory
+            (smallEtaleRingedSite B S hS W.obj W.property).O))).mapHomotopyCategory
         (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RP)
     (hRX : RX.IsRightDerivedFunctor αX
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)))
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ)))
     (hRU : RU.IsRightDerivedFunctor αU
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)))
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ)))
     (hRV : RV.IsRightDerivedFunctor αV
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)))
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ)))
     (hRP : RP.IsRightDerivedFunctor αP
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ))) :
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ))) :
     ∃ (aU : RX ⟶ RU) (aV : RX ⟶ RV) (bU : RU ⟶ RP) (bV : RV ⟶ RP)
       (δ : RP ⟶ RX ⋙ shiftFunctor (DerivedCategory (ModuleCat.{u + 1}
         (RingCat.sectionsSubring
           ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS W.1 W.2).O)).obj))) (1 : ℤ)),
-      ∀ E : DerivedCategory (Modules.{u, u} B S hS W.1 W.2),
+            (smallEtaleRingedSite B S hS W.obj W.property).O)).obj))) (1 : ℤ)),
+      ∀ E : DerivedCategory (Modules.{u, u} B S hS W.obj W.property),
         Triangle.mk (biprod.lift (aU.app E) (aV.app E))
             (biprod.desc (bU.app E) (-(bV.app E))) (δ.app E) ∈
           distTriang (DerivedCategory (ModuleCat.{u + 1} (RingCat.sectionsSubring
             ((Stacks.SheafOfModules.Tensor.ringSheaf
-              (smallEtaleRingedSite B S hS W.1 W.2).O)).obj))) ∧
+              (smallEtaleRingedSite B S hS W.obj W.property).O)).obj))) ∧
         ∀ n : ℤ, ((DerivedCategory.homologyFunctor (ModuleCat.{u + 1} (RingCat.sectionsSubring
-            ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS W.1 W.2).O)).obj))
+            ((Stacks.SheafOfModules.Tensor.ringSheaf
+                (smallEtaleRingedSite B S hS W.obj W.property).O)).obj))
             0).homologySequenceComposableArrows₅
           (Triangle.mk (biprod.lift (aU.app E) (aV.app E))
             (biprod.desc (bU.app E) (-(bV.app E))) (δ.app E)) n (n + 1) rfl).Exact :=
@@ -1020,8 +1021,8 @@ theorem exists_natTrans_mem_distTriang_edsSectionsMayerVietoris_of_shriek
         (edsShriekEtaleComparison B S hS hsq adjV adjP)
         (zero_edsShriekMayerVietoris B S hS hsq adjU adjV adjP))
       (Stacks.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS W.1 W.2).O)))
-      (exists_quasiIso_isKInjective_injective_modules B S hS W.1 W.2)
+        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS W.obj W.property).O)))
+      (exists_quasiIso_isKInjective_injective_modules B S hS W.obj W.property)
       (fun M hM => shortExact_edsRestrictPushMayerVietoris_of_injective B S hS hsq
         adjU adjV adjP M hM)
       RX RU RV RP αX αU αV αP hRX hRU hRV hRP)
@@ -1030,43 +1031,44 @@ include adjU adjV adjP in
 /-- The distinguished triangle clause of Stacks 0CRS, given a left adjoint of restriction along
 each of the three étale morphisms of the square (extension by zero). -/
 theorem exists_mem_distTriang_edsSectionsMayerVietoris_of_shriek
-    (RX RU RV RP : DerivedCategory (Modules.{u, u} B S hS W.1 W.2) ⥤
+    (RX RU RV RP : DerivedCategory (Modules.{u, u} B S hS W.obj W.property) ⥤
       DerivedCategory (ModuleCat.{u + 1} (RingCat.sectionsSubring
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS W.1 W.2).O)).obj)))
+        ((Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS W.obj W.property).O)).obj)))
     (αX : (Stacks.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
         ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS W.1 W.2).O))).mapHomotopyCategory
+          (smallEtaleRingedSite B S hS W.obj W.property).O))).mapHomotopyCategory
         (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RX)
     (αU : (edsRestrictPushOpen B S hS hsq ⋙
         Stacks.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
           ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS W.1 W.2).O))).mapHomotopyCategory
+            (smallEtaleRingedSite B S hS W.obj W.property).O))).mapHomotopyCategory
         (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RU)
     (αV : (edsRestrictPushEtale B S hS hsq ⋙
         Stacks.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
           ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS W.1 W.2).O))).mapHomotopyCategory
+            (smallEtaleRingedSite B S hS W.obj W.property).O))).mapHomotopyCategory
         (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RV)
     (αP : (edsRestrictPushInter B S hS hsq ⋙
         Stacks.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
           ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS W.1 W.2).O))).mapHomotopyCategory
+            (smallEtaleRingedSite B S hS W.obj W.property).O))).mapHomotopyCategory
         (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RP)
     (hRX : RX.IsRightDerivedFunctor αX
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)))
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ)))
     (hRU : RU.IsRightDerivedFunctor αU
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)))
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ)))
     (hRV : RV.IsRightDerivedFunctor αV
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)))
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ)))
     (hRP : RP.IsRightDerivedFunctor αP
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)))
-    (E : DerivedCategory (Modules.{u, u} B S hS W.1 W.2)) :
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ)))
+    (E : DerivedCategory (Modules.{u, u} B S hS W.obj W.property)) :
     ∃ (fU : RX.obj E ⟶ RU.obj E) (fV : RX.obj E ⟶ RV.obj E) (gU : RU.obj E ⟶ RP.obj E)
       (gV : RV.obj E ⟶ RP.obj E) (δ : RP.obj E ⟶ (RX.obj E)⟦(1 : ℤ)⟧),
       Triangle.mk (biprod.lift fU fV) (biprod.desc gU (-gV)) δ ∈
         distTriang (DerivedCategory (ModuleCat.{u + 1} (RingCat.sectionsSubring
           ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS W.1 W.2).O)).obj))) :=
+            (smallEtaleRingedSite B S hS W.obj W.property).O)).obj))) :=
   exists_mem_distTriang_mapMayerVietoris_of_shortExact_at_injectives
     (edsAdjOpen B S hS hsq).unit (edsAdjEtale B S hS hsq).unit
     (conjugateEquiv ((edsAdjOpen B S hS hsq).comp adjU)
@@ -1078,9 +1080,9 @@ theorem exists_mem_distTriang_edsSectionsMayerVietoris_of_shriek
       (edsShriekEtaleComparison B S hS hsq adjV adjP)
       (zero_edsShriekMayerVietoris B S hS hsq adjU adjV adjP))
     (Stacks.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS W.1 W.2).O)))
+      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS W.obj W.property).O)))
     (Iso.refl _) (Iso.refl _) (Iso.refl _) (Iso.refl _)
-    (exists_quasiIso_isKInjective_injective_modules B S hS W.1 W.2)
+    (exists_quasiIso_isKInjective_injective_modules B S hS W.obj W.property)
     (fun M hM => shortExact_edsRestrictPushMayerVietoris_of_injective B S hS hsq
       adjU adjV adjP M hM)
     RX RU RV RP αX αU αV αP hRX hRU hRV hRP E
@@ -1110,49 +1112,51 @@ D(O_X); no hypothesis beyond the square and the four derived functors presenting
 other two clauses are exists_mem_distTriang_edsSectionsMayerVietoris_unconditional and
 exists_homologySequence_exact_edsSectionsMayerVietoris_unconditional"]
 theorem exists_natTrans_mem_distTriang_edsSectionsMayerVietoris_unconditional
-    (RX RU RV RP : DerivedCategory (Modules.{u, u} B S hS W.1 W.2) ⥤
+    (RX RU RV RP : DerivedCategory (Modules.{u, u} B S hS W.obj W.property) ⥤
       DerivedCategory (ModuleCat.{u + 1} (RingCat.sectionsSubring
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS W.1 W.2).O)).obj)))
+        ((Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS W.obj W.property).O)).obj)))
     (αX : (Stacks.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
         ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS W.1 W.2).O))).mapHomotopyCategory
+          (smallEtaleRingedSite B S hS W.obj W.property).O))).mapHomotopyCategory
         (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RX)
     (αU : (edsRestrictPushOpen B S hS hsq ⋙
         Stacks.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
           ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS W.1 W.2).O))).mapHomotopyCategory
+            (smallEtaleRingedSite B S hS W.obj W.property).O))).mapHomotopyCategory
         (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RU)
     (αV : (edsRestrictPushEtale B S hS hsq ⋙
         Stacks.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
           ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS W.1 W.2).O))).mapHomotopyCategory
+            (smallEtaleRingedSite B S hS W.obj W.property).O))).mapHomotopyCategory
         (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RV)
     (αP : (edsRestrictPushInter B S hS hsq ⋙
         Stacks.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
           ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS W.1 W.2).O))).mapHomotopyCategory
+            (smallEtaleRingedSite B S hS W.obj W.property).O))).mapHomotopyCategory
         (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RP)
     (hRX : RX.IsRightDerivedFunctor αX
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)))
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ)))
     (hRU : RU.IsRightDerivedFunctor αU
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)))
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ)))
     (hRV : RV.IsRightDerivedFunctor αV
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)))
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ)))
     (hRP : RP.IsRightDerivedFunctor αP
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ))) :
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ))) :
     ∃ (aU : RX ⟶ RU) (aV : RX ⟶ RV) (bU : RU ⟶ RP) (bV : RV ⟶ RP)
       (δ : RP ⟶ RX ⋙ shiftFunctor (DerivedCategory (ModuleCat.{u + 1}
         (RingCat.sectionsSubring
           ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS W.1 W.2).O)).obj))) (1 : ℤ)),
-      ∀ E : DerivedCategory (Modules.{u, u} B S hS W.1 W.2),
+            (smallEtaleRingedSite B S hS W.obj W.property).O)).obj))) (1 : ℤ)),
+      ∀ E : DerivedCategory (Modules.{u, u} B S hS W.obj W.property),
         Triangle.mk (biprod.lift (aU.app E) (aV.app E))
             (biprod.desc (bU.app E) (-(bV.app E))) (δ.app E) ∈
           distTriang (DerivedCategory (ModuleCat.{u + 1} (RingCat.sectionsSubring
             ((Stacks.SheafOfModules.Tensor.ringSheaf
-              (smallEtaleRingedSite B S hS W.1 W.2).O)).obj))) ∧
+              (smallEtaleRingedSite B S hS W.obj W.property).O)).obj))) ∧
         ∀ n : ℤ, ((DerivedCategory.homologyFunctor (ModuleCat.{u + 1} (RingCat.sectionsSubring
-            ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS W.1 W.2).O)).obj))
+            ((Stacks.SheafOfModules.Tensor.ringSheaf
+                (smallEtaleRingedSite B S hS W.obj W.property).O)).obj))
             0).homologySequenceComposableArrows₅
           (Triangle.mk (biprod.lift (aU.app E) (aV.app E))
             (biprod.desc (bU.app E) (-(bV.app E))) (δ.app E)) n (n + 1) rfl).Exact :=
@@ -1178,43 +1182,44 @@ beyond the square and the four derived functors presenting RGamma. The other two
 exists_homologySequence_exact_edsSectionsMayerVietoris_unconditional and
 exists_natTrans_mem_distTriang_edsSectionsMayerVietoris_unconditional"]
 theorem exists_mem_distTriang_edsSectionsMayerVietoris_unconditional
-    (RX RU RV RP : DerivedCategory (Modules.{u, u} B S hS W.1 W.2) ⥤
+    (RX RU RV RP : DerivedCategory (Modules.{u, u} B S hS W.obj W.property) ⥤
       DerivedCategory (ModuleCat.{u + 1} (RingCat.sectionsSubring
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS W.1 W.2).O)).obj)))
+        ((Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS W.obj W.property).O)).obj)))
     (αX : (Stacks.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
         ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS W.1 W.2).O))).mapHomotopyCategory
+          (smallEtaleRingedSite B S hS W.obj W.property).O))).mapHomotopyCategory
         (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RX)
     (αU : (edsRestrictPushOpen B S hS hsq ⋙
         Stacks.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
           ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS W.1 W.2).O))).mapHomotopyCategory
+            (smallEtaleRingedSite B S hS W.obj W.property).O))).mapHomotopyCategory
         (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RU)
     (αV : (edsRestrictPushEtale B S hS hsq ⋙
         Stacks.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
           ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS W.1 W.2).O))).mapHomotopyCategory
+            (smallEtaleRingedSite B S hS W.obj W.property).O))).mapHomotopyCategory
         (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RV)
     (αP : (edsRestrictPushInter B S hS hsq ⋙
         Stacks.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
           ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS W.1 W.2).O))).mapHomotopyCategory
+            (smallEtaleRingedSite B S hS W.obj W.property).O))).mapHomotopyCategory
         (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RP)
     (hRX : RX.IsRightDerivedFunctor αX
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)))
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ)))
     (hRU : RU.IsRightDerivedFunctor αU
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)))
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ)))
     (hRV : RV.IsRightDerivedFunctor αV
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)))
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ)))
     (hRP : RP.IsRightDerivedFunctor αP
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)))
-    (E : DerivedCategory (Modules.{u, u} B S hS W.1 W.2)) :
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ)))
+    (E : DerivedCategory (Modules.{u, u} B S hS W.obj W.property)) :
     ∃ (fU : RX.obj E ⟶ RU.obj E) (fV : RX.obj E ⟶ RV.obj E) (gU : RU.obj E ⟶ RP.obj E)
       (gV : RV.obj E ⟶ RP.obj E) (δ : RP.obj E ⟶ (RX.obj E)⟦(1 : ℤ)⟧),
       Triangle.mk (biprod.lift fU fV) (biprod.desc gU (-gV)) δ ∈
         distTriang (DerivedCategory (ModuleCat.{u + 1} (RingCat.sectionsSubring
           ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS W.1 W.2).O)).obj))) :=
+            (smallEtaleRingedSite B S hS W.obj W.property).O)).obj))) :=
   exists_mem_distTriang_edsSectionsMayerVietoris_of_shriek B S hS hsq
     (etaleModuleLowerShriekAdjunction B S hS (edsOpenHom B S hS hsq)
       (isEtale_edsOpenHom B S hS hsq))
@@ -1241,45 +1246,47 @@ beyond the square and the four derived functors presenting RGamma. It is the hom
 the triangle of exists_mem_distTriang_edsSectionsMayerVietoris_unconditional; functoriality is
 exists_natTrans_mem_distTriang_edsSectionsMayerVietoris_unconditional"]
 theorem exists_homologySequence_exact_edsSectionsMayerVietoris_unconditional
-    (RX RU RV RP : DerivedCategory (Modules.{u, u} B S hS W.1 W.2) ⥤
+    (RX RU RV RP : DerivedCategory (Modules.{u, u} B S hS W.obj W.property) ⥤
       DerivedCategory (ModuleCat.{u + 1} (RingCat.sectionsSubring
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS W.1 W.2).O)).obj)))
+        ((Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS W.obj W.property).O)).obj)))
     (αX : (Stacks.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
         ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS W.1 W.2).O))).mapHomotopyCategory
+          (smallEtaleRingedSite B S hS W.obj W.property).O))).mapHomotopyCategory
         (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RX)
     (αU : (edsRestrictPushOpen B S hS hsq ⋙
         Stacks.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
           ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS W.1 W.2).O))).mapHomotopyCategory
+            (smallEtaleRingedSite B S hS W.obj W.property).O))).mapHomotopyCategory
         (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RU)
     (αV : (edsRestrictPushEtale B S hS hsq ⋙
         Stacks.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
           ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS W.1 W.2).O))).mapHomotopyCategory
+            (smallEtaleRingedSite B S hS W.obj W.property).O))).mapHomotopyCategory
         (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RV)
     (αP : (edsRestrictPushInter B S hS hsq ⋙
         Stacks.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
           ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS W.1 W.2).O))).mapHomotopyCategory
+            (smallEtaleRingedSite B S hS W.obj W.property).O))).mapHomotopyCategory
         (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RP)
     (hRX : RX.IsRightDerivedFunctor αX
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)))
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ)))
     (hRU : RU.IsRightDerivedFunctor αU
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)))
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ)))
     (hRV : RV.IsRightDerivedFunctor αV
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)))
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ)))
     (hRP : RP.IsRightDerivedFunctor αP
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)))
-    (E : DerivedCategory (Modules.{u, u} B S hS W.1 W.2)) :
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ)))
+    (E : DerivedCategory (Modules.{u, u} B S hS W.obj W.property)) :
     ∃ (fU : RX.obj E ⟶ RU.obj E) (fV : RX.obj E ⟶ RV.obj E) (gU : RU.obj E ⟶ RP.obj E)
       (gV : RV.obj E ⟶ RP.obj E) (δ : RP.obj E ⟶ (RX.obj E)⟦(1 : ℤ)⟧),
       Triangle.mk (biprod.lift fU fV) (biprod.desc gU (-gV)) δ ∈
         distTriang (DerivedCategory (ModuleCat.{u + 1} (RingCat.sectionsSubring
           ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS W.1 W.2).O)).obj))) ∧
+            (smallEtaleRingedSite B S hS W.obj W.property).O)).obj))) ∧
       ∀ n : ℤ, ((DerivedCategory.homologyFunctor (ModuleCat.{u + 1} (RingCat.sectionsSubring
-          ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS W.1 W.2).O)).obj))
+          ((Stacks.SheafOfModules.Tensor.ringSheaf
+              (smallEtaleRingedSite B S hS W.obj W.property).O)).obj))
           0).homologySequenceComposableArrows₅
         (Triangle.mk (biprod.lift fU fV) (biprod.desc gU (-gV)) δ) n (n + 1) rfl).Exact :=
   exists_homologySequence_exact_of_exists_mem_distTriang

@@ -31,7 +31,7 @@ public def single (X : Scheme.{u}) (U : X.Opens) : ConstructibleStratification X
   contained _ := by rw [Scheme.Opens.range_ι]
   constructible _ := by
     rw [Scheme.Opens.range_ι, show U.ι.base ⁻¹' (U : Set X) = Set.univ from
-      Set.eq_univ_of_forall fun x => x.2]
+      Set.eq_univ_of_forall fun x => x.property]
     exact Topology.IsConstructible.univ
   pairwise_disjoint i j hij := absurd (Subsingleton.elim i j) hij
   covers := by simp only [Scheme.Opens.range_ι, Set.iUnion_const]

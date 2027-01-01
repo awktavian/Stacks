@@ -88,8 +88,9 @@ def fppfModulesPushforwardSectionsIsoOfIsTerminal {y : 𝒴.val.val.obj}
 /-- The arrow into a scheme-valued point attached to a representation of the base change is
 terminal. -/
 def isTerminalRepresentingArrowStack (U : BigFppfOver B S hS)
-    (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.val.obj) (hy : y ⋙ 𝒴.val.val.p = Over.map U.hom)
-    {W : BigFppfOver B U.left.1 U.left.2}
+    (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.val.obj) (hy : y ⋙ 𝒴.val.val.p =
+        Over.map U.hom)
+    {W : BigFppfOver B U.left.obj U.left.property}
     (e : StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.val.p 𝒴.val.val.p y
         (CatFiberedInGroupoids.homFunctor f.hom))
@@ -110,8 +111,9 @@ product `(Sch/U) ×_{y, 𝒴, f} 𝒳` is represented by `W ∈ (Sch/U)`, throug
 `id_W`; it lies over `W`
 (`CategoryTheory.TwoFibreProductOver.TerminalArrow.p𝒳_obj_representingObject_y`). -/
 def fppfModulesPushforwardSectionsIsoOfRepresentable (U : BigFppfOver B S hS)
-    (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.val.obj) (hy : y ⋙ 𝒴.val.val.p = Over.map U.hom)
-    {W : BigFppfOver B U.left.1 U.left.2}
+    (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.val.obj) (hy : y ⋙ 𝒴.val.val.p =
+        Over.map U.hom)
+    {W : BigFppfOver B U.left.obj U.left.property}
     (e : StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.val.p 𝒴.val.val.p y
         (CatFiberedInGroupoids.homFunctor f.hom))

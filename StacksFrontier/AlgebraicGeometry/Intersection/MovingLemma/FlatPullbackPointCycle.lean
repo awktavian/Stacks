@@ -46,7 +46,7 @@ variable (C : ChowSituation.{u}) {X Y : Scheme.{u}} (sX : X ⟶ C.S) [LocallyOfF
 /-- **The support of a flat pullback lies over the support of the cycle.** The coefficient of
 `π^*α` at `x` is the coefficient of `α` at `π x` times a multiplicity. -/
 public theorem flatPullback_apply_ne_zero (α : CycleGroup C sY k) {x : X}
-    (hx : (flatPullback C sX sY π hπ r hr k α).1 x ≠ 0) : α.1 (π.base x) ≠ 0 := by
+    (hx : (flatPullback C sX sY π hπ r hr k α).val x ≠ 0) : α.val (π.base x) ≠ 0 := by
   rw [flatPullback_apply] at hx
   exact left_ne_zero_of_mul hx
 
@@ -62,7 +62,7 @@ public theorem flatPullback_pointCycle_apply_eq_one (hr0 : AlgebraicGeometry.Rel
     (hmax : Ideal.map (π.stalkMap ζ).hom
         (IsLocalRing.maximalIdeal (Y.presheaf.stalk (π.base ζ))) =
       IsLocalRing.maximalIdeal (X.presheaf.stalk ζ)) :
-    (flatPullback C sX sY π hπ 0 hr0 k (pointCycle C sY k (π.base ζ) hy)).1 ζ = 1 := by
+    (flatPullback C sX sY π hπ 0 hr0 k (pointCycle C sY k (π.base ζ) hy)).val ζ = 1 := by
   classical
   rw [flatPullback_apply, pointCycle_apply, ite_eq_left rfl, one_mul]
   have hdim : relativeDimension C.dimensionFunction sX ζ =

@@ -199,7 +199,7 @@ theorem exists_finite_surjective_refinement_of_isLimit
   have hFactor (a : 𝒱.I₀) :
       ∃ (i : I) (j : Over k) (z : (opensDiagram D k (V a)).obj j ⟶ X i),
         z ≫ f i = ((opensDiagramι D k (V a)).app j ≫ t.app j.left) := by
-    let b := C.openCover.idx a.1
+    let b := C.openCover.idx a.val
     let d : J := R.s₀ b
     have hfacA' : C.openCover.f b = R.h₀ b ≫ 𝒲.f d := by
       simp [d, R, C]

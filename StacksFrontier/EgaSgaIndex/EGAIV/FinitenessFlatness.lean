@@ -526,8 +526,12 @@ add_to_ega "IV 2.3.5" "(iii), special case"
   AlgebraicGeometry.GeometricallyIrreducible.irreducibleSpace
 add_to_ega "IV 2.3.5" "(ii), special case"
   AlgebraicGeometry.Scheme.Hom.irreducibleComponentsEquiv_apply_coe
-add_to_ega "IV 2.3.5" "(iii), special case"
-  AlgebraicGeometry.instIrreducibleSpaceCarrierCarrierCommRingCatPullbackSchemeOfGeometricallyIrreducibleOfUniversallyOpen
+run_cmd do
+  let decl := Lean.mkIdent <| .str `AlgebraicGeometry <|
+    "instIrreducibleSpaceCarrierCarrierCommRingCatPullbackScheme" ++
+      "OfGeometricallyIrreducibleOfUniversallyOpen"
+  Lean.Elab.Command.elabCommand
+    (← `(command| add_to_ega "IV 2.3.5" "(iii), special case" $decl:ident))
 add_to_ega "IV 2.3.5" "(iii), special case" IsIrreducible.preimage_of_isPreirreducible_fiber
 add_to_ega "IV 2.3.5" "(ii), special case" image_mem_irreducibleComponents_of_isPreirreducible_fiber
 add_to_ega "IV 2.3.6" "(iii), special case" Algebra.QuasiFinite.iff_finite_comap_preimage_singleton
@@ -619,7 +623,7 @@ add_to_ega "IV 2.5.8.8" "special case" Module.finite_iff_isArtinianRing
 add_to_ega "IV 2.5.8.8" "partial" RingHom.FaithfullyFlat.isStableUnderBaseChange
 add_to_ega "IV 2.5.8.8" Subalgebra.center
 add_to_ega "IV 2.5.8.8" "partial, special case"
-  Submodule.exists_injOn_mkQ_image_span_eq_of_span_eq_map_mkQ_of_le_jacobson_bot
+  Submodule.exists_injOn_mkQ_image_span_eq_of_span_eq_map_mkQ_of_le_jacobson
 add_to_ega "IV 2.5.8.8" "partial, special case" Submodule.exists_mem_addIdeal_and_span_image_eq_top
 add_to_ega "IV 2.5.8.8" "partial, special case"
   Submodule.span_image_eq_top_of_span_image_toLocalizedQuotient'_eq_top
@@ -629,12 +633,12 @@ add_to_ega "IV 2.5.8.9" "special case" FiniteDimensional.nonempty_linearEquiv_of
 add_to_ega "IV 2.5.8.9" "partial" IsBaseChange.finrank_eq
 add_to_ega "IV 2.5.8.9" "partial" IsSemisimpleRing.exists_linearEquiv_ideal_of_isSimpleModule
 add_to_ega "IV 2.5.8.9" "partial" IsSemisimpleRing.isSemisimpleModule
+add_to_ega "IV 2.5.8.9" "special case" IsSimpleRing.nonempty_linearEquiv_of_isSimpleModule
 add_to_ega "IV 2.5.8.9" "the equalities [W'" Module.finrank_baseChange
 add_to_ega "IV 2.5.8.9" "partial" directSum_simple_module_over_simple_algebra
 add_to_ega "IV 2.5.8.9" "more general" directSum_simple_module_over_simple_algebra'
 add_to_ega "IV 2.5.8.9" "partial" directSum_simple_module_over_simple_ring
 add_to_ega "IV 2.5.8.9" "more general" linearEquiv_iff_finrank_eq_over_simple_ring
-add_to_ega "IV 2.5.8.9" "special case" linearEquiv_of_isSimpleModule_over_simple_ring
 add_to_ega "IV 2.6.1" "clause (i), special case"
   AlgebraicGeometry.Flat.surjective_descendsAlong_surjective_inf_flat_inf_quasicompact
 add_to_ega "IV 2.6.1" "(ii), special case" AlgebraicGeometry.injective_isZariskiLocalAtTarget
@@ -663,10 +667,18 @@ add_to_ega "IV 2.7.1" "(x)"
   AlgebraicGeometry.descendsAlong_isOpenImmersion_surjective_inf_flat_inf_quasicompact'
 add_to_ega "IV 2.7.1" "(viii)"
   AlgebraicGeometry.descendsAlong_isomorphisms_surjective_inf_flat_inf_quasicompact
-add_to_ega "IV 2.7.1" "(iv)"
-  AlgebraicGeometry.instDescendsAlongSchemeLocallyOfFinitePresentationMinMorphismPropertySurjectiveFlatQuasiCompact
-add_to_ega "IV 2.7.1" "(iii)"
-  AlgebraicGeometry.instDescendsAlongSchemeLocallyOfFiniteTypeMinMorphismPropertySurjectiveFlatQuasiCompact
+run_cmd do
+  let decl := Lean.mkIdent <| .str `AlgebraicGeometry <|
+    "instDescendsAlongSchemeLocallyOfFinitePresentation" ++
+      "MinMorphismPropertySurjectiveFlatQuasiCompact"
+  Lean.Elab.Command.elabCommand
+    (← `(command| add_to_ega "IV 2.7.1" "(iv)" $decl:ident))
+run_cmd do
+  let decl := Lean.mkIdent <| .str `AlgebraicGeometry <|
+    "instDescendsAlongSchemeLocallyOfFiniteType" ++
+      "MinMorphismPropertySurjectiveFlatQuasiCompact"
+  Lean.Elab.Command.elabCommand
+    (← `(command| add_to_ega "IV 2.7.1" "(iii)" $decl:ident))
 add_to_ega "IV 2.7.1" "(ii)" AlgebraicGeometry.instQuasiSeparatedFstScheme
 add_to_ega "IV 2.7.1" "(ii)" AlgebraicGeometry.instQuasiSeparatedSndScheme
 add_to_ega "IV 2.7.1" "special case" RingHom.FinitePresentation.codescendsAlong_faithfullyFlat

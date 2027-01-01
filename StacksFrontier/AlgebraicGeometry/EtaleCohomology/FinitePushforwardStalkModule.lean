@@ -48,66 +48,67 @@ namespace AlgebraicGeometry
 
 section Neighborhoods
 
-variable (B : BigEtaleSite.{u}) {X Y : B.Scheme} (f : X ⟶ Y) (y : GeometricPoint Y.1)
+variable (B : BigEtaleSite.{u}) {X Y : B.Scheme} (f : X ⟶ Y) (y : GeometricPoint Y.obj)
 
 /-- A point of an étale neighbourhood and a lift agree after composing to the base `Y`. -/
 private theorem elements_comp_eq_lift_comp
-    (U : (geometricPointFiber B Y.1 Y.property y).Elements) (x : GeometricLifts B f y) :
-    U.2.1 ≫ B.inclusion.map
-      (Over.hom ((SmallEtale.inclusion B Y.1 Y.property).obj U.1)) = x.1 ≫ B.inclusion.map f :=
-  U.2.2.trans x.2.symm
+    (U : (geometricPointFiber B Y.obj Y.property y).Elements) (x : GeometricLifts B f y) :
+    U.val.val ≫ B.inclusion.map
+      (Over.hom
+          ((SmallEtale.inclusion B Y.obj Y.property).obj U.obj)) = x.val ≫ B.inclusion.map f :=
+  U.val.property.trans x.property.symm
 
 /-- The pointed base change `AlgebraicGeometry.liftedEtaleNeighborhood` is functorial in the
 étale neighbourhood: a morphism of neighbourhoods of `ȳ` base changes to a morphism of the pointed
 neighbourhoods of the lift. -/
 public theorem liftedEtaleNeighborhood_map
-    {U V : (geometricPointFiber B Y.1 Y.property y).Elements} (g : U ⟶ V)
+    {U V : (geometricPointFiber B Y.obj Y.property y).Elements} (g : U ⟶ V)
     (x : GeometricLifts B f y) :
-    (geometricPointFiber B X.1 X.property
-      (geometricPointLift (B.inclusion.map f) y x)).map ((smallEtaleBaseChange B f).map g.1)
-      (liftedEtaleNeighborhood B f y x U).2 = (liftedEtaleNeighborhood B f y x V).2 := by
+    (geometricPointFiber B X.obj X.property
+      (geometricPointLift (B.inclusion.map f) y x)).map ((smallEtaleBaseChange B f).map g.hom)
+      (liftedEtaleNeighborhood B f y x U).val = (liftedEtaleNeighborhood B f y x V).val := by
   let := hasPullbacks_bigEtaleSite B
   let := preservesPullbacks_bigEtaleSiteInclusion B
   apply Subtype.ext
   let hpb := (IsPullback.of_hasPullback
-    (Over.hom ((SmallEtale.inclusion B Y.1 Y.property).obj V.1)) f).map B.inclusion
+    (Over.hom ((SmallEtale.inclusion B Y.obj Y.property).obj V.obj)) f).map B.inclusion
   let hpbU := (IsPullback.of_hasPullback
-    (Over.hom ((SmallEtale.inclusion B Y.1 Y.property).obj U.1)) f).map B.inclusion
+    (Over.hom ((SmallEtale.inclusion B Y.obj Y.property).obj U.obj)) f).map B.inclusion
   have wU := elements_comp_eq_lift_comp B f y U x
   have wV := elements_comp_eq_lift_comp B f y V x
-  show hpbU.lift U.2.1 x.1 wU ≫ B.inclusion.map
-      ((Over.pullback f).map ((SmallEtale.inclusion B Y.1 Y.property).map g.1)).left =
-    hpb.lift V.2.1 x.1 wV
+  change hpbU.lift U.val.val x.val wU ≫ B.inclusion.map
+      ((Over.pullback f).map ((SmallEtale.inclusion B Y.obj Y.property).map g.hom)).left =
+    hpb.lift V.val.val x.val wV
   apply hpb.hom_ext
   · rw [IsPullback.lift_fst]
-    calc _ = hpbU.lift U.2.1 x.1 wU ≫ B.inclusion.map
-          (((Over.pullback f).map ((SmallEtale.inclusion B Y.1 Y.property).map g.1)).left ≫
-            pullback.fst (Over.hom ((SmallEtale.inclusion B Y.1 Y.property).obj V.1)) f) := by
+    calc _ = hpbU.lift U.val.val x.val wU ≫ B.inclusion.map
+          (((Over.pullback f).map ((SmallEtale.inclusion B Y.obj Y.property).map g.hom)).left ≫
+            pullback.fst (Over.hom ((SmallEtale.inclusion B Y.obj Y.property).obj V.obj)) f) := by
           rw [Functor.map_comp]
           exact Category.assoc _ _ _
-      _ = (hpbU.lift U.2.1 x.1 wU ≫ B.inclusion.map
-            (pullback.fst (Over.hom ((SmallEtale.inclusion B Y.1 Y.property).obj U.1)) f)) ≫
-          B.inclusion.map ((SmallEtale.inclusion B Y.1 Y.property).map g.1).left := by
-          rw [overBaseChangeMap_fst B f ((SmallEtale.inclusion B Y.1 Y.property).map g.1),
+      _ = (hpbU.lift U.val.val x.val wU ≫ B.inclusion.map
+            (pullback.fst (Over.hom ((SmallEtale.inclusion B Y.obj Y.property).obj U.obj)) f)) ≫
+          B.inclusion.map ((SmallEtale.inclusion B Y.obj Y.property).map g.hom).left := by
+          rw [overBaseChangeMap_fst B f ((SmallEtale.inclusion B Y.obj Y.property).map g.hom),
             Functor.map_comp, Category.assoc]
-      _ = V.2.1 := by
+      _ = V.val.val := by
           rw [IsPullback.lift_fst]
-          simpa [geometricPointFiber] using congrArg (fun z => z.1) g.2
+          simpa [geometricPointFiber] using congrArg (fun z => z.val) g.map_val
   · rw [IsPullback.lift_snd]
-    calc _ = hpbU.lift U.2.1 x.1 wU ≫ B.inclusion.map
-          (((Over.pullback f).map ((SmallEtale.inclusion B Y.1 Y.property).map g.1)).left ≫
-            pullback.snd (Over.hom ((SmallEtale.inclusion B Y.1 Y.property).obj V.1)) f) := by
+    calc _ = hpbU.lift U.val.val x.val wU ≫ B.inclusion.map
+          (((Over.pullback f).map ((SmallEtale.inclusion B Y.obj Y.property).map g.hom)).left ≫
+            pullback.snd (Over.hom ((SmallEtale.inclusion B Y.obj Y.property).obj V.obj)) f) := by
           rw [Functor.map_comp]
           exact Category.assoc _ _ _
-      _ = x.1 := by
-          rw [overBaseChangeMap_snd B f ((SmallEtale.inclusion B Y.1 Y.property).map g.1),
+      _ = x.val := by
+          rw [overBaseChangeMap_snd B f ((SmallEtale.inclusion B Y.obj Y.property).map g.hom),
             IsPullback.lift_snd]
 
 end Neighborhoods
 
 section Module
 
-variable (B : BigEtaleSite.{u}) {X Y : B.Scheme} (f : X ⟶ Y) (y : GeometricPoint Y.1)
+variable (B : BigEtaleSite.{u}) {X Y : B.Scheme} (f : X ⟶ Y) (y : GeometricPoint Y.obj)
   (R : Type) [Ring R]
 
 /-- The forgetful functor of `R`-modules commutes with the colimit defining an étale stalk: the
@@ -132,56 +133,56 @@ attribute [local instance] preservesColimitsOfShape_forget_moduleCat_geometricPo
 /-- The cocone of germs at the lift `x̄`: a section of `f_* G` over a neighbourhood `U` of `ȳ`
 is a section of `G` over `U ×_Y X`, and goes to its germ at `U ×_Y X` pointed by `x̄`. -/
 public def finitePushforwardStalkLiftCocone
-    (G : Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{u + 1} R))
+    (G : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} R))
     (x : GeometricLifts B f y) :
-    Cocone ((CategoryOfElements.π (geometricPointFiber B Y.1 Y.property y)).op ⋙
+    Cocone ((Functor.Elements.π (geometricPointFiber B Y.obj Y.property y)).op ⋙
       (((smallEtaleBaseChange B f).sheafPushforwardContinuous (ModuleCat.{u + 1} R)
-        (SmallEtale.topology B Y.1 Y.property)
-        (SmallEtale.topology B X.1 X.property)).obj G).obj) where
-  pt := etaleStalk B X.1 X.property (geometricPointLift (B.inclusion.map f) y x) G.obj
+        (SmallEtale.topology B Y.obj Y.property)
+        (SmallEtale.topology B X.obj X.property)).obj G).obj) where
+  pt := etaleStalk B X.obj X.property (geometricPointLift (B.inclusion.map f) y x) G.obj
   ι :=
-    { app := fun U => colimit.ι ((CategoryOfElements.π (geometricPointFiber B X.1 X.property
+    { app := fun U => colimit.ι ((Functor.Elements.π (geometricPointFiber B X.obj X.property
           (geometricPointLift (B.inclusion.map f) y x))).op ⋙ G.obj)
           (op (liftedEtaleNeighborhood B f y x U.unop))
       naturality := by
         intro U V g
-        let h := CategoryOfElements.homMk (liftedEtaleNeighborhood B f y x V.unop)
-          (liftedEtaleNeighborhood B f y x U.unop) ((smallEtaleBaseChange B f).map g.unop.1)
+        let h := Functor.Elements.homMk (x := liftedEtaleNeighborhood B f y x V.unop)
+          (y := liftedEtaleNeighborhood B f y x U.unop) ((smallEtaleBaseChange B f).map g.unop.hom)
           (liftedEtaleNeighborhood_map B f y g.unop x)
-        change G.obj.map (((smallEtaleBaseChange B f).map g.unop.1).op) ≫
-            colimit.ι ((CategoryOfElements.π (geometricPointFiber B X.1 X.property
+        change G.obj.map (((smallEtaleBaseChange B f).map g.unop.hom).op) ≫
+            colimit.ι ((Functor.Elements.π (geometricPointFiber B X.obj X.property
               (geometricPointLift (B.inclusion.map f) y x))).op ⋙ G.obj)
               (op (liftedEtaleNeighborhood B f y x V.unop)) =
-          colimit.ι ((CategoryOfElements.π (geometricPointFiber B X.1 X.property
+          colimit.ι ((Functor.Elements.π (geometricPointFiber B X.obj X.property
             (geometricPointLift (B.inclusion.map f) y x))).op ⋙ G.obj)
             (op (liftedEtaleNeighborhood B f y x U.unop)) ≫ 𝟙 _
         rw [Category.comp_id]
-        exact colimit.w ((CategoryOfElements.π (geometricPointFiber B X.1 X.property
+        exact colimit.w ((Functor.Elements.π (geometricPointFiber B X.obj X.property
           (geometricPointLift (B.inclusion.map f) y x))).op ⋙ G.obj) h.op }
 
 /-- **The component at a lift of the stalk of a direct image**, for sheaves of `R`-modules:
 the `R`-linear map `(f_* G)_ȳ ⟶ G_x̄` induced by the germs at the pointed base changes. -/
 public def finitePushforwardStalkLiftHom
-    (G : Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{u + 1} R))
+    (G : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} R))
     (x : GeometricLifts B f y) :
-    etaleStalk B Y.1 Y.property y
+    etaleStalk B Y.obj Y.property y
         (((smallEtaleBaseChange B f).sheafPushforwardContinuous (ModuleCat.{u + 1} R)
-          (SmallEtale.topology B Y.1 Y.property)
-          (SmallEtale.topology B X.1 X.property)).obj G).obj ⟶
-      etaleStalk B X.1 X.property (geometricPointLift (B.inclusion.map f) y x) G.obj :=
+          (SmallEtale.topology B Y.obj Y.property)
+          (SmallEtale.topology B X.obj X.property)).obj G).obj ⟶
+      etaleStalk B X.obj X.property (geometricPointLift (B.inclusion.map f) y x) G.obj :=
   colimit.desc _ (finitePushforwardStalkLiftCocone B f y R G x)
 
 /-- The component at a lift on germs. -/
 @[reassoc]
 public theorem ι_finitePushforwardStalkLiftHom
-    (G : Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{u + 1} R))
-    (x : GeometricLifts B f y) (U : (geometricPointFiber B Y.1 Y.property y).Elementsᵒᵖ) :
-    colimit.ι ((CategoryOfElements.π (geometricPointFiber B Y.1 Y.property y)).op ⋙
+    (G : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} R))
+    (x : GeometricLifts B f y) (U : (geometricPointFiber B Y.obj Y.property y).Elementsᵒᵖ) :
+    colimit.ι ((Functor.Elements.π (geometricPointFiber B Y.obj Y.property y)).op ⋙
         (((smallEtaleBaseChange B f).sheafPushforwardContinuous (ModuleCat.{u + 1} R)
-          (SmallEtale.topology B Y.1 Y.property)
-          (SmallEtale.topology B X.1 X.property)).obj G).obj) U ≫
+          (SmallEtale.topology B Y.obj Y.property)
+          (SmallEtale.topology B X.obj X.property)).obj G).obj) U ≫
         finitePushforwardStalkLiftHom B f y R G x =
-      colimit.ι ((CategoryOfElements.π (geometricPointFiber B X.1 X.property
+      colimit.ι ((Functor.Elements.π (geometricPointFiber B X.obj X.property
         (geometricPointLift (B.inclusion.map f) y x))).op ⋙ G.obj)
         (op (liftedEtaleNeighborhood B f y x U.unop)) :=
   colimit.ι_desc (finitePushforwardStalkLiftCocone B f y R G x) U
@@ -204,10 +205,10 @@ public def etaleStalkForgetModuleIso (S : Scheme.{u}) (hS : B.Contains S) (s : G
     (forget (ModuleCat.{u + 1} R)).obj (etaleStalk B S hS s G.obj) ≅
       etaleStalk B S hS s (moduleSheafUnderlyingTypeSheaf B R S hS G).obj :=
   preservesColimitIso (forget (ModuleCat.{u + 1} R))
-      ((CategoryOfElements.π (geometricPointFiber B S hS s)).op ⋙ G.obj) ≪≫
-    (colimit.isColimit (((CategoryOfElements.π (geometricPointFiber B S hS s)).op ⋙ G.obj) ⋙
+      ((Functor.Elements.π (geometricPointFiber B S hS s)).op ⋙ G.obj) ≪≫
+    (colimit.isColimit (((Functor.Elements.π (geometricPointFiber B S hS s)).op ⋙ G.obj) ⋙
       forget (ModuleCat.{u + 1} R))).coconePointUniqueUpToIso
-      (colimit.isColimit ((CategoryOfElements.π (geometricPointFiber B S hS s)).op ⋙
+      (colimit.isColimit ((Functor.Elements.π (geometricPointFiber B S hS s)).op ⋙
         (moduleSheafUnderlyingTypeSheaf B R S hS G).obj))
 
 /-- The comparison of `AlgebraicGeometry.etaleStalkForgetModuleIso` on germs. -/
@@ -215,78 +216,80 @@ public theorem forget_map_ι_etaleStalkForgetModuleIso_hom (S : Scheme.{u}) (hS 
     (s : GeometricPoint S) (G : Sheaf (SmallEtale.topology B S hS) (ModuleCat.{u + 1} R))
     (U : (geometricPointFiber B S hS s).Elementsᵒᵖ) :
     (forget (ModuleCat.{u + 1} R)).map
-        (colimit.ι ((CategoryOfElements.π (geometricPointFiber B S hS s)).op ⋙ G.obj) U) ≫
+        (colimit.ι ((Functor.Elements.π (geometricPointFiber B S hS s)).op ⋙ G.obj) U) ≫
       (etaleStalkForgetModuleIso B R S hS s G).hom =
-    colimit.ι ((CategoryOfElements.π (geometricPointFiber B S hS s)).op ⋙
+    colimit.ι ((Functor.Elements.π (geometricPointFiber B S hS s)).op ⋙
       (moduleSheafUnderlyingTypeSheaf B R S hS G).obj) U := by
-  show _ ≫ (preservesColimitIso _ _).hom ≫ (IsColimit.coconePointUniqueUpToIso _ _).hom = _
+  change _ ≫ (preservesColimitIso _ _).hom ≫ (IsColimit.coconePointUniqueUpToIso _ _).hom = _
   rw [ι_preservesColimitIso_hom_assoc]
   exact IsColimit.comp_coconePointUniqueUpToIso_hom _ _ U
 
 /-- The underlying function of the component at a lift is the component for the underlying
 sheaf of sets. -/
 public theorem finitePushforwardStalkLiftHom_forget
-    (G : Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{u + 1} R))
+    (G : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} R))
     (x : GeometricLifts B f y)
-    (z : (forget (ModuleCat.{u + 1} R)).obj (etaleStalk B Y.1 Y.property y
+    (z : (forget (ModuleCat.{u + 1} R)).obj (etaleStalk B Y.obj Y.property y
         (((smallEtaleBaseChange B f).sheafPushforwardContinuous (ModuleCat.{u + 1} R)
-          (SmallEtale.topology B Y.1 Y.property)
-          (SmallEtale.topology B X.1 X.property)).obj G).obj)) :
-    (etaleStalkForgetModuleIso B R X.1 X.property _ G).hom
+          (SmallEtale.topology B Y.obj Y.property)
+          (SmallEtale.topology B X.obj X.property)).obj G).obj)) :
+    (etaleStalkForgetModuleIso B R X.obj X.property _ G).hom
         ((finitePushforwardStalkLiftHom B f y R G x).hom z) =
-      finitePushforwardStalkComponent B f y (moduleSheafUnderlyingTypeSheaf B R X.1 X.property G) x
-        ((etaleStalkForgetModuleIso B R Y.1 Y.property y
+      finitePushforwardStalkComponent B f y (moduleSheafUnderlyingTypeSheaf B R X.obj
+          X.property G) x
+        ((etaleStalkForgetModuleIso B R Y.obj Y.property y
           (((smallEtaleBaseChange B f).sheafPushforwardContinuous (ModuleCat.{u + 1} R)
-            (SmallEtale.topology B Y.1 Y.property)
-            (SmallEtale.topology B X.1 X.property)).obj G)).hom z) := by
-  let D := (CategoryOfElements.π (geometricPointFiber B Y.1 Y.property y)).op ⋙
+            (SmallEtale.topology B Y.obj Y.property)
+            (SmallEtale.topology B X.obj X.property)).obj G)).hom z) := by
+  let D := (Functor.Elements.π (geometricPointFiber B Y.obj Y.property y)).op ⋙
     (((smallEtaleBaseChange B f).sheafPushforwardContinuous (ModuleCat.{u + 1} R)
-      (SmallEtale.topology B Y.1 Y.property) (SmallEtale.topology B X.1 X.property)).obj G).obj
-  let E := (CategoryOfElements.π (geometricPointFiber B X.1 X.property
+      (SmallEtale.topology B Y.obj Y.property) (SmallEtale.topology B X.obj X.property)).obj G).obj
+  let E := (Functor.Elements.π (geometricPointFiber B X.obj X.property
     (geometricPointLift (B.inclusion.map f) y x))).op ⋙ G.obj
   obtain ⟨U, t, rfl⟩ := Types.jointly_surjective_of_isColimit
     (isColimitOfPreserves (forget (ModuleCat.{u + 1} R)) (colimit.isColimit D)) z
   have h1 : (finitePushforwardStalkLiftHom B f y R G x).hom ((colimit.ι D U).hom t) =
       (colimit.ι E (op (liftedEtaleNeighborhood B f y x U.unop))).hom t :=
     congrArg (fun φ => φ.hom t) (ι_finitePushforwardStalkLiftHom B f y R G x U)
-  have h2 := ConcreteCategory.congr_hom (forget_map_ι_etaleStalkForgetModuleIso_hom B R X.1
+  have h2 := ConcreteCategory.congr_hom (forget_map_ι_etaleStalkForgetModuleIso_hom B R X.obj
     X.property (geometricPointLift (B.inclusion.map f) y x) G
     (op (liftedEtaleNeighborhood B f y x U.unop))) t
-  have h3 := ConcreteCategory.congr_hom (forget_map_ι_etaleStalkForgetModuleIso_hom B R Y.1
+  have h3 := ConcreteCategory.congr_hom (forget_map_ι_etaleStalkForgetModuleIso_hom B R Y.obj
     Y.property y (((smallEtaleBaseChange B f).sheafPushforwardContinuous (ModuleCat.{u + 1} R)
-      (SmallEtale.topology B Y.1 Y.property) (SmallEtale.topology B X.1 X.property)).obj G) U) t
-  show (etaleStalkForgetModuleIso B R X.1 X.property _ G).hom
+      (SmallEtale.topology B Y.obj Y.property) (SmallEtale.topology B X.obj X.property)).obj G) U) t
+  change (etaleStalkForgetModuleIso B R X.obj X.property _ G).hom
       ((finitePushforwardStalkLiftHom B f y R G x).hom ((colimit.ι D U).hom t)) =
-    finitePushforwardStalkComponent B f y (moduleSheafUnderlyingTypeSheaf B R X.1 X.property G) x
-      ((etaleStalkForgetModuleIso B R Y.1 Y.property y _).hom ((colimit.ι D U).hom t))
+    finitePushforwardStalkComponent B f y (moduleSheafUnderlyingTypeSheaf B R X.obj X.property G) x
+      ((etaleStalkForgetModuleIso B R Y.obj Y.property y _).hom ((colimit.ι D U).hom t))
   rw [h1]
   refine h2.trans ?_
   refine Eq.trans ?_ (congrArg (finitePushforwardStalkComponent B f y
-    (moduleSheafUnderlyingTypeSheaf B R X.1 X.property G) x) h3).symm
+    (moduleSheafUnderlyingTypeSheaf B R X.obj X.property G) x) h3).symm
   exact (finitePushforwardStalkComponent_germ B f y
-    (moduleSheafUnderlyingTypeSheaf B R X.1 X.property G) x U.unop t).symm
+    (moduleSheafUnderlyingTypeSheaf B R X.obj X.property G) x U.unop t).symm
 
 /-- **Tag 03QP (1) for sheaves of modules.** For a finite `f`, the components at the lifts of
 `ȳ` together give a bijection from the stalk of `f_* G` at `ȳ` onto the product of the stalks of
 `G` at the lifts. -/
 public theorem bijective_finitePushforwardStalkLiftHom [IsFinite (B.inclusion.map f)]
-    (G : Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{u + 1} R)) :
-    Function.Bijective (fun (z : etaleStalk (A := ModuleCat.{u + 1} R) B Y.1 Y.property y
+    (G : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} R)) :
+    Function.Bijective (fun (z : etaleStalk (A := ModuleCat.{u + 1} R) B Y.obj Y.property y
         (((smallEtaleBaseChange B f).sheafPushforwardContinuous (ModuleCat.{u + 1} R)
-          (SmallEtale.topology B Y.1 Y.property)
-          (SmallEtale.topology B X.1 X.property)).obj G).obj) (x : GeometricLifts B f y) =>
+          (SmallEtale.topology B Y.obj Y.property)
+          (SmallEtale.topology B X.obj X.property)).obj G).obj) (x : GeometricLifts B f y) =>
       (finitePushforwardStalkLiftHom B f y R G x).hom z) := by
-  let eY := etaleStalkForgetModuleIso B R Y.1 Y.property y
+  let eY := etaleStalkForgetModuleIso B R Y.obj Y.property y
     (((smallEtaleBaseChange B f).sheafPushforwardContinuous (ModuleCat.{u + 1} R)
-      (SmallEtale.topology B Y.1 Y.property) (SmallEtale.topology B X.1 X.property)).obj G)
+      (SmallEtale.topology B Y.obj Y.property) (SmallEtale.topology B X.obj X.property)).obj G)
   let eX := fun x : GeometricLifts B f y =>
-    etaleStalkForgetModuleIso B R X.1 X.property (geometricPointLift (B.inclusion.map f) y x) G
-  let e := finitePushforwardStalkEquiv B f y (moduleSheafUnderlyingTypeSheaf B R X.1 X.property G)
+    etaleStalkForgetModuleIso B R X.obj X.property (geometricPointLift (B.inclusion.map f) y x) G
+  let e := finitePushforwardStalkEquiv B f y (moduleSheafUnderlyingTypeSheaf B R X.obj X.property G)
   have hc : (fun z x => (eX x).hom ((finitePushforwardStalkLiftHom B f y R G x).hom z)) =
       (fun z => e (eY.hom z)) := by
     funext z x
     exact (finitePushforwardStalkLiftHom_forget B f y R G x z).trans
-      (finitePushforwardStalkEquiv_apply B f y (moduleSheafUnderlyingTypeSheaf B R X.1 X.property G)
+      (finitePushforwardStalkEquiv_apply B f y
+          (moduleSheafUnderlyingTypeSheaf B R X.obj X.property G)
         (eY.hom z) x).symm
   have hb : Function.Bijective
       (fun z x => (eX x).hom ((finitePushforwardStalkLiftHom B f y R G x).hom z)) := by
@@ -300,13 +303,13 @@ end Module
 
 section PointChange
 
-variable (B : BigEtaleSite.{u}) {X Y : B.Scheme} (f : X ⟶ Y) {y₁ y₂ : GeometricPoint Y.1}
+variable (B : BigEtaleSite.{u}) {X Y : B.Scheme} (f : X ⟶ Y) {y₁ y₂ : GeometricPoint Y.obj}
   (θ : GeometricPoint.Hom y₁ y₂)
 
 /-- A morphism of geometric points `θ : ȳ₁ ⟶ ȳ₂` carries a lift `x̄` of `ȳ₂` to the lift
 `θ ≫ x̄` of `ȳ₁`. -/
 public def GeometricLifts.comap (x : GeometricLifts B f y₂) : GeometricLifts B f y₁ :=
-  ⟨θ.hom ≫ x.1, by rw [Category.assoc, x.2, θ.comm]⟩
+  ⟨θ.hom ≫ x.val, by rw [Category.assoc, x.property, θ.comm]⟩
 
 /-- The morphism of geometric points of `X` from the lift `θ ≫ x̄` to the lift `x̄`. -/
 public def GeometricLifts.liftHom (x : GeometricLifts B f y₂) :
@@ -318,22 +321,22 @@ public def GeometricLifts.liftHom (x : GeometricLifts B f y₂) :
 /-- The pointed base change of the restriction along `θ` of a neighbourhood of `ȳ₂` is the
 restriction along `θ` of its pointed base change. -/
 public theorem liftedEtaleNeighborhood_neighborhoodFunctor_comap (x : GeometricLifts B f y₂)
-    (U : (geometricPointFiber B Y.1 Y.property y₂).Elements) :
+    (U : (geometricPointFiber B Y.obj Y.property y₂).Elements) :
     liftedEtaleNeighborhood B f y₁ (GeometricLifts.comap B f θ x)
-        ((neighborhoodFunctor B Y.1 Y.property θ).obj U) =
-      (neighborhoodFunctor B X.1 X.property (GeometricLifts.liftHom B f θ x)).obj
+        ((neighborhoodFunctor B Y.obj Y.property θ).obj U) =
+      (neighborhoodFunctor B X.obj X.property (GeometricLifts.liftHom B f θ x)).obj
         (liftedEtaleNeighborhood B f y₂ x U) := by
   let := hasPullbacks_bigEtaleSite B
   let := preservesPullbacks_bigEtaleSiteInclusion B
-  refine congrArg (Sigma.mk _) (Subtype.ext ?_)
+  refine congrArg (Functor.elementsMk _ _) (Subtype.ext ?_)
   let hpb := (IsPullback.of_hasPullback
-    (Over.hom ((SmallEtale.inclusion B Y.1 Y.property).obj U.1)) f).map B.inclusion
+    (Over.hom ((SmallEtale.inclusion B Y.obj Y.property).obj U.obj)) f).map B.inclusion
   have w₂ := elements_comp_eq_lift_comp B f y₂ U x
-  have w₁ : (θ.hom ≫ U.2.1) ≫ B.inclusion.map
-      (Over.hom ((SmallEtale.inclusion B Y.1 Y.property).obj U.1)) =
-        (θ.hom ≫ x.1) ≫ B.inclusion.map f := by
+  have w₁ : (θ.hom ≫ U.val.val) ≫ B.inclusion.map
+      (Over.hom ((SmallEtale.inclusion B Y.obj Y.property).obj U.obj)) =
+        (θ.hom ≫ x.val) ≫ B.inclusion.map f := by
     rw [Category.assoc, w₂, Category.assoc]
-  show hpb.lift (θ.hom ≫ U.2.1) (θ.hom ≫ x.1) w₁ = θ.hom ≫ hpb.lift U.2.1 x.1 w₂
+  change hpb.lift (θ.hom ≫ U.val.val) (θ.hom ≫ x.val) w₁ = θ.hom ≫ hpb.lift U.val.val x.val w₂
   apply hpb.hom_ext
   · rw [IsPullback.lift_fst, Category.assoc, IsPullback.lift_fst]
   · rw [IsPullback.lift_snd, Category.assoc, IsPullback.lift_snd]
@@ -345,42 +348,45 @@ points**: for `θ : ȳ₁ ⟶ ȳ₂` and a lift `x̄` of `ȳ₂`, the action of 
 the component at `θ ≫ x̄` is the component at `x̄` followed by the action of `θ` on `G`, along the
 morphism of geometric points `θ ≫ x̄ ⟶ x̄`. -/
 public theorem geometricPointStalkMap_comp_finitePushforwardStalkLiftHom
-    (G : Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{u + 1} R))
+    (G : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} R))
     (x : GeometricLifts B f y₂) :
-    (geometricPointStalkMap B Y.1 Y.property θ (ModuleCat.{u + 1} R)).app
+    (geometricPointStalkMap B Y.obj Y.property θ (ModuleCat.{u + 1} R)).app
         (((smallEtaleBaseChange B f).sheafPushforwardContinuous (ModuleCat.{u + 1} R)
-          (SmallEtale.topology B Y.1 Y.property)
-          (SmallEtale.topology B X.1 X.property)).obj G).obj ≫
+          (SmallEtale.topology B Y.obj Y.property)
+          (SmallEtale.topology B X.obj X.property)).obj G).obj ≫
         finitePushforwardStalkLiftHom B f y₁ R G (GeometricLifts.comap B f θ x) =
       finitePushforwardStalkLiftHom B f y₂ R G x ≫
-        (geometricPointStalkMap B X.1 X.property (GeometricLifts.liftHom B f θ x)
+        (geometricPointStalkMap B X.obj X.property (GeometricLifts.liftHom B f θ x)
           (ModuleCat.{u + 1} R)).app G.obj := by
-  have hY : (geometricPointStalkMap B Y.1 Y.property θ (ModuleCat.{u + 1} R)).app
+  have hY : (geometricPointStalkMap B Y.obj Y.property θ (ModuleCat.{u + 1} R)).app
       (((smallEtaleBaseChange B f).sheafPushforwardContinuous (ModuleCat.{u + 1} R)
-        (SmallEtale.topology B Y.1 Y.property) (SmallEtale.topology B X.1 X.property)).obj G).obj =
-      colimit.pre ((CategoryOfElements.π (geometricPointFiber B Y.1 Y.property y₁)).op ⋙
+        (SmallEtale.topology B Y.obj Y.property)
+            (SmallEtale.topology B X.obj X.property)).obj G).obj =
+      colimit.pre ((Functor.Elements.π (geometricPointFiber B Y.obj Y.property y₁)).op ⋙
         (((smallEtaleBaseChange B f).sheafPushforwardContinuous (ModuleCat.{u + 1} R)
-          (SmallEtale.topology B Y.1 Y.property) (SmallEtale.topology B X.1 X.property)).obj G).obj)
-        (neighborhoodFunctor B Y.1 Y.property θ).op := rfl
-  have hX : (geometricPointStalkMap B X.1 X.property (GeometricLifts.liftHom B f θ x)
+          (SmallEtale.topology B Y.obj Y.property)
+              (SmallEtale.topology B X.obj X.property)).obj G).obj)
+        (neighborhoodFunctor B Y.obj Y.property θ).op := rfl
+  have hX : (geometricPointStalkMap B X.obj X.property (GeometricLifts.liftHom B f θ x)
       (ModuleCat.{u + 1} R)).app G.obj =
-      colimit.pre ((CategoryOfElements.π (geometricPointFiber B X.1 X.property
+      colimit.pre ((Functor.Elements.π (geometricPointFiber B X.obj X.property
         (geometricPointLift (B.inclusion.map f) y₁ (GeometricLifts.comap B f θ x)))).op ⋙ G.obj)
-        (neighborhoodFunctor B X.1 X.property (GeometricLifts.liftHom B f θ x)).op := rfl
+        (neighborhoodFunctor B X.obj X.property (GeometricLifts.liftHom B f θ x)).op := rfl
   rw [hY, hX]
   apply colimit.hom_ext
   intro U
-  refine (colimit.ι_pre_assoc ((CategoryOfElements.π (geometricPointFiber B Y.1 Y.property y₁)).op ⋙
+  refine (colimit.ι_pre_assoc ((Functor.Elements.π (geometricPointFiber B Y.obj Y.property y₁)).op ⋙
       (((smallEtaleBaseChange B f).sheafPushforwardContinuous (ModuleCat.{u + 1} R)
-        (SmallEtale.topology B Y.1 Y.property) (SmallEtale.topology B X.1 X.property)).obj G).obj)
-      (neighborhoodFunctor B Y.1 Y.property θ).op U _).trans ?_
+        (SmallEtale.topology B Y.obj Y.property)
+            (SmallEtale.topology B X.obj X.property)).obj G).obj)
+      (neighborhoodFunctor B Y.obj Y.property θ).op U _).trans ?_
   refine (ι_finitePushforwardStalkLiftHom B f y₁ R G (GeometricLifts.comap B f θ x) _).trans ?_
   refine Eq.trans ?_ ((ι_finitePushforwardStalkLiftHom_assoc B f y₂ R G x U _).trans
-    (colimit.ι_pre ((CategoryOfElements.π (geometricPointFiber B X.1 X.property
+    (colimit.ι_pre ((Functor.Elements.π (geometricPointFiber B X.obj X.property
         (geometricPointLift (B.inclusion.map f) y₁ (GeometricLifts.comap B f θ x)))).op ⋙ G.obj)
-      (neighborhoodFunctor B X.1 X.property (GeometricLifts.liftHom B f θ x)).op
+      (neighborhoodFunctor B X.obj X.property (GeometricLifts.liftHom B f θ x)).op
       (op (liftedEtaleNeighborhood B f y₂ x U.unop)))).symm
-  exact eq_of_heq (congr_arg_heq (colimit.ι ((CategoryOfElements.π (geometricPointFiber B X.1
+  exact eq_of_heq (congr_arg_heq (colimit.ι ((Functor.Elements.π (geometricPointFiber B X.obj
     X.property (geometricPointLift (B.inclusion.map f) y₁ (GeometricLifts.comap B f θ x)))).op ⋙
       G.obj)) (congrArg op (liftedEtaleNeighborhood_neighborhoodFunctor_comap B f θ x U.unop)))
 
@@ -389,17 +395,17 @@ of `ȳ₁` equal to `θ ≫ x̄` and any morphism of geometric points `μ ⟶ x�
 that of `θ`; for an endomorphism `θ` of `ȳ` and a lift `x̄` fixed by it, this reads the action of
 `θ` on the summand of `x̄` as an endomorphism of the geometric point `x̄`. -/
 public theorem geometricPointStalkMap_comp_finitePushforwardStalkLiftHom_of_eq
-    (G : Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{u + 1} R))
-    (μ : GeometricLifts B f y₁) (x : GeometricLifts B f y₂) (hμ : μ.1 = θ.hom ≫ x.1)
+    (G : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} R))
+    (μ : GeometricLifts B f y₁) (x : GeometricLifts B f y₂) (hμ : μ.val = θ.hom ≫ x.val)
     (θX : GeometricPoint.Hom (geometricPointLift (B.inclusion.map f) y₁ μ)
       (geometricPointLift (B.inclusion.map f) y₂ x)) (hθ : θX.hom = θ.hom) :
-    (geometricPointStalkMap B Y.1 Y.property θ (ModuleCat.{u + 1} R)).app
+    (geometricPointStalkMap B Y.obj Y.property θ (ModuleCat.{u + 1} R)).app
         (((smallEtaleBaseChange B f).sheafPushforwardContinuous (ModuleCat.{u + 1} R)
-          (SmallEtale.topology B Y.1 Y.property)
-          (SmallEtale.topology B X.1 X.property)).obj G).obj ≫
+          (SmallEtale.topology B Y.obj Y.property)
+          (SmallEtale.topology B X.obj X.property)).obj G).obj ≫
         finitePushforwardStalkLiftHom B f y₁ R G μ =
       finitePushforwardStalkLiftHom B f y₂ R G x ≫
-        (geometricPointStalkMap B X.1 X.property θX (ModuleCat.{u + 1} R)).app G.obj := by
+        (geometricPointStalkMap B X.obj X.property θX (ModuleCat.{u + 1} R)).app G.obj := by
   obtain rfl : μ = GeometricLifts.comap B f θ x := Subtype.ext hμ
   obtain ⟨h, c⟩ := θX
   subst hθ

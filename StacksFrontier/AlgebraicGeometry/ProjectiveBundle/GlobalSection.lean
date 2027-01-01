@@ -108,8 +108,7 @@ universe u
 
 namespace Stacks.RelativeProj
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-  Stacks.SheafOfModules.TensorSheafification.structureSheaf
+attribute [local implicit_reducible] Stacks.SheafOfModules.TensorSheafification.structureSheaf
 
 variable {X : Scheme.{u}} {F L : X.Modules} [F.IsQuasicoherent]
   [AlgebraicGeometry.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L]
@@ -119,12 +118,12 @@ sections are glued over. Triviality is recorded as `Nonempty` of an isomorphism 
 site, which is the form `Stacks.LineBundle.Situation.exists_trivializing_affineOpen` produces. -/
 public def TrivAffineOpens (L : X.Modules) : Type u :=
   {V : X.affineOpens //
-    Nonempty (L.over V.1 ≅ SheafOfModules.unit (X.ringCatSheaf.over V.1))}
+    Nonempty (L.over V.val ≅ SheafOfModules.unit (X.ringCatSheaf.over V.val))}
 
 /-- The trivializing affine opens are ordered by inclusion. -/
 public instance : Preorder (TrivAffineOpens L) :=
   inferInstanceAs <| Preorder {V : X.affineOpens //
-    Nonempty (L.over V.1 ≅ SheafOfModules.unit (X.ringCatSheaf.over V.1))}
+    Nonempty (L.over V.val ≅ SheafOfModules.unit (X.ringCatSheaf.over V.val))}
 
 /-- **The affine opens on which `ℒ` is trivial are a basis of the topology of `X`.** At each
 point there is *some* trivializing affine open, but to get a basis one must be able to shrink it
@@ -134,14 +133,14 @@ trivialization to it, by
 and `…ProjInvertibleLocus.exists_overIsoUnit_restrictIsoUnitOfOverIsoUnit_eq` to read the result
 back on the restricted site. -/
 public theorem exists_trivAffineOpen_mem_le {U : X.Opens} {x : X} (hxU : x ∈ U) :
-    ∃ V : TrivAffineOpens L, x ∈ V.1.1 ∧ V.1.1 ≤ U := by
+    ∃ V : TrivAffineOpens L, x ∈ V.val.val ∧ V.val.val ≤ U := by
   obtain ⟨V₀, hxV₀, ⟨e₀⟩⟩ := (invertibleSituation L).exists_trivializing_affineOpen x
   obtain ⟨W, hWaff, hxW, hWle⟩ :=
     TopologicalSpace.Opens.isBasis_iff_nbhd.mp X.isBasis_affineOpens
-      (show x ∈ V₀.1 ⊓ U from ⟨hxV₀, hxU⟩)
-  have hWV₀ : W ≤ V₀.1 := fun _ hy => (hWle hy).1
+      (show x ∈ V₀.val ⊓ U from ⟨hxV₀, hxU⟩)
+  have hWV₀ : W ≤ V₀.val := fun _ hy => (hWle hy).1
   obtain ⟨e, -⟩ := exists_overIsoUnit_restrictIsoUnitOfOverIsoUnit_eq W L
-    (restrictTrivializationOfLE hWV₀ L (restrictIsoUnitOfOverIsoUnit V₀.1 L e₀))
+    (restrictTrivializationOfLE hWV₀ L (restrictIsoUnitOfOverIsoUnit V₀.val L e₀))
   exact ⟨⟨⟨W, hWaff⟩, ⟨e⟩⟩, hxW, fun _ hy => (hWle hy).2⟩
 
 variable (L) in
@@ -150,8 +149,8 @@ the basis property at the top open. -/
 @[simps I₀ X f]
 public def trivCover : X.OpenCover where
   I₀ := TrivAffineOpens L
-  X V := V.1.1
-  f V := V.1.1.ι
+  X V := V.val.val
+  f V := V.val.val.ι
   mem₀ := by
     rw [Scheme.presieve₀_mem_precoverage_iff]
     refine ⟨fun x ↦ ?_, inferInstance⟩
@@ -168,16 +167,16 @@ inclusion of the images, which is what
 public instance : (trivCover L).LocallyDirected :=
   .ofIsBasisOpensRange
     (fun {i j} => by
-      change i.1.1 ≤ j.1.1 ↔
-        Scheme.Hom.opensRange i.1.1.ι ≤ Scheme.Hom.opensRange j.1.1.ι
+      change i.val.val ≤ j.val.val ↔
+        Scheme.Hom.opensRange i.val.val.ι ≤ Scheme.Hom.opensRange j.val.val.ι
       rw [Scheme.Opens.opensRange_ι, Scheme.Opens.opensRange_ι]) <| by
     have hfun : (fun i : (trivCover L).I₀ => Scheme.Hom.opensRange ((trivCover L).f i)) =
-        (fun i : TrivAffineOpens L => i.1.1) :=
-      funext fun i => Scheme.Opens.opensRange_ι i.1.1
+        (fun i : TrivAffineOpens L => i.val.val) :=
+      funext fun i => Scheme.Opens.opensRange_ι i.val.val
     rw [hfun, TopologicalSpace.Opens.isBasis_iff_nbhd]
     intro U x hxU
     obtain ⟨V, hxV, hVU⟩ := exists_trivAffineOpen_mem_le (L := L) hxU
-    exact ⟨V.1.1, ⟨V, rfl⟩, hxV, hVU⟩
+    exact ⟨V.val.val, ⟨V, rfl⟩, hxV, hVU⟩
 
 /-- **The transition maps of the cover are `AlgebraicGeometry.Scheme.homOfLE`**, on the nose:
 both are `AlgebraicGeometry.IsOpenImmersion.lift` of the two inclusions. -/
@@ -203,8 +202,9 @@ public theorem surjective_app_of_isAffineOpen_of_epi (q : F ⟶ L) [Epi q] {V : 
 `Stacks.RelativeProj.localSection` at a chosen trivialization. The choice is immaterial by
 `Stacks.RelativeProj.localSection_congr`. -/
 public def localSectionFamily (q : F ⟶ L) [Epi q] (V : TrivAffineOpens L) :
-    V.1.1.toScheme ⟶ projectiveBundle X F :=
-  localSection V.1.1 q V.2.some V.1.2 (surjective_app_of_isAffineOpen_of_epi q V.1.2)
+    V.val.val.toScheme ⟶ projectiveBundle X F :=
+  localSection V.val.val q V.property.some V.val.property (surjective_app_of_isAffineOpen_of_epi q
+      V.val.property)
 
 /-- **The local sections agree under the transition maps of the cover.** This is
 `Stacks.RelativeProj.homOfLE_comp_localSection_eq` verbatim, the transition maps being
@@ -213,8 +213,10 @@ the two members, which that lemma allows. -/
 public theorem trans_comp_localSectionFamily (q : F ⟶ L) [Epi q]
     {V W : TrivAffineOpens L} (hVW : V ⟶ W) :
     Scheme.Cover.trans (trivCover L) hVW ≫ localSectionFamily q W = localSectionFamily q V :=
-  homOfLE_comp_localSection_eq q W.2.some V.2.some (leOfHom hVW) V.1.2 W.1.2
-    (surjective_app_of_isAffineOpen_of_epi q W.1.2) (surjective_app_of_isAffineOpen_of_epi q V.1.2)
+  homOfLE_comp_localSection_eq q W.property.some V.property.some (leOfHom
+      hVW) V.val.property W.val.property
+    (surjective_app_of_isAffineOpen_of_epi q W.val.property) (surjective_app_of_isAffineOpen_of_epi
+        q V.val.property)
 
 /-- **The section of `π : 𝐏(ℰ) ⟶ X` attached to an invertible quotient `q : ℰ ↠ ℒ`**: the local
 sections, glued over the cover of `X` by the affine opens trivializing `ℒ`. -/
@@ -224,7 +226,7 @@ public def globalSection (q : F ⟶ L) [Epi q] : X ⟶ projectiveBundle X F :=
 
 /-- The glued section restricted to a member of the cover is the local section there. -/
 private theorem ι_comp_globalSection_aux (q : F ⟶ L) [Epi q] (V : TrivAffineOpens L) :
-    V.1.1.ι ≫ globalSection q = localSectionFamily q V :=
+    V.val.val.ι ≫ globalSection q = localSectionFamily q V :=
   Scheme.OpenCover.map_glueMorphismsOfLocallyDirected (trivCover L) (localSectionFamily q)
     (trans_comp_localSectionFamily q) V
 
@@ -236,15 +238,15 @@ public theorem globalSection_comp_projectiveBundleToBase (q : F ⟶ L) [Epi q] :
   refine (trivCover L).hom_ext _ _ fun V => ?_
   rw [← Category.assoc]
   exact (congrArg (· ≫ projectiveBundleToBase X F) (ι_comp_globalSection_aux q V)).trans
-    ((localSection_comp_projectiveBundleToBase V.1.1 q V.2.some V.1.2
-      (surjective_app_of_isAffineOpen_of_epi q V.1.2)).trans (Category.comp_id _).symm)
+    ((localSection_comp_projectiveBundleToBase V.val.val q V.property.some V.val.property
+      (surjective_app_of_isAffineOpen_of_epi q V.val.property)).trans (Category.comp_id _).symm)
 
 /-- **The glued section restricted to a member of the cover is the local section there.** This is
 `AlgebraicGeometry.Scheme.OpenCover.map_glueMorphismsOfLocallyDirected` at
 `Stacks.RelativeProj.localSectionFamily`, the transition maps of `Stacks.RelativeProj.trivCover`
 being the inclusions of its members. -/
 public theorem ι_comp_globalSection (q : F ⟶ L) [Epi q] (V : TrivAffineOpens L) :
-    V.1.1.ι ≫ globalSection q = localSectionFamily q V :=
+    V.val.val.ι ≫ globalSection q = localSectionFamily q V :=
   ι_comp_globalSection_aux q V
 
 /-- **The glued section restricted to a member of the cover is the local section built there from
@@ -253,12 +255,12 @@ absorbed by `Stacks.RelativeProj.localSection_congr`, so a consumer holding its 
 of `ℒ` over the member reads the restriction of `Stacks.RelativeProj.globalSection` as the local
 section of that trivialisation. -/
 public theorem ι_comp_globalSection_eq_localSection (q : F ⟶ L) [Epi q] (V : TrivAffineOpens L)
-    (e : L.over V.1.1 ≅ SheafOfModules.unit (X.ringCatSheaf.over V.1.1))
-    (hq : Function.Surjective (q.val.app (op V.1.1))) :
-    V.1.1.ι ≫ globalSection q = localSection V.1.1 q e V.1.2 hq :=
+    (e : L.over V.val.val ≅ SheafOfModules.unit (X.ringCatSheaf.over V.val.val))
+    (hq : Function.Surjective (q.val.app (op V.val.val))) :
+    V.val.val.ι ≫ globalSection q = localSection V.val.val q e V.val.property hq :=
   (ι_comp_globalSection q V).trans
-    (localSection_congr V.1.1 q V.1.2 V.2.some e
-      (surjective_app_of_isAffineOpen_of_epi q V.1.2) hq)
+    (localSection_congr V.val.val q V.val.property V.property.some e
+      (surjective_app_of_isAffineOpen_of_epi q V.val.property) hq)
 
 /-- **Every invertible quotient of `ℰ` gives a section of `π : 𝐏(ℰ) ⟶ X`.**
 

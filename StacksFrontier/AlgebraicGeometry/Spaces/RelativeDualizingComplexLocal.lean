@@ -28,6 +28,10 @@ Stacks 0E5X). Over an affine `Y'` the map `L(g')^* ω ⟶ a'(𝒪_{Y'})` adjoint
   affine case.
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -37,9 +41,6 @@ universe u v
 namespace AlgebraicGeometry.Space
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   (hZ : B.Contains (⊤_ Scheme.{u}))
@@ -113,9 +114,10 @@ variable {X Y X' Y' : AlgebraicSpaces B S hS} {f : X ⟶ Y} (hfp : IsFinitePrese
 /-- The base change condition only depends on the morphisms of the cartesian square. -/
 theorem isAffineBaseChangePair_of_eq {g₁ g₂ : Y' ⟶ Y} {f' : X' ⟶ Y'} {g'₁ g'₂ : X' ⟶ X}
     (sq₁ : IsPullback g'₁ f' f g₁) (sq₂ : IsPullback g'₂ f' f g₂) (hg : g₁ = g₂)
-    (hg' : g'₁ = g'₂) (hY' : IsAffineSpace B S hS Y'.1)
-    {ω : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)}
-    {τ : (derivedModulePushforward B S hS f).obj ω ⟶ (derivedStructureSheaf B S hS Y.1 Y.2).obj}
+    (hg' : g'₁ = g'₂) (hY' : IsAffineSpace B S hS Y'.obj)
+    {ω : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)}
+    {τ : (derivedModulePushforward B S hS f).obj ω ⟶ (derivedStructureSheaf B S hS Y.obj
+        Y.property).obj}
     (h : IsAffineBaseChangePair hZ sq₁ hfp hY' ω τ) :
     IsAffineBaseChangePair hZ sq₂ hfp hY' ω τ := by
   subst hg hg'
@@ -125,10 +127,12 @@ theorem isAffineBaseChangePair_of_eq {g₁ g₂ : Y' ⟶ Y} {f' : X' ⟶ Y'} {g'
 `τ₂` to `τ₁` and the base change of `(ω₂, τ₂)` to an affine `Y'` is `(a'(𝒪_{Y'}), Tr)`, then so is
 that of `(ω₁, τ₁)`. -/
 theorem isAffineBaseChangePair_of_iso {g : Y' ⟶ Y} {f' : X' ⟶ Y'} {g' : X' ⟶ X}
-    (sq : IsPullback g' f' f g) (hY' : IsAffineSpace B S hS Y'.1)
-    {ω₁ ω₂ : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)} (e : ω₁ ≅ ω₂)
-    {τ₁ : (derivedModulePushforward B S hS f).obj ω₁ ⟶ (derivedStructureSheaf B S hS Y.1 Y.2).obj}
-    {τ₂ : (derivedModulePushforward B S hS f).obj ω₂ ⟶ (derivedStructureSheaf B S hS Y.1 Y.2).obj}
+    (sq : IsPullback g' f' f g) (hY' : IsAffineSpace B S hS Y'.obj)
+    {ω₁ ω₂ : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)} (e : ω₁ ≅ ω₂)
+    {τ₁ : (derivedModulePushforward B S hS f).obj ω₁ ⟶ (derivedStructureSheaf B S hS Y.obj
+        Y.property).obj}
+    {τ₂ : (derivedModulePushforward B S hS f).obj ω₂ ⟶ (derivedStructureSheaf B S hS Y.obj
+        Y.property).obj}
     (he : (derivedModulePushforward B S hS f).map e.hom ≫ τ₂ = τ₁)
     (h : IsAffineBaseChangePair hZ sq hfp hY' ω₂ τ₂) :
     IsAffineBaseChangePair hZ sq hfp hY' ω₁ τ₁ := by
@@ -150,32 +154,33 @@ variable {X' Y' Y : AlgebraicSpaces B S hS}
 `f' : X' ⟶ Y'` to an affine chart of `Y'` that maps to some `Y_i` over `Y` cover `X'`. -/
 theorem coversTop_hasAffineChartDiagramWith_of_isEtaleCovering (f' : X' ⟶ Y') (g : Y' ⟶ Y)
     {ι : Type v} {Yi : ι → AlgebraicSpaces B S hS} {gi : ∀ i, Yi i ⟶ Y}
-    (hcov : IsEtaleCovering B S hS (fun i => (Yi i).1) (fun i => (gi i).hom)) :
-    (SmallEtale.topology B S hS X'.1).CoversTop (Subtype.val : {W : SmallEtale B S hS X'.1 //
+    (hcov : IsEtaleCovering B S hS (fun i => (Yi i).obj) (fun i => (gi i).hom)) :
+    (SmallEtale.topology B S hS X'.obj).CoversTop (Subtype.val : {W : SmallEtale B S hS X'.obj //
       HasAffineChartDiagramWith B S hS f' (fun V => ∃ i, ∃ k : chartSpace B S hS Y' V ⟶ Yi i,
-        k ≫ gi i = chartToSpace B S hS Y' V ≫ g) W} → SmallEtale B S hS X'.1) := by
+        k ≫ gi i = chartToSpace B S hS Y' V ≫ g) W} → SmallEtale B S hS X'.obj) := by
   refine fun U => mem_topology_of_hasAffineChartDiagramWith B S hS _ f' ?_ ?_ U _
     fun {W} _ hW => ⟨⟨W, hW⟩, ⟨𝟙 W⟩⟩
   · rintro V V' a ⟨i, k, hk⟩
     exact ⟨i, chartMap B S hS Y' a ≫ k, by
       rw [Category.assoc, hk, ← Category.assoc, chartMap_comp_chartToSpace]⟩
   · intro x
-    have hx : pointsMap B S hS Y'.1 g.hom x ∈
-        ⋃ i, Set.range (pointsMap B S hS (Yi i).1 (gi i).hom) := by
+    have hx : pointsMap B S hS Y'.obj g.hom x ∈
+        ⋃ i, Set.range (pointsMap B S hS (Yi i).obj (gi i).hom) := by
       rw [hcov.jointly_surjective]
       exact Set.mem_univ _
     obtain ⟨i, w, hw⟩ := Set.mem_iUnion.1 hx
     obtain ⟨p, hp₁, hp₂⟩ := exists_point_of_isPullback B S hS
       (IsPullback.of_hasPullback (gi i) g) w x hw
-    obtain ⟨E, t, ht⟩ := SmallEtale.exists_mem_range_of_coversTop B S hS (pullback (gi i) g).2
+    obtain ⟨E, t, ht⟩ := SmallEtale.exists_mem_range_of_coversTop B S hS (pullback (gi i)
+        g).property
       (SmallEtale.coversTop_affineCharts B S hS _) p
     have hsnd : IsEtale B S hS (pullback.snd (gi i) g).hom :=
       isEtale_of_isPullback B S hS _ _ _ _ (IsPullback.of_hasPullback (gi i) g) (hcov.etale i)
-    refine ⟨(smallEtalePostcomp B S hS _ hsnd).obj E.1,
-      ⟨i, chartToSpace B S hS _ E.1 ≫ pullback.fst _ _, ?_⟩, t, ?_⟩
+    refine ⟨(smallEtalePostcomp B S hS _ hsnd).obj E.val,
+      ⟨i, chartToSpace B S hS _ E.val ≫ pullback.fst _ _, ?_⟩, t, ?_⟩
     · exact (Category.assoc _ _ _).trans ((whisker_eq _ pullback.condition).trans
         (Category.assoc _ _ _).symm)
-    · show pointsMap B S hS _ (E.1.1.hom ≫ (pullback.snd (gi i) g).hom) t = x
+    · change pointsMap B S hS _ (E.val.obj.hom ≫ (pullback.snd (gi i) g).hom) t = x
       rw [pointsMap_comp_apply, ht, hp₂]
 
 end Cover
@@ -193,7 +198,7 @@ the base change condition along a further cartesian square over an affine `Y''`,
 has it along the composite square. -/
 theorem isAffineBaseChangePair_paste ⦃X'' Y'' : AlgebraicSpaces B S hS⦄ {f'' : X'' ⟶ Y''}
     {h : Y'' ⟶ Y'} {g'' : X'' ⟶ X'} (sq₂ : IsPullback g'' f'' f' h)
-    (hY'' : IsAffineSpace B S hS Y''.1)
+    (hY'' : IsAffineSpace B S hS Y''.obj)
     (h₃ : IsAffineBaseChangePair hZ sq₂
       ((isFinitePresentation_isStableUnderBaseChange B S hS).of_isPullback sq hfp) hY''
       (P.baseChange sq).ω (P.baseChange sq).τ) :
@@ -201,7 +206,7 @@ theorem isAffineBaseChangePair_paste ⦃X'' Y'' : AlgebraicSpaces B S hS⦄ {f''
   obtain ⟨e₃, h3⟩ := h₃
   let α := (smallEtaleDerivedModulePullbackUnitIso (B := B) (S := S) (hS := hS) (h ≫ g)).symm ≪≫
     ((smallEtaleDerivedModulePullbackCompIso B S hS h g).app
-      (derivedStructureSheaf B S hS Y.1 Y.2).obj).symm ≪≫
+      (derivedStructureSheaf B S hS Y.obj Y.property).obj).symm ≪≫
     (smallEtaleDerivedModulePullback B S hS h).mapIso
       (smallEtaleDerivedModulePullbackUnitIso (B := B) (S := S) (hS := hS) g) ≪≫
     smallEtaleDerivedModulePullbackUnitIso (B := B) (S := S) (hS := hS) h
@@ -222,22 +227,22 @@ members of an étale covering `{Y_i ⟶ Y}` by affines, over which `(ω, τ)` re
 `(ω, τ)` to every affine `Y'` is `(a'(𝒪_{Y'}), Tr)`. -/
 theorem isAffineBaseChangePair_of_isEtaleCovering (hf : IsProper B S hS f.hom)
     (hCan : ∀ ⦃X' Y' : AlgebraicSpaces B S hS⦄ (f' : X' ⟶ Y') (g : Y' ⟶ Y) (g' : X' ⟶ X)
-      (sq : IsPullback g' f' f g) (hY' : IsAffineSpace B S hS Y'.1),
+      (sq : IsPullback g' f' f g) (hY' : IsAffineSpace B S hS Y'.obj),
       ∃ D : RelativeDualizingComplex hZ f'
           ((isProper_isStableUnderBaseChange B S hS).of_isPullback sq hf)
           ((isFlat_isStableUnderBaseChange B S hS).of_isPullback sq hfl)
           ((isFinitePresentation_isStableUnderBaseChange B S hS).of_isPullback sq hfp),
         ∃ e : D.ω ≅ ((affineBaseChangeRightAdjoint hZ sq hfp hY').obj
-            (derivedStructureSheaf B S hS Y'.1 Y'.2)).obj,
+            (derivedStructureSheaf B S hS Y'.obj Y'.property)).obj,
           (derivedModulePushforward B S hS f').map e.hom ≫ affineBaseChangeTrace hZ sq hfp hY' =
             D.τ)
     {ι : Type v} {Yi Xi : ι → AlgebraicSpaces B S hS} {fi : ∀ i, Xi i ⟶ Yi i}
     {gi : ∀ i, Yi i ⟶ Y} {g'i : ∀ i, Xi i ⟶ X} (sqi : ∀ i, IsPullback (g'i i) (fi i) f (gi i))
-    (hYi : ∀ i, IsAffineSpace B S hS (Yi i).1)
-    (hcov : IsEtaleCovering B S hS (fun i => (Yi i).1) (fun i => (gi i).hom))
+    (hYi : ∀ i, IsAffineSpace B S hS (Yi i).obj)
+    (hcov : IsEtaleCovering B S hS (fun i => (Yi i).obj) (fun i => (gi i).hom))
     (hi : ∀ i, IsAffineBaseChangePair hZ (sqi i) hfp (hYi i) P.ω P.τ)
     ⦃X' Y' : AlgebraicSpaces B S hS⦄ (f' : X' ⟶ Y') (g : Y' ⟶ Y) (g' : X' ⟶ X)
-    (sq : IsPullback g' f' f g) (hY' : IsAffineSpace B S hS Y'.1) :
+    (sq : IsPullback g' f' f g) (hY' : IsAffineSpace B S hS Y'.obj) :
     IsAffineBaseChangePair hZ sq hfp hY' P.ω P.τ := by
   obtain ⟨D', eD, heD⟩ := hCan f' g g' sq hY'
   obtain ⟨φ₀, hφ₀⟩ := exists_affineBaseChangeTrace_comp hZ sq hfp hY'
@@ -248,8 +253,8 @@ theorem isAffineBaseChangePair_of_isEtaleCovering (hf : IsProper B S hS f.hom)
   have hiso : IsIso (φ₀ ≫ eD.inv) := by
     refine isIso_of_isIso_smallEtaleDerivedModulePullback_chartToSpace B S hS
       (coversTop_hasAffineChartDiagramWith_of_isEtaleCovering f' g hcov) _ fun A => ?_
-    obtain ⟨-, V, q, hq, hV, i, k, hk⟩ := A.2
-    have hVa : IsAffineSpace B S hS (chartSpace B S hS Y' V).1 :=
+    obtain ⟨-, V, q, hq, hV, i, k, hk⟩ := A.property
+    have hVa : IsAffineSpace B S hS (chartSpace B S hS Y' V).obj :=
       isAffineSpace_chartSpace B S hS Y' V hV
     have sqV := IsPullback.of_hasPullback f' (chartToSpace B S hS Y' V)
     have hm : (pullback.fst f' (chartToSpace B S hS Y' V) ≫ g') ≫ f =
@@ -284,7 +289,7 @@ theorem isAffineBaseChangePair_of_isEtaleCovering (hf : IsProper B S hS f.hom)
       (RelativeDualizingPair.baseChange_hom (P.baseChange sq) D'.toRelativeDualizingPair sqV
         (φ₀ ≫ eD.inv) hφ)
     have hψ : pullback.lift _ _ (chartSpaceMapOver_comp_chartToSpace B S hS f' q hq).symm ≫
-        pullback.fst f' (chartToSpace B S hS Y' V) = chartToSpace B S hS X' A.1 :=
+        pullback.fst f' (chartToSpace B S hS Y' V) = chartToSpace B S hS X' A.val :=
       pullback.lift_fst _ _ _
     exact isIso_map_of_comp_eq _ _ hψ _ hisoV
   exact ⟨@asIso _ _ _ _ φ₀ (isIso_of_isIso_comp_inv_aux eD hiso),
@@ -304,19 +309,19 @@ whose base changes to the members of an affine étale covering of `Y` are the pa
 every affine `Y'`. -/
 def ofIsEtaleCovering (P : RelativeDualizingPair f hfl hfp) (hf : IsProper B S hS f.hom)
     (hCan : ∀ ⦃X' Y' : AlgebraicSpaces B S hS⦄ (f' : X' ⟶ Y') (g : Y' ⟶ Y) (g' : X' ⟶ X)
-      (sq : IsPullback g' f' f g) (hY' : IsAffineSpace B S hS Y'.1),
+      (sq : IsPullback g' f' f g) (hY' : IsAffineSpace B S hS Y'.obj),
       ∃ D : RelativeDualizingComplex hZ f'
           ((isProper_isStableUnderBaseChange B S hS).of_isPullback sq hf)
           ((isFlat_isStableUnderBaseChange B S hS).of_isPullback sq hfl)
           ((isFinitePresentation_isStableUnderBaseChange B S hS).of_isPullback sq hfp),
         ∃ e : D.ω ≅ ((affineBaseChangeRightAdjoint hZ sq hfp hY').obj
-            (derivedStructureSheaf B S hS Y'.1 Y'.2)).obj,
+            (derivedStructureSheaf B S hS Y'.obj Y'.property)).obj,
           (derivedModulePushforward B S hS f').map e.hom ≫ affineBaseChangeTrace hZ sq hfp hY' =
             D.τ)
     {ι : Type v} {Yi Xi : ι → AlgebraicSpaces B S hS} {fi : ∀ i, Xi i ⟶ Yi i}
     {gi : ∀ i, Yi i ⟶ Y} {g'i : ∀ i, Xi i ⟶ X} (sqi : ∀ i, IsPullback (g'i i) (fi i) f (gi i))
-    (hYi : ∀ i, IsAffineSpace B S hS (Yi i).1)
-    (hcov : IsEtaleCovering B S hS (fun i => (Yi i).1) (fun i => (gi i).hom))
+    (hYi : ∀ i, IsAffineSpace B S hS (Yi i).obj)
+    (hcov : IsEtaleCovering B S hS (fun i => (Yi i).obj) (fun i => (gi i).hom))
     (hi : ∀ i, IsAffineBaseChangePair hZ (sqi i) hfp (hYi i) P.ω P.τ) :
     RelativeDualizingComplex hZ f hf hfl hfp where
   toRelativeDualizingPair := P

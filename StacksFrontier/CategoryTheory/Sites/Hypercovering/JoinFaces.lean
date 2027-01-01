@@ -75,23 +75,23 @@ theorem joinFstFinset_inf_joinSndFinset : joinFstFinset m n ⊓ joinSndFinset m 
 
 /-- The order isomorphism of `Fin (m + 1)` with the first `m + 1` vertices. -/
 def joinFstOrderIso : Fin (m + 1) ≃o (joinFstFinset m n) where
-  toFun i := ⟨⟨i.1, by omega⟩, (mem_joinFstFinset m n).2 (by change (i : ℕ) ≤ m; omega)⟩
-  invFun x := ⟨x.1.1, by have := (mem_joinFstFinset m n).1 x.2; omega⟩
+  toFun i := ⟨⟨i.val, by omega⟩, (mem_joinFstFinset m n).2 (by change (i : ℕ) ≤ m; omega)⟩
+  invFun x := ⟨x.val.val, by have := (mem_joinFstFinset m n).1 x.property; omega⟩
   left_inv _ := rfl
   right_inv _ := rfl
   map_rel_iff' := Iff.rfl
 
 /-- The order isomorphism of `Fin (n + 1)` with the last `n + 1` vertices. -/
 def joinSndOrderIso : Fin (n + 1) ≃o (joinSndFinset m n) where
-  toFun i := ⟨⟨m + 1 + i.1, by omega⟩,
+  toFun i := ⟨⟨m + 1 + i.val, by omega⟩,
     (mem_joinSndFinset m n).2 (by change m < m + 1 + (i : ℕ); omega)⟩
-  invFun x := ⟨x.1.1 - (m + 1), by have := (mem_joinSndFinset m n).1 x.2; omega⟩
+  invFun x := ⟨x.val.val - (m + 1), by have := (mem_joinSndFinset m n).1 x.property; omega⟩
   left_inv i := by
     apply Fin.ext
     change m + 1 + (i : ℕ) - (m + 1) = (i : ℕ)
     omega
   right_inv x := by
-    have hx := (mem_joinSndFinset m n).1 x.2
+    have hx := (mem_joinSndFinset m n).1 x.property
     apply Subtype.ext
     apply Fin.ext
     change m + 1 + ((x : Fin (m + n + 2)) - (m + 1) : ℕ) = ((x : Fin (m + n + 2)) : ℕ)

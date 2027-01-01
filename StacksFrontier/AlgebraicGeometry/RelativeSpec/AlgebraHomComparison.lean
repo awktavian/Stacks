@@ -103,11 +103,11 @@ inverse image of `U` in the relative spectrum of the second algebra it is the ca
 the spectrum of the sections of that algebra over `U`, followed by the spectrum of the sections
 of `ψ` and the universal algebra map at `U`, and then the chart of `U`. -/
 theorem ι_relativeSpectrumMapOfAlgebraHom (U : s.base.affineOpens) :
-    ((gluedSpectrum (s.withAlgebra B hB)).toBase ⁻¹ᵁ U.1).ι ≫
+    ((gluedSpectrum (s.withAlgebra B hB)).toBase ⁻¹ᵁ U.val).ι ≫
         relativeSpectrumMapOfAlgebraHom s B hB ψ =
-      ((gluedSpectrum (s.withAlgebra B hB)).toBase ⁻¹ᵁ U.1).toSpecΓ ≫
-        Spec.map (ψ.right.hom.app (op U.1) ≫
-            (universalAlgebraMap (s.withAlgebra B hB)).right.app (op U.1)) ≫
+      ((gluedSpectrum (s.withAlgebra B hB)).toBase ⁻¹ᵁ U.val).toSpecΓ ≫
+        Spec.map (ψ.right.hom.app (op U.val) ≫
+            (universalAlgebraMap (s.withAlgebra B hB)).right.app (op U.val)) ≫
           (gluedSpectrum s).chart U :=
   ι_pairToHom (s := s) ⟨(gluedSpectrum (s.withAlgebra B hB)).toBase,
     algebraHomAsUnder ψ ≫ (universalAlgebraMap (s.withAlgebra B hB))⟩ U
@@ -116,14 +116,14 @@ theorem ι_relativeSpectrumMapOfAlgebraHom (U : s.base.affineOpens) :
 base.** The universal algebra map of `s` at `U`, followed by the sections of the comparison, is
 the sections of `ψ` at `U` followed by the universal algebra map of the second algebra. -/
 theorem relativeSpectrumMapOfAlgebraHom_appLE (U : s.base.affineOpens)
-    (h : (gluedSpectrum (s.withAlgebra B hB)).toBase ⁻¹ᵁ U.1 ≤
-      relativeSpectrumMapOfAlgebraHom s B hB ψ ⁻¹ᵁ ((gluedSpectrum s).toBase ⁻¹ᵁ U.1)) :
-    (universalAlgebraMap s).right.app (op U.1) ≫
+    (h : (gluedSpectrum (s.withAlgebra B hB)).toBase ⁻¹ᵁ U.val ≤
+      relativeSpectrumMapOfAlgebraHom s B hB ψ ⁻¹ᵁ ((gluedSpectrum s).toBase ⁻¹ᵁ U.val)) :
+    (universalAlgebraMap s).right.app (op U.val) ≫
         (relativeSpectrumMapOfAlgebraHom s B hB ψ).appLE
-          ((gluedSpectrum s).toBase ⁻¹ᵁ U.1)
-          ((gluedSpectrum (s.withAlgebra B hB)).toBase ⁻¹ᵁ U.1) h =
-      ψ.right.hom.app (op U.1) ≫
-        (universalAlgebraMap (s.withAlgebra B hB)).right.app (op U.1) :=
+          ((gluedSpectrum s).toBase ⁻¹ᵁ U.val)
+          ((gluedSpectrum (s.withAlgebra B hB)).toBase ⁻¹ᵁ U.val) h =
+      ψ.right.hom.app (op U.val) ≫
+        (universalAlgebraMap (s.withAlgebra B hB)).right.app (op U.val) :=
   pairToHom_appLE (s := s) ⟨(gluedSpectrum (s.withAlgebra B hB)).toBase,
     algebraHomAsUnder ψ ≫ (universalAlgebraMap (s.withAlgebra B hB))⟩ U h
 

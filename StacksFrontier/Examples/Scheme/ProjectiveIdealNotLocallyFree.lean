@@ -236,7 +236,7 @@ theorem projective_of_eq_span_countable_idempotents
   by_cases hsEmpty : s = ∅
   · rw [show I = ⊥ by simp [hI, hsEmpty]]
     exact Module.Projective.of_split (Submodule.subtype (⊥ : Ideal R)) 0 (by ext x)
-  · obtain ⟨f, hfRange⟩ := hs.exists_eq_range (Set.nonempty_iff_ne_empty.mpr hsEmpty)
+  · obtain ⟨f, hfRange⟩ := hs.exists_eq_range (Set.ne_empty_iff_nonempty.mp hsEmpty)
     have hfidem : ∀ n, IsIdempotentElem (f n) := fun n =>
       hidem _ (hfRange ▸ Set.mem_range_self n)
     have hfI : ∀ n, f n ∈ I := fun n => by

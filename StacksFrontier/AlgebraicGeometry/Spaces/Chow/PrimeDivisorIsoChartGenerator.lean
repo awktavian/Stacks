@@ -67,15 +67,15 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
-    (M : Modules.{u, u} B S hS Y.1 Y.2) (V : SmallEtale B S hS X.1)
-    (eM : (W : SmallEtale B S hS Y.1) →
+    (M : Modules.{u, u} B S hS Y.obj Y.property) (V : SmallEtale B S hS X.obj)
+    (eM : (W : SmallEtale B S hS Y.obj) →
       (W ⟶ (smallEtalePostcomp B S hS f hf).obj V) → M.val.obj (op W))
 
 /-- The compatible family of free generators of `f^*𝒩` over the charts over `V` attached to a
 compatible family `eM` of free generators of `𝒩` over the postcomposed chart: the inverse image
 of `eM` at the identity chart along
 `AlgebraicGeometry.Space.etaleSmallPostcompChartDiagram`, restricted along the chart morphism. -/
-def postcompChartPullbackGenerator (W₁ : SmallEtale B S hS X.1) (k : W₁ ⟶ V) :
+def postcompChartPullbackGenerator (W₁ : SmallEtale B S hS X.obj) (k : W₁ ⟶ V) :
     ((modulePullback B S hS f).obj M).val.obj (op W₁) :=
   modulePullbackChartSectionRestrict B S hS f M (etaleSmallPostcompChartDiagram B S hS f hf V)
     (eM ((smallEtalePostcomp B S hS f hf).obj V)
@@ -83,7 +83,7 @@ def postcompChartPullbackGenerator (W₁ : SmallEtale B S hS X.1) (k : W₁ ⟶ 
 
 /-- The family is compatible with restriction, because restricting an inverse image twice
 composes the two chart morphisms. -/
-theorem postcompChartPullbackGenerator_compat (W₁ W₂ : SmallEtale B S hS X.1) (k : W₁ ⟶ V)
+theorem postcompChartPullbackGenerator_compat (W₁ W₂ : SmallEtale B S hS X.obj) (k : W₁ ⟶ V)
     (g : W₂ ⟶ W₁) :
     (((modulePullback B S hS f).obj M).val.map g.op).hom
         (postcompChartPullbackGenerator B S hS f hf M V eM W₁ k) =
@@ -114,20 +114,20 @@ descends from a covering sieve to the chart itself
 the unit of Stacks 03D7 is used. -/
 theorem bijective_smul_postcompChartPullbackGenerator
     (hM : IsInvertibleModule (B := B) Y M)
-    (hMcompat : ∀ (W W' : SmallEtale B S hS Y.1)
+    (hMcompat : ∀ (W W' : SmallEtale B S hS Y.obj)
       (k : W ⟶ (smallEtalePostcomp B S hS f hf).obj V) (g : W' ⟶ W),
       (M.val.map g.op).hom (eM W k) = eM W' (g ≫ k))
-    (hMfree : ∀ (W : SmallEtale B S hS Y.1)
+    (hMfree : ∀ (W : SmallEtale B S hS Y.obj)
       (k : W ⟶ (smallEtalePostcomp B S hS f hf).obj V),
-      Function.Bijective fun r : chartRing B S hS Y.1 Y.2 W ↦ r • eM W k)
-    (W₁ : SmallEtale B S hS X.1) (k : W₁ ⟶ V) :
-    Function.Bijective fun r : chartRing B S hS X.1 X.2 W₁ ↦
+      Function.Bijective fun r : chartRing B S hS Y.obj Y.property W ↦ r • eM W k)
+    (W₁ : SmallEtale B S hS X.obj) (k : W₁ ⟶ V) :
+    Function.Bijective fun r : chartRing B S hS X.obj X.property W₁ ↦
       r • postcompChartPullbackGenerator B S hS f hf M V eM W₁ k := by
   obtain ⟨T, hT, hloc⟩ := exists_sieve_bijective_smul_modulePullbackChartSection B S hS f M
     (Stacks.SheafOfModules.IsInvertible.toAlgebraicGeometry _ _ _ hM)
     (etaleSmallPostcompChartDiagram B S hS f hf V) eM hMcompat hMfree
   refine bijective_smul_of_sieve B S hS X ((modulePullback B S hS f).obj M) W₁ _
-    (T.pullback k) ((SmallEtale.topology B S hS X.1).pullback_stable k hT) fun W₂ j hj => ?_
+    (T.pullback k) ((SmallEtale.topology B S hS X.obj).pullback_stable k hT) fun W₂ j hj => ?_
   have hEq : (chartRestrictLinear ((modulePullback B S hS f).obj M) j)
         (postcompChartPullbackGenerator B S hS f hf M V eM W₁ k) =
       modulePullbackChartSectionRestrict B S hS f M (etaleSmallPostcompChartDiagram B S hS f hf V)
@@ -150,59 +150,60 @@ the family of free generators of `e^*𝒩` supplied by
 `AlgebraicGeometry.Space.postcompChartPullbackGenerator`, so that only the data on the `Y` side
 is asked for. -/
 theorem orderOfVanishingSection_canonicalLocalRatio_pushforwardOfIso_eq_of_postcompChart
-    (hXdec : IsDecentSpace B S hS X.1) (hYdec : IsDecentSpace B S hS Y.1)
-    (Z : PrimeDivisor B S hS X.1) (e : X ≅ Y)
-    (hXint : IsIntegralSpace B S hS X.1) (hYint : IsIntegralSpace B S hS Y.1)
-    (hXN : HasEtaleLocalProperty B S hS X.1 (fun T : Scheme.{u} ↦ IsLocallyNoetherian T))
-    (hYN : HasEtaleLocalProperty B S hS Y.1 (fun T : Scheme.{u} ↦ IsLocallyNoetherian T))
-    (M : Modules.{u, u} B S hS Y.1 Y.2) (hM : IsInvertibleModule (B := B) Y M)
-    (τ : MeromorphicSection.{u, u} B S hS Y.1 Y.2 M)
-    (hτ : IsRegularMeromorphicSection.{u, u} B S hS Y.1 Y.2 M τ)
-    (V : SmallEtale B S hS X.1) (W' : SmallEtale B S hS Y.1)
+    (hXdec : IsDecentSpace B S hS X.obj) (hYdec : IsDecentSpace B S hS Y.obj)
+    (Z : PrimeDivisor B S hS X.obj) (e : X ≅ Y)
+    (hXint : IsIntegralSpace B S hS X.obj) (hYint : IsIntegralSpace B S hS Y.obj)
+    (hXN : HasEtaleLocalProperty B S hS X.obj (fun T : Scheme.{u} ↦ IsLocallyNoetherian T))
+    (hYN : HasEtaleLocalProperty B S hS Y.obj (fun T : Scheme.{u} ↦ IsLocallyNoetherian T))
+    (M : Modules.{u, u} B S hS Y.obj Y.property) (hM : IsInvertibleModule (B := B) Y M)
+    (τ : MeromorphicSection.{u, u} B S hS Y.obj Y.property M)
+    (hτ : IsRegularMeromorphicSection.{u, u} B S hS Y.obj Y.property M τ)
+    (V : SmallEtale B S hS X.obj) (W' : SmallEtale B S hS Y.obj)
     (hVW : (smallEtalePostcomp B S hS e.hom (isEtale_hom_of_isIso B S hS e.hom)).obj V = W')
     (hW' : IsAffine (chartScheme W'))
-    (eM : (W : SmallEtale B S hS Y.1) → (W ⟶ W') → M.val.obj (op W))
-    (hMcompat : ∀ (W W'' : SmallEtale B S hS Y.1) (k : W ⟶ W') (g : W'' ⟶ W),
+    (eM : (W : SmallEtale B S hS Y.obj) → (W ⟶ W') → M.val.obj (op W))
+    (hMcompat : ∀ (W W'' : SmallEtale B S hS Y.obj) (k : W ⟶ W') (g : W'' ⟶ W),
       (M.val.map g.op).hom (eM W k) = eM W'' (g ≫ k))
-    (hMfree : ∀ (W : SmallEtale B S hS Y.1) (k : W ⟶ W'),
-      Function.Bijective fun r : chartRing B S hS Y.1 Y.2 W ↦ r • eM W k)
+    (hMfree : ∀ (W : SmallEtale B S hS Y.obj) (k : W ⟶ W'),
+      Function.Bijective fun r : chartRing B S hS Y.obj Y.property W ↦ r • eM W k)
     (v : chartScheme V)
-    (hv : chartSchemeToPoints B S hS X.1 V v = Z.genericPoint B S hS X.1) :
-    haveI : ∀ W : PrimeDivisor B S hS X.1,
-        Nontrivial ↥(W.genericHenselianLocalRing B S hS X.2 hXdec) := fun W =>
-      W.nontrivial_genericHenselianLocalRing B S hS X.2 hXdec hXint hXN
-    haveI : ∀ W : PrimeDivisor B S hS X.1,
-        IsNoetherianRing ↥(W.genericHenselianLocalRing B S hS X.2 hXdec) := fun W =>
-      W.isNoetherianRing_genericHenselianLocalRing B S hS X.2 hXdec hXint hXN
-    haveI : ∀ W : PrimeDivisor B S hS X.1,
-        Ring.KrullDimLE 1 ↥(W.genericHenselianLocalRing B S hS X.2 hXdec) := fun W =>
-      W.krullDimLE_genericHenselianLocalRing B S hS X.2 hXdec hXint hXN
-    haveI : ∀ W : PrimeDivisor B S hS Y.1,
-        Nontrivial ↥(W.genericHenselianLocalRing B S hS Y.2 hYdec) := fun W =>
-      W.nontrivial_genericHenselianLocalRing B S hS Y.2 hYdec hYint hYN
-    haveI : ∀ W : PrimeDivisor B S hS Y.1,
-        IsNoetherianRing ↥(W.genericHenselianLocalRing B S hS Y.2 hYdec) := fun W =>
-      W.isNoetherianRing_genericHenselianLocalRing B S hS Y.2 hYdec hYint hYN
-    haveI : ∀ W : PrimeDivisor B S hS Y.1,
-        Ring.KrullDimLE 1 ↥(W.genericHenselianLocalRing B S hS Y.2 hYdec) := fun W =>
-      W.krullDimLE_genericHenselianLocalRing B S hS Y.2 hYdec hYint hYN
-    orderOfVanishingSection.{u, u} B S hS Y.2 hYdec
-          (Z.pushforwardOfIso B S hS X.2 Y.2 hYdec ((ObjectProperty.ι _).mapIso e)) M τ
-          ((Z.pushforwardOfIso B S hS X.2 Y.2 hYdec
-            ((ObjectProperty.ι _).mapIso e)).canonicalLocalRatio B S hS Y.2 hYdec M hM
+    (hv : chartSchemeToPoints B S hS X.obj V v = Z.genericPoint B S hS X.obj) :
+    haveI : ∀ W : PrimeDivisor B S hS X.obj,
+        Nontrivial ↥(W.genericHenselianLocalRing B S hS X.property hXdec) := fun W =>
+      W.nontrivial_genericHenselianLocalRing B S hS X.property hXdec hXint hXN
+    haveI : ∀ W : PrimeDivisor B S hS X.obj,
+        IsNoetherianRing ↥(W.genericHenselianLocalRing B S hS X.property hXdec) := fun W =>
+      W.isNoetherianRing_genericHenselianLocalRing B S hS X.property hXdec hXint hXN
+    haveI : ∀ W : PrimeDivisor B S hS X.obj,
+        Ring.KrullDimLE 1 ↥(W.genericHenselianLocalRing B S hS X.property hXdec) := fun W =>
+      W.krullDimLE_genericHenselianLocalRing B S hS X.property hXdec hXint hXN
+    haveI : ∀ W : PrimeDivisor B S hS Y.obj,
+        Nontrivial ↥(W.genericHenselianLocalRing B S hS Y.property hYdec) := fun W =>
+      W.nontrivial_genericHenselianLocalRing B S hS Y.property hYdec hYint hYN
+    haveI : ∀ W : PrimeDivisor B S hS Y.obj,
+        IsNoetherianRing ↥(W.genericHenselianLocalRing B S hS Y.property hYdec) := fun W =>
+      W.isNoetherianRing_genericHenselianLocalRing B S hS Y.property hYdec hYint hYN
+    haveI : ∀ W : PrimeDivisor B S hS Y.obj,
+        Ring.KrullDimLE 1 ↥(W.genericHenselianLocalRing B S hS Y.property hYdec) := fun W =>
+      W.krullDimLE_genericHenselianLocalRing B S hS Y.property hYdec hYint hYN
+    orderOfVanishingSection.{u, u} B S hS Y.property hYdec
+          (Z.pushforwardOfIso B S hS X.property Y.property hYdec
+              ((ObjectProperty.ι _).mapIso e)) M τ
+          ((Z.pushforwardOfIso B S hS X.property Y.property hYdec
+            ((ObjectProperty.ι _).mapIso e)).canonicalLocalRatio B S hS Y.property hYdec M hM
               hYint hYN) =
-      orderOfVanishingSection.{u, u} B S hS X.2 hXdec Z
+      orderOfVanishingSection.{u, u} B S hS X.property hXdec Z
         ((modulePullback B S hS e.hom).obj M)
         (pullbackMeromorphicSection B S hS e.hom M
           (pullbacksMeromorphicSections_of_flat B S hS e.hom.hom
             (isFlat_of_isEtale B S hS (isEtale_hom_of_isIso B S hS e.hom))) τ)
-        (Z.canonicalLocalRatio B S hS X.2 hXdec ((modulePullback B S hS e.hom).obj M)
+        (Z.canonicalLocalRatio B S hS X.property hXdec ((modulePullback B S hS e.hom).obj M)
           (modulePullbackInvertible e.hom M hM) hXint hXN) := by
   subst hVW
   have : IsLocallyNoetherian (chartScheme V) := isLocallyNoetherian_chartScheme B S hS X hXN V
   have : IsNoetherianRing ((chartScheme V).presheaf.stalk v) := inferInstance
   have : Ring.KrullDimLE 1 ((chartScheme V).presheaf.stalk v) :=
-    Z.krullDimLE_chartStalk B S hS X.2 hXdec V v hv
+    Z.krullDimLE_chartStalk B S hS X.property hXdec V v hv
   exact orderOfVanishingSection_canonicalLocalRatio_pushforwardOfIso_eq B S hS hXdec hYdec Z e
     hXint hYint hXN hYN M hM τ hτ V hW' hW' eM hMcompat hMfree
     (postcompChartPullbackGenerator B S hS e.hom (isEtale_hom_of_isIso B S hS e.hom) M V eM)
@@ -217,20 +218,20 @@ theorem orderOfVanishingSection_canonicalLocalRatio_pushforwardOfIso_eq_of_postc
 postcomposition changes nothing but the structure morphism, and the two structure morphisms
 differ by the composite of the isomorphism with its inverse. -/
 theorem smallEtalePostcomp_obj_smallEtalePostcomp_obj_inv (e : X ≅ Y)
-    (W : SmallEtale B S hS Y.1) :
+    (W : SmallEtale B S hS Y.obj) :
     (smallEtalePostcomp B S hS e.hom (isEtale_hom_of_isIso B S hS e.hom)).obj
         ((smallEtalePostcomp B S hS e.symm.hom
           (isEtale_hom_of_isIso B S hS e.symm.hom)).obj W) = W := by
-  have hid : e.symm.hom.hom ≫ e.hom.hom = 𝟙 Y.1 :=
+  have hid : e.symm.hom.hom ≫ e.hom.hom = 𝟙 Y.obj :=
     ((ObjectProperty.ι fun F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u =>
       IsAlgebraicSpace B S hS F).mapIso e).inv_hom_id
   have h : ((smallEtalePostcomp B S hS e.hom (isEtale_hom_of_isIso B S hS e.hom)).obj
         ((smallEtalePostcomp B S hS e.symm.hom
-          (isEtale_hom_of_isIso B S hS e.symm.hom)).obj W)).1.hom = W.1.hom :=
-    (Category.assoc W.1.hom e.symm.hom.hom e.hom.hom).trans
-      ((congrArg (W.1.hom ≫ ·) hid).trans (Category.comp_id _))
+          (isEtale_hom_of_isIso B S hS e.symm.hom)).obj W)).obj.hom = W.obj.hom :=
+    (Category.assoc W.obj.hom e.symm.hom.hom e.hom.hom).trans
+      ((congrArg (W.obj.hom ≫ ·) hid).trans (Category.comp_id _))
   exact ObjectProperty.FullSubcategory.ext ((CostructuredArrow.eq_mk _).trans
-    ((congrArg CostructuredArrow.mk h).trans (CostructuredArrow.eq_mk W.1).symm))
+    ((congrArg CostructuredArrow.mk h).trans (CostructuredArrow.eq_mk W.obj).symm))
 
 /-- **The order of vanishing of a regular meromorphic section along a prime divisor is carried by
 an isomorphism of spaces, with nothing asked of the caller.**  Let `e : X ≅ Y` be an isomorphism
@@ -253,64 +254,66 @@ and the matched family of free generators of `e^*𝒩` is
 `AlgebraicGeometry.Space.isLocallyNoetherian_chartScheme` and
 `AlgebraicGeometry.Space.PrimeDivisor.krullDimLE_chartStalk`. -/
 theorem orderOfVanishingSection_canonicalLocalRatio_pushforwardOfIso_eq_unconditional
-    (hXdec : IsDecentSpace B S hS X.1) (hYdec : IsDecentSpace B S hS Y.1)
-    (Z : PrimeDivisor B S hS X.1) (e : X ≅ Y)
-    (hXint : IsIntegralSpace B S hS X.1) (hYint : IsIntegralSpace B S hS Y.1)
-    (hXN : HasEtaleLocalProperty B S hS X.1 (fun T : Scheme.{u} ↦ IsLocallyNoetherian T))
-    (hYN : HasEtaleLocalProperty B S hS Y.1 (fun T : Scheme.{u} ↦ IsLocallyNoetherian T))
-    (M : Modules.{u, u} B S hS Y.1 Y.2) (hM : IsInvertibleModule (B := B) Y M)
-    (τ : MeromorphicSection.{u, u} B S hS Y.1 Y.2 M)
-    (hτ : IsRegularMeromorphicSection.{u, u} B S hS Y.1 Y.2 M τ) :
-    haveI : ∀ W : PrimeDivisor B S hS X.1,
-        Nontrivial ↥(W.genericHenselianLocalRing B S hS X.2 hXdec) := fun W =>
-      W.nontrivial_genericHenselianLocalRing B S hS X.2 hXdec hXint hXN
-    haveI : ∀ W : PrimeDivisor B S hS X.1,
-        IsNoetherianRing ↥(W.genericHenselianLocalRing B S hS X.2 hXdec) := fun W =>
-      W.isNoetherianRing_genericHenselianLocalRing B S hS X.2 hXdec hXint hXN
-    haveI : ∀ W : PrimeDivisor B S hS X.1,
-        Ring.KrullDimLE 1 ↥(W.genericHenselianLocalRing B S hS X.2 hXdec) := fun W =>
-      W.krullDimLE_genericHenselianLocalRing B S hS X.2 hXdec hXint hXN
-    haveI : ∀ W : PrimeDivisor B S hS Y.1,
-        Nontrivial ↥(W.genericHenselianLocalRing B S hS Y.2 hYdec) := fun W =>
-      W.nontrivial_genericHenselianLocalRing B S hS Y.2 hYdec hYint hYN
-    haveI : ∀ W : PrimeDivisor B S hS Y.1,
-        IsNoetherianRing ↥(W.genericHenselianLocalRing B S hS Y.2 hYdec) := fun W =>
-      W.isNoetherianRing_genericHenselianLocalRing B S hS Y.2 hYdec hYint hYN
-    haveI : ∀ W : PrimeDivisor B S hS Y.1,
-        Ring.KrullDimLE 1 ↥(W.genericHenselianLocalRing B S hS Y.2 hYdec) := fun W =>
-      W.krullDimLE_genericHenselianLocalRing B S hS Y.2 hYdec hYint hYN
-    orderOfVanishingSection.{u, u} B S hS Y.2 hYdec
-          (Z.pushforwardOfIso B S hS X.2 Y.2 hYdec ((ObjectProperty.ι _).mapIso e)) M τ
-          ((Z.pushforwardOfIso B S hS X.2 Y.2 hYdec
-            ((ObjectProperty.ι _).mapIso e)).canonicalLocalRatio B S hS Y.2 hYdec M hM
+    (hXdec : IsDecentSpace B S hS X.obj) (hYdec : IsDecentSpace B S hS Y.obj)
+    (Z : PrimeDivisor B S hS X.obj) (e : X ≅ Y)
+    (hXint : IsIntegralSpace B S hS X.obj) (hYint : IsIntegralSpace B S hS Y.obj)
+    (hXN : HasEtaleLocalProperty B S hS X.obj (fun T : Scheme.{u} ↦ IsLocallyNoetherian T))
+    (hYN : HasEtaleLocalProperty B S hS Y.obj (fun T : Scheme.{u} ↦ IsLocallyNoetherian T))
+    (M : Modules.{u, u} B S hS Y.obj Y.property) (hM : IsInvertibleModule (B := B) Y M)
+    (τ : MeromorphicSection.{u, u} B S hS Y.obj Y.property M)
+    (hτ : IsRegularMeromorphicSection.{u, u} B S hS Y.obj Y.property M τ) :
+    haveI : ∀ W : PrimeDivisor B S hS X.obj,
+        Nontrivial ↥(W.genericHenselianLocalRing B S hS X.property hXdec) := fun W =>
+      W.nontrivial_genericHenselianLocalRing B S hS X.property hXdec hXint hXN
+    haveI : ∀ W : PrimeDivisor B S hS X.obj,
+        IsNoetherianRing ↥(W.genericHenselianLocalRing B S hS X.property hXdec) := fun W =>
+      W.isNoetherianRing_genericHenselianLocalRing B S hS X.property hXdec hXint hXN
+    haveI : ∀ W : PrimeDivisor B S hS X.obj,
+        Ring.KrullDimLE 1 ↥(W.genericHenselianLocalRing B S hS X.property hXdec) := fun W =>
+      W.krullDimLE_genericHenselianLocalRing B S hS X.property hXdec hXint hXN
+    haveI : ∀ W : PrimeDivisor B S hS Y.obj,
+        Nontrivial ↥(W.genericHenselianLocalRing B S hS Y.property hYdec) := fun W =>
+      W.nontrivial_genericHenselianLocalRing B S hS Y.property hYdec hYint hYN
+    haveI : ∀ W : PrimeDivisor B S hS Y.obj,
+        IsNoetherianRing ↥(W.genericHenselianLocalRing B S hS Y.property hYdec) := fun W =>
+      W.isNoetherianRing_genericHenselianLocalRing B S hS Y.property hYdec hYint hYN
+    haveI : ∀ W : PrimeDivisor B S hS Y.obj,
+        Ring.KrullDimLE 1 ↥(W.genericHenselianLocalRing B S hS Y.property hYdec) := fun W =>
+      W.krullDimLE_genericHenselianLocalRing B S hS Y.property hYdec hYint hYN
+    orderOfVanishingSection.{u, u} B S hS Y.property hYdec
+          (Z.pushforwardOfIso B S hS X.property Y.property hYdec
+              ((ObjectProperty.ι _).mapIso e)) M τ
+          ((Z.pushforwardOfIso B S hS X.property Y.property hYdec
+            ((ObjectProperty.ι _).mapIso e)).canonicalLocalRatio B S hS Y.property hYdec M hM
               hYint hYN) =
-      orderOfVanishingSection.{u, u} B S hS X.2 hXdec Z
+      orderOfVanishingSection.{u, u} B S hS X.property hXdec Z
         ((modulePullback B S hS e.hom).obj M)
         (pullbackMeromorphicSection B S hS e.hom M
           (pullbacksMeromorphicSections_of_flat B S hS e.hom.hom
             (isFlat_of_isEtale B S hS (isEtale_hom_of_isIso B S hS e.hom))) τ)
-        (Z.canonicalLocalRatio B S hS X.2 hXdec ((modulePullback B S hS e.hom).obj M)
+        (Z.canonicalLocalRatio B S hS X.property hXdec ((modulePullback B S hS e.hom).obj M)
           (modulePullbackInvertible e.hom M hM) hXint hXN) := by
   have hwaY := localRingDimension_eq_zero_of_mem_weaklyAssociatedPointsOfSpace_of_isIntegralSpace
-    B S hS Y.2 hYint
-  have hfinY := hasLocallyFiniteIrreducibleComponents_of_isLocallyNoetherian B S hS Y.1 Y.2 hYN
+    B S hS Y.property hYint
+  have hfinY :=
+    hasLocallyFiniteIrreducibleComponents_of_isLocallyNoetherian B S hS Y.obj Y.property hYN
   obtain ⟨W', hW', w, eM, hcM, hfM, -, -, -, hw, -⟩ :=
     exists_affine_chart_isUnit_chartRatio B S hS Y hwaY hfinY M M hM hM τ hτ τ hτ
-      ((Z.pushforwardOfIso B S hS X.2 Y.2 hYdec
-        ((ObjectProperty.ι _).mapIso e)).genericPoint B S hS Y.1)
-  obtain ⟨V, rfl⟩ : ∃ V : SmallEtale B S hS X.1,
+      ((Z.pushforwardOfIso B S hS X.property Y.property hYdec
+        ((ObjectProperty.ι _).mapIso e)).genericPoint B S hS Y.obj)
+  obtain ⟨V, rfl⟩ : ∃ V : SmallEtale B S hS X.obj,
       (smallEtalePostcomp B S hS e.hom (isEtale_hom_of_isIso B S hS e.hom)).obj V = W' :=
     ⟨_, smallEtalePostcomp_obj_smallEtalePostcomp_obj_inv B S hS e W'⟩
   have hinj : Function.Injective
-      (pointsMap B S hS X.1 ((ObjectProperty.ι _).mapIso e).hom) := by
-    have h := pointsMap_comp B S hS X.1 ((ObjectProperty.ι _).mapIso e).hom
+      (pointsMap B S hS X.obj ((ObjectProperty.ι _).mapIso e).hom) := by
+    have h := pointsMap_comp B S hS X.obj ((ObjectProperty.ι _).mapIso e).hom
       ((ObjectProperty.ι _).mapIso e).inv
     rw [Iso.hom_inv_id, pointsMap_id] at h
     exact Function.LeftInverse.injective (g :=
-      pointsMap B S hS Y.1 ((ObjectProperty.ι _).mapIso e).inv) fun x => (congrFun h x).symm
-  have hv : chartSchemeToPoints B S hS X.1 V w = Z.genericPoint B S hS X.1 := by
+      pointsMap B S hS Y.obj ((ObjectProperty.ι _).mapIso e).inv) fun x => (congrFun h x).symm
+  have hv : chartSchemeToPoints B S hS X.obj V w = Z.genericPoint B S hS X.obj := by
     refine hinj ?_
-    refine Eq.trans ?_ (Z.genericPoint_pushforwardOfIso B S hS X.2 Y.2 hYdec
+    refine Eq.trans ?_ (Z.genericPoint_pushforwardOfIso B S hS X.property Y.property hYdec
       ((ObjectProperty.ι _).mapIso e))
     exact (chartSchemeToPoints_smallEtalePostcomp B S hS e.hom
       (isEtale_hom_of_isIso B S hS e.hom) V w).symm.trans hw

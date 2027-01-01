@@ -194,7 +194,7 @@ abbrev diagonalIntegrand (X Y : Over (Spec (.of R)))
           Presheaf.isSheaf_of_isSheaf_comp _
             ((pullback (baseChangeSourceOver R X X).hom Y.hom).presheaf)
             (forget₂ CommRingCat RingCat)
-            ((pullback (baseChangeSourceOver R X X).hom Y.hom).ringCatSheaf.2)⟩).obj
+            ((pullback (baseChangeSourceOver R X X).hom Y.hom).ringCatSheaf.property)⟩).obj
       ((baseChangeKernel R X X Y K).obj))
 
 /-- **The integrand is exact.**  This is [Stacks, Tag 0GMU] for the kernel `pr_{23}^*K`, which
@@ -216,7 +216,7 @@ theorem exactFunctor_diagonalIntegrand (X Y : Over (Spec (.of R)))
       (Scheme.Modules.pullback (pullback.fst (baseChangeSourceOver R X X).hom Y.hom))
       ((Stacks.SheafOfModules.TensorPower.tensorLeftIsoTensorRight
         ((pullback (baseChangeSourceOver R X X).hom Y.hom)).presheaf
-        ((pullback (baseChangeSourceOver R X X).hom Y.hom)).ringCatSheaf.2
+        ((pullback (baseChangeSourceOver R X X).hom Y.hom)).ringCatSheaf.property
         ((baseChangeKernel R X X Y K).obj)))).symm
     (Stacks.SheafOfModules.pullbackTensorFunctor_exact
       (pullback.fst (baseChangeSourceOver R X X).hom Y.hom).toLRSHom.toShHom
@@ -319,10 +319,10 @@ def integralTransformUnitObjIso (X Y : Over (Spec (.of R)))
         Stacks.AlgebraicGeometry.AffineQcohPushforward.isQuasicoherent_unit X.left⟩ ≪≫
     (Scheme.Modules.pushforward (pullback.snd X.hom Y.hom)).mapIso
       (Stacks.SheafOfModules.Invertible.tensorProductIso (pullback X.hom Y.hom).presheaf
-          (pullback X.hom Y.hom).ringCatSheaf.2 (Iso.refl K.obj)
+          (pullback X.hom Y.hom).ringCatSheaf.property (Iso.refl K.obj)
           (Scheme.Modules.pullbackUnitIso (pullback.fst X.hom Y.hom)) ≪≫
         Stacks.SheafOfModules.Invertible.tensorProductRightUnitor
-          (pullback X.hom Y.hom).presheaf (pullback X.hom Y.hom).ringCatSheaf.2 K.obj)
+          (pullback X.hom Y.hom).presheaf (pullback X.hom Y.hom).ringCatSheaf.property K.obj)
 
 /-- **`𝒪_X ⊠ F_K(𝒪_X)` is `pr_2^*pr_{2,*}K`.**  The first factor is the structure sheaf after
 inverse image, so the external tensor product is the inverse image of the second factor, which
@@ -337,17 +337,17 @@ def externalTensorUnitIso (X Y : Over (Spec (.of R)))
       (Scheme.Modules.pullback (pullback.snd X.hom Y.hom)).obj
         ((Scheme.Modules.pushforward (pullback.snd X.hom Y.hom)).obj K.obj) :=
   Stacks.SheafOfModules.Invertible.tensorProductIso (pullback X.hom Y.hom).presheaf
-      (pullback X.hom Y.hom).ringCatSheaf.2
+      (pullback X.hom Y.hom).ringCatSheaf.property
       (Scheme.Modules.pullbackUnitIso (pullback.fst X.hom Y.hom))
       ((Scheme.Modules.pullback (pullback.snd X.hom Y.hom)).mapIso
         (integralTransformUnitObjIso R X Y K)) ≪≫
     ((Stacks.SheafOfModules.TensorPower.tensorLeftIsoTensorRight
-        ((pullback X.hom Y.hom)).presheaf ((pullback X.hom Y.hom)).ringCatSheaf.2
+        ((pullback X.hom Y.hom)).presheaf ((pullback X.hom Y.hom)).ringCatSheaf.property
         ((SheafOfModules.unit (pullback X.hom Y.hom).ringCatSheaf)))).app
       ((Scheme.Modules.pullback (pullback.snd X.hom Y.hom)).obj
         ((Scheme.Modules.pushforward (pullback.snd X.hom Y.hom)).obj K.obj)) ≪≫
     Stacks.SheafOfModules.Invertible.tensorProductRightUnitor (pullback X.hom Y.hom).presheaf
-      (pullback X.hom Y.hom).ringCatSheaf.2
+      (pullback X.hom Y.hom).ringCatSheaf.property
       ((Scheme.Modules.pullback (pullback.snd X.hom Y.hom)).obj
         ((Scheme.Modules.pushforward (pullback.snd X.hom Y.hom)).obj K.obj))
 
@@ -359,13 +359,13 @@ def diagonalIntegrandUnitIso (X Y : Over (Spec (.of R)))
       (baseChangeKernel R X X Y K).obj :=
   Stacks.SheafOfModules.Invertible.tensorProductIso
       (pullback (baseChangeSourceOver R X X).hom Y.hom).presheaf
-      (pullback (baseChangeSourceOver R X X).hom Y.hom).ringCatSheaf.2
+      (pullback (baseChangeSourceOver R X X).hom Y.hom).ringCatSheaf.property
       (Iso.refl _)
       (Scheme.Modules.pullbackUnitIso
         (pullback.fst (baseChangeSourceOver R X X).hom Y.hom)) ≪≫
     Stacks.SheafOfModules.Invertible.tensorProductRightUnitor
       (pullback (baseChangeSourceOver R X X).hom Y.hom).presheaf
-      (pullback (baseChangeSourceOver R X X).hom Y.hom).ringCatSheaf.2 _
+      (pullback (baseChangeSourceOver R X X).hom Y.hom).ringCatSheaf.property _
 
 /-- **Flat base change, [Stacks, Tag 02KH] in degree zero**, for the cartesian square of
 `AlgebraicGeometry.isPullback_projections`:  the inverse image along `pr_2` of `pr_{2,*}K` is the
@@ -442,7 +442,7 @@ def pushforwardDiagonalIntegrandDiagonalIso (X Y : Over (Spec (.of R))) [IsSepar
   (Scheme.Modules.pushforward (baseChangeTargetMap R X X Y)).mapIso
       (((Stacks.SheafOfModules.TensorPower.tensorLeftIsoTensorRight
           ((pullback (baseChangeSourceOver R X X).hom Y.hom)).presheaf
-          ((pullback (baseChangeSourceOver R X X).hom Y.hom)).ringCatSheaf.2
+          ((pullback (baseChangeSourceOver R X X).hom Y.hom)).ringCatSheaf.property
           ((baseChangeKernel R X X Y K).obj))).app
           ((Scheme.Modules.pullback (pullback.fst (baseChangeSourceOver R X X).hom Y.hom)).obj
             ((Scheme.Modules.pushforward (pullback.diagonal X.hom)).obj
@@ -457,12 +457,12 @@ def pushforwardDiagonalIntegrandDiagonalIso (X Y : Over (Spec (.of R))) [IsSepar
             (Stacks.AlgebraicGeometry.AffineQcohPushforward.isQuasicoherent_unit _) hKK ≪≫
           (Scheme.Modules.pushforward (diagonalTripleMap R X Y)).mapIso
             (((Stacks.SheafOfModules.TensorPower.tensorLeftIsoTensorRight
-                ((pullback X.hom Y.hom)).presheaf ((pullback X.hom Y.hom)).ringCatSheaf.2
+                ((pullback X.hom Y.hom)).presheaf ((pullback X.hom Y.hom)).ringCatSheaf.property
                 ((SheafOfModules.unit (pullback X.hom Y.hom).ringCatSheaf)))).app
                 ((Scheme.Modules.pullback (diagonalTripleMap R X Y)).obj
                   (baseChangeKernel R X X Y K).obj) ≪≫
               Stacks.SheafOfModules.Invertible.tensorProductRightUnitor
-                (pullback X.hom Y.hom).presheaf (pullback X.hom Y.hom).ringCatSheaf.2
+                (pullback X.hom Y.hom).presheaf (pullback X.hom Y.hom).ringCatSheaf.property
                 ((Scheme.Modules.pullback (diagonalTripleMap R X Y)).obj
                   (baseChangeKernel R X X Y K).obj) ≪≫
               pullbackDiagonalKernelIso R X Y K)) ≪≫

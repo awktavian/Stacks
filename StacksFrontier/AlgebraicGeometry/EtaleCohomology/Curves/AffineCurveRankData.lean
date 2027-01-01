@@ -108,7 +108,7 @@ theorem picardEquivClass_divisorSchemePicardClass (D : X.IdealSheafData)
         (Stacks.Divisors.divisorSheaf D) (stacksIsInvertible_divisorSheaf D) :=
     (AddEquiv.symm_apply_eq _).2
       (Stacks.GluePicard.picardModelEquiv_classOf X.toRingedSpace _ _).symm
-  show picardToWeilDivisorClassGroup X
+  change picardToWeilDivisorClassGroup X
     ((Stacks.GluePicard.picardModelAddEquiv X.toRingedSpace).symm
       (divisorSchemePicardClass D)) = _
   rw [h1]
@@ -149,8 +149,7 @@ theorem picardEquivClass_pointClass {x : X} (hx : IsClosed ({x} : Set X))
           (X.presheaf.stalk (PrimeDivisor.ofCoheightOne x hx1).genericPoint) := by
       rw [PrimeDivisor.genericPoint_ofCoheightOne x hx1]
       exact Stacks.Divisors.stalk_vanishingIdeal_closure_singleton x
-    have := ord_algebraMap_eq_of_span_eq_maximalIdeal_pow _
-      (PrimeDivisor.coheight_genericPoint _) c 1 (by rw [pow_one, ← hc, hst])
+    have := ord_algebraMap_eq_of_span_eq_maximalIdeal_pow _ c 1 (by rw [pow_one, ← hc, hst])
     rw [this]
     rfl
   · have hne : Z.genericPoint ≠ x := by
@@ -162,36 +161,17 @@ theorem picardEquivClass_pointClass {x : X} (hx : IsClosed ({x} : Set X))
         (Scheme.IdealSheafData.vanishingIdeal
           (TopologicalSpace.Closeds.closure ({x} : Set X))).support := by
       rw [← SetLike.mem_coe, Scheme.IdealSheafData.coe_support_vanishingIdeal]
-      show Z.genericPoint ∉ closure ({x} : Set X)
+      change Z.genericPoint ∉ closure ({x} : Set X)
       rwa [hx.closure_eq]
     have hst := IdealSheafData.stalk_eq_top_of_notMem_support _ hns
-    have := ord_algebraMap_eq_of_span_eq_maximalIdeal_pow _
-      (PrimeDivisor.coheight_genericPoint _) c 0 (by rw [pow_zero, Ideal.one_eq_top, ← hc, hst])
+    have := ord_algebraMap_eq_of_span_eq_maximalIdeal_pow _ c 0
+      (by rw [pow_zero, Ideal.one_eq_top, ← hc, hst])
     rw [this]
     rfl
 
 end Point
 
 /-! ### Points of a curve -/
-
-section Ord
-
-variable {X : Scheme.{u}} [IsIntegral X]
-
-/-- The rational function `1` has order zero at every point. -/
-theorem ord_one' [IsLocallyNoetherian X] (x : X) : X.ord (1 : X.functionField) x = 0 := by
-  have h := X.ord_mul (x := x) (f := 1) (g := 1) one_ne_zero one_ne_zero
-  rw [one_mul] at h
-  linarith
-
-/-- If a nonzero rational function `z` has order zero at `x`, then so does `z⁻¹`. -/
-theorem ord_inv_eq_zero [IsLocallyNoetherian X] {z : X.functionField} (hz : z ≠ 0) {x : X}
-    (h : X.ord z x = 0) : X.ord z⁻¹ x = 0 := by
-  have h2 := X.ord_mul (x := x) hz (inv_ne_zero hz)
-  rw [mul_inv_cancel₀ hz, ord_one', h, zero_add] at h2
-  exact h2.symm
-
-end Ord
 
 section Points
 
@@ -351,12 +331,12 @@ scheme is a global unit.** -/
 theorem exists_unit_of_forall_ord_eq_zero {X : Scheme.{u}} [IsIntegral X] [IsLocallyNoetherian X]
     [IsNormal X] {z : X.functionField} (hz : z ≠ 0)
     (h0 : ∀ y : X, coheight y = 1 → X.ord z y = 0) :
-    ∃ a : Γ(X, ⊤)ˣ, X.presheaf.germ ⊤ (genericPoint X) trivial a.1 = z := by
+    ∃ a : Γ(X, ⊤)ˣ, X.presheaf.germ ⊤ (genericPoint X) trivial a.val = z := by
   obtain ⟨a, ha⟩ :=
     Stacks.AlgebraicGeometry.UnitsNormalProper.exists_globalSection_of_forall_ord_eq_zero hz h0
   obtain ⟨b, hb⟩ :=
     Stacks.AlgebraicGeometry.UnitsNormalProper.exists_globalSection_of_forall_ord_eq_zero
-      (inv_ne_zero hz) fun y hy => ord_inv_eq_zero hz (h0 y hy)
+      (inv_ne_zero hz) fun y hy => by rw [Scheme.ord_inv, h0 y hy, neg_zero]
   have hab : a * b = 1 := germ_injective_of_isIntegral (X := X) (U := ⊤) (genericPoint X) trivial
     (by rw [map_mul, ha, hb, map_one, mul_inv_cancel₀ hz])
   exact ⟨⟨a, b, hab, (mul_comm b a).trans hab⟩, ha⟩
@@ -373,7 +353,7 @@ variable {X Xbar : Scheme.{u}} [IsIntegral X] [IsIntegral Xbar] [IsNoetherian X]
 /-- A global unit of `X` as a rational function on `X̄`. -/
 def unitFn (u : Γ(X, ⊤)ˣ) : Xbar.functionField :=
   (Stacks.Chow.functionFieldEquiv_openImmersion j).symm
-    (X.presheaf.germ ⊤ (genericPoint X) trivial u.1)
+    (X.presheaf.germ ⊤ (genericPoint X) trivial u.val)
 
 omit [IsNoetherian X] [IsNoetherian Xbar] in
 /-- The rational function of a global unit of `X` is nonzero. -/
@@ -399,8 +379,7 @@ def ordHom : Additive Γ(X, ⊤)ˣ →+ (Fin (r' + 1) → ℤ) where
   toFun u i := Xbar.ord (unitFn j u.toMul) (x i)
   map_zero' := funext fun i => by
     change Xbar.ord (unitFn j 1) (x i) = 0
-    rw [show unitFn j (1 : Γ(X, ⊤)ˣ) = 1 by simp [unitFn]]
-    exact ord_one' _
+    rw [show unitFn j (1 : Γ(X, ⊤)ˣ) = 1 by simp [unitFn], Scheme.ord_one, Pi.zero_apply]
   map_add' u v := funext fun i => by
     change Xbar.ord (unitFn j (u.toMul * v.toMul)) (x i) = _
     rw [unitFn_mul]
@@ -414,14 +393,14 @@ theorem ordHom_apply (u : Additive Γ(X, ⊤)ˣ) (i : Fin (r' + 1)) :
 /-- A nonzero rational function as an invertible rational function. -/
 def toRat {Y : Scheme.{u}} [IsIntegral Y] (z : Y.functionField) (hz : z ≠ 0) :
     (Stacks.Chow.rationalFunctions Y)ˣ :=
-  Units.map (Stacks.Chow.rationalFunctionsEquivFunctionField Y).1.symm.toMonoidHom
+  Units.map (Stacks.Chow.rationalFunctionsEquivFunctionField Y).val.symm.toMonoidHom
     (Units.mk0 z hz)
 
 /-- The multiplicity of a prime divisor `Z` in the principal divisor of a nonzero rational
 function `z` is the order of `z` at the generic point of `Z`. -/
 theorem principalDivisor_toRat_apply {Y : Scheme.{u}} [IsIntegral Y] [IsLocallyNoetherian Y]
     (z : Y.functionField) (hz : z ≠ 0) (Z : PrimeDivisor Y) :
-    (principalDivisor Y (toRat z hz)).1 Z = Y.ord z Z.genericPoint := by
+    (principalDivisor Y (toRat z hz)).val Z = Y.ord z Z.genericPoint := by
   rw [principalDivisor_apply]
   simp [toRat]
 
@@ -439,8 +418,8 @@ variable (k : Type u) [Field k] [IsAlgClosed k] {X Xbar : Scheme.{u}} (f : X ⟶
 /-- The multiplicity of `Z` in `∑ dᵢ [Pᵢ]` is `∑ dᵢ` times the multiplicity of `Z` in `[Pᵢ]`. -/
 private theorem sum_primeWeil_apply {ι : Type*} [Fintype ι] (P : ι → PrimeDivisor Xbar)
     (d : ι → ℤ) (Z : PrimeDivisor Xbar) :
-    (∑ i, d i • primeWeil (P i) : WeilDivisor Xbar).1 Z =
-      ∑ i, d i * (primeWeil (P i) : WeilDivisor Xbar).1 Z := by
+    (∑ i, d i • primeWeil (P i) : WeilDivisor Xbar).val Z =
+      ∑ i, d i * (primeWeil (P i) : WeilDivisor Xbar).val Z := by
   rw [AddSubgroup.val_finsetSum, Finset.sum_apply]
   simp
 
@@ -452,21 +431,22 @@ include hxinj in
 omit [IsAlgClosed k] [Smooth fbar] in
 /-- The multiplicity of the puncture `[xᵢ]` in `∑ dᵢ [xᵢ]` is `dᵢ`. -/
 theorem wsum_apply_Zp (d : Fin (r' + 1) → ℤ) (i₀ : Fin (r' + 1)) :
-    (wsum k fbar x h d).1 (Zp k fbar x h i₀) = d i₀ := by
+    (wsum k fbar x h d).val (Zp k fbar x h i₀) = d i₀ := by
   rw [wsum, sum_primeWeil_apply, Finset.sum_eq_single i₀]
   · simp [primeWeil_apply]
   · intro i _ hi
-    rw [primeWeil_apply, if_neg (fun e => hi (Zp_injective k fbar x hxinj h e).symm), mul_zero]
+    rw [primeWeil_apply, ite_eq_right (fun e => hi (Zp_injective k fbar x hxinj h e).symm),
+      mul_zero]
   · simp
 
 include hxS in
 omit [IsAlgClosed k] [Smooth fbar] [IsNoetherian X] [IsDominant j] in
 /-- A prime divisor of `X̄` meeting `X` has multiplicity zero in `∑ dᵢ [xᵢ]`. -/
 theorem wsum_apply_primeDivisorMap (d : Fin (r' + 1) → ℤ) (W : PrimeDivisor X) :
-    (wsum k fbar x h d).1 (primeDivisorMap j W) = 0 := by
+    (wsum k fbar x h d).val (primeDivisorMap j W) = 0 := by
   rw [wsum, sum_primeWeil_apply]
   refine Finset.sum_eq_zero fun i _ => ?_
-  rw [primeWeil_apply, if_neg fun e => (notMem_range_primeDivisorMap_iff k fbar j x hxS h _).2
+  rw [primeWeil_apply, ite_eq_right fun e => (notMem_range_primeDivisorMap_iff k fbar j x hxS h _).2
     ⟨i, e.symm⟩ ⟨W, rfl⟩, mul_zero]
 
 /-- The isomorphism `Pic = Cl` sends `∑ dᵢ cᵢ` to the class of the divisor `∑ dᵢ [xᵢ]`. -/
@@ -482,7 +462,7 @@ omit [IsAlgClosed k] [Smooth fbar] [IsNoetherian Xbar] in
 theorem genericPoint_Zp (i : Fin (r' + 1)) : (Zp k fbar x h i).genericPoint = x i :=
   PrimeDivisor.genericPoint_ofCoheightOne _ _
 
-include hxinj hxS in
+include hxS in
 omit [IsAlgClosed k] [Smooth fbar] [IsNoetherian X] [IsNoetherian Xbar] [IsDominant j] in
 /-- Every prime divisor of `X̄` is a puncture or meets `X`. -/
 theorem primeDivisor_cases (Z : PrimeDivisor Xbar) :
@@ -499,7 +479,7 @@ theorem principalDivisor_unitFn (u : Additive Γ(X, ⊤)ˣ) :
       wsum k fbar x h (ordHom j x u) := by
   refine Subtype.ext (funext fun Z => ?_)
   rw [principalDivisor_toRat_apply]
-  rcases primeDivisor_cases k fbar j x hxinj hxS h Z with ⟨W, rfl⟩ | ⟨i, rfl⟩
+  rcases primeDivisor_cases k fbar j x hxS h Z with ⟨W, rfl⟩ | ⟨i, rfl⟩
   · rw [ord_unitFn_primeDivisorMap, wsum_apply_primeDivisorMap k fbar j x hxS h]
   · rw [wsum_apply_Zp k fbar x hxinj h, ordHom_apply, genericPoint_Zp]
 
@@ -518,10 +498,10 @@ theorem mem_range_ordHom_iff (d : Fin (r' + 1) → ℤ) :
     have h0 : ((wsum k fbar x h d : WeilDivisor Xbar) : weilDivisorClassGroup Xbar) = 0 := by
       rw [← picardEquivClass_sum_cls, hd, map_zero]
     obtain ⟨g, hg⟩ := (mk_eq_zero_iff _ _).1 h0
-    set z : Xbar.functionField := (Stacks.Chow.rationalFunctionsEquivFunctionField Xbar).1 g
+    set z : Xbar.functionField := (Stacks.Chow.rationalFunctionsEquivFunctionField Xbar).val g
     have hz : z ≠ 0 :=
-      (g.isUnit.map (Stacks.Chow.rationalFunctionsEquivFunctionField Xbar).1.toRingHom).ne_zero
-    have hzZ : ∀ Z, Xbar.ord z Z.genericPoint = (wsum k fbar x h d).1 Z := fun Z => by
+      (g.isUnit.map (Stacks.Chow.rationalFunctionsEquivFunctionField Xbar).val.toRingHom).ne_zero
+    have hzZ : ∀ Z, Xbar.ord z Z.genericPoint = (wsum k fbar x h d).val Z := fun Z => by
       rw [← hg, principalDivisor_apply]
     set ψ := Stacks.Chow.functionFieldEquiv_openImmersion j
     obtain ⟨a, ha⟩ := exists_unit_of_forall_ord_eq_zero (X := X) (z := ψ z)
@@ -546,14 +526,14 @@ theorem exists_nsmul_eq_of_ordHom_eq_zero [IsProper fbar] {n : ℕ} (hn : 0 < n)
   set z := unitFn j u.toMul
   have hz0 : ∀ y : Xbar, coheight y = 1 → Xbar.ord z y = 0 := by
     intro y hy
-    have hdiv := congrArg (fun D : WeilDivisor Xbar => D.1 (PrimeDivisor.ofCoheightOne y hy))
+    have hdiv := congrArg (fun D : WeilDivisor Xbar => D.val (PrimeDivisor.ofCoheightOne y hy))
       (principalDivisor_unitFn (k := k) (f := f) (fbar := fbar) (j := j) (x := x)
         (hxinj := hxinj) (hxS := hxS) (h := h) u)
     simp only [principalDivisor_toRat_apply, PrimeDivisor.genericPoint_ofCoheightOne] at hdiv
     rw [hdiv, hu, wsum]
     simp
   obtain ⟨a, ha⟩ := exists_unit_of_forall_ord_eq_zero (unitFn_ne_zero j u.toMul) hz0
-  obtain ⟨c, hc⟩ := (Stacks.AlgebraicGeometry.UnitsNormalProper.bijective_structMap k fbar).2 a.1
+  obtain ⟨c, hc⟩ := (Stacks.AlgebraicGeometry.UnitsNormalProper.bijective_structMap k fbar).2 a.val
   obtain ⟨c', rfl⟩ := IsAlgClosed.exists_pow_nat_eq c hn
   have hc' : c' ≠ 0 := by
     rintro rfl
@@ -571,12 +551,12 @@ theorem exists_nsmul_eq_of_ordHom_eq_zero [IsProper fbar] {n : ℕ} (hn : 0 < n)
   have : Nonempty (⊤ : X.Opens) := ⟨⟨genericPoint X, trivial⟩⟩
   have : Nonempty (⊤ : Xbar.Opens) := ⟨⟨genericPoint Xbar, trivial⟩⟩
   have hgerm := dominantFunctionFieldMap_germToFunctionField_of_mem j (genericPoint X) ⊤ trivial
-    ⊤ trivial hle a'.1
-  have hz : X.presheaf.germ ⊤ (genericPoint X) trivial u.toMul.1 =
+    ⊤ trivial hle a'.val
+  have hz : X.presheaf.germ ⊤ (genericPoint X) trivial u.toMul.val =
       Stacks.Chow.functionFieldEquiv_openImmersion j z := by
     simp [z, unitFn]
-  have ha' : a.1 = a'.1 ^ n := by rw [← hc]; simp [a', map_pow]
-  have hzz : z = (Xbar.germToFunctionField ⊤).hom a'.1 ^ n := by
+  have ha' : a.val = a'.val ^ n := by rw [← hc]; simp [a', map_pow]
+  have hzz : z = (Xbar.germToFunctionField ⊤).hom a'.val ^ n := by
     rw [← map_pow, ← ha']
     exact ha.symm
   rw [hz, Units.val_pow_eq_pow_val, map_pow, hzz, map_pow]

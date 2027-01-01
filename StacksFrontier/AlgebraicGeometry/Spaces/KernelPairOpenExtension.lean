@@ -162,14 +162,14 @@ noncomputable def equivalenceRelation_kernel {X : (BigFppfOver B S hS)ᵒᵖ ⥤
   have hL₂ : L ≫ pullback.snd _ _ = (F).map q₂ := pullback.lift_snd _ _ _
   clear_value L
   have hM : B.Contains (pullback L L) :=
-    Scheme.size_pullback_lt L L Q.left.2 Q.left.2
+    Scheme.size_pullback_lt L L Q.left.property Q.left.property
   let M : BigFppfOver B S hS := BigFppfOver.mk B S hS hM (pullback.fst L L ≫ str B S hS Q)
   have hw₂ : pullback.snd L L ≫ str B S hS Q = pullback.fst L L ≫ str B S hS Q := by
     rw [← map_comp_str B S hS q₁, ← hL₁]
     simp only [← Category.assoc]
     rw [pullback.condition]
-  let m₁ : M ⟶ Q := BigFppfOver.homMk B S hS Q.left.2 _ (pullback.fst L L) rfl
-  let m₂ : M ⟶ Q := BigFppfOver.homMk B S hS Q.left.2 _ (pullback.snd L L) hw₂
+  let m₁ : M ⟶ Q := BigFppfOver.homMk B S hS Q.left.property _ (pullback.fst L L) rfl
+  let m₂ : M ⟶ Q := BigFppfOver.homMk B S hS Q.left.property _ (pullback.snd L L) hw₂
   have e₁ : pullback.fst L L ≫ (F).map q₁ = pullback.snd L L ≫ (F).map q₁ := by
     rw [← hL₁, ← Category.assoc, pullback.condition, Category.assoc]
   have e₂ : pullback.fst L L ≫ (F).map q₂ = pullback.snd L L ≫ (F).map q₂ := by
@@ -181,15 +181,15 @@ noncomputable def equivalenceRelation_kernel {X : (BigFppfOver B S hS)ᵒᵖ ⥤
   -- the symmetry and the transitivity, from the universal property of the kernel pair
   let σ : Q ⟶ Q := kernelPairLift B S hS hpb q₂ q₁ hpb.w.symm
   have hP : B.Contains (pullback ((F).map q₂) ((F).map q₁)) :=
-    Scheme.size_pullback_lt _ _ Q.left.2 Q.left.2
+    Scheme.size_pullback_lt _ _ Q.left.property Q.left.property
   let P : BigFppfOver B S hS :=
     BigFppfOver.mk B S hS hP (pullback.fst ((F).map q₂) ((F).map q₁) ≫ str B S hS Q)
   have hw₂' : pullback.snd ((F).map q₂) ((F).map q₁) ≫ str B S hS Q =
       pullback.fst ((F).map q₂) ((F).map q₁) ≫ str B S hS Q := by
     simpa only [Category.assoc, map_comp_str] using
       (pullback.condition (f := (F).map q₂) (g := (F).map q₁) =≫ str B S hS W).symm
-  let c₁ : P ⟶ Q := BigFppfOver.homMk B S hS Q.left.2 _ (pullback.fst _ _) rfl
-  let c₂ : P ⟶ Q := BigFppfOver.homMk B S hS Q.left.2 _ (pullback.snd _ _) hw₂'
+  let c₁ : P ⟶ Q := BigFppfOver.homMk B S hS Q.left.property _ (pullback.fst _ _) rfl
+  let c₂ : P ⟶ Q := BigFppfOver.homMk B S hS Q.left.property _ (pullback.snd _ _) hw₂'
   have hcc : c₁ ≫ q₂ = c₂ ≫ q₁ :=
     BigFppfOver.map_toScheme_injective B S hS (by exact pullback.condition)
   have hτ : yoneda.map (c₁ ≫ q₁) ≫ p = yoneda.map (c₂ ≫ q₂) ≫ p := by
@@ -324,14 +324,14 @@ theorem contains_glued : B.Contains E.glued := by
     · exact sup_le (le_iSup_of_le ⟨true⟩ (by simp)) (le_iSup_of_le ⟨false⟩ (by simp))
   refine (Scheme.size_le_of_iSup_eq_top _ hcov).trans_lt (max_lt ?_ ?_)
   · exact (Cardinal.mk_le_aleph0).trans_lt B.aleph0_lt_cutoff
-  · refine (ciSup_le' fun b ↦ ?_).trans_lt (max_lt V.left.2 E.Q.left.2)
+  · refine (ciSup_le' fun b ↦ ?_).trans_lt (max_lt V.left.property E.Q.left.property)
     cases b with
     | up b =>
       cases b
-      · simp only [Bool.false_eq_true, if_false]
+      · simp only [Bool.false_eq_true, ite_false]
         rw [← Scheme.size_congr (pushout.inr ((F).map E.j) ((F).map E.δ)).isoOpensRange]
         exact le_max_right _ _
-      · simp only [if_true]
+      · simp only [ite_true]
         rw [← Scheme.size_congr (pushout.inl ((F).map E.j) ((F).map E.δ)).isoOpensRange]
         exact le_max_left _ _
 
@@ -340,11 +340,11 @@ noncomputable def R : BigFppfOver B S hS :=
   BigFppfOver.mk B S hS E.contains_glued (E.targetScheme ≫ str B S hS V)
 
 /-- The target morphism `R ⟶ V`: the identity on `V` and `q₁ ≫ j` on `Q`. -/
-noncomputable def t : E.R ⟶ V := BigFppfOver.homMk B S hS V.left.2 _ E.targetScheme rfl
+noncomputable def t : E.R ⟶ V := BigFppfOver.homMk B S hS V.left.property _ E.targetScheme rfl
 
 /-- The source morphism `R ⟶ V`: the identity on `V` and `q₂ ≫ j` on `Q`. -/
 noncomputable def s : E.R ⟶ V :=
-  BigFppfOver.homMk B S hS V.left.2 _ E.sourceScheme E.targetScheme_str.symm
+  BigFppfOver.homMk B S hS V.left.property _ E.sourceScheme E.targetScheme_str.symm
 
 /-- The chart `V ⟶ R`. -/
 noncomputable def inl : V ⟶ E.R :=
@@ -409,10 +409,10 @@ theorem isEtaleEquivalenceRelation :
     RelationExtension.isEquivalenceRelation (j := (F).map E.j) (δ := (F).map E.δ)
       E.map_δ_q₁ E.map_δ_q₂
   have htarget : (relation B S hS E.s E.t).target = (Over.post B.inclusion).map E.t := by
-    show prod.lift _ _ ≫ prod.fst = _
+    change prod.lift _ _ ≫ prod.fst = _
     exact prod.lift_fst _ _
   have hsource : (relation B S hS E.s E.t).source = (Over.post B.inclusion).map E.s := by
-    show prod.lift _ _ ≫ prod.snd = _
+    change prod.lift _ _ ≫ prod.snd = _
     exact prod.lift_snd _ _
   have : IsEquivalenceRelation (relation B S hS E.s E.t).target
       (relation B S hS E.s E.t).source :=

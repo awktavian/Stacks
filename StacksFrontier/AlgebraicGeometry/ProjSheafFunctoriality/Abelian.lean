@@ -90,7 +90,7 @@ public def homAddSubgroup (M N : GradedModuleCat.{u, v, w} 𝒮) :
 public def homEquiv (M N : GradedModuleCat.{u, v, w} 𝒮) :
     (M ⟶ N) ≃ homAddSubgroup M N where
   toFun f := ⟨f.toLinearMap, f.map_grade⟩
-  invFun f := ⟨(f : M.carrier →ₗ[S] N.carrier), f.2⟩
+  invFun f := ⟨(f : M.carrier →ₗ[S] N.carrier), f.property⟩
   left_inv _ := rfl
   right_inv _ := rfl
 
@@ -161,25 +161,25 @@ public def prodGrade (i : ℤ) : AddSubgroup (M.carrier × N.carrier) :=
 
 /-- Projection of a homogeneous piece of a product onto the first factor. -/
 public def prodGradeFst (i : ℤ) : prodGrade M N i →+ M.grade i where
-  toFun x := ⟨(x : M.carrier × N.carrier).1, x.2.1⟩
+  toFun x := ⟨(x : M.carrier × N.carrier).1, x.property.1⟩
   map_zero' := rfl
   map_add' _ _ := rfl
 
 /-- Projection of a homogeneous piece of a product onto the second factor. -/
 public def prodGradeSnd (i : ℤ) : prodGrade M N i →+ N.grade i where
-  toFun x := ⟨(x : M.carrier × N.carrier).2, x.2.2⟩
+  toFun x := ⟨(x : M.carrier × N.carrier).2, x.property.2⟩
   map_zero' := rfl
   map_add' _ _ := rfl
 
 /-- Inclusion of a homogeneous piece of the first factor into the product. -/
 public def prodGradeInl (i : ℤ) : M.grade i →+ prodGrade M N i where
-  toFun a := ⟨((a : M.carrier), 0), ⟨a.2, zero_mem _⟩⟩
+  toFun a := ⟨((a : M.carrier), 0), ⟨a.property, zero_mem _⟩⟩
   map_zero' := Subtype.ext (by simp)
   map_add' _ _ := Subtype.ext (by simp)
 
 /-- Inclusion of a homogeneous piece of the second factor into the product. -/
 public def prodGradeInr (i : ℤ) : N.grade i →+ prodGrade M N i where
-  toFun b := ⟨(0, (b : N.carrier)), ⟨zero_mem _, b.2⟩⟩
+  toFun b := ⟨(0, (b : N.carrier)), ⟨zero_mem _, b.property⟩⟩
   map_zero' := Subtype.ext (by simp)
   map_add' _ _ := Subtype.ext (by simp)
 
@@ -364,7 +364,7 @@ public def kerι : kerObj f ⟶ M :=
 
 /-- The inclusion of the kernel composed with the map is zero. -/
 public theorem kerι_comp : kerι f ≫ f = 0 :=
-  hom_ext (LinearMap.ext fun x => x.2)
+  hom_ext (LinearMap.ext fun x => x.property)
 
 /-- The inclusion of the kernel is a monomorphism. -/
 public instance : Mono (kerι f) := mono_of_injective fun _ _ hab => Subtype.ext hab
@@ -479,7 +479,7 @@ public def normalMono (hf : Mono f) : NormalMono f where
       exact DirectSum.decompose_of_mem_same N.grade (k.map_grade i x hx)
     have hyi : (DirectSum.decompose M.grade y i : M.carrier) = y := hinj hcomp
     change y ∈ M.grade i
-    exact hyi ▸ (DirectSum.decompose M.grade y i).2
+    exact hyi ▸ (DirectSum.decompose M.grade y i).property
 
 /-- An epimorphism of graded modules is the cokernel of its kernel. -/
 @[instance_reducible]
@@ -511,7 +511,7 @@ public def normalEpi (hf : Epi f) : NormalEpi f where
       change (Submodule.liftQ _ k.toLinearMap hle)
         ((LinearMap.quotKerEquivOfSurjective f.toLinearMap hsurj).symm n) ∈ A.grade i
       rw [← hxi, hmk ((DirectSum.decompose M.grade x i : M.carrier))]
-      exact k.map_grade i _ (DirectSum.decompose M.grade x i).2
+      exact k.map_grade i _ (DirectSum.decompose M.grade x i).property
     · refine hom_ext (LinearMap.ext fun z => ?_)
       change (Submodule.liftQ _ k.toLinearMap hle)
         ((LinearMap.quotKerEquivOfSurjective f.toLinearMap hsurj).symm

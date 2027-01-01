@@ -83,7 +83,7 @@ theorem isIso_graphDivisor_subschemeι_fst [IsSeparated f] (φ : C ⟶ C) (w : �
   have h : g.imageι ≫ pullback.fst f f = inv g.toImage := by
     rw [← cancel_epi g.toImage, IsIso.hom_inv_id, ← Category.assoc, g.toImage_imageι]
     exact graph_fst f φ w
-  show IsIso (g.imageι ≫ pullback.fst f f)
+  change IsIso (g.imageι ≫ pullback.fst f f)
   rw [h]
   infer_instance
 
@@ -113,7 +113,7 @@ instance isEffectiveCartierDivisor_diagonalDivisor [IsCurve k f] [Smooth f] :
 
 /-- The module `𝒪(Δ_C)` of the diagonal is invertible. -/
 instance isInvertible_diagonalDivisorSheaf [IsCurve k f] [Smooth f] :
-    SheafOfModules.IsInvertible (pullback f f).presheaf (pullback f f).ringCatSheaf.2
+    SheafOfModules.IsInvertible (pullback f f).presheaf (pullback f f).ringCatSheaf.property
       (divisorSheaf (diagonalDivisor f)) :=
   Stacks.Divisors.isInvertible_divisorSheaf (diagonalDivisor f)
 

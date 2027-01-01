@@ -52,7 +52,7 @@ variable (R : Type u) [CommRing R] [TopologicalSpace R]
 /-- The weak ideals of definition of `R` contained in a fixed one `J₀`, ordered by reverse
 inclusion. -/
 abbrev WeakIdealsBelow : Type u :=
-  { J : WeakIdeals R // (OrderDual.ofDual J).1 ≤ J₀.1 }
+  { J : WeakIdeals R // (OrderDual.ofDual J).val ≤ J₀.val }
 
 /-- `J₀` itself is a weak ideal of definition contained in `J₀`. -/
 theorem nonempty_weakIdealsBelow : Nonempty (WeakIdealsBelow R J₀) :=
@@ -61,19 +61,19 @@ theorem nonempty_weakIdealsBelow : Nonempty (WeakIdealsBelow R J₀) :=
 /-- The weak ideals of definition contained in `J₀` are directed under reverse inclusion. -/
 theorem isDirectedOrder_weakIdealsBelow : IsDirectedOrder (WeakIdealsBelow R J₀) := by
   refine ⟨fun i j ↦ ⟨⟨OrderDual.toDual
-      ⟨(OrderDual.ofDual i.1).1 ⊓ (OrderDual.ofDual j.1).1,
+      ⟨(OrderDual.ofDual i.val).val ⊓ (OrderDual.ofDual j.val).val,
         TopologicalRing.isWeakIdealOfDefinition_inf_of_isOpen_right
-          (OrderDual.ofDual i.1).2 (OrderDual.ofDual j.1).2.1⟩, ?_⟩, ?_, ?_⟩⟩
-  · exact inf_le_left.trans i.2
+          (OrderDual.ofDual i.val).property (OrderDual.ofDual j.val).property.1⟩, ?_⟩, ?_, ?_⟩⟩
+  · exact inf_le_left.trans i.property
   · exact (inf_le_left :
-      (OrderDual.ofDual i.1).1 ⊓ (OrderDual.ofDual j.1).1 ≤ (OrderDual.ofDual i.1).1)
+      (OrderDual.ofDual i.val).val ⊓ (OrderDual.ofDual j.val).val ≤ (OrderDual.ofDual i.val).val)
   · exact (inf_le_right :
-      (OrderDual.ofDual i.1).1 ⊓ (OrderDual.ofDual j.1).1 ≤ (OrderDual.ofDual j.1).1)
+      (OrderDual.ofDual i.val).val ⊓ (OrderDual.ofDual j.val).val ≤ (OrderDual.ofDual j.val).val)
 
 /-- Passing from a weak ideal of definition contained in `J₀` to the underlying weak ideal of
 definition is monotone. -/
 theorem monotone_weakIdealsBelow_val :
-    Monotone (fun J : WeakIdealsBelow R J₀ ↦ J.1) := fun _ _ h ↦ h
+    Monotone (fun J : WeakIdealsBelow R J₀ ↦ J.val) := fun _ _ h ↦ h
 
 /-- The inclusion of the weak ideals of definition contained in `J₀` into all weak ideals of
 definition, as a functor of preorder categories. -/
@@ -84,17 +84,17 @@ def weakIdealsBelowInclusion : WeakIdealsBelow R J₀ ⥤ WeakIdeals R :=
 `J`. -/
 @[simp]
 theorem weakIdealsBelowInclusion_obj (J : WeakIdealsBelow R J₀) :
-    (weakIdealsBelowInclusion R J₀).obj J = J.1 := rfl
+    (weakIdealsBelowInclusion R J₀).obj J = J.val := rfl
 
 /-- **The weak ideals of definition contained in a fixed one are cofinal among all weak ideals
 of definition.** -/
 instance final_weakIdealsBelowInclusion : (weakIdealsBelowInclusion R J₀).Final := by
   let _ : IsDirectedOrder (WeakIdealsBelow R J₀) := isDirectedOrder_weakIdealsBelow R J₀
   refine (Monotone.final_functor_iff (monotone_weakIdealsBelow_val R J₀)).mpr fun J ↦ ?_
-  refine ⟨⟨OrderDual.toDual ⟨(OrderDual.ofDual J).1 ⊓ J₀.1,
+  refine ⟨⟨OrderDual.toDual ⟨(OrderDual.ofDual J).val ⊓ J₀.val,
     TopologicalRing.isWeakIdealOfDefinition_inf_of_isOpen_right
-      (OrderDual.ofDual J).2 J₀.2.1⟩, inf_le_right⟩, ?_⟩
-  exact (inf_le_left : (OrderDual.ofDual J).1 ⊓ J₀.1 ≤ (OrderDual.ofDual J).1)
+      (OrderDual.ofDual J).property J₀.property.1⟩, inf_le_right⟩, ?_⟩
+  exact (inf_le_left : (OrderDual.ofDual J).val ⊓ J₀.val ≤ (OrderDual.ofDual J).val)
 
 end Index
 
@@ -128,7 +128,7 @@ theorem ι_isoColimitStageBaseChangeBelow_inv
     (J₀ : TopologicalRing.WeakIdealOfDefinitionIndex R) (J : WeakIdealsBelow R J₀) :
     colimit.ι (weakIdealsBelowInclusion R J₀ ⋙ stageBaseChangeDiagram D v) J ≫
         (isoColimitStageBaseChangeBelow D v hR J₀).inv =
-      pullback.snd (formalSpectrumInclusion D J.1) v := by
+      pullback.snd (formalSpectrumInclusion D J.val) v := by
   rw [isoColimitStageBaseChangeBelow, Iso.trans_inv, Iso.symm_inv, ← Category.assoc,
     Functor.Final.ι_colimitIso_hom, ι_isoColimitStageBaseChange_inv]
   rfl
@@ -162,7 +162,7 @@ theorem ι_colimitIsoFormalSpectrumOfCompletionBelow_hom
     colimit.ι (weakIdealsBelowInclusion B J₀ ⋙
           (kerProjectionDiagram f ⋙ formalSpectrumDiagram E)) J ≫
         (colimitIsoFormalSpectrumOfCompletionBelow f hB E J₀).hom =
-      formalSpectrumInclusion E ((kerProjectionDiagram f).obj J.1) := by
+      formalSpectrumInclusion E ((kerProjectionDiagram f).obj J.val) := by
   rw [colimitIsoFormalSpectrumOfCompletionBelow, Iso.trans_hom, ← Category.assoc,
     Functor.Final.ι_colimitIso_hom, ι_colimitIsoFormalSpectrumOfCompletion_hom]
   rfl

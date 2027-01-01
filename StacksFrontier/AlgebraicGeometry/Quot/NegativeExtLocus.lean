@@ -70,11 +70,16 @@ group of morphisms `K_y ⟶ E_y⟦i⟧`, and its vanishing is written as a `Subs
 * [Stacks Project, Tag 0DKY](https://stacks.math.columbia.edu/tag/0DKY)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe u
 
@@ -125,13 +130,13 @@ theorem hasNoNegativeFieldFibreExt_iff (f : X ⟶ Y) (E : derivedModules B S hS 
 `y : Spec(k) ⟶ Y` with values in a field lies in `|W|` if and only if
 `Ext^i_{𝒪_{X_y}}(K_y, E_y) = 0` for all `i < 0`. -/
 def IsNegativeExtLocus (f : X ⟶ Y) (K E : derivedModules B S hS X)
-    (W : OpenSubspaces B S hS Y.1) : Prop :=
+    (W : OpenSubspaces B S hS Y.obj) : Prop :=
   ∀ T₀ : SchemesOver Y, Stack.IsFieldObject B S hS T₀.left →
-    (testPoint T₀ ∈ W.1.obj (Opposite.op T₀.left) ↔ HasNoNegativeExtAt f K E T₀)
+    (testPoint T₀ ∈ W.val.obj (Opposite.op T₀.left) ↔ HasNoNegativeExtAt f K E T₀)
 
 /-- The whole space as an open subspace of itself. -/
-abbrev topOpenSubspace (Y : AlgebraicSpaces B S hS) : OpenSubspaces B S hS Y.1 :=
-  ⟨⊤, isOpenSubspace_top Y.2⟩
+abbrev topOpenSubspace (Y : AlgebraicSpaces B S hS) : OpenSubspaces B S hS Y.obj :=
+  ⟨⊤, isOpenSubspace_top Y.property⟩
 
 /-- If the negative fibre extensions of `K` and `E` vanish at every point with values in a field,
 the whole space is a locus of part (1) of Stacks 0DLC. -/
@@ -151,7 +156,7 @@ theorem IsNegativeExtLocus.hasNoNegativeExtAt_of_top {f : X ⟶ Y} {K E : derive
 relative derived Hom functor of `AlgebraicGeometry.Space.relativeDerivedHom`, at the test schemes
 over `W` regarded as test schemes over `Y`. -/
 def relativeDerivedHomOverOpen (f : X ⟶ Y) (K E : derivedModules B S hS X)
-    (W : OpenSubspaces B S hS Y.1) :
+    (W : OpenSubspaces B S hS Y.obj) :
     (SchemesOver (openSubspaceAsSpace B S hS W))ᵒᵖ ⥤ Type (u + 1) :=
   (CostructuredArrow.map (S := schemeSpaceFunctor B S hS)
     (openSubspaceImmersion B S hS W)).op ⋙ relativeDerivedHom f K E
@@ -172,9 +177,9 @@ def ExistsNegativeExtLocus : Prop :=
   ∀ {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y), IsProper B S hS f.hom →
     ∀ (hflat : IsFlat B S hS f.hom) (hfp : IsFinitePresentation B S hS f.hom)
       (K E : derivedModules B S hS X),
-      (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent K →
+      (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherent K →
       IsPerfectRelativeToCanonical B S hS f hflat hfp.1 E →
-      ∃ W : OpenSubspaces B S hS Y.1, IsNegativeExtLocus f K E W
+      ∃ W : OpenSubspaces B S hS Y.obj, IsNegativeExtLocus f K E W
 
 /-- **Stacks 0DLC, part (2)**, as a proposition: in the situation of part (1), for every open `W`
 characterized as there and every algebraic space `V` over `Y` whose morphism to `Y` factors
@@ -183,9 +188,9 @@ def NegativeExtVanishesOverLocus : Prop :=
   ∀ {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y), IsProper B S hS f.hom →
     ∀ (hflat : IsFlat B S hS f.hom) (hfp : IsFinitePresentation B S hS f.hom)
       (K E : derivedModules B S hS X),
-      (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent K →
+      (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherent K →
       IsPerfectRelativeToCanonical B S hS f hflat hfp.1 E →
-      ∀ W : OpenSubspaces B S hS Y.1, IsNegativeExtLocus f K E W →
+      ∀ W : OpenSubspaces B S hS Y.obj, IsNegativeExtLocus f K E W →
       ∀ V : Over Y, (∃ g : V.left ⟶ openSubspaceAsSpace B S hS W,
           g ≫ openSubspaceImmersion B S hS W = V.hom) →
       ∀ i : ℤ, i < 0 →
@@ -200,9 +205,9 @@ def RelativeDerivedHomRepresentableOverLocus : Prop :=
   ∀ {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y), IsProper B S hS f.hom →
     ∀ (hflat : IsFlat B S hS f.hom) (hfp : IsFinitePresentation B S hS f.hom)
       (K E : derivedModules B S hS X),
-      (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent K →
+      (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherent K →
       IsPerfectRelativeToCanonical B S hS f hflat hfp.1 E →
-      ∀ W : OpenSubspaces B S hS Y.1, IsNegativeExtLocus f K E W →
+      ∀ W : OpenSubspaces B S hS Y.obj, IsNegativeExtLocus f K E W →
       IsAffineFinitePresentationAlgebraicSpaceOver (openSubspaceAsSpace B S hS W)
         (relativeDerivedHomOverOpen f K E W)
 
@@ -213,7 +218,7 @@ def NegativeExtVanishesOfFibres : Prop :=
   ∀ {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y), IsProper B S hS f.hom →
     ∀ (hflat : IsFlat B S hS f.hom) (hfp : IsFinitePresentation B S hS f.hom)
       (K E : derivedModules B S hS X),
-      (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent K →
+      (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherent K →
       IsPerfectRelativeToCanonical B S hS f hflat hfp.1 E →
       (∀ T₀ : SchemesOver Y, Stack.IsFieldObject B S hS T₀.left → HasNoNegativeExtAt f K E T₀) →
       ∀ (V : Over Y) (i : ℤ), i < 0 →
@@ -228,7 +233,7 @@ def RelativeDerivedHomRepresentableOfFibres : Prop :=
   ∀ {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y), IsProper B S hS f.hom →
     ∀ (hflat : IsFlat B S hS f.hom) (hfp : IsFinitePresentation B S hS f.hom)
       (K E : derivedModules B S hS X),
-      (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent K →
+      (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherent K →
       IsPerfectRelativeToCanonical B S hS f hflat hfp.1 E →
       (∀ T₀ : SchemesOver Y, Stack.IsFieldObject B S hS T₀.left → HasNoNegativeExtAt f K E T₀) →
       IsAffineFinitePresentationAlgebraicSpaceOver Y (relativeDerivedHom f K E)
@@ -238,7 +243,7 @@ algebraic space over `Y` factors through it. -/
 theorem NegativeExtVanishesOverLocus.negativeExtVanishesOfFibres
     (h : NegativeExtVanishesOverLocus B S hS) : NegativeExtVanishesOfFibres B S hS := by
   intro X Y f hp hflat hfp K E hK hE hfib V i hi
-  have hle : Subfunctor.range V.hom.hom ≤ (topOpenSubspace Y).1 := fun _ _ _ => trivial
+  have hle : Subfunctor.range V.hom.hom ≤ (topOpenSubspace Y).val := fun _ _ _ => trivial
   exact h f hp hflat hfp K E hK hE (topOpenSubspace Y) (isNegativeExtLocus_top f K E hfib) V
     ⟨ObjectProperty.homMk (Subfunctor.lift V.hom.hom hle),
       ObjectProperty.hom_ext _ (Subfunctor.lift_ι V.hom.hom hle)⟩ i hi
@@ -253,13 +258,14 @@ proper, flat and of finite presentation, a `Y`-perfect `E` and a pseudo-coherent
 `X' = X ×_Y Y'`: `Rf'_* R𝓗om(L(g')^*K, L(g')^*E) ≅ R𝓗om(Lg^*L, 𝒪_{Y'})`. -/
 def RelativeDerivedHomDualExists : Prop :=
   ∀ (hZ : B.Contains (⊤_ Scheme.{u})) {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y),
-    IsQuasiCompactSpace B S hS Y.1 → IsAbsolutelyQuasiSeparated B S hS hZ Y.1 →
+    IsQuasiCompactSpace B S hS Y.obj → IsAbsolutelyQuasiSeparated B S hS hZ Y.obj →
     IsProper B S hS f.hom →
     ∀ (hflat : IsFlat B S hS f.hom) (hfp : IsFinitePresentation B S hS f.hom)
       (K E : derivedModules B S hS X),
       IsPerfectRelativeToCanonical B S hS f hflat hfp.1 E →
-      (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent K →
-      ∃ L : derivedModules B S hS Y, (smallEtaleRingedSite B S hS Y.1 Y.2).IsPseudoCoherent L ∧
+      (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherent K →
+      ∃ L : derivedModules B S hS Y, (smallEtaleRingedSite B S hS Y.obj
+          Y.property).IsPseudoCoherent L ∧
         Nonempty ((spaceDerivedPushforward B S hS f).obj
             (((smallEtaleDerivedSheafHom B S hS X).obj (Opposite.op K)).obj E) ≅
           smallEtaleDerivedDual B S hS Y L) ∧
@@ -334,15 +340,15 @@ variable {X Y : AlgebraicSpaces B S hS}
 
 /-- A test scheme over an open subspace `W` of `Y`, read as a test scheme over `Y`, lies in
 `|W|`. -/
-theorem testPoint_map_mem (W : OpenSubspaces B S hS Y.1)
+theorem testPoint_map_mem (W : OpenSubspaces B S hS Y.obj)
     (T₀ : SchemesOver (openSubspaceAsSpace B S hS W)) :
     testPoint ((CostructuredArrow.map (S := schemeSpaceFunctor B S hS)
-      (openSubspaceImmersion B S hS W)).obj T₀) ∈ W.1.obj (Opposite.op T₀.left) := by
+      (openSubspaceImmersion B S hS W)).obj T₀) ∈ W.val.obj (Opposite.op T₀.left) := by
   have h : testPoint ((CostructuredArrow.map (S := schemeSpaceFunctor B S hS)
-      (openSubspaceImmersion B S hS W)).obj T₀) = W.1.ι.app _ (testPoint T₀) :=
-    yonedaEquiv_comp T₀.hom.hom W.1.ι
+      (openSubspaceImmersion B S hS W)).obj T₀) = W.val.ι.app _ (testPoint T₀) :=
+    yonedaEquiv_comp T₀.hom.hom W.val.ι
   rw [h]
-  exact (testPoint T₀).2
+  exact (testPoint T₀).property
 
 /-- **The restriction to a locus.**  Let `W` be a locus of part (1) of Stacks 0DLC for `f`, `K`,
 `E`, let `X_W ⟶ W` be the base change of `f` to `W` and `K_W`, `E_W` the derived pullbacks of `K`,
@@ -350,7 +356,7 @@ theorem testPoint_map_mem (W : OpenSubspaces B S hS Y.1)
 with values in a field: such a point is a point of `Y` lying in `|W|`, and its fibre in `X_W` is
 its fibre in `X`, by pasting the two cartesian squares. -/
 theorem IsNegativeExtLocus.hasNoNegativeExtAt_restrict {f : X ⟶ Y} {K E : derivedModules B S hS X}
-    {W : OpenSubspaces B S hS Y.1} (hW : IsNegativeExtLocus f K E W)
+    {W : OpenSubspaces B S hS Y.obj} (hW : IsNegativeExtLocus f K E W)
     (T₀ : SchemesOver (openSubspaceAsSpace B S hS W)) (hT₀ : Stack.IsFieldObject B S hS T₀.left) :
     HasNoNegativeExtAt (overInclusion f (Over.mk (openSubspaceImmersion B S hS W)))
       (((smallEtaleDerivedPullbackData B S hS).pull
@@ -394,9 +400,10 @@ theorem NegativeExtVanishesOfFibres.negativeExtVanishesOverLocus
     (isFinitePresentation_isStableUnderBaseChange B S hS).of_isPullback hsqW hfp
   have hrep : yoneda.relativelyRepresentable pW.hom :=
     (Functor.relativelyRepresentable.isStableUnderBaseChange yoneda).of_isPullback
-      (AlgebraicSpaces.isPullback_hom B S hS hsqW).flip W.2.2.rep
+      (AlgebraicSpaces.isPullback_hom B S hS hsqW).flip W.property.2.rep
   have hKW :
-      (smallEtaleRingedSite B S hS (overBaseChange f OW).1 (overBaseChange f OW).2).IsPseudoCoherent
+      (smallEtaleRingedSite B S hS (overBaseChange f OW).obj
+          (overBaseChange f OW).property).IsPseudoCoherent
       (((smallEtaleDerivedPullbackData B S hS).pull pW).obj K) :=
     isPseudoCoherent_smallEtaleDerivedModulePullback_of_representable B S hS pW hrep K hK
   let V' : Over (openSubspaceAsSpace B S hS W) := Over.mk g

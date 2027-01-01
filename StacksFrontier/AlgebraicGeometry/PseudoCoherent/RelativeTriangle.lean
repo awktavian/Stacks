@@ -106,8 +106,8 @@ public theorem isPseudoCoherentFrom_obj₃_of_distinguished [LocallyOfFiniteType
   refine ⟨n, i, hi, hio,
     (Scheme.Modules.isPseudoCoherentFromAfterPushforward_iff i _ _).2 ?_⟩
   exact RingedSpace.isPseudoCoherentFrom_obj₃_of_distinguished
-    m (Scheme.Modules.pushforwardRestrictTriangle U.1.ι i T)
-    (Scheme.Modules.pushforwardRestrictTriangle_distinguished U.1.ι i hT)
+    m (Scheme.Modules.pushforwardRestrictTriangle U.val.ι i T)
+    (Scheme.Modules.pushforwardRestrictTriangle_distinguished U.val.ι i hT)
     ((Scheme.Modules.isPseudoCoherentFromAfterPushforward_iff i _ _).1 hpc)
     ((Scheme.Modules.isPseudoCoherentFromAfterPushforward_iff i _ _).1 hpc')
 
@@ -130,8 +130,8 @@ public theorem isPseudoCoherentFrom_obj₂_of_distinguished [LocallyOfFiniteType
   refine ⟨n, i, hi, hio,
     (Scheme.Modules.isPseudoCoherentFromAfterPushforward_iff i _ _).2 ?_⟩
   exact RingedSpace.isPseudoCoherentFrom_obj₂_of_distinguished
-    m (Scheme.Modules.pushforwardRestrictTriangle U.1.ι i T)
-    (Scheme.Modules.pushforwardRestrictTriangle_distinguished U.1.ι i hT)
+    m (Scheme.Modules.pushforwardRestrictTriangle U.val.ι i T)
+    (Scheme.Modules.pushforwardRestrictTriangle_distinguished U.val.ι i hT)
     ((Scheme.Modules.isPseudoCoherentFromAfterPushforward_iff i _ _).1 hpc)
     ((Scheme.Modules.isPseudoCoherentFromAfterPushforward_iff i _ _).1 hpc'')
 
@@ -155,8 +155,8 @@ public theorem isPseudoCoherentFrom_obj₁_of_distinguished [LocallyOfFiniteType
   refine ⟨n, i, hi, hio,
     (Scheme.Modules.isPseudoCoherentFromAfterPushforward_iff i _ _).2 ?_⟩
   exact RingedSpace.isPseudoCoherentFrom_obj₁_of_distinguished
-    m (Scheme.Modules.pushforwardRestrictTriangle U.1.ι i T)
-    (Scheme.Modules.pushforwardRestrictTriangle_distinguished U.1.ι i hT)
+    m (Scheme.Modules.pushforwardRestrictTriangle U.val.ι i T)
+    (Scheme.Modules.pushforwardRestrictTriangle_distinguished U.val.ι i hT)
     ((Scheme.Modules.isPseudoCoherentFromAfterPushforward_iff i _ _).1 hpc')
     ((Scheme.Modules.isPseudoCoherentFromAfterPushforward_iff i _ _).1 hpc'')
 

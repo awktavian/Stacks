@@ -83,7 +83,8 @@ theorem exists_isAffineOpen_punctured_of_topologicalKrullDim_le_one {X : Scheme.
     ∃ V V' : X.Opens, x ∈ V ∧ V ≤ W ∧ (V : Set X) ∩ T = {x} ∧
       (V' : Set X) = (V : Set X) \ {x} ∧ IsAffineOpen V' := by
   classical
-  obtain ⟨_, ⟨U, hU, rfl⟩, hxU, hUW⟩ := X.isBasis_affineOpens.exists_subset_of_mem_open hxW W.2
+  obtain ⟨_, ⟨U, hU, rfl⟩, hxU, hUW⟩ :=
+    X.isBasis_affineOpens.exists_subset_of_mem_open hxW W.is_open'
   replace hU : IsAffineOpen U := hU
   have hemb : IsOpenEmbedding hU.fromSpec.base := hU.fromSpec.isOpenEmbedding
   have heinj : Function.Injective hU.fromSpec.base := hemb.injective
@@ -91,7 +92,7 @@ theorem exists_isAffineOpen_punctured_of_topologicalKrullDim_le_one {X : Scheme.
   have hbo : ∀ (a : Γ(X, U)) (p : PrimeSpectrum Γ(X, U)),
       hU.fromSpec.base p ∈ X.basicOpen a ↔ p ∈ PrimeSpectrum.basicOpen a := by
     intro a p
-    show p ∈ hU.fromSpec ⁻¹ᵁ X.basicOpen a ↔ _
+    change p ∈ hU.fromSpec ⁻¹ᵁ X.basicOpen a ↔ _
     rw [hU.fromSpec_preimage_basicOpen a]
     exact Iff.rfl
   -- the same, phrased at a point of `U` through `hU.primeIdealOf`
@@ -108,7 +109,7 @@ theorem exists_isAffineOpen_punctured_of_topologicalKrullDim_le_one {X : Scheme.
   have hTmem : ∀ (y : X) (hy : y ∈ (U : Set X)),
       (hU.primeIdealOf ⟨y, hy⟩ ∈ hU.fromSpec.base ⁻¹' (T \ {x}) ↔ y ∈ T \ {x}) := by
     intro y hy
-    show hU.fromSpec.base (hU.primeIdealOf ⟨y, hy⟩) ∈ T \ {x} ↔ _
+    change hU.fromSpec.base (hU.primeIdealOf ⟨y, hy⟩) ∈ T \ {x} ↔ _
     rw [hU.fromSpec_primeIdealOf ⟨y, hy⟩]
   -- singletons of `Spec Γ(X, U)` above closed points are closed
   have hsing : ∀ p : PrimeSpectrum Γ(X, U), IsClosed ({hU.fromSpec.base p} : Set X) →
@@ -132,7 +133,7 @@ theorem exists_isAffineOpen_punctured_of_topologicalKrullDim_le_one {X : Scheme.
         obtain ⟨z, hzne, hz⟩ := hxspec
         have hzU : z ∈ (U : Set X) := by
           by_contra hzU
-          exact (closure_minimal (singleton_subset_iff.2 hzU) U.2.isClosed_compl hz) hxU
+          exact (closure_minimal (singleton_subset_iff.2 hzU) U.is_open'.isClosed_compl hz) hxU
         refine ⟨hU.primeIdealOf ⟨z, hzU⟩, fun h => hzne ((hpinj z hzU x hxU).1 h), ?_⟩
         refine specializes_iff_mem_closure.1 (hemb.isInducing.specializes_iff.1 ?_)
         rw [hU.fromSpec_primeIdealOf ⟨z, hzU⟩, hU.fromSpec_primeIdealOf ⟨x, hxU⟩]

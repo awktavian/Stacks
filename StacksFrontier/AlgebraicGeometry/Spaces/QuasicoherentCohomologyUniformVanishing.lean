@@ -44,11 +44,12 @@ degenerates and `Hᑫ(X, 𝓕) = Γ(Spec A, Rᑫ f_* 𝓕)`.
 * [Stacks Project, Tag 0720](https://stacks.math.columbia.edu/tag/0720)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Stacks.Cohomology.SiteModules
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u w
 
@@ -90,7 +91,7 @@ theorem exists_forall_isZero_rightDerived_globalSections_of_qcqs
     change IsAffine (Spec (.of A))
     infer_instance
   have hgqc : IsQuasiCompact B (Spec (.of A)) hA g.hom :=
-    isQuasiCompact_of_isQuasiCompactSpace B (Spec (.of A)) hA hZ Y.2
+    isQuasiCompact_of_isQuasiCompactSpace B (Spec (.of A)) hA hZ Y.property
       (isAbsolutelyQuasiSeparated_yoneda_obj B (Spec (.of A)) hA hZ V
         (by change QuasiSeparatedSpace (Spec (.of A)); infer_instance)) hqc g.hom
   have hgqs : IsQuasiSeparated B (Spec (.of A)) hA g.hom :=
@@ -99,12 +100,13 @@ theorem exists_forall_isZero_rightDerived_globalSections_of_qcqs
     g hgqc hgqs (isQuasiCompactSpace_yoneda_of_isAffine B (Spec (.of A)) hA V hV)
   refine ⟨N, fun F hF q hq ↦ ?_⟩
   have := enoughInjectives_modules B (Spec (.of A)) hA X hX
-  have := enoughInjectives_modules B (Spec (.of A)) hA Y.1 Y.2
-  have := hasInjectiveResolutions_modules B (Spec (.of A)) hA Y.1 Y.2
+  have := enoughInjectives_modules B (Spec (.of A)) hA Y.obj Y.property
+  have := hasInjectiveResolutions_modules B (Spec (.of A)) hA Y.obj Y.property
   have := modulePushforward_additive B (Spec (.of A)) hA g
   let W := idEtaleChart B (Spec (.of A)) hA V
   let O :=
-    Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B (Spec (.of A)) hA Y.1 Y.2).O
+    Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B (Spec (.of A)) hA Y.obj
+        Y.property).O
   have : (SheafOfModules.evaluation.{u} O (op W)).Additive := ⟨fun {_ _ _ _} ↦ rfl⟩
   have hR : IsZero (((modulePushforward B (Spec (.of A)) hA g).rightDerived q).obj F) :=
     hN Y X' (𝟙 Y) (𝟙 X') g IsPullback.of_id_fst F hF q hq
@@ -133,7 +135,8 @@ theorem exists_forall_isZero_rightDerived_globalSections_of_qcqs
   have h₃ : IsZero (((Q ⋙ E).rightDerived q).obj F) :=
     (E.map_isZero hQ).of_iso ((Functor.rightDerivedCompIso Q E q).app F)
   have h₁ := (h₃.of_iso e₂).of_iso e₁.symm
-  rwa [ModuleCat.isZero_iff_subsingleton] at h₁ ⊢
+  rw [ModuleCat.isZero_iff_subsingleton] at h₁ ⊢
+  exact h₁
 
 /-- **A uniform vanishing degree for the cohomology over the base of coherent modules**: on a
 quasi-compact and quasi-separated algebraic space over `Spec A` there is `N` with

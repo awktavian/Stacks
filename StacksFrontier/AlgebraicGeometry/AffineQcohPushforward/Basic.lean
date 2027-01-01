@@ -108,7 +108,7 @@ instance isQuasicoherent_unit (X : Scheme.{u}) :
   refine QuasicoherentColimits.isQuasicoherent_of_restrict_affineOpens _ fun V ↦ ?_
   exact (SheafOfModules.isQuasicoherent (V : X.Opens).toScheme.ringCatSheaf).prop_of_iso
     (Scheme.Modules.restrictUnitIso (V : X.Opens).ι).symm
-    (isQuasicoherent_unit_of_isoSpec V.2.isoSpec)
+    (isQuasicoherent_unit_of_isoSpec V.property.isoSpec)
 
 /-! ### Comparison with the direct image of modules over the structure sheaves -/
 

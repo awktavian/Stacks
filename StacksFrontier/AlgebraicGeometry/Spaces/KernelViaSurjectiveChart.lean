@@ -68,7 +68,7 @@ theorem isSheaf_ran_structureSetSheaf (X : AlgebraicSpaces B S hS) :
 /-- Restriction of the right Kan extension of the structure sheaf along a morphism from an
 étale scheme chart that is surjective on points is injective. -/
 theorem injective_ran_map_of_isSurjective (X : AlgebraicSpaces B S hS)
-    {W : SpacesEtale B S hS X} {V : SmallEtale B S hS X.1}
+    {W : SpacesEtale B S hS X} {V : SmallEtale B S hS X.obj}
     (g : (comparisonFunctor B S hS X).obj V ⟶ W)
     (hg : IsSurjective B S hS ((SpacesEtale.toSpaces B S hS X).map g).hom) :
     Function.Injective
@@ -84,7 +84,7 @@ theorem injective_ran_map_of_isSurjective (X : AlgebraicSpaces B S hS)
 /-- The counit of the right Kan extension along the comparison functor of Stacks 03G1 is
 injective on sections over every étale scheme chart. -/
 theorem injective_ranCounit_app (X : AlgebraicSpaces B S hS)
-    (V : (SmallEtale B S hS X.1)ᵒᵖ) :
+    (V : (SmallEtale B S hS X.obj)ᵒᵖ) :
     Function.Injective
       (((comparisonFunctor B S hS X).op.ranCounit.app
         (structureSetSheaf B S hS X).obj).app V) :=
@@ -100,7 +100,7 @@ variable {X Y : AlgebraicSpaces B S hS}
 
 /-- The chart projection of the sections of the direct image is restriction along the given
 morphism followed by the counit of the right Kan extension. -/
-theorem chartProjection_app_eq_ranCounit_app (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
+theorem chartProjection_app_eq_ranCounit_app (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op)
     (a : ((comparisonFunctor B S hS X).op.ran.obj (structureSetSheaf B S hS X).obj).obj
       (op (chartBaseChange B S hS f V))) :
@@ -113,7 +113,7 @@ theorem chartProjection_app_eq_ranCounit_app (f : X ⟶ Y) (V : SmallEtale B S h
 
 /-- The chart projection of the sections of the direct image over `V` to an étale scheme chart
 of `X` whose morphism to `X ×_Y V` is surjective on points is injective. -/
-theorem injective_chartProjection_of_isSurjective (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
+theorem injective_chartProjection_of_isSurjective (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj)
     (j₀ : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op)
     (hj₀ : IsSurjective B S hS
       ((SpacesEtale.toSpaces B S hS X).map j₀.hom.unop).hom) :
@@ -129,7 +129,7 @@ theorem injective_chartProjection_of_isSurjective (f : X ⟶ Y) (V : SmallEtale 
 scheme chart `j₀` of `X` above `X ×_Y V` is surjective over `X ×_Y V`, then the kernel of
 `f♯ : 𝒪_Y ⟶ f_*𝒪_X` on sections over the étale scheme chart `V` of `Y` is the kernel of
 pullback of regular functions to `j₀` alone. -/
-theorem ker_structureSharp_eq_of_isSurjective (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
+theorem ker_structureSharp_eq_of_isSurjective (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj)
     (j₀ : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op)
     (hj₀ : IsSurjective B S hS
       ((SpacesEtale.toSpaces B S hS X).map j₀.hom.unop).hom) :

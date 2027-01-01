@@ -56,12 +56,12 @@ universe u
 
 /-- The generic point of an irreducible component of a scheme. -/
 noncomputable def genericPointOfComponent {X : Scheme.{u}} (Z : irreducibleComponents X) : X :=
-  Z.2.1.genericPoint
+  Z.property.1.genericPoint
 
 /-- `genericPointOfComponent Z` is a generic point of the irreducible component `Z`. -/
 theorem genericPointOfComponent_isGeneric {X : Scheme.{u}} (Z : irreducibleComponents X) :
     IsGenericPoint (genericPointOfComponent Z) (Z : Set X) :=
-  Z.2.1.isGenericPoint_genericPoint (isClosed_of_mem_irreducibleComponents _ Z.2)
+  Z.property.1.isGenericPoint_genericPoint (isClosed_of_mem_irreducibleComponents _ Z.property)
 
 /-- **Every point of a Noetherian scheme has an affine open neighbourhood containing the generic
 points of all irreducible components.** This is
@@ -77,7 +77,7 @@ theorem exists_affineOpen_mem_and_genericPoints {X : Scheme.{u}} [IsNoetherian X
   let n := Fintype.card (irreducibleComponents X)
   let e : Fin n ≃ irreducibleComponents X := (Fintype.equivFin _).symm
   let Z : Fin n → Set X := fun i => (e i : Set X)
-  have hZ (i) : Z i ∈ irreducibleComponents X := (e i).2
+  have hZ (i) : Z i ∈ irreducibleComponents X := (e i).property
   have hinj : Function.Injective Z := fun i j hij => e.injective (Subtype.ext hij)
   let η : Fin n → X := fun i => genericPointOfComponent (e i)
   have hη (i) : IsGenericPoint (η i) (Z i) := genericPointOfComponent_isGeneric (e i)
@@ -110,7 +110,7 @@ theorem exists_finite_dense_affine_open_cover {X : Scheme.{u}} [IsNoetherian X] 
       ∀ Z : irreducibleComponents X, genericPointOfComponent Z ∈ V x :=
     Classical.choose_spec (exists_affineOpen_mem_and_genericPoints x)
   obtain ⟨t, ht⟩ := (isCompact_univ : IsCompact (Set.univ : Set X)).elim_finite_subcover
-    (fun x => (V x : Set X)) (fun x => (V x).2)
+    (fun x => (V x : Set X)) (fun x => (V x).is_open')
     (fun x _ => Set.mem_iUnion.2 ⟨x, (hV x).2.1⟩)
   refine ⟨t.image V, (t.image V).inf id, ?_, ?_, fun W hW => Finset.inf_le hW, ?_⟩
   · exact Finset.forall_mem_image.2 fun x _ => (hV x).1

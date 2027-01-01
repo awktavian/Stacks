@@ -254,19 +254,19 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- An algebraic space over `S`, viewed as an algebraic space over `Spec ℤ`. -/
 private noncomputable abbrev viewSpace (Y : AlgebraicSpaces B S hS) :
     AlgebraicSpaces B (⊤_ Scheme.{u}) hZ :=
-  ⟨viewOverIntegers B S hS hZ Y.1,
-    isAlgebraicSpace_viewOver B S (⊤_ Scheme.{u}) hS hZ (integersMap B S hS hZ) Y.1 Y.2⟩
+  ⟨viewOverIntegers B S hS hZ Y.obj,
+    isAlgebraicSpace_viewOver B S (⊤_ Scheme.{u}) hS hZ (integersMap B S hS hZ) Y.obj Y.property⟩
 
 /-- The restriction maps of the structure sheaf of the view are those of the structure sheaf of
 `Y`, read on the corresponding charts: the two charts have the same underlying schemes. -/
 private theorem unit_map_view (Y : AlgebraicSpaces B S hS)
-    {V' W' : SmallEtale B (⊤_ Scheme.{u}) hZ (viewOverIntegers B S hS hZ Y.1)} (k : W' ⟶ V')
+    {V' W' : SmallEtale B (⊤_ Scheme.{u}) hZ (viewOverIntegers B S hS hZ Y.obj)} (k : W' ⟶ V')
     (s : (SheafOfModules.unit (structureRingSheaf B (⊤_ Scheme.{u}) hZ
       (viewSpace B S hS hZ Y))).val.obj (op V')) :
     (SheafOfModules.unit (structureRingSheaf B (⊤_ Scheme.{u}) hZ
       (viewSpace B S hS hZ Y))).val.map k.op s =
     (SheafOfModules.unit (structureRingSheaf B S hS Y)).val.map
-      ((smallEtaleFromIntegers B S hS hZ Y.1).map k).op s := rfl
+      ((smallEtaleFromIntegers B S hS hZ Y.obj).map k).op s := rfl
 
 /-- The sheaf of ideals of the view over `Spec ℤ` attached to a sheaf of ideals `ℐ ⊆ 𝒪_Y`: its
 sections over a chart of the view are the sections of `ℐ` over the corresponding chart of `Y`,
@@ -275,30 +275,30 @@ private noncomputable def viewIdeal (Y : AlgebraicSpaces B S hS)
     (I : (SheafOfModules.unit (structureRingSheaf B S hS Y)).Submodule) :
     (SheafOfModules.unit (structureRingSheaf B (⊤_ Scheme.{u}) hZ
       (viewSpace B S hS hZ Y))).Submodule where
-  obj V' := I.obj (op ((smallEtaleFromIntegers B S hS hZ Y.1).obj V'.unop))
-  map g _ hx := I.map_mem ((smallEtaleFromIntegers B S hS hZ Y.1).map g.unop).op hx
+  obj V' := I.obj (op ((smallEtaleFromIntegers B S hS hZ Y.obj).obj V'.unop))
+  map g _ hx := I.map_mem ((smallEtaleFromIntegers B S hS hZ Y.obj).map g.unop).op hx
   isSheaf V' s hs := by
-    refine I.isSheaf (X := op ((smallEtaleFromIntegers B S hS hZ Y.1).obj V'.unop)) s ?_
-    refine (SmallEtale.topology B S hS Y.1).superset_covering ?_
-      ((coverPreserving_smallEtaleFromIntegers B S hS hZ Y.1).cover_preserve hs)
+    refine I.isSheaf (X := op ((smallEtaleFromIntegers B S hS hZ Y.obj).obj V'.unop)) s ?_
+    refine (SmallEtale.topology B S hS Y.obj).superset_covering ?_
+      ((coverPreserving_smallEtaleFromIntegers B S hS hZ Y.obj).cover_preserve hs)
     intro W g hg
     obtain ⟨Z, k, l, hk, hgl⟩ := hg
     subst hgl
     have hk' : (SheafOfModules.unit (structureRingSheaf B S hS Y)).val.map
-        ((smallEtaleFromIntegers B S hS hZ Y.1).map k).op s ∈
-          I.obj (op ((smallEtaleFromIntegers B S hS hZ Y.1).obj Z)) := by
+        ((smallEtaleFromIntegers B S hS hZ Y.obj).map k).op s ∈
+          I.obj (op ((smallEtaleFromIntegers B S hS hZ Y.obj).obj Z)) := by
       rw [← unit_map_view]
       exact hk
     exact (I.toSubmodule.toSubfunctor.sieveOfSection
-      (U := op ((smallEtaleFromIntegers B S hS hZ Y.1).obj V'.unop)) s).downward_closed hk' l
+      (U := op ((smallEtaleFromIntegers B S hS hZ Y.obj).obj V'.unop)) s).downward_closed hk' l
 
 /-- The module of the transported sheaf of ideals is the reindexing of the module of `ℐ`. -/
 private noncomputable def viewIdealIso (Y : AlgebraicSpaces B S hS)
     (I : (SheafOfModules.unit (structureRingSheaf B S hS Y)).Submodule) :
     (viewIdeal B S hS hZ Y I).toSheafOfModules ≅
       (SheafOfModules.pushforward.{u} (𝟙 (Stacks.SheafOfModules.reindexRing
-        (SmallEtale.topology B (⊤_ Scheme.{u}) hZ (viewOverIntegers B S hS hZ Y.1))
-        (smallEtaleIntegersEquivalence B S hS hZ Y.1).symm (structureRingSheaf B S hS Y)))).obj
+        (SmallEtale.topology B (⊤_ Scheme.{u}) hZ (viewOverIntegers B S hS hZ Y.obj))
+        (smallEtaleIntegersEquivalence B S hS hZ Y.obj).symm (structureRingSheaf B S hS Y)))).obj
         I.toSheafOfModules :=
   Iso.refl _
 
@@ -310,12 +310,12 @@ private theorem isFiniteTypeQuasicoherentIdeal_viewIdeal (Y : AlgebraicSpaces B 
       (viewIdeal B S hS hZ Y I) :=
   ⟨SheafOfModules.IsQuasicoherentOnSite.of_iso (viewIdealIso B S hS hZ Y I).symm
       ((Stacks.SheafOfModules.isQuasicoherentOnSite_reindex_iff
-        (smallEtaleIntegersEquivalence B S hS hZ Y.1).symm (structureRingSheaf B S hS Y)
+        (smallEtaleIntegersEquivalence B S hS hZ Y.obj).symm (structureRingSheaf B S hS Y)
         I.toSheafOfModules).2 hI.1),
     Stacks.SheafOfModules.FiniteTypeTransport.isFiniteTypeOnSite_of_iso
       (viewIdealIso B S hS hZ Y I).symm
       ((Stacks.SheafOfModules.FiniteTypeTransport.isFiniteTypeOnSite_reindex_iff
-        (smallEtaleIntegersEquivalence B S hS hZ Y.1).symm (structureRingSheaf B S hS Y)
+        (smallEtaleIntegersEquivalence B S hS hZ Y.obj).symm (structureRingSheaf B S hS Y)
         I.toSheafOfModules).1 hI.2)⟩
 
 /-- **The unit locus of the transported sheaf of ideals is the image of the unit locus of
@@ -323,26 +323,26 @@ private theorem isFiniteTypeQuasicoherentIdeal_viewIdeal (Y : AlgebraicSpaces B 
 private theorem idealUnitLocus_viewIdeal (Y : AlgebraicSpaces B S hS)
     (I : (SheafOfModules.unit (structureRingSheaf B S hS Y)).Submodule) :
     idealUnitLocus B (⊤_ Scheme.{u}) hZ (viewSpace B S hS hZ Y) (viewIdeal B S hS hZ Y I) =
-      pointsRelocalize B S (⊤_ Scheme.{u}) hS hZ (integersMap B S hS hZ) Y.1 ''
+      pointsRelocalize B S (⊤_ Scheme.{u}) hS hZ (integersMap B S hS hZ) Y.obj ''
         idealUnitLocus B S hS Y I := by
   ext x'
   constructor
   · rintro ⟨V', hV', y, rfl⟩
     have hmem : pointsMap B (⊤_ Scheme.{u}) hZ _ V'.obj.hom y ∈ Set.range
         (pointsMap B (⊤_ Scheme.{u}) hZ _ (relocalizeChart B S (⊤_ Scheme.{u}) hS hZ
-          (integersMap B S hS hZ) ((smallEtaleFromIntegers B S hS hZ Y.1).obj V').obj.hom)) := by
+          (integersMap B S hS hZ) ((smallEtaleFromIntegers B S hS hZ Y.obj).obj V').obj.hom)) := by
       refine ⟨pointsMap B (⊤_ Scheme.{u}) hZ _ (yoneda.map (relocalizeBaseHom B S
-        (⊤_ Scheme.{u}) hS hZ (integersMap B S hS hZ) (yonedaEquiv V'.obj.hom).2)) y, ?_⟩
+        (⊤_ Scheme.{u}) hS hZ (integersMap B S hS hZ) (yonedaEquiv V'.obj.hom).property)) y, ?_⟩
       rw [← pointsMap_comp_apply]
       exact congrArg (fun α => pointsMap B (⊤_ Scheme.{u}) hZ _ α y)
         (eq_relocalizeBaseHom_comp_relocalizeChart V'.obj.hom).symm
     rw [range_pointsMap_relocalizeChart] at hmem
     obtain ⟨x, hx, hxx⟩ := hmem
-    exact ⟨x, ⟨(smallEtaleFromIntegers B S hS hZ Y.1).obj V', hV', hx⟩, hxx⟩
+    exact ⟨x, ⟨(smallEtaleFromIntegers B S hS hZ Y.obj).obj V', hV', hx⟩, hxx⟩
   · rintro ⟨x, ⟨V, hV, y, rfl⟩, rfl⟩
-    refine ⟨(smallEtaleToIntegers B S hS hZ Y.1).obj V,
+    refine ⟨(smallEtaleToIntegers B S hS hZ Y.obj).obj V,
       SheafOfModules.Submodule.unit_obj_eq_top_of_map I
-        ((smallEtaleIntegersUnitIso B S hS hZ Y.1).inv.app V).op hV, ?_⟩
+        ((smallEtaleIntegersUnitIso B S hS hZ Y.obj).inv.app V).op hV, ?_⟩
     change _ ∈ Set.range (pointsMap B (⊤_ Scheme.{u}) hZ _ (relocalizeChart B S (⊤_ Scheme.{u})
       hS hZ (integersMap B S hS hZ) V.obj.hom))
     rw [range_pointsMap_relocalizeChart]
@@ -353,11 +353,11 @@ private theorem idealUnitLocus_viewIdeal (Y : AlgebraicSpaces B S hS)
 private theorem idealZeroLocus_viewIdeal (Y : AlgebraicSpaces B S hS)
     (I : (SheafOfModules.unit (structureRingSheaf B S hS Y)).Submodule) :
     idealZeroLocus B (⊤_ Scheme.{u}) hZ (viewSpace B S hS hZ Y) (viewIdeal B S hS hZ Y I) =
-      pointsRelocalize B S (⊤_ Scheme.{u}) hS hZ (integersMap B S hS hZ) Y.1 ''
+      pointsRelocalize B S (⊤_ Scheme.{u}) hS hZ (integersMap B S hS hZ) Y.obj ''
         idealZeroLocus B S hS Y I := by
   rw [idealZeroLocus, idealZeroLocus, idealUnitLocus_viewIdeal,
     Set.image_compl_eq (pointsRelocalize_bijective B S (⊤_ Scheme.{u}) hS hZ
-      (integersMap B S hS hZ) Y.1)]
+      (integersMap B S hS hZ) Y.obj)]
 
 end Ideals
 
@@ -378,27 +378,27 @@ variable {B S hS hZ}
 /-- The factorization through `S` carried by a chart of the view of a presheaf. -/
 private theorem yonedaEquiv_fst_comp_integersMap {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     {U' : BigFppfOver B (⊤_ Scheme.{u}) hZ} (c' : yoneda.obj U' ⟶ viewOverIntegers B S hS hZ F) :
-    (yonedaEquiv c').1.1 ≫ integersMap B S hS hZ = U'.hom :=
-  (yonedaEquiv c').2
+    (yonedaEquiv c').val.1 ≫ integersMap B S hS hZ = U'.hom :=
+  (yonedaEquiv c').property
 
 /-- The base change along `f` of the chart of `X` named by a chart of the view, extended back to
 `Spec ℤ`, is a base change along the view of `f` of that chart of the view. -/
 private theorem isPullback_view_baseChange {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hf : yoneda.relativelyRepresentable f.hom)
-    (U' : SmallEtale B (⊤_ Scheme.{u}) hZ (viewOverIntegers B S hS hZ X.1)) :
+    (U' : SmallEtale B (⊤_ Scheme.{u}) hZ (viewOverIntegers B S hS hZ X.obj)) :
     IsPullback
       (relocalizeChart B S (⊤_ Scheme.{u}) hS hZ (integersMap B S hS hZ)
-        (hf.fst ((smallEtaleFromIntegers B S hS hZ X.1).obj U').obj.hom))
+        (hf.fst ((smallEtaleFromIntegers B S hS hZ X.obj).obj U').obj.hom))
       (yoneda.map ((Over.map (integersMap B S hS hZ)).map
-          (hf.snd ((smallEtaleFromIntegers B S hS hZ X.1).obj U').obj.hom) ≫
+          (hf.snd ((smallEtaleFromIntegers B S hS hZ X.obj).obj U').obj.hom) ≫
         relocalizeBaseInv (yonedaEquiv_fst_comp_integersMap U'.obj.hom)))
       (viewHom B S hS hZ f).hom U'.obj.hom := by
   have sq := isPullback_relocalizeChart_baseHom (yonedaEquiv_fst_comp_integersMap U'.obj.hom)
-    (hf.isPullback ((smallEtaleFromIntegers B S hS hZ X.1).obj U').obj.hom)
+    (hf.isPullback ((smallEtaleFromIntegers B S hS hZ X.obj).obj U').obj.hom)
   have hc : yoneda.map (relocalizeBaseHom B S (⊤_ Scheme.{u}) hS hZ (integersMap B S hS hZ)
         (yonedaEquiv_fst_comp_integersMap U'.obj.hom)) ≫
       relocalizeChart B S (⊤_ Scheme.{u}) hS hZ (integersMap B S hS hZ)
-        ((smallEtaleFromIntegers B S hS hZ X.1).obj U').obj.hom = U'.obj.hom :=
+        ((smallEtaleFromIntegers B S hS hZ X.obj).obj U').obj.hom = U'.obj.hom :=
     (eq_relocalizeBaseHom_comp_relocalizeChart U'.obj.hom).symm
   rwa [hc] at sq
 
@@ -407,10 +407,10 @@ followed by the extension to `Spec ℤ`.  Both are fibre products of the same sq
 private noncomputable def baseChangeViewIso {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hf : yoneda.relativelyRepresentable f.hom)
     (hf' : yoneda.relativelyRepresentable (viewHom B S hS hZ f).hom)
-    (U' : SmallEtale B (⊤_ Scheme.{u}) hZ (viewOverIntegers B S hS hZ X.1)) :
+    (U' : SmallEtale B (⊤_ Scheme.{u}) hZ (viewOverIntegers B S hS hZ X.obj)) :
     (smallBaseChange B (⊤_ Scheme.{u}) hZ (viewHom B S hS hZ f) hf').obj U' ≅
-      (smallEtaleToIntegers B S hS hZ Y.1).obj
-        ((smallBaseChange B S hS f hf).obj ((smallEtaleFromIntegers B S hS hZ X.1).obj U')) :=
+      (smallEtaleToIntegers B S hS hZ Y.obj).obj
+        ((smallBaseChange B S hS f hf).obj ((smallEtaleFromIntegers B S hS hZ X.obj).obj U')) :=
   ObjectProperty.isoMk _ (CostructuredArrow.isoMk
     (Yoneda.fullyFaithful.preimageIso ((hf'.isPullback U'.obj.hom).isoIsPullback _ _
       (isPullback_view_baseChange f hf U')))
@@ -424,9 +424,9 @@ underlying schemes. -/
 private theorem baseChangeViewIso_hom_left_snd {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hf : yoneda.relativelyRepresentable f.hom)
     (hf' : yoneda.relativelyRepresentable (viewHom B S hS hZ f).hom)
-    (U' : SmallEtale B (⊤_ Scheme.{u}) hZ (viewOverIntegers B S hS hZ X.1)) :
+    (U' : SmallEtale B (⊤_ Scheme.{u}) hZ (viewOverIntegers B S hS hZ X.obj)) :
     (baseChangeViewIso f hf hf' U').hom.hom.left.left ≫
-        (hf.snd ((smallEtaleFromIntegers B S hS hZ X.1).obj U').obj.hom).left =
+        (hf.snd ((smallEtaleFromIntegers B S hS hZ X.obj).obj U').obj.hom).left =
       (hf'.snd U'.obj.hom).left := by
   have h1 := (hf'.isPullback U'.obj.hom).isoIsPullback_hom_snd _ _
     (isPullback_view_baseChange f hf U')
@@ -442,21 +442,21 @@ private theorem baseChangeViewIso_hom_left_snd {X Y : AlgebraicSpaces B S hS} (f
 private noncomputable def baseChangeViewComponent {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hf : yoneda.relativelyRepresentable f.hom)
     (hf' : yoneda.relativelyRepresentable (viewHom B S hS hZ f).hom)
-    (U' : SmallEtale B (⊤_ Scheme.{u}) hZ (viewOverIntegers B S hS hZ X.1)) :
-    (smallEtaleFromIntegers B S hS hZ Y.1).obj
+    (U' : SmallEtale B (⊤_ Scheme.{u}) hZ (viewOverIntegers B S hS hZ X.obj)) :
+    (smallEtaleFromIntegers B S hS hZ Y.obj).obj
         ((smallBaseChange B (⊤_ Scheme.{u}) hZ (viewHom B S hS hZ f) hf').obj U') ≅
-      (smallBaseChange B S hS f hf).obj ((smallEtaleFromIntegers B S hS hZ X.1).obj U') :=
-  (smallEtaleFromIntegers B S hS hZ Y.1).mapIso (baseChangeViewIso f hf hf' U') ≪≫
-    ((smallEtaleIntegersUnitIso B S hS hZ Y.1).app _).symm
+      (smallBaseChange B S hS f hf).obj ((smallEtaleFromIntegers B S hS hZ X.obj).obj U') :=
+  (smallEtaleFromIntegers B S hS hZ Y.obj).mapIso (baseChangeViewIso f hf hf' U') ≪≫
+    ((smallEtaleIntegersUnitIso B S hS hZ Y.obj).app _).symm
 
 /-- The component of the comparison commutes with the projections to the chart, on underlying
 schemes. -/
 private theorem baseChangeViewComponent_hom_left_snd {X Y : AlgebraicSpaces B S hS}
     (f : Y ⟶ X) (hf : yoneda.relativelyRepresentable f.hom)
     (hf' : yoneda.relativelyRepresentable (viewHom B S hS hZ f).hom)
-    (U' : SmallEtale B (⊤_ Scheme.{u}) hZ (viewOverIntegers B S hS hZ X.1)) :
+    (U' : SmallEtale B (⊤_ Scheme.{u}) hZ (viewOverIntegers B S hS hZ X.obj)) :
     (baseChangeViewComponent f hf hf' U').hom.hom.left.left ≫
-        (hf.snd ((smallEtaleFromIntegers B S hS hZ X.1).obj U').obj.hom).left =
+        (hf.snd ((smallEtaleFromIntegers B S hS hZ X.obj).obj U').obj.hom).left =
       (hf'.snd U'.obj.hom).left := by
   have e : (baseChangeViewComponent f hf hf' U').hom.hom.left.left =
       (baseChangeViewIso f hf hf' U').hom.hom.left.left ≫ 𝟙 _ := rfl
@@ -469,8 +469,8 @@ private noncomputable def baseChangeViewComparison {X Y : AlgebraicSpaces B S hS
     (hf : yoneda.relativelyRepresentable f.hom)
     (hf' : yoneda.relativelyRepresentable (viewHom B S hS hZ f).hom) :
     smallBaseChange B (⊤_ Scheme.{u}) hZ (viewHom B S hS hZ f) hf' ⋙
-        smallEtaleFromIntegers B S hS hZ Y.1 ≅
-      smallEtaleFromIntegers B S hS hZ X.1 ⋙ smallBaseChange B S hS f hf :=
+        smallEtaleFromIntegers B S hS hZ Y.obj ≅
+      smallEtaleFromIntegers B S hS hZ X.obj ⋙ smallBaseChange B S hS f hf :=
   NatIso.ofComponents (baseChangeViewComponent f hf hf')
     (fun {U' U''} k => by
       apply ObjectProperty.hom_ext
@@ -481,13 +481,13 @@ private noncomputable def baseChangeViewComparison {X Y : AlgebraicSpaces B S hS
         have h1 := congrArg Over.Hom.left
           (smallBaseChange_map_snd B (⊤_ Scheme.{u}) hZ (viewHom B S hS hZ f) hf' k)
         have h2 := congrArg Over.Hom.left
-          (smallBaseChange_map_snd B S hS f hf ((smallEtaleFromIntegers B S hS hZ X.1).map k))
-        change (((smallEtaleFromIntegers B S hS hZ Y.1).map ((smallBaseChange B (⊤_ Scheme.{u}) hZ
+          (smallBaseChange_map_snd B S hS f hf ((smallEtaleFromIntegers B S hS hZ X.obj).map k))
+        change (((smallEtaleFromIntegers B S hS hZ Y.obj).map ((smallBaseChange B (⊤_ Scheme.{u}) hZ
             (viewHom B S hS hZ f) hf').map k)).hom.left.left ≫
               (baseChangeViewComponent f hf hf' U'').hom.hom.left.left) ≫ _ =
           ((baseChangeViewComponent f hf hf' U').hom.hom.left.left ≫
             ((smallBaseChange B S hS f hf).map
-              ((smallEtaleFromIntegers B S hS hZ X.1).map k)).hom.left.left) ≫ _
+              ((smallEtaleFromIntegers B S hS hZ X.obj).map k)).hom.left.left) ≫ _
         refine ((Category.assoc _ _ _).trans ((congrArg (_ ≫ ·)
           (baseChangeViewComponent_hom_left_snd f hf hf' U'')).trans h1)).trans ?_
         refine Eq.symm ((Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) h2).trans
@@ -500,27 +500,27 @@ attribute [local instance] isContinuous_smallBaseChange
 private instance isContinuous_smallBaseChange_view {X Y : AlgebraicSpaces B S hS} {f : Y ⟶ X}
     {hf' : yoneda.relativelyRepresentable (viewHom B S hS hZ f).hom} :
     (smallBaseChange B (⊤_ Scheme.{u}) hZ (viewHom B S hS hZ f) hf').IsContinuous
-      (SmallEtale.topology B (⊤_ Scheme.{u}) hZ (viewOverIntegers B S hS hZ X.1))
-      (SmallEtale.topology B (⊤_ Scheme.{u}) hZ (viewOverIntegers B S hS hZ Y.1)) :=
+      (SmallEtale.topology B (⊤_ Scheme.{u}) hZ (viewOverIntegers B S hS hZ X.obj))
+      (SmallEtale.topology B (⊤_ Scheme.{u}) hZ (viewOverIntegers B S hS hZ Y.obj)) :=
   isContinuous_smallBaseChange B (⊤_ Scheme.{u}) hZ (viewHom B S hS hZ f) hf'
 
 /-- Continuity of the extension of a chart of the view followed by base change along `f`. -/
 private instance isContinuous_fromIntegers_comp_smallBaseChange {X Y : AlgebraicSpaces B S hS}
     {f : Y ⟶ X} {hf : yoneda.relativelyRepresentable f.hom} :
-    (smallEtaleFromIntegers B S hS hZ X.1 ⋙ smallBaseChange B S hS f hf).IsContinuous
-      (SmallEtale.topology B (⊤_ Scheme.{u}) hZ (viewOverIntegers B S hS hZ X.1))
-      (SmallEtale.topology B S hS Y.1) :=
-  Functor.isContinuous_comp _ _ _ (SmallEtale.topology B S hS X.1) _
+    (smallEtaleFromIntegers B S hS hZ X.obj ⋙ smallBaseChange B S hS f hf).IsContinuous
+      (SmallEtale.topology B (⊤_ Scheme.{u}) hZ (viewOverIntegers B S hS hZ X.obj))
+      (SmallEtale.topology B S hS Y.obj) :=
+  Functor.isContinuous_comp _ _ _ (SmallEtale.topology B S hS X.obj) _
 
 /-- Continuity of base change along the view of `f` followed by the extension of a chart. -/
 private instance isContinuous_smallBaseChange_comp_fromIntegers {X Y : AlgebraicSpaces B S hS}
     {f : Y ⟶ X} {hf' : yoneda.relativelyRepresentable (viewHom B S hS hZ f).hom} :
     (smallBaseChange B (⊤_ Scheme.{u}) hZ (viewHom B S hS hZ f) hf' ⋙
-        smallEtaleFromIntegers B S hS hZ Y.1).IsContinuous
-      (SmallEtale.topology B (⊤_ Scheme.{u}) hZ (viewOverIntegers B S hS hZ X.1))
-      (SmallEtale.topology B S hS Y.1) :=
+        smallEtaleFromIntegers B S hS hZ Y.obj).IsContinuous
+      (SmallEtale.topology B (⊤_ Scheme.{u}) hZ (viewOverIntegers B S hS hZ X.obj))
+      (SmallEtale.topology B S hS Y.obj) :=
   Functor.isContinuous_comp _ _ _
-    (SmallEtale.topology B (⊤_ Scheme.{u}) hZ (viewOverIntegers B S hS hZ Y.1)) _
+    (SmallEtale.topology B (⊤_ Scheme.{u}) hZ (viewOverIntegers B S hS hZ Y.obj)) _
 
 /-- Pulling back regular functions along a composite `g₁ ≫ g₂ = g₃`, as maps of rings: the
 composite of the pullbacks along `g₂` and `g₁` is the pullback along `g₃` followed by the
@@ -540,31 +540,32 @@ private theorem smallBaseChangeSharp_view {X Y : AlgebraicSpaces B S hS} (f : Y 
     (hf : yoneda.relativelyRepresentable f.hom)
     (hf' : yoneda.relativelyRepresentable (viewHom B S hS hZ f).hom) :
     (𝟙 (Stacks.SheafOfModules.reindexRing
-        (SmallEtale.topology B (⊤_ Scheme.{u}) hZ (viewOverIntegers B S hS hZ X.1))
-        (smallEtaleIntegersEquivalence B S hS hZ X.1).symm (smallEtaleRingSheaf B S hS X.1 X.2)) ≫
-      ((smallEtaleFromIntegers B S hS hZ X.1).sheafPushforwardContinuous RingCat.{u}
-        (SmallEtale.topology B (⊤_ Scheme.{u}) hZ (viewOverIntegers B S hS hZ X.1))
-        (SmallEtale.topology B S hS X.1)).map (smallBaseChangeSharp B S hS f hf)) ≫
+        (SmallEtale.topology B (⊤_ Scheme.{u}) hZ (viewOverIntegers B S hS hZ X.obj))
+        (smallEtaleIntegersEquivalence B S hS hZ X.obj).symm
+            (smallEtaleRingSheaf B S hS X.obj X.property)) ≫
+      ((smallEtaleFromIntegers B S hS hZ X.obj).sheafPushforwardContinuous RingCat.{u}
+        (SmallEtale.topology B (⊤_ Scheme.{u}) hZ (viewOverIntegers B S hS hZ X.obj))
+        (SmallEtale.topology B S hS X.obj)).map (smallBaseChangeSharp B S hS f hf)) ≫
       (Functor.sheafPushforwardContinuousNatTrans (baseChangeViewComparison f hf hf').hom
-        RingCat.{u} _ _).app (smallEtaleRingSheaf B S hS Y.1 Y.2) =
+        RingCat.{u} _ _).app (smallEtaleRingSheaf B S hS Y.obj Y.property) =
     smallBaseChangeSharp B (⊤_ Scheme.{u}) hZ (viewHom B S hS hZ f) hf' ≫
       ((smallBaseChange B (⊤_ Scheme.{u}) hZ (viewHom B S hS hZ f) hf').sheafPushforwardContinuous
-        RingCat.{u} (SmallEtale.topology B (⊤_ Scheme.{u}) hZ (viewOverIntegers B S hS hZ X.1))
-        (SmallEtale.topology B (⊤_ Scheme.{u}) hZ (viewOverIntegers B S hS hZ Y.1))).map
+        RingCat.{u} (SmallEtale.topology B (⊤_ Scheme.{u}) hZ (viewOverIntegers B S hS hZ X.obj))
+        (SmallEtale.topology B (⊤_ Scheme.{u}) hZ (viewOverIntegers B S hS hZ Y.obj))).map
         (𝟙 (Stacks.SheafOfModules.reindexRing
-          (SmallEtale.topology B (⊤_ Scheme.{u}) hZ (viewOverIntegers B S hS hZ Y.1))
-          (smallEtaleIntegersEquivalence B S hS hZ Y.1).symm
-          (smallEtaleRingSheaf B S hS Y.1 Y.2))) := by
+          (SmallEtale.topology B (⊤_ Scheme.{u}) hZ (viewOverIntegers B S hS hZ Y.obj))
+          (smallEtaleIntegersEquivalence B S hS hZ Y.obj).symm
+          (smallEtaleRingSheaf B S hS Y.obj Y.property))) := by
   ext U' : 3
   have key : (BigFppfOver.toScheme B S hS).map
         ((baseChangeViewComparison f hf hf').hom.app U'.unop).hom.left ≫
       (BigFppfOver.toScheme B S hS).map
-        (hf.snd ((smallEtaleFromIntegers B S hS hZ X.1).obj U'.unop).obj.hom) =
+        (hf.snd ((smallEtaleFromIntegers B S hS hZ X.obj).obj U'.unop).obj.hom) =
       (BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).map (hf'.snd U'.unop.obj.hom) :=
     ((BigFppfOver.toScheme B S hS).map_comp _ _).symm.trans
       (congrArg B.inclusion.map (baseChangeViewComponent_hom_left_snd f hf hf' U'.unop))
   change (forget₂ CommRingCat.{u} RingCat.{u}).map (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
-      (hf.snd ((smallEtaleFromIntegers B S hS hZ X.1).obj U'.unop).obj.hom)).op) ≫
+      (hf.snd ((smallEtaleFromIntegers B S hS hZ X.obj).obj U'.unop).obj.hom)).op) ≫
     (forget₂ CommRingCat.{u} RingCat.{u}).map (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
       ((baseChangeViewComparison f hf hf').hom.app U'.unop).hom.left).op) =
     (forget₂ CommRingCat.{u} RingCat.{u}).map (Scheme.Γ.map
@@ -576,31 +577,32 @@ of an `𝒪_Y`-module along `f` is the direct image along the view of `f` of its
 private noncomputable def viewPushforwardIso {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hf : yoneda.relativelyRepresentable f.hom)
     (hf' : yoneda.relativelyRepresentable (viewHom B S hS hZ f).hom)
-    (M : SheafOfModules.{u} (smallEtaleRingSheaf B S hS Y.1 Y.2)) :
+    (M : SheafOfModules.{u} (smallEtaleRingSheaf B S hS Y.obj Y.property)) :
     (SheafOfModules.pushforward.{u} (𝟙 (Stacks.SheafOfModules.reindexRing
-        (SmallEtale.topology B (⊤_ Scheme.{u}) hZ (viewOverIntegers B S hS hZ X.1))
-        (smallEtaleIntegersEquivalence B S hS hZ X.1).symm
-        (smallEtaleRingSheaf B S hS X.1 X.2)))).obj
+        (SmallEtale.topology B (⊤_ Scheme.{u}) hZ (viewOverIntegers B S hS hZ X.obj))
+        (smallEtaleIntegersEquivalence B S hS hZ X.obj).symm
+        (smallEtaleRingSheaf B S hS X.obj X.property)))).obj
         ((smallBaseChangeModulePushforward B S hS f hf).obj M) ≅
       (smallBaseChangeModulePushforward B (⊤_ Scheme.{u}) hZ (viewHom B S hS hZ f) hf').obj
         ((SheafOfModules.pushforward.{u} (𝟙 (Stacks.SheafOfModules.reindexRing
-          (SmallEtale.topology B (⊤_ Scheme.{u}) hZ (viewOverIntegers B S hS hZ Y.1))
-          (smallEtaleIntegersEquivalence B S hS hZ Y.1).symm
-          (smallEtaleRingSheaf B S hS Y.1 Y.2)))).obj M) :=
-  (SheafOfModules.pushforwardComp.{u} (F := smallEtaleFromIntegers B S hS hZ X.1)
+          (SmallEtale.topology B (⊤_ Scheme.{u}) hZ (viewOverIntegers B S hS hZ Y.obj))
+          (smallEtaleIntegersEquivalence B S hS hZ Y.obj).symm
+          (smallEtaleRingSheaf B S hS Y.obj Y.property)))).obj M) :=
+  (SheafOfModules.pushforwardComp.{u} (F := smallEtaleFromIntegers B S hS hZ X.obj)
       (𝟙 (Stacks.SheafOfModules.reindexRing
-        (SmallEtale.topology B (⊤_ Scheme.{u}) hZ (viewOverIntegers B S hS hZ X.1))
-        (smallEtaleIntegersEquivalence B S hS hZ X.1).symm (smallEtaleRingSheaf B S hS X.1 X.2)))
+        (SmallEtale.topology B (⊤_ Scheme.{u}) hZ (viewOverIntegers B S hS hZ X.obj))
+        (smallEtaleIntegersEquivalence B S hS hZ X.obj).symm
+            (smallEtaleRingSheaf B S hS X.obj X.property)))
       (smallBaseChangeSharp B S hS f hf)).app M ≪≫
     (SheafOfModules.pushforwardCongr₂ _ (baseChangeViewComparison f hf hf')
       (smallBaseChangeSharp_view f hf hf')).app M ≪≫
     ((SheafOfModules.pushforwardComp.{u}
       (smallBaseChangeSharp B (⊤_ Scheme.{u}) hZ (viewHom B S hS hZ f) hf')
-      (G := smallEtaleFromIntegers B S hS hZ Y.1)
+      (G := smallEtaleFromIntegers B S hS hZ Y.obj)
       (𝟙 (Stacks.SheafOfModules.reindexRing
-        (SmallEtale.topology B (⊤_ Scheme.{u}) hZ (viewOverIntegers B S hS hZ Y.1))
-        (smallEtaleIntegersEquivalence B S hS hZ Y.1).symm
-        (smallEtaleRingSheaf B S hS Y.1 Y.2)))).app M).symm
+        (SmallEtale.topology B (⊤_ Scheme.{u}) hZ (viewOverIntegers B S hS hZ Y.obj))
+        (smallEtaleIntegersEquivalence B S hS hZ Y.obj).symm
+        (smallEtaleRingSheaf B S hS Y.obj Y.property)))).app M).symm
 
 end BaseChange
 
@@ -625,18 +627,20 @@ sections over the same schemes.  The direct image `π'_*ℐ'` is the reindexing 
 equivalence of the small étale sites of `X` and `X'`, which carries the surjection from a finite
 locally free module to one. -/
 theorem ResolutionPropertyDescentSituation.exists_viewOverIntegers_of_exists_epi_idealDirectImage
-    (X : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS X.1)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (X : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS X.obj)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
     (D : ResolutionPropertyDescentSituation B S hS hZ X hqc hqs)
-    (hqc' : IsQuasiCompactSpace B (⊤_ Scheme.{u}) hZ (viewOverIntegers B S hS hZ X.1))
-    (hqs' : IsAbsolutelyQuasiSeparated B (⊤_ Scheme.{u}) hZ hZ (viewOverIntegers B S hS hZ X.1))
-    (h : ∃ (E : Modules.{u, u} B S hS X.1 X.2) (_ : SheafOfModules.IsFiniteLocallyFreeOnSite E)
+    (hqc' : IsQuasiCompactSpace B (⊤_ Scheme.{u}) hZ (viewOverIntegers B S hS hZ X.obj))
+    (hqs' : IsAbsolutelyQuasiSeparated B (⊤_ Scheme.{u}) hZ hZ (viewOverIntegers B S hS hZ X.obj))
+    (h : ∃ (E : Modules.{u, u} B S hS X.obj X.property)
+        (_ : SheafOfModules.IsFiniteLocallyFreeOnSite E)
       (p : E ⟶ ResolutionPropertyDescentSituation.idealDirectImage B S hS hZ D), Epi p) :
     ∃ (D' : ResolutionPropertyDescentSituation B (⊤_ Scheme.{u}) hZ hZ
-        ⟨viewOverIntegers B S hS hZ X.1, isAlgebraicSpace_viewOver B S (⊤_ Scheme.{u}) hS hZ
-          (integersMap B S hS hZ) X.1 X.2⟩ hqc' hqs')
-      (E' : Modules.{u, u} B (⊤_ Scheme.{u}) hZ (viewOverIntegers B S hS hZ X.1)
-        (isAlgebraicSpace_viewOver B S (⊤_ Scheme.{u}) hS hZ (integersMap B S hS hZ) X.1 X.2))
+        ⟨viewOverIntegers B S hS hZ X.obj, isAlgebraicSpace_viewOver B S (⊤_ Scheme.{u}) hS hZ
+          (integersMap B S hS hZ) X.obj X.property⟩ hqc' hqs')
+      (E' : Modules.{u, u} B (⊤_ Scheme.{u}) hZ (viewOverIntegers B S hS hZ X.obj)
+        (isAlgebraicSpace_viewOver B S (⊤_ Scheme.{u}) hS hZ (integersMap B S hS hZ) X.obj
+            X.property))
       (_ : SheafOfModules.IsFiniteLocallyFreeOnSite E')
       (p' : E' ⟶ ResolutionPropertyDescentSituation.idealDirectImage B (⊤_ Scheme.{u}) hZ hZ D'),
       Epi p' := by
@@ -661,10 +665,11 @@ theorem ResolutionPropertyDescentSituation.exists_viewOverIntegers_of_exists_epi
       idealZeroLocus_I := by
         rw [idealZeroLocus_viewIdeal, D.idealZeroLocus_I, range_pointsMap_relocalizeChart,
           Set.image_compl_eq (pointsRelocalize_bijective B S (⊤_ Scheme.{u}) hS hZ
-            (integersMap B S hS hZ) D.Y.1)] }
+            (integersMap B S hS hZ) D.Y.obj)] }
   let Ψ := Stacks.SheafOfModules.reindexEquivalence
-    (J' := SmallEtale.topology B (⊤_ Scheme.{u}) hZ (viewOverIntegers B S hS hZ X.1))
-    (smallEtaleIntegersEquivalence B S hS hZ X.1).symm (smallEtaleRingSheaf B S hS X.1 X.2)
+    (J' := SmallEtale.topology B (⊤_ Scheme.{u}) hZ (viewOverIntegers B S hS hZ X.obj))
+    (smallEtaleIntegersEquivalence B S hS hZ X.obj).symm (smallEtaleRingSheaf B S hS X.obj
+        X.property)
   have hf := relativelyRepresentable_hom_of_isFinite B S hS
     (ResolutionPropertyDescentSituation.πHom B S hS hZ D) D.isFinite_π
   have hf' := relativelyRepresentable_hom_of_isFinite B (⊤_ Scheme.{u}) hZ
@@ -672,9 +677,10 @@ theorem ResolutionPropertyDescentSituation.exists_viewOverIntegers_of_exists_epi
   have _ := Functor.preservesEpimorphisms_of_adjunction Ψ.toAdjunction
   refine ⟨D', Ψ.functor.obj E,
     (Stacks.SheafOfModules.isFiniteLocallyFreeOnSite_reindex_iff
-      (J := SmallEtale.topology B S hS X.1)
-      (J' := SmallEtale.topology B (⊤_ Scheme.{u}) hZ (viewOverIntegers B S hS hZ X.1))
-      (smallEtaleIntegersEquivalence B S hS hZ X.1).symm (smallEtaleRingSheaf B S hS X.1 X.2)
+      (J := SmallEtale.topology B S hS X.obj)
+      (J' := SmallEtale.topology B (⊤_ Scheme.{u}) hZ (viewOverIntegers B S hS hZ X.obj))
+      (smallEtaleIntegersEquivalence B S hS hZ X.obj).symm
+          (smallEtaleRingSheaf B S hS X.obj X.property)
       E).2 hE,
     Ψ.functor.map p ≫
       (viewPushforwardIso (ResolutionPropertyDescentSituation.πHom B S hS hZ D) hf hf'

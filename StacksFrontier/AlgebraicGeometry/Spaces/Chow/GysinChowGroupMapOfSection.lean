@@ -105,9 +105,9 @@ theorem subspacePointSet_vanishingLocus_member
     subspacePointSet D.site D.base D.base_mem V.subspace.toFunctor
         (vanishingLocus D (V.subspace.ι ≫ p) (isGood_integralClosedSubspace D p hp V)
           (integralClosedSubspaceRestrict D p hp L V)
-          (integralClosedSubspaceRestrictSection D p hp L σ V)).1 =
+          (integralClosedSubspaceRestrictSection D p hp L σ V)).val =
       pointsMap D.site D.base D.base_mem V.subspace.toFunctor V.subspace.ι ⁻¹'
-        subspacePointSet D.site D.base D.base_mem X (vanishingLocus D p hp L σ).1 := by
+        subspacePointSet D.site D.base D.base_mem X (vanishingLocus D p hp L σ).val := by
   rw [vanishingLocus_integralClosedSubspaceRestrictSection D p hp L σ hL V]
   exact subspacePointSet_preimage D.site D.base D.base_mem V.subspace.ι _
 
@@ -129,14 +129,14 @@ theorem isRationallyEquivalentToZeroWithinCanonical_firstChernCapCycleMap_member
         (closedSubspaceChernRule D p hp V.subspace V.isClosedSubspace k
           (restrictedSectionChernRule D p hp L σ hL k (restrictedDivisorCycle D p hp L k hL))) d)
       (pointsMap D.site D.base D.base_mem V.subspace.toFunctor V.subspace.ι ⁻¹'
-        subspacePointSet D.site D.base D.base_mem X (vanishingLocus D p hp L σ).1) := by
+        subspacePointSet D.site D.base D.base_mem X (vanishingLocus D p hp L σ).val) := by
   have hVg := isGood_integralClosedSubspace D p hp V
   set c := firstChernCapCycleMap D (V.subspace.ι ≫ p) hVg k
     (closedSubspaceChernRule D p hp V.subspace V.isClosedSubspace k
       (restrictedSectionChernRule D p hp L σ hL k (restrictedDivisorCycle D p hp L k hL))) d
-  by_cases hVE : V.subspace ≤ (vanishingLocus D p hp L σ).1
+  by_cases hVE : V.subspace ≤ (vanishingLocus D p hp L σ).val
   · have hpre : pointsMap D.site D.base D.base_mem V.subspace.toFunctor V.subspace.ι ⁻¹'
-        subspacePointSet D.site D.base D.base_mem X (vanishingLocus D p hp L σ).1 = Set.univ :=
+        subspacePointSet D.site D.base D.base_mem X (vanishingLocus D p hp L σ).val = Set.univ :=
       Set.eq_univ_of_forall fun x => subspacePointSet_mono_of_le D hVE ⟨x, rfl⟩
     rw [hpre, ← sub_add_cancel c
       (firstChernCapCycleMap D (V.subspace.ι ≫ p) hVg k
@@ -148,7 +148,8 @@ theorem isRationallyEquivalentToZeroWithinCanonical_firstChernCapCycleMap_member
         Set.univ fun T₀ hT₀ _ _ => ⟨?_, Set.subset_univ _⟩
       refine isPrincipalDivisorCycleOfGood_closedSubspaceChernRule_sub_canonicalFirstChernRule D p
         hp L σ hL k V T₀ hT₀ ?_
-      refine le_of_subspacePointSet_subset_of_integral D hp.1 _ (vanishingLocus D p hp L σ).2 _ ?_
+      refine le_of_subspacePointSet_subset_of_integral D hp.1 _ (vanishingLocus D p hp L
+          σ).property _ ?_
       exact (subspacePointSet_integralClosedSubspaceImage_subset D p hp V T₀).trans
         (subspacePointSet_mono_of_le D hVE)
     · exact (isRationallyEquivalentToZeroWithinCanonical_univ_iff D _ hVg k _).2 <|
@@ -167,7 +168,7 @@ theorem isRationallyEquivalentToZeroWithinCanonical_firstChernCapCycleMap_member
         _ fun T₀ hT₀ _ hne => ?_
       by_cases hT₀E : T₀.subspace ≤ (vanishingLocus D (V.subspace.ι ≫ p) hVg
           (integralClosedSubspaceRestrict D p hp L V)
-          (integralClosedSubspaceRestrictSection D p hp L σ V)).1
+          (integralClosedSubspaceRestrictSection D p hp L σ V)).val
       · refine ⟨?_, subspacePointSet_mono_of_le D hT₀E⟩
         simpa only [sub_add_sub_cancel] using
           (isPrincipalDivisorCycleOfGood_closedSubspaceChernRule_sub_canonicalFirstChernRule D p hp
@@ -204,7 +205,7 @@ theorem gysinCycleMapFactorsThroughRationalEquivalenceCanonical_sectionGysinRule
 the Chow groups of Stacks 0EQ6. -/
 def sectionGysinChowGroupMap :
     chowGroupCanonical.{u + 1} D p hp (k + 1) →+
-      chowGroupCanonical.{u + 1} D ((vanishingLocus D p hp L σ).1.ι ≫ p)
+      chowGroupCanonical.{u + 1} D ((vanishingLocus D p hp L σ).val.ι ≫ p)
         (isGood_vanishingLocus D p hp L σ) k :=
   gysinChowGroupMapCanonical.{u + 1} D p hp (vanishingLocus D p hp L σ)
     (isGood_vanishingLocus D p hp L σ) k (sectionGysinRule D p hp L σ k hL)
@@ -214,7 +215,7 @@ def sectionGysinChowGroupMap :
 @[simp]
 theorem sectionGysinChowGroupMap_chowClassCanonical (α : CycleGroup D p (k + 1)) :
     sectionGysinChowGroupMap D p hp L σ hL k (chowClassCanonical.{u + 1} D p hp (k + 1) α) =
-      chowClassCanonical.{u + 1} D ((vanishingLocus D p hp L σ).1.ι ≫ p)
+      chowClassCanonical.{u + 1} D ((vanishingLocus D p hp L σ).val.ι ≫ p)
         (isGood_vanishingLocus D p hp L σ) k
         (gysinCycleMap D p (vanishingLocus D p hp L σ) (isGood_vanishingLocus D p hp L σ) k
           (sectionGysinRule D p hp L σ k hL) α) :=
@@ -224,7 +225,7 @@ theorem sectionGysinChowGroupMap_chowClassCanonical (α : CycleGroup D p (k + 1)
 the refined Gysin homomorphism `AlgebraicGeometry.Space.sectionRefinedGysin` registered as Stacks
 0ER1. -/
 theorem chowGroupCanonicalToChowGroup_sectionGysinChowGroupMap (α : CycleGroup D p (k + 1)) :
-    chowGroupCanonicalToChowGroup.{u + 1} D ((vanishingLocus D p hp L σ).1.ι ≫ p)
+    chowGroupCanonicalToChowGroup.{u + 1} D ((vanishingLocus D p hp L σ).val.ι ≫ p)
         (isGood_vanishingLocus D p hp L σ) k
         (sectionGysinChowGroupMap D p hp L σ hL k (chowClassCanonical.{u + 1} D p hp (k + 1) α)) =
       sectionRefinedGysin.{u + 1} D p hp L σ k hL α :=
@@ -254,11 +255,11 @@ formula 0EQV (the content of 0ER9 at N = O_V) on V ⊄ D, both carried inside D;
 replaced by the carrier-respecting reassembly"]
 theorem exists_sectionGysinChowGroupMap :
     ∃ F : chowGroupCanonical.{u + 1} D p hp (k + 1) →+
-        chowGroupCanonical.{u + 1} D ((vanishingLocus D p hp L σ).1.ι ≫ p)
+        chowGroupCanonical.{u + 1} D ((vanishingLocus D p hp L σ).val.ι ≫ p)
           (isGood_vanishingLocus D p hp L σ) k,
       ∀ α : CycleGroup D p (k + 1),
         F (chowClassCanonical.{u + 1} D p hp (k + 1) α) =
-          chowClassCanonical.{u + 1} D ((vanishingLocus D p hp L σ).1.ι ≫ p)
+          chowClassCanonical.{u + 1} D ((vanishingLocus D p hp L σ).val.ι ≫ p)
             (isGood_vanishingLocus D p hp L σ) k
             (gysinCycleMap D p (vanishingLocus D p hp L σ) (isGood_vanishingLocus D p hp L σ) k
               (sectionGysinRule D p hp L σ k hL) α) :=

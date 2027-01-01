@@ -80,12 +80,12 @@ theorem isSoft_pullback_of_isFlasque (F : X.Sheaf AddCommGrpCat.{u})
   have : CompactSpace Z := isCompact_iff_compactSpace.mp hZ
   intro K hKclosed W hKW s
   have hK'cpt : IsCompact (Subtype.val '' K) :=
-    hKclosed.isCompact.image continuous_subtype_val
+    hKclosed.isCompact.image continuous_subtypeVal
   have hK'Z : Subtype.val '' K ⊆ Z := by
     rintro x ⟨z, -, rfl⟩
-    exact z.2
+    exact z.property
   choose N hzN hNW a ha using fun z : K ↦
-    exists_ambient_repr_of_subset F Z s (z : TopCat.of Z) (hKW z.2)
+    exists_ambient_repr_of_subset F Z s (z : TopCat.of Z) (hKW z.property)
   have hcover : Subtype.val '' K ⊆ ⋃ z : K, (N z : Set X) := by
     rintro x ⟨z, hzK, rfl⟩
     exact Set.mem_iUnion.2 ⟨⟨z, hzK⟩, hzN ⟨z, hzK⟩⟩
@@ -124,7 +124,7 @@ theorem isSoft_pullback_of_isFlasque (F : X.Sheaf AddCommGrpCat.{u})
       (F.presheaf.germ_res_apply (Opens.leSupr V z') (z : X) hz' b).symm).trans
       (congrArg (F.presheaf.germ (V z') (z : X) hz') (hb z'))).trans
       (F.presheaf.germ_res_apply (iVN z') (z : X) hz' (a z')))) ?_
-  exact (ha z' (z : X) z.2 ((iVN z').le hz')).trans
+  exact (ha z' (z : X) z.property ((iVN z').le hz')).trans
     (((TopCat.Sheaf.pullback AddCommGrpCat.{u}
       (Stacks.subsetInclusion X Z)).obj F).presheaf.germ_res_apply
       (homOfLE (inf_le_right :

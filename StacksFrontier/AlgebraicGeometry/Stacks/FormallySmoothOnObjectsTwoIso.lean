@@ -76,24 +76,24 @@ follows from naturality of the inverse 2-morphism at the morphism `x ⟶ x'`. -/
 theorem hasFirstOrderObjectLifts_of_iso {p q : 𝒳 ⟶ 𝒴} (ε : p ≅ q)
     (hp : HasFirstOrderObjectLifts B S hS p) : HasFirstOrderObjectLifts B S hS q := by
   intro U U' i hU hU' hi x y' a ha
-  have hεx : 𝒴.val.p.IsHomLift (𝟙 (𝒳.val.p.obj x.1)) (ε.hom.hom.toNatTrans.app x.1) :=
-    CatFiberedInGroupoids.isHomLift_app ε.hom x.1
-  have ha' : 𝒴.val.p.IsHomLift i (ε.hom.hom.toNatTrans.app x.1 ≫ a) :=
-    @IsHomLift.comp_lift_id_left' _ _ _ _ 𝒴.val.p _ _ _ (𝒳.val.p.obj x.1)
-      (ε.hom.hom.toNatTrans.app x.1) hεx _ _ i a ha
+  have hεx : 𝒴.val.p.IsHomLift (𝟙 (𝒳.val.p.obj x.val)) (ε.hom.hom.toNatTrans.app x.val) :=
+    CatFiberedInGroupoids.isHomLift_app ε.hom x.val
+  have ha' : 𝒴.val.p.IsHomLift i (ε.hom.hom.toNatTrans.app x.val ≫ a) :=
+    @IsHomLift.comp_lift_id_left' _ _ _ _ 𝒴.val.p _ _ _ (𝒳.val.p.obj x.val)
+      (ε.hom.hom.toNatTrans.app x.val) hεx _ _ i a ha
   obtain ⟨x', b, c, hb, hc, hbc⟩ :=
-    hp U U' i hU hU' hi x y' (ε.hom.hom.toNatTrans.app x.1 ≫ a) ha'
-  have hεx' : 𝒴.val.p.IsHomLift (𝟙 (𝒳.val.p.obj x'.1)) (ε.inv.hom.toNatTrans.app x'.1) :=
-    CatFiberedInGroupoids.isHomLift_app ε.inv x'.1
-  refine ⟨x', b, ε.inv.hom.toNatTrans.app x'.1 ≫ c, hb, ?_, ?_⟩
-  · exact @IsHomLift.comp_lift_id_left' _ _ _ _ 𝒴.val.p _ _ _ (𝒳.val.p.obj x'.1)
-      (ε.inv.hom.toNatTrans.app x'.1) hεx' _ _ (𝟙 U') c hc
+    hp U U' i hU hU' hi x y' (ε.hom.hom.toNatTrans.app x.val ≫ a) ha'
+  have hεx' : 𝒴.val.p.IsHomLift (𝟙 (𝒳.val.p.obj x'.val)) (ε.inv.hom.toNatTrans.app x'.val) :=
+    CatFiberedInGroupoids.isHomLift_app ε.inv x'.val
+  refine ⟨x', b, ε.inv.hom.toNatTrans.app x'.val ≫ c, hb, ?_, ?_⟩
+  · exact @IsHomLift.comp_lift_id_left' _ _ _ _ 𝒴.val.p _ _ _ (𝒳.val.p.obj x'.val)
+      (ε.inv.hom.toNatTrans.app x'.val) hεx' _ _ (𝟙 U') c hc
   · have hnat : (CatFiberedInGroupoids.homFunctor q).map b ≫
-        ε.inv.hom.toNatTrans.app x'.1 =
-          ε.inv.hom.toNatTrans.app x.1 ≫ (CatFiberedInGroupoids.homFunctor p).map b :=
+        ε.inv.hom.toNatTrans.app x'.val =
+          ε.inv.hom.toNatTrans.app x.val ≫ (CatFiberedInGroupoids.homFunctor p).map b :=
       ε.inv.hom.toNatTrans.naturality b
     rw [← Category.assoc, hnat, Category.assoc, hbc, ← Category.assoc,
-      app_inv_comp_app_hom B S hS ε x.1, Category.id_comp]
+      app_inv_comp_app_hom B S hS ε x.val, Category.id_comp]
 
 /-- **Stacks 06D0 is invariant under 2-isomorphism.** A 1-morphism of categories fibred in
 groupoids over the big fppf site of `S` 2-isomorphic to one that is formally smooth on objects is

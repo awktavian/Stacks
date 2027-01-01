@@ -389,8 +389,8 @@ public theorem isCoherentAdicSystem_transferSystem {X : Scheme.{u}} [IsNoetheria
     have hiso : IsIso (idealPowerQuotientMap J J (n + 1) (n + 1) le_rfl
         (F.map (homOfLE hmk).op)) :=
       hF.isIso_idealPowerQuotientMap_map J (n + 1) hmk hpowR
-    exact ⟨(idealPowerQuotientIsoOfIsIso J (n + 1) (F.map (homOfLE hmk).op)).1,
-      ((idealPowerQuotientIsoOfIsIso J (n + 1) (F.map (homOfLE hmk).op)).2).trans
+    exact ⟨(idealPowerQuotientIsoOfIsIso J (n + 1) (F.map (homOfLE hmk).op)).val,
+      ((idealPowerQuotientIsoOfIsIso J (n + 1) (F.map (homOfLE hmk).op)).property).trans
         (transferTransition_succ J a F n).symm⟩
 
 /-- The transfer functor `Coh(X, ℐ) ⥤ Coh(X, 𝒥)` attached to a containment `ℐ ᵃ ⊆ 𝒥`. -/
@@ -466,7 +466,7 @@ public def transferCompositeIsoData [IsNoetherian X] (ha : 1 ≤ a) (hb : 1 ≤ 
 public def transferCompositeIsoApp [IsNoetherian X] (ha : 1 ≤ a) (hb : 1 ≤ b)
     (hJI : J ^ b ≤ I) (hF : IsCoherentAdicSystem I F) (n : ℕ) :
     transferTerm I b (transferSystem J a F) n ≅ F.obj (op n) :=
-  (transferCompositeIsoData ha hb hJI hF n).1
+  (transferCompositeIsoData ha hb hJI hF n).val
 
 /-- The identification of the double transfer is compatible with the two projections. -/
 public theorem transferCompositeIsoApp_projection [IsNoetherian X] (ha : 1 ≤ a) (hb : 1 ≤ b)
@@ -476,7 +476,7 @@ public theorem transferCompositeIsoApp_projection [IsNoetherian X] (ha : 1 ≤ a
       (transferCompositeIsoApp ha hb hJI hF n).hom =
       F.map (homOfLE ((le_transferIndex hb n).trans
         (le_transferIndex ha (transferIndex b n)))).op :=
-  (Category.assoc (obj := X.Modules) _ _ _).trans (transferCompositeIsoData ha hb hJI hF n).2
+  (Category.assoc (obj := X.Modules) _ _ _).trans (transferCompositeIsoData ha hb hJI hF n).property
 
 /-- The comparison morphism from the double transfer of an inverse system to the system itself. -/
 public def transferCompositeHom [IsNoetherian X] (ha : 1 ≤ a) (hb : 1 ≤ b)
@@ -488,53 +488,53 @@ public def transferCompositeHom [IsNoetherian X] (ha : 1 ≤ a) (hb : 1 ≤ b)
         transferProjection I b (transferSystem J a F) (n + 1))).1 ?_
       calc (transferProjection J a F (transferIndex b (n + 1)) ≫
                 transferProjection I b (transferSystem J a F) (n + 1)) ≫
-              transferTransition I b (transferSystem J a F) (Nat.le_succ n) ≫
+              transferTransition I b (transferSystem J a F) (Nat.le_add_right n 1) ≫
                 (transferCompositeIsoApp ha hb hJI hF n).hom
           = ((transferProjection J a F (transferIndex b (n + 1)) ≫
                 transferProjection I b (transferSystem J a F) (n + 1)) ≫
-              transferTransition I b (transferSystem J a F) (Nat.le_succ n)) ≫
+              transferTransition I b (transferSystem J a F) (Nat.le_add_right n 1)) ≫
                 (transferCompositeIsoApp ha hb hJI hF n).hom :=
             (Category.assoc (obj := X.Modules) _ _ _).symm
         _ = (F.map (homOfLE (transferIndex_mono a
-                  (transferIndex_mono b (Nat.le_succ n)))).op ≫
+                  (transferIndex_mono b (Nat.le_add_right n 1)))).op ≫
               transferProjection J a F (transferIndex b n) ≫
                 transferProjection I b (transferSystem J a F) n) ≫
                   (transferCompositeIsoApp ha hb hJI hF n).hom :=
             whiskerRight_eq ((transferCompositeIsoApp ha hb hJI hF n).hom)
-              (transferProjection_comp_map I J a b F (Nat.le_succ n))
+              (transferProjection_comp_map I J a b F (Nat.le_add_right n 1))
         _ = F.map (homOfLE (transferIndex_mono a
-                (transferIndex_mono b (Nat.le_succ n)))).op ≫
+                (transferIndex_mono b (Nat.le_add_right n 1)))).op ≫
               (transferProjection J a F (transferIndex b n) ≫
                 transferProjection I b (transferSystem J a F) n) ≫
                   (transferCompositeIsoApp ha hb hJI hF n).hom :=
             Category.assoc (obj := X.Modules) _ _ _
         _ = F.map (homOfLE (transferIndex_mono a
-                (transferIndex_mono b (Nat.le_succ n)))).op ≫
+                (transferIndex_mono b (Nat.le_add_right n 1)))).op ≫
               F.map (homOfLE ((le_transferIndex hb n).trans
                 (le_transferIndex ha (transferIndex b n)))).op :=
             congrArg (fun z => F.map (homOfLE (transferIndex_mono a
-              (transferIndex_mono b (Nat.le_succ n)))).op ≫ z)
+              (transferIndex_mono b (Nat.le_add_right n 1)))).op ≫ z)
               (transferCompositeIsoApp_projection ha hb hJI hF n)
         _ = F.map ((homOfLE (transferIndex_mono a
-                (transferIndex_mono b (Nat.le_succ n)))).op ≫
+                (transferIndex_mono b (Nat.le_add_right n 1)))).op ≫
               (homOfLE ((le_transferIndex hb n).trans
                 (le_transferIndex ha (transferIndex b n)))).op) := (F.map_comp _ _).symm
         _ = F.map ((homOfLE ((le_transferIndex hb (n + 1)).trans
                 (le_transferIndex ha (transferIndex b (n + 1))))).op ≫
-              (homOfLE (Nat.le_succ n)).op) := congrArg F.map (Subsingleton.elim _ _)
+              (homOfLE (Nat.le_add_right n 1)).op) := congrArg F.map (Subsingleton.elim _ _)
         _ = F.map (homOfLE ((le_transferIndex hb (n + 1)).trans
                 (le_transferIndex ha (transferIndex b (n + 1))))).op ≫
-              F.map (homOfLE (Nat.le_succ n)).op := F.map_comp _ _
+              F.map (homOfLE (Nat.le_add_right n 1)).op := F.map_comp _ _
         _ = ((transferProjection J a F (transferIndex b (n + 1)) ≫
                 transferProjection I b (transferSystem J a F) (n + 1)) ≫
               (transferCompositeIsoApp ha hb hJI hF (n + 1)).hom) ≫
-                F.map (homOfLE (Nat.le_succ n)).op :=
-            whiskerRight_eq (F.map (homOfLE (Nat.le_succ n)).op)
+                F.map (homOfLE (Nat.le_add_right n 1)).op :=
+            whiskerRight_eq (F.map (homOfLE (Nat.le_add_right n 1)).op)
               (transferCompositeIsoApp_projection ha hb hJI hF (n + 1)).symm
         _ = (transferProjection J a F (transferIndex b (n + 1)) ≫
                 transferProjection I b (transferSystem J a F) (n + 1)) ≫
               (transferCompositeIsoApp ha hb hJI hF (n + 1)).hom ≫
-                F.map (homOfLE (Nat.le_succ n)).op :=
+                F.map (homOfLE (Nat.le_add_right n 1)).op :=
             Category.assoc (obj := X.Modules) _ _ _)
 
 /-- The components of `transferCompositeHom` are the identifications of the terms. -/

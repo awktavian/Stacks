@@ -404,9 +404,9 @@ theorem minorIdeal_fromBlocks_le_eqCase {R : Type*} [CommRing R] {l₁ o₁ l₂
   have hmem : N.det ∈ minorIdeal A₁ n₁ * minorIdeal A₂ n₂ := by
     rw [hN, hM, Matrix.submatrix_submatrix]
     exact det_fromBlocks_submatrix_mem_mul A₁ A₂ _ _
-      (fun a => by simpa [heR_inl] using a.2) (fun a => by simpa [heR_inr] using a.2)
-      (fun a => by simpa [heC''_inl] using (wL.symm a).2)
-      (fun a => by simpa [heC''_inr] using (wR.symm a).2)
+      (fun a => by simpa [heR_inl] using a.property) (fun a => by simpa [heR_inr] using a.property)
+      (fun a => by simpa [heC''_inl] using (wL.symm a).property)
+      (fun a => by simpa [heC''_inr] using (wR.symm a).property)
   have hMdet : M.det = (↑(Equiv.Perm.sign ρ) : R) * N.det := by
     rcases Int.units_eq_one_or (Equiv.Perm.sign ρ) with h | h <;> simp [hdetN, h]
   rw [hMdet]

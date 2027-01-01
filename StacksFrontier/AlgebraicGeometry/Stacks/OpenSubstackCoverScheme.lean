@@ -112,6 +112,16 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance hasPullbacks_presheaf_OpenSubstackCoverScheme :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+local instance (priority := high) hasPullback_presheaf_OpenSubstackCoverScheme
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-- **A morphism of presheaves all of whose scheme-valued base changes are open immersions is an
 open immersion.**
 
@@ -270,14 +280,14 @@ theorem exists_equivalenceOver_yoneda_of_isOpenSubstackCover
     obtain ⟨i, hi⟩ := hmem f hf
     set P := Functor.pullbackFiber 𝒳.val.val.p ⟨z, hz⟩ f
     refine hle i (op W) ⟨PresheafOfCategories.sectionOfObj (eT i)
-      ⟨P.1, hi⟩
-      P.2, ?_⟩
+      ⟨P.val, hi⟩
+      P.property, ?_⟩
     have hsec : PresheafOfCategories.sectionOfObj e
-        P.1
-        P.2 = F.map f.op s := by
+        P.val
+        P.property = F.map f.op s := by
       rw [← hs]
       exact PresheafOfCategories.sectionOfObj_map e hz
-        P.2 f
+        P.property f
         (Functor.IsPreFibered.pullbackMap hz f) inferInstance
     rw [← hsec]
     exact morphismSpaceEquiv_app_sectionOfObj B S hS

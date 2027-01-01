@@ -577,13 +577,11 @@ def rightDerivedSheafToPresheafIso (p : ℕ) :
   NatIso.ofComponents (fun G ↦ rightDerivedObjIsoCohomologyPresheaf.{t} J G p) (by
     intro G H f
     let φ : (injectiveResolution G).Hom (injectiveResolution H) f :=
-      ⟨InjectiveResolution.desc f _ _, by
-        simpa using InjectiveResolution.desc_commutes_zero f
-          (injectiveResolution H) (injectiveResolution G)⟩
+      ⟨InjectiveResolution.desc f _ _, by simp⟩
     rw [rightDerivedObjIsoCohomologyPresheaf_hom, rightDerivedObjIsoCohomologyPresheaf_hom,
       ← Category.assoc,
       InjectiveResolution.isoRightDerivedObj_hom_naturality f _ _ φ.hom
-        (by simpa using φ.ι_f_zero_comp_hom_f_zero),
+        (by simp),
       Category.assoc,
       cohomologyPresheafIsoResolution_hom_naturality.{t} J f _ _ φ p, Category.assoc])
 

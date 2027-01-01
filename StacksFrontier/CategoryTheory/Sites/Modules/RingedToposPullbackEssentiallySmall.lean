@@ -7,7 +7,7 @@ public import StacksFrontier.CategoryTheory.Sites.Modules.RingedToposHom
 # Pullback of sheaves of modules along a morphism of ringed topoi, at independent universes
 
 `AlgebraicGeometry.RingedToposSiteHom.pullbackTopos` of Stacks 03D6 part (2) is stated for two
-ringed topoi in `RingedTopos.{w, w, w}`, so the objects of the underlying sites, their morphisms
+ringed topoi in `RingedSite.{w, w, w}`, so the objects of the underlying sites, their morphisms
 and the sections of the structure sheaves are forced into one universe.  Every site of schemes
 in this development has objects in `Type (u + 1)` and morphisms in `Type u`, with a structure
 sheaf whose sections are in `Type u`, so no such site can be an endpoint of a morphism of ringed
@@ -66,7 +66,7 @@ is `O.obj ⋙ forget₂ CommRingCat RingCat`, so `(Tensor.ringSheaf Y.O).obj` re
 reducible transparency instead of standing as an atom, and Mathlib's key `φ : ?S ⟶ ?F.op ⋙ ?R`
 cannot recover `?F` and `?R` from the target.  So `F`, `R` and `S` are supplied explicitly.  The
 analogous bridge at `RingedToposHom.lean:168`
-exists only for `RingedTopos.{w, w, w}`, so it does not cover these independent universes.
+exists only for `RingedSite.{w, w, w}`, so it does not cover these independent universes.
 
 ## References
 
@@ -82,7 +82,7 @@ universe v u v' u' w
 
 namespace AlgebraicGeometry.RingedToposSiteHom
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [EssentiallySmall.{w} Y.C] [LocallySmall.{w} X.C]
@@ -149,7 +149,7 @@ end AlgebraicGeometry.RingedToposSiteHom
 
 namespace AlgebraicGeometry.RingedToposSiteHom
 
-variable {X Y : RingedTopos.{w, w, w}}
+variable {X Y : RingedSite.{w, w, w}}
   [EssentiallySmall.{w} Y.C] [LocallySmall.{w} X.C]
   [HasWeakSheafify X.J AddCommGrpCat.{w}]
   [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]

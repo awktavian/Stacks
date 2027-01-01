@@ -80,7 +80,7 @@ public theorem SmallEtale.hasEnoughObjects_quasiCompactObjectsSituation :
   refine ⟨SmallEtale.affineSubordinateCover B X.obj X.property U,
     SmallEtale.mem_topology_sieve₀_affineSubordinateCover B X.obj X.property U, fun i => ?_⟩
   have : _root_.AlgebraicGeometry.IsAffine ((SmallEtale.toScheme B X.obj X.property).obj
-      ((SmallEtale.affineSubordinateCover B X.obj X.property U).X i)) := i.down.1.2
+      ((SmallEtale.affineSubordinateCover B X.obj X.property U).X i)) := i.down.1.property
   exact ⟨inferInstance, inferInstance⟩
 
 /-- **Condition (2) of Stacks 0937 for the small étale site.** An étale object of `X` whose

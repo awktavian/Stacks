@@ -154,7 +154,7 @@ base. -/
 theorem apply_componentGenericPoint (i : Fin V.numberOfComponents) :
     V.f (componentGenericPoint V i) = V.closedPoint :=
   Set.mem_singleton_iff.mp
-    (Set.mem_preimage.mp (V.f.fiberHomeo V.closedPoint (componentFiberGenericPoint V i)).2)
+    (Set.mem_preimage.mp (V.f.fiberHomeo V.closedPoint (componentFiberGenericPoint V i)).property)
 
 /-- The source of the modification is locally Noetherian: it is of finite type over the spectrum
 of a Noetherian ring. -/

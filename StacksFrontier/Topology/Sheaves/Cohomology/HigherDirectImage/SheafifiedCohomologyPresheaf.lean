@@ -719,11 +719,10 @@ private theorem derivedPlusToStandardObjOfResolution_naturality_aux
       rw [derivedPlusToStandardObjOfResolution, Iso.trans_hom, Category.assoc]
       erw [Iso.trans_hom (extendedHomologyIso F R.cocomplex n), Iso.symm_hom, Category.assoc,
         Iso.inv_hom_id, Category.comp_id]
-      rfl
   rw [← cancel_mono (J.isoRightDerivedObj F n).hom, Category.assoc, Category.assoc,
     InjectiveResolution.isoRightDerivedObj_hom_naturality f I J φ
       (by rw [← HomologicalComplex.comp_f, comm, HomologicalComplex.comp_f,
-        CochainComplex.single₀_map_f_zero]; rfl) F n, hObj, ← Category.assoc, hObj]
+        CochainComplex.single₀_map_f_zero]) F n, hObj, ← Category.assoc, hObj]
   change (DerivedCategory.Plus.homologyFunctor B (n : ℤ)).map
         (F.rightDerivedFunctorPlus.map ((DerivedCategory.Plus.singleFunctor A 0).map f)) ≫
       ((DerivedCategory.Plus.homologyFunctor B (n : ℤ)).map
@@ -855,7 +854,7 @@ theorem derivedPlusToStandardObjOfResolution_comp_isoRightDerivedObj_naturality
   rw [← Category.assoc, derivedPlusToStandardObjOfResolution_naturality F n f I J,
     Category.assoc, InjectiveResolution.isoRightDerivedObj_hom_naturality f I J φ
       (by rw [← HomologicalComplex.comp_f, comm, HomologicalComplex.comp_f,
-        CochainComplex.single₀_map_f_zero]; rfl) F n]
+        CochainComplex.single₀_map_f_zero]) F n]
 
 /-- Cohomology after applying an additive functor to a bounded below homotopy complex. -/
 @[no_expose] noncomputable def homotopyHomology
@@ -953,7 +952,7 @@ private theorem homologyDerivedUnit_isDerived
     {A B : Type*} [Category* A] [Category* B] [Abelian A] [Abelian B]
     {F G : A ⥤ B} [F.Additive] [G.Additive] (α : F ⟶ G) :
     F.mapHomotopyCategoryPlus ⟶ G.mapHomotopyCategoryPlus where
-  app K := ObjectProperty.homMk ((α.mapHomotopyCategory (.up ℤ)).app K.1)
+  app K := ObjectProperty.homMk ((α.mapHomotopyCategory (.up ℤ)).app K.obj)
   naturality K L φ := by
     ext
     exact (α.mapHomotopyCategory (.up ℤ)).naturality φ.hom
@@ -1235,7 +1234,7 @@ public noncomputable def hypercohomologyRestrict
       (secF R V).mapHomotopyCategoryPlus ⟶
         (secF R U).mapHomotopyCategoryPlus :=
     { app := fun K ↦
-        ObjectProperty.homMk ((a.mapHomotopyCategory (.up ℤ)).app K.1)
+        ObjectProperty.homMk ((a.mapHomotopyCategory (.up ℤ)).app K.obj)
       naturality := fun K L φ ↦ by
         ext
         exact (a.mapHomotopyCategory (.up ℤ)).naturality φ.hom }

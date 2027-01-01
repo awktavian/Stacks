@@ -102,6 +102,6 @@ public theorem isFlatOver_restrict_of_flatOnPreimage
     IsFlatOver (f ∣_ U).toLRSHom.toShHom
       ((Scheme.Modules.pullback (f ⁻¹ᵁ U).ι).obj F) := fun x =>
   isFlatOverAt_pullback_of_etale_square f (f ∣_ U) (f ⁻¹ᵁ U).ι U.ι F
-    (morphismRestrict_ι f U).symm x (hflat x.1 x.2)
+    (morphismRestrict_ι f U).symm x (hflat x.val x.property)
 
 end AlgebraicGeometry

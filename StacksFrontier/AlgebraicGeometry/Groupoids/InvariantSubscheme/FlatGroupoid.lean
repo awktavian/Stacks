@@ -73,7 +73,7 @@ private theorem exists_specializes_of_mem_target_image_source_preimage_closure
       (G.source.left.base ⁻¹' (Z : Set G.objects.left)), y ⤳ x := by
   let F : Closeds G.arrows.left :=
     ⟨G.source.left.base ⁻¹' (Z : Set G.objects.left),
-      Z.2.preimage G.source.left.continuous⟩
+      Z.isClosed'.preimage G.source.left.continuous⟩
   let J : G.arrows.left.IdealSheafData := Scheme.IdealSheafData.vanishingIdeal F
   let j : J.subscheme ⟶ G.arrows.left := J.subschemeι
   let f : J.subscheme ⟶ G.objects.left := j ≫ G.target.left
@@ -83,7 +83,7 @@ private theorem exists_specializes_of_mem_target_image_source_preimage_closure
     rw [Scheme.IdealSheafData.range_subschemeι]
     simp [J, F]
   have hx' : x ∈ f.ker.support := by
-    show x ∈ (f.ker.support : Set G.objects.left)
+    change x ∈ (f.ker.support : Set G.objects.left)
     rw [Scheme.Hom.support_ker]
     simpa [hrange] using hx
   have hxrange : x ∈ Set.range f.imageι.base := by
@@ -96,7 +96,7 @@ private theorem exists_specializes_of_mem_target_image_source_preimage_closure
   refine ⟨j.base a, ?_, rfl⟩
   have hJ : (J.support : Set G.arrows.left) = (F : Set G.arrows.left) := by
     simp [J]
-  show j.base a ∈ (F : Set G.arrows.left)
+  change j.base a ∈ (F : Set G.arrows.left)
   rw [← hJ, ← Scheme.IdealSheafData.range_subschemeι]
   exact ⟨a, rfl⟩
 
@@ -110,7 +110,7 @@ private theorem target_image_source_preimage_is_generization_closed
           (G.source.left.base ⁻¹' (W : Set G.objects.left)) := by
   rintro x y ⟨r, hrW, rfl⟩ hxy
   obtain ⟨r', hrr', htr'⟩ := (Flat.generalizingMap G.target.left) hxy
-  exact ⟨r', (hrr'.map G.source.left.continuous).mem_open W.2 hrW, htr'⟩
+  exact ⟨r', (hrr'.map G.source.left.continuous).mem_open W.is_open' hrW, htr'⟩
 
 /-- **Stacks Project, Tag 0APB.** A quasi-compact open in the object scheme of a quasi-compact
 flat groupoid scheme has an invariant open neighbourhood contained in a quasi-compact open. -/
@@ -133,7 +133,7 @@ theorem exists_invariant_open_between_compact_opens
   let W' : G.objects.left.Opens := ⟨K i, (hK i).1⟩
   have hEsub : E ⊆ (W' : Set G.objects.left) := fun x hx => Set.mem_iInter.mp (hE ▸ hx) i
   let Z : Closeds G.objects.left :=
-    ⟨(W' : Set G.objects.left)ᶜ, isClosed_compl_iff.mpr W'.2⟩
+    ⟨(W' : Set G.objects.left)ᶜ, isClosed_compl_iff.mpr W'.is_open'⟩
   let T : Set G.objects.left := G.target.left.base ''
     (G.source.left.base ⁻¹' (Z : Set G.objects.left))
   let V : G.objects.left.Opens := ⟨(closure T)ᶜ, isClosed_closure.isOpen_compl⟩
@@ -178,13 +178,13 @@ theorem exists_invariant_open_between_compact_opens
     ⟨G.identity.left.base x, by simpa [source_identity_apply] using hx,
       target_identity_apply G x⟩
   refine ⟨V, W', ?_, (hK i).2, ?_, ?_⟩
-  · show IsInvariantSet G (V : Set G.objects.left)
+  · change IsInvariantSet G (V : Set G.objects.left)
     intro r hr
-    show G.target.left.base r ∈ (closure T)ᶜ
+    change G.target.left.base r ∈ (closure T)ᶜ
     by_contra htr
     exact hr (hClosureBack r (by simpa [V] using htr))
   · intro x hx
-    show x ∈ (closure T)ᶜ
+    change x ∈ (closure T)ᶜ
     intro hxClosure
     exact (Set.disjoint_left.mp hEdisjClosure) (hsubset _ hx) hxClosure
   · intro x hx

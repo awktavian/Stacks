@@ -54,26 +54,26 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (ℓ : ℕ)
 variable [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
   ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-    (SmallEtale.topology B S.1 S.property)
-    (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-  HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+    (SmallEtale.topology B S.obj S.property)
+    (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+  HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 variable [∀ n : ℕ, HasWeakSheafify
-  (SmallEtale.topology B X.1 X.property)
+  (SmallEtale.topology B X.obj X.property)
   (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-variable [IsNoetherian X.1] [Fact ℓ.Prime]
+variable [IsNoetherian X.obj] [Fact ℓ.Prime]
 
 /-- **The levels of the torsion-free model are flat**, read on Mathlib's small étale site. -/
 theorem LAdicSheaf.powExact_etaleLevel_torsionFreeModel (F : LAdicSheaf B X ℓ) {N : ℕ}
     (hN : LAdicSheaf.torsionBound F ≤ N) (n : ℕ) :
     PowExact ℓ (n + 1) (LAdicSheaf.etaleLevel B X ℓ (LAdicSheaf.torsionFreeModel F N) n) := by
-  let e := SmallEtale.sheafEquiv B X.1 X.property (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
+  let e := SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
   have : e.functor.Additive := Functor.additive_of_preserves_binary_products _
   exact (LAdicSheaf.powExact_torsionFreeModel_level F hN n).map e.functor
-    (zmodSheaf_nsmul_id (SmallEtale.topology B X.1 X.property) (ℓ ^ (n + 1)) _)
+    (zmodSheaf_nsmul_id (SmallEtale.topology B X.obj X.property) (ℓ ^ (n + 1)) _)
 
-variable {k : Type u} [Field k] [Fintype k] (f : X.1 ⟶ Spec (.of k))
+variable {k : Type u} [Field k] [Fintype k] (f : X.obj ⟶ Spec (.of k))
   [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
   (j : CompactificationOf (Over.mk f)) (kbar : Type u) [Field kbar] [Algebra k kbar]
 
@@ -88,6 +88,7 @@ def LAdicSheaf.rationalGeometricCompactlySupportedCohomologyIsogenyIso {F G : LA
     (LAdicSheaf.geometricCompactlySupportedCohomologyMap f j kbar φ i))
     (LAdicSheaf.isIso_rationalGeometricCompactlySupportedCohomologyMap f j kbar φ ψ N h₁ h₂ i)
 
+omit [Fintype k] [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] in
 /-- The forward map of `LAdicSheaf.rationalGeometricCompactlySupportedCohomologyIsogenyIso` is the
 map induced by `φ` on `Hⁱ_c(X_k̄, -)`, extended to `Q_ℓ`. -/
 theorem LAdicSheaf.rationalGeometricCompactlySupportedCohomologyIsogenyIso_hom
@@ -97,6 +98,7 @@ theorem LAdicSheaf.rationalGeometricCompactlySupportedCohomologyIsogenyIso_hom
         i).hom = (ModuleCat.extendScalars.{0, 0, u + 1} (algebraMap ℤ_[ℓ] ℚ_[ℓ])).map
       (LAdicSheaf.geometricCompactlySupportedCohomologyMap f j kbar φ i) := rfl
 
+omit [Fintype k] [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] in
 /-- The isomorphism induced by an isogeny commutes with every endomorphism of `RΓ_c(X_k̄, -)`, in
 particular with `π_X^*`. -/
 theorem LAdicSheaf.rationalGeometricCompactlySupportedCohomologyIsogenyIso_hom_pullback
@@ -115,6 +117,7 @@ theorem LAdicSheaf.rationalGeometricCompactlySupportedCohomologyIsogenyIso_hom_p
       (LAdicSheaf.geometricCompactlySupportedCohomologyMap_pullback f j kbar φ i θ)).trans
       ((ModuleCat.extendScalars.{0, 0, u + 1} (algebraMap ℤ_[ℓ] ℚ_[ℓ])).map_comp _ _))
 
+omit [Fintype k] [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] in
 /-- **Traces are invariant under isogeny**: the trace of an endomorphism of `RΓ_c(X_k̄, -)` on
 `Hⁱ_c(X_k̄, F ⊗ Q_ℓ)` is its trace on `Hⁱ_c(X_k̄, G ⊗ Q_ℓ)`. -/
 theorem LAdicSheaf.trace_rationalGeometricCompactlySupportedCohomologyPullback_of_isogeny
@@ -160,6 +163,7 @@ private def torsionFreeModelIsogenyIso (F : LAdicSheaf B X ℓ) (i : ℤ) :
 
 variable (p q : ℕ) [Fact p.Prime] [CharP k p] (hcard : Fintype.card k = p ^ q)
 
+omit [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] in
 include p q hcard in
 /-- **`Hⁱ_c(X_k̄, F ⊗ Q_ℓ)` is finite-dimensional** for an ℓ-adic sheaf whose torsion-free model
 has perfect `RΓ_c(X_k̄, F'ₙ)`. -/
@@ -179,6 +183,7 @@ theorem LAdicSheaf.finite_rationalGeometricCompactlySupportedCohomology_of_perfe
   exact Module.Finite.equiv
     (torsionFreeModelIsogenyIso B X ℓ f j kbar F i).symm.toLinearEquiv
 
+omit [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] in
 include p q hcard in
 /-- **`Hⁱ_c(X_k̄, F ⊗ Q_ℓ)` vanishes in all but finitely many degrees** for an ℓ-adic sheaf whose
 torsion-free model has perfect `RΓ_c(X_k̄, F'ₙ)`. -/
@@ -197,6 +202,7 @@ theorem LAdicSheaf.finite_nontrivial_rationalGeometricCompactlySupportedCohomolo
   exact @Equiv.nontrivial _ _
     (torsionFreeModelIsogenyIso B X ℓ f j kbar F i).symm.toLinearEquiv.toEquiv hi
 
+omit [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] in
 /-- **The alternating trace of `π_X^*` on `Hⁱ_c(X_k̄, F ⊗ Q_ℓ)` is the ℓ-adic trace of the tower
 `Kₙ = RΓ_c(X_k̄, F'ₙ)` of the torsion-free model**, whenever the `Kₙ` are perfect. -/
 theorem LAdicSheaf.alternating_trace_rationalGeometricCompactlySupportedFrobenius_of_perfect
@@ -258,6 +264,7 @@ theorem LAdicSheaf.isPerfect_levelComplex_torsionFreeModel [Finite k] (F : LAdic
   exact isPerfect_compactSupportFrobeniusCohomology_single_of_reduction f j kbar ℓ (n + 1) _
     (LAdicSheaf.powExact_etaleLevel_torsionFreeModel B X ℓ F (le_refl _) n) b (hb n) (hf n)
 
+omit [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] in
 include p q hcard in
 /-- **`Hⁱ_c(X_k̄, F ⊗ Q_ℓ)` vanishes above `b`** as soon as the reductions modulo `ℓ` of the levels
 of the torsion-free model have finite cohomology on `X̄_k̄` vanishing above `b`. -/

@@ -34,6 +34,13 @@ and `(P ⊗^L w^*𝒢^•) ⊗^L L(f ∘ w)^*ℱ ∈ D^{≥ c + a}`.
   bounded above for `𝒢^•` bounded above.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePullback_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -42,8 +49,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS}
@@ -51,9 +56,9 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : Algeb
 /-- **A uniform lower bound for `(E ⊗^L 𝒢^•) ⊗^L Lf^*ℱ`** with `X` quasi-compact, `E` perfect
 and `𝒢^•` a bounded complex of modules flat over `Y` vanishing below `a`. -/
 theorem exists_isGE_smallEtaleDerivedTensor_tensor_pullback (f : X ⟶ Y)
-    (hX : IsQuasiCompactSpace B S hS X.1)
+    (hX : IsQuasiCompactSpace B S hS X.obj)
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) E)
+    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) E)
     (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
     (hGb : {i : ℤ | ¬ IsZero (G.X i)}.Finite) (a : ℤ) (hGa : ∀ i, i < a → IsZero (G.X i))
     (hG : ∀ n x, IsFlatOverAtGeometricPoint B S hS f (G.X n) x) :
@@ -63,7 +68,7 @@ theorem exists_isGE_smallEtaleDerivedTensor_tensor_pullback (f : X ⟶ Y)
           ((smallEtaleDerivedModulePullback B S hS f).obj
             ((DerivedCategory.singleFunctor _ 0).obj F))).IsGE m := by
   obtain ⟨U, φ, hUa, hsurj, het⟩ :=
-    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS X.1 X.2).1 hX
+    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS X.obj X.property).1 hX
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj U) := hUa
   let w : schemeSpace U ⟶ X := ObjectProperty.homMk φ
   have hw : IsEtale B S hS w.hom := het
@@ -116,14 +121,14 @@ theorem exists_isGE_smallEtaleDerivedTensor_tensor_pullback (f : X ⟶ Y)
 
 /-- **`E ⊗^L 𝒢^•` is bounded above** for `X` quasi-compact, `E` perfect and `𝒢^•` a complex
 vanishing above `b`. -/
-theorem exists_isLE_smallEtaleDerivedTensor_of_isPerfect (hX : IsQuasiCompactSpace B S hS X.1)
+theorem exists_isLE_smallEtaleDerivedTensor_of_isPerfect (hX : IsQuasiCompactSpace B S hS X.obj)
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) E)
+    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) E)
     (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
     (b : ℤ) (hGb : ∀ i, b < i → IsZero (G.X i)) :
     ∃ m : ℤ, (((smallEtaleDerivedTensor B S hS X).obj E).obj (DerivedCategory.Q.obj G)).IsLE m := by
   obtain ⟨U, φ, hUa, hsurj, het⟩ :=
-    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS X.1 X.2).1 hX
+    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS X.obj X.property).1 hX
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj U) := hUa
   let w : schemeSpace U ⟶ X := ObjectProperty.homMk φ
   have hw : IsEtale B S hS w.hom := het
@@ -166,9 +171,9 @@ theorem exists_isLE_smallEtaleDerivedTensor_of_isPerfect (hX : IsQuasiCompactSpa
 /-- **`E ⊗^L 𝒢^•` is bounded below** for `X` quasi-compact, `E` perfect and `𝒢^•` a bounded
 complex of modules flat over `Y`: it is `(E ⊗^L 𝒢^•) ⊗^L Lf^*𝒪_Y`. -/
 theorem exists_isGE_smallEtaleDerivedTensor_of_isFlatOver (f : X ⟶ Y)
-    (hX : IsQuasiCompactSpace B S hS X.1)
+    (hX : IsQuasiCompactSpace B S hS X.obj)
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) E)
+    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) E)
     (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
     (hGb : {i : ℤ | ¬ IsZero (G.X i)}.Finite) (a : ℤ) (hGa : ∀ i, i < a → IsZero (G.X i))
     (hG : ∀ n x, IsFlatOverAtGeometricPoint B S hS f (G.X n) x) :

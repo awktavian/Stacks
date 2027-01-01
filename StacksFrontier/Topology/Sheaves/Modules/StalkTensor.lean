@@ -57,12 +57,20 @@ instance commRing_stalk {X : TopCat.{u}} (R : TopCat.Presheaf CommRingCat.{u} X)
 
 /-- The `RingCat`-valued stalk of the underlying sheaf of rings
 `(Stacks.SheafOfModules.Tensor.ringSheaf R).obj` of a sheaf of commutative rings `R` is a
-commutative ring. -/
+commutative ring.
+
+Its ring structure is the `RingCat` one of this stalk, so that the `Ring` and `Semiring` found
+through this instance and those found through `RingCat` agree at instance transparency. Taking
+`commRing_stalk R.obj x` instead, whose ring structure is the `RingCat` one of the stalk of
+`R.obj ⋙ forget₂ CommRingCat RingCat`, would make them agree only after unfolding
+`Stacks.SheafOfModules.Tensor.ringSheaf`. -/
 instance commRing_stalk_ringSheaf {X : TopCat.{u}}
     (R : CategoryTheory.Sheaf (Opens.grothendieckTopology X) CommRingCat.{u}) (x : X) :
     CommRing ((TopCat.Presheaf.stalk (C := RingCat.{u})
       (Stacks.SheafOfModules.Tensor.ringSheaf R).obj x : RingCat.{u}) : Type u) :=
-  commRing_stalk R.obj x
+  { (inferInstance : Ring ((TopCat.Presheaf.stalk (C := RingCat.{u})
+      (Stacks.SheafOfModules.Tensor.ringSheaf R).obj x : RingCat.{u}) : Type u)) with
+    mul_comm := (commRing_stalk R.obj x).mul_comm }
 
 end StacksDraft.StalkTensor
 

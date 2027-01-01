@@ -161,15 +161,15 @@ stalk `F_x` exceeds `s`, or `depth(F_x) + dim(𝒪_{closure {x}, z}) > cd(A, I) 
 
 The quantifier over `z` sits inside the disjunction, as in the source. -/
 public def SourceSheafDepthHypothesis (s : ℤ) : Prop :=
-  ∀ x : (complementZeroLocus A a : Scheme), ¬ I ≤ x.1.asIdeal →
+  ∀ x : (complementZeroLocus A a : Scheme), ¬ I ≤ x.val.asIdeal →
     (enatToEInt (Module.depth ((complementZeroLocus A a : Scheme).presheaf.stalk x)
         (IsLocalRing.maximalIdeal ((complementZeroLocus A a : Scheme).presheaf.stalk x))
         (F.presheaf.stalk x)) > (s : EInt)) ∨
-    (∀ z : PrimeSpectrum A, x.1.asIdeal ≤ z.asIdeal → a ≤ z.asIdeal →
+    (∀ z : PrimeSpectrum A, x.val.asIdeal ≤ z.asIdeal → a ≤ z.asIdeal →
       enatToEInt (Module.depth ((complementZeroLocus A a : Scheme).presheaf.stalk x)
             (IsLocalRing.maximalIdeal ((complementZeroLocus A a : Scheme).presheaf.stalk x))
             (F.presheaf.stalk x)) +
-          krullDimToEInt (closureLocalDimension A x.1 z) >
+          krullDimToEInt (closureLocalDimension A x.val z) >
         ((Stacks.LocalCohomology.cohomologicalDimension A I I.fg_of_isNoetherianRing + s + 1 :
           ℤ) : EInt))
 

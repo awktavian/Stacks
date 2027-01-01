@@ -106,8 +106,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 sections: both are the direct image of the morphism of underlying sheaves of sets, and the two
 restrictions of scalars do not change it. -/
 theorem modulePushforward_map_val_app_eq_pushforwardModules (a : U ⟶ X)
-    {C C' : Modules.{u, u} B S hS U.1 U.2}
-    (θ : C ⟶ C') (V : (SmallEtale B S hS X.1)ᵒᵖ)
+    {C C' : Modules.{u, u} B S hS U.obj U.property}
+    (θ : C ⟶ C') (V : (SmallEtale B S hS X.obj)ᵒᵖ)
     (y : ((modulePushforward B S hS a).obj C).val.obj V) :
     (((modulePushforward B S hS a).map θ).val.app V).hom y =
       (((pushforwardModules
@@ -118,10 +118,10 @@ theorem modulePushforward_map_val_app_eq_pushforwardModules (a : U ⟶ X)
 section: the unit followed by the direct image of the morphism.  Stated for an arbitrary right
 adjoint, so that the two spellings of the direct image of Stacks 03LU are both instances. -/
 private theorem adjunction_homEquiv_val_app_eq (a : U ⟶ X)
-    {G : Modules.{u, u} B S hS U.1 U.2 ⥤ Modules.{u, u} B S hS X.1 X.2}
-    (adj : modulePullback B S hS a ⊣ G) (M : Modules.{u, u} B S hS X.1 X.2)
-    {C : Modules.{u, u} B S hS U.1 U.2} (θ : (modulePullback B S hS a).obj M ⟶ C)
-    (V : (SmallEtale B S hS X.1)ᵒᵖ) (x : M.val.obj V) :
+    {G : Modules.{u, u} B S hS U.obj U.property ⥤ Modules.{u, u} B S hS X.obj X.property}
+    (adj : modulePullback B S hS a ⊣ G) (M : Modules.{u, u} B S hS X.obj X.property)
+    {C : Modules.{u, u} B S hS U.obj U.property} (θ : (modulePullback B S hS a).obj M ⟶ C)
+    (V : (SmallEtale B S hS X.obj)ᵒᵖ) (x : M.val.obj V) :
     ((adj.homEquiv M C θ).val.app V).hom x =
       ((G.map θ).val.app V).hom (((adj.unit.app M).val.app V).hom x) := by
   have hu : adj.homEquiv M C θ = adj.unit.app M ≫ G.map θ := by
@@ -135,8 +135,8 @@ adjunction `AlgebraicGeometry.Space.modulePullbackAdjunction` is the untransport
 `AlgebraicGeometry.Space.modulePushforwardIso`, and that comparison is the identity on
 sections. -/
 theorem modulePullbackAdjunction_homEquiv_val_app_eq_pullbackAdjPushforwardModules (a : U ⟶ X)
-    (M : Modules.{u, u} B S hS X.1 X.2) {C : Modules.{u, u} B S hS U.1 U.2}
-    (θ : (modulePullback B S hS a).obj M ⟶ C) (V : (SmallEtale B S hS X.1)ᵒᵖ)
+    (M : Modules.{u, u} B S hS X.obj X.property) {C : Modules.{u, u} B S hS U.obj U.property}
+    (θ : (modulePullback B S hS a).obj M ⟶ C) (V : (SmallEtale B S hS X.obj)ᵒᵖ)
     (x : M.val.obj V) :
     (((modulePullbackAdjunction B S hS a).homEquiv M C θ).val.app V).hom x =
       (((pullbackAdjPushforwardModules
@@ -300,7 +300,7 @@ private theorem derivationSheafHom_localizationHom_eq_homEquiv (a : U ⟶ X)
 /-- The left-hand side of the characterizing property of Stacks 04CX for the étale-source
 comparison map, read as a local section of the `Y`-derivation of the first two bijections. -/
 private theorem homEquiv_universalDerivation_eq_derivationSheafHom (a : U ⟶ X)
-    (ha : IsEtale B S hS a.hom) (f : X ⟶ Y) (V : (SmallEtale B S hS X.1)ᵒᵖ)
+    (ha : IsEtale B S hS a.hom) (f : X ⟶ Y) (V : (SmallEtale B S hS X.obj)ᵒᵖ)
     (t : (structureRingSheaf B S hS X).obj.obj V) :
     (((modulePullbackAdjunction B S hS a).homEquiv (sheafOfDifferentials B S hS f)
           (sheafOfDifferentials B S hS (a ≫ f))
@@ -319,7 +319,7 @@ private theorem homEquiv_universalDerivation_eq_derivationSheafHom (a : U ⟶ X)
 /-- The right-hand side of the characterizing property of Stacks 04CX reached: the two steps of
 the identification, on a local section. -/
 private theorem derivationSheafHom_eq_pushforwardUniversalDerivationHom (a : U ⟶ X)
-    (ha : IsEtale B S hS a.hom) (f : X ⟶ Y) (V : (SmallEtale B S hS X.1)ᵒᵖ)
+    (ha : IsEtale B S hS a.hom) (f : X ⟶ Y) (V : (SmallEtale B S hS X.obj)ᵒᵖ)
     (t : (structureRingSheaf B S hS X).obj.obj V) :
     (derivationSheafHom (structureSharpInverseImage B S hS f)
           ((etaleSourcePushforward B S hS a).obj (sheafOfDifferentials B S hS (a ≫ f)))

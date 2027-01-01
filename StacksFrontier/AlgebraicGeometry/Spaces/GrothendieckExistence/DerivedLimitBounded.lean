@@ -52,6 +52,12 @@ cohomology of `DQ_X(L)` from above, while its left t-exactness
 
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_shiftFunctor_spaceDerivedCategory
+attribute [local instance] AlgebraicGeometry.Space.isTriangulated_spaceQuasicoherentProp
+attribute [local instance] AlgebraicGeometry.Space.pretriangulated_spaceDerivedCategory
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite
@@ -61,7 +67,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] isGrothendieckAbelian_modules enoughInjectives_modules
 
 namespace FlatSheafExistenceSituation
@@ -78,29 +83,29 @@ theorem isAffine_limitBaseObject :
 
 /-- **`X` is quasi-compact**: it is of finite presentation, hence quasi-compact, over the affine
 base `Spec A`. -/
-theorem isQuasiCompactSpace : IsQuasiCompactSpace D.B D.S D.containsLimitBase D.X.left.1 :=
+theorem isQuasiCompactSpace : IsQuasiCompactSpace D.B D.S D.containsLimitBase D.X.left.obj :=
   isQuasiCompactSpace_source_of_isQuasiCompact D.B D.S D.containsLimitBase
-    (schemeSpace (limitBaseObject D.system D.B D.containsLimitBase)).2
+    (schemeSpace (limitBaseObject D.system D.B D.containsLimitBase)).property
     (isQuasiCompactSpace_yoneda_of_isAffine D.B D.S D.containsLimitBase _
       D.isAffine_limitBaseObject) D.finitePresentation.2.1
 
 /-- **`X` is a separated algebraic space**: it is separated over the affine base `Spec A`. -/
 theorem isAbsolutelySeparated :
-    IsAbsolutelySeparated D.B D.S D.containsLimitBase D.B.contains_terminal D.X.left.1 :=
+    IsAbsolutelySeparated D.B D.S D.containsLimitBase D.B.contains_terminal D.X.left.obj :=
   isAbsolutelySeparated_of_isSeparated_to_affine D.B D.S D.containsLimitBase D.B.contains_terminal
     _ D.isAffine_limitBaseObject D.X.hom.hom D.separated
 
 /-- `X` is quasi-separated. -/
 theorem isAbsolutelyQuasiSeparated :
-    IsAbsolutelyQuasiSeparated D.B D.S D.containsLimitBase D.B.contains_terminal D.X.left.1 :=
+    IsAbsolutelyQuasiSeparated D.B D.S D.containsLimitBase D.B.contains_terminal D.X.left.obj :=
   isAbsolutelyQuasiSeparated_of_isAbsolutelySeparated D.B D.S D.containsLimitBase
     D.B.contains_terminal _ D.isAbsolutelySeparated
 
 /-- Every affine algebraic space étale over `X` maps to `X` by an affine morphism, `X` being
 separated ([Stacks, Tag 08GB], part (4)). -/
 theorem isAffineHom_of_isAffineSpace (V : SpacesEtale D.B D.S D.containsLimitBase D.X.left)
-    (hV : IsAffineSpace D.B D.S D.containsLimitBase V.1.left.1) :
-    IsAffineHom D.B D.S D.containsLimitBase V.1.hom.hom :=
+    (hV : IsAffineSpace D.B D.S D.containsLimitBase V.obj.left.obj) :
+    IsAffineHom D.B D.S D.containsLimitBase V.obj.hom.hom :=
   isAffineHom_of_isAffineSpace_source_of_isAbsolutelySeparated D.B D.S D.containsLimitBase
     D.B.contains_terminal _ hV D.isAbsolutelySeparated
 
@@ -136,11 +141,14 @@ theorem spaceQuasicoherentProp_derivedSystem_obj (n : ℕ) :
       (D.isZero_homology_single_pushforwardModule n i hi)
 
 /-- `D(𝒪_X)` has countable products, so the system has a derived limit. -/
-instance hasProduct_derivedSystem :
+theorem hasProduct_derivedSystem :
     HasProduct fun n : ℕ => D.derivedSystem.obj ⟨n⟩ := by
   have := hasProductsOfShape_nat_derivedCategory_modules D.B D.S D.containsLimitBase
-    D.X.left.1 D.X.left.2
+    D.X.left.obj D.X.left.property
   infer_instance
+
+attribute [local instance]
+  AlgebraicGeometry.Space.FlatSheafExistenceSituation.hasProduct_derivedSystem
 
 /-- The transition maps of the system are surjective on every cohomology sheaf. -/
 theorem epi_homology_derivedSystem_map (n : ℕ) (q : ℤ) :
@@ -153,7 +161,7 @@ theorem epi_homology_derivedSystem_map (n : ℕ) (q : ℤ) :
       rw [pushforwardSystem_map_succ]
       exact D.epi_pushforwardTransition n
     let e := DerivedCategory.singleFunctorCompHomologyFunctorIso
-      (Modules.{u, u} D.B D.S D.containsLimitBase D.X.left.1 D.X.left.2) 0
+      (Modules.{u, u} D.B D.S D.containsLimitBase D.X.left.obj D.X.left.property) 0
     have hnat := e.hom.naturality (D.pushforwardSystem.map (homOfLE (Nat.le_succ n)).op)
     rw [Functor.id_map] at hnat
     have h1 : Epi ((DerivedCategory.singleFunctor _ 0 ⋙ DerivedCategory.homologyFunctor _ 0).map
@@ -180,7 +188,7 @@ theorem isZero_homology_of_isDerivedLimit
     (hL : IsDerivedLimit D.derivedSystem L) (q : ℤ) (hq : q ≠ 0) :
     IsZero ((spaceDerivedHomology D.B D.S D.containsLimitBase D.X.left q).obj L) := by
   obtain ⟨_, -, _, -, ⟨hlim⟩⟩ := isLimit_cohomology_of_isDerivedLimit_of_epi D.B D.S
-    D.containsLimitBase D.X.left.1 D.X.left.2 D.derivedSystem
+    D.containsLimitBase D.X.left.obj D.X.left.property D.derivedSystem
     D.spaceQuasicoherentProp_derivedSystem_obj D.epi_homology_derivedSystem_map
     L hL q
   exact isZero_pt_of_isLimit hlim fun j => D.isZero_homology_single_pushforwardModule j.unop q hq
@@ -199,23 +207,26 @@ theorem nonempty_iso_single_of_isDerivedLimit
 [Stacks, Tag 0D3E], clause (3). -/
 theorem isZero_rightDerived_homology_of_isDerivedLimit
     (L : spaceDerivedCategory D.B D.S D.containsLimitBase D.X.left)
-    (hL : IsDerivedLimit D.derivedSystem L) (V : SmallEtale D.B D.S D.containsLimitBase D.X.left.1)
-    (hV : IsAffineChart D.B D.S D.containsLimitBase D.X.left.1 V) (p : ℕ) (hp : 0 < p) :
+    (hL : IsDerivedLimit D.derivedSystem L) (V : SmallEtale D.B D.S D.containsLimitBase
+        D.X.left.obj)
+    (hV : IsAffineChart D.B D.S D.containsLimitBase D.X.left.obj V) (p : ℕ) (hp : 0 < p) :
     IsZero (((Stacks.Cohomology.SiteInverseLimits.sectionsFunctor
-      (smallEtaleRingedSite D.B D.S D.containsLimitBase D.X.left.1 D.X.left.2) V).rightDerived
+      (smallEtaleRingedSite D.B D.S D.containsLimitBase D.X.left.obj D.X.left.property)
+          V).rightDerived
         p).obj
         ((spaceDerivedHomology D.B D.S D.containsLimitBase D.X.left 0).obj L)) := by
   obtain ⟨_, -, _, -, ⟨hlim⟩⟩ := isLimit_cohomology_of_isDerivedLimit_of_epi D.B D.S
-    D.containsLimitBase D.X.left.1 D.X.left.2 D.derivedSystem
+    D.containsLimitBase D.X.left.obj D.X.left.property D.derivedSystem
     D.spaceQuasicoherentProp_derivedSystem_obj D.epi_homology_derivedSystem_map
     L hL 0
   have := hasProductsOfShape_nat_modules_ringUniverse D.B D.S D.containsLimitBase
-    D.X.left.1 D.X.left.2
+    D.X.left.obj D.X.left.property
   exact (isZero_cohomology_limit_homology_of_isAffineChart_unconditional D.B D.S
-    D.containsLimitBase D.X.left.1 D.X.left.2 D.derivedSystem
+    D.containsLimitBase D.X.left.obj D.X.left.property D.derivedSystem
     D.spaceQuasicoherentProp_derivedSystem_obj D.epi_homology_derivedSystem_map
     0 V hV p hp).of_iso (((Stacks.Cohomology.SiteInverseLimits.sectionsFunctor
-      (smallEtaleRingedSite D.B D.S D.containsLimitBase D.X.left.1 D.X.left.2) V).rightDerived
+      (smallEtaleRingedSite D.B D.S D.containsLimitBase D.X.left.obj D.X.left.property)
+          V).rightDerived
         p).mapIso
     (hlim.conePointUniqueUpToIso (limit.isLimit _)))
 
@@ -226,7 +237,8 @@ sections over the affine étale charts have no cohomology in positive degrees, b
 theorem exists_isKInjective_sectionsAmplitudeLE_zero
     (L : spaceDerivedCategory D.B D.S D.containsLimitBase D.X.left)
     (hL : IsDerivedLimit D.derivedSystem L) :
-    ∃ (I : CochainComplex (Modules.{u, u} D.B D.S D.containsLimitBase D.X.left.1 D.X.left.2) ℤ)
+    ∃ (I : CochainComplex
+        (Modules.{u, u} D.B D.S D.containsLimitBase D.X.left.obj D.X.left.property) ℤ)
       (_ : I.IsKInjective),
         Nonempty ((spaceDerivedQ D.B D.S D.containsLimitBase D.X.left).obj I ≅ L) ∧
         SectionsAmplitudeLE D.B D.S D.containsLimitBase D.X.left 0 I := by
@@ -242,10 +254,14 @@ theorem exists_isKInjective_sectionsAmplitudeLE_zero
   exact (D.isZero_rightDerived_homology_of_isDerivedLimit L hL V hV p (by omega)).of_iso
     (((Stacks.DerivedIndexing.rightDerivedIsoRes
       (Stacks.Cohomology.SiteInverseLimits.sectionsFunctor
-        (smallEtaleRingedSite D.B D.S D.containsLimitBase D.X.left.1 D.X.left.2) V) p).app M0) ≪≫
+        (smallEtaleRingedSite D.B D.S D.containsLimitBase D.X.left.obj D.X.left.property) V)
+            p).app M0) ≪≫
     (HomotopyCategory.homologyFunctorFactors _ _ (p : ℤ)).app _).symm
 
 end FlatSheafExistenceSituation
+
+attribute [local instance]
+  AlgebraicGeometry.Space.FlatSheafExistenceSituation.hasProduct_derivedSystem
 
 /-! ### Derived limits along isomorphic systems -/
 
@@ -268,8 +284,8 @@ theorem isDerivedLimit_of_iso {F F' : ℕᵒᵖ ⥤ C} (e : F ≅ F')
   refine Triangle.isoMk _ _ (Iso.refl _) eP.symm eP.symm (by simp) ?_ (by simp)
   dsimp only [Triangle.mk_obj₂, Triangle.mk_obj₃, Triangle.mk_mor₂, Iso.symm_hom]
   refine Limits.Pi.hom_ext _ _ fun n => ?_
-  simp only [eP, Category.assoc, Pi.lift_π, Limits.Pi.map_π, Preadditive.comp_sub,
-    Preadditive.sub_comp, Pi.lift_π_assoc, Limits.Pi.map_π_assoc]
+  simp only [eP, Category.assoc, Pi.lift_comp_π, Limits.Pi.map_π, Preadditive.comp_sub,
+    Preadditive.sub_comp, Pi.lift_comp_π_assoc, Limits.Pi.map_π_assoc]
   congr 1
   have h := e.inv.naturality (homOfLE (Nat.le_succ n)).op
   simp only [Iso.app_inv] at h ⊢
@@ -303,12 +319,12 @@ every object of `D(𝒪_Y)` is coreflective, every object of `D_QCoh(𝒪_Y)` is
 complex of quasi-coherent modules, and the coreflection of a K-injective complex of affine
 amplitude at most `b` lies in degrees `≤ b`. -/
 def AffineCoheratorCase (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) : Prop :=
-  ∀ Y : AlgebraicSpaces B S hS, IsAffineSpace B S hS Y.1 →
+  ∀ Y : AlgebraicSpaces B S hS, IsAffineSpace B S hS Y.obj →
     (∀ K, spaceCoreflective B S hS Y K) ∧
     (∀ E, spaceQuasicoherentProp B S hS Y E →
-      ∃ (C : CochainComplex (Modules.{u, u} B S hS Y.1 Y.2) ℤ)
+      ∃ (C : CochainComplex (Modules.{u, u} B S hS Y.obj Y.property) ℤ)
         (_ : ∀ n, (C.X n).IsQuasicoherentOnSite), Nonempty ((spaceDerivedQ B S hS Y).obj C ≅ E)) ∧
-    ∀ (b : ℤ) (I : CochainComplex (Modules.{u, u} B S hS Y.1 Y.2) ℤ), I.IsKInjective →
+    ∀ (b : ℤ) (I : CochainComplex (Modules.{u, u} B S hS Y.obj Y.property) ℤ), I.IsKInjective →
       SectionsAmplitudeLE B S hS Y b I →
         ∃ (E Q' : spaceDerivedCategory B S hS Y) (a : E ⟶ (spaceDerivedQ B S hS Y).obj I)
           (b' : (spaceDerivedQ B S hS Y).obj I ⟶ Q') (c : Q' ⟶ E⟦(1 : ℤ)⟧),

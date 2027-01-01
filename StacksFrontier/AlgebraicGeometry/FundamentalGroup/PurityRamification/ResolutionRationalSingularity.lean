@@ -140,16 +140,16 @@ theorem definesRationalSingularity_stalk_of_isCohenMacaulay {A : Type u} [CommRi
   have hx2 : (2 : WithBot ℕ∞) ≤ ringKrullDim (X.presheaf.stalk x) := hdim.ge
   have hG := isGorensteinLocalRing_stalk_of_isCohenMacaulay f hCM x hx2 het
   -- the affine neighbourhood `U` of the model
-  let Uo : X.Opens := j.obj.1
+  let Uo : X.Opens := j.obj.val
   have : IsAffine Uo.toScheme := isAffineOpen_affineOpenNhds X x j
   let h : Uo.toScheme ⟶ Spec (.of A) := Uo.ι ≫ f
   have hCMU : AlgebraicGeometry.IsCohenMacaulay Uo.toScheme := hCM.restrict Uo
   have hetU : ∀ z : Uo.toScheme, ringKrullDim (Uo.toScheme.presheaf.stalk z) ≤ 1 →
       EtaleAt h z := by
     intro z hz
-    have hz' : ringKrullDim (X.presheaf.stalk z.1) ≤ 1 := by
+    have hz' : ringKrullDim (X.presheaf.stalk z.val) ≤ 1 := by
       rwa [← ringKrullDim_eq_of_ringEquiv (Uo.stalkIso z).commRingCatIsoToRingEquiv]
-    exact etaleAt_comp_of_etale Uo.ι f z (etaleAt_of_ringKrullDim_le_one f x hx2 het z.1 hz')
+    exact etaleAt_comp_of_etale Uo.ι f z (etaleAt_of_ringKrullDim_le_one f x hx2 het z.val hz')
   -- the model `b : X' ⟶ U` and the cartesian square over `π : Spec 𝒪_{X, x} ⟶ U`
   let π : Spec (X.presheaf.stalk x) ⟶ Uo.toScheme := (specStalkCone X x).π.app j
   let b : Zm.left ⟶ Uo.toScheme := Zm.hom
@@ -166,7 +166,7 @@ theorem definesRationalSingularity_stalk_of_isCohenMacaulay {A : Type u} [CommRi
     have : IsLocallyNoetherian (Spec (X.presheaf.stalk x)) :=
       isLocallyNoetherian_Spec.mpr inferInstance
     rw [IsBirational.topologicalKrullDim_eq_of_isClosedMap hres.1.1 g.isClosedMap]
-    show topologicalKrullDim (PrimeSpectrum (X.presheaf.stalk x)) = 2
+    change topologicalKrullDim (PrimeSpectrum (X.presheaf.stalk x)) = 2
     rw [PrimeSpectrum.topologicalKrullDim_eq_ringKrullDim, hdim]
   -- an immersion of the model into a smooth proper scheme, and a compactification
   obtain ⟨P, ι, gP, hι, hgP, hgpP, hfac⟩ :=

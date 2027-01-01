@@ -91,10 +91,10 @@ theorem IntegralClosedSubspace.flatPullbackMap_apply_preimageComponent {f : X �
     (Z : IntegralClosedSubspace D.site D.base D.base_mem Y)
     (C : irreducibleComponents (Z.preimagePointSet D.site D.base D.base_mem f)) :
     (flatPullbackMap D sX hX sY hY f hfc 0 (isFlat_of_isEtale D.site D.base D.base_mem hf)
-        (hasRelativeDimension_zero_of_isEtale D.site D.base D.base_mem f hY.1 hf) m n hmn α).1
+        (hasRelativeDimension_zero_of_isEtale D.site D.base D.base_mem f hY.1 hf) m n hmn α).val
         (Z.preimageComponent D.site D.base D.base_mem f hX.1 (D.isDecentSpace_of_isGood sX hX)
           hY.1 C) =
-      α.1 Z := by
+      α.val Z := by
   set T := Z.preimageComponent D.site D.base D.base_mem f hX.1 (D.isDecentSpace_of_isGood sX hX)
     hY.1 C
   have hmult : ∀ W : IntegralClosedSubspace D.site D.base D.base_mem Y,

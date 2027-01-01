@@ -96,17 +96,11 @@ theorem RegularTameSymbol.pow_right (a b : nonZeroDivisors A) (n : ℕ) :
   | zero => simp
   | succ k ih => rw [pow_succ, symb.map_mul_right, ih, pow_succ]
 
-omit [IsLocalRing A] in
-/-- A unit has order of vanishing zero: the quotient by the unit ideal is trivial. -/
-theorem ord_eq_zero_of_isUnit {x : A} (hx : IsUnit x) : Ring.ord A x = 0 := by
-  rw [Ring.ord, Ideal.span_singleton_eq_top.mpr hx]
-  simp [Module.length_eq_zero]
-
 /-- **The tame symbol of two units is trivial.** By Stacks 0EAN the symbol of a unit against
 `b` is the residue of that unit raised to `length_A(A / bA)`, and a unit has vanishing order. -/
 theorem RegularTameSymbol.eq_one_of_isUnit {a b : nonZeroDivisors A}
     (ha : IsUnit (a : A)) (hb : IsUnit (b : A)) : symb a b = 1 := by
-  rw [symb.unit_left a b ha.unit ha.unit_spec.symm, ord_eq_zero_of_isUnit hb]
+  rw [symb.unit_left a b ha.unit ha.unit_spec.symm, Ring.ord_of_isUnit hb]
   simp
 
 variable [IsNoetherianRing A] [Ring.KrullDimLE 1 A]
@@ -157,8 +151,8 @@ abbrev HeightOnePrime (A : Type u) [CommRing A] :=
 one and as prime ideals of `A` of height one. -/
 def heightOnePrimeEquivIdeal :
     HeightOnePrime A ≃ {q : Ideal A // q.IsPrime ∧ q.height = 1} where
-  toFun p := ⟨p.1.asIdeal, p.1.isPrime, p.2⟩
-  invFun q := ⟨⟨q.1, q.2.1⟩, q.2.2⟩
+  toFun p := ⟨p.val.asIdeal, p.val.isPrime, p.property⟩
+  invFun q := ⟨⟨q.val, q.property.1⟩, q.property.2⟩
   left_inv _ := rfl
   right_inv _ := rfl
 
@@ -177,11 +171,11 @@ theorem finite_setOf_height_eq_one_mem [IsNoetherianRing A] {t : A}
 /-- Only finitely many height-one primes, as points of the prime spectrum, contain a fixed
 nonzerodivisor. -/
 theorem finite_heightOnePrime_mem [IsNoetherianRing A] {t : A} (ht : t ∈ nonZeroDivisors A) :
-    {p : HeightOnePrime A | t ∈ p.1.asIdeal}.Finite := by
+    {p : HeightOnePrime A | t ∈ p.val.asIdeal}.Finite := by
   refine Set.Finite.of_finite_image ((finite_setOf_height_eq_one_mem ht).subset ?_)
     fun p _ q _ hpq => Subtype.ext (PrimeSpectrum.ext hpq)
   rintro I ⟨p, hp, rfl⟩
-  exact ⟨p.1.isPrime, p.2, hp⟩
+  exact ⟨p.val.isPrime, p.property, hp⟩
 
 /-- The localization of a Noetherian ring at a height-one prime has Krull dimension at most
 one, which is what a tame symbol in the sense of Stacks 0EAH requires of it. -/
@@ -224,7 +218,7 @@ def toLocalizationNonZeroDivisor (p : Ideal A) [p.IsPrime] (a : nonZeroDivisors 
     nonZeroDivisors (Localization.AtPrime p) :=
   ⟨algebraMap A (Localization.AtPrime p) (a : A),
     IsLocalization.nonZeroDivisors_le_comap (M := p.primeCompl)
-      (S := Localization.AtPrime p) a.2⟩
+      (S := Localization.AtPrime p) a.property⟩
 
 /-- The map to the localization sends a product to the product of the images. -/
 private theorem toLocalizationNonZeroDivisor_mul (p : Ideal A) [p.IsPrime]
@@ -251,20 +245,20 @@ localization there. For a two-dimensional Noetherian ring `A` and a height-one p
 residue field of `A_𝔮` is a fraction field of the one-dimensional ring `A / 𝔮`, so Mathlib's
 order of vanishing is defined on it; this is its integer value. -/
 noncomputable def heightOneOrd (hdim : ringKrullDim A = 2) (p : HeightOnePrime A)
-    (x : (ResidueField (Localization.AtPrime p.1.asIdeal))ˣ) : ℤ :=
-  let _ : Ring.KrullDimLE 1 (A ⧸ p.1.asIdeal) :=
-    krullDimLE_quotient_of_height_eq_one hdim p.1.asIdeal p.2
-  ordInt (A ⧸ p.1.asIdeal) (x : ResidueField (Localization.AtPrime p.1.asIdeal)) x.ne_zero
+    (x : (ResidueField (Localization.AtPrime p.val.asIdeal))ˣ) : ℤ :=
+  let _ : Ring.KrullDimLE 1 (A ⧸ p.val.asIdeal) :=
+    krullDimLE_quotient_of_height_eq_one hdim p.val.asIdeal p.property
+  ordInt (A ⧸ p.val.asIdeal) (x : ResidueField (Localization.AtPrime p.val.asIdeal)) x.ne_zero
 
 /-- The order of vanishing along a height-one prime is additive: the order of `x * y` is the
 sum of the orders of `x` and `y`. -/
 theorem heightOneOrd_mul (hdim : ringKrullDim A = 2) (p : HeightOnePrime A)
-    (x y : (ResidueField (Localization.AtPrime p.1.asIdeal))ˣ) :
+    (x y : (ResidueField (Localization.AtPrime p.val.asIdeal))ˣ) :
     heightOneOrd hdim p (x * y) = heightOneOrd hdim p x + heightOneOrd hdim p y := by
-  let _ : Ring.KrullDimLE 1 (A ⧸ p.1.asIdeal) :=
-    krullDimLE_quotient_of_height_eq_one hdim p.1.asIdeal p.2
-  exact ordInt_mul (A ⧸ p.1.asIdeal) (x : ResidueField (Localization.AtPrime p.1.asIdeal))
-    (y : ResidueField (Localization.AtPrime p.1.asIdeal)) x.ne_zero y.ne_zero
+  let _ : Ring.KrullDimLE 1 (A ⧸ p.val.asIdeal) :=
+    krullDimLE_quotient_of_height_eq_one hdim p.val.asIdeal p.property
+  exact ordInt_mul (A ⧸ p.val.asIdeal) (x : ResidueField (Localization.AtPrime p.val.asIdeal))
+    (y : ResidueField (Localization.AtPrime p.val.asIdeal)) x.ne_zero y.ne_zero
 
 /-- The order of vanishing of `1` is zero. -/
 @[simp]
@@ -276,7 +270,7 @@ theorem heightOneOrd_one (hdim : ringKrullDim A = 2) (p : HeightOnePrime A) :
 
 /-- The order of vanishing of `x⁻¹` is the negative of the order of vanishing of `x`. -/
 theorem heightOneOrd_inv (hdim : ringKrullDim A = 2) (p : HeightOnePrime A)
-    (x : (ResidueField (Localization.AtPrime p.1.asIdeal))ˣ) :
+    (x : (ResidueField (Localization.AtPrime p.val.asIdeal))ˣ) :
     heightOneOrd hdim p x⁻¹ = - heightOneOrd hdim p x := by
   have h := heightOneOrd_mul hdim p x x⁻¹
   rw [mul_inv_cancel, heightOneOrd_one] at h
@@ -284,7 +278,7 @@ theorem heightOneOrd_inv (hdim : ringKrullDim A = 2) (p : HeightOnePrime A)
 
 /-- The order of vanishing of `x ^ n` is `n` times the order of vanishing of `x`. -/
 theorem heightOneOrd_pow (hdim : ringKrullDim A = 2) (p : HeightOnePrime A)
-    (x : (ResidueField (Localization.AtPrime p.1.asIdeal))ˣ) (n : ℕ) :
+    (x : (ResidueField (Localization.AtPrime p.val.asIdeal))ˣ) (n : ℕ) :
     heightOneOrd hdim p (x ^ n) = n * heightOneOrd hdim p x := by
   induction n with
   | zero => simp
@@ -306,21 +300,21 @@ prime `𝔮` and a tame symbol `∂_{A_𝔮}` on the localization `A_𝔮`, this
 along `A / 𝔮` of `∂_{A_𝔮}(a, b)`: an element of the residue field of `A_𝔮`, which is a fraction
 field of the one-dimensional ring `A / 𝔮`. -/
 noncomputable def tameSymbolOrderAt (hdim : ringKrullDim A = 2) (p : HeightOnePrime A)
-    (symb : RegularTameSymbol (Localization.AtPrime p.1.asIdeal))
+    (symb : RegularTameSymbol (Localization.AtPrime p.val.asIdeal))
     (a b : nonZeroDivisors A) : ℤ :=
   heightOneOrd hdim p
-    (symb (toLocalizationNonZeroDivisor p.1.asIdeal a)
-      (toLocalizationNonZeroDivisor p.1.asIdeal b))
+    (symb (toLocalizationNonZeroDivisor p.val.asIdeal a)
+      (toLocalizationNonZeroDivisor p.val.asIdeal b))
 
 /-- **At a height-one prime avoiding both arguments the summand vanishes.** The two
 nonzerodivisors become units of `A_𝔮`, so the tame symbol is `1` there. -/
 theorem tameSymbolOrderAt_eq_zero (hdim : ringKrullDim A = 2) (p : HeightOnePrime A)
-    (symb : RegularTameSymbol (Localization.AtPrime p.1.asIdeal)) (a b : nonZeroDivisors A)
-    (ha : (a : A) ∉ p.1.asIdeal) (hb : (b : A) ∉ p.1.asIdeal) :
+    (symb : RegularTameSymbol (Localization.AtPrime p.val.asIdeal)) (a b : nonZeroDivisors A)
+    (ha : (a : A) ∉ p.val.asIdeal) (hb : (b : A) ∉ p.val.asIdeal) :
     tameSymbolOrderAt hdim p symb a b = 0 := by
   rw [tameSymbolOrderAt,
-    symb.eq_one_of_isUnit (isUnit_toLocalizationNonZeroDivisor p.1.asIdeal a ha)
-      (isUnit_toLocalizationNonZeroDivisor p.1.asIdeal b hb),
+    symb.eq_one_of_isUnit (isUnit_toLocalizationNonZeroDivisor p.val.asIdeal a ha)
+      (isUnit_toLocalizationNonZeroDivisor p.val.asIdeal b hb),
     heightOneOrd_one]
 
 /-- **Stacks 0EAW, finiteness of the sum.** For two nonzerodivisors of a two-dimensional
@@ -328,16 +322,16 @@ Noetherian ring, only finitely many height-one primes contribute a nonzero tame-
 away from the finitely many height-one primes containing `a` or `b`, both become units of the
 localization and the symbol is trivial. -/
 theorem finite_tameSymbolOrderAt_support (hdim : ringKrullDim A = 2)
-    (symb : ∀ p : HeightOnePrime A, RegularTameSymbol (Localization.AtPrime p.1.asIdeal))
+    (symb : ∀ p : HeightOnePrime A, RegularTameSymbol (Localization.AtPrime p.val.asIdeal))
     (a b : nonZeroDivisors A) :
     {p : HeightOnePrime A | tameSymbolOrderAt hdim p (symb p) a b ≠ 0}.Finite :=
-  ((finite_heightOnePrime_mem a.2).union (finite_heightOnePrime_mem b.2)).subset
+  ((finite_heightOnePrime_mem a.property).union (finite_heightOnePrime_mem b.property)).subset
     fun p hp => by_contra fun hmem => hp (tameSymbolOrderAt_eq_zero hdim p (symb p) a b
       (hmem ∘ Or.inl) (hmem ∘ Or.inr))
 
 /-- The summand of Stacks 0EAW is additive in its first argument, by Stacks 0EAL. -/
 theorem tameSymbolOrderAt_mul_left (hdim : ringKrullDim A = 2) (p : HeightOnePrime A)
-    (symb : RegularTameSymbol (Localization.AtPrime p.1.asIdeal))
+    (symb : RegularTameSymbol (Localization.AtPrime p.val.asIdeal))
     (a a' b : nonZeroDivisors A) :
     tameSymbolOrderAt hdim p symb (a * a') b =
       tameSymbolOrderAt hdim p symb a b + tameSymbolOrderAt hdim p symb a' b := by
@@ -346,7 +340,7 @@ theorem tameSymbolOrderAt_mul_left (hdim : ringKrullDim A = 2) (p : HeightOnePri
 
 /-- The summand of Stacks 0EAW is additive in its second argument, by Stacks 0EAL. -/
 theorem tameSymbolOrderAt_mul_right (hdim : ringKrullDim A = 2) (p : HeightOnePrime A)
-    (symb : RegularTameSymbol (Localization.AtPrime p.1.asIdeal))
+    (symb : RegularTameSymbol (Localization.AtPrime p.val.asIdeal))
     (a b b' : nonZeroDivisors A) :
     tameSymbolOrderAt hdim p symb a (b * b') =
       tameSymbolOrderAt hdim p symb a b + tameSymbolOrderAt hdim p symb a b' := by
@@ -356,7 +350,7 @@ theorem tameSymbolOrderAt_mul_right (hdim : ringKrullDim A = 2) (p : HeightOnePr
 /-- The tame-symbol order vanishes when the first argument is `1`. -/
 @[simp]
 theorem tameSymbolOrderAt_one_left (hdim : ringKrullDim A = 2) (p : HeightOnePrime A)
-    (symb : RegularTameSymbol (Localization.AtPrime p.1.asIdeal)) (b : nonZeroDivisors A) :
+    (symb : RegularTameSymbol (Localization.AtPrime p.val.asIdeal)) (b : nonZeroDivisors A) :
     tameSymbolOrderAt hdim p symb 1 b = 0 := by
   rw [tameSymbolOrderAt,
     toLocalizationNonZeroDivisor_one,
@@ -365,7 +359,7 @@ theorem tameSymbolOrderAt_one_left (hdim : ringKrullDim A = 2) (p : HeightOnePri
 /-- The tame-symbol order vanishes when the second argument is `1`. -/
 @[simp]
 theorem tameSymbolOrderAt_one_right (hdim : ringKrullDim A = 2) (p : HeightOnePrime A)
-    (symb : RegularTameSymbol (Localization.AtPrime p.1.asIdeal)) (a : nonZeroDivisors A) :
+    (symb : RegularTameSymbol (Localization.AtPrime p.val.asIdeal)) (a : nonZeroDivisors A) :
     tameSymbolOrderAt hdim p symb a 1 = 0 := by
   rw [tameSymbolOrderAt,
     toLocalizationNonZeroDivisor_one,
@@ -374,23 +368,23 @@ theorem tameSymbolOrderAt_one_right (hdim : ringKrullDim A = 2) (p : HeightOnePr
 /-- **The summand of Stacks 0EAW is skew.** By Stacks 0EAJ the symbol satisfies
 `∂(a, b) ∂(b, a) = 1`, so the two orders are opposite. -/
 theorem tameSymbolOrderAt_add_swap (hdim : ringKrullDim A = 2) (p : HeightOnePrime A)
-    (symb : RegularTameSymbol (Localization.AtPrime p.1.asIdeal)) (a b : nonZeroDivisors A) :
+    (symb : RegularTameSymbol (Localization.AtPrime p.val.asIdeal)) (a b : nonZeroDivisors A) :
     tameSymbolOrderAt hdim p symb a b + tameSymbolOrderAt hdim p symb b a = 0 := by
-  let _ : Ring.KrullDimLE 1 (Localization.AtPrime p.1.asIdeal) :=
-    krullDimLE_localization_of_height_eq_one p.1.asIdeal p.2
+  let _ : Ring.KrullDimLE 1 (Localization.AtPrime p.val.asIdeal) :=
+    krullDimLE_localization_of_height_eq_one p.val.asIdeal p.property
   rw [tameSymbolOrderAt, tameSymbolOrderAt, ← heightOneOrd_mul, symb.skew, heightOneOrd_one]
 
 /-- **The diagonal summand of Stacks 0EAW vanishes.** By Stacks 0EAM the symbol of `a` with
 itself is `(-1) ^ length(A_𝔮 / a A_𝔮)`, a root of unity. -/
 theorem tameSymbolOrderAt_self (hdim : ringKrullDim A = 2) (p : HeightOnePrime A)
-    (symb : RegularTameSymbol (Localization.AtPrime p.1.asIdeal)) (a : nonZeroDivisors A) :
+    (symb : RegularTameSymbol (Localization.AtPrime p.val.asIdeal)) (a : nonZeroDivisors A) :
     tameSymbolOrderAt hdim p symb a a = 0 := by
   rw [tameSymbolOrderAt, symb.self, heightOneOrd_pow, heightOneOrd_neg_one, mul_zero]
 
 /-- **The diagonal case of the vanishing sum of Stacks 0EAW**, unconditionally: the tame symbol
 of a nonzerodivisor with itself has order zero at every height-one prime. -/
 theorem tameSymbolOrderAt_finsum_self_eq_zero (hdim : ringKrullDim A = 2)
-    (symb : ∀ p : HeightOnePrime A, RegularTameSymbol (Localization.AtPrime p.1.asIdeal))
+    (symb : ∀ p : HeightOnePrime A, RegularTameSymbol (Localization.AtPrime p.val.asIdeal))
     (a : nonZeroDivisors A) :
     ∑ᶠ p : HeightOnePrime A, tameSymbolOrderAt hdim p (symb p) a a = 0 := by
   rw [finsum_congr (fun p => tameSymbolOrderAt_self hdim p (symb p) a), finsum_zero]
@@ -406,22 +400,22 @@ This is the evaluation the proof of Stacks 0EAW performs at each of the finitely
 contributing primes: the `(-1) ^ (e f)` factor is a root of unity and drops out, and what is
 left is the order of the unit parts. -/
 theorem tameSymbolOrderAt_eq_of_factorization (hdim : ringKrullDim A = 2)
-    (p : HeightOnePrime A) (symb : RegularTameSymbol (Localization.AtPrime p.1.asIdeal))
-    (a b : nonZeroDivisors A) (π : nonZeroDivisors (Localization.AtPrime p.1.asIdeal))
-    (u v : (Localization.AtPrime p.1.asIdeal)ˣ) (e f : ℕ)
-    (ha : (toLocalizationNonZeroDivisor p.1.asIdeal a :
-      Localization.AtPrime p.1.asIdeal) = u * (π : Localization.AtPrime p.1.asIdeal) ^ e)
-    (hb : (toLocalizationNonZeroDivisor p.1.asIdeal b :
-      Localization.AtPrime p.1.asIdeal) = v * (π : Localization.AtPrime p.1.asIdeal) ^ f) :
+    (p : HeightOnePrime A) (symb : RegularTameSymbol (Localization.AtPrime p.val.asIdeal))
+    (a b : nonZeroDivisors A) (π : nonZeroDivisors (Localization.AtPrime p.val.asIdeal))
+    (u v : (Localization.AtPrime p.val.asIdeal)ˣ) (e f : ℕ)
+    (ha : (toLocalizationNonZeroDivisor p.val.asIdeal a :
+      Localization.AtPrime p.val.asIdeal) = u * (π : Localization.AtPrime p.val.asIdeal) ^ e)
+    (hb : (toLocalizationNonZeroDivisor p.val.asIdeal b :
+      Localization.AtPrime p.val.asIdeal) = v * (π : Localization.AtPrime p.val.asIdeal) ^ f) :
     tameSymbolOrderAt hdim p symb a b =
-      (Ring.ord (Localization.AtPrime p.1.asIdeal)
-          (π : Localization.AtPrime p.1.asIdeal)).toNat *
+      (Ring.ord (Localization.AtPrime p.val.asIdeal)
+          (π : Localization.AtPrime p.val.asIdeal)).toNat *
         (f * heightOneOrd hdim p
-            (Units.map (residue (Localization.AtPrime p.1.asIdeal)).toMonoidHom u) -
+            (Units.map (residue (Localization.AtPrime p.val.asIdeal)).toMonoidHom u) -
           e * heightOneOrd hdim p
-            (Units.map (residue (Localization.AtPrime p.1.asIdeal)).toMonoidHom v)) := by
-  let _ : Ring.KrullDimLE 1 (Localization.AtPrime p.1.asIdeal) :=
-    krullDimLE_localization_of_height_eq_one p.1.asIdeal p.2
+            (Units.map (residue (Localization.AtPrime p.val.asIdeal)).toMonoidHom v)) := by
+  let _ : Ring.KrullDimLE 1 (Localization.AtPrime p.val.asIdeal) :=
+    krullDimLE_localization_of_height_eq_one p.val.asIdeal p.property
   rw [tameSymbolOrderAt, symb.apply_eq_of_factorization π _ _ u v e f ha hb,
     heightOneOrd_pow, heightOneOrd_mul, heightOneOrd_mul, heightOneOrd_pow, heightOneOrd_pow,
     heightOneOrd_pow, heightOneOrd_neg_one, heightOneOrd_inv]

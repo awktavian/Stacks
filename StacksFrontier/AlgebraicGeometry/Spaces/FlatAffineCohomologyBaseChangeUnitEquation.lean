@@ -72,7 +72,7 @@ variable {C : Type u₂} [CategoryTheory.Category.{v₂} C] (R : Type w₂) [Com
   (J : CategoryTheory.GrothendieckTopology C)
   [J.HasSheafCompose (CategoryTheory.forget₂ CommRingCat.{w₂} RingCat.{w₂})]
   (O : CategoryTheory.Sheaf J CommRingCat.{w₂})
-  (𝓕 : SheafOfModules.{w₂} (ringSheaf J O)) (θ : constantRingPresheaf (C := C) R ⟶ O.val)
+  (𝓕 : SheafOfModules.{w₂} (ringSheaf J O)) (θ : constantRingPresheaf (C := C) R ⟶ O.obj)
 
 omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] in
 /-- **`s ↦ s ⊗ m` on sections.**  The inverse of `𝓕 ⊗_R R ≅ 𝓕` followed by the presheaf-level
@@ -83,10 +83,10 @@ theorem unitIso_inv_comp_map_spanHom_app (M : ModuleCat.{w₂} R) (m : M) (X : C
     letI := coefficientAlgebraOfHom R J O θ X
     Hom.app ((tensorByBaseModulePresheafOfHomUnitIso R J O 𝓕 θ).inv ≫
         (tensorByBaseModulePresheafOfHom R J O 𝓕 θ).map (spanHom m)) X s =
-      TensorProduct.tmul (O.val.obj X) s
-        (TensorProduct.tmul R (1 : O.val.obj X) m) := by
+      TensorProduct.tmul (O.obj.obj X) s
+        (TensorProduct.tmul R (1 : O.obj.obj X) m) := by
   let := coefficientAlgebraOfHom R J O θ X
-  show TensorProduct.tmul (O.obj.obj X) s
+  change TensorProduct.tmul (O.obj.obj X) s
       (Hom.app ((changeOfRings θ).map ((constantModulePresheaf R).map (spanHom m))) X
         (Hom.app ((changeOfRings θ).map (constantModuleUnitIso R).inv) X
           (Hom.app (changeOfRingsUnitIso R J O θ).inv X (1 : O.obj.obj X)))) = _
@@ -122,8 +122,8 @@ theorem tensorOne_presheaf_eq (M : ModuleCat.{w₂} R) (m : M)
     (h : ∀ (X : Cᵒᵖ) (s : 𝓕.val.obj X),
       letI := coefficientAlgebraOfHom R J O θ X
       letI : Module R (((constantModulePresheaf R).obj M).obj X) := M.isModule
-      Hom.app Φ X (TensorProduct.tmul (O.val.obj X) s
-          (TensorProduct.tmul R (1 : O.val.obj X) m)) = Hom.app ψ.val X s) :
+      Hom.app Φ X (TensorProduct.tmul (O.obj.obj X) s
+          (TensorProduct.tmul R (1 : O.obj.obj X) m)) = Hom.app ψ.val X s) :
     (tensorByBaseModulePresheafOfHomUnitIso R J O 𝓕 θ).inv ≫
         (tensorByBaseModulePresheafOfHom R J O 𝓕 θ).map (spanHom m) ≫ Φ =
       (SheafOfModules.forget (ringSheaf J O) ⋙
@@ -151,7 +151,7 @@ theorem tensorOneSheafifyHomEquiv (M : ModuleCat.{w₂} R) (m : M)
     (tensorByBaseModuleOfHom R J O 𝓕 θ).map (spanHom m) ≫
         (PresheafOfModules.sheafificationHomEquiv (𝟙 (ringSheaf J O).obj)).symm Φ =
       (tensorByBaseModuleOfHomUnitIso R J O 𝓕 θ).hom ≫ ψ := by
-  show (PresheafOfModules.sheafification (𝟙 (ringSheaf J O).obj)).map
+  change (PresheafOfModules.sheafification (𝟙 (ringSheaf J O).obj)).map
           ((tensorByBaseModulePresheafOfHom R J O 𝓕 θ).map (spanHom m)) ≫
         (PresheafOfModules.sheafificationHomEquiv (𝟙 (ringSheaf J O).obj)).symm Φ =
       (PresheafOfModules.sheafification (𝟙 (ringSheaf J O).obj)).map
@@ -187,7 +187,7 @@ omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] in
 /-- **`s ↦ s ⊗ m` followed by a glued comparison transported along an equality of coefficient
 maps.** -/
 theorem tensorOne_comp_eqToHom_iso_of_hom_eq
-    {θ θ' : constantRingPresheaf (C := C) R ⟶ O.val} (hθ : θ = θ')
+    {θ θ' : constantRingPresheaf (C := C) R ⟶ O.obj} (hθ : θ = θ')
     (M : ModuleCat.{w₂} R) (m : M) (G : SheafOfModules.{w₂} (ringSheaf J O))
     (Φ : (tensorByBaseModulePresheafOfHom R J O 𝓕 θ').obj M ⟶
       (PresheafOfModules.restrictScalars (𝟙 (ringSheaf J O).obj)).obj
@@ -212,7 +212,7 @@ omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] in
 /-- **`s ↦ s ⊗ m` followed by a transported glued comparison is `ψ`**, with both factors of the
 composite carried as arguments. -/
 theorem tensorOne_comp_eqToIso_of_hom_eq
-    {θ θ' : constantRingPresheaf (C := C) R ⟶ O.val} (hθ : θ = θ')
+    {θ θ' : constantRingPresheaf (C := C) R ⟶ O.obj} (hθ : θ = θ')
     (M : ModuleCat.{w₂} R) (m : M) (G : SheafOfModules.{w₂} (ringSheaf J O))
     (Φ : (tensorByBaseModulePresheafOfHom R J O 𝓕 θ').obj M ⟶
       (PresheafOfModules.restrictScalars (𝟙 (ringSheaf J O).obj)).obj
@@ -243,19 +243,19 @@ namespace BaseChangeDiagram
 
 variable {B S hS} (D : BaseChangeDiagram B S hS)
   (hg' : yoneda.relativelyRepresentable D.g'.hom)
-  (V₀ : SmallEtale B S hS D.Y.1) [IsIso V₀.obj.hom]
-  (V₀' : SmallEtale B S hS D.Y'.1) [IsIso V₀'.obj.hom]
+  (V₀ : SmallEtale B S hS D.Y.obj) [IsIso V₀.obj.hom]
+  (V₀' : SmallEtale B S hS D.Y'.obj) [IsIso V₀'.obj.hom]
 
 /-- **The comparison of sections carries `s ⊗ (1 ⊗ 1)` to the chart component of the unit.** -/
-theorem pushforwardTensorAppLinear_one_tmul_one (W : SmallEtale B S hS D.X.1)
+theorem pushforwardTensorAppLinear_one_tmul_one (W : SmallEtale B S hS D.X.obj)
     (s : D.F.val.obj (op W)) :
     letI := D.chartBaseAlgebra V₀ W
     letI := baseChartAlgebra B S hS D.g V₀ V₀'
     letI := D.pushforwardSectionsModule hg' W
     D.pushforwardTensorAppLinear hg' V₀ V₀' W
-        (TensorProduct.tmul (chartRing B S hS D.X.1 D.X.2 W) s
+        (TensorProduct.tmul (chartRing B S hS D.X.obj D.X.property W) s
           (TensorProduct.tmul (baseChartRing B S hS D.Y V₀)
-            (1 : chartRing B S hS D.X.1 D.X.2 W)
+            (1 : chartRing B S hS D.X.obj D.X.property W)
             (1 : baseChartRing B S hS D.Y' V₀'))) =
       modulePullbackChartSection B S hS D.g' D.F (D.baseChangeChartDiagram hg' W) s := by
   let := D.chartBaseAlgebra V₀ W
@@ -266,9 +266,9 @@ theorem pushforwardTensorAppLinear_one_tmul_one (W : SmallEtale B S hS D.X.1)
   refine (D.pushforwardTensorAppLinear_tmul hg' V₀ V₀' W s 1 1).trans ?_
   have hc : D.chartRingTensorHom hg' V₀ V₀' W
       (TensorProduct.tmul (baseChartRing B S hS D.Y V₀)
-        (1 : chartRing B S hS D.X.1 D.X.2 W) (1 : baseChartRing B S hS D.Y' V₀')) = 1 :=
+        (1 : chartRing B S hS D.X.obj D.X.property W) (1 : baseChartRing B S hS D.Y' V₀')) = 1 :=
     (D.chartRingTensorHom_tmul hg' V₀ V₀' W 1 1).trans
-      ((congrArg (fun y => (1 : chartRing B S hS D.X.1 D.X.2 W) • y)
+      ((congrArg (fun y => (1 : chartRing B S hS D.X.obj D.X.property W) • y)
         (map_one (D.baseChangeChartBaseHom hg' V₀' W))).trans (one_smul _ _))
   refine Eq.trans (congrArg (fun c => modulePullbackChartBaseChange B S hS D.g' D.F
     (D.baseChangeChartDiagram hg' W) (TensorProduct.tmul _ c s)) hc) ?_
@@ -277,7 +277,7 @@ theorem pushforwardTensorAppLinear_one_tmul_one (W : SmallEtale B S hS D.X.1)
 
 /-- **The unit of `(g')^* ⊣ g'_*` read across the chart comparison is the chart component of the
 unit.** -/
-theorem modulePushforwardChartIso_unit_val_app (W : SmallEtale B S hS D.X.1)
+theorem modulePushforwardChartIso_unit_val_app (W : SmallEtale B S hS D.X.obj)
     (s : D.F.val.obj (op W)) :
     ((modulePushforwardChartIso B S hS D.g' hg').hom.app D.pulledBack).val.app (op W)
         (((modulePullbackAdjunction B S hS D.g').unit.app D.F).val.app (op W) s) =
@@ -291,7 +291,7 @@ theorem modulePushforwardChartIso_unit_val_app (W : SmallEtale B S hS D.X.1)
 
 /-- The unit of `(g')^* ⊣ g'_*` followed by the chart comparison, as one morphism `𝓕 ⟶ g'_*𝓕'`,
 is the chart component of the unit on sections. -/
-theorem unitChartIso_val_app (W : (SmallEtale B S hS D.X.1)ᵒᵖ) (s : D.F.val.obj W) :
+theorem unitChartIso_val_app (W : (SmallEtale B S hS D.X.obj)ᵒᵖ) (s : D.F.val.obj W) :
     PresheafOfModules.Hom.app
         ((modulePullbackAdjunction B S hS D.g').unit.app D.F ≫
           ((modulePushforwardChartIso B S hS D.g' hg').app D.pulledBack).hom).val W s =
@@ -304,21 +304,21 @@ theorem unitChartIso_val_app (W : (SmallEtale B S hS D.X.1)ᵒᵖ) (s : D.F.val.
 /-- **`s ↦ s ⊗ 1` followed by the presheaf-level comparison is the unit of `(g')^* ⊣ g'_*`.** -/
 theorem pushforwardTensorComparison_tensorOne :
     (tensorByBaseModulePresheafOfHomUnitIso (baseChartRing B S hS D.Y V₀)
-          (SmallEtale.topology B S hS D.X.1) (structureSheaf B S hS D.X.1 D.X.2) D.F
+          (SmallEtale.topology B S hS D.X.obj) (structureSheaf B S hS D.X.obj D.X.property) D.F
           (geometricCoefficientMap B S hS D.f V₀)).inv ≫
         (tensorByBaseModulePresheafOfHom (baseChartRing B S hS D.Y V₀)
-          (SmallEtale.topology B S hS D.X.1) (structureSheaf B S hS D.X.1 D.X.2) D.F
+          (SmallEtale.topology B S hS D.X.obj) (structureSheaf B S hS D.X.obj D.X.property) D.F
           (geometricCoefficientMap B S hS D.f V₀)).map
           (spanHom (M := D.baseModule V₀ V₀') (1 : baseChartRing B S hS D.Y' V₀')) ≫
           D.pushforwardTensorComparison hg' V₀ V₀' =
       (SheafOfModules.forget _ ⋙
         PresheafOfModules.restrictScalars
-          (𝟙 (Stacks.TensorByBaseModule.ringSheaf (SmallEtale.topology B S hS D.X.1)
-            (structureSheaf B S hS D.X.1 D.X.2)).obj)).map
+          (𝟙 (Stacks.TensorByBaseModule.ringSheaf (SmallEtale.topology B S hS D.X.obj)
+            (structureSheaf B S hS D.X.obj D.X.property)).obj)).map
         ((modulePullbackAdjunction B S hS D.g').unit.app D.F ≫
           ((modulePushforwardChartIso B S hS D.g' hg').app D.pulledBack).hom) := by
   refine tensorOne_presheaf_eq (baseChartRing B S hS D.Y V₀)
-    (SmallEtale.topology B S hS D.X.1) (structureSheaf B S hS D.X.1 D.X.2) D.F
+    (SmallEtale.topology B S hS D.X.obj) (structureSheaf B S hS D.X.obj D.X.property) D.F
     (geometricCoefficientMap B S hS D.f V₀) (D.baseModule V₀ V₀')
     (1 : baseChartRing B S hS D.Y' V₀') (D.pushforwardPulledBack hg')
     (D.pushforwardTensorComparison hg' V₀ V₀')
@@ -337,7 +337,7 @@ theorem tensorOneMap_comp_pushforwardTensorChartIso (hV₀ : IsTerminal V₀)
       (modulePullbackAdjunction B S hS D.g').unit.app D.F ≫
         ((modulePushforwardChartIso B S hS D.g' hg').app D.pulledBack).hom :=
   tensorOne_comp_eqToIso_of_hom_eq (baseChartRing B S hS D.Y V₀)
-    (SmallEtale.topology B S hS D.X.1) (structureSheaf B S hS D.X.1 D.X.2) D.F
+    (SmallEtale.topology B S hS D.X.obj) (structureSheaf B S hS D.X.obj D.X.property) D.F
     (baseChartCoefficientMap_eq B S hS D.f hV₀) (D.baseModule V₀ V₀')
     (1 : baseChartRing B S hS D.Y' V₀') (D.pushforwardPulledBack hg')
     (D.pushforwardTensorComparison hg' V₀ V₀')

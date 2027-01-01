@@ -120,7 +120,7 @@ theorem adicQuotToPowStage_comp (n : ℕ) :
 
 section Fibre
 
-variable {X : AlgebraicSpaces B S hS} (g : X.1 ⟶ yoneda.obj V)
+variable {X : AlgebraicSpaces B S hS} (g : X.obj ⟶ yoneda.obj V)
 
 /-- `g`, as a morphism of algebraic spaces. -/
 abbrev spaceHom : X ⟶ schemeSpace V := ObjectProperty.homMk g
@@ -134,15 +134,16 @@ omit [IsNoetherianRing Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)] in
 /-- A section of the fibre `X ×_V Spec (A / Iⁿ)` over `T` gives a morphism `T ⟶ Spec (A / Iⁿ)`
 whose composite with `Spec (A / Iⁿ) ⟶ V` is the image of the section under `g`. -/
 theorem exists_fibre_lift (n : ℕ) {T : (BigFppfOver B S hS)ᵒᵖ}
-    (y : (fibreSpace V I (spaceHom V g) n).1.obj T) :
+    (y : (fibreSpace V I (spaceHom V g) n).obj.obj T) :
     ∃ z : T.unop ⟶ adicCompletionQuotientObj B S hS V I n,
-      z ≫ adicCompletionQuotientObjHom B S hS V I n = g.app T y.1 := by
-  obtain ⟨z, hz⟩ := y.2
+      z ≫ adicCompletionQuotientObjHom B S hS V I n = g.app T y.val := by
+  obtain ⟨z, hz⟩ := y.property
   exact ⟨z, hz⟩
 
 /-- The morphism `X ×_V Spec (A / Iⁿ) ⟶ Spec (A / Iⁿ)`. -/
 def fibreToQuot (n : ℕ) :
-    (fibreSpace V I (spaceHom V g) n).1 ⟶ yoneda.obj (adicCompletionQuotientObj B S hS V I n) where
+    (fibreSpace V I (spaceHom V g) n).obj ⟶ yoneda.obj (adicCompletionQuotientObj B S hS V
+        I n) where
   app T := ↾fun y => (exists_fibre_lift V I g n y).choose
   naturality T T' k := by
     ext y
@@ -150,7 +151,7 @@ def fibreToQuot (n : ℕ) :
     rw [← cancel_mono (adicCompletionQuotientObjHom B S hS V I n),
       (exists_fibre_lift V I g n _).choose_spec, Category.assoc,
       (exists_fibre_lift V I g n y).choose_spec]
-    exact NatTrans.naturality_apply g k y.1
+    exact NatTrans.naturality_apply g k y.val
 
 omit [IsNoetherianRing Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)] in
 /-- The square of the fibre `X ×_V Spec (A / Iⁿ)` commutes. -/
@@ -159,12 +160,12 @@ theorem fibreToQuot_comp (n : ℕ) :
       (fibreInclusion V I (spaceHom V g) n).hom ≫ g := by
   ext T y
   change (exists_fibre_lift V I g n y).choose ≫ adicCompletionQuotientObjHom B S hS V I n =
-    g.app T y.1
+    g.app T y.val
   exact (exists_fibre_lift V I g n y).choose_spec
 
 /-- The morphism `X ×_V Spec (A / I^{n+1}) ⟶ Spec (A^∧ ⧸ I^{n+1} A^∧)`. -/
 def fibreToPowStage (n : ℕ) :
-    (fibreSpace V I (spaceHom V g) (n + 1)).1 ⟶ yoneda.obj (powStage V I n) :=
+    (fibreSpace V I (spaceHom V g) (n + 1)).obj ⟶ yoneda.obj (powStage V I n) :=
   fibreToQuot V I g (n + 1) ≫ yoneda.map (adicQuotToPowStage V I n)
 
 /-- `fibreToPowStage V I g n` is compatible with the morphisms to `V`. -/
@@ -194,9 +195,9 @@ theorem pointsMap_powStageToV_mem (n : ℕ)
 include hZI in
 /-- The points of the fibre `X ×_V Spec (A / I^{n+1})` map into `g⁻¹ Z`. -/
 theorem pointsMap_fibreInclusion_mem (n : ℕ)
-    (x : Space.points B S hS (fibreSpace V I (spaceHom V g) (n + 1)).1) :
+    (x : Space.points B S hS (fibreSpace V I (spaceHom V g) (n + 1)).obj) :
     pointsMap B S hS _ (fibreInclusion V I (spaceHom V g) (n + 1)).hom x ∈
-      pointsMap B S hS X.1 g ⁻¹' Z := by
+      pointsMap B S hS X.obj g ⁻¹' Z := by
   have h₁ := pointsMap_powStageToV_mem hZI n (pointsMap B S hS _ (fibreToPowStage V I g n) x)
   have h₂ := Space.pointsMap_comp_apply B S hS (fibreToPowStage V I g n)
     (yoneda.map (powStageToV V I n)) x
@@ -212,13 +213,13 @@ variable {Bt : Type u} [CommRing Bt] [TopologicalSpace Bt] [IsTopologicalRing Bt
 
 /-- **The ring map `B ⟶ Γ(X ×_V Spec (A / I^{n+1}), 𝒪)` of a morphism
 `X_{/g⁻¹ V(I)} ⟶ Spf B`.** -/
-def fibreRingHom (hqc : ∀ n, IsQuasiCompactSpace B S hS (fibreSpace V I (spaceHom V g) n).1)
-    (F : completionSheaf B S hS X.1 (pointsMap B S hS X.1 g ⁻¹' Z) ⟶ formalSpectrum DB)
+def fibreRingHom (hqc : ∀ n, IsQuasiCompactSpace B S hS (fibreSpace V I (spaceHom V g) n).obj)
+    (F : completionSheaf B S hS X.obj (pointsMap B S hS X.obj g ⁻¹' Z) ⟶ formalSpectrum DB)
     (n : ℕ) :
     Bt →+* ↥(Stacks.Cohomology.SiteModules.GlobalSectionRing
       (Stacks.SheafOfModules.Tensor.ringSheaf
-        (Space.smallEtaleRingedSite B S hS (fibreSpace V I (spaceHom V g) (n + 1)).1
-          (fibreSpace V I (spaceHom V g) (n + 1)).2).O)) :=
+        (Space.smallEtaleRingedSite B S hS (fibreSpace V I (spaceHom V g) (n + 1)).obj
+          (fibreSpace V I (spaceHom V g) (n + 1)).property).O)) :=
   formalRingHom hB (fibreSpace V I (spaceHom V g) (n + 1)) (hqc (n + 1))
     (toCompletion (fibreInclusion V I (spaceHom V g) (n + 1)).hom _
       (pointsMap_fibreInclusion_mem g hZI n) ≫ F)
@@ -239,15 +240,15 @@ private theorem pointsMap_mem_of_eq {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u
 
 /-- **The ring maps of the fibres are compatible.** -/
 theorem fibreRingHom_transition
-    (hqc : ∀ n, IsQuasiCompactSpace B S hS (fibreSpace V I (spaceHom V g) n).1)
-    (F : completionSheaf B S hS X.1 (pointsMap B S hS X.1 g ⁻¹' Z) ⟶ formalSpectrum DB)
+    (hqc : ∀ n, IsQuasiCompactSpace B S hS (fibreSpace V I (spaceHom V g) n).obj)
+    (F : completionSheaf B S hS X.obj (pointsMap B S hS X.obj g ⁻¹' Z) ⟶ formalSpectrum DB)
     (n : ℕ) :
     (globalSectionsRingHomSite B S hS
         (fibreTransition V I (spaceHom V g) (Nat.le_succ (n + 1)))).comp
         (fibreRingHom g hZI hB hqc F (n + 1)) = fibreRingHom g hZI hB hqc F n := by
   have hm := congrArg (fun m => m.hom)
     (fibreTransition_comp V I (spaceHom V g) (Nat.le_succ (n + 1)))
-  have e := toCompletion_congr hm (pointsMap B S hS X.1 g ⁻¹' Z)
+  have e := toCompletion_congr hm (pointsMap B S hS X.obj g ⁻¹' Z)
     (pointsMap_mem_of_eq hm.symm (pointsMap_fibreInclusion_mem g hZI n))
     (pointsMap_fibreInclusion_mem g hZI n)
   rw [fibreRingHom, fibreRingHom, ← formalRingHom_comp, ← Category.assoc,
@@ -262,7 +263,7 @@ the functions in `I` being nilpotent on it. -/
 theorem completionSheaf_hom_ext_fibre
     [IsNoetherianRing Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)]
     {G : Sheaf (BigFppfOver.topology B S hS) (Type (u + 1))}
-    {F₁ F₂ : completionSheaf B S hS X.1 (pointsMap B S hS X.1 g ⁻¹' Z) ⟶ G}
+    {F₁ F₂ : completionSheaf B S hS X.obj (pointsMap B S hS X.obj g ⁻¹' Z) ⟶ G}
     (H : ∀ n, toCompletion (fibreInclusion V I (spaceHom V g) (n + 1)).hom _
         (pointsMap_fibreInclusion_mem g hZI n) ≫ F₁ =
       toCompletion (fibreInclusion V I (spaceHom V g) (n + 1)).hom _
@@ -276,25 +277,25 @@ theorem completionSheaf_hom_ext_fibre
     Functor.IsDenseSubsite.isCoverDense (BigAffineFppf.topology B S hS)
       (BigFppfOver.topology B S hS) (BigAffineFppf.inclusion B S hS)
   refine Functor.IsCoverDense.ext (BigAffineFppf.inclusion B S hS) G W.unop fun V' φ => ?_
-  let x' := X.1.map φ.op x
-  have hx' : HasImageIn B S hS X.1 (pointsMap B S hS X.1 g ⁻¹' Z) _ x' :=
-    ((completionSubfunctor B S hS X.1 (pointsMap B S hS X.1 g ⁻¹' Z)).map φ.op hx :)
+  let x' := X.obj.map φ.op x
+  have hx' : HasImageIn B S hS X.obj (pointsMap B S hS X.obj g ⁻¹' Z) _ x' :=
+    ((completionSubfunctor B S hS X.obj (pointsMap B S hS X.obj g ⁻¹' Z)).map φ.op hx :)
   rw [← NatTrans.naturality_apply F₁.hom, ← NatTrans.naturality_apply F₂.hom,
     presheafSection_map B S hS φ x hx hx']
   -- the composite `V' ⟶ V` kills a power of `I`
   have hgx : HasImageIn B S hS (yoneda.obj V) Z _ (g.app _ x') :=
     ((completionMap B S hS g Z).app (op ((BigAffineFppf.inclusion B S hS).obj V'))
-      ⟨ULift.up x', hx'⟩).2
+      ⟨ULift.up x', hx'⟩).property
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj ((BigAffineFppf.inclusion B S hS).obj V')) :=
-    V'.2
+    V'.property
   obtain ⟨N, hN⟩ := Scheme.exists_pow_le_ker_appTop ((BigFppfOver.toScheme B S hS).map (g.app _ x'))
     I I.fg_of_isNoetherianRing (toScheme_map_mem_zeroLocus_of_hasImageIn hZI hgx)
   obtain ⟨z, hz⟩ := (exists_comp_adicCompletionQuotientObjHom_iff V I (g.app _ x') (N + 1)).2
     ((Ideal.pow_le_pow_right (Nat.le_succ N)).trans hN)
-  let y : (fibreSpace V I (spaceHom V g) (N + 1)).1.obj
+  let y : (fibreSpace V I (spaceHom V g) (N + 1)).obj.obj
       (op ((BigAffineFppf.inclusion B S hS).obj V')) := ⟨x', z, hz⟩
   let s := ((BigFppfOver.topology B S hS).toSheafify
-    ((fibreSpace V I (spaceHom V g) (N + 1)).1 ⋙ uliftFunctor.{u + 1})).app
+    ((fibreSpace V I (spaceHom V g) (N + 1)).obj ⋙ uliftFunctor.{u + 1})).app
       (op ((BigAffineFppf.inclusion B S hS).obj V')) (ULift.up y)
   have hsec : presheafSection B S hS x' hx' =
       (toCompletion (fibreInclusion V I (spaceHom V g) (N + 1)).hom _
@@ -312,8 +313,8 @@ theorem completionSheaf_hom_ext_fibre
 omit [IsNoetherianRing Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)] in
 /-- **A morphism `X_{/g⁻¹ V(I)} ⟶ Spf B` is determined by its ring maps on the fibres.** -/
 theorem eq_of_fibreRingHom_eq [IsNoetherianRing Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)]
-    (hqc : ∀ n, IsQuasiCompactSpace B S hS (fibreSpace V I (spaceHom V g) n).1)
-    {F₁ F₂ : completionSheaf B S hS X.1 (pointsMap B S hS X.1 g ⁻¹' Z) ⟶ formalSpectrum DB}
+    (hqc : ∀ n, IsQuasiCompactSpace B S hS (fibreSpace V I (spaceHom V g) n).obj)
+    {F₁ F₂ : completionSheaf B S hS X.obj (pointsMap B S hS X.obj g ⁻¹' Z) ⟶ formalSpectrum DB}
     (h : ∀ n, fibreRingHom g hZI hB hqc F₁ n = fibreRingHom g hZI hB hqc F₂ n) : F₁ = F₂ :=
   completionSheaf_hom_ext_fibre g hZI fun n => formalRingHom_injective hB _ (hqc (n + 1)) (h n)
 
@@ -323,9 +324,9 @@ include hZI in
 /-- **The ring maps of `X_{/g⁻¹ V(I)} ⟶ V_{/V(I)} ⟶ Spf B` on the fibres**, for a continuous
 `φ : B ⟶ A^∧`: `B ⟶ A^∧ ⟶ A^∧ ⧸ I^{n+1} A^∧ ⟶ Γ(X ×_V Spec (A / I^{n+1}), 𝒪)`. -/
 theorem fibreRingHom_completionSheafRestrict_comp_continuousHomEquiv
-    (hqc : ∀ n, IsQuasiCompactSpace B S hS (fibreSpace V I (spaceHom V g) n).1)
+    (hqc : ∀ n, IsQuasiCompactSpace B S hS (fibreSpace V I (spaceHom V g) n).obj)
     (φ : ContinuousHom DB (completionQuotientSystem V I)) (n : ℕ) :
-    fibreRingHom g hZI hB hqc (completionSheafRestrict B S hS g (pointsMap B S hS X.1 g ⁻¹' Z) Z
+    fibreRingHom g hZI hB hqc (completionSheafRestrict B S hS g (pointsMap B S hS X.obj g ⁻¹' Z) Z
         (fun _ hx => hx) ≫ continuousHomEquiv hZI hB φ) n =
       (pullbackRingHom B (powStage V I n) (ObjectProperty.homMk (fibreToPowStage V I g n))).comp
         ((powStageRingHom' I n).comp φ.toRingHom) := by
@@ -335,7 +336,7 @@ theorem fibreRingHom_completionSheafRestrict_comp_continuousHomEquiv
     exact pointsMap_powStageToV_mem hZI n _
   have hpts' := pointsMap_mem_of_eq (fibreToPowStage_comp V I g n) hpts
   have e₁ := toCompletion_comp_completionSheafRestrict
-    (fibreInclusion V I (spaceHom V g) (n + 1)).hom g (pointsMap B S hS X.1 g ⁻¹' Z) Z
+    (fibreInclusion V I (spaceHom V g) (n + 1)).hom g (pointsMap B S hS X.obj g ⁻¹' Z) Z
     (pointsMap_fibreInclusion_mem g hZI n) (fun _ hx => hx) hpts'
   have e₂ := toCompletion_congr (fibreToPowStage_comp V I g n) Z hpts hpts'
   rw [fibreRingHom, ← Category.assoc, e₁, ← e₂]

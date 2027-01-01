@@ -281,7 +281,7 @@ theorem toFun_of_pow_of_isoFamily {ψ : VeroneseSections 𝒜 d L}
     {α' : pullbackTwist 𝒜 φ (d : ℤ) ≅ L'}
     (hp : IsCompatible 𝒜 ψ ⟨φ, α⟩) (hp' : IsCompatible 𝒜 ψ' ⟨φ, α'⟩)
     (c : ∀ n : ℕ, natTensorPow L n ≅ natTensorPow L' n) (n : ℕ)
-    (hpow : ∀ g : 𝒜 d, (c n).hom.app ⊤ (ψ.pow g.2 n) = ψ'.pow g.2 n)
+    (hpow : ∀ g : 𝒜 d, (c n).hom.app ⊤ (ψ.pow g.property n) = ψ'.pow g.property n)
     (a : 𝒜 (n * d)) :
     (c n).hom.app ⊤ (ψ.toFun n a) = ψ'.toFun n a := by
   refine eq_of_resTop_eq_of_cover (natTensorPow L' n)
@@ -304,7 +304,7 @@ theorem natTensorPowCongr_toFun_of_pow {ψ : VeroneseSections 𝒜 d L}
     {φ : Y ⟶ (degreeOpen 𝒜 d).toScheme} {α : pullbackTwist 𝒜 φ (d : ℤ) ≅ L}
     {α' : pullbackTwist 𝒜 φ (d : ℤ) ≅ L'}
     (hp : IsCompatible 𝒜 ψ ⟨φ, α⟩) (hp' : IsCompatible 𝒜 ψ' ⟨φ, α'⟩) (β : L ≅ L') (n : ℕ)
-    (hpow : ∀ g : 𝒜 d, (natTensorPowCongr β n).hom.app ⊤ (ψ.pow g.2 n) = ψ'.pow g.2 n)
+    (hpow : ∀ g : 𝒜 d, (natTensorPowCongr β n).hom.app ⊤ (ψ.pow g.property n) = ψ'.pow g.property n)
     (a : 𝒜 (n * d)) :
     (natTensorPowCongr β n).hom.app ⊤ (ψ.toFun n a) = ψ'.toFun n a :=
   toFun_of_pow_of_isoFamily 𝒜 hgen hp hp' (natTensorPowCongr β) n hpow a
@@ -322,7 +322,7 @@ theorem sectionsEquiv_of_isCompatible {ψ : VeroneseSections 𝒜 d L}
     (hp : IsCompatible 𝒜 ψ ⟨φ, α⟩) (hp' : IsCompatible 𝒜 ψ' ⟨φ, α'⟩) :
     SectionsEquiv 𝒜 ψ ψ' :=
   ⟨α.symm ≪≫ α', fun n x => natTensorPowCongr_toFun_of_pow 𝒜 hgen hp hp' _ n
-    (fun g => natTensorPowCongr_pow_of_isCompatible 𝒜 hgen hgen' hp hp' n g.2) x⟩
+    (fun g => natTensorPowCongr_pow_of_isCompatible 𝒜 hgen hgen' hp hp' n g.property) x⟩
 
 /-- `sectionsEquiv_of_isCompatible` for two unbundled pairs whose first components are equal. -/
 theorem sectionsEquiv_of_fst_eq {ψ : VeroneseSections 𝒜 d L} {ψ' : VeroneseSections 𝒜 d L'}

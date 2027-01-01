@@ -43,23 +43,28 @@ theorem C1573.hasProperSupport_modulePushforward_of_isProper
     (hπp : IsProper B (Spec (.of A)) hA π.hom)
     (f : X ⟶ schemeSpace (baseObject A B hA)) (hf : IsLocallyOfFiniteType B (Spec (.of A)) hA f.hom)
     (hf' : IsLocallyOfFiniteType B (Spec (.of A)) hA (π ≫ f).hom)
-    (F : Modules.{u, u} B (Spec (.of A)) hA X'.1 X'.2)
-    (hP : IsCoherent B (Spec (.of A)) hA X.1 X.2 ((modulePushforward B (Spec (.of A)) hA π).obj F))
-    (hF : HasProperSupport B (Spec (.of A)) hA X'.2 (schemeSpace (baseObject A B hA)).2 (π ≫ f).hom
+    (F : Modules.{u, u} B (Spec (.of A)) hA X'.obj X'.property)
+    (hP : IsCoherent B (Spec (.of A)) hA X.obj X.property
+        ((modulePushforward B (Spec (.of A)) hA π).obj F))
+    (hF : HasProperSupport B (Spec (.of A)) hA X'.property
+        (schemeSpace (baseObject A B hA)).property (π ≫ f).hom
       hf' ((SheafOfModules.toSheaf _).obj F)) :
-    HasProperSupport B (Spec (.of A)) hA X.2 (schemeSpace (baseObject A B hA)).2 f.hom hf
+    HasProperSupport B (Spec (.of A)) hA X.property (schemeSpace
+        (baseObject A B hA)).property f.hom hf
       ((SheafOfModules.toSheaf _).obj ((modulePushforward B (Spec (.of A)) hA π).obj F)) := by
   let := hP
   let := isFiniteTypeOnSite_of_isCoherentOnSite B (Spec (.of A)) hA X
     ((modulePushforward B (Spec (.of A)) hA π).obj F)
-  have hcl := isClosed_supportOfSheaf_of_isFiniteTypeOnSite B (Spec (.of A)) hA X.1 X.2
+  have hcl := isClosed_supportOfSheaf_of_isFiniteTypeOnSite B (Spec (.of A)) hA X.obj X.property
     ((modulePushforward B (Spec (.of A)) hA π).obj F)
   obtain ⟨hFcl, hFp⟩ := hF
-  have himg := isProperOver_image_of_universallyClosed B (Spec (.of A)) hA X'.2 X.2
-    (schemeSpace (baseObject A B hA)).2 π.hom f.hom hπp.2.2 hf' hf _ hFcl hFp
+  have himg := isProperOver_image_of_universallyClosed B (Spec (.of A)) hA X'.property X.property
+    (schemeSpace (baseObject A B hA)).property π.hom f.hom hπp.2.2 hf' hf _ hFcl hFp
   have hsub := supportOfSheaf_modulePushforward_subset_image B (Spec (.of A)) hA π F
-    (isClosed_of_universallyClosed B (Spec (.of A)) hA X.2 π.hom hπp.2.2) hFcl
-  exact ⟨hcl, isProperOver_of_subset B (Spec (.of A)) hA X.2 (schemeSpace (baseObject A B hA)).2
+    (isClosed_of_universallyClosed B (Spec (.of A)) hA X.property π.hom hπp.2.2) hFcl
+  exact ⟨hcl,
+      isProperOver_of_subset B (Spec (.of A)) hA X.property
+      (schemeSpace (baseObject A B hA)).property
     f.hom hf _ _ hcl _ hsub himg⟩
 
 /-- The pullback along a proper morphism of a coherent module with support proper over `A` has
@@ -71,17 +76,19 @@ theorem C1573.hasProperSupport_modulePullback_of_isProper
     (π : X' ⟶ X) (hπp : IsProper B (Spec (.of A)) hA π.hom)
     (f : X ⟶ schemeSpace (baseObject A B hA)) (hf : IsLocallyOfFiniteType B (Spec (.of A)) hA f.hom)
     (hf' : IsLocallyOfFiniteType B (Spec (.of A)) hA (π ≫ f).hom)
-    (F : Modules.{u, u} B (Spec (.of A)) hA X.1 X.2)
-    (hFc : IsCoherent B (Spec (.of A)) hA X.1 X.2 F)
-    (hF : HasProperSupport B (Spec (.of A)) hA X.2 (schemeSpace (baseObject A B hA)).2 f.hom hf
+    (F : Modules.{u, u} B (Spec (.of A)) hA X.obj X.property)
+    (hFc : IsCoherent B (Spec (.of A)) hA X.obj X.property F)
+    (hF : HasProperSupport B (Spec (.of A)) hA X.property
+        (schemeSpace (baseObject A B hA)).property f.hom hf
       ((SheafOfModules.toSheaf _).obj F)) :
-    HasProperSupport B (Spec (.of A)) hA X'.2 (schemeSpace (baseObject A B hA)).2 (π ≫ f).hom hf'
+    HasProperSupport B (Spec (.of A)) hA X'.property (schemeSpace (baseObject A B hA)).property (π ≫
+        f).hom hf'
       ((SheafOfModules.toSheaf _).obj ((modulePullback B (Spec (.of A)) hA π).obj F)) := by
   let := hFc
   have hft := isFiniteTypeOnSite_of_isCoherentOnSite B (Spec (.of A)) hA X F
   obtain ⟨hcl, hp⟩ := hF
-  have hpre := isProperOver_preimage_of_isProper B (Spec (.of A)) hA X'.2 X.2
-    (schemeSpace (baseObject A B hA)).2 π.hom f.hom hπp hf' hf _ hcl hp
+  have hpre := isProperOver_preimage_of_isProper B (Spec (.of A)) hA X'.property X.property
+    (schemeSpace (baseObject A B hA)).property π.hom f.hom hπp hf' hf _ hcl hp
   have heq := supportOfSheaf_modulePullback_eq B (Spec (.of A)) hA π F
     hFc.toIsQuasicoherentOnSite hft
   unfold HasProperSupport
@@ -98,47 +105,54 @@ completion functor. -/
 theorem C1573.essImage_completionFunctorProperOver_of_pullback_algebraization [IsNoetherianRing A]
     (I : Ideal A) [IsAdicComplete I A] (X : AlgebraicSpaces B (Spec (.of A)) hA)
     (f : X ⟶ schemeSpace (baseObject A B hA)) (hf : IsFiniteType B (Spec (.of A)) hA f.hom)
-    (hsep : IsSeparated B (Spec (.of A)) hA f.hom) (Z : ClosedSubspaces B (Spec (.of A)) hA X.1)
+    (hsep : IsSeparated B (Spec (.of A)) hA f.hom) (Z : ClosedSubspaces B (Spec (.of A)) hA X.obj)
     (h1 : ∀ e : ℕ, 0 < e → ∃ (W : AlgebraicSpaces B (Spec (.of A)) hA) (i : W ⟶ X)
       (hi : IsClosedImmersion B (Spec (.of A)) hA i.hom),
       SheafOfModules.kerIdeal (structureSharp B (Spec (.of A)) hA i) =
-        idealPowerMultiple B (Spec (.of A)) hA X.1 X.2 (definingIdealSheaf B (Spec (.of A)) hA X Z)
+        idealPowerMultiple B (Spec (.of A)) hA X.obj X.property
+            (definingIdealSheaf B (Spec (.of A)) hA X Z)
           e (SheafOfModules.unit _) ∧
       letI := fact_isLocallyNoetherian_of_baseObject W (i ≫ f)
         (isLocallyOfFiniteType_closedImmersion_comp i hi f hf.1)
-      (completionFunctorProperOver B (Spec (.of A)) hA W.1 (schemeSpace (baseObject A B hA)).1
-        W.2 (schemeSpace (baseObject A B hA)).2 (i ≫ f).hom
-        (isLocallyOfFiniteType_closedImmersion_comp i hi f hf.1) (baseIdealSubmodule W.1 W.2 I)
-        (isQuasicoherentOnSite_baseIdealSubmodule (X := W.1) (hX := W.2) I)).IsEquivalence)
-    (E : CoherentAdicSystemsProperOver B (Spec (.of A)) hA X.2 (schemeSpace (baseObject A B hA)).2
-      f.hom hf.1 (baseIdealSubmodule X.1 X.2 I))
+      (completionFunctorProperOver B (Spec (.of A)) hA W.obj (schemeSpace (baseObject A B hA)).obj
+        W.property (schemeSpace (baseObject A B hA)).property (i ≫ f).hom
+        (isLocallyOfFiniteType_closedImmersion_comp i hi f hf.1)
+        (baseIdealSubmodule W.obj W.property I)
+        (isQuasicoherentOnSite_baseIdealSubmodule (X := W.obj) (hX := W.property) I)).IsEquivalence)
+    (E : CoherentAdicSystemsProperOver B (Spec (.of A)) hA X.property
+        (schemeSpace (baseObject A B hA)).property
+      f.hom hf.1 (baseIdealSubmodule X.obj X.property I))
     {X' : AlgebraicSpaces B (Spec (.of A)) hA}
-    (hX' : IsNoetherian B (Spec (.of A)) hA B.contains_terminal X'.1) (π : X' ⟶ X)
+    (hX' : IsNoetherian B (Spec (.of A)) hA B.contains_terminal X'.obj) (π : X' ⟶ X)
     (hπ : yoneda.relativelyRepresentable π.hom) (hπp : IsProper B (Spec (.of A)) hA π.hom)
-    (hiso : IsIso ((openComplement B (Spec (.of A)) hA Z.1).fromPreimage π.hom))
+    (hiso : IsIso ((openComplement B (Spec (.of A)) hA Z.val).fromPreimage π.hom))
     (hπf : IsLocallyOfFiniteType B (Spec (.of A)) hA (π ≫ f).hom)
-    (F : Modules.{u, u} B (Spec (.of A)) hA X'.1 X'.2)
-    (hF : IsCoherent B (Spec (.of A)) hA X'.1 X'.2 F)
-    (hFsupp : HasProperSupport B (Spec (.of A)) hA X'.2 (schemeSpace (baseObject A B hA)).2
+    (F : Modules.{u, u} B (Spec (.of A)) hA X'.obj X'.property)
+    (hF : IsCoherent B (Spec (.of A)) hA X'.obj X'.property F)
+    (hFsupp : HasProperSupport B (Spec (.of A)) hA X'.property
+        (schemeSpace (baseObject A B hA)).property
       (π ≫ f).hom hπf ((SheafOfModules.toSheaf _).obj F))
     (β : E.obj.obj ⋙ modulePullback B (Spec (.of A)) hA π ≅
-      adicQuotientSystem B (Spec (.of A)) hA X'.1 X'.2 (baseIdealSubmodule X'.1 X'.2 I) F) :
+      adicQuotientSystem B (Spec (.of A)) hA X'.obj X'.property
+          (baseIdealSubmodule X'.obj X'.property I) F) :
     letI := fact_isLocallyNoetherian_of_baseObject X f hf.1
-    (completionFunctorProperOver B (Spec (.of A)) hA X.1 (schemeSpace (baseObject A B hA)).1 X.2
-      (schemeSpace (baseObject A B hA)).2 f.hom hf.1 (baseIdealSubmodule X.1 X.2 I)
-      (isQuasicoherentOnSite_baseIdealSubmodule (X := X.1) (hX := X.2) I)).essImage E := by
+    (completionFunctorProperOver B (Spec (.of A)) hA X.obj (schemeSpace (baseObject A B hA)).obj
+        X.property
+      (schemeSpace (baseObject A B hA)).property f.hom hf.1 (baseIdealSubmodule X.obj X.property I)
+      (isQuasicoherentOnSite_baseIdealSubmodule (X := X.obj) (hX := X.property) I)).essImage E := by
   let := fact_isLocallyNoetherian_of_baseObject X f hf.1
   have hXN := isNoetherian_of_isFiniteType_baseObject X f hf hsep
   have β' : E.obj.obj ⋙ modulePullback B (Spec (.of A)) hA π ≅
-      adicQuotientSystem B (Spec (.of A)) hA X'.1 X'.2
-        (inverseImageIdeal B (Spec (.of A)) hA π hπ (baseIdealSubmodule X.1 X.2 I)) F :=
+      adicQuotientSystem B (Spec (.of A)) hA X'.obj X'.property
+        (inverseImageIdeal B (Spec (.of A)) hA π hπ (baseIdealSubmodule X.obj X.property I)) F :=
     (inverseImageIdeal_baseIdealSheaf π hπ I).symm ▸ β
   obtain ⟨hP, α, hα⟩ := exists_hom_completion_modulePushforward_annihilated B (Spec (.of A)) hA
-    B.contains_terminal hX' hXN π hπ hπp (baseIdealSubmodule X.1 X.2 I)
+    B.contains_terminal hX' hXN π hπ hπp (baseIdealSubmodule X.obj X.property I)
     (definingIdealSheaf B (Spec (.of A)) hA X Z)
-    (isQuasicoherentOnSite_baseIdealSubmodule (X := X.1) (hX := X.2) I) Z rfl hiso E.obj F hF β'
-  let H : CoherentModulesProperOver B (Spec (.of A)) hA X.2 (schemeSpace (baseObject A B hA)).2
-      f.hom hf.1 :=
+    (isQuasicoherentOnSite_baseIdealSubmodule (X := X.obj) (hX := X.property)
+        I) Z rfl hiso E.obj F hF β'
+  let H : CoherentModulesProperOver B (Spec (.of A)) hA X.property
+      (schemeSpace (baseObject A B hA)).property f.hom hf.1 :=
     ⟨⟨(modulePushforward B (Spec (.of A)) hA π).obj F, hP⟩,
       hasProperSupport_modulePushforward_of_isProper π hπ hπp f hf.1 hπf F hP hFsupp⟩
   exact essImage_completionFunctorProperOver_of_auxiliaryIdeal I X f hf hsep

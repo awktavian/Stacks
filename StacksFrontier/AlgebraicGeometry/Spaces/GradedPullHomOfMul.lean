@@ -56,11 +56,12 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 `μ` of the `M_n` to the inverse image along `ι` of a multiplication `μ'` of the `N_n`**, both
 read through Stacks 03EL: `r^*(M_i) ⊗ r^*(M_j) ≅ r^*(M_i ⊗ M_j) ⟶ r^*M_{i+j} ⟶ ι^*N_{i+j}` is
 `θ_i ⊗ θ_j` followed by `ι^*(N_i) ⊗ ι^*(N_j) ≅ ι^*(N_i ⊗ N_j) ⟶ ι^*N_{i+j}`. -/
-def PullMulCompat (M : ℤ → Modules.{u, u} B S hS X.1 X.2) (N : ℤ → Modules.{u, u} B S hS Y.1 Y.2)
+def PullMulCompat (M : ℤ → Modules.{u, u} B S hS X.obj X.property) (N : ℤ →
+    Modules.{u, u} B S hS Y.obj Y.property)
     (θ : ∀ n : ℤ, (modulePullback B S hS r).obj (M n) ⟶ (modulePullback B S hS ι).obj (N n))
-    (μ : ∀ i j : ℤ, MonoidalCategoryStruct.tensorObj (C := Modules.{u, u} B S hS X.1 X.2)
+    (μ : ∀ i j : ℤ, MonoidalCategoryStruct.tensorObj (C := Modules.{u, u} B S hS X.obj X.property)
       (M i) (M j) ⟶ M (i + j))
-    (μ' : ∀ i j : ℤ, MonoidalCategoryStruct.tensorObj (C := Modules.{u, u} B S hS Y.1 Y.2)
+    (μ' : ∀ i j : ℤ, MonoidalCategoryStruct.tensorObj (C := Modules.{u, u} B S hS Y.obj Y.property)
       (N i) (N j) ⟶ N (i + j)) : Prop :=
   ∀ i j : ℤ, (modulePullbackTensorIso B S hS r (M i) (M j)).inv ≫
       (modulePullback B S hS r).map (μ i j) ≫ θ (i + j) =
@@ -72,13 +73,14 @@ variable (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS X))
   (θ : ∀ n : ℤ, (modulePullback B S hS r).obj (A.piece n) ⟶
     (modulePullback B S hS ι).obj (A'.piece n))
 
-variable (μ : ∀ i j : ℤ, MonoidalCategoryStruct.tensorObj (C := Modules.{u, u} B S hS X.1 X.2)
+variable (μ : ∀ i j : ℤ,
+    MonoidalCategoryStruct.tensorObj (C := Modules.{u, u} B S hS X.obj X.property)
     (A.piece i) (A.piece j) ⟶ A.piece (i + j))
-  (μ' : ∀ i j : ℤ, MonoidalCategoryStruct.tensorObj (C := Modules.{u, u} B S hS Y.1 Y.2)
+  (μ' : ∀ i j : ℤ, MonoidalCategoryStruct.tensorObj (C := Modules.{u, u} B S hS Y.obj Y.property)
     (A'.piece i) (A'.piece j) ⟶ A'.piece (i + j))
-  (hμ : ∀ i j : ℤ, (modulesTensorObjIso B S hS X.1 X.2 (A.piece i) (A.piece j)).hom ≫
+  (hμ : ∀ i j : ℤ, (modulesTensorObjIso B S hS X.obj X.property (A.piece i) (A.piece j)).hom ≫
     SheafOfModules.GradedAlgebra.mulSheaf A i j = μ i j)
-  (hμ' : ∀ i j : ℤ, (modulesTensorObjIso B S hS Y.1 Y.2 (A'.piece i) (A'.piece j)).hom ≫
+  (hμ' : ∀ i j : ℤ, (modulesTensorObjIso B S hS Y.obj Y.property (A'.piece i) (A'.piece j)).hom ≫
     SheafOfModules.GradedAlgebra.mulSheaf A' i j = μ' i j)
 
 include hμ hμ' in
@@ -95,9 +97,9 @@ theorem mulSheaf_gradedPull_comp_of_mul (i j : ℤ)
         ((gradedPull (X := smallEtaleRingedTopos B S hS G) (Y := smallEtaleRingedTopos B S hS X)
           (smallEtaleRingedToposHom B S hS r)).obj A) i j ≫ θ (i + j) =
       (((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-          (structureSheaf B S hS G.1 G.2)).map (θ i)).app _ ≫
+          (structureSheaf B S hS G.obj G.property)).map (θ i)).app _ ≫
         ((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-          (structureSheaf B S hS G.1 G.2)).obj _).map (θ j)) ≫
+          (structureSheaf B S hS G.obj G.property)).obj _).map (θ j)) ≫
         SheafOfModules.GradedAlgebra.mulSheaf
           ((gradedPull (X := smallEtaleRingedTopos B S hS G) (Y := smallEtaleRingedTopos B S hS Y)
             (smallEtaleRingedToposHom B S hS ι)).obj A') i j := by
@@ -106,7 +108,7 @@ theorem mulSheaf_gradedPull_comp_of_mul (i j : ℤ)
   rw [hμ i j] at h1
   rw [hμ' i j] at h2
   have hn := modulesTensorObjIso_hom_naturality B S hS (θ i) (θ j)
-  refine (Iso.cancel_iso_hom_left (modulesTensorObjIso B S hS G.1 G.2
+  refine (Iso.cancel_iso_hom_left (modulesTensorObjIso B S hS G.obj G.property
     ((modulePullback B S hS r).obj (A.piece i)) ((modulePullback B S hS r).obj (A.piece j)))
     _ _).1 ?_
   exact (Category.assoc _ _ _).symm.trans <| (congrArg (· ≫ θ (i + j)) h1.symm).trans <|
@@ -148,7 +150,7 @@ def gradedPullHomOfMul
           ((gradedPull (X := smallEtaleRingedTopos B S hS G) (Y := smallEtaleRingedTopos B S hS Y)
             (smallEtaleRingedToposHom B S hS ι)).obj A') i j)) U)
       (Stacks.TensorSheafWorld.tensorSheafBifunctor_map_val_app_tensorSheafUnit
-        (structureSheaf B S hS G.1 G.2) _ _ (θ i) (θ j) U x y)).trans ?_
+        (structureSheaf B S hS G.obj G.property) _ _ (θ i) (θ j) U x y)).trans ?_
     exact SheafOfModules.GradedAlgebra.mulSheaf_unit
       ((gradedPull (X := smallEtaleRingedTopos B S hS G) (Y := smallEtaleRingedTopos B S hS Y)
         (smallEtaleRingedToposHom B S hS ι)).obj A') i j U _ _

@@ -114,7 +114,7 @@ theorem exists_isSeparated_isFinitePresentation_closedImmersion_of_steps
     isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ hX hYqs
       (isQuasiSeparated_of_isSeparated B S hS hsep)
   obtain ⟨Z, g, i, hZalg, hgfp, hi, hig⟩ :=
-   exists_isFinitePresentation_isClosedImmersion_of_isLocallyOfFiniteType_of_noetherianApproximation
+    exists_isFinitePresentation_isClosedImmersion_of_isLocallyOfFiniteType_of_noetherian
       B S hS f hX hY hf.1 hXqc hXqs hYqc hYqs h07SU
   have hZqc : IsQuasiCompactSpace B S hS Z :=
     isQuasiCompactSpace_of_isFinitePresentation B S hS g hY hYqc hgfp
@@ -131,14 +131,14 @@ theorem exists_isSeparated_isFinitePresentation_closedImmersion_of_steps
   let := A.indexDirected
   have : Nonempty A.index := ⟨A.point⟩
   let δ : Z ⟶ pullback g g := pullback.diagonal g
-  let D := closedSubspaceDiagram B S hS (fun a => (A.stage a).1) A.stage_antitone
+  let D := closedSubspaceDiagram B S hS (fun a => (A.stage a).val) A.stage_antitone
   let t : D ⟶ (Functor.const A.indexᵒᵖ).obj (pullback g g) :=
-    { app := fun a => (A.stage a.unop).1.ι ≫ δ
+    { app := fun a => (A.stage a.unop).val.ι ≫ δ
       naturality := fun a b φ => by
         simp only [Functor.const_obj_obj, Functor.const_obj_map, Category.comp_id, D,
           closedSubspaceDiagram]
         rw [← Category.assoc, Subfunctor.homOfLe_ι] }
-  let c := closedSubspaceCone B S hS (fun a => (A.stage a).1) A.stage_antitone Xc.1 A.le_stage
+  let c := closedSubspaceCone B S hS (fun a => (A.stage a).val) A.stage_antitone Xc.val A.le_stage
   have hcomm : c.π ≫ t = (Functor.const A.indexᵒᵖ).map ((Subfunctor.range i).ι ≫ δ) := by
     ext a : 2
     simp only [NatTrans.comp_app, Functor.const_map_app, t, c, closedSubspaceCone]
@@ -149,35 +149,35 @@ theorem exists_isSeparated_isFinitePresentation_closedImmersion_of_steps
     isQuasiCompactSpace_pullback B S hS hZ g g hZalg hY hZqc hZqc hYqs
   have hPqs : IsAbsolutelyQuasiSeparated B S hS hZ (pullback g g) :=
     isAbsolutelyQuasiSeparated_pullback B S hS hZ g g hZalg hZalg hY hZqs hZqs
-  have hstageqs : ∀ a, IsAbsolutelyQuasiSeparated B S hS hZ (A.stage a).1.toFunctor := fun a =>
-    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ (A.stage a).2.1 hZqs
+  have hstageqs : ∀ a, IsAbsolutelyQuasiSeparated B S hS hZ (A.stage a).val.toFunctor := fun a =>
+    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ (A.stage a).property.1 hZqs
       (isQuasiSeparated_of_isSeparated B S hS
-        (isSeparated_of_isClosedImmersion B S hS _ (A.stage a).2.2))
+        (isSeparated_of_isClosedImmersion B S hS _ (A.stage a).property.2))
   have hsq : f ≫ 𝟙 Y = i ≫ g := by rw [Category.comp_id, hig]
   obtain ⟨hmap, hδi⟩ := isClosedImmersion_pullbackMap_and_comp_diagonal B S hS f i g hi hsq
   have hlim : IsClosedImmersion B S hS ((Subfunctor.range i).ι ≫ δ) := by
     rw [show (Subfunctor.range i).ι = e.inv ≫ i by rw [Iso.eq_inv_comp, he], Category.assoc, hδi]
     exact isClosedImmersion_comp B S hS _ _ (isClosedImmersion_of_isIso B S hS e.inv)
       (isClosedImmersion_comp B S hS _ _ hsep hmap)
-  obtain ⟨a, ha⟩ := (h0A0T D t c A.isLimit ((Subfunctor.range i).ι ≫ δ) hcomm hP Xc.2.1
-    (fun a => (A.stage a).2.1) hPqc hPqs
-    (fun a => isQuasiCompactSpace_of_isClosedImmersion B S hS hZqc _ (A.stage a).2.2)
+  obtain ⟨a, ha⟩ := (h0A0T D t c A.isLimit ((Subfunctor.range i).ι ≫ δ) hcomm hP Xc.property.1
+    (fun a => (A.stage a).property.1) hPqc hPqs
+    (fun a => isQuasiCompactSpace_of_isClosedImmersion B S hS hZqc _ (A.stage a).property.2)
     hstageqs
     (fun φ => isClosedImmersion_closedSubspaceDiagram_map B S hS A.stage A.stage_antitone φ)
-    (fun a => isLocallyOfFiniteType_comp B S hS (A.stage a).2.1 hZalg hP _ _
-      (isLocallyOfFiniteType_of_isClosedImmersion B S hS _ (A.stage a).2.2)
+    (fun a => isLocallyOfFiniteType_comp B S hS (A.stage a).property.1 hZalg hP _ _
+      (isLocallyOfFiniteType_of_isClosedImmersion B S hS _ (A.stage a).property.2)
       (isLocallyOfFiniteType_pullback_diagonal B S hS hZalg g))
     hlim).exists
-  let ι := (A.stage a).1.ι
-  have hιc : IsClosedImmersion B S hS ι := (A.stage a).2.2
-  refine ⟨(A.stage a).1.toFunctor, ι ≫ g, e.hom ≫ Subfunctor.homOfLe (A.le_stage a),
-    (A.stage a).2.1, ?_, ?_, ?_, ?_⟩
+  let ι := (A.stage a).val.ι
+  have hιc : IsClosedImmersion B S hS ι := (A.stage a).property.2
+  refine ⟨(A.stage a).val.toFunctor, ι ≫ g, e.hom ≫ Subfunctor.homOfLe (A.le_stage a),
+    (A.stage a).property.1, ?_, ?_, ?_, ?_⟩
   · have hsq' : (ι ≫ g) ≫ 𝟙 Y = ι ≫ g := Category.comp_id _
     obtain ⟨hmap', hδι⟩ := isClosedImmersion_pullbackMap_and_comp_diagonal B S hS (ι ≫ g) ι g hιc
       hsq'
     exact isClosedImmersion_of_comp_of_isSeparated B S hS _ _ (hδι ▸ ha)
       (isSeparated_of_isClosedImmersion B S hS _ hmap')
-  · exact (isFinitePresentation_comp_iff_of_isClosedImmersion B S hS (A.stage a).2.1 hZalg hY
+  · exact (isFinitePresentation_comp_iff_of_isClosedImmersion B S hS (A.stage a).property.1 hZalg hY
       ι g hιc hgfp).mpr (A.stage_isFinitePresentation a)
   · refine isClosedImmersion_of_comp_of_isSeparated B S hS _ ι ?_
       (isSeparated_of_isClosedImmersion B S hS _ hιc)

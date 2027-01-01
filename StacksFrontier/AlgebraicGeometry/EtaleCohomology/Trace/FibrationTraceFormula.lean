@@ -5,6 +5,7 @@ public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.Trace.CurveTraceC
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.ConstructibleComplexes.EtaleModulesCtfOpenClosed
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.DerivedLowerShriek.InducedCompactification
 public import StacksFrontier.AlgebraicGeometry.Size.Cutoff
+public import Mathlib.AlgebraicGeometry.Morphisms.Finite
 
 /-!
 # The trace formula over a fibration into curves
@@ -94,6 +95,9 @@ theorem isCtf_extensionByZero_of_isOpenImmersion {U X : Scheme.{u}} (j : U ⟶ X
     rw [Scheme.IdealSheafData.range_subschemeι,
       Scheme.IdealSheafData.coe_support_vanishingIdeal]
     exact (compl_compl _).symm
+  have : IsFinite Zc.subschemeι := ((IsClosedImmersion.iff_isFinite_and_mono _).mp inferInstance).1
+  have : LocallyOfFiniteType Zc.subschemeι :=
+    ((IsFinite.iff_isIntegralHom_and_locallyOfFiniteType _).mp inferInstance).2
   have hZ : B.Contains Zc.subscheme :=
     (Scheme.size_le_of_locallyOfFiniteType_of_quasiCompact Zc.subschemeι).trans_lt hX
   have : IsOpenImmersion (B.inclusion.map
@@ -190,7 +194,7 @@ theorem cohomologicalTraceFormula_extensionByZero_of_fibration (hΛ : (Nat.card 
   let γ : J' ⟶ J := ObjectProperty.homMk (StructuredArrow.homMk
     (Over.homMk (φ.imageι ≫ pullback.fst J.toBase JA.toBase) (Category.assoc _ _ _)) (by
       ext
-      show (jA ≫ pullback.fst πl JA.immersion) ≫ φ.imageι ≫ pullback.fst J.toBase JA.toBase =
+      change (jA ≫ pullback.fst πl JA.immersion) ≫ φ.imageι ≫ pullback.fst J.toBase JA.toBase =
         J.immersion
       rw [Category.assoc, pullback.lift_fst_assoc, Scheme.Hom.toImage_imageι_assoc,
         pullback.lift_fst]))
@@ -256,30 +260,37 @@ theorem cohomologicalTraceFormula_extensionByZero_of_fibration (hΛ : (Nat.card 
     hD hbase ?_
   intro y
   -- the fibre `X̄'_y` and the fibre `U_y = U ×_{X̄'} X̄'_y` of `g`, a curve
-  let fy := pullback.fst π.left y.1
+  let fy := pullback.fst π.left y.val
   have : QuasiCompact J'.immersion :=
     inferInstanceAs (QuasiCompact (jA ≫ pullback.fst πl JA.immersion))
   let hUm := pullback.fst J'.immersion fy
   let pY := pullback.snd J'.immersion fy
-  let fyk := pY ≫ pullback.snd π.left y.1
+  let fyk := pY ≫ pullback.snd π.left y.val
   let Jy : CompactificationOf (Over.mk fyk) :=
-    ⟨StructuredArrow.mk (Y := Over.mk (pullback.snd π.left y.1))
+    ⟨StructuredArrow.mk (Y := Over.mk (pullback.snd π.left y.val))
       (Over.homMk (U := Over.mk fyk) pY rfl),
       ⟨inferInstanceAs (IsOpenImmersion pY),
-        inferInstanceAs (IsProper (pullback.snd π.left y.1))⟩⟩
+        inferInstanceAs (IsProper (pullback.snd π.left y.val))⟩⟩
   have h₁ := IsPullback.of_hasPullback J'.immersion fy
   have heq : J'.immersion ≫ π.left = g ≫ JA.immersion := by
-    show (jA ≫ pullback.fst πl JA.immersion) ≫ πl = g ≫ JA.immersion
+    change (jA ≫ pullback.fst πl JA.immersion) ≫ πl = g ≫ JA.immersion
     rw [Category.assoc, pullback.condition, pullback.lift_snd_assoc]
-  have hpb : IsPullback hUm fyk (g ≫ JA.immersion) y.1 :=
-    heq ▸ h₁.paste_vert (IsPullback.of_hasPullback π.left y.1)
+  have hpb : IsPullback hUm fyk (g ≫ JA.immersion) y.val :=
+    heq ▸ h₁.paste_vert (IsPullback.of_hasPullback π.left y.val)
+  have : IsProper (pullback.snd π.left y.val) := inferInstance
+  have : LocallyOfFiniteType (pullback.snd π.left y.val) :=
+    ‹IsProper (pullback.snd π.left y.val)›.toLocallyOfFiniteType
+  have : IsOpenImmersion pY := inferInstanceAs (IsOpenImmersion (pullback.snd J'.immersion fy))
+  have : LocallyOfFiniteType pY := inferInstance
+  have : LocallyOfFiniteType fyk :=
+    MorphismProperty.comp_mem @LocallyOfFiniteType _ _ ‹_› ‹_›
   have hUy : B.Contains (pullback J'.immersion fy) :=
     (Scheme.size_le_of_locallyOfFiniteType_of_quasiCompact fyk).trans_lt hk
   let Ky := (etaleModuleInverseImage.{u, 0} Λ hUm).mapCochainComplexPlus.obj K
   have hKys : HasPerfectStalks Λ Ky := isPerfect_stalk_inverseImage Λ hUm K hKs
   have hcurve := cohomologicalTraceFormula_extensionByZero_of_curveTraceCore_of_isCtf Λ kbar p q
     hcard (hΛ := hΛ) (curveTraceCore Λ k hΛ kbar p q hcard) B fyk
-    (hdim y.1 y.2 hUm fyk hpb) Jy Ky hUy (isCtf_inverseImage B Λ hUm hUy hU K hK) hKys
+    (hdim y.val y.property hUm fyk hpb) Jy Ky hUy (isCtf_inverseImage B Λ hUm hUy hU K hK) hKys
   let e₂ : (etaleModuleInverseImage.{u, 0} Λ fy).mapCochainComplexPlus.obj
         ((etaleModuleExtensionByZero.{u, 0} Λ J'.immersion).mapCochainComplexPlus.obj K) ≅
       (etaleModuleExtensionByZero.{u, 0} Λ pY).mapCochainComplexPlus.obj Ky :=

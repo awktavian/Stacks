@@ -105,7 +105,6 @@ attribute [local instance] HasDerivedCategory.standard
 -- The fibre of a constant sheaf is read off the fibre of the constant *presheaf*, and the
 -- constant sheaf functor is the constant presheaf followed by sheafification; the comparison is
 -- definitional but goes through `constantSheaf`, so that is made transparent to unification.
-attribute [local implicit_reducible] CategoryTheory.constantSheaf
 
 /-! ### Constant sheaves and continuous pushforward -/
 
@@ -242,21 +241,21 @@ theorem exists_iso_of_constantComplexModels_of_point
   let a := p.fiber.elementsMk U x
   let b := p.fiber.elementsMk V y
   let z := IsCofiltered.min a b
-  let g := (IsCofiltered.minToLeft a b).1
-  let h := (IsCofiltered.minToRight a b).1
+  let g := (IsCofiltered.minToLeft a b).hom
+  let h := (IsCofiltered.minToRight a b).hom
   have : (J.overMapPullback (ModuleCat.{u} Λ) g).IsLeftAdjoint :=
-    ((Over.mapPullbackAdj g).sheafPushforwardContinuous (J.over z.1) (J.over U)).isLeftAdjoint
+    ((Over.mapPullbackAdj g).sheafPushforwardContinuous (J.over z.obj) (J.over U)).isLeftAdjoint
   have : (J.overMapPullback (ModuleCat.{u} Λ) h).IsLeftAdjoint :=
-    ((Over.mapPullbackAdj h).sheafPushforwardContinuous (J.over z.1) (J.over V)).isLeftAdjoint
+    ((Over.mapPullbackAdj h).sheafPushforwardContinuous (J.over z.obj) (J.over V)).isLeftAdjoint
   have : (J.overMapPullback (ModuleCat.{u} Λ) g).Additive :=
     Functor.additive_of_preserves_binary_products _
   have : (J.overMapPullback (ModuleCat.{u} Λ) h).Additive :=
     Functor.additive_of_preserves_binary_products _
-  have : ((p.over z.2).sheafFiber (A := ModuleCat.{u} Λ)).Additive :=
+  have : ((p.over z.val).sheafFiber (A := ModuleCat.{u} Λ)).Additive :=
     Functor.additive_of_preserves_binary_products _
   obtain ⟨eP⟩ := exists_constantComplexModel_of_hom J (ModuleCat.{u} Λ) g T P eU
   obtain ⟨eQ⟩ := exists_constantComplexModel_of_hom J (ModuleCat.{u} Λ) h T Q eV
-  exact exists_iso_of_constantComplexIso (J.over z.1) Λ (p.over z.2) P Q (eP.symm ≪≫ eQ)
+  exact exists_iso_of_constantComplexIso (J.over z.obj) Λ (p.over z.val) P Q (eP.symm ≪≫ eQ)
 
 /-- An isomorphism of complexes of coefficients in the derived category induces one of the
 associated constant complexes. -/
@@ -315,12 +314,12 @@ public lemma exists_index_iUnion_eq_univ_of_connected
     {I : Type*} {A : Type*} [Category A] (S : I → Set Z) (P : I → A)
     (hcover : (⋃ i, S i) = Set.univ) (hopen : ∀ i, IsOpen (S i))
     (hagree : ∀ (i j : I) (z : Z), z ∈ S i → z ∈ S j → Nonempty (P i ≅ P j)) :
-    ∃ i₀ : I, (⋃ i : {i : I // Nonempty (P i ≅ P i₀)}, S i.1) = Set.univ := by
+    ∃ i₀ : I, (⋃ i : {i : I // Nonempty (P i ≅ P i₀)}, S i.val) = Set.univ := by
   classical
   obtain ⟨z₀⟩ := ‹ConnectedSpace Z›.toNonempty
   obtain ⟨i₀, hi₀⟩ := Set.iUnion_eq_univ_iff.mp hcover z₀
-  have hcompl : (⋃ i : {i : I // Nonempty (P i ≅ P i₀)}, S i.1)ᶜ =
-      ⋃ i : {i : I // ¬Nonempty (P i ≅ P i₀)}, S i.1 := by
+  have hcompl : (⋃ i : {i : I // Nonempty (P i ≅ P i₀)}, S i.val)ᶜ =
+      ⋃ i : {i : I // ¬Nonempty (P i ≅ P i₀)}, S i.val := by
     ext z
     constructor
     · intro hz
@@ -333,8 +332,8 @@ public lemma exists_index_iUnion_eq_univ_of_connected
       exact hi ⟨e ≪≫ hj.some⟩
   refine ⟨i₀, IsClopen.eq_univ ⟨?_, ?_⟩ ⟨z₀, Set.mem_iUnion.mpr ⟨⟨i₀, ⟨Iso.refl _⟩⟩, hi₀⟩⟩⟩
   · rw [← isOpen_compl_iff, hcompl]
-    exact isOpen_iUnion fun i => hopen i.1
-  · exact isOpen_iUnion fun i => hopen i.1
+    exact isOpen_iUnion fun i => hopen i.val
+  · exact isOpen_iUnion fun i => hopen i.val
 
 /-! ### Finite Tor dimension upgrades a finite-type model to a finite projective one -/
 
@@ -424,8 +423,8 @@ theorem exists_cover_uniform_constantComplex_representation
     ((himgCover U f).mp hcov) (fun i => himgOpen (U i)) hagree
   refine ⟨T, e, P i₀, a i₀, b i₀, hPvanish i₀, hPfg i₀,
     {i : I // Nonempty (DerivedCategory.Q.obj (P i) ≅ DerivedCategory.Q.obj (P i₀))},
-    fun i => U i.1, fun i => f i.1, (himgCover _ _).mpr hi₀, fun i => ?_⟩
-  exact nonempty_iso_constantComplex_of_iso J Λ T (U i.1) (hPmodel i.1) i.property.some
+    fun i => U i.val, fun i => f i.val, (himgCover _ _).mpr hi₀, fun i => ?_⟩
+  exact nonempty_iso_constantComplex_of_iso J Λ T (U i.val) (hPmodel i.val) i.property.some
 
 /-- **Tag 09BI, the passage to finite projective coefficients.** A constant derived model whose
 complex of coefficients is a perfect object of the derived category of `Λ`-modules may be taken
@@ -737,25 +736,25 @@ theorem exists_iso_of_constantComplexModels_of_point'
   let a := p.fiber.elementsMk U x
   let b := p.fiber.elementsMk V y
   let z := IsCofiltered.min a b
-  let g := (IsCofiltered.minToLeft a b).1
-  let h := (IsCofiltered.minToRight a b).1
+  let g := (IsCofiltered.minToLeft a b).hom
+  let h := (IsCofiltered.minToRight a b).hom
   have : (J.overMapPullback (ModuleCat.{max u v r} Λ) g).IsLeftAdjoint :=
-    ((Over.mapPullbackAdj g).sheafPushforwardContinuous (J.over z.1) (J.over U)).isLeftAdjoint
+    ((Over.mapPullbackAdj g).sheafPushforwardContinuous (J.over z.obj) (J.over U)).isLeftAdjoint
   have : (J.overMapPullback (ModuleCat.{max u v r} Λ) h).IsLeftAdjoint :=
-    ((Over.mapPullbackAdj h).sheafPushforwardContinuous (J.over z.1) (J.over V)).isLeftAdjoint
+    ((Over.mapPullbackAdj h).sheafPushforwardContinuous (J.over z.obj) (J.over V)).isLeftAdjoint
   have : (J.overMapPullback (ModuleCat.{max u v r} Λ) g).Additive :=
     Functor.additive_of_preserves_binary_products _
   have : (J.overMapPullback (ModuleCat.{max u v r} Λ) h).Additive :=
     Functor.additive_of_preserves_binary_products _
-  have : LocallySmall.{max u v r} (Over z.1) :=
+  have : LocallySmall.{max u v r} (Over z.obj) :=
     CategoryTheory.locallySmall_max.{max u v r, v, max u v}
-  have : PreservesFiniteLimits ((p.over z.2).sheafFiber (A := ModuleCat.{max u v r} Λ)) :=
+  have : PreservesFiniteLimits ((p.over z.val).sheafFiber (A := ModuleCat.{max u v r} Λ)) :=
     inferInstance
-  have : ((p.over z.2).sheafFiber (A := ModuleCat.{max u v r} Λ)).Additive :=
+  have : ((p.over z.val).sheafFiber (A := ModuleCat.{max u v r} Λ)).Additive :=
     Functor.additive_of_preserves_binary_products _
   obtain ⟨eP⟩ := exists_constantComplexModel_of_hom J (ModuleCat.{max u v r} Λ) g T P eU
   obtain ⟨eQ⟩ := exists_constantComplexModel_of_hom J (ModuleCat.{max u v r} Λ) h T Q eV
-  exact exists_iso_of_constantComplexIso' (J.over z.1) Λ (p.over z.2) P Q (eP.symm ≪≫ eQ)
+  exact exists_iso_of_constantComplexIso' (J.over z.obj) Λ (p.over z.val) P Q (eP.symm ≪≫ eQ)
 
 /-- A bounded complex of finite modules over a Noetherian ring which has a bounded flat
 representative in the derived category is a perfect object, with the carrier universe of the
@@ -814,8 +813,8 @@ theorem exists_cover_uniform_constantComplex_representation'
     ((himgCover U f).mp hcov) (fun i => himgOpen (U i)) hagree
   refine ⟨T, e, P i₀, a i₀, b i₀, hPvanish i₀, hPfg i₀,
     {i : I // Nonempty (DerivedCategory.Q.obj (P i) ≅ DerivedCategory.Q.obj (P i₀))},
-    fun i => U i.1, fun i => f i.1, (himgCover _ _).mpr hi₀, fun i => ?_⟩
-  exact nonempty_iso_constantComplex_of_iso J Λ T (U i.1) (hPmodel i.1) i.property.some
+    fun i => U i.val, fun i => f i.val, (himgCover _ _).mpr hi₀, fun i => ?_⟩
+  exact nonempty_iso_constantComplex_of_iso J Λ T (U i.val) (hPmodel i.val) i.property.some
 
 /-- **Tag 09BI, the passage to finite projective coefficients, on a site of arbitrary size.** A
 constant derived model whose complex of coefficients is a perfect object of the derived category of

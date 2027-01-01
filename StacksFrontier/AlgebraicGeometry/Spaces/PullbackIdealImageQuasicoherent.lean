@@ -43,6 +43,10 @@ inclusion of a subsheaf is a monomorphism, so the uniqueness of epi-mono factori
 * [Stacks Project, Tag 03DX](https://stacks.math.columbia.edu/tag/03DX)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -55,11 +59,11 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X X' : AlgebraicSpaces B S hS} (g : X ⟶ X')
     (𝓘 : (SheafOfModules.unit
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X'.1 X'.2).O))).Submodule)
+        (smallEtaleRingedSite B S hS X'.obj X'.property).O))).Submodule)
 
 /-- The corestriction of `g^*𝓘 ⟶ 𝒪_X` to the inverse-image ideal `g⁻¹𝓘 · 𝒪_X`. -/
 def toPullbackIdealImage :
-    ((modulePullback B S hS g).obj 𝓘.toSheafOfModules : Modules.{u, u} B S hS X.1 X.2) ⟶
+    ((modulePullback B S hS g).obj 𝓘.toSheafOfModules : Modules.{u, u} B S hS X.obj X.property) ⟶
       (pullbackIdealImage B S hS g 𝓘).toSheafOfModules :=
   ⟨Stacks.SheafOfModules.toLocalImage (pullbackIdealHom B S hS g 𝓘).val⟩
 
@@ -73,7 +77,7 @@ theorem toPullbackIdealImage_ι :
 inverse-image ideal lies locally in the pointwise image, by definition. -/
 theorem epi_toPullbackIdealImage : Epi (toPullbackIdealImage B S hS g 𝓘) := by
   refine Stacks.SheafOfModules.EpiMono.epi_of_isLocallySurjective _ ⟨fun {U} s => ?_⟩
-  refine (SmallEtale.topology B S hS X.1).superset_covering ?_ s.2
+  refine (SmallEtale.topology B S hS X.obj).superset_covering ?_ s.property
   rintro V i ⟨t, ht⟩
   exact ⟨t, Subtype.ext ht⟩
 
@@ -85,17 +89,17 @@ abelian image by the uniqueness of epi-mono factorisations. -/
 theorem isCartesianOnAffineCharts_pullbackIdealImage
     (hI : IsCartesianOnAffineCharts 𝓘.toSheafOfModules) :
     IsCartesianOnAffineCharts (pullbackIdealImage B S hS g 𝓘).toSheafOfModules := by
-  let : Abelian (Modules.{u, u} B S hS X.1 X.2) := SheafOfModules.instAbelian _
+  let : Abelian (Modules.{u, u} B S hS X.obj X.property) := SheafOfModules.instAbelian _
   have hc := isCartesianOnAffineCharts_image_of_cartesian (pullbackIdealHom B S hS g 𝓘)
-    (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.1 X.2 _
+    (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.obj X.property _
       (isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS g _
-        ((isQuasicoherentOnSite_iff_isCartesianOnAffineCharts B S hS X'.1 X'.2 _).2 hI)))
+        ((isQuasicoherentOnSite_iff_isCartesianOnAffineCharts B S hS X'.obj X'.property _).2 hI)))
     isCartesianOnAffineCharts_unit
   have := epi_toPullbackIdealImage B S hS g 𝓘
   have : StrongEpi (toPullbackIdealImage B S hS g 𝓘) :=
-    strongEpi_of_epi (C := Modules.{u, u} B S hS X.1 X.2) _
+    strongEpi_of_epi (C := Modules.{u, u} B S hS X.obj X.property) _
   exact IsCartesianOnAffineCharts.of_iso
-    (Abelian.imageIsoImage (C := Modules.{u, u} B S hS X.1 X.2) _ ≪≫
+    (Abelian.imageIsoImage (C := Modules.{u, u} B S hS X.obj X.property) _ ≪≫
     (image.isoStrongEpiMono (toPullbackIdealImage B S hS g 𝓘) (pullbackIdealImage B S hS g 𝓘).ι
       (toPullbackIdealImage_ι B S hS g 𝓘)).symm) hc
 
@@ -103,9 +107,9 @@ theorem isCartesianOnAffineCharts_pullbackIdealImage
 theorem isQuasicoherentOnSite_pullbackIdealImage
     (hI : 𝓘.toSheafOfModules.IsQuasicoherentOnSite) :
     (pullbackIdealImage B S hS g 𝓘).toSheafOfModules.IsQuasicoherentOnSite :=
-  (isQuasicoherentOnSite_iff_isCartesianOnAffineCharts B S hS X.1 X.2 _).2
+  (isQuasicoherentOnSite_iff_isCartesianOnAffineCharts B S hS X.obj X.property _).2
     (isCartesianOnAffineCharts_pullbackIdealImage B S hS g 𝓘
-      ((isQuasicoherentOnSite_iff_isCartesianOnAffineCharts B S hS X'.1 X'.2 _).1 hI))
+      ((isQuasicoherentOnSite_iff_isCartesianOnAffineCharts B S hS X'.obj X'.property _).1 hI))
 
 end AlgebraicGeometry.Space
 

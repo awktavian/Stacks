@@ -69,23 +69,23 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : Algebra
 /-- **The structure morphism to the base of the smaller of two étale charts factors through that
 of the larger.**  A morphism of charts is a morphism of the big fppf category over `S`, hence a
 morphism over `S`. -/
-theorem chartToBase_comp_map {U V : SmallEtale B S hS X.1} (φ : V ⟶ U) :
-    (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.1).map φ) ≫
+theorem chartToBase_comp_map {U V : SmallEtale B S hS X.obj} (φ : V ⟶ U) :
+    (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.obj).map φ) ≫
         chartToBase B S hS X U = chartToBase B S hS X V := by
   rw [chartToBase_eq, chartToBase_eq]
-  exact (Functor.map_comp B.inclusion ((SmallEtale.toOver B S hS X.1).map φ).left
+  exact (Functor.map_comp B.inclusion ((SmallEtale.toOver B S hS X.obj).map φ).left
       (chartFppfObject B S hS X U).hom).symm.trans
-    (congrArg B.inclusion.map (Over.w ((SmallEtale.toOver B S hS X.1).map φ)))
+    (congrArg B.inclusion.map (Over.w ((SmallEtale.toOver B S hS X.obj).map φ)))
 
 /-- **Restriction of functions along a morphism of étale charts carries the pullback of a
 function on the base to the pullback of that same function.** -/
-theorem chartRestrict_chartToBaseRingHom {U V : SmallEtale B S hS X.1} (φ : V ⟶ U)
+theorem chartRestrict_chartToBaseRingHom {U V : SmallEtale B S hS X.obj} (φ : V ⟶ U)
     (r : Γ(S, ⊤)) :
-    chartRestrict (hF := X.2) φ (chartToBaseRingHom B S hS X U r) =
+    chartRestrict (hF := X.property) φ (chartToBaseRingHom B S hS X U r) =
       chartToBaseRingHom B S hS X V r := by
   have h2 := congrArg (fun k : chartScheme V ⟶ S => k.appTop.hom r)
     (chartToBase_comp_map B S hS X φ)
-  show ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.1).map φ)).appTop.hom
+  change ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.obj).map φ)).appTop.hom
       ((chartToBase B S hS X U).appTop.hom r) = (chartToBase B S hS X V).appTop.hom r
   simpa only [Scheme.Hom.comp_appTop, CommRingCat.comp_apply] using h2
 
@@ -93,8 +93,8 @@ theorem chartRestrict_chartToBaseRingHom {U V : SmallEtale B S hS X.1} (φ : V �
 
 /-- **Restriction of sections along a morphism of étale charts is `Γ(S, ⊤)`-linear**, for the
 actions by restriction of scalars along the structure morphisms of the two charts. -/
-theorem chartRestrictLinear_smul_base (M : Modules.{u, m} B S hS X.1 X.2)
-    {U V : SmallEtale B S hS X.1} (φ : V ⟶ U) (r : Γ(S, ⊤)) (x : M.val.obj (op U)) :
+theorem chartRestrictLinear_smul_base (M : Modules.{u, m} B S hS X.obj X.property)
+    {U V : SmallEtale B S hS X.obj} (φ : V ⟶ U) (r : Γ(S, ⊤)) (x : M.val.obj (op U)) :
     letI : Module Γ(S, ⊤) (M.val.obj (op U) : Type m) :=
       Module.compHom _ (chartToBaseRingHom B S hS X U)
     letI : Module Γ(S, ⊤) (M.val.obj (op V) : Type m) :=
@@ -104,15 +104,15 @@ theorem chartRestrictLinear_smul_base (M : Modules.{u, m} B S hS X.1 X.2)
     Module.compHom _ (chartToBaseRingHom B S hS X U)
   let : Module Γ(S, ⊤) (M.val.obj (op V) : Type m) :=
     Module.compHom _ (chartToBaseRingHom B S hS X V)
-  show chartRestrictLinear M φ (chartToBaseRingHom B S hS X U r • x) =
+  change chartRestrictLinear M φ (chartToBaseRingHom B S hS X U r • x) =
     chartToBaseRingHom B S hS X V r • chartRestrictLinear M φ x
   rw [← chartRestrict_chartToBaseRingHom B S hS X φ r]
   exact M.val.map_smul φ.op _ x
 
 /-- **Restriction of sections along a morphism of étale charts carries `J · M(U)` into
 `J · M(V)`**, for an ideal `J` of the functions on the base. -/
-theorem chartRestrictLinear_mem_smul_top (M : Modules.{u, m} B S hS X.1 X.2)
-    {U V : SmallEtale B S hS X.1} (φ : V ⟶ U) (J : Ideal Γ(S, ⊤)) :
+theorem chartRestrictLinear_mem_smul_top (M : Modules.{u, m} B S hS X.obj X.property)
+    {U V : SmallEtale B S hS X.obj} (φ : V ⟶ U) (J : Ideal Γ(S, ⊤)) :
     letI : Module Γ(S, ⊤) (M.val.obj (op U) : Type m) :=
       Module.compHom _ (chartToBaseRingHom B S hS X U)
     letI : Module Γ(S, ⊤) (M.val.obj (op V) : Type m) :=
@@ -146,10 +146,10 @@ values over the larger one
 cartesian-ness of the source enters), those restrictions lie in `J · N(V)`
 (`AlgebraicGeometry.Space.chartRestrictLinear_mem_smul_top`), and `J · N(V)` is an
 `𝒪_X(V)`-submodule (`Stacks.Flattening.smulTopOfTower`). -/
-theorem val_app_mem_smul_top_of_forall_mem_smul_top {M N : Modules.{u, m} B S hS X.1 X.2}
-    (hM : IsCartesianOnAffineCharts M) (u : M ⟶ N) {U V : SmallEtale B S hS X.1}
-    (hU : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj U))
-    (hV : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj V))
+theorem val_app_mem_smul_top_of_forall_mem_smul_top {M N : Modules.{u, m} B S hS X.obj X.property}
+    (hM : IsCartesianOnAffineCharts M) (u : M ⟶ N) {U V : SmallEtale B S hS X.obj}
+    (hU : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj U))
+    (hV : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj V))
     (φ : V ⟶ U) (J : Ideal Γ(S, ⊤)) :
     letI : Module Γ(S, ⊤) (N.val.obj (op U) : Type m) :=
       Module.compHom _ (chartToBaseRingHom B S hS X U)
@@ -166,10 +166,10 @@ theorem val_app_mem_smul_top_of_forall_mem_smul_top {M N : Modules.{u, m} B S hS
     Module.compHom _ (chartToBaseRingHom B S hS X V)
   have htow := isScalarTower_chartRing_sections B S hS X N V
   intro h x
-  have hle : Submodule.span (chartRing B S hS X.1 X.2 V)
+  have hle : Submodule.span (chartRing B S hS X.obj X.property V)
       (Set.range fun z : M.val.obj (op U) =>
         chartRestrictLinear N φ (u.val.app (op U) z)) ≤
-      Stacks.Flattening.smulTopOfTower (A := chartRing B S hS X.1 X.2 V) J
+      Stacks.Flattening.smulTopOfTower (A := chartRing B S hS X.obj X.property V) J
         (N.val.obj (op V) : Type m) := by
     refine Submodule.span_le.2 ?_
     rintro y ⟨z, rfl⟩

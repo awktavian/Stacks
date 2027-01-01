@@ -104,7 +104,7 @@ instance (U : SpacesEtale B S hS X) :
 /-- `K^•` read in cochain degrees is bounded above. -/
 theorem koszulCochainComplex_minus (U : SpacesEtale B S hS X) :
     CochainComplex.minus _ (koszulCochainComplex B S hS X U) :=
-  (CochainComplex.minus_iff _).2 ⟨0, inferInstance⟩
+  (CochainComplex.minus_iff _ _).2 ⟨0, inferInstance⟩
 
 /-- The opposite complex of `K^•`, the contravariant argument of the Hom bicomplex: its term in
 degree `p` is `op K^p`. -/

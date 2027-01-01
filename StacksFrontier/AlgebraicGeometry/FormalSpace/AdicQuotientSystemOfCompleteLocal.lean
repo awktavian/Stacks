@@ -143,13 +143,13 @@ public theorem exists_pow_le_of_isOpen (h : IsAdic I) {J : Ideal R}
 @[ega "I 10.12.1" "Affine comparison"]
 public theorem exists_pow_le_of_isWeakIdealOfDefinition (h : IsAdic I)
     (J : { K : Ideal R // TopologicalRing.IsWeakIdealOfDefinition K }) :
-    ∃ n : ℕ, I ^ n ≤ J.1 :=
-  exists_pow_le_of_isOpen h J.2.1
+    ∃ n : ℕ, I ^ n ≤ J.val :=
+  exists_pow_le_of_isOpen h J.property.1
 
 /-- Every power of an ideal defining the topology contains a weak ideal of definition: this is
 the second cofinality condition. -/
 public theorem exists_weakIdealOfDefinition_le_pow (h : IsAdic I) (n : ℕ) :
-    ∃ J : { K : Ideal R // TopologicalRing.IsWeakIdealOfDefinition K }, J.1 ≤ I ^ n :=
+    ∃ J : { K : Ideal R // TopologicalRing.IsWeakIdealOfDefinition K }, J.val ≤ I ^ n :=
   ⟨⟨I ^ max n 1, isWeakIdealOfDefinition_pow_of_isAdic h
       (Nat.one_le_iff_ne_zero.mp (le_max_right n 1))⟩,
     Ideal.pow_le_pow_right (le_max_left n 1)⟩
@@ -167,11 +167,11 @@ structure morphism is the given one composed with the quotient map. -/
 public def quotientSystemOfSpec (hRS : B.Contains (Spec (.of R)))
     (p : Spec (.of R) ⟶ S) : QuotientSystem B S hS R where
   inSite J := by
-    have : IsClosedImmersion (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1))) :=
+    have : IsClosedImmersion (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val))) :=
       IsClosedImmersion.spec_of_surjective _ Ideal.Quotient.mk_surjective
     exact Scheme.size_lt_of_isClosedImmersion
-      (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1))) hRS
-  overS J := Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) ≫ p
+      (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val))) hRS
+  overS J := Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) ≫ p
   compatible _ _ hJL := by
     rw [← Category.assoc, ← Spec.map_comp, ← CommRingCat.ofHom_comp,
       Ideal.Quotient.factor_comp_mk]
@@ -181,7 +181,7 @@ quotient maps followed by the given morphism `Spec R ⟶ S`. -/
 public theorem quotientSystemOfSpec_overS (hRS : B.Contains (Spec (.of R)))
     (p : Spec (.of R) ⟶ S)
     (J : { K : Ideal R // TopologicalRing.IsWeakIdealOfDefinition K }) :
-    Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) ≫ p =
+    Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) ≫ p =
       (quotientSystemOfSpec (hS := hS) hRS p).overS J :=
   rfl
 
@@ -289,7 +289,7 @@ public theorem nonempty_obj_of_forall_nonempty_obj_quotient
     intro J
     obtain ⟨n, hn⟩ := exists_pow_le_of_isWeakIdealOfDefinition
       (isAdic_maximalAdicTopology hR) J
-    exact (hstage n J.1 hn (D.inSite J)).map ULift.up
+    exact (hstage n J.val hn (D.inSite J)).map ULift.up
   -- they assemble into a morphism out of the formal spectrum, which is a restriction
   let c : Limits.Cocone (formalSpectrumDiagram D) :=
     { pt := F

@@ -89,26 +89,27 @@ The closed subspace is locally Noetherian because its inclusion is a closed imme
 locally of finite type; the module on it is of finite type by Stacks 07U0 part (3); and over a
 locally Noetherian space quasi-coherent plus finite type is coherent, by Stacks 07UB. -/
 theorem isCoherent_of_modulePushforward_closedSubspace
-    (hX : HasEtaleLocalProperty B S hS X.1 (fun T : Scheme.{u} => IsLocallyNoetherian T))
-    (F : Modules.{u, u} B S hS X.1 X.2) [IsCoherent B S hS X.1 X.2 F]
-    (Z : ClosedSubspaces B S hS X.1)
-    (G : Modules.{u, u} B S hS (closedSubspaceToSpace B S hS X Z).1
-      (closedSubspaceToSpace B S hS X Z).2)
+    (hX : HasEtaleLocalProperty B S hS X.obj (fun T : Scheme.{u} => IsLocallyNoetherian T))
+    (F : Modules.{u, u} B S hS X.obj X.property) [IsCoherent B S hS X.obj X.property F]
+    (Z : ClosedSubspaces B S hS X.obj)
+    (G : Modules.{u, u} B S hS (closedSubspaceToSpace B S hS X Z).obj
+      (closedSubspaceToSpace B S hS X Z).property)
     (hG : G.IsQuasicoherentOnSite)
     (e : (modulePushforward B S hS (closedSubspaceInclusion B S hS X Z)).obj G ≅ F) :
-    IsCoherent B S hS (closedSubspaceToSpace B S hS X Z).1
-      (closedSubspaceToSpace B S hS X Z).2 G := by
-  have hZnoeth : HasEtaleLocalProperty B S hS (closedSubspaceToSpace B S hS X Z).1
+    IsCoherent B S hS (closedSubspaceToSpace B S hS X Z).obj
+      (closedSubspaceToSpace B S hS X Z).property G := by
+  have hZnoeth : HasEtaleLocalProperty B S hS (closedSubspaceToSpace B S hS X Z).obj
       (fun T : Scheme.{u} => IsLocallyNoetherian T) :=
-    hasEtaleLocalProperty_isLocallyNoetherian_of_isLocallyOfFiniteType B S hS Z.2.1 X.2 Z.1.ι
-      (isLocallyOfFiniteType_of_isClosedImmersion B S hS Z.1.ι Z.2.2) hX
-  have : Fact (HasEtaleLocalProperty B S hS (closedSubspaceToSpace B S hS X Z).1
+    hasEtaleLocalProperty_isLocallyNoetherian_of_isLocallyOfFiniteType B S hS Z.property.1
+      X.property Z.val.ι
+      (isLocallyOfFiniteType_of_isClosedImmersion B S hS Z.val.ι Z.property.2) hX
+  have : Fact (HasEtaleLocalProperty B S hS (closedSubspaceToSpace B S hS X Z).obj
       (fun V : Scheme.{u} => IsLocallyNoetherian V)) := ⟨hZnoeth⟩
   have hGft : SheafOfModules.IsFiniteTypeOnSite G :=
     isFiniteTypeOnSite_module_on_closedSubspace B S hS X F
       (isFiniteTypeOnSite_of_isCoherentOnSite B S hS X F) Z G e
   exact (isCoherent_iff_isQuasicoherentOnSite_and_isFiniteType B S hS
-    (closedSubspaceToSpace B S hS X Z).1 (closedSubspaceToSpace B S hS X Z).2 G).2
+    (closedSubspaceToSpace B S hS X Z).obj (closedSubspaceToSpace B S hS X Z).property G).2
     ⟨hG, Stacks.SheafOfModules.presheafIsFiniteType_of_isFiniteTypeOnSite G hGft⟩
 
 /-- **The scheme-theoretic support of a coherent module is a closed subspace.**
@@ -117,15 +118,15 @@ A coherent module is quasi-coherent and, being coherent on the small étale site
 type there, so this is `AlgebraicGeometry.Space.exists_isClosedSubspace_schemeTheoreticSupport`
 for `F`. -/
 theorem isClosedSubspace_schemeTheoreticSupport_of_isCoherent
-    (F : Modules.{u, u} B S hS X.1 X.2) [IsCoherent B S hS X.1 X.2 F] :
+    (F : Modules.{u, u} B S hS X.obj X.property) [IsCoherent B S hS X.obj X.property F] :
     IsClosedSubspace B S hS (schemeTheoreticSupport B S hS X F) :=
   (exists_isClosedSubspace_schemeTheoreticSupport B S hS X F
-    ‹IsCoherent B S hS X.1 X.2 F›.toIsQuasicoherentOnSite
-    ‹IsCoherent B S hS X.1 X.2 F›.toIsCoherentOnSite.isFiniteType).elim fun hZ _ => hZ
+    ‹IsCoherent B S hS X.obj X.property F›.toIsQuasicoherentOnSite
+    ‹IsCoherent B S hS X.obj X.property F›.toIsCoherentOnSite.isFiniteType).elim fun hZ _ => hZ
 
 /-- The scheme-theoretic support of a coherent module, read as a closed subspace of `X`. -/
-def coherentSchemeTheoreticSupport (F : Modules.{u, u} B S hS X.1 X.2)
-    [IsCoherent B S hS X.1 X.2 F] : ClosedSubspaces B S hS X.1 :=
+def coherentSchemeTheoreticSupport (F : Modules.{u, u} B S hS X.obj X.property)
+    [IsCoherent B S hS X.obj X.property F] : ClosedSubspaces B S hS X.obj :=
   ⟨schemeTheoreticSupport B S hS X F,
     isClosedSubspace_schemeTheoreticSupport_of_isCoherent B S hS X F⟩
 
@@ -140,18 +141,18 @@ with no such argument is
 `AlgebraicGeometry.Space.isCoherent_module_on_coherentSchemeTheoreticSupport`. -/
 @[stacks 07UG]
 theorem isCoherent_module_on_schemeTheoreticSupport
-    (hX : HasEtaleLocalProperty B S hS X.1 (fun T : Scheme.{u} => IsLocallyNoetherian T))
-    (F : Modules.{u, u} B S hS X.1 X.2) [IsCoherent B S hS X.1 X.2 F]
+    (hX : HasEtaleLocalProperty B S hS X.obj (fun T : Scheme.{u} => IsLocallyNoetherian T))
+    (F : Modules.{u, u} B S hS X.obj X.property) [IsCoherent B S hS X.obj X.property F]
     (hZ : IsClosedSubspace B S hS (schemeTheoreticSupport B S hS X F))
     (G : Modules.{u, u} B S hS
-      (closedSubspaceToSpace B S hS X ⟨schemeTheoreticSupport B S hS X F, hZ⟩).1
-      (closedSubspaceToSpace B S hS X ⟨schemeTheoreticSupport B S hS X F, hZ⟩).2)
+      (closedSubspaceToSpace B S hS X ⟨schemeTheoreticSupport B S hS X F, hZ⟩).obj
+      (closedSubspaceToSpace B S hS X ⟨schemeTheoreticSupport B S hS X F, hZ⟩).property)
     (hG : G.IsQuasicoherentOnSite)
     (e : (modulePushforward B S hS (closedSubspaceInclusion B S hS X
       ⟨schemeTheoreticSupport B S hS X F, hZ⟩)).obj G ≅ F) :
     IsCoherent B S hS
-      (closedSubspaceToSpace B S hS X ⟨schemeTheoreticSupport B S hS X F, hZ⟩).1
-      (closedSubspaceToSpace B S hS X ⟨schemeTheoreticSupport B S hS X F, hZ⟩).2 G :=
+      (closedSubspaceToSpace B S hS X ⟨schemeTheoreticSupport B S hS X F, hZ⟩).obj
+      (closedSubspaceToSpace B S hS X ⟨schemeTheoreticSupport B S hS X F, hZ⟩).property G :=
   isCoherent_of_modulePushforward_closedSubspace B S hS X hX F
     ⟨schemeTheoreticSupport B S hS X F, hZ⟩ G hG e
 
@@ -164,17 +165,17 @@ The scheme-theoretic support is read as the closed subspace
 assumed. -/
 @[stacks 07UG]
 theorem isCoherent_module_on_coherentSchemeTheoreticSupport
-    (hX : HasEtaleLocalProperty B S hS X.1 (fun T : Scheme.{u} => IsLocallyNoetherian T))
-    (F : Modules.{u, u} B S hS X.1 X.2) [IsCoherent B S hS X.1 X.2 F]
+    (hX : HasEtaleLocalProperty B S hS X.obj (fun T : Scheme.{u} => IsLocallyNoetherian T))
+    (F : Modules.{u, u} B S hS X.obj X.property) [IsCoherent B S hS X.obj X.property F]
     (G : Modules.{u, u} B S hS
-      (closedSubspaceToSpace B S hS X (coherentSchemeTheoreticSupport B S hS X F)).1
-      (closedSubspaceToSpace B S hS X (coherentSchemeTheoreticSupport B S hS X F)).2)
+      (closedSubspaceToSpace B S hS X (coherentSchemeTheoreticSupport B S hS X F)).obj
+      (closedSubspaceToSpace B S hS X (coherentSchemeTheoreticSupport B S hS X F)).property)
     (hG : G.IsQuasicoherentOnSite)
     (e : (modulePushforward B S hS (closedSubspaceInclusion B S hS X
       (coherentSchemeTheoreticSupport B S hS X F))).obj G ≅ F) :
     IsCoherent B S hS
-      (closedSubspaceToSpace B S hS X (coherentSchemeTheoreticSupport B S hS X F)).1
-      (closedSubspaceToSpace B S hS X (coherentSchemeTheoreticSupport B S hS X F)).2 G :=
+      (closedSubspaceToSpace B S hS X (coherentSchemeTheoreticSupport B S hS X F)).obj
+      (closedSubspaceToSpace B S hS X (coherentSchemeTheoreticSupport B S hS X F)).property G :=
   isCoherent_module_on_schemeTheoreticSupport B S hS X hX F
     (isClosedSubspace_schemeTheoreticSupport_of_isCoherent B S hS X F) G hG e
 

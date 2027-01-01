@@ -72,35 +72,35 @@ the étale local ring `𝒪_{X, x̄}`.
 By Stacks 05VP the geometric stalk is the base change of the Zariski stalk along
 `𝒪_{U, u} → 𝒪_{X, x̄}`, and a base change of a flat module is flat. -/
 theorem flat_geometricModuleStalk_of_flat_chartZariskiModuleStalk
-    {X : AlgebraicSpaces B S hS} {xbar : GeometricPoint B S hS X.1}
-    (V : SmallEtaleNeighborhood xbar) (F : Modules.{u, u} B S hS X.1 X.2)
+    {X : AlgebraicSpaces B S hS} {xbar : GeometricPoint B S hS X.obj}
+    (V : SmallEtaleNeighborhood xbar) (F : Modules.{u, u} B S hS X.obj X.property)
     [F.IsQuasicoherentOnSite]
-    (hflat : Module.Flat ↥(chartLocalRing B S hS X.1 V)
-      ↥(chartZariskiModuleStalk B S hS X.1 X.2 V F)) :
-    Module.Flat ↥(etaleLocalRing B S hS X.1 xbar)
+    (hflat : Module.Flat ↥(chartLocalRing B S hS X.obj V)
+      ↥(chartZariskiModuleStalk B S hS X.obj X.property V F)) :
+    Module.Flat ↥(etaleLocalRing B S hS X.obj xbar)
       ↥(geometricModuleStalk B S hS X xbar F) := by
   have := hflat
-  have htensor : Module.Flat ↥(etaleLocalRing B S hS X.1 xbar)
-      ↥(chartStalkTensorEtaleLocalRing B S hS X.1 X.2 V F) := by
-    let : Algebra ↥(chartLocalRing B S hS X.1 V) ↥(etaleLocalRing B S hS X.1 xbar) :=
-      (chartLocalRingToEtaleLocalRing B S hS X.1 X.2 V).toAlgebra
-    exact Module.Flat.baseChange ↥(chartLocalRing B S hS X.1 V)
-      ↥(etaleLocalRing B S hS X.1 xbar) ↥(chartZariskiModuleStalk B S hS X.1 X.2 V F)
-  have := isIso_chartStalkTensorComparison B S hS X.2 V F
+  have htensor : Module.Flat ↥(etaleLocalRing B S hS X.obj xbar)
+      ↥(chartStalkTensorEtaleLocalRing B S hS X.obj X.property V F) := by
+    let : Algebra ↥(chartLocalRing B S hS X.obj V) ↥(etaleLocalRing B S hS X.obj xbar) :=
+      (chartLocalRingToEtaleLocalRing B S hS X.obj X.property V).toAlgebra
+    exact Module.Flat.baseChange ↥(chartLocalRing B S hS X.obj V)
+      ↥(etaleLocalRing B S hS X.obj xbar) ↥(chartZariskiModuleStalk B S hS X.obj X.property V F)
+  have := isIso_chartStalkTensorComparison B S hS X.property V F
   exact Module.Flat.of_linearEquiv
-    (asIso (chartStalkTensorComparison B S hS X.2 V F)).symm.toLinearEquiv
+    (asIso (chartStalkTensorComparison B S hS X.property V F)).symm.toLinearEquiv
 
 /-- **A quasi-coherent module with a flat chart stalk at every geometric point is flat over its
 own algebraic space.**  If every geometric point of `X` has a small étale neighbourhood on whose
 chart the Zariski stalk of the restriction of `F` is flat over the local ring of the chart, then
 `F` is flat over `X` in the sense of Stacks 05VV read along the identity. -/
 theorem isFlatOver_id_of_forall_exists_flat_chartZariskiModuleStalk
-    {X : AlgebraicSpaces B S hS} (F : Modules.{u, u} B S hS X.1 X.2)
+    {X : AlgebraicSpaces B S hS} (F : Modules.{u, u} B S hS X.obj X.property)
     [F.IsQuasicoherentOnSite]
-    (h : ∀ xbar : GeometricPoint B S hS X.1, ∃ V : SmallEtaleNeighborhood xbar,
-      Module.Flat ↥(chartLocalRing B S hS X.1 V)
-        ↥(chartZariskiModuleStalk B S hS X.1 X.2 V F)) :
-    IsFlatOver B S hS X.2 (𝟙 X : X ⟶ X).hom F :=
+    (h : ∀ xbar : GeometricPoint B S hS X.obj, ∃ V : SmallEtaleNeighborhood xbar,
+      Module.Flat ↥(chartLocalRing B S hS X.obj V)
+        ↥(chartZariskiModuleStalk B S hS X.obj X.property V F)) :
+    IsFlatOver B S hS X.property (𝟙 X : X ⟶ X).hom F :=
   (isFlatOver_id_iff_forall_flat_geometricModuleStalk B S hS F).2 fun xbar =>
     (h xbar).elim fun V hV =>
       flat_geometricModuleStalk_of_flat_chartZariskiModuleStalk B S hS V F hV

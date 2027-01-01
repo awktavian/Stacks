@@ -173,7 +173,7 @@ theorem isFiniteLocallyFreeOfRank_two_conormalSheafDegreeOne (e : ℕ)
   have h := Stacks.Conormal.isFiniteLocallyFreeOfRank_conormalSheaf_of_smoothOfRelativeDimension
     ℐ.subschemeι f (e + 2) e
   rw [Nat.add_sub_cancel_left] at h
-  exact AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.of_iso
+  exact AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.of_iso.{u, u, u}
     (@asIso _ _ _ _ (Stacks.Conormal.conormalDegreeOneHom ℐ.subschemeι)
       (Stacks.Conormal.conormalDegreeOneHom_isIso ℐ.subschemeι)) h
 

@@ -97,44 +97,44 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X X' Y Y' : AlgebraicSpaces B S hS} (i : X' ⟶ X) (f' : X' ⟶ Y') (f : X ⟶ Y) (g : Y' ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom)
     (hf' : yoneda.relativelyRepresentable f'.hom)
-    (d : ChartDiagram B S hS Y'.1 Y.1 g.hom)
+    (d : ChartDiagram B S hS Y'.obj Y.obj g.hom)
 
 /-- The compatibility which the universal property of the base change along `f` consumes: the
 base-changed chart of `X'` maps to `X`, over the morphism `d.U ⟶ d.V` of charts of the base. -/
 theorem baseChangeChartSquareMap_cond (comm : i ≫ f = f' ≫ g) :
-    (hf'.fst d.U.1.hom ≫ i.hom) ≫ f.hom =
-      yoneda.map (hf'.snd d.U.1.hom ≫ d.g) ≫ d.V.1.hom := by
+    (hf'.fst d.U.obj.hom ≫ i.hom) ≫ f.hom =
+      yoneda.map (hf'.snd d.U.obj.hom ≫ d.g) ≫ d.V.obj.hom := by
   rw [Category.assoc, show i.hom ≫ f.hom = f'.hom ≫ g.hom from congrArg (fun k ↦ k.hom) comm,
-    ← Category.assoc, hf'.w d.U.1.hom, Category.assoc, d.comm, yoneda.map_comp, Category.assoc]
+    ← Category.assoc, hf'.w d.U.obj.hom, Category.assoc, d.comm, yoneda.map_comp, Category.assoc]
 
 /-- **The morphism of base-changed charts over `i`.**  Base change along `f'` of the chart `d.U`
 of `Y'` maps to the base change along `f` of the chart `d.V` of `Y`, by the universal property
 of the latter. -/
 def baseChangeChartSquareMap (comm : i ≫ f = f' ≫ g) :
-    (SmallEtale.toOver B S hS X'.1).obj ((smallBaseChange B S hS f' hf').obj d.U) ⟶
-      (SmallEtale.toOver B S hS X.1).obj ((smallBaseChange B S hS f hf).obj d.V) :=
-  hf.lift (hf'.fst d.U.1.hom ≫ i.hom) (hf'.snd d.U.1.hom ≫ d.g)
+    (SmallEtale.toOver B S hS X'.obj).obj ((smallBaseChange B S hS f' hf').obj d.U) ⟶
+      (SmallEtale.toOver B S hS X.obj).obj ((smallBaseChange B S hS f hf).obj d.V) :=
+  hf.lift (hf'.fst d.U.obj.hom ≫ i.hom) (hf'.snd d.U.obj.hom ≫ d.g)
     (baseChangeChartSquareMap_cond B S hS i f' f g hf' d comm)
 
 /-- The morphism of base-changed charts is a morphism of charts over `i`: that is the first
 characterizing identity of the universal property it was built by. -/
 theorem baseChangeChartSquareMap_fst (comm : i ≫ f = f' ≫ g) :
-    yoneda.map (baseChangeChartSquareMap B S hS i f' f g hf hf' d comm) ≫ hf.fst d.V.1.hom =
-      hf'.fst d.U.1.hom ≫ i.hom :=
+    yoneda.map (baseChangeChartSquareMap B S hS i f' f g hf hf' d comm) ≫ hf.fst d.V.obj.hom =
+      hf'.fst d.U.obj.hom ≫ i.hom :=
   hf.lift_fst _ _ _
 
 /-- **The chart square commutes**: the morphism of base-changed charts followed by the cartesian
 projection to `d.V` is the cartesian projection to `d.U` followed by the vertical morphism of
 `d`. -/
 theorem baseChangeChartSquareMap_snd (comm : i ≫ f = f' ≫ g) :
-    baseChangeChartSquareMap B S hS i f' f g hf hf' d comm ≫ hf.snd d.V.1.hom =
-      hf'.snd d.U.1.hom ≫ d.g :=
+    baseChangeChartSquareMap B S hS i f' f g hf hf' d comm ≫ hf.snd d.V.obj.hom =
+      hf'.snd d.U.obj.hom ≫ d.g :=
   hf.lift_snd _ _ _
 
 /-- **The diagram of étale scheme charts over `i` which the chart square is.**  Its chart of `X'`
 is the base change of `d.U` along `f'`, its chart of `X` is the base change of `d.V` along `f`,
 and its vertical morphism of schemes is `AlgebraicGeometry.Space.baseChangeChartSquareMap`. -/
-def chartDiagramOfSquare (comm : i ≫ f = f' ≫ g) : ChartDiagram B S hS X'.1 X.1 i.hom where
+def chartDiagramOfSquare (comm : i ≫ f = f' ≫ g) : ChartDiagram B S hS X'.obj X.obj i.hom where
   U := (smallBaseChange B S hS f' hf').obj d.U
   V := (smallBaseChange B S hS f hf).obj d.V
   g := baseChangeChartSquareMap B S hS i f' f g hf hf' d comm
@@ -147,15 +147,15 @@ The square of `X'` over `X` and `Y'` over `Y` being cartesian, the chart `d.U ×
 fibre product of `d.U` and `X` over `Y`, and so is `d.U ×_{d.V} (d.V ×_Y X)`; cancelling the
 representability square of `f` at `d.V` out of the pasted square is exactly that comparison. -/
 theorem isPullback_baseChangeChartSquare (sq : IsPullback i f' f g) :
-    IsPullback (baseChangeChartSquareMap B S hS i f' f g hf hf' d sq.w) (hf'.snd d.U.1.hom)
-      (hf.snd d.V.1.hom) d.g := by
+    IsPullback (baseChangeChartSquareMap B S hS i f' f g hf hf' d sq.w) (hf'.snd d.U.obj.hom)
+      (hf.snd d.V.obj.hom) d.g := by
   have hbig : IsPullback
-      (yoneda.map (baseChangeChartSquareMap B S hS i f' f g hf hf' d sq.w) ≫ hf.fst d.V.1.hom)
-      (yoneda.map (hf'.snd d.U.1.hom)) f.hom (yoneda.map d.g ≫ d.V.1.hom) := by
+      (yoneda.map (baseChangeChartSquareMap B S hS i f' f g hf hf' d sq.w) ≫ hf.fst d.V.obj.hom)
+      (yoneda.map (hf'.snd d.U.obj.hom)) f.hom (yoneda.map d.g ≫ d.V.obj.hom) := by
     rw [baseChangeChartSquareMap_fst B S hS i f' f g hf hf' d sq.w, ← d.comm]
-    exact (hf'.isPullback d.U.1.hom).paste_horiz (AlgebraicSpaces.isPullback_hom B S hS sq)
+    exact (hf'.isPullback d.U.obj.hom).paste_horiz (AlgebraicSpaces.isPullback_hom B S hS sq)
   refine IsPullback.of_map_of_faithful yoneda (IsPullback.of_right hbig ?_
-    (hf.isPullback d.V.1.hom))
+    (hf.isPullback d.V.obj.hom))
   exact (yoneda.map_comp _ _).symm.trans
     ((congrArg yoneda.map (baseChangeChartSquareMap_snd B S hS i f' f g hf hf' d sq.w)).trans
       (yoneda.map_comp _ _))
@@ -166,8 +166,8 @@ functor to schemes, which preserves fibre products. -/
 theorem isPullback_baseChangeChartSquare_scheme (sq : IsPullback i f' f g) :
     IsPullback
       ((BigFppfOver.toScheme B S hS).map (baseChangeChartSquareMap B S hS i f' f g hf hf' d sq.w))
-      ((BigFppfOver.toScheme B S hS).map (hf'.snd d.U.1.hom))
-      ((BigFppfOver.toScheme B S hS).map (hf.snd d.V.1.hom))
+      ((BigFppfOver.toScheme B S hS).map (hf'.snd d.U.obj.hom))
+      ((BigFppfOver.toScheme B S hS).map (hf.snd d.V.obj.hom))
       ((BigFppfOver.toScheme B S hS).map d.g) :=
   (isPullback_baseChangeChartSquare B S hS i f' f g hf hf' d sq).map (BigFppfOver.toScheme B S hS)
 
@@ -181,22 +181,22 @@ This is the ring-level content of the base-change clause of Stacks 02KG at a dia
 charts.  Affineness of `d.U ×_{Y'} X'` is not assumed: for a cartesian square of schemes with
 three affine corners the fourth is affine. -/
 theorem isPushout_appTop_chartSquare (sq : IsPullback i f' f g)
-    (hU : IsAffine ((SmallEtale.toOver B S hS Y'.1 ⋙ BigFppfOver.toScheme B S hS).obj d.U))
-    (hV : IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V))
-    (hW : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj
+    (hU : IsAffine ((SmallEtale.toOver B S hS Y'.obj ⋙ BigFppfOver.toScheme B S hS).obj d.U))
+    (hV : IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj d.V))
+    (hW : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj
       ((smallBaseChange B S hS f hf).obj d.V))) :
-    IsPushout ((BigFppfOver.toScheme B S hS).map (hf.snd d.V.1.hom)).appTop
+    IsPushout ((BigFppfOver.toScheme B S hS).map (hf.snd d.V.obj.hom)).appTop
       ((BigFppfOver.toScheme B S hS).map d.g).appTop
       ((BigFppfOver.toScheme B S hS).map
         (baseChangeChartSquareMap B S hS i f' f g hf hf' d sq.w)).appTop
-      ((BigFppfOver.toScheme B S hS).map (hf'.snd d.U.1.hom)).appTop := by
-  have _ : IsAffine ((BigFppfOver.toScheme B S hS).obj d.U.1.left) := hU
-  have _ : IsAffine ((BigFppfOver.toScheme B S hS).obj d.V.1.left) := hV
+      ((BigFppfOver.toScheme B S hS).map (hf'.snd d.U.obj.hom)).appTop := by
+  have _ : IsAffine ((BigFppfOver.toScheme B S hS).obj d.U.obj.left) := hU
+  have _ : IsAffine ((BigFppfOver.toScheme B S hS).obj d.V.obj.left) := hV
   have _ : IsAffine ((BigFppfOver.toScheme B S hS).obj
-    ((SmallEtale.toOver B S hS Y'.1).obj d.U)) := hU
+    ((SmallEtale.toOver B S hS Y'.obj).obj d.U)) := hU
   have _ : IsAffine ((BigFppfOver.toScheme B S hS).obj
-    ((SmallEtale.toOver B S hS Y.1).obj d.V)) := hV
-  have _ : IsAffine ((BigFppfOver.toScheme B S hS).obj (hf.pullback d.V.1.hom)) := hW
+    ((SmallEtale.toOver B S hS Y.obj).obj d.V)) := hV
+  have _ : IsAffine ((BigFppfOver.toScheme B S hS).obj (hf.pullback d.V.obj.hom)) := hW
   exact isPushout_appTop_of_isPullback
     (isPullback_baseChangeChartSquare_scheme B S hS i f' f g hf hf' d sq)
 
@@ -205,13 +205,13 @@ chart of `X` supplied by affineness of `f`: the base change of an affine chart a
 morphism is affine, Stacks 03WF. -/
 theorem isPushout_appTop_chartSquare_of_isAffineHom (sq : IsPullback i f' f g)
     (haff : IsAffineHom B S hS f.hom)
-    (hU : IsAffine ((SmallEtale.toOver B S hS Y'.1 ⋙ BigFppfOver.toScheme B S hS).obj d.U))
-    (hV : IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V)) :
-    IsPushout ((BigFppfOver.toScheme B S hS).map (hf.snd d.V.1.hom)).appTop
+    (hU : IsAffine ((SmallEtale.toOver B S hS Y'.obj ⋙ BigFppfOver.toScheme B S hS).obj d.U))
+    (hV : IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj d.V)) :
+    IsPushout ((BigFppfOver.toScheme B S hS).map (hf.snd d.V.obj.hom)).appTop
       ((BigFppfOver.toScheme B S hS).map d.g).appTop
       ((BigFppfOver.toScheme B S hS).map
         (baseChangeChartSquareMap B S hS i f' f g hf hf' d sq.w)).appTop
-      ((BigFppfOver.toScheme B S hS).map (hf'.snd d.U.1.hom)).appTop :=
+      ((BigFppfOver.toScheme B S hS).map (hf'.snd d.U.obj.hom)).appTop :=
   isPushout_appTop_chartSquare B S hS i f' f g hf hf' d sq hU hV
     (isAffine_smallBaseChange_obj B S hS f hf haff d.V hV)
 

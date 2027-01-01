@@ -57,7 +57,7 @@ source scheme, nor to the spelling of
 is the étale site of `B.inclusion.obj (B.obj S hS)`. -/
 instance isContinuous_smallEtaleCompose_inclusionMap :
     (Scheme.Etale.smallEtaleCompose (B.inclusion.map U.obj.hom)).IsContinuous
-      U.obj.left.1.smallEtaleTopology S.smallEtaleTopology :=
+      U.obj.left.obj.smallEtaleTopology S.smallEtaleTopology :=
   Scheme.Etale.smallEtaleCompose_isContinuous _
 
 variable (A : Type u') [Category.{v'} A]
@@ -68,22 +68,22 @@ site of Stacks 021B of `U` is restriction along the embedding for `S` followed b
 `U` on the site of Stacks 021B. -/
 def toEtaleSitePushforwardPostcomposeIso :
     (Scheme.Etale.smallEtaleCompose (B.inclusion.map U.obj.hom)).sheafPushforwardContinuous A
-          U.obj.left.1.smallEtaleTopology S.smallEtaleTopology ⋙
-        (toEtaleSite B U.obj.left.1 U.obj.left.property).sheafPushforwardContinuous A
-          (topology B U.obj.left.1 U.obj.left.property) U.obj.left.1.smallEtaleTopology ≅
+          U.obj.left.obj.smallEtaleTopology S.smallEtaleTopology ⋙
+        (toEtaleSite B U.obj.left.obj U.obj.left.property).sheafPushforwardContinuous A
+          (topology B U.obj.left.obj U.obj.left.property) U.obj.left.obj.smallEtaleTopology ≅
       (toEtaleSite B S hS).sheafPushforwardContinuous A (topology B S hS) S.smallEtaleTopology ⋙
         (smallEtalePostcompose B S hS U).sheafPushforwardContinuous A
-          (topology B U.obj.left.1 U.obj.left.property) (topology B S hS) := by
+          (topology B U.obj.left.obj U.obj.left.property) (topology B S hS) := by
   haveI := isContinuous_smallEtaleCompose_inclusionMap B S hS U
-  have hc1 : (toEtaleSite B U.obj.left.1 U.obj.left.property ⋙
+  have hc1 : (toEtaleSite B U.obj.left.obj U.obj.left.property ⋙
       Scheme.Etale.smallEtaleCompose (B.inclusion.map U.obj.hom)).IsContinuous
-      (topology B U.obj.left.1 U.obj.left.property) S.smallEtaleTopology :=
-    Functor.isContinuous_comp _ _ _ U.obj.left.1.smallEtaleTopology _
+      (topology B U.obj.left.obj U.obj.left.property) S.smallEtaleTopology :=
+    Functor.isContinuous_comp _ _ _ U.obj.left.obj.smallEtaleTopology _
   have hc2 : (smallEtalePostcompose B S hS U ⋙ toEtaleSite B S hS).IsContinuous
-      (topology B U.obj.left.1 U.obj.left.property) S.smallEtaleTopology :=
+      (topology B U.obj.left.obj U.obj.left.property) S.smallEtaleTopology :=
     Functor.isContinuous_comp _ _ _ (topology B S hS) _
   exact Functor.sheafPushforwardContinuousComp'
-      (F := toEtaleSite B U.obj.left.1 U.obj.left.property)
+      (F := toEtaleSite B U.obj.left.obj U.obj.left.property)
       (G := Scheme.Etale.smallEtaleCompose (B.inclusion.map U.obj.hom)) (Iso.refl _) _ _ _ _ ≪≫
     Functor.sheafPushforwardContinuousIso (toEtaleSiteCompSmallEtaleComposeIso B S hS U) _ _ _ ≪≫
       (Functor.sheafPushforwardContinuousComp' (F := smallEtalePostcompose B S hS U)
@@ -92,18 +92,18 @@ def toEtaleSitePushforwardPostcomposeIso :
 section ExtensionByZero
 
 variable
-  {LM : Sheaf U.obj.left.1.smallEtaleTopology A ⥤ Sheaf S.smallEtaleTopology A}
-  {LB : Sheaf (topology B U.obj.left.1 U.obj.left.property) A ⥤ Sheaf (topology B S hS) A}
-  {EU : Sheaf (topology B U.obj.left.1 U.obj.left.property) A ⥤
-    Sheaf U.obj.left.1.smallEtaleTopology A}
+  {LM : Sheaf U.obj.left.obj.smallEtaleTopology A ⥤ Sheaf S.smallEtaleTopology A}
+  {LB : Sheaf (topology B U.obj.left.obj U.obj.left.property) A ⥤ Sheaf (topology B S hS) A}
+  {EU : Sheaf (topology B U.obj.left.obj U.obj.left.property) A ⥤
+    Sheaf U.obj.left.obj.smallEtaleTopology A}
   {ES : Sheaf (topology B S hS) A ⥤ Sheaf S.smallEtaleTopology A}
   (adjM : LM ⊣
     (Scheme.Etale.smallEtaleCompose (B.inclusion.map U.obj.hom)).sheafPushforwardContinuous A
-      U.obj.left.1.smallEtaleTopology S.smallEtaleTopology)
+      U.obj.left.obj.smallEtaleTopology S.smallEtaleTopology)
   (adjB : LB ⊣ (smallEtalePostcompose B S hS U).sheafPushforwardContinuous A
-      (topology B U.obj.left.1 U.obj.left.property) (topology B S hS))
-  (adjU : EU ⊣ (toEtaleSite B U.obj.left.1 U.obj.left.property).sheafPushforwardContinuous A
-      (topology B U.obj.left.1 U.obj.left.property) U.obj.left.1.smallEtaleTopology)
+      (topology B U.obj.left.obj U.obj.left.property) (topology B S hS))
+  (adjU : EU ⊣ (toEtaleSite B U.obj.left.obj U.obj.left.property).sheafPushforwardContinuous A
+      (topology B U.obj.left.obj U.obj.left.property) U.obj.left.obj.smallEtaleTopology)
   (adjS : ES ⊣ (toEtaleSite B S hS).sheafPushforwardContinuous A (topology B S hS)
       S.smallEtaleTopology)
 
@@ -121,17 +121,17 @@ end ExtensionByZero
 /-- **The equivalence of the sheaves of the two presentations of the small étale site commutes
 with extension by zero**, for any chosen left adjoints of the two restrictions to `U`. -/
 def sheafEquivExtensionByZeroIso [HasLimitsOfSize.{u, u} A]
-    {LM : Sheaf U.obj.left.1.smallEtaleTopology A ⥤ Sheaf S.smallEtaleTopology A}
-    {LB : Sheaf (topology B U.obj.left.1 U.obj.left.property) A ⥤ Sheaf (topology B S hS) A}
+    {LM : Sheaf U.obj.left.obj.smallEtaleTopology A ⥤ Sheaf S.smallEtaleTopology A}
+    {LB : Sheaf (topology B U.obj.left.obj U.obj.left.property) A ⥤ Sheaf (topology B S hS) A}
     (adjM : LM ⊣
       (Scheme.Etale.smallEtaleCompose (B.inclusion.map U.obj.hom)).sheafPushforwardContinuous
-        A U.obj.left.1.smallEtaleTopology S.smallEtaleTopology)
+        A U.obj.left.obj.smallEtaleTopology S.smallEtaleTopology)
     (adjB : LB ⊣ (smallEtalePostcompose B S hS U).sheafPushforwardContinuous A
-      (topology B U.obj.left.1 U.obj.left.property) (topology B S hS)) :
-    (sheafEquiv B U.obj.left.1 U.obj.left.property A).functor ⋙ LM ≅
+      (topology B U.obj.left.obj U.obj.left.property) (topology B S hS)) :
+    (sheafEquiv B U.obj.left.obj U.obj.left.property A).functor ⋙ LM ≅
       LB ⋙ (sheafEquiv B S hS A).functor :=
   toEtaleSiteExtensionByZeroIso B S hS U A adjM adjB
-    (sheafEquiv B U.obj.left.1 U.obj.left.property A).toAdjunction
+    (sheafEquiv B U.obj.left.obj U.obj.left.property A).toAdjunction
     (sheafEquiv B S hS A).toAdjunction
 
 end AlgebraicGeometry.SmallEtale

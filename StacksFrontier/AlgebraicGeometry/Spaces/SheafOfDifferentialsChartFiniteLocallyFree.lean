@@ -50,7 +50,7 @@ the sheaf of differentials `Ω_{X/Y}` of Stacks 04CT is finite locally free on t
 site of `X` exactly when the sheaf of relative differentials `Ω_{U/V}` of the square's scheme
 morphism is finite locally free. -/
 theorem isFiniteLocallyFreeOnSite_sheafOfDifferentials_iff_chart {X Y : AlgebraicSpaces B S hS}
-    (f : X ⟶ Y) (U V : BigFppfOver B S hS) (a : yoneda.obj U ⟶ X.1) (b : yoneda.obj V ⟶ Y.1)
+    (f : X ⟶ Y) (U V : BigFppfOver B S hS) (a : yoneda.obj U ⟶ X.obj) (b : yoneda.obj V ⟶ Y.obj)
     (ψ : U ⟶ V)
     (haEtale : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf a)
@@ -67,7 +67,7 @@ theorem isFiniteLocallyFreeOnSite_sheafOfDifferentials_iff_chart {X Y : Algebrai
   have hcEt : IsEtale B S hS c.hom :=
     isEtale_of_presheaf_etale B S hS haEtale
   have hcSurj : IsSurjective B S hS c.hom :=
-    (presheafSurjective_iff_isSurjective_yoneda B S hS X.1 X.2 U a).1 haSurj
+    (presheafSurjective_iff_isSurjective_yoneda B S hS X.obj X.property U a).1 haSurj
   let e := ((modulePullbackIsoEtaleModulePullback B S hS c hcEt).app _).symm ≪≫
     (sheafOfDifferentialsEtaleLocalizationIso B S hS f c (schemeSpaceMap ψ)
       (ObjectProperty.homMk b : schemeSpace V ⟶ Y) hcEt (isEtale_of_presheaf_etale B S hS hbEtale)

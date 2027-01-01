@@ -70,9 +70,9 @@ def FibreUnitDescent (r : ℕ) (k : ℤ) (y : Y) : Prop :=
   relativeDimension C.dimensionFunction sY y = k + 1 - r →
     ∀ a : PointwiseKOneGroup C sX k, fibreRestrict C sX f y (k + 1) 1 a = a →
       fibreRestrict C sX f y k 0 (pointwiseDivisorDifferential C sX k a) = 0 →
-        ∀ ξ : pointsOfDimension C sX (k + 1), f.base ξ.1 = y →
-          ∃ c : MilnorKTheory (Y.residueField (f.base ξ.1)) 1,
-            a.1 ξ = milnorKTransport (f.residueFieldMap ξ.1).hom 1 c
+        ∀ ξ : pointsOfDimension C sX (k + 1), f.base ξ.val = y →
+          ∃ c : MilnorKTheory (Y.residueField (f.base ξ.val)) 1,
+            a.val ξ = milnorKTransport (f.residueFieldMap ξ.val).hom 1 c
 
 end Stacks.Chow
 

@@ -28,11 +28,11 @@ namespace Stacks.EtaleCohomology.Purity
 /-- The `n`-torsion of `Additive Rˣ` is the group of `n`-th roots of unity of `R`. -/
 theorem natCard_nsmul_eq_zero_units {R : Type*} [CommRing R] (n : ℕ) :
     Nat.card {x : Additive Rˣ // n • x = 0} = Nat.card (rootsOfUnity n R) := by
-  refine Nat.card_congr ⟨fun x => ⟨Additive.toMul x.1, ?_⟩, fun y => ⟨Additive.ofMul y.1, ?_⟩,
+  refine Nat.card_congr ⟨fun x => ⟨Additive.toMul x.val, ?_⟩, fun y => ⟨Additive.ofMul y.val, ?_⟩,
     fun x => rfl, fun y => rfl⟩
-  · have := congrArg Additive.toMul x.2
+  · have := congrArg Additive.toMul x.property
     rwa [toMul_nsmul, toMul_zero] at this
-  · exact y.2
+  · exact y.property
 
 variable (X : Scheme.{u}) {ℓ : ℕ} (hℓ0 : ℓ ≠ 0) (hX : IsUnit ((ℓ : ℕ) : Γ(X, ⊤)))
 
@@ -54,9 +54,9 @@ theorem natCard_sheafH_zero_rootsOfUnity_eq :
     intro y
     obtain ⟨a, ha⟩ := Stacks.Kummer.ofUnit_surjective
       (Sheaf.H.equiv₀ (Stacks.Kummer.multiplicativeSheaf.{u, 0} X) hT y)
-    show (Sheaf.H.equiv₀ _ hT (pw y)).down = ℓ • (Sheaf.H.equiv₀ _ hT y).down
+    change (Sheaf.H.equiv₀ _ hT (pw y)).down = ℓ • (Sheaf.H.equiv₀ _ hT y).down
     rw [← Sheaf.H.equiv₀_naturality, ← ha, Stacks.Kummer.powMap_app_ofUnit]
-    show Additive.ofMul (a ^ ℓ) = ℓ • Additive.ofMul a
+    change Additive.ofMul (a ^ ℓ) = ℓ • Additive.ofMul a
     rw [ofMul_pow]
   have hrange : ∀ y, y ∈ (Sheaf.H.map.{u + 1} (Stacks.Kummer.rootsOfUnityι.{u, 0} X ℓ) 0).range ↔
       ℓ • E y = 0 := by
@@ -68,7 +68,7 @@ theorem natCard_sheafH_zero_rootsOfUnity_eq :
     (fun x => ⟨E (Sheaf.H.map.{u + 1} (Stacks.Kummer.rootsOfUnityι.{u, 0} X ℓ) 0 x),
       (hrange _).1 ⟨x, rfl⟩⟩) ⟨fun a b h => hinj (E.injective (congrArg Subtype.val h)),
       fun z => ?_⟩)
-  obtain ⟨x, hx⟩ := (hrange (E.symm z.1)).2 (by simpa using z.2)
+  obtain ⟨x, hx⟩ := (hrange (E.symm z.val)).2 (by simpa using z.property)
   exact ⟨x, Subtype.ext (by simp [hx])⟩
 
 include hℓ0 hX in

@@ -189,8 +189,8 @@ theorem val_completionSubfunctorColimitComparison_ι {I : Type (u + 1)} [Preorde
     (z : ((completionSubfunctorDiagram B S hS E Y c hc W).obj i).obj (Opposite.op V)) :
     ((completionSubfunctorColimitComparison B S hS E Y c hc W).app (Opposite.op V)
         ((colimit.ι (completionSubfunctorDiagram B S hS E Y c hc W) i).app
-          (Opposite.op V) z)).1 =
-      (c i).hom.app (Opposite.op V) z.1 :=
+          (Opposite.op V) z)).val =
+      (c i).hom.app (Opposite.op V) z.val :=
   congrArg Subtype.val (ConcreteCategory.congr_hom (NatTrans.congr_app
     (ι_comp_completionSubfunctorColimitComparison B S hS E Y c hc W i) (Opposite.op V)) z)
 
@@ -227,20 +227,20 @@ theorem isLocallySurjective_completionSubfunctorColimitComparison {I : Type (u +
   constructor
   intro U s
   obtain ⟨Sv, hSv, hall⟩ := Stacks.Sites.FilteredColimitSections.exists_local_section' E U
-    (e.hom.hom.app (Opposite.op U) s.1)
+    (e.hom.hom.app (Opposite.op U) s.val)
   refine (BigFppfOver.topology B S hS).superset_covering ?_ hSv
   intro V g hg
   obtain ⟨k, y, hy⟩ := hall g hg
-  have hunit : e.inv.hom.app (Opposite.op U) (e.hom.hom.app (Opposite.op U) s.1) = s.1 :=
+  have hunit : e.inv.hom.app (Opposite.op U) (e.hom.hom.app (Opposite.op U) s.val) = s.val :=
     ConcreteCategory.congr_hom
       (congrArg (fun φ : Y ⟶ Y => φ.hom.app (Opposite.op U)) e.hom_inv_id :
-        e.hom.hom.app (Opposite.op U) ≫ e.inv.hom.app (Opposite.op U) = 𝟙 _) s.1
-  have hck : (c k).hom.app (Opposite.op V) y = Y.obj.map g.op s.1 := by
+        e.hom.hom.app (Opposite.op U) ≫ e.inv.hom.app (Opposite.op U) = 𝟙 _) s.val
+  have hck : (c k).hom.app (Opposite.op V) y = Y.obj.map g.op s.val := by
     rw [hom_app_apply_of_eq_colimit_ι B S hS E Y c e hce k V y, hy,
       NatTrans.naturality_apply e.inv.hom g.op, hunit]
   have hyimg : Space.HasImageInULift B S hS Y.obj W V ((c k).hom.app (Opposite.op V) y) := by
     rw [hck]
-    exact (Space.completionSubfunctorULift B S hS Y.obj W).map g.op s.2
+    exact (Space.completionSubfunctorULift B S hS Y.obj W).map g.op s.property
   exact ⟨(colimit.ι (completionSubfunctorDiagram B S hS E Y c hc W) k).app (Opposite.op V)
       ⟨y, hasImageInULift_of_hasImageInULift_image B S hS E Y c W k V y hyimg⟩,
     Subtype.ext ((val_completionSubfunctorColimitComparison_ι B S hS E Y c hc W k V _).trans hck)⟩
@@ -273,22 +273,22 @@ theorem isLocallyInjective_completionSubfunctorColimitComparison {I : Type (u + 
       (Opposite.op U) a = x := ha
   have hb' : (colimit.ι (completionSubfunctorDiagram B S hS E Y c hc W) k).app
       (Opposite.op U) b = y := hb
-  have hstage : (c k).hom.app (Opposite.op U) a.1 = (c k).hom.app (Opposite.op U) b.1 := by
+  have hstage : (c k).hom.app (Opposite.op U) a.val = (c k).hom.app (Opposite.op U) b.val := by
     rw [← val_completionSubfunctorColimitComparison_ι B S hS E Y c hc W k U a,
       ← val_completionSubfunctorColimitComparison_ι B S hS E Y c hc W k U b, ha', hb', hxy]
   have hunit : ∀ z, e.hom.hom.app (Opposite.op U) (e.inv.hom.app (Opposite.op U) z) = z :=
     fun z ↦ ConcreteCategory.congr_hom
       (congrArg (fun φ : colimit E ⟶ colimit E => φ.hom.app (Opposite.op U)) e.inv_hom_id :
         e.inv.hom.app (Opposite.op U) ≫ e.hom.hom.app (Opposite.op U) = 𝟙 _) z
-  have hcolim : (colimit.ι E k).hom.app (Opposite.op U) a.1 =
-      (colimit.ι E k).hom.app (Opposite.op U) b.1 := by
-    rw [← hunit ((colimit.ι E k).hom.app (Opposite.op U) a.1),
-      ← hunit ((colimit.ι E k).hom.app (Opposite.op U) b.1)]
+  have hcolim : (colimit.ι E k).hom.app (Opposite.op U) a.val =
+      (colimit.ι E k).hom.app (Opposite.op U) b.val := by
+    rw [← hunit ((colimit.ι E k).hom.app (Opposite.op U) a.val),
+      ← hunit ((colimit.ι E k).hom.app (Opposite.op U) b.val)]
     refine congrArg (e.hom.hom.app (Opposite.op U)) ?_
-    rwa [← hom_app_apply_of_eq_colimit_ι B S hS E Y c e hce k U a.1,
-      ← hom_app_apply_of_eq_colimit_ι B S hS E Y c e hce k U b.1]
+    rwa [← hom_app_apply_of_eq_colimit_ι B S hS E Y c e hce k U a.val,
+      ← hom_app_apply_of_eq_colimit_ι B S hS E Y c e hce k U b.val]
   obtain ⟨Sv, hSv, hall⟩ := Stacks.Sites.FilteredColimitSections.exists_local_transition' E U k
-    a.1 b.1 hcolim
+    a.val b.val hcolim
   refine (BigFppfOver.topology B S hS).superset_covering ?_ hSv
   intro V g hg
   obtain ⟨l, w, hw⟩ := hall g hg
@@ -304,7 +304,7 @@ theorem isLocallyInjective_completionSubfunctorColimitComparison {I : Type (u + 
       (colimit.ι (completionSubfunctorDiagram B S hS E Y c hc W) k) g.op z]
     exact (ConcreteCategory.congr_hom (NatTrans.congr_app
       (colimit.w (completionSubfunctorDiagram B S hS E Y c hc W) w) (Opposite.op V)) _).symm
-  show (colimit (completionSubfunctorDiagram B S hS E Y c hc W)).map g.op x =
+  change (colimit (completionSubfunctorDiagram B S hS E Y c hc W)).map g.op x =
     (colimit (completionSubfunctorDiagram B S hS E Y c hc W)).map g.op y
   rw [← ha', ← hb', key a, key b]
   exact congrArg _ (Subtype.ext hw)
@@ -894,9 +894,12 @@ completion `X_{/W}` satisfies the set-theoretic condition of Stacks 0AIS.
 
 The condition does not follow from the affine presentation of `X_{/W}`: that presentation is
 indexed by a disjoint union of the indices of the presentations of the stages, which is why
-`AlgebraicGeometry.FormalSpace.isAffineFormalAlgebraicSpace_colimit` (Stacks 0GVM) carries the
-condition as a hypothesis. It follows instead from the condition *for `X`*, which an affine
-formal algebraic space satisfies by definition. That condition gives a surjection onto `X` from
+`AlgebraicGeometry.FormalSpace.isAffineFormalAlgebraicSpace_colimit`, the version of Stacks 0GVM
+assuming the set-theoretic condition, carries the condition as a hypothesis (Stacks 0GVM itself
+is `AlgebraicGeometry.FormalSpace.isAffineFormalAlgebraicSpace_colimit_iff` and
+`AlgebraicGeometry.FormalSpace.isAffineFormalAlgebraicSpace_colimit_of_cofinal`).
+It follows instead from the condition *for `X`*, which an affine formal algebraic space
+satisfies by definition. That condition gives a surjection onto `X` from
 the fppf sheaf `h_U` of an object `U` of the site;
 `AlgebraicGeometry.FormalSpace.epi_completionSheafMapULift` turns it into a surjection of the
 completion of `h_U` along the inverse image of `W` onto `X_{/W}`; the completion of `h_U`
@@ -1038,10 +1041,6 @@ on `isAffineFormalAlgebraicSpace_completionAlong'` above"]
 theorem completionOfAffineIsAffine : CompletionOfAffineIsAffine' B S hS := fun Y hY W hW ↦
   ⟨satisfiesSetTheoreticCondition_completionSheafULift B S hS Y hY W hW,
     exists_affinePresentation_completionSheafULift' B S hS Y hY W hW⟩
-
-add_to_stacks 0GVS "the completion of a formal algebraic space along a closed subset of its \
-reduction, defined for an arbitrary morphism into the space and an arbitrary subset of the \
-points of its source" AlgebraicGeometry.FormalSpace.completionAlong
 
 end AlgebraicGeometry.FormalSpace
 

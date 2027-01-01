@@ -60,7 +60,7 @@ lemma nonempty_relVertHom_iff
     (hY : Y ⋙ RelProdP p q F = p𝒯) (hF : F ⋙ q = p) (a : 𝒯) :
     Nonempty (RelVertHom p𝒯 Y a) ↔
       ∃ β : (Y.obj a).x ⟶ (Y.obj a).y, F.map β = (Y.obj a).iso.hom := by
-  refine ⟨fun ⟨m⟩ ↦ ⟨m.1.1, m.2⟩, fun ⟨β, hβ⟩ ↦ ?_⟩
+  refine ⟨fun ⟨m⟩ ↦ ⟨m.val.val, m.property⟩, fun ⟨β, hβ⟩ ↦ ?_⟩
   have h := isHomLift_id_of_map_eq_iso hF (Y.obj a) β hβ
   rw [base_eq_of_obj hY a] at h
   exact ⟨⟨⟨β, h⟩, hβ⟩⟩

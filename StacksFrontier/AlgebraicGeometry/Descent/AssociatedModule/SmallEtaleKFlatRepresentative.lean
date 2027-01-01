@@ -146,19 +146,25 @@ def etalePullbackIso : etalePullback B S hS ≅ associatedModuleOfSheaf B S hS :
     pullbackModulesToZariskiIso B S hS
 
 /-- `ε^*` is exact on the left, the associated-module functor being so (Stacks 08H8). -/
-instance preservesFiniteLimits_etalePullback : PreservesFiniteLimits (etalePullback B S hS) :=
+theorem preservesFiniteLimits_etalePullback : PreservesFiniteLimits (etalePullback B S hS) :=
   @preservesFiniteLimits_of_natIso _ _ _ _ _ _ (etalePullbackIso B S hS).symm
     (preservesFiniteLimits_associatedModuleOfSheaf B S hS)
 
+attribute [local instance] AlgebraicGeometry.SmallEtale.preservesFiniteLimits_etalePullback
+
 /-- `ε^*` is exact on the right, being a left adjoint. -/
-instance preservesFiniteColimits_etalePullback : PreservesFiniteColimits (etalePullback B S hS) :=
+theorem preservesFiniteColimits_etalePullback : PreservesFiniteColimits (etalePullback B S hS) :=
   @preservesFiniteColimits_of_natIso _ _ _ _ _ _ (etalePullbackIso B S hS).symm
     (preservesFiniteColimits_associatedModuleOfSheaf B S hS)
 
+attribute [local instance] AlgebraicGeometry.SmallEtale.preservesFiniteColimits_etalePullback
+
 /-- `ε^*` is additive. -/
-instance additive_etalePullback : (etalePullback B S hS).Additive :=
+theorem additive_etalePullback : (etalePullback B S hS).Additive :=
   @Functor.additive_of_iso _ _ _ _ _ _ _ (additive_associatedModuleOfSheaf B S hS) _
     (etalePullbackIso B S hS).symm
+
+attribute [local instance] AlgebraicGeometry.SmallEtale.additive_etalePullback
 
 /-- `ε^*` on cochain complexes, degreewise. -/
 abbrev etalePullbackComplex :

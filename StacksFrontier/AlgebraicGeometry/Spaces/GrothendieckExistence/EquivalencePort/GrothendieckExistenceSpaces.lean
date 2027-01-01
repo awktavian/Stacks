@@ -50,13 +50,14 @@ vanishes. -/
 theorem C1573.essSurj_completionFunctorProperOver_of_isEmpty [IsNoetherianRing A] (I : Ideal A)
     (X : AlgebraicSpaces B (Spec (.of A)) hA) (f : X ⟶ schemeSpace (baseObject A B hA))
     (hf : IsLocallyOfFiniteType B (Spec (.of A)) hA f.hom)
-    (hX : IsEmpty (points B (Spec (.of A)) hA X.1)) :
+    (hX : IsEmpty (points B (Spec (.of A)) hA X.obj)) :
     letI := fact_isLocallyNoetherian_of_baseObject X f hf
-    (completionFunctorProperOver B (Spec (.of A)) hA X.1 (schemeSpace (baseObject A B hA)).1 X.2
-      (schemeSpace (baseObject A B hA)).2 f.hom hf (baseIdealSubmodule X.1 X.2 I)
-      (isQuasicoherentOnSite_baseIdealSubmodule (X := X.1) (hX := X.2) I)).EssSurj := by
+    (completionFunctorProperOver B (Spec (.of A)) hA X.obj (schemeSpace (baseObject A B hA)).obj
+        X.property
+      (schemeSpace (baseObject A B hA)).property f.hom hf (baseIdealSubmodule X.obj X.property I)
+      (isQuasicoherentOnSite_baseIdealSubmodule (X := X.obj) (hX := X.property) I)).EssSurj := by
   let := fact_isLocallyNoetherian_of_baseObject X f hf
-  have hz : ∀ M : Modules.{u, u} B (Spec (.of A)) hA X.1 X.2, IsZero M := fun M =>
+  have hz : ∀ M : Modules.{u, u} B (Spec (.of A)) hA X.obj X.property, IsZero M := fun M =>
     isZero_of_supportOfSheaf_eq_empty B (Spec (.of A)) hA X M (Set.eq_empty_of_isEmpty _)
   refine ⟨fun E => ⟨⟨⟨E.obj.obj.obj (op 0), E.obj.property.1 0⟩, E.property⟩, ⟨?_⟩⟩⟩
   refine (ObjectProperty.fullyFaithfulι _).preimageIso
@@ -79,54 +80,57 @@ theorem C1573.essSurj_completionFunctorProperOver_of_isClosedImmersion [IsNoethe
       ∀ (g : W ⟶ schemeSpace (baseObject A B hA))
         (hg : IsLocallyOfFiniteType B (Spec (.of A)) hA g.hom),
       letI := fact_isLocallyNoetherian_of_baseObject W g hg
-      (completionFunctorProperOver B (Spec (.of A)) hA W.1 (schemeSpace (baseObject A B hA)).1
-        W.2 (schemeSpace (baseObject A B hA)).2 g.hom hg (baseIdealSubmodule W.1 W.2 I)
-        (isQuasicoherentOnSite_baseIdealSubmodule (X := W.1) (hX := W.2) I)).EssSurj := by
+      (completionFunctorProperOver B (Spec (.of A)) hA W.obj (schemeSpace (baseObject A B hA)).obj
+        W.property (schemeSpace (baseObject A B hA)).property g.hom hg
+            (baseIdealSubmodule W.obj W.property I)
+        (isQuasicoherentOnSite_baseIdealSubmodule (X := W.obj) (hX := W.property) I)).EssSurj := by
   have hXN := isNoetherian_of_isFiniteType_baseObject X f hf hsep
-  have : TopologicalSpace.NoetherianSpace (points B (Spec (.of A)) hA X.1) :=
-    noetherianSpace_of_isQuasiCompact_of_isLocallyNoetherian B (Spec (.of A)) hA X.1 X.2 hXN.1
+  have : TopologicalSpace.NoetherianSpace (points B (Spec (.of A)) hA X.obj) :=
+    noetherianSpace_of_isQuasiCompact_of_isLocallyNoetherian B (Spec
+        (.of A)) hA X.obj X.property hXN.1
       hXN.2.2
-  let P : TopologicalSpace.Closeds (points B (Spec (.of A)) hA X.1) → Prop := fun T =>
+  let P : TopologicalSpace.Closeds (points B (Spec (.of A)) hA X.obj) → Prop := fun T =>
     ∀ (W : AlgebraicSpaces B (Spec (.of A)) hA) (i : W ⟶ X),
       IsClosedImmersion B (Spec (.of A)) hA i.hom →
-      Set.range (pointsMap B (Spec (.of A)) hA W.1 i.hom) ⊆ T →
+      Set.range (pointsMap B (Spec (.of A)) hA W.obj i.hom) ⊆ T →
       ∀ (g : W ⟶ schemeSpace (baseObject A B hA))
         (hg : IsLocallyOfFiniteType B (Spec (.of A)) hA g.hom),
       let := fact_isLocallyNoetherian_of_baseObject W g hg
-      (completionFunctorProperOver B (Spec (.of A)) hA W.1 (schemeSpace (baseObject A B hA)).1
-        W.2 (schemeSpace (baseObject A B hA)).2 g.hom hg (baseIdealSubmodule W.1 W.2 I)
-        (isQuasicoherentOnSite_baseIdealSubmodule (X := W.1) (hX := W.2) I)).EssSurj
+      (completionFunctorProperOver B (Spec (.of A)) hA W.obj (schemeSpace (baseObject A B hA)).obj
+        W.property (schemeSpace (baseObject A B hA)).property g.hom hg
+            (baseIdealSubmodule W.obj W.property I)
+        (isQuasicoherentOnSite_baseIdealSubmodule (X := W.obj) (hX := W.property) I)).EssSurj
   have key : ∀ T, P T := by
     intro T
     induction T using WellFoundedLT.induction with
     | _ T IH =>
     intro W i hi hT g hg
     let := fact_isLocallyNoetherian_of_baseObject W g hg
-    by_cases hW : IsEmpty (points B (Spec (.of A)) hA W.1)
+    by_cases hW : IsEmpty (points B (Spec (.of A)) hA W.obj)
     · exact essSurj_completionFunctorProperOver_of_isEmpty I W g hg hW
-    · have hne : Nonempty (points B (Spec (.of A)) hA W.1) := not_isEmpty_iff.1 hW
+    · have hne : Nonempty (points B (Spec (.of A)) hA W.obj) := not_isEmpty_iff.1 hW
       have hgi : g = i ≫ f := eq_of_baseObject _ _
       have hgf : IsFiniteType B (Spec (.of A)) hA g.hom := by
         rw [hgi]
-        exact isFiniteType_comp' B (Spec (.of A)) hA i.hom f.hom X.2
-          (schemeSpace (baseObject A B hA)).2
+        exact isFiniteType_comp' B (Spec (.of A)) hA i.hom f.hom X.property
+          (schemeSpace (baseObject A B hA)).property
           (isFiniteType_of_isClosedImmersion B (Spec (.of A)) hA i.hom hi) hf
       have hgs : IsSeparated B (Spec (.of A)) hA g.hom := by
         rw [hgi]
         exact isSeparated_comp B (Spec (.of A)) hA i.hom f.hom
           (isSeparated_of_isClosedImmersion B (Spec (.of A)) hA i.hom hi) hsep
-      have hinj := injective_pointsMap_of_isImmersion B (Spec (.of A)) hA X.2 i.hom
+      have hinj := injective_pointsMap_of_isImmersion B (Spec (.of A)) hA X.property i.hom
         (isImmersion_of_isClosedImmersion B (Spec (.of A)) hA hi)
       refine ⟨fun E => essImage_completionFunctorProperOver_of_essSurj_closedSubspaces I W g hgf hgs
         hne (fun W' j hj hj' => ?_) E⟩
       have hji : IsClosedImmersion B (Spec (.of A)) hA (j ≫ i).hom :=
         isClosedImmersion_comp B (Spec (.of A)) hA j.hom i.hom hj hi
-      let T' : TopologicalSpace.Closeds (points B (Spec (.of A)) hA X.1) :=
-        ⟨_, isClosed_range_pointsMap_of_isClosedImmersion B (Spec (.of A)) hA X.2 _ hji⟩
+      let T' : TopologicalSpace.Closeds (points B (Spec (.of A)) hA X.obj) :=
+        ⟨_, isClosed_range_pointsMap_of_isClosedImmersion B (Spec (.of A)) hA X.property _ hji⟩
       have hle : T' ≤ T := by
         rintro _ ⟨w, rfl⟩
         refine hT ⟨pointsMap B (Spec (.of A)) hA _ j.hom w, ?_⟩
-        show _ = pointsMap B (Spec (.of A)) hA _ (j.hom ≫ i.hom) w
+        change _ = pointsMap B (Spec (.of A)) hA _ (j.hom ≫ i.hom) w
         rw [pointsMap_comp]
         rfl
       have hlt : T' < T := by
@@ -155,15 +159,17 @@ theorem C1573.isEquivalence_completionFunctorProperOver [IsNoetherianRing A] (I 
     (f : X ⟶ schemeSpace (baseObject A B hA)) (hf : IsFiniteType B (Spec (.of A)) hA f.hom)
     (hsep : IsSeparated B (Spec (.of A)) hA f.hom) :
     letI := fact_isLocallyNoetherian_of_baseObject X f hf.1
-    (completionFunctorProperOver B (Spec (.of A)) hA X.1 (schemeSpace (baseObject A B hA)).1 X.2
-      (schemeSpace (baseObject A B hA)).2 f.hom hf.1 (baseIdealSubmodule X.1 X.2 I)
-      (isQuasicoherentOnSite_baseIdealSubmodule (X := X.1) (hX := X.2) I)).IsEquivalence := by
+    (completionFunctorProperOver B (Spec (.of A)) hA X.obj (schemeSpace (baseObject A B hA)).obj
+        X.property
+      (schemeSpace (baseObject A B hA)).property f.hom hf.1 (baseIdealSubmodule X.obj X.property I)
+      (isQuasicoherentOnSite_baseIdealSubmodule (X := X.obj) (hX := X.property)
+          I)).IsEquivalence := by
   let := fact_isLocallyNoetherian_of_baseObject X f hf.1
   have hFF := completionFunctorProperOverFullyFaithful (X := X) I f hf.1
   have := hFF.full
   have := hFF.faithful
   have := essSurj_completionFunctorProperOver_of_isClosedImmersion I X f hf hsep X (𝟙 X)
-    (isClosedImmersion_of_isIso B (Spec (.of A)) hA (𝟙 X.1)) f hf.1
+    (isClosedImmersion_of_isIso B (Spec (.of A)) hA (𝟙 X.obj)) f hf.1
   exact { }
 
 end AlgebraicGeometry.Space

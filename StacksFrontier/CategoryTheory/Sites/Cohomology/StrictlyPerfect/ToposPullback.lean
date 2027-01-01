@@ -110,11 +110,11 @@ lemma isStrictlyPerfect_map [PreservesColimitsOfSize.{0, 0} F] [F.PreservesZeroM
 
 end Functorial
 
-section RingedTopos
+section RingedSite
 
 open Stacks.Sheaves.RingedToposModules AlgebraicGeometry
 
-variable {X : RingedTopos.{v, u, 0}} {Y : RingedTopos.{v', u', 0}}
+variable {X : RingedSite.{u, v, 0}} {Y : RingedSite.{u', v', 0}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{0} RingCat.{0})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{0} RingCat.{0})]
   [X.J.HasSheafCompose (forget RingCat.{0})] [Y.J.HasSheafCompose (forget RingCat.{0})]
@@ -152,7 +152,7 @@ theorem isStrictlyPerfect_pullbackModules
     (Stacks.SheafOfModules.Tensor.ringSheaf X.O) f.pullbackModules
     (pullbackModulesObjUnitIso f) hE
 
-end RingedTopos
+end RingedSite
 
 end Stacks.Sheaves.StrictlyPerfectPullback
 

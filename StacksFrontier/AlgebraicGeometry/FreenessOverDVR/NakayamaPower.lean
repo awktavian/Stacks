@@ -53,8 +53,8 @@ theorem bijective_of_bijective_reduction (ht : t ∈ IsLocalRing.maximalIdeal R)
     (hpker : ∀ m, p m = 0 ↔ ∃ v, t ^ j • v = m) (hqker : ∀ n, q n = 0 ↔ ∃ v, t ^ j • v = n)
     (ψ : M' →ₗ[R] N') (hψ : Function.Injective ψ ∧ Function.Surjective ψ)
     (hcomm : ∀ m, q (α m) = ψ (p m)) : Function.Bijective α := by
-  have hjac : Ideal.span {t} ≤ Ideal.jacobson ⊥ :=
-    (Ideal.span_singleton_le_iff_mem _).2 (IsLocalRing.maximalIdeal_le_jacobson ⊥ ht)
+  have hjac : Ideal.span {t} ≤ Ring.jacobson R :=
+    (Ideal.span_singleton_le_iff_mem _).2 ((IsLocalRing.ringJacobson_eq_maximalIdeal R).ge ht)
   -- Surjectivity, by Nakayama's lemma for `N`.
   have hsurj : Function.Surjective α := by
     have hle : (⊤ : Submodule R N) ≤ LinearMap.range α ⊔ Ideal.span {t} • ⊤ := by
@@ -67,7 +67,7 @@ theorem bijective_of_bijective_reduction (ht : t ∈ IsLocalRing.maximalIdeal R)
       exact Submodule.add_mem_sup (LinearMap.mem_range_self α m)
         (hv ▸ pow_smul_mem_span_smul hj Submodule.mem_top)
     exact LinearMap.range_eq_top.1 (top_le_iff.1
-      (Submodule.le_of_le_smul_of_le_jacobson_bot Module.Finite.fg_top hjac hle))
+      (Submodule.le_of_le_smul_of_le_jacobson Module.Finite.fg_top hjac hle))
   refine ⟨?_, hsurj⟩
   -- Injectivity: a section of `α` splits off the kernel, which is then killed by Nakayama.
   obtain ⟨σ, hσ⟩ := Module.projective_lifting_property α LinearMap.id hsurj
@@ -88,6 +88,6 @@ theorem bijective_of_bijective_reduction (ht : t ∈ IsLocalRing.maximalIdeal R)
     have hσ0 : t ^ j • σ (α y) = 0 := by rw [← map_smul, ← map_smul, hk0, map_zero]
     have hy : t ^ j • y = t ^ j • ρ y := by simp [ρ, smul_sub, hσ0]
     exact hy ▸ pow_smul_mem_span_smul hj (hρker y)
-  exact LinearMap.ker_eq_bot.1 (Submodule.eq_bot_of_le_smul_of_le_jacobson_bot _ _ hfg hle hjac)
+  exact LinearMap.ker_eq_bot.1 (Submodule.eq_bot_of_le_smul_of_le_jacobson _ _ hfg hle hjac)
 
 end Stacks.AlgebraicGeometry.FreenessOverDVR

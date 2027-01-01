@@ -215,12 +215,12 @@ theorem valuativeCriterion_of_isClosedImmersion (p : F ⟶ G)
 
 section Relocalize
 
-variable (U : BigFppfOver B S hS) (F' : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
+variable (U : BigFppfOver B S hS) (F' : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
 
 /-- The factorization through `U` carried by a scheme of the big fppf site lying over `U`, read as
 a morphism of the big fppf site of `S`. -/
 noncomputable abbrev overFactorization {T : Scheme.{u}} (hT : B.Contains T)
-    (c : T ⟶ U.left.1) : B.obj hT ⟶ B.obj U.left.2 :=
+    (c : T ⟶ U.left.obj) : B.obj hT ⟶ B.obj U.left.property :=
   ObjectProperty.homMk c
 
 /-- The inclusion of the generic point of the spectrum of a valuation ring, as a morphism of the
@@ -228,24 +228,24 @@ big fppf site of a scheme `U` of the big fppf site of `S`. -/
 noncomputable abbrev genericInclusion {R : Type u} [CommRing R] [IsDomain R] [ValuationRing R]
     {K : Type u} [Field K] [Algebra R K] [IsFractionRing R K]
     (hR : B.Contains (Spec (.of R))) (hK : B.Contains (Spec (.of K)))
-    (b : Spec (.of R) ⟶ U.left.1) :
-    siteObject B U.left.1 U.left.2 hK
+    (b : Spec (.of R) ⟶ U.left.obj) :
+    siteObject B U.left.obj U.left.property hK
         (Spec.map (CommRingCat.ofHom (algebraMap R K)) ≫ b) ⟶
-      siteObject B U.left.1 U.left.2 hR b :=
+      siteObject B U.left.obj U.left.property hR b :=
   Over.homMk (ObjectProperty.homMk (Spec.map (CommRingCat.ofHom (algebraMap R K))) :
     B.obj hK ⟶ B.obj hR)
 
 variable {R : Type u} [CommRing R] [IsDomain R] [ValuationRing R]
   {K : Type u} [Field K] [Algebra R K] [IsFractionRing R K]
   (hR : B.Contains (Spec (.of R))) (hK : B.Contains (Spec (.of K)))
-  (b : Spec (.of R) ⟶ U.left.1)
+  (b : Spec (.of R) ⟶ U.left.obj)
 
 /-- The valuative square over `S` for the structural morphism of the relocalization of `F'`
 attached to a section of `F'` over the generic point of the spectrum of a valuation ring lying
 over `U`: its generic point is that section, carrying the factorization through `U` it is defined
 over, and its bottom edge is the factorization of the spectrum of the valuation ring. -/
 private noncomputable def relocalizeSquare
-    (s : F'.obj (Opposite.op (siteObject B U.left.1 U.left.2 hK
+    (s : F'.obj (Opposite.op (siteObject B U.left.obj U.left.property hK
       (Spec.map (CommRingCat.ofHom (algebraMap R K)) ≫ b))))
     (hgen : overFactorization B S hS U hK
           (Spec.map (CommRingCat.ofHom (algebraMap R K)) ≫ b) ≫ U.hom =
@@ -271,7 +271,7 @@ private noncomputable def relocalizeSquare
 /-- Restricting the relocalization of a section of `F'` over the spectrum of a valuation ring
 along the inclusion of the generic point is the relocalization of its restriction. -/
 private theorem relocalizeMk_map_genericInclusion
-    (t : F'.obj (Opposite.op (siteObject B U.left.1 U.left.2 hR b)))
+    (t : F'.obj (Opposite.op (siteObject B U.left.obj U.left.property hR b)))
     (h₀ : overFactorization B S hS U hR b ≫ U.hom = (siteObject B S hS hR (b ≫ U.hom.hom)).hom)
     (hgen : overFactorization B S hS U hK
           (Spec.map (CommRingCat.ofHom (algebraMap R K)) ≫ b) ≫ U.hom =
@@ -308,9 +308,9 @@ prescribes its factorization to be that very morphism, so the section of `F'` it
 over the spectrum of `R` read over `U`; the top triangle is the extension property. -/
 theorem exists_extension_of_isClosedImmersion_relocalizeToYoneda
     (hci : IsClosedImmersion B S hS (OverShriek.relocalizeToYoneda U.hom F'))
-    (s : F'.obj (Opposite.op (siteObject B U.left.1 U.left.2 hK
+    (s : F'.obj (Opposite.op (siteObject B U.left.obj U.left.property hK
       (Spec.map (CommRingCat.ofHom (algebraMap R K)) ≫ b)))) :
-    ∃ t : F'.obj (Opposite.op (siteObject B U.left.1 U.left.2 hR b)),
+    ∃ t : F'.obj (Opposite.op (siteObject B U.left.obj U.left.property hR b)),
       F'.map (genericInclusion B S hS U hR hK b).op t = s := by
   have hgen : overFactorization B S hS U hK
         (Spec.map (CommRingCat.ofHom (algebraMap R K)) ≫ b) ≫ U.hom =
@@ -325,11 +325,11 @@ theorem exists_extension_of_isClosedImmersion_relocalizeToYoneda
     (relocalizeSquare B S hS U F' hR hK b s hgen hspec)
   -- read off the factorization through `U` and the section of `F'` that the lift carries
   obtain ⟨ψ₀, t₀, h₀, hL⟩ :
-      ∃ (ψ₀ : (siteObject B S hS hR (b ≫ U.hom.hom)).left ⟶ B.obj U.left.2)
+      ∃ (ψ₀ : (siteObject B S hS hR (b ≫ U.hom.hom)).left ⟶ B.obj U.left.property)
         (t₀ : F'.obj (Opposite.op (Over.mk ψ₀)))
         (h₀ : ψ₀ ≫ U.hom = (siteObject B S hS hR (b ≫ U.hom.hom)).hom),
         yonedaEquiv L.map = OverShriek.relocalizeMk U.hom F' ψ₀ t₀ h₀ :=
-    ⟨(yonedaEquiv L.map).1.1, (yonedaEquiv L.map).1.2, (yonedaEquiv L.map).2, rfl⟩
+    ⟨(yonedaEquiv L.map).val.1, (yonedaEquiv L.map).val.2, (yonedaEquiv L.map).property, rfl⟩
   -- the bottom triangle prescribes that factorization to be the one of the spectrum of `R`
   have hfac : ψ₀ = overFactorization B S hS U hR b := by
     have hsp := (yonedaEquiv_comp L.map (OverShriek.relocalizeToYoneda U.hom F')).symm.trans
@@ -369,7 +369,7 @@ representing a base change to the terminal presheaf, while the closed immersion 
 Stacks 04YL is imposed on the structural morphism of the relocalization. -/
 theorem valuativeCriterionExistence_of_isClosedImmersion_relocalizeToYoneda
     (hci : IsClosedImmersion B S hS (OverShriek.relocalizeToYoneda U.hom F'))
-    (p : F' ⟶ yoneda.obj (Over.mk (𝟙 (B.obj U.left.2)))) :
+    (p : F' ⟶ yoneda.obj (Over.mk (𝟙 (B.obj U.left.property)))) :
     ValuativeCriterion.Existence p := by
   refine valuativeCriterionExistence_of_forall_nonempty_lift p fun q => ?_
   obtain ⟨t, ht⟩ := exists_extension_of_isClosedImmersion_relocalizeToYoneda B S hS U F'

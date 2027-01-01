@@ -288,7 +288,7 @@ theorem isHomogeneous_ofLocallyConstant (n : LocallyConstant X ℤ) :
   have e : TotalChowClass.homComponent 0 (ofLocallyConstant C sX n) = ofLocallyConstant C sX n := by
     refine eq_of_res_eq (isClopenDecomposition_levelSets n) fun k ↦ ?_
     rw [TotalChowClass.res_homComponent,
-      res_ofLocallyConstant (levelSets n k).ι rfl n k.down fun y ↦ mem_levelSets.1 y.2,
+      res_ofLocallyConstant (levelSets n k).ι rfl n k.down fun y ↦ mem_levelSets.1 y.property,
       (isHomogeneous_intCast _).homComponent_self]
   rw [← e]
   exact TotalChowClass.isHomogeneous_homComponent 0 _
@@ -598,28 +598,28 @@ theorem isClosedCoverExtension_derivedTensor_powerSum {Y : Scheme.{u}} (iY : Y �
     IsClosedCoverExtension C (gysinSystemOfInvertible C) sX iY (pullback.snd i₂ j₂ ≫ j₂) _ rfl
       (perfectPowerSumComponent C _ ((hasDefinedChernClasses_derivedTensor hE hE').derivedPullback
         (pullback.snd i₂ j₂ ≫ j₂)) p)
-      (∑ q ∈ (antidiagonal p).attach, (p.choose q.1.1 : ℤ) •
+      (∑ q ∈ (antidiagonal p).attach, (p.choose q.val.1 : ℤ) •
         bivariantClassDegreeCongr C _ _ sX _ rfl
-          (by have := mem_antidiagonal.1 q.2; omega)
+          (by have := mem_antidiagonal.1 q.property; omega)
           (supportedIntersectionMul C sX i₂ j₂ (IsPullback.of_hasPullback i₂ j₂) _ rfl
-            (closedCoverPowerSumRestrict C sX i₁ i₂ hcover hE hzero q.1.1)
-            (closedCoverPowerSumRestrict C sX j₁ j₂ hcover' hE' hzero' q.1.2))) := by
+            (closedCoverPowerSumRestrict C sX i₁ i₂ hcover hE hzero q.val.1)
+            (closedCoverPowerSumRestrict C sX j₁ j₂ hcover' hE' hzero' q.val.2))) := by
   set iW := pullback.snd i₂ j₂ ≫ j₂
   have hEE' := hasDefinedChernClasses_derivedTensor hE hE'
   have hD : perfectPowerSumComponent C (iW ≫ sX) (hEE'.derivedPullback iW) p =
-      ∑ q ∈ (antidiagonal p).attach, (p.choose q.1.1 : ℤ) •
+      ∑ q ∈ (antidiagonal p).attach, (p.choose q.val.1 : ℤ) •
         bivariantClassDegreeCongr C _ _ _ (𝟙 _) (Category.id_comp _)
-          (by have := mem_antidiagonal.1 q.2; omega)
-          ((res iW rfl (perfectPowerSum C sX hE q.1.1) q.1.1).mulId C (iW ≫ sX)
-            (res iW rfl (perfectPowerSum C sX hE' q.1.2) q.1.2)) := by
+          (by have := mem_antidiagonal.1 q.property; omega)
+          ((res iW rfl (perfectPowerSum C sX hE q.val.1) q.val.1).mulId C (iW ≫ sX)
+            (res iW rfl (perfectPowerSum C sX hE' q.val.2) q.val.2)) := by
     change perfectPowerSum C (iW ≫ sX) (hEE'.derivedPullback iW) p p = _
     rw [← res_perfectPowerSum_derivedPullback C sX hEE' iW rfl,
       perfectPowerSum_derivedTensor C sX hE hE' hEE' p, map_sum, TotalChowClass.sum_apply,
       ← Finset.sum_attach]
     refine Finset.sum_congr rfl fun q _ ↦ ?_
     rw [map_zsmul, zsmul_apply, map_mul,
-      ((isHomogeneous_perfectPowerSum C sX hE q.1.1).res iW rfl).mul_apply _
-        (mem_antidiagonal.1 q.2)]
+      ((isHomogeneous_perfectPowerSum C sX hE q.val.1).res iW rfl).mul_apply _
+        (mem_antidiagonal.1 q.property)]
   rw [hD]
   refine IsClosedCoverExtension.sum C sX iY iW _ fun q _ ↦ ?_
   refine IsClosedCoverExtension.zsmul C sX iY iW ?_ _
@@ -677,12 +677,12 @@ theorem closedCoverPowerSum_derivedTensor_of_closedCover {Y : Scheme.{u}} (iY : 
           (((derivedTensorProductFunctor X.sheaf).obj E).obj E')))) (p : ℕ) :
     closedCoverPowerSum C sX iY (pullback.snd i₂ j₂ ≫ j₂) _ rfl
         ((hasDefinedChernClasses_derivedTensor hE hE').derivedPullback _) p hcoverY hzeroY =
-      ∑ q ∈ (antidiagonal p).attach, (p.choose q.1.1 : ℤ) •
+      ∑ q ∈ (antidiagonal p).attach, (p.choose q.val.1 : ℤ) •
         bivariantClassDegreeCongr C _ _ sX _ rfl
-          (by have := mem_antidiagonal.1 q.2; omega)
+          (by have := mem_antidiagonal.1 q.property; omega)
           (supportedIntersectionMul C sX i₂ j₂ (IsPullback.of_hasPullback i₂ j₂) _ rfl
-            (closedCoverPowerSumRestrict C sX i₁ i₂ hcover hE hzero q.1.1)
-            (closedCoverPowerSumRestrict C sX j₁ j₂ hcover' hE' hzero' q.1.2)) := by
+            (closedCoverPowerSumRestrict C sX i₁ i₂ hcover hE hzero q.val.1)
+            (closedCoverPowerSumRestrict C sX j₁ j₂ hcover' hE' hzero' q.val.2)) := by
   obtain ⟨Y₀, iY₀, _, hY₀, hcover₀⟩ := exists_closedCover_union i₁ i₂ j₁ j₂ hcover hcover'
   exact closedCoverExtension_eq_of_isClosedCoverExtension hcoverY hcover₀
     (vanishesOver_perfectPowerSumClass_of_isZero C _ _ _ p hzeroY)
@@ -1060,12 +1060,12 @@ theorem closedCoverPowerSum_derivedTensor (perfectE : RingedSpace.IsPerfect.{u, 
         (range_union_range_reducedUnionIdeal i₁ i₂ j₁ j₂ hcover hcover')
         (isZero_derivedPullback_derivedTensor_reducedUnion i₁ i₂ j₁ j₂ hzero hzero' perfectE
           perfectE') =
-      ∑ q ∈ (antidiagonal p).attach, (p.choose q.1.1 : ℤ) •
+      ∑ q ∈ (antidiagonal p).attach, (p.choose q.val.1 : ℤ) •
         bivariantClassDegreeCongr C _ _ sX _ rfl
-          (by have := mem_antidiagonal.1 q.2; omega)
+          (by have := mem_antidiagonal.1 q.property; omega)
           (supportedIntersectionMul C sX i₂ j₂ (IsPullback.of_hasPullback i₂ j₂) _ rfl
-            (closedCoverPowerSumRestrict C sX i₁ i₂ hcover hE hzero q.1.1)
-            (closedCoverPowerSumRestrict C sX j₁ j₂ hcover' hE' hzero' q.1.2)) :=
+            (closedCoverPowerSumRestrict C sX i₁ i₂ hcover hE hzero q.val.1)
+            (closedCoverPowerSumRestrict C sX j₁ j₂ hcover' hE' hzero' q.val.2)) :=
   closedCoverPowerSum_derivedTensor_of_closedCover C sX i₁ i₂ j₁ j₂ hcover hcover' hE hE' hzero
     hzero' _ _ _ p
 

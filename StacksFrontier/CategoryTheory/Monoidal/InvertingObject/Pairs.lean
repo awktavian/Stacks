@@ -138,8 +138,8 @@ variable (K F ℓ hL)
 /-- The first projection `Pairs.pr₁` is faithful. -/
 instance pr₁_faithful : (pr₁ K F ℓ hL).Faithful where
   map_injective {X Y f g} hfg := by
-    obtain ⟨X₁, Y₁, φ₁, c₁, hX₁, -, h₁⟩ := f.2
-    obtain ⟨X₂, Y₂, φ₂, c₂, hX₂, -, h₂⟩ := g.2
+    obtain ⟨X₁, Y₁, φ₁, c₁, hX₁, -, h₁⟩ := f.property
+    obtain ⟨X₂, Y₂, φ₂, c₂, hX₂, -, h₂⟩ := g.property
     exact Graph.hom_ext (eq_of_relX (leftCancel_pad Y)
       (IsInvertible.rightCancel (isInvertible_prod_snd (IsInvertible.map_tensor (K.prod' F)
         X.isInvertible (IsInvertible.map_tensor _ hX₁ hX₂))))

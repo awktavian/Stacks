@@ -76,17 +76,17 @@ def supportedPresheaf (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1}) :
     X.Etaleᵒᵖ ⥤ AddCommGrpCat.{u + 1} where
   obj W := AddCommGrpCat.of (supportedSubgroup U F W.unop)
   map {W W₂} g := AddCommGrpCat.ofHom
-    { toFun := fun s => ⟨F.obj.map g s.1, map_mem_supportedSubgroup U F g.unop s.2⟩
+    { toFun := fun s => ⟨F.obj.map g s.val, map_mem_supportedSubgroup U F g.unop s.property⟩
       map_zero' := by ext; exact map_zero _
       map_add' := fun s t => by ext; exact map_add _ _ _ }
   map_id W := by
     ext s
-    change F.obj.map (𝟙 W) s.1 = s.1
+    change F.obj.map (𝟙 W) s.val = s.val
     rw [F.obj.map_id]
     rfl
   map_comp f g := by
     ext s
-    change F.obj.map (f ≫ g) s.1 = F.obj.map g (F.obj.map f s.1)
+    change F.obj.map (f ≫ g) s.val = F.obj.map g (F.obj.map f s.val)
     rw [F.obj.map_comp]
     rfl
 
@@ -105,7 +105,7 @@ theorem isSheaf_supportedPresheaf (F : Sheaf X.smallEtaleTopology AddCommGrpCat.
   intro W S hS x hx
   let y : Presieve.FamilyOfElements (F.obj ⋙ CategoryTheory.forget AddCommGrpCat.{u + 1})
       S.arrows :=
-    fun _ f hf => (x f hf).1
+    fun _ f hf => (x f hf).val
   have hy : y.Compatible := by
     intro Y₁ Y₂ Z g₁ g₂ f₁ f₂ h₁ h₂ hcomm
     exact congrArg Subtype.val (hx g₁ g₂ h₁ h₂ hcomm)
@@ -117,9 +117,9 @@ theorem isSheaf_supportedPresheaf (F : Sheaf X.smallEtaleTopology AddCommGrpCat.
     rw [map_zero, ← ConcreteCategory.comp_apply, ← F.obj.map_comp, ← op_comp]
     have h1 : F.obj.map (g ≫ f).op t = y (g ≫ f) hg := ht (g ≫ f) hg
     rw [h1]
-    exact eq_zero_of_landsIn_of_mem_supportedSubgroup U (x (g ≫ f) hg).2 (hW'.of_hom g)
+    exact eq_zero_of_landsIn_of_mem_supportedSubgroup U (x (g ≫ f) hg).property (hW'.of_hom g)
   refine ⟨⟨t, hmem⟩, fun Y f hf => Subtype.ext (ht f hf), fun t' ht' => Subtype.ext ?_⟩
-  exact htu t'.1 fun Y f hf => congrArg Subtype.val (ht' f hf)
+  exact htu t'.val fun Y f hf => congrArg Subtype.val (ht' f hf)
 
 /-- **The subsheaf `𝒦_U(𝓕)` of sections supported in `X ∖ U`**, as a functor of `𝓕`. -/
 def supportedSubsheaf :
@@ -128,13 +128,13 @@ def supportedSubsheaf :
   obj F := ⟨supportedPresheaf U F, isSheaf_supportedPresheaf U F⟩
   map {F G} φ := ⟨{
     app W := AddCommGrpCat.ofHom
-      { toFun := fun s => ⟨φ.hom.app W s.1, fun W' f h => by
-          rw [← NatTrans.naturality_apply φ.hom f.op, s.2 W' f h, map_zero]⟩
+      { toFun := fun s => ⟨φ.hom.app W s.val, fun W' f h => by
+          rw [← NatTrans.naturality_apply φ.hom f.op, s.property W' f h, map_zero]⟩
         map_zero' := by ext; exact map_zero _
         map_add' := fun s t => by ext; exact map_add _ _ _ }
     naturality _ _ g := by
       ext s
-      exact Subtype.ext (NatTrans.naturality_apply φ.hom g s.1) }⟩
+      exact Subtype.ext (NatTrans.naturality_apply φ.hom g s.val) }⟩
   map_id F := by ext; rfl
   map_comp φ ψ := by ext; rfl
 
@@ -148,7 +148,7 @@ def supportedSubsheafι : supportedSubsheaf U ⟶ 𝟭 _ where
 /-- The inclusion `𝒦_U(𝓕) ⟶ 𝓕` sends a supported section to its underlying section. -/
 theorem supportedSubsheafι_app_apply (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1})
     (W : X.Etaleᵒᵖ) (s : ((supportedSubsheaf U).obj F).obj.obj W) :
-    ((supportedSubsheafι U).app F).hom.app W s = s.1 :=
+    ((supportedSubsheafι U).app F).hom.app W s = s.val :=
   rfl
 
 /-- The inclusion `𝒦_U(𝓕) ⟶ 𝓕` is a monomorphism. -/
@@ -171,7 +171,7 @@ variable {U} {V W : X.Opens} (h : W ≤ V) (hWU : W ≤ U) (hVU : V ⊓ U ≤ W)
 include hVU in
 /-- A section over `V` vanishing on `W = V ⊓ U` is supported in `X ∖ U`. -/
 theorem mem_supportedSubgroup_of_opensSupport (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1})
-    (s : (opensSupport h).obj F) : s.1 ∈ supportedSubgroup U F ((opensToEtale X).obj V) := by
+    (s : (opensSupport h).obj F) : s.val ∈ supportedSubgroup U F ((opensToEtale X).obj V) := by
   intro W' f hW'
   have hV := range_subset_of_hom_opensToEtale f
   have hU := range_subset_of_hom_opensToEtale hW'.some
@@ -179,8 +179,8 @@ theorem mem_supportedSubgroup_of_opensSupport (F : Sheaf X.smallEtaleTopology Ad
     homToOpensToEtale W' W fun x hx => hVU ⟨hV hx, hU hx⟩
   have hf : f = e ≫ (opensToEtale X).map (homOfLE h) := Subsingleton.elim _ _
   rw [hf, op_comp, F.obj.map_comp, ConcreteCategory.comp_apply]
-  change F.obj.map e.op (opensRestrictMap F h s.1) = 0
-  rw [AddMonoidHom.mem_ker.1 s.2, map_zero]
+  change F.obj.map e.op (opensRestrictMap F h s.val) = 0
+  rw [AddMonoidHom.mem_ker.1 s.property, map_zero]
 
 include hWU in
 /-- A section over `V` supported in `X ∖ U` vanishes on `W ⊆ U`. -/
@@ -198,8 +198,8 @@ def opensSupportIsoSupportedSubsheaf :
       (sheafSections X.smallEtaleTopology AddCommGrpCat.{u + 1}).obj
         (op ((opensToEtale X).obj V)) :=
   NatIso.ofComponents (fun F => AddEquiv.toAddCommGrpIso
-    { toFun := fun s => ⟨s.1, mem_supportedSubgroup_of_opensSupport h hVU F s⟩
-      invFun := fun s => ⟨s.1, mem_opensSupport_of_mem_supportedSubgroup h hWU F s.2⟩
+    { toFun := fun s => ⟨s.val, mem_supportedSubgroup_of_opensSupport h hVU F s⟩
+      invFun := fun s => ⟨s.val, mem_opensSupport_of_mem_supportedSubgroup h hWU F s.property⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl
       map_add' := fun _ _ => rfl }) (fun _ => rfl)
@@ -207,7 +207,7 @@ def opensSupportIsoSupportedSubsheaf :
 /-- The isomorphism `opensSupportIsoSupportedSubsheaf` preserves underlying sections. -/
 theorem opensSupportIsoSupportedSubsheaf_hom_app_apply
     (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1}) (s : (opensSupport h).obj F) :
-    ((opensSupportIsoSupportedSubsheaf h hWU hVU).hom.app F s).1 = s.1 :=
+    ((opensSupportIsoSupportedSubsheaf h hWU hVU).hom.app F s).val = s.val :=
   rfl
 
 /-- The identification `opensSupportIsoSupportedSubsheaf` is compatible with restriction to a
@@ -241,8 +241,8 @@ theorem isZero_etaleRestriction_supportedSubsheaf
     change U.ι (W'.hom y) ∈ U
     have := Set.mem_range_self (f := U.ι.base) (W'.hom y)
     rwa [Scheme.Opens.range_ι] at this
-  exact Subtype.ext ((eq_zero_of_landsIn_of_mem_supportedSubgroup U s.2 hl).trans
-    (eq_zero_of_landsIn_of_mem_supportedSubgroup U t.2 hl).symm)
+  exact Subtype.ext ((eq_zero_of_landsIn_of_mem_supportedSubgroup U s.property hl).trans
+    (eq_zero_of_landsIn_of_mem_supportedSubgroup U t.property hl).symm)
 
 /-! ### The supported subsheaf preserves injective sheaves -/
 

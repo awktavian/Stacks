@@ -57,8 +57,6 @@ open Stacks.AlgebraicGeometry.ProjTrivialization
 
 attribute [local instance] MvPolynomial.gradedAlgebra
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable (R : Type u) [CommRing R] (n : ℕ)
 
@@ -177,11 +175,11 @@ theorem val_coordRatio
         ⟨MvPolynomial.X i, hx⟩ := by
   have hval : ((contraction R n j).val.app
         (op (ProjectiveSpectrum.basicOpen (polyGrading R n) (MvPolynomial.X i)))
-        (invCoordSection R n i le_rfl)).1 ⟨x, mem_basicOpen_X_of_notMem R n x i hx⟩ =
+        (invCoordSection R n i le_rfl)).val ⟨x, mem_basicOpen_X_of_notMem R n x i hx⟩ =
       Localization.mk (MvPolynomial.X j : MvPolynomial (Fin (n + 1)) R)
         ⟨MvPolynomial.X i, hx⟩ := by
     rw [contraction_apply]
-    show Localization.mk (MvPolynomial.X j : MvPolynomial (Fin (n + 1)) R) 1 *
+    change Localization.mk (MvPolynomial.X j : MvPolynomial (Fin (n + 1)) R) 1 *
       Localization.mk (1 : MvPolynomial (Fin (n + 1)) R)
         (⟨MvPolynomial.X i, hx⟩ : x.asHomogeneousIdeal.toIdeal.primeCompl) = _
     rw [Localization.mk_mul]
@@ -211,12 +209,12 @@ theorem tw0_stalkMap_contraction
   obtain ⟨U, hxU, a, ha⟩ := associatedModuleSheafStalk_exists_germ (polyGrading R n)
     (twistGrading (polyGrading R n) (-1)) x d
   subst ha
-  obtain ⟨V, hxV, iV, k, m, s, hm, hs, hn, hfrac⟩ := a.2 ⟨x, hxU⟩
+  obtain ⟨V, hxV, iV, k, m, s, hm, hs, hn, hfrac⟩ := a.property ⟨x, hxU⟩
   have hsx : s ∈ x.asHomogeneousIdeal.toIdeal.primeCompl := hn ⟨x, hxV⟩
-  have hax : a.1 ⟨x, hxU⟩ = LocalizedModule.mk m ⟨s, hsx⟩ := by
+  have hax : a.val ⟨x, hxU⟩ = LocalizedModule.mk m ⟨s, hsx⟩ := by
     simpa using hfrac ⟨x, hxV⟩
-  have hax' : a.1 ⟨x, hxU⟩ = Localization.mk m ⟨s, hsx⟩ := hax
-  have hvalL : ((contraction R n j).val.app (op U) a).1 ⟨x, hxU⟩ =
+  have hax' : a.val ⟨x, hxU⟩ = Localization.mk m ⟨s, hsx⟩ := hax
+  have hvalL : ((contraction R n j).val.app (op U) a).val ⟨x, hxU⟩ =
       Localization.mk (MvPolynomial.X j : MvPolynomial (Fin (n + 1)) R) 1 *
         Localization.mk m ⟨s, hsx⟩ :=
     (contraction_apply R n j U a ⟨x, hxU⟩).trans

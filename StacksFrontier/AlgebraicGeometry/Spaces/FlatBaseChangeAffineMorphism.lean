@@ -42,13 +42,19 @@ in which `f` is affine, reduced to degree zero.
 * [Stacks Project, Tag 0736](https://stacks.math.columbia.edu/tag/0736)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.additive_pushforwardModules_smallEtaleRingedToposHom
+attribute [local instance] AlgebraicGeometry.Space.pushforwardModules_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.toposModules_enoughInjectives
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 open Stacks.Sheaves.RingedToposModules (pushforwardModules)
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 2000] HomotopyCategory.Plus.instHasPointwiseRightDerivedFunctorQuasiIso
 
 universe u
@@ -64,13 +70,13 @@ spelling of the direct image of the morphism of small étale ringed topoi that t
 map consumes.  Its higher direct images vanish by **Stacks 073H**, and the two spellings of the
 direct image are isomorphic by **Stacks 03LU**. -/
 theorem rightAcyclic_pushforwardModules_of_isAffineHom {X Y : AlgebraicSpaces B S hS}
-    (f : X ⟶ Y) (hf : IsAffineHom B S hS f.hom) (F : Modules.{u, u} B S hS X.1 X.2)
+    (f : X ⟶ Y) (hf : IsAffineHom B S hS f.hom) (F : Modules.{u, u} B S hS X.obj X.property)
     (hF : F.IsQuasicoherentOnSite) :
     (pushforwardModules (X := smallEtaleRingedTopos B S hS X)
       (Y := smallEtaleRingedTopos B S hS Y)
       (smallEtaleRingedToposHom B S hS f).toRingedToposModulesHom).rightAcyclic F := by
-  have := hasInjectiveResolutions_modules B S hS X.1 X.2
-  have := enoughInjectives_modules B S hS X.1 X.2
+  have := hasInjectiveResolutions_modules B S hS X.obj X.property
+  have := enoughInjectives_modules B S hS X.obj X.property
   have := modulePushforward_additive B S hS f
   have hadd := additive_pushforwardModules_smallEtaleRingedToposHom B S hS f
   have hlim : PreservesFiniteLimits (pushforwardModules (X := smallEtaleRingedTopos B S hS X)
@@ -107,7 +113,8 @@ theorem isIso_baseChangeMap_app_single_of_isAffineHom (hg : IsFlat B S hS D.g.ho
       (smallEtaleRingedToposHom B S hS D.g) (smallEtaleRingedToposHom B S hS D.g')
       D.directImageSquareIso).app D.F)) :
     IsIso ((D.baseChangeMap hg).app
-      ((DerivedCategory.Plus.singleFunctor (Modules.{u, u} B S hS D.X.1 D.X.2) 0).obj D.F)) :=
+      ((DerivedCategory.Plus.singleFunctor (Modules.{u, u} B S hS D.X.obj D.X.property)
+          0).obj D.F)) :=
   Stacks.Cohomology.ToposBaseChange.isIso_baseChangeMap_app_single_of_rightAcyclic
     (smallEtaleRingedToposHom B S hS D.f) (smallEtaleRingedToposHom B S hS D.f')
     (smallEtaleRingedToposHom B S hS D.g) (smallEtaleRingedToposHom B S hS D.g')

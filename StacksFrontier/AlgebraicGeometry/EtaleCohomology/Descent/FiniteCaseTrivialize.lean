@@ -283,7 +283,7 @@ theorem exists_notMem_mem_radical_span_of_forall_notMem {A' F : Type*} [CommRing
     rintro ⟨u, hu, heq⟩
     have hr : r ∈ u.asIdeal := hu (Ideal.mem_span_singleton_self r)
     have : u.asIdeal.LiesOver p' := ⟨(congrArg PrimeSpectrum.asIdeal heq).symm⟩
-    exact h u.asIdeal u.2 this hr
+    exact h u.asIdeal u.isPrime this hr
   obtain ⟨-, ⟨a, rfl⟩, ha, hsub⟩ :=
     PrimeSpectrum.isTopologicalBasis_basic_opens.exists_subset_of_mem_open hmem
       hclosed.isOpen_compl
@@ -528,11 +528,11 @@ theorem exists_notMem_bijective_awayMap_of_etale_pair
     (t : Ideal F) [t.IsPrime] [t.LiesOver p'] (s : Ideal D) [s.IsPrime] [s.LiesOver t]
     [s.LiesOver p']
     [Algebra (Localization.AtPrime p') (Localization.AtPrime t)]
-    [Localization.AtPrime.IsLiesOverAlgebra p' t]
+    [IsScalarTower A' (Localization.AtPrime p') (Localization.AtPrime t)]
     [Algebra (Localization.AtPrime t) (Localization.AtPrime s)]
-    [Localization.AtPrime.IsLiesOverAlgebra t s]
+    [IsScalarTower F (Localization.AtPrime t) (Localization.AtPrime s)]
     [Algebra (Localization.AtPrime p') (Localization.AtPrime s)]
-    [Localization.AtPrime.IsLiesOverAlgebra p' s]
+    [IsScalarTower A' (Localization.AtPrime p') (Localization.AtPrime s)]
     (huniq : ∀ q₁ q₂ : Ideal D, q₁.IsPrime → q₂.IsPrime → q₁.LiesOver p' → q₂.LiesOver p' →
       q₁ = q₂)
     (hsurj : Function.Surjective (PrimeSpectrum.comap (algebraMap F D)))
@@ -552,7 +552,7 @@ delivers it: `Stacks.EtaleCohomology.exists_etale_completeOrthogonalIdempotents_
 states pure inseparability under the same `letI`.
 
 The towers `κ(p') → κ(t) → κ(s)` and `κ(p') → κ(s)` are then recognised by instance search, which
-is the point of Mathlib's `Localization.AtPrime.IsLiesOverAlgebra` predicate. -/
+is the point of Mathlib's `IsScalarTower` instances between localizations at primes. -/
 theorem exists_notMem_bijective_awayMap_of_etale_pair_of_liesOver
     {A' P E F D : Type*} [CommRing A'] [CommRing P] [CommRing E] [CommRing F] [CommRing D]
     [Algebra A' P] [Algebra A' F] [Algebra A' D]
@@ -596,7 +596,7 @@ theorem surjective_comap_awayMap_of_basicOpen_subset {F D : Type*} [CommRing F] 
         Set.range (PrimeSpectrum.comap (algebraMap F (Localization.Away w))) := ⟨q₁, rfl⟩
     rwa [PrimeSpectrum.localization_away_comap_range (Localization.Away w) w] at hr
   have hzu : z ∉ (PrimeSpectrum.comap (algebraMap F (Localization.Away w)) q₁).asIdeal :=
-    fun hmem => q₁.2.ne_top (Ideal.eq_top_of_isUnit_mem _ hmem hunit)
+    fun hmem => q₁.isPrime.ne_top (Ideal.eq_top_of_isUnit_mem _ hmem hunit)
   obtain ⟨q, hq⟩ := hsub hzu
   have hwq : algebraMap F D w ∉ q.asIdeal := by
     intro hmem
@@ -723,11 +723,11 @@ theorem exists_notMem_forall_dvd_bijective_awayMap_algebraMap_of_etale_pair
     (t : Ideal F) [t.IsPrime] [t.LiesOver p'] (s : Ideal D) [s.IsPrime] [s.LiesOver t]
     [s.LiesOver p']
     [Algebra (Localization.AtPrime p') (Localization.AtPrime t)]
-    [Localization.AtPrime.IsLiesOverAlgebra p' t]
+    [IsScalarTower A' (Localization.AtPrime p') (Localization.AtPrime t)]
     [Algebra (Localization.AtPrime t) (Localization.AtPrime s)]
-    [Localization.AtPrime.IsLiesOverAlgebra t s]
+    [IsScalarTower F (Localization.AtPrime t) (Localization.AtPrime s)]
     [Algebra (Localization.AtPrime p') (Localization.AtPrime s)]
-    [Localization.AtPrime.IsLiesOverAlgebra p' s]
+    [IsScalarTower A' (Localization.AtPrime p') (Localization.AtPrime s)]
     (huniqF : ∀ u : Ideal F, u.IsPrime → u.LiesOver p' → u = t)
     (huniq : ∀ q₁ q₂ : Ideal D, q₁.IsPrime → q₂.IsPrime → q₁.LiesOver p' → q₂.LiesOver p' →
       q₁ = q₂)
@@ -776,11 +776,11 @@ theorem exists_notMem_bijective_awayMap_algebraMap_of_etale_pair
     (t : Ideal F) [t.IsPrime] [t.LiesOver p'] (s : Ideal D) [s.IsPrime] [s.LiesOver t]
     [s.LiesOver p']
     [Algebra (Localization.AtPrime p') (Localization.AtPrime t)]
-    [Localization.AtPrime.IsLiesOverAlgebra p' t]
+    [IsScalarTower A' (Localization.AtPrime p') (Localization.AtPrime t)]
     [Algebra (Localization.AtPrime t) (Localization.AtPrime s)]
-    [Localization.AtPrime.IsLiesOverAlgebra t s]
+    [IsScalarTower F (Localization.AtPrime t) (Localization.AtPrime s)]
     [Algebra (Localization.AtPrime p') (Localization.AtPrime s)]
-    [Localization.AtPrime.IsLiesOverAlgebra p' s]
+    [IsScalarTower A' (Localization.AtPrime p') (Localization.AtPrime s)]
     (huniqF : ∀ u : Ideal F, u.IsPrime → u.LiesOver p' → u = t)
     (huniq : ∀ q₁ q₂ : Ideal D, q₁.IsPrime → q₂.IsPrime → q₁.LiesOver p' → q₂.LiesOver p' →
       q₁ = q₂)

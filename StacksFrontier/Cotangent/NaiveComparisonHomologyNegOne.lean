@@ -184,7 +184,6 @@ theorem kernel_conormalToCotangentMoore_d :
     have hd : (ChainComplex.alternatingConst.obj
         (ModuleCat.of B (Algebra.H1Cotangent A B))).d 1 0 = 0 := by
       simp [ChainComplex.alternatingConst, HomologicalComplex.alternatingConst]
-      rfl
     have hcomm := e.hom.comm 1 0
     rw [hd, Limits.comp_zero] at hcomm
     have : Mono (e.hom.f 0) :=

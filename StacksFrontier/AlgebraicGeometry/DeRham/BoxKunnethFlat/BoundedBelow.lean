@@ -51,6 +51,10 @@ the bounded below `𝓖^•` the same with a truncation, since `Rb_*` of `σ_{�
 * [Stacks Project, Tag 0FML](https://stacks.math.columbia.edu/tag/0FML)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated AlgebraicGeometry
@@ -66,8 +70,7 @@ universe u w₁ w₂
 
 namespace Stacks.Cohomology.BoxKunnethFlat
 
-attribute [local implicit_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local implicit_reducible] Stacks.SheafOfModules.Tensor.ringSheaf
 
 /-! ### Terms of a brutal truncation -/
 
@@ -81,7 +84,7 @@ theorem prop_stupidTrunc_X {C : Type*} [Category C] [HasZeroMorphisms C] [HasZer
   by_cases hi : ∃ i, e.f i = i'
   · obtain ⟨i, rfl⟩ := hi
     have hX : (K.stupidTrunc e).X (e.f i) = K.X (e.f i) := by
-      show HomologicalComplex.extend.X (K.restriction e) (e.r (e.f i)) = _
+      change HomologicalComplex.extend.X (K.restriction e) (e.r (e.f i)) = _
       rw [e.r_f]
       rfl
     rw [hX]

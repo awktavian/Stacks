@@ -61,8 +61,8 @@ variable (S : LocallyQuasiCompactZariskiSituation.{u, w} S₀ Bound)
 Zariski site `LC_Zar/Y`. Its source is the open subobject `S.opensToSlice Z.left` cuts out,
 regarded over `Y` through `Z`. -/
 abbrev opensOverHom {Y : S.category} (Z : Over Y) (V : Opens Z.left.obj) :
-    Over.mk ((((S.opensToSlice Z.left).1.obj V).hom) ≫ Z.hom) ⟶ Z :=
-  Over.homMk (((S.opensToSlice Z.left).1.obj V).hom)
+    Over.mk ((((S.opensToSlice Z.left).val.obj V).hom) ≫ Z.hom) ⟶ Z :=
+  Over.homMk (((S.opensToSlice Z.left).val.obj V).hom)
 
 /-- **A sieve on `Z` that contains, around every point of `Z.left`, the open immersion of some
 open neighbourhood of that point, is a Zariski covering sieve of `Z`.** -/

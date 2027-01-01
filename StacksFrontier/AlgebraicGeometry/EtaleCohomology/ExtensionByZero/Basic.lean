@@ -3,6 +3,10 @@ module
 public import Mathlib.CategoryTheory.MorphismProperty.OverAdjunction
 public import Mathlib.CategoryTheory.Sites.Pullback
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.TopologicalInvariance.Basic
+-- Imported for the `HasSheafify` instance
+-- `AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology`; see
+-- `StacksFrontier.AlgebraicGeometry.EtaleCohomology.HenselianPairRestriction`.
+public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.Sheafification.SmallEtaleAbelian
 import StacksCore.Tactic.StacksAttribute
 
 /-!

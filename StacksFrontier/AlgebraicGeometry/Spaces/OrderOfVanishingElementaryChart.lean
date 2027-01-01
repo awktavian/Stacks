@@ -74,12 +74,12 @@ reduced and locally Noetherian. If the pullback of an invertible rational functi
 henselian local ring `𝒪^h_{X, ξ}` by the image of `a`. -/
 theorem PrimeDivisor.ordRationalFunction_eq_ord_henselian (Z : PrimeDivisor B S hS X)
     (U : ElementaryEtaleNeighborhood B S hS X hX (Z.genericPoint B S hS X))
-    [IsAffine U.scheme.left.1] [IsReduced U.scheme.left.1]
-    [IsLocallyNoetherian U.scheme.left.1]
-    (f : (rationalFunctions B S hS hX)ˣ) (a : Γ(U.scheme.left.1, ⊤))
+    [IsAffine U.scheme.left.obj] [IsReduced U.scheme.left.obj]
+    [IsLocallyNoetherian U.scheme.left.obj]
+    (f : (rationalFunctions B S hS hX)ˣ) (a : Γ(U.scheme.left.obj, ⊤))
     (ha : rationalFunctionsToTotalFractionRing B S hS hX U.scheme U.toSpace U.etale_toSpace
         (f : rationalFunctions B S hS hX) =
-      algebraMap Γ(U.scheme.left.1, ⊤) (FractionRing Γ(U.scheme.left.1, ⊤)) a) :
+      algebraMap Γ(U.scheme.left.obj, ⊤) (FractionRing Γ(U.scheme.left.obj, ⊤)) a) :
     ordRationalFunction B S hS hX hInt hN f Z =
       ((Ring.ord ↥(Z.genericHenselianLocalRing B S hS hX (hInt.isDecentSpace B S hS X))
         (Z.neighborhoodSectionsToGenericHenselianLocalRing B S hS hX
@@ -87,13 +87,11 @@ theorem PrimeDivisor.ordRationalFunction_eq_ord_henselian (Z : PrimeDivisor B S 
   set hdec := hInt.isDecentSpace B S hS X
   have : IsLocalRing ↥(Z.genericHenselianLocalRing B S hS hX hdec) :=
     henselianLocalRing_isLocalRing B S hS X hX (Z.genericPoint B S hS X) hdec
-  have hCof := ElementaryEtaleNeighborhood.isCofiltered_of_nonempty B S hS X hX
-    (Z.genericPoint B S hS X) ⟨U⟩
   have hemb : Z.rationalFunctionsToGenericTotalFractionRing B S hS hX hdec hInt hN
         (f : rationalFunctions B S hS hX) =
       algebraMap _ (Z.genericTotalFractionRing B S hS hX hdec)
         (Z.neighborhoodSectionsToGenericHenselianLocalRing B S hS hX hdec U a) := by
-    rw [← Z.neighborhoodTotalFractionRingToGeneric_pullback_eq B S hS hX hdec hInt hN U hCof, ha]
+    rw [← Z.neighborhoodTotalFractionRingToGeneric_pullback_eq B S hS hX hdec hInt hN U, ha]
     exact IsLocalization.map_eq _ _
   have hunit : IsUnit (algebraMap _ (Z.genericTotalFractionRing B S hS hX hdec)
       (Z.neighborhoodSectionsToGenericHenselianLocalRing B S hS hX hdec U a)) :=
@@ -114,24 +112,22 @@ If the pullback of an invertible rational function `f` to `Q(Γ(U, 𝒪_U))` is 
 The scheme `U` need not be integral, and its local ring at `u` need not be a domain. -/
 theorem PrimeDivisor.ordRationalFunction_eq_ord_germ (Z : PrimeDivisor B S hS X)
     (U : ElementaryEtaleNeighborhood B S hS X hX (Z.genericPoint B S hS X))
-    [IsAffine U.scheme.left.1] [IsReduced U.scheme.left.1]
-    [IsLocallyNoetherian U.scheme.left.1]
-    (f : (rationalFunctions B S hS hX)ˣ) (a : Γ(U.scheme.left.1, ⊤))
+    [IsAffine U.scheme.left.obj] [IsReduced U.scheme.left.obj]
+    [IsLocallyNoetherian U.scheme.left.obj]
+    (f : (rationalFunctions B S hS hX)ˣ) (a : Γ(U.scheme.left.obj, ⊤))
     (ha : rationalFunctionsToTotalFractionRing B S hS hX U.scheme U.toSpace U.etale_toSpace
         (f : rationalFunctions B S hS hX) =
-      algebraMap Γ(U.scheme.left.1, ⊤) (FractionRing Γ(U.scheme.left.1, ⊤)) a) :
+      algebraMap Γ(U.scheme.left.obj, ⊤) (FractionRing Γ(U.scheme.left.obj, ⊤)) a) :
     ordRationalFunction B S hS hX hInt hN f Z =
-      ((Ring.ord (U.scheme.left.1.presheaf.stalk U.point)
-        (U.scheme.left.1.presheaf.germ ⊤ U.point trivial a)).toNat : ℤ) := by
+      ((Ring.ord (U.scheme.left.obj.presheaf.stalk U.point)
+        (U.scheme.left.obj.presheaf.germ ⊤ U.point trivial a)).toNat : ℤ) := by
   set hdec := hInt.isDecentSpace B S hS X
   have : IsLocalRing ↥(Z.genericHenselianLocalRing B S hS hX hdec) :=
     henselianLocalRing_isLocalRing B S hS X hX (Z.genericPoint B S hS X) hdec
-  have hCof := ElementaryEtaleNeighborhood.isCofiltered_of_nonempty B S hS X hX
-    (Z.genericPoint B S hS X) ⟨U⟩
   rw [Z.ordRationalFunction_eq_ord_henselian B S hS hX hInt hN U f a ha]
   exact congrArg (fun n : ℕ∞ => ((n.toNat : ℕ) : ℤ))
-    (ord_stalkToHenselianLocalRing B S hS hX hdec Z hCof U
-      (U.scheme.left.1.presheaf.germ ⊤ U.point trivial a))
+    (ord_stalkToHenselianLocalRing B S hS hX hdec Z U
+      (U.scheme.left.obj.presheaf.germ ⊤ U.point trivial a))
 
 /-! ### Elementary étale charts -/
 
@@ -140,8 +136,8 @@ object of the big fppf site is a monomorphism of schemes, then every morphism ou
 presheaf that residue-field point represents is a monomorphism: that presheaf takes at most one
 value at every object, two morphisms into `Spec κ(u)` over `S` being equal. -/
 theorem mono_yoneda_map_residueFieldMap_comp_of_mono_structure (U : BigFppfOver B S hS)
-    (u : U.left.1) (hu : B.Contains (Spec (.of (U.left.1.residueField u))))
-    (hmono : Mono (U.left.1.fromSpecResidueField u ≫ U.hom.1))
+    (u : U.left.obj) (hu : B.Contains (Spec (.of (U.left.obj.residueField u))))
+    (hmono : Mono (U.left.obj.fromSpecResidueField u ≫ U.hom.hom))
     {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (c : yoneda.obj U ⟶ F) :
     Mono (yoneda.map (residueFieldMap B S hS U u hu) ≫ c) := by
   have (T : (BigFppfOver B S hS)ᵒᵖ) :
@@ -149,9 +145,9 @@ theorem mono_yoneda_map_residueFieldMap_comp_of_mono_structure (U : BigFppfOver 
     rw [mono_iff_injective]
     intro f g _
     refine Over.OverMorphism.ext (ObjectProperty.hom_ext _ ?_)
-    have hf := congrArg (fun m => m.1) (Over.w f)
-    have hg := congrArg (fun m => m.1) (Over.w g)
-    exact (cancel_mono (U.left.1.fromSpecResidueField u ≫ U.hom.1)).1 (hf.trans hg.symm)
+    have hf := congrArg (fun m => m.hom) (Over.w f)
+    have hg := congrArg (fun m => m.hom) (Over.w g)
+    exact (cancel_mono (U.left.obj.fromSpecResidueField u ≫ U.hom.hom)).1 (hf.trans hg.symm)
   exact NatTrans.mono_of_mono_app _
 
 /-- A morphism of spectra of fields which admits a section is an isomorphism: the ring map
@@ -186,7 +182,7 @@ theorem mono_fromSpecResidueField_comp_of_section {Y : Scheme.{u}} {K : Type u} 
 
 /-- If an étale chart is a monomorphism, so is its residue-field point at every point. -/
 theorem mono_yoneda_map_residueFieldMap_comp_of_mono (U : BigFppfOver B S hS)
-    (u : U.left.1) (hu : B.Contains (Spec (.of (U.left.1.residueField u))))
+    (u : U.left.obj) (hu : B.Contains (Spec (.of (U.left.obj.residueField u))))
     {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (c : yoneda.obj U ⟶ F) [Mono c] :
     Mono (yoneda.map (residueFieldMap B S hS U u hu) ≫ c) :=
   have := mono_yoneda_map_residueFieldMap B S hS U u hu
@@ -196,7 +192,7 @@ theorem mono_yoneda_map_residueFieldMap_comp_of_mono (U : BigFppfOver B S hS)
 that point. -/
 theorem presheafPoint_pointsToScheme_eq (U : BigFppfOver B S hS)
     (p : points B S hS (yoneda.obj U))
-    (hu : B.Contains (Spec (.of (U.left.1.residueField (pointsToScheme B S hS U p))))) :
+    (hu : B.Contains (Spec (.of (U.left.obj.residueField (pointsToScheme B S hS U p))))) :
     presheafPoint B S hS U (pointsToScheme B S hS U p) hu = p :=
   injective_pointsToScheme B S hS U (pointsToScheme_presheafPoint B S hS U _ hu)
 
@@ -220,8 +216,8 @@ field is that of the base**, in the sense that the structure morphism `Spec κ(u
 monomorphism. -/
 def elementaryEtaleNeighborhoodOfMonoStructure (U : BigFppfOver B S hS)
     {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hF : IsAlgebraicSpace B S hS F)
-    (c : yoneda.obj U ⟶ F) (hc : IsEtale B S hS c) (u : U.left.1)
-    (hmono : Mono (U.left.1.fromSpecResidueField u ≫ U.hom.1)) (x : points B S hS F)
+    (c : yoneda.obj U ⟶ F) (hc : IsEtale B S hS c) (u : U.left.obj)
+    (hmono : Mono (U.left.obj.fromSpecResidueField u ≫ U.hom.hom)) (x : points B S hS F)
     (hx : pointsMap B S hS (yoneda.obj U) c
       (presheafPoint B S hS U u (B.residueField_spec_contains U.left.property u)) = x) :
     ElementaryEtaleNeighborhood B S hS F hF x where

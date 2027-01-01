@@ -81,9 +81,6 @@ namespace Stacks.AlgebraicGeometry.ProjConeTwist
 universe u
 
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-  PresheafOfModules.presheaf SheafOfModules.toSheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable {A : Type u} {σ : Type u} [CommRing A] [SetLike σ A] [AddSubgroupClass σ A]
   (𝒜 : ℕ → σ) [GradedRing 𝒜]
@@ -123,24 +120,24 @@ the punctured cone of the truncation algebra"]
 theorem bijective_puncturedTwistDirectSumHom_app (p : PositiveElem 𝒜) :
     Function.Bijective
       ((puncturedTwistDirectSumHom 𝒜).app (op (positiveBasicOpen 𝒜 p))).hom := by
-  have hdpos : 0 < Classical.choose p.2 := (Classical.choose_spec p.2).1
-  have hmem : p.1 ∈ 𝒜 (Classical.choose p.2) := (Classical.choose_spec p.2).2
+  have hdpos : 0 < Classical.choose p.property := (Classical.choose_spec p.property).1
+  have hmem : p.val ∈ 𝒜 (Classical.choose p.property) := (Classical.choose_spec p.property).2
   have happ : ∀ z, (puncturedTwistDirectSumHom 𝒜).app (op (positiveBasicOpen 𝒜 p)) z =
-      (puncturedConeAlgebraSectionsEquivTwistSections 𝒜 (Classical.choose p.2) hmem
+      (puncturedConeAlgebraSectionsEquivTwistSections 𝒜 (Classical.choose p.property) hmem
         hdpos).symm z := by
     refine DFunLike.congr_fun (DirectSum.addHom_ext
       (f := Stacks.homToAddMonoidHom (fun k : ℤ => (twistingSheaf 𝒜 k).val)
         (puncturedTwistDirectSumHom 𝒜) (op (positiveBasicOpen 𝒜 p)))
-      (g := (puncturedConeAlgebraSectionsEquivTwistSections 𝒜 (Classical.choose p.2) hmem
+      (g := (puncturedConeAlgebraSectionsEquivTwistSections 𝒜 (Classical.choose p.property) hmem
         hdpos).symm.toAddMonoidHom) fun k s => ?_)
     exact (puncturedTwistDirectSumHom_app_of 𝒜 k p s).trans
-      (puncturedConeAlgebraSectionsEquivTwistSections_symm_of 𝒜 k (Classical.choose p.2) hmem
+      (puncturedConeAlgebraSectionsEquivTwistSections_symm_of 𝒜 k (Classical.choose p.property) hmem
         hdpos s).symm
   have : ⇑((puncturedTwistDirectSumHom 𝒜).app (op (positiveBasicOpen 𝒜 p))).hom =
-      ⇑(puncturedConeAlgebraSectionsEquivTwistSections 𝒜 (Classical.choose p.2) hmem
+      ⇑(puncturedConeAlgebraSectionsEquivTwistSections 𝒜 (Classical.choose p.property) hmem
         hdpos).symm := funext happ
   rw [this]
-  exact (puncturedConeAlgebraSectionsEquivTwistSections 𝒜 (Classical.choose p.2) hmem
+  exact (puncturedConeAlgebraSectionsEquivTwistSections 𝒜 (Classical.choose p.property) hmem
     hdpos).symm.bijective
 
 /-- **`(π|_U)_* 𝒪_U` is the sheafification of the objectwise direct sum `⨁_{m ∈ ℤ} 𝒪_P(m)`.**
@@ -171,6 +168,28 @@ def puncturedConeStructureCoproductIso :
       ∐ fun m : ℤ => twistingSheaf 𝒜 m :=
   (puncturedConeStructureSheafifyIso 𝒜).symm ≪≫
     Stacks.sheafifyDirectSumIso fun m : ℤ => twistingSheaf 𝒜 m
+
+/-- The forward map of `Stacks.AlgebraicGeometry.ProjConeTwist.puncturedConeStructureSheafifyIso`
+is the sheafification of the morphism out of the objectwise direct sum. -/
+theorem puncturedConeStructureSheafifyIso_hom :
+    (puncturedConeStructureSheafifyIso 𝒜).hom =
+      Stacks.sheafifyHomOfPresheafHom (puncturedTwistDirectSumHom 𝒜) :=
+  rfl
+
+/-- **The inverse of `(π|_U)_* 𝒪_U ≅ ∐_{m ∈ ℤ} 𝒪_P(m)`** is the inverse of the identification of
+the sheafified direct sum with the coproduct, followed by the sheafified comparison morphism. -/
+theorem puncturedConeStructureCoproductIso_inv :
+    (puncturedConeStructureCoproductIso 𝒜).inv =
+      (Stacks.sheafifyDirectSumIso fun m : ℤ => twistingSheaf 𝒜 m).inv ≫
+        Stacks.sheafifyHomOfPresheafHom (puncturedTwistDirectSumHom 𝒜) :=
+  -- Unfold the composite as an isomorphism before taking its inverse: an `rfl` compares the two
+  -- sides under the projection `Iso.inv`, which the kernel does by evaluating the sheafification.
+  (congrArg Iso.inv (rfl : puncturedConeStructureCoproductIso 𝒜 =
+      (puncturedConeStructureSheafifyIso 𝒜).symm ≪≫
+        Stacks.sheafifyDirectSumIso fun m : ℤ => twistingSheaf 𝒜 m)).trans
+    ((Iso.trans_inv _ _).trans
+      (congrArg (fun g => (Stacks.sheafifyDirectSumIso fun m : ℤ => twistingSheaf 𝒜 m).inv ≫ g)
+        ((Iso.symm_inv _).trans (puncturedConeStructureSheafifyIso_hom 𝒜))))
 
 /-- **`(π|_U)_* 𝒪_U ≅ ∐_{m ∈ ℤ} 𝒪_P(m)`**, with the source written as the direct image along
 `Stacks.AlgebraicGeometry.ProjAndSpec.puncturedConeProj` of the structure sheaf of the punctured

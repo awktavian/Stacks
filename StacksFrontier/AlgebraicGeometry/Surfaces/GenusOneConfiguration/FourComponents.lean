@@ -485,7 +485,7 @@ private lemma isGenusOneConfiguration_of_star_four_aux (T : NumericalType)
       fin_cases i <;> fin_cases j <;>
         simp [huv0, hus0, hvs0, hvu0, hsu0, hsv0, huc, hvc, hsc,
           (h c).2, (h u).2, (h v).2, (h s).2, hau, hav, hes, hwu, hwv, hws]
-      all_goals linarith
+      linarith
     all_goals
       intro i
       fin_cases i <;> simp <;> linarith

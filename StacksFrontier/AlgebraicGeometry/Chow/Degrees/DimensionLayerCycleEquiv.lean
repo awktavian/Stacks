@@ -128,7 +128,7 @@ theorem isField_stalk_of_forall_specializes_eq [IsReduced X] (x : X)
     ⟨irreducibleComponent x, irreducibleComponent_mem_irreducibleComponents x⟩
   rw [← h (genericPoints.ofComponent Z)
     ((genericPoints.isGenericPoint_ofComponent Z).specializes mem_irreducibleComponent)]
-  exact (genericPoints.ofComponent Z).2
+  exact (genericPoints.ofComponent Z).property
 
 /-- The local ring of the reduced induced structure on a closed set `Z` is a field at a point
 lying over the generic point of an irreducible component of `Z`. -/
@@ -145,7 +145,7 @@ private theorem isField_stalk_closedIdeal_of_isGenericPoint (Z : Closeds X) {C :
   refine isField_stalk_of_forall_specializes_eq η fun y hy =>
     (IsClosedImmersion.isClosedEmbedding (closedIdeal Z).subschemeι).injective ?_
   exact eq_of_specializes_of_isGenericPoint_component hC hη (hrange ▸ ⟨y, rfl⟩)
-    (hy.map (closedIdeal Z).subschemeι.base.hom.2)
+    (hy.map (closedIdeal Z).subschemeι.base.hom.continuous_toFun)
 
 /-! ### From an annihilation of sections to an annihilation of germs -/
 
@@ -163,7 +163,7 @@ sections are the sections of `I`. -/
 theorem stalkKilledByMaximalIdeal_of_smul_section_eq_zero (I : X.IdealSheafData)
     (η : I.subscheme) (hη : IsField (I.subscheme.presheaf.stalk η)) (M : X.Modules)
     (V₀ : X.Opens) (hV₀ : I.subschemeι η ∈ V₀)
-    (hM : ∀ V : X.affineOpens, V.1 ≤ V₀ → ∀ r ∈ I.ideal V, ∀ t : Γ(M, V.1), r • t = 0) :
+    (hM : ∀ V : X.affineOpens, V.val ≤ V₀ → ∀ r ∈ I.ideal V, ∀ t : Γ(M, V.val), r • t = 0) :
     Stacks.ClosedImmersion.StalkKilledByMaximalIdeal M (I.subschemeι η) := by
   let : Module (X.presheaf.stalk (I.subschemeι η))
       (TopCat.Presheaf.stalk (C := Ab.{u}) M.val.presheaf (I.subschemeι η)) :=
@@ -235,7 +235,8 @@ theorem smul_section_natCoproduct_eq_zero (V : X.Opens) (r : Γ(X, V)) :
     have hz : u = 0 :=
       section_eq_zero_of_forall_notMem_supp (natCoproduct A) V
         (fun y hy hmem => (supp_natCoproduct_subset A).trans
-          (Set.iUnion_subset fun p _ hp hyV => hsupp p p.zero_le _ hyV hp) hmem hy) u
+          (Set.iUnion_subset (t := (V : Set X)ᶜ) fun p _ hp hyV => hsupp p p.zero_le _ hyV hp)
+            hmem hy) u
     rw [hz, smul_zero]
   | succ n IH =>
     intro A hA hsupp u
@@ -259,13 +260,13 @@ local ring and where all but finitely many summands vanish. -/
 theorem stalkKilledByMaximalIdeal_natCoproduct (I : X.IdealSheafData) (η : I.subscheme)
     (hη : IsField (I.subscheme.presheaf.stalk η)) (A : ℕ → X.Modules)
     (hA : ∀ (p : ℕ) (V : X.affineOpens),
-      I.ideal V • (⊤ : Submodule Γ(X, V.1) Γ(A p, V.1)) = ⊥)
+      I.ideal V • (⊤ : Submodule Γ(X, V.val) Γ(A p, V.val)) = ⊥)
     (V₀ : X.Opens) (hV₀ : I.subschemeι η ∈ V₀) (n : ℕ)
     (hn : ∀ p, n ≤ p → ∀ y ∈ V₀, y ∉ SheafOfModules.supp (A p)) :
     Stacks.ClosedImmersion.StalkKilledByMaximalIdeal (natCoproduct A) (I.subschemeι η) := by
   refine stalkKilledByMaximalIdeal_of_smul_section_eq_zero I η hη _ V₀ hV₀ ?_
   intro V hVV₀ r hrI t
-  refine smul_section_natCoproduct_eq_zero V.1 r n A (fun p u => ?_)
+  refine smul_section_natCoproduct_eq_zero V.val r n A (fun p u => ?_)
     (fun p hp y hy => hn p hp y (hVV₀ hy)) t
   have hmem := Submodule.smul_mem_smul hrI (Submodule.mem_top (x := u))
   rw [hA p V] at hmem
@@ -373,7 +374,7 @@ theorem dimensionLayerClassIsStructureSheafSum :
   obtain ⟨V₀, hξV₀, n, hn⟩ := exists_forall_notMem_supp_cokernel_idealPowStep G.obj.obj Z hZ ξ
   -- the local ring of the reduced support at that point is a field
   exact hηξ ▸ stalkKilledByMaximalIdeal_natCoproduct J η
-    (isField_stalk_closedIdeal_of_isGenericPoint Z Comp.2 η (hηξ ▸ hComp)) B
+    (isField_stalk_closedIdeal_of_isGenericPoint Z Comp.property η (hηξ ▸ hComp)) B
     (fun p V => smul_top_cokernel_idealPowStep_of_isLocallyNoetherian J G.obj.obj p V)
     V₀ (hηξ ▸ hξV₀) n hn
 

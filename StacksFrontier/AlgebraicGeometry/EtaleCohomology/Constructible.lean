@@ -92,7 +92,7 @@ public abbrev IsConstructibleFiniteSheaf (B : BigEtaleSite.{u}) (X : B.Scheme)
     [∀ (T : B.Scheme) (V : SmallEtale B T.obj T.property),
       HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V) D]
     (F : Sheaf (SmallEtale.topology B X.obj X.property) D) : Prop :=
-  ∀ U : X.obj.affineOpens, ∃ s : ConstructibleStratification B X U.1,
+  ∀ U : X.obj.affineOpens, ∃ s : ConstructibleStratification B X U.val,
     ∀ i, Stacks.ConstantSheaf.IsFiniteLocallyConstant
       (SmallEtale.topology B (s.piece i).obj (s.piece i).property)
       (((smallEtaleBaseChange B (s.inclusion i)).sheafPullback D
@@ -116,6 +116,43 @@ public abbrev IsConstructibleAbelianSheaf (B : BigEtaleSite.{u}) (X : B.Scheme)
       HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V) AddCommGrpCat.{w}]
     (F : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{w}) : Prop :=
   IsConstructibleFiniteSheaf B X F
+
+/-- **The direct image of abelian sheaves along small étale base change is a right adjoint**, at
+every coefficient universe `max (u + 1) w` containing the objects of the small étale sites: the
+left adjoint is the sheafified left Kan extension. This is the first family of instances that
+`AlgebraicGeometry.IsConstructibleAbelianSheaf` takes.
+
+Not an instance. Instance search does not find the quantified form that the predicate takes, even
+at `u + 1` where Mathlib's plus construction supplies the sheafification for each morphism; above
+`u + 1` the plus construction needs the forgetful functor of `AddCommGrpCat` to preserve filtered
+colimits of the smaller size `u + 1`, which the proof supplies. Statements name it, applied to
+`B`, as the instance argument. -/
+public theorem SmallEtale.isRightAdjoint_smallEtalePushforward_addCommGrpCat
+    (B : BigEtaleSite.{u}) :
+    ∀ (S T : B.Scheme) (f : T ⟶ S),
+      ((smallEtaleBaseChange B f).sheafPushforwardContinuous AddCommGrpCat.{max (u + 1) w}
+        (SmallEtale.topology B S.obj S.property)
+        (SmallEtale.topology B T.obj T.property)).IsRightAdjoint := by
+  have : Limits.PreservesFilteredColimitsOfSize.{u + 1, u + 1}
+      (forget AddCommGrpCat.{max (u + 1) w}) :=
+    Limits.preservesFilteredColimitsOfSize_shrink.{u + 1, w, u + 1, w} _
+  exact fun _ _ _ ↦ inferInstance
+
+/-- **The localizations of a small étale site admit weak sheafification with abelian
+coefficients**, at every coefficient universe `max (u + 1) w` containing the objects of the small
+étale sites. This is the second family of instances that
+`AlgebraicGeometry.IsConstructibleAbelianSheaf` takes.
+
+Not an instance, for the reason given at
+`AlgebraicGeometry.SmallEtale.isRightAdjoint_smallEtalePushforward_addCommGrpCat`. -/
+public theorem SmallEtale.hasWeakSheafify_over_addCommGrpCat (B : BigEtaleSite.{u}) :
+    ∀ (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+      HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+        AddCommGrpCat.{max (u + 1) w} := by
+  have : Limits.PreservesFilteredColimitsOfSize.{u + 1, u + 1}
+      (forget AddCommGrpCat.{max (u + 1) w}) :=
+    Limits.preservesFilteredColimitsOfSize_shrink.{u + 1, w, u + 1, w} _
+  exact fun _ _ ↦ inferInstance
 
 end AlgebraicGeometry
 
@@ -161,7 +198,7 @@ public abbrev IsStratifiedLocallyConstantWith (B : BigEtaleSite.{u}) (X : B.Sche
       HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V) (ModuleCat.{w} R)]
     (Q : ModuleCat.{w} R → Prop)
     (F : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{w} R)) : Prop :=
-  ∀ U : X.obj.affineOpens, ∃ s : ConstructibleStratification B X U.1,
+  ∀ U : X.obj.affineOpens, ∃ s : ConstructibleStratification B X U.val,
     ∀ i, Stacks.ConstantSheaf.IsLocallyConstantWith R
       (SmallEtale.topology B (s.piece i).obj (s.piece i).property) Q
       (((smallEtaleBaseChange B (s.inclusion i)).sheafPullback (ModuleCat.{w} R)
@@ -181,7 +218,7 @@ public abbrev IsConstructibleModuleSheaf (B : BigEtaleSite.{u}) (X : B.Scheme)
     [∀ (T : B.Scheme) (V : SmallEtale B T.obj T.property),
       HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V) (ModuleCat.{w} R)]
     (F : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{w} R)) : Prop :=
-  ∀ U : X.obj.affineOpens, ∃ s : ConstructibleStratification B X U.1,
+  ∀ U : X.obj.affineOpens, ∃ s : ConstructibleStratification B X U.val,
     ∀ i, Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant R
       (SmallEtale.topology B (s.piece i).obj (s.piece i).property)
       (((smallEtaleBaseChange B (s.inclusion i)).sheafPullback (ModuleCat.{w} R)

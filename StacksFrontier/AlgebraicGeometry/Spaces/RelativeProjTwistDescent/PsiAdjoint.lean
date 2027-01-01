@@ -73,7 +73,7 @@ variable (s : RelativeProjSituation.{u, m})
 /-- The structure morphism `V ×_X P ⟶ V` on schemes, with the scheme of `V` read as the base of
 the relative homogeneous spectrum `Proj_V(v^*𝒜)` (the spelling of Situation 0849 shrunk to the
 universe `u`, `AlgebraicGeometry.Space.RelativeProjSituation.shrink`). -/
-def fibreToBase (V : BigFppfOver s.site s.base s.containsBase) (v : yoneda.obj V ⟶ s.space.1) :
+def fibreToBase (V : BigFppfOver s.site s.base s.containsBase) (v : yoneda.obj V ⟶ s.space.obj) :
     (BigFppfOver.toScheme s.site s.base s.containsBase).obj (s.relativeProjPoints.fibre V v) ⟶
       (BigFppfOver.toScheme s.shrink.site s.shrink.base s.shrink.containsBase).obj V :=
   (BigFppfOver.toScheme s.site s.base s.containsBase).map (s.relativeProjPoints.fibreHom V v)
@@ -81,7 +81,7 @@ def fibreToBase (V : BigFppfOver s.site s.base s.containsBase) (v : yoneda.obj V
 /-- The structure morphism `V ×_X P ⟶ V` on schemes is the structure morphism of `Proj_V(v^*𝒜)`,
 read through `AlgebraicGeometry.Space.RelativeProjSituation.toRelativeProj`. -/
 theorem fibreToBase_eq (V : BigFppfOver s.site s.base s.containsBase)
-    (v : yoneda.obj V ⟶ s.space.1) :
+    (v : yoneda.obj V ⟶ s.space.obj) :
     s.fibreToBase V v = s.toRelativeProj V v ≫ (relativeProj (s.shrink.pointAlgebra V v)).toBase :=
   s.toScheme_map_fibreHom V v
 
@@ -89,7 +89,7 @@ theorem fibreToBase_eq (V : BigFppfOver s.site s.base s.containsBase)
 `AlgebraicGeometry.Space.pullbackAdjointPsi` at the point `v`, the transpose
 `π_V^*(v^*𝒜)_n ⟶ 𝒪(n)` of the homogeneous-section map `(v^*𝒜)_n ⟶ π_{V*}𝒪(n)`. -/
 def psiChartSchemeHomOfAdjoint (V : BigFppfOver s.site s.base s.containsBase)
-    (v : yoneda.obj V ⟶ s.space.1) (n : ℕ) :
+    (v : yoneda.obj V ⟶ s.space.obj) (n : ℕ) :
     (Scheme.Modules.pullback (s.fibreToBase V v)).obj ((s.shrink.pointAlgebra V v).piece (n : ℤ)) ⟶
       (Scheme.Modules.pullback (s.toRelativeProj V v)).obj
         ((Tag07ZGTwist.twistAlgebra (s.shrink.pointAlgebra V v)).piece (n : ℤ)) :=

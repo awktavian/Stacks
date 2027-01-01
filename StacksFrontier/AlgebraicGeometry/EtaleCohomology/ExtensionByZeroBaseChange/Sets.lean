@@ -71,11 +71,11 @@ of the continuous site functor `AlgebraicGeometry.smallEtalePostcompose`, that i
 `V ↦ F(V ⟶ U ⟶ X)` on the small étale site of `U`. -/
 public abbrev setRestriction :
     Sheaf (SmallEtale.topology B X hX) (Type (max (u + 1) v)) ⥤
-      Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
+      Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
         (Type (max (u + 1) v)) :=
   (smallEtalePostcompose B X hX U).sheafPushforwardContinuous
     (Type (max (u + 1) v))
-    (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
+    (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
     (SmallEtale.topology B X hX)
 
 /-- **Stacks 03S3, part (1).** Extension by the empty set of étale sheaves of sets along the
@@ -83,13 +83,13 @@ public abbrev setRestriction :
 pullback of the continuous site functor `AlgebraicGeometry.smallEtalePostcompose`. -/
 @[stacks 03S3 "sheaves_of_sets"]
 public def setExtensionByEmpty :
-    Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
+    Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
         (Type (max (u + 1) v)) ⥤
       Sheaf (SmallEtale.topology B X hX) (Type (max (u + 1) v)) :=
   Functor.sheafPullbackConstruction.sheafPullback
     (smallEtalePostcompose B X hX U)
     (Type (max (u + 1) v))
-    (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
+    (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
     (SmallEtale.topology B X hX)
 
 /-- **Stacks 03S3, part (1).** Restriction of étale sheaves of sets along `U ⟶ X` has a left
@@ -101,7 +101,7 @@ public def setExtensionByEmptyAdjunction :
   Functor.sheafPullbackConstruction.sheafAdjunctionContinuous
     (smallEtalePostcompose B X hX U)
     (Type (max (u + 1) v))
-    (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
+    (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
     (SmallEtale.topology B X hX)
 
 /-- Extension by the empty set is a left adjoint, hence preserves colimits. -/

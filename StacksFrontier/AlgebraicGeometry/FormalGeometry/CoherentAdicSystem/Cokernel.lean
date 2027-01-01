@@ -126,7 +126,7 @@ variable {X : Scheme.{u}} (I : X.IdealSheafData) (n : ℕ) {M N : X.Modules}
 /-- A morphism of sheaves of modules annihilates the subsheaf `ℐ ⁿ M` as soon as it annihilates
 every section `a • y` with `a` a section of `ℐ ⁿ` and `y` a section of `M` over an affine open. -/
 public theorem idealPowerMultiple_ι_comp_eq_zero_of_app_smul (g : M ⟶ N)
-    (h : ∀ U : X.affineOpens, ∀ a ∈ I.ideal U ^ n, ∀ y : Γ(M, U), g.app U.1 (a • y) = 0) :
+    (h : ∀ U : X.affineOpens, ∀ a ∈ I.ideal U ^ n, ∀ y : Γ(M, U), g.app U.val (a • y) = 0) :
     (idealPowerMultiple I n M).ι ≫ g = (0 : _ ⟶ N) := by
   have hker : idealPowerMultiple I n M ≤ kernelSubmodule g := by
     refine (idealPowerMultiple_le_iff I n M _).2 fun U => ?_
@@ -143,12 +143,12 @@ open: there the sections of `ℐ ⁿ M` are exactly `ℐ(U) ⁿ Γ(M, U)`. -/
 public theorem app_smul_eq_zero_of_idealPowerMultiple_ι_comp_eq_zero [M.IsQuasicoherent]
     {g : M ⟶ N} (hg : (idealPowerMultiple I n M).ι ≫ g = (0 : _ ⟶ N))
     (U : X.affineOpens) {a : Γ(X, U)} (ha : a ∈ I.ideal U ^ n) (y : Γ(M, U)) :
-    g.app U.1 (a • y) = 0 := by
-  have hmem : a • y ∈ (idealPowerMultiple I n M).toSubmodule.obj (op U.1) := by
+    g.app U.val (a • y) = 0 := by
+  have hmem : a • y ∈ (idealPowerMultiple I n M).toSubmodule.obj (op U.val) := by
     rw [idealPowerMultiple_toSubmodule_obj_affine I n M U]
     exact Submodule.smul_mem_smul ha Submodule.mem_top
   exact congrArg (fun t : ((idealPowerMultiple I n M).toSheafOfModules ⟶ N) =>
-    Scheme.Modules.Hom.app t U.1 ⟨a • y, hmem⟩) hg
+    Scheme.Modules.Hom.app t U.val ⟨a • y, hmem⟩) hg
 
 /-- Precomposing with an epimorphism of quasi-coherent modules does not change whether a morphism
 annihilates `ℐ ⁿ`-multiples. -/
@@ -159,13 +159,13 @@ private theorem idealPowerMultiple_ι_comp_epi_comp_eq_zero_iff {P : X.Modules}
   constructor
   · intro H
     refine idealPowerMultiple_ι_comp_eq_zero_of_app_smul I n _ fun U a ha x => ?_
-    obtain ⟨y, rfl⟩ := AlgebraicGeometry.surjective_app_of_epi_of_isAffineOpen p U.2 x
-    exact (congrArg (fun z => Scheme.Modules.Hom.app h U.1 z)
+    obtain ⟨y, rfl⟩ := AlgebraicGeometry.surjective_app_of_epi_of_isAffineOpen p U.property x
+    exact (congrArg (fun z => Scheme.Modules.Hom.app h U.val z)
       (Scheme.Modules.Hom.app_smul p a y).symm).trans
       (app_smul_eq_zero_of_idealPowerMultiple_ι_comp_eq_zero I n H U ha y)
   · intro H
     refine idealPowerMultiple_ι_comp_eq_zero_of_app_smul I n _ fun U a ha y => ?_
-    exact (congrArg (fun z => Scheme.Modules.Hom.app h U.1 z)
+    exact (congrArg (fun z => Scheme.Modules.Hom.app h U.val z)
       (Scheme.Modules.Hom.app_smul p a y)).trans
       (app_smul_eq_zero_of_idealPowerMultiple_ι_comp_eq_zero I n H U ha _)
 
@@ -273,16 +273,16 @@ public theorem idealPowerMultiple_cokernel_obj_eq_bot (n : ℕ) :
   refine le_antisymm ((idealPowerMultiple_le_iff _ _ _ _).2 fun U => ?_) bot_le
   refine Submodule.smul_le.2 fun a ha x _ => ?_
   obtain ⟨y, hy⟩ := AlgebraicGeometry.surjective_app_of_epi_of_isAffineOpen
-    ((cokernel.π f.hom).app (op n)) U.2 x
+    ((cokernel.π f.hom).app (op n)) U.property x
   subst hy
   have hzero : a • y = 0 :=
     (Submodule.mem_bot _).1
       ((idealPower_smul_sections_eq_bot_of_idealPowerMultiple_eq_bot I (n + 1)
         (G.obj.obj (op n)) (G.property.idealPowerMultiple_eq_bot n) U).le
         (Submodule.smul_mem_smul ha Submodule.mem_top))
-  have hax : a • ((cokernel.π f.hom).app (op n)).app U.1 y = 0 :=
+  have hax : a • ((cokernel.π f.hom).app (op n)).app U.val y = 0 :=
     ((Scheme.Modules.Hom.app_smul ((cokernel.π f.hom).app (op n)) a y).symm.trans
-      (congrArg (fun z => Scheme.Modules.Hom.app ((cokernel.π f.hom).app (op n)) U.1 z)
+      (congrArg (fun z => Scheme.Modules.Hom.app ((cokernel.π f.hom).app (op n)) U.val z)
         hzero)).trans (map_zero _)
   rw [hax]
   exact Submodule.zero_mem _

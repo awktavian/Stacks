@@ -124,7 +124,8 @@ theorem h1map_unitsPushforwardMap_eq_zero_iff {k : Type u} [Field k] [IsAlgClose
   · obtain ⟨t, rfl⟩ := ht
     have hzero : H'δ S.complex_shortExact (⊤ : Opens (X : Type u)) (zero_add 1) ≫
         (H'functor (X := (X : Type u)) ⊤ 1).map S.complex.f = 0 := by
-      rw [H'δ_eq_postcomp_extClass, H'map_eq_postcomp_mk₀]
+      rw [H'δ_eq_postcomp_extClass S.complex_shortExact,
+        H'map_eq_postcomp_mk₀ (⊤ : Opens (X : Type u))]
       exact postcomp_extClass_comp_postcomp_mk₀_f S.complex_shortExact
         (⊤ : Opens (X : Type u)) (zero_add 1)
     exact apply_eq_zero_of_comp_eq_zero hzero t
@@ -210,7 +211,8 @@ private theorem h0map_comp_H'δ_eq_zero {k : Type u} [Field k] [IsAlgClosed k]
     {f : X' ⟶ X} {a b : Spec (.of k) ⟶ X'} (S : UnitsSequence f a b) :
     (H'functor (X := (X : Type u)) ⊤ 0).map S.complex.g ≫
         H'δ S.complex_shortExact (⊤ : Opens (X : Type u)) (zero_add 1) = 0 := by
-  rw [H'map_eq_postcomp_mk₀, H'δ_eq_postcomp_extClass]
+  rw [H'map_eq_postcomp_mk₀ (⊤ : Opens (X : Type u)),
+    H'δ_eq_postcomp_extClass S.complex_shortExact]
   exact postcomp_mk₀_g_comp_postcomp_extClass S.complex_shortExact
     (⊤ : Opens (X : Type u)) (zero_add 1)
 

@@ -72,8 +72,11 @@ the 2-categorical statements are stated for fibre categories in the universes of
 `Type (max u₁ v₁)` with morphisms in `v₁`. The transfer lemmas are universe-polymorphic.
 
 The converse of `CategoryTheory.Functor.isStack_comp_forget`, Construction B for stacks, is
-`CategoryTheory.Over.isStack_of_comp_forget`, and the bijection on objects of stacks is
-`CategoryTheory.Over.stackConstructionObjEquiv`; both need `[HasPullbacks 𝒞]`.
+`CategoryTheory.Over.isStack_of_isStack_comp_forget`, and the bijection on objects of stacks is
+`CategoryTheory.Over.basedStackEquivStackPair`, both for an arbitrary site
+(`StacksFrontier/CategoryTheory/Sites/Localization/StackOfCompForget.lean`). The earlier versions
+`CategoryTheory.Over.isStack_of_comp_forget` and `CategoryTheory.Over.stackConstructionObjEquiv`
+assume `[HasPullbacks 𝒞]`.
 -/
 
 @[expose] public section
@@ -367,7 +370,7 @@ def CatFiberedPairHom.id (X : CatFiberedPair U) : CatFiberedPairHom U X X :=
 2-category of fibred categories over `𝒞`. -/
 def CatFiberedPairHom.comp {X Y Z : CatFiberedPair U} (f : CatFiberedPairHom U X Y)
     (g : CatFiberedPairHom U Y Z) : CatFiberedPairHom U X Z :=
-  ⟨f.val ≫ g.val, by rw [Category.assoc, g.2, f.2]⟩
+  ⟨f.val ≫ g.val, by rw [Category.assoc, g.property, f.property]⟩
 
 /-- **Construction A** on objects. A fibred category `p : 𝒮 ⥤ 𝒞/U` over `𝒞/U` is sent to
 `j_! p = p ⋙ j_U : 𝒮 ⥤ 𝒞`, which is a fibred category over `𝒞`, together with `p` itself as a
@@ -393,7 +396,8 @@ def constructionB (X : CatFiberedPair U) :
     CatFibered.{v₁, v₁, max u₁ v₁, max u₁ v₁} (Over U) :=
   ⟨{ obj := X.1.val.obj, category := X.1.val.category,
       p := (X.2.hom.toFunctor : X.1.val.obj ⥤ Over U) },
-    isFibered_of_pair_aux U (X.2.hom.toFunctor : X.1.val.obj ⥤ Over U) X.1.val.p X.2.hom.w X.1.2⟩
+    isFibered_of_pair_aux U (X.2.hom.toFunctor : X.1.val.obj ⥤ Over U) X.1.val.p X.2.hom.w
+        X.1.toBasedCategory_isFibered⟩
 
 /-- Construction A applied to Construction B of a pair `(𝒯, p)` gives back `(𝒯, p)`, for a pair
 whose data is given explicitly. -/
@@ -415,7 +419,7 @@ def constructionObjEquiv :
   left_inv _ := rfl
   right_inv X :=
     constructionA_constructionB_aux U (X.2.hom.toFunctor : X.1.val.obj ⥤ Over U) X.1.val.p
-      X.2.hom.w X.1.2 X.2.preservesStronglyCartesian
+      X.2.hom.w X.1.toBasedCategory_isFibered X.2.preservesStronglyCartesian
 
 /-- **Constructions A and B are mutually inverse on 1-morphisms**, and both are the identity on the
 underlying functor: a 1-morphism `𝒮 ⟶ 𝒮'` of fibred categories over `𝒞/U` is the same thing as a
@@ -430,9 +434,9 @@ def constructionHomEquiv (𝒮 𝒮' : CatFibered.{v₁, v₁, max u₁ v₁, ma
       CatFibered.Hom.ext' (BasedCategory.BasedFunctor.ext' f.hom.w)⟩
   invFun f :=
     ⟨{ toFunctor := f.val.hom.toFunctor,
-        w := congrArg (fun h ↦ (CatFibered.Hom.hom h).toFunctor) f.2 },
+        w := congrArg (fun h ↦ (CatFibered.Hom.hom h).toFunctor) f.property },
       (Functor.preservesStronglyCartesian_comp_forget_iff' 𝒮.val.p 𝒮'.val.p f.val.hom.toFunctor
-        (congrArg (fun h ↦ (CatFibered.Hom.hom h).toFunctor) f.2)).2
+        (congrArg (fun h ↦ (CatFibered.Hom.hom h).toFunctor) f.property)).2
           f.val.preservesStronglyCartesian⟩
   left_inv _ := rfl
   right_inv _ := rfl
@@ -566,7 +570,7 @@ def StackPairHom.id (X : StackPair U J hU) : StackPairHom U J hU X X :=
 /-- Composition of 1-morphisms in the right-hand 2-category of Stacks 04WV. -/
 def StackPairHom.comp {X Y Z : StackPair U J hU} (f : StackPairHom U J hU X Y)
     (g : StackPairHom U J hU Y Z) : StackPairHom U J hU X Z :=
-  ⟨f.val ≫ g.val, by rw [Category.assoc, g.2, f.2]⟩
+  ⟨f.val ≫ g.val, by rw [Category.assoc, g.property, f.property]⟩
 
 /-- **Construction A of Stacks 04WV**, on objects: a stack `p : 𝒮 ⥤ 𝒞/U` over `𝒞/U` is sent to
 `j_! p = p ⋙ j_U`, which is a stack over `𝒞`, together with `p` itself as a 1-morphism
@@ -598,9 +602,9 @@ def stackConstructionHomEquiv
       BasedStack.Hom.ext_hom (BasedCategory.BasedFunctor.ext' f.hom.w)⟩
   invFun f :=
     ⟨{ toFunctor := f.val.hom.toFunctor,
-        w := congrArg (fun h ↦ (BasedStack.Hom.hom h).toFunctor) f.2 },
+        w := congrArg (fun h ↦ (BasedStack.Hom.hom h).toFunctor) f.property },
       (Functor.isFibredOneMorphism_comp_forget_iff 𝒮.toBasedCategory.p 𝒮'.toBasedCategory.p
-        f.val.hom.toFunctor (congrArg (fun h ↦ (BasedStack.Hom.hom h).toFunctor) f.2)).2
+        f.val.hom.toFunctor (congrArg (fun h ↦ (BasedStack.Hom.hom h).toFunctor) f.property)).2
           f.val.isFibredOneMorphism⟩
   left_inv _ := rfl
   right_inv _ := rfl

@@ -151,7 +151,7 @@ public theorem isPullback_map_of_satisfiesRS (φ : BasedFunctor 𝓖 𝓕) (hrsF
     {D A₁ A₂ A : ArtinianLocalAlgCat.{u, v, w} Λ k} {π₁ : D ⟶ A₁} {π₂ : D ⟶ A₂}
     {g₁ : A₁ ⟶ A} {g₂ : A₂ ⟶ A}
     {z : 𝓖.p.Fiber D} {x₁ : 𝓖.p.Fiber A₁} {x₂ : 𝓖.p.Fiber A₂} {x : 𝓖.p.Fiber A}
-    {c₁ : z.1 ⟶ x₁.1} {c₂ : z.1 ⟶ x₂.1} {f₁ : x₁.1 ⟶ x.1} {f₂ : x₂.1 ⟶ x.1}
+    {c₁ : z.val ⟶ x₁.val} {c₂ : z.val ⟶ x₂.val} {f₁ : x₁.val ⟶ x.val} {f₂ : x₂.val ⟶ x.val}
     (hc₁ : 𝓖.p.IsHomLift π₁ c₁) (hc₂ : 𝓖.p.IsHomLift π₂ c₂)
     (hf₁ : 𝓖.p.IsHomLift g₁ f₁) (hf₂ : 𝓖.p.IsHomLift g₂ f₂)
     (hcomm : c₁ ≫ f₁ = c₂ ≫ f₂)

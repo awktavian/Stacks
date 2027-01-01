@@ -51,9 +51,9 @@ namespace Stacks.WeilCohomology
 product that `K₀(Vect(X))` multiplies with. This is Tag 01CT (1); the two tensor products agree
 by construction. -/
 theorem isInvertible_tensorObjRingedSpace {X : Scheme.{u}} (L N : X.Modules)
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L)
-    (hN : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 N) :
-    AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
+    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L)
+    (hN : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property N) :
+    AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
       (Scheme.Modules.tensorObjRingedSpace X L N) := by
   have key := Stacks.InvertiblePullback.stacksIsInvertible_iff_algebraicGeometryIsInvertible
     X.presheaf X.ringCatIsSheaf
@@ -66,9 +66,9 @@ tensor product that `K₀(Vect(X))` multiplies with. -/
 @[stacks 01CX "addition in `Pic(X)` is the tensor product, read at the spelling of the tensor \
   product that the Grothendieck ring of Tag 0FDK multiplies with"]
 theorem picardClassOf_tensorObjRingedSpace {X : Scheme.{u}} (L N : X.Modules)
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L)
-    (hN : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 N)
-    (hLN : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
+    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L)
+    (hN : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property N)
+    (hLN : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
       (Scheme.Modules.tensorObjRingedSpace X L N)) :
     picardClassOf X (Scheme.Modules.tensorObjRingedSpace X L N) hLN =
       picardClassOf X L hL + picardClassOf X N hN :=
@@ -81,11 +81,11 @@ product: they are the sums `x_j + y_{j'}`. -/
 theorem c₁_picardClassOf_tensorObjRingedSpace {C : Type w} [Category.{v₁} C] {S : C ⥤ Scheme.{u}}
     (𝔄 : ChernSetup.{u, v, v₁, w} C S) (X : C) (L N : (S.obj X).Modules)
     (hL : AlgebraicGeometry.SheafOfModules.IsInvertible (S.obj X).presheaf
-      (S.obj X).ringCatSheaf.2 L)
+      (S.obj X).ringCatSheaf.property L)
     (hN : AlgebraicGeometry.SheafOfModules.IsInvertible (S.obj X).presheaf
-      (S.obj X).ringCatSheaf.2 N)
+      (S.obj X).ringCatSheaf.property N)
     (hLN : AlgebraicGeometry.SheafOfModules.IsInvertible (S.obj X).presheaf
-      (S.obj X).ringCatSheaf.2 (Scheme.Modules.tensorObjRingedSpace (S.obj X) L N)) :
+      (S.obj X).ringCatSheaf.property (Scheme.Modules.tensorObjRingedSpace (S.obj X) L N)) :
     𝔄.c₁ X (picardClassOf (S.obj X)
         (Scheme.Modules.tensorObjRingedSpace (S.obj X) L N) hLN) =
       𝔄.c₁ X (picardClassOf (S.obj X) L hL) + 𝔄.c₁ X (picardClassOf (S.obj X) N hN) := by
@@ -94,7 +94,7 @@ theorem c₁_picardClassOf_tensorObjRingedSpace {C : Type w} [Category.{v₁} C]
 /-- **The class in `Pic(X)` of the structure sheaf is zero**, it being the neutral element for
 the tensor product. -/
 theorem picardClassOf_unit {X : Scheme.{u}}
-    (h : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
+    (h : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
       (SheafOfModules.unit X.ringCatSheaf)) :
     picardClassOf X (SheafOfModules.unit X.ringCatSheaf) h = 0 :=
   Stacks.SheafOfModules.picardClass_zero X.presheaf X.ringCatIsSheaf

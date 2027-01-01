@@ -18,10 +18,14 @@ the character dual of the continuous cohomology of `G` with coefficients in the 
 `Λᵐᵒᵖ`-module and dualizes back to a left `Λ`-module. This is the "trivial duality"
 `H^i(G, M)^∧ = H_i(G, M^∧)` of the source (Section 03VI): for finite `M` the continuous homology
 `L_i H_0(G, M)` of `G`, computed on compact modules, is the dual of the cohomology of the discrete
-module `M^∨`, and it agrees with the continuous homology `lim_U Tor^{Λ[G/U]}_i(Λ, M)` over the
-open normal subgroups `U` of `G`. For `G` topologically finitely generated it is also
-`Tor^{Λ[[G]]}_i(M, Λ)` (the notes on homology in the source, `trace.tex`, lines 3163–3169); that
-identification is not used here.
+module `M^∨`, and it agrees with the continuous homology `lim_U Tor^{Λ[G/U]}_i(M, Λ)` over the
+open normal subgroups `U` of `G` (`Stacks.GroupHomology.homologyIsoLimitTor`). The source's
+identification with the abstract
+`Tor^{Λ[[G]]}_i(M, Λ)` (the notes on homology, `trace.tex`, lines 3163–3169) is not used here: it
+fails in degree one for `G = (ℤ/p)^ℕ`
+(`Stacks.GroupHomology.exists_forall_eval_mem_and_not_mem_augmentationIdealSq`), and holds in
+degree one with `M = Λ` for `G` topologically finitely generated
+(`Stacks.GroupHomology.augmentationIdeal_comparison`).
 
 `M ↦ H_i(G, M)` is a homological δ-functor (`Stacks.ContinuousCohomology.restrictedHomologyDelta`),
 and `H_0(G, M)` is, naturally in `M`, the module of coinvariants `M_G`
@@ -68,7 +72,7 @@ lemma invariant_character_eq_zero {c : CharacterModule V}
       intro a
       have h1 : c (σ g⁻¹⁻¹ (a • v)) = c (a • v) := DFunLike.congr_fun (hc g⁻¹) (a • v)
       rw [inv_inv] at h1
-      show c (a • (σ g v - v)) = 0
+      change c (a • (σ g v - v)) = 0
       rw [smul_sub, ← map_smul, map_sub, h1, sub_self]
     | zero => intro a; rw [smul_zero, map_zero]
     | add y z _ _ hy hz => intro a; rw [smul_add, map_add, hy, hz, add_zero]
@@ -80,8 +84,8 @@ lemma invariant_character_eq_zero {c : CharacterModule V}
 def invariantsCharacterEquiv (P : Submodule Λᵐᵒᵖ (CharacterModule V))
     (hP : ∀ c, c ∈ P ↔ ∀ g, characterRepresentation σ g c = c) :
     P ≃ₗ[Λᵐᵒᵖ] CharacterModule (Stacks.Trace.coinvariants σ) where
-  toFun c := QuotientAddGroup.lift (Stacks.Trace.coinvariantsKer σ).toAddSubgroup c.1
-    fun _ hx ↦ invariant_character_eq_zero σ ((hP c.1).mp c.2) hx
+  toFun c := QuotientAddGroup.lift (Stacks.Trace.coinvariantsKer σ).toAddSubgroup c.val
+    fun _ hx ↦ invariant_character_eq_zero σ ((hP c.val).mp c.property) hx
   map_add' _ _ := by
     ext x
     induction x using QuotientAddGroup.induction_on with
@@ -112,11 +116,11 @@ theorem natCard_invariants_eq_natCard_coinvariants_characterRepresentation [Fini
   let P : Submodule Λᵐᵒᵖᵐᵒᵖ (CharacterModule (CharacterModule V)) :=
     { carrier := {c | ∀ g, characterRepresentation σ' g c = c}
       add_mem' := fun {a b} ha hb g ↦ by
-        show characterRepresentation σ' g (a + b) = a + b
+        change characterRepresentation σ' g (a + b) = a + b
         rw [map_add, ha g, hb g]
       zero_mem' := fun g ↦ map_zero _
       smul_mem' := fun r c hc g ↦ by
-        show characterRepresentation σ' g (r • c) = r • c
+        change characterRepresentation σ' g (r • c) = r • c
         rw [map_smul, hc g] }
   have : Finite (CharacterModule V) := CharacterModule.finite V
   have : Finite (Stacks.Trace.coinvariants σ') :=
@@ -125,12 +129,12 @@ theorem natCard_invariants_eq_natCard_coinvariants_characterRepresentation [Fini
     ← Nat.card_congr (invariantsCharacterEquiv σ' P fun _ ↦ Iff.rfl).toEquiv]
   have hev : ∀ (g : G) (v : V), characterRepresentation σ' g (AddMonoidHom.eval v) =
       AddMonoidHom.eval (σ g v) := fun g v ↦ DFunLike.ext _ _ fun c ↦ by
-    show c (σ g⁻¹⁻¹ v) = c (σ g v)
+    change c (σ g⁻¹⁻¹ v) = c (σ g v)
     rw [inv_inv]
   exact Nat.card_congr (Equiv.subtypeEquiv
     (Equiv.ofBijective (AddMonoidHom.eval : V →+ CharacterModule (CharacterModule V))
       (CharacterModule.eval_bijective V)) fun v ↦ by
-      show (∀ g, σ g v = v) ↔ ∀ g, characterRepresentation σ' g (AddMonoidHom.eval v) =
+      change (∀ g, σ g v = v) ↔ ∀ g, characterRepresentation σ' g (AddMonoidHom.eval v) =
         AddMonoidHom.eval v
       refine forall_congr' fun g ↦ ?_
       rw [hev]

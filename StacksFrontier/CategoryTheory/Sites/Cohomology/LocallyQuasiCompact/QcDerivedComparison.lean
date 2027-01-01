@@ -38,6 +38,11 @@ In the namespace `Stacks.Topology.LocallyQuasiCompactZariskiSituation`:
 * [Stacks Project, Tag 0DCU](https://stacks.math.columbia.edu/tag/0DCU)
 -/
 
+/- The coefficients of this file sit at `max (u + 1) v`, above the universes of the sites, where
+Mathlib's plus construction does not reach: sheafification there is
+`Stacks.SheafOfModules.coefficientSheafification`, installed as a local instance. -/
+attribute [local instance high] Stacks.SheafOfModules.coefficientSheafification
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace
@@ -69,8 +74,8 @@ theorem isZero_rightDerived_qcAbelianDirectImage_obj_qcTopologicalInverseImage
 /-- **Stacks 0DCY (1).** For `X` in `LC_qc` and an abelian sheaf `F` on `X`, the change-of-topology
 unit `π_X^{-1}F ⟶ ε_{X,*}ε_X^{-1}π_X^{-1}F = ε_{X,*}a_X^{-1}F` is an isomorphism, that is
 `ε_{X,*}a_X^{-1}F = π_X^{-1}F`, and `R^i ε_{X,*}(a_X^{-1}F) = 0` for `i > 0`. -/
-@[stacks 0DCY "clause (1): `ε_{X,*}a_X^{-1}F = π_X^{-1}F` (the unit is an isomorphism) and
-`R^i ε_{X,*}(a_X^{-1}F) = 0` for `i > 0`"]
+@[stacks 0DCY "clause (1): for `X` in `LC_qc` and an abelian sheaf `F` on `X`, the unit
+`π_X^{-1}F ⟶ ε_{X,*}a_X^{-1}F` is an isomorphism and `R^i ε_{X,*}(a_X^{-1}F) = 0` for `i > 0`"]
 theorem isIso_qcAbelianComparisonAdjunction_unit_app_and_isZero_rightDerived
     (S : LocallyQuasiCompactZariskiSituation.{u, w} S₀ Bound) (X : S.category)
     (F : Sheaf (Opens.grothendieckTopology X.obj) AddCommGrpCat.{max (u + 1) v}) :
@@ -85,8 +90,8 @@ theorem isIso_qcAbelianComparisonAdjunction_unit_app_and_isZero_rightDerived
 
 /-- **Stacks 0DCY (2).** For a proper morphism `f : X ⟶ Y` of `LC_qc` and an abelian sheaf `F` on
 `X`, `a_Y^{-1}(R^i f_*F) = R^i f_{qc,*}(a_X^{-1}F)` for every `i`. -/
-@[stacks 0DCY "clause (2): `a_Y^{-1}(R^i f_* F) = R^i f_{qc,*}(a_X^{-1}F)` for proper `f` and
-every `i`"]
+@[stacks 0DCY "clause (2): an isomorphism `a_Y^{-1}(R^i f_* F) ≅ R^i f_{qc,*}(a_X^{-1}F)` for
+a proper morphism `f : X ⟶ Y` of `LC_qc`, an abelian sheaf `F` on `X` and every `i`"]
 def qcTopologicalHigherDirectImageIsoOfProper
     (S : LocallyQuasiCompactZariskiSituation.{u, w} S₀ Bound) {X Y : S.category} (f : X ⟶ Y)
     (hf : S.properMorphisms f) (i : ℕ)
@@ -114,7 +119,7 @@ theorem qcDerivedComparisonUnit_fac
             (Iso.refl (qcAbelianInverseImage.{u, w, v} S X ⋙
               qcAbelianDirectImage.{u, w, v} S X))).inv DerivedCategory.Plus.Qh ≫
         Functor.whiskerLeft (qcAbelianInverseImage.{u, w, v} S X).mapHomotopyCategoryPlus
-          (qcAbelianDirectImage.{u, w, v} S X).rightDerivedFunctorPlusUnit ≫
+          (qcAbelianDirectImage.{u, w, v} S X).rightDerivedFunctorPlusUnith ≫
         Functor.whiskerRight
           (qcAbelianInverseImage.{u, w, v} S X).mapDerivedCategoryPlusFactorsh.inv
           (qcAbelianDirectImage.{u, w, v} S X).rightDerivedFunctorPlus :=
@@ -135,7 +140,7 @@ theorem qcDerivedComparisonUnit_app_Qh_obj
         DerivedCategory.Plus.Qh.map ((Functor.mapHomotopyCategoryPlusCompIso
             (Iso.refl (qcAbelianInverseImage.{u, w, v} S X ⋙
               qcAbelianDirectImage.{u, w, v} S X))).inv.app L) ≫
-        (qcAbelianDirectImage.{u, w, v} S X).rightDerivedFunctorPlusUnit.app
+        (qcAbelianDirectImage.{u, w, v} S X).rightDerivedFunctorPlusUnith.app
           ((qcAbelianInverseImage.{u, w, v} S X).mapHomotopyCategoryPlus.obj L) ≫
         (qcAbelianDirectImage.{u, w, v} S X).rightDerivedFunctorPlus.map
           ((qcAbelianInverseImage.{u, w, v} S X).mapDerivedCategoryPlusFactorsh.inv.app L) := by
@@ -156,12 +161,12 @@ theorem isIso_mapHomotopyCategoryPlusNatTrans_app {A B : Type*} [Category* A] [C
       ((Functor.mapHomotopyCategoryPlusNatTrans α).app K)) :=
     inferInstanceAs (IsIso ((HomotopyCategory.quotient B (ComplexShape.up ℤ)).map
       ((NatTrans.mapHomologicalComplex α (ComplexShape.up ℤ)).app K.obj.as)))
-  exact isIso_of_reflects_iso _ (HomotopyCategory.Plus.ι B)
+  exact (HomotopyCategory.Plus.fullyFaithfulι B).isIso_of_isIso_map _
 
 /-- **Stacks 0DCY (3).** For `X` in `LC_qc` and `K` in `D⁺(X)`, the canonical map
 `π_X^{-1}K ⟶ Rε_{X,*}(a_X^{-1}K)` is an isomorphism. -/
-@[stacks 0DCY "clause (3): `π_X^{-1}K ⟶ Rε_{X,*}(a_X^{-1}K)` is an isomorphism for `K` in
-`D⁺(X)`"]
+@[stacks 0DCY "clause (3): for `X` in `LC_qc` and `K` in `D⁺(X)`, the canonical map
+`π_X^{-1}K ⟶ Rε_{X,*}(a_X^{-1}K)` is an isomorphism"]
 theorem isIso_qcDerivedComparisonUnit_app_abelianComparisonInverseImage
     (S : LocallyQuasiCompactZariskiSituation.{u, w} S₀ Bound) (X : S.category)
     (K : DerivedCategory.Plus
@@ -210,7 +215,7 @@ theorem isIso_qcDerivedComparisonUnit_app_abelianComparisonInverseImage
             X).mapHomotopyCategoryPlus.obj L))) := by
       rw [h₂]
       exact (DerivedCategory.Plus.Qh.mapIso (Iso.refl _)).isIso_hom
-    have i₃ : IsIso ((qcAbelianDirectImage.{u, w, v} S X).rightDerivedFunctorPlusUnit.app
+    have i₃ : IsIso ((qcAbelianDirectImage.{u, w, v} S X).rightDerivedFunctorPlusUnith.app
         ((qcAbelianInverseImage.{u, w, v} S X).mapHomotopyCategoryPlus.obj
           ((S.abelianComparisonInverseImage.{u, w, max (u + 1) v}
             X).mapHomotopyCategoryPlus.obj L))) :=
@@ -245,7 +250,7 @@ theorem rightAcyclic_sliceDirectImage_abelianComparisonInverseImage
   exact ((S.abelianComparisonInverseImage.{u, w, max (u + 1) v} Y).map_isZero
     (Functor.isZero_rightDerived_obj_injective_succ _ j I)).of_iso
       (rightDerivedZariskiBaseChangeIso.{u, w, v} S f
-        (isProperMap_of_properMorphisms S f hf) I (j + 1))
+        (isSeparatedMap_and_isProperMap_of_properMorphisms S f hf) I (j + 1))
 
 /-- `a_X^{-1}` of an injective sheaf is right acyclic for the direct image `f_{qc,*}` of a proper
 `f`. -/
@@ -309,10 +314,10 @@ theorem isIso_qcDerivedComparisonBaseChangeMap_app_Qh_obj
   have hfac := NatTrans.congr_app (qcDerivedComparisonBaseChangeMap_fac.{u, w, v} S f) L
   simp only [NatTrans.comp_app, Functor.whiskerRight_app, Functor.whiskerLeft_app] at hfac
   have hu : IsIso ((sliceDirectImage S f
-      AddCommGrpCat.{max (u + 1) v}).rightDerivedFunctorPlusUnit.app L) :=
+      AddCommGrpCat.{max (u + 1) v}).rightDerivedFunctorPlusUnith.app L) :=
     Functor.isIso_rightDerivedFunctorPlusUnit_app_of_rightAcyclic _ _ hZ
   have hcomp : IsIso ((qcAbelianInverseImage.{u, w, v} S Y).rightDerivedFunctorPlus.map
-        ((sliceDirectImage S f AddCommGrpCat.{max (u + 1) v}).rightDerivedFunctorPlusUnit.app L) ≫
+        ((sliceDirectImage S f AddCommGrpCat.{max (u + 1) v}).rightDerivedFunctorPlusUnith.app L) ≫
       (qcDerivedComparisonBaseChangeMap.{u, w, v} S f).app (DerivedCategory.Plus.Qh.obj L)) := by
     rw [hfac]
     dsimp only [qcDerivedComparisonBaseChangeOnHomotopy]
@@ -322,23 +327,23 @@ theorem isIso_qcDerivedComparisonBaseChangeMap_app_Qh_obj
       have := isIso_mapHomotopyCategoryPlusNatTrans_app
         (qcAbelianComparisonBaseChange.{u, w, v} S f) L hβ
       infer_instance
-    have i₅ : IsIso ((qcAbelianSliceDirectImage.{u, w, v} S f).rightDerivedFunctorPlusUnit.app
+    have i₅ : IsIso ((qcAbelianSliceDirectImage.{u, w, v} S f).rightDerivedFunctorPlusUnith.app
         ((qcAbelianInverseImage.{u, w, v} S X).mapHomotopyCategoryPlus.obj L)) :=
       Functor.isIso_rightDerivedFunctorPlusUnit_app_of_rightAcyclic _ _ hqc
     have i₆ : IsIso ((qcAbelianSliceDirectImage.{u, w, v} S f).rightDerivedFunctorPlus.map
-        ((qcAbelianInverseImage.{u, w, v} S X).rightDerivedFunctorPlusUnit.app L)) := by
-      have : IsIso ((qcAbelianInverseImage.{u, w, v} S X).rightDerivedFunctorPlusUnit.app L) :=
+        ((qcAbelianInverseImage.{u, w, v} S X).rightDerivedFunctorPlusUnith.app L)) := by
+      have : IsIso ((qcAbelianInverseImage.{u, w, v} S X).rightDerivedFunctorPlusUnith.app L) :=
         NatIso.isIso_app_of_isIso _ _
       infer_instance
     infer_instance
   exact IsIso.of_isIso_comp_left
     ((qcAbelianInverseImage.{u, w, v} S Y).rightDerivedFunctorPlus.map
-      ((sliceDirectImage S f AddCommGrpCat.{max (u + 1) v}).rightDerivedFunctorPlusUnit.app L)) _
+      ((sliceDirectImage S f AddCommGrpCat.{max (u + 1) v}).rightDerivedFunctorPlusUnith.app L)) _
 
 /-- **Stacks 0DCY (4).** For a proper morphism `f : X ⟶ Y` of `LC_qc` and `K` in `D⁺(X)`, the
 canonical map `a_Y^{-1}(Rf_*K) ⟶ Rf_{qc,*}(a_X^{-1}K)` is an isomorphism. -/
-@[stacks 0DCY "clause (4): `a_Y^{-1}(Rf_*K) = Rf_{qc,*}(a_X^{-1}K)` for proper `f` and `K` in
-`D⁺(X)`"]
+@[stacks 0DCY "clause (4): for a proper morphism `f : X ⟶ Y` of `LC_qc` and `K` in `D⁺(X)`,
+the base change map `a_Y^{-1}(Rf_*K) ⟶ Rf_{qc,*}(a_X^{-1}K)` is an isomorphism"]
 theorem isIso_qcTopologicalDerivedBaseChangeMap_app_of_proper
     (S : LocallyQuasiCompactZariskiSituation.{u, w} S₀ Bound) {X Y : S.category} (f : X ⟶ Y)
     (hf : S.properMorphisms f)
@@ -374,10 +379,10 @@ theorem isIso_qcTopologicalDerivedBaseChangeMap_app_of_proper
         (fun n ↦ rightAcyclic_qcAbelianSliceDirectImage_qcTopologicalInverseImage.{u, w, v} S f hf
           (IH.obj.as.X n))
     have hunit : IsIso ((S.abelianComparisonInverseImage.{u, w, max (u + 1) v}
-        X).rightDerivedFunctorPlusUnit.app IH) := NatIso.isIso_app_of_isIso _ _
+        X).rightDerivedFunctorPlusUnith.app IH) := NatIso.isIso_app_of_isIso _ _
     exact (NatTrans.isIso_app_iff_of_iso (qcDerivedComparisonBaseChangeMap.{u, w, v} S f)
       (asIso ((S.abelianComparisonInverseImage.{u, w, max (u + 1) v}
-        X).rightDerivedFunctorPlusUnit.app IH) ≪≫
+        X).rightDerivedFunctorPlusUnith.app IH) ≪≫
         (S.abelianComparisonInverseImage.{u, w, max (u + 1) v}
           X).rightDerivedFunctorPlus.mapIso eK)).1 hM
   have e : (qcTopologicalDerivedBaseChangeMap.{u, w, v} S f).app K =

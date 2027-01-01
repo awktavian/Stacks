@@ -70,7 +70,7 @@ theorem PrimeDivisor.sectionGenerates_globalSectionMeromorphic_of_notMem_zeroSch
     (σ : L.sections)
     (h : Z.genericPoint D.site D.base D.base_mem X ∉
       subspacePointSet D.site D.base D.base_mem X
-        (zeroScheme D.site D.base D.base_mem ⟨X, hX.1⟩ L σ).1) :
+        (zeroScheme D.site D.base D.base_mem ⟨X, hX.1⟩ L σ).val) :
     Z.SectionGenerates D sX hX hint L hL
       (globalSectionMeromorphic D.site D.base D.base_mem hX.1 L σ) :=
   Z.sectionGenerates_globalSectionMeromorphic_of_isUnit D sX hX hint L hL σ
@@ -81,14 +81,14 @@ include hint in
 /-- For a prime divisor `Z` with generic point `ξ` and `Z ⊄ Z(σ)`, the global section `σ`
 generates `ℒ_ξ`. -/
 theorem PrimeDivisor.sectionGenerates_globalSectionMeromorphic_of_not_le (σ : L.sections)
-    (h : ¬ Z.subspace ≤ (zeroScheme D.site D.base D.base_mem ⟨X, hX.1⟩ L σ).1) :
+    (h : ¬ Z.subspace ≤ (zeroScheme D.site D.base D.base_mem ⟨X, hX.1⟩ L σ).val) :
     Z.SectionGenerates D sX hX hint L hL
       (globalSectionMeromorphic D.site D.base D.base_mem hX.1 L σ) :=
   Z.sectionGenerates_globalSectionMeromorphic_of_notMem_zeroScheme D sX hX hint L hL σ
     (Z.ambientGenericPoint_toIntegralClosedSubspace D sX hX hint ▸
       notMem_subspacePointSet_ambientGenericPoint_of_not_le D hX.1
-        (zeroScheme D.site D.base D.base_mem ⟨X, hX.1⟩ L σ).1
-        (zeroScheme D.site D.base D.base_mem ⟨X, hX.1⟩ L σ).2
+        (zeroScheme D.site D.base D.base_mem ⟨X, hX.1⟩ L σ).val
+        (zeroScheme D.site D.base D.base_mem ⟨X, hX.1⟩ L σ).property
         (Z.toIntegralClosedSubspace D.site D.base D.base_mem) h)
 
 end AlgebraicGeometry.Space

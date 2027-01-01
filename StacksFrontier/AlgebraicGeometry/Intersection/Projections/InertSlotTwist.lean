@@ -176,7 +176,6 @@ variable (k M₁ M₂ : Type u) [Field k]
   (p₂ : T ⟶ projectiveSpaceOfModule k M₂) (τ : T ⟶ Spec (.of k))
 
 attribute [local instance] isInvertible_tautologicalModule
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 /-- **The invertible module `𝒪(1,1) = p₁^* 𝒪(1) ⊗ p₂^* 𝒪(1)`** on a scheme carrying two
 morphisms to projective spaces, realised as `𝒪(1,1,1)` with the inert third slot. It is an
@@ -249,7 +248,6 @@ variable (k M₁ M₂ : Type u) [Field k]
   (p₂ : T ⟶ projectiveSpaceOfModule k M₂) (τ : T ⟶ Spec (.of k))
 
 attribute [local instance] isInvertible_tautologicalModule
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 /-- `𝒪(1,1)` retyped as a sheaf of modules over the structure sheaf of `T` read as a ringed
 space. -/
@@ -322,7 +320,6 @@ variable (k M₁ M₂ : Type u) [Field k]
   (p₂ : T ⟶ projectiveSpaceOfModule k M₂) (τ : T ⟶ Spec (.of k))
 
 attribute [local instance] isInvertible_tautologicalModule
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 /-- **`𝒪(1,1)` is invertible in the scheme spelling.** `Stacks.Ample.IsInvertibleModule` is an
 abbreviation for the same `IsInvertible` as

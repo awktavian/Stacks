@@ -118,7 +118,7 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {X : AlgebraicSpaces B S hS} {G : Subfunctor X.1}
+    {X : AlgebraicSpaces B S hS} {G : Subfunctor X.obj}
 
 /-- The inclusion of a thickening `G ⊂ X`, read as a morphism of algebraic spaces over `S`, is
 a monomorphism: it is the canonical inclusion `G.ι` of a subfunctor. -/
@@ -204,8 +204,8 @@ theorem isPullback_spacesEtaleEquivalenceOfIsFirstOrderThickening
     IsPullback
       ((spacesBaseChange B S hS
         (IsThickening.inclusion B S hS (hG.isThickening B S hS))).projection.app V)
-      (((spacesEtaleEquivalenceOfIsFirstOrderThickening B S hS hG).functor.obj V)).1.hom
-      V.1.hom (IsThickening.inclusion B S hS (hG.isThickening B S hS)) :=
+      (((spacesEtaleEquivalenceOfIsFirstOrderThickening B S hS hG).functor.obj V)).obj.hom
+      V.obj.hom (IsThickening.inclusion B S hS (hG.isThickening B S hS)) :=
   (spacesBaseChange B S hS
     (IsThickening.inclusion B S hS (hG.isThickening B S hS))).isPullback V
 

@@ -2,10 +2,9 @@ module
 
 public import StacksFrontier.NumberTheory.Cyclotomic.OneAddPow.GaloisDegree
 import all StacksFrontier.NumberTheory.Cyclotomic.OneAddPow.GaloisDegree
+import Mathlib.RingTheory.LocalRing.Quotient
 
 @[expose] public section
-
-set_option backward.isDefEq.respectTransparency false
 
 open Polynomial
 
@@ -121,11 +120,11 @@ private theorem adjoin_isDVR_of_closed_fibre_field
     refine ⟨J, hJmax, ?_⟩
     intro M hM
     have hcomap : (Ideal.comap (algebraMap A ↥S) M).IsMaximal :=
-      Ideal.isMaximal_comap_of_isIntegral_of_isMaximal M
+      Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := A) M
     have hcm : Ideal.comap (algebraMap A ↥S) M = IsLocalRing.maximalIdeal A :=
       IsLocalRing.eq_maximalIdeal hcomap
     have hle : J ≤ M := by
-      show Ideal.map (algebraMap A ↥S) (IsLocalRing.maximalIdeal A) ≤ M
+      change Ideal.map (algebraMap A ↥S) (IsLocalRing.maximalIdeal A) ≤ M
       rw [← hcm]
       exact Ideal.map_comap_le
     exact (hJmax.eq_of_le hM.ne_top hle).symm
@@ -136,7 +135,7 @@ private theorem adjoin_isDVR_of_closed_fibre_field
     (IsLocalRing.maximalIdeal A)
   have hJprinc : Submodule.IsPrincipal (IsLocalRing.maximalIdeal ↥S) := by
     rw [hJeq]
-    show Submodule.IsPrincipal
+    change Submodule.IsPrincipal
       (Ideal.map (algebraMap A ↥S) (IsLocalRing.maximalIdeal A))
     rw [hπ, Ideal.map_span]
     exact ⟨⟨algebraMap A ↥S π, by rw [Set.image_singleton]⟩⟩
@@ -162,7 +161,7 @@ private theorem adjoin_isFractionRing
   obtain ⟨Q, hQm, hy⟩ := hint
   have hyK : IsIntegral K y := by
     refine ⟨Q.map (algebraMap A K), hQm.map _, ?_⟩
-    show Polynomial.aeval y (Q.map (algebraMap A K)) = 0
+    change Polynomial.aeval y (Q.map (algebraMap A K)) = 0
     rwa [Polynomial.aeval_map_algebraMap]
   let pb : PowerBasis K L := PowerBasis.ofAdjoinEqTop' hyK hgen
   have hpbgen : pb.gen = y := PowerBasis.ofAdjoinEqTop'_gen hyK hgen
@@ -190,7 +189,7 @@ private theorem adjoin_isFractionRing
   have hd0 : algebraMap A L (d : A) ≠ 0 := by
     rw [← map_zero (algebraMap A L)]
     exact (algebraMap_injective_of_tower A K L).ne (nonZeroDivisors.coe_ne_zero d)
-  show z = (algebraMap A L (d : A) * z) /
+  change z = (algebraMap A L (d : A) * z) /
     (algebraMap A L (d : A))
   rw [mul_comm, mul_div_assoc, div_self hd0, mul_one]
 
@@ -211,7 +210,7 @@ private theorem integralClosure_eq_adjoin
     have hxS : IsIntegral ↥S x := hx.tower_top
     obtain ⟨s, hs⟩ := IsIntegrallyClosed.isIntegral_iff.mp hxS
     rw [← hs]
-    exact s.2
+    exact s.property
   · exact adjoin_le_integralClosure hint
 
 private theorem adjoin_smul_eq_top
@@ -271,7 +270,7 @@ private theorem adjoin_uniformizer_of_closed_fibre_field
     (IsDiscreteValuationRing.irreducible_iff_uniformizer π).mp hπ
   apply (IsDiscreteValuationRing.irreducible_iff_uniformizer _).mpr
   rw [hJeq]
-  show Ideal.map (algebraMap A ↥S) (IsLocalRing.maximalIdeal A) =
+  change Ideal.map (algebraMap A ↥S) (IsLocalRing.maximalIdeal A) =
     Ideal.span {algebraMap A ↥S π}
   rw [hπspan, Ideal.map_span, Set.image_singleton]
 
@@ -342,12 +341,12 @@ private theorem purelyInseparable_binomial_quotient
       (Polynomial F ⧸ Ideal.span {Polynomial.X ^ p - Polynomial.C a}) := by
   let f : Polynomial F := Polynomial.X ^ p - Polynomial.C a
   have hirr : Irreducible f :=
-    X_pow_sub_C_irreducible_of_prime (Fact.out : p.Prime) fun b hb => ha ⟨b, hb.symm⟩
+    irreducible_X_pow_sub_C_of_prime (Fact.out : p.Prime) fun b hb => ha ⟨b, hb.symm⟩
   let : Fact (Irreducible f) := ⟨hirr⟩
   let x : AdjoinRoot f := AdjoinRoot.root f
   have hx : x ^ p = algebraMap F (AdjoinRoot f) a := by
     have hroot : Polynomial.aeval x f = 0 := by
-      show Polynomial.aeval (AdjoinRoot.root f) f = 0
+      change Polynomial.aeval (AdjoinRoot.root f) f = 0
       rw [AdjoinRoot.aeval_eq, AdjoinRoot.mk_self]
     exact sub_eq_zero.mp (by simpa [f, x] using hroot)
   have hgen : Algebra.adjoin F {x} = ⊤ := by
@@ -377,7 +376,7 @@ private theorem residue_extension_of_irreducible_reduction
             Module.finrank (A ⧸ IsLocalRing.maximalIdeal A) ((integralClosure A L) ⧸ mB) = p := by
   have hirr : Irreducible (Q.map (IsLocalRing.residue A)) := by
     rw [hred]
-    exact X_pow_sub_C_irreducible_of_prime (Fact.out : p.Prime) fun b hb => ha ⟨b, hb.symm⟩
+    exact irreducible_X_pow_sub_C_of_prime (Fact.out : p.Prime) fun b hb => ha ⟨b, hb.symm⟩
   obtain ⟨hdvr, hclosure⟩ :=
     integralClosure_eq_adjoin_of_irreducible_reduction A K L Q hQm hirr y hy hgen
   let result : Subalgebra A L → Prop := fun S =>
@@ -389,7 +388,7 @@ private theorem residue_extension_of_irreducible_reduction
           let := Ideal.Quotient.algebraOfLiesOver mB (IsLocalRing.maximalIdeal A)
           IsPurelyInseparable (A ⧸ IsLocalRing.maximalIdeal A) (↥S ⧸ mB) ∧
             Module.finrank (A ⧸ IsLocalRing.maximalIdeal A) (↥S ⧸ mB) = p
-  show result (integralClosure A L)
+  change result (integralClosure A L)
   rw [hclosure]
   dsimp only [result]
   let S := Algebra.adjoin A {y}
@@ -403,7 +402,7 @@ private theorem residue_extension_of_irreducible_reduction
   have hJ : J = mS := IsLocalRing.eq_maximalIdeal
     (Ideal.Quotient.maximal_of_isField _ hfield)
   have hcomax : (mS.comap (algebraMap A ↥S)).IsMaximal :=
-    Ideal.isMaximal_comap_of_isIntegral_of_isMaximal mS
+    Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := A) mS
   let : mS.LiesOver (IsLocalRing.maximalIdeal A) := ⟨(IsLocalRing.eq_maximalIdeal hcomax).symm⟩
   refine ⟨hdvr, inferInstance, ?_, ?_⟩
   · exact ramificationIdx_eq_one_of_uniformizer A ↥S π hπ

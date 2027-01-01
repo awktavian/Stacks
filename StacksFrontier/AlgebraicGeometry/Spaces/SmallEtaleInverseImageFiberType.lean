@@ -52,15 +52,15 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (x : GeometricPoint B S hS X.1)
+  {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (x : GeometricPoint B S hS X.obj)
 
 /-- The small étale skyscraper at a geometric point is the restriction along the comparison
 functor of Stacks 03G1 of the spaces-étale skyscraper at the same point. -/
 def chartSkyscraperIso :
-    (etaleSitePoint B S hS X.1 x X.2).skyscraperSheafFunctor (A := Type u) ≅
+    (etaleSitePoint B S hS X.obj x X.property).skyscraperSheafFunctor (A := Type u) ≅
       (spacesEtaleSitePoint x).skyscraperSheafFunctor ⋙
         (comparisonFunctor B S hS X).sheafPushforwardContinuous (Type u)
-          (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X) :=
+          (SmallEtale.topology B S hS X.obj) (SpacesEtale.topology B S hS X) :=
   Iso.refl _
 
 /-- The direct image of sheaves of sets along base change of algebraic spaces étale over the
@@ -100,9 +100,10 @@ def spacesBaseChangeSkyscraperIso :
 Stacks 03G8 carries the small étale skyscraper at a geometric point `x` of the source to the
 small étale skyscraper at the image point. -/
 def smallEtaleSkyscraperIso :
-    (etaleSitePoint B S hS X.1 x X.2).skyscraperSheafFunctor (A := Type u) ⋙
+    (etaleSitePoint B S hS X.obj x X.property).skyscraperSheafFunctor (A := Type u) ⋙
         (smallEtaleRingedToposHom B S hS f).toToposHom.pushforward ≅
-      (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2).skyscraperSheafFunctor := by
+      (etaleSitePoint B S hS Y.obj (geometricPointMap f.hom x)
+          Y.property).skyscraperSheafFunctor := by
   letI := (spacesBaseChange_isMorphismOfSites B S hS f).isContinuous
   exact Functor.isoWhiskerRight (chartSkyscraperIso B S hS x) _ ≪≫
     Functor.associator _ _ _ ≪≫
@@ -118,13 +119,14 @@ fibre of that sheaf at the image point `f ∘ x`, naturally in the sheaf.
 It is the right-adjoint transpose of `AlgebraicGeometry.Space.smallEtaleSkyscraperIso`. -/
 @[stacks 04K2 "part (4), for sheaves of sets at the universe of the structure rings"]
 def smallEtaleInverseImageFiberIso :
-    (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2).sheafFiber (A := Type u) ≅
+    (etaleSitePoint B S hS Y.obj (geometricPointMap f.hom x) Y.property).sheafFiber (A := Type u) ≅
       (smallEtaleRingedToposHom B S hS f).toToposHom.inverseImage ⋙
-        (etaleSitePoint B S hS X.1 x X.2).sheafFiber (A := Type u) :=
+        (etaleSitePoint B S hS X.obj x X.property).sheafFiber (A := Type u) :=
   (conjugateIsoEquiv
       ((smallEtaleRingedToposHom B S hS f).toToposHom.adj.comp
-        (etaleSitePoint B S hS X.1 x X.2).skyscraperSheafAdjunction)
-      (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2).skyscraperSheafAdjunction).symm
+        (etaleSitePoint B S hS X.obj x X.property).skyscraperSheafAdjunction)
+      (etaleSitePoint B S hS Y.obj (geometricPointMap f.hom x)
+          Y.property).skyscraperSheafAdjunction).symm
     (smallEtaleSkyscraperIso B S hS f x)
 
 end AlgebraicGeometry.Space

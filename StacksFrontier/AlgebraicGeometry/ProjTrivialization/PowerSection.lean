@@ -69,9 +69,7 @@ universe u w
 variable {S : Type u} [CommRing S] {σ : Type w} [SetLike σ S] [AddSubgroupClass σ S]
   (𝒮 : ℕ → σ) [GradedRing 𝒮]
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-  Stacks.SheafOfModules.TensorSheafification.structureSheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
+attribute [local implicit_reducible] Stacks.SheafOfModules.TensorSheafification.structureSheaf
 
 variable {f : S}
 
@@ -80,7 +78,7 @@ the fraction `f ^ n / 1`: the numerator is `f ^ n` and the denominator `f ^ 0 = 
 public theorem trivializingFun_natCast (n : ℕ) {W : Opens (ProjectiveSpectrum.top 𝒮)}
     (hW : W ≤ ProjectiveSpectrum.basicOpen 𝒮 f) (x : W) :
     trivializingFun 𝒮 (n : ℤ) hW x =
-      LocalizedModule.mk (f ^ n) (1 : x.1.asHomogeneousIdeal.toIdeal.primeCompl) :=
+      LocalizedModule.mk (f ^ n) (1 : x.val.asHomogeneousIdeal.toIdeal.primeCompl) :=
   LocalizedModule.mk_eq.mpr ⟨1, by simp⟩
 
 /-- `f ^ n` is homogeneous of degree `n * d` when `f` is homogeneous of degree `d`. -/

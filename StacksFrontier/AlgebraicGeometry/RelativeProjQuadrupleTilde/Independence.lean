@@ -64,18 +64,18 @@ def ShrinkBase : Prop :=
   ∀ {T : Scheme.{u}} {f : T ⟶ s.base} {L : SheafOfModules.{u} (structureRingSheaf T.toRingedSpace)}
     [Stacks.SheafOfModules.IsInvertible T.toRingedSpace.presheaf (isSheafStruct T) L]
     {ψ : Twisting f s.algebra (d : ℤ) L} {h : T ⟶ relativeProj s} (D : ChartDatum f ψ h)
-    (_ : h ≫ relativeProjToBase s = f) (U' : s.base.affineOpens) (hU : U'.1 ≤ D.U.1)
-    (hf' : (⊤ : T.Opens) ≤ f ⁻¹ᵁ U'.1)
-    (g' : T ⟶ AlgebraicGeometry.Proj (s.sectionRingGrading U'.1))
+    (_ : h ≫ relativeProjToBase s = f) (U' : s.base.affineOpens) (hU : U'.val ≤ D.U.val)
+    (hf' : (⊤ : T.Opens) ≤ f ⁻¹ᵁ U'.val)
+    (g' : T ⟶ AlgebraicGeometry.Proj (s.sectionRingGrading U'.val))
     (fac' : h = g' ≫ relativeProjChart s U'),
-    ∃ (hg' : (⊤ : T.Opens) ≤ g' ⁻¹ᵁ Proj.basicOpen (s.sectionRingGrading U'.1)
-        (cHom U'.1 ((s.algebra.piece (d : ℤ)).val.map (homOfLE hU).op D.c)))
-      (hgf' : ∀ r : s.base.ringCatSheaf.obj.obj (op U'.1),
-        f.appLE U'.1 ⊤ hf' r = g'.appLE _ ⊤ hg'
+    ∃ (hg' : (⊤ : T.Opens) ≤ g' ⁻¹ᵁ Proj.basicOpen (s.sectionRingGrading U'.val)
+        (cHom U'.val ((s.algebra.piece (d : ℤ)).val.map (homOfLE hU).op D.c)))
+      (hgf' : ∀ r : s.base.ringCatSheaf.obj.obj (op U'.val),
+        f.appLE U'.val ⊤ hf' r = g'.appLE _ ⊤ hg'
           (Proj.awayToSection _ _
             (baseFrac U' ((s.algebra.piece (d : ℤ)).val.map (homOfLE hU).op D.c) r)))
-      (hCP' : ∀ (i : ℕ) (a : s.sectionPieces U'.1 (i * d)),
-        ((laurent L).piece i).val.map (homOfLE hf').op (ψ.sectionHom i (op U'.1) a) =
+      (hCP' : ∀ (i : ℕ) (a : s.sectionPieces U'.val (i * d)),
+        ((laurent L).piece i).val.map (homOfLE hf').op (ψ.sectionHom i (op U'.val) a) =
           (show (structureRingSheaf T.toRingedSpace).obj.obj (op ⊤) from
             kappaSec U' ((s.algebra.piece (d : ℤ)).val.map (homOfLE hU).op D.c) g' hg' i a) •
             LaurentSections.pw D.w i),
@@ -90,9 +90,9 @@ variable {ℳ hd} {T : Scheme.{u}} {f : T ⟶ s.base}
 
 /-- **Two chart data over a common smaller affine open give the same comparison.** -/
 theorem iso_hom_eq_of_le (H : ShrinkBase ℳ hd) (D₁ D₂ : ChartDatum f ψ h)
-    (hπ : h ≫ relativeProjToBase s = f) (U₃ : s.base.affineOpens) (h₁ : U₃.1 ≤ D₁.U.1)
-    (h₂ : U₃.1 ≤ D₂.U.1) (hf₃ : (⊤ : T.Opens) ≤ f ⁻¹ᵁ U₃.1)
-    (g₃ : T ⟶ AlgebraicGeometry.Proj (s.sectionRingGrading U₃.1))
+    (hπ : h ≫ relativeProjToBase s = f) (U₃ : s.base.affineOpens) (h₁ : U₃.val ≤ D₁.U.val)
+    (h₂ : U₃.val ≤ D₂.U.val) (hf₃ : (⊤ : T.Opens) ≤ f ⁻¹ᵁ U₃.val)
+    (g₃ : T ⟶ AlgebraicGeometry.Proj (s.sectionRingGrading U₃.val))
     (fac₃ : h = g₃ ≫ relativeProjChart s U₃) :
     (D₁.iso ℳ hd).hom = (D₂.iso ℳ hd).hom := by
   obtain ⟨hg₁, hgf₁, hCP₁, e₁⟩ := H D₁ hπ U₃ h₁ hf₃ g₃ fac₃
@@ -118,9 +118,9 @@ theorem pullback_U (D : ChartDatum f ψ h) {T' : Scheme.{u}} (k : T' ⟶ T) :
 same pulled-back comparison.** -/
 theorem pullback_map_iso_hom_eq (H : ShrinkBase ℳ hd) (D₁ D₂ : ChartDatum f ψ h)
     (hπ : h ≫ relativeProjToBase s = f) {T' : Scheme.{u}} (k : T' ⟶ T)
-    (U₃ : s.base.affineOpens) (h₁ : U₃.1 ≤ D₁.U.1) (h₂ : U₃.1 ≤ D₂.U.1)
-    (hf₃ : (⊤ : T'.Opens) ≤ (k ≫ f) ⁻¹ᵁ U₃.1)
-    (g₃ : T' ⟶ AlgebraicGeometry.Proj (s.sectionRingGrading U₃.1))
+    (U₃ : s.base.affineOpens) (h₁ : U₃.val ≤ D₁.U.val) (h₂ : U₃.val ≤ D₂.U.val)
+    (hf₃ : (⊤ : T'.Opens) ≤ (k ≫ f) ⁻¹ᵁ U₃.val)
+    (g₃ : T' ⟶ AlgebraicGeometry.Proj (s.sectionRingGrading U₃.val))
     (fac₃ : k ≫ h = g₃ ≫ relativeProjChart s U₃) :
     (Scheme.Modules.pullback k).map (D₁.iso ℳ hd).hom =
       (Scheme.Modules.pullback k).map (D₂.iso ℳ hd).hom := by
@@ -132,20 +132,20 @@ theorem pullback_map_iso_hom_eq (H : ShrinkBase ℳ hd) (D₁ D₂ : ChartDatum 
 /-- A point of `T` has an affine open of the base around its image inside the affine opens of
 two chart data. -/
 theorem exists_affineOpen_le (D₁ D₂ : ChartDatum f ψ h) (t : T) :
-    ∃ U₃ : s.base.affineOpens, f t ∈ U₃.1 ∧ U₃.1 ≤ D₁.U.1 ∧ U₃.1 ≤ D₂.U.1 := by
-  have ht : f t ∈ D₁.U.1 ⊓ D₂.U.1 := ⟨D₁.hf trivial, D₂.hf trivial⟩
+    ∃ U₃ : s.base.affineOpens, f t ∈ U₃.val ∧ U₃.val ≤ D₁.U.val ∧ U₃.val ≤ D₂.U.val := by
+  have ht : f t ∈ D₁.U.val ⊓ D₂.U.val := ⟨D₁.hf trivial, D₂.hf trivial⟩
   obtain ⟨U', hU', hx, hle⟩ := (Opens.isBasis_iff_nbhd.mp s.base.isBasis_affineOpens) ht
   exact ⟨⟨U', hU'⟩, hx, hle.trans inf_le_left, hle.trans inf_le_right⟩
 
 /-- The restriction of `h` to the part of `T` over an affine open `U₃` of the base lies in the
 chart over `U₃`. -/
 theorem range_subset_chart (hπ : h ≫ relativeProjToBase s = f) (U₃ : s.base.affineOpens) :
-    Set.range ((f ⁻¹ᵁ U₃.1).ι ≫ h).base ⊆ Set.range (relativeProjChart s U₃).base := by
+    Set.range ((f ⁻¹ᵁ U₃.val).ι ≫ h).base ⊆ Set.range (relativeProjChart s U₃).base := by
   rintro _ ⟨x, rfl⟩
-  have hx : (relativeProjToBase s).base (((f ⁻¹ᵁ U₃.1).ι ≫ h).base x) ∈ U₃.1 := by
+  have hx : (relativeProjToBase s).base (((f ⁻¹ᵁ U₃.val).ι ≫ h).base x) ∈ U₃.val := by
     rw [← Scheme.Hom.comp_apply, Category.assoc, hπ]
-    exact x.2
-  have hmem : ((f ⁻¹ᵁ U₃.1).ι ≫ h).base x ∈ (relativeProjChart s U₃).opensRange := by
+    exact x.property
+  have hmem : ((f ⁻¹ᵁ U₃.val).ι ≫ h).base x ∈ (relativeProjChart s U₃).opensRange := by
     rw [opensRange_relativeProjChart]
     exact hx
   exact hmem
@@ -156,8 +156,8 @@ theorem iso_hom_eq (H : ShrinkBase ℳ hd) (D₁ D₂ : ChartDatum f ψ h)
     (D₁.iso ℳ hd).hom = (D₂.iso ℳ hd).hom := by
   choose U₃ hU₃ h₁ h₂ using exists_affineOpen_le D₁ D₂
   refine Stacks.AlgebraicGeometry.ModuleHomGlue.hom_ext_of_pullbackCover
-    (fun t : T => f ⁻¹ᵁ (U₃ t).1) (fun t => ⟨t, hU₃ t⟩) fun t => ?_
-  exact pullback_map_iso_hom_eq H D₁ D₂ hπ _ (U₃ t) (h₁ t) (h₂ t) (fun x _ => x.2)
+    (fun t : T => f ⁻¹ᵁ (U₃ t).val) (fun t => ⟨t, hU₃ t⟩) fun t => ?_
+  exact pullback_map_iso_hom_eq H D₁ D₂ hπ _ (U₃ t) (h₁ t) (h₂ t) (fun x _ => x.property)
     (IsOpenImmersion.lift (relativeProjChart s (U₃ t)) _ (range_subset_chart hπ (U₃ t)))
     (IsOpenImmersion.lift_fac _ _ _).symm
 

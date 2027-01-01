@@ -51,6 +51,15 @@ statement `SmallSite.isCofilteredOrEmpty_structuredArrow_ι` together with
 * [Stacks Project, Tag 07RT](https://stacks.math.columbia.edu/tag/07RT)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyBigAddCommGrpCat
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
@@ -81,13 +90,13 @@ theorem exists_affine_neighbourhood_toX_of_mem {T : GlobalCrystallineSituation.{
     (A : Thickening T) (V : T.X.Opens) (hA : ∀ z : A.thickening.source, A.toX.base z ∈ V)
     (x : A.thickening.target.scheme) :
     ∃ (W : A.thickening.target.scheme.affineOpens) (V' : T.X.affineOpens),
-      x ∈ W.1 ∧ V'.1 ≤ V ∧ A.thickening.immersion ⁻¹ᵁ W.1 ≤ A.toX ⁻¹ᵁ V'.1 := by
+      x ∈ W.val ∧ V'.val ≤ V ∧ A.thickening.immersion ⁻¹ᵁ W.val ≤ A.toX ⁻¹ᵁ V'.val := by
   obtain ⟨z, rfl⟩ := A.thickening.isThickening.2 x
   obtain ⟨V', hV', hzV, hsub⟩ := exists_isAffineOpen_mem_and_subset (hA z)
   have ho := (A.thickening.immersion.isClosedEmbedding.isEmbedding.isOpenEmbedding_of_surjective
     A.thickening.isThickening.2).isOpenMap
   set O : A.thickening.target.scheme.Opens :=
-    ⟨A.thickening.immersion '' (A.toX ⁻¹ᵁ V'), ho _ (A.toX ⁻¹ᵁ V').2⟩ with hO
+    ⟨A.thickening.immersion '' (A.toX ⁻¹ᵁ V'), ho _ (A.toX ⁻¹ᵁ V').is_open'⟩ with hO
   obtain ⟨W, hW, hzW, hWO⟩ := exists_isAffineOpen_mem_and_subset
     (show A.thickening.immersion z ∈ O from ⟨z, hzV, rfl⟩)
   refine ⟨⟨W, hW⟩, ⟨V', hV'⟩, hzW, hsub, fun y hy ↦ ?_⟩
@@ -125,7 +134,7 @@ theorem dominatedSieve_mem (V : S'.X.Opens) (A : Thickening S)
   choose W V' hxW hV'V hWV using Thickening.exists_affine_neighbourhood_toX_of_mem
     ((changeBase S S' fS fX hf).obj A) V hA
   set Wfam : ULift.{u + 1} A.thickening.target.scheme → A.thickening.target.scheme.Opens :=
-    fun i ↦ (W i.down).1 with hWfam
+    fun i ↦ (W i.down).val with hWfam
   have hcov : Thickening.IsZariskiCovering (A.restrictOpenCover Wfam) :=
     A.isZariskiCovering_restrictOpenCover Wfam fun x ↦ ⟨⟨x⟩, hxW x⟩
   apply (topology S).superset_covering _
@@ -134,23 +143,23 @@ theorem dominatedSieve_mem (V : S'.X.Opens) (A : Thickening S)
   intro C g hg
   cases hg with
   | mk i =>
-    have : IsAffine ((W i.down).1 : Scheme.{u}) := (W i.down).property
-    have : IsAffine ((V' i.down).1 : Scheme.{u}) := (V' i.down).property
+    have : IsAffine ((W i.down).val : Scheme.{u}) := (W i.down).property
+    have : IsAffine ((V' i.down).val : Scheme.{u}) := (V' i.down).property
     have : IsAffine (A.restrictOpen (Wfam i)).thickening.target.scheme :=
-      inferInstanceAs (IsAffine ((W i.down).1 : Scheme.{u}))
+      inferInstanceAs (IsAffine ((W i.down).val : Scheme.{u}))
     have : IsAffine (A.restrictOpen (Wfam i)).thickening.source :=
       isAffine_of_isAffineHom (A.restrictOpen (Wfam i)).thickening.immersion
     have : IsAffine ((changeBase S S' fS fX hf).obj
         (A.restrictOpen (Wfam i))).thickening.source :=
       inferInstanceAs (IsAffine (A.restrictOpen (Wfam i)).thickening.source)
     have hrange : Set.range ((changeBase S S' fS fX hf).obj
-          (A.restrictOpen (Wfam i))).toX ⊆ Set.range (V' i.down).1.ι := by
+          (A.restrictOpen (Wfam i))).toX ⊆ Set.range (V' i.down).val.ι := by
       rintro _ ⟨z, rfl⟩
       exact ⟨⟨_, hWV i.down z.property⟩, rfl⟩
-    set lift := IsOpenImmersion.lift (V' i.down).1.ι
+    set lift := IsOpenImmersion.lift (V' i.down).val.ι
       ((changeBase S S' fS fX hf).obj (A.restrictOpen (Wfam i))).toX hrange with hlift
     obtain ⟨B, hBrange, hne⟩ := CrystallineThickening.exists_crystalline_hom_of_affine S'
-      ((changeBase S S' fS fX hf).obj (A.restrictOpen (Wfam i))) (V' i.down).1 lift
+      ((changeBase S S' fS fX hf).obj (A.restrictOpen (Wfam i))) (V' i.down).val lift
       (IsOpenImmersion.lift_fac _ _ _)
     refine ⟨B, fun z ↦ ?_, hne⟩
     have hz := hBrange (Set.mem_range_self z)

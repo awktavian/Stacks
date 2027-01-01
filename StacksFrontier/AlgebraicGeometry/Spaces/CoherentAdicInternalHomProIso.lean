@@ -93,6 +93,9 @@ is the same statement with the cancellation half in split form.
 * [Stacks Project, Tag 09BB](https://stacks.math.columbia.edu/tag/09BB)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -164,11 +167,11 @@ theorem seqDownTo_succ {n m : ℕ} (h : n ≤ m) :
 /-- Descending a compatible family of sections to a lower level recovers its term there. -/
 theorem seqDownTo_adicSectionsAt {U : ((smallEtaleRingedSite B S hS F hF).C)ᵒᵖ}
     (t : adicSectionsAt B S hS F hF X trX U) {n m : ℕ} (h : n ≤ m) :
-    (seqDownTo B S hS F hF X trX h).val.app U (t.1 m) = t.1 n := by
+    (seqDownTo B S hS F hF X trX h).val.app U (t.val m) = t.val n := by
   induction m, h using Nat.le_induction with
   | base => rw [seqDownTo_self, id_val_app_apply]
   | succ k hk ih =>
-      rw [seqDownTo_succ B S hS F hF X trX hk, comp_val_app_apply, t.2 k]
+      rw [seqDownTo_succ B S hS F hF X trX hk, comp_val_app_apply, t.property k]
       exact ih
 
 variable (β : ∀ n : ℕ, X n ⟶ Y n)
@@ -325,17 +328,17 @@ theorem bijective_adicSectionsMapAt_of_chartInterleaving
     rw [← hcomm _ _ hm x, hg₁, ← comp_val_app_apply, seqDownTo_trans]
   refine ⟨fun {s s'} hss => ?_, fun t => ?_⟩
   · have key : ∀ (z : adicSectionsAt B S hS F hF X trX U) (n : ℕ),
-        z.1 n = g n ((β (φ n)).val.app U (z.1 (φ n))) := by
+        z.val n = g n ((β (φ n)).val.app U (z.val (φ n))) := by
       intro z n
-      rw [hg₁ n (z.1 (φ n))]
+      rw [hg₁ n (z.val (φ n))]
       exact (seqDownTo_adicSectionsAt B S hS F hF X trX z (hφ n)).symm
     refine Subtype.ext (funext fun n => ?_)
     rw [key s n, key s' n]
-    exact congrArg (g n) (congrArg (fun z => z.1 (φ n)) hss)
+    exact congrArg (g n) (congrArg (fun z => z.val (φ n)) hss)
   · obtain ⟨σ, hσ⟩ : ∃ σ : ∀ m : ℕ, (X m).val.obj U,
-        ∀ m, (β m).val.app U (σ m) = t.1 m := by
-      refine ⟨fun m => g m (t.1 (φ m)), fun m => ?_⟩
-      rw [hg₂ m (t.1 (φ m))]
+        ∀ m, (β m).val.app U (σ m) = t.val m := by
+      refine ⟨fun m => g m (t.val (φ m)), fun m => ?_⟩
+      rw [hg₂ m (t.val (φ m))]
       exact seqDownTo_adicSectionsAt B S hS F hF Y trY t (hφ m)
     have hstab : ∀ (n m' m : ℕ) (h₁ : φ n ≤ m') (h₂ : m' ≤ m),
         (seqDownTo B S hS F hF X trX ((hφ n).trans h₁)).val.app U (σ m') =
@@ -351,7 +354,7 @@ theorem bijective_adicSectionsMapAt_of_chartInterleaving
         (seqMax_le_succ φ n)).symm
     · refine Subtype.ext (funext fun n => ?_)
       change (β n).val.app U ((seqDownTo B S hS F hF X trX
-        ((hφ n).trans (le_seqMax φ n))).val.app U (σ (seqMax φ n))) = t.1 n
+        ((hφ n).trans (le_seqMax φ n))).val.app U (σ (seqMax φ n))) = t.val n
       rw [hcomm, hσ, seqDownTo_adicSectionsAt B S hS F hF Y trY t]
 
 /-- **A pro-isomorphism is a bijection on the inverse limits of the sections over a chart.**

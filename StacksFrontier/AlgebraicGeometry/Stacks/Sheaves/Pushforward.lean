@@ -121,7 +121,7 @@ noncomputable def toCostructuredArrow
     (p𝒳 : 𝒳 ⥤ 𝒞) (p𝒴 : 𝒴 ⥤ 𝒞) (f : 𝒳 ⥤ 𝒴)
     (c : p𝒴.ChoiceOfPullbacks) {V : 𝒞} (y : p𝒴.Fiber V) :
     TwoFibreProductOver (Over.forget V) p𝒳 p𝒴 (c.sliceFunctor y) f ⥤
-      CostructuredArrow f y.1 where
+      CostructuredArrow f y.val where
   obj P := CostructuredArrow.mk (P.iso.inv ≫ c.map P.x.hom y)
   map {P Q} φ :=
     CostructuredArrow.homMk φ.b (toCostructuredArrow_w p𝒳 p𝒴 f c y φ)
@@ -136,7 +136,7 @@ noncomputable def toCostructuredArrow
 lemma toCostructuredArrow_comp_proj
     (p𝒳 : 𝒳 ⥤ 𝒞) (p𝒴 : 𝒴 ⥤ 𝒞) (f : 𝒳 ⥤ 𝒴)
     (c : p𝒴.ChoiceOfPullbacks) {V : 𝒞} (y : p𝒴.Fiber V) :
-    toCostructuredArrow p𝒳 p𝒴 f c y ⋙ CostructuredArrow.proj f y.1 =
+    toCostructuredArrow p𝒳 p𝒴 f c y ⋙ CostructuredArrow.proj f y.val =
       TwoFibreProductOver.snd (Over.forget V) p𝒳 p𝒴 (c.sliceFunctor y) f :=
   rfl
 
@@ -202,37 +202,37 @@ lemma eq_of_isStronglyCartesian {p : 𝒴 ⥤ 𝒞} {a a' b : 𝒴} {R R' S : �
 
 /-- A costructured arrow `Z : f x' ⟶ y` lies over the morphism `p𝒴 Z` of the base. -/
 instance isHomLift_costructuredArrow_hom {p𝒴 : 𝒴 ⥤ 𝒞} {f : 𝒳 ⥤ 𝒴} {V : 𝒞}
-    (y : p𝒴.Fiber V) (Z : CostructuredArrow f y.1) :
-    p𝒴.IsHomLift (p𝒴.map Z.hom ≫ eqToHom y.2) Z.hom :=
-  IsHomLift.of_fac' p𝒴 _ Z.hom rfl y.2 (by simp)
+    (y : p𝒴.Fiber V) (Z : CostructuredArrow f y.val) :
+    p𝒴.IsHomLift (p𝒴.map Z.hom ≫ eqToHom y.property) Z.hom :=
+  IsHomLift.of_fac' p𝒴 _ Z.hom rfl y.property (by simp)
 
 /-- The vertical comparison map from `f x'` to the chosen pullback of `y` along `p𝒴 Z`,
 supplied by the universal property of the chosen cartesian lift. -/
 noncomputable def comparisonHom {p𝒴 : 𝒴 ⥤ 𝒞} {f : 𝒳 ⥤ 𝒴}
-    (c : p𝒴.ChoiceOfPullbacks) {V : 𝒞} (y : p𝒴.Fiber V) (Z : CostructuredArrow f y.1) :
-    f.obj Z.left ⟶ (c.obj (p𝒴.map Z.hom ≫ eqToHom y.2) y).1 :=
-  Functor.IsStronglyCartesian.map p𝒴 (p𝒴.map Z.hom ≫ eqToHom y.2)
-    (c.map (p𝒴.map Z.hom ≫ eqToHom y.2) y)
+    (c : p𝒴.ChoiceOfPullbacks) {V : 𝒞} (y : p𝒴.Fiber V) (Z : CostructuredArrow f y.val) :
+    f.obj Z.left ⟶ (c.obj (p𝒴.map Z.hom ≫ eqToHom y.property) y).val :=
+  Functor.IsStronglyCartesian.map p𝒴 (p𝒴.map Z.hom ≫ eqToHom y.property)
+    (c.map (p𝒴.map Z.hom ≫ eqToHom y.property) y)
     (g := 𝟙 (p𝒴.obj (f.obj Z.left))) (Category.id_comp _).symm Z.hom
 
 /-- The comparison map is vertical. -/
 instance isHomLift_comparisonHom {p𝒴 : 𝒴 ⥤ 𝒞} {f : 𝒳 ⥤ 𝒴}
-    (c : p𝒴.ChoiceOfPullbacks) {V : 𝒞} (y : p𝒴.Fiber V) (Z : CostructuredArrow f y.1) :
+    (c : p𝒴.ChoiceOfPullbacks) {V : 𝒞} (y : p𝒴.Fiber V) (Z : CostructuredArrow f y.val) :
     p𝒴.IsHomLift (𝟙 (p𝒴.obj (f.obj Z.left))) (comparisonHom c y Z) :=
-  Functor.IsStronglyCartesian.map_isHomLift p𝒴 (p𝒴.map Z.hom ≫ eqToHom y.2)
-    (c.map (p𝒴.map Z.hom ≫ eqToHom y.2) y) (Category.id_comp _).symm Z.hom
+  Functor.IsStronglyCartesian.map_isHomLift p𝒴 (p𝒴.map Z.hom ≫ eqToHom y.property)
+    (c.map (p𝒴.map Z.hom ≫ eqToHom y.property) y) (Category.id_comp _).symm Z.hom
 
 /-- The comparison map is compatible with the chosen cartesian lift: composing recovers `Z`. -/
 lemma comparisonHom_fac {p𝒴 : 𝒴 ⥤ 𝒞} {f : 𝒳 ⥤ 𝒴}
-    (c : p𝒴.ChoiceOfPullbacks) {V : 𝒞} (y : p𝒴.Fiber V) (Z : CostructuredArrow f y.1) :
-    comparisonHom c y Z ≫ c.map (p𝒴.map Z.hom ≫ eqToHom y.2) y = Z.hom :=
-  Functor.IsStronglyCartesian.fac p𝒴 (p𝒴.map Z.hom ≫ eqToHom y.2)
-    (c.map (p𝒴.map Z.hom ≫ eqToHom y.2) y) (Category.id_comp _).symm Z.hom
+    (c : p𝒴.ChoiceOfPullbacks) {V : 𝒞} (y : p𝒴.Fiber V) (Z : CostructuredArrow f y.val) :
+    comparisonHom c y Z ≫ c.map (p𝒴.map Z.hom ≫ eqToHom y.property) y = Z.hom :=
+  Functor.IsStronglyCartesian.fac p𝒴 (p𝒴.map Z.hom ≫ eqToHom y.property)
+    (c.map (p𝒴.map Z.hom ≫ eqToHom y.property) y) (Category.id_comp _).symm Z.hom
 
 /-- Because `p𝒴` is fibred in groupoids, the vertical comparison map is invertible. -/
 lemma isIso_comparisonHom {p𝒴 : 𝒴 ⥤ 𝒞} {f : 𝒳 ⥤ 𝒴}
     (c : p𝒴.ChoiceOfPullbacks) {V : 𝒞} (y : p𝒴.Fiber V)
-    (h𝒴 : p𝒴.IsFiberedInGroupoids) (Z : CostructuredArrow f y.1) :
+    (h𝒴 : p𝒴.IsFiberedInGroupoids) (Z : CostructuredArrow f y.val) :
     IsIso (comparisonHom c y Z) :=
   Functor.isIso_of_fiber_isGroupoid (h𝒴.fiber_isGroupoid (p𝒴.obj (f.obj Z.left)))
     (comparisonHom c y Z) (isHomLift_comparisonHom c y Z)
@@ -240,15 +240,15 @@ lemma isIso_comparisonHom {p𝒴 : 𝒴 ⥤ 𝒞} {f : 𝒳 ⥤ 𝒴}
 /-- The comparison isomorphism between the chosen pullback of `y` along `p𝒴 Z` and `f x'`. -/
 noncomputable def comparisonIso {p𝒴 : 𝒴 ⥤ 𝒞} {f : 𝒳 ⥤ 𝒴}
     (c : p𝒴.ChoiceOfPullbacks) {V : 𝒞} (y : p𝒴.Fiber V)
-    (h𝒴 : p𝒴.IsFiberedInGroupoids) (Z : CostructuredArrow f y.1) :
-    (c.obj (p𝒴.map Z.hom ≫ eqToHom y.2) y).1 ≅ f.obj Z.left :=
+    (h𝒴 : p𝒴.IsFiberedInGroupoids) (Z : CostructuredArrow f y.val) :
+    (c.obj (p𝒴.map Z.hom ≫ eqToHom y.property) y).val ≅ f.obj Z.left :=
   haveI := isIso_comparisonHom c y h𝒴 Z
   (asIso (comparisonHom c y Z)).symm
 
 /-- The inverse of the comparison isomorphism is the comparison map. -/
 lemma comparisonIso_inv {p𝒴 : 𝒴 ⥤ 𝒞} {f : 𝒳 ⥤ 𝒴}
     (c : p𝒴.ChoiceOfPullbacks) {V : 𝒞} (y : p𝒴.Fiber V)
-    (h𝒴 : p𝒴.IsFiberedInGroupoids) (Z : CostructuredArrow f y.1) :
+    (h𝒴 : p𝒴.IsFiberedInGroupoids) (Z : CostructuredArrow f y.val) :
     (comparisonIso c y h𝒴 Z).inv = comparisonHom c y Z :=
   rfl
 
@@ -259,10 +259,10 @@ noncomputable def ofCostructuredArrowObj
     (p𝒳 : 𝒳 ⥤ 𝒞) (p𝒴 : 𝒴 ⥤ 𝒞) (f : 𝒳 ⥤ 𝒴)
     (c : p𝒴.ChoiceOfPullbacks) {V : 𝒞} (y : p𝒴.Fiber V)
     (h𝒴 : p𝒴.IsFiberedInGroupoids) (hf : f ⋙ p𝒴 = p𝒳)
-    (Z : CostructuredArrow f y.1) :
+    (Z : CostructuredArrow f y.val) :
     TwoFibreProductOver (Over.forget V) p𝒳 p𝒴 (c.sliceFunctor y) f where
   base := p𝒴.obj (f.obj Z.left)
-  x := Over.mk (p𝒴.map Z.hom ≫ eqToHom y.2)
+  x := Over.mk (p𝒴.map Z.hom ≫ eqToHom y.property)
   y := Z.left
   hx := rfl
   hy := (Functor.IsFiberedInGroupoids.Factorization.obj_eq_of_comp_eq
@@ -280,9 +280,9 @@ lemma ofCostructuredArrowObj_x_hom
     (p𝒳 : 𝒳 ⥤ 𝒞) (p𝒴 : 𝒴 ⥤ 𝒞) (f : 𝒳 ⥤ 𝒴)
     (c : p𝒴.ChoiceOfPullbacks) {V : 𝒞} (y : p𝒴.Fiber V)
     (h𝒴 : p𝒴.IsFiberedInGroupoids) (hf : f ⋙ p𝒴 = p𝒳)
-    (Z : CostructuredArrow f y.1) :
+    (Z : CostructuredArrow f y.val) :
     (ofCostructuredArrowObj p𝒳 p𝒴 f c y h𝒴 hf Z).x.hom =
-      p𝒴.map Z.hom ≫ eqToHom y.2 :=
+      p𝒴.map Z.hom ≫ eqToHom y.property :=
   rfl
 
 /-- The comparison isomorphism of
@@ -291,7 +291,7 @@ lemma ofCostructuredArrowObj_iso
     (p𝒳 : 𝒳 ⥤ 𝒞) (p𝒴 : 𝒴 ⥤ 𝒞) (f : 𝒳 ⥤ 𝒴)
     (c : p𝒴.ChoiceOfPullbacks) {V : 𝒞} (y : p𝒴.Fiber V)
     (h𝒴 : p𝒴.IsFiberedInGroupoids) (hf : f ⋙ p𝒴 = p𝒳)
-    (Z : CostructuredArrow f y.1) :
+    (Z : CostructuredArrow f y.val) :
     (ofCostructuredArrowObj p𝒳 p𝒴 f c y h𝒴 hf Z).iso = comparisonIso c y h𝒴 Z :=
   rfl
 
@@ -301,14 +301,14 @@ noncomputable def ofCostructuredArrowMapOver
     (p𝒳 : 𝒳 ⥤ 𝒞) (p𝒴 : 𝒴 ⥤ 𝒞) (f : 𝒳 ⥤ 𝒴)
     (c : p𝒴.ChoiceOfPullbacks) {V : 𝒞} (y : p𝒴.Fiber V)
     (h𝒴 : p𝒴.IsFiberedInGroupoids) (hf : f ⋙ p𝒴 = p𝒳)
-    {Z Z' : CostructuredArrow f y.1} (g : Z ⟶ Z') :
+    {Z Z' : CostructuredArrow f y.val} (g : Z ⟶ Z') :
     (ofCostructuredArrowObj p𝒳 p𝒴 f c y h𝒴 hf Z).x ⟶
       (ofCostructuredArrowObj p𝒳 p𝒴 f c y h𝒴 hf Z').x :=
   Over.homMk (p𝒴.map (f.map g.left)) (by
     have h := congrArg p𝒴.map (CostructuredArrow.w g)
     rw [Functor.map_comp] at h
-    change p𝒴.map (f.map g.left) ≫ p𝒴.map Z'.hom ≫ eqToHom y.2 =
-      p𝒴.map Z.hom ≫ eqToHom y.2
+    change p𝒴.map (f.map g.left) ≫ p𝒴.map Z'.hom ≫ eqToHom y.property =
+      p𝒴.map Z.hom ≫ eqToHom y.property
     rw [← Category.assoc, h])
 
 /-- The underlying morphism of `CategoryTheory.FibredPushforward.ofCostructuredArrowMapOver`. -/
@@ -316,7 +316,7 @@ lemma ofCostructuredArrowMapOver_left
     (p𝒳 : 𝒳 ⥤ 𝒞) (p𝒴 : 𝒴 ⥤ 𝒞) (f : 𝒳 ⥤ 𝒴)
     (c : p𝒴.ChoiceOfPullbacks) {V : 𝒞} (y : p𝒴.Fiber V)
     (h𝒴 : p𝒴.IsFiberedInGroupoids) (hf : f ⋙ p𝒴 = p𝒳)
-    {Z Z' : CostructuredArrow f y.1} (g : Z ⟶ Z') :
+    {Z Z' : CostructuredArrow f y.val} (g : Z ⟶ Z') :
     (ofCostructuredArrowMapOver p𝒳 p𝒴 f c y h𝒴 hf g).left = p𝒴.map (f.map g.left) :=
   rfl
 
@@ -326,15 +326,15 @@ lemma comparisonHom_naturality
     (p𝒳 : 𝒳 ⥤ 𝒞) (p𝒴 : 𝒴 ⥤ 𝒞) (f : 𝒳 ⥤ 𝒴)
     (c : p𝒴.ChoiceOfPullbacks) {V : 𝒞} (y : p𝒴.Fiber V)
     (h𝒴 : p𝒴.IsFiberedInGroupoids) (hf : f ⋙ p𝒴 = p𝒳)
-    {Z Z' : CostructuredArrow f y.1} (g : Z ⟶ Z') :
+    {Z Z' : CostructuredArrow f y.val} (g : Z ⟶ Z') :
     comparisonHom c y Z ≫
         (c.sliceFunctor y).map (ofCostructuredArrowMapOver p𝒳 p𝒴 f c y h𝒴 hf g) =
       f.map g.left ≫ comparisonHom c y Z' := by
-  have hbase : p𝒴.map Z.hom ≫ eqToHom y.2 =
+  have hbase : p𝒴.map Z.hom ≫ eqToHom y.property =
       (ofCostructuredArrowMapOver p𝒳 p𝒴 f c y h𝒴 hf g).left ≫
-        (p𝒴.map Z'.hom ≫ eqToHom y.2) := by
-    change p𝒴.map Z.hom ≫ eqToHom y.2 =
-      p𝒴.map (f.map g.left) ≫ (p𝒴.map Z'.hom ≫ eqToHom y.2)
+        (p𝒴.map Z'.hom ≫ eqToHom y.property) := by
+    change p𝒴.map Z.hom ≫ eqToHom y.property =
+      p𝒴.map (f.map g.left) ≫ (p𝒴.map Z'.hom ≫ eqToHom y.property)
     have h := congrArg p𝒴.map (CostructuredArrow.w g)
     rw [Functor.map_comp] at h
     rw [← Category.assoc, h]
@@ -349,8 +349,8 @@ lemma comparisonHom_naturality
         (isHomLift_comparisonHom c y Z'))
   refine eq_of_isStronglyCartesian
     (ofCostructuredArrowMapOver p𝒳 p𝒴 f c y h𝒴 hf g).left
-    (c.map (p𝒴.map Z'.hom ≫ eqToHom y.2) y)
-    (c.isStronglyCartesian (p𝒴.map Z'.hom ≫ eqToHom y.2) y) hbase Z.hom
+    (c.map (p𝒴.map Z'.hom ≫ eqToHom y.property) y)
+    (c.isStronglyCartesian (p𝒴.map Z'.hom ≫ eqToHom y.property) y) hbase Z.hom
     (isHomLift_costructuredArrow_hom y Z) _ _ h₁ h₂ ?_ ?_
   · exact (Category.assoc _ _ _).trans
       ((congrArg (comparisonHom c y Z ≫ ·)
@@ -365,7 +365,7 @@ noncomputable def ofCostructuredArrow
     (p𝒳 : 𝒳 ⥤ 𝒞) (p𝒴 : 𝒴 ⥤ 𝒞) (f : 𝒳 ⥤ 𝒴)
     (c : p𝒴.ChoiceOfPullbacks) {V : 𝒞} (y : p𝒴.Fiber V)
     (h𝒴 : p𝒴.IsFiberedInGroupoids) (hf : f ⋙ p𝒴 = p𝒳) :
-    CostructuredArrow f y.1 ⥤
+    CostructuredArrow f y.val ⥤
       TwoFibreProductOver (Over.forget V) p𝒳 p𝒴 (c.sliceFunctor y) f where
   obj Z := ofCostructuredArrowObj p𝒳 p𝒴 f c y h𝒴 hf Z
   map {Z Z'} g :=
@@ -421,7 +421,7 @@ lemma ofCostructuredArrow_comp_snd
     (h𝒴 : p𝒴.IsFiberedInGroupoids) (hf : f ⋙ p𝒴 = p𝒳) :
     ofCostructuredArrow p𝒳 p𝒴 f c y h𝒴 hf ⋙
         TwoFibreProductOver.snd (Over.forget V) p𝒳 p𝒴 (c.sliceFunctor y) f =
-      CostructuredArrow.proj f y.1 :=
+      CostructuredArrow.proj f y.val :=
   rfl
 
 /-- Passing from the costructured arrows to the 2-fibre product and back is the identity. -/
@@ -429,7 +429,7 @@ lemma toCostructuredArrow_ofCostructuredArrow_obj
     (p𝒳 : 𝒳 ⥤ 𝒞) (p𝒴 : 𝒴 ⥤ 𝒞) (f : 𝒳 ⥤ 𝒴)
     (c : p𝒴.ChoiceOfPullbacks) {V : 𝒞} (y : p𝒴.Fiber V)
     (h𝒴 : p𝒴.IsFiberedInGroupoids) (hf : f ⋙ p𝒴 = p𝒳)
-    (Z : CostructuredArrow f y.1) :
+    (Z : CostructuredArrow f y.val) :
     (toCostructuredArrow p𝒳 p𝒴 f c y).obj
       ((ofCostructuredArrow p𝒳 p𝒴 f c y h𝒴 hf).obj Z) = Z := by
   refine CostructuredArrow.obj_ext _ Z rfl ?_
@@ -468,7 +468,7 @@ lemma unitOverCond
     (c : p𝒴.ChoiceOfPullbacks) {V : 𝒞} (y : p𝒴.Fiber V) (hf : f ⋙ p𝒴 = p𝒳)
     (P : TwoFibreProductOver (Over.forget V) p𝒳 p𝒴 (c.sliceFunctor y) f) :
     eqToHom (unitLeftEq p𝒳 p𝒴 f c y hf P) ≫ P.x.hom =
-      p𝒴.map (P.iso.inv ≫ c.map P.x.hom y) ≫ eqToHom y.2 := by
+      p𝒴.map (P.iso.inv ≫ c.map P.x.hom y) ≫ eqToHom y.property := by
   have : p𝒴.IsHomLift (𝟙 P.base) P.iso.hom := P.vertical
   have hc := IsHomLift.fac' p𝒴 P.x.hom (c.map P.x.hom y)
   rw [Functor.map_comp, map_inv_eq_eqToHom_of_isHomLift (R := P.base) P.iso, hc]
@@ -496,7 +496,7 @@ noncomputable def unitOverInv
       ((toCostructuredArrow p𝒳 p𝒴 f c y).obj P)).x :=
   Over.homMk (eqToHom (unitLeftEq p𝒳 p𝒴 f c y hf P).symm) (by
     change eqToHom (unitLeftEq p𝒳 p𝒴 f c y hf P).symm ≫
-      (p𝒴.map (P.iso.inv ≫ c.map P.x.hom y) ≫ eqToHom y.2) = P.x.hom
+      (p𝒴.map (P.iso.inv ≫ c.map P.x.hom y) ≫ eqToHom y.property) = P.x.hom
     rw [← unitOverCond p𝒳 p𝒴 f c y hf P]
     simp)
 
@@ -543,7 +543,7 @@ lemma unitComparison
     P.iso.inv ≫ (c.sliceFunctor y).map (unitOverInv p𝒳 p𝒴 f c y h𝒴 hf P) =
       comparisonHom c y ((toCostructuredArrow p𝒳 p𝒴 f c y).obj P) := by
   have : p𝒴.IsHomLift (𝟙 P.base) P.iso.hom := P.vertical
-  have hslice : p𝒴.obj ((c.sliceFunctor y).obj P.x) = P.x.left := (c.obj P.x.hom y).2
+  have hslice : p𝒴.obj ((c.sliceFunctor y).obj P.x) = P.x.left := (c.obj P.x.hom y).property
   have hleft₂ : p𝒴.obj (f.obj P.y) = p𝒴.obj ((c.sliceFunctor y).obj P.x) :=
     (unitLeftEq p𝒳 p𝒴 f c y hf P).trans hslice.symm
   have hPinv : p𝒴.IsHomLift (eqToHom hleft₂) P.iso.inv := by
@@ -559,8 +559,8 @@ lemma unitComparison
   have h₁ := isHomLift_comp_eq
     ((eqToHom_trans hleft₂ hleft₂.symm).trans (eqToHom_refl _ _)) hPinv hslInv
   refine eq_of_isStronglyCartesian (𝟙 (p𝒴.obj (f.obj P.y)))
-    (c.map (p𝒴.map (P.iso.inv ≫ c.map P.x.hom y) ≫ eqToHom y.2) y)
-    (c.isStronglyCartesian (p𝒴.map (P.iso.inv ≫ c.map P.x.hom y) ≫ eqToHom y.2) y)
+    (c.map (p𝒴.map (P.iso.inv ≫ c.map P.x.hom y) ≫ eqToHom y.property) y)
+    (c.isStronglyCartesian (p𝒴.map (P.iso.inv ≫ c.map P.x.hom y) ≫ eqToHom y.property) y)
     (Category.id_comp _).symm (P.iso.inv ≫ c.map P.x.hom y)
     (isHomLift_costructuredArrow_hom y ((toCostructuredArrow p𝒳 p𝒴 f c y).obj P)) _ _ h₁
     (isHomLift_comparisonHom c y ((toCostructuredArrow p𝒳 p𝒴 f c y).obj P)) ?_ ?_
@@ -643,7 +643,7 @@ noncomputable def costructuredArrowSectionsEquiv
     (h𝒴 : p𝒴.IsFiberedInGroupoids)
     (hf : f ⋙ p𝒴 = p𝒳) (c : p𝒴.ChoiceOfPullbacks)
     {V : 𝒞} (y : p𝒴.Fiber V) (ℱ : 𝒳ᵒᵖ ⥤ Type w) :
-    ((CostructuredArrow.proj f y.1).op ⋙ ℱ).sections ≃
+    ((CostructuredArrow.proj f y.val).op ⋙ ℱ).sections ≃
       ((TwoFibreProductOver.snd (Over.forget V) p𝒳 p𝒴
         (c.sliceFunctor y) f).op ⋙ ℱ).sections :=
   Equiv.ofBijective (Functor.sectionsPrecomp (toCostructuredArrow p𝒳 p𝒴 f c y).op) (by
@@ -684,7 +684,7 @@ lemma costructuredArrowSectionsEquiv_val
     (h𝒴 : p𝒴.IsFiberedInGroupoids)
     (hf : f ⋙ p𝒴 = p𝒳) (c : p𝒴.ChoiceOfPullbacks)
     {V : 𝒞} (y : p𝒴.Fiber V) (ℱ : 𝒳ᵒᵖ ⥤ Type w)
-    (s : ((CostructuredArrow.proj f y.1).op ⋙ ℱ).sections)
+    (s : ((CostructuredArrow.proj f y.val).op ⋙ ℱ).sections)
     (P : TwoFibreProductOver (Over.forget V) p𝒳 p𝒴 (c.sliceFunctor y) f) :
     (costructuredArrowSectionsEquiv p𝒳 p𝒴 f h𝒴 hf c y ℱ s).val (op P) =
       s.val (op ((toCostructuredArrow p𝒳 p𝒴 f c y).obj P)) :=
@@ -696,15 +696,15 @@ are the same as compatible families over the opposite of the costructured arrows
 noncomputable def opSectionsEquiv
     {p𝒴 : 𝒴 ⥤ 𝒞} (f : 𝒳 ⥤ 𝒴)
     {V : 𝒞} (y : p𝒴.Fiber V) (ℱ : 𝒳ᵒᵖ ⥤ Type w) :
-    ((StructuredArrow.proj (op y.1) f.op ⋙ ℱ).sections) ≃
-      ((CostructuredArrow.proj f y.1).op ⋙ ℱ).sections := by
-  let e := CategoryTheory.costructuredArrowOpEquivalence f y.1
-  let P := StructuredArrow.proj (op y.1) f.op ⋙ ℱ
-  let Q := (CostructuredArrow.proj f y.1).op ⋙ ℱ
-  have h : e.functor ⋙ StructuredArrow.proj (op y.1) f.op =
-      (CostructuredArrow.proj f y.1).op := rfl
+    ((StructuredArrow.proj (op y.val) f.op ⋙ ℱ).sections) ≃
+      ((CostructuredArrow.proj f y.val).op ⋙ ℱ).sections := by
+  let e := CategoryTheory.costructuredArrowOpEquivalence f y.val
+  let P := StructuredArrow.proj (op y.val) f.op ⋙ ℱ
+  let Q := (CostructuredArrow.proj f y.val).op ⋙ ℱ
+  have h : e.functor ⋙ StructuredArrow.proj (op y.val) f.op =
+      (CostructuredArrow.proj f y.val).op := rfl
   let hPQ : e.functor ⋙ P ≅ Q :=
-    (Functor.associator e.functor (StructuredArrow.proj (op y.1) f.op) ℱ).symm ≪≫
+    (Functor.associator e.functor (StructuredArrow.proj (op y.val) f.op) ℱ).symm ≪≫
       Functor.isoWhiskerRight (eqToIso h) ℱ
   exact (Equiv.ofBijective (Functor.sectionsPrecomp e.functor)
       (Functor.bijective_sectionsPrecomp e.functor P)).trans
@@ -715,13 +715,13 @@ the corresponding structured arrow: the identity map carried along by the identi
 the two index functors acts trivially. -/
 lemma opSectionsEquiv_val {p𝒴 : 𝒴 ⥤ 𝒞} (f : 𝒳 ⥤ 𝒴)
     {V : 𝒞} (y : p𝒴.Fiber V) (ℱ : 𝒳ᵒᵖ ⥤ Type w)
-    (s : (StructuredArrow.proj (op y.1) f.op ⋙ ℱ).sections)
-    (Z : (CostructuredArrow f y.1)ᵒᵖ) :
+    (s : (StructuredArrow.proj (op y.val) f.op ⋙ ℱ).sections)
+    (Z : (CostructuredArrow f y.val)ᵒᵖ) :
     (opSectionsEquiv f y ℱ s).val Z =
-      s.val ((costructuredArrowOpEquivalence f y.1).functor.obj Z) := by
+      s.val ((costructuredArrowOpEquivalence f y.val).functor.obj Z) := by
   have h : (opSectionsEquiv f y ℱ s).val Z =
       ℱ.map (𝟙 (op Z.unop.left))
-        (s.val ((costructuredArrowOpEquivalence f y.1).functor.obj Z)) :=
+        (s.val ((costructuredArrowOpEquivalence f y.val).functor.obj Z)) :=
     rfl
   rw [h, Functor.map_id]
   rfl

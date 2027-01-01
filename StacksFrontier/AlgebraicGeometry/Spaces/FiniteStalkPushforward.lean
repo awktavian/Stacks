@@ -146,26 +146,26 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- The lifts of a geometric point `y` of `Y` to `X` along `π`: the sections of `X` over the
 field spectrum of `y` that `π` carries to the section `y`. -/
-abbrev GeometricLifts (y : GeometricPoint B S hS Y.1) : Type u :=
-  {v : X.1.obj (Opposite.op y.val.siteObject) //
+abbrev GeometricLifts (y : GeometricPoint B S hS Y.obj) : Type u :=
+  {v : X.obj.obj (Opposite.op y.val.siteObject) //
     π.hom.app (Opposite.op y.val.siteObject) v = y.val.value}
 
 /-- A lift of a geometric point `y` of `Y`, read as a geometric point of `X`: it has the field,
 the structure morphism to the base and hence the algebraically closed field of `y`. -/
-def geometricLiftPoint (y : GeometricPoint B S hS Y.1) (v : GeometricLifts B S hS π y) :
-    GeometricPoint B S hS X.1 :=
+def geometricLiftPoint (y : GeometricPoint B S hS Y.obj) (v : GeometricLifts B S hS π y) :
+    GeometricPoint B S hS X.obj :=
   ⟨{ carrier := y.val.carrier
      contained := y.val.contained
      toBase := y.val.toBase
-     value := v.1 }, y.property⟩
+     value := v.val }, y.property⟩
 
 /-- A lift of a geometric point `y` of `Y` lies over `y`. -/
-theorem geometricLiftPoint_map (y : GeometricPoint B S hS Y.1)
+theorem geometricLiftPoint_map (y : GeometricPoint B S hS Y.obj)
     (v : GeometricLifts B S hS π y) :
     geometricPointMap π.hom (geometricLiftPoint B S hS π y v) = y := by
   apply Subtype.ext
   dsimp [geometricPointMap, geometricLiftPoint, FieldValuedPoint.map]
-  exact congrArg _ v.2
+  exact congrArg _ v.property
 
 /-- **Stacks 0DK3, finiteness of the index set.** A geometric point of the target of a finite
 morphism of algebraic spaces has finitely many lifts, so the product in the statement is a
@@ -178,7 +178,7 @@ change of `X`. A lift of `y` therefore determines a section of that finite morph
 injective because the Yoneda embedding and the functor to schemes are faithful. -/
 @[stacks 0DK3 "the lifts `x₁, …, xₙ` of `y` are finite in number"]
 theorem finite_geometricLifts (hπ : IsFinite B S hS π.hom)
-    (y : GeometricPoint B S hS Y.1) :
+    (y : GeometricPoint B S hS Y.obj) :
     Finite (GeometricLifts B S hS π y) := by
   have hU : IsAffine ((BigFppfOver.toScheme B S hS).obj y.val.siteObject) := by
     dsimp [FieldValuedPoint.siteObject, BigFppfOver.toScheme, BigFppfSite.obj]
@@ -187,10 +187,10 @@ theorem finite_geometricLifts (hπ : IsFinite B S hS π.hom)
     hπ y.val.siteObject hU (yonedaEquiv.symm y.val.value)
   have := hfin
   have key : ∀ v : GeometricLifts B S hS π y,
-      (yonedaEquiv.symm v.1) ≫ π.hom =
+      (yonedaEquiv.symm v.val) ≫ π.hom =
         𝟙 (yoneda.obj y.val.siteObject) ≫ yonedaEquiv.symm y.val.value := by
     intro v
-    rw [Category.id_comp, yonedaEquiv_symm_naturality_right, v.2]
+    rw [Category.id_comp, yonedaEquiv_symm_naturality_right, v.property]
   have hfinite : Finite {g : (BigFppfOver.toScheme B S hS).obj y.val.siteObject ⟶
       (BigFppfOver.toScheme B S hS).obj V //
       g ≫ (BigFppfOver.toScheme B S hS).map p = 𝟙 _} :=
@@ -201,20 +201,20 @@ theorem finite_geometricLifts (hπ : IsFinite B S hS π.hom)
     intro v
     apply (yoneda (C := BigFppfOver B S hS)).map_injective
     rw [CategoryTheory.Functor.map_comp, hq, Functor.map_preimage,
-      sq.lift_snd (yonedaEquiv.symm v.1) (𝟙 _) (key v), CategoryTheory.Functor.map_id]
+      sq.lift_snd (yonedaEquiv.symm v.val) (𝟙 _) (key v), CategoryTheory.Functor.map_id]
   refine @Finite.of_injective _ _ hfinite
     (fun v => ⟨(BigFppfOver.toScheme B S hS).map (q v), ?_⟩) ?_
   · rw [← CategoryTheory.Functor.map_comp, hqp v, CategoryTheory.Functor.map_id]
   · intro v w hvw
     simp only [Subtype.mk.injEq] at hvw
     have hq' : q v = q w := (BigFppfOver.toScheme B S hS).map_injective hvw
-    have h3 : sq.lift (yonedaEquiv.symm v.1) (𝟙 _) (key v) =
-        sq.lift (yonedaEquiv.symm w.1) (𝟙 _) (key w) := by
+    have h3 : sq.lift (yonedaEquiv.symm v.val) (𝟙 _) (key v) =
+        sq.lift (yonedaEquiv.symm w.val) (𝟙 _) (key w) := by
       have h := congrArg (yoneda (C := BigFppfOver B S hS)).map hq'
       rwa [hq, Functor.map_preimage, Functor.map_preimage] at h
-    have h4 : yonedaEquiv.symm v.1 = yonedaEquiv.symm w.1 := by
-      rw [← sq.lift_fst (yonedaEquiv.symm v.1) (𝟙 _) (key v),
-        ← sq.lift_fst (yonedaEquiv.symm w.1) (𝟙 _) (key w), h3]
+    have h4 : yonedaEquiv.symm v.val = yonedaEquiv.symm w.val := by
+      rw [← sq.lift_fst (yonedaEquiv.symm v.val) (𝟙 _) (key v),
+        ← sq.lift_fst (yonedaEquiv.symm w.val) (𝟙 _) (key w), h3]
     exact Subtype.ext (yonedaEquiv.symm.injective h4)
 
 /-- **The canonical map from a direct-image stalk to a stalk of the sheaf.** For a geometric
@@ -225,8 +225,8 @@ The stalk at `x` of the inverse image of a sheaf on `Y` is the stalk of that she
 of `x`, by Stacks 04K2, part (4); reading that identification backwards at `π_*F` and following
 it with the stalk at `x` of the counit `π⁻¹π_*F ⟶ F` gives the map. No hypothesis on `π`
 enters. -/
-def stalkPushforwardHom (x : GeometricPoint B S hS X.1)
-    (F : Sheaf (SmallEtale.topology B S hS X.1) (Type (u + 1))) :
+def stalkPushforwardHom (x : GeometricPoint B S hS X.obj)
+    (F : Sheaf (SmallEtale.topology B S hS X.obj) (Type (u + 1))) :
     (stalkSetFunctor (geometricPointMap π.hom x)).obj
         ((smallToposMorphism B S hS π).pushforward.obj F).obj ⟶
       (stalkSetFunctor x).obj F.obj :=
@@ -236,8 +236,8 @@ def stalkPushforwardHom (x : GeometricPoint B S hS X.1)
 
 /-- The canonical map from a direct-image stalk to a stalk of the sheaf is natural in the
 sheaf. -/
-theorem stalkPushforwardHom_natural (x : GeometricPoint B S hS X.1)
-    {F G : Sheaf (SmallEtale.topology B S hS X.1) (Type (u + 1))} (α : F ⟶ G) :
+theorem stalkPushforwardHom_natural (x : GeometricPoint B S hS X.obj)
+    {F G : Sheaf (SmallEtale.topology B S hS X.obj) (Type (u + 1))} (α : F ⟶ G) :
     (stalkSetFunctor (geometricPointMap π.hom x)).map
           ((smallToposMorphism B S hS π).pushforward.map α).hom ≫
         stalkPushforwardHom B S hS π x G =
@@ -265,18 +265,18 @@ theorem stalkPushforwardHom_natural (x : GeometricPoint B S hS X.1)
 /-- The canonical map from the stalk of a direct image at a geometric point `y` of `Y` to the
 stalk at a geometric point `x` of `X` presented together with an identification of `y` as the
 image of `x`. -/
-def stalkPushforwardComponent (x : GeometricPoint B S hS X.1)
-    (y : GeometricPoint B S hS Y.1) (h : geometricPointMap π.hom x = y)
-    (F : Sheaf (SmallEtale.topology B S hS X.1) (Type (u + 1))) :
+def stalkPushforwardComponent (x : GeometricPoint B S hS X.obj)
+    (y : GeometricPoint B S hS Y.obj) (h : geometricPointMap π.hom x = y)
+    (F : Sheaf (SmallEtale.topology B S hS X.obj) (Type (u + 1))) :
     stalkSet y ((smallToposMorphism B S hS π).pushforward.obj F).obj →
       stalkSet x F.obj :=
   fun z => stalkPushforwardHom B S hS π x F (h ▸ z)
 
 /-- The canonical map at a geometric point of `Y` with a chosen point above it is natural in
 the sheaf. -/
-theorem stalkPushforwardComponent_natural (x : GeometricPoint B S hS X.1)
-    (y : GeometricPoint B S hS Y.1) (h : geometricPointMap π.hom x = y)
-    {F G : Sheaf (SmallEtale.topology B S hS X.1) (Type (u + 1))} (α : F ⟶ G)
+theorem stalkPushforwardComponent_natural (x : GeometricPoint B S hS X.obj)
+    (y : GeometricPoint B S hS Y.obj) (h : geometricPointMap π.hom x = y)
+    {F G : Sheaf (SmallEtale.topology B S hS X.obj) (Type (u + 1))} (α : F ⟶ G)
     (z : stalkSet y ((smallToposMorphism B S hS π).pushforward.obj F).obj) :
     stalkPushforwardComponent B S hS π x y h G
         (stalkSetMap y ((smallToposMorphism B S hS π).pushforward.map α).hom z) =
@@ -298,8 +298,8 @@ is proved for the comparison map `CategoryTheory.GrothendieckTopology.Point.pres
 as `AlgebraicGeometry.Space.bijective_presheafFiberCompToPi_of_isFinite`. What is proved about
 this map is its construction and its naturality in the sheaf. -/
 @[stacks 0DK3 "the canonical map `(π_*F)_y ⟶ ∏ᵢ F_{xᵢ}` over the lifts of `y`"]
-def stalkPushforwardToProduct (y : GeometricPoint B S hS Y.1)
-    (F : Sheaf (SmallEtale.topology B S hS X.1) (Type (u + 1))) :
+def stalkPushforwardToProduct (y : GeometricPoint B S hS Y.obj)
+    (F : Sheaf (SmallEtale.topology B S hS X.obj) (Type (u + 1))) :
     stalkSet y ((smallToposMorphism B S hS π).pushforward.obj F).obj →
       (∀ v : GeometricLifts B S hS π y,
         stalkSet (geometricLiftPoint B S hS π y v) F.obj) :=
@@ -308,8 +308,8 @@ def stalkPushforwardToProduct (y : GeometricPoint B S hS Y.1)
       (geometricLiftPoint_map B S hS π y v) F z
 
 /-- Each component of the comparison map is the canonical map at the corresponding lift. -/
-theorem stalkPushforwardToProduct_apply (y : GeometricPoint B S hS Y.1)
-    (F : Sheaf (SmallEtale.topology B S hS X.1) (Type (u + 1)))
+theorem stalkPushforwardToProduct_apply (y : GeometricPoint B S hS Y.obj)
+    (F : Sheaf (SmallEtale.topology B S hS X.obj) (Type (u + 1)))
     (z : stalkSet y ((smallToposMorphism B S hS π).pushforward.obj F).obj)
     (v : GeometricLifts B S hS π y) :
     stalkPushforwardToProduct B S hS π y F z v =
@@ -320,8 +320,8 @@ theorem stalkPushforwardToProduct_apply (y : GeometricPoint B S hS Y.1)
 /-- **Stacks 0DK3 is natural in the sheaf.** The comparison map commutes with the stalk maps
 induced by a morphism of sheaves of sets on `X_étale`. -/
 @[stacks 0DK3 "naturality of the comparison map in the sheaf"]
-theorem stalkPushforwardToProduct_natural (y : GeometricPoint B S hS Y.1)
-    {F G : Sheaf (SmallEtale.topology B S hS X.1) (Type (u + 1))} (α : F ⟶ G)
+theorem stalkPushforwardToProduct_natural (y : GeometricPoint B S hS Y.obj)
+    {F G : Sheaf (SmallEtale.topology B S hS X.obj) (Type (u + 1))} (α : F ⟶ G)
     (z : stalkSet y ((smallToposMorphism B S hS π).pushforward.obj F).obj)
     (v : GeometricLifts B S hS π y) :
     stalkPushforwardToProduct B S hS π y G
@@ -356,8 +356,8 @@ private theorem isPullback_app_of_isPullback {X' V : AlgebraicSpaces B S hS}
 identified with the set-theoretic fibre product of the sections of `X` and of `V`. -/
 private noncomputable def liftsPullbackObjEquiv {X' V : AlgebraicSpaces B S hS}
     {i : X' ⟶ X} {f' : X' ⟶ V} {g : V ⟶ Y} (sq : IsPullback i f' π g)
-    (v : GeometricPoint B S hS V.1) :
-    X'.1.obj (Opposite.op v.val.siteObject) ≃
+    (v : GeometricPoint B S hS V.obj) :
+    X'.obj.obj (Opposite.op v.val.siteObject) ≃
       Limits.Types.PullbackObj (π.hom.app (Opposite.op v.val.siteObject))
         (g.hom.app (Opposite.op v.val.siteObject)) :=
   Limits.PullbackCone.IsLimit.equivPullbackObj
@@ -366,8 +366,8 @@ private noncomputable def liftsPullbackObjEquiv {X' V : AlgebraicSpaces B S hS}
 /-- The first component of the identification is the image under `i`. -/
 private theorem liftsPullbackObjEquiv_fst {X' V : AlgebraicSpaces B S hS}
     {i : X' ⟶ X} {f' : X' ⟶ V} {g : V ⟶ Y} (sq : IsPullback i f' π g)
-    (v : GeometricPoint B S hS V.1) (w : X'.1.obj (Opposite.op v.val.siteObject)) :
-    (liftsPullbackObjEquiv B S hS π sq v w).1.1 =
+    (v : GeometricPoint B S hS V.obj) (w : X'.obj.obj (Opposite.op v.val.siteObject)) :
+    (liftsPullbackObjEquiv B S hS π sq v w).val.1 =
       i.hom.app (Opposite.op v.val.siteObject) w :=
   Limits.PullbackCone.IsLimit.equivPullbackObj_apply_fst
     (isPullback_app_of_isPullback B S hS π sq (Opposite.op v.val.siteObject)).isLimit w
@@ -375,8 +375,8 @@ private theorem liftsPullbackObjEquiv_fst {X' V : AlgebraicSpaces B S hS}
 /-- The second component of the identification is the image under `f'`. -/
 private theorem liftsPullbackObjEquiv_snd {X' V : AlgebraicSpaces B S hS}
     {i : X' ⟶ X} {f' : X' ⟶ V} {g : V ⟶ Y} (sq : IsPullback i f' π g)
-    (v : GeometricPoint B S hS V.1) (w : X'.1.obj (Opposite.op v.val.siteObject)) :
-    (liftsPullbackObjEquiv B S hS π sq v w).1.2 =
+    (v : GeometricPoint B S hS V.obj) (w : X'.obj.obj (Opposite.op v.val.siteObject)) :
+    (liftsPullbackObjEquiv B S hS π sq v w).val.2 =
       f'.hom.app (Opposite.op v.val.siteObject) w :=
   Limits.PullbackCone.IsLimit.equivPullbackObj_apply_snd
     (isPullback_app_of_isPullback B S hS π sq (Opposite.op v.val.siteObject)).isLimit w
@@ -384,7 +384,7 @@ private theorem liftsPullbackObjEquiv_snd {X' V : AlgebraicSpaces B S hS}
 /-- The section of the image of a geometric point is the image of its section; the two points
 have the same field spectrum, so the two sides are sections over the same object. -/
 private theorem geometricPointMap_val_value {V : AlgebraicSpaces B S hS} (g : V ⟶ Y)
-    (v : GeometricPoint B S hS V.1) :
+    (v : GeometricPoint B S hS V.obj) :
     (geometricPointMap g.hom v).val.value =
       g.hom.app (Opposite.op v.val.siteObject) v.val.value := by
   dsimp only [geometricPointMap, FieldValuedPoint.map]
@@ -414,46 +414,47 @@ algebraic spaces form a cartesian square of sets. -/
 @[no_expose, stacks 0DK3 "the lifts of `y` are the lifts of `v` along the base change of `π`"]
 noncomputable def geometricLiftsEquivOfIsPullback {X' V : AlgebraicSpaces B S hS}
     {i : X' ⟶ X} {f' : X' ⟶ V} {g : V ⟶ Y} (sq : IsPullback i f' π g)
-    (v : GeometricPoint B S hS V.1) :
+    (v : GeometricPoint B S hS V.obj) :
     GeometricLifts B S hS f' v ≃ GeometricLifts B S hS π (geometricPointMap g.hom v) where
-  toFun w := ⟨(liftsPullbackObjEquiv B S hS π sq v w.1).1.1, by
-    refine Eq.trans (liftsPullbackObjEquiv B S hS π sq v w.1).2 ?_
-    rw [liftsPullbackObjEquiv_snd B S hS π sq v w.1, w.2,
+  toFun w := ⟨(liftsPullbackObjEquiv B S hS π sq v w.val).val.1, by
+    refine Eq.trans (liftsPullbackObjEquiv B S hS π sq v w.val).property ?_
+    rw [liftsPullbackObjEquiv_snd B S hS π sq v w.val, w.property,
       geometricPointMap_val_value B S hS g v]⟩
-  invFun u := ⟨(liftsPullbackObjEquiv B S hS π sq v).symm ⟨(u.1, v.val.value), u.2⟩, by
+  invFun u := ⟨(liftsPullbackObjEquiv B S hS π sq v).symm ⟨(u.val, v.val.value), u.property⟩, by
     have h := liftsPullbackObjEquiv_snd B S hS π sq v
-      ((liftsPullbackObjEquiv B S hS π sq v).symm ⟨(u.1, v.val.value), u.2⟩)
+      ((liftsPullbackObjEquiv B S hS π sq v).symm ⟨(u.val, v.val.value), u.property⟩)
     rw [Equiv.apply_symm_apply] at h
     exact h.symm⟩
   left_inv w := by
     refine Subtype.ext ((liftsPullbackObjEquiv B S hS π sq v).injective ?_)
     rw [Equiv.apply_symm_apply]
     exact Subtype.ext (Prod.ext rfl
-      (Eq.trans (liftsPullbackObjEquiv_snd B S hS π sq v w.1) w.2).symm)
+      (Eq.trans (liftsPullbackObjEquiv_snd B S hS π sq v w.val) w.property).symm)
   right_inv u := by
     refine Subtype.ext ?_
     change (liftsPullbackObjEquiv B S hS π sq v
-        ((liftsPullbackObjEquiv B S hS π sq v).symm ⟨(u.1, v.val.value), u.2⟩)).1.1 = u.1
+        ((liftsPullbackObjEquiv B S hS π sq v).symm
+            ⟨(u.val, v.val.value), u.property⟩)).val.1 = u.val
     rw [Equiv.apply_symm_apply]
 
 /-- The bijection of lift sets sends a lift to its image under the upper arrow of the
 square. -/
 theorem geometricLiftsEquivOfIsPullback_apply {X' V : AlgebraicSpaces B S hS}
     {i : X' ⟶ X} {f' : X' ⟶ V} {g : V ⟶ Y} (sq : IsPullback i f' π g)
-    (v : GeometricPoint B S hS V.1) (w : GeometricLifts B S hS f' v) :
-    (geometricLiftsEquivOfIsPullback B S hS π sq v w).1 =
-      i.hom.app (Opposite.op v.val.siteObject) w.1 := by
-  show (liftsPullbackObjEquiv B S hS π sq v w.1).1.1 = _
-  exact liftsPullbackObjEquiv_fst B S hS π sq v w.1
+    (v : GeometricPoint B S hS V.obj) (w : GeometricLifts B S hS f' v) :
+    (geometricLiftsEquivOfIsPullback B S hS π sq v w).val =
+      i.hom.app (Opposite.op v.val.siteObject) w.val := by
+  change (liftsPullbackObjEquiv B S hS π sq v w.val).val.1 = _
+  exact liftsPullbackObjEquiv_fst B S hS π sq v w.val
 
 /-- The inverse of the bijection of lift sets sends a lift of the image point to the unique
 section of the fibre product over the two of them. -/
 theorem geometricLiftsEquivOfIsPullback_symm_apply {X' V : AlgebraicSpaces B S hS}
     {i : X' ⟶ X} {f' : X' ⟶ V} {g : V ⟶ Y} (sq : IsPullback i f' π g)
-    (v : GeometricPoint B S hS V.1)
+    (v : GeometricPoint B S hS V.obj)
     (u : GeometricLifts B S hS π (geometricPointMap g.hom v)) :
     i.hom.app (Opposite.op v.val.siteObject)
-        ((geometricLiftsEquivOfIsPullback B S hS π sq v).symm u).1 = u.1 := by
+        ((geometricLiftsEquivOfIsPullback B S hS π sq v).symm u).val = u.val := by
   have h := geometricLiftsEquivOfIsPullback_apply B S hS π sq v
     ((geometricLiftsEquivOfIsPullback B S hS π sq v).symm u)
   rw [Equiv.apply_symm_apply] at h
@@ -482,11 +483,11 @@ whose stalk is the source of `AlgebraicGeometry.finitePushforwardStalkToProduct`
 @[sga "4½ Arcata 2.3.3"]
 abbrev smallEtaleSchemeDirectImage {B' : _root_.AlgebraicGeometry.BigEtaleSite.{u}}
     {V W : B'.Scheme} (p : V ⟶ W)
-    (G : Sheaf (_root_.AlgebraicGeometry.SmallEtale.topology B' V.1 V.2) (Type (u + 1))) :
-    Sheaf (_root_.AlgebraicGeometry.SmallEtale.topology B' W.1 W.2) (Type (u + 1)) :=
+    (G : Sheaf (_root_.AlgebraicGeometry.SmallEtale.topology B' V.obj V.property) (Type (u + 1))) :
+    Sheaf (_root_.AlgebraicGeometry.SmallEtale.topology B' W.obj W.property) (Type (u + 1)) :=
   ((_root_.AlgebraicGeometry.smallEtaleBaseChange B' p).sheafPushforwardContinuous (Type (u + 1))
-    (_root_.AlgebraicGeometry.SmallEtale.topology B' W.1 W.2)
-    (_root_.AlgebraicGeometry.SmallEtale.topology B' V.1 V.2)).obj G
+    (_root_.AlgebraicGeometry.SmallEtale.topology B' W.obj W.property)
+    (_root_.AlgebraicGeometry.SmallEtale.topology B' V.obj V.property)).obj G
 
 /-- The scheme on which the stalk at a geometric point `y` of `Y` is read after the reduction to
 schemes: the scheme underlying the chart of `AlgebraicGeometry.Space.chartStalkPresentation` at
@@ -496,16 +497,17 @@ Taking this chart rather than an arbitrary one is what ties the reduction to the
 isomorphism `AlgebraicGeometry.Space.chartEtaleStalkIso`, whose right-hand side is the étale
 stalk on exactly this scheme at exactly the point
 `AlgebraicGeometry.Space.chartBasePoint`. -/
-abbrev chartBaseScheme (y : GeometricPoint B S hS Y.1) : (associatedBigEtaleSite B).Scheme :=
-  ⟨(BigFppfOver.toScheme B S hS).obj (chartStalkPresentation B S hS Y.1 Y.2 y).chart.obj.left,
-    (chartStalkPresentation B S hS Y.1 Y.2 y).chart.obj.left.left.property⟩
+abbrev chartBaseScheme (y : GeometricPoint B S hS Y.obj) : (associatedBigEtaleSite B).Scheme :=
+  ⟨(BigFppfOver.toScheme B S hS).obj
+      (chartStalkPresentation B S hS Y.obj Y.property y).chart.obj.left,
+    (chartStalkPresentation B S hS Y.obj Y.property y).chart.obj.left.left.property⟩
 
 /-- The geometric point of `AlgebraicGeometry.Space.chartBaseScheme` at which the stalk at `y` is
 read after the reduction to schemes: the point of
 `AlgebraicGeometry.Space.chartStalkPresentation` at `y`. -/
-abbrev chartBasePoint (y : GeometricPoint B S hS Y.1) :
-    _root_.AlgebraicGeometry.GeometricPoint (chartBaseScheme B S hS y).1 :=
-  (chartStalkPresentation B S hS Y.1 Y.2 y).point
+abbrev chartBasePoint (y : GeometricPoint B S hS Y.obj) :
+    _root_.AlgebraicGeometry.GeometricPoint (chartBaseScheme B S hS y).obj :=
+  (chartStalkPresentation B S hS Y.obj Y.property y).point
 
 /-- **The reduction of Stacks 0DK3 to Stacks 03QP at a geometric point, as a datum.** A
 presentation of the stalk of `π_*F` at `y` by a finite morphism of *schemes*: a scheme
@@ -533,8 +535,8 @@ independently, one from `AlgebraicGeometry.Space.smallEtaleInverseImageStalkIso`
 of the small étale adjunction, the other inside the big étale site of schemes — agree under the
 transport. Bijectivity of either map is **not** assumed; it is supplied for the scheme-side map
 by `AlgebraicGeometry.finitePushforwardStalkToProduct_bijective`. -/
-structure PushforwardStalkSchemeComparison (y : GeometricPoint B S hS Y.1)
-    (F : Sheaf (SmallEtale.topology B S hS X.1) (Type (u + 1))) where
+structure PushforwardStalkSchemeComparison (y : GeometricPoint B S hS Y.obj)
+    (F : Sheaf (SmallEtale.topology B S hS X.obj) (Type (u + 1))) where
   /-- The scheme presenting `X` over the chart at `y`; in the source's proof, `X ×_Y V`. -/
   schemeSource : (associatedBigEtaleSite B).Scheme
   /-- The morphism of schemes presenting `π` over the chart at `y`; in the source's proof, the
@@ -548,20 +550,20 @@ structure PushforwardStalkSchemeComparison (y : GeometricPoint B S hS Y.1)
   /-- The sheaf of sets on the small étale site of `schemeSource` presenting `F`; in the source's
   proof, the restriction of `F`. -/
   schemeSheaf : Sheaf (_root_.AlgebraicGeometry.SmallEtale.topology (associatedBigEtaleSite B)
-    schemeSource.1 schemeSource.2) (Type (u + 1))
+    schemeSource.obj schemeSource.property) (Type (u + 1))
   /-- The index set of the product is the scheme-theoretic one: the lifts of `y` to `X` are the
   lifts of the chart point along `schemeMap`. For a cartesian square the corresponding statement
   at the level of algebraic spaces is
   `AlgebraicGeometry.Space.geometricLiftsEquivOfIsPullback`. -/
   indexEquiv : GeometricLifts B S hS π y ≃
-    {g : (chartBasePoint B S hS y).source ⟶ schemeSource.1 //
+    {g : (chartBasePoint B S hS y).source ⟶ schemeSource.obj //
       g ≫ (associatedBigEtaleSite B).inclusion.map schemeMap = (chartBasePoint B S hS y).hom}
   /-- The stalk at `y` of the direct image is the scheme-theoretic étale stalk, at the chart
   point, of the direct image of `schemeSheaf`. The corresponding statement for a stalk of a sheaf
   on `Y_étale` itself is `AlgebraicGeometry.Space.chartEtaleStalkIso`. -/
   baseStalkEquiv : stalkSet y ((smallToposMorphism B S hS π).pushforward.obj F).obj ≃
     _root_.AlgebraicGeometry.etaleStalk (associatedBigEtaleSite B)
-      (chartBaseScheme B S hS y).1 (chartBaseScheme B S hS y).2 (chartBasePoint B S hS y)
+      (chartBaseScheme B S hS y).obj (chartBaseScheme B S hS y).property (chartBasePoint B S hS y)
       (smallEtaleSchemeDirectImage schemeMap schemeSheaf).obj
   /-- The stalk of `F` at a lift of `y` is the scheme-theoretic étale stalk of `schemeSheaf` at
   the corresponding lift of the chart point. The corresponding statement for a stalk of a sheaf
@@ -569,7 +571,7 @@ structure PushforwardStalkSchemeComparison (y : GeometricPoint B S hS Y.1)
   liftStalkEquiv (v : GeometricLifts B S hS π y) :
     stalkSet (geometricLiftPoint B S hS π y v) F.obj ≃
       _root_.AlgebraicGeometry.etaleStalk (associatedBigEtaleSite B)
-        schemeSource.1 schemeSource.2
+        schemeSource.obj schemeSource.property
         (_root_.AlgebraicGeometry.geometricPointLift
           ((associatedBigEtaleSite B).inclusion.map schemeMap) (chartBasePoint B S hS y)
           (indexEquiv v))

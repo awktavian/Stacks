@@ -47,6 +47,12 @@ number is that of its class, and the stalks `K_x̄` and the Frobenius `π_x` are
 `Stacks.EtaleCohomology.rationalPointStalkFrobenius`), whose perfectness is part of the
 conclusion.  The characteristic of `k̄` is read off the algebra `k → k̄`, not assumed.
 
+The abstract form of the argument, for a dévissage of `RΓ(X_k̄, K)` along `X(k)` together with a
+Galois descent, is
+`Stacks.EtaleCohomology.LefschetzGaloisDescent.globalLefschetzNumber_eq_localLefschetzNumber`; it
+takes the inputs of Steps 7 to 9 of [Stacks, Tag 03UG] as data, so the theorem below, which
+assumes nothing of the kind, is the registration of [Stacks, Tag 03TZ].
+
 ## References
 
 * [Stacks Project, Tag 03TZ](https://stacks.math.columbia.edu/tag/03TZ)
@@ -87,7 +93,8 @@ in Λ^natural, with K in D_ctf(X, Λ) given by a bounded below complex. Λ is a 
 cardinality prime to p, the standing hypothesis of the chapter fixed in 03SZ \
 (trace.tex:386: 'Fix a finite ring Λ with cardinality prime to p'); the literal reading with an \
 arbitrary finite Λ is false (k = F_5, E : y^2 = x^3 + 1 supersingular, Λ = Z/25, K = Λ: global \
-number 1, local number #E(F_5) = 6). Λ : Type as in the formalization of 03UG",
+number 1, local number #E(F_5) = 6). Λ : Type as in the formalization of 03UG, which is no \
+restriction: a finite ring is isomorphic to one in Type",
   sga "4½ Rapport 3.2" "partial",
   sga "5 IIIB 1.3" "special case"]
 theorem globalLefschetzNumberOfCtf_eq_sum_rationalPointStalkTrace (B : BigEtaleSite.{u})
@@ -100,11 +107,12 @@ theorem globalLefschetzNumberOfCtf_eq_sum_rationalPointStalkTrace (B : BigEtaleS
     (hK : IsCtf.{u, 0} B X Λ (DerivedCategory.Plus.ι.obj (DerivedCategory.Plus.Q.obj K))) :
     letI : CharP kbar p := charP_of_injective_algebraMap (algebraMap k kbar).injective p
     ∃ hs : ∀ x : rationalPoints gk, StacksDraft.Perfect.IsPerfect
-        (DerivedCategory.Q.obj (rationalPointStalkComplex.{u, 0} Λ kbar x.1 K)),
+        (DerivedCategory.Q.obj (rationalPointStalkComplex.{u, 0} Λ kbar x.val K)),
       globalLefschetzNumberOfCtf.{u, 0} B X Λ gk kbar p q hcard hcurve hproj
           (DerivedCategory.Plus.Q.obj K) hK =
         ∑ᶠ x : rationalPoints gk, perfectDerivedTrace Λ ⟨_, hs x⟩
-          (DerivedCategory.Q.map (rationalPointStalkFrobenius.{u, 0} Λ kbar p q hcard x.1 K)) := by
+          (DerivedCategory.Q.map
+              (rationalPointStalkFrobenius.{u, 0} Λ kbar p q hcard x.val K)) := by
   let : CharP kbar p := charP_of_injective_algebraMap (algebraMap k kbar).injective p
   have : IsProper gk := hproj.isProper
   have := hcurve.toIsVariety
@@ -139,10 +147,11 @@ theorem globalLefschetzNumberOfCtf_eq_sum_rationalPointStalkTrace_of_iso (B : Bi
     (C : CochainComplex.Plus (EtaleModules.{u, 0} Λ X.obj)) (e : DerivedCategory.Plus.Q.obj C ≅ K) :
     letI : CharP kbar p := charP_of_injective_algebraMap (algebraMap k kbar).injective p
     ∃ hs : ∀ x : rationalPoints gk, StacksDraft.Perfect.IsPerfect
-        (DerivedCategory.Q.obj (rationalPointStalkComplex.{u, 0} Λ kbar x.1 C)),
+        (DerivedCategory.Q.obj (rationalPointStalkComplex.{u, 0} Λ kbar x.val C)),
       globalLefschetzNumberOfCtf.{u, 0} B X Λ gk kbar p q hcard hcurve hproj K hK =
         ∑ᶠ x : rationalPoints gk, perfectDerivedTrace Λ ⟨_, hs x⟩
-          (DerivedCategory.Q.map (rationalPointStalkFrobenius.{u, 0} Λ kbar p q hcard x.1 C)) := by
+          (DerivedCategory.Q.map
+              (rationalPointStalkFrobenius.{u, 0} Λ kbar p q hcard x.val C)) := by
   have hC := IsCtf.of_iso B X Λ (DerivedCategory.Plus.ι.mapIso e).symm hK
   obtain ⟨hs, h⟩ := globalLefschetzNumberOfCtf_eq_sum_rationalPointStalkTrace B X Λ gk kbar p q
     hcard hcop hcurve hproj C hC

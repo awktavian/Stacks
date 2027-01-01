@@ -102,7 +102,7 @@ theorem exists_isRelativeCycle_properPushforwardFamily_eq {R : Type u} [CommRing
   obtain ⟨b, hb⟩ := exists_cycleClassMap_apply_genericPoint_eq (p ≫ g) e d
   have hrel : IsRelativeCycle (p ≫ g) e (cycleClassMap (p ≫ g) e b) := by
     rw [← relativeCycleClassMap_val (p ≫ g) b]
-    exact (relativeCycleClassMap (p ≫ g) b).2
+    exact (relativeCycleClassMap (p ≫ g) b).property
   refine ⟨cycleClassMap (p ≫ g) e b, hrel, ?_⟩
   refine (IsRelativeCycle.eq_iff_eq_of_mem_genericPoints g e
     (isRelativeCycle_properPushforwardFamily (p ≫ g) g p rfl e hrel) hβ).mpr fun η hη ↦ ?_

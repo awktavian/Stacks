@@ -94,6 +94,7 @@ theorem derivedFiberBetti_hodgeDirectImage [IsProper h] [Smooth h] (K : Type u) 
         (Scheme.Hom.relativeDifferentialForms f (p : ℤ))) :=
     Scheme.Modules.isPseudoCoherent_of_isPerfect _
       (Stacks.Cohomology.PerfectComplexTriangles.isPerfect_of_iso
+        (X := (Spec (.of K)).toRingedSpace)
         ((derivedPushforward f.toLRSHom.toShHom).mapIso (formsObjIsoSingle f p))
         (ProperSmoothDeRham.isPerfect_derivedPushforward_forms f p))
   exact (congrFun (FibreBetti.derivedFiberBetti_eq_of_iso _ _ hE e q) pt).trans

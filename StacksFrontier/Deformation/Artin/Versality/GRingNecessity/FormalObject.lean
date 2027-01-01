@@ -209,7 +209,7 @@ variable (C : Type u) [CommRing C] [Algebra Λ C] (φ : C →ₐ[Λ] Completion 
 
 /-- The object of `𝒳` underlying `completionLocalObject` lies over `Spec Λ_𝔪^∧`. -/
 theorem p_obj_completionLocalObject :
-    (factorizationCategory 𝔪 C B hS).val.p.obj (completionLocalObject 𝔪 C φ B hS).obj.1 =
+    (factorizationCategory 𝔪 C B hS).val.p.obj (completionLocalObject 𝔪 C φ B hS).obj.obj =
       completionOver 𝔪 B hS :=
   rfl
 
@@ -219,7 +219,7 @@ theorem formalObject_base :
       chosenBase B (Spec (.of Λ)) hS (factorizationCategory 𝔪 C B hS).val.p
         (completionLocalObject 𝔪 C φ B hS).obj := by
   obtain ⟨-, hbase, -⟩ := (approximationFunctorData B (Spec (.of Λ)) hS
-    (factorizationCategory 𝔪 C B hS).val.p (factorizationCategory 𝔪 C B hS).property).2
+    (factorizationCategory 𝔪 C B hS).val.p (factorizationCategory 𝔪 C B hS).property).property
   exact hbase _
 
 /-- The base of the formal object `ξ` is isomorphic over `S` to `Spec Λ_𝔪^∧`. -/

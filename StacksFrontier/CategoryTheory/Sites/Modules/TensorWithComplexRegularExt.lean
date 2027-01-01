@@ -51,6 +51,9 @@ modules) and at `K` (a K-injective complex) respectively.
 * [Stacks Project, Tag 09LY](https://stacks.math.columbia.edu/tag/09LY)
 -/
 
+attribute [local instance] AlgebraicGeometry.RingedSite.tensorWEqualsLocallyBijective
+attribute [local instance] Stacks.Sites.FibredCategory.hasSheafify_addCommGrpCat
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -75,7 +78,7 @@ theorem isIso_unit_app_of_injective_natural {C D : Type*} [Category C] [Category
   let δ : L.obj A ⟶ B := (adj.homEquiv A B).symm γ.hom
   have h₁ : adj.unit.app A ≫ R.map δ = γ.hom := (adj.homEquiv A B).apply_symm_apply γ.hom
   have hβδ : β ≫ δ = 𝟙 B := by
-    show θ (L.obj A) (adj.unit.app A) ≫ δ = 𝟙 B
+    change θ (L.obj A) (adj.unit.app A) ≫ δ = 𝟙 B
     rw [← hθ, h₁, hγ]
   have hu : adj.unit.app A = γ.hom ≫ R.map β := hinj (by
     rw [hθ, hγ, Category.id_comp])
@@ -83,7 +86,7 @@ theorem isIso_unit_app_of_injective_natural {C D : Type*} [Category C] [Category
     apply (adj.homEquiv A (L.obj A)).injective
     rw [Adjunction.homEquiv_id]
     apply hinj
-    show θ (L.obj A) (adj.unit.app A ≫ R.map (δ ≫ β)) = θ (L.obj A) (adj.unit.app A)
+    change θ (L.obj A) (adj.unit.app A ≫ R.map (δ ≫ β)) = θ (L.obj A) (adj.unit.app A)
     rw [Functor.map_comp, ← Category.assoc, h₁, hθ, hγ, Category.id_comp]
   have : IsIso β := ⟨⟨δ, hβδ, hδβ⟩⟩
   rw [hu]
@@ -165,7 +168,7 @@ theorem moduleHom_repIdentity :
 /-- The identity of `K` is a cocycle of `Hom(K, K)`. -/
 theorem d_repIdentity :
     ((Rep.{u, v, w, t, s, 0} X ℤ K).functor.obj (liftComplex.{u, v, w, t, s} X K)).d
-      (repIdentity.{u, v, w, t, s} X K).1 = 0 := by
+      (repIdentity.{u, v, w, t, s} X K).val = 0 := by
   have h := (Rep.{u, v, w, t, s, 0} X ℤ K).module_d (liftComplex.{u, v, w, t, s} X K) 0
     (repIdentity.{u, v, w, t, s} X K)
   rw [moduleHom_repIdentity, (CompDG.{u, v, w, t, s, 0} X ℤ).d_id] at h
@@ -182,9 +185,9 @@ theorem repEval_mem (Y : (CompDG.{u, v, w, t, s, 0} X ℤ).Obj)
       (show (dgCategory.{0, max u v w t s, max u v w t s}
         (Rep.{u, v, w, t, s, 0} X ℤ K).algebra).Comp from
           (Rep.{u, v, w, t, s, 0} X ℤ K).functor.obj Y)) :
-    f.1.1 (repIdentity.{u, v, w, t, s} X K).1 ∈
+    f.val.val (repIdentity.{u, v, w, t, s} X K).val ∈
       ((Rep.{u, v, w, t, s, 0} X ℤ K).functor.obj Y).grading 0 :=
-  f.1.2.1 0 _ (repIdentity.{u, v, w, t, s} X K).2
+  f.val.property.1 0 _ (repIdentity.{u, v, w, t, s} X K).property
 
 /-- Evaluation at the identity of `K`: a closed degree-zero homomorphism of differential graded
 modules `Hom(K, K) ⟶ Hom(K, Y)` gives a closed degree-zero morphism `K ⟶ Y`. -/
@@ -198,15 +201,16 @@ def repEval (Y : (CompDG.{u, v, w, t, s, 0} X ℤ).Obj)
     (show (CompDG.{u, v, w, t, s, 0} X ℤ).Comp from liftComplex.{u, v, w, t, s} X K) ⟶
       (show (CompDG.{u, v, w, t, s, 0} X ℤ).Comp from Y) :=
   ⟨(Rep.{u, v, w, t, s, 0} X ℤ K).moduleHom Y 0
-      ⟨f.1.1 (repIdentity.{u, v, w, t, s} X K).1, repEval_mem.{u, v, w, t, s} X K Y f⟩, by
+      ⟨f.val.val (repIdentity.{u, v, w, t, s} X K).val, repEval_mem.{u, v, w, t, s} X K Y f⟩, by
     have hd : ((Rep.{u, v, w, t, s, 0} X ℤ K).functor.obj Y).d
-        (f.1.1 (repIdentity.{u, v, w, t, s} X K).1) = 0 := by
-      have h := LinearMap.congr_fun (congrArg Subtype.val f.2) (repIdentity.{u, v, w, t, s} X K).1
+        (f.val.val (repIdentity.{u, v, w, t, s} X K).val) = 0 := by
+      have h := LinearMap.congr_fun (congrArg Subtype.val
+          f.property) (repIdentity.{u, v, w, t, s} X K).val
       change ((Rep.{u, v, w, t, s, 0} X ℤ K).functor.obj Y).d
-          (f.1.1 (repIdentity.{u, v, w, t, s} X K).1) -
-        DifferentialGraded.gradedSign ℤ 0 • f.1.1
+          (f.val.val (repIdentity.{u, v, w, t, s} X K).val) -
+        DifferentialGraded.gradedSign ℤ 0 • f.val.val
           (((Rep.{u, v, w, t, s, 0} X ℤ K).functor.obj (liftComplex.{u, v, w, t, s} X K)).d
-            (repIdentity.{u, v, w, t, s} X K).1) = 0 at h
+            (repIdentity.{u, v, w, t, s} X K).val) = 0 at h
       rwa [d_repIdentity, map_zero, smul_zero, sub_zero] at h
     rw [← (Rep.{u, v, w, t, s, 0} X ℤ K).module_d Y 0]
     refine (congrArg ((Rep.{u, v, w, t, s, 0} X ℤ K).moduleHom Y (0 + 1))
@@ -222,8 +226,8 @@ theorem repEval_val (Y : (CompDG.{u, v, w, t, s, 0} X ℤ).Obj)
       (show (dgCategory.{0, max u v w t s, max u v w t s}
         (Rep.{u, v, w, t, s, 0} X ℤ K).algebra).Comp from
           (Rep.{u, v, w, t, s, 0} X ℤ K).functor.obj Y)) :
-    (repEval.{u, v, w, t, s} X K Y f).1 = (Rep.{u, v, w, t, s, 0} X ℤ K).moduleHom Y 0
-      ⟨f.1.1 (repIdentity.{u, v, w, t, s} X K).1, repEval_mem.{u, v, w, t, s} X K Y f⟩ :=
+    (repEval.{u, v, w, t, s} X K Y f).val = (Rep.{u, v, w, t, s, 0} X ℤ K).moduleHom Y 0
+      ⟨f.val.val (repIdentity.{u, v, w, t, s} X K).val, repEval_mem.{u, v, w, t, s} X K Y f⟩ :=
   rfl
 
 /-- Evaluation at the identity is natural in the target. -/
@@ -238,8 +242,8 @@ theorem repEval_comp {Y Y' : (CompDG.{u, v, w, t, s, 0} X ℤ).Obj}
       (show (CompDG.{u, v, w, t, s, 0} X ℤ).Comp from Y')) :
     repEval.{u, v, w, t, s} X K Y' (f ≫ (Rep.{u, v, w, t, s, 0} X ℤ K).functor.onComp.map g) =
       repEval.{u, v, w, t, s} X K Y f ≫ g := by
-  obtain ⟨c, hc₁, hc₂⟩ := (Rep.{u, v, w, t, s, 0} X ℤ K).map_comp Y Y' 0 0 0 (by omega) g.1
-    ⟨f.1.1 (repIdentity.{u, v, w, t, s} X K).1, repEval_mem.{u, v, w, t, s} X K Y f⟩
+  obtain ⟨c, hc₁, hc₂⟩ := (Rep.{u, v, w, t, s, 0} X ℤ K).map_comp Y Y' 0 0 0 (by omega) g.val
+    ⟨f.val.val (repIdentity.{u, v, w, t, s} X K).val, repEval_mem.{u, v, w, t, s} X K Y f⟩
   apply Subtype.ext
   rw [repEval_val]
   refine Eq.trans ?_ hc₂
@@ -251,8 +255,8 @@ identity of `K`. -/
 theorem repEval_injective (Y : (CompDG.{u, v, w, t, s, 0} X ℤ).Obj) :
     Function.Injective (repEval.{u, v, w, t, s} X K Y) := by
   intro f f' h
-  have h₀ : f.1.1 (repIdentity.{u, v, w, t, s} X K).1 =
-      f'.1.1 (repIdentity.{u, v, w, t, s} X K).1 :=
+  have h₀ : f.val.val (repIdentity.{u, v, w, t, s} X K).val =
+      f'.val.val (repIdentity.{u, v, w, t, s} X K).val :=
     congrArg Subtype.val
       (((Rep.{u, v, w, t, s, 0} X ℤ K).moduleHom Y 0).injective (congrArg Subtype.val h))
   refine Subtype.ext (Subtype.ext (LinearMap.ext fun z => ?_))
@@ -273,9 +277,9 @@ theorem repEval_injective (Y : (CompDG.{u, v, w, t, s, 0} X ℤ).Obj) :
     have hz : (z : ((Rep.{u, v, w, t, s, 0} X ℤ K).functor.obj
         (liftComplex.{u, v, w, t, s} X K)).M) =
         MulOpposite.op (b : (Rep.{u, v, w, t, s, 0} X ℤ K).algebra.A) •
-          (repIdentity.{u, v, w, t, s} X K).1 := by
+          (repIdentity.{u, v, w, t, s} X K).val := by
       rw [← hcz, hc₁]
-    rw [hz, f.1.2.2, f'.1.2.2, h₀]
+    rw [hz, f.val.property.2, f'.val.property.2, h₀]
 
 /-- The identity of `K` is sent to itself by evaluation at the identity. -/
 theorem repEval_id :

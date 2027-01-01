@@ -86,8 +86,6 @@ namespace Stacks.RelativeProj.Situation
 open Stacks.SheafOfModules
 
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-attribute [local instance_reducible] ProjectiveSpectrum.top
 attribute [local instance] sectionModuleDecomposition
 
 variable {s : Situation.{u}} (ℳ : SheafOfModules.LeftGradedModule.{u, u, u} s.algebra)
@@ -175,14 +173,14 @@ private theorem modulePushforwardMap_eq_pushforwardModuleMap_comp :
     modulePushforwardMap ℳ h
       = (Scheme.Modules.pushforward (relativeProjChart s W')).map
             (Stacks.ProjModuleComparison.pushforwardModuleMap
-              (gradedSectionRestriction s W.1 W'.1 h)
-              (irrelevant_le_map_gradedSectionRestriction s W.1 W'.1 h W.2 W'.2)
+              (gradedSectionRestriction s W.val W'.val h)
+              (irrelevant_le_map_gradedSectionRestriction s W.val W'.val h W.property W'.property)
               (sectionModuleRestrictₛₗ ℳ h) (sectionModuleRestrictₛₗ_mem_grading ℳ h))
         ≫ (Scheme.Modules.pushforwardCongr (relativeProjChart_transition s h)).hom.app
             (moduleChart ℳ W) :=
   (whisker_eq _ (eq_whisker
       (Stacks.AlgebraicGeometry.PushforwardCocycle.pushforwardComp_hom_app_eq_id
-        (projInclusionMap s W.1 W'.1 h W.2 W'.2) (relativeProjChart s W')
+        (projInclusionMap s W.val W'.val h W.property W'.property) (relativeProjChart s W')
         (moduleChart ℳ W)) _)).trans
     (whisker_eq _ (Category.id_comp _))
 
@@ -204,27 +202,28 @@ It is proved on the other side of the adjunction. The three transposes are
 `Stacks.RelativeProj.Situation.restrictUnit_comp_moduleSheafChartIso_modulePushforwardMap`. -/
 public theorem pullbackCongr_inv_comp_moduleMap :
     (Scheme.Modules.pullbackCongr (relativeProjChart_transition s h)).inv.app (moduleSheaf ℳ)
-        ≫ (Scheme.Modules.pullbackComp (projInclusionMap s W.1 W'.1 h W.2 W'.2)
+        ≫ (Scheme.Modules.pullbackComp (projInclusionMap s W.val W'.val h W.property W'.property)
             (relativeProjChart s W')).inv.app (moduleSheaf ℳ)
-        ≫ (Scheme.Modules.pullback (projInclusionMap s W.1 W'.1 h W.2 W'.2)).map
+        ≫ (Scheme.Modules.pullback (projInclusionMap s W.val W'.val h W.property W'.property)).map
             (((Scheme.Modules.restrictFunctorIsoPullback (relativeProjChart s W')).app
               (moduleSheaf ℳ)).symm ≪≫ moduleSheafChartIso ℳ W').hom
-        ≫ Stacks.ProjModuleComparison.moduleMap (gradedSectionRestriction s W.1 W'.1 h)
-            (irrelevant_le_map_gradedSectionRestriction s W.1 W'.1 h W.2 W'.2)
+        ≫ Stacks.ProjModuleComparison.moduleMap (gradedSectionRestriction s W.val W'.val h)
+            (irrelevant_le_map_gradedSectionRestriction s W.val W'.val h W.property W'.property)
             (sectionModuleRestrictₛₗ ℳ h) (sectionModuleRestrictₛₗ_mem_grading ℳ h)
       = (((Scheme.Modules.restrictFunctorIsoPullback (relativeProjChart s W)).app
             (moduleSheaf ℳ)).symm ≪≫ moduleSheafChartIso ℳ W).hom := by
   refine Stacks.AlgebraicGeometry.Tag07ZGTwist.transpose_injective _ _ ?_
   refine ((Stacks.AlgebraicGeometry.PushforwardCocycle.transpose_cocycle
-    (projInclusionMap s W.1 W'.1 h W.2 W'.2) (relativeProjChart s W') (relativeProjChart s W)
+    (projInclusionMap s W.val W'.val h W.property W'.property) (relativeProjChart s W')
+        (relativeProjChart s W)
     (relativeProjChart_transition s h) (moduleSheaf ℳ) (moduleChart ℳ W') (moduleChart ℳ W)
     _ _ _ rfl).symm).trans ?_
   refine Eq.trans (eq_whisker (Stacks.AlgebraicGeometry.Tag07ZGTwist.transpose_restrictIso
     (relativeProjChart s W') (moduleSheaf ℳ) (moduleChart ℳ W') (moduleSheafChartIso ℳ W')) _) ?_
   refine Eq.trans (whisker_eq _ (eq_whisker (congrArg
     (fun z => (Scheme.Modules.pushforward (relativeProjChart s W')).map z)
-    (Stacks.ProjModuleComparison.transpose_moduleMap (gradedSectionRestriction s W.1 W'.1 h)
-      (irrelevant_le_map_gradedSectionRestriction s W.1 W'.1 h W.2 W'.2)
+    (Stacks.ProjModuleComparison.transpose_moduleMap (gradedSectionRestriction s W.val W'.val h)
+      (irrelevant_le_map_gradedSectionRestriction s W.val W'.val h W.property W'.property)
       (sectionModuleRestrictₛₗ ℳ h) (sectionModuleRestrictₛₗ_mem_grading ℳ h))) _)) ?_
   refine Eq.trans (whisker_eq _
     (modulePushforwardMap_eq_pushforwardModuleMap_comp ℳ h).symm) ?_

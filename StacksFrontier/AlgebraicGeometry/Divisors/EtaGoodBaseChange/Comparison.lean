@@ -37,9 +37,6 @@ defined because the terms of `𝒦` and of `h^*𝒦` are torsion free for the re
 
 @[expose] public noncomputable section
 
-attribute [local instance_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf Stacks.SheafOfModules.TensorSheafification.structureSheaf
-
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 
 open Stacks.RingedSpace (pullbackFunctor)
@@ -49,19 +46,6 @@ open Stacks.IdealTorsion.Eta (pullbackIdealIncl pullbackComplex etaObj)
 universe u
 
 namespace Stacks.Divisors.Eta
-
-/-- Sheaves of modules on a ringed space form an abelian category, restated at the spelling of
-the structure sheaf that the degreewise pullback of complexes is written in; instance search
-does not find `SheafOfModules.instAbelian` there once the décalage files are in scope. -/
-instance abelianModulePullbackTarget (W : RingedSpace.{u, u}) :
-    Abelian (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf W.sheaf)) :=
-  SheafOfModules.instAbelian _
-
-/-- The same restatement at the `structureRingSheaf` spelling, which is the one the pullback
-functor of `Stacks.RingedSpace.pullbackFunctor` is typed over. -/
-instance abelianStructureRingSheaf (W : RingedSpace.{u, u}) :
-    Abelian (SheafOfModules.{u} (Stacks.RingedSpace.structureRingSheaf W)) :=
-  SheafOfModules.instAbelian _
 
 variable {X Y : Scheme.{u}} (h : Y ⟶ X) (D : X.IdealSheafData)
   [Stacks.Divisors.IsEffectiveCartierDivisor D]

@@ -131,7 +131,7 @@ theorem algebraTransport_unitalHomInverse_algebraTransport
     algebraTransport (unitalHomInverse Φ hΦ) (algebraTransport Φ ψ) = ψ := by
   refine Twisting.ext fun i => ?_
   have := hΦ (i * d)
-  show (pullbackFunctor (ringedSpaceHom f)).map (inv (Φ.app (i * d))) ≫
+  change (pullbackFunctor (ringedSpaceHom f)).map (inv (Φ.app (i * d))) ≫
       (pullbackFunctor (ringedSpaceHom f)).map (Φ.app (i * d)) ≫ ψ.app i = ψ.app i
   rw [← CategoryTheory.Functor.map_comp_assoc, IsIso.inv_hom_id, CategoryTheory.Functor.map_id,
     Category.id_comp]
@@ -161,29 +161,29 @@ theorem pointEquivProjOver_comp {Z Z' T : BigFppfOver B S hS} (h : Z' ⟶ Z)
     (z : yoneda.obj Z ⟶ X) (r : T ⟶ Z') (u : yoneda.obj T ⟶ ρ.quadrupleSpace hc hX)
     (hu : u ≫ ρ.quadrupleSpaceπ hc hX = yoneda.map r ≫ (yoneda.map h ≫ z))
     (hu' : u ≫ ρ.quadrupleSpaceπ hc hX = yoneda.map (r ≫ h) ≫ z) :
-    ((ρ.quadrupleRelativeProjPoints hc hX).pointEquivProjOver Z z (r ≫ h) ⟨u, hu'⟩).1 =
+    ((ρ.quadrupleRelativeProjPoints hc hX).pointEquivProjOver Z z (r ≫ h) ⟨u, hu'⟩).val =
       ((ρ.quadrupleRelativeProjPoints hc hX).pointEquivProjOver Z' (yoneda.map h ≫ z) r
-          ⟨u, hu⟩).1 ≫
+          ⟨u, hu⟩).val ≫
         (BigFppfOver.toScheme B S hS).map (ρ.projComparison hc z h) := by
   let s := (ρ.quadrupleRelativeProjPoints hc hX).pointEquivOver Z' (yoneda.map h ≫ z) r ⟨u, hu⟩
   have hw : ρ.projComparison hc z h ≫ projHom Â z (hc Z z) =
       projHom Â (yoneda.map h ≫ z) (hc Z' _) ≫ h :=
     (ρ.isPullback_projComparison hc z h).1.w
-  have hs : (s.1 ≫ ρ.projComparison hc z h) ≫
+  have hs : (s.val ≫ ρ.projComparison hc z h) ≫
       (ρ.quadrupleRelativeProjPoints hc hX).fibreHom Z z = r ≫ h :=
-    (Category.assoc _ _ _).trans ((congrArg (s.1 ≫ ·) hw).trans
-      ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ h) s.2)))
-  have hval : u = yoneda.map (s.1 ≫ ρ.projComparison hc z h) ≫
+    (Category.assoc _ _ _).trans ((congrArg (s.val ≫ ·) hw).trans
+      ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ h) s.property)))
+  have hval : u = yoneda.map (s.val ≫ ρ.projComparison hc z h) ≫
       ρ.projToQuadrupleSpace hc hX z :=
     ((ρ.quadrupleRelativeProjPoints hc hX).map_pointEquivOver Z' (yoneda.map h ≫ z) r
       ⟨u, hu⟩).symm.trans
-      ((congrArg (yoneda.map s.1 ≫ ·) (ρ.projToQuadrupleSpace_comp hc hX z h).symm).trans
+      ((congrArg (yoneda.map s.val ≫ ·) (ρ.projToQuadrupleSpace_comp hc hX z h).symm).trans
         ((Category.assoc _ _ _).symm.trans
           (congrArg (· ≫ ρ.projToQuadrupleSpace hc hX z) (yoneda.map_comp _ _).symm)))
   have key : (ρ.quadrupleRelativeProjPoints hc hX).pointEquivOver Z z (r ≫ h) ⟨u, hu'⟩ =
-      ⟨s.1 ≫ ρ.projComparison hc z h, hs⟩ :=
+      ⟨s.val ≫ ρ.projComparison hc z h, hs⟩ :=
     (Equiv.eq_symm_apply _).1 (Subtype.ext hval)
-  refine (congrArg (fun w => (BigFppfOver.toScheme B S hS).map w.1 ≫ 𝟙 _) key).trans ?_
+  refine (congrArg (fun w => (BigFppfOver.toScheme B S hS).map w.val ≫ 𝟙 _) key).trans ?_
   exact (Category.comp_id _).trans ((CategoryTheory.Functor.map_comp _ _ _).trans
     (congrArg (· ≫ _) (Category.comp_id _).symm))
 
@@ -196,8 +196,8 @@ theorem pointEquivProjOver_comp_eq {Z Z' T : BigFppfOver B S hS} (h : Z' ⟶ Z)
     (u : yoneda.obj T ⟶ ρ.quadrupleSpace hc hX)
     (hu : u ≫ ρ.quadrupleSpaceπ hc hX = yoneda.map r ≫ z')
     (hu' : u ≫ ρ.quadrupleSpaceπ hc hX = yoneda.map (r ≫ h) ≫ z) :
-    ((ρ.quadrupleRelativeProjPoints hc hX).pointEquivProjOver Z z (r ≫ h) ⟨u, hu'⟩).1 =
-      ((ρ.quadrupleRelativeProjPoints hc hX).pointEquivProjOver Z' z' r ⟨u, hu⟩).1 ≫
+    ((ρ.quadrupleRelativeProjPoints hc hX).pointEquivProjOver Z z (r ≫ h) ⟨u, hu'⟩).val =
+      ((ρ.quadrupleRelativeProjPoints hc hX).pointEquivProjOver Z' z' r ⟨u, hu⟩).val ≫
         (relativeProjCongr (A₁ := Â Z' z')
           (A₂ := (Â Z z).pullback ((BigFppfOver.toScheme B S hS).map h))
           (ρ.restrict h z z' hz) (ρ.isIso_restrict_app h z z' hz)).hom ≫
@@ -222,21 +222,21 @@ theorem eq_pointEquivProjOver_of_comp_eq {Z Z' T : BigFppfOver B S hS} (h : Z' �
           (ρ.restrict h z z' hz) (ρ.isIso_restrict_app h z z' hz)).hom ≫
           Stacks.AlgebraicGeometry.RelativeProjBaseChangeTwist.baseChangeHom (Â Z z)
             ((BigFppfOver.toScheme B S hS).map h) =
-      ((ρ.quadrupleRelativeProjPoints hc hX).pointEquivProjOver Z z (r ≫ h) ⟨u, hu'⟩).1) :
-    m = ((ρ.quadrupleRelativeProjPoints hc hX).pointEquivProjOver Z' z' r ⟨u, hu⟩).1 := by
+      ((ρ.quadrupleRelativeProjPoints hc hX).pointEquivProjOver Z z (r ≫ h) ⟨u, hu'⟩).val) :
+    m = ((ρ.quadrupleRelativeProjPoints hc hX).pointEquivProjOver Z' z' r ⟨u, hu⟩).val := by
   let v := ((ρ.quadrupleRelativeProjPoints hc hX).pointEquivProjOver Z' z' r).symm ⟨m, hm⟩
-  have hv : ((ρ.quadrupleRelativeProjPoints hc hX).pointEquivProjOver Z' z' r v).1 = m :=
+  have hv : ((ρ.quadrupleRelativeProjPoints hc hX).pointEquivProjOver Z' z' r v).val = m :=
     congrArg Subtype.val (((ρ.quadrupleRelativeProjPoints hc hX).pointEquivProjOver Z' z'
       r).apply_symm_apply _)
-  have hv' : v.1 ≫ ρ.quadrupleSpaceπ hc hX = yoneda.map (r ≫ h) ≫ z := by
-    rw [v.2, ← hz, CategoryTheory.Functor.map_comp, Category.assoc]
-  have key := ρ.pointEquivProjOver_comp_eq hc hX h z z' hz r v.1 v.2 hv'
+  have hv' : v.val ≫ ρ.quadrupleSpaceπ hc hX = yoneda.map (r ≫ h) ≫ z := by
+    rw [v.property, ← hz, CategoryTheory.Functor.map_comp, Category.assoc]
+  have key := ρ.pointEquivProjOver_comp_eq hc hX h z z' hz r v.val v.property hv'
   have key' := key.trans ((congrArg (fun w => w ≫ _) hv).trans he)
-  have h1 : (⟨v.1, hv'⟩ : {w : yoneda.obj T ⟶ ρ.quadrupleSpace hc hX //
+  have h1 : (⟨v.val, hv'⟩ : {w : yoneda.obj T ⟶ ρ.quadrupleSpace hc hX //
       w ≫ ρ.quadrupleSpaceπ hc hX = yoneda.map (r ≫ h) ≫ z}) = ⟨u, hu'⟩ :=
     ((ρ.quadrupleRelativeProjPoints hc hX).pointEquivProjOver Z z (r ≫ h)).injective
       (Subtype.ext key')
-  have h2 : v = ⟨u, hu⟩ := Subtype.ext (show v.1 = u from congrArg Subtype.val h1)
+  have h2 : v = ⟨u, hu⟩ := Subtype.ext (show v.val = u from congrArg Subtype.val h1)
   rw [← hv, h2]
 
 /-! ### The pullback `ψ'` of `ψ` to a commutative square -/
@@ -489,7 +489,7 @@ theorem invertibleMorphism_baseChange_square {T : BigFppfOver B S hS} (t : T ⟶
     ((ρ.quadrupleRelativeProjPoints hc hX).pointEquivProjOver Y' g (t ≫ f')
         ⟨(ρ.quadrupleRelativeProjPoints hc hX).locusFactor ψ (t ≫ g') ht ≫
           (ρ.quadrupleRelativeProjPoints hc hX).invertibleMorphism ψ,
-          ρ.locusFactor_invertibleMorphism_comp_π hc hX ψ g f' g' hsq t ht⟩).1 =
+          ρ.locusFactor_invertibleMorphism_comp_π hc hX ψ g f' g' hsq t ht⟩).val =
       liftOfPreimageEqTop _ ((BigFppfOver.toScheme B S hS).map t)
           (ρ.preimage_coveringOpen_squareTwisting_eq_top hc hX ψ g f' g' hsq t ht) ≫
         (toGradedPowerMap (ρ.squareTwisting hc hX ψ g f' g' hsq)).globalMorphism
@@ -524,11 +524,11 @@ theorem invertibleMorphism_baseChange_square {T : BigFppfOver B S hS} (t : T ⟶
         (relativeProj ((ρ.quadrupleRelativeProjPoints hc hX).algebra Z f)) =
       ((ρ.quadrupleRelativeProjPoints hc hX).pointEquivProjOver Z f (t ≫ g')
         ⟨(ρ.quadrupleRelativeProjPoints hc hX).locusFactor ψ (t ≫ g') ht ≫
-          (ρ.quadrupleRelativeProjPoints hc hX).invertibleMorphism ψ, hu2⟩).1 :=
+          (ρ.quadrupleRelativeProjPoints hc hX).invertibleMorphism ψ, hu2⟩).val :=
     ((ρ.quadrupleRelativeProjPoints hc hX).pointEquivProjOver_invertiblePoint ψ (t ≫ g')
       ht).symm.trans
       (congrArg (fun w => ((ρ.quadrupleRelativeProjPoints hc hX).pointEquivProjOver Z f
-        (t ≫ g') w).1)
+        (t ≫ g') w).val)
         (Subtype.ext ((ρ.quadrupleRelativeProjPoints hc hX).locusFactor_invertibleMorphism ψ
           (t ≫ g') ht).symm))
   have he := (Category.assoc _ _ _).trans
@@ -568,7 +568,7 @@ theorem squareTargetChangeZ_eq :
     ρ.squareTargetChangeZ hc hX ψ g f' g' hsq =
       Twisting.congrBase (comp_id_eq_id_comp g')
         (ψ.pullback ((BigFppfOver.toScheme B S hS).map g')) := by
-  show Twisting.baseChangeUp ((BigFppfOver.toScheme B S hS).map g')
+  change Twisting.baseChangeUp ((BigFppfOver.toScheme B S hS).map g')
       (𝟙 ((BigFppfOver.toScheme B S hS).obj X')) (situationAlgebra (Â Z f)) 1
       (Twisting.algebraTransport (unitalHomInverse (ρ.restrict g' f (yoneda.map f' ≫ g) hsq.symm)
           (ρ.isIso_restrict_app g' f _ hsq.symm))
@@ -695,12 +695,12 @@ end GradedAlgebraRestriction
 namespace RelativeProjSituation
 
 variable (s : RelativeProjSituation.{u, m}) {X : BigFppfOver s.site s.base s.containsBase}
-    {f : yoneda.obj X ⟶ s.space.1}
+    {f : yoneda.obj X ⟶ s.space.obj}
     {L : ((BigFppfOver.toScheme s.site s.base s.containsBase).obj X).Modules}
     [Stacks.Ample.IsInvertibleModule _ L]
     (ψ : Twisting (𝟙 ((BigFppfOver.toScheme s.site s.base s.containsBase).obj X))
       (situationAlgebra (s.relativeProjPoints.algebra X f)) 1 L)
-    {X' Y' : BigFppfOver s.site s.base s.containsBase} (g : yoneda.obj Y' ⟶ s.space.1)
+    {X' Y' : BigFppfOver s.site s.base s.containsBase} (g : yoneda.obj Y' ⟶ s.space.obj)
     (f' : X' ⟶ Y') (g' : X' ⟶ X) (hsq : yoneda.map f' ≫ g = yoneda.map g' ≫ f)
 
 /-- **Clause (3) of Stacks 0D2Z, for the open and the morphism, for an arbitrary commutative
@@ -742,7 +742,7 @@ theorem invertibleMorphism_baseChange_square :
             s.quadrupleRestriction.locusFactor_invertibleMorphism_comp_π
               s.shrink.contains_relativeProj_pointAlgebra s.shrink.space.property.isSheaf ψ g f' g'
                 hsq t
-              ht⟩).1 =
+              ht⟩).val =
         liftOfPreimageEqTop _ ((BigFppfOver.toScheme s.site s.base s.containsBase).map t)
             (s.quadrupleRestriction.preimage_coveringOpen_squareTwisting_eq_top
               s.shrink.contains_relativeProj_pointAlgebra s.shrink.space.property.isSheaf ψ g f' g'

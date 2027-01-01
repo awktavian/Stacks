@@ -111,7 +111,7 @@ theorem codimensionGysin_closedSubschemeClass_of_flat {d e t : ℕ}
   swap
   · have hemp := isEmpty_dimPart_of_ne sY hY he
     have : IsEmpty (dimPartPiece sX sY f d' e').toScheme :=
-      ⟨fun w ↦ hemp.false ⟨_, w.2⟩⟩
+      ⟨fun w ↦ hemp.false ⟨_, w.property⟩⟩
     have := subsingleton_chowGroup_of_isEmpty (fieldChowSituation k)
       (dimPartPieceBase sX sY f d' e') ((d' : ℤ) - c)
     exact Subsingleton.elim _ _

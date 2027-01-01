@@ -106,7 +106,7 @@ theorem exists_isFinitePresentation_pullback_iso_of_upToIso_inputs
     Abelian.epiIsCokernelOfKernel
       (KernelFork.ofι (kernel.ι p) (kernel.condition p)) (kernelIsKernel p)
   let eF : cokernel φ ≅ F :=
-    cokernelEpiComp q (kernel.ι p) ≪≫
+    cokernelEpiComp (kernel.ι p) q ≪≫
       (cokernelIsCokernel (kernel.ι p)).coconePointUniqueUpToIso hpC
   exact ⟨eF.symm ≪≫ eC.symm ≪≫
     (PreservesCokernel.iso (Scheme.Modules.pullback (c.π.app j)) φj).symm⟩

@@ -13,6 +13,8 @@ public import StacksFrontier.Algebra.Homology.DerivedCategory.DerivedSquareTrans
 public import StacksFrontier.Algebra.Homology.DerivedCategory.RightDerivedFunctorPlusComparisons
 public import StacksFrontier.Homology.DerivedIndexing.Basic
 public import StacksFrontier.Homology.DerivedIndexing.Composite
+-- Imported for the priority it gives Mathlib's `hasColimitsEssentiallySmallSite`.
+public import StacksFrontier.CategoryTheory.Sites.AbelianSheafificationExistence
 import StacksCore.Tactic.StacksAttribute
 
 /-!

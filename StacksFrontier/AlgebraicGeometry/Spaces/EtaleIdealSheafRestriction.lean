@@ -95,6 +95,9 @@ of scalars occurs.
 * [Stacks Project, Tag 03LP](https://stacks.math.columbia.edu/tag/03LP)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_isContinuous_smallEtalePostcomp
+
 @[expose] public section
 
 open CategoryTheory Opposite
@@ -111,11 +114,11 @@ For a morphism `φ : U ⟶ X` of algebraic spaces and a closed subspace `Z ⊆ X
 of `φ⁻¹(Z)` at an étale chart `V` of `U` is the defining ideal of `Z` at the chart `V ⟶ U ⟶ X` of
 `X`: both are the kernel of pullback of regular functions along the base change of `Z` to `V`. -/
 theorem definingIdealAt_preimage_eq_definingIdealAt_postcomp (φ : U ⟶ X)
-    (hφ : IsEtale B S hS φ.hom) (Z : ClosedSubspaces B S hS X.1)
-    (V : SmallEtale B S hS U.1) :
-    definingIdealAt B S hS U (⟨Z.1.preimage φ.hom,
-        isClosedSubspace_preimage B S hS φ.hom Z.1 X.2 U.2 Z.2⟩ :
-        ClosedSubspaces B S hS U.1) (op V) =
+    (hφ : IsEtale B S hS φ.hom) (Z : ClosedSubspaces B S hS X.obj)
+    (V : SmallEtale B S hS U.obj) :
+    definingIdealAt B S hS U (⟨Z.val.preimage φ.hom,
+        isClosedSubspace_preimage B S hS φ.hom Z.val X.property U.property Z.property⟩ :
+        ClosedSubspaces B S hS U.obj) (op V) =
       definingIdealAt B S hS X Z (op ((smallEtalePostcomp B S hS φ hφ).obj V)) := by
   rw [definingIdealAt_preimage, definingIdealAt_eq_ker, smallEtalePostcomp_obj_hom]
   rfl
@@ -129,7 +132,7 @@ submodules of `𝒪_U`, which is possible because restriction along
 `AlgebraicGeometry.Space.smallEtalePostcomp` carries `𝒪_X` to `𝒪_U` with no change of
 scalars. -/
 noncomputable def etaleRestrictionDefiningIdeal (φ : U ⟶ X) (hφ : IsEtale B S hS φ.hom)
-    (Z : ClosedSubspaces B S hS X.1) :
+    (Z : ClosedSubspaces B S hS X.obj) :
     (SheafOfModules.unit (structureRingSheaf B S hS U)).val.Submodule where
   obj V := definingIdealAt B S hS X Z (op ((smallEtalePostcomp B S hS φ hφ).obj V.unop))
   map f := (definingIdealSheaf B S hS X Z).map ((smallEtalePostcomp B S hS φ hφ).op.map f)
@@ -138,34 +141,34 @@ noncomputable def etaleRestrictionDefiningIdeal (φ : U ⟶ X) (hφ : IsEtale B 
 inverse image, chartwise.** This is the chartwise equality of ideals, assembled over all étale
 charts of `U` into an equality of families of submodules of `𝒪_U`. -/
 theorem etaleRestrictionDefiningIdeal_eq (φ : U ⟶ X) (hφ : IsEtale B S hS φ.hom)
-    (Z : ClosedSubspaces B S hS X.1) :
+    (Z : ClosedSubspaces B S hS X.obj) :
     etaleRestrictionDefiningIdeal B S hS φ hφ Z =
-      (definingIdealSheaf B S hS U (⟨Z.1.preimage φ.hom,
-        isClosedSubspace_preimage B S hS φ.hom Z.1 X.2 U.2 Z.2⟩ :
-        ClosedSubspaces B S hS U.1)).toSubmodule :=
+      (definingIdealSheaf B S hS U (⟨Z.val.preimage φ.hom,
+        isClosedSubspace_preimage B S hS φ.hom Z.val X.property U.property Z.property⟩ :
+        ClosedSubspaces B S hS U.obj)).toSubmodule :=
   PresheafOfModules.Submodule.ext fun V ↦
     (definingIdealAt_preimage_eq_definingIdealAt_postcomp B S hS φ hφ Z V.unop).symm
 
 /-- The étale restriction of the defining ideal sheaf of `Z ⊆ X`, as a sheaf submodule of `𝒪_U`:
 membership is local because it is membership in the defining ideal sheaf of `φ⁻¹(Z)`. -/
 noncomputable def etaleRestrictionDefiningIdealSheaf (φ : U ⟶ X) (hφ : IsEtale B S hS φ.hom)
-    (Z : ClosedSubspaces B S hS X.1) :
+    (Z : ClosedSubspaces B S hS X.obj) :
     (SheafOfModules.unit (structureRingSheaf B S hS U)).Submodule where
   toSubmodule := etaleRestrictionDefiningIdeal B S hS φ hφ Z
   isSheaf := by
     rw [etaleRestrictionDefiningIdeal_eq]
-    exact (definingIdealSheaf B S hS U (⟨Z.1.preimage φ.hom,
-      isClosedSubspace_preimage B S hS φ.hom Z.1 X.2 U.2 Z.2⟩ :
-      ClosedSubspaces B S hS U.1)).isSheaf
+    exact (definingIdealSheaf B S hS U (⟨Z.val.preimage φ.hom,
+      isClosedSubspace_preimage B S hS φ.hom Z.val X.property U.property Z.property⟩ :
+      ClosedSubspaces B S hS U.obj)).isSheaf
 
 /-- **Stacks 04CO, at the level of sheaf submodules of `𝒪_U`.** The étale restriction of the
 defining ideal sheaf of `Z ⊆ X` *is* the defining ideal sheaf of the inverse image `φ⁻¹(Z)`. -/
 theorem etaleRestrictionDefiningIdealSheaf_eq (φ : U ⟶ X) (hφ : IsEtale B S hS φ.hom)
-    (Z : ClosedSubspaces B S hS X.1) :
+    (Z : ClosedSubspaces B S hS X.obj) :
     etaleRestrictionDefiningIdealSheaf B S hS φ hφ Z =
-      definingIdealSheaf B S hS U (⟨Z.1.preimage φ.hom,
-        isClosedSubspace_preimage B S hS φ.hom Z.1 X.2 U.2 Z.2⟩ :
-        ClosedSubspaces B S hS U.1) :=
+      definingIdealSheaf B S hS U (⟨Z.val.preimage φ.hom,
+        isClosedSubspace_preimage B S hS φ.hom Z.val X.property U.property Z.property⟩ :
+        ClosedSubspaces B S hS U.obj) :=
   SheafOfModules.Submodule.ext (etaleRestrictionDefiningIdeal_eq B S hS φ hφ Z)
 
 /-- **Stacks 04CO, as an equality of `𝒪_U`-modules.** The étale restriction of the defining ideal
@@ -177,12 +180,12 @@ to a sheaf submodule of `𝒪_X` is the sheaf of modules attached to the restric
 submodules; the restricted family is the defining ideal sheaf of `φ⁻¹(Z)` by
 `AlgebraicGeometry.Space.etaleRestrictionDefiningIdealSheaf_eq`. -/
 theorem etaleModulePullback_definingIdealSheaf_eq (φ : U ⟶ X) (hφ : IsEtale B S hS φ.hom)
-    (Z : ClosedSubspaces B S hS X.1) :
+    (Z : ClosedSubspaces B S hS X.obj) :
     (etaleModulePullback.{u, u} B S hS φ hφ).obj
         (definingIdealSheaf B S hS X Z).toSheafOfModules =
-      (definingIdealSheaf B S hS U (⟨Z.1.preimage φ.hom,
-        isClosedSubspace_preimage B S hS φ.hom Z.1 X.2 U.2 Z.2⟩ :
-        ClosedSubspaces B S hS U.1)).toSheafOfModules := by
+      (definingIdealSheaf B S hS U (⟨Z.val.preimage φ.hom,
+        isClosedSubspace_preimage B S hS φ.hom Z.val X.property U.property Z.property⟩ :
+        ClosedSubspaces B S hS U.obj)).toSheafOfModules := by
   rw [← etaleRestrictionDefiningIdealSheaf_eq B S hS φ hφ Z]
   rfl
 
@@ -194,12 +197,12 @@ Over every étale chart of `U` the two sheaves have the same sections, by
 isomorphism is the identity on the underlying regular functions there. -/
 @[stacks 04CO "the ideal sheaf of the inverse image is the restriction of the ideal sheaf"]
 noncomputable def etaleIdealSheafRestrictionIso (φ : U ⟶ X) (hφ : IsEtale B S hS φ.hom)
-    (Z : ClosedSubspaces B S hS X.1) :
+    (Z : ClosedSubspaces B S hS X.obj) :
     (etaleModulePullback.{u, u} B S hS φ hφ).obj
         (definingIdealSheaf B S hS X Z).toSheafOfModules ≅
-      (definingIdealSheaf B S hS U (⟨Z.1.preimage φ.hom,
-        isClosedSubspace_preimage B S hS φ.hom Z.1 X.2 U.2 Z.2⟩ :
-        ClosedSubspaces B S hS U.1)).toSheafOfModules :=
+      (definingIdealSheaf B S hS U (⟨Z.val.preimage φ.hom,
+        isClosedSubspace_preimage B S hS φ.hom Z.val X.property U.property Z.property⟩ :
+        ClosedSubspaces B S hS U.obj)).toSheafOfModules :=
   (SheafOfModules.fullyFaithfulForget _).preimageIso
     (PresheafOfModules.isoMk
       (fun V ↦ LinearEquiv.toModuleIso (LinearEquiv.ofEq _ _
@@ -209,20 +212,20 @@ noncomputable def etaleIdealSheafRestrictionIso (φ : U ⟶ X) (hφ : IsEtale B 
 /-- The comparison isomorphism of Stacks 04CO is the identity on the underlying regular
 functions over every étale chart of `U`. -/
 theorem etaleIdealSheafRestrictionIso_hom_apply_coe (φ : U ⟶ X) (hφ : IsEtale B S hS φ.hom)
-    (Z : ClosedSubspaces B S hS X.1) (V : SmallEtale B S hS U.1)
+    (Z : ClosedSubspaces B S hS X.obj) (V : SmallEtale B S hS U.obj)
     (s : ToType (((etaleModulePullback.{u, u} B S hS φ hφ).obj
       (definingIdealSheaf B S hS X Z).toSheafOfModules).val.obj (op V))) :
-    (((etaleIdealSheafRestrictionIso B S hS φ hφ Z).hom.val.app (op V)).hom s).1 = s.1 :=
+    (((etaleIdealSheafRestrictionIso B S hS φ hφ Z).hom.val.app (op V)).hom s).val = s.val :=
   rfl
 
 /-- The inverse of the comparison isomorphism of Stacks 04CO is likewise the identity on the
 underlying regular functions over every étale chart of `U`. -/
 theorem etaleIdealSheafRestrictionIso_inv_apply_coe (φ : U ⟶ X) (hφ : IsEtale B S hS φ.hom)
-    (Z : ClosedSubspaces B S hS X.1) (V : SmallEtale B S hS U.1)
-    (s : ToType ((definingIdealSheaf B S hS U (⟨Z.1.preimage φ.hom,
-      isClosedSubspace_preimage B S hS φ.hom Z.1 X.2 U.2 Z.2⟩ :
-      ClosedSubspaces B S hS U.1)).toSheafOfModules.val.obj (op V))) :
-    (((etaleIdealSheafRestrictionIso B S hS φ hφ Z).inv.val.app (op V)).hom s).1 = s.1 :=
+    (Z : ClosedSubspaces B S hS X.obj) (V : SmallEtale B S hS U.obj)
+    (s : ToType ((definingIdealSheaf B S hS U (⟨Z.val.preimage φ.hom,
+      isClosedSubspace_preimage B S hS φ.hom Z.val X.property U.property Z.property⟩ :
+      ClosedSubspaces B S hS U.obj)).toSheafOfModules.val.obj (op V))) :
+    (((etaleIdealSheafRestrictionIso B S hS φ hφ Z).inv.val.app (op V)).hom s).val = s.val :=
   rfl
 
 /-- **The identifications of ideal sheaves compose.**  For étale morphisms `ψ : V ⟶ U` and
@@ -237,12 +240,12 @@ three identifications are the identity on underlying regular functions, and
 `AlgebraicGeometry.Space.etaleModulePullbackComp_hom_app_val_app`. -/
 theorem etaleIdealSheafRestrictionIso_comp {V : AlgebraicSpaces B S hS} (ψ : V ⟶ U) (φ : U ⟶ X)
     (hψ : IsEtale B S hS ψ.hom) (hφ : IsEtale B S hS φ.hom)
-    (hψφ : IsEtale B S hS (ψ ≫ φ).hom) (Z : ClosedSubspaces B S hS X.1) :
+    (hψφ : IsEtale B S hS (ψ ≫ φ).hom) (Z : ClosedSubspaces B S hS X.obj) :
     (etaleModulePullback.{u, u} B S hS ψ hψ).map
           (etaleIdealSheafRestrictionIso B S hS φ hφ Z).hom ≫
-        (etaleIdealSheafRestrictionIso B S hS ψ hψ (⟨Z.1.preimage φ.hom,
-          isClosedSubspace_preimage B S hS φ.hom Z.1 X.2 U.2 Z.2⟩ :
-          ClosedSubspaces B S hS U.1)).hom =
+        (etaleIdealSheafRestrictionIso B S hS ψ hψ (⟨Z.val.preimage φ.hom,
+          isClosedSubspace_preimage B S hS φ.hom Z.val X.property U.property Z.property⟩ :
+          ClosedSubspaces B S hS U.obj)).hom =
       (etaleModulePullbackComp B S hS ψ φ hψ hφ hψφ).hom.app
           (definingIdealSheaf B S hS X Z).toSheafOfModules ≫
         (etaleIdealSheafRestrictionIso B S hS (ψ ≫ φ) hψφ Z).hom :=

@@ -70,7 +70,7 @@ theorem properDerivedImageComparison_eq_derivedComparisonBaseChangeMap :
   refine (properDerivedImageComparison_fac.{u, w, v} S f).trans ?_
   have h :=
     abelianProperDirectImageComparison_eq_abelianZariskiComparisonBaseChangeMap.{u, w, v} S f
-  show baseChangeOnHomotopy.{u, w, v} S f ≫ _ ≫ _ = _
+  change baseChangeOnHomotopy.{u, w, v} S f ≫ _ ≫ _ = _
   simp only [baseChangeOnHomotopy, zariskiBaseChange, h, Category.assoc]
   rfl
 
@@ -80,7 +80,8 @@ isomorphism, being `properDerivedImageComparison`. -/
 theorem isIso_derivedComparisonBaseChangeMap (hf : S.properMorphisms f) :
     IsIso (derivedComparisonBaseChangeMap.{u, w, v} S f) := by
   rw [← properDerivedImageComparison_eq_derivedComparisonBaseChangeMap]
-  exact properDerivedImageComparison_isIso.{u, w, v} S f (isProperMap_of_properMorphisms S f hf)
+  exact properDerivedImageComparison_isIso.{u, w, v} S f
+    (isSeparatedMap_and_isProperMap_of_properMorphisms S f hf)
 
 end Stacks.Topology.LocallyQuasiCompactZariskiSituation
 

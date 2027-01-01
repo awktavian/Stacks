@@ -138,7 +138,7 @@ theorem exists_descent_principalDivisorPushforward_comap (C : ChowSituation.{u})
             (relativeDimension C.dimensionFunction ((W.comap j).subschemeι ≫ sZ))
             (relativeDimension C.dimensionFunction sY)
             (principalCycle (W.comap j).subscheme
-              ((rationalFunctionsEquivFunctionField (W.comap j).subscheme).1
+              ((rationalFunctionsEquivFunctionField (W.comap j).subscheme).val
                 (g' : rationalFunctions (W.comap j).subscheme))) :=
           algebraicCycle_map_comp_relativeDimension C ((W.comap j).subschemeι ≫ sZ) sZ sY
             (W.comap j).subschemeι j rfl hj _
@@ -146,7 +146,7 @@ theorem exists_descent_principalDivisorPushforward_comap (C : ChowSituation.{u})
             (relativeDimension C.dimensionFunction ((W.comap j).subschemeι ≫ sZ))
             (relativeDimension C.dimensionFunction sY)
             (principalCycle (W.comap j).subscheme
-              ((rationalFunctionsEquivFunctionField (W.comap j).subscheme).1
+              ((rationalFunctionsEquivFunctionField (W.comap j).subscheme).val
                 (g' : rationalFunctions (W.comap j).subscheme))) :=
           algebraicCycle_map_congr hφ.symm _ _ _
       _ = AlgebraicCycle.map W.subschemeι
@@ -156,7 +156,7 @@ theorem exists_descent_principalDivisorPushforward_comap (C : ChowSituation.{u})
               (relativeDimension C.dimensionFunction ((W.comap j).subschemeι ≫ sZ))
               (relativeDimension C.dimensionFunction (W.subschemeι ≫ sY))
               (principalCycle (W.comap j).subscheme
-                ((rationalFunctionsEquivFunctionField (W.comap j).subscheme).1
+                ((rationalFunctionsEquivFunctionField (W.comap j).subscheme).val
                   (g' : rationalFunctions (W.comap j).subscheme)))) :=
           (algebraicCycle_map_comp_relativeDimension C ((W.comap j).subschemeι ≫ sZ)
             (W.subschemeι ≫ sY) sY φ.hom W.subschemeι hφ' rfl _).symm

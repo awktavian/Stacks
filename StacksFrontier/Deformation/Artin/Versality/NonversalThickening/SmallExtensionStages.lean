@@ -38,7 +38,6 @@ namespace Deformation.Artin
 universe u v w
 
 attribute [local implicit_reducible] Functor.Fiber Functor.Fiber.fiberInclusion
-attribute [local instance_reducible] CategoryTheory.Over.post
 attribute [local instance] Deformation.Artin.residueFieldAlgebra
 attribute [local instance_reducible] AlgebraicGeometry.Scheme.residueField
 
@@ -208,7 +207,7 @@ private theorem pullbackCone_card_le
   let κ := max ℵ₀ (max (Cardinal.mk A) (Cardinal.mk B))
   have hκ : ℵ₀ ≤ κ := le_max_left _ _
   have hinj : Function.Injective
-      (fun x : (CommRingCat.pullbackCone q p).pt => x.1) := by
+      (fun x : (CommRingCat.pullbackCone q p).pt => x.val) := by
     intro x y h
     exact Subtype.ext h
   calc
@@ -247,9 +246,9 @@ private theorem pullbackCone_spec_contains
 `ker p`. -/
 private theorem pullbackCone_snd_mem_ker
     {A B C : CommRingCat.{u}} (q : A ⟶ C) (p : B ⟶ C)
-    (x : (CommRingCat.pullbackCone q p).pt) (hx : x.1.1 = 0) :
-    x.1.2 ∈ RingHom.ker p.hom := by
-  have heq : q.hom x.1.1 = p.hom x.1.2 := x.2
+    (x : (CommRingCat.pullbackCone q p).pt) (hx : x.val.1 = 0) :
+    x.val.2 ∈ RingHom.ker p.hom := by
+  have heq : q.hom x.val.1 = p.hom x.val.2 := x.property
   rw [hx] at heq
   exact RingHom.mem_ker.mpr (by simpa using heq.symm)
 
@@ -261,15 +260,15 @@ private theorem pullbackCone_fst_ker_sq
   apply le_antisymm
   · apply Ideal.mul_le.mpr
     intro x hx y hy
-    change x.1.1 = 0 at hx
-    change y.1.1 = 0 at hy
-    have hxyB : x.1.2 * y.1.2 = 0 := by
+    change x.val.1 = 0 at hx
+    change y.val.1 = 0 at hy
+    have hxyB : x.val.2 * y.val.2 = 0 := by
       have hmem := Ideal.mul_mem_mul (pullbackCone_snd_mem_ker q p x hx)
         (pullbackCone_snd_mem_ker q p y hy)
       rwa [← pow_two, hp, Ideal.mem_bot] at hmem
     apply Subtype.ext
     apply Prod.ext
-    · show x.1.1 * y.1.1 = 0
+    · change x.val.1 * y.val.1 = 0
       rw [hx, hy]
       simp
     · exact hxyB
@@ -278,11 +277,11 @@ private theorem pullbackCone_fst_ker_sq
 private def pullbackCone_fstKerEquiv
     {A B C : CommRingCat.{u}} (q : A ⟶ C) (p : B ⟶ C) :
     RingHom.ker (CommRingCat.pullbackCone q p).fst.hom ≃ RingHom.ker p.hom where
-  toFun x := ⟨x.1.1.2, pullbackCone_snd_mem_ker q p x.1 x.2⟩
+  toFun x := ⟨x.val.val.2, pullbackCone_snd_mem_ker q p x.val x.property⟩
   invFun y := by
-    have hy : p.hom y.1 = 0 := RingHom.mem_ker.mp y.2
+    have hy : p.hom y.val = 0 := RingHom.mem_ker.mp y.property
     let z : (CommRingCat.pullbackCone q p).pt :=
-      ⟨(0, y.1), by change q.hom 0 = p.hom y.1; rw [map_zero, hy]⟩
+      ⟨(0, y.val), by change q.hom 0 = p.hom y.val; rw [map_zero, hy]⟩
     refine ⟨z, ?_⟩
     change (CommRingCat.pullbackCone q p).fst.hom z = 0
     rfl
@@ -290,7 +289,7 @@ private def pullbackCone_fstKerEquiv
     apply Subtype.ext
     apply Subtype.ext
     apply Prod.ext
-    · have hx : x.1.1.1 = 0 := x.2
+    · have hx : x.val.val.1 = 0 := x.property
       simp [hx]
     · rfl
   right_inv y := by
@@ -538,8 +537,8 @@ noncomputable def pullbackStageArrow
       X (j + 1) (Nat.succ_le_of_lt hj) ⟶ X j (Nat.le_of_lt hj))
     (x₀ : p.Fiber (X 0 (Nat.zero_le n)))
     (j : ℕ) (hj : j < n) :
-    (pullbackStages p X f x₀ (j + 1) (Nat.succ_le_of_lt hj)).1 ⟶
-      (pullbackStages p X f x₀ j (Nat.le_of_lt hj)).1 := by
+    (pullbackStages p X f x₀ (j + 1) (Nat.succ_le_of_lt hj)).val ⟶
+      (pullbackStages p X f x₀ j (Nat.le_of_lt hj)).val := by
   let α := f j hj
   exact (Functor.chosenPullbacks p).map α
     (pullbackStages p X f x₀ j (Nat.le_of_lt hj))
@@ -576,8 +575,8 @@ noncomputable def pullbackStagesDesc
       X (j + 1) (Nat.succ_le_of_lt hj) ⟶ X j (Nat.le_of_lt hj))
     (x₀ : p.Fiber (X 0 (Nat.zero_le n)))
     (j : ℕ) (hj : j ≤ n) :
-    (pullbackStages p X f x₀ n (le_rfl)).1 ⟶
-      (pullbackStages p X f x₀ j hj).1 := by
+    (pullbackStages p X f x₀ n (le_rfl)).val ⟶
+      (pullbackStages p X f x₀ j hj).val := by
   by_cases h : j = n
   · subst j
     exact 𝟙 _
@@ -624,8 +623,8 @@ theorem pullbackStagesDesc_map
       g j (Nat.le_of_lt hj) = g (j + 1) (Nat.succ_le_of_lt hj) ≫ f j hj)
     (j : ℕ) (hj : j ≤ n) :
     p.map (pullbackStagesDesc p X f x₀ j hj) =
-      eqToHom (pullbackStages p X f x₀ n le_rfl).2 ≫ g j hj ≫
-        eqToHom (pullbackStages p X f x₀ j hj).2.symm := by
+      eqToHom (pullbackStages p X f x₀ n le_rfl).property ≫ g j hj ≫
+        eqToHom (pullbackStages p X f x₀ j hj).property.symm := by
   by_cases he : j = n
   · subst j
     simp [pullbackStagesDesc_self, gn]
@@ -645,17 +644,17 @@ theorem exists_failed_pullbackStage
     (f : ∀ (j : ℕ) (hj : j < n),
       X (j + 1) (Nat.succ_le_of_lt hj) ⟶ X j (Nat.le_of_lt hj))
     (x₀ : p.Fiber (X 0 (Nat.zero_le n))) {x : F}
-    (a : (pullbackStages p X f x₀ n le_rfl).1 ⟶ x)
-    (hbad : ¬ ∃ b : (pullbackStages p X f x₀ 0 (Nat.zero_le n)).1 ⟶ x,
+    (a : (pullbackStages p X f x₀ n le_rfl).val ⟶ x)
+    (hbad : ¬ ∃ b : (pullbackStages p X f x₀ 0 (Nat.zero_le n)).val ⟶ x,
       pullbackStagesDesc p X f x₀ 0 (Nat.zero_le n) ≫ b = a) :
     ∃ (j : ℕ) (hj : j < n)
-      (b : (pullbackStages p X f x₀ (j + 1) (Nat.succ_le_of_lt hj)).1 ⟶ x),
+      (b : (pullbackStages p X f x₀ (j + 1) (Nat.succ_le_of_lt hj)).val ⟶ x),
       pullbackStagesDesc p X f x₀ (j + 1) (Nat.succ_le_of_lt hj) ≫ b = a ∧
-      ∀ c : (pullbackStages p X f x₀ j (Nat.le_of_lt hj)).1 ⟶ x,
+      ∀ c : (pullbackStages p X f x₀ j (Nat.le_of_lt hj)).val ⟶ x,
         pullbackStageArrow p X f x₀ j hj ≫ c ≠ b := by
   classical
   let P : ℕ → Prop := fun j => ∃ hj : j ≤ n,
-    ∃ b : (pullbackStages p X f x₀ j hj).1 ⟶ x,
+    ∃ b : (pullbackStages p X f x₀ j hj).val ⟶ x,
       pullbackStagesDesc p X f x₀ j hj ≫ b = a
   have h0 : ¬ P 0 := by
     rintro ⟨_, b, hb⟩

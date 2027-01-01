@@ -50,10 +50,6 @@ universe u w u' w'
 variable {S : Type u} {σ : Type w} [CommRing S] [SetLike σ S] [AddSubgroupClass σ S]
   (𝒜 : ℕ → σ) [GradedRing 𝒜]
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-  Stacks.SheafOfModules.TensorSheafification.structureSheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
-
 /-! ### Commutativity of the canonical product, on values -/
 
 /-- The canonical product of two local sections of the twists is commutative on values: the
@@ -62,8 +58,8 @@ same value at every point. -/
 public theorem absoluteTwistProduct_apply_comm (i j : ℤ)
     (V : (AlgebraicGeometry.Proj 𝒜).Opens) (a : (twistingSheaf 𝒜 i).val.obj (op V))
     (b : (twistingSheaf 𝒜 j).val.obj (op V)) (x : V) :
-    (absoluteTwistProduct 𝒜 i j V a b).1 x = (absoluteTwistProduct 𝒜 j i V b a).1 x :=
-  ((absoluteTwistProduct_apply 𝒜 i j V a b x).trans (mul_comm (a.1 x) (b.1 x))).trans
+    (absoluteTwistProduct 𝒜 i j V a b).val x = (absoluteTwistProduct 𝒜 j i V b a).val x :=
+  ((absoluteTwistProduct_apply 𝒜 i j V a b x).trans (mul_comm (a.val x) (b.val x))).trans
     (absoluteTwistProduct_apply 𝒜 j i V b a x).symm
 
 variable {𝒜}
@@ -75,7 +71,7 @@ private theorem app_degreeSection_eq_of_fibreHom
     (φ : ∀ x : ProjectiveSpectrum.top 𝒜, ModuleFiber (M := S) 𝒜 x →+* ModuleFiber (M := S) 𝒜 x)
     (hα : ∀ (n : ℤ) (V : (AlgebraicGeometry.Proj 𝒜).Opens)
       (s : (twistingSheaf 𝒜 n).val.obj (op V)) (x : V),
-      ((α n).val.app (op V) s).1 x = φ x.1 (s.1 x))
+      ((α n).val.app (op V) s).val x = φ x.val (s.val x))
     (k : ℕ) (c : 𝒜 k)
     (hc : ∀ x : ProjectiveSpectrum.top 𝒜,
       φ x (LocalizedModule.mk (c : S) (1 : x.asHomogeneousIdeal.toIdeal.primeCompl)) =
@@ -83,8 +79,8 @@ private theorem app_degreeSection_eq_of_fibreHom
     (α (k : ℤ)).val.app (op ⊤) (degreeSection 𝒜 k c) = degreeSection 𝒜 k c := by
   refine Subtype.ext (funext fun x => ?_)
   refine Eq.trans (hα (k : ℤ) ⊤ (degreeSection 𝒜 k c) x) ?_
-  refine Eq.trans (congrArg (φ x.1) (degreeSection_apply 𝒜 k c x)) ?_
-  exact (hc x.1).trans (degreeSection_apply 𝒜 k c x).symm
+  refine Eq.trans (congrArg (φ x.val) (degreeSection_apply 𝒜 k c x)) ?_
+  exact (hc x.val).trans (degreeSection_apply 𝒜 k c x).symm
 
 /-- A family of twist endomorphisms given pointwise by ring homomorphisms of the fibres is
 multiplicative: if in every integer degree, over every open and on every section, the value of the
@@ -95,13 +91,13 @@ public theorem isMultiplicative_of_fibreHom
     (φ : ∀ x : ProjectiveSpectrum.top 𝒜, ModuleFiber (M := S) 𝒜 x →+* ModuleFiber (M := S) 𝒜 x)
     (hα : ∀ (n : ℤ) (V : (AlgebraicGeometry.Proj 𝒜).Opens)
       (s : (twistingSheaf 𝒜 n).val.obj (op V)) (x : V),
-      ((α n).val.app (op V) s).1 x = φ x.1 (s.1 x)) :
+      ((α n).val.app (op V) s).val x = φ x.val (s.val x)) :
     IsMultiplicative α := by
   intro i j V a b
   refine Subtype.ext (funext fun x => ?_)
   refine Eq.trans (hα (i + j) V (absoluteTwistProduct 𝒜 i j V a b) x) ?_
-  refine Eq.trans (congrArg (φ x.1) (absoluteTwistProduct_apply 𝒜 i j V a b x)) ?_
-  refine Eq.trans (map_mul (φ x.1) (a.1 x) (b.1 x)) ?_
+  refine Eq.trans (congrArg (φ x.val) (absoluteTwistProduct_apply 𝒜 i j V a b x)) ?_
+  refine Eq.trans (map_mul (φ x.val) (a.val x) (b.val x)) ?_
   refine Eq.trans (congrArg₂ (· * ·) (hα i V a x).symm (hα j V b x).symm) ?_
   exact (absoluteTwistProduct_apply 𝒜 i j V ((α i).val.app (op V) a)
     ((α j).val.app (op V) b) x).symm
@@ -114,7 +110,7 @@ public theorem fixesDegreeSections_of_fibreHom
     (φ : ∀ x : ProjectiveSpectrum.top 𝒜, ModuleFiber (M := S) 𝒜 x →+* ModuleFiber (M := S) 𝒜 x)
     (hα : ∀ (n : ℤ) (V : (AlgebraicGeometry.Proj 𝒜).Opens)
       (s : (twistingSheaf 𝒜 n).val.obj (op V)) (x : V),
-      ((α n).val.app (op V) s).1 x = φ x.1 (s.1 x))
+      ((α n).val.app (op V) s).val x = φ x.val (s.val x))
     (hfix : ∀ (k : ℕ) (c : 𝒜 k) (x : ProjectiveSpectrum.top 𝒜),
       φ x (LocalizedModule.mk (c : S) (1 : x.asHomogeneousIdeal.toIdeal.primeCompl)) =
         LocalizedModule.mk (c : S) (1 : x.asHomogeneousIdeal.toIdeal.primeCompl)) :
@@ -135,12 +131,12 @@ public theorem fixesResDegreeSections_of_fibreHom
     (φ : ∀ x : ProjectiveSpectrum.top 𝒜, ModuleFiber (M := S) 𝒜 x →+* ModuleFiber (M := S) 𝒜 x)
     (hα : ∀ (n : ℤ) (V : (AlgebraicGeometry.Proj 𝒜).Opens)
       (s : (twistingSheaf 𝒜 n).val.obj (op V)) (x : V),
-      ((α n).val.app (op V) s).1 x = φ x.1 (s.1 x))
+      ((α n).val.app (op V) s).val x = φ x.val (s.val x))
     (hfix : ∀ (k : ℕ) (c : ℬ k) (x : ProjectiveSpectrum.top 𝒜),
       φ x (LocalizedModule.mk (ψ (c : R')) (1 : x.asHomogeneousIdeal.toIdeal.primeCompl)) =
         LocalizedModule.mk (ψ (c : R')) (1 : x.asHomogeneousIdeal.toIdeal.primeCompl)) :
     RelativeTwistRigidity.FixesResDegreeSections ψ α :=
-  fun k c => app_degreeSection_eq_of_fibreHom φ hα k ⟨ψ c, ψ.map_mem c.2⟩ (hfix k c)
+  fun k c => app_degreeSection_eq_of_fibreHom φ hα k ⟨ψ c, ψ.map_mem c.property⟩ (hfix k c)
 
 omit [AddSubgroupClass σ' R'] [GradedRing ℬ] in
 /-- A family of twist endomorphisms given pointwise by ring homomorphisms of the fibres which fix
@@ -151,7 +147,7 @@ public theorem eq_id_of_fibreHom
     (φ : ∀ x : ProjectiveSpectrum.top 𝒜, ModuleFiber (M := S) 𝒜 x →+* ModuleFiber (M := S) 𝒜 x)
     (hα : ∀ (n : ℤ) (V : (AlgebraicGeometry.Proj 𝒜).Opens)
       (s : (twistingSheaf 𝒜 n).val.obj (op V)) (x : V),
-      ((α n).val.app (op V) s).1 x = φ x.1 (s.1 x))
+      ((α n).val.app (op V) s).val x = φ x.val (s.val x))
     (hgen : RelativeTwistRigidity.Generates ψ)
     (hfix : ∀ (k : ℕ) (c : ℬ k) (x : ProjectiveSpectrum.top 𝒜),
       φ x (LocalizedModule.mk (ψ (c : R')) (1 : x.asHomogeneousIdeal.toIdeal.primeCompl)) =

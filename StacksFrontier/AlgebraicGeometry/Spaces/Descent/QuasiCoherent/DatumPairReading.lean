@@ -76,7 +76,7 @@ variable {I : Type v} {X : AlgebraicSpaces B S hS} (Yi : I → AlgebraicSpaces B
 /-- At the tautological factorization through `w : T ⟶ Y i ×_X Y j`, the transition
 `AlgebraicGeometry.Space.QuasiCoherentDescent.transitionOn` at the test space `T` is the inverse
 image along `w` of the pairwise isomorphism, conjugated by the comparisons of Stacks 03LU. -/
-theorem transitionOn_test (F : ∀ i, Modules.{u, u} B S hS (Yi i).1 (Yi i).2)
+theorem transitionOn_test (F : ∀ i, Modules.{u, u} B S hS (Yi i).obj (Yi i).property)
     (φ : ∀ i j, (modulePullback B S hS (pairFst B S hS Yi f i j)).obj (F i) ≅
       (modulePullback B S hS (pairSnd B S hS Yi f i j)).obj (F j))
     {T : AlgebraicSpaces B S hS} (i j : I) (w : T ⟶ pair B S hS Yi f i j) :
@@ -97,7 +97,7 @@ theorem transitionHom_test_apply (D : DescentDatum B S hS Yi f) {i j : I}
     {T : AlgebraicSpaces B S hS} (w : T ⟶ pair B S hS Yi f i j) (hw : IsEtale B S hS w.hom)
     (hb : IsEtale B S hS (pairSnd B S hS Yi f i j).hom)
     (hwb : IsEtale B S hS (w ≫ pairSnd B S hS Yi f i j).hom)
-    (U : SmallEtale B S hS T.1)
+    (U : SmallEtale B S hS T.obj)
     (m : ((modulePullback B S hS (w ≫ pairFst B S hS Yi f i j)).obj (D.F i)).val.obj (.op U)) :
     etaleSect B S hS (w ≫ pairSnd B S hS Yi f i j) hwb (D.F j) U
         ((transitionHom B S hS Yi f D i j w (w ≫ pairFst B S hS Yi f i j)
@@ -138,7 +138,7 @@ theorem transitionHom_reading_of_test_comp (D : DescentDatum B S hS Yi f) {i j :
     {T : AlgebraicSpaces B S hS} (w : T ⟶ pair B S hS Yi f i j) (hw : IsEtale B S hS w.hom)
     (hwa : IsEtale B S hS (w ≫ pairFst B S hS Yi f i j).hom)
     (hwb : IsEtale B S hS (w ≫ pairSnd B S hS Yi f i j).hom)
-    (U : SmallEtale B S hS T.1)
+    (U : SmallEtale B S hS T.obj)
     (s : (D.F i).val.obj (.op ((smallEtalePostcomp B S hS
       (w ≫ pairFst B S hS Yi f i j) hwa).obj U))) :
     etaleSect B S hS (w ≫ pairSnd B S hS Yi f i j) hwb (D.F j) U
@@ -168,7 +168,7 @@ def testChartSectFst (D : DescentDatum B S hS Yi f) {i j : I}
     (ha : IsEtale B S hS (pairFst B S hS Yi f i j).hom)
     {T : AlgebraicSpaces B S hS} (w : T ⟶ pair B S hS Yi f i j) (hw : IsEtale B S hS w.hom)
     (vi : T ⟶ Yi i) (hvi : IsEtale B S hS vi.hom)
-    (hi : w ≫ pairFst B S hS Yi f i j = vi) (U : SmallEtale B S hS T.1)
+    (hi : w ≫ pairFst B S hS Yi f i j = vi) (U : SmallEtale B S hS T.obj)
     (s : (D.F i).val.obj (.op ((smallEtalePostcomp B S hS vi hvi).obj U))) :
     (D.F i).val.obj (.op ((smallEtalePostcomp B S hS (pairFst B S hS Yi f i j) ha).obj
       ((smallEtalePostcomp B S hS w hw).obj U))) := by
@@ -180,7 +180,7 @@ def testChartSectFst (D : DescentDatum B S hS Yi f) {i j : I}
 theorem testChartSectFst_rfl (D : DescentDatum B S hS Yi f) {i j : I}
     (ha : IsEtale B S hS (pairFst B S hS Yi f i j).hom)
     {T : AlgebraicSpaces B S hS} (w : T ⟶ pair B S hS Yi f i j) (hw : IsEtale B S hS w.hom)
-    (hwa : IsEtale B S hS (w ≫ pairFst B S hS Yi f i j).hom) (U : SmallEtale B S hS T.1)
+    (hwa : IsEtale B S hS (w ≫ pairFst B S hS Yi f i j).hom) (U : SmallEtale B S hS T.obj)
     (s : (D.F i).val.obj (.op ((smallEtalePostcomp B S hS
       (w ≫ pairFst B S hS Yi f i j) hwa).obj U))) :
     testChartSectFst B S hS Yi f D ha w hw (w ≫ pairFst B S hS Yi f i j) hwa rfl U s = s := rfl
@@ -193,7 +193,7 @@ def testChartSectSnd (D : DescentDatum B S hS Yi f) {i j : I}
     (hb : IsEtale B S hS (pairSnd B S hS Yi f i j).hom)
     {T : AlgebraicSpaces B S hS} (w : T ⟶ pair B S hS Yi f i j) (hw : IsEtale B S hS w.hom)
     (vj : T ⟶ Yi j) (hvj : IsEtale B S hS vj.hom)
-    (hj : w ≫ pairSnd B S hS Yi f i j = vj) (U : SmallEtale B S hS T.1)
+    (hj : w ≫ pairSnd B S hS Yi f i j = vj) (U : SmallEtale B S hS T.obj)
     (t : (D.F j).val.obj (.op ((smallEtalePostcomp B S hS (pairSnd B S hS Yi f i j) hb).obj
       ((smallEtalePostcomp B S hS w hw).obj U)))) :
     (D.F j).val.obj (.op ((smallEtalePostcomp B S hS vj hvj).obj U)) := by
@@ -205,7 +205,7 @@ def testChartSectSnd (D : DescentDatum B S hS Yi f) {i j : I}
 theorem testChartSectSnd_rfl (D : DescentDatum B S hS Yi f) {i j : I}
     (hb : IsEtale B S hS (pairSnd B S hS Yi f i j).hom)
     {T : AlgebraicSpaces B S hS} (w : T ⟶ pair B S hS Yi f i j) (hw : IsEtale B S hS w.hom)
-    (hwb : IsEtale B S hS (w ≫ pairSnd B S hS Yi f i j).hom) (U : SmallEtale B S hS T.1)
+    (hwb : IsEtale B S hS (w ≫ pairSnd B S hS Yi f i j).hom) (U : SmallEtale B S hS T.obj)
     (t : (D.F j).val.obj (.op ((smallEtalePostcomp B S hS (pairSnd B S hS Yi f i j) hb).obj
       ((smallEtalePostcomp B S hS w hw).obj U)))) :
     testChartSectSnd B S hS Yi f D hb w hw (w ≫ pairSnd B S hS Yi f i j) hwb rfl U t = t := rfl
@@ -223,7 +223,7 @@ theorem transitionHom_reading_of_test {i j : I} (D : DescentDatum B S hS Yi f)
     (vi : T ⟶ Yi i) (vj : T ⟶ Yi j) (hvi : IsEtale B S hS vi.hom)
     (hvj : IsEtale B S hS vj.hom)
     (hi : w ≫ pairFst B S hS Yi f i j = vi) (hj : w ≫ pairSnd B S hS Yi f i j = vj)
-    (U : SmallEtale B S hS T.1)
+    (U : SmallEtale B S hS T.obj)
     (s : (D.F i).val.obj (.op ((smallEtalePostcomp B S hS vi hvi).obj U))) :
     etaleSect B S hS vj hvj (D.F j) U
         ((transitionHom B S hS Yi f D i j w vi vj hi hj).val.app (.op U)

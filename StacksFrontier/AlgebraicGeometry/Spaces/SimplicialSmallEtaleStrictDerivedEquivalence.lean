@@ -20,6 +20,14 @@ categories of modules.
   of the total sites is an equivalence.
 -/
 
+open AlgebraicGeometry.Space.SimplicialSpacesEtaleSite in
+attribute [local instance]
+  hasLeftDerivedFunctor_pullbackOnHomotopy_strictComponentRingedToposHom
+  hasLeftDerivedFunctor_pullbackOnHomotopy_strictRingedToposHom
+  strictComponentRingedToposHom_isIso_fSharp
+  strictComponentRingedToposHom_pushforward_isEquivalence
+  strictRingedToposHom_pushforward_isEquivalence
+
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite

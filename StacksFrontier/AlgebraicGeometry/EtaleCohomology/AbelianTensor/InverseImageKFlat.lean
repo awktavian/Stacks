@@ -60,6 +60,10 @@ image the identification of the stalk of an inverse image at a geometric point w
 the image point (`Stacks.EtaleCohomology.etaleAbelianInverseImageSheafFiberIso`).
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory Functor.OplaxMonoidal
@@ -97,7 +101,9 @@ theorem exists_retract_sheafFiber_skyscraper (N : CochainComplex AddCommGrpCat.{
     ∃ (N' : CochainComplex (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) ℤ)
       (i : N ⟶ (Φ.sheafFiber.mapHomologicalComplex (ComplexShape.up ℤ)).obj N')
       (p : (Φ.sheafFiber.mapHomologicalComplex (ComplexShape.up ℤ)).obj N' ⟶ N),
-      N'.Acyclic ∧ i ≫ p = 𝟙 N := by
+      N'.Acyclic ∧ i ≫ p = 𝟙 N :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+  by
   refine ⟨(Φ.skyscraperSheafFunctor.mapHomologicalComplex (ComplexShape.up ℤ)).obj N,
     { f n := Φ.skyscraperSection.app (N.X n)
       comm' i j _ := (Φ.skyscraperSection.naturality (N.d i j)).symm },
@@ -112,9 +118,11 @@ for the tensor product of abelian groups. The stalk functor is monoidal (Mathlib
 `CategoryTheory.GrothendieckTopology.Point.instMonoidalSheafSheafFiber`). -/
 theorem kFlat_sheafFiber_mapHomologicalComplex
     (P : CochainComplex (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) ℤ)
-    (hP : KFlat (etaleAbelianTensor.{u, v} X) P) :
+    (hP : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+      KFlat (etaleAbelianTensor.{u, v} X) P) :
     KFlat (curriedTensor AddCommGrpCat.{max (u + 1) v})
       ((Φ.sheafFiber.mapHomologicalComplex (ComplexShape.up ℤ)).obj P) :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
   kFlat_map_of_retract_of_monoidal
     (A := Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})
     (A' := AddCommGrpCat.{max (u + 1) v}) Φ.sheafFiber
@@ -124,9 +132,11 @@ theorem kFlat_sheafFiber_mapHomologicalComplex
 ([Stacks, Tag 06YB]), for the tensor product of abelian groups. -/
 theorem kFlatLeft_sheafFiber_mapHomologicalComplex
     (P : CochainComplex (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) ℤ)
-    (hP : KFlatLeft (etaleAbelianTensor.{u, v} X) P) :
+    (hP : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+      KFlatLeft (etaleAbelianTensor.{u, v} X) P) :
     KFlatLeft (curriedTensor AddCommGrpCat.{max (u + 1) v})
       ((Φ.sheafFiber.mapHomologicalComplex (ComplexShape.up ℤ)).obj P) :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
   kFlatLeft_map_of_retract_of_monoidal
     (A := Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})
     (A' := AddCommGrpCat.{max (u + 1) v}) Φ.sheafFiber
@@ -164,7 +174,9 @@ theorem kFlat_of_forall_kFlat_sheafFiber
       ((((Scheme.pointSmallEtale
         (residueGeometricPoint X x)).ulift.{max (u + 1) v}).sheafFiber.mapHomologicalComplex
         (ComplexShape.up ℤ)).obj P)) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
     KFlat (etaleAbelianTensor.{u, v} X) P :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
   kFlat_of_forall_kFlat_map_of_monoidal
     (A := Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})
     (A' := AddCommGrpCat.{max (u + 1) v})
@@ -180,7 +192,9 @@ theorem kFlatLeft_of_forall_kFlatLeft_sheafFiber
       ((((Scheme.pointSmallEtale
         (residueGeometricPoint X x)).ulift.{max (u + 1) v}).sheafFiber.mapHomologicalComplex
         (ComplexShape.up ℤ)).obj P)) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
     KFlatLeft (etaleAbelianTensor.{u, v} X) P :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
   kFlatLeft_of_forall_kFlatLeft_map_of_monoidal
     (A := Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})
     (A' := AddCommGrpCat.{max (u + 1) v})
@@ -200,12 +214,16 @@ abelian étale sheaves is the stalk of that complex at `s ≫ f`. -/
 noncomputable def sheafFiberInverseImageComplexIso {Ω : Type u} [Field Ω] [IsSepClosed Ω]
     (s : Spec (.of Ω) ⟶ X)
     (P : CochainComplex (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) ℤ) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
     ((((Scheme.pointSmallEtale (s ≫ f)).ulift.{max (u + 1) v}).sheafFiber.mapHomologicalComplex
         (ComplexShape.up ℤ)).obj P) ≅
       ((((Scheme.pointSmallEtale s).ulift.{max (u + 1) v}).sheafFiber.mapHomologicalComplex
         (ComplexShape.up ℤ)).obj
           (((etaleAbelianInverseImage.{u, v} f).mapHomologicalComplex
             (ComplexShape.up ℤ)).obj P)) :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
   ((Functor.mapHomologicalComplexCompIso (etaleAbelianInverseImageSheafFiberIso.{u, v} f s)
       (ComplexShape.up ℤ)).app P).symm
 
@@ -214,9 +232,14 @@ noncomputable def sheafFiberInverseImageComplexIso {Ω : Type u} [Field Ω] [IsS
 point is the stalk of the complex at the image point, which is K-flat. -/
 theorem kFlat_etaleAbelianInverseImage_mapHomologicalComplex
     (K : CochainComplex (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) ℤ)
-    (hK : KFlat (etaleAbelianTensor.{u, v} Y) K) :
+    (hK : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+      KFlat (etaleAbelianTensor.{u, v} Y) K) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
     KFlat (etaleAbelianTensor.{u, v} X)
       (((etaleAbelianInverseImage.{u, v} f).mapHomologicalComplex (ComplexShape.up ℤ)).obj K) :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
   kFlat_of_forall_kFlat_sheafFiber _ fun x ↦
     KFlat.of_iso _ (kFlat_sheafFiber_mapHomologicalComplex
       ((Scheme.pointSmallEtale (residueGeometricPoint X x ≫ f)).ulift.{max (u + 1) v}) K hK)
@@ -226,9 +249,14 @@ theorem kFlat_etaleAbelianInverseImage_mapHomologicalComplex
 ([Stacks, Tag 06YC]). -/
 theorem kFlatLeft_etaleAbelianInverseImage_mapHomologicalComplex
     (K : CochainComplex (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) ℤ)
-    (hK : KFlatLeft (etaleAbelianTensor.{u, v} Y) K) :
+    (hK : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+      KFlatLeft (etaleAbelianTensor.{u, v} Y) K) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
     KFlatLeft (etaleAbelianTensor.{u, v} X)
       (((etaleAbelianInverseImage.{u, v} f).mapHomologicalComplex (ComplexShape.up ℤ)).obj K) :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
   kFlatLeft_of_forall_kFlatLeft_sheafFiber _ fun x ↦ by
     have h := kFlatLeft_sheafFiber_mapHomologicalComplex
       ((Scheme.pointSmallEtale (residueGeometricPoint X x ≫ f)).ulift.{max (u + 1) v}) K hK
@@ -240,7 +268,11 @@ theorem kFlatLeft_etaleAbelianInverseImage_mapHomologicalComplex
 monomorphisms. -/
 theorem isFlat_etaleAbelianInverseImage_obj
     {F : Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}} (hF : IsFlat F) :
-    IsFlat ((etaleAbelianInverseImage.{u, v} f).obj F) := by
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+    IsFlat ((etaleAbelianInverseImage.{u, v} f).obj F) :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+  by
   rw [isFlat_iff_mono_zsmul] at hF ⊢
   intro n hn
   have := hF n hn

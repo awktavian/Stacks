@@ -107,17 +107,17 @@ attribute [local instance] chartMeromorphicFunctionAlgebra chartFunctionFieldAlg
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (X : AlgebraicSpaces B S hS)
     (hwa : ∀ z ∈ weaklyAssociatedPointsOfSpace B S hS X, localRingDimension B S hS z = 0)
-    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.1)
+    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.obj)
 
 /-! ### The chart-level reduction -/
 
-variable (L : Modules.{u, u} B S hS X.1 X.2) (V : SmallEtale B S hS X.1)
-    (e : (W : SmallEtale B S hS X.1) → (W ⟶ V) → L.val.obj (op W))
-    (hcompat : ∀ (W W' : SmallEtale B S hS X.1) (k : W ⟶ V) (g : W' ⟶ W),
+variable (L : Modules.{u, u} B S hS X.obj X.property) (V : SmallEtale B S hS X.obj)
+    (e : (W : SmallEtale B S hS X.obj) → (W ⟶ V) → L.val.obj (op W))
+    (hcompat : ∀ (W W' : SmallEtale B S hS X.obj) (k : W ⟶ V) (g : W' ⟶ W),
       (L.val.map g.op).hom (e W k) = e W' (g ≫ k))
-    (hfree : ∀ (W : SmallEtale B S hS X.1) (k : W ⟶ V),
-      Function.Bijective fun r : chartRing B S hS X.1 X.2 W ↦ r • e W k)
-    (t : MeromorphicSection.{u, u} B S hS X.1 X.2 L)
+    (hfree : ∀ (W : SmallEtale B S hS X.obj) (k : W ⟶ V),
+      Function.Bijective fun r : chartRing B S hS X.obj X.property W ↦ r • e W k)
+    (t : MeromorphicSection.{u, u} B S hS X.obj X.property L)
 
 /-- **The chart-level step of Stacks 0EPX from a unit chart ratio in the étale local rings.** On
 an integral, affine, normal, locally Noetherian étale chart `V` over which `ℒ` is free on `e`, a
@@ -137,33 +137,33 @@ theorem generatesOnChart_of_forall_isUnit_functionFieldToEtaleFractionRing
     [IsLocallyNoetherian (chartScheme V)]
     [AlgebraicGeometry.IsNormal (chartScheme V)]
     (hV : IsAffine (chartScheme V))
-    (hreg : IsRegularMeromorphicSection.{u, u} B S hS X.1 X.2 L t)
-    (hunit : ∀ (z : chartScheme V) (xbar : GeometricPoint B S hS X.1)
+    (hreg : IsRegularMeromorphicSection.{u, u} B S hS X.obj X.property L t)
+    (hunit : ∀ (z : chartScheme V) (xbar : GeometricPoint B S hS X.obj)
       (p : xbar.val.siteObject ⟶ V.obj.left)
       (hp : V.obj.hom.app (op xbar.val.siteObject) p = xbar.val.value),
-      chartPoint B S hS X.1 (⟨V, p, hp⟩ : SmallEtaleNeighborhood xbar) = z →
-      xbar.image = chartSchemeToPoints B S hS X.1 V z → coheight z = 1 →
-      ∃ w : (etaleLocalRing B S hS X.1 xbar : Type (u + 1)), IsUnit w ∧
-        functionFieldToEtaleFractionRing B S hS X.1 X.2
+      chartPoint B S hS X.obj (⟨V, p, hp⟩ : SmallEtaleNeighborhood xbar) = z →
+      xbar.image = chartSchemeToPoints B S hS X.obj V z → coheight z = 1 →
+      ∃ w : (etaleLocalRing B S hS X.obj xbar : Type (u + 1)), IsUnit w ∧
+        functionFieldToEtaleFractionRing B S hS X.obj X.property
             (⟨V, p, hp⟩ : SmallEtaleNeighborhood xbar)
             (chartMeromorphicFunctionFieldEquiv B S hS X hwa hfin V hV
-              (chartRatio B S hS X.1 X.2 L V e hcompat hfree t)) =
-          algebraMap ((etaleLocalRing B S hS X.1 xbar : Type (u + 1)))
-            (FractionRing ((etaleLocalRing B S hS X.1 xbar : Type (u + 1)))) w) :
-    GeneratesOnChart B S hS X.2 L t V := by
+              (chartRatio B S hS X.obj X.property L V e hcompat hfree t)) =
+          algebraMap ((etaleLocalRing B S hS X.obj xbar : Type (u + 1)))
+            (FractionRing ((etaleLocalRing B S hS X.obj xbar : Type (u + 1)))) w) :
+    GeneratesOnChart B S hS X.property L t V := by
   have hne := chartRatio_ne_zero_of_isRegularMeromorphicSection B S hS X L V e hcompat hfree t
     hwa hfin hV hreg
   have hne' : chartMeromorphicFunctionFieldEquiv B S hS X hwa hfin V hV
-      (chartRatio B S hS X.1 X.2 L V e hcompat hfree t) ≠ 0 := fun h =>
+      (chartRatio B S hS X.obj X.property L V e hcompat hfree t) ≠ 0 := fun h =>
     hne ((chartMeromorphicFunctionFieldEquiv B S hS X hwa hfin V hV).injective
       (h.trans (map_zero (chartMeromorphicFunctionFieldEquiv B S hS X hwa hfin V hV)).symm))
   refine generatesOnChart_of_forall_ord_eq_zero B S hS X L V e hcompat hfree t hwa hfin hV hne
     fun z hz => ?_
-  obtain ⟨xbar, p, hp, hpt, hxbar⟩ := exists_geometricPoint_chartPoint_eq B S hS X.2 V z
-  have hco : coheight (chartPoint B S hS X.1 (⟨V, p, hp⟩ : SmallEtaleNeighborhood xbar)) = 1 := by
+  obtain ⟨xbar, p, hp, hpt, hxbar⟩ := exists_geometricPoint_chartPoint_eq B S hS X.property V z
+  have hco : coheight (chartPoint B S hS X.obj (⟨V, p, hp⟩ : SmallEtaleNeighborhood xbar)) = 1 := by
     rw [hpt]; exact hz
   obtain ⟨w, hw, hwe⟩ := hunit z xbar p hp hpt hxbar hz
-  have hord := ord_eq_zero_of_functionFieldToEtaleFractionRing_eq_algebraMap B S hS X.1 X.2
+  have hord := ord_eq_zero_of_functionFieldToEtaleFractionRing_eq_algebraMap B S hS X.obj X.property
     (⟨V, p, hp⟩ : SmallEtaleNeighborhood xbar) hco _ hne' hw hwe
   rwa [hpt] at hord
 
@@ -184,36 +184,37 @@ instances on the chart scheme it needs beyond the two that family provides are l
 Noetherianness (`AlgebraicGeometry.Space.isLocallyNoetherian_chartScheme`) and normality
 (`AlgebraicGeometry.Space.isNormal_iff_forall_etale`), which hold of *every* chart. -/
 theorem picardClass_eq_zero_of_forall_isUnit_functionFieldToEtaleFractionRing
-    (hNormal : IsNormal B S hS X.1) (hintegral : IsIntegralSpace B S hS X.1)
-    (hN : HasEtaleLocalProperty B S hS X.1 (fun Y : Scheme.{u} ↦ IsLocallyNoetherian Y))
+    (hNormal : IsNormal B S hS X.obj) (hintegral : IsIntegralSpace B S hS X.obj)
+    (hN : HasEtaleLocalProperty B S hS X.obj (fun Y : Scheme.{u} ↦ IsLocallyNoetherian Y))
     (hL : IsInvertibleModule (B := B) X L)
-    (hreg : IsRegularMeromorphicSection.{u, u} B S hS X.1 X.2 L t)
-    (hunit : ∀ (V : SmallEtale B S hS X.1) [AlgebraicGeometry.IsIntegral (chartScheme V)]
+    (hreg : IsRegularMeromorphicSection.{u, u} B S hS X.obj X.property L t)
+    (hunit : ∀ (V : SmallEtale B S hS X.obj) [AlgebraicGeometry.IsIntegral (chartScheme V)]
       (hV : IsAffine (chartScheme V))
-      (e : (W : SmallEtale B S hS X.1) → (W ⟶ V) → L.val.obj (op W))
-      (hcompat : ∀ (W W' : SmallEtale B S hS X.1) (k : W ⟶ V) (g : W' ⟶ W),
+      (e : (W : SmallEtale B S hS X.obj) → (W ⟶ V) → L.val.obj (op W))
+      (hcompat : ∀ (W W' : SmallEtale B S hS X.obj) (k : W ⟶ V) (g : W' ⟶ W),
         (L.val.map g.op).hom (e W k) = e W' (g ≫ k))
-      (hfree : ∀ (W : SmallEtale B S hS X.1) (k : W ⟶ V),
-        Function.Bijective fun r : chartRing B S hS X.1 X.2 W ↦ r • e W k)
-      (z : chartScheme V) (xbar : GeometricPoint B S hS X.1)
+      (hfree : ∀ (W : SmallEtale B S hS X.obj) (k : W ⟶ V),
+        Function.Bijective fun r : chartRing B S hS X.obj X.property W ↦ r • e W k)
+      (z : chartScheme V) (xbar : GeometricPoint B S hS X.obj)
       (p : xbar.val.siteObject ⟶ V.obj.left)
       (hp : V.obj.hom.app (op xbar.val.siteObject) p = xbar.val.value),
-      chartPoint B S hS X.1 (⟨V, p, hp⟩ : SmallEtaleNeighborhood xbar) = z →
-      xbar.image = chartSchemeToPoints B S hS X.1 V z → coheight z = 1 →
-      ∃ w : (etaleLocalRing B S hS X.1 xbar : Type (u + 1)), IsUnit w ∧
-        functionFieldToEtaleFractionRing B S hS X.1 X.2
+      chartPoint B S hS X.obj (⟨V, p, hp⟩ : SmallEtaleNeighborhood xbar) = z →
+      xbar.image = chartSchemeToPoints B S hS X.obj V z → coheight z = 1 →
+      ∃ w : (etaleLocalRing B S hS X.obj xbar : Type (u + 1)), IsUnit w ∧
+        functionFieldToEtaleFractionRing B S hS X.obj X.property
             (⟨V, p, hp⟩ : SmallEtaleNeighborhood xbar)
             (chartMeromorphicFunctionFieldEquiv B S hS X hwa hfin V hV
-              (chartRatio B S hS X.1 X.2 L V e hcompat hfree t)) =
-          algebraMap ((etaleLocalRing B S hS X.1 xbar : Type (u + 1)))
-            (FractionRing ((etaleLocalRing B S hS X.1 xbar : Type (u + 1)))) w) :
+              (chartRatio B S hS X.obj X.property L V e hcompat hfree t)) =
+          algebraMap ((etaleLocalRing B S hS X.obj xbar : Type (u + 1)))
+            (FractionRing ((etaleLocalRing B S hS X.obj xbar : Type (u + 1)))) w) :
     picardClass (B := B) X L hL = 0 := by
-  refine picardClass_eq_zero_of_generatesOnChart_isAffine_isIntegral B S hS X.2 hNormal hintegral
+  refine picardClass_eq_zero_of_generatesOnChart_isAffine_isIntegral B S hS X.property hNormal
+    hintegral
     L hL t fun V hV hVint ⟨e, hcompat, hfree⟩ => ?_
   have : AlgebraicGeometry.IsIntegral (chartScheme V) := hVint
   have : IsLocallyNoetherian (chartScheme V) := isLocallyNoetherian_chartScheme B S hS X hN V
   have : AlgebraicGeometry.IsNormal (chartScheme V) :=
-    (isNormal_iff_forall_etale B S hS X.1 X.2).mp hNormal V.obj.left V.obj.hom V.property
+    (isNormal_iff_forall_etale B S hS X.obj X.property).mp hNormal V.obj.left V.obj.hom V.property
   exact generatesOnChart_of_forall_isUnit_functionFieldToEtaleFractionRing B S hS X hwa hfin L V
     e hcompat hfree t hV hreg (hunit V hV e hcompat hfree)
 
@@ -251,52 +252,52 @@ geometric point above `ξ`, which the hypothesis `xbar.image = ξ` provides. Not
 on which map is supplied: a unit has unit image under any ring homomorphism. -/
 theorem picardClass_eq_zero_of_forall_isUnit_mul_canonicalGenericRatio
     (hL : IsInvertibleModule (B := B) X L)
-    (hdec : IsDecentSpace B S hS X.1) (hInt : IsIntegralSpace B S hS X.1)
-    (hN : HasEtaleLocalProperty B S hS X.1 (fun Y : Scheme.{u} ↦ IsLocallyNoetherian Y))
-    (hNormal : IsNormal B S hS X.1)
-    (hreg : IsRegularMeromorphicSection.{u, u} B S hS X.1 X.2 L t)
-    (hcomp : ∀ (V : SmallEtale B S hS X.1) [AlgebraicGeometry.IsIntegral (chartScheme V)]
+    (hdec : IsDecentSpace B S hS X.obj) (hInt : IsIntegralSpace B S hS X.obj)
+    (hN : HasEtaleLocalProperty B S hS X.obj (fun Y : Scheme.{u} ↦ IsLocallyNoetherian Y))
+    (hNormal : IsNormal B S hS X.obj)
+    (hreg : IsRegularMeromorphicSection.{u, u} B S hS X.obj X.property L t)
+    (hcomp : ∀ (V : SmallEtale B S hS X.obj) [AlgebraicGeometry.IsIntegral (chartScheme V)]
       (hV : IsAffine (chartScheme V))
-      (e : (W : SmallEtale B S hS X.1) → (W ⟶ V) → L.val.obj (op W))
-      (hcompat : ∀ (W W' : SmallEtale B S hS X.1) (k : W ⟶ V) (g : W' ⟶ W),
+      (e : (W : SmallEtale B S hS X.obj) → (W ⟶ V) → L.val.obj (op W))
+      (hcompat : ∀ (W W' : SmallEtale B S hS X.obj) (k : W ⟶ V) (g : W' ⟶ W),
         (L.val.map g.op).hom (e W k) = e W' (g ≫ k))
-      (hfree : ∀ (W : SmallEtale B S hS X.1) (k : W ⟶ V),
-        Function.Bijective fun r : chartRing B S hS X.1 X.2 W ↦ r • e W k)
-      (z : chartScheme V) (xbar : GeometricPoint B S hS X.1)
+      (hfree : ∀ (W : SmallEtale B S hS X.obj) (k : W ⟶ V),
+        Function.Bijective fun r : chartRing B S hS X.obj X.property W ↦ r • e W k)
+      (z : chartScheme V) (xbar : GeometricPoint B S hS X.obj)
       (p : xbar.val.siteObject ⟶ V.obj.left)
       (hp : V.obj.hom.app (op xbar.val.siteObject) p = xbar.val.value),
-      chartPoint B S hS X.1 (⟨V, p, hp⟩ : SmallEtaleNeighborhood xbar) = z → coheight z = 1 →
-      ∀ Z : PrimeDivisor B S hS X.1, xbar.image = Z.genericPoint B S hS X.1 →
-      ∃ (ψ : ↥(Z.genericHenselianLocalRing B S hS X.2 hdec) →+*
-            (etaleLocalRing B S hS X.1 xbar : Type (u + 1)))
-        (hψ₀ : ∀ r ∈ (↥(Z.genericHenselianLocalRing B S hS X.2 hdec))⁰,
-          ψ r ∈ ((etaleLocalRing B S hS X.1 xbar : Type (u + 1)))⁰)
-        (y : (etaleLocalRing B S hS X.1 xbar : Type (u + 1))), IsUnit y ∧
-        functionFieldToEtaleFractionRing B S hS X.1 X.2
+      chartPoint B S hS X.obj (⟨V, p, hp⟩ : SmallEtaleNeighborhood xbar) = z → coheight z = 1 →
+      ∀ Z : PrimeDivisor B S hS X.obj, xbar.image = Z.genericPoint B S hS X.obj →
+      ∃ (ψ : ↥(Z.genericHenselianLocalRing B S hS X.property hdec) →+*
+            (etaleLocalRing B S hS X.obj xbar : Type (u + 1)))
+        (hψ₀ : ∀ r ∈ (↥(Z.genericHenselianLocalRing B S hS X.property hdec))⁰,
+          ψ r ∈ ((etaleLocalRing B S hS X.obj xbar : Type (u + 1)))⁰)
+        (y : (etaleLocalRing B S hS X.obj xbar : Type (u + 1))), IsUnit y ∧
+        functionFieldToEtaleFractionRing B S hS X.obj X.property
             (⟨V, p, hp⟩ : SmallEtaleNeighborhood xbar)
             (chartMeromorphicFunctionFieldEquiv B S hS X hwa hfin V hV
-              (chartRatio B S hS X.1 X.2 L V e hcompat hfree t)) =
-          algebraMap ((etaleLocalRing B S hS X.1 xbar : Type (u + 1)))
-              (FractionRing ((etaleLocalRing B S hS X.1 xbar : Type (u + 1)))) y *
-            Z.genericTotalFractionRingToEtaleFractionRing B S hS X.1 X.2 hdec ψ hψ₀
-              (Z.canonicalGenericRatio B S hS X.2 hdec L hL hInt hN t))
-    (hgen : ∀ Z : PrimeDivisor B S hS X.1,
-      ∃ v : ↥(Z.genericHenselianLocalRing B S hS X.2 hdec), IsUnit v ∧
-        Z.canonicalGenericRatio B S hS X.2 hdec L hL hInt hN t =
-          algebraMap ↥(Z.genericHenselianLocalRing B S hS X.2 hdec)
-            (Z.genericTotalFractionRing B S hS X.2 hdec) v) :
+              (chartRatio B S hS X.obj X.property L V e hcompat hfree t)) =
+          algebraMap ((etaleLocalRing B S hS X.obj xbar : Type (u + 1)))
+              (FractionRing ((etaleLocalRing B S hS X.obj xbar : Type (u + 1)))) y *
+            Z.genericTotalFractionRingToEtaleFractionRing B S hS X.obj X.property hdec ψ hψ₀
+              (Z.canonicalGenericRatio B S hS X.property hdec L hL hInt hN t))
+    (hgen : ∀ Z : PrimeDivisor B S hS X.obj,
+      ∃ v : ↥(Z.genericHenselianLocalRing B S hS X.property hdec), IsUnit v ∧
+        Z.canonicalGenericRatio B S hS X.property hdec L hL hInt hN t =
+          algebraMap ↥(Z.genericHenselianLocalRing B S hS X.property hdec)
+            (Z.genericTotalFractionRing B S hS X.property hdec) v) :
     picardClass (B := B) X L hL = 0 := by
   refine picardClass_eq_zero_of_forall_isUnit_functionFieldToEtaleFractionRing B S hS X hwa hfin
     L t hNormal hInt hN hL hreg
     fun V _ hV e hcompat hfree z xbar p hp hpt hxbar hco => ?_
   obtain ⟨Z, hZ⟩ :=
-    exists_primeDivisor_genericPoint_eq_chartSchemeToPoints B S hS X.2 hdec V z hco
-  have hlies : xbar.image = Z.genericPoint B S hS X.1 := hxbar.trans hZ.symm
+    exists_primeDivisor_genericPoint_eq_chartSchemeToPoints B S hS X.property hdec V z hco
+  have hlies : xbar.image = Z.genericPoint B S hS X.obj := hxbar.trans hZ.symm
   obtain ⟨ψ, hψ₀, y, hy, hyeq⟩ := hcomp V hV e hcompat hfree z xbar p hp hpt hco Z hlies
   obtain ⟨v, hv, hveq⟩ := hgen Z
   refine ⟨y * ψ v, hy.mul (hv.map ψ), ?_⟩
   rw [hyeq, hveq,
-    Z.genericTotalFractionRingToEtaleFractionRing_algebraMap B S hS X.1 X.2 hdec ψ hψ₀ v,
+    Z.genericTotalFractionRingToEtaleFractionRing_algebraMap B S hS X.obj X.property hdec ψ hψ₀ v,
     ← map_mul]
 
 end AlgebraicGeometry.Space

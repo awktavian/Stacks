@@ -3,6 +3,7 @@ module
 public import Mathlib.CategoryTheory.Limits.Shapes.IsTerminal
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.ChaoticSite.LowerShriekAsAColimit
 import StacksCore.Tactic.StacksAttribute
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Lower shriek to a point on a chaotic site with an initial object

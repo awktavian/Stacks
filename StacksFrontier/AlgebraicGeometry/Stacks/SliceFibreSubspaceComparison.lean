@@ -91,10 +91,9 @@ representability datum `Z.2.2.rep` and a reconstructed bundling would not be the
 hypotheses of that lemma are stated at.
 
 No `@[stacks]` attribute is claimed. **Stacks 06N3** is no tag of its own: its registration sits
-on `AlgebraicGeometry.Stack.isAbsolutelyDM_iff_isDeligneMumfordStack`, which still carries the
-hypothesis `hForward`, and nothing here closes that. **Stacks 083Q** is the inverse-image
-construction and its fibre-product characterisation, both already tagged in
-`StacksFrontier/AlgebraicGeometry/Spaces/SubspacePreimage.lean`.
+on `AlgebraicGeometry.Stack.isAbsolutelyDM_iff_isDeligneMumfordStack_unconditional`.
+**Stacks 083Q** is the inverse-image construction and its fibre-product characterisation, both
+already tagged in `StacksFrontier/AlgebraicGeometry/Spaces/SubspacePreimage.lean`.
 
 ## References
 
@@ -442,7 +441,7 @@ variable (𝒳 : AlgebraicStacks.{u, w} B S hS)
       (algebraicSpaceStackMap.{u, w} B S hS hZslsp hU (Zsl.ι ≫ V.ι) ≫ f) g).val.val.p
     (presheafOfCategories (Qq ⋙ typeToCat)).p)
   (Zc : Space.ClosedSubspaces B S hS Fsp)
-  (hZc : Zc.1 = Space.vanishingSubfunctor B S hS ⟨Fsp, hFsp⟩
+  (hZc : Zc.val = Space.vanishingSubfunctor B S hS ⟨Fsp, hFsp⟩
     (fun i => Space.globalFunctionsMap B S hS
       (ObjectProperty.homMk (fibreSpaceProjection B S hS 𝒳 U hU k hk toBase f g Fsp eF) :
         (⟨Fsp, hFsp⟩ : AlgebraicSpaces B S hS) ⟶ ⟨U, hU⟩) (c i)))
@@ -481,14 +480,14 @@ theorem exists_fibreIsUnramifiedNear_zeroLocusOnOpen_of_forall_germ_mem_maximalI
     (w : Space.chartScheme Wc)
     (hgerm : ∀ s ∈ I, (Space.chartScheme Wc).presheaf.germ ⊤ w trivial s ∈
       IsLocalRing.maximalIdeal ((Space.chartScheme Wc).presheaf.stalk w))
-    (hunr : ∀ z : (BigFppfOver.toScheme B S hS).obj (Zc.2.2.rep.pullback Wc.1.hom),
+    (hunr : ∀ z : (BigFppfOver.toScheme B S hS).obj (Zc.property.2.rep.pullback Wc.obj.hom),
       Space.chartBaseChangeHom B S hS ⟨Fsp, hFsp⟩ Zc Wc z = w →
         _root_.AlgebraicGeometry.UnramifiedAt
-          ((BigFppfOver.toScheme B S hS).map (Zc.2.2.rep.snd Wc.1.hom ≫ β)) z)
+          ((BigFppfOver.toScheme B S hS).map (Zc.property.2.rep.snd Wc.obj.hom ≫ β)) z)
     (O : Subfunctor Fsp) (hO : Space.IsOpenSubspace B S hS O)
     (hOV : O = V.preimage (fibreSpaceProjection B S hS 𝒳 U hU k hk toBase f g Fsp eF))
     (hw : Space.pointsMap B S hS
-        (yoneda.obj ((Space.SmallEtale.toOver B S hS Fsp).obj Wc)) Wc.1.hom
+        (yoneda.obj ((Space.SmallEtale.toOver B S hS Fsp).obj Wc)) Wc.obj.hom
         ((Space.pointsEquivScheme B S hS ((Space.SmallEtale.toOver B S hS Fsp).obj Wc)).symm w) ∈
       Set.range (Space.pointsMap B S hS O.toFunctor O.ι)) :
     ∃ xF : Space.points B S hS Qq,
@@ -504,17 +503,17 @@ theorem exists_fibreIsUnramifiedNear_zeroLocusOnOpen_of_forall_germ_mem_maximalI
   classical
   obtain ⟨ε, hε⟩ :=
     exists_iso_fibreOverFieldPoint_zeroLocusOnOpen.{u, w}
-      B S hS 𝒳 U hU k hk toBase f g Fsp hFsp eF c V Zsl hZslsp hZsl Qq eQ Zc.1 hZc O hOV
-      (O.preimage Zc.1.ι) rfl
+      B S hS 𝒳 U hU k hk toBase f g Fsp hFsp eF c V Zsl hZslsp hZsl Qq eQ Zc.val hZc O hOV
+      (O.preimage Zc.val.ι) rfl
   obtain ⟨A, a, h, hAaff, haEt, hfac, v, hv⟩ :=
     Space.exists_affine_etale_chart_unramifiedAt_of_forall_germ_mem_maximalIdeal.{u}
       B S hS ⟨Fsp, hFsp⟩ Zc (isAlgebraicSpace_yoneda B S hS (fieldPointObject B S hS k hk toBase))
       (fibreSpaceStructureMorphism B S hS 𝒳 U hU k hk toBase f g Fsp eF) Wc β hβ hWc I hI w
-      hgerm hunr O hO hw (O.preimage Zc.1.ι) rfl
+      hgerm hunr O hO hw (O.preimage Zc.val.ι) rfl
   exact exists_fibreIsUnramifiedNear_of_iso_etaleChart_unramifiedAt.{u, w} B S hS 𝒳
     Zsl.toFunctor hZslsp k hk toBase
     (algebraicSpaceStackMap.{u, w} B S hS hZslsp hU (Zsl.ι ≫ V.ι) ≫ f) g Qq hQq eQ ε
-    ((O.preimage Zc.1.ι).ι ≫ Zc.1.ι ≫
+    ((O.preimage Zc.val.ι).ι ≫ Zc.val.ι ≫
       fibreSpaceStructureMorphism B S hS 𝒳 U hU k hk toBase f g Fsp eF) hε a haEt h hfac v hv
 
 end Assembly

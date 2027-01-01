@@ -54,6 +54,11 @@ Facts about their surjectivity:
 * [Stacks Project, Tag 08GW](https://stacks.math.columbia.edu/tag/08GW)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_pushforwardGlobalSectionsAb
+attribute [local instance] AlgebraicGeometry.Space.isEquivalence_modulePullback_id
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.reflectsIsomorphisms_modulePullback_id
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -61,8 +66,6 @@ open CategoryTheory CategoryTheory.Limits
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance] etaleModulePullback_additive
   preservesFiniteLimits_etaleModulePullback preservesFiniteColimits_etaleModulePullback
@@ -95,10 +98,12 @@ section Restriction
 variable {Y X : AlgebraicSpaces B S hS} (j : Y ⟶ X) (hj : IsEtale B S hS j.hom)
 
 /-- Global sections of the direct image of the restriction is an additive functor. -/
-instance additive_restrictPushGlobalSectionsAb :
+theorem additive_restrictPushGlobalSectionsAb :
     ((etaleModulePullback.{u, u} B S hS j hj ⋙ modulePushforward B S hS j) ⋙
       globalSectionsAb B S hS X).Additive :=
   inferInstance
+
+attribute [local instance] AlgebraicGeometry.Space.additive_restrictPushGlobalSectionsAb
 
 /-- For `j : Y ⟶ X` étale, the morphism `Γ(X, F) ⟶ Γ(X, j_*(F|_Y))` obtained by applying global
 sections to the unit of the adjunction `(-)|_Y ⊣ j_*` of Stacks 03LU. -/
@@ -112,7 +117,7 @@ def globalSectionsAbRestriction :
 /-- The restriction map `Hⁿ(X, F) ⟶ Hⁿ(Y, F|_Y)` along an étale morphism `j : Y ⟶ X`: the
 right derived transformation of the restriction of global sections, read through
 `Rⁿ(Γ(X, j_*(-)|_Y))(F) ≅ Hⁿ(Y, F|_Y)`. -/
-def cohomologyRestriction (F : Modules.{u, u} B S hS X.1 X.2) (n : ℕ) :
+def cohomologyRestriction (F : Modules.{u, u} B S hS X.obj X.property) (n : ℕ) :
     ((globalSectionsAb B S hS X).rightDerived n).obj F ⟶
       ((globalSectionsAb B S hS Y).rightDerived n).obj
         ((etaleModulePullback.{u, u} B S hS j hj).obj F) :=
@@ -121,7 +126,7 @@ def cohomologyRestriction (F : Modules.{u, u} B S hS X.1 X.2) (n : ℕ) :
 
 /-- The restriction map on `Hⁿ` is onto exactly when the right derived transformation of the
 restriction of global sections is. -/
-theorem epi_cohomologyRestriction_iff (F : Modules.{u, u} B S hS X.1 X.2) (n : ℕ) :
+theorem epi_cohomologyRestriction_iff (F : Modules.{u, u} B S hS X.obj X.property) (n : ℕ) :
     Epi (cohomologyRestriction B S hS j hj F n) ↔
       Epi ((NatTrans.rightDerived (globalSectionsAbRestriction B S hS j hj) n).app F) := by
   refine ⟨fun _ ↦ ?_, fun _ ↦ by dsimp only [cohomologyRestriction]; infer_instance⟩
@@ -134,7 +139,7 @@ theorem epi_cohomologyRestriction_iff (F : Modules.{u, u} B S hS X.1 X.2) (n : �
 /-- If the cohomology of the restriction vanishes in degree `n`, the restriction map of global
 sections is onto on `Rⁿ`. -/
 theorem epi_rightDerived_globalSectionsAbRestriction_of_isZero
-    (F : Modules.{u, u} B S hS X.1 X.2) (n : ℕ)
+    (F : Modules.{u, u} B S hS X.obj X.property) (n : ℕ)
     (h : IsZero (((globalSectionsAb B S hS Y).rightDerived n).obj
       ((etaleModulePullback.{u, u} B S hS j hj).obj F))) :
     Epi ((NatTrans.rightDerived (globalSectionsAbRestriction B S hS j hj) n).app F) :=
@@ -143,10 +148,13 @@ theorem epi_rightDerived_globalSectionsAbRestriction_of_isZero
 
 end Restriction
 
+attribute [local instance] AlgebraicGeometry.Space.additive_restrictPushGlobalSectionsAb
+
 /-- Restriction along `k = f ≫ g` inverts a morphism which restriction along `g` inverts. -/
 private theorem isIso_map_etaleModulePullback_of_isIso_map_comp {X Y Z : AlgebraicSpaces B S hS}
     (f : X ⟶ Y) (g : Y ⟶ Z) (hf : IsEtale B S hS f.hom) (hg : IsEtale B S hS g.hom)
-    {k : X ⟶ Z} (hk : f ≫ g = k) (hk' : IsEtale B S hS k.hom) {M N : Modules.{u, u} B S hS Z.1 Z.2}
+    {k : X ⟶ Z} (hk : f ≫ g =
+        k) (hk' : IsEtale B S hS k.hom) {M N : Modules.{u, u} B S hS Z.obj Z.property}
     (φ : M ⟶ N) (h : IsIso ((etaleModulePullback.{u, u} B S hS g hg).map φ)) :
     IsIso ((etaleModulePullback.{u, u} B S hS k hk').map φ) :=
   (NatIso.isIso_map_iff (etaleModulePullbackFactorIso B S hS f g hf hg hk hk') φ).1
@@ -164,14 +172,14 @@ transformation. -/
 theorem isIso_etaleModulePullbackAdjunction_counit_of_isOpenImmersion (e : Y ⟶ X)
     (he : IsEtale B S hS e.hom) (hopen : IsOpenImmersion B S hS e.hom) :
     IsIso (etaleModulePullbackAdjunction B S hS e he).counit :=
-  have (G : Modules.{u, u} B S hS Y.1 Y.2) :
+  have (G : Modules.{u, u} B S hS Y.obj Y.property) :
       IsIso ((etaleModulePullbackAdjunction B S hS e he).counit.app G) :=
     isIso_etaleModulePullbackAdjunction_counit B S hS e hopen G
   NatIso.isIso_of_isIso_app _
 
 /-- Restriction of modules along the identity reflects isomorphisms. -/
-theorem isIso_of_isIso_map_etaleModulePullback_id (hid : IsEtale B S hS (𝟙 X.1))
-    {M N : Modules.{u, u} B S hS X.1 X.2} (φ : M ⟶ N)
+theorem isIso_of_isIso_map_etaleModulePullback_id (hid : IsEtale B S hS (𝟙 X.obj))
+    {M N : Modules.{u, u} B S hS X.obj X.property} (φ : M ⟶ N)
     (h : IsIso ((etaleModulePullback.{u, u} B S hS (𝟙 X) hid).map φ)) : IsIso φ := by
   have h3 : IsIso ((modulePullback B S hS (𝟙 X)).map φ) :=
     (NatIso.isIso_map_iff (modulePullbackIsoEtaleModulePullback B S hS (𝟙 X) hid) φ).2 h
@@ -182,7 +190,7 @@ variable (e : Y ⟶ X) [IsIso e] (he : IsEtale B S hS e.hom)
 /-- Restriction of modules along an isomorphism `e`, followed by restriction along its inverse,
 inverts what restriction along the identity inverts. -/
 theorem isIso_map_etaleModulePullback_id_of_isIso (hinv : IsEtale B S hS (inv e).hom)
-    (hid : IsEtale B S hS (𝟙 X.1)) {M N : Modules.{u, u} B S hS X.1 X.2} (φ : M ⟶ N)
+    (hid : IsEtale B S hS (𝟙 X.obj)) {M N : Modules.{u, u} B S hS X.obj X.property} (φ : M ⟶ N)
     (hφ : IsIso ((etaleModulePullback.{u, u} B S hS e he).map φ)) :
     IsIso ((etaleModulePullback.{u, u} B S hS (𝟙 X) hid).map φ) :=
   isIso_map_etaleModulePullback_of_isIso_map_comp B S hS (inv e) e hinv he (IsIso.inv_hom_id e)
@@ -195,7 +203,7 @@ theorem isIso_etaleModulePullbackAdjunction_unit_of_isIso :
   have hinvhom : IsIso (inv e).hom := (ObjectProperty.isIso_hom_iff (inv e)).2 inferInstance
   have := isIso_etaleModulePullbackAdjunction_counit_of_isOpenImmersion B S hS e he
     (isOpenImmersion_of_isIso B S hS e.hom)
-  have h (M : Modules.{u, u} B S hS X.1 X.2) :
+  have h (M : Modules.{u, u} B S hS X.obj X.property) :
       IsIso ((etaleModulePullbackAdjunction B S hS e he).unit.app M) :=
     isIso_of_isIso_map_etaleModulePullback_id B S hS (isEtale_of_isIso B S hS _) _
       (isIso_map_etaleModulePullback_id_of_isIso B S hS e he (isEtale_of_isIso B S hS _) _ _
@@ -205,7 +213,7 @@ theorem isIso_etaleModulePullbackAdjunction_unit_of_isIso :
 /-- Restriction of cohomology along an isomorphism of algebraic spaces is invertible, at the
 level of the right derived transformation of the restriction of global sections. -/
 theorem isIso_rightDerived_globalSectionsAbRestriction_of_isIso
-    (M : Modules.{u, u} B S hS X.1 X.2) (n : ℕ) :
+    (M : Modules.{u, u} B S hS X.obj X.property) (n : ℕ) :
     IsIso ((NatTrans.rightDerived (globalSectionsAbRestriction B S hS e he) n).app M) := by
   have := isIso_etaleModulePullbackAdjunction_unit_of_isIso B S hS e he
   have := modulePushforward_additive B S hS e
@@ -227,7 +235,7 @@ variable {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y ⟶ Z) (hf : IsEt
 unit `M ⟶ k_*(M|_X)` is the unit `M ⟶ g_*(M|_Y)`, followed by `g_*` of the unit
 `M|_Y ⟶ f_*((M|_Y)|_X)`, followed by the isomorphism `(M|_Y)|_X ≅ M|_X` together with its
 conjugate on direct images. -/
-theorem etaleModulePullbackAdjunction_unit_app_comp (M : Modules.{u, u} B S hS Z.1 Z.2) :
+theorem etaleModulePullbackAdjunction_unit_app_comp (M : Modules.{u, u} B S hS Z.obj Z.property) :
     (etaleModulePullbackAdjunction B S hS k hk').unit.app M =
       (etaleModulePullbackAdjunction B S hS g hg).unit.app M ≫
         (modulePushforward B S hS g).map ((etaleModulePullbackAdjunction B S hS f hf).unit.app
@@ -272,7 +280,7 @@ theorem globalSectionsAbRestriction_comp :
 /-- If restriction along `f` is onto on `Rⁿ` at `F|_Y`, then so is the right derived
 transformation of `Γ(Z, g_*(-)) ⟶ Γ(Z, g_* f_*((-)|_X))`, induced by the unit along `f`, at
 `F`. -/
-theorem epi_rightDerived_whiskerLeft_of_epi (M : Modules.{u, u} B S hS Z.1 Z.2) (n : ℕ)
+theorem epi_rightDerived_whiskerLeft_of_epi (M : Modules.{u, u} B S hS Z.obj Z.property) (n : ℕ)
     (h : Epi ((NatTrans.rightDerived (globalSectionsAbRestriction B S hS f hf) n).app
       ((etaleModulePullback.{u, u} B S hS g hg).obj M))) :
     Epi ((NatTrans.rightDerived (Functor.whiskerRight (Functor.whiskerLeft
@@ -328,7 +336,7 @@ theorem epi_rightDerived_whiskerLeft_of_epi (M : Modules.{u, u} B S hS Z.1 Z.2) 
 `AlgebraicGeometry.Space.etaleModulePullbackAdjunction_unit_app_comp`, on global sections, is
 invertible. -/
 private theorem isIso_rightDerived_whiskerRight_compUnitComparisonIso
-    (M : Modules.{u, u} B S hS Z.1 Z.2) (n : ℕ) :
+    (M : Modules.{u, u} B S hS Z.obj Z.property) (n : ℕ) :
     IsIso ((NatTrans.rightDerived (Functor.whiskerRight (Adjunction.compUnitComparisonIso
       (etaleModulePullbackAdjunction B S hS g hg) (etaleModulePullbackAdjunction B S hS f hf)
       (etaleModulePullbackAdjunction B S hS k hk')
@@ -343,7 +351,8 @@ include hk in
 /-- For étale morphisms `f : X ⟶ Y`, `g : Y ⟶ Z` and `k = f ≫ g`, if restriction along `g` is
 onto on `Hⁿ` at `M` and restriction along `f` is onto on `Hⁿ` at `M|_Y`, then restriction along
 `k` is onto on `Hⁿ` at `M`. -/
-theorem epi_rightDerived_globalSectionsAbRestriction_comp (M : Modules.{u, u} B S hS Z.1 Z.2)
+theorem epi_rightDerived_globalSectionsAbRestriction_comp (M : Modules.{u, u} B S hS Z.obj
+    Z.property)
     (n : ℕ) (hgM : Epi ((NatTrans.rightDerived (globalSectionsAbRestriction B S hS g hg) n).app M))
     (hfM : Epi ((NatTrans.rightDerived (globalSectionsAbRestriction B S hS f hf) n).app
       ((etaleModulePullback.{u, u} B S hS g hg).obj M))) :
@@ -384,7 +393,7 @@ theorem eq_whiskerLeft_comp_of_unit_comp (hgo : IsOpenImmersion B S hS g.hom)
 /-- The restriction along `f` read on the direct image along `g`, followed by the comparison
 isomorphism of `AlgebraicGeometry.Space.etaleModulePullbackAdjunction_unit_app_comp`, is onto on
 `Rⁿ(Γ(Z, -))` at `M` as soon as restriction along `f` is onto on `Hⁿ` at `M|_Y`. -/
-theorem epi_rightDerived_whiskerRight_whiskerLeft_comp (M : Modules.{u, u} B S hS Z.1 Z.2)
+theorem epi_rightDerived_whiskerRight_whiskerLeft_comp (M : Modules.{u, u} B S hS Z.obj Z.property)
     (n : ℕ) (h : Epi ((NatTrans.rightDerived (globalSectionsAbRestriction B S hS f hf) n).app
       ((etaleModulePullback.{u, u} B S hS g hg).obj M))) :
     Epi ((NatTrans.rightDerived (Functor.whiskerRight
@@ -413,7 +422,7 @@ theorem epi_rightDerived_whiskerRight_of_unit_comp (hgo : IsOpenImmersion B S hS
       etaleModulePullback.{u, u} B S hS k hk' ⋙ modulePushforward B S hS k)
     (hρ : (etaleModulePullbackAdjunction B S hS g hg).unit ≫ ρ =
       (etaleModulePullbackAdjunction B S hS k hk').unit)
-    (M : Modules.{u, u} B S hS Z.1 Z.2) (n : ℕ)
+    (M : Modules.{u, u} B S hS Z.obj Z.property) (n : ℕ)
     (h : Epi ((NatTrans.rightDerived (globalSectionsAbRestriction B S hS f hf) n).app
       ((etaleModulePullback.{u, u} B S hS g hg).obj M))) :
     Epi ((NatTrans.rightDerived (Functor.whiskerRight ρ (globalSectionsAb B S hS Z)) n).app
@@ -428,8 +437,8 @@ end Comp
 section Square
 
 variable {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
-  (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
+  {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
+  (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
 
 /-- The map `j_{V,*}F|_V ⟶ j_{P,*}F|_P` of Stacks 08GW part (1), composed after the unit
 `F ⟶ j_{V,*}F|_V`, is the unit `F ⟶ j_{P,*}F|_P`. -/
@@ -447,7 +456,7 @@ elementary distinguished square with intersection `P` and let `F` be an `𝒪_W`
 map `Hⁿ(V, F|_V) ⟶ Hⁿ(P, F|_P)` of the Mayer–Vietoris sequence is onto, then so is the
 restriction `Hⁿ(W, F) ⟶ Hⁿ(U, F|_U)`. -/
 theorem epi_rightDerived_globalSectionsAbRestriction_edsOpenHom_of_epi
-    (F : Modules.{u, u} B S hS W.1 W.2) (n : ℕ)
+    (F : Modules.{u, u} B S hS W.obj W.property) (n : ℕ)
     (h : Epi ((NatTrans.rightDerived (Functor.whiskerRight
       (conjugateEquiv ((edsAdjEtale B S hS hsq).comp (edsLowerShriekAdjEtale B S hS hsq))
         ((edsAdjInter B S hS hsq).comp (edsLowerShriekAdjInter B S hS hsq))
@@ -472,7 +481,7 @@ theorem epi_rightDerived_globalSectionsAbRestriction_edsOpenHom_of_epi
 for the intersection `P` of an elementary distinguished square `(U ⊆ W, V ⟶ W)`, then the
 restriction `Hⁿ(W, F) ⟶ Hⁿ(U, F|_U)` is onto. -/
 theorem epi_rightDerived_globalSectionsAbRestriction_edsOpenHom_of_isZero
-    (F : Modules.{u, u} B S hS W.1 W.2) (n : ℕ)
+    (F : Modules.{u, u} B S hS W.obj W.property) (n : ℕ)
     (h : IsZero (((globalSectionsAb B S hS (edsInter B S hS hsq)).rightDerived n).obj
       ((etaleModulePullback.{u, u} B S hS (edsInterHom B S hS hsq)
         (isEtale_edsInterHom B S hS hsq)).obj F))) :
@@ -487,7 +496,7 @@ open immersion, with intersection `P` and projection `s : P ⟶ V`.  If restrict
 onto on `Hⁿ` at `F|_V`, then the map `Hⁿ(V, F|_V) ⟶ Hⁿ(P, F|_P)` of the Mayer–Vietoris sequence
 is onto at `F`. -/
 theorem epi_rightDerived_whiskerRight_edsEtaleComparison_of_epi
-    (hfV : IsOpenImmersion B S hS fV) (F : Modules.{u, u} B S hS W.1 W.2) (n : ℕ)
+    (hfV : IsOpenImmersion B S hS fV) (F : Modules.{u, u} B S hS W.obj W.property) (n : ℕ)
     (h : Epi ((NatTrans.rightDerived (globalSectionsAbRestriction B S hS (edsSnd B S hS hsq)
       (isEtale_edsSnd B S hS hsq)) n).app ((etaleModulePullback.{u, u} B S hS
         (edsEtaleHom B S hS hsq) (isEtale_edsEtaleHom B S hS hsq)).obj F))) :

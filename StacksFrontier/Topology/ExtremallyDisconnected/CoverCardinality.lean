@@ -73,7 +73,7 @@ theorem minimal_cover_card_le
   -- Stacks 0909 applied to the inclusion `range s → X'`, which is continuous with dense range;
   -- and `range s` is in bijection with `X`, since `s` is injective.
   calc Cardinal.mk X' ≤ Cardinal.mk (Set (Set (range s))) :=
-        mk_le_mk_set_set_of_denseRange _ continuous_subtype_val hrange
+        mk_le_mk_set_set_of_denseRange _ continuous_subtypeVal hrange
     _ = (2 : Cardinal.{u}) ^ ((2 : Cardinal.{u}) ^ Cardinal.mk (range s)) := by
         rw [Cardinal.mk_set, Cardinal.mk_set]
     _ ≤ (2 : Cardinal.{u}) ^ ((2 : Cardinal.{u}) ^ κ) :=

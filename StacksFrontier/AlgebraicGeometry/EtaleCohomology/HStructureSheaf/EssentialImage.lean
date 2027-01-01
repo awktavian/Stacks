@@ -57,12 +57,9 @@ universe u
 
 namespace AlgebraicGeometry.BigHOver
 
--- See `StacksFrontier.AlgebraicGeometry.EtaleCohomology.HStructureSheaf.AffineAcyclic`.
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 -- `AlgebraicGeometry.EssImageIffAffineAlmostBlowUpFamilyBigH`
 -- (`StacksFrontier/AlgebraicGeometry/EtaleCohomology/AlmostBlowUp/
--- StacksFrontier/AlgebraicGeometry/EtaleCohomology/AlmostBlowUp/AlmostBlowUpFamilyCriterion.lean:102`),
+-- AlmostBlowUpFamilyCriterion.lean:102`),
 -- the form of Stacks 0EWR, is stated over the standard model of the derived category, through
 -- `Stacks.MayerVietoris.CanonicalMapOfComplexes.derivedCSquareData`.
 attribute [local instance] HasDerivedCategory.standard
@@ -77,26 +74,46 @@ locally bijective maps; so sheaves of modules in that universe form an abelian c
 derived categories below exist with no hypothesis on the site. -/
 
 /-- Abelian sheaves in the universe of the objects of the site admit sheafification for the h
-topology. -/
-instance topology_hasSheafify_addCommGrpCat :
+topology.
+
+Not an instance: instance search finds this through Mathlib's plus construction
+(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover` and
+the generic `WEqualsLocallyBijective` instance), so that the abelian structures built on it have one
+elaborated form; use it by name only where a term is wanted. -/
+theorem topology_hasSheafify_addCommGrpCat :
     HasSheafify (BigHOver.topology B S hS) AddCommGrpCat.{u + 1} :=
   Stacks.Cohomology.SiteModules.site_hasSheafify_addCommGrp.{u + 1, u, 0}
 
 /-- For the h topology, sheafification of abelian sheaves in the universe of the objects of the
-site inverts exactly the locally bijective maps. -/
-instance topology_wEqualsLocallyBijective_addCommGrpCat :
+site inverts exactly the locally bijective maps.
+
+Not an instance: instance search finds this through Mathlib's plus construction
+(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover` and
+the generic `WEqualsLocallyBijective` instance), so that the abelian structures built on it have one
+elaborated form; use it by name only where a term is wanted. -/
+theorem topology_wEqualsLocallyBijective_addCommGrpCat :
     (BigHOver.topology B S hS).WEqualsLocallyBijective AddCommGrpCat.{u + 1} :=
   Stacks.Cohomology.SiteModules.site_wEqualsLocallyBijective_addCommGrp.{u + 1, u, 0}
 
 /-- Abelian sheaves in the universe of the objects of the site admit sheafification for the
-fppf topology. -/
-instance fppfTopology_hasSheafify_addCommGrpCat :
+fppf topology.
+
+Not an instance: instance search finds this through Mathlib's plus construction
+(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover` and
+the generic `WEqualsLocallyBijective` instance), so that the abelian structures built on it have one
+elaborated form; use it by name only where a term is wanted. -/
+theorem fppfTopology_hasSheafify_addCommGrpCat :
     HasSheafify (BigHOver.fppfTopology B S hS) AddCommGrpCat.{u + 1} :=
   Stacks.Cohomology.SiteModules.site_hasSheafify_addCommGrp.{u + 1, u, 0}
 
 /-- For the fppf topology, sheafification of abelian sheaves in the universe of the objects of the
-site inverts exactly the locally bijective maps. -/
-instance fppfTopology_wEqualsLocallyBijective_addCommGrpCat :
+site inverts exactly the locally bijective maps.
+
+Not an instance: instance search finds this through Mathlib's plus construction
+(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover` and
+the generic `WEqualsLocallyBijective` instance), so that the abelian structures built on it have one
+elaborated form; use it by name only where a term is wanted. -/
+theorem fppfTopology_wEqualsLocallyBijective_addCommGrpCat :
     (BigHOver.fppfTopology B S hS).WEqualsLocallyBijective AddCommGrpCat.{u + 1} :=
   Stacks.Cohomology.SiteModules.site_wEqualsLocallyBijective_addCommGrp.{u + 1, u, 0}
 

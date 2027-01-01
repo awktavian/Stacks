@@ -61,22 +61,23 @@ theorem pow_pow_eq_of_twisted {Ω : Type*} [Field Ω] (σ : A ≃+* A) {N : ℕ}
       rw [Function.iterate_succ_apply', hφ, ih, ← pow_mul, pow_succ]
   rw [← key N a, hN]
 
-include hdvr hFA in
+include hdvr in
+omit [IsDedekindDomain A] in
 /-- **The congruence at the place of a twisted point.** If `φ` is `σ`-twisted with kernel `P`
 and `x` is a place with `𝒪_{M,x} = A_P`, then `τ y ≡ y ^ Q` at `x` for every regular `y`, where
 `τ` extends `σ` to the function field. -/
 theorem one_le_curveVal_sub_pow_of_twisted {Ω : Type*} [Field Ω] (σ : A ≃+* A) (Q : ℕ)
-    (hQ : Q ≠ 0) (φ : A →+* Ω) (hφ : ∀ a, φ (σ a) = φ a ^ Q) [(RingHom.ker φ).IsMaximal]
+    (φ : A →+* Ω) (hφ : ∀ a, φ (σ a) = φ a ^ Q) [(RingHom.ker φ).IsMaximal]
     (x : CurvePlace M)
     (hx : ∀ f : M.functionField,
-      (∃ s : M.presheaf.stalk x.1, algebraMap _ M.functionField s = f) ↔
+      (∃ s : M.presheaf.stalk x.val, algebraMap _ M.functionField s = f) ↔
         ∃ a t : A, t ∉ RingHom.ker φ ∧ f = algebraMap A M.functionField a *
           (algebraMap A _ t)⁻¹)
     (y : M.functionField) (hy : 0 ≤ curveVal hdvr x y) :
     ((1 : ℤ) : WithTop ℤ) ≤ curveVal hdvr x
       (IsFractionRing.ringEquivOfRingEquiv (K := M.functionField) (L := M.functionField) σ y -
         y ^ Q) := by
-  have := hdvr x.1 x.2
+  have := hdvr x.val x.property
   set τ : M.functionField ≃+* M.functionField :=
     IsFractionRing.ringEquivOfRingEquiv (K := M.functionField) (L := M.functionField) σ
   have hτ : ∀ a, τ (algebraMap A M.functionField a) = algebraMap A M.functionField (σ a) :=
@@ -119,7 +120,7 @@ theorem one_le_curveVal_sub_pow_of_twisted {Ω : Type*} [Field Ω] (σ : A ≃+*
   exact Ideal.mul_mem_right _ _ hNm
 
 include hFA in
-omit [IsLocallyNoetherian M] [IsDedekindDomain A] in
+omit [IsLocallyNoetherian M] [IsDedekindDomain A] [IsFractionRing A M.functionField] in
 /-- The inclusion `A → 𝒪_{M,x}` carries the constants of `A` to those of the local ring. -/
 theorem toStalk_algebraMap (x : M)
     (hA : ∀ a : A, ∃ s : M.presheaf.stalk x,
@@ -169,34 +170,34 @@ private theorem exists_algHom_comp_eq_of_surjective {R κ Ω : Type*} [CommRing 
   rfl
 
 include hFA in
-omit [IsLocallyNoetherian M] in
+omit [IsLocallyNoetherian M] [IsDedekindDomain A] in
 /-- **The fibre of the place map.** The ring homomorphisms `φ : A → Ω` over `ι` whose kernel has
 `A_P = 𝒪_{M,x}` number at most `deg x`: each factors through `κ(x) = A / P` as an `F`-embedding. -/
 theorem ncard_le_curveDeg {Ω : Type*} [Field Ω] (ι : F →+* Ω) [Algebra.FiniteType F A]
     (x : CurvePlace M)
-    (hA : ∀ a : A, ∃ s : M.presheaf.stalk x.1,
-      algebraMap (M.presheaf.stalk x.1) M.functionField s = algebraMap A M.functionField a)
+    (hA : ∀ a : A, ∃ s : M.presheaf.stalk x.val,
+      algebraMap (M.presheaf.stalk x.val) M.functionField s = algebraMap A M.functionField a)
     (T : Set (PointsOver A ι))
-    (hT : ∀ φ ∈ T, ∃ _ : (RingHom.ker φ.1).IsMaximal, ∀ f : M.functionField,
-      (∃ s : M.presheaf.stalk x.1, algebraMap _ M.functionField s = f) ↔
-        ∃ a t : A, t ∉ RingHom.ker φ.1 ∧ f = algebraMap A M.functionField a *
+    (hT : ∀ φ ∈ T, ∃ _ : (RingHom.ker φ.val).IsMaximal, ∀ f : M.functionField,
+      (∃ s : M.presheaf.stalk x.val, algebraMap _ M.functionField s = f) ↔
+        ∃ a t : A, t ∉ RingHom.ker φ.val ∧ f = algebraMap A M.functionField a *
           (algebraMap A _ t)⁻¹) :
     T.Finite ∧ T.ncard ≤ curveDeg F p x := by
   classical
   let : Algebra F Ω := ι.toAlgebra
-  let : Algebra F (M.presheaf.stalk x.1) :=
-    ((M.presheaf.germ ⊤ x.1 (by simp)).hom.comp
+  let : Algebra F (M.presheaf.stalk x.val) :=
+    ((M.presheaf.germ ⊤ x.val (by simp)).hom.comp
       ((Scheme.ΓSpecIso (.of F)).inv ≫ p.appTop).hom).toAlgebra
-  set θ : A →+* IsLocalRing.ResidueField (M.presheaf.stalk x.1) :=
-    (IsLocalRing.residue (M.presheaf.stalk x.1)).comp (toStalk x.1 hA)
+  set θ : A →+* IsLocalRing.ResidueField (M.presheaf.stalk x.val) :=
+    (IsLocalRing.residue (M.presheaf.stalk x.val)).comp (toStalk x.val hA)
   have hθc : ∀ c : F, θ (algebraMap F A c) =
-      algebraMap F (IsLocalRing.ResidueField (M.presheaf.stalk x.1)) c := by
+      algebraMap F (IsLocalRing.ResidueField (M.presheaf.stalk x.val)) c := by
     intro c
-    change IsLocalRing.residue _ (toStalk x.1 hA (algebraMap F A c)) = _
+    change IsLocalRing.residue _ (toStalk x.val hA (algebraMap F A c)) = _
     rw [toStalk_algebraMap p hFA]
     rfl
   -- the kernel of every point of `T` is the kernel of `θ`, and `θ` is onto
-  have hker : ∀ φ ∈ T, RingHom.ker φ.1 = RingHom.ker θ := by
+  have hker : ∀ φ ∈ T, RingHom.ker φ.val = RingHom.ker θ := by
     intro φ hφ
     obtain ⟨_, hx⟩ := hT φ hφ
     exact (ker_residue_comp_toStalk hx).symm
@@ -210,22 +211,22 @@ theorem ncard_le_curveDeg {Ω : Type*} [Field Ω] (ι : F →+* Ω) [Algebra.Fin
   have hθs : Function.Surjective θ := surjective_residue_comp_toStalk hx₀
   -- the residue field is finite over `F`
   have : (RingHom.ker θ).IsMaximal := hker φ₀ hφ₀ ▸ hmax
-  have : Module.Finite F (IsLocalRing.ResidueField (M.presheaf.stalk x.1)) :=
+  have : Module.Finite F (IsLocalRing.ResidueField (M.presheaf.stalk x.val)) :=
     module_finite_of_surjective_of_ker_isMaximal θ hθc hθs
   -- a point of `T` factors through `θ`
-  have hfac : ∀ φ ∈ T, ∃ ψ : IsLocalRing.ResidueField (M.presheaf.stalk x.1) →ₐ[F] Ω,
-      ∀ a, ψ (θ a) = φ.1 a := fun φ hφ =>
+  have hfac : ∀ φ ∈ T, ∃ ψ : IsLocalRing.ResidueField (M.presheaf.stalk x.val) →ₐ[F] Ω,
+      ∀ a, ψ (θ a) = φ.val a := fun φ hφ =>
     exists_algHom_comp_eq_of_surjective θ hθc hθs
-      { φ.1 with commutes' := fun c => congrArg (fun g : F →+* Ω => g c) φ.2 }
+      { φ.val with commutes' := fun c => congrArg (fun g : F →+* Ω => g c) φ.property }
       (fun a ha => by rw [← hker φ hφ] at ha; exact ha)
-  have : Nonempty (IsLocalRing.ResidueField (M.presheaf.stalk x.1) →ₐ[F] Ω) :=
+  have : Nonempty (IsLocalRing.ResidueField (M.presheaf.stalk x.val) →ₐ[F] Ω) :=
     ⟨(hfac φ₀ hφ₀).choose⟩
   choose! Ψ hΨ using hfac
   have hinj : Set.InjOn Ψ T := by
     intro φ hφ φ' hφ' h
     refine Subtype.ext (RingHom.ext fun a => ?_)
     rw [← hΨ φ hφ a, ← hΨ φ' hφ' a, h]
-  have : Finite (IsLocalRing.ResidueField (M.presheaf.stalk x.1) →ₐ[F] Ω) := inferInstance
+  have : Finite (IsLocalRing.ResidueField (M.presheaf.stalk x.val) →ₐ[F] Ω) := inferInstance
   have hfin : T.Finite := Set.Finite.of_finite_image (Set.toFinite _) hinj
   refine ⟨hfin, ?_⟩
   rw [← hinj.ncard_image]
@@ -233,27 +234,28 @@ theorem ncard_le_curveDeg {Ω : Type*} [Field Ω] (ι : F →+* Ω) [Algebra.Fin
   rw [Set.ncard_univ]
   refine (card_algHom_le_finrank F _ Ω).trans_eq ?_
   unfold curveDeg
-  rw [Stacks.Chow.residueDegree_eq_finrank_residueField F p x.1]
+  rw [Stacks.Chow.residueDegree_eq_finrank_residueField F p x.val]
 
 include hdvr in
+omit [IsDedekindDomain A] in
 /-- An element of `A` lies in `P` exactly when it vanishes at the place `x_P`. -/
 theorem mem_iff_one_le_curveVal {P : Ideal A} [P.IsMaximal] {x : CurvePlace M}
     (hx : ∀ f : M.functionField,
-      (∃ s : M.presheaf.stalk x.1, algebraMap _ M.functionField s = f) ↔
+      (∃ s : M.presheaf.stalk x.val, algebraMap _ M.functionField s = f) ↔
         ∃ a t : A, t ∉ P ∧ f = algebraMap A M.functionField a * (algebraMap A _ t)⁻¹) (a : A) :
     a ∈ P ↔ ((1 : ℤ) : WithTop ℤ) ≤ curveVal hdvr x (algebraMap A M.functionField a) := by
-  rw [← algebraMap_toStalk x.1 (forall_exists_algebraMap_eq hx) a,
+  rw [← algebraMap_toStalk x.val (forall_exists_algebraMap_eq hx) a,
     one_le_curveVal_algebraMap_iff hdvr x, toStalk_mem_maximalIdeal_iff hx]
 
 omit [IsLocallyNoetherian M] [IsIntegral M] in
 /-- A place of a curve is a closed point: its coheight is one, while the generic point, the only
 other possibility in dimension one, is maximal. -/
 private theorem isClosed_singleton_curvePlace [IsCurve F p] (P₀ : CurvePlace M) :
-    IsClosed ({P₀.1} : Set M) := by
+    IsClosed ({P₀.val} : Set M) := by
   refine Stacks.AlgebraicGeometry.AmpleDimensionOne.isClosed_singleton_of_ne_genericPoint M
     (IsCurve.topologicalKrullDim_eq_one p) fun h => ?_
   have hmax : IsMax (genericPoint M) := fun y _ => genericPoint_specializes y
-  have := P₀.2
+  have := P₀.property
   rw [h, Order.coheight_eq_zero.mpr hmax] at this
   exact zero_ne_one this
 
@@ -297,16 +299,17 @@ private theorem ker_ne_bot_of_twisted {Ω : Type*} [Field Ω] (σ : A ≃+* A) {
   exact absurd h0 (by decide)
 
 include hdvr hFA in
+omit [IsDedekindDomain A] in
 /-- **Counting the twisted points through their places.** A finite set `s` of twisted points maps
 to places with fibres of size at most the degree, and the twisted Stepanov bound `hγ` limits the
 total degree of the places other than `P₀`. -/
 private theorem card_le_of_subset_twisted {Ω : Type*} [Field Ω] (ι : F →+* Ω)
     [Algebra.FiniteType F A] (P₀ : CurvePlace M) (hP₀ : curveDeg F p P₀ = 1) (Q c : ℕ)
-    (T : Set (PointsOver A ι)) (hmax : ∀ φ ∈ T, (RingHom.ker φ.1).IsMaximal)
+    (T : Set (PointsOver A ι)) (hmax : ∀ φ ∈ T, (RingHom.ker φ.val).IsMaximal)
     (X : PointsOver A ι → CurvePlace M)
     (hX : ∀ φ ∈ T, ∀ f : M.functionField,
-      (∃ s : M.presheaf.stalk (X φ).1, algebraMap _ M.functionField s = f) ↔
-        ∃ a t : A, t ∉ RingHom.ker φ.1 ∧ f = algebraMap A M.functionField a *
+      (∃ s : M.presheaf.stalk (X φ).val, algebraMap _ M.functionField s = f) ↔
+        ∃ a t : A, t ∉ RingHom.ker φ.val ∧ f = algebraMap A M.functionField a *
           (algebraMap A _ t)⁻¹)
     (τ : M.functionField → M.functionField)
     (hcong : ∀ φ ∈ T, ∀ y, 0 ≤ curveVal hdvr (X φ) y →
@@ -362,17 +365,18 @@ include hdvr hFA in
 ring automorphism of finite order of `A` fixing `F`. There is `γ` such that for `Q = r²`,
 `r = p ^ e > γ² + 3γ + 1`, the `σ`-twisted points `φ : A → Ω` over `ι`
 (`φ(σ a) = φ(a) ^ Q`) number at most `Q + (2γ + 1) r`. -/
-theorem ncard_twisted_le [Fintype F] (pr : ℕ) [Fact pr.Prime] [CharP F pr] [IsProper p]
+theorem ncard_twisted_le [Finite F] (pr : ℕ) [Fact pr.Prime] [CharP F pr] [IsProper p]
     [IsCurve F p] [Algebra.FiniteType F A] (P₀ : CurvePlace M)
     (hsurj : Function.Surjective fun c : F =>
-      IsLocalRing.residue (M.presheaf.stalk P₀.1) ((fieldToStalk p P₀.1).hom c))
+      IsLocalRing.residue (M.presheaf.stalk P₀.val) ((fieldToStalk p P₀.val).hom c))
     (σ : A ≃+* A) (hσF : ∀ c, σ (algebraMap F A c) = algebraMap F A c) {N : ℕ} (hN0 : N ≠ 0)
     (hN : ∀ a, (⇑σ)^[N] a = a) {Ω : Type*} [Field Ω] (ι : F →+* Ω) :
     ∃ γ : ℕ, ∀ e : ℕ, γ ^ 2 + 3 * γ + 1 < pr ^ e →
-      {φ : PointsOver A ι | ∀ a, φ.1 (σ a) = φ.1 a ^ (pr ^ e * pr ^ e)}.Finite ∧
-      {φ : PointsOver A ι | ∀ a, φ.1 (σ a) = φ.1 a ^ (pr ^ e * pr ^ e)}.ncard ≤
+      {φ : PointsOver A ι | ∀ a, φ.val (σ a) = φ.val a ^ (pr ^ e * pr ^ e)}.Finite ∧
+      {φ : PointsOver A ι | ∀ a, φ.val (σ a) = φ.val a ^ (pr ^ e * pr ^ e)}.ncard ≤
         pr ^ e * pr ^ e + (2 * γ + 1) * pr ^ e := by
   classical
+  have := Fintype.ofFinite F
   set τ : M.functionField ≃+* M.functionField :=
     IsFractionRing.ringEquivOfRingEquiv (K := M.functionField) (L := M.functionField) σ
   have hτ : ∀ a, τ (algebraMap A M.functionField a) = algebraMap A M.functionField (σ a) :=
@@ -385,15 +389,12 @@ theorem ncard_twisted_le [Fintype F] (pr : ℕ) [Fact pr.Prime] [CharP F pr] [Is
   have hP₀ : curveDeg F p P₀ = 1 := curveDeg_eq_one_of_surjective p P₀ hsurj
   have hP₁ : curveDeg F p P₁ = 1 := curveDeg_eq_one_of_surjective p P₁
     (surjective_residue_of_curveVal_ringEquiv p hdvr τ hτF hP₁val hsurj)
-  have hcl : IsClosed ({P₀.1} : Set M) := isClosed_singleton_curvePlace p P₀
+  have hcl : IsClosed ({P₀.val} : Set M) := isClosed_singleton_curvePlace p P₀
   obtain ⟨γ, hγ⟩ := exists_sum_curveDeg_add_one_le_twisted p hdvr pr P₀ P₁ hcl hP₀ hP₁ hsurj τ
     hmaps
   refine ⟨γ, fun e he => ?_⟩
   set Q := pr ^ e * pr ^ e with hQ
-  have hQ0 : Q ≠ 0 := by
-    have := (Fact.out : pr.Prime).pos
-    positivity
-  set T := {φ : PointsOver A ι | ∀ a, φ.1 (σ a) = φ.1 a ^ Q} with hTdef
+  set T := {φ : PointsOver A ι | ∀ a, φ.val (σ a) = φ.val a ^ Q} with hTdef
   have hF : ∀ c : F, ∃ a : A, algebraMap A M.functionField a =
       (fieldToStalk p (genericPoint M)).hom c := fun c => ⟨_, hFA c⟩
   -- the kernel of a twisted point is a nonzero maximal ideal
@@ -403,13 +404,13 @@ theorem ncard_twisted_le [Fintype F] (pr : ℕ) [Fact pr.Prime] [CharP F pr] [Is
     have h2 : 1 < pr ^ e := lt_of_le_of_lt (by omega) he
     nlinarith)
   obtain ⟨hRfin, -⟩ := setOf_pow_eq_self_finite_ncard_le (Ω := Ω) hQN
-  have hmax : ∀ φ ∈ T, (RingHom.ker φ.1).IsMaximal :=
-    fun φ hφ => isMaximal_ker_of_twisted σ hN hRfin φ.1 hφ
-  have hbot : ∀ φ ∈ T, RingHom.ker φ.1 ≠ ⊥ :=
-    fun φ hφ => ker_ne_bot_of_twisted hdvr σ hN P₀ hRfin φ.1 hφ
+  have hmax : ∀ φ ∈ T, (RingHom.ker φ.val).IsMaximal :=
+    fun φ hφ => isMaximal_ker_of_twisted σ hN hRfin φ.val hφ
+  have hbot : ∀ φ ∈ T, RingHom.ker φ.val ≠ ⊥ :=
+    fun φ hφ => ker_ne_bot_of_twisted hdvr σ hN P₀ hRfin φ.val hφ
   have hplace : ∀ φ ∈ T, ∃ x : CurvePlace M, ∀ f : M.functionField,
-      (∃ s : M.presheaf.stalk x.1, algebraMap _ M.functionField s = f) ↔
-        ∃ a t : A, t ∉ RingHom.ker φ.1 ∧ f = algebraMap A M.functionField a *
+      (∃ s : M.presheaf.stalk x.val, algebraMap _ M.functionField s = f) ↔
+        ∃ a t : A, t ∉ RingHom.ker φ.val ∧ f = algebraMap A M.functionField a *
           (algebraMap A _ t)⁻¹ := by
     intro φ hφ
     have := hmax φ hφ
@@ -421,7 +422,7 @@ theorem ncard_twisted_le [Fintype F] (pr : ℕ) [Fact pr.Prime] [CharP F pr] [Is
       ((1 : ℤ) : WithTop ℤ) ≤ curveVal hdvr (X φ) (τ y - y ^ Q) := by
     intro φ hφ y hy
     have := hmax φ hφ
-    exact one_le_curveVal_sub_pow_of_twisted p hdvr hFA σ Q hQ0 φ.1 hφ (X φ) (hX φ hφ) y hy
+    exact one_le_curveVal_sub_pow_of_twisted hdvr σ Q φ.val hφ (X φ) (hX φ hφ) y hy
   -- the bound for finite sets of twisted points, hence for all of `T`
   exact finite_and_ncard_le_of_card_le T _ fun s hs =>
     card_le_of_subset_twisted p hdvr hFA ι P₀ hP₀ Q _ T hmax X hX τ hcong (hγ e he) s hs

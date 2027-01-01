@@ -77,7 +77,7 @@ abbrev freeQuotient := (T →₀ P.Ring) ⧸ trivialRelationsFree P
 
 /-- Each trivial relation `f_s e_t - f_t e_s` lies in the kernel of `ρ`. -/
 theorem relationMap_trivialRelation (s t : T) : relationMap P (trivialRelation P s t) = 0 :=
-  LinearMap.mem_ker.1 (trivialRelationInRelations P s t).2
+  LinearMap.mem_ker.1 (trivialRelationInRelations P s t).property
 
 /-- The trivial relations are relations: `TrivRel ⊆ Rel`. -/
 theorem trivialRelationsFree_le_relations : trivialRelationsFree P ≤ relations P :=
@@ -146,7 +146,7 @@ theorem relationQuotientToFree_injective : Function.Injective (relationQuotientT
 theorem freeQuotientRelationMap_relationQuotientToFree (x : relationQuotient P) :
     freeQuotientRelationMap P (relationQuotientToFree P x) = 0 := by
   obtain ⟨r, rfl⟩ := Submodule.mkQ_surjective _ x
-  exact LinearMap.mem_ker.1 r.2
+  exact LinearMap.mem_ker.1 r.property
 
 /-- Every element of the kernel of `freeQuotientRelationMap : F/TrivRel → P` lies in the image of
 `Rel/TrivRel`. -/
@@ -230,11 +230,11 @@ theorem ker_smul_mk_eq {b : P.Ring} (hb : b ∈ P.ker) {u u' : T →₀ P.Ring}
   exact ker_smul_mem_trivialRelationsFree P hb (by rw [map_sub, h, sub_self])
 
 /-- An element of `F` mapping to a given element of `I`. -/
-def kerLift (a : P.ker) : T →₀ P.Ring := (exists_relationMap_eq P a a.2).choose
+def kerLift (a : P.ker) : T →₀ P.Ring := (exists_relationMap_eq P a a.property).choose
 
 /-- The element `kerLift P a` of `F` maps to `a` under `ρ`. -/
 theorem relationMap_kerLift (a : P.ker) : relationMap P (kerLift P a) = a :=
-  (exists_relationMap_eq P a a.2).choose_spec
+  (exists_relationMap_eq P a a.property).choose_spec
 
 /-- The map `μ : I ⊗_P I → F/TrivRel`, `ρ(u) ⊗ b ↦ b u`. -/
 def kerTensorRelation : P.ker ⊗[P.Ring] P.ker →ₗ[P.Ring] freeQuotient P :=
@@ -242,10 +242,10 @@ def kerTensorRelation : P.ker ⊗[P.Ring] P.ker →ₗ[P.Ring] freeQuotient P :=
     (fun a b : P.ker ↦ (b : P.Ring) • (Submodule.Quotient.mk (kerLift P a) : freeQuotient P))
     (fun a a' b ↦ by
       rw [← smul_add, ← Submodule.Quotient.mk_add]
-      exact ker_smul_mk_eq P b.2 (by simp [relationMap_kerLift]))
+      exact ker_smul_mk_eq P b.property (by simp [relationMap_kerLift]))
     (fun c a b ↦ by
       rw [smul_comm c, ← Submodule.Quotient.mk_smul]
-      exact ker_smul_mk_eq P b.2 (by simp [relationMap_kerLift]))
+      exact ker_smul_mk_eq P b.property (by simp [relationMap_kerLift]))
     (fun a b b' ↦ by rw [Submodule.coe_add, add_smul])
     (fun c a b ↦ by rw [Submodule.coe_smul, smul_eq_mul, mul_smul])
 
@@ -253,7 +253,7 @@ def kerTensorRelation : P.ker ⊗[P.Ring] P.ker →ₗ[P.Ring] freeQuotient P :=
 theorem kerTensorRelation_tmul (a b : P.ker) (u : T →₀ P.Ring) (hu : relationMap P u = a) :
     kerTensorRelation P (a ⊗ₜ b) = (b : P.Ring) • Submodule.Quotient.mk u := by
   change (b : P.Ring) • (Submodule.Quotient.mk (kerLift P a) : freeQuotient P) = _
-  exact ker_smul_mk_eq P b.2 (by rw [relationMap_kerLift, hu])
+  exact ker_smul_mk_eq P b.property (by rw [relationMap_kerLift, hu])
 
 /-- `μ` is symmetric: `μ(a ⊗ b) = μ(b ⊗ a)`. -/
 theorem kerTensorRelation_comm (a b : P.ker) :
@@ -307,7 +307,7 @@ def relationMapToKer : (T →₀ P.Ring) →ₗ[P.Ring] P.ker :=
 /-- The map `relationMapToKer : F → I` is surjective. -/
 theorem relationMapToKer_surjective : Function.Surjective (relationMapToKer P) := by
   intro a
-  obtain ⟨u, hu⟩ := exists_relationMap_eq P a a.2
+  obtain ⟨u, hu⟩ := exists_relationMap_eq P a a.property
   exact ⟨u, Subtype.ext hu⟩
 
 /-- `μ ∘ (ρ ⊗ id_I) : F ⊗_P I → F/TrivRel` is `freeTensorKer` followed by the projection

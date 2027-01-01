@@ -154,7 +154,7 @@ theorem exists_isChartwiseTensorMul (hLqc : L.IsQuasicoherentOnSite)
   set T : Sieve V := Sieve.ofArrows
     (fun i : Σ W : SmallEtale B S hS X,
       {g : W ⟶ V // IsAffine (smallEtaleScheme B S hS X W)} ↦ i.1)
-    (fun i ↦ i.2.1)
+    (fun i ↦ i.2.val)
   have hT : T ∈ SmallEtale.topology B S hS X V := by
     obtain ⟨I, Y, a, hYaff, hcov, -⟩ := SmallEtale.exists_affine_etale_ofArrows B S hS X V
     refine (SmallEtale.topology B S hS X).superset_covering ?_ hcov
@@ -170,9 +170,9 @@ theorem exists_isChartwiseTensorMul (hLqc : L.IsQuasicoherentOnSite)
           t.eval (op i.1) = toMeromorphicSectionSheaf B S hS X hX N i.1 xy.2 := by
     intro i
     obtain ⟨x, hx⟩ := exists_eval_eq_toMeromorphicSectionSheaf_of_isAffine B S hS hX hwa hfin
-      L hLqc s i.1 i.2.2
+      L hLqc s i.1 i.2.property
     obtain ⟨y, hy⟩ := exists_eval_eq_toMeromorphicSectionSheaf_of_isAffine B S hS hX hwa hfin
-      N hNqc t i.1 i.2.2
+      N hNqc t i.1 i.2.property
     exact ⟨⟨x, y⟩, hx, hy⟩
   set P : (i : Σ W : SmallEtale B S hS X,
       {g : W ⟶ V // IsAffine (smallEtaleScheme B S hS X W)}) →

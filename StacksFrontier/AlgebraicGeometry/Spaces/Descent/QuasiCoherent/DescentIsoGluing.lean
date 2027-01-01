@@ -116,7 +116,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 section Gluing
 
-variable {R : AlgebraicSpaces B S hS} (N : Modules.{u, u} B S hS R.1 R.2)
+variable {R : AlgebraicSpaces B S hS} (N : Modules.{u, u} B S hS R.obj R.property)
   {A : AlgebraicSpaces B S hS} (c₁ c₂ : A ⟶ R)
 
 /-- An isomorphism of the inverse images of `N` along the two composites `q ≫ c₁` and `q ≫ c₂`,
@@ -263,7 +263,7 @@ proved: a declaration whose statement is
 isomorphisms of iterated inverse images, proved by introducing the two indices, is a
 kernel deterministic timeout, while instantiating this one at that family is free — the
 substitution asks for no conversion at all. -/
-theorem isPairwiseCompatible_mk {M M' : Modules.{u, u} B S hS A.1 A.2}
+theorem isPairwiseCompatible_mk {M M' : Modules.{u, u} B S hS A.obj A.property}
     (w : ∀ k, (modulePullback B S hS (c k)).obj M ⟶ (modulePullback B S hS (c k)).obj M')
     (h : ∀ k k', (modulePullback B S hS (pairFst B S hS Z c k k')).map (w k) ≫
         (canonicalComparison (pairFst B S hS Z c k k') (pairSnd B S hS Z c k k') (c k) (c k')
@@ -278,7 +278,7 @@ end Compatible
 
 section Glued
 
-variable {R : AlgebraicSpaces B S hS} (N : Modules.{u, u} B S hS R.1 R.2)
+variable {R : AlgebraicSpaces B S hS} (N : Modules.{u, u} B S hS R.obj R.property)
   {A : AlgebraicSpaces B S hS} (c₁ c₂ : A ⟶ R)
   {I : Type v} (Z : I → AlgebraicSpaces B S hS) (c : ∀ k, Z k ⟶ A)
   (x y : ∀ k, Z k ⟶ R) (hx : ∀ k, c k ≫ c₁ = x k) (hy : ∀ k, c k ≫ c₂ = y k)

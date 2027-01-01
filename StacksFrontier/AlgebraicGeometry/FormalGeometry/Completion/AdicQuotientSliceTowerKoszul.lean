@@ -1,8 +1,7 @@
 module
 
 public import StacksFrontier.AlgebraicGeometry.FormalGeometry.Completion.AdicQuotientSliceTowerDescent
-public import
-  StacksFrontier.AlgebraicGeometry.FormalGeometry.DerivedCompletionRinged.KoszulAdicQuotientTowerOffset
+public import StacksFrontier.AlgebraicGeometry.FormalGeometry.DerivedCompletionRinged.KoszulAdicQuotientTowerOffset
 public import StacksFrontier.AlgebraicGeometry.FormalGeometry.DerivedCompletionRinged.KoszulAdicAffineSliceDerivedLimit
 public import StacksFrontier.AlgebraicGeometry.FormalGeometry.DerivedCompletionRinged.GlobalSectionsCompletionGenerated
 public import StacksCore.Tactic.StacksAttribute
@@ -105,6 +104,9 @@ family and yields a non-canonical isomorphism rather than the invertibility of t
 * [Stacks Project, Tag 0A0E](https://stacks.math.columbia.edu/tag/0A0E)
 -/
 
+attribute [local instance]
+  Stacks.Algebraization.isRightAdjoint_ι_isDerivedComplete_idealSheafSiteSubmodule
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -163,6 +165,7 @@ theorem isDerivedComplete_restrict_single_adicQuotientSystem_obj (V : X.Opens) (
     (isDerivedComplete_single_adicQuotientSystem_obj I ℱ n)
   exact h
 
+omit [_root_.SheafOfModules.IsCoherent ℱ] in
 /-- **`Stacks.Algebraization.restrictCompletionToAdicQuotient` is the only map out of `(ℱ|_V)^∧`
 restricting along the completion unit of the slice to the restriction of the quotient projection
 `ℱ ⟶ ℱ/𝓘ⁿℱ`.** The restricted term is derived complete along `𝓘|_V`
@@ -204,6 +207,7 @@ theorem eq_restrictCompletionToAdicQuotient (V : X.Opens) (n : ℕ)
 
 /-! ### The slice's own canonical maps, pinned -/
 
+omit [_root_.SheafOfModules.IsCoherent ℱ] in
 /-- **The slice's canonical map `(ℱ|_V)^∧ ⟶ ((ℱ|_V)/(𝓘|_V)ⁿ(ℱ|_V))[0]`, pinned.** Composing it
 with the completion unit of the slice gives the comparison
 `((ℱ|_V)[0]) ≅ (ℱ[0])|_V` of [Stacks, Tag 0942] followed by the quotient projection
@@ -283,97 +287,97 @@ from the Čech model of the completion to the reflector by
 `AlgebraicGeometry.RingedSite.exists_iso_derivedCompletion_completionFunctor_obj`, and the
 comparison `((ℱ|_V)[0]) ≅ (ℱ[0])|_V` of [Stacks, Tag 0942]. -/
 theorem exists_isDerivedLimitWithProjections_idealSmulQuotientTower_of_eq
-    (U : X.affineOpens) {r : ℕ} (g : Fin r → Γ(X, U.1))
+    (U : X.affineOpens) {r : ℕ} (g : Fin r → Γ(X, U.val))
     (J : SheafOfModules.Submodule (SheafOfModules.unit
-      ((Stacks.SheafOfModules.Tensor.ringSheaf ((opensRingedSite X.sheaf).over U.1).O))))
+      ((Stacks.SheafOfModules.Tensor.ringSheaf ((opensRingedSite X.sheaf).over U.val).O))))
     [(ObjectProperty.ι (AlgebraicGeometry.RingedSite.IsDerivedComplete.{u, u, u, u}
-      ((opensRingedSite X.sheaf).over U.1) J)).IsRightAdjoint]
+      ((opensRingedSite X.sheaf).over U.val) J)).IsRightAdjoint]
     (hJ : J = generatedIdealSheaf
-      (fun i => globalSectionOfSection (opensRingedSite X.sheaf) U.1 (g i))) :
+      (fun i => globalSectionOfSection (opensRingedSite X.sheaf) U.val (g i))) :
     ∃ (hp : HasProduct (fun n : ℕ =>
         (Stacks.Sites.idealSmulQuotientTower
-              ((restrictModulesToSlice (opensRingedSite X.sheaf) U.1).obj ℱ) J ⋙
+              ((restrictModulesToSlice (opensRingedSite X.sheaf) U.val).obj ℱ) J ⋙
             DerivedCategory.singleFunctor
               (AlgebraicGeometry.RingedSite.Modules.{u, u, u}
-                ((opensRingedSite X.sheaf).over U.1)) 0).obj ⟨n⟩))
-      (π : ∀ n : ℕ, (derivedCompletion ((opensRingedSite X.sheaf).over U.1) J).obj
+                ((opensRingedSite X.sheaf).over U.val)) 0).obj ⟨n⟩))
+      (π : ∀ n : ℕ, (derivedCompletion ((opensRingedSite X.sheaf).over U.val) J).obj
           ((SheafOfModules.overFunctor.{u}
             ((Stacks.SheafOfModules.Tensor.ringSheaf (opensRingedSite X.sheaf).O))
-            U.1).mapDerivedCategory.obj
+            U.val).mapDerivedCategory.obj
             ((DerivedCategory.singleFunctor (SheafOfModules.{u}
               ((Stacks.SheafOfModules.Tensor.ringSheaf (opensRingedSite X.sheaf).O))) 0).obj
               (ℱ : SheafOfModules.{u}
                 ((Stacks.SheafOfModules.Tensor.ringSheaf (opensRingedSite X.sheaf).O))))) ⟶
         (Stacks.Sites.idealSmulQuotientTower
-              ((restrictModulesToSlice (opensRingedSite X.sheaf) U.1).obj ℱ) J ⋙
+              ((restrictModulesToSlice (opensRingedSite X.sheaf) U.val).obj ℱ) J ⋙
             DerivedCategory.singleFunctor
               (AlgebraicGeometry.RingedSite.Modules.{u, u, u}
-                ((opensRingedSite X.sheaf).over U.1)) 0).obj ⟨n⟩),
-      (∀ n : ℕ, (derivedCompletionUnit ((opensRingedSite X.sheaf).over U.1) J).app _ ≫ π n =
+                ((opensRingedSite X.sheaf).over U.val)) 0).obj ⟨n⟩),
+      (∀ n : ℕ, (derivedCompletionUnit ((opensRingedSite X.sheaf).over U.val) J).app _ ≫ π n =
           ((SheafOfModules.overFunctor.{u}
             ((Stacks.SheafOfModules.Tensor.ringSheaf (opensRingedSite X.sheaf).O))
-                U.1).mapDerivedCategorySingleFunctor 0).hom.app
+                U.val).mapDerivedCategorySingleFunctor 0).hom.app
               (ℱ : SheafOfModules.{u}
                 ((Stacks.SheafOfModules.Tensor.ringSheaf (opensRingedSite X.sheaf).O))) ≫
             (DerivedCategory.singleFunctor
               (AlgebraicGeometry.RingedSite.Modules.{u, u, u}
-                ((opensRingedSite X.sheaf).over U.1)) 0).map
+                ((opensRingedSite X.sheaf).over U.val)) 0).map
               (Stacks.Sites.idealSmulQuotientπ
-                ((restrictModulesToSlice (opensRingedSite X.sheaf) U.1).obj ℱ)
-                (Stacks.Sites.idealPow (O := ((opensRingedSite X.sheaf).over U.1).O) J n))) ∧
+                ((restrictModulesToSlice (opensRingedSite X.sheaf) U.val).obj ℱ)
+                (Stacks.Sites.idealPow (O := ((opensRingedSite X.sheaf).over U.val).O) J n))) ∧
         @NoetherianAdicCompletion.IsDerivedLimitWithProjections _ _ _ _ _ _ _
           (Stacks.Sites.idealSmulQuotientTower
-              ((restrictModulesToSlice (opensRingedSite X.sheaf) U.1).obj ℱ) J ⋙
+              ((restrictModulesToSlice (opensRingedSite X.sheaf) U.val).obj ℱ) J ⋙
             DerivedCategory.singleFunctor
               (AlgebraicGeometry.RingedSite.Modules.{u, u, u}
-                ((opensRingedSite X.sheaf).over U.1)) 0) hp
-          ((derivedCompletion ((opensRingedSite X.sheaf).over U.1) J).obj
+                ((opensRingedSite X.sheaf).over U.val)) 0) hp
+          ((derivedCompletion ((opensRingedSite X.sheaf).over U.val) J).obj
             ((SheafOfModules.overFunctor.{u}
               ((Stacks.SheafOfModules.Tensor.ringSheaf (opensRingedSite X.sheaf).O))
-              U.1).mapDerivedCategory.obj
+              U.val).mapDerivedCategory.obj
               ((DerivedCategory.singleFunctor (SheafOfModules.{u}
                 ((Stacks.SheafOfModules.Tensor.ringSheaf (opensRingedSite X.sheaf).O))) 0).obj
                 (ℱ : SheafOfModules.{u}
                   ((Stacks.SheafOfModules.Tensor.ringSheaf (opensRingedSite X.sheaf).O)))))) π := by
   subst hJ
   have hK := AlgebraicGeometry.RingedSite.isDerivedLimitWithProjections_koszulTopSingle_completion
-    ((opensRingedSite X.sheaf).over U.1)
-    (fun i => globalSectionOfSection (opensRingedSite X.sheaf) U.1 (g i))
-    ((restrictModulesToSlice (opensRingedSite X.sheaf) U.1).obj ℱ)
+    ((opensRingedSite X.sheaf).over U.val)
+    (fun i => globalSectionOfSection (opensRingedSite X.sheaf) U.val (g i))
+    ((restrictModulesToSlice (opensRingedSite X.sheaf) U.val).obj ℱ)
     (fun n p hp =>
       Stacks.KoszulProZero.exists_koszulDualSystemOn_over_homologyMap_eq_zero_of_section
         X ℱ U g n p hp)
   have hK2 := hK.comp_of_hasEventualInverses
     (Functor.whiskerRight
       (AlgebraicGeometry.RingedSite.koszulTopHomologyToIdealSmulQuotientTower
-        ((opensRingedSite X.sheaf).over U.1)
-        (fun i => globalSectionOfSection (opensRingedSite X.sheaf) U.1 (g i))
-        ((restrictModulesToSlice (opensRingedSite X.sheaf) U.1).obj ℱ) (r : ℤ) koszulTopDeg_eq)
+        ((opensRingedSite X.sheaf).over U.val)
+        (fun i => globalSectionOfSection (opensRingedSite X.sheaf) U.val (g i))
+        ((restrictModulesToSlice (opensRingedSite X.sheaf) U.val).obj ℱ) (r : ℤ) koszulTopDeg_eq)
       (DerivedCategory.singleFunctor
         (AlgebraicGeometry.RingedSite.Modules.{u, u, u}
-          ((opensRingedSite X.sheaf).over U.1)) 0))
+          ((opensRingedSite X.sheaf).over U.val)) 0))
     ((AlgebraicGeometry.RingedSite.hasEventualInverses_koszulTopHomologyToIdealSmulQuotientTower
-      ((opensRingedSite X.sheaf).over U.1)
-      (fun i => globalSectionOfSection (opensRingedSite X.sheaf) U.1 (g i))
-      ((restrictModulesToSlice (opensRingedSite X.sheaf) U.1).obj ℱ) (r : ℤ)
+      ((opensRingedSite X.sheaf).over U.val)
+      (fun i => globalSectionOfSection (opensRingedSite X.sheaf) U.val (g i))
+      ((restrictModulesToSlice (opensRingedSite X.sheaf) U.val).obj ℱ) (r : ℤ)
       koszulTopDeg_eq).whiskerRight _)
   obtain ⟨θ, hθ⟩ :=
     AlgebraicGeometry.RingedSite.exists_iso_derivedCompletion_completionFunctor_obj
-    ((opensRingedSite X.sheaf).over U.1)
-    (fun i => globalSectionOfSection (opensRingedSite X.sheaf) U.1 (g i))
+    ((opensRingedSite X.sheaf).over U.val)
+    (fun i => globalSectionOfSection (opensRingedSite X.sheaf) U.val (g i))
     ((SheafOfModules.overFunctor.{u}
       ((Stacks.SheafOfModules.Tensor.ringSheaf (opensRingedSite X.sheaf).O))
-      U.1).mapDerivedCategory.obj
+      U.val).mapDerivedCategory.obj
       ((DerivedCategory.singleFunctor (SheafOfModules.{u}
         ((Stacks.SheafOfModules.Tensor.ringSheaf (opensRingedSite X.sheaf).O))) 0).obj
         (ℱ : SheafOfModules.{u}
           ((Stacks.SheafOfModules.Tensor.ringSheaf (opensRingedSite X.sheaf).O)))))
   refine ⟨inferInstance, _, ?_, hK2.of_iso (θ ≪≫
-    (AlgebraicGeometry.RingedSite.completionFunctor ((opensRingedSite X.sheaf).over U.1)
-      (fun i => globalSectionOfSection (opensRingedSite X.sheaf) U.1 (g i))).mapIso
+    (AlgebraicGeometry.RingedSite.completionFunctor ((opensRingedSite X.sheaf).over U.val)
+      (fun i => globalSectionOfSection (opensRingedSite X.sheaf) U.val (g i))).mapIso
       (((SheafOfModules.overFunctor.{u}
         ((Stacks.SheafOfModules.Tensor.ringSheaf (opensRingedSite X.sheaf).O))
-        U.1).mapDerivedCategorySingleFunctor 0).app
+        U.val).mapDerivedCategorySingleFunctor 0).app
         (ℱ : SheafOfModules.{u}
           ((Stacks.SheafOfModules.Tensor.ringSheaf (opensRingedSite X.sheaf).O)))))⟩
   intro n
@@ -381,20 +385,20 @@ theorem exists_isDerivedLimitWithProjections_idealSmulQuotientTower_of_eq
   refine Eq.trans (eq_whisker
     ((Category.assoc _ _ _).symm.trans
       ((eq_whisker hθ _).trans
-        (((AlgebraicGeometry.RingedSite.completionUnit ((opensRingedSite X.sheaf).over U.1)
-          (fun i => globalSectionOfSection (opensRingedSite X.sheaf) U.1 (g i))).naturality
+        (((AlgebraicGeometry.RingedSite.completionUnit ((opensRingedSite X.sheaf).over U.val)
+          (fun i => globalSectionOfSection (opensRingedSite X.sheaf) U.val (g i))).naturality
           (((SheafOfModules.overFunctor.{u}
             ((Stacks.SheafOfModules.Tensor.ringSheaf (opensRingedSite X.sheaf).O))
-            U.1).mapDerivedCategorySingleFunctor 0).hom.app
+            U.val).mapDerivedCategorySingleFunctor 0).hom.app
             (ℱ : SheafOfModules.{u}
               ((Stacks.SheafOfModules.Tensor.ringSheaf (opensRingedSite X.sheaf).O))))).symm)))
     _) ?_
   refine Eq.trans (Category.assoc _ _ _) ?_
   exact whisker_eq _
     (AlgebraicGeometry.RingedSite.completionUnit_app_comp_koszulTopSingleProjection_comp_map_eq
-      ((opensRingedSite X.sheaf).over U.1)
-      (fun i => globalSectionOfSection (opensRingedSite X.sheaf) U.1 (g i))
-      ((restrictModulesToSlice (opensRingedSite X.sheaf) U.1).obj ℱ) n)
+      ((opensRingedSite X.sheaf).over U.val)
+      (fun i => globalSectionOfSection (opensRingedSite X.sheaf) U.val (g i))
+      ((restrictModulesToSlice (opensRingedSite X.sheaf) U.val).obj ℱ) n)
 
 /-! ### The per-affine-slice presentation through the slice's own canonical maps -/
 
@@ -414,42 +418,42 @@ theorem exists_isDerivedLimitWithProjections_completionToAdicQuotientSliceTower
     (U : X.affineOpens) :
     ∃ h : HasProduct (fun n : ℕ =>
         (Stacks.Sites.idealSmulQuotientTower
-              ((restrictModulesToSlice (opensRingedSite X.sheaf) U.1).obj ℱ)
-              (overIdeal (idealSheafSiteSubmodule I) U.1) ⋙
+              ((restrictModulesToSlice (opensRingedSite X.sheaf) U.val).obj ℱ)
+              (overIdeal (idealSheafSiteSubmodule I) U.val) ⋙
             DerivedCategory.singleFunctor
               (AlgebraicGeometry.RingedSite.Modules.{u, u, u}
-                ((opensRingedSite X.sheaf).over U.1)) 0).obj ⟨n⟩),
+                ((opensRingedSite X.sheaf).over U.val)) 0).obj ⟨n⟩),
       @NoetherianAdicCompletion.IsDerivedLimitWithProjections _ _ _ _ _ _ _
         (Stacks.Sites.idealSmulQuotientTower
-            ((restrictModulesToSlice (opensRingedSite X.sheaf) U.1).obj ℱ)
-            (overIdeal (idealSheafSiteSubmodule I) U.1) ⋙
+            ((restrictModulesToSlice (opensRingedSite X.sheaf) U.val).obj ℱ)
+            (overIdeal (idealSheafSiteSubmodule I) U.val) ⋙
           DerivedCategory.singleFunctor
             (AlgebraicGeometry.RingedSite.Modules.{u, u, u}
-              ((opensRingedSite X.sheaf).over U.1)) 0) h
-        ((derivedCompletion ((opensRingedSite X.sheaf).over U.1)
-          (overIdeal (idealSheafSiteSubmodule I) U.1)).obj
+              ((opensRingedSite X.sheaf).over U.val)) 0) h
+        ((derivedCompletion ((opensRingedSite X.sheaf).over U.val)
+          (overIdeal (idealSheafSiteSubmodule I) U.val)).obj
           ((SheafOfModules.overFunctor.{u}
             ((Stacks.SheafOfModules.Tensor.ringSheaf (opensRingedSite X.sheaf).O))
-            U.1).mapDerivedCategory.obj
+            U.val).mapDerivedCategory.obj
             ((DerivedCategory.singleFunctor (SheafOfModules.{u}
               ((Stacks.SheafOfModules.Tensor.ringSheaf (opensRingedSite X.sheaf).O))) 0).obj
               (ℱ : SheafOfModules.{u}
                 ((Stacks.SheafOfModules.Tensor.ringSheaf (opensRingedSite X.sheaf).O))))))
-        (completionToAdicQuotientSliceTower I ℱ U.1) := by
+        (completionToAdicQuotientSliceTower I ℱ U.val) := by
   obtain ⟨r, g, hgen⟩ :=
     Stacks.KoszulProZero.exists_eq_generatedIdealSheaf_overIdeal_affine X I U
   obtain ⟨hp, π, hπ, hlim⟩ :=
     exists_isDerivedLimitWithProjections_idealSmulQuotientTower_of_eq ℱ U g
-      (overIdeal (idealSheafSiteSubmodule I) U.1) hgen
+      (overIdeal (idealSheafSiteSubmodule I) U.val) hgen
   refine ⟨hp, ?_⟩
-  have hπeq : π = completionToAdicQuotientSliceTower I ℱ U.1 := by
+  have hπeq : π = completionToAdicQuotientSliceTower I ℱ U.val := by
     funext n
-    have hc := congrFun (completionToAdicQuotientSliceTower_comp_inv_app I ℱ U.1) n
+    have hc := congrFun (completionToAdicQuotientSliceTower_comp_inv_app I ℱ U.val) n
     refine (Iso.cancel_iso_inv_right _ _
-      ((adicQuotientSliceDerivedTowerIso I ℱ U.1).app ⟨n⟩)).1 ?_
-    refine (eq_restrictCompletionToAdicQuotient I ℱ U.1 n ?_).trans hc.symm
+      ((adicQuotientSliceDerivedTowerIso I ℱ U.val).app ⟨n⟩)).1 ?_
+    refine (eq_restrictCompletionToAdicQuotient I ℱ U.val n ?_).trans hc.symm
     erw [← Category.assoc, hπ n,
-      ← derivedCompletionUnit_comp_completionToAdicQuotientSliceTower I ℱ U.1 n, Category.assoc,
+      ← derivedCompletionUnit_comp_completionToAdicQuotientSliceTower I ℱ U.val n, Category.assoc,
       hc, derivedCompletionUnit_comp_restrictCompletionToAdicQuotient]
   exact hπeq ▸ hlim
 

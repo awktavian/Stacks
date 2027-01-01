@@ -285,19 +285,21 @@ theorem exists_piece
   rw [← Scheme.Modules.isFiniteLocallyFreeOfRank_iff] at hQ
   obtain ⟨V, hz'V⟩ := TopologicalSpace.Opens.mem_iSup.mp
     ((iSup_affineOpens_eq_top (pullback j c.ι)).ge (Set.mem_univ z'))
-  have : IsOpenImmersion V.2.fromSpec := V.2.isOpenImmersion_fromSpec
-  obtain ⟨y, hy⟩ : z' ∈ Set.range V.2.fromSpec.base := by rwa [V.2.range_fromSpec]
-  set φ := Spec.preimage (V.2.fromSpec ≫ pullback.snd j c.ι)
+  have : IsOpenImmersion V.property.fromSpec := V.property.isOpenImmersion_fromSpec
+  obtain ⟨y, hy⟩ : z' ∈ Set.range V.property.fromSpec.base := by rwa [V.property.range_fromSpec]
+  set φ := Spec.preimage (V.property.fromSpec ≫ pullback.snd j c.ι)
   have hring := (c.isFiniteLocallyFreeOfRank_pullback_dualCoker_iff φ r).1
-    ((hQ.restrict V.2.fromSpec).of_iso ((Scheme.Modules.restrictFunctorIsoPullback _).app _ ≪≫
-      c.pullbackDualCokerIso V.2.fromSpec (pullback.snd j c.ι)))
+    ((hQ.restrict V.property.fromSpec).of_iso
+        ((Scheme.Modules.restrictFunctorIsoPullback _).app _ ≪≫
+      c.pullbackDualCokerIso V.property.fromSpec (pullback.snd j c.ι)))
   let := φ.hom.toAlgebra
   have : y.asIdeal.IsPrime := y.isPrime
   obtain ⟨g, hg, ⟨eQ⟩⟩ := hring.exists_away_baseChange_equiv _ y.asIdeal
-  let lg : Γ(pullback j c.ι, V.1) ⟶ CommRingCat.of (Localization.Away g) :=
+  let lg : Γ(pullback j c.ι, V.val) ⟶ CommRingCat.of (Localization.Away g) :=
     CommRingCat.ofHom (algebraMap _ _)
   have : IsOpenImmersion (Spec.map lg) := Scheme.isOpenImmersion_SpecMap_localizationAway g
-  refine ⟨CommRingCat.of (Localization.Away g), Spec.map lg ≫ V.2.fromSpec ≫ pullback.fst j c.ι,
+  refine ⟨CommRingCat.of (Localization.Away g),
+      Spec.map lg ≫ V.property.fromSpec ≫ pullback.fst j c.ι,
     inferInstance, c, φ ≫ lg, ?_, ?_, ?_, ⟨eM'⟩⟩
   · obtain ⟨t, ht⟩ : y ∈ Set.range (Spec.map lg).base := by
       have hb : y ∈ PrimeSpectrum.basicOpen g := hg
@@ -321,8 +323,10 @@ def pullbackHomologyCompIsoAux {A B C : Scheme.{u}} (f : A ⟶ B) (g : B ⟶ C)
     (L : DerivedCategory (SheafOfModules.{u} (structureSheafRing C.toSheafedSpace))) :
     (derivedPullback f.toLRSHom.toShHom).obj ((derivedPullback g.toLRSHom.toShHom).obj L) ≅
       (derivedPullback (f ≫ g).toLRSHom.toShHom).obj L :=
-  (Stacks.DerivedPullback.Composition.derivedPullbackCompIsoCanonical _ _).app L ≪≫
-    eqToIso (congrArg (fun k => (derivedPullback k).obj L) (comp_toLRSHom_toShHom f g).symm)
+  (Stacks.DerivedPullback.Composition.derivedPullbackCompIsoCanonical f.toLRSHom.toShHom
+      g.toLRSHom.toShHom).app L ≪≫
+    eqToIso (congrArg (fun k : A.toRingedSpace ⟶ C.toRingedSpace => (derivedPullback k).obj L)
+      (comp_toLRSHom_toShHom f g).symm)
 
 /-- Derived pullback along the two sides of a commutative square, on an object. -/
 def derivedPullbackSquareObjIso {A B C D : Scheme.{u}} (f₁ : A ⟶ B) (g₁ : B ⟶ D) (f₂ : A ⟶ C)
@@ -330,10 +334,12 @@ def derivedPullbackSquareObjIso {A B C D : Scheme.{u}} (f₁ : A ⟶ B) (g₁ : 
     (L : DerivedCategory (SheafOfModules.{u} (structureSheafRing D.toSheafedSpace))) :
     (derivedPullback f₁.toLRSHom.toShHom).obj ((derivedPullback g₁.toLRSHom.toShHom).obj L) ≅
       (derivedPullback f₂.toLRSHom.toShHom).obj ((derivedPullback g₂.toLRSHom.toShHom).obj L) :=
-  (Stacks.DerivedPullback.Composition.derivedPullbackCompIsoCanonical _ _).app L ≪≫
-    eqToIso (congrArg (fun k => (derivedPullback k).obj L)
+  (Stacks.DerivedPullback.Composition.derivedPullbackCompIsoCanonical f₁.toLRSHom.toShHom
+      g₁.toLRSHom.toShHom).app L ≪≫
+    eqToIso (congrArg (fun k : A.toRingedSpace ⟶ D.toRingedSpace => (derivedPullback k).obj L)
       (by rw [← comp_toLRSHom_toShHom, ← comp_toLRSHom_toShHom, h])) ≪≫
-    ((Stacks.DerivedPullback.Composition.derivedPullbackCompIsoCanonical _ _).app L).symm
+    ((Stacks.DerivedPullback.Composition.derivedPullbackCompIsoCanonical f₂.toLRSHom.toShHom
+      g₂.toLRSHom.toShHom).app L).symm
 
 /-- Derived pullback along equal morphisms of schemes, on an object. -/
 def derivedPullbackEqObjIso {A B : Scheme.{u}} {f₁ f₂ : A ⟶ B} (h : f₁ = f₂)

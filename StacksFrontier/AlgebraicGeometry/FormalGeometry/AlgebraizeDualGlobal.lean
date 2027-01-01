@@ -455,43 +455,44 @@ with the restriction compatibility of the identifications. -/
 public theorem exists_gluedHom_of_sectionChart {X : Scheme.{u}} [IsLocallyNoetherian X]
     (G : AlgebraicGeometry.SheafOfModules.CoherentModules X.ringCatSheaf) (M : X.Modules)
     (F : ∀ i : X.affineOpens,
-      AlgebraicGeometry.SheafOfModules.CoherentModules i.1.toScheme.ringCatSheaf)
-    (b : ∀ i : X.affineOpens, restrictCoherentModules i.1.ι G ⟶ F i)
-    (d : ∀ (k i j : X.affineOpens) (hki : k.1 ≤ i.1) (hkj : k.1 ≤ j.1),
+      AlgebraicGeometry.SheafOfModules.CoherentModules i.val.toScheme.ringCatSheaf)
+    (b : ∀ i : X.affineOpens, restrictCoherentModules i.val.ι G ⟶ F i)
+    (d : ∀ (k i j : X.affineOpens) (hki : k.val ≤ i.val) (hkj : k.val ≤ j.val),
       restrictCoherentModules (X.homOfLE hki) (F i) ≅
         restrictCoherentModules (X.homOfLE hkj) (F j))
-    (c : ∀ (i : X.affineOpens) (V : X.Opens), V ≤ i.1 →
-      (Γ(M, V) ≃ₗ[Γ(X, V)] Γ(coherentModulesPushforward i.1.ι (F i), V)))
-    (hd₁ : ∀ (k i j : X.affineOpens) (hki : k.1 ≤ i.1) (hkj : k.1 ≤ j.1),
+    (c : ∀ (i : X.affineOpens) (V : X.Opens), V ≤ i.val →
+      (Γ(M, V) ≃ₗ[Γ(X, V)] Γ(coherentModulesPushforward i.val.ι (F i), V)))
+    (hd₁ : ∀ (k i j : X.affineOpens) (hki : k.val ≤ i.val) (hkj : k.val ≤ j.val),
       restrictedAlgebraizationMapOfLE hki (b i) ≫ (d k i j hki hkj).hom =
         restrictedAlgebraizationMapOfLE hkj (b j))
-    (hcres : ∀ (i : X.affineOpens) (V V' : X.Opens) (hV : V ≤ i.1) (h : V' ≤ V) (s : Γ(M, V)),
+    (hcres : ∀ (i : X.affineOpens) (V V' : X.Opens) (hV : V ≤ i.val) (h : V' ≤ V) (s : Γ(M, V)),
       c i V' (h.trans hV) ((Scheme.Modules.presheaf M).map (homOfLE h).op s) =
-        (Scheme.Modules.presheaf (coherentModulesPushforward i.1.ι (F i))).map (homOfLE h).op
+        (Scheme.Modules.presheaf (coherentModulesPushforward i.val.ι (F i))).map (homOfLE h).op
           (c i V hV s))
-    (hchart : ∀ (k i j : X.affineOpens) (hki : k.1 ≤ i.1) (hkj : k.1 ≤ j.1) (s : Γ(M, k.1)),
-      c j k.1 hkj s = Stacks.Coherent.localAppOpen k.1
-        (overlapRestrictIso hki hkj (d k i j hki hkj)).hom le_rfl (c i k.1 hki s)) :
-    ∃ φ : G.obj ⟶ M, ∀ (i : X.affineOpens) (V : X.Opens) (hV : V ≤ i.1) (s : Γ(G.obj, V)),
+    (hchart : ∀ (k i j : X.affineOpens) (hki : k.val ≤ i.val) (hkj : k.val ≤ j.val)
+        (s : Γ(M, k.val)),
+      c j k.val hkj s = Stacks.Coherent.localAppOpen k.val
+        (overlapRestrictIso hki hkj (d k i j hki hkj)).hom le_rfl (c i k.val hki s)) :
+    ∃ φ : G.obj ⟶ M, ∀ (i : X.affineOpens) (V : X.Opens) (hV : V ≤ i.val) (s : Γ(G.obj, V)),
       Scheme.Modules.Hom.app φ V s = (c i V hV).symm
-        (Stacks.Coherent.localAppOpen i.1 (pushforwardChartMap (b i)) hV s) := by
+        (Stacks.Coherent.localAppOpen i.val (pushforwardChartMap (b i)) hV s) := by
   classical
-  set g : ∀ (i : X.affineOpens) (V : X.Opens), V ≤ i.1 → (Γ(G.obj, V) ⟶ Γ(M, V)) :=
-    fun i V hV => Stacks.Coherent.localAppOpen i.1 (pushforwardChartMap (b i)) hV ≫
+  set g : ∀ (i : X.affineOpens) (V : X.Opens), V ≤ i.val → (Γ(G.obj, V) ⟶ Γ(M, V)) :=
+    fun i V hV => Stacks.Coherent.localAppOpen i.val (pushforwardChartMap (b i)) hV ≫
       AddCommGrpCat.ofHom (c i V hV).symm.toLinearMap.toAddMonoidHom with hgdef
-  have hgapp : ∀ (i : X.affineOpens) (V : X.Opens) (hV : V ≤ i.1) (s : Γ(G.obj, V)),
+  have hgapp : ∀ (i : X.affineOpens) (V : X.Opens) (hV : V ≤ i.val) (s : Γ(G.obj, V)),
       g i V hV s = (c i V hV).symm
-        (Stacks.Coherent.localAppOpen i.1 (pushforwardChartMap (b i)) hV s) :=
+        (Stacks.Coherent.localAppOpen i.val (pushforwardChartMap (b i)) hV s) :=
     fun _ _ _ _ => rfl
   obtain ⟨φ, hφ, -⟩ := Stacks.Coherent.existsUnique_hom_of_cover_affineApp
-    (X := X) (M := G.obj) (N := M) (ι := X.affineOpens) (U := fun i : X.affineOpens => i.1)
+    (X := X) (M := G.obj) (N := M) (ι := X.affineOpens) (U := fun i : X.affineOpens => i.val)
     (iSup_affineOpens_eq_top X) g
     (fun i V hV r s => by
-      rw [hgapp, hgapp, localAppOpen_smul i.1 (pushforwardChartMap (b i)) hV r s]
+      rw [hgapp, hgapp, localAppOpen_smul i.val (pushforwardChartMap (b i)) hV r s]
       exact (c i V hV).symm.map_smul r _)
     (fun i V W hV hWV s => by
       rw [hgapp, hgapp,
-        Stacks.Coherent.localAppOpen_map_of_le i.1 (pushforwardChartMap (b i)) hV hWV s]
+        Stacks.Coherent.localAppOpen_map_of_le i.val (pushforwardChartMap (b i)) hV hWV s]
       refine (c i W (hWV.trans hV)).injective ?_
       rw [LinearEquiv.apply_symm_apply, hcres i V W hV hWV _, LinearEquiv.apply_symm_apply])
     (fun i j k hki hkj => by
@@ -499,9 +500,9 @@ public theorem exists_gluedHom_of_sectionChart {X : Scheme.{u}} [IsLocallyNoethe
         (d k i j hki hkj) (hd₁ k i j hki hkj)
       ext s
       rw [hgapp, hgapp]
-      refine ((c j k.1 hkj).injective ?_).symm
+      refine ((c j k.val hkj).injective ?_).symm
       rw [LinearEquiv.apply_symm_apply,
-        hchart k i j hki hkj ((c i k.1 hki).symm (Stacks.Coherent.localAppOpen i.1
+        hchart k i j hki hkj ((c i k.val hki).symm (Stacks.Coherent.localAppOpen i.val
           (pushforwardChartMap (b i)) hki s)), LinearEquiv.apply_symm_apply]
       exact congrArg (fun z => z s) hov.symm)
   exact ⟨φ, fun i V hV s => (congrArg (fun z => z s) (hφ i V hV)).trans (hgapp i V hV s)⟩
@@ -603,40 +604,41 @@ a chart and as the transported algebraization morphism — is
 public theorem chartIso_comp_overlapComparison {X : Scheme.{u}} [IsLocallyNoetherian X]
     {N : AlgebraicGeometry.SheafOfModules.CoherentModules X.ringCatSheaf}
     {F : ∀ i : X.affineOpens,
-      AlgebraicGeometry.SheafOfModules.CoherentModules i.1.toScheme.ringCatSheaf}
-    (chart : ∀ i : X.affineOpens, restrictCoherentModules i.1.ι N ⟶ F i)
-    (d : ∀ (k i j : X.affineOpens) (hki : k.1 ≤ i.1) (hkj : k.1 ≤ j.1),
+      AlgebraicGeometry.SheafOfModules.CoherentModules i.val.toScheme.ringCatSheaf}
+    (chart : ∀ i : X.affineOpens, restrictCoherentModules i.val.ι N ⟶ F i)
+    (d : ∀ (k i j : X.affineOpens) (hki : k.val ≤ i.val) (hkj : k.val ≤ j.val),
       restrictCoherentModules (X.homOfLE hki) (F i) ≅
         restrictCoherentModules (X.homOfLE hkj) (F j))
-    (hsec : ∀ (k i j : X.affineOpens) (hki : k.1 ≤ i.1) (hkj : k.1 ≤ j.1),
-      Stacks.Coherent.localAppOpen i.1 (pushforwardChartMap (chart i)) hki ≫
-          Stacks.Coherent.localAppOpen k.1
+    (hsec : ∀ (k i j : X.affineOpens) (hki : k.val ≤ i.val) (hkj : k.val ≤ j.val),
+      Stacks.Coherent.localAppOpen i.val (pushforwardChartMap (chart i)) hki ≫
+          Stacks.Coherent.localAppOpen k.val
             (overlapRestrictIso hki hkj (d k i j hki hkj)).hom le_rfl =
-        Stacks.Coherent.localAppOpen j.1 (pushforwardChartMap (chart j)) hkj)
-    (hdres : ∀ (k l i j : X.affineOpens) (hki : k.1 ≤ i.1) (hkj : k.1 ≤ j.1) (hlk : l.1 ≤ k.1),
-      Stacks.Coherent.localAppOpen l.1
+        Stacks.Coherent.localAppOpen j.val (pushforwardChartMap (chart j)) hkj)
+    (hdres : ∀ (k l i j : X.affineOpens) (hki : k.val ≤ i.val) (hkj : k.val ≤ j.val)
+        (hlk : l.val ≤ k.val),
+      Stacks.Coherent.localAppOpen l.val
           (overlapRestrictIso (hlk.trans hki) (hlk.trans hkj)
             (d l i j (hlk.trans hki) (hlk.trans hkj))).hom le_rfl =
-        Stacks.Coherent.localAppOpen k.1
+        Stacks.Coherent.localAppOpen k.val
           (overlapRestrictIso hki hkj (d k i j hki hkj)).hom hlk)
-    (k i j : X.affineOpens) (hki : k.1 ≤ i.1) (hkj : k.1 ≤ j.1) :
+    (k i j : X.affineOpens) (hki : k.val ≤ i.val) (hkj : k.val ≤ j.val) :
     restrictedAlgebraizationMapOfLE hki (chart i) ≫ (d k i j hki hkj).hom =
       restrictedAlgebraizationMapOfLE hkj (chart j) := by
   have hΨ : ((restrictDownIso hki N.obj).hom ≫
         (Scheme.Modules.restrictFunctor (X.homOfLE hki)).map (pushforwardChartMap (chart i)) ≫
-          (restrictDownIso hki (coherentModulesPushforward i.1.ι (F i))).inv) ≫
+          (restrictDownIso hki (coherentModulesPushforward i.val.ι (F i))).inv) ≫
         (overlapRestrictIso hki hkj (d k i j hki hkj)).hom =
       (restrictDownIso hkj N.obj).hom ≫
         (Scheme.Modules.restrictFunctor (X.homOfLE hkj)).map (pushforwardChartMap (chart j)) ≫
-          (restrictDownIso hkj (coherentModulesPushforward j.1.ι (F j))).inv := by
-    refine restrictHom_ext_of_localAppOpen k.1 _ _ fun V hV => ?_
+          (restrictDownIso hkj (coherentModulesPushforward j.val.ι (F j))).inv := by
+    refine restrictHom_ext_of_localAppOpen k.val _ _ fun V hV => ?_
     refine Stacks.Coherent.localAppOpen_eq_of_affineOpens _ _ (fun l hlk hlk' => ?_) hV hV
-    refine Eq.trans (localAppOpen_comp k.1 _ _ hlk) ?_
-    refine Eq.trans (congrArg (fun z => z ≫ Stacks.Coherent.localAppOpen k.1
+    refine Eq.trans (localAppOpen_comp k.val _ _ hlk) ?_
+    refine Eq.trans (congrArg (fun z => z ≫ Stacks.Coherent.localAppOpen k.val
         (overlapRestrictIso hki hkj (d k i j hki hkj)).hom hlk)
       (localAppOpen_eq_restrictDown_of_le hki hlk (pushforwardChartMap (chart i))).symm) ?_
     refine Eq.trans (congrArg (fun z =>
-        Stacks.Coherent.localAppOpen i.1 (pushforwardChartMap (chart i)) (hlk.trans hki) ≫ z)
+        Stacks.Coherent.localAppOpen i.val (pushforwardChartMap (chart i)) (hlk.trans hki) ≫ z)
       (hdres k l i j hki hkj hlk).symm) ?_
     exact (hsec l i j (hlk.trans hki) (hlk.trans hkj)).trans
       (localAppOpen_eq_restrictDown_of_le hkj hlk' (pushforwardChartMap (chart j)))
@@ -946,53 +948,53 @@ public theorem exists_glued_completionIso_of_localAlgebraizations {X : Scheme.{u
     (Fsys : Stacks.Coherent.CoherentAdicSystems I)
     (α : ((completionFunctor X I).obj G).obj ⟶ Fsys.obj)
     (F : ∀ i : X.affineOpens,
-      AlgebraicGeometry.SheafOfModules.CoherentModules i.1.toScheme.ringCatSheaf)
-    (b : ∀ i : X.affineOpens, restrictCoherentModules i.1.ι G ⟶ F i)
+      AlgebraicGeometry.SheafOfModules.CoherentModules i.val.toScheme.ringCatSheaf)
+    (b : ∀ i : X.affineOpens, restrictCoherentModules i.val.ι G ⟶ F i)
     (β : ∀ i : X.affineOpens,
-      ((completionFunctor i.1.toScheme (I.comap i.1.ι)).obj (F i)).obj ≅
-        ((Stacks.Coherent.restrictFunctor I i.1.ι).obj Fsys).obj)
-    (hβ : ∀ i : X.affineOpens, restrictedSystemMapDual i.1.ι I G Fsys α =
-      ((completionFunctor i.1.toScheme (I.comap i.1.ι)).map (b i)).hom ≫ (β i).hom)
-    (hK : ∀ i : X.affineOpens, IsPowerAnnihilated (I.comap i.1.ι)
-      (kernel (C := i.1.toScheme.Modules) (b i).hom))
-    (hC : ∀ i : X.affineOpens, IsPowerAnnihilated (I.comap i.1.ι)
-      (cokernel (C := i.1.toScheme.Modules) (b i).hom)) :
+      ((completionFunctor i.val.toScheme (I.comap i.val.ι)).obj (F i)).obj ≅
+        ((Stacks.Coherent.restrictFunctor I i.val.ι).obj Fsys).obj)
+    (hβ : ∀ i : X.affineOpens, restrictedSystemMapDual i.val.ι I G Fsys α =
+      ((completionFunctor i.val.toScheme (I.comap i.val.ι)).map (b i)).hom ≫ (β i).hom)
+    (hK : ∀ i : X.affineOpens, IsPowerAnnihilated (I.comap i.val.ι)
+      (kernel (C := i.val.toScheme.Modules) (b i).hom))
+    (hC : ∀ i : X.affineOpens, IsPowerAnnihilated (I.comap i.val.ι)
+      (cokernel (C := i.val.toScheme.Modules) (b i).hom)) :
     ∃ (M : AlgebraicGeometry.SheafOfModules.CoherentModules X.ringCatSheaf)
-      (chart : ∀ i : X.affineOpens, restrictCoherentModules i.1.ι M ≅ F i)
+      (chart : ∀ i : X.affineOpens, restrictCoherentModules i.val.ι M ≅ F i)
       (e : (completionFunctor X I).obj M ≅ Fsys),
-      (∀ (k i j : X.affineOpens) (hki : k.1 ≤ i.1) (hkj : k.1 ≤ j.1),
+      (∀ (k i j : X.affineOpens) (hki : k.val ≤ i.val) (hkj : k.val ≤ j.val),
         ∃ dk : restrictCoherentModules (X.homOfLE hki) (F i) ≅
             restrictCoherentModules (X.homOfLE hkj) (F j),
           restrictedAlgebraizationMapOfLE hki (b i) ≫ dk.hom =
               restrictedAlgebraizationMapOfLE hkj (b j) ∧
             restrictedAlgebraizationMapOfLE hki (chart i).hom ≫ dk.hom =
               restrictedAlgebraizationMapOfLE hkj (chart j).hom) ∧
-      ∀ i : X.affineOpens, (Stacks.Coherent.restrictFunctor I i.1.ι).map e.hom =
-        (completionRestrictChartIso I i.1 M Fsys (F i) (chart i) (β i)).hom := by
+      ∀ i : X.affineOpens, (Stacks.Coherent.restrictFunctor I i.val.ι).map e.hom =
+        (completionRestrictChartIso I i.val M Fsys (F i) (chart i) (β i)).hom := by
   obtain ⟨M, d, c, ⟨-, hcoh⟩, hd₁, hd₂, hcres, hchart⟩ :=
     exists_glued_of_localAlgebraizations I G Fsys α F b β hβ hK hC
   choose chart hchartApp using fun i : X.affineOpens =>
-    exists_chartIso_of_appEquiv i.1 hcoh (F i) (fun V hV => c i V hV)
+    exists_chartIso_of_appEquiv i.val hcoh (F i) (fun V hV => c i V hV)
       (fun V W hV hWV s => hcres i V W hV hWV s)
-  have hA : ∀ (i : X.affineOpens) (V : X.Opens) (hV : V ≤ i.1) (s : Γ(M, V)),
-      Stacks.Coherent.localAppOpen i.1 (pushforwardChartMap (chart i).hom) hV s =
+  have hA : ∀ (i : X.affineOpens) (V : X.Opens) (hV : V ≤ i.val) (s : Γ(M, V)),
+      Stacks.Coherent.localAppOpen i.val (pushforwardChartMap (chart i).hom) hV s =
         c i V hV s := hchartApp
-  have hsec : ∀ (k i j : X.affineOpens) (hki : k.1 ≤ i.1) (hkj : k.1 ≤ j.1),
-      Stacks.Coherent.localAppOpen i.1 (pushforwardChartMap (chart i).hom) hki ≫
-          Stacks.Coherent.localAppOpen k.1
+  have hsec : ∀ (k i j : X.affineOpens) (hki : k.val ≤ i.val) (hkj : k.val ≤ j.val),
+      Stacks.Coherent.localAppOpen i.val (pushforwardChartMap (chart i).hom) hki ≫
+          Stacks.Coherent.localAppOpen k.val
             (overlapRestrictIso hki hkj (d k i j hki hkj)).hom le_rfl =
-        Stacks.Coherent.localAppOpen j.1 (pushforwardChartMap (chart j).hom) hkj := by
+        Stacks.Coherent.localAppOpen j.val (pushforwardChartMap (chart j).hom) hkj := by
     intro k i j hki hkj
     ext s
-    refine Eq.trans (congrArg (fun z => Stacks.Coherent.localAppOpen k.1
-        (overlapRestrictIso hki hkj (d k i j hki hkj)).hom le_rfl z) (hA i k.1 hki s)) ?_
-    exact (hchart k i j hki hkj s).symm.trans (hA j k.1 hkj s).symm
-  have hdres : ∀ (k l i j : X.affineOpens) (hki : k.1 ≤ i.1) (hkj : k.1 ≤ j.1)
-      (hlk : l.1 ≤ k.1),
-      Stacks.Coherent.localAppOpen l.1
+    refine Eq.trans (congrArg (fun z => Stacks.Coherent.localAppOpen k.val
+        (overlapRestrictIso hki hkj (d k i j hki hkj)).hom le_rfl z) (hA i k.val hki s)) ?_
+    exact (hchart k i j hki hkj s).symm.trans (hA j k.val hkj s).symm
+  have hdres : ∀ (k l i j : X.affineOpens) (hki : k.val ≤ i.val) (hkj : k.val ≤ j.val)
+      (hlk : l.val ≤ k.val),
+      Stacks.Coherent.localAppOpen l.val
           (overlapRestrictIso (hlk.trans hki) (hlk.trans hkj)
             (d l i j (hlk.trans hki) (hlk.trans hkj))).hom le_rfl =
-        Stacks.Coherent.localAppOpen k.1
+        Stacks.Coherent.localAppOpen k.val
           (overlapRestrictIso hki hkj (d k i j hki hkj)).hom hlk :=
     fun k l i j hki hkj hlk =>
       localAppOpen_overlapRestrictIso_restrict I G Fsys α l hki hkj hlk (b i) (b j) (β i)
@@ -1001,15 +1003,15 @@ public theorem exists_glued_completionIso_of_localAlgebraizations {X : Scheme.{u
         (d l i j (hlk.trans hki) (hlk.trans hkj))
         (hd₁ l i j (hlk.trans hki) (hlk.trans hkj))
         (hd₂ l i j (hlk.trans hki) (hlk.trans hkj))
-  have hd₁' : ∀ (k i j : X.affineOpens) (hki : k.1 ≤ i.1) (hkj : k.1 ≤ j.1),
+  have hd₁' : ∀ (k i j : X.affineOpens) (hki : k.val ≤ i.val) (hkj : k.val ≤ j.val),
       restrictedAlgebraizationMapOfLE hki (chart i).hom ≫ (d k i j hki hkj).hom =
         restrictedAlgebraizationMapOfLE hkj (chart j).hom :=
     fun k i j hki hkj =>
       chartIso_comp_overlapComparison (fun i => (chart i).hom) d hsec hdres k i j hki hkj
   obtain ⟨e, he, -⟩ := Stacks.Coherent.existsUnique_coherentSystemIso_of_affineComparison I
-    (fun i : X.affineOpens => i.1) (iSup_affineOpens_eq_top X)
+    (fun i : X.affineOpens => i.val) (iSup_affineOpens_eq_top X)
     (S := (completionFunctor X I).obj ⟨M, hcoh⟩) (T := Fsys)
-    (fun i => completionRestrictChartIso I i.1 ⟨M, hcoh⟩ Fsys (F i) (chart i) (β i))
+    (fun i => completionRestrictChartIso I i.val ⟨M, hcoh⟩ Fsys (F i) (chart i) (β i))
     (fun i j n k hki hkj => localAppOpen_completionRestrictChartIso_overlap I Fsys hki hkj
       (chart i) (chart j) (β i) (β j) (d k i j hki hkj) (hd₁' k i j hki hkj)
       (hd₂ k i j hki hkj) n.unop)

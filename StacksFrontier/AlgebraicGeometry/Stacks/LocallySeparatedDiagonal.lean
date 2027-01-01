@@ -90,10 +90,10 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 section Bridge
 
 variable {𝒳 𝒴 : AlgebraicStacks.{u, w} B S hS} (f : 𝒳 ⟶ 𝒴) (U : BigFppfOver B S hS)
-    (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.val.obj)
+    (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.val.obj)
     (hy : y ⋙ 𝒴.val.val.p = Over.map U.hom)
-    (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-    (hF : IsAlgebraicSpace B U.left.1 U.left.2 F)
+    (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+    (hF : IsAlgebraicSpace B U.left.obj U.left.property F)
     (e : StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.val.p 𝒴.val.val.p y
         (CatFiberedInGroupoids.homFunctor f.hom))
@@ -128,7 +128,8 @@ theorem isImmersion_relativeDiagonal_baseChange_iff_isLocallySeparated :
           (schemeSliceStackMap.{u, w} B S hS U y hy)).snd.hom) ↔
       Space.IsLocallySeparated B S hS
         (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)).hom := by
+          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
+              ⟨F, hF⟩)).hom := by
   have hri : MorphismProperty.RespectsIso (Space.locallySeparatedMorphismProperty B S hS) :=
     (Space.locallySeparatedMorphismProperty_isStableUnderBaseChange B S hS).respectsIso
   set 𝒴' : AlgebraicStacks.{u, w} B S hS := schemeSliceStack.{u, w} B S hS U
@@ -137,7 +138,7 @@ theorem isImmersion_relativeDiagonal_baseChange_iff_isLocallySeparated :
   set f' := (twoFibreProductSquareAlgebraicStacks B S hS f g).snd
   set A := (OverShriek.relocalizePresheafFunctor U.hom).obj F
   have hA : IsAlgebraicSpace B S hS A :=
-    isAlgebraicSpace_viewOver B U.left.1 S U.left.2 hS U.hom F hF
+    isAlgebraicSpace_viewOver B U.left.obj S U.left.property hS U.hom F hF
   set eP := relocalizeFibreEquivalence B S hS U f.hom y F e
   set eQ := (twoFibreProductSwapEquivalenceOver B S hS f.hom g.hom).symm.trans eP
   have hQrep : IsRepresentableByAlgebraicSpace B S hS Q.val := ⟨A, hA, ⟨eQ⟩⟩

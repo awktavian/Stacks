@@ -104,7 +104,7 @@ private lemma mem_genericFiber_of_specializes_genericFiber
     (ξ : f.fiber (genericPoint S)) {y : X}
     (h : y ⤳ f.fiberι (genericPoint S) ξ) : f y = genericPoint S := by
   have he : f (f.fiberι (genericPoint S) ξ) = genericPoint S :=
-    (f.fiberHomeo (genericPoint S) ξ).2
+    (f.fiberHomeo (genericPoint S) ξ).property
   have hy : f y ⤳ genericPoint S := he ▸ h.map f.continuous
   exact (hy.antisymm (genericPoint_spec S |>.specializes (Set.mem_univ _))).eq
 
@@ -170,7 +170,7 @@ private lemma exists_minimalSupportEquiv_genericFiber
       {ξ : f.fiber η //
         fiberPointDimension f η ξ = (r : ℤ) ∧
         ξ ∈ SheafOfModules.supp (fiberModule f F η) ∧ f.fiberι η ξ ⤳ z},
-      ∀ p, f.fiberι η (e p).1 = X.fromSpecStalk z p.1 := by
+      ∀ p, f.fiberι η (e p).val = X.fromSpecStalk z p.val := by
   classical
   dsimp only
   let η := genericPoint (Spec (.of R))
@@ -191,33 +191,33 @@ private lemma exists_minimalSupportEquiv_genericFiber
   let T := {ξ : f.fiber η //
     relativeDimension C.dimensionFunction g ξ = (r : ℤ) ∧
     ξ ∈ SheafOfModules.supp G ∧ f.fiberι η ξ ⤳ z}
-  have hmap : ∀ p : P, ∃ t : T, f.fiberι η t.1 = X.fromSpecStalk z p.1 := by
+  have hmap : ∀ p : P, ∃ t : T, f.fiberι η t.val = X.fromSpecStalk z p.val := by
     intro p
-    have hyη := image_minimal_support_stalk_mem_genericFiber f F x p.1 a hker hreg p.2
-    let ξ := (f.fiberHomeo η).symm ⟨X.fromSpecStalk z p.1, hyη⟩
-    have hξ : f.fiberι η ξ = X.fromSpecStalk z p.1 :=
-      f.fiberι_fiberHomeo_symm η ⟨X.fromSpecStalk z p.1, hyη⟩
+    have hyη := image_minimal_support_stalk_mem_genericFiber f F x p.val a hker hreg p.property
+    let ξ := (f.fiberHomeo η).symm ⟨X.fromSpecStalk z p.val, hyη⟩
+    have hξ : f.fiberι η ξ = X.fromSpecStalk z p.val :=
+      f.fiberι_fiberHomeo_symm η ⟨X.fromSpecStalk z p.val, hyη⟩
     have hξsupp : ξ ∈ SheafOfModules.supp G := by
       rw [Stacks.Modules.supp_pullback]
       change f.fiberι η ξ ∈ SheafOfModules.supp F
       rw [hξ]
-      exact (fromSpecStalk_mem_supp_iff F z p.1).mpr p.2.1
-    have hξspec : f.fiberι η ξ ⤳ z := hξ.symm ▸ specializes_fromSpecStalk z p.1
+      exact (fromSpecStalk_mem_supp_iff F z p.val).mpr p.property.1
+    have hξspec : f.fiberι η ξ ⤳ z := hξ.symm ▸ specializes_fromSpecStalk z p.val
     have hδle := relativeDimension_le_of_mem_supp C g G
       (fiberModule_isCoherent f F η) (r : ℤ) hK ξ hξsupp
     have hδge := relativeDimension_generic_ge_special f ξ x hξspec
     rw [hδx] at hδge
     exact ⟨⟨ξ, le_antisymm hδle hδge, hξsupp, hξspec⟩, hξ⟩
   let b : P → T := fun p ↦ (hmap p).choose
-  have hb (p : P) : f.fiberι η (b p).1 = X.fromSpecStalk z p.1 := (hmap p).choose_spec
+  have hb (p : P) : f.fiberι η (b p).val = X.fromSpecStalk z p.val := (hmap p).choose_spec
   have hbij : Function.Bijective b := by
     refine ⟨fun p q hpq ↦ Subtype.ext ((X.fromSpecStalk z).isEmbedding.injective ?_), fun t ↦ ?_⟩
     · rw [← hb p, ← hb q, hpq]
-    · let p := stalkPrimeOfSpecialization z (f.fiberι η t.1) t.2.2.2
-      have hp : X.fromSpecStalk z p = f.fiberι η t.1 :=
-        fromSpecStalk_stalkPrimeOfSpecialization z (f.fiberι η t.1) t.2.2.2
-      have hpmin := minimal_support_stalk_of_genericFiber f F hF r hK z t.1
-        t.2.2.1 t.2.1 p hp
+    · let p := stalkPrimeOfSpecialization z (f.fiberι η t.val) t.property.2.2
+      have hp : X.fromSpecStalk z p = f.fiberι η t.val :=
+        fromSpecStalk_stalkPrimeOfSpecialization z (f.fiberι η t.val) t.property.2.2
+      have hpmin := minimal_support_stalk_of_genericFiber f F hF r hK z t.val
+        t.property.2.1 t.property.1 p hp
       exact ⟨⟨p, hpmin⟩,
         Subtype.ext ((f.fiberι η).isEmbedding.injective ((hb ⟨p, hpmin⟩).trans hp))⟩
   exact ⟨Equiv.ofBijective b hbij, hb⟩
@@ -253,15 +253,15 @@ private theorem fiberCycle_apply {R : Type u} [CommRing R] [IsDomain R]
 private theorem relativeDimension_eq_of_cycle_coeff_ne_zero
     (C : ChowSituation.{u}) {Y : Scheme.{u}}
     (g : Y ⟶ C.S) [LocallyOfFiniteType g] (r : ℤ)
-    (c : Stacks.Chow.CycleGroup C g r) (x : Y) (hx : c.1 x ≠ 0) :
+    (c : Stacks.Chow.CycleGroup C g r) (x : Y) (hx : c.val x ≠ 0) :
     relativeDimension C.dimensionFunction g x = r := by
   let Z : TopologicalSpace.IrreducibleCloseds Y :=
     ⟨closure ({x} : Set Y), isIrreducible_singleton.closure, isClosed_closure⟩
   have hgen : Z.isIrreducible.genericPoint = x :=
     (Z.isIrreducible.isGenericPoint_genericPoint Z.isClosed).eq
       (isGenericPoint_closure (x := x))
-  have hdim := (mem_cyclesOfDimension C g r c.1).mp c.2 Z
-  have hcoeff : c.1 Z.isIrreducible.genericPoint ≠ 0 := by
+  have hdim := (mem_cyclesOfDimension C g r c.val).mp c.property Z
+  have hcoeff : c.val Z.isIrreducible.genericPoint ≠ 0 := by
     simpa [hgen] using hx
   simpa [Stacks.Chow.deltaDimension, hgen] using hdim hcoeff
 
@@ -323,7 +323,7 @@ private theorem specializationCycleCoeff_ne_zero_specializes
     apply hspec
     rw [specializes_iff_mem_closure, ← hsupp]
     have hm := (j.ker.comap (f.fiberι s)).range_subschemeι ▸
-      Set.mem_range_self z.1
+      Set.mem_range_self z.val
     rw [hz] at hm
     simpa only [Scheme.IdealSheafData.support_comap,
       Closeds.coe_preimage, Set.mem_preimage] using hm
@@ -382,9 +382,9 @@ private theorem tsum_specializationCoeff_eq_fiberCycle_apply_of_mem_supp {R : Ty
     (∑' b : {ξ : f.fiber (genericPoint (Spec (.of R))) //
         fiberPointDimension f (genericPoint (Spec (.of R))) ξ = (r : ℤ)},
       (open Classical in
-        if b.1 ∈ SheafOfModules.supp (fiberModule f F (genericPoint (Spec (.of R)))) then
-          Stacks.Chow.sheafMultiplicity (fiberModule f F (genericPoint (Spec (.of R)))) b.1
-        else 0) * specializationCoeff f r b.1 x) =
+        if b.val ∈ SheafOfModules.supp (fiberModule f F (genericPoint (Spec (.of R)))) then
+          Stacks.Chow.sheafMultiplicity (fiberModule f F (genericPoint (Spec (.of R)))) b.val
+        else 0) * specializationCoeff f r b.val x) =
       (fiberCycle f F hF r (IsLocalRing.closedPoint R) hs :
         AlgebraicCycle (f.fiber (IsLocalRing.closedPoint R)) ℤ) x := by
   classical
@@ -445,24 +445,25 @@ private theorem tsum_specializationCoeff_eq_fiberCycle_apply_of_mem_supp {R : Ty
   let P := {p : PrimeSpectrum A // Minimal (· ∈ Module.support A M) p}
   let B := {ξ : f.fiber η // fiberPointDimension f η ξ = (r : ℤ)}
   let t : B → ℤ := fun b ↦
-    (if b.1 ∈ SheafOfModules.supp (fiberModule f F η) then
-      Stacks.Chow.sheafMultiplicity (fiberModule f F η) b.1 else 0) *
-        specializationCoeff f r b.1 x
+    (if b.val ∈ SheafOfModules.supp (fiberModule f F η) then
+      Stacks.Chow.sheafMultiplicity (fiberModule f F η) b.val else 0) *
+        specializationCoeff f r b.val x
   obtain ⟨e, he⟩ := exists_minimalSupportEquiv_genericFiber f F hF r hK x hδx a hker hreg
-  let b : P → B := fun p ↦ ⟨(e p).1, (e p).2.1⟩
+  let b : P → B := fun p ↦ ⟨(e p).val, (e p).property.1⟩
   have hb : Function.Injective b := fun p q hpq ↦
-    e.injective (Subtype.ext (congrArg (fun v : B ↦ v.1) hpq))
+    e.injective (Subtype.ext (congrArg (fun v : B ↦ v.val) hpq))
   have ht : Function.support t ⊆ Set.range b := by
     intro ξ hξ
     have hn : t ξ ≠ 0 := hξ
-    have hξsupp : ξ.1 ∈ SheafOfModules.supp (fiberModule f F η) := by
+    have hξsupp : ξ.val ∈ SheafOfModules.supp (fiberModule f F η) := by
       by_contra h
       simp [t, h] at hn
-    have hξspec : f.fiberι η ξ.1 ⤳ z :=
-      specializationCycleCoeff_ne_zero_specializes f r ξ.1 x
+    have hξspec : f.fiberι η ξ.val ⤳ z :=
+      specializationCycleCoeff_ne_zero_specializes f r ξ.val x
         (right_ne_zero_of_mul hn)
-    exact ⟨e.symm ⟨ξ.1, ξ.2, hξsupp, hξspec⟩,
-      Subtype.ext (congrArg (fun v ↦ v.1) (e.apply_symm_apply ⟨ξ.1, ξ.2, hξsupp, hξspec⟩))⟩
+    exact ⟨e.symm ⟨ξ.val, ξ.property, hξsupp, hξspec⟩,
+      Subtype.ext
+          (congrArg (fun v ↦ v.val) (e.apply_symm_apply ⟨ξ.val, ξ.property, hξsupp, hξspec⟩))⟩
   have hsumfin : (∑ᶠ p ∈ {p : PrimeSpectrum A | Minimal (· ∈ Module.support A M) p},
       Module.length A (A ⧸ (Ideal.span {a} ⊔ p.asIdeal)) *
         Module.length (Localization.AtPrime p.asIdeal)
@@ -473,19 +474,19 @@ private theorem tsum_specializationCoeff_eq_fiberCycle_apply_of_mem_supp {R : Ty
   calc
     _ = ∑' p : P, t (b p) := (hb.tsum_eq ht).symm
     _ = ∑' p : P,
-        ((Module.length A (A ⧸ (Ideal.span {a} ⊔ p.1.asIdeal))).toNat : ℤ) *
-        ((Module.length (Localization.AtPrime p.1.asIdeal)
-          (LocalizedModule p.1.asIdeal.primeCompl M)).toNat : ℤ) := by
+        ((Module.length A (A ⧸ (Ideal.span {a} ⊔ p.val.asIdeal))).toNat : ℤ) *
+        ((Module.length (Localization.AtPrime p.val.asIdeal)
+          (LocalizedModule p.val.asIdeal.primeCompl M)).toNat : ℤ) := by
       apply tsum_congr
       intro p
-      change (if (e p).1 ∈ SheafOfModules.supp (fiberModule f F η) then
-        Stacks.Chow.sheafMultiplicity (fiberModule f F η) (e p).1 else 0) *
-          specializationCoeff f r (e p).1 x = _
-      rw [ite_eq_left (e p).2.2.1,
-        sheafMultiplicity_genericFiber_eq_localized_length f F z (e p).1 p.1 (he p).symm,
+      change (if (e p).val ∈ SheafOfModules.supp (fiberModule f F η) then
+        Stacks.Chow.sheafMultiplicity (fiberModule f F η) (e p).val else 0) *
+          specializationCoeff f r (e p).val x = _
+      rw [ite_eq_left (e p).property.2.1,
+        sheafMultiplicity_genericFiber_eq_localized_length f F z (e p).val p.val (he p).symm,
         specializationCycleCoeff_eq_length_quotient f F hF r
           hs
-          (e p).1 (e p).2.2.1 x hδx p.1 (he p).symm a hker]
+          (e p).val (e p).property.2.1 x hδx p.val (he p).symm a hker]
       exact mul_comm _ _
     _ = _ := (toNat_finsum_mul_eq_tsum _ (finite_minimal_support (R := A) (M := M))
       (fun p ↦ Module.length A (A ⧸ (Ideal.span {a} ⊔ p.asIdeal)))
@@ -508,22 +509,22 @@ private theorem specializationCycle_fiberCycle {R : Type u} [CommRing R] [IsDoma
   let η := genericPoint (Spec (.of R))
   have hterm : ∀ b : {ξ : f.fiber η //
       fiberPointDimension f η ξ = (r : ℤ)},
-      (fiberCycle f F hF r η hK : AlgebraicCycle (f.fiber η) ℤ) b.1 *
-        (specializationCycle f r (integralGenericCycle f r b.1) :
+      (fiberCycle f F hF r η hK : AlgebraicCycle (f.fiber η) ℤ) b.val *
+        (specializationCycle f r (integralGenericCycle f r b.val) :
             AlgebraicCycle (f.fiber (IsLocalRing.closedPoint R)) ℤ) x =
-      (if b.1 ∈ SheafOfModules.supp (fiberModule f F η) then
-        Stacks.Chow.sheafMultiplicity (fiberModule f F η) b.1 else 0) *
-          specializationCoeff f r b.1 x := by
+      (if b.val ∈ SheafOfModules.supp (fiberModule f F η) then
+        Stacks.Chow.sheafMultiplicity (fiberModule f F η) b.val else 0) *
+          specializationCoeff f r b.val x := by
     intro b
-    have hb := b.2
+    have hb := b.property
     calc
-      _ = (if b.1 ∈ SheafOfModules.supp (fiberModule f F η) then
-          Stacks.Chow.sheafMultiplicity (fiberModule f F η) b.1 else 0) *
-            (specializationCycle f r (integralGenericCycle f r b.1) :
+      _ = (if b.val ∈ SheafOfModules.supp (fiberModule f F η) then
+          Stacks.Chow.sheafMultiplicity (fiberModule f F η) b.val else 0) *
+            (specializationCycle f r (integralGenericCycle f r b.val) :
                 AlgebraicCycle (f.fiber (IsLocalRing.closedPoint R)) ℤ) x := by
-        rw [fiberCycle_apply f F hF r η hK b.1 hb]
+        rw [fiberCycle_apply f F hF r η hK b.val hb]
       _ = _ := by
-        rw [specializationCycle_integralGenericCycle_coeff f r b.1 hb x]
+        rw [specializationCycle_integralGenericCycle_coeff f r b.val hb x]
   rw [tsum_congr hterm]
   let s : Spec (.of R) := IsLocalRing.closedPoint R
   let C := fieldChowSituation
@@ -532,13 +533,13 @@ private theorem specializationCycle_fiberCycle {R : Type u} [CommRing R] [IsDoma
   have : F.IsFiniteType := hF.isFiniteType
   have : F.IsQuasicoherent := isQuasicoherent_of_isCoherent F
   have hsum : (∀ b : {ξ : f.fiber η // fiberPointDimension f η ξ = (r : ℤ)},
-      b.1 ∈ SheafOfModules.supp (fiberModule f F η) → specializationCoeff f r b.1 x = 0) →
+      b.val ∈ SheafOfModules.supp (fiberModule f F η) → specializationCoeff f r b.val x = 0) →
       (∑' b : {ξ : f.fiber η // fiberPointDimension f η ξ = (r : ℤ)},
-        (if b.1 ∈ SheafOfModules.supp (fiberModule f F η) then
-            Stacks.Chow.sheafMultiplicity (fiberModule f F η) b.1 else 0) *
-          specializationCoeff f r b.1 x) = 0 := fun h ↦ by
+        (if b.val ∈ SheafOfModules.supp (fiberModule f F η) then
+            Stacks.Chow.sheafMultiplicity (fiberModule f F η) b.val else 0) *
+          specializationCoeff f r b.val x) = 0 := fun h ↦ by
     refine (tsum_congr fun b ↦ ?_).trans tsum_zero
-    by_cases hb : b.1 ∈ SheafOfModules.supp (fiberModule f F η)
+    by_cases hb : b.val ∈ SheafOfModules.supp (fiberModule f F η)
     · simp [hb, h b hb]
     · simp [hb]
   by_cases hδx : relativeDimension C.dimensionFunction g x = (r : ℤ)
@@ -546,8 +547,8 @@ private theorem specializationCycle_fiberCycle {R : Type u} [CommRing R] [IsDoma
     · exact tsum_specializationCoeff_eq_fiberCycle_apply_of_mem_supp f F hF hflat r hK hs x
         hδx hx
     · rw [hsum fun b hb ↦ by_contra fun hn ↦ hx <| by
-          have hspec := specializationCycleCoeff_ne_zero_specializes f r b.1 x hn
-          have hbtotal : f.fiberι η b.1 ∈ SheafOfModules.supp F := by
+          have hspec := specializationCycleCoeff_ne_zero_specializes f r b.val x hn
+          have hbtotal : f.fiberι η b.val ∈ SheafOfModules.supp F := by
             rwa [Stacks.Modules.supp_pullback] at hb
           have hxtotal : f.fiberι s x ∈ SheafOfModules.supp F :=
             closure_minimal (Set.singleton_subset_iff.mpr hbtotal)
@@ -556,7 +557,7 @@ private theorem specializationCycle_fiberCycle {R : Type u} [CommRing R] [IsDoma
         fiberCycle_apply f F hF r s hs x hδx]
       exact (ite_eq_right hx).symm
   · rw [hsum fun b _ ↦ by_contra fun hn ↦
-      hδx (specializationCycleCoeff_ne_zero_dimension f r b.1 x hn)]
+      hδx (specializationCycleCoeff_ne_zero_dimension f r b.val x hn)]
     by_contra hn
     exact hδx (relativeDimension_eq_of_cycle_coeff_ne_zero C g (r : ℤ)
       (fiberCycle f F hF r s hs) x (Ne.symm hn))

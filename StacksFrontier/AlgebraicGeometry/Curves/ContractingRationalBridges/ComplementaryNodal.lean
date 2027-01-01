@@ -225,7 +225,7 @@ theorem isRegularLocalRing_stalk_complementaryCurve_bridge
 intersection is separable over the base field.** The image of the point in `X` is a node, so the
 residue field there is separable over `k`, and the closed immersion of the closure into `X`
 identifies the two residue fields as extensions of `k`. -/
-theorem isSeparableExtension_residueField_complementaryCurve_bridge
+theorem isTranscendentalSeparable_residueField_complementaryCurve_bridge
     (hdim : topologicalKrullDim X = 1)
     (hnodal : HasAtWorstNodalSingularities k X)
     {C : X.IdealSheafData} (hC : IsRationalBridge k X C)
@@ -235,20 +235,20 @@ theorem isSeparableExtension_residueField_complementaryCurve_bridge
       ((Scheme.ΓSpecIso (.of k)).inv ≫
         (complementaryCurveι C ≫ (X ↘ Spec (.of k))).appTop ≫
           (complementaryCurve C).Γevaluation y).hom.toAlgebra
-    Algebra.IsSeparableExtension k ((complementaryCurve C).residueField y) := by
+    Algebra.IsTranscendentalSeparable k ((complementaryCurve C).residueField y) := by
   have hx := mem_support_intersection_of_mem_support_bridge y hy
   let algX : Algebra k (X.residueField ((complementaryCurveι C).base y)) :=
     ((Scheme.ΓSpecIso (.of k)).inv ≫ (X ↘ Spec (.of k)).appTop ≫
       X.Γevaluation ((complementaryCurveι C).base y)).hom.toAlgebra
-  have hsepX : Algebra.IsSeparableExtension k
+  have hsepX : Algebra.IsTranscendentalSeparable k
       (X.residueField ((complementaryCurveι C).base y)) :=
-    isSeparableExtension_residueField_of_isNode k X hdim _
+    isTranscendentalSeparable_residueField_of_isNode k X hdim _
       (isNode_of_mem_support_intersection_bridge hdim hnodal hC hx)
   let algX' : Algebra k ((complementaryCurve C).residueField y) :=
     ((Scheme.ΓSpecIso (.of k)).inv ≫
       (complementaryCurveι C ≫ (X ↘ Spec (.of k))).appTop ≫
         (complementaryCurve C).Γevaluation y).hom.toAlgebra
-  exact Algebra.IsSeparableExtension.of_algEquiv
+  exact Algebra.IsTranscendentalSeparable.of_algEquiv
     { __ := RingEquiv.ofBijective ((complementaryCurveι C).residueFieldMap y).hom
         (bijective_residueFieldMap_of_isClosedImmersion (complementaryCurveι C) y)
       commutes' := fun r => by
@@ -270,7 +270,7 @@ theorem smoothAt_complementaryCurve_intersection_bridge
   have : IsProper (complementaryCurveι C ≫ (X ↘ Spec (.of k))) :=
     isProper_complementaryCurve k X C
   rw [smoothAt_iff_isRegularLocalRing_stalk (complementaryCurveι C ≫ (X ↘ Spec (.of k))) y
-    (isSeparableExtension_residueField_complementaryCurve_bridge hdim hnodal hC y hy)]
+    (isTranscendentalSeparable_residueField_complementaryCurve_bridge hdim hnodal hC y hy)]
   exact isRegularLocalRing_stalk_complementaryCurve_bridge hdim hnodal hC y hy
 
 /-- **Away from the bridge, the closure of the complement of a rational bridge is smooth over the

@@ -128,7 +128,7 @@ public def zeroHom (ψ : 𝒜 →+*ᵍ ℬ) : 𝒜 0 →+* ℬ 0 :=
 /-- The degree-zero part of `ψ` agrees with `ψ` on elements of degree zero. -/
 @[simp]
 public theorem coe_zeroHom_apply (ψ : 𝒜 →+*ᵍ ℬ) (a : 𝒜 0) : (zeroHom 𝒜 ℬ ψ a : B) = ψ a :=
-  projZeroRingHom'_coe_of_mem ℬ (ψ.map_mem a.2)
+  projZeroRingHom'_coe_of_mem ℬ (ψ.map_mem a.property)
 
 /-- The degree-zero part of `ψ` is compatible with the maps of the degree-zero parts into the
 degree-zero localizations. -/
@@ -136,7 +136,7 @@ public theorem awayMap_comp_fromZeroRingHom (ψ : 𝒜 →+*ᵍ ℬ) (f : A) :
     (Away.map ψ f).comp (fromZeroRingHom 𝒜 (Submonoid.powers f)) =
       (fromZeroRingHom ℬ (Submonoid.powers (ψ f))).comp (zeroHom 𝒜 ℬ ψ) := by
   ext a
-  show (Away.map ψ f (HomogeneousLocalization.mk ⟨0, a, 1, Submonoid.one_mem _⟩)).val =
+  change (Away.map ψ f (HomogeneousLocalization.mk ⟨0, a, 1, Submonoid.one_mem _⟩)).val =
     (HomogeneousLocalization.mk
       (⟨0, zeroHom 𝒜 ℬ ψ a, 1, Submonoid.one_mem _⟩ :
         HomogeneousLocalization.NumDenSameDeg ℬ (Submonoid.powers (ψ f)))).val
@@ -219,7 +219,7 @@ public theorem mapAwayHom_id {d : ℕ} (hd : 0 < d) {f : A} (hf : f ∈ 𝒜 d) 
     mapAwayHom 𝒜 𝒜 (GradedRingHom.id 𝒜) hd hf = (Proj.basicOpen 𝒜 f).ι := by
   rw [mapAwayHom]
   simp only [Away.map_id]
-  show Proj.basicOpenToSpec 𝒜 f ≫ Spec.map (CommRingCat.ofHom (RingHom.id (Away 𝒜 f))) ≫
+  change Proj.basicOpenToSpec 𝒜 f ≫ Spec.map (CommRingCat.ofHom (RingHom.id (Away 𝒜 f))) ≫
     Proj.awayι 𝒜 f hf hd = (Proj.basicOpen 𝒜 f).ι
   rw [CommRingCat.ofHom_id, Spec.map_id, Category.id_comp]
   exact ProjTwistChain.basicOpenToSpec_comp_awayι 𝒜 hd hf
@@ -258,11 +258,11 @@ public theorem coe_strZero_apply (U : S.AffineZariskiSite) (r : Γ(S, U.toOpens)
 
 /-- The structure morphism of the chart over `U`, to the affine open `U` itself. -/
 public def toOpen (U : S.AffineZariskiSite) : 𝒜.projOver U ⟶ U.toOpens.toScheme :=
-  Proj.toSpecZero (𝒜.grading U) ≫ Spec.map (𝒜.strZero U) ≫ U.2.isoSpec.inv
+  Proj.toSpecZero (𝒜.grading U) ≫ Spec.map (𝒜.strZero U) ≫ U.property.isoSpec.inv
 
 /-- The structure morphism of the chart over `U`, to the base scheme `S`. -/
 public def toBase (U : S.AffineZariskiSite) : 𝒜.projOver U ⟶ S :=
-  Proj.toSpecZero (𝒜.grading U) ≫ Spec.map (𝒜.strZero U) ≫ U.2.fromSpec
+  Proj.toSpecZero (𝒜.grading U) ≫ Spec.map (𝒜.strZero U) ≫ U.property.fromSpec
 
 /-- The structure morphism of the chart over `U` to `U`, followed by the inclusion of `U` into
 `S`, is the structure morphism of the chart to `S`. -/
@@ -329,7 +329,7 @@ public theorem transition_toBase {U V : S.AffineZariskiSite} (h : U.toOpens ≤ 
   rw [transition, toBase, toBase, mapHomOfTop_toSpecZero_assoc]
   simp only [← Spec.map_comp_assoc]
   rw [← presheaf_map_comp_strZero 𝒜 h, Spec.map_comp_assoc,
-    V.2.map_fromSpec U.2 (homOfLE h).op]
+    V.property.map_fromSpec U.property (homOfLE h).op]
 
 /-- **The square of Tag 01NO commutes.** -/
 public theorem transition_toOpen {U V : S.AffineZariskiSite} (h : U.toOpens ≤ V.toOpens)

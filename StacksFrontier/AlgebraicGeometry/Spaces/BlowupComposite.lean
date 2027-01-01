@@ -90,7 +90,7 @@ variable {X X' X'' : AlgebraicSpaces B S hS}
 /-- The inverse image of a sum of closed subspaces along `f` is an effective Cartier divisor
 iff the sum of the inverse images is. -/
 private theorem isPullbackDefined_sum_iff {V : AlgebraicSpaces B S hS} (f : V ⟶ X)
-    (Z Y : ClosedSubspaces B S hS X.1) :
+    (Z Y : ClosedSubspaces B S hS X.obj) :
     IsPullbackDefined B S hS f (sumClosedSubspaces B S hS X Z Y) ↔
       IsEffectiveCartierDivisor B S hS V (sumClosedSubspaces B S hS V
         (preimageClosedSubspace f Z) (preimageClosedSubspace f Y)) := by
@@ -108,10 +108,11 @@ lifts through `b` by Tag 085U to `f₁ : W ⟶ X'`, and the inverse image of `Y`
 with the inverse image of `Y`'s pullback to `X'` along `f₁` because `f₁ ≫ b = w`, so the second
 lifts through `b'` by Tag 085U again. -/
 theorem existsUnique_lift_comp_of_isBlowupAlong
-    {Z Y : ClosedSubspaces B S hS X.1} {b : X' ⟶ X} (hb : IsBlowupAlong B S hS Z b)
+    {Z Y : ClosedSubspaces B S hS X.obj} {b : X' ⟶ X} (hb : IsBlowupAlong B S hS Z b)
     {b' : X'' ⟶ X'}
     (hb' : IsBlowupAlong B S hS
-      ⟨Y.1.preimage b.hom, isClosedSubspace_preimage B S hS b.hom Y.1 X.2 X'.2 Y.2⟩ b')
+      ⟨Y.val.preimage b.hom,
+          isClosedSubspace_preimage B S hS b.hom Y.val X.property X'.property Y.property⟩ b')
     {W : AlgebraicSpaces B S hS} (w : W ⟶ X)
     (hw : IsPullbackDefined B S hS w (sumClosedSubspaces B S hS X Z Y)) :
     ∃! l : W ⟶ X'', l ≫ (b' ≫ b) = w := by
@@ -121,11 +122,12 @@ theorem existsUnique_lift_comp_of_isBlowupAlong
   have hwY : IsPullbackDefined B S hS w Y :=
     isEffectiveCartierDivisor_right_of_sumClosedSubspaces B S hS W _ _ hwsplit
   obtain ⟨f₁, hf₁, hf₁u⟩ := hb.existsUnique_lift w hwZ
-  have heq : (Y.1.preimage b.hom).preimage f₁.hom = Y.1.preimage w.hom := by
-    rw [← Subfunctor.preimage_comp Y.1 f₁.hom b.hom,
+  have heq : (Y.val.preimage b.hom).preimage f₁.hom = Y.val.preimage w.hom := by
+    rw [← Subfunctor.preimage_comp Y.val f₁.hom b.hom,
       ← ObjectProperty.FullSubcategory.comp_hom, hf₁]
   have hf₁Y' : IsPullbackDefined B S hS f₁
-      ⟨Y.1.preimage b.hom, isClosedSubspace_preimage B S hS b.hom Y.1 X.2 X'.2 Y.2⟩ :=
+      ⟨Y.val.preimage b.hom,
+          isClosedSubspace_preimage B S hS b.hom Y.val X.property X'.property Y.property⟩ :=
     isEffectiveCartierDivisor_of_subfunctor_eq heq hwY
   obtain ⟨f₂, hf₂, hf₂u⟩ := hb'.existsUnique_lift f₁ hf₁Y'
   refine ⟨f₂, show f₂ ≫ b' ≫ b = w by rw [← Category.assoc, hf₂, hf₁], ?_⟩
@@ -145,12 +147,14 @@ The pullback of `Z + Y` along `b' ≫ b` is, by Tag 083U/0840 applied twice, the
 pullback of `Z.preimage b` along `b'` (the hypothesis) and the pullback of `Y.preimage b` along
 `b'` (unconditional, it is the membership half of `hb'` itself); the two recombine by Tag 083V. -/
 theorem isPullbackDefined_comp_of_isBlowupAlong
-    {Z Y : ClosedSubspaces B S hS X.1} {b : X' ⟶ X} (_hb : IsBlowupAlong B S hS Z b)
+    {Z Y : ClosedSubspaces B S hS X.obj} {b : X' ⟶ X} (_hb : IsBlowupAlong B S hS Z b)
     {b' : X'' ⟶ X'}
     (hb' : IsBlowupAlong B S hS
-      ⟨Y.1.preimage b.hom, isClosedSubspace_preimage B S hS b.hom Y.1 X.2 X'.2 Y.2⟩ b')
+      ⟨Y.val.preimage b.hom,
+          isClosedSubspace_preimage B S hS b.hom Y.val X.property X'.property Y.property⟩ b')
     (h085X : IsPullbackDefined B S hS b'
-      ⟨Z.1.preimage b.hom, isClosedSubspace_preimage B S hS b.hom Z.1 X.2 X'.2 Z.2⟩) :
+      ⟨Z.val.preimage b.hom,
+          isClosedSubspace_preimage B S hS b.hom Z.val X.property X'.property Z.property⟩) :
     IsPullbackDefined B S hS (b' ≫ b) (sumClosedSubspaces B S hS X Z Y) := by
   have h := (isPullbackDefined_sum_iff b' (preimageClosedSubspace b Z)
     (preimageClosedSubspace b Y)).2
@@ -158,8 +162,8 @@ theorem isPullbackDefined_comp_of_isBlowupAlong
   replace h := (congrArg (IsPullbackDefined B S hS b')
     (preimage_sumClosedSubspaces B S hS b Z Y).symm).mp h
   refine isEffectiveCartierDivisor_of_subfunctor_eq (D' :=
-    ⟨((sumClosedSubspaces B S hS X Z Y).1.preimage b.hom).preimage b'.hom, _⟩) ?_ h
-  exact Subfunctor.preimage_comp (sumClosedSubspaces B S hS X Z Y).1 b'.hom b.hom
+    ⟨((sumClosedSubspaces B S hS X Z Y).val.preimage b.hom).preimage b'.hom, _⟩) ?_ h
+  exact Subfunctor.preimage_comp (sumClosedSubspaces B S hS X Z Y).val b'.hom b.hom
 
 /-- **Stacks 085Y, given Tag 085X.**  Let `b : X' ⟶ X` be the blowup of `X` in the closed
 subspace `Z` and let `b' : X'' ⟶ X'` be the blowup of `X'` in the inverse image of the closed
@@ -172,12 +176,14 @@ This is Stacks Tag 085Y, assembled from its finality half
 membership half (`AlgebraicGeometry.Space.isPullbackDefined_comp_of_isBlowupAlong`, which is
 where Tag 085X enters) through the lifting-property characterization of Tag 085U. -/
 theorem isBlowupAlong_comp_of_isBlowupAlong
-    {Z Y : ClosedSubspaces B S hS X.1} {b : X' ⟶ X} (hb : IsBlowupAlong B S hS Z b)
+    {Z Y : ClosedSubspaces B S hS X.obj} {b : X' ⟶ X} (hb : IsBlowupAlong B S hS Z b)
     {b' : X'' ⟶ X'}
     (hb' : IsBlowupAlong B S hS
-      ⟨Y.1.preimage b.hom, isClosedSubspace_preimage B S hS b.hom Y.1 X.2 X'.2 Y.2⟩ b')
+      ⟨Y.val.preimage b.hom,
+          isClosedSubspace_preimage B S hS b.hom Y.val X.property X'.property Y.property⟩ b')
     (h085X : IsPullbackDefined B S hS b'
-      ⟨Z.1.preimage b.hom, isClosedSubspace_preimage B S hS b.hom Z.1 X.2 X'.2 Z.2⟩) :
+      ⟨Z.val.preimage b.hom,
+          isClosedSubspace_preimage B S hS b.hom Z.val X.property X'.property Z.property⟩) :
     IsBlowupAlong B S hS (sumClosedSubspaces B S hS X Z Y) (b' ≫ b) :=
   isBlowupAlong_of_existsUnique_lift
     (isPullbackDefined_comp_of_isBlowupAlong hb hb' h085X)
@@ -216,7 +222,7 @@ hcRR for the second centre, which does not occur in the conclusion: for b a blow
 and b' a blowup of X' in the inverse image of Y, both in the sense of the Stacks 085U universal \
 property, the composite b' followed by b is the blowup of X in the sum Z + Y"]
 theorem isBlowupAlong_comp_of_isBlowupAlong'
-    {Z Y : ClosedSubspaces B S hS X.1} {b : X' ⟶ X} (hb : IsBlowupAlong B S hS Z b)
+    {Z Y : ClosedSubspaces B S hS X.obj} {b : X' ⟶ X} (hb : IsBlowupAlong B S hS Z b)
     {b' : X'' ⟶ X'} (hb' : IsBlowupAlong B S hS (preimageClosedSubspace b Y) b')
     (P : Presentation B S hS X'.obj X'.property)
     (hcU : B.Contains (reesChartSituation (centreIdeal (preimageClosedSubspace b Y))
@@ -240,7 +246,7 @@ Blowups in a fixed centre are isomorphic over the base
 `AlgebraicGeometry.Space.isBlowupAlong_comp_of_isBlowupAlong'`, which is where Tag 085Y is
 registered; it carries no tag of its own. -/
 theorem exists_iso_blowup_comp_of_isBlowupAlong'
-    {Z Y : ClosedSubspaces B S hS X.1} {b : X' ⟶ X} (hb : IsBlowupAlong B S hS Z b)
+    {Z Y : ClosedSubspaces B S hS X.obj} {b : X' ⟶ X} (hb : IsBlowupAlong B S hS Z b)
     {b' : X'' ⟶ X'} (hb' : IsBlowupAlong B S hS (preimageClosedSubspace b Y) b')
     (P : Presentation B S hS X'.obj X'.property)
     (hcU : B.Contains (reesChartSituation (centreIdeal (preimageClosedSubspace b Y))
@@ -264,7 +270,7 @@ source's own naming of the second blowup — "let `b' : X'' → X'` be the blowi
 Tag 085Y is registered on `AlgebraicGeometry.Space.isBlowupAlong_comp_of_isBlowupAlong'`, of
 which this is an instance, so this carries no tag of its own. -/
 theorem isBlowupAlong_blowUpAlongHom'_comp_of_isBlowupAlong
-    {Z Y : ClosedSubspaces B S hS X.1} {b : X' ⟶ X} (hb : IsBlowupAlong B S hS Z b)
+    {Z Y : ClosedSubspaces B S hS X.obj} {b : X' ⟶ X} (hb : IsBlowupAlong B S hS Z b)
     (P : Presentation B S hS X'.obj X'.property)
     (hcU : B.Contains (reesChartSituation (centreIdeal (preimageClosedSubspace b Y))
       (isCartesianOnAffineCharts_centreIdeal (preimageClosedSubspace b Y)) P).relativeProj)

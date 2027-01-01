@@ -186,7 +186,7 @@ theorem algebraMap_X_pow_mul_eps_pow_ne_zero {n M : ℕ} (h : M ≤ n) (k : ℕ)
   rw [← map_pow, algebraMap_eq_mk, eps, ← map_pow, ← map_mul, Ne,
     Ideal.Quotient.eq_zero_iff_mem, Ideal.mem_span_singleton]
   rintro ⟨g, hg⟩
-  have hc := congrArg (Polynomial.coeff · M) hg
+  have hc := congrArg (fun p : V[X] ↦ p.coeff M) hg
   simp only [coeff_C_mul_X_pow, ite_true, coeff_X_pow_mul', show ¬ n + 1 ≤ M by omega,
     ite_false] at hc
   exact pow_ne_zero k PowerSeries.X_ne_zero hc
@@ -216,26 +216,26 @@ def augR : R →+* ℚ :=
   (aug 0).comp ((Pi.evalRingHom S 0).comp bouquetSubring.subtype)
 
 /-- Every slot of an element `f` of `R` has the augmentation `augR f`. -/
-theorem aug_val (f : R) (n : ℕ) : aug n (f.1 n) = augR f := by
-  obtain ⟨c, hc, -⟩ := f.2
-  change aug n (f.1 n) = aug 0 (f.1 0)
+theorem aug_val (f : R) (n : ℕ) : aug n (f.val n) = augR f := by
+  obtain ⟨c, hc, -⟩ := f.property
+  change aug n (f.val n) = aug 0 (f.val 0)
   rw [hc, hc]
 
 /-- All but finitely many slots of an element `f` of `R` are the constant `augR f`. -/
 theorem eventually_eq_algebraMap (f : R) :
-    ∀ᶠ n in Filter.cofinite, f.1 n = algebraMap ℚ (S n) (augR f) := by
-  obtain ⟨c, hc, hf⟩ := f.2
+    ∀ᶠ n in Filter.cofinite, f.val n = algebraMap ℚ (S n) (augR f) := by
+  obtain ⟨c, hc, hf⟩ := f.property
   rwa [← aug_val f 0, hc]
 
 /-- An element of `R` with non-zero augmentation is a unit. -/
 theorem isUnit_of_augR_ne_zero {f : R} (hf : augR f ≠ 0) : IsUnit f := by
-  have hu : ∀ n, IsUnit (f.1 n) := fun n => isUnit_of_aug_ne_zero (by rwa [aug_val])
-  let g : R := ⟨fun n => Ring.inverse (f.1 n), (augR f)⁻¹, fun n => by
+  have hu : ∀ n, IsUnit (f.val n) := fun n => isUnit_of_aug_ne_zero (by rwa [aug_val])
+  let g : R := ⟨fun n => Ring.inverse (f.val n), (augR f)⁻¹, fun n => by
       have := congrArg (aug n) (Ring.mul_inverse_cancel _ (hu n))
       rw [map_mul, map_one, aug_val] at this
       exact eq_inv_of_mul_eq_one_right this,
     (eventually_eq_algebraMap f).mono fun n h => by
-      change Ring.inverse (f.1 n) = _
+      change Ring.inverse (f.val n) = _
       rw [h]
       have hc : IsUnit (algebraMap ℚ (S n) (augR f)) := (isUnit_iff_ne_zero.2 hf).map _
       simpa using (Ring.inverse_mul_eq_iff_eq_mul _ 1 (algebraMap ℚ (S n) (augR f)⁻¹) hc).2
@@ -269,7 +269,7 @@ def single (n : ℕ) (s : S n) (hs : aug n s = 0) : R :=
 
 /-- The underlying family of `single n s hs` is `Pi.single n s`. -/
 @[simp]
-theorem single_val (n : ℕ) (s : S n) (hs : aug n s = 0) : (single n s hs).1 = Pi.single n s :=
+theorem single_val (n : ℕ) (s : S n) (hs : aug n s = 0) : (single n s hs).val = Pi.single n s :=
   rfl
 
 /-- The element concentrated in slot `n` with value `0` is `0`. -/
@@ -287,10 +287,10 @@ theorem single_mul_single_of_ne {m n : ℕ} (h : m ≠ n) (x : S m) (hx : aug m 
 /-- An element of `R` of augmentation `0` lies in an ideal `I` as soon as each of its slots
 does: it is the finite sum of its slots. -/
 theorem mem_of_forall_single_mem (I : Ideal R) (f : R) (hf : augR f = 0)
-    (h : ∀ m (hm : aug m (f.1 m) = 0), single m (f.1 m) hm ∈ I) : f ∈ I := by
+    (h : ∀ m (hm : aug m (f.val m) = 0), single m (f.val m) hm ∈ I) : f ∈ I := by
   have hev := eventually_eq_algebraMap f
   rw [hf, Filter.eventually_cofinite] at hev
-  have key : f = ∑ m ∈ hev.toFinset, single m (f.1 m) (by rw [aug_val, hf]) := by
+  have key : f = ∑ m ∈ hev.toFinset, single m (f.val m) (by rw [aug_val, hf]) := by
     refine Subtype.ext <| funext fun k => ?_
     rw [AddSubmonoidClass.coe_finsetSum, Finset.sum_apply]
     simp only [single_val, Finset.sum_pi_single, Set.Finite.mem_toFinset, Set.mem_ofPred_eq]
@@ -306,7 +306,7 @@ def ev (n : ℕ) : R →+* S n :=
 
 /-- The evaluation at slot `n` of `f : R` is the `n`-th component of `f`. -/
 @[simp]
-theorem ev_apply (n : ℕ) (f : R) : ev n f = f.1 n :=
+theorem ev_apply (n : ℕ) (f : R) : ev n f = f.val n :=
   rfl
 
 /-- The family which is `s` in slot `n` and the augmentation of `s` elsewhere. -/
@@ -341,7 +341,7 @@ def incl (n : ℕ) : S n →+* R where
 
 /-- The underlying family of `incl n s` is `inclFun n s`. -/
 @[simp]
-theorem incl_val (n : ℕ) (s : S n) : (incl n s).1 = inclFun n s :=
+theorem incl_val (n : ℕ) (s : S n) : (incl n s).val = inclFun n s :=
   rfl
 
 /-- For `s` of augmentation `0`, `incl n s` is the element concentrated in slot `n` at `s`. -/
@@ -356,7 +356,7 @@ def ρ (n : ℕ) : R →+* V :=
   (toV n).comp (ev n)
 
 /-- The map `ρ n : R → V` is the `n`-th component followed by `S n → V`. -/
-theorem ρ_apply (n : ℕ) (f : R) : ρ n f = toV n (f.1 n) :=
+theorem ρ_apply (n : ℕ) (f : R) : ρ n f = toV n (f.val n) :=
   rfl
 
 /-- A prime `p` of `R` omitting an element concentrated in slot `n` is the kernel of `ρ n`. -/
@@ -364,14 +364,14 @@ theorem eq_ker_of_single_notMem (p : Ideal R) [hp : p.IsPrime] {n : ℕ} {s : S 
     (hs : aug n s = 0) (hsp : single n s hs ∉ p) : p = RingHom.ker (ρ n) := by
   have h1 : ∀ m, m ≠ n → ∀ x hx, single m x hx ∈ p := fun m hm x hx =>
     (hp.mem_or_mem (by simp [single_mul_single_of_ne hm])).resolve_right hsp
-  have h2 : ∀ f : R, f.1 n = 0 → f ∈ p := by
+  have h2 : ∀ f : R, f.val n = 0 → f ∈ p := by
     intro f hf
     refine mem_of_forall_single_mem p f (by rw [← aug_val f n, hf, map_zero]) fun m hm => ?_
     obtain rfl | h := eq_or_ne m n
-    · rw [show single m (f.1 m) hm = 0 from Subtype.ext (by simp [hf])]
+    · rw [show single m (f.val m) hm = 0 from Subtype.ext (by simp [hf])]
       exact p.zero_mem
     · exact h1 m h _ hm
-  have h3 : ∀ f : R, f ∈ p ↔ incl n (f.1 n) ∈ p := fun f =>
+  have h3 : ∀ f : R, f ∈ p ↔ incl n (f.val n) ∈ p := fun f =>
     mem_iff_of_sub_mem (h2 _ (by simp))
   set J := (p.comap (incl n)).comap (algebraMap V (S n))
   have h4 : ∀ s : S n, incl n s ∈ p ↔ toV n s ∈ J := fun s => by
@@ -463,7 +463,7 @@ theorem algebraMap_ε_pow_ne_zero {n M : ℕ} (h : M ≤ n) :
     algebraMap R (Localization.Away (y n)) (ε n ^ M) ≠ 0 := by
   rw [Ne, IsLocalization.map_eq_zero_iff (Submonoid.powers (y n))]
   rintro ⟨⟨_, k, rfl⟩, hk⟩
-  have := congrArg (fun f : R => f.1 n) hk
+  have := congrArg (fun f : R => f.val n) hk
   simp only [MulMemClass.coe_mul, SubmonoidClass.coe_pow, Pi.mul_apply, Pi.pow_apply, y, ε,
     single_val, Pi.single_eq_same, ZeroMemClass.coe_zero, Pi.zero_apply] at this
   exact algebraMap_X_pow_mul_eps_pow_ne_zero h k this

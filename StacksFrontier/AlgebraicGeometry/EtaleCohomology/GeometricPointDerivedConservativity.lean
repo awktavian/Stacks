@@ -52,6 +52,10 @@ of `D(Ab)`. Combined with the identification `(Rf'_* L)_{can} ≅ RΓ(X', L)` fo
 * [Stacks Project, Tag 0F0F](https://stacks.math.columbia.edu/tag/0F0F)
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits

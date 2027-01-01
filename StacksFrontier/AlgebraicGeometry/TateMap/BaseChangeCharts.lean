@@ -73,13 +73,15 @@ four maps, such that `Γ(Y', V')` is a chart base change of `Γ(X, U) → Γ(Y, 
 theorem exists_chartBaseChange {X Y X' Y' : Scheme.{u}} {f : Y ⟶ X} {f' : Y' ⟶ X'}
     (sq : OpenBaseChangeSquare f f') (y' : Y') :
     ∃ (U : X.affineOpens) (V : Y.affineOpens) (U' : X'.affineOpens) (V' : Y'.affineOpens)
-      (hVU : V.1 ≤ f ⁻¹ᵁ U.1) (hU'U : U'.1 ≤ sq.base ⁻¹ᵁ U.1) (hV'U' : V'.1 ≤ f' ⁻¹ᵁ U'.1)
-      (hV'V : V'.1 ≤ sq.cover ⁻¹ᵁ V.1), y' ∈ V'.1 ∧
-      letI : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U.1 V.1 hVU).hom.toAlgebra
-      letI : Algebra Γ(X, U.1) Γ(X', U'.1) := (sq.base.appLE U.1 U'.1 hU'U).hom.toAlgebra
-      letI : Algebra Γ(X', U'.1) Γ(Y', V'.1) := (f'.appLE U'.1 V'.1 hV'U').hom.toAlgebra
-      letI : Algebra Γ(Y, V.1) Γ(Y', V'.1) := (sq.cover.appLE V.1 V'.1 hV'V).hom.toAlgebra
-      Nonempty (Stacks.TateMap.ChartBaseChange Γ(X, U.1) Γ(Y, V.1) Γ(X', U'.1) Γ(Y', V'.1)) := by
+      (hVU : V.val ≤ f ⁻¹ᵁ U.val) (hU'U : U'.val ≤ sq.base ⁻¹ᵁ U.val) (hV'U' : V'.val ≤
+          f' ⁻¹ᵁ U'.val)
+      (hV'V : V'.val ≤ sq.cover ⁻¹ᵁ V.val), y' ∈ V'.val ∧
+      letI : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U.val V.val hVU).hom.toAlgebra
+      letI : Algebra Γ(X, U.val) Γ(X', U'.val) := (sq.base.appLE U.val U'.val hU'U).hom.toAlgebra
+      letI : Algebra Γ(X', U'.val) Γ(Y', V'.val) := (f'.appLE U'.val V'.val hV'U').hom.toAlgebra
+      letI : Algebra Γ(Y, V.val) Γ(Y', V'.val) := (sq.cover.appLE V.val V'.val hV'V).hom.toAlgebra
+      Nonempty (Stacks.TateMap.ChartBaseChange Γ(X, U.val) Γ(Y, V.val) Γ(X', U'.val)
+          Γ(Y', V'.val)) := by
   have := sq.isOpenImmersion
   set ι := pullback.lift f' sq.cover sq.w.symm with hι
   have H : IsPullback (pullback.snd sq.base f) (pullback.fst sq.base f) f sq.base :=
@@ -92,7 +94,7 @@ theorem exists_chartBaseChange {X Y X' Y' : Scheme.{u}} {f : Y ⟶ X} {f' : Y' �
       (f ⁻¹ᵁ U).isOpen
   replace hVU : V ≤ f ⁻¹ᵁ U := hVU
   have hx' : f' y' ∈ sq.base ⁻¹ᵁ U := by
-    show sq.base (f' y') ∈ U
+    change sq.base (f' y') ∈ U
     rw [← Scheme.Hom.comp_apply, ← sq.w, Scheme.Hom.comp_apply]
     exact hVU hyV
   obtain ⟨-, ⟨U', hU', rfl⟩, hyU', hU'U⟩ :=
@@ -122,11 +124,11 @@ theorem exists_chartBaseChange {X Y X' Y' : Scheme.{u}} {f : Y ⟶ X} {f' : Y' �
   have hV'W : V' ≤ ι ⁻¹ᵁ W := fun z hz ↦ hDW hz
   have hV'U' : V' ≤ f' ⁻¹ᵁ U' := fun z hz ↦ by
     have := (hV'W hz).2
-    show f' z ∈ U'
+    change f' z ∈ U'
     rw [← hιfst]; exact this
   have hV'V : V' ≤ sq.cover ⁻¹ᵁ V := fun z hz ↦ by
     have := (hV'W hz).1
-    show sq.cover z ∈ V
+    change sq.cover z ∈ V
     rw [← hιsnd]; exact this
   refine ⟨⟨U, hU⟩, ⟨V, hV⟩, ⟨U', hU'⟩, ⟨V', hV'⟩, hVU, hU'U, hV'U', hV'V, hyV', ?_⟩
   let : Algebra Γ(X, U) Γ(Y, V) := (f.appLE U V hVU).hom.toAlgebra
@@ -144,7 +146,7 @@ theorem exists_chartBaseChange {X Y X' Y' : Scheme.{u}} {f : Y ⟶ X} {f' : Y' �
     IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
   have : IsScalarTower Γ(X, U) Γ(X', U') Γ(pullback sq.base f, W) :=
     IsScalarTower.of_algebraMap_eq fun a ↦ by
-      show ((f.appLE U V hVU) ≫ (pullback.snd sq.base f).appLE V W inf_le_left) a =
+      change ((f.appLE U V hVU) ≫ (pullback.snd sq.base f).appLE V W inf_le_left) a =
         ((sq.base.appLE U U' hU'U) ≫ (pullback.fst sq.base f).appLE U' W inf_le_right) a
       rw [Scheme.Hom.appLE_comp_appLE, Scheme.Hom.appLE_comp_appLE, appLE_eq H.w]
   have : Algebra.IsPushout Γ(X, U) Γ(X', U') Γ(Y, V) Γ(pullback sq.base f, W) :=
@@ -154,12 +156,12 @@ theorem exists_chartBaseChange {X Y X' Y' : Scheme.{u}} {f : Y ⟶ X} {f' : Y' �
   let : Algebra Γ(pullback sq.base f, W) Γ(Y', V') := (ι.appLE W V' hV'W).hom.toAlgebra
   have : IsScalarTower Γ(X', U') Γ(pullback sq.base f, W) Γ(Y', V') :=
     IsScalarTower.of_algebraMap_eq fun a ↦ by
-      show (f'.appLE U' V' hV'U') a =
+      change (f'.appLE U' V' hV'U') a =
         ((pullback.fst sq.base f).appLE U' W inf_le_right ≫ ι.appLE W V' hV'W) a
       rw [Scheme.Hom.appLE_comp_appLE, appLE_eq (pullback.lift_fst _ _ _)]
   have : IsScalarTower Γ(Y, V) Γ(pullback sq.base f, W) Γ(Y', V') :=
     IsScalarTower.of_algebraMap_eq fun a ↦ by
-      show (sq.cover.appLE V V' hV'V) a =
+      change (sq.cover.appLE V V' hV'V) a =
         ((pullback.snd sq.base f).appLE V W inf_le_left ≫ ι.appLE W V' hV'W) a
       rw [Scheme.Hom.appLE_comp_appLE, appLE_eq (pullback.lift_snd _ _ _)]
   have hlocD := hW.isLocalization_of_eq_basicOpen g (homOfLE hDW) rfl
@@ -168,7 +170,7 @@ theorem exists_chartBaseChange {X Y X' Y' : Scheme.{u}} {f : Y ⟶ X} {f' : Y' �
   let e : Γ(pullback sq.base f, D) ≃+* Γ(Y', V') := (asIso (ι.app D)).commRingCatIsoToRingEquiv
   have he : ∀ c, e (algebraMap Γ(pullback sq.base f, W) Γ(pullback sq.base f, D) c) =
       algebraMap Γ(pullback sq.base f, W) Γ(Y', V') c := fun c ↦ by
-    show ((pullback sq.base f).presheaf.map (homOfLE hDW).op ≫ ι.app D) c =
+    change ((pullback sq.base f).presheaf.map (homOfLE hDW).op ≫ ι.app D) c =
       (ι.appLE W V' hV'W) c
     rw [ι.app_eq_appLE, Scheme.Hom.map_appLE]
   have : IsLocalization.Away g Γ(Y', V') :=

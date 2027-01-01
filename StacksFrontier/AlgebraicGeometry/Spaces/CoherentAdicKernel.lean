@@ -186,6 +186,10 @@ object*, which is the stable kernel image and not the levelwise kernel.
 * [Stacks Project, Tag 00IN](https://stacks.math.columbia.edu/tag/00IN)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.isCoherent_isClosedUnderIsomorphisms
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -235,16 +239,6 @@ theorem kernelObjIso_inv_comp_app {X Y : ℕᵒᵖ ⥤ Modules.{u, u} B S hS F h
     (n : ℕᵒᵖ) :
     (kernelObjIso B S hS F hF g n).inv ≫ (kernel.ι g).app n = kernel.ι (g.app n) :=
   PreservesKernel.iso_inv_ι ((evaluation ℕᵒᵖ (Modules.{u, u} B S hS F hF)).obj n) g
-
-/-- Every component of the inclusion of a levelwise kernel is a monomorphism. -/
-instance mono_kernel_ι_app {X Y : ℕᵒᵖ ⥤ Modules.{u, u} B S hS F hF} (g : X ⟶ Y) (n : ℕᵒᵖ) :
-    Mono ((kernel.ι g).app n) := by
-  have h : (kernel.ι g).app n =
-      (kernelObjIso B S hS F hF g n).hom ≫ kernel.ι (g.app n) := by
-    rw [← kernelObjIso_inv_comp_app B S hS F hF g n, ← Category.assoc, Iso.hom_inv_id,
-      Category.id_comp]
-  rw [h]
-  infer_instance
 
 /-! ### The levelwise kernel of a morphism of coherent adic systems -/
 

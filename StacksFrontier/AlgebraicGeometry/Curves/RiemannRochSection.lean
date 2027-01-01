@@ -92,7 +92,7 @@ variable (k : Type u) [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsPro
 degree of [Stacks, Tag 0AYR] of `(𝟙 X)^* 𝓛`, computed over `𝟙 X ≫ f`, is the degree of `𝓛`
 computed over `f`: the structure morphisms agree and `(𝟙 X)^* 𝓛 ≅ 𝓛`. -/
 theorem invertibleCurveDegree_comp_pullback_id (hdim : topologicalKrullDim X ≤ 1)
-    (L : X.Modules) [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] :
+    (L : X.Modules) [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] :
     invertibleCurveDegree k (𝟙 X ≫ f) hdim ((Scheme.Modules.pullback (𝟙 X)).obj L) =
       invertibleCurveDegree k f hdim L := by
   have key : ∀ (g : X ⟶ Spec (.of k)) [IsProper g], g = f →
@@ -121,7 +121,7 @@ dimension zero (X = Spec k, L = O_X ample, deg(O_X) = chi(O_X) - chi(O_X) = 0 = 
 dim X = 1 is the dimension at which the section's name deg_L(X) = (L . X) (Tag 0BEW) applies"]
 theorem selfIntersectionNumber_pos_and_invertibleCurveDegree_pos_of_isAmple
     (hdim : topologicalKrullDim X = 1) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     (hL : Scheme.Modules.IsAmple X L) :
     0 < selfIntersectionNumber k f (𝟙 X) 1 hdim.le L ∧
       0 < invertibleCurveDegree k f hdim.le L := by

@@ -35,21 +35,16 @@ open Stacks.Sheaves.ToposPushforward (inverseImageCommRingFunctor)
 
 universe u
 
-/- The global instance `Abelian (SheafOfModules.{max u v r w} O)` leaves a stuck universe
-constraint against the `𝒪_X`-modules at the universe of the schemes. -/
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 namespace AlgebraicGeometry.Space.FlatThickeningDeformation
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {Y' : AlgebraicSpaces B S hS} {Z : ClosedSubspaces B S hS Y'.1}
-  (hZ : IsFirstOrderThickening B S hS Y' Z.1)
+  {Y' : AlgebraicSpaces B S hS} {Z : ClosedSubspaces B S hS Y'.obj}
+  (hZ : IsFirstOrderThickening B S hS Y' Z.val)
 
 /-- The prescribed map of the problem of a flat deformation is universal: it is the unit of
 extension of scalars along `g♯` (Stacks 03CZ). -/
 theorem problem_prescribedMapUniversal {X₁ : AlgebraicSpaces B S hS}
-    (g : X₁ ⟶ (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS)) :
+    (g : X₁ ⟶ (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS)) :
     (problem g hZ).PrescribedMapUniversal :=
   bijective_problem_c hZ g
 
@@ -80,15 +75,17 @@ theorem problemOnChart_prescribedMapUniversal :
   have h₁ : (chartModelProblem x hx D).PrescribedMapUniversal :=
     RingedToposExtensionProblem.prescribedMapUniversal_siteTransport
       (X := smallEtaleRingedTopos B S hS x.obj.obj.left)
-      (smallEtaleModelTopology B S hS x.obj.obj.left.1) (smallEtaleModelEquiv B S hS x.obj.obj.left)
+      (smallEtaleModelTopology B S hS x.obj.obj.left.obj) (smallEtaleModelEquiv B S hS
+          x.obj.obj.left)
       (chartEtaleProblem x hx D) (FlatThickeningDeformation.problem_prescribedMapUniversal
         (isFirstOrderThickening_squareZeroSubspace B S hS D.arrow
           (isSquareZeroClosedImmersion_arrow D)) _)
   unfold problemOnChart
   exact RingedToposExtensionProblem.prescribedMapUniversal_rebase (X := modelTopos x.obj.obj.left)
     (B₁ := smallEtaleRingedTopos B S hS
-      (⟨(baseSubspace D.arrow (isSquareZeroClosedImmersion_arrow D)).1.toFunctor,
-        (baseSubspace D.arrow (isSquareZeroClosedImmersion_arrow D)).2.1⟩ : AlgebraicSpaces B S hS))
+      (⟨(baseSubspace D.arrow (isSquareZeroClosedImmersion_arrow D)).val.toFunctor,
+        (baseSubspace D.arrow
+            (isSquareZeroClosedImmersion_arrow D)).property.1⟩ : AlgebraicSpaces B S hS))
     (B₂ := smallEtaleRingedTopos B S hS (schemeSpace (algebraOver A B S hS toS hA)))
     (chartModelProblem x hx D) _ _ _ _ _ _ _ _ _ h₁
 

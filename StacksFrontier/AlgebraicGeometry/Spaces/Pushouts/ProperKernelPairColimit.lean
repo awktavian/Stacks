@@ -47,12 +47,12 @@ affine total space of a compatible étale diagram `E` over the Čech nerve, with
 `r.U ⟶ Z` over `B'`. -/
 def CechAffineDescent {X Y B₀ : AlgebraicSpaces B S hS} (p : Y ⟶ X) (ν : X ⟶ B₀) : Prop :=
   ∀ (B' : AlgebraicSpaces B S hS) (b : B' ⟶ B₀),
-    IsAffineSpace B S hS B'.1 → IsEtale B S hS b.hom →
+    IsAffineSpace B S hS B'.obj → IsEtale B S hS b.hom →
     ∀ (Z : AlgebraicSpaces B S hS) (z : Z ⟶ B'),
-      IsAffineSpace B S hS Z.1 →
+      IsAffineSpace B S hS Z.obj →
       ∀ (E : CompatibleEtaleDiagram B S hS (cechDiagram p ν))
         (r : EtaleRealization B S hS (cechCocone p ν) E),
-        IsAffineSpace B S hS r.U.1 →
+        IsAffineSpace B S hS r.U.obj →
         ∀ (u : r.U ⟶ B'),
           r.toX ≫ (cechCocone p ν).pt.hom = u ≫ b →
           ∀ (fᵢ : E.U ⟶ (Functor.const SimplexCategoryᵒᵖ).obj Z),
@@ -69,7 +69,7 @@ is étale descent of algebraic spaces along the proper surjective `π`, carried 
 condition (2) is `h₂`. -/
 theorem isColimit_kernelPairSpecCofork_of_cechAffineDescent
     (h : EtaleSpaceDescentAlongProperSurjective B S hS) (hg : IsProper B S hS g.hom)
-    (hX : HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} ↦ IsLocallyNoetherian V))
+    (hX : HasEtaleLocalProperty B S hS X.obj (fun V : Scheme.{u} ↦ IsLocallyNoetherian V))
     (h₂ : CechAffineDescent (kernelPairSpecπ hg) (kernelPairSpecToTarget hg)) :
     Nonempty (IsColimit (kernelPairSpecCofork hg)) := by
   have h₁ := etaleComparisonIsEquivalence_cechCocone (kernelPairSpecπ hg)

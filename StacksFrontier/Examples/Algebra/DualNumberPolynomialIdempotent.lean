@@ -178,9 +178,10 @@ theorem exists_isCompactObject_retract_charTwoRegularModule :
 because `x² - x` is a nonzerodivisor, and its degree-zero part vanishes by homogeneity. -/
 theorem charTwoRegularModule_cocycle_eq_zero (n : ℤ) (hn : n ≠ 0)
     (z : charTwoRegularModule.gradedCocycles n) :
-    (z.1.1 : DualNumber (Polynomial (ZMod 2))) = 0 :=
-  TrivSqZeroExt.ext (((mem_dualNumberGrading n z.1.1).1 z.1.2).1 hn)
-    ((dualNumberDifferential_eq_zero_iff z.1.1).1 (congrArg Subtype.val (mem_gradedCocycles.1 z.2)))
+    (z.val.val : DualNumber (Polynomial (ZMod 2))) = 0 :=
+  TrivSqZeroExt.ext (((mem_dualNumberGrading n z.val.val).1 z.val.property).1 hn)
+    ((dualNumberDifferential_eq_zero_iff z.val.val).1
+        (congrArg Subtype.val (mem_gradedCocycles.1 z.property)))
 
 /-- **The regular module of the algebra of Tag 09R4 has no cohomology outside degree zero.** -/
 theorem isZero_gradedCohomology_charTwoRegularModule (n : ℤ) (hn : n ≠ 0) :
@@ -198,7 +199,7 @@ theorem isZero_gradedCohomology_charTwoRegularModule (n : ℤ) (hn : n ≠ 0) :
 as a linear map to `k × k`. -/
 def charTwoRegularAugmentation :
     charTwoRegularModule.gradedCocycles 0 →ₗ[ZMod 2] ZMod 2 × ZMod 2 where
-  toFun z := dualNumberAugmentation (ZMod 2) z.1.1
+  toFun z := dualNumberAugmentation (ZMod 2) z.val.val
   map_add' _ _ := map_add (dualNumberAugmentation (ZMod 2)) _ _
   map_smul' r _ := map_smul (dualNumberAugmentation (ZMod 2)).toLinearMap r _
 
@@ -209,11 +210,12 @@ theorem ker_charTwoRegularAugmentation :
   rw [LinearMap.mem_ker, mem_gradedCoboundaries]
   constructor
   · intro h
-    obtain ⟨c, hc, hdc⟩ := exists_boundary_of_dualNumberAugmentation_eq_zero 0 z.1.1 z.1.2
-      (congrArg Subtype.val (mem_gradedCocycles.1 z.2)) (fun _ => h)
+    obtain ⟨c, hc, hdc⟩ :=
+      exists_boundary_of_dualNumberAugmentation_eq_zero 0 z.val.val z.val.property
+        (congrArg Subtype.val (mem_gradedCocycles.1 z.property)) (fun _ => h)
     exact ⟨⟨c, hc⟩, hdc⟩
   · rintro ⟨y, hy⟩
-    show dualNumberAugmentation (ZMod 2) z.1.1 = 0
+    change dualNumberAugmentation (ZMod 2) z.val.val = 0
     rw [← hy]
     exact dualNumberAugmentation_differential _
 
@@ -243,7 +245,7 @@ def charTwoRegularCohomologyEquiv :
 at the two roots of `x² - x`. -/
 @[simp] theorem charTwoRegularCohomologyEquiv_mk (z : charTwoRegularModule.gradedCocycles 0) :
     charTwoRegularCohomologyEquiv (Submodule.Quotient.mk z) =
-      dualNumberAugmentation (ZMod 2) z.1.1 := rfl
+      dualNumberAugmentation (ZMod 2) z.val.val := rfl
 
 /-- **On `H⁰(A) = k × k`, multiplication by `x` is multiplication by the idempotent `(0, 1)`.** -/
 theorem charTwoRegularCohomologyEquiv_map_regularLeftMul
@@ -254,7 +256,7 @@ theorem charTwoRegularCohomologyEquiv_map_regularLeftMul
       (0, 1) * charTwoRegularCohomologyEquiv z := by
   induction z using Submodule.Quotient.induction_on with
   | H a =>
-    show charTwoRegularCohomologyEquiv (Submodule.Quotient.mk
+    change charTwoRegularCohomologyEquiv (Submodule.Quotient.mk
       (gradedCocyclesMap (regularLeftMul _ Polynomial.X) 0 a)) = _
     rw [charTwoRegularCohomologyEquiv_mk, charTwoRegularCohomologyEquiv_mk]
     exact dualNumberAugmentation_mul_X _

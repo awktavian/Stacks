@@ -91,10 +91,10 @@ Filteredness of the index category is used only for `K`: it is there that filter
 categories are required to commute with 2-fibre products. -/
 lemma isEquivalence_squareComparison_canonicalSquare_diagonal_iff
     (E : I ⥤ BigFppfOver B S hS) (d : Cone E) [IsFiltered Iᵒᵖ] :
-    letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-    letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+    letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+    letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
     letI : (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒳 f f).val.p.IsFibered :=
-      (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒳 f f).2.isFibered
+      (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒳 f f).property.isFibered
     letI := hasColimitsOfSize_cat_fiberDiagram.{u, v, w}
     (CategoricalPullback.squareComparison
           (Deformation.Artin.colimitComparison 𝒳.val.p E d ⋙ AsSmall.up)
@@ -137,10 +137,10 @@ lemma isEquivalence_squareComparison_canonicalSquare_diagonal_iff
             (Deformation.Artin.colimitComparison 𝒴.val.p E d ⋙ AsSmall.up)
             (canonicalTwoCellUp.{u, v, w, max (u + 1) v w, max u v}
               B S hS f E d))).IsEquivalence := by
-  let : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-  let : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+  let : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+  let : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
   let : (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒳 f f).val.p.IsFibered :=
-    (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒳 f f).2.isFibered
+    (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒳 f f).property.isFibered
   let := hasColimitsOfSize_cat_fiberDiagram.{u, v, w}
   let := hasColimitsOfSize_sSet_fiberDiagram.{u, v, w}
   have hM : (diagonalFiberPullback B S hS 𝒳 𝒴 f d.pt).IsEquivalence :=
@@ -209,26 +209,26 @@ condition (2) of Stacks 0CMW, and this supplies its fullness half from descent o
 `Δ` rather than from limit preservation of `Δ`, which is the property being proved. -/
 lemma full_toCategoricalPullbackFunctor_canonicalSquare_of_essSurj_diagonal
     (E : I ⥤ BigFppfOver B S hS) (d : Cone E) [IsFiltered Iᵒᵖ]
-    (h : letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
+    (h : letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
       letI : (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒳 f f).val.p.IsFibered :=
-        (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒳 f f).2.isFibered
+        (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒳 f f).property.isFibered
       letI := hasColimitsOfSize_cat_fiberDiagram.{u, v, w}
       (Cat.toCategoricalPullbackFunctor
         (canonicalSquare.{u, v, w, max (u + 1) v w, max u v} B S hS
           (BigFppfOver.twoFibreProductDiagonal.{u, v, w} B S hS 𝒳 𝒴 f) E d)).EssSurj) :
-    letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-    letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+    letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+    letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
     letI := hasColimitsOfSize_cat_fiberDiagram.{u, v, w}
     (Cat.toCategoricalPullbackFunctor
       (canonicalSquare.{u, v, w, max (u + 1) v w, max u v} B S hS f E d)).Full := by
-  let : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-  let : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+  let : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+  let : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
   let : (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒳 f f).val.p.IsFibered :=
-    (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒳 f f).2.isFibered
+    (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒳 f f).property.isFibered
   let := hasColimitsOfSize_cat_fiberDiagram.{u, v, w}
   let := hasColimitsOfSize_sSet_fiberDiagram.{u, v, w}
   have : IsCofiltered I := (isFiltered_op_iff_isCofiltered I).1 inferInstance
-  have : IsGroupoid (𝒳.val.p.Fiber d.pt) := 𝒳.2.fiber_isGroupoid _
+  have : IsGroupoid (𝒳.val.p.Fiber d.pt) := 𝒳.property.fiber_isGroupoid _
   have := isGroupoid_colimit_fiberDiagram B S hS 𝒴 E
   have hM : (diagonalFiberPullback B S hS 𝒳 𝒴 f d.pt).IsEquivalence :=
     TwoFibreProductOver.isEquivalence_asSmallFiberPullback.{max (u + 1) v w} 𝒳.val.p 𝒳.val.p

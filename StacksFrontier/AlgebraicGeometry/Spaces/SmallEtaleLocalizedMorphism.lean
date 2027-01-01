@@ -10,12 +10,12 @@ import StacksCore.Tactic.StacksAttribute
 Stacks 04IF localizes a morphism of ringed topoi `(f, f♯) : (Sh(C), O) ⟶ (Sh(D), O')` at a sheaf
 `G` on the target and at `F = f⁻¹G` on the source.  Its form in the library,
 `AlgebraicGeometry.RingedToposHom.localized`, is stated for a morphism of
-`AlgebraicGeometry.RingedTopos.{u, u, u}`, and that binder cannot be widened: the site of
+`AlgebraicGeometry.RingedSite.{u, u, u}`, and that binder cannot be widened: the site of
 elements of a sheaf is a comma category over presheaves, so the universe of the sections and the
 universe of the morphisms of the site must agree, and the pointwise right Kan extension computing
 the inverse image of sheaves is a size condition of the same kind.
 
-`AlgebraicGeometry.Space.smallEtaleRingedTopos` is an `AlgebraicGeometry.RingedTopos.{u, u + 1, u}`
+`AlgebraicGeometry.Space.smallEtaleRingedTopos` is an `AlgebraicGeometry.RingedSite.{u + 1, u, u}`
 — the étale scheme charts of an algebraic space lie one universe above its morphisms and above
 the sections of its structure sheaf — so the library's Stacks 04IF does not apply to it.  The small
 étale site is nevertheless essentially small at `u`
@@ -45,7 +45,7 @@ projections reduce at instance transparency and instance search finds
 
 Nothing is lost in the transport.  The structure map of the comparison of each of the two small
 étale ringed topoi with its model is an isomorphism, by
-`AlgebraicGeometry.RingedTopos.isIso_toSmallModelAbstractHom_fSharp` — which at the spelling of
+`AlgebraicGeometry.RingedSite.isIso_toSmallModelAbstractHom_fSharp` — which at the spelling of
 the small étale site of an algebraic space is
 `AlgebraicGeometry.Space.isIso_toSmallEtaleModelHom_fSharp` — and the direct image of each is an
 equivalence of categories, so each comparison is an equivalence of ringed topoi.
@@ -77,21 +77,21 @@ the source at the inverse image of `G` to the localization of the model of the t
 It is obtained by transport: `ψ` is conjugated by the comparisons of the two small étale ringed
 topoi with their equi-universe models — an equivalence of ringed topoi on each side, so nothing is
 lost — and the library's Stacks 04IF is applied to the conjugate, whose two ringed topoi are
-`AlgebraicGeometry.RingedTopos.{u, u, u}`. -/
+`AlgebraicGeometry.RingedSite.{u, u, u}`. -/
 @[stacks 04IF "the localized morphism of ringed topoi of a morphism of the small étale ringed
   topoi of two algebraic spaces, obtained by transporting the morphism through the `Type u`
   equi-universe models of the two small étale ringed topoi, to which the statement at
-  `RingedTopos.{u, u, u}` applies"]
+  `RingedSite.{u, u, u}` applies"]
 def localizedSmallModelMorphism
     (ψ : RingedToposHom (smallEtaleRingedTopos B S hS X) (smallEtaleRingedTopos B S hS Y))
-    (G : (RingedTopos.smallModel.{u} (SmallEtale.topology B S hS Y.1)
-      (structureSheaf B S hS Y.1 Y.2)).Topos) :
+    (G : (GrothendieckTopology.smallModel.{u} (SmallEtale.topology B S hS Y.obj)
+      (structureSheaf B S hS Y.obj Y.property)).Topos) :
     RingedToposHom
-      ((RingedTopos.smallModel.{u} (SmallEtale.topology B S hS X.1)
-          (structureSheaf B S hS X.1 X.2)).localizedRingedTopos
+      ((GrothendieckTopology.smallModel.{u} (SmallEtale.topology B S hS X.obj)
+          (structureSheaf B S hS X.obj X.property)).localizedRingedTopos
         ((RingedToposHom.smallModelTransport.{u} ψ).toToposHom.inverseImage.obj G))
-      ((RingedTopos.smallModel.{u} (SmallEtale.topology B S hS Y.1)
-        (structureSheaf B S hS Y.1 Y.2)).localizedRingedTopos G) :=
+      ((GrothendieckTopology.smallModel.{u} (SmallEtale.topology B S hS Y.obj)
+        (structureSheaf B S hS Y.obj Y.property)).localizedRingedTopos G) :=
   RingedToposHom.localizedSmallModelTransport.{u} ψ G
 
 end AlgebraicGeometry.Space

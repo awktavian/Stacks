@@ -188,11 +188,11 @@ theorem ord_sub_eq_orderOfVanishingMeromorphic [IsLocallyNoetherian W]
         ((Stacks.Divisors.toMeromorphicSectionSheaf W.sheaf M).app (op U)).hom m) :
     W.ord (W.germToFunctionField U A) z - W.ord (W.germToFunctionField U B) z =
       Stacks.Divisors.orderOfVanishingMeromorphic W M σ hs
-        (Stacks.Divisors.PrimeDivisor.ofCoheightOne z hco) := by
-  have hZ := Stacks.Divisors.PrimeDivisor.genericPoint_ofCoheightOne z hco
+        (AlgebraicGeometry.PrimeDivisor.ofCoheightOne z hco) := by
+  have hZ := AlgebraicGeometry.PrimeDivisor.genericPoint_ofCoheightOne z hco
   have hcoord := isCoordinateAt_of_smul_eq M σ hη hz hm hB heq
   have hord : Stacks.Divisors.orderOfVanishingMeromorphic W M σ hs
-        (Stacks.Divisors.PrimeDivisor.ofCoheightOne z hco) =
+        (AlgebraicGeometry.PrimeDivisor.ofCoheightOne z hco) =
       W.ord (W.germToFunctionField U A / W.germToFunctionField U B) z := by
     refine Eq.trans (Stacks.Divisors.orderOfVanishingMeromorphic_eq W M σ hs
       (a := W.germToFunctionField U A / W.germToFunctionField U B) ?_) ?_

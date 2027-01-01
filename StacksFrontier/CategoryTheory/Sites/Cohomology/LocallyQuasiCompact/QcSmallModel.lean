@@ -37,7 +37,7 @@ site structure to it. The pieces are assembled from existing machinery rather th
   `CategoryTheory.equivSmallModel`;
 * the topology is transported by `CategoryTheory.Functor.inducedTopology` along the comparison,
   which is the standard idiom for carrying a topology along an equivalence and is already used
-  in this tree as `smallModelTopology'`;
+  in this tree as `CategoryTheory.GrothendieckTopology.smallModelTopology`;
 * a *pretopology* generating it is `CategoryTheory.GrothendieckTopology.toPretopology`, which is
   a section of `CategoryTheory.Pretopology.toGrothendieck` by
   `CategoryTheory.Pretopology.gi`. No transport of a pretopology along an equivalence is needed,
@@ -160,7 +160,7 @@ instance hasPullbacks_smallSite : HasPullbacks S.smallSite :=
 /-- The quasi-compact topology carried over to the small model, as the finest topology making
 the comparison with `LC_qc` continuous. -/
 abbrev smallTopology : GrothendieckTopology S.smallSite :=
-  smallModelTopology'.{u} S.grothendieckTopology
+  GrothendieckTopology.smallModelTopology.{u} S.grothendieckTopology
 
 /-- A pretopology on the small model generating the quasi-compact topology there: the maximal
 one, whose coverings are the presieves generating a covering sieve. -/
@@ -201,7 +201,7 @@ theorem mem_smallPretopology_iff_isQcCovering {Y : S.smallSite} (R : Presieve Y)
   · rintro ⟨R', hR', hle⟩
     refine ⟨R'.preZeroHypercover, ?_, ?_⟩
     · refine (S.isCovering_iff_isQcCovering R'.preZeroHypercover).1 ?_
-      show R'.preZeroHypercover.presieve₀ ∈ S.pretopology _
+      change R'.preZeroHypercover.presieve₀ ∈ S.pretopology _
       rwa [Presieve.presieve₀_preZeroHypercover]
     · rwa [Presieve.presieve₀_preZeroHypercover]
   · rintro ⟨E, hE, hle⟩

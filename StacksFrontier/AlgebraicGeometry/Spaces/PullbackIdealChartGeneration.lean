@@ -108,14 +108,14 @@ This is `AlgebraicGeometry.Space.chartRestrict_comp` over the other of the two s
 ring of sections; the note on `AlgebraicGeometry.Space.chartSectionsRing` records why both are
 needed. -/
 theorem chartSectionsRestrict_comp (Z : AlgebraicSpaces B S hS)
-    {U V W : SmallEtale B S hS Z.1} (k : V ⟶ U) (g : W ⟶ V) :
+    {U V W : SmallEtale B S hS Z.obj} (k : V ⟶ U) (g : W ⟶ V) :
     chartSectionsRestrict B S hS Z (g ≫ k) =
       (chartSectionsRestrict B S hS Z g).comp (chartSectionsRestrict B S hS Z k) :=
-  congrArg RingCat.Hom.hom ((smallEtaleRingSheaf B S hS Z.1 Z.2).obj.map_comp k.op g.op)
+  congrArg RingCat.Hom.hom ((smallEtaleRingSheaf B S hS Z.obj Z.property).obj.map_comp k.op g.op)
 
 /-- `AlgebraicGeometry.Space.chartSectionsRestrict_comp` on a section. -/
 theorem chartSectionsRestrict_comp_apply (Z : AlgebraicSpaces B S hS)
-    {U V W : SmallEtale B S hS Z.1} (k : V ⟶ U) (g : W ⟶ V)
+    {U V W : SmallEtale B S hS Z.obj} (k : V ⟶ U) (g : W ⟶ V)
     (x : chartSectionsRing B S hS Z U) :
     chartSectionsRestrict B S hS Z (g ≫ k) x =
       chartSectionsRestrict B S hS Z g (chartSectionsRestrict B S hS Z k x) :=
@@ -124,7 +124,7 @@ theorem chartSectionsRestrict_comp_apply (Z : AlgebraicSpaces B S hS)
 /-- The extension of an ideal of regular functions along a composite of chart morphisms is the
 extension along the two factors in turn. -/
 theorem map_chartSectionsRestrict_comp (Z : AlgebraicSpaces B S hS)
-    {U V W : SmallEtale B S hS Z.1} (k : V ⟶ U) (g : W ⟶ V)
+    {U V W : SmallEtale B S hS Z.obj} (k : V ⟶ U) (g : W ⟶ V)
     (J : Ideal (chartSectionsRing B S hS Z U)) :
     Ideal.map (chartSectionsRestrict B S hS Z (g ≫ k)) J =
       Ideal.map (chartSectionsRestrict B S hS Z g)
@@ -143,17 +143,17 @@ over the ring of `V`
 and `Ideal.eq_of_le_of_forall_map_le` applied to `J` and to the sum of `J` with the principal
 ideal of the section identifies the two. -/
 theorem mem_of_forall_restrict_mem_map (Z : AlgebraicSpaces B S hS)
-    {V : SmallEtale B S hS Z.1}
-    (hV : IsAffine ((SmallEtale.toOver B S hS Z.1 ⋙ BigFppfOver.toScheme B S hS).obj V))
-    {T : Sieve V} (hT : T ∈ SmallEtale.topology B S hS Z.1 V)
+    {V : SmallEtale B S hS Z.obj}
+    (hV : IsAffine ((SmallEtale.toOver B S hS Z.obj ⋙ BigFppfOver.toScheme B S hS).obj V))
+    {T : Sieve V} (hT : T ∈ SmallEtale.topology B S hS Z.obj V)
     (J : Ideal (chartSectionsRing B S hS Z V)) {s : chartSectionsRing B S hS Z V}
-    (hs : ∀ ⦃W : SmallEtale B S hS Z.1⦄ (g : W ⟶ V), T g →
-      IsAffine ((SmallEtale.toOver B S hS Z.1 ⋙ BigFppfOver.toScheme B S hS).obj W) →
+    (hs : ∀ ⦃W : SmallEtale B S hS Z.obj⦄ (g : W ⟶ V), T g →
+      IsAffine ((SmallEtale.toOver B S hS Z.obj ⋙ BigFppfOver.toScheme B S hS).obj W) →
         chartSectionsRestrict B S hS Z g s ∈
           Ideal.map (chartSectionsRestrict B S hS Z g) J) :
     s ∈ J := by
   obtain ⟨n, z, φ, hzaff, hzT, -, hzet⟩ :=
-    SmallEtale.exists_finite_affine_etale_ofArrows_le B S hS Z.1 hV hT
+    SmallEtale.exists_finite_affine_etale_ofArrows_le B S hS Z.obj hV hT
   let algz : ∀ i, Algebra (chartSectionsRing B S hS Z V)
       (chartSectionsRing B S hS Z (z i)) := fun i ↦ chartSectionsRestrictAlgebra B S hS Z (φ i)
   have hff := faithfullyFlat_pi_chartSectionsRing_of_ofArrows_mem_etalePrecoverage
@@ -180,19 +180,19 @@ chart `Q ×_X Y`, with its codomain spelled as
 Only the spelling of the codomain differs from `v.hom.left`; it is the spelling in which the
 universal-property lemmas of the representable base change are stated, and `rw` cannot pass
 between the two. -/
-abbrev bcLeft {V : SmallEtale B S hS Y.1} {Q : SmallEtale B S hS X.1}
-    (v : V ⟶ (smallBaseChange B S hS f hf).obj Q) : V.1.left ⟶ hf.pullback Q.1.hom :=
+abbrev bcLeft {V : SmallEtale B S hS Y.obj} {Q : SmallEtale B S hS X.obj}
+    (v : V ⟶ (smallBaseChange B S hS f hf).obj Q) : V.obj.left ⟶ hf.pullback Q.obj.hom :=
   v.hom.left
 
 /-- A morphism of charts into a base-changed chart is a morphism over `Y`. -/
-theorem bcLeft_fst {V : SmallEtale B S hS Y.1} {Q : SmallEtale B S hS X.1}
+theorem bcLeft_fst {V : SmallEtale B S hS Y.obj} {Q : SmallEtale B S hS X.obj}
     (v : V ⟶ (smallBaseChange B S hS f hf).obj Q) :
-    yoneda.map (bcLeft B S hS f hf v) ≫ hf.fst Q.1.hom = V.1.hom :=
+    yoneda.map (bcLeft B S hS f hf v) ≫ hf.fst Q.obj.hom = V.obj.hom :=
   CostructuredArrow.w v.hom
 
 /-- Composing with the base change of a morphism of charts of `X` composes the underlying
 morphisms with `AlgebraicGeometry.Space.representablePullbackMap`. -/
-theorem bcLeft_comp {V : SmallEtale B S hS Y.1} {Q Q' : SmallEtale B S hS X.1}
+theorem bcLeft_comp {V : SmallEtale B S hS Y.obj} {Q Q' : SmallEtale B S hS X.obj}
     (v : V ⟶ (smallBaseChange B S hS f hf).obj Q) (k : Q ⟶ Q') :
     bcLeft B S hS f hf (v ≫ (smallBaseChange B S hS f hf).map k) =
       bcLeft B S hS f hf v ≫ representablePullbackMap B S hS f hf k :=
@@ -201,35 +201,35 @@ theorem bcLeft_comp {V : SmallEtale B S hS Y.1} {Q Q' : SmallEtale B S hS X.1}
 /-- **The chart projection of a morphism into a base-changed chart is functorial.**  The
 morphism `V ⟶ Q` of the big fppf site attached to `v : V ⟶ Q ×_X Y` by the cartesian projection
 is carried, by composing `v` with the base change of `k : Q ⟶ Q'`, to its composite with `k`. -/
-theorem bcProj_comp {V : SmallEtale B S hS Y.1} {Q Q' : SmallEtale B S hS X.1}
+theorem bcProj_comp {V : SmallEtale B S hS Y.obj} {Q Q' : SmallEtale B S hS X.obj}
     (v : V ⟶ (smallBaseChange B S hS f hf).obj Q) (k : Q ⟶ Q') :
-    bcLeft B S hS f hf (v ≫ (smallBaseChange B S hS f hf).map k) ≫ hf.snd Q'.1.hom =
-      (bcLeft B S hS f hf v ≫ hf.snd Q.1.hom) ≫ k.hom.left := by
+    bcLeft B S hS f hf (v ≫ (smallBaseChange B S hS f hf).map k) ≫ hf.snd Q'.obj.hom =
+      (bcLeft B S hS f hf v ≫ hf.snd Q.obj.hom) ≫ k.hom.left := by
   rw [bcLeft_comp, Category.assoc,
     (representablePullbackMap_isPullback_site B S hS f hf k).w, Category.assoc]
 
 /-- The chart projection of a morphism into a base-changed chart is a morphism `V ⟶ Q` over
 `f`, which is the datum the universal property of `Q ×_X Y` consumes. -/
-theorem bcProj_w {V : SmallEtale B S hS Y.1} {Q : SmallEtale B S hS X.1}
-    (m : V.1.left ⟶ hf.pullback Q.1.hom)
-    (hm : yoneda.map m ≫ hf.fst Q.1.hom = V.1.hom) :
-    yoneda.map (m ≫ hf.snd Q.1.hom) ≫ Q.1.hom = V.1.hom ≫ f.hom := by
-  rw [yoneda.map_comp, Category.assoc, ← hf.w Q.1.hom, ← Category.assoc, hm]
+theorem bcProj_w {V : SmallEtale B S hS Y.obj} {Q : SmallEtale B S hS X.obj}
+    (m : V.obj.left ⟶ hf.pullback Q.obj.hom)
+    (hm : yoneda.map m ≫ hf.fst Q.obj.hom = V.obj.hom) :
+    yoneda.map (m ≫ hf.snd Q.obj.hom) ≫ Q.obj.hom = V.obj.hom ≫ f.hom := by
+  rw [yoneda.map_comp, Category.assoc, ← hf.w Q.obj.hom, ← Category.assoc, hm]
 
 /-- A morphism of the big fppf site over `Y` into the representable base change, read as a
 morphism of charts into the base-changed chart. -/
-def bcHomMk {V : SmallEtale B S hS Y.1} {Q : SmallEtale B S hS X.1}
-    (m : V.1.left ⟶ hf.pullback Q.1.hom)
-    (hm : yoneda.map m ≫ hf.fst Q.1.hom = V.1.hom) :
+def bcHomMk {V : SmallEtale B S hS Y.obj} {Q : SmallEtale B S hS X.obj}
+    (m : V.obj.left ⟶ hf.pullback Q.obj.hom)
+    (hm : yoneda.map m ≫ hf.fst Q.obj.hom = V.obj.hom) :
     V ⟶ (smallBaseChange B S hS f hf).obj Q :=
   ObjectProperty.homMk (CostructuredArrow.homMk m hm)
 
 /-- Two morphisms of charts into a base-changed chart with the same chart projection are equal:
 they are both morphisms over `Y`, so the universal property of the base change applies. -/
-theorem bc_hom_ext {V : SmallEtale B S hS Y.1} {Q : SmallEtale B S hS X.1}
+theorem bc_hom_ext {V : SmallEtale B S hS Y.obj} {Q : SmallEtale B S hS X.obj}
     {v w : V ⟶ (smallBaseChange B S hS f hf).obj Q}
-    (h : bcLeft B S hS f hf v ≫ hf.snd Q.1.hom =
-      bcLeft B S hS f hf w ≫ hf.snd Q.1.hom) :
+    (h : bcLeft B S hS f hf v ≫ hf.snd Q.obj.hom =
+      bcLeft B S hS f hf w ≫ hf.snd Q.obj.hom) :
     v = w := by
   refine ObjectProperty.hom_ext _ (CostructuredArrow.hom_ext _ _ (hf.hom_ext ?_ h))
   rw [bcLeft_fst, bcLeft_fst]
@@ -238,7 +238,7 @@ theorem bc_hom_ext {V : SmallEtale B S hS Y.1} {Q : SmallEtale B S hS X.1}
 
 section ProdLift
 
-variable {V : SmallEtale B S hS Y.1} {Q Q' : SmallEtale B S hS X.1}
+variable {V : SmallEtale B S hS Y.obj} {Q Q' : SmallEtale B S hS X.obj}
     (v : V ⟶ (smallBaseChange B S hS f hf).obj Q)
     (w : V ⟶ (smallBaseChange B S hS f hf).obj Q')
 
@@ -246,24 +246,24 @@ variable {V : SmallEtale B S hS Y.1} {Q Q' : SmallEtale B S hS X.1}
 of `Y` into the base changes of `Q` and of `Q'`: the universal property of
 `AlgebraicGeometry.Space.SmallEtale.prodObj` applied to their two chart projections, which agree
 over `X` because both composites with `f` are the structure morphism of `V`. -/
-def prodChartLift : V.1.left ⟶ (SmallEtale.prodObj B S hS X.1 Q Q').1.left :=
-  Q.property.rep.lift' (bcLeft B S hS f hf v ≫ hf.snd Q.1.hom)
-    (bcLeft B S hS f hf w ≫ hf.snd Q'.1.hom)
+def prodChartLift : V.obj.left ⟶ (SmallEtale.prodObj B S hS X.obj Q Q').obj.left :=
+  Q.property.rep.lift' (bcLeft B S hS f hf v ≫ hf.snd Q.obj.hom)
+    (bcLeft B S hS f hf w ≫ hf.snd Q'.obj.hom)
     ((bcProj_w B S hS f hf _ (bcLeft_fst B S hS f hf v)).trans
       (bcProj_w B S hS f hf _ (bcLeft_fst B S hS f hf w)).symm)
 
 /-- `AlgebraicGeometry.Space.prodChartLift` is a morphism `V ⟶ Q ×_X Q'` over `f`. -/
 theorem prodChartLift_w :
-    V.1.hom ≫ f.hom =
+    V.obj.hom ≫ f.hom =
       yoneda.map (prodChartLift B S hS f hf v w) ≫
-        (SmallEtale.prodObj B S hS X.1 Q Q').1.hom :=
-  have h1 : prodChartLift B S hS f hf v w ≫ Q.property.rep.snd Q'.1.hom =
-      bcLeft B S hS f hf w ≫ hf.snd Q'.1.hom :=
+        (SmallEtale.prodObj B S hS X.obj Q Q').obj.hom :=
+  have h1 : prodChartLift B S hS f hf v w ≫ Q.property.rep.snd Q'.obj.hom =
+      bcLeft B S hS f hf w ≫ hf.snd Q'.obj.hom :=
     Functor.relativelyRepresentable.lift'_snd _ _ _ _
   (bcProj_w B S hS f hf _ (bcLeft_fst B S hS f hf w)).symm.trans
-    ((congrArg (fun t => yoneda.map t ≫ Q'.1.hom) h1.symm).trans
-      ((congrArg (fun t => t ≫ Q'.1.hom) (yoneda.map_comp
-          (prodChartLift B S hS f hf v w) (Q.property.rep.snd Q'.1.hom))).trans
+    ((congrArg (fun t => yoneda.map t ≫ Q'.obj.hom) h1.symm).trans
+      ((congrArg (fun t => t ≫ Q'.obj.hom) (yoneda.map_comp
+          (prodChartLift B S hS f hf v w) (Q.property.rep.snd Q'.obj.hom))).trans
         (Category.assoc _ _ _)))
 
 /-- **Small-chart base change carries the product of two charts of `X` to the product of the
@@ -273,16 +273,16 @@ into `Q ×_X Y` and `Q' ×_X Y` induce one into `(Q ×_X Q') ×_X Y`.
 `AlgebraicGeometry.Space.preservesPullbacks_smallBaseChange` does not give this: a product of
 charts is a fibre product over `X`, which is not an object of the small étale site of `X`. -/
 def smallBaseChangeProdLift :
-    V ⟶ (smallBaseChange B S hS f hf).obj (SmallEtale.prodObj B S hS X.1 Q Q') :=
+    V ⟶ (smallBaseChange B S hS f hf).obj (SmallEtale.prodObj B S hS X.obj Q Q') :=
   bcHomMk B S hS f hf
-    (hf.lift V.1.hom (prodChartLift B S hS f hf v w) (prodChartLift_w B S hS f hf v w))
+    (hf.lift V.obj.hom (prodChartLift B S hS f hf v w) (prodChartLift_w B S hS f hf v w))
     (hf.lift_fst _ _ _)
 
 /-- The chart projection of `AlgebraicGeometry.Space.smallBaseChangeProdLift` is
 `AlgebraicGeometry.Space.prodChartLift`. -/
 theorem smallBaseChangeProdLift_proj :
     bcLeft B S hS f hf (smallBaseChangeProdLift B S hS f hf v w) ≫
-        hf.snd (SmallEtale.prodObj B S hS X.1 Q Q').1.hom =
+        hf.snd (SmallEtale.prodObj B S hS X.obj Q Q').obj.hom =
       prodChartLift B S hS f hf v w :=
   hf.lift_snd _ _ _
 
@@ -290,7 +290,7 @@ theorem smallBaseChangeProdLift_proj :
 first projection of the product chart. -/
 theorem smallBaseChangeProdLift_fst :
     smallBaseChangeProdLift B S hS f hf v w ≫
-        (smallBaseChange B S hS f hf).map (SmallEtale.prodFst B S hS X.1 Q Q') = v := by
+        (smallBaseChange B S hS f hf).map (SmallEtale.prodFst B S hS X.obj Q Q') = v := by
   refine bc_hom_ext B S hS f hf ?_
   rw [bcProj_comp, smallBaseChangeProdLift_proj]
   exact Functor.relativelyRepresentable.lift'_fst _ _ _ _
@@ -299,7 +299,7 @@ theorem smallBaseChangeProdLift_fst :
 second projection of the product chart. -/
 theorem smallBaseChangeProdLift_snd :
     smallBaseChangeProdLift B S hS f hf v w ≫
-        (smallBaseChange B S hS f hf).map (SmallEtale.prodSnd B S hS X.1 Q Q') = w := by
+        (smallBaseChange B S hS f hf).map (SmallEtale.prodSnd B S hS X.obj Q Q') = w := by
   refine bc_hom_ext B S hS f hf ?_
   rw [bcProj_comp, smallBaseChangeProdLift_proj]
   exact Functor.relativelyRepresentable.lift'_snd _ _ _ _
@@ -310,14 +310,14 @@ end ProdLift
 
 /-- **The structure map `f♯` commutes with restriction along a morphism of charts of `X`**: it is
 a morphism of sheaves of rings, read on sections over the charts. -/
-theorem chartIdealPullbackHom_comp_restrict {Z Q : SmallEtale B S hS X.1} (p : Z ⟶ Q) :
+theorem chartIdealPullbackHom_comp_restrict {Z Q : SmallEtale B S hS X.obj} (p : Z ⟶ Q) :
     (chartIdealPullbackHom B S hS f hf Z).comp (chartSectionsRestrict B S hS X p) =
       (chartSectionsRestrict B S hS Y ((smallBaseChange B S hS f hf).map p)).comp
         (chartIdealPullbackHom B S hS f hf Q) :=
   congrArg RingCat.Hom.hom ((smallBaseChangeSharp B S hS f hf).hom.naturality p.op)
 
 /-- `AlgebraicGeometry.Space.chartIdealPullbackHom_comp_restrict` on a section. -/
-theorem chartIdealPullbackHom_restrict {Z Q : SmallEtale B S hS X.1} (p : Z ⟶ Q)
+theorem chartIdealPullbackHom_restrict {Z Q : SmallEtale B S hS X.obj} (p : Z ⟶ Q)
     (a : chartSectionsRing B S hS X Q) :
     chartIdealPullbackHom B S hS f hf Z (chartSectionsRestrict B S hS X p a) =
       chartSectionsRestrict B S hS Y ((smallBaseChange B S hS f hf).map p)
@@ -326,8 +326,8 @@ theorem chartIdealPullbackHom_restrict {Z Q : SmallEtale B S hS X.1} (p : Z ⟶ 
 
 /-- Restricting `f♯` of a restricted section along `n : V ⟶ Z ×_X Y` is restricting `f♯` of the
 section along `n` composed with the base change of the restriction map. -/
-private theorem restrict_chartIdealPullbackHom_restrict {Z Q : SmallEtale B S hS X.1} (p : Z ⟶ Q)
-    {V : SmallEtale B S hS Y.1} (n : V ⟶ (smallBaseChange B S hS f hf).obj Z)
+private theorem restrict_chartIdealPullbackHom_restrict {Z Q : SmallEtale B S hS X.obj} (p : Z ⟶ Q)
+    {V : SmallEtale B S hS Y.obj} (n : V ⟶ (smallBaseChange B S hS f hf).obj Z)
     (a : chartSectionsRing B S hS X Q) :
     chartSectionsRestrict B S hS Y n
         (chartIdealPullbackHom B S hS f hf Z (chartSectionsRestrict B S hS X p a)) =
@@ -337,7 +337,7 @@ private theorem restrict_chartIdealPullbackHom_restrict {Z Q : SmallEtale B S hS
 
 /-! ### The comparison over a morphism of affine charts -/
 
-variable (I : (SheafOfModules.unit (smallEtaleRingSheaf B S hS X.1 X.2)).Submodule)
+variable (I : (SheafOfModules.unit (smallEtaleRingSheaf B S hS X.obj X.property)).Submodule)
 
 /-- **Over a morphism `p : Z ⟶ Q` of affine charts of `X`, the pulled-back sections of `I` over
 `Z` lie in the ideal generated by the sections pulled back from `Q`.**
@@ -348,11 +348,11 @@ The sections of `I` over `Z` are generated by the restrictions of the sections o
 structure map `f♯` carries that relation to `Y` by
 `AlgebraicGeometry.Space.chartIdealPullbackHom_restrict`. -/
 theorem restrict_chartIdealPullbackHom_mem_of_isAffine
-    (hI : IsCartesianOnAffineCharts (hF := X.2) I.toSheafOfModules)
-    {Q Z : SmallEtale B S hS X.1} (p : Z ⟶ Q)
-    (hQ : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj Q))
-    (hZ : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj Z))
-    {V : SmallEtale B S hS Y.1} (n : V ⟶ (smallBaseChange B S hS f hf).obj Z)
+    (hI : IsCartesianOnAffineCharts (hF := X.property) I.toSheafOfModules)
+    {Q Z : SmallEtale B S hS X.obj} (p : Z ⟶ Q)
+    (hQ : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj Q))
+    (hZ : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj Z))
+    {V : SmallEtale B S hS Y.obj} (n : V ⟶ (smallBaseChange B S hS f hf).obj Z)
     {b : chartSectionsRing B S hS X Z} (hb : b ∈ chartSectionsIdeal B S hS X I Z) :
     chartSectionsRestrict B S hS Y n (chartIdealPullbackHom B S hS f hf Z b) ∈
       Ideal.map (chartSectionsRestrict B S hS Y
@@ -387,24 +387,24 @@ a covering of `V`.  Over an affine member the statement is
 `AlgebraicGeometry.Space.restrict_chartIdealPullbackHom_mem_of_isAffine`, and
 `AlgebraicGeometry.Space.mem_of_forall_restrict_mem_map` descends it to `V`. -/
 theorem restrict_chartIdealPullbackHom_mem_map
-    (hI : IsCartesianOnAffineCharts (hF := X.2) I.toSheafOfModules)
-    {Q P : SmallEtale B S hS X.1} (p : P ⟶ Q)
-    (hQ : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj Q))
-    {V : SmallEtale B S hS Y.1} (m : V ⟶ (smallBaseChange B S hS f hf).obj P)
-    (hV : IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj V))
+    (hI : IsCartesianOnAffineCharts (hF := X.property) I.toSheafOfModules)
+    {Q P : SmallEtale B S hS X.obj} (p : P ⟶ Q)
+    (hQ : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj Q))
+    {V : SmallEtale B S hS Y.obj} (m : V ⟶ (smallBaseChange B S hS f hf).obj P)
+    (hV : IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj V))
     {b : chartSectionsRing B S hS X P} (hb : b ∈ chartSectionsIdeal B S hS X I P) :
     chartSectionsRestrict B S hS Y m (chartIdealPullbackHom B S hS f hf P b) ∈
       Ideal.map (chartSectionsRestrict B S hS Y
           (m ≫ (smallBaseChange B S hS f hf).map p))
         (Ideal.map (chartIdealPullbackHom B S hS f hf Q)
           (chartSectionsIdeal B S hS X I Q)) := by
-  obtain ⟨ι, Zc, c, hZaff, -, hZet⟩ := SmallEtale.exists_affine_etale_ofArrows B S hS X.1 P
-  have hbccov := SmallEtale.ofArrows_mem_topology B S hS Y.1
+  obtain ⟨ι, Zc, c, hZaff, -, hZet⟩ := SmallEtale.exists_affine_etale_ofArrows B S hS X.obj P
+  have hbccov := SmallEtale.ofArrows_mem_topology B S hS Y.obj
     (fun i ↦ (smallBaseChange B S hS f hf).obj (Zc i))
     (fun i ↦ (smallBaseChange B S hS f hf).map (c i))
     (etalePrecoverage_smallBaseChange_ofArrows B S hS f hf Zc c hZet)
   refine mem_of_forall_restrict_mem_map B S hS Y hV
-    ((SmallEtale.topology B S hS Y.1).pullback_stable m hbccov) _ ?_
+    ((SmallEtale.topology B S hS Y.obj).pullback_stable m hbccov) _ ?_
   intro W g hg hWaff
   obtain ⟨i, w', heq⟩ : ∃ (i : ι) (w' : W ⟶ (smallBaseChange B S hS f hf).obj (Zc i)),
       w' ≫ (smallBaseChange B S hS f hf).map (c i) = g ≫ m := by
@@ -441,28 +441,28 @@ morphisms `v` and `w` induce one into the base change of the product chart `Q ×
 a restricted pullback of a section of `I` over that product chart, and
 `AlgebraicGeometry.Space.restrict_chartIdealPullbackHom_mem_map` concludes. -/
 theorem pullbackChartIdeal_le_map
-    (hI : IsCartesianOnAffineCharts (hF := X.2) I.toSheafOfModules)
-    (Q : SmallEtale B S hS X.1)
-    (hQ : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj Q))
-    (V : SmallEtale B S hS Y.1) (v : V ⟶ (smallBaseChange B S hS f hf).obj Q)
-    (hV : IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj V)) :
+    (hI : IsCartesianOnAffineCharts (hF := X.property) I.toSheafOfModules)
+    (Q : SmallEtale B S hS X.obj)
+    (hQ : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj Q))
+    (V : SmallEtale B S hS Y.obj) (v : V ⟶ (smallBaseChange B S hS f hf).obj Q)
+    (hV : IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj V)) :
     pullbackChartIdeal B S hS f hf I V ≤
       Ideal.map (chartSectionsRestrict B S hS Y v)
         (Ideal.map (chartIdealPullbackHom B S hS f hf Q)
           (chartSectionsIdeal B S hS X I Q)) := by
   refine Submodule.span_le.2 ?_
   rintro zz ⟨Q', w, a, ha, rfl⟩
-  have hgen : (SheafOfModules.unit (smallEtaleRingSheaf B S hS Y.1 Y.2)).val.map w.op
+  have hgen : (SheafOfModules.unit (smallEtaleRingSheaf B S hS Y.obj Y.property)).val.map w.op
         (chartIdealPullbackHom B S hS f hf Q' a) =
       chartSectionsRestrict B S hS Y (smallBaseChangeProdLift B S hS f hf v w)
-        (chartIdealPullbackHom B S hS f hf (SmallEtale.prodObj B S hS X.1 Q Q')
-          (chartSectionsRestrict B S hS X (SmallEtale.prodSnd B S hS X.1 Q Q') a)) := by
-    show chartSectionsRestrict B S hS Y w (chartIdealPullbackHom B S hS f hf Q' a) = _
+        (chartIdealPullbackHom B S hS f hf (SmallEtale.prodObj B S hS X.obj Q Q')
+          (chartSectionsRestrict B S hS X (SmallEtale.prodSnd B S hS X.obj Q Q') a)) := by
+    change chartSectionsRestrict B S hS Y w (chartIdealPullbackHom B S hS f hf Q' a) = _
     rw [restrict_chartIdealPullbackHom_restrict, smallBaseChangeProdLift_snd]
   rw [hgen]
   have hmem := restrict_chartIdealPullbackHom_mem_map B S hS f hf I hI
-    (SmallEtale.prodFst B S hS X.1 Q Q') hQ (smallBaseChangeProdLift B S hS f hf v w) hV
-    (I.map_mem (SmallEtale.prodSnd B S hS X.1 Q Q').op ha)
+    (SmallEtale.prodFst B S hS X.obj Q Q') hQ (smallBaseChangeProdLift B S hS f hf v w) hV
+    (I.map_mem (SmallEtale.prodSnd B S hS X.obj Q Q').op ha)
   rwa [smallBaseChangeProdLift_fst] at hmem
 
 end

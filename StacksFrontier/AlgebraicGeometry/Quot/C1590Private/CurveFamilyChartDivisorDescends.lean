@@ -93,7 +93,7 @@ def ChartDivisorDescends : Prop :=
       IsPullback q' (yoneda.map v) Y'.toBase.hom (yoneda.map t) ∧ q' ≫ φ.totalMap.hom = q ∧
       IsAffine ((BigFppfOver.toScheme B integerBase hZ).obj Y'.base) ∧
       Space.IsRelativeEffectiveCartierDivisor B integerBase hZ Y'.toBase D' ∧
-      D'.1.preimage q' = (Space.closedSubspaceOfIdeal V E).1
+      D'.val.preimage q' = (Space.closedSubspaceOfIdeal V E).val
 
 /-- A morphism whose underlying scheme map has range inside an open of the source of the
 structure morphism of `T` factors through `openSubObj`. -/
@@ -136,7 +136,7 @@ theorem exists_isOpenImmersion_of_isOpenSubspace (U : BigFppfOver B integerBase 
   have h := hW.2.rep.isPullback (𝟙 (yoneda.obj U))
   have : IsIso (hW.2.rep.fst (𝟙 (yoneda.obj U))) := h.isIso_fst_of_isIso
   exact ⟨_, hW.2.rep.snd (𝟙 (yoneda.obj U)), hW.2.property_snd (𝟙 (yoneda.obj U)),
-    asIso (hW.2.rep.fst (𝟙 (yoneda.obj U))), by simpa using h.w⟩
+    asIso (hW.2.rep.fst (𝟙 (yoneda.obj U))), by simpa only [asIso_hom, Category.comp_id] using h.w⟩
 
 /-- **Spreading out a closed immersion from a closed point of the base (Stacks 05XA).** Let
 `π : X ⟶ Bs` be a separated morphism from an algebraic space to a scheme and `i : R ⟶ X` a
@@ -220,7 +220,7 @@ In `H = R ×_X O ⟶ O`, a closed immersion, the diagonal section `R ⟶ H` of t
 Off that closed set the inverse image of the image of `R` is `R` itself, and Stacks 083C (4)
 applies with the affine opens on which `R` is cut out by a nonzerodivisor. -/
 theorem isEffectiveCartierDivisor_range_yoneda_map_comp (X : AlgebraicSpaces B S hS)
-    {O R : BigFppfOver B S hS} (c : yoneda.obj O ⟶ X.1) (hc : Space.IsEtale B S hS c)
+    {O R : BigFppfOver B S hS} (c : yoneda.obj O ⟶ X.obj) (hc : Space.IsEtale B S hS c)
     (d : R ⟶ O) [IsClosedImmersion ((BigFppfOver.toScheme B S hS).map d)]
     (hD : Stacks.Divisors.IsEffectiveCartierDivisor
       ((BigFppfOver.toScheme B S hS).map d).ker)
@@ -364,9 +364,10 @@ theorem isEffectiveCartierDivisor_range_yoneda_map_comp (X : AlgebraicSpaces B S
   · rw [← hp]
     change (Space.FieldValuedPoint.map B S hS _ g p').class B S hS _ =
       (Space.FieldValuedPoint.map B S hS _ i p).class B S hS _
-    apply congrArg (Space.FieldValuedPoint.class B S hS X.1)
+    apply congrArg (Space.FieldValuedPoint.class B S hS X.obj)
     change (⟨p.carrier, p.contained, p.toBase, c.app _ (qv ≫ kV)⟩ :
-      Space.FieldValuedPoint B S hS X.1) = ⟨p.carrier, p.contained, p.toBase, c.app _ (p.value ≫ d)⟩
+      Space.FieldValuedPoint B S hS X.obj) = ⟨p.carrier, p.contained, p.toBase,
+          c.app _ (p.value ≫ d)⟩
     rw [hqv]
   · rw [Space.ker_rep_snd_eq_ker_of_range_eq B S hS X _ Uv _ g jR hpre, hkerjR, hI]
     rfl
@@ -435,7 +436,7 @@ theorem chartDivisorDescends : ChartDivisorDescends B hZ := by
     exact ⟨inferInstance, by rw [Scheme.Hom.ker_comp_of_isIso, h2]⟩
   have := hε.1
   have hrangeE : Subfunctor.range (yoneda.map (pullback.snd dι gO ≫ gV)) =
-      (Space.closedSubspaceOfIdeal V E).1 := by
+      (Space.closedSubspaceOfIdeal V E).val := by
     obtain ⟨hEι, hEk⟩ := isClosedImmersion_and_ker_map_closedSubschemeOverι V E
     ext ⟨T'⟩ y
     change y ∈ (Subfunctor.range (yoneda.map (pullback.snd dι gO ≫ gV))).obj _ ↔
@@ -569,7 +570,7 @@ theorem chartDivisorDescends : ChartDivisorDescends B hZ := by
     · rw [← hYsnd, Category.assoc (yoneda.map _) q'' Ysnd, hq''snd, hi'def, Category.assoc,
         Category.assoc, hc'snd, ← Functor.map_comp, ← Functor.map_comp, ← Functor.map_comp,
         ← Category.assoc, hξsnd, hζsnd]
-  have hpre : (Subfunctor.range i').preimage q'' = (Space.closedSubspaceOfIdeal V E).1 := by
+  have hpre : (Subfunctor.range i').preimage q'' = (Space.closedSubspaceOfIdeal V E).val := by
     rw [← Subfunctor.range_snd_eq_preimage_range_of_isPullback hQ3, hrangeE]
   -- assembly
   subst hπ hs

@@ -176,7 +176,7 @@ public def pullbackComparison (ch : BaseChangeChart f g f' g')
       (CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u}
         ch.b.hom).isLeftDerived
       (CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u}
-        ch.c.hom).isLeftDerived).2.1.app ((affineDerivedSections ch.incU).obj K) ≫
+        ch.c.hom).isLeftDerived).2.val.app ((affineDerivedSections ch.incU).obj K) ≫
     (ModuleCat.restrictScalars ch.d.hom).mapDerivedCategory.map (ch.sectionsBaseChangeMap K)
 
 /-- **The chart comparison map.** On a chart, the composition

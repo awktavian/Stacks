@@ -239,7 +239,7 @@ instance (i : Finset K) : QuasiCompact (stageToBottom K i) :=
 /-- The stage maps to the bottom stage commute with the transitions. -/
 lemma transition_comp_stageToBottom {i j : Finset K} (h : i ≤ j) :
     (finsetDescentSituation K ∅).transition h ≫ stageToBottom K i = stageToBottom K j := by
-  show (specAdjoinFinsetDiagram K).map _ ≫ (specAdjoinFinsetDiagram K).map _ =
+  change (specAdjoinFinsetDiagram K).map _ ≫ (specAdjoinFinsetDiagram K).map _ =
     (specAdjoinFinsetDiagram K).map _
   rw [← Functor.map_comp]
   rfl
@@ -507,9 +507,9 @@ theorem exists_countable_relativeEquivalenceKernels_of_hasRelativeKernel
     infer_instance
   let sys (t : C) : RelativeSystem Bs := ⟨rep t.1.1, Over.mk t.2.1.left, Over.mk t.2.2.left⟩
   let I := {t : C // ∃ τ : RelativeSystem Bs, τ.IsGood ∧ Nonempty (RelativeSystem.Iso τ (sys t))}
-  let τ (i : I) : RelativeSystem Bs := Classical.choose i.2
-  have hτ (i : I) : (τ i).IsGood ∧ Nonempty (RelativeSystem.Iso (τ i) (sys i.1)) :=
-    Classical.choose_spec i.2
+  let τ (i : I) : RelativeSystem Bs := Classical.choose i.property
+  have hτ (i : I) : (τ i).IsGood ∧ Nonempty (RelativeSystem.Iso (τ i) (sys i.val)) :=
+    Classical.choose_spec i.property
   let p := pointToBottom K
   refine ⟨I, inferInstance, fun i => (τ i).baseS p, fun i => (τ i).baseX p,
     fun i => (τ i).baseY p, fun i => ?_, fun i => ?_, fun i => ?_, fun i => ?_, fun i => ?_, ?_⟩

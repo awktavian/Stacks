@@ -90,54 +90,54 @@ variable (χ : RingedToposHom (smallEtaleRingedTopos B S hS Q) (smallEtaleRinged
 /-- **The composite of two chart sections.** A section `t` over an étale chart `V` of `Q` of
 `χ⁻¹h_W` is a map `h_V ⟶ χ⁻¹h_W`; applying `ψ⁻¹` to it and evaluating at a section `s` over an
 étale chart `U` of `P` of `ψ⁻¹h_V` gives a section of `(χ ∘ ψ)⁻¹h_W` over `U`. -/
-def chartSectionComp (W : SmallEtale B S hS R.1) (V : SmallEtale B S hS Q.1)
-    (U : SmallEtale B S hS P.1) (t : (invRep χ W).obj.obj (op V))
+def chartSectionComp (W : SmallEtale B S hS R.obj) (V : SmallEtale B S hS Q.obj)
+    (U : SmallEtale B S hS P.obj) (t : (invRep χ W).obj.obj (op V))
     (s : (invRep ψ V).obj.obj (op U)) :
     (invRep (smallEtaleComp B S hS χ ψ) W).obj.obj (op U) :=
   (ψ.toToposHom.inverseImage.map
-    ((SmallEtale.topology B S hS Q.1).yonedaEquiv.symm t)).hom.app (op U) s
+    ((SmallEtale.topology B S hS Q.obj).yonedaEquiv.symm t)).hom.app (op U) s
 
 /-- **The coordinate map of a composite.** For a regular function `b` on an étale chart `W` of
 `R`, the map `(χ ∘ ψ)⁻¹h_W ⟶ 𝒪_P` attached to `b` is the inverse image under `ψ⁻¹` of the map
 `χ⁻¹h_W ⟶ 𝒪_Q` attached to `b`, followed by the inverse-image form of the structure map of
 `ψ`. -/
-theorem invCoord_smallEtaleComp (W : SmallEtale B S hS R.1) (b : (setO R).obj.obj (op W)) :
+theorem invCoord_smallEtaleComp (W : SmallEtale B S hS R.obj) (b : (setO R).obj.obj (op W)) :
     invCoord (smallEtaleComp B S hS χ ψ) W b =
       ψ.toToposHom.inverseImage.map (invCoord χ W b) ≫ ψ.fSharpSet := by
   rw [invCoord, invCoord, Functor.map_comp, Category.assoc]
   exact congrArg (fun m ↦ ψ.toToposHom.inverseImage.map
     (χ.toToposHom.inverseImage.map
-      ((SmallEtale.topology B S hS R.1).yonedaEquiv.symm b)) ≫ m)
+      ((SmallEtale.topology B S hS R.obj).yonedaEquiv.symm b)) ≫ m)
     (RingedToposHom.fSharpSet_comp χ ψ)
 
 /-- **The composition law on global functions.** The ring map attached to the composite section
 `AlgebraicGeometry.Space.chartSectionComp` is the ring map of `χ` at `t` followed by the ring map
 of `ψ` at `s`. -/
-theorem chartRingHom_smallEtaleComp (W : SmallEtale B S hS R.1) (V : SmallEtale B S hS Q.1)
-    (U : SmallEtale B S hS P.1) (t : (invRep χ W).obj.obj (op V))
+theorem chartRingHom_smallEtaleComp (W : SmallEtale B S hS R.obj) (V : SmallEtale B S hS Q.obj)
+    (U : SmallEtale B S hS P.obj) (t : (invRep χ W).obj.obj (op V))
     (s : (invRep ψ V).obj.obj (op U)) :
     chartRingHom (smallEtaleComp B S hS χ ψ) W U (chartSectionComp χ ψ W V U t s) =
       chartRingHom χ W V t ≫ chartRingHom ψ V U s := by
   ext b
-  show (chartRingHom (smallEtaleComp B S hS χ ψ) W U (chartSectionComp χ ψ W V U t s)).hom b =
+  change (chartRingHom (smallEtaleComp B S hS χ ψ) W U (chartSectionComp χ ψ W V U t s)).hom b =
     (chartRingHom ψ V U s).hom ((chartRingHom χ W V t).hom b)
   rw [chartRingHom_apply (smallEtaleComp B S hS χ ψ) W U (chartSectionComp χ ψ W V U t s) b,
     chartRingHom_apply χ W V t b,
     chartRingHom_apply ψ V U s ((invCoord χ W b).hom.app (op V) t),
     invCoord_smallEtaleComp χ ψ W b]
-  show ((ψ.toToposHom.inverseImage.map
-      ((SmallEtale.topology B S hS Q.1).yonedaEquiv.symm t) ≫
+  change ((ψ.toToposHom.inverseImage.map
+      ((SmallEtale.topology B S hS Q.obj).yonedaEquiv.symm t) ≫
         ψ.toToposHom.inverseImage.map (invCoord χ W b) ≫ ψ.fSharpSet)).hom.app (op U) s = _
   rw [← Category.assoc, ← Functor.map_comp,
-    (SmallEtale.topology B S hS Q.1).yonedaEquiv_symm_naturality_right V (invCoord χ W b) t]
+    (SmallEtale.topology B S hS Q.obj).yonedaEquiv_symm_naturality_right V (invCoord χ W b) t]
   rfl
 
 /-- **The composition law for the chart morphisms of schemes.** For affine étale charts `W` of
 `R` and `V` of `Q`, the morphism of schemes attached to the composite section
 `AlgebraicGeometry.Space.chartSectionComp` is the composite `U ⟶ V ⟶ W` of the two chart
 morphisms. -/
-theorem chartSchemeHom_smallEtaleComp (W : SmallEtale B S hS R.1) [IsAffine (chartSch W)]
-    (V : SmallEtale B S hS Q.1) [IsAffine (chartSch V)] (U : SmallEtale B S hS P.1)
+theorem chartSchemeHom_smallEtaleComp (W : SmallEtale B S hS R.obj) [IsAffine (chartSch W)]
+    (V : SmallEtale B S hS Q.obj) [IsAffine (chartSch V)] (U : SmallEtale B S hS P.obj)
     (t : (invRep χ W).obj.obj (op V)) (s : (invRep ψ V).obj.obj (op U)) :
     chartSchemeHom (smallEtaleComp B S hS χ ψ) W U (chartSectionComp χ ψ W V U t s) =
       chartSchemeHom ψ V U s ≫ chartSchemeHom χ W V t := by

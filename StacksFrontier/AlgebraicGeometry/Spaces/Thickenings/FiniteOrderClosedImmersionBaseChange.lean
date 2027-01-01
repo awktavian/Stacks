@@ -21,12 +21,10 @@ the thickening to the ambient space
 (`AlgebraicGeometry.Space.CartesianFiniteOrderMorphismOfThickenings.isClosedImmersion_iff`), with
 the source thickening `X' ×_{Y'} Y ⊆ X'` produced by base change (Stacks 09ZX).
 
-The library's Stacks 08B2, `AlgebraicGeometry.Space.isClosedImmersion_of_infinitesimal_baseChange`,
-cannot be used in its place: it carries, as the hypothesis `h07SQ`, Stacks 07SQ for every descent
-situation over every index type of the site's universe, with no bound on the index, which the
-library's own Stacks 07SQ
-(`AlgebraicGeometry.Space.DescentSituation.exists_isAffineSpace_system_obj`) records as false in
-this size model.
+Stacks 08B2 itself,
+`AlgebraicGeometry.Space.isClosedImmersion_of_isClosedImmersion_pullback_snd_of_bijective`,
+asks in addition that `f` be of finite type or `Y ⟶ Y'` of finite presentation; for a
+finite-order thickening neither is needed.
 
 The application is to the adic fibres `X_n = X ×_S Spec(A / I^{n+1})` of an algebraic space over
 `S = Spec A`: `X_n ⊆ X_{n+1}` is a first-order thickening, so a morphism `Z_{n+1} ⟶ X_{n+1}` whose
@@ -66,8 +64,8 @@ target is a closed immersion is a closed immersion.**  Here the thickening is a 
 `X ⟶ X'` over `Y ⟶ Y'` is cartesian.  This is the case of Stacks 08B2 for a finite-order
 thickening, deduced from part (1) of Stacks 09ZZ. -/
 theorem isClosedImmersion_of_isPullback_of_isFiniteOrderThickening {Y' X' : AlgebraicSpaces B S hS}
-    (G : Subfunctor Y'.1) (hG : IsFiniteOrderThickening B S hS Y' G)
-    {Y X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (e : Y ≅ G.toFunctor) (t : X ⟶ X'.1) (j : X ⟶ Y)
+    (G : Subfunctor Y'.obj) (hG : IsFiniteOrderThickening B S hS Y' G)
+    {Y X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (e : Y ≅ G.toFunctor) (t : X ⟶ X'.obj) (j : X ⟶ Y)
     (f : X' ⟶ Y') (sq : IsPullback t j f.hom (e.hom ≫ G.ι)) (hj : IsClosedImmersion B S hS j) :
     IsClosedImmersion B S hS f.hom := by
   let M : CartesianFiniteOrderMorphismOfThickenings B S hS :=
@@ -127,13 +125,13 @@ theorem isClosedImmersion_of_isPullback_adicFibreSucc
       ((BigFppfOver.toScheme B (Spec (.of A)) hS).map ι0) :=
     AlgebraicGeometry.isFirstOrderThickening_adicThickeningSucc A I n
   have : Mono (yoneda.map ι0) := mono_yoneda_map_of_isClosedImmersion ι0 hι0.1
-  let G0 : Subfunctor ((schemeSpaceFunctor B (Spec (.of A)) hS).obj T').1 :=
+  let G0 : Subfunctor ((schemeSpaceFunctor B (Spec (.of A)) hS).obj T').obj :=
     Subfunctor.range (yoneda.map ι0)
   let Y' : AlgebraicSpaces B (Spec (.of A)) hS :=
     ⟨adicFibre A I B hS hSn fX (n + 1), isAlgebraicSpace_adicFibre A I B hS hSn hX fX (n + 1)⟩
   let q : Y' ⟶ (schemeSpaceFunctor B (Spec (.of A)) hS).obj T' :=
     ObjectProperty.homMk (pullback.snd fX (yoneda.map (adicThickeningMap A I B hS hSn (n + 1))))
-  let G : Subfunctor Y'.1 := G0.preimage q.hom
+  let G : Subfunctor Y'.obj := G0.preimage q.hom
   have hG : IsFiniteOrderThickening B (Spec (.of A)) hS Y' G :=
     ⟨1, isNthOrderThickening_preimage B (Spec (.of A)) hS G0 q
       (isNthOrderThickening_range_yoneda_map B (Spec (.of A)) hS 1 ι0 hι0)⟩

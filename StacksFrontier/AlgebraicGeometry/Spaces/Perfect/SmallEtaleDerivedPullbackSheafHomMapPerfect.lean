@@ -47,6 +47,12 @@ Since `v ≫ f = g ≫ w`, `Lv^*(c^f)` is invertible on every such chart, and so
 * [Stacks Project, Tag 0DKY](https://stacks.math.columbia.edu/tag/0DKY)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -57,7 +63,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance] hasMapBifunctor_sheafTensor_smallEtaleModel
-attribute [local instance 2000] SheafOfModules.instAbelian
 attribute [local instance 3000] Abelian.toPreadditive
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS}
@@ -76,24 +81,24 @@ morphism `f : X ⟶ Y` of algebraic spaces, `K ∈ D(𝒪_Y)` perfect and `L ∈
 map `Lf^*R𝓗om(K, L) ⟶ R𝓗om(Lf^*K, Lf^*L)` is an isomorphism. -/
 theorem isIso_smallEtaleDerivedPullbackSheafHomMap_of_isPerfect (f : X ⟶ Y)
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)))
-    (hK : RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.1 Y.2) K)
+    (hK : RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.obj Y.property) K)
     (L : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y))) :
     IsIso (smallEtaleDerivedPullbackSheafHomMap f K L) := by
   refine isIso_of_forall_covering_isIso_smallEtaleDerivedModulePullback_chartToSpace _
     fun U => ?_
-  let R : Presieve U := fun V _ => ∃ (W : SmallEtale B S hS Y.1) (q : V.1.left ⟶ W.1.left),
-    yoneda.map q ≫ W.1.hom = V.1.hom ≫ f.hom ∧
+  let R : Presieve U := fun V _ => ∃ (W : SmallEtale B S hS Y.obj) (q : V.obj.left ⟶ W.obj.left),
+    yoneda.map q ≫ W.obj.hom = V.obj.hom ≫ f.hom ∧
       HasStrictlyPerfectModel B S hS
         ((smallEtaleDerivedModulePullback B S hS (chartToSpace B S hS Y W)).obj K)
   refine ⟨R, ?_, fun V g ⟨W, q, hq, hW⟩ => ?_⟩
   · rw [SmallEtale.mem_topology_iff_exists_mem_range]
     intro z
-    obtain ⟨A₀, a₀, ha₀S, ha₀E⟩ := Y.2.exists_atlas
-    let W₀ : SmallEtale B S hS Y.1 := ⟨CostructuredArrow.mk a₀, ha₀E⟩
+    obtain ⟨A₀, a₀, ha₀S, ha₀E⟩ := Y.property.exists_atlas
+    let W₀ : SmallEtale B S hS Y.obj := ⟨CostructuredArrow.mk a₀, ha₀E⟩
     obtain ⟨V₁, π₁, q₁, hq₁, z₁, hz₁⟩ := exists_chart_over B S hS f U W₀ ha₀S z
     obtain ⟨R₀, hR₀, hR₀mod⟩ := exists_hasStrictlyPerfectModel_chart_of_isPerfect K hK W₀
     obtain ⟨W', m, ⟨W'', m', m'', hm'', rfl⟩, w, hw⟩ :=
-      (SmallEtale.mem_topology_iff_exists_mem_range B S hS Y.1 _).1 hR₀
+      (SmallEtale.mem_topology_iff_exists_mem_range B S hS Y.obj _).1 hR₀
         (((BigFppfOver.toScheme B S hS).map q₁) z₁)
     obtain ⟨T', π, p', hp', -, w', hw'₁, -⟩ :=
       exists_chart_pullback B S hS f V₁ q₁ hq₁ (m' ≫ m'') z₁ w hw.symm

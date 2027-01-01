@@ -137,7 +137,7 @@ private def localClosureSubgroup (N : SubgroupPresheaf M) (X : Cᵒᵖ) :
 private def localClosurePresheaf (N : SubgroupPresheaf M) : Cᵒᵖ ⥤ AddCommGrpCat.{s} where
   obj X := AddCommGrpCat.of (N.localClosureSubgroup X)
   map {X Y} f := AddCommGrpCat.ofHom
-    { toFun x := ⟨M.obj.map f x.1, (N.toSubfunctor.sheafify J).map f x.2⟩
+    { toFun x := ⟨M.obj.map f x.val, (N.toSubfunctor.sheafify J).map f x.property⟩
       map_zero' := Subtype.ext (map_zero _)
       map_add' x y := Subtype.ext (map_add _ _ _) }
   map_id X := by ext x; simp
@@ -273,7 +273,7 @@ private lemma locally_finiteSupport (X : Cᵒᵖ) (x : c.pt.obj.obj X) :
     intro y
     rw [hd]
     simp
-  have hx := ((hc.desc d).hom.app X x).2
+  have hx := ((hc.desc d).hom.app X x).property
   change ((hc.desc d ≫ N.localClosureι).hom.app X x) ∈ N.localClosureSubgroup X at hx
   rwa [hid x] at hx
 
@@ -290,8 +290,8 @@ private lemma finiteSupport_of_quasiCompact (W : C) (hW : J.IsQuasiCompactObject
       Sieve.generate_sieve]
     exact locally_finiteSupport F c hc (op W) x)
   have hi (i : S.arrows.preZeroHypercover.I₀) : ∃ t : Finset ι,
-      (projector F c hc t).hom.app (op i.1.1) (c.pt.obj.map i.1.2.op x) =
-        c.pt.obj.map i.1.2.op x := i.2
+      (projector F c hc t).hom.app (op i.val.1) (c.pt.obj.map i.val.2.op x) =
+        c.pt.obj.map i.val.2.op x := i.property
   choose t ht using hi
   let e : Finset ι := hfin.toFinset.biUnion t
   refine ⟨e, ?_⟩
@@ -301,17 +301,17 @@ private lemma finiteSupport_of_quasiCompact (W : C) (hW : J.IsQuasiCompactObject
   change c.pt.obj.map (V.f j).op ((projector F c hc e).hom.app (op W) x) =
     c.pt.obj.map (V.f j).op x
   rw [← φ.w₀ j]
-  change c.pt.obj.map ((φ.h₀ j) ≫ (φ.s₀ j).1.2).op
+  change c.pt.obj.map ((φ.h₀ j) ≫ (φ.s₀ j).val.2).op
     ((projector F c hc e).hom.app (op W) x) = _
   have hx := fixed_of_subset F c hc
     (show t (φ.s₀ j) ⊆ e from Finset.subset_biUnion_of_mem t
       (hfin.mem_toFinset.mpr ⟨j, rfl⟩)) _ _ (ht (φ.s₀ j))
-  change c.pt.obj.map ((φ.s₀ j).1.2.op ≫ (φ.h₀ j).op)
+  change c.pt.obj.map ((φ.s₀ j).val.2.op ≫ (φ.h₀ j).op)
     ((projector F c hc e).hom.app (op W) x) =
-    c.pt.obj.map ((φ.s₀ j).1.2.op ≫ (φ.h₀ j).op) x
+    c.pt.obj.map ((φ.s₀ j).val.2.op ≫ (φ.h₀ j).op) x
   have hmc (y : c.pt.obj.obj (op W)) :
-      c.pt.obj.map ((φ.s₀ j).1.2.op ≫ (φ.h₀ j).op) y =
-        c.pt.obj.map (φ.h₀ j).op (c.pt.obj.map (φ.s₀ j).1.2.op y) :=
+      c.pt.obj.map ((φ.s₀ j).val.2.op ≫ (φ.h₀ j).op) y =
+        c.pt.obj.map (φ.h₀ j).op (c.pt.obj.map (φ.s₀ j).val.2.op y) :=
     (ConcreteCategory.congr_hom (c.pt.obj.map_comp _ _) y).trans
       (CategoryTheory.comp_apply _ _ y)
   rw [hmc, hmc, ← NatTrans.naturality_apply, hx]

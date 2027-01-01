@@ -124,7 +124,7 @@ theorem isConnectedPuncturedStrictHenselization_of_isRegularLocalRing (R : Type 
         (residue Rsh (algebraMap R Rsh x))
         = algebraMap Rsh (maximalIdeal Rsh).ResidueField (algebraMap R Rsh x) :=
       algebraMap_residueField_residue Rsh (algebraMap R Rsh x)
-    show (residueFieldEquivMaximalIdealResidueField Rsh).symm
+    change (residueFieldEquivMaximalIdealResidueField Rsh).symm
       (h.residueFieldEquiv (algebraMap (ResidueField R) κsep (residue R x)))
         = residue Rsh (algebraMap R Rsh x)
     rw [hbase, hcomp, Ideal.ResidueField.map_algebraMap, ← hlast,
@@ -134,7 +134,7 @@ theorem isConnectedPuncturedStrictHenselization_of_isRegularLocalRing (R : Type 
   have : IsLocalRing.IsHenselization R (ResidueField R) Rh :=
     IsLocalRing.IsHenselization.of_ind_etale hHen hInd
       ⟨RingEquiv.ofBijective (ResidueField.map (algebraMap R Rh)) hResBij, fun a ↦ by
-        show ResidueField.map (algebraMap R Rh) (residue R a) = _
+        change ResidueField.map (algebraMap R Rh) (residue R a) = _
         rw [ResidueField.map_residue]⟩
   have : IsRegularLocalRing Rsh :=
     (isRegularLocalRing_iff_henselizations R Rh Rsh κsep).2.1 inferInstance
@@ -148,7 +148,7 @@ component, and those lie in every dense open. -/
 theorem ringKrullDim_stalk_ne_zero_of_notMem_of_dense {X : Scheme.{u}} [IsLocallyNoetherian X]
     {U : X.Opens} (hU : Dense (U : Set X)) (x : X) (hx : x ∉ U) :
     ringKrullDim (X.presheaf.stalk x) ≠ 0 := fun hdim ↦
-  hx (scheme_genericPoints_mem_dense_open X U.2 hU
+  hx (scheme_genericPoints_mem_dense_open X U.is_open' hU
     ((ringKrullDim_stalk_eq_zero_iff_mem_genericPoints X x).mp hdim))
 
 /-- **Full faithfulness of restriction across a regular boundary, on an affine open.** Let `X` be
@@ -157,26 +157,27 @@ an affine open. Then base change of finite étale covers along `U ∩ A ⟶ A` i
 theorem nonempty_fullyFaithful_finiteEtaleBaseChange_inf_of_isRegularLocalRing
     {X : Scheme.{u}} [IsLocallyNoetherian X] (U : X.Opens) (hU : Dense (U : Set X))
     (hreg : ∀ x : X, x ∉ U → IsRegularLocalRing (X.presheaf.stalk x)) (A : X.affineOpens) :
-    Nonempty (finiteEtaleBaseChange (X.homOfLE (inf_le_right : U ⊓ A.1 ≤ A.1))).FullyFaithful := by
-  let W : (A.1 : X.Opens).toScheme.Opens := A.1.ι ⁻¹ᵁ U
-  have : IsAffine (A.1 : X.Opens).toScheme := A.2
-  have : IsNoetherian (A.1 : X.Opens).toScheme := {}
+    Nonempty (finiteEtaleBaseChange
+        (X.homOfLE (inf_le_right : U ⊓ A.val ≤ A.val))).FullyFaithful := by
+  let W : (A.val : X.Opens).toScheme.Opens := A.val.ι ⁻¹ᵁ U
+  have : IsAffine (A.val : X.Opens).toScheme := A.property
+  have : IsNoetherian (A.val : X.Opens).toScheme := {}
   have hFF := fullyFaithful_finiteEtaleBaseChange_of_dense_of_noetherianSpace
-    (A.1 : X.Opens).toScheme W (hU.preimage A.1.ι.isOpenEmbedding.isOpenMap) (fun y hy ↦ by
-      have hy' : A.1.ι y ∉ U := hy
-      let iso := (asIso (A.1.ι.stalkMap y)).commRingCatIsoToRingEquiv
+    (A.val : X.Opens).toScheme W (hU.preimage A.val.ι.isOpenEmbedding.isOpenMap) (fun y hy ↦ by
+      have hy' : A.val.ι y ∉ U := hy
+      let iso := (asIso (A.val.ι.stalkMap y)).commRingCatIsoToRingEquiv
       have := hreg _ hy'
-      have : IsRegularLocalRing ((A.1 : X.Opens).toScheme.presheaf.stalk y) :=
+      have : IsRegularLocalRing ((A.val : X.Opens).toScheme.presheaf.stalk y) :=
         IsRegularLocalRing.of_ringEquiv iso
       refine isConnectedPuncturedStrictHenselization_of_isRegularLocalRing _ ?_
       rw [← ringKrullDim_eq_of_ringEquiv iso]
       exact ringKrullDim_stalk_ne_zero_of_notMem_of_dense hU _ hy')
   -- Identify `U ⊓ A` with the preimage of `U` in `A`.
-  have hEq : U ⊓ A.1 = A.1.ι ''ᵁ W := by
+  have hEq : U ⊓ A.val = A.val.ι ''ᵁ W := by
     rw [Scheme.Hom.image_preimage_eq_opensRange_inf, Scheme.Opens.opensRange_ι, inf_comm]
-  let e : (U ⊓ A.1).toScheme ≅ W.toScheme := X.isoOfEq hEq ≪≫ (A.1.ι.isoImage W).symm
+  let e : (U ⊓ A.val).toScheme ≅ W.toScheme := X.isoOfEq hEq ≪≫ (A.val.ι.isoImage W).symm
   refine nonempty_fullyFaithful_finiteEtaleBaseChange_of_iso e W.ι _ ?_ hFF
-  apply (cancel_mono A.1.ι).1
+  apply (cancel_mono A.val.ι).1
   simp only [Category.assoc, Scheme.homOfLE_ι, e, Iso.trans_hom, Iso.symm_hom,
     Scheme.Hom.isoImage_inv_ι, Scheme.isoOfEq_hom_ι]
 

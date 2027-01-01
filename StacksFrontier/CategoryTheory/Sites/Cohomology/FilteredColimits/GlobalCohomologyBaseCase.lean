@@ -10,6 +10,7 @@ public import Mathlib.CategoryTheory.Sites.GlobalSections
 public import Mathlib.CategoryTheory.Sites.PreservesSheafification
 public import StacksFrontier.CategoryTheory.Sites.QuasiCompact.CoveringSetGlobalSections
 import StacksCore.Tactic.StacksAttribute
+public import Mathlib.Algebra.Category.Grp.FilteredColimits
 
 /-!
 # The base case of the filtered-colimit theorem for global cohomology

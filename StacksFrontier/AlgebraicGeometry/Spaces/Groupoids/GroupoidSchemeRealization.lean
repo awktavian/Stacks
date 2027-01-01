@@ -4,6 +4,7 @@ public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.AlgebraicGeometry.GroupScheme.Pullback
 public import StacksFrontier.AlgebraicGeometry.Groupoids.FieldExtensionEvaluation
 public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.GroupoidInSpaces
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Realizing a groupoid scheme as a groupoid in algebraic spaces
@@ -70,7 +71,7 @@ noncomputable def ofEquiv {U R U' R' : Type w}
     (hs : ∀ a, eU (source' a) = source (eR a))
     (ht : ∀ a, eU (target' a) = target (eR a))
     (hc : ∀ p : {p : R' × R' // source' p.1 = target' p.2},
-      eR (comp' p) = comp ⟨(eR p.1.1, eR p.1.2), by rw [← hs, ← ht, p.2]⟩) :
+      eR (comp' p) = comp ⟨(eR p.val.1, eR p.val.2), by rw [← hs, ← ht, p.property]⟩) :
     Deformation.PointwiseGroupoid source' target' comp' := by
   letI : Groupoid.{w} U := H.groupoid
   refine
@@ -85,11 +86,12 @@ noncomputable def ofEquiv {U R U' R' : Type w}
         inv_comp := fun f => Groupoid.inv_comp f
         comp_inv := fun f => Groupoid.comp_inv f }
       arrowEquiv := fun x y => (H.arrowEquiv (eU x) (eU y)).trans
-        { toFun := fun a => ⟨eR.symm a.1, eU.injective (by rw [hs, Equiv.apply_symm_apply, a.2.1]),
-            eU.injective (by rw [ht, Equiv.apply_symm_apply, a.2.2])⟩
-          invFun := fun a => ⟨eR a.1, by rw [← hs, a.2.1], by rw [← ht, a.2.2]⟩
-          left_inv := fun a => Subtype.ext (eR.apply_symm_apply a.1)
-          right_inv := fun a => Subtype.ext (eR.symm_apply_apply a.1) }
+        { toFun := fun a => ⟨eR.symm a.val,
+            eU.injective (by rw [hs, Equiv.apply_symm_apply, a.property.1]),
+            eU.injective (by rw [ht, Equiv.apply_symm_apply, a.property.2])⟩
+          invFun := fun a => ⟨eR a.val, by rw [← hs, a.property.1], by rw [← ht, a.property.2]⟩
+          left_inv := fun a => Subtype.ext (eR.apply_symm_apply a.val)
+          right_inv := fun a => Subtype.ext (eR.symm_apply_apply a.val) }
       comp_eq := ?_ }
   intro x y z g f
   apply eR.injective
@@ -112,11 +114,11 @@ noncomputable def pointwiseGroupoidEvaluation {S : Scheme.{u}} (G : GroupoidSche
     Deformation.PointwiseGroupoid
       (fun a : T ⟶ G.arrows => a ≫ G.source)
       (fun a : T ⟶ G.arrows => a ≫ G.target)
-      (fun p => G.compose p.1.1 p.1.2 p.2) where
+      (fun p => G.compose p.val.1 p.val.2 p.property) where
   groupoid := G.evaluationGroupoid T
   arrowEquiv _x _y :=
     { toFun := fun f => ⟨f.arrow, f.source_eq, f.target_eq⟩
-      invFun := fun a => ⟨a.1, a.2.1, a.2.2⟩
+      invFun := fun a => ⟨a.val, a.property.1, a.property.2⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }
   comp_eq _ _ := rfl
@@ -267,7 +269,7 @@ noncomputable def yonedaSchemePullbackIso {X Y Z : Over S} (hX : C.Contains X.le
         (yoneda.map (schemeSiteMap C hS hY hZ g)) ≅
       yoneda.obj (schemeSiteObject C hS hP) :=
   let c := schemeSitePullbackCone C hS hX hY hZ f g hP
-  let hc := (c.isLimitMapConeEquiv yoneda).1
+  let hc := (c.isLimitMapConeEquiv yoneda).toFun
     (isLimitOfPreserves yoneda (schemeSitePullbackCone_isLimit C hS hX hY hZ f g hP))
   (pullback.isLimit _ _).conePointUniqueUpToIso hc
 
@@ -298,7 +300,7 @@ presheaf fibre product. -/
 theorem composableToPullback_fst_app
     {U R : (BigFppfOver C S hS)ᵒᵖ ⥤ Type u} (s t : R ⟶ U) (T : (BigFppfOver C S hS)ᵒᵖ)
     (p : (Deformation.composableArrows U R s t).obj T) :
-    (pullback.fst s t).app T ((composableToPullback s t).app T p) = p.1.1 := by
+    (pullback.fst s t).app T ((composableToPullback s t).app T p) = p.val.1 := by
   change ((composableToPullback s t ≫ pullback.fst s t).app T) p = _
   simp only [composableToPullback, pullback.lift_fst]
   rfl
@@ -308,7 +310,7 @@ presheaf fibre product. -/
 theorem composableToPullback_snd_app
     {U R : (BigFppfOver C S hS)ᵒᵖ ⥤ Type u} (s t : R ⟶ U) (T : (BigFppfOver C S hS)ᵒᵖ)
     (p : (Deformation.composableArrows U R s t).obj T) :
-    (pullback.snd s t).app T ((composableToPullback s t).app T p) = p.1.2 := by
+    (pullback.snd s t).app T ((composableToPullback s t).app T p) = p.val.2 := by
   change ((composableToPullback s t ≫ pullback.snd s t).app T) p = _
   simp only [composableToPullback, pullback.lift_snd]
   rfl
@@ -363,14 +365,14 @@ theorem realizationComp_app (T : (BigFppfOver C S hS)ᵒᵖ)
     (p : (Deformation.composableArrows (realizationObjects G C hS hU).obj
       (realizationArrows G C hS hR).obj (realizationSource G C hS hU hR).hom
       (realizationTarget G C hS hU hR).hom).obj T)
-    (w : yonedaSchemePointEquiv C hS hR T p.1.1 ≫ G.source =
-      yonedaSchemePointEquiv C hS hR T p.1.2 ≫ G.target) :
+    (w : yonedaSchemePointEquiv C hS hR T p.val.1 ≫ G.source =
+      yonedaSchemePointEquiv C hS hR T p.val.2 ≫ G.target) :
     yonedaSchemePointEquiv C hS hR T
         ((composableToPullback (realizationSource G C hS hU hR).hom
           (realizationTarget G C hS hU hR).hom ≫
             (realizationComp G C hS hU hR hP).hom).app T p) =
-      G.compose (yonedaSchemePointEquiv C hS hR T p.1.1)
-        (yonedaSchemePointEquiv C hS hR T p.1.2) w := by
+      G.compose (yonedaSchemePointEquiv C hS hR T p.val.1)
+        (yonedaSchemePointEquiv C hS hR T p.val.2) w := by
   have hstep : ((composableToPullback (realizationSource G C hS hU hR).hom
           (realizationTarget G C hS hU hR).hom ≫
           (realizationComp G C hS hU hR hP).hom).app T) p =

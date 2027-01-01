@@ -4,6 +4,7 @@ public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.FunctorialityAuxiliarySpaces
 public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.More.Diagrams
 public import StacksFrontier.Deformation.Groupoid.Loops
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # The auxiliary groupoid of a morphism of groupoids in algebraic spaces
@@ -454,7 +455,7 @@ equality agree up to that identification as soon as they represent the same arro
 theorem evaluationArrow_eq_of_val {D : Type u₃} [Category.{v₃} D]
     (K : Deformation.GroupoidInFunctors.{u₃, v₃, w₃} D) (Tt : D) {x y z : K.Evaluation Tt}
     (h : x = y) (m : x ⟶ z) (n : y ⟶ z)
-    (hmn : (K.evaluationArrowEquiv Tt x z m).1 = (K.evaluationArrowEquiv Tt y z n).1) :
+    (hmn : (K.evaluationArrowEquiv Tt x z m).val = (K.evaluationArrowEquiv Tt y z n).val) :
     m = eqToHom h ≫ n := by
   cases h
   rw [eqToHom_refl, Category.id_comp]
@@ -465,7 +466,7 @@ arrow. -/
 theorem evaluationArrow_val_of_eq {D : Type u₃} [Category.{v₃} D]
     (K : Deformation.GroupoidInFunctors.{u₃, v₃, w₃} D) (Tt : D) {x y z : K.Evaluation Tt}
     (h : x = y) {m : x ⟶ z} {n : y ⟶ z} (hmn : m = eqToHom h ≫ n) :
-    (K.evaluationArrowEquiv Tt x z m).1 = (K.evaluationArrowEquiv Tt y z n).1 := by
+    (K.evaluationArrowEquiv Tt x z m).val = (K.evaluationArrowEquiv Tt y z n).val := by
   cases h
   rw [eqToHom_refl, Category.id_comp] at hmn
   rw [hmn]
@@ -492,7 +493,7 @@ theorem auxIndex_obj (P : (auxObjects φ).obj.obj T) :
 /-- The arrow of `auxIndex φ T P` is represented by the second projection of `P`. -/
 @[simp]
 theorem auxIndex_arr_val (P : (auxObjects φ).obj.obj T) :
-    (G'.toGroupoidInFunctors.evaluationArrowEquiv T _ _ (auxIndex φ T P).arr).1 =
+    (G'.toGroupoidInFunctors.evaluationArrowEquiv T _ _ (auxIndex φ T P).arr).val =
       (auxObjectsSnd φ).hom.app T P :=
   congrArg Subtype.val (Equiv.apply_symm_apply _ _)
 
@@ -501,10 +502,10 @@ of `G` out of the first projection of `P`. -/
 noncomputable def auxArrowOfHom {P Q : (auxObjects φ).obj.obj T}
     (r : (auxIndex φ T P).obj ⟶ (auxIndex φ T Q).obj) : (auxArrows φ).obj.obj T :=
   fibreProductMk (G.source ≫ φ.objectsMap) G'.target T
-    (G.toGroupoidInFunctors.evaluationArrowEquiv T _ _ r).1
+    (G.toGroupoidInFunctors.evaluationArrowEquiv T _ _ r).val
     ((auxObjectsSnd φ).hom.app T P)
     (((congrArg (φ.toGroupoidHom.mapObjects.app T)
-      (G.toGroupoidInFunctors.evaluationArrowEquiv T _ _ r).2.1).trans
+      (G.toGroupoidInFunctors.evaluationArrowEquiv T _ _ r).property.1).trans
         (auxObjects_target_app φ T P).symm))
 
 /-- The first projection of `auxArrowOfHom φ T r` is the point of `R` representing `r`. -/
@@ -512,7 +513,7 @@ noncomputable def auxArrowOfHom {P Q : (auxObjects φ).obj.obj T}
 theorem auxArrowOfHom_fst {P Q : (auxObjects φ).obj.obj T}
     (r : (auxIndex φ T P).obj ⟶ (auxIndex φ T Q).obj) :
     (auxArrowsFst φ).hom.app T (auxArrowOfHom φ T r) =
-      (G.toGroupoidInFunctors.evaluationArrowEquiv T _ _ r).1 :=
+      (G.toGroupoidInFunctors.evaluationArrowEquiv T _ _ r).val :=
   fibreProductMk_fst _ _ _ _ _ _
 
 /-- The second projection of `auxArrowOfHom φ T r` is the second projection of `P`. -/
@@ -547,12 +548,12 @@ noncomputable def auxArrowEquiv (P Q : (auxObjects φ).obj.obj T) :
       auxObjects_ext φ T
         (by
           rw [auxSource_app_fst, auxArrowOfHom_fst]
-          exact (G.toGroupoidInFunctors.evaluationArrowEquiv T _ _ m.arrow).2.1)
+          exact (G.toGroupoidInFunctors.evaluationArrowEquiv T _ _ m.arrow).property.1)
         (by rw [auxSource_app_snd, auxArrowOfHom_snd]),
       auxObjects_ext φ T
         (by
           rw [auxTarget_app_fst, auxArrowOfHom_fst]
-          exact (G.toGroupoidInFunctors.evaluationArrowEquiv T _ _ m.arrow).2.2)
+          exact (G.toGroupoidInFunctors.evaluationArrowEquiv T _ _ m.arrow).property.2)
         (by
           have hw := evaluationArrow_val_of_eq G'.toGroupoidInFunctors T m.base m.w
           simp only [Deformation.GroupoidInFunctors.evaluationArrowEquiv_comp,
@@ -605,17 +606,17 @@ noncomputable def auxArrowEquiv (P Q : (auxObjects φ).obj.obj T) :
 @[simp]
 theorem auxArrowEquiv_apply_val (P Q : (auxObjects φ).obj.obj T)
     (m : auxIndex φ T P ⟶ auxIndex φ T Q) :
-    (auxArrowEquiv φ T P Q m).1 = auxArrowOfHom φ T m.arrow := rfl
+    (auxArrowEquiv φ T P Q m).val = auxArrowOfHom φ T m.arrow := rfl
 
 /-- The first projections of a composable pair of arrows of the auxiliary groupoid are a
 composable pair of arrows of `G`. -/
 theorem auxComp_composable
     (p : {q : (auxArrows φ).obj.obj T × (auxArrows φ).obj.obj T //
       (auxSource φ).hom.app T q.1 = (auxTarget φ).hom.app T q.2}) :
-    G.source.hom.app T ((auxArrowsFst φ).hom.app T p.1.1) =
-      G.target.hom.app T ((auxArrowsFst φ).hom.app T p.1.2) :=
-  (auxSource_app_fst φ T p.1.1).symm.trans
-    ((congrArg ((auxObjectsFst φ).hom.app T) p.2).trans (auxTarget_app_fst φ T p.1.2))
+    G.source.hom.app T ((auxArrowsFst φ).hom.app T p.val.1) =
+      G.target.hom.app T ((auxArrowsFst φ).hom.app T p.val.2) :=
+  (auxSource_app_fst φ T p.val.1).symm.trans
+    ((congrArg ((auxObjectsFst φ).hom.app T) p.property).trans (auxTarget_app_fst φ T p.val.2))
 
 /-- The first projection of `c''` on a composable pair: the composite in `G` of the two first
 projections. -/
@@ -625,8 +626,8 @@ theorem auxComp_app_fst
     (auxArrowsFst φ).hom.app T
         ((composableToPullback (auxSource φ).hom (auxTarget φ).hom ≫
           (auxComp φ).hom).app T p) =
-      G.toGroupoidInFunctors.compose T ((auxArrowsFst φ).hom.app T p.1.1)
-        ((auxArrowsFst φ).hom.app T p.1.2) (auxComp_composable φ T p) := by
+      G.toGroupoidInFunctors.compose T ((auxArrowsFst φ).hom.app T p.val.1)
+        ((auxArrowsFst φ).hom.app T p.val.2) (auxComp_composable φ T p) := by
   refine Eq.trans (hom_app_congr (auxComp_comp_auxArrowsFst φ) T _) ?_
   refine comp_app_eq_compose G T _ (auxComp_composable φ T p) ?_ ?_
   · refine Eq.trans (hom_app_congr (auxCompPair_comp_fst φ) T _) ?_
@@ -644,7 +645,7 @@ theorem auxComp_app_snd
     (auxArrowsSnd φ).hom.app T
         ((composableToPullback (auxSource φ).hom (auxTarget φ).hom ≫
           (auxComp φ).hom).app T p) =
-      (auxArrowsSnd φ).hom.app T p.1.2 := by
+      (auxArrowsSnd φ).hom.app T p.val.2 := by
   refine Eq.trans (hom_app_congr (auxComp_comp_auxArrowsSnd φ) T _) ?_
   exact congrArg ((auxArrowsSnd φ).hom.app T)
     (pullbackSnd_app_composableToPullback _ _ T p)

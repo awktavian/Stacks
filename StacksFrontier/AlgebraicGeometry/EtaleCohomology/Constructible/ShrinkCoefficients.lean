@@ -56,7 +56,7 @@ for every ring in `Type 0`, with no side condition for the consumer to discharge
 * `AlgebraicGeometry.exists_isEssentiallyConstantWith_of_isConstructibleModuleSheaf_colimit'` —
   **Stacks 095P (3)** for such a ring.
 * `AlgebraicGeometry.isNoetherianObject_of_isConstructibleModuleSheaf'` — **Stacks 09YV** for
-  sheaves of modules, with both of its hypotheses discharged, for such a ring.
+  sheaves of modules, with Stacks 09BH and Stacks 095P supplied, for such a ring.
 
 ## Implementation notes
 
@@ -135,32 +135,32 @@ public instance isNoetherianRing_shrink (R : Type r) [CommRing R] [Small.{w} R]
 variable (B : BigEtaleSite.{u}) (R : Type r) [CommRing R] [Small.{u + 1} R]
   [∀ (S T : B.Scheme) (f : T ⟶ S),
     ((smallEtaleBaseChange B f).sheafPushforwardContinuous (ModuleCat.{u + 1} R)
-      (SmallEtale.topology B S.1 S.property)
-      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [∀ (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V) (ModuleCat.{u + 1} R)]
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [∀ (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V) (ModuleCat.{u + 1} R)]
 
-omit [∀ (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-  HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V) (ModuleCat.{u + 1} R)] in
+omit [∀ (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+  HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V) (ModuleCat.{u + 1} R)] in
 /-- The inverse image along a base change of small étale sites exists for sheaves of
 `Shrink R`-modules as soon as it exists for sheaves of `R`-modules: the two coefficient
 categories are equivalent. -/
 public theorem isRightAdjoint_sheafPushforwardContinuous_shrink (S T : B.Scheme) (f : T ⟶ S) :
     ((smallEtaleBaseChange B f).sheafPushforwardContinuous
         (ModuleCat.{u + 1} (Shrink.{u + 1} R))
-      (SmallEtale.topology B S.1 S.property)
-      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint :=
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint :=
   Sheaf.isRightAdjoint_sheafPushforwardContinuous_of_coefficientEquivalence _ _ _
     (ModuleCat.restrictScalarsShrinkEquivalence.{r, u + 1, u + 1} R)
 
 omit [∀ (S T : B.Scheme) (f : T ⟶ S),
   ((smallEtaleBaseChange B f).sheafPushforwardContinuous (ModuleCat.{u + 1} R)
-    (SmallEtale.topology B S.1 S.property)
-    (SmallEtale.topology B T.1 T.property)).IsRightAdjoint] in
+    (SmallEtale.topology B S.obj S.property)
+    (SmallEtale.topology B T.obj T.property)).IsRightAdjoint] in
 /-- Presheaves of `Shrink R`-modules over a slice of the small étale site have a sheafification
 as soon as presheaves of `R`-modules do. -/
-public theorem hasWeakSheafify_over_shrink (T : B.Scheme) (V : SmallEtale B T.1 T.property) :
-    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+public theorem hasWeakSheafify_over_shrink (T : B.Scheme) (V : SmallEtale B T.obj T.property) :
+    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
       (ModuleCat.{u + 1} (Shrink.{u + 1} R)) :=
   Sheaf.hasWeakSheafify_of_coefficientEquivalence _
     (ModuleCat.restrictScalarsShrinkEquivalence.{r, u + 1, u + 1} R)
@@ -173,16 +173,16 @@ variable (X : B.Scheme)
 /-- The equivalence between sheaves of `R`-modules and sheaves of `Shrink R`-modules on the small
 étale site of `X`, induced by restriction of scalars along `Shrink.ringEquiv`. -/
 public abbrev SmallEtale.sheafShrinkEquivalence :
-    Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{u + 1} R) ≌
-      Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{u + 1} (Shrink.{u + 1} R)) :=
-  Sheaf.coefficientEquivalence (SmallEtale.topology B X.1 X.property)
+    Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} R) ≌
+      Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} (Shrink.{u + 1} R)) :=
+  Sheaf.coefficientEquivalence (SmallEtale.topology B X.obj X.property)
     (ModuleCat.restrictScalarsShrinkEquivalence.{r, u + 1, u + 1} R)
 
 /-- Constructibility is carried from a sheaf of `R`-modules to the associated sheaf of
 `Shrink R`-modules. The same constructible stratification works; only the coefficient
 translation has to be pushed past restriction to a stratum. -/
 public theorem isConstructibleModuleSheaf_shrink [IsNoetherianRing R]
-    (F : Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{u + 1} R))
+    (F : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} R))
     (hF : IsConstructibleModuleSheaf B X R F) :
     IsConstructibleModuleSheaf B X (Shrink.{u + 1} R)
       ((SmallEtale.sheafShrinkEquivalence B R X).functor.obj F) := by
@@ -196,14 +196,14 @@ public theorem isConstructibleModuleSheaf_shrink [IsNoetherianRing R]
     exact (ModuleCat.isFG_iff _).2
       (ModuleCat.moduleFinite_restrictScalars_of_ringEquiv (Shrink.ringEquiv R) M)
   · exact (Sheaf.sheafPullbackCoefficientIso (smallEtaleBaseChange B (s.inclusion i))
-      (SmallEtale.topology B X.1 X.property)
-      (SmallEtale.topology B (s.piece i).1 (s.piece i).property)
+      (SmallEtale.topology B X.obj X.property)
+      (SmallEtale.topology B (s.piece i).obj (s.piece i).property)
       (ModuleCat.restrictScalarsShrinkEquivalence.{r, u + 1, u + 1} R)).app F
 
 /-- Constructibility descends from the associated sheaf of `Shrink R`-modules back to the sheaf
 of `R`-modules, by the same argument at the inverse equivalence. -/
 public theorem isConstructibleModuleSheaf_of_shrink [IsNoetherianRing R]
-    (F : Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{u + 1} R))
+    (F : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} R))
     (hF : IsConstructibleModuleSheaf B X (Shrink.{u + 1} R)
       ((SmallEtale.sheafShrinkEquivalence B R X).functor.obj F)) :
     IsConstructibleModuleSheaf B X R F := by
@@ -219,8 +219,8 @@ public theorem isConstructibleModuleSheaf_of_shrink [IsNoetherianRing R]
   · refine (sheafCompose _
       (ModuleCat.restrictScalarsShrinkEquivalence.{r, u + 1, u + 1} R).inverse).mapIso
         ((Sheaf.sheafPullbackCoefficientIso (smallEtaleBaseChange B (s.inclusion i))
-          (SmallEtale.topology B X.1 X.property)
-          (SmallEtale.topology B (s.piece i).1 (s.piece i).property)
+          (SmallEtale.topology B X.obj X.property)
+          (SmallEtale.topology B (s.piece i).obj (s.piece i).property)
           (ModuleCat.restrictScalarsShrinkEquivalence.{r, u + 1, u + 1} R)).app F).symm ≪≫ ?_
     exact ((Sheaf.coefficientEquivalence _
       (ModuleCat.restrictScalarsShrinkEquivalence.{r, u + 1, u + 1} R)).unitIso.app _).symm
@@ -235,7 +235,7 @@ Noetherian ring in `Type (u + 1)`, and transported back. The equivalence of shea
 preserves monomorphisms, so the subsheaf upstairs is one. -/
 @[stacks 09BH "part (3), subsheaf, for a Noetherian coefficient ring in any universe"]
 public theorem isConstructibleModuleSheaf_of_mono' [IsNoetherian X.obj] [IsNoetherianRing R]
-    {G F : Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{u + 1} R)}
+    {G F : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} R)}
     (i : G ⟶ F) [Mono i] (hF : IsConstructibleModuleSheaf B X R F) :
     IsConstructibleModuleSheaf B X R G :=
   isConstructibleModuleSheaf_of_shrink B R X G
@@ -249,7 +249,7 @@ is constructible. This is `AlgebraicGeometry.isConstructibleModuleSheaf_of_epi` 
 the same equivalence, which preserves epimorphisms. -/
 @[stacks 09BH "part (3), quotient sheaf, for a Noetherian coefficient ring in any universe"]
 public theorem isConstructibleModuleSheaf_of_epi' [IsNoetherian X.obj] [IsNoetherianRing R]
-    {G Q : Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{u + 1} R)}
+    {G Q : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} R)}
     (p : G ⟶ Q) [Epi p] (hG : IsConstructibleModuleSheaf B X R G) :
     IsConstructibleModuleSheaf B X R Q :=
   isConstructibleModuleSheaf_of_shrink B R X Q
@@ -269,14 +269,14 @@ class at `Shrink.{u + 1} R` along the equivalence of sheaf categories; an equiva
 and the inverse image of a Serre class along an exact functor is a Serre class. -/
 public theorem isSerreClass_isConstructibleModuleSheaf_of_small [IsNoetherian X.obj]
     [IsNoetherianRing R]
-    [HasSheafify (SmallEtale.topology B X.1 X.property) (ModuleCat.{u + 1} R)] :
+    [HasSheafify (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} R)] :
     ObjectProperty.IsSerreClass
-      (fun F : Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{u + 1} R) =>
+      (fun F : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} R) =>
         IsConstructibleModuleSheaf B X R F) := by
-  have hP : (fun F : Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{u + 1} R) =>
+  have hP : (fun F : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} R) =>
         IsConstructibleModuleSheaf B X R F) =
       ObjectProperty.inverseImage
-        (fun F : Sheaf (SmallEtale.topology B X.1 X.property)
+        (fun F : Sheaf (SmallEtale.topology B X.obj X.property)
             (ModuleCat.{u + 1} (Shrink.{u + 1} R)) =>
           IsConstructibleModuleSheaf B X (Shrink.{u + 1} R) F)
         (SmallEtale.sheafShrinkEquivalence B R X).functor := by
@@ -296,9 +296,9 @@ which preserves the colimit, and the witness found there is brought back by
 `CategoryTheory.EssentiallyConstantInd.IsEssentiallyConstantWith.of_equivalence`. -/
 @[stacks 095P "part (3), for a Noetherian coefficient ring in any universe"]
 public theorem exists_isEssentiallyConstantWith_of_isConstructibleModuleSheaf_colimit'
-    [IsNoetherianRing R] [CompactSpace X.1] [QuasiSeparatedSpace X.1]
+    [IsNoetherianRing R] [CompactSpace X.obj] [QuasiSeparatedSpace X.obj]
     {I : Type v} [Category.{v₀} I] [IsFiltered I] [EssentiallySmall.{u + 1} I]
-    (F : I ⥤ Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{u + 1} R))
+    (F : I ⥤ Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} R))
     (t : Cocone F) (ht : IsColimit t)
     (hF : ∀ i, IsConstructibleModuleSheaf B X R (F.obj i))
     (hcolim : IsConstructibleModuleSheaf B X R t.pt) :
@@ -314,27 +314,26 @@ public theorem exists_isEssentiallyConstantWith_of_isConstructibleModuleSheaf_co
     (isConstructibleModuleSheaf_shrink B R X t.pt hcolim)
   exact ⟨i, _, hs.of_equivalence (SmallEtale.sheafShrinkEquivalence B R X) F t i s⟩
 
-/-- **Stacks 09YV for sheaves of modules, with nothing granted and the coefficient ring in any
-universe.** On a Noetherian scheme, over a Noetherian ring, every ascending chain of subsheaves
-of a constructible sheaf of `R`-modules stabilizes.
+/-- **Stacks 09YV for sheaves of modules, with the coefficient ring in any universe.** On a
+Noetherian scheme, over a Noetherian ring, every ascending chain of subsheaves of a constructible
+sheaf of `R`-modules stabilizes.
 
-`AlgebraicGeometry.isNoetherianObject_of_isConstructibleModuleSheaf` carries Stacks 09BH and
-Stacks 095P as the explicit hypotheses `hsub` and `hess`. Both are available above at a
-coefficient ring in any universe, so they are supplied here and nothing is granted. The
-quasi-compactness and quasi-separatedness that Stacks 095P asks of `X` follow from its being
-Noetherian. -/
+The proof is `AlgebraicGeometry.isNoetherianObject_of_isConstructibleModuleSheaf`, whose two
+inputs, Stacks 09BH and Stacks 095P, are proved above at a coefficient ring in any universe and
+are supplied here. The quasi-compactness and quasi-separatedness that Stacks 095P asks of `X`
+follow from its being Noetherian. -/
 @[stacks 09YV "sheaves of modules over a Noetherian ring in any universe, with Stacks 09BH and \
 Stacks 095P discharged", sga "4 IX 2.10"]
 public theorem isNoetherianObject_of_isConstructibleModuleSheaf' [IsNoetherian X.obj]
     [IsNoetherianRing R]
-    [HasSheafify (SmallEtale.topology B X.1 X.property) (ModuleCat.{u + 1} R)]
-    (F : Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{u + 1} R))
+    [HasSheafify (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} R)]
+    (F : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} R))
     (hF : IsConstructibleModuleSheaf B X R F) :
     IsNoetherianObject F := by
   have hN := (AlgebraicGeometry.isNoetherian_iff X.obj).mp (inferInstance : IsNoetherian X.obj)
-  let _ : CompactSpace X.1 := hN.2
-  let _ : IsLocallyNoetherian X.1 := hN.1
-  let _ : QuasiSeparatedSpace X.1 := IsLocallyNoetherian.quasiSeparatedSpace
+  let _ : CompactSpace X.obj := hN.2
+  let _ : IsLocallyNoetherian X.obj := hN.1
+  let _ : QuasiSeparatedSpace X.obj := IsLocallyNoetherian.quasiSeparatedSpace
   refine isNoetherianObject_of_isConstructibleModuleSheaf B X R (fun {_ _} i hi hH => ?_)
     (fun M c hc hM hc' =>
       exists_isEssentiallyConstantWith_of_isConstructibleModuleSheaf_colimit' B R X M c hc hM hc')

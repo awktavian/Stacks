@@ -45,8 +45,6 @@ universe u
 
 namespace Stacks.AlgebraicGeometry.ProjectiveBundleCohomology
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable {S : Scheme.{u}} (A : SheafGradedAlgebra S) {W U : S.Opens} (h : W ≤ U)
   (hW : IsAffineOpen W) (hU : IsAffineOpen U)
@@ -91,9 +89,9 @@ public def transTwist (n : ℤ) :
 /-- The comparison of the twists along a chart transition, at a point. -/
 public theorem transTwist_app_apply (n : ℤ) (V : (AlgebraicGeometry.Proj (A.grading W)).Opens)
     (x : (twistingSheaf (A.grading U) n).val.obj (op (chartTrans A h hW hU ''ᵁ V))) (y : V) :
-    ((transTwist A h hW hU n).val.app (op V) x).1 y =
-      Stacks.ProjTwistComparison.fibreMap (A.res h) (irrelevant_le_res A h hW hU) y.1
-        (x.1 ⟨_, ⟨y.1, y.2, rfl⟩⟩) := by
+    ((transTwist A h hW hU n).val.app (op V) x).val y =
+      Stacks.ProjTwistComparison.fibreMap (A.res h) (irrelevant_le_res A h hW hU) y.val
+        (x.val ⟨_, ⟨y.val, y.property, rfl⟩⟩) := by
   have e : transTwist A h hW hU n =
       (Scheme.Modules.restrictFunctor (chartTrans A h hW hU)).map
         (Stacks.ProjTwistComparison.pushforwardTwistMap (A.res h) (irrelevant_le_res A h hW hU) n) ≫
@@ -115,12 +113,13 @@ public theorem transTwist_absoluteTwistProduct (i j : ℤ)
   refine ((transTwist_app_apply A h hW hU (i + j) V _ y).trans ?_).trans
     (Stacks.AlgebraicGeometry.TwistRigidity.absoluteTwistProduct_apply
         (A.grading W) i j V _ _ y).symm
-  refine (congrArg (Stacks.ProjTwistComparison.fibreMap (A.res h) (irrelevant_le_res A h hW hU) y.1)
+  refine (congrArg
+      (Stacks.ProjTwistComparison.fibreMap (A.res h) (irrelevant_le_res A h hW hU) y.val)
     (Stacks.AlgebraicGeometry.TwistRigidity.absoluteTwistProduct_apply (A.grading U) i j
-      (chartTrans A h hW hU ''ᵁ V) a b ⟨_, ⟨y.1, y.2, rfl⟩⟩)).trans ?_
+      (chartTrans A h hW hU ''ᵁ V) a b ⟨_, ⟨y.val, y.property, rfl⟩⟩)).trans ?_
   refine Eq.trans ?_ (congrArg₂ (· * ·) (transTwist_app_apply A h hW hU i V a y).symm
     (transTwist_app_apply A h hW hU j V b y).symm)
-  exact Stacks.ProjTwistComparison.fibreMap_mul (A.res h) (irrelevant_le_res A h hW hU) y.1 _ _
+  exact Stacks.ProjTwistComparison.fibreMap_mul (A.res h) (irrelevant_le_res A h hW hU) y.val _ _
 
 /-- The comparison of the twists along a chart transition carries the homogeneous section of an
 element to the homogeneous section of its restriction. -/
@@ -130,7 +129,7 @@ public theorem transTwist_degreeSection (k : ℕ) (c : (A.grading U) k) :
           (homOfLE (le_top : chartTrans A h hW hU ''ᵁ ⊤ ≤ ⊤)).op
           (AlgebraicGeometry.ProjectiveSpectrum.Proj.degreeSection (A.grading U) k c)) =
       AlgebraicGeometry.ProjectiveSpectrum.Proj.degreeSection (A.grading W) k
-        ⟨A.res h c, (A.res h).map_mem c.2⟩ := by
+        ⟨A.res h c, (A.res h).map_mem c.property⟩ := by
   refine Subtype.ext (funext fun y => ?_)
   refine (transTwist_app_apply A h hW hU (k : ℤ) ⊤ _ y).trans ?_
   refine Eq.trans ?_ (Stacks.AlgebraicGeometry.ProjTwistSections.degreeSection_apply
@@ -138,7 +137,7 @@ public theorem transTwist_degreeSection (k : ℕ) (c : (A.grading U) k) :
   refine (congrArg _ (Stacks.AlgebraicGeometry.ProjTwistSections.degreeSection_apply
       (A.grading U) k c _)).trans ?_
   exact (Stacks.ProjTwistComparison.fibreMap_mk (A.res h)
-      (irrelevant_le_res A h hW hU) y.1 _ 1).trans
+      (irrelevant_le_res A h hW hU) y.val _ 1).trans
     (congrArg (LocalizedModule.mk _) (Subtype.ext (map_one (A.res h))))
 
 /-- The image of an open of the smaller chart in the relative Proj, computed through the chart
@@ -294,13 +293,13 @@ public theorem chartTrans_mem (V : (relativeProj A).scheme.Opens)
 
 /-- **The chart comparisons of twist data along a chart transition, pointwise.** -/
 public theorem chartPush_apply_of_le (n : ℤ) (V : (relativeProj A).scheme.Opens)
-    (hV : V ≤ (relativeProj A).toBase ⁻¹ᵁ W) (x : (D.algebra.piece n).val.obj (op V))
+    (x : (D.algebra.piece n).val.obj (op V))
     (z : ((relativeProj A).chart W hW ⁻¹ᵁ V : (AlgebraicGeometry.Proj (A.grading W)).Opens)) :
-    ((TwistExistence.chartPush D W hW n).val.app (op V) x).1 z =
-      Stacks.ProjTwistComparison.fibreMap (A.res h) (irrelevant_le_res A h hW hU) z.1
-        (((TwistExistence.chartPush D U hU n).val.app (op V) x).1
-          ⟨_, chartTrans_mem A h hW hU V z.1 z.2⟩) := by
-  refine (congrArg (fun s => s.1 z) (chartIso_transition A h hW hU D n
+    ((TwistExistence.chartPush D W hW n).val.app (op V) x).val z =
+      Stacks.ProjTwistComparison.fibreMap (A.res h) (irrelevant_le_res A h hW hU) z.val
+        (((TwistExistence.chartPush D U hU n).val.app (op V) x).val
+          ⟨_, chartTrans_mem A h hW hU V z.val z.property⟩) := by
+  refine (congrArg (fun s => s.val z) (chartIso_transition A h hW hU D n
     ((relativeProj A).chart W hW ⁻¹ᵁ V) ((D.algebra.piece n).val.map
       (homOfLE (((relativeProj A).chart W hW).image_preimage_le V)).op x))).trans ?_
   refine (transTwist_app_apply A h hW hU n _ _ z).trans ?_

@@ -37,8 +37,8 @@ stated on `AlgebraicGeometry.RingedSite`, but `Lf^*` is constructed only for an
 sites in this tree, and the morphism of ringed topoi that
 `AlgebraicGeometry.RingedSite.Hom.associatedRingedToposHom` produces is an abstract
 `AlgebraicGeometry.RingedToposHom`, which carries no derived pullback either.  A ringed topos
-and a ringed site are the same data, so the Tor-amplitude predicate is read on
-`AlgebraicGeometry.RingedTopos.toRingedSite` and nothing is lost.
+is the ringed site presenting it, so the Tor-amplitude predicate applies to the ringed topoi as
+they stand and nothing is lost.
 
 *`hmos` is not an added hypothesis.*  `AlgebraicGeometry.RingedToposSiteHom` asks only that the
 underlying functor be continuous; `f.u.IsMorphismOfSites Y.J X.J` is what makes `f` a morphism
@@ -55,7 +55,7 @@ homotopy category and so is phrased through `DerivedCategory.Qh`;
 over: Stacks 08G1 produces a representative only when the sections of the structure sheaf live
 in `max u v`; `CategoryTheory.Functor.IsMorphismOfSites`, which `hmos` is stated with, is
 available only for small categories in a single universe; and the Stacks 06YY and 05VD chain is
-stated at `AlgebraicGeometry.RingedTopos.{u, u, u}`.  The hom universe of the derived categories
+stated at `AlgebraicGeometry.RingedSite.{u, u, u}`.  The hom universe of the derived categories
 is likewise not free: it is the one `HasDerivedCategory.standard` provides, which is what the
 derived pullback of Stacks 06YY is constructed at.
 
@@ -81,7 +81,7 @@ universe u
 
 attribute [local instance] HasDerivedCategory.standard
 
-variable {X Y : RingedTopos.{u, u, u}}
+variable {X Y : RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [HasSheafify X.J AddCommGrpCat.{u}]
@@ -90,12 +90,12 @@ variable {X Y : RingedTopos.{u, u, u}}
   [Y.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
   [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).Additive]
   [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).obj M).Additive]
-  [∀ (K L : CochainComplex (RingedSite.Modules.{u, u, u} X.toRingedSite) ℤ),
+  [∀ (K L : CochainComplex (RingedSite.Modules.{u, u, u} X) ℤ),
     HomologicalComplex.HasMapBifunctor K L (Stacks.SheafOfModules.Tensor.sheafTensor X.O)
       (ComplexShape.up ℤ)]
   [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O).Additive]
   [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O).obj M).Additive]
-  [∀ (K L : CochainComplex (RingedSite.Modules.{u, u, u} Y.toRingedSite) ℤ),
+  [∀ (K L : CochainComplex (RingedSite.Modules.{u, u, u} Y) ℤ),
     HomologicalComplex.HasMapBifunctor K L (Stacks.SheafOfModules.Tensor.sheafTensor Y.O)
       (ComplexShape.up ℤ)]
   (f : RingedToposSiteHom X Y) (hmos : f.u.IsMorphismOfSites Y.J X.J)
@@ -115,8 +115,8 @@ a `K` is bounded above, so the comparison `Lf^* K ⟶ f^* K` of Stacks 06YY is i
 additive; and a complex of that shape has Tor amplitude in `[a, b]` by the direction of Stacks
 08G1 which takes no input. -/
 theorem hasTorAmplitude_derivedPullback_of_le
-    (T : DerivedTensorProduct Y.toRingedSite) (T' : DerivedTensorProduct X.toRingedSite)
-    (E : RingedSite.DerivedModules Y.toRingedSite) (a b : ℤ) (hab : a ≤ b)
+    (T : DerivedTensorProduct Y) (T' : DerivedTensorProduct X)
+    (E : RingedSite.DerivedModules Y) (a b : ℤ) (hab : a ≤ b)
     (hamp : HasTorAmplitude T E a b) :
     HasTorAmplitude T' ((derivedPullback f).obj E) a b := by
   obtain ⟨K, hflat, hzero, ⟨e⟩⟩ := exists_flatRepresentative_of_hasTorAmplitude T E a b hab hamp
@@ -150,8 +150,8 @@ vanish in *every* degree, so in particular `E` has Tor amplitude in the one-poin
 `hasTorAmplitude_derivedPullback_of_le` applies there. -/
 @[stacks 08H5]
 theorem hasTorAmplitude_derivedPullback
-    (T : DerivedTensorProduct Y.toRingedSite) (T' : DerivedTensorProduct X.toRingedSite)
-    (E : RingedSite.DerivedModules Y.toRingedSite) (a b : ℤ)
+    (T : DerivedTensorProduct Y) (T' : DerivedTensorProduct X)
+    (E : RingedSite.DerivedModules Y) (a b : ℤ)
     (hamp : HasTorAmplitude T E a b) :
     HasTorAmplitude T' ((derivedPullback f).obj E) a b := by
   by_cases hab : a ≤ b
@@ -167,8 +167,8 @@ include hmos in
 Stacks 08FZ (2): an interval containing the Tor amplitude of `E` contains that of `Lf^* E`. -/
 @[sga "6 I 5.6.1" "a)"]
 theorem hasFiniteTorDimension_derivedPullback
-    (T : DerivedTensorProduct Y.toRingedSite) (T' : DerivedTensorProduct X.toRingedSite)
-    (E : RingedSite.DerivedModules Y.toRingedSite) (h : HasFiniteTorDimension T E) :
+    (T : DerivedTensorProduct Y) (T' : DerivedTensorProduct X)
+    (E : RingedSite.DerivedModules Y) (h : HasFiniteTorDimension T E) :
     HasFiniteTorDimension T' ((derivedPullback f).obj E) := by
   obtain ⟨a, b, hamp⟩ := h
   exact ⟨a, b, hasTorAmplitude_derivedPullback f hmos T T' E a b hamp⟩

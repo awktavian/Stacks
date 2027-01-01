@@ -36,6 +36,12 @@ stage to the ring-level statement of Stacks 09RE.
 * [Stacks Project, Tag 071Q](https://stacks.math.columbia.edu/tag/071Q)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_representedTildeOfIso
+attribute [local instance] AlgebraicGeometry.Space.additive_spacesEtaleModelModulesEquiv_functor
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -73,8 +79,6 @@ theorem exists_map_eq_of_isoComp (e : F ⋙ G ≅ Q ⋙ Φ) [G.Full] [G.Faithful
 end CategoryTheory.Functor
 
 namespace AlgebraicGeometry.Space
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 attribute [local instance] RingedSite.hasSheafCompose_forget₂_ringCat
   _root_.AlgebraicGeometry.SmallEtale.preservesFiniteLimits_associatedModule

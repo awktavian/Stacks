@@ -179,16 +179,16 @@ private theorem exists_pointsMap_descent_square
     {𝒳 𝒴 : AlgebraicStacks.{u, w} B S hS} (f : 𝒳 ⟶ 𝒴)
     (hf : IsRepresentableByAlgebraicSpaces B S hS f.hom.hom)
     (hP : ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.val.obj)
+      (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.val.obj)
       (_hy : y ⋙ 𝒴.val.val.p = Over.map U.hom)
-      (T : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-      (hT : IsAlgebraicSpace B U.left.1 U.left.2 T),
+      (T : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+      (hT : IsAlgebraicSpace B U.left.obj U.left.property T),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.val.p 𝒴.val.val.p y
           (CatFiberedInGroupoids.homFunctor f.hom))
         (presheafOfCategories (T ⋙ typeToCat)).p) →
       P (algebraicSpaceMap B S hS U
-        ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨T, hT⟩))) :
+        ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨T, hT⟩))) :
     ∃ (F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hF : IsAlgebraicSpace B S hS F)
       (hG : IsAlgebraicSpace B S hS G) (i : F ⟶ G)
       (a : Space.points B S hS F → points B S hS 𝒳.val.val 𝒳.val.property)
@@ -211,7 +211,7 @@ private theorem exists_pointsMap_descent_square
   obtain ⟨T, hT, ⟨eT⟩⟩ := hf U y hy
   let F := (OverShriek.relocalizePresheafFunctor U.hom).obj T
   have hF : IsAlgebraicSpace B S hS F :=
-    isAlgebraicSpace_viewOver B U.left.1 S U.left.2 hS U.hom T hT
+    isAlgebraicSpace_viewOver B U.left.obj S U.left.property hS U.hom T hT
   have hG : IsAlgebraicSpace B S hS (yoneda.obj U) := isAlgebraicSpace_yoneda B S hS U
   let Q := CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1}
     (schemeSliceMap B S hS U y hy) f.hom

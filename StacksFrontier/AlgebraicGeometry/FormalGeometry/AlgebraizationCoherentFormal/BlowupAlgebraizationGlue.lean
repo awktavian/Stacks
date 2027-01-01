@@ -76,7 +76,7 @@ theorem three_le_depth_add_chartDistance (V : (situationBlowUp S).affineOpens)
   have hpos : exceptionalDistance S e ≠ 0 := by
     intro h0
     rw [distanceFunction_eq_zero_iff_mem] at h0
-    exact (mem_exceptionalZ_iff S e).1 h0 (hpt ▸ (j y).2)
+    exact (mem_exceptionalZ_iff S e).1 h0 (hpt ▸ (j y).property)
   obtain ⟨h1, h2⟩ := hM (j y)
   rw [hdepth]
   rcases le_or_gt (exceptionalDistance S e) 1 with hle1 | hgt1

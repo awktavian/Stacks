@@ -143,7 +143,7 @@ theorem mem_iff_closedChartRingIdeal_le (G : Subfunctor (yoneda.obj (affineOver 
       rfl
     · rintro ⟨x, rfl⟩
       rw [← hcomp]
-      exact ((hG.2.rep.fst (𝟙 (yoneda.obj (affineOver B S hS hA f)))).app _ x).2
+      exact ((hG.2.rep.fst (𝟙 (yoneda.obj (affineOver B S hS hA f)))).app _ x).property
   rw [hrange, Space.mem_range_yoneda_map_iff B S hS j hj]
   have : QuasiCompact ((BigFppfOver.toScheme B S hS).map v) := inferInstance
   constructor
@@ -190,7 +190,7 @@ theorem nonempty_of_completionSheaf (G : Subfunctor (⊤_ ((BigFppfOver B S hS)�
     have := Artin.ContractionSituation.subsingleton_terminal_obj (B := B) (S := S) (hS := hS) W
     exact ⟨fun a b => Subtype.ext (Subsingleton.elim _ _)⟩
   have hx : ∀ ⦃V' : BigFppfOver B S hS⦄ (g : V' ⟶ V), R g →
-      Nonempty (G.toFunctor.obj (Opposite.op V')) := fun _ _ ⟨t, _⟩ => ⟨t.1.down⟩
+      Nonempty (G.toFunctor.obj (Opposite.op V')) := fun _ _ ⟨t, _⟩ => ⟨t.val.down⟩
   have hsheaf := (isSheaf_iff_isSheaf_of_type _ _).1 hG.isSheaf R hR
   let x : Presieve.FamilyOfElements G.toFunctor R.arrows := fun _ g hg => (hx g hg).some
   have hxc : x.Compatible := fun _ _ _ _ _ _ _ _ _ _ => (hsub _).elim _ _

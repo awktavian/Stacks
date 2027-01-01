@@ -148,22 +148,23 @@ theorem affineAmplitudeIn_of_isDerivedLimit_single (X : Scheme.{u}) (𝓕 : ℕ�
   have hi0 : i ≠ 0 := by rcases hi with h | h <;> omega
   have hi1 : i ≠ 1 := by rcases hi with h | h <;> omega
   obtain ⟨hprodΓ, hRL⟩ :=
-    isDerivedLimit_map_derivedSectionsLocallySmall X U.1
+    isDerivedLimit_map_derivedSectionsLocallySmall X U.val
       (𝓕 ⋙ DerivedCategory.singleFunctor X.Modules 0) L hL
   let := hprodΓ
   have hterm : ∀ (n : ℕ) (j : ℤ), j ≠ 0 →
-      IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.1)) j).obj
+      IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.val)) j).obj
         (((𝓕 ⋙ DerivedCategory.singleFunctor X.Modules 0) ⋙
-          derivedSectionsLocallySmall X U.1).obj ⟨n⟩)) := by
+          derivedSectionsLocallySmall X U.val).obj ⟨n⟩)) := by
     intro n j hj
     have := hqc n
-    exact isZero_homology_derivedSectionsLocallySmall_single X U.1 (𝓕.obj ⟨n⟩)
-      (fun q hq ↦ isZero_rightDerived_sectionsFunctor_of_isAffineOpen X (𝓕.obj ⟨n⟩) U.1 U.2 q hq)
+    exact isZero_homology_derivedSectionsLocallySmall_single X U.val (𝓕.obj ⟨n⟩)
+      (fun q hq ↦
+          isZero_rightDerived_sectionsFunctor_of_isAffineOpen X (𝓕.obj ⟨n⟩) U.val U.property q hq)
       j hj
   obtain ⟨a, b, -, hdeg⟩ :=
     DerivedCategory.isDerivedLimit_homology_shortExact
-      ((𝓕 ⋙ DerivedCategory.singleFunctor X.Modules 0) ⋙ derivedSectionsLocallySmall X U.1)
-      ((derivedSectionsLocallySmall X U.1).obj L) hRL
+      ((𝓕 ⋙ DerivedCategory.singleFunctor X.Modules 0) ⋙ derivedSectionsLocallySmall X U.val)
+      ((derivedSectionsLocallySmall X U.val).obj L) hRL
   obtain ⟨e, ι, q, w, -, -, -, hShortExact⟩ := hdeg i
   refine isZero_X₂_of_shortExact hShortExact ?_ ?_
   · exact isZero_cokernel_of_isZero

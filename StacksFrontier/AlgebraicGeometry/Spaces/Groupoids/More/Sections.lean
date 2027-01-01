@@ -59,10 +59,10 @@ abbrev Section := {δ : G.objects ⟶ G.arrows // δ ≫ G.source = 𝟙 G.objec
 formula `c(δ₁ ∘ t ∘ δ₂, δ₂)` applied to two sections. -/
 noncomputable def sectionCompHom (δ₁ δ₂ : Section G) : G.objects ⟶ G.arrows :=
   (ObjectProperty.homMk
-    (pullback.lift (δ₂.1.hom ≫ G.target.hom ≫ δ₁.1.hom) δ₂.1.hom
+    (pullback.lift (δ₂.val.hom ≫ G.target.hom ≫ δ₁.val.hom) δ₂.val.hom
       (by
-        have h : δ₁.1.hom ≫ G.source.hom = 𝟙 G.objects.obj :=
-          congrArg (fun f => f.hom) δ₁.2
+        have h : δ₁.val.hom ≫ G.source.hom = 𝟙 G.objects.obj :=
+          congrArg (fun f => f.hom) δ₁.property
         simp [Category.assoc, h])) :
       G.objects ⟶ AlgebraicSpaces.fiberProduct C S hS G.source G.target) ≫ G.comp
 
@@ -74,18 +74,18 @@ theorem sectionCompHom_source (δ₁ δ₂ : Section G) :
   apply ObjectProperty.hom_ext
   ext T x
   have hsection : ∀ (δ : Section G) (T : (BigFppfOver C S hS)ᵒᵖ) (y : G.objects.obj.obj T),
-      G.source.hom.app T (δ.1.hom.app T y) = y := fun δ T y =>
-    congrArg (fun f => f.app T y) (congrArg (fun f => f.hom) δ.2)
+      G.source.hom.app T (δ.val.hom.app T y) = y := fun δ T y =>
+    congrArg (fun f => f.app T y) (congrArg (fun f => f.hom) δ.property)
   let q : G.objects.obj ⟶
       Deformation.composableArrows G.objects.obj G.arrows.obj G.source.hom G.target.hom :=
     { app := fun T => ↾ fun x => ⟨
-        (δ₁.1.hom.app T (G.target.hom.app T (δ₂.1.hom.app T x)), δ₂.1.hom.app T x),
+        (δ₁.val.hom.app T (G.target.hom.app T (δ₂.val.hom.app T x)), δ₂.val.hom.app T x),
         by rw [hsection]⟩
       naturality := by
         intro X Y f
         ext x
         simp [Deformation.composableArrows] }
-  have hpair : ∀ w, pullback.lift (δ₂.1.hom ≫ G.target.hom ≫ δ₁.1.hom) δ₂.1.hom w =
+  have hpair : ∀ w, pullback.lift (δ₂.val.hom ≫ G.target.hom ≫ δ₁.val.hom) δ₂.val.hom w =
       q ≫ composableToPullback G.source.hom G.target.hom := by
     intro w
     apply pullback.hom_ext
@@ -101,11 +101,11 @@ theorem sectionCompHom_source (δ₁ δ₂ : Section G) :
   change G.source.hom.app T ((sectionCompHom G δ₁ δ₂).hom.app T x) = x
   rw [happ]
   have hc := (Classical.choice (G.pointwiseGroupoid T)).source_comp
-    (δ₁.1.hom.app T (G.target.hom.app T (δ₂.1.hom.app T x))) (δ₂.1.hom.app T x)
+    (δ₁.val.hom.app T (G.target.hom.app T (δ₂.val.hom.app T x))) (δ₂.val.hom.app T x)
     (q.app T x).property
   change G.source.hom.app T
       ((composableToPullback G.source.hom G.target.hom ≫ G.comp.hom).app T
-        (q.app T x)) = G.source.hom.app T (δ₂.1.hom.app T x) at hc
+        (q.app T x)) = G.source.hom.app T (δ₂.val.hom.app T x) at hc
   rw [hc, hsection]
 
 /-- Composition of sections of a groupoid in algebraic spaces: `δ₁ ∘ δ₂ = c(δ₁ ∘ t ∘ δ₂, δ₂)`,

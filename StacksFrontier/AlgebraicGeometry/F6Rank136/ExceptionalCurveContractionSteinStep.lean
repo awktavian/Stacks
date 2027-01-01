@@ -231,7 +231,7 @@ public theorem exists_forall_toNormalization_base_eq
     ∃ y' : f.normalization, (∀ x ∈ Z, f.toNormalization.base x = y') ∧
       f.fromNormalization.base y' = y := by
   have hcomp : f.toNormalization ≫ f.fromNormalization = f :=
-    Stacks.SteinFactorization.toNormalization_fromNormalization f
+    Scheme.Hom.toNormalization_fromNormalization f
   have hbase : ∀ x : X, f.fromNormalization.base (f.toNormalization.base x) = f.base x := fun x ↦
     congrFun (congrArg (fun g : X ⟶ Y ↦ (g.base : X → Y)) hcomp) x
   have hsub : f.toNormalization.base '' Z ⊆ f.fromNormalization.base ⁻¹' {y} := by
@@ -251,7 +251,7 @@ public theorem quasiFiniteAt_toNormalization
     {X Y : Scheme.{u}} (f : X ⟶ Y) [IsProper f] (x : X) (h : quasiFiniteAt f x) :
     quasiFiniteAt f.toNormalization x := by
   refine quasiFiniteAt_of_comp f.toNormalization f.fromNormalization x ?_
-  rwa [Stacks.SteinFactorization.toNormalization_fromNormalization f]
+  rwa [Scheme.Hom.toNormalization_fromNormalization f]
 
 /-- **The Stein reduction for [Stacks, Tag 0C2L].** To produce a contraction of an exceptional
 curve of the first kind `E ⊆ X` from a proper morphism `f : X ⟶ Y` to a Noetherian scheme which

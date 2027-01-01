@@ -138,14 +138,14 @@ public theorem pointElement_comp_act (a : x.source ⟶ C.cover.left)
 /-- **Powers.** If `s ∘ a ∘ (act g) = a` for an endomorphism `s` of the source of `x`, then
 `sⁿ ∘ a ∘ (act gⁿ) = a`. -/
 public theorem pow_comp_act_pow {s : End x.source} {g : H} (a : x.source ⟶ C.cover.left)
-    (hs : s ≫ a ≫ C.act g = a) (n : ℕ) : (s ^ n : End x.source) ≫ a ≫ C.act (g ^ n) = a := by
+    (hs : s.asHom ≫ a ≫ C.act g = a) (n : ℕ) : (s ^ n).asHom ≫ a ≫ C.act (g ^ n) = a := by
   induction n with
   | zero =>
-    rw [pow_zero, pow_zero, C.act_one]
+    rw [pow_zero, pow_zero, C.act_one, End.one_asHom]
     exact (Category.id_comp _).trans (Category.comp_id _)
   | succ n ih =>
-    rw [pow_succ, End.mul_def, pow_succ', C.act_mul, Category.assoc,
-      ← Category.assoc a, ← Category.assoc (s ^ n : End x.source), ih, hs]
+    rw [pow_succ, End.mul_asHom, pow_succ', C.act_mul, Category.assoc,
+      ← Category.assoc a, ← Category.assoc (s ^ n).asHom, ih, hs]
 
 /-- **Compatibility of group elements along a morphism of geometric points.** Let `j : y ⟶ x` be
 a morphism of geometric points, `τ` an endomorphism of `y` and `σ` one of `x` with
@@ -159,7 +159,7 @@ public theorem pointElement_comp_eq_pow {y : GeometricPoint X} (j : GeometricPoi
       C.pointElement a ha σ ^ n := by
   refine C.pointElement_eq_of_comp_act _ _ ?_
   rw [Category.assoc, ← Category.assoc τ.hom, h, Category.assoc,
-    C.pow_comp_act_pow a (C.comp_act_pointElement a ha σ) n]
+    C.pow_comp_act_pow (s := End.of σ.hom) a (C.comp_act_pointElement a ha σ) n]
 
 /-! ### The stalk -/
 
@@ -202,7 +202,7 @@ public def stalkEval (a : x.source ⟶ C.cover.left) (ha : a ≫ C.cover.hom = x
     (p : (Scheme.pointSmallEtale x.hom).fiber.obj W) :
     (C.descentSheaf Λ N ρ).obj.obj (op W) ⟶ ModuleCat.of Λ N :=
   ModuleCat.ofHom
-    { toFun f := f.1 ((C.liftPoint a ha p).base default)
+    { toFun f := f.val ((C.liftPoint a ha p).base default)
       map_add' _ _ := rfl
       map_smul' _ _ := rfl }
 
@@ -210,7 +210,7 @@ public def stalkEval (a : x.source ⟶ C.cover.left) (ha : a ≫ C.cover.hom = x
 public theorem stalkEval_apply (a : x.source ⟶ C.cover.left) (ha : a ≫ C.cover.hom = x.hom)
     {W : X.Etale} (p : (Scheme.pointSmallEtale x.hom).fiber.obj W)
     (f : (C.descentSheaf Λ N ρ).obj.obj (op W)) :
-    C.stalkEval Λ N ρ a ha p f = f.1 ((C.liftPoint a ha p).base default) :=
+    C.stalkEval Λ N ρ a ha p f = f.val ((C.liftPoint a ha p).base default) :=
   rfl
 
 /-- **The stalk of the descent sheaf at `x`, evaluated at `a`.** The germ at `x` of an
@@ -222,7 +222,7 @@ public def stalkToModule (a : x.source ⟶ C.cover.left) (ha : a ≫ C.cover.hom
   (Scheme.pointSmallEtale x.hom).presheafFiberDesc (fun W p => C.stalkEval Λ N ρ a ha (W := W) p)
     (fun W W' g p => by
       refine ModuleCat.hom_ext (LinearMap.ext fun f => ?_)
-      change f.1 ((C.pullbackMap g).base ((C.liftPoint a ha p).base default)) = _
+      change f.val ((C.pullbackMap g).base ((C.liftPoint a ha p).base default)) = _
       rw [← Scheme.Hom.comp_apply, liftPoint_pullbackMap]
       rfl)
 
@@ -240,7 +240,7 @@ public theorem stalkToModule_toPresheafFiber_apply (a : x.source ⟶ C.cover.lef
     (f : (C.descentSheaf Λ N ρ).obj.obj (op W)) :
     C.stalkToModule Λ N ρ a ha
         ((Scheme.pointSmallEtale x.hom).toPresheafFiber W p (C.descentSheaf Λ N ρ).obj f) =
-      f.1 ((C.liftPoint a ha p).base default) :=
+      f.val ((C.liftPoint a ha p).base default) :=
   ConcreteCategory.congr_hom (C.toPresheafFiber_stalkToModule Λ N ρ a ha p) f
 
 /-- Moving the point of `W` by an endomorphism `σ` of the geometric point moves the point of
@@ -273,11 +273,11 @@ public theorem presheafFiber_smallEtalePointHom_comp_stalkToModule (a : x.source
     exact (Scheme.pointSmallEtale x.hom).toPresheafFiber_presheafFiberDesc _ _ W p
   rw [reassoc_of% hσ, toPresheafFiber_stalkToModule, toPresheafFiber_stalkToModule_assoc]
   refine ModuleCat.hom_ext (LinearMap.ext fun f => ?_)
-  show f.1 ((C.liftPoint a ha _).base default) =
-    ρ (C.pointElement a ha σ) (f.1 ((C.liftPoint a ha p).base default))
+  change f.val ((C.liftPoint a ha _).base default) =
+    ρ (C.pointElement a ha σ) (f.val ((C.liftPoint a ha p).base default))
   rw [← liftPoint_fiber_map, Scheme.Hom.comp_apply, Scheme.Hom.comp_apply,
     Subsingleton.elim (σ.hom.base default) default]
-  exact f.2 _ _
+  exact f.property _ _
 
 /-- At a point of `W` over `a`, for `W` over the covering, evaluation at `a` is evaluation of the
 restriction to the graph. -/
@@ -297,8 +297,8 @@ public theorem restrictGraph_map {T T' : Over C.cover} (k : T' ⟶ T)
     C.restrictGraph Λ N ρ T' ((C.descentSheaf Λ N ρ).obj.map k.left.op f) =
       (C.restrictGraph Λ N ρ T f).comap k.left.left.base.hom := by
   refine LocallyConstant.ext fun y => ?_
-  show f.1 ((C.pullbackMap k.left).base ((C.graph T').base y)) =
-    f.1 ((C.graph T).base (k.left.left.base y))
+  change f.val ((C.pullbackMap k.left).base ((C.graph T').base y)) =
+    f.val ((C.graph T).base (k.left.left.base y))
   rw [← Scheme.Hom.comp_apply, ← Scheme.Hom.comp_apply, C.graph_naturality k]
 
 /-- The point `a` of the covering, as a point of the covering over `x`. -/
@@ -331,17 +331,17 @@ public theorem injective_stalkToModule (a : x.source ⟶ C.cover.left)
   have : PreservesFilteredColimitsOfSize.{u, u} (forget AddCommGrpCat.{max (u + 1) v}) :=
     preservesFilteredColimitsOfSize_of_univLE.{max (u + 1) v, max (u + 1) v, u, u} _
   have : PreservesFilteredColimitsOfSize.{u, u} (forget (ModuleCat.{max (u + 1) v} Λ)) := by
-    show PreservesFilteredColimitsOfSize
+    change PreservesFilteredColimitsOfSize
       (forget₂ (ModuleCat.{max (u + 1) v} Λ) AddCommGrpCat.{max (u + 1) v} ⋙
         forget AddCommGrpCat.{max (u + 1) v})
     infer_instance
   refine (injective_iff_map_eq_zero (C.stalkToModule Λ N ρ a ha).hom).mpr fun z hz => ?_
   obtain ⟨W, p, f, rfl⟩ := Φ.toPresheafFiber_jointly_surjective z
-  have hz' : f.1 ((C.liftPoint a ha p).base default) = 0 :=
+  have hz' : f.val ((C.liftPoint a ha p).base default) = 0 :=
     (C.stalkToModule_toPresheafFiber_apply Λ N ρ a ha p f).symm.trans hz
   let W₁ := C.fiberObj W
   let p₁ : Φ.fiber.obj W₁ := Over.homMk (C.liftPoint a ha p) (by
-    show C.liftPoint a ha p ≫ pullback.fst _ _ ≫ W.hom = x.hom
+    change C.liftPoint a ha p ≫ pullback.fst _ _ ≫ W.hom = x.hom
     rw [liftPoint_fst_assoc]
     exact Over.w p)
   have hp₁ : Φ.fiber.map (C.fiberObjFst W) p₁ = p :=
@@ -357,7 +357,7 @@ public theorem injective_stalkToModule (a : x.source ⟶ C.cover.left)
       rw [liftPoint_pullbackMap, hp₁]
     have e := congrArg (fun m => m.base (default : x.source))
       ((congrArg (· ≫ C.pullbackMap (C.fiberObjFst W)) hL.symm).trans hL')
-    exact (congrArg (fun z => f.1 z) e).trans hz'
+    exact (congrArg (fun z => f.val z) e).trans hz'
   let O : W₁.left.Opens := ⟨c ⁻¹' {0}, c.isLocallyConstant.isOpen_fiber 0⟩
   have : IsOpenImmersion O.ι := inferInstanceAs (IsOpenImmersion (Scheme.Opens.ι O))
   let W₂ := etaleOfOpens W₁ O
@@ -369,7 +369,7 @@ public theorem injective_stalkToModule (a : x.source ⟶ C.cover.left)
   let q₂ : x.source ⟶ O.toScheme := IsOpenImmersion.lift O.ι (C.liftPoint a ha p) hrange
   have hq₂ : q₂ ≫ O.ι = C.liftPoint a ha p := IsOpenImmersion.lift_fac _ _ _
   let p₂ : Φ.fiber.obj W₂ := Over.homMk q₂ (by
-    show q₂ ≫ O.ι ≫ pullback.fst _ _ ≫ W.hom = x.hom
+    change q₂ ≫ O.ι ≫ pullback.fst _ _ ≫ W.hom = x.hom
     rw [reassoc_of% hq₂]
     exact (C.liftPoint_fst_assoc a ha p W.hom).trans (Over.w p))
   have hp₂ : Φ.fiber.map ι₂ p₂ = p₁ := Over.OverMorphism.ext hq₂
@@ -381,7 +381,7 @@ public theorem injective_stalkToModule (a : x.source ⟶ C.cover.left)
   let k : T₂ ⟶ T₁ := Over.homMk ι₂ rfl
   have h₃ : D.map ι₂.op f₁ = 0 := by
     refine (C.bijective_restrictGraph Λ N ρ T₂).1 ?_
-    refine (C.restrictGraph_map Λ N ρ k f₁).trans ((LocallyConstant.ext fun y => y.2).trans
+    refine (C.restrictGraph_map Λ N ρ k f₁).trans ((LocallyConstant.ext fun y => y.property).trans
       (map_zero (C.restrictGraph Λ N ρ T₂)).symm)
   rw [h₁, h₂, h₃, map_zero]
 
@@ -456,7 +456,7 @@ public theorem stalkLinearEquivOfIso_sheafFiber_map (e : F ≅ C.descentSheaf Λ
     C.stalkLinearEquivOfIso Λ N ρ e a ha
         (((GrothendieckTopology.Point.Hom.sheafFiber (smallEtalePointHom X σ)).app F).hom m) =
       ρ (C.pointElement a ha σ) (C.stalkLinearEquivOfIso Λ N ρ e a ha m) := by
-  show C.stalkLinearEquiv Λ N ρ a ha
+  change C.stalkLinearEquiv Λ N ρ a ha
       (((Scheme.pointSmallEtale x.hom).sheafFiber.map e.hom).hom
         (((GrothendieckTopology.Point.Hom.sheafFiber (smallEtalePointHom X σ)).app F).hom m)) = _
   rw [← ConcreteCategory.comp_apply,

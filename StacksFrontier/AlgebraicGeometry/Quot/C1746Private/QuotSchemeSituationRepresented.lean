@@ -37,11 +37,11 @@ under isomorphisms of subfunctors over the base.
 * [Stacks Project, Tag 0DPD](https://stacks.math.columbia.edu/tag/0DPD)
 -/
 
+attribute [local instance] AlgebraicGeometry.ProjectiveQuotOverSpace.isInvertible_twistingModuleBase
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe u
 
@@ -59,7 +59,7 @@ local notation "𝒯" => BigFppfOver.toScheme B integerBase B.contains_integerBa
 morphism of algebraic spaces, for a quasi-coherent module `F` on `h_U`. -/
 abbrev schemeQuotSituation {U W : BigFppfOver B integerBase ℤS} (q : U ⟶ W)
     (hq : IsFinitePresentation B integerBase ℤS (schemeSpaceMap q).hom)
-    (F : Modules.{u, u} B integerBase ℤS (schemeSpace U).1 (schemeSpace U).2)
+    (F : Modules.{u, u} B integerBase ℤS (schemeSpace U).obj (schemeSpace U).property)
     (hF : F.IsQuasicoherentOnSite) : QuotSituation B integerBase ℤS where
   X := schemeSpace U
   Y := schemeSpace W
@@ -72,19 +72,21 @@ abbrev schemeQuotSituation {U W : BigFppfOver B integerBase ℤS} (q : U ⟶ W)
 twisting module `𝒪(1)` of `ℙⁿ_ℤ` along `h_U ⟶ h_{ℙⁿ_W} ≅ h_W × ℙⁿ_ℤ ⟶ ℙⁿ_ℤ`. -/
 abbrev projectiveTwist {U W : BigFppfOver B integerBase ℤS} {n : ℕ}
     (i : U ⟶ projectiveSite B n W) :
-    Modules.{u, u} B integerBase ℤS (schemeSpace U).1 (schemeSpace U).2 :=
+    Modules.{u, u} B integerBase ℤS (schemeSpace U).obj (schemeSpace U).property :=
   (modulePullback B integerBase ℤS (schemeSpaceMap i ≫ (projectiveSiteProductIso n W).hom)).obj
     ((modulePullback B integerBase ℤS (productFst n (schemeSpace W))).obj (twistingModuleBase B n))
 
 /-- The module `projectiveTwist i` is invertible. -/
-instance isInvertible_projectiveTwist {U W : BigFppfOver B integerBase ℤS} {n : ℕ}
+theorem isInvertible_projectiveTwist {U W : BigFppfOver B integerBase ℤS} {n : ℕ}
     (i : U ⟶ projectiveSite B n W) :
-    Stacks.SheafOfModules.IsInvertible (structurePresheaf B integerBase ℤS (schemeSpace U).1)
+    Stacks.SheafOfModules.IsInvertible (structurePresheaf B integerBase ℤS (schemeSpace U).obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B integerBase ℤS
-        (schemeSpace U).1 (schemeSpace U).2).O)).property (projectiveTwist i) :=
+        (schemeSpace U).obj (schemeSpace U).property).O)).property (projectiveTwist i) :=
   haveI := stacksIsInvertible_modulePullback_obj B integerBase ℤS
     (productFst n (schemeSpace W)) (twistingModuleBase B n)
   stacksIsInvertible_modulePullback_obj B integerBase ℤS _ _
+
+attribute [local instance] AlgebraicGeometry.Space.QuotSituation.isInvertible_projectiveTwist
 
 variable (D : QuotSituation B integerBase B.contains_integerBase)
 

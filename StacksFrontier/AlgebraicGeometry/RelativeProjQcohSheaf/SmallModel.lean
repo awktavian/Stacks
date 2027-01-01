@@ -197,13 +197,13 @@ theorem Fd.small_of_baseCover {ι : Type u} (U : ι → S.Opens) (hU : ∀ y : S
   have key : ∀ f : T ⟶ S, Small.{u} {ξ : Fd A d T // ξ.1 = f} := by
     intro f
     refine small_of_injective (f := fun ξ : {ξ : Fd A d T // ξ.1 = f} => fun i : ι =>
-      equivShrink _ (⟨Fd.pullback (f ⁻¹ᵁ U i).ι ξ.1,
-        ⟨f ∣_ U i, by rw [Fd.pullback_fst, ξ.2]; exact morphismRestrict_ι f (U i)⟩⟩ :
+      equivShrink _ (⟨Fd.pullback (f ⁻¹ᵁ U i).ι ξ.val,
+        ⟨f ∣_ U i, by rw [Fd.pullback_fst, ξ.property]; exact morphismRestrict_ι f (U i)⟩⟩ :
         {ζ : Fd A d (f ⁻¹ᵁ U i).toScheme //
           ∃ g : (f ⁻¹ᵁ U i).toScheme ⟶ (U i).toScheme, g ≫ (U i).ι = ζ.1})) ?_
     intro ξ η h
     refine Subtype.ext (Fd.eq_of_pullback_eq_of_cover (fun i => f ⁻¹ᵁ U i) (fun x => ?_)
-      ξ.1 η.1 fun i => ?_)
+      ξ.val η.val fun i => ?_)
     · obtain ⟨i, hi⟩ := hU (f.base x)
       exact ⟨i, hi⟩
     · exact congrArg Subtype.val ((equivShrink _).injective (congrFun h i))

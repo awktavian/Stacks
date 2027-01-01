@@ -67,15 +67,15 @@ omit [AlgebraicGeometry.SheafOfModules.IsInvertible Y.sheaf.obj Y.ringCatSheaf.p
 `eU` of `L` on an affine neighbourhood `U` of `y`, the germ of the function `g` corresponding to
 the section is a nonzerodivisor. -/
 theorem injective_stalk_of_frame (t : L.sections) (y : Y) (U : Y.affineOpens)
-    (eU : L.over U.1 ≅ SheafOfModules.unit (Y.ringCatSheaf.over U.1)) (hyU : y ∈ U.1)
-    (g : Γ(Y, U.1))
-    (hg_def : (eU.hom.val.app (op (Over.mk (homOfLE (le_refl U.1))))).hom
-      (show Γ(L, U.1) from L.presheaf.map (homOfLE (le_top : U.1 ≤ ⊤)).op (t.eval (op ⊤))) = g)
-    (hg : Y.presheaf.germ U.1 y hyU g ∈ nonZeroDivisors (Y.presheaf.stalk y)) :
+    (eU : L.over U.val ≅ SheafOfModules.unit (Y.ringCatSheaf.over U.val)) (hyU : y ∈ U.val)
+    (g : Γ(Y, U.val))
+    (hg_def : (eU.hom.val.app (op (Over.mk (homOfLE (le_refl U.val))))).hom
+      (show Γ(L, U.val) from L.presheaf.map (homOfLE (le_top : U.val ≤ ⊤)).op (t.eval (op ⊤))) = g)
+    (hg : Y.presheaf.germ U.val y hyU g ∈ nonZeroDivisors (Y.presheaf.stalk y)) :
     Function.Injective (ConcreteCategory.hom
       ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} y).map
         ((Scheme.Modules.toPresheaf Y).map (L.unitHomEquiv.symm t)))) := by
-  let ψ : ∀ (V : Y.Opens) (_ : V ≤ U.1), Γ(L, V) →ₗ[Γ(Y, V)] Γ(Y, V) := fun V hV =>
+  let ψ : ∀ (V : Y.Opens) (_ : V ≤ U.val), Γ(L, V) →ₗ[Γ(Y, V)] Γ(Y, V) := fun V hV =>
     (eU.hom.val.app (op (Over.mk (homOfLE hV)))).hom
   refine (injective_iff_map_eq_zero _).2 fun w hw => ?_
   obtain ⟨V, hVU, hyV, c, rfl⟩ := TopCat.Presheaf.exists_le_germ_eq _ w hyU
@@ -83,7 +83,7 @@ theorem injective_stalk_of_frame (t : L.sections) (y : Y) (U : Y.affineOpens)
   obtain ⟨W, hyW, iV, iV', hW⟩ := TopCat.Presheaf.germ_eq _ y hyV hyV _ 0
     (hw.trans (map_zero _).symm)
   have hWV : W ≤ V := leOfHom iV
-  have hWU : W ≤ U.1 := hWV.trans hVU
+  have hWU : W ≤ U.val := hWV.trans hVU
   let c' : Γ(Y, W) := Y.presheaf.map (homOfLE hWV).op c
   have h₁ : L.presheaf.map iV.op ((L.unitHomEquiv.symm t).val.app (op V) c) =
       (L.unitHomEquiv.symm t).val.app (op W) c' :=
@@ -92,9 +92,9 @@ theorem injective_stalk_of_frame (t : L.sections) (y : Y) (U : Y.affineOpens)
     (unitHomEquiv_symm_val_app_apply L t W c').symm.trans (h₁.symm.trans (hW.trans (map_zero _)))
   have hres : L.presheaf.map (homOfLE (le_top : W ≤ ⊤)).op (t.eval (op ⊤)) =
       L.presheaf.map (homOfLE hWU).op
-        (L.presheaf.map (homOfLE (le_top : U.1 ≤ ⊤)).op (t.eval (op ⊤))) :=
+        (L.presheaf.map (homOfLE (le_top : U.val ≤ ⊤)).op (t.eval (op ⊤))) :=
     (congrArg (fun φ => (ConcreteCategory.hom φ) (t.eval (op ⊤)))
-      (L.presheaf.map_comp (homOfLE (le_top : U.1 ≤ ⊤)).op (homOfLE hWU).op)).trans
+      (L.presheaf.map_comp (homOfLE (le_top : U.val ≤ ⊤)).op (homOfLE hWU).op)).trans
       (ConcreteCategory.comp_apply _ _ _)
   have hψt : ψ W hWU (show Γ(L, W) from t.eval (op W)) = Y.presheaf.map (homOfLE hWU).op g :=
     (congrArg (ψ W hWU) ((sections_eval_eq_map_top L t W).trans hres)).trans
@@ -103,7 +103,7 @@ theorem injective_stalk_of_frame (t : L.sections) (y : Y) (U : Y.affineOpens)
   have hprod : c' * Y.presheaf.map (homOfLE hWU).op g = 0 :=
     (congrArg (fun z => c' * z) hψt).symm.trans
       (((ψ W hWU).map_smul c' _).symm.trans ((congrArg (ψ W hWU) hzero).trans (map_zero _)))
-  have hgerm : Y.presheaf.germ V y hyV c * Y.presheaf.germ U.1 y hyU g = 0 := by
+  have hgerm : Y.presheaf.germ V y hyV c * Y.presheaf.germ U.val y hyU g = 0 := by
     have h := congrArg (Y.presheaf.germ W y hyW) hprod
     rw [map_mul, map_zero] at h
     exact (congrArg₂ (· * ·) (TopCat.Presheaf.germ_res_apply Y.presheaf (homOfLE hWV) y hyW c).symm
@@ -128,20 +128,20 @@ theorem injective_stalk_of_nonZeroDivisor_mem (t : L.sections) (y : Y)
       ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} y).map
         ((Scheme.Modules.toPresheaf Y).map (L.unitHomEquiv.symm t)))) := by
   obtain ⟨U, eU, hyU, -⟩ := Stacks.Divisors.exists_affine_frame_subset Y L y ⊤ trivial
-  let ψ : Γ(L, U.1) →ₗ[Γ(Y, U.1)] Γ(Y, U.1) :=
-    (eU.hom.val.app (op (Over.mk (homOfLE (le_refl U.1))))).hom
+  let ψ : Γ(L, U.val) →ₗ[Γ(Y, U.val)] Γ(Y, U.val) :=
+    (eU.hom.val.app (op (Over.mk (homOfLE (le_refl U.val))))).hom
   have hbij : Function.Bijective ψ :=
     ⟨Function.LeftInverse.injective
-        (g := (eU.inv.val.app (op (Over.mk (homOfLE (le_refl U.1))))).hom)
+        (g := (eU.inv.val.app (op (Over.mk (homOfLE (le_refl U.val))))).hom)
         fun m => Stacks.SheafOfModules.inv_val_app_hom_val_app eU
-          (op (Over.mk (homOfLE (le_refl U.1)))) m,
+          (op (Over.mk (homOfLE (le_refl U.val)))) m,
       fun z => ⟨_, Stacks.SheafOfModules.hom_val_app_inv_val_app eU
-        (op (Over.mk (homOfLE (le_refl U.1)))) z⟩⟩
-  let g : Γ(Y, U.1) := ψ (L.presheaf.map (homOfLE le_top).op (t.eval (op ⊤)))
+        (op (Over.mk (homOfLE (le_refl U.val)))) z⟩⟩
+  let g : Γ(Y, U.val) := ψ (L.presheaf.map (homOfLE le_top).op (t.eval (op ⊤)))
   have hstalk : Stacks.AlgebraicGeometry.stalkIdeal
       (Stacks.Divisors.zeroScheme Y L (t.eval (op ⊤))) y hy =
-        Ideal.span {Y.presheaf.germ U.1 y hyU g} := by
-    rw [Stacks.AlgebraicGeometry.stalkIdeal_eq_map_germ _ y hy U.2 hyU,
+        Ideal.span {Y.presheaf.germ U.val y hyU g} := by
+    rw [Stacks.AlgebraicGeometry.stalkIdeal_eq_map_germ _ y hy U.property hyU,
       Stacks.Divisors.zeroScheme_ideal_of_trivialization Y L (t.eval (op ⊤)) U
         (LinearEquiv.ofBijective ψ hbij) g rfl, Ideal.map_span, Set.image_singleton]
   exact injective_stalk_of_frame L t y U eU hyU g rfl

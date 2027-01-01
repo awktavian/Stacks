@@ -88,8 +88,9 @@ consumes is the following.
   that consumes it reads it: `Stacks.Weil.cycleClass_fundamentalClass_eq_one` for Tag 0FHE
   (`trace`, `cycleClass`, `fundamentalClass` and `trace_fundamental`),
   `Stacks.WeilCohomology.integration_one_eq_finrank` for Tag 0FVR (`lam` and `normalization`),
-  `Stacks.WeilCohomology.traceMap_unique` for Tag 0FIK (`lam` and the equation
-  `diagonalDuality V W 0 lam = one`), and
+  `IsCohomologicalChernCharacter.perfectDuality_diagonalClass_and_existsUnique_trace` (namespace
+  `Stacks.WeilCohomology.FirstChernClassData`) for Tag 0FIK (`lam` and the equation
+  `traceContract hA5 X d lam γ([Δ]) = 1`), and
   `Stacks.WeilCohomology.one_ne_zero_of_nonempty` for Tag 0FHF (`pushforward`,
   `cycleClass_pushforward` and the base-point datum `cycleClassPoint`). The two bundles the
   repository does have,
@@ -321,7 +322,7 @@ private theorem injective_pullback_of_separable_aux
   let : Algebra k' K := ((algebraMap k'' K).comp (algebraMap k' k'')).toAlgebra
   have : IsScalarTower k k' K := by
     refine IsScalarTower.of_algebraMap_eq fun x => ?_
-    show algebraMap k K x = algebraMap k'' K (algebraMap k' k'' (algebraMap k k' x))
+    change algebraMap k K x = algebraMap k'' K (algebraMap k' k'' (algebraMap k k' x))
     rw [← IsScalarTower.algebraMap_apply k k' k'', ← IsScalarTower.algebraMap_apply k k'' K]
   set X' : FinEtaleAlg k := ofField k k' inferInstance inferInstance
   set X'' : FinEtaleAlg k := ofField k k'' hfin'' hsep''
@@ -357,15 +358,15 @@ private theorem injective_pullback_of_separable_aux
     have hfst : ∀ x : k',
         ψ (Algebra.TensorProduct.includeLeft (R := k) (S := k) (A := k') (B := K) x) = σ x := by
       intro x
-      show e (x ⊗ₜ[k] (1 : K)) σ = σ x
+      change e (x ⊗ₜ[k] (1 : K)) σ = σ x
       rw [he, Stacks.FieldTheory.tensorPiEquiv'_tmul, mul_one]
     have hsnd : ∀ x : K,
         ψ (Algebra.TensorProduct.includeRight (R := k) (A := k') (B := K) x) = x := by
       intro x
-      show e ((1 : k') ⊗ₜ[k] x) σ = x
+      change e ((1 : k') ⊗ₜ[k] x) σ = x
       rw [he, Stacks.FieldTheory.tensorPiEquiv'_tmul, map_one, one_mul]
     rw [componentRestriction_apply, kunnethMap_tmul]
-    show (H.map (algHomMk (X := P) (Y := XK) (Pi.evalAlgHom k (fun _ => K) σ))).hom
+    change (H.map (algHomMk (X := P) (Y := XK) (Pi.evalAlgHom k (fun _ => K) σ))).hom
         ((H.map (algHomMk (X := tensorObj X' XK) (Y := P) e.toAlgHom)).hom
           ((H.map (algHomMk (X := X') (Y := tensorObj X' XK)
               (Algebra.TensorProduct.includeLeft (R := k) (S := k) (A := k') (B := K)))).hom a *

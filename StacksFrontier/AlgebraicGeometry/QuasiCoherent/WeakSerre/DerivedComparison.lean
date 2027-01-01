@@ -112,7 +112,7 @@ theorem derivedQuasicoherentComparison_mem
   (SheafOfModules.isQuasicoherent X.ringCatSheaf).prop_of_iso
     ((StacksDraft.PseudoCoherence.mapDerivedCategoryCompHomologyFunctorIso
       (SheafOfModules.isQuasicoherent X.ringCatSheaf).ι n).app K).symm
-    ((DerivedCategory.homologyFunctor _ n).obj K).2
+    ((DerivedCategory.homologyFunctor _ n).obj K).property
 
 /-- **Stacks 06VT.** The canonical comparison functor `D(QCoh(𝒪_X)) ⥤ D_QCoh(𝒪_X)` from the
 derived category of quasi-coherent `𝒪_X`-modules to the complexes of `𝒪_X`-modules with

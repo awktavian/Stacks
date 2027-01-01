@@ -54,20 +54,20 @@ theorem exists_isLimit_isProper_isFinitePresentation_arrow_of_closedSubspaceLimi
       ∃ (X' : (BigFppfOver B (⊤_ Scheme.{u}) hZ)ᵒᵖ ⥤ Type u) (i : X ⟶ X') (f' : X' ⟶ Y),
         IsAlgebraicSpace B _ hZ X' ∧ IsClosedImmersion B _ hZ i ∧
           IsFinitePresentation B _ hZ f' ∧ i ≫ f' = f)
-    (h0A0U : ∀ (Y : AlgebraicSpaces B (⊤_ Scheme.{u}) hZ), IsQuasiCompactSpace B _ hZ Y.1 →
-      IsAbsolutelyQuasiSeparated B _ hZ B.contains_terminal Y.1 →
+    (h0A0U : ∀ (Y : AlgebraicSpaces B (⊤_ Scheme.{u}) hZ), IsQuasiCompactSpace B _ hZ Y.obj →
+      IsAbsolutelyQuasiSeparated B _ hZ B.contains_terminal Y.obj →
       ∀ {X : (BigFppfOver B (⊤_ Scheme.{u}) hZ)ᵒᵖ ⥤ Type u}, IsAlgebraicSpace B _ hZ X →
-      ∀ (f : X ⟶ Y.1),
+      ∀ (f : X ⟶ Y.obj),
       IsClosedImmersion B _ hZ f →
       ∃ (I : Type u) (_ : Preorder I) (_ : IsDirected I (· ≤ ·)) (_ : Nonempty I)
-        (Z : I → ClosedSubspaces B _ hZ Y.1) (hZle : ∀ ⦃i j : I⦄, i ≤ j → (Z j).1 ≤ (Z i).1)
-        (hle : ∀ i, Subfunctor.range f ≤ (Z i).1),
+        (Z : I → ClosedSubspaces B _ hZ Y.obj) (hZle : ∀ ⦃i j : I⦄, i ≤ j → (Z j).val ≤ (Z i).val)
+        (hle : ∀ i, Subfunctor.range f ≤ (Z i).val),
         (∀ ⦃i j : Iᵒᵖ⦄ (g : i ⟶ j), IsClosedImmersion B _ hZ
-          ((closedSubspaceDiagram B _ hZ (fun i => (Z i).1) hZle).map g)) ∧
-        (∀ i, IsClosedImmersion B _ hZ (Z i).1.ι ∧ IsFinitePresentation B _ hZ (Z i).1.ι) ∧
-        (∀ i, ((closedSubspaceCone B _ hZ (fun i => (Z i).1) hZle (Subfunctor.range f)
-          hle).extend (Subfunctor.toRange f)).π.app (op i) ≫ (Z i).1.ι = f) ∧
-        Nonempty (IsLimit ((closedSubspaceCone B _ hZ (fun i => (Z i).1) hZle
+          ((closedSubspaceDiagram B _ hZ (fun i => (Z i).val) hZle).map g)) ∧
+        (∀ i, IsClosedImmersion B _ hZ (Z i).val.ι ∧ IsFinitePresentation B _ hZ (Z i).val.ι) ∧
+        (∀ i, ((closedSubspaceCone B _ hZ (fun i => (Z i).val) hZle (Subfunctor.range f)
+          hle).extend (Subfunctor.toRange f)).π.app (op i) ≫ (Z i).val.ι = f) ∧
+        Nonempty (IsLimit ((closedSubspaceCone B _ hZ (fun i => (Z i).val) hZle
           (Subfunctor.range f) hle).extend (Subfunctor.toRange f))))
     (h08K1 : ∀ {I : Type u} [Preorder I] [IsDirected I (· ≤ ·)] (D : Iᵒᵖ ⥤
       ((BigFppfOver B (⊤_ Scheme.{u}) hZ)ᵒᵖ ⥤ Type u)), IsCutoffBoundedSystem B _ hZ D →
@@ -119,20 +119,20 @@ theorem exists_isOpenSubspace_factors_iff_isRelativelyAmple_of_closedSubspaceLim
       ∃ (X' : (BigFppfOver B (⊤_ Scheme.{u}) hZ)ᵒᵖ ⥤ Type u) (i : X ⟶ X') (f' : X' ⟶ Y),
         IsAlgebraicSpace B _ hZ X' ∧ IsClosedImmersion B _ hZ i ∧
           IsFinitePresentation B _ hZ f' ∧ i ≫ f' = f)
-    (h0A0U : ∀ (Y : AlgebraicSpaces B (⊤_ Scheme.{u}) hZ), IsQuasiCompactSpace B _ hZ Y.1 →
-      IsAbsolutelyQuasiSeparated B _ hZ B.contains_terminal Y.1 →
+    (h0A0U : ∀ (Y : AlgebraicSpaces B (⊤_ Scheme.{u}) hZ), IsQuasiCompactSpace B _ hZ Y.obj →
+      IsAbsolutelyQuasiSeparated B _ hZ B.contains_terminal Y.obj →
       ∀ {X : (BigFppfOver B (⊤_ Scheme.{u}) hZ)ᵒᵖ ⥤ Type u}, IsAlgebraicSpace B _ hZ X →
-      ∀ (f : X ⟶ Y.1),
+      ∀ (f : X ⟶ Y.obj),
       IsClosedImmersion B _ hZ f →
       ∃ (I : Type u) (_ : Preorder I) (_ : IsDirected I (· ≤ ·)) (_ : Nonempty I)
-        (Z : I → ClosedSubspaces B _ hZ Y.1) (hZle : ∀ ⦃i j : I⦄, i ≤ j → (Z j).1 ≤ (Z i).1)
-        (hle : ∀ i, Subfunctor.range f ≤ (Z i).1),
+        (Z : I → ClosedSubspaces B _ hZ Y.obj) (hZle : ∀ ⦃i j : I⦄, i ≤ j → (Z j).val ≤ (Z i).val)
+        (hle : ∀ i, Subfunctor.range f ≤ (Z i).val),
         (∀ ⦃i j : Iᵒᵖ⦄ (g : i ⟶ j), IsClosedImmersion B _ hZ
-          ((closedSubspaceDiagram B _ hZ (fun i => (Z i).1) hZle).map g)) ∧
-        (∀ i, IsClosedImmersion B _ hZ (Z i).1.ι ∧ IsFinitePresentation B _ hZ (Z i).1.ι) ∧
-        (∀ i, ((closedSubspaceCone B _ hZ (fun i => (Z i).1) hZle (Subfunctor.range f)
-          hle).extend (Subfunctor.toRange f)).π.app (op i) ≫ (Z i).1.ι = f) ∧
-        Nonempty (IsLimit ((closedSubspaceCone B _ hZ (fun i => (Z i).1) hZle
+          ((closedSubspaceDiagram B _ hZ (fun i => (Z i).val) hZle).map g)) ∧
+        (∀ i, IsClosedImmersion B _ hZ (Z i).val.ι ∧ IsFinitePresentation B _ hZ (Z i).val.ι) ∧
+        (∀ i, ((closedSubspaceCone B _ hZ (fun i => (Z i).val) hZle (Subfunctor.range f)
+          hle).extend (Subfunctor.toRange f)).π.app (op i) ≫ (Z i).val.ι = f) ∧
+        Nonempty (IsLimit ((closedSubspaceCone B _ hZ (fun i => (Z i).val) hZle
           (Subfunctor.range f) hle).extend (Subfunctor.toRange f))))
     (h08K1 : ∀ {I : Type u} [Preorder I] [IsDirected I (· ≤ ·)] (D : Iᵒᵖ ⥤
       ((BigFppfOver B (⊤_ Scheme.{u}) hZ)ᵒᵖ ⥤ Type u)), IsCutoffBoundedSystem B _ hZ D →
@@ -152,14 +152,14 @@ theorem exists_isOpenSubspace_factors_iff_isRelativelyAmple_of_closedSubspaceLim
         ∃ (i : I) (hi : i₀ ≤ i), IsProper B _ hZ (pullback.map (D.map (homOfLE hi).op) a
           (D.map (homOfLE hi).op) b (𝟙 _) f₀ (𝟙 _) (by simp) (by simp [hf₀])))
     {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y} (hf : IsProper B S hS f.hom)
-    {L : Modules.{u, u} B S hS X.1 X.2}
-    (hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
+    {L : Modules.{u, u} B S hS X.obj X.property}
+    (hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X.1 X.2).O)).property L) :
-    ∃ V : Subfunctor Y.1, IsOpenSubspace B S hS V ∧
+        (smallEtaleRingedSite B S hS X.obj X.property).O)).property L) :
+    ∃ V : Subfunctor Y.obj, IsOpenSubspace B S hS V ∧
       ∀ ⦃X' Y' : AlgebraicSpaces B S hS⦄ (g : Y' ⟶ Y) (p : X' ⟶ X) (f' : X' ⟶ Y'),
         IsPullback p f' f g →
-          ((∃ l : Y'.1 ⟶ V.toFunctor, l ≫ V.ι = g.hom) ↔
+          ((∃ l : Y'.obj ⟶ V.toFunctor, l ≫ V.ι = g.hom) ↔
             IsRelativelyAmple B S hS f' ((modulePullback B S hS p).obj L)) :=
   exists_isOpenSubspace_factors_iff_isRelativelyAmple_of_isCutoffBoundedSystem hZ
     (fun hX hY f hf hYqc hYqs =>

@@ -89,7 +89,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 sums of the `j_{U!} ℤ_U`** (the half of Stacks 0794 saying that the left derived functor is
 computed on its resolving class), with no hypothesis. -/
 theorem isIso_derivedAbelianLowerShriekComparison_app
-    (L : CochainComplex (Sheaf (inclusionTopology B S hS 𝒳) AbCat.{u, u + 1}) ℤ)
+    (L : CochainComplex (Sheaf (inclusionTopology B S hS 𝒳) Ab.{u + 1}) ℤ)
     [L.IsStrictlyLE 0]
     (hL : ∀ n, IsSumOfExtensionByZeroUnitsAb.{u + 1} (inclusionTopology B S hS 𝒳) (L.X n)) :
     haveI := hasPointwiseLeftDerivedFunctor_abelianLowerShriek B S hS 𝒳
@@ -151,7 +151,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 sums of the `j_{U!} ℤ_U`** (the half of Stacks 0794 saying that the left derived functor is
 computed on its resolving class), with no hypothesis. -/
 theorem isIso_derivedAbelianLowerShriekComparison_app
-    (L : CochainComplex (Sheaf (inclusionTopology.{u, w} B S hS 𝒳) AbCat.{u, u + 1}) ℤ)
+    (L : CochainComplex (Sheaf (inclusionTopology.{u, w} B S hS 𝒳) Ab.{u + 1}) ℤ)
     [L.IsStrictlyLE 0]
     (hL : ∀ n, IsSumOfExtensionByZeroUnitsAb.{u + 1} (inclusionTopology.{u, w} B S hS 𝒳)
       (L.X n)) :
@@ -190,8 +190,8 @@ theorem derivedLowerShriekComputesSmoothGenerator (x : LisseEtale.{u, w} B S hS 
 /-- Unbounded derived sections over an object of the lisse-étale site of an algebraic stack:
 `RΓ(x, -)` on `D(𝒳_{lisse,étale})`, the total right derived functor of sections over `x`. -/
 abbrev derivedSections (x : LisseEtale.{u, w} B S hS 𝒳) :
-    DerivedCategory (Sheaf (inclusionTopology.{u, w} B S hS 𝒳) AbCat.{u, u + 1}) ⥤
-      DerivedCategory AbCat.{u, u + 1} :=
+    DerivedCategory (Sheaf (inclusionTopology.{u, w} B S hS 𝒳) Ab.{u + 1}) ⥤
+      DerivedCategory Ab.{u + 1} :=
   Stacks.Cohomology.DerivedLowerShriek.BigSite.derivedAbelianSections.{u + 1}
     (inclusionTopology.{u, w} B S hS 𝒳) x
 
@@ -199,7 +199,7 @@ abbrev derivedSections (x : LisseEtale.{u, w} B S hS 𝒳) :
 `RΓ(x, -)` on `D(𝒳_{étale})`. -/
 abbrev derivedSectionsEtale (x : 𝒳.val.val.obj) :
     DerivedCategory (Sheaf (associatedTopology B S hS 𝒳.val.val.p (etaleTopology B))
-      AbCat.{u, u + 1}) ⥤ DerivedCategory AbCat.{u, u + 1} :=
+      Ab.{u + 1}) ⥤ DerivedCategory Ab.{u + 1} :=
   Stacks.Cohomology.DerivedLowerShriek.BigSite.derivedAbelianSections.{u + 1}
     (associatedTopology B S hS 𝒳.val.val.p (etaleTopology B)) x
 

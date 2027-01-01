@@ -87,9 +87,9 @@ variable {X : Scheme.{u}} (K : X.IdealSheafData) (U : X.Opens) (F : X.Modules)
 /-- An affine open of `U` inside a given open and containing a given point of it. The affine
 opens of a scheme are a basis of its topology. -/
 private theorem exists_affine_image_mem (W : U.toScheme.Opens) (y : U.toScheme)
-    (hy : y ∈ W) : ∃ W₀ : U.toScheme.affineOpens, y ∈ W₀.1 ∧ W₀.1 ≤ W := by
+    (hy : y ∈ W) : ∃ W₀ : U.toScheme.affineOpens, y ∈ W₀.val ∧ W₀.val ≤ W := by
   obtain ⟨-, ⟨W₀, hW₀, rfl⟩, hyW₀, hW₀W⟩ :=
-    U.toScheme.isBasis_affineOpens.exists_subset_of_mem_open hy W.2
+    U.toScheme.isBasis_affineOpens.exists_subset_of_mem_open hy W.is_open'
   exact ⟨⟨W₀, hW₀⟩, hyW₀, hW₀W⟩
 
 /-- **The restriction identity.** The subsheaf `ℐⁿℱ` of `ℱ`, restricted to an open `U` as a
@@ -107,12 +107,12 @@ public theorem reesMultiple_comap_ι [F.IsQuasicoherent] (n : ℤ) :
   rw [reesMultiple_natCast_eq_idealPowerMultiple (K.comap U.ι) m (F.restrict U.ι),
     reesMultiple_natCast_eq_idealPowerMultiple K m F]
   refine le_antisymm (fun W s hs => ?_) (fun W s hs => ?_)
-  · show s ∈ (Stacks.Algebraization.idealPowerMultiple K m F).toSubmodule.obj
+  · change s ∈ (Stacks.Algebraization.idealPowerMultiple K m F).toSubmodule.obj
       (op (U.ι ''ᵁ W.unop))
     refine mem_submodule_of_cover _ (U.ι ''ᵁ W.unop) s ?_
     rintro x ⟨y, hyW, rfl⟩
     obtain ⟨W₀, hyW₀, hW₀W⟩ := exists_affine_image_mem U W.unop y hyW
-    refine ⟨U.ι ''ᵁ W₀.1, U.ι.image_mono hW₀W, ⟨y, hyW₀, rfl⟩, ?_⟩
+    refine ⟨U.ι ''ᵁ W₀.val, U.ι.image_mono hW₀W, ⟨y, hyW₀, rfl⟩, ?_⟩
     exact (Stacks.Algebraization.mem_idealPowerMultiple_restrict_affine_iff U.ι K m F W₀ _).1
       ((Stacks.Algebraization.idealPowerMultiple (K.comap U.ι) m
         (F.restrict U.ι)).toSubmodule.map_mem (homOfLE hW₀W).op hs)
@@ -121,7 +121,7 @@ public theorem reesMultiple_comap_ι [F.IsQuasicoherent] (n : ℤ) :
     refine mem_submodule_of_cover _ W.unop s ?_
     intro y hyW
     obtain ⟨W₀, hyW₀, hW₀W⟩ := exists_affine_image_mem U W.unop y hyW
-    refine ⟨W₀.1, hW₀W, hyW₀, ?_⟩
+    refine ⟨W₀.val, hW₀W, hyW₀, ?_⟩
     exact (Stacks.Algebraization.mem_idealPowerMultiple_restrict_affine_iff U.ι K m F W₀ _).2
       ((Stacks.Algebraization.idealPowerMultiple K m F).toSubmodule.map_mem
         (homOfLE (U.ι.image_mono hW₀W)).op hs')

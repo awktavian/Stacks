@@ -38,6 +38,10 @@ after `i⁻¹` because `i⁻¹ i_* = id` (Stacks 09BL (5)).
 * [Stacks Project, Tag 09BL](https://stacks.math.columbia.edu/tag/09BL)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -81,10 +85,10 @@ theorem Scheme.exists_isCompact_opens_superset (T : Scheme.{u}) {K : Set T} (hK 
       T.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
     exact Set.mem_iUnion.2 ⟨⟨U, hU⟩, hx⟩
   obtain ⟨t, ht⟩ := hK.elim_finite_subcover (fun U : T.affineOpens ↦ (U : Set T))
-    (fun U ↦ U.1.isOpen) hcov
-  refine ⟨⨆ U : t, (U.1 : T.Opens), ?_, ?_⟩
+    (fun U ↦ U.val.isOpen) hcov
+  refine ⟨⨆ U : t, (U.val : T.Opens), ?_, ?_⟩
   · rw [TopologicalSpace.Opens.coe_iSup]
-    exact isCompact_iUnion fun U ↦ U.1.2.isCompact
+    exact isCompact_iUnion fun U ↦ U.val.property.isCompact
   · intro x hx
     obtain ⟨U, hU, hxU⟩ := Set.mem_iUnion₂.1 (ht hx)
     rw [SetLike.mem_coe, TopologicalSpace.Opens.mem_iSup]
@@ -100,7 +104,7 @@ theorem Scheme.ProEt.ofArrows_mem_topology_of_isAffine {S : Scheme.{u}} {V : S.P
     (hcov : ⋃ m, (f (a m)).left '' (W m : Set (T (a m)).left) = Set.univ) :
     Sieve.ofArrows T f ∈ Scheme.ProEt.topology S V := by
   refine Precoverage.generate_mem_toGrothendieck ?_
-  show Presieve.map (Scheme.ProEt.forget S ⋙ Over.forget S) (Presieve.ofArrows T f) ∈
+  change Presieve.map (Scheme.ProEt.forget S ⋙ Over.forget S) (Presieve.ofArrows T f) ∈
     Scheme.proetalePrecoverage _
   rw [Presieve.map_ofArrows, mem_proetalePrecoverage_iff_exists_affine_open_cover]
   have : IsAffine ((Scheme.ProEt.forget S ⋙ Over.forget S).obj V) := ‹IsAffine V.left›
@@ -125,7 +129,7 @@ theorem eq_of_equalizerSieve_mem {X : Scheme.{u}}
     x = y := by
   have hsep := ((isSheaf_iff_isSheaf_of_type _ _).1
     ((sheafCompose (Scheme.ProEt.topology X) (CategoryTheory.forget AddCommGrpCat)).obj
-      H).2).isSeparated
+      H).property).isSeparated
   exact (hsep _ h).ext fun _ _ hf ↦ hf
 
 /-- The comma categories computing the left Kan extension along pro-étale base change are
@@ -175,7 +179,7 @@ theorem isZero_of_forall_isAffine {X : Scheme.{u}}
     refine eq_of_equalizerSieve_mem H s 0 ((Scheme.ProEt.topology X).superset_covering ?_
       (generate_isAffineIndEtaleOverEtale_mem X W))
     rintro V g ⟨T, a, b, hT, rfl⟩
-    show H.obj.map (a ≫ b).op s = H.obj.map (a ≫ b).op 0
+    change H.obj.map (a ≫ b).op s = H.obj.map (a ≫ b).op 0
     rw [op_comp, Functor.map_comp, ConcreteCategory.comp_apply, hH T hT.1 (H.obj.map b.op s),
       map_zero, map_zero]
   rw [key s, key t]
@@ -193,6 +197,7 @@ theorem exists_finite_cover_of_isZero_proetaleInverseImage {Z X : Scheme.{u}} (i
       (∀ k, H.obj.map (φ k).op s = 0) ∧
       ∀ x : V.left, V.hom x ∈ Set.range i.base →
         ∃ k, x ∈ (φ k).left '' (O k : Set (V' k).left) := by
+  have := hasSheafify_proetale.{u, v} Z
   let bc := Scheme.proetaleBaseChange i
   let VZ := bc.obj V
   have hVZ : IsAffine VZ.left :=
@@ -235,7 +240,7 @@ theorem exists_finite_cover_of_isZero_proetaleInverseImage {Z X : Scheme.{u}} (i
   have h₃ : ((g' k).left ≫ pullback.fst (V' k).hom i ≫ (φ k).left) w =
       ((E.f k).left ≫ pullback.fst V.hom i) w := by rw [h₂]
   refine h₃.trans ?_
-  show pullback.fst V.hom i ((E.f k).left w) = x
+  change pullback.fst V.hom i ((E.f k).left w) = x
   rw [show (E.f k).left w = z from hw, hz]
 
 variable {Z U X : Scheme.{u}} (i : Z ⟶ X) [IsClosedImmersion i] (j : U ⟶ X) [IsOpenImmersion j]
@@ -263,7 +268,7 @@ theorem isZero_of_isZero_proetaleRestriction_of_isZero_proetaleInverseImage
     | none => ιU
     | some k => φ k
   have hVU : CompactSpace (T none).left := by
-    show CompactSpace (Limits.pullback (C := Scheme.{u}) V.hom j)
+    change CompactSpace (Limits.pullback (C := Scheme.{u}) V.hom j)
     have : QuasiSeparatedSpace ((𝟭 Scheme.{u}).obj V.left) :=
       inferInstanceAs (QuasiSeparatedSpace V.left)
     have : CompactSpace ((𝟭 Scheme.{u}).obj V.left) := inferInstanceAs (CompactSpace V.left)
@@ -291,7 +296,7 @@ theorem isZero_of_isZero_proetaleRestriction_of_isZero_proetaleInverseImage
       exact (e.symm.surjective.iUnion_comp (fun o ↦ (f o).left '' (W' o : Set (T o).left))))
   refine eq_of_equalizerSieve_mem H s 0 ((Scheme.ProEt.topology X).superset_covering ?_ hmem)
   rintro Y g ⟨Y', g₁, g₂, ⟨o⟩, rfl⟩
-  show H.obj.map (g₁ ≫ f o).op s = H.obj.map (g₁ ≫ f o).op 0
+  change H.obj.map (g₁ ≫ f o).op s = H.obj.map (g₁ ≫ f o).op 0
   rw [op_comp, Functor.map_comp, ConcreteCategory.comp_apply, map_zero]
   cases o with
   | none => rw [show H.obj.map (f none).op s = 0 from hsU, map_zero]
@@ -318,6 +323,8 @@ omit [IsClosedImmersion i] in
 change is computed by filtered colimits, base change preserving finite limits. -/
 instance preservesFiniteLimits_proetaleInverseImage :
     PreservesFiniteLimits (Abelian.proetaleInverseImage.{u, v} i) := by
+  have := hasSheafify_proetale.{u, v} X
+  have := hasSheafify_proetale.{u, v} Z
   have : RepresentablyFlat (Scheme.proetaleBaseChange i) := flat_of_preservesFiniteLimits _
   have : PreservesFilteredColimitsOfSize.{u, u + 1}
       (CategoryTheory.forget AddCommGrpCat.{max (u + 1) v}) :=

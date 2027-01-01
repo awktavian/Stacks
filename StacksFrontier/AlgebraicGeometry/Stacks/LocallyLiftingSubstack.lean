@@ -136,7 +136,7 @@ theorem locallyLifts_locallyClosed :
   obtain ⟨y', hy', e, he⟩ := hx i
   have hy := locallyLifts_of_hom e.hom hy'
   set y := Functor.pullbackFiber 𝒳.val.val.p ⟨x, rfl⟩ (fᵢ i)
-  have hyU : 𝒳.val.val.p.obj y.1 = Uᵢ i := y.2
+  have hyU : 𝒳.val.val.p.obj y.val = Uᵢ i := y.property
   refine (BigFppfOver.topology B S hS).superset_covering ?_
     ((BigFppfOver.topology B S hS).pullback_stable (eqToHom hyU.symm) hy)
   rintro V k ⟨z, φ, hφ⟩

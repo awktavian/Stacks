@@ -38,33 +38,33 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {X Y Z : AlgebraicSpaces B S hS} {f : Y ⟶ X} {hf : yoneda.relativelyRepresentable f.hom}
   {g : Z ⟶ X} {hg : yoneda.relativelyRepresentable g.hom}
   (t : chartBaseChangeStructureModule B S hS g hg ⟶ chartBaseChangeStructureModule B S hS f hf)
-  (J : (SheafOfModules.unit (smallEtaleRingSheaf B S hS Z.1 Z.2)).Submodule)
+  (J : (SheafOfModules.unit (smallEtaleRingSheaf B S hS Z.obj Z.property)).Submodule)
 
 /-- **The image of the direct image of an ideal under a multiplicative, locally surjective map is
 closed under multiplication.**  If `t : g_*𝒪_Z ⟶ f_*𝒪_Y` is multiplicative on sections and
 locally surjective, `b` is a section of `f_*𝒪_Y` and `m` a section of the image of `g_*𝒥` under
 `t`, then `b * m` is a section of that image. -/
 theorem mul_mem_imageSubmodule_of_isLocallySurjective
-    (hmul : ∀ (Q : SmallEtale B S hS X.1)
+    (hmul : ∀ (Q : SmallEtale B S hS X.obj)
       (a b : chartSectionsRing B S hS Z ((smallBaseChange B S hS g hg).obj Q)),
         t.val.app (op Q) (a * b) =
           @HMul.hMul (chartSectionsRing B S hS Y ((smallBaseChange B S hS f hf).obj Q))
             (chartSectionsRing B S hS Y ((smallBaseChange B S hS f hf).obj Q))
             (chartSectionsRing B S hS Y ((smallBaseChange B S hS f hf).obj Q)) instHMul
             (t.val.app (op Q) a) (t.val.app (op Q) b))
-    (hsurj : ∀ (Q : SmallEtale B S hS X.1)
+    (hsurj : ∀ (Q : SmallEtale B S hS X.obj)
       (b : chartSectionsRing B S hS Y ((smallBaseChange B S hS f hf).obj Q)),
-        ∃ R : Sieve Q, R ∈ SmallEtale.topology B S hS X.1 Q ∧ ∀ ⦃W : SmallEtale B S hS X.1⦄
+        ∃ R : Sieve Q, R ∈ SmallEtale.topology B S hS X.obj Q ∧ ∀ ⦃W : SmallEtale B S hS X.obj⦄
           (h : W ⟶ Q), R h → ∃ a, t.val.app (op W) a =
             (chartBaseChangeStructureModule B S hS f hf).val.map h.op b)
-    (Q : SmallEtale B S hS X.1)
+    (Q : SmallEtale B S hS X.obj)
     (b m : chartSectionsRing B S hS Y ((smallBaseChange B S hS f hf).obj Q))
     (hm : m ∈ (imageSubmodule ((pushforwardSubmodule B S hS g hg _ J).ι ≫ t)).obj (op Q)) :
     b * m ∈ (imageSubmodule ((pushforwardSubmodule B S hS g hg _ J).ι ≫ t)).obj (op Q) := by
   set ψ := (pushforwardSubmodule B S hS g hg _ J).ι ≫ t with hψ
   obtain ⟨R, hR, hRb⟩ := hsurj Q b
-  refine (SmallEtale.topology B S hS X.1).superset_covering ?_
-    ((SmallEtale.topology B S hS X.1).intersection_covering hm hR)
+  refine (SmallEtale.topology B S hS X.obj).superset_covering ?_
+    ((SmallEtale.topology B S hS X.obj).intersection_covering hm hR)
   rintro W h ⟨hhm, hhb⟩
   refine (sieveOfSection_rangeSubmodule_apply ψ (b * m) h).2 ?_
   obtain ⟨⟨x, hx⟩, hxm⟩ := (sieveOfSection_rangeSubmodule_apply ψ m h).1 hhm
@@ -75,7 +75,7 @@ theorem mul_mem_imageSubmodule_of_isLocallySurjective
         (chartSectionsRing B S hS Y ((smallBaseChange B S hS f hf).obj W)) instHMul
         ((chartBaseChangeStructureModule B S hS f hf).val.map h.op b)
         ((chartBaseChangeStructureModule B S hS f hf).val.map h.op m) :=
-    map_mul ((smallEtaleRingSheaf B S hS Y.1 Y.2).obj.map
+    map_mul ((smallEtaleRingSheaf B S hS Y.obj Y.property).obj.map
       ((smallBaseChange B S hS f hf).map h).op).hom _ _
   have hax : @HMul.hMul (chartSectionsRing B S hS Z ((smallBaseChange B S hS g hg).obj W))
       (chartSectionsRing B S hS Z ((smallBaseChange B S hS g hg).obj W))
@@ -94,27 +94,27 @@ under `t` is quasi-coherent, it is `f_*ℐ` for a quasi-coherent sheaf of ideals
 finite type when the image is. -/
 theorem exists_ideal_pushforwardSubmodule_eq_imageSubmodule_of_isLocallySurjective
     (haff : IsAffineHom B S hS f.hom)
-    (hmul : ∀ (Q : SmallEtale B S hS X.1)
+    (hmul : ∀ (Q : SmallEtale B S hS X.obj)
       (a b : chartSectionsRing B S hS Z ((smallBaseChange B S hS g hg).obj Q)),
         t.val.app (op Q) (a * b) =
           @HMul.hMul (chartSectionsRing B S hS Y ((smallBaseChange B S hS f hf).obj Q))
             (chartSectionsRing B S hS Y ((smallBaseChange B S hS f hf).obj Q))
             (chartSectionsRing B S hS Y ((smallBaseChange B S hS f hf).obj Q)) instHMul
             (t.val.app (op Q) a) (t.val.app (op Q) b))
-    (hsurj : ∀ (Q : SmallEtale B S hS X.1)
+    (hsurj : ∀ (Q : SmallEtale B S hS X.obj)
       (b : chartSectionsRing B S hS Y ((smallBaseChange B S hS f hf).obj Q)),
-        ∃ R : Sieve Q, R ∈ SmallEtale.topology B S hS X.1 Q ∧ ∀ ⦃W : SmallEtale B S hS X.1⦄
+        ∃ R : Sieve Q, R ∈ SmallEtale.topology B S hS X.obj Q ∧ ∀ ⦃W : SmallEtale B S hS X.obj⦄
           (h : W ⟶ Q), R h → ∃ a, t.val.app (op W) a =
             (chartBaseChangeStructureModule B S hS f hf).val.map h.op b)
     (hM : (imageSubmodule ((pushforwardSubmodule B S hS g hg _ J).ι ≫ t)).toSheafOfModules
       |>.IsQuasicoherentOnSite) :
-    ∃ I : (SheafOfModules.unit (smallEtaleRingSheaf B S hS Y.1 Y.2)).Submodule,
+    ∃ I : (SheafOfModules.unit (smallEtaleRingSheaf B S hS Y.obj Y.property)).Submodule,
       I.toSheafOfModules.IsQuasicoherentOnSite ∧
       (SheafOfModules.IsFiniteTypeOnSite
           ((imageSubmodule ((pushforwardSubmodule B S hS g hg _ J).ι ≫ t)).toSheafOfModules :
-            Modules.{u, u} B S hS X.1 X.2) →
+            Modules.{u, u} B S hS X.obj X.property) →
         SheafOfModules.IsFiniteTypeOnSite
-          (I.toSheafOfModules : Modules.{u, u} B S hS Y.1 Y.2)) ∧
+          (I.toSheafOfModules : Modules.{u, u} B S hS Y.obj Y.property)) ∧
       pushforwardSubmodule B S hS f hf _ I =
         imageSubmodule ((pushforwardSubmodule B S hS g hg _ J).ι ≫ t) :=
   exists_ideal_pushforwardSubmodule_eq B S hS f hf

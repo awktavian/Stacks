@@ -148,7 +148,9 @@ theorem exists_mono_biproduct_etaleAbelianDirectImage_constantSheaf_isGenericall
       exact finite_of_moduleFinite_uliftInt_of_nsmul_eq_zero (M k) hN0 (htor N hN k),
     (E.counitIso.app F).inv ≫ E.functor.map φ ≫
       (etaleModuleForgetBiproductDirectImageConstantSheafIso (ULift.{u + 1} ℤ) f M).hom, ?_, hgen⟩
-  have h₁ : Mono (E.functor.map φ) := inferInstance
+  -- `E.functor` is a right adjoint; instance search for this `Mono` times out
+  have h₁ : Mono (E.functor.map φ) :=
+    (Functor.preservesMonomorphisms_of_adjunction E.symm.toAdjunction).preserves φ
   have h₂ :
       Mono (etaleModuleForgetBiproductDirectImageConstantSheafIso (ULift.{u + 1} ℤ) f M).hom :=
     @IsIso.mono_of_iso _ _ _ _ _ (Iso.isIso_hom _)

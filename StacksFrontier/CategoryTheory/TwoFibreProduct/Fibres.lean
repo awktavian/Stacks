@@ -65,9 +65,9 @@ namespace Functor
 /-- For `F` a morphism of categories over `C` (`hf : F ⋙ pS = pX`), an object `x` of the fibre
 `X_U` is sent to an object of `S_U`: indeed `pS (F x) = pX x = U`. -/
 theorem fiberMap_obj_eq (hf : F ⋙ pS = pX) (U : C) (x : pX.Fiber U) :
-    pS.obj (F.obj x.1) = U := by
-  have : (F ⋙ pS).obj x.1 = pX.obj x.1 := by rw [hf]
-  simpa using this.trans x.2
+    pS.obj (F.obj x.val) = U := by
+  have : (F ⋙ pS).obj x.val = pX.obj x.val := by rw [hf]
+  simpa using this.trans x.property
 
 /-- `IsHomLift` is transported through a functor `F`: if `φ` is a `(F ⋙ pS)`-lift of `𝟙 U`, then
 `F.map φ` is a `pS`-lift of `𝟙 U`. -/
@@ -80,24 +80,24 @@ theorem isHomLift_map_of_comp {a b : X} (φ : a ⟶ b) {U : C}
 /-- The functor `F_U : X_U ⥤ S_U` induced on fibre categories by a morphism
 `F : (X, pX) → (S, pS)` of categories over `C`; it is `F` on objects and on morphisms. -/
 def fiberMap (hf : F ⋙ pS = pX) (U : C) : pX.Fiber U ⥤ pS.Fiber U where
-  obj x := ⟨F.obj x.1, fiberMap_obj_eq pX pS F hf U x⟩
-  map {x y} φ := ⟨F.map φ.1, isHomLift_map_of_comp pS F φ.1 (by rw [hf]; exact φ.2)⟩
+  obj x := ⟨F.obj x.val, fiberMap_obj_eq pX pS F hf U x⟩
+  map {x y} φ := ⟨F.map φ.val, isHomLift_map_of_comp pS F φ.val (by rw [hf]; exact φ.property)⟩
   map_id x := Subtype.ext (F.map_id _)
   map_comp {x y z} φ ψ := Subtype.ext (F.map_comp _ _)
 
 /-- `fiberMap` acts on objects as `F` does: the underlying object of `F_U x` is `F x`. -/
 @[simp]
 theorem fiberMap_obj_coe (hf : F ⋙ pS = pX) (U : C) (x : pX.Fiber U) :
-    ((fiberMap pX pS F hf U).obj x).1 = F.obj x.1 := rfl
+    ((fiberMap pX pS F hf U).obj x).val = F.obj x.val := rfl
 
 /-- `fiberMap` acts on morphisms as `F` does: the underlying morphism of `F_U φ` is `F φ`. -/
 @[simp]
 theorem fiberMap_map_coe (hf : F ⋙ pS = pX) (U : C) {x y : pX.Fiber U} (φ : x ⟶ y) :
-    ((fiberMap pX pS F hf U).map φ).1 = F.map φ.1 := rfl
+    ((fiberMap pX pS F hf U).map φ).val = F.map φ.val := rfl
 
 /-- Build an isomorphism in the fibre category `S_U` from an isomorphism in `S` whose `hom` lifts
 `𝟙 U`. -/
-def fiberIsoOfLift {U : C} {x y : pS.Fiber U} (f : x.1 ≅ y.1)
+def fiberIsoOfLift {U : C} {x y : pS.Fiber U} (f : x.val ≅ y.val)
     (hf : pS.IsHomLift (𝟙 U) f.hom) : x ≅ y where
   hom := ⟨f.hom, hf⟩
   inv := ⟨f.inv, IsHomLift.lift_id_inv pS U f⟩
@@ -105,14 +105,14 @@ def fiberIsoOfLift {U : C} {x y : pS.Fiber U} (f : x.1 ≅ y.1)
   inv_hom_id := Subtype.ext f.inv_hom_id
 
 /-- The underlying morphism of `fiberIsoOfLift`, in `S`, is the given isomorphism's `hom`. -/
-@[simp] theorem fiberIsoOfLift_hom_coe {U : C} {x y : pS.Fiber U} (f : x.1 ≅ y.1)
-    (hf : pS.IsHomLift (𝟙 U) f.hom) : (fiberIsoOfLift pS f hf).hom.1 = f.hom := rfl
+@[simp] theorem fiberIsoOfLift_hom_coe {U : C} {x y : pS.Fiber U} (f : x.val ≅ y.val)
+    (hf : pS.IsHomLift (𝟙 U) f.hom) : (fiberIsoOfLift pS f hf).hom.val = f.hom := rfl
 
 /-- A morphism of the fibre category `X_U` has `pX`-image the canonical `eqToHom`. -/
 theorem fiber_map_eq_eqToHom {U : C} {a a' : pX.Fiber U} (u : a ⟶ a') :
-    pX.map u.1 = eqToHom a.2 ≫ eqToHom a'.2.symm := by
-  have : pX.IsHomLift (𝟙 U) u.1 := u.2
-  rw [IsHomLift.fac' pX (𝟙 U) u.1]; simp
+    pX.map u.val = eqToHom a.property ≫ eqToHom a'.property.symm := by
+  have : pX.IsHomLift (𝟙 U) u.val := u.property
+  rw [IsHomLift.fac' pX (𝟙 U) u.val]; simp
 
 end Functor
 
@@ -297,15 +297,15 @@ def toFiberPullback (hf : F ⋙ pS = pX) (hg : G ⋙ pS = pY) (U : C) :
       (G := G)).Fiber U ⥤
     CategoricalPullback (Functor.fiberMap pX pS F hf U) (Functor.fiberMap pY pS G hg U) where
   obj P :=
-    { fst := ⟨P.1.fst, P.1.hfst.trans P.2⟩
-      snd := ⟨P.1.snd, P.1.hsnd.trans P.2⟩
-      iso := Functor.fiberIsoOfLift pS P.1.iso (by
-        have hb : P.1.base = U := P.2
-        have := P.1.iso_lift; rw [hb] at this; exact this) }
+    { fst := ⟨P.val.fst, P.val.hfst.trans P.property⟩
+      snd := ⟨P.val.snd, P.val.hsnd.trans P.property⟩
+      iso := Functor.fiberIsoOfLift pS P.val.iso (by
+        have hb : P.val.base = U := P.property
+        have := P.val.iso_lift; rw [hb] at this; exact this) }
   map {P Q} φ :=
-    { fst := ⟨φ.1.fst, isHomLift_fst pX pY pS F G φ.1 φ.2⟩
-      snd := ⟨φ.1.snd, isHomLift_snd pX pY pS F G φ.1 φ.2⟩
-      w := Subtype.ext φ.1.w }
+    { fst := ⟨φ.val.fst, isHomLift_fst pX pY pS F G φ.val φ.property⟩
+      snd := ⟨φ.val.snd, isHomLift_snd pX pY pS F G φ.val φ.property⟩
+      w := Subtype.ext φ.val.w }
   map_id P := by
     apply CategoricalPullback.Hom.ext <;> apply Subtype.ext <;> rfl
   map_comp {P Q R} φ ψ := by
@@ -320,17 +320,17 @@ def ofFiberPullback (hf : F ⋙ pS = pX) (hg : G ⋙ pS = pY) (U : C) :
       (G := G)).Fiber U where
   obj T :=
     ⟨{ base := U
-       fst := T.fst.1
-       snd := T.snd.1
-       hfst := T.fst.2
-       hsnd := T.snd.2
-       iso := { hom := T.iso.hom.1, inv := T.iso.inv.1,
+       fst := T.fst.val
+       snd := T.snd.val
+       hfst := T.fst.property
+       hsnd := T.snd.property
+       iso := { hom := T.iso.hom.val, inv := T.iso.inv.val,
                 hom_inv_id := congrArg Subtype.val T.iso.hom_inv_id
                 inv_hom_id := congrArg Subtype.val T.iso.inv_hom_id }
-       iso_lift := T.iso.hom.2 }, rfl⟩
+       iso_lift := T.iso.hom.property }, rfl⟩
   map {T T'} m :=
-    ⟨{ fst := m.fst.1
-       snd := m.snd.1
+    ⟨{ fst := m.fst.val
+       snd := m.snd.val
        base_eq := by
          rw [Functor.fiber_map_eq_eqToHom pX m.fst, Functor.fiber_map_eq_eqToHom pY m.snd]; simp
        w := congrArg Subtype.val m.w }, by
@@ -347,76 +347,76 @@ def ofFiberPullback (hf : F ⋙ pS = pX) (hg : G ⋙ pS = pY) (U : C) :
 @[simp] theorem toFiberPullback_obj_fst (hf : F ⋙ pS = pX) (hg : G ⋙ pS = pY) (U : C)
     (P : (CategoricalPullbackOver.structureFunctor (pX := pX) (pY := pY) (pS := pS)
       (F := F) (G := G)).Fiber U) :
-    ((toFiberPullback pX pY pS F G hf hg U).obj P).fst.1 = P.1.fst := rfl
+    ((toFiberPullback pX pY pS F G hf hg U).obj P).fst.val = P.val.fst := rfl
 
 /-- `toFiberPullback` keeps the `Y`-component of an object unchanged. -/
 @[simp] theorem toFiberPullback_obj_snd (hf : F ⋙ pS = pX) (hg : G ⋙ pS = pY) (U : C)
     (P : (CategoricalPullbackOver.structureFunctor (pX := pX) (pY := pY) (pS := pS)
       (F := F) (G := G)).Fiber U) :
-    ((toFiberPullback pX pY pS F G hf hg U).obj P).snd.1 = P.1.snd := rfl
+    ((toFiberPullback pX pY pS F G hf hg U).obj P).snd.val = P.val.snd := rfl
 
 /-- `toFiberPullback` keeps the gluing isomorphism unchanged; only its ambient category
 changes, from `S` to the fibre `S_U`. -/
 @[simp] theorem toFiberPullback_obj_iso (hf : F ⋙ pS = pX) (hg : G ⋙ pS = pY) (U : C)
     (P : (CategoricalPullbackOver.structureFunctor (pX := pX) (pY := pY) (pS := pS)
       (F := F) (G := G)).Fiber U) :
-    ((toFiberPullback pX pY pS F G hf hg U).obj P).iso.hom.1 = P.1.iso.hom := rfl
+    ((toFiberPullback pX pY pS F G hf hg U).obj P).iso.hom.val = P.val.iso.hom := rfl
 
 /-- `toFiberPullback` keeps the `X`-component of a morphism unchanged. -/
 @[simp] theorem toFiberPullback_map_fst (hf : F ⋙ pS = pX) (hg : G ⋙ pS = pY) (U : C)
     {P Q : (CategoricalPullbackOver.structureFunctor (pX := pX) (pY := pY) (pS := pS)
       (F := F) (G := G)).Fiber U} (φ : P ⟶ Q) :
-    ((toFiberPullback pX pY pS F G hf hg U).map φ).fst.1 = φ.1.fst := rfl
+    ((toFiberPullback pX pY pS F G hf hg U).map φ).fst.val = φ.val.fst := rfl
 
 /-- `toFiberPullback` keeps the `Y`-component of a morphism unchanged. -/
 @[simp] theorem toFiberPullback_map_snd (hf : F ⋙ pS = pX) (hg : G ⋙ pS = pY) (U : C)
     {P Q : (CategoricalPullbackOver.structureFunctor (pX := pX) (pY := pY) (pS := pS)
       (F := F) (G := G)).Fiber U} (φ : P ⟶ Q) :
-    ((toFiberPullback pX pY pS F G hf hg U).map φ).snd.1 = φ.1.snd := rfl
+    ((toFiberPullback pX pY pS F G hf hg U).map φ).snd.val = φ.val.snd := rfl
 
 /-- `ofFiberPullback` reinstates the base object as the literal `U`. -/
 @[simp] theorem ofFiberPullback_obj_base (hf : F ⋙ pS = pX) (hg : G ⋙ pS = pY) (U : C)
     (T : CategoricalPullback (Functor.fiberMap pX pS F hf U) (Functor.fiberMap pY pS G hg U)) :
-    ((ofFiberPullback pX pY pS F G hf hg U).obj T).1.base = U := rfl
+    ((ofFiberPullback pX pY pS F G hf hg U).obj T).val.base = U := rfl
 
 /-- `ofFiberPullback` keeps the `X`-component of an object unchanged. -/
 @[simp] theorem ofFiberPullback_obj_fst (hf : F ⋙ pS = pX) (hg : G ⋙ pS = pY) (U : C)
     (T : CategoricalPullback (Functor.fiberMap pX pS F hf U) (Functor.fiberMap pY pS G hg U)) :
-    ((ofFiberPullback pX pY pS F G hf hg U).obj T).1.fst = T.fst.1 := rfl
+    ((ofFiberPullback pX pY pS F G hf hg U).obj T).val.fst = T.fst.val := rfl
 
 /-- `ofFiberPullback` keeps the `Y`-component of an object unchanged. -/
 @[simp] theorem ofFiberPullback_obj_snd (hf : F ⋙ pS = pX) (hg : G ⋙ pS = pY) (U : C)
     (T : CategoricalPullback (Functor.fiberMap pX pS F hf U) (Functor.fiberMap pY pS G hg U)) :
-    ((ofFiberPullback pX pY pS F G hf hg U).obj T).1.snd = T.snd.1 := rfl
+    ((ofFiberPullback pX pY pS F G hf hg U).obj T).val.snd = T.snd.val := rfl
 
 /-- `ofFiberPullback` keeps the gluing isomorphism unchanged, reading it in `S` rather than in
 the fibre `S_U`. -/
 @[simp] theorem ofFiberPullback_obj_iso (hf : F ⋙ pS = pX) (hg : G ⋙ pS = pY) (U : C)
     (T : CategoricalPullback (Functor.fiberMap pX pS F hf U) (Functor.fiberMap pY pS G hg U)) :
-    ((ofFiberPullback pX pY pS F G hf hg U).obj T).1.iso.hom = T.iso.hom.1 := rfl
+    ((ofFiberPullback pX pY pS F G hf hg U).obj T).val.iso.hom = T.iso.hom.val := rfl
 
 /-- `ofFiberPullback` keeps the `X`-component of a morphism unchanged. -/
 @[simp] theorem ofFiberPullback_map_fst (hf : F ⋙ pS = pX) (hg : G ⋙ pS = pY) (U : C)
     {T T' : CategoricalPullback (Functor.fiberMap pX pS F hf U) (Functor.fiberMap pY pS G hg U)}
-    (m : T ⟶ T') : ((ofFiberPullback pX pY pS F G hf hg U).map m).1.fst = m.fst.1 := rfl
+    (m : T ⟶ T') : ((ofFiberPullback pX pY pS F G hf hg U).map m).val.fst = m.fst.val := rfl
 
 /-- `ofFiberPullback` keeps the `Y`-component of a morphism unchanged. -/
 @[simp] theorem ofFiberPullback_map_snd (hf : F ⋙ pS = pX) (hg : G ⋙ pS = pY) (U : C)
     {T T' : CategoricalPullback (Functor.fiberMap pX pS F hf U) (Functor.fiberMap pY pS G hg U)}
-    (m : T ⟶ T') : ((ofFiberPullback pX pY pS F G hf hg U).map m).1.snd = m.snd.1 := rfl
+    (m : T ⟶ T') : ((ofFiberPullback pX pY pS F G hf hg U).map m).val.snd = m.snd.val := rfl
 
 /-- The underlying morphism of a composite in a `structureFunctor`-fibre is the composite of the
 underlying morphisms. -/
 theorem fiber_coe_comp {U : C}
     {A B D : (CategoricalPullbackOver.structureFunctor (pX := pX) (pY := pY)
       (pS := pS) (F := F) (G := G)).Fiber U} (g : A ⟶ B) (k : B ⟶ D) :
-    ((g ≫ k).1 : A.1 ⟶ D.1) = g.1 ≫ k.1 := rfl
+    ((g ≫ k).val : A.val ⟶ D.val) = g.val ≫ k.val := rfl
 
 /-- The underlying morphism of an `eqToHom` in a `structureFunctor`-fibre is an `eqToHom`. -/
 theorem fiber_coe_eqToHom {U : C}
     {A B : (CategoricalPullbackOver.structureFunctor (pX := pX) (pY := pY)
       (pS := pS) (F := F) (G := G)).Fiber U} (e : A = B) :
-    ((eqToHom e : A ⟶ B).1 : A.1 ⟶ B.1) = eqToHom (congrArg Subtype.val e) := by
+    ((eqToHom e : A ⟶ B).val : A.val ⟶ B.val) = eqToHom (congrArg Subtype.val e) := by
   cases e; rfl
 
 /-- **Stacks 02XI.** Composing the comparison functor with its inverse gives the identity on the

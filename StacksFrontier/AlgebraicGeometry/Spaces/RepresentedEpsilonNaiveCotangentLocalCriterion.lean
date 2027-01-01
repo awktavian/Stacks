@@ -32,6 +32,14 @@ to statements about sections:
   hypotheses of the quasi-isomorphism criterion, from the adjuncts on kernels and cokernels.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasSheafify_representedSmallEtale_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.hasSheafify_representedZariski_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.isContinuous_representedEpsilonFunctor
+attribute [local instance]
+  AlgebraicGeometry.Space.wEqualsLocallyBijective_representedSmallEtale_addCommGrpCat
+attribute [local instance]
+  AlgebraicGeometry.Space.wEqualsLocallyBijective_representedZariski_addCommGrpCat
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -142,7 +150,7 @@ theorem isIso_cokernel_map_representedEpsilonNaiveCotangentMap
     (h : IsIso (((representedEpsilonModuleAdjunction B S hS U).homEquiv _ _).symm κ)) :
     IsIso (cokernel.map _ _ ((representedEpsilonNaiveCotangentMap B S hS φ).f (-1))
       ((representedEpsilonNaiveCotangentMap B S hS φ).f 0)
-      ((representedEpsilonNaiveCotangentMap B S hS φ).comm (-1) 0).symm) := by
+      ((representedEpsilonNaiveCotangentMap B S hS φ).comm (-1) 0)) := by
   refine (representedEpsilonModuleAdjunction B S hS U).isIso_cokernel_map_of_isIso_homEquiv_symm
     ((representedZariskiToposNaiveCotangentComplex B S hS φ).d (-1) 0)
     ((representedSpaceNaiveCotangentComplex B S hS φ).d (-1) 0) _ _ _ κ ?_ h

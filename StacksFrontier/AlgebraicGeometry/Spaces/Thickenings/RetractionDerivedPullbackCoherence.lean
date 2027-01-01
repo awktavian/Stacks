@@ -36,9 +36,11 @@ Nothing here is registered.
 * [Stacks Project, Tag 0DLL](https://stacks.math.columbia.edu/tag/0DLL)
 -/
 
-@[expose] public noncomputable section
+attribute [local instance] AlgebraicGeometry.Space.modulePullbackDataTopos_additive
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedToposHom_pullbackModules_additive
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Deformation.Artin Deformation.ComplexLift
   Stacks.TensorByBaseModule Stacks.Cohomology.DerivedPullbackOfToposHom
@@ -118,16 +120,16 @@ variable {k : Type u} [CommRing k] {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : 
   {toS : Spec (.of k) ⟶ S} {hk : B.Contains (Spec (.of k))} {V : SiteModule k B}
   {X X' : AlgebraicSpaces B S hS} {i : X ⟶ X'} (hi : IsThickeningHom B S hS i)
   {q : X' ⟶ X} (h : i ≫ q = 𝟙 X) {hq : yoneda.relativelyRepresentable q.hom}
-  {p : X.1 ⟶ yoneda.obj (algebraOver k B S hS toS hk)}
-  {p' : X'.1 ⟶ yoneda.obj (squareZeroOver k B S hS toS V)}
+  {p : X.obj ⟶ yoneda.obj (algebraOver k B S hS toS hk)}
+  {p' : X'.obj ⟶ yoneda.obj (squareZeroOver k B S hS toS V)}
   {τ : squareZeroOver k B S hS toS V ⟶ algebraOver k B S hS toS hk}
   (hip : i.hom ≫ p' = p ≫ yoneda.map (squareZeroArrow k B S hS toS hk V))
   (hpb : IsPullback q.hom p' p (yoneda.map τ))
   (hβτ : squareZeroArrow k B S hS toS hk V ≫ τ = 𝟙 _)
   [HasDerivedCategory.{d} (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
-    (sqZeroExtSheafAnySite (structureSheaf B S hS X.1 X.2)
-      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1)
-        (structureSheaf B S hS X.1 X.2) (SheafOfModules.unit _)
+    (sqZeroExtSheafAnySite (structureSheaf B S hS X.obj X.property)
+      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
+        (structureSheaf B S hS X.obj X.property) (SheafOfModules.unit _)
         (squareZeroCoefficientMap k B S hS toS hk p)).obj V.obj))))]
 
 /-- `AlgebraicGeometry.Space.squareZeroDerivedComparison` at a complex, unfolded: the derived
@@ -136,9 +138,9 @@ with degreewise pullback, and `AlgebraicGeometry.Space.squareZeroPullbackIso` ap
 degreewise. -/
 theorem squareZeroDerivedComparison_app_aux
     (M : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
-      (sqZeroExtSheafAnySite (structureSheaf B S hS X.1 X.2)
-        ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1)
-          (structureSheaf B S hS X.1 X.2) (SheafOfModules.unit _)
+      (sqZeroExtSheafAnySite (structureSheaf B S hS X.obj X.property)
+        ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
+          (structureSheaf B S hS X.obj X.property) (SheafOfModules.unit _)
           (squareZeroCoefficientMap k B S hS toS hk p)).obj V.obj)))) ℤ) :
     (squareZeroDerivedComparison (hq := hq) hi h hip hpb hβτ).app M =
       𝟙 _ ≫ 𝟙 _ ≫ (derivedPull B S hS (hasDerivedModulePullbacks B S hS) i).map
@@ -158,9 +160,9 @@ derived pullback with degreewise pullback, and `AlgebraicGeometry.Space.squareZe
 applied degreewise. -/
 theorem squareZeroDerivedComparison_app
     (M : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
-      (sqZeroExtSheafAnySite (structureSheaf B S hS X.1 X.2)
-        ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1)
-          (structureSheaf B S hS X.1 X.2) (SheafOfModules.unit _)
+      (sqZeroExtSheafAnySite (structureSheaf B S hS X.obj X.property)
+        ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
+          (structureSheaf B S hS X.obj X.property) (SheafOfModules.unit _)
           (squareZeroCoefficientMap k B S hS toS hk p)).obj V.obj)))) ℤ) :
     (squareZeroDerivedComparison (hq := hq) hi h hip hpb hβτ).app M =
       (derivedPull B S hS (hasDerivedModulePullbacks B S hS) i).map
@@ -181,13 +183,13 @@ pullback along `i` with degreewise pullback is the comparison of `T` followed by
 `AlgebraicGeometry.Space.squareZeroComplexPullbackIso`. -/
 theorem squareZeroDerivedPullbackIso_hom_app_Q_comp
     (T : DerivedExtensionOfScalars.{d, u + 1} (sqZeroExtSheafAnySiteProj
-      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1)
-        (structureSheaf B S hS X.1 X.2) (SheafOfModules.unit _)
+      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
+        (structureSheaf B S hS X.obj X.property) (SheafOfModules.unit _)
         (squareZeroCoefficientMap k B S hS toS hk p)).obj V.obj)))
     (N : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
-      (sqZeroExtSheafAnySite (structureSheaf B S hS X.1 X.2)
-        ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1)
-          (structureSheaf B S hS X.1 X.2) (SheafOfModules.unit _)
+      (sqZeroExtSheafAnySite (structureSheaf B S hS X.obj X.property)
+        ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
+          (structureSheaf B S hS X.obj X.property) (SheafOfModules.unit _)
           (squareZeroCoefficientMap k B S hS toS hk p)).obj V.obj)))) ℤ) :
     (squareZeroDerivedPullbackIso (hq := hq) hi h hip hpb hβτ T).hom.app (DerivedCategory.Q.obj N) ≫
         (derivedPull B S hS (hasDerivedModulePullbacks B S hS) i).map
@@ -215,37 +217,37 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {k : Type u} [CommRing k] {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {toS : Spec (.of k) ⟶ S} {hk : B.Contains (Spec (.of k))} {V W : SiteModule k B}
-  {X X'V X'W : AlgebraicSpaces B S hS} {p : X.1 ⟶ yoneda.obj (algebraOver k B S hS toS hk)}
+  {X X'V X'W : AlgebraicSpaces B S hS} {p : X.obj ⟶ yoneda.obj (algebraOver k B S hS toS hk)}
   {iW : X ⟶ X'W} (hiW : IsThickeningHom B S hS iW)
   {qW : X'W ⟶ X} (hW : iW ≫ qW = 𝟙 X) {hqW : yoneda.relativelyRepresentable qW.hom}
-  {p'W : X'W.1 ⟶ yoneda.obj (squareZeroOver k B S hS toS W)}
+  {p'W : X'W.obj ⟶ yoneda.obj (squareZeroOver k B S hS toS W)}
   {τW : squareZeroOver k B S hS toS W ⟶ algebraOver k B S hS toS hk}
   (hipW : iW.hom ≫ p'W = p ≫ yoneda.map (squareZeroArrow k B S hS toS hk W))
   (hpbW : IsPullback qW.hom p'W p (yoneda.map τW))
   (hβτW : squareZeroArrow k B S hS toS hk W ≫ τW = 𝟙 _)
   {H : X'W ⟶ X'V} (hiV : IsThickeningHom B S hS (iW ≫ H))
   {qV : X'V ⟶ X} (hV : (iW ≫ H) ≫ qV = 𝟙 X) {hqV : yoneda.relativelyRepresentable qV.hom}
-  {p'V : X'V.1 ⟶ yoneda.obj (squareZeroOver k B S hS toS V)}
+  {p'V : X'V.obj ⟶ yoneda.obj (squareZeroOver k B S hS toS V)}
   {τV : squareZeroOver k B S hS toS V ⟶ algebraOver k B S hS toS hk}
   (hipV : (iW ≫ H).hom ≫ p'V = p ≫ yoneda.map (squareZeroArrow k B S hS toS hk V))
   (hpbV : IsPullback qV.hom p'V p (yoneda.map τV))
   (hβτV : squareZeroArrow k B S hS toS hk V ≫ τV = 𝟙 _)
   [HasDerivedCategory.{d} (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
-    (sqZeroExtSheafAnySite (structureSheaf B S hS X.1 X.2)
-      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1)
-        (structureSheaf B S hS X.1 X.2) (SheafOfModules.unit _)
+    (sqZeroExtSheafAnySite (structureSheaf B S hS X.obj X.property)
+      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
+        (structureSheaf B S hS X.obj X.property) (SheafOfModules.unit _)
         (squareZeroCoefficientMap k B S hS toS hk p)).obj V.obj))))]
   [HasDerivedCategory.{d'} (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
-    (sqZeroExtSheafAnySite (structureSheaf B S hS X.1 X.2)
-      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1)
-        (structureSheaf B S hS X.1 X.2) (SheafOfModules.unit _)
+    (sqZeroExtSheafAnySite (structureSheaf B S hS X.obj X.property)
+      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
+        (structureSheaf B S hS X.obj X.property) (SheafOfModules.unit _)
         (squareZeroCoefficientMap k B S hS toS hk p)).obj W.obj))))]
 
 /-- The composition comparison of derived pullbacks along `X ⟶ X_W ⟶ X_V` at a complex `N`,
 followed by the comparison along `X ⟶ X_V` with degreewise pullback: Stacks 0D6D read on
 complexes. -/
 theorem squareZero_triangle_inv_app_Q_comp_derivedPullComparison
-    (N : CochainComplex (Modules.{u, u} B S hS X'V.1 X'V.2) ℤ) :
+    (N : CochainComplex (Modules.{u, u} B S hS X'V.obj X'V.property) ℤ) :
     ((smallEtaleDerivedPullbackData B S hS).triangle (rfl : iW ≫ H = iW ≫ H)).inv.app
           (DerivedCategory.Q.obj N) ≫
         (derivedPullComparison B S hS (iW ≫ H)).app N =
@@ -254,7 +256,7 @@ theorem squareZero_triangle_inv_app_Q_comp_derivedPullComparison
         (derivedPullComparison B S hS iW).app
           ((((modulePullbackDataTopos B S hS).pull H).mapHomologicalComplex
             (ComplexShape.up ℤ)).obj N) ≫
-        (DerivedCategory.Q (C := Modules.{u, u} B S hS X.1 X.2)).map
+        (DerivedCategory.Q (C := Modules.{u, u} B S hS X.obj X.property)).map
           ((NatTrans.mapHomologicalComplex
             ((RingedToposHom.pullbackModulesCompIso (smallEtaleRingedToposHom B S hS iW)
                 (smallEtaleRingedToposHom B S hS H)).symm ≪≫

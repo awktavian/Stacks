@@ -99,7 +99,7 @@ scheme of the site. -/
 theorem mk_limitBaseIdeal_lt_cutoff :
     #((limitBaseIdeal ξ hsurj hsq e cR hcR c eLimit hc).val.obj
       (op (Space.selfChart B S hS c.pt))) < B.cutoff := by
-  refine (Cardinal.mk_le_of_injective (f := fun x => x.1) fun a b h => Subtype.ext h).trans_lt ?_
+  refine (Cardinal.mk_le_of_injective (f := fun x => x.val) fun a b h => Subtype.ext h).trans_lt ?_
   exact Space.mk_sections_structureRingSheaf_lt_cutoff B S hS (schemeSpace c.pt)
     (Space.selfChart B S hS c.pt)
 

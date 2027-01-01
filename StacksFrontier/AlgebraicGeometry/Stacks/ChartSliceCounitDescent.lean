@@ -123,7 +123,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {𝒳 : Type v} [Category.{w} 𝒳] (p : 𝒳 ⥤ BigFppfOver B S hS)
   (hp : p.IsFiberedInGroupoids)
   (e : StacksRepresentableCFG.EquivalenceOver p
-    (presheafOfCategories (X.1 ⋙ typeToCat)).p)
+    (presheafOfCategories (X.obj ⋙ typeToCat)).p)
 
 /-- **The statement about objects the source's proof of Stacks 0GQD reduces to.**  For an étale
 chart `W` of the algebraic space `X` and a Zariski open `V` of the scheme below the chart object
@@ -139,16 +139,16 @@ of the chart statement settles its conclusion at a chart object.
 
 It is a theorem, `AlgebraicGeometry.Space.chartSliceOpensAreCharts`. -/
 abbrev ChartSliceOpensAreCharts : Prop :=
-  ∀ (W : SmallEtale B S hS X.1)
-      (V : (FibredSite.baseScheme' B S hS p ((restrictionFunctor B S hS X.1 p e).obj W)).Opens),
-    ∃ W' : SmallEtale B S hS X.1,
-      Nonempty ((restrictionFunctor B S hS X.1 p e).obj W' ≅
+  ∀ (W : SmallEtale B S hS X.obj)
+      (V : (FibredSite.baseScheme' B S hS p ((restrictionFunctor B S hS X.obj p e).obj W)).Opens),
+    ∃ W' : SmallEtale B S hS X.obj,
+      Nonempty ((restrictionFunctor B S hS X.obj p e).obj W' ≅
         ((FibredSite.localizationEquivalence' B S hS p hp
-              ((restrictionFunctor B S hS X.1 p e).obj W)).inverse.obj
+              ((restrictionFunctor B S hS X.obj p e).obj W)).inverse.obj
             ((BigFppfOver.opensToBig B
-              (FibredSite.baseScheme' B S hS p ((restrictionFunctor B S hS X.1 p e).obj W))
+              (FibredSite.baseScheme' B S hS p ((restrictionFunctor B S hS X.obj p e).obj W))
               (FibredSite.contains_baseScheme' B S hS p
-                ((restrictionFunctor B S hS X.1 p e).obj W))).obj V)).left)
+                ((restrictionFunctor B S hS X.obj p e).obj W))).obj V)).left)
 
 include hp in
 /-- **The functor of the equivalence of Stacks 06WI at a chart object is the chart-local
@@ -164,7 +164,7 @@ the bounded category it was read off.
 This is the comparison the object-level half of Remark 0GQA,
 `AlgebraicGeometry.Space.chartLocalSliceFunctor_comp_overPost`, is stated against; having it as
 an equality is what lets that half be used on the inverse, which has no formula on objects. -/
-theorem localizationEquivalence_functor_eq_chartLocalOverPost (W : SmallEtale B S hS X.1) :
+theorem localizationEquivalence_functor_eq_chartLocalOverPost (W : SmallEtale B S hS X.obj) :
     (FibredSite.localizationEquivalence' B S hS p hp
         (restrictionChartObject B S hS X p e W)).functor =
       chartLocalOverPost B S hS X p e W :=
@@ -174,7 +174,7 @@ theorem localizationEquivalence_functor_eq_chartLocalOverPost (W : SmallEtale B 
 to the object Descent, Proposition 03DX (1) on the slice names.**  Both sides are the open
 immersion of `V`, read in the big fppf slice at that scheme; the small étale site it passes
 through has the same size cutoff, so the change of bounded category is the identity on it. -/
-theorem chartLocalInclusion_obj_opensObj (W : SmallEtale B S hS X.1)
+theorem chartLocalInclusion_obj_opensObj (W : SmallEtale B S hS X.obj)
     (V : (FibredSite.baseScheme' B S hS p (restrictionChartObject B S hS X p e W)).Opens) :
     (chartLocalInclusion B S hS X p e W).obj
         (_root_.AlgebraicGeometry.SmallEtale.opensObj (associatedBigEtaleSite B) _ _ V) =
@@ -206,7 +206,7 @@ there, and `CategoryTheory.Over.forget` reads the isomorphism in `𝒳`. -/
 theorem chartSliceOpensAreCharts : ChartSliceOpensAreCharts B S hS X p hp e := by
   intro W V
   let T : _root_.AlgebraicGeometry.SmallEtale (associatedBigEtaleSite B)
-      (p.obj (restrictionChartObject B S hS X p e W)).left.1
+      (p.obj (restrictionChartObject B S hS X p e W)).left.obj
       (Stack.contains_base B (associatedBigEtaleSite B) rfl S hS p
         (restrictionChartObject B S hS X p e W)) :=
     _root_.AlgebraicGeometry.SmallEtale.opensObj (associatedBigEtaleSite B) _ _ V
@@ -245,7 +245,7 @@ theorem chartSliceCounitIsIso
     ChartSliceCounitIsIso.{u, v, w, u} B S hS X p hp e := by
   intro M W
   refine FibredSite.isIso_of_isIso_val_app_localizationOpens B S hS p hp SiteKind.etale
-    ((restrictionFunctor B S hS X.1 p e).obj W)
+    ((restrictionFunctor B S hS X.obj p e).obj W)
     (Stacks.SheafOfModules.isQuasicoherentOnSite_over _
       (isQuasicoherentOnSite_projectionModulePullback B S hS X p hp e _ (hres M)) _)
     (Stacks.SheafOfModules.isQuasicoherentOnSite_over _
@@ -276,7 +276,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {𝒳 : Type (u + 1)} [Category.{u} 𝒳] (p : 𝒳 ⥤ BigFppfOver B S hS)
   (hp : p.IsFiberedInGroupoids)
   (e : StacksRepresentableCFG.EquivalenceOver p
-    (presheafOfCategories (X.1 ⋙ typeToCat)).p)
+    (presheafOfCategories (X.obj ⋙ typeToCat)).p)
 
 include hp in
 /-- **Stacks 0GQD's glueing input, unconditionally**, for `𝒳 : Type (u + 1)` with

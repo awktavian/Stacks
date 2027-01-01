@@ -143,9 +143,9 @@ theorem properCyclePushforward_cycleFamilySum_apply (sX : X ⟶ D.space) (hX : D
     (c : ∀ j, CycleGroup D ((W j).subspace.ι ≫ sX) k)
     (Z' : IntegralClosedSubspace D.site D.base D.base_mem Y) :
     (properCyclePushforward D sX hX sY hY hpB hp k
-        (cycleFamilySum D sX hX W hWfin k c)).1 Z' =
+        (cycleFamilySum D sX hX W hWfin k c)).val Z' =
       ∑ᶠ j : J, (properCyclePushforward D sX hX sY hY hpB hp k
-        (integralClosedSubspacePushforward D sX hX (W j) k (c j))).1 Z' := by
+        (integralClosedSubspacePushforward D sX hX (W j) k (c j))).val Z' := by
   obtain ⟨V, hV, hVfin⟩ := locallyFinite_subspacePointSet_closureImage_of_isQuasiCompact D sX hX
     sY hY hpB hp W hWfin (Z'.ambientGenericPoint D.site D.base D.base_mem)
   have hηZ' : Z'.ambientGenericPoint D.site D.base D.base_mem ∈
@@ -156,18 +156,18 @@ theorem properCyclePushforward_cycleFamilySum_apply (sX : X ⟶ D.space) (hX : D
       (IntegralClosedSubspace.closureImage D.site D.base D.base_mem hY.1
         (D.isDecentSpace_of_isGood sY hY) p (W j)).subspace ∩ V).Nonempty} with hT
   set S : Set (IntegralClosedSubspace D.site D.base D.base_mem X) :=
-    ⋃ j ∈ T, {Z | (integralClosedSubspacePushforward D sX hX (W j) k (c j)).1 Z ≠ 0 ∧
+    ⋃ j ∈ T, {Z | (integralClosedSubspacePushforward D sX hX (W j) k (c j)).val Z ≠ 0 ∧
       IntegralClosedSubspace.closureImage D.site D.base D.base_mem hY.1
         (D.isDecentSpace_of_isGood sY hY) p Z = Z'} with hS
   have hSfin : S.Finite := hVfin.biUnion fun j _ =>
     finite_properCycleFibre D sX hX sY hY hpB hp
-      (integralClosedSubspacePushforward D sX hX (W j) k (c j)).1
-      (integralClosedSubspacePushforward D sX hX (W j) k (c j)).2.1 Z'
+      (integralClosedSubspacePushforward D sX hX (W j) k (c j)).val
+      (integralClosedSubspacePushforward D sX hX (W j) k (c j)).property.1 Z'
   have hvan : (Function.support fun s : IntegralClosedSubspace D.site D.base D.base_mem X × J =>
-        (integralClosedSubspacePushforward D sX hX (W s.2) k (c s.2)).1 s.1 *
+        (integralClosedSubspacePushforward D sX hX (W s.2) k (c s.2)).val s.1 *
           properCycleMult D sX hX sY hY p s.1 Z') ⊆ S ×ˢ T := by
     rintro ⟨Z, j⟩ hmem
-    have hne : (integralClosedSubspacePushforward D sX hX (W j) k (c j)).1 Z *
+    have hne : (integralClosedSubspacePushforward D sX hX (W j) k (c j)).val Z *
         properCycleMult D sX hX sY hY p Z Z' ≠ 0 := hmem
     have hZne := left_ne_zero_of_mul hne
     have him := ((properCycleMult_ne_zero_iff D sX hX sY hY p Z Z').1
@@ -187,14 +187,14 @@ theorem properCyclePushforward_cycleFamilySum_apply (sX : X ⟶ D.space) (hX : D
     exact ⟨Set.mem_biUnion hjT ⟨hZne, him⟩, hjT⟩
   rw [properPushforward_apply]
   have hterm : ∀ Z : IntegralClosedSubspace D.site D.base D.base_mem X,
-      (cycleFamilySum D sX hX W hWfin k c).1 Z * properCycleMult D sX hX sY hY p Z Z' =
-        ∑ᶠ j : J, (integralClosedSubspacePushforward D sX hX (W j) k (c j)).1 Z *
+      (cycleFamilySum D sX hX W hWfin k c).val Z * properCycleMult D sX hX sY hY p Z Z' =
+        ∑ᶠ j : J, (integralClosedSubspacePushforward D sX hX (W j) k (c j)).val Z *
           properCycleMult D sX hX sY hY p Z Z' := fun Z => by
     rw [cycleFamilySum_apply, finsum_mul]
   rw [finsum_congr hterm,
     Stacks.Chow.finsum_finsum_comm_of_finite_support
       (fun (Z : IntegralClosedSubspace D.site D.base D.base_mem X) (j : J) =>
-        (integralClosedSubspacePushforward D sX hX (W j) k (c j)).1 Z *
+        (integralClosedSubspacePushforward D sX hX (W j) k (c j)).val Z *
           properCycleMult D sX hX sY hY p Z Z')
       ((hSfin.prod hVfin).subset hvan)]
   exact finsum_congr fun j => (properPushforward_apply D sX hX sY hY hpB hp k _ Z').symm
@@ -306,7 +306,7 @@ theorem cycleGroup_eq_zero_of_deltaDimension_lt (sY : Y ⟶ D.space) (hY : D.IsG
     (hk : deltaDimension D sY W' < k) (c : CycleGroup D (W'.subspace.ι ≫ sY) k) : c = 0 := by
   refine Subtype.ext (funext fun T => ?_)
   by_contra hne
-  have hdim := c.2.2 T hne
+  have hdim := c.property.2 T hne
   have hle := IntegralClosedSubspace.deltaDimension_comp_ι_le D sY hY W' T
   rw [hdim] at hle
   exact absurd (hle.trans_lt hk) (lt_irrefl k)
@@ -510,7 +510,7 @@ theorem isPrincipalDivisorCycleOfGood_properCyclePushforward_subspace (sX : X �
   have hdom : IsDominant D.site D.base D.base_mem q := by
     have _ : IrreducibleSpace (points D.site D.base D.base_mem W'.subspace.toFunctor) :=
       W'.isIntegralSpace.2.2
-    show DenseRange _
+    change DenseRange _
     rw [DenseRange, dense_iff_closure_eq, Set.eq_univ_iff_forall]
     intro y
     have hmem : Space.genericPoint D.site D.base D.base_mem hW'g.1 W'.isIntegralSpace ∈
@@ -648,27 +648,27 @@ theorem isRationallyEquivalentToZeroCanonical_properCyclePushforward_of_principa
     · exact cycleGroup_eq_zero_of_deltaDimension_lt D sY hY (W' j) k hlt (d j)
   set S : Set J := {j : J | deltaDimension D sY (W' j) = k + 1} with hSdef
   have hsupp : ∀ j : J,
-      (integralClosedSubspacePushforward D sY hY (W' j) k (d j)).1
+      (integralClosedSubspacePushforward D sY hY (W' j) k (d j)).val
         ≠ (0 : IntegralClosedSubspace D.site D.base D.base_mem Y → ℤ) → j ∈ S := by
     intro j hj
     by_contra hjS
     refine hj ?_
     rw [(hdich j).2 hjS, map_zero]
     rfl
-  refine ⟨↥S, fun jj => W' jj.1, hW'fin.comp_injective Subtype.val_injective,
-    fun jj => d jj.1, fun jj => jj.2, fun jj => (hdich jj.1).1 jj.2, ?_⟩
+  refine ⟨↥S, fun jj => W' jj.val, hW'fin.comp_injective Subtype.val_injective,
+    fun jj => d jj.val, fun jj => jj.property, fun jj => (hdich jj.val).1 jj.property, ?_⟩
   refine Subtype.ext (funext fun Z' => ?_)
   rw [properCyclePushforward_cycleFamilySum_apply D sX hX sY hY hpB hp.2.1.2 k W hWfin c Z',
     cycleFamilySum_apply]
-  have hGsub : (∑ᶠ j : J, (integralClosedSubspacePushforward D sY hY (W' j) k (d j)).1 Z') =
-      ∑ᶠ jj : ↥S, (integralClosedSubspacePushforward D sY hY (W' jj.1) k (d jj.1)).1 Z' :=
+  have hGsub : (∑ᶠ j : J, (integralClosedSubspacePushforward D sY hY (W' j) k (d j)).val Z') =
+      ∑ᶠ jj : ↥S, (integralClosedSubspacePushforward D sY hY (W' jj.val) k (d jj.val)).val Z' :=
     ((finsum_mem_univ _).symm.trans
         (finsum_mem_inter_support_eq' _ Set.univ S fun j hj =>
           ⟨fun _ => hsupp j fun hzero => hj (by rw [hzero]; rfl),
             fun _ => Set.mem_univ j⟩)).trans
       (finsum_set_coe_eq_finsum_mem S).symm
   refine (finsum_congr fun j => ?_).trans hGsub
-  exact congrArg (fun β : CycleGroup D sY k => β.1 Z')
+  exact congrArg (fun β : CycleGroup D sY k => β.val Z')
     (properCyclePushforward_integralClosedSubspacePushforward_closureImage D sX hX sY hY hpB hp
       (W j) (W' j) (q j) (hq j) k (c j))
 

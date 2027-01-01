@@ -80,7 +80,7 @@ theorem hodge_finiteProjectionInjective [IsAlgClosed k] [CharZero k] :
       (Stacks.WeilDeRham.projectiveSpace k d).obj.hom (𝟙 _) (hodgeSquare_w f) (2 * (d : ℤ))) :=
     (DirectSum.map_injective _).2 fun i =>
       injective_hodgePullback_of_charZero f₀ hsyn e (projToSpecCoeff k d) X.obj.hom
-        (hodgeSquare_w f) he i.1.1 i.1.2
+        (hodgeSquare_w f) he i.val.1 i.val.2
   rw [hinj (hx.trans (map_zero _).symm)]
   exact map_zero _
 

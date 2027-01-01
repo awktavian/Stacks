@@ -46,6 +46,13 @@ Everything below lives in the namespace `Crystalline.GlobalCrystallineSituation.
 * [Stacks Project, Tag 03CG](https://stacks.math.columbia.edu/tag/03CG)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Abelian CategoryTheory.Limits AlgebraicGeometry Opposite
@@ -59,8 +66,13 @@ namespace Crystalline.GlobalCrystallineSituation.SmallSite
 variable (S : GlobalCrystallineSituation.{u})
 
 /-- Abelian sheaves on the affine crystalline site admit sheafification, with the coefficients in
-the universe of the objects of the site. -/
-instance instHasSheafifyAffine :
+the universe of the objects of the site.
+
+Not an instance: instance search finds this through Mathlib's plus construction
+(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover` and
+the generic `WEqualsLocallyBijective` instance), so that the abelian structures built on it have one
+elaborated form; use it by name only where a term is wanted. -/
+theorem instHasSheafifyAffine :
     HasSheafify (affineTopology S) AddCommGrpCat.{u + 1} :=
   GrothendieckTopology.hasSheafify_addCommGrpCat.{u + 1, u, u + 1} _
 

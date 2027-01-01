@@ -396,7 +396,8 @@ version is kept because it needs no hypothesis on `𝒩` at all.
 
 The key formula itself, Stacks 0EQV, **is** proved, unconditionally and axiom-clean:
 `AlgebraicGeometry.Space.keyFormula_of_ne_zero` of
-`StacksFrontier.AlgebraicGeometry.Spaces.Chow.KeyFormulaProof.Headline`, at the canonical choices and
+`StacksFrontier.AlgebraicGeometry.Spaces.Chow.KeyFormulaProof.Headline`, at the canonical choices
+and
 for the constructed tame-symbol sum, from which Stacks 0EQX follows there as
 `AlgebraicGeometry.Space.canonicalFirstChernCap_divisor_comm`.  What is still open is only the
 *predicate* `AlgebraicGeometry.Space.KeyFormula` of
@@ -413,7 +414,8 @@ invertible, which is the section's own hypothesis, t W and the dimension functio
 and not carried, see \
 firstChernCapCycleMap_divisorCycleAt_eq_componentDivisorSum_of_isInvertible. hdim is Stacks \
 0EPZ. The key formula 0EQV IS proved, unconditionally and axiom-clean, as keyFormula_of_ne_zero \
-of StacksFrontier.AlgebraicGeometry.Spaces.Chow.KeyFormulaProof.Headline, and 0EQX follows there as \
+of StacksFrontier.AlgebraicGeometry.Spaces.Chow.KeyFormulaProof.Headline, and 0EQX follows there \
+as \
 canonicalFirstChernCap_divisor_comm; what is still open is only the quantified predicate \
 KeyFormula of KeyFormulaCycleIdentities, which ranges over the component rules of 0EQJ and the \
 tame-symbol divisors"]
@@ -486,9 +488,9 @@ theorem locallyFinite_subspacePointSet_divisorSupport
       if divisorCoefficients.{u, z} D.site D.base D.base_mem hX.1 hdec L s ratio W = 0 then ∅
       else W.support D.site D.base D.base_mem X) :
     LocallyFinite fun i : divisorSupport.{u, z} D sX hX hdec L s ratio =>
-      subspacePointSet D.site D.base D.base_mem X (i.1).subspace := by
+      subspacePointSet D.site D.base D.base_mem X (i.val).subspace := by
   refine (hfin.comp_injective Subtype.val_injective).subset fun i => ?_
-  simp [i.2]
+  simp [i.property]
 
 /-- **Stacks 0EQU over the prime divisors of nonzero order.**  The cycle identity of Section 0EQU
 for the smallest family it may be taken over: the prime divisors along which `s` has nonzero order
@@ -528,18 +530,18 @@ theorem firstChernCapCycleMap_divisorCycleAt_eq_componentDivisorSum_divisorSuppo
         (divisorCycleAt.{u, z} D sX hX hdec L s ratio hfin hint d hd hn hk) =
       cycleFamilySum D sX hX
         (fun i : divisorSupport.{u, z} D sX hX hdec L s ratio =>
-          (i.1).toIntegralClosedSubspace D.site D.base D.base_mem)
+          (i.val).toIntegralClosedSubspace D.site D.base D.base_mem)
         (locallyFinite_subspacePointSet_divisorSupport.{u, z} D sX hX hdec L s ratio hfin) k
-        (fun i => orderOfVanishingSection.{u, z} D.site D.base D.base_mem hX.1 hdec i.1 L s
-          (ratio i.1) •
+        (fun i => orderOfVanishingSection.{u, z} D.site D.base D.base_mem hX.1 hdec i.val L s
+          (ratio i.val) •
             componentDivisorCycleRule sX hX setup N k t ratioN dimN hdimN hfinN
-              ((i.1).toIntegralClosedSubspace D.site D.base D.base_mem)
-              ((deltaDimension_toIntegralClosedSubspace D sX hX hint d hd hn i.1).trans
+              ((i.val).toIntegralClosedSubspace D.site D.base D.base_mem)
+              ((deltaDimension_toIntegralClosedSubspace D sX hX hint d hd hn i.val).trans
                 hk.symm)) :=
   firstChernCapCycleMap_divisorCycleAt_eq_componentDivisorSum D sX hX hdec setup L N t
     ratioN dimN hdimN hfinN s ratio hfin hint d hd hn hk Subtype.val Subtype.val_injective
     (locallyFinite_subspacePointSet_divisorSupport.{u, z} D sX hX hdec L s ratio hfin)
-    (fun i => (deltaDimension_toIntegralClosedSubspace D sX hX hint d hd hn i.1).trans hk.symm)
+    (fun i => (deltaDimension_toIntegralClosedSubspace D sX hX hint d hd hn i.val).trans hk.symm)
     fun W hW => ⟨⟨W, hW⟩, rfl⟩
 
 /-! ### The identity with the component section and dimension function produced -/
@@ -576,7 +578,8 @@ mention the ratio, is proved and applies to `t_W` because `t_W` is regular, by
 
 The key formula itself, Stacks 0EQV, **is** proved, unconditionally and axiom-clean:
 `AlgebraicGeometry.Space.keyFormula_of_ne_zero` of
-`StacksFrontier.AlgebraicGeometry.Spaces.Chow.KeyFormulaProof.Headline`, at the canonical choices and
+`StacksFrontier.AlgebraicGeometry.Spaces.Chow.KeyFormulaProof.Headline`, at the canonical choices
+and
 for the constructed tame-symbol sum, from which Stacks 0EQX follows there as
 `AlgebraicGeometry.Space.canonicalFirstChernCap_divisor_comm`.  What is still open is only the
 *predicate* `AlgebraicGeometry.Space.KeyFormula` of
@@ -590,7 +593,8 @@ Stacks 0EDN dimension function on W is the one on X pulled back along the closed
 What is carried on W is the Stacks 0EPR ratio family and the Stacks 0EPS local finiteness of \
 the prime divisors of nonzero order, both blocked by LocalRatio being an unconstrained function \
 type. hdim is Stacks 0EPZ. The key formula 0EQV IS proved, unconditionally and axiom-clean, as \
-keyFormula_of_ne_zero of StacksFrontier.AlgebraicGeometry.Spaces.Chow.KeyFormulaProof.Headline, and \
+keyFormula_of_ne_zero of StacksFrontier.AlgebraicGeometry.Spaces.Chow.KeyFormulaProof.Headline, \
+and \
 0EQX follows there as canonicalFirstChernCap_divisor_comm; what is still open is only the \
 quantified predicate KeyFormula of KeyFormulaCycleIdentities, which ranges over the component \
 rules of 0EQJ and the tame-symbol divisors"]
@@ -681,16 +685,16 @@ theorem firstChernCapCycleMap_divisorCycleAt_eq_componentDivisorSum_divisorSuppo
         (divisorCycleAt.{u, z} D sX hX hdec L s ratio hfin hint d hd hn hk) =
       cycleFamilySum D sX hX
         (fun i : divisorSupport.{u, z} D sX hX hdec L s ratio =>
-          (i.1).toIntegralClosedSubspace D.site D.base D.base_mem)
+          (i.val).toIntegralClosedSubspace D.site D.base D.base_mem)
         (locallyFinite_subspacePointSet_divisorSupport.{u, z} D sX hX hdec L s ratio hfin) k
-        (fun i => orderOfVanishingSection.{u, z} D.site D.base D.base_mem hX.1 hdec i.1 L s
-          (ratio i.1) •
+        (fun i => orderOfVanishingSection.{u, z} D.site D.base D.base_mem hX.1 hdec i.val L s
+          (ratio i.val) •
             componentDivisorCycleRule sX hX setup N k
               (componentMeromorphicSection sX hX setup N hN) ratioN
               (fun W => subspaceDeltaDimensionFunction D sX hX d W)
               (fun W => subspaceDeltaDimensionFunction_eq_deltaValue D sX hX d hd W) hfinN
-              ((i.1).toIntegralClosedSubspace D.site D.base D.base_mem)
-              ((deltaDimension_toIntegralClosedSubspace D sX hX hint d hd hn i.1).trans
+              ((i.val).toIntegralClosedSubspace D.site D.base D.base_mem)
+              ((deltaDimension_toIntegralClosedSubspace D sX hX hint d hd hn i.val).trans
                 hk.symm)) :=
   firstChernCapCycleMap_divisorCycleAt_eq_componentDivisorSum_divisorSupport.{u, z} D sX hX hdec
     setup L N (componentMeromorphicSection sX hX setup N hN) ratioN

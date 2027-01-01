@@ -131,7 +131,7 @@ that section in the structure sheaf. -/
 theorem stalkIdealMap_germ (U : Opens X) (hx : x ∈ U) (a : (idealPresheaf J).obj (op U)) :
     stalkIdealMap J x
         (TopCat.Presheaf.germ (C := Ab.{u}) (idealPresheaf J).presheaf U x hx a) =
-      X.presheaf.germ U x hx a.1 := by
+      X.presheaf.germ U x hx a.val := by
   refine Eq.trans (congrArg (Stacks.Ample.unitStalkFun X x)
     (TopCat.Presheaf.stalkFunctor_map_germ_apply U x hx
       ((PresheafOfModules.toPresheaf (X.presheaf ⋙ forget₂ CommRingCat RingCat)).map J.ι.val)
@@ -140,8 +140,9 @@ theorem stalkIdealMap_germ (U : Opens X) (hx : x ∈ U) (a : (idealPresheaf J).o
 
 /-- The germ of a section of the subsheaf lies in its ideal of germs. -/
 private theorem germ_mem_stalkIdeal (U : Opens X) (hx : x ∈ U) (a : (idealPresheaf J).obj (op U)) :
-    X.presheaf.germ U x hx a.1 ∈ Stacks.RingedSpace.stalkIdeal (X := X.toLocallyRingedSpace) J x :=
-  (Stacks.RingedSpace.mem_stalkIdeal_iff J).mpr ⟨U, hx, a.1, a.2, rfl⟩
+    X.presheaf.germ U x hx a.val ∈
+        Stacks.RingedSpace.stalkIdeal (X := X.toLocallyRingedSpace) J x :=
+  (Stacks.RingedSpace.mem_stalkIdeal_iff J).mpr ⟨U, hx, a.val, a.property, rfl⟩
 
 /-- The image of `stalkIdealMap` lies in the ideal of germs of sections of the subsheaf. -/
 theorem stalkIdealMap_mem (m : TopCat.Presheaf.stalk (C := Ab.{u}) (idealPresheaf J).presheaf x) :
@@ -159,10 +160,10 @@ theorem stalkIdealMap_injective : Function.Injective (stalkIdealMap J x) := by
   obtain ⟨U, hx, a, rfl⟩ :=
     TopCat.Presheaf.exists_germ_eq (C := Ab.{u}) (idealPresheaf J).presheaf m
   rw [stalkIdealMap_germ J x U hx a] at hm
-  have h0 : X.presheaf.germ U x hx a.1 =
+  have h0 : X.presheaf.germ U x hx a.val =
       X.presheaf.germ ⊤ x (by trivial) (0 : X.presheaf.obj (op ⊤)) := by simpa using hm
   obtain ⟨V, hxV, iVU, iVtop, hV⟩ :=
-    X.presheaf.germ_eq x hx (by trivial) a.1 (0 : X.presheaf.obj (op ⊤)) h0
+    X.presheaf.germ_eq x hx (by trivial) a.val (0 : X.presheaf.obj (op ⊤)) h0
   have hres : (idealPresheaf J).map iVU.op a = 0 := by
     apply Subtype.ext
     refine Eq.trans ?_ (hV.trans (map_zero _))
@@ -189,7 +190,7 @@ noncomputable def stalkIdealEquiv :
     ((stalkIdealMap J x).codRestrict _ (stalkIdealMap_mem J x))
     ⟨fun a b hab => stalkIdealMap_injective J x (congrArg Subtype.val hab),
       fun y => by
-        obtain ⟨m, hm⟩ := stalkIdealMap_surjective_onto J x y.1 y.2
+        obtain ⟨m, hm⟩ := stalkIdealMap_surjective_onto J x y.val y.property
         exact ⟨m, Subtype.ext hm⟩⟩
 
 /-- The identification of the stalk of an ideal subsheaf with its ideal of germs sends the germ
@@ -197,7 +198,7 @@ of a section to that germ. -/
 theorem stalkIdealEquiv_germ (U : Opens X) (hx : x ∈ U) (a : (idealPresheaf J).obj (op U)) :
     (stalkIdealEquiv J x
         (TopCat.Presheaf.germ (C := Ab.{u}) (idealPresheaf J).presheaf U x hx a) : _) =
-      X.presheaf.germ U x hx a.1 :=
+      X.presheaf.germ U x hx a.val :=
   stalkIdealMap_germ J x U hx a
 
 variable {Z : Scheme.{u}}
@@ -218,14 +219,14 @@ theorem definingIdealStalkEquiv_coe (j : Z ⟶ X) [IsImmersion j] (z : Z)
     (definingIdealStalkEquiv j z
         (TopCat.Presheaf.germ (C := Ab.{u})
           (idealPresheaf (definingIdealOfHom j)).presheaf V (j.base z) hz a) : _) =
-      X.presheaf.germ V (j.base z) hz a.1 :=
+      X.presheaf.germ V (j.base z) hz a.val :=
   stalkIdealMap_germ (definingIdealOfHom j) (j.base z) V hz a
 
 /-- The germ of a section of the defining ideal sheaf dies in the local ring of the source. -/
 theorem germ_mem_ker_stalkMap (j : Z ⟶ X) [IsImmersion j] (z : Z)
     (V : Opens X) (hz : j.base z ∈ V)
     (a : (idealPresheaf (definingIdealOfHom j)).obj (op V)) :
-    X.presheaf.germ V (j.base z) hz a.1 ∈ RingHom.ker (j.stalkMap z).hom := by
+    X.presheaf.germ V (j.base z) hz a.val ∈ RingHom.ker (j.stalkMap z).hom := by
   rw [← stalkIdeal_definingIdealOfHom_eq_ker j z]
   exact germ_mem_stalkIdeal _ _ V hz a
 
@@ -286,7 +287,7 @@ theorem exists_conormalSheafStalkCotangentEquiv :
                 i.liftCoborder.toLRSHom.toShHom).unit.app
               ((definingIdeal i).toSheafOfModules)).val.app (op V) s)) =
           (RingHom.ker (i.liftCoborder.stalkMap z).hom).toCotangent
-            ⟨(i.coborderRange.toScheme).presheaf.germ V (i.liftCoborder.base z) hz s.1,
+            ⟨(i.coborderRange.toScheme).presheaf.germ V (i.liftCoborder.base z) hz s.val,
               germ_mem_ker_stalkMap i.liftCoborder z V hz s⟩ := by
   let := (i.liftCoborder.stalkMap z).hom.toAlgebra
   obtain ⟨e₀, he₀⟩ :

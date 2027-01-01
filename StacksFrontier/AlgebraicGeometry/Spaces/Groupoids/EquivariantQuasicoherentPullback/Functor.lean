@@ -114,8 +114,8 @@ theorem modulePullbackFlatten_equivariantConjugate
       actionMap (hB := hB) G hX hY f ≫ action (hB := hB) G Y hY AY)
     (hp : projection (hB := hB) G X hX ≫ asSpaceHom hX hY f =
       actionMap (hB := hB) G hX hY f ≫ projection (hB := hB) G Y hY)
-    (F : Modules.{u, u} 𝒞 S hS (underlyingSpace (hS := hS) Y hY).1
-      (underlyingSpace (hS := hS) Y hY).2)
+    (F : Modules.{u, u} 𝒞 S hS (underlyingSpace (hS := hS) Y hY).obj
+      (underlyingSpace (hS := hS) Y hY).property)
     (α : (modulePullback 𝒞 S hS (action (hB := hB) G Y hY AY)).obj F ⟶
       (modulePullback 𝒞 S hS (projection (hB := hB) G Y hY)).obj F)
     {T : Over B} (hT : IsAlgebraicSpace 𝒞 S hS T.left) (w : T ⟶ G.obj.X ⊗ X) :
@@ -157,8 +157,8 @@ variable (G : GroupAlgebraicSpace 𝒞 S hS B hB) {X Y : Over B}
     actionMap (hB := hB) G hX hY f ≫ action (hB := hB) G Y hY AY)
   (hp : projection (hB := hB) G X hX ≫ asSpaceHom hX hY f =
     actionMap (hB := hB) G hX hY f ≫ projection (hB := hB) G Y hY)
-  (F : Modules.{u, u} 𝒞 S hS (underlyingSpace (hS := hS) Y hY).1
-    (underlyingSpace (hS := hS) Y hY).2)
+  (F : Modules.{u, u} 𝒞 S hS (underlyingSpace (hS := hS) Y hY).obj
+    (underlyingSpace (hS := hS) Y hY).property)
   (α : (modulePullback 𝒞 S hS (action (hB := hB) G Y hY AY)).obj F ⟶
     (modulePullback 𝒞 S hS (projection (hB := hB) G Y hY)).obj F)
 
@@ -350,8 +350,8 @@ theorem equivariantModulePullbackTransition_unit
 morphism of modules on `Y` intertwining two transition morphisms intertwines their inverse
 images. -/
 theorem equivariantModulePullbackTransition_naturality
-    {N : Modules.{u, u} 𝒞 S hS (underlyingSpace (hS := hS) Y hY).1
-      (underlyingSpace (hS := hS) Y hY).2}
+    {N : Modules.{u, u} 𝒞 S hS (underlyingSpace (hS := hS) Y hY).obj
+      (underlyingSpace (hS := hS) Y hY).property}
     (αN : (modulePullback 𝒞 S hS (action (hB := hB) G Y hY AY)).obj N ⟶
       (modulePullback 𝒞 S hS (projection (hB := hB) G Y hY)).obj N) (φ : F ⟶ N)
     (hφ : α ≫ (modulePullback 𝒞 S hS (projection (hB := hB) G Y hY)).map φ =
@@ -384,8 +384,8 @@ section Cocycle
 /-- The right-hand side of the cocycle condition of Stacks 043T, as a chain of `≫`. -/
 theorem equivariantTransitionComposite_eq_comp (G : GroupAlgebraicSpace 𝒞 S hS B hB)
     (X : Over B) (hX : IsAlgebraicSpace 𝒞 S hS X.left) (A : ModObj G.obj.X X)
-    (F : Modules.{u, u} 𝒞 S hS (underlyingSpace (hS := hS) X hX).1
-      (underlyingSpace (hS := hS) X hX).2)
+    (F : Modules.{u, u} 𝒞 S hS (underlyingSpace (hS := hS) X hX).obj
+      (underlyingSpace (hS := hS) X hX).property)
     (α : (modulePullback 𝒞 S hS (action (hB := hB) G X hX A)).obj F ⟶
       (modulePullback 𝒞 S hS (projection (hB := hB) G X hX)).obj F)
     {T : Over B} (hT : IsAlgebraicSpace 𝒞 S hS T.left) (p q r : T ⟶ G.obj.X ⊗ X)
@@ -421,8 +421,8 @@ theorem equivariantModulePullbackTransition_cocycle
       actionMap (hB := hB) G hX hY f ≫ action (hB := hB) G Y hY AY)
     (hp : projection (hB := hB) G X hX ≫ asSpaceHom hX hY f =
       actionMap (hB := hB) G hX hY f ≫ projection (hB := hB) G Y hY)
-    (F : Modules.{u, u} 𝒞 S hS (underlyingSpace (hS := hS) Y hY).1
-      (underlyingSpace (hS := hS) Y hY).2)
+    (F : Modules.{u, u} 𝒞 S hS (underlyingSpace (hS := hS) Y hY).obj
+      (underlyingSpace (hS := hS) Y hY).property)
     (α : (modulePullback 𝒞 S hS (action (hB := hB) G Y hY AY)).obj F ⟶
       (modulePullback 𝒞 S hS (projection (hB := hB) G Y hY)).obj F)
     {T : Over B} (hT : IsAlgebraicSpace 𝒞 S hS T.left) (p q r : T ⟶ G.obj.X ⊗ X)

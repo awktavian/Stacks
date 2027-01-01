@@ -55,8 +55,8 @@ theorem finite_levelIsoSetFamily [Module.Finite ℤ_[ℓ] M] {ι : Type*}
     (h : Nonempty (levelIsoSetFamily M S σ ψ n)) : Finite (levelIsoSetFamily M S σ ψ n) := by
   have := finite_padicQuotientTower_obj (M := M) n
   obtain ⟨e₀⟩ := h
-  have : Finite (S.obj (Opposite.op n)) := Finite.of_equiv _ e₀.1.symm.toEquiv
-  exact Finite.of_injective (fun e : levelIsoSetFamily M S σ ψ n => ⇑e.1)
+  have : Finite (S.obj (Opposite.op n)) := Finite.of_equiv _ e₀.val.symm.toEquiv
+  exact Finite.of_injective (fun e : levelIsoSetFamily M S σ ψ n => ⇑e.val)
     fun a b h => Subtype.ext (LinearEquiv.coe_injective h)
 
 /-- A linear equivalence preserves the submodule `I • ⊤`. -/
@@ -141,14 +141,14 @@ theorem exists_levelIsoSetFamily_reduction {ι : Type*} (ψ : ι → (M ⟶ M))
       padicIdeal ℓ ^ (n + 1) • (⊤ : Submodule ℤ_[ℓ] (S.obj (Opposite.op (n + 1)))))
     (e : levelIsoSetFamily M S σ ψ (n + 1)) :
     ∃ e' : levelIsoSetFamily M S σ ψ n,
-      ∀ x, e'.1 ((S.map (homOfLE (Nat.le_add_right n 1)).op).hom x) =
-        (padicQuotientTransition M n).hom (e.1 x) := by
-  obtain ⟨e', he'⟩ := exists_linearEquiv_padicQuotientTower_reduction S n hsurj hker e.1
+      ∀ x, e'.val ((S.map (homOfLE (Nat.le_add_right n 1)).op).hom x) =
+        (padicQuotientTransition M n).hom (e.val x) := by
+  obtain ⟨e', he'⟩ := exists_linearEquiv_padicQuotientTower_reduction S n hsurj hker e.val
   refine ⟨⟨e', fun i y => ?_⟩, he'⟩
   obtain ⟨x, rfl⟩ := hsurj y
   have hψ := map_app_apply_homOfLE (padicQuotientTowerMap (ψ i)) n
   rw [padicQuotientTower_map_homOfLE] at hψ
-  rw [← map_app_apply_homOfLE (σ i), he', he', e.2]
+  rw [← map_app_apply_homOfLE (σ i), he', he', e.property]
   exact hψ _
 
 open Pointwise in
@@ -173,23 +173,23 @@ theorem exists_iso_padicQuotientTower_of_levels_family [Module.Finite ℤ_[ℓ] 
     finite_levelIsoSetFamily S σ ψ j.unop (hlev j.unop)
   have : ∀ j : ℕᵒᵖ, Nonempty (F.obj j) := fun j => hlev j.unop
   obtain ⟨sec, hsec⟩ := nonempty_sections_of_finite_inverse_system F
-  have hcompat : ∀ n x, (sec (Opposite.op n)).1 (tS n x) =
-      tQ n ((sec (Opposite.op (n + 1))).1 x) := fun n x => by
+  have hcompat : ∀ n x, (sec (Opposite.op n)).val (tS n x) =
+      tQ n ((sec (Opposite.op (n + 1))).val x) := fun n x => by
     have hF : F.map (homOfLE (Nat.le_add_right n 1)).op = TypeCat.ofHom (res n) :=
       Functor.ofOpSequence_map_homOfLE_succ _ n
     rw [← hsec (homOfLE (Nat.le_add_right n 1)).op, hF]
     exact hres n _ x
   let Ehom : S ⟶ padicQuotientTower M := NatTrans.ofOpSequence
-    (fun n => ModuleCat.ofHom (sec (Opposite.op n)).1.toLinearMap) fun n => by
+    (fun n => ModuleCat.ofHom (sec (Opposite.op n)).val.toLinearMap) fun n => by
       ext x
       rw [padicQuotientTower_map_homOfLE]
       exact hcompat n x
   have : ∀ n, IsIso (Ehom.app n) := fun n =>
-    (ConcreteCategory.isIso_iff_bijective _).2 (sec n).1.bijective
+    (ConcreteCategory.isIso_iff_bijective _).2 (sec n).val.bijective
   have : IsIso Ehom := NatIso.isIso_of_isIso_app _
   refine ⟨asIso Ehom, fun i => ?_⟩
   ext n x
-  exact (sec n).2 i x
+  exact (sec n).property i x
 
 end Koenig
 

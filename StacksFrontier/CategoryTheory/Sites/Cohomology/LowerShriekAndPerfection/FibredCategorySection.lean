@@ -133,14 +133,14 @@ private noncomputable def cartesianLiftFunctor_base :
       𝟭 (Over (s.p.obj U)) := by
   let c := Functor.chosenPullbacks s.p
   let x : s.p.Fiber (s.p.obj U) := ⟨U, rfl⟩
-  refine NatIso.ofComponents (fun V => Over.isoMk (eqToIso (c.obj V.hom x).2) ?_) ?_
-  · change eqToHom (c.obj V.hom x).2 ≫ V.hom = s.p.map (c.map V.hom x)
+  refine NatIso.ofComponents (fun V => Over.isoMk (eqToIso (c.obj V.hom x).property) ?_) ?_
+  · change eqToHom (c.obj V.hom x).property ≫ V.hom = s.p.map (c.map V.hom x)
     simpa using (IsHomLift.fac' s.p V.hom (c.map V.hom x)).symm
   · intro V W f
     apply Over.OverMorphism.ext
     change s.p.map ((cartesianLiftFunctor s U).map f).left ≫
-      (eqToIso (c.obj W.hom x).2).hom =
-        (eqToIso (c.obj V.hom x).2).hom ≫ f.left
+      (eqToIso (c.obj W.hom x).property).hom =
+        (eqToIso (c.obj V.hom x).property).hom ≫ f.left
     dsimp [cartesianLiftFunctor]
     simp only [Over.homMk_left]
     rw [IsHomLift.fac' s.p f.left _]
@@ -171,12 +171,14 @@ private noncomputable def cartesianLiftFunctor_lift {X : Over U} {V : Over (s.p.
     (IsStronglyCartesian.fac s.p V.hom ((cartesianLiftFunctor s U).obj V).hom
       (show s.p.map X.hom = f.left ≫ V.hom from (Over.w f).symm) X.hom)
 
-private instance cartesianLiftFunctor_lift_isHomLift {X : Over U} {V : Over (s.p.obj U)}
+private theorem cartesianLiftFunctor_lift_isHomLift {X : Over U} {V : Over (s.p.obj U)}
     (f : (Over.post s.p).obj X ⟶ V) :
     s.p.IsHomLift f.left (cartesianLiftFunctor_lift s U f).left :=
   inferInstanceAs (s.p.IsHomLift f.left
     (IsStronglyCartesian.map s.p V.hom ((cartesianLiftFunctor s U).obj V).hom
       (show s.p.map X.hom = f.left ≫ V.hom from (Over.w f).symm) X.hom))
+
+attribute [local instance] Stacks.Sites.FibredCategory.cartesianLiftFunctor_lift_isHomLift
 
 private lemma cartesianLiftFunctor_lift_comp {X : Over U} {V V' : Over (s.p.obj U)}
     (f : (Over.post s.p).obj X ⟶ V) (g : V ⟶ V') :
@@ -227,7 +229,7 @@ private noncomputable def cartesianLiftFunctor_adj :
             let base : s.p.obj X.left ⟶ V.left :=
               s.p.map g.left ≫ (e.hom.app V).left
             have hgLift : s.p.IsHomLift base g.left := by
-              apply IsHomLift.of_fac' s.p base g.left rfl (c.obj V.hom x).2
+              apply IsHomLift.of_fac' s.p base g.left rfl (c.obj V.hom x).property
               simp [base, e, cartesianLiftFunctor_base]
             have hfac : s.p.map X.hom = base ≫ V.hom :=
               (map_left_comp_cartesianLiftFunctor_base s U g).symm

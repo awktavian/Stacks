@@ -72,6 +72,8 @@ of Tor dimension required of an object of `D_ctf(X_étale, Λ/Iⁿ)`.
 * [Stacks Project, Tag 09B1](https://stacks.math.columbia.edu/tag/09B1)
 -/
 
+attribute [local instance] AlgebraicGeometry.ProEtale.hasExactLimitsOfShape_discrete_nat_modules
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits

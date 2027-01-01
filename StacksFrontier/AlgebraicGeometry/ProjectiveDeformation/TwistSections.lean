@@ -71,6 +71,12 @@ def comp₂ (n : ℤ) :
   (Scheme.Modules.pullbackComp r M).inv.app (G.piece n) ≫
     (Scheme.Modules.pullback r).map (Ψ.app n) ≫ Θ n
 
+/-- `comp₂` unfolded: `(r ≫ M)^* G_n ⟶ r^* M^* G_n ⟶ r^* H_n ⟶ ℒ^{⊗ n}`. -/
+theorem comp₂_def (n : ℤ) :
+    comp₂ L r M Ψ Θ n = (Scheme.Modules.pullbackComp r M).inv.app (G.piece n) ≫
+      (Scheme.Modules.pullback r).map (Ψ.app n) ≫ Θ n :=
+  rfl
+
 /-- The composite `(f ≫ g)^* F ⟶ f^* g^* F ⟶ f^* N ⟶ T` sends the inverse image of `s` along
 `f ≫ g` to `ψ` of the inverse image along `f` of `φ` of the inverse image of `s` along `g`. -/
 private theorem pullbackComp_inv_map_comp_unitApp {X₁ Y Z : Scheme.{u}} (f : X₁ ⟶ Y) (g : Y ⟶ Z)
@@ -111,6 +117,21 @@ theorem comp₂_app_eq (n : ℤ) (O : Q.Opens) (s : Γ(G.piece n, O)) {W : P.Ope
   exact (congrArg (fun z => (Θ n).app (r ⁻¹ᵁ (M ⁻¹ᵁ O)) z)
     (unitApp_map r (H.piece n) h1 y)).trans (hom_app_map (Θ n) (r.preimage_mono h1) _)
 
+/-- `comp₂_app_eq` with the restriction read along a given inclusion
+`h : (r ≫ M)⁻¹ O ≤ r⁻¹ W`, so that both sides are sections over `(r ≫ M)⁻¹ O`.
+
+At concrete morphisms the kernel then does not identify `(r ≫ M)⁻¹ O` with `r⁻¹ (M⁻¹ O)`
+(`Scheme.Hom.comp_preimage`, true by `rfl`) inside the type of a section, which makes it evaluate
+both morphisms on points; callers prove `h` from `Scheme.Hom.comp_preimage` instead. -/
+theorem comp₂_app_eq_of_le (n : ℤ) (O : Q.Opens) (s : Γ(G.piece n, O)) {W : P.Opens}
+    (y : Γ(H.piece n, W)) (h1 : M ⁻¹ᵁ O ≤ W) (h : (r ≫ M) ⁻¹ᵁ O ≤ r ⁻¹ᵁ W)
+    (hΨ : Scheme.Modules.Hom.app (Ψ.app n) (M ⁻¹ᵁ O) (unitApp M (G.piece n) O s) =
+      (Scheme.Modules.presheaf (X := P) (H.piece n)).map (homOfLE h1).op y) :
+    (comp₂ L r M Ψ Θ n).app ((r ≫ M) ⁻¹ᵁ O) (unitApp (r ≫ M) (G.piece n) O s) =
+      (tensorPowerModule X L n).presheaf.map (homOfLE h).op
+        ((Θ n).app (r ⁻¹ᵁ W) (unitApp r (H.piece n) W y)) :=
+  comp₂_app_eq L r M Ψ Θ n O s y h1 hΨ
+
 /-- If `Θ` is multiplicative on inverse images, then so is `comp₂`. -/
 theorem comp₂_unitMul (hΘ : UnitMul L r H Θ) : UnitMul L (r ≫ M) G (comp₂ L r M Ψ Θ) := by
   intro i j O s t
@@ -144,7 +165,7 @@ theorem congrFamily_app (n : ℤ) (O : P.Opens) (s : Γ(G.piece n, O)) :
         ((Θ n).app (r ⁻¹ᵁ O) (unitApp r (G.piece n) O s)) := by
   subst e
   have h : (Scheme.Modules.pullbackCongr (rfl : r' = r')).hom.app (G.piece n) = 𝟙 _ := rfl
-  show (Θ n).app _
+  change (Θ n).app _
     (((Scheme.Modules.pullbackCongr (rfl : r' = r')).hom.app (G.piece n)).app _ _) = _
   rw [h]
   have hid : (homOfLE (preimage_le_of_eq (rfl : r' = r') O)).op = 𝟙 (op (r' ⁻¹ᵁ O)) :=

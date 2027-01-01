@@ -114,7 +114,7 @@ theorem exists_iso_pullbackTensor_over_field (k : Type u) [Field k]
     letI : Linear k (SheafOfModules.{u} Y.left.ringCatSheaf) := modulesLinear k Y
     F.Linear k →
       ∃ (f : Y.left ≅ X.left) (L : Y.left.Modules),
-        Stacks.SheafOfModules.IsInvertible Y.left.presheaf Y.left.ringCatSheaf.2 L ∧
+        Stacks.SheafOfModules.IsInvertible Y.left.presheaf Y.left.ringCatSheaf.property L ∧
         Nonempty (coherentToModules X.left ⋙ pullbackTensor f.hom L ≅
           F ⋙ coherentToModules Y.left) ∧
         f.hom ≫ X.hom = Y.hom :=

@@ -117,7 +117,7 @@ def toBasePoints (F : FppfSheaf B S hS) :
       naturality := by
         intro U V f
         ext x
-        refine ULift.ext _ _ ?_
+        refine ULift.ext ?_
         change B.inclusion.map V.unop.hom =
           B.inclusion.map f.unop.left ≫ B.inclusion.map U.unop.hom
         rw [← B.inclusion.map_comp, Over.w f.unop] }
@@ -157,7 +157,7 @@ induced by the quotient homomorphism `A → A ⧸ K`. -/
 noncomputable abbrev weakIdealStageToSpec {X : FppfSheaf B S hS}
     (P : WeakIdealColimitPresentation B S hS A X) (K : WeakIdeals A) :
     (BigAffineFppf.toScheme B S hS).obj (P.diagram.obj K) ⟶ Spec (.of A) :=
-  (P.quotientIso K).hom ≫ Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk K.1))
+  (P.quotientIso K).hom ≫ Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk K.val))
 
 /-- The morphisms from the stages of a weak-ideal presentation to `Spec A` are compatible with
 the transition morphisms of the presentation: the transition morphisms are induced by the
@@ -167,7 +167,7 @@ theorem map_weakIdealStageToSpec {X : FppfSheaf B S hS}
     (BigAffineFppf.toScheme B S hS).map (P.diagram.map f) ≫
         weakIdealStageToSpec B S hS A P K =
       weakIdealStageToSpec B S hS A P J := by
-  have hle : (K.1 : Ideal A) ≤ J.1 := leOfHom f
+  have hle : (K.val : Ideal A) ≤ J.val := leOfHom f
   rw [weakIdealStageToSpec, ← Category.assoc, P.quotientIso_natural f, Category.assoc,
     ← Spec.map_comp]
   refine congrArg (fun g => (P.quotientIso J).hom ≫ Spec.map g) ?_
@@ -191,7 +191,7 @@ under Yoneda's lemma for sheaves, to the morphism of schemes `Spec (A ⧸ K) ⟶
         simp only [Functor.const_obj_map, Functor.comp_map]
         rw [← Sheaf.sectionEquiv_symm_map]
         refine congrArg (Sheaf.sectionEquiv (BigFppfOver.topology B S hS)).symm ?_
-        exact ULift.ext _ _ (map_weakIdealStageToSpec B S hS A P f) }
+        exact ULift.ext (map_weakIdealStageToSpec B S hS A P f) }
 
 /-- The morphism of sheaves `X ⟶ Spec A` attached to a weak-ideal presentation of `X`: the
 morphism out of the colimit of the stages determined by the morphisms `Spec (A ⧸ K) ⟶ Spec A`.
@@ -244,7 +244,7 @@ theorem weakIdealToSpecPoints_comp_map {X : FppfSheaf B S hS}
   rw [← Category.assoc (colimit.ι _ K) P.colimitIso.inv
       (weakIdealToSpecPoints B S hS A P ≫ (Space.largeSchemePoints B S hS).map fA),
     ← Category.assoc (colimit.ι _ K) P.colimitIso.inv (toBasePoints B S hS X)]
-  refine (Sheaf.sectionEquiv (BigFppfOver.topology B S hS)).injective (ULift.ext _ _ ?_)
+  refine (Sheaf.sectionEquiv (BigFppfOver.topology B S hS)).injective (ULift.ext ?_)
   rw [sectionEquiv_comp_largeSchemePoints_map, sectionEquiv_comp_toBasePoints,
     weakIdealToSpecPoints_comp_stage]
   exact hfA K
@@ -312,7 +312,7 @@ theorem isClosedImmersion_app_mapToSchemeOfWeakIdealColimitPresentation
       ((BigAffineFppf.inclusion B S hS).map c) (weakIdealStagePoint B S hS A P K)
     rw [hfac] at h
     rw [h]
-    show _ ≫ (Sheaf.sectionEquiv (BigFppfOver.topology B S hS)
+    change _ ≫ (Sheaf.sectionEquiv (BigFppfOver.topology B S hS)
       (weakIdealStagePoint B S hS A P K ≫ weakIdealToSpecPoints B S hS A P)).down = _
     rw [weakIdealToSpecPoints_comp_stage]
     rfl

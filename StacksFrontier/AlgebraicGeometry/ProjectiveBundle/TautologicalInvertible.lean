@@ -106,7 +106,7 @@ identity. For invertible `F` the bundle `𝐏(F)` is the base and `𝒪(1)` is `
 tautological datum rather than a degenerate choice; the identification of `𝐏(F)` with the base
 is not formalised here and is not needed. -/
 def TautologicalDatum.ofInvertible (X : Scheme.{u}) (F : X.Modules) [F.IsQuasicoherent]
-    (hF : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 F) :
+    (hF : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property F) :
     TautologicalDatum X F where
   twist := (Scheme.Modules.pullback (projectiveBundleToBase X F)).obj F
   invertible :=
@@ -120,7 +120,7 @@ def TautologicalDatum.ofInvertible (X : Scheme.{u}) (F : X.Modules) [F.IsQuasico
 projection `projectiveBundleToBase X F`. -/
 @[simp] theorem TautologicalDatum.ofInvertible_twist (X : Scheme.{u}) (F : X.Modules)
     [F.IsQuasicoherent]
-    (hF : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 F) :
+    (hF : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property F) :
     (TautologicalDatum.ofInvertible X F hF).twist =
       (Scheme.Modules.pullback (projectiveBundleToBase X F)).obj F :=
   rfl
@@ -129,7 +129,7 @@ projection `projectiveBundleToBase X F`. -/
 `π^*F`. -/
 @[simp] theorem TautologicalDatum.ofInvertible_univ (X : Scheme.{u}) (F : X.Modules)
     [F.IsQuasicoherent]
-    (hF : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 F) :
+    (hF : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property F) :
     (TautologicalDatum.ofInvertible X F hF).univ = 𝟙 _ :=
   rfl
 
@@ -143,8 +143,8 @@ section BaseChange
 
 variable {X Y : Scheme.{u}} (g : X ⟶ Y) (E : Y.Modules) [E.IsQuasicoherent]
   (E' : X.Modules) [E'.IsQuasicoherent] (hE : E' ≅ (Scheme.Modules.pullback g).obj E)
-  (hEY : AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 E)
-  (hEX : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 E')
+  (hEY : AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property E)
+  (hEX : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property E')
 
 /-- **The universal surjection of the base change of the canonical datum is the inverse of the
 canonical identification** `b^*π^*E ≅ π'^*E'`. Its universal surjection being the identity,

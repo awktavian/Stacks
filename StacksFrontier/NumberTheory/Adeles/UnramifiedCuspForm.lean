@@ -77,14 +77,14 @@ namespace Place
 variable {K : Type u} [Field K]
 
 /-- The completion `K_v` of `K` at a place `v`. -/
-public abbrev completion (v : Place K) : Type u := v.1.valuation.Completion
+public abbrev completion (v : Place K) : Type u := v.val.valuation.Completion
 
 /-- The ring of integers `O_v ⊆ K_v`, the valuation subring of the extended valuation. -/
 public abbrev integers (v : Place K) : ValuationSubring v.completion := Valued.v.valuationSubring
 
 /-- The canonical map `K → K_v` from a field into its completion at a place. -/
 public def coeRingHom (v : Place K) : K →+* v.completion :=
-  UniformSpace.Completion.coeRingHom.comp (WithVal.equiv v.1.valuation).symm.toRingHom
+  UniformSpace.Completion.coeRingHom.comp (WithVal.equiv v.val.valuation).symm.toRingHom
 
 end Place
 

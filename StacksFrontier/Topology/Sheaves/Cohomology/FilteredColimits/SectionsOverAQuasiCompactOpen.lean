@@ -115,14 +115,14 @@ theorem isQuasiCompactObject_of_isCompact {X : Type u} [TopologicalSpace X] (U :
     exact Set.mem_iUnion.mpr ⟨i, a.le hxV⟩
   obtain ⟨t, ht⟩ := hU.elim_finite_subcover (fun i => ((𝒰.X i : Opens X) : Set X))
     (fun i => (𝒰.X i).isOpen) hcov
-  refine ⟨{ I₀ := { i // i ∈ t }, X := fun j => 𝒰.X j.1, f := fun j => 𝒰.f j.1 },
-    { s₀ := fun j => j.1, h₀ := fun _ => 𝟙 _ }, ?_, ?_⟩
+  refine ⟨{ I₀ := { i // i ∈ t }, X := fun j => 𝒰.X j.val, f := fun j => 𝒰.f j.val },
+    { s₀ := fun j => j.val, h₀ := fun _ => 𝟙 _ }, ?_, ?_⟩
   · intro x hx
     obtain ⟨i, hi, hxi⟩ := Set.mem_iUnion₂.mp (ht hx)
     exact ⟨𝒰.X i, 𝒰.f i, Sieve.ofArrows_mk _ _ (⟨i, hi⟩ : { i // i ∈ t }), hxi⟩
   · refine t.finite_toSet.subset ?_
     rintro _ ⟨j, rfl⟩
-    exact j.2
+    exact j.property
 
 /-- **The hypothesis of part (4) of Stacks 0738, for a quasi-compact open of a space satisfying
 (H1) and (H2).**  Every covering sieve of `U` is refined by a finite covering of `U` by
@@ -145,8 +145,8 @@ theorem exists_finite_quasiCompact_refinement {X : Type u} [TopologicalSpace X]
   -- The members of the sieve, indexed by themselves, cover `U`; refine that covering.
   obtain ⟨ι, Jf, W, hWopen, hWcomp, hWeq, hWinter, hWref⟩ :=
     hasCofinalCompactRefinements_of_isCompact_isOpen hBasis hInter U.isOpen hU
-      (K := { V : Opens X // ∃ h : V ≤ U, S (homOfLE h) }) (fun k => ((k.1 : Opens X) : Set X))
-      (fun k => k.1.isOpen)
+      (K := { V : Opens X // ∃ h : V ≤ U, S (homOfLE h) }) (fun k => ((k.val : Opens X) : Set X))
+      (fun k => k.val.isOpen)
       (by
         intro x hx
         obtain ⟨V, g, hg, hxV⟩ := hS x hx
@@ -157,8 +157,8 @@ theorem exists_finite_quasiCompact_refinement {X : Type u} [TopologicalSpace X]
     exact Set.subset_biUnion_of_mem hj
   -- The refinement as a family of morphisms of `Opens X` with target `U`.
   refine ⟨{ I₀ := ULift.{u, 0} { j // j ∈ Jf }
-            X := fun j => ⟨W j.down.1, hWopen _ j.down.2⟩
-            f := fun j => homOfLE (hWU _ j.down.2) }, ?_, ?_, ?_, ?_⟩
+            X := fun j => ⟨W j.down.val, hWopen _ j.down.property⟩
+            f := fun j => homOfLE (hWU _ j.down.property) }, ?_, ?_, ?_, ?_⟩
   · exact Finite.of_equiv _ Equiv.ulift.symm
   · intro x hx
     have hx' : x ∈ (U : Set X) := hx
@@ -167,13 +167,13 @@ theorem exists_finite_quasiCompact_refinement {X : Type u} [TopologicalSpace X]
     exact ⟨_, _, Sieve.ofArrows_mk _ _ (ULift.up ⟨j, hj⟩), hxj⟩
   · intro V g hg
     obtain ⟨j, a, rfl⟩ := (Sieve.mem_ofArrows_iff _ _ _).1 hg
-    obtain ⟨k, hk⟩ := hWref _ j.down.2
-    exact S.downward_closed (S.downward_closed k.2.2 (homOfLE hk : _ ⟶ (k.1 : Opens X))) a
+    obtain ⟨k, hk⟩ := hWref _ j.down.property
+    exact S.downward_closed (S.downward_closed k.property.2 (homOfLE hk : _ ⟶ (k.val : Opens X))) a
   · intro j j'
     refine ⟨_, pullback.fst _ _, pullback.snd _ _, IsPullback.of_hasPullback _ _, ?_⟩
     refine isQuasiCompactObject_of_isCompact _ ?_
     rw [CompleteLattice.pullback_eq_inf, Opens.coe_inf]
-    exact hWinter _ j.down.2 _ j'.down.2
+    exact hWinter _ j.down.property _ j'.down.property
 
 /-- **Stacks 009F for sheaves of sets (via Stacks 0738).**  If `X` has a basis of quasi-compact
 opens with quasi-compact pairwise intersections and `U` is a quasi-compact open, then the

@@ -88,10 +88,10 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (C : BigFppfSite.{u}) (S : Scheme.{u}) (hS : C.Contains S)
-  {Bb X' Y : AlgebraicSpaces C S hS} (Z : ClosedSubspaces C S hS X'.1)
-  (hG : IsThickening C S hS X' Z.1) (q : Y ⟶ Bb)
-  (aZ : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS) ⟶ Y)
-  (U' : SmallEtale C S hS X'.1)
+  {Bb X' Y : AlgebraicSpaces C S hS} (Z : ClosedSubspaces C S hS X'.obj)
+  (hG : IsThickening C S hS X' Z.val) (q : Y ⟶ Bb)
+  (aZ : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS) ⟶ Y)
+  (U' : SmallEtale C S hS X'.obj)
 
 /-! ### The projection of the restricted thickening through the base-changed chart -/
 
@@ -100,25 +100,25 @@ is `AlgebraicGeometry.Space.preimageChartIso_hom_chartToSpace` read as an equati
 of algebraic spaces rather than of presheaves. -/
 theorem preimageProjection_eq_preimageChartIso_comp :
     preimageProjection C S hS (chartToSpace C S hS X' U') Z =
-      (preimageChartIso C S hS Z.1 hG U').hom ≫
+      (preimageChartIso C S hS Z.val hG U').hom ≫
         chartToSpace C S hS (IsThickening.space C S hS hG)
           ((thickeningChartBaseChange C S hS hG).obj U') :=
   ObjectProperty.hom_ext _
-    (preimageChartIso_hom_chartToSpace C S hS Z.1 hG U').symm
+    (preimageChartIso_hom_chartToSpace C S hS Z.val hG U').symm
 
 /-- **The inverse image along the projection of the restricted thickening is the two-step inverse
 image through the base-changed chart**, for an *arbitrary* `𝒪_Z`-module. -/
 def modulePullbackPreimageProjectionIso
-    (A : Modules.{u, u} C S hS Z.1.toFunctor Z.2.1) :
+    (A : Modules.{u, u} C S hS Z.val.toFunctor Z.property.1) :
     (modulePullback C S hS
         (preimageProjection C S hS (chartToSpace C S hS X' U') Z)).obj A ≅
-      (modulePullback C S hS (preimageChartIso C S hS Z.1 hG U').hom).obj
+      (modulePullback C S hS (preimageChartIso C S hS Z.val hG U').hom).obj
         ((modulePullback C S hS
             (chartToSpace C S hS (IsThickening.space C S hS hG)
               ((thickeningChartBaseChange C S hS hG).obj U'))).obj A) :=
   (eqToIso (congrArg (modulePullback C S hS)
       (preimageProjection_eq_preimageChartIso_comp C S hS Z hG U'))).app A
-    ≪≫ ((modulePullbackCompIso C S hS (preimageChartIso C S hS Z.1 hG U').hom
+    ≪≫ ((modulePullbackCompIso C S hS (preimageChartIso C S hS Z.val hG U').hom
           (chartToSpace C S hS (IsThickening.space C S hS hG)
             ((thickeningChartBaseChange C S hS hG).obj U'))).app A).symm
 
@@ -130,12 +130,12 @@ base-changed chart.**  The inverse image of `Ω_{Y/Bb}` along the restricted pro
 base-changed chart — pure pseudofunctoriality of the inverse image, by
 `AlgebraicGeometry.Space.modulePullbackCompIso`, with no geometry. -/
 def chartPullbackDifferentialsIso
-    (a' : (⟨(Z.1.preimage (chartToSpace C S hS X' U').hom).toFunctor,
-        (isClosedSubspace_preimage C S hS (chartToSpace C S hS X' U').hom Z.1 X'.2
-          (chartSpace C S hS X' U').2 Z.2).1⟩ : AlgebraicSpaces C S hS) ⟶ Y)
+    (a' : (⟨(Z.val.preimage (chartToSpace C S hS X' U').hom).toFunctor,
+        (isClosedSubspace_preimage C S hS (chartToSpace C S hS X' U').hom Z.val X'.property
+          (chartSpace C S hS X' U').property Z.property).1⟩ : AlgebraicSpaces C S hS) ⟶ Y)
     (ha' : a' = preimageProjection C S hS (chartToSpace C S hS X' U') Z ≫ aZ) :
     (modulePullback C S hS a').obj (sheafOfDifferentials C S hS q) ≅
-      (modulePullback C S hS (preimageChartIso C S hS Z.1 hG U').hom).obj
+      (modulePullback C S hS (preimageChartIso C S hS Z.val hG U').hom).obj
         ((modulePullback C S hS
             (chartToSpace C S hS (IsThickening.space C S hS hG)
               ((thickeningChartBaseChange C S hS hG).obj U'))).obj
@@ -155,7 +155,7 @@ that projection factors through the base-changed chart. -/
 def chartPullbackConormalIso :
     conormalModule C S hS (chartSpace C S hS X' U')
         (preimageSubspace C S hS (chartToSpace C S hS X' U') Z) ≅
-      (modulePullback C S hS (preimageChartIso C S hS Z.1 hG U').hom).obj
+      (modulePullback C S hS (preimageChartIso C S hS Z.val hG U').hom).obj
         ((modulePullback C S hS
             (chartToSpace C S hS (IsThickening.space C S hS hG)
               ((thickeningChartBaseChange C S hS hG).obj U'))).obj
@@ -173,24 +173,24 @@ The hypothesis `ha'` says the restricted problem's morphism is `a` precomposed w
 projection of the restricted thickening, which is what a lift over `U'` satisfies by
 `AlgebraicGeometry.Space.inclusion_comp_chartLiftHom`. -/
 def liftActionSheafChartSectionsEquiv
-    (a' : (⟨(Z.1.preimage (chartToSpace C S hS X' U').hom).toFunctor,
-        (isClosedSubspace_preimage C S hS (chartToSpace C S hS X' U').hom Z.1 X'.2
-          (chartSpace C S hS X' U').2 Z.2).1⟩ : AlgebraicSpaces C S hS) ⟶ Y)
+    (a' : (⟨(Z.val.preimage (chartToSpace C S hS X' U').hom).toFunctor,
+        (isClosedSubspace_preimage C S hS (chartToSpace C S hS X' U').hom Z.val X'.property
+          (chartSpace C S hS X' U').property Z.property).1⟩ : AlgebraicSpaces C S hS) ⟶ Y)
     (ha' : a' = preimageProjection C S hS (chartToSpace C S hS X' U') Z ≫ aZ) :
     (liftActionSheaf C S hS
         (preimageSubspace C S hS (chartToSpace C S hS X' U') Z) q a').sections ≃
       (liftActionSheafTransport C S hS Z hG q aZ).obj.obj (op U') :=
-  haveI := isEquivalence_modulePullback_of_iso C S hS (preimageChartIso C S hS Z.1 hG U')
+  haveI := isEquivalence_modulePullback_of_iso C S hS (preimageChartIso C S hS Z.val hG U')
   (smallEtaleInternalHomSectionsEquiv C S hS
-      (preimageSubspace C S hS (chartToSpace C S hS X' U') Z).1.toFunctor
-      (preimageSubspace C S hS (chartToSpace C S hS X' U') Z).2.1 _ _).trans
+      (preimageSubspace C S hS (chartToSpace C S hS X' U') Z).val.toFunctor
+      (preimageSubspace C S hS (chartToSpace C S hS X' U') Z).property.1 _ _).trans
     (((Iso.homCongr (chartPullbackDifferentialsIso C S hS Z hG q aZ U' a' ha')
           (chartPullbackConormalIso C S hS Z hG U')).trans
         (Functor.FullyFaithful.ofFullyFaithful
           (modulePullback C S hS
-            (preimageChartIso C S hS Z.1 hG U').hom)).homEquiv.symm).trans
+            (preimageChartIso C S hS Z.val hG U').hom)).homEquiv.symm).trans
       (smallEtaleInternalHomChartPullbackHomEquiv C S hS
-        (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS)
+        (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS)
         ((modulePullback C S hS aZ).obj (sheafOfDifferentials C S hS q))
         (conormalModule C S hS X' Z)
         ((thickeningChartBaseChange C S hS hG).obj U')).symm)

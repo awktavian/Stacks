@@ -80,9 +80,9 @@ public theorem isPerfectRelativeTo_tfae [Flat f] [LocallyOfFinitePresentation f]
           (e : U ≤ f ⁻¹ᵁ V), SectionsRelativelyPerfect f E hV hU e,
         ∃ (ι : Type u) (V : ι → S.affineOpens),
           (⨆ i, (V i : S.Opens)) = ⊤ ∧
-            ∀ i, ∃ (κ : Type u) (U : κ → X.affineOpens) (hle : ∀ j, (U j).1 ≤ f ⁻¹ᵁ (V i).1),
-              (⨆ j, (U j : X.Opens)) = f ⁻¹ᵁ (V i).1 ∧
-                ∀ j, SectionsRelativelyPerfect f E (V i).2 (U j).2 (hle j)] := by
+            ∀ i, ∃ (κ : Type u) (U : κ → X.affineOpens) (hle : ∀ j, (U j).val ≤ f ⁻¹ᵁ (V i).val),
+              (⨆ j, (U j : X.Opens)) = f ⁻¹ᵁ (V i).val ∧
+                ∀ j, SectionsRelativelyPerfect f E (V i).property (U j).property (hle j)] := by
   have key : ∀ (U : X.Opens) (hU : IsAffineOpen U) (V : S.Opens) (hV : IsAffineOpen V)
       (e : U ≤ f ⁻¹ᵁ V), SectionsRelativelyPerfect f E hV hU e ↔
         (RingedSpace.IsPseudoCoherent
@@ -108,7 +108,8 @@ public theorem isPerfectRelativeTo_tfae [Flat f] [LocallyOfFinitePresentation f]
     refine ⟨h31.1 ⟨ι, V, hVtop, fun i =>
       ⟨κ i, U i, hUtop i, fun j => (hU i j).isPseudoCoherent⟩⟩, ?_⟩
     exact locallyHasFiniteTorDimension_of_exists_affineCovering f _ E ⟨ι, V, hVtop, fun i =>
-      ⟨κ i, U i, hUtop i, fun j => ((key _ (U i j).2 _ (V i).2 (hle i j)).1 (hU i j)).2⟩⟩
+      ⟨κ i, U i, hUtop i,
+          fun j => ((key _ (U i j).property _ (V i).property (hle i j)).1 (hU i j)).2⟩⟩
   tfae_finish
 
 end AlgebraicGeometry.Scheme.Hom

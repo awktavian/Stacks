@@ -3,6 +3,7 @@ module
 public import StacksFrontier.AlgebraicGeometry.Spaces.AffineBaseChangeLocal
 public import StacksFrontier.AlgebraicGeometry.Spaces.RepresentabilityCover
 import StacksCore.Tactic.EgaSgaAttribute
+import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Representability over a test object
@@ -68,14 +69,14 @@ theorem BigFppfOver.exists_affineOpen_restrict (T : BigFppfOver B S hS)
     (U : ((BigFppfOver.toScheme B S hS).obj T).affineOpens) :
     ∃ (V : BigFppfOver B S hS) (u : V ⟶ T),
       IsOpenImmersion ((BigFppfOver.toScheme B S hS).map u) ∧
-      Set.range ((BigFppfOver.toScheme B S hS).map u) = (U.1 : Set _) ∧
+      Set.range ((BigFppfOver.toScheme B S hS).map u) = (U.val : Set _) ∧
       IsAffine ((BigFppfOver.toScheme B S hS).obj V) := by
-  obtain ⟨V, u, hu, hrange, -⟩ := exists_restrict_bigFppfOver T U.1
+  obtain ⟨V, u, hu, hrange, -⟩ := exists_restrict_bigFppfOver T U.val
   refine ⟨V, u, hu, hrange, ?_⟩
   have h2 : IsAffine (((BigFppfOver.toScheme B S hS).map u).opensRange : Scheme.{u}) := by
-    rw [show ((BigFppfOver.toScheme B S hS).map u).opensRange = U.1 from
+    rw [show ((BigFppfOver.toScheme B S hS).map u).opensRange = U.val from
       TopologicalSpace.Opens.ext hrange]
-    exact U.2
+    exact U.property
   exact IsAffine.of_isIso ((BigFppfOver.toScheme B S hS).map u).isoOpensRange.hom
 
 /-- When the cutoff of a big fppf site is a regular cardinal, a scheme covered by the images
@@ -92,7 +93,7 @@ theorem BigFppfSite.contains_of_openCover_affineOpens_of_isRegular
   have hι : Cardinal.mk ((BigFppfOver.toScheme B S hS).obj T).affineOpens <
       B.cutoff.ord.cof :=
     ((BigFppfOver.toScheme B S hS).obj T).mk_affineOpens_le_size.trans_lt
-      (lt_of_lt_of_le T.left.property hreg.2)
+      (lt_of_lt_of_le T.left.property hreg.le_cof_ord)
   exact B.contains_of_openCover hι k hcov fun U => (W U).left.property
 
 namespace Space
@@ -144,7 +145,7 @@ theorem isLocallySurjective_sigmaDesc_of_openCover
     rw [Category.assoc, hσπ, ← Functor.map_comp, ← Functor.map_comp, hk]
   refine ⟨(Sigma.ι (fun i => yoneda.obj (W i)) i).app (op (d i))
     (yonedaEquiv ((hpb i).lift (yoneda.map (j i) ≫ σ) (yoneda.map k) hw)), ?_⟩
-  rw [← FunctorToTypes.comp, Sigma.ι_desc, ← yonedaEquiv_comp, (hpb i).lift_fst,
+  rw [← NatTrans.comp_app_apply, Sigma.ι_comp_desc, ← yonedaEquiv_comp, (hpb i).lift_fst,
     ← yonedaEquiv_naturality, hσs]
 
 /-- If `q` presents `yoneda.obj W` as the base change of `π : F ⟶ yoneda.obj T` along

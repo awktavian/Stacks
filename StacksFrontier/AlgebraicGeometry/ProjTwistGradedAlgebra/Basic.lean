@@ -113,9 +113,8 @@ end SheafOfModules.GradedAlgebra
 
 namespace Stacks.AlgebraicGeometry.ProjTwistGradedAlgebra
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
+attribute [local implicit_reducible] AlgebraicGeometry.Proj
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local instance_reducible] ProjectiveSpectrum.top
 attribute [local instance] Stacks.PullbackGradedAlgebra.monoidalCategory
 
 /-! ### The graded algebra of integer twists, and its pullback -/

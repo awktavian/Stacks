@@ -59,20 +59,14 @@ namespace Stacks.Groupoids
 /-- The `n`th triangular number `n(n + 1)/2`, for `n` an arbitrary integer. -/
 def triangularNumber (n : ℤ) : ℤ := n * (n + 1) / 2
 
-/-- The product of two consecutive integers is even. -/
-theorem two_dvd_mul_succ (n : ℤ) : (2 : ℤ) ∣ n * (n + 1) := by
-  rcases Int.even_or_odd n with ⟨m, hm⟩ | ⟨m, hm⟩
-  · exact ⟨m * (n + 1), by rw [hm]; ring⟩
-  · exact ⟨n * (m + 1), by rw [hm]; ring⟩
-
 /-- Twice the `n`th triangular number is `n(n + 1)`. -/
 theorem two_mul_triangularNumber (n : ℤ) : 2 * triangularNumber n = n * (n + 1) :=
-  Int.mul_ediv_cancel' (two_dvd_mul_succ n)
+  Int.mul_ediv_cancel' (Int.two_dvd_mul_add_one n)
 
 /-- Twice `n(n - 1)/2` is `n(n - 1)`. -/
 theorem two_mul_mul_pred_ediv_two (n : ℤ) : 2 * (n * (n - 1) / 2) = n * (n - 1) := by
   refine Int.mul_ediv_cancel' ?_
-  have h := two_dvd_mul_succ (n - 1)
+  have h := Int.two_dvd_mul_add_one (n - 1)
   rwa [show (n - 1) * ((n - 1) + 1) = n * (n - 1) from by ring] at h
 
 /-- An integer whose double is `n(n + 1)` is the `n`th triangular number. -/

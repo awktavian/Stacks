@@ -61,7 +61,7 @@ base together with a section of the centre over `U`. This is
 `Stacks.BlowUpChartCover.iSup_opensRange_chart_eq_top` with the two indices packed into one. -/
 theorem iSup_chartOpen_eq_top :
     (⨆ k : (U : X.affineOpens) × I.ideal U,
-      (Stacks.BlowUpChartCover.chartOpen I k.1 k.2).1) = ⊤ := by
+      (Stacks.BlowUpChartCover.chartOpen I k.1 k.2).val) = ⊤ := by
   rw [iSup_sigma]
   exact Stacks.BlowUpChartCover.iSup_opensRange_chart_eq_top I
 
@@ -70,17 +70,17 @@ opens of the base contained in both base opens.** This is what replaces a chart 
 which does not exist because `U ⊓ U'` need not be affine. -/
 theorem le_iSup_inf_opensRange_relativeProjChart
     (k l : (U : X.affineOpens) × I.ideal U) {V : (blowUp I).Opens}
-    (hk : V ≤ (Stacks.BlowUpChartCover.chartOpen I k.1 k.2).1)
-    (hl : V ≤ (Stacks.BlowUpChartCover.chartOpen I l.1 l.2).1) :
-    V ≤ ⨆ T : {T : X.affineOpens // T.1 ≤ k.1.1 ⊓ l.1.1},
-      V ⊓ (Situation.relativeProjChart (reesSituation I) T.1).opensRange := by
+    (hk : V ≤ (Stacks.BlowUpChartCover.chartOpen I k.1 k.2).val)
+    (hl : V ≤ (Stacks.BlowUpChartCover.chartOpen I l.1 l.2).val) :
+    V ≤ ⨆ T : {T : X.affineOpens // T.val ≤ k.1.val ⊓ l.1.val},
+      V ⊓ (Situation.relativeProjChart (reesSituation I) T.val).opensRange := by
   intro x hx
-  have hxk : blowUpToBase I x ∈ k.1.1 :=
+  have hxk : blowUpToBase I x ∈ k.1.val :=
     Stacks.BlowUpChartCover.chartOpen_le I k.1 k.2 (hk hx)
-  have hxl : blowUpToBase I x ∈ l.1.1 :=
+  have hxl : blowUpToBase I x ∈ l.1.val :=
     Stacks.BlowUpChartCover.chartOpen_le I l.1 l.2 (hl hx)
   obtain ⟨T, hxT, hTle⟩ := Stacks.CartierAffineLocal.exists_affineOpens_le
-    (k.1.1 ⊓ l.1.1) (show blowUpToBase I x ∈ k.1.1 ⊓ l.1.1 from ⟨hxk, hxl⟩)
+    (k.1.val ⊓ l.1.val) (show blowUpToBase I x ∈ k.1.val ⊓ l.1.val from ⟨hxk, hxl⟩)
   exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨T, hTle⟩, hx,
     (Situation.mem_opensRange_relativeProjChart (reesSituation I) T x).mpr hxT⟩
 
@@ -93,39 +93,39 @@ where the two comparisons both agree with a comparison over that smaller affine 
 over the same affine open (`AlgebraicGeometry.chartEquiv_agree_of_eq_base`). The sheaf condition
 for the exceptional ideal sheaf propagates the identity back to the overlap. -/
 theorem chartEquiv_agree (k l : (U : X.affineOpens) × I.ideal U) {V : (blowUp I).Opens}
-    (hk : V ≤ (Stacks.BlowUpChartCover.chartOpen I k.1 k.2).1)
-    (hl : V ≤ (Stacks.BlowUpChartCover.chartOpen I l.1 l.2).1)
+    (hk : V ≤ (Stacks.BlowUpChartCover.chartOpen I k.1 k.2).val)
+    (hl : V ≤ (Stacks.BlowUpChartCover.chartOpen I l.1 l.2).val)
     (t : ToType ((blowUpTwist I 1).val.obj (op V))) :
     chartEquiv I k.1 k.2 hk t = chartEquiv I l.1 l.2 hl t := by
   refine (OModuleLocalPresheaf.isSheaf_ofSheafOfModules (exceptionalIdealModule I)
       (⊤ : (blowUp I).Opens)).eq_of_locally_eq (hV := le_top)
-    (fun T : {T : X.affineOpens // T.1 ≤ k.1.1 ⊓ l.1.1} =>
-      V ⊓ (Situation.relativeProjChart (reesSituation I) T.1).opensRange)
+    (fun T : {T : X.affineOpens // T.val ≤ k.1.val ⊓ l.1.val} =>
+      V ⊓ (Situation.relativeProjChart (reesSituation I) T.val).opensRange)
     (fun _ => inf_le_left) (le_iSup_inf_opensRange_relativeProjChart I k l hk hl) fun T => ?_
-  have side : ∀ (m : (U : X.affineOpens) × I.ideal U) (hTm : T.1 ≤ m.1)
-      (hm : V ≤ (Stacks.BlowUpChartCover.chartOpen I m.1 m.2).1)
-      (hZ : V ⊓ (Situation.relativeProjChart (reesSituation I) T.1).opensRange
-        ≤ (Stacks.BlowUpChartCover.chartOpen I T.1 (restrictIdeal I hTm m.2)).1),
+  have side : ∀ (m : (U : X.affineOpens) × I.ideal U) (hTm : T.val ≤ m.1)
+      (hm : V ≤ (Stacks.BlowUpChartCover.chartOpen I m.1 m.2).val)
+      (hZ : V ⊓ (Situation.relativeProjChart (reesSituation I) T.val).opensRange
+        ≤ (Stacks.BlowUpChartCover.chartOpen I T.val (restrictIdeal I hTm m.2)).val),
       (exceptionalIdealModule I).val.restrictₛₗ
           (homOfLE (inf_le_left : V ⊓ (Situation.relativeProjChart (reesSituation I)
-            T.1).opensRange ≤ V)).op (chartEquiv I m.1 m.2 hm t)
-        = chartEquiv I T.1 (restrictIdeal I hTm m.2) hZ
+            T.val).opensRange ≤ V)).op (chartEquiv I m.1 m.2 hm t)
+        = chartEquiv I T.val (restrictIdeal I hTm m.2) hZ
           ((blowUpTwist I 1).val.restrictₛₗ
             (homOfLE (inf_le_left : V ⊓ (Situation.relativeProjChart (reesSituation I)
-              T.1).opensRange ≤ V)).op t) := fun m hTm hm hZ =>
+              T.val).opensRange ≤ V)).op t) := fun m hTm hm hZ =>
     (chartEquiv_map I m.1 m.2 hm inf_le_left t).symm.trans
       (chartEquiv_agree_of_le I hTm m.2 (inf_le_left.trans hm) hZ _)
-  have hZ : ∀ (m : (U : X.affineOpens) × I.ideal U) (hTm : T.1 ≤ m.1)
-      (hm : V ≤ (Stacks.BlowUpChartCover.chartOpen I m.1 m.2).1),
-      V ⊓ (Situation.relativeProjChart (reesSituation I) T.1).opensRange
-        ≤ (Stacks.BlowUpChartCover.chartOpen I T.1 (restrictIdeal I hTm m.2)).1 :=
+  have hZ : ∀ (m : (U : X.affineOpens) × I.ideal U) (hTm : T.val ≤ m.1)
+      (hm : V ≤ (Stacks.BlowUpChartCover.chartOpen I m.1 m.2).val),
+      V ⊓ (Situation.relativeProjChart (reesSituation I) T.val).opensRange
+        ≤ (Stacks.BlowUpChartCover.chartOpen I T.val (restrictIdeal I hTm m.2)).val :=
     fun m hTm hm => by
       rw [chartOpen_restrictIdeal_eq I hTm m.2]
       exact le_inf inf_le_right (inf_le_left.trans hm)
-  have hTk : T.1 ≤ k.1 := T.2.trans inf_le_left
-  have hTl : T.1 ≤ l.1 := T.2.trans inf_le_right
+  have hTk : T.val ≤ k.1 := T.property.trans inf_le_left
+  have hTl : T.val ≤ l.1 := T.property.trans inf_le_right
   exact (side k hTk hk (hZ k hTk hk)).trans
-    ((chartEquiv_agree_of_eq_base I T.1 (restrictIdeal I hTk k.2)
+    ((chartEquiv_agree_of_eq_base I T.val (restrictIdeal I hTk k.2)
       (restrictIdeal I hTl l.2) _ _ _).trans (side l hTl hl (hZ l hTl hl)).symm)
 
 /-- **The glueing datum of the comparison of `𝒪_{X'}(1)` with the exceptional ideal sheaf**: the
@@ -136,7 +136,7 @@ def twistOneLocalEquiv :
       (OModuleLocalPresheaf.ofSheafOfModules (blowUpTwist I 1) ⊤)
       (OModuleLocalPresheaf.ofSheafOfModules (exceptionalIdealModule I) ⊤)
       ((U : X.affineOpens) × I.ideal U) where
-  cover k := (Stacks.BlowUpChartCover.chartOpen I k.1 k.2).1
+  cover k := (Stacks.BlowUpChartCover.chartOpen I k.1 k.2).val
   cover_le _ := le_top
   le_iSup_cover := (iSup_chartOpen_eq_top I).ge
   equiv k _ hV := chartEquiv I k.1 k.2 hV

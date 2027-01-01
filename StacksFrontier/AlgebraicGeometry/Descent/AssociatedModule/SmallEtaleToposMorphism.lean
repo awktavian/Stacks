@@ -171,7 +171,7 @@ public noncomputable def toZariskiMorphismOfTopoi :
   preservesFiniteLimits := preservesFiniteLimits_toposInverseImage B S hS
 
 /-- `toZariskiMorphismOfTopoi` with its two sheaf categories spelled out rather than named
-through `AlgebraicGeometry.RingedTopos.Topos`.  This is the spelling the transported inverse
+through `AlgebraicGeometry.RingedSite.Topos`.  This is the spelling the transported inverse
 image and direct image of sheaves of commutative rings unify against, the universes of the two
 sites being different and solved for from the shape of the type. -/
 @[sga "4 VII 4.2.2"]

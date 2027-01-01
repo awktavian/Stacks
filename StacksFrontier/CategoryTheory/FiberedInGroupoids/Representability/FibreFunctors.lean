@@ -758,9 +758,9 @@ theorem fiberHom_injective_of_isRepresentableMorphism
     (hφ : F.map φ = F.map φ') : φ = φ' := by
   obtain ⟨G, hGq, ξ, hξ⟩ :=
     ClassifyingFunctor.exists_classifying_functor q hq U (F.obj (Fiber.fiberInclusion.obj b))
-      ((Functor.congr_obj hF (Fiber.fiberInclusion.obj b)).trans b.2)
+      ((Functor.congr_obj hF (Fiber.fiberInclusion.obj b)).trans b.property)
   exact fiberHom_injective_of_fst_isFiberedInSetoids p q hq F hF U G hGq
-    (isFiberedInSetoids_of_isRepresentableCFG _ (hrep U G hGq)) a.2 b.2 ξ hξ φ φ' hφ
+    (isFiberedInSetoids_of_isRepresentableCFG _ (hrep U G hGq)) a.property b.property ξ hξ φ φ' hφ
 
 /-- **Stacks 02Y8** (Lemma 4.42.4), the stated implication. If `F : 𝒳 ⥤ 𝒴` is a representable
 1-morphism over `𝒞` between categories fibred in groupoids, then for every object `U` of `𝒞` the

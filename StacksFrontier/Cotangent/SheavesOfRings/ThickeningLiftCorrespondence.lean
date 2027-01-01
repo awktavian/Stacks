@@ -127,9 +127,9 @@ theorem homOver_base_ringedSpaceStructureMap (χ : Z ⟶ W) :
 def homOverEquiv (β : Z.carrier ⟶ W.carrier) :
     { χ : Z ⟶ W // χ.hom.base = β } ≃
       ((TopCat.Sheaf.pullback CommRingCat.{u} β).obj W.sheaf ⟶ Z.sheaf) where
-  toFun χ := eqToHom (by rw [χ.2]) ≫ ringedSpaceStructureMap χ.1
+  toFun χ := eqToHom (by rw [χ.property]) ≫ ringedSpaceStructureMap χ.val
   invFun φ := ⟨homOver β φ, rfl⟩
-  left_inv χ := Subtype.ext (homOver_ringedSpaceStructureMap χ.1 χ.2)
+  left_inv χ := Subtype.ext (homOver_ringedSpaceStructureMap χ.val χ.property)
   right_inv φ := ringedSpaceStructureMap_homOver β φ
 
 /-- Precomposing `homOver β φ` with the morphism `ι : (X, 𝒪_X) ⟶ (X, i⁻¹𝒪_{X'})` of the
@@ -377,23 +377,26 @@ def liftsEquivSheafHom (hi : IsHomeomorph i.base) (hf : i ≫ pX' = f ≫ j ≫ 
             ringedSpaceStructureMap (f ≫ j).toLRSHom.toShHom ∧
           liftSourceBaseMap i j pX' pY' f hf ≫ φ = liftTargetBaseMap i pX' } where
   toFun b :=
-    ⟨liftToSheafHom b.1 b.2.2, liftToSheafHom_condOne b.1 b.2.2,
+    ⟨liftToSheafHom b.val b.property.2, liftToSheafHom_condOne b.val b.property.2,
       (liftCondTwo_iff i j pX' pY' f hf _).2 ((congrArg (· ≫ pY'.toLRSHom.toShHom)
-        (homOver_liftToSheafHom b.1 b.2.2)).trans ((Category.assoc _ _ _).trans
-          (congrArg (fun t : X' ⟶ T => liftTargetProjection i ≫ t.toLRSHom.toShHom) b.2.1)))⟩
+        (homOver_liftToSheafHom b.val b.property.2)).trans ((Category.assoc _ _ _).trans
+          (congrArg (fun t : X' ⟶ T => liftTargetProjection i ≫ t.toLRSHom.toShHom) b.property.1)))⟩
   invFun φ :=
-    ⟨liftOfSheafHom hi φ.1 φ.2.1, liftOfSheafHom_comp_base hf hi φ.1 φ.2.1 φ.2.2,
-      comp_liftOfSheafHom hi φ.1 φ.2.1⟩
+    ⟨liftOfSheafHom hi φ.val φ.property.1,
+        liftOfSheafHom_comp_base hf hi φ.val φ.property.1 φ.property.2,
+      comp_liftOfSheafHom hi φ.val φ.property.1⟩
   left_inv b := by
     have : IsIso (liftTargetProjection i) :=
       isIso_inverseImageProjection X'.toSheafedSpace i.toLRSHom.toShHom.hom.base hi
     exact Subtype.ext (ext_of_toShHom ((cancel_epi (liftTargetProjection i)).1
-      ((liftTargetProjection_comp_liftOfSheafHom hi (liftToSheafHom b.1 b.2.2)
-        (liftToSheafHom_condOne b.1 b.2.2)).trans (homOver_liftToSheafHom b.1 b.2.2))))
+      ((liftTargetProjection_comp_liftOfSheafHom hi (liftToSheafHom b.val b.property.2)
+        (liftToSheafHom_condOne b.val b.property.2)).trans
+            (homOver_liftToSheafHom b.val b.property.2))))
   right_inv φ := Subtype.ext (homOver_injective (Z := liftTargetSpace i) (W := Y'.toSheafedSpace)
     (f ≫ j).toLRSHom.toShHom.hom.base
-    ((homOver_liftToSheafHom (liftOfSheafHom hi φ.1 φ.2.1) (comp_liftOfSheafHom hi φ.1 φ.2.1)).trans
-      (liftTargetProjection_comp_liftOfSheafHom hi φ.1 φ.2.1)))
+    ((homOver_liftToSheafHom (liftOfSheafHom hi φ.val φ.property.1)
+        (comp_liftOfSheafHom hi φ.val φ.property.1)).trans
+      (liftTargetProjection_comp_liftOfSheafHom hi φ.val φ.property.1)))
 
 /-! ### The two reductions -/
 

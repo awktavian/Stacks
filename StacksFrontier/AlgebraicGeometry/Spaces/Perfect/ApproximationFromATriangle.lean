@@ -105,6 +105,13 @@ against `ApproximationHolds` at a quasi-coherent `E₂` is immediate.
 * [Stacks Project, Tag 08HI](https://stacks.math.columbia.edu/tag/08HI)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -273,7 +280,7 @@ theorem exists_isPerfect_approximation_of_distinguished
       comm₃ := by simp }
   have hid (j : ℤ) : IsIso ((DerivedCategory.homologyFunctor
       (Modules.{u, u} B S hS F hF) j).map ψ.hom₁) := by
-    show IsIso ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS F hF) j).map
+    change IsIso ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS F hF) j).map
       (𝟙 Tri.obj₁))
     rw [CategoryTheory.Functor.map_id]
     infer_instance

@@ -53,7 +53,7 @@ private lemma fittingIdeal_le_of_nat {S : Scheme.{u}} (F : S.Modules) [F.IsFinit
     fittingIdeal F (i : ℤ) ≤ fittingIdeal F (j : ℤ) := by
   rw [Scheme.IdealSheafData.le_def]
   intro U
-  have : Module.Finite Γ(S, U.1) Γ(F, U.1) := moduleFinite_sections_on_affine F U.1 U.2
+  have : Module.Finite Γ(S, U.val) Γ(F, U.val) := moduleFinite_sections_on_affine F U.val U.property
   rw [fittingIdeal_ideal, fittingIdeal_ideal]
   exact Stacks.Fitting.fittingIdeal_monotone (by exact_mod_cast hij)
 
@@ -81,20 +81,21 @@ theorem fittingClosedSubscheme_iInter_range_eq_empty {S : Scheme.{u}} (F : S.Mod
   obtain ⟨U, hU, hxU, -⟩ :=
     exists_isAffineOpen_mem_and_subset (X := S) (x := x) (U := ⊤) (Set.mem_univ x)
   let U' : S.affineOpens := ⟨U, hU⟩
-  have : Module.Finite Γ(S, U'.1) Γ(F, U'.1) := moduleFinite_sections_on_affine F U'.1 U'.2
-  obtain ⟨n, v, hspan⟩ := Module.Finite.exists_fin (R := Γ(S, U'.1)) (M := Γ(F, U'.1))
+  have : Module.Finite Γ(S, U'.val) Γ(F,
+      U'.val) := moduleFinite_sections_on_affine F U'.val U'.property
+  obtain ⟨n, v, hspan⟩ := Module.Finite.exists_fin (R := Γ(S, U'.val)) (M := Γ(F, U'.val))
   refine ⟨n, fun hxrange => ?_⟩
   have hcomponent : (fittingIdeal F (n : ℤ)).ideal U' = ⊤ := by
     rw [fittingIdeal_ideal]
     exact (fittingIdeal_basic_properties.{u, u, u, u}
-      (R := Γ(S, U'.1)) (M := Γ(F, U'.1))).1 n ⟨v, hspan⟩
+      (R := Γ(S, U'.val)) (M := Γ(F, U'.val))).1 n ⟨v, hspan⟩
   have hxsupport : x ∈ (fittingIdeal F (n : ℤ)).support := by
     rw [fittingClosedSubscheme_ofNat] at hxrange
     have hxrange' : x ∈ Set.range (fittingIdeal F (n : ℤ)).subschemeι := hxrange
     simpa [Scheme.IdealSheafData.range_subschemeι] using hxrange'
-  have hxzero : x ∈ S.zeroLocus (U := U'.1) ((fittingIdeal F (n : ℤ)).ideal U') :=
+  have hxzero : x ∈ S.zeroLocus (U := U'.val) ((fittingIdeal F (n : ℤ)).ideal U') :=
     (fittingIdeal F (n : ℤ)).supportSet_subset_zeroLocus U' hxsupport
-  exact (by simpa [hcomponent] using hxzero : x ∉ U'.1) hxU
+  exact (by simpa [hcomponent] using hxzero : x ∉ U'.val) hxU
 
 end AlgebraicGeometry
 

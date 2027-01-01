@@ -56,9 +56,9 @@ namespace Stacks.LiftInvertible
 is a subspace of `X`, so Noetherian, and `IsAffineOpen.isoSpec` is a homeomorphism onto the
 spectrum. -/
 theorem noetherianSpace_primeSpectrum_of_isAffineOpen {X : Scheme.{u}} [NoetherianSpace X]
-    (U : X.affineOpens) : NoetherianSpace (PrimeSpectrum Γ(X, U.1)) :=
-  have : NoetherianSpace (U.1 : Set X) := NoetherianSpace.set _
-  (noetherianSpace_iff_of_homeomorph U.2.isoSpec.hom.homeomorph).mp this
+    (U : X.affineOpens) : NoetherianSpace (PrimeSpectrum Γ(X, U.val)) :=
+  have : NoetherianSpace (U.val : Set X) := NoetherianSpace.set _
+  (noetherianSpace_iff_of_homeomorph U.property.isoSpec.hom.homeomorph).mp this
 
 /-- **The dimension bound transports to the spectrum of an affine chart.** The chart is a
 subspace of `X`, so `topologicalKrullDim_subspace_le` bounds its dimension by that of `X`, and
@@ -68,9 +68,9 @@ This is Mathlib's argument in `AlgebraicGeometry.IsLocallyArtinian.of_topologica
 at an arbitrary bound rather than at `0`. -/
 theorem topologicalKrullDim_primeSpectrum_le_of_isAffineOpen {X : Scheme.{u}}
     (U : X.affineOpens) {n : WithBot ℕ∞} (h : topologicalKrullDim X ≤ n) :
-    topologicalKrullDim (PrimeSpectrum Γ(X, U.1)) ≤ n := by
-  change topologicalKrullDim (Spec Γ(X, U.1)) ≤ n
-  rw [← IsHomeomorph.topologicalKrullDim_eq _ U.2.isoSpec.hom.homeomorph.isHomeomorph]
+    topologicalKrullDim (PrimeSpectrum Γ(X, U.val)) ≤ n := by
+  change topologicalKrullDim (Spec Γ(X, U.val)) ≤ n
+  rw [← IsHomeomorph.topologicalKrullDim_eq _ U.property.isoSpec.hom.homeomorph.isHomeomorph]
   exact (topologicalKrullDim_subspace_le X U).trans h
 
 end Stacks.LiftInvertible

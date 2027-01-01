@@ -152,11 +152,11 @@ theorem inv_comp_hom :
     inv hsq hK hψ ≫ CommRingCat.ofHom (hom hsq hK) = CategoryStruct.id A0 := by
   refine hsq.hom_ext ?_ ?_
   · ext a
-    show hom hsq hK ((inv hsq hK hψ).hom (θ.hom a)) = θ.hom a
+    change hom hsq hK ((inv hsq hK hψ).hom (θ.hom a)) = θ.hom a
     rw [inv_theta hsq hK hψ a]
     exact hom_mk hsq hK a
   · ext r
-    show hom hsq hK ((inv hsq hK hψ).hom (ρ.hom r)) = ρ.hom r
+    change hom hsq hK ((inv hsq hK hψ).hom (ρ.hom r)) = ρ.hom r
     rw [inv_rho hsq hK hψ r]
     exact hom_inr hsq hK hψ r
 
@@ -209,30 +209,30 @@ variable {R : Type u} [CommRing R] [TopologicalSpace R]
 /-- The transition morphism `J₀ ⟶ J` of the reverse-inclusion order on weak ideals of
 definition attached to a weak ideal of definition `J ⊆ J₀`. -/
 abbrev weakIdealsBelowTransition (J : WeakIdealsBelow R J₀) :
-    (OrderDual.toDual J₀ : WeakIdeals R) ⟶ J.1 :=
-  homOfLE J.2
+    (OrderDual.toDual J₀ : WeakIdeals R) ⟶ J.val :=
+  homOfLE J.property
 
 /-- The image `J₀ ⧸ J` of `J₀` in the stage `R ⧸ J`, for a weak ideal of definition
 `J ⊆ J₀`. -/
-abbrev stageNilIdeal (J : WeakIdealsBelow R J₀) : Ideal (R ⧸ (OrderDual.ofDual J.1).1) :=
-  J₀.1.map (Ideal.Quotient.mk (OrderDual.ofDual J.1).1)
+abbrev stageNilIdeal (J : WeakIdealsBelow R J₀) : Ideal (R ⧸ (OrderDual.ofDual J.val).val) :=
+  J₀.val.map (Ideal.Quotient.mk (OrderDual.ofDual J.val).val)
 
 /-- **The image of `J₀` in a stage `R ⧸ J` below it is nilpotent.** -/
 theorem stageNilIdeal_le_nilradical (J : WeakIdealsBelow R J₀) :
-    stageNilIdeal J ≤ nilradical (R ⧸ (OrderDual.ofDual J.1).1) :=
-  TopologicalRing.map_quotient_le_nilradical_of_isWeakIdealOfDefinition J₀.2
-    (OrderDual.ofDual J.1).2.1
+    stageNilIdeal J ≤ nilradical (R ⧸ (OrderDual.ofDual J.val).val) :=
+  TopologicalRing.map_quotient_le_nilradical_of_isWeakIdealOfDefinition J₀.property
+    (OrderDual.ofDual J.val).property.1
 
 /-- A transition of weak ideals of definition below `J₀`, read at the level of ideals: the
 target of a morphism of the reverse-inclusion order is the *smaller* ideal. -/
 theorem le_of_weakIdealsBelowHom {J K : WeakIdealsBelow R J₀} (g : J ⟶ K) :
-    (OrderDual.ofDual K.1).1 ≤ (OrderDual.ofDual J.1).1 :=
+    (OrderDual.ofDual K.val).val ≤ (OrderDual.ofDual J.val).val :=
   leOfHom g
 
 /-- A transition of weak ideals of definition below `J₀`, as a morphism of all weak ideals of
 definition. -/
 abbrev weakIdealsBelowMap {J K : WeakIdealsBelow R J₀} (g : J ⟶ K) :
-    (J.1 : WeakIdeals R) ⟶ K.1 :=
+    (J.val : WeakIdeals R) ⟶ K.val :=
   homOfLE (leOfHom g)
 
 end Index
@@ -248,54 +248,54 @@ variable {𝔅 : BigFppfSite.{u}} {S : Scheme.{u}} {hS : 𝔅.Contains S}
 transition `R ⧸ J → R ⧸ J₀`. -/
 @[instance_reducible]
 noncomputable def algebraStageBaseChangeRingTop (J : WeakIdealsBelow R J₀) :
-    Algebra (R ⧸ (OrderDual.ofDual J.1).1)
+    Algebra (R ⧸ (OrderDual.ofDual J.val).val)
       (stageBaseChangeRing D v hY hV hv (OrderDual.toDual J₀)) :=
   ((stageBaseChangeRingHom D v hY hV hv (OrderDual.toDual J₀)).comp
-    (Ideal.Quotient.factor J.2)).toAlgebra
+    (Ideal.Quotient.factor J.property)).toAlgebra
 
 attribute [local instance] algebraStageBaseChangeRingTop
 
 /-- **The stage models base change along the stage transitions**, in quotient form: `Ā_J`
 reduces modulo the image of `J₀` to `Ā_{J₀}`. -/
 noncomputable def stageBaseChangeRingReductionEquiv (J : WeakIdealsBelow R J₀) :
-    (stageBaseChangeRing D v hY hV hv J.1 ⧸
-        (stageNilIdeal J).map (algebraMap (R ⧸ (OrderDual.ofDual J.1).1)
-          (stageBaseChangeRing D v hY hV hv J.1)))
-      ≃ₐ[R ⧸ (OrderDual.ofDual J.1).1]
+    (stageBaseChangeRing D v hY hV hv J.val ⧸
+        (stageNilIdeal J).map (algebraMap (R ⧸ (OrderDual.ofDual J.val).val)
+          (stageBaseChangeRing D v hY hV hv J.val)))
+      ≃ₐ[R ⧸ (OrderDual.ofDual J.val).val]
         stageBaseChangeRing D v hY hV hv (OrderDual.toDual J₀) := by
   have hsq := isPushout_stageBaseChangeRingHom D v hY hV hv (weakIdealsBelowTransition J)
   refine AlgEquiv.ofRingEquiv
-    (f := CommRingCat.quotientEquivOfIsPushout hsq (Ideal.Quotient.factor_ker J.2)
-      (Ideal.Quotient.factor_surjective J.2)) fun r => ?_
-  exact (CommRingCat.quotientEquivOfIsPushout_mk hsq (Ideal.Quotient.factor_ker J.2)
-    (Ideal.Quotient.factor_surjective J.2) _).trans
+    (f := CommRingCat.quotientEquivOfIsPushout hsq (Ideal.Quotient.factor_ker J.property)
+      (Ideal.Quotient.factor_surjective J.property)) fun r => ?_
+  exact (CommRingCat.quotientEquivOfIsPushout_mk hsq (Ideal.Quotient.factor_ker J.property)
+    (Ideal.Quotient.factor_surjective J.property) _).trans
       (CommRingCat.PushoutQuotient.apply_eq hsq r)
 
 /-- The reduction `A ⧸ JA` of the chosen étale lift `A` modulo a weak ideal of definition
 `J ⊆ J₀`. -/
 abbrev stageLiftReduction (J : WeakIdealsBelow R J₀) : Type u :=
   stageLiftAlgebra D v hY hV hv J₀ ⧸
-    Ideal.map (algebraMap R (stageLiftAlgebra D v hY hV hv J₀)) (OrderDual.ofDual J.1).1
+    Ideal.map (algebraMap R (stageLiftAlgebra D v hY hV hv J₀)) (OrderDual.ofDual J.val).val
 
 /-- **The reduction of the chosen étale lift at a stage is étale over that stage.** -/
 instance etale_stageLiftReduction (J : WeakIdealsBelow R J₀) :
-    Algebra.Etale (R ⧸ (OrderDual.ofDual J.1).1) (stageLiftReduction D v hY hV hv J₀ J) :=
+    Algebra.Etale (R ⧸ (OrderDual.ofDual J.val).val) (stageLiftReduction D v hY hV hv J₀ J) :=
   Algebra.Etale.of_equiv
-    (tensorQuotientAlgEquiv R (OrderDual.ofDual J.1).1 (stageLiftAlgebra D v hY hV hv J₀))
+    (tensorQuotientAlgEquiv R (OrderDual.ofDual J.val).val (stageLiftAlgebra D v hY hV hv J₀))
 
 /-- The ideal of `A ⧸ JA` generated by the image of `J₀ ⧸ J` is the image of `J₀A`. -/
 theorem map_stageNilIdeal_stageLiftReduction (J : WeakIdealsBelow R J₀) :
     (stageNilIdeal J).map
-        (algebraMap (R ⧸ (OrderDual.ofDual J.1).1) (stageLiftReduction D v hY hV hv J₀ J)) =
+        (algebraMap (R ⧸ (OrderDual.ofDual J.val).val) (stageLiftReduction D v hY hV hv J₀ J)) =
       Ideal.map
         (Ideal.Quotient.mk (Ideal.map (algebraMap R (stageLiftAlgebra D v hY hV hv J₀))
-          (OrderDual.ofDual J.1).1))
-        (Ideal.map (algebraMap R (stageLiftAlgebra D v hY hV hv J₀)) J₀.1) := by
-  have h : (algebraMap (R ⧸ (OrderDual.ofDual J.1).1)
+          (OrderDual.ofDual J.val).val))
+        (Ideal.map (algebraMap R (stageLiftAlgebra D v hY hV hv J₀)) J₀.val) := by
+  have h : (algebraMap (R ⧸ (OrderDual.ofDual J.val).val)
           (stageLiftReduction D v hY hV hv J₀ J)).comp
-        (Ideal.Quotient.mk (OrderDual.ofDual J.1).1) =
+        (Ideal.Quotient.mk (OrderDual.ofDual J.val).val) =
       (Ideal.Quotient.mk (Ideal.map (algebraMap R (stageLiftAlgebra D v hY hV hv J₀))
-        (OrderDual.ofDual J.1).1)).comp (algebraMap R (stageLiftAlgebra D v hY hV hv J₀)) :=
+        (OrderDual.ofDual J.val).val)).comp (algebraMap R (stageLiftAlgebra D v hY hV hv J₀)) :=
     RingHom.ext fun _ => rfl
   rw [Ideal.map_map, Ideal.map_map, h]
 
@@ -305,16 +305,16 @@ theorem map_stageNilIdeal_stageLiftReduction (J : WeakIdealsBelow R J₀) :
 `AlgebraicGeometry.FormalSpace.stageLiftAlgebraEquiv`. -/
 noncomputable def stageLiftReductionEquiv (J : WeakIdealsBelow R J₀) :
     (stageLiftReduction D v hY hV hv J₀ J ⧸
-        (stageNilIdeal J).map (algebraMap (R ⧸ (OrderDual.ofDual J.1).1)
+        (stageNilIdeal J).map (algebraMap (R ⧸ (OrderDual.ofDual J.val).val)
           (stageLiftReduction D v hY hV hv J₀ J)))
-      ≃ₐ[R ⧸ (OrderDual.ofDual J.1).1]
+      ≃ₐ[R ⧸ (OrderDual.ofDual J.val).val]
         stageBaseChangeRing D v hY hV hv (OrderDual.toDual J₀) := by
   refine AlgEquiv.ofRingEquiv
     (f := ((Ideal.quotEquivOfEq (map_stageNilIdeal_stageLiftReduction D v hY hV hv J₀ J)).trans
-      (DoubleQuot.quotQuotEquivQuotOfLE (Ideal.map_mono J.2))).trans
+      (DoubleQuot.quotQuotEquivQuotOfLE (Ideal.map_mono J.property))).trans
         (stageLiftAlgebraEquiv D v hY hV hv J₀)) fun r => ?_
   obtain ⟨r₀, rfl⟩ := Ideal.Quotient.mk_surjective r
-  exact congrArg (fun f : (R ⧸ J₀.1) →+* _ => f (Ideal.Quotient.mk J₀.1 r₀))
+  exact congrArg (fun f : (R ⧸ J₀.val) →+* _ => f (Ideal.Quotient.mk J₀.val r₀))
     (stageLiftAlgebraEquiv_comp_quotientMap D v hY hV hv J₀)
 
 /-- The chosen identification `(A ⧸ JA) ⧸ (J₀ ⧸ J)(A ⧸ JA) ≅ Ā_{J₀}` on the image of an element
@@ -324,12 +324,12 @@ theorem stageLiftReductionEquiv_mk_mk (J : WeakIdealsBelow R J₀)
     (z : stageLiftAlgebra D v hY hV hv J₀) :
     stageLiftReductionEquiv D v hY hV hv J₀ J
         (Ideal.Quotient.mk ((stageNilIdeal J).map
-            (algebraMap (R ⧸ (OrderDual.ofDual J.1).1)
+            (algebraMap (R ⧸ (OrderDual.ofDual J.val).val)
               (stageLiftReduction D v hY hV hv J₀ J)))
           (Ideal.Quotient.mk (Ideal.map (algebraMap R (stageLiftAlgebra D v hY hV hv J₀))
-            (OrderDual.ofDual J.1).1) z)) =
+            (OrderDual.ofDual J.val).val) z)) =
       stageLiftAlgebraEquiv D v hY hV hv J₀
-        (Ideal.Quotient.mk (Ideal.map (algebraMap R (stageLiftAlgebra D v hY hV hv J₀)) J₀.1)
+        (Ideal.Quotient.mk (Ideal.map (algebraMap R (stageLiftAlgebra D v hY hV hv J₀)) J₀.val)
           z) :=
   rfl
 
@@ -337,12 +337,12 @@ theorem stageLiftReductionEquiv_mk_mk (J : WeakIdealsBelow R J₀)
 `J₀ ⧸ J`, both being `Ā_{J₀}`. -/
 noncomputable def stageComparisonReduction (J : WeakIdealsBelow R J₀) :
     (stageLiftReduction D v hY hV hv J₀ J ⧸
-        (stageNilIdeal J).map (algebraMap (R ⧸ (OrderDual.ofDual J.1).1)
+        (stageNilIdeal J).map (algebraMap (R ⧸ (OrderDual.ofDual J.val).val)
           (stageLiftReduction D v hY hV hv J₀ J)))
-      ≃ₐ[R ⧸ (OrderDual.ofDual J.1).1]
-        (stageBaseChangeRing D v hY hV hv J.1 ⧸
-          (stageNilIdeal J).map (algebraMap (R ⧸ (OrderDual.ofDual J.1).1)
-            (stageBaseChangeRing D v hY hV hv J.1))) :=
+      ≃ₐ[R ⧸ (OrderDual.ofDual J.val).val]
+        (stageBaseChangeRing D v hY hV hv J.val ⧸
+          (stageNilIdeal J).map (algebraMap (R ⧸ (OrderDual.ofDual J.val).val)
+            (stageBaseChangeRing D v hY hV hv J.val))) :=
   (stageLiftReductionEquiv D v hY hV hv J₀ J).trans
     (stageBaseChangeRingReductionEquiv D v hY hV hv J₀ J).symm
 
@@ -351,40 +351,40 @@ stage models**, for a weak ideal of definition `J ⊆ J₀`: the unique isomorph
 `R ⧸ J`-algebras whose reduction modulo the nilpotent ideal `J₀ ⧸ J` is
 `AlgebraicGeometry.FormalSpace.stageComparisonReduction`. -/
 noncomputable def stageComparison (J : WeakIdealsBelow R J₀) :
-    stageLiftReduction D v hY hV hv J₀ J ≃ₐ[R ⧸ (OrderDual.ofDual J.1).1]
-      stageBaseChangeRing D v hY hV hv J.1 :=
+    stageLiftReduction D v hY hV hv J₀ J ≃ₐ[R ⧸ (OrderDual.ofDual J.val).val]
+      stageBaseChangeRing D v hY hV hv J.val :=
   (Algebra.Etale.existsUnique_algEquiv_of_le_nilradical (stageNilIdeal J)
     (stageNilIdeal_le_nilradical J) (stageComparisonReduction D v hY hV hv J₀ J)).choose
 
 /-- The comparison `φ_J` reduces to the chosen identification of the reductions. -/
 theorem stageComparison_spec (J : WeakIdealsBelow R J₀) :
-    (Ideal.Quotient.mkₐ (R ⧸ (OrderDual.ofDual J.1).1)
-          ((stageNilIdeal J).map (algebraMap (R ⧸ (OrderDual.ofDual J.1).1)
-            (stageBaseChangeRing D v hY hV hv J.1)))).comp
+    (Ideal.Quotient.mkₐ (R ⧸ (OrderDual.ofDual J.val).val)
+          ((stageNilIdeal J).map (algebraMap (R ⧸ (OrderDual.ofDual J.val).val)
+            (stageBaseChangeRing D v hY hV hv J.val)))).comp
         (stageComparison D v hY hV hv J₀ J :
-          stageLiftReduction D v hY hV hv J₀ J →ₐ[R ⧸ (OrderDual.ofDual J.1).1]
-            stageBaseChangeRing D v hY hV hv J.1) =
+          stageLiftReduction D v hY hV hv J₀ J →ₐ[R ⧸ (OrderDual.ofDual J.val).val]
+            stageBaseChangeRing D v hY hV hv J.val) =
       (stageComparisonReduction D v hY hV hv J₀ J :
-          _ →ₐ[R ⧸ (OrderDual.ofDual J.1).1] _).comp
-        (Ideal.Quotient.mkₐ (R ⧸ (OrderDual.ofDual J.1).1)
-          ((stageNilIdeal J).map (algebraMap (R ⧸ (OrderDual.ofDual J.1).1)
+          _ →ₐ[R ⧸ (OrderDual.ofDual J.val).val] _).comp
+        (Ideal.Quotient.mkₐ (R ⧸ (OrderDual.ofDual J.val).val)
+          ((stageNilIdeal J).map (algebraMap (R ⧸ (OrderDual.ofDual J.val).val)
             (stageLiftReduction D v hY hV hv J₀ J)))) :=
   (Algebra.Etale.existsUnique_algEquiv_of_le_nilradical (stageNilIdeal J)
     (stageNilIdeal_le_nilradical J) (stageComparisonReduction D v hY hV hv J₀ J)).choose_spec.1
 
 /-- **The comparison `φ_J` is the only isomorphism reducing to the chosen identification.** -/
 theorem stageComparison_unique (J : WeakIdealsBelow R J₀)
-    (χ : stageLiftReduction D v hY hV hv J₀ J ≃ₐ[R ⧸ (OrderDual.ofDual J.1).1]
-      stageBaseChangeRing D v hY hV hv J.1)
-    (hχ : (Ideal.Quotient.mkₐ (R ⧸ (OrderDual.ofDual J.1).1)
-            ((stageNilIdeal J).map (algebraMap (R ⧸ (OrderDual.ofDual J.1).1)
-              (stageBaseChangeRing D v hY hV hv J.1)))).comp
-          (χ : stageLiftReduction D v hY hV hv J₀ J →ₐ[R ⧸ (OrderDual.ofDual J.1).1]
-            stageBaseChangeRing D v hY hV hv J.1) =
+    (χ : stageLiftReduction D v hY hV hv J₀ J ≃ₐ[R ⧸ (OrderDual.ofDual J.val).val]
+      stageBaseChangeRing D v hY hV hv J.val)
+    (hχ : (Ideal.Quotient.mkₐ (R ⧸ (OrderDual.ofDual J.val).val)
+            ((stageNilIdeal J).map (algebraMap (R ⧸ (OrderDual.ofDual J.val).val)
+              (stageBaseChangeRing D v hY hV hv J.val)))).comp
+          (χ : stageLiftReduction D v hY hV hv J₀ J →ₐ[R ⧸ (OrderDual.ofDual J.val).val]
+            stageBaseChangeRing D v hY hV hv J.val) =
         (stageComparisonReduction D v hY hV hv J₀ J :
-            _ →ₐ[R ⧸ (OrderDual.ofDual J.1).1] _).comp
-          (Ideal.Quotient.mkₐ (R ⧸ (OrderDual.ofDual J.1).1)
-            ((stageNilIdeal J).map (algebraMap (R ⧸ (OrderDual.ofDual J.1).1)
+            _ →ₐ[R ⧸ (OrderDual.ofDual J.val).val] _).comp
+          (Ideal.Quotient.mkₐ (R ⧸ (OrderDual.ofDual J.val).val)
+            ((stageNilIdeal J).map (algebraMap (R ⧸ (OrderDual.ofDual J.val).val)
               (stageLiftReduction D v hY hV hv J₀ J))))) :
     χ = stageComparison D v hY hV hv J₀ J :=
   (Algebra.Etale.existsUnique_algEquiv_of_le_nilradical (stageNilIdeal J)
@@ -399,7 +399,7 @@ noncomputable abbrev stageLiftReductionMap {J K : WeakIdealsBelow R J₀} (g : J
 
 /-- The transition `Ā_K → Ā_J` of the chosen stage models along a transition `J ⟶ K`. -/
 noncomputable abbrev stageBaseChangeRingMap {J K : WeakIdealsBelow R J₀} (g : J ⟶ K) :
-    stageBaseChangeRing D v hY hV hv K.1 →+* stageBaseChangeRing D v hY hV hv J.1 :=
+    stageBaseChangeRing D v hY hV hv K.val →+* stageBaseChangeRing D v hY hV hv J.val :=
   ((BigFppfOver.toScheme 𝔅 S hS).map
     (stageBaseChangeModelMap D v hY hV hv (weakIdealsBelowMap g))).appTop.hom
 
@@ -417,14 +417,14 @@ theorem appTop_stageBaseChangeModelMap_comp {I J K : WeakIdeals R} (g : I ⟶ J)
 /-- **The identifications `Ā_J ⧸ (J₀ ⧸ J)Ā_J ≅ Ā_{J₀}` are compatible with the stage
 transitions.** -/
 theorem stageBaseChangeRingReductionEquiv_naturality {J K : WeakIdealsBelow R J₀} (g : J ⟶ K)
-    (a : stageBaseChangeRing D v hY hV hv K.1) :
+    (a : stageBaseChangeRing D v hY hV hv K.val) :
     stageBaseChangeRingReductionEquiv D v hY hV hv J₀ J
         (Ideal.Quotient.mk ((stageNilIdeal J).map
-          (algebraMap (R ⧸ (OrderDual.ofDual J.1).1) (stageBaseChangeRing D v hY hV hv J.1)))
+          (algebraMap (R ⧸ (OrderDual.ofDual J.val).val) (stageBaseChangeRing D v hY hV hv J.val)))
           (stageBaseChangeRingMap D v hY hV hv J₀ g a)) =
       stageBaseChangeRingReductionEquiv D v hY hV hv J₀ K
         (Ideal.Quotient.mk ((stageNilIdeal K).map
-          (algebraMap (R ⧸ (OrderDual.ofDual K.1).1) (stageBaseChangeRing D v hY hV hv K.1)))
+          (algebraMap (R ⧸ (OrderDual.ofDual K.val).val) (stageBaseChangeRing D v hY hV hv K.val)))
           a) := by
   have hfun := appTop_stageBaseChangeModelMap_comp D v hY hV hv
     (weakIdealsBelowTransition J) (weakIdealsBelowMap g)
@@ -440,19 +440,19 @@ theorem stageBaseChangeRingReductionEquiv_mk_stageComparison (J : WeakIdealsBelo
     (y : stageLiftReduction D v hY hV hv J₀ J) :
     stageBaseChangeRingReductionEquiv D v hY hV hv J₀ J
         (Ideal.Quotient.mk ((stageNilIdeal J).map
-          (algebraMap (R ⧸ (OrderDual.ofDual J.1).1) (stageBaseChangeRing D v hY hV hv J.1)))
+          (algebraMap (R ⧸ (OrderDual.ofDual J.val).val) (stageBaseChangeRing D v hY hV hv J.val)))
           (stageComparison D v hY hV hv J₀ J y)) =
       stageLiftReductionEquiv D v hY hV hv J₀ J
         (Ideal.Quotient.mk ((stageNilIdeal J).map
-          (algebraMap (R ⧸ (OrderDual.ofDual J.1).1)
+          (algebraMap (R ⧸ (OrderDual.ofDual J.val).val)
             (stageLiftReduction D v hY hV hv J₀ J))) y) := by
   have h := AlgHom.congr_fun (stageComparison_spec D v hY hV hv J₀ J) y
   rw [show (Ideal.Quotient.mk ((stageNilIdeal J).map
-        (algebraMap (R ⧸ (OrderDual.ofDual J.1).1) (stageBaseChangeRing D v hY hV hv J.1))))
+        (algebraMap (R ⧸ (OrderDual.ofDual J.val).val) (stageBaseChangeRing D v hY hV hv J.val))))
       (stageComparison D v hY hV hv J₀ J y) =
       stageComparisonReduction D v hY hV hv J₀ J
         (Ideal.Quotient.mk ((stageNilIdeal J).map
-          (algebraMap (R ⧸ (OrderDual.ofDual J.1).1)
+          (algebraMap (R ⧸ (OrderDual.ofDual J.val).val)
             (stageLiftReduction D v hY hV hv J₀ J))) y) from h]
   exact (stageBaseChangeRingReductionEquiv D v hY hV hv J₀ J).apply_symm_apply _
 
@@ -462,12 +462,12 @@ theorem stageLiftReductionEquiv_naturality {J K : WeakIdealsBelow R J₀} (g : J
     (a : stageLiftReduction D v hY hV hv J₀ K) :
     stageLiftReductionEquiv D v hY hV hv J₀ J
         (Ideal.Quotient.mk ((stageNilIdeal J).map
-          (algebraMap (R ⧸ (OrderDual.ofDual J.1).1)
+          (algebraMap (R ⧸ (OrderDual.ofDual J.val).val)
             (stageLiftReduction D v hY hV hv J₀ J)))
           (stageLiftReductionMap D v hY hV hv J₀ g a)) =
       stageLiftReductionEquiv D v hY hV hv J₀ K
         (Ideal.Quotient.mk ((stageNilIdeal K).map
-          (algebraMap (R ⧸ (OrderDual.ofDual K.1).1)
+          (algebraMap (R ⧸ (OrderDual.ofDual K.val).val)
             (stageLiftReduction D v hY hV hv J₀ K))) a) := by
   obtain ⟨z, rfl⟩ := Ideal.Quotient.mk_surjective a
   exact (stageLiftReductionEquiv_mk_mk D v hY hV hv J₀ J z).trans
@@ -487,38 +487,38 @@ commutes. -/
 theorem stageComparison_naturality {J K : WeakIdealsBelow R J₀} (g : J ⟶ K) :
     (stageBaseChangeRingMap D v hY hV hv J₀ g).comp
         (stageComparison D v hY hV hv J₀ K : stageLiftReduction D v hY hV hv J₀ K →+*
-          stageBaseChangeRing D v hY hV hv K.1) =
+          stageBaseChangeRing D v hY hV hv K.val) =
       (stageComparison D v hY hV hv J₀ J : stageLiftReduction D v hY hV hv J₀ J →+*
-          stageBaseChangeRing D v hY hV hv J.1).comp
+          stageBaseChangeRing D v hY hV hv J.val).comp
         (stageLiftReductionMap D v hY hV hv J₀ g) := by
   have hsq := isPushout_stageBaseChangeRingHom D v hY hV hv (weakIdealsBelowMap g)
-  let instT : Algebra (R ⧸ (OrderDual.ofDual K.1).1) (stageBaseChangeRing D v hY hV hv J.1) :=
-    ((stageBaseChangeRingHom D v hY hV hv J.1).comp
+  let instT : Algebra (R ⧸ (OrderDual.ofDual K.val).val) (stageBaseChangeRing D v hY hV hv J.val) :=
+    ((stageBaseChangeRingHom D v hY hV hv J.val).comp
       (Ideal.Quotient.factor (le_of_weakIdealsBelowHom g))).toAlgebra
-  have hnil : ((stageNilIdeal J).map (algebraMap (R ⧸ (OrderDual.ofDual J.1).1)
-      (stageBaseChangeRing D v hY hV hv J.1))).IsLocallyNilpotent := fun x hx =>
+  have hnil : ((stageNilIdeal J).map (algebraMap (R ⧸ (OrderDual.ofDual J.val).val)
+      (stageBaseChangeRing D v hY hV hv J.val))).IsLocallyNilpotent := fun x hx =>
     Ideal.IsLocallyNilpotent0544.map _ _
       (fun _ hy => mem_nilradical.mp (stageNilIdeal_le_nilradical J hy)) x hx
-  let f₁ : stageLiftReduction D v hY hV hv J₀ K →ₐ[R ⧸ (OrderDual.ofDual K.1).1]
-      stageBaseChangeRing D v hY hV hv J.1 :=
+  let f₁ : stageLiftReduction D v hY hV hv J₀ K →ₐ[R ⧸ (OrderDual.ofDual K.val).val]
+      stageBaseChangeRing D v hY hV hv J.val :=
     { toRingHom := (stageBaseChangeRingMap D v hY hV hv J₀ g).comp
         (stageComparison D v hY hV hv J₀ K : _ →+* _)
       commutes' := fun r => by
-        show stageBaseChangeRingMap D v hY hV hv J₀ g
+        change stageBaseChangeRingMap D v hY hV hv J₀ g
             ((stageComparison D v hY hV hv J₀ K) (algebraMap _ _ r)) = _
         rw [AlgEquiv.commutes]
         exact CommRingCat.PushoutQuotient.apply_eq hsq r }
-  let f₂ : stageLiftReduction D v hY hV hv J₀ K →ₐ[R ⧸ (OrderDual.ofDual K.1).1]
-      stageBaseChangeRing D v hY hV hv J.1 :=
+  let f₂ : stageLiftReduction D v hY hV hv J₀ K →ₐ[R ⧸ (OrderDual.ofDual K.val).val]
+      stageBaseChangeRing D v hY hV hv J.val :=
     { toRingHom := (stageComparison D v hY hV hv J₀ J : _ →+* _).comp
         (stageLiftReductionMap D v hY hV hv J₀ g)
       commutes' := fun r => by
         obtain ⟨r₀, rfl⟩ := Ideal.Quotient.mk_surjective r
         exact (stageComparison D v hY hV hv J₀ J).commutes
-          (Ideal.Quotient.mk (OrderDual.ofDual J.1).1 r₀) }
+          (Ideal.Quotient.mk (OrderDual.ofDual J.val).val r₀) }
   have hf : f₁ = f₂ := by
     refine AlgHom.ext_of_isLocallyNilpotent hnil (AlgHom.ext fun y => ?_)
-    show Ideal.Quotient.mk _ (stageBaseChangeRingMap D v hY hV hv J₀ g
+    change Ideal.Quotient.mk _ (stageBaseChangeRingMap D v hY hV hv J₀ g
         ((stageComparison D v hY hV hv J₀ K) y)) =
       Ideal.Quotient.mk _ ((stageComparison D v hY hV hv J₀ J)
         (stageLiftReductionMap D v hY hV hv J₀ g y))

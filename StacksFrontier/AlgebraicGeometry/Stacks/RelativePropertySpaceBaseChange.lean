@@ -75,25 +75,25 @@ what a locality argument for the former needs. -/
 theorem prop_pullbackFst_representingMap_of_prop_relocalize
     (U : BigFppfOver B S hS)
     {𝒜 𝒵 : CatFiberedInGroupoids.{u, u, u + 1, u + 1} (BigFppfOver B S hS)} (h : 𝒜 ⟶ 𝒵)
-    (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒵.val.obj) (hy : y ⋙ 𝒵.val.p = Over.map U.hom)
+    (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒵.val.obj) (hy : y ⋙ 𝒵.val.p = Over.map U.hom)
     (F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
     (eF : StacksRepresentableCFG.EquivalenceOver
       𝒜.val.p (presheafOfCategories (F ⋙ typeToCat)).p)
     (eG : StacksRepresentableCFG.EquivalenceOver
       𝒵.val.p (presheafOfCategories (G ⋙ typeToCat)).p)
     (hF : IsAlgebraicSpace B S hS F) (hG : IsAlgebraicSpace B S hS G)
-    (T : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
+    (T : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
     (eT : StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map U.hom) 𝒜.val.p 𝒵.val.p y
         (CatFiberedInGroupoids.homFunctor h))
       (presheafOfCategories (T ⋙ typeToCat)).p)
-    (hT : IsAlgebraicSpace B U.left.1 U.left.2 T)
+    (hT : IsAlgebraicSpace B U.left.obj U.left.property T)
     (a : yoneda.obj U ⟶ G)
     (ha : representingMap B S hS (schemeSlice B S hS U) 𝒵 (yoneda.obj U) G
       (schemeSliceEquivalenceOver B S hS U) eG (schemeSliceMap B S hS U y hy) = a)
     (hprop : P (ObjectProperty.homMk (OverShriek.relocalizeToYoneda U.hom T) :
       (⟨(OverShriek.relocalizePresheafFunctor U.hom).obj T,
-          isAlgebraicSpace_viewOver B U.left.1 S U.left.2 hS U.hom T hT⟩ :
+          isAlgebraicSpace_viewOver B U.left.obj S U.left.property hS U.hom T hT⟩ :
         AlgebraicSpaces B S hS) ⟶
       (⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩ : AlgebraicSpaces B S hS))) :
     P (ObjectProperty.homMk (pullback.fst a (representingMap B S hS 𝒜 𝒵 F G eF eG h)) :
@@ -168,7 +168,7 @@ theorem prop_pullbackFst_representingMap_of_prop_relocalize
         (⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩ : AlgebraicSpaces B S hS)) ≅
       Arrow.mk (ObjectProperty.homMk (OverShriek.relocalizeToYoneda U.hom T) :
         (⟨(OverShriek.relocalizePresheafFunctor U.hom).obj T,
-            isAlgebraicSpace_viewOver B U.left.1 S U.left.2 hS U.hom T hT⟩ :
+            isAlgebraicSpace_viewOver B U.left.obj S U.left.property hS U.hom T hT⟩ :
           AlgebraicSpaces B S hS) ⟶
         (⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩ : AlgebraicSpaces B S hS)) := by
     refine Arrow.isoMk (ObjectProperty.isoMk _
@@ -178,7 +178,7 @@ theorem prop_pullbackFst_representingMap_of_prop_relocalize
           (schemeSliceMap B S hS U y hy) h
           ((OverShriek.relocalizePresheafFunctor U.hom).obj T) eT')) (Iso.refl _) ?_
     apply ObjectProperty.hom_ext
-    show ((Presheaf.fibreProductIsoPullback _ _).symm ≪≫
+    change ((Presheaf.fibreProductIsoPullback _ _).symm ≪≫
         fibreProductIsoRepresenting B S hS (schemeSlice B S hS U) 𝒜 𝒵
           (yoneda.obj U) F G (schemeSliceEquivalenceOver B S hS U) eF eG
           (schemeSliceMap B S hS U y hy) h
@@ -245,7 +245,7 @@ theorem hasRelativeProperty_of_forall_space_baseChange
     (CatFiberedInGroupoids.isTwoFibreProduct_twoFibreProductSquare.{u, u, u + 1, u + 1}
       (schemeSliceMap B S hS U y hy) f)
     ((OverShriek.relocalizePresheafFunctor U.hom).obj T) (yoneda.obj U)
-    (isAlgebraicSpace_viewOver B U.left.1 S U.left.2 hS U.hom T hT)
+    (isAlgebraicSpace_viewOver B U.left.obj S U.left.property hS U.hom T hT)
     (isAlgebraicSpace_yoneda B S hS U)
     (relocalizeFibreEquivalence B S hS U f y T e)
     (schemeSliceEquivalenceOver B S hS U)

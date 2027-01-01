@@ -68,7 +68,7 @@ theorem isZero_X_of_two_le {p : ℕ} (hp : 2 ≤ p) :
   refine ⟨fun s t ↦ ?_⟩
   apply Subtype.ext
   funext i
-  rw [s.2.1 i (not_injective_of_two_le hp i), t.2.1 i (not_injective_of_two_le hp i)]
+  rw [s.property.1 i (not_injective_of_two_le hp i), t.property.1 i (not_injective_of_two_le hp i)]
 
 /-- The degree-zero differential of the alternating Čech complex, as an `A`-linear map. -/
 abbrev cechD :

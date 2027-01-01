@@ -57,9 +57,9 @@ public abbrev gradedPieceModule (P : ℤ → SheafOfModules.{u} X.ringCatSheaf) 
 `M.piece d` over an affine open `U`, multiplication by `x` carries the degree-`n - d` sections of
 the graded algebra to the degree-`n` sections of `M`, linearly over `Γ(X, U)`. -/
 public noncomputable def smulSectionₗ (M : SheafOfModules.GradedModule.{u, u, u} A) (n : ℤ)
-    {d : ℤ} (U : X.affineOpens) (x : (M.piece d).val.obj (op U.1)) :
-    Γ(gradedPieceModule A.piece (n - d), U.1) →ₗ[Γ(X, U.1)]
-      Γ(gradedPieceModule M.piece n, U.1) where
+    {d : ℤ} (U : X.affineOpens) (x : (M.piece d).val.obj (op U.val)) :
+    Γ(gradedPieceModule A.piece (n - d), U.val) →ₗ[Γ(X, U.val)]
+      Γ(gradedPieceModule M.piece n, U.val) where
   toFun a := M.smulSection n x a
   map_add' a b := (M.smulSection n x).map_add a b
   map_smul' r a := M.smulSection_smul_right n r x a
@@ -82,26 +82,26 @@ set contribute. -/
 public theorem moduleFinite_gradedPiece_of_isFiniteTypeOnAffine
     (M : SheafOfModules.GradedModule.{u, u, u} A)
     (hA : ∀ (m : ℤ) (U : X.affineOpens),
-      Module.Finite Γ(X, U.1) Γ(gradedPieceModule A.piece m, U.1))
+      Module.Finite Γ(X, U.val) Γ(gradedPieceModule A.piece m, U.val))
     (hM : Stacks.Coherent.IsFiniteTypeOnAffine M) (n : ℤ) (U : X.affineOpens) :
-    Module.Finite Γ(X, U.1) Γ(gradedPieceModule M.piece n, U.1) := by
+    Module.Finite Γ(X, U.val) Γ(gradedPieceModule M.piece n, U.val) := by
   classical
   obtain ⟨G, hG⟩ := hM U
   refine Module.finite_def.mpr ?_
-  have hsub : (⊤ : Submodule Γ(X, U.1) Γ(gradedPieceModule M.piece n, U.1)) =
-      ⨆ s : ↥G, LinearMap.range (smulSectionₗ M n U s.1.2) := by
+  have hsub : (⊤ : Submodule Γ(X, U.val) Γ(gradedPieceModule M.piece n, U.val)) =
+      ⨆ s : ↥G, LinearMap.range (smulSectionₗ M n U s.val.2) := by
     refine le_antisymm (fun t _ => ?_) le_top
     refine (AddSubgroup.closure_le
-      (⨆ s : ↥G, LinearMap.range (smulSectionₗ M n U s.1.2)).toAddSubgroup).mpr ?_
+      (⨆ s : ↥G, LinearMap.range (smulSectionₗ M n U s.val.2)).toAddSubgroup).mpr ?_
       ((hG n).ge (AddSubgroup.mem_top t))
     rintro y ⟨s, hs, m, a, hdeg, rfl⟩
     obtain rfl : m = n - s.1 := by omega
     exact Submodule.mem_iSup_of_mem (⟨s, hs⟩ : ↥G)
-      ⟨a, (cast_eq_castHom M hdeg (op U.1) _).symm⟩
+      ⟨a, (cast_eq_castHom M hdeg (op U.val) _).symm⟩
   rw [hsub]
   refine Submodule.fg_iSup _ fun s => ?_
   rw [LinearMap.range_eq_map]
-  exact (Module.finite_def.mp (hA (n - s.1.1) U)).map _
+  exact (Module.finite_def.mp (hA (n - s.val.1) U)).map _
 
 end Stacks.Coherent
 

@@ -17,10 +17,12 @@ constancy can be stated. Both are theorems, not hypotheses of the source.
 
 This file states the two parts at the coefficient universe `max (u + 1) w`, which dominates the
 universe `u + 1` indexing the coverings of the small étale site of Tag 021B. At that universe both
-arguments are found by instance search
-(`Stacks.ConstantSheaf.hasWeakSheafify_addCommGrp_of_univLE` and
-`Stacks.ConstantSheaf.hasSheafify_moduleCat_of_univLE`), so the definitions below take no
-typeclass argument beyond the source's hypothesis that `Λ` be a Noetherian ring. Part (1),
+arguments are theorems: for modules instance search finds them
+(`Stacks.ConstantSheaf.hasSheafify_moduleCat_of_univLE`), and for abelian groups they are
+`AlgebraicGeometry.SmallEtale.isRightAdjoint_smallEtalePushforward_addCommGrpCat` and
+`AlgebraicGeometry.SmallEtale.hasWeakSheafify_over_addCommGrpCat`, which the declarations below
+name (they are not instances). So the definitions below take no typeclass argument beyond the
+source's hypothesis that `Λ` be a Noetherian ring. Part (1),
 constructible sheaves of sets, is `AlgebraicGeometry.IsConstructibleSetSheaf`, which already
 takes no such argument.
 
@@ -37,7 +39,7 @@ takes no such argument.
   `AlgebraicGeometry.isConstructibleModuleEtaleSheaf_iff`: they agree with
   `AlgebraicGeometry.IsConstructibleAbelianSheaf` and
   `AlgebraicGeometry.IsConstructibleModuleSheaf` at this coefficient universe, with the typeclass
-  arguments of the latter discharged by instance search; for part (3) this also identifies "of
+  arguments of the latter discharged as above; for part (3) this also identifies "of
   finite type and locally constant" with local constancy with finitely generated values. So every
   result proved about those applies here.
 
@@ -84,7 +86,9 @@ all `i`. -/
 @[stacks 03RW "part (2)", sga "4 IX 2.3" "special case", sga "4½ Arcata 4.3.2"]
 public abbrev IsConstructibleAbelianEtaleSheaf
     (F : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{max (u + 1) w}) : Prop :=
-  ∀ U : X.obj.affineOpens, ∃ s : ConstructibleStratification B X U.1,
+  haveI := SmallEtale.isRightAdjoint_smallEtalePushforward_addCommGrpCat.{u, w} B
+  haveI := SmallEtale.hasWeakSheafify_over_addCommGrpCat.{u, w} B
+  ∀ U : X.obj.affineOpens, ∃ s : ConstructibleStratification B X U.val,
     ∀ i, Stacks.ConstantSheaf.IsFiniteLocallyConstant
       (SmallEtale.topology B (s.piece i).obj (s.piece i).property)
       (((smallEtaleBaseChange B (s.inclusion i)).sheafPullback AddCommGrpCat.{max (u + 1) w}
@@ -98,7 +102,7 @@ finite type and locally constant for all `i`. -/
 @[stacks 03RW "part (3)"]
 public abbrev IsConstructibleModuleEtaleSheaf (Λ : Type r) [CommRing Λ] [IsNoetherianRing Λ]
     (F : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{max (u + 1) w} Λ)) : Prop :=
-  ∀ U : X.obj.affineOpens, ∃ s : ConstructibleStratification B X U.1,
+  ∀ U : X.obj.affineOpens, ∃ s : ConstructibleStratification B X U.val,
     ∀ i, Stacks.ConstantSheaf.IsFiniteTypeModuleSheaf
         (SmallEtale.topology B (s.piece i).obj (s.piece i).property) Λ
         (((smallEtaleBaseChange B (s.inclusion i)).sheafPullback (ModuleCat.{max (u + 1) w} Λ)
@@ -111,9 +115,13 @@ public abbrev IsConstructibleModuleEtaleSheaf (Λ : Type r) [CommRing Λ] [IsNoe
           (SmallEtale.topology B (s.piece i).obj (s.piece i).property)).obj F)
 
 /-- Part (2) of Tag 03RW agrees with `AlgebraicGeometry.IsConstructibleAbelianSheaf` at the
-coefficient universe `max (u + 1) w`, whose typeclass arguments are found by instance search. -/
+coefficient universe `max (u + 1) w`, whose typeclass arguments are
+`AlgebraicGeometry.SmallEtale.isRightAdjoint_smallEtalePushforward_addCommGrpCat` and
+`AlgebraicGeometry.SmallEtale.hasWeakSheafify_over_addCommGrpCat`. -/
 public theorem isConstructibleAbelianEtaleSheaf_iff
     (F : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{max (u + 1) w}) :
+    haveI := SmallEtale.isRightAdjoint_smallEtalePushforward_addCommGrpCat.{u, w} B
+    haveI := SmallEtale.hasWeakSheafify_over_addCommGrpCat.{u, w} B
     IsConstructibleAbelianEtaleSheaf B X F ↔ IsConstructibleAbelianSheaf B X F :=
   Iff.rfl
 

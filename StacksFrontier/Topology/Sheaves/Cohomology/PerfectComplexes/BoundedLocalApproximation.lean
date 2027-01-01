@@ -38,9 +38,9 @@ turns the `(a-1)`-pseudo-coherence, together with the vanishing of the cohomolog
 approximations `α : P ⟶ C|_U` having no terms above degree `b`. Replacing `P` by its brutal
 truncation `σ^{≥a-1}P` makes it concentrated in `[a-1, b]` without losing either strict
 perfection (`StrictlyPerfect.isStrictlyPerfect_stupidTrunc`) or the approximation property above
-`a - 1` (`StacksDraft.StupidTruncation.isIso_homologyMap_ιStupidTruncGE`). Tor amplitude restricts
-to the open subspace (`Stacks.Cohomology.TorAmplitude.hasTorAmplitude_restrictModules`) and
-`CochainComplex.exists_iso_Q_truncGE_of_isIso_homologyMap` identifies `τ^{≥a}σ^{≥a-1}P` with
+`a - 1` (`HomologicalComplex.isIso_homologyMap_ιStupidTrunc_embeddingUpIntGE`). Tor amplitude
+restricts to the open subspace (`Stacks.Cohomology.TorAmplitude.hasTorAmplitude_restrictModules`)
+and `CochainComplex.exists_iso_Q_truncGE_of_isIso_homologyMap` identifies `τ^{≥a}σ^{≥a-1}P` with
 `E|_U` in the derived category, so the Tor-amplitude hypothesis reaches the canonical truncation
 and `Stacks.Cohomology.TorAmplitude.FlatOpcycles.isFlat_opcycles_of_hasTorAmplitude_truncGE`
 applies: the lowest term of that truncation, the opcycles `Coker(P^{a-1} ⟶ P^a)`, is flat. It is
@@ -229,7 +229,7 @@ theorem isPerfect_of_hasTorAmplitude_of_isPseudoCoherentFrom
         (ComplexShape.embeddingUpIntGE (a - 1)) ≫ α) j) := by
     intro j hj
     rw [HomologicalComplex.homologyMap_comp]
-    have h1 := StacksDraft.StupidTruncation.isIso_homologyMap_ιStupidTruncGE P (a - 1) j hj
+    have h1 := P.isIso_homologyMap_ιStupidTrunc_embeddingUpIntGE (a - 1) j hj
     have h2 := hαiso j hj
     infer_instance
   refine ⟨U, hxU, P.stupidTrunc (ComplexShape.embeddingUpIntGE (a - 1)), hPgsp,

@@ -194,7 +194,7 @@ private lemma exists_clopen_section_complement {X Y : Scheme.{u}} (s : X ⟶ Y)
   let W : Y.Opens := ⟨(s.opensRange : Set Y)ᶜ, hsclosed.isOpen_compl⟩
   have hWclosed : IsClosed (W : Set Y) := by
     change IsClosed ((s.opensRange : Set Y)ᶜ)
-    exact s.opensRange.2.isClosed_compl
+    exact s.opensRange.is_open'.isClosed_compl
   have hcompl : IsCompl s.opensRange W := by
     simp only [isCompl_iff, disjoint_iff, codisjoint_iff, ← TopologicalSpace.Opens.coe_inj]
     simp [W]
@@ -559,9 +559,7 @@ private lemma exists_isClopen_preimage_of_finite_henselianPair
     simp [qB]
   have hJ : qB ⁻¹' PrimeSpectrum.zeroLocus (I.map (algebraMap A B)) =
       (q ≫ f) ⁻¹' PrimeSpectrum.zeroLocus I := by
-    rw [← preimage_zeroLocus_algebraMap A B I]
-    change (qB ≫ Spec.map (CommRingCat.ofHom (algebraMap A B))) ⁻¹' _ = _
-    rw [hqB]
+    rw [← preimage_zeroLocus_algebraMap A B I, ← hqB]
     rfl
   have hE' : qB ⁻¹' (e.inv ⁻¹' E) =
       D ∩ qB ⁻¹' PrimeSpectrum.zeroLocus (I.map (algebraMap A B)) := by
@@ -800,8 +798,8 @@ private lemma closure_range_puncturedSpectrum_ι
   by_cases hx : x = IsLocalRing.closedPoint A
   · obtain ⟨y⟩ := ‹Nonempty (Stacks.Divisors.puncturedSpectrum A).toScheme›
     rw [hx]
-    exact (IsLocalRing.specializes_closedPoint y.1).mem_closed isClosed_closure
-      (subset_closure y.2)
+    exact (IsLocalRing.specializes_closedPoint y.val).mem_closed isClosed_closure
+      (subset_closure y.property)
   · exact subset_closure hx
 
 /-- In the local Lefschetz situation with `U₀` nonempty, the closure in `X` of the image of

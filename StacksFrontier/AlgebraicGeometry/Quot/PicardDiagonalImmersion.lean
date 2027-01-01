@@ -35,6 +35,9 @@ these subfunctors is represented by immersions.
 * [Stacks Project, Tag 0E6B](https://stacks.math.columbia.edu/tag/0E6B)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -58,9 +61,10 @@ private theorem isIso_structureSharp_pullback_snd_of_forall_schemesOver
     IsIso (structureSharp B S hS (pullback.snd f g)) := by
   refine (isIso_structureSharp_and_baseChange_of_bijective_algebraMap_fibre B S hS f hp hfl hfp
     fun p => ?_).2 Y' g
-  let h : (schemeSpaceFunctor B S hS).obj (p.siteObject B S hS Y.1) ⟶ Y :=
+  let h : (schemeSpaceFunctor B S hS).obj (p.siteObject B S hS Y.obj) ⟶ Y :=
     ObjectProperty.homMk (yonedaEquiv.symm p.value)
-  refine (bijective_algebraMap_fibreOverFieldValuedPoint_iff B S hS f.hom p X.2 Y.2).2 ?_
+  refine (bijective_algebraMap_fibreOverFieldValuedPoint_iff B S hS f.hom p X.property
+      Y.property).2 ?_
   exact bijective_globalFunctionsMap_of_isIso_structureSharp B S hS _
     (baseChangeInclusion f (CostructuredArrow.mk h)) (hiso (CostructuredArrow.mk h))
 
@@ -69,7 +73,7 @@ private theorem isIso_structureSharp_pullback_snd_of_forall_schemesOver
 /-- An isomorphism `a^*N ≅ b^*L` gives `(e ≫ a)^*N ≅ (e ≫ b)^*L`. -/
 private theorem nonempty_iso_modulePullback_comp {P Q A C : AlgebraicSpaces B S hS} (e : P ⟶ Q)
     {a : Q ⟶ A} {b : Q ⟶ C} {a' : P ⟶ A} {b' : P ⟶ C} (ha : e ≫ a = a') (hb : e ≫ b = b')
-    {N : Modules.{u, u} B S hS A.1 A.2} {L : Modules.{u, u} B S hS C.1 C.2}
+    {N : Modules.{u, u} B S hS A.obj A.property} {L : Modules.{u, u} B S hS C.obj C.property}
     (h : Nonempty ((modulePullback B S hS a).obj N ≅ (modulePullback B S hS b).obj L)) :
     Nonempty ((modulePullback B S hS a').obj N ≅ (modulePullback B S hS b').obj L) := by
   subst ha hb
@@ -81,7 +85,7 @@ private theorem nonempty_iso_modulePullback_comp {P Q A C : AlgebraicSpaces B S 
 
 /-- An invertible module on an algebraic space is finite locally free of rank one. -/
 private theorem isFiniteLocallyFreeOfIntRank_one_of_isInvertibleModule
-    {Z : AlgebraicSpaces B S hS} {L : Modules.{u, u} B S hS Z.1 Z.2}
+    {Z : AlgebraicSpaces B S hS} {L : Modules.{u, u} B S hS Z.obj Z.property}
     (hL : IsInvertibleModule Z L) :
     SheafOfModules.IsFiniteLocallyFreeOfIntRank L ((1 : ℕ) : ℤ) :=
   (DescentStratum.isFiniteLocallyFreeOfIntRank_iff_ringedSite L 1).2
@@ -89,7 +93,7 @@ private theorem isFiniteLocallyFreeOfIntRank_one_of_isInvertibleModule
 
 /-- A module on an algebraic space finite locally free of rank one is invertible. -/
 private theorem isInvertibleModule_of_isFiniteLocallyFreeOfIntRank_one
-    {Z : AlgebraicSpaces B S hS} {L : Modules.{u, u} B S hS Z.1 Z.2}
+    {Z : AlgebraicSpaces B S hS} {L : Modules.{u, u} B S hS Z.obj Z.property}
     (hL : SheafOfModules.IsFiniteLocallyFreeOfIntRank L ((1 : ℕ) : ℤ)) :
     IsInvertibleModule Z L :=
   (isInvertibleModule_iff_isFiniteLocallyFreeOfRank_one L).2
@@ -153,7 +157,7 @@ the pullback of the class of `L` to `X_U` lies in the image of `Pic(U)`. -/
 private theorem hasDescentAt_iff_mem_range_basePicardPullback
     (hflat : IsFlat B S hS s.f.hom) (hfp : IsFinitePresentation B S hS s.f.hom)
     (hp : IsProper B S hS s.f.hom) (h : s.StructureSheafMapIso) (T : s.SchemesOver)
-    (L : Modules.{u, u} B S hS (s.baseChange T).1 (s.baseChange T).2)
+    (L : Modules.{u, u} B S hS (s.baseChange T).obj (s.baseChange T).property)
     (hL : IsInvertibleModule (s.baseChange T) L) {U : BigFppfOver B S hS} (g : U ⟶ T.left) :
     HasDescentAt (baseChangeInclusion s.f T) L ((schemeSpaceFunctor B S hS).map g) ↔
       s.picardMap (CostructuredArrow.liftHom (schemeSpaceFunctor B S hS) s.base T g)
@@ -227,7 +231,7 @@ private theorem isImmersion_picardEqualizer_picardClassMap_zero
       refine ⟨ObjectProperty.homMk (yonedaEquiv.symm z), ?_⟩
       apply ObjectProperty.hom_ext
       apply yonedaEquiv.injective
-      show yonedaEquiv (yonedaEquiv.symm z ≫ j.hom) = yonedaEquiv (yoneda.map g)
+      change yonedaEquiv (yonedaEquiv.symm z ≫ j.hom) = yonedaEquiv (yoneda.map g)
       rwa [yonedaEquiv_comp, Equiv.apply_symm_apply, yonedaEquiv_yoneda_map]
   rw [heq]
   exact isImmersion_range_ι j.hom hj
@@ -246,11 +250,11 @@ theorem isImmersion_picardEqualizer_and_isLocallySeparated (hflat : IsFlat B S h
     (h : s.StructureSheafMapIso) :
     (∀ (T : s.SchemesOver) (x y : s.picardFunctor.obj (op T)),
       IsImmersion B S hS (s.picardEqualizer T x y).ι) ∧
-    ∀ (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (q : F ⟶ s.base.1)
+    ∀ (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (q : F ⟶ s.base.obj)
       (e : ∀ T : s.SchemesOver, s.picardFunctor.obj (op T) ≃
         {x : F.obj (op T.left) //
           q.app (op T.left) x =
-            yonedaEquiv (show yoneda.obj T.left ⟶ s.base.1 from T.hom.hom)}),
+            yonedaEquiv (show yoneda.obj T.left ⟶ s.base.obj from T.hom.hom)}),
       (∀ (T U : s.SchemesOver) (g : T ⟶ U) (x : s.picardFunctor.obj (op U)),
         (e T (s.picardFunctor.map g.op x)).val = F.map g.left.op (e U x).val) →
       IsLocallySeparated B S hS q := by

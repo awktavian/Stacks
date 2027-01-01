@@ -16,7 +16,10 @@ public import StacksFrontier.AlgebraicGeometry.Variety.Geometric.BirationalIsomo
 A birational morphism between schemes with finitely many irreducible components restricts to an
 isomorphism between dense open subschemes if it is locally of finite type with reduced target,
 or if it is locally of finite presentation. Over a base, a compatible birational morphism under
-the same hypotheses makes the schemes birational over that base.
+the same hypotheses yields a partial isomorphism over the base. The final assertion of
+[Stacks, Tag 0BAC], `S`-birationality in the sense of [Stacks, Tag 0A20], is
+`AlgebraicGeometry.Scheme.dominantBirationalOver_of_isBirational` in
+`StacksFrontier.AlgebraicGeometry.Morphisms.Birational.DominantRationalMaps`.
 
 ## Main results
 
@@ -24,10 +27,11 @@ the same hypotheses makes the schemes birational over that base.
   satisfying either hypothesis restricts to an isomorphism `f.resLE V U hUV` between dense opens
   `U` of the source and `V` of the target.
 * `AlgebraicGeometry.birationalOver_of_isBirational`: a birational morphism over a base satisfying
-  either hypothesis makes the schemes birational over that base.
+  either hypothesis yields a partial isomorphism over that base.
 
 ## References
 
+* [Stacks Project, Tag 0A20](https://stacks.math.columbia.edu/tag/0A20)
 * [Stacks Project, Tag 0BAC](https://stacks.math.columbia.edu/tag/0BAC)
 -/
 
@@ -43,76 +47,76 @@ namespace AlgebraicGeometry
 private lemma exists_pairwise_disjoint_generic_opens (T : Type*) [TopologicalSpace T]
     [T0Space T] [Finite (irreducibleComponents T)] :
     ∃ V : genericPoints T → Opens T,
-      (∀ x, x.1 ∈ V x) ∧ Pairwise (fun x y ↦ Disjoint (V x) (V y)) := by
+      (∀ x, x.val ∈ V x) ∧ Pairwise (fun x y ↦ Disjoint (V x) (V y)) := by
   classical
   let C := irreducibleComponents T
   have hC : C.Finite := Set.toFinite _
   let V : genericPoints T → Opens T := fun x ↦
-    ⟨(⋃₀ (C \ {(genericPoints.component x).1}))ᶜ, by
+    ⟨(⋃₀ (C \ {(genericPoints.component x).val}))ᶜ, by
       rw [Set.sUnion_eq_biUnion]
       exact (hC.sdiff.isClosed_biUnion fun Z hZ ↦
         isClosed_of_mem_irreducibleComponents Z hZ.1).isOpen_compl⟩
-  have hV (x : genericPoints T) : (V x : Set T) ⊆ (genericPoints.component x).1 :=
+  have hV (x : genericPoints T) : (V x : Set T) ⊆ (genericPoints.component x).val :=
     subset_closure.trans (closure_sUnion_irreducibleComponents_sdiff_singleton hC
-      _ (genericPoints.component x).2).le
+      _ (genericPoints.component x).property).le
   refine ⟨V, ?_, ?_⟩
   · intro x
-    apply ((genericPoints.isGenericPoint x).mem_open_set_iff (V x).2).mpr
+    apply ((genericPoints.isGenericPoint x).mem_open_set_iff (V x).is_open').mpr
     have hn : (V x : Set T).Nonempty := by
-      rw [Set.nonempty_iff_ne_empty]
+      rw [← Set.ne_empty_iff_nonempty]
       intro he
       have hc := closure_sUnion_irreducibleComponents_sdiff_singleton hC
-        _ (genericPoints.component x).2
+        _ (genericPoints.component x).property
       change closure (V x : Set T) = _ at hc
       rw [he, closure_empty] at hc
-      exact (genericPoints.component x).2.1.nonempty.ne_empty hc.symm
+      exact (genericPoints.component x).property.1.nonempty.ne_empty hc.symm
     exact hn.mono (fun z hz ↦ ⟨hV x hz, hz⟩)
   · intro x y hxy
     rw [← Opens.coe_disjoint]
     exact Set.disjoint_left.mpr fun z hz hz' ↦ hz (Set.mem_sUnion.mpr
-      ⟨_, ⟨(genericPoints.component y).2,
+      ⟨_, ⟨(genericPoints.component y).property,
         fun e ↦ hxy (genericPoints.component_injective (Subtype.ext e.symm))⟩, hV y hz'⟩)
 
 private lemma exists_dense_opens_of_isOpenImmersion_at_genericPoints
     {X Y : Scheme.{u}} (f : X ⟶ Y) [Finite (irreducibleComponents Y)]
     (hf : Set.BijOn f (genericPoints X) (genericPoints Y))
     (hlocal : ∀ x : genericPoints X,
-      ∃ U : X.Opens, x.1 ∈ U ∧ IsOpenImmersion (U.ι ≫ f)) :
+      ∃ U : X.Opens, x.val ∈ U ∧ IsOpenImmersion (U.ι ≫ f)) :
     ∃ (U : X.Opens) (V : Y.Opens) (hUV : U ≤ f ⁻¹ᵁ V),
       Dense (U : Set X) ∧ Dense (V : Set Y) ∧ IsIso (f.resLE V U hUV) := by
   classical
   obtain ⟨V, hV, hdisj⟩ := exists_pairwise_disjoint_generic_opens Y
   choose A hA hAf using hlocal
-  let j : genericPoints X → genericPoints Y := fun x ↦ ⟨f x.1, hf.mapsTo x.2⟩
+  let j : genericPoints X → genericPoints Y := fun x ↦ ⟨f x.val, hf.mapsTo x.property⟩
   let W : genericPoints X → X.Opens := fun x ↦ A x ⊓ f ⁻¹ᵁ V (j x)
   let U : X.Opens := ⨆ x, W x
   have hWU (x) : W x ≤ U := le_iSup W x
   have hd (T : Scheme.{u}) : Dense (genericPoints T) :=
     dense_iff_closure_eq.mpr genericPoints.closure
-  have hW (x) : x.1 ∈ W x := ⟨hA x, hV (j x)⟩
+  have hW (x) : x.val ∈ W x := ⟨hA x, hV (j x)⟩
   have hWf (x) : IsOpenImmersion ((W x).ι ≫ f) := by
     have he : (W x).ι ≫ f = X.homOfLE (show W x ≤ A x from inf_le_left) ≫
         ((A x).ι ≫ f) := by simp
     rw [he]; infer_instance
   have hfU : Function.Injective (U.ι ≫ f) := by
     intro a b hab
-    obtain ⟨i, hi⟩ := Opens.mem_iSup.mp a.2
-    obtain ⟨k, hk⟩ := Opens.mem_iSup.mp b.2
+    obtain ⟨i, hi⟩ := Opens.mem_iSup.mp a.property
+    obtain ⟨k, hk⟩ := Opens.mem_iSup.mp b.property
     have hj : j i = j k := by
       by_contra hne
       exact Set.disjoint_left.mp (Opens.coe_disjoint.mpr (hdisj hne)) hi.2 (by
-        change f a.1 = f b.1 at hab
+        change f a.val = f b.val at hab
         rw [hab]
         exact hk.2)
-    obtain rfl : i = k := Subtype.ext (hf.injOn i.2 k.2 (congrArg Subtype.val hj))
+    obtain rfl : i = k := Subtype.ext (hf.injOn i.property k.property (congrArg Subtype.val hj))
     exact Subtype.ext <| congrArg (W i).ι (((W i).ι ≫ f).isOpenEmbedding.injective
-      (show ((W i).ι ≫ f) ⟨a.1, hi⟩ = ((W i).ι ≫ f) ⟨b.1, hk⟩ from hab))
+      (show ((W i).ι ≫ f) ⟨a.val, hi⟩ = ((W i).ι ≫ f) ⟨b.val, hk⟩ from hab))
   have hopen : IsOpenImmersion (U.ι ≫ f) := by
     apply IsOpenImmersion.of_forall_source_exists _ hfU
     intro a
-    obtain ⟨i, hi⟩ := Opens.mem_iSup.mp a.2
+    obtain ⟨i, hi⟩ := Opens.mem_iSup.mp a.property
     refine ⟨(W i).toScheme, X.homOfLE (hWU i), inferInstance, ?_, ?_⟩
-    · exact ⟨⟨a.1, hi⟩, Subtype.ext (by simp)⟩
+    · exact ⟨⟨a.val, hi⟩, Subtype.ext (by simp)⟩
     · simpa using hWf i
   let V' := (U.ι ≫ f).opensRange
   have hUV : U ≤ f ⁻¹ᵁ V' := fun x hx ↦ ⟨⟨x, hx⟩, rfl⟩
@@ -128,7 +132,7 @@ private lemma exists_dense_opens_of_isOpenImmersion_at_genericPoints
     apply isIso_of_isOpenImmersion_of_opensRange_eq_top
     apply top_unique
     intro y _
-    obtain ⟨x, hx⟩ := y.2
+    obtain ⟨x, hx⟩ := y.property
     exact ⟨x, Subtype.ext ((f.coe_resLE_apply hUV x).trans hx)⟩
 
 /-- A birational morphism between schemes with finitely many irreducible components is an
@@ -144,61 +148,61 @@ public theorem exists_dense_opens_isIso_resLE_of_isBirational
       Dense (U : Set X) ∧ Dense (V : Set Y) ∧ IsIso (f.resLE V U hUV) := by
   apply exists_dense_opens_of_isOpenImmersion_at_genericPoints f hf.bijOn
   intro x
-  let y : Y := f x.1
-  have hxy : f x.1 = y := rfl
+  let y : Y := f x.val
+  have hxy : f x.val = y := rfl
   let s : Y := (𝟙 Y) y
   have hxs : (𝟙 Y) y = s := rfl
-  have hys : f x.1 = s := rfl
-  have : IsIso (f.stalkMap x.1) := hf.isIso_stalkMap x.1 x.2
-  let theta : CommRingCat.of (Y.presheaf.stalk s) ⟶ CommRingCat.of (X.presheaf.stalk x.1) :=
-    eqToHom (congrArg (fun z : Y ↦ Y.presheaf.stalk z) hys).symm ≫ f.stalkMap x.1
+  have hys : f x.val = s := rfl
+  have : IsIso (f.stalkMap x.val) := hf.isIso_stalkMap x.val x.property
+  let theta : CommRingCat.of (Y.presheaf.stalk s) ⟶ CommRingCat.of (X.presheaf.stalk x.val) :=
+    eqToHom (congrArg (fun z : Y ↦ Y.presheaf.stalk z) hys).symm ≫ f.stalkMap x.val
   let psi : CommRingCat.of (Y.presheaf.stalk s) ⟶ CommRingCat.of (Y.presheaf.stalk y) :=
     eqToHom (congrArg (fun z : Y ↦ Y.presheaf.stalk z) hxs).symm ≫
       Scheme.Hom.stalkMap (𝟙 Y) y
   have : IsIso theta := by
     dsimp [theta]
     infer_instance
-  let phi : X.presheaf.stalk x.1 →+* Y.presheaf.stalk y := (inv theta ≫ psi).hom
+  let phi : X.presheaf.stalk x.val →+* Y.presheaf.stalk y := (inv theta ≫ psi).hom
   have hphi : IsLocalHom phi := by
     dsimp [phi]
     infer_instance
   have hphiS : phi.comp
-      ((f.stalkMap x.1).hom.comp
+      ((f.stalkMap x.val).hom.comp
         (eqToHom (congrArg (fun z : Y ↦ Y.presheaf.stalk z) hys).symm).hom) =
       (Scheme.Hom.stalkMap (𝟙 Y) y).hom.comp
         (eqToHom (congrArg (fun z : Y ↦ Y.presheaf.stalk z) hxs).symm).hom := by
-    show (inv theta ≫ psi).hom.comp theta.hom = psi.hom
+    change (inv theta ≫ psi).hom.comp theta.hom = psi.hom
     rw [← CommRingCat.hom_comp]
     simp
   have hext : ∃ (U : Y.Opens) (hyU : y ∈ U) (g : (U : Scheme) ⟶ X)
-      (_ : g ≫ f = U.ι) (hgx : g ⟨y, hyU⟩ = x.1),
+      (_ : g ≫ f = U.ι) (hgx : g ⟨y, hyU⟩ = x.val),
       ((U.stalkIso ⟨y, hyU⟩).hom.hom.comp
           ((g.stalkMap ⟨y, hyU⟩).hom.comp
             (eqToHom (congrArg (fun z : X ↦ X.presheaf.stalk z) hgx).symm).hom)) = phi := by
     rcases hfin with htype | hpres
     · exact exists_open_morphism_inducing_localHom_of_isReduced
-        (𝟙 Y) f s y x.1 hxs hys phi hphi hphiS htype.1 htype.2 (Set.toFinite _)
+        (𝟙 Y) f s y x.val hxs hys phi hphi hphiS htype.1 htype.2 (Set.toFinite _)
     · exact exists_open_morphism_inducing_localHom_of_locallyOfFinitePresentation
-        (𝟙 Y) f s y x.1 hxs hys phi hphi hphiS hpres
+        (𝟙 Y) f s y x.val hxs hys phi hphi hphiS hpres
   obtain ⟨U, hyU, g, hgf, hgx, -⟩ := hext
   let D : X.Opens := f ⁻¹ᵁ U
-  have hxD : x.1 ∈ D := hyU
-  let z : D.toScheme := ⟨x.1, hxD⟩
+  have hxD : x.val ∈ D := hyU
+  let z : D.toScheme := ⟨x.val, hxD⟩
   let a : D.toScheme ⟶ U.toScheme := f.resLE U D le_rfl
   let k : D.toScheme ⟶ X := a ≫ g
   have hkbase : k ≫ f = D.ι ≫ f := by
     dsimp [k, a]
     rw [Category.assoc, hgf, Scheme.Hom.resLE_comp_ι]
-  have hfx : D.ι z = x.1 := rfl
-  have hgx' : k z = x.1 := by
-    show g (a z) = x.1
+  have hfx : D.ι z = x.val := rfl
+  have hgx' : k z = x.val := by
+    change g (a z) = x.val
     have haz : a z = ⟨y, hyU⟩ := by
       apply Subtype.ext
-      show ((Scheme.Hom.resLE f U D le_rfl) z).1 = y
+      change ((Scheme.Hom.resLE f U D le_rfl) z).val = y
       rw [Scheme.Hom.coe_resLE_apply]
     rw [haz, hgx]
   obtain ⟨W, hzW, hW⟩ := exists_open_eq_of_stalkMap_eq
-    (D.ι ≫ f) f D.ι k rfl hkbase y z x.1 hxy hxy hfx hgx' (by
+    (D.ι ≫ f) f D.ι k rfl hkbase y z x.val hxy hxy hfx hgx' (by
       have hpt : D.ι z = k z := hfx.trans hgx'.symm
       have hs := Scheme.Hom.stalkMap_congr (D.ι ≫ f) (k ≫ f) hkbase.symm z z rfl
       rw [Scheme.Hom.stalkMap_comp, Scheme.Hom.stalkMap_comp] at hs
@@ -279,9 +283,11 @@ public theorem exists_dense_opens_isIso_resLE_of_isBirational
   simp only [← Category.assoc, Iso.inv_hom_id, Category.id_comp]
   rfl
 
-/-- A birational morphism of schemes over a base, under either finiteness hypothesis of the
-theorem, makes the schemes birational over that base. -/
-@[stacks 0BAC "over-base consequence"]
+/-- A birational morphism of schemes over a base, under either finiteness hypothesis of
+`exists_dense_opens_isIso_resLE_of_isBirational`, restricts to an isomorphism of dense opens
+compatible with the structure morphisms, i.e. a partial isomorphism over the base
+(`Scheme.BirationalOver`). The final assertion of [Stacks, Tag 0BAC], phrased with dominant
+rational maps as in [Stacks, Tag 0A20], is `Scheme.dominantBirationalOver_of_isBirational`. -/
 public theorem birationalOver_of_isBirational
     {S X Y : Scheme.{u}} (sX : X ⟶ S) (sY : Y ⟶ S) (f : X ⟶ Y)
     [Finite (irreducibleComponents X)] [Finite (irreducibleComponents Y)]
@@ -294,6 +300,5 @@ public theorem birationalOver_of_isBirational
   refine ⟨⟨U, hU, V, hV, e⟩, ?_⟩
   dsimp [Scheme.PartialIso.IsOver, e]
   rw [← Category.assoc, Scheme.Hom.resLE_comp_ι, Category.assoc, hfS]
-
 
 end AlgebraicGeometry

@@ -68,11 +68,11 @@ variable [UniversallyClosed f] [QuasiSeparated f]
 /-- The structure morphism `Spec_S(f_* 𝒪_X) ⟶ S` is étale as soon as the structure map
 `Γ(S, U) ⟶ Γ(X, f⁻¹U)` is étale for the members `U` of a single affine open cover of `S`. -/
 public theorem etale_toBase_pushforwardSpectrum_of_cover {ι : Type*} (U : ι → S.affineOpens)
-    (hcov : ⨆ i, (U i).1 = ⊤)
-    (h : ∀ i, ((pushforwardSituation f).algebra.hom.hom.app (op (U i).1)).hom.Etale) :
+    (hcov : ⨆ i, (U i).val = ⊤)
+    (h : ∀ i, ((pushforwardSituation f).algebra.hom.hom.app (op (U i).val)).hom.Etale) :
     Etale (pushforwardSpectrum f).toBase := by
   have : IsZariskiLocalAtTarget @Etale := HasRingHomProperty.instIsZariskiLocalAtTarget @Etale
-  rw [IsZariskiLocalAtTarget.iff_of_iSup_eq_top (P := @Etale) (fun i ↦ (U i).1) hcov]
+  rw [IsZariskiLocalAtTarget.iff_of_iSup_eq_top (P := @Etale) (fun i ↦ (U i).val) hcov]
   intro i
   rw [← chartIsoPreimage_inv_comp_specSectionsToOpen f (U i)]
   have := etale_specSectionsToOpen f (U i) (h i)
@@ -82,12 +82,12 @@ public theorem etale_toBase_pushforwardSpectrum_of_cover {ι : Type*} (U : ι �
 étale as soon as every point of `S` has an affine open neighbourhood `U` over which the structure
 map `Γ(S, U) ⟶ Γ(X, f⁻¹U)` is étale. -/
 public theorem etale_fromNormalization_of_exists_etale_app
-    (h : ∀ s : S, ∃ U : S.affineOpens, s ∈ U.1 ∧
-      ((pushforwardSituation f).algebra.hom.hom.app (op U.1)).hom.Etale) :
+    (h : ∀ s : S, ∃ U : S.affineOpens, s ∈ U.val ∧
+      ((pushforwardSituation f).algebra.hom.hom.app (op U.val)).hom.Etale) :
     Etale f.fromNormalization := by
   classical
   choose U hmem hetale using h
-  have hcov : ⨆ s : S, (U s).1 = ⊤ :=
+  have hcov : ⨆ s : S, (U s).val = ⊤ :=
     top_unique fun s _ ↦ Opens.mem_iSup.mpr ⟨s, hmem s⟩
   rw [← normalizationIsoPushforwardSpectrum_hom_comp_toBase f]
   have := etale_toBase_pushforwardSpectrum_of_cover f U hcov hetale
@@ -98,8 +98,8 @@ finite as soon as every point of `S` has an affine open neighbourhood `U` over w
 map `Γ(S, U) ⟶ Γ(X, f⁻¹U)` is étale: it is integral for every universally closed quasi-separated
 `f`, and an étale morphism is locally of finite type. -/
 public theorem isFinite_fromNormalization_of_exists_etale_app
-    (h : ∀ s : S, ∃ U : S.affineOpens, s ∈ U.1 ∧
-      ((pushforwardSituation f).algebra.hom.hom.app (op U.1)).hom.Etale) :
+    (h : ∀ s : S, ∃ U : S.affineOpens, s ∈ U.val ∧
+      ((pushforwardSituation f).algebra.hom.hom.app (op U.val)).hom.Etale) :
     IsFinite f.fromNormalization := by
   have := etale_fromNormalization_of_exists_etale_app f h
   exact (IsFinite.iff_isIntegralHom_and_locallyOfFiniteType f.fromNormalization).mpr
@@ -118,8 +118,8 @@ open StacksDraft.Perfect.GeomReducedFibre in
 point of `S` has an affine open neighbourhood `U` over which the structure map
 `Γ(S, U) ⟶ Γ(X, f⁻¹U)` of `f_* 𝒪_X` is étale. -/
 public theorem exists_affineOpen_etale_app_of_properFlat (hfp : FinitePresentation f) (s : S) :
-    ∃ U : S.affineOpens, s ∈ U.1 ∧
-      ((pushforwardSituation f).algebra.hom.hom.app (op U.1)).hom.Etale := by
+    ∃ U : S.affineOpens, s ∈ U.val ∧
+      ((pushforwardSituation f).algebra.hom.hom.app (op U.val)).hom.Etale := by
   obtain ⟨W, hsW, -, hfe, -⟩ :=
     exists_open_finiteEtale_and_derivedPushforward_splitting.{u} f hfp s inferInstance
   obtain ⟨V, hVaff, hsV, hVW⟩ := Opens.isBasis_iff_nbhd.mp S.isBasis_affineOpens hsW

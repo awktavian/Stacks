@@ -106,7 +106,8 @@ public theorem derivedSectionsPseudoCoherentComparison'_of_affinePresentation (f
     obtain ⟨κ, U, hUtop, hmem⟩ := hcov i
     refine ⟨κ, U, hUtop, fun j ↦ ?_⟩
     obtain ⟨hle, hpc⟩ := hmem j
-    exact ⟨hle, (hpres.isPseudoCoherentFromOnAffinePair_iff f m (U j).2 (V i).2 hle).2 hpc⟩
+    exact ⟨hle,
+        (hpres.isPseudoCoherentFromOnAffinePair_iff f m (U j).property (V i).property hle).2 hpc⟩
   tfae_finish
 
 end AlgebraicGeometry

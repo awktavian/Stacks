@@ -75,12 +75,12 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 of shapes in the universe of the module sections.  On underlying abelian groups it is the stalk
 of the underlying abelian sheaf, which is a left adjoint of the skyscraper sheaf functor. -/
 instance preservesColimitsOfSize_smallEtaleModuleStalk (V : AlgebraicSpaces B S hS)
-    (vbar : GeometricPoint B S hS V.1) :
+    (vbar : GeometricPoint B S hS V.obj) :
     PreservesColimitsOfSize.{u, u} (Stacks.sheafModuleFiberOfCommRing.{u, u, u + 1}
-      (etaleSitePoint B S hS V.1 vbar V.2) (smallEtaleRingedTopos B S hS V).O) := by
-  let Φ := etaleSitePoint B S hS V.1 vbar V.2
-  let R : Sheaf (SmallEtale.topology B S hS V.1) RingCat.{u} :=
-    Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS V.1 V.2).O
+      (etaleSitePoint B S hS V.obj vbar V.property) (smallEtaleRingedTopos B S hS V).O) := by
+  let Φ := etaleSitePoint B S hS V.obj vbar V.property
+  let R : Sheaf (SmallEtale.topology B S hS V.obj) RingCat.{u} :=
+    Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS V.obj V.property).O
   have h0 : PreservesColimitsOfSize.{u, u} (SheafOfModules.toSheaf.{u} R) :=
     have hsize : PreservesColimitsOfSize.{u + 1, u} (SheafOfModules.toSheaf.{u} R) :=
       inferInstance
@@ -105,28 +105,29 @@ instance preservesColimitsOfSize_smallEtaleModuleStalk (V : AlgebraicSpaces B S 
 
 /-- The stalk of a coproduct of copies of `𝒪_X` indexed by `I` is `R^{(I)}`, `R` the stalk ring. -/
 private theorem nonempty_linearEquiv_finsupp_moduleStalk (V : AlgebraicSpaces B S hS)
-    (vbar : GeometricPoint B S hS V.1) (M : Modules.{u, u} B S hS V.1 V.2) (I : Type u)
+    (vbar : GeometricPoint B S hS V.obj) (M : Modules.{u, u} B S hS V.obj V.property) (I : Type u)
     (ι : I → (SheafOfModules.unit
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS V.1 V.2).O) ⟶ M))
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS V.obj V.property).O) ⟶ M))
     (hc : IsColimit (Cofan.mk M ι)) :
-    Nonempty ((I →₀ ↥(((etaleSitePoint B S hS V.1 vbar V.2).presheafFiber
+    Nonempty ((I →₀ ↥(((etaleSitePoint B S hS V.obj vbar V.property).presheafFiber
         (A := CommRingCat.{u})).obj (smallEtaleRingedTopos B S hS V).O.obj)) ≃ₗ[
-        ↥(((etaleSitePoint B S hS V.1 vbar V.2).presheafFiber (A := CommRingCat.{u})).obj
+        ↥(((etaleSitePoint B S hS V.obj vbar V.property).presheafFiber (A := CommRingCat.{u})).obj
           (smallEtaleRingedTopos B S hS V).O.obj)]
-      ↥(Stacks.moduleStalk (etaleSitePoint B S hS V.1 vbar V.2)
+      ↥(Stacks.moduleStalk (etaleSitePoint B S hS V.obj vbar V.property)
         (smallEtaleRingedTopos B S hS V).O M)) := by
   classical
-  let G := Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS V.1 vbar V.2)
+  let G := Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS V.obj vbar V.property)
     (smallEtaleRingedTopos B S hS V).O
   let Z : I → ModuleCat.{u}
-      ↥(((etaleSitePoint B S hS V.1 vbar V.2).presheafFiber (A := CommRingCat.{u})).obj
+      ↥(((etaleSitePoint B S hS V.obj vbar V.property).presheafFiber (A := CommRingCat.{u})).obj
         (smallEtaleRingedTopos B S hS V).O.obj) := fun _ =>
     G.obj (SheafOfModules.unit
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS V.1 V.2).O))
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS V.obj V.property).O))
   have hc1 : IsColimit (Cofan.mk (G.obj M) (fun i => G.map (ι i)) : Cofan Z) :=
     Cofan.isColimitMapCoconeEquiv G _ (Cofan.mk M ι) (isColimitOfPreserves G hc)
   let e := hc1.coconePointUniqueUpToIso (ModuleCat.coproductCoconeIsColimit Z)
-  let u := Stacks.unitModuleStalkIso (etaleSitePoint B S hS V.1 vbar V.2)
+  let u := Stacks.unitModuleStalkIso (etaleSitePoint B S hS V.obj vbar V.property)
     (smallEtaleRingedTopos B S hS V).O
   exact ⟨((Finsupp.mapRange.linearEquiv u.toLinearEquiv.symm).trans
     (finsuppLequivDFinsupp _)).trans e.symm.toLinearEquiv⟩
@@ -136,12 +137,12 @@ extension of scalars to the étale local ring: the stalk functor carries the col
 exhibiting `F` as a coproduct of copies of `𝒪_X` to a colimiting cofan of copies of the stalk
 of `𝒪_X`, which is the stalk ring. -/
 theorem free_moduleStalk_of_isFreeModule (V : AlgebraicSpaces B S hS)
-    (vbar : GeometricPoint B S hS V.1) (M : Modules.{u, u} B S hS V.1 V.2)
+    (vbar : GeometricPoint B S hS V.obj) (M : Modules.{u, u} B S hS V.obj V.property)
     (hM : IsFreeModule B S hS V M) :
     Module.Free
-      ↥(((etaleSitePoint B S hS V.1 vbar V.2).presheafFiber (A := CommRingCat.{u})).obj
+      ↥(((etaleSitePoint B S hS V.obj vbar V.property).presheafFiber (A := CommRingCat.{u})).obj
         (smallEtaleRingedTopos B S hS V).O.obj)
-      ↥(Stacks.moduleStalk (etaleSitePoint B S hS V.1 vbar V.2)
+      ↥(Stacks.moduleStalk (etaleSitePoint B S hS V.obj vbar V.property)
         (smallEtaleRingedTopos B S hS V).O M) := by
   obtain ⟨I, ι, ⟨hc⟩⟩ := hM
   obtain ⟨e⟩ := nonempty_linearEquiv_finsupp_moduleStalk B S hS V vbar M I ι hc
@@ -152,23 +153,23 @@ algebraic space `X` which is a coproduct of copies of `𝒪_X` on the small éta
 an arbitrary type, and a geometric point `x̄`, the stalk `F_{x̄}` of Stacks 05VQ is free over the
 étale local ring `𝒪_{X, x̄}`. -/
 theorem free_geometricModuleStalk_of_isFreeModule (V : AlgebraicSpaces B S hS)
-    (vbar : GeometricPoint B S hS V.1) (M : Modules.{u, u} B S hS V.1 V.2)
+    (vbar : GeometricPoint B S hS V.obj) (M : Modules.{u, u} B S hS V.obj V.property)
     (hM : IsFreeModule B S hS V M) :
-    Module.Free ↥(etaleLocalRing B S hS V.1 vbar) ↥(geometricModuleStalk B S hS V vbar M) := by
+    Module.Free ↥(etaleLocalRing B S hS V.obj vbar) ↥(geometricModuleStalk B S hS V vbar M) := by
   have h1 := free_moduleStalk_of_isFreeModule B S hS V vbar M hM
   have h2 : Module.Free
-      ↥(((etaleSitePoint B S hS V.1 vbar V.2).presheafFiber (A := CommRingCat.{u})).obj
+      ↥(((etaleSitePoint B S hS V.obj vbar V.property).presheafFiber (A := CommRingCat.{u})).obj
         (smallEtaleRingedTopos B S hS V).O.obj)
-      ↥(Stacks.moduleStalkLarge (etaleSitePoint B S hS V.1 vbar V.2)
+      ↥(Stacks.moduleStalkLarge (etaleSitePoint B S hS V.obj vbar V.property)
         (smallEtaleRingedTopos B S hS V).O M) :=
     Module.Free.of_equiv (Stacks.moduleStalkLargeLinearEquiv
-      (etaleSitePoint B S hS V.1 vbar V.2) (smallEtaleRingedTopos B S hS V).O M).symm
+      (etaleSitePoint B S hS V.obj vbar V.property) (smallEtaleRingedTopos B S hS V).O M).symm
   let := RingHomInvPair.of_ringEquiv (pointStalkRingEquiv B S hS V vbar)
   let := RingHomInvPair.of_ringEquiv_symm (pointStalkRingEquiv B S hS V vbar)
-  have e : ↥(Stacks.moduleStalkLarge (etaleSitePoint B S hS V.1 vbar V.2)
+  have e : ↥(Stacks.moduleStalkLarge (etaleSitePoint B S hS V.obj vbar V.property)
         (smallEtaleRingedTopos B S hS V).O M) ≃ₛₗ[(pointStalkRingEquiv B S hS V vbar :
-        ↥(((etaleSitePoint B S hS V.1 vbar V.2).presheafFiber (A := CommRingCat.{u})).obj
-          (smallEtaleRingedTopos B S hS V).O.obj) →+* ↥(etaleLocalRing B S hS V.1 vbar))]
+        ↥(((etaleSitePoint B S hS V.obj vbar V.property).presheafFiber (A := CommRingCat.{u})).obj
+          (smallEtaleRingedTopos B S hS V).O.obj) →+* ↥(etaleLocalRing B S hS V.obj vbar))]
       ↥(geometricModuleStalk B S hS V vbar M) :=
     { toFun := geometricModuleStalkAddEquiv B S hS V vbar M
       map_add' := map_add _
@@ -184,20 +185,22 @@ invertible, then at a geometric point `v̄` of `V` the stalk of `M` is both `⊕
 and, by the triviality of the Picard group of the local ring `𝒪_{V, v̄}`, free of rank one;
 comparing ranks over that nonzero commutative ring, `I` has exactly one element. -/
 theorem nonempty_unique_of_isColimit_cofan_of_isInvertibleModule (V : AlgebraicSpaces B S hS)
-    (vbar : GeometricPoint B S hS V.1) (M : Modules.{u, u} B S hS V.1 V.2) (I : Type u)
+    (vbar : GeometricPoint B S hS V.obj) (M : Modules.{u, u} B S hS V.obj V.property) (I : Type u)
     (ι : I → (SheafOfModules.unit
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS V.1 V.2).O) ⟶ M))
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS V.obj V.property).O) ⟶ M))
     (hc : IsColimit (Cofan.mk M ι)) (hM : IsInvertibleModule V M) :
     Nonempty (Unique I) := by
-  let R := ↥(((etaleSitePoint B S hS V.1 vbar V.2).presheafFiber (A := CommRingCat.{u})).obj
+  let R := ↥(((etaleSitePoint B S hS V.obj vbar V.property).presheafFiber
+      (A := CommRingCat.{u})).obj
     (smallEtaleRingedTopos B S hS V).O.obj)
-  let : IsLocalRing ↥(etaleLocalRing B S hS V.1 vbar) :=
-    isLocalRing_etaleLocalRing B S hS V.1 V.2 vbar
+  let : IsLocalRing ↥(etaleLocalRing B S hS V.obj vbar) :=
+    isLocalRing_etaleLocalRing B S hS V.obj V.property vbar
   let : IsLocalRing R := (pointStalkRingEquiv B S hS V vbar).symm.isLocalRing
   obtain ⟨g⟩ := nonempty_linearEquiv_finsupp_moduleStalk B S hS V vbar M I ι hc
   obtain ⟨h⟩ := nonempty_linearEquiv_moduleStalkLarge_of_isInvertibleModule B S hS V vbar M hM
   let f := (Stacks.moduleStalkLargeLinearEquiv
-    (etaleSitePoint B S hS V.1 vbar V.2) (smallEtaleRingedTopos B S hS V).O M).symm.trans h
+    (etaleSitePoint B S hS V.obj vbar V.property) (smallEtaleRingedTopos B S hS V).O M).symm.trans h
   have hrank : Module.rank R (I →₀ R) = 1 := (g.trans f).rank_eq.trans (Module.rank_self R)
   rw [rank_finsupp_self'] at hrank
   obtain ⟨hsub, hne⟩ := Cardinal.eq_one_iff_unique.1 hrank

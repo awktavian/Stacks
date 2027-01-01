@@ -92,10 +92,10 @@ theorem properPushforward_principalDivisorCycle_eq_zero_of_isDominant
   have hgD : dominantFunctionFieldMap (genericFibreCurveι p) g ≠ 0 := fun h ↦
     hg ((dominantFunctionFieldMap (genericFibreCurveι p)).injective (by rw [h, map_zero]))
   obtain ⟨u, hu⟩ : ∃ u : (rationalFunctions (genericFibreCurve p).subscheme)ˣ,
-      (rationalFunctionsEquivFunctionField (genericFibreCurve p).subscheme).1 ↑u =
+      (rationalFunctionsEquivFunctionField (genericFibreCurve p).subscheme).val ↑u =
         dominantFunctionFieldMap (genericFibreCurveι p) g :=
     ⟨Units.mapEquiv
-      (rationalFunctionsEquivFunctionField (genericFibreCurve p).subscheme).1.symm.toMulEquiv
+      (rationalFunctionsEquivFunctionField (genericFibreCurve p).subscheme).val.symm.toMulEquiv
       (isUnit_iff_ne_zero.mpr hgD).unit, by simp⟩
   have h02RU := properPushforward_principalDivisorCycle_eq_zero_fieldChowSituation
     ↥(Y.residueField (p.base (genericPoint X))) (genericFibreCurveToSpec p) hdim1 u
@@ -114,7 +114,7 @@ theorem properPushforward_principalDivisorCycle_eq_zero_of_isDominant
       (principalDivisorCycle
         (fieldChowSituation ↥(Y.residueField (p.base (genericPoint X))))
         (genericFibreCurveToSpec p) hdim1
-        (dominantFunctionFieldMap (genericFibreCurveι p) g))).1
+        (dominantFunctionFieldMap (genericFibreCurveι p) g))).val
       ((genericFibreCurveToSpec p).base
         (genericPoint (genericFibreCurve p).subscheme)) = 0 := by
     rw [h02RU]

@@ -29,8 +29,6 @@ is quasi-compact over `T`, and `Isom(E, E')` is an algebraic space of finite pre
 
 open CategoryTheory
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 universe u
 
 namespace AlgebraicGeometry.Space.ComplexesSituation

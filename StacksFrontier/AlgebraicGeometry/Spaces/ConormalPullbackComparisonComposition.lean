@@ -123,12 +123,12 @@ section Decomposition
 -- inverse image to its construction does not terminate, and is not needed to see they agree.
 attribute [local irreducible] modulePullback
 
-variable (Z : ClosedSubspaces B S hS X.1) (Z' : ClosedSubspaces B S hS X'.1)
-    (Z'' : ClosedSubspaces B S hS X''.1)
-    (f : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS))
-    (f' : (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z''.1.toFunctor, Z''.2.1⟩ : AlgebraicSpaces B S hS))
+variable (Z : ClosedSubspaces B S hS X.obj) (Z' : ClosedSubspaces B S hS X'.obj)
+    (Z'' : ClosedSubspaces B S hS X''.obj)
+    (f : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS))
+    (f' : (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z''.val.toFunctor, Z''.property.1⟩ : AlgebraicSpaces B S hS))
     (hsq : subspaceInclusion B S hS X Z ≫ g = f ≫ subspaceInclusion B S hS X' Z')
     (hsq' : subspaceInclusion B S hS X' Z' ≫ g' = f' ≫ subspaceInclusion B S hS X'' Z'')
     (hsq'' : subspaceInclusion B S hS X Z ≫ g ≫ g' =
@@ -169,8 +169,8 @@ Proved through `HEq`: `CategoryTheory.NatTrans.app` depends on the object it is 
 hom-types are kept apart.  The implementation notes of this file record why the direct proof by
 `rfl` is not available. -/
 theorem modulePullbackCompIso_inv_app_conormalModule {W Y V : AlgebraicSpaces B S hS}
-    (Z : ClosedSubspaces B S hS V.1) (a : W ⟶ Y)
-    (b : Y ⟶ (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS)) :
+    (Z : ClosedSubspaces B S hS V.obj) (a : W ⟶ Y)
+    (b : Y ⟶ (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS)) :
     (modulePullbackCompIso B S hS a b).inv.app
         ((modulePullback B S hS (subspaceInclusion B S hS V Z)).obj
           (definingIdealSheaf B S hS V Z).toSheafOfModules) =
@@ -195,12 +195,12 @@ section Law
 -- the comparison isomorphisms to their constructions, which does not terminate.
 attribute [local irreducible] modulePullback modulePullbackCompIso conormalPullbackCompIso
 
-variable (Z : ClosedSubspaces B S hS X.1) (Z' : ClosedSubspaces B S hS X'.1)
-    (Z'' : ClosedSubspaces B S hS X''.1)
-    (f : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS))
-    (f' : (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z''.1.toFunctor, Z''.2.1⟩ : AlgebraicSpaces B S hS))
+variable (Z : ClosedSubspaces B S hS X.obj) (Z' : ClosedSubspaces B S hS X'.obj)
+    (Z'' : ClosedSubspaces B S hS X''.obj)
+    (f : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS))
+    (f' : (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z''.val.toFunctor, Z''.property.1⟩ : AlgebraicSpaces B S hS))
     (hsq : subspaceInclusion B S hS X Z ≫ g = f ≫ subspaceInclusion B S hS X' Z')
     (hsq' : subspaceInclusion B S hS X' Z' ≫ g' = f' ≫ subspaceInclusion B S hS X'' Z'')
     (hsq'' : subspaceInclusion B S hS X Z ≫ g ≫ g' =

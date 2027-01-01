@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Data.Fintype.Shrink
 public import StacksFrontier.AlgebraicGeometry.AffineChartLocalization.Basic
 public import StacksFrontier.AlgebraicGeometry.CoherentOfFiniteType
 public import StacksFrontier.AlgebraicGeometry.Crystalline.BigSite.TrivialThickeningFunctor
@@ -274,8 +275,8 @@ theorem isFiniteType_sheafify (hP : IsLocalizing P) (hfin : IsFiniteOnAffines P)
     (sheafify P).IsFiniteType :=
   have := isQuasicoherent_sheafify hP
   Stacks.AlgebraicGeometry.TopDegreeFiniteType.isFiniteType_of_forall_moduleFinite_sections _
-    fun V ↦ have := hfin V.1 V.2
-    Module.Finite.equiv (sheafifyEquiv hP V.2)
+    fun V ↦ have := hfin V.val V.property
+    Module.Finite.equiv (sheafifyEquiv hP V.property)
 
 /-- **The sheaf associated with a localizing presheaf whose sections over the affine opens are
 finite is coherent**, on a locally Noetherian scheme ([Stacks, Tag 01XZ]). -/

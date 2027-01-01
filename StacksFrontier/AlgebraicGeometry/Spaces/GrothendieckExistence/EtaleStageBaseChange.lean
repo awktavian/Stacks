@@ -34,6 +34,13 @@ whose compatibilities of the transitions are
 * [Stacks Project, Tag 0CX8](https://stacks.math.columbia.edu/tag/0CX8)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.FlatSheafExistenceSituation.hasProduct_derivedSystem
+attribute [local instance] AlgebraicGeometry.Space.additive_shiftFunctor_spaceDerivedCategory
+attribute [local instance] AlgebraicGeometry.Space.pretriangulated_spaceDerivedCategory
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite
@@ -56,7 +63,7 @@ isomorphism. -/
 @[stacks 0CX8 "the full statement: for every coherator DQ_X and every presentation of \
 L = R lim F_n in D(O_X), every n and every etale U → X with U quasi-compact and \
 quasi-separated, the canonical map RΓ(U, K) ⊗^L_A A_n → RΓ(U_n, F_n) in D(A_n) induced by \
-K = DQ_X(L) → F_n is an isomorphism, U_n = U ×_X X_n; nothing is granted or assumed"]
+K = DQ_X(L) → F_n is an isomorphism, U_n = U ×_X X_n, under exactly the source's hypotheses"]
 theorem isIso_etaleStageBaseChangeMap
     {DQ : spaceDerivedCategory D.B D.S D.containsLimitBase D.X.left ⥤
       (spaceQuasicoherentProp D.B D.S D.containsLimitBase D.X.left).FullSubcategory}
@@ -70,8 +77,8 @@ theorem isIso_etaleStageBaseChangeMap
         distTriang (spaceDerivedCategory D.B D.S D.containsLimitBase D.X.left))
     (n : ℕ) {U : AlgebraicSpaces D.B D.S D.containsLimitBase} (j : U ⟶ D.X.left)
     (hj : IsEtale D.B D.S D.containsLimitBase j.hom)
-    (hUqc : IsQuasiCompactSpace D.B D.S D.containsLimitBase U.1)
-    (hUqs : IsAbsolutelyQuasiSeparated D.B D.S D.containsLimitBase D.B.contains_terminal U.1) :
+    (hUqc : IsQuasiCompactSpace D.B D.S D.containsLimitBase U.obj)
+    (hUqs : IsAbsolutelyQuasiSeparated D.B D.S D.containsLimitBase D.B.contains_terminal U.obj) :
     IsIso (D.etaleStageBaseChangeMap n j
       (D.isQuasiCompact_isQuasiSeparated_of_isEtale j hj hUqc hUqs).1
       (D.isQuasiCompact_isQuasiSeparated_of_isEtale j hj hUqc hUqs).2 adj p) :=

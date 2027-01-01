@@ -75,20 +75,20 @@ theorem map_op_eq {V W : Opens X} (i j : V ⟶ W) : F.map i.op = F.map j.op := b
 /-- Restricting from `V` to `W` and then to `Z` is restricting from `V` to `Z`. -/
 theorem restrict_restrict {V W Z : Opens X} (h₁ : W ≤ V) (h₂ : Z ≤ W) (x : F.obj (op V)) :
     restrict F h₂ (restrict F h₁ x) = restrict F (h₂.trans h₁) x := by
-  show (F.map (homOfLE h₁).op ≫ F.map (homOfLE h₂).op).hom x = _
+  change (F.map (homOfLE h₁).op ≫ F.map (homOfLE h₂).op).hom x = _
   rw [← F.map_comp, ← op_comp]
   rfl
 
 /-- Restricting a section of `F` over `V` to `V` itself is the identity. -/
 theorem restrict_self {V : Opens X} (h : V ≤ V) (x : F.obj (op V)) : restrict F h x = x := by
-  show (F.map (homOfLE h).op).hom x = x
+  change (F.map (homOfLE h).op).hom x = x
   rw [map_op_eq F (homOfLE h) (𝟙 V), op_id, F.map_id, ModuleCat.id_apply]
 
 /-- Restricting the face map `cres U F φ t x` to `V ≤ U_t` is restricting `x` to `V`. -/
 theorem restrict_cres {m n : ℕ} (φ : Fin m → Fin n) (t : Fin n → ι) {V : Opens X}
     (h : V ≤ inter U t) (x : F.obj (op (inter U (t ∘ φ)))) :
     restrict F h (cres U F φ t x) = restrict F (h.trans (leOfHom (interMap U t φ))) x := by
-  show (F.map (interMap U t φ).op ≫ F.map (homOfLE h).op).hom x = _
+  change (F.map (interMap U t φ).op ≫ F.map (homOfLE h).op).hom x = _
   rw [← F.map_comp, ← op_comp]
   exact congrArg (fun g : V ⟶ inter U (t ∘ φ) => (F.map g.op).hom x) (Subsingleton.elim _ _)
 
@@ -96,18 +96,18 @@ theorem restrict_cres {m n : ℕ} (φ : Fin m → Fin n) (t : Fin n → ι) {V :
 `V ≤ U_t` sends a cochain `s` to the corresponding combination of the restrictions of the `s_t`
 to `V`. It is `R`-linear in the cochain. -/
 def eval (V : Opens X) (p : ℕ) : SupportedChain U V p →+ (Cochain U F p →ₗ[R] F.obj (op V)) :=
-  FreeAbelianGroup.lift fun t =>
-    restrict F (t.2.trans (iInf_le_inter U t.1)) ∘ₗ LinearMap.proj t.1
+  FreeAddCommGroup.lift fun t =>
+    restrict F (t.property.trans (iInf_le_inter U t.val)) ∘ₗ LinearMap.proj t.val
 
 /-- Evaluating a cochain `s` on a single tuple `t` with `V ≤ U_t` is restricting `s_t` to `V`. -/
 theorem eval_of (V : Opens X) (p : ℕ) (t : SupportedTuple U V p) (s : Cochain U F p) :
-    eval U F V p (FreeAbelianGroup.of t) s =
-      restrict F (t.2.trans (iInf_le_inter U t.1)) (s t.1) := by
+    eval U F V p (FreeAddCommGroup.of t) s =
+      restrict F (t.property.trans (iInf_le_inter U t.val)) (s t.val) := by
   simp [eval]
 
 /-- Evaluating a cochain `s` on the tuple `t` supported on `U_t` itself gives `s_t`. -/
 theorem eval_self {p : ℕ} (t : Fin (p + 1) → ι) (h : inter U t ≤ CechCochains.inter U t)
-    (s : Cochain U F p) : eval U F (inter U t) p (FreeAbelianGroup.of ⟨t, h⟩) s = s t := by
+    (s : Cochain U F p) : eval U F (inter U t) p (FreeAddCommGroup.of ⟨t, h⟩) s = s t := by
   rw [eval_of]
   exact restrict_self F _ _
 
@@ -115,9 +115,9 @@ theorem eval_self {p : ℕ} (t : Fin (p + 1) → ι) (h : inter U t ≤ CechCoch
 theorem eval_boundary (V : Opens X) (p : ℕ) (a : SupportedChain U V (p + 1))
     (s : Cochain U F p) :
     eval U F V p (boundary U V p a) s = eval U F V (p + 1) a (cechD U F p s) := by
-  induction a using FreeAbelianGroup.induction_on with
+  induction a using FreeAddCommGroup.induction_on with
   | of t =>
-    simp only [boundary, FreeAbelianGroup.lift_apply_of, map_sum, map_zsmul,
+    simp only [boundary, FreeAddCommGroup.lift_apply_of, map_sum, map_zsmul,
       LinearMap.sum_apply, LinearMap.smul_apply, eval_of, cechD_apply]
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [restrict_cres]
@@ -128,7 +128,7 @@ theorem eval_boundary (V : Opens X) (p : ℕ) (a : SupportedChain U V (p + 1))
 theorem eval_chainMap {V W : Opens X} (h : V ≤ W) (p : ℕ) (a : SupportedChain U W p)
     (s : Cochain U F p) :
     eval U F V p (chainMap U h p a) s = restrict F h (eval U F W p a s) := by
-  induction a using FreeAbelianGroup.induction_on with
+  induction a using FreeAddCommGroup.induction_on with
   | of t =>
     rw [chainMap_of, eval_of, eval_of, restrict_restrict]
   | _ => simp_all
@@ -137,7 +137,7 @@ theorem eval_chainMap {V W : Opens X} (h : V ≤ W) (p : ℕ) (a : SupportedChai
 theorem eval_cochainMap {G : (Opens X)ᵒᵖ ⥤ ModuleCat.{w} R} (φ : F ⟶ G) (V : Opens X) (p : ℕ)
     (a : SupportedChain U V p) (s : Cochain U F p) :
     eval U G V p a (cochainMap U φ p s) = (φ.app (op V)).hom (eval U F V p a s) := by
-  induction a using FreeAbelianGroup.induction_on with
+  induction a using FreeAddCommGroup.induction_on with
   | of t =>
     rw [eval_of, eval_of, cochainMap_apply]
     exact (ConcreteCategory.congr_hom (φ.naturality _) _).symm
@@ -152,10 +152,10 @@ private theorem eval_of_pi_eval {p q : ℕ}
       chainMap U h q (T W a) = T V (chainMap U h p a))
     (L : Cochain U F q →ₗ[R] Cochain U F p)
     (hL : ∀ (s : Cochain U F q) (t : Fin (p + 1) → ι), L s t =
-      eval U F (inter U t) q (T _ (FreeAbelianGroup.of ⟨t, inter_le_iInf U t⟩)) s)
+      eval U F (inter U t) q (T _ (FreeAddCommGroup.of ⟨t, inter_le_iInf U t⟩)) s)
     (V : Opens X) (a : SupportedChain U V p) (s : Cochain U F q) :
     eval U F V p a (L s) = eval U F V q (T V a) s := by
-  induction a using FreeAbelianGroup.induction_on with
+  induction a using FreeAddCommGroup.induction_on with
   | of t => rw [eval_of, hL, ← eval_chainMap, hT, chainMap_of]
   | _ => simp_all
 
@@ -165,23 +165,23 @@ variable [LinearOrder ι]
 permutation `σ` sorting `t` when `t` is injective, and `0` otherwise. -/
 def sort (p : ℕ) : Cochain U F p →ₗ[R] Cochain U F p :=
   LinearMap.pi fun t => eval U F (inter U t) p
-    (projection U (inter U t) p (FreeAbelianGroup.of ⟨t, inter_le_iInf U t⟩))
+    (projection U (inter U t) p (FreeAddCommGroup.of ⟨t, inter_le_iInf U t⟩))
 
 /-- **The homotopy** `h : Č^{p+1} ⟶ Č^p` between the identity and the sorting projection. -/
 def homotopy (p : ℕ) : Cochain U F (p + 1) →ₗ[R] Cochain U F p :=
   LinearMap.pi fun t => eval U F (inter U t) (p + 1)
-    (chainHomotopy U (inter U t) p (FreeAbelianGroup.of ⟨t, inter_le_iInf U t⟩))
+    (chainHomotopy U (inter U t) p (FreeAddCommGroup.of ⟨t, inter_le_iInf U t⟩))
 
 /-- The component of `π s` at `t` is the evaluation of `s` on the sorting projection of `t`. -/
 theorem sort_apply (p : ℕ) (s : Cochain U F p) (t : Fin (p + 1) → ι) :
     sort U F p s t = eval U F (inter U t) p
-      (projection U (inter U t) p (FreeAbelianGroup.of ⟨t, inter_le_iInf U t⟩)) s :=
+      (projection U (inter U t) p (FreeAddCommGroup.of ⟨t, inter_le_iInf U t⟩)) s :=
   rfl
 
 /-- The component of `h s` at `t` is the evaluation of `s` on the chain homotopy applied to `t`. -/
 theorem homotopy_apply (p : ℕ) (s : Cochain U F (p + 1)) (t : Fin (p + 1) → ι) :
     homotopy U F p s t = eval U F (inter U t) (p + 1)
-      (chainHomotopy U (inter U t) p (FreeAbelianGroup.of ⟨t, inter_le_iInf U t⟩)) s :=
+      (chainHomotopy U (inter U t) p (FreeAddCommGroup.of ⟨t, inter_le_iInf U t⟩)) s :=
   rfl
 
 /-- Evaluating `π s` on a chain `a` is evaluating `s` on the sorting projection of `a`. -/
@@ -203,7 +203,7 @@ theorem homotopy_identity (p : ℕ) (s : Cochain U F (p + 1)) :
       s - sort U F (p + 1) s := by
   funext t
   have h := congrArg (fun a => eval U F (inter U t) (p + 1) a s)
-    (chainHomotopy_identity U (inter U t) p (FreeAbelianGroup.of ⟨t, inter_le_iInf U t⟩))
+    (chainHomotopy_identity U (inter U t) p (FreeAddCommGroup.of ⟨t, inter_le_iInf U t⟩))
   simp only [map_add, map_sub, LinearMap.add_apply, LinearMap.sub_apply] at h
   rw [eval_boundary, ← eval_homotopy, ← eval_homotopy, eval_boundary] at h
   simp only [eval_self] at h
@@ -260,24 +260,24 @@ variable (P : CochainComplex ((Opens X)ᵒᵖ ⥤ ModuleCat.{w} R) ℕ)
 
 /-- The sorting projection on `Tot^n`, summand by summand. -/
 def totSort (n : ℤ) : TotX U P n →ₗ[R] TotX U P n :=
-  LinearMap.pi fun i => sort U (P.X i.1.2) i.1.1 ∘ₗ LinearMap.proj i
+  LinearMap.pi fun i => sort U (P.X i.val.2) i.val.1 ∘ₗ LinearMap.proj i
 
 /-- The component of `totSort U P n x` at the summand `(p, a)` is `π` applied to `x_{(p, a)}`. -/
 theorem totSort_apply (n : ℤ) (x : TotX U P n) (i : TotIndex n) :
-    totSort U P n x i = sort U (P.X i.1.2) i.1.1 (x i) :=
+    totSort U P n x i = sort U (P.X i.val.2) i.val.1 (x i) :=
   rfl
 
 /-- The homotopy `Tot^n ⟶ Tot^m` (for `m + 1 = n`): on the summand `(p, a)` it is `h` applied
 to the component `(p + 1, a)`. -/
 def totHomotopyMap (n m : ℤ) (h : m + 1 = n) : TotX U P n →ₗ[R] TotX U P m :=
-  LinearMap.pi fun i => homotopy U (P.X i.1.2) i.1.1 ∘ₗ
-    LinearMap.proj (⟨(i.1.1 + 1, i.1.2), by have := i.2; push_cast; omega⟩ : TotIndex n)
+  LinearMap.pi fun i => homotopy U (P.X i.val.2) i.val.1 ∘ₗ
+    LinearMap.proj (⟨(i.val.1 + 1, i.val.2), by have := i.property; push_cast; omega⟩ : TotIndex n)
 
 /-- The component of the total homotopy at the summand `(p, a)` is `h` applied to
 `x_{(p + 1, a)}`. -/
 theorem totHomotopyMap_apply (n m : ℤ) (h : m + 1 = n) (x : TotX U P n) (i : TotIndex m) :
-    totHomotopyMap U P n m h x i = homotopy U (P.X i.1.2) i.1.1
-      (x ⟨(i.1.1 + 1, i.1.2), by have := i.2; push_cast; omega⟩) :=
+    totHomotopyMap U P n m h x i = homotopy U (P.X i.val.2) i.val.1
+      (x ⟨(i.val.1 + 1, i.val.2), by have := i.property; push_cast; omega⟩) :=
   rfl
 
 /-- The sorting projection on the total complex commutes with the total differential. -/
@@ -362,14 +362,14 @@ theorem kFlat_cechTot [Finite ι] {R : Type w} [CommRing R]
   · intro n hn
     refine ModuleCat.hom_ext (LinearMap.ext fun (x : TotX U P n) => ?_)
     funext ⟨⟨p, a⟩, hpa⟩
-    show CochainSorting.sort U (P.X a) p (x ⟨(p, a), hpa⟩) = 0
+    change CochainSorting.sort U (P.X a) p (x ⟨(p, a), hpa⟩) = 0
     by_cases hp : Nat.card ι ≤ p
     · exact CochainSorting.sort_eq_zero U _ p hp _
     · exact funext fun t => (hb a (by omega) t).allEq _ _
   · intro n
     have := finite_totIndex n
-    have (i : TotIndex n) : Module.Flat R (Cochain U (P.X i.1.2) i.1.1) := by
-      have (t : Fin (i.1.1 + 1) → ι) := hflat i.1.2 t
+    have (i : TotIndex n) : Module.Flat R (Cochain U (P.X i.val.2) i.val.1) := by
+      have (t : Fin (i.val.1 + 1) → ι) := hflat i.val.2 t
       exact Stacks.Cech.flat_pi_of_finite _
     exact Stacks.Cech.flat_pi_of_finite _
 

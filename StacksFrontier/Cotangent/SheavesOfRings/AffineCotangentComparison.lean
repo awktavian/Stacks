@@ -322,8 +322,10 @@ instance additive_restrictFunctor_fromSpec :
   map_add := rfl
 
 /-- Taking sections over `U` is additive. -/
-instance additive_sectionsOver : (sectionsOver f U).Additive where
+theorem additive_sectionsOver : (sectionsOver f U).Additive where
   map_add := rfl
+
+attribute [local instance] AlgebraicGeometry.Scheme.Hom.additive_sectionsOver
 
 /-! ### The canonical map -/
 

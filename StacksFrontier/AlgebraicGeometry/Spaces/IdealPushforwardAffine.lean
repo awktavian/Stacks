@@ -70,34 +70,34 @@ variable {X Y : AlgebraicSpaces B S hS}
 /-- An affine morphism of algebraic spaces is representable. -/
 theorem relativelyRepresentable_hom_of_isAffineHom (f : Y ⟶ X)
     (hf : IsAffineHom B S hS f.hom) : yoneda.relativelyRepresentable f.hom :=
-  (presheaf_isAffineHom_of_isAffineHom_of_isAlgebraicSpace B S hS Y.2 X.2 hf).1
+  (presheaf_isAffineHom_of_isAffineHom_of_isAlgebraicSpace B S hS Y.property X.property hf).1
 
 /-- The ring `𝒪_Z(Q)` of regular functions on an étale chart `Q` of an algebraic space `Z`, as
 the sections over `Q` of `AlgebraicGeometry.Space.smallEtaleRingSheaf`. -/
-abbrev chartSectionsRing (Z : AlgebraicSpaces B S hS) (Q : SmallEtale B S hS Z.1) : Type u :=
-  (smallEtaleRingSheaf B S hS Z.1 Z.2).obj.obj (op Q)
+abbrev chartSectionsRing (Z : AlgebraicSpaces B S hS) (Q : SmallEtale B S hS Z.obj) : Type u :=
+  (smallEtaleRingSheaf B S hS Z.obj Z.property).obj.obj (op Q)
 
 /-- Regular functions on an étale chart form a *commutative* ring, extending the ring structure
 of `AlgebraicGeometry.Space.chartSectionsRing`. -/
-instance chartSectionsRing_commRing (Z : AlgebraicSpaces B S hS) (Q : SmallEtale B S hS Z.1) :
+instance chartSectionsRing_commRing (Z : AlgebraicSpaces B S hS) (Q : SmallEtale B S hS Z.obj) :
     CommRing (chartSectionsRing B S hS Z Q) :=
   letI r : Ring (chartSectionsRing B S hS Z Q) := inferInstance
   { r with
     mul_comm := by
-      change ∀ a b : (structureSheaf B S hS Z.1 Z.2).obj.obj (op Q), a * b = b * a
+      change ∀ a b : (structureSheaf B S hS Z.obj Z.property).obj.obj (op Q), a * b = b * a
       exact fun a b => mul_comm a b }
 
 /-- The sections over an étale chart `Q` of a sheaf of ideals `I ⊆ 𝒪_Z`, as an ideal of
 `AlgebraicGeometry.Space.chartSectionsRing`. -/
 abbrev chartSectionsIdeal (Z : AlgebraicSpaces B S hS)
-    (I : (SheafOfModules.unit (smallEtaleRingSheaf B S hS Z.1 Z.2)).Submodule)
-    (Q : SmallEtale B S hS Z.1) : Ideal (chartSectionsRing B S hS Z Q) :=
+    (I : (SheafOfModules.unit (smallEtaleRingSheaf B S hS Z.obj Z.property)).Submodule)
+    (Q : SmallEtale B S hS Z.obj) : Ideal (chartSectionsRing B S hS Z Q) :=
   I.obj (op Q)
 
 /-- Pullback of regular functions along a representable `f : Y ⟶ X` over an étale chart `Q` of
 `X`: the ring map `𝒪_X(Q) ⟶ 𝒪_Y(Q ×_X Y)` given by the structure map of Stacks 03G8. -/
 def chartIdealPullbackHom (f : Y ⟶ X) (hf : yoneda.relativelyRepresentable f.hom)
-    (Q : SmallEtale B S hS X.1) :
+    (Q : SmallEtale B S hS X.obj) :
     chartSectionsRing B S hS X Q →+*
       chartSectionsRing B S hS Y ((smallBaseChange B S hS f hf).obj Q) :=
   ((smallBaseChangeSharp B S hS f hf).hom.app (op Q)).hom
@@ -105,9 +105,9 @@ def chartIdealPullbackHom (f : Y ⟶ X) (hf : yoneda.relativelyRepresentable f.h
 section
 
 variable (f : Y ⟶ X) (hf : yoneda.relativelyRepresentable f.hom)
-  (I : (SheafOfModules.unit (smallEtaleRingSheaf B S hS X.1 X.2)).Submodule)
-  (F : SheafOfModules.{m} (smallEtaleRingSheaf B S hS Y.1 Y.2))
-  (Q : SmallEtale B S hS X.1)
+  (I : (SheafOfModules.unit (smallEtaleRingSheaf B S hS X.obj X.property)).Submodule)
+  (F : SheafOfModules.{m} (smallEtaleRingSheaf B S hS Y.obj Y.property))
+  (Q : SmallEtale B S hS X.obj)
 
 /-- The `𝒪_X(Q)`-module structure on the sections of `F` over the base-changed chart `Q ×_X Y`,
 by restriction of scalars along `f♯`. -/
@@ -188,9 +188,9 @@ end
 section
 
 variable (f : Y ⟶ X) (haff : IsAffineHom B S hS f.hom)
-  (I : (SheafOfModules.unit (smallEtaleRingSheaf B S hS X.1 X.2)).Submodule)
-  (F : SheafOfModules.{m} (smallEtaleRingSheaf B S hS Y.1 Y.2))
-  (Q : SmallEtale B S hS X.1)
+  (I : (SheafOfModules.unit (smallEtaleRingSheaf B S hS X.obj X.property)).Submodule)
+  (F : SheafOfModules.{m} (smallEtaleRingSheaf B S hS Y.obj Y.property))
+  (Q : SmallEtale B S hS X.obj)
 
 /-- **The chart-sections form of Stacks 0GF8.**  Let `S` be a scheme, let `f : Y ⟶ X` be a
 morphism of algebraic spaces over `S`, let `F` be a sheaf of modules on `Y` and let

@@ -56,16 +56,16 @@ variable (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (s : Geomet
 neighbourhoods of a geometric point. -/
 abbrev etaleNeighborhoodAffineToBase (a : etaleNeighborhoodAffineIndex B S hS s) :
     (etaleNeighborhoodAffineDiagram B S hS s).obj a ⟶ S :=
-  B.inclusion.map ((etaleNeighborhoodAffineInclusion B S hS s).obj a).1.obj.hom
+  B.inclusion.map ((etaleNeighborhoodAffineInclusion B S hS s).obj a).obj.obj.hom
 
 /-- A transition morphism of the diagram of étale neighbourhoods of a geometric point, followed by
 the structure morphism of its target, is the structure morphism of its source. -/
 theorem etaleNeighborhoodDiagram_map_comp_hom
     {U V : (geometricPointFiber B S hS s).Elements} (m : U ⟶ V) :
-    (etaleNeighborhoodDiagram B S hS s).map m ≫ B.inclusion.map V.1.obj.hom =
-      B.inclusion.map U.1.obj.hom :=
+    (etaleNeighborhoodDiagram B S hS s).map m ≫ B.inclusion.map V.obj.obj.hom =
+      B.inclusion.map U.obj.obj.hom :=
   (B.inclusion.map_comp _ _).symm.trans
-    (congrArg B.inclusion.map (Over.w ((SmallEtale.inclusion B S hS).map m.1)))
+    (congrArg B.inclusion.map (Over.w ((SmallEtale.inclusion B S hS).map m.hom)))
 
 end Neighborhood
 

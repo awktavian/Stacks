@@ -2,6 +2,7 @@ module
 
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.Cech.SheafLevelComplexSections
 public import StacksFrontier.CategoryTheory.Sites.Simplicial.AugmentationResolution
+public import Mathlib.Algebra.Homology.ShortComplex.Ab
 
 /-!
 # Degree zero of the sheaf-level Čech complex: the augmentation is a kernel

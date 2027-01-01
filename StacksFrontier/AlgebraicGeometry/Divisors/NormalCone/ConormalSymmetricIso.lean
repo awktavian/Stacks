@@ -91,69 +91,69 @@ are modules over, their action on the two sheaves the canonical map relates; the
 instances already present for the other spelling of the same ring, and they are what lets one
 `map_smul` serve on both sides of the canonical map. -/
 private theorem eq_of_app_sheafifyUnit_eq {i : Z ⟶ X} [IsImmersion i] (U : X.affineOpens)
-    (hU : IsClosedImmersion (i.resLE U.1 (i ⁻¹ᵁ U.1) le_rfl)) {f : Γ(X, U.1)}
-    (hf : chartIdeal i U = Ideal.span {f}) (hfreg : f ∈ nonZeroDivisors Γ(X, U.1)) (n : ℕ)
+    (hU : IsClosedImmersion (i.resLE U.val (i ⁻¹ᵁ U.val) le_rfl)) {f : Γ(X, U.val)}
+    (hf : chartIdeal i U = Ideal.span {f}) (hfreg : f ∈ nonZeroDivisors Γ(X, U.val)) (n : ℕ)
     (a b : (PresheafOfModules.symPowInt (n : ℤ)
-      (conormalSheafDegreeOne i).val).obj (op (i ⁻¹ᵁ U.1)))
-    (h : PresheafOfModules.Hom.app ((conormalSymmetricHom i).app (n : ℤ)).val (op (i ⁻¹ᵁ U.1))
+      (conormalSheafDegreeOne i).val).obj (op (i ⁻¹ᵁ U.val)))
+    (h : PresheafOfModules.Hom.app ((conormalSymmetricHom i).app (n : ℤ)).val (op (i ⁻¹ᵁ U.val))
         (PresheafOfModules.Hom.app
           (PresheafOfModules.sheafifyUnit (𝟙 Z.ringCatSheaf.obj)
             (PresheafOfModules.symPowInt (n : ℤ) (conormalSheafDegreeOne i).val))
-          (op (i ⁻¹ᵁ U.1)) a) =
-      PresheafOfModules.Hom.app ((conormalSymmetricHom i).app (n : ℤ)).val (op (i ⁻¹ᵁ U.1))
+          (op (i ⁻¹ᵁ U.val)) a) =
+      PresheafOfModules.Hom.app ((conormalSymmetricHom i).app (n : ℤ)).val (op (i ⁻¹ᵁ U.val))
         (PresheafOfModules.Hom.app
           (PresheafOfModules.sheafifyUnit (𝟙 Z.ringCatSheaf.obj)
             (PresheafOfModules.symPowInt (n : ℤ) (conormalSheafDegreeOne i).val))
-          (op (i ⁻¹ᵁ U.1)) b)) :
+          (op (i ⁻¹ᵁ U.val)) b)) :
     a = b := by
-  let : Module ((Z.sheaf.obj ⋙ forget₂ CommRingCat RingCat).obj (op (i ⁻¹ᵁ U.1)))
-      (((conormalAlgebra i).algebra.piece (n : ℤ)).val.obj (op (i ⁻¹ᵁ U.1))) :=
-    inferInstanceAs (Module (Z.ringCatSheaf.obj.obj (op (i ⁻¹ᵁ U.1)))
-      (((conormalAlgebra i).algebra.piece (n : ℤ)).val.obj (op (i ⁻¹ᵁ U.1))))
-  let : Module ((Z.sheaf.obj ⋙ forget₂ CommRingCat RingCat).obj (op (i ⁻¹ᵁ U.1)))
+  let : Module ((Z.sheaf.obj ⋙ forget₂ CommRingCat RingCat).obj (op (i ⁻¹ᵁ U.val)))
+      (((conormalAlgebra i).algebra.piece (n : ℤ)).val.obj (op (i ⁻¹ᵁ U.val))) :=
+    inferInstanceAs (Module (Z.ringCatSheaf.obj.obj (op (i ⁻¹ᵁ U.val)))
+      (((conormalAlgebra i).algebra.piece (n : ℤ)).val.obj (op (i ⁻¹ᵁ U.val))))
+  let : Module ((Z.sheaf.obj ⋙ forget₂ CommRingCat RingCat).obj (op (i ⁻¹ᵁ U.val)))
       ((PresheafOfModules.sheafifyRestrict (𝟙 Z.ringCatSheaf.obj)
         (PresheafOfModules.symPowInt (n : ℤ)
-          (conormalSheafDegreeOne i).val)).obj (op (i ⁻¹ᵁ U.1))) :=
-    inferInstanceAs (Module (Z.ringCatSheaf.obj.obj (op (i ⁻¹ᵁ U.1)))
+          (conormalSheafDegreeOne i).val)).obj (op (i ⁻¹ᵁ U.val))) :=
+    inferInstanceAs (Module (Z.ringCatSheaf.obj.obj (op (i ⁻¹ᵁ U.val)))
       ((PresheafOfModules.sheafifyRestrict (𝟙 Z.ringCatSheaf.obj)
         (PresheafOfModules.symPowInt (n : ℤ)
-          (conormalSheafDegreeOne i).val)).obj (op (i ⁻¹ᵁ U.1))))
-  let : Module ((Z.sheaf.obj ⋙ forget₂ CommRingCat RingCat).obj (op (i ⁻¹ᵁ U.1)))
-      (((conormalSymmetricAlgebra i).piece (n : ℤ)).val.obj (op (i ⁻¹ᵁ U.1))) :=
-    inferInstanceAs (Module (Z.ringCatSheaf.obj.obj (op (i ⁻¹ᵁ U.1)))
-      (((conormalSymmetricAlgebra i).piece (n : ℤ)).val.obj (op (i ⁻¹ᵁ U.1))))
-  have e : ∀ c : (Z.sheaf.obj ⋙ forget₂ CommRingCat RingCat).obj (op (i ⁻¹ᵁ U.1)),
-      PresheafOfModules.Hom.app ((conormalSymmetricHom i).app (n : ℤ)).val (op (i ⁻¹ᵁ U.1))
+          (conormalSheafDegreeOne i).val)).obj (op (i ⁻¹ᵁ U.val))))
+  let : Module ((Z.sheaf.obj ⋙ forget₂ CommRingCat RingCat).obj (op (i ⁻¹ᵁ U.val)))
+      (((conormalSymmetricAlgebra i).piece (n : ℤ)).val.obj (op (i ⁻¹ᵁ U.val))) :=
+    inferInstanceAs (Module (Z.ringCatSheaf.obj.obj (op (i ⁻¹ᵁ U.val)))
+      (((conormalSymmetricAlgebra i).piece (n : ℤ)).val.obj (op (i ⁻¹ᵁ U.val))))
+  have e : ∀ c : (Z.sheaf.obj ⋙ forget₂ CommRingCat RingCat).obj (op (i ⁻¹ᵁ U.val)),
+      PresheafOfModules.Hom.app ((conormalSymmetricHom i).app (n : ℤ)).val (op (i ⁻¹ᵁ U.val))
           (PresheafOfModules.Hom.app
             (PresheafOfModules.sheafifyUnit (𝟙 Z.ringCatSheaf.obj)
               (PresheafOfModules.symPowInt (n : ℤ) (conormalSheafDegreeOne i).val))
-            (op (i ⁻¹ᵁ U.1)) (c • chartSymmetricProd i U hU hf n)) =
+            (op (i ⁻¹ᵁ U.val)) (c • chartSymmetricProd i U hU hf n)) =
         c • (conormalAlgebra i).localMap U hU n (chartIdealPowGen i U hf n) := by
     intro c
     have hA : PresheafOfModules.Hom.app
           (PresheafOfModules.sheafifyUnit (𝟙 Z.ringCatSheaf.obj)
             (PresheafOfModules.symPowInt (n : ℤ) (conormalSheafDegreeOne i).val))
-          (op (i ⁻¹ᵁ U.1)) (c • chartSymmetricProd i U hU hf n) =
+          (op (i ⁻¹ᵁ U.val)) (c • chartSymmetricProd i U hU hf n) =
         c • PresheafOfModules.Hom.app
           (PresheafOfModules.sheafifyUnit (𝟙 Z.ringCatSheaf.obj)
             (PresheafOfModules.symPowInt (n : ℤ) (conormalSheafDegreeOne i).val))
-          (op (i ⁻¹ᵁ U.1)) (chartSymmetricProd i U hU hf n) := by
+          (op (i ⁻¹ᵁ U.val)) (chartSymmetricProd i U hU hf n) := by
       rw [map_smul]
     have hB : PresheafOfModules.Hom.app ((conormalSymmetricHom i).app (n : ℤ)).val
-          (op (i ⁻¹ᵁ U.1))
+          (op (i ⁻¹ᵁ U.val))
           (c • PresheafOfModules.Hom.app
             (PresheafOfModules.sheafifyUnit (𝟙 Z.ringCatSheaf.obj)
               (PresheafOfModules.symPowInt (n : ℤ) (conormalSheafDegreeOne i).val))
-            (op (i ⁻¹ᵁ U.1)) (chartSymmetricProd i U hU hf n)) =
+            (op (i ⁻¹ᵁ U.val)) (chartSymmetricProd i U hU hf n)) =
         c • PresheafOfModules.Hom.app ((conormalSymmetricHom i).app (n : ℤ)).val
-          (op (i ⁻¹ᵁ U.1))
+          (op (i ⁻¹ᵁ U.val))
           (PresheafOfModules.Hom.app
             (PresheafOfModules.sheafifyUnit (𝟙 Z.ringCatSheaf.obj)
               (PresheafOfModules.symPowInt (n : ℤ) (conormalSheafDegreeOne i).val))
-            (op (i ⁻¹ᵁ U.1)) (chartSymmetricProd i U hU hf n)) :=
+            (op (i ⁻¹ᵁ U.val)) (chartSymmetricProd i U hU hf n)) :=
       map_smul _ c _
     exact (congrArg (PresheafOfModules.Hom.app ((conormalSymmetricHom i).app (n : ℤ)).val
-        (op (i ⁻¹ᵁ U.1))) hA).trans (hB.trans (congrArg (fun y => c • y)
+        (op (i ⁻¹ᵁ U.val))) hA).trans (hB.trans (congrArg (fun y => c • y)
       (conormalSymmetricHom_app_sheafifyUnit_prod i U hU hf n)))
   obtain ⟨r, hr⟩ := exists_smul_chartSymmetricProd i U hU hf n a
   obtain ⟨r', hr'⟩ := exists_smul_chartSymmetricProd i U hU hf n b
@@ -171,9 +171,9 @@ single nonzerodivisor. This is the local shape of an effective Cartier divisor,
 [Stacks, Tag 01WS]. -/
 def HasPrincipalChartBasis (i : Z ⟶ X) [IsImmersion i] : Prop :=
   ∀ (V : Z.Opens) (x : Z), x ∈ V →
-    ∃ (U : X.affineOpens) (hU : IsClosedImmersion (i.resLE U.1 (i ⁻¹ᵁ U.1) le_rfl))
-      (f : Γ(X, U.1)), x ∈ i ⁻¹ᵁ U.1 ∧ i ⁻¹ᵁ U.1 ≤ V ∧
-        chartIdeal i U = Ideal.span {f} ∧ f ∈ nonZeroDivisors Γ(X, U.1)
+    ∃ U : X.affineOpens, IsClosedImmersion (i.resLE U.val (i ⁻¹ᵁ U.val) le_rfl) ∧
+      ∃ f : Γ(X, U.val), x ∈ i ⁻¹ᵁ U.val ∧ i ⁻¹ᵁ U.val ≤ V ∧
+        chartIdeal i U = Ideal.span {f} ∧ f ∈ nonZeroDivisors Γ(X, U.val)
 
 /-! ### Injectivity, and the isomorphism -/
 
@@ -197,12 +197,12 @@ theorem injective_conormalSymmetricHom_app_of_hasPrincipalChartBasis (i : Z ⟶ 
   obtain ⟨W₂, g₂, hg₂, hxW₂⟩ := Stacks.liftSieve_mem (𝟙 Z.ringCatSheaf.obj)
     (PresheafOfModules.symPowInt (n : ℤ) (conormalSheafDegreeOne i).val) v x hx
   obtain ⟨U, hU, f, hxU, hUW, hgen, hfreg⟩ := hb (W₁ ⊓ W₂) x ⟨hxW₁, hxW₂⟩
-  have hW1 : i ⁻¹ᵁ U.1 ≤ W₁ := hUW.trans inf_le_left
-  have hW2 : i ⁻¹ᵁ U.1 ≤ W₂ := hUW.trans inf_le_right
-  have hWV : i ⁻¹ᵁ U.1 ≤ V := hW1.trans g₁.le
+  have hW1 : i ⁻¹ᵁ U.val ≤ W₁ := hUW.trans inf_le_left
+  have hW2 : i ⁻¹ᵁ U.val ≤ W₂ := hUW.trans inf_le_right
+  have hWV : i ⁻¹ᵁ U.val ≤ V := hW1.trans g₁.le
   have hS : ∀ (s) {W : Z.Opens} (g : W ⟶ V), Stacks.liftSieve (𝟙 Z.ringCatSheaf.obj)
       (PresheafOfModules.symPowInt (n : ℤ) (conormalSheafDegreeOne i).val) s g →
-      i ⁻¹ᵁ U.1 ≤ W → Stacks.liftSieve (𝟙 Z.ringCatSheaf.obj)
+      i ⁻¹ᵁ U.val ≤ W → Stacks.liftSieve (𝟙 Z.ringCatSheaf.obj)
         (PresheafOfModules.symPowInt (n : ℤ) (conormalSheafDegreeOne i).val) s
         (homOfLE hWV) := by
     intro s W g hg hle
@@ -219,20 +219,20 @@ theorem injective_conormalSymmetricHom_app_of_hasPrincipalChartBasis (i : Z ⟶ 
   have hu : PresheafOfModules.Hom.app
       (PresheafOfModules.sheafifyUnit (𝟙 Z.ringCatSheaf.obj)
         (PresheafOfModules.symPowInt (n : ℤ) (conormalSheafDegreeOne i).val))
-      (op (i ⁻¹ᵁ U.1)) a =
+      (op (i ⁻¹ᵁ U.val)) a =
     ((conormalSymmetricAlgebra i).piece (n : ℤ)).val.map (homOfLE hWV).op u := ha
   have hv : PresheafOfModules.Hom.app
       (PresheafOfModules.sheafifyUnit (𝟙 Z.ringCatSheaf.obj)
         (PresheafOfModules.symPowInt (n : ℤ) (conormalSheafDegreeOne i).val))
-      (op (i ⁻¹ᵁ U.1)) b =
+      (op (i ⁻¹ᵁ U.val)) b =
     ((conormalSymmetricAlgebra i).piece (n : ℤ)).val.map (homOfLE hWV).op v := hbl
-  refine ⟨i ⁻¹ᵁ U.1, hWV, hxU, ?_⟩
+  refine ⟨i ⁻¹ᵁ U.val, hWV, hxU, ?_⟩
   refine Eq.trans hu.symm (Eq.trans (congrArg (PresheafOfModules.Hom.app
       (PresheafOfModules.sheafifyUnit (𝟙 Z.ringCatSheaf.obj)
         (PresheafOfModules.symPowInt (n : ℤ) (conormalSheafDegreeOne i).val))
-      (op (i ⁻¹ᵁ U.1))) (eq_of_app_sheafifyUnit_eq U hU hgen hfreg n a b ?_)) hv)
+      (op (i ⁻¹ᵁ U.val))) (eq_of_app_sheafifyUnit_eq U hU hgen hfreg n a b ?_)) hv)
   refine Eq.trans (congrArg (PresheafOfModules.Hom.app
-    ((conormalSymmetricHom i).app (n : ℤ)).val (op (i ⁻¹ᵁ U.1))) hu) ?_
+    ((conormalSymmetricHom i).app (n : ℤ)).val (op (i ⁻¹ᵁ U.val))) hu) ?_
   refine Eq.trans (PresheafOfModules.naturality_apply
     ((conormalSymmetricHom i).app (n : ℤ)).val (homOfLE hWV).op u) ?_
   refine Eq.trans (congrArg (fun y =>
@@ -240,7 +240,7 @@ theorem injective_conormalSymmetricHom_app_of_hasPrincipalChartBasis (i : Z ⟶ 
   refine Eq.trans (PresheafOfModules.naturality_apply
     ((conormalSymmetricHom i).app (n : ℤ)).val (homOfLE hWV).op v).symm ?_
   exact congrArg (PresheafOfModules.Hom.app
-    ((conormalSymmetricHom i).app (n : ℤ)).val (op (i ⁻¹ᵁ U.1))) hv.symm
+    ((conormalSymmetricHom i).app (n : ℤ)).val (op (i ⁻¹ᵁ U.val))) hv.symm
 
 /-- **The canonical map `Sym*(𝒞_{Z/X}) ⟶ 𝒞_{Z/X,*}` is an isomorphism in every degree** when the
 principal nonzerodivisor charts form a basis of opens of the source: it is a monomorphism by
@@ -278,15 +278,15 @@ theorem hasPrincipalChartBasis_of_isEffectiveCartierDivisor (D : X.IdealSheafDat
     Stacks.CartierAffineLocal.exists_affineOpen_nonZeroDivisor D hD (D.subschemeι x)
   obtain ⟨-, ⟨U, hUaff, rfl⟩, hxU, hUle⟩ :=
     X.isBasis_affineOpens.exists_subset_of_mem_open
-      (show D.subschemeι x ∈ (U₀.1 : Set X) ∩ (U₁.1 : Set X) from ⟨hxU₀, hxU₁⟩)
-      (U₀.1.2.inter U₁.1.2)
-  have hUU₀ : (⟨U, hUaff⟩ : X.affineOpens).1 ≤ U₀.1 := fun y hy => (hUle hy).1
-  have hUU₁ : (⟨U, hUaff⟩ : X.affineOpens).1 ≤ U₁.1 := fun y hy => (hUle hy).2
+      (show D.subschemeι x ∈ (U₀.val : Set X) ∩ (U₁.val : Set X) from ⟨hxU₀, hxU₁⟩)
+      (U₀.val.is_open'.inter U₁.val.is_open')
+  have hUU₀ : (⟨U, hUaff⟩ : X.affineOpens).val ≤ U₀.val := fun y hy => (hUle hy).1
+  have hUU₁ : (⟨U, hUaff⟩ : X.affineOpens).val ≤ U₁.val := fun y hy => (hUle hy).2
   refine ⟨⟨U, hUaff⟩,
     isClosedImmersion_resLE_of_le_coborderRange D.subschemeι U (hUU₀.trans hU₀cob),
     (X.presheaf.map (homOfLE hUU₁).op).hom f₁, hxU, ?_, ?_, ?_⟩
   · exact fun y hy => hU₀V (hUU₀ hy)
-  · exact Stacks.Divisors.ker_app_eq_span_res D U₁.2
+  · exact Stacks.Divisors.ker_app_eq_span_res D U₁.property
       (isRegular_iff_mem_nonZeroDivisors.2 hf₁) hgen₁ U hUU₁
   · exact Stacks.CartierAffineLocalConverse.nonZeroDivisor_res (V := U₁) (f := f₁)
       (hf := hf₁) (i := homOfLE hUU₁)

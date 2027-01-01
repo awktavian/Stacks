@@ -34,14 +34,12 @@ All in the namespace `AlgebraicGeometry.Space.QuotPushforwardSituation`:
 * [Stacks Project, Tag 0DN9](https://stacks.math.columbia.edu/tag/0DN9)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-
-/- These two global instances leave universe constraints stuck against the modules of an
-algebraic space. -/
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace AlgebraicGeometry.Space
 
@@ -74,13 +72,13 @@ theorem directImageBaseChange_eq (T : SchemesOver D.base) :
 projection of `G_T` onto its direct image. -/
 theorem directImageQuotFunctorMap_app (H : D.PushforwardIsCoherent) (T : SchemesOver D.base)
     (K : D.sourceSituation.properlySupportedQuotients T) :
-    ((D.directImageQuotFunctorMap H).app (Opposite.op T) K).1 =
+    ((D.directImageQuotFunctorMap H).app (Opposite.op T) K).val =
       kernelSubobject ((moduleBaseChangeMap D.π (baseChangeProjection D.structureY T)
         (D.baseChangeOfMap T) (baseChangeProjection D.structureX T)
         (D.isPullback_baseChangeOfMap T).flip.w).app D.F ≫
           (modulePushforward B S hS (D.baseChangeOfMap T)).map
-            (D.sourceSituation.quotientProjection T K.1)) := by
-  change D.directImageQuotient T K.1 = _
+            (D.sourceSituation.quotientProjection T K.val)) := by
+  change D.directImageQuotient T K.val = _
   unfold directImageQuotient Functor.conjSubobjectOfHom Functor.conjQuotientProjectionOfHom
   rw [directImageBaseChange_eq]
   rfl
@@ -97,11 +95,13 @@ theorem isIso_directImageQuotFunctorMap_of_isClosedImmersion (H : D.PushforwardI
 which are separated and of finite presentation over `B`, and let `F` be a quasi-coherent
 `𝒪_X`-module. Then the morphism `Quot_{F/X/B} ⟶ Quot_{π_*F/Y/B}` of Stacks 0DP1 is an
 isomorphism. -/
-@[stacks 0DP4]
+@[stacks 0DP4 "the direct image along a closed immersion `π : X ⟶ Y` of algebraic spaces \
+  separated and of finite presentation over `B` gives an isomorphism \
+  `Quot_{F/X/B} ⟶ Quot_{π_*F/Y/B}` for every quasi-coherent `𝒪_X`-module `F`"]
 theorem isIso_pushforwardQuotFunctorMap_ofIsClosedImmersion (base X Y : AlgebraicSpaces B S hS)
     (π : X ⟶ Y) (hπ : IsClosedImmersion B S hS π.hom) (structureX : X ⟶ base)
     (structureY : Y ⟶ base) (comp : π ≫ structureY = structureX)
-    (F : Modules.{u, u} B S hS X.1 X.2) (quasicoherent : F.IsQuasicoherentOnSite)
+    (F : Modules.{u, u} B S hS X.obj X.property) (quasicoherent : F.IsQuasicoherentOnSite)
     (separatedX : IsSeparated B S hS structureX.hom)
     (separatedY : IsSeparated B S hS structureY.hom)
     (finitePresentationX : IsFinitePresentation B S hS structureX.hom)

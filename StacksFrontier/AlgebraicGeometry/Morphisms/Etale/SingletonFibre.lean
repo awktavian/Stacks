@@ -103,7 +103,7 @@ theorem exists_open_restrict_isIso_of_finrank_eq_one {X S : Scheme.{u}} (f : X �
   rw [Scheme.Hom.finrank_of_isPullback _ _ _ _
     (isPullback_morphismRestrict f ⟨V, hV⟩).flip t]
   simp only [Pi.one_apply]
-  exact (hconst _ t.2).trans hs
+  exact (hconst _ t.property).trans hs
 
 /-- For a finite étale morphism `f : X ⟶ S` whose fibre over `f x` is the single point `x` and
 whose residue field map at `x` is surjective, the scheme-theoretic fibre over `f x` is the

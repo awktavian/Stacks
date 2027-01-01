@@ -118,10 +118,10 @@ lemma imageSubobject_isQuasicoherent {X : Scheme.{u}} {M N : X.Modules}
   let p : M ⟶ (I : X.Modules) := factorThruImageSubobject f
   have hp : Epi p := by dsimp [p]; infer_instance
   obtain ⟨g, hg⟩ := (hG M).surjective p
-  have : Epi G.1.arrow := epi_of_epi_fac hg
-  have hGiso : IsIso G.1.arrow := isIso_of_mono_of_epi G.1.arrow
+  have : Epi G.val.arrow := epi_of_epi_fac hg
+  have hGiso : IsIso G.val.arrow := isIso_of_mono_of_epi G.val.arrow
   exact (SheafOfModules.isQuasicoherent X.ringCatSheaf).prop_of_iso
-    (@asIso _ _ _ _ G.1.arrow hGiso) G.2
+    (@asIso _ _ _ _ G.val.arrow hGiso) G.property
 
 /-- The image of a morphism out of a module of finite type is of finite type: it is a quotient
 of the source. -/
@@ -166,26 +166,26 @@ instance finiteTypeQuasicoherentSubobject_isFiltered {X : Scheme.{u}} (F : X.Mod
     cocone_maps := ?_
     nonempty := ?_ }
   · intro A B
-    have : (A.1 : X.Modules).IsQuasicoherent := A.2.1
-    have : (B.1 : X.Modules).IsQuasicoherent := B.2.1
-    have : (A.1 : X.Modules).IsFiniteType := A.2.2
-    have : (B.1 : X.Modules).IsFiniteType := B.2.2
+    have : (A.obj : X.Modules).IsQuasicoherent := A.property.1
+    have : (B.obj : X.Modules).IsQuasicoherent := B.property.1
+    have : (A.obj : X.Modules).IsFiniteType := A.property.2
+    have : (B.obj : X.Modules).IsFiniteType := B.property.2
     let : HasBinaryBiproducts X.Modules := HasBinaryBiproducts.of_hasBinaryProducts
-    let : HasBinaryBiproduct (A.1 : X.Modules) (B.1 : X.Modules) :=
+    let : HasBinaryBiproduct (A.obj : X.Modules) (B.obj : X.Modules) :=
       HasBinaryBiproduct.of_hasBinaryProduct _ _
-    have : ((A.1 : X.Modules) ⊞ (B.1 : X.Modules)).IsQuasicoherent :=
-      directSum_isQuasicoherent X.ringCatSheaf (A.1 : X.Modules) (B.1 : X.Modules)
-    have := finiteType_biprod (A.1 : X.Modules) (B.1 : X.Modules)
-    let f : (A.1 : X.Modules) ⊞ (B.1 : X.Modules) ⟶ F := biprod.desc A.1.arrow B.1.arrow
+    have : ((A.obj : X.Modules) ⊞ (B.obj : X.Modules)).IsQuasicoherent :=
+      directSum_isQuasicoherent X.ringCatSheaf (A.obj : X.Modules) (B.obj : X.Modules)
+    have := finiteType_biprod (A.obj : X.Modules) (B.obj : X.Modules)
+    let f : (A.obj : X.Modules) ⊞ (B.obj : X.Modules) ⟶ F := biprod.desc A.obj.arrow B.obj.arrow
     let I : Subobject F := imageSubobject f
-    have hA : A.1 ≤ I := by
+    have hA : A.obj ≤ I := by
       apply Subobject.le_of_comm (biprod.inl ≫ factorThruImageSubobject f)
-      change (biprod.inl ≫ factorThruImageSubobject f) ≫ I.arrow = A.1.arrow
+      change (biprod.inl ≫ factorThruImageSubobject f) ≫ I.arrow = A.obj.arrow
       rw [Category.assoc, imageSubobject_arrow_comp]
       simp [f]
-    have hB : B.1 ≤ I := by
+    have hB : B.obj ≤ I := by
       apply Subobject.le_of_comm (biprod.inr ≫ factorThruImageSubobject f)
-      change (biprod.inr ≫ factorThruImageSubobject f) ≫ I.arrow = B.1.arrow
+      change (biprod.inr ≫ factorThruImageSubobject f) ≫ I.arrow = B.obj.arrow
       rw [Category.assoc, imageSubobject_arrow_comp]
       simp [f]
     exact ⟨⟨I, imageSubobject_isQuasicoherent f, imageSubobject_isFiniteType f⟩,

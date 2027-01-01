@@ -147,18 +147,18 @@ immersions of two opens `U` and `V` forces `U ≤ V`, and it then agrees with th
 because the structure morphism of `V` is injective. -/
 theorem opensToSlice_full
     (S : LocallyQuasiCompactZariskiSituation.{u, w} S₀ Bound)
-    (X : S.category) : (S.opensToSlice X).1.Full := by
+    (X : S.category) : (S.opensToSlice X).val.Full := by
   constructor
   intro U V f
   have hUV : U ≤ V := fun x hx => by
-    obtain ⟨y, hy⟩ := ((S.opensToSlice X).2 U).2.ge hx
-    exact ((S.opensToSlice X).2 V).2.le
+    obtain ⟨y, hy⟩ := ((S.opensToSlice X).property U).2.ge hx
+    exact ((S.opensToSlice X).property V).2.le
       ⟨f.left y, (ConcreteCategory.congr_hom (Over.w f) y).trans hy⟩
   refine ⟨homOfLE hUV, ?_⟩
-  have : Mono ((S.opensToSlice X).1.obj V).hom :=
-    ConcreteCategory.mono_of_injective _ ((S.opensToSlice X).2 V).1.injective
-  exact Over.OverMorphism.ext ((cancel_mono ((S.opensToSlice X).1.obj V).hom).1
-    ((Over.w ((S.opensToSlice X).1.map (homOfLE hUV) : _ ⟶ _)).trans (Over.w f).symm))
+  have : Mono ((S.opensToSlice X).val.obj V).hom :=
+    ConcreteCategory.mono_of_injective _ ((S.opensToSlice X).property V).1.injective
+  exact Over.OverMorphism.ext ((cancel_mono ((S.opensToSlice X).val.obj V).hom).1
+    ((Over.w ((S.opensToSlice X).val.map (homOfLE hUV) : _ ⟶ _)).trans (Over.w f).symm))
 
 /-- An open immersion `f : Z₀ ⟶ U` over `X` whose image is the open `V ≤ U` factors the
 inclusion of `V` into `U`: the structure morphism of `V` lifts through `f`, because the lift is
@@ -166,21 +166,21 @@ continuous for the subspace topology that `f` induces on its image. -/
 theorem exists_comp_eq_opensToSlice_map_left
     (S : LocallyQuasiCompactZariskiSituation.{u, w} S₀ Bound) (X : S.category)
     {U V : Opens X.obj} (hVU : V ≤ U) {Z₀ : S.category}
-    (f : Z₀ ⟶ ((S.opensToSlice X).1.obj U).left)
+    (f : Z₀ ⟶ ((S.opensToSlice X).val.obj U).left)
     (hf : IsOpenEmbedding ((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f))
     (hV : Set.range (((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f ≫
       (S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map
-        ((S.opensToSlice X).1.obj U).hom) : _ → X.obj) = V.carrier) :
-    ∃ g : ((S.opensToSlice X).1.obj V).left ⟶ Z₀,
-      g ≫ f = ((S.opensToSlice X).1.map (homOfLE hVU)).left := by
-  let G := (S.opensToSlice X).1
+        ((S.opensToSlice X).val.obj U).hom) : _ → X.obj) = V.carrier) :
+    ∃ g : ((S.opensToSlice X).val.obj V).left ⟶ Z₀,
+      g ≫ f = ((S.opensToSlice X).val.map (homOfLE hVU)).left := by
+  let G := (S.opensToSlice X).val
   let E := S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop
   let p : E.obj (G.obj U).left ⟶ TopCat.of X.obj := E.map (G.obj U).hom
   let q : E.obj Z₀ ⟶ TopCat.of X.obj := E.map f ≫ p
   let r : E.obj ((G.obj V).left) ⟶ TopCat.of X.obj := E.map (G.obj V).hom
-  have hq : Topology.IsOpenEmbedding q := ((S.opensToSlice X).2 U).1.comp hf
+  have hq : Topology.IsOpenEmbedding q := ((S.opensToSlice X).property U).1.comp hf
   have hRange : Set.range (q : E.obj Z₀ → X.obj) = Set.range (r : _ → X.obj) :=
-    hV.trans ((S.opensToSlice X).2 V).2.symm
+    hV.trans ((S.opensToSlice X).property V).2.symm
   choose φ hφ using fun z : E.obj ((G.obj V).left) => hRange.ge (Set.mem_range_self z)
   have hφ_cont : Continuous φ := hq.isInducing.continuous_iff.mpr <| by
     rw [show (q : E.obj Z₀ → X.obj) ∘ φ = r from funext hφ]
@@ -189,7 +189,7 @@ theorem exists_comp_eq_opensToSlice_map_left
   have hVOverE : E.map (G.map (homOfLE hVU)).left ≫ p = E.map (G.obj V).hom := by
     rw [← Functor.map_comp, Over.w]
   have : Mono p :=
-    ConcreteCategory.mono_of_injective _ (((S.opensToSlice X).2 U).1).injective
+    ConcreteCategory.mono_of_injective _ (((S.opensToSlice X).property U).1).injective
   refine ⟨E.preimage e,
     E.map_injective ((cancel_mono p).1 (ConcreteCategory.hom_ext _ _ fun z => ?_))⟩
   change (E.map (E.preimage e) ≫ E.map f ≫ p) z = (E.map (G.map (homOfLE hVU)).left ≫ p) z
@@ -201,22 +201,22 @@ inclusion of `V` into `U` factors, and it contains every point of `X` hit by `f`
 theorem exists_opens_le_and_comp_eq_of_isOpenEmbedding
     (S : LocallyQuasiCompactZariskiSituation.{u, w} S₀ Bound) (X : S.category)
     (U : Opens X.obj) {Z₀ : S.category}
-    (f : Z₀ ⟶ ((S.opensToSlice X).1.obj U).left)
+    (f : Z₀ ⟶ ((S.opensToSlice X).val.obj U).left)
     (hf : IsOpenEmbedding ((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f))
     {x : X.obj} (z : (S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).obj Z₀)
     (hz : ((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f ≫
       (S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map
-        ((S.opensToSlice X).1.obj U).hom) z = x) :
+        ((S.opensToSlice X).val.obj U).hom) z = x) :
     ∃ (V : Opens X.obj) (hVU : V ≤ U), x ∈ V ∧
-      ∃ g : ((S.opensToSlice X).1.obj V).left ⟶ Z₀,
-        g ≫ f = ((S.opensToSlice X).1.map (homOfLE hVU)).left := by
+      ∃ g : ((S.opensToSlice X).val.obj V).left ⟶ Z₀,
+        g ≫ f = ((S.opensToSlice X).val.map (homOfLE hVU)).left := by
   let E := S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop
-  let q : E.obj Z₀ ⟶ TopCat.of X.obj := E.map f ≫ E.map ((S.opensToSlice X).1.obj U).hom
+  let q : E.obj Z₀ ⟶ TopCat.of X.obj := E.map f ≫ E.map ((S.opensToSlice X).val.obj U).hom
   let V : Opens X.obj :=
-    ⟨Set.range (q : E.obj Z₀ → X.obj), (((S.opensToSlice X).2 U).1.comp hf).isOpen_range⟩
+    ⟨Set.range (q : E.obj Z₀ → X.obj), (((S.opensToSlice X).property U).1.comp hf).isOpen_range⟩
   have hVU : V ≤ U := by
     rintro _ ⟨z', rfl⟩
-    exact ((S.opensToSlice X).2 U).2.le ⟨E.map f z', rfl⟩
+    exact ((S.opensToSlice X).property U).2.le ⟨E.map f z', rfl⟩
   exact ⟨V, hVU, ⟨z, hz⟩, exists_comp_eq_opensToSlice_map_left S X hVU f hf rfl⟩
 
 /-- The open-subset functor is cocontinuous: a Zariski covering sieve of the open immersion
@@ -226,9 +226,9 @@ factors through the sieve. -/
 theorem opensToSlice_isCocontinuous
     (S : LocallyQuasiCompactZariskiSituation.{u, w} S₀ Bound)
     (X : S.category) :
-    (S.opensToSlice X).1.IsCocontinuous (Opens.grothendieckTopology X.obj)
+    (S.opensToSlice X).val.IsCocontinuous (Opens.grothendieckTopology X.obj)
       (S.zariskiTopology.over X) := by
-  let G := (S.opensToSlice X).1
+  let G := (S.opensToSlice X).val
   let E := S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop
   let _ := zariskiPrecoverage_isStableUnderComposition S
   let _ := zariskiPrecoverage_hasIsos S
@@ -250,7 +250,7 @@ theorem opensToSlice_isCocontinuous
   rw [Presieve.mem_comap_jointlySurjectivePrecoverage_iff] at hjoint
   intro x hx
   let p : E.obj (G.obj U).left ⟶ TopCat.of X.obj := E.map (G.obj U).hom
-  obtain ⟨y, hy⟩ := ((S.opensToSlice X).2 U).2.ge hx
+  obtain ⟨y, hy⟩ := ((S.opensToSlice X).property U).2.ge hx
   obtain ⟨Z, g, hg, z, hz⟩ := hjoint y
   cases hg with
   | @of Z₀ f hf =>
@@ -273,17 +273,17 @@ extensions along `opensToSlice` and a right adjoint to the direct image. -/
 private theorem comparisonDirectImage_leftAdjoint_full_and_faithful
     (S : LocallyQuasiCompactZariskiSituation.{u, w} S₀ Bound) (X : S.category)
     (A : Type t) [Category.{v} A]
-    [∀ F : (Opens X.obj)ᵒᵖ ⥤ A, (S.opensToSlice X).1.op.HasPointwiseRightKanExtension F]
+    [∀ F : (Opens X.obj)ᵒᵖ ⥤ A, (S.opensToSlice X).val.op.HasPointwiseRightKanExtension F]
     [(S.comparisonDirectImage X A).IsRightAdjoint] :
     (S.comparisonDirectImage X A).leftAdjoint.Full ∧
       (S.comparisonDirectImage X A).leftAdjoint.Faithful := by
   let _ := S.opensToSlice_isContinuous X
   let _ := opensToSlice_isCocontinuous S X
   let _ := opensToSlice_full S X
-  let _ : (S.opensToSlice X).1.Faithful := inferInstance
-  let _ : ((S.opensToSlice X).1.sheafPushforwardContinuous A (Opens.grothendieckTopology X.obj)
+  let _ : (S.opensToSlice X).val.Faithful := inferInstance
+  let _ : ((S.opensToSlice X).val.sheafPushforwardContinuous A (Opens.grothendieckTopology X.obj)
       (S.zariskiTopology.over X)).IsRightAdjoint := ‹(S.comparisonDirectImage X A).IsRightAdjoint›
-  exact Functor.full_and_faithful_sheafPullback (S.opensToSlice X).1 A _ _
+  exact Functor.full_and_faithful_sheafPullback (S.opensToSlice X).val A _ _
 
 /-- **Stacks 0DCU, the unit clause.** The unit of the Zariski comparison adjunction on abelian
 sheaves is an isomorphism: the inverse image `π_X^{-1}` is fully faithful, because
@@ -294,7 +294,7 @@ theorem abelianComparisonAdjunction_unit_isIso
     (X : S.category) :
     IsIso (S.abelianComparisonAdjunction.{u, w, max (u + 1) v} X).unit := by
   let _ : ∀ F : (Opens X.obj)ᵒᵖ ⥤ AddCommGrpCat.{max (u + 1) v},
-      (S.opensToSlice X).1.op.HasPointwiseRightKanExtension F := fun F => inferInstance
+      (S.opensToSlice X).val.op.HasPointwiseRightKanExtension F := fun F => inferInstance
   let _ : (S.comparisonDirectImage X AddCommGrpCat.{max (u + 1) v}).IsRightAdjoint :=
     S.abelianComparisonDirectImage_isRightAdjoint.{u, w, max (u + 1) v} X
   have hff := comparisonDirectImage_leftAdjoint_full_and_faithful S X
@@ -315,11 +315,11 @@ theorem comparisonInverseImage_fullyFaithful
       (comparisonInverseImage.{u, w, t} S X).Faithful := by
   let A := Type (max u t)
   let _ : HasSheafify (S.zariskiTopology.over X) A := hasSheafify_zariskiTopology_over.{u, w, t} S X
-  let _ : ∀ Z : (Over X)ᵒᵖ, Small.{max u t} (StructuredArrow Z (S.opensToSlice X).1.op) :=
+  let _ : ∀ Z : (Over X)ᵒᵖ, Small.{max u t} (StructuredArrow Z (S.opensToSlice X).val.op) :=
     fun _ => small_lift.{u, t, u} _
-  let _ : ∀ Z : (Over X)ᵒᵖ, HasLimitsOfShape (StructuredArrow Z (S.opensToSlice X).1.op) A :=
+  let _ : ∀ Z : (Over X)ᵒᵖ, HasLimitsOfShape (StructuredArrow Z (S.opensToSlice X).val.op) A :=
     fun _ => inferInstance
-  let _ : ∀ F : (Opens X.obj)ᵒᵖ ⥤ A, (S.opensToSlice X).1.op.HasPointwiseRightKanExtension F :=
+  let _ : ∀ F : (Opens X.obj)ᵒᵖ ⥤ A, (S.opensToSlice X).val.op.HasPointwiseRightKanExtension F :=
     fun _ _ => inferInstance
   let _ : (S.comparisonDirectImage X A).IsRightAdjoint :=
     comparisonDirectImage_isRightAdjoint.{u, w, t} S X

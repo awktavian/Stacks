@@ -162,8 +162,8 @@ restriction along `φ`, and suppose `M` is finite over `A`. If `M` is its own mu
 
 The `A`-submodule `𝔪 · M` is an `R`-submodule — `exists_submodule_mem_iff_mem_smul_top` — and it
 absorbs `Ideal.map φ 𝔪` — `smul_mem_of_mem_map`. So the hypothesis gives `M = 𝔪 · M` over `A`,
-and `Submodule.eq_bot_of_le_smul_of_le_jacobson_bot` applies, the maximal ideal of a local ring
-being the Jacobson radical of `0` (`IsLocalRing.jacobson_eq_maximalIdeal`). -/
+and `Submodule.eq_bot_of_le_smul_of_le_jacobson` applies, the maximal ideal of a local ring
+being the Jacobson radical (`IsLocalRing.ringJacobson_eq_maximalIdeal`). -/
 @[ega "0 7.1.13" "special case", ega "IV 2.5.5.4" "more general"]
 theorem eq_zero_of_top_le_smul_map_maximalIdeal {A : Type u} [CommRing A] [IsLocalRing A]
     {R : Type u} [CommRing R] (φ : A →+* R) {M : Type u} [AddCommGroup M] [Module R M]
@@ -180,10 +180,9 @@ theorem eq_zero_of_top_le_smul_map_maximalIdeal {A : Type u} [CommRing A] [IsLoc
       smul_mem_of_mem_map φ hcompat (IsLocalRing.maximalIdeal A) N hN r hr n
   have hle' : (⊤ : Submodule A M) ≤ IsLocalRing.maximalIdeal A • (⊤ : Submodule A M) :=
     fun y _ => (hNmem y).1 (hIN (hle (Submodule.mem_top (x := y))))
-  have hjac : IsLocalRing.maximalIdeal A ≤ Ideal.jacobson (⊥ : Ideal A) :=
-    le_of_eq (IsLocalRing.jacobson_eq_maximalIdeal (⊥ : Ideal A) bot_ne_top).symm
   have hbot : (⊤ : Submodule A M) = ⊥ :=
-    Submodule.eq_bot_of_le_smul_of_le_jacobson_bot _ ⊤ Module.Finite.fg_top hle' hjac
+    Submodule.eq_bot_of_le_smul_of_le_jacobson _ ⊤ Module.Finite.fg_top hle'
+      (IsLocalRing.ringJacobson_eq_maximalIdeal A).ge
   exact (Submodule.mem_bot A).1 (hbot.le (Submodule.mem_top (x := x)))
 
 /-! ### The two inputs of the Nakayama step -/

@@ -75,9 +75,6 @@ theorem isMulCoboundary₂_separableClosure_of_essFiniteType_trdeg_eq_one
   isMulCoboundary₂_separableClosure_of_forall_brauer K
     (fun _ y _ => brauerGroup_eq_one_of_essFiniteType_trdeg_eq_one k K h y) f hloc hf
 
-set_option synthInstance.maxHeartbeats 400000 in
--- The function field is a coercion of a `CommRingCat`, and unfolding it is needed to find the
--- action of the absolute Galois group on the units of the separable closure.
 /-- Every locally constant `2`-cocycle of the absolute Galois group of the function field of a
 curve over an algebraically closed field, with values in the units of a separable closure, is a
 coboundary. -/

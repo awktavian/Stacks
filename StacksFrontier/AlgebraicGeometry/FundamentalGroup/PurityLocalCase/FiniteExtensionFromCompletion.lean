@@ -89,37 +89,37 @@ private noncomputable abbrev patchingDatum :=
 private noncomputable def patchingToSections :
     patchingAlgebra g →ₗ[R]
       compatibleSections S f (localizationComparisons f) (patchingDatum f g hg) where
-  toFun b := ⟨⟨b.1.1, fun i => canonicalLocalMk f (ModuleCat.of R C) i b.1.2⟩, by
-    refine ⟨fun i => ?_, fun i j => canonicalAlphaIJ_mk f (ModuleCat.of R C) i j b.1.2⟩
+  toFun b := ⟨⟨b.val.1, fun i => canonicalLocalMk f (ModuleCat.of R C) i b.val.2⟩, by
+    refine ⟨fun i => ?_, fun i j => canonicalAlphaIJ_mk f (ModuleCat.of R C) i j b.val.2⟩
     change canonicalAlpha S f (ModuleCat.of R C) i
-      (LocalizedModule.map _ g.toLinearMap (LocalizedModule.mk b.1.1 1)) = _
+      (LocalizedModule.map _ g.toLinearMap (LocalizedModule.mk b.val.1 1)) = _
     rw [LocalizedModule.map_mk]
     change canonicalAlpha S f (ModuleCat.of R C) i
-      (LocalizedModule.mk (g b.1.1) 1) =
-        (1 : S) ⊗ₜ[R] canonicalLocalMk f (ModuleCat.of R C) i b.1.2
-    rw [show g b.1.1 = (1 : S) ⊗ₜ[R] b.1.2 from b.2]
-    exact canonicalAlpha_mk S f (ModuleCat.of R C) i 1 b.1.2⟩
+      (LocalizedModule.mk (g b.val.1) 1) =
+        (1 : S) ⊗ₜ[R] canonicalLocalMk f (ModuleCat.of R C) i b.val.2
+    rw [show g b.val.1 = (1 : S) ⊗ₜ[R] b.val.2 from b.property]
+    exact canonicalAlpha_mk S f (ModuleCat.of R C) i 1 b.val.2⟩
   map_add' x y := Subtype.ext (Prod.ext rfl (funext fun i => map_add _ _ _))
-  map_smul' a x := Subtype.ext (Prod.ext (IsScalarTower.algebraMap_smul S a x.1.1).symm
-    (funext fun i => (canonicalLocalMk f (ModuleCat.of R C) i).map_smul a x.1.2))
+  map_smul' a x := Subtype.ext (Prod.ext (IsScalarTower.algebraMap_smul S a x.val.1).symm
+    (funext fun i => (canonicalLocalMk f (ModuleCat.of R C) i).map_smul a x.val.2))
 
 private theorem patchingToSections_bijective
     (hcan : Function.Bijective (canonicalToCompatibleSections S f (ModuleCat.of R C))) :
     Function.Bijective (patchingToSections f g hg) := by
   refine ⟨fun x y h => ?_, fun x => ?_⟩
-  · have hd : x.1.1 = y.1.1 := congrArg (fun z => z.1.1) h
-    have hc : x.1.2 = y.1.2 := by
-      refine hcan.1 (Subtype.ext (Prod.ext ?_ (congrArg (fun z => z.1.2) h)))
-      change (1 : S) ⊗ₜ[R] x.1.2 = (1 : S) ⊗ₜ[R] y.1.2
-      exact (show g x.1.1 = (1 : S) ⊗ₜ[R] x.1.2 from x.2).symm.trans
-        ((congrArg g hd).trans y.2)
+  · have hd : x.val.1 = y.val.1 := congrArg (fun z => z.val.1) h
+    have hc : x.val.2 = y.val.2 := by
+      refine hcan.1 (Subtype.ext (Prod.ext ?_ (congrArg (fun z => z.val.2) h)))
+      change (1 : S) ⊗ₜ[R] x.val.2 = (1 : S) ⊗ₜ[R] y.val.2
+      exact (show g x.val.1 = (1 : S) ⊗ₜ[R] x.val.2 from x.property).symm.trans
+        ((congrArg g hd).trans y.property)
     exact Subtype.ext (Prod.ext hd hc)
   · let t := compatibleSectionsMap S f
       (pullGenericMap (canonicalDatum S f (ModuleCat.of R C))
         (ModuleCat.of S D) (ModuleCat.ofHom g.toLinearMap) hg) x
     obtain ⟨c, hc⟩ := hcan.2 t
-    have he : (1 : S) ⊗ₜ[R] c = g x.1.1 := congrArg (fun z => z.1.1) hc
-    exact ⟨⟨(x.1.1, c), he.symm⟩, Subtype.ext (Prod.ext rfl (congrArg (fun z => z.1.2) hc))⟩
+    have he : (1 : S) ⊗ₜ[R] c = g x.val.1 := congrArg (fun z => z.val.1) hc
+    exact ⟨⟨(x.val.1, c), he.symm⟩, Subtype.ext (Prod.ext rfl (congrArg (fun z => z.val.2) hc))⟩
 
 private noncomputable abbrev patchingGenericMap : patchingAlgebra g →ₐ[R] D :=
   (AlgHom.fst R D C).comp (patchingAlgebra g).val
@@ -132,7 +132,7 @@ private noncomputable def patchingBaseChange : S ⊗[R] patchingAlgebra g →ₐ
     (fun _ _ => Commute.all _ _)
 
 private theorem patchingBaseChange_tmul (s : S) (b : patchingAlgebra g) :
-    patchingBaseChange g (s ⊗ₜ[R] b) = s • b.1.1 := by
+    patchingBaseChange g (s ⊗ₜ[R] b) = s • b.val.1 := by
   simp [patchingBaseChange, Algebra.smul_def]
 
 private noncomputable def patchingComparison :
@@ -145,9 +145,9 @@ private noncomputable def patchingComparison :
     have he : g.toLinearMap.comp (patchingBaseChange g).toLinearMap =
         AlgebraTensorModule.lTensor S S (patchingLocalMap g).toLinearMap := by
       ext b
-      change g (patchingBaseChange g ((1 : S) ⊗ₜ[R] b)) = (1 : S) ⊗ₜ[R] b.1.2
+      change g (patchingBaseChange g ((1 : S) ⊗ₜ[R] b)) = (1 : S) ⊗ₜ[R] b.val.2
       rw [patchingBaseChange_tmul, one_smul]
-      exact b.2
+      exact b.property
     change canonicalAlpha S f (ModuleCat.of R C) i
       (LocalizedModule.map _ g.toLinearMap (LocalizedModule.mk (patchingBaseChange g m) 1)) = _
     rw [LocalizedModule.map_mk]
@@ -166,7 +166,7 @@ private theorem patchingComparison_sections :
         (patchingComparison f g hg) = ModuleCat.ofHom (patchingToSections f g hg) := by
   apply ModuleCat.hom_ext
   ext b
-  exact Subtype.ext (Prod.ext ((patchingBaseChange_tmul g 1 b).trans (one_smul S b.1.1))
+  exact Subtype.ext (Prod.ext ((patchingBaseChange_tmul g 1 b).trans (one_smul S b.val.1))
     (funext fun i => LocalizedModule.map_mk _ _ _ _))
 
 -- Comparing the explicit glueing category with its bundled construction requires unfolding.
@@ -246,7 +246,7 @@ private theorem isPushout_patchingAlgebra
     change patchingBaseChange g (s ⊗ₜ[R] 1) = algebraMap S D s
     simp [patchingBaseChange_tmul, Algebra.smul_def]
   · ext b
-    change patchingBaseChange g ((1 : S) ⊗ₜ[R] b) = b.1.1
+    change patchingBaseChange g ((1 : S) ⊗ₜ[R] b) = b.val.1
     simp [patchingBaseChange_tmul]
 
 end PatchingAlgebra
@@ -509,9 +509,9 @@ private theorem exists_patching_of_isPullback
     (patchingLocalMap θ).toRingHom, (patchingGenericMap θ).toRingHom,
     RingHom.ext (patchingLocalMap θ).commutes, isPushout_patchingAlgebra r θ hθ inferInstance hq,
     fun b => ?_⟩
-  exact (show φ b.1.1 = algebraMap C E b.1.2 by
+  exact (show φ b.val.1 = algebraMap C E b.val.2 by
     simpa [θ, e, Algebra.IsPushout.equiv_tmul] using
-      congrArg e (show θ b.1.1 = (1 : S) ⊗ₜ[A] b.1.2 from b.2)).symm
+      congrArg e (show θ b.val.1 = (1 : S) ⊗ₜ[A] b.val.2 from b.property)).symm
 
 private theorem exists_extension_of_isPushout
     {A S B : Type u} [CommRing A] [CommRing S] [CommRing B] [Algebra A S] [Algebra A B]

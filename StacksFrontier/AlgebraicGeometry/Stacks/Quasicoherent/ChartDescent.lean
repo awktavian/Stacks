@@ -60,16 +60,16 @@ structure Chart (𝒳 : AlgebraicStacks.{u, w} B S hS) where
   isRepresentable : IsRepresentableByAlgebraicSpaces B S hS f.hom
   /-- The base change of `f` along every scheme-valued point of `𝒳` is surjective and smooth. -/
   surjective_smooth : ∀ (V : BigFppfOver B S hS)
-      (y : BigFppfOver B V.left.1 V.left.2 ⥤ 𝒳.val.val.obj)
+      (y : BigFppfOver B V.left.obj V.left.property ⥤ 𝒳.val.val.obj)
       (_hy : y ⋙ 𝒳.val.val.p = Over.map V.hom)
-      (F : (BigFppfOver B V.left.1 V.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B V.left.1 V.left.2 F),
+      (F : (BigFppfOver B V.left.obj V.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B V.left.obj V.left.property F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map V.hom) (schemeFibredCategory B S hS U).val.p
           𝒳.val.val.p y (CatFiberedInGroupoids.homFunctor f))
         (presheafOfCategories (F ⋙ typeToCat)).p) →
       (let g := (algebraicSpaceMap B S hS V
-        ((spacesOverSmallerBaseFunctor B V.left.1 S V.left.2 hS V.hom).obj ⟨F, hF⟩)).hom
+        ((spacesOverSmallerBaseFunctor B V.left.obj S V.left.property hS V.hom).obj ⟨F, hF⟩)).hom
        Space.IsSurjective B S hS g ∧ Space.IsSmooth B S hS g)
 
 /-- Every algebraic stack has a chart, by the fourth clause of **Stacks 026O**. -/

@@ -24,6 +24,9 @@ let `f : X ⟶ Y` be proper, with `X` and `Y'` Tor independent over `Y`. Then th
 * [Stacks Project, Tag 0E5I](https://stacks.math.columbia.edu/tag/0E5I)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -32,8 +35,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance] HasDerivedCategory.standard
 attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
 attribute [local instance 5000] SmallEtale.instHasSheafify SmallEtale.instWEqualsLocallyBijective
@@ -72,7 +73,7 @@ theorem isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_hasFiniteTorD
     {f' : X' ⟶ ⟨yoneda.obj U', isAlgebraicSpace_yoneda B S hS U'⟩} {g' : X' ⟶ X}
     (sq : IsPullback g' f' f (representedSpaceMap B S hS g₀)) (hf : IsProper B S hS f.hom)
     (hY : IsNoetherian B S hS hZ (yoneda.obj U))
-    (hTor : TorIndependent X.2 (isAlgebraicSpace_yoneda B S hS U')
+    (hTor : TorIndependent X.property (isAlgebraicSpace_yoneda B S hS U')
       (isAlgebraicSpace_yoneda B S hS U) f.hom (representedSpaceMap B S hS g₀).hom)
     (hg : AlgebraicGeometry.Space.HasFiniteTorDimension (representedSpaceMap B S hS g₀))
     (K : QuasicoherentDerivedCategory.{u, u} B S hS (yoneda.obj U)

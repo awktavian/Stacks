@@ -163,7 +163,7 @@ theorem exists_finset_hasNumeratorIn (f : R) [IsLocalization.Away (algebraMap R 
     intro y
     obtain ⟨⟨t, d⟩, hd⟩ :=
       IsLocalization.surj (M := Submonoid.powers (algebraMap R T f)) (S := Tl) y
-    obtain ⟨n, hn⟩ := d.2
+    obtain ⟨n, hn⟩ := d.property
     have hn' : algebraMap R T f ^ n = (d : T) := hn
     refine ⟨⟨t, n⟩, ?_⟩
     rw [← algebraMap_algebraMap (R := R) (T := T) (Tl := Tl) f, ← map_pow, hn']

@@ -42,6 +42,9 @@ compared with `Hⁱ` of the total right derived functor applied to a complex in 
 * [Stacks Project, Tag 075N](https://stacks.math.columbia.edu/tag/075N)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteColimits_pushforwardModules_projectionRingedToposHom
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
@@ -59,13 +62,15 @@ attribute [local instance] hasSheafCompose_forget_ringCat
 morphism of algebraic spaces is additive. It is stated for algebraic spaces written as
 `⟨F, hF⟩`, the form in which they occur below; instance search does not find the same statement
 for a general `X : AlgebraicSpaces` at `⟨F, hF⟩`. -/
-instance additive_pushforwardModules_smallEtaleToposHom (B : BigFppfSite.{u})
+theorem additive_pushforwardModules_smallEtaleToposHom (B : BigFppfSite.{u})
     (S : Scheme.{u}) (hS : B.Contains S) {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     {hF : IsAlgebraicSpace B S hS F} {hG : IsAlgebraicSpace B S hS G}
     (f : (⟨F, hF⟩ : AlgebraicSpaces B S hS) ⟶ ⟨G, hG⟩)
     [(smallEtaleRingedTopos B S hS ⟨F, hF⟩).J.HasSheafCompose (forget AddCommGrpCat.{u})] :
     (RingedToposHom.pushforwardModules (smallEtaleRingedToposHom B S hS f)).Additive :=
   RingedToposHom.pushforwardModules_additive _
+
+attribute [local instance] AlgebraicGeometry.Space.additive_pushforwardModules_smallEtaleToposHom
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   (F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)

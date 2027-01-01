@@ -37,6 +37,13 @@ each chart space `V` is isomorphic to a bounded complex of retracts of finite fr
 * [Stacks Project, Tag 04M0](https://stacks.math.columbia.edu/tag/04M0)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePullback_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -51,63 +58,65 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : Algebra
 
 /-- Sheafification of abelian presheaves exists on the slice at `V` of the small étale site
 of `X`. -/
-local instance chartLocalHasSheafifyOver (V : SmallEtale B S hS X.1) :
-    HasSheafify ((SmallEtale.topology B S hS X.1).over V) AddCommGrpCat.{u} :=
-  SmallEtale.instHasSheafifyOver B S hS X.1 _ V
+local instance chartLocalHasSheafifyOver (V : SmallEtale B S hS X.obj) :
+    HasSheafify ((SmallEtale.topology B S hS X.obj).over V) AddCommGrpCat.{u} :=
+  SmallEtale.instHasSheafifyOver B S hS X.obj _ V
 
 /-- On the slice of the small étale site of `X` at `V`, the morphisms inverted by sheafification
 of abelian presheaves are the locally bijective ones. -/
-local instance chartLocalWEqualsLocallyBijectiveOver (V : SmallEtale B S hS X.1) :
-    ((SmallEtale.topology B S hS X.1).over V).WEqualsLocallyBijective AddCommGrpCat.{u} :=
-  SmallEtale.instWEqualsLocallyBijectiveOver B S hS X.1 _ V
+local instance chartLocalWEqualsLocallyBijectiveOver (V : SmallEtale B S hS X.obj) :
+    ((SmallEtale.topology B S hS X.obj).over V).WEqualsLocallyBijective AddCommGrpCat.{u} :=
+  SmallEtale.instWEqualsLocallyBijectiveOver B S hS X.obj _ V
 
 /-- Restriction of `𝒪_X`-modules to the slice at `V` preserves finite limits. -/
-local instance chartLocalPreservesFiniteLimitsOverFunctor (V : SmallEtale B S hS X.1) :
+local instance chartLocalPreservesFiniteLimitsOverFunctor (V : SmallEtale B S hS X.obj) :
     PreservesFiniteLimits (SheafOfModules.overFunctor.{u} (structureRingSheaf B S hS X) V) :=
   Stacks.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteLimits V
 
 /-- Restriction of `𝒪_X`-modules to the slice at `V` preserves finite colimits. -/
-local instance chartLocalPreservesFiniteColimitsOverFunctor (V : SmallEtale B S hS X.1) :
+local instance chartLocalPreservesFiniteColimitsOverFunctor (V : SmallEtale B S hS X.obj) :
     PreservesFiniteColimits (SheafOfModules.overFunctor.{u} (structureRingSheaf B S hS X) V) :=
   Stacks.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteColimits.{u + 1, u, u} V
 
 /-- Sheafification of abelian presheaves exists on the small étale site of the chart space of
 `V`. -/
-local instance chartLocalHasSheafifyChartSpace (V : SmallEtale B S hS X.1) :
-    HasSheafify (SmallEtale.topology B S hS (chartSpace B S hS X V).1) AddCommGrpCat.{u} :=
+local instance chartLocalHasSheafifyChartSpace (V : SmallEtale B S hS X.obj) :
+    HasSheafify (SmallEtale.topology B S hS (chartSpace B S hS X V).obj) AddCommGrpCat.{u} :=
   SmallEtale.instHasSheafify B S hS _ _
 
 /-- On the small étale site of the chart space of `V`, the morphisms inverted by sheafification
 of abelian presheaves are the locally bijective ones. -/
-local instance chartLocalWEqualsLocallyBijectiveChartSpace (V : SmallEtale B S hS X.1) :
-    (SmallEtale.topology B S hS (chartSpace B S hS X V).1).WEqualsLocallyBijective
+local instance chartLocalWEqualsLocallyBijectiveChartSpace (V : SmallEtale B S hS X.obj) :
+    (SmallEtale.topology B S hS (chartSpace B S hS X V).obj).WEqualsLocallyBijective
       AddCommGrpCat.{u} :=
   SmallEtale.instWEqualsLocallyBijective B S hS _ _
 
 /-- The module form of Stacks 04M0 at a chart `V`,
 `AlgebraicGeometry.Space.chartModuleSliceReindex`, with its target written through the structure
 sheaf of the small étale ringed topos of the chart space. -/
-noncomputable def sliceToChartModules (V : SmallEtale B S hS X.1) :
+noncomputable def sliceToChartModules (V : SmallEtale B S hS X.obj) :
     SheafOfModules.{u} ((structureRingSheaf B S hS X).over V) ⥤
       SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS (chartSpace B S hS X V)) :=
   chartModuleSliceReindex B S hS X V
 
 /-- `sliceToChartModules V` is an equivalence of categories. -/
-instance sliceToChartModules_isEquivalence (V : SmallEtale B S hS X.1) :
+instance sliceToChartModules_isEquivalence (V : SmallEtale B S hS X.obj) :
     (sliceToChartModules (B := B) (S := S) (hS := hS) (X := X) V).IsEquivalence :=
   (chartLocalizationModuleEquivalence B S hS X
-    (V : (smallEtaleRingedSite B S hS X.1 X.2).C)).isEquivalence_functor
+    (V : (smallEtaleRingedSite B S hS X.obj X.property).C)).isEquivalence_functor
 
 /-- `sliceToChartModules V` is an additive functor. -/
-instance sliceToChartModules_additive (V : SmallEtale B S hS X.1) :
+theorem sliceToChartModules_additive (V : SmallEtale B S hS X.obj) :
     (sliceToChartModules (B := B) (S := S) (hS := hS) (X := X) V).Additive :=
   Functor.additive_of_preserves_binary_products _
+
+attribute [local instance] AlgebraicGeometry.Space.sliceToChartModules_additive
 
 /-- The derived pullback of `E` to the chart space of `V` is the image under the module form
 of Stacks 04M0 of a complex representing the restriction of `E` to the slice at `V`. -/
 theorem exists_smallEtaleDerivedModulePullback_chartToSpace_iso_reindex
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (V : SmallEtale B S hS X.1) :
+    (V : SmallEtale B S hS X.obj) :
     ∃ K : CochainComplex (SheafOfModules.{u} ((structureRingSheaf B S hS X).over V)) ℤ,
       Nonempty ((DerivedCategory.Q).obj K ≅
         (SheafOfModules.overFunctor.{u} (structureRingSheaf B S hS X) V).mapDerivedCategory.obj
@@ -146,7 +155,7 @@ perfect complex `P'` on the slice at `V` and a morphism `P' ⟶ E|_V` which is i
 respectively epic, on every cohomology sheaf on which `φ` is. -/
 theorem exists_slice_model_of_chart_model
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (V : SmallEtale B S hS X.1)
+    (V : SmallEtale B S hS X.obj)
     (P : CochainComplex
       (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS (chartSpace B S hS X V))) ℤ)
     (hP : ∀ j, IsRetractOfFiniteFree
@@ -166,7 +175,7 @@ theorem exists_slice_model_of_chart_model
         (IsIso φ → IsIso β) := by
   obtain ⟨K, ⟨eK⟩, ⟨e'⟩⟩ := exists_smallEtaleDerivedModulePullback_chartToSpace_iso_reindex E V
   let Eqv := chartLocalizationModuleEquivalence B S hS X
-    (V : (smallEtaleRingedSite B S hS X.1 X.2).C)
+    (V : (smallEtaleRingedSite B S hS X.obj X.property).C)
   let G : SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS (chartSpace B S hS X V)) ⥤
       SheafOfModules.{u} ((structureRingSheaf B S hS X).over V) := Eqv.inverse
   have : G.IsEquivalence := Eqv.isEquivalence_inverse
@@ -178,7 +187,7 @@ theorem exists_slice_model_of_chart_model
   have hGP : IsStrictlyPerfect ((structureRingSheaf B S hS X).over V) (Gc.obj P) := by
     refine ⟨?_, fun j => ?_⟩
     · refine (Set.finite_Icc a b).subset fun i hi => ?_
-      simp only [Set.mem_setOf_eq] at hi
+      simp only [Set.mem_ofPred_eq] at hi
       by_contra hnot
       simp only [Set.mem_Icc, not_and_or, not_le] at hnot
       refine hi (G.map_isZero ?_)
@@ -244,16 +253,16 @@ theorem exists_slice_model_of_chart_model
 pullback of `E` to every chart space `V` has a strictly perfect model, then `E` is perfect. -/
 theorem isPerfect_of_hasStrictlyPerfectModel_chart
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (h : ∀ U : SmallEtale B S hS X.1,
-      ∃ R : Presieve U, Sieve.generate R ∈ SmallEtale.topology B S hS X.1 U ∧
-        ∀ ⦃V : SmallEtale B S hS X.1⦄ (g : V ⟶ U), R g →
+    (h : ∀ U : SmallEtale B S hS X.obj,
+      ∃ R : Presieve U, Sieve.generate R ∈ SmallEtale.topology B S hS X.obj U ∧
+        ∀ ⦃V : SmallEtale B S hS X.obj⦄ (g : V ⟶ U), R g →
           HasStrictlyPerfectModel B S hS
             ((smallEtaleDerivedModulePullback B S hS (chartToSpace B S hS X V)).obj E)) :
-    RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) E := by
+    RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) E := by
   refine RingedSite.isPerfect_of_forall_coveringFamily_strictlyPerfect_general
-    (smallEtaleRingedSite B S hS X.1 X.2) E fun U => ?_
+    (smallEtaleRingedSite B S hS X.obj X.property) E fun U => ?_
   obtain ⟨R, hR, hmod⟩ := h U
-  refine ⟨R, hR, fun (V : SmallEtale B S hS X.1) g hg => ?_⟩
+  refine ⟨R, hR, fun (V : SmallEtale B S hS X.obj) g hg => ?_⟩
   obtain ⟨P, hP, ⟨a, b, ha, hb⟩, ⟨e⟩⟩ := hmod g hg
   obtain ⟨P', hP', β, -, -, hβ⟩ := exists_slice_model_of_chart_model E V P hP a b ha hb e.inv
   exact ⟨P', hP', ⟨@asIso _ _ _ _ β (hβ inferInstance)⟩⟩
@@ -264,9 +273,9 @@ isomorphically on cohomology in degrees `> m` and surjectively in degree `m`, th
 `m`-pseudo-coherent. -/
 theorem isPseudoCoherentFrom_of_chart_approximation
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))) (m : ℤ)
-    (h : ∀ U : SmallEtale B S hS X.1,
-      ∃ R : Presieve U, Sieve.generate R ∈ SmallEtale.topology B S hS X.1 U ∧
-        ∀ ⦃V : SmallEtale B S hS X.1⦄ (g : V ⟶ U), R g →
+    (h : ∀ U : SmallEtale B S hS X.obj,
+      ∃ R : Presieve U, Sieve.generate R ∈ SmallEtale.topology B S hS X.obj U ∧
+        ∀ ⦃V : SmallEtale B S hS X.obj⦄ (g : V ⟶ U), R g →
           ∃ P : CochainComplex (SheafOfModules.{u}
               (ringedToposStructureRingSheaf B S hS (chartSpace B S hS X V))) ℤ,
             (∀ j, IsRetractOfFiniteFree (SheafOfModules.unit
@@ -276,11 +285,11 @@ theorem isPseudoCoherentFrom_of_chart_approximation
                 (smallEtaleDerivedModulePullback B S hS (chartToSpace B S hS X V)).obj E,
               (∀ j : ℤ, m < j → IsIso ((DerivedCategory.homologyFunctor _ j).map φ)) ∧
               Epi ((DerivedCategory.homologyFunctor _ m).map φ)) :
-    RingedSite.IsPseudoCoherentFrom (smallEtaleRingedSite B S hS X.1 X.2) E m := by
+    RingedSite.IsPseudoCoherentFrom (smallEtaleRingedSite B S hS X.obj X.property) E m := by
   refine RingedSite.isPseudoCoherentFrom_of_forall_coveringFamily_derived_approximation
-    (smallEtaleRingedSite B S hS X.1 X.2) E m fun U => ?_
+    (smallEtaleRingedSite B S hS X.obj X.property) E m fun U => ?_
   obtain ⟨R, hR, hmod⟩ := h U
-  refine ⟨R, hR, fun (V : SmallEtale B S hS X.1) g hg => ?_⟩
+  refine ⟨R, hR, fun (V : SmallEtale B S hS X.obj) g hg => ?_⟩
   obtain ⟨P, hP, ⟨a, b, ha, hb⟩, φ, hiso, hepi⟩ := hmod g hg
   obtain ⟨P', hP', β, hβi, hβe, -⟩ := exists_slice_model_of_chart_model E V P hP a b ha hb φ
   exact ⟨P', hP', β, fun j hj => hβi j (hiso j hj), hβe m hepi⟩

@@ -26,6 +26,7 @@ the morphisms of the base.
   slice, and the identification of its homs, identities and composition with those of
   `f`-maps.
 * `Stacks.QCoh.projection`: the projection to the big fppf slice.
+* `Stacks.QCoh.homEquivFMap`: the hom-sets as the `f`-maps.
 * `Stacks.QCoh.homEquivPullbackHom`: the hom-sets as a disjoint union of pullback homs.
 
 ## Main results
@@ -36,11 +37,13 @@ the morphisms of the base.
 ## Implementation notes
 
 The category is produced as data rather than as a bundled structure instance so that its
-hom-sets can be *stated* to be the `f`-map type: `CategoryData` pins the identity and the
-composition to the canonical `f`-map operations, the left-hand side of each equation being
-the actual hom-set of a category over the big fppf slice. The category instance on
-`Object` is then obtained by choice from `exists_categoryData`, which is why it is
-noncomputable.
+hom-sets can be *stated* to be the `f`-map type: `CategoryData` identifies each hom-set with
+the `f`-maps by an equivalence that takes the identity and the composition to the canonical
+`f`-map operations, the domain of each equivalence being the actual hom-set of a category
+over the big fppf slice. The category instance on `Object` is then obtained by choice from
+`exists_categoryData`, which is why it is noncomputable; `homEquivFMap`, `homEquivFMap_id`,
+`homEquivFMap_comp`, `projection_obj` and `projection_map` read the identifications off the
+chosen data.
 
 An `f`-map is represented as a morphism into the module pushforward; the adjoint
 description in `homEquivPullbackHom` uses the canonical module pullback. Quasi-coherence is
@@ -89,6 +92,17 @@ public abbrev FMap (A C : Object B S hS) : Type u :=
   Σ f : A.base ⟶ C.base,
     C.module ⟶ (Scheme.Modules.pushforward (Object.schemeMap f)).obj A.module
 
+/-- Two `f`-maps are equal when their morphisms of the base are equal and their module maps are
+equal as arrows: the module maps have types that agree only once the morphisms are identified, so
+their equation is stated in the arrow category. -/
+public theorem FMap.ext {A C : Object B S hS} {m n : FMap A C} (h₁ : m.1 = n.1)
+    (h₂ : Arrow.mk m.2 = Arrow.mk n.2) : m = n := by
+  obtain ⟨g, x⟩ := m
+  obtain ⟨g', y⟩ := n
+  obtain rfl : g = g' := h₁
+  obtain rfl : x = y := (Arrow.mk_inj _ _).mp h₂
+  rfl
+
 /-- The identity `f`-map, built from the canonical identification of the pushforward along an
 identity. -/
 public noncomputable def FMap.id (A : Object B S hS) : FMap A A :=
@@ -110,10 +124,8 @@ public noncomputable def FMap.comp {A C D : Object B S hS}
 /-- The identity `f`-map is a left unit for composition. -/
 public theorem FMap.id_comp {A C : Object B S hS} (f : FMap A C) :
     FMap.comp (FMap.id A) f = f := by
-  have hb : (FMap.id A).1 ≫ f.1 = f.1 := by simp [FMap.id]
-  refine Sigma.ext hb ?_
-  dsimp [FMap.comp, FMap.id] at hb ⊢
-  cases hb
+  refine FMap.ext (Category.id_comp f.1) (congrArg Arrow.mk ?_)
+  dsimp [FMap.comp, FMap.id]
   simp [Stacks.Modules.pushforwardId_inv_app, Stacks.Modules.pushforwardComp_hom_app,
     Stacks.Modules.pushforwardCongr_rfl_inv_app, Stacks.Modules.pushforward_id_obj,
     Stacks.Modules.pushforward_comp_obj]
@@ -121,10 +133,8 @@ public theorem FMap.id_comp {A C : Object B S hS} (f : FMap A C) :
 /-- The identity `f`-map is a right unit for composition. -/
 public theorem FMap.comp_id {A C : Object B S hS} (f : FMap A C) :
     FMap.comp f (FMap.id C) = f := by
-  have hb : f.1 ≫ (FMap.id C).1 = f.1 := by simp [FMap.id]
-  refine Sigma.ext hb ?_
-  dsimp [FMap.comp, FMap.id] at hb ⊢
-  cases hb
+  refine FMap.ext (Category.comp_id f.1) (congrArg Arrow.mk ?_)
+  dsimp [FMap.comp, FMap.id]
   simp [Stacks.Modules.pushforwardId_inv_app, Stacks.Modules.pushforwardComp_hom_app,
     Stacks.Modules.pushforwardCongr_rfl_inv_app, Stacks.Modules.pushforward_id_map,
     Stacks.Modules.pushforward_id_obj, Stacks.Modules.pushforward_comp_obj]
@@ -132,10 +142,8 @@ public theorem FMap.comp_id {A C : Object B S hS} (f : FMap A C) :
 /-- Composition of `f`-maps is associative. -/
 public theorem FMap.assoc {A C D E : Object B S hS} (f : FMap A C) (g : FMap C D)
     (h : FMap D E) : FMap.comp (FMap.comp f g) h = FMap.comp f (FMap.comp g h) := by
-  have hb : (f.1 ≫ g.1) ≫ h.1 = f.1 ≫ (g.1 ≫ h.1) := by simp
-  refine Sigma.ext hb ?_
-  dsimp [FMap.comp] at hb ⊢
-  cases hb
+  refine FMap.ext (Category.assoc f.1 g.1 h.1) (congrArg Arrow.mk ?_)
+  dsimp [FMap.comp]
   simp [Stacks.Modules.pushforwardComp_hom_app, Stacks.Modules.pushforwardCongr_rfl_inv_app,
     Stacks.Modules.pushforward_comp_map, Stacks.Modules.pushforward_comp_obj]
 
@@ -151,28 +159,27 @@ public structure CategoryData (B : AlgebraicGeometry.BigFppfSite.{u})
     Object B S hS ⥤ BigFppfOver B S hS
   /-- The projection forgets the module. -/
   projection_obj : ∀ A : Object B S hS, projection.obj A = A.base
-  /-- The hom-sets are the `f`-maps. -/
-  hom_type : letI : Category.{u} (Object B S hS) := category
-    ∀ A C : Object B S hS, (A ⟶ C) = FMap A C
+  /-- The identification of the hom-sets with the `f`-maps. -/
+  homEquiv : letI : Category.{u} (Object B S hS) := category
+    ∀ A C : Object B S hS, (A ⟶ C) ≃ FMap A C
   /-- The identity is the identity `f`-map. -/
   identity : letI : Category.{u} (Object B S hS) := category
-    ∀ A : Object B S hS, (Equiv.cast (hom_type A A)) (𝟙 A) = FMap.id A
+    ∀ A : Object B S hS, homEquiv A A (𝟙 A) = FMap.id A
   /-- Composition is composition of `f`-maps. -/
   composition : letI : Category.{u} (Object B S hS) := category
     ∀ {A C D : Object B S hS} (m : A ⟶ C) (n : C ⟶ D),
-      (Equiv.cast (hom_type A D)) (m ≫ n) =
-        FMap.comp ((Equiv.cast (hom_type A C)) m) ((Equiv.cast (hom_type C D)) n)
+      homEquiv A D (m ≫ n) = FMap.comp (homEquiv A C m) (homEquiv C D n)
   /-- The projection takes a morphism to the morphism of bases underlying its `f`-map. -/
   projection_map : letI : Category.{u} (Object B S hS) := category
     ∀ {A C : Object B S hS} (m : A ⟶ C),
       (projection.map m) =
-        eqToHom (projection_obj A) ≫ ((Equiv.cast (hom_type A C)) m).1 ≫
-          eqToHom (projection_obj C).symm
+        eqToHom (projection_obj A) ≫ (homEquiv A C m).1 ≫ eqToHom (projection_obj C).symm
 
 /-- **Stacks 04U2.** The category of quasi-coherent pairs over `S` exists together with its
-projection to the big fppf slice, and its morphisms are exactly the pairs of a morphism of
-schemes over `S` and an `f`-map of modules. The description of a hom-set as a disjoint union
-of pullback homs then follows by the pullback–pushforward adjunction. -/
+projection to the big fppf slice, and its morphisms are the pairs of a morphism of schemes over
+`S` and an `f`-map of modules: each hom-set is identified with these pairs, the identity with the
+identity `f`-map and composition with the composition of `f`-maps. The description of a hom-set
+as a disjoint union of pullback homs then follows by the pullback–pushforward adjunction. -/
 @[stacks 04U2 "quasi-coherent category and f-map homs"]
 public theorem exists_categoryData : Nonempty (CategoryData B S hS) :=
   let cat : Category.{u} (Object B S hS) :=
@@ -189,7 +196,7 @@ public theorem exists_categoryData : Nonempty (CategoryData B S hS) :=
         map_id _ := rfl
         map_comp _ _ := rfl }
      projection_obj _ := rfl
-     hom_type _ _ := rfl
+     homEquiv _ _ := Equiv.refl _
      identity _ := rfl
      composition _ _ := rfl
      projection_map _ := rfl }⟩
@@ -202,6 +209,30 @@ public noncomputable instance : Category.{u} (Object B S hS) :=
 public noncomputable def projection : Object B S hS ⥤ BigFppfOver B S hS :=
   (Classical.choice (exists_categoryData (B := B) (S := S) (hS := hS))).projection
 
+/-- The identification of a hom-set of the category of quasi-coherent pairs with the `f`-maps,
+from Stacks 04U2. -/
+public noncomputable def homEquivFMap {A C : Object B S hS} : (A ⟶ C) ≃ FMap A C :=
+  (Classical.choice (exists_categoryData (B := B) (S := S) (hS := hS))).homEquiv A C
+
+/-- The identity of the category of quasi-coherent pairs is the identity `f`-map. -/
+public theorem homEquivFMap_id (A : Object B S hS) : homEquivFMap (𝟙 A) = FMap.id A :=
+  (Classical.choice (exists_categoryData (B := B) (S := S) (hS := hS))).identity A
+
+/-- Composition in the category of quasi-coherent pairs is composition of `f`-maps. -/
+public theorem homEquivFMap_comp {A C D : Object B S hS} (m : A ⟶ C) (n : C ⟶ D) :
+    homEquivFMap (m ≫ n) = FMap.comp (homEquivFMap m) (homEquivFMap n) :=
+  (Classical.choice (exists_categoryData (B := B) (S := S) (hS := hS))).composition m n
+
+/-- The projection forgets the module. -/
+public theorem projection_obj (A : Object B S hS) : projection.obj A = A.base :=
+  (Classical.choice (exists_categoryData (B := B) (S := S) (hS := hS))).projection_obj A
+
+/-- The projection takes a morphism to the morphism of bases underlying its `f`-map. -/
+public theorem projection_map {A C : Object B S hS} (m : A ⟶ C) :
+    projection.map m =
+      eqToHom (projection_obj A) ≫ (homEquivFMap m).1 ≫ eqToHom (projection_obj C).symm :=
+  (Classical.choice (exists_categoryData (B := B) (S := S) (hS := hS))).projection_map m
+
 /-- **Stacks 04U2.** A hom-set of the category of quasi-coherent pairs is the disjoint union,
 over the morphisms `f` of the base, of the morphisms from the pullback of the target module
 along `f` to the source module. -/
@@ -210,11 +241,15 @@ public noncomputable def homEquivPullbackHom (A C : Object B S hS) :
     (A ⟶ C) ≃
       Σ f : A.base ⟶ C.base,
         (Scheme.Modules.pullback (Object.schemeMap f)).obj C.module ⟶ A.module :=
-  (Equiv.cast ((Classical.choice
-      (exists_categoryData (B := B) (S := S) (hS := hS))).hom_type A C)).trans
+  homEquivFMap.trans
     (Equiv.sigmaCongrRight fun f ↦
       (Scheme.Modules.pullbackPushforwardAdjunction
         (Object.schemeMap f)).homEquiv C.module A.module |>.symm)
+
+/-- The morphism of bases recorded by `homEquivPullbackHom` is that of the `f`-map. -/
+public theorem homEquivPullbackHom_apply_fst {A C : Object B S hS} (m : A ⟶ C) :
+    (homEquivPullbackHom A C m).1 = (homEquivFMap m).1 :=
+  rfl
 
 end Stacks.QCoh
 

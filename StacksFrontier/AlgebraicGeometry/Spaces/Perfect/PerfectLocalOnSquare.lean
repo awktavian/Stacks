@@ -63,6 +63,15 @@ moves the covering sieve of `Z` to one of its composite chart.
 * [Stacks Project, Tag 04M0](https://stacks.math.columbia.edu/tag/04M0)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_isDenseSubsite_postcompOverEquivalence_inverse
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -81,21 +90,21 @@ an étale chart `A` of `X` lies in the image of `|Y| ⟶ |X|` for an étale `f :
 étale chart `Z` of `Y`, postcomposed with `f`, maps to `A` with `x` in the image of the
 underlying scheme morphism. -/
 theorem SmallEtale.exists_postcomp_hom_mem_range {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (hf : IsEtale B S hS f.hom) (A : SmallEtale B S hS X.1)
+    (hf : IsEtale B S hS f.hom) (A : SmallEtale B S hS X.obj)
     (a : points B S hS (yoneda.obj A.obj.left))
-    (ha : pointsMap B S hS _ A.obj.hom a ∈ Set.range (pointsMap B S hS Y.1 f.hom)) :
-    ∃ (Z : SmallEtale B S hS Y.1) (g : (smallEtalePostcomp B S hS f hf).obj Z ⟶ A),
+    (ha : pointsMap B S hS _ A.obj.hom a ∈ Set.range (pointsMap B S hS Y.obj f.hom)) :
+    ∃ (Z : SmallEtale B S hS Y.obj) (g : (smallEtalePostcomp B S hS f hf).obj Z ⟶ A),
       pointsToScheme B S hS _ a ∈ Set.range ((BigFppfOver.toScheme B S hS).map
-        ((SmallEtale.toOver B S hS X.1).map g)) := by
+        ((SmallEtale.toOver B S hS X.obj).map g)) := by
   obtain ⟨y, hy⟩ := ha
-  obtain ⟨Z₀, z, hz⟩ := exists_chart_point B S hS Y.1 Y.2 y
+  obtain ⟨Z₀, z, hz⟩ := exists_chart_point B S hS Y.obj Y.property y
   set C := (smallEtalePostcomp B S hS f hf).obj Z₀
   have hC : pointsMap B S hS _ A.obj.hom a = pointsMap B S hS _ C.obj.hom z := by
-    show _ = pointsMap B S hS _ (Z₀.obj.hom ≫ f.hom) z
+    change _ = pointsMap B S hS _ (Z₀.obj.hom ≫ f.hom) z
     rw [pointsMap_comp_apply, hz, hy]
   obtain ⟨w, hw, -⟩ := exists_point_of_isPullback_presheaf B S hS
     (A.property.rep.isPullback' C.obj.hom) a z hC
-  let Z : SmallEtale B S hS Y.1 :=
+  let Z : SmallEtale B S hS Y.obj :=
     ⟨CostructuredArrow.mk (yoneda.map (A.property.rep.snd C.obj.hom) ≫ Z₀.obj.hom),
       etale_comp_of_scheme B S hS _ Z₀.obj.hom (A.property.property_snd C.obj.hom)
         Z₀.property⟩
@@ -110,13 +119,13 @@ be étale morphisms of algebraic spaces whose images cover `|X|`, and let `R` be
 `g : f_i(Z) ⟶ A` the pullback of `R` along `g` covers `f_i(Z)`, then `R` covers `A`. -/
 theorem SmallEtale.mem_topology_of_forall_postcomp {X : AlgebraicSpaces B S hS} {ι : Type*}
     {Y : ι → AlgebraicSpaces B S hS} (f : ∀ i, Y i ⟶ X) (hf : ∀ i, IsEtale B S hS (f i).hom)
-    (hsurj : ∀ x : points B S hS X.1, ∃ i, x ∈ Set.range (pointsMap B S hS (Y i).1 (f i).hom))
-    (A : SmallEtale B S hS X.1) (R : Sieve A)
-    (hR : ∀ (i : ι) (Z : SmallEtale B S hS (Y i).1)
+    (hsurj : ∀ x : points B S hS X.obj, ∃ i, x ∈ Set.range (pointsMap B S hS (Y i).obj (f i).hom))
+    (A : SmallEtale B S hS X.obj) (R : Sieve A)
+    (hR : ∀ (i : ι) (Z : SmallEtale B S hS (Y i).obj)
       (g : (smallEtalePostcomp B S hS (f i) (hf i)).obj Z ⟶ A),
       R.pullback g ∈
-        SmallEtale.topology B S hS X.1 ((smallEtalePostcomp B S hS (f i) (hf i)).obj Z)) :
-    R ∈ SmallEtale.topology B S hS X.1 A := by
+        SmallEtale.topology B S hS X.obj ((smallEtalePostcomp B S hS (f i) (hf i)).obj Z)) :
+    R ∈ SmallEtale.topology B S hS X.obj A := by
   rw [SmallEtale.mem_topology_iff_exists_mem_range]
   intro x
   obtain ⟨a, rfl⟩ := surjective_pointsToScheme B S hS _ x
@@ -147,7 +156,7 @@ theorem mem_range_pointsMap_or_of_isElementaryDistinguishedSquare
       (Set.range (pointsMap B S hS U.toFunctor U.ι))ᶜ hsq.isClosedComplement) f).app
     (Opposite.op (p.siteObject B S hS W)))).1 inferInstance
   obtain ⟨y, hy⟩ := hbij.2 ⟨p.value, hmem⟩
-  refine ⟨(⟨p.carrier, p.contained, p.toBase, y.1⟩ : FieldValuedPoint B S hS V).class B S hS V,
+  refine ⟨(⟨p.carrier, p.contained, p.toBase, y.val⟩ : FieldValuedPoint B S hS V).class B S hS V,
     ?_⟩
   rw [pointsMap_class]
   exact congrArg (fun v => (⟨p.carrier, p.contained, p.toBase, v⟩ :
@@ -167,42 +176,46 @@ restriction of `L`.
 The restriction of `f^*L` to `Z` is the reindexing of the restriction of `L` to `f(Z)` along the
 slice equivalence of Stacks 04M0, so this is `Stacks.SheafOfModules.exists_quasiIso_of_reindex`. -/
 theorem exists_quasiIso_restrictComplex_postcomp {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (hf : IsEtale B S hS f.hom) (L : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ)
-    (Z : (smallEtaleRingedSite B S hS Y.1 Y.2).C)
+    (hf : IsEtale B S hS f.hom) (L : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ)
+    (Z : (smallEtaleRingedSite B S hS Y.obj Y.property).C)
     (h : ∃ P : CochainComplex (SheafOfModules.{u}
         ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS Y.1 Y.2).O).over Z)) ℤ,
+          (smallEtaleRingedSite B S hS Y.obj Y.property).O).over Z)) ℤ,
       IsStrictlyPerfect
         ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS Y.1 Y.2).O).over Z) P ∧
-        ∃ q : P ⟶ (smallEtaleRingedSite B S hS Y.1 Y.2).restrictComplex
+          (smallEtaleRingedSite B S hS Y.obj Y.property).O).over Z) P ∧
+        ∃ q : P ⟶ (smallEtaleRingedSite B S hS Y.obj Y.property).restrictComplex
           (((etaleModulePullback.{u, u} B S hS f hf).mapHomologicalComplex
             (ComplexShape.up ℤ)).obj L) Z, QuasiIso q) :
     ∃ P : CochainComplex (SheafOfModules.{u}
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).over
+        ((Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS X.obj X.property).O).over
           ((smallEtaleRingedSitePostcomp B S hS f hf).obj Z))) ℤ,
       IsStrictlyPerfect
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).over
+        ((Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS X.obj X.property).O).over
           ((smallEtaleRingedSitePostcomp B S hS f hf).obj Z)) P ∧
-        ∃ q : P ⟶ (smallEtaleRingedSite B S hS X.1 X.2).restrictComplex L
+        ∃ q : P ⟶ (smallEtaleRingedSite B S hS X.obj X.property).restrictComplex L
           ((smallEtaleRingedSitePostcomp B S hS f hf).obj Z), QuasiIso q := by
   obtain ⟨P, hP, q, hq⟩ := h
   have : (Stacks.SheafOfModules.reindexEquivalence.{u, u}
-      (J' := (smallEtaleRingedSite B S hS Y.1 Y.2).J.over Z)
+      (J' := (smallEtaleRingedSite B S hS Y.obj Y.property).J.over Z)
       (smallEtaleRingedSitePostcompOverEquivalence B S hS f hf Z)
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).over
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O).over
         ((smallEtaleRingedSitePostcomp B S hS f hf).obj Z))).functor.Additive :=
     Functor.additive_of_preserves_binary_products _
-  let c : (smallEtaleRingedSite B S hS Y.1 Y.2).restrictComplex
+  let c : (smallEtaleRingedSite B S hS Y.obj Y.property).restrictComplex
         (((etaleModulePullback.{u, u} B S hS f hf).mapHomologicalComplex
           (ComplexShape.up ℤ)).obj L) Z ≅
       (((Stacks.SheafOfModules.reindexEquivalence.{u, u}
-        (J' := (smallEtaleRingedSite B S hS Y.1 Y.2).J.over Z)
+        (J' := (smallEtaleRingedSite B S hS Y.obj Y.property).J.over Z)
         (smallEtaleRingedSitePostcompOverEquivalence B S hS f hf Z)
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).over
+        ((Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS X.obj X.property).O).over
           ((smallEtaleRingedSitePostcomp B S hS f hf).obj Z))).functor.mapHomologicalComplex
             (ComplexShape.up ℤ)).obj
-        ((smallEtaleRingedSite B S hS X.1 X.2).restrictComplex L
+        ((smallEtaleRingedSite B S hS X.obj X.property).restrictComplex L
           ((smallEtaleRingedSitePostcomp B S hS f hf).obj Z))) :=
     HomologicalComplex.Hom.isoOfComponents (fun _ => Iso.refl _) (fun _ _ _ => rfl)
   have := hq
@@ -210,11 +223,11 @@ theorem exists_quasiIso_restrictComplex_postcomp {X Y : AlgebraicSpaces B S hS} 
   have : QuasiIso c.hom := quasiIso_of_isIso c.hom
   have : QuasiIso (q ≫ c.hom) := quasiIso_comp q c.hom
   exact Stacks.SheafOfModules.exists_quasiIso_of_reindex
-    (J' := (smallEtaleRingedSite B S hS Y.1 Y.2).J.over Z)
+    (J' := (smallEtaleRingedSite B S hS Y.obj Y.property).J.over Z)
     (smallEtaleRingedSitePostcompOverEquivalence B S hS f hf Z)
-    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).over
+    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O).over
       ((smallEtaleRingedSitePostcomp B S hS f hf).obj Z))
-    ((smallEtaleRingedSite B S hS X.1 X.2).restrictComplex L
+    ((smallEtaleRingedSite B S hS X.obj X.property).restrictComplex L
       ((smallEtaleRingedSitePostcomp B S hS f hf).obj Z)) hP (q ≫ c.hom) this
 
 /-! ### Perfectness descends along a jointly surjective étale family -/
@@ -233,17 +246,17 @@ postcomposition and its models are carried across
 (`AlgebraicGeometry.Space.exists_quasiIso_restrictComplex_postcomp`). -/
 theorem isPerfect_of_isPerfect_etaleModulePullback {X : AlgebraicSpaces B S hS} {ι : Type*}
     {Y : ι → AlgebraicSpaces B S hS} (f : ∀ i, Y i ⟶ X) (hf : ∀ i, IsEtale B S hS (f i).hom)
-    (hsurj : ∀ x : points B S hS X.1, ∃ i, x ∈ Set.range (pointsMap B S hS (Y i).1 (f i).hom))
-    (K : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (hK : ∀ i, (smallEtaleRingedSite B S hS (Y i).1 (Y i).2).IsPerfect
+    (hsurj : ∀ x : points B S hS X.obj, ∃ i, x ∈ Set.range (pointsMap B S hS (Y i).obj (f i).hom))
+    (K : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (hK : ∀ i, (smallEtaleRingedSite B S hS (Y i).obj (Y i).property).IsPerfect
       ((etaleModulePullback.{u, u} B S hS (f i) (hf i)).mapDerivedCategory.obj K)) :
-    (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect K := by
+    (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect K := by
   classical
-  obtain ⟨L, eL⟩ : Σ' L : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ,
+  obtain ⟨L, eL⟩ : Σ' L : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ,
       DerivedCategory.Q.obj L ≅ K :=
     ⟨DerivedCategory.Q.objPreimage K, DerivedCategory.Q.objObjPreimageIso K⟩
   -- Every restriction of `L` is a perfect complex.
-  have hN : ∀ i, (smallEtaleRingedSite B S hS (Y i).1 (Y i).2).IsPerfectComplex
+  have hN : ∀ i, (smallEtaleRingedSite B S hS (Y i).obj (Y i).property).IsPerfectComplex
       (((etaleModulePullback.{u, u} B S hS (f i) (hf i)).mapHomologicalComplex
         (ComplexShape.up ℤ)).obj L) := fun i =>
     RingedSite.isPerfectComplex_of_isPerfect _ (hK i) _
@@ -251,14 +264,17 @@ theorem isPerfect_of_isPerfect_etaleModulePullback {X : AlgebraicSpaces B S hS} 
         (etaleModulePullback.{u, u} B S hS (f i) (hf i)).mapDerivedCategory.mapIso eL)
   refine ⟨L, fun A => ?_, ⟨eL⟩⟩
   refine ⟨fun {A'} _ => ∃ P : CochainComplex (SheafOfModules.{u}
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).over A'))
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O).over A'))
       ℤ, IsStrictlyPerfect
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).over A')
-        P ∧ ∃ q : P ⟶ (smallEtaleRingedSite B S hS X.1 X.2).restrictComplex L A', QuasiIso q,
+        ((Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS X.obj X.property).O).over A')
+        P ∧ ∃ q : P ⟶ (smallEtaleRingedSite B S hS X.obj X.property).restrictComplex L A',
+            QuasiIso q,
     ?_, fun _ _ hg => hg⟩
   refine SmallEtale.mem_topology_of_forall_postcomp B S hS f hf hsurj A _ fun i Z g => ?_
   obtain ⟨S₀, hS₀, hmodels⟩ := hN i Z
-  refine (SmallEtale.topology B S hS X.1).superset_covering ?_
+  refine (SmallEtale.topology B S hS X.obj).superset_covering ?_
     ((SmallEtale.coverPreserving_smallEtalePostcomp B S hS (f i) (hf i)).cover_preserve hS₀)
   rintro A'' h ⟨Z', b, k, hb, rfl⟩
   obtain ⟨Z'', b₁, s, hs, rfl⟩ := hb
@@ -273,8 +289,8 @@ theorem isPerfect_of_isPerfect_etaleModulePullback {X : AlgebraicSpaces B S hS} 
 section Square
 
 variable {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
-  (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
+  {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
+  (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
 
 /-- **Perfectness descends along an elementary distinguished square.**  Let `(U ⊆ X, j : V ⟶ X)`
 be an elementary distinguished square of algebraic spaces over `S` and let `E` be an object of
@@ -286,12 +302,14 @@ of Stacks 08HK: the open immersion and the étale morphism of the square are joi
 points (`AlgebraicGeometry.Space.mem_range_pointsMap_or_of_isElementaryDistinguishedSquare`), so
 `AlgebraicGeometry.Space.isPerfect_of_isPerfect_etaleModulePullback` applies. -/
 theorem isPerfect_of_isPerfect_edsDerivedRestrict
-    (E : DerivedCategory (Modules.{u, u} B S hS W.1 W.2))
-    (hU : (smallEtaleRingedSite B S hS (edsOpen B S hS hsq).1 (edsOpen B S hS hsq).2).IsPerfect
+    (E : DerivedCategory (Modules.{u, u} B S hS W.obj W.property))
+    (hU : (smallEtaleRingedSite B S hS (edsOpen B S hS hsq).obj
+        (edsOpen B S hS hsq).property).IsPerfect
       ((edsDerivedRestrictOpen B S hS hsq).obj E))
-    (hV : (smallEtaleRingedSite B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2).IsPerfect
+    (hV : (smallEtaleRingedSite B S hS (edsEtale B S hS hsq).obj
+        (edsEtale B S hS hsq).property).IsPerfect
       ((edsDerivedRestrictEtale B S hS hsq).obj E)) :
-    (smallEtaleRingedSite B S hS W.1 W.2).IsPerfect E := by
+    (smallEtaleRingedSite B S hS W.obj W.property).IsPerfect E := by
   refine isPerfect_of_isPerfect_etaleModulePullback B S hS
     (Y := fun b : Bool => if b then edsOpen B S hS hsq else edsEtale B S hS hsq)
     (fun b => match b with

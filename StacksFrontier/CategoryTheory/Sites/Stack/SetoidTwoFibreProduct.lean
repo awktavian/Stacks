@@ -88,10 +88,10 @@ lemma fiber_isThin (h𝒳 : ∀ V : 𝒞, Quiver.IsThin (p𝒳.Fiber V))
     Quiver.IsThin ((structureFunctor p𝒳 p𝒴 p𝒮 F G).Fiber U) := by
   intro P Q
   refine ⟨fun m m' ↦ Functor.Fiber.hom_ext (Hom.ext' ?_ ?_)⟩
-  · exact eq_of_isThin_fiber h𝒳 (P.1.hx.trans P.2) (Q.1.hx.trans Q.2)
-      (isHomLift_a m.1 (𝟙 U) m.2) (isHomLift_a m'.1 (𝟙 U) m'.2)
-  · exact eq_of_isThin_fiber h𝒴 (P.1.hy.trans P.2) (Q.1.hy.trans Q.2)
-      (isHomLift_b m.1 (𝟙 U) m.2) (isHomLift_b m'.1 (𝟙 U) m'.2)
+  · exact eq_of_isThin_fiber h𝒳 (P.val.hx.trans P.property) (Q.val.hx.trans Q.property)
+      (isHomLift_a m.val (𝟙 U) m.property) (isHomLift_a m'.val (𝟙 U) m'.property)
+  · exact eq_of_isThin_fiber h𝒴 (P.val.hy.trans P.property) (Q.val.hy.trans Q.property)
+      (isHomLift_b m.val (𝟙 U) m.property) (isHomLift_b m'.val (𝟙 U) m'.property)
 
 /-- The assembly of Stacks 0434 from its three conditions: if `𝒳` and `𝒴` are fibred in groupoids
 with thin fibres and the 2-fibre product is a stack over `(𝒞, J)`, then the 2-fibre product is a

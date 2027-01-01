@@ -79,15 +79,15 @@ public theorem isAffine_affineImageCover_X (T : SmallEtale B S hS)
     (i : AffineImageIndex B S hS T) :
     _root_.AlgebraicGeometry.IsAffine
       ((toScheme B S hS).obj ((affineImageCover B S hS T).X i)) :=
-  i.down.2.2.1
+  i.down.2.property.1
 
 /-- The image in `S` of a member of `AlgebraicGeometry.SmallEtale.affineImageCover` is the
 affine open recorded by its index. -/
 public theorem range_affineImageCover_X (T : SmallEtale B S hS)
     (i : AffineImageIndex B S hS T) :
     Set.range ((affineImageCover B S hS T).X i).obj.hom.hom.base =
-      ((i.down.2.1 : S.Opens) : Set S) := by
-  refine .trans ?_ i.down.2.2.2.2
+      ((i.down.2.val : S.Opens) : Set S) := by
+  refine .trans ?_ i.down.2.property.2.2
   change Set.range (i.down.1.ι ≫ T.obj.hom.hom).base = _
   rw [Scheme.Hom.comp_base, TopCat.coe_comp, Set.range_comp, Scheme.Opens.range_ι]
 
@@ -97,15 +97,15 @@ sections of `𝒪_S` on the affine open which is its image. -/
 public theorem flat_appLE_affineImageCover (T : SmallEtale B S hS)
     (i : AffineImageIndex B S hS T)
     (e : (⊤ : ((toScheme B S hS).obj ((affineImageCover B S hS T).X i)).Opens) ≤
-      ((affineImageCover B S hS T).X i).obj.hom.hom ⁻¹ᵁ (i.down.2.1 : S.Opens)) :
+      ((affineImageCover B S hS T).X i).obj.hom.hom ⁻¹ᵁ (i.down.2.val : S.Opens)) :
     ((((affineImageCover B S hS T).X i).obj.hom.hom).appLE
-      (i.down.2.1 : S.Opens) ⊤ e).hom.Flat := by
+      (i.down.2.val : S.Opens) ⊤ e).hom.Flat := by
   have : Etale ((affineImageCover B S hS T).X i).obj.hom.hom :=
     ((affineImageCover B S hS T).X i).property
   have : _root_.AlgebraicGeometry.IsAffine
       ((toScheme B S hS).obj ((affineImageCover B S hS T).X i)) :=
     isAffine_affineImageCover_X B S hS T i
-  exact Etale.flat_appLE_top _ i.down.2.2.2.1 e
+  exact Etale.flat_appLE_top _ i.down.2.property.2.1 e
 
 /-- **Étale ring maps are faithfully flat, on a member of the affine-image covering.** The
 sections of the structure sheaf of a member of `AlgebraicGeometry.SmallEtale.affineImageCover`
@@ -113,15 +113,15 @@ are faithfully flat over the sections of `𝒪_S` on the affine open which is it
 public theorem faithfullyFlat_appLE_affineImageCover (T : SmallEtale B S hS)
     (i : AffineImageIndex B S hS T)
     (e : (⊤ : ((toScheme B S hS).obj ((affineImageCover B S hS T).X i)).Opens) ≤
-      ((affineImageCover B S hS T).X i).obj.hom.hom ⁻¹ᵁ (i.down.2.1 : S.Opens)) :
+      ((affineImageCover B S hS T).X i).obj.hom.hom ⁻¹ᵁ (i.down.2.val : S.Opens)) :
     ((((affineImageCover B S hS T).X i).obj.hom.hom).appLE
-      (i.down.2.1 : S.Opens) ⊤ e).hom.FaithfullyFlat := by
+      (i.down.2.val : S.Opens) ⊤ e).hom.FaithfullyFlat := by
   have : Etale ((affineImageCover B S hS T).X i).obj.hom.hom :=
     ((affineImageCover B S hS T).X i).property
   have : _root_.AlgebraicGeometry.IsAffine
       ((toScheme B S hS).obj ((affineImageCover B S hS T).X i)) :=
     isAffine_affineImageCover_X B S hS T i
-  exact Etale.faithfullyFlat_appLE_top _ i.down.2.2.2.1 e
+  exact Etale.faithfullyFlat_appLE_top _ i.down.2.property.2.1 e
     (range_affineImageCover_X B S hS T i).ge
 
 /-- **Every object of the small étale site of `S` is covered by affine objects whose image in `S`
@@ -136,9 +136,9 @@ public theorem exists_cover_isAffineOpen_range_flat (T : SmallEtale B S hS) :
         (∀ i, Set.range (X i).obj.hom.hom.base = ((U i : S.Opens) : Set S)) ∧
         ∀ i, ((X i).obj.hom.hom.appLE (U i) ⊤ (e i)).hom.Flat := by
   exact ⟨AffineImageIndex B S hS T, (affineImageCover B S hS T).X,
-    (affineImageCover B S hS T).f, fun i => i.down.2.1,
+    (affineImageCover B S hS T).f, fun i => i.down.2.val,
     fun i x _ => (range_affineImageCover_X B S hS T i).le ⟨x, rfl⟩,
-    mem_topology_sieve₀_affineImageCover B S hS T, fun i => i.down.2.2.2.1,
+    mem_topology_sieve₀_affineImageCover B S hS T, fun i => i.down.2.property.2.1,
     range_affineImageCover_X B S hS T, fun i => flat_appLE_affineImageCover B S hS T i _⟩
 
 end AlgebraicGeometry.SmallEtale

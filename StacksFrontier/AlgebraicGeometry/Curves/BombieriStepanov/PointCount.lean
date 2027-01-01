@@ -57,9 +57,9 @@ over the finite field `k`, regular at its closed points, with a closed point `P�
 `q ^ [K : k] = r²`, `r = p ^ e > γ² + 3γ + 1`, the number of `K`-points satisfies
 `#X(K) ≤ q ^ [K : k] + (2γ + 1) r`. -/
 theorem exists_natCard_fieldValuedPoints_le [Fintype k] (pr : ℕ) [Fact pr.Prime] [CharP k pr]
-    (P₀ : CurvePlace X) (hcl : IsClosed ({P₀.1} : Set X)) (hP₀ : curveDeg k p P₀ = 1)
+    (P₀ : CurvePlace X) (hcl : IsClosed ({P₀.val} : Set X)) (hP₀ : curveDeg k p P₀ = 1)
     (hsurj : Function.Surjective fun c : k =>
-      IsLocalRing.residue (X.presheaf.stalk P₀.1) ((fieldToStalk p P₀.1).hom c)) :
+      IsLocalRing.residue (X.presheaf.stalk P₀.val) ((fieldToStalk p P₀.val).hom c)) :
     ∃ γ : ℕ, ∀ (e : ℕ) (K : Type u) [Field K] [Algebra k K] [Finite K],
       Fintype.card k ^ Module.finrank k K = pr ^ e * pr ^ e → γ ^ 2 + 3 * γ + 1 < pr ^ e →
         Nat.card (Stacks.EtaleCohomology.fieldValuedPoints p K) ≤
@@ -70,14 +70,14 @@ theorem exists_natCard_fieldValuedPoints_le [Fintype k] (pr : ℕ) [Fact pr.Prim
   rw [Stacks.EtaleCohomology.natCard_fieldValuedPoints p K]
   set ν := Module.finrank k K
   set T := (Stacks.EtaleCohomology.closedPointsDegreeLE p ν).filter
-    (fun x => Stacks.EtaleCohomology.residueDegree p x.1 ∣ ν)
+    (fun x => Stacks.EtaleCohomology.residueDegree p x.val ∣ ν)
   let φ : closedPoints X ↪ CurvePlace X :=
-    ⟨fun x => ⟨x.1, coheight_eq_one_of_isCurve k p x.2⟩, fun _ _ h =>
-      Subtype.ext (congrArg (fun P : CurvePlace X => P.1) h)⟩
-  have hsum : ∑ x ∈ T, Stacks.EtaleCohomology.residueDegree p x.1 =
+    ⟨fun x => ⟨x.val, coheight_eq_one_of_isCurve k p x.property⟩, fun _ _ h =>
+      Subtype.ext (congrArg (fun P : CurvePlace X => P.val) h)⟩
+  have hsum : ∑ x ∈ T, Stacks.EtaleCohomology.residueDegree p x.val =
       ∑ P ∈ T.map φ, curveDeg k p P := by
     rw [Finset.sum_map]
-    exact Finset.sum_congr rfl fun x _ => residueDegree_eq_residueDegree p x.1
+    exact Finset.sum_congr rfl fun x _ => residueDegree_eq_residueDegree p x.val
   rw [hsum]
   set S := (T.map φ).erase P₀ with hS
   have hSdeg : ∀ P ∈ S, curveDeg k p P ∣ ν := by
@@ -98,9 +98,9 @@ points of `X` over the extensions of degree `m` of `k`. Under the hypotheses of
 `exists_natCard_fieldValuedPoints_le`, there are `C` and `m₀` with `N m ≤ q^m + C · √q^m` for
 every even `m ≥ m₀`. -/
 theorem exists_upper_bound_even [Fintype k] (pr : ℕ) [Fact pr.Prime] [CharP k pr]
-    (P₀ : CurvePlace X) (hcl : IsClosed ({P₀.1} : Set X)) (hP₀ : curveDeg k p P₀ = 1)
+    (P₀ : CurvePlace X) (hcl : IsClosed ({P₀.val} : Set X)) (hP₀ : curveDeg k p P₀ = 1)
     (hsurj : Function.Surjective fun c : k =>
-      IsLocalRing.residue (X.presheaf.stalk P₀.1) ((fieldToStalk p P₀.1).hom c))
+      IsLocalRing.residue (X.presheaf.stalk P₀.val) ((fieldToStalk p P₀.val).hom c))
     (N : ℕ → ℕ) (hNcard : ∀ m : ℕ, m ≠ 0 → ∀ (K : Type u) [Field K] [Algebra k K] [Finite K],
       Module.finrank k K = m → Nat.card (Stacks.EtaleCohomology.fieldValuedPoints p K) = N m) :
     ∃ (C : ℝ) (m₀ : ℕ), ∀ m : ℕ, m₀ ≤ m → 2 ∣ m →
@@ -143,9 +143,9 @@ Assume a lower bound `q^m ≤ N m + C · √q^m` for large `m` in an arithmetic 
 the pairing `α_i α_j = q`. Then `‖α_i‖ = √q`. The upper bound comes from Bombieri–Stepanov,
 `exists_upper_bound_even`. -/
 theorem norm_eq_sqrt_of_lower_bound [Fintype k] (pr : ℕ) [Fact pr.Prime] [CharP k pr]
-    (P₀ : CurvePlace X) (hcl : IsClosed ({P₀.1} : Set X)) (hP₀ : curveDeg k p P₀ = 1)
+    (P₀ : CurvePlace X) (hcl : IsClosed ({P₀.val} : Set X)) (hP₀ : curveDeg k p P₀ = 1)
     (hsurj : Function.Surjective fun c : k =>
-      IsLocalRing.residue (X.presheaf.stalk P₀.1) ((fieldToStalk p P₀.1).hom c))
+      IsLocalRing.residue (X.presheaf.stalk P₀.val) ((fieldToStalk p P₀.val).hom c))
     (N : ℕ → ℕ) (hNcard : ∀ m : ℕ, m ≠ 0 → ∀ (K : Type u) [Field K] [Algebra k K] [Finite K],
       Module.finrank k K = m → Nat.card (Stacks.EtaleCohomology.fieldValuedPoints p K) = N m)
     {ι : Type*} [Fintype ι] (α : ι → ℂ)

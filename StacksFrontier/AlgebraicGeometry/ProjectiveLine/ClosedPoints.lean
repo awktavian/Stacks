@@ -97,7 +97,7 @@ theorem isClosed_singleton_pointOfForm (hf : f.IsHomogeneous d) (hirr : Irreduci
 coordinate, which is the complement of the `i`-th standard chart. -/
 noncomputable def pointOfCoord (k : Type u) [Field k] (i : Fin 2) :
     ProjectiveSpectrum (grading k) :=
-  pointOfForm (MvPolynomial.isHomogeneous_X k i) MvPolynomial.X_prime.irreducible
+  pointOfForm (MvPolynomial.isHomogeneous_X k i) MvPolynomial.prime_X.irreducible
 
 /-- The ideal of the point `V₊(Tᵢ)` is `(Tᵢ)`. -/
 @[simp]
@@ -107,12 +107,12 @@ theorem toIdeal_asHomogeneousIdeal_pointOfCoord (k : Type u) [Field k] (i : Fin 
 /-- **`V₊(Tᵢ)` is a single point of `ℙ¹_k`.** -/
 theorem zeroLocus_singleton_X_eq (k : Type u) [Field k] (i : Fin 2) :
     ProjectiveSpectrum.zeroLocus (grading k) {MvPolynomial.X i} = {pointOfCoord k i} :=
-  zeroLocus_singleton_eq (MvPolynomial.isHomogeneous_X k i) MvPolynomial.X_prime.irreducible
+  zeroLocus_singleton_eq (MvPolynomial.isHomogeneous_X k i) MvPolynomial.prime_X.irreducible
 
 /-- The point `V₊(Tᵢ)` is a closed point of `ℙ¹_k`. -/
 theorem isClosed_singleton_pointOfCoord (k : Type u) [Field k] (i : Fin 2) :
     IsClosed ({pointOfCoord k i} : Set (ProjectiveSpectrum (grading k))) :=
-  isClosed_singleton_pointOfForm (MvPolynomial.isHomogeneous_X k i) MvPolynomial.X_prime.irreducible
+  isClosed_singleton_pointOfForm (MvPolynomial.isHomogeneous_X k i) MvPolynomial.prime_X.irreducible
 
 end Stacks.ProjectiveLine
 

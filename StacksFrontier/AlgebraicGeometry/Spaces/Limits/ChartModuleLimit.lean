@@ -51,7 +51,7 @@ theorem exists_modulePullback_map_eq_of_isLimit_pt
       _root_.AlgebraicGeometry.IsAffineHom ((BigFppfOver.toScheme B S hS).map (E.map e))]
     (hd : IsLimit ((BigFppfOver.toScheme B S hS).mapCone d)) (i : J)
     [CompactSpace ((BigFppfOver.toScheme B S hS).obj (E.obj i))]
-    {G H : Modules.{u, u} B S hS (schemeSpace (E.obj i)).1 (schemeSpace (E.obj i)).2}
+    {G H : Modules.{u, u} B S hS (schemeSpace (E.obj i)).obj (schemeSpace (E.obj i)).property}
     (hG : G.IsQuasicoherentOnSite) (hGfp : G.IsFinitePresentationOnSite)
     (hH : H.IsQuasicoherentOnSite) (hHfp : H.IsFinitePresentationOnSite) (ψ₁ ψ₂ : G ⟶ H)
     (h : (modulePullback B S hS (schemeSpaceMap (U := d.pt) (d.π.app i))).map ψ₁ =
@@ -69,9 +69,10 @@ theorem exists_modulePullback_iso_of_isLimit_pt
     [∀ j, CompactSpace ((BigFppfOver.toScheme B S hS).obj (E.obj j))]
     [∀ j, QuasiSeparatedSpace ((BigFppfOver.toScheme B S hS).obj (E.obj j))]
     (hd : IsLimit ((BigFppfOver.toScheme B S hS).mapCone d))
-    (G : Modules.{u, u} B S hS (schemeSpace d.pt).1 (schemeSpace d.pt).2)
+    (G : Modules.{u, u} B S hS (schemeSpace d.pt).obj (schemeSpace d.pt).property)
     (hG : G.IsQuasicoherentOnSite) (hGfp : G.IsFinitePresentationOnSite) :
-    ∃ (i : J) (Gᵢ : Modules.{u, u} B S hS (schemeSpace (E.obj i)).1 (schemeSpace (E.obj i)).2),
+    ∃ (i : J) (Gᵢ : Modules.{u, u} B S hS (schemeSpace (E.obj i)).obj
+        (schemeSpace (E.obj i)).property),
       Gᵢ.IsQuasicoherentOnSite ∧ Gᵢ.IsFinitePresentationOnSite ∧
         Nonempty ((modulePullback B S hS (schemeSpaceMap (U := d.pt) (d.π.app i))).obj Gᵢ ≅ G) := by
   have := exists_modulePullback_iso_of_isLimit B S hS E d hd G hG hGfp
@@ -86,7 +87,7 @@ theorem exists_descendsAlong_modulePullback_of_isLimit_pt
     (hd : IsLimit ((BigFppfOver.toScheme B S hS).mapCone d)) (i : J)
     [IsAffine ((BigFppfOver.toScheme B S hS).obj d.pt)]
     [IsAffine ((BigFppfOver.toScheme B S hS).obj (E.obj i))]
-    {G H : Modules.{u, u} B S hS (schemeSpace (E.obj i)).1 (schemeSpace (E.obj i)).2}
+    {G H : Modules.{u, u} B S hS (schemeSpace (E.obj i)).obj (schemeSpace (E.obj i)).property}
     (hG : G.IsQuasicoherentOnSite) (hGfp : G.IsFinitePresentationOnSite)
     (hH : H.IsQuasicoherentOnSite) (hHfp : H.IsFinitePresentationOnSite)
     (φ : (modulePullback B S hS (schemeSpaceMap (U := d.pt) (d.π.app i))).obj G ⟶
@@ -115,7 +116,7 @@ end Represented
 
 /-- Iterated inverse images of a morphism along two factorizations of the same morphism agree. -/
 private theorem homTransport_homTransport_eq_of_comp_eq {A : AlgebraicSpaces B S hS}
-    {M N : Modules.{u, u} B S hS A.1 A.2} {P T T₁ T₂ : AlgebraicSpaces B S hS} {a : T ⟶ T₁}
+    {M N : Modules.{u, u} B S hS A.obj A.property} {P T T₁ T₂ : AlgebraicSpaces B S hS} {a : T ⟶ T₁}
     {b : T₁ ⟶ P} {c : T ⟶ T₂} {d : T₂ ⟶ P} (h : a ≫ b = c ≫ d) {p : P ⟶ A} {v₁ : T₁ ⟶ A}
     {v₂ : T₂ ⟶ A} {v : T ⟶ A} (hb : b ≫ p = v₁) (hd : d ≫ p = v₂) (ha : a ≫ v₁ = v)
     (hc : c ≫ v₂ = v) (ψ : (modulePullback B S hS p).obj M ⟶ (modulePullback B S hS p).obj N) :
@@ -143,9 +144,9 @@ theorem exists_homTransport_eq_of_charts {A : AlgebraicSpaces B S hS}
     (hu : ∀ {j j' : J} (f : j ⟶ j'), schemeSpaceMap (E.map f) ≫ u j' ≫ p j' = u j ≫ p j)
     (hdu : ∀ j, uc ≫ π j = schemeSpaceMap (U := d.pt) (d.π.app j) ≫ u j)
     (hue : ∀ j, IsEtale B S hS (u j).hom)
-    (hucov : ∀ j, IsEtaleCovering B S hS (fun _ : Unit => (schemeSpace (E.obj j)).1)
+    (hucov : ∀ j, IsEtaleCovering B S hS (fun _ : Unit => (schemeSpace (E.obj j)).obj)
       (fun _ => (u j).hom))
-    (huc : IsEtaleCovering B S hS (fun _ : Unit => (schemeSpace d.pt).1) (fun _ => uc.hom))
+    (huc : IsEtaleCovering B S hS (fun _ : Unit => (schemeSpace d.pt).obj) (fun _ => uc.hom))
     {F : J ⥤ BigFppfOver B S hS} (d' : Cone F)
     [∀ {i j : J} (e : i ⟶ j),
       _root_.AlgebraicGeometry.IsAffineHom ((BigFppfOver.toScheme B S hS).map (F.map e))]
@@ -163,7 +164,7 @@ theorem exists_homTransport_eq_of_charts {A : AlgebraicSpaces B S hS}
       tc ≫ schemeSpaceMap (U := d.pt) (d.π.app j))
     (hstc : sc ≫ uc = tc ≫ uc)
     (hk : ∀ j, IsPullback (s j).hom (t j).hom (u j).hom (u j).hom)
-    {G H : Modules.{u, u} B S hS A.1 A.2}
+    {G H : Modules.{u, u} B S hS A.obj A.property}
     (hG : G.IsQuasicoherentOnSite) (hGfp : G.IsFinitePresentationOnSite)
     (hH : H.IsQuasicoherentOnSite) (hHfp : H.IsFinitePresentationOnSite)
     (φ : (modulePullback B S hS pc).obj G ⟶ (modulePullback B S hS pc).obj H) :
@@ -251,7 +252,7 @@ theorem exists_homTransport_eq_of_charts {A : AlgebraicSpaces B S hS}
     rw [homTransport_homTransport _ _ _ _ h₁,
       homTransport_congr (schemeSpaceMap_cone_π_comp E d f') _ (e₂ k), hψU]
   obtain ⟨χ, hχ⟩ := exists_homTransport_eq_of_isPullback (u k') (hue k')
-    (relativelyRepresentable_of_isAlgebraicSpace B S hS (Y k').2 _) (hucov k') (hk k') (p k')
+    (relativelyRepresentable_of_isAlgebraicSpace B S hS (Y k').property _) (hucov k') (hk k') (p k')
     rfl ψ'' rfl (hts k') hst
   refine ⟨k', χ, homTransport_injective uc huc rfl ?_⟩
   rw [homTransport_homTransport_eq_of_comp_eq (hdu k') (hπ k') rfl rfl (e₂ k'), hχ, hψ'']

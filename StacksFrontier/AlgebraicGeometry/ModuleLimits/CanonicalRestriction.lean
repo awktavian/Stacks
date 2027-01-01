@@ -139,7 +139,7 @@ noncomputable def restrictHomLE {W Z : X.Opens} (h : Z ≤ W)
     Scheme.Modules.restrict M Z.ι ⟶ Scheme.Modules.restrict N Z.ι :=
   homOfSections
     (fun U m => (N.restrictAppIso Z.ι U).inv
-      (restrictHomSection η ((image_ι_le U).trans h) ((M.restrictAppIso Z.ι U).hom m)))
+      (restrictHomSection η ((Z.ι_image_le U).trans h) ((M.restrictAppIso Z.ι U).hom m)))
     (fun U m m' => by
       simp only [map_add, restrictHomSection_add])
     (fun U r m => by
@@ -147,7 +147,7 @@ noncomputable def restrictHomLE {W Z : X.Opens} (h : Z ≤ W)
         Scheme.Modules.smul_restrictAppIso_inv_apply, Iso.inv_hom_id_apply])
     (fun U V hUV m => by
       simp only [Scheme.Modules.map_restrictAppIso_hom_apply,
-        restrictHomSection_res η (Scheme.Hom.image_mono Z.ι hUV) ((image_ι_le V).trans h),
+        restrictHomSection_res η (Scheme.Hom.image_mono Z.ι hUV) ((Z.ι_image_le V).trans h),
         Scheme.Modules.restrictAppIso_inv_map_apply])
 
 /-- **The characterising property of `restrictHomLE`.**  The restriction to `Z` of a morphism of

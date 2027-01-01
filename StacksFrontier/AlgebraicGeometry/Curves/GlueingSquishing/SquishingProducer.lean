@@ -133,17 +133,17 @@ def epsilonCoefficientCocone {k : Type u} [Field k] {X' X : Scheme.{u}} (f : X' 
       (pushforwardAddSheaf f).presheaf) := by
   refine ⟨AddCommGrpCat.of k, ?_, ?_⟩
   · intro U
-    exact AddCommGrpCat.ofHom (epsilonCoefficientAddHom θ (f ⁻¹ᵁ U.unop.1) (by
-      change f.base (θ.base (IsLocalRing.closedPoint (DualNumber k))) ∈ U.unop.1
-      exact U.unop.2))
+    exact AddCommGrpCat.ofHom (epsilonCoefficientAddHom θ (f ⁻¹ᵁ U.unop.val) (by
+      change f.base (θ.base (IsLocalRing.closedPoint (DualNumber k))) ∈ U.unop.val
+      exact U.unop.property))
   · intro U V inc
-    have hVU : V.unop.1 ≤ U.unop.1 := inc.unop.le
-    have hpre : f ⁻¹ᵁ V.unop.1 ≤ f ⁻¹ᵁ U.unop.1 := fun z hz => hVU hz
-    have hpt : θ.base (IsLocalRing.closedPoint (DualNumber k)) ∈ f ⁻¹ᵁ V.unop.1 := V.unop.2
+    have hVU : V.unop.val ≤ U.unop.val := inc.unop.le
+    have hpre : f ⁻¹ᵁ V.unop.val ≤ f ⁻¹ᵁ U.unop.val := fun z hz => hVU hz
+    have hpt : θ.base (IsLocalRing.closedPoint (DualNumber k)) ∈ f ⁻¹ᵁ V.unop.val := V.unop.property
     ext s
-    change epsilonCoefficientAt θ (f ⁻¹ᵁ V.unop.1) hpt
+    change epsilonCoefficientAt θ (f ⁻¹ᵁ V.unop.val) hpt
         ((X'.presheaf.map (homOfLE hpre).op).hom s) =
-      epsilonCoefficientAt θ (f ⁻¹ᵁ U.unop.1) (hpre hpt) s
+      epsilonCoefficientAt θ (f ⁻¹ᵁ U.unop.val) (hpre hpt) s
     exact epsilonCoefficientAt_res θ hpre hpt s
 
 /-- The `ε`-coefficient on the stalk of `f_*𝒪_{X'}` at the contracted point. -/
@@ -433,7 +433,7 @@ theorem subsingleton_spec_dualNumber (k : Type u) [Field k] :
   have key : ∀ p : PrimeSpectrum (DualNumber k),
       p.asIdeal = IsLocalRing.maximalIdeal (DualNumber k) := by
     intro p
-    refine le_antisymm (IsLocalRing.le_maximalIdeal p.2.ne_top) fun y hy => ?_
+    refine le_antisymm (IsLocalRing.le_maximalIdeal p.isPrime.ne_top) fun y hy => ?_
     have hfst : y.fst = 0 := by
       by_contra hne
       exact (IsLocalRing.mem_maximalIdeal y).mp hy
@@ -444,7 +444,7 @@ theorem subsingleton_spec_dualNumber (k : Type u) [Field k] :
       · rw [TrivSqZeroExt.fst_mul, hfst, mul_zero, TrivSqZeroExt.fst_zero]
       · rw [TrivSqZeroExt.snd_mul, hfst, TrivSqZeroExt.snd_zero, op_smul_eq_mul, smul_eq_mul,
           zero_mul, mul_zero, add_zero]
-    exact p.2.mem_of_pow_mem 2 (hsq ▸ p.asIdeal.zero_mem)
+    exact p.isPrime.mem_of_pow_mem 2 (hsq ▸ p.asIdeal.zero_mem)
   exact ⟨fun p q => PrimeSpectrum.ext ((key p).trans (key q).symm)⟩
 
 /-- **The morphism out of `Spec (f_*𝒪_{X'})_x` is a preimmersion.** The germ map presents the

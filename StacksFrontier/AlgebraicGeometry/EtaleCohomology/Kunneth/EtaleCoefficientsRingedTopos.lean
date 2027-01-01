@@ -14,7 +14,7 @@ public import Mathlib.Algebra.Category.Ring.FilteredColimits
 
 Let `X` be a scheme and `Λ` a commutative ring. Sheaves of `Λ`-modules on `X_étale` are the
 modules over the constant sheaf of rings `Λ̲` on the small étale site. This file realises the
-ringed topos `(X_étale, Λ̲)` as a `RingedTopos.{u + 1, u + 1, u + 1}` whose site is *small*, and
+ringed topos `(X_étale, Λ̲)` as a `RingedSite.{u + 1, u + 1, u + 1}` whose site is *small*, and
 a morphism of schemes `f : X ⟶ Y` as a morphism of ringed topoi `(X_étale, Λ̲) ⟶ (Y_étale, Λ̲)`.
 
 ## Implementation notes
@@ -161,7 +161,7 @@ variable (Λ : Type (u + 1)) [CommRing Λ]
 /-- **The small étale ringed topos `(X_étale, Λ̲)` with constant coefficients `Λ`**, on the small
 model of the small étale site: its structure sheaf is the constant sheaf of commutative rings
 on `Λ`, the sheafification of the constant presheaf. -/
-abbrev ringedTopos (X : Scheme.{u}) : RingedTopos.{u + 1, u + 1, u + 1} where
+abbrev ringedTopos (X : Scheme.{u}) : RingedSite.{u + 1, u + 1, u + 1} where
   C := Site X
   J := topology X
   O := (constantSheaf (topology X) CommRingCat.{u + 1}).obj (CommRingCat.of Λ)

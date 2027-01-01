@@ -103,7 +103,7 @@ theorem eq_of_specializes_genericPoints {T : Type*} [TopologicalSpace T] [T0Spac
 
 /-- Every point of a space specializes from a generic point of an irreducible component. -/
 theorem exists_genericPoints_specializes {T : Type*} [TopologicalSpace T] [QuasiSober T]
-    (x : T) : ∃ η : genericPoints T, η.1 ⤳ x :=
+    (x : T) : ∃ η : genericPoints T, η.val ⤳ x :=
   ⟨genericPoints.ofComponent ⟨irreducibleComponent x,
       irreducibleComponent_mem_irreducibleComponents x⟩,
     (genericPoints.isGenericPoint_ofComponent _).specializes mem_irreducibleComponent⟩
@@ -112,9 +112,9 @@ theorem exists_genericPoints_specializes {T : Type*} [TopologicalSpace T] [Quasi
 component has a nonempty open subset, which the dense open meets; a generic point of that
 component lies in every open meeting the component. -/
 theorem genericPoints_mem_of_dense {T : Type*} [TopologicalSpace T] [NoetherianSpace T]
-    (V : Opens T) (hV : Dense (V : Set T)) (η : genericPoints T) : η.1 ∈ V := by
+    (V : Opens T) (hV : Dense (V : Set T)) (η : genericPoints T) : η.val ∈ V := by
   obtain ⟨W, hW, hne, hsub⟩ :=
-    NoetherianSpace.exists_isOpen_nonempty_subset_irreducibleComponent _ η.2
+    NoetherianSpace.exists_isOpen_nonempty_subset_irreducibleComponent _ η.property
   obtain ⟨x, hxV, hxW⟩ := hV.exists_mem_open hW hne
   exact ((genericPoints.isGenericPoint η).mem_open_set_iff V.isOpen).2 ⟨x, hsub hxW, hxV⟩
 
@@ -125,19 +125,19 @@ different one, then the image of a generic point of `X` is a generic point of `Y
 Dominance enters through [Stacks, Tag 01RL]: every generic point of `Y` is hit. -/
 theorem mapsTo_genericPoints_of_forall_not_specializes {X Y : Scheme.{u}} (f : X ⟶ Y)
     [QuasiCompact f] [IsDominant f]
-    (hf : ∀ a b : genericPoints X, a ≠ b → ¬f a.1 ⤳ f b.1) :
+    (hf : ∀ a b : genericPoints X, a ≠ b → ¬f a.val ⤳ f b.val) :
     Set.MapsTo f (genericPoints X) (genericPoints Y) := by
   intro η hη
   obtain ⟨y, hyη⟩ := exists_genericPoints_specializes (f η)
   obtain ⟨x, hx⟩ :=
-    (isDominant_iff_genericPoints_subset_range f).1 inferInstance y.2
+    (isDominant_iff_genericPoints_subset_range f).1 inferInstance y.property
   obtain ⟨ξ, hξ⟩ := exists_genericPoints_specializes x
-  have hξy : f ξ.1 ⤳ y.1 := by simpa only [hx] using hξ.map f.continuous
+  have hξy : f ξ.val ⤳ y.val := by simpa only [hx] using hξ.map f.continuous
   have heq : ξ = ⟨η, hη⟩ := by
     by_contra hn
     exact hf ξ ⟨η, hη⟩ hn (hξy.trans hyη)
-  have hηy : f η ⤳ y.1 := by simpa only [heq, hx] using hξ.map f.continuous
-  simpa only [eq_of_specializes_genericPoints y.2 hηy] using y.2
+  have hηy : f η ⤳ y.val := by simpa only [heq, hx] using hξ.map f.continuous
+  simpa only [eq_of_specializes_genericPoints y.property hηy] using y.property
 
 /-! ### Non-specialization at a stage -/
 
@@ -364,15 +364,15 @@ theorem hasDenseChowModification_of_finite_irreducibleComponents {X S : Scheme.{
   -- Choose a stage at which the images of the generic points pairwise do not specialize.
   have : Finite (genericPoints X) := (genericPoints.finite hX).to_subtype
   have hex (ab : {q : genericPoints X × genericPoints X // q.1 ≠ q.2}) :
-      ∃ j : Over i₁, ¬cE.π.app j (a ab.1.1.1) ⤳ cE.π.app j (a ab.1.2.1) :=
-    exists_not_specializes_π_app E cE hcE (fun hs => ab.2 (Subtype.ext
-      (eq_of_specializes_genericPoints ab.1.2.2
+      ∃ j : Over i₁, ¬cE.π.app j (a ab.val.1.val) ⤳ cE.π.app j (a ab.val.2.val) :=
+    exists_not_specializes_π_app E cE hcE (fun hs => ab.property (Subtype.ext
+      (eq_of_specializes_genericPoints ab.val.2.property
         (a.isClosedEmbedding.isInducing.specializes_iff.mp hs))))
   choose stage hstage using hex
   have hsfin : (Set.range stage).Finite := Set.finite_range stage
   obtain ⟨j, hj⟩ := IsCofiltered.inf_objs_exists hsfin.toFinset
   let hjX : X ⟶ pullback (D.map j.hom) Y₁.hom := a ≫ cE.π.app j
-  have hdistinct (x y : genericPoints X) (hne : x ≠ y) : ¬hjX x.1 ⤳ hjX y.1 := by
+  have hdistinct (x y : genericPoints X) (hne : x ≠ y) : ¬hjX x.val ⤳ hjX y.val := by
     intro hs
     obtain ⟨e⟩ := hj (hsfin.mem_toFinset.mpr ⟨⟨(x, y), hne⟩, rfl⟩)
     have he (z : X) : E.map e (hjX z) = cE.π.app (stage ⟨(x, y), hne⟩) (a z) :=

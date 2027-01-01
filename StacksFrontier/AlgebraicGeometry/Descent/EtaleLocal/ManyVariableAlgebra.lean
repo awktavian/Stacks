@@ -240,7 +240,7 @@ theorem isNoetherianRing_away : IsNoetherianRing (Localization.Away (xx k n)) :=
       exact Algebra.adjoin_mono (by simp [Set.singleton_subset_iff])
         (Polynomial.aeval_mem_adjoin_singleton k u)
     obtain ⟨⟨r, s⟩, hz⟩ := IsLocalization.surj (M := Submonoid.powers (xx k n)) z
-    obtain ⟨j, hj⟩ := s.2
+    obtain ⟨j, hj⟩ := s.property
     have hsj : algebraMap (ring k) S (s : ring k) = u ^ j := by rw [← hj, map_pow]
     rw [show z = algebraMap (ring k) S r * v ^ j by
       rw [← hz, hsj, mul_assoc, ← mul_pow, huv, one_pow, mul_one]]
@@ -416,7 +416,7 @@ def localizationToSqz : Localization.AtPrime (originIdeal k) →+* sqz k :=
   IsLocalization.lift (M := (originIdeal k).primeCompl)
     (g := (toSqz k : ring k →+* sqz k)) fun y ↦ by
       exact TrivSqZeroExt.isUnit_iff_isUnit_fst.2
-        (isUnit_iff_ne_zero.2 (fst_toSqz_ne_zero k y.2))
+        (isUnit_iff_ne_zero.2 (fst_toSqz_ne_zero k y.property))
 
 /-- The map from the local ring at the origin to the square-zero extension is surjective. -/
 lemma localizationToSqz_surjective : Function.Surjective (localizationToSqz k) := by

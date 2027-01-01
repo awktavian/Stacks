@@ -42,12 +42,13 @@ of Stacks 0DKD and Stacks 0DKT.
 * [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_modulePullback
+attribute [local instance] AlgebraicGeometry.Space.pullbackModules_smallEtaleRingedToposHom_additive
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 open StacksDraft.TorAmplitude
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe u
 
@@ -59,23 +60,24 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- **The stalk of a restriction of scalars along `φ⁻¹𝒪_Y ⟶ 𝒪_Z`, for complexes.** The stalk at
 a geometric point `z̄` of the restriction of scalars of a complex of `𝒪_Z`-modules is the
 restriction of scalars of its stalk along the stalk at `z̄` of `φ⁻¹𝒪_Y ⟶ 𝒪_Z`. -/
-def scalarRestrictionStalkComplexIso (φ : Z ⟶ Y) (z : GeometricPoint B S hS Z.1)
-    (M : CochainComplex (Modules.{u, u} B S hS Z.1 Z.2) ℤ) :
-    ((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Z.1 z Z.2)
+def scalarRestrictionStalkComplexIso (φ : Z ⟶ Y) (z : GeometricPoint B S hS Z.obj)
+    (M : CochainComplex (Modules.{u, u} B S hS Z.obj Z.property) ℤ) :
+    ((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Z.obj z Z.property)
         (inverseImageRingedSite B S hS φ).O).mapHomologicalComplex (ComplexShape.up ℤ)).obj
         (((scalarRestriction B S hS φ).mapHomologicalComplex (ComplexShape.up ℤ)).obj M) ≅
       ((ModuleCat.restrictScalars.{u} (Stacks.Sheaves.StalkPullback.fSharpStalk
           (smallEtaleRingedToposModulesHom B S hS φ)
-          (etaleSitePoint B S hS Z.1 z Z.2))).mapHomologicalComplex (ComplexShape.up ℤ)).obj
-        (((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Z.1 z Z.2)
+          (etaleSitePoint B S hS Z.obj z Z.property))).mapHomologicalComplex
+              (ComplexShape.up ℤ)).obj
+        (((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Z.obj z Z.property)
           (smallEtaleRingedTopos B S hS Z).O).mapHomologicalComplex (ComplexShape.up ℤ)).obj M) :=
   HomologicalComplex.Hom.isoOfComponents
     (fun i => (Stacks.Sheaves.StalkPullback.restrictScalarsSheafStalkNatIso
-      (etaleSitePoint B S hS Z.1 z Z.2)
+      (etaleSitePoint B S hS Z.obj z Z.property)
       (Stacks.Sheaves.RingedToposModules.fSharpCommRing (smallEtaleRingedToposModulesHom B S hS φ))
       _ _).app (M.X i))
     (fun i j _ => ((Stacks.Sheaves.StalkPullback.restrictScalarsSheafStalkNatIso
-      (etaleSitePoint B S hS Z.1 z Z.2)
+      (etaleSitePoint B S hS Z.obj z Z.property)
       (Stacks.Sheaves.RingedToposModules.fSharpCommRing (smallEtaleRingedToposModulesHom B S hS φ))
       _ _).hom.naturality (M.d i j)).symm)
 
@@ -89,18 +91,19 @@ The stalk of a restriction of scalars is the restriction of scalars of the stalk
 identified with `𝒪_{Y, φ(z̄)}` by the ring isomorphism of Stacks 05V1, across which Tor
 amplitude is unchanged. -/
 theorem hasTorAmplitudeCanonical_scalarRestriction_stalk_iff (φ : Z ⟶ Y)
-    (z : GeometricPoint B S hS Z.1) (M : CochainComplex (Modules.{u, u} B S hS Z.1 Z.2) ℤ)
+    (z : GeometricPoint B S hS Z.obj) (M : CochainComplex
+        (Modules.{u, u} B S hS Z.obj Z.property) ℤ)
     (a b : ℤ) :
     letI := HasDerivedCategory.standard (ModuleCat.{u}
-      (((etaleSitePoint B S hS Z.1 z Z.2).presheafFiber (A := CommRingCat.{u})).obj
+      (((etaleSitePoint B S hS Z.obj z Z.property).presheafFiber (A := CommRingCat.{u})).obj
         (inverseImageRingedSite B S hS φ).O.obj))
     letI := HasDerivedCategory.standard
       (ModuleCat.{u} (structureStalkRing B S hS Y (geometricPointMap φ.hom z)))
     HasTorAmplitudeCanonical
-        (((etaleSitePoint B S hS Z.1 z Z.2).presheafFiber (A := CommRingCat.{u})).obj
+        (((etaleSitePoint B S hS Z.obj z Z.property).presheafFiber (A := CommRingCat.{u})).obj
           (inverseImageRingedSite B S hS φ).O.obj)
         (DerivedCategory.Q.obj
-          (((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Z.1 z Z.2)
+          (((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Z.obj z Z.property)
               (inverseImageRingedSite B S hS φ).O).mapHomologicalComplex (ComplexShape.up ℤ)).obj
             (((scalarRestriction B S hS φ).mapHomologicalComplex (ComplexShape.up ℤ)).obj M)))
         a b ↔
@@ -109,18 +112,18 @@ theorem hasTorAmplitudeCanonical_scalarRestriction_stalk_iff (φ : Z ⟶ Y)
           (((ModuleCat.restrictScalars.{u}
               (smallEtaleStalkPullbackRingMap B S hS φ z)).mapHomologicalComplex
                 (ComplexShape.up ℤ)).obj
-            (((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Z.1 z Z.2)
+            (((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Z.obj z Z.property)
               (smallEtaleRingedTopos B S hS Z).O).mapHomologicalComplex
                 (ComplexShape.up ℤ)).obj M))) a b := by
   let := HasDerivedCategory.standard (ModuleCat.{u}
-    (((etaleSitePoint B S hS Z.1 z Z.2).presheafFiber (A := CommRingCat.{u})).obj
+    (((etaleSitePoint B S hS Z.obj z Z.property).presheafFiber (A := CommRingCat.{u})).obj
       (inverseImageRingedSite B S hS φ).O.obj))
   let := HasDerivedCategory.standard
     (ModuleCat.{u} (structureStalkRing B S hS Y (geometricPointMap φ.hom z)))
   let f := smallEtaleRingedToposModulesHom B S hS φ
-  let Φ := etaleSitePoint B S hS Z.1 z Z.2
+  let Φ := etaleSitePoint B S hS Z.obj z Z.property
   let e := Stacks.Sheaves.StalkPullback.commRingStalkEquiv f Φ
-    (etaleSitePoint B S hS Y.1 (geometricPointMap φ.hom z) Y.2)
+    (etaleSitePoint B S hS Y.obj (geometricPointMap φ.hom z) Y.property)
     (smallEtaleInverseImageFiberIso B S hS φ z)
   let N := ((Stacks.sheafModuleFiberOfCommRing Φ
     (smallEtaleRingedTopos B S hS Z).O).mapHomologicalComplex (ComplexShape.up ℤ)).obj M
@@ -139,7 +142,7 @@ theorem hasTorAmplitudeCanonical_scalarRestriction_stalk_iff (φ : Z ⟶ Y)
 pullback of modules is read through the morphism of small étale ringed topoi of Stacks 03G8 or
 as the pullback of Stacks 03LU. -/
 theorem pullbackModules_mapHomologicalComplex_obj_eq (f : Z ⟶ Y)
-    (K : CochainComplex (Modules.{u, u} B S hS Y.1 Y.2) ℤ) :
+    (K : CochainComplex (Modules.{u, u} B S hS Y.obj Y.property) ℤ) :
     ((smallEtaleRingedToposHom B S hS f).toModulesHom.pullbackModules.mapHomologicalComplex
         (ComplexShape.up ℤ)).obj K =
       ((modulePullback B S hS f).mapHomologicalComplex (ComplexShape.up ℤ)).obj K :=
@@ -156,18 +159,18 @@ theorem pullbackModules_mapHomologicalComplex_obj_eq (f : Z ⟶ Y)
 the degreewise pullback of a complex of `𝒪_Y`-modules, the pullback of modules being read
 through the morphism of small étale ringed topoi of Stacks 03G8 as the derived pullback of a
 K-flat complex computes it, is the degreewise extension of scalars of its stalk at `f(x̄)`. -/
-def pullbackModulesStalkComplexIso (f : Z ⟶ Y) (x : GeometricPoint B S hS Z.1)
-    (K : CochainComplex (Modules.{u, u} B S hS Y.1 Y.2) ℤ) :
-    ((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Z.1 x Z.2)
+def pullbackModulesStalkComplexIso (f : Z ⟶ Y) (x : GeometricPoint B S hS Z.obj)
+    (K : CochainComplex (Modules.{u, u} B S hS Y.obj Y.property) ℤ) :
+    ((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Z.obj x Z.property)
         (smallEtaleRingedTopos B S hS Z).O).mapHomologicalComplex (ComplexShape.up ℤ)).obj
         (((smallEtaleRingedToposHom B S hS f).toModulesHom.pullbackModules.mapHomologicalComplex
           (ComplexShape.up ℤ)).obj K) ≅
       ((ModuleCat.extendScalars (smallEtaleStalkPullbackRingMap B S hS f x)).mapHomologicalComplex
           (ComplexShape.up ℤ)).obj
         (((Stacks.sheafModuleFiberOfCommRing
-            (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2)
+            (etaleSitePoint B S hS Y.obj (geometricPointMap f.hom x) Y.property)
             (smallEtaleRingedTopos B S hS Y).O).mapHomologicalComplex (ComplexShape.up ℤ)).obj K) :=
-  ((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Z.1 x Z.2)
+  ((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Z.obj x Z.property)
       (smallEtaleRingedTopos B S hS Z).O).mapHomologicalComplex (ComplexShape.up ℤ)).mapIso
     (eqToIso (pullbackModules_mapHomologicalComplex_obj_eq B S hS f K)) ≪≫
     modulePullbackStalkComplexIso B S hS f x K

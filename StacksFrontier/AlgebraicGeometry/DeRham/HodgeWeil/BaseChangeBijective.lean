@@ -68,6 +68,10 @@ Write `E = Rf_*Ω^p_{X/k}` and `E' = Rf'_*Ω^p_{X_K/K}`.
 * [Stacks Project, Tag 0FVT](https://stacks.math.columbia.edu/tag/0FVT)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
@@ -100,7 +104,7 @@ def formsSinglePlus (p : ℕ) : CochainComplex.Plus (SheafOfModules.{u} (inverse
 /-- The terms of `Ω^p_{X/k}[0]` are coherent `𝒪_X`-modules read over `f⁻¹𝒪_{Spec k}`. -/
 theorem exists_isCoherent_formsSinglePlus_X [IsProper f] (p : ℕ) (q : ℤ) :
     ∃ M : X.Modules, M.IsCoherent ∧
-      Nonempty ((formsSinglePlus f p).1.X q ≅ (pushforward (toInverseImageBase f)).obj M) := by
+      Nonempty ((formsSinglePlus f p).obj.X q ≅ (pushforward (toInverseImageBase f)).obj M) := by
   by_cases hq : q = 0
   · subst hq
     exact ⟨Scheme.Hom.relativeDifferentialForms f (p : ℤ),
@@ -168,14 +172,14 @@ the number of opens of a finite affine cover of `X` (Čech cohomology). -/
 theorem exists_subsingleton_pointCohomology_derivedFormsDirectImage [IsProper f] (p : ℕ) :
     ∃ a b : ℤ, ∀ j, j < a ∨ b < j →
       Subsingleton ((pointCohomology k j).obj (derivedFormsDirectImage f p)) := by
-  have : (formsSinglePlus f p).1.IsStrictlyLE 0 :=
+  have : (formsSinglePlus f p).obj.IsStrictlyLE 0 :=
     (CochainComplex.isStrictlyLE_iff _ 0).2 fun i hi =>
       HomologicalComplex.isZero_single_obj_X (ComplexShape.up ℤ) 0 _ i (by omega)
-  have : (formsSinglePlus f p).1.IsStrictlyGE 0 :=
+  have : (formsSinglePlus f p).obj.IsStrictlyGE 0 :=
     (CochainComplex.isStrictlyGE_iff _ 0).2 fun i hi =>
       HomologicalComplex.isZero_single_obj_X (ComplexShape.up ℤ) 0 _ i (by omega)
   have hK : ∀ q, ∃ M : X.Modules, M.IsQuasicoherent ∧
-      Nonempty ((formsSinglePlus f p).1.X q ≅ (pushforward (toInverseImageBase f)).obj M) :=
+      Nonempty ((formsSinglePlus f p).obj.X q ≅ (pushforward (toInverseImageBase f)).obj M) :=
     fun q => by
       obtain ⟨M, hM, he⟩ := exists_isCoherent_formsSinglePlus_X f p q
       exact ⟨M, _root_.isQuasicoherent_of_isCoherent M, he⟩
@@ -376,7 +380,7 @@ theorem bijective_hodgeBaseChangeLinear {k : Type u} [Field k] (K : Type u) [Fie
     intro t
     simp only [Module.Basis.map_apply]
     rw [hbk, hbK]
-    exact hodgeBaseChange_component_lof K X p q (nd t) t.2 (y t)
+    exact hodgeBaseChange_component_lof K X p q (nd t) t.property (y t)
   -- the comparison map carries a basis to a basis
   let bX := bk.map (hodgeLerayEquiv X p q)
   let bXK := bK.map (hodgeLerayEquiv ((fieldBaseChange k K).obj X) p q)

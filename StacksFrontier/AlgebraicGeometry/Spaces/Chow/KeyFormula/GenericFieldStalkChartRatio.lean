@@ -53,12 +53,12 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- Chart sections along equal morphisms agree under any transport of the inverse images, at a
 chart diagram given by its components. -/
 theorem modulePullbackChartFMap_eqToHom_of_eq {X Y : AlgebraicSpaces B S hS} {f₁ f₂ : X ⟶ Y}
-    (hf : f₁ = f₂) (M : Modules.{u, u} B S hS Y.1 Y.2)
+    (hf : f₁ = f₂) (M : Modules.{u, u} B S hS Y.obj Y.property)
     (h : (modulePullback B S hS f₁).obj M = (modulePullback B S hS f₂).obj M)
-    {U : SmallEtale B S hS X.1} {V : SmallEtale B S hS Y.1}
-    (a : (SmallEtale.toOver B S hS X.1).obj U ⟶ (SmallEtale.toOver B S hS Y.1).obj V)
-    (ha₁ : U.1.hom ≫ f₁.hom = yoneda.map a ≫ V.1.hom)
-    (ha₂ : U.1.hom ≫ f₂.hom = yoneda.map a ≫ V.1.hom) (s : M.val.obj (op V)) :
+    {U : SmallEtale B S hS X.obj} {V : SmallEtale B S hS Y.obj}
+    (a : (SmallEtale.toOver B S hS X.obj).obj U ⟶ (SmallEtale.toOver B S hS Y.obj).obj V)
+    (ha₁ : U.obj.hom ≫ f₁.hom = yoneda.map a ≫ V.obj.hom)
+    (ha₂ : U.obj.hom ≫ f₂.hom = yoneda.map a ≫ V.obj.hom) (s : M.val.obj (op V)) :
     ((eqToHom h).val.app (op U)).hom ((modulePullbackChartFMap B S hS f₁ M).app ⟨U, V, a, ha₁⟩ s) =
       (modulePullbackChartFMap B S hS f₂ M).app ⟨U, V, a, ha₂⟩ s := by
   subst hf
@@ -82,7 +82,7 @@ theorem modules_trans_eqToIso_trans_symm_hom_apply {M₁ M₂ M₃ M₄ : Module
       (γ.hom.val.app (op U)).hom y) :
     ((α ≪≫ eqToIso h ≪≫ γ.symm).hom.val.app (op U)).hom x = y := by
   subst h
-  show (γ.inv.val.app (op U)).hom ((α.hom.val.app (op U)).hom x) = y
+  change (γ.inv.val.app (op U)).hom ((α.hom.val.app (op U)).hom x) = y
   rw [show (α.hom.val.app (op U)).hom x = (γ.hom.val.app (op U)).hom y from hxy]
   exact modules_inv_hom_apply B S hS U γ y
 
@@ -90,10 +90,11 @@ end IsoApply
 
 /-- Chart sections at two chart diagrams with equal vertical morphisms agree. -/
 theorem modulePullbackChartFMap_congr_g {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (M : Modules.{u, u} B S hS Y.1 Y.2) {U : SmallEtale B S hS X.1} {V : SmallEtale B S hS Y.1}
-    {a a' : (SmallEtale.toOver B S hS X.1).obj U ⟶ (SmallEtale.toOver B S hS Y.1).obj V}
-    (h : a = a') (ha : U.1.hom ≫ f.hom = yoneda.map a ≫ V.1.hom)
-    (ha' : U.1.hom ≫ f.hom = yoneda.map a' ≫ V.1.hom) (s : M.val.obj (op V)) :
+    (M : Modules.{u, u} B S hS Y.obj
+        Y.property) {U : SmallEtale B S hS X.obj} {V : SmallEtale B S hS Y.obj}
+    {a a' : (SmallEtale.toOver B S hS X.obj).obj U ⟶ (SmallEtale.toOver B S hS Y.obj).obj V}
+    (h : a = a') (ha : U.obj.hom ≫ f.hom = yoneda.map a ≫ V.obj.hom)
+    (ha' : U.obj.hom ≫ f.hom = yoneda.map a' ≫ V.obj.hom) (s : M.val.obj (op V)) :
     (modulePullbackChartFMap B S hS f M).app ⟨U, V, a, ha⟩ s =
       (modulePullbackChartFMap B S hS f M).app ⟨U, V, a', ha'⟩ s := by
   subst h
@@ -105,19 +106,19 @@ compatible pairs of chart diagrams, the identification
 along `f₂, g₂` to the one along `f₁, g₁`. -/
 theorem modulePullbackCompIso_trans_eqToIso_hom_apply {X' Y₁ Y₂ T : AlgebraicSpaces B S hS}
     (f₁ : X' ⟶ Y₁) (g₁ : Y₁ ⟶ T) (f₂ : X' ⟶ Y₂) (g₂ : Y₂ ⟶ T)
-    (M : Modules.{u, u} B S hS T.1 T.2)
+    (M : Modules.{u, u} B S hS T.obj T.property)
     (h : (modulePullback B S hS (f₂ ≫ g₂)).obj M = (modulePullback B S hS (f₁ ≫ g₁)).obj M)
     (hfg : f₂ ≫ g₂ = f₁ ≫ g₁)
-    {U : SmallEtale B S hS X'.1} {V₁ : SmallEtale B S hS Y₁.1} {V₂ : SmallEtale B S hS Y₂.1}
-    {W : SmallEtale B S hS T.1}
-    (a₁ : (SmallEtale.toOver B S hS X'.1).obj U ⟶ (SmallEtale.toOver B S hS Y₁.1).obj V₁)
-    (b₁ : (SmallEtale.toOver B S hS Y₁.1).obj V₁ ⟶ (SmallEtale.toOver B S hS T.1).obj W)
-    (a₂ : (SmallEtale.toOver B S hS X'.1).obj U ⟶ (SmallEtale.toOver B S hS Y₂.1).obj V₂)
-    (b₂ : (SmallEtale.toOver B S hS Y₂.1).obj V₂ ⟶ (SmallEtale.toOver B S hS T.1).obj W)
-    (ha₁ : U.1.hom ≫ f₁.hom = yoneda.map a₁ ≫ V₁.1.hom)
-    (hb₁ : V₁.1.hom ≫ g₁.hom = yoneda.map b₁ ≫ W.1.hom)
-    (ha₂ : U.1.hom ≫ f₂.hom = yoneda.map a₂ ≫ V₂.1.hom)
-    (hb₂ : V₂.1.hom ≫ g₂.hom = yoneda.map b₂ ≫ W.1.hom)
+    {U : SmallEtale B S hS X'.obj} {V₁ : SmallEtale B S hS Y₁.obj} {V₂ : SmallEtale B S hS Y₂.obj}
+    {W : SmallEtale B S hS T.obj}
+    (a₁ : (SmallEtale.toOver B S hS X'.obj).obj U ⟶ (SmallEtale.toOver B S hS Y₁.obj).obj V₁)
+    (b₁ : (SmallEtale.toOver B S hS Y₁.obj).obj V₁ ⟶ (SmallEtale.toOver B S hS T.obj).obj W)
+    (a₂ : (SmallEtale.toOver B S hS X'.obj).obj U ⟶ (SmallEtale.toOver B S hS Y₂.obj).obj V₂)
+    (b₂ : (SmallEtale.toOver B S hS Y₂.obj).obj V₂ ⟶ (SmallEtale.toOver B S hS T.obj).obj W)
+    (ha₁ : U.obj.hom ≫ f₁.hom = yoneda.map a₁ ≫ V₁.obj.hom)
+    (hb₁ : V₁.obj.hom ≫ g₁.hom = yoneda.map b₁ ≫ W.obj.hom)
+    (ha₂ : U.obj.hom ≫ f₂.hom = yoneda.map a₂ ≫ V₂.obj.hom)
+    (hb₂ : V₂.obj.hom ≫ g₂.hom = yoneda.map b₂ ≫ W.obj.hom)
     (hab : a₂ ≫ b₂ = a₁ ≫ b₁) (s : M.val.obj (op W)) :
     ((((modulePullbackCompIso B S hS f₂ g₂).app M ≪≫ eqToIso h ≪≫
         ((modulePullbackCompIso B S hS f₁ g₁).app M).symm).hom.val.app (op U)).hom
@@ -126,10 +127,10 @@ theorem modulePullbackCompIso_trans_eqToIso_hom_apply {X' Y₁ Y₂ T : Algebrai
       (modulePullbackChartFMap B S hS f₁ ((modulePullback B S hS g₁).obj M)).app
         ⟨U, V₁, a₁, ha₁⟩ ((modulePullbackChartFMap B S hS g₁ M).app ⟨V₁, W, b₁, hb₁⟩ s) := by
   refine modules_trans_eqToIso_trans_symm_hom_apply B S hS U _ h _ _ _ ?_
-  have hc₂ : U.1.hom ≫ (f₂ ≫ g₂).hom = yoneda.map (a₂ ≫ b₂) ≫ W.1.hom :=
+  have hc₂ : U.obj.hom ≫ (f₂ ≫ g₂).hom = yoneda.map (a₂ ≫ b₂) ≫ W.obj.hom :=
     (ChartDiagram.comp B S hS f₂ g₂ a₂ b₂ ha₂ hb₂).comm
-  have hc₂' : U.1.hom ≫ (f₁ ≫ g₁).hom = yoneda.map (a₂ ≫ b₂) ≫ W.1.hom := by rwa [← hfg]
-  have hc₁ : U.1.hom ≫ (f₁ ≫ g₁).hom = yoneda.map (a₁ ≫ b₁) ≫ W.1.hom :=
+  have hc₂' : U.obj.hom ≫ (f₁ ≫ g₁).hom = yoneda.map (a₂ ≫ b₂) ≫ W.obj.hom := by rwa [← hfg]
+  have hc₁ : U.obj.hom ≫ (f₁ ≫ g₁).hom = yoneda.map (a₁ ≫ b₁) ≫ W.obj.hom :=
     (ChartDiagram.comp B S hS f₁ g₁ a₁ b₁ ha₁ hb₁).comm
   have e₁ : (((modulePullbackCompIso B S hS f₁ g₁).app M).hom.val.app (op U)).hom
       ((modulePullbackChartFMap B S hS f₁ ((modulePullback B S hS g₁).obj M)).app
@@ -152,33 +153,33 @@ variable {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hX : IsAlgebraicSpace B S 
     (e : (W' : SmallEtale B S hS X) → (W' ⟶ V) → L.val.obj (op W'))
     (hcompat : ∀ (W₁ W₂ : SmallEtale B S hS X) (k : W₁ ⟶ V) (g : W₂ ⟶ W₁),
       (L.val.map g.op).hom (e W₁ k) = e W₂ (g ≫ k))
-    (Q : SmallEtale B S hS (Z.genericStalkSpace B S hS hX hdec).1)
+    (Q : SmallEtale B S hS (Z.genericStalkSpace B S hS hX hdec).obj)
     (ι : Q ⟶ Z.genericStalkBaseChangeChart B S hS hX hdec V)
 
 include hcompat in
 /-- The inverse image of `e` to `Q` through `Spec 𝒪_{U, u}`, at the chart diagram `(Q, V)`, is
 the restriction to `Q` of its inverse image to the base change of `V`. -/
 theorem PrimeDivisor.modulePullbackChartFMap_genericStalk_eq_restrict
-    (hQ : Q.1.hom ≫ (Z.genericStalkMorphism B S hS hX hdec).hom =
-      yoneda.map ((SmallEtale.toOver B S hS (Z.genericStalkSpace B S hS hX hdec).1).map ι ≫
-        (Z.genericStalkBaseChangeDiagram B S hS hX hdec V).g) ≫ V.1.hom) :
+    (hQ : Q.obj.hom ≫ (Z.genericStalkMorphism B S hS hX hdec).hom =
+      yoneda.map ((SmallEtale.toOver B S hS (Z.genericStalkSpace B S hS hX hdec).obj).map ι ≫
+        (Z.genericStalkBaseChangeDiagram B S hS hX hdec V).g) ≫ V.obj.hom) :
     (modulePullbackChartFMap B S hS (Z.genericStalkMorphism B S hS hX hdec) L).app
-        ⟨Q, V, (SmallEtale.toOver B S hS (Z.genericStalkSpace B S hS hX hdec).1).map ι ≫
+        ⟨Q, V, (SmallEtale.toOver B S hS (Z.genericStalkSpace B S hS hX hdec).obj).map ι ≫
           (Z.genericStalkBaseChangeDiagram B S hS hX hdec V).g, hQ⟩ (e V (𝟙 V)) =
       modulePullbackChartSectionRestrict B S hS (Z.genericStalkMorphism B S hS hX hdec) L
         (Z.genericStalkBaseChangeDiagram B S hS hX hdec V) (e V (𝟙 V)) (𝟙 Q ≫ ι) := by
   have h2 : (L.val.map (𝟙 V).op).hom (e V (𝟙 V)) = e V (𝟙 V) :=
     (hcompat V V (𝟙 V) (𝟙 V)).trans (congrArg (e V) (Category.id_comp _))
-  have hsq : (SmallEtale.toOver B S hS (Z.genericStalkSpace B S hS hX hdec).1).map (𝟙 Q ≫ ι) ≫
+  have hsq : (SmallEtale.toOver B S hS (Z.genericStalkSpace B S hS hX hdec).obj).map (𝟙 Q ≫ ι) ≫
       (Z.genericStalkBaseChangeDiagram B S hS hX hdec V).g =
-      ((SmallEtale.toOver B S hS (Z.genericStalkSpace B S hS hX hdec).1).map ι ≫
+      ((SmallEtale.toOver B S hS (Z.genericStalkSpace B S hS hX hdec).obj).map ι ≫
         (Z.genericStalkBaseChangeDiagram B S hS hX hdec V).g) ≫
         (SmallEtale.toOver B S hS X).map (𝟙 V) :=
     (congrArg (fun k ↦ (SmallEtale.toOver B S hS _).map k ≫
       (Z.genericStalkBaseChangeDiagram B S hS hX hdec V).g) (Category.id_comp ι)).trans
       ((congrArg (_ ≫ ·) (CategoryTheory.Functor.map_id _ _)).trans (Category.comp_id _)).symm
   have h1 : (modulePullbackChartFMap B S hS (Z.genericStalkMorphism B S hS hX hdec) L).app
-        ⟨Q, V, (SmallEtale.toOver B S hS (Z.genericStalkSpace B S hS hX hdec).1).map ι ≫
+        ⟨Q, V, (SmallEtale.toOver B S hS (Z.genericStalkSpace B S hS hX hdec).obj).map ι ≫
           (Z.genericStalkBaseChangeDiagram B S hS hX hdec V).g, hQ⟩
         ((L.val.map (𝟙 V).op).hom (e V (𝟙 V))) =
       (((modulePullback B S hS (Z.genericStalkMorphism B S hS hX hdec)).obj L).val.map
@@ -187,7 +188,7 @@ theorem PrimeDivisor.modulePullbackChartFMap_genericStalk_eq_restrict
           (Z.genericStalkBaseChangeDiagram B S hS hX hdec V) (e V (𝟙 V))) :=
     (modulePullbackChartFMap B S hS (Z.genericStalkMorphism B S hS hX hdec) L).naturality
       (Z.genericStalkBaseChangeDiagram B S hS hX hdec V)
-      ⟨Q, V, (SmallEtale.toOver B S hS (Z.genericStalkSpace B S hS hX hdec).1).map ι ≫
+      ⟨Q, V, (SmallEtale.toOver B S hS (Z.genericStalkSpace B S hS hX hdec).obj).map ι ≫
           (Z.genericStalkBaseChangeDiagram B S hS hX hdec V).g, hQ⟩ (𝟙 Q ≫ ι) (𝟙 V) hsq
       (e V (𝟙 V))
   rwa [h2] at h1

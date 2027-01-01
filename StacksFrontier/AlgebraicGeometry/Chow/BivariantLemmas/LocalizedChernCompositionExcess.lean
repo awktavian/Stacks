@@ -152,7 +152,7 @@ theorem shortExact_of_quotients {u : K ⟶ A} {v : A ⟶ Q₁} {a : A ⟶ B} {b 
     exact (congrArg (π₁ ≫ ·) hx₂).trans Limits.comp_zero
   obtain ⟨T₂, π₂, _, z, hz⟩ := hexab.exact_up_to_refinements y hy'
   refine ⟨T₂, π₂ ≫ π₁, epi_comp _ _, z ≫ v, ?_⟩
-  show (π₂ ≫ π₁) ≫ x₂ = (z ≫ v) ≫ l
+  change (π₂ ≫ π₁) ≫ x₂ = (z ≫ v) ≫ l
   rw [Category.assoc, hy, ← Category.assoc, hz, Category.assoc, Category.assoc, hl]
 
 end CategoryTheory.ShortComplex
@@ -365,13 +365,13 @@ theorem epi_excessMap : Epi (D.excessMap hj) := by
     hK
     hA
     hC
-  have := Stacks.AlgebraicGeometry.ReflexiveModules.toDoubleDual_isIso_of_isFiniteLocallyFree
+  have hiso := Stacks.AlgebraicGeometry.ReflexiveModules.toDoubleDual_isIso_of_isFiniteLocallyFree
     D.bundleZX.bundle D.bundleZX.isFiniteLocallyFree
   have : Epi (dualMap D.excessDualMap) := by
     rw [excessDualMap, dualMap_comp]
     exact epi_comp' h₁.epi_g h₂.epi_g
   rw [excessMap]
-  infer_instance
+  exact epi_comp' (IsIso.epi_of_iso _) (epi_comp' this (IsIso.epi_of_iso _))
 
 /-- `𝒩₁ = ker(𝒩 ⟶ i^*ℰ)` is finite locally free: the kernel of an epimorphism of finite locally
 free modules. -/
@@ -427,14 +427,14 @@ def excessDesc {T : Z.Modules} (g : dualSheaf D.bundleZX.bundle ⟶ T)
     (hg : D.excessDualMap ≫ g = 0) : dualSheaf (kernel (D.excessMap hj)) ⟶ T :=
   (CokernelCofork.IsColimit.desc' (D.shortExact_dualMap_excessMap hj).gIsCokernel g (by
     rw [← cancel_epi (D.excessDualIso hj).hom, ← Category.assoc,
-      D.excessDualIso_hom_comp_dualMap_excessMap hj, hg, Limits.comp_zero])).1
+      D.excessDualIso_hom_comp_dualMap_excessMap hj, hg, Limits.comp_zero])).val
 
 /-- `excessDesc g hg` composed with `𝒩^∨ ⟶ 𝒩₁^∨` is `g`. -/
 @[reassoc (attr := simp)]
 theorem dualMap_kernel_ι_comp_excessDesc {T : Z.Modules} (g : dualSheaf D.bundleZX.bundle ⟶ T)
     (hg : D.excessDualMap ≫ g = 0) :
     dualMap (kernel.ι (D.excessMap hj)) ≫ D.excessDesc hj g hg = g :=
-  (CokernelCofork.IsColimit.desc' (D.shortExact_dualMap_excessMap hj).gIsCokernel g _).2
+  (CokernelCofork.IsColimit.desc' (D.shortExact_dualMap_excessMap hj).gIsCokernel g _).property
 
 omit hj in
 /-- The pulled-back kernel sequence `i^*(ker σ'') ⟶ i^*((𝒩'')^∨) ⟶ i^*𝒞_{Y/X}` is a complex. -/
@@ -488,13 +488,14 @@ def excessLeft : (Scheme.Modules.pullback i).obj (conormalModule j) ⟶
     dualSheaf (kernel (D.excessMap hj)) :=
   (CokernelCofork.IsColimit.desc' (D.shortExact_pullback_kernelSequence hj).gIsCokernel
     (D.dualLeftHom ≫ dualMap (kernel.ι (D.excessMap hj)))
-    ((Category.assoc _ _ _).symm.trans (D.excessDualMap_comp_dualMap_kernel_ι hj))).1
+    ((Category.assoc _ _ _).symm.trans (D.excessDualMap_comp_dualMap_kernel_ι hj))).val
 
 /-- `i^*((𝒩'')^∨) ⟶ i^*𝒞_{Y/X} ⟶ 𝒩₁^∨` is `(𝒩'')^∨|_Z ⟶ 𝒩^∨ ⟶ 𝒩₁^∨`. -/
 theorem pullback_map_conormalSurjection_comp_excessLeft :
     (Scheme.Modules.pullback i).map D.bundleYX.conormalSurjection ≫ D.excessLeft hj =
       D.dualLeftHom ≫ dualMap (kernel.ι (D.excessMap hj)) :=
-  (CokernelCofork.IsColimit.desc' (D.shortExact_pullback_kernelSequence hj).gIsCokernel _ _).2
+  (CokernelCofork.IsColimit.desc' (D.shortExact_pullback_kernelSequence hj).gIsCokernel _
+      _).property
 
 /-- The map `𝒩₁^∨ ⟶ (𝒩')^∨` induced by `𝒩^∨ ⟶ (𝒩')^∨`. -/
 def excessRight : dualSheaf (kernel (D.excessMap hj)) ⟶ dualSheaf D.bundleZY.bundle :=
@@ -577,7 +578,7 @@ theorem shortExact_excessReductionDualLeft_excessRight :
     (S₁ := ShortComplex.mk _ _ (D.excessLeft_comp_excessRight hj))
     ((Scheme.Modules.pullback i).mapIso (conormalReflexiveIso j hj)) (Iso.refl _) (Iso.refl _)
     ?_ ?_) (D.shortExact_excessLeft_excessRight hj)
-  · show (Scheme.Modules.pullback i).map (toDoubleDual (conormalModule j)) ≫
+  · change (Scheme.Modules.pullback i).map (toDoubleDual (conormalModule j)) ≫
       (Scheme.Modules.pullback i).map (regularNormalSurjection j hj) ≫ D.excessLeft hj =
         D.excessLeft hj ≫ 𝟙 _
     rw [← Category.assoc, ← Functor.map_comp, toDoubleDual_comp_regularNormalSurjection,

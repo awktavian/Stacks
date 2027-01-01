@@ -49,6 +49,8 @@ Membership is read on the object of `Coh_{X/B}` a quotient gives, through
 * [Stacks Project, Tag 0DN4](https://stacks.math.columbia.edu/tag/0DN4)
 * [Stacks Project, Tag 027X](https://stacks.math.columbia.edu/tag/027X)
 -/
+
+attribute [local instance] AlgebraicGeometry.Space.isInvertible_invertibleTensorPower
 @[expose] public noncomputable section
 
 open CategoryTheory
@@ -65,13 +67,15 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {D : Coheren
 invertible `𝒪_X`-module, `P : ℤ → ℤ` a numerical polynomial and `n ≠ 0`.  An object
 `(T, 𝓕)` of `Coh_{X/B}` has Hilbert polynomial `m ↦ P(n m)` with respect to `L^{⊗ n}` exactly
 when it has Hilbert polynomial `P` with respect to `L`. -/
-theorem hasHilbertPolynomial_invertibleTensorPower_iff (L : Modules.{u, u} B S hS D.X.1 D.X.2)
-    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.1)
+theorem hasHilbertPolynomial_invertibleTensorPower_iff (L : Modules.{u, u} B S hS D.X.obj
+    D.X.property)
+    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS D.X.1 D.X.2).O)).property L]
+        (smallEtaleRingedSite B S hS D.X.obj D.X.property).O)).property L]
     {P : ℤ → ℤ} (hP : ∃ p : Polynomial ℚ, ∀ m : ℤ, p.eval (m : ℚ) = (P m : ℚ))
     {n : ℤ} (hn : n ≠ 0) (A : CoherentObject D) :
-    HasHilbertPolynomial (invertibleTensorPower B S hS D.X.1 D.X.2 L n) (fun m => P (n * m)) A ↔
+    HasHilbertPolynomial (invertibleTensorPower B S hS D.X.obj D.X.property L n) (fun m =>
+        P (n * m)) A ↔
       HasHilbertPolynomial L P A := by
   obtain ⟨p, hp⟩ := hP
   choose q hq using exists_polynomial_eval_eq_twistedEuler L A
@@ -83,10 +87,10 @@ end CoherentObject
 namespace QuotSituation
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  (D : QuotSituation B S hS) (L : Modules.{u, u} B S hS D.X.1 D.X.2)
-  [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.1)
+  (D : QuotSituation B S hS) (L : Modules.{u, u} B S hS D.X.obj D.X.property)
+  [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.obj)
     ((Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS D.X.1 D.X.2).O)).property L]
+      (smallEtaleRingedSite B S hS D.X.obj D.X.property).O)).property L]
 
 include hL in
 /-- Let `f : X ⟶ B` be a morphism of algebraic spaces of finite presentation, `F` a
@@ -107,14 +111,15 @@ theorem setOf_hasHilbertPolynomial_invertibleTensorPower_eq {P : ℤ → ℤ}
     (hP : ∃ p : Polynomial ℚ, ∀ m : ℤ, p.eval (m : ℚ) = (P m : ℚ)) {n : ℤ} (hn : n ≠ 0)
     (T : (BigFppfOver B S hS)ᵒᵖ) :
     letI : Stacks.SheafOfModules.IsInvertible
-        (structurePresheaf B S hS D.toCoherentSituation.X.1)
+        (structurePresheaf B S hS D.toCoherentSituation.X.obj)
         ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-          D.toCoherentSituation.X.1 D.toCoherentSituation.X.2).O)).property L := hL
-    letI := isInvertible_invertibleTensorPower B S hS D.toCoherentSituation.X.1
-      D.toCoherentSituation.X.2 L n
+          D.toCoherentSituation.X.obj D.toCoherentSituation.X.property).O)).property L := hL
+    letI := isInvertible_invertibleTensorPower B S hS D.toCoherentSituation.X.obj
+      D.toCoherentSituation.X.property L n
     {x : D.quotSitePresheaf.obj T | x.cohObject.HasHilbertPolynomial L P} =
       {x : D.quotSitePresheaf.obj T | x.cohObject.HasHilbertPolynomial
-        (invertibleTensorPower B S hS D.toCoherentSituation.X.1 D.toCoherentSituation.X.2 L n)
+        (invertibleTensorPower B S hS D.toCoherentSituation.X.obj
+            D.toCoherentSituation.X.property L n)
         (fun m => P (n * m))} :=
   Set.ext fun x => (CoherentObject.hasHilbertPolynomial_invertibleTensorPower_iff
     (D := D.toCoherentSituation) (hL := hL) L hP hn x.cohObject).symm

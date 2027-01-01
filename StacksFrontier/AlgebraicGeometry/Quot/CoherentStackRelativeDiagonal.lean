@@ -84,30 +84,30 @@ theorem coherentRelativeDiagonal_affine_finitePresentation_of_isom
     (hIsom : letI : (coherentCFG D).val.p.IsFibered :=
         (coherentCFG D).isFiberedInGroupoids.isFibered
       ∀ (U : BigFppfOver B S hS) (x x' : (coherentCFG D).val.p.Fiber U),
-        (∃ φ : (coherentToBase D.categoryData).obj x.1 ⟶
-            (coherentToBase D.categoryData).obj x'.1,
+        (∃ φ : (coherentToBase D.categoryData).obj x.val ⟶
+            (coherentToBase D.categoryData).obj x'.val,
           (baseBasedCategory D.Y).p.IsHomLift (𝟙 U) φ) →
-        ∃ (G : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-          (hG : IsAlgebraicSpace B U.left.1 U.left.2 G),
+        ∃ (G : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+          (hG : IsAlgebraicSpace B U.left.obj U.left.property G),
           Nonempty (G ⋙ uliftFunctor.{u + 1, u} ≅
             ((Over.iteratedSliceBackward U).op ⋙ (coherentCFG D).val.p.isomPresheaf x x') ⋙
               uliftFunctor.{u, u + 1}) ∧
           affineFinitePresentation B S hS (algebraicSpaceMap B S hS U
-            ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨G, hG⟩))) :
+            ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨G, hG⟩))) :
     letI 𝒴 : CatFiberedInGroupoids.{u, u + 1, u + 1, u + 1} (BigFppfOver B S hS) :=
       CatFiberedInGroupoids.mk (baseBasedCategory D.Y) hfib
     ∃ _hrep : Stack.IsRepresentableByAlgebraicSpaces B S hS
         (Stack.relativeDiagonalBasedFunctor B S hS (coherentCFG D) 𝒴
           (coherentToBase D.categoryData)),
       ∀ (U : BigFppfOver B S hS)
-        (y : BigFppfOver B U.left.1 U.left.2 ⥤
+        (y : BigFppfOver B U.left.obj U.left.property ⥤
           (Stack.twoFibreProduct B S hS 𝒴 (coherentCFG D) (coherentCFG D)
             (coherentToBase D.categoryData) (coherentToBase D.categoryData)).val.obj)
         (_hy : y ⋙ (Stack.twoFibreProduct B S hS 𝒴 (coherentCFG D) (coherentCFG D)
             (coherentToBase D.categoryData) (coherentToBase D.categoryData)).val.p =
           Over.map U.hom)
-        (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-        (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+        (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+        (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom) (coherentCFG D).val.p
             (Stack.twoFibreProduct B S hS 𝒴 (coherentCFG D) (coherentCFG D)
@@ -116,9 +116,11 @@ theorem coherentRelativeDiagonal_affine_finitePresentation_of_isom
               (coherentToBase D.categoryData)).toFunctor)
           (presheafOfCategories (F ⋙ typeToCat)).p) →
         IsAffineHom B S hS (algebraicSpaceMap B S hS U
-            ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)).hom ∧
+            ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
+                ⟨F, hF⟩)).hom ∧
           IsFinitePresentation B S hS (algebraicSpaceMap B S hS U
-            ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)).hom := by
+            ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
+                ⟨F, hF⟩)).hom := by
   have : (baseBasedCategory D.Y).p.Faithful := baseBasedCategory_faithful D.Y
   exact Stack.exists_isRepresentable_and_prop_relativeDiagonal_of_faithful B S hS (coherentCFG D)
     (CatFiberedInGroupoids.mk (baseBasedCategory D.Y) hfib) (coherentToBase D.categoryData)

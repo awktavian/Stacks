@@ -71,19 +71,19 @@ def degreeZeroFieldAddEquiv :
     degreeZeroAddSubgroup B hX hk f σ hσ (fieldObj B hk K hK) ≃+
       picardDegreeZero K (fieldCurve B hX hk f K hK)
         (topologicalKrullDim_fieldCurve_le B hX hk f K hK) where
-  toFun ξ := ⟨picardFieldAddEquiv B hX hk f σ hσ K hK ξ.1, by
+  toFun ξ := ⟨picardFieldAddEquiv B hX hk f σ hσ K hK ξ.val, by
     have hne : Nonempty ((BigFppfOver.toScheme B (Spec (.of k)) hk).obj (fieldObj B hk K hK)) :=
       inferInstanceAs (Nonempty (Spec (.of K)))
-    exact (curveFibreDegree_fieldObj B hX hk f σ hσ K hK ξ.1 hne.some).symm.trans
-      (ξ.2 hne.some)⟩
-  invFun y := ⟨(picardFieldAddEquiv B hX hk f σ hσ K hK).symm y.1, fun t => by
+    exact (curveFibreDegree_fieldObj B hX hk f σ hσ K hK ξ.val hne.some).symm.trans
+      (ξ.property hne.some)⟩
+  invFun y := ⟨(picardFieldAddEquiv B hX hk f σ hσ K hK).symm y.val, fun t => by
     change curveFibreDegree B hX hk f σ hσ (fieldObj B hk K hK)
-      ((picardFieldAddEquiv B hX hk f σ hσ K hK).symm y.1) t = 0
+      ((picardFieldAddEquiv B hX hk f σ hσ K hK).symm y.val) t = 0
     rw [curveFibreDegree_fieldObj, AddEquiv.apply_symm_apply]
-    exact y.2⟩
+    exact y.property⟩
   left_inv ξ := Subtype.ext (AddEquiv.symm_apply_apply _ _)
   right_inv y := Subtype.ext (AddEquiv.apply_symm_apply _ _)
-  map_add' ξ η := Subtype.ext (map_add (picardFieldAddEquiv B hX hk f σ hσ K hK) ξ.1 η.1)
+  map_add' ξ η := Subtype.ext (map_add (picardFieldAddEquiv B hX hk f σ hσ K hK) ξ.val η.val)
 
 end Stacks.PicardFunctor
 

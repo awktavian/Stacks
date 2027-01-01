@@ -50,10 +50,10 @@ theorem Topology.isConstructible_iff_exists_finset_biUnion_inter_compl {s : Set 
     obtain ⟨t, rfl⟩ := (BooleanSubalgebra.mem_closure_iff_sup_sdiff
       isSublattice_isOpen_and_isRetrocompact bot_mem_isOpen_and_isRetrocompact
       top_mem_isOpen_and_isRetrocompact).mp hs
-    refine ⟨t.image fun q ↦ (q.1.1, q.2.1), ?_, ?_⟩
+    refine ⟨t.image fun q ↦ (q.1.val, q.2.val), ?_, ?_⟩
     · intro p hp
       obtain ⟨q, -, rfl⟩ := Finset.mem_image.mp hp
-      exact ⟨q.1.2.1, q.1.2.2, q.2.2.1, q.2.2.2⟩
+      exact ⟨q.1.property.1, q.1.property.2, q.2.property.1, q.2.property.2⟩
     · rw [Finset.set_biUnion_finset_image, Finset.sup_set_eq_biUnion]
       simp [Set.sdiff_eq]
   · rintro ⟨t, ht, rfl⟩

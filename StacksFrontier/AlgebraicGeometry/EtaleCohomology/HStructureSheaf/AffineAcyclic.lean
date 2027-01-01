@@ -48,11 +48,6 @@ universe u
 
 namespace AlgebraicGeometry.BigHOver
 
--- The global instance `Stacks.Cohomology.SiteModules.moduleSheavesAbelian` is stated at a module
--- universe that is a `max` of four universes, against which `Abelian (SheafOfModules.{u + 1} _)`
--- leaves a stuck universe constraint; the instance used here is Mathlib's.
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 variable (B : BigHSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- **The fppf sheaf of rings `𝒪^{perf} = colim_F 𝒪`**, as a sheaf of rings for the fppf topology:
@@ -85,11 +80,11 @@ theorem isZero_rightDerived_sheafSections_perfectionModule (U : BigHOver B S hS)
       n).obj ((SheafOfModules.toSheaf _).obj (perfectionModule B S hS))) := by
   refine Stacks.CechSite.isZero_rightDerived_sheafSections_of_cechCohomology_isZero.{0, u, u, u + 1}
     (fppfTopology B S hS) {V | IsAffine ((BigHOver.toScheme B S hS).obj V)}
-    (fun V ↦ {E | IsStandardFppf B S hS E.1})
+    (fun V ↦ {E | IsStandardFppf B S hS E.val})
     (fun _ _ _ _ ↦ inferInstance) (fun E hE ↦ ?_) (fun V hV R hR ↦ ?_)
     ((SheafOfModules.toSheaf _).obj (perfectionModule B S hS)) (fun E hE q hq ↦ ?_) U hU n hn
   · obtain ⟨hU', hX⟩ := IsStandardFppf.isAffine hE
-    exact ⟨hU', hX, fun q i ↦ isAffine_toScheme_piObj hU' E.1 hX q i⟩
+    exact ⟨hU', hX, fun q i ↦ isAffine_toScheme_piObj hU' E.val hX q i⟩
   · obtain ⟨E, hE, hER⟩ := exists_isStandardFppf_sieve₀_le hV hR
     exact ⟨⟨E, hE.sieve₀_mem_fppfTopology⟩, hE, hER⟩
   · exact isZero_cechCohomology_awn p hSp hE q hq

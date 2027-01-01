@@ -67,7 +67,7 @@ theorem exists_isSystemOfParameters_stalk_eq_of_isStrictNormalCrossingsDivisor
     (Scheme.IdealSheafData.range_subschemeι (I := D)).ge hx
   obtain ⟨hreg, rs, r, hrs, hgen, hr1, hrle, hker⟩ := hD.2 y
   obtain ⟨U, hxU⟩ := exists_affineOpens_mem (D.subschemeι y)
-  have hstalk := AlgebraicGeometry.stalk_ker_eq_of_affine_target D.subschemeι y U.1 U.2 hxU
+  have hstalk := AlgebraicGeometry.stalk_ker_eq_of_affine_target D.subschemeι y U.val U.property hxU
   rw [Scheme.IdealSheafData.ker_subschemeι] at hstalk
   exact ⟨hreg, rs, r, hrs, hgen, hr1, hrle, hstalk.trans hker⟩
 

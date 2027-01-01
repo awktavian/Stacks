@@ -74,10 +74,10 @@ theorem exists_fg_invariant_submodule_of_qcqs (hqc : IsQuasiCompactSpace B S hS 
       Submodule.span (chartRing B S hS X hX T₂) (chartRes F g₁ '' (M : Set _)) =
         Submodule.span (chartRing B S hS X hX T₂) (chartRes F g₂ '' (M : Set _)) := by
   obtain ⟨D, hD⟩ := (chartExtensionProperty_id B.contains_terminal hqc hqs hF).exists_forall_mem
-    hF s (fun _ => T) (fun _ => T.1.hom) (fun _ => Category.comp_id _) (fun _ => hT) id
-  refine ⟨D.obj T T.1.hom (Category.comp_id _), D.fg_obj hF hT _ _, fun x hx => hD x hx, ?_⟩
-  rw [← D.obj_eq_span hF hT hT₂ g₁ T.1.hom (Category.comp_id _),
-    ← D.obj_eq_span hF hT hT₂ g₂ T.1.hom (Category.comp_id _)]
+    hF s (fun _ => T) (fun _ => T.obj.hom) (fun _ => Category.comp_id _) (fun _ => hT) id
+  refine ⟨D.obj T T.obj.hom (Category.comp_id _), D.fg_obj hF hT _ _, fun x hx => hD x hx, ?_⟩
+  rw [← D.obj_eq_span hF hT hT₂ g₁ T.obj.hom (Category.comp_id _),
+    ← D.obj_eq_span hF hT hT₂ g₂ T.obj.hom (Category.comp_id _)]
   exact D.obj.congr T₂ ((CostructuredArrow.w g₁.hom).trans (CostructuredArrow.w g₂.hom).symm) _ _
 
 variable (B S hS) in
@@ -87,35 +87,39 @@ of functions of the chart). For a pair of maps `g₁, g₂ : T₂ ⟶ T` of affi
 the family have equal extensions along the two restrictions `𝒪(T) → 𝒪(T₂)`. The family is the
 set of all such ideals contained in the defining ideal, ordered by inclusion. -/
 theorem exists_directed_fg_invariant_ideals (X' : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X'.1) (hqc : IsQuasiCompactSpace B S hS X'.1)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X'.1)
-    {T T₂ : SmallEtale B S hS X'.1} (hT : IsAffine (chartScheme T))
+    (Z : ClosedSubspaces B S hS X'.obj) (hqc : IsQuasiCompactSpace B S hS X'.obj)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X'.obj)
+    {T T₂ : SmallEtale B S hS X'.obj} (hT : IsAffine (chartScheme T))
     (hT₂ : IsAffine (chartScheme T₂)) (g₁ g₂ : T₂ ⟶ T) :
     ∃ (ι : Type u) (_ : Preorder ι) (_ : IsDirected ι (· ≤ ·)) (_ : Nonempty ι)
-      (K : ι → Ideal (chartRing B S hS X'.1 X'.2 T)), Monotone K ∧
-      (∀ i, (K i).map (chartRestrict (hF := X'.2) g₁) =
-        (K i).map (chartRestrict (hF := X'.2) g₂)) ∧
+      (K : ι → Ideal (chartRing B S hS X'.obj X'.property T)), Monotone K ∧
+      (∀ i, (K i).map (chartRestrict (hF := X'.property) g₁) =
+        (K i).map (chartRestrict (hF := X'.property) g₂)) ∧
       (∀ i, (K i).FG) ∧ ⨆ i, K i = definingIdealAt B S hS X' Z (Opposite.op T) := by
   classical
-  let I : Ideal (chartRing B S hS X'.1 X'.2 T) := definingIdealAt B S hS X' Z (Opposite.op T)
-  let I₂ : Ideal (chartRing B S hS X'.1 X'.2 T₂) := definingIdealAt B S hS X' Z (Opposite.op T₂)
-  let ι := {J : Ideal (chartRing B S hS X'.1 X'.2 T) // J.FG ∧ J ≤ I ∧
-    J.map (chartRestrict (hF := X'.2) g₁) = J.map (chartRestrict (hF := X'.2) g₂)}
-  have hdir : IsDirected ι (· ≤ ·) := ⟨fun J J' => ⟨⟨J.1 ⊔ J'.1, Submodule.FG.sup J.2.1 J'.2.1,
-    sup_le J.2.2.1 J'.2.2.1, by rw [Ideal.map_sup, Ideal.map_sup, J.2.2.2, J'.2.2.2]⟩,
-    le_sup_left (a := J.1), le_sup_right (b := J'.1)⟩⟩
+  let I : Ideal (chartRing B S hS X'.obj X'.property T) :=
+    definingIdealAt B S hS X' Z (Opposite.op T)
+  let I₂ : Ideal (chartRing B S hS X'.obj X'.property T₂) :=
+    definingIdealAt B S hS X' Z (Opposite.op T₂)
+  let ι := {J : Ideal (chartRing B S hS X'.obj X'.property T) // J.FG ∧ J ≤ I ∧
+    J.map (chartRestrict (hF := X'.property) g₁) = J.map (chartRestrict (hF := X'.property) g₂)}
+  have hdir : IsDirected ι (· ≤ ·) :=
+    ⟨fun J J' => ⟨⟨J.val ⊔ J'.val, Submodule.FG.sup J.property.1 J'.property.1,
+      sup_le J.property.2.1 J'.property.2.1, by
+        rw [Ideal.map_sup, Ideal.map_sup, J.property.2.2, J'.property.2.2]⟩,
+      le_sup_left (a := J.val), le_sup_right (b := J'.val)⟩⟩
   have hne : Nonempty ι := ⟨⟨⊥, Submodule.fg_bot, bot_le, by rw [Ideal.map_bot, Ideal.map_bot]⟩⟩
-  refine ⟨ι, inferInstance, hdir, hne, Subtype.val, fun _ _ h => h, fun J => J.2.2.2,
-    fun J => J.2.1, le_antisymm (iSup_le fun J => J.2.2.1) fun a ha => ?_⟩
+  refine ⟨ι, inferInstance, hdir, hne, Subtype.val, fun _ _ h => h, fun J => J.property.2.2,
+    fun J => J.property.1, le_antisymm (iSup_le fun J => J.property.2.1) fun a ha => ?_⟩
   let F := (definingIdealSheaf B S hS X' Z).toSheafOfModules
   obtain ⟨M, hMfg, hsM, hM⟩ := exists_fg_invariant_submodule_of_qcqs (F := F) hqc hqs
     (definingIdealSheaf_isCartesianOnAffineCharts B S hS X' Z) hT hT₂ g₁ g₂
     {(⟨a, ha⟩ : I)}
-  let M' : Submodule (chartRing B S hS X'.1 X'.2 T) I := M
-  let J : Ideal (chartRing B S hS X'.1 X'.2 T) := M'.map I.subtype
-  have key : ∀ g : T₂ ⟶ T, J.map (chartRestrict (hF := X'.2) g) =
-      (Submodule.span (chartRing B S hS X'.1 X'.2 T₂) (chartRes F g '' (M : Set _)) :
-        Submodule (chartRing B S hS X'.1 X'.2 T₂) I₂).map I₂.subtype := by
+  let M' : Submodule (chartRing B S hS X'.obj X'.property T) I := M
+  let J : Ideal (chartRing B S hS X'.obj X'.property T) := M'.map I.subtype
+  have key : ∀ g : T₂ ⟶ T, J.map (chartRestrict (hF := X'.property) g) =
+      (Submodule.span (chartRing B S hS X'.obj X'.property T₂) (chartRes F g '' (M : Set _)) :
+        Submodule (chartRing B S hS X'.obj X'.property T₂) I₂).map I₂.subtype := by
     intro g
     rw [Submodule.map_span, Ideal.map]
     congr 1
@@ -126,11 +130,12 @@ theorem exists_directed_fg_invariant_ideals (X' : AlgebraicSpaces B S hS)
       exact ⟨chartRes F g x, ⟨x, hx, rfl⟩, rfl⟩
     · rintro ⟨_, ⟨x, hx, rfl⟩, rfl⟩
       exact ⟨x, hx, rfl⟩
-  have hJ : J ∈ {J : Ideal (chartRing B S hS X'.1 X'.2 T) | J.FG ∧ J ≤ I ∧
-      J.map (chartRestrict (hF := X'.2) g₁) = J.map (chartRestrict (hF := X'.2) g₂)} :=
+  have hJ : J ∈ {J : Ideal (chartRing B S hS X'.obj X'.property T) | J.FG ∧ J ≤ I ∧
+      J.map (chartRestrict (hF := X'.property) g₁) =
+        J.map (chartRestrict (hF := X'.property) g₂)} :=
     ⟨hMfg.map _, Submodule.map_subtype_le _ _, by
       rw [key, key]; exact congrArg (Submodule.map I₂.subtype) hM⟩
-  exact le_iSup (fun J : ι => J.1) ⟨J, hJ⟩
+  exact le_iSup (fun J : ι => J.val) ⟨J, hJ⟩
     ⟨⟨a, ha⟩, hsM (Finset.mem_coe.2 (Finset.mem_singleton_self _)), rfl⟩
 
 end AlgebraicGeometry.Space

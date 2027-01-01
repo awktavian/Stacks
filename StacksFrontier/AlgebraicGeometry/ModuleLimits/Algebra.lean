@@ -124,7 +124,7 @@ lemma iSup_img_eq_top {d : Cocone G} (hd : IsColimit d) :
   intro x _
   have h := ConcreteCategory.congr_hom key x
   rw [ConcreteCategory.comp_apply, ConcreteCategory.id_apply] at h
-  exact h ▸ (hd.desc (coconeRange d) x).2
+  exact h ▸ (hd.desc (coconeRange d) x).property
 
 variable [IsFiltered K]
 

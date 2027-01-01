@@ -77,7 +77,7 @@ private noncomputable def component (d : ℤ) : X →+ X where
     simp only [DirectSum.decompose_add, DirectSum.add_apply, AddMemClass.coe_add]
 
 private lemma component_mem (d : ℤ) (x : X) : component 𝒳 d x ∈ 𝒳 d :=
-  (DirectSum.decompose 𝒳 x d).2
+  (DirectSum.decompose 𝒳 x d).property
 
 private lemma component_of_mem_same {d : ℤ} {x : X} (hx : x ∈ 𝒳 d) : component 𝒳 d x = x :=
   DirectSum.decompose_of_mem_same 𝒳 hx
@@ -97,8 +97,8 @@ private lemma component_comp (f : X →ₗ[A] Y) (hf : ∀ (d : ℤ) (x : X), x 
   | @homogeneous i x =>
     by_cases h : i = d
     · subst h
-      rw [component_of_mem_same 𝒳 x.2, component_of_mem_same 𝒴 (hf _ _ x.2)]
-    · rw [component_of_mem_ne 𝒳 x.2 h, component_of_mem_ne 𝒴 (hf _ _ x.2) h, map_zero]
+      rw [component_of_mem_same 𝒳 x.property, component_of_mem_same 𝒴 (hf _ _ x.property)]
+    · rw [component_of_mem_ne 𝒳 x.property h, component_of_mem_ne 𝒴 (hf _ _ x.property) h, map_zero]
   | add x y hx hy => simp [hx, hy]
 
 /-- A degree-preserving surjection of graded modules is surjective in every degree. -/

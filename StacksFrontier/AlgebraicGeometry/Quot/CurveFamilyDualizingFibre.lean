@@ -48,6 +48,15 @@ over any point of `S` has cohomology sheaves only in degree `-1`.
 * [Stacks Project, Tag 0BS3](https://stacks.math.columbia.edu/tag/0BS3)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_representedZariskiModulePullback
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteColimits_representedZariskiModulePullback
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteLimits_representedZariskiModulePullback
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 -- This file uses the locally small derived-category models below, which are not
 -- global instances (see `StacksFrontier.Homology.DerivedCategory.LocallySmall`):
 -- `D(𝒪_X)` for a scheme.
@@ -59,9 +68,6 @@ open CategoryTheory CategoryTheory.Limits
 
 universe u
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -69,8 +75,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 attribute [local instance] Stacks.hasSheafCompose_forget₂_commRingCat
   RingedSite.sliceHasSheafify RingedSite.sliceWEqualsLocallyBijective
 
-attribute [local instance 5000] SmallEtale.instHasSheafify SmallEtale.instWEqualsLocallyBijective
-  SheafOfModules.instAbelian
+attribute [local instance 5000] SmallEtale.instHasSheafify
+  SmallEtale.instWEqualsLocallyBijective
 
 section
 
@@ -82,7 +88,7 @@ def representedDualityDerivedStructureSheafIso (T : BigFppfOver B S hS) :
     (representedDualityQuasicoherentDerivedEquivalence B S hS T).functor.obj
         (Stacks.Duality.DerivedPushforward.derivedStructureSheaf
           (representedSchemeRepresentedZariskiRingedToposHom B S hS T)) ≅
-      derivedStructureSheaf B S hS (schemeSpace T).1 (schemeSpace T).2 := by
+      derivedStructureSheaf B S hS (schemeSpace T).obj (schemeSpace T).property := by
   refine ObjectProperty.isoMk _ ?_
   let O₀ :=
     SheafOfModules.unit (representedSchemeRepresentedZariskiRingedToposHom B S hS T).ringCatSheaf
@@ -115,8 +121,8 @@ theorem isZero_homology_representedDualityQuasicoherentDerivedEquivalence_functo
         (Stacks.Injectives.hasDerivedCategory_of_isGrothendieckAbelian _) i).mapIso
         ((Stacks.Injectives.grothendieckModelEquiv _).counitIso.app M.obj))
   let := HasDerivedCategory.standard (SheafOfModules
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS (schemeSpace T).1
-      (schemeSpace T).2).O))
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS (schemeSpace T).obj
+      (schemeSpace T).property).O))
   exact (Functor.map_isZero
       (representedZariskiModulePullbackRepresentedZariskiPullbackExact B S hS T) h₀).of_iso
     ((representedZariskiDerivedPullbackHomologyIso B S hS T i).app
@@ -138,7 +144,7 @@ def homologyRepresentedDualityQuasicoherentDerivedEquivalenceFunctorObjIso
     HasDerivedCategory.standard (representedSchemeRepresentedZariskiRingedToposHom B S hS T).Modules
   letI := HasDerivedCategory.standard (SheafOfModules
     (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS (schemeSpace T).1 (schemeSpace T).2).O))
+      (smallEtaleRingedSite B S hS (schemeSpace T).obj (schemeSpace T).property).O))
   let C := (representedSchemeRepresentedZariskiRingedToposHom B S hS T).Modules
   let N := (Stacks.Injectives.grothendieckModelEquiv C).inverse.obj M.obj
   let e₀ : (DerivedCategory.homologyFunctor C i).obj N ≅
@@ -158,7 +164,9 @@ attribute [local instance 10000] HasDerivedCategory.standard
 /-- An étale derived pullback carries an object with vanishing `i`-th cohomology sheaf to one with
 vanishing `i`-th cohomology sheaf. -/
 theorem isZero_homology_smallEtaleDerivedModulePullback_of_isEtale {X Y : AlgebraicSpaces B S hS}
-    (a : X ⟶ Y) (ha : IsEtale B S hS a.hom) (K : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2))
+    (a : X ⟶
+        Y) (ha : IsEtale B S hS a.hom) (K : DerivedCategory
+        (Modules.{u, u} B S hS Y.obj Y.property))
     (i : ℤ) (hK : IsZero ((DerivedCategory.homologyFunctor _ i).obj K)) :
     IsZero ((DerivedCategory.homologyFunctor _ i).obj
       ((smallEtaleDerivedModulePullback B S hS a).obj K)) := by
@@ -174,7 +182,8 @@ theorem isZero_homology_smallEtaleDerivedModulePullback_of_isEtale {X Y : Algebr
 along `b` implies that along `c`. -/
 private theorem isZero_homology_smallEtaleDerivedModulePullback_of_comp_eq
     {X Y Z : AlgebraicSpaces B S hS} (a : X ⟶ Y) (b : Y ⟶ Z) (c : X ⟶ Z) (h : a ≫ b = c)
-    (ha : IsEtale B S hS a.hom) (K : DerivedCategory (Modules.{u, u} B S hS Z.1 Z.2)) (i : ℤ)
+    (ha : IsEtale B S hS a.hom) (K : DerivedCategory
+        (Modules.{u, u} B S hS Z.obj Z.property)) (i : ℤ)
     (hK : IsZero ((DerivedCategory.homologyFunctor _ i).obj
       ((smallEtaleDerivedModulePullback B S hS b).obj K))) :
     IsZero ((DerivedCategory.homologyFunctor _ i).obj
@@ -215,8 +224,8 @@ theorem isZero_homology_quasicoherentDerivedRightAdjoint_representedSpaceMap
             (representedSchemeRepresentedZariskiRingedToposHom B S hS T))).obj)) :
     IsZero ((@DerivedCategory.homologyFunctor _ _ _ (HasDerivedCategory.standard _) i).obj
       ((quasicoherentDerivedRightAdjoint hZ (schemeSpaceMap g) hXqc hXqs hYqs).obj
-        (derivedStructureSheaf B S hS (schemeSpace T).1
-          (schemeSpace T).2)).obj) := by
+        (derivedStructureSheaf B S hS (schemeSpace T).obj
+          (schemeSpace T).property)).obj) := by
   have : CompactSpace (B.inclusion.obj T'.left) :=
     compactSpace_of_isQuasiCompactSpace_yoneda_obj B S hS hXqc
   have : QuasiSeparatedSpace (B.inclusion.obj T'.left) :=
@@ -261,8 +270,8 @@ def homologyQuasicoherentDerivedRightAdjointRepresentedSpaceMapIso
         (B.inclusion.map g.left)
     (@DerivedCategory.homologyFunctor _ _ _ (HasDerivedCategory.standard _) i).obj
         ((quasicoherentDerivedRightAdjoint hZ (schemeSpaceMap g) hXqc hXqs hYqs).obj
-          (derivedStructureSheaf B S hS (schemeSpace T).1
-            (schemeSpace T).2)).obj ≅
+          (derivedStructureSheaf B S hS (schemeSpace T).obj
+            (schemeSpace T).property)).obj ≅
       (representedZariskiModulePullbackRepresentedZariskiPullbackExact B S hS T').obj
         ((DerivedCategory.homologyFunctor
           (representedSchemeRepresentedZariskiRingedToposHom B S hS T').Modules i).obj
@@ -301,8 +310,8 @@ variable {B : BigFppfSite.{u}} {hZ : B.Contains integerBase}
 attribute [local instance] Stacks.hasSheafCompose_forget₂_commRingCat
   RingedSite.sliceHasSheafify RingedSite.sliceWEqualsLocallyBijective
 
-attribute [local instance 5000] SmallEtale.instHasSheafify SmallEtale.instWEqualsLocallyBijective
-  SheafOfModules.instAbelian
+attribute [local instance 5000] SmallEtale.instHasSheafify
+  SmallEtale.instWEqualsLocallyBijective
 
 /-- **The relative dualizing complex of a Cohen–Macaulay curve over a field.** Let `Y ⟶ Spec k`
 be a family of curves over a field which is Cohen–Macaulay of relative dimension one. Then every
@@ -328,14 +337,14 @@ theorem CurveFamily.isZero_homology_relativeDualizingComplex_of_base_eq (Y : Cur
   have hg₀ : yoneda.map g₀ = e.hom ≫ toBase.hom := Yoneda.fullyFaithful.map_preimage _
   have hcomm : e'.hom ≫ toBase = schemeSpaceMap g₀ ≫ 𝟙 _ := by
     refine ObjectProperty.hom_ext _ ?_
-    show e.hom ≫ toBase.hom = yoneda.map g₀ ≫ 𝟙 _
+    change e.hom ≫ toBase.hom = yoneda.map g₀ ≫ 𝟙 _
     rw [hg₀]
     exact (Category.comp_id _).symm
   have sq : IsPullback e'.hom (schemeSpaceMap g₀) toBase (𝟙 _) :=
     @IsPullback.of_horiz_isIso _ _ _ _ _ _ _ _ _ _ inferInstance (IsIso.id _) ⟨hcomm⟩
   have : IsAffine ((BigFppfOver.toScheme B integerBase hZ).obj T) :=
     (inferInstance : IsAffine (Spec (.of k)))
-  have hY' : IsAffineSpace B integerBase hZ (schemeSpace T).1 :=
+  have hY' : IsAffineSpace B integerBase hZ (schemeSpace T).obj :=
     isAffineSpace_yoneda B integerBase hZ T inferInstance
   have hpr' : Space.IsProper B integerBase hZ (schemeSpaceMap g₀).hom :=
     (isProper_isStableUnderBaseChange B integerBase hZ).of_isPullback sq hproper
@@ -379,7 +388,7 @@ theorem CurveFamily.isZero_homology_relativeDualizingComplex_of_base_eq (Y : Cur
       exact Stacks.Duality.isZero_homology_dualizingComplexOverField_of_isCohenMacaulay
         ((BigFppfOver.toScheme B integerBase hZ).map g₀) hcm hequi (by exact_mod_cast hdim') i hi
     · have : IsEmpty ((BigFppfOver.toScheme B integerBase hZ).obj X₀) := not_nonempty_iff.1 hne
-      have : IsEmpty (points B integerBase hZ (schemeSpace X₀).1) :=
+      have : IsEmpty (points B integerBase hZ (schemeSpace X₀).obj) :=
         (pointsEquivScheme B integerBase hZ X₀).isEmpty
       exact isZero_of_supportOfSheaf_eq_empty B integerBase hZ (schemeSpace X₀) _
         (Set.eq_empty_of_isEmpty _)
@@ -406,7 +415,7 @@ theorem CurveFamily.isZero_homology_smallEtaleDerivedModulePullback_pullbackFst
         (ObjectProperty.homMk (pullback.fst X.toBase.hom (yoneda.map r)) :
           (⟨_, hP⟩ : AlgebraicSpaces B integerBase hZ) ⟶ X.total)).obj D.ω)) := by
   obtain ⟨Y, hYR, φ, hφ⟩ :=
-    Functor.IsFiberedInGroupoids.exists_lift_eqToHom (curvesFiberedCategory B hZ).2 X r
+    Functor.IsFiberedInGroupoids.exists_lift_eqToHom (curvesFiberedCategory B hZ).property X r
   change Y.base = R at hYR
   subst hYR
   have hr : r = φ.baseMap := by
@@ -425,7 +434,7 @@ theorem CurveFamily.isZero_homology_smallEtaleDerivedModulePullback_pullbackFst
   have hj : j'.inv ≫ φ.totalMap = ObjectProperty.homMk (pullback.fst X.toBase.hom
       (yoneda.map φ.baseMap)) := by
     refine ObjectProperty.hom_ext _ ?_
-    show j.inv ≫ φ.totalMap.hom = pullback.fst _ _
+    change j.inv ≫ φ.totalMap.hom = pullback.fst _ _
     exact hpb.isoPullback_inv_fst
   exact isZero_homology_smallEtaleDerivedModulePullback_of_comp_eq j'.inv φ.totalMap _ hj
     (isEtale_hom_of_isIso B integerBase hZ j'.inv) _ i h₀

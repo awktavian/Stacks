@@ -36,6 +36,12 @@ along the two composite horizontal legs.
 * [Stacks Project, Tag 0E47](https://stacks.math.columbia.edu/tag/0E47)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_modulePullback
+attribute [local instance] AlgebraicGeometry.Space.additive_toposModulePushforward
+attribute [local instance] AlgebraicGeometry.Space.modules_enoughInjectives
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -44,7 +50,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] HasDerivedCategory.standard enoughInjectives_modules
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -66,12 +71,12 @@ object, is the composite of the descents of the two squares' base change maps, r
 comparisons of the derived inverse images along the two composite horizontal legs. -/
 theorem toposModuleDerivedBaseChange_horizontal (comm : g' ≫ f = f' ≫ g)
     (comm' : g'' ≫ f' = f'' ≫ h)
-    (M : DerivedCategory.Plus (Modules.{u, u} B S hS X.1 X.2)) :
+    (M : DerivedCategory.Plus (Modules.{u, u} B S hS X.obj X.property)) :
     (Stacks.Cohomology.BaseChange.derived (toposModulePushforward f) (toposModulePushforward f'')
           (modulePullback B S hS (h ≫ g)) (modulePullback B S hS (g'' ≫ g'))
           (toposModuleBaseChangeMap f (h ≫ g) f'' (g'' ≫ g')
             (pasteBaseComm f g f' g' h f'' g'' comm comm'))
-          (asIso (modulePullback B S hS (h ≫ g)).rightDerivedFunctorPlusUnit)).app M =
+          (asIso (modulePullback B S hS (h ≫ g)).rightDerivedFunctorPlusUnith)).app M =
       (Functor.rightDerivedFunctorPlusCompIsoOfExact (modulePullback B S hS g)
             (modulePullback B S hS h) (modulePullback B S hS (h ≫ g))
             (modulePullbackCompIso B S hS h g)).inv.app
@@ -81,21 +86,21 @@ theorem toposModuleDerivedBaseChange_horizontal (comm : g' ≫ f = f' ≫ g)
               (toposModulePushforward f')
               (modulePullback B S hS g) (modulePullback B S hS g')
               (toposModuleBaseChangeMap f g f' g' comm)
-              (asIso (modulePullback B S hS g).rightDerivedFunctorPlusUnit)).app M) ≫
+              (asIso (modulePullback B S hS g).rightDerivedFunctorPlusUnith)).app M) ≫
           (Stacks.Cohomology.BaseChange.derived (toposModulePushforward f')
               (toposModulePushforward f'')
               (modulePullback B S hS h) (modulePullback B S hS g'')
               (toposModuleBaseChangeMap f' h f'' g'' comm')
-              (asIso (modulePullback B S hS h).rightDerivedFunctorPlusUnit)).app
+              (asIso (modulePullback B S hS h).rightDerivedFunctorPlusUnith)).app
               ((modulePullback B S hS g').rightDerivedFunctorPlus.obj M) ≫
             (toposModulePushforward f'').rightDerivedFunctorPlus.map
               ((Functor.rightDerivedFunctorPlusCompIsoOfExact (modulePullback B S hS g')
                 (modulePullback B S hS g'') (modulePullback B S hS (g'' ≫ g'))
                 (modulePullbackCompIso B S hS g'' g')).hom.app M) :=
   Stacks.Cohomology.BaseChange.derived_eq_derivedPaste_app_named
-    (Modules.{u, u} B S hS X.1 X.2) (Modules.{u, u} B S hS X'.1 X'.2)
-    (Modules.{u, u} B S hS X''.1 X''.2) (Modules.{u, u} B S hS Y.1 Y.2)
-    (Modules.{u, u} B S hS Y'.1 Y'.2) (Modules.{u, u} B S hS Y''.1 Y''.2)
+    (Modules.{u, u} B S hS X.obj X.property) (Modules.{u, u} B S hS X'.obj X'.property)
+    (Modules.{u, u} B S hS X''.obj X''.property) (Modules.{u, u} B S hS Y.obj Y.property)
+    (Modules.{u, u} B S hS Y'.obj Y'.property) (Modules.{u, u} B S hS Y''.obj Y''.property)
     (toposModulePushforward f) (toposModulePushforward f') (toposModulePushforward f'')
     (modulePullback B S hS g) (modulePullback B S hS h) (modulePullback B S hS (h ≫ g))
     (modulePullback B S hS g') (modulePullback B S hS g'') (modulePullback B S hS (g'' ≫ g'))

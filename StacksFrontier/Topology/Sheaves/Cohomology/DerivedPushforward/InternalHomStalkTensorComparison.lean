@@ -51,31 +51,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-attribute [local implicit_reducible] CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf
-
--- The two `Ring` structures on the stalk ring `𝒪_{X,x}` — the one the `RingCat`-valued stalk
--- carries and `CommRing.toRing` of `stalkCommRing` — differ by nothing but the unfolding of
--- `Stacks.SheafOfModules.Tensor.ringSheaf`: `StacksDraft.StalkTensor.commRing_stalk_ringSheaf` is
--- `StacksDraft.StalkTensor.commRing_stalk` at `X.sheaf.obj ⋙ forget₂ CommRingCat RingCat`, which
--- is the explicit constructor argument of `Tensor.ringSheaf X.sheaf`, and both of those are
--- instances and so already unfold at `TransparencyMode.instances`.  `Tensor.ringSheaf` itself is
--- an ordinary `def`, so without this the two meet only at `implicit` transparency — strictly
--- above `.instances` — and instance *search* cannot cross between them.  That is what made
--- `(ringTensor X x).Additive` unsynthesizable in `pointStalkTensorComplexIso`, whose `B` is fixed
--- at the `RingCat` spelling by `pointStalk`.
---
--- Restored.  The seat was removed on the strength of a declaration-site `@[reducible]` on
--- `Tensor.ringSheaf`, since reverted (`a8c969ee9f820`, "revert the declaration-site
--- `@[reducible]` and restore the 59 file-local attribute entries"), so the paragraph above
--- applies again verbatim.  Naming the module category at the matching `Ring` instance instead
--- (`letI : Ring (stalkRing X x) := @CommRing.toRing _ (stalkCommRing X x)` in an abbreviation
--- for `ModuleCat.{u} (stalkRing X x)`) does remove `(ringTensor X x).Additive` outright, but it
--- migrates the burden along the equivalence's instance set rather than discharging it: the
--- `PreservesColimitsOfShape` and `PreservesFiniteLimits` instances for the stalk functor are
--- themselves declared at the `RingCat`-stalk naming, and come back unsynthesizable in turn.
-attribute [local instance_reducible] Stacks.SheafOfModules.Tensor.ringSheaf
-
 section Generic
 
 open Stacks.SheafOfModules.KFlatStalkCriterion
@@ -92,7 +67,8 @@ abbrev stalkOver : SheafOfModules.{u} (structureSheafRing Y) ⥤ ModuleCat.{u} R
 `(a ⊗_{𝒪_Y} b)_y ≅ a_y ⊗_R b_y`.  This is Tag 01CB followed by the compatibility of restriction
 of scalars along a ring isomorphism with tensor products. -/
 def stalkOverTensorIso (a b : SheafOfModules.{u} (structureSheafRing Y)) :
-    (stalkOver Y y R e).obj (((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.sheaf).obj a).obj b) ≅
+    (stalkOver Y y R e).obj
+        (((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.sheaf).obj a).obj b) ≅
       ((CochainComplex.DerivedTensor.moduleTensor.{u, u} R).obj ((stalkOver Y y R e).obj a)).obj
         ((stalkOver Y y R e).obj b) :=
   (ModuleCat.restrictScalars.{u, u, u} e.toRingHom).mapIso (stalkTensorIso Y y a b) ≪≫
@@ -110,17 +86,18 @@ private theorem tensor_addMonoidHom_ext {S M N P : Type*} [CommSemiring S] [AddC
     [AddCommMonoid N] [AddCommMonoid P] [Module S M] [Module S N] {f g : TensorProduct S M N →+ P}
     (h : ∀ m n, f (.tmul S m n) = g (.tmul S m n)) : f = g := by
   ext z
-  induction z using TensorProduct.induction_on with
-  | zero => exact (map_zero _).trans (map_zero _).symm
+  induction z using TensorProduct.inductionOn with
   | tmul m n => exact h m n
   | add a b ha hb => simp only [map_add, ha, hb]
 
 /-- The comparison of restriction of scalars with tensor products is natural in the first
 variable. -/
 theorem restrictScalarsTensorIso_inv_naturality_left
-    {M M' : ModuleCat.{u} (ToType (stalkTensorRing Y y))} (f : M ⟶ M') (N : ModuleCat.{u} (ToType (stalkTensorRing Y y))) :
+    {M M' : ModuleCat.{u} (ToType (stalkTensorRing Y y))} (f : M ⟶ M')
+    (N : ModuleCat.{u} (ToType (stalkTensorRing Y y))) :
     (ModuleCat.restrictScalars.{u, u, u} e.toRingHom).map
-        (((MonoidalCategory.curriedTensor (ModuleCat.{u} (ToType (stalkTensorRing Y y)))).map f).app N) ≫
+        (((MonoidalCategory.curriedTensor
+            (ModuleCat.{u} (ToType (stalkTensorRing Y y)))).map f).app N) ≫
       (CochainComplex.DerivedTensor.restrictScalarsTensorIso e M' N).inv =
     (CochainComplex.DerivedTensor.restrictScalarsTensorIso e M N).inv ≫
       ((CochainComplex.DerivedTensor.moduleTensor.{u, u} R).map
@@ -132,9 +109,11 @@ theorem restrictScalarsTensorIso_inv_naturality_left
 /-- The comparison of restriction of scalars with tensor products is natural in the second
 variable. -/
 theorem restrictScalarsTensorIso_inv_naturality_right
-    (M : ModuleCat.{u} (ToType (stalkTensorRing Y y))) {N N' : ModuleCat.{u} (ToType (stalkTensorRing Y y))} (g : N ⟶ N') :
+    (M : ModuleCat.{u} (ToType (stalkTensorRing Y y)))
+    {N N' : ModuleCat.{u} (ToType (stalkTensorRing Y y))} (g : N ⟶ N') :
     (ModuleCat.restrictScalars.{u, u, u} e.toRingHom).map
-        (((MonoidalCategory.curriedTensor (ModuleCat.{u} (ToType (stalkTensorRing Y y)))).obj M).map g) ≫
+        (((MonoidalCategory.curriedTensor
+            (ModuleCat.{u} (ToType (stalkTensorRing Y y)))).obj M).map g) ≫
       (CochainComplex.DerivedTensor.restrictScalarsTensorIso e M N').inv =
     (CochainComplex.DerivedTensor.restrictScalarsTensorIso e M N).inv ≫
       ((CochainComplex.DerivedTensor.moduleTensor.{u, u} R).obj
@@ -146,7 +125,8 @@ theorem restrictScalarsTensorIso_inv_naturality_right
 /-- `stalkOverTensorIso` is natural in its first argument. -/
 theorem stalkOverTensorIso_naturality_left {a a' : SheafOfModules.{u} (structureSheafRing Y)}
     (f : a ⟶ a') (b : SheafOfModules.{u} (structureSheafRing Y)) :
-    (stalkOver Y y R e).map (((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.sheaf).map f).app b) ≫
+    (stalkOver Y y R e).map
+        (((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.sheaf).map f).app b) ≫
         (stalkOverTensorIso Y y R e a' b).hom =
       (stalkOverTensorIso Y y R e a b).hom ≫
         ((CochainComplex.DerivedTensor.moduleTensor.{u, u} R).map
@@ -159,7 +139,8 @@ theorem stalkOverTensorIso_naturality_left {a a' : SheafOfModules.{u} (structure
 /-- `stalkOverTensorIso` is natural in its second argument. -/
 theorem stalkOverTensorIso_naturality_right (a : SheafOfModules.{u} (structureSheafRing Y))
     {b b' : SheafOfModules.{u} (structureSheafRing Y)} (g : b ⟶ b') :
-    (stalkOver Y y R e).map (((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.sheaf).obj a).map g) ≫
+    (stalkOver Y y R e).map
+        (((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.sheaf).obj a).map g) ≫
         (stalkOverTensorIso Y y R e a b').hom =
       (stalkOverTensorIso Y y R e a b).hom ≫
         ((CochainComplex.DerivedTensor.moduleTensor.{u, u} R).obj
@@ -201,18 +182,12 @@ of `pointStalkTensorComplexIso` elaborate.
 instance in the `ModuleCat` of `ringTensor X x` is `CommRing.toRing` applied to `stalkCommRing`,
 whereas `ModuleCat.{u} (stalkRing X x)` written by hand — which is how the target of
 `pointStalk` is spelled, through `restrictedStalkEquivalence` — carries the `Ring` instance of
-the `RingCat`-valued stalk.  The two are definitionally equal; what they are not is
-interchangeable under instance synthesis, and that crossing is the one recorded in the
-implementation notes of
-`StacksFrontier.Topology.Sheaves.Cohomology.DerivedPushforward.AdjunctionUnconditional`.  The
-instance arguments of `Stacks.Cohomology.DerivedPullbackTensor.totalComplexPair` are stated over
-an abelian category, so applying it in a position where the hand-written spelling is already
-fixed asks instance search to match `(ringTensor X x).Additive` across the crossing rather than
-to choose it; the `instance_reducible` seat on `Stacks.SheafOfModules.Tensor.ringSheaf` at the
-top of this file is what opens the one definition the two spellings differ by at the
-transparency instance search runs at, and so what lets that match succeed.  Here the
-bifunctor's own spelling settles the instances, and the statement below crosses the two
-spellings once, by unification. -/
+the `RingCat`-valued stalk.  The two agree at the transparency instance search runs at, because
+`StacksDraft.StalkTensor.commRing_stalk_ringSheaf`, which `stalkCommRing` is, takes its ring
+structure from the `RingCat`-valued stalk; so `(ringTensor X x).Additive` is found where the
+instance arguments of `Stacks.Cohomology.DerivedPullbackTensor.totalComplexPair` meet the
+hand-written spelling.  Here the bifunctor's own spelling settles the instances, and the
+statement below crosses the two spellings once, by unification. -/
 @[sga "4½ Etat_0 1.3.3" "special case"]
 abbrev ringTotalComplexPair :=
   Stacks.Cohomology.DerivedPullbackTensor.totalComplexPair (ringTensor X x)
@@ -221,7 +196,8 @@ abbrev ringTotalComplexPair :=
 `(a ⊗_{𝒪_Y} b)_x ≅ a_x ⊗_{𝒪_{X,x}} b_x` for sheaves of modules `a`, `b` on `Y = {x}`. -/
 def pointStalkTensorIso (a b : PointModules X x) :
     (pointStalk X x).obj
-        (((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} (pointSpace X x).sheaf).obj a).obj b) ≅
+        (((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
+          (pointSpace X x).sheaf).obj a).obj b) ≅
       ((ringTensor X x).obj ((pointStalk X x).obj a)).obj ((pointStalk X x).obj b) :=
   stalkOverTensorIso (pointSpace X x) PUnit.unit (stalkRing X x) (pointGermRingEquiv X x) a b
 
@@ -291,7 +267,8 @@ abbrev derivedTensorOfStalks :
 abbrev stalkModelTarget :
     CochainComplex (PointModules X x) ℤ × CochainComplex (PointModules X x) ℤ ⥤
       DerivedCategory (ModuleCat.{u} (stalkRing X x)) :=
-  totalComplexPair (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} (pointSpace X x).sheaf) ⋙
+  totalComplexPair (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
+    (pointSpace X x).sheaf) ⋙
     pointStalkComplex X x ⋙ DerivedCategory.Q
 
 /-- **The left-hand comparison** `(QK ⊗^L QL)_x ⟶ Q(Tot(K ⊗ L)_x)`: the canonical map of
@@ -301,7 +278,8 @@ def stalkLeftComparison :
   Functor.whiskerRight (derivedToTensorNatTrans (pointSpace X x))
       (pointStalkDerivedEquiv X x).functor ≫
     Functor.whiskerLeft
-      (totalComplexPair (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} (pointSpace X x).sheaf))
+      (totalComplexPair (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
+        (pointSpace X x).sheaf))
       (pointStalkFactors X x).hom
 
 /-- On a pair of K-flat complexes the left-hand comparison is invertible. -/

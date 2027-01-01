@@ -49,9 +49,9 @@ def fppfSmallEtaleAbelianPullbackIso :
   let adjTheirs := (fppfEtaleProjectionAdjunction B X).comp (fppfBigEtaleAbelianAdjunction B X)
   have e : ProEtale.mapAbelianSheaf a.pushforward ≅
       fppfBigEtaleAbelianPushforward B X ⋙ fppfEtaleProjectionRestriction B X := by
-    let i := SmallEtale.inclusion (associatedBigEtaleSite B) X.1 X.2
-    let J₀ := SmallEtale.topology (associatedBigEtaleSite B) X.1 X.2
-    let Je := BigEtaleOver.topology (associatedBigEtaleSite B) X.1 X.2
+    let i := SmallEtale.inclusion (associatedBigEtaleSite B) X.obj X.property
+    let J₀ := SmallEtale.topology (associatedBigEtaleSite B) X.obj X.property
+    let Je := BigEtaleOver.topology (associatedBigEtaleSite B) X.obj X.property
     let K := B.topology.over X
     haveI : (𝟭 (Over X)).IsContinuous Je K := changeOfTopology_isContinuous B X
     haveI : (i ⋙ 𝟭 (Over X)).IsContinuous J₀ K := Functor.isContinuous_comp _ _ _ Je _
@@ -97,6 +97,6 @@ theorem schemeFppfEtaleHigherVanishing : SchemeFppfEtaleHigherVanishing B := by
         ((CategoryTheory.Sites.abelianInverseImage (fppfToSmallEtaleMorphism B X)).obj F)) :=
     h₁.of_iso ((Functor.rightDerivedIsoOfNatIso (Iso.refl _) p).app _)
   exact isZero_rightDerived_id_of_eq
-    (bigEtaleOver_topology_eq (associatedBigEtaleSite B) X.1 X.2).symm _ p h₂
+    (bigEtaleOver_topology_eq (associatedBigEtaleSite B) X.obj X.property).symm _ p h₂
 
 end AlgebraicGeometry

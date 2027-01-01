@@ -146,11 +146,11 @@ theorem isTorsionBySet_powQuot :
   intro x a
   induction x using Submodule.Quotient.induction_on with
   | H y =>
-    show (Submodule.Quotient.mk ((a : A) • y) : powQuot I q n) = 0
+    change (Submodule.Quotient.mk ((a : A) • y) : powQuot I q n) = 0
     rw [Submodule.Quotient.mk_eq_zero]
     simp only [powSub, Submodule.mem_comap, Submodule.coe_subtype, SetLike.val_smul,
       smul_eq_mul]
-    have h : (a : A) * (y : A) ∈ I ^ n * I ^ q := Ideal.mul_mem_mul a.2 y.2
+    have h : (a : A) * (y : A) ∈ I ^ n * I ^ q := Ideal.mul_mem_mul a.property y.property
     rw [← pow_add] at h
     exact Ideal.pow_le_pow_right (by omega) h
 

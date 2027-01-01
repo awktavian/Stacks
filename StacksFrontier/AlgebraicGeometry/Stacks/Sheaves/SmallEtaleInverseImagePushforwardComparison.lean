@@ -131,8 +131,8 @@ theorem inverseImageIso_hom_comp_restrictionPushforwardComparison
   have hbase := restrictionInverseImageComparison_comp_inverseImageIso B E h S hS p hp G hGp hG
     ψ F₁
   let b := smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p (G.map ψ))
-  let Jy := SmallEtale.topology E (p.obj (G.obj y)).left.1 (contains_base B E h S hS p (G.obj y))
-  let Jy' := SmallEtale.topology E (p.obj (G.obj y')).left.1
+  let Jy := SmallEtale.topology E (p.obj (G.obj y)).left.obj (contains_base B E h S hS p (G.obj y))
+  let Jy' := SmallEtale.topology E (p.obj (G.obj y')).left.obj
     (contains_base B E h S hS p (G.obj y'))
   let adj := b.sheafAdjunctionContinuous (Type (max (u + 1) t)) Jy Jy'
   let F₁' := (G.sheafPushforwardContinuous (Type (max (u + 1) t))
@@ -157,7 +157,7 @@ theorem inverseImageIso_hom_comp_restrictionPushforwardComparison
     Equiv.apply_symm_apply] at h1
   have h2 := congrArg (sheafToPresheaf Jy (Type (max (u + 1) t))).map h1
   simp only [Functor.map_comp] at h2
-  have e : ∀ y₀ : 𝒴, (sheafToPresheaf (SmallEtale.topology E (p.obj (G.obj y₀)).left.1
+  have e : ∀ y₀ : 𝒴, (sheafToPresheaf (SmallEtale.topology E (p.obj (G.obj y₀)).left.obj
         (contains_base B E h S hS p (G.obj y₀))) _).map
         (restrictToSmallEtaleSheafInverseImageIso B E h S hS p hp G hGp hG y₀ F₁).hom =
       Functor.whiskerRight (restrictToSmallEtaleInverseImageIso B E h S hS p hp G hGp hG y₀ F).hom

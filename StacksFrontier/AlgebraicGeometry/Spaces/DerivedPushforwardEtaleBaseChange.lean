@@ -39,6 +39,12 @@ the left adjoint of `Rf_*` by `AlgebraicGeometry.Space.etaleDerivedModuleAdjunct
 registration of [Stacks, Tag 08GE] is made.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.etaleModuleLowerShriek_additive
+attribute [local instance] AlgebraicGeometry.Space.isRightDerivedFunctor_derivedModulePushforward
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_etaleModuleLowerShriek
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -46,8 +52,6 @@ open CategoryTheory CategoryTheory.Limits
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
@@ -87,15 +91,16 @@ end Square
 /-- Restriction along the identity, on derived categories, is the identity. -/
 def etaleRestrictIdIso (X : AlgebraicSpaces B S hS) (h : IsEtale B S hS (𝟙 X : X ⟶ X).hom) :
     (etaleModulePullback.{u, u} B S hS (𝟙 X) h).mapDerivedCategory ≅
-      𝟭 (DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) :=
+      𝟭 (DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) :=
   Dualizing.mapDerivedCategoryNatIso _ _ (etaleModulePullbackIdIso B S hS h) ≪≫
     StacksDraft.DerivedRingIso.mapDerivedCategoryIdIso
 
 /-- **The derived direct image along the identity is the identity**: `R(𝟙_X)_*` is right adjoint
 to restriction along `𝟙_X`, which is the identity. -/
 def derivedModulePushforwardIdIso (X : AlgebraicSpaces B S hS) :
-    derivedModulePushforward B S hS (𝟙 X) ≅ 𝟭 (DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) :=
-  have h : IsEtale B S hS (𝟙 X : X ⟶ X).hom := isEtale_id B S hS X.1
+    derivedModulePushforward B S hS (𝟙 X) ≅ 𝟭 (DerivedCategory
+        (Modules.{u, u} B S hS X.obj X.property)) :=
+  have h : IsEtale B S hS (𝟙 X : X ⟶ X).hom := isEtale_id B S hS X.obj
   (((etaleDerivedModuleAdjunction B S hS (𝟙 X) h).ofNatIsoLeft
     (etaleRestrictIdIso B S hS X h)).rightAdjointUniq Adjunction.id)
 

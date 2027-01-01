@@ -24,7 +24,8 @@ inclusion of the ideal in the structure sheaf and its second projection is multi
 * `AlgebraicGeometry.meromorphicSectionSheafAsModule`: `K_X(L)`, read as a sheaf of
   `𝒪_X`-modules by restriction of scalars along `𝒪_X ⟶ K_X`.
 * `AlgebraicGeometry.toMeromorphicSectionSheafAsModule`: the canonical `𝒪_X`-linear map
-  `L ⟶ K_X(L)`, the unit of extension of scalars along `𝒪_X ⟶ K_X`.
+  `L ⟶ K_X(L)`, the unit of extension of scalars along `𝒪_X ⟶ K_X`
+  (`Stacks.Sheaves.ChangeOfRings.changeOfRingsRestrictScalarsAdjunction`).
 * `AlgebraicGeometry.meromorphicSectionMul`: multiplication by a meromorphic section, as a map
   `𝒪_X ⟶ K_X(L)`.
 * `AlgebraicGeometry.denominatorIdeal`: the sheaf of denominators, as the fibre product of
@@ -49,10 +50,15 @@ The ideal is a categorical fibre product rather than a sectionwise-defined subsh
 the two maps of the source are literally its projections and no separate sheaf condition has to
 be checked. Extension of scalars along `𝒪_X ⟶ K_X` is
 `Stacks.Sheaves.ChangeOfRings.changeOfRings`, which is what
-`AlgebraicGeometry.meromorphicSectionSheaf` is built from; the unit used here is the one of
-`Stacks.Sheaves.RingedToposModules.extendRestrictScalarsAdjunction`, whose left adjoint is that
-same functor. That adjunction is a term rather than a choice of inhabitant of a `Nonempty`, so
-its sections are computable: `toMeromorphicSectionSheafAsModule_val_app_apply` evaluates them.
+`AlgebraicGeometry.meromorphicSectionSheaf` is built from: the sectionwise tensor product
+followed by Mathlib's sheafification of presheaves of modules. The canonical map is the unit of
+its adjunction with restriction of scalars,
+`Stacks.Sheaves.ChangeOfRings.changeOfRingsRestrictScalarsAdjunction` (not the adjunction
+`Stacks.Sheaves.RingedToposModules.extendRestrictScalarsAdjunction`, whose left adjoint ends in the
+sealed sheafification): `x ↦ 1 ⊗ x`, the unit `Stacks.PresheafOfModules.ChangeOfRings.unitHom` of
+Tag 03CU, followed by the unit of Mathlib's sheafification
+(`Stacks.Sheaves.ChangeOfRings.changeOfRingsRestrictScalarsAdjunction_unit_app`). Its sections are
+computable: `toMeromorphicSectionSheafAsModule_val_app_apply` evaluates them.
 
 Injectivity of multiplication by `s` reduces to injectivity on sections over every open, where
 it factors as the canonical map `𝒪_X(V) → K_X(V)`, injective by
@@ -141,17 +147,17 @@ def meromorphicSectionSheafAsModule
   (SheafOfModules.restrictScalars (toTotalQuotientRingSheaf X)).obj
     (meromorphicSectionSheaf X.sheaf L)
 
-/-- The canonical `𝒪_X`-linear map `L ⟶ K_X(L)`, the unit of extension of scalars along
-`𝒪_X ⟶ K_X`. The source regards `L(V)` as a submodule of `K_X(L)(V)` along it. -/
+/-- The canonical `𝒪_X`-linear map `L ⟶ K_X(L)`: the unit at `L` of the adjunction
+`Stacks.Sheaves.ChangeOfRings.changeOfRingsRestrictScalarsAdjunction` between extension and
+restriction of scalars along `𝒪_X ⟶ K_X`, whose left adjoint is the functor
+`AlgebraicGeometry.meromorphicSectionSheaf` is built from. The source regards `L(V)` as a
+submodule of `K_X(L)(V)` along it. -/
 def toMeromorphicSectionSheafAsModule
     (L : SheafOfModules.{u}
       (Stacks.Sheaves.Differentials.ringSheaf (J := Opens.grothendieckTopology X) X.sheaf)) :
     L ⟶ meromorphicSectionSheafAsModule X L :=
-  (Stacks.Sheaves.RingedToposModules.extendRestrictScalarsAdjunction
-    (Opens.grothendieckTopology X) X.toTotalQuotientSheaf.hom
-    (Stacks.Sheaves.Differentials.ringSheaf (J := Opens.grothendieckTopology X) X.sheaf).property
-    (Stacks.Sheaves.Differentials.ringSheaf (J := Opens.grothendieckTopology X)
-      X.totalQuotientSheaf).property).unit.app L
+  (Stacks.Sheaves.ChangeOfRings.changeOfRingsRestrictScalarsAdjunction
+    (Opens.grothendieckTopology X) (toTotalQuotientSheaf X.sheaf)).unit.app L
 
 /-- The sections of `toMeromorphicSectionSheafAsModule` over an open `V`: a section `x` of `L`
 is sent to the image of `1 ⊗ x` under the map to the sheafification, where `1` is the unit of
@@ -166,11 +172,11 @@ theorem toMeromorphicSectionSheafAsModule_val_app_apply
           ((Stacks.PresheafOfModules.ChangeOfRings.changeOfRings X.toTotalQuotientSheaf.hom).obj
             L.val).presheaf).app V
         ((1 : X.totalQuotientSheaf.obj.obj V) ⊗ₜ[X.sheaf.obj.obj V] x) :=
-  Stacks.Sheaves.RingedToposModules.extendRestrictScalarsAdjunction_unit_app_val_app_apply
-    (Opens.grothendieckTopology X) X.toTotalQuotientSheaf.hom
-    (Stacks.Sheaves.Differentials.ringSheaf (J := Opens.grothendieckTopology X) X.sheaf).property
-    (Stacks.Sheaves.Differentials.ringSheaf (J := Opens.grothendieckTopology X)
-      X.totalQuotientSheaf).property L V x
+  (congrArg (fun φ => (φ.val.app V).hom x)
+    (Stacks.Sheaves.ChangeOfRings.changeOfRingsRestrictScalarsAdjunction_unit_app
+      (Opens.grothendieckTopology X) (toTotalQuotientSheaf X.sheaf) L)).trans
+    (letI := (X.toTotalQuotientSheaf.hom.app V).hom.toAlgebra
+    Stacks.PresheafOfModules.ChangeOfRings.unitApp_apply X.toTotalQuotientSheaf.hom _ V x)
 
 /-- Multiplication by a meromorphic section `s` of `L`, as a map `𝒪_X ⟶ K_X(L)` of sheaves of
 `𝒪_X`-modules. -/
@@ -219,7 +225,7 @@ def denominatorIdealData
       (Stacks.Sheaves.Differentials.ringSheaf (J := Opens.grothendieckTopology X) X.sheaf))
     (s : MeromorphicSection X.sheaf L) : X.IdealSheafData :=
   Scheme.IdealSheafData.ofIdeals fun U =>
-    ((denominatorIdealι X L s).val.app (op U.1)).hom.range
+    ((denominatorIdealι X L s).val.app (op U.val)).hom.range
 
 /-- On sections over an open set, multiplication by a meromorphic section is the canonical map
 from the structure sheaf to the sheaf of total quotient rings followed by multiplication by the

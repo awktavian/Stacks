@@ -22,7 +22,7 @@ satisfying `AlgebraicGeometry.Space.IsCutoffBoundedSystem` in place of the bound
 category by the cofinality of the cutoff which the registered forms in
 `StacksFrontier.AlgebraicGeometry.Spaces.Limits.FinitePresentationDescent` ask for. It uses the
 affine charts of
-`StacksFrontier.AlgebraicGeometry.Spaces.Limits.CutoffBoundedFinitePresentationDescent.AffineCharts`,
+`StacksFrontier.AlgebraicGeometry.Spaces.Limits.CutoffBoundedFinitePresentationDescent.AffineCharts`
 and proves the descent of monomorphisms and of lifts through a pair of morphisms which the
 essential surjectivity uses.
 
@@ -217,7 +217,7 @@ public theorem exists_morphism_after_baseChange
       · simp [Yj, Yk, q, A, m, η, l, pK, iteratedBaseChangeIso_hom_left,
           iteratedBaseChangeIso_inv_left, Over.mk_hom, Category.assoc]
     have hEq : q ≫ A.hom.left ≫ (m ≫ raw) = q ≫ A.hom.left ≫ f₀ := by
-      show q ≫ A.hom.left ≫ m ≫ η.inv.left ≫ gK = _
+      change q ≫ A.hom.left ≫ m ≫ η.inv.left ≫ gK = _
       have hh := congrArg (fun t => t ≫ gK) hl
       simp only [Category.assoc, hgK] at hh
       rw [hh]
@@ -373,7 +373,7 @@ private theorem exists_lift_pair_after_baseChange
         γ.hom = α.hom ≫ (Over.pullback (limit.π D i)).map z := by
       rw [hα']
       exact iteratedBaseChangeIso_naturality _ _ _ (limit.w D e) z
-    apply (cancel_mono γ.hom).mp
+    refine (Iso.cancel_iso_hom_right _ _ γ).mp ?_
     rw [Functor.map_comp, Category.assoc, hv, ← Category.assoc, ← hg,
       Category.assoc, hz, hz']
   let Aj := (Over.pullback (D.map e)).obj A

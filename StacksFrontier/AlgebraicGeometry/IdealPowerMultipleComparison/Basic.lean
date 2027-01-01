@@ -85,12 +85,12 @@ Every point of such an affine open `W` lies outside `V(I.ideal W)`, so the basic
 elements of `I.ideal W` cover `W`; on an affine open that says exactly that `I.ideal W` is the
 unit ideal. -/
 theorem ideal_eq_top_of_le_idealComplement (I : X.IdealSheafData) {V : X.Opens}
-    (hV : V ≤ idealComplement I) (W : X.affineOpens) (hWV : W.1 ≤ V) :
+    (hV : V ≤ idealComplement I) (W : X.affineOpens) (hWV : W.val ≤ V) :
     I.ideal W = ⊤ := by
-  rw [← Ideal.span_eq (I.ideal W), ← W.2.self_le_iSup_basicOpen_iff]
+  rw [← Ideal.span_eq (I.ideal W), ← W.property.self_le_iSup_basicOpen_iff]
   intro x hx
   have hns : x ∉ I.supportSet := hV (hWV hx)
-  have hz : x ∉ X.zeroLocus (U := W.1) (I.ideal W) := fun hzero ↦
+  have hz : x ∉ X.zeroLocus (U := W.val) (I.ideal W) := fun hzero ↦
     hns ((I.mem_supportSet_iff_of_mem (show x ∈ (W : X.Opens) from hx)).2 hzero)
   simp only [Scheme.mem_zeroLocus_iff, SetLike.mem_coe, not_forall] at hz
   obtain ⟨g, hgI, hgb⟩ := hz
@@ -130,8 +130,8 @@ theorem idealPowerMultiple_eq_idealPowSmul (I : X.IdealSheafData) (n : ℕ) (F :
 `idealPowerMultiple`, whose definition as an infimum does not determine them. -/
 theorem obj_idealPowerMultiple (I : X.IdealSheafData) (n : ℕ) (F : X.Modules)
     [F.IsQuasicoherent] (U : X.affineOpens) :
-    (idealPowerMultiple I n F).toSubmodule.obj (op U.1) =
-      I.ideal U ^ n • (⊤ : Submodule Γ(X, U.1) Γ(F, U.1)) := by
+    (idealPowerMultiple I n F).toSubmodule.obj (op U.val) =
+      I.ideal U ^ n • (⊤ : Submodule Γ(X, U.val) Γ(F, U.val)) := by
   rw [idealPowerMultiple_eq_idealPowSmul I n F, obj_idealPowSmul I n F U]
 
 /-- `I ^ n • F` is quasi-coherent, for the infimum model. -/

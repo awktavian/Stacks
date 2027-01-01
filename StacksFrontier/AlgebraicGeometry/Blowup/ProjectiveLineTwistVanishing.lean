@@ -107,8 +107,6 @@ namespace Stacks.Blowup
 
 attribute [local instance] HasDerivedCategory.standard
 attribute [local instance] MvPolynomial.gradedAlgebra
-attribute [local instance_reducible] ProjectiveSpectrum.top
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 variable {A : Type u} [CommRing A] [IsNoetherianRing A] {I : Ideal A}
   (x : Fin 2 → A) (hx : ∀ j, x j ∈ I) (hspan : I = Ideal.span (Set.range x))
@@ -166,7 +164,8 @@ theorem isZero_Hgroup_one_twistSheafOfModules_pushforward_unit_of_neg_one_le
     hline.of_iso
       ((Hfunctor (AlgebraicGeometry.Proj (polyGrading A 1)).ringCatSheaf ⊤ 1).mapIso hunit)
   -- `H²(𝐏¹_A, ℐ(d)) = 0`: the projective line is covered by two affine opens.
-  have hker : SheafOfModules.IsQuasicoherent (kernel (projSpaceQuotientMap x hx hspan)) :=
+  have hker :
+      SheafOfModules.IsQuasicoherent.{u, u, u} (kernel (projSpaceQuotientMap x hx hspan)) :=
     have := isCoherent_kernel_projSpaceQuotientMap x hx hspan
     isQuasicoherent_of_isCoherent _
   have hright : IsZero (Hgroup (AlgebraicGeometry.Proj (polyGrading A 1)).ringCatSheaf ⊤ 2

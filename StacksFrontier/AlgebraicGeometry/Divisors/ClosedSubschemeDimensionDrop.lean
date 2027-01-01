@@ -88,10 +88,10 @@ theorem isNowhereDense_iff_forall_genericPoints_notMem {X : Scheme.{u}}
   rw [hS.isNowhereDense_iff_forall_irreducibleComponents_not_subset]
   refine ⟨fun h x hx hxS => h (closure {x}) hx ?_, fun h W hW hWS => ?_⟩
   · exact hS.closure_subset_iff.mpr (Set.singleton_subset_iff.mpr hxS)
-  · set x := (genericPoints.ofComponent (α := (X : Type u)) ⟨W, hW⟩).1 with hxdef
+  · set x := (genericPoints.ofComponent (α := (X : Type u)) ⟨W, hW⟩).val with hxdef
     have hgen : closure {x} = W :=
       genericPoints.isGenericPoint_ofComponent (α := (X : Type u)) ⟨W, hW⟩
-    exact h x (genericPoints.ofComponent (α := (X : Type u)) ⟨W, hW⟩).2
+    exact h x (genericPoints.ofComponent (α := (X : Type u)) ⟨W, hW⟩).property
       (hWS (hgen.subset (subset_closure (Set.mem_singleton x))))
 
 /-! ### The dimension drop -/

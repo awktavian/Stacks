@@ -136,7 +136,7 @@ private lemma exists_factor_sigma_of_localRing
   have hrange : Set.range h₀ ⊆ (Sigma.ι Y z.1).opensRange := by
     rintro _ ⟨x, rfl⟩
     exact ((IsLocalRing.specializes_closedPoint x).map h₀.continuous).mem_open
-      (Sigma.ι Y z.1).opensRange.2 ⟨z.2, by simpa [h₀, z] using (sigmaMk_mk Y z.1 z.2).symm⟩
+      (Sigma.ι Y z.1).opensRange.is_open' ⟨z.2, by simpa [h₀, z] using (sigmaMk_mk Y z.1 z.2).symm⟩
   let h' := IsOpenImmersion.lift (Sigma.ι Y z.1) h₀ hrange
   have hh' : h' ≫ Sigma.ι Y z.1 = h ≫ φ.inv := IsOpenImmersion.lift_fac _ _ _
   refine ⟨e.symm z.1, h', ?_⟩

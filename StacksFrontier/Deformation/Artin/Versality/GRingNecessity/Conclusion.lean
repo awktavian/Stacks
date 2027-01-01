@@ -69,17 +69,17 @@ def AlgebraizationConclusion (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme
     (V : AlgebraicGeometry.BigFppfOver B S hS)
     (_ : (Over.post B.inclusion).obj V = U)
     (x : 𝒳.val.p.Fiber V)
-    (hx : (𝒳.val.p ⋙ Over.post B.inclusion).obj x.1 = U),
+    (hx : (𝒳.val.p ⋙ Over.post B.inclusion).obj x.val = U),
     LocallyOfFiniteType U.hom ∧ QuasiCompact U.hom ∧
     AlgebraicGeometry.IsFiniteTypePoint u₀ ∧
     (letI : CommRing ξ.base.R := ξ.base.commRing
      letI : IsLocalRing ξ.base.R := ξ.base.localRing
      Nonempty (U.left.residueField u₀ ≃+* ResidueField ξ.base.R)) ∧
-    Deformation.Artin.IsVersalAt U (𝒳.val.p ⋙ Over.post B.inclusion) u₀ x.1 hx ∧
+    Deformation.Artin.IsVersalAt U (𝒳.val.p ⋙ Over.post B.inclusion) u₀ x.val hx ∧
     ∃ (xR : Deformation.Artin.CompleteLocalObjects B S hS 𝒳.val.p)
       (_e : ξ ≅ (Deformation.Artin.approximationFunctor B S hS 𝒳.val.p
         𝒳.property).obj xR)
-      (r : xR.obj.1 ⟶ x.1)
+      (r : xR.obj.obj ⟶ x.val)
       (eR : AlgebraicGeometry.Scheme.completedLocalRing U.left u₀ ≃+*
         (Deformation.Artin.chosenBase B S hS 𝒳.val.p xR.obj).R),
       𝒳.val.p.IsCartesian (𝒳.val.p.map r) r ∧

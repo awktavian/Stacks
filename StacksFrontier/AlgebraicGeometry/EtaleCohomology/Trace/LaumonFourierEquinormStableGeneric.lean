@@ -91,11 +91,11 @@ public theorem laumonFourierEquinormStableInput_of_inputs''
       U ℓ f j kbar (LAdicSheaf.representationSheaf B U x (restrictScalarsRep b (contragredient σ))
         hσd) 1) :=
     (LAdicSheaf.finiteCompactSupportCohomologyInput B ℓ k kbar p n hcard hℓp U f j _ 1).1
-  have hpured : ∀ (y : closedPoints U.1) (z : ℂ),
+  have hpured : ∀ (y : closedPoints U.obj) (z : ℂ),
       (((contragredient σ) (geometricFrobeniusFamily f x y)).val.charpoly.map ι').IsRoot z →
-      ‖z‖ = ((p ^ n : ℕ) : ℝ) ^ (((residueDegree f y.1 : ℤ) * ((-β : ℤ) : ℝ) : ℝ) / 2) :=
+      ‖z‖ = ((p ^ n : ℕ) : ℝ) ^ (((residueDegree f y.val : ℤ) * ((-β : ℤ) : ℝ) : ℝ) / 2) :=
     fun y => norm_eq_rpow_mul_neg_of_isRoot_contragredient σ ι' (geometricFrobeniusFamily f x y)
-      (p ^ n) (residueDegree f y.1) β (hpure y)
+      (p ^ n) (residueDegree f y.val) β (hpure y)
   obtain ⟨N₁, hN₁⟩ := hlis B U ℓ k f e he j kbar p n hcard hℓp x E b σ hσ K hirr hst hζ ι' β hpure
     ψ hψ
   obtain ⟨N₂, hN₂⟩ := hlis B U ℓ k f e he j kbar p n hcard hℓp x E b (contragredient σ) hσd K
@@ -150,7 +150,7 @@ public theorem laumonFourierEquinormStableInput_of_inputs''
     (hr _ (dvd_mul_left _ _)) hpb
   -- the rational point `v` of `V'` over `t = c`
   obtain ⟨v, hvcl, hbij, hvX⟩ := exists_laumonPoint_of_eval_ne_zero jV' hjV' _ hrange c hPc
-  let xV : GeometricPoint V'.1 := geometricPointAt V'.1 v
+  let xV : GeometricPoint V'.obj := geometricPointAt V'.obj v
   -- the representation `τ` of the lisse family `G_V`
   obtain ⟨r, ρ, hρ, φ, ψ₀, N', hφψ, hψφ, mτ, τ, P, Q, hτc, hPQ, hQP, hα, hτ⟩ :=
     exists_restrictScalarsRep_of_isLisse B V' xV _ E
@@ -180,27 +180,27 @@ public theorem laumonFourierEquinormStableInput_of_inputs''
     (AlgebraicClosure k') p n' hcard' hℓp xV E b τ hτc τ' hτ' ι' hreal hτirr
   refine ⟨β' ^ residueDegree fV v, fun z hz' => ?_⟩
   -- the fibre characteristic polynomial is that of `τ(F_v)`
-  let vc : closedPoints V'.1 := ⟨v, hvcl⟩
-  have : Finite (V'.1.residueField v) := finite_residueField fV v hvcl
-  let : Fintype (V'.1.residueField v) := Fintype.ofFinite _
-  have : CharP (V'.1.residueField v) p := charP_of_injective_ringHom hbij.injective p
-  have hcardv : Fintype.card (V'.1.residueField v) = p ^ (n' * residueDegree fV v) := by
+  let vc : closedPoints V'.obj := ⟨v, hvcl⟩
+  have : Finite (V'.obj.residueField v) := finite_residueField fV v hvcl
+  let : Fintype (V'.obj.residueField v) := Fintype.ofFinite _
+  have : CharP (V'.obj.residueField v) p := charP_of_injective_ringHom hbij.injective p
+  have hcardv : Fintype.card (V'.obj.residueField v) = p ^ (n' * residueDegree fV v) := by
     rw [← Nat.card_eq_fintype_card, natCard_residueField_eq_pow_residueDegree fV v, hcard',
       pow_mul]
   have hcharv := charpoly_rationalStalkFrobenius_eq_restrictScalarsRep_family B V' xV _ ρ hρ φ ψ₀ N'
     hφψ hψφ E (algebraMap_conjIntegralSubring_algebraMap _ _) b fV τ P Q hPQ hα hτ hQP vc
   have hfinS := finite_rationalStalkLeft_of_isogeny B V' xV _ ρ hρ φ ψ₀ N' hφψ hψφ
-    (geometricPointAt V'.1 v)
+    (geometricPointAt V'.obj v)
   refine coefficientHigherDirectImageStalkLinearInput B ℓ k' U' V' g' jg' fV vc
-    (AlgebraicClosure (V'.1.residueField v)) p (n' * residueDegree fV v) hcardv _ ?_
+    (AlgebraicClosure (V'.obj.residueField v)) p (n' * residueDegree fV v) hcardv _ ?_
   intro Y _ i fY _ _ _ hpbY jY hY
-  have : IsNoetherian (Stacks.ArtinSchreier.specObject (Polynomial (Polynomial k')) B hS).1 :=
+  have : IsNoetherian (Stacks.ArtinSchreier.specObject (Polynomial (Polynomial k')) B hS).obj :=
     inferInstanceAs (IsNoetherian (Spec (.of (Polynomial (Polynomial k')))))
   obtain ⟨hfinY, heqb⟩ := hY (LAdicSheaf.CoefficientSheaf.inverseImage jU
     (laumonFourierFamilySheaf k' B hS b (ψ.compAddMonoidHom (Algebra.trace k k').toAddMonoidHom)
       n₀ a zz pz _ hσ₁)) 1 E (algebraMap_conjIntegralSubring_algebraMap _ _)
   have heqc := hfib B U ℓ k e x E b σ ψ n₀ k' a hS hX' zz hz pz hσ₁ V' U' jV' jU g' hjV' hpb v
-    Y i fY hpbY jY (AlgebraicClosure (V'.1.residueField v)) p (n' * residueDegree fV v) hcardv c
+    Y i fY hpbY jY (AlgebraicClosure (V'.obj.residueField v)) p (n' * residueDegree fV v) hcardv c
     hbij hvX hX' x' hx' p₀ hτ₀ j' kbar' p n' hcard'
   rw [← hcharv.symm.trans (heqb.trans heqc)] at hz'
   exact hβ' vc z hz'

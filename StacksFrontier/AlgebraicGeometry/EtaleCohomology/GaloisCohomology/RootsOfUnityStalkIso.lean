@@ -135,7 +135,7 @@ theorem rootsOfUnitySectionUnit_eq_rootsOfUnitySection (U : SmallEtale B (Spec (
     (s : ToType ((rootsOfUnitySheafRestriction B K hK n).obj.obj (op U))) :
     rootsOfUnitySectionUnit B K hK n U s =
       (Stacks.Kummer.rootsOfUnitySection.{u, u + 1} (Spec (.of K)) n
-        (op ((SmallEtale.toEtaleSite B (Spec (.of K)) hK).obj U)) s).1 :=
+        (op ((SmallEtale.toEtaleSite B (Spec (.of K)) hK).obj U)) s).val :=
   rfl
 
 /-- **Two sections of `μ_n` with the same underlying invertible global function are equal.**
@@ -363,7 +363,7 @@ theorem rootsOfUnityStalkToRootsOfUnity_bijective :
       ((Additive.toMul (ULift.down t) :
           ↥(rootsOfUnity n ↥(GeometricPoint.separableClosure sbar))) :
         (↥(GeometricPoint.separableClosure sbar))ˣ)
-      ((mem_rootsOfUnity n _).mp (Additive.toMul (ULift.down t)).2)
+      ((mem_rootsOfUnity n _).mp (Additive.toMul (ULift.down t)).property)
     obtain ⟨s, hs⟩ := exists_rootsOfUnitySectionUnit_eq B K hK n V y hyn
     refine ⟨(fieldSitePoint B K hK sbar).toPresheafFiber V p
       (rootsOfUnitySheafRestriction B K hK n).obj s, ?_⟩

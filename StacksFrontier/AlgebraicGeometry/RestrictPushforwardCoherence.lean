@@ -286,9 +286,9 @@ theorem restrictFunctorTransIso_hom_app_comp_inv {V V' W : X.Opens} (h : V ≤ V
 
 /-- An inclusion of affine opens of `X`, read as an inclusion of the underlying opens. The two
 are definitionally the same; the named form pins the spelling the declarations below use. -/
-theorem coe_le_coe {V W : X.affineOpens} (h : V ≤ W) : (V.1 : X.Opens) ≤ (W.1 : X.Opens) := h
+theorem coe_le_coe {V W : X.affineOpens} (h : V ≤ W) : (V.val : X.Opens) ≤ (W.val : X.Opens) := h
 
-variable (mod : ∀ V : X.affineOpens, ((V.1 : X.Opens) : Scheme.{u}).Modules)
+variable (mod : ∀ V : X.affineOpens, ((V.val : X.Opens) : Scheme.{u}).Modules)
 
 /-- **The comparison of a glueing datum, built by peeling the pushforwards off.** Given a module
 on each affine open and, for each inclusion `V ≤ W`, an isomorphism of the module on `V` with the
@@ -301,9 +301,9 @@ def compOfRestrictIso
       mod V ≅ Scheme.Modules.restrict (mod W) (X.homOfLE (coe_le_coe h)))
     (V W : X.affineOpens) (h : V ≤ W) :
     Scheme.Modules.restrict ((Scheme.Modules.pushforward (chart X V)).obj (mod V))
-        (V.1 : X.Opens).ι ≅
+        (V.val : X.Opens).ι ≅
       Scheme.Modules.restrict ((Scheme.Modules.pushforward (chart X W)).obj (mod W))
-        (V.1 : X.Opens).ι :=
+        (V.val : X.Opens).ι :=
   restrictPushforwardIso (mod V) ≪≫ θ V W h ≪≫
     (restrictPushforwardLeIso (coe_le_coe h) (mod W)).symm
 

@@ -169,7 +169,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 `(𝟙 X)_* ∘ f_* ≅ f_*` at a direct image along `𝟙 X` is the image under `f_*` of the comparison
 `(𝟙 X)_* ∘ (𝟙 X)_* ≅ (𝟙 X)_*`. -/
 theorem modulePushforwardCompIso_id_comp_app (f : X ⟶ Y)
-    (M : Modules.{u, u} B S hS X.1 X.2) :
+    (M : Modules.{u, u} B S hS X.obj X.property) :
     (modulePushforwardCompIso B S hS (𝟙 X) f).hom.app
         ((modulePushforward B S hS (𝟙 X)).obj M) =
       (modulePushforward B S hS f).map
@@ -182,7 +182,7 @@ theorem modulePushforwardCompIso_id_comp_app (f : X ⟶ Y)
 `(𝟙 Y)_* ∘ (𝟙 Y)_* ≅ (𝟙 Y)_*` at a direct image along `f` is the image under `(𝟙 Y)_*` of the
 comparison `f_* ∘ (𝟙 Y)_* ≅ f_*`. -/
 theorem modulePushforwardCompIso_comp_id_app (f : X ⟶ Y)
-    (M : Modules.{u, u} B S hS X.1 X.2) :
+    (M : Modules.{u, u} B S hS X.obj X.property) :
     (modulePushforwardCompIso B S hS (𝟙 Y) (𝟙 Y)).hom.app
         ((modulePushforward B S hS f).obj M) =
       (modulePushforward B S hS (𝟙 Y)).map
@@ -200,7 +200,7 @@ unit laws hold for the normalisation
 `(𝟙 X, 𝟙 X)`.  No compatibility is asked of the input. -/
 def modulePushforwardCoherenceOfIdIso
     (v : ∀ X : AlgebraicSpaces B S hS,
-      modulePushforward B S hS (𝟙 X) ≅ 𝟭 (Modules.{u, u} B S hS X.1 X.2)) :
+      modulePushforward B S hS (𝟙 X) ≅ 𝟭 (Modules.{u, u} B S hS X.obj X.property)) :
     ModulePushforwardCoherence B S hS where
   idIso X :=
     Functor.idIsoOfCompIso (modulePushforwardCompIso B S hS (𝟙 X) (𝟙 X)) (v X)

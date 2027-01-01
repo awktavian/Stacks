@@ -36,17 +36,17 @@ universe u
 namespace AlgebraicGeometry.Space.FlatThickeningDeformation.Deformation
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {Y' : AlgebraicSpaces B S hS} {Z : ClosedSubspaces B S hS Y'.1}
-  {X : AlgebraicSpaces B S hS} {f : X ⟶ (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS)}
+  {Y' : AlgebraicSpaces B S hS} {Z : ClosedSubspaces B S hS Y'.obj}
+  {X : AlgebraicSpaces B S hS} {f : X ⟶ (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS)}
   (D : Deformation f)
 
 /-- The closed fibre `X'_0 = f'⁻¹(Y)` of a deformation, as a closed subspace of `X'`. -/
-abbrev subspace : ClosedSubspaces B S hS D.X'.1 :=
+abbrev subspace : ClosedSubspaces B S hS D.X'.obj :=
   preimageSubspace B S hS D.f' Z
 
 /-- The base change `f'_0 : X'_0 ⟶ Y` of `f'`. -/
-abbrev reduction : (⟨D.subspace.1.toFunctor, D.subspace.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-    (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) :=
+abbrev reduction : (⟨D.subspace.val.toFunctor, D.subspace.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+    (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) :=
   preimageProjection B S hS D.f' Z
 
 /-- The square formed by `X'_0 ⊂ X'`, `f'`, `f'_0` and `Y ⊂ Y'` commutes. -/
@@ -62,26 +62,26 @@ theorem isPullback_subspace :
   isPullback_of_isPullback_hom B S hS (isPullback_preimageSubspace B S hS D.f' Z)
 
 /-- `X'_0 ⊂ X'` is a first order thickening. -/
-theorem isFirstOrderThickening_subspace (hZ : IsFirstOrderThickening B S hS Y' Z.1) :
-    IsFirstOrderThickening B S hS D.X' D.subspace.1 :=
+theorem isFirstOrderThickening_subspace (hZ : IsFirstOrderThickening B S hS Y' Z.val) :
+    IsFirstOrderThickening B S hS D.X' D.subspace.val :=
   isFirstOrderThickening_of_isPullback B S hS D.subspace Z D.f' D.reduction
     (isPullback_preimageSubspace B S hS D.f' Z) hZ
 
 /-- `f'_0` is flat, as a base change of `f'`. -/
 theorem isFlat_reduction : IsFlat B S hS D.reduction.hom :=
   isFlat_of_isPullback_of_isAlgebraicSpace B S hS (isPullback_preimageSubspace B S hS D.f' Z).flip
-    D.X'.2 Y'.2 D.flat
+    D.X'.property Y'.property D.flat
 
 /-- **[Stacks Project, Tag 06BH] at a flat deformation**: the conormal map
 `f'^*_0 𝒞_{Y/Y'} ⟶ 𝒞_{X'_0/X'}` is an isomorphism. -/
-theorem isIso_conormalMap (hZ : IsFirstOrderThickening B S hS Y' Z.1) :
+theorem isIso_conormalMap (hZ : IsFirstOrderThickening B S hS Y' Z.val) :
     IsIso (conormalMap B S hS D.subspace Z D.f' D.reduction D.reduction_comm) :=
   (isFlat_and_isPullback_iff_isIso_conormalMap B S hS D.f' D.subspace Z D.reduction
     D.reduction_comm (D.isFirstOrderThickening_subspace hZ) hZ D.isFlat_reduction).1
     ⟨D.flat, D.isPullback_subspace⟩
 
 /-- The identification `X ≅ X'_0` of the source with the closed fibre of the deformation. -/
-def fibreIso : X ≅ (⟨D.subspace.1.toFunctor, D.subspace.2.1⟩ : AlgebraicSpaces B S hS) :=
+def fibreIso : X ≅ (⟨D.subspace.val.toFunctor, D.subspace.property.1⟩ : AlgebraicSpaces B S hS) :=
   IsPullback.isoIsPullback _ _ D.isPullback D.isPullback_subspace
 
 /-- The isomorphism `X ≅ X'_0` followed by the inclusion `X'_0 ⊂ X'` is `i : X ⟶ X'`. -/
@@ -98,7 +98,7 @@ theorem fibreIso_hom_reduction : D.fibreIso.hom ≫ D.reduction = f :=
 /-- **The solution attached to a flat deformation**: the extension
 `0 → 𝒞_{X'_0/X'} → 𝒪_{X'}|_{X'_0} → 𝒪_{X'_0} → 0` of the closed fibre, with its kernel identified
 with `f'^*_0 𝒞_{Y/Y'}` along the conormal map, as a solution of the extension problem of `f'_0`. -/
-def solution (hZ : IsFirstOrderThickening B S hS Y' Z.1) :
+def solution (hZ : IsFirstOrderThickening B S hS Y' Z.val) :
     (problem D.reduction hZ).CompatibleFirstOrderThickening :=
   haveI := D.isIso_conormalMap hZ
   (problem D.reduction hZ).ofAlgebraExtension

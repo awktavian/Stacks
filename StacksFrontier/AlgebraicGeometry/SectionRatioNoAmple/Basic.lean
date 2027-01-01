@@ -103,7 +103,7 @@ theorem exists_ratio_of_quasiCompact_cover {N : ℕ} (a : powSections L N)
     have h0 : X.presheaf.map (homOfLE (hDV i)).op (z i)
         = X.presheaf.map (homOfLE (hDV i)).op (f i) ^ e i
           * X.presheaf.map (homOfLE (hDU i)).op g := hz i
-    show X.presheaf.map (homOfLE (h.trans (hDV i))).op (f i ^ (k - e i) * z i)
+    change X.presheaf.map (homOfLE (h.trans (hDV i))).op (f i ^ (k - e i) * z i)
       = X.presheaf.map (homOfLE (h.trans (hDV i))).op (f i) ^ k
           * X.presheaf.map (homOfLE (h.trans (hDU i))).op g
     rw [← map_res_res h (hDV i) (f i ^ (k - e i) * z i)]
@@ -254,7 +254,7 @@ theorem isSectionRatio_of_hasPointwiseNonvanishing [CompactSpace X] [QuasiSepara
   have hqc : ∀ i j, IsCompact ((V i ⊓ V j : X.Opens) : Set X) := fun i j => by
     rw [TopologicalSpace.Opens.coe_inf]
     exact QuasiSeparatedSpace.inter_isCompact (V i : Set X) (V j : Set X)
-      (V i).2 (hVaff i).isCompact (V j).2 (hVaff j).isCompact
+      (V i).is_open' (hVaff i).isCompact (V j).is_open' (hVaff j).isCompact
   obtain ⟨p, t, σ, hle, heq⟩ := exists_ratio_of_quasiCompact_cover L a c
     (Stacks.AmpleTheory.powNonvanishingOpen X L n s)
     (TopologicalSpace.Opens.ext (by

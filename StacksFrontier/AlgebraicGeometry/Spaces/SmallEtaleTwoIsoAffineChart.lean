@@ -70,9 +70,9 @@ theorem exists_smallBaseChange_iso_projection_affine (a b : X ⟶ Y)
     letI := isContinuous_smallBaseChange B S hS a ha
     letI := isContinuous_smallBaseChange B S hS b hb
     ∃ e : smallBaseChange B S hS b hb ≅ smallBaseChange B S hS a ha,
-      ∀ V : SmallEtale B S hS Y.1,
-        IsAffine ((BigFppfOver.toScheme B S hS).obj V.1.left) →
-        (e.hom.app V).hom.left ≫ ha.snd V.1.hom = hb.snd V.1.hom := by
+      ∀ V : SmallEtale B S hS Y.obj,
+        IsAffine ((BigFppfOver.toScheme B S hS).obj V.obj.left) →
+        (e.hom.app V).hom.left ≫ ha.snd V.obj.hom = hb.snd V.obj.hom := by
   let := isContinuous_smallBaseChange B S hS a ha
   let := isContinuous_smallBaseChange B S hS b hb
   obtain ⟨e, he⟩ := exists_smallBaseChange_iso_gamma_projection B S hS a b ha hb t

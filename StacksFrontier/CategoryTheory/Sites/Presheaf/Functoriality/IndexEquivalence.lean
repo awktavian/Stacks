@@ -62,7 +62,7 @@ def objEquiv : I u V ≃ Σ U : C, (V ⟶ u.obj U) where
 def homEquiv (X Y : I u V) :
     (X ⟶ Y) ≃ { f : X.right ⟶ Y.right // X.hom ≫ u.map f = Y.hom } where
   toFun g := ⟨g.right, StructuredArrow.w g⟩
-  invFun f := StructuredArrow.homMk f.1 f.2
+  invFun f := StructuredArrow.homMk f.val f.property
   left_inv g := by
     ext
     rfl
@@ -82,12 +82,12 @@ theorem homEquiv_homMk (X Y : I u V) (f : X.right ⟶ Y.right)
 /-- The identity morphism in `I^u_V` corresponds (under `homEquiv`) to the identity of the
 underlying object of `C`. -/
 theorem homEquiv_id (X : I u V) :
-    (homEquiv u V X X (𝟙 X)).1 = 𝟙 X.right := rfl
+    (homEquiv u V X X (𝟙 X)).val = 𝟙 X.right := rfl
 
 /-- Composition in `I^u_V` corresponds (under `homEquiv`) to composition of the underlying
 morphisms in `C`. -/
 theorem homEquiv_comp {X Y Z : I u V} (f : X ⟶ Y) (g : Y ⟶ Z) :
-    (homEquiv u V X Z (f ≫ g)).1 = (homEquiv u V X Y f).1 ≫ (homEquiv u V Y Z g).1 :=
+    (homEquiv u V X Z (f ≫ g)).val = (homEquiv u V X Y f).val ≫ (homEquiv u V Y Z g).val :=
   rfl
 
 end ColimCategory

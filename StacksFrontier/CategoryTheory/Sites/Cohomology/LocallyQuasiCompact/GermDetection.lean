@@ -141,8 +141,8 @@ theorem opensPredPresheaf_isSheaf (P : Opens T → Prop)
   rw [isSheaf_iff_isSheaf_of_type]
   intro O R hR x _
   refine ⟨PULift.up ?_, fun _ _ _ => Subsingleton.elim _ _, fun _ _ => Subsingleton.elim _ _⟩
-  refine hloc O {p : Σ V : Opens T, V ⟶ O // R p.2} (fun i => i.1.1)
-    (fun i => i.1.2.le) (fun y hy => ?_) (fun i => (x i.1.2 i.2).down)
+  refine hloc O {p : Σ V : Opens T, V ⟶ O // R p.2} (fun i => i.val.1)
+    (fun i => i.val.2.le) (fun y hy => ?_) (fun i => (x i.val.2 i.property).down)
   obtain ⟨V, f, hf, hyV⟩ := (Opens.mem_grothendieckTopology T).1 hR y hy
   exact ⟨⟨⟨V, f⟩, hf⟩, hyV⟩
 
@@ -313,7 +313,7 @@ theorem comparisonInverseImage_map_comparisonSectionsIso (X : S.category)
     {G H : Sheaf (Opens.grothendieckTopology X.obj) (Type (max (u + 1) v))} (φ : G ⟶ H)
     (U : Opens X.obj) (y : G.obj.obj (Opposite.op U)) :
     ((S.comparisonInverseImage.{u, w', max (u + 1) v} X).map φ).hom.app
-        (Opposite.op ((S.opensToSlice X).1.obj U))
+        (Opposite.op ((S.opensToSlice X).val.obj U))
         ((comparisonSectionsIso.{u, w', max (u + 1) v} S X G U).hom y) =
       (comparisonSectionsIso.{u, w', max (u + 1) v} S X H U).hom
         (φ.hom.app (Opposite.op U) y) := by
@@ -325,7 +325,7 @@ section of `π_X^{-1}(opensLeSheaf W)` pulled back along `ψ`, is the pullback a
 section of `π_X^{-1}F` corresponding to `r`. -/
 theorem comparisonInverseImage_map_opensLeSheafHom (X : S.category)
     (F : Sheaf (Opens.grothendieckTopology X.obj) (Type (max (u + 1) v)))
-    {Z : Over X} {W : Opens X.obj} (ψ : Z ⟶ (S.opensToSlice X).1.obj W)
+    {Z : Over X} {W : Opens X.obj} (ψ : Z ⟶ (S.opensToSlice X).val.obj W)
     (r : F.obj.obj (Opposite.op W)) :
     ((S.comparisonInverseImage.{u, w', max (u + 1) v} X).map
           (opensLeSheafHom.{u, max (u + 1) v} F r)).hom.app (Opposite.op Z)
@@ -356,7 +356,7 @@ over `Z` obtained by pulling `s` and `s'` back along `ψ` agree, then `s` and `s
 on an open neighbourhood of the image of every point of `Z`. -/
 theorem exists_opens_eq_of_comparison_section_eq (X : S.category)
     (F : Sheaf (Opens.grothendieckTopology X.obj) (Type (max (u + 1) v)))
-    {Z : Over X} {W : Opens X.obj} (ψ : Z ⟶ (S.opensToSlice X).1.obj W)
+    {Z : Over X} {W : Opens X.obj} (ψ : Z ⟶ (S.opensToSlice X).val.obj W)
     (s s' : F.obj.obj (Opposite.op W)) (p : Z.left.obj)
     (hps : ((S.comparisonInverseImage.{u, w', max (u + 1) v} X).obj F).obj.map ψ.op
         ((comparisonSectionsIso.{u, w', max (u + 1) v} S X F W).hom s) =
@@ -396,20 +396,20 @@ theorem exists_opens_eq_of_comparison_section_eq (X : S.category)
     ((comparisonSectionsIso.{u, w', max (u + 1) v} S X
         (opensEqSheaf.{u, max (u + 1) v} F s s') W').inv b)
   refine ⟨W', ?_, hW'W, heq⟩
-  obtain ⟨q, hq⟩ : ∃ q, ((((S.opensToSlice Z.left).1.obj V).hom) :
-      (((S.opensToSlice Z.left).1.obj V).left).obj → Z.left.obj) q = p := by
-    rwa [← Set.mem_range, ((S.opensToSlice Z.left).2 V).2]
-  have hw := congrArg (fun k : ((S.opensToSlice Z.left).1.obj V).left ⟶ X =>
-    (k : (((S.opensToSlice Z.left).1.obj V).left).obj → X.obj) q) (Over.w c)
+  obtain ⟨q, hq⟩ : ∃ q, ((((S.opensToSlice Z.left).val.obj V).hom) :
+      (((S.opensToSlice Z.left).val.obj V).left).obj → Z.left.obj) q = p := by
+    rwa [← Set.mem_range, ((S.opensToSlice Z.left).property V).2]
+  have hw := congrArg (fun k : ((S.opensToSlice Z.left).val.obj V).left ⟶ X =>
+    (k : (((S.opensToSlice Z.left).val.obj V).left).obj → X.obj) q) (Over.w c)
   simp only [Over.mk_hom, site_comp_apply] at hw
   rw [hq] at hw
-  have hmem : ((((S.opensToSlice X).1.obj W').hom) :
-      (((S.opensToSlice X).1.obj W').left).obj → X.obj)
-      ((c.left : (((S.opensToSlice Z.left).1.obj V).left).obj →
-        (((S.opensToSlice X).1.obj W').left).obj) q) ∈
-      Set.range ((((S.opensToSlice X).1.obj W').hom) :
-        (((S.opensToSlice X).1.obj W').left).obj → X.obj) := Set.mem_range_self _
-  rw [((S.opensToSlice X).2 W').2] at hmem
+  have hmem : ((((S.opensToSlice X).val.obj W').hom) :
+      (((S.opensToSlice X).val.obj W').left).obj → X.obj)
+      ((c.left : (((S.opensToSlice Z.left).val.obj V).left).obj →
+        (((S.opensToSlice X).val.obj W').left).obj) q) ∈
+      Set.range ((((S.opensToSlice X).val.obj W').hom) :
+        (((S.opensToSlice X).val.obj W').left).obj → X.obj) := Set.mem_range_self _
+  rw [((S.opensToSlice X).property W').2] at hmem
   rwa [← hw]
 
 end Stacks.Topology.LocallyQuasiCompactZariskiSituation

@@ -2,7 +2,7 @@ module
 
 public import StacksFrontier.CategoryTheory.Abelian.PowExact
 public import StacksFrontier.Algebra.Homology.DerivedCategory.RightDerivedFunctorInjective
-import all StacksFrontier.Algebra.Homology.DerivedCategory.AcyclicObjects
+import StacksFrontier.Algebra.Homology.DerivedCategory.AcyclicObjects
 
 /-!
 # Reduction modulo `p^a` of complexes of pow-exact objects

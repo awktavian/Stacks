@@ -60,7 +60,7 @@ namespace AlgebraicGeometry
 
 variable (k : Type u) [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f] {r : ℕ}
   (L : Fin r → X.Modules)
-  [∀ i, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L i)]
+  [∀ i, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L i)]
   (F : X.Modules) (hF : SheafOfModules.IsCoherent F)
 
 /-- **The polynomial of [Stacks, Tag 0BEM] is unique.** Two rational polynomials in `r`

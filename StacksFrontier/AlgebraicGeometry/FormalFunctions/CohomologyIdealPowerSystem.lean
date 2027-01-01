@@ -32,7 +32,9 @@ consumes.
 ## Main results
 
 * `Stacks.Cohomology.FormalFunctions.exists_uniform_bound_cohomology`: parts (2) at `n = 0` and
-  (3) of [Stacks, Tag 02OA], granted [Stacks, Tag 02O8] in general form.
+  (3) of [Stacks, Tag 02OA], granted [Stacks, Tag 02O8] in general form. The tag itself, all five
+  parts with no hypothesis beyond the source's, is
+  `Stacks.Cohomology.FormalFunctions.exists_uniform_bound_cohomology_of_isProper`.
 
 ## Implementation notes
 
@@ -88,12 +90,12 @@ abbrev idealPowerSub (n : ℕ) : F.Submodule :=
 
 /-- Multiplying a section in `Iⁿ ℱ(U)` by `a ∈ Iᵏ` gives a section of `Iᵐℱ`, for `m ≤ k + n`. -/
 private theorem smul_mem_idealPowerSub_obj {k n m : ℕ} (hm : m ≤ k + n) {a : A} (ha : a ∈ I ^ k)
-    (U : X.left.affineOpens) {x : Γ(F, U.1)}
+    (U : X.left.affineOpens) {x : Γ(F, U.val)}
     (hx : x ∈ ((baseIdealSheaf A I X.hom).ideal U) ^ n •
-      (⊤ : Submodule Γ(X.left, U.1) Γ(F, U.1))) :
-    (show Γ(X.left, U.1) from baseRingToSections A X (op U.1) a) • x ∈
-      (idealPowerSub I X F m).toSubmodule.obj (op U.1) := by
-  have haU : (show Γ(X.left, U.1) from baseRingToSections A X (op U.1) a) ∈
+      (⊤ : Submodule Γ(X.left, U.val) Γ(F, U.val))) :
+    (show Γ(X.left, U.val) from baseRingToSections A X (op U.val) a) • x ∈
+      (idealPowerSub I X F m).toSubmodule.obj (op U.val) := by
+  have haU : (show Γ(X.left, U.val) from baseRingToSections A X (op U.val) a) ∈
       ((baseIdealSheaf A I X.hom).ideal U) ^ k := by
     rw [baseIdealSheaf_ideal, ← Ideal.map_pow, ← baseIdeal_pow]
     exact Ideal.mem_map_of_mem _ (mem_baseIdeal A (I ^ k) X.hom ha)
@@ -223,7 +225,7 @@ theorem idealPowerSmul_comp_idealPowerSmul {k l n q m : ℕ} (hq : q ≤ l + n) 
     idealPowerSmul I X F hq b hb ≫ idealPowerSmul I X F hm a ha =
       idealPowerSmul I X F hm' (a * b) (by rw [pow_add]; exact Ideal.mul_mem_mul ha hb) :=
   cancel_sheafSubmodule_ι _ _ _ (hom_ext_of_sections X fun U x ↦
-    apply_congr X (smul_id_comp_smul_id X F a b) U x.1)
+    apply_congr X (smul_id_comp_smul_id X F a b) U x.val)
 
 /-- Multiplication is additive in the function. -/
 theorem idealPowerSmul_add {k n m : ℕ} (hm : m ≤ k + n) (a a' : A) (ha : a ∈ I ^ k)
@@ -231,7 +233,7 @@ theorem idealPowerSmul_add {k n m : ℕ} (hm : m ≤ k + n) (a a' : A) (ha : a �
     idealPowerSmul I X F hm (a + a') (Ideal.add_mem _ ha ha') =
       idealPowerSmul I X F hm a ha + idealPowerSmul I X F hm a' ha' :=
   cancel_sheafSubmodule_ι _ _ _ (hom_ext_of_sections X fun U x ↦
-    apply_congr X (add_smul a a' (𝟙 F)) U x.1)
+    apply_congr X (add_smul a a' (𝟙 F)) U x.val)
 
 /-- Multiplication is `A`-linear in the function. -/
 theorem idealPowerSmul_smul {k n m : ℕ} (hm : m ≤ k + n) (r a : A) (ha : a ∈ I ^ k) :
@@ -240,7 +242,7 @@ theorem idealPowerSmul_smul {k n m : ℕ} (hm : m ≤ k + n) (r a : A) (ha : a �
   cancel_sheafSubmodule_ι _ _ _ (hom_ext_of_sections X fun U x ↦
     apply_congr X
       (((smul_id_comp_smul_id X F a r).trans
-        (congrArg (fun c : A ↦ c • 𝟙 F) (mul_comm a r))).symm) U x.1)
+        (congrArg (fun c : A ↦ c • 𝟙 F) (mul_comm a r))).symm) U x.val)
 
 /-! ### The cohomology of the filtration as a Rees system -/
 
@@ -315,20 +317,20 @@ def cohomologyMul (k n : ℕ) :
     ↥((I.map (RingHom.id A)) ^ k) →ₗ[A]
       cohomologyIdealPower I X F p n →ₗ[A] cohomologyIdealPower I X F p (k + n) where
   toFun a := (((cohomologyFunctor X p).map (idealPowerSmul I X F (le_refl (k + n)) (a : A)
-    (mem_pow_of_mem_map_id I a.2))).hom).restrictScalars A
+    (mem_pow_of_mem_map_id I a.property))).hom).restrictScalars A
   map_add' a a' := by
     refine LinearMap.ext fun x ↦ ?_
     change ((cohomologyFunctor X p).map (idealPowerSmul I X F (le_refl (k + n))
       ((a : A) + (a' : A)) _)).hom x = _
     rw [idealPowerSmul_add I X F (le_refl (k + n)) (a : A) (a' : A)
-        (mem_pow_of_mem_map_id I a.2) (mem_pow_of_mem_map_id I a'.2),
+        (mem_pow_of_mem_map_id I a.property) (mem_pow_of_mem_map_id I a'.property),
       Functor.map_add]
     rfl
   map_smul' r a := by
     refine LinearMap.ext fun x ↦ ?_
     change ((cohomologyFunctor X p).map (idealPowerSmul I X F (le_refl (k + n))
       (r * (a : A)) _)).hom x = _
-    rw [idealPowerSmul_smul I X F (le_refl (k + n)) r (a : A) (mem_pow_of_mem_map_id I a.2),
+    rw [idealPowerSmul_smul I X F (le_refl (k + n)) r (a : A) (mem_pow_of_mem_map_id I a.property),
       Functor.map_smul]
     rfl
 
@@ -365,18 +367,18 @@ def cohomologyIdealPowerSystem :
     (cohomologyFunctor_map_comp_apply X p _ _ x).trans
       ((congrArg (fun φ : _ ⟶ _ ↦ ((cohomologyFunctor X p).map φ).hom x)
         (idealPowerSmul_comp_ι I X F (le_refl (k + n)) (a : A)
-          (mem_pow_of_mem_map_id I a.2))).trans
+          (mem_pow_of_mem_map_id I a.property))).trans
         ((cohomologyFunctor_map_comp_apply X p _ _ x).symm.trans
           (cohomologyFunctor_map_smul_id_apply X p (a : A) _)))
   tr_mul_of_proj_eq_zero k n a x hx :=
     (cohomologyFunctor_map_comp_apply X p _ _ x).trans
       ((congrArg (fun φ : _ ⟶ _ ↦ ((cohomologyFunctor X p).map φ).hom x)
         (idealPowerSmul_comp_idealPowerMultipleMap_eq I X F (a : A)
-          (mem_pow_of_mem_map_id I a.2))).trans
+          (mem_pow_of_mem_map_id I a.property))).trans
         ((cohomologyFunctor_map_comp_apply X p _ _ x).symm.trans
           ((congrArg (fun y ↦ ((cohomologyFunctor X p).map
             (idealPowerSmulTop I X F (le_refl k) (a : A)
-              (mem_pow_of_mem_map_id I a.2))).hom y) hx).trans (map_zero _))))
+              (mem_pow_of_mem_map_id I a.property))).hom y) hx).trans (map_zero _))))
   tr_of_eq := fun {_ _} h e x ↦ by
     subst e
     exact congrArg (Sigma.mk _)
@@ -384,27 +386,27 @@ def cohomologyIdealPowerSystem :
         (idealPowerMultipleMap_refl I X F _)).trans (cohomologyFunctor_map_id_apply X p x))
   mul_zero_eq_smul n a x :=
     (sigma_cohomologyMul_congr I X F p (Nat.zero_add n) (le_refl (0 + n))
-      (Nat.le_add_left n 0) (a : A) a.2 x).trans
+      (Nat.le_add_left n 0) (a : A) a.property x).trans
       (congrArg (Sigma.mk n)
         ((congrArg (fun φ : _ ⟶ _ ↦ ((cohomologyFunctor X p).map φ).hom x)
-          (idealPowerSmul_self I X F (Nat.le_add_left n 0) (a : A) a.2)).trans
+          (idealPowerSmul_self I X F (Nat.le_add_left n 0) (a : A) a.property)).trans
           (cohomologyFunctor_map_smul_id_apply X p (a : A) x)))
   mul_mul k l n a b c x hc := by
     have hab : (a : A) * (b : A) ∈ I ^ (k + l) := by
-      rw [pow_add]; exact Ideal.mul_mem_mul a.2 b.2
+      rw [pow_add]; exact Ideal.mul_mem_mul a.property b.property
     have hassoc : k + (l + n) ≤ k + l + n := le_of_eq (Nat.add_assoc k l n).symm
     have key : ((cohomologyFunctor X p).map
-          (idealPowerSmul I X F hassoc (c : A) c.2)).hom x =
+          (idealPowerSmul I X F hassoc (c : A) c.property)).hom x =
         ((cohomologyFunctor X p).map
-          (idealPowerSmul I X F (le_refl (k + (l + n))) (a : A) a.2)).hom
+          (idealPowerSmul I X F (le_refl (k + (l + n))) (a : A) a.property)).hom
             (((cohomologyFunctor X p).map
-              (idealPowerSmul I X F (le_refl (l + n)) (b : A) b.2)).hom x) := by
+              (idealPowerSmul I X F (le_refl (l + n)) (b : A) b.property)).hom x) := by
       rw [cohomologyFunctor_map_comp_apply, idealPowerSmul_comp_idealPowerSmul I X F
-          (le_refl (l + n)) (le_refl (k + (l + n))) hassoc (a : A) (b : A) a.2 b.2]
+          (le_refl (l + n)) (le_refl (k + (l + n))) hassoc (a : A) (b : A) a.property b.property]
       exact congrArg (fun φ : _ ⟶ _ ↦ ((cohomologyFunctor X p).map φ).hom x)
-        (idealPowerSmul_congr I X F hassoc c.2 hab hc)
+        (idealPowerSmul_congr I X F hassoc c.property hab hc)
     exact (sigma_cohomologyMul_congr I X F p (Nat.add_assoc k l n) (le_refl (k + l + n))
-      hassoc (c : A) c.2 x).trans (congrArg (Sigma.mk (k + (l + n))) key)
+      hassoc (c : A) c.property x).trans (congrArg (Sigma.mk (k + (l + n))) key)
 
 /-! ### The uniform bound -/
 
@@ -412,17 +414,14 @@ def cohomologyIdealPowerSystem :
 module `⨁ₙ Hᵖ(X, Iⁿℱ)` is a finite module over the Rees algebra `B = ⨁ₙ Iⁿ`, the graded module
 structure being the one carried by `cohomologyIdealPowerSystem`.
 
-This is *not* proved here. Its proof in the source is [Stacks, Tag 0897] part (1) applied to the
-finite type graded `⨁ₙ Iⁿ𝒪_X`-module `⨁ₙ Iⁿℱ`, and Tag 0897 is absent from this branch (it
-rests on the coherence of higher direct images, [Stacks, Tag 02O5], which is unproved -- see the
-implementation notes of `StacksFrontier/AlgebraicGeometry/HigherDirectImageCoherent/Basic.lean`).
-What the present file supplies is that the statement is now *expressible*: before
-`cohomologyIdealPowerSystem` there was no graded `⨁ₙ Iⁿ`-module `⨁ₙ Hᵖ(X, Iⁿℱ)` in the tree to
-be finite over anything. -/
+It is not proved in this file. [Stacks, Tag 02O8] is
+`Stacks.Cohomology.FormalFunctions.isCohomologyReesFinite`, in a file importing this one,
+through [Stacks, Tag 0897] part (1) applied to the finite type graded `⨁ₙ Iⁿ𝒪_X`-module
+`⨁ₙ Iⁿℱ`. -/
 abbrev IsCohomologyReesFinite : Prop :=
   (cohomologyIdealPowerSystem I X F p).IsReesFinite
 
-/-- **[Stacks, Tag 02OA], part (2) in the case `n = 0` and part (3).**
+/-- **Part (2) in the case `n = 0` and part (3) of [Stacks, Tag 02OA], granted [Stacks, Tag 02O8].**
 
 For `A` Noetherian, `f : X → Spec A` proper and `ℱ` coherent there is one integer `c ≥ 0` such
 that
@@ -437,13 +436,13 @@ neither is the case `n > 0` of part (2), which needs a compatibility between the
 and the multiplication maps that `Stacks.RingTheory.IdealPowerSystem` deliberately does not
 assume.
 
-The hypothesis `h02O8` is [Stacks, Tag 02O8] -- a *different* Stacks tag, absent from this
-branch -- carried in general form: it is quantified over every Noetherian base ring, every
-ideal of it, every proper scheme over it, every coherent module and every degree, and is
-instantiated inside the proof at the data of this statement. See `IsCohomologyReesFinite` for
-why it is absent and what is new about its being statable. -/
-@[stacks 02OA "parts (2) at n = 0 and (3); parts (1), (4), (5) and part (2) \
-  for n > 0 are not proved here"]
+The hypothesis `h02O8` is [Stacks, Tag 02O8] carried in general form: it is quantified over
+every Noetherian base ring, every ideal of it, every proper scheme over it, every coherent
+module and every degree, and is instantiated inside the proof at the data of this statement.
+Tag 02O8 is `Stacks.Cohomology.FormalFunctions.isCohomologyReesFinite`, proved in a file that
+imports this one. [Stacks, Tag 02OA] itself, all five parts with that hypothesis discharged, is
+`Stacks.Cohomology.FormalFunctions.exists_uniform_bound_cohomology_of_isProper`, where the tag is
+registered. -/
 theorem exists_uniform_bound_cohomology [IsNoetherianRing A]
     (hX : AlgebraicGeometry.IsProper X.hom) (hF : SheafOfModules.IsCoherent F) (p : ℕ)
     (h02O8 : ∀ (A' : Type u) [CommRing A'] [IsNoetherianRing A'] (I' : Ideal A')

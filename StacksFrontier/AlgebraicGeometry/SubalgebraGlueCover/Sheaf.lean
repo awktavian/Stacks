@@ -66,17 +66,17 @@ variable (C : Subalg A)
 def presheaf : TopCat.Presheaf CommRingCat.{u} X where
   obj U := CommRingCat.of (C.obj U.unop)
   map {_ _} i := CommRingCat.ofHom
-    { toFun x := ⟨(A.right.obj.map i).hom x.1, C.map_mem i.unop.le x.2⟩
+    { toFun x := ⟨(A.right.obj.map i).hom x.val, C.map_mem i.unop.le x.property⟩
       map_one' := Subtype.ext (map_one _)
       map_mul' _ _ := Subtype.ext (map_mul _ _ _)
       map_zero' := Subtype.ext (map_zero _)
       map_add' _ _ := Subtype.ext (map_add _ _ _) }
   map_id U := by
     ext x
-    exact congr($(A.right.obj.map_id U).hom x.1)
+    exact congr($(A.right.obj.map_id U).hom x.val)
   map_comp f g := by
     ext x
-    exact congr($(A.right.obj.map_comp f g).hom x.1)
+    exact congr($(A.right.obj.map_comp f g).hom x.val)
 
 /-- The sections of `presheaf C` over `U` are the subring `C.obj U.unop`. -/
 @[simp] theorem presheaf_obj (U : X.Opensᵒᵖ) :
@@ -85,23 +85,23 @@ def presheaf : TopCat.Presheaf CommRingCat.{u} X where
 /-- The restriction maps of `presheaf C` are those of `A` on the underlying sections. -/
 @[simp] theorem presheaf_map_coe {U V : X.Opensᵒᵖ} (i : U ⟶ V)
     (x : (presheaf C).obj U) :
-    (((presheaf C).map i).hom x).1 = (A.right.obj.map i).hom x.1 := rfl
+    (((presheaf C).map i).hom x).val = (A.right.obj.map i).hom x.val := rfl
 
 /-- The sections of a concrete subalgebra form a sheaf. -/
 theorem presheaf_isSheaf : (presheaf C).IsSheaf := by
   rw [TopCat.Presheaf.isSheaf_iff_isSheafUniqueGluing]
   intro ι U sf hcompat
-  obtain ⟨s, hs, huniq⟩ := isSheafUniqueGluing_right A U (fun i ↦ (sf i).1)
+  obtain ⟨s, hs, huniq⟩ := isSheafUniqueGluing_right A U (fun i ↦ (sf i).val)
     fun i j ↦ congr_arg Subtype.val (hcompat i j)
   have hmem : s ∈ C.obj (iSup U) := by
     refine C.isSheaf s fun x hx ↦ ?_
     obtain ⟨i, hi⟩ := Opens.mem_iSup.mp hx
     refine ⟨U i, le_iSup U i, hi, ?_⟩
-    show (A.right.obj.map (Opens.leSupr U i).op) s ∈ C.obj (U i)
+    change (A.right.obj.map (Opens.leSupr U i).op) s ∈ C.obj (U i)
     rw [hs i]
-    exact (sf i).2
+    exact (sf i).property
   exact ⟨⟨s, hmem⟩, fun i ↦ Subtype.ext (hs i),
-    fun t ht ↦ Subtype.ext (huniq t.1 fun i ↦ congr_arg Subtype.val (ht i))⟩
+    fun t ht ↦ Subtype.ext (huniq t.val fun i ↦ congr_arg Subtype.val (ht i))⟩
 
 /-- The sheaf of commutative rings of sections of a concrete subalgebra. -/
 def toSheafOfRings : TopCat.Sheaf CommRingCat.{u} X := ⟨presheaf C, presheaf_isSheaf C⟩
@@ -137,7 +137,7 @@ def toAlgebraSheaf : AlgebraSheaf X :=
 
 /-- The structure morphism of `toAlgebraSheaf C` is that of `A` on the underlying sections. -/
 @[simp] theorem app_toAlgebraSheaf_coe (U : X.Opens) (a : Γ(X, U)) :
-    (((toAlgebraSheaf C).hom.hom.app (op U)).hom a).1 = (A.hom.hom.app (op U)).hom a := rfl
+    (((toAlgebraSheaf C).hom.hom.app (op U)).hom a).val = (A.hom.hom.app (op U)).hom a := rfl
 
 /-- The inclusion of a concrete subalgebra into the ambient algebra sheaf. -/
 def incl : toAlgebraSheaf C ⟶ A :=
@@ -154,7 +154,7 @@ instance mono_incl : Mono (incl C) := by
   have h₂ : Mono (ObjectProperty.homMk (inclNatTrans C) :
       toSheafOfRings C ⟶ A.right) :=
     (sheafToPresheaf (Opens.grothendieckTopology ↥X) CommRingCat.{u}).mono_of_mono_map h₁
-  exact (Under.forget X.sheaf).mono_of_mono_map h₂
+  exact Under.mono_of_mono_right (incl C) (hk := h₂)
 
 /-- A concrete subalgebra as a subobject of the ambient algebra sheaf. -/
 def toSubobject : Subobject A := Subobject.mk (incl C)

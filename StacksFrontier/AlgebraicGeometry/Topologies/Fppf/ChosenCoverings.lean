@@ -151,8 +151,8 @@ theorem zariskiCovering_has_representative (E : Covering B.Schemes)
   obtain ⟨W, F'⟩ := E'
   obtain ⟨hobj, hce⟩ := hcomb
   cases hobj
-  change (F'.map B.inclusion).presieve₀ ∈ Scheme.zariskiPretopology U.1
-  change (F.map B.inclusion).presieve₀ ∈ Scheme.zariskiPretopology U.1 at hE
+  change (F'.map B.inclusion).presieve₀ ∈ Scheme.zariskiPretopology U.obj
+  change (F.map B.inclusion).presieve₀ ∈ Scheme.zariskiPretopology U.obj at hE
   rw [PreZeroHypercover.presieve₀_map] at hE ⊢
   rwa [← PreZeroHypercover.presieve₀_eq_of_combinatoriallyEquivalent hce]
 

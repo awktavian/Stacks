@@ -111,7 +111,7 @@ reduced closures of those projections. -/
 def exteriorProductCoeff (C : ChowSituation.{u}) {X Y : Scheme.{u}} (f : X ⟶ C.S)
     [LocallyOfFiniteType f] (g : Y ⟶ C.S) [LocallyOfFiniteType g] (n m : ℤ)
     (α : CycleGroup C f n) (β : CycleGroup C g m) (z : (pullback f g : Scheme.{u})) : ℤ :=
-  α.1 ((pullback.fst f g).base z) * β.1 ((pullback.snd f g).base z) *
+  α.val ((pullback.fst f g).base z) * β.val ((pullback.snd f g).base z) *
     exteriorProductWeight C f g (n + m) ((pullback.fst f g).base z)
       ((pullback.snd f g).base z) z
 
@@ -123,9 +123,9 @@ theorem exteriorProductCoeff_locallyFiniteSupport (C : ChowSituation.{u}) {X Y :
   classical
   intro z
   obtain ⟨V, hV, hVfin⟩ :=
-    Function.locallyFinsupp.locallyFiniteSupport α.1 ((pullback.fst f g).base z)
+    Function.locallyFinsupp.locallyFiniteSupport α.val ((pullback.fst f g).base z)
   obtain ⟨W, hW, hWfin⟩ :=
-    Function.locallyFinsupp.locallyFiniteSupport β.1 ((pullback.snd f g).base z)
+    Function.locallyFinsupp.locallyFiniteSupport β.val ((pullback.snd f g).base z)
   obtain ⟨N, hN, hNfin⟩ :=
     exists_nhds_finite_of_finset (hVfin.toFinset ×ˢ hWfin.toFinset)
       (fun p ↦ exteriorProductWeight C f g (n + m) p.1 p.2)
@@ -134,7 +134,7 @@ theorem exteriorProductCoeff_locallyFiniteSupport (C : ChowSituation.{u}) {X Y :
     Filter.inter_mem (Filter.inter_mem ((pullback.fst f g).continuous.continuousAt hV)
       ((pullback.snd f g).continuous.continuousAt hW)) hN, hNfin.subset ?_⟩
   rintro w ⟨⟨⟨hwV, hwW⟩, hwN⟩, hwsupp⟩
-  have hw : α.1 ((pullback.fst f g).base w) * β.1 ((pullback.snd f g).base w) *
+  have hw : α.val ((pullback.fst f g).base w) * β.val ((pullback.snd f g).base w) *
       exteriorProductWeight C f g (n + m) ((pullback.fst f g).base w)
         ((pullback.snd f g).base w) w ≠ 0 := hwsupp
   obtain ⟨hprod, hweight⟩ := mul_ne_zero_iff.1 hw
@@ -191,7 +191,7 @@ def exteriorProduct (C : ChowSituation.{u}) {X Y : Scheme.{u}} (f : X ⟶ C.S)
         change exteriorProductCoeff C f g n m α (β + γ) z =
           exteriorProductCoeff C f g n m α β z + exteriorProductCoeff C f g n m α γ z
         simp only [exteriorProductCoeff]
-        change α.1 _ * (β.1 _ + γ.1 _) * _ = _
+        change α.val _ * (β.val _ + γ.val _) * _ = _
         ring }
   map_zero' := by
     ext β z
@@ -202,7 +202,7 @@ def exteriorProduct (C : ChowSituation.{u}) {X Y : Scheme.{u}} (f : X ⟶ C.S)
     change exteriorProductCoeff C f g n m (α + α') β z =
       exteriorProductCoeff C f g n m α β z + exteriorProductCoeff C f g n m α' β z
     simp only [exteriorProductCoeff]
-    change (α.1 _ + α'.1 _) * β.1 _ * _ = _
+    change (α.val _ + α'.val _) * β.val _ * _ = _
     ring
 
 /-- The coefficient formula for the exterior product of two cycles. -/
@@ -210,8 +210,8 @@ def exteriorProduct (C : ChowSituation.{u}) {X Y : Scheme.{u}} (f : X ⟶ C.S)
 theorem exteriorProduct_apply (C : ChowSituation.{u}) {X Y : Scheme.{u}} (f : X ⟶ C.S)
     [LocallyOfFiniteType f] (g : Y ⟶ C.S) [LocallyOfFiniteType g] (n m : ℤ)
     (α : CycleGroup C f n) (β : CycleGroup C g m) (z : (pullback f g : Scheme.{u})) :
-    (exteriorProduct C f g n m α β).1 z =
-      α.1 ((pullback.fst f g).base z) * β.1 ((pullback.snd f g).base z) *
+    (exteriorProduct C f g n m α β).val z =
+      α.val ((pullback.fst f g).base z) * β.val ((pullback.snd f g).base z) *
         exteriorProductWeight C f g (n + m) ((pullback.fst f g).base z)
           ((pullback.snd f g).base z) z :=
   rfl
@@ -223,11 +223,11 @@ theorem exteriorProduct_apply_eq_cycleAssociatedToClosedSubscheme (C : ChowSitua
     {X Y : Scheme.{u}} (f : X ⟶ C.S) [LocallyOfFiniteType f] (g : Y ⟶ C.S)
     [LocallyOfFiniteType g] (n m : ℤ) (α : CycleGroup C f n) (β : CycleGroup C g m)
     (z : (pullback f g : Scheme.{u})) :
-    (exteriorProduct C f g n m α β).1 z =
-      α.1 ((pullback.fst f g).base z) * β.1 ((pullback.snd f g).base z) *
+    (exteriorProduct C f g n m α β).val z =
+      α.val ((pullback.fst f g).base z) * β.val ((pullback.snd f g).base z) *
         (cycleAssociatedToClosedSubscheme C (pullback.fst f g ≫ f)
           (exteriorProductIdeal f g ((pullback.fst f g).base z)
-            ((pullback.snd f g).base z)).subschemeι (n + m)).1 z :=
+            ((pullback.snd f g).base z)).subschemeι (n + m)).val z :=
   rfl
 
 end Stacks.Chow

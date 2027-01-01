@@ -69,21 +69,21 @@ private theorem isNowhereDense_image_of_quasiFinite_affineOpen
     {Y X : Scheme.{u}} (f : Y ⟶ X) [LocallyOfFiniteType f] [LocallyQuasiFinite f]
     [QuasiCompact f] (U : X.affineOpens) (T : Set Y)
     (hT_closed : IsClosed T) (hT : IsNowhereDense T) :
-    IsNowhereDense ((Subtype.val : U.1 → X) ⁻¹' (f.base '' T)) := by
+    IsNowhereDense ((Subtype.val : U.val → X) ⁻¹' (f.base '' T)) := by
   classical
   obtain ⟨s, hs, hW⟩ :=
     isCompact_and_isOpen_iff_finite_and_eq_biUnion_affineOpens.mp
-      ⟨f.isCompact_preimage U.2.isCompact, (f ⁻¹ᵁ (U : X.Opens)).2⟩
+      ⟨f.isCompact_preimage U.property.isCompact, (f ⁻¹ᵁ (U : X.Opens)).is_open'⟩
   let I := {V : Y.affineOpens // V ∈ s}
-  have hle (V : I) : V.1.1 ≤ f ⁻¹ᵁ (U : X.Opens) := by
-    show (V.1.1 : Set Y) ⊆ f ⁻¹' (U : Set X)
+  have hle (V : I) : V.val.val ≤ f ⁻¹ᵁ (U : X.Opens) := by
+    change (V.val.val : Set Y) ⊆ f ⁻¹' (U : Set X)
     intro y hy
-    show y ∈ ((f ⁻¹ᵁ (U : X.Opens)) : Set Y)
+    change y ∈ ((f ⁻¹ᵁ (U : X.Opens)) : Set Y)
     rw [hW]
-    exact Set.mem_iUnion.2 ⟨V.1, Set.mem_iUnion.2 ⟨V.2, hy⟩⟩
-  let A : I → Set (↥(U.1 : Set X)) := fun V =>
-    (f.resLE U V.1.1 (hle V)).base '' ((Subtype.val : (V.1.1 : Set Y) → Y) ⁻¹' T)
-  have hcover : ((Subtype.val : U.1 → X) ⁻¹' (f.base '' T)) = ⋃ V : I, A V := by
+    exact Set.mem_iUnion.2 ⟨V.val, Set.mem_iUnion.2 ⟨V.property, hy⟩⟩
+  let A : I → Set (↥(U.val : Set X)) := fun V =>
+    (f.resLE U V.val.val (hle V)).base '' ((Subtype.val : ↥(V.val.val : Set Y) → Y) ⁻¹' T)
+  have hcover : ((Subtype.val : U.val → X) ⁻¹' (f.base '' T)) = ⋃ V : I, A V := by
     ext x
     constructor
     · rintro ⟨y, hyT, hzy⟩
@@ -94,15 +94,15 @@ private theorem isNowhereDense_image_of_quasiFinite_affineOpen
         Subtype.ext (by simpa only [Scheme.Hom.coe_resLE_apply] using hzy)⟩
     · intro hx
       obtain ⟨V, ⟨y, hyT, hEq⟩⟩ := Set.mem_iUnion.mp hx
-      exact ⟨y.1, hyT, (Scheme.Hom.coe_resLE_apply (f := f) (U := U) (V := V.1.1)
+      exact ⟨y.val, hyT, (Scheme.Hom.coe_resLE_apply (f := f) (U := U) (V := V.val.val)
         (e := hle V) y).symm.trans (congrArg Subtype.val hEq)⟩
   rw [hcover]
   have : Finite I := hs.to_subtype
   refine IsNowhereDense.iUnion fun V => ?_
   dsimp only [A]
-  exact isNowhereDense_image_of_quasiFinite_of_isAffine (f.resLE U V.1.1 (hle V)) _
-    (isClosedNowhereDense_preimage_of_isOpenMap V.1.1.ι
-      V.1.1.ι.isOpenEmbedding.continuous V.1.1.ι.isOpenEmbedding.isOpenMap T
+  exact isNowhereDense_image_of_quasiFinite_of_isAffine (f.resLE U V.val.val (hle V)) _
+    (isClosedNowhereDense_preimage_of_isOpenMap V.val.val.ι
+      V.val.val.ι.isOpenEmbedding.continuous V.val.val.ι.isOpenEmbedding.isOpenMap T
       hT_closed hT).2
 
 /-- **Stacks Project, Tag 03J2.** The image of a closed nowhere dense subset under a quasi-finite
@@ -112,7 +112,7 @@ theorem isNowhereDense_image_of_quasiFinite {Y X : Scheme.{u}} (f : Y ⟶ X)
     [LocallyOfFiniteType f] [LocallyQuasiFinite f] [QuasiCompact f] (T : Set Y)
     (hT_closed : IsClosed T) (hT_nowhereDense : IsNowhereDense T) :
     IsNowhereDense (f.base '' T) :=
-  nowhere_dense_local (fun U : X.affineOpens => (U.1 : Set X)) (fun U => U.1.2)
+  nowhere_dense_local (fun U : X.affineOpens => (U.val : Set X)) (fun U => U.val.is_open')
     (by
       ext x
       simpa using (TopologicalSpace.Opens.mem_iSup.mp (show x ∈ (⨆ U : X.affineOpens,

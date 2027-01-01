@@ -60,7 +60,7 @@ def DivisorLiftAtClosedFibre : Prop :=
       IsPullback q' (yoneda.map v) Y.toBase.hom (yoneda.map t) ∧ q' ≫ φ.totalMap.hom = q ∧
       IsAffine ((BigFppfOver.toScheme B integerBase hZ).obj Y.base) ∧
       Space.IsRelativeEffectiveCartierDivisor B integerBase hZ Y.toBase D ∧
-      D.1.preimage q' = (Space.closedSubspaceOfIdeal V E).1
+      D.val.preimage q' = (Space.closedSubspaceOfIdeal V E).val
 
 /-- `AlgebraicGeometry.C1590Private.DivisorLiftAtClosedFibre` for divisors supported in exactly one
 point. -/
@@ -80,7 +80,7 @@ def DivisorLiftAtClosedFibreLocal : Prop :=
       IsPullback q' (yoneda.map v) Y.toBase.hom (yoneda.map t) ∧ q' ≫ φ.totalMap.hom = q ∧
       IsAffine ((BigFppfOver.toScheme B integerBase hZ).obj Y.base) ∧
       Space.IsRelativeEffectiveCartierDivisor B integerBase hZ Y.toBase D ∧
-      D.1.preimage q' = (Space.closedSubspaceOfIdeal V E).1
+      D.val.preimage q' = (Space.closedSubspaceOfIdeal V E).val
 
 /-- `AlgebraicGeometry.C1590Private.DivisorLiftAtClosedFibreLocal` implies
 `AlgebraicGeometry.C1590Private.DivisorLiftAtClosedFibre`. -/

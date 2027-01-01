@@ -30,7 +30,7 @@ theorem topologicalKrullDimAt_eq_zero_of_isIsolatedPoint {X : Type*} [Topologica
   obtain ⟨⟨U, hxU, hU, hdim⟩, hle⟩ := topologicalKrullDimAt_isLeast X x
   refine le_antisymm ?_ ?_
   · have : Subsingleton ({x} : Set X) :=
-      ⟨fun a b ↦ Subtype.ext (a.2.trans b.2.symm)⟩
+      ⟨fun a b ↦ Subtype.ext (a.property.trans b.property.symm)⟩
     exact (hle ⟨{x}, rfl, hx, rfl⟩).trans
       (topologicalKrullDim_zero_of_discreteTopology ({x} : Set X))
   · let : Nonempty (IrreducibleCloseds U) :=

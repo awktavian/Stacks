@@ -100,10 +100,10 @@ abbrev EpiOut.target {M : ℕ} {S : SimplexCategory} (j : EpiOut M S) :
     SimplexCategory.Truncated M := j.1
 
 /-- The epimorphism of an index. -/
-abbrev EpiOut.hom {M : ℕ} {S : SimplexCategory} (j : EpiOut M S) : S ⟶ j.target.obj := j.2.1
+abbrev EpiOut.hom {M : ℕ} {S : SimplexCategory} (j : EpiOut M S) : S ⟶ j.target.obj := j.2.val
 
 /-- The morphism of an index is an epimorphism. -/
-instance EpiOut.epi_hom {M : ℕ} {S : SimplexCategory} (j : EpiOut M S) : Epi j.hom := j.2.2
+instance EpiOut.epi_hom {M : ℕ} {S : SimplexCategory} (j : EpiOut M S) : Epi j.hom := j.2.property
 
 /-- Precomposition of indices: an epimorphism `e : S ⟶ x.obj` and an index out of `x.obj`
 compose to an index out of `S`. -/

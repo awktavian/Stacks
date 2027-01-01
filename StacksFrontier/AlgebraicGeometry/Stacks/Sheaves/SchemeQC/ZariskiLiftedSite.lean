@@ -35,6 +35,10 @@ of Stacks 0H0A (`AlgebraicGeometry.Stack.AffineCategory.isSheaf_baseChange_affin
 * [Stacks Project, Tag 0GZS](https://stacks.math.columbia.edu/tag/0GZS)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -42,14 +46,6 @@ open Stacks.TerminalBaseChange Stacks.Sites.OverModules Stacks.UniverseLift
 open Stacks.ModulesOnACategory.ChaoticComparison
 open Stacks.ModulesOnACategory.MorphismsOverAnObject (comm_overRingPresheaf)
 open Stacks.ModulesOnACategory.TerminalMorphismOfSites (morphismOfSites)
-
--- The ambient-universe instances on sheaves of modules state their universe as a `max` pattern
--- that the module universes below do not match syntactically, which leaves the universe
--- constraints of their unification stuck; they are switched off and the instances are supplied
--- explicitly at the universes used here.
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-  Stacks.Cohomology.SiteModules.moduleSheavesEnoughInjectives
 
 namespace AlgebraicGeometry.Stack
 

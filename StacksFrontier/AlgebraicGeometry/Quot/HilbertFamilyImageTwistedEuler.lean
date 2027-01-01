@@ -29,8 +29,6 @@ same twisted Euler characteristics, hence the same Hilbert polynomials.
 
 open CategoryTheory CategoryTheory.Limits
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 universe u
 
 namespace AlgebraicGeometry.Space
@@ -47,13 +45,14 @@ theorem twistedEuler_hilbertCohObject_image {T : BigFppfOver B S hS}
     (x : HilbertFamilyOver bX T) (yfam : HilbertFamily bY (CostructuredArrow.mk x.toBase))
     [Mono (schemeBaseChangeOfMap hπ (CostructuredArrow.mk x.toBase))]
     (hyZ : yfam.Z = x.family.Z.image (schemeBaseChangeOfMap hπ (CostructuredArrow.mk x.toBase)))
-    (L : Modules.{u, u} B S hS X.1 X.2)
-    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).property L]
-    (L' : Modules.{u, u} B S hS Y.1 Y.2)
-    [hL' : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Y.1)
+    (L : Modules.{u, u} B S hS X.obj X.property)
+    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS Y.1 Y.2).O)).property L']
+          (smallEtaleRingedSite B S hS X.obj X.property).O)).property L]
+    (L' : Modules.{u, u} B S hS Y.obj Y.property)
+    [hL' : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Y.obj)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+        (smallEtaleRingedSite B S hS Y.obj Y.property).O)).property L']
     (eπ : (modulePullback B S hS π).obj L' ≅ L)
     (t : (BigFppfOver.toScheme B S hS).obj T) (n : ℤ) :
     @CoherentObject.twistedEuler B S hS (structureSheafQuotSituation bX hfX).toCoherentSituation
@@ -71,7 +70,7 @@ theorem twistedEuler_hilbertCohObject_image {T : BigFppfOver B S hS}
       x.subspaceInclusion ≫ schemeBaseChangeProjectionHom B S hS bX
         (CostructuredArrow.mk x.toBase) := by
     apply ObjectProperty.hom_ext
-    show x.family.Z.toImage m ≫ (x.family.Z.image m).ι ≫ pullback.snd bY.hom x.toBase =
+    change x.family.Z.toImage m ≫ (x.family.Z.image m).ι ≫ pullback.snd bY.hom x.toBase =
       x.family.Z.ι ≫ pullback.snd bX.hom x.toBase
     rw [← Category.assoc, Subfunctor.toImage_ι, Category.assoc]
     exact congrArg (x.family.Z.ι ≫ ·) (schemeBaseChangeOfMap_snd hπ (CostructuredArrow.mk x.toBase))
@@ -81,7 +80,7 @@ theorem twistedEuler_hilbertCohObject_image {T : BigFppfOver B S hS}
     schemeBaseChangeSpace bY (CostructuredArrow.mk y.toBase) ⟶ Y)
   have hp : p ≫ π = p' := by
     apply ObjectProperty.hom_ext
-    show (x.family.Z.ι ≫ pullback.fst bX.hom x.toBase) ≫ π.hom =
+    change (x.family.Z.ι ≫ pullback.fst bX.hom x.toBase) ≫ π.hom =
       x.family.Z.toImage m ≫ (x.family.Z.image m).ι ≫ pullback.fst bY.hom x.toBase
     rw [← Category.assoc (x.family.Z.toImage m), Subfunctor.toImage_ι, Category.assoc,
       Category.assoc]
@@ -96,10 +95,11 @@ theorem twistedEuler_hilbertCohObject_image {T : BigFppfOver B S hS}
 (Stacks 0DPE): the image of a family has the twisted Euler characteristics of the family. -/
 theorem hilbertFamilyOverImage_mem_hilbertPolynomialSubfunctor
     (hopen : IsOpenImmersion B S hS π.hom) (hsep : IsSeparated B S hS bY.hom)
-    {T : BigFppfOver B S hS} (x : HilbertFamilyOver bX T) (L' : Modules.{u, u} B S hS Y.1 Y.2)
-    [hL' : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Y.1)
+    {T : BigFppfOver B S hS} (x : HilbertFamilyOver bX T) (L' : Modules.{u, u} B S hS Y.obj
+        Y.property)
+    [hL' : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Y.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS Y.1 Y.2).O)).property L'] (P : ℤ → ℤ)
+        (smallEtaleRingedSite B S hS Y.obj Y.property).O)).property L'] (P : ℤ → ℤ)
     (hx : x ∈ (hilbertPolynomialSubfunctor bX hfX ((modulePullback B S hS π).obj L')
       (hL := stacksIsInvertible_modulePullback_obj B S hS π L') P).obj (Opposite.op T)) :
     hilbertFamilyOverImage hπ hopen hsep T x ∈
@@ -115,10 +115,11 @@ theorem hilbertFamilyOverImage_mem_hilbertPolynomialSubfunctor
 (Stacks 0DPF). -/
 theorem hilbertFamilyOverImageOfClosed_mem_hilbertPolynomialSubfunctor
     (hclosed : IsClosedImmersion B S hS π.hom)
-    {T : BigFppfOver B S hS} (x : HilbertFamilyOver bX T) (L' : Modules.{u, u} B S hS Y.1 Y.2)
-    [hL' : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Y.1)
+    {T : BigFppfOver B S hS} (x : HilbertFamilyOver bX T) (L' : Modules.{u, u} B S hS Y.obj
+        Y.property)
+    [hL' : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Y.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS Y.1 Y.2).O)).property L'] (P : ℤ → ℤ)
+        (smallEtaleRingedSite B S hS Y.obj Y.property).O)).property L'] (P : ℤ → ℤ)
     (hx : x ∈ (hilbertPolynomialSubfunctor bX hfX ((modulePullback B S hS π).obj L')
       (hL := stacksIsInvertible_modulePullback_obj B S hS π L') P).obj (Opposite.op T)) :
     hilbertFamilyOverImageOfClosed hπ hclosed T x ∈

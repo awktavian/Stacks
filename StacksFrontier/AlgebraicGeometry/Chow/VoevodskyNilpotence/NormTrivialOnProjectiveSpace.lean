@@ -69,7 +69,7 @@ abbrev normPicardClass (π : P ⟶ Q) (d : ℕ) [Morphisms.IsFiniteLocallyFreeOf
     (hd : 0 < d) (L : P.Modules) (hL : IsInvertible P.presheaf P.ringCatIsSheaf L) :
     Q.picardGroup :=
   haveI := Morphisms.isFinite_of_isFiniteLocallyFreeOfRank π d
-  Q.picardClass (normInvertible π (finiteLocallyFreeNormOfRank π d hd).1.toMorphismNormMap L)
+  Q.picardClass (normInvertible π (finiteLocallyFreeNormOfRank π d hd).val.toMorphismNormMap L)
     (isInvertible_normInvertible π _ L
       (hasTrivializingTargetCover_of_isFinite_of_isInvertible π L hL))
 
@@ -81,7 +81,7 @@ theorem normPicardClass_congr (π : P ⟶ Q) (d : ℕ) [Morphisms.IsFiniteLocall
     normPicardClass π d hd L hL = normPicardClass π d hd M hM := by
   have := Morphisms.isFinite_of_isFiniteLocallyFreeOfRank π d
   obtain ⟨e⟩ := (P.picardClass_eq_iff L M hL hM).mp h
-  exact picardClass_normInvertible_congr π (finiteLocallyFreeNormOfRank π d hd).1 e
+  exact picardClass_normInvertible_congr π (finiteLocallyFreeNormOfRank π d hd).val e
     (hasTrivializingTargetCover_of_isFinite_of_isInvertible π L hL)
     (hasTrivializingTargetCover_of_isFinite_of_isInvertible π M hM)
 
@@ -90,7 +90,7 @@ theorem normPicardClass_eq_zero (π : P ⟶ Q) (d : ℕ) [Morphisms.IsFiniteLoca
     (hd : 0 < d) (L : P.Modules) (hL : IsInvertible P.presheaf P.ringCatIsSheaf L)
     (h : P.picardClass L hL = 0) : normPicardClass π d hd L hL = 0 := by
   have := Morphisms.isFinite_of_isFiniteLocallyFreeOfRank π d
-  exact picardClass_normInvertible_eq_zero π (finiteLocallyFreeNormOfRank π d hd).1 L hL h
+  exact picardClass_normInvertible_eq_zero π (finiteLocallyFreeNormOfRank π d hd).val L hL h
 
 /-- The fibre of the norm of a family: pulling `[Norm_{π'} ℒ']` back along `i` is the class of the
 norm of the pullback of `ℒ'`, when `π` is the base change of `π'` along `i`. -/
@@ -131,7 +131,7 @@ theorem pullbackPicardClass_normInvertible_eq_zero_of_family {P' Q' : Scheme.{u}
     (hqL' : pullbackPicardClass iq' L' hL' = P.picardClass L hL) :
     haveI := Morphisms.isFinite_of_isFiniteLocallyFreeOfRank π d
     pullbackPicardClass j
-        (normInvertible π (finiteLocallyFreeNormOfRank π d hd).1.toMorphismNormMap L)
+        (normInvertible π (finiteLocallyFreeNormOfRank π d hd).val.toMorphismNormMap L)
         (isInvertible_normInvertible π _ L
           (hasTrivializingTargetCover_of_isFinite_of_isInvertible π L hL)) = 0 := by
   have := Morphisms.isFinite_of_isFiniteLocallyFreeOfRank π d
@@ -238,7 +238,7 @@ theorem pullbackPicardClass_normInvertible_eq_zero_of_baseChangeFamily (π : P �
       P.picardClass L hL) :
     haveI := Morphisms.isFinite_of_isFiniteLocallyFreeOfRank π d
     pullbackPicardClass j
-        (normInvertible π (finiteLocallyFreeNormOfRank π d hd).1.toMorphismNormMap L)
+        (normInvertible π (finiteLocallyFreeNormOfRank π d hd).val.toMorphismNormMap L)
         (isInvertible_normInvertible π _ L
           (hasTrivializingTargetCover_of_isFinite_of_isInvertible π L hL)) = 0 := by
   have : Morphisms.IsFiniteLocallyFreeOfRank (pullback.fst (pullback.snd r sQ) π) d :=
@@ -273,7 +273,7 @@ theorem isTrivial_pullback_normInvertible_of_baseChangeFamily (π : P ⟶ Q) (d 
     IsTrivial (projectiveSpaceOverRing m (CommRingCat.of k)).presheaf
       (projectiveSpaceOverRing m (CommRingCat.of k)).ringCatIsSheaf
       ((modulePullback j.toLRSHom.toShHom).obj
-        (normInvertible π (finiteLocallyFreeNormOfRank π d hd).1.toMorphismNormMap L)) :=
+        (normInvertible π (finiteLocallyFreeNormOfRank π d hd).val.toMorphismNormMap L)) :=
   (pullbackPicardClass_eq_zero_iff j _ _).mp
     (pullbackPicardClass_normInvertible_eq_zero_of_baseChangeFamily π d hd m r p q hp hq sQ j
       hj L' hL' hpL' L hL hqL')
@@ -298,7 +298,7 @@ theorem pullbackPicardClass_normInvertible_eq_zero_of_iso_projectiveSpace (π : 
       P.picardClass L hL) :
     haveI := Morphisms.isFinite_of_isFiniteLocallyFreeOfRank π d
     pullbackPicardClass j
-        (normInvertible π (finiteLocallyFreeNormOfRank π d hd).1.toMorphismNormMap L)
+        (normInvertible π (finiteLocallyFreeNormOfRank π d hd).val.toMorphismNormMap L)
         (isInvertible_normInvertible π _ L
           (hasTrivializingTargetCover_of_isFinite_of_isInvertible π L hL)) = 0 := by
   have := Morphisms.isFinite_of_isFiniteLocallyFreeOfRank π d
@@ -332,7 +332,7 @@ theorem pullbackPicardClass_normInvertible_eq_zero_of_projModel (π : P ⟶ Q) (
       P.picardClass L hL) :
     haveI := Morphisms.isFinite_of_isFiniteLocallyFreeOfRank π d
     pullbackPicardClass j
-        (normInvertible π (finiteLocallyFreeNormOfRank π d hd).1.toMorphismNormMap L)
+        (normInvertible π (finiteLocallyFreeNormOfRank π d hd).val.toMorphismNormMap L)
         (isInvertible_normInvertible π _ L
           (hasTrivializingTargetCover_of_isFinite_of_isInvertible π L hL)) = 0 :=
   pullbackPicardClass_normInvertible_eq_zero_of_iso_projectiveSpace π d hd m r p q hp hq sQ

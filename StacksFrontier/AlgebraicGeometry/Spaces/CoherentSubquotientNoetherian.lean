@@ -343,9 +343,9 @@ theorem isFiniteType_of_mono_of_isQuasicoherentOnSite
         PresheafOfModules.Generates (smallEtaleRingedSite B S hS F hF).J M.val s},
     Subtype.val, coversTop_isNoetherianAffineChart_generates B S hS F hF M hM.isFiniteType,
     fun Vs => ?_⟩
-  obtain ⟨n, s, hs⟩ := Vs.2.2
+  obtain ⟨n, s, hs⟩ := Vs.property.2
   exact exists_generates_of_mono_of_isNoetherianAffineChart B S hS F hF ι hMcart hNcart
-    Vs.1 Vs.2.1 s hs
+    Vs.val Vs.property.1 s hs
 
 /-- **The submodule clause of Stacks 07UD on the small étale ringed site.**  A quasi-coherent
 submodule of a module coherent on the small étale ringed site of a locally Noetherian algebraic

@@ -80,7 +80,7 @@ omit [IsLocallyNoetherian S] in
 /-- The coefficient of `div(u)` at a closed point `b` is the order of vanishing of `u` at `b`. -/
 theorem openUnitDivisor_apply (u : Γ(S, ⊤)ˣ) (b : closedPoints C) :
     openUnitDivisor j (Additive.ofMul u) b =
-      C.ord (openUnitRationalFunction j u : C.functionField) b.1 := rfl
+      C.ord (openUnitRationalFunction j u : C.functionField) b.val := rfl
 
 omit [NoetherianSpace C] in
 /-- **`div(u)` vanishes at the points of `S`.** -/
@@ -93,7 +93,7 @@ theorem ord_openUnitRationalFunction_base (u : Γ(S, ⊤)ˣ) (y : S) :
 
 /-- The coefficient of `div(u)` at a closed point of `C` lying in `S` is zero. -/
 theorem openUnitDivisor_apply_eq_zero_of_mem_range (u : Γ(S, ⊤)ˣ) (b : closedPoints C)
-    (hb : b.1 ∈ Set.range j.base) : openUnitDivisor j (Additive.ofMul u) b = 0 := by
+    (hb : b.val ∈ Set.range j.base) : openUnitDivisor j (Additive.ofMul u) b = 0 := by
   obtain ⟨y, hy⟩ := hb
   rw [openUnitDivisor_apply, ← hy, ord_openUnitRationalFunction_base]
 
@@ -124,12 +124,12 @@ theorem exists_units_map_appTop_eq_of_openUnitDivisor_eq_zero {K : Type u} [Fiel
 that restricts to `S` and fixes the points of `C ∖ S`.** -/
 theorem openUnitDivisor_units_map_appTop (σ : C ⟶ C) (σS : S ⟶ S) [IsIso σ] [IsIso σS]
     (hcomm : σS ≫ j = j ≫ σ)
-    (hfix : ∀ b : closedPoints C, b.1 ∉ Set.range j.base → σ.base b.1 = b.1) (u : Γ(S, ⊤)ˣ) :
+    (hfix : ∀ b : closedPoints C, b.val ∉ Set.range j.base → σ.base b.val = b.val) (u : Γ(S, ⊤)ˣ) :
     openUnitDivisor j (Additive.ofMul (Units.map σS.appTop.hom.toMonoidHom u)) =
       openUnitDivisor j (Additive.ofMul u) := by
   have : Nonempty (⊤ : S.Opens) := ⟨⟨Nonempty.some inferInstance, trivial⟩⟩
   ext b
-  by_cases hb : b.1 ∈ Set.range j.base
+  by_cases hb : b.val ∈ Set.range j.base
   · rw [openUnitDivisor_apply_eq_zero_of_mem_range j _ b hb,
       openUnitDivisor_apply_eq_zero_of_mem_range j _ b hb]
   have hf : (openUnitRationalFunction j (Units.map σS.appTop.hom.toMonoidHom u) :
@@ -151,14 +151,14 @@ theorem openUnitDivisor_units_map_appTop (σ : C ⟶ C) (σS : S ⟶ S) [IsIso �
 /-- **The divisor at infinity** of an invertible function on `S`: its orders of vanishing at the
 closed points of `C ∖ S`. -/
 def boundaryUnitDivisor :
-    Additive Γ(S, ⊤)ˣ →+ ({b : closedPoints C // b.1 ∉ Set.range j.base} → ℤ) :=
-  Pi.addMonoidHom fun b => (Finsupp.applyAddHom b.1).comp (openUnitDivisor j)
+    Additive Γ(S, ⊤)ˣ →+ ({b : closedPoints C // b.val ∉ Set.range j.base} → ℤ) :=
+  AddMonoidHom.pi fun b => (Finsupp.applyAddHom b.val).comp (openUnitDivisor j)
 
 /-- An invertible function on `S` whose divisor at infinity vanishes has trivial divisor. -/
 theorem openUnitDivisor_eq_zero_of_boundaryUnitDivisor_eq_zero (x : Additive Γ(S, ⊤)ˣ)
     (hx : boundaryUnitDivisor j x = 0) : openUnitDivisor j x = 0 := by
   ext b
-  by_cases hb : b.1 ∈ Set.range j.base
+  by_cases hb : b.val ∈ Set.range j.base
   · exact openUnitDivisor_apply_eq_zero_of_mem_range j _ b hb
   · exact congrFun hx ⟨b, hb⟩
 
@@ -166,11 +166,11 @@ theorem openUnitDivisor_eq_zero_of_boundaryUnitDivisor_eq_zero (x : Additive Γ(
 of `C` that restricts to `S` and fixes the points of `C ∖ S`. -/
 theorem boundaryUnitDivisor_units_map_appTop (σ : C ⟶ C) (σS : S ⟶ S) [IsIso σ] [IsIso σS]
     (hcomm : σS ≫ j = j ≫ σ)
-    (hfix : ∀ b : closedPoints C, b.1 ∉ Set.range j.base → σ.base b.1 = b.1) (u : Γ(S, ⊤)ˣ) :
+    (hfix : ∀ b : closedPoints C, b.val ∉ Set.range j.base → σ.base b.val = b.val) (u : Γ(S, ⊤)ˣ) :
     boundaryUnitDivisor j (Additive.ofMul (Units.map σS.appTop.hom.toMonoidHom u)) =
       boundaryUnitDivisor j (Additive.ofMul u) := by
   funext b
-  show openUnitDivisor j _ b.1 = openUnitDivisor j _ b.1
+  change openUnitDivisor j _ b.val = openUnitDivisor j _ b.val
   rw [openUnitDivisor_units_map_appTop j σ σS hcomm hfix u]
 
 end Stacks.EtaleCohomology

@@ -141,7 +141,7 @@ theorem exists_finset_isClosed_preimage_opensRange_sigmaι [CompactSpace Z] :
     Set.eq_univ_of_univ_subset (by simpa using hs)
   refine ⟨s, hcov, fun i _ => ?_⟩
   rw [← isOpen_compl_iff]
-  have he : ((V i : Set Z))ᶜ = ⋃ l : {l : I // l ∈ s ∧ l ≠ i}, (V l.1 : Set Z) := by
+  have he : ((V i : Set Z))ᶜ = ⋃ l : {l : I // l ∈ s ∧ l ≠ i}, (V l.val : Set Z) := by
     ext x
     simp only [Set.mem_compl_iff, Set.mem_iUnion]
     refine ⟨fun hx => ?_, fun ⟨⟨l, _, hli⟩, hxl⟩ hxi => Set.disjoint_left.mp
@@ -149,7 +149,7 @@ theorem exists_finset_isClosed_preimage_opensRange_sigmaι [CompactSpace Z] :
     obtain ⟨l, hls, hxl⟩ := Set.mem_iUnion₂.mp (hcov.ge (Set.mem_univ x))
     exact ⟨⟨l, hls, fun h => hx (h ▸ hxl)⟩, hxl⟩
   rw [he]
-  exact isOpen_iUnion fun l => (V l.1).isOpen
+  exact isOpen_iUnion fun l => (V l.val).isOpen
 
 /-- A quasi-compact scheme `Z` with a morphism `z` to a coproduct `∐ Y` of schemes is the coproduct
 of finitely many open subschemes of itself whose images are closed, each of which maps into a
@@ -166,12 +166,12 @@ theorem exists_finite_isColimit_cofan_of_hom_sigma [CompactSpace Z] :
   set V : I → Z.Opens := fun i => z ⁻¹ᵁ (Sigma.ι Y i).opensRange with hV
   have hrange : ∀ i : I, Set.range ((V i).ι ≫ z) ⊆ Set.range (Sigma.ι Y i) := by
     rintro i _ ⟨x, rfl⟩
-    exact x.2
-  refine ⟨{i : I // i ∈ s}, inferInstance, Subtype.val, fun a => (V a.1).toScheme,
-    fun a => (V a.1).ι, fun a => IsOpenImmersion.lift _ _ (hrange a.1),
+    exact x.property
+  refine ⟨{i : I // i ∈ s}, inferInstance, Subtype.val, fun a => (V a.val).toScheme,
+    fun a => (V a.val).ι, fun a => IsOpenImmersion.lift _ _ (hrange a.val),
     fun a => inferInstance, fun a => ?_, ?_, fun a => IsOpenImmersion.lift_fac _ _ _⟩
   · rw [Scheme.Opens.range_ι]
-    exact hclosed a.1 a.2
+    exact hclosed a.val a.property
   · refine nonempty_isColimit_cofanMk_of _ ?_ ?_
     · refine TopologicalSpace.Opens.ext ?_
       rw [Opens.coe_iSup, Opens.coe_top, ← hcov]
@@ -196,7 +196,7 @@ theorem isOpenImmersion_cover_disjoint_of_iso_sigma {I : Type u} {Y : I → Sche
     refine ⟨i, y, ?_⟩
     rw [← hc i, Scheme.Hom.comp_apply, hy]
     simp
-  · show Disjoint (Set.range (c i)) (Set.range (c i'))
+  · change Disjoint (Set.range (c i)) (Set.range (c i'))
     rw [Set.disjoint_left]
     rintro _ ⟨y, rfl⟩ ⟨y', hy'⟩
     rw [← hc i, ← hc i', Scheme.Hom.comp_apply, Scheme.Hom.comp_apply] at hy'
@@ -240,7 +240,7 @@ theorem BigFppfOver.exists_coproduct_of_mk_le_aleph0 {σ : Type u}
       Sigma.desc fun a ↦ B.inclusion.map (T' a).hom := B.inclusion.map_preimage _
   have hc : ∀ a, ∃ ψ : T' a ⟶ T, (BigFppfOver.toScheme B S hS).map ψ =
       Sigma.ι (fun a ↦ (BigFppfOver.toScheme B S hS).obj (T' a)) a := fun a ↦
-    BigFppfOver.exists_hom_of_comp_eq B S hS _ (by rw [hTmap, Sigma.ι_desc])
+    BigFppfOver.exists_hom_of_comp_eq B S hS _ (by rw [hTmap, Sigma.ι_comp_desc])
   choose c hcmap using hc
   refine ⟨T, c, Iso.refl _, fun a ↦ by rw [Iso.refl_hom, Category.comp_id, hcmap],
     fun {M} m ↦ ?_⟩
@@ -250,11 +250,11 @@ theorem BigFppfOver.exists_coproduct_of_mk_le_aleph0 {σ : Type u}
       B.inclusion.map M.hom = B.inclusion.map T.hom := by
     rw [hTmap]
     refine Sigma.hom_ext _ _ fun a ↦ ?_
-    rw [← Category.assoc, Sigma.ι_desc, Sigma.ι_desc]
+    rw [← Category.assoc, Sigma.ι_comp_desc, Sigma.ι_comp_desc]
     exact BigFppfOver.toScheme_map_comp_hom (m a)
   obtain ⟨d, hd⟩ := BigFppfOver.exists_hom_of_comp_eq B S hS _ hφ
   refine ⟨d, fun a ↦ (BigFppfOver.toScheme B S hS).map_injective ?_⟩
-  rw [Functor.map_comp, hd, hcmap a, Sigma.ι_desc]
+  rw [Functor.map_comp, hd, hcmap a, Sigma.ι_comp_desc]
 
 /-- Auxiliary form of `BigFppfOver.existsUnique_lift_of_isOpenImmersion`. -/
 private theorem existsUnique_lift_aux
@@ -328,23 +328,23 @@ theorem BigFppfOver.exists_finite_decomposition_of_hom_coproduct
     simp
   choose w hw using fun i : I ↦ (existsUnique_lift_aux (j i) (hjimm i) (f i ≫ z) (hsub i)).exists
   have hjoint : ∀ x : (BigFppfOver.toScheme B S hS).obj Z, ∃ a : {i : I // i ∈ s},
-      x ∈ Set.range ((BigFppfOver.toScheme B S hS).map (f a.1)) := by
+      x ∈ Set.range ((BigFppfOver.toScheme B S hS).map (f a.val)) := by
     intro x
     obtain ⟨i, his, hxi⟩ := Set.mem_iUnion₂.mp (hcov.ge (Set.mem_univ x))
     exact ⟨⟨i, his⟩, by rw [hfrange i]; exact hxi⟩
   have hpair : Pairwise fun a b : {i : I // i ∈ s} ↦
-      Disjoint (Set.range ((BigFppfOver.toScheme B S hS).map (f a.1)))
-        (Set.range ((BigFppfOver.toScheme B S hS).map (f b.1))) := by
+      Disjoint (Set.range ((BigFppfOver.toScheme B S hS).map (f a.val)))
+        (Set.range ((BigFppfOver.toScheme B S hS).map (f b.val))) := by
     intro a b hab
-    rw [hfrange a.1, hfrange b.1]
+    rw [hfrange a.val, hfrange b.val]
     exact Opens.coe_disjoint.mpr
       (disjoint_preimage_opensRange_sigmaι _ _ (fun h ↦ hab (Subtype.ext h)))
-  refine ⟨{i : I // i ∈ s}, inferInstance, Subtype.val, fun a ↦ Y a.1, fun a ↦ f a.1,
-    fun a ↦ w a.1, fun a ↦ hfimm a.1, fun a ↦ ?_, hjoint, hpair, ?_, fun a ↦ ?_⟩
-  · rw [hfrange a.1]
-    exact hclosed a.1 a.2
+  refine ⟨{i : I // i ∈ s}, inferInstance, Subtype.val, fun a ↦ Y a.val, fun a ↦ f a.val,
+    fun a ↦ w a.val, fun a ↦ hfimm a.val, fun a ↦ ?_, hjoint, hpair, ?_, fun a ↦ ?_⟩
+  · rw [hfrange a.val]
+    exact hclosed a.val a.property
   · have : ∀ a : {i : I // i ∈ s},
-        IsOpenImmersion ((BigFppfOver.toScheme B S hS).map (f a.1)) := fun a ↦ hfimm a.1
+        IsOpenImmersion ((BigFppfOver.toScheme B S hS).map (f a.val)) := fun a ↦ hfimm a.val
     refine nonempty_isColimit_cofanMk_of _ ?_ ?_
     · refine TopologicalSpace.Opens.ext ?_
       rw [Opens.coe_iSup, Opens.coe_top, ← hcov]
@@ -354,7 +354,7 @@ theorem BigFppfOver.exists_finite_decomposition_of_hom_coproduct
       simp only [Function.onFun]
       rw [← Opens.coe_disjoint, Scheme.Hom.coe_opensRange, Scheme.Hom.coe_opensRange]
       exact hpair hab
-  · exact hw a.1
+  · exact hw a.val
 
 /-- Let `U` be an object of the big fppf category over `S` whose underlying scheme is the
 coproduct of the underlying schemes of a family `W` along morphisms `j i : W i ⟶ U`. Then every
@@ -525,7 +525,7 @@ theorem BigFppfOver.exists_disjoint_openCover_pullback
   refine ⟨V', p, v', hpimm, hrange, fun x ↦ ?_, fun a b hab ↦ ?_, hv'⟩
   · obtain ⟨a, ha⟩ := hιcov ((BigFppfOver.toScheme B S hS).map v x)
     exact ⟨a, by rw [hrange a]; exact ha⟩
-  · show Disjoint (Set.range ((BigFppfOver.toScheme B S hS).map (p a)))
+  · change Disjoint (Set.range ((BigFppfOver.toScheme B S hS).map (p a)))
       (Set.range ((BigFppfOver.toScheme B S hS).map (p b)))
     rw [hrange a, hrange b]
     exact Disjoint.preimage _ (hιdisj hab)
@@ -642,7 +642,7 @@ theorem isPullback_of_disjoint_openCover
     intro a
     rw [NatTrans.naturality_apply f (p a).op ξ, hfv,
       ← NatTrans.naturality_apply h (p a).op v]
-    show (h.app (Opposite.op (V' a))) (p a ≫ v) = (h.app (Opposite.op (V' a))) (v' a ≫ ι a)
+    change (h.app (Opposite.op (V' a))) (p a ≫ v) = (h.app (Opposite.op (V' a))) (v' a ≫ ι a)
     rw [hv' a]
   have hpb : ∀ a, IsPullback ((r a).app (Opposite.op (V' a)))
       ((yoneda.map (q a)).app (Opposite.op (V' a))) (f.app (Opposite.op (V' a)))
@@ -665,12 +665,12 @@ theorem isPullback_of_disjoint_openCover
       (p a ≫ τ) hsub
     have hρ₁ : (r a).app (Opposite.op (V' a)) ρ = X.map (p a).op ξ := by
       rw [← hR a]
-      show R.app (Opposite.op (V' a)) (ρ ≫ κ a) = _
+      change R.app (Opposite.op (V' a)) (ρ ≫ κ a) = _
       rw [hρ]
-      show R.app (Opposite.op (V' a)) ((yoneda.obj T).map (p a).op τ) = _
+      change R.app (Opposite.op (V' a)) ((yoneda.obj T).map (p a).op τ) = _
       rw [NatTrans.naturality_apply R (p a).op τ, hτ₁]
     have hρ₂ : (yoneda.map (q a)).app (Opposite.op (V' a)) ρ = v' a := by
-      show ρ ≫ q a = v' a
+      change ρ ≫ q a = v' a
       refine (cancel_mono (ι a)).mp ?_
       rw [Category.assoc, ← hP a, ← Category.assoc, hρ, Category.assoc, hτ₂, ← hv' a]
     have hρt : ρ = t a :=
@@ -683,7 +683,7 @@ theorem isPullback_of_disjoint_openCover
   have hτ₁ : R.app (Opposite.op V) τ = ξ := by
     refine BigFppfOver.section_ext_of_disjoint_openCover hX p hpimm hpcov hpdisj fun a ↦ ?_
     rw [← NatTrans.naturality_apply R (p a).op τ]
-    show R.app (Opposite.op (V' a)) (p a ≫ τ) = _
+    change R.app (Opposite.op (V' a)) (p a ≫ τ) = _
     rw [hτ' a]
     have heq := ht₁ a
     rw [← hR a] at heq
@@ -691,12 +691,12 @@ theorem isPullback_of_disjoint_openCover
   have hτ₂ : τ ≫ P = v := by
     refine BigFppfOver.section_ext_of_disjoint_openCover
       (BigFppfOver.isSheaf_of_type_yoneda_obj Z) p hpimm hpcov hpdisj fun a ↦ ?_
-    show p a ≫ τ ≫ P = p a ≫ v
+    change p a ≫ τ ≫ P = p a ≫ v
     rw [← Category.assoc, hτ' a, Category.assoc, hP a, ← Category.assoc, ht₂' a, hv' a]
   refine ⟨τ, ⟨hτ₁, hτ₂⟩, fun τ' hτ' ↦ ?_⟩
   refine BigFppfOver.section_ext_of_disjoint_openCover
     (BigFppfOver.isSheaf_of_type_yoneda_obj T) p hpimm hpcov hpdisj fun a ↦ ?_
-  show p a ≫ τ' = p a ≫ τ
+  change p a ≫ τ' = p a ≫ τ
   rw [key τ' hτ'.1 hτ'.2 a, key τ hτ₁ hτ₂ a]
 
 /-- Let `f : X ⟶ Y` be a morphism of sheaves on the big fppf category over `S` and let

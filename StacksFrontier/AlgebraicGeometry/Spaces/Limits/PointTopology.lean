@@ -84,7 +84,7 @@ private theorem exists_stage_nbhd_of_isLimit {J : Type u} [Category.{u} J] [IsCo
   rw [TopologicalSpace.Opens.isBasis_iff_nbhd] at hbasis
   obtain ⟨W, hW, haW, hWU⟩ := hbasis (U := ⟨U, hU⟩) ha
   obtain ⟨j, V, -, rfl⟩ := hW
-  exact ⟨j, V, V.2, haW, fun _ ha' ↦ hWU ha'⟩
+  exact ⟨j, V, V.is_open', haW, fun _ ha' ↦ hWU ha'⟩
 
 /-- In a cofiltered limit of schemes with affine transition morphisms, the preimages of the
 open sets of the stages form a neighbourhood basis. -/
@@ -116,10 +116,10 @@ theorem exists_affine_etale_chart_point (X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type
   let V₀ : BigFppfOver B S hS := Over.mk (jsite ≫ V.hom)
   let a : V₀ ⟶ V := Over.homMk jsite (by rfl)
   have hmap : (BigFppfOver.toScheme B S hS).map a = j := by
-    show B.inclusion.map jsite = j
+    change B.inclusion.map jsite = j
     exact B.inclusion.map_preimage _
   have haffine : IsAffine ((BigFppfOver.toScheme B S hS).obj V₀) := by
-    show IsAffine (Spec R)
+    change IsAffine (Spec R)
     infer_instance
   refine ⟨⟨V₀, haffine⟩, yoneda.map a ≫ g, ?_, (pointsEquivScheme B S hS V₀).symm z₀, ?_⟩
   · refine etale_comp_of_scheme B S hS a g ?_ hgEtale

@@ -128,7 +128,7 @@ theorem sectionsEquiv_of_degreeOne
       have hx : (x : A.sectionRing U) =
           DirectSum.of (A.sectionPieces U) (n + 1 + 1) ((x : A.sectionRing U) (n + 1 + 1)) := by
         obtain ⟨y, hy⟩ := (A.mem_grading_iff U (x : A.sectionRing U)).mp
-          (grading_mem_of_eq A U (Nat.mul_one _) x.2)
+          (grading_mem_of_eq A U (Nat.mul_one _) x.property)
         rw [← hy, DirectSum.of_eq_same]
       have hmemx : ((x : A.sectionRing U) (n + 1 + 1)) ∈ P := hP ▸ AddSubgroup.mem_top _
       have e : x = ⟨_, hmem _ ((x : A.sectionRing U) (n + 1 + 1))⟩ := Subtype.ext hx
@@ -143,9 +143,9 @@ theorem sectionsEquiv_of_degreeOne
     refine sub_eq_zero.mp (Stacks.Algebraization.eq_zero_of_affine_cover _
       (fun f : A.grading U 1 => nonvanishingOpen Y L (psiSection (A.grading U) ψ f)) hcov
       fun B f hBV hBU => ?_)
-    have hf1 : (f : A.sectionRing U) ∈ A.grading U (1 * 1) := f.2
+    have hf1 : (f : A.sectionRing U) ∈ A.grading U (1 * 1) := f.property
     have hfa : (f : A.sectionRing U) * (a : A.sectionRing U) ∈ A.grading U ((1 + 0) * 1) :=
-      grading_mem_of_eq A U (by norm_num) (SetLike.mul_mem_graded f.2 a.2)
+      grading_mem_of_eq A U (by norm_num) (SetLike.mul_mem_graded f.property a.property)
     have hmul := ψ.map_mul 1 0 ⟨_, hf1⟩ a ⟨_, hfa⟩ rfl
     have hmul' := ψ'.map_mul 1 0 ⟨_, hf1⟩ a ⟨_, hfa⟩ rfl
     have key : mulSections L' (ψ'.toFun 1 ⟨_, hf1⟩)
@@ -163,7 +163,7 @@ theorem sectionsEquiv_of_degreeOne
         nonvanishingOpen Y (natTensorPow L' 1) (ψ'.toFun 1 ⟨_, hf1⟩) := by
       refine le_of_eq ?_
       rw [nonvanishingOpen_psiSection, ← h1 ⟨_, hf1⟩,
-        ψ.toFun_eq_pow f.2 1 ⟨_, hf1⟩ (pow_one _).symm]
+        ψ.toFun_eq_pow f.property 1 ⟨_, hf1⟩ (pow_one _).symm]
       exact Opens.ext (Stacks.Ample.nonvanishingLocus_congr (natTensorPowCongr β 1) _).symm
     have e := resTop_eq_of_mulSections_eq (L' := L') _ (ψ.toFun 0 a) (ψ'.toFun 0 a) hW key
     have e1 := Stacks.TensorPowerTrivialize.res_resTop (natTensorPow L 0) (ψ.toFun 0 a)

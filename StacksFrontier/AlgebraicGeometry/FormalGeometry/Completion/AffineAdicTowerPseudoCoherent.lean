@@ -58,6 +58,9 @@ against [Stacks, Tag 0A0K]: discharging a side condition of a comparison is not 
 * [Stacks Project, Tag 0CQH](https://stacks.math.columbia.edu/tag/0CQH)
 -/
 
+attribute [local instance]
+  Stacks.Algebraization.isRightAdjoint_ι_isDerivedComplete_idealSheafSiteSubmodule
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
@@ -106,24 +109,24 @@ public theorem exists_isIso_comp_limit_sections_homology_adicReductionTower_of_i
     (hML : IsMittagLefflerCategorical
       (adicReductionTower (opensRingedSite X.sheaf) (idealSheafSiteSubmodule 𝓘) K ⋙
         DerivedCategory.homologyFunctor X.Modules (q - 1) ⋙
-          _root_.SheafOfModules.evaluation (structureSheafRing X.toRingedSpace) (op V.1))) :
-    ∃ c : (DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, V.1)) q).obj
-          ((derivedSections (structureSheafRing X.toRingedSpace) V.1).obj
+          _root_.SheafOfModules.evaluation (structureSheafRing X.toRingedSpace) (op V.val))) :
+    ∃ c : (DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, V.val)) q).obj
+          ((derivedSections (structureSheafRing X.toRingedSpace) V.val).obj
             ((derivedCompletion (opensRingedSite X.sheaf) (idealSheafSiteSubmodule 𝓘)).obj K)) ⟶
         limit (adicReductionTower (opensRingedSite X.sheaf) (idealSheafSiteSubmodule 𝓘) K ⋙
           DerivedCategory.homologyFunctor X.Modules q ⋙
-            _root_.SheafOfModules.evaluation (structureSheafRing X.toRingedSpace) (op V.1)),
+            _root_.SheafOfModules.evaluation (structureSheafRing X.toRingedSpace) (op V.val)),
       IsIso c ∧ ∀ n : ℕ,
         c ≫ limit.π (adicReductionTower (opensRingedSite X.sheaf)
               (idealSheafSiteSubmodule 𝓘) K ⋙
             DerivedCategory.homologyFunctor X.Modules q ⋙
-              _root_.SheafOfModules.evaluation (structureSheafRing X.toRingedSpace) (op V.1))
+              _root_.SheafOfModules.evaluation (structureSheafRing X.toRingedSpace) (op V.val))
             (op n) =
-          (hypercohomologyEdge (structureSheafRing X.toRingedSpace) V.1 q).app
+          (hypercohomologyEdge (structureSheafRing X.toRingedSpace) V.val q).app
               ((derivedCompletion (opensRingedSite X.sheaf)
                 (idealSheafSiteSubmodule 𝓘)).obj K) ≫
             (_root_.SheafOfModules.evaluation (structureSheafRing X.toRingedSpace)
-              (op V.1)).map ((DerivedCategory.homologyFunctor X.Modules q).map
+              (op V.val)).map ((DerivedCategory.homologyFunctor X.Modules q).map
                 (derivedCompletionAdicFactor (opensRingedSite X.sheaf)
                   (idealSheafSiteSubmodule 𝓘) K (n + 1))) :=
   exists_isIso_comp_limit_sections_homology_adicReductionTower_of_isAffineOpen 𝓘 K V hlim

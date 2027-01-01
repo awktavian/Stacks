@@ -55,9 +55,6 @@ namespace Stacks.AlgebraicGeometry.ProjConeTwist
 universe u
 
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-  PresheafOfModules.presheaf SheafOfModules.toSheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 /-- A map whose composite after a bijection is a bijection is itself a bijection. -/
 private theorem bijective_of_comp_eq {α β γ : Type*} {f : α → β} {g : β → γ} {h : α → γ}
@@ -101,13 +98,16 @@ degreewise inclusion. -/
 theorem coneTwistNatDirectSumHom_app_of (n : ℕ) (p : PositiveElem 𝒜)
     (s : (twistingSheaf 𝒜 (n : ℤ)).val.obj (op (positiveBasicOpen 𝒜 p))) :
     (coneTwistNatDirectSumHom 𝒜).app (op (positiveBasicOpen 𝒜 p)) (DirectSum.of _ n s) =
-      (coneTwistApp 𝒜 n (Classical.choose p.2) (Classical.choose_spec p.2).2
-        (Classical.choose_spec p.2).1).hom s := by
+      (coneTwistApp 𝒜 n (Classical.choose p.property) (Classical.choose_spec p.property).2
+        (Classical.choose_spec p.property).1).hom s := by
   refine (coneTwistNatDirectSumHom_app_incl 𝒜 n p s).trans ?_
+  -- At `positiveBasicOpen 𝒜 p`, the open of the statement, rather than through `coneTwistHom_app`
+  -- at `ProjectiveSpectrum.basicOpen`: the two sides are then compared as morphisms, not as values.
   exact congrArg (fun φ : (twistingSheaf 𝒜 (n : ℤ)).val.obj (op (positiveBasicOpen 𝒜 p)) ⟶
       (Stacks.Morphisms.pushforwardStructureSheaf (pi 𝒜)).val.obj
         (op (positiveBasicOpen 𝒜 p)) => φ.hom s)
-    (coneTwistHom_app 𝒜 n (Classical.choose_spec p.2).2 (Classical.choose_spec p.2).1)
+    ((app_positiveBasicOpen_of_eq_homOfStandardOpenHomData 𝒜 n (φ := coneTwistHom 𝒜 n) rfl p).trans
+      rfl)
 
 /-- **Over a standard open of a positive-degree homogeneous element the comparison out of the
 direct sum over the natural numbers is bijective.** -/
@@ -117,20 +117,23 @@ homogeneous element, for the cone of the truncation algebra"]
 theorem bijective_coneTwistNatDirectSumHom_app (p : PositiveElem 𝒜) :
     Function.Bijective
       ((coneTwistNatDirectSumHom 𝒜).app (op (positiveBasicOpen 𝒜 p))).hom := by
-  have hdpos : 0 < Classical.choose p.2 := (Classical.choose_spec p.2).1
-  have hmem : p.1 ∈ 𝒜 (Classical.choose p.2) := (Classical.choose_spec p.2).2
+  have hdpos : 0 < Classical.choose p.property := (Classical.choose_spec p.property).1
+  have hmem : p.val ∈ 𝒜 (Classical.choose p.property) := (Classical.choose_spec p.property).2
   have happ : ∀ z, (coneTwistNatDirectSumHom 𝒜).app (op (positiveBasicOpen 𝒜 p)) z =
-      (coneAlgebraSectionsEquivTwistSections 𝒜 (Classical.choose p.2) hmem hdpos).symm z := by
+      (coneAlgebraSectionsEquivTwistSections 𝒜 (Classical.choose p.property) hmem
+          hdpos).symm z := by
     refine DFunLike.congr_fun (DirectSum.addHom_ext
       (f := Stacks.homToAddMonoidHom (fun k : ℕ => (twistingSheaf 𝒜 (k : ℤ)).val)
         (coneTwistNatDirectSumHom 𝒜) (op (positiveBasicOpen 𝒜 p)))
-      (g := (coneAlgebraSectionsEquivTwistSections 𝒜 (Classical.choose p.2) hmem
+      (g := (coneAlgebraSectionsEquivTwistSections 𝒜 (Classical.choose p.property) hmem
         hdpos).symm.toAddMonoidHom) fun k s => ?_)
     exact (coneTwistNatDirectSumHom_app_of 𝒜 k p s).trans
-      (coneAlgebraSectionsEquivTwistSections_symm_of 𝒜 k (Classical.choose p.2) hmem hdpos s).symm
+      (coneAlgebraSectionsEquivTwistSections_symm_of 𝒜 k (Classical.choose p.property) hmem
+          hdpos s).symm
   rw [show ⇑((coneTwistNatDirectSumHom 𝒜).app (op (positiveBasicOpen 𝒜 p))).hom = _ from
     funext happ]
-  exact (coneAlgebraSectionsEquivTwistSections 𝒜 (Classical.choose p.2) hmem hdpos).symm.bijective
+  exact (coneAlgebraSectionsEquivTwistSections 𝒜 (Classical.choose p.property) hmem
+      hdpos).symm.bijective
 
 /-! ### The comparison over all integers -/
 

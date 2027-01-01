@@ -56,20 +56,20 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- The sections over an étale chart `W` of `X` of the presheaf of sets represented by
 `i : X' ⟶ X`: the `W`-points of `X'` lying over the structure morphism of `W`. -/
-abbrev EtaleChartSections (W : (SmallEtale B S hS X.1)ᵒᵖ) : Type u :=
-  {s : X'.1.obj (op ((SmallEtale.toOver B S hS X.1).obj W.unop)) //
-    i.hom.app _ s = yonedaEquiv W.unop.1.hom}
+abbrev EtaleChartSections (W : (SmallEtale B S hS X.obj)ᵒᵖ) : Type u :=
+  {s : X'.obj.obj (op ((SmallEtale.toOver B S hS X.obj).obj W.unop)) //
+    i.hom.app _ s = yonedaEquiv W.unop.obj.hom}
 
 /-- Restriction of a point of `X'` over `X` along a morphism of étale charts of `X`. -/
-def etaleChartPointRestrict {W W' : (SmallEtale B S hS X.1)ᵒᵖ} (f : W ⟶ W')
+def etaleChartPointRestrict {W W' : (SmallEtale B S hS X.obj)ᵒᵖ} (f : W ⟶ W')
     (s : EtaleChartSections B S hS i W) : EtaleChartSections B S hS i W' :=
-  ⟨X'.1.map ((SmallEtale.toOver B S hS X.1).map f.unop).op s.1, by
-    rw [NatTrans.naturality_apply, s.2, yonedaEquiv_naturality]
+  ⟨X'.obj.map ((SmallEtale.toOver B S hS X.obj).map f.unop).op s.val, by
+    rw [NatTrans.naturality_apply, s.property, yonedaEquiv_naturality]
     exact congrArg yonedaEquiv (CostructuredArrow.w f.unop.hom)⟩
 
 /-- The presheaf of sets on the small étale site of `X` represented by a morphism
 `i : X' ⟶ X`. -/
-def etaleChartPresheaf : (SmallEtale B S hS X.1)ᵒᵖ ⥤ Type u where
+def etaleChartPresheaf : (SmallEtale B S hS X.obj)ᵒᵖ ⥤ Type u where
   obj W := EtaleChartSections B S hS i W
   map f := ↾(etaleChartPointRestrict B S hS i f)
   map_id W := by
@@ -81,30 +81,31 @@ def etaleChartPresheaf : (SmallEtale B S hS X.1)ᵒᵖ ⥤ Type u where
 
 /-- The sections of `etaleChartPresheaf` restrict by restricting the underlying point. -/
 @[simp]
-theorem etaleChartPresheaf_map_coe {W W' : (SmallEtale B S hS X.1)ᵒᵖ} (f : W ⟶ W')
+theorem etaleChartPresheaf_map_coe {W W' : (SmallEtale B S hS X.obj)ᵒᵖ} (f : W ⟶ W')
     (s : EtaleChartSections B S hS i W) :
-    (((etaleChartPresheaf B S hS i).map f) s).1 =
-      X'.1.map ((SmallEtale.toOver B S hS X.1).map f.unop).op s.1 := rfl
+    (((etaleChartPresheaf B S hS i).map f) s).val =
+      X'.obj.map ((SmallEtale.toOver B S hS X.obj).map f.unop).op s.val := rfl
 
 /-- The comparison functor from the small étale site of `X'` to the site of elements of the
 presheaf of sets represented by `i : X' ⟶ X`: an étale chart `U ⟶ X'` is sent to the étale
 chart `U ⟶ X` of `X` together with the point of `X'` that it is. -/
 def smallEtaleToElements (hi : IsEtale B S hS i.hom) :
-    SmallEtale B S hS X'.1 ⥤ ((etaleChartPresheaf B S hS i).Elements)ᵒᵖ where
-  obj A := op ⟨op ((smallEtalePostcomp B S hS i hi).obj A), ⟨yonedaEquiv A.1.hom, rfl⟩⟩
-  map {A A'} g := Quiver.Hom.op (CategoryOfElements.homMk _ _
+    SmallEtale B S hS X'.obj ⥤ ((etaleChartPresheaf B S hS i).Elements)ᵒᵖ where
+  obj A := op ((etaleChartPresheaf B S hS i).elementsMk
+    (op ((smallEtalePostcomp B S hS i hi).obj A)) ⟨yonedaEquiv A.obj.hom, rfl⟩)
+  map {A A'} g := Quiver.Hom.op (Functor.Elements.homMk
     ((smallEtalePostcomp B S hS i hi).map g).op
     (Subtype.ext (by
       rw [etaleChartPresheaf_map_coe]
-      change X'.1.map ((SmallEtale.toOver B S hS X'.1).map g).op (yonedaEquiv A'.1.hom) =
-        yonedaEquiv A.1.hom
+      change X'.obj.map ((SmallEtale.toOver B S hS X'.obj).map g).op (yonedaEquiv A'.obj.hom) =
+        yonedaEquiv A.obj.hom
       rw [yonedaEquiv_naturality]
       exact congrArg yonedaEquiv (CostructuredArrow.w g.hom))))
   map_id A := by
-    refine Quiver.Hom.unop_inj (Subtype.ext ?_)
+    refine Quiver.Hom.unop_inj (Functor.Elements.hom_ext ?_)
     exact congrArg Quiver.Hom.op ((smallEtalePostcomp B S hS i hi).map_id A)
   map_comp {A A' A''} g g' := by
-    refine Quiver.Hom.unop_inj (Subtype.ext ?_)
+    refine Quiver.Hom.unop_inj (Functor.Elements.hom_ext ?_)
     exact congrArg Quiver.Hom.op ((smallEtalePostcomp B S hS i hi).map_comp g g')
 
 /-- The comparison functor followed by the projection of the site of elements is
@@ -119,74 +120,75 @@ instance smallEtaleToElements_faithful (hi : IsEtale B S hS i.hom) :
     (smallEtaleToElements B S hS i hi).Faithful := by
   have h : (smallEtaleToElements B S hS i hi ⋙
       (Stacks.Sites.ExtensionByZero.OverElements.proj (etaleChartPresheaf B S hS i) ⋙
-        SmallEtale.toOver B S hS X.1)).Faithful := by
-    change (SmallEtale.toOver B S hS X'.1).Faithful
+        SmallEtale.toOver B S hS X.obj)).Faithful := by
+    change (SmallEtale.toOver B S hS X'.obj).Faithful
     infer_instance
   exact Functor.Faithful.of_comp (smallEtaleToElements B S hS i hi)
     (Stacks.Sites.ExtensionByZero.OverElements.proj (etaleChartPresheaf B S hS i) ⋙
-      SmallEtale.toOver B S hS X.1)
+      SmallEtale.toOver B S hS X.obj)
 
 /-- The comparison functor to the site of elements is full. -/
 instance smallEtaleToElements_full (hi : IsEtale B S hS i.hom) :
     (smallEtaleToElements B S hS i hi).Full where
   map_surjective {A A'} φ := by
-    obtain ⟨f, hf⟩ := φ
-    have hcompat : yoneda.map ((SmallEtale.toOver B S hS X.1).map f.unop) ≫ A'.1.hom =
-        A.1.hom :=
+    obtain ⟨⟨f, hf⟩⟩ := φ
+    have hcompat : yoneda.map ((SmallEtale.toOver B S hS X.obj).map f.unop) ≫ A'.obj.hom =
+        A.obj.hom :=
       yonedaEquiv.injective
         ((yonedaEquiv_naturality _ _).symm.trans (congrArg Subtype.val hf))
     refine ⟨ObjectProperty.homMk (CostructuredArrow.homMk
-      ((SmallEtale.toOver B S hS X.1).map f.unop) hcompat),
-      Quiver.Hom.unop_inj (Subtype.ext ?_)⟩
-    exact congrArg Quiver.Hom.op ((SmallEtale.toOver B S hS X.1).map_injective rfl)
+      ((SmallEtale.toOver B S hS X.obj).map f.unop) hcompat),
+      Quiver.Hom.unop_inj (Functor.Elements.hom_ext ?_)⟩
+    exact congrArg Quiver.Hom.op ((SmallEtale.toOver B S hS X.obj).map_injective rfl)
 
 /-- Every object of the site of elements of `etaleChartPresheaf` is isomorphic to the image of
 an étale chart of `X'` under the comparison functor: a point `s` of `X'` over an étale chart
 `W` of `X` is an étale chart `W ⟶ X'` of `X'`. -/
 theorem exists_iso_smallEtaleToElements (hi : IsEtale B S hS i.hom)
-    (W : SmallEtale B S hS X.1) (s : EtaleChartSections B S hS i (op W)) :
-    ∃ A : SmallEtale B S hS X'.1,
+    (W : SmallEtale B S hS X.obj) (s : EtaleChartSections B S hS i (op W)) :
+    ∃ A : SmallEtale B S hS X'.obj,
       Nonempty ((smallEtaleToElements B S hS i hi).obj A ≅
-        op (⟨op W, s⟩ : (etaleChartPresheaf B S hS i).Elements)) := by
-  have ht : yonedaEquiv.symm s.1 ≫ i.hom = W.1.hom :=
-    yonedaEquiv.injective (by rw [yonedaEquiv_comp, Equiv.apply_symm_apply]; exact s.2)
-  have hA : IsEtaleChart B S hS X'.1 (CostructuredArrow.mk (yonedaEquiv.symm s.1)) :=
+        op ((etaleChartPresheaf B S hS i).elementsMk (op W) s)) := by
+  have ht : yonedaEquiv.symm s.val ≫ i.hom = W.obj.hom :=
+    yonedaEquiv.injective (by rw [yonedaEquiv_comp, Equiv.apply_symm_apply]; exact s.property)
+  have hA : IsEtaleChart B S hS X'.obj (CostructuredArrow.mk (yonedaEquiv.symm s.val)) :=
     (isEtale_iff_presheaf_of_yoneda B S hS _).1
       (isEtale_of_isEtale_over B S hS
-        (isAlgebraicSpace_yoneda B S hS ((SmallEtale.toOver B S hS X.1).obj W)) X'.2 X.2
-        _ W.1.hom i.hom ((isEtale_iff_presheaf_of_yoneda B S hS W.1.hom).2 W.2) hi ht)
-  refine ⟨⟨CostructuredArrow.mk (yonedaEquiv.symm s.1), hA⟩, ⟨Iso.op ?_⟩⟩
+        (isAlgebraicSpace_yoneda B S hS ((SmallEtale.toOver B S hS X.obj).obj W)) X'.property
+            X.property
+        _ W.obj.hom i.hom ((isEtale_iff_presheaf_of_yoneda B S hS W.obj.hom).2 W.property) hi ht)
+  refine ⟨⟨CostructuredArrow.mk (yonedaEquiv.symm s.val), hA⟩, ⟨Iso.op ?_⟩⟩
   refine
-    { hom := CategoryOfElements.homMk _ _
+    { hom := Functor.Elements.homMk
         (Quiver.Hom.op (ObjectProperty.homMk (CostructuredArrow.homMk
-          (𝟙 ((SmallEtale.toOver B S hS X.1).obj W))
+          (𝟙 ((SmallEtale.toOver B S hS X.obj).obj W))
           (by
-            show yoneda.map (𝟙 _) ≫ W.1.hom = yonedaEquiv.symm s.1 ≫ i.hom
+            change yoneda.map (𝟙 _) ≫ W.obj.hom = yonedaEquiv.symm s.val ≫ i.hom
             rw [ht]
             simp))))
         (Subtype.ext rfl)
-      inv := CategoryOfElements.homMk _ _
+      inv := Functor.Elements.homMk
         (Quiver.Hom.op (ObjectProperty.homMk (CostructuredArrow.homMk
-          (𝟙 ((SmallEtale.toOver B S hS X.1).obj W))
+          (𝟙 ((SmallEtale.toOver B S hS X.obj).obj W))
           (by
-            show yoneda.map (𝟙 _) ≫ (yonedaEquiv.symm s.1 ≫ i.hom) = W.1.hom
+            change yoneda.map (𝟙 _) ≫ (yonedaEquiv.symm s.val ≫ i.hom) = W.obj.hom
             rw [ht]
             simp))))
         (Subtype.ext (by
-          show X'.1.map (𝟙 ((SmallEtale.toOver B S hS X.1).obj W)).op
-            (yonedaEquiv (yonedaEquiv.symm s.1)) = s.1
+          change X'.obj.map (𝟙 ((SmallEtale.toOver B S hS X.obj).obj W)).op
+            (yonedaEquiv (yonedaEquiv.symm s.val)) = s.val
           rw [Equiv.apply_symm_apply]
           simp))
-      hom_inv_id := Subtype.ext (congrArg Quiver.Hom.op
-        ((SmallEtale.toOver B S hS X.1).map_injective (Category.id_comp _)))
-      inv_hom_id := Subtype.ext (congrArg Quiver.Hom.op
-        ((SmallEtale.toOver B S hS X.1).map_injective (Category.id_comp _))) }
+      hom_inv_id := Functor.Elements.hom_ext (congrArg Quiver.Hom.op
+        ((SmallEtale.toOver B S hS X.obj).map_injective (Category.id_comp _)))
+      inv_hom_id := Functor.Elements.hom_ext (congrArg Quiver.Hom.op
+        ((SmallEtale.toOver B S hS X.obj).map_injective (Category.id_comp _))) }
 
 /-- The comparison functor to the site of elements is essentially surjective. -/
 instance smallEtaleToElements_essSurj (hi : IsEtale B S hS i.hom) :
     (smallEtaleToElements B S hS i hi).EssSurj where
   mem_essImage Z := by
-    obtain ⟨⟨⟨W⟩, s⟩⟩ := Z
+    obtain ⟨@⟨⟨W⟩, s⟩⟩ := Z
     exact exists_iso_smallEtaleToElements B S hS i hi W s
 
 /-- The comparison functor to the site of elements is an equivalence of categories. -/
@@ -200,14 +202,14 @@ open Stacks.Sites.ExtensionByZero.OverElements
 /-- The small étale site of `X'` is equivalent to the site of elements of the presheaf of sets
 represented by an étale `i : X' ⟶ X`. -/
 noncomputable def smallEtaleElementsEquivalence (hi : IsEtale B S hS i.hom) :
-    SmallEtale B S hS X'.1 ≌ ((etaleChartPresheaf B S hS i).Elements)ᵒᵖ :=
+    SmallEtale B S hS X'.obj ≌ ((etaleChartPresheaf B S hS i).Elements)ᵒᵖ :=
   (smallEtaleToElements B S hS i hi).asEquivalence
 
 /-- The topology on the site of elements transported from the small étale topology of `X'`. -/
 noncomputable abbrev etaleChartElementsTopology (hi : IsEtale B S hS i.hom) :
     GrothendieckTopology ((etaleChartPresheaf B S hS i).Elements)ᵒᵖ :=
   (smallEtaleElementsEquivalence B S hS i hi).inverse.inducedTopology
-    (SmallEtale.topology B S hS X'.1)
+    (SmallEtale.topology B S hS X'.obj)
 
 /-- The site of elements of `etaleChartPresheaf` is essentially small. -/
 theorem etaleChartElements_essentiallySmall (hi : IsEtale B S hS i.hom) :
@@ -217,17 +219,17 @@ theorem etaleChartElements_essentiallySmall (hi : IsEtale B S hS i.hom) :
 /-- The projection of the site of elements to the small étale site of `X` is continuous. -/
 instance proj_isContinuous (hi : IsEtale B S hS i.hom) :
     (proj (etaleChartPresheaf B S hS i)).IsContinuous
-      (etaleChartElementsTopology B S hS i hi) (SmallEtale.topology B S hS X.1) := by
+      (etaleChartElementsTopology B S hS i hi) (SmallEtale.topology B S hS X.obj) := by
   have hpost : ((smallEtaleElementsEquivalence B S hS i hi).functor ⋙
       proj (etaleChartPresheaf B S hS i)).IsContinuous
-      (SmallEtale.topology B S hS X'.1) (SmallEtale.topology B S hS X.1) := by
+      (SmallEtale.topology B S hS X'.obj) (SmallEtale.topology B S hS X.obj) := by
     change (smallEtalePostcomp B S hS i hi).IsContinuous _ _
     infer_instance
   have h : ((smallEtaleElementsEquivalence B S hS i hi).inverse ⋙
       ((smallEtaleElementsEquivalence B S hS i hi).functor ⋙
         proj (etaleChartPresheaf B S hS i))).IsContinuous
-      (etaleChartElementsTopology B S hS i hi) (SmallEtale.topology B S hS X.1) :=
-    Functor.isContinuous_comp _ _ _ (SmallEtale.topology B S hS X'.1) _
+      (etaleChartElementsTopology B S hS i hi) (SmallEtale.topology B S hS X.obj) :=
+    Functor.isContinuous_comp _ _ _ (SmallEtale.topology B S hS X'.obj) _
   exact Functor.isContinuous_of_iso
     ((Functor.associator (smallEtaleElementsEquivalence B S hS i hi).inverse
           (smallEtaleElementsEquivalence B S hS i hi).functor
@@ -238,45 +240,51 @@ instance proj_isContinuous (hi : IsEtale B S hS i.hom) :
 
 /-- The projection of the site of elements to the small étale site of `X` is continuous, for
 the topology of `AlgebraicGeometry.Space.smallEtaleRingedSite`. -/
-instance smallEtaleRingedSite_isContinuous_proj (hi : IsEtale B S hS i.hom) :
+theorem smallEtaleRingedSite_isContinuous_proj (hi : IsEtale B S hS i.hom) :
     (proj (etaleChartPresheaf B S hS i)).IsContinuous
       (etaleChartElementsTopology B S hS i hi)
-      (smallEtaleRingedSite B S hS X.1 X.2).J := by
-  change (proj (etaleChartPresheaf B S hS i)).IsContinuous _ (SmallEtale.topology B S hS X.1)
+      (smallEtaleRingedSite B S hS X.obj X.property).J := by
+  change (proj (etaleChartPresheaf B S hS i)).IsContinuous _ (SmallEtale.topology B S hS X.obj)
   infer_instance
+
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_isContinuous_proj
 
 /-- The comparison functor to the site of elements is continuous, for the topology of
 `AlgebraicGeometry.Space.smallEtaleRingedSite`. -/
-instance smallEtaleRingedSite_isContinuous_elementsFunctor (hi : IsEtale B S hS i.hom) :
+theorem smallEtaleRingedSite_isContinuous_elementsFunctor (hi : IsEtale B S hS i.hom) :
     (smallEtaleElementsEquivalence B S hS i hi).functor.IsContinuous
-      (smallEtaleRingedSite B S hS X'.1 X'.2).J
+      (smallEtaleRingedSite B S hS X'.obj X'.property).J
       (etaleChartElementsTopology B S hS i hi) := by
   change (smallEtaleElementsEquivalence B S hS i hi).functor.IsContinuous
-    (SmallEtale.topology B S hS X'.1) _
+    (SmallEtale.topology B S hS X'.obj) _
   infer_instance
+
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_isContinuous_elementsFunctor
 
 /-- The inverse of the comparison functor to the site of elements is continuous, for the
 topology of `AlgebraicGeometry.Space.smallEtaleRingedSite`. -/
-instance smallEtaleRingedSite_isContinuous_elementsInverse (hi : IsEtale B S hS i.hom) :
+theorem smallEtaleRingedSite_isContinuous_elementsInverse (hi : IsEtale B S hS i.hom) :
     (smallEtaleElementsEquivalence B S hS i hi).inverse.IsContinuous
       (etaleChartElementsTopology B S hS i hi)
-      (smallEtaleRingedSite B S hS X'.1 X'.2).J := by
+      (smallEtaleRingedSite B S hS X'.obj X'.property).J := by
   change (smallEtaleElementsEquivalence B S hS i hi).inverse.IsContinuous
-    _ (SmallEtale.topology B S hS X'.1)
+    _ (SmallEtale.topology B S hS X'.obj)
   infer_instance
+
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_isContinuous_elementsInverse
 
 /-- The structure sheaf of the site of elements: the restriction of `𝒪_X` along the projection
 of the site of elements. -/
 noncomputable abbrev elementsRingSheaf (hi : IsEtale B S hS i.hom) :
     Sheaf (etaleChartElementsTopology B S hS i hi) RingCat.{u} :=
-  restrictedRingSheaf (etaleChartPresheaf B S hS i) (SmallEtale.topology B S hS X.1)
+  restrictedRingSheaf (etaleChartPresheaf B S hS i) (SmallEtale.topology B S hS X.obj)
     (etaleChartElementsTopology B S hS i hi)
-    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
+    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))
 
 /-- Restriction of `𝒪_X`-modules to the site of elements of the presheaf of sets represented by
 `i`: the functor `j_K^{-1}` for `K = etaleChartPresheaf`. -/
 noncomputable abbrev elementsRestriction (hi : IsEtale B S hS i.hom) :
-    Modules.{u, u} B S hS X.1 X.2 ⥤ SheafOfModules.{u} (elementsRingSheaf B S hS i hi) :=
+    Modules.{u, u} B S hS X.obj X.property ⥤ SheafOfModules.{u} (elementsRingSheaf B S hS i hi) :=
   SheafOfModules.pushforward.{u} (F := proj (etaleChartPresheaf B S hS i))
     (𝟙 (elementsRingSheaf B S hS i hi) :
       elementsRingSheaf B S hS i hi ⟶ elementsRingSheaf B S hS i hi)
@@ -287,13 +295,13 @@ theorem preservesInjectiveObjects_elementsRestriction (hi : IsEtale B S hS i.hom
     (elementsRestriction B S hS i hi).PreservesInjectiveObjects :=
   have := etaleChartElements_essentiallySmall B S hS i hi
   preservesInjectiveObjects_pushforward_proj (etaleChartPresheaf B S hS i)
-    (SmallEtale.topology B S hS X.1) (etaleChartElementsTopology B S hS i hi)
-    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
+    (SmallEtale.topology B S hS X.obj) (etaleChartElementsTopology B S hS i hi)
+    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))
 
 /-- The `𝒪_X`-modules on the site of elements are the `𝒪_{X'}`-modules on the small étale site
 of `X'`, by reindexing along the equivalence of sites. -/
 noncomputable def elementsModuleEquivalence (hi : IsEtale B S hS i.hom) :
-    SheafOfModules.{u} (elementsRingSheaf B S hS i hi) ≌ Modules.{u, u} B S hS X'.1 X'.2 :=
+    SheafOfModules.{u} (elementsRingSheaf B S hS i hi) ≌ Modules.{u, u} B S hS X'.obj X'.property :=
   Stacks.SheafOfModules.reindexEquivalence (smallEtaleElementsEquivalence B S hS i hi)
     (elementsRingSheaf B S hS i hi)
 

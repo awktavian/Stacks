@@ -10,7 +10,7 @@ public import StacksFrontier.CategoryTheory.Sites.Modules.UnitsSheafStalk
 Let `(C, J)` be a site, `Φ` a point of it and `φ : O₁ ⟶ O₂` a morphism of sheaves of
 commutative rings on `(C, J)`.  Condition (3) of Stacks 04H9 for `φ` at `Φ` asks that the
 fibre functor of `Φ` on sheaves of *sets* reflect units for `φ`, in the sense of
-`AlgebraicGeometry.RingedTopos.ReflectsUnitsObj`; what is usually available instead is that the
+`AlgebraicGeometry.RingedSite.ReflectsUnitsObj`; what is usually available instead is that the
 fibre of `φ` taken in commutative rings, `Φ⁻¹φ : Φ⁻¹O₁ ⟶ Φ⁻¹O₂`, is a *local* ring
 homomorphism.  This file passes from the second to the first.
 
@@ -18,32 +18,32 @@ The two statements differ only by a change of ring structure.  The fibre at `Φ`
 underlying sheaf of sets of a sheaf of commutative rings carries the ring structure transported
 along the fibre functor, `CategoryTheory.Sheaf.ringObjRing`, and a section of it is invertible
 exactly when it lifts through the units subsheaf, by
-`AlgebraicGeometry.RingedTopos.isUnit_iff_exists_map_unitsIncl`.  So all that is needed is a
+`AlgebraicGeometry.RingedSite.isUnit_iff_exists_map_unitsIncl`.  So all that is needed is a
 multiplicative bijection of that transported ring with the honest fibre of `O` in commutative
 rings, natural in `O`; locality of `Φ⁻¹φ` then transports to the transported rings and gives
 reflection of units.
 
 ## Main definitions
 
-* `AlgebraicGeometry.RingedTopos.stalkRingCmp`: the comparison of the transported fibre ring of
+* `AlgebraicGeometry.RingedSite.stalkRingCmp`: the comparison of the transported fibre ring of
   the underlying sheaf of sets of `O` with the fibre of `O` taken in commutative rings.
-* `AlgebraicGeometry.RingedTopos.stalkRingMonoidHom` and
-  `AlgebraicGeometry.RingedTopos.stalkRingMulEquiv`: that comparison as a monoid homomorphism
+* `AlgebraicGeometry.RingedSite.stalkRingMonoidHom` and
+  `AlgebraicGeometry.RingedSite.stalkRingMulEquiv`: that comparison as a monoid homomorphism
   and as a multiplicative equivalence.
 
 ## Main results
 
-* `AlgebraicGeometry.RingedTopos.stalkRingCmp_mul`,
-  `AlgebraicGeometry.RingedTopos.stalkRingCmp_one` and
-  `AlgebraicGeometry.RingedTopos.stalkRingCmp_bijective`: the comparison is a multiplicative
+* `AlgebraicGeometry.RingedSite.stalkRingCmp_mul`,
+  `AlgebraicGeometry.RingedSite.stalkRingCmp_one` and
+  `AlgebraicGeometry.RingedSite.stalkRingCmp_bijective`: the comparison is a multiplicative
   bijection.
-* `AlgebraicGeometry.RingedTopos.stalkRingCmp_naturality`: it is natural in the sheaf of
+* `AlgebraicGeometry.RingedSite.stalkRingCmp_naturality`: it is natural in the sheaf of
   commutative rings.
-* `AlgebraicGeometry.RingedTopos.reflectsUnitsObj_sheafFiber_of_isLocalHom`: **condition (3) of
+* `AlgebraicGeometry.RingedSite.reflectsUnitsObj_sheafFiber_of_isLocalHom`: **condition (3) of
   Stacks 04H9 at a point of the site**, from locality of the fibre of `φ`.
-* `AlgebraicGeometry.RingedTopos.isLocalHom_sheafFiber_of_reflectsUnitsObj`: the converse —
+* `AlgebraicGeometry.RingedSite.isLocalHom_sheafFiber_of_reflectsUnitsObj`: the converse —
   locality of the fibre of `φ` from reflection of units.
-* `AlgebraicGeometry.RingedTopos.isLocalHom_sheafFiber_iff_reflectsUnitsObj`: the two together.
+* `AlgebraicGeometry.RingedSite.isLocalHom_sheafFiber_iff_reflectsUnitsObj`: the two together.
 
 ## Implementation notes
 
@@ -64,7 +64,7 @@ CommRingCat)`.  The two
 agree definitionally, but only the first spelling lets instance search find the transported ring
 structure on the fibre.
 
-In `AlgebraicGeometry.RingedTopos.reflectsUnitsObj_sheafFiber_of_isLocalHom` the instance
+In `AlgebraicGeometry.RingedSite.reflectsUnitsObj_sheafFiber_of_isLocalHom` the instance
 arguments are listed *after* the hypothesis rather than before the point of the site.  The point
 and the morphism are what the hypothesis determines, and an instance argument placed before them
 is searched for while they are still unknown, which forces the universe of the sections to a
@@ -85,7 +85,7 @@ open Stacks.Sheaves.StalkTransport
 
 attribute [local instance] CategoryTheory.Sheaf.ringObjRing
 
-namespace AlgebraicGeometry.RingedTopos
+namespace AlgebraicGeometry.RingedSite
 
 universe w v u
 
@@ -207,9 +207,9 @@ private theorem isUnit_stalkRingCmp_iff {C : Type u} [Category.{v} C] [LocallySm
 homomorphism, then the fibre functor of `Φ` on sheaves of sets reflects units for `φ`.
 
 Both the hypothesis and the conclusion of
-`AlgebraicGeometry.RingedTopos.ReflectsUnitsObj` say that an element of a transported fibre ring
-is invertible, by `AlgebraicGeometry.RingedTopos.isUnit_iff_exists_map_unitsIncl`; transporting
-along `AlgebraicGeometry.RingedTopos.stalkRingMulEquiv` turns them into invertibility in the
+`AlgebraicGeometry.RingedSite.ReflectsUnitsObj` say that an element of a transported fibre ring
+is invertible, by `AlgebraicGeometry.RingedSite.isUnit_iff_exists_map_unitsIncl`; transporting
+along `AlgebraicGeometry.RingedSite.stalkRingMulEquiv` turns them into invertibility in the
 fibres taken in commutative rings, where locality is exactly the implication wanted. -/
 theorem reflectsUnitsObj_sheafFiber_of_isLocalHom {C : Type u} [Category.{v} C]
     {J : GrothendieckTopology C} (Φ : J.Point.{w}) {O₁ O₂ : Sheaf J CommRingCat.{w}}
@@ -230,7 +230,7 @@ of the site.**  If the fibre functor of `Φ` on sheaves of *sets* reflects units
 homomorphism.
 
 This is the exact converse of
-`AlgebraicGeometry.RingedTopos.reflectsUnitsObj_sheafFiber_of_isLocalHom`, run through the same
+`AlgebraicGeometry.RingedSite.reflectsUnitsObj_sheafFiber_of_isLocalHom`, run through the same
 two equivalences and at the same independent universes: the site has `C : Type u` with
 `Category.{v} C` and the sections live at `w`, all three free.  That is what the statement adds.
 The collapsed formulation in
@@ -283,6 +283,6 @@ theorem isLocalHom_sheafFiber_iff_reflectsUnitsObj {C : Type u} [Category.{v} C]
   ⟨fun h => reflectsUnitsObj_sheafFiber_of_isLocalHom Φ φ h,
     fun h => isLocalHom_sheafFiber_of_reflectsUnitsObj Φ φ h⟩
 
-end AlgebraicGeometry.RingedTopos
+end AlgebraicGeometry.RingedSite
 
 end

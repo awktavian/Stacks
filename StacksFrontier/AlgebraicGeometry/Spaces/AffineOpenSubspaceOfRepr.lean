@@ -128,24 +128,24 @@ theorem isRepresentable_openSubspaceOfRepr
 /-- The site object cut out by an affine open of the representing scheme is affine. -/
 private theorem isAffine_toScheme_openSiteObject
     (U : ((BigFppfOver.toScheme B S hS).obj F.reprX).affineOpens) :
-    IsAffine ((BigFppfOver.toScheme B S hS).obj (openSiteObject B S hS F.reprX U.1)) := U.2
+    IsAffine ((BigFppfOver.toScheme B S hS).obj (openSiteObject B S hS F.reprX U.val)) := U.property
 
 /-- The subspace cut out by an *affine* open of the representing scheme is an affine
 algebraic space. -/
 theorem isAffineSpace_openSubspaceOfRepr
     (U : ((BigFppfOver.toScheme B S hS).obj F.reprX).affineOpens) :
-    IsAffineSpace B S hS (openSubspaceOfRepr B S hS F U.1).toFunctor := by
-  exact ⟨openSiteObject B S hS F.reprX U.1, isAffine_toScheme_openSiteObject B S hS U,
-    ⟨(rangeIsoOfIsOpenImmersion _ (openSubspaceOfReprHom B S hS F U.1)
-      (isOpenImmersion_openSubspaceOfReprHom B S hS U.1)).symm⟩⟩
+    IsAffineSpace B S hS (openSubspaceOfRepr B S hS F U.val).toFunctor := by
+  exact ⟨openSiteObject B S hS F.reprX U.val, isAffine_toScheme_openSiteObject B S hS U,
+    ⟨(rangeIsoOfIsOpenImmersion _ (openSubspaceOfReprHom B S hS F U.val)
+      (isOpenImmersion_openSubspaceOfReprHom B S hS U.val)).symm⟩⟩
 
 /-- The subspace cut out by an affine open of the representing scheme is quasi-compact. -/
 theorem isQuasiCompactSpace_openSubspaceOfRepr
     (U : ((BigFppfOver.toScheme B S hS).obj F.reprX).affineOpens) :
-    IsQuasiCompactSpace B S hS (openSubspaceOfRepr B S hS F U.1).toFunctor := by
+    IsQuasiCompactSpace B S hS (openSubspaceOfRepr B S hS F U.val).toFunctor := by
   exact isQuasiCompactSpace_of_iso B S hS
-    (rangeIsoOfIsOpenImmersion _ (openSubspaceOfReprHom B S hS F U.1)
-      (isOpenImmersion_openSubspaceOfReprHom B S hS U.1))
+    (rangeIsoOfIsOpenImmersion _ (openSubspaceOfReprHom B S hS F U.val)
+      (isOpenImmersion_openSubspaceOfReprHom B S hS U.val))
     (isQuasiCompactSpace_yoneda_of_isAffine B S hS _
       (isAffine_toScheme_openSiteObject B S hS U))
 
@@ -156,8 +156,8 @@ representable presheaf `F` and a point `x` of it, there is an affine open `U` of
 representing scheme with `x` in the range of the points of `openSubspaceOfRepr F U`. -/
 theorem exists_affineOpen_mem_openSubspaceOfRepr (x : points B S hS F) :
     ∃ U : ((BigFppfOver.toScheme B S hS).obj F.reprX).affineOpens,
-      x ∈ Set.range (pointsMap B S hS (openSubspaceOfRepr B S hS F U.1).toFunctor
-        (openSubspaceOfRepr B S hS F U.1).ι) := by
+      x ∈ Set.range (pointsMap B S hS (openSubspaceOfRepr B S hS F U.val).toFunctor
+        (openSubspaceOfRepr B S hS F U.val).ι) := by
   classical
   -- Transport `x` to a point of the representing scheme.
   set x₀ : points B S hS (yoneda.obj F.reprX) :=
@@ -172,32 +172,32 @@ theorem exists_affineOpen_mem_openSubspaceOfRepr (x : points B S hS F) :
   refine ⟨U, ?_⟩
   -- A preimage of `z` on the open, as a point of the site object it cuts out.
   have hrange : z ∈ Set.range ((BigFppfOver.toScheme B S hS).map
-      (openSiteObjectHom B S hS F.reprX U.1)) := by
-    show z ∈ Set.range (Scheme.Opens.ι U.1).base
+      (openSiteObjectHom B S hS F.reprX U.val)) := by
+    change z ∈ Set.range (Scheme.Opens.ι U.val).base
     rw [Scheme.Opens.range_ι]
     exact hU
   obtain ⟨y, hy⟩ := hrange
-  have _ : Mono (openSubspaceOfReprHom B S hS F U.1) :=
-    mono_of_presheaf_isOpenImmersion (isOpenImmersion_openSubspaceOfReprHom B S hS U.1)
+  have _ : Mono (openSubspaceOfReprHom B S hS F U.val) :=
+    mono_of_presheaf_isOpenImmersion (isOpenImmersion_openSubspaceOfReprHom B S hS U.val)
   -- Pushing that point forward along the presenting morphism returns `x`.
-  have hstep : pointsMap B S hS (yoneda.obj (openSiteObject B S hS F.reprX U.1))
-      (yoneda.map (openSiteObjectHom B S hS F.reprX U.1))
-      ((schemePointsHomeomorph B S hS (openSiteObject B S hS F.reprX U.1)).symm y) = x₀ := by
+  have hstep : pointsMap B S hS (yoneda.obj (openSiteObject B S hS F.reprX U.val))
+      (yoneda.map (openSiteObjectHom B S hS F.reprX U.val))
+      ((schemePointsHomeomorph B S hS (openSiteObject B S hS F.reprX U.val)).symm y) = x₀ := by
     rw [← schemePointsHomeomorph_symm_toScheme_map, hy, hz, Homeomorph.symm_apply_apply]
   have hmemrange : x ∈ Set.range (pointsMap B S hS
-      (yoneda.obj (openSiteObject B S hS F.reprX U.1))
-      (openSubspaceOfReprHom B S hS F U.1)) := by
-    refine ⟨(schemePointsHomeomorph B S hS (openSiteObject B S hS F.reprX U.1)).symm y, ?_⟩
-    show pointsMap B S hS (yoneda.obj (openSiteObject B S hS F.reprX U.1))
-      (yoneda.map (openSiteObjectHom B S hS F.reprX U.1) ≫ F.reprW.hom)
-      ((schemePointsHomeomorph B S hS (openSiteObject B S hS F.reprX U.1)).symm y) = x
+      (yoneda.obj (openSiteObject B S hS F.reprX U.val))
+      (openSubspaceOfReprHom B S hS F U.val)) := by
+    refine ⟨(schemePointsHomeomorph B S hS (openSiteObject B S hS F.reprX U.val)).symm y, ?_⟩
+    change pointsMap B S hS (yoneda.obj (openSiteObject B S hS F.reprX U.val))
+      (yoneda.map (openSiteObjectHom B S hS F.reprX U.val) ≫ F.reprW.hom)
+      ((schemePointsHomeomorph B S hS (openSiteObject B S hS F.reprX U.val)).symm y) = x
     rw [pointsMap_comp, Function.comp_apply, hstep, hx₀,
       ← Function.comp_apply (f := pointsMap B S hS (yoneda.obj F.reprX) F.reprW.hom),
       ← pointsMap_comp, F.reprW.inv_hom_id]
     exact pointsMap_id' B S hS F x
-  show x ∈ Set.range (pointsMap B S hS
-    (Subfunctor.range (openSubspaceOfReprHom B S hS F U.1)).toFunctor
-    (Subfunctor.range (openSubspaceOfReprHom B S hS F U.1)).ι)
+  change x ∈ Set.range (pointsMap B S hS
+    (Subfunctor.range (openSubspaceOfReprHom B S hS F U.val)).toFunctor
+    (Subfunctor.range (openSubspaceOfReprHom B S hS F U.val)).ι)
   rw [range_pointsMap_ι_range]
   exact hmemrange
 

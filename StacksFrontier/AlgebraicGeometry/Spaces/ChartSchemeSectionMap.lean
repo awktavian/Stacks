@@ -28,6 +28,8 @@ named by one member of the family is surjective.
   passes from an element of a span to a generator.**
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_representedAssociatedModule
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -45,11 +47,14 @@ section Represented
 variable (U : BigFppfOver B S hS)
 
 /-- The equivalence `QCoh(W) ≌ QCoh(h_U)` of Stacks 03DX is additive. -/
-instance additive_representedQuasicoherentSchemeEquivalence_functor :
+theorem additive_representedQuasicoherentSchemeEquivalence_functor :
     (representedQuasicoherentSchemeEquivalence B S hS U).functor.Additive where
   map_add {_ _ f g} := ObjectProperty.hom_ext _
     ((representedAssociatedModule B S hS U (isAlgebraicSpace_yoneda B S hS U)).map_add
       (f := f.hom) (g := g.hom))
+
+attribute [local instance]
+  AlgebraicGeometry.Space.additive_representedQuasicoherentSchemeEquivalence_functor
 
 /-- `𝒪_{h_U}`, as a quasi-coherent module on the represented space. -/
 def chartUnitQcoh :

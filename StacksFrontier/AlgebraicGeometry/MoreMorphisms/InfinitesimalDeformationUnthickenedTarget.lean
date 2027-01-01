@@ -138,16 +138,17 @@ def liftsOverBaseRestrict (i : X ⟶ X') (j : Y ⟶ Y') (pX' : X' ⟶ S) (pY' : 
     {V V' : X'.Opens} (hV : V' ≤ V) :
     liftsOverBase i j pX' pY' a V ⟶ liftsOverBase i j pX' pY' a V' :=
   TypeCat.ofHom fun c =>
-    ⟨X'.homOfLE hV ≫ c.1, by
-      rw [Category.assoc, c.2.1, ← Category.assoc, Scheme.homOfLE_ι], by
-      rw [← Category.assoc, morphismRestrict_homOfLE, Category.assoc, c.2.2, ← Category.assoc,
+    ⟨X'.homOfLE hV ≫ c.val, by
+      rw [Category.assoc, c.property.1, ← Category.assoc, Scheme.homOfLE_ι], by
+      rw [← Category.assoc, morphismRestrict_homOfLE, Category.assoc, c.property.2,
+        ← Category.assoc,
         ← Category.assoc, Scheme.homOfLE_ι]⟩
 
 /-- The underlying morphism of a restricted lift is the composite of the inclusion `V' ⟶ V` with
 the lift. -/
 theorem liftsOverBaseRestrict_coe (i : X ⟶ X') (j : Y ⟶ Y') (pX' : X' ⟶ S) (pY' : Y' ⟶ S)
     (a : X ⟶ Y) {V V' : X'.Opens} (hV : V' ≤ V) (c : liftsOverBase i j pX' pY' a V) :
-    (liftsOverBaseRestrict i j pX' pY' a hV c).1 = X'.homOfLE hV ≫ c.1 := rfl
+    (liftsOverBaseRestrict i j pX' pY' a hV c).val = X'.homOfLE hV ≫ c.val := rfl
 
 /-- **The presheaf of [Stacks Project, Tag 04FK].** The rule assigning to an open `V` of `X'` the
 set of morphisms `V ⟶ Y'` over `S` restricting to `a` on `i⁻¹V`, with restriction along the
@@ -159,11 +160,12 @@ def liftsOverBasePresheaf (i : X ⟶ X') (j : Y ⟶ Y') (pX' : X' ⟶ S) (pY' : 
   map_id V := by
     ext c
     exact Subtype.ext
-      ((congrArg (fun z => z ≫ c.1) (Scheme.homOfLE_rfl X' V.unop)).trans (Category.id_comp c.1))
+      ((congrArg (fun z => z ≫ c.val) (Scheme.homOfLE_rfl X' V.unop)).trans
+          (Category.id_comp c.val))
   map_comp f g := by
     ext c
     exact Subtype.ext
-      ((congrArg (fun z => z ≫ c.1)
+      ((congrArg (fun z => z ≫ c.val)
         (Scheme.homOfLE_homOfLE X' g.unop.le f.unop.le).symm).trans (Category.assoc _ _ _))
 
 section
@@ -189,9 +191,9 @@ def compatibleLiftsPresheafIsoLiftsOverBasePresheaf [IsIso j]
   NatIso.ofComponents
     (fun V =>
       { hom := TypeCat.ofHom fun c =>
-          ⟨c.1, (isCompatibleLift_iff_of_isIso pX' pY' a A V.unop c.1).mp c.2⟩
+          ⟨c.val, (isCompatibleLift_iff_of_isIso pX' pY' a A V.unop c.val).mp c.property⟩
         inv := TypeCat.ofHom fun c =>
-          ⟨c.1, (isCompatibleLift_iff_of_isIso pX' pY' a A V.unop c.1).mpr c.2⟩
+          ⟨c.val, (isCompatibleLift_iff_of_isIso pX' pY' a A V.unop c.val).mpr c.property⟩
         hom_inv_id := by ext c; exact Subtype.ext rfl
         inv_hom_id := by ext c; exact Subtype.ext rfl })
     fun f => by ext c; exact Subtype.ext rfl
@@ -201,8 +203,8 @@ theorem compatibleLiftsPresheafIsoLiftsOverBasePresheaf_hom_coe [IsIso j]
     (A : (modulePullback a.toLRSHom.toShHom).obj (immersionConormalSheaf j) ⟶
       immersionConormalSheaf i) (V : X'.Opens)
     (c : compatibleLifts pX' pY' a A V) :
-    (((compatibleLiftsPresheafIsoLiftsOverBasePresheaf pX' pY' a A).hom.app (op V)) c).1
-      = c.1 := rfl
+    (((compatibleLiftsPresheafIsoLiftsOverBasePresheaf pX' pY' a A).hom.app (op V)) c).val
+      = c.val := rfl
 
 end
 

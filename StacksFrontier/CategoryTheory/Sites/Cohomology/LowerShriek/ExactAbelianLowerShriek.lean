@@ -142,11 +142,6 @@ theorem extAcyclic_biprod (adj : F ⊣ G) {X Y : MC} (hX : adj.extAcyclic X)
   adj.extAcyclic_of_iso (biprod.isoCoprod X Y).symm
     (adj.extAcyclic_coproduct (pairFunction X Y) (fun j => by cases j <;> assumption))
 
-omit [HasExt.{v} AC] [HasExt.{v} AD] [EnoughInjectives AD] [EnoughInjectives MC] in
-/-- The `Ext`-acyclic class of an adjunction contains a zero object. -/
-instance containsZero_extAcyclic (adj : F ⊣ G) : (adj.extAcyclic).ContainsZero :=
-  ⟨_, isZero_zero MC, adj.extAcyclic_of_isZero (isZero_zero MC)⟩
-
 end Adjunction
 
 variable {M : Type u₁} [Category.{v} M] [Preadditive M] {A : Type u₂} [Category.{v} A]
@@ -241,14 +236,14 @@ abbrev freeSectionsSheaf (F : Sheaf J Ab.{w}) : Sheaf J Ab.{w} :=
 /-- The map from the free abelian presheaf on the sections of a presheaf to the presheaf,
 sending a generator to the section it names. -/
 def freeSectionsPresheafπ (F : Sheaf J Ab.{w}) : freeSectionsPresheaf J F ⟶ F.obj where
-  app X := AddCommGrpCat.ofHom (FreeAbelianGroup.lift (fun x : F.obj.obj X => x))
+  app X := AddCommGrpCat.ofHom (FreeAddCommGroup.lift (fun x : F.obj.obj X => x))
   naturality _ _ f := by
     apply AddCommGrpCat.hom_ext
-    apply FreeAbelianGroup.lift_ext
+    apply FreeAddCommGroup.lift_ext
     intro x
-    change FreeAbelianGroup.lift (fun x => x)
-        (FreeAbelianGroup.map (F.obj.map f) (FreeAbelianGroup.of x)) =
-      F.obj.map f (FreeAbelianGroup.lift (fun x => x) (FreeAbelianGroup.of x))
+    change FreeAddCommGroup.lift (fun x => x)
+        (FreeAddCommGroup.map (F.obj.map f) (FreeAddCommGroup.of x)) =
+      F.obj.map f (FreeAddCommGroup.lift (fun x => x) (FreeAddCommGroup.of x))
     simp
 
 /-- The map `freeSectionsPresheafπ` is an epimorphism of presheaves. -/
@@ -256,7 +251,7 @@ instance (F : Sheaf J Ab.{w}) : Epi (freeSectionsPresheafπ J F) := by
   have (X : Cᵒᵖ) : Epi ((freeSectionsPresheafπ J F).app X) := by
     rw [AddCommGrpCat.epi_iff_surjective]
     intro x
-    exact ⟨FreeAbelianGroup.of x, FreeAbelianGroup.lift_apply_of _ x⟩
+    exact ⟨FreeAddCommGroup.of x, FreeAddCommGroup.lift_apply_of _ x⟩
   exact NatTrans.epi_of_epi_app _
 
 /-- The canonical epimorphism from the sheafified free abelian presheaf on the sections of an
@@ -274,7 +269,7 @@ instance (F : Sheaf J Ab.{w}) : Epi (freeSectionsSheafπ J F) := by
 lemma freeSectionsSheaf_isTorsionFree (F : Sheaf J Ab.{w}) (U : Cᵒᵖ) :
     Module.IsTorsionFree ℤ ((freeSectionsSheaf J F).obj.obj U) :=
   ModuleSheafCohomology.isTorsionFree_sheafify J (freeSectionsPresheaf J F) (fun V => by
-    change Module.IsTorsionFree ℤ (FreeAbelianGroup (F.obj.obj V))
+    change Module.IsTorsionFree ℤ (FreeAddCommGroup (F.obj.obj V))
     exact Module.Flat.isTorsionFree) U
 
 end FreeSections

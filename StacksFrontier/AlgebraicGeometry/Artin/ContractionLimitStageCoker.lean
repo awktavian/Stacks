@@ -126,9 +126,9 @@ def liftableFunctions (k : Over k₀) :
 /-- Restricting global functions along a morphism of spaces that factors as `f ≫ g` is restriction
 along `g` followed by restriction along `f`. -/
 private theorem globalSectionsRingHomSite_homMk_eq_comp {X Y Z : AlgebraicSpaces B S hS}
-    {f : X.1 ⟶ Y.1} {g : Y.1 ⟶ Z.1} {h : X.1 ⟶ Z.1} (hfg : f ≫ g = h)
+    {f : X.obj ⟶ Y.obj} {g : Y.obj ⟶ Z.obj} {h : X.obj ⟶ Z.obj} (hfg : f ≫ g = h)
     (m : ↥(Stacks.Cohomology.SiteModules.GlobalSectionRing (Stacks.SheafOfModules.Tensor.ringSheaf
-      (Space.smallEtaleRingedSite B S hS Z.1 Z.2).O))) :
+      (Space.smallEtaleRingedSite B S hS Z.obj Z.property).O))) :
     globalSectionsRingHomSite B S hS (ObjectProperty.homMk h : X ⟶ Z) m =
       globalSectionsRingHomSite B S hS (ObjectProperty.homMk f : X ⟶ Y)
         (globalSectionsRingHomSite B S hS (ObjectProperty.homMk g : Y ⟶ Z) m) := by
@@ -140,7 +140,7 @@ omit [IsCofiltered I] hD hpt in
 the transition map of `h ≫ f` it is restriction along that of `f` followed by that of `h`. -/
 theorem globalSectionsRingHomSite_stageHom_comp {k k' k'' : Over k₀} (f : k' ⟶ k) (h : k'' ⟶ k')
     (m : ↥(Stacks.Cohomology.SiteModules.GlobalSectionRing (Stacks.SheafOfModules.Tensor.ringSheaf
-      (Space.smallEtaleRingedSite B S hS (stageSpace W k).1 (stageSpace W k).2).O))) :
+      (Space.smallEtaleRingedSite B S hS (stageSpace W k).obj (stageSpace W k).property).O))) :
     globalSectionsRingHomSite B S hS
         (ObjectProperty.homMk (stageHom W (h ≫ f)) : stageSpace W k'' ⟶ stageSpace W k) m =
       globalSectionsRingHomSite B S hS
@@ -154,7 +154,7 @@ omit [IsCofiltered I] hD hpt in
 along a transition map and then to `V'`. -/
 theorem globalSectionsRingHomSite_stageA_stageHom {k k' : Over k₀} (f : k' ⟶ k)
     (m : ↥(Stacks.Cohomology.SiteModules.GlobalSectionRing (Stacks.SheafOfModules.Tensor.ringSheaf
-      (Space.smallEtaleRingedSite B S hS (stageSpace W k).1 (stageSpace W k).2).O))) :
+      (Space.smallEtaleRingedSite B S hS (stageSpace W k).obj (stageSpace W k).property).O))) :
     globalSectionsRingHomSite B S hS
         (ObjectProperty.homMk (stageA W k') : limitSpace w ⟶ stageSpace W k')
         (globalSectionsRingHomSite B S hS
@@ -169,7 +169,7 @@ include hκ in
 Coker(A_k → C_k)`, using the injectivity of `colim Γ(V'_k, 𝒪) ⟶ Γ(V', 𝒪)`). -/
 theorem exists_stage_mem_range_of_mem_liftableFunctions (k : Over k₀)
     {m : ↥(Stacks.Cohomology.SiteModules.GlobalSectionRing (Stacks.SheafOfModules.Tensor.ringSheaf
-      (Space.smallEtaleRingedSite B S hS (stageSpace W k).1 (stageSpace W k).2).O))}
+      (Space.smallEtaleRingedSite B S hS (stageSpace W k).obj (stageSpace W k).property).O))}
     (hm : m ∈ liftableFunctions W k) :
     ∃ (k' : Over k₀) (f : k' ⟶ k), globalSectionsRingHomSite B S hS
         (ObjectProperty.homMk (stageHom W f) : stageSpace W k' ⟶ stageSpace W k) m ∈

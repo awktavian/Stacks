@@ -49,14 +49,14 @@ variable {R : Type w} [CommRing R] {A : DGCategory.{v, u} R}
 /-- A closed degree-zero morphism that admits a degree-zero retraction in the underlying graded
 category. The retraction is not required to be closed. -/
 abbrev IsAdmissibleMono {x y : A.Obj} (f : A.Cocycle x y) : Prop :=
-  ∃ π : A.Hom y x 0, A.comp (show (0 : ℤ) + 0 = 0 by omega) π f.1 = A.id x
+  ∃ π : A.Hom y x 0, A.comp (show (0 : ℤ) + 0 = 0 by omega) π f.val = A.id x
 
 /-- Adding a coboundary `d' k` to a cocycle gives a homotopic cocycle. -/
 private theorem exists_homotopic_add_d' {x y : A.Obj} (c : A.Cocycle x y) (k : A.Hom x y (-1)) :
     ∃ c' : A.Cocycle x y,
-      c'.1 = c.1 + A.d' (show (-1 : ℤ) + 1 = 0 by omega) k ∧ A.Homotopic c c' := by
-  refine ⟨⟨c.1 + A.d' (show (-1 : ℤ) + 1 = 0 by omega) k, ?_⟩, rfl, -k, ?_⟩
-  · simp only [DGCategory.d']; rw [A.d_add, c.2, A.d_d, add_zero]
+      c'.val = c.val + A.d' (show (-1 : ℤ) + 1 = 0 by omega) k ∧ A.Homotopic c c' := by
+  refine ⟨⟨c.val + A.d' (show (-1 : ℤ) + 1 = 0 by omega) k, ?_⟩, rfl, -k, ?_⟩
+  · simp only [DGCategory.d']; rw [A.d_add, c.property, A.d_d, add_zero]
   · simp only [DGCategory.d']
     rw [show -k = (-1 : R) • k by rw [neg_one_smul], A.d_smul, neg_one_smul]; abel
 
@@ -75,9 +75,9 @@ theorem exists_rectification_of_isAdmissibleMono {x y z w : A.Obj}
     exists_homotopic_add_d' b (A.comp (show (-1 : ℤ) + 0 = -1 by omega) h π)
   refine ⟨b', hbb', Subtype.ext ?_⟩
   simp only [DGCategory.compCocycle] at hh ⊢
-  rw [hb', A.comp_add_left, A.comp_dboundary_left f.1 f.2,
+  rw [hb', A.comp_add_left, A.comp_dboundary_left f.val f.property,
     ← A.assoc (show (0 : ℤ) + 0 = 0 by omega) (show (-1 : ℤ) + 0 = -1 by omega)
-      (show (-1 : ℤ) + 0 = -1 by omega) (show (-1 : ℤ) + 0 = -1 by omega) h π f.1,
+      (show (-1 : ℤ) + 0 = -1 by omega) (show (-1 : ℤ) + 0 = -1 by omega) h π f.val,
     hπ, A.comp_id, ← hh]
   abel
 
@@ -86,18 +86,18 @@ presented by a degree-zero section of its lower horizontal arrow. -/
 @[stacks 09QL "adjust_left"]
 theorem exists_rectification_left (C : ConeSituation A) (S : HomotopyCommutativeSquare C)
     (hg : ∃ s : A.Hom S.w S.z 0,
-      A.comp (show (0 : ℤ) + 0 = 0 by omega) S.g.1 s = A.id S.w) :
+      A.comp (show (0 : ℤ) + 0 = 0 by omega) S.g.val s = A.id S.w) :
     ∃ a' : A.Cocycle S.x S.z,
       A.Homotopic S.a a' ∧ A.compCocycle S.g a' = A.compCocycle S.b S.f := by
   rcases hg with ⟨s, hs⟩
   obtain ⟨a', ha', haa'⟩ :=
     exists_homotopic_add_d' S.a (A.comp (show (0 : ℤ) + (-1) = -1 by omega) s S.h)
   refine ⟨a', haa', Subtype.ext ?_⟩
-  change A.comp (show (0 : ℤ) + 0 = 0 by omega) S.g.1 a'.1 =
-    A.comp (show (0 : ℤ) + 0 = 0 by omega) S.b.1 S.f.1
-  rw [ha', A.comp_add_right, A.comp_dboundary_right S.g.1 S.g.2,
+  change A.comp (show (0 : ℤ) + 0 = 0 by omega) S.g.val a'.val =
+    A.comp (show (0 : ℤ) + 0 = 0 by omega) S.b.val S.f.val
+  rw [ha', A.comp_add_right, A.comp_dboundary_right S.g.val S.g.property,
     A.assoc (show (0 : ℤ) + (-1) = -1 by omega) (show (0 : ℤ) + (-1) = -1 by omega)
-      (show (0 : ℤ) + 0 = 0 by omega) (show (0 : ℤ) + (-1) = -1 by omega) S.g.1 s S.h,
+      (show (0 : ℤ) + 0 = 0 by omega) (show (0 : ℤ) + (-1) = -1 by omega) S.g.val s S.h,
     hs, A.id_comp, ← S.commutes_up_to_homotopy]
   dsimp only [DGCategory.compCocycle]
   abel

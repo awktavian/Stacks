@@ -98,18 +98,18 @@ variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
 
 /-- An object of the spaces-étale site of `Y` is formally étale over `Y`. -/
 private theorem formallyEtale_hom_of_spacesEtale (V : SpacesEtale B S hS Y) :
-    FormallyEtale V.1.hom.hom :=
+    FormallyEtale V.obj.hom.hom :=
   ((isEtale_iff_isLocallyOfFinitePresentation_and_formallyEtale B S hS
-    V.1.left.property Y.property V.1.hom.hom).mp V.property).2
+    V.obj.left.property Y.property V.obj.hom.hom).mp V.property).2
 
 /-- The unique-extension property of the projection of a base-change datum `D`: for objects `V'`
 and `V` of the spaces-étale site of `Y`, every morphism over `Y` from the base change of `V'` to
 `V` extends uniquely across the projection to a morphism `V' ⟶ V` over `Y`. -/
 private def UniqueExtensionAlongSpacesBaseChange (D : SpacesBaseChange B S hS f) : Prop :=
-  ∀ (V' V : SpacesEtale B S hS Y) (d : (D.functor.obj V').1.left.obj ⟶ V.1.left.obj),
-    d ≫ V.1.hom.hom = (D.projection.app V').hom ≫ V'.1.hom.hom →
-    ∃! a : V'.1.left.obj ⟶ V.1.left.obj,
-      (D.projection.app V').hom ≫ a = d ∧ a ≫ V.1.hom.hom = V'.1.hom.hom
+  ∀ (V' V : SpacesEtale B S hS Y) (d : (D.functor.obj V').obj.left.obj ⟶ V.obj.left.obj),
+    d ≫ V.obj.hom.hom = (D.projection.app V').hom ≫ V'.obj.hom.hom →
+    ∃! a : V'.obj.left.obj ⟶ V.obj.left.obj,
+      (D.projection.app V').hom ≫ a = d ∧ a ≫ V.obj.hom.hom = V'.obj.hom.hom
 
 /-- At a first-order thickening, every morphism over `Y` from the base change of an object `V'`
 of the spaces-étale site of `Y` to an object `V` extends uniquely across the projection to a
@@ -117,13 +117,13 @@ morphism `V' ⟶ V` over `Y`. -/
 private theorem existsUnique_hom_of_spacesBaseChange [Mono f.hom]
     (hT : IsFirstOrderThickening B S hS Y (Subfunctor.range f.hom))
     (D : SpacesBaseChange B S hS f) (V' V : SpacesEtale B S hS Y)
-    (d : (D.functor.obj V').1.left.obj ⟶ V.1.left.obj)
-    (hd : d ≫ V.1.hom.hom = (D.projection.app V').hom ≫ V'.1.hom.hom) :
-    ∃! a : V'.1.left.obj ⟶ V.1.left.obj,
-      (D.projection.app V').hom ≫ a = d ∧ a ≫ V.1.hom.hom = V'.1.hom.hom :=
+    (d : (D.functor.obj V').obj.left.obj ⟶ V.obj.left.obj)
+    (hd : d ≫ V.obj.hom.hom = (D.projection.app V').hom ≫ V'.obj.hom.hom) :
+    ∃! a : V'.obj.left.obj ⟶ V.obj.left.obj,
+      (D.projection.app V').hom ≫ a = d ∧ a ≫ V.obj.hom.hom = V'.obj.hom.hom :=
   existsUnique_hom_of_isPullback_of_formallyEtale B S hS (Subfunctor.range f.hom) hT
     (Subfunctor.toRange f.hom) inferInstance (Subfunctor.toRange_ι f.hom) (D.isPullback V')
-    V.1.hom (formallyEtale_hom_of_spacesEtale B S hS V) d hd
+    V.obj.hom (formallyEtale_hom_of_spacesEtale B S hS V) d hd
 
 /-- Two morphisms of the spaces-étale site of `Y` with the same base change are equal. -/
 private theorem map_injective_spacesBaseChange'
@@ -136,10 +136,10 @@ private theorem map_injective_spacesBaseChange'
       (D.projection.app V').hom ≫ c.hom.left.hom =
         (D.functor.map c).hom.left.hom ≫ (D.projection.app V).hom :=
     fun c ↦ (congrArg (fun k ↦ k.hom) (D.projection.naturality c)).symm
-  have hw : ∀ c : V' ⟶ V, c.hom.left.hom ≫ V.1.hom.hom = V'.1.hom.hom :=
+  have hw : ∀ c : V' ⟶ V, c.hom.left.hom ≫ V.obj.hom.hom = V'.obj.hom.hom :=
     fun c ↦ congrArg (fun k ↦ k.hom) (Over.w c.hom)
-  have hd : ((D.projection.app V').hom ≫ a.hom.left.hom) ≫ V.1.hom.hom =
-      (D.projection.app V').hom ≫ V'.1.hom.hom := by
+  have hd : ((D.projection.app V').hom ≫ a.hom.left.hom) ≫ V.obj.hom.hom =
+      (D.projection.app V').hom ≫ V'.obj.hom.hom := by
     rw [Category.assoc, hw a]
   exact ObjectProperty.hom_ext _ (Over.OverMorphism.ext (ObjectProperty.hom_ext _
     ((hext V' V _ hd).unique ⟨rfl, hw a⟩ ⟨by rw [key a, key b, hab], hw b⟩)))
@@ -152,13 +152,13 @@ private theorem exists_map_eq_spacesBaseChange'
     (V' V : SpacesEtale B S hS Y)
     (c : D.functor.obj V' ⟶ D.functor.obj V) :
     ∃ a : V' ⟶ V, D.functor.map a = c := by
-  have hcX : c.hom.left ≫ (D.functor.obj V).1.hom = (D.functor.obj V').1.hom := Over.w c.hom
-  have hAS : (c.hom.left ≫ D.projection.app V) ≫ V.1.hom
-      = D.projection.app V' ≫ V'.1.hom := by
+  have hcX : c.hom.left ≫ (D.functor.obj V).obj.hom = (D.functor.obj V').obj.hom := Over.w c.hom
+  have hAS : (c.hom.left ≫ D.projection.app V) ≫ V.obj.hom
+      = D.projection.app V' ≫ V'.obj.hom := by
     rw [Category.assoc, (D.isPullback V).w, ← Category.assoc, hcX, (D.isPullback V').w]
   obtain ⟨a, ⟨ha1, ha2⟩, -⟩ :=
     hext V' V (c.hom.left ≫ D.projection.app V).hom (congrArg (fun k ↦ k.hom) hAS)
-  have hα : (ObjectProperty.homMk a : V'.1.left ⟶ V.1.left) ≫ V.1.hom = V'.1.hom :=
+  have hα : (ObjectProperty.homMk a : V'.obj.left ⟶ V.obj.left) ≫ V.obj.hom = V'.obj.hom :=
     ObjectProperty.hom_ext _ ha2
   refine ⟨ObjectProperty.homMk (Over.homMk (ObjectProperty.homMk a) hα), ?_⟩
   refine ObjectProperty.hom_ext _ (Over.OverMorphism.ext ((D.isPullback V).hom_ext ?_ ?_))
@@ -203,8 +203,8 @@ has the unique-extension property. -/
 private theorem existsUnique_hom_of_spacesBaseChange_of_isThickening [Mono f.hom]
     (hT : IsThickening B S hS Y (Subfunctor.range f.hom)) (D : SpacesBaseChange B S hS f) :
     UniqueExtensionAlongSpacesBaseChange B S hS f D := fun V' V d hd ↦
-  existsUnique_hom_presheaf_of_isThickening B S hS f hT V'.1.left.property V.1.left.property
-    (AlgebraicSpaces.isPullback_hom B S hS (D.isPullback V')) V.1.hom.hom V.property d hd
+  existsUnique_hom_presheaf_of_isThickening B S hS f hT V'.obj.left.property V.obj.left.property
+    (AlgebraicSpaces.isPullback_hom B S hS (D.isPullback V')) V.obj.hom.hom V.property d hd
 
 /-- Base change along the inclusion
 of a thickening — of no prescribed order — is faithful on spaces-étale sites. -/

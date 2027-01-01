@@ -60,7 +60,7 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  {X : AlgebraicSpaces B S hS} {G : Subfunctor X.1}
+  {X : AlgebraicSpaces B S hS} {G : Subfunctor X.obj}
 
 /-- The inclusion of a thickening is the inclusion of the closed subspace it is. -/
 theorem inclusion_eq_subspaceInclusion_of_isThickening (hG : IsThickening B S hS X G) :

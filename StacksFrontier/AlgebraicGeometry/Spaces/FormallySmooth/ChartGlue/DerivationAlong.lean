@@ -292,7 +292,7 @@ def addHom (J : Ideal C) (hJ : J ^ 2 = ⊥) (δ : DerAlong w J) : R →ₐ[A'] C
   map_mul' r s := by
     have h0 : (δ r : C) * δ s = 0 := by
       rw [← Ideal.mem_bot, ← hJ, pow_two]
-      exact Ideal.mul_mem_mul (δ r).2 (δ s).2
+      exact Ideal.mul_mem_mul (δ r).property (δ s).property
     simp only [_root_.map_mul, δ.leibniz, Submodule.coe_add, Submodule.coe_smul, smul_eq_mul]
     linear_combination -h0
   map_zero' := by simp
@@ -504,7 +504,7 @@ def sumHom (J : Ideal C) (hJ : J ^ 2 = ⊥) : TrivExt C J →ₐ[A'] C where
   map_mul' x y := by
     have h0 : (x.snd : C) * y.snd = 0 := by
       rw [← Ideal.mem_bot, ← hJ, pow_two]
-      exact Ideal.mul_mem_mul x.snd.2 y.snd.2
+      exact Ideal.mul_mem_mul x.snd.property y.snd.property
     simp only [fst_mul, snd_mul, Submodule.coe_add, Submodule.coe_smul, smul_eq_mul]
     linear_combination -h0
   map_zero' := by simp

@@ -60,6 +60,14 @@ the window property is local in the sense that an elementary distinguished squar
 * [Stacks Project, Tag 03M0](https://stacks.math.columbia.edu/tag/03M0)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.etaleModuleLowerShriek_additive
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_etaleModuleLowerShriek
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -75,9 +83,10 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- Quasi-coherence of `𝒪_Y`-modules on an algebraic space `Y`, as an object property, at the
 module universe of the structure rings. -/
-abbrev qcohModules (Y : AlgebraicSpaces B S hS) : ObjectProperty (Modules.{u, u} B S hS Y.1 Y.2) :=
+abbrev qcohModules (Y : AlgebraicSpaces B S hS) : ObjectProperty (Modules.{u, u} B S hS Y.obj
+    Y.property) :=
   SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)
 
 section MayerVietoris
 
@@ -88,14 +97,15 @@ attribute [local instance] HasDerivedCategory.standard etaleModulePullback_addit
 the cohomology sheaves of the restriction of `L` are the restrictions of those of `L`, which are
 quasi-coherent if those of `L` are, and vanish where those of `L` do. -/
 theorem etaleModulePullback_window_hyps {Y Z : AlgebraicSpaces B S hS} (g : Z ⟶ Y)
-    (hg : IsEtale B S hS g.hom) (L : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2))
+    (hg : IsEtale B S hS g.hom) (L : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property))
     (hL : ∀ i : ℤ, qcohModules B S hS Y
-      ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.1 Y.2) i).obj L)) :
+      ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.obj Y.property) i).obj L)) :
     (∀ i : ℤ, qcohModules B S hS Z ((DerivedCategory.homologyFunctor
-        (Modules.{u, u} B S hS Z.1 Z.2) i).obj
+        (Modules.{u, u} B S hS Z.obj Z.property) i).obj
         ((etaleModulePullback.{u, u} B S hS g hg).mapDerivedCategory.obj L))) ∧
-      ∀ i : ℤ, IsZero ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.1 Y.2) i).obj L) →
-        IsZero ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Z.1 Z.2) i).obj
+      ∀ i : ℤ, IsZero ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.obj Y.property)
+          i).obj L) →
+        IsZero ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Z.obj Z.property) i).obj
           ((etaleModulePullback.{u, u} B S hS g hg).mapDerivedCategory.obj L)) := by
   refine ⟨fun i => ?_, fun i hz => ?_⟩
   · exact (qcohModules B S hS Z).prop_of_iso
@@ -108,30 +118,33 @@ theorem etaleModulePullback_window_hyps {Y Z : AlgebraicSpaces B S hS} (g : Z �
 and `L` has quasi-coherent cohomology vanishing in the degrees `n + a, …, n + b`, then every
 morphism `K ⟶ L⟦n⟧` vanishes. -/
 theorem subsingleton_hom_shift_of_window {Y : AlgebraicSpaces B S hS}
-    {K L : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2)} {a b : ℤ}
-    (h : ∀ L : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2),
+    {K L : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property)} {a b : ℤ}
+    (h : ∀ L : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property),
       (∀ i : ℤ, qcohModules B S hS Y
-        ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.1 Y.2) i).obj L)) →
+        ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.obj Y.property) i).obj L)) →
       (∀ i : ℤ, a ≤ i → i ≤ b →
-        IsZero ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.1 Y.2) i).obj L)) →
+        IsZero ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.obj Y.property)
+            i).obj L)) →
       Subsingleton (K ⟶ L))
     (n : ℤ)
     (hL : ∀ i : ℤ, qcohModules B S hS Y
-      ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.1 Y.2) i).obj L))
+      ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.obj Y.property) i).obj L))
     (hz : ∀ i : ℤ, n + a ≤ i → i ≤ n + b →
-      IsZero ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.1 Y.2) i).obj L)) :
+      IsZero ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.obj Y.property) i).obj L)) :
     Subsingleton (K ⟶ L⟦n⟧) :=
   h (L⟦n⟧)
     (fun i => (qcohModules B S hS Y).prop_of_iso
-      (((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.1 Y.2) 0).shiftIso n i (n + i)
+      (((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.obj Y.property) 0).shiftIso n
+          i (n + i)
         rfl).app L).symm (hL (n + i)))
     (fun i hai hib => (hz (n + i) (by omega) (by omega)).of_iso
-      (((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.1 Y.2) 0).shiftIso n i (n + i)
+      (((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.obj Y.property) 0).shiftIso n
+          i (n + i)
         rfl).app L))
 
 variable {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
-  (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
+  {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
+  (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
 
 /-- **The window property crosses an elementary distinguished square.**  Let `(U ⊆ W, V ⟶ W)`
 be an elementary distinguished square of algebraic spaces with intersection `P = U ×_W V`, and
@@ -142,7 +155,7 @@ With windows `[a_U, b_U]`, `[a_V, b_V]` and `[a_P, b_P]`, the window
 `[min(a_U, a_V, a_P - 1), max(b_U, b_V, b_P - 1)]` works: by the exactness of the Mayer–Vietoris
 sequence of Stacks 08H9 at `Hom(K, L)`, a morphism `K ⟶ L` vanishing on `U` and on `V` comes from
 `Hom(K|_P, L|_P⟦-1⟧)`, and all three of those groups vanish. -/
-theorem hasHomWindow_of_eds (K : DerivedCategory (Modules.{u, u} B S hS W.1 W.2))
+theorem hasHomWindow_of_eds (K : DerivedCategory (Modules.{u, u} B S hS W.obj W.property))
     (hU : HasHomWindow (qcohModules B S hS (edsOpen B S hS hsq))
       ((etaleModulePullback.{u, u} B S hS (edsOpenHom B S hS hsq)
         (isEtale_edsOpenHom B S hS hsq)).mapDerivedCategory.obj K))
@@ -177,7 +190,7 @@ theorem hasHomWindow_of_eds (K : DerivedCategory (Modules.{u, u} B S hS W.1 W.2)
     obtain ⟨zx, hzx⟩ := (hexact x).1 (Prod.ext (Subsingleton.elim _ _) (Subsingleton.elim _ _))
     obtain ⟨zy, hzy⟩ := (hexact y).1 (Prod.ext (Subsingleton.elim _ _) (Subsingleton.elim _ _))
     rw [← hzx, ← hzy, Subsingleton.elim zx zy]
-  exact ((shiftFunctorZero' (DerivedCategory (Modules.{u, u} B S hS W.1 W.2))
+  exact ((shiftFunctorZero' (DerivedCategory (Modules.{u, u} B S hS W.obj W.property))
     ((-1 : ℤ) + 1) (by norm_num)).app L).homToEquiv.subsingleton_congr.1 hsub
 
 end MayerVietoris
@@ -195,29 +208,29 @@ This is the induction principle of Stacks 08GP run on the property "every perfec
 `D(𝒪_Y)` has a window", whose inductive step is `hasHomWindow_of_eds`, the restrictions of a
 perfect object being perfect (`isPerfect_etaleModulePullback_standard`). -/
 theorem hasHomWindow_of_isPerfect_of_affine (hZ : B.Contains (⊤_ Scheme.{u}))
-    (haff : ∀ Y : AlgebraicSpaces B S hS, IsAffineSpace B S hS Y.1 →
-      ∀ K : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2),
-        (smallEtaleRingedSite B S hS Y.1 Y.2).IsPerfect K →
+    (haff : ∀ Y : AlgebraicSpaces B S hS, IsAffineSpace B S hS Y.obj →
+      ∀ K : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property),
+        (smallEtaleRingedSite B S hS Y.obj Y.property).IsPerfect K →
           HasHomWindow (qcohModules B S hS Y) K)
-    (X : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS X.1)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
-    (K : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (hK : (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect K) :
+    (X : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS X.obj)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
+    (K : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (hK : (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect K) :
     HasHomWindow (qcohModules B S hS X) K := by
   have key := qcqs_induction_on_self B S hS hZ X hqc hqs
     (fun Y _ => ∀ (hY : IsAlgebraicSpace B S hS Y)
       (K : DerivedCategory (Modules.{u, u} B S hS Y hY)),
         (smallEtaleRingedSite B S hS Y hY).IsPerfect K →
           HasHomWindow (qcohModules B S hS ⟨Y, hY⟩) K)
-    (fun V hV hY K hK => haff ⟨V.1.left.1, hY⟩ hV K hK)
+    (fun V hV hY K hK => haff ⟨V.obj.left.obj, hY⟩ hV K hK)
     (fun W V U f _ hsq _ _ _ _ hPU hPV hPP hY K hK => by
-      have hsq' : IsElementaryDistinguishedSquare B S hS (W.1.left.2) U f := hsq
+      have hsq' : IsElementaryDistinguishedSquare B S hS (W.obj.left.property) U f := hsq
       have hp := fun {Z} g hg => isPerfect_etaleModulePullback_standard B S hS (Y := Z) g hg K hK
-      exact hasHomWindow_of_eds B S hS (W := ⟨W.1.left.1, hY⟩) hsq' K
+      exact hasHomWindow_of_eds B S hS (W := ⟨W.obj.left.obj, hY⟩) hsq' K
         (hPU _ _ (hp _ (isEtale_edsOpenHom B S hS hsq')))
         (hPV _ _ (hp _ (isEtale_edsEtaleHom B S hS hsq')))
         (hPP _ _ (hp _ (isEtale_edsInterHom B S hS hsq'))))
-  exact key X.2 K hK
+  exact key X.property K hK
 
 end Induction
 

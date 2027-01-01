@@ -200,38 +200,39 @@ theorem smul_mem_sectionsAddSubgroup (W : Opens X) (r : 𝒪.obj (op W))
 component after restriction along `𝒪(W) → 𝒪(W ⊓ U i)`. -/
 noncomputable instance gluedModule (Y : (Opens X)ᵒᵖ) :
     Module (𝒪.obj Y) (D.toAddGlueData.gluedAddPresheaf.obj Y) where
-  smul r s := ⟨fun i => 𝒪.map (homOfLE (inf_le_left : Y.unop ⊓ U i ≤ Y.unop)).op r • s.1 i,
-    D.smul_mem_sectionsAddSubgroup Y.unop r s.2⟩
+  smul r s := ⟨fun i => 𝒪.map (homOfLE (inf_le_left : Y.unop ⊓ U i ≤ Y.unop)).op r • s.val i,
+    D.smul_mem_sectionsAddSubgroup Y.unop r s.property⟩
   one_smul s := Subtype.ext (funext fun i => by
-    change 𝒪.map (homOfLE (inf_le_left : Y.unop ⊓ U i ≤ Y.unop)).op (1 : 𝒪.obj Y) • s.1 i = s.1 i
+    change 𝒪.map (homOfLE (inf_le_left : Y.unop ⊓ U i ≤ Y.unop)).op (1 : 𝒪.obj Y) •
+        s.val i = s.val i
     rw [map_one, one_smul])
   mul_smul r₁ r₂ s := Subtype.ext (funext fun i => by
-    change 𝒪.map (homOfLE (inf_le_left : Y.unop ⊓ U i ≤ Y.unop)).op (r₁ * r₂) • s.1 i
+    change 𝒪.map (homOfLE (inf_le_left : Y.unop ⊓ U i ≤ Y.unop)).op (r₁ * r₂) • s.val i
       = 𝒪.map (homOfLE (inf_le_left : Y.unop ⊓ U i ≤ Y.unop)).op r₁
-        • (𝒪.map (homOfLE (inf_le_left : Y.unop ⊓ U i ≤ Y.unop)).op r₂ • s.1 i)
+        • (𝒪.map (homOfLE (inf_le_left : Y.unop ⊓ U i ≤ Y.unop)).op r₂ • s.val i)
     rw [map_mul, mul_smul])
   smul_zero r := Subtype.ext (funext fun i => by
     change 𝒪.map (homOfLE (inf_le_left : Y.unop ⊓ U i ≤ Y.unop)).op r
         • (0 : (D.toAddGlueData.sheaf i).obj (Y.unop ⊓ U i) inf_le_right) = 0
     rw [smul_zero])
   smul_add r s t := Subtype.ext (funext fun i => by
-    change 𝒪.map (homOfLE (inf_le_left : Y.unop ⊓ U i ≤ Y.unop)).op r • (s.1 i + t.1 i)
-      = 𝒪.map (homOfLE (inf_le_left : Y.unop ⊓ U i ≤ Y.unop)).op r • s.1 i
-        + 𝒪.map (homOfLE (inf_le_left : Y.unop ⊓ U i ≤ Y.unop)).op r • t.1 i
+    change 𝒪.map (homOfLE (inf_le_left : Y.unop ⊓ U i ≤ Y.unop)).op r • (s.val i + t.val i)
+      = 𝒪.map (homOfLE (inf_le_left : Y.unop ⊓ U i ≤ Y.unop)).op r • s.val i
+        + 𝒪.map (homOfLE (inf_le_left : Y.unop ⊓ U i ≤ Y.unop)).op r • t.val i
     rw [smul_add])
   add_smul r₁ r₂ s := Subtype.ext (funext fun i => by
-    change 𝒪.map (homOfLE (inf_le_left : Y.unop ⊓ U i ≤ Y.unop)).op (r₁ + r₂) • s.1 i
-      = 𝒪.map (homOfLE (inf_le_left : Y.unop ⊓ U i ≤ Y.unop)).op r₁ • s.1 i
-        + 𝒪.map (homOfLE (inf_le_left : Y.unop ⊓ U i ≤ Y.unop)).op r₂ • s.1 i
+    change 𝒪.map (homOfLE (inf_le_left : Y.unop ⊓ U i ≤ Y.unop)).op (r₁ + r₂) • s.val i
+      = 𝒪.map (homOfLE (inf_le_left : Y.unop ⊓ U i ≤ Y.unop)).op r₁ • s.val i
+        + 𝒪.map (homOfLE (inf_le_left : Y.unop ⊓ U i ≤ Y.unop)).op r₂ • s.val i
     rw [map_add, add_smul])
   zero_smul s := Subtype.ext (funext fun i => by
-    change 𝒪.map (homOfLE (inf_le_left : Y.unop ⊓ U i ≤ Y.unop)).op (0 : 𝒪.obj Y) • s.1 i = 0
+    change 𝒪.map (homOfLE (inf_le_left : Y.unop ⊓ U i ≤ Y.unop)).op (0 : 𝒪.obj Y) • s.val i = 0
     rw [map_zero, zero_smul])
 
 /-- A scalar acts on a glued section componentwise, after restriction of scalars. -/
 theorem gluedModule_smul_coe {Y : (Opens X)ᵒᵖ} (r : 𝒪.obj Y)
     (s : D.toAddGlueData.gluedAddPresheaf.obj Y) (i : ι) :
-    (r • s).1 i = 𝒪.map (homOfLE (inf_le_left : Y.unop ⊓ U i ≤ Y.unop)).op r • s.1 i :=
+    (r • s).val i = 𝒪.map (homOfLE (inf_le_left : Y.unop ⊓ U i ≤ Y.unop)).op r • s.val i :=
   rfl
 
 /-- Restriction of glued sections is semilinear, stated for an inclusion of opens. -/
@@ -241,9 +242,9 @@ theorem gluedAddPresheaf_map_homOfLE_op_smul {W W' : Opens X} (h : W' ≤ W) (r 
       = 𝒪.map (homOfLE h).op r • D.toAddGlueData.gluedAddPresheaf.map (homOfLE h).op m := by
   refine Subtype.ext (funext fun i => ?_)
   change (D.toAddGlueData.sheaf i).map (inf_le_inf_right (U i) h)
-      (𝒪.map (homOfLE (inf_le_left : W ⊓ U i ≤ W)).op r • m.1 i)
+      (𝒪.map (homOfLE (inf_le_left : W ⊓ U i ≤ W)).op r • m.val i)
     = 𝒪.map (homOfLE (inf_le_left : W' ⊓ U i ≤ W')).op (𝒪.map (homOfLE h).op r)
-      • (D.toAddGlueData.sheaf i).map (inf_le_inf_right (U i) h) (m.1 i)
+      • (D.toAddGlueData.sheaf i).map (inf_le_inf_right (U i) h) (m.val i)
   rw [D.sheaf_map_smul, map_homOfLE_op_map_homOfLE_op_apply,
     map_homOfLE_op_map_homOfLE_op_apply]
 
@@ -287,11 +288,11 @@ noncomputable def sectionsLinearEquiv (i : ι) {V : Opens X} (hV : V ≤ U i) :
   invFun := (D.toAddGlueData.toGlueData.sectionsEquiv i hV).symm
   left_inv := (D.toAddGlueData.toGlueData.sectionsEquiv i hV).left_inv
   right_inv := (D.toAddGlueData.toGlueData.sectionsEquiv i hV).right_inv
-  map_add' s t := D.sheaf_map_add i (le_inf le_rfl hV) (s.1 i) (t.1 i)
+  map_add' s t := D.sheaf_map_add i (le_inf le_rfl hV) (s.val i) (t.val i)
   map_smul' r s := by
     change (D.toAddGlueData.sheaf i).map (le_inf le_rfl hV)
-        (𝒪.map (homOfLE (inf_le_left : V ⊓ U i ≤ V)).op r • s.1 i)
-      = r • (D.toAddGlueData.sheaf i).map (le_inf le_rfl hV) (s.1 i)
+        (𝒪.map (homOfLE (inf_le_left : V ⊓ U i ≤ V)).op r • s.val i)
+      = r • (D.toAddGlueData.sheaf i).map (le_inf le_rfl hV) (s.val i)
     rw [D.sheaf_map_smul, map_homOfLE_op_map_homOfLE_op_apply, map_homOfLE_op_refl_apply]
 
 end OModuleGlueData

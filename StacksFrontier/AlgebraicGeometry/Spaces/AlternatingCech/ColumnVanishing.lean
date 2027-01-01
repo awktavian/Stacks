@@ -134,7 +134,7 @@ theorem isQuasicoherentAbelian_characterTwistTensor (Y : AlgebraicSpaces B S hS)
     (Stacks.SheafOfModules.toSheafTensorAbelianModuleCharacterTwistIso M act χ).symm
 
 variable (X : AlgebraicSpaces B S hS) (U : SpacesEtale B S hS X)
-    (hsep : IsSeparated B S hS U.1.hom.hom)
+    (hsep : IsSeparated B S hS U.obj.hom.hom)
     [HasSheafify (BigFppfOver.topology B S hS) (Type u)]
 
 /-- **The coefficients restricted to the quotient `U_p` stay in the class**: restriction to the
@@ -163,7 +163,7 @@ theorem isLocallyFreeOfRankOne_diagonalComplementCharacterTwist (n : ℕ)
     fun x => by
       obtain ⟨y, hy⟩ := isSurjective_toOrbitQuotient
         (isNaturalAction_diagonalComplement B S hS X U n hsep)
-        (underlying B S hS X (diagonalComplement B S hS X U n hsep)).2
+        (underlying B S hS X (diagonalComplement B S hS X U n hsep)).property
         (isFreeOnNonemptyPoints_diagonalComplement B S hS X U n hsep) x
       exact ⟨PUnit.unit, y, hy⟩,
     fun _ => ⟨(characterTwistOverIso (isTorsorObject_diagonalComplement B S hS X U n hsep)

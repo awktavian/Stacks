@@ -81,13 +81,13 @@ theorem vectorBundleMap_appLE_vectorBundleSections (f : F ⟶ G) {V : X.Opens}
   have h1 := pushforwardAlgebraMap_app (vectorBundleMap X f) V hle
   have h2 := pushforwardAlgebraMap_vectorBundleMap X f
   rw [h2] at h1
-  show _ = ((vectorBundlePushforwardIso X (F := G)).inv.right.hom.app (op V)).hom
+  change _ = ((vectorBundlePushforwardIso X (F := G)).inv.right.hom.app (op V)).hom
     (symSectionsRingEquiv G hV (SymPow.symAlgMap (Stacks.AlgebraicGeometry.QcohLimits.appₗ f V) a))
   rw [← symmetricAlgebraSheafMap_symSectionsRingEquiv hV f a]
   refine (congrArg (fun φ => (CommRingCat.Hom.hom φ)
     (((vectorBundlePushforwardIso X (F := F)).inv.right.hom.app (op V)).hom
       (symSectionsRingEquiv F hV a))) h1).symm.trans ?_
-  show ((vectorBundlePushforwardIso X (F := G)).inv.right.hom.app (op V)).hom
+  change ((vectorBundlePushforwardIso X (F := G)).inv.right.hom.app (op V)).hom
     (((symmetricAlgebraSheafMap X f).right.hom.app (op V)).hom
       (((vectorBundlePushforwardIso X (F := F)).hom.right.hom.app (op V)).hom
         (((vectorBundlePushforwardIso X (F := F)).inv.right.hom.app (op V)).hom
@@ -111,10 +111,11 @@ theorem isClosedImmersion_vectorBundleMap_of_epi (f : F ⟶ G) [Epi f] :
       rw [hpre]; exact isAffineOpen_preimage_vectorBundleToBase X G U) ?_
   refine Stacks.RelativeSpecClosedImmersion.surjective_app_of_surjective_appLE _ hpre hpre.ge ?_
   intro y
-  obtain ⟨b, rfl⟩ := (vectorBundleSections_bijective G U.2).2 y
+  obtain ⟨b, rfl⟩ := (vectorBundleSections_bijective G U.property).2 y
   obtain ⟨a, rfl⟩ := SymPow.symAlgMap_surjective (f := Stacks.AlgebraicGeometry.QcohLimits.appₗ f U)
-    (Stacks.SectionEpiAffine.surjective_app_of_isAffineOpen X f U U.2) b
-  exact ⟨vectorBundleSections F U.2 a, vectorBundleMap_appLE_vectorBundleSections f U.2 _ a⟩
+    (Stacks.SectionEpiAffine.surjective_app_of_isAffineOpen X f U U.property) b
+  exact ⟨vectorBundleSections F U.property a,
+      vectorBundleMap_appLE_vectorBundleSections f U.property _ a⟩
 
 end AlgebraicGeometry.Scheme.Modules
 

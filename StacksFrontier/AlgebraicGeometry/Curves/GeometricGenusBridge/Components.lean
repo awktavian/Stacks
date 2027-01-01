@@ -68,7 +68,7 @@ theorem isCurve_irreducibleComponentIdeal_subschemeι_comp (K : Type u) [Field K
     IsCurve K ((irreducibleComponentIdeal Z).subschemeι ≫ q) := by
   have : IrreducibleSpace (irreducibleComponentIdeal Z).subscheme :=
     Scheme.IdealSheafData.irreducibleSpace_subscheme _ _ <| by
-      rw [Scheme.IdealSheafData.range_subschemeι_vanishingIdeal]; exact Z.2.1
+      rw [Scheme.IdealSheafData.range_subschemeι_vanishingIdeal]; exact Z.property.1
   have : IsIntegral (irreducibleComponentIdeal Z).subscheme :=
     isIntegral_of_irreducibleSpace_of_isReduced _
   have hP : IsProper ((irreducibleComponentIdeal Z).subschemeι ≫ q) := inferInstance

@@ -58,35 +58,36 @@ local instance : 𝒳.val.p.IsFibered := 𝒳.isFiberedInGroupoids.isFibered
 private theorem isAlgebraicSpace_isomPresheaf_of_isAlgebraicStack
     (h𝒳 : IsAlgebraicStack.{u, t} B S hS 𝒳.val)
     (V : BigFppfOver B S hS) (x₀ x₁ : 𝒳.val.p.Fiber V) :
-    IsAlgebraicSpace B V.left.1 V.left.2
+    IsAlgebraicSpace B V.left.obj V.left.property
       ((Over.iteratedSliceBackward V).op ⋙ 𝒳.val.p.isomPresheaf x₀ x₁) := by
   obtain ⟨F, hF, ⟨e⟩⟩ := (hasRepresentableDiagonal_iff_isAlgebraicSpaceIsomPresheaf B S hS 𝒳).mp
     (SelfIntersection.hasRepresentableDiagonal_of_isAlgebraicStack B S hS 𝒳 h𝒳) V x₀ x₁
-  exact isAlgebraicSpace_of_iso B V.left.1 V.left.2
+  exact isAlgebraicSpace_of_iso B V.left.obj V.left.property
     (((Functor.FullyFaithful.ofFullyFaithful uliftFunctor.{u, u}).whiskeringRight _).preimageIso
       e).symm hF
 
 /-- For an algebraic space `G` over `V`, being locally of finite presentation over `V` is the
 same as its structure map being locally of finite presentation over `S` in the relative sense. -/
 private theorem spaceProperty_algebraicSpaceMap_iff_terminal
-    (V : BigFppfOver B S hS) (G : (BigFppfOver B V.left.1 V.left.2)ᵒᵖ ⥤ Type u)
-    (hG : IsAlgebraicSpace B V.left.1 V.left.2 G) :
+    (V : BigFppfOver B S hS) (G : (BigFppfOver B V.left.obj V.left.property)ᵒᵖ ⥤ Type u)
+    (hG : IsAlgebraicSpace B V.left.obj V.left.property G) :
     spaceProperty B S hS
         (fun _ _ g => Space.IsLocallyOfFinitePresentation B S hS g :
           MorphismProperty ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u))
         (algebraicSpaceMap B S hS V
-          ((spacesOverSmallerBaseFunctor B V.left.1 S V.left.2 hS V.hom).obj ⟨G, hG⟩)) ↔
-      Space.IsLocallyOfFinitePresentation B V.left.1 V.left.2 (terminal.from G) := by
+          ((spacesOverSmallerBaseFunctor B V.left.obj S V.left.property hS V.hom).obj ⟨G, hG⟩)) ↔
+      Space.IsLocallyOfFinitePresentation B V.left.obj V.left.property (terminal.from G) := by
   have hri : (spaceProperty B S hS
       (fun _ _ g => Space.IsLocallyOfFinitePresentation B S hS g :
         MorphismProperty ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u))).RespectsIso :=
     MorphismProperty.IsStableUnderBaseChange.respectsIso
   refine (prop_algebraicSpaceMap_iff B S hS _ V G hG).trans ?_
-  refine (Space.holdsOnEveryEtaleChart_relocalizeToYoneda_iff B V.left.1 S V.left.2 hS V.hom
+  refine (Space.holdsOnEveryEtaleChart_relocalizeToYoneda_iff B V.left.obj S
+      V.left.property hS V.hom
     (@AlgebraicGeometry.LocallyOfFinitePresentation.{u}) G).trans ?_
-  exact ⟨fun h => Space.holdsOnEveryEtaleChart_of_isTerminal B V.left.1 V.left.2
+  exact ⟨fun h => Space.holdsOnEveryEtaleChart_of_isTerminal B V.left.obj V.left.property
       (Over.mkIdTerminal.isTerminalObj yoneda _) terminalIsTerminal _ _ h,
-    fun h => Space.holdsOnEveryEtaleChart_of_isTerminal B V.left.1 V.left.2
+    fun h => Space.holdsOnEveryEtaleChart_of_isTerminal B V.left.obj V.left.property
       terminalIsTerminal (Over.mkIdTerminal.isTerminalObj yoneda _) _ _ h⟩
 
 /-- **The automorphism presheaf of a scheme-valued point is locally of finite presentation when
@@ -99,7 +100,7 @@ theorem isLocallyOfFinitePresentation_autPresheaf_of_inertia
     (hI : AlgebraicStacks.IsLocallyOfFinitePresentation B S hS
       (relativeInertiaProjection B S hS (structureMorphism B S hS ⟨𝒳, h𝒳⟩)))
     (V : BigFppfOver B S hS) (x : 𝒳.val.p.Fiber V) :
-    Space.IsLocallyOfFinitePresentation B V.left.1 V.left.2
+    Space.IsLocallyOfFinitePresentation B V.left.obj V.left.property
       (terminal.from ((Over.iteratedSliceBackward V).op ⋙ 𝒳.val.p.isomPresheaf x x)) := by
   let g := structureMorphism B S hS ⟨𝒳, h𝒳⟩
   let Plfp : MorphismProperty ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
@@ -118,7 +119,7 @@ theorem isLocallyOfFinitePresentation_autPresheaf_of_inertia
   let Y := Over.iteratedSliceBackward V ⋙ Functor.pullbackSliceFunctor 𝒳.val.p x
   have hY : Y ⋙ 𝒳.val.p = Over.map V.hom := Functor.backward_pullbackSliceFunctor_comp 𝒳.val.p V x
   let G := (Over.iteratedSliceBackward V).op ⋙ 𝒳.val.p.isomPresheaf x x
-  have hG : IsAlgebraicSpace B V.left.1 V.left.2 G :=
+  have hG : IsAlgebraicSpace B V.left.obj V.left.property G :=
     isAlgebraicSpace_isomPresheaf_of_isAlgebraicStack h𝒳 V x x
   have : (schemeFibredCategory B S hS (Over.mk (𝟙 (B.obj hS)))).val.p.Faithful :=
     inferInstanceAs (Over.forget _).Faithful
@@ -136,14 +137,14 @@ theorem isLocallyOfFinitePresentation_isomPresheaf_of_inertia
     (hI : AlgebraicStacks.IsLocallyOfFinitePresentation B S hS
       (relativeInertiaProjection B S hS (structureMorphism B S hS ⟨𝒳, h𝒳⟩)))
     (V : BigFppfOver B S hS) {x₀ x₁ : 𝒳.val.p.Fiber V} (θ : x₁ ≅ x₀) :
-    Space.IsLocallyOfFinitePresentation B V.left.1 V.left.2
+    Space.IsLocallyOfFinitePresentation B V.left.obj V.left.property
       (terminal.from ((Over.iteratedSliceBackward V).op ⋙ 𝒳.val.p.isomPresheaf x₀ x₁)) := by
   have hp := 𝒳.isFiberedInGroupoids
   let c : 𝒳.val.p.isomPresheaf x₀ x₀ ≅ 𝒳.val.p.isomPresheaf x₀ x₁ :=
     isomPresheafIsoMorPresheaf 𝒳.val.p hp x₀ x₀ ≪≫
       (Functor.morPresheafFiberIso 𝒳.val.p (Iso.refl x₀) θ).symm ≪≫
       (isomPresheafIsoMorPresheaf 𝒳.val.p hp x₀ x₁).symm
-  exact isLocallyOfFinitePresentation_terminal_of_iso B V.left.1 V.left.2
+  exact isLocallyOfFinitePresentation_terminal_of_iso B V.left.obj V.left.property
     (Functor.isoWhiskerLeft (Over.iteratedSliceBackward V).op c)
     (isLocallyOfFinitePresentation_autPresheaf_of_inertia h𝒳 hI V x₀)
 
@@ -175,9 +176,9 @@ theorem isLocallyOfFinitePresentation_arrSpace_of_inertia
     Space.IsLocallyOfFinitePresentation B S hS (OverShriek.presheafToYoneda (pairIsom a ι)) := by
   set V := specOver (pairAlg P)
   let G' := (Over.iteratedSliceBackward V).op ⋙ pairIsom a ι
-  have hG' : Space.IsLocallyOfFinitePresentation B V.left.1 V.left.2 (terminal.from G') :=
+  have hG' : Space.IsLocallyOfFinitePresentation B V.left.obj V.left.property (terminal.from G') :=
     isLocallyOfFinitePresentation_isomPresheaf_of_inertia h𝒳 hI V θ
-  have hG'alg : IsAlgebraicSpace B V.left.1 V.left.2 G' :=
+  have hG'alg : IsAlgebraicSpace B V.left.obj V.left.property G' :=
     isAlgebraicSpace_isomPresheaf_of_isAlgebraicStack h𝒳 V (pairObj₀ a ι) (pairObj₁ a ι)
   have h3 := (spaceProperty_algebraicSpaceMap_iff_terminal V G' hG'alg).mpr hG'
   let E := (Over.iteratedSliceEquiv V).op.congrLeft (E := Type u)

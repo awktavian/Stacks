@@ -84,7 +84,7 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (G : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
+    (G : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
 
 /-! ### The arrows of the fork of sheaves are the canonical arrows -/
 
@@ -99,18 +99,19 @@ Sheaves are a full subcategory of presheaves, so it suffices to compare the morp
 presheaves; there the fork's arrow is restriction along the counit of the product comonad read
 across the sections identification, which is
 `AlgebraicGeometry.Space.chartDirectImageUnitArrow_sectionsIso`. -/
-theorem sheafChartDirectImageUnit_eq_chartDirectImageUnitArrow (U : SmallEtale B S hS X.1) :
+theorem sheafChartDirectImageUnit_eq_chartDirectImageUnitArrow (U : SmallEtale B S hS X.obj) :
     sheafChartDirectImageUnit B S hS f G U =
-      chartDirectImageUnitArrow B S hS f ((comparisonFunctor B S hS X).obj U).2 G :=
+      chartDirectImageUnitArrow B S hS f ((comparisonFunctor B S hS X).obj U).property G :=
   Sheaf.hom_ext_iff.2
     (show chartDirectImageGeometricUnit B S hS f G U =
-        (chartDirectImageUnitArrow B S hS f ((comparisonFunctor B S hS X).obj U).2 G).hom from
+        (chartDirectImageUnitArrow B S hS f ((comparisonFunctor B S hS X).obj U).property
+            G).hom from
       ((Iso.eq_comp_inv (chartDirectImageSectionsIso B S hS f G U)).2
         (chartDirectImageUnitArrow_sectionsIso B S hS
-          ((comparisonFunctor B S hS X).obj U).1.hom
-          ((comparisonFunctor B S hS X).obj U).2 G f)).symm)
+          ((comparisonFunctor B S hS X).obj U).obj.hom
+          ((comparisonFunctor B S hS X).obj U).property G f)).symm)
 
-variable {U R : SmallEtale B S hS X.1}
+variable {U R : SmallEtale B S hS X.obj}
 
 /-- **A parallel arrow of the fork of sheaves of Stacks 03M8 is a canonical parallel arrow.**
 The arrow `AlgebraicGeometry.Space.sheafChartDirectImageParallel` at a morphism `t` of étale
@@ -125,18 +126,18 @@ the étaleness the canonical arrow needs of the morphism `R ⟶ U` of algebraic 
 by `t` is `AlgebraicGeometry.Space.isEtale_chartMap`. -/
 theorem sheafChartDirectImageParallel_eq_chartDirectImageParallelArrow (t : R ⟶ U) :
     sheafChartDirectImageParallel B S hS f G t =
-      chartDirectImageParallelArrow B S hS f ((comparisonFunctor B S hS X).obj U).2
-        (isEtale_chartMap B S hS X t) ((comparisonFunctor B S hS X).obj R).2
+      chartDirectImageParallelArrow B S hS f ((comparisonFunctor B S hS X).obj U).property
+        (isEtale_chartMap B S hS X t) ((comparisonFunctor B S hS X).obj R).property
         (Over.w ((comparisonFunctor B S hS X).map t).hom) G :=
   Sheaf.hom_ext_iff.2
     (show chartDirectImageGeometricParallel B S hS f G t =
-        (chartDirectImageParallelArrow B S hS f ((comparisonFunctor B S hS X).obj U).2
-          (isEtale_chartMap B S hS X t) ((comparisonFunctor B S hS X).obj R).2
+        (chartDirectImageParallelArrow B S hS f ((comparisonFunctor B S hS X).obj U).property
+          (isEtale_chartMap B S hS X t) ((comparisonFunctor B S hS X).obj R).property
           (Over.w ((comparisonFunctor B S hS X).map t).hom) G).hom from
       directImageEtaleRestrictionParallel_eq_chartDirectImageParallelArrow B S hS
-        ((comparisonFunctor B S hS X).obj U).1.hom ((comparisonFunctor B S hS X).obj U).2
+        ((comparisonFunctor B S hS X).obj U).obj.hom ((comparisonFunctor B S hS X).obj U).property
         ((comparisonFunctor B S hS X).map t).hom.left (isEtale_chartMap B S hS X t) f G
-        ((comparisonFunctor B S hS X).obj R).2
+        ((comparisonFunctor B S hS X).obj R).property
         (Over.w ((comparisonFunctor B S hS X).map t).hom))
 
 /-! ### The canonical fork -/
@@ -150,17 +151,17 @@ structure morphism of `R`, by
 `AlgebraicGeometry.Space.chartDirectImageUnitArrow_comp_parallelArrow`, which is the statement
 that the composite does not depend on the factorization. -/
 theorem fork_condition_chartDirectImageCanonical (t s : R ⟶ U) :
-    chartDirectImageUnitArrow B S hS f ((comparisonFunctor B S hS X).obj U).2 G ≫
-        chartDirectImageParallelArrow B S hS f ((comparisonFunctor B S hS X).obj U).2
-          (isEtale_chartMap B S hS X t) ((comparisonFunctor B S hS X).obj R).2
+    chartDirectImageUnitArrow B S hS f ((comparisonFunctor B S hS X).obj U).property G ≫
+        chartDirectImageParallelArrow B S hS f ((comparisonFunctor B S hS X).obj U).property
+          (isEtale_chartMap B S hS X t) ((comparisonFunctor B S hS X).obj R).property
           (Over.w ((comparisonFunctor B S hS X).map t).hom) G =
-      chartDirectImageUnitArrow B S hS f ((comparisonFunctor B S hS X).obj U).2 G ≫
-        chartDirectImageParallelArrow B S hS f ((comparisonFunctor B S hS X).obj U).2
-          (isEtale_chartMap B S hS X s) ((comparisonFunctor B S hS X).obj R).2
+      chartDirectImageUnitArrow B S hS f ((comparisonFunctor B S hS X).obj U).property G ≫
+        chartDirectImageParallelArrow B S hS f ((comparisonFunctor B S hS X).obj U).property
+          (isEtale_chartMap B S hS X s) ((comparisonFunctor B S hS X).obj R).property
           (Over.w ((comparisonFunctor B S hS X).map s).hom) G :=
   chartDirectImageUnitArrow_comp_parallelArrow_eq B S hS f
-    ((comparisonFunctor B S hS X).obj U).2 (isEtale_chartMap B S hS X t)
-    (isEtale_chartMap B S hS X s) ((comparisonFunctor B S hS X).obj R).2
+    ((comparisonFunctor B S hS X).obj U).property (isEtale_chartMap B S hS X t)
+    (isEtale_chartMap B S hS X s) ((comparisonFunctor B S hS X).obj R).property
     (Over.w ((comparisonFunctor B S hS X).map t).hom)
     (Over.w ((comparisonFunctor B S hS X).map s).hom) G
 
@@ -185,12 +186,12 @@ arrows; this transports it along
 `AlgebraicGeometry.Space.sheafChartDirectImageUnit_eq_chartDirectImageUnitArrow` and
 `AlgebraicGeometry.Space.sheafChartDirectImageParallel_eq_chartDirectImageParallelArrow`. -/
 noncomputable def isLimitForkSheafChartDirectImageCanonical
-    (hU : IsSurjective B S hS U.1.hom) {t s : R ⟶ U}
+    (hU : IsSurjective B S hS U.obj.hom) {t s : R ⟶ U}
     (hR : IsPullback ((comparisonFunctor B S hS X).map t) ((comparisonFunctor B S hS X).map s)
       ((SpacesEtale.isTerminal_idObj B S hS X).from ((comparisonFunctor B S hS X).obj U))
       ((SpacesEtale.isTerminal_idObj B S hS X).from ((comparisonFunctor B S hS X).obj U))) :
     IsLimit (Fork.ofι
-      (chartDirectImageUnitArrow B S hS f ((comparisonFunctor B S hS X).obj U).2 G)
+      (chartDirectImageUnitArrow B S hS f ((comparisonFunctor B S hS X).obj U).property G)
       (fork_condition_chartDirectImageCanonical B S hS f G t s)) :=
   isLimitForkOfMap (𝟭 _) (fork_condition_sheafChartDirectImage B S hS f G t s)
     (isLimitForkSheafDirectImage B S hS f G hU hR) (Iso.refl _) (Iso.refl _)

@@ -71,13 +71,14 @@ through the atlas and through the represented morphisms `R' ⟶ T` are syntactic
 * [Stacks Project, Tag 03DX](https://stacks.math.columbia.edu/tag/03DX)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
 universe u
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 namespace AlgebraicGeometry.Space
 
@@ -574,7 +575,7 @@ theorem exists_isSeparating_of_objects_eq (G : GroupoidInAlgebraicSpaces B S hS 
   obtain ⟨Q, hQsmall, -, hPQ⟩ := ObjectProperty.EssentiallySmall.exists_small_le.{u} Pz
   have := hQsmall
   let W : Subtype Q → Modules.{u, u} B S hS G.objects.obj G.objects.property :=
-    fun z => (objectsAssociatedModuleFunctor hU).obj z.1
+    fun z => (objectsAssociatedModuleFunctor hU).obj z.val
   have : LocallySmall.{u} (Modules.{u, u} B S hS G.arrows.obj G.arrows.property) :=
     locallySmall_modules_smallEtale B S hS _ _
   let Aset : Subtype Q → Type (u + 1) := fun z =>
@@ -582,12 +583,12 @@ theorem exists_isSeparating_of_objects_eq (G : GroupoidInAlgebraicSpaces B S hS 
       ∃ (Y : QuasicoherentModule B S hS G) (e : Y.F.obj ≅ W z), transportedTransition Y e = a}
   let Ind := Σ z : Subtype Q, Aset z
   have : Small.{u} Ind := inferInstance
-  let rep : Ind → QuasicoherentModule B S hS G := fun i => Classical.choose i.2.2
+  let rep : Ind → QuasicoherentModule B S hS G := fun i => Classical.choose i.2.property
   have hrep : ∀ (Y : QuasicoherentModule B S hS G) (z : Subtype Q) (e : Y.F.obj ≅ W z),
       ∃ i : Ind, Nonempty (rep i ≅ Y) := by
     intro Y z e
     let i : Ind := ⟨z, ⟨transportedTransition Y e, Y, e, rfl⟩⟩
-    obtain ⟨e₀, h₀⟩ := Classical.choose_spec i.2.2
+    obtain ⟨e₀, h₀⟩ := Classical.choose_spec i.2.property
     exact ⟨i, ⟨isoOfTransportedTransitionEq e₀ e h₀⟩⟩
   let fG : Shrink.{u} Ind → QuasicoherentModule B S hS G :=
     fun b => rep ((equivShrink Ind).symm b)

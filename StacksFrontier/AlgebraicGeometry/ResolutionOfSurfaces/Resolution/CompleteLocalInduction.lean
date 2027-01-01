@@ -11,6 +11,7 @@ public import StacksFrontier.RingTheory.DiscreteValuationRing.HenselianIntegralC
 public import StacksFrontier.RingTheory.Henselian.Criteria
 public import StacksFrontier.RingTheory.IntegrallyClosed.Defs
 public import StacksFrontier.RingTheory.KrullDimension.IntegralExtension
+import Mathlib.LinearAlgebra.Dimension.Domain
 
 /-!
 # The algebra of the induction on `[K : K₀]` for complete local domains
@@ -96,7 +97,7 @@ variable (M : IntermediateField (FractionRing R) (FractionRing A))
 
 /-- The inclusion of `A ∩ M` into `M`. -/
 def intermediateSubalgebraToField : intermediateSubalgebra R A M →+* M where
-  toFun b := ⟨algebraMap A (FractionRing A) b, b.2⟩
+  toFun b := ⟨algebraMap A (FractionRing A) b, b.property⟩
   map_one' := by ext; simp
   map_mul' x y := by ext; simp
   map_zero' := by ext; simp
@@ -123,14 +124,6 @@ instance : IsScalarTower R (intermediateSubalgebra R A M) M :=
     ext
     change algebraMap R (FractionRing A) r = algebraMap A (FractionRing A) (algebraMap R A r)
     exact IsScalarTower.algebraMap_apply R A (FractionRing A) r
-
-/-- The maps `R → Frac R → M` compose to the algebra map `R → M`. -/
-instance : IsScalarTower R (FractionRing R) M :=
-  .of_algebraMap_eq fun r => by
-    ext
-    change algebraMap R (FractionRing A) r =
-      algebraMap (FractionRing R) (FractionRing A) (algebraMap R (FractionRing R) r)
-    exact IsScalarTower.algebraMap_apply R (FractionRing R) (FractionRing A) r
 
 /-- The maps `A ∩ M → A → Frac A` compose to the algebra map `A ∩ M → Frac A`. -/
 instance : IsScalarTower (intermediateSubalgebra R A M) A (FractionRing A) :=
@@ -166,7 +159,7 @@ theorem isFractionRing_intermediateSubalgebra :
     obtain ⟨r, hr, a, ha⟩ := exists_ne_zero_algebraMap_mul_mem_range (R := R) (x : FractionRing A)
     have haM : a ∈ intermediateSubalgebra R A M := by
       rw [mem_intermediateSubalgebra, ha]
-      refine M.mul_mem ?_ x.2
+      refine M.mul_mem ?_ x.property
       rw [IsScalarTower.algebraMap_apply R (FractionRing R) (FractionRing A)]
       exact M.algebraMap_mem _
     have hr' : algebraMap R (intermediateSubalgebra R A M) r ∈
@@ -190,7 +183,7 @@ theorem isIntegrallyClosed_intermediateSubalgebra :
       (hx.map (IsScalarTower.toAlgHom (intermediateSubalgebra R A M) M (FractionRing A))).tower_top)
   have haM : a ∈ intermediateSubalgebra R A M := by
     rw [mem_intermediateSubalgebra, ha]
-    exact x.2
+    exact x.property
   exact ⟨⟨a, haM⟩, Subtype.ext ha⟩
 
 variable (R A) in
@@ -247,11 +240,12 @@ theorem finrank_intermediateSubalgebra_lt [Module.Finite R A] (hbot : M ≠ ⊥)
     (IsFractionRing.finrank_eq R (FractionRing R) _ M).symm
   have h2 : Module.finrank (intermediateSubalgebra R A M) A = Module.finrank M (FractionRing A) :=
     (IsFractionRing.finrank_eq _ M A (FractionRing A)).symm
-  have htower := Module.finrank_mul_finrank' (R := R) (S := intermediateSubalgebra R A M) A
+  have htower := Module.IsTorsionFree.finrank_mul_finrank R (intermediateSubalgebra R A M) A
   have hM1 : Module.finrank (FractionRing R) M ≠ 1 :=
     fun h => hbot (IntermediateField.finrank_eq_one_iff.mp h)
   have hM2 : Module.finrank M (FractionRing A) ≠ 1 :=
     fun h => htop (IntermediateField.finrank_eq_one_iff_eq_top.mp h)
+  have : Module.IsTorsionFree (FractionRing R) M := DivisionSemiring.to_moduleIsTorsionFree
   have hM1' : 0 < Module.finrank (FractionRing R) M := Module.finrank_pos
   have hM2' : 0 < Module.finrank M (FractionRing A) := Module.finrank_pos
   rw [h1, h2] at htower ⊢

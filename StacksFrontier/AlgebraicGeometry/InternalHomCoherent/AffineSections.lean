@@ -205,64 +205,65 @@ an affine open**, for a quasi-coherent source and an arbitrary target: a morphis
 `Over.mk (𝟙 U)`. -/
 public theorem internalHomEvaluation_injective {X : Scheme.{u}} (G M : X.Modules)
     [G.IsQuasicoherent] (U : X.affineOpens) :
-    Function.Injective (internalHomEvaluation G M U.1) := by
-  have : IsAffine (U.1 : Scheme) := U.2
-  have : (G.restrict U.1.ι).IsQuasicoherent :=
-    Scheme.Modules.isQuasicoherent_restrictFunctor U.1.ι G
+    Function.Injective (internalHomEvaluation G M U.val) := by
+  have : IsAffine (U.val : Scheme) := U.property
+  have : (G.restrict U.val.ι).IsQuasicoherent :=
+    Scheme.Modules.isQuasicoherent_restrictFunctor U.val.ι G
   intro f₁ f₂ hf
-  apply (internalHomRestrictEquiv G M U.1).injective
-  apply (sectionsTop_bijective (G.restrict U.1.ι) (M.restrict U.1.ι)).1
+  apply (internalHomRestrictEquiv G M U.val).injective
+  apply (sectionsTop_bijective (G.restrict U.val.ι) (M.restrict U.val.ι)).1
   apply LinearMap.ext
   intro y
-  change (internalHomRestrictEquiv G M U.1 f₁).val.app (op ⊤) y =
-    (internalHomRestrictEquiv G M U.1 f₂).val.app (op ⊤) y
+  change (internalHomRestrictEquiv G M U.val f₁).val.app (op ⊤) y =
+    (internalHomRestrictEquiv G M U.val f₂).val.app (op ⊤) y
   rw [internalHomRestrictEquiv_app_top, internalHomRestrictEquiv_app_top]
   refine (ConcreteCategory.bijective_of_isIso
-    (M.presheaf.map (eqToHom U.1.ι_image_top.symm).op)).injective ?_
-  exact (internalHom_app_ι_image_top G M U.1 f₁ y).trans
-    ((LinearMap.congr_fun hf _).trans (internalHom_app_ι_image_top G M U.1 f₂ y).symm)
+    (M.presheaf.map (eqToHom U.val.ι_image_top.symm).op)).injective ?_
+  exact (internalHom_app_ι_image_top G M U.val f₁ y).trans
+    ((LinearMap.congr_fun hf _).trans (internalHom_app_ι_image_top G M U.val f₂ y).symm)
 
 /-- **Evaluation of the internal hom at the terminal object of the slice site is bijective over
 an affine open**, for quasi-coherent `G` and arbitrary `M`: it identifies the sections of
 `SheafHom(G, M)` over an affine open `U` with the `Γ(X, U)`-linear maps `Γ(G, U) → Γ(M, U)`. -/
 public theorem internalHomEvaluation_bijective {X : Scheme.{u}} (G M : X.Modules)
     [G.IsQuasicoherent] (U : X.affineOpens) :
-    Function.Bijective (internalHomEvaluation G M U.1) := by
-  have : IsAffine (U.1 : Scheme) := U.2
-  have : (G.restrict U.1.ι).IsQuasicoherent :=
-    Scheme.Modules.isQuasicoherent_restrictFunctor U.1.ι G
+    Function.Bijective (internalHomEvaluation G M U.val) := by
+  have : IsAffine (U.val : Scheme) := U.property
+  have : (G.restrict U.val.ι).IsQuasicoherent :=
+    Scheme.Modules.isQuasicoherent_restrictFunctor U.val.ι G
   refine ⟨internalHomEvaluation_injective G M U, fun φ => ?_⟩
-  obtain ⟨h, hh⟩ := (sectionsTop_bijective (G.restrict U.1.ι) (M.restrict U.1.ι)).2
-    (restrictTopHom U.1 φ)
-  refine ⟨(internalHomRestrictEquiv G M U.1).symm h, ?_⟩
+  obtain ⟨h, hh⟩ := (sectionsTop_bijective (G.restrict U.val.ι) (M.restrict U.val.ι)).2
+    (restrictTopHom U.val φ)
+  refine ⟨(internalHomRestrictEquiv G M U.val).symm h, ?_⟩
   apply LinearMap.ext
   intro x
-  have hcomp : internalHomRestrictEquiv G M U.1 ((internalHomRestrictEquiv G M U.1).symm h) = h :=
+  have hcomp : internalHomRestrictEquiv G M U.val ((internalHomRestrictEquiv G M U.val).symm
+      h) = h :=
     Equiv.apply_symm_apply _ _
-  have hx := presheaf_map_eqToHom_symm_apply G.presheaf U.1.ι_image_top x
-  have hO := (internalHomRestrictEquiv_app_top G M U.1
-      ((internalHomRestrictEquiv G M U.1).symm h)
-      (G.presheaf.map (eqToHom U.1.ι_image_top).op x)).symm.trans
-    ((congrArg (fun k : G.restrict U.1.ι ⟶ M.restrict U.1.ι =>
+  have hx := presheaf_map_eqToHom_symm_apply G.presheaf U.val.ι_image_top x
+  have hO := (internalHomRestrictEquiv_app_top G M U.val
+      ((internalHomRestrictEquiv G M U.val).symm h)
+      (G.presheaf.map (eqToHom U.val.ι_image_top).op x)).symm.trans
+    ((congrArg (fun k : G.restrict U.val.ι ⟶ M.restrict U.val.ι =>
         (ConcreteCategory.hom (k.val.app (op ⊤)))
-          (G.presheaf.map (eqToHom U.1.ι_image_top).op x)) hcomp).trans
+          (G.presheaf.map (eqToHom U.val.ι_image_top).op x)) hcomp).trans
       (LinearMap.congr_fun hh _))
-  have hev := internalHom_app_ι_image_top G M U.1 ((internalHomRestrictEquiv G M U.1).symm h)
-    (G.presheaf.map (eqToHom U.1.ι_image_top).op x)
-  have hs1 : ((internalHomRestrictEquiv G M U.1).symm h).app (op (Over.mk (𝟙 U.1))) x =
-      ((internalHomRestrictEquiv G M U.1).symm h).app (op (Over.mk (𝟙 U.1)))
-        (G.presheaf.map (eqToHom U.1.ι_image_top.symm).op
-          (G.presheaf.map (eqToHom U.1.ι_image_top).op x)) := by rw [hx]
+  have hev := internalHom_app_ι_image_top G M U.val ((internalHomRestrictEquiv G M U.val).symm h)
+    (G.presheaf.map (eqToHom U.val.ι_image_top).op x)
+  have hs1 : ((internalHomRestrictEquiv G M U.val).symm h).app (op (Over.mk (𝟙 U.val))) x =
+      ((internalHomRestrictEquiv G M U.val).symm h).app (op (Over.mk (𝟙 U.val)))
+        (G.presheaf.map (eqToHom U.val.ι_image_top.symm).op
+          (G.presheaf.map (eqToHom U.val.ι_image_top).op x)) := by rw [hx]
   have hs3 := congrArg (fun z => (ConcreteCategory.hom
-    (M.presheaf.map (eqToHom U.1.ι_image_top.symm).op)) z) hO
-  have hs4 : M.presheaf.map (eqToHom U.1.ι_image_top.symm).op
-      (restrictTopHom U.1 φ (G.presheaf.map (eqToHom U.1.ι_image_top).op x)) = φ x := by
-    change M.presheaf.map (eqToHom U.1.ι_image_top.symm).op
-      (M.presheaf.map (eqToHom U.1.ι_image_top).op
-        (φ (G.presheaf.map (eqToHom U.1.ι_image_top.symm).op
-          (G.presheaf.map (eqToHom U.1.ι_image_top).op x)))) = φ x
+    (M.presheaf.map (eqToHom U.val.ι_image_top.symm).op)) z) hO
+  have hs4 : M.presheaf.map (eqToHom U.val.ι_image_top.symm).op
+      (restrictTopHom U.val φ (G.presheaf.map (eqToHom U.val.ι_image_top).op x)) = φ x := by
+    change M.presheaf.map (eqToHom U.val.ι_image_top.symm).op
+      (M.presheaf.map (eqToHom U.val.ι_image_top).op
+        (φ (G.presheaf.map (eqToHom U.val.ι_image_top.symm).op
+          (G.presheaf.map (eqToHom U.val.ι_image_top).op x)))) = φ x
     rw [hx]
-    exact presheaf_map_eqToHom_symm_apply M.presheaf U.1.ι_image_top (φ x)
+    exact presheaf_map_eqToHom_symm_apply M.presheaf U.val.ι_image_top (φ x)
   exact hs1.trans (hev.symm.trans (hs3.trans hs4))
 
 end Stacks.Algebraization

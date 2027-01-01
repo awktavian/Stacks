@@ -132,8 +132,9 @@ public theorem finrank_derivedFibre_of_fac (R κ : CommRingCat.{u}) (hκ : IsFie
     (((Stacks.DerivedPullback.Composition.derivedPullbackCompIsoCanonical
         (Spec.map ι.inv).toLRSHom.toShHom (Spec.map ψ).toLRSHom.toShHom).app
           ((tilde.functor R).mapDerivedCategory.obj M)) ≪≫
-      eqToIso (congrArg (fun k => (derivedPullback k).obj
-        ((tilde.functor R).mapDerivedCategory.obj M)) hshfac)).symm
+      eqToIso (congrArg
+        (fun k : (Spec ((Spec R).residueField x)).toRingedSpace ⟶ (Spec R).toRingedSpace =>
+          (derivedPullback k).obj ((tilde.functor R).mapDerivedCategory.obj M)) hshfac)).symm
   have e2 : (derivedPullback (Spec.map ψ).toLRSHom.toShHom).obj
         ((tilde.functor R).mapDerivedCategory.obj M) ≅
       (tilde.functor κ).mapDerivedCategory.obj

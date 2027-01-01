@@ -77,10 +77,10 @@ variable {X : Scheme.{u}} (I : X.IdealSheafData)
 algebra `Γ(X, U)[ℐ(U)/a]` is a subalgebra of the localization `Γ(X, U)_a`, and a localization
 has cardinality at most `max ℵ₀ #Γ(X, U)`. -/
 theorem mk_blowUpAffineChartRing_le (U : X.affineOpens) (a : I.ideal U) :
-    #(blowUpAffineChartRing I U a) ≤ max ℵ₀ #Γ(X, U.1) :=
+    #(blowUpAffineChartRing I U a) ≤ max ℵ₀ #Γ(X, U.val) :=
   (mk_le_of_injective Subtype.val_injective).trans
-    (Cardinal.mk_le_of_isLocalization (Submonoid.powers (a : Γ(X, U.1)))
-      (Localization.Away (a : Γ(X, U.1))))
+    (Cardinal.mk_le_of_isLocalization (Submonoid.powers (a : Γ(X, U.val)))
+      (Localization.Away (a : Γ(X, U.val))))
 
 /-- **Each standard affine chart of a blowup has size at most the size of the base.** By Stacks
 000P the size of the spectrum is `max ℵ₀` of the cardinality of its ring, which

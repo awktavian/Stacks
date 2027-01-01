@@ -58,14 +58,15 @@ theorem exists_compatible_lifts_of_formallyEtale
   -- the unique lift across the `n`-th step of any lift of `x n`
   have step : ∀ (n : ℕ) (w : {z : F.obj (op (T n)) // a.app (op (T n)) z = x n}),
       ∃ z : {z : F.obj (op (T (n + 1))) // a.app (op (T (n + 1))) z = x (n + 1)},
-        F.map (i n).op z.1 = w.1 := fun n w => by
+        F.map (i n).op z.val = w.val := fun n w => by
     obtain ⟨z, hz, hza⟩ := (ha (T n) (T (n + 1)) (hAff n) (hAff (n + 1)) (i n) (hSq n)
-      w.1 (x (n + 1)) (by rw [w.2, ← hx n])).exists
+      w.val (x (n + 1)) (by rw [w.property, ← hx n])).exists
     exact ⟨⟨z, hza⟩, hz⟩
   choose liftNext hlift using step
   let liftData : ∀ n, {z : F.obj (op (T n)) // a.app (op (T n)) z = x n} :=
     Nat.rec ⟨z₀, hz₀⟩ liftNext
-  exact ⟨fun n => (liftData n).1, rfl, fun n => hlift n (liftData n), fun n => (liftData n).2⟩
+  exact ⟨fun n => (liftData n).val, rfl, fun n => hlift n (liftData n),
+      fun n => (liftData n).property⟩
 
 end AlgebraicGeometry.Space
 

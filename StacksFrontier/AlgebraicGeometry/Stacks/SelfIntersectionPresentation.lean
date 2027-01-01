@@ -2,6 +2,7 @@ module
 
 public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.QuotientStackProjection
 public import StacksFrontier.AlgebraicGeometry.Stacks.SelfIntersectionQuotientMap
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # The presentation datum of the self-intersection groupoid
@@ -255,7 +256,7 @@ theorem exists_descentArrow_of_base_eq (hsetU : 𝒰.val.p.IsFiberedInSetoids)
       ∃ g : a ⟶ b,
         HEq γ.fiber g ∧
         HEq ((selfIntersectionGroupoid eU eR hsetU).toGroupoidInFunctors.evaluationArrowEquiv
-            (op Wx) a b g).1 (Discrete.as (eR.hom.functor.obj r).fiber) ∧
+            (op Wx) a b g).val (Discrete.as (eR.hom.functor.obj r).fiber) ∧
         (representingComparisonIso eU r.y hy).inv ≫
             (toStackOfPointwiseGroupoid eU eR hsetU).toFunctor.map γ ≫
             (representingComparisonIso eU r.x hx).hom = r.iso.inv := by
@@ -281,7 +282,7 @@ theorem exists_descent_compatible_quotient (hsetU : 𝒰.val.p.IsFiberedInSetoid
       ∃ g : a ⟶ b,
         HEq γ.fiber g ∧
         HEq ((selfIntersectionGroupoid eU eR hsetU).toGroupoidInFunctors.evaluationArrowEquiv
-            (op (eU.hom.functor.obj r.x).base) a b g).1
+            (op (eU.hom.functor.obj r.x).base) a b g).val
           (Discrete.as (eR.hom.functor.obj r).fiber) ∧
         (extendsFQuotient eU eR hsetU h𝒳).inv.app r.y ≫
             (canonicalMapToStack eU eR hsetU h𝒳).toFunctor.map
@@ -381,14 +382,14 @@ structure SelfIntersectionPresentation where
           ∃ g : a ⟶ b,
           HEq γ.fiber g ∧
           HEq (groupoid.toGroupoidInFunctors.evaluationArrowEquiv
-              (op (sourcePresentation.hom.functor.obj r.x).base) a b g).1
+              (op (sourcePresentation.hom.functor.obj r.x).base) a b g).val
             (Discrete.as (eR.hom.functor.obj r).fiber) ∧
-          extends_f.1.inv.app r.y ≫
+          extends_f.val.inv.app r.y ≫
               canonicalMap.toFunctor.map
                 (eqToHom (sourcePresentation_pointwise r.y).symm ≫
                   (Stack.pointwiseToQuotientStack groupoid).map γ ≫
                   eqToHom (sourcePresentation_pointwise r.x)) ≫
-              extends_f.1.hom.app r.x = r.iso.inv
+              extends_f.val.hom.app r.x = r.iso.inv
 
 /-- The presentation datum of an algebraic stack `𝒳`: the groupoid
 `AlgebraicGeometry.Stack.SelfIntersection.selfIntersectionGroupoid` over the final algebraic space,

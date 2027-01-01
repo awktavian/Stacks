@@ -72,7 +72,7 @@ theorem isRelativelyEtale_preHom_diagramCone_of_chart
     {U V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (b : fibredCategory B S hS V ⟶ 𝒴)
     (Q₁ : Bicategory.TwoCommSq b f) (hQ₁ : Bicategory.IsTwoFibreProduct Q₁)
     (cc : fibredCategory B S hS U ⟶ Q₁.pt) (hcc : IsRelativelyEtale B S hS cc)
-    (h : U ⟶ V) (e : (associatedMap B S hS h).1 ≅ cc ≫ Q₁.fst)
+    (h : U ⟶ V) (e : (associatedMap B S hS h).val ≅ cc ≫ Q₁.fst)
     (Q : Bicategory.TwoCommSq b f) (hQ : Bicategory.IsTwoFibreProduct Q)
     (k : Bicategory.TwoCommSq.PreHom
       (diagramCone B S hS f (cc ≫ Q₁.snd) b h

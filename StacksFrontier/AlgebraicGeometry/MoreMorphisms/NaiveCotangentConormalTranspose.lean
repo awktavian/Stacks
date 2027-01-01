@@ -215,24 +215,24 @@ theorem conormalTranspose_comp :
         ((Stacks.Conormal.DefiningIdealBridge.idealSheafBridge i).hom.val.app (op V) s) :
           (inverseImageMiddleRing (ringedSpaceHom i)).obj.obj
             (op (i.liftCoborder ⁻¹ᵁ V)))) =
-      (Stacks.Conormal.Sites.coborderUnit i V).hom s.1 :=
+      (Stacks.Conormal.Sites.coborderUnit i V).hom s.val :=
     congrArg (Stacks.Conormal.Sites.coborderUnit i V).hom
       (Stacks.Conormal.DefiningIdealBridge.idealSection_idealSheafBridge_hom i V s)
-  have hu : (Stacks.Conormal.Sites.coborderUnit i V).hom s.1 =
+  have hu : (Stacks.Conormal.Sites.coborderUnit i V).hom s.val =
       ((inverseImageMiddleRing (ringedSpaceHom i)).obj.map (eqToHom hpre).op).hom
         ((((TopCat.Sheaf.pullbackPushforwardAdjunction CommRingCat.{u} i.base).unit.app
-          P.sheaf).hom.app (op (i.coborderRange.ι ''ᵁ V))).hom s.1) :=
+          P.sheaf).hom.app (op (i.coborderRange.ι ''ᵁ V))).hom s.val) :=
     CommRingCat.comp_apply _ _ _
   have htd := towerTensorDifferential_map i g (eqToHom hpre).op (congrArg op hpre.symm)
     ((((TopCat.Sheaf.pullbackPushforwardAdjunction CommRingCat.{u} i.base).unit.app
-      P.sheaf).hom.app (op (i.coborderRange.ι ''ᵁ V))).hom s.1)
+      P.sheaf).hom.app (op (i.coborderRange.ι ''ᵁ V))).hom s.val)
   have hnat := PresheafOfModules.naturality_apply
     (Stacks.NaiveCotangentTower.tensorDifferentialsCrossing i g).hom.val (eqToHom hpre).op
     (towerTensorDifferential i g (op (i ⁻¹ᵁ (i.coborderRange.ι ''ᵁ V)))
       ((((TopCat.Sheaf.pullbackPushforwardAdjunction CommRingCat.{u} i.base).unit.app
-        P.sheaf).hom.app (op (i.coborderRange.ι ''ᵁ V))).hom s.1))
+        P.sheaf).hom.app (op (i.coborderRange.ι ''ᵁ V))).hom s.val))
   have hcross := Stacks.NaiveCotangentTower.tensorDifferentialsCrossing_hom_tensorDifferential
-    i g (i.coborderRange.ι ''ᵁ V) s.1
+    i g (i.coborderRange.ι ''ᵁ V) s.val
   have hL : ((((Stacks.Conormal.DefiningIdealBridge.idealSheafBridge i).hom ≫
         Stacks.Conormal.Sites.conormalTranspose i ≫
         (modulePushforward i.liftCoborder.toLRSHom.toShHom).map
@@ -244,7 +244,7 @@ theorem conormalTranspose_comp :
         (((Scheme.Modules.pullbackPushforwardAdjunction i).unit.app
             (Scheme.Hom.relativeDifferentials g)).val.app
           (op (i.coborderRange.ι ''ᵁ V))
-          ((Scheme.Hom.universalRelativeDerivation g).d s.1)) := by
+          ((Scheme.Hom.universalRelativeDerivation g).d s.val)) := by
     refine hL1.trans ?_
     refine Eq.trans (congrArg
       ((Stacks.NaiveCotangentTower.tensorDifferentialsCrossing i g).hom.val.app
@@ -268,16 +268,16 @@ theorem conormalTranspose_comp :
         (op (i.liftCoborder ⁻¹ᵁ V'))
         (((Scheme.Modules.pullbackPushforwardAdjunction i.liftCoborder).unit.app
             (Scheme.Hom.relativeDifferentials (i.coborderRange.ι ≫ g))).val.app (op V')
-          ((Scheme.Hom.universalRelativeDerivation (i.coborderRange.ι ≫ g)).d s'.1)) :=
+          ((Scheme.Hom.universalRelativeDerivation (i.coborderRange.ι ≫ g)).d s'.val)) :=
     fun _ _ => rfl
   have hRnat := PresheafOfModules.naturality_apply
     (Stacks.ConormalSequenceRight.conormalDifferentialTranspose i g).val (eqToHom hpi).op s
   have hval : (((AlgebraicGeometry.RegularIdealSheaf.definingIdeal i).toSheafOfModules.val.map
-        (eqToHom hpi).op s)).1 =
-      (i.coborderRange.toScheme.presheaf.map (eqToHom hpi).op).hom s.1 := rfl
-  have hιapp : (i.coborderRange.toScheme.presheaf.map (eqToHom hpi).op).hom s.1 =
-      (i.coborderRange.ι.app (i.coborderRange.ι ''ᵁ V)).hom s.1 :=
-    ConcreteCategory.congr_hom (congrArg P.presheaf.map (Subsingleton.elim _ _)) s.1
+        (eqToHom hpi).op s)).val =
+      (i.coborderRange.toScheme.presheaf.map (eqToHom hpi).op).hom s.val := rfl
+  have hιapp : (i.coborderRange.toScheme.presheaf.map (eqToHom hpi).op).hom s.val =
+      (i.coborderRange.ι.app (i.coborderRange.ι ''ᵁ V)).hom s.val :=
+    ConcreteCategory.congr_hom (congrArg P.presheaf.map (Subsingleton.elim _ _)) s.val
   -- both sides are sections of a sheaf over `i.liftCoborder ⁻¹ᵁ V`, so it is enough to
   -- compare their germs
   refine hL.trans (Eq.trans ?_ (hR V s).symm)
@@ -289,7 +289,7 @@ theorem conormalTranspose_comp :
   have hzV : z ∈ i.liftCoborder ⁻¹ᵁ (i.coborderRange.ι ⁻¹ᵁ (i.coborderRange.ι ''ᵁ V)) :=
     hpi.ge hz
   have hgerm := Stacks.ConormalSequenceRight.coborderPullbackDifferentialsIso_germ i g
-    (i.coborderRange.ι ''ᵁ V) s.1 z (hpre.le hz) hzV
+    (i.coborderRange.ι ''ᵁ V) s.val z (hpre.le hz) hzV
   refine Eq.trans (TopCat.Presheaf.germ_res_apply _ (eqToHom hpre) z hz _) ?_
   refine Eq.trans hgerm.symm ?_
   refine Eq.trans ?_ (TopCat.Presheaf.germ_res_apply _

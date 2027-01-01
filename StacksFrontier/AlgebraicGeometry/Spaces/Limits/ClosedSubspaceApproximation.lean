@@ -148,33 +148,34 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 `Y`: the ideal sheaf of the closed immersion of schemes `Z ×_Y U ⟶ U`.  This is
 `AlgebraicGeometry.Space.chartKer` at the structure morphism of the chart. -/
 noncomputable abbrev etaleChartKer (Y : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS Y.1) (U : SmallEtale B S hS Y.1) :
-    Scheme.IdealSheafData ((BigFppfOver.toScheme B S hS).obj U.1.left) :=
-  chartKer B S hS Y Z U.1.hom
+    (Z : ClosedSubspaces B S hS Y.obj) (U : SmallEtale B S hS Y.obj) :
+    Scheme.IdealSheafData ((BigFppfOver.toScheme B S hS).obj U.obj.left) :=
+  chartKer B S hS Y Z U.obj.hom
 
 /-- **Membership in a closed subspace is detected on a single surjective étale chart.** A point
 `x` of `Y` lies in `X` as soon as, after every pullback to the chart `U`, the chart ideal of `X`
 is contained in the ideal of the resulting point. -/
 private theorem mem_obj_of_chartKer_le (Y : AlgebraicSpaces B S hS)
-    (X : ClosedSubspaces B S hS Y.1) (U : SmallEtale B S hS Y.1)
+    (X : ClosedSubspaces B S hS Y.obj) (U : SmallEtale B S hS Y.obj)
     (hsurj : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Surjective.{u} : MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme B S hS))) U.1.hom)
-    {T : (BigFppfOver B S hS)ᵒᵖ} (x : Y.1.obj T)
-    (h : ∀ {T' : BigFppfOver B S hS} (q : T' ⟶ T.unop) (k : T' ⟶ U.1.left),
-      Y.1.map q.op x = U.1.hom.app (op T') k →
-        ((BigFppfOver.toScheme B S hS).map (X.2.2.rep.snd U.1.hom)).ker ≤
+      (BigFppfOver.toScheme B S hS))) U.obj.hom)
+    {T : (BigFppfOver B S hS)ᵒᵖ} (x : Y.obj.obj T)
+    (h : ∀ {T' : BigFppfOver B S hS} (q : T' ⟶ T.unop) (k : T' ⟶ U.obj.left),
+      Y.obj.map q.op x = U.obj.hom.app (op T') k →
+        ((BigFppfOver.toScheme B S hS).map (X.property.2.rep.snd U.obj.hom)).ker ≤
           ((BigFppfOver.toScheme B S hS).map k).ker) :
-    x ∈ X.1.obj T := by
-  set τ : yoneda.obj T.unop ⟶ Y.1 := yonedaEquiv.symm x with hτ
-  refine mem_obj_of_surjective_etale B S hS Y.2.isSheaf X.1 X.2.1.isSheaf
-    (U.2.rep.snd τ) (hsurj.property_snd τ) (U.2.property_snd τ) _ ?_
-  have hw : yoneda.map (U.2.rep.fst' τ) ≫ U.1.hom = yoneda.map (U.2.rep.snd τ) ≫ τ := by
-    rw [U.2.rep.map_fst' τ]
-    exact U.2.rep.w τ
-  have hval : Y.1.map (U.2.rep.snd τ).op x =
-      U.1.hom.app (op (U.2.rep.pullback τ)) (U.2.rep.fst' τ) := by
-    rw [← yonedaEquiv_yoneda_map_comp B S hS U.1.hom (U.2.rep.fst' τ), hw,
+    x ∈ X.val.obj T := by
+  set τ : yoneda.obj T.unop ⟶ Y.obj := yonedaEquiv.symm x with hτ
+  refine mem_obj_of_surjective_etale B S hS Y.property.isSheaf X.val X.property.1.isSheaf
+    (U.property.rep.snd τ) (hsurj.property_snd τ) (U.property.property_snd τ) _ ?_
+  have hw : yoneda.map (U.property.rep.fst' τ) ≫ U.obj.hom = yoneda.map (U.property.rep.snd
+      τ) ≫ τ := by
+    rw [U.property.rep.map_fst' τ]
+    exact U.property.rep.w τ
+  have hval : Y.obj.map (U.property.rep.snd τ).op x =
+      U.obj.hom.app (op (U.property.rep.pullback τ)) (U.property.rep.fst' τ) := by
+    rw [← yonedaEquiv_yoneda_map_comp B S hS U.obj.hom (U.property.rep.fst' τ), hw,
       ← yonedaEquiv_naturality, hτ, Equiv.apply_symm_apply]
   rw [hval, mem_obj_iff_ker_le]
   exact h _ _ hval
@@ -185,22 +186,22 @@ version of `AlgebraicGeometry.Space.le_of_forall_ker_le`, proved the same way: a
 intersection is pushed to an étale scheme chart of `Y`, where membership in each member of the
 family becomes an inclusion of ideal sheaves by Stacks 03MB. -/
 theorem iInf_le_of_etaleChartKer_le_iSup {ι : Type v} (Y : AlgebraicSpaces B S hS)
-    (Z : ι → ClosedSubspaces B S hS Y.1) (X : ClosedSubspaces B S hS Y.1)
+    (Z : ι → ClosedSubspaces B S hS Y.obj) (X : ClosedSubspaces B S hS Y.obj)
     (h : ∀ U, etaleChartKer B S hS Y X U ≤ ⨆ i, etaleChartKer B S hS Y (Z i) U) :
-    (⨅ i, (Z i).1) ≤ X.1 := by
+    (⨅ i, (Z i).val) ≤ X.val := by
   intro T x hx
   rw [Subfunctor.iInf_obj, Set.mem_iInter] at hx
-  obtain ⟨UY, f, hfS, hfE⟩ := Y.2.exists_atlas
+  obtain ⟨UY, f, hfS, hfE⟩ := Y.property.exists_atlas
   exact mem_obj_of_chartKer_le B S hS Y X ⟨CostructuredArrow.mk f, hfE⟩ hfS x fun q k hk =>
     (h _).trans (iSup_le fun i => (mem_obj_iff_ker_le B S hS Y (Z i) _ k).1
-      (hk ▸ (Z i).1.map q.op (hx i)))
+      (hk ▸ (Z i).val.map q.op (hx i)))
 
 /-- **A closed subspace whose chartwise ideal sheaves are the supremum of those of a family of
 closed subspaces is the intersection of that family.** -/
 theorem subfunctor_eq_iInf_of_etaleChartKer_eq_iSup {ι : Type v} (Y : AlgebraicSpaces B S hS)
-    (Z : ι → ClosedSubspaces B S hS Y.1) (X : ClosedSubspaces B S hS Y.1)
+    (Z : ι → ClosedSubspaces B S hS Y.obj) (X : ClosedSubspaces B S hS Y.obj)
     (h : ∀ U, etaleChartKer B S hS Y X U = ⨆ i, etaleChartKer B S hS Y (Z i) U) :
-    X.1 = ⨅ i, (Z i).1 :=
+    X.val = ⨅ i, (Z i).val :=
   le_antisymm
     (le_iInf fun i => le_of_forall_ker_le B S hS Y X (Z i) fun U =>
       (h U).ge.trans' (le_iSup (fun j => etaleChartKer B S hS Y (Z j) U) i))
@@ -232,18 +233,18 @@ abbrev closedSubspaceCone (Z : ι → Subfunctor Y) (hZ : ∀ ⦃i j : ι⦄, i 
 /-- The transition morphisms of the inverse system of an antitone family of closed subspaces of
 `Y` are closed immersions. -/
 theorem isClosedImmersion_closedSubspaceDiagram_map (Z : ι → ClosedSubspaces B S hS Y)
-    (hZ : ∀ ⦃i j : ι⦄, i ≤ j → (Z j).1 ≤ (Z i).1) {i j : ιᵒᵖ} (f : i ⟶ j) :
+    (hZ : ∀ ⦃i j : ι⦄, i ≤ j → (Z j).val ≤ (Z i).val) {i j : ιᵒᵖ} (f : i ⟶ j) :
     IsClosedImmersion B S hS
-      ((closedSubspaceDiagram B S hS (fun i => (Z i).1) hZ).map f) :=
+      ((closedSubspaceDiagram B S hS (fun i => (Z i).val) hZ).map f) :=
   isClosedImmersion_homOfLe B S hS (Z i.unop) (hZ (leOfHom f.unop))
 
 /-- The projections out of the vertex of the cone over an antitone family of closed subspaces
 of `Y` are closed immersions, as soon as the vertex is itself a closed subspace of `Y`. -/
 theorem isClosedImmersion_closedSubspaceCone_π (Z : ι → ClosedSubspaces B S hS Y)
-    (hZ : ∀ ⦃i j : ι⦄, i ≤ j → (Z j).1 ≤ (Z i).1) (X : ClosedSubspaces B S hS Y)
-    (hle : ∀ i, X.1 ≤ (Z i).1) (i : ιᵒᵖ) :
+    (hZ : ∀ ⦃i j : ι⦄, i ≤ j → (Z j).val ≤ (Z i).val) (X : ClosedSubspaces B S hS Y)
+    (hle : ∀ i, X.val ≤ (Z i).val) (i : ιᵒᵖ) :
     IsClosedImmersion B S hS
-      ((closedSubspaceCone B S hS (fun i => (Z i).1) hZ X.1 hle).π.app i) :=
+      ((closedSubspaceCone B S hS (fun i => (Z i).val) hZ X.val hle).π.app i) :=
   isClosedImmersion_homOfLe B S hS X (hle i.unop)
 
 /-- **All legs of a cone over an antitone family of subfunctors induce the same morphism to the
@@ -272,7 +273,7 @@ def isLimitClosedSubspaceCone [IsDirected ι (· ≤ ·)] (i₀ : ι) (Z : ι �
     rw [Subfunctor.iInf_obj, Set.mem_iInter]
     intro i
     rw [cone_π_comp_ι_eq B S hS Z hZ c i₀ i]
-    exact ((c.π.app (op i)).app T p).2)
+    exact ((c.π.app (op i)).app T p).property)
   fac c i := by
     refine (cancel_mono (Z i.unop).ι).1 ?_
     rw [Category.assoc, Subfunctor.homOfLe_ι]
@@ -287,13 +288,13 @@ algebraic space `Y`, indexed by a preorder with a chosen element, whose chartwis
 have supremum the chartwise ideal sheaves of a closed subspace `X`, has `X` as its inverse
 limit: the inclusions of `X` into the members form a limiting cone. -/
 def isLimitClosedSubspaceConeOfEtaleChartKer [IsDirected ι (· ≤ ·)] (i₀ : ι)
-    (Y : AlgebraicSpaces B S hS) (Z : ι → ClosedSubspaces B S hS Y.1)
-    (hZ : ∀ ⦃i j : ι⦄, i ≤ j → (Z j).1 ≤ (Z i).1) (X : ClosedSubspaces B S hS Y.1)
+    (Y : AlgebraicSpaces B S hS) (Z : ι → ClosedSubspaces B S hS Y.obj)
+    (hZ : ∀ ⦃i j : ι⦄, i ≤ j → (Z j).val ≤ (Z i).val) (X : ClosedSubspaces B S hS Y.obj)
     (h : ∀ U, etaleChartKer B S hS Y X U = ⨆ i, etaleChartKer B S hS Y (Z i) U) :
-    IsLimit (closedSubspaceCone B S hS (fun i => (Z i).1) hZ X.1
+    IsLimit (closedSubspaceCone B S hS (fun i => (Z i).val) hZ X.val
       (fun i => (subfunctor_eq_iInf_of_etaleChartKer_eq_iSup B S hS Y Z X h).trans_le
         (iInf_le _ i))) :=
-  isLimitClosedSubspaceCone B S hS i₀ _ hZ X.1 _
+  isLimitClosedSubspaceCone B S hS i₀ _ hZ X.val _
     (iInf_le_of_etaleChartKer_le_iSup B S hS Y Z X fun U => (h U).le)
 
 /-! ### The conclusion of Stacks 0A0U as an interface -/
@@ -302,7 +303,7 @@ def isLimitClosedSubspaceConeOfEtaleChartKer [IsDirected ι (· ≤ ·)] (i₀ :
 antitone family of closed subspaces of `Y` each of finite presentation over `Y`, and a limiting
 cone exhibiting the given closed subspace `X` as their inverse limit. -/
 structure ClosedSubspaceApproximation (Y : AlgebraicSpaces B S hS)
-    (X : ClosedSubspaces B S hS Y.1) where
+    (X : ClosedSubspaces B S hS Y.obj) where
   /-- The index of the inverse system. -/
   index : Type u
   [indexPreorder : Preorder index]
@@ -310,21 +311,22 @@ structure ClosedSubspaceApproximation (Y : AlgebraicSpaces B S hS)
   point : index
   [indexDirected : IsDirected index (· ≤ ·)]
   /-- The stages of the system: closed subspaces of `Y`. -/
-  stage : index → ClosedSubspaces B S hS Y.1
+  stage : index → ClosedSubspaces B S hS Y.obj
   /-- The stages shrink as the index grows, so they form an inverse system. -/
-  stage_antitone : ∀ ⦃i j : index⦄, i ≤ j → (stage j).1 ≤ (stage i).1
+  stage_antitone : ∀ ⦃i j : index⦄, i ≤ j → (stage j).val ≤ (stage i).val
   /-- Every stage contains `X`. -/
-  le_stage : ∀ i, X.1 ≤ (stage i).1
+  le_stage : ∀ i, X.val ≤ (stage i).val
   /-- Every stage is a closed immersion of finite presentation into `Y`. -/
-  stage_isFinitePresentation : ∀ i, IsFinitePresentation B S hS (stage i).1.ι
+  stage_isFinitePresentation : ∀ i, IsFinitePresentation B S hS (stage i).val.ι
   /-- `X` is the inverse limit of the stages, along the inclusions. -/
-  isLimit : IsLimit (closedSubspaceCone B S hS (fun i => (stage i).1) stage_antitone X.1 le_stage)
+  isLimit : IsLimit (closedSubspaceCone B S hS (fun i => (stage i).val) stage_antitone X.val
+      le_stage)
 
 /-- **The conclusion of Stacks 0A0U as a proposition.** A closed subspace of an algebraic space
 is the directed inverse limit of closed subspaces of finite presentation.  This is the
 hypothesis a consumer of the unproved tag should carry. -/
 abbrev HasClosedSubspaceApproximation (Y : AlgebraicSpaces B S hS)
-    (X : ClosedSubspaces B S hS Y.1) : Prop :=
+    (X : ClosedSubspaces B S hS Y.obj) : Prop :=
   Nonempty (ClosedSubspaceApproximation B S hS Y X)
 
 /-- A directed family of closed subspaces of `Y` which are of finite presentation over `Y` and
@@ -332,9 +334,9 @@ whose chartwise ideal sheaves have supremum those of `X` is an approximation of 
 of Stacks 0A0U. -/
 noncomputable def ClosedSubspaceApproximation.ofEtaleChartKer {I : Type u} [Preorder I]
     [IsDirected I (· ≤ ·)] (i₀ : I) (Y : AlgebraicSpaces B S hS)
-    (Z : I → ClosedSubspaces B S hS Y.1)
-    (hZ : ∀ ⦃i j : I⦄, i ≤ j → (Z j).1 ≤ (Z i).1) (X : ClosedSubspaces B S hS Y.1)
-    (hfp : ∀ i, IsFinitePresentation B S hS (Z i).1.ι)
+    (Z : I → ClosedSubspaces B S hS Y.obj)
+    (hZ : ∀ ⦃i j : I⦄, i ≤ j → (Z j).val ≤ (Z i).val) (X : ClosedSubspaces B S hS Y.obj)
+    (hfp : ∀ i, IsFinitePresentation B S hS (Z i).val.ι)
     (h : ∀ U, etaleChartKer B S hS Y X U = ⨆ i, etaleChartKer B S hS Y (Z i) U) :
     ClosedSubspaceApproximation B S hS Y X where
   index := I
@@ -366,15 +368,15 @@ This is `AlgebraicGeometry.Space.le_of_forall_ker_le` with the chart given rathe
 from `AlgebraicGeometry.IsAlgebraicSpace.exists_atlas`: membership in `W` is checked after the
 surjective étale base change along `U`, where Stacks 03MB turns it into the stated inclusion. -/
 theorem le_of_etaleChartKer_le_of_chart (Y : AlgebraicSpaces B S hS)
-    (Z W : ClosedSubspaces B S hS Y.1) (U : SmallEtale B S hS Y.1)
+    (Z W : ClosedSubspaces B S hS Y.obj) (U : SmallEtale B S hS Y.obj)
     (hsurj : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Surjective.{u} : MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme B S hS))) U.1.hom)
+      (BigFppfOver.toScheme B S hS))) U.obj.hom)
     (h : etaleChartKer B S hS Y W U ≤ etaleChartKer B S hS Y Z U) :
-    Z.1 ≤ W.1 := by
+    Z.val ≤ W.val := by
   intro T x hx
   exact mem_obj_of_chartKer_le B S hS Y W U hsurj x fun q k hk =>
-    h.trans ((mem_obj_iff_ker_le B S hS Y Z U k).1 (hk ▸ Z.1.map q.op hx))
+    h.trans ((mem_obj_iff_ker_le B S hS Y Z U k).1 (hk ▸ Z.val.map q.op hx))
 
 omit [Preorder ι] in
 /-- **The intersection of a family of closed subspaces is contained in any closed subspace whose
@@ -382,30 +384,30 @@ chart ideal at a single surjective étale chart is dominated by the supremum of 
 `AlgebraicGeometry.Space.iInf_le_of_etaleChartKer_le_iSup` with the chart given rather than taken
 from `AlgebraicGeometry.IsAlgebraicSpace.exists_atlas`. -/
 theorem iInf_le_of_etaleChartKer_le_iSup_of_chart (Y : AlgebraicSpaces B S hS)
-    (Z : ι → ClosedSubspaces B S hS Y.1) (X : ClosedSubspaces B S hS Y.1)
-    (U : SmallEtale B S hS Y.1)
+    (Z : ι → ClosedSubspaces B S hS Y.obj) (X : ClosedSubspaces B S hS Y.obj)
+    (U : SmallEtale B S hS Y.obj)
     (hsurj : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Surjective.{u} : MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme B S hS))) U.1.hom)
+      (BigFppfOver.toScheme B S hS))) U.obj.hom)
     (h : etaleChartKer B S hS Y X U ≤ ⨆ i, etaleChartKer B S hS Y (Z i) U) :
-    (⨅ i, (Z i).1) ≤ X.1 := by
+    (⨅ i, (Z i).val) ≤ X.val := by
   intro T x hx
   rw [Subfunctor.iInf_obj, Set.mem_iInter] at hx
   exact mem_obj_of_chartKer_le B S hS Y X U hsurj x fun q k hk =>
     h.trans (iSup_le fun i => (mem_obj_iff_ker_le B S hS Y (Z i) U k).1
-      (hk ▸ (Z i).1.map q.op (hx i)))
+      (hk ▸ (Z i).val.map q.op (hx i)))
 
 omit [Preorder ι] in
 /-- **A closed subspace whose chart ideal at a single surjective étale chart is the supremum of
 those of a family of closed subspaces is the intersection of that family.** -/
 theorem subfunctor_eq_iInf_of_etaleChartKer_eq_iSup_of_chart (Y : AlgebraicSpaces B S hS)
-    (Z : ι → ClosedSubspaces B S hS Y.1) (X : ClosedSubspaces B S hS Y.1)
-    (U : SmallEtale B S hS Y.1)
+    (Z : ι → ClosedSubspaces B S hS Y.obj) (X : ClosedSubspaces B S hS Y.obj)
+    (U : SmallEtale B S hS Y.obj)
     (hsurj : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Surjective.{u} : MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme B S hS))) U.1.hom)
+      (BigFppfOver.toScheme B S hS))) U.obj.hom)
     (h : etaleChartKer B S hS Y X U = ⨆ i, etaleChartKer B S hS Y (Z i) U) :
-    X.1 = ⨅ i, (Z i).1 :=
+    X.val = ⨅ i, (Z i).val :=
   le_antisymm
     (le_iInf fun i => le_of_etaleChartKer_le_of_chart B S hS Y X (Z i) U hsurj
       ((le_iSup (fun j => etaleChartKer B S hS Y (Z j) U) i).trans h.ge))
@@ -415,7 +417,7 @@ theorem subfunctor_eq_iInf_of_etaleChartKer_eq_iSup_of_chart (Y : AlgebraicSpace
 
 section Invariant
 
-variable (Y : AlgebraicSpaces B S hS) {V : BigFppfOver B S hS} {φ : yoneda.obj V ⟶ Y.1}
+variable (Y : AlgebraicSpaces B S hS) {V : BigFppfOver B S hS} {φ : yoneda.obj V ⟶ Y.obj}
   (hs : (MorphismProperty.presheaf (MorphismProperty.inverseImage
     (@Surjective.{u} : MorphismProperty Scheme.{u})
     (BigFppfOver.toScheme B S hS))) φ)
@@ -424,7 +426,7 @@ variable (Y : AlgebraicSpaces B S hS) {V : BigFppfOver B S hS} {φ : yoneda.obj 
 
 /-- The surjective étale chart of `Y` given by a surjective étale morphism out of a
 representable object of the big fppf category over `S`. -/
-abbrev chartOfSurjectiveEtale : SmallEtale B S hS Y.1 := ⟨CostructuredArrow.mk φ, he⟩
+abbrev chartOfSurjectiveEtale : SmallEtale B S hS Y.obj := ⟨CostructuredArrow.mk φ, he⟩
 
 variable (J : ((BigFppfOver.toScheme B S hS).obj V).IdealSheafData)
 
@@ -441,45 +443,45 @@ theorem etaleChartKer_invariantSubspace_subschemeι
     (hinv : IsInvariantSubscheme B S hS hs (Subobject.mk J.subschemeι))
     (hZ : IsClosedSubspace B S hS
       (invariantSubspace B S hS φ (Subobject.mk J.subschemeι)))
-    (A : SmallEtale B S hS Y.1)
+    (A : SmallEtale B S hS Y.obj)
     (m : A ⟶ chartOfSurjectiveEtale B S hS Y he) :
     etaleChartKer B S hS Y
         ⟨invariantSubspace B S hS φ (Subobject.mk J.subschemeι), hZ⟩ A =
       J.comap ((BigFppfOver.toScheme B S hS).map
-        ((SmallEtale.toOver B S hS Y.1).map m)) := by
-  have hw : yoneda.map ((SmallEtale.toOver B S hS Y.1).map m) ≫ φ = A.1.hom :=
-    CostructuredArrow.w m.1
+        ((SmallEtale.toOver B S hS Y.obj).map m)) := by
+  have hw : yoneda.map ((SmallEtale.toOver B S hS Y.obj).map m) ≫ φ = A.obj.hom :=
+    CostructuredArrow.w m.hom
   have hci : _root_.AlgebraicGeometry.IsClosedImmersion
-      ((BigFppfOver.toScheme B S hS).map (hZ.2.rep.snd A.1.hom)) :=
-    hZ.2.property A.1.hom _ _ (hZ.2.rep.isPullback A.1.hom)
-  have hmono : Mono ((BigFppfOver.toScheme B S hS).map (hZ.2.rep.snd A.1.hom)) :=
+      ((BigFppfOver.toScheme B S hS).map (hZ.2.rep.snd A.obj.hom)) :=
+    hZ.2.property A.obj.hom _ _ (hZ.2.rep.isPullback A.obj.hom)
+  have hmono : Mono ((BigFppfOver.toScheme B S hS).map (hZ.2.rep.snd A.obj.hom)) :=
     inferInstance
   have hpres : (Subobject.underlyingIso ((BigFppfOver.toScheme B S hS).map
-        (hZ.2.rep.snd A.1.hom))).symm.hom ≫
-      (Subobject.mk ((BigFppfOver.toScheme B S hS).map (hZ.2.rep.snd A.1.hom))).arrow =
-      (BigFppfOver.toScheme B S hS).map (hZ.2.rep.snd A.1.hom) :=
+        (hZ.2.rep.snd A.obj.hom))).symm.hom ≫
+      (Subobject.mk ((BigFppfOver.toScheme B S hS).map (hZ.2.rep.snd A.obj.hom))).arrow =
+      (BigFppfOver.toScheme B S hS).map (hZ.2.rep.snd A.obj.hom) :=
     Subobject.underlyingIso_arrow _
   have himmp : _root_.AlgebraicGeometry.IsImmersion
-      (Subobject.mk ((BigFppfOver.toScheme B S hS).map (hZ.2.rep.snd A.1.hom))).arrow := by
+      (Subobject.mk ((BigFppfOver.toScheme B S hS).map (hZ.2.rep.snd A.obj.hom))).arrow := by
     rw [← Subobject.underlyingIso_hom_comp_eq_mk
-      ((BigFppfOver.toScheme B S hS).map (hZ.2.rep.snd A.1.hom))]
+      ((BigFppfOver.toScheme B S hS).map (hZ.2.rep.snd A.obj.hom))]
     infer_instance
   have hsp : subschemePoints B S hS
-      (Subobject.mk ((BigFppfOver.toScheme B S hS).map (hZ.2.rep.snd A.1.hom))) =
+      (Subobject.mk ((BigFppfOver.toScheme B S hS).map (hZ.2.rep.snd A.obj.hom))) =
       subschemePoints B S hS ((Subobject.pullback ((BigFppfOver.toScheme B S hS).map
-        ((SmallEtale.toOver B S hS Y.1).map m))).obj (Subobject.mk J.subschemeι)) := by
+        ((SmallEtale.toOver B S hS Y.obj).map m))).obj (Subobject.mk J.subschemeι)) := by
     rw [subschemePoints_eq_range B S hS _ _ hpres,
-      range_yoneda_snd_eq_preimage B S hS A.1.hom hZ.2.rep, ← hw,
+      range_yoneda_snd_eq_preimage B S hS A.obj.hom hZ.2.rep, ← hw,
       Subfunctor.preimage_comp, preimage_invariantSubspace B S hS hs _ hinv,
       subschemePoints_pullback]
   have hqci : _root_.AlgebraicGeometry.IsClosedImmersion
       (Subobject.mk (J.comap ((BigFppfOver.toScheme B S hS).map
-        ((SmallEtale.toOver B S hS Y.1).map m))).subschemeι).arrow := by
+        ((SmallEtale.toOver B S hS Y.obj).map m))).subschemeι).arrow := by
     rw [← Subobject.underlyingIso_hom_comp_eq_mk]
     infer_instance
-  have hobj : Subobject.mk ((BigFppfOver.toScheme B S hS).map (hZ.2.rep.snd A.1.hom)) =
+  have hobj : Subobject.mk ((BigFppfOver.toScheme B S hS).map (hZ.2.rep.snd A.obj.hom)) =
       Subobject.mk (J.comap ((BigFppfOver.toScheme B S hS).map
-        ((SmallEtale.toOver B S hS Y.1).map m))).subschemeι := by
+        ((SmallEtale.toOver B S hS Y.obj).map m))).subschemeι := by
     rw [← Scheme.IdealSheafData.pullback_subobject_mk_subschemeι]
     refine subschemePoints_injective B S hS himmp ?_ hsp
     rw [Scheme.IdealSheafData.pullback_subobject_mk_subschemeι]
@@ -495,7 +497,7 @@ variable {I : Type u} (K : I → ((BigFppfOver.toScheme B S hS).obj V).IdealShea
 include he in
 /-- The closed subspace of `Y` cut out by one member of a family of invariant ideal sheaves on a
 surjective étale chart of `Y`. -/
-noncomputable def invariantStage (i : I) : ClosedSubspaces B S hS Y.1 :=
+noncomputable def invariantStage (i : I) : ClosedSubspaces B S hS Y.obj :=
   ⟨invariantSubspace B S hS φ (Subobject.mk (K i).subschemeι),
     isClosedSubspace_invariantSubspace_subschemeι B S hS Y hs he (K i) (hKinv i)⟩
 
@@ -516,8 +518,8 @@ include he in
 /-- **A monotone family of invariant ideal sheaves cuts out an antitone family of closed
 subspaces.** -/
 theorem invariantStage_antitone [Preorder I] (hK : Monotone K) {i j : I} (hij : i ≤ j) :
-    (invariantStage B S hS Y hs he K hKinv j).1 ≤
-      (invariantStage B S hS Y hs he K hKinv i).1 :=
+    (invariantStage B S hS Y hs he K hKinv j).val ≤
+      (invariantStage B S hS Y hs he K hKinv i).val :=
   le_of_etaleChartKer_le_of_chart B S hS Y _ _ (chartOfSurjectiveEtale B S hS Y he) hs
     (by rw [etaleChartKer_invariantStage, etaleChartKer_invariantStage]; exact hK hij)
 
@@ -530,17 +532,17 @@ each cutting out a closed subspace of finite presentation over `Y`.  If the supr
 family is the ideal sheaf cut out on `V` by `X`, then the closed subspaces `V(K i)` form an
 inverse system of closed immersions with `X` as its limit. -/
 noncomputable def closedSubspaceApproximationOfInvariantIdeals [Preorder I]
-    [IsDirected I (· ≤ ·)] (i₀ : I) (X : ClosedSubspaces B S hS Y.1) (hK : Monotone K)
+    [IsDirected I (· ≤ ·)] (i₀ : I) (X : ClosedSubspaces B S hS Y.obj) (hK : Monotone K)
     (hsup : (⨆ i, K i) = etaleChartKer B S hS Y X (chartOfSurjectiveEtale B S hS Y he))
     (hfp : ∀ i, IsFinitePresentation B S hS
       (invariantSubspace B S hS φ (Subobject.mk (K i).subschemeι)).ι) :
     ClosedSubspaceApproximation B S hS Y X :=
-  let Z : I → ClosedSubspaces B S hS Y.1 := invariantStage B S hS Y hs he K hKinv
+  let Z : I → ClosedSubspaces B S hS Y.obj := invariantStage B S hS Y hs he K hKinv
   have hchart : ∀ i, etaleChartKer B S hS Y (Z i) (chartOfSurjectiveEtale B S hS Y he) = K i :=
     etaleChartKer_invariantStage B S hS Y hs he K hKinv
-  have hanti : ∀ ⦃i j : I⦄, i ≤ j → (Z j).1 ≤ (Z i).1 := fun _ _ hij =>
+  have hanti : ∀ ⦃i j : I⦄, i ≤ j → (Z j).val ≤ (Z i).val := fun _ _ hij =>
     invariantStage_antitone B S hS Y hs he K hKinv hK hij
-  have hle : ∀ i, X.1 ≤ (Z i).1 := fun i =>
+  have hle : ∀ i, X.val ≤ (Z i).val := fun i =>
     le_of_etaleChartKer_le_of_chart B S hS Y X (Z i) (chartOfSurjectiveEtale B S hS Y he) hs
       ((hchart i).trans_le ((le_iSup K i).trans hsup.le))
   have hsup' : etaleChartKer B S hS Y X (chartOfSurjectiveEtale B S hS Y he) =
@@ -552,7 +554,7 @@ noncomputable def closedSubspaceApproximationOfInvariantIdeals [Preorder I]
     stage_antitone := hanti
     le_stage := hle
     stage_isFinitePresentation := hfp
-    isLimit := isLimitClosedSubspaceCone B S hS i₀ (fun i => (Z i).1) hanti X.1 hle
+    isLimit := isLimitClosedSubspaceCone B S hS i₀ (fun i => (Z i).val) hanti X.val hle
       (iInf_le_of_etaleChartKer_le_iSup_of_chart B S hS Y Z X
         (chartOfSurjectiveEtale B S hS Y he) hs hsup'.le) }
 
@@ -573,7 +575,7 @@ family of subspaces is antitone with `X` contained in every member, and the incl
 @[stacks 0A0U "given the approximating family of invariant ideal sheaves on a chart, which is \
 Stacks 0829 for the ideal sheaf of `X` read on that chart"]
 theorem hasClosedSubspaceApproximation_of_invariantIdeals [Preorder I] [IsDirected I (· ≤ ·)]
-    (i₀ : I) (X : ClosedSubspaces B S hS Y.1) (hK : Monotone K)
+    (i₀ : I) (X : ClosedSubspaces B S hS Y.obj) (hK : Monotone K)
     (hsup : (⨆ i, K i) = etaleChartKer B S hS Y X (chartOfSurjectiveEtale B S hS Y he))
     (hfp : ∀ i, IsFinitePresentation B S hS
       (invariantSubspace B S hS φ (Subobject.mk (K i).subschemeι)).ι) :

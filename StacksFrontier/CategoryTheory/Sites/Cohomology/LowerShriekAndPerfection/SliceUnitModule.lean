@@ -231,13 +231,13 @@ sections at `T`: a compatible family is determined by its value there, and every
 extends to one by restriction along the unique maps into `T`. -/
 def sectionsEquivOfIsTerminal {D : Type*} [Category D] (P : Dᵒᵖ ⥤ Type*) (T : D)
     (hT : IsTerminal T) : P.sections ≃ P.obj (op T) where
-  toFun s := s.1 (op T)
+  toFun s := s.val (op T)
   invFun x := ⟨fun j => P.map (hT.from j.unop).op x, by
     intro j j' f
     change P.map f (P.map (hT.from j.unop).op x) = P.map (hT.from j'.unop).op x
     rw [← Functor.map_comp_apply, ← Quiver.Hom.op_unop f, ← op_comp,
       hT.hom_ext (f.unop ≫ hT.from j.unop) (hT.from j'.unop)]⟩
-  left_inv s := Subtype.ext <| funext fun j => s.2 (hT.from j.unop).op
+  left_inv s := Subtype.ext <| funext fun j => s.property (hT.from j.unop).op
   right_inv _ := by simp
 
 /-- Morphisms out of the lifted rank-one sheaf of modules are the sections of the target: a

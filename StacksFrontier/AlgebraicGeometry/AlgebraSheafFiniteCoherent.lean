@@ -75,8 +75,9 @@ theorem isFinite_of_isFiniteType_underlyingModule (A : AlgebraSheaf X) (hqc : A.
 theorem isFiniteType_underlyingModule_of_isFinite (A : AlgebraSheaf X) (hqc : A.IsQuasicoherent)
     (hA : A.IsFinite) : (underlyingModule A).IsFiniteType :=
   @isFiniteType_of_cover_isFiniteTildeOn X (underlyingModule A) X.affineOpens
-    (fun V => (V : X.Opens)) (IsOpenCover.mk (iSup_affineOpens_eq_top X)) (fun V => V.2)
-    fun V => @isFiniteTildeOn_of_moduleFinite_sections X (underlyingModule A) hqc V (hA V.1 V.2)
+    (fun V => (V : X.Opens)) (IsOpenCover.mk (iSup_affineOpens_eq_top X)) (fun V => V.property)
+    fun V =>
+        @isFiniteTildeOn_of_moduleFinite_sections X (underlyingModule A) hqc V (hA V.val V.property)
 
 /-- **For a quasi-coherent algebra sheaf, finiteness and finiteness of type of the underlying
 module are the same condition.** No Noetherian hypothesis on `X`. -/

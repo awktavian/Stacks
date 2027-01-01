@@ -136,7 +136,7 @@ theorem notMem_support_genericPoint_of_ne_bot {Y : Scheme.{u}} [IsIntegral Y]
   have htop : (⊤ : Closeds Y) ≤ I.support := by
     refine fun y _ ↦ ?_
     have hcl : closure ({genericPoint Y} : Set Y) ⊆ (I.support : Set Y) :=
-      I.support.2.closure_subset_iff.mpr (Set.singleton_subset_iff.mpr hmem)
+      I.support.isClosed'.closure_subset_iff.mpr (Set.singleton_subset_iff.mpr hmem)
     exact hcl (by rw [genericPoint_spec Y |>.def]; trivial)
   have hle := Scheme.IdealSheafData.le_support_iff_le_vanishingIdeal.mp htop
   rwa [show Scheme.IdealSheafData.vanishingIdeal (⊤ : Closeds Y) = ⊥ from by
@@ -239,7 +239,7 @@ the hypothesis of the tag — that every generic point of `W` has relative dimen
 says exactly that `dim_δ(W) = k + 1`. -/
 theorem schemeDeltaDimension_familyBase [IsIntegral W.subscheme] {n : ℤ}
     (hDim : ∀ ξ : genericPoints W.subscheme,
-      relativeDimension C.dimensionFunction (familyBase f W) ξ.1 = n) :
+      relativeDimension C.dimensionFunction (familyBase f W) ξ.val = n) :
     schemeDeltaDimension C (familyBase f W) = (n : EInt) := by
   rw [schemeDeltaDimension_eq_genericPoint C (familyBase f W)]
   exact congrArg _ (hDim ⟨genericPoint W.subscheme,

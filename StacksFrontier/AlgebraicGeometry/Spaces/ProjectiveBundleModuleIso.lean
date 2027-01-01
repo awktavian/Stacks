@@ -64,7 +64,7 @@ theorem isIso_of_isIso_bigFppfOver_toScheme_map {V W : BigFppfOver B S hS} (a : 
       apply B.inclusion.map_injective
       have hw := congrArg B.inclusion.map (Over.w a)
       rw [Functor.map_comp] at hw
-      show inv ((BigFppfOver.toScheme B S hS).map a) ≫ B.inclusion.map V.hom =
+      change inv ((BigFppfOver.toScheme B S hS).map a) ≫ B.inclusion.map V.hom =
         B.inclusion.map W.hom
       rw [IsIso.inv_comp_eq]
       exact hw.symm)
@@ -79,7 +79,7 @@ variable {X : AlgebraicSpaces B S hS}
 presenting chart bundle is**: the square of `π` with the presenting charts is cartesian, and being
 an isomorphism is fppf local on the target. -/
 theorem isIso_projectiveBundleProj_of_isIso_chartBundleToChart
-    (E : Modules.{u, u} B S hS X.1 X.2) [E.IsQuasicoherentOnSite]
+    (E : Modules.{u, u} B S hS X.obj X.property) [E.IsQuasicoherentOnSite]
     (hfree : SheafOfModules.IsFiniteLocallyFreeOnSite E)
     (h : IsIso (chartBundleToChart E (presentationChart (projectiveBundlePresentation X)))) :
     IsIso (projectiveBundleProj E hfree) := by
@@ -94,19 +94,19 @@ theorem isIso_projectiveBundleProj_of_isIso_chartBundleToChart
     ObjectProperty.homMk (presentationChart (projectiveBundlePresentation X)).obj.hom
   exact isIso_of_forall_isIso_pullback_snd B S hS (projectiveBundleProj E hfree)
     (fun _ : PUnit.{1} => _) (fun _ => c)
-    (isFppfCovering_atlas B S hS X.2 (surjective_projectiveBundlePresentation X)
+    (isFppfCovering_atlas B S hS X.property (surjective_projectiveBundlePresentation X)
       (projectiveBundlePresentation X).etale)
     (fun _ => isIso_pullback_snd_of_isIso_pullback_snd_hom B S hS _ c hsnd)
 
 section ModuleIso
 
-variable (E E' : Modules.{u, u} B S hS X.1 X.2) [hE : E.IsQuasicoherentOnSite]
+variable (E E' : Modules.{u, u} B S hS X.obj X.property) [hE : E.IsQuasicoherentOnSite]
   [hE' : E'.IsQuasicoherentOnSite] (e : E ≅ E')
   (hfree : SheafOfModules.IsFiniteLocallyFreeOnSite E)
   (hfree' : SheafOfModules.IsFiniteLocallyFreeOnSite E')
 
 /-- The closed immersion of chart bundles of the reading of an isomorphism is an isomorphism. -/
-theorem isIso_projectiveBundleMapOfEpi_chartModuleMap_hom (V : SmallEtale B S hS X.1) :
+theorem isIso_projectiveBundleMapOfEpi_chartModuleMap_hom (V : SmallEtale B S hS X.obj) :
     IsIso (@Stacks.RelativeProj.projectiveBundleMapOfEpi _ _ _ _ _ (chartModuleMap e.hom V)
       (epi_chartModuleMap e.hom e.inv e.inv_hom_id V)) :=
   @Stacks.RelativeProj.isIso_projectiveBundleMapOfEpi_of_comp_eq_id _ _ _ _ _

@@ -140,27 +140,27 @@ theorem existsUnique_of_isBasis_of_valueEquiv {Z : TopCat.{u}}
     refine (e T).injective ?_
     rw [hr h, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
   have hcompat : TopCat.Presheaf.IsCompatible P
-      (fun i : {W : Opens Z // W ∈ B ∧ W ≤ V} => i.1)
-      (fun i => (e i.1).symm (φ i.1 i.2.1 i.2.2)) := by
+      (fun i : {W : Opens Z // W ∈ B ∧ W ≤ V} => i.val)
+      (fun i => (e i.val).symm (φ i.val i.property.1 i.property.2)) := by
     intro i j
-    refine hsh.section_ext (U := op (i.1 ⊓ j.1)) fun x hx => ?_
+    refine hsh.section_ext (U := op (i.val ⊓ j.val)) fun x hx => ?_
     obtain ⟨T, hTB, hxT, hTij⟩ := Opens.isBasis_iff_nbhd.mp hB hx
     refine ⟨T, hTij, hxT, ?_⟩
     rw [hres _ _ (hTij.trans inf_le_left), hres _ _ (hTij.trans inf_le_right),
-      key _ _ _ (hφ _ i.2.1 i.2.2 T hTB (hTij.trans inf_le_left)),
-      key _ _ _ (hφ _ j.2.1 j.2.2 T hTB (hTij.trans inf_le_right))]
-  have hcov : V ≤ iSup (fun i : {W : Opens Z // W ∈ B ∧ W ≤ V} => i.1) := by
+      key _ _ _ (hφ _ i.property.1 i.property.2 T hTB (hTij.trans inf_le_left)),
+      key _ _ _ (hφ _ j.property.1 j.property.2 T hTB (hTij.trans inf_le_right))]
+  have hcov : V ≤ iSup (fun i : {W : Opens Z // W ∈ B ∧ W ≤ V} => i.val) := by
     intro x hx
     obtain ⟨T, hTB, hxT, hTV⟩ := Opens.isBasis_iff_nbhd.mp hB hx
     exact Opens.mem_iSup.mpr ⟨⟨T, hTB, hTV⟩, hxT⟩
   obtain ⟨g, hg, hgu⟩ := TopCat.Sheaf.existsUnique_gluing'
     (⟨P, hsh⟩ : TopCat.Sheaf AddCommGrpCat.{u} Z)
-    (fun i : {W : Opens Z // W ∈ B ∧ W ≤ V} => i.1) V (fun i => i.2.2.hom) hcov
-    (fun i => (e i.1).symm (φ i.1 i.2.1 i.2.2)) hcompat
+    (fun i : {W : Opens Z // W ∈ B ∧ W ≤ V} => i.val) V (fun i => i.property.2.hom) hcov
+    (fun i => (e i.val).symm (φ i.val i.property.1 i.property.2)) hcompat
   refine ⟨e V g, fun W hW hWV => ?_, fun ψ hψ => ?_⟩
   · rw [← hr hWV, hg ⟨W, hW, hWV⟩, Equiv.apply_symm_apply]
   · have hsymm : (e V).symm ψ = g := by
-      exact hgu _ fun i => key _ _ _ (hψ i.1 i.2.1 i.2.2)
+      exact hgu _ fun i => key _ _ _ (hψ i.val i.property.1 i.property.2)
     rw [← hsymm, Equiv.apply_symm_apply]
 
 /-- **Glueing of morphisms over the inverse image of an open, on a basis** ([Stacks, Tag 0D66]
@@ -221,11 +221,11 @@ of `V` needs, since `(Opens.map base).obj (g W) ≤ (Opens.map base).obj V` does
 `g W ≤ V`. -/
 theorem exists_preimage_eq_and_imageOpen_le {T Z : TopCat.{u}} (base : T ⟶ Z)
     (ℱ : Set (Opens T)) (g : ℱ → Opens Z)
-    (himage : ∀ W : ℱ, (Opens.map base).obj (g W) = W.1)
+    (himage : ∀ W : ℱ, (Opens.map base).obj (g W) = W.val)
     (O : Opens T) (hO : O = sSup {W | W ∈ ℱ ∧ W ≤ O}) :
-    ∃ V : Opens Z, (Opens.map base).obj V = O ∧ ∀ W : ℱ, W.1 ≤ O → g W ≤ V := by
+    ∃ V : Opens Z, (Opens.map base).obj V = O ∧ ∀ W : ℱ, W.val ≤ O → g W ≤ V := by
   classical
-  refine ⟨sSup {V | ∃ W : ℱ, W.1 ≤ O ∧ g W = V}, ?_, fun W hW => le_sSup ⟨W, hW, rfl⟩⟩
+  refine ⟨sSup {V | ∃ W : ℱ, W.val ≤ O ∧ g W = V}, ?_, fun W hW => le_sSup ⟨W, hW, rfl⟩⟩
   refine Opens.ext (Set.ext fun x => ?_)
   refine ⟨fun hx => ?_, fun hx => ?_⟩
   · obtain ⟨V, ⟨W, hWO, rfl⟩, hxV⟩ := Opens.mem_sSup.mp hx
@@ -290,12 +290,12 @@ theorem existsUnique_hom_restrict_of_sSup_covered_of_valueEquivMap {X : RingedSp
       (opensMap (pushforwardRingedMap base)).obj V' ∈ ℬ := by
     rintro - ⟨U, rfl⟩
     rw [himage U]
-    exact U.2
+    exact U.property
   have hExt' : ∀ V' ∈ Set.range imageOpen, ∀ i : ℤ, i < 0 → Subsingleton (ShiftedHom
       ((preimageRestrict (pushforwardRingedMap base) V').obj K)
       ((preimageRestrict (pushforwardRingedMap base) V').obj L) i) := by
     rintro - ⟨U, rfl⟩ i hi
-    have h := hExt U.1 U.2 i hi
+    have h := hExt U.val U.property i hi
     rwa [← himage U] at h
   obtain ⟨ψ, hψ, hψu⟩ := existsUnique_hom_preimageRestrict_of_isBasis_of_valueEquivMap
     (pushforwardRingedMap base) hbasis K L (hmap (pushforwardRingedMap base)) hExt' V

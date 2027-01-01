@@ -95,9 +95,9 @@ theorem isFppfCovering_pullback_fst
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {I : Type v} {Y : AlgebraicSpaces B S hS} (Yi : I → AlgebraicSpaces B S hS)
     (g : ∀ i, Yi i ⟶ Y)
-    (hcover : IsFppfCovering B S hS (fun i => (Yi i).1) (fun i => (g i).hom))
+    (hcover : IsFppfCovering B S hS (fun i => (Yi i).obj) (fun i => (g i).hom))
     (X : AlgebraicSpaces B S hS) (f : X ⟶ Y) :
-    IsFppfCovering B S hS (fun i => (pullback f (g i)).1)
+    IsFppfCovering B S hS (fun i => (pullback f (g i)).obj)
       (fun i => (pullback.fst f (g i)).hom) := by
   let Pflat : MorphismProperty (AlgebraicSpaces B S hS) :=
     fun ⦃A C⦄ (q : A ⟶ C) => IsFlat B S hS q.hom
@@ -109,8 +109,8 @@ theorem isFppfCovering_pullback_fst
     fun i => MorphismProperty.pullback_fst (P := Pflat) f (g i) (hcover.flat i),
     fun i => MorphismProperty.pullback_fst (P := Pfp) f (g i)
       (hcover.locallyOfFinitePresentation i), Set.eq_univ_of_forall fun x => ?_⟩
-  have hmem : pointsMap B S hS X.1 f.hom x ∈
-      ⋃ i, Set.range (pointsMap B S hS (Yi i).1 (g i).hom) :=
+  have hmem : pointsMap B S hS X.obj f.hom x ∈
+      ⋃ i, Set.range (pointsMap B S hS (Yi i).obj (g i).hom) :=
     hcover.jointly_surjective ▸ Set.mem_univ _
   obtain ⟨i, y, hy⟩ := Set.mem_iUnion.mp hmem
   obtain ⟨w, hwx, -⟩ := exists_point_of_isPullback B S hS

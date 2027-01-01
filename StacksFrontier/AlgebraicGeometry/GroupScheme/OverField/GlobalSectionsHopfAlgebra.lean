@@ -177,10 +177,10 @@ noncomputable abbrev qcqsGlobalSections :
 preserves the product of `X` and `Y`. -/
 instance (X Y : (qcqsOverField k).FullSubcategory) :
     PreservesLimit (pair X Y) (qcqsGlobalSections k) := by
-  obtain ⟨_, _⟩ := X.2
-  obtain ⟨_, _⟩ := Y.2
+  obtain ⟨_, _⟩ := X.property
+  obtain ⟨_, _⟩ := Y.property
   exact preservesLimit_of_preserves_limit_cone (tensorProductIsBinaryProduct X Y)
-    ((isLimitMapConeBinaryFanEquiv _ _ _).symm (isLimitAlgΓBinaryFan X.1 Y.1))
+    ((isLimitMapConeBinaryFanEquiv _ _ _).symm (isLimitAlgΓBinaryFan X.obj Y.obj))
 
 /-- The global sections functor on schemes quasi-compact and quasi-separated over `Spec k`
 preserves binary products. -/

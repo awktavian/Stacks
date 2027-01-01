@@ -108,8 +108,8 @@ theorem quasiIso_toLimitOfTruncGEResolutions {C : Type u} [Category.{u} C]
     (h𝓘 : ∀ n : ℕ, (𝓘.obj ⟨n⟩).IsKInjective)
     (hsplit : ∀ (n : ℕ) (i : ℤ), IsSplitEpi ((𝓘.map (homOfLE (Nat.le_succ n)).op).f i))
     [HasLimit 𝓘] (B : Set C) (d : ℕ)
-    (hB : ∀ U : C, ∃ 𝒰 : PreZeroHypercover.{u} U, 𝒰.sieve₀ ∈ J U ∧ ∀ i, B (𝒰.X i))
-    (hvan : ∀ V : C, B V → ∀ p : ℕ, d < p → ∀ q : ℤ, q < 0 →
+    (hB : ∀ U : C, ∃ 𝒰 : PreZeroHypercover.{u} U, 𝒰.sieve₀ ∈ J U ∧ ∀ i, 𝒰.X i ∈ B)
+    (hvan : ∀ V : C, V ∈ B → ∀ p : ℕ, d < p → ∀ q : ℤ, q < 0 →
       IsZero (moduleCohomology O V p
         ((DerivedCategory.homologyFunctor (SheafOfModules.{u} O) q).obj
           (DerivedCategory.Q.obj K)))) :

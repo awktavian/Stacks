@@ -124,7 +124,7 @@ be applied to a sheaf whose universe of sections is independent of the site. -/
 def uliftSheaf (G : Sheaf S.J AddCommGrpCat.{v}) : Sheaf S.J (Type max u w v) :=
   ⟨(G.obj ⋙ forget AddCommGrpCat.{v}) ⋙ uliftFunctor.{max u w, v},
     Presheaf.isSheaf_comp_of_isSheaf _ _ _
-      ((sheafCompose S.J (forget AddCommGrpCat.{v})).obj G).2⟩
+      ((sheafCompose S.J (forget AddCommGrpCat.{v})).obj G).property⟩
 
 omit [HasSheafify S.J AddCommGrpCat.{v}]
   [S.J.WEqualsLocallyBijective AddCommGrpCat.{v}] in

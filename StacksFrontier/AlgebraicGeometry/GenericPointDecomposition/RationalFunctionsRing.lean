@@ -99,7 +99,7 @@ lemma equiv_iff_exists_restr_eq {f g : X.PartialMap (affineLine : Scheme.{u})} :
 /-- The intersection of the domains of two partial maps is a dense open. -/
 lemma dense_inf_domain (f g : X.PartialMap (affineLine : Scheme.{u})) :
     Dense (((f.domain ⊓ g.domain : X.Opens)) : Set X) :=
-  f.dense_domain.inter_of_isOpen_left g.dense_domain f.domain.2
+  f.dense_domain.inter_of_isOpen_left g.dense_domain f.domain.is_open'
 
 /-- The sum of two partial maps to the affine line. -/
 noncomputable abbrev partialAdd (f g : X.PartialMap (affineLine : Scheme.{u})) :
@@ -172,7 +172,7 @@ private theorem exists_dense_restr_eq_pair {f₁ g₁ f₂ g₂ : X.PartialMap (
         restr h₂ (lineSection g₁.hom) = restr h₄ (lineSection g₂.hom) := by
   obtain ⟨W₁, hW₁, hW₁a, hW₁b, e₁⟩ := equiv_iff_exists_restr_eq.mp hf
   obtain ⟨W₂, hW₂, hW₂a, hW₂b, e₂⟩ := equiv_iff_exists_restr_eq.mp hg
-  refine ⟨W₁ ⊓ W₂, hW₁.inter_of_isOpen_left hW₂ W₁.2, inf_le_left.trans hW₁a,
+  refine ⟨W₁ ⊓ W₂, hW₁.inter_of_isOpen_left hW₂ W₁.is_open', inf_le_left.trans hW₁a,
     inf_le_right.trans hW₂a, inf_le_left.trans hW₁b, inf_le_right.trans hW₂b, ?_, ?_⟩
   · rw [← restr_restr inf_le_left hW₁a, ← restr_restr inf_le_left hW₁b, e₁]
   · rw [← restr_restr inf_le_right hW₂a, ← restr_restr inf_le_right hW₂b, e₂]
@@ -291,7 +291,7 @@ lemma exists_common₂ (a b : rationalFunctions X) :
       a = ofSectionOn U hU s ∧ b = ofSectionOn U hU t := by
   obtain ⟨U, hU, s, hs⟩ := ofSectionOn_surjective a
   obtain ⟨V, hV, t, ht⟩ := ofSectionOn_surjective b
-  exact ⟨U ⊓ V, hU.inter_of_isOpen_left hV U.2, restr inf_le_left s, restr inf_le_right t,
+  exact ⟨U ⊓ V, hU.inter_of_isOpen_left hV U.is_open', restr inf_le_left s, restr inf_le_right t,
     hs.symm.trans (ofSectionOn_restr _ inf_le_left hU s).symm,
     ht.symm.trans (ofSectionOn_restr _ inf_le_right hV t).symm⟩
 
@@ -301,7 +301,7 @@ lemma exists_common₃ (a b c : rationalFunctions X) :
       a = ofSectionOn U hU s ∧ b = ofSectionOn U hU t ∧ c = ofSectionOn U hU r := by
   obtain ⟨U, hU, s, t, hs, ht⟩ := exists_common₂ a b
   obtain ⟨V, hV, r, hr⟩ := ofSectionOn_surjective c
-  refine ⟨U ⊓ V, hU.inter_of_isOpen_left hV U.2, restr inf_le_left s, restr inf_le_left t,
+  refine ⟨U ⊓ V, hU.inter_of_isOpen_left hV U.is_open', restr inf_le_left s, restr inf_le_left t,
     restr inf_le_right r, ?_, ?_, ?_⟩
   · exact hs.trans (ofSectionOn_restr _ inf_le_left hU s).symm
   · exact ht.trans (ofSectionOn_restr _ inf_le_left hU t).symm

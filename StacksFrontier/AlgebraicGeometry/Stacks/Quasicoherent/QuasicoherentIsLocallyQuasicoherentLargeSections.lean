@@ -102,11 +102,11 @@ universe `max (u + 1) v w m`. -/
 theorem bijective_restrictionBaseChange_restrictModuleToSmallEtale_iff_freeModuleUniverse
     (G : PresheafOfModules.{max (u + 1) v w m}
       (ringStructureSheafCore B S hS p hp (etaleTopology B) (etaleTopology_le_topology B)).obj)
-    (x : 𝒳) {T T' : SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x)}
+    (x : 𝒳) {T T' : SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x)}
     (g : T ⟶ T') :
     Function.Bijective (Stacks.PresheafOfModules.restrictionBaseChange.{u + 1, u, u,
         max (u + 1) v w m}
-        (R := SmallEtale.commStructurePresheaf E (p.obj x).left.1 (contains_base B E h S hS p x))
+        (R := SmallEtale.commStructurePresheaf E (p.obj x).left.obj (contains_base B E h S hS p x))
         (restrictModuleToSmallEtale B E h S hS p hp x (etaleTopology B)
           (etaleTopology_le_topology B) G) g.op) ↔
       Function.Bijective (Stacks.PresheafOfModules.restrictionBaseChange.{v, w, u,
@@ -117,7 +117,7 @@ theorem bijective_restrictionBaseChange_restrictModuleToSmallEtale_iff_freeModul
   bijective_restrictionBaseChange_restrictScalars_pushforward₀_iff_freeModuleUniverse.{
     v, w, u + 1, u, u, max (u + 1) v w m} (etaleIndex B E h S hS p hp x)
     (structureSheaf B S hS p hp (etaleTopology B) (etaleTopology_le_topology B)).obj
-    (SmallEtale.commStructurePresheaf E (p.obj x).left.1 (contains_base B E h S hS p x))
+    (SmallEtale.commStructurePresheaf E (p.obj x).left.obj (contains_base B E h S hS p x))
     (localStructurePresheafIso B E h S hS p hp x (etaleTopology B)
       (etaleTopology_le_topology B)).hom
     (fun Z => ((localStructurePresheafIso B E h S hS p hp x (etaleTopology B)

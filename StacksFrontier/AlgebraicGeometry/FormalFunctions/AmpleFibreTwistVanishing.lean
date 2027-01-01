@@ -85,8 +85,8 @@ public theorem subsingleton_cohomologyOverBase_of_subsingleton_tower
     le_trans (fun x _ => hker (LinearMap.mem_ker.2 (@Subsingleton.elim _ hquot _ 0)))
       (Submodule.smul_mono_left hpow)
   have hbot : (⊤ : Submodule A (cohomologyOverBase A f p G)) = ⊥ :=
-    Submodule.eq_bot_of_le_smul_of_le_jacobson_bot _ _ hfinite.fg_top hle
-      (IsLocalRing.maximalIdeal_le_jacobson ⊥)
+    Submodule.eq_bot_of_le_smul_of_le_jacobson _ _ hfinite.fg_top hle
+      (IsLocalRing.ringJacobson_eq_maximalIdeal A).ge
   have hzero : ∀ x : cohomologyOverBase A f p G, x = 0 := fun x => by
     rw [← Submodule.mem_bot A, ← hbot]; exact Submodule.mem_top
   exact ⟨fun x y => by rw [hzero x, hzero y]⟩

@@ -85,7 +85,7 @@ dimension `s` meeting `α` properly and of excess at most `m`. -/
 theorem exists_step (r s : ℕ) {ι : Type*} [Fintype ι]
     (W : ι → (projectiveLineProduct p).IdealSheafData) [∀ i, IsIntegral (W i).subscheme]
     (hDim : ∀ i, ∀ ξ : genericPoints (W i).subscheme,
-      relativeDimension (fieldChowSituation k).dimensionFunction (familyBase p (W i)) ξ.1 = r + 1)
+      relativeDimension (fieldChowSituation k).dimensionFunction (familyBase p (W i)) ξ.val = r + 1)
     (h₀ : ∀ i, ¬ Set.range (W i).subschemeι ⊆ Set.range (zeroSection p))
     (hInf : ∀ i, ¬ Set.range (W i).subschemeι ⊆ Set.range (infinitySection p))
     (c : ι → ℤ) :
@@ -93,9 +93,9 @@ theorem exists_step (r s : ℕ) {ι : Type*} [Fintype ι]
     ∀ (m : ℕ) (z : Y), topologicalKrullDim (closure ({z} : Set Y)) = (s : WithBot ℕ∞) →
       AlgebraicCycle.IntersectProperly
         (∑ i, c i • ((cycleAssociatedToClosedSubscheme (fieldChowSituation k) p
-            (zeroFiber p (W i)).subschemeι r).1 -
+            (zeroFiber p (W i)).subschemeι r).val -
           (cycleAssociatedToClosedSubscheme (fieldChowSituation k) p
-            (infinityFiber p (W i)).subschemeι r).1))
+            (infinityFiber p (W i)).subschemeι r).val))
         (Function.locallyFinsuppWithin.single z 1) →
       (∀ T ∈ fibreComponentSets k p W, topologicalKrullDim ↥(closure ({z} : Set Y) ∩ T) +
         (n : WithBot ℕ∞) ≤ ((s + r + (m + 1) : ℕ) : WithBot ℕ∞)) →
@@ -106,16 +106,16 @@ theorem exists_step (r s : ℕ) {ι : Type*} [Fintype ι]
           γ - ∑ j ∈ S, c' j • Function.locallyFinsuppWithin.single (w j) 1 ∧
         torFormulaCycleIntersectionProduct (fieldChowSituation k) p hY ((r : ℤ) + s - n)
           (∑ i, c i • ((cycleAssociatedToClosedSubscheme (fieldChowSituation k) p
-            (zeroFiber p (W i)).subschemeι r).1 -
+            (zeroFiber p (W i)).subschemeι r).val -
           (cycleAssociatedToClosedSubscheme (fieldChowSituation k) p
-            (infinityFiber p (W i)).subschemeι r).1)) γ ∈
+            (infinityFiber p (W i)).subschemeι r).val)) γ ∈
           ratCycles (fieldChowSituation k) p ((r : ℤ) + s - n) ∧
         ∀ j ∈ S, topologicalKrullDim (closure ({w j} : Set Y)) = (s : WithBot ℕ∞) ∧
           AlgebraicCycle.IntersectProperly
             (∑ i, c i • ((cycleAssociatedToClosedSubscheme (fieldChowSituation k) p
-              (zeroFiber p (W i)).subschemeι r).1 -
+              (zeroFiber p (W i)).subschemeι r).val -
             (cycleAssociatedToClosedSubscheme (fieldChowSituation k) p
-              (infinityFiber p (W i)).subschemeι r).1))
+              (infinityFiber p (W i)).subschemeι r).val))
             (Function.locallyFinsuppWithin.single (w j) 1) ∧
           ∀ T ∈ fibreComponentSets k p W, topologicalKrullDim ↥(closure ({w j} : Set Y) ∩ T) +
             (n : WithBot ℕ∞) ≤ ((s + r + m : ℕ) : WithBot ℕ∞) := by
@@ -123,18 +123,18 @@ theorem exists_step (r s : ℕ) {ι : Type*} [Fintype ι]
   have : IsLocallyNoetherian Y := isLocallyNoetherian_of_isRegular hY
   have : CompactSpace Y := QuasiCompact.compactSpace_of_compactSpace p
   have hαmem : ∀ x : Y, (∑ i, c i • ((cycleAssociatedToClosedSubscheme (fieldChowSituation k) p
-      (zeroFiber p (W i)).subschemeι r).1 -
+      (zeroFiber p (W i)).subschemeι r).val -
       (cycleAssociatedToClosedSubscheme (fieldChowSituation k) p
-        (infinityFiber p (W i)).subschemeι r).1)) x ≠ 0 →
+        (infinityFiber p (W i)).subschemeι r).val)) x ≠ 0 →
       closure ({x} : Set Y) ∈ fibreComponentSets k p W ∧
         topologicalKrullDim (closure ({x} : Set Y)) = (r : WithBot ℕ∞) := fun x hx =>
     ⟨closure_mem_fibreComponentSets_of_ne_zero k p W c r hx,
       topologicalKrullDim_of_mem_fibreComponentSets hDim h₀ hInf
         (closure_mem_fibreComponentSets_of_ne_zero k p W c r hx)⟩
   generalize hαdef : (∑ i, c i • ((cycleAssociatedToClosedSubscheme (fieldChowSituation k) p
-      (zeroFiber p (W i)).subschemeι r).1 -
+      (zeroFiber p (W i)).subschemeι r).val -
       (cycleAssociatedToClosedSubscheme (fieldChowSituation k) p
-        (infinityFiber p (W i)).subschemeι r).1)) = α at hαz hαmem ⊢
+        (infinityFiber p (W i)).subschemeι r).val)) = α at hαz hαmem ⊢
   -- `Y` has the dimension of `X̄`
   obtain ⟨y₁⟩ : Nonempty Y := ⟨z⟩
   have hdY : topologicalKrullDim Y = (n : WithBot ℕ∞) := by
@@ -168,9 +168,10 @@ theorem exists_step (r s : ℕ) {ι : Type*} [Fintype ι]
   -- the family `𝒯` as an indexed family of closed subvarieties
   have : Finite ↥(fibreComponentSets k p W) := (finite_fibreComponentSets W).to_subtype
   let T : ↥(fibreComponentSets k p W) → IrreducibleCloseds Y := fun A =>
-    ⟨A.1, isIrreducible_of_mem_fibreComponentSets A.2, isClosed_of_mem_fibreComponentSets A.2⟩
+    ⟨A.val, isIrreducible_of_mem_fibreComponentSets A.property,
+        isClosed_of_mem_fibreComponentSets A.property⟩
   have hTd : ∀ i, topologicalKrullDim (T i : Set Y) = (r : WithBot ℕ∞) := fun i =>
-    topologicalKrullDim_of_mem_fibreComponentSets hDim h₀ hInf i.2
+    topologicalKrullDim_of_mem_fibreComponentSets hDim h₀ hInf i.property
   -- the cone of Tag 0B0E
   obtain ⟨C, S, mW, hdisp, hCprop, hrdC, hW, hcover⟩ :=
     exists_cone_data k N iX hn hs hr j₀ hU z hz T hTd
@@ -227,7 +228,7 @@ theorem exists_step (r s : ℕ) {ι : Type*} [Fintype ι]
         rw [C.isIrreducible.closure_genericPoint C.isClosed'] at hm
         exact hne ⟨y, hm.1.1⟩
       rw [hγ0]
-      show cycleIntersectionProduct _ _ 0 ∈ _
+      change cycleIntersectionProduct _ _ 0 ∈ _
       rw [cycleIntersectionProduct_zero_right]
       exact AddSubgroup.zero_mem _
     obtain ⟨y₀, hy₀⟩ := hne
@@ -269,10 +270,10 @@ theorem exists_step (r s : ℕ) {ι : Type*} [Fintype ι]
     let T' : ↥(fibreComponentSets k p W) → Set (projectiveSpaceOfModule k (Fin (N + 1) → k)) :=
       fun i => (j₀ ≫ iX).base '' (T i : Set Y)
     have hTX : ∀ i, T' i ⊆ Set.range (j₀ ≫ iX).base := fun i => Set.image_subset_range _ _
-    have hTc : ∀ i, IsClosed {x : Set.range (j₀ ≫ iX).base | x.1 ∈ T' i} := by
+    have hTc : ∀ i, IsClosed {x : Set.range (j₀ ≫ iX).base | x.val ∈ T' i} := by
       intro i
       let e := hemb.toHomeomorph
-      have hset : {x : Set.range (j₀ ≫ iX).base | x.1 ∈ T' i} = e.symm ⁻¹' (T i : Set Y) := by
+      have hset : {x : Set.range (j₀ ≫ iX).base | x.val ∈ T' i} = e.symm ⁻¹' (T i : Set Y) := by
         ext x
         obtain ⟨y, rfl⟩ := e.surjective x
         simp only [Set.mem_ofPred_eq, Set.mem_preimage, Homeomorph.symm_apply_apply]
@@ -291,7 +292,7 @@ theorem exists_step (r s : ℕ) {ι : Type*} [Fintype ι]
       (projectiveSpaceOfModuleToSpec k (Fin (N + 1) → k)) (isRegular_projectiveSpaceOfModule k _)
       hPd iX hn j₀ p hp hY C hCprop hrdC y₀ hy₀ Cfam hzero hfam hrdfam
     rw [hγeq]
-    show cycleIntersectionProductRightHom (torFormulaSubvarietyProductTotal
+    change cycleIntersectionProductRightHom (torFormulaSubvarietyProductTotal
       (fieldChowSituation k) p hY ((r : ℤ) + s - n)) α _ ∈ _
     rw [map_sum]
     refine AddSubgroup.sum_mem _ fun e he => ?_

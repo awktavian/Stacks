@@ -92,19 +92,8 @@ in the derived category; the bounded-below one is obtained from the unbounded on
 the fully faithful embedding, so its image under that embedding is the unbounded one. -/
 lemma ι_map_quotientCompQhIso_hom_app (K : CochainComplex.Plus A) :
     DerivedCategory.Plus.ι.map ((quotientCompQhIso A).hom.app K) =
-      (DerivedCategory.quotientCompQhIso A).hom.app K.obj := by
-  have hstep : DerivedCategory.Plus.ι.map ((quotientCompQhIso A).hom.app K) =
-      𝟙 _ ≫ DerivedCategory.Qh.map
-          ((HomotopyCategory.Plus.quotientCompιIso A).hom.app K) ≫
-        (DerivedCategory.quotientCompQhIso A).hom.app K.obj := by
-    rw [quotientCompQhIso, Functor.fullyFaithfulCancelRight_hom_app,
-      CategoryTheory.Functor.map_preimage]
-    rfl
-  have hz : DerivedCategory.Qh.map
-      ((HomotopyCategory.Plus.quotientCompιIso A).hom.app K) = 𝟙 _ :=
-    CategoryTheory.Functor.map_id _ _
-  rw [hstep, hz]
-  exact (Category.id_comp _).trans (Category.id_comp _)
+      (DerivedCategory.quotientCompQhIso A).hom.app K.obj :=
+  rfl
 
 /-- The inverse form of `DerivedCategory.Plus.ι_map_quotientCompQhIso_hom_app`. -/
 lemma ι_map_quotientCompQhIso_inv_app (K : CochainComplex.Plus A) :
@@ -228,7 +217,7 @@ lemma mapCochainComplexPlusDerivedUnit_app_comp_map_eq_resolutionIso_inv
         T.rightDerivedFunctorPlus.map w.inv =
       (DerivedCategory.Plus.quotientCompQhIso B).inv.app
           (T.mapCochainComplexPlus.obj ⟨I.cocomplex, I.boundedBelow⟩) ≫
-        T.rightDerivedFunctorPlusUnit.app
+        T.rightDerivedFunctorPlusUnith.app
             ((HomotopyCategory.Plus.quotient A).obj ⟨I.cocomplex, I.boundedBelow⟩) ≫
           T.rightDerivedFunctorPlus.map
             (CochainComplex.InjectiveResolution.qhIso Z I).inv := by
@@ -237,7 +226,7 @@ lemma mapCochainComplexPlusDerivedUnit_app_comp_map_eq_resolutionIso_inv
     refine congrArg (fun z => (DerivedCategory.Plus.quotientCompQhIso B).inv.app
         (T.mapCochainComplexPlus.obj ⟨I.cocomplex, I.boundedBelow⟩) ≫ z)
       ((Category.assoc _ _ _).trans (congrArg (fun z =>
-        T.rightDerivedFunctorPlusUnit.app
+        T.rightDerivedFunctorPlusUnith.app
           ((HomotopyCategory.Plus.quotient A).obj ⟨I.cocomplex, I.boundedBelow⟩) ≫ z) hcancel))
   have hQh : (T.mapHomologicalComplexQhIso I.boundedBelow).inv =
       (DerivedCategory.quotientCompQhIso B).inv.app
@@ -254,7 +243,7 @@ lemma mapCochainComplexPlusDerivedUnit_app_comp_map_eq_resolutionIso_inv
   refine Eq.trans (congrArg DerivedCategory.Plus.ι.map hA) ?_
   refine (DerivedCategory.Plus.ι.map_comp _ _).trans ?_
   refine Eq.trans (congrArg (fun z => z ≫ DerivedCategory.Plus.ι.map
-    (T.rightDerivedFunctorPlusUnit.app
+    (T.rightDerivedFunctorPlusUnith.app
         ((HomotopyCategory.Plus.quotient A).obj ⟨I.cocomplex, I.boundedBelow⟩) ≫
       T.rightDerivedFunctorPlus.map (CochainComplex.InjectiveResolution.qhIso Z I).inv))
     ((DerivedCategory.Plus.ι_map_quotientCompQhIso_inv_app
@@ -414,7 +403,6 @@ noncomputable section
 
 attribute [local instance] HasDerivedCategory.standard
 attribute [local instance 2000] HomotopyCategory.Plus.instHasPointwiseRightDerivedFunctorQuasiIso
-attribute [local implicit_reducible] TopCat.Sheaf
 
 /-- The four-term rearrangement used by `Stacks.Cohomology.scalarRestrictionUnit_resolution`,
 stated on variables so that it can be instantiated at the two definitionally equal spellings of
@@ -691,16 +679,6 @@ noncomputable section
 
 attribute [local instance] HasDerivedCategory.standard
 attribute [local instance 2000] HomotopyCategory.Plus.instHasPointwiseRightDerivedFunctorQuasiIso
-attribute [local implicit_reducible] TopCat.Sheaf
-
--- The Čech-acyclicity inputs are stated at `structureSheafRing X`, the injective resolutions
--- and the pushforward complex at `Modules X = SheafOfModules (ringCatSheaf X)`, i.e. at
--- `(sheafCompose _ (forget₂ _ _)).obj X.sheaf`.  The two are the same category, but
--- `Injective` and the zero morphism are found by instance search, which must therefore be able
--- to unfold the two Mathlib definitions standing between the survivor's explicit-constructor
--- reduct and that one.
-attribute [local instance_reducible] CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf
 
 /-- The commutative square of [Stacks, Tag 01FD] on the total complexes, stated on variables:
 two roofs out of `A` agree as soon as the four squares relating them commute. -/

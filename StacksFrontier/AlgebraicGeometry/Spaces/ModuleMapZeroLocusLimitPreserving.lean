@@ -79,6 +79,16 @@ namespace ModuleMapSituation
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
+/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out
+without this shortcut). -/
+private instance hasPullbacks_presheaf_moduleMapZeroLocusLimitPreserving :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+private instance (priority := high) hasPullback_presheaf_moduleMapZeroLocusLimitPreserving
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-! ### Clause (2): the vanishing locus of a finite-type module -/
 
 /-- The chart case of clause (2) of Stacks 083J: if `ℱ` is of finite type, then for every affine
@@ -89,8 +99,8 @@ def HasAffineChartZeroDescent (D : ModuleMapSituation.{u, u} B S hS) : Prop :=
   SheafOfModules.IsFiniteTypeOnSite D.F →
   ∀ W : BigFppfOver B S hS, IsAffine ((BigFppfOver.toScheme B S hS).obj W) →
     ∀ g : schemeSpace W ⟶ D.X, IsFlat B S hS g.hom →
-      supportOfSheaf B S hS D.X.1 ((SheafOfModules.toSheaf _).obj D.F) ⊆
-          Set.range (pointsMap B S hS (schemeSpace W).1 g.hom) →
+      supportOfSheaf B S hS D.X.obj ((SheafOfModules.toSheaf _).obj D.F) ⊆
+          Set.range (pointsMap B S hS (schemeSpace W).obj g.hom) →
         ∀ (hF : ((modulePullback B S hS g).obj D.F).IsQuasicoherentOnSite)
           (hG : ((modulePullback B S hS g).obj D.G).IsQuasicoherentOnSite),
           LimitPreserving.{u, u, w, w'} (D.pullbackSituation g hF hG).testScheme
@@ -103,12 +113,12 @@ theorem limitPreserving_zeroFunctor_of_isCompact_of_hasAffineChartZeroDescent
     (D : ModuleMapSituation.{u, u} B S hS)
     (hFft : SheafOfModules.IsFiniteTypeOnSite D.F)
     (hFcompact : IsCompact
-      (supportOfSheaf B S hS D.X.1 ((SheafOfModules.toSheaf _).obj D.F)))
+      (supportOfSheaf B S hS D.X.obj ((SheafOfModules.toSheaf _).obj D.F)))
     (hchart : D.HasAffineChartZeroDescent.{u, w, w'}) :
     LimitPreserving.{u, u, w, w'} D.testScheme
       (D.zeroFunctor (modulePullbackSystem B S hS)) := by
   obtain ⟨W, c, hWaffine, hWetale, hWsupp⟩ :=
-    exists_affine_etale_chart_of_isCompact B S hS D.X.1 D.X.2 hFcompact
+    exists_affine_etale_chart_of_isCompact B S hS D.X.obj D.X.property hFcompact
   let g : schemeSpace W ⟶ D.X := ObjectProperty.homMk c
   have hgflat : IsFlat B S hS g.hom := isFlat_of_presheafEtale B S hS hWetale
   have hF : ((modulePullback B S hS g).obj D.F).IsQuasicoherentOnSite :=
@@ -213,20 +223,20 @@ test scheme `T` over `Y`, the inverse image of the support of `ℱ` in the point
 base-change space `X ×_Y T` is compact. -/
 def HasQuasiCompactSupportOverTarget (D : ModuleMapSituation.{u, u} B S hS) : Prop :=
   ∀ T : D.SchemesOver, IsAffine (D.testScheme.obj T) →
-    IsCompact (pointsMap B S hS (D.baseChangeTestScheme T).X.1
+    IsCompact (pointsMap B S hS (D.baseChangeTestScheme T).X.obj
         (D.baseChangeTargetProjection T.hom).hom ⁻¹'
-      supportOfSheaf B S hS D.X.1 ((SheafOfModules.toSheaf _).obj D.F))
+      supportOfSheaf B S hS D.X.obj ((SheafOfModules.toSheaf _).obj D.F))
 
 /-- The support of the inverse image of `ℱ` on the base-change space `X ×_Y T` is the inverse image
 of the support of `ℱ`. -/
 private theorem supportOfSheaf_baseChangeTestScheme_eq
     (D : ModuleMapSituation.{u, u} B S hS)
     (hFft : SheafOfModules.IsFiniteTypeOnSite D.F) (T : D.SchemesOver) :
-    supportOfSheaf B S hS (D.baseChangeTestScheme T).X.1
+    supportOfSheaf B S hS (D.baseChangeTestScheme T).X.obj
         ((SheafOfModules.toSheaf _).obj (D.baseChangeTestScheme T).F) =
-      pointsMap B S hS (D.baseChangeTestScheme T).X.1
+      pointsMap B S hS (D.baseChangeTestScheme T).X.obj
           (D.baseChangeTargetProjection T.hom).hom ⁻¹'
-        supportOfSheaf B S hS D.X.1 ((SheafOfModules.toSheaf _).obj D.F) :=
+        supportOfSheaf B S hS D.X.obj ((SheafOfModules.toSheaf _).obj D.F) :=
   supportOfSheaf_modulePullback_eq B S hS (D.baseChangeTargetProjection T.hom) D.F
     D.quasicoherent_F hFft
 
@@ -237,7 +247,7 @@ theorem isCompact_supportOfSheaf_baseChangeTestScheme
     (hFft : SheafOfModules.IsFiniteTypeOnSite D.F)
     (hFqc : D.HasQuasiCompactSupportOverTarget)
     (T : D.SchemesOver) (hT : IsAffine (D.testScheme.obj T)) :
-    IsCompact (supportOfSheaf B S hS (D.baseChangeTestScheme T).X.1
+    IsCompact (supportOfSheaf B S hS (D.baseChangeTestScheme T).X.obj
       ((SheafOfModules.toSheaf _).obj (D.baseChangeTestScheme T).F)) := by
   rw [supportOfSheaf_baseChangeTestScheme_eq D hFft T]
   exact hFqc T hT
@@ -248,7 +258,7 @@ theorem hasQuasiCompactSupportOverTarget_of_compactSpace
     (D : ModuleMapSituation.{u, u} B S hS)
     (hFft : SheafOfModules.IsFiniteTypeOnSite D.F)
     (hcompact : ∀ T : D.SchemesOver, IsAffine (D.testScheme.obj T) →
-      CompactSpace (points B S hS (D.baseChangeTestScheme T).X.1)) :
+      CompactSpace (points B S hS (D.baseChangeTestScheme T).X.obj)) :
     D.HasQuasiCompactSupportOverTarget := by
   intro T hT
   have := hcompact T hT
@@ -265,14 +275,14 @@ theorem hasQuasiCompactSupportOverTarget_of_isQuasiCompact
     D.HasQuasiCompactSupportOverTarget := by
   refine D.hasQuasiCompactSupportOverTarget_of_compactSpace hFft fun T hT => ?_
   have haff : IsAffine ((BigFppfOver.toScheme B S hS).obj T.left) := hT
-  have haffine : ∀ (Z : BigFppfOver B S hS) (g : yoneda.obj Z ⟶ D.Y.1),
+  have haffine : ∀ (Z : BigFppfOver B S hS) (g : yoneda.obj Z ⟶ D.Y.obj),
       IsAffine ((BigFppfOver.toScheme B S hS).obj Z) →
         IsQuasiCompactSpace B S hS (pullback g D.f.hom) :=
-    ((isQuasiCompact_tfae B S hS D.X.2 D.Y.2 D.f.hom).out 1 3).mp hfqc
+    ((isQuasiCompact_tfae B S hS D.X.property D.Y.property D.f.hom).out 1 3).mp hfqc
   have hbc : IsQuasiCompactSpace B S hS (pullback T.hom.hom D.f.hom) :=
     haffine T.left T.hom.hom haff
   exact (isQuasiCompactSpace_iff_compactSpace_points B S hS _
-    (D.baseChangeTestScheme T).X.2).mp
+    (D.baseChangeTestScheme T).X.property).mp
       (isQuasiCompactSpace_of_iso B S hS (pullbackSymmetry T.hom.hom D.f.hom) hbc)
 
 /-- The chart case of clause (2) of Stacks 083J at the affine stages:
@@ -315,7 +325,7 @@ theorem limitPreserving_zeroFunctor_of_hasQuasiCompactSupportOverTarget
 schemes of the situation along a section `y` of `Y` over `U`: the object `V ⟶ U` is sent to the
 test scheme `V` whose structure morphism to `Y` is the restriction of `y` along `V ⟶ U`. -/
 def zeroDiagram (D : ModuleMapSituation.{u, u} B S hS) (U : BigFppfOver B S hS)
-    (y : D.Y.1.obj (op U)) : Over U ⥤ D.SchemesOver where
+    (y : D.Y.obj.obj (op U)) : Over U ⥤ D.SchemesOver where
   obj V := CostructuredArrow.mk (ObjectProperty.homMk (yoneda.map V.hom ≫ yonedaEquiv.symm y))
   map {V V'} k := CostructuredArrow.homMk k.left (by
     apply ObjectProperty.hom_ext
@@ -329,13 +339,13 @@ def zeroDiagram (D : ModuleMapSituation.{u, u} B S hS) (U : BigFppfOver B S hS)
 `V`. -/
 @[simp]
 theorem zeroDiagram_obj_left (D : ModuleMapSituation.{u, u} B S hS) (U : BigFppfOver B S hS)
-    (y : D.Y.1.obj (op U)) (V : Over U) : ((D.zeroDiagram U y).obj V).left = V.left :=
+    (y : D.Y.obj.obj (op U)) (V : Over U) : ((D.zeroDiagram U y).obj V).left = V.left :=
   rfl
 
 /-- Composing the diagram of test schemes with the underlying-scheme functor on the test
 category gives the underlying-scheme functor on the slice over `U`. -/
 theorem zeroDiagram_comp_testScheme (D : ModuleMapSituation.{u, u} B S hS)
-    (U : BigFppfOver B S hS) (y : D.Y.1.obj (op U)) :
+    (U : BigFppfOver B S hS) (y : D.Y.obj.obj (op U)) :
     D.zeroDiagram U y ⋙ D.testScheme = Over.forget U ⋙ BigFppfOver.toScheme B S hS :=
   rfl
 
@@ -343,14 +353,14 @@ theorem zeroDiagram_comp_testScheme (D : ModuleMapSituation.{u, u} B S hS)
 vanishing condition at it is membership of the restricted section in the vanishing
 subfunctor. -/
 theorem zeroDiagram_obj_eq_zeroTest (D : ModuleMapSituation.{u, u} B S hS)
-    (U : BigFppfOver B S hS) (y : D.Y.1.obj (op U)) (V : Over U) :
-    (D.zeroDiagram U y).obj V = D.zeroTest V.left (D.Y.1.map V.hom.op y) := by
+    (U : BigFppfOver B S hS) (y : D.Y.obj.obj (op U)) (V : Over U) :
+    (D.zeroDiagram U y).obj V = D.zeroTest V.left (D.Y.obj.map V.hom.op y) := by
   have key : (ObjectProperty.homMk (yoneda.map V.hom ≫ yonedaEquiv.symm y) :
         schemeSpace V.left ⟶ D.Y) =
-      (ObjectProperty.homMk (yonedaEquiv.symm (D.Y.1.map V.hom.op y)) :
+      (ObjectProperty.homMk (yonedaEquiv.symm (D.Y.obj.map V.hom.op y)) :
         schemeSpace V.left ⟶ D.Y) := by
     apply ObjectProperty.hom_ext
-    show yoneda.map V.hom ≫ yonedaEquiv.symm y = yonedaEquiv.symm (D.Y.1.map V.hom.op y)
+    change yoneda.map V.hom ≫ yonedaEquiv.symm y = yonedaEquiv.symm (D.Y.obj.map V.hom.op y)
     apply yonedaEquiv.injective
     simpa using (yonedaEquiv_naturality (yonedaEquiv.symm y) V.hom).symm
   exact congrArg (fun h => (CostructuredArrow.mk h : D.SchemesOver)) key
@@ -358,9 +368,9 @@ theorem zeroDiagram_obj_eq_zeroTest (D : ModuleMapSituation.{u, u} B S hS)
 /-- Vanishing at a test scheme of the diagram is membership of the restricted section in the
 vanishing subfunctor of `Y`. -/
 theorem isZeroAt_zeroDiagram_obj_iff (D : ModuleMapSituation.{u, u} B S hS)
-    (U : BigFppfOver B S hS) (y : D.Y.1.obj (op U)) (V : Over U) :
+    (U : BigFppfOver B S hS) (y : D.Y.obj.obj (op U)) (V : Over U) :
     D.IsZeroAt (modulePullbackSystem B S hS) ((D.zeroDiagram U y).obj V) ↔
-      D.Y.1.map V.hom.op y ∈ D.zeroSubfunctor.obj (op V.left) := by
+      D.Y.obj.map V.hom.op y ∈ D.zeroSubfunctor.obj (op V.left) := by
   rw [D.zeroDiagram_obj_eq_zeroTest U y V]
   exact (D.mem_zeroSubfunctor_iff V.left _).symm
 
@@ -368,21 +378,22 @@ theorem isZeroAt_zeroDiagram_obj_iff (D : ModuleMapSituation.{u, u} B S hS)
 has at most one section over every object: a lift through a monomorphism is determined by the
 section it lifts. -/
 theorem subsingleton_sectionFiber_zeroSubfunctor_ι (D : ModuleMapSituation.{u, u} B S hS)
-    (U : BigFppfOver B S hS) (y : D.Y.1.obj (op U)) (V : (Over U)ᵒᵖ) :
+    (U : BigFppfOver B S hS) (y : D.Y.obj.obj (op U)) (V : (Over U)ᵒᵖ) :
     Subsingleton ((sectionFiber B S hS D.zeroSubfunctor.ι U y).obj V) := by
   refine ⟨fun a b => Subtype.ext (Subtype.ext ?_)⟩
-  simpa using a.2.trans b.2.symm
+  simpa using a.property.trans b.property.symm
 
 /-- The presheaf of lifts is nonempty over an object of the slice exactly when the vanishing
 condition holds at the corresponding test scheme. -/
 theorem nonempty_sectionFiber_zeroSubfunctor_ι_iff (D : ModuleMapSituation.{u, u} B S hS)
-    (U : BigFppfOver B S hS) (y : D.Y.1.obj (op U)) (V : Over U) :
+    (U : BigFppfOver B S hS) (y : D.Y.obj.obj (op U)) (V : Over U) :
     Nonempty ((sectionFiber B S hS D.zeroSubfunctor.ι U y).obj (op V)) ↔
       D.IsZeroAt (modulePullbackSystem B S hS) ((D.zeroDiagram U y).obj V) := by
   rw [D.isZeroAt_zeroDiagram_obj_iff U y V]
   refine ⟨fun ⟨x⟩ => ?_, fun h => ⟨⟨⟨_, h⟩, ?_⟩⟩⟩
-  · have hx : (x.1 : D.Y.1.obj (op V.left)) = D.Y.1.map V.hom.op y := by simpa using x.2
-    exact hx ▸ x.1.2
+  · have hx : (x.val : D.Y.obj.obj
+      (op V.left)) = D.Y.obj.map V.hom.op y := by simpa using x.property
+    exact hx ▸ x.val.property
   · rfl
 
 /-- Limit preservation of the subterminal presheaf `F_zero` on the test schemes over `Y` implies
@@ -422,9 +433,9 @@ theorem isFinitePresentation_zeroSubfunctor_ι (D : ModuleMapSituation.{u, u} B 
     (hf : IsFinitePresentation B S hS D.f.hom)
     (hGfp : SheafOfModules.IsFinitePresentationOnSite D.G)
     (hGft : SheafOfModules.IsFiniteTypeOnSite D.G)
-    (hGflat : _root_.AlgebraicGeometry.Space.IsFlatOver B S hS D.X.2 D.f.hom D.G)
+    (hGflat : _root_.AlgebraicGeometry.Space.IsFlatOver B S hS D.X.property D.f.hom D.G)
     (hft : IsFiniteType B S hS D.f.hom) (hdec : IsDecent B S hS D.f.hom)
-    (hpure : ∀ y : points B S hS D.Y.1,
+    (hpure : ∀ y : points B S hS D.Y.obj,
       IsPureRelative (D.targetPrePureSituation hft hdec hGft y))
     (hdev : DevissageInput B S hS)
     (hFft : SheafOfModules.IsFiniteTypeOnSite D.F)
@@ -466,9 +477,9 @@ theorem isFinitePresentation_zeroSubfunctor_ι_of_ringLevelZeroLocus
     (hf : IsFinitePresentation B S hS D.f.hom)
     (hGfp : SheafOfModules.IsFinitePresentationOnSite D.G)
     (hGft : SheafOfModules.IsFiniteTypeOnSite D.G)
-    (hGflat : _root_.AlgebraicGeometry.Space.IsFlatOver B S hS D.X.2 D.f.hom D.G)
+    (hGflat : _root_.AlgebraicGeometry.Space.IsFlatOver B S hS D.X.property D.f.hom D.G)
     (hft : IsFiniteType B S hS D.f.hom) (hdec : IsDecent B S hS D.f.hom)
-    (hpure : ∀ y : points B S hS D.Y.1,
+    (hpure : ∀ y : points B S hS D.Y.obj,
       IsPureRelative (D.targetPrePureSituation hft hdec hGft y))
     (hdev : DevissageInput B S hS)
     (hFft : SheafOfModules.IsFiniteTypeOnSite D.F)
@@ -485,9 +496,9 @@ theorem isFinitePresentation_zeroSubfunctor_ι_of_devissage
     (hf : IsFinitePresentation B S hS D.f.hom)
     (hGfp : SheafOfModules.IsFinitePresentationOnSite D.G)
     (hGft : SheafOfModules.IsFiniteTypeOnSite D.G)
-    (hGflat : _root_.AlgebraicGeometry.Space.IsFlatOver B S hS D.X.2 D.f.hom D.G)
+    (hGflat : _root_.AlgebraicGeometry.Space.IsFlatOver B S hS D.X.property D.f.hom D.G)
     (hft : IsFiniteType B S hS D.f.hom) (hdec : IsDecent B S hS D.f.hom)
-    (hpure : ∀ y : points B S hS D.Y.1,
+    (hpure : ∀ y : points B S hS D.Y.obj,
       IsPureRelative (D.targetPrePureSituation hft hdec hGft y))
     (hdev : DevissageInput B S hS)
     (hFft : SheafOfModules.IsFiniteTypeOnSite D.F) :

@@ -30,20 +30,22 @@ below exactly when the derived fibre `RΓ(U, E) ⊗^L_{Γ(O)} κ(p)` is, `p` the
   `T`.
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteColimits_representedAffineAssociated
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_representedAffineAssociated
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
 universe u
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 namespace AlgebraicGeometry.Space
 
 attribute [local instance 10000] HasDerivedCategory.standard
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {T : BigFppfOver B S hS}
   {X : AlgebraicSpaces B S hS} (f : X ⟶ representedSpace T)
@@ -52,7 +54,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {T : BigFppf
 /-- The fibre `X_s = X ×_T Spec κ(s)` of a morphism from an algebraic space to a scheme. -/
 abbrev residueFibre : AlgebraicSpaces B S hS :=
   ⟨fieldFibre B S hS f.hom (residueFieldValuedPoint B S hS T s),
-    isAlgebraicSpace_fieldFibre X.2 (isAlgebraicSpace_yoneda B S hS T) f.hom _⟩
+    isAlgebraicSpace_fieldFibre X.property (isAlgebraicSpace_yoneda B S hS T) f.hom _⟩
 
 /-- The morphism `X_s ⟶ X`. -/
 abbrev residueFibreι : residueFibre f s ⟶ X :=
@@ -82,40 +84,40 @@ theorem relativelyRepresentable_residueFibreι :
     (IsPullback.of_hasPullback f.hom _).flip hv
 
 /-- **The chart `U ×_X X_s` of the fibre** attached to an étale chart `U` of `X`. -/
-abbrev residueFibreChart (U : SmallEtale B S hS X.1) : SmallEtale B S hS (residueFibre f s).1 :=
+abbrev residueFibreChart (U : SmallEtale B S hS X.obj) : SmallEtale B S hS (residueFibre f s).obj :=
   (smallBaseChange B S hS (residueFibreι f s) (relativelyRepresentable_residueFibreι f s)).obj U
 
 /-- The projection `U ×_X X_s ⟶ U`. -/
-abbrev residueFibreChartFst (U : SmallEtale B S hS X.1) :
-    (residueFibreChart f s U).1.left ⟶ U.1.left :=
-  (relativelyRepresentable_residueFibreι f s).snd U.1.hom
+abbrev residueFibreChartFst (U : SmallEtale B S hS X.obj) :
+    (residueFibreChart f s U).obj.left ⟶ U.obj.left :=
+  (relativelyRepresentable_residueFibreι f s).snd U.obj.hom
 
 /-- The projection `U ×_X X_s ⟶ Spec κ(s)`. -/
-def residueFibreChartSnd (U : SmallEtale B S hS X.1) :
-    (residueFibreChart f s U).1.left ⟶
+def residueFibreChartSnd (U : SmallEtale B S hS X.obj) :
+    (residueFibreChart f s U).obj.left ⟶
       (residueFieldValuedPoint B S hS T s).siteObject B S hS (yoneda.obj T) :=
-  yoneda.preimage ((relativelyRepresentable_residueFibreι f s).fst U.1.hom ≫ pullback.snd _ _)
+  yoneda.preimage ((relativelyRepresentable_residueFibreι f s).fst U.obj.hom ≫ pullback.snd _ _)
 
 /-- The chart of the fibre lies over the chart of `X`. -/
-theorem chartToSpace_residueFibreChart_comp (U : SmallEtale B S hS X.1) :
+theorem chartToSpace_residueFibreChart_comp (U : SmallEtale B S hS X.obj) :
     chartToSpace B S hS (residueFibre f s) (residueFibreChart f s U) ≫ residueFibreι f s =
       representedSpaceMap B S hS (residueFibreChartFst f s U) ≫ chartToSpace B S hS X U :=
-  ObjectProperty.hom_ext _ ((relativelyRepresentable_residueFibreι f s).w U.1.hom)
+  ObjectProperty.hom_ext _ ((relativelyRepresentable_residueFibreι f s).w U.obj.hom)
 
 /-- **The chart of the fibre is `U ×_T Spec κ(s)`**, in the big fppf site. -/
-theorem isPullback_residueFibreChart (U : SmallEtale B S hS X.1) :
+theorem isPullback_residueFibreChart (U : SmallEtale B S hS X.obj) :
     IsPullback (residueFibreChartFst f s U) (residueFibreChartSnd f s U)
-      (yoneda.preimage (U.1.hom ≫ f.hom)) (residueFieldValuedPoint B S hS T s).value := by
-  have h := ((relativelyRepresentable_residueFibreι f s).isPullback U.1.hom).flip.paste_vert
+      (yoneda.preimage (U.obj.hom ≫ f.hom)) (residueFieldValuedPoint B S hS T s).value := by
+  have h := ((relativelyRepresentable_residueFibreι f s).isPullback U.obj.hom).flip.paste_vert
     (IsPullback.of_hasPullback f.hom (yonedaEquiv.symm (residueFieldValuedPoint B S hS T s).value))
   exact IsPullback.of_map_of_faithful yoneda (IsPullback.of_eq h rfl (Functor.map_preimage _ _).symm
     (Functor.map_preimage _ _).symm (yonedaEquiv_symm_residueFieldValuedPoint_value s))
 
 /-- **The chart of the fibre is `U ×_T Spec κ(s)`**, as schemes. -/
-theorem isPullback_toScheme_residueFibreChart (U : SmallEtale B S hS X.1) :
+theorem isPullback_toScheme_residueFibreChart (U : SmallEtale B S hS X.obj) :
     IsPullback ((BigFppfOver.toScheme B S hS).map (residueFibreChartFst f s U))
       ((BigFppfOver.toScheme B S hS).map (residueFibreChartSnd f s U))
-      ((BigFppfOver.toScheme B S hS).map (yoneda.preimage (U.1.hom ≫ f.hom)))
+      ((BigFppfOver.toScheme B S hS).map (yoneda.preimage (U.obj.hom ≫ f.hom)))
       (((BigFppfOver.toScheme B S hS).obj T).fromSpecResidueField s) := by
   rw [← toScheme_map_residueFieldValuedPoint_value]
   exact (isPullback_residueFibreChart f s U).map (BigFppfOver.toScheme B S hS)
@@ -129,18 +131,18 @@ structure OpenAffineChartSquare where
   O : ((BigFppfOver.toScheme B S hS).obj T).Opens
   isAffineOpen_O : IsAffineOpen O
   /-- The chart of `X`. -/
-  U : SmallEtale B S hS X.1
+  U : SmallEtale B S hS X.obj
   isAffine_U : IsAffine (chartScheme U)
   /-- The factorization through `O`. -/
-  g : (SmallEtale.toOver B S hS X.1).obj U ⟶ chartOpenOver B S hS (idEtaleChart B S hS T) O
-  comm : U.1.hom ≫ f.hom = yoneda.map (g ≫ chartOpenOverι B S hS (idEtaleChart B S hS T) O)
+  g : (SmallEtale.toOver B S hS X.obj).obj U ⟶ chartOpenOver B S hS (idEtaleChart B S hS T) O
+  comm : U.obj.hom ≫ f.hom = yoneda.map (g ≫ chartOpenOverι B S hS (idEtaleChart B S hS T) O)
 
 namespace OpenAffineChartSquare
 
 variable {f} (c : OpenAffineChartSquare f)
 
 /-- The square of étale charts over `f` of an affine chart over an affine open. -/
-def toChartDiagram : ChartDiagram B S hS X.1 (yoneda.obj T) f.hom where
+def toChartDiagram : ChartDiagram B S hS X.obj (yoneda.obj T) f.hom where
   U := c.U
   V := (chartOpens B S hS (idEtaleChart B S hS T)).obj c.O
   g := c.g
@@ -155,7 +157,7 @@ instance isAffine_chartScheme_U : IsAffine (chartScheme c.toChartDiagram.U) := c
 instance isAffine_chartScheme_V : IsAffine (chartScheme c.toChartDiagram.V) := c.isAffineOpen_O
 
 /-- The composite `U ⟶ T` is the factorization through `O` followed by the inclusion. -/
-theorem preimage_comp_eq : yoneda.preimage (c.U.1.hom ≫ f.hom) =
+theorem preimage_comp_eq : yoneda.preimage (c.U.obj.hom ≫ f.hom) =
     c.g ≫ chartOpenOverι B S hS (idEtaleChart B S hS T) c.O :=
   yoneda.map_injective ((Functor.map_preimage _ _).trans c.comm)
 
@@ -216,32 +218,33 @@ end OpenAffineChartSquare
 scheme, whose chart `U ×_X X_s` of the fibre is affine, and `E ∈ D_QCoh(𝒪_X)`, the cohomology
 sheaves of `E` pulled back to `U ×_X X_s` vanish below `a` exactly when the base change
 `RΓ(U, E) ⊗^L_{Γ(U)} Γ(U ×_X X_s)` is bounded below by `a`. -/
-theorem forall_isZero_homology_residueFibreChart_iff (U : SmallEtale B S hS X.1)
+theorem forall_isZero_homology_residueFibreChart_iff (U : SmallEtale B S hS X.obj)
     [hU : IsAffine (chartScheme U)] [hW : IsAffine (chartScheme (residueFibreChart f s U))]
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (hE : QcohDerived B S hS X E) (a : ℤ) :
-    haveI : IsAffine ((BigFppfOver.toScheme B S hS).obj U.1.left) := hU
-    haveI : IsAffine ((BigFppfOver.toScheme B S hS).obj (residueFibreChart f s U).1.left) := hW
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) (hE : QcohDerived B S hS X
+        E) (a : ℤ) :
+    haveI : IsAffine ((BigFppfOver.toScheme B S hS).obj U.obj.left) := hU
+    haveI : IsAffine ((BigFppfOver.toScheme B S hS).obj (residueFibreChart f s U).obj.left) := hW
     (∀ i < a, IsZero ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS
-        (chartSpace B S hS (residueFibre f s) (residueFibreChart f s U)).1
-        (chartSpace B S hS (residueFibre f s) (residueFibreChart f s U)).2) i).obj
+        (chartSpace B S hS (residueFibre f s) (residueFibreChart f s U)).obj
+        (chartSpace B S hS (residueFibre f s) (residueFibreChart f s U)).property) i).obj
         ((smallEtaleDerivedModulePullback B S hS
           (chartToSpace B S hS (residueFibre f s) (residueFibreChart f s U))).obj
           ((smallEtaleDerivedModulePullback B S hS (residueFibreι f s)).obj E)))) ↔
       ((representedAffineDerivedExtension B S hS (residueFibreChartFst f s U)).functor.obj
-        ((representedAffineDerivedSections B S hS ((SmallEtale.toOver B S hS X.1).obj U)).obj
+        ((representedAffineDerivedSections B S hS ((SmallEtale.toOver B S hS X.obj).obj U)).obj
           ((smallEtaleDerivedModulePullback B S hS (chartToSpace B S hS X U)).obj E))).IsGE a := by
-  have : IsAffine ((BigFppfOver.toScheme B S hS).obj U.1.left) := hU
-  have : IsAffine ((BigFppfOver.toScheme B S hS).obj (residueFibreChart f s U).1.left) := hW
+  have : IsAffine ((BigFppfOver.toScheme B S hS).obj U.obj.left) := hU
+  have : IsAffine ((BigFppfOver.toScheme B S hS).obj (residueFibreChart f s U).obj.left) := hW
   let F := (smallEtaleDerivedModulePullback B S hS (chartToSpace B S hS X U)).obj E
   have hF : QcohDerived B S hS (chartSpace B S hS X U) F :=
     derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _ (chartToSpace B S hS X U) E hE
   have := isIso_representedAffineDerivedAdjunction_counit_app B S hS
-    ((SmallEtale.toOver B S hS X.1).obj U) F hF
-  let K := (representedAffineDerivedSections B S hS ((SmallEtale.toOver B S hS X.1).obj U)).obj F
+    ((SmallEtale.toOver B S hS X.obj).obj U) F hF
+  let K := (representedAffineDerivedSections B S hS ((SmallEtale.toOver B S hS X.obj).obj U)).obj F
   let e : (smallEtaleDerivedModulePullback B S hS
         (chartToSpace B S hS (residueFibre f s) (residueFibreChart f s U))).obj
         ((smallEtaleDerivedModulePullback B S hS (residueFibreι f s)).obj E) ≅
-      (representedAffineDerivedAssociated B S hS (residueFibreChart f s U).1.left).obj
+      (representedAffineDerivedAssociated B S hS (residueFibreChart f s U).obj.left).obj
         ((representedAffineDerivedExtension B S hS (residueFibreChartFst f s U)).functor.obj K) :=
     (smallEtaleDerivedModulePullbackCompIso B S hS _ _).app E ≪≫
       (smallEtaleDerivedModulePullbackCongr B S hS
@@ -250,16 +253,16 @@ theorem forall_isZero_homology_residueFibreChart_iff (U : SmallEtale B S hS X.1)
       (smallEtaleDerivedModulePullback B S hS
         (representedSpaceMap B S hS (residueFibreChartFst f s U))).mapIso
         (asIso ((representedAffineDerivedAdjunction B S hS
-          ((SmallEtale.toOver B S hS X.1).obj U)).counit.app F)).symm ≪≫
+          ((SmallEtale.toOver B S hS X.obj).obj U)).counit.app F)).symm ≪≫
       (representedAffineDerivedBaseChangeIso B S hS (residueFibreChartFst f s U)).app K
   rw [DerivedCategory.isGE_iff]
   refine forall_congr' fun i => imp_congr_right fun _ => ?_
   refine ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS
-        (chartSpace B S hS (residueFibre f s) (residueFibreChart f s U)).1
-        (chartSpace B S hS (residueFibre f s) (residueFibreChart f s U)).2) i).mapIso
+        (chartSpace B S hS (residueFibre f s) (residueFibreChart f s U)).obj
+        (chartSpace B S hS (residueFibre f s) (residueFibreChart f s U)).property) i).mapIso
     e).isZero_iff.trans ?_
   exact (((representedAffineAssociated B S hS
-    (residueFibreChart f s U).1.left).mapDerivedCategoryHomologyIso i).app
+    (residueFibreChart f s U).obj.left).mapDerivedCategoryHomologyIso i).app
       ((representedAffineDerivedExtension B S hS (residueFibreChartFst f s U)).functor.obj
         K)).isZero_iff.trans (isZero_representedAffineAssociated_obj_iff B S hS _ _)
 
@@ -342,7 +345,7 @@ end OpenAffineChartSquare
 
 
 /-- **The points of the fibre lie over `s`.** -/
-theorem pointsToScheme_pointsMap_residueFibreι (x : points B S hS (residueFibre f s).1) :
+theorem pointsToScheme_pointsMap_residueFibreι (x : points B S hS (residueFibre f s).obj) :
     pointsToScheme B S hS T (pointsMap B S hS _ f.hom
       (pointsMap B S hS _ (residueFibreι f s).hom x)) = s := by
   have h : (residueFibreι f s).hom ≫ f.hom =
@@ -356,15 +359,15 @@ theorem pointsToScheme_pointsMap_residueFibreι (x : points B S hS (residueFibre
   exact Scheme.fromSpecResidueField_apply _ _
 
 /-- A point of the fibre lies on the chart `U ×_X X_s` as soon as its image in `X` lies on `U`. -/
-theorem mem_range_residueFibreChart (U : SmallEtale B S hS X.1)
-    (x : points B S hS (residueFibre f s).1)
+theorem mem_range_residueFibreChart (U : SmallEtale B S hS X.obj)
+    (x : points B S hS (residueFibre f s).obj)
     (hx : pointsMap B S hS _ (residueFibreι f s).hom x ∈
       Set.range (pointsMap B S hS _ (chartToSpace B S hS X U).hom)) :
     x ∈ Set.range (pointsMap B S hS _
       (chartToSpace B S hS (residueFibre f s) (residueFibreChart f s U)).hom) := by
   obtain ⟨u, hu⟩ := hx
   obtain ⟨w, hw, -⟩ := exists_point_of_isPullback_presheaf B S hS
-    ((relativelyRepresentable_residueFibreι f s).isPullback U.1.hom) x u hu.symm
+    ((relativelyRepresentable_residueFibreι f s).isPullback U.obj.hom) x u hu.symm
   exact ⟨w, hw⟩
 
 namespace OpenAffineChartSquare
@@ -372,13 +375,13 @@ namespace OpenAffineChartSquare
 variable {f}
 
 /-- **Affine charts over an affine open pass through every point over it.** -/
-theorem exists_of_mem (x : points B S hS X.1) (O : ((BigFppfOver.toScheme B S hS).obj T).Opens)
+theorem exists_of_mem (x : points B S hS X.obj) (O : ((BigFppfOver.toScheme B S hS).obj T).Opens)
     (hO : IsAffineOpen O) (hx : pointsToScheme B S hS T (pointsMap B S hS _ f.hom x) ∈ O) :
     ∃ c : OpenAffineChartSquare f, c.O = O ∧
       x ∈ Set.range (pointsMap B S hS _ (chartToSpace B S hS X c.U).hom) := by
-  obtain ⟨U₀, a, ha_surj, ha_et⟩ := X.2.exists_atlas
-  obtain ⟨u, hu⟩ := (surjective_iff_surjective_pointsMap B S hS X.1 X.2 U₀ a).1 ha_surj x
-  let C₀ : SmallEtale B S hS X.1 := ⟨CostructuredArrow.mk a, ha_et⟩
+  obtain ⟨U₀, a, ha_surj, ha_et⟩ := X.property.exists_atlas
+  obtain ⟨u, hu⟩ := (surjective_iff_surjective_pointsMap B S hS X.obj X.property U₀ a).1 ha_surj x
+  let C₀ : SmallEtale B S hS X.obj := ⟨CostructuredArrow.mk a, ha_et⟩
   let uT : U₀ ⟶ T := yoneda.preimage (a ≫ f.hom)
   set g₀ := (BigFppfOver.toScheme B S hS).map uT
   set u₀ := pointsToScheme B S hS U₀ u
@@ -392,26 +395,26 @@ theorem exists_of_mem (x : points B S hS X.1) (O : ((BigFppfOver.toScheme B S hS
   let g' : chartOpenOver B S hS C₀ U' ⟶ chartOpenOver B S hS (idEtaleChart B S hS T) O :=
     Over.homMk (ObjectProperty.homMk (g₀.resLE O U' hU'le)) (by
       apply ObjectProperty.hom_ext
-      show g₀.resLE O U' hU'le ≫ O.ι ≫ T.hom.hom = U'.ι ≫ U₀.hom.hom
+      change g₀.resLE O U' hU'le ≫ O.ι ≫ T.hom.hom = U'.ι ≫ U₀.hom.hom
       rw [← Category.assoc, Scheme.Hom.resLE_comp_ι, Category.assoc]
       exact congrArg (U'.ι ≫ ·) (congrArg (fun φ => φ.hom) (Over.w uT)))
   have hg' : g' ≫ chartOpenOverι B S hS (idEtaleChart B S hS T) O =
       chartOpenOverι B S hS C₀ U' ≫ uT :=
     Over.OverMorphism.ext (ObjectProperty.hom_ext _ (Scheme.Hom.resLE_comp_ι _ _))
   refine ⟨⟨O, hO, (chartOpens B S hS C₀).obj U', hU', g', ?_⟩, rfl, ?_⟩
-  · show (yoneda.map (chartOpenOverι B S hS C₀ U') ≫ a) ≫ f.hom = _
+  · change (yoneda.map (chartOpenOverι B S hS C₀ U') ≫ a) ≫ f.hom = _
     have h1 : yoneda.map (chartOpenOverι B S hS C₀ U' ≫ uT) =
         yoneda.map (chartOpenOverι B S hS C₀ U') ≫ (a ≫ f.hom) :=
       (yoneda.map_comp _ _).trans (congrArg (CategoryStruct.comp _) (Functor.map_preimage _ _))
     exact (Category.assoc _ _ _).trans (h1.symm.trans (congrArg yoneda.map hg'.symm))
   · refine ⟨(pointsEquivScheme B S hS (chartOpenOver B S hS C₀ U')).symm ⟨u₀, huU'⟩, ?_⟩
-    show pointsMap B S hS _ (yoneda.map (chartOpenOverι B S hS C₀ U') ≫ a) _ = x
+    change pointsMap B S hS _ (yoneda.map (chartOpenOverι B S hS C₀ U') ≫ a) _ = x
     rw [pointsMap_comp, Function.comp_apply, ← hu]
     congr 1
     apply injective_pointsToScheme B S hS
     rw [pointsToScheme_pointsMap_yoneda]
     have h := (pointsEquivScheme B S hS (chartOpenOver B S hS C₀ U')).apply_symm_apply ⟨u₀, huU'⟩
-    show (BigFppfOver.toScheme B S hS).map (chartOpenOverι B S hS C₀ U')
+    change (BigFppfOver.toScheme B S hS).map (chartOpenOverι B S hS C₀ U')
       ((pointsEquivScheme B S hS (chartOpenOver B S hS C₀ U')) _) = u₀
     rw [h]
     rfl
@@ -431,7 +434,7 @@ theorem ker_appTop_eq_asIdeal_isoSpec {Y Z : Scheme.{u}} [IsAffine Y] [IsAffine 
   have hbot : (Y.isoSpec.hom y).asIdeal = ⊥ := by
     let := hY.toField
     exact Ideal.eq_bot_of_prime _
-  show RingHom.ker h.appTop.hom = Ideal.comap h.appTop.hom (Y.isoSpec.hom y).asIdeal
+  change RingHom.ker h.appTop.hom = Ideal.comap h.appTop.hom (Y.isoSpec.hom y).asIdeal
   rw [hbot, RingHom.ker_eq_comap_bot]
 
 
@@ -455,11 +458,11 @@ theorem exists_ker_residuePoint_eq (c : OpenAffineChartSquare f)
   rw [ker_appTop_eq_asIdeal_isoSpec (isField_siteObject (c.O.ι z)) _ y]
   have hy : c.residuePoint (c.O.ι z) hz y = z := by
     apply c.O.ι.isOpenEmbedding.injective
-    show (c.residueLift (c.O.ι z) hz ≫ c.O.ι) y = c.O.ι z
+    change (c.residueLift (c.O.ι z) hz ≫ c.O.ι) y = c.O.ι z
     rw [c.residueLift_fac]
     exact Scheme.fromSpecResidueField_apply _ _
   rw [hy]
-  show (((chartScheme c.toChartDiagram.V).isoSpec.inv ≫
+  change (((chartScheme c.toChartDiagram.V).isoSpec.inv ≫
     (chartScheme c.toChartDiagram.V).isoSpec.hom) p).asIdeal = p.asIdeal
   rw [Iso.inv_hom_id]
   rfl

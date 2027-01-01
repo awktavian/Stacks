@@ -143,7 +143,7 @@ form because every statement below needs the replacement performed before the st
 theorem exists_eq_of {d : ℕ} (g : grading L d) :
     ∃ a : powSections L d, g = ⟨DirectSum.of (powSections L) d a,
       Stacks.ExternalGrading.of_mem_summand d a⟩ := by
-  obtain ⟨a, ha⟩ := g.2
+  obtain ⟨a, ha⟩ := g.property
   exact ⟨a, Subtype.ext ha.symm⟩
 
 /-! ### The common preimage family -/

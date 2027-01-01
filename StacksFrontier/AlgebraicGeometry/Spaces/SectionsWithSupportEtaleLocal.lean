@@ -63,10 +63,10 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The inverse image of abelian sheaves along an étale morphism of algebraic spaces over `S`:
 restriction along postcomposition of étale charts with the morphism. -/
 abbrev etaleAbelianRestriction (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) :
-    Sheaf (SmallEtale.topology B S hS Y.1) AddCommGrpCat.{v} ⥤
-      Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{v} :=
+    Sheaf (SmallEtale.topology B S hS Y.obj) AddCommGrpCat.{v} ⥤
+      Sheaf (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{v} :=
   (smallEtalePostcomp B S hS f hf).sheafPushforwardContinuous AddCommGrpCat.{v}
-    (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Y.1)
+    (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS Y.obj)
 
 /-! ### The support of a section is unchanged by étale restriction -/
 
@@ -74,19 +74,19 @@ abbrev etaleAbelianRestriction (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) :
 largest open zero locus of the corresponding section of `F` over the postcomposite chart of `Y`.
 -/
 theorem largestOpenZeroLocus_etaleAbelianRestriction (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
-    (F : Sheaf (SmallEtale.topology B S hS Y.1) AddCommGrpCat.{v})
-    (U : SmallEtale B S hS X.1)
+    (F : Sheaf (SmallEtale.topology B S hS Y.obj) AddCommGrpCat.{v})
+    (U : SmallEtale B S hS X.obj)
     (σ : ((etaleAbelianRestriction.{v} B S hS f hf).obj F).obj.obj (op U)) :
-    largestOpenZeroLocus B S hS X.1 ((etaleAbelianRestriction.{v} B S hS f hf).obj F) U σ =
-      largestOpenZeroLocus B S hS Y.1 F ((smallEtalePostcomp B S hS f hf).obj U) σ := by
+    largestOpenZeroLocus B S hS X.obj ((etaleAbelianRestriction.{v} B S hS f hf).obj F) U σ =
+      largestOpenZeroLocus B S hS Y.obj F ((smallEtalePostcomp B S hS f hf).obj U) σ := by
   refine le_antisymm (fun x hx => ?_) ?_
   · obtain ⟨V, g, hzero, y, hy⟩ := hx
     exact ⟨(smallEtalePostcomp B S hS f hf).obj V,
       (smallEtalePostcomp B S hS f hf).map g, hzero, y, hy⟩
-  · exact le_zeroImages_of_forall_imageInOpen B S hS X.1
+  · exact le_zeroImages_of_forall_imageInOpen B S hS X.obj
       ((etaleAbelianRestriction.{v} B S hS f hf).obj F) U σ
-      (largestOpenZeroLocus B S hS Y.1 F ((smallEtalePostcomp B S hS f hf).obj U) σ)
-      (fun V g hg => (largestOpenZeroLocus_restrict_iff B S hS Y.1 F
+      (largestOpenZeroLocus B S hS Y.obj F ((smallEtalePostcomp B S hS f hf).obj U) σ)
+      (fun V g hg => (largestOpenZeroLocus_restrict_iff B S hS Y.obj F
         ((smallEtalePostcomp B S hS f hf).obj U) σ
         ((smallEtalePostcomp B S hS f hf).obj V)
         ((smallEtalePostcomp B S hS f hf).map g)).2 hg)
@@ -94,39 +94,39 @@ theorem largestOpenZeroLocus_etaleAbelianRestriction (f : X ⟶ Y) (hf : IsEtale
 /-- **The support of a section is étale-local.** The support of a section of `f⁻¹F` over an étale
 chart of `X` is its support as a section of `F` over the postcomposite chart of `Y`. -/
 theorem supportOfSection_etaleAbelianRestriction (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
-    (F : Sheaf (SmallEtale.topology B S hS Y.1) AddCommGrpCat.{v})
-    (U : SmallEtale B S hS X.1)
+    (F : Sheaf (SmallEtale.topology B S hS Y.obj) AddCommGrpCat.{v})
+    (U : SmallEtale B S hS X.obj)
     (σ : ((etaleAbelianRestriction.{v} B S hS f hf).obj F).obj.obj (op U)) :
-    supportOfSection B S hS X.1 ((etaleAbelianRestriction.{v} B S hS f hf).obj F) U σ =
-      supportOfSection B S hS Y.1 F ((smallEtalePostcomp B S hS f hf).obj U) σ :=
+    supportOfSection B S hS X.obj ((etaleAbelianRestriction.{v} B S hS f hf).obj F) U σ =
+      supportOfSection B S hS Y.obj F ((smallEtalePostcomp B S hS f hf).obj U) σ :=
   congrArg (fun W : TopologicalSpace.Opens
-      (points B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj U))) => W.1ᶜ)
+      (points B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj U))) => W.carrierᶜ)
     (largestOpenZeroLocus_etaleAbelianRestriction B S hS f hf F U σ)
 
 /-- The points of a chart of `X` lying over a set `T` of points of `Y` are those lying over its
 inverse image in the points of `X`. -/
 theorem preimage_pointsMap_smallEtalePostcomp_obj_hom (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
-    (T : Set (points B S hS Y.1)) (U : SmallEtale B S hS X.1) :
-    pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS Y.1).obj
+    (T : Set (points B S hS Y.obj)) (U : SmallEtale B S hS X.obj) :
+    pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS Y.obj).obj
           ((smallEtalePostcomp B S hS f hf).obj U)))
         ((smallEtalePostcomp B S hS f hf).obj U).obj.hom ⁻¹' T =
-      pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj U)) U.obj.hom ⁻¹'
-        (pointsMap B S hS X.1 f.hom ⁻¹' T) :=
+      pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj U)) U.obj.hom ⁻¹'
+        (pointsMap B S hS X.obj f.hom ⁻¹' T) :=
   congrArg (fun g => g ⁻¹' T)
-    (pointsMap_comp B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj U))
+    (pointsMap_comp B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj U))
       U.obj.hom f.hom)
 
 /-- A section of `f⁻¹F` over an étale chart of `X` is supported on the inverse image of a set `T`
 of points of `Y` exactly when the corresponding section of `F` over the postcomposite chart is
 supported on `T`. -/
 theorem sectionSupportedOn_etaleAbelianRestriction_iff (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
-    (T : Set (points B S hS Y.1))
-    (F : Sheaf (SmallEtale.topology B S hS Y.1) AddCommGrpCat.{v})
-    (U : SmallEtale B S hS X.1)
+    (T : Set (points B S hS Y.obj))
+    (F : Sheaf (SmallEtale.topology B S hS Y.obj) AddCommGrpCat.{v})
+    (U : SmallEtale B S hS X.obj)
     (σ : ((etaleAbelianRestriction.{v} B S hS f hf).obj F).obj.obj (op U)) :
-    SectionSupportedOn B S hS X.1 (pointsMap B S hS X.1 f.hom ⁻¹' T)
+    SectionSupportedOn B S hS X.obj (pointsMap B S hS X.obj f.hom ⁻¹' T)
         ((etaleAbelianRestriction.{v} B S hS f hf).obj F) U σ ↔
-      SectionSupportedOn B S hS Y.1 T F ((smallEtalePostcomp B S hS f hf).obj U) σ := by
+      SectionSupportedOn B S hS Y.obj T F ((smallEtalePostcomp B S hS f hf).obj U) σ := by
   unfold SectionSupportedOn
   rw [supportOfSection_etaleAbelianRestriction B S hS f hf F U σ,
     preimage_pointsMap_smallEtalePostcomp_obj_hom B S hS f hf T U]
@@ -137,21 +137,21 @@ theorem sectionSupportedOn_etaleAbelianRestriction_iff (f : X ⟶ Y) (hf : IsEta
 /-- The subsheaf of sections with support in a set `T` of points of `Y` commutes with inverse
 image along an étale morphism. -/
 def sectionsWithSupportSheafEtaleRestrictionIso (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
-    (T : Set (points B S hS Y.1))
-    (F : Sheaf (SmallEtale.topology B S hS Y.1) AddCommGrpCat.{v}) :
-    (etaleAbelianRestriction.{v} B S hS f hf).obj (sectionsWithSupportSheaf B S hS Y.1 T F) ≅
-      sectionsWithSupportSheaf B S hS X.1 (pointsMap B S hS X.1 f.hom ⁻¹' T)
+    (T : Set (points B S hS Y.obj))
+    (F : Sheaf (SmallEtale.topology B S hS Y.obj) AddCommGrpCat.{v}) :
+    (etaleAbelianRestriction.{v} B S hS f hf).obj (sectionsWithSupportSheaf B S hS Y.obj T F) ≅
+      sectionsWithSupportSheaf B S hS X.obj (pointsMap B S hS X.obj f.hom ⁻¹' T)
         ((etaleAbelianRestriction.{v} B S hS f hf).obj F) :=
-  (fullyFaithfulSheafToPresheaf (SmallEtale.topology B S hS X.1)
+  (fullyFaithfulSheafToPresheaf (SmallEtale.topology B S hS X.obj)
       AddCommGrpCat.{v}).preimageIso
     (NatIso.ofComponents
       (fun U => AddEquiv.toAddCommGrpIso
         { toFun := fun σ =>
-            ⟨σ.1, (sectionSupportedOn_etaleAbelianRestriction_iff
-              B S hS f hf T F U.unop σ.1).2 σ.2⟩
+            ⟨σ.val, (sectionSupportedOn_etaleAbelianRestriction_iff
+              B S hS f hf T F U.unop σ.val).2 σ.property⟩
           invFun := fun σ =>
-            ⟨σ.1, (sectionSupportedOn_etaleAbelianRestriction_iff
-              B S hS f hf T F U.unop σ.1).1 σ.2⟩
+            ⟨σ.val, (sectionSupportedOn_etaleAbelianRestriction_iff
+              B S hS f hf T F U.unop σ.val).1 σ.property⟩
           left_inv := fun _ => Subtype.ext rfl
           right_inv := fun _ => Subtype.ext rfl
           map_add' := fun _ _ => Subtype.ext rfl })
@@ -160,23 +160,23 @@ def sectionsWithSupportSheafEtaleRestrictionIso (f : X ⟶ Y) (hf : IsEtale B S 
 /-- **Sections with support commute with étale restriction**, as a natural isomorphism of
 functors from abelian sheaves on `Y_étale` to abelian sheaves on `X_étale`. -/
 def sectionsWithSupportEtaleRestrictionIso (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
-    (T : Set (points B S hS Y.1)) :
-    sectionsWithSupport.{v} B S hS Y.1 T ⋙ etaleAbelianRestriction.{v} B S hS f hf ≅
+    (T : Set (points B S hS Y.obj)) :
+    sectionsWithSupport.{v} B S hS Y.obj T ⋙ etaleAbelianRestriction.{v} B S hS f hf ≅
       etaleAbelianRestriction.{v} B S hS f hf ⋙
-        sectionsWithSupport.{v} B S hS X.1 (pointsMap B S hS X.1 f.hom ⁻¹' T) :=
+        sectionsWithSupport.{v} B S hS X.obj (pointsMap B S hS X.obj f.hom ⁻¹' T) :=
   NatIso.ofComponents (sectionsWithSupportSheafEtaleRestrictionIso B S hS f hf T)
     (fun _ => by refine Sheaf.hom_ext ?_; ext U σ; rfl)
 
 /-- The comparison isomorphism is an identification of subsheaves of `f⁻¹F`: it is compatible
 with the inclusions of the sections with support into the ambient sheaf. -/
 theorem sectionsWithSupportEtaleRestrictionIso_hom_app_comp_inclusion
-    (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) (T : Set (points B S hS Y.1))
-    (F : Sheaf (SmallEtale.topology B S hS Y.1) AddCommGrpCat.{v}) :
+    (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) (T : Set (points B S hS Y.obj))
+    (F : Sheaf (SmallEtale.topology B S hS Y.obj) AddCommGrpCat.{v}) :
     (sectionsWithSupportEtaleRestrictionIso.{v} B S hS f hf T).hom.app F ≫
-        sectionsWithSupportSheafInclusion B S hS X.1 (pointsMap B S hS X.1 f.hom ⁻¹' T)
+        sectionsWithSupportSheafInclusion B S hS X.obj (pointsMap B S hS X.obj f.hom ⁻¹' T)
           ((etaleAbelianRestriction.{v} B S hS f hf).obj F) =
       (etaleAbelianRestriction.{v} B S hS f hf).map
-        (sectionsWithSupportSheafInclusion B S hS Y.1 T F) := by
+        (sectionsWithSupportSheafInclusion B S hS Y.obj T F) := by
   refine Sheaf.hom_ext ?_
   ext U σ
   rfl
@@ -194,13 +194,13 @@ def closedSectionsWithSupportEtaleRestrictionIso {W Z : AlgebraicSpaces B S hS}
     (hk : IsPullback k.hom iX.hom iY.hom f.hom) :
     closedSectionsWithSupport.{v} B S hS iY ⋙ etaleAbelianRestriction.{v} B S hS f hf ≅
       etaleAbelianRestriction.{v} B S hS f hf ⋙ closedSectionsWithSupport.{v} B S hS iX :=
-  haveI hrange : Set.range (pointsMap B S hS W.1 iX.hom) =
-      pointsMap B S hS X.1 f.hom ⁻¹' Set.range (pointsMap B S hS Z.1 iY.hom) := by
+  haveI hrange : Set.range (pointsMap B S hS W.obj iX.hom) =
+      pointsMap B S hS X.obj f.hom ⁻¹' Set.range (pointsMap B S hS Z.obj iY.hom) := by
     simpa using (preimage_image_pointsMap_of_isPullback B S hS hk Set.univ).symm
   (sectionsWithSupportEtaleRestrictionIso.{v} B S hS f hf
-      (Set.range (pointsMap B S hS Z.1 iY.hom))).trans
+      (Set.range (pointsMap B S hS Z.obj iY.hom))).trans
     (Functor.isoWhiskerLeft (etaleAbelianRestriction.{v} B S hS f hf)
-      (eqToIso (congrArg (sectionsWithSupport.{v} B S hS X.1) hrange.symm)))
+      (eqToIso (congrArg (sectionsWithSupport.{v} B S hS X.obj) hrange.symm)))
 
 end AlgebraicGeometry.Space
 

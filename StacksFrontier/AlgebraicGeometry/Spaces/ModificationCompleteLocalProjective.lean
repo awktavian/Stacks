@@ -72,7 +72,7 @@ theorem existsUnique_algebraization_adicFibre (A : Type u) [CommRing A] [IsNoeth
     (g_compatible : ∀ n,
       adicFibreSucc A I B hS hSn fX n ≫ g (n + 1) = g n ≫ adicFibreSucc A I B hS hSn fY n) :
     ∃! algebraization : {f : X ⟶ Y // f ≫ fY = fX},
-      ∀ n, adicFibreMap A I B hS hSn algebraization.1 algebraization.2 n = g n :=
+      ∀ n, adicFibreMap A I B hS hSn algebraization.val algebraization.property n = g n :=
   existsUnique_algebraization_of_adicFibre_of_closedSubspaceTowerAlgebraizes A I B hS hSn
     inferInstance
     (fun _ f => closedSubspaceTowerAlgebraizes_of_existence _ _ f

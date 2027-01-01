@@ -301,7 +301,7 @@ theorem base_planeCubicProjection_planeCubicGenericPoint (k : Type u) [Field k] 
         MvPolynomial (Fin 2) k)) = 0 := fun i => by
     by_contra hne
     exact notMem_asHomogeneousIdeal_base_planeCubicGenericPoint k a
-      (DirectSum.decompose (MvPolynomial.homogeneousSubmodule (Fin 2) k) y i).2 hne (hcomp i)
+      (DirectSum.decompose (MvPolynomial.homogeneousSubmodule (Fin 2) k) y i).property hne (hcomp i)
   rw [← DirectSum.sum_support_decompose (MvPolynomial.homogeneousSubmodule (Fin 2) k) y]
   exact Finset.sum_eq_zero fun i _ => hzero i
 

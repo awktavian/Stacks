@@ -45,6 +45,16 @@ Everything lives in the namespace `Crystalline.GlobalCrystallineSituation.SmallS
   functor is an exact functor of triangulated categories
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyBigAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyOpensAddCommGrpCat
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated AlgebraicGeometry
@@ -71,14 +81,17 @@ private theorem smul_id_map_eq_zero {C D : Type*} [Category C] [Category D] [Pre
 section Object
 
 variable (S : GlobalCrystallineSituation.{u})
-  [HasDerivedCategory.{w} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})]
+  [haveI := instHasSheafifyOpensAddCommGrpCat S;
+    HasDerivedCategory.{w} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})]
 
 /-- **The object-level reading of [Stacks, Tag 07Q9]'s conclusion for a morphism `α` of
 `D⁺(Ab(X_Zar))`**: in every distinguished triangle `A ⟶ B ⟶ E ⟶ A⟦1⟧` on `α`, the scalar `q`
 annihilates the identity of `E` itself, not merely the identities of its cohomology sheaves. -/
 def ObjectAnnihilation07Q9 (q : ℕ)
-    {A B : DerivedCategory.Plus (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})}
+    {A B : haveI := instHasSheafifyOpensAddCommGrpCat S;
+      DerivedCategory.Plus (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})}
     (α : A ⟶ B) : Prop :=
+  haveI := instHasSheafifyOpensAddCommGrpCat S
   ∀ (E : DerivedCategory.Plus (Sheaf (opensTopology S) AddCommGrpCat.{u + 1}))
     (v : B ⟶ E) (wE : E ⟶ A⟦(1 : ℤ)⟧),
     Triangle.mk α v wE ∈
@@ -87,7 +100,8 @@ def ObjectAnnihilation07Q9 (q : ℕ)
 
 /-- **The object-level reading implies the cohomology-sheaf reading.** -/
 theorem annihilation07Q9_of_objectAnnihilation07Q9 (q : ℕ)
-    {A B : DerivedCategory.Plus (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})} {α : A ⟶ B}
+    {A B : haveI := instHasSheafifyOpensAddCommGrpCat S;
+      DerivedCategory.Plus (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})} {α : A ⟶ B}
     (h : ObjectAnnihilation07Q9 S q α) :
     Annihilation07Q9 S q α := by
   intro E v wE hT j
@@ -100,8 +114,10 @@ end Object
 section Transport
 
 variable (S S' : GlobalCrystallineSituation.{u})
-  [HasDerivedCategory.{w} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})]
-  [HasDerivedCategory.{w'} (Sheaf (opensTopology S') AddCommGrpCat.{u + 1})]
+  [haveI := instHasSheafifyOpensAddCommGrpCat S;
+    HasDerivedCategory.{w} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})]
+  [haveI := instHasSheafifyOpensAddCommGrpCat S';
+    HasDerivedCategory.{w'} (Sheaf (opensTopology S') AddCommGrpCat.{u + 1})]
 
 /-- Every distinguished triangle on `G.map α` has third vertex isomorphic to `G` of the third
 vertex of a distinguished triangle on `α`. -/
@@ -123,8 +139,11 @@ private theorem exists_cone_iso_map {C D : Type*} [Category C] [Category D] [Pre
 
 /-- **The object-level annihilation transports along any additive triangulated functor.** -/
 theorem objectAnnihilation07Q9_map (q : ℕ)
-    {A B : DerivedCategory.Plus (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})} {α : A ⟶ B}
-    (G : DerivedCategory.Plus (Sheaf (opensTopology S) AddCommGrpCat.{u + 1}) ⥤
+    {A B : haveI := instHasSheafifyOpensAddCommGrpCat S;
+      DerivedCategory.Plus (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})} {α : A ⟶ B}
+    (G : haveI := instHasSheafifyOpensAddCommGrpCat S;
+      haveI := instHasSheafifyOpensAddCommGrpCat S';
+      DerivedCategory.Plus (Sheaf (opensTopology S) AddCommGrpCat.{u + 1}) ⥤
       DerivedCategory.Plus (Sheaf (opensTopology S') AddCommGrpCat.{u + 1}))
     [G.Additive] [G.CommShift ℤ] [G.IsTriangulated]
     (h : ObjectAnnihilation07Q9 S q α) :
@@ -137,8 +156,11 @@ theorem objectAnnihilation07Q9_map (q : ℕ)
 /-- **The object-level annihilation of `α` gives the cohomology-sheaf annihilation of `G.map α`**
 for any additive triangulated functor `G`. -/
 theorem annihilation07Q9_map_of_objectAnnihilation07Q9 (q : ℕ)
-    {A B : DerivedCategory.Plus (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})} {α : A ⟶ B}
-    (G : DerivedCategory.Plus (Sheaf (opensTopology S) AddCommGrpCat.{u + 1}) ⥤
+    {A B : haveI := instHasSheafifyOpensAddCommGrpCat S;
+      DerivedCategory.Plus (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})} {α : A ⟶ B}
+    (G : haveI := instHasSheafifyOpensAddCommGrpCat S;
+      haveI := instHasSheafifyOpensAddCommGrpCat S';
+      DerivedCategory.Plus (Sheaf (opensTopology S) AddCommGrpCat.{u + 1}) ⥤
       DerivedCategory.Plus (Sheaf (opensTopology S') AddCommGrpCat.{u + 1}))
     [G.Additive] [G.CommShift ℤ] [G.IsTriangulated]
     (h : ObjectAnnihilation07Q9 S q α) :
@@ -150,13 +172,18 @@ cohomology.**  Suppose for every degree `j` and every object `K` the cohomology 
 is isomorphic to `R(ℋ^j K)` for an additive `R : Ab(X_Zar) ⥤ Ab(X'_Zar)`.  Then
 `Annihilation07Q9` for `α` gives `Annihilation07Q9` for `G.map α`, with the same `q`. -/
 theorem annihilation07Q9_map_of_homologyIso (q : ℕ)
-    {A B : DerivedCategory.Plus (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})} {α : A ⟶ B}
-    (G : DerivedCategory.Plus (Sheaf (opensTopology S) AddCommGrpCat.{u + 1}) ⥤
+    {A B : haveI := instHasSheafifyOpensAddCommGrpCat S;
+      DerivedCategory.Plus (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})} {α : A ⟶ B}
+    (G : haveI := instHasSheafifyOpensAddCommGrpCat S;
+      haveI := instHasSheafifyOpensAddCommGrpCat S';
+      DerivedCategory.Plus (Sheaf (opensTopology S) AddCommGrpCat.{u + 1}) ⥤
       DerivedCategory.Plus (Sheaf (opensTopology S') AddCommGrpCat.{u + 1}))
     [G.CommShift ℤ] [G.IsTriangulated]
     (R : Sheaf (opensTopology S) AddCommGrpCat.{u + 1} ⥤
       Sheaf (opensTopology S') AddCommGrpCat.{u + 1}) [R.Additive]
-    (e : ∀ (j : ℤ) (K : DerivedCategory.Plus (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})),
+    (e : haveI := instHasSheafifyOpensAddCommGrpCat S;
+      haveI := instHasSheafifyOpensAddCommGrpCat S';
+      ∀ (j : ℤ) (K : DerivedCategory.Plus (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})),
       (DerivedCategory.Plus.homologyFunctor
           (Sheaf (opensTopology S') AddCommGrpCat.{u + 1}) j).obj (G.obj K) ≅
         R.obj ((DerivedCategory.Plus.homologyFunctor
@@ -178,30 +205,41 @@ end Transport
 section ZariskiPushforward
 
 variable (S S' : GlobalCrystallineSituation.{u}) (fX : S.X ⟶ S'.X)
-  [HasDerivedCategory.{w} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})]
-  [HasDerivedCategory.{w'} (Sheaf (opensTopology S') AddCommGrpCat.{u + 1})]
+  [haveI := instHasSheafifyOpensAddCommGrpCat S;
+    HasDerivedCategory.{w} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})]
+  [haveI := instHasSheafifyOpensAddCommGrpCat S';
+    HasDerivedCategory.{w'} (Sheaf (opensTopology S') AddCommGrpCat.{u + 1})]
 
 /-- `Rf_{Zar, *}` is additive. -/
 instance additive_derivedZariskiPushforwardFunctor :
     (derivedZariskiPushforwardFunctor S S' fX).Additive :=
+  haveI := instHasSheafifyOpensAddCommGrpCat S'
+  haveI := instHasSheafifyOpensAddCommGrpCat S
   inferInstanceAs (zariskiPushforward S S' fX).rightDerivedFunctorPlus.Additive
 
 /-- `Rf_{Zar, *}` commutes with the shift. -/
 instance commShift_derivedZariskiPushforwardFunctor :
     (derivedZariskiPushforwardFunctor S S' fX).CommShift ℤ :=
+  haveI := instHasSheafifyOpensAddCommGrpCat S'
+  haveI := instHasSheafifyOpensAddCommGrpCat S
   inferInstanceAs ((zariskiPushforward S S' fX).rightDerivedFunctorPlus.CommShift ℤ)
 
 /-- **`Rf_{Zar, *}` is an exact functor of triangulated categories**, [Stacks, Tag 0159]. -/
 instance isTriangulated_derivedZariskiPushforwardFunctor :
     (derivedZariskiPushforwardFunctor S S' fX).IsTriangulated :=
+  haveI := instHasSheafifyOpensAddCommGrpCat S'
+  haveI := instHasSheafifyOpensAddCommGrpCat S
   inferInstanceAs (zariskiPushforward S S' fX).rightDerivedFunctorPlus.IsTriangulated
 
 /-- **The object-level annihilation pushed along `Rf_{Zar, *}`.**  If every cone of `α` is killed
 by `q` as an object, then `Rf_{Zar, *}α` satisfies `Annihilation07Q9` for `q`. -/
 theorem annihilation07Q9_derivedZariskiPushforward_map_of_object (q : ℕ)
-    {A B : DerivedCategory.Plus (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})} {α : A ⟶ B}
+    {A B : haveI := instHasSheafifyOpensAddCommGrpCat S;
+      DerivedCategory.Plus (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})} {α : A ⟶ B}
     (h : ObjectAnnihilation07Q9 S q α) :
     Annihilation07Q9 S' q ((derivedZariskiPushforwardFunctor S S' fX).map α) :=
+  haveI := instHasSheafifyOpensAddCommGrpCat S
+  haveI := instHasSheafifyOpensAddCommGrpCat S'
   annihilation07Q9_map_of_objectAnnihilation07Q9 S S' q
     (derivedZariskiPushforwardFunctor S S' fX) h
 
@@ -209,8 +247,11 @@ theorem annihilation07Q9_derivedZariskiPushforward_map_of_object (q : ℕ)
 `ℋ^j(Rf_{Zar, *}K) ≅ f_{Zar, *}(ℋ^j K)` for every degree `j` and every object `K`, then
 `Annihilation07Q9` for `α` gives `Annihilation07Q9` for `Rf_{Zar, *}α`, with the same `q`. -/
 theorem annihilation07Q9_derivedZariskiPushforward_map_of_homologyIso (q : ℕ)
-    {A B : DerivedCategory.Plus (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})} {α : A ⟶ B}
-    (e : ∀ (j : ℤ) (K : DerivedCategory.Plus (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})),
+    {A B : haveI := instHasSheafifyOpensAddCommGrpCat S;
+      DerivedCategory.Plus (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})} {α : A ⟶ B}
+    (e : haveI := instHasSheafifyOpensAddCommGrpCat S;
+      haveI := instHasSheafifyOpensAddCommGrpCat S';
+      ∀ (j : ℤ) (K : DerivedCategory.Plus (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})),
       (DerivedCategory.Plus.homologyFunctor
           (Sheaf (opensTopology S') AddCommGrpCat.{u + 1}) j).obj
             ((derivedZariskiPushforwardFunctor S S' fX).obj K) ≅
@@ -218,6 +259,8 @@ theorem annihilation07Q9_derivedZariskiPushforward_map_of_homologyIso (q : ℕ)
           (Sheaf (opensTopology S) AddCommGrpCat.{u + 1}) j).obj K))
     (h : Annihilation07Q9 S q α) :
     Annihilation07Q9 S' q ((derivedZariskiPushforwardFunctor S S' fX).map α) :=
+  haveI := instHasSheafifyOpensAddCommGrpCat S
+  haveI := instHasSheafifyOpensAddCommGrpCat S'
   annihilation07Q9_map_of_homologyIso S S' q (derivedZariskiPushforwardFunctor S S' fX)
     (zariskiPushforward S S' fX) e h
 

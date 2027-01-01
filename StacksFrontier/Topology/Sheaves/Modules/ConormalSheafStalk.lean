@@ -104,7 +104,7 @@ theorem kernelIdeal_le_comap_germ (U : Opens X) (hx : x ∈ U) :
     kernelIdeal φ (op U) ≤ (stalkKernelIdeal φ x).comap (A.germ U x hx).hom := by
   intro a ha
   have h := TopCat.Presheaf.stalkFunctor_map_germ_apply U x hx φ a
-  show ((TopCat.Presheaf.stalkFunctor CommRingCat.{u} x).map φ).hom
+  change ((TopCat.Presheaf.stalkFunctor CommRingCat.{u} x).map φ).hom
     ((A.germ U x hx).hom a) = 0
   refine h.trans ?_
   rw [show φ.app (op U) a = 0 from ha]
@@ -135,7 +135,7 @@ of its germ. -/
 theorem germCotangentMap_toCotangent (U : Opens X) (hx : x ∈ U) (a : kernelIdeal φ (op U)) :
     germCotangentMap φ x U hx ((kernelIdeal φ (op U)).toCotangent a) =
       (stalkKernelIdeal φ x).toCotangent
-        ⟨(A.germ U x hx).hom a, kernelIdeal_le_comap_germ φ x U hx a.2⟩ := rfl
+        ⟨(A.germ U x hx).hom a, kernelIdeal_le_comap_germ φ x U hx a.property⟩ := rfl
 
 /-- The comparison map on sections is compatible with restriction to a smaller neighbourhood
 of `x`. -/
@@ -144,7 +144,7 @@ theorem germCotangentMap_map {U V : Opens X} (i : V ⟶ U) (hV : x ∈ V)
     germCotangentMap φ x V hV ((conormalPresheafOverSource φ).map i.op c) =
       germCotangentMap φ x U (i.le hV) c := by
   obtain ⟨a, rfl⟩ := (kernelIdeal φ (op U)).toCotangent_surjective c
-  show (stalkKernelIdeal φ x).toCotangent ⟨(A.germ V x hV).hom ((A.map i.op).hom a), _⟩ =
+  change (stalkKernelIdeal φ x).toCotangent ⟨(A.germ V x hV).hom ((A.map i.op).hom a), _⟩ =
     (stalkKernelIdeal φ x).toCotangent ⟨(A.germ U x (i.le hV)).hom a, _⟩
   congr 1
   ext
@@ -163,11 +163,11 @@ def conormalStalkCocone :
   pt := AddCommGrpCat.of (stalkKernelIdeal φ x).Cotangent
   ι :=
     { app := fun V => AddCommGrpCat.ofHom
-        (AddMonoidHom.mk' (germCotangentMap φ x V.unop.1 V.unop.2) (map_add _))
+        (AddMonoidHom.mk' (germCotangentMap φ x V.unop.val V.unop.property) (map_add _))
       naturality := by
         intro V W f
         ext c
-        exact germCotangentMap_map φ x ((OpenNhds.inclusion x).map f.unop) W.unop.2 c }
+        exact germCotangentMap_map φ x ((OpenNhds.inclusion x).map f.unop) W.unop.property c }
 
 /-- The comparison homomorphism from the stalk at `x` of the presheaf `U ↦ I(U)/I(U)²` to the
 conormal module `Iₓ/Iₓ²` of the kernel of the map on stalks. -/
@@ -199,7 +199,7 @@ theorem exists_germ_eq_of_mem_stalkKernelIdeal (y : ToType (A.stalk x))
   obtain ⟨W, hW, iU, iU', hWe⟩ := B.germ_eq x hU hU (φ.app (op U) a) 0
     (h0.trans (map_zero (B.germ U x hU).hom).symm)
   refine ⟨W, hW, (A.map iU.op).hom a, ?_, ?_⟩
-  · show φ.app (op W) ((A.map iU.op).hom a) = 0
+  · change φ.app (op W) ((A.map iU.op).hom a) = 0
     refine (φ.naturality_apply iU.op a).trans ?_
     exact hWe.trans (map_zero (B.map iU'.op).hom)
   · exact TopCat.Presheaf.germ_res_apply A iU x hW a
@@ -250,7 +250,7 @@ theorem conormalStalkHom_surjective : Function.Surjective (conormalStalkHom φ x
   intro z
   obtain ⟨y, rfl⟩ := (stalkKernelIdeal φ x).toCotangent_surjective z
   obtain ⟨U, hU, a, ha, hay⟩ :=
-    exists_germ_eq_of_mem_stalkKernelIdeal φ x (y : ToType (A.stalk x)) y.2
+    exists_germ_eq_of_mem_stalkKernelIdeal φ x (y : ToType (A.stalk x)) y.property
   refine ⟨TopCat.Presheaf.germ (C := AddCommGrpCat.{u})
     (conormalPresheafOverSource φ).presheaf U x hU
     ((kernelIdeal φ (op U)).toCotangent ⟨a, ha⟩), ?_⟩
@@ -267,7 +267,7 @@ theorem conormalStalkHom_injective : Function.Injective (conormalStalkHom φ x) 
   obtain ⟨a, rfl⟩ := (kernelIdeal φ (op U)).toCotangent_surjective c
   have hξ' := (conormalStalkHom_germ φ x U hU _).symm.trans hξ
   have hsq := (Ideal.toCotangent_eq_zero (stalkKernelIdeal φ x)
-    ⟨(A.germ U x hU).hom (a : A.obj (op U)), kernelIdeal_le_comap_germ φ x U hU a.2⟩).mp hξ'
+    ⟨(A.germ U x hU).hom (a : A.obj (op U)), kernelIdeal_le_comap_germ φ x U hU a.property⟩).mp hξ'
   obtain ⟨V, hV, s, hs, hsg⟩ := exists_germ_eq_of_mem_stalkKernelIdeal_sq φ x _ hsq
   obtain ⟨W, hW, iU, iV, hWe⟩ := A.germ_eq x hU hV (a : A.obj (op U)) s hsg.symm
   have hmem : (A.map iU.op).hom (a : A.obj (op U)) ∈ kernelIdeal φ (op W) ^ 2 := by
@@ -276,7 +276,7 @@ theorem conormalStalkHom_injective : Function.Injective (conormalStalkHom φ x) 
   have hzero : ((conormalPresheafOverSource φ).presheaf.map iU.op).hom
       ((kernelIdeal φ (op U)).toCotangent a) = 0 :=
     (Ideal.toCotangent_eq_zero (kernelIdeal φ (op W))
-      ⟨(A.map iU.op).hom (a : A.obj (op U)), map_kernel φ iU.op a.2⟩).mpr hmem
+      ⟨(A.map iU.op).hom (a : A.obj (op U)), map_kernel φ iU.op a.property⟩).mpr hmem
   refine (TopCat.Presheaf.germ_res_apply (C := AddCommGrpCat.{u})
     (conormalPresheafOverSource φ).presheaf iU x hW
     ((kernelIdeal φ (op U)).toCotangent a)).symm.trans ?_
@@ -337,7 +337,7 @@ theorem conormalPresheafStalkLinearEquiv_germ_toCotangent (U : Opens X) (hx : x 
         (conormalPresheafOverSource φ).presheaf U x hx
         ((kernelIdeal φ (op U)).toCotangent a)) =
       (stalkKernelIdeal φ x).toCotangent
-        ⟨(A.germ U x hx).hom a, kernelIdeal_le_comap_germ φ x U hx a.2⟩ :=
+        ⟨(A.germ U x hx).hom a, kernelIdeal_le_comap_germ φ x U hx a.property⟩ :=
   conormalStalkHom_germ φ x U hx _
 
 /-! ### The stalk of a locally surjective morphism -/
@@ -520,10 +520,10 @@ theorem conormalSheafStalkLinearEquiv_germ_toAssociatedModule (U : Opens X) (hx 
             ((kernelIdeal φ.hom (op U)).toCotangent a))) =
       (stalkKernelIdeal φ.hom x).toCotangent
         ⟨(TopCat.Presheaf.germ A.obj U x hx).hom a,
-          kernelIdeal_le_comap_germ φ.hom x U hx a.2⟩ := by
+          kernelIdeal_le_comap_germ φ.hom x U hx a.property⟩ := by
   have hE := conormalSheafStalkSheafifyLinearEquiv_germ A B φ x U hx
     ((kernelIdeal φ.hom (op U)).toCotangent a)
-  show conormalPresheafStalkLinearEquiv φ.hom x
+  change conormalPresheafStalkLinearEquiv φ.hom x
     ((conormalSheafStalkSheafifyLinearEquiv A B φ x).symm _) = _
   rw [← hE, LinearEquiv.symm_apply_apply]
   exact conormalPresheafStalkLinearEquiv_germ_toCotangent φ.hom x U hx a
@@ -540,7 +540,7 @@ theorem conormalSheafStalkLinearEquiv_germ_conormalClass
           (conormalClass (Opens.grothendieckTopology X) R A B a φ (op U) y)) =
       (stalkKernelIdeal φ.hom x).toCotangent
         ⟨(TopCat.Presheaf.germ A.obj U x hx).hom y,
-          kernelIdeal_le_comap_germ φ.hom x U hx y.2⟩ :=
+          kernelIdeal_le_comap_germ φ.hom x U hx y.property⟩ :=
   conormalSheafStalkLinearEquiv_germ_toAssociatedModule A B φ x U hx y
 
 end Sheaf

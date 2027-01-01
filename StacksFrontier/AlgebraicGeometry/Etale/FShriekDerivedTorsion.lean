@@ -71,6 +71,9 @@ The hypotheses on `f`, `Λ`, the lift `fShriekMod`, the comparison `hlift` and t
 * [Stacks Project, Tag 0DD7](https://stacks.math.columbia.edu/tag/0DD7)
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.hasSheafify_smallEtaleTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Stacks.Torsion

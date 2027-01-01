@@ -3,6 +3,7 @@ module
 public import Mathlib.AlgebraicGeometry.Morphisms.Flat
 public import Mathlib.RingTheory.Flat.FaithfullyFlat.Algebra
 public import Mathlib.RingTheory.Flat.TorsionFree
+public import Mathlib.RingTheory.RingHom.Injective
 public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.AlgebraicGeometry.Descent.IndQuasiAffineFpqcSheaf
 public import StacksFrontier.AlgebraicGeometry.Size.Cutoff
@@ -187,7 +188,7 @@ private theorem tensor_includeLeft_regular
     {R A : Type u} [CommRing R] [CommRing A] [Algebra R A] [SMulCommClass R A A]
     [Module.Flat R A] (a : A) (ha : IsRegular a) :
     IsRegular ((Algebra.TensorProduct.includeLeft : A →ₐ[R] A ⊗[R] A) a) :=
-  isLeftRegular_iff_isRegular.mp (IsSMulRegular.of_flat (S := A ⊗[R] A) ha.1)
+  isLeftRegular_iff_isRegular.mp (IsSMulRegular.of_flat (S := A ⊗[R] A) ha.left)
 
 /-- A nonzerodivisor of a flat algebra stays a nonzerodivisor in the right factor of the
 tensor square. -/
@@ -408,12 +409,12 @@ public theorem exists_lift_of_dominatingExtension
   have hgl : ∀ x : nonZeroDivisors A, IsUnit (gl x) := by
     intro x
     change IsUnit (algebraMap T W (il x))
-    have hx : il x ∈ M := Submonoid.mem_sup_left (Submonoid.mem_map.mpr ⟨x.val, x.2, rfl⟩)
+    have hx : il x ∈ M := Submonoid.mem_sup_left (Submonoid.mem_map.mpr ⟨x.val, x.property, rfl⟩)
     exact IsLocalization.map_units (R := T) (M := M) W ⟨il x, hx⟩
   have hgr : ∀ x : nonZeroDivisors A, IsUnit (gr x) := by
     intro x
     change IsUnit (algebraMap T W (ir x))
-    have hx : ir x ∈ M := Submonoid.mem_sup_right (Submonoid.mem_map.mpr ⟨x.val, x.2, rfl⟩)
+    have hx : ir x ∈ M := Submonoid.mem_sup_right (Submonoid.mem_map.mpr ⟨x.val, x.property, rfl⟩)
     exact IsLocalization.map_units (R := T) (M := M) W ⟨ir x, hx⟩
   let ρl : L →+* W := IsLocalization.lift hgl
   let ρr : L →+* W := IsLocalization.lift hgr

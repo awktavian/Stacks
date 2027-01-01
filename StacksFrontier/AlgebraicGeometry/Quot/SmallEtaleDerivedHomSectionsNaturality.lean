@@ -32,6 +32,12 @@ contravariant variable, natural in `K`, from that of the equi-universe model
 * [Stacks Project, Tag 08JA](https://stacks.math.columbia.edu/tag/08JA)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.commShift_smallEtaleModelDerivedEquivalence_functor
+attribute [local instance]
+  AlgebraicGeometry.Space.commShift_smallEtaleModelDerivedEquivalence_inverse
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -191,8 +197,6 @@ end Pretriangulated
 
 end CategoryTheory
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 universe u
 
 namespace AlgebraicGeometry.Space
@@ -213,15 +217,16 @@ theorem smallEtaleDerivedLeftUnitIso_naturality (X : AlgebraicSpaces B S hS)
     ((smallEtaleDerivedTensor B S hS X).obj (structureObject B S hS X)).map u ≫
         (smallEtaleDerivedLeftUnitIso B S hS P).hom =
       (smallEtaleDerivedLeftUnitIso B S hS P').hom ≫ u :=
-  let := RingedSite.derivedTensorMonoidal (smallEtaleModelRingedSite B S hS X.1 X.2)
+  let := RingedSite.derivedTensorMonoidal (smallEtaleModelRingedSite B S hS X.obj X.property)
   Functor.leftUnitIsoConj_naturality (smallEtaleModelDerivedEquivalence B S hS X)
     (smallEtaleDerivedTensor B S hS X)
-    (Stacks.SheafOfModules.derivedTensorProductFunctor (smallEtaleModelRingedSite B S hS X.1 X.2))
+    (Stacks.SheafOfModules.derivedTensorProductFunctor
+        (smallEtaleModelRingedSite B S hS X.obj X.property))
     (smallEtaleDerivedTensorRightIso B S hS X)
     (fun v X' => Functor.flipObjIsoOfUncurryIsoConj_naturality
       (smallEtaleModelDerivedEquivalence B S hS X) (smallEtaleModelDerivedTensorIso B S hS X) v X')
     (structureObject B S hS X)
-    (RingedSite.derivedStructureSheaf (smallEtaleModelRingedSite B S hS X.1 X.2))
+    (RingedSite.derivedStructureSheaf (smallEtaleModelRingedSite B S hS X.obj X.property))
     (smallEtaleModelDerivedStructureSheafIso B S hS X)
     (fun m => MonoidalCategory.leftUnitor m)
     (fun g => MonoidalCategory.leftUnitor_naturality g)
@@ -236,9 +241,9 @@ def smallEtaleDerivedSheafHomSourceShiftIso (X : AlgebraicSpaces B S hS)
     ((smallEtaleDerivedSheafHom B S hS X).obj (op (A⟦(1 : ℤ)⟧))).obj Z ≅
       (((smallEtaleDerivedSheafHom B S hS X).obj (op A)).obj Z)⟦(-1 : ℤ)⟧ :=
   Functor.sourceShiftIsoConj (smallEtaleModelDerivedEquivalence B S hS X)
-    (RingedSite.derivedSheafHomBifunctor (smallEtaleModelRingedSite B S hS X.1 X.2))
+    (RingedSite.derivedSheafHomBifunctor (smallEtaleModelRingedSite B S hS X.obj X.property))
     (fun a z => RingedSite.derivedSheafHomSourceShiftIso
-      (smallEtaleModelRingedSite B S hS X.1 X.2) a z 1) A Z
+      (smallEtaleModelRingedSite B S hS X.obj X.property) a z 1) A Z
 
 /-- `AlgebraicGeometry.Space.smallEtaleDerivedSheafHomSourceShiftIso` is natural in the
 contravariant variable. -/
@@ -251,11 +256,11 @@ theorem smallEtaleDerivedSheafHomSourceShiftIso_naturality (X : AlgebraicSpaces 
       (smallEtaleDerivedSheafHomSourceShiftIso X A' Z).hom ≫
         (((smallEtaleDerivedSheafHom B S hS X).map u.op).app Z)⟦(-1 : ℤ)⟧' :=
   Functor.sourceShiftIsoConj_naturality (smallEtaleModelDerivedEquivalence B S hS X)
-    (RingedSite.derivedSheafHomBifunctor (smallEtaleModelRingedSite B S hS X.1 X.2))
+    (RingedSite.derivedSheafHomBifunctor (smallEtaleModelRingedSite B S hS X.obj X.property))
     (fun a z => RingedSite.derivedSheafHomSourceShiftIso
-      (smallEtaleModelRingedSite B S hS X.1 X.2) a z 1)
+      (smallEtaleModelRingedSite B S hS X.obj X.property) a z 1)
     (fun φ z => RingedSite.derivedSheafHomSourceShiftIso_hom_naturality_left
-      (smallEtaleModelRingedSite B S hS X.1 X.2) z φ 1) u Z
+      (smallEtaleModelRingedSite B S hS X.obj X.property) z φ 1) u Z
 
 /-- The commutation of `Rf_*` with the shift, named so that it can be supplied where instance
 search runs with another model of `D(𝒪_X)`. -/

@@ -149,7 +149,7 @@ theorem nonempty_equivalenceOver_fst_of_equivalence_source
     {𝒴 : CatFiberedInGroupoids.{u, v₃, u + 1, w₃} (BigFppfOver B S hS)}
     (a : 𝒳'.val ⥤ᵇ 𝒳.val) [Functor.IsEquivalence a.toFunctor]
     (f : 𝒳.val ⥤ᵇ 𝒴.val) (V : BigFppfOver B S hS)
-    (y : BigFppfOver B V.left.1 V.left.2 ⥤ 𝒴.val.obj)
+    (y : BigFppfOver B V.left.obj V.left.property ⥤ 𝒴.val.obj)
     (hy : y ⋙ 𝒴.val.p = Over.map V.hom) :
     Nonempty (StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map V.hom) 𝒳'.val.p 𝒴.val.p y
@@ -184,15 +184,16 @@ theorem isRepresentableByAlgebraicSpaces_fibredCategory
   dsimp only
   intro y hy
   refine ⟨twoFibreProductPresheaf y hy f.toFunctor f.w, ?_, ?_⟩
-  · have hT : IsTerminal (⊤_ (BigFppfOver B U.left.1 U.left.2)) := terminalIsTerminal
-    have hY' := isAlgebraicSpace_relocalizeRestrict B U.left.1 S U.left.2 hS U.hom Y hY
+  · have hT : IsTerminal (⊤_ (BigFppfOver B U.left.obj U.left.property)) := terminalIsTerminal
+    have hY' := isAlgebraicSpace_relocalizeRestrict B U.left.obj S U.left.property hS U.hom Y hY
     exact isAlgebraicSpace_of_isPullback
-      (isAlgebraicSpace_relocalizeRestrict B U.left.1 S U.left.2 hS U.hom X hX)
-      (isAlgebraicSpace_yoneda B U.left.1 U.left.2 _) hY'.isSheaf hY'.diagonal_representable
+      (isAlgebraicSpace_relocalizeRestrict B U.left.obj S U.left.property hS U.hom X hX)
+      (isAlgebraicSpace_yoneda B U.left.obj U.left.property
+          _) hY'.isSheaf hY'.diagonal_representable
       (isPullback_fibrePresheaf _ _ _ hT)
   · refine Nonempty.map StacksRepresentableCFG.EquivalenceOver.symm ?_
     exact StacksRepresentableCFG.nonempty_equivalenceOver_of_isEquivalence
-      (fibredCategory B U.left.1 U.left.2
+      (fibredCategory B U.left.obj U.left.property
         (twoFibreProductPresheaf y hy f.toFunctor f.w)).isFiberedInGroupoids
       (fst_isFiberedInGroupoids_overMap U.hom _ _ y f.toFunctor
         (fibredCategory B S hS X).isFiberedInGroupoids

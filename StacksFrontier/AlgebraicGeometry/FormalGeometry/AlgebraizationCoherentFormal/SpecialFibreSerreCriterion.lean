@@ -164,9 +164,7 @@ theorem two_lt_depth_add_topCodim_of_hasPropertySk_two (k : Type u) [Field k]
   have := (Scheme.Modules.isFiniteLocallyFree_iff G).mp hG
   have hyz : j.base x ⤳ z := specializes_iff_mem_closure.mpr hzx
   let δ := residueFieldTrdegDimensionFunction k Y f
-  have hSober : StacksSober Y :=
-    stacksSober_iff_t0_and_quasiSober.mpr ⟨inferInstance, inferInstance⟩
-  rw [(isCatenarySpace_and_topCodim_eq_of_isDimensionFunction Y hSober δ
+  rw [(isCatenarySpace_and_topCodim_eq_of_isDimensionFunction Y δ
     δ.isDimensionFunctionForCatenary).2 _ _ hyz]
   have hlt : natTrdegResidueField k Y f z < natTrdegResidueField k Y f (j.base x) :=
     natTrdegResidueField_lt_of_specializes k Y f hyz fun h => hz ⟨x, h⟩

@@ -145,7 +145,7 @@ The tag itself is carried, for the exactness clause as a whole and unconditional
 `AlgebraicGeometry.Space.exactFunctor_modulePushforward_of_isClosedImmersion_viaAlmostCocontinuity`
 of `StacksFrontier/AlgebraicGeometry/Spaces/ClosedImmersionModulePushforwardRightExact.lean`, which
 takes this statement as its left-exactness input. -/
-instance preservesFiniteLimits_modulePushforward (f : Z ⟶ X) :
+theorem preservesFiniteLimits_modulePushforward (f : Z ⟶ X) :
     PreservesFiniteLimits (modulePushforward B S hS f) := by
   infer_instance
 
@@ -236,7 +236,7 @@ unconditional; right exactness is
 `hsurj` is spent. **No `@[stacks 08KS]` attribute is carried here**: `hsurj` is the
 essential-image assertion of Stacks 04E5, part (1) and holds the remaining content. -/
 theorem exactFunctor_modulePushforward_of_essSurj :
-    exactFunctor (Modules.{u, u} B S hS Z.1 Z.2) (Modules.{u, u} B S hS X.1 X.2)
+    exactFunctor (Modules.{u, u} B S hS Z.obj Z.property) (Modules.{u, u} B S hS X.obj X.property)
       (modulePushforward B S hS i) := by
   rw [exactFunctor_iff]
   exact ⟨preservesFiniteLimits_modulePushforward B S hS i,

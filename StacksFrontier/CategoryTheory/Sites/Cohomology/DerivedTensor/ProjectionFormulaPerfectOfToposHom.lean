@@ -19,12 +19,13 @@ is an isomorphism.
 The proof is the source's. Invertibility may be checked locally on `𝒟`: if `V_k` is a family of
 objects covering the final object over each of which `K` has a strictly perfect model, the
 derived pullbacks to the localizations of `Sh(𝒟)` at the sheaves `h_{V_k}^#` are jointly
-conservative (`AlgebraicGeometry.RingedSite.isIso_of_isIso_derivedPullback_localizationMorphism`),
+conservative
+(`AlgebraicGeometry.RingedSite.isIso_of_isIso_derivedPullback_sheafLocalizationMorphism`),
 and by [Stacks, Tag 0E48] together with the invertibility of the base change map for a
 localization square the restriction of the map to such a localization is the map for the
 localized morphism (`ProjectionFormulaOfToposHom.isIso_projectionFormulaMap_of_localizations`).
 There `K` is represented by a strictly perfect complex
-(`AlgebraicGeometry.RingedSite.exists_isStrictlyPerfect_derivedPullback_localizationMorphism`),
+(`AlgebraicGeometry.RingedSite.exists_isStrictlyPerfect_derivedPullback_sheafLocalizationMorphism`),
 and for such a complex the map is invertible by dévissage to the structure sheaf in one degree
 (`Stacks.Cohomology.ProjectionFormulaOfToposHom.isIso_projectionFormulaMap_of_isStrictlyPerfect`).
 The base change map of a localization square is invertible
@@ -44,7 +45,7 @@ modules, which is invertible because it lies over the base change map of sheaves
 
 ## Implementation notes
 
-The ringed topoi are taken in `AlgebraicGeometry.RingedTopos.{u, u, u}`, the generality in which
+The ringed topoi are taken in `AlgebraicGeometry.RingedSite.{u, u, u}`, the generality in which
 the derived pullback, the derived direct image and the derived tensor product of a morphism of
 ringed topoi are available here; the sheafification and composition hypotheses that these
 constructions carry hold for every such ringed topos and are supplied by instance search.
@@ -70,6 +71,8 @@ namespace Stacks.Cohomology.ProjectionFormulaOfToposHom
 
 universe u
 
+attribute [local instance] hasLeftDerivedFunctor_pullbackOnHomotopy_sheafLocalizationMorphism
+
 attribute [local instance 10000] HasDerivedCategory.standard
 
 attribute [local instance]
@@ -77,7 +80,7 @@ attribute [local instance]
 
 section Reduction
 
-variable {X Y : RingedTopos.{u, u, u}}
+variable {X Y : RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget RingCat.{u})] [Y.J.HasSheafCompose (forget RingCat.{u})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -97,19 +100,19 @@ theorem isIso_projectionFormulaMap_of_isPerfect_of_baseChange
       IsIso (squareBaseChangeMap (RingedToposHom.localizedRingedToposSquare f G) E))
     (E : DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)))
     (K : DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)))
-    (hK : RingedSite.IsPerfect Y.toRingedSite K) :
+    (hK : RingedSite.IsPerfect Y K) :
     IsIso (projectionFormulaMap f E K) := by
   obtain ⟨E₀, hE₀, ⟨e⟩⟩ := hK
   refine ((projectionFormulaNatTrans f E).isIso_app_iff_of_iso e).1 ?_
   obtain ⟨ι, V, hV, hmodels⟩ :=
     RingedSite.exists_coversTop_isStrictlyPerfect_of_isPerfectComplex _ E₀ hE₀
   refine isIso_projectionFormulaMap_of_localizations f
-    (fun k => RingedSite.representableSheaf Y.toRingedSite (V k))
+    (fun k => RingedSite.representableSheaf Y (V k))
     (fun φ h =>
-      RingedSite.isIso_of_isIso_derivedPullback_localizationMorphism Y.toRingedSite V hV φ h)
+      RingedSite.isIso_of_isIso_derivedPullback_sheafLocalizationMorphism Y V hV φ h)
     (fun k => hb _) _ (fun k => ?_) E
   obtain ⟨P, hP, ⟨q, hq⟩⟩ := hmodels k
-  exact RingedSite.exists_isStrictlyPerfect_derivedPullback_localizationMorphism Y.toRingedSite
+  exact RingedSite.exists_isStrictlyPerfect_derivedPullback_sheafLocalizationMorphism Y
     (V k) E₀ P hP q
 
 end Reduction
@@ -119,11 +122,11 @@ end Reduction
 `K ∈ D(𝒪_𝒟)`. If `K` is perfect, then the canonical map of [Stacks, Tag 0B56]
 `Rf_*E ⊗^𝐋_{𝒪_𝒟} K ⟶ Rf_*(E ⊗^𝐋_{𝒪_𝒞} Lf^*K)` is an isomorphism. -/
 @[stacks 0944]
-theorem isIso_projectionFormulaMap_of_isPerfect {X Y : RingedTopos.{u, u, u}}
+theorem isIso_projectionFormulaMap_of_isPerfect {X Y : RingedSite.{u, u, u}}
     (f : RingedToposHom X Y)
     (E : DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)))
     (K : DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)))
-    (hK : RingedSite.IsPerfect Y.toRingedSite K) :
+    (hK : RingedSite.IsPerfect Y K) :
     IsIso (projectionFormulaMap f E K) :=
   isIso_projectionFormulaMap_of_isPerfect_of_baseChange f
     (fun G E =>

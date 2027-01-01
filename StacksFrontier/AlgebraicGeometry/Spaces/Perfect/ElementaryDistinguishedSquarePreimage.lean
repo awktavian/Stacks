@@ -41,28 +41,28 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X X' : Alge
 subspace `V`, then for `g' : X' ⟶ X` the open complement of `|g'|⁻¹(Z)` and `g'⁻¹(V)` form an
 elementary distinguished square of `X'`. -/
 theorem isElementaryDistinguishedSquare_openSubspaceOfPoints_preimage (g' : X' ⟶ X)
-    (Z : Set (points B S hS X.1))
-    (hZ : IsClosed Z) (V : Subfunctor X.1) (hV : IsOpenSubspace B S hS V)
+    (Z : Set (points B S hS X.obj))
+    (hZ : IsClosed Z) (V : Subfunctor X.obj) (hV : IsOpenSubspace B S hS V)
     (hZV : Z ⊆ Set.range (pointsMap B S hS V.toFunctor V.ι)) :
-    IsElementaryDistinguishedSquare B S hS X'.2
-      (openSubspaceOfPoints B S hS X'.1 (pointsMap B S hS X'.1 g'.hom ⁻¹' Z)ᶜ)
+    IsElementaryDistinguishedSquare B S hS X'.property
+      (openSubspaceOfPoints B S hS X'.obj (pointsMap B S hS X'.obj g'.hom ⁻¹' Z)ᶜ)
       (V.preimage g'.hom).ι :=
-  isElementaryDistinguishedSquare_openSubspaceOfPoints B S hS X'.2 _
+  isElementaryDistinguishedSquare_openSubspaceOfPoints B S hS X'.property _
     (hZ.preimage (continuous_pointsMap B S hS g'.hom)) _
-    (isOpenSubspace_preimage B S hS g'.hom V X.2 X'.2 hV)
+    (isOpenSubspace_preimage B S hS g'.hom V X.property X'.property hV)
     ((Set.preimage_mono hZV).trans_eq (range_pointsMap_preimage_ι B S hS g'.hom V).symm)
 
 /-- The closed complement of the open member of the preimage square is `|g'|⁻¹(Z)`. -/
-theorem edsComplementPoints_preimage (g' : X' ⟶ X) (Z : Set (points B S hS X.1)) :
+theorem edsComplementPoints_preimage (g' : X' ⟶ X) (Z : Set (points B S hS X.obj)) :
     edsComplementPoints B S hS
-        (openSubspaceOfPoints B S hS X'.1 (pointsMap B S hS X'.1 g'.hom ⁻¹' Z)ᶜ) =
-      pointsMap B S hS X'.1 g'.hom ⁻¹' Z := by
+        (openSubspaceOfPoints B S hS X'.obj (pointsMap B S hS X'.obj g'.hom ⁻¹' Z)ᶜ) =
+      pointsMap B S hS X'.obj g'.hom ⁻¹' Z := by
   rw [edsComplementPoints, range_pointsMap_ι_openSubspaceOfPoints, compl_compl]
 
-variable {Uo : Subfunctor X.1} {V : Subfunctor X.1}
-  (hsq : IsElementaryDistinguishedSquare B S hS X.2 Uo V.ι) (g' : X' ⟶ X)
-  {Uo' : Subfunctor X'.1}
-  (hsq' : IsElementaryDistinguishedSquare B S hS X'.2 Uo' (V.preimage g'.hom).ι)
+variable {Uo : Subfunctor X.obj} {V : Subfunctor X.obj}
+  (hsq : IsElementaryDistinguishedSquare B S hS X.property Uo V.ι) (g' : X' ⟶ X)
+  {Uo' : Subfunctor X'.obj}
+  (hsq' : IsElementaryDistinguishedSquare B S hS X'.property Uo' (V.preimage g'.hom).ι)
 
 /-- The morphism `g'⁻¹(V) ⟶ V` of the étale members of the two squares. -/
 def edsEtalePreimageHom : edsEtale B S hS hsq' ⟶ edsEtale B S hS hsq :=

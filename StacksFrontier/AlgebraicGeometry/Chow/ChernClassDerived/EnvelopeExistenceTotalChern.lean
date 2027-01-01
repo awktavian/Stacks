@@ -178,8 +178,8 @@ theorem bivariantClassCongrBase_totalChernClassComplex (h : s = s')
     (P : CochainComplex Z.Modules ℤ) (a : ℤ) (k : ℕ) (p : ℕ) :
     bivariantClassCongrBase C G (𝟙 Z) h.symm h.symm (hv := Category.id_comp s')
         (hv' := Category.id_comp s) (p : ℤ)
-        ((totalChernClassComplex C G s' (totalChernClassSeriesCongr C G h D) P a k).1 p) =
-      (totalChernClassComplex C G s D P a k).1 p := by
+        ((totalChernClassComplex C G s' (totalChernClassSeriesCongr C G h D) P a k).val p) =
+      (totalChernClassComplex C G s D P a k).val p := by
   subst h
   rfl
 
@@ -228,7 +228,7 @@ variable (C : ChowSituation.{u}) (G : GysinSystem C) {X X' : Scheme.{u}} (sX : X
 Stacks 0FEL at the alternating class of the complex. -/
 theorem totalChernClassComplex_val {R : ChowCohomologySeriesRing C G sX}
     (D : TotalChernClassSeries C G sX R) (P : CochainComplex X.Modules ℤ) (a : ℤ) (k : ℕ) :
-    (totalChernClassComplex C G sX D P a k).1 = chernClassKGroup D (alternatingKClass X P a k) :=
+    (totalChernClassComplex C G sX D P a k).val = chernClassKGroup D (alternatingKClass X P a k) :=
   rfl
 
 /-- **The base change clause for the total Chern class of a complex, Stacks 0ESZ.** The
@@ -264,10 +264,10 @@ theorem chowCohomologyRestriction_totalChernClassComplex
       Stacks.FiniteLocallyFree.IsFiniteLocallyFree.{u, u, u} (R := X.ringCatSheaf)
         (P.X (a + (i : ℤ)))) (p : ℕ) :
     chowCohomologyRestriction C G sX f (p : ℤ) hgys
-        ((totalChernClassComplex C G sX D P a k).1 p) =
+        ((totalChernClassComplex C G sX D P a k).val p) =
       (totalChernClassComplex C G (f ≫ sX) D'
         (((Scheme.Modules.pullback f).mapHomologicalComplex (ComplexShape.up ℤ)).obj P)
-        a k).1 p := by
+        a k).val p := by
   rw [totalChernClassComplex_val, totalChernClassComplex_val,
     chernClassKGroup_chowCohomologyRestriction C G sX f hgys hiso hmul hmul' hone hone' pK pbCh
       pKClassOf, map_alternatingKClass f pK pKClassOf P a k hflf]
@@ -329,18 +329,18 @@ theorem chowCohomologyRestriction_totalChernClassComplex_eq
     (p : ℕ)
     (hPP : (totalChernClassComplex C G (pullback.fst g g ≫ (g ≫ sX)) DZ
           (((Scheme.Modules.pullback (pullback.fst g g)).mapHomologicalComplex
-            (ComplexShape.up ℤ)).obj P) a k).1 p =
+            (ComplexShape.up ℤ)).obj P) a k).val p =
         (totalChernClassComplex C G (pullback.fst g g ≫ (g ≫ sX)) DZ
           (((Scheme.Modules.pullback (pullback.snd g g)).mapHomologicalComplex
-            (ComplexShape.up ℤ)).obj P) a k).1 p) :
+            (ComplexShape.up ℤ)).obj P) a k).val p) :
     chowCohomologyRestriction C G (g ≫ sX) (pullback.fst g g) (p : ℤ) hgys
-        ((totalChernClassComplex C G (g ≫ sX) D P a k).1 p) =
+        ((totalChernClassComplex C G (g ≫ sX) D P a k).val p) =
       bivariantClassCongrBase C G (𝟙 (pullback g g))
         (selfPullbackSnd_comp_structureMorphism_eq C sX g)
         (selfPullbackSnd_comp_structureMorphism_eq C sX g) (hv := Category.id_comp _)
         (hv' := Category.id_comp _) (p : ℤ)
         (chowCohomologyRestriction C G (g ≫ sX) (pullback.snd g g) (p : ℤ) hgys
-          ((totalChernClassComplex C G (g ≫ sX) D P a k).1 p)) := by
+          ((totalChernClassComplex C G (g ≫ sX) D P a k).val p)) := by
   rw [chowCohomologyRestriction_totalChernClassComplex C G (g ≫ sX) (pullback.fst g g) hgys hiso
       hmul hmulZ hone honeZ pbChfst pKfst pKClassOffst P a k hflf p,
     chowCohomologyRestriction_totalChernClassComplex C G (g ≫ sX) (pullback.snd g g) hgys hiso
@@ -404,13 +404,13 @@ theorem existsUnique_chowCohomologyRestriction_eq_totalChernClassComplex
     (p : ℕ)
     (hPP : (totalChernClassComplex C G (pullback.fst g g ≫ (g ≫ sX)) DZ
           (((Scheme.Modules.pullback (pullback.fst g g)).mapHomologicalComplex
-            (ComplexShape.up ℤ)).obj P) a k).1 p =
+            (ComplexShape.up ℤ)).obj P) a k).val p =
         (totalChernClassComplex C G (pullback.fst g g ≫ (g ≫ sX)) DZ
           (((Scheme.Modules.pullback (pullback.snd g g)).mapHomologicalComplex
-            (ComplexShape.up ℤ)).obj P) a k).1 p) :
+            (ComplexShape.up ℤ)).obj P) a k).val p) :
     ∃! c : chowCohomologyComponent C G sX (p : ℤ),
       chowCohomologyRestriction C G sX g (p : ℤ) hgys c =
-        (totalChernClassComplex C G (g ≫ sX) D P a k).1 p :=
+        (totalChernClassComplex C G (g ≫ sX) D P a k).val p :=
   existsUnique_chowCohomologyRestriction_eq_of_restriction_eq C G sX g (p : ℤ)
     hgys hgysP hgysC hgE _
     (chowCohomologyRestriction_totalChernClassComplex_eq C G sX g hgys hiso hmul hmulZ hone
@@ -464,13 +464,13 @@ theorem existsUnique_chowCohomologyRestriction_eq_totalChernClassComplexLocallyB
     (hvanish : ∀ n : ℤ, (n < a ∨ a + (k : ℤ) < n) → IsZero (P.X n)) (p : ℕ)
     (hPP : (totalChernClassComplex C G (pullback.fst g g ≫ (g ≫ sX)) DZ
           (((Scheme.Modules.pullback (pullback.fst g g)).mapHomologicalComplex
-            (ComplexShape.up ℤ)).obj P) a k).1 p =
+            (ComplexShape.up ℤ)).obj P) a k).val p =
         (totalChernClassComplex C G (pullback.fst g g ≫ (g ≫ sX)) DZ
           (((Scheme.Modules.pullback (pullback.snd g g)).mapHomologicalComplex
-            (ComplexShape.up ℤ)).obj P) a k).1 p) :
+            (ComplexShape.up ℤ)).obj P) a k).val p) :
     ∃! c : chowCohomologyComponent C G sX (p : ℤ),
       chowCohomologyRestriction C G sX g (p : ℤ) hgys c =
-        (totalChernClassComplexLocallyBounded C G (g ≫ sX) D P hP).1 p := by
+        (totalChernClassComplexLocallyBounded C G (g ≫ sX) D P hP).val p := by
   rw [totalChernClassComplexLocallyBounded_eq C G (g ≫ sX) D P hP hvanish]
   exact existsUnique_chowCohomologyRestriction_eq_totalChernClassComplex C G sX g hgys hiso hgysP
     hgysC hgE hmul hmulZ hone honeZ pbChfst pbChsnd pKfst pKsnd pKClassOffst pKClassOfsnd P a k

@@ -32,11 +32,11 @@ the comparison of Hilbert polynomials with respect to `𝓛`), and so is its clo
 * [Stacks Project, Tag 0DP5](https://stacks.math.columbia.edu/tag/0DP5)
 -/
 
+attribute [local instance] AlgebraicGeometry.ProjectiveQuotOverSpace.isInvertible_twistingModule
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 namespace AlgebraicGeometry.ProjectiveQuotOverSpace
 

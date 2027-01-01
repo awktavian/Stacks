@@ -79,7 +79,7 @@ descent datum of `M` replaced by what it is: its `i`-th component module is the 
 `M` along `f i` and its pairwise isomorphism is the canonical comparison of Stacks 04W5 of the
 two inverse images of `M`, both definitionally. -/
 theorem isEtaleEffective_of_forall_iso_canonicalComparison (D : DescentDatum B S hS Yi f)
-    (M : Modules.{u, u} B S hS X.1 X.2) (hM : M.IsQuasicoherentOnSite)
+    (M : Modules.{u, u} B S hS X.obj X.property) (hM : M.IsQuasicoherentOnSite)
     (θ : ∀ i, D.F i ≅ (modulePullback B S hS (f i)).obj M)
     (hθ : ∀ i j, (modulePullback B S hS (pairFst B S hS Yi f i j)).map (θ i).hom ≫
         (canonicalComparison (pairFst B S hS Yi f i j) (pairSnd B S hS Yi f i j) (f i) (f j)
@@ -110,9 +110,9 @@ with the canonical comparisons, by
 `.isEtaleEffective_of_forall_iso_canonicalComparison` then identifies `D` with the canonical
 descent datum of `M`. -/
 theorem isEtaleEffective_of_memberReading (D : DescentDatum B S hS Yi f)
-    (M : Modules.{u, u} B S hS X.1 X.2) (hM : M.IsQuasicoherentOnSite)
+    (M : Modules.{u, u} B S hS X.obj X.property) (hM : M.IsQuasicoherentOnSite)
     (τ : ∀ i, (etaleModulePullback.{u, u} B S hS (f i) (hf i)).obj M ≅ D.F i)
-    (hT : ∀ (i j : I) (Z : SmallEtale B S hS (pair B S hS Yi f i j).1)
+    (hT : ∀ (i j : I) (Z : SmallEtale B S hS (pair B S hS Yi f i j).obj)
         (σ : M.val.obj (.op ((smallEtalePostcomp B S hS (f i) (hf i)).obj
           ((smallEtalePostcomp B S hS (pairFst B S hS Yi f i j)
             (isEtale_pairFst B S hS Yi f hf i j)).obj Z)))),
@@ -141,7 +141,7 @@ descent datum relative to the covering is effective.**  This is
 `.isEquivalence_etaleCanonicalDescentFunctorOfIsZariskiCovering_of_essSurj`
 fed by `.essSurj_etaleCanonicalDescentFunctor_of_forall_isEtaleEffective`. -/
 theorem isEquivalence_etaleCanonicalDescentFunctor_of_forall_isEtaleEffective
-    (hcov : IsZariskiCovering B S hS I (fun i => (Yi i).1) (fun i => (f i).hom))
+    (hcov : IsZariskiCovering B S hS I (fun i => (Yi i).obj) (fun i => (f i).hom))
     (h : ∀ D : DescentDatum B S hS Yi f, IsEtaleEffective B S hS Yi f hf D) :
     (etaleCanonicalDescentFunctor B S hS Yi f hf).IsEquivalence :=
   isEquivalence_etaleCanonicalDescentFunctorOfIsZariskiCovering_of_essSurj B S hS Yi f hf hcov
@@ -162,11 +162,11 @@ Faithfulness and fullness need nothing beyond the covering; essential surjectivi
 `heff` yields datum by datum, and the three are assembled by
 `.isEquivalence_etaleCanonicalDescentFunctorOfIsZariskiCovering_of_essSurj`. -/
 theorem isEquivalence_etaleCanonicalDescentFunctorOfIsZariskiCovering
-    (hcov : IsZariskiCovering B S hS I (fun i => (Yi i).1) (fun i => (f i).hom))
+    (hcov : IsZariskiCovering B S hS I (fun i => (Yi i).obj) (fun i => (f i).hom))
     (heff : ∀ D : DescentDatum B S hS Yi f,
-      ∃ (M : Modules.{u, u} B S hS X.1 X.2) (hM : M.IsQuasicoherentOnSite)
-        (τ : ∀ i, (etaleModulePullback.{u, u} B S hS (f i) (hf i)).obj M ≅ D.F i),
-        ∀ (i j : I) (Z : SmallEtale B S hS (pair B S hS Yi f i j).1)
+      ∃ (M : Modules.{u, u} B S hS X.obj X.property), M.IsQuasicoherentOnSite ∧
+        ∃ (τ : ∀ i, (etaleModulePullback.{u, u} B S hS (f i) (hf i)).obj M ≅ D.F i),
+        ∀ (i j : I) (Z : SmallEtale B S hS (pair B S hS Yi f i j).obj)
           (σ : M.val.obj (.op ((smallEtalePostcomp B S hS (f i) (hf i)).obj
             ((smallEtalePostcomp B S hS (pairFst B S hS Yi f i j)
               (isEtale_pairFst B S hS Yi f hf i j)).obj Z)))),

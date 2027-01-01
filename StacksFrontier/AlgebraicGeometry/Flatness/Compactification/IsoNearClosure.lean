@@ -93,14 +93,14 @@ private lemma ker_ι_exceptional_compl_eq_bot {S : Scheme.{u}} (I : S.IdealSheaf
       (exceptionalIdeal I).support.isClosed.isOpen_compl⟩ : (blowUp I).Opens)).ker = ⊥ := by
   let p : pullback (𝟙 S) (blowUpToBase I) ⟶ blowUp I := pullback.snd (𝟙 S) (blowUpToBase I)
   have : IsIso p := by
-    show IsIso (pullback.snd (𝟙 S) (show blowUp I ⟶ S from blowUpToBase I))
+    change IsIso (pullback.snd (𝟙 S) (show blowUp I ⟶ S from blowUpToBase I))
     infer_instance
   let U : (blowUp I).Opens :=
     ⟨(exceptionalIdeal I).supportᶜ, (exceptionalIdeal I).support.isClosed.isOpen_compl⟩
   have hI := strictTransformIdeal_eq_bot_of_flat_at_exceptional (𝟙 S) I
     (fun x _ => (Flat.iff_flat_stalkMap (𝟙 S)).mp inferInstance x)
   have hker : (p ⁻¹ᵁ U).ι.ker = ⊥ := (strictTransform_ideal_eq_ker (𝟙 S) I).symm.trans hI
-  show U.ι.ker = ⊥
+  change U.ι.ker = ⊥
   calc
     U.ι.ker = ((p ∣_ U) ≫ U.ι).ker := (Scheme.Hom.ker_comp_of_isIso _ _).symm
     _ = ((p ⁻¹ᵁ U).ι ≫ p).ker := by rw [morphismRestrict_ι]
@@ -152,7 +152,7 @@ private lemma isIso_morphismRestrict_strictTransformToBlowUp_of_lift
       (p ⁻¹ᵁ U).ι.ker := by
     rw [hUeq]
     exact strictTransform_ideal_eq_ker f I
-  show IsIso (((Stacks.StrictTransform.ideal f (blowUpToBase I)
+  change IsIso (((Stacks.StrictTransform.ideal f (blowUpToBase I)
     (exceptionalIdeal I)).subschemeι ≫ p) ∣_ W)
   rw [hJ]
   exact isIso_morphismRestrict_ker_subschemeι_comp_of_section p U W j hj hkerW
@@ -199,7 +199,7 @@ theorem exists_isAdmissibleBlowup_strictTransform_isIso_near_closure
       hB'constructible, hdisj'⟩ :=
     exists_disjoint_isClosed_isConstructible_superset
       (V.ι.base ⁻¹' T) ((V.ι.base ⁻¹' (W : Set Y))ᶜ) hT
-      (W.2.preimage V.ι.continuous).isClosed_compl
+      (W.is_open'.preimage V.ι.continuous).isClosed_compl
       (Set.disjoint_left.mpr fun x hxA hxB => hxB (hTW hxA))
   obtain ⟨Y₁, b₁, hb₁, hclosures⟩ :=
     exists_isAdmissibleBlowup_disjoint_closures V hV A' B' hA'closed hB'closed
@@ -223,7 +223,7 @@ theorem exists_isAdmissibleBlowup_strictTransform_isIso_near_closure
   have : QuasiSeparatedSpace Y₁ := quasiSeparatedSpace_of_quasiSeparated b₁
   obtain ⟨Kset, hKopen, hKcompact, hTK, hKY₀⟩ :=
     exists_isOpen_isCompact_between
-      (show IsCompact (closure (b₁.base ⁻¹' T)) from isClosed_closure.isCompact) Y₀.2 hTY₀
+      (show IsCompact (closure (b₁.base ⁻¹' T)) from isClosed_closure.isCompact) Y₀.is_open' hTY₀
   let K : Y₁.Opens := ⟨Kset, hKopen⟩
   let V₁ := b₁ ⁻¹ᵁ V
   let V₀ := K.ι ⁻¹ᵁ V₁
@@ -231,13 +231,13 @@ theorem exists_isAdmissibleBlowup_strictTransform_isIso_near_closure
   have : QuasiSeparatedSpace K.toScheme := K.ι.isOpenEmbedding.quasiSeparatedSpace
   have hV₀ : IsCompact (V₀ : Set K.toScheme) := by
     have hKV : IsCompact (Kset ∩ (V₁ : Set Y₁)) :=
-      hKcompact.inter_of_isOpen hV₁ hKopen V₁.2
+      hKcompact.inter_of_isOpen hV₁ hKopen V₁.is_open'
     refine K.ι.isOpenEmbedding.isEmbedding.isCompact_iff.mpr ?_
     convert hKV using 1
     ext x
     constructor
     · rintro ⟨y, hy, rfl⟩
-      exact ⟨y.2, hy⟩
+      exact ⟨y.property, hy⟩
     · rintro ⟨hxK, hxV⟩
       exact ⟨⟨x, hxK⟩, hxV, rfl⟩
   let f₀ := pullback.snd f (K.ι ≫ b₁)
@@ -248,7 +248,7 @@ theorem exists_isAdmissibleBlowup_strictTransform_isIso_near_closure
     refine Stacks.RestrictIso.isIso_morphismRestrict_of_le f₀
       (Ω := (K.ι ≫ b₁) ⁻¹ᵁ W) ?_ inferInstance
     intro x hx
-    exact hY₀good ⟨hx, hKY₀ x.2⟩
+    exact hY₀good ⟨hx, hKY₀ x.property⟩
   have : IsSeparated f₀ := by dsimp only [f₀]; infer_instance
   have : QuasiCompact f₀ := by dsimp only [f₀]; infer_instance
   have : LocallyOfFiniteType f₀ := by dsimp only [f₀]; infer_instance
@@ -276,15 +276,15 @@ theorem exists_isAdmissibleBlowup_strictTransform_isIso_near_closure
     exact disjoint_compl_right
   have hab : (a ≫ b₂) ≫ b₁ = b := by rw [Category.assoc, ha]
   refine ⟨I, hI, hdisj, W', ?_, ?_⟩
-  · show closure (b.base ⁻¹' T) ⊆ (W' : Set _)
+  · change closure (b.base ⁻¹' T) ⊆ (W' : Set _)
     rw [← hab]
     exact fun x hx => hTK ((a ≫ b₂).continuous.closure_preimage_subset _ hx)
   · let U := b ⁻¹ᵁ V
     have hU : (U : Set (blowUp I)) = ((exceptionalIdeal I).support : Set (blowUp I))ᶜ := by
       ext x
-      show b x ∈ V ↔ x ∉ (I.comap b).support
+      change b x ∈ V ↔ x ∉ (I.comap b).support
       rw [Scheme.IdealSheafData.support_comap]
-      show b x ∈ V ↔ b x ∉ (I.support : Set Y)
+      change b x ∈ V ↔ b x ∉ (I.support : Set Y)
       rw [hIV]
       simp
     have : IsProper b :=

@@ -136,9 +136,9 @@ theorem small_fiber_hom_quotientStack (G : GroupoidInAlgebraicSpaces C S hS A)
   let i : g ≅ (Over.iteratedSliceBackward T).obj ((Over.iteratedSliceForward T).obj g) :=
     (Over.iteratedSliceEquiv T).unitIso.app g
   let cx : (quotientStack G).p.pullbackFiber x (𝟙 T) ⟶ x :=
-    Functor.Fiber.homMk _ T (Functor.IsPreFibered.pullbackMap x.2 (𝟙 T))
+    Functor.Fiber.homMk _ T (Functor.IsPreFibered.pullbackMap x.property (𝟙 T))
   let cy : (quotientStack G).p.pullbackFiber y (𝟙 T) ⟶ y :=
-    Functor.Fiber.homMk _ T (Functor.IsPreFibered.pullbackMap y.2 (𝟙 T))
+    Functor.Fiber.homMk _ T (Functor.IsPreFibered.pullbackMap y.property (𝟙 T))
   have hcx : IsIso cx := hgpd.all_isIso cx
   have hcy : IsIso cy := hgpd.all_isIso cy
   let j : (x ⟶ y) → ((quotientStack G).p.isomPresheaf x y).obj (op g) :=

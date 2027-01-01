@@ -88,7 +88,7 @@ on sections induced by `i` and by `ambientHom 𝒮 i` have the same kernel, then
 `SaturationIdentification 𝒮 i` holds. -/
 public theorem saturationIdentification_of_ker_app_eq {Z : Scheme.{u}} (i : Z ⟶ Proj 𝒮)
     [IsClosedImmersion i] {ι : Type*} (U : ι → (AlgebraicGeometry.Proj 𝒮).affineOpens)
-    (hU : ⨆ k, (U k).1 = ⊤)
+    (hU : ⨆ k, (U k).val = ⊤)
     (H : ∀ k, RingHom.ker (i.app (U k)).hom =
       RingHom.ker ((ambientHom 𝒮 i).app (U k)).hom) :
     SaturationIdentification 𝒮 i := by
@@ -106,7 +106,7 @@ public def standardAffineChart {m : ℕ} (f : S) (hf : f ∈ 𝒮 m) (hm : 0 < m
 
 /-- The underlying open of `standardAffineChart 𝒮 f hf hm` is `D₊(f)`. -/
 @[simp] public theorem standardAffineChart_coe {m : ℕ} (f : S) (hf : f ∈ 𝒮 m) (hm : 0 < m) :
-    (standardAffineChart 𝒮 f hf hm).1 = AlgebraicGeometry.Proj.basicOpen 𝒮 f := rfl
+    (standardAffineChart 𝒮 f hf hm).val = AlgebraicGeometry.Proj.basicOpen 𝒮 f := rfl
 
 /-- Let `f k` be homogeneous elements of positive degrees whose standard opens cover `Proj 𝒮`.
 If, over each `D₊(f k)`, the maps on sections induced by `i` and by `ambientHom 𝒮 i` have the same

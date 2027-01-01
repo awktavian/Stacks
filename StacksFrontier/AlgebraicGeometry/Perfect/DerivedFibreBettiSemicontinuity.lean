@@ -88,10 +88,10 @@ public theorem upperSemicontinuous_derivedFiberBetti (X : Scheme.{u})
   refine upperSemicontinuous_derivedFiberBetti_of_openImmersions X E hE i fun x => ?_
   obtain ⟨U, hxU⟩ := TopologicalSpace.Opens.mem_iSup.mp
     ((iSup_affineOpens_eq_top X).ge (Set.mem_univ x))
-  obtain ⟨y, hy⟩ : x ∈ Set.range U.2.fromSpec.base := by
-    rw [U.2.range_fromSpec]; exact hxU
-  exact ⟨Spec Γ(X, U.1), U.2.fromSpec, U.2.isOpenImmersion_fromSpec, y, hy,
-    upperSemicontinuous_derivedFiberBetti_spec Γ(X, U.1) _ _ i⟩
+  obtain ⟨y, hy⟩ : x ∈ Set.range U.property.fromSpec.base := by
+    rw [U.property.range_fromSpec]; exact hxU
+  exact ⟨Spec Γ(X, U.val), U.property.fromSpec, U.property.isOpenImmersion_fromSpec, y, hy,
+    upperSemicontinuous_derivedFiberBetti_spec Γ(X, U.val) _ _ i⟩
 
 end AlgebraicGeometry.DerivedFibreBetti
 

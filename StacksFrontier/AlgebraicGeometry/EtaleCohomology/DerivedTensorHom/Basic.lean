@@ -27,6 +27,10 @@ definition the derived category of modules over the ringed site `(X_étale, Λ̲
   [Stacks, Tag 08J8] between them, with its naturality ([Stacks, Tag 08J9]).
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry

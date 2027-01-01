@@ -321,7 +321,7 @@ theorem exists_mul_eq_of_dvd_algebraMap {R : Type u} [CommRing R] [IsDomain R]
     ∃ y s : R, s ∉ p ∧ s * x = f * y := by
   obtain ⟨c, hc⟩ := h
   obtain ⟨s, y, hy⟩ := IsLocalization.exists_integer_multiple p.primeCompl c
-  refine ⟨y, s, s.2, IsLocalization.injective (Localization.AtPrime p)
+  refine ⟨y, s, s.property, IsLocalization.injective (Localization.AtPrime p)
     p.primeCompl_le_nonZeroDivisors ?_⟩
   rw [map_mul, map_mul, hc, hy, Algebra.smul_def]
   ring

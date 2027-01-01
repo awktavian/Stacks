@@ -57,7 +57,7 @@ complex, and lets `E` vary.
 [Stacks, Tag 06YU] with their arguments in the given order, so the map comes out with the
 factors as the source writes them and no symmetry of `⊗^𝐋` enters.
 
-*Universes and instances.*  The ringed topoi are `AlgebraicGeometry.RingedTopos.{u, u, u}`, the
+*Universes and instances.*  The ringed topoi are `AlgebraicGeometry.RingedSite.{u, u, u}`, the
 generality in which the derived pullback, the derived pushforward and the derived tensor product
 of a morphism of ringed topoi are available; the sheafification and composition properties these
 carry hold for every such ringed topos and are supplied by instance search, exactly as in
@@ -90,7 +90,7 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 attribute [local instance] hasLeftDerivedFunctor_pullbackOnHomotopy
 
-variable {X Y : RingedTopos.{u, u, u}}
+variable {X Y : RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget RingCat.{u})] [Y.J.HasSheafCompose (forget RingCat.{u})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -204,7 +204,7 @@ is [Stacks, Tag 0944]. -/
 here as an isomorphism of the two functors of the complex on the source"]
 theorem isIso_projectionFormulaNatTransSource
     (K : DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)))
-    (hK : RingedSite.IsPerfect Y.toRingedSite K) :
+    (hK : RingedSite.IsPerfect Y K) :
     IsIso (projectionFormulaNatTransSource f K) :=
   @NatIso.isIso_of_isIso_app _ _ _ _ _ _ (projectionFormulaNatTransSource f K) fun E => by
     rw [projectionFormulaNatTransSource_app]

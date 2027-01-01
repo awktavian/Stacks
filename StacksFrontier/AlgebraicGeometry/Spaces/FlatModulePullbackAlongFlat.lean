@@ -49,9 +49,9 @@ Both sides are read pointwise, and at each point of `|V|` this is the pointwise 
 Stacks 05VY for the flat morphism `g`. -/
 theorem isFlatOver_modulePullback_of_isFlat {V W Z : AlgebraicSpaces B S hS} {w : W ⟶ Z}
     {v : V ⟶ Z} (g : V ⟶ W) (hg : IsFlat B S hS g.hom) (hgw : g ≫ w = v)
-    (M : Modules.{u, u} B S hS W.1 W.2) (hM : M.IsQuasicoherentOnSite)
-    (hflat : IsFlatOver B S hS W.2 w.hom M) :
-    IsFlatOver B S hS V.2 v.hom ((modulePullback B S hS g).obj M) := by
+    (M : Modules.{u, u} B S hS W.obj W.property) (hM : M.IsQuasicoherentOnSite)
+    (hflat : IsFlatOver B S hS W.property w.hom M) :
+    IsFlatOver B S hS V.property v.hom ((modulePullback B S hS g).obj M) := by
   subst hgw
   have : M.IsQuasicoherentOnSite := hM
   refine (isFlatOver_iff_forall_isFlatOverAtPoint B S hS (g ≫ w) _

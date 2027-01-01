@@ -125,12 +125,12 @@ noncomputable def QuotientSystem.quotient : QuotientSystem B S hS (R ⧸ K) wher
   inSite K' := by
     obtain ⟨J, hJ⟩ := exists_weakIdeal_le_comap hR (Ideal.Quotient.mk K)
       (QuotientRing.isOpenQuotientMap_mk K).continuous K'
-    let f := Spec.map (CommRingCat.ofHom (Ideal.quotientMap K'.1 (Ideal.Quotient.mk K) hJ))
+    let f := Spec.map (CommRingCat.ofHom (Ideal.quotientMap K'.val (Ideal.Quotient.mk K) hJ))
     have : AlgebraicGeometry.IsClosedImmersion f :=
       IsClosedImmersion.spec_of_surjective _ (Ideal.quotientMap_surjective
         (H := hJ) Ideal.Quotient.mk_surjective)
     exact Scheme.size_lt_of_isClosedImmersion f (E.inSite J)
-  overS K' := Spec.map (CommRingCat.ofHom (Ideal.quotientMap K'.1 (Ideal.Quotient.mk K)
+  overS K' := Spec.map (CommRingCat.ofHom (Ideal.quotientMap K'.val (Ideal.Quotient.mk K)
       (exists_weakIdeal_le_comap hR (Ideal.Quotient.mk K)
         (QuotientRing.isOpenQuotientMap_mk K).continuous K').choose_spec)) ≫
     E.overS (exists_weakIdeal_le_comap hR (Ideal.Quotient.mk K)
@@ -153,9 +153,9 @@ of definition of `R` whose image it contains. -/
 theorem QuotientSystem.quotient_overS
     (K' : { I : Ideal (R ⧸ K) // TopologicalRing.IsWeakIdealOfDefinition I })
     (J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I })
-    (hJ : J.1 ≤ Ideal.comap (Ideal.Quotient.mk K) K'.1) :
+    (hJ : J.val ≤ Ideal.comap (Ideal.Quotient.mk K) K'.val) :
     (QuotientSystem.quotient hR E K).overS K' =
-      Spec.map (CommRingCat.ofHom (Ideal.quotientMap K'.1 (Ideal.Quotient.mk K) hJ)) ≫
+      Spec.map (CommRingCat.ofHom (Ideal.quotientMap K'.val (Ideal.Quotient.mk K) hJ)) ≫
         E.overS J :=
   quotientMap_comp_overS_eq E (Ideal.Quotient.mk K) K' _ J _ hJ
 
@@ -180,7 +180,7 @@ noncomputable def ContinuousHom.quotientLift {C : Type u} [CommRing C] [Topologi
   overS J' K'' hJ' := by
     obtain ⟨J, hJ⟩ := exists_weakIdeal_le_comap hR (Ideal.Quotient.mk K)
       (QuotientRing.isOpenQuotientMap_mk K).continuous J'
-    have hJK : J.1 ≤ Ideal.comap h.toRingHom K''.1 := fun r hr ↦ by
+    have hJK : J.val ≤ Ideal.comap h.toRingHom K''.val := fun r hr ↦ by
       have := hJ' (hJ hr)
       simpa using this
     rw [QuotientSystem.quotient_overS hR E K J' J hJ, ← Category.assoc, ← Spec.map_comp,

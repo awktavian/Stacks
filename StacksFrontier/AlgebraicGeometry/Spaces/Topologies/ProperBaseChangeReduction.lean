@@ -68,7 +68,7 @@ spaces-étale site of `Y` is an isomorphism as soon as its inverse images along 
 étale covering of `Y` are. -/
 theorem isIso_of_isIso_spacesEtaleInverseImage_map {Y : AlgebraicSpaces B S hS} {I : Type t}
     {V : I → AlgebraicSpaces B S hS} (c : ∀ k, V k ⟶ Y)
-    (hc : IsEtaleCovering B S hS (fun k ↦ (V k).1) (fun k ↦ (c k).hom))
+    (hc : IsEtaleCovering B S hS (fun k ↦ (V k).obj) (fun k ↦ (c k).hom))
     {M N : spacesEtaleSheafCat B S hS Y} (φ : M ⟶ N)
     (h : ∀ k, IsIso ((spacesEtaleInverseImage B S hS (c k)).map φ)) : IsIso φ :=
   Pseudofunctor.isIso_of_descent_components _ c
@@ -82,7 +82,7 @@ square over `c k ≫ g` with right edge `f` is invertible, then the base-change 
 theorem isIso_spacesToposBaseChangeSquare_of_isEtaleCovering {X Y X' Y' : AlgebraicSpaces B S hS}
     (i : X' ⟶ X) (f' : X' ⟶ Y') (f : X ⟶ Y) (g : Y' ⟶ Y) (sq : IsPullback i f' f g)
     {I : Type t} {V : I → AlgebraicSpaces B S hS} (c : ∀ k, V k ⟶ Y')
-    (hc : IsEtaleCovering B S hS (fun k ↦ (V k).1) (fun k ↦ (c k).hom))
+    (hc : IsEtaleCovering B S hS (fun k ↦ (V k).obj) (fun k ↦ (c k).hom))
     (h : ∀ k ⦃X'' : AlgebraicSpaces B S hS⦄ (j : X'' ⟶ X) (f'' : X'' ⟶ V k)
       (sq'' : IsPullback j f'' f (c k ≫ g)),
       IsIso (spacesToposBaseChangeSquare B S hS j f'' f (c k ≫ g) sq'')) :
@@ -134,13 +134,13 @@ theorem isIso_mateEquiv_of_properSurjective
     (w₁ : P.p₁ ≫ h ≫ f = (P.p₂ ≫ f') ≫ g) (w₂ : j ≫ XX.p ≫ f = (QQ.p ≫ f') ≫ g)
     (hout₁ : IsIso (mateEquiv (spacesEtalePseudofunctorAdjunction B S hS (h ≫ f))
       (spacesEtalePseudofunctorAdjunction B S hS (P.p₂ ≫ f'))
-      (Pseudofunctor.commSqTwoSquare (spacesEtalePseudofunctor B S hS) w₁)).natTrans)
+      (Pseudofunctor.commSqTwoSquare (spacesEtalePseudofunctor B S hS) w₁)))
     (hout₂ : IsIso (mateEquiv (spacesEtalePseudofunctorAdjunction B S hS (XX.p ≫ f))
       (spacesEtalePseudofunctorAdjunction B S hS (QQ.p ≫ f'))
-      (Pseudofunctor.commSqTwoSquare (spacesEtalePseudofunctor B S hS) w₂)).natTrans) :
+      (Pseudofunctor.commSqTwoSquare (spacesEtalePseudofunctor B S hS) w₂))) :
     IsIso (mateEquiv (spacesEtalePseudofunctorAdjunction B S hS f)
       (spacesEtalePseudofunctorAdjunction B S hS f')
-      (Pseudofunctor.commSqTwoSquare (spacesEtalePseudofunctor B S hS) w)).natTrans := by
+      (Pseudofunctor.commSqTwoSquare (spacesEtalePseudofunctor B S hS) w)) := by
   have hp' : IsProper B S hS P.p₂.hom := isProper_of_isPullback_of_isProper B S hS P.isPullback hp
   have hs' : IsSurjective B S hS P.p₂.hom := isSurjective_of_isPullback B S hS P.isPullback hs
   let Rf : (spacesEtalePseudofunctor B S hS).obj (.mk (op X)) ⥤
@@ -208,8 +208,8 @@ section Reduction
 
 variable (H : ProperSurjectivePrestackOverSchemes B S hS)
   (Hrep : ∀ ⦃X Y X' Y' : AlgebraicSpaces B S hS⦄ (i : X' ⟶ X) (f' : X' ⟶ Y') (f : X ⟶ Y)
-    (g : Y' ⟶ Y) (sq : IsPullback i f' f g), X.1.IsRepresentable → Y.1.IsRepresentable →
-    Y'.1.IsRepresentable → IsProper B S hS f.hom →
+    (g : Y' ⟶ Y) (sq : IsPullback i f' f g), X.obj.IsRepresentable → Y.obj.IsRepresentable →
+    Y'.obj.IsRepresentable → IsProper B S hS f.hom →
     IsIso (spacesToposBaseChangeSquare B S hS i f' f g sq))
 
 include H Hrep in
@@ -220,27 +220,27 @@ theorem isIso_spacesToposBaseChangeSquare_of_isProper_of_isAffine_of_isRepresent
     {X X' Y' : AlgebraicSpaces B S hS} {V : BigFppfOver B S hS}
     (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V))
     (i : X' ⟶ X) (f' : X' ⟶ Y') (f : X ⟶ schemeSpace V) (g : Y' ⟶ schemeSpace V)
-    (sq : IsPullback i f' f g) (hY' : Y'.1.IsRepresentable) (hf : IsProper B S hS f.hom) :
+    (sq : IsPullback i f' f g) (hY' : Y'.obj.IsRepresentable) (hf : IsProper B S hS f.hom) :
     IsIso (spacesToposBaseChangeSquare B S hS i f' f g sq) := by
   obtain ⟨V₁, ρ, hρp, hρs⟩ :=
-    exists_properSurjective_schemeCover_of_isProper_toAffine B S hS V hV X.2 f.hom hf
+    exists_properSurjective_schemeCover_of_isProper_toAffine B S hS V hV X.property f.hom hf
   let h : schemeSpace V₁ ⟶ X := ObjectProperty.homMk ρ
-  have hrepV : (schemeSpace V).1.IsRepresentable := inferInstanceAs (yoneda.obj V).IsRepresentable
-  have hrep₁ : (schemeSpace V₁).1.IsRepresentable :=
+  have hrepV : (schemeSpace V).obj.IsRepresentable := inferInstanceAs (yoneda.obj V).IsRepresentable
+  have hrep₁ : (schemeSpace V₁).obj.IsRepresentable :=
     inferInstanceAs (yoneda.obj V₁).IsRepresentable
   have hp : IsProper B S hS h.hom := hρp
   refine isIso_spacesToposBaseChangeSquare_of_properSurjective B S hS H i f' f g sq h hp hρs ?_ ?_
   · exact Hrep _ _ _ _ _ hrep₁ hrepV hY'
-      (isProper_comp' B S hS h.hom f.hom X.2 (schemeSpace V).2 hp hf)
+      (isProper_comp' B S hS h.hom f.hom X.property (schemeSpace V).property hp hf)
   · let XX := spacesChosenPullback B S hS h h
-    have hXX : XX.pullback.1.IsRepresentable :=
-      isRepresentable_pullback B S hS X.2 hrep₁ hrep₁ h.hom h.hom
+    have hXX : XX.pullback.obj.IsRepresentable :=
+      isRepresentable_pullback B S hS X.property hrep₁ hrep₁ h.hom h.hom
     have hp₂ : IsProper B S hS XX.p₂.hom :=
       isProper_of_isPullback_of_isProper B S hS XX.isPullback hp
     have hpp : IsProper B S hS XX.p.hom :=
-      XX.hp₂ ▸ isProper_comp' B S hS XX.p₂.hom h.hom (schemeSpace V₁).2 X.2 hp₂ hp
+      XX.hp₂ ▸ isProper_comp' B S hS XX.p₂.hom h.hom (schemeSpace V₁).property X.property hp₂ hp
     exact Hrep _ _ _ _ _ hXX hrepV hY'
-      (isProper_comp' B S hS XX.p.hom f.hom X.2 (schemeSpace V).2 hpp hf)
+      (isProper_comp' B S hS XX.p.hom f.hom X.property (schemeSpace V).property hpp hf)
 
 include H Hrep in
 /-- **Over an affine base.** If `Y` is represented by an affine scheme of the site, the
@@ -251,7 +251,7 @@ theorem isIso_spacesToposBaseChangeSquare_of_isProper_of_isAffine
     (i : X' ⟶ X) (f' : X' ⟶ Y') (f : X ⟶ schemeSpace V) (g : Y' ⟶ schemeSpace V)
     (sq : IsPullback i f' f g) (hf : IsProper B S hS f.hom) :
     IsIso (spacesToposBaseChangeSquare B S hS i f' f g sq) := by
-  obtain ⟨W, b, -, -, -, hcov⟩ := exists_isEtaleCovering_affine B S hS Y'.1 Y'.2
+  obtain ⟨W, b, -, -, -, hcov⟩ := exists_isEtaleCovering_affine B S hS Y'.obj Y'.property
   refine isIso_spacesToposBaseChangeSquare_of_isEtaleCovering B S hS i f' f g sq
     (V := fun x ↦ schemeSpace (W x)) (fun x ↦ ObjectProperty.homMk (b x)) hcov ?_
   exact fun x X'' j f'' sq'' ↦
@@ -268,7 +268,7 @@ theorem isIso_spacesToposBaseChangeSquare_of_isProper {X Y X' Y' : AlgebraicSpac
     (i : X' ⟶ X) (f' : X' ⟶ Y') (f : X ⟶ Y) (g : Y' ⟶ Y) (sq : IsPullback i f' f g)
     (hf : IsProper B S hS f.hom) :
     IsIso (spacesToposBaseChangeSquare B S hS i f' f g sq) := by
-  obtain ⟨W, b, hWaff, -, -, hcov⟩ := exists_isEtaleCovering_affine B S hS Y.1 Y.2
+  obtain ⟨W, b, hWaff, -, -, hcov⟩ := exists_isEtaleCovering_affine B S hS Y.obj Y.property
   let d : ∀ l, schemeSpace (W l) ⟶ Y := fun l ↦ ObjectProperty.homMk (b l)
   refine isIso_spacesToposBaseChangeSquare_of_isEtaleCovering B S hS i f' f g sq
     (fun l ↦ (spacesChosenPullback B S hS g (d l)).p₁)

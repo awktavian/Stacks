@@ -48,6 +48,8 @@ isomorphism `f^*(ℱ, β) ≅ (t^*ℱ, can)` given by `β⁻¹` and through the 
 * [Stacks Project, Tag 077W](https://stacks.math.columbia.edu/tag/077W)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.isIso_targetPairsAlpha
+
 
 
 
@@ -72,7 +74,7 @@ theorem eq_of_comp_isIso_eq {C : Type*} [Category C] {W X Y Z : C} (a : W ⟶ X)
 /-- The inverse image of a morphism of modules along a composite `k ≫ e`, read through the
 comparison of iterated inverse images of Stacks 03LU. -/
 theorem modulePullback_map_comp_eq {X Y Z : AlgebraicSpaces B S hS} (k : X ⟶ Y) (e : Y ⟶ Z)
-    {M N : Modules.{u, u} B S hS Z.1 Z.2} (x : M ⟶ N) :
+    {M N : Modules.{u, u} B S hS Z.obj Z.property} (x : M ⟶ N) :
     (modulePullback B S hS (k ≫ e)).map x =
       (modulePullbackCompIso B S hS k e).inv.app M ≫
         (modulePullback B S hS k).map ((modulePullback B S hS e).map x) ≫
@@ -83,7 +85,7 @@ theorem modulePullback_map_comp_eq {X Y Z : AlgebraicSpaces B S hS} (k : X ⟶ Y
 /-- Two morphisms of modules with equal inverse images along `f` have equal inverse images along
 every morphism equal to `f`. -/
 theorem modulePullback_map_eq_of_eq {X Y : AlgebraicSpaces B S hS} {f g : X ⟶ Y} (hfg : f = g)
-    {M N : Modules.{u, u} B S hS Y.1 Y.2} {x y : M ⟶ N}
+    {M N : Modules.{u, u} B S hS Y.obj Y.property} {x y : M ⟶ N}
     (h : (modulePullback B S hS f).map x = (modulePullback B S hS f).map y) :
     (modulePullback B S hS g).map x = (modulePullback B S hS g).map y := by
   subst hfg
@@ -155,7 +157,8 @@ variable {A : AlgebraicSpaces B S hS} (H : GroupoidInAlgebraicSpaces B S hS A)
 identity, since `e ≫ φ = 𝟙`. -/
 def modulePullbackSectionIso {Y : AlgebraicSpaces B S hS} (φ : Y ⟶ X) (e : X ⟶ Y)
     (he : e ≫ φ = 𝟙 X) :
-    modulePullback B S hS φ ⋙ modulePullback B S hS e ≅ 𝟭 (Modules.{u, u} B S hS X.1 X.2) :=
+    modulePullback B S hS φ ⋙ modulePullback B S hS e ≅ 𝟭 (Modules.{u, u} B S hS X.obj
+        X.property) :=
   modulePullbackCompIso B S hS e φ ≪≫
     eqToIso (congrArg (fun k : X ⟶ X => modulePullback B S hS k) he) ≪≫
     modulePullbackIdIso B S hS X
@@ -189,7 +192,7 @@ theorem modulePullback_map_quasicoherentFromSpaceBase_map (φ : H.objects ⟶ X)
 /-- The functor `(ℱ, β) ↦ e^*ℱ` from the quasi-coherent modules on the groupoid to the
 `𝒪_X`-modules, for a morphism `e : X ⟶ U` to the space of objects. -/
 abbrev sectionForget (e : X ⟶ H.objects) :
-    QuasicoherentModule B S hS H ⥤ Modules.{u, u} B S hS X.1 X.2 :=
+    QuasicoherentModule B S hS H ⥤ Modules.{u, u} B S hS X.obj X.property :=
   QuasicoherentModule.forget H ⋙ modulePullback B S hS e
 
 /-- `(ℱ, β) ↦ e^*ℱ` is faithful when the groupoid has a morphism `σ : U ⟶ R` with `σ ≫ s = 𝟙`
@@ -411,7 +414,7 @@ theorem targetPairsPullbackIso_naturality {M N : QuasicoherentModule B S hS G}
       (targetPairsPullbackIso' G M).hom ≫
         (QuasicoherentModule.forgetQuasicoherent G ⋙ targetPairsBase G).map g := by
   refine QuasicoherentModule.Hom.ext ?_
-  show (modulePullback B S hS (targetPairsHom G).objectsMap).map g.hom ≫ targetPairsAlphaInv G N =
+  change (modulePullback B S hS (targetPairsHom G).objectsMap).map g.hom ≫ targetPairsAlphaInv G N =
     targetPairsAlphaInv G M ≫
       (@modulePullback B S hS (targetPairsGroupoid G).objects G.objects G.target).map g.hom
   exact inv_alpha_naturality G g (Y := (targetPairsGroupoid G).objects) rfl
@@ -536,8 +539,8 @@ theorem forgetAdjunction_unit_app_hom (M : QuasicoherentModule B S hS G) :
   simp -proj only [Iso.trans_hom, NatTrans.comp_app, comp_hom, Functor.leftUnitor_hom_app, id_hom,
     targetPairsPullbackNatIso_hom_app, targetPairsPullbackIso'_hom_hom, Iso.symm_hom,
     Functor.rightUnitor_inv_app, Functor.id_obj]
-  have e₁ : @CategoryStruct.comp (Modules.{u, u} B S hS (targetPairsGroupoid G).objects.1
-        (targetPairsGroupoid G).objects.2) _
+  have e₁ : @CategoryStruct.comp (Modules.{u, u} B S hS (targetPairsGroupoid G).objects.obj
+        (targetPairsGroupoid G).objects.property) _
       ((𝟭 (QuasicoherentModule B S hS G) ⋙
         groupoidQuasicoherentPullback B S hS (targetPairsHom G)).obj M).F.obj
       ((groupoidQuasicoherentPullback B S hS (targetPairsHom G)).obj M).F.obj
@@ -546,7 +549,7 @@ theorem forgetAdjunction_unit_app_hom (M : QuasicoherentModule B S hS G) :
       (targetPairsAlphaInv G M) = targetPairsAlphaInv G M :=
     Category.id_comp _
   rw [e₁]
-  have e₂ : @CategoryStruct.comp (Modules.{u, u} B S hS G.objects.1 G.objects.2) _
+  have e₂ : @CategoryStruct.comp (Modules.{u, u} B S hS G.objects.obj G.objects.property) _
       ((modulePullback B S hS (targetPairsHom G).objectsMap ⋙
         modulePushforward B S hS (targetPairsHom G).objectsMap).obj M.F.obj)
       ((modulePushforward B S hS (targetPairsHom G).objectsMap).obj

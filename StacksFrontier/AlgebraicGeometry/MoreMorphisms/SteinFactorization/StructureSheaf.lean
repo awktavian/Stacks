@@ -71,7 +71,8 @@ quasi-compact and quasi-separated.  If `Γ(Y, U) ⟶ Γ(X, g⁻¹U)` is an isomo
 `Γ(Y, Y.basicOpen r) ⟶ Γ(X, g⁻¹(Y.basicOpen r))` for every section `r` over `U`: both sides are
 the localization away from `r`, the target by the qcqs lemma. -/
 public theorem isIso_app_basicOpen {X Y : Scheme.{u}} (g : X ⟶ Y) {U : Y.Opens}
-    (hU : IsAffineOpen U) (hc : IsCompact (g ⁻¹ᵁ U).1) (hqs : IsQuasiSeparated (g ⁻¹ᵁ U).1)
+    (hU : IsAffineOpen U) (hc : IsCompact (g ⁻¹ᵁ U).carrier) (hqs : IsQuasiSeparated
+        (g ⁻¹ᵁ U).carrier)
     [IsIso (g.app U)] (r : Γ(Y, U)) : IsIso (g.app (Y.basicOpen r)) := by
   have h₁ := hU.isLocalization_basicOpen r
   have h₂ := isLocalization_basicOpen_of_qcqs hc hqs (g.app U r)
@@ -157,14 +158,15 @@ first map `f' : X ⟶ S'` is an isomorphism, that is, `f'_*𝒪_X = 𝒪_{S'}`. 
 @[stacks 03GY "pushforward_structure_sheaf"]
 public theorem isIso_c_toNormalization : IsIso f.toNormalization.c := by
   refine Stacks.AlgebraicGeometry.isIso_c_of_isIso_app_basicOpen _
-    (fun U : S.affineOpens ↦ f.fromNormalization ⁻¹ᵁ U.1)
-    (fun U ↦ U.2.preimage f.fromNormalization)
+    (fun U : S.affineOpens ↦ f.fromNormalization ⁻¹ᵁ U.val)
+    (fun U ↦ U.property.preimage f.fromNormalization)
     (f.fromNormalization.iSup_preimage_eq_top (iSup_affineOpens_eq_top S)) fun U r ↦ ?_
-  have := isIso_app_toNormalization f U.2
-  exact Stacks.AlgebraicGeometry.isIso_app_basicOpen _ (U.2.preimage f.fromNormalization)
-    (f.toNormalization.isCompact_preimage (f.fromNormalization.isCompact_preimage U.2.isCompact))
+  have := isIso_app_toNormalization f U.property
+  exact Stacks.AlgebraicGeometry.isIso_app_basicOpen _ (U.property.preimage f.fromNormalization)
+    (f.toNormalization.isCompact_preimage
+        (f.fromNormalization.isCompact_preimage U.property.isCompact))
     (f.toNormalization.isQuasiSeparated_preimage
-      (f.fromNormalization.isQuasiSeparated_preimage U.2.isQuasiSeparated)) r
+      (f.fromNormalization.isQuasiSeparated_preimage U.property.isQuasiSeparated)) r
 
 /-- **Stacks Project, Tag 03H2.**  Clause (3) of the factorization of a proper morphism
 `f : X ⟶ S`: the pushforward of the structure sheaf of `X` along the first map

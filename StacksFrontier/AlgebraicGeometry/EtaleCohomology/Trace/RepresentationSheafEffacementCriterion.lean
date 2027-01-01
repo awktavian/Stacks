@@ -132,7 +132,7 @@ def sheafComposeUliftFunctorIso (Λ : Type) [Ring Λ] (Z : Scheme.{u}) :
       (NatIso.ofComponents (fun V => ULift.moduleEquiv.toModuleIso) (fun _ => rfl)))
     (fun _ => by ext; rfl)
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1] (x : GeometricPoint X.1)
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj] (x : GeometricPoint X.obj)
   (Λ : Type) [Ring Λ] [Finite Λ]
 
 /-- **`ℱ_ρ` is the inverse of Tag 0DV5 on Mathlib's small étale site**, for a finite ring
@@ -145,7 +145,7 @@ def representationSheafIsoFiniteTypeLocallyConstant :
   representationSheafIsoEtaleSite.{u, 0} B X x Λ ≪≫
     Functor.isoWhiskerLeft
         (finiteTypeLocallyConstantModuleSheafEquivalenceEtaleSite B X x Λ).inverse
-      (Functor.isoWhiskerLeft (ObjectProperty.ι _) (sheafComposeUliftFunctorIso Λ X.1) ≪≫
+      (Functor.isoWhiskerLeft (ObjectProperty.ι _) (sheafComposeUliftFunctorIso Λ X.obj) ≪≫
         Functor.rightUnitor _)
 
 /-- `AlgebraicGeometry.representationSheaf` is fully faithful, for a finite ring `Λ : Type`. -/
@@ -154,7 +154,7 @@ def representationSheafFullyFaithful : (representationSheaf.{u, 0} B X x Λ).Ful
     (ObjectProperty.fullyFaithfulι _)).ofIso
     (representationSheafIsoFiniteTypeLocallyConstant B X x Λ).symm
 
-variable {k : Type u} [Field k] (f : X.1 ⟶ Spec (.of k)) (K : Type u) [Field K] [Algebra k K]
+variable {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k)) (K : Type u) [Field K] [Algebra k K]
 
 /-- **A class killed by the unit of a finite étale cover is killed by a monomorphism of
 representations.** If `ξ ∈ H^{n+1}(X_K, ℱ_ρ)` dies under the restriction to `X_K` of the unit
@@ -163,31 +163,31 @@ for a monomorphism `u : M ⟶ N` of finite `Λ`-modules with continuous action: 
 finite type locally constant (Tags 093R and 095B), hence `ℱ_N` by Tag 0DV5, and the unit, a
 monomorphism since `π` is surjective, is `ℱ_u` because `ρ ↦ ℱ_ρ` is fully faithful. -/
 theorem exists_mono_geometricRepresentationCohomology_map_eq_zero_of_unit
-    {M : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 x)} {n : ℕ}
+    {M : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj x)} {n : ℕ}
     (ξ : ((etaleModuleGlobalSections.{u, 0} Λ
         (Stacks.Frobenius.fieldBaseChange (Over.mk f) K)).rightDerived (n + 1)).obj
           ((geometricRepresentationSheaf B X x Λ f K).obj M))
-    {Y : Scheme.{u}} (π : Y ⟶ X.1) [IsFinite π] [Etale π] [Surjective π]
+    {Y : Scheme.{u}} (π : Y ⟶ X.obj) [IsFinite π] [Etale π] [Surjective π]
     (hξ : ((etaleModuleGlobalSections.{u, 0} Λ
           (Stacks.Frobenius.fieldBaseChange (Over.mk f) K)).rightDerived (n + 1)).map
           ((etaleModuleInverseImage.{u, 0} Λ
             (pullback.fst (Over.mk f).hom (Stacks.Frobenius.specAlgebraMap k K))).map
             ((etaleModuleInverseImageAdj.{u, 0} Λ π).unit.app
               ((representationSheaf B X x Λ).obj M))) ξ = 0) :
-    ∃ (N : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 x))
+    ∃ (N : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj x))
       (u : M ⟶ N), Mono u ∧
         ((geometricRepresentationCohomology B X x Λ f K).functor (n + 1)).map u ξ = 0 := by
   let E := finiteTypeLocallyConstantModuleSheafEquivalenceEtaleSite B X x Λ
   let β := representationSheafIsoFiniteTypeLocallyConstant B X x Λ
   let FM := (representationSheaf B X x Λ).obj M
   let H := (etaleModuleDirectImage.{u, 0} Λ π).obj ((etaleModuleInverseImage.{u, 0} Λ π).obj FM)
-  have hFM : Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant Λ X.1.smallEtaleTopology FM :=
+  have hFM : Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant Λ X.obj.smallEtaleTopology FM :=
     ObjectProperty.prop_of_iso
-      (P := fun G : EtaleModules.{u, 0} Λ X.1 ↦
-        Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant Λ X.1.smallEtaleTopology G)
+      (P := fun G : EtaleModules.{u, 0} Λ X.obj ↦
+        Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant Λ X.obj.smallEtaleTopology G)
       (β.app M).symm (E.inverse.obj M).property
-  let H' : ObjectProperty.FullSubcategory (fun G : EtaleModules.{u, 0} Λ X.1 ↦
-      Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant Λ X.1.smallEtaleTopology G) :=
+  let H' : ObjectProperty.FullSubcategory (fun G : EtaleModules.{u, 0} Λ X.obj ↦
+      Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant Λ X.obj.smallEtaleTopology G) :=
     ⟨H, isFiniteTypeLocallyConstant_directImage_inverseImage Λ π FM hFM⟩
   let N := E.functor.obj H'
   let θ : (representationSheaf B X x Λ).obj N ≅ H :=
@@ -224,11 +224,11 @@ The sheaf `π_* π^* ℱ_ρ` is finite type locally constant (Tags 093R and 095B
 `u : M ⟶ N`, a monomorphism because the unit is one (`π` is surjective) and `ρ ↦ ℱ_ρ` is
 faithful. -/
 theorem elementwiseEffaceable_geometricRepresentationCohomology_of_forall_exists_unit
-    (h : ∀ (M : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 x))
+    (h : ∀ (M : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj x))
       (n : ℕ) (ξ : ((etaleModuleGlobalSections.{u, 0} Λ
         (Stacks.Frobenius.fieldBaseChange (Over.mk f) K)).rightDerived (n + 1)).obj
           ((geometricRepresentationSheaf B X x Λ f K).obj M)),
-      ∃ (Y : Scheme.{u}) (π : Y ⟶ X.1) (_ : IsFinite π) (_ : Etale π) (_ : Surjective π),
+      ∃ (Y : Scheme.{u}) (π : Y ⟶ X.obj) (_ : IsFinite π) (_ : Etale π) (_ : Surjective π),
         ((etaleModuleGlobalSections.{u, 0} Λ
           (Stacks.Frobenius.fieldBaseChange (Over.mk f) K)).rightDerived (n + 1)).map
           ((etaleModuleInverseImage.{u, 0} Λ

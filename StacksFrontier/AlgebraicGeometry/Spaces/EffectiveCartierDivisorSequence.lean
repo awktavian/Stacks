@@ -58,6 +58,11 @@ term with the direct image along the composite by the composition comparison of 
 * [Stacks Project, Tag 083T](https://stacks.math.columbia.edu/tag/083T)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory Limits
@@ -92,19 +97,23 @@ immersion `i : Z ⟶ X` and an `𝒪_X`-module `N`, `i_*𝒪_Z ⊗ N ≅ i_*(i^*
 (`AlgebraicGeometry.Space.isIso_tensorPushforwardMap_of_isClosedImmersion`) at `𝓖 = 𝒪_Z`, with
 the two factors interchanged and `i^*N ⊗ 𝒪_Z` identified with `i^*N`. -/
 def tensorStructureSheafPushforwardIso (i : Z ⟶ X) (hi : IsClosedImmersion B S hS i.hom)
-    (N : Modules.{u, u} B S hS X.1 X.2) :
-    ((Stacks.SheafOfModules.Tensor.sheafTensor (smallEtaleRingedSite B S hS X.1 X.2).O).obj
+    (N : Modules.{u, u} B S hS X.obj X.property) :
+    ((Stacks.SheafOfModules.Tensor.sheafTensor (smallEtaleRingedSite B S hS X.obj X.property).O).obj
         (structureSheafPushforward B S hS i)).obj N ≅
       (modulePushforward B S hS i).obj ((modulePullback B S hS i).obj N) :=
   @Stacks.SheafOfModules.Invertible.tensorProductBraiding.{u, u + 1, u}
-      (smallEtaleRingedSite B S hS X.1 X.2).C _ (smallEtaleRingedSite B S hS X.1 X.2).J
-      (structurePresheaf B S hS X.1)
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).property
+      (smallEtaleRingedSite B S hS X.obj X.property).C _ (smallEtaleRingedSite B S hS X.obj
+          X.property).J
+      (structurePresheaf B S hS X.obj)
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O).property
       _ _ _ _ ≪≫
     @Stacks.SheafOfModules.Invertible.tensorProductIso.{u, u + 1, u}
-      (smallEtaleRingedSite B S hS X.1 X.2).C _ (smallEtaleRingedSite B S hS X.1 X.2).J
-      (structurePresheaf B S hS X.1)
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).property
+      (smallEtaleRingedSite B S hS X.obj X.property).C _ (smallEtaleRingedSite B S hS X.obj
+          X.property).J
+      (structurePresheaf B S hS X.obj)
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O).property
       _ _ _ _ _ _ (Iso.refl N)
       ((modulePushforwardIso B S hS i).app
         (SheafOfModules.unit (structureRingSheaf B S hS Z))).symm ≪≫
@@ -116,9 +125,11 @@ def tensorStructureSheafPushforwardIso (i : Z ⟶ X) (hi : IsClosedImmersion B S
     (modulePushforwardIso B S hS i).app _ ≪≫
     (modulePushforward B S hS i).mapIso
       (@Stacks.SheafOfModules.Invertible.tensorProductRightUnitor.{u, u + 1, u}
-        (smallEtaleRingedSite B S hS Z.1 Z.2).C _ (smallEtaleRingedSite B S hS Z.1 Z.2).J
-        (structurePresheaf B S hS Z.1)
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O).property
+        (smallEtaleRingedSite B S hS Z.obj Z.property).C _
+            (smallEtaleRingedSite B S hS Z.obj Z.property).J
+        (structurePresheaf B S hS Z.obj)
+        (Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS Z.obj Z.property).O).property
         _ _ ((modulePullback B S hS i).obj N))
 
 section Divisor
@@ -127,16 +138,20 @@ open Stacks.SheafOfModules.Invertible
 
 /-- **The inverse image of `L^{⊗ -1}` is the ideal sheaf of `D`.**  If `i^*L ≅ 𝒪_Z(D)` for an
 effective Cartier divisor `D ⊆ Z`, then `i^*(L^{⊗ -1}) ≅ 𝓘_D`. -/
-def modulePullbackInvertibleTensorPowerNegOneIso (i : Z ⟶ X) (L : Modules.{u, u} B S hS X.1 X.2)
-    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).property L]
-    (Dv : ClosedSubspaces B S hS Z.1) (hDv : IsEffectiveCartierDivisor B S hS Z Dv)
+def modulePullbackInvertibleTensorPowerNegOneIso (i : Z ⟶
+    X) (L : Modules.{u, u} B S hS X.obj X.property)
+    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O).property L]
+    (Dv : ClosedSubspaces B S hS Z.obj) (hDv : IsEffectiveCartierDivisor B S hS Z Dv)
     (e : (modulePullback B S hS i).obj L ≅ associatedInvertibleSheaf B S hS Z Dv hDv) :
     (modulePullback B S hS i).obj
       (@Stacks.SheafOfModules.Invertible.tensorPower.{u, u + 1, u}
-      (smallEtaleRingedSite B S hS X.1 X.2).C _ (smallEtaleRingedSite B S hS X.1 X.2).J
-      (structurePresheaf B S hS X.1)
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).property
+      (smallEtaleRingedSite B S hS X.obj X.property).C _
+          (smallEtaleRingedSite B S hS X.obj X.property).J
+      (structurePresheaf B S hS X.obj)
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O).property
       _ _ L
       (Stacks.SheafOfModules.IsInvertible.toAlgebraicGeometry _ _ L hL) (-1)) ≅
       idealSheafOfModules B S hS Z Dv := by
@@ -148,9 +163,11 @@ def modulePullbackInvertibleTensorPowerNegOneIso (i : Z ⟶ X) (L : Modules.{u, 
   set G := idealSheafOfModules B S hS Z Dv
   set M := associatedInvertibleSheaf B S hS Z Dv hDv
   set Linv := (@Stacks.SheafOfModules.Invertible.tensorPower.{u, u + 1, u}
-    (smallEtaleRingedSite B S hS X.1 X.2).C _ (smallEtaleRingedSite B S hS X.1 X.2).J
-    (structurePresheaf B S hS X.1)
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).property
+    (smallEtaleRingedSite B S hS X.obj X.property).C _
+        (smallEtaleRingedSite B S hS X.obj X.property).J
+    (structurePresheaf B S hS X.obj)
+    (Stacks.SheafOfModules.Tensor.ringSheaf
+        (smallEtaleRingedSite B S hS X.obj X.property).O).property
       _ _ L
     (Stacks.SheafOfModules.IsInvertible.toAlgebraicGeometry _ _ L hL) (-1)) with hLinv
   set N := (modulePullback B S hS i).obj Linv
@@ -159,13 +176,15 @@ def modulePullbackInvertibleTensorPowerNegOneIso (i : Z ⟶ X) (L : Modules.{u, 
       SheafOfModules.unit (structureRingSheaf B S hS Z) :=
     tensorPowerSuccIso O hO G (-1)
   have eL : (((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-      (smallEtaleRingedSite B S hS X.1 X.2).O).obj
+      (smallEtaleRingedSite B S hS X.obj X.property).O).obj
         Linv).obj L) ≅
       SheafOfModules.unit (structureRingSheaf B S hS X) :=
     @tensorPowerSuccIso.{u, u + 1, u}
-      (smallEtaleRingedSite B S hS X.1 X.2).C _ (smallEtaleRingedSite B S hS X.1 X.2).J
-      (structurePresheaf B S hS X.1)
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).property
+      (smallEtaleRingedSite B S hS X.obj X.property).C _ (smallEtaleRingedSite B S hS X.obj
+          X.property).J
+      (structurePresheaf B S hS X.obj)
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O).property
       _ _ L (Stacks.SheafOfModules.IsInvertible.toAlgebraicGeometry _ _ L hL) (-1)
   have eN : (((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
       ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩).obj N).obj M) ≅
@@ -181,12 +200,13 @@ def modulePullbackInvertibleTensorPowerNegOneIso (i : Z ⟶ X) (L : Modules.{u, 
 /-- The twist `i_*𝒪_Z ⊗ L^{⊗ -1}` is the direct image `i_*𝓘_D` of the ideal sheaf of `D`, when
 `i^*L ≅ 𝒪_Z(D)`. -/
 def twistStepNegOneStructureSheafPushforwardIso (i : Z ⟶ X) (hi : IsClosedImmersion B S hS i.hom)
-    (L : Modules.{u, u} B S hS X.1 X.2)
-    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).property L]
-    (Dv : ClosedSubspaces B S hS Z.1) (hDv : IsEffectiveCartierDivisor B S hS Z Dv)
+    (L : Modules.{u, u} B S hS X.obj X.property)
+    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O).property L]
+    (Dv : ClosedSubspaces B S hS Z.obj) (hDv : IsEffectiveCartierDivisor B S hS Z Dv)
     (e : (modulePullback B S hS i).obj L ≅ associatedInvertibleSheaf B S hS Z Dv hDv) :
-    twistStep B S hS X.1 X.2 L (-1) (structureSheafPushforward B S hS i) ≅
+    twistStep B S hS X.obj X.property L (-1) (structureSheafPushforward B S hS i) ≅
       (modulePushforward B S hS i).obj (idealSheafOfModules B S hS Z Dv) :=
   tensorStructureSheafPushforwardIso B S hS i hi _ ≪≫
     (modulePushforward B S hS i).mapIso
@@ -195,7 +215,7 @@ def twistStepNegOneStructureSheafPushforwardIso (i : Z ⟶ X) (hi : IsClosedImme
 /-- The direct image along `i : Z ⟶ X` of the defining sequence `𝓘_D ⟶ 𝒪_Z ⟶ ι_*𝒪_D` of a closed
 subspace `D ⊆ Z` is a complex. -/
 theorem modulePushforward_map_ι_comp_map_structureProjection (i : Z ⟶ X)
-    (Dv : ClosedSubspaces B S hS Z.1) :
+    (Dv : ClosedSubspaces B S hS Z.obj) :
     (modulePushforward B S hS i).map (definingIdealSheaf B S hS Z Dv).ι ≫
       (modulePushforward B S hS i).map (structureProjection B S hS Z Dv) = 0 :=
   ((definingIdealShortComplex B S hS Z Dv).map (modulePushforward B S hS i)).zero
@@ -203,24 +223,25 @@ theorem modulePushforward_map_ι_comp_map_structureProjection (i : Z ⟶ X)
 
 /-- The direct image along `i : Z ⟶ X` of `ι_*𝒪_D`, for the inclusion `ι` of a closed subspace
 `D ⊆ Z`, is the direct image `(ι ≫ i)_*𝒪_D` along the composite. -/
-def modulePushforwardPushforwardStructureSheafIso (i : Z ⟶ X) (Dv : ClosedSubspaces B S hS Z.1) :
+def modulePushforwardPushforwardStructureSheafIso (i : Z ⟶ X) (Dv : ClosedSubspaces B S hS Z.obj) :
     (modulePushforward B S hS i).obj (pushforwardStructureSheaf B S hS Z Dv) ≅
       structureSheafPushforward B S hS (subspaceInclusion B S hS Z Dv ≫ i) :=
   (modulePushforwardCompIso B S hS (subspaceInclusion B S hS Z Dv) i).app
-    (SheafOfModules.unit (structureRingSheaf B S hS ⟨Dv.1.toFunctor, Dv.2.1⟩))
+    (SheafOfModules.unit (structureRingSheaf B S hS ⟨Dv.val.toFunctor, Dv.property.1⟩))
 
 /-- The two maps of `AlgebraicGeometry.Space.effectiveCartierDivisorShortComplex` compose to
 zero. -/
 theorem effectiveCartierDivisorShortComplex_zero (i : Z ⟶ X) (hi : IsClosedImmersion B S hS i.hom)
-    (L : Modules.{u, u} B S hS X.1 X.2)
-    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).property L]
-    (Dv : ClosedSubspaces B S hS Z.1) (hDv : IsEffectiveCartierDivisor B S hS Z Dv)
+    (L : Modules.{u, u} B S hS X.obj X.property)
+    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O).property L]
+    (Dv : ClosedSubspaces B S hS Z.obj) (hDv : IsEffectiveCartierDivisor B S hS Z Dv)
     (e : (modulePullback B S hS i).obj L ≅ associatedInvertibleSheaf B S hS Z Dv hDv) :
     ((twistStepNegOneStructureSheafPushforwardIso B S hS i hi L Dv hDv e).hom ≫
       (modulePushforward B S hS i).map (definingIdealSheaf B S hS Z Dv).ι ≫
-      (twistStepZeroIso B S hS X.1 X.2 L (structureSheafPushforward B S hS i)).inv) ≫
-    ((twistStepZeroIso B S hS X.1 X.2 L (structureSheafPushforward B S hS i)).hom ≫
+      (twistStepZeroIso B S hS X.obj X.property L (structureSheafPushforward B S hS i)).inv) ≫
+    ((twistStepZeroIso B S hS X.obj X.property L (structureSheafPushforward B S hS i)).hom ≫
       (modulePushforward B S hS i).map (structureProjection B S hS Z Dv) ≫
       (modulePushforwardPushforwardStructureSheafIso B S hS i Dv).hom) = 0 :=
   comp_comp_inv_comp_hom_comp_eq_zero _ _ _ _ _
@@ -231,17 +252,18 @@ closed immersion `i : Z ⟶ X`, an effective Cartier divisor `ι : D ⟶ Z` and 
 `𝒪_X`-module `L` with `i^*L ≅ 𝒪_Z(D)`: the direct image along `i` of the defining sequence
 `𝓘_D ⟶ 𝒪_Z ⟶ ι_*𝒪_D` of `D`, with its terms identified as in the implementation notes. -/
 def effectiveCartierDivisorShortComplex (i : Z ⟶ X) (hi : IsClosedImmersion B S hS i.hom)
-    (L : Modules.{u, u} B S hS X.1 X.2)
-    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).property L]
-    (Dv : ClosedSubspaces B S hS Z.1) (hDv : IsEffectiveCartierDivisor B S hS Z Dv)
+    (L : Modules.{u, u} B S hS X.obj X.property)
+    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O).property L]
+    (Dv : ClosedSubspaces B S hS Z.obj) (hDv : IsEffectiveCartierDivisor B S hS Z Dv)
     (e : (modulePullback B S hS i).obj L ≅ associatedInvertibleSheaf B S hS Z Dv hDv) :
-    ShortComplex (Modules.{u, u} B S hS X.1 X.2) :=
+    ShortComplex (Modules.{u, u} B S hS X.obj X.property) :=
   ShortComplex.mk
     ((twistStepNegOneStructureSheafPushforwardIso B S hS i hi L Dv hDv e).hom ≫
       (modulePushforward B S hS i).map (definingIdealSheaf B S hS Z Dv).ι ≫
-      (twistStepZeroIso B S hS X.1 X.2 L (structureSheafPushforward B S hS i)).inv)
-    ((twistStepZeroIso B S hS X.1 X.2 L (structureSheafPushforward B S hS i)).hom ≫
+      (twistStepZeroIso B S hS X.obj X.property L (structureSheafPushforward B S hS i)).inv)
+    ((twistStepZeroIso B S hS X.obj X.property L (structureSheafPushforward B S hS i)).hom ≫
       (modulePushforward B S hS i).map (structureProjection B S hS Z Dv) ≫
       (modulePushforwardPushforwardStructureSheafIso B S hS i Dv).hom)
     (effectiveCartierDivisorShortComplex_zero B S hS i hi L Dv hDv e)
@@ -250,10 +272,11 @@ def effectiveCartierDivisorShortComplex (i : Z ⟶ X) (hi : IsClosedImmersion B 
 `0 ⟶ i_*𝒪_Z ⊗ L^{⊗ -1} ⟶ i_*𝒪_Z ⊗ L^{⊗ 0} ⟶ (ι ≫ i)_*𝒪_D ⟶ 0`. -/
 theorem effectiveCartierDivisorShortComplex_shortExact (i : Z ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom)
-    (L : Modules.{u, u} B S hS X.1 X.2)
-    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).property L]
-    (Dv : ClosedSubspaces B S hS Z.1) (hDv : IsEffectiveCartierDivisor B S hS Z Dv)
+    (L : Modules.{u, u} B S hS X.obj X.property)
+    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O).property L]
+    (Dv : ClosedSubspaces B S hS Z.obj) (hDv : IsEffectiveCartierDivisor B S hS Z Dv)
     (e : (modulePullback B S hS i).obj L ≅ associatedInvertibleSheaf B S hS Z Dv hDv) :
     (effectiveCartierDivisorShortComplex B S hS i hi L Dv hDv e).ShortExact := by
   have hex := exactFunctor_modulePushforward_of_isClosedImmersion_viaAlmostCocontinuity B S hS i hi
@@ -262,39 +285,42 @@ theorem effectiveCartierDivisorShortComplex_shortExact (i : Z ⟶ X)
   refine ShortComplex.shortExact_of_iso ?_
     ((definingIdealShortComplex_shortExact B S hS Z Dv).map_of_exact (modulePushforward B S hS i))
   exact ShortComplex.isoMk (twistStepNegOneStructureSheafPushforwardIso B S hS i hi L Dv hDv e).symm
-    (twistStepZeroIso B S hS X.1 X.2 L (structureSheafPushforward B S hS i)).symm
+    (twistStepZeroIso B S hS X.obj X.property L (structureSheafPushforward B S hS i)).symm
     (modulePushforwardPushforwardStructureSheafIso B S hS i Dv)
     (symm_hom_comp_hom_comp_comp_inv _ _ _) (symm_hom_comp_hom_comp_comp_hom _ _ _)
 
 /-- **Peeling off the first twist.**  The twist of `M` by `L₁^{⊗ a} ⊗ L₂^{⊗ n₂} ⊗ ⋯` is the twist
 of `M ⊗ L₁^{⊗ a}` by the remaining modules. -/
-theorem twistedModule_cons {d : ℕ} (M : Modules.{u, u} B S hS X.1 X.2)
-    (L : Fin (d + 1) → Modules.{u, u} B S hS X.1 X.2)
-    [∀ j, Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).property
+theorem twistedModule_cons {d : ℕ} (M : Modules.{u, u} B S hS X.obj X.property)
+    (L : Fin (d + 1) → Modules.{u, u} B S hS X.obj X.property)
+    [∀ j, Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O).property
         (L j)]
     (a : ℤ) (n : Fin d → ℤ) :
-    twistedModule B S hS X.1 X.2 M L (Fin.cons a n) =
-      twistedModule B S hS X.1 X.2 (twistStep B S hS X.1 X.2 (L 0) a M) (fun j => L j.succ) n := by
+    twistedModule B S hS X.obj X.property M L (Fin.cons a n) =
+      twistedModule B S hS X.obj X.property (twistStep B S hS X.obj X.property (L 0) a M) (fun j =>
+          L j.succ) n := by
   rw [twistedModule, List.finRange_succ, List.foldl_cons, List.foldl_map]
   simp only [Fin.cons_zero, Fin.cons_succ]
   rfl
 
 /-- **An effective Cartier divisor of a space of dimension `d + 1` has dimension at most `d`.** -/
 theorem dimension_le_of_isEffectiveCartierDivisor (Z : AlgebraicSpaces B S hS)
-    (Dv : ClosedSubspaces B S hS Z.1) (hDv : IsEffectiveCartierDivisor B S hS Z Dv) (d : ℕ)
-    (hd : dimension B S hS Z.1 Z.2 = d + 1) :
-    dimension B S hS Dv.1.toFunctor Dv.2.1 ≤ d := by
+    (Dv : ClosedSubspaces B S hS Z.obj) (hDv : IsEffectiveCartierDivisor B S hS Z Dv) (d : ℕ)
+    (hd : dimension B S hS Z.obj Z.property = d + 1) :
+    dimension B S hS Dv.val.toFunctor Dv.property.1 ≤ d := by
   refine iSup_le fun x => ?_
-  have hle : dimensionAtPoint B S hS Z.1 Z.2 (pointsMap B S hS Dv.1.toFunctor Dv.1.ι x) ≤
+  have hle : dimensionAtPoint B S hS Z.obj Z.property (pointsMap B S hS Dv.val.toFunctor
+      Dv.val.ι x) ≤
       (d : WithBot ℕ∞) + 1 :=
-    hd ▸ le_iSup (dimensionAtPoint B S hS Z.1 Z.2) _
+    hd ▸ le_iSup (dimensionAtPoint B S hS Z.obj Z.property) _
   have hcast : (d : WithBot ℕ∞) + 1 = (((d : ℕ∞) + 1 : ℕ∞) : WithBot ℕ∞) := by push_cast; rfl
   have htop : (d : WithBot ℕ∞) + 1 < ⊤ :=
     hcast ▸ (WithBot.coe_lt_coe.2 (show (d : ℕ∞) + 1 < ⊤ by simp)).trans_le le_top
   have hlt := lt_of_lt_of_le
     (dimensionAtPoint_lt_of_isEffectiveCartierDivisor B S hS Z Dv hDv x (hle.trans_lt htop)) hle
-  generalize dimensionAtPoint B S hS Dv.1.toFunctor Dv.2.1 x = a at hlt ⊢
+  generalize dimensionAtPoint B S hS Dv.val.toFunctor Dv.property.1 x = a at hlt ⊢
   induction a using WithBot.recBotCoe with
   | bot => exact bot_le
   | coe a =>

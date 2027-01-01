@@ -140,8 +140,8 @@ theorem hasPropertyOnEveryEtaleSmoothDiagram_of_hasPropertyOnSomeEtaleSmoothDiag
   classical
   obtain ⟨U, V, hU, hV, a, b, hTop, η, hasu, hbsm, hcompar, hPtop⟩ := hsome
   intro U' V' hU' hV' a' b' h' η' hb'sm hcompar'
-  let hM := (associatedMap B S hS hTop).1
-  let hM' := (associatedMap B S hS h').1
+  let hM := (associatedMap B S hS hTop).val
+  let hM' := (associatedMap B S hS h').val
   let DC := diagramCone B S hS f.hom a.hom b.hom hTop η
   let DC' := diagramCone B S hS f.hom a'.hom b'.hom h' η'
   let J := CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1} b.hom f.hom

@@ -110,8 +110,8 @@ private theorem eventually_eq_of_chartSystem' {i₀ : I} {U₀ : BigAffineFppf B
     (hf₀ : IsEtale B S hS f₀)
     (hs₀ : (MorphismProperty.inverseImage (@AlgebraicGeometry.Surjective.{u})
       (BigFppfOver.toScheme B S hS)).presheaf f₀)
-    (M N : Modules.{u, u} B S hS (stageAlgebraicSpace B S hS D hD i₀).1
-      (stageAlgebraicSpace B S hS D hD i₀).2)
+    (M N : Modules.{u, u} B S hS (stageAlgebraicSpace B S hS D hD i₀).obj
+      (stageAlgebraicSpace B S hS D hD i₀).property)
     (hM : M.IsFinitePresentationOnSite) (hN : N.IsFinitePresentationOnSite) (φ ψ : M ⟶ N)
     (h : (modulePullback B S hS (limitSpaceProjection B S hS D hL hD i₀)).map φ =
         (modulePullback B S hS (limitSpaceProjection B S hS D hL hD i₀)).map ψ) :
@@ -149,7 +149,7 @@ private theorem eventually_eq_of_chartSystem' {i₀ : I} {U₀ : BigAffineFppf B
   have key' : schemeSpaceMap (C.siteDiagram.map e) ≫ cmBase =
       chartStageMap B S hS D hD U₀ f₀ C k ≫ stageTransition B S hS D hD k.hom := by
     apply ObjectProperty.hom_ext
-    show yoneda.map (C.siteDiagram.map e) ≫ C.stageMap base = C.stageMap k ≫ D.map k.hom
+    change yoneda.map (C.siteDiagram.map e) ≫ C.stageMap base = C.stageMap k ≫ D.map k.hom
     rw [← C.stageMap_comp_map e, (Category.comp_id e.left).symm.trans (Over.w e)]
   have hstage : (modulePullback B S hS (chartStageMap B S hS D hD U₀ f₀ C k)).map
         ((modulePullback B S hS (stageTransition B S hS D hD k.hom)).map φ) =
@@ -184,8 +184,8 @@ the chart system lies in the site by hypothesis, it is the chart of the limit, a
 on that system of affine schemes produces the later stage. -/
 theorem eventually_eq_of_modulePullback_limitSpaceProjection_eq (i : I)
     (hQc : IsQuasiCompactSpace B S hS (D.obj i))
-    (M N : Modules.{u, u} B S hS (stageAlgebraicSpace B S hS D hD i).1
-      (stageAlgebraicSpace B S hS D hD i).2)
+    (M N : Modules.{u, u} B S hS (stageAlgebraicSpace B S hS D hD i).obj
+      (stageAlgebraicSpace B S hS D hD i).property)
     (hM : M.IsFinitePresentationOnSite) (hN : N.IsFinitePresentationOnSite) (φ ψ : M ⟶ N)
     (h : (modulePullback B S hS (limitSpaceProjection B S hS D hL hD i)).map φ =
         (modulePullback B S hS (limitSpaceProjection B S hS D hL hD i)).map ψ) :

@@ -100,18 +100,18 @@ theorem exists_ofArrows_size_le_mem_topology {F : (BigFppfOver B S hS)ᵒᵖ ⥤
     etale_comp_of_scheme B S hS p₁ V.obj.hom hp₁e V.property⟩
   let π : Pc ⟶ V := ObjectProperty.homMk (CostructuredArrow.homMk p₁ rfl)
   let P := (BigFppfOver.toScheme B S hS).obj (hV.rep.pullback a₀)
-  refine ⟨P.affineOpens, fun O ↦ openChart B S hS F Pc O.1,
-    fun O ↦ openChartInclusion B S hS F Pc O.1 ≫ π, fun O ↦ ?_, ?_⟩
-  · have : IsAffine (O.1 : Scheme.{u}) := O.2
-    have : _root_.AlgebraicGeometry.Smooth (O.1.ι ≫ (BigFppfOver.toScheme B S hS).map p₂) :=
+  refine ⟨P.affineOpens, fun O ↦ openChart B S hS F Pc O.val,
+    fun O ↦ openChartInclusion B S hS F Pc O.val ≫ π, fun O ↦ ?_, ?_⟩
+  · have : IsAffine (O.val : Scheme.{u}) := O.property
+    have : _root_.AlgebraicGeometry.Smooth (O.val.ι ≫ (BigFppfOver.toScheme B S hS).map p₂) :=
       inferInstance
     have : _root_.AlgebraicGeometry.LocallyOfFinitePresentation
-      (O.1.ι ≫ (BigFppfOver.toScheme B S hS).map p₂) := inferInstance
+      (O.val.ι ≫ (BigFppfOver.toScheme B S hS).map p₂) := inferInstance
     have hlft : _root_.AlgebraicGeometry.LocallyOfFiniteType
-      (O.1.ι ≫ (BigFppfOver.toScheme B S hS).map p₂) := inferInstance
-    have hc : CompactSpace (O.1 : Scheme.{u}) := inferInstance
-    exact @Scheme.size_le_of_locallyOfFiniteType (O.1 : Scheme.{u}) _
-      (O.1.ι ≫ (BigFppfOver.toScheme B S hS).map p₂) hlft hc
+      (O.val.ι ≫ (BigFppfOver.toScheme B S hS).map p₂) := inferInstance
+    have hc : CompactSpace (O.val : Scheme.{u}) := inferInstance
+    exact @Scheme.size_le_of_locallyOfFiniteType (O.val : Scheme.{u}) _
+      (O.val.ι ≫ (BigFppfOver.toScheme B S hS).map p₂) hlft hc
   · refine ofArrows_mem_topology B S hS F _ _ ?_
     rw [Scheme.ofArrows_mem_etalePrecoverage_iff]
     refine ⟨fun x ↦ ?_, fun O ↦ etale_toScheme_toOver_map B S hS F _⟩
@@ -130,17 +130,17 @@ the étale chart glued from the charts `A i`, and the coprojections are monomorp
 small étale site which generate a covering sieve and are pairwise disjoint: an object mapping
 to two of them with different indices, compatibly, is covered by the empty sieve. -/
 theorem exists_sigma_of_size_le {X : AlgebraicSpaces B S hS} {I : Type u}
-    (A : I → SmallEtale B S hS X.1) {μ : Cardinal.{u}} (hμ : μ < B.cutoff) (hI : #I ≤ μ)
+    (A : I → SmallEtale B S hS X.obj) {μ : Cardinal.{u}} (hμ : μ < B.cutoff) (hI : #I ≤ μ)
     (hA : ∀ i, chartSize B S hS (A i) ≤ μ) :
-    ∃ (V : SmallEtale B S hS X.1) (j : ∀ i, A i ⟶ V),
-      (∀ i, Mono (j i)) ∧ Sieve.ofArrows A j ∈ SmallEtale.topology B S hS X.1 V ∧
-      (∀ i i', i ≠ i' → ∀ {Z : SmallEtale B S hS X.1} (a : Z ⟶ A i) (b : Z ⟶ A i'),
-        a ≫ j i = b ≫ j i' → (⊥ : Sieve Z) ∈ SmallEtale.topology B S hS X.1 Z) := by
+    ∃ (V : SmallEtale B S hS X.obj) (j : ∀ i, A i ⟶ V),
+      (∀ i, Mono (j i)) ∧ Sieve.ofArrows A j ∈ SmallEtale.topology B S hS X.obj V ∧
+      (∀ i i', i ≠ i' → ∀ {Z : SmallEtale B S hS X.obj} (a : Z ⟶ A i) (b : Z ⟶ A i'),
+        a ≫ j i = b ≫ j i' → (⊥ : Sieve Z) ∈ SmallEtale.topology B S hS X.obj Z) := by
   classical
   obtain ⟨V₀, jj, hjjoi, hjjcov, ⟨hsch⟩, ⟨hsite⟩, -⟩ :=
     BigFppfOver.exists_isColimitUliftYoneda_of_size_le B S hS
-      (fun i ↦ (SmallEtale.toOver B S hS X.1).obj (A i)) hμ hI hA
-  let Xs : Sheaf (BigFppfOver.topology B S hS) (Type u) := ⟨X.1, X.2.isSheaf⟩
+      (fun i ↦ (SmallEtale.toOver B S hS X.obj).obj (A i)) hμ hI hA
+  let Xs : Sheaf (BigFppfOver.topology B S hS) (Type u) := ⟨X.obj, X.property.isSheaf⟩
   obtain ⟨v, hv⟩ := exists_hom_yoneda_of_isColimit_cofan (F := fun _ : I ↦ Xs) (P := Xs)
     (fun _ ↦ 𝟙 Xs) (f := fun i ↦ (A i).obj.hom) hsite
   have hv' : ∀ i, yoneda.map (jj i) ≫ v = (A i).obj.hom :=
@@ -148,29 +148,29 @@ theorem exists_sigma_of_size_le {X : AlgebraicSpaces B S hS} {I : Type u}
   have hloc : IsZariskiLocalAtSource
       (@_root_.AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u}) :=
     HasRingHomProperty.instIsZariskiLocalAtSource (P := @_root_.AlgebraicGeometry.Etale.{u})
-  have hvet : IsEtaleChart B S hS X.1 (CostructuredArrow.mk v) :=
+  have hvet : IsEtaleChart B S hS X.obj (CostructuredArrow.mk v) :=
     presheaf_inverseImage_of_openCover_source hloc
-      (X.2.diagonal_representable.of_diag v) jj hjjoi hjjcov
+      (X.property.diagonal_representable.of_diag v) jj hjjoi hjjcov
       (fun i ↦ (hv' i).symm ▸ (A i).property)
   refine ⟨⟨CostructuredArrow.mk v, hvet⟩,
     fun i ↦ ObjectProperty.homMk (CostructuredArrow.homMk (jj i) (hv' i)), fun i ↦ ?_, ?_, ?_⟩
   · exact SmallEtale.mono_of_mono_toOver_map B S hS
       (mono_of_isColimit_toScheme B S hS _ V₀ jj hsch i)
-  · refine ofArrows_mem_topology B S hS X.1 _ _ ?_
+  · refine ofArrows_mem_topology B S hS X.obj _ _ ?_
     refine Scheme.ofArrows_mem_etalePrecoverage_iff.2 ⟨hjjcov, fun i ↦ ?_⟩
     have := hjjoi i
     exact inferInstanceAs
       (_root_.AlgebraicGeometry.Etale ((BigFppfOver.toScheme B S hS).map (jj i)))
   · intro i i' hii' Z a b hab
-    refine SmallEtale.bot_mem_topology B S hS X.1 Z ?_
-    have hab' : (SmallEtale.toOver B S hS X.1).map a ≫ jj i =
-        (SmallEtale.toOver B S hS X.1).map b ≫ jj i' := by
-      have h := congrArg (SmallEtale.toOver B S hS X.1).map hab
+    refine SmallEtale.bot_mem_topology B S hS X.obj Z ?_
+    have hab' : (SmallEtale.toOver B S hS X.obj).map a ≫ jj i =
+        (SmallEtale.toOver B S hS X.obj).map b ≫ jj i' := by
+      have h := congrArg (SmallEtale.toOver B S hS X.obj).map hab
       rw [Functor.map_comp, Functor.map_comp] at h
       exact h
     exact isEmpty_of_commSq_of_isColimit_cofanMk hsch hii'
-      (a := (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.1).map a))
-      (b := (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.1).map b))
+      (a := (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.obj).map a))
+      (b := (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.obj).map b))
       (by rw [← Functor.map_comp, ← Functor.map_comp, hab'])
 
 end SmallEtale
@@ -182,7 +182,7 @@ variable {B S hS} {Y : AlgebraicSpaces B S hS}
 /-- The sieve of an object `Z` of the spaces-étale site of `Y` generated by the morphisms into
 `Z` out of étale charts of `Y` whose scheme has size at most `κ`. -/
 def boundedSieve (κ : Cardinal.{u}) (Z : SpacesEtale B S hS Y) : Sieve Z where
-  arrows W g := ∃ (A : SmallEtale B S hS Y.1) (_ : SmallEtale.chartSize B S hS A ≤ κ)
+  arrows W g := ∃ (A : SmallEtale B S hS Y.obj) (_ : SmallEtale.chartSize B S hS A ≤ κ)
     (h : W ⟶ (comparisonFunctor B S hS Y).obj A) (k : (comparisonFunctor B S hS Y).obj A ⟶ Z),
     h ≫ k = g
   downward_closed := by
@@ -201,15 +201,15 @@ theorem exists_boundedSieve_mem (Y : AlgebraicSpaces B S hS) :
   obtain ⟨Y₀, a₀, hsurj, het⟩ := Y.property.exists_atlas
   let JY := SpacesEtale.topology B S hS Y
   let Φ := comparisonFunctor B S hS Y
-  have := Functor.IsDenseSubsite.isCoverDense (SmallEtale.topology B S hS Y.1) JY Φ
+  have := Functor.IsDenseSubsite.isCoverDense (SmallEtale.topology B S hS Y.obj) JY Φ
   refine ⟨((BigFppfOver.toScheme B S hS).obj Y₀).size, Y₀.left.property, ?_⟩
-  have hchart : ∀ V : SmallEtale B S hS Y.1,
+  have hchart : ∀ V : SmallEtale B S hS Y.obj,
       boundedSieve ((BigFppfOver.toScheme B S hS).obj Y₀).size (Φ.obj V) ∈ JY _ := by
     intro V
     obtain ⟨ι, A, π, hA, hmem⟩ :=
       SmallEtale.exists_ofArrows_size_le_mem_topology a₀ hsurj het V
     refine JY.superset_covering ?_ ((Functor.functorPushforward_mem_iff
-      (SmallEtale.topology B S hS Y.1) JY (G := Φ)).2 hmem)
+      (SmallEtale.topology B S hS Y.obj) JY (G := Φ)).2 hmem)
     rintro W f ⟨Z', g, h, hg, rfl⟩
     obtain ⟨W', e, g', ⟨i⟩, rfl⟩ := hg
     exact ⟨A i, hA i, h ≫ Φ.map e, Φ.map (π i), by simp⟩
@@ -227,13 +227,13 @@ which agree on the sections over every such chart are equal. -/
 theorem sheaf_hom_ext_of_boundedSieve {κ : Cardinal.{u}}
     (hκ : ∀ Z : SpacesEtale B S hS Y, boundedSieve κ Z ∈ SpacesEtale.topology B S hS Y Z)
     {M N : Sheaf (SpacesEtale.topology B S hS Y) (Type (u + 1))} {c₁ c₂ : M ⟶ N}
-    (h : ∀ (A : SmallEtale B S hS Y.1), SmallEtale.chartSize B S hS A ≤ κ →
+    (h : ∀ (A : SmallEtale B S hS Y.obj), SmallEtale.chartSize B S hS A ≤ κ →
       ∀ t : M.obj.obj (op ((comparisonFunctor B S hS Y).obj A)),
         (SpacesEtale.topology B S hS Y).yonedaEquiv.symm t ≫ c₁ =
           (SpacesEtale.topology B S hS Y).yonedaEquiv.symm t ≫ c₂) :
     c₁ = c₂ := by
   have hN := (isSheaf_iff_isSheaf_of_type _ _).1 N.property
-  have h' : ∀ (A : SmallEtale B S hS Y.1), SmallEtale.chartSize B S hS A ≤ κ →
+  have h' : ∀ (A : SmallEtale B S hS Y.obj), SmallEtale.chartSize B S hS A ≤ κ →
       ∀ t : M.obj.obj (op ((comparisonFunctor B S hS Y).obj A)),
         c₁.hom.app _ t = c₂.hom.app _ t := by
     intro A hA t
@@ -245,7 +245,7 @@ theorem sheaf_hom_ext_of_boundedSieve {κ : Cardinal.{u}}
     intro Z m
     refine (hN.isSeparated _ (hκ Z)).ext ?_
     rintro W g ⟨A, hA, e, k, rfl⟩
-    rw [op_comp, FunctorToTypes.map_comp_apply, FunctorToTypes.map_comp_apply,
+    rw [op_comp, Functor.map_comp_apply, Functor.map_comp_apply,
       ← NatTrans.naturality_apply c₁.hom k.op m, ← NatTrans.naturality_apply c₂.hom k.op m,
       h' A hA]
   ext Z m

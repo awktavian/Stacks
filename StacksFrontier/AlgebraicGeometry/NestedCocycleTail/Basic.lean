@@ -81,8 +81,7 @@ open Stacks.AlgebraicGeometry.RelativeProj
 
 namespace Stacks.AlgebraicGeometry.NestedCocycleTail
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
-attribute [local instance_reducible] ProjectiveSpectrum.top
+attribute [local implicit_reducible] AlgebraicGeometry.Proj
 
 universe u
 
@@ -137,6 +136,25 @@ public theorem isComposite_of_eval {X : TopCat.{u}} {𝒪 : (Opens X)ᵒᵖ ⥤ 
 
 variable {S : Scheme.{u}} (A : SheafGradedAlgebra S)
 
+/-- **`chartLeg` at an inclusion given by an inequality, unfolded.** Into the chart of `U`, with
+the module typed as the twist on that chart, so that its restriction maps are read over the
+twist's own sheaf of rings.
+
+Both readings are pinned on purpose: the restriction map on the right-hand side is the one
+`Stacks.AlgebraicGeometry.NestedCocycleReduction.pushNested_app_val_of` produces, with the same
+sheaf of rings and the same morphism `homOfLE hle`. Read over the chart's `ringCatSheaf`, or with
+the inclusion a variable morphism, the two sides would differ in the ring sheaf, respectively in
+the instance path of `Quiver.Hom.op`, underneath Tag 01NO's comparison applied to the section,
+and the kernel would evaluate that comparison to identify them. -/
+public theorem chartLeg_homOfLE (U : S.Opens) {Y : Scheme.{u}}
+    (g : Y ⟶ AlgebraicGeometry.Proj (A.grading U)) [IsOpenImmersion g]
+    (M : type_of% (twistingSheaf (A.grading U) 0)) {N : Y.Modules}
+    (e : (Scheme.Modules.restrictFunctor g).obj M ≅ N) {T : Y.Opens}
+    {T₀ : (AlgebraicGeometry.Proj (A.grading U)).Opens} (hle : g ''ᵁ T ≤ T₀)
+    (t : M.val.obj (op T₀)) :
+    chartLeg g e (homOfLE hle) t = e.hom.val.app (op T) (M.val.map (homOfLE hle).op t) :=
+  rfl
+
 /-! ### The comparison on sections, unconditionally -/
 
 section Nested
@@ -161,9 +179,11 @@ public theorem pushNested_app_val (V : (relativeProj A).scheme.Opens)
     (pushNested A W U h hW hU n).val.app (op V) s =
       chartLeg (projInclusionMap A W U h hW hU) (restrictTwistIso A W U h hW hU n)
         (homOfLE (image_preimage_le_preimage A W U h hW hU V)) s :=
-  pushNested_app_val_of A W U h hW hU n V (eqToHom (chart_preimage_eq A W U h hW hU V))
+  (pushNested_app_val_of A W U h hW hU n V (eqToHom (chart_preimage_eq A W U h hW hU V))
     (fun y => pushNestedTail_hom_val_app A W U h hW hU n V
-      (eqToHom (chart_preimage_eq A W U h hW hU V)) y) s
+      (eqToHom (chart_preimage_eq A W U h hW hU V)) y) s).trans
+    (chartLeg_homOfLE A U (projInclusionMap A W U h hW hU) (twistingSheaf (A.grading U) n)
+      (restrictTwistIso A W U h hW hU n) (image_preimage_le_preimage A W U h hW hU V) s).symm
 
 /-- The same, read through
 `Stacks.AlgebraicGeometry.ChartTransRelativeProj.cmpNested`. This is the form the nested cocycle

@@ -116,11 +116,11 @@ abbrev srcObj (n : ℤ) : SheafOfModules.{u} O :=
 
 /-- The enumeration of the marked generators of degree `n` in `S`. -/
 abbrev genIdx (n : ℤ) (k : Fin (fibT U S n).card) : Marked (U n) W :=
-  ((fibT U S n).equivFin.symm k).1
+  ((fibT U S n).equivFin.symm k).val
 
 /-- The `k`-th enumerated marked generator of degree `n` lies in the fibre of `S` over `n`. -/
 theorem genIdx_mem (n : ℤ) (k : Fin (fibT U S n).card) : genIdx U S n k ∈ fibT U S n :=
-  ((fibT U S n).equivFin.symm k).2
+  ((fibT U S n).equivFin.symm k).property
 
 /-- The section of `srcObj` given by the tautological generator in the summand `k`. -/
 abbrev srcGen (n : ℤ) (k : Fin (fibT U S n).card) : (srcObj O U S n).val.obj (op W) :=

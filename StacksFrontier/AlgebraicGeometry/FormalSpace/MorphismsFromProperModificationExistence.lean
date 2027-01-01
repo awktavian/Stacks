@@ -118,7 +118,7 @@ theorem exists_morToModificationCompletion_eq_of_affine_chart
       w'₁ _ hcompat h hh g₁ g₂ hg
   have hκ := toScheme_map_adicCompletionObjHom B S hS V I
   have hÂ : B.Contains (Spec (.of (AdicCompletion I Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)))) :=
-    (adicCompletionObj B S hS V I).left.2
+    (adicCompletionObj B S hS V I).left.property
   refine exists_morToModificationCompletion_eq_of_flat_cover B S hS hW V hT₁ f₁ hfU₁ w'₁ _ hcompat
     (adicCompletionObjHom B S hS V I) ?_ ?_ ?_ h hh hX'h ?_
   · rw [hκ]

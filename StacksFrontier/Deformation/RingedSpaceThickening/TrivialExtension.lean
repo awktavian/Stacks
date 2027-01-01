@@ -659,7 +659,9 @@ variable (F K : SheafOfModules.{u} (structureSheafRing X))
 
 /-- The prescribed map `c : i^* ℐ ⊗_{𝒪_X} ℱ ⟶ 𝒦`, read on sections over an open of `X'` as a
 single `𝒪_{X'}(U)`-linear map out of `ℐ(U) ⊗ (i_* ℱ)(U)`: the comparison of **Stacks 08L4**
-followed by `i_* c`, precomposed with the sheafification unit.
+followed by `i_* c`, precomposed with the unit of
+`Stacks.SheafOfModules.Tensor.sheafificationAdjunction`, the sheafification `sheafTensor` is
+built from.
 
 Keeping this a *single* linear map, rather than an iterated `LinearMap`, is what lets the
 construction below need no commutativity hypothesis on the sheaf of rings: an iterated
@@ -671,9 +673,11 @@ noncomputable def extensionPairingHom (U : (Opens X'.carrier)ᵒᵖ) :
       ((AlgebraicGeometry.SheafOfModules.idealSheaf i).val)
       (((modulePushforward i).obj F).val))).obj U ⟶
       ((modulePushforward i).obj K).val.obj U :=
-  (sheafifyUnit X' ((PresheafOfModules.tensorObj (O := (X').presheaf)
-    ((AlgebraicGeometry.SheafOfModules.idealSheaf i).val)
-    (((modulePushforward i).obj F).val)))).app U ≫
+  ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction
+      (⟨X'.presheaf, X'.IsSheaf⟩ : Sheaf (JX X') CommRingCat.{u})).unit.app
+      (PresheafOfModules.tensorObj (O := X'.presheaf)
+        (AlgebraicGeometry.SheafOfModules.idealSheaf i).val
+        ((modulePushforward i).obj F).val)).app U ≫
     (extensionTensorComparison i F ≫ (modulePushforward i).map c).val.app U
 
 /-- The value of `c` on a pure tensor of local sections. -/
@@ -749,14 +753,15 @@ theorem extensionPairing_naturality {U V : (Opens X'.carrier)ᵒᵖ} (f : U ⟶ 
         ((AlgebraicGeometry.SheafOfModules.idealSheaf i).val.map f a)
         (((modulePushforward i).obj F).val.map f m) := by
   have ht := PresheafOfModules.naturality_apply
-    (sheafifyUnit X' ((PresheafOfModules.tensorObj (O := (X').presheaf)
-      ((AlgebraicGeometry.SheafOfModules.idealSheaf i).val)
-      (((modulePushforward i).obj F).val)))) f (a ⊗ₜ[X'.presheaf.obj U] m)
+    ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction
+      (⟨X'.presheaf, X'.IsSheaf⟩ : Sheaf (JX X') CommRingCat.{u})).unit.app
+      (PresheafOfModules.tensorObj (O := X'.presheaf)
+        (AlgebraicGeometry.SheafOfModules.idealSheaf i).val
+        ((modulePushforward i).obj F).val)) f (a ⊗ₜ[X'.presheaf.obj U] m)
   have hE := PresheafOfModules.naturality_apply
     (extensionTensorComparison i F ≫ (modulePushforward i).map c).val f
-    (((sheafifyUnit X' ((PresheafOfModules.tensorObj (O := (X').presheaf)
-      ((AlgebraicGeometry.SheafOfModules.idealSheaf i).val)
-      (((modulePushforward i).obj F).val)))).app U).hom (a ⊗ₜ[X'.presheaf.obj U] m))
+    (toTensorSheafSection X' (AlgebraicGeometry.SheafOfModules.idealSheaf i)
+      ((modulePushforward i).obj F) U (a ⊗ₜ[X'.presheaf.obj U] m))
   exact hE.symm.trans (congrArg
     (((extensionTensorComparison i F ≫ (modulePushforward i).map c).val.app V).hom) ht.symm)
 
@@ -952,9 +957,9 @@ extensions with `c = c_{ℱ'}` that part (4) of the remark puts in bijection wit
 `Ext¹_{𝒪_X}(ℱ, 𝒦)`. -/
 @[stacks 08LB "part (2'): the canonical map of the trivial extension is `c`"]
 theorem trivialYonedaExtension_action :
-    (firstOrderExtensionAction i F K hi (trivialYonedaExtension i π F K c hi)).1 = c := by
+    (firstOrderExtensionAction i F K hi (trivialYonedaExtension i π F K c hi)).val = c := by
   refine extensionPairing_injective i F K hi.1 _ c fun U a m => ?_
-  have h := (firstOrderExtensionAction i F K hi (trivialYonedaExtension i π F K c hi)).2
+  have h := (firstOrderExtensionAction i F K hi (trivialYonedaExtension i π F K c hi)).property
     U.unop a m (m, 0) rfl
   have hs := congrArg Prod.snd h
   change _ = (idealSection i U a) • (0 : ((modulePushforward i).obj K).val.obj U) +
@@ -1280,7 +1285,7 @@ theorem splitRestrictionExtHom_extClass_of_hom
       τ₃ := (splitRestrictionIso i π F).hom
       comm₁₂ := hv.symm
       comm₂₃ := hv' }
-  show (Abelian.Ext.mk₀ (splitRestrictionIso i π F).inv).comp
+  change (Abelian.Ext.mk₀ (splitRestrictionIso i π F).inv).comp
       ((hT.extClass.mapExactFunctor (splitRestriction i π)).comp
         (Abelian.Ext.mk₀ (splitRestrictionIso i π K).hom) (add_zero 1)) (zero_add 1) =
     hS.extClass
@@ -1471,11 +1476,11 @@ theorem bijective_underlyingExtensionClass
     (c : (((Stacks.SheafOfModules.Tensor.sheafTensor ⟨((X)).presheaf, ((X)).IsSheaf⟩).obj
       ((idealSheafPullback i))).obj (F)) ⟶ K) :
     Function.Bijective (fun ξ : ↥(extensionClassesWithAction i F K hi c) =>
-      splitRestrictionExtHom i π hi.1.1 F K ξ.1) := by
+      splitRestrictionExtHom i π hi.1.1 F K ξ.val) := by
   constructor
   · intro ξ₁ ξ₂ h
-    obtain ⟨E₁, hE₁cl, hE₁act⟩ := ξ₁.2
-    obtain ⟨E₂, hE₂cl, hE₂act⟩ := ξ₂.2
+    obtain ⟨E₁, hE₁cl, hE₁act⟩ := ξ₁.property
+    obtain ⟨E₂, hE₂cl, hE₂act⟩ := ξ₂.property
     refine Subtype.ext (hE₁cl.symm.trans ?_)
     refine (extClass_eq_of_underlyingExtensionClass_eq i π F K hi E₁ E₂
       (hE₁act.trans hE₂act.symm) ?_).trans hE₂cl

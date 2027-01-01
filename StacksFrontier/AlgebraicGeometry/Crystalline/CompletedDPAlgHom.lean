@@ -17,6 +17,13 @@ maps out of `B̂₁` agreeing on `B₁` are equal (`Crystalline.completedAlgHom_
 * [Stacks Project, Tag 07KD](https://stacks.math.columbia.edu/tag/07KD)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+
 @[expose] public noncomputable section
 
 open DividedPowers
@@ -48,7 +55,7 @@ omit [Fact (Nat.Prime p)] [Algebra (IntegersAtPrime p) A] in
 /-- **Two algebra maps out of `B̂₁` into a `p`-adic completion agreeing on `B₁` are equal.** -/
 theorem completedAlgHom_ext {φ ψ : B̂₁ →ₐ[A] B̂₂}
     (h : ∀ b, φ (AdicCompletion.of _ B₁ b) = ψ (AdicCompletion.of _ B₁ b)) : φ = ψ :=
-  AlgHom.coe_ringHom_injective (completedRingHom_ext p (φ := φ.toRingHom) (ψ := ψ.toRingHom) h)
+  AlgHom.toRingHom_injective (completedRingHom_ext p (φ := φ.toRingHom) (ψ := ψ.toRingHom) h)
 
 /-- **A divided power `A`-algebra map `B₁ → B̂₂` extends to `B̂₁`.** -/
 theorem exists_completedDPAlgHom (f : B₁ →ₐ[A] B̂₂)
@@ -62,12 +69,12 @@ theorem exists_completedDPAlgHom (f : B₁ →ₐ[A] B̂₂)
     ((algebraMap A B̂₂).comp (algebraMap (IntegersAtPrime p) A)).toAlgebra
   obtain ⟨g, hg⟩ := exists_dPMorphism_from_completion J₁ h₁ (completionIdeal J₂ p hp₂)
     (completionDividedPowers p h₂ hp₂) p hp₁ (isNilpotent_mk_completionIdeal J₂ p hp₂)
-    ⟨f.toRingHom, hf.1, hf.2⟩
+    ⟨f.toRingHom, hf.ideal_comp, hf.dpow_comp⟩
   have hgof : ∀ b, g (AdicCompletion.of _ B₁ b) = f b := fun b ↦ by
     have := congrArg (fun r : B₁ →+* B̂₂ ↦ r b) hg
     simpa [AdicCompletion.algebraMap_apply] using this
   refine ⟨{ g.toRingHom with commutes' := fun c ↦ ?_ }, g.isDPMorphism, hgof⟩
-  show g (algebraMap A B̂₁ c) = algebraMap A B̂₂ c
+  change g (algebraMap A B̂₁ c) = algebraMap A B̂₂ c
   rw [AdicCompletion.algebraMap_apply, hgof, f.commutes]
 
 /-- **The completion of a divided power `A`-algebra map `B₁ → B₂`**, as a divided power

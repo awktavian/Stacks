@@ -160,21 +160,21 @@ chart restriction over the local ring of a chart of the target.**  This composes
 criterion of Stacks 05VU with the reading of its condition (1) on the Zariski stalk of
 Stacks 05VP. -/
 private theorem flat_chartZariskiModuleStalk_of_isFlatOverAtGeometricPoint
-    {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (G : Modules.{u, u} B S hS Y.1 Y.2)
-    [G.IsQuasicoherentOnSite] {ybar : GeometricPoint B S hS Y.1}
-    (N : SmallEtaleNeighborhood ybar) (W : SmallEtale B S hS X.1)
-    (g : (SmallEtale.toOver B S hS Y.1).obj N.chart ⟶ (SmallEtale.toOver B S hS X.1).obj W)
+    {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (G : Modules.{u, u} B S hS Y.obj Y.property)
+    [G.IsQuasicoherentOnSite] {ybar : GeometricPoint B S hS Y.obj}
+    (N : SmallEtaleNeighborhood ybar) (W : SmallEtale B S hS X.obj)
+    (g : (SmallEtale.toOver B S hS Y.obj).obj N.chart ⟶ (SmallEtale.toOver B S hS X.obj).obj W)
     (hcomm : N.chart.obj.hom ≫ f.hom = yoneda.map g ≫ W.obj.hom)
     (hF : IsFlatOverAtGeometricPoint B S hS f G ybar) :
     letI : Module ↥((chartScheme W).presheaf.stalk
-        (((BigFppfOver.toScheme B S hS).map g).base (chartPoint B S hS Y.1 N)))
-        ↥(chartZariskiModuleStalk B S hS Y.1 Y.2 N G) :=
+        (((BigFppfOver.toScheme B S hS).map g).base (chartPoint B S hS Y.obj N)))
+        ↥(chartZariskiModuleStalk B S hS Y.obj Y.property N G) :=
       Module.compHom _ (((BigFppfOver.toScheme B S hS).map g).stalkMap
-        (chartPoint B S hS Y.1 N)).hom
+        (chartPoint B S hS Y.obj N)).hom
     Module.Flat ↥((chartScheme W).presheaf.stalk
-        (((BigFppfOver.toScheme B S hS).map g).base (chartPoint B S hS Y.1 N)))
-      ↥(chartZariskiModuleStalk B S hS Y.1 Y.2 N G) :=
-  (isFlatOverAtOnChartDiagram_iff_flat_chartZariskiModuleStalk B S hS Y.2 G N W g hcomm).mp
+        (((BigFppfOver.toScheme B S hS).map g).base (chartPoint B S hS Y.obj N)))
+      ↥(chartZariskiModuleStalk B S hS Y.obj Y.property N G) :=
+  (isFlatOverAtOnChartDiagram_iff_flat_chartZariskiModuleStalk B S hS Y.property G N W g hcomm).mp
     ((isFlatOverAtOnChartDiagram_iff_isFlatOverAtGeometricPoint B S hS f G N W g hcomm).mpr hF)
 
 /-! ### No sections supported on the inverse image -/
@@ -208,108 +208,112 @@ module cannot be imported here, since it lies above
 `StacksFrontier/AlgebraicGeometry/Spaces/StrictTransformProperties.lean`, which consumes this
 file. -/
 theorem hasNoSectionsSupportedIn_preimage_of_isFlatOverAtGeometricPoint
-    {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (D : ClosedSubspaces B S hS X.1)
+    {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (D : ClosedSubspaces B S hS X.obj)
     (hD : HasEffectiveCartierEtalePullbacks B S hS X D)
-    (G : Modules.{u, u} B S hS Y.1 Y.2) (hG : G.IsQuasicoherentOnSite)
-    (hflat : ∀ ybar : GeometricPoint B S hS Y.1,
-      pointsMap B S hS Y.1 f.hom ybar.image ∈
-          Set.range (pointsMap B S hS D.1.toFunctor D.1.ι) →
+    (G : Modules.{u, u} B S hS Y.obj Y.property) (hG : G.IsQuasicoherentOnSite)
+    (hflat : ∀ ybar : GeometricPoint B S hS Y.obj,
+      pointsMap B S hS Y.obj f.hom ybar.image ∈
+          Set.range (pointsMap B S hS D.val.toFunctor D.val.ι) →
         IsFlatOverAtGeometricPoint B S hS f G ybar) :
-    ∀ (W₀ : SmallEtale B S hS Y.1) (s : G.val.obj (op W₀)),
-      SectionSupportedIn B S hS Y.1 Y.2
+    ∀ (W₀ : SmallEtale B S hS Y.obj) (s : G.val.obj (op W₀)),
+      SectionSupportedIn B S hS Y.obj Y.property
         (Set.range (pointsMap B S hS
-          (⟨D.1.preimage f.hom, isClosedSubspace_preimage B S hS f.hom D.1 X.2 Y.2 D.2⟩ :
-            ClosedSubspaces B S hS Y.1).1.toFunctor
-          (⟨D.1.preimage f.hom, isClosedSubspace_preimage B S hS f.hom D.1 X.2 Y.2 D.2⟩ :
-            ClosedSubspaces B S hS Y.1).1.ι))
+          (⟨D.val.preimage f.hom,
+              isClosedSubspace_preimage B S hS f.hom D.val X.property Y.property D.property⟩ :
+            ClosedSubspaces B S hS Y.obj).val.toFunctor
+          (⟨D.val.preimage f.hom,
+              isClosedSubspace_preimage B S hS f.hom D.val X.property Y.property D.property⟩ :
+            ClosedSubspaces B S hS Y.obj).val.ι))
         G W₀ s →
       s = 0 := by
   classical
-  set Dpre : ClosedSubspaces B S hS Y.1 :=
-    ⟨D.1.preimage f.hom, isClosedSubspace_preimage B S hS f.hom D.1 X.2 Y.2 D.2⟩ with hDpre
+  set Dpre : ClosedSubspaces B S hS Y.obj :=
+    ⟨D.val.preimage f.hom,
+        isClosedSubspace_preimage B S hS f.hom D.val X.property Y.property D.property⟩ with hDpre
   intro W₀ s hs
-  have hzi : ∀ x : points B S hS (yoneda.obj ((SmallEtale.toOver B S hS Y.1).obj W₀)),
-      x ∈ zeroImages B S hS Y.1 (moduleAddSheaf B S hS Y.1 Y.2 G) W₀ s := by
+  have hzi : ∀ x : points B S hS (yoneda.obj ((SmallEtale.toOver B S hS Y.obj).obj W₀)),
+      x ∈ zeroImages B S hS Y.obj (moduleAddSheaf B S hS Y.obj Y.property G) W₀ s := by
     intro x
     obtain ⟨T, π, U, p, a, hp, hTaff, hUaff, hareg, hgen, w, hw⟩ :=
       exists_affine_chartPair_isRegular_span_definingIdealAt B S hS f D hD W₀
-        (pointsToScheme B S hS ((SmallEtale.toOver B S hS Y.1).obj W₀) x)
-    have _ : IsAffine ((BigFppfOver.toScheme B S hS).obj U.1.left) := hUaff
-    have _ : IsAffine ((BigFppfOver.toScheme B S hS).obj T.1.left) := hTaff
+        (pointsToScheme B S hS ((SmallEtale.toOver B S hS Y.obj).obj W₀) x)
+    have _ : IsAffine ((BigFppfOver.toScheme B S hS).obj U.obj.left) := hUaff
+    have _ : IsAffine ((BigFppfOver.toScheme B S hS).obj T.obj.left) := hTaff
     -- the restriction of the section to `T` is annihilated by a power of the generator
     obtain ⟨t₀, ht₀⟩ : ∃ t₀ : G.val.obj (op T), t₀ = G.val.map π.op s := ⟨_, rfl⟩
-    have hsT : SectionSupportedIn B S hS Y.1 Y.2
-        (Set.range (pointsMap B S hS Dpre.1.toFunctor Dpre.1.ι)) G T t₀ :=
+    have hsT : SectionSupportedIn B S hS Y.obj Y.property
+        (Set.range (pointsMap B S hS Dpre.val.toFunctor Dpre.val.ι)) G T t₀ :=
       ht₀ ▸ sectionSupportedIn_restrict π s hs
     obtain ⟨n, hn⟩ :=
       (mem_primaryComponent_span_singleton_smul_iff _ t₀).mp
         ((mem_supportedSectionsSubmodule_iff_mem_primaryComponent B S hS Y Dpre G hG T hTaff
             _ hgen t₀).mp
-          ((mem_supportedSectionsSubmodule_iff B S hS Y.1 Y.2 _ G T t₀).mpr hsT))
+          ((mem_supportedSectionsSubmodule_iff B S hS Y.obj Y.property _ G T t₀).mpr hsT))
     -- a geometric point of `Y` lying under the chosen point of `T`
-    obtain ⟨ybar, q, hq, hyw⟩ := exists_geometricPoint_chartLift B S hS Y.2 T w
+    obtain ⟨ybar, q, hq, hyw⟩ := exists_geometricPoint_chartLift B S hS Y.property T w
     let N : SmallEtaleNeighborhood ybar := ⟨T, q, hq⟩
-    have hNpt : chartPoint B S hS Y.1 N = w := hyw
+    have hNpt : chartPoint B S hS Y.obj N = w := hyw
     have hcomm : N.chart.obj.hom ≫ f.hom = yoneda.map p ≫ U.obj.hom := hp.symm
     -- the section transported to the chart cut out by the whole of the chart scheme
     set t : G.val.obj (op ((chartOpens B S hS T).obj ⊤)) :=
       G.val.map (chartOpensTopHom B S hS Y T).op t₀ with ht
-    have htop : chartPoint B S hS Y.1 N ∈ (⊤ : (etaleChartScheme B S hS N.chart).Opens) :=
+    have htop : chartPoint B S hS Y.obj N ∈ (⊤ : (etaleChartScheme B S hS N.chart).Opens) :=
       trivial
     -- its germ is killed by a power of the germ of the generator
-    have hgermzero : chartZariskiSectionGermOfVanishing B S hS Y.2 N G ⊤ htop t = 0 := by
+    have hgermzero : chartZariskiSectionGermOfVanishing B S hS Y.property N G ⊤ htop t = 0 := by
       have harg : (show (Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS Y.1 Y.2).O).obj.obj
+            (smallEtaleRingedSite B S hS Y.obj Y.property).O).obj.obj
             (op ((chartOpens B S hS N.chart).obj ⊤)) from
-          ((chartRestrictionRingHom B S hS Y.2 N.chart).app (op ⊤)).hom
+          ((chartRestrictionRingHom B S hS Y.property N.chart).app (op ⊤)).hom
             (((BigFppfOver.toScheme B S hS).map p).appTop a ^ n)) • t = 0 :=
         (G.val.map_smul (chartOpensTopHom B S hS Y T).op
             (((BigFppfOver.toScheme B S hS).map p).appTop a ^ n) t₀).symm.trans
           ((congrArg (G.val.map (chartOpensTopHom B S hS Y T).op) hn).trans (map_zero _))
       have hzero :=
-        (chartZariskiSectionGermOfVanishing_smul B S hS Y.2 N G ⊤ htop
+        (chartZariskiSectionGermOfVanishing_smul B S hS Y.property N G ⊤ htop
             (((BigFppfOver.toScheme B S hS).map p).appTop a ^ n) t).symm.trans
-          ((congrArg (chartZariskiSectionGermOfVanishing B S hS Y.2 N G ⊤ htop) harg).trans
+          ((congrArg (chartZariskiSectionGermOfVanishing B S hS Y.property N G ⊤ htop) harg).trans
             (map_zero _))
       refine eq_zero_of_pow_smul_eq_zero_of_flat ((BigFppfOver.toScheme B S hS).map p) hareg
-        (chartPoint B S hS Y.1 N) _ _ n hzero fun hnotunit => ?_
+        (chartPoint B S hS Y.obj N) _ _ n hzero fun hnotunit => ?_
       -- off the unit locus the point lies over `|D|`, so `G` is flat there
       refine flat_chartZariskiModuleStalk_of_isFlatOverAtGeometricPoint B S hS f G N U p hcomm
         (hflat ybar ?_)
-      have hptD : chartPointsMap T (chartPoint B S hS Y.1 N) ∈
-          Set.range (pointsMap B S hS Dpre.1.toFunctor Dpre.1.ι) := by
+      have hptD : chartPointsMap T (chartPoint B S hS Y.obj N) ∈
+          Set.range (pointsMap B S hS Dpre.val.toFunctor Dpre.val.ι) := by
         have heq := preimage_chartPointsMap_range_ι_eq_zeroLocus B S hS Y Dpre T hTaff
           (Ideal.span {((BigFppfOver.toScheme B S hS).map p).appTop.hom a}) hgen
-        have hmem : chartPoint B S hS Y.1 N ∈ chartPointsMap T ⁻¹'
-            Set.range (pointsMap B S hS Dpre.1.toFunctor Dpre.1.ι) := by
+        have hmem : chartPoint B S hS Y.obj N ∈ chartPointsMap T ⁻¹'
+            Set.range (pointsMap B S hS Dpre.val.toFunctor Dpre.val.ι) := by
           rw [heq]
-          refine (Scheme.mem_zeroLocus_iff _ _ (chartPoint B S hS Y.1 N)).mpr ?_
+          refine (Scheme.mem_zeroLocus_iff _ _ (chartPoint B S hS Y.obj N)).mpr ?_
           rintro z hz
           obtain ⟨d, rfl⟩ := Ideal.mem_span_singleton.mp hz
           rw [Scheme.basicOpen_mul]
           intro hmemc
           exact hnotunit ((Scheme.mem_basicOpen (chartScheme T) (U := ⊤) _
-            (chartPoint B S hS Y.1 N) trivial).mp hmemc.1)
+            (chartPoint B S hS Y.obj N) trivial).mp hmemc.1)
         exact hmem
-      have himage : chartPointsMap T (chartPoint B S hS Y.1 N) = ybar.image :=
-        (chartPoint_iff_pointOfEtaleChart_eq B S hS T (chartPoint B S hS Y.1 N) ybar.image).mp
+      have himage : chartPointsMap T (chartPoint B S hS Y.obj N) = ybar.image :=
+        (chartPoint_iff_pointOfEtaleChart_eq B S hS T (chartPoint B S hS Y.obj N) ybar.image).mp
           (chartPoint_isChartPoint B S hS ybar N)
       rw [← himage]
       rw [hDpre] at hptD
-      exact (range_pointsMap_preimage_ι B S hS f.hom D.1).le hptD
+      exact (range_pointsMap_preimage_ι B S hS f.hom D.val).le hptD
     -- the section dies on a Zariski open of the chart through the point
     obtain ⟨W', i, hw', hres⟩ :=
-      exists_restrict_eq_zero_of_chartZariskiSectionGermOfVanishing_eq_zero B S hS Y.2 N G ⊤ htop t
+      exists_restrict_eq_zero_of_chartZariskiSectionGermOfVanishing_eq_zero B S hS Y.property N G ⊤
+        htop t
         hgermzero
     -- the inclusion of that open into `T`, as a morphism of étale charts
-    have hcompose : (SmallEtale.toOver B S hS Y.1).map
+    have hcompose : (SmallEtale.toOver B S hS Y.obj).map
         ((chartOpens B S hS T).map i ≫ chartOpensTopHom B S hS Y T) =
         chartOpenOverι B S hS T W' := by
       rw [Functor.map_comp]
       exact chartOpenOverMap_comp_ι B S hS T i
     have hmemW' : w ∈ W' := hNpt ▸ hw'
     obtain ⟨wW', hwW'⟩ : ∃ v : (BigFppfOver.toScheme B S hS).obj
-        ((SmallEtale.toOver B S hS Y.1).obj ((chartOpens B S hS T).obj W')),
+        ((SmallEtale.toOver B S hS Y.obj).obj ((chartOpens B S hS T).obj W')),
         (BigFppfOver.toScheme B S hS).map (chartOpenOverι B S hS T W') v = w :=
       ⟨⟨w, hmemW'⟩, rfl⟩
     refine ⟨(chartOpens B S hS T).obj W',
@@ -329,22 +333,22 @@ theorem hasNoSectionsSupportedIn_preimage_of_isFlatOverAtGeometricPoint
       exact hchain
     · -- the chosen point of the open maps to `x`
       refine ⟨(pointsEquivScheme B S hS
-        ((SmallEtale.toOver B S hS Y.1).obj ((chartOpens B S hS T).obj W'))).symm wW', ?_⟩
-      refine injective_pointsToScheme B S hS ((SmallEtale.toOver B S hS Y.1).obj W₀) ?_
+        ((SmallEtale.toOver B S hS Y.obj).obj ((chartOpens B S hS T).obj W'))).symm wW', ?_⟩
+      refine injective_pointsToScheme B S hS ((SmallEtale.toOver B S hS Y.obj).obj W₀) ?_
       rw [pointsToScheme_pointsMap]
       have hb : pointsToScheme B S hS
-          ((SmallEtale.toOver B S hS Y.1).obj ((chartOpens B S hS T).obj W'))
+          ((SmallEtale.toOver B S hS Y.obj).obj ((chartOpens B S hS T).obj W'))
           ((pointsEquivScheme B S hS
-            ((SmallEtale.toOver B S hS Y.1).obj ((chartOpens B S hS T).obj W'))).symm wW') =
+            ((SmallEtale.toOver B S hS Y.obj).obj ((chartOpens B S hS T).obj W'))).symm wW') =
           wW' :=
         (pointsEquivScheme B S hS _).apply_symm_apply _
-      rw [hb, Functor.map_comp (SmallEtale.toOver B S hS Y.1),
+      rw [hb, Functor.map_comp (SmallEtale.toOver B S hS Y.obj),
         Functor.map_comp (BigFppfOver.toScheme B S hS), Scheme.Hom.comp_apply, hcompose]
       exact (congrArg (fun v => (BigFppfOver.toScheme B S hS).map
-        ((SmallEtale.toOver B S hS Y.1).map π) v) hwW').trans hw
-  have hzero := eq_zero_of_imageInOpen_zeroImages B S hS Y.1
-    (moduleAddSheaf B S hS Y.1 Y.2 G) W₀ s W₀ (𝟙 W₀) fun _ => by simpa using hzi _
-  rwa [op_id, (moduleAddSheaf B S hS Y.1 Y.2 G).obj.map_id (op W₀)] at hzero
+        ((SmallEtale.toOver B S hS Y.obj).map π) v) hwW').trans hw
+  have hzero := eq_zero_of_imageInOpen_zeroImages B S hS Y.obj
+    (moduleAddSheaf B S hS Y.obj Y.property G) W₀ s W₀ (𝟙 W₀) fun _ => by simpa using hzi _
+  rwa [op_id, (moduleAddSheaf B S hS Y.obj Y.property G).obj.map_id (op W₀)] at hzero
 
 /-! ### The supported sections on the strict-transform fibre product -/
 
@@ -361,38 +365,38 @@ over it lies over `Z`, and its image in `|X|` therefore lies over `Z` as well; f
 there passes to the pullback by part (1) of Stacks 05VW,
 `AlgebraicGeometry.Space.isFlatOverAtGeometricPoint_modulePullback`. -/
 theorem isFlatOverAtGeometricPoint_modulePullback_strictTransform (f : X ⟶ A) (b : A' ⟶ A)
-    (Z : ClosedSubspaces B S hS A.1) (F : Modules.{u, u} B S hS X.1 X.2)
-    (hflat : ∀ xbar : GeometricPoint B S hS X.1,
-      pointsMap B S hS X.1 f.hom xbar.image ∈
-          Set.range (pointsMap B S hS Z.1.toFunctor Z.1.ι) →
+    (Z : ClosedSubspaces B S hS A.obj) (F : Modules.{u, u} B S hS X.obj X.property)
+    (hflat : ∀ xbar : GeometricPoint B S hS X.obj,
+      pointsMap B S hS X.obj f.hom xbar.image ∈
+          Set.range (pointsMap B S hS Z.val.toFunctor Z.val.ι) →
         IsFlatOverAtGeometricPoint B S hS f F xbar)
-    (wbar : GeometricPoint B S hS (strictTransformPullback B S hS f b).1)
-    (hw : pointsMap B S hS (strictTransformPullback B S hS f b).1
+    (wbar : GeometricPoint B S hS (strictTransformPullback B S hS f b).obj)
+    (hw : pointsMap B S hS (strictTransformPullback B S hS f b).obj
         (strictTransformPullbackToBlowUp B S hS f b).hom wbar.image ∈
-      Set.range (pointsMap B S hS (preimageClosedSubspace b Z).1.toFunctor
-        (preimageClosedSubspace b Z).1.ι)) :
+      Set.range (pointsMap B S hS (preimageClosedSubspace b Z).val.toFunctor
+        (preimageClosedSubspace b Z).val.ι)) :
     IsFlatOverAtGeometricPoint B S hS (strictTransformPullbackToBlowUp B S hS f b)
       ((modulePullback B S hS (strictTransformPullbackToSource B S hS f b)).obj F) wbar := by
   have sq := AlgebraicSpaces.isPullback_fiberProduct B S hS f b
-  have hcomp : pointsMap B S hS A'.1 b.hom
-        (pointsMap B S hS (strictTransformPullback B S hS f b).1
+  have hcomp : pointsMap B S hS A'.obj b.hom
+        (pointsMap B S hS (strictTransformPullback B S hS f b).obj
           (strictTransformPullbackToBlowUp B S hS f b).hom wbar.image) =
-      pointsMap B S hS X.1 f.hom
-        (pointsMap B S hS (strictTransformPullback B S hS f b).1
+      pointsMap B S hS X.obj f.hom
+        (pointsMap B S hS (strictTransformPullback B S hS f b).obj
           (strictTransformPullbackToSource B S hS f b).hom wbar.image) := by
     have h := congrArg (fun k : strictTransformPullback B S hS f b ⟶ A =>
-      pointsMap B S hS (strictTransformPullback B S hS f b).1 k.hom wbar.image) sq.w
-    have e1 := congrFun (pointsMap_comp B S hS (strictTransformPullback B S hS f b).1
+      pointsMap B S hS (strictTransformPullback B S hS f b).obj k.hom wbar.image) sq.w
+    have e1 := congrFun (pointsMap_comp B S hS (strictTransformPullback B S hS f b).obj
       (strictTransformPullbackToSource B S hS f b).hom f.hom) wbar.image
-    have e2 := congrFun (pointsMap_comp B S hS (strictTransformPullback B S hS f b).1
+    have e2 := congrFun (pointsMap_comp B S hS (strictTransformPullback B S hS f b).obj
       (strictTransformPullbackToBlowUp B S hS f b).hom b.hom) wbar.image
     exact e2.symm.trans (h.symm.trans e1)
-  have hmem : pointsMap B S hS X.1 f.hom
-      (pointsMap B S hS (strictTransformPullback B S hS f b).1
+  have hmem : pointsMap B S hS X.obj f.hom
+      (pointsMap B S hS (strictTransformPullback B S hS f b).obj
         (strictTransformPullbackToSource B S hS f b).hom wbar.image) ∈
-      Set.range (pointsMap B S hS Z.1.toFunctor Z.1.ι) := by
+      Set.range (pointsMap B S hS Z.val.toFunctor Z.val.ι) := by
     rw [← hcomp]
-    exact (range_pointsMap_preimage_ι B S hS b.hom Z.1).le hw
+    exact (range_pointsMap_preimage_ι B S hS b.hom Z.val).le hw
   exact isFlatOverAtGeometricPoint_modulePullback B S hS sq F wbar (hflat _ hmem)
 
 /-- **Stacks 0865, part (2), the submodule of supported sections.**  Let `Z ⊆ A` be a closed
@@ -402,21 +406,22 @@ over `A` at every geometric point lying over `Z`.  Then the submodule of section
 supported on the exceptional preimage is zero, so its inclusion is the zero morphism.
 
 This is the input `hloc` needed by
-`AlgebraicGeometry.Space.isIso_strictTransformSheafQuotient_of_isFlatOverAtGeometricPoint`: the exceptional divisor is an effective Cartier divisor on `A'`
+`AlgebraicGeometry.Space.isIso_strictTransformSheafQuotient_of_isFlatOverAtGeometricPoint`: the
+exceptional divisor is an effective Cartier divisor on `A'`
 because `b` is a blowup, the pullback `pr_X^*F` is quasi-coherent by Stacks 03GA and flat over
 `A'` above the exceptional divisor by part (1) of Stacks 05VW, so
 `AlgebraicGeometry.Space.hasNoSectionsSupportedIn_preimage_of_isFlatOverAtGeometricPoint`
 applies to the projection `X ×_A A' ⟶ A'`. -/
 theorem supportedSections_exceptionalPreimage_ι_eq_zero_of_isFlatOverAtGeometricPoint
-    (f : X ⟶ A) (b : A' ⟶ A) (Z : ClosedSubspaces B S hS A.1) (hb : IsBlowupAlong B S hS Z b)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite)
-    (hflat : ∀ xbar : GeometricPoint B S hS X.1,
-      pointsMap B S hS X.1 f.hom xbar.image ∈
-          Set.range (pointsMap B S hS Z.1.toFunctor Z.1.ι) →
+    (f : X ⟶ A) (b : A' ⟶ A) (Z : ClosedSubspaces B S hS A.obj) (hb : IsBlowupAlong B S hS Z b)
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : F.IsQuasicoherentOnSite)
+    (hflat : ∀ xbar : GeometricPoint B S hS X.obj,
+      pointsMap B S hS X.obj f.hom xbar.image ∈
+          Set.range (pointsMap B S hS Z.val.toFunctor Z.val.ι) →
         IsFlatOverAtGeometricPoint B S hS f F xbar) :
-    (supportedSectionsSubmodule B S hS (strictTransformPullback B S hS f b).1
-        (strictTransformPullback B S hS f b).2
-        (exceptionalPreimageSet B S hS f b (Z.1.preimage b.hom))
+    (supportedSectionsSubmodule B S hS (strictTransformPullback B S hS f b).obj
+        (strictTransformPullback B S hS f b).property
+        (exceptionalPreimageSet B S hS f b (Z.val.preimage b.hom))
         ((modulePullback B S hS
           (strictTransformPullbackToSource B S hS f b)).obj F)).ι = 0 := by
   have hD : HasEffectiveCartierEtalePullbacks B S hS A' (preimageClosedSubspace b Z) :=
@@ -430,9 +435,9 @@ theorem supportedSections_exceptionalPreimage_ι_eq_zero_of_isFlatOverAtGeometri
     (strictTransformPullbackToBlowUp B S hS f b) (preimageClosedSubspace b Z) hD _ hQ
     (isFlatOverAtGeometricPoint_modulePullback_strictTransform B S hS f b Z F hflat)
   ext W x
-  exact hno W.unop x.1 ((mem_supportedSectionsSubmodule_iff B S hS
-    (strictTransformPullback B S hS f b).1 (strictTransformPullback B S hS f b).2 _ _
-    W.unop x.1).mp x.2)
+  exact hno W.unop x.val ((mem_supportedSectionsSubmodule_iff B S hS
+    (strictTransformPullback B S hS f b).obj (strictTransformPullback B S hS f b).property _ _
+    W.unop x.val).mp x.property)
 
 end Blowup
 

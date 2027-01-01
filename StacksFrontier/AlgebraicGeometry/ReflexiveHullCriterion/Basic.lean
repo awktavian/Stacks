@@ -101,7 +101,7 @@ noncomputable def reflexiveHullAdjunction_of_dualSheaf (X : Scheme.{u})
     { p : (Σ L : CoherentModules X ⥤ CoherentReflexiveModules X, L ⊣ inclusion X) //
       ∀ F : CoherentModules X,
         ∃ h : (p.1.obj F).obj.obj = reflexiveHull F.obj,
-          (p.2.unit.app F).hom ≫ eqToHom h = (toReflexiveHull F.obj).1 } :=
+          (p.2.unit.app F).hom ≫ eqToHom h = (toReflexiveHull F.obj).val } :=
   reflexiveHullAdjunction X (fun F hF => (H (dualSheaf F) (H F hF).1).1)
     (fun F hF => (H (dualSheaf F) (H F hF).1).2)
 
@@ -114,7 +114,7 @@ noncomputable def reflexiveHullAdjunction_of_epi (X : Scheme.{u})
     { p : (Σ L : CoherentModules X ⥤ CoherentReflexiveModules X, L ⊣ inclusion X) //
       ∀ F : CoherentModules X,
         ∃ h : (p.1.obj F).obj.obj = reflexiveHull F.obj,
-          (p.2.unit.app F).hom ≫ eqToHom h = (toReflexiveHull F.obj).1 } :=
+          (p.2.unit.app F).hom ≫ eqToHom h = (toReflexiveHull F.obj).val } :=
   reflexiveHullAdjunction_of_dualSheaf X
     (fun F hF => ⟨(H F hF).1, (isReflexive_dualSheaf_iff_epi F).2 (H F hF).2⟩)
 

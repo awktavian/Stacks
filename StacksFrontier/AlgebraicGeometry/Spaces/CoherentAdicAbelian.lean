@@ -88,6 +88,14 @@ identification.
 * [Stacks Project, Tag 08B3](https://stacks.math.columbia.edu/tag/08B3)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.hasCokernels_coherentAdicSystems
+attribute [local instance] AlgebraicGeometry.Space.hasFiniteBiproducts_coherentAdicSystems
+attribute [local instance] AlgebraicGeometry.Space.hasFiniteProducts_coherentAdicSystems
+attribute [local instance] AlgebraicGeometry.Space.mono_stableKernelImageIncl
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite

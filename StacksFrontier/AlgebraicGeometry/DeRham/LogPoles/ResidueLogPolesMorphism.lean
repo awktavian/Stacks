@@ -52,13 +52,16 @@ the corresponding local equation of `Y`. This file constructs that arrow and che
 * [Stacks Project, Tag 0FMW](https://stacks.math.columbia.edu/tag/0FMW)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite TopologicalSpace AlgebraicGeometry KaehlerDifferential
 
 universe w u
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 namespace Stacks.LogPoles
 
@@ -78,7 +81,7 @@ theorem deRhamDifferential_ιMulti_dlogUnit {R B : Type u} [CommRing R] [CommRin
   have key : (exteriorPower.ιMulti B 1 fun _ => dlogUnit R v) =
       (![(↑v⁻¹ : B), (v : B)] 0) • exteriorPower.ιMulti B 1 fun i =>
         KaehlerDifferential.D R B (![(↑v⁻¹ : B), (v : B)] i.succ) := by
-    show _ = (↑v⁻¹ : B) • exteriorPower.ιMulti B 1 fun _ => KaehlerDifferential.D R B (v : B)
+    change _ = (↑v⁻¹ : B) • exteriorPower.ιMulti B 1 fun _ => KaehlerDifferential.D R B (v : B)
     rw [KaehlerDifferential.smul_ιMulti_one]
     rfl
   rw [key, deRhamDifferential_smul_ιMulti_D]
@@ -194,12 +197,12 @@ variable {D : Situation.{u}} (c : D.BaseChart)
 
 /-- The generator of the line bundle over a base chart: the generator of its Laurent chart, read
 in `L` along `L^{⊗ 1} ≅ L`. -/
-def lineGen : D.L.val.obj (op c.U.1) :=
+def lineGen : D.L.val.obj (op c.U.val) :=
   (Stacks.SheafOfModules.TensorPower.tensorPowerOneIso D.X.sheaf.obj D.X.ringCatSheaf.property
-    D.L).hom.val.app (op c.U.1) c.chart.gen
+    D.L).hom.val.app (op c.U.val) c.chart.gen
 
 /-- **The generator of a base chart generates `L` over every smaller open.** -/
-theorem bijective_smul_lineGen (W : D.X.Opens) (h : W ≤ c.U.1) :
+theorem bijective_smul_lineGen (W : D.X.Opens) (h : W ≤ c.U.val) :
     Function.Bijective (fun r : D.X.ringCatSheaf.obj.obj (op W) =>
       r • D.L.val.map (homOfLE h).op c.lineGen) := by
   let e := Stacks.SheafOfModules.TensorPower.tensorPowerOneIso D.X.sheaf.obj
@@ -218,39 +221,39 @@ theorem bijective_smul_lineGen (W : D.X.Opens) (h : W ≤ c.U.1) :
     exact congrArg (r • ·) (PresheafOfModules.naturality_apply e.hom.val (homOfLE h).op
       c.chart.gen).symm
   rw [key]
-  exact he.comp (c.chart.bijective_smul_res_gen c.U.2 W (homOfLE h))
+  exact he.comp (c.chart.bijective_smul_res_gen c.U.property W (homOfLE h))
 
 /-- The generator of a base chart restricted to an open `W` inside it. -/
-def lineGenAt {W : D.X.Opens} (h : W ⟶ c.U.1) : D.L.val.obj (op W) :=
+def lineGenAt {W : D.X.Opens} (h : W ⟶ c.U.val) : D.L.val.obj (op W) :=
   D.L.val.map h.op c.lineGen
 
 /-- Restricting the generator restricted to `W` further to `W' ≤ W` gives the generator restricted
 to `W'`. -/
-theorem lineGenAt_comp {W W' : D.X.Opens} (h : W ⟶ c.U.1) (h' : W' ⟶ W) :
+theorem lineGenAt_comp {W W' : D.X.Opens} (h : W ⟶ c.U.val) (h' : W' ⟶ W) :
     D.L.val.map h'.op (c.lineGenAt h) = c.lineGenAt (h' ≫ h) := by
   rw [lineGenAt, lineGenAt, op_comp, PresheafOfModules.map_comp_apply]
 
 /-- The coordinate with respect to the generator, as a linear equivalence. -/
-def lineCoord {W : D.X.Opens} (h : W ⟶ c.U.1) :
+def lineCoord {W : D.X.Opens} (h : W ⟶ c.U.val) :
     (D.L.val.obj (op W) : Type u) ≃ₗ[(D.X.ringCatSheaf.obj.obj (op W) : Type u)]
       (D.X.ringCatSheaf.obj.obj (op W) : Type u) :=
   (LinearEquiv.ofBijective (LinearMap.toSpanSingleton _ _ (c.lineGenAt h))
     (c.bijective_smul_lineGen W (leOfHom h))).symm
 
 /-- Every local section of `L` over `W ≤ U` is its coordinate times the restricted generator. -/
-theorem eq_lineCoord_smul {W : D.X.Opens} (h : W ⟶ c.U.1) (m : D.L.val.obj (op W)) :
+theorem eq_lineCoord_smul {W : D.X.Opens} (h : W ⟶ c.U.val) (m : D.L.val.obj (op W)) :
     m = c.lineCoord h m • c.lineGenAt h :=
   ((c.lineCoord h).symm_apply_apply m).symm
 
 /-- The coordinate of `r • g|_W` is `r`. -/
-theorem lineCoord_smul_lineGenAt {W : D.X.Opens} (h : W ⟶ c.U.1)
+theorem lineCoord_smul_lineGenAt {W : D.X.Opens} (h : W ⟶ c.U.val)
     (r : D.X.ringCatSheaf.obj.obj (op W)) :
     c.lineCoord h (r • c.lineGenAt h) = r :=
   (c.lineCoord h).apply_symm_apply r
 
 /-- **The sectionwise trivialization of `L` over a base chart** given by its generator: the
 coordinate of a local section `m` over `W ≤ U` is the unique `r` with `m = r • g|_W`. -/
-def lineTriv : Stacks.SheafDescent.Trivialization D.X.presheaf D.L.val c.U.1 where
+def lineTriv : Stacks.SheafDescent.Trivialization D.X.presheaf D.L.val c.U.val where
   θ W h := c.lineCoord h
   θ_naturality {W W'} h h' m := by
     have key : D.L.val.map h'.op m =
@@ -261,68 +264,68 @@ def lineTriv : Stacks.SheafDescent.Trivialization D.X.presheaf D.L.val c.U.1 whe
     exact (congrArg (c.lineCoord (h' ≫ h)) key).trans (c.lineCoord_smul_lineGenAt _ _)
 
 /-- The generator restricted to the whole chart is the generator. -/
-theorem lineGenAt_id : c.lineGenAt (𝟙 c.U.1) = c.lineGen := by
+theorem lineGenAt_id : c.lineGenAt (𝟙 c.U.val) = c.lineGen := by
   rw [lineGenAt, op_id, PresheafOfModules.map_id]
   rfl
 
 /-- **The generators of two nested base charts differ by an invertible function**:
 `g|_{U'} = u · g'`. -/
-theorem exists_units_lineGen_res (c' : D.BaseChart) (h : c'.U.1 ≤ c.U.1) :
-    ∃ u : (Γ(D.X, c'.U.1))ˣ,
+theorem exists_units_lineGen_res (c' : D.BaseChart) (h : c'.U.val ≤ c.U.val) :
+    ∃ u : (Γ(D.X, c'.U.val))ˣ,
       D.L.val.map (homOfLE h).op c.lineGen =
-        (show D.X.ringCatSheaf.obj.obj (op c'.U.1) from (u : Γ(D.X, c'.U.1))) • c'.lineGen := by
-  set v := c'.lineCoord (𝟙 c'.U.1) (D.L.val.map (homOfLE h).op c.lineGen)
+        (show D.X.ringCatSheaf.obj.obj (op c'.U.val) from (u : Γ(D.X, c'.U.val))) • c'.lineGen := by
+  set v := c'.lineCoord (𝟙 c'.U.val) (D.L.val.map (homOfLE h).op c.lineGen)
   set w := c.lineCoord (homOfLE h) c'.lineGen
   have hv : D.L.val.map (homOfLE h).op c.lineGen = v • c'.lineGen := by
-    have := c'.eq_lineCoord_smul (𝟙 c'.U.1) (D.L.val.map (homOfLE h).op c.lineGen)
+    have := c'.eq_lineCoord_smul (𝟙 c'.U.val) (D.L.val.map (homOfLE h).op c.lineGen)
     rwa [c'.lineGenAt_id] at this
   have hw : c'.lineGen = w • c.lineGenAt (homOfLE h) := c.eq_lineCoord_smul (homOfLE h) _
   have hvw : v * w = 1 := by
-    refine (c.bijective_smul_lineGen c'.U.1 h).1 ?_
-    show (v * w) • c.lineGenAt (homOfLE h) = (1 : D.X.ringCatSheaf.obj.obj (op c'.U.1)) •
+    refine (c.bijective_smul_lineGen c'.U.val h).1 ?_
+    change (v * w) • c.lineGenAt (homOfLE h) = (1 : D.X.ringCatSheaf.obj.obj (op c'.U.val)) •
       c.lineGenAt (homOfLE h)
     rw [one_smul, mul_smul, ← hw]
     exact hv.symm
-  exact ⟨⟨(show Γ(D.X, c'.U.1) from v), (show Γ(D.X, c'.U.1) from w), hvw,
-    (mul_comm (show Γ(D.X, c'.U.1) from w) (show Γ(D.X, c'.U.1) from v)).trans hvw⟩, hv⟩
+  exact ⟨⟨(show Γ(D.X, c'.U.val) from v), (show Γ(D.X, c'.U.val) from w), hvw,
+    (mul_comm (show Γ(D.X, c'.U.val) from w) (show Γ(D.X, c'.U.val) from v)).trans hvw⟩, hv⟩
 
 /-- The generator of the Laurent chart is the generator of `L` read in `L^{⊗ 1}` along
 `L ≅ L^{⊗ 1}`. -/
 theorem gen_eq_lineGen : c.chart.gen =
     (Stacks.SheafOfModules.TensorPower.tensorPowerOneIso D.X.sheaf.obj D.X.ringCatSheaf.property
-      D.L).inv.val.app (op c.U.1) c.lineGen :=
-  (congrArg (fun φ => SheafOfModules.Hom.val φ |>.app (op c.U.1) c.chart.gen)
+      D.L).inv.val.app (op c.U.val) c.lineGen :=
+  (congrArg (fun φ => SheafOfModules.Hom.val φ |>.app (op c.U.val) c.chart.gen)
     (Stacks.SheafOfModules.TensorPower.tensorPowerOneIso D.X.sheaf.obj D.X.ringCatSheaf.property
       D.L).hom_inv_id).symm
 
 /-- The generators of the Laurent charts of two nested base charts differ by the same invertible
 function as their generators of `L`. -/
-theorem gen_res_eq (c' : D.BaseChart) (h : c'.U.1 ≤ c.U.1) (u : (Γ(D.X, c'.U.1))ˣ)
+theorem gen_res_eq (c' : D.BaseChart) (h : c'.U.val ≤ c.U.val) (u : (Γ(D.X, c'.U.val))ˣ)
     (hu : D.L.val.map (homOfLE h).op c.lineGen =
-      (show D.X.ringCatSheaf.obj.obj (op c'.U.1) from (u : Γ(D.X, c'.U.1))) • c'.lineGen) :
+      (show D.X.ringCatSheaf.obj.obj (op c'.U.val) from (u : Γ(D.X, c'.U.val))) • c'.lineGen) :
     (D.tensorPower 1).val.map (homOfLE h).op c.chart.gen =
-      (show D.X.ringCatSheaf.obj.obj (op c'.U.1) from (u : Γ(D.X, c'.U.1))) • c'.chart.gen := by
+      (show D.X.ringCatSheaf.obj.obj (op c'.U.val) from (u : Γ(D.X, c'.U.val))) • c'.chart.gen := by
   let e := Stacks.SheafOfModules.TensorPower.tensorPowerOneIso D.X.sheaf.obj
     D.X.ringCatSheaf.property D.L
   rw [c.gen_eq_lineGen, c'.gen_eq_lineGen]
   refine (PresheafOfModules.naturality_apply e.inv.val (homOfLE h).op c.lineGen).symm.trans ?_
-  exact (congrArg (e.inv.val.app (op c'.U.1)) hu).trans
-    ((e.inv.val.app (op c'.U.1)).hom.map_smul _ _)
+  exact (congrArg (e.inv.val.app (op c'.U.val)) hu).trans
+    ((e.inv.val.app (op c'.U.val)).hom.map_smul _ _)
 
 /-- **The coordinates of two nested base charts differ by the pullback of an invertible function
 on `X`**: `s|_{π⁻¹U'} = π^♯ u · s'`. -/
-theorem unit_res_eq (c' : D.BaseChart) (h : c'.U.1 ≤ c.U.1) (u : (Γ(D.X, c'.U.1))ˣ)
+theorem unit_res_eq (c' : D.BaseChart) (h : c'.U.val ≤ c.U.val) (u : (Γ(D.X, c'.U.val))ˣ)
     (hu : D.L.val.map (homOfLE h).op c.lineGen =
-      (show D.X.ringCatSheaf.obj.obj (op c'.U.1) from (u : Γ(D.X, c'.U.1))) • c'.lineGen) :
+      (show D.X.ringCatSheaf.obj.obj (op c'.U.val) from (u : Γ(D.X, c'.U.val))) • c'.lineGen) :
     Units.map (D.laurentSpectrum.sheaf.obj.map (D.laurentPreimageHom h).op).hom.toMonoidHom
-        c.unit = D.laurentPullbackUnit c'.U.1 u * c'.unit := by
+        c.unit = D.laurentPullbackUnit c'.U.val u * c'.unit := by
   ext
-  show (D.laurentSpectrum.sheaf.obj.map (D.laurentPreimageHom h).op).hom
+  change (D.laurentSpectrum.sheaf.obj.map (D.laurentPreimageHom h).op).hom
       (D.secR _ (c.unit : D.laurentSpectrum.sheaf.obj.obj
-        (op (D.laurentSpectrumToBase ⁻¹ᵁ c.U.1)))) =
-    D.laurentPullbackFunction c'.U.1 (u : Γ(D.X, c'.U.1)) *
+        (op (D.laurentSpectrumToBase ⁻¹ᵁ c.U.val)))) =
+    D.laurentPullbackFunction c'.U.val (u : Γ(D.X, c'.U.val)) *
       (D.secR _).symm (D.secR _ (c'.unit : D.laurentSpectrum.sheaf.obj.obj
-        (op (D.laurentSpectrumToBase ⁻¹ᵁ c'.U.1))))
+        (op (D.laurentSpectrumToBase ⁻¹ᵁ c'.U.val))))
   rw [c.unit_val, c'.unit_val]
   exact (D.laurentFunction_map 1 h c.chart.gen).trans
     ((congrArg (D.laurentFunction 1 c'.U) (c.gen_res_eq c' h u hu)).trans
@@ -333,22 +336,22 @@ theorem unit_res_eq (c' : D.BaseChart) (h : c'.U.1 ≤ c.U.1) (u : (Γ(D.X, c'.U
 attribute [local instance] Situation.AffineChart.algebraRA algebraRB algebraAB isScalarTower
 
 /-- The logarithmic differential `d log s` of the coordinate of a base chart. -/
-abbrev dlogCoord : Γ(D.gradedAmbient 1, c.U.1) := D.laurentDlog c.U.1 c.unit
+abbrev dlogCoord : Γ(D.gradedAmbient 1, c.U.val) := D.laurentDlog c.U.val c.unit
 
 /-- **The part pulled back from `X`** of a weight-zero form `x = π^*α + π^*β ∧ d log s` over a
 base chart: the form `α`. -/
-def pullPart (p : ℕ) (x : Γ(D.weightZero (p + 1), c.U.1)) :
-    Γ(Scheme.Hom.relativeDifferentialForms D.f ((p + 1 : ℕ) : ℤ), c.U.1) :=
+def pullPart (p : ℕ) (x : Γ(D.weightZero (p + 1), c.U.val)) :
+    Γ(Scheme.Hom.relativeDifferentialForms D.f ((p + 1 : ℕ) : ℤ), c.U.val) :=
   Classical.choose (c.model.exists_decomposition (D.weightZeroVal_mem (p + 1) x)
     (c.isDlog_laurentDlog c.unit) c.unit_mem)
 
 /-- **The decomposition of a weight-zero form**: `x = π^*α + π^*((-1)^p η) ∧ d log s`, with `α`
 the pulled-back part and `η` the residue of Stacks Tag 0FUF; equivalently
 `x = π^*α + d log s ∧ π^*η`. -/
-theorem weightZeroVal_eq_pullPart (p : ℕ) (x : Γ(D.weightZero (p + 1), c.U.1)) :
-    D.weightZeroVal (p + 1) x = D.pullbackG (p + 1) c.U.1 (c.pullPart p x) +
-      D.gradedWedge p c.U.1 (D.pullbackG p c.U.1 (((-1 : ℤ) ^ p) •
-        (D.residueHom p).app c.U.1 x)) c.dlogCoord := by
+theorem weightZeroVal_eq_pullPart (p : ℕ) (x : Γ(D.weightZero (p + 1), c.U.val)) :
+    D.weightZeroVal (p + 1) x = D.pullbackG (p + 1) c.U.val (c.pullPart p x) +
+      D.gradedWedge p c.U.val (D.pullbackG p c.U.val (((-1 : ℤ) ^ p) •
+        (D.residueHom p).app c.U.val x)) c.dlogCoord := by
   have h := Classical.choose_spec (c.model.exists_decomposition (D.weightZeroVal_mem (p + 1) x)
     (c.isDlog_laurentDlog c.unit) c.unit_mem)
   refine h.trans ?_
@@ -356,18 +359,18 @@ theorem weightZeroVal_eq_pullPart (p : ℕ) (x : Γ(D.weightZero (p + 1), c.U.1)
   rfl
 
 /-- **The decomposition is unique.** -/
-theorem pullPart_eq_of_eq (p : ℕ) (x : Γ(D.weightZero (p + 1), c.U.1))
-    (α : Γ(Scheme.Hom.relativeDifferentialForms D.f ((p + 1 : ℕ) : ℤ), c.U.1))
-    (η : Γ(Scheme.Hom.relativeDifferentialForms D.f (p : ℤ), c.U.1))
-    (h : D.weightZeroVal (p + 1) x = D.pullbackG (p + 1) c.U.1 α +
-      D.gradedWedge p c.U.1 (D.pullbackG p c.U.1 (((-1 : ℤ) ^ p) • η)) c.dlogCoord) :
-    c.pullPart p x = α ∧ (D.residueHom p).app c.U.1 x = η := by
-  have hη : (D.residueHom p).app c.U.1 x = η := by
+theorem pullPart_eq_of_eq (p : ℕ) (x : Γ(D.weightZero (p + 1), c.U.val))
+    (α : Γ(Scheme.Hom.relativeDifferentialForms D.f ((p + 1 : ℕ) : ℤ), c.U.val))
+    (η : Γ(Scheme.Hom.relativeDifferentialForms D.f (p : ℤ), c.U.val))
+    (h : D.weightZeroVal (p + 1) x = D.pullbackG (p + 1) c.U.val α +
+      D.gradedWedge p c.U.val (D.pullbackG p c.U.val (((-1 : ℤ) ^ p) • η)) c.dlogCoord) :
+    c.pullPart p x = α ∧ (D.residueHom p).app c.U.val x = η := by
+  have hη : (D.residueHom p).app c.U.val x = η := by
     rw [D.residueHom_app]
     have h2 := c.model.res_decomposition p α (((-1 : ℤ) ^ p) • η)
       (c.isDlog_laurentDlog c.unit) c.unit_mem
-    change c.model.res p (D.pullbackG (p + 1) c.U.1 α +
-      D.gradedWedge p c.U.1 (D.pullbackG p c.U.1 (((-1 : ℤ) ^ p) • η)) c.dlogCoord) = _ at h2
+    change c.model.res p (D.pullbackG (p + 1) c.U.val α +
+      D.gradedWedge p c.U.val (D.pullbackG p c.U.val (((-1 : ℤ) ^ p) • η)) c.dlogCoord) = _ at h2
     rw [h, h2, neg_one_pow_smul_neg_one_pow_smul]
   refine ⟨?_, hη⟩
   have h0 := c.weightZeroVal_eq_pullPart p x
@@ -375,34 +378,34 @@ theorem pullPart_eq_of_eq (p : ℕ) (x : Γ(D.weightZero (p + 1), c.U.1))
   exact c.model.pull_injective (p + 1) (add_right_cancel h0).symm
 
 /-- The part pulled back from `X` is additive. -/
-theorem pullPart_add (p : ℕ) (x y : Γ(D.weightZero (p + 1), c.U.1)) :
+theorem pullPart_add (p : ℕ) (x y : Γ(D.weightZero (p + 1), c.U.val)) :
     c.pullPart p (x + y) = c.pullPart p x + c.pullPart p y := by
-  refine (c.pullPart_eq_of_eq p (x + y) _ ((D.residueHom p).app c.U.1 x +
-    (D.residueHom p).app c.U.1 y) ?_).1
+  refine (c.pullPart_eq_of_eq p (x + y) _ ((D.residueHom p).app c.U.val x +
+    (D.residueHom p).app c.U.val y) ?_).1
   rw [D.weightZeroVal_add, c.weightZeroVal_eq_pullPart, c.weightZeroVal_eq_pullPart,
     smul_add, c.pullbackG_add, c.pullbackG_add, D.gradedWedge_add_left]
   abel
 
 /-- The part pulled back from `X` is `𝒪_X`-linear. -/
-theorem pullPart_smul (p : ℕ) (r : Γ(D.X, c.U.1)) (x : Γ(D.weightZero (p + 1), c.U.1)) :
+theorem pullPart_smul (p : ℕ) (r : Γ(D.X, c.U.val)) (x : Γ(D.weightZero (p + 1), c.U.val)) :
     c.pullPart p (r • x) = r • c.pullPart p x := by
-  refine (c.pullPart_eq_of_eq p (r • x) _ (r • (D.residueHom p).app c.U.1 x) ?_).1
+  refine (c.pullPart_eq_of_eq p (r • x) _ (r • (D.residueHom p).app c.U.val x) ?_).1
   rw [D.weightZeroVal_smul, c.weightZeroVal_eq_pullPart, smul_add, D.pullbackG_smul, smul_comm,
     D.pullbackG_smul, D.gradedWedge_smul_left]
 
 /-- **Restricting the decomposition to a smaller base chart**: with `g|_{U'} = u g'`, the part
 pulled back from `X` changes by `u⁻¹ du ∧ η`, i.e. `d log s = d log (π^♯ u) + d log s'`. -/
-theorem pullPart_res (c' : D.BaseChart) (h : c'.U.1 ≤ c.U.1) (u : (Γ(D.X, c'.U.1))ˣ)
+theorem pullPart_res (c' : D.BaseChart) (h : c'.U.val ≤ c.U.val) (u : (Γ(D.X, c'.U.val))ˣ)
     (hu : D.L.val.map (homOfLE h).op c.lineGen =
-      (show D.X.ringCatSheaf.obj.obj (op c'.U.1) from (u : Γ(D.X, c'.U.1))) • c'.lineGen)
-    (p : ℕ) (x : Γ(D.weightZero (p + 1), c.U.1)) :
+      (show D.X.ringCatSheaf.obj.obj (op c'.U.val) from (u : Γ(D.X, c'.U.val))) • c'.lineGen)
+    (p : ℕ) (x : Γ(D.weightZero (p + 1), c.U.val)) :
     c'.pullPart p ((D.weightZero (p + 1)).presheaf.map (homOfLE h).op x) =
       (Scheme.Hom.relativeDifferentialForms D.f ((p + 1 : ℕ) : ℤ)).presheaf.map (homOfLE h).op
           (c.pullPart p x) +
-        (↑u⁻¹ : Γ(D.X, c'.U.1)) • Scheme.Hom.exactWedge D.f p c'.U.1 (u : Γ(D.X, c'.U.1))
+        (↑u⁻¹ : Γ(D.X, c'.U.val)) • Scheme.Hom.exactWedge D.f p c'.U.val (u : Γ(D.X, c'.U.val))
           ((Scheme.Hom.relativeDifferentialForms D.f (p : ℤ)).presheaf.map (homOfLE h).op
-            ((D.residueHom p).app c.U.1 x)) := by
-  set η := (D.residueHom p).app c.U.1 x
+            ((D.residueHom p).app c.U.val x)) := by
+  set η := (D.residueHom p).app c.U.val x
   refine (c'.pullPart_eq_of_eq p _ _
     ((Scheme.Hom.relativeDifferentialForms D.f (p : ℤ)).presheaf.map (homOfLE h).op η) ?_).1
   rw [D.weightZeroVal_map (p + 1) h x, c.weightZeroVal_eq_pullPart, D.map_decomposition p h,
@@ -411,39 +414,39 @@ theorem pullPart_res (c' : D.BaseChart) (h : c'.U.1 ≤ c.U.1) (u : (Γ(D.X, c'.
   abel
 
 /-- **`d log s` is closed** over a base chart. -/
-theorem gradedDiff_dlogCoord : D.gradedDiff 1 c.U.1 c.dlogCoord = 0 := by
+theorem gradedDiff_dlogCoord : D.gradedDiff 1 c.U.val c.dlogCoord = 0 := by
   apply c.formsLF_injective (1 + 1)
   rw [c.formsLF_gradedDiff, c.formsLF_laurentDlog,
     Stacks.LogPoles.deRhamDifferential_ιMulti_dlogUnit, map_zero]
 
 /-- **The decomposition of the differential of a weight-zero form**:
 `d(π^*α + d log s ∧ π^*η) = π^*dα + d log s ∧ π^*(-dη)`. -/
-theorem pullPart_weightZeroD (p : ℕ) (x : Γ(D.weightZero (p + 1), c.U.1)) :
-    c.pullPart (p + 1) (D.weightZeroD (p + 1) c.U.1 x) = D.dX (p + 1) c.U.1 (c.pullPart p x) ∧
-      (D.residueHom (p + 1)).app c.U.1 (D.weightZeroD (p + 1) c.U.1 x) =
-        -D.dX p c.U.1 ((D.residueHom p).app c.U.1 x) := by
+theorem pullPart_weightZeroD (p : ℕ) (x : Γ(D.weightZero (p + 1), c.U.val)) :
+    c.pullPart (p + 1) (D.weightZeroD (p + 1) c.U.val x) = D.dX (p + 1) c.U.val (c.pullPart p x) ∧
+      (D.residueHom (p + 1)).app c.U.val (D.weightZeroD (p + 1) c.U.val x) =
+        -D.dX p c.U.val ((D.residueHom p).app c.U.val x) := by
   refine c.pullPart_eq_of_eq (p + 1) _ _ _ ?_
   rw [D.weightZeroVal_weightZeroD, c.weightZeroVal_eq_pullPart, D.gradedDiff_add]
-  show c.model.dF (p + 1) (c.model.pull (p + 1) _) + D.gradedDiff (p + 1) c.U.1
-    (D.gradedWedge p c.U.1 (c.model.pull p _) c.dlogCoord) = _
-  rw [c.model.dF_pull, D.gradedDiff_gradedWedge_of_gradedDiff_eq_zero p c.U.1 _ _
+  change c.model.dF (p + 1) (c.model.pull (p + 1) _) + D.gradedDiff (p + 1) c.U.val
+    (D.gradedWedge p c.U.val (c.model.pull p _) c.dlogCoord) = _
+  rw [c.model.dF_pull, D.gradedDiff_gradedWedge_of_gradedDiff_eq_zero p c.U.val _ _
     c.gradedDiff_dlogCoord]
-  show _ + D.gradedWedge (p + 1) c.U.1 (c.model.dF p (c.model.pull p _)) c.dlogCoord = _
+  change _ + D.gradedWedge (p + 1) c.U.val (c.model.dF p (c.model.pull p _)) c.dlogCoord = _
   rw [c.model.dF_pull]
-  have hη : c.model.dG p (((-1 : ℤ) ^ p) • (D.residueHom p).app c.U.1 x) =
-      ((-1 : ℤ) ^ (p + 1)) • -D.dX p c.U.1 ((D.residueHom p).app c.U.1 x) := by
+  have hη : c.model.dG p (((-1 : ℤ) ^ p) • (D.residueHom p).app c.U.val x) =
+      ((-1 : ℤ) ^ (p + 1)) • -D.dX p c.U.val ((D.residueHom p).app c.U.val x) := by
     rw [c.model.dG_zsmul, pow_succ, mul_neg_one, neg_smul, smul_neg, neg_neg]
   rw [hη]
   rfl
 
 /-- **The decomposition of a form pulled back from `X`**: `π^*α = π^*α + d log s ∧ 0`. -/
 theorem pullPart_pullbackHom (p : ℕ)
-    (α : Γ(Scheme.Hom.relativeDifferentialForms D.f ((p + 1 : ℕ) : ℤ), c.U.1)) :
-    c.pullPart p ((D.pullbackHom (p + 1)).app c.U.1 α) = α ∧
-      (D.residueHom p).app c.U.1 ((D.pullbackHom (p + 1)).app c.U.1 α) = 0 := by
+    (α : Γ(Scheme.Hom.relativeDifferentialForms D.f ((p + 1 : ℕ) : ℤ), c.U.val)) :
+    c.pullPart p ((D.pullbackHom (p + 1)).app c.U.val α) = α ∧
+      (D.residueHom p).app c.U.val ((D.pullbackHom (p + 1)).app c.U.val α) = 0 := by
   refine c.pullPart_eq_of_eq p _ _ _ ?_
   rw [D.pullbackHom_app, smul_zero]
-  show _ = c.model.pull (p + 1) α + c.model.wedge p (c.model.pull p 0) c.dlogCoord
+  change _ = c.model.pull (p + 1) α + c.model.wedge p (c.model.pull p 0) c.dlogCoord
   rw [map_zero, c.model.wedge_zero_left, add_zero]
   rfl
 
@@ -472,84 +475,84 @@ variable {f I} (c : (idealSituation f I).BaseChart)
 
 /-- The trivialization of the ideal sheaf `ℐ = 𝒪_X(-Y)` over a base chart of the situation of
 `𝒪_X(-Y)`, by the generator of the chart. -/
-abbrev idealTriv : Stacks.Divisors.IdealTrivialization I c.U.1 := c.lineTriv
+abbrev idealTriv : Stacks.Divisors.IdealTrivialization I c.U.val := c.lineTriv
 
 /-- The basis element of the ideal trivialization over `W ≤ U` is the restricted generator. -/
-theorem idealTriv_basisLE {W : X.Opens} (h : W ≤ c.U.1) :
+theorem idealTriv_basisLE {W : X.Opens} (h : W ≤ c.U.val) :
     c.idealTriv.basisLE h = (idealSituation f I).L.val.map (homOfLE h).op c.lineGen := by
-  show (idealSituation f I).L.val.map (homOfLE h).op
-    ((LinearEquiv.ofBijective (LinearMap.toSpanSingleton _ _ (c.lineGenAt (𝟙 c.U.1)))
-      (c.bijective_smul_lineGen c.U.1 le_rfl)) 1) = _
+  change (idealSituation f I).L.val.map (homOfLE h).op
+    ((LinearEquiv.ofBijective (LinearMap.toSpanSingleton _ _ (c.lineGenAt (𝟙 c.U.val)))
+      (c.bijective_smul_lineGen c.U.val le_rfl)) 1) = _
   exact congrArg ((idealSituation f I).L.val.map (homOfLE h).op)
-    ((one_smul _ (c.lineGenAt (𝟙 c.U.1))).trans c.lineGenAt_id)
+    ((one_smul _ (c.lineGenAt (𝟙 c.U.val))).trans c.lineGenAt_id)
 
 /-- On nested base charts the local equations differ by the invertible function relating the
 generators: `t|_{U'} = u t'`. -/
-theorem idealTriv_equationAt_res (c' : (idealSituation f I).BaseChart) (h : c'.U.1 ≤ c.U.1)
-    (u : (Γ(X, c'.U.1))ˣ)
+theorem idealTriv_equationAt_res (c' : (idealSituation f I).BaseChart) (h : c'.U.val ≤ c.U.val)
+    (u : (Γ(X, c'.U.val))ˣ)
     (hu : (idealSituation f I).L.val.map (homOfLE h).op c.lineGen =
-      (show (idealSituation f I).X.ringCatSheaf.obj.obj (op c'.U.1) from (u : Γ(X, c'.U.1))) •
+      (show (idealSituation f I).X.ringCatSheaf.obj.obj (op c'.U.val) from (u : Γ(X, c'.U.val))) •
         c'.lineGen) :
-    c.idealTriv.equationAt h = (u : Γ(X, c'.U.1)) * c'.idealTriv.equationAt le_rfl := by
-  show Scheme.Hom.negativeTwistSection I c'.U.1 (c.idealTriv.basisLE h) =
-    _ * Scheme.Hom.negativeTwistSection I c'.U.1 (c'.idealTriv.basisLE le_rfl)
+    c.idealTriv.equationAt h = (u : Γ(X, c'.U.val)) * c'.idealTriv.equationAt le_rfl := by
+  change Scheme.Hom.negativeTwistSection I c'.U.val (c.idealTriv.basisLE h) =
+    _ * Scheme.Hom.negativeTwistSection I c'.U.val (c'.idealTriv.basisLE le_rfl)
   rw [c.idealTriv_basisLE h, c'.idealTriv_basisLE le_rfl]
-  have hid : (idealSituation f I).L.val.map (homOfLE (le_refl c'.U.1)).op c'.lineGen =
+  have hid : (idealSituation f I).L.val.map (homOfLE (le_refl c'.U.val)).op c'.lineGen =
       c'.lineGen := c'.lineGenAt_id
-  exact (congrArg (Scheme.Hom.negativeTwistSection I c'.U.1) hu).trans
-    ((((Stacks.Divisors.idealInclusion I).val.app (op c'.U.1)).hom.map_smul _ _).trans
-      (congrArg (fun z => (u : Γ(X, c'.U.1)) *
-        (show Γ(X, c'.U.1) from Scheme.Hom.negativeTwistSection I c'.U.1 z)) hid.symm))
+  exact (congrArg (Scheme.Hom.negativeTwistSection I c'.U.val) hu).trans
+    ((((Stacks.Divisors.idealInclusion I).val.app (op c'.U.val)).hom.map_smul _ _).trans
+      (congrArg (fun z => (u : Γ(X, c'.U.val)) *
+        (show Γ(X, c'.U.val) from Scheme.Hom.negativeTwistSection I c'.U.val z)) hid.symm))
 
 /-- **The upper left morphism of Stacks Tag 0FUQ over a base chart**: the weight-zero form
 `π^*α + d log s ∧ π^*η` goes to the form `α + d log t ∧ η` with a logarithmic pole, `t` the local
 equation of `Y` corresponding to the generator `s` of `𝒪_X(-Y)`. -/
 def toLogPoles (p : ℕ) :
-    Γ((idealSituation f I).weightZero (p + 1), c.U.1) →+
-      Γ(Scheme.Hom.logPolesForms f I (p + 1), c.U.1) :=
+    Γ((idealSituation f I).weightZero (p + 1), c.U.val) →+
+      Γ(Scheme.Hom.logPolesForms f I (p + 1), c.U.val) :=
   AddMonoidHom.mk' (fun x => c.idealTriv.logPolesChartForm le_rfl (c.pullPart p x)
-    (((idealSituation f I).residueHom p).app c.U.1 x)) fun x y => by
+    (((idealSituation f I).residueHom p).app c.U.val x)) fun x y => by
     rw [c.pullPart_add, map_add]
     exact c.idealTriv.logPolesChartForm_add le_rfl _ _ _ _
 
 /-- `toLogPoles` sends `x` to the chart form built from its pulled-back part and its residue. -/
-theorem toLogPoles_apply (p : ℕ) (x : Γ((idealSituation f I).weightZero (p + 1), c.U.1)) :
+theorem toLogPoles_apply (p : ℕ) (x : Γ((idealSituation f I).weightZero (p + 1), c.U.val)) :
     c.toLogPoles p x = c.idealTriv.logPolesChartForm le_rfl (c.pullPart p x)
-      (((idealSituation f I).residueHom p).app c.U.1 x) :=
+      (((idealSituation f I).residueHom p).app c.U.val x) :=
   rfl
 
 /-- The upper left morphism over a base chart is `𝒪_X`-linear. -/
-theorem toLogPoles_smul (p : ℕ) (r : Γ((idealSituation f I).X, c.U.1))
-    (x : Γ((idealSituation f I).weightZero (p + 1), c.U.1)) :
-    c.toLogPoles p (r • x) = (show X.ringCatSheaf.obj.obj (op c.U.1) from r) •
-      (show (Scheme.Hom.logPolesForms f I (p + 1)).val.obj (op c.U.1) from c.toLogPoles p x) := by
+theorem toLogPoles_smul (p : ℕ) (r : Γ((idealSituation f I).X, c.U.val))
+    (x : Γ((idealSituation f I).weightZero (p + 1), c.U.val)) :
+    c.toLogPoles p (r • x) = (show X.ringCatSheaf.obj.obj (op c.U.val) from r) •
+      (show (Scheme.Hom.logPolesForms f I (p + 1)).val.obj (op c.U.val) from c.toLogPoles p x) := by
   rw [toLogPoles_apply, toLogPoles_apply, c.pullPart_smul, Scheme.Modules.Hom.app_smul]
   exact c.idealTriv.logPolesChartForm_smul le_rfl r _ _
 
 /-- **The upper left morphism over nested base charts is compatible with restriction.** -/
-theorem toLogPoles_res (c' : (idealSituation f I).BaseChart) (h : c'.U.1 ≤ c.U.1) (p : ℕ)
-    (x : Γ((idealSituation f I).weightZero (p + 1), c.U.1)) :
+theorem toLogPoles_res (c' : (idealSituation f I).BaseChart) (h : c'.U.val ≤ c.U.val) (p : ℕ)
+    (x : Γ((idealSituation f I).weightZero (p + 1), c.U.val)) :
     c'.toLogPoles p (((idealSituation f I).weightZero (p + 1)).presheaf.map (homOfLE h).op x) =
       (Scheme.Hom.logPolesForms f I (p + 1)).presheaf.map (homOfLE h).op (c.toLogPoles p x) := by
   obtain ⟨u, hu⟩ := c.exists_units_lineGen_res c' h
-  have hres : ((idealSituation f I).residueHom p).app c'.U.1
+  have hres : ((idealSituation f I).residueHom p).app c'.U.val
       (((idealSituation f I).weightZero (p + 1)).presheaf.map (homOfLE h).op x) =
       (Scheme.Hom.relativeDifferentialForms f (p : ℤ)).presheaf.map (homOfLE h).op
-        (((idealSituation f I).residueHom p).app c.U.1 x) :=
+        (((idealSituation f I).residueHom p).app c.U.val x) :=
     PresheafOfModules.naturality_apply ((idealSituation f I).residueHom p).val (homOfLE h).op x
   rw [toLogPoles_apply, toLogPoles_apply, c.pullPart_res c' h u hu, hres]
-  show _ = (Scheme.Hom.logPolesForms f I (p + 1)).val.map (homOfLE h).op _
+  change _ = (Scheme.Hom.logPolesForms f I (p + 1)).val.map (homOfLE h).op _
   refine Eq.trans ?_ (c.idealTriv.logPolesChartForm_res le_rfl h _ _).symm
   exact (c.idealTriv.logPolesChartForm_eq_of_equationAt_eq_mul c'.idealTriv (h.trans le_rfl)
-    le_rfl (show Γ(X, c'.U.1) from ↑u⁻¹) (show Γ(X, c'.U.1) from ↑u)
+    le_rfl (show Γ(X, c'.U.val) from ↑u⁻¹) (show Γ(X, c'.U.val) from ↑u)
     (c.idealTriv_equationAt_res c' h u hu)
     (Units.inv_mul u) _ _).symm
 
 /-- **On forms with no pole the upper left morphism is the inclusion**: `π^*α ↦ α`. -/
 theorem toLogPoles_pullbackHom (p : ℕ)
-    (α : Γ(Scheme.Hom.relativeDifferentialForms f ((p + 1 : ℕ) : ℤ), c.U.1)) :
-    c.toLogPoles p (((idealSituation f I).pullbackHom (p + 1)).app c.U.1 α) =
-      (Scheme.Hom.logPolesFormsInclusion f I (p + 1)).app c.U.1 α := by
+    (α : Γ(Scheme.Hom.relativeDifferentialForms f ((p + 1 : ℕ) : ℤ), c.U.val)) :
+    c.toLogPoles p (((idealSituation f I).pullbackHom (p + 1)).app c.U.val α) =
+      (Scheme.Hom.logPolesFormsInclusion f I (p + 1)).app c.U.val α := by
   obtain ⟨h1, h2⟩ := c.pullPart_pullbackHom p α
   rw [toLogPoles_apply, h1, h2]
   exact (c.idealTriv.logPolesFormsInclusion_eq_logPolesChartForm le_rfl α).symm
@@ -557,8 +560,8 @@ theorem toLogPoles_pullbackHom (p : ℕ)
 /-- **The upper left morphism commutes with the differentials** over a base chart:
 `d(α + d log t ∧ η) = dα + d log t ∧ (-dη)` on both sides. -/
 theorem toLogPoles_weightZeroD (hlog : f.HasLogPolesDeRhamComplex I) (p : ℕ)
-    (x : Γ((idealSituation f I).weightZero (p + 1), c.U.1)) :
-    c.toLogPoles (p + 1) ((idealSituation f I).weightZeroD (p + 1) c.U.1 x) =
+    (x : Γ((idealSituation f I).weightZero (p + 1), c.U.val)) :
+    c.toLogPoles (p + 1) ((idealSituation f I).weightZeroD (p + 1) c.U.val x) =
       Scheme.Hom.logD hI hlog (c.toLogPoles p x) := by
   obtain ⟨h1, h2⟩ := c.pullPart_weightZeroD p x
   rw [toLogPoles_apply, toLogPoles_apply, h1, h2,
@@ -568,10 +571,10 @@ theorem toLogPoles_weightZeroD (hlog : f.HasLogPolesDeRhamComplex I) (p : ℕ)
 /-- **The upper left morphism is compatible with the residues**: the residue of `α + d log t ∧ η`
 is `η|_Y`, the restriction to `Y` of the residue of `π^*α + d log s ∧ π^*η`. -/
 theorem logRes_toLogPoles (hlog : f.HasLogPolesDeRhamComplex I) (p : ℕ)
-    (x : Γ((idealSituation f I).weightZero (p + 1), c.U.1)) :
+    (x : Γ((idealSituation f I).weightZero (p + 1), c.U.val)) :
     Scheme.Hom.logRes hI hlog (c.toLogPoles p x) =
-      Scheme.Hom.formRes I.subschemeι (p : ℤ) c.U.1
-        (((idealSituation f I).residueHom p).app c.U.1 x) := by
+      Scheme.Hom.formRes I.subschemeι (p : ℤ) c.U.val
+        (((idealSituation f I).residueHom p).app c.U.val x) := by
   rw [toLogPoles_apply]
   exact Stacks.Divisors.IdealTrivialization.logRes_logPolesChartForm _ hI hlog le_rfl _ _
 
@@ -582,10 +585,10 @@ end Situation.BaseChart
 theorem exists_toLogPolesHom (p : ℕ) :
     ∃ φ : (idealSituation f I).weightZero (p + 1) ⟶ Scheme.Hom.logPolesForms f I (p + 1),
       ∀ (c : (idealSituation f I).BaseChart)
-        (x : Γ((idealSituation f I).weightZero (p + 1), c.U.1)),
-        φ.app c.U.1 x = c.toLogPoles p x :=
+        (x : Γ((idealSituation f I).weightZero (p + 1), c.U.val)),
+        φ.app c.U.val x = c.toLogPoles p x :=
   Stacks.AlgebraicGeometry.ModuleHomGlue.exists_hom_of_isBasis
-    (fun c : (idealSituation f I).BaseChart => c.U.1) (idealSituation f I).isBasis_baseChart
+    (fun c : (idealSituation f I).BaseChart => c.U.val) (idealSituation f I).isBasis_baseChart
     (fun c => c.toLogPoles p) (fun c c' h x => c.toLogPoles_res c' h p x)
     (fun c r x => c.toLogPoles_smul p r x)
 
@@ -599,8 +602,8 @@ def toLogPolesHom (p : ℕ) :
 
 /-- Over a base chart, `toLogPolesHom` is `Stacks.LineBundle.Situation.BaseChart.toLogPoles`. -/
 theorem toLogPolesHom_app (p : ℕ) (c : (idealSituation f I).BaseChart)
-    (x : Γ((idealSituation f I).weightZero (p + 1), c.U.1)) :
-    (toLogPolesHom f I p).app c.U.1 x = c.toLogPoles p x :=
+    (x : Γ((idealSituation f I).weightZero (p + 1), c.U.val)) :
+    (toLogPolesHom f I p).app c.U.val x = c.toLogPoles p x :=
   (exists_toLogPolesHom f I p).choose_spec c x
 
 /-- **The upper left morphism is the identity on forms with no pole.** -/
@@ -608,7 +611,7 @@ theorem pullbackHom_comp_toLogPolesHom (p : ℕ) :
     (idealSituation f I).pullbackHom (p + 1) ≫ toLogPolesHom f I p =
       Scheme.Hom.logPolesFormsInclusion f I (p + 1) :=
   Stacks.AlgebraicGeometry.ModuleHomGlue.hom_ext_of_isBasis
-    (B := fun c : (idealSituation f I).BaseChart => c.U.1) (idealSituation f I).isBasis_baseChart
+    (B := fun c : (idealSituation f I).BaseChart => c.U.val) (idealSituation f I).isBasis_baseChart
     fun c α => (toLogPolesHom_app f I p c _).trans (c.toLogPoles_pullbackHom p α)
 
 /-- **The upper left morphism is compatible with the residues**: `Res(Φ x) = Res(x)|_Y`. -/
@@ -616,7 +619,7 @@ theorem toLogPolesHom_comp_logResHom (hlog : f.HasLogPolesDeRhamComplex I) (p : 
     toLogPolesHom f I p ≫ Scheme.Hom.logResHom f I hI hlog p =
       (idealSituation f I).residueHom p ≫ Scheme.Hom.formRestriction I.subschemeι f (p : ℤ) :=
   Stacks.AlgebraicGeometry.ModuleHomGlue.hom_ext_of_isBasis
-    (B := fun c : (idealSituation f I).BaseChart => c.U.1) (idealSituation f I).isBasis_baseChart
+    (B := fun c : (idealSituation f I).BaseChart => c.U.val) (idealSituation f I).isBasis_baseChart
     fun c x => (congrArg (Scheme.Hom.logRes hI hlog) (toLogPolesHom_app f I p c x)).trans
       (c.logRes_toLogPoles hlog p x)
 
@@ -627,9 +630,9 @@ theorem weightZeroDAbHom_comp_toLogPolesHom (hlog : f.HasLogPolesDeRhamComplex I
       (Stacks.Perfect.AbelianFraction.abelianSheaf X).map (toLogPolesHom f I p) ≫
         Scheme.Hom.logDAbHom f I hI hlog (p + 1) :=
   (idealSituation f I).abelianSheaf_hom_ext fun c x => by
-    show (toLogPolesHom f I (p + 1)).app c.U.1
-        ((idealSituation f I).weightZeroD (p + 1) c.U.1 x) =
-      Scheme.Hom.logD hI hlog ((toLogPolesHom f I p).app c.U.1 x)
+    change (toLogPolesHom f I (p + 1)).app c.U.val
+        ((idealSituation f I).weightZeroD (p + 1) c.U.val x) =
+      Scheme.Hom.logD hI hlog ((toLogPolesHom f I p).app c.U.val x)
     rw [toLogPolesHom_app, toLogPolesHom_app]
     exact c.toLogPoles_weightZeroD hlog p x
 

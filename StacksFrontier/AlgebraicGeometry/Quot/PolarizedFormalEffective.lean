@@ -192,7 +192,7 @@ structure Algebraization where
   /-- The polarization. -/
   L : X.Modules
   /-- The polarization is invertible. -/
-  invertible : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L
+  invertible : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L
   /-- The polarization is relatively ample. -/
   relativelyAmple : letI := invertible; Stacks.RelativeAmple.IsRelativelyAmple toBase L
   /-- The maps from the total spaces of the levels. -/

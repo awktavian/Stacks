@@ -54,14 +54,14 @@ namespace AlgebraicGeometry
 neighbourhood of that point. -/
 private lemma finiteTypeAt_iff_exists_restrict {X Y : Scheme.{u}} (f : X ⟶ Y) (x : X) :
     AlgebraicGeometry.finiteTypeAt f x ↔
-      ∃ (V : X.affineOpens) (_ : x ∈ V.1), LocallyOfFiniteType (V.1.ι ≫ f) := by
+      ∃ (V : X.affineOpens) (_ : x ∈ V.val), LocallyOfFiniteType (V.val.ι ≫ f) := by
   constructor
   · rintro ⟨U, V, hxV, hVU, hft⟩
     refine ⟨V, hxV, ?_⟩
     rw [← Scheme.Hom.resLE_comp_ι f hVU]
     have hiso {A B : CommRingCat} (φ : A ⟶ B) [IsIso φ] : φ.hom.FiniteType :=
       .of_surjective _ (ConcreteCategory.bijective_of_isIso _).2
-    have : LocallyOfFiniteType (f.resLE U.1 V.1 hVU) :=
+    have : LocallyOfFiniteType (f.resLE U.val V.val hVU) :=
       (HasRingHomProperty.iff_of_isAffine (P := @LocallyOfFiniteType)).2 (by
         simp only [Scheme.Hom.appTop, Scheme.Hom.resLE_app_top,
           CommRingCat.hom_comp, RingHom.comp_assoc]
@@ -71,22 +71,22 @@ private lemma finiteTypeAt_iff_exists_restrict {X Y : Scheme.{u}} (f : X ⟶ Y) 
     have := hft
     obtain ⟨_, ⟨U, hU, rfl⟩, hfxU, -⟩ :=
       Y.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (f x)) isOpen_univ
-    let xV : V.1.toScheme := ⟨x, hxV⟩
+    let xV : V.val.toScheme := ⟨x, hxV⟩
     obtain ⟨_, ⟨W, hW, rfl⟩, hxW, hWU⟩ :=
-      V.1.toScheme.isBasis_affineOpens.exists_subset_of_mem_open
-        (a := xV) (show f x ∈ U from hfxU) ((V.1.ι ≫ f) ⁻¹ᵁ U).isOpen
+      V.val.toScheme.isBasis_affineOpens.exists_subset_of_mem_open
+        (a := xV) (show f x ∈ U from hfxU) ((V.val.ι ≫ f) ⁻¹ᵁ U).isOpen
     change IsAffineOpen W at hW
-    let W' : X.affineOpens := ⟨V.1.ι ''ᵁ W, hW.image_of_isOpenImmersion V.1.ι⟩
-    have hW'U : W'.1 ≤ f ⁻¹ᵁ U := by
+    let W' : X.affineOpens := ⟨V.val.ι ''ᵁ W, hW.image_of_isOpenImmersion V.val.ι⟩
+    have hW'U : W'.val ≤ f ⁻¹ᵁ U := by
       rintro _ ⟨z, hz, rfl⟩
       exact hWU hz
     refine ⟨⟨U, hU⟩, W', ⟨xV, hxW, rfl⟩, hW'U, ?_⟩
-    have ht := (V.1.ι ≫ f).finiteType_appLE hU hW hWU
-    have eW : W ≤ V.1.ι ⁻¹ᵁ W'.1 := by simp [W']
-    have : IsIso (V.1.ι.appLE W'.1 W eW) :=
-      inferInstanceAs (IsIso (V.1.ι.app W'.1 ≫ V.1.toScheme.presheaf.map
-        (eqToHom (V.1.ι.preimage_image_eq W).symm).op))
-    rwa [← Scheme.Hom.appLE_comp_appLE V.1.ι f U W'.1 W hW'U eW, CommRingCat.hom_comp,
+    have ht := (V.val.ι ≫ f).finiteType_appLE hU hW hWU
+    have eW : W ≤ V.val.ι ⁻¹ᵁ W'.val := by simp [W']
+    have : IsIso (V.val.ι.appLE W'.val W eW) :=
+      inferInstanceAs (IsIso (V.val.ι.app W'.val ≫ V.val.toScheme.presheaf.map
+        (eqToHom (V.val.ι.preimage_image_eq W).symm).op))
+    rwa [← Scheme.Hom.appLE_comp_appLE V.val.ι f U W'.val W hW'U eW, CommRingCat.hom_comp,
       RingHom.finiteType_respectsIso.cancel_right_isIso] at ht
 
 add_to_stacks 03WR "local finite-type part of locally quasi-finite"
@@ -120,7 +120,7 @@ public theorem quasiFiniteAt_of_comp {X Y S : Scheme.{u}} (f : X ⟶ Y) (g : Y �
     refine ⟨V, hxV, ?_⟩
     rw [← Category.assoc] at hV
     have := hV
-    exact locallyOfFiniteType_of_comp (V.1.ι ≫ f) g
+    exact locallyOfFiniteType_of_comp (V.val.ι ≫ f) g
   · have hq : ((f ≫ g).stalkMap x).hom.QuasiFinite := h.2
     rw [stalkMap_comp_hom] at hq
     exact RingHom.QuasiFinite.of_comp hq
@@ -135,20 +135,20 @@ public theorem finiteTypeAt_comp {X Y S : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ S
   obtain ⟨W, hfxW, hW⟩ := (finiteTypeAt_iff_exists_restrict g (f.base x)).1 hg
   obtain ⟨_, ⟨V₀, hV₀, rfl⟩, hxV₀, hV₀le⟩ :=
     X.isBasis_affineOpens.exists_subset_of_mem_open
-      (a := x) (show x ∈ (V.1 ⊓ f ⁻¹ᵁ W.1 : X.Opens) from ⟨hxV, hfxW⟩)
-      (V.1 ⊓ f ⁻¹ᵁ W.1).isOpen
+      (a := x) (show x ∈ (V.val ⊓ f ⁻¹ᵁ W.val : X.Opens) from ⟨hxV, hfxW⟩)
+      (V.val ⊓ f ⁻¹ᵁ W.val).isOpen
   change IsAffineOpen V₀ at hV₀
-  have hle₁ : V₀ ≤ V.1 := fun _ hz ↦ (hV₀le hz).1
-  have hle₂ : V₀ ≤ f ⁻¹ᵁ W.1 := fun _ hz ↦ (hV₀le hz).2
+  have hle₁ : V₀ ≤ V.val := fun _ hz ↦ (hV₀le hz).1
+  have hle₂ : V₀ ≤ f ⁻¹ᵁ W.val := fun _ hz ↦ (hV₀le hz).2
   refine (finiteTypeAt_iff_exists_restrict (f ≫ g) x).2 ⟨⟨V₀, hV₀⟩, hxV₀, ?_⟩
-  show LocallyOfFiniteType (Scheme.Opens.ι V₀ ≫ f ≫ g)
+  change LocallyOfFiniteType (Scheme.Opens.ι V₀ ≫ f ≫ g)
   have : LocallyOfFiniteType (Scheme.Opens.ι V₀ ≫ f) := by
     have := hV
     rw [← X.homOfLE_ι hle₁, Category.assoc]
     infer_instance
-  have : LocallyOfFiniteType (f.resLE W.1 V₀ hle₂ ≫ W.1.ι) := by
+  have : LocallyOfFiniteType (f.resLE W.val V₀ hle₂ ≫ W.val.ι) := by
     rwa [Scheme.Hom.resLE_comp_ι]
-  have := locallyOfFiniteType_of_comp (f.resLE W.1 V₀ hle₂) W.1.ι
+  have := locallyOfFiniteType_of_comp (f.resLE W.val V₀ hle₂) W.val.ι
   have := hW
   rw [← Category.assoc, ← Scheme.Hom.resLE_comp_ι f hle₂, Category.assoc]
   infer_instance
@@ -159,7 +159,7 @@ public theorem quasiFiniteAt_comp {X Y S : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ 
     (hf : quasiFiniteAt f x) (hg : quasiFiniteAt g (f.base x)) :
     quasiFiniteAt (f ≫ g) x := by
   refine ⟨finiteTypeAt_comp f g x hf.1 hg.1, ?_⟩
-  show ((f ≫ g).stalkMap x).hom.QuasiFinite
+  change ((f ≫ g).stalkMap x).hom.QuasiFinite
   rw [stalkMap_comp_hom]
   exact RingHom.QuasiFinite.comp hf.2 hg.2
 
@@ -186,7 +186,7 @@ public theorem locallyQuasiFinite_of_comp_surjective
     have : IsScalarTower (S.residueField (g (f x)))
         (Y.residueField (f x)) (X.residueField x) :=
       IsScalarTower.of_algebraMap_eq fun z ↦ by
-        show ((f ≫ g).residueFieldMap x).hom z =
+        change ((f ≫ g).residueFieldMap x).hom z =
           (f.residueFieldMap x).hom ((g.residueFieldMap (f x)).hom z)
         rw [Scheme.residueFieldMap_comp]
         rfl

@@ -74,11 +74,12 @@ All in the namespace `Stacks.Models`:
 
 **Why this is not [Stacks, Tag 0B9T].** The source deduces the statement from the perfection of
 `Rf_*ℱ` ([Stacks, Tag 0B91] clause 2) together with the comparison of `Hⁱ(Rf_*ℱ ⊗^L κ(s))` with
-`Hⁱ(X_s, ℱ_s)`; neither is carried in this library, and the tag is therefore available here only
-with those two as hypotheses (see
-`StacksFrontier/AlgebraicGeometry/Perfect/ProperFlatFibreEulerCharacteristic.lean`). Over a discrete
-valuation ring the statement is instead provable from unconditional results of the library, and that is
-the route taken: no tag attribute is attached to anything in this file.
+`Hⁱ(X_s, ℱ_s)`. Both are now proved in this library, and the tag is registered unconditionally in
+`StacksFrontier/AlgebraicGeometry/Perfect/ProperFlatFibreEulerCharacteristicUnconditional.lean`
+(`AlgebraicGeometry.ProperFlatFibreEulerCharacteristic.isLocallyConstant_fibreEulerCharacteristic`).
+Over a discrete valuation ring the statement is also provable directly from unconditional results
+of the library, and that is the route taken here: no tag attribute is attached to anything in
+this file.
 
 **The proof.** Write `Mⁿ = Hⁿ(X, 𝒪_X)`, a finite `R`-module by [Stacks, Tag 02O6]
 (`AlgebraicGeometry.ProperCoherenceWitness.moduleFinite_cohomology`, unconditional) which
@@ -146,7 +147,6 @@ instance subsingleton_tensor {A : Type u} [AddCommGroup A] [Module R A] [Subsing
   ⟨fun x y => by
     have h : ∀ z : k ⊗[R] A, z = 0 := fun z => by
       induction z with
-      | zero => rfl
       | tmul c a => rw [Subsingleton.elim a 0, TensorProduct.tmul_zero]
       | add x y hx hy => rw [hx, hy, add_zero]
     rw [h x, h y]⟩
@@ -209,10 +209,10 @@ def torsionByProdEquiv {A B : Type u} [AddCommGroup A] [Module R A] [AddCommGrou
       Submodule.torsionBy R A a × Submodule.torsionBy R B a where
   toFun x :=
     (⟨(x : A × B).1, by
-        have h := (Submodule.mem_torsionBy_iff a (x : A × B)).mp x.2
+        have h := (Submodule.mem_torsionBy_iff a (x : A × B)).mp x.property
         rw [Submodule.mem_torsionBy_iff, ← Prod.smul_fst, h, Prod.fst_zero]⟩,
       ⟨(x : A × B).2, by
-        have h := (Submodule.mem_torsionBy_iff a (x : A × B)).mp x.2
+        have h := (Submodule.mem_torsionBy_iff a (x : A × B)).mp x.property
         rw [Submodule.mem_torsionBy_iff, ← Prod.smul_snd, h, Prod.snd_zero]⟩)
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
@@ -229,7 +229,7 @@ def torsionByPiEquiv {ι : Type*} (N : ι → Type u) [∀ i, AddCommGroup (N i)
     Submodule.torsionBy R (∀ i, N i) a ≃ₗ[R] ∀ i, Submodule.torsionBy R (N i) a where
   toFun x i :=
     ⟨(x : ∀ j, N j) i, by
-      have h := (Submodule.mem_torsionBy_iff a _).mp x.2
+      have h := (Submodule.mem_torsionBy_iff a _).mp x.property
       simpa using congrFun h i⟩
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
@@ -313,7 +313,7 @@ def quotSpanEquivTorsionBy {π : R} (hπ0 : π ≠ 0) (d : ℕ) :
     intro t
     obtain ⟨x, hx⟩ := Submodule.Quotient.mk_surjective (Ideal.span {π ^ (d + 1)}) (t : _)
     have ht : (π : R) • (t : R ⧸ Ideal.span {π ^ (d + 1)}) = 0 :=
-      (Submodule.mem_torsionBy_iff π _).mp t.2
+      (Submodule.mem_torsionBy_iff π _).mp t.property
     rw [← hx, ← Submodule.Quotient.mk_smul, smul_eq_mul, Submodule.Quotient.mk_eq_zero,
       Ideal.mem_span_singleton] at ht
     obtain ⟨y, hy⟩ := ht
@@ -411,9 +411,10 @@ theorem finrank_tensor_cyclic_eq (hsurj : Function.Surjective (algebraMap R k)) 
         rw [map_mul, hπ0, zero_mul])]
 
 /-- A finite product of cyclic modules `R ⧸ (q i)` with every `q i` nonzero is torsion. -/
-theorem isTorsion_pi_quot {ι : Type u} [Fintype ι] (q : ι → R) (hq : ∀ i, q i ≠ 0) :
+theorem isTorsion_pi_quot {ι : Type u} [Finite ι] (q : ι → R) (hq : ∀ i, q i ≠ 0) :
     Module.IsTorsion R (∀ i, R ⧸ Ideal.span ({q i} : Set R)) := by
   classical
+  have := Fintype.ofFinite ι
   intro x
   refine ⟨⟨∏ i, q i, mem_nonZeroDivisors_of_ne_zero
     (Finset.prod_ne_zero_iff.mpr fun i _ => hq i)⟩, ?_⟩
@@ -580,7 +581,7 @@ theorem finrank_tensor_eq_finrank_rangeSubmodule
   have hex := _root_.lTensor_exact (R := R) k h1' hsurj'
   have hzero : LinearMap.lTensor k (π • (LinearMap.id : M →ₗ[R] M)) = 0 := by
     refine TensorProduct.ext' fun c m => ?_
-    show c ⊗ₜ[R] (π • m) = 0
+    change c ⊗ₜ[R] (π • m) = 0
     rw [TensorProduct.tmul_smul]
     exact smul_eq_zero_of_algebraMap_eq_zero hπ0 _
   have hinj : Function.Injective (LinearMap.lTensor k φ') := by
@@ -695,19 +696,19 @@ private theorem isFractionRing_of_ringEquivs {R K A B : Type u} [CommRing R] [Co
   · rintro ⟨y, hy⟩
     rw [← hR] at hy
     obtain ⟨x, hx, rfl⟩ := hy
-    show IsUnit (algebraMap A B (eR x))
+    change IsUnit (algebraMap A B (eR x))
     rw [hmap, h x]
     exact (IsLocalization.map_units (M := nonZeroDivisors R) K ⟨x, hx⟩).map eK
   · intro z
     obtain ⟨⟨a, s⟩, hs⟩ := IsLocalization.surj (M := nonZeroDivisors R) (S := K) (eK.symm z)
-    refine ⟨⟨eR a, eR s, hR ▸ Submonoid.mem_map_of_mem _ s.2⟩, ?_⟩
+    refine ⟨⟨eR a, eR s, hR ▸ Submonoid.mem_map_of_mem _ s.property⟩, ?_⟩
     have h2 := congrArg eK hs
     rw [map_mul, eK.apply_symm_apply] at h2
     simpa [hmap, h] using h2
   · intro x y hxy
     rw [hmap, hmap, ← eR.apply_symm_apply x, ← eR.apply_symm_apply y, h, h] at hxy
     obtain ⟨c, hc⟩ := IsLocalization.exists_of_eq (M := nonZeroDivisors R) (eK.injective hxy)
-    refine ⟨⟨eR c, hR ▸ Submonoid.mem_map_of_mem _ c.2⟩, ?_⟩
+    refine ⟨⟨eR c, hR ▸ Submonoid.mem_map_of_mem _ c.property⟩, ?_⟩
     have h3 := congrArg eR hc
     rwa [map_mul, map_mul, eR.apply_symm_apply, eR.apply_symm_apply] at h3
 
@@ -837,7 +838,7 @@ theorem exact_postcomp_injective {α β γ δ : Type*} [Zero γ] [Zero δ] {f : 
     Function.Exact f (v ∘ g) := fun b => by
   refine Iff.trans ?_ (h b)
   exact ⟨fun hb => hv (by rw [hv0]; exact hb), fun hb => by
-    show v (g b) = 0
+    change v (g b) = 0
     rw [hb, hv0]⟩
 
 /-- Exactness survives precomposition with a surjection. -/
@@ -870,7 +871,7 @@ variable {R : Type u} [CommRing R] {X : Scheme.{u}} (f : X ⟶ Spec (.of R)) (r 
 theorem unitHomEquiv_symm_uniformizerSection :
     (SheafOfModules.unit X.ringCatSheaf).unitHomEquiv.symm
         (Stacks.Models.uniformizerSection f r) =
-      (Scheme.smulEnd X (AlgebraicGeometry.baseSection X f r)).app
+      (Scheme.smulEnd X (AlgebraicGeometry.baseSection X f r)).asHom.app
         (SheafOfModules.unit X.ringCatSheaf) := by
   apply SheafOfModules.hom_ext
   apply PresheafOfModules.hom_ext
@@ -923,17 +924,17 @@ theorem appTop_modelBaseMap (x : S.R) :
     (S.specialFiberIdeal.subschemeι.appTop).hom (modelBaseMap S x) =
       specialFibreResidueMap S (algebraMap S.R S.k x) := by
   have hres : specialFibreResidueMap S = S.fibreSubschemeResidueMap S.specialFiberIdeal le_rfl := by
-    show ((Scheme.ΓSpecIso (.of S.k)).inv ≫
+    change ((Scheme.ΓSpecIso (.of S.k)).inv ≫
       (S.fibreSubschemeToSpec S.specialFiberIdeal le_rfl).appLE ⊤ ⊤ (by simp)).hom = _
     rw [AlgebraicGeometry.appLE_top_top_eq_appTop
       (S.fibreSubschemeToSpec S.specialFiberIdeal le_rfl) (by simp)]
     rfl
   have hbase : (S.specialFiberIdeal.subschemeι.appTop).hom (modelBaseMap S x) =
       S.fibreSubschemeBaseMap S.specialFiberIdeal x := by
-    show _ = ((Scheme.ΓSpecIso (.of S.R)).inv ≫
+    change _ = ((Scheme.ΓSpecIso (.of S.R)).inv ≫
       (S.specialFiberIdeal.subschemeι ≫ S.X_to_R).appTop).hom x
     rw [Scheme.Hom.comp_appTop]
-    show (S.specialFiberIdeal.subschemeι.appTop).hom
+    change (S.specialFiberIdeal.subschemeι.appTop).hom
       (((Scheme.ΓSpecIso (.of S.R)).inv ≫ S.X_to_R.appLE ⊤ ⊤ (by simp)).hom x) = _
     rw [AlgebraicGeometry.appLE_top_top_eq_appTop S.X_to_R (by simp)]
     rfl
@@ -1222,7 +1223,7 @@ theorem moduleFinite_modelCohomology (n : ℕ) : Module.Finite S.R ↥(modelCoho
     ((ModuleCat.restrictScalars (Scheme.Hom.appTop S.X_to_R).hom).obj
       (((AlgebraicGeometry.moduleGlobalSections S.X).rightDerived n).obj
         (SheafOfModules.unit S.X.ringCatSheaf)))
-  show Module.Finite S.R
+  change Module.Finite S.R
     ((ModuleCat.restrictScalars ((Scheme.ΓSpecIso (CommRingCat.of S.R)).inv ≫
         S.X_to_R.appLE ⊤ ⊤ (by simp)).hom).obj
       (((AlgebraicGeometry.moduleGlobalSections S.X).rightDerived n).obj

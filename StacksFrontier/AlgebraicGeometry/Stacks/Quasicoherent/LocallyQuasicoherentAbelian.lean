@@ -96,7 +96,7 @@ sheaf is a sheaf by `AlgebraicGeometry.Stack.restrictModuleToSmallEtale_isSheaf`
 @[reducible] noncomputable def restrictSheafToSmallEtale (x : 𝒳) :
     SheafOfModules.{m} (ringStructureSheafCore B S hS p hp (etaleTopology B)
       (etaleTopology_le_topology B)) ⥤
-      SheafOfModules.{m} (SmallEtale.structureSheaf E (p.obj x).left.1
+      SheafOfModules.{m} (SmallEtale.structureSheaf E (p.obj x).left.obj
         (contains_base B E h S hS p x)) where
   obj F := ⟨(restrictModuleToSmallEtaleFunctor B E h S hS p hp (etaleTopology B)
       (etaleTopology_le_topology B) x).obj F.val,
@@ -151,7 +151,7 @@ instance preservesLimitsOfShape_restrictModuleToSmallEtaleFunctor (x : 𝒳)
     fun Y => (Types.hasLimit_iff_small_sections _).mp inferInstance
   refine ⟨PresheafOfModules.evaluationJointlyReflectsLimits _ _ fun X => ?_⟩
   have := isEquivalence_overPost B S hS p hp x
-  let q := smallEtaleInclusion B E h (p.obj x).left.1 (contains_base B E h S hS p x) ⋙
+  let q := smallEtaleInclusion B E h (p.obj x).left.obj (contains_base B E h S hS p x) ⋙
     (Over.post (X := x) (p ⋙ Over.forget (B.obj hS))).inv ⋙ Over.forget x
   exact isLimitOfPreserves (ModuleCat.restrictScalars.{u}
     ((localStructurePresheafIso B E h S hS p hp x τ hτ).hom.app X).hom)
@@ -199,18 +199,18 @@ noncomputable abbrev etaleSheafificationAdjunction :
 
 /-- Sheafification of presheaves of modules on the small étale site of the scheme below `x`. -/
 noncomputable abbrev smallEtaleSheafification (x : 𝒳) :
-    PresheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj x).left.1
+    PresheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj x).left.obj
       (contains_base B E h S hS p x)).obj ⥤
-      SheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj x).left.1
+      SheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj x).left.obj
         (contains_base B E h S hS p x)) :=
   PresheafOfModules.sheafification.{u}
-    (𝟙 (SmallEtale.structureSheaf E (p.obj x).left.1 (contains_base B E h S hS p x)).obj)
+    (𝟙 (SmallEtale.structureSheaf E (p.obj x).left.obj (contains_base B E h S hS p x)).obj)
 
 /-- The sheafification adjunction of the small étale site of the scheme below `x`. -/
 noncomputable abbrev smallEtaleSheafificationAdjunction (x : 𝒳) :
     smallEtaleSheafification B E h S hS p x ⊣ SheafOfModules.forget _ :=
   PresheafOfModules.sheafificationAdjunction.{u}
-    (𝟙 (SmallEtale.structureSheaf E (p.obj x).left.1 (contains_base B E h S hS p x)).obj)
+    (𝟙 (SmallEtale.structureSheaf E (p.obj x).left.obj (contains_base B E h S hS p x)).obj)
 
 /-- The unit of the sheafification adjunction of the associated étale site of `𝒳`, with its
 target written as the underlying presheaf of the sheafification. -/
@@ -253,15 +253,15 @@ theorem isIso_restrictSheafificationComparisonApp (x : 𝒳)
     IsIso (restrictSheafificationComparisonApp B E h S hS p hp x M) := by
   let hx := isEquivalence_overPost B S hS p hp x
   let K := associatedTopology B S hS p (etaleTopology B)
-  let J := SmallEtale.topology E (p.obj x).left.1 (contains_base B E h S hS p x)
-  let q := smallEtaleInclusion B E h (p.obj x).left.1 (contains_base B E h S hS p x) ⋙
+  let J := SmallEtale.topology E (p.obj x).left.obj (contains_base B E h S hS p x)
+  let q := smallEtaleInclusion B E h (p.obj x).left.obj (contains_base B E h S hS p x) ⋙
     (Over.post (X := x) (p ⋙ Over.forget (B.obj hS))).inv ⋙ Over.forget x
   obtain ⟨hq₁, hq₂⟩ := isContinuous_and_isCocontinuous_restrictToSmallEtale B E h S hS p hp x
   have hqc : q.IsContinuous J K := hq₁
   have hqcc : q.IsCocontinuous J K := hq₂
   have e : restrictSheafificationComparisonApp B E h S hS p hp x M =
       (Stacks.SheafOfModules.sheafificationRestrictScalarsPushforwardIso J K q
-        (SmallEtale.structureSheaf E (p.obj x).left.1 (contains_base B E h S hS p x))
+        (SmallEtale.structureSheaf E (p.obj x).left.obj (contains_base B E h S hS p x))
         (ringStructureSheafCore B S hS p hp (etaleTopology B) (etaleTopology_le_topology B))
         (localStructurePresheafIso B E h S hS p hp x (etaleTopology B)
           (etaleTopology_le_topology B)).hom M).hom :=
@@ -357,7 +357,7 @@ instance isClosedUnderColimitsOfShape_isLocallyQuasicoherent (K : Type j) [Categ
   colimitsOfShape_le := by
     rintro F ⟨c⟩
     refine (isLocallyQuasicoherent_iff B E h S hS p hp F).2 fun x => ?_
-    have := SmallEtale.isClosedUnderColimitsOfShape_isQuasicoherentOnSite E (p.obj x).left.1
+    have := SmallEtale.isClosedUnderColimitsOfShape_isQuasicoherentOnSite E (p.obj x).left.obj
       (contains_base B E h S hS p x) K
     exact ObjectProperty.prop_of_isColimit _
       (isColimitOfPreserves (restrictSheafToSmallEtale B E h S hS p hp x) c.isColimit)

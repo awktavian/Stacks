@@ -284,8 +284,10 @@ abbrev siteSections :
 
 /-- `A`-linear global sections is an additive functor; addition of sections of a sheaf of
 modules is computed open by open. -/
-instance siteSections_additive : (siteSections f).Additive where
+theorem siteSections_additive : (siteSections f).Additive where
   map_add := rfl
+
+attribute [local instance] Stacks.AlgebraicGeometry.ProperSupportCoherent.siteSections_additive
 
 /-- **The underived comparison.** Forgetting the `A`-action of the `A`-linear global sections of
 a sheaf of `𝒪_X`-modules gives the abelian-group-valued global sections of the ringed site of

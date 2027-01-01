@@ -169,7 +169,7 @@ public structure F1Pair {T : Scheme.{u}} (f : T ⟶ S) where
   /-- The invertible sheaf on the test scheme. -/
   L : T.Modules
   /-- It is invertible. -/
-  invertible : Stacks.SheafOfModules.IsInvertible T.presheaf T.ringCatSheaf.2 L
+  invertible : Stacks.SheafOfModules.IsInvertible T.presheaf T.ringCatSheaf.property L
   /-- The graded map, adjoint form: a map out of each homogeneous piece of the algebra on the
   base, into the direct image of the corresponding piece of the tensor algebra. -/
   ψ (n : ℤ) : A.piece n ⟶ (Scheme.Modules.pushforward f).obj ((TA T L).tensor.piece n)

@@ -95,14 +95,15 @@ given by `Stacks.PresheafOfModules.homRestr_app_apply` with no base change, and 
 as a morphism on the slice is the constructor of a one-field structure. -/
 theorem smallEtaleInternalHomChartHomEquiv_map_val_app_apply
     (G G' : SheafOfModules.{u} (structureRingSheaf B S hS X))
-    {A' A : SmallEtale B S hS X.1} (g : A' ⟶ A)
-    (α : (smallEtaleInternalHom B S hS X.1 X.2 G G').val.obj (op A))
+    {A' A : SmallEtale B S hS X.obj} (g : A' ⟶ A)
+    (α : (smallEtaleInternalHom B S hS X.obj X.property G G').val.obj (op A))
     (Z : (Over A')ᵒᵖ)
-    (x : ((restrFun (smallEtaleStructurePresheaf B S hS X.1 X.2) A').obj G.val).obj Z) :
-    ((show G.over A' ⟶ G'.over A' from smallEtaleInternalHomChartHomEquiv B S hS X.1 X.2 G G' A'
-          ((smallEtaleInternalHom B S hS X.1 X.2 G G').val.map g.op α)).val.app Z).hom x =
+    (x : ((restrFun (smallEtaleStructurePresheaf B S hS X.obj X.property) A').obj G.val).obj Z) :
+    ((show G.over A' ⟶
+        G'.over A' from smallEtaleInternalHomChartHomEquiv B S hS X.obj X.property G G' A'
+          ((smallEtaleInternalHom B S hS X.obj X.property G G').val.map g.op α)).val.app Z).hom x =
       ((show G.over A ⟶ G'.over A from
-          smallEtaleInternalHomChartHomEquiv B S hS X.1 X.2 G G' A α).val.app
+          smallEtaleInternalHomChartHomEquiv B S hS X.obj X.property G G' A α).val.app
         (op (Over.mk (Z.unop.hom ≫ g)))).hom x :=
   rfl
 
@@ -120,18 +121,19 @@ Proved from `AlgebraicGeometry.Space.smallEtaleInternalHomChartHomEquiv_map_val_
 componentwise; see the implementation notes for why the direct `rfl` is not affordable. -/
 theorem smallEtaleInternalHomChartHomEquiv_map_val_eq_homRestr
     (G G' : SheafOfModules.{u} (structureRingSheaf B S hS X))
-    {A' A : SmallEtale B S hS X.1} (g : A' ⟶ A)
-    (α : (smallEtaleInternalHom B S hS X.1 X.2 G G').val.obj (op A)) :
-    (show G.over A' ⟶ G'.over A' from smallEtaleInternalHomChartHomEquiv B S hS X.1 X.2 G G' A'
-        ((smallEtaleInternalHom B S hS X.1 X.2 G G').val.map g.op α)).val =
-      homRestr (smallEtaleStructurePresheaf B S hS X.1 X.2) G.val G'.val g
+    {A' A : SmallEtale B S hS X.obj} (g : A' ⟶ A)
+    (α : (smallEtaleInternalHom B S hS X.obj X.property G G').val.obj (op A)) :
+    (show G.over A' ⟶
+        G'.over A' from smallEtaleInternalHomChartHomEquiv B S hS X.obj X.property G G' A'
+        ((smallEtaleInternalHom B S hS X.obj X.property G G').val.map g.op α)).val =
+      homRestr (smallEtaleStructurePresheaf B S hS X.obj X.property) G.val G'.val g
         (show G.over A ⟶ G'.over A from
-          smallEtaleInternalHomChartHomEquiv B S hS X.1 X.2 G G' A α).val :=
+          smallEtaleInternalHomChartHomEquiv B S hS X.obj X.property G G' A α).val :=
   _root_.PresheafOfModules.hom_ext fun Z =>
     ModuleCat.hom_ext (LinearMap.ext fun x =>
       (smallEtaleInternalHomChartHomEquiv_map_val_app_apply B S hS X G G' g α Z x).trans
         (val_app_homRestr_apply B S hS X G G' g
-          (smallEtaleInternalHomChartHomEquiv B S hS X.1 X.2 G G' A α) Z x).symm)
+          (smallEtaleInternalHomChartHomEquiv B S hS X.obj X.property G G' A α) Z x).symm)
 
 end AlgebraicGeometry.Space
 

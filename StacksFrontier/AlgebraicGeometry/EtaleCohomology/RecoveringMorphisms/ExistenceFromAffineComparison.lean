@@ -39,6 +39,8 @@ topoi is 2-isomorphic to `(g, g^♯)`.
 * [Stacks Project, Tag 04I6](https://stacks.math.columbia.edu/tag/04I6)
 -/
 
+attribute [local instance] AlgebraicGeometry.smallEtaleRingedSiteHom_u_isContinuous
+
 @[expose] public noncomputable section
 
 open CategoryTheory

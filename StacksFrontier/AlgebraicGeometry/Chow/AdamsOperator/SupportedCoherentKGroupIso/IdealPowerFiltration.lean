@@ -97,7 +97,7 @@ lemma support_subset_range_of_annihilated
     obtain ⟨_, ⟨U, hU, rfl⟩, hxU, -⟩ :=
       X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
     let Uaff : X.affineOpens := ⟨U, hU⟩
-    let p := Uaff.2.primeIdealOf ⟨x, hxU⟩
+    let p := Uaff.property.primeIdealOf ⟨x, hxU⟩
     have hpM : p ∈ Module.support Γ(X, U) Γ(M, U) := by
       apply (AlgebraicGeometry.Scheme.Modules.mem_support_sections_iff_mem_supp M Uaff x hxU).2
       exact hx
@@ -109,12 +109,12 @@ lemma support_subset_range_of_annihilated
     have hpZero : p ∈ PrimeSpectrum.zeroLocus (i.ker.ideal Uaff : Set Γ(X, U)) :=
       hIann.trans (Module.annihilator_le_of_mem_support hpM)
     let p' : Spec (CommRingCat.of Γ(X, U)) := p
-    have hpoint : Uaff.2.fromSpec p' = x :=
-      Uaff.2.fromSpec_primeIdealOf ⟨x, hxU⟩
+    have hpoint : Uaff.property.fromSpec p' = x :=
+      Uaff.property.fromSpec_primeIdealOf ⟨x, hxU⟩
     have hbasic (f : Γ(X, U)) :
         p' ∈ PrimeSpectrum.basicOpen f ↔ x ∈ X.basicOpen f := by
-      rw [← Uaff.2.fromSpec_preimage_basicOpen]
-      show Uaff.2.fromSpec p' ∈ X.basicOpen f ↔ x ∈ X.basicOpen f
+      rw [← Uaff.property.fromSpec_preimage_basicOpen]
+      change Uaff.property.fromSpec p' ∈ X.basicOpen f ↔ x ∈ X.basicOpen f
       rw [hpoint]
     have hxZero : x ∈ X.zeroLocus (U := U) (i.ker.ideal Uaff) := by
       apply (Scheme.mem_zeroLocus_iff X (i.ker.ideal Uaff : Set Γ(X, U)) x).2
@@ -229,7 +229,7 @@ private theorem finiteType_of_iso {C : Type u} [Category.{u} C]
     have : IsIso (e.hom.over (σ.X i)) := by
       dsimp [SheafOfModules.Hom.over]
       infer_instance
-    show ((σ.generators i).ofEpi (e.hom.over (σ.X i))).IsFiniteType
+    change ((σ.generators i).ofEpi (e.hom.over (σ.X i))).IsFiniteType
     infer_instance
   exact SheafOfModules.IsFiniteType.mk.{u, u, u} ⟨τ, hτ⟩
 
@@ -249,7 +249,7 @@ private theorem supp_restrict {X Y : Scheme.{u}} (f : X ⟶ Y)
     SheafOfModules.supp (M.restrict f) = f ⁻¹' SheafOfModules.supp M := by
   ext x
   let e := ((Scheme.Modules.restrictStalkNatIso f x).app M).addCommGroupIsoToAddEquiv
-  show (∃ a, a ≠ (0 : ↑((M.restrict f).presheaf.stalk x))) ↔
+  change (∃ a, a ≠ (0 : ↑((M.restrict f).presheaf.stalk x))) ↔
     ∃ b, b ≠ (0 : ↑(M.presheaf.stalk (f x)))
   exact (exists_congr fun a => (map_ne_zero_iff e e.injective).symm).trans
     (e.surjective.exists (p := (· ≠ 0))).symm
@@ -257,15 +257,15 @@ private theorem supp_restrict {X Y : Scheme.{u}} (f : X ⟶ Y)
 private theorem exists_idealPower_restrict_eq_bot {X : Scheme.{u}}
     [IsLocallyNoetherian X] (I : X.IdealSheafData) (M : X.Modules) [M.IsCoherent]
     (hM : SheafOfModules.supp M ⊆ (I.support : Set X)) (U : X.affineOpens) :
-    ∃ n : ℕ, idealPowerMultiple (I.comap U.1.ι) n
-      (M.restrict U.1.ι) = ⊥ := by
-  have : IsAffine U.1.toScheme := U.2
-  have : IsLocallyNoetherian U.1.toScheme :=
-    LocallyOfFiniteType.isLocallyNoetherian U.1.ι
-  have : IsNoetherian U.1.toScheme := ⟨⟩
-  have : (M.restrict U.1.ι).IsCoherent := coherent_restrict U.1.ι M
+    ∃ n : ℕ, idealPowerMultiple (I.comap U.val.ι) n
+      (M.restrict U.val.ι) = ⊥ := by
+  have : IsAffine U.val.toScheme := U.property
+  have : IsLocallyNoetherian U.val.toScheme :=
+    LocallyOfFiniteType.isLocallyNoetherian U.val.ι
+  have : IsNoetherian U.val.toScheme := ⟨⟩
+  have : (M.restrict U.val.ι).IsCoherent := coherent_restrict U.val.ι M
   apply (Stacks.IdealPowerSupport.exists_idealPowerMultiple_eq_bot_iff_supp_subset
-    (M.restrict U.1.ι) (I.comap U.1.ι)).mpr
+    (M.restrict U.val.ι) (I.comap U.val.ι)).mpr
   rw [supp_restrict, Scheme.IdealSheafData.support_comap]
   exact Set.preimage_mono hM
 
@@ -311,7 +311,7 @@ theorem bottom_toSubmodule {X : Scheme.{u}} (F : X.Modules) :
     apply le_antisymm
     · apply SheafOfModules.Submodule.le_iff.mpr
       intro V
-      show ∀ x, x ∈ N.toSubmodule.obj V →
+      change ∀ x, x ∈ N.toSubmodule.obj V →
         x ∈ (⊥ : F.Submodule).toSubmodule.obj V
       intro x hx
       have hx' : x ∈ (⊥ : F.val.Submodule).obj V := by
@@ -326,7 +326,7 @@ theorem bottom_toSubmodule {X : Scheme.{u}} (F : X.Modules) :
 
 theorem top_toSubmodule {X : Scheme.{u}} (M : X.Modules) :
     (⊤ : M.Submodule).toSubmodule = (⊤ : M.val.Submodule) := by
-  show sInf ((fun N : M.Submodule => N.toSubmodule) '' (∅ : Set M.Submodule)) = _
+  change sInf ((fun N : M.Submodule => N.toSubmodule) '' (∅ : Set M.Submodule)) = _
   rw [Set.image_empty, sInf_empty]
 
 theorem idealPowerMultiple_antitone {X : Scheme.{u}}
@@ -385,7 +385,7 @@ theorem isZero_submodule_of_eq_bot {X : Scheme.{u}} {M : X.Modules}
   subst N
   refine isZero_of_forall_section_eq_zero _ fun U s => ?_
   apply Subtype.ext
-  show s.val = 0
+  change s.val = 0
   have hEq := congrArg (fun P : M.val.Submodule => P.obj U) (bottom_toSubmodule M)
   have hs : s.val ∈ (⊥ : M.val.Submodule).obj U := hEq ▸ s.property
   exact hs
@@ -442,14 +442,15 @@ private noncomputable def coproductIsoHeadTail {C : Type*} [Category.{v} C]
     coprod.desc (Sigma.ι F 0) (Sigma.desc fun n => Sigma.ι F (n + 1)), ?_, ?_⟩
   · apply Sigma.hom_ext
     rintro (_ | n)
-    · simp only [Sigma.ι_desc_assoc, coprod.inl_desc, Category.comp_id]
-    · simp only [Sigma.ι_desc_assoc, Category.assoc, coprod.inr_desc, Sigma.ι_desc,
+    · simp only [Sigma.ι_comp_desc_assoc, coprod.inl_desc, Category.comp_id]
+    · simp only [Sigma.ι_comp_desc_assoc, Category.assoc, coprod.inr_desc, Sigma.ι_comp_desc,
         Category.comp_id]
   · apply coprod.hom_ext
-    · simp only [coprod.inl_desc_assoc, Sigma.ι_desc, Category.comp_id]
+    · simp only [coprod.inl_desc_assoc, Sigma.ι_comp_desc, Category.comp_id]
     · apply Sigma.hom_ext
       intro n
-      simp only [coprod.inr_desc_assoc, Sigma.ι_desc_assoc, Sigma.ι_desc, Category.comp_id]
+      simp only [coprod.inr_desc_assoc, Sigma.ι_comp_desc_assoc, Sigma.ι_comp_desc,
+        Category.comp_id]
 
 private theorem coherent_finiteCoproduct {X : Scheme.{u}}
     {J : Type*} [Finite J] (F : J → X.Modules)
@@ -466,7 +467,7 @@ theorem coherent_natCoproduct_of_eventually_isZero_restrict
     {X : Scheme.{u}} [IsLocallyNoetherian X] (F : ℕ → X.Modules)
     (hF : ∀ n, (F n).IsCoherent)
     (hlocal : ∀ U : X.affineOpens, ∃ N : ℕ, ∀ n, N ≤ n →
-      IsZero ((F n).restrict U.1.ι)) : (∐ F).IsCoherent := by
+      IsZero ((F n).restrict U.val.ι)) : (∐ F).IsCoherent := by
   apply ((coherent_tfae X (∐ F)).out 1 4 rfl rfl).mpr
   intro U hU
   obtain ⟨N, hN⟩ := hlocal ⟨U, hU⟩
@@ -515,7 +516,7 @@ lemma exists_affine_restrict_mem_idealPow {X : Scheme.{u}}
     (I : X.IdealSheafData) (n : ℕ) (M : X.Modules) [M.IsQuasicoherent] {V : X.Opens}
     (s : Γ(M, V)) (hs : s ∈ (idealPowerMultiple I n M).toSubmodule.obj (op V)) (x : X)
     (hx : x ∈ V) :
-    ∃ (U : X.affineOpens) (hUV : U.1 ≤ V), x ∈ U.1 ∧
+    ∃ (U : X.affineOpens) (hUV : U.val ≤ V), x ∈ U.val ∧
       M.presheaf.map (homOfLE hUV).op s ∈ I.ideal U ^ n • (⊤ : Submodule Γ(X, U) Γ(M, U)) := by
   obtain ⟨_, ⟨U, hU, rfl⟩, hxU, hUV⟩ :=
     X.isBasis_affineOpens.exists_subset_of_mem_open hx V.isOpen
@@ -526,7 +527,7 @@ lemma exists_affine_restrict_mem_idealPow {X : Scheme.{u}}
 
 private lemma idealPowerMultiple_section_eq_zero {X : Scheme.{u}}
     (I : X.IdealSheafData) (n : ℕ) (M : X.Modules) [M.IsQuasicoherent] (O : X.Opens)
-    (hO : ∀ U : X.affineOpens, U.1 ≤ O →
+    (hO : ∀ U : X.affineOpens, U.val ≤ O →
       I.ideal U ^ n • (⊤ : Submodule Γ(X, U) Γ(M, U)) = ⊥)
     (V : X.Opens) (hVO : V ≤ O) (s : Γ(M, V))
     (hs : s ∈ (idealPowerMultiple I n M).toSubmodule.obj (op V)) :
@@ -534,7 +535,7 @@ private lemma idealPowerMultiple_section_eq_zero {X : Scheme.{u}}
   apply M.isSheaf.section_ext
   intro x hx
   obtain ⟨U, hUV, hxU, hsU⟩ := exists_affine_restrict_mem_idealPow I n M s hs x hx
-  refine ⟨U.1, hUV, hxU, ?_⟩
+  refine ⟨U.val, hUV, hxU, ?_⟩
   have hz := (hO U (hUV.trans hVO)).le hsU
   rw [map_zero]
   exact (Submodule.mem_bot _).mp hz
@@ -543,41 +544,41 @@ private lemma idealPower_sections_eq_bot_image {X Y : Scheme.{u}}
     (f : Y ⟶ X) [IsOpenImmersion f] (I : X.IdealSheafData) (n : ℕ) (M : X.Modules)
     (h : idealPowerMultiple (I.comap f) n (M.restrict f) = ⊥)
     (W : Y.affineOpens) :
-    let T : X.affineOpens := ⟨f ''ᵁ W.1, W.2.image_of_isOpenImmersion f⟩
+    let T : X.affineOpens := ⟨f ''ᵁ W.val, W.property.image_of_isOpenImmersion f⟩
     I.ideal T ^ n • (⊤ : Submodule Γ(X, T) Γ(M, T)) = ⊥ := by
-  let T : X.affineOpens := ⟨f ''ᵁ W.1, W.2.image_of_isOpenImmersion f⟩
-  have hJ : (I.ideal T).map (f.appIso W.1).hom.hom = (I.comap f).ideal W := by
+  let T : X.affineOpens := ⟨f ''ᵁ W.val, W.property.image_of_isOpenImmersion f⟩
+  have hJ : (I.ideal T).map (f.appIso W.val).hom.hom = (I.comap f).ideal W := by
     rw [Scheme.IdealSheafData.ideal_comap_of_isOpenImmersion]
-    exact Ideal.map_comap_of_equiv (f.appIso W.1).commRingCatIsoToRingEquiv
+    exact Ideal.map_comap_of_equiv (f.appIso W.val).commRingCatIsoToRingEquiv
   have hgen := (idealPowerMultiple_le_iff (I.comap f) n
     (M.restrict f) ⊥).mp (le_of_eq h) W
   rw [bottom_toSubmodule] at hgen
   apply le_antisymm ?_ bot_le
   refine Submodule.smul_le.mpr ?_
   intro r hr m hm
-  have hr' : (f.appIso W.1).hom r ∈ (I.comap f).ideal W ^ n := by
+  have hr' : (f.appIso W.val).hom r ∈ (I.comap f).ideal W ^ n := by
     rw [← hJ, ← Ideal.map_pow]
     exact Ideal.mem_map_of_mem _ hr
   have hz := hgen (Submodule.smul_mem_smul hr'
-    (show ((M.restrictAppIso f W.1).inv m) ∈
+    (show ((M.restrictAppIso f W.val).inv m) ∈
       (⊤ : Submodule Γ(Y, W) Γ(M.restrict f, W)) from trivial))
-  change (f.appIso W.1).inv ((f.appIso W.1).hom r) • m = 0 at hz
+  change (f.appIso W.val).inv ((f.appIso W.val).hom r) • m = 0 at hz
   simpa using hz
 
 private lemma idealPower_sections_eq_bot_of_restrict {X Y : Scheme.{u}}
     (f : Y ⟶ X) [IsOpenImmersion f] (I : X.IdealSheafData) (n : ℕ) (M : X.Modules)
     (h : idealPowerMultiple (I.comap f) n (M.restrict f) = ⊥)
-    (U : X.affineOpens) (hU : U.1 ≤ f.opensRange) :
+    (U : X.affineOpens) (hU : U.val ≤ f.opensRange) :
     I.ideal U ^ n • (⊤ : Submodule Γ(X, U) Γ(M, U)) = ⊥ := by
-  let W : Y.affineOpens := ⟨f ⁻¹ᵁ U.1, U.2.preimage_of_isOpenImmersion f hU⟩
-  have himage : f ''ᵁ W.1 = U.1 := by
+  let W : Y.affineOpens := ⟨f ⁻¹ᵁ U.val, U.property.preimage_of_isOpenImmersion f hU⟩
+  have himage : f ''ᵁ W.val = U.val := by
     simp [W, Scheme.Hom.image_preimage_eq_opensRange_inf, inf_of_le_right hU]
-  have heq : (⟨f ''ᵁ W.1, W.2.image_of_isOpenImmersion f⟩ : X.affineOpens) = U :=
+  have heq : (⟨f ''ᵁ W.val, W.property.image_of_isOpenImmersion f⟩ : X.affineOpens) = U :=
     Subtype.ext himage
   have hz := idealPower_sections_eq_bot_image f I n M h W
-  change I.ideal (⟨f ''ᵁ W.1, W.2.image_of_isOpenImmersion f⟩ : X.affineOpens) ^ n •
-    (⊤ : Submodule Γ(X, (⟨f ''ᵁ W.1, W.2.image_of_isOpenImmersion f⟩ : X.affineOpens))
-      Γ(M, (⟨f ''ᵁ W.1, W.2.image_of_isOpenImmersion f⟩ : X.affineOpens))) = ⊥ at hz
+  change I.ideal (⟨f ''ᵁ W.val, W.property.image_of_isOpenImmersion f⟩ : X.affineOpens) ^ n •
+    (⊤ : Submodule Γ(X, (⟨f ''ᵁ W.val, W.property.image_of_isOpenImmersion f⟩ : X.affineOpens))
+      Γ(M, (⟨f ''ᵁ W.val, W.property.image_of_isOpenImmersion f⟩ : X.affineOpens))) = ⊥ at hz
   exact (congrArg (fun V : X.affineOpens => I.ideal V ^ n •
     (⊤ : Submodule Γ(X, V) Γ(M, V)) = ⊥) heq).mp hz
 
@@ -589,7 +590,7 @@ private lemma idealPowerMultiple_isZero_restrict {X Y : Scheme.{u}}
       (idealPowerMultiple I n M).toSheafOfModules f) := by
   refine isZero_of_forall_section_eq_zero _ fun V s => ?_
   apply Subtype.ext
-  show s.val = 0
+  change s.val = 0
   exact idealPowerMultiple_section_eq_zero I n M f.opensRange
     (idealPower_sections_eq_bot_of_restrict f I n M h) (f ''ᵁ V.unop)
     (f.image_le_opensRange _) s.val s.property
@@ -599,11 +600,11 @@ lemma idealPowerMultiple_eventually_isZero_restrict {X : Scheme.{u}}
     (hM : SheafOfModules.supp M ⊆ (I.support : Set X)) (U : X.affineOpens) :
     ∃ N : ℕ, ∀ n, N ≤ n →
       IsZero (Scheme.Modules.restrict (Y := X)
-        (idealPowerMultiple I n M).toSheafOfModules U.1.ι) := by
+        (idealPowerMultiple I n M).toSheafOfModules U.val.ι) := by
   obtain ⟨N, hN⟩ := exists_idealPower_restrict_eq_bot I M hM U
-  refine ⟨N, fun n hn => idealPowerMultiple_isZero_restrict U.1.ι I n M ?_⟩
-  exact le_bot_iff.mp ((idealPowerMultiple_antitone (I.comap U.1.ι)
-    (M.restrict U.1.ι) hn).trans_eq hN)
+  refine ⟨N, fun n hn => idealPowerMultiple_isZero_restrict U.val.ι I n M ?_⟩
+  exact le_bot_iff.mp ((idealPowerMultiple_antitone (I.comap U.val.ι)
+    (M.restrict U.val.ι) hn).trans_eq hN)
 
 lemma coherent_idealPowerMultiple_coproduct {X : Scheme.{u}}
     [IsLocallyNoetherian X] (I : X.IdealSheafData) (M : X.Modules) [M.IsCoherent]
@@ -652,13 +653,13 @@ private lemma fullSubcategory_hasCoproduct {C : Type*} [Category.{v} C]
     (fun s => ObjectProperty.homMk (Limits.Sigma.desc (fun j => (s.inj j).hom))) ?_ ?_⟩⟩
   · intro s j
     apply ObjectProperty.hom_ext
-    exact Limits.Sigma.ι_desc _ _
+    exact Limits.Sigma.ι_comp_desc _ _
   · intro s m hm
     apply ObjectProperty.hom_ext
     apply Limits.Sigma.hom_ext
     intro j
     exact (congrArg (fun f => f.hom) (hm j)).trans
-      (Limits.Sigma.ι_desc (fun j => (s.inj j).hom) j).symm
+      (Limits.Sigma.ι_comp_desc (fun j => (s.inj j).hom) j).symm
 
 end
 

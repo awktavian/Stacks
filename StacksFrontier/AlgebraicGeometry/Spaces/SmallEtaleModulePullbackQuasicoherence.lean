@@ -139,6 +139,11 @@ The module universe is the universe of the structure rings, as it is for
 * [Stacks Project, Tag 04M0](https://stacks.math.columbia.edu/tag/04M0)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public section
 
 open CategoryTheory
@@ -159,9 +164,9 @@ This is the hypothesis of
 `Stacks.Sheaves.Quasicoherence.isQuasicoherentOnSite_pullbackModules_of_inverseImage_local`, the
 quasi-coherent clause of Stacks 03DO reduced to its inverse-image factor, at the morphism of
 small étale ringed topoi of Stacks 03G8. -/
-def InverseImageLocallyPresented (f : X ⟶ Y) (F : Modules.{u, u} B S hS Y.1 Y.2) : Prop :=
-  ∀ U : SmallEtale B S hS X.1, ∃ T : (SmallEtale.topology B S hS X.1).Cover U,
-    ∀ (V : SmallEtale B S hS X.1) (g : V ⟶ U), T g →
+def InverseImageLocallyPresented (f : X ⟶ Y) (F : Modules.{u, u} B S hS Y.obj Y.property) : Prop :=
+  ∀ U : SmallEtale B S hS X.obj, ∃ T : (SmallEtale.topology B S hS X.obj).Cover U,
+    ∀ (V : SmallEtale B S hS X.obj) (g : V ⟶ U), T g →
       Nonempty ((((inverseImageModules
         (smallEtaleRingedToposModulesHom B S hS f).toToposHom
         (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedTopos B S hS Y).O)).obj F).over
@@ -177,7 +182,7 @@ needs: 03GA holds unconditionally, by
 route bypasses `f⁻¹F`.  This predicate is the inverse-image factor of Stacks 03DO and remains
 undischarged in its own right. -/
 def HasLocalInverseImagePresentations (f : X ⟶ Y) : Prop :=
-  ∀ F : Modules.{u, u} B S hS Y.1 Y.2, F.IsQuasicoherentOnSite →
+  ∀ F : Modules.{u, u} B S hS Y.obj Y.property, F.IsQuasicoherentOnSite →
     InverseImageLocallyPresented B S hS f F
 
 /-- **Stacks 03GA for a single module, reduced to the inverse-image factor of Stacks 03DO.**  If
@@ -187,7 +192,7 @@ then the pullback `f^*F = 𝒪_X ⊗_{f⁻¹𝒪_Y} f⁻¹F` of Stacks 03LU is q
 Quasi-coherence of `F` itself is not used: it enters only through the hypothesis, which it is
 the business of the inverse-image factor to deduce from it. -/
 theorem isQuasicoherentOnSite_modulePullback_of_inverseImage_local (f : X ⟶ Y)
-    (F : Modules.{u, u} B S hS Y.1 Y.2) (hF : InverseImageLocallyPresented B S hS f F) :
+    (F : Modules.{u, u} B S hS Y.obj Y.property) (hF : InverseImageLocallyPresented B S hS f F) :
     ((modulePullback B S hS f).obj F).IsQuasicoherentOnSite :=
   Stacks.Sheaves.Quasicoherence.isQuasicoherentOnSite_pullbackModules_of_inverseImage_local
     (smallEtaleRingedToposModulesHom B S hS f) F hF
@@ -197,7 +202,7 @@ theorem isQuasicoherentOnSite_modulePullback_of_inverseImage_local (f : X ⟶ Y)
 quasi-coherence. -/
 theorem isQuasicoherentOnSite_modulePullback (f : X ⟶ Y)
     (hf : HasLocalInverseImagePresentations B S hS f)
-    (F : Modules.{u, u} B S hS Y.1 Y.2) (hF : F.IsQuasicoherentOnSite) :
+    (F : Modules.{u, u} B S hS Y.obj Y.property) (hF : F.IsQuasicoherentOnSite) :
     ((modulePullback B S hS f).obj F).IsQuasicoherentOnSite :=
   isQuasicoherentOnSite_modulePullback_of_inverseImage_local B S hS f F (hf F hF)
 
@@ -206,8 +211,8 @@ Stacks 03DO: the pullback of Stacks 03LU restricts to a functor
 `QCoh(𝒪_Y) ⥤ QCoh(𝒪_X)` between the categories of quasi-coherent modules of Stacks 03G9. -/
 noncomputable def quasicoherentPullback (f : X ⟶ Y)
     (hf : HasLocalInverseImagePresentations B S hS f) :
-    QuasicoherentSheaves.{u, u} B S hS Y.1 Y.2 ⥤
-      QuasicoherentSheaves.{u, u} B S hS X.1 X.2 :=
+    QuasicoherentSheaves.{u, u} B S hS Y.obj Y.property ⥤
+      QuasicoherentSheaves.{u, u} B S hS X.obj X.property :=
   ObjectProperty.lift _ (ObjectProperty.ι _ ⋙ modulePullback B S hS f)
     fun F => isQuasicoherentOnSite_modulePullback B S hS f hf F.obj F.property
 
@@ -221,7 +226,7 @@ The inverse image of Stacks 03D2 is a left adjoint carrying `𝒪_Y` to `f⁻¹�
 the presentation along; extension of scalars to `𝒪_X` carries it further. -/
 @[stacks 03GA "the pullback of a module with a global presentation is quasi-coherent"]
 theorem isQuasicoherentOnSite_modulePullback_of_presentation (f : X ⟶ Y)
-    (F : Modules.{u, u} B S hS Y.1 Y.2) (P : F.Presentation) :
+    (F : Modules.{u, u} B S hS Y.obj Y.property) (P : F.Presentation) :
     ((modulePullback B S hS f).obj F).IsQuasicoherentOnSite :=
   Stacks.Sheaves.Quasicoherence.isQuasicoherentOnSite_pullbackModules_of_presentation
     (smallEtaleRingedToposModulesHom B S hS f) P
@@ -231,7 +236,7 @@ theorem isQuasicoherentOnSite_modulePullback_of_presentation (f : X ⟶ Y)
 covering asked for by `AlgebraicGeometry.Space.InverseImageLocallyPresented` may be taken to be
 the trivial one. -/
 theorem inverseImageLocallyPresented_of_presentation (f : X ⟶ Y)
-    (F : Modules.{u, u} B S hS Y.1 Y.2) (P : F.Presentation) :
+    (F : Modules.{u, u} B S hS Y.obj Y.property) (P : F.Presentation) :
     InverseImageLocallyPresented B S hS f F := fun U =>
   Stacks.Sheaves.Quasicoherence.inverseImageLocallyPresented_of_presentation
     (smallEtaleRingedToposModulesHom B S hS f) F P U
@@ -246,7 +251,7 @@ by `ℕ × ℕ`.  The clause 03DL (7) of Stacks 03DO therefore holds outright, a
 finite presentation is quasi-coherent. -/
 @[stacks 03GA "the pullback of a module of finite presentation is quasi-coherent"]
 theorem isQuasicoherentOnSite_modulePullback_of_isFinitePresentation (f : X ⟶ Y)
-    (F : Modules.{u, u} B S hS Y.1 Y.2) (hF : F.IsFinitePresentation) :
+    (F : Modules.{u, u} B S hS Y.obj Y.property) (hF : F.IsFinitePresentation) :
     ((modulePullback B S hS f).obj F).IsQuasicoherentOnSite := by
   let F' : SheafOfModules.{u}
       (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedTopos B S hS Y).O) := F
@@ -267,7 +272,7 @@ postcomposition of étale charts, by Stacks' Equation 03LW, and quasi-coherence 
 that restriction. -/
 @[stacks 03GA "the pullback functor preserves quasi-coherence along an étale morphism"]
 theorem isQuasicoherentOnSite_modulePullback_of_isEtale (f : X ⟶ Y)
-    (hf : IsEtale B S hS f.hom) (F : Modules.{u, u} B S hS Y.1 Y.2)
+    (hf : IsEtale B S hS f.hom) (F : Modules.{u, u} B S hS Y.obj Y.property)
     (hF : F.IsQuasicoherentOnSite) :
     ((modulePullback B S hS f).obj F).IsQuasicoherentOnSite :=
   SheafOfModules.IsQuasicoherentOnSite.of_iso
@@ -279,8 +284,8 @@ Stacks 03LU along an étale morphism of algebraic spaces restricts to a functor
 `QCoh(𝒪_Y) ⥤ QCoh(𝒪_X)` between the categories of quasi-coherent modules of Stacks 03G9. -/
 @[stacks 03GA "the induced functor on quasi-coherent modules, along an étale morphism"]
 noncomputable def quasicoherentPullbackOfIsEtale (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) :
-    QuasicoherentSheaves.{u, u} B S hS Y.1 Y.2 ⥤
-      QuasicoherentSheaves.{u, u} B S hS X.1 X.2 :=
+    QuasicoherentSheaves.{u, u} B S hS Y.obj Y.property ⥤
+      QuasicoherentSheaves.{u, u} B S hS X.obj X.property :=
   ObjectProperty.lift _ (ObjectProperty.ι _ ⋙ modulePullback B S hS f)
     fun F => isQuasicoherentOnSite_modulePullback_of_isEtale B S hS f hf F.obj F.property
 
@@ -296,9 +301,9 @@ Stacks 04M0 turns into a global presentation of `φ^*F` on the small étale site
 space; the globally presented case of Stacks 03GA then applies to `k`, and the two pullbacks are
 matched by the composition comparison of Stacks 03LU. -/
 theorem isQuasicoherentOnSite_modulePullback_comp_chartToSpace_of_isAffine
-    (V : SmallEtale B S hS Y.1)
-    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj V)))
-    (k : X ⟶ chartSpace B S hS Y V) (F : Modules.{u, u} B S hS Y.1 Y.2)
+    (V : SmallEtale B S hS Y.obj)
+    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj V)))
+    (k : X ⟶ chartSpace B S hS Y V) (F : Modules.{u, u} B S hS Y.obj Y.property)
     (hF : F.IsQuasicoherentOnSite) :
     ((modulePullback B S hS (k ≫ chartToSpace B S hS Y V)).obj F).IsQuasicoherentOnSite := by
   obtain ⟨P⟩ :=
@@ -316,10 +321,10 @@ This is the general case of Stacks 03GA localized at one chart of the target; se
 implementation notes for what the general case still needs. -/
 @[stacks 03GA "the pullback along a morphism factoring through an affine chart of the target"]
 theorem isQuasicoherentOnSite_modulePullback_of_affineChartFactorization (f : X ⟶ Y)
-    (V : SmallEtale B S hS Y.1)
-    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj V)))
+    (V : SmallEtale B S hS Y.obj)
+    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj V)))
     (k : X ⟶ chartSpace B S hS Y V) (hk : f = k ≫ chartToSpace B S hS Y V)
-    (F : Modules.{u, u} B S hS Y.1 Y.2) (hF : F.IsQuasicoherentOnSite) :
+    (F : Modules.{u, u} B S hS Y.obj Y.property) (hF : F.IsQuasicoherentOnSite) :
     ((modulePullback B S hS f).obj F).IsQuasicoherentOnSite := by
   subst hk
   exact isQuasicoherentOnSite_modulePullback_comp_chartToSpace_of_isAffine B S hS V hV k F hF
@@ -329,11 +334,11 @@ form the source states it**: the pullback of Stacks 03LU along `k ≫ φ`, with 
 morphism of an affine étale chart of `Y`, restricts to a functor `QCoh(𝒪_Y) ⥤ QCoh(𝒪_X)`
 between the categories of quasi-coherent modules of Stacks 03G9. -/
 @[stacks 03GA "the induced functor on quasi-coherent modules, through an affine chart"]
-noncomputable def quasicoherentPullbackOfAffineChartFactorization (V : SmallEtale B S hS Y.1)
-    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj V)))
+noncomputable def quasicoherentPullbackOfAffineChartFactorization (V : SmallEtale B S hS Y.obj)
+    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj V)))
     (k : X ⟶ chartSpace B S hS Y V) :
-    QuasicoherentSheaves.{u, u} B S hS Y.1 Y.2 ⥤
-      QuasicoherentSheaves.{u, u} B S hS X.1 X.2 :=
+    QuasicoherentSheaves.{u, u} B S hS Y.obj Y.property ⥤
+      QuasicoherentSheaves.{u, u} B S hS X.obj X.property :=
   ObjectProperty.lift _
     (ObjectProperty.ι _ ⋙ modulePullback B S hS (k ≫ chartToSpace B S hS Y V))
     fun F => isQuasicoherentOnSite_modulePullback_comp_chartToSpace_of_isAffine B S hS V hV k

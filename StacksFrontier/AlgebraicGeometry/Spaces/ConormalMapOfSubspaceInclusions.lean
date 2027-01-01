@@ -49,9 +49,9 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 inverse image along the inclusion of `Z` of the map `g^*𝓘' ⟶ 𝓘` of defining ideal sheaves is**:
 in degree one it is that inverse image, conjugated by isomorphisms. -/
 theorem isIso_conormalMapOfImmersions_of_isIso_map_idealSheafMap {X X' : AlgebraicSpaces B S hS}
-    (Z : ClosedSubspaces B S hS X.1) (Z' : ClosedSubspaces B S hS X'.1) (g : X ⟶ X')
-    (f : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS))
+    (Z : ClosedSubspaces B S hS X.obj) (Z' : ClosedSubspaces B S hS X'.obj) (g : X ⟶ X')
+    (f : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS))
     (hsq : subspaceInclusion B S hS X Z ≫ g = f ≫ subspaceInclusion B S hS X' Z')
     (h1 : IsIso ((modulePullback B S hS (subspaceInclusion B S hS X Z)).map
       (idealSheafMap B S hS Z Z' g f hsq))) :

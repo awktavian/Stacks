@@ -72,8 +72,8 @@ theorem exists_finite_affine_generator_cover [CompactSpace X] (L : X.Modules)
   choose A hA hxA hg using key
   obtain ⟨s, hs⟩ := isCompact_univ.elim_finite_subcover (fun x : X => (A x : Set X))
     (fun x => (A x).isOpen) (fun x _ => Set.mem_iUnion.mpr ⟨x, hxA x⟩)
-  refine ⟨s, inferInstance, fun j => A j.1, fun j => hA j.1, fun x => ?_,
-    ⟨fun j => (hg j.1).some⟩⟩
+  refine ⟨s, inferInstance, fun j => A j.val, fun j => hA j.val, fun x => ?_,
+    ⟨fun j => (hg j.val).some⟩⟩
   obtain ⟨y, hy, hxy⟩ := Set.mem_iUnion₂.mp (hs (Set.mem_univ x))
   exact ⟨⟨y, hy⟩, hxy⟩
 

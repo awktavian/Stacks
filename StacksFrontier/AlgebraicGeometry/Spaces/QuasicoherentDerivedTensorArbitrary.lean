@@ -64,6 +64,21 @@ complex `L'`, the K-flat comparison of the derived tensor product identifies `K 
 * [Stacks Project, Tag 08DX](https://stacks.math.columbia.edu/tag/08DX)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasSheafify_chartSlice
+attribute [local instance] AlgebraicGeometry.Space.hasWeakSheafify_chartSlice
+attribute [local instance] AlgebraicGeometry.Space.isCocontinuous_chartSchemeIdentification_functor
+attribute [local instance] AlgebraicGeometry.Space.isContinuous_chartSchemeIdentification_functor
+attribute [local instance] AlgebraicGeometry.Space.isContinuous_chartSchemeIdentification_inverse
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+attribute [local instance]
+  Stacks.DerivedTensor.ExtensionByZero.OfEssentiallySmall.additive_restriction
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -72,23 +87,24 @@ universe u d
 
 namespace AlgebraicGeometry.Space
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-! ### The slice of `X_étale` at an étale chart -/
 
 section Chart
 
-variable (U : AlgebraicSpaces B S hS) (W : (smallEtaleRingedSite B S hS U.1 U.2).C)
+variable (U : AlgebraicSpaces B S hS) (W : (smallEtaleRingedSite B S hS U.obj U.property).C)
 
 /-- The slice of the small étale ringed site of `U` at the chart `W`. -/
-abbrev chartSlice : RingedSite.{u + 1, u, u} := (smallEtaleRingedSite B S hS U.1 U.2).over W
+abbrev chartSlice : RingedSite.{u + 1, u, u} := (smallEtaleRingedSite B S hS U.obj
+    U.property).over W
 
 /-- Local bijectivity of the weak equivalences on the slice at a chart. -/
-instance wEqualsLocallyBijective_chartSlice' :
+theorem wEqualsLocallyBijective_chartSlice' :
     (chartSlice B S hS U W).J.WEqualsLocallyBijective AddCommGrpCat.{u} :=
   wEqualsLocallyBijective_chartSlice B S hS U W
+
+attribute [local instance] AlgebraicGeometry.Space.wEqualsLocallyBijective_chartSlice'
 
 /-- **The case of a chart.**  On the slice of the small étale site of an algebraic space at an
 étale chart, the total tensor complex of a K-flat complex and an arbitrary complex, both with
@@ -104,9 +120,9 @@ theorem isQuasicoherentOnSite_homology_tensorComplex_chart
     ((HomologicalComplex.homologyFunctor _ (ComplexShape.up ℤ) n).obj
       (((Stacks.SheafOfModules.Tensor.tensorComplex (chartSlice B S hS U W).O).obj P).obj
         L)).IsQuasicoherentOnSite :=
-  have : HasSheafify ((smallEtaleRingedSite B S hS U.1 U.2).over W).J AddCommGrpCat.{u} :=
+  have : HasSheafify ((smallEtaleRingedSite B S hS U.obj U.property).over W).J AddCommGrpCat.{u} :=
     hasSheafify_chartSlice B S hS U W
-  have : ((smallEtaleRingedSite B S hS U.1 U.2).over W).J.WEqualsLocallyBijective
+  have : ((smallEtaleRingedSite B S hS U.obj U.property).over W).J.WEqualsLocallyBijective
       AddCommGrpCat.{u} :=
     wEqualsLocallyBijective_chartSlice B S hS U W
   open Stacks.SheafOfModules.SiteEquivalenceDerivedTensor in
@@ -122,6 +138,8 @@ theorem isQuasicoherentOnSite_homology_tensorComplex_chart
 
 end Chart
 
+attribute [local instance] AlgebraicGeometry.Space.wEqualsLocallyBijective_chartSlice'
+
 /-! ### The small étale site of an algebraic space -/
 
 section Space
@@ -131,19 +149,21 @@ variable (U : AlgebraicSpaces B S hS)
 open Stacks.DerivedTensor.ExtensionByZero.OfEssentiallySmall (restriction restrictionComplex)
 
 /-- Restriction to a slice is left exact (Stacks 04IX). -/
-local instance preservesFiniteLimits_restriction (W : (smallEtaleRingedSite B S hS U.1 U.2).C) :
-    PreservesFiniteLimits (restriction (smallEtaleRingedSite B S hS U.1 U.2) W) :=
+local instance preservesFiniteLimits_restriction (W : (smallEtaleRingedSite B S hS U.obj
+    U.property).C) :
+    PreservesFiniteLimits (restriction (smallEtaleRingedSite B S hS U.obj U.property) W) :=
   Stacks.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteLimits W
 
 /-- Restriction to a slice is right exact (Stacks 04IX). -/
-local instance preservesFiniteColimits_restriction (W : (smallEtaleRingedSite B S hS U.1 U.2).C) :
-    PreservesFiniteColimits (restriction (smallEtaleRingedSite B S hS U.1 U.2) W) :=
+local instance preservesFiniteColimits_restriction (W : (smallEtaleRingedSite B S hS U.obj
+    U.property).C) :
+    PreservesFiniteColimits (restriction (smallEtaleRingedSite B S hS U.obj U.property) W) :=
   Stacks.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteColimits W
 
 /-- The small étale site of an algebraic space is essentially small. -/
 local instance essentiallySmall_smallEtaleRingedSite :
-    EssentiallySmall.{u} (smallEtaleRingedSite B S hS U.1 U.2).C :=
-  smallEtaleRingedSite_essentiallySmall B S hS U.1 U.2
+    EssentiallySmall.{u} (smallEtaleRingedSite B S hS U.obj U.property).C :=
+  smallEtaleRingedSite_essentiallySmall B S hS U.obj U.property
 
 /-- **The total tensor complex of a K-flat complex and an arbitrary complex with quasi-coherent
 cohomology sheaves on `X_étale` has quasi-coherent cohomology sheaves.**
@@ -153,8 +173,8 @@ is exact, commutes with the total tensor complex and keeps `P` K-flat (Stacks 0E
 slice the assertion is
 `AlgebraicGeometry.Space.isQuasicoherentOnSite_homology_tensorComplex_chart`. -/
 theorem isQuasicoherentOnSite_homology_tensorComplex
-    (P L : CochainComplex (Modules.{u, u} B S hS U.1 U.2) ℤ)
-    (hP : Stacks.SheafOfModules.IsKFlat (smallEtaleRingedSite B S hS U.1 U.2).O P)
+    (P L : CochainComplex (Modules.{u, u} B S hS U.obj U.property) ℤ)
+    (hP : Stacks.SheafOfModules.IsKFlat (smallEtaleRingedSite B S hS U.obj U.property).O P)
     (hPq : ∀ n : ℤ, ((HomologicalComplex.homologyFunctor _ (ComplexShape.up ℤ) n).obj
       P).IsQuasicoherentOnSite)
     (hLq : ∀ n : ℤ, ((HomologicalComplex.homologyFunctor _ (ComplexShape.up ℤ) n).obj
@@ -162,17 +182,17 @@ theorem isQuasicoherentOnSite_homology_tensorComplex
     (n : ℤ) :
     ((HomologicalComplex.homologyFunctor _ (ComplexShape.up ℤ) n).obj
       (((Stacks.SheafOfModules.Tensor.tensorComplex
-        (smallEtaleRingedSite B S hS U.1 U.2).O).obj P).obj L)).IsQuasicoherentOnSite := by
-  refine (isQuasicoherentOnSite_iff_forall_over B S hS U.1 U.2 _).2 fun W => ?_
-  let X := smallEtaleRingedSite B S hS U.1 U.2
-  have hres : ∀ (M : CochainComplex (Modules.{u, u} B S hS U.1 U.2) ℤ) (m : ℤ),
+        (smallEtaleRingedSite B S hS U.obj U.property).O).obj P).obj L)).IsQuasicoherentOnSite := by
+  refine (isQuasicoherentOnSite_iff_forall_over B S hS U.obj U.property _).2 fun W => ?_
+  let X := smallEtaleRingedSite B S hS U.obj U.property
+  have hres : ∀ (M : CochainComplex (Modules.{u, u} B S hS U.obj U.property) ℤ) (m : ℤ),
       ((restriction X W).obj ((HomologicalComplex.homologyFunctor _ (ComplexShape.up ℤ) m).obj
         M)) ≅
         (HomologicalComplex.homologyFunctor _ (ComplexShape.up ℤ) m).obj
           ((restrictionComplex X W).obj M) := fun M m =>
     ((StacksDraft.PseudoCoherence.mapHomologicalComplexCompHomologyFunctorIso
       (restriction X W) m).app M).symm
-  have hq : ∀ (M : CochainComplex (Modules.{u, u} B S hS U.1 U.2) ℤ),
+  have hq : ∀ (M : CochainComplex (Modules.{u, u} B S hS U.obj U.property) ℤ),
       (∀ m : ℤ, ((HomologicalComplex.homologyFunctor _ (ComplexShape.up ℤ) m).obj
         M).IsQuasicoherentOnSite) →
       ∀ m : ℤ, ((HomologicalComplex.homologyFunctor _ (ComplexShape.up ℤ) m).obj

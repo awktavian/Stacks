@@ -73,10 +73,10 @@ its instance found at variables (the spelling of the paste
 theorem eq_comp_comp_of_heq_modules {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
     {X : AlgebraicSpaces B S hS} {C₁ : Type _} {inst₁ : Category C₁}
     {G₁ M₁ N₁ H₁ : C₁} {e₁ : G₁ ⟶ M₁} {i₁ : M₁ ⟶ N₁} {m₁ : N₁ ⟶ H₁}
-    {G₂ M₂ N₂ H₂ : Modules.{u, u} B S hS X.1 X.2} (a : G₂ ⟶ H₂) {e₂ : G₂ ⟶ M₂}
+    {G₂ M₂ N₂ H₂ : Modules.{u, u} B S hS X.obj X.property} (a : G₂ ⟶ H₂) {e₂ : G₂ ⟶ M₂}
     {i₂ : M₂ ⟶ N₂} {m₂ : N₂ ⟶ H₂}
-    (h : HEq a (e₁ ≫ i₁ ≫ m₁)) (hC : C₁ = Modules.{u, u} B S hS X.1 X.2)
-    (hI : HEq inst₁ (inferInstance : Category (Modules.{u, u} B S hS X.1 X.2)))
+    (h : HEq a (e₁ ≫ i₁ ≫ m₁)) (hC : C₁ = Modules.{u, u} B S hS X.obj X.property)
+    (hI : HEq inst₁ (inferInstance : Category (Modules.{u, u} B S hS X.obj X.property)))
     (hG : HEq G₁ G₂) (hM : HEq M₁ M₂) (hN : HEq N₁ N₂) (hH : HEq H₁ H₂)
     (he : HEq e₁ e₂) (hi : HEq i₁ i₂) (hm : HEq m₁ m₂) :
     a = e₂ ≫ i₂ ≫ m₂ :=

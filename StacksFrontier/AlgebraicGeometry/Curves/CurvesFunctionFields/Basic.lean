@@ -148,7 +148,7 @@ lemma isFinite_of_isProper_dimension_le_one_of_nontrivial_image_components
     refine top_unique fun x _ ↦ ?_
     by_contra hxnot
     obtain ⟨z, hz⟩ := nonempty_inter_closedPoints (Z := (f.quasiFiniteLocus : Set X)ᶜ)
-      ⟨x, hxnot⟩ f.quasiFiniteLocus.2.isClosed_compl.isLocallyClosed
+      ⟨x, hxnot⟩ f.quasiFiniteLocus.is_open'.isClosed_compl.isLocallyClosed
     exact hz.1 (by simpa [Scheme.Hom.mem_quasiFiniteLocus] using hclosedPoint_quasiFinite z hz.2)
   have : LocallyQuasiFinite f := (Scheme.Hom.quasiFiniteLocus_eq_top_iff (f := f)).mp hloc
   exact .of_isProper_of_locallyQuasiFinite f

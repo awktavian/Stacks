@@ -53,25 +53,25 @@ public theorem map_mem_minimalPrimes {p : Ideal A} (hp : p ∈ minimalPrimes A)
     (hd : Disjoint (M : Set A) (p : Set A)) :
     p.map (algebraMap A Aₘ) ∈ minimalPrimes Aₘ := by
   rw [Stacks.StalkMinimalPrimes.Basic.minimalPrimes_eq_preimage_under_of_isLocalization M Aₘ]
-  show (p.map (algebraMap A Aₘ)).under A ∈ minimalPrimes A
+  change (p.map (algebraMap A Aₘ)).under A ∈ minimalPrimes A
   rwa [IsLocalization.under_map_of_isPrime_disjoint M Aₘ hp.1.1 hd]
 
 /-- The minimal primes of a localization are in bijection with the minimal primes of the base
 ring that are disjoint from the localized submonoid. -/
 public noncomputable def minimalPrimesEquivDisjoint :
     minimalPrimes Aₘ ≃ {p : minimalPrimes A // Disjoint (M : Set A) ((p : Ideal A) : Set A)} where
-  toFun q := ⟨⟨(q : Ideal Aₘ).under A, under_mem_minimalPrimes A M Aₘ q.2⟩,
-    disjoint_under A M Aₘ q.2.1.1⟩
-  invFun p := ⟨(p.1 : Ideal A).map (algebraMap A Aₘ),
-    map_mem_minimalPrimes A M Aₘ p.1.2 p.2⟩
+  toFun q := ⟨⟨(q : Ideal Aₘ).under A, under_mem_minimalPrimes A M Aₘ q.property⟩,
+    disjoint_under A M Aₘ q.property.1.1⟩
+  invFun p := ⟨(p.val : Ideal A).map (algebraMap A Aₘ),
+    map_mem_minimalPrimes A M Aₘ p.val.property p.property⟩
   left_inv q := Subtype.ext (IsLocalization.map_under M Aₘ (q : Ideal Aₘ))
   right_inv p := Subtype.ext (Subtype.ext
-    (IsLocalization.under_map_of_isPrime_disjoint M Aₘ p.1.2.1.1 p.2))
+    (IsLocalization.under_map_of_isPrime_disjoint M Aₘ p.val.property.1.1 p.property))
 
 /-- The bijection of minimal primes sends a minimal prime of the localization to its
 contraction. -/
 public theorem under_minimalPrimesEquivDisjoint (q : minimalPrimes Aₘ) :
-    ((minimalPrimesEquivDisjoint A M Aₘ q).1 : Ideal A) = (q : Ideal Aₘ).under A :=
+    ((minimalPrimesEquivDisjoint A M Aₘ q).val : Ideal A) = (q : Ideal Aₘ).under A :=
   rfl
 
 /-- For a ring with finitely many minimal primes there is a single element of a submonoid lying
@@ -85,7 +85,7 @@ public theorem exists_mem_mem_of_not_disjoint (hA : (minimalPrimes A).Finite) :
     Fintype.ofFinite _
   choose f hfM hfp using fun b :
       {p : minimalPrimes A // ¬ Disjoint (M : Set A) ((p : Ideal A) : Set A)} ↦
-    Set.not_disjoint_iff.mp b.2
+    Set.not_disjoint_iff.mp b.property
   refine ⟨∏ b, f b, Submonoid.prod_mem _ fun b _ ↦ hfM b, fun p hp ↦ ?_⟩
   obtain ⟨c, hc⟩ := Finset.dvd_prod_of_mem f (Finset.mem_univ
     (⟨p, hp⟩ : {p : minimalPrimes A // ¬ Disjoint (M : Set A) ((p : Ideal A) : Set A)}))

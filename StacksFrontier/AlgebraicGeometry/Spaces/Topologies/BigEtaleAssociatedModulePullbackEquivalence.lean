@@ -45,6 +45,8 @@ the big fppf site `AlgebraicGeometry.BigEtaleSpaceSite.bigFppfSpaceSite`.
 * [Stacks Project, Tag 0DGN](https://stacks.math.columbia.edu/tag/0DGN)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePullback_additive
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Functor Opposite
@@ -167,10 +169,10 @@ noncomputable def BigEtaleSpaceSite.quasicoherentPullbackEquivalence
         G).2)
     (fun F _ ↦ inferInstance)
     (fun {G G'} g hG hG' _ ↦ by
-      haveI := hG; haveI := hG'
-      haveI :=
+      have := hG; have := hG'
+      have :=
         (BigEtaleSpaceSite.isIso_spacesEtaleRestriction_counit_app_of_isQuasicoherentOnSite E X G).1
-      haveI :=
+      have :=
         (BigEtaleSpaceSite.isIso_spacesEtaleRestriction_counit_app_of_isQuasicoherentOnSite E X
           G').1
       rw [(IsIso.eq_inv_comp _).2 (adj.counit_naturality g).symm]
@@ -225,9 +227,9 @@ noncomputable def BigFppfSpaceSite.quasicoherentPullbackEquivalence
     (fun H hH ↦ haveI := hH; isQuasicoherentOnSite_pushforward_of_isQuasicoherentOnSite H)
     (fun F hF ↦ haveI := hF; isIso_unit_app_of_isQuasicoherentOnSite F)
     (fun {H H'} g hH hH' _ ↦ by
-      haveI := hH; haveI := hH'
-      haveI := isIso_counit_app_of_isQuasicoherentOnSite H
-      haveI := isIso_counit_app_of_isQuasicoherentOnSite H'
+      have := hH; have := hH'
+      have := isIso_counit_app_of_isQuasicoherentOnSite H
+      have := isIso_counit_app_of_isQuasicoherentOnSite H'
       rw [(IsIso.eq_inv_comp _).2 (adj.counit_naturality g).symm]
       infer_instance)
 
@@ -242,10 +244,12 @@ theorem BigFppfSpaceSite.quasicoherentPullbackEquivalence_functor_comp_ι
 /-- The restriction maps of `𝓕ᵃ` on the big étale site, as conjugations. -/
 theorem BigEtaleSpaceSite.associatedPresheaf_map_eq {S : Scheme.{u}}
     (T : BigEtaleSpaceSite S) (X : T.Spaces)
-    (F : Space.Modules.{u, u} T.fppfSite S T.fppf_mem X.1 X.2) {Y Y' : Over X} (m : Y' ⟶ Y) :
+    (F : Space.Modules.{u, u} T.fppfSite S T.fppf_mem X.obj
+        X.property) {Y Y' : Over X} (m : Y' ⟶ Y) :
     (T.associatedPresheaf X F).map m.op =
       conjGrpHom (Space.modulePullbackTriangle T.fppfSite S T.fppf_mem (Over.w m))
-        (SheafOfModules.unit _ : Space.Modules.{u, u} T.fppfSite S T.fppf_mem X.1 X.2) F := rfl
+        (SheafOfModules.unit _ : Space.Modules.{u, u} T.fppfSite S T.fppf_mem X.obj
+            X.property) F := rfl
 
 /-- The inverse of the equivalence of slices induced by the identity equivalence is isomorphic
 to the identity functor. -/
@@ -257,7 +261,7 @@ def _root_.CategoryTheory.Over.postEquivReflInverseIso {C : Type w₀} [Category
 
 /-- The underlying presheaf of abelian groups of the pushforward `f_*M` of a module along a
 morphism of ringed topoi is the underlying presheaf of `M` precomposed with `u.op`. -/
-theorem RingedToposSiteHom.pushforwardTopos_obj_val_presheaf {X Y : RingedTopos.{u, u, u}}
+theorem RingedToposSiteHom.pushforwardTopos_obj_val_presheaf {X Y : RingedSite.{u, u, u}}
     [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
     [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
     (f : RingedToposSiteHom X Y)
@@ -278,12 +282,12 @@ modules with `u`-small sections
 `f_{small}^*(ι𝓕) ≅ ι(f^*𝓕)` and `f_{small}^*(ι𝓕) ≅ i_f^*π_X^*(ι𝓕)`, evaluated at `1`. -/
 noncomputable def BigEtaleSpaceSite.associatedPresheafIsoPullback {S : Scheme.{u}}
     (T : BigEtaleSpaceSite S) (X : T.Spaces)
-    (F : Space.Modules.{u, u} T.fppfSite S T.fppf_mem X.1 X.2) [F.IsQuasicoherentOnSite] :
+    (F : Space.Modules.{u, u} T.fppfSite S T.fppf_mem X.obj X.property) [F.IsQuasicoherentOnSite] :
     T.associatedPresheaf X F ≅ ((BigEtaleSpaceSite.spacesEtaleRestrictionRingedSiteHom T
       X).toRingedToposSiteHom.pullbackTopos.obj
         ((Space.toSpacesEtaleModules T.fppfSite S T.fppf_mem X).obj F)).val.presheaf :=
   NatIso.ofComponents (fun Y ↦ (associatedSectionsAddEquiv T F Y.unop).toAddCommGrpIso)
-    (fun {_ Y₂} m ↦ (eq_whisker (associatedPresheaf_map_eq T X F m.unop) _).trans
+    (fun m ↦ (eq_whisker (associatedPresheaf_map_eq T X F m.unop) _).trans
       (AddCommGrpCat.comp_toAddCommGrpIso_hom _ _ _ _ fun α ↦
         associatedSectionsAddEquiv_naturality T F m.unop α))
 
@@ -300,7 +304,7 @@ stated as an existence, both applied to the big étale site
 `AlgebraicGeometry.BigFppfSpaceSite.bigEtaleSpaceSite` built on the algebraic spaces of `T`. -/
 theorem BigFppfSpaceSite.nonempty_associatedPresheaf_iso_pullback
     {S : Scheme.{u}} (T : BigFppfSpaceSite S) (X : T.Spaces)
-    (F : Space.Modules.{u, u} T.schemeSite S T.scheme_mem X.1 X.2)
+    (F : Space.Modules.{u, u} T.schemeSite S T.scheme_mem X.obj X.property)
     [hF : F.IsQuasicoherentOnSite] :
     Nonempty (Space.associatedPresheaf F ≅
       ((fppfToSpacesEtaleRingedSiteHom T X).toRingedToposSiteHom.pullbackTopos.obj

@@ -28,6 +28,13 @@ over `A`. Then `RΓ(U, Lf^*K)` is, functorially in `K ∈ D_QCoh(𝒪_X)`, a hom
 * [Stacks Project, Tag 0CRW](https://stacks.math.columbia.edu/tag/0CRW)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite
@@ -36,9 +43,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 
 open DerivedChow
@@ -63,11 +67,14 @@ theorem isQuasiCompact_isQuasiSeparated_of_isFinitePresentation_toBase
     isAbsolutelyQuasiSeparated_of_isQuasiSeparatedScheme B (Spec (.of A)) hA _ hZ
       ⟨_, inferInstanceAs (QuasiSeparatedSpace (Spec (.of A))),
         ⟨Functor.RepresentableBy.yoneda _⟩⟩
-  have hXqs := isAbsolutelyQuasiSeparated_of_isQuasiSeparated B (Spec (.of A)) hA hZ X.2 hT hX.2.2
+  have hXqs := isAbsolutelyQuasiSeparated_of_isQuasiSeparated B (Spec
+      (.of A)) hA hZ X.property hT hX.2.2
   have hUqc := isQuasiCompactSpace_of_isQuasiCompact_toBase B (Spec (.of A)) hA _ hU.2.1
-  have hUqs := isAbsolutelyQuasiSeparated_of_isQuasiSeparated B (Spec (.of A)) hA hZ U.2 hT hU.2.2
-  exact ⟨isQuasiCompact_of_isQuasiCompactSpace B (Spec (.of A)) hA hZ X.2 hXqs hUqc f.hom,
-    isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B (Spec (.of A)) hA hZ U.2 hUqs f.hom⟩
+  have hUqs := isAbsolutelyQuasiSeparated_of_isQuasiSeparated B (Spec
+      (.of A)) hA hZ U.property hT hU.2.2
+  exact ⟨isQuasiCompact_of_isQuasiCompactSpace B (Spec (.of A)) hA hZ X.property hXqs hUqc f.hom,
+    isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B (Spec (.of A)) hA hZ U.property
+        hUqs f.hom⟩
 
 /-- **Stacks 0CRW (2).** Let `A` be a ring and `f : U ⟶ X` a flat morphism of algebraic spaces
 of finite presentation over `A`. There is a system `(Eₙ)` of perfect objects of `D(𝒪_X)` with
@@ -79,8 +86,8 @@ theorem exists_isHomotopyColimitCocone_derivedSections_tensor_of_isFlat
     (hX : IsFinitePresentation B (Spec (.of A)) hA (toBase B (Spec (.of A)) hA X).hom)
     (hU : IsFinitePresentation B (Spec (.of A)) hA (toBase B (Spec (.of A)) hA U).hom)
     (hf : IsFlat B (Spec (.of A)) hA f.hom) :
-    ∃ E : ℕ ⥤ DerivedCategory (Modules.{u, u} B (Spec (.of A)) hA X.1 X.2),
-      (∀ n, (smallEtaleRingedSite B (Spec (.of A)) hA X.1 X.2).IsPerfect (E.obj n)) ∧
+    ∃ E : ℕ ⥤ DerivedCategory (Modules.{u, u} B (Spec (.of A)) hA X.obj X.property),
+      (∀ n, (smallEtaleRingedSite B (Spec (.of A)) hA X.obj X.property).IsPerfect (E.obj n)) ∧
       ∃ ι : ∀ n, (smallEtaleDerivedTensor B (Spec (.of A)) hA X).obj (E.obj n) ⋙
           derivedModulePushforward B (Spec (.of A)) hA (toBase B (Spec (.of A)) hA X) ⋙
             representedAffineDerivedSections B (Spec (.of A)) hA
@@ -116,8 +123,8 @@ theorem exists_isHomotopyColimitCocone_derivedHom_of_isFlat
     (hX : IsFinitePresentation B (Spec (.of A)) hA (toBase B (Spec (.of A)) hA X).hom)
     (hU : IsFinitePresentation B (Spec (.of A)) hA (toBase B (Spec (.of A)) hA U).hom)
     (hf : IsFlat B (Spec (.of A)) hA f.hom) :
-    ∃ L : ℕᵒᵖ ⥤ DerivedCategory (Modules.{u, u} B (Spec (.of A)) hA X.1 X.2),
-      (∀ n, (smallEtaleRingedSite B (Spec (.of A)) hA X.1 X.2).IsPerfect (L.obj n)) ∧
+    ∃ L : ℕᵒᵖ ⥤ DerivedCategory (Modules.{u, u} B (Spec (.of A)) hA X.obj X.property),
+      (∀ n, (smallEtaleRingedSite B (Spec (.of A)) hA X.obj X.property).IsPerfect (L.obj n)) ∧
       ∃ ι : ∀ n, (smallEtaleDerivedSheafHom B (Spec (.of A)) hA X).obj (op (L.obj (op n))) ⋙
           derivedModulePushforward B (Spec (.of A)) hA (toBase B (Spec (.of A)) hA X) ⋙
             representedAffineDerivedSections B (Spec (.of A)) hA

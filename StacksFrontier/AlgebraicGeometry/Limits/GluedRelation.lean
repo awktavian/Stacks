@@ -135,7 +135,7 @@ factors over `U` through `c`. -/
 private theorem exists_comp_eq_of_forall_mem {X Y Z : Scheme.{u}} (c : X ⟶ Z) [IsOpenImmersion c]
     (r : Y ⟶ Z) (U : Y.Opens) (hU : ∀ y ∈ U, r y ∈ c.opensRange) :
     ∃ a : U.toScheme ⟶ X, U.ι ≫ r = a ≫ c :=
-  ⟨IsOpenImmersion.lift c _ (by rintro _ ⟨y, rfl⟩; exact hU _ y.2),
+  ⟨IsOpenImmersion.lift c _ (by rintro _ ⟨y, rfl⟩; exact hU _ y.property),
     (IsOpenImmersion.lift_fac _ _ _).symm⟩
 
 variable {p₁ p₂ h₁ h₂}

@@ -114,7 +114,7 @@ theorem exists_affineOpen_cover_inter_of_isSeparated {S X : Scheme.{u}} [IsAffin
     rw [show terminal.from X = f ≫ terminal.from S from terminal.hom_ext _ _]
     infer_instance
   refine ⟨{V : X.Opens // IsAffineOpen V}, Subtype.val, ?_,
-    fun r s => IsAffineOpen.iInf fun j => (s j).2⟩
+    fun r s => IsAffineOpen.iInf fun j => (s j).property⟩
   refine le_antisymm ?_ le_top
   intro x _
   obtain ⟨W, hW, hxW, -⟩ := exists_isAffineOpen_mem_and_subset

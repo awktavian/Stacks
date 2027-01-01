@@ -76,10 +76,11 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- The direct image `f_*𝒪_X` of the structure sheaf of the source of `f : X ⟶ Y`, as a
 module on the small étale ringed site of `Y`. -/
-noncomputable abbrev pushforwardStructureModule (f : X ⟶ Y) : Modules.{u, u} B S hS Y.1 Y.2 :=
+noncomputable abbrev pushforwardStructureModule (f : X ⟶
+    Y) : Modules.{u, u} B S hS Y.obj Y.property :=
   (modulePushforward B S hS f).obj
     (SheafOfModules.unit
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))
 
 /-- **Stacks 03ZV.** A morphism of algebraic spaces is *finite locally free* when it is
 affine and the direct image of the structure sheaf of its source is a finite locally free
@@ -94,7 +95,7 @@ noncomputable abbrev IsFiniteLocallyFree (f : X ⟶ Y) : Prop :=
 @[stacks 03ZV "rank or degree"]
 noncomputable abbrev IsFiniteLocallyFreeOfRank (f : X ⟶ Y) (r : ℕ) : Prop :=
   IsFiniteLocallyFree B S hS f ∧
-    RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS Y.1 Y.2)
+    RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS Y.obj Y.property)
       (pushforwardStructureModule B S hS f) r
 
 /-- A morphism of algebraic spaces of rank `r` is finite locally free. -/
@@ -109,7 +110,7 @@ by `AlgebraicGeometry.RingedSite.IsFiniteLocallyFreeOfRank.isFiniteLocallyFreeOn
 theorem isFiniteLocallyFreeOfRank_iff (f : X ⟶ Y) (r : ℕ) :
     IsFiniteLocallyFreeOfRank B S hS f r ↔
       IsAffineHom B S hS f.hom ∧
-        RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS Y.1 Y.2)
+        RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS Y.obj Y.property)
           (pushforwardStructureModule B S hS f) r :=
   ⟨fun h => ⟨h.1.1, h.2⟩,
     fun h => ⟨⟨h.1, h.2.isFiniteLocallyFreeOnSite⟩, h.2⟩⟩

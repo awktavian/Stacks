@@ -46,7 +46,7 @@ variable {X Bb : AlgebraicSpaces B S hS}
 /-- At the inclusion of a closed subspace, `AlgebraicGeometry.Space.pullbackUnitDerivation` is the
 `B`-derivation `AlgebraicGeometry.Space.conormalSequenceUnitDerivation` that induces the first
 arrow of Stacks 05ZA. -/
-theorem conormalSequenceUnitDerivation_eq_pullbackUnitDerivation (Z : ClosedSubspaces B S hS X.1)
+theorem conormalSequenceUnitDerivation_eq_pullbackUnitDerivation (Z : ClosedSubspaces B S hS X.obj)
     (b : X ⟶ Bb) :
     conormalSequenceUnitDerivation B S hS Z b =
       pullbackUnitDerivation B S hS (subspaceInclusion B S hS X Z) b := by
@@ -56,13 +56,14 @@ theorem conormalSequenceUnitDerivation_eq_pullbackUnitDerivation (Z : ClosedSubs
 /-- At the defining ideal sheaf of a closed subspace,
 `AlgebraicGeometry.Space.submoduleDerivationHom` is
 `AlgebraicGeometry.Space.conormalSequenceIdealHom`. -/
-theorem conormalSequenceIdealHom_eq_submoduleDerivationHom (Z : ClosedSubspaces B S hS X.1)
-    {A : Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u}}
+theorem conormalSequenceIdealHom_eq_submoduleDerivationHom (Z : ClosedSubspaces B S hS X.obj)
+    {A : Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u}}
     {φ : A ⟶ (smallEtaleRingedTopos B S hS X).O}
-    (N : Modules.{u, u} B S hS X.1 X.2) (D : N.val.Derivation' φ.hom)
-    (hann : ∀ (U : (SmallEtale B S hS X.1)ᵒᵖ)
+    (N : Modules.{u, u} B S hS X.obj X.property) (D : PresheafOfModulesOfCommRing.Derivation'
+        N.val φ.hom)
+    (hann : ∀ (U : (SmallEtale B S hS X.obj)ᵒᵖ)
       (a : (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X.1 X.2).O).obj.obj U),
+        (smallEtaleRingedSite B S hS X.obj X.property).O).obj.obj U),
       a ∈ definingIdealAt B S hS X Z U → ∀ m : N.val.obj U, a • m = 0) :
     conormalSequenceIdealHom B S hS Z N D hann =
       submoduleDerivationHom B S hS (definingIdealSheaf B S hS X Z) N D hann :=
@@ -73,7 +74,7 @@ theorem conormalSequenceIdealHom_eq_submoduleDerivationHom (Z : ClosedSubspaces 
 `AlgebraicGeometry.Space.submoduleDerivationHom` of
 `AlgebraicGeometry.Space.pullbackUnitDerivation` at the inclusion to the defining ideal sheaf. -/
 theorem conormalSequenceIdealDifferential_eq_submoduleDerivationHom
-    (Z : ClosedSubspaces B S hS X.1) (b : X ⟶ Bb) :
+    (Z : ClosedSubspaces B S hS X.obj) (b : X ⟶ Bb) :
     conormalSequenceIdealDifferential B S hS Z b =
       submoduleDerivationHom B S hS (definingIdealSheaf B S hS X Z) _
         (pullbackUnitDerivation B S hS (subspaceInclusion B S hS X Z) b)
@@ -87,7 +88,7 @@ theorem conormalSequenceIdealDifferential_eq_submoduleDerivationHom
 defining ideal sheaf, `AlgebraicGeometry.Space.submoduleTranspose` of
 `AlgebraicGeometry.Space.conormalSequenceIdealDifferential` is
 `AlgebraicGeometry.Space.conormalSequenceIdealPullbackMap`. -/
-theorem conormalSequenceIdealPullbackMap_eq_submoduleTranspose (Z : ClosedSubspaces B S hS X.1)
+theorem conormalSequenceIdealPullbackMap_eq_submoduleTranspose (Z : ClosedSubspaces B S hS X.obj)
     (b : X ⟶ Bb) :
     conormalSequenceIdealPullbackMap B S hS Z b =
       submoduleTranspose B S hS (subspaceInclusion B S hS X Z) (definingIdealSheaf B S hS X Z)

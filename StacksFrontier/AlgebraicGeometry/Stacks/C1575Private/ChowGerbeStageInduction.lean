@@ -56,7 +56,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- Reindex the opens along `σ`, keeping the first `m` of them as the covering ones. -/
 def StageData.reindex (D : StageData hY f W V n) (σ : ℕ → ℕ) (m : ℕ)
     (h : Set.range (Space.pointsMap B S hS (W.preimage D.p).toFunctor (W.preimage D.p).ι) ⊆
-      ⋃ j : Fin m, Set.range (Space.pointsMap B S hS (D.Wi (σ j)).1.toFunctor (D.Wi (σ j)).1.ι)) :
+      ⋃ j : Fin m,
+          Set.range (Space.pointsMap B S hS (D.Wi (σ j)).val.toFunctor (D.Wi (σ j)).val.ι)) :
     StageData hY f W V m :=
   { D with
     Wi := fun j => D.Wi (σ j)
@@ -66,8 +67,8 @@ def StageData.reindex (D : StageData hY f W V n) (σ : ℕ → ℕ) (m : ℕ)
     hx := fun _ => D.hx _ }
 
 /-- Replace `V'` by a smaller quasi-compact open. -/
-def StageData.restrictV (D : StageData hY f W V n) (V'' : Space.OpenSubspaces B S hS D.Y'.1)
-    (hqc : Space.IsQuasiCompactSpace B S hS V''.1.toFunctor) (hle : V''.1 ≤ D.V'.1) :
+def StageData.restrictV (D : StageData hY f W V n) (V'' : Space.OpenSubspaces B S hS D.Y'.obj)
+    (hqc : Space.IsQuasiCompactSpace B S hS V''.val.toFunctor) (hle : V''.val ≤ D.V'.val) :
     StageData hY f W V n :=
   { D with
     V' := V''
@@ -86,9 +87,9 @@ theorem StageData.sectionCover_of_le (hf : IsSeparated B S hS f)
     (hW : Space.IsOpenSubspace B S hS W) (hV : Space.IsOpenSubspace B S hS V)
     (hG : IsGerbeOver B S hS (twoFibreProductSquareAlgebraicStacks B S hS
       (algebraicSpaceStackMap.{u, w} B S hS hV.1 hY V.ι) f).fst)
-    (D : StageData hY f W V n) (hVW : ∀ k, D.V'.1 ≤ (D.Wi k).1) :
+    (D : StageData hY f W V n) (hVW : ∀ k, D.V'.val ≤ (D.Wi k).val) :
     SectionCover hY f W D.image := by
-  have key : ∀ m, ∃ (D' : StageData hY f W V n) (hVW' : ∀ k, D'.V'.1 ≤ (D'.Wi k).1),
+  have key : ∀ m, ∃ (D' : StageData hY f W V n) (hVW' : ∀ k, D'.V'.val ≤ (D'.Wi k).val),
       D.image ⊆ D'.image ∧ ∀ k < m, D'.LocIso hVW' k := by
     intro m
     induction m with
@@ -107,31 +108,32 @@ theorem StageData.sectionCover_of_le (hf : IsSeparated B S hS f)
 /-! ### The intersection of `V'` with the first opens -/
 
 /-- `V' ∩ W_0 ∩ ⋯ ∩ W_{j-1}`. -/
-def StageData.infOpen (D : StageData hY f W V n) : ℕ → Subfunctor D.Y'.1
-  | 0 => D.V'.1
-  | j + 1 => D.infOpen j ⊓ (D.Wi j).1
+def StageData.infOpen (D : StageData hY f W V n) : ℕ → Subfunctor D.Y'.obj
+  | 0 => D.V'.val
+  | j + 1 => D.infOpen j ⊓ (D.Wi j).val
 
 /-- Each `D.infOpen j` is an open subspace of `D.Y'`. -/
 theorem StageData.isOpenSubspace_infOpen (D : StageData hY f W V n) :
     ∀ j, Space.IsOpenSubspace B S hS (D.infOpen j)
-  | 0 => D.V'.2
-  | j + 1 => Space.isOpenSubspace_inf B S hS D.Y'.2 _ _ (D.isOpenSubspace_infOpen j) (D.Wi j).2
+  | 0 => D.V'.property
+  | j + 1 => Space.isOpenSubspace_inf B S hS D.Y'.property _ _ (D.isOpenSubspace_infOpen j) (D.Wi
+      j).property
 
 /-- Each `D.infOpen j` is quasi-compact. -/
 theorem StageData.isQuasiCompactSpace_infOpen (D : StageData hY f W V n) :
     ∀ j, Space.IsQuasiCompactSpace B S hS (D.infOpen j).toFunctor
   | 0 => D.hV'qc
-  | j + 1 => isQuasiCompactSpace_inf D.Y'.2 D.qs (D.isOpenSubspace_infOpen j)
+  | j + 1 => isQuasiCompactSpace_inf D.Y'.property D.qs (D.isOpenSubspace_infOpen j)
       (D.isQuasiCompactSpace_infOpen j) (D.hWiqc j)
 
 /-- Each `D.infOpen j` is contained in `V'`. -/
-theorem StageData.infOpen_le (D : StageData hY f W V n) : ∀ j, D.infOpen j ≤ D.V'.1
+theorem StageData.infOpen_le (D : StageData hY f W V n) : ∀ j, D.infOpen j ≤ D.V'.val
   | 0 => le_rfl
   | j + 1 => inf_le_left.trans (D.infOpen_le j)
 
 /-- For `k < j`, `D.infOpen j` is contained in `W_k`. -/
 theorem StageData.infOpen_le_Wi (D : StageData hY f W V n) :
-    ∀ j, ∀ k < j, D.infOpen j ≤ (D.Wi k).1
+    ∀ j, ∀ k < j, D.infOpen j ≤ (D.Wi k).val
   | 0, k, hk => absurd hk (Nat.not_lt_zero k)
   | j + 1, k, hk => by
     rcases Nat.lt_succ_iff_lt_or_eq.1 hk with hk | rfl
@@ -140,12 +142,12 @@ theorem StageData.infOpen_le_Wi (D : StageData hY f W V n) :
 
 /-- A point of `V'` lying in `W_k` for every `k < j` lies in `D.infOpen j`. -/
 theorem StageData.mem_infOpen (D : StageData hY f W V n) :
-    ∀ j, ∀ t ∈ Space.subspacePointSet B S hS D.Y'.1 D.V'.1,
-      (∀ k < j, t ∈ Space.subspacePointSet B S hS D.Y'.1 (D.Wi k).1) →
-        t ∈ Space.subspacePointSet B S hS D.Y'.1 (D.infOpen j)
+    ∀ j, ∀ t ∈ Space.subspacePointSet B S hS D.Y'.obj D.V'.val,
+      (∀ k < j, t ∈ Space.subspacePointSet B S hS D.Y'.obj (D.Wi k).val) →
+        t ∈ Space.subspacePointSet B S hS D.Y'.obj (D.infOpen j)
   | 0, _, ht, _ => ht
   | j + 1, t, ht, hk => by
-    show t ∈ Space.subspacePointSet B S hS D.Y'.1 (D.infOpen j ⊓ (D.Wi j).1)
+    change t ∈ Space.subspacePointSet B S hS D.Y'.obj (D.infOpen j ⊓ (D.Wi j).val)
     rw [Space.subspacePointSet_inf]
     exact ⟨D.mem_infOpen j t ht fun k hk' => hk k (Nat.lt_succ_of_lt hk'),
       hk j (Nat.lt_succ_self j)⟩
@@ -170,7 +172,7 @@ theorem StageData.sectionCover (hf : IsSeparated B S hS f)
   let Dc := D.reindex (clampIdx m) (m + 1) (fun y hy => by
     obtain ⟨j, hj⟩ := Set.mem_iUnion.1 (D.hcov hy)
     refine Set.mem_iUnion.2 ⟨j, ?_⟩
-    rw [clampIdx_of_lt j.2]
+    rw [clampIdx_of_lt j.isLt]
     exact hj)
   let D₀ := Dc.restrictV ⟨D.infOpen (m + 1), D.isOpenSubspace_infOpen (m + 1)⟩
     (D.isQuasiCompactSpace_infOpen (m + 1)) (D.infOpen_le (m + 1))
@@ -179,26 +181,26 @@ theorem StageData.sectionCover (hf : IsSeparated B S hS f)
       D.infOpen_le_Wi (m + 1) (clampIdx m k) (clampIdx_lt m k)
   -- the pieces over the closed complements of the `W_i`
   have hclosed : ∀ i, _root_.IsClosed
-      (Set.range (Space.pointsMap B S hS (D.Wi i).1.toFunctor (D.Wi i).1.ι))ᶜ := fun i =>
-    (Space.isOpen_range_pointsMap_of_isOpenImmersion B S hS _ (D.Wi i).2.2).isClosed_compl
-  let C : ℕ → Subfunctor D.Y'.1 := fun i =>
-    Space.reducedClosedSubspace B S hS D.Y'.1 D.Y'.2 _ (hclosed i)
+      (Set.range (Space.pointsMap B S hS (D.Wi i).val.toFunctor (D.Wi i).val.ι))ᶜ := fun i =>
+    (Space.isOpen_range_pointsMap_of_isOpenImmersion B S hS _ (D.Wi i).property.2).isClosed_compl
+  let C : ℕ → Subfunctor D.Y'.obj := fun i =>
+    Space.reducedClosedSubspace B S hS D.Y'.obj D.Y'.property _ (hclosed i)
   have hC : ∀ i, Space.IsClosedSubspace B S hS (C i) := fun i =>
-    Space.isClosedSubspace_reducedClosedSubspace' B S hS D.Y'.2 _ (hclosed i)
+    Space.isClosedSubspace_reducedClosedSubspace' B S hS D.Y'.property _ (hclosed i)
   have hCpts : ∀ i, Set.range (Space.pointsMap B S hS (C i).toFunctor (C i).ι) =
-      (Set.range (Space.pointsMap B S hS (D.Wi i).1.toFunctor (D.Wi i).1.ι))ᶜ := fun i =>
-    Space.range_pointsMap_ι_reducedClosedSubspace B S hS D.Y'.1 D.Y'.2 _ (hclosed i)
+      (Set.range (Space.pointsMap B S hS (D.Wi i).val.toFunctor (D.Wi i).val.ι))ᶜ := fun i =>
+    Space.range_pointsMap_ι_reducedClosedSubspace B S hS D.Y'.obj D.Y'.property _ (hclosed i)
   have hCp : ∀ i, Space.IsProper B S hS (C i).ι := fun i =>
-    Space.isProper_of_isClosedImmersion B S hS (hC i).1 D.Y'.2 (C i).ι (hC i).2
+    Space.isProper_of_isClosedImmersion B S hS (hC i).1 D.Y'.property (C i).ι (hC i).2
   let Di : ℕ → StageData hY f W V (m + 1) := fun i => D.pullback (hC i).1 (C i).ι (hCp i)
   have hi : ∀ i < m + 1, SectionCover hY f W (Di i).image := by
     intro i hi
     refine ih ((Di i).reindex (skipIdx i) m fun y hy => ?_)
     obtain ⟨k, hk⟩ := Set.mem_iUnion.1 ((Di i).hcov hy)
     have hk' : Space.pointsMap B S hS _ (C i).ι y ∈
-        Set.range (Space.pointsMap B S hS (D.Wi k).1.toFunctor (D.Wi k).1.ι) := by
-      change y ∈ Set.range (Space.pointsMap B S hS ((D.Wi k).1.preimage (C i).ι).toFunctor
-        ((D.Wi k).1.preimage (C i).ι).ι) at hk
+        Set.range (Space.pointsMap B S hS (D.Wi k).val.toFunctor (D.Wi k).val.ι) := by
+      change y ∈ Set.range (Space.pointsMap B S hS ((D.Wi k).val.preimage (C i).ι).toFunctor
+        ((D.Wi k).val.preimage (C i).ι).ι) at hk
       rwa [Space.range_pointsMap_preimage_ι] at hk
     have hki : (k : ℕ) ≠ i := by
       rintro hki
@@ -207,14 +209,14 @@ theorem StageData.sectionCover (hf : IsSeparated B S hS f)
       rw [hCpts i] at hyC
       exact hyC (hki ▸ hk')
     have hj : (if (k : ℕ) < i then (k : ℕ) else (k : ℕ) - 1) < m := by
-      have := k.2
+      have := k.isLt
       split_ifs <;> omega
     refine Set.mem_iUnion.2 ⟨⟨_, hj⟩, ?_⟩
     have hs : skipIdx i (if (k : ℕ) < i then (k : ℕ) else (k : ℕ) - 1) = k := by
       unfold skipIdx
       split_ifs <;> omega
-    show y ∈ Set.range (Space.pointsMap B S hS ((Di i).Wi (skipIdx i _)).1.toFunctor
-      ((Di i).Wi (skipIdx i _)).1.ι)
+    change y ∈ Set.range (Space.pointsMap B S hS ((Di i).Wi (skipIdx i _)).val.toFunctor
+      ((Di i).Wi (skipIdx i _)).val.ι)
     rw [hs]
     exact hk
   -- the finite union
@@ -223,14 +225,14 @@ theorem StageData.sectionCover (hf : IsSeparated B S hS f)
     | some i => (Di i.down).image
   have hA : ∀ k, SectionCover hY f W (A k)
     | none => h₀
-    | some i => hi i.down i.down.2
+    | some i => hi i.down i.down.isLt
   refine (SectionCover.iUnion hW A hA).mono ?_
   rintro _ ⟨v, rfl⟩
-  set t := Space.pointsMap B S hS _ D.V'.1.ι v with ht
-  by_cases hall : ∀ k < m + 1, t ∈ Space.subspacePointSet B S hS D.Y'.1 (D.Wi k).1
+  set t := Space.pointsMap B S hS _ D.V'.val.ι v with ht
+  by_cases hall : ∀ k < m + 1, t ∈ Space.subspacePointSet B S hS D.Y'.obj (D.Wi k).val
   · obtain ⟨v₀, hv₀⟩ := D.mem_infOpen (m + 1) t ⟨v, rfl⟩ hall
     refine Set.mem_iUnion.2 ⟨none, v₀, ?_⟩
-    show Space.pointsMap B S hS _ ((D.infOpen (m + 1)).ι ≫ D.p) v₀ = _
+    change Space.pointsMap B S hS _ ((D.infOpen (m + 1)).ι ≫ D.p) v₀ = _
     rw [Space.pointsMap_comp_apply, hv₀, ← Space.pointsMap_comp_apply]
   · push Not at hall
     obtain ⟨i, hi, hti⟩ := hall
@@ -238,13 +240,13 @@ theorem StageData.sectionCover (hf : IsSeparated B S hS f)
       rw [hCpts i]
       exact hti
     obtain ⟨s, hs⟩ := htC
-    have hs' : s ∈ Set.range (Space.pointsMap B S hS (D.V'.1.preimage (C i).ι).toFunctor
-        (D.V'.1.preimage (C i).ι).ι) := by
+    have hs' : s ∈ Set.range (Space.pointsMap B S hS (D.V'.val.preimage (C i).ι).toFunctor
+        (D.V'.val.preimage (C i).ι).ι) := by
       rw [Space.range_pointsMap_preimage_ι]
       exact ⟨v, (hs.trans ht).symm⟩
     obtain ⟨s', rfl⟩ := hs'
     refine Set.mem_iUnion.2 ⟨some ⟨⟨i, hi⟩⟩, s', ?_⟩
-    show Space.pointsMap B S hS _ ((D.V'.1.preimage (C i).ι).ι ≫ (C i).ι ≫ D.p) s' = _
+    change Space.pointsMap B S hS _ ((D.V'.val.preimage (C i).ι).ι ≫ (C i).ι ≫ D.p) s' = _
     rw [Space.pointsMap_comp_apply, Space.pointsMap_comp_apply, hs, ht,
       ← Space.pointsMap_comp_apply]
 

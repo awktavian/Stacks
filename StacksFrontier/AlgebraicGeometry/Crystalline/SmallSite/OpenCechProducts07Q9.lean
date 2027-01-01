@@ -39,6 +39,13 @@ comma categories of the inclusion of the chaotic subsite into the affine objects
 * [Stacks Project, Tag 07Q9](https://stacks.math.columbia.edu/tag/07Q9)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite Simplicial
@@ -206,7 +213,7 @@ theorem exists_openSystem07Q9_desc (B : CrystallineThickening S)
   refine ⟨e', hee', ε.inv ≫ (smallExtend S V W hVW).map k₀, fun i ↦ ?_⟩
   have h := congrArg (smallExtend S V W hVW).map (hk₀ i)
   rw [Functor.map_comp, Functor.map_comp, Functor.map_preimage] at h
-  show (ε.inv ≫ (smallExtend S V W hVW).map k₀) ≫ (smallExtend S V W hVW).map
+  change (ε.inv ≫ (smallExtend S V W hVW).map k₀) ≫ (smallExtend S V W hVW).map
       (((openLocalSystem07Q9 S hV hW hVW g hg).map (SimplexCategory.const ⦋0⦌ ⦋n⦌ i).op).app e') =
     q i ≫ (smallExtend S V W hVW).map
       (((openLocalSystem07Q9 S hV hW hVW g hg).obj (op ⦋0⦌)).map (homOfLE hee'))

@@ -55,8 +55,8 @@ variable {T : TopCat.{u}} (P : TopCat.Presheaf AddCommGrpCat.{u} T)
 
 /-- An open set is covered by the members of a basis that it contains. -/
 private theorem le_iSup_basis_members {B : Set (Opens T)} (hB : Opens.IsBasis B) (W : Opens T) :
-    W ≤ ⨆ i : { U : Opens T // U ∈ B ∧ U ≤ W }, i.1 := fun x hx => by
-  obtain ⟨-, ⟨V, hV_B, rfl⟩, hx_V, hV_W⟩ := hB.mem_nhds_iff.mp (W.2.mem_nhds hx)
+    W ≤ ⨆ i : { U : Opens T // U ∈ B ∧ U ≤ W }, i.val := fun x hx => by
+  obtain ⟨-, ⟨V, hV_B, rfl⟩, hx_V, hV_W⟩ := hB.mem_nhds_iff.mp (W.is_open'.mem_nhds hx)
   exact Opens.mem_iSup.mpr ⟨⟨V, hV_B, hV_W⟩, hx_V⟩
 
 include hP in
@@ -66,15 +66,17 @@ theorem section_ext_of_isBasis {B : Set (Opens T)} (hB : Opens.IsBasis B) {W : O
     (s t : P.obj (op W))
     (h : ∀ U ∈ B, ∀ hUW : U ≤ W, P.map hUW.hom.op s = P.map hUW.hom.op t) : s = t := by
   let ι := { U : Opens T // U ∈ B ∧ U ≤ W }
-  let U : ι → Opens T := fun i => i.1
+  let U : ι → Opens T := fun i => i.val
   have hcover := le_iSup_basis_members hB W
-  let sf : ∀ i : ι, P.obj (op (U i)) := fun i => P.map (i.2.2).hom.op s
+  let sf : ∀ i : ι, P.obj (op (U i)) := fun i => P.map (i.property.2).hom.op s
   have hcompat : TopCat.Presheaf.IsCompatible P U sf := fun i j => by
     simp only [sf, ← CategoryTheory.comp_apply, ← P.map_comp]
     congr 1
-  obtain ⟨_, -, huniq⟩ := TopCat.Sheaf.existsUnique_gluing' ⟨P, hP⟩ U W (fun i => (i.2.2).hom)
-    hcover sf hcompat
-  exact (huniq s fun _ => rfl).trans (huniq t fun i => (h i.1 i.2.1 i.2.2).symm).symm
+  obtain ⟨_, -, huniq⟩ :=
+    TopCat.Sheaf.existsUnique_gluing' ⟨P, hP⟩ U W (fun i => (i.property.2).hom)
+      hcover sf hcompat
+  exact (huniq s
+      fun _ => rfl).trans (huniq t fun i => (h i.val i.property.1 i.property.2).symm).symm
 
 include hP in
 /-- **Glueing sections of a sheaf over a basis.** A family of sections of a sheaf of abelian
@@ -87,18 +89,19 @@ theorem exists_unique_gluing_of_isBasis {B : Set (Opens T)} (hB : Opens.IsBasis 
     ∃! s : P.obj (op W), ∀ (V : Opens T) (hV : V ∈ B) (hVW : V ≤ W),
       P.map hVW.hom.op s = sf V hV hVW := by
   let ι := { V : Opens T // V ∈ B ∧ V ≤ W }
-  let U : ι → Opens T := fun i => i.1
+  let U : ι → Opens T := fun i => i.val
   have hcover := le_iSup_basis_members hB W
-  let sfι : ∀ i : ι, P.obj (op (U i)) := fun i => sf i.1 i.2.1 i.2.2
+  let sfι : ∀ i : ι, P.obj (op (U i)) := fun i => sf i.val i.property.1 i.property.2
   have hcompatι : TopCat.Presheaf.IsCompatible P U sfι := fun i j =>
     section_ext_of_isBasis P hP hB _ _ fun V hV hVij => by
       simp only [← CategoryTheory.comp_apply, ← P.map_comp]
-      exact (hcompat _ V i.2.1 hV (hVij.trans inf_le_left) i.2.2).trans
-        (hcompat _ V j.2.1 hV (hVij.trans inf_le_right) j.2.2).symm
-  obtain ⟨g, hg, huniq⟩ := TopCat.Sheaf.existsUnique_gluing' ⟨P, hP⟩ U W (fun i => (i.2.2).hom)
-    hcover sfι hcompatι
+      exact (hcompat _ V i.property.1 hV (hVij.trans inf_le_left) i.property.2).trans
+        (hcompat _ V j.property.1 hV (hVij.trans inf_le_right) j.property.2).symm
+  obtain ⟨g, hg, huniq⟩ :=
+    TopCat.Sheaf.existsUnique_gluing' ⟨P, hP⟩ U W (fun i => (i.property.2).hom)
+      hcover sfι hcompatι
   exact ⟨g, fun V hV hVW => hg ⟨V, hV, hVW⟩,
-    fun g' hg' => huniq g' fun i => hg' i.1 i.2.1 i.2.2⟩
+    fun g' hg' => huniq g' fun i => hg' i.val i.property.1 i.property.2⟩
 
 include hP in
 /-- **Glueing over a basis, transported along a family of equivalences.** Suppose the values of a

@@ -92,7 +92,7 @@ theorem span_range_germ_sections_eq_top (F : X.Modules) [F.IsQuasicoherent] {V :
   obtain ⟨⟨m, b⟩, hmb⟩ := IsLocalizedModule.surj (Submonoid.powers a) (restrictₗ F hDV)
     (F.presheaf.map (homOfLE haW).op u)
   dsimp only at hmb
-  obtain ⟨k, hk⟩ := b.2
+  obtain ⟨k, hk⟩ := b.property
   have hres : (b • (F.presheaf.map (homOfLE haW).op u) : Γ(F, X.basicOpen a))
       = X.presheaf.map (homOfLE hDV).op (b : Γ(X, V))
         • (F.presheaf.map (homOfLE haW).op u) := rfl
@@ -136,7 +136,9 @@ theorem exists_finite_sections_span_germ (F : X.Modules) [F.IsQuasicoherent]
     | mem y hy =>
         obtain ⟨j, rfl⟩ := hy
         exact Submodule.subset_span ⟨⟨j⟩, rfl⟩
-    | zero => simp
+    | zero =>
+        rw [map_zero]
+        exact Submodule.zero_mem _
     | add y z _ _ ihy ihz =>
         rw [map_add]
         exact Submodule.add_mem _ ihy ihz

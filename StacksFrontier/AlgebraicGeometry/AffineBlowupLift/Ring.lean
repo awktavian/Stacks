@@ -152,13 +152,13 @@ omit hnzd in
 /-- The underlying function of the lift: the unique element of `B` whose image in the
 localization is the image of `z` under the canonical map. -/
 public noncomputable def liftFun (z : affineBlowupAlgebra I a Rₐ) : B :=
-  (exists_toLoc_eq hIB z.1 z.2).choose
+  (exists_toLoc_eq hIB z.val z.property).choose
 
 omit hnzd in
 /-- The defining property of `liftFun`: its value maps to the image of `z` in the localization. -/
 public theorem liftFun_spec (z : affineBlowupAlgebra I a Rₐ) :
-    algebraMap B (Loc B a) (liftFun hIB z) = toLoc z.1 :=
-  (exists_toLoc_eq hIB z.1 z.2).choose_spec
+    algebraMap B (Loc B a) (liftFun hIB z) = toLoc z.val :=
+  (exists_toLoc_eq hIB z.val z.property).choose_spec
 
 /-- **The universal property of the affine blowup algebra `R[I/a]`.** If the image of `a` in an
 `R`-algebra `B` is a nonzerodivisor and `I·B` is the principal ideal it generates, then there is

@@ -91,7 +91,7 @@ variable {X Y : AlgebraicSpaces B S hS}
 section
 
 variable (f : Y ⟶ X) (hf : yoneda.relativelyRepresentable f.hom)
-  (F : SheafOfModules.{m} (smallEtaleRingSheaf B S hS Y.1 Y.2))
+  (F : SheafOfModules.{m} (smallEtaleRingSheaf B S hS Y.obj Y.property))
 
 /-- **The direct image of a submodule of `F`, as a submodule of `f_*F`.**  Its sections over an
 étale chart `Q` of `X` are the sections of the submodule over the base-changed chart `Q ×_X Y`,
@@ -110,7 +110,7 @@ def pushforwardSubmodule (P : F.Submodule) :
   isSheaf := by
     rintro ⟨Q⟩ s hs
     refine P.isSheaf (X := op ((smallBaseChange B S hS f hf).obj Q)) s ?_
-    refine (SmallEtale.topology B S hS Y.1).superset_covering ?_
+    refine (SmallEtale.topology B S hS Y.obj).superset_covering ?_
       ((coverPreserving_smallBaseChange B S hS f hf).cover_preserve hs)
     rintro W w ⟨Q', g, w', hg, rfl⟩
     have hg' : (P.toSubfunctor.sieveOfSection s).arrows
@@ -119,13 +119,13 @@ def pushforwardSubmodule (P : F.Submodule) :
 
 /-- The sections of the direct image of a submodule over an étale chart of `X` are its sections
 over the base-changed chart. -/
-theorem mem_pushforwardSubmodule_iff (P : F.Submodule) (Q : SmallEtale B S hS X.1)
+theorem mem_pushforwardSubmodule_iff (P : F.Submodule) (Q : SmallEtale B S hS X.obj)
     {x : F.val.obj (op ((smallBaseChange B S hS f hf).obj Q))} :
     x ∈ (pushforwardSubmodule B S hS f hf F P).obj (op Q) ↔
       x ∈ P.obj (op ((smallBaseChange B S hS f hf).obj Q)) :=
   Iff.rfl
 
-variable (I : (SheafOfModules.unit (smallEtaleRingSheaf B S hS X.1 X.2)).Submodule)
+variable (I : (SheafOfModules.unit (smallEtaleRingSheaf B S hS X.obj X.property)).Submodule)
 
 /-- **One inclusion of Stacks 0GF8, as subsheaves of `f_*F`**: for a representable morphism
 `f : Y ⟶ X` of algebraic spaces, a sheaf of modules `F` on `Y` and a sheaf of ideals
@@ -136,10 +136,10 @@ variable (I : (SheafOfModules.unit (smallEtaleRingSheaf B S hS X.1 X.2)).Submodu
 Neither affineness of `f` nor quasi-coherence is used. -/
 theorem idealSmul_le_pushforwardSubmodule :
     LE.le (α := ((smallBaseChangeModulePushforward B S hS f hf).obj F).Submodule)
-      (Stacks.Sites.idealSmul (O := structureSheaf B S hS X.1 X.2)
+      (Stacks.Sites.idealSmul (O := structureSheaf B S hS X.obj X.property)
         I (⊤ : ((smallBaseChangeModulePushforward B S hS f hf).obj F).Submodule))
       (pushforwardSubmodule B S hS f hf F
-        (Stacks.Sites.idealSmul (O := structureSheaf B S hS Y.1 Y.2)
+        (Stacks.Sites.idealSmul (O := structureSheaf B S hS Y.obj Y.property)
           (pullbackIdealSubsheaf B S hS f hf I) (⊤ : F.Submodule))) := by
   rintro ⟨Q⟩ x hx
   exact mem_idealSmul_pullback_of_mem_pushforward B S hS f hf I F Q hx
@@ -152,10 +152,10 @@ This is what the opposite inclusion of Stacks 0GF8 needs beyond affineness of `f
 implementation notes of `StacksFrontier.AlgebraicGeometry.Spaces.IdealPullbackGenerators` describe
 the comparison of generators coming from two charts of `X` which proves it. -/
 def IsChartGeneratedPullbackIdeal : Prop :=
-  ∀ Q : SmallEtale B S hS X.1,
-    IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj Q) →
-      ∀ (V : SmallEtale B S hS Y.1) (v : V ⟶ (smallBaseChange B S hS f hf).obj Q),
-      IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj V) →
+  ∀ Q : SmallEtale B S hS X.obj,
+    IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj Q) →
+      ∀ (V : SmallEtale B S hS Y.obj) (v : V ⟶ (smallBaseChange B S hS f hf).obj Q),
+      IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj V) →
         pullbackChartIdeal B S hS f hf I V ≤
           Ideal.map (chartSectionsRestrict B S hS Y v)
             (Ideal.map (chartIdealPullbackHom B S hS f hf Q)
@@ -165,7 +165,7 @@ def IsChartGeneratedPullbackIdeal : Prop :=
 from one chart of the target.**  This is
 `AlgebraicGeometry.Space.pullbackChartIdeal_le_map`. -/
 theorem isChartGeneratedPullbackIdeal_of_isCartesianOnAffineCharts
-    (hI : IsCartesianOnAffineCharts (hF := X.2) I.toSheafOfModules) :
+    (hI : IsCartesianOnAffineCharts (hF := X.property) I.toSheafOfModules) :
     IsChartGeneratedPullbackIdeal B S hS f hf I :=
   fun Q hQ V v hV => pullbackChartIdeal_le_map B S hS f hf I hI Q hQ V v hV
 
@@ -174,8 +174,8 @@ end
 section
 
 variable (f : Y ⟶ X) (haff : IsAffineHom B S hS f.hom)
-  (I : (SheafOfModules.unit (smallEtaleRingSheaf B S hS X.1 X.2)).Submodule)
-  (F : SheafOfModules.{u} (smallEtaleRingSheaf B S hS Y.1 Y.2))
+  (I : (SheafOfModules.unit (smallEtaleRingSheaf B S hS X.obj X.property)).Submodule)
+  (F : SheafOfModules.{u} (smallEtaleRingSheaf B S hS Y.obj Y.property))
 
 /-- **The opposite inclusion of Stacks 0GF8, as subsheaves of `f_*F`**, granted that over an
 affine chart `V` of `Y` lying over the base change of an affine chart `Q'` of `X` the objectwise
@@ -189,15 +189,15 @@ argument of
 `AlgebraicGeometry.Space.mem_idealSmul_pushforward_of_mem_idealSmul_pullbackIdealSubsheaf`
 needs. -/
 theorem pushforwardSubmodule_le_idealSmul
-    (hF : IsCartesianOnAffineCharts (hF := Y.2) F)
+    (hF : IsCartesianOnAffineCharts (hF := Y.property) F)
     (hA : IsChartGeneratedPullbackIdeal B S hS f
       (relativelyRepresentable_hom_of_isAffineHom B S hS f haff) I) :
     pushforwardSubmodule B S hS f
         (relativelyRepresentable_hom_of_isAffineHom B S hS f haff) F
-        (Stacks.Sites.idealSmul (O := structureSheaf B S hS Y.1 Y.2)
+        (Stacks.Sites.idealSmul (O := structureSheaf B S hS Y.obj Y.property)
           (pullbackIdealSubsheaf B S hS f
             (relativelyRepresentable_hom_of_isAffineHom B S hS f haff) I) (⊤ : F.Submodule)) ≤
-      Stacks.Sites.idealSmul (O := structureSheaf B S hS X.1 X.2)
+      Stacks.Sites.idealSmul (O := structureSheaf B S hS X.obj X.property)
         I (⊤ : ((smallBaseChangeModulePushforward B S hS f
           (relativelyRepresentable_hom_of_isAffineHom B S hS f haff)).obj F).Submodule) := by
   rintro ⟨Q⟩ x hx
@@ -225,14 +225,14 @@ to by Descent, Proposition 03DX(2)
 hypothesis is
 `AlgebraicGeometry.Space.idealSmul_pushforward_eq_of_isQuasicoherentOnSite`. -/
 theorem idealSmul_pushforward_eq
-    (hI : IsCartesianOnAffineCharts (hF := X.2) I.toSheafOfModules)
-    (hF : IsCartesianOnAffineCharts (hF := Y.2) F) :
-    Stacks.Sites.idealSmul (O := structureSheaf B S hS X.1 X.2)
+    (hI : IsCartesianOnAffineCharts (hF := X.property) I.toSheafOfModules)
+    (hF : IsCartesianOnAffineCharts (hF := Y.property) F) :
+    Stacks.Sites.idealSmul (O := structureSheaf B S hS X.obj X.property)
         I (⊤ : ((smallBaseChangeModulePushforward B S hS f
           (relativelyRepresentable_hom_of_isAffineHom B S hS f haff)).obj F).Submodule) =
       pushforwardSubmodule B S hS f
         (relativelyRepresentable_hom_of_isAffineHom B S hS f haff) F
-        (Stacks.Sites.idealSmul (O := structureSheaf B S hS Y.1 Y.2)
+        (Stacks.Sites.idealSmul (O := structureSheaf B S hS Y.obj Y.property)
           (pullbackIdealSubsheaf B S hS f
             (relativelyRepresentable_hom_of_isAffineHom B S hS f haff) I) (⊤ : F.Submodule)) :=
   le_antisymm (α := ((smallBaseChangeModulePushforward B S hS f
@@ -254,17 +254,18 @@ the equivalent cartesian condition on affine charts, as the hypothesis of the so
 @[stacks 0GF8]
 theorem idealSmul_pushforward_eq_of_isQuasicoherentOnSite
     (hI : I.toSheafOfModules.IsQuasicoherentOnSite) (hF : F.IsQuasicoherentOnSite) :
-    Stacks.Sites.idealSmul (O := structureSheaf B S hS X.1 X.2)
+    Stacks.Sites.idealSmul (O := structureSheaf B S hS X.obj X.property)
         I (⊤ : ((smallBaseChangeModulePushforward B S hS f
           (relativelyRepresentable_hom_of_isAffineHom B S hS f haff)).obj F).Submodule) =
       pushforwardSubmodule B S hS f
         (relativelyRepresentable_hom_of_isAffineHom B S hS f haff) F
-        (Stacks.Sites.idealSmul (O := structureSheaf B S hS Y.1 Y.2)
+        (Stacks.Sites.idealSmul (O := structureSheaf B S hS Y.obj Y.property)
           (pullbackIdealSubsheaf B S hS f
             (relativelyRepresentable_hom_of_isAffineHom B S hS f haff) I) (⊤ : F.Submodule)) :=
   idealSmul_pushforward_eq B S hS f haff I F
-    (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.1 X.2 I.toSheafOfModules hI)
-    (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS Y.1 Y.2 F hF)
+    (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.obj X.property
+        I.toSheafOfModules hI)
+    (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS Y.obj Y.property F hF)
 
 end
 

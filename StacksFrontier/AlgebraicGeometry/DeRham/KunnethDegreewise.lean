@@ -142,7 +142,7 @@ noncomputable abbrev deRhamBoxSummand (n : ℕ) : deRhamBoxIndex n →
 /-- The summand of index `(p, q)` is `Ω^p_{X/S} ⊠ Ω^q_{Y/S}`. -/
 theorem deRhamBoxSummand_eq (n : ℕ) (j : deRhamBoxIndex n) :
     deRhamBoxSummand a b n j =
-      boxProductObj (deRhamDiffOpTerm a j.1.1) (deRhamDiffOpTerm b j.1.2) :=
+      boxProductObj (deRhamDiffOpTerm a j.val.1) (deRhamDiffOpTerm b j.val.2) :=
   rfl
 
 /-- **The degree-`n` term of `Tot(Ω^•_{X/S} ⊠ Ω^•_{Y/S})` is the biproduct of the
@@ -159,9 +159,9 @@ noncomputable def deRhamBoxTotalXIso (n : ℕ) :
 complex. -/
 theorem bicone_ι_comp_deRhamBoxTotalXIso_hom (n : ℕ) (j : deRhamBoxIndex n) :
     (bicone (deRhamBoxSummand a b n)).ι j ≫ (deRhamBoxTotalXIso a b n).hom =
-      (deRhamBoxDoubleComplex a b).ιTotal (ComplexShape.up ℕ) j.1.1 j.1.2 n j.2 :=
+      (deRhamBoxDoubleComplex a b).ιTotal (ComplexShape.up ℕ) j.val.1 j.val.2 n j.property :=
   GradedObject.CofanMapObjFun.inj_iso_hom (c := (bicone (deRhamBoxSummand a b n)).toCocone)
-    (isBilimitOfTotal _ (bicone_total (deRhamBoxSummand a b n))).isColimit j.1 j.2
+    (isBilimitOfTotal _ (bicone_total (deRhamBoxSummand a b n))).isColimit j.val j.property
 
 /-- **Stacks Project, Tag 01V1, as an isomorphism.** The two canonical maps of Tag 01UV exhibit
 the sheaf of relative differentials of `X ×_S Y / S` as the direct sum of the pullbacks of
@@ -207,9 +207,9 @@ noncomputable def deRhamBoxSummandIso (n : ℕ) (j : deRhamBoxIndex n) :
       (deRhamBoxSummand a b n j).module :=
   Stacks.Tag01VSPullbackTensor.tensorSheafMapIso
     (Scheme.Modules.exteriorPowerPullbackIso (pullback.fst a b) (relativeDifferentials a)
-      (j.1.1 : ℤ)).symm
+      (j.val.1 : ℤ)).symm
     (Scheme.Modules.exteriorPowerPullbackIso (pullback.snd a b) (relativeDifferentials b)
-      (j.1.2 : ℤ)).symm
+      (j.val.2 : ℤ)).symm
 
 /-- **The de Rham Künneth isomorphism in degree `n`, on the underlying sheaves of modules:**
 `⨁_{p + q = n} (Ω^p_{X/S} ⊠ Ω^q_{Y/S}) ≅ Ω^n_{X ×_S Y / S}`. The biproduct is a coproduct, its
@@ -256,19 +256,19 @@ the inclusion of the `(p, q)` summand of the biproduct of sheaves of modules fol
 `AlgebraicGeometry.Scheme.Hom.deRhamBoxModuleIso`, read as a differential operator of order
 zero. -/
 theorem ιTotal_comp_deRhamBoxTotalDegreeIso_hom (n : ℕ) (j : deRhamBoxIndex n) :
-    (deRhamBoxDoubleComplex a b).ιTotal (ComplexShape.up ℕ) j.1.1 j.1.2 n j.2 ≫
+    (deRhamBoxDoubleComplex a b).ιTotal (ComplexShape.up ℕ) j.val.1 j.val.2 n j.property ≫
         (deRhamBoxTotalDegreeIso a b n).hom =
       homOrderZeroAddMonoidHom _ _
         (biproduct.ι (fun k => (deRhamBoxSummand a b n k).module) j ≫
           (deRhamBoxModuleIso a b n).hom) :=
   ((Category.assoc
-        ((deRhamBoxDoubleComplex a b).ιTotal (ComplexShape.up ℕ) j.1.1 j.1.2 n j.2)
+        ((deRhamBoxDoubleComplex a b).ιTotal (ComplexShape.up ℕ) j.val.1 j.val.2 n j.property)
         (deRhamBoxTotalXIso a b n).inv (deRhamBoxBiproductIso a b n).hom).symm.trans
       (congrArg (fun z => z ≫ (deRhamBoxBiproductIso a b n).hom)
         (GradedObject.CofanMapObjFun.ιMapObj_iso_inv
           (c := (bicone (deRhamBoxSummand a b n)).toCocone)
           (isBilimitOfTotal _ (bicone_total (deRhamBoxSummand a b n))).isColimit
-          j.1 j.2))).trans
+          j.val j.property))).trans
     (homOrderZeroAddMonoidHom_comp _ _)
 
 end Scheme.Hom

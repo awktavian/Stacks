@@ -32,6 +32,10 @@ identifies the pullback of the `n`-th shift of `𝒪_U` with `Φ(R[-n])`, and wr
 * [Stacks Project, Lemma 75.13.6 (Tag 08H1)](https://stacks.math.columbia.edu/tag/08H1)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -56,7 +60,7 @@ def unitShiftPullbackIso {V : AlgebraicSpaces B S hS} {T : BigFppfOver B S hS}
     (n : ℤ) :
     representedAffineUnitObj B S hS T (-n) ≅
       (smallEtaleDerivedModulePullback B S hS k).obj
-        (((DerivedCategory.singleFunctor (Modules.{u, u} B S hS V.1 V.2) 0).obj
+        (((DerivedCategory.singleFunctor (Modules.{u, u} B S hS V.obj V.property) 0).obj
           (SheafOfModules.unit _))⟦n⟧) :=
   letI := commShift_smallEtaleDerivedModulePullback B S hS k
   (representedAffineUnitObjShiftIso T n).symm ≪≫
@@ -86,8 +90,8 @@ stages, whose rings of global functions form a filtered colimit and whose transi
 base-changed system of `g` holds for `(𝒪_U, L)` at every shift of `𝒪_U`. -/
 theorem shiftedIsColim_baseChangeSystem_unit_of_representedAffine
     (hI : Cardinal.mk I < B.cutoff.ord.cof) {V : AlgebraicSpaces B S hS}
-    (g : V ⟶ D.stage D.base) (hV : IsAffineSpace B S hS V.1) (L : derivedModules B S hS V)
-    (hL : ∀ n : ℤ, ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS V.1 V.2) n).obj
+    (g : V ⟶ D.stage D.base) (hV : IsAffineSpace B S hS V.obj) (L : derivedModules B S hS V)
+    (hL : ∀ n : ℤ, ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS V.obj V.property) n).obj
       L).IsQuasicoherentOnSite)
     (hcore : ∀ {V₀ : BigFppfOver B S hS} [IsAffine ((BigFppfOver.toScheme B S hS).obj V₀)]
       (Sys : RepresentedAffineSystem V₀ D.Stages), Sys.IsRingColimit →
@@ -98,7 +102,7 @@ theorem shiftedIsColim_baseChangeSystem_unit_of_representedAffine
             ((representedAffineDerivedAssociated B S hS V₀).obj N)) :
     PullbackData.LimitSystem.ShiftedIsColim (baseChangeSystem g)
       (smallEtaleDerivedPullbackData B S hS)
-      ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS V.1 V.2) 0).obj
+      ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS V.obj V.property) 0).obj
         (SheafOfModules.unit _)) L := by
   obtain ⟨T, hT, ⟨e⟩⟩ := hV
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj T) := hT

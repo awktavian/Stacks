@@ -108,7 +108,7 @@ abbrev DenseTestUniqueness (h : 𝒰 ⟶ 𝒳) (f : 𝒳 ⟶ 𝒴) : Prop :=
   ∀ q : ValuativeSquare B S hS f, IsDiscreteValuationRing q.R →
     (∃ u : schemeFibredCategory B S hS
         (siteObject B S hS q.field_mem
-          (Spec.map (CommRingCat.ofHom (algebraMap q.R q.K)) ≫ q.base)) ⟶ 𝒰.1,
+          (Spec.map (CommRingCat.ofHom (algebraMap q.R q.K)) ≫ q.base)) ⟶ 𝒰.val,
       q.x = u ≫ h.hom) →
       IsSetoidCategory (CategoryTheory.DottedArrow q.x q.j f.hom q.y q.γ) ∧
         ∀ a b : CategoryTheory.DottedArrow q.x q.j f.hom q.y q.γ, Nonempty (a ≅ b)
@@ -121,7 +121,7 @@ private theorem subsingleton_and_nonempty_iso_diagonalDottedArrow {h : 𝒰 ⟶ 
     (hq : IsDiscreteValuationRing Q.R)
     (hx : ∃ u : schemeFibredCategory B S hS
         (siteObject B S hS Q.field_mem
-          (Spec.map (CommRingCat.ofHom (algebraMap Q.R Q.K)) ≫ Q.base)) ⟶ 𝒰.1,
+          (Spec.map (CommRingCat.ofHom (algebraMap Q.R Q.K)) ≫ Q.base)) ⟶ 𝒰.val,
       Q.x = u ≫ h.hom) :
     Subsingleton (diagonalDottedArrowFst B S hS (ValuativeSquare.toValuativeDiagram B S hS Q) ⟶
       diagonalDottedArrowSnd B S hS (ValuativeSquare.toValuativeDiagram B S hS Q)) ∧

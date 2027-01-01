@@ -60,15 +60,15 @@ Remark 0ER3 with `ℒ' = f^*ℒ`, `s' = f^*s`, `E' = Z(s') = X' ×_X E`, `i' : E
 `g : E' ⟶ E`. For every `(k+1)`-cycle `α'` on `X'`, the class of `i^* f_* α'` in `CH_k(E)` is the
 class of `g_*` of the cycle `(i')^* α'`. -/
 theorem chowClassCanonical_sectionGysin_properPushforward_eq (α' : CycleGroup D p' (k + 1)) :
-    chowClassCanonical.{u + 1} D ((vanishingLocus D p hp L s).1.ι ≫ p)
+    chowClassCanonical.{u + 1} D ((vanishingLocus D p hp L s).val.ι ≫ p)
         (isGood_vanishingLocus D p hp L s) k
         (gysinCycleMap D p (vanishingLocus D p hp L s) (isGood_vanishingLocus D p hp L s) k
           (sectionGysinRule D p hp L s k hL)
           (properCyclePushforward D p' hp' p hp hfbase hf.2.1.2 (k + 1) α')) =
-      chowClassCanonical.{u + 1} D ((vanishingLocus D p hp L s).1.ι ≫ p)
+      chowClassCanonical.{u + 1} D ((vanishingLocus D p hp L s).val.ι ≫ p)
         (isGood_vanishingLocus D p hp L s) k
-        (properCyclePushforward D ((pullbackSectionVanishingLocus D p hp p' hp' f L s).1.ι ≫ p')
-          (isGood_vanishingLocus D p' hp' _ _) ((vanishingLocus D p hp L s).1.ι ≫ p)
+        (properCyclePushforward D ((pullbackSectionVanishingLocus D p hp p' hp' f L s).val.ι ≫ p')
+          (isGood_vanishingLocus D p' hp' _ _) ((vanishingLocus D p hp L s).val.ι ≫ p)
           (isGood_vanishingLocus D p hp L s)
           (pullbackVanishingLocusProjection_comp_structure D p hp p' hp' f L s hL hfbase)
           (isProper_pullbackVanishingLocusProjection D p hp p' hp' f L s hL hf).2.1.2 k
@@ -82,7 +82,7 @@ theorem chowClassCanonical_sectionGysin_properPushforward_eq (α' : CycleGroup D
       properPushforwardChernDefect_sectionGysinChernRule_eq_zero_of_not_le D p hp p' hp' f hfbase
         hf L s hL k W' hW' hW'E')
     (fun W' hW' hW'E' a =>
-      isRationallyEquivalentToZeroWithinCanonical_zsmul_properPushforwardChernDefect_sectionGysinChernRule_of_le
+      isRationallyEquivalentToZeroWithinCanonical_zsmul_chernDefect_sectionGysinChernRule_of_le
         D p hp p' hp' f hfbase hf L s hL k W'
         (fun g hg hdim c hc => isPrincipalDivisorCycleOfGood_subspaceProperCyclePushforward D p'
           hp' p hp hfbase hf k W' g hg hW' hdim c hc) hW' hW'E' a)
@@ -123,19 +123,19 @@ sectionGysinRule, CH_k = chowGroupCanonical of 0EQ6, f_* the proper pushforward 
 and g_* the proper pushforward on Chow groups of 0EQC; unconditional"]
 theorem sectionGysin_properPushforward_eq_chowGroupCanonicalProperPushforward
     (α' : CycleGroup D p' (k + 1)) :
-    chowClassCanonical.{u + 1} D ((vanishingLocus D p hp L s).1.ι ≫ p)
+    chowClassCanonical.{u + 1} D ((vanishingLocus D p hp L s).val.ι ≫ p)
         (isGood_vanishingLocus D p hp L s) k
         (gysinCycleMap D p (vanishingLocus D p hp L s) (isGood_vanishingLocus D p hp L s) k
           (sectionGysinRule D p hp L s k hL)
           (properCyclePushforward D p' hp' p hp hfbase hf.2.1.2 (k + 1) α')) =
       chowGroupCanonicalProperPushforward.{u + 1} D
-        ((pullbackSectionVanishingLocus D p hp p' hp' f L s).1.ι ≫ p')
+        ((pullbackSectionVanishingLocus D p hp p' hp' f L s).val.ι ≫ p')
         (isGood_vanishingLocus D p' hp' _ _)
-        ((vanishingLocus D p hp L s).1.ι ≫ p) (isGood_vanishingLocus D p hp L s)
+        ((vanishingLocus D p hp L s).val.ι ≫ p) (isGood_vanishingLocus D p hp L s)
         (pullbackVanishingLocusProjection_comp_structure D p hp p' hp' f L s hL hfbase)
         (isProper_pullbackVanishingLocusProjection D p hp p' hp' f L s hL hf) k
         (chowClassCanonical.{u + 1} D
-          ((pullbackSectionVanishingLocus D p hp p' hp' f L s).1.ι ≫ p')
+          ((pullbackSectionVanishingLocus D p hp p' hp' f L s).val.ι ≫ p')
           (isGood_vanishingLocus D p' hp' _ _) k
           (gysinCycleMap D p' (pullbackSectionVanishingLocus D p hp p' hp' f L s)
             (isGood_vanishingLocus D p' hp' _ _) k

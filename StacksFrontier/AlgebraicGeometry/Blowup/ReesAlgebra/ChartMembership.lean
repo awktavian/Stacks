@@ -51,21 +51,21 @@ universe u
 by the germs of the sections of the ideal there. -/
 private theorem idealStalk_eq_map_germ
     {X : Scheme.{u}} (J : X.IdealSheafData) (x : X)
-    (U : X.affineOpens) (hx : x ∈ U.1) :
+    (U : X.affineOpens) (hx : x ∈ U.val) :
     AlgebraicGeometry.IdealSheafData.stalk J x =
-      (J.ideal U).map (X.presheaf.germ U.1 x hx).hom := by
+      (J.ideal U).map (X.presheaf.germ U.val x hx).hom := by
   rw [AlgebraicGeometry.IdealSheafData.stalk]
   apply le_antisymm
   · refine iSup_le fun V ↦ iSup_le fun hxV ↦ ?_
     obtain ⟨f, g, hfg, hxf⟩ :=
-      exists_basicOpen_le_affine_inter U.2 V.2 x ⟨hx, hxV⟩
+      exists_basicOpen_le_affine_inter U.property V.property x ⟨hx, hxV⟩
     let W := X.affineBasicOpen f
     have hWU : W ≤ U := X.basicOpen_le f
     have hWV : W ≤ V := hfg.trans_le (X.basicOpen_le g)
-    have hxW : x ∈ W.1 := hxf
-    have key : ∀ (T : X.affineOpens) (hxT : x ∈ T.1), W ≤ T →
-        (J.ideal T).map (X.presheaf.germ T.1 x hxT).hom =
-          (J.ideal W).map (X.presheaf.germ W.1 x hxW).hom := fun T hxT hWT ↦ by
+    have hxW : x ∈ W.val := hxf
+    have key : ∀ (T : X.affineOpens) (hxT : x ∈ T.val), W ≤ T →
+        (J.ideal T).map (X.presheaf.germ T.val x hxT).hom =
+          (J.ideal W).map (X.presheaf.germ W.val x hxW).hom := fun T hxT hWT ↦ by
       rw [← J.map_ideal hWT, Ideal.map_map]
       congr 1
       exact (CommRingCat.hom_ext_iff.mp (X.presheaf.germ_res (homOfLE hWT) x hxW)).symm
@@ -87,7 +87,7 @@ private theorem idealComap_top {X Y : Scheme.{u}} [IsAffine X] [IsAffine Y]
     ((pullback.snd f J.subschemeι).appTop).hom
     ((pullback.fst f J.subschemeι).appTop).hom (by simpa using hsq.flip)
     (IsClosedImmersion.isAffine_surjective_of_isAffine J.subschemeι).2
-  show (pullback.fst f J.subschemeι).ker.ideal _ = _
+  change (pullback.fst f J.subschemeι).ker.ideal _ = _
   rw [Scheme.Hom.ker_apply, ← J.ker_subschemeι_app]
   exact hk
 
@@ -111,9 +111,9 @@ private theorem idealComap_of_le {X Y : Scheme.{u}} (J : X.IdealSheafData)
     (J.comap f).ideal V = (J.ideal U).map (f.appLE U V hVU).hom := by
   suffices key : ∀ (U' : X.affineOpens) (V' : Y.affineOpens),
       U' = ⟨(U : X.Opens).ι ''ᵁ ⊤,
-        by simpa only [Scheme.Opens.ι_image_top] using U.2⟩ →
+        by simpa only [Scheme.Opens.ι_image_top] using U.property⟩ →
       V' = ⟨(V : Y.Opens).ι ''ᵁ ⊤,
-        by simpa only [Scheme.Opens.ι_image_top] using V.2⟩ →
+        by simpa only [Scheme.Opens.ι_image_top] using V.property⟩ →
       ∀ (e : (V' : Y.Opens) ≤ f ⁻¹ᵁ (U' : X.Opens)),
         (J.comap f).ideal V' = (J.ideal U').map (f.appLE U' V' e).hom from
     key U V (Subtype.ext (U : X.Opens).ι_image_top.symm)
@@ -159,10 +159,10 @@ public theorem idealStalk_comap_eq_map {X Y : Scheme.{u}} (f : X ⟶ Y)
   calc
     f.appLE U V hVUo ≫ X.presheaf.germ V x hxV =
         f.app U ≫ X.presheaf.germ (f ⁻¹ᵁ U) x hxU := by
-          show (f.app U ≫ X.presheaf.map (homOfLE hVUo).op) ≫
+          change (f.app U ≫ X.presheaf.map (homOfLE hVUo).op) ≫
             X.presheaf.germ V x hxV =
               f.app U ≫ X.presheaf.germ (f ⁻¹ᵁ U) x hxPre
-          show (f.app U ≫ rVUcat) ≫ X.presheaf.germ V x hxV = _
+          change (f.app U ≫ rVUcat) ≫ X.presheaf.germ V x hxV = _
           rw [Category.assoc, hres]
     _ = Y.presheaf.germ U (f x) hxU ≫ f.stalkMap x :=
         (f.germ_stalkMap U x hxU).symm
@@ -172,30 +172,34 @@ ideal on the affine open is, in the local ring at the point. -/
 private theorem exceptionalStalk_eq_span_iff_localIdeal_eq_span
     {X : Scheme.{u}} (I : X.IdealSheafData) (U : X.affineOpens)
     (a : I.ideal U) (x : (blowUp I))
-    (hx : (blowUpToBase I) x ∈ U.1) :
+    (hx : (blowUpToBase I) x ∈ U.val) :
     AlgebraicGeometry.IdealSheafData.stalk (exceptionalIdeal I) x =
-        Ideal.span {((blowUpToBase I).stalkMap x)
-          (X.presheaf.germ U.1 ((blowUpToBase I) x) hx
-            (a : X.presheaf.obj (.op U.1)))} ↔
+        Ideal.span
+          {((blowUpToBase I).stalkMap x)
+            (X.presheaf.germ U.val ((blowUpToBase I) x) hx
+              (a : X.presheaf.obj (.op U.val)))} ↔
     (I.ideal U).map (((blowUpToBase I).stalkMap x).hom.comp
-        (X.presheaf.germ U.1 ((blowUpToBase I) x) hx).hom) =
-        Ideal.span {((blowUpToBase I).stalkMap x)
-          (X.presheaf.germ U.1 ((blowUpToBase I) x) hx
-            (a : X.presheaf.obj (.op U.1)))} := by
+        (X.presheaf.germ U.val ((blowUpToBase I) x) hx).hom) =
+        Ideal.span
+          {((blowUpToBase I).stalkMap x)
+            (X.presheaf.germ U.val ((blowUpToBase I) x) hx
+              (a : X.presheaf.obj (.op U.val)))} := by
   dsimp only [exceptionalIdeal]
   rw [idealStalk_comap_eq_map]
   change
     (Ideal.map ((blowUpToBase I).stalkMap x).hom
       (AlgebraicGeometry.IdealSheafData.stalk I ((blowUpToBase I) x)) =
-        Ideal.span {((blowUpToBase I).stalkMap x)
-          (X.presheaf.germ U.1 ((blowUpToBase I) x) hx
-            (a : X.presheaf.obj (.op U.1)))}) ↔
+        Ideal.span
+          {((blowUpToBase I).stalkMap x)
+            (X.presheaf.germ U.val ((blowUpToBase I) x) hx
+              (a : X.presheaf.obj (.op U.val)))}) ↔
       (Ideal.map (((blowUpToBase I).stalkMap x).hom.comp
-        (X.presheaf.germ U.1 ((blowUpToBase I) x) hx).hom)
+        (X.presheaf.germ U.val ((blowUpToBase I) x) hx).hom)
         (I.ideal U) =
-        Ideal.span {((blowUpToBase I).stalkMap x)
-          (X.presheaf.germ U.1 ((blowUpToBase I) x) hx
-            (a : X.presheaf.obj (.op U.1)))})
+        Ideal.span
+          {((blowUpToBase I).stalkMap x)
+            (X.presheaf.germ U.val ((blowUpToBase I) x) hx
+              (a : X.presheaf.obj (.op U.val)))})
   rw [idealStalk_eq_map_germ I ((blowUpToBase I) x) U hx, Ideal.map_map]
 
 /-- If a morphism factors over an affine open of its target as `Spec` of a ring map, the composite
@@ -203,22 +207,22 @@ of the germ map with the two stalk maps is that ring map followed by the canonic
 stalk. -/
 private theorem germ_stalkMap_of_affine_factorization
     {X Y : Scheme.{u}} (f : Y ⟶ X) (U : X.affineOpens)
-    {B : CommRingCat.{u}} (j : Spec B ⟶ Y) (q : Γ(X, U.1) ⟶ B)
-    (hj : j ≫ f = Spec.map q ≫ U.2.fromSpec)
-    (z : Spec B) (hz : f (j z) ∈ U.1) :
-    X.presheaf.germ U.1 (f (j z)) hz ≫ f.stalkMap (j z) ≫ j.stalkMap z =
+    {B : CommRingCat.{u}} (j : Spec B ⟶ Y) (q : Γ(X, U.val) ⟶ B)
+    (hj : j ≫ f = Spec.map q ≫ U.property.fromSpec)
+    (z : Spec B) (hz : f (j z) ∈ U.val) :
+    X.presheaf.germ U.val (f (j z)) hz ≫ f.stalkMap (j z) ≫ j.stalkMap z =
       q ≫ StructureSheaf.toStalk B z := by
-  let : IsOpenImmersion U.2.fromSpec := IsAffineOpen.isOpenImmersion_fromSpec U.2
+  let : IsOpenImmersion U.property.fromSpec := IsAffineOpen.isOpenImmersion_fromSpec U.property
   apply Spec.map_injective
-  apply (cancel_mono U.2.fromSpec).mp
+  apply (cancel_mono U.property.fromSpec).mp
   simp only [Spec.map_comp, Category.assoc]
-  rw [show Spec.map (X.presheaf.germ U.1 (f (j z)) hz) ≫ U.2.fromSpec =
-    X.fromSpecStalk (f (j z)) from U.2.fromSpecStalk_eq_fromSpecStalk hz]
+  rw [show Spec.map (X.presheaf.germ U.val (f (j z)) hz) ≫ U.property.fromSpec =
+    X.fromSpecStalk (f (j z)) from U.property.fromSpecStalk_eq_fromSpecStalk hz]
   rw [Scheme.SpecMap_stalkMap_fromSpecStalk, ← Category.assoc,
     Scheme.SpecMap_stalkMap_fromSpecStalk, Category.assoc, hj,
     Spec.fromSpecStalk_eq']
   exact (Category.assoc _ _ _).symm.trans
-    (congrArg (fun w => w ≫ U.2.fromSpec)
+    (congrArg (fun w => w ≫ U.property.fromSpec)
       (Spec.map_comp q (StructureSheaf.toStalk B z)).symm)
 
 /-- The generating fraction `a / b` of the affine blowup algebra of `J` at `b`, for `a` in `J`. -/
@@ -226,7 +230,7 @@ private def affineBlowupFraction {R : Type*} [CommRing R]
     (J : Ideal R) (b : R) (a : J) :
     affineBlowupAlgebra J b (Localization.Away b) :=
   ⟨IsLocalization.mk' (Localization.Away b) (a : R) ⟨b, Submonoid.mem_powers b⟩,
-    Algebra.subset_adjoin ⟨(a : R), a.2, rfl⟩⟩
+    Algebra.subset_adjoin ⟨(a : R), a.property, rfl⟩⟩
 
 /-- Multiplying the fraction `a / b` by `b` gives `a`. -/
 private theorem affineBlowupFraction_mul {R : Type*} [CommRing R]
@@ -245,7 +249,7 @@ theorem affineBlowup_isRegular {R : Type*} [CommRing R]
   apply Subtype.ext
   have hb := (IsLocalization.Away.algebraMap_isUnit (S := Localization.Away b) b).isRegular
   apply hb.left
-  show algebraMap R (Localization.Away b) b * c.1 =
+  change algebraMap R (Localization.Away b) b * c.val =
     algebraMap R (Localization.Away b) b * 0
   simpa [mul_comm] using congrArg Subtype.val hc
 
@@ -265,10 +269,10 @@ the coordinate ring of the chart. -/
 private theorem localIdeal_eq_span_iff_on_affine_chart
     {X Y : Scheme.{u}} (f : Y ⟶ X) (U : X.affineOpens)
     {B : CommRingCat.{u}} (j : Spec B ⟶ Y) [IsOpenImmersion j]
-    (q : Γ(X, U.1) ⟶ B) (hj : j ≫ f = Spec.map q ≫ U.2.fromSpec)
-    (z : Spec B) (hz : f (j z) ∈ U.1) (J : Ideal Γ(X, U.1)) (a : Γ(X, U.1)) :
-    J.map ((f.stalkMap (j z)).hom.comp (X.presheaf.germ U.1 (f (j z)) hz).hom) =
-      Ideal.span {(f.stalkMap (j z)) (X.presheaf.germ U.1 (f (j z)) hz a)} ↔
+    (q : Γ(X, U.val) ⟶ B) (hj : j ≫ f = Spec.map q ≫ U.property.fromSpec)
+    (z : Spec B) (hz : f (j z) ∈ U.val) (J : Ideal Γ(X, U.val)) (a : Γ(X, U.val)) :
+    J.map ((f.stalkMap (j z)).hom.comp (X.presheaf.germ U.val (f (j z)) hz).hom) =
+      Ideal.span {(f.stalkMap (j z)) (X.presheaf.germ U.val (f (j z)) hz a)} ↔
     (J.map q.hom).map (StructureSheaf.toStalk B z).hom =
       Ideal.span {(StructureSheaf.toStalk B z) (q a)} := by
   have hi : Function.Bijective (j.stalkMap z).hom :=
@@ -281,7 +285,7 @@ private theorem localIdeal_eq_span_iff_on_affine_chart
   have he := congrArg CommRingCat.Hom.hom
     (germ_stalkMap_of_affine_factorization f U j q hj z hz)
   change (j.stalkMap z).hom.comp
-    ((f.stalkMap (j z)).hom.comp (X.presheaf.germ U.1 (f (j z)) hz).hom) =
+    ((f.stalkMap (j z)).hom.comp (X.presheaf.germ U.val (f (j z)) hz).hom) =
     (StructureSheaf.toStalk B z).hom.comp q.hom at he
   rw [he]
   have hea := DFunLike.congr_fun he a
@@ -295,7 +299,7 @@ private theorem mem_basicOpen_iff_fraction_not_mem
     (𝒜 : ℕ → σ) [GradedRing 𝒜] {f g : A} (hf : f ∈ 𝒜 1) (hg : g ∈ 𝒜 1)
     {B : CommRingCat.{u}} (e : Spec B ≅ (Proj.basicOpen 𝒜 f).toScheme)
     (z : Spec B) :
-    (e.hom z).1 ∈ Proj.basicOpen 𝒜 g ↔
+    (e.hom z).val ∈ Proj.basicOpen 𝒜 g ↔
       (Spec.preimage (e.hom ≫ (Proj.basicOpenIsoSpec 𝒜 f hf (by omega)).hom)).hom
         (HomogeneousLocalization.Away.mk 𝒜 hf 1 g (by simpa using hg)) ∉ z.asIdeal := by
   let q := Spec.preimage (e.hom ≫ (Proj.basicOpenIsoSpec 𝒜 f hf (by omega)).hom)
@@ -330,12 +334,13 @@ private theorem affineBlowup_stalk_span_iff {R : Type u} [CommRing R]
     (z : Spec (.of (affineBlowupAlgebra J b (Localization.Away b)))) :
     (J.map (algebraMap R (affineBlowupAlgebra J b (Localization.Away b)))).map
       (StructureSheaf.toStalk _ z).hom =
-      Ideal.span {(StructureSheaf.toStalk _ z)
-        (algebraMap R (affineBlowupAlgebra J b (Localization.Away b)) a)} ↔
+      Ideal.span
+        {(StructureSheaf.toStalk _ z)
+          (algebraMap R (affineBlowupAlgebra J b (Localization.Away b)) a)} ↔
       affineBlowupFraction J b a ∉ z.asIdeal := by
   let B := affineBlowupAlgebra J b (Localization.Away b)
   let p : PrimeSpectrum B := z
-  let : p.asIdeal.IsPrime := p.2
+  let : p.asIdeal.IsPrime := p.isPrime
   let : Algebra B ((Spec (.of B)).presheaf.stalk z) := StructureSheaf.stalkAlgebra B p
   let : IsLocalization p.asIdeal.primeCompl ((Spec (.of B)).presheaf.stalk z) :=
     StructureSheaf.IsLocalization.to_stalk B p
@@ -355,38 +360,40 @@ the image of `a` generates the exceptional ideal in its local ring. -/
 public theorem mem_affineBlowupStandardOpen_iff_exceptionalIdeal_stalk_eq_span
     {X : Scheme.{u}} (I : X.IdealSheafData) (U : X.affineOpens)
     (a : I.ideal U) (x : (blowUp I))
-    (hx : (blowUpToBase I) x ∈ U.1) :
-    letI := (reesSituation I).sectionRingGradedRing U.1
-    letI := (reesSituation I).sectionRingGradingGradedRing U.1
+    (hx : (blowUpToBase I) x ∈ U.val) :
+    letI := (reesSituation I).sectionRingGradedRing U.val
+    letI := (reesSituation I).sectionRingGradingGradedRing U.val
     x ∈ Set.range
-      ((Proj.basicOpen ((reesSituation I).sectionRingGrading U.1)
-        (reesDegreeOne I U a).1).ι ≫
+      ((Proj.basicOpen ((reesSituation I).sectionRingGrading U.val)
+        (reesDegreeOne I U a).val).ι ≫
         (Stacks.RelativeProj.Situation.relativeProjChart (reesSituation I) U)) ↔
       AlgebraicGeometry.IdealSheafData.stalk (exceptionalIdeal I) x =
-        Ideal.span {((blowUpToBase I).stalkMap x)
-          (X.presheaf.germ U.1 ((blowUpToBase I) x) hx
-            (a : X.presheaf.obj (.op U.1)))} := by
+        Ideal.span
+          {((blowUpToBase I).stalkMap x)
+            (X.presheaf.germ U.val ((blowUpToBase I) x) hx
+              (a : X.presheaf.obj (.op U.val)))} := by
   classical
-  let := (reesSituation I).sectionRingGradedRing U.1
-  let := (reesSituation I).sectionRingGradingGradedRing U.1
+  let := (reesSituation I).sectionRingGradedRing U.val
+  let := (reesSituation I).sectionRingGradingGradedRing U.val
   rw [exceptionalStalk_eq_span_iff_localIdeal_eq_span]
   let V (b : I.ideal U) := Proj.basicOpen
-    ((reesSituation I).sectionRingGrading U.1) (reesDegreeOne I U b).1
-  let B (b : I.ideal U) : Type u := affineBlowupAlgebra (I.ideal U) (b : Γ(X, U.1))
-    (Localization.Away (b : Γ(X, U.1)))
+    ((reesSituation I).sectionRingGrading U.val) (reesDegreeOne I U b).val
+  let B (b : I.ideal U) : Type u := affineBlowupAlgebra (I.ideal U) (b : Γ(X, U.val))
+    (Localization.Away (b : Γ(X, U.val)))
   let e (b : I.ideal U) : Spec (.of (B b)) ≅ (V b).toScheme :=
     affineBlowupStandardOpenIso I U b
   let c := (Stacks.RelativeProj.Situation.relativeProjChart (reesSituation I) U)
   have hc : IsOpenImmersion c := MorphismProperty.of_isPullback
     ((Stacks.RelativeProj.Situation.relativeProjChart_isPullback (reesSituation I) U)).flip
-    (show IsOpenImmersion U.1.ι from inferInstance)
+    (show IsOpenImmersion U.val.ι from inferInstance)
   let j (b : I.ideal U) : Spec (.of (B b)) ⟶ (blowUp I) :=
     (e b).hom ≫ (V b).ι ≫ c
   have hj (b : I.ideal U) : j b ≫ (blowUpToBase I) =
-      Spec.map (CommRingCat.ofHom (algebraMap Γ(X, U.1) (B b))) ≫ U.2.fromSpec := by
+      Spec.map (CommRingCat.ofHom (algebraMap Γ(X, U.val) (B b))) ≫ U.property.fromSpec := by
     calc
       _ = ((e b).hom ≫ (V b).ι ≫
-          Stacks.RelativeProj.Situation.projInclusionToOpen (reesSituation I) U.1 U.2) ≫ U.1.ι := by
+          Stacks.RelativeProj.Situation.projInclusionToOpen (reesSituation I) U.val U.property) ≫
+              U.val.ι := by
         simp only [j, Category.assoc]
         rw [show c ≫ (blowUpToBase I) = _ from
           ((Stacks.RelativeProj.Situation.relativeProjChart_isPullback (reesSituation I) U)).w]
@@ -397,34 +404,34 @@ public theorem mem_affineBlowupStandardOpen_iff_exceptionalIdeal_stalk_eq_span
     rwa [blownUpAffine_chart_cover I U]
   obtain ⟨b, y, rfl⟩ := Set.mem_iUnion.mp hcover
   obtain ⟨z, rfl⟩ := (e b).hom.homeomorph.surjective y
-  show j b z ∈ Set.range ((V a).ι ≫ c) ↔ _
-  have hmem : j b z ∈ Set.range ((V a).ι ≫ c) ↔ ((e b).hom z).1 ∈ V a := by
+  change j b z ∈ Set.range ((V a).ι ≫ c) ↔ _
+  have hmem : j b z ∈ Set.range ((V a).ι ≫ c) ↔ ((e b).hom z).val ∈ V a := by
     constructor
     · rintro ⟨t, ht⟩
-      change c t.1 = c ((e b).hom z).1 at ht
-      exact c.isOpenEmbedding.injective ht ▸ t.2
-    · exact fun hz ↦ ⟨⟨((e b).hom z).1, hz⟩, rfl⟩
+      change c t.val = c ((e b).hom z).val at ht
+      exact c.isOpenEmbedding.injective ht ▸ t.property
+    · exact fun hz ↦ ⟨⟨((e b).hom z).val, hz⟩, rfl⟩
   have hjopen : IsOpenImmersion (j b) :=
     inferInstanceAs (IsOpenImmersion ((e b).hom ≫ (V b).ι ≫ c))
   refine hmem.trans ?_
   refine Iff.trans ?_ (localIdeal_eq_span_iff_on_affine_chart (X := X)
     (blowUpToBase I) U (j b)
-    (CommRingCat.ofHom (algebraMap Γ(X, U.1) (B b))) (hj b) z hx
-    (I.ideal U) (a : Γ(X, U.1))).symm
-  refine Iff.trans ?_ (affineBlowup_stalk_span_iff (I.ideal U) b b.2 a z).symm
+    (CommRingCat.ofHom (algebraMap Γ(X, U.val) (B b))) (hj b) z hx
+    (I.ideal U) (a : Γ(X, U.val))).symm
+  refine Iff.trans ?_ (affineBlowup_stalk_span_iff (I.ideal U) b b.property a z).symm
   have hfrac :
       (Spec.preimage ((e b).hom ≫
-        (Proj.basicOpenIsoSpec ((reesSituation I).sectionRingGrading U.1)
-          (reesDegreeOne I U b).1 (reesDegreeOne I U b).2
+        (Proj.basicOpenIsoSpec ((reesSituation I).sectionRingGrading U.val)
+          (reesDegreeOne I U b).val (reesDegreeOne I U b).property
           (by omega)).hom)).hom
-        (HomogeneousLocalization.Away.mk _ (reesDegreeOne I U b).2 1
-          (reesDegreeOne I U a).1
-          (by exact (reesDegreeOne I U a).2)) =
+        (HomogeneousLocalization.Away.mk _ (reesDegreeOne I U b).property 1
+          (reesDegreeOne I U a).val
+          (by exact (reesDegreeOne I U a).property)) =
       affineBlowupFraction (I.ideal U) b a :=
     Subtype.ext (affineBlowupStandardOpenIso_fraction I U b a)
   simpa only [hfrac] using
-    (mem_basicOpen_iff_fraction_not_mem _ (reesDegreeOne I U b).2
-      (reesDegreeOne I U a).2 (e b) z)
+    (mem_basicOpen_iff_fraction_not_mem _ (reesDegreeOne I U b).property
+      (reesDegreeOne I U a).property (e b) z)
 
 end AlgebraicGeometry
 

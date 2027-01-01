@@ -95,10 +95,10 @@ structure morphism of `A` followed by the canonical isomorphism `Spec Γ(S, U) �
 public noncomputable def specSectionsToBase :
     specSectionsFunctor A ⟶ S.directedAffineCover.functorOfLocallyDirected :=
   { app := fun (U : S.affineOpens) ↦
-      Spec.map (A.hom.hom.app (op (U : S.Opens))) ≫ U.2.isoSpec.inv
+      Spec.map (A.hom.hom.app (op (U : S.Opens))) ≫ U.property.isoSpec.inv
     naturality := fun (U V : S.affineOpens) (h : U ⟶ V) ↦
       (Stacks.RelativeSpec.isPullback_specMap_restriction (situation A) (U : S.Opens)
-        (V : S.Opens) U.2 V.2 (leOfHom h)).w }
+        (V : S.Opens) U.property V.property (leOfHom h)).w }
 
 /-- The relative gluing datum, over the directed affine cover of `S`, whose glued scheme is the
 relative spectrum of `A`. Its equifibered condition is Stacks Tag 01LN. -/
@@ -108,7 +108,7 @@ public noncomputable def relativeSpecGluingData :
   natTrans := specSectionsToBase A
   equifibered := fun (U V : S.affineOpens) (h : U ⟶ V) ↦
     Stacks.RelativeSpec.isPullback_specMap_restriction (situation A) (U : S.Opens)
-      (V : S.Opens) U.2 V.2 (leOfHom h)
+      (V : S.Opens) U.property V.property (leOfHom h)
 
 /-- The relative spectrum of a quasi-coherent algebra sheaf. -/
 public noncomputable def relativeSpec : Scheme.{u} :=

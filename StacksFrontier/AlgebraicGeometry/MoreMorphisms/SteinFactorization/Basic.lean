@@ -16,9 +16,10 @@ surjective, while `π` is integral.
 
 ## Main results
 
-* `Stacks.SteinFactorization.toNormalization_fromNormalization`: the factorization itself, with
-  the normalization of `S` in `X` as its intermediate scheme.  A proper morphism is quasi-compact
-  and quasi-separated, so this is also the factorization of [Stacks Project, Tag 03H2].
+* Mathlib's `AlgebraicGeometry.Scheme.Hom.toNormalization_fromNormalization`, tagged here: the
+  factorization itself, with the normalization of `S` in `X` as its intermediate scheme.  A
+  proper morphism is quasi-compact and quasi-separated, so this is also the factorization of
+  [Stacks Project, Tag 03H2].
 * `Stacks.SteinFactorization.quasiCompact_toNormalization`,
   `Stacks.SteinFactorization.quasiSeparated_toNormalization`,
   `Stacks.SteinFactorization.universallyClosed_toNormalization`,
@@ -53,16 +54,9 @@ section QuasiCompact
 
 variable [QuasiCompact f] [QuasiSeparated f]
 
-/-- **Stacks Project, Tag 03GY.**  A quasi-compact, quasi-separated morphism `f : X ⟶ S`
-factors as `f = f' ≫ π`, where `S'` is the normalization of `S` in `X`, where `f'` is the
-canonical map to `S'` and where `π` is the structure morphism of `S'`.
-
-A proper morphism is quasi-compact and quasi-separated, so this also supplies the factorization
-of [Stacks Project, Tag 03H2]. -/
-@[stacks 03GY "relative_normalization", stacks 03H2 "normalization"]
-public theorem toNormalization_fromNormalization :
-    f.toNormalization ≫ f.fromNormalization = f :=
-  Scheme.Hom.toNormalization_fromNormalization f
+add_to_stacks 03GY "relative_normalization"
+  AlgebraicGeometry.Scheme.Hom.toNormalization_fromNormalization
+add_to_stacks 03H2 "normalization" AlgebraicGeometry.Scheme.Hom.toNormalization_fromNormalization
 
 /-- **Stacks Project, Tag 03GY.**  The first map of the factorization is quasi-compact. -/
 @[stacks 03GY "first_quasi_compact"]

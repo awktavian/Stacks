@@ -4,6 +4,9 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.GrothendieckExistence.Equi
 public import StacksFrontier.AlgebraicGeometry.Spaces.GrothendieckExistence.EquivalencePort.CompletionQuotientCommute
 public import StacksFrontier.AlgebraicGeometry.Spaces.GrothendieckExistence.EquivalencePort.CoherentAdicLimitFactorization
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 namespace CategoryTheory.C1573
 end CategoryTheory.C1573
 namespace AlgebraicGeometry.Space.C1573
@@ -39,9 +42,6 @@ universe u
 
 open _root_.CategoryTheory.C1573
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.submoduleCompleteLattice
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 /-- Two composites out of a common first factor agree, given the three squares they are built
 from.  Stated in an arbitrary category, so that it can be instantiated where the category of
@@ -73,7 +73,7 @@ private theorem Stacks.Coherent.C1573.limit_π_moduleLimitTowerEquiv_symm {A : T
     (F : ℕᵒᵖ ⥤ ModuleCat.{u} A)
     (y : Stacks.Coherent.moduleTowerLimit (fun n => F.obj (op n))
       (fun n => (F.map (homOfLE (Nat.le_succ n)).op).hom)) (n : ℕ) :
-    (limit.π F (op n)).hom ((Stacks.Coherent.moduleLimitTowerEquiv F).symm y) = y.1 n := by
+    (limit.π F (op n)).hom ((Stacks.Coherent.moduleLimitTowerEquiv F).symm y) = y.val n := by
   rw [← Stacks.Coherent.moduleLimitTowerEquiv_apply_coe, LinearEquiv.apply_symm_apply]
 
 namespace AlgebraicGeometry.Space
@@ -86,7 +86,8 @@ private theorem C1573.adicSectionLimit_ext {B : BigFppfSite.{u}} {S : Scheme.{u}
     {hS : B.Contains S}
     {Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {hZ : IsAlgebraicSpace B S hS Z}
     {W : (smallEtaleRingedSite B S hS Z hZ).C} {E : ℕᵒᵖ ⥤ Modules.{u, u} B S hS Z hZ}
-    {x x' : adicSectionLimit B S hS Z hZ W E} (h : ∀ n, x.1 (n + 1) = x'.1 (n + 1)) : x = x' := by
+    {x x' : adicSectionLimit B S hS Z hZ W E} (h : ∀ n,
+        x.val (n + 1) = x'.val (n + 1)) : x = x' := by
   refine Subtype.ext (funext fun k => ?_)
   cases k with
   | zero => exact funext fun i => Fin.elim0 i
@@ -94,18 +95,20 @@ private theorem C1573.adicSectionLimit_ext {B : BigFppfSite.{u}} {S : Scheme.{u}
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : yoneda.relativelyRepresentable f.hom)
-  (V : SmallEtale B S hS Y.1) [IsAffine (chartScheme V)]
+  (V : SmallEtale B S hS Y.obj) [IsAffine (chartScheme V)]
   (J : (SheafOfModules.unit
-    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))).Submodule)
+    ((Stacks.SheafOfModules.Tensor.ringSheaf
+        (smallEtaleRingedSite B S hS Y.obj Y.property).O))).Submodule)
   [IsLocallyNoetherian (chartScheme ((smallBaseChange B S hS f hf).obj V))]
-  (F : Modules.{u, u} B S hS X.1 X.2) (hF : IsCoherent B S hS X.1 X.2 F)
+  (F : Modules.{u, u} B S hS X.obj X.property) (hF : IsCoherent B S hS X.obj X.property F)
 
 /-- The comparison `𝓕|_U / ℐⁿ⁺¹ ⟶ (𝓕/𝓘ⁿ⁺¹𝓕)|_U` is compatible with the transition maps. -/
 theorem C1573.chartAdicQuotientHom_transition (hJ : IsCartesianOnAffineCharts J.toSheafOfModules)
     (n : ℕ) :
     chartAdicQuotientHom B S hS f hf V J F hF hJ (n + 1) ≫
         (chartZariskiModule B S hS X ((smallBaseChange B S hS f hf).obj V)).map
-          (smallEtaleAdicQuotientTransition B S hS X.1 X.2 (inverseImageIdeal B S hS f hf J)
+          (smallEtaleAdicQuotientTransition B S hS X.obj X.property
+              (inverseImageIdeal B S hS f hf J)
             (n + 1) F) =
       ((Stacks.Algebraization.completionFunctor _ (chartBaseChangeIdeal B S hS f hf V J)).obj
           (chartCoherentModule B S hS f hf V F hF)).obj.map (homOfLE (Nat.le_succ n)).op ≫
@@ -120,7 +123,7 @@ theorem C1573.chartAdicQuotientHom_transition (hJ : IsCartesianOnAffineCharts J.
     (Stacks.Algebraization.completionProjection_transition _ _ _ n) ?_
   refine (Functor.map_comp _ _ _).symm.trans ?_
   exact (congrArg (chartZariskiModule B S hS X ((smallBaseChange B S hS f hf).obj V)).map
-    (smallEtaleAdicQuotientProjection_comp_transition B S hS X.1 X.2
+    (smallEtaleAdicQuotientProjection_comp_transition B S hS X.obj X.property
       (inverseImageIdeal B S hS f hf J) (n + 1) F)).trans
     (completionProjection_comp_chartAdicQuotientHom B S hS f hf V J F hF hJ n).symm
 
@@ -128,12 +131,12 @@ theorem C1573.chartAdicQuotientHom_transition (hJ : IsCartesianOnAffineCharts J.
 transition maps.** -/
 theorem C1573.chartDirectImageAdicQuotientIso_transition
     (hJ : IsCartesianOnAffineCharts J.toSheafOfModules)
-    (hJfg : ∀ Q : SmallEtale B S hS Y.1, IsAffine (chartScheme Q) →
+    (hJfg : ∀ Q : SmallEtale B S hS Y.obj, IsAffine (chartScheme Q) →
       (chartSectionsIdeal B S hS Y J Q).FG) (n : ℕ)
-    (y : ((modulePushforward B S hS f).obj (smallEtaleAdicQuotient B S hS X.1 X.2
+    (y : ((modulePushforward B S hS f).obj (smallEtaleAdicQuotient B S hS X.obj X.property
       (inverseImageIdeal B S hS f hf J) (n + 1 + 1) F)).val.obj (op V)) :
     (chartDirectImageAdicQuotientIso B S hS f hf V J F hF hJ hJfg n).hom
-        (((modulePushforward B S hS f).map (smallEtaleAdicQuotientTransition B S hS X.1 X.2
+        (((modulePushforward B S hS f).map (smallEtaleAdicQuotientTransition B S hS X.obj X.property
           (inverseImageIdeal B S hS f hf J) (n + 1) F)).val.app (op V) y) =
       Scheme.Modules.Hom.app
         ((Scheme.Modules.pushforward (chartBaseChangeSchemeHom B S hS f hf V)).map
@@ -158,22 +161,22 @@ variable [IsNoetherianRing Γ(chartScheme V, ⊤)] (hfp : IsProper B S hS f.hom)
 /-- **The identification of the sections of `(f_*𝓕)/𝒥ⁿ⁺¹` over `V` is compatible with the
 transition maps.** -/
 theorem C1573.chartPushforwardAdicQuotientEquiv_transition (n : ℕ)
-    (y : (smallEtaleAdicQuotient B S hS Y.1 Y.2 J (n + 1 + 1)
+    (y : (smallEtaleAdicQuotient B S hS Y.obj Y.property J (n + 1 + 1)
       ((modulePushforward B S hS f).obj F)).val.obj (op V)) :
     chartPushforwardAdicQuotientEquiv B S hS f hf V J F hF hfp hJ hM n
-        ((smallEtaleAdicQuotientTransition B S hS Y.1 Y.2 J (n + 1)
+        ((smallEtaleAdicQuotientTransition B S hS Y.obj Y.property J (n + 1)
           ((modulePushforward B S hS f).obj F)).val.app (op V) y) =
       Scheme.Modules.Hom.app (((Stacks.Algebraization.completionFunctor _
           (Scheme.IdealSheafData.ofIdealTop (chartTopIdeal B S hS V J))).obj
             (chartPushforwardCoherent B S hS f hf V F hF hfp)).obj.map
               (homOfLE (Nat.le_succ n)).op) ⊤
         (chartPushforwardAdicQuotientEquiv B S hS f hf V J F hF hfp hJ hM (n + 1) y) := by
-  obtain ⟨x, rfl⟩ : ∃ x, (smallEtaleAdicQuotientProjection B S hS Y.1 Y.2 J (n + 1 + 1)
+  obtain ⟨x, rfl⟩ : ∃ x, (smallEtaleAdicQuotientProjection B S hS Y.obj Y.property J (n + 1 + 1)
       ((modulePushforward B S hS f).obj F)).val.app (op V) x = y :=
-    surjective_val_app_idealPowerQuotient_π B S hS Y.1 Y.2 J hJ _ hM (n + 1 + 1)
+    surjective_val_app_idealPowerQuotient_π B S hS Y.obj Y.property J hJ _ hM (n + 1 + 1)
       ‹IsAffine (chartScheme V)› y
   have h1 := congrArg (fun k => k.val.app (op V) x)
-    (smallEtaleAdicQuotientProjection_comp_transition B S hS Y.1 Y.2 J (n + 1)
+    (smallEtaleAdicQuotientProjection_comp_transition B S hS Y.obj Y.property J (n + 1)
       ((modulePushforward B S hS f).obj F))
   refine (congrArg (chartPushforwardAdicQuotientEquiv B S hS f hf V J F hF hfp hJ hM n)
     h1).trans ?_
@@ -183,50 +186,52 @@ theorem C1573.chartPushforwardAdicQuotientEquiv_transition (n : ℕ)
     (Stacks.Algebraization.completionProjection_transition _ _
       (chartPushforwardCoherent B S hS f hf V F hF hfp) n)) _).symm
 
-variable (hJfg : ∀ Q : SmallEtale B S hS Y.1, IsAffine (chartScheme Q) →
+variable (hJfg : ∀ Q : SmallEtale B S hS Y.obj, IsAffine (chartScheme Q) →
   (chartSectionsIdeal B S hS Y J Q).FG)
 
 /-- The families of a compatible family of sections of `(f_*𝓕)^` over `V`, read on the scheme
 side, are compatible. -/
 theorem C1573.chartPushforwardAdicQuotientEquiv_family
-    (x : adicSectionLimit B S hS Y.1 Y.2 V
-      (adicQuotientSystem B S hS Y.1 Y.2 J ((modulePushforward B S hS f).obj F))) (n : ℕ) :
+    (x : adicSectionLimit B S hS Y.obj Y.property V
+      (adicQuotientSystem B S hS Y.obj Y.property J ((modulePushforward B S hS f).obj F))) (n : ℕ) :
     Scheme.Modules.Hom.app (((Stacks.Algebraization.completionFunctor _
         (Scheme.IdealSheafData.ofIdealTop (chartTopIdeal B S hS V J))).obj
           (chartPushforwardCoherent B S hS f hf V F hF hfp)).obj.map
             (homOfLE (Nat.le_succ n)).op) ⊤
         (chartPushforwardAdicQuotientEquiv B S hS f hf V J F hF hfp hJ hM (n + 1)
-          (x.1 (n + 1 + 1))) =
-      chartPushforwardAdicQuotientEquiv B S hS f hf V J F hF hfp hJ hM n (x.1 (n + 1)) := by
+          (x.val (n + 1 + 1))) =
+      chartPushforwardAdicQuotientEquiv B S hS f hf V J F hF hfp hJ hM n (x.val (n + 1)) := by
   refine (chartPushforwardAdicQuotientEquiv_transition B S hS f hf V J F hF hfp hJ hM n
-    (x.1 (n + 1 + 1))).symm.trans ?_
+    (x.val (n + 1 + 1))).symm.trans ?_
   refine congrArg (chartPushforwardAdicQuotientEquiv B S hS f hf V J F hF hfp hJ hM n) ?_
-  refine Eq.trans ?_ (x.2 (n + 1))
-  exact (congrArg (fun k => k.val.app (op V) (x.1 (n + 1 + 1)))
-    (adicQuotientSystem_map_succ B S hS Y.1 Y.2 J ((modulePushforward B S hS f).obj F) n)).symm
+  refine Eq.trans ?_ (x.property (n + 1))
+  exact (congrArg (fun k => k.val.app (op V) (x.val (n + 1 + 1)))
+    (adicQuotientSystem_map_succ B S hS Y.obj Y.property J
+        ((modulePushforward B S hS f).obj F) n)).symm
 
 include hJfg in
 omit [IsNoetherianRing Γ(chartScheme V, ⊤)] in
 /-- The families of a compatible family of sections of `(f_*(𝓕/𝓘ⁿ⁺¹𝓕))_n` over `V`, read on the
 scheme side, are compatible. -/
 theorem C1573.chartDirectImageAdicQuotientIso_family
-    (z : adicSectionLimit B S hS Y.1 Y.2 V
-      (adicQuotientSystem B S hS X.1 X.2 (inverseImageIdeal B S hS f hf J) F ⋙
+    (z : adicSectionLimit B S hS Y.obj Y.property V
+      (adicQuotientSystem B S hS X.obj X.property (inverseImageIdeal B S hS f hf J) F ⋙
         modulePushforward B S hS f)) (n : ℕ) :
     Scheme.Modules.Hom.app
         ((Scheme.Modules.pushforward (chartBaseChangeSchemeHom B S hS f hf V)).map
           (((Stacks.Algebraization.completionFunctor _ (chartBaseChangeIdeal B S hS f hf V J)).obj
             (chartCoherentModule B S hS f hf V F hF)).obj.map (homOfLE (Nat.le_succ n)).op)) ⊤
         ((chartDirectImageAdicQuotientIso B S hS f hf V J F hF hJ hJfg (n + 1)).hom
-          (z.1 (n + 1 + 1))) =
-      (chartDirectImageAdicQuotientIso B S hS f hf V J F hF hJ hJfg n).hom (z.1 (n + 1)) := by
+          (z.val (n + 1 + 1))) =
+      (chartDirectImageAdicQuotientIso B S hS f hf V J F hF hJ hJfg n).hom (z.val (n + 1)) := by
   refine (chartDirectImageAdicQuotientIso_transition B S hS f hf V J F hF hJ hJfg n
-    (z.1 (n + 1 + 1))).symm.trans ?_
+    (z.val (n + 1 + 1))).symm.trans ?_
   refine congrArg (chartDirectImageAdicQuotientIso B S hS f hf V J F hF hJ hJfg n).hom ?_
-  refine Eq.trans ?_ (z.2 (n + 1))
+  refine Eq.trans ?_ (z.property (n + 1))
   exact (congrArg
-    (fun k => ((modulePushforward B S hS f).map k).val.app (op V) (z.1 (n + 1 + 1)))
-    (adicQuotientSystem_map_succ B S hS X.1 X.2 (inverseImageIdeal B S hS f hf J) F n)).symm
+    (fun k => ((modulePushforward B S hS f).map k).val.app (op V) (z.val (n + 1 + 1)))
+    (adicQuotientSystem_map_succ B S hS X.obj X.property (inverseImageIdeal B S hS f hf J)
+        F n)).symm
 
 /-- The tower of sections over `V` of the completion of the pushforward along the chart. -/
 private abbrev C1573.chartPushforwardCompletionSections :=
@@ -238,22 +243,22 @@ private abbrev C1573.chartPushforwardCompletionSections :=
 /-- The element of the limit of the scheme-side tower attached to a compatible family of sections
 of `(f_*𝓕)/𝒥ⁿ⁺¹` over `V`. -/
 private def C1573.chartPushforwardLimitOfAdicSection
-    (x : adicSectionLimit B S hS Y.1 Y.2 V
-      (adicQuotientSystem B S hS Y.1 Y.2 J ((modulePushforward B S hS f).obj F))) :
+    (x : adicSectionLimit B S hS Y.obj Y.property V
+      (adicQuotientSystem B S hS Y.obj Y.property J ((modulePushforward B S hS f).obj F))) :
     (limit (chartPushforwardCompletionSections B S hS f hf V J F hF hfp) :
       ModuleCat Γ(chartScheme V, ⊤)) :=
   (Stacks.Coherent.moduleLimitTowerEquiv _).symm
-    ⟨fun n => chartPushforwardAdicQuotientEquiv B S hS f hf V J F hF hfp hJ hM n (x.1 (n + 1)),
+    ⟨fun n => chartPushforwardAdicQuotientEquiv B S hS f hf V J F hF hfp hJ hM n (x.val (n + 1)),
       fun n => chartPushforwardAdicQuotientEquiv_family B S hS f hf V J F hF hfp hJ hM x n⟩
 
 /-- The projections of `chartPushforwardLimitOfAdicSection` are the members of the family, read on
 the scheme side. -/
 private theorem C1573.π_chartPushforwardLimitOfAdicSection
-    (x : adicSectionLimit B S hS Y.1 Y.2 V
-      (adicQuotientSystem B S hS Y.1 Y.2 J ((modulePushforward B S hS f).obj F))) (n : ℕ) :
+    (x : adicSectionLimit B S hS Y.obj Y.property V
+      (adicQuotientSystem B S hS Y.obj Y.property J ((modulePushforward B S hS f).obj F))) (n : ℕ) :
     (limit.π (chartPushforwardCompletionSections B S hS f hf V J F hF hfp) (op n)).hom
         (chartPushforwardLimitOfAdicSection B S hS f hf V J F hF hfp hJ hM x) =
-      chartPushforwardAdicQuotientEquiv B S hS f hf V J F hF hfp hJ hM n (x.1 (n + 1)) :=
+      chartPushforwardAdicQuotientEquiv B S hS f hf V J F hF hfp hJ hM n (x.val (n + 1)) :=
   Stacks.Coherent.C1573.limit_π_moduleLimitTowerEquiv_symm _ _ n
 
 /-- The compatible family of sections of `(f_*𝓕)/𝒥ⁿ⁺¹` over `V` attached to an element of the
@@ -261,17 +266,18 @@ limit of the scheme-side tower. -/
 private def C1573.chartPushforwardAdicSectionOfLimit
     (v : (limit (chartPushforwardCompletionSections B S hS f hf V J F hF hfp) :
       ModuleCat Γ(chartScheme V, ⊤))) :
-    adicSectionLimit B S hS Y.1 Y.2 V
-      (adicQuotientSystem B S hS Y.1 Y.2 J ((modulePushforward B S hS f).obj F)) :=
+    adicSectionLimit B S hS Y.obj Y.property V
+      (adicQuotientSystem B S hS Y.obj Y.property J ((modulePushforward B S hS f).obj F)) :=
   let D1 := chartPushforwardCompletionSections B S hS f hf V J F hF hfp
   let e := chartPushforwardAdicQuotientEquiv B S hS f hf V J F hF hfp hJ hM
-  let xs : ∀ k, adicSectionTower B S hS Y.1 Y.2
-      (adicQuotientSystem B S hS Y.1 Y.2 J ((modulePushforward B S hS f).obj F)) V k := fun k =>
+  let xs : ∀ k, adicSectionTower B S hS Y.obj Y.property
+      (adicQuotientSystem B S hS Y.obj Y.property J
+          ((modulePushforward B S hS f).obj F)) V k := fun k =>
     match k with
-    | 0 => (0 : Fin 0 → chartRing B S hS Y.1 Y.2 V)
+    | 0 => (0 : Fin 0 → chartRing B S hS Y.obj Y.property V)
     | n + 1 => (e n).symm ((limit.π D1 (op n)).hom v)
-  have hxs : ∀ k, adicSectionTransition B S hS Y.1 Y.2
-      (adicQuotientSystem B S hS Y.1 Y.2 J ((modulePushforward B S hS f).obj F)) V k
+  have hxs : ∀ k, adicSectionTransition B S hS Y.obj Y.property
+      (adicQuotientSystem B S hS Y.obj Y.property J ((modulePushforward B S hS f).obj F)) V k
         (xs (k + 1)) = xs k := by
     intro k
     cases k with
@@ -280,7 +286,8 @@ private def C1573.chartPushforwardAdicSectionOfLimit
       refine (e n).injective ?_
       have h1 := congrArg (fun k => k.val.app (op V) ((e (n + 1)).symm
           ((limit.π D1 (op (n + 1))).hom v)))
-        (adicQuotientSystem_map_succ B S hS Y.1 Y.2 J ((modulePushforward B S hS f).obj F) n)
+        (adicQuotientSystem_map_succ B S hS Y.obj Y.property J
+            ((modulePushforward B S hS f).obj F) n)
       refine (congrArg (e n) h1).trans ?_
       refine (chartPushforwardAdicQuotientEquiv_transition B S hS f hf V J F hF hfp hJ hM n
         _).trans ?_
@@ -299,7 +306,7 @@ private theorem C1573.chartPushforwardAdicQuotientEquiv_adicSectionOfLimit
     (v : (limit (chartPushforwardCompletionSections B S hS f hf V J F hF hfp) :
       ModuleCat Γ(chartScheme V, ⊤))) (n : ℕ) :
     chartPushforwardAdicQuotientEquiv B S hS f hf V J F hF hfp hJ hM n
-        ((chartPushforwardAdicSectionOfLimit B S hS f hf V J F hF hfp hJ hM v).1 (n + 1)) =
+        ((chartPushforwardAdicSectionOfLimit B S hS f hf V J F hF hfp hJ hM v).val (n + 1)) =
       (limit.π (chartPushforwardCompletionSections B S hS f hf V J F hF hfp) (op n)).hom v :=
   LinearEquiv.apply_symm_apply
     (chartPushforwardAdicQuotientEquiv B S hS f hf V J F hF hfp hJ hM n) _
@@ -309,7 +316,7 @@ include hJfg hF hfp hJ hM in
 Over an affine étale chart `V` of `Y`, the comparison `c : (f_*𝓕)^ ⟶ (f_*(𝓕/𝓘ⁿ⁺¹𝓕))_n` induces a
 bijection `lim_n ((f_*𝓕)/𝒥ⁿ⁺¹)(V) ⟶ lim_n (f_*(𝓕/𝓘ⁿ⁺¹𝓕))(V)`. -/
 theorem C1573.bijective_adicSectionLimitMap_chart :
-    Function.Bijective (adicSectionLimitMap B S hS Y.1 Y.2 V
+    Function.Bijective (adicSectionLimitMap B S hS Y.obj Y.property V
       (directImageCompletionComparison B S hS f hf J F)) := by
   have := isCoherent_chartZariskiModule B S hS X F hF ((smallBaseChange B S hS f hf).obj V)
     inferInstance
@@ -329,31 +336,31 @@ theorem C1573.bijective_adicSectionLimitMap_chart :
   let e' := chartPushforwardAdicQuotientEquiv B S hS f hf V J F hF hfp hJ hM
   let ℓ1 := chartPushforwardLimitOfAdicSection B S hS f hf V J F hF hfp hJ hM
   have hℓ1 := π_chartPushforwardLimitOfAdicSection B S hS f hf V J F hF hfp hJ hM
-  have hcomp : ∀ (x : adicSectionLimit B S hS Y.1 Y.2 V
-      (adicQuotientSystem B S hS Y.1 Y.2 J ((modulePushforward B S hS f).obj F))) (n : ℕ),
-      e n ((adicSectionLimitMap B S hS Y.1 Y.2 V
-        (directImageCompletionComparison B S hS f hf J F) x).1 (n + 1)) =
+  have hcomp : ∀ (x : adicSectionLimit B S hS Y.obj Y.property V
+      (adicQuotientSystem B S hS Y.obj Y.property J ((modulePushforward B S hS f).obj F))) (n : ℕ),
+      e n ((adicSectionLimitMap B S hS Y.obj Y.property V
+        (directImageCompletionComparison B S hS f hf J F) x).val (n + 1)) =
       (limit.π D2 (op n)).hom (limMap (Functor.whiskerRight c' ΓT) |>.hom (ℓ1 x)) := by
     intro x n
-    refine (congrArg (e n) (adicSectionLimitMap_apply B S hS Y.1 Y.2 V
+    refine (congrArg (e n) (adicSectionLimitMap_apply B S hS Y.obj Y.property V
       (directImageCompletionComparison B S hS f hf J F) x n)).trans ?_
     refine (chartDirectImageAdicQuotientIso_comparison B S hS f hf V J F hF hfp hJ hM hJfg n
-      (x.1 (n + 1))).trans ?_
+      (x.val (n + 1))).trans ?_
     exact (congrArg _ (hℓ1 x n)).symm.trans (ConcreteCategory.congr_hom
       (limMap_π (Functor.whiskerRight c' ΓT) (op n)) (ℓ1 x)).symm
   have hbij := ConcreteCategory.bijective_of_isIso (limMap (Functor.whiskerRight c' ΓT))
   refine ⟨fun x x' h => ?_, fun z => ?_⟩
   · have h2 : ∀ n, (limit.π D2 (op n)).hom (limMap (Functor.whiskerRight c' ΓT) |>.hom (ℓ1 x)) =
         (limit.π D2 (op n)).hom (limMap (Functor.whiskerRight c' ΓT) |>.hom (ℓ1 x')) := fun n =>
-      (hcomp x n).symm.trans ((congrArg (fun (y : adicSectionLimit B S hS Y.1 Y.2 V
-        (adicQuotientSystem B S hS X.1 X.2 (inverseImageIdeal B S hS f hf J) F ⋙
-          modulePushforward B S hS f)) => e n (y.1 (n + 1))) h).trans (hcomp x' n))
+      (hcomp x n).symm.trans ((congrArg (fun (y : adicSectionLimit B S hS Y.obj Y.property V
+        (adicQuotientSystem B S hS X.obj X.property (inverseImageIdeal B S hS f hf J) F ⋙
+          modulePushforward B S hS f)) => e n (y.val (n + 1))) h).trans (hcomp x' n))
     have hlim : ℓ1 x = ℓ1 x' := hbij.1 (Stacks.Coherent.C1573.moduleLimit_ext D2 h2)
     exact adicSectionLimit_ext fun n => (e' n).injective ((hℓ1 x n).symm.trans
       ((congrArg (fun a => (limit.π (chartPushforwardCompletionSections B S hS f hf V J F hF hfp)
         (op n)).hom a) hlim).trans (hℓ1 x' n)))
   · let w : (limit D2 : ModuleCat Γ(chartScheme V, ⊤)) :=
-      (Stacks.Coherent.moduleLimitTowerEquiv D2).symm ⟨fun n => e n (z.1 (n + 1)), fun n =>
+      (Stacks.Coherent.moduleLimitTowerEquiv D2).symm ⟨fun n => e n (z.val (n + 1)), fun n =>
         chartDirectImageAdicQuotientIso_family B S hS f hf V J F hF hJ hJfg z n⟩
     obtain ⟨v, hv⟩ := hbij.2 w
     let x := chartPushforwardAdicSectionOfLimit B S hS f hf V J F hF hfp hJ hM v

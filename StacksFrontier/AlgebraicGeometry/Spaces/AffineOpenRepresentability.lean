@@ -122,6 +122,16 @@ theorem bijective_app_pullback_lift {C : Type*} [Category* C] {P H K Y : Cᵒᵖ
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out without
+this shortcut). -/
+local instance hasPullbacks_presheaf_AffineOpenRepresentability :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+local instance (priority := high) hasPullback_presheaf_AffineOpenRepresentability
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-- **Stacks 01JJ over the affine opens of the base.** Let `H` be an fppf sheaf on the big fppf
 site of `S`. Suppose that for every affine open `V` of `S` there are an object `X` of the site of
 size at most that of `S`, a section `p` of `H` over `X` and a factorization `q` of `X ⟶ S`
@@ -131,10 +141,10 @@ factorization of `T ⟶ S` through `V`. Then `H` is representable. -/
 theorem isRepresentable_of_isAffineOpen_represented (H : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
     (hH : Presheaf.IsSheaf (BigFppfOver.topology B S hS) H)
     (hloc : ∀ V : S.affineOpens, ∃ (X : BigFppfOver B S hS) (p : yoneda.obj X ⟶ H)
-        (q : X ⟶ BigFppfOver.opensObj B S hS V.1),
+        (q : X ⟶ BigFppfOver.opensObj B S hS V.val),
         (∀ T : BigFppfOver B S hS, IsAffine ((BigFppfOver.toScheme B S hS).obj T) →
           Function.Bijective (fun f : T ⟶ X =>
-            ((⟨p.app (op T) f, f ≫ q⟩ : _ × (T ⟶ BigFppfOver.opensObj B S hS V.1))))) ∧
+            ((⟨p.app (op T) f, f ≫ q⟩ : _ × (T ⟶ BigFppfOver.opensObj B S hS V.val))))) ∧
         ((BigFppfOver.toScheme B S hS).obj X).size ≤ S.size) :
     H.IsRepresentable := by
   choose X p q hbij hsize using hloc
@@ -142,7 +152,7 @@ theorem isRepresentable_of_isAffineOpen_represented (H : (BigFppfOver B S hS)ᵒ
   have hterm : IsTerminal top := Over.mkIdTerminal
   let toTop : ∀ Z : BigFppfOver B S hS, Z ⟶ top := fun Z => Over.homMk Z.hom (Category.comp_id _)
   let K := yoneda.obj top
-  let c : ∀ V : S.affineOpens, yoneda.obj (BigFppfOver.opensObj B S hS V.1) ⟶ K :=
+  let c : ∀ V : S.affineOpens, yoneda.obj (BigFppfOver.opensObj B S hS V.val) ⟶ K :=
     fun V => yoneda.map (toTop _)
   let h : H ⟶ K :=
     { app := fun T => ↾fun _ => toTop T.unop
@@ -153,22 +163,23 @@ theorem isRepresentable_of_isAffineOpen_represented (H : (BigFppfOver B S hS)ᵒ
       (P := @_root_.AlgebraicGeometry.IsOpenImmersion.{u})
       (hsq.map (BigFppfOver.toScheme B S hS)) hg⟩
   have hopen : ∀ V, (openImmersionOver B S hS).presheaf (c V) := fun V =>
-    MorphismProperty.relative_map (inferInstanceAs (_root_.AlgebraicGeometry.IsOpenImmersion V.1.ι))
+    MorphismProperty.relative_map (inferInstanceAs
+        (_root_.AlgebraicGeometry.IsOpenImmersion V.val.ι))
   -- the affine opens of `S` cover `h_S`
   have hcov : (⨆ V, Subfunctor.range (c V)).sheafify (BigFppfOver.topology B S hS) = ⊤ := by
     rw [eq_top_iff]
     rintro ⟨T⟩ t -
-    show (⨆ V, Subfunctor.range (c V)).sieveOfSection t ∈ BigFppfOver.topology B S hS T
+    change (⨆ V, Subfunctor.range (c V)).sieveOfSection t ∈ BigFppfOver.topology B S hS T
     refine BigFppfOver.mem_topology_of_opensRestrictHom B S hS
-      (fun V : S.affineOpens => T.hom.hom ⁻¹ᵁ V.1) (fun x => ?_) (fun V => ?_)
+      (fun V : S.affineOpens => T.hom.hom ⁻¹ᵁ V.val) (fun x => ?_) (fun V => ?_)
     · obtain ⟨W, hW, hxW, -⟩ :=
         exists_isAffineOpen_mem_and_subset (U := ⊤) (x := T.hom.hom x) (by trivial)
       exact ⟨⟨W, hW⟩, hxW⟩
-    · show K.map _ t ∈ (⨆ V, Subfunctor.range (c V)).obj _
+    · change K.map _ t ∈ (⨆ V, Subfunctor.range (c V)).obj _
       rw [Subfunctor.iSup_obj]
-      refine Set.mem_iUnion.2 ⟨V, BigFppfOver.homOfRangeLe B S hS V.1 ?_, hterm.hom_ext _ _⟩
+      refine Set.mem_iUnion.2 ⟨V, BigFppfOver.homOfRangeLe B S hS V.val ?_, hterm.hom_ext _ _⟩
       rintro _ ⟨y, rfl⟩
-      exact y.2
+      exact y.property
   -- each chart is the base change of the open immersion `h_V ⟶ h_S`
   have hp : ∀ V, IsPullback (p V) (yoneda.map (q V)) h (c V) := by
     intro V

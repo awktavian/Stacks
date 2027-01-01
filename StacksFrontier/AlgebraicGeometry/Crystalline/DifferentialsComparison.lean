@@ -201,7 +201,7 @@ theorem isLocallySurjective_moduleComparison [IsClosedImmersion g.targetHom.hom]
         (moduleComparison (crysDifferentials S) g)) := by
   constructor
   intro V s x hx
-  obtain ⟨W₀, hW₀open, hW₀⟩ := g.targetHom.hom.isClosedEmbedding.isInducing.isOpen_iff.mp V.2
+  obtain ⟨W₀, hW₀open, hW₀⟩ := g.targetHom.hom.isClosedEmbedding.isInducing.isOpen_iff.mp V.is_open'
   have hxW₀ : g.targetHom.hom.base x ∈ (⟨W₀, hW₀open⟩ :
       B.thickening.target.scheme.Opens) := hW₀.ge hx
   obtain ⟨W, hWaff, hxW, hWle⟩ :=

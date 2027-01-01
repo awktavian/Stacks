@@ -252,7 +252,7 @@ theorem intChartSection_eq_of_mk_eq_away (hd : 0 < d) (hd' : 0 < d') (n : ℤ) (
       = LocalizedModule.mk (x' * f ^ j) (1 : Submonoid.powers (f * g))) :
     intChartSection ψ hf hVf hd n y = intChartSection ψ hg hVg hd' n z := by
   obtain ⟨u, hu⟩ := LocalizedModule.mk_eq.1 hmk
-  obtain ⟨c, hc⟩ := u.2
+  obtain ⟨c, hc⟩ := u.property
   simp only [Submonoid.smul_def, smul_eq_mul, OneMemClass.coe_one, one_mul] at hu
   rw [← hc] at hu
   rw [intChartSection_mk ψ hf hVf hd n y j e he x hx hy,

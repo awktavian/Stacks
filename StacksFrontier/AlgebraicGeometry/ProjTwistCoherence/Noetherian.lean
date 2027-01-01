@@ -58,8 +58,7 @@ namespace AlgebraicGeometry.ProjectiveSpectrum.Proj
 
 universe u w
 
-attribute [local instance_reducible] ProjectiveSpectrum.top
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
+attribute [local implicit_reducible] AlgebraicGeometry.Proj
 
 /-- **The twisting sheaves on `Proj` of a Noetherian graded ring are coherent**, with no
 hypothesis of generation in degree one. On a Noetherian scheme a quasi-coherent module of finite

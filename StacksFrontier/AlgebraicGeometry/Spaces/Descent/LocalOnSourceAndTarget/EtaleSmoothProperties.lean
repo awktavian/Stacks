@@ -7,6 +7,7 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.EtaleSmoothLocalCriterion
 public import StacksFrontier.AlgebraicGeometry.Spaces.PointsPullback
 public import StacksFrontier.AlgebraicGeometry.Spaces.SmoothAtlas
 import StacksFrontier.AlgebraicGeometry.Spaces.RelativeNormalization
+import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Consequences of étale-smooth locality on the source and target (Stacks 0CG0)
@@ -97,11 +98,11 @@ an étale section of the first projection lifting `f` through the second. -/
 private theorem exists_etale_section_fiberProduct
     {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y ⟶ Z) (hg : IsEtale B S hS g.hom) :
     ∃ e : X ⟶ AlgebraicSpaces.fiberProduct B S hS (f ≫ g) g, IsEtale B S hS e.hom ∧
-      e.hom ≫ pullback.fst (f.hom ≫ g.hom) g.hom = 𝟙 X.1 ∧
+      e.hom ≫ pullback.fst (f.hom ≫ g.hom) g.hom = 𝟙 X.obj ∧
       e ≫ ObjectProperty.homMk (pullback.snd (f.hom ≫ g.hom) g.hom) = f := by
   have hpb := AlgebraicSpaces.isPullback_fiberProduct B S hS (f ≫ g) g
   exact ⟨hpb.lift (𝟙 X) f (by simp),
-    isEtale_fiberProduct_lift B S hS _ _ _ (isEtale_id B S hS X.1) hg,
+    isEtale_fiberProduct_lift B S hS _ _ _ (isEtale_id B S hS X.obj) hg,
     congrArg (fun k : X ⟶ X => k.hom) (hpb.lift_fst _ _ _), hpb.lift_snd _ _ _⟩
 
 /-- **Stacks 0CG0**, étale postcomposition. A property of morphisms of algebraic spaces over `S`
@@ -117,9 +118,9 @@ theorem postcomp_of_etale
   obtain ⟨e, he, hfst, hsnd⟩ := exists_etale_section_fiberProduct B S hS f g hg
   refine (hP.iff_forall_exists_etale_smooth_neighborhood (f ≫ g)).mpr fun x => ?_
   refine ⟨Y, X, g, e, x, isSmooth_of_isEtale B S hS Z.property hg, he, ?_, ?_⟩
-  · change pointsMap B S hS X.1 (e.hom ≫ pullback.fst (f.hom ≫ g.hom) g.hom) x = x
+  · change pointsMap B S hS X.obj (e.hom ≫ pullback.fst (f.hom ≫ g.hom) g.hom) x = x
     rw [hfst]
-    exact congrFun (pointsMap_id B S hS X.1) x
+    exact congrFun (pointsMap_id B S hS X.obj) x
   · change P (e ≫ ObjectProperty.homMk (pullback.snd (f.hom ≫ g.hom) g.hom))
     rwa [hsnd]
 
@@ -167,20 +168,20 @@ theorem isLocalAtSource_etale
   obtain ⟨I, Xi, gi, rfl, -, -, hcover⟩ := hR
   refine ⟨fun hf _ _ ⟨i⟩ => hP.precomp_of_etale (gi i) f (hcover.etale i) hf, fun h => ?_⟩
   refine (hP.iff_forall_exists_etale_smooth_neighborhood f).2 fun x => ?_
-  have hx : x ∈ ⋃ i, Set.range (pointsMap B S hS (Xi i).1 (gi i).hom) := by
+  have hx : x ∈ ⋃ i, Set.range (pointsMap B S hS (Xi i).obj (gi i).hom) := by
     rw [hcover.jointly_surjective]
     exact Set.mem_univ _
   obtain ⟨i, xi, hxi⟩ := Set.mem_iUnion.mp hx
   let Z := AlgebraicSpaces.fiberProduct B S hS f (𝟙 Y)
   have sq := AlgebraicSpaces.isPullback_fiberProduct B S hS f (𝟙 Y)
-  let fst : Z ⟶ X := ObjectProperty.homMk (pullback.fst f.hom (𝟙 Y.1))
-  let snd : Z ⟶ Y := ObjectProperty.homMk (pullback.snd f.hom (𝟙 Y.1))
+  let fst : Z ⟶ X := ObjectProperty.homMk (pullback.fst f.hom (𝟙 Y.obj))
+  let snd : Z ⟶ Y := ObjectProperty.homMk (pullback.snd f.hom (𝟙 Y.obj))
   let e : Xi i ⟶ Z := sq.lift (gi i) (gi i ≫ f) (by simp)
   have e_fst : e ≫ fst = gi i := sq.lift_fst _ _ _
   have e_snd : e ≫ snd = gi i ≫ f := sq.lift_snd _ _ _
-  refine ⟨Y, Xi i, 𝟙 Y, e, xi, isSmooth_id_presheaf B S hS Y.1,
-    isEtale_fiberProduct_lift B S hS _ _ _ (hcover.etale i) (isEtale_id B S hS Y.1), ?_, ?_⟩
-  · change pointsMap B S hS (Xi i).1 (e ≫ fst).hom xi = x
+  refine ⟨Y, Xi i, 𝟙 Y, e, xi, isSmooth_id_presheaf B S hS Y.obj,
+    isEtale_fiberProduct_lift B S hS _ _ _ (hcover.etale i) (isEtale_id B S hS Y.obj), ?_, ?_⟩
+  · change pointsMap B S hS (Xi i).obj (e ≫ fst).hom xi = x
     exact e_fst ▸ hxi
   · change P (e ≫ snd)
     exact e_snd ▸ h ⟨i⟩

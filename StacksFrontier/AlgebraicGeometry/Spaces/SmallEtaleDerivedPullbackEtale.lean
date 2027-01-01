@@ -43,6 +43,14 @@ free modules, read in the model of `𝒪`-modules on the small étale site of ea
 * [Stacks Project, Tag 03LV](https://stacks.math.columbia.edu/tag/03LV)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePullback_additive
+attribute [local instance] AlgebraicGeometry.Space.pullbackModules_smallEtale_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -166,7 +174,7 @@ of `E` to the chart `V` has a strictly perfect model, so has its restriction to 
 `V'` mapping to `V`. -/
 theorem HasStrictlyPerfectModel.chartRestriction
     {E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))}
-    {V V' : SmallEtale B S hS X.1} (k : V' ⟶ V)
+    {V V' : SmallEtale B S hS X.obj} (k : V' ⟶ V)
     (hV : HasStrictlyPerfectModel B S hS
       ((smallEtaleDerivedModulePullback B S hS (chartToSpace B S hS X V)).obj E)) :
     HasStrictlyPerfectModel B S hS
@@ -180,10 +188,10 @@ theorem HasStrictlyPerfectModel.chartRestriction
 /-- **A perfect object has strictly perfect models on an étale covering of every chart.** -/
 theorem exists_hasStrictlyPerfectModel_chart_of_isPerfect
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) E)
-    (U : SmallEtale B S hS X.1) :
-    ∃ R : Presieve U, Sieve.generate R ∈ SmallEtale.topology B S hS X.1 U ∧
-      ∀ ⦃V : SmallEtale B S hS X.1⦄ (g : V ⟶ U), R g →
+    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) E)
+    (U : SmallEtale B S hS X.obj) :
+    ∃ R : Presieve U, Sieve.generate R ∈ SmallEtale.topology B S hS X.obj U ∧
+      ∀ ⦃V : SmallEtale B S hS X.obj⦄ (g : V ⟶ U), R g →
         HasStrictlyPerfectModel B S hS
           ((smallEtaleDerivedModulePullback B S hS (chartToSpace B S hS X V)).obj E) := by
   obtain ⟨E', hE', ⟨eE⟩⟩ := hE

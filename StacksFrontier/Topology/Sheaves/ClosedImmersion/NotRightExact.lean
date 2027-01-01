@@ -45,7 +45,7 @@ namespace ClosedImmersionSheaves
 
 open TopCat.Presheaf
 
-attribute [local implicit_reducible] TopCat.Sheaf TopCat.Presheaf.stalk
+attribute [local implicit_reducible] TopCat.Presheaf.stalk
   TopCat.Presheaf.stalkFunctor
 
 /-- **A two-point set is not a one-point set.** If `A` is a terminal object of `Type u` then the

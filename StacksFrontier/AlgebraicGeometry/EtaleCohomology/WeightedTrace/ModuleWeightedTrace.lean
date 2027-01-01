@@ -442,14 +442,16 @@ structure, on the sheafification unit.** The underlying morphism of abelian pres
 `f_{p!}F` to the sheafification unit of the presheaf of `Λ`-modules. -/
 public theorem toSheafify_comp_whiskerRight_fShriekModSheafifyIso_hom
     (F : ModuleSheaf.{u, v, max (u + 1) v} B X Λ) :
+    haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
     toSheafify (SmallEtale.topology B Y.obj Y.property)
-          ((finiteSupportPushforward.{u, max (u + 1) v} B f (fun _ => inferInstance)).1.obj
+          ((finiteSupportPushforward.{u, max (u + 1) v} B f (fun _ => inferInstance)).val.obj
             ((forgetModuleSheaf.{u, v, max (u + 1) v} B X Λ).obj F)) ≫
         Functor.whiskerRight (fShriekModSheafifyIso.{u, v, max (u + 1) v} B Λ f F).hom.hom
           (forget₂ (ModuleCat.{max (u + 1) v} Λ) AddCommGrpCat.{max (u + 1) v}) =
       Functor.whiskerRight (toSheafify (SmallEtale.topology B Y.obj Y.property)
           ((modFiniteSupportPresheaf.{u, v, max (u + 1) v} B Λ f).obj F))
         (forget₂ (ModuleCat.{max (u + 1) v} Λ) AddCommGrpCat.{max (u + 1) v}) := by
+  have := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
   let := preservesSheafification_forgetModuleCat.{u, v, max (u + 1) v} B Y Λ
   exact sheafComposeIso_hom_fac (SmallEtale.topology B Y.obj Y.property)
     (forget₂ (ModuleCat.{max (u + 1) v} Λ) AddCommGrpCat.{max (u + 1) v})
@@ -459,14 +461,16 @@ public theorem toSheafify_comp_whiskerRight_fShriekModSheafifyIso_hom
 `AlgebraicGeometry.SmallEtale.fShriekModSheafifyIso` backwards. -/
 public theorem whiskerRight_toSheafify_comp_whiskerRight_fShriekModSheafifyIso_inv
     (F : ModuleSheaf.{u, v, max (u + 1) v} B X Λ) :
+    haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
     Functor.whiskerRight (toSheafify (SmallEtale.topology B Y.obj Y.property)
             ((modFiniteSupportPresheaf.{u, v, max (u + 1) v} B Λ f).obj F))
           (forget₂ (ModuleCat.{max (u + 1) v} Λ) AddCommGrpCat.{max (u + 1) v}) ≫
         Functor.whiskerRight (fShriekModSheafifyIso.{u, v, max (u + 1) v} B Λ f F).inv.hom
           (forget₂ (ModuleCat.{max (u + 1) v} Λ) AddCommGrpCat.{max (u + 1) v}) =
       toSheafify (SmallEtale.topology B Y.obj Y.property)
-        ((finiteSupportPushforward.{u, max (u + 1) v} B f (fun _ => inferInstance)).1.obj
+        ((finiteSupportPushforward.{u, max (u + 1) v} B f (fun _ => inferInstance)).val.obj
           ((forgetModuleSheaf.{u, v, max (u + 1) v} B X Λ).obj F)) := by
+  have := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
   have hid : Functor.whiskerRight (fShriekModSheafifyIso.{u, v, max (u + 1) v} B Λ f F).hom.hom
         (forget₂ (ModuleCat.{max (u + 1) v} Λ) AddCommGrpCat.{max (u + 1) v}) ≫
       Functor.whiskerRight (fShriekModSheafifyIso.{u, v, max (u + 1) v} B Λ f F).inv.hom
@@ -484,7 +488,7 @@ public theorem whiskerRight_toSheafify_comp_whiskerRight_fShriekModSheafifyIso_i
       (toSheafify_comp_whiskerRight_fShriekModSheafifyIso_hom B Λ f F).symm).trans ?_
   exact (Category.assoc _ _ _).trans
     ((congrArg (fun m => toSheafify (SmallEtale.topology B Y.obj Y.property)
-        ((finiteSupportPushforward.{u, max (u + 1) v} B f (fun _ => inferInstance)).1.obj
+        ((finiteSupportPushforward.{u, max (u + 1) v} B f (fun _ => inferInstance)).val.obj
           ((forgetModuleSheaf.{u, v, max (u + 1) v} B X Λ).obj F)) ≫ m) hid).trans
       (Category.comp_id _))
 
@@ -498,6 +502,7 @@ public theorem presheafFiberModFiniteSupportStalkIso_eq (s : GeometricPoint Y.ob
     (F : ModuleSheaf.{u, v, max (u + 1) v} B X Λ) :
     presheafFiberModFiniteSupportStalkIso.{u, v} B Λ f F s =
       modFiniteSupportFiberIso.{u, v} B Λ f F s := by
+  have := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
   have key : (forget₂ (ModuleCat.{max (u + 1) v} Λ) AddCommGrpCat.{max (u + 1) v}).map
           ((geometricPointSitePoint B Y.obj Y.property s).presheafFiber.map
             (toSheafify (SmallEtale.topology B Y.obj Y.property)
@@ -513,7 +518,7 @@ public theorem presheafFiberModFiniteSupportStalkIso_eq (s : GeometricPoint Y.ob
           ((modFiniteSupportPresheaf.{u, v, max (u + 1) v} B Λ f).obj F) ≫
         (geometricPointSitePoint B Y.obj Y.property s).presheafFiber.map
           (toSheafify (SmallEtale.topology B Y.obj Y.property)
-            ((finiteSupportPushforward.{u, max (u + 1) v} B f (fun _ => inferInstance)).1.obj
+            ((finiteSupportPushforward.{u, max (u + 1) v} B f (fun _ => inferInstance)).val.obj
               ((forgetModuleSheaf.{u, v, max (u + 1) v} B X Λ).obj F))) := by
     have hA := forget₂_map_presheafFiber_map B Λ Y s
       (toSheafify (SmallEtale.topology B Y.obj Y.property)
@@ -955,7 +960,7 @@ public def modUnitWeightedSumSummand (w : X.obj → ℤ) (s : GeometricPoint Y.o
     ((modStalkFunctor.{u, v, max (u + 1) v} B Λ X (x.toGeometricPoint B f s)).obj
         (𝟙_ _) : Type _) →ₗ[Λ]
       ((modStalkFunctor.{u, v, max (u + 1) v} B Λ Y s).obj (𝟙_ _) : Type _) :=
-  w (x.1 default) •
+  w (x.val default) •
     ((Functor.Monoidal.εIso
           (modStalkFunctor.{u, v, max (u + 1) v} B Λ X (x.toGeometricPoint B f s))).inv ≫
         (Functor.Monoidal.εIso (modStalkFunctor.{u, v, max (u + 1) v} B Λ Y s)).hom).hom
@@ -968,7 +973,7 @@ public theorem modUnitWeightedSumSummand_apply (w : X.obj → ℤ) (s : Geometri
     (x : GeometricFiberPoint B f s)
     (a : (modStalkFunctor.{u, v, max (u + 1) v} B Λ X (x.toGeometricPoint B f s)).obj (𝟙_ _)) :
     modUnitWeightedSumSummand.{u, v} B Λ f w s x a =
-      w (x.1 default) •
+      w (x.val default) •
         (Functor.Monoidal.εIso (modStalkFunctor.{u, v, max (u + 1) v} B Λ Y s)).hom
           ((Functor.Monoidal.εIso (modStalkFunctor.{u, v, max (u + 1) v} B Λ X
             (x.toGeometricPoint B f s))).inv a) :=
@@ -992,7 +997,7 @@ public def modWeightedTraceStalkSummand (w : X.obj → ℤ)
     ((modStalkFunctor.{u, v, max (u + 1) v} B Λ X (x.toGeometricPoint B f s)).obj
         ((modPullback.{u, v, max (u + 1) v} B Λ f).obj G) : Type _) →ₗ[Λ]
       ((modStalkFunctor.{u, v, max (u + 1) v} B Λ Y s).obj G : Type _) :=
-  w (x.1 default) • (stalkPullbackFiberIso.{u, v} B Λ f s G x).inv.hom
+  w (x.val default) • (stalkPullbackFiberIso.{u, v} B Λ f s G x).inv.hom
 
 omit [LocallyOfFiniteType (B.inclusion.map f)] [LocallyQuasiFinite (B.inclusion.map f)] in
 /-- The summand of `AlgebraicGeometry.SmallEtale.modWeightedTraceStalkMap` on an element. -/
@@ -1002,7 +1007,7 @@ public theorem modWeightedTraceStalkSummand_apply (w : X.obj → ℤ)
     (a : (modStalkFunctor.{u, v, max (u + 1) v} B Λ X (x.toGeometricPoint B f s)).obj
       ((modPullback.{u, v, max (u + 1) v} B Λ f).obj G)) :
     modWeightedTraceStalkSummand.{u, v} B Λ f w G s x a =
-      w (x.1 default) • (stalkPullbackFiberIso.{u, v} B Λ f s G x).inv a :=
+      w (x.val default) • (stalkPullbackFiberIso.{u, v} B Λ f s G x).inv a :=
   rfl
 
 /-- **The weighted sum over the geometric fibre.** The summand indexed by a point `x̄` of the
@@ -1108,7 +1113,7 @@ public theorem εIso_inv_modUnitWeightedSum_modFiberStalkOf (w : X.obj → ℤ)
     (Functor.Monoidal.εIso (modStalkFunctor.{u, v, max (u + 1) v} B Λ Y s)).inv
         (modUnitWeightedSum.{u, v} B Λ f w s
           (modFiberStalkOf.{u, v} B Λ f s (𝟙_ _) x a)) =
-      w (x.1 default) •
+      w (x.val default) •
         (Functor.Monoidal.εIso (modStalkFunctor.{u, v, max (u + 1) v} B Λ X
           (x.toGeometricPoint B f s))).inv a := by
   rw [modUnitWeightedSum_modFiberStalkOf, modUnitWeightedSumSummand_apply, map_zsmul,
@@ -1470,7 +1475,7 @@ public theorem modUnitWeightedSum_comp_εIso_inv_modFiberStalkOf (w : X.obj → 
           (Functor.Monoidal.εIso
             (modStalkFunctor.{u, v, max (u + 1) v} B Λ Y s)).inv)
         (modFiberStalkOf.{u, v} B Λ f s (𝟙_ _) x a) =
-      w (x.1 default) •
+      w (x.val default) •
         (Functor.Monoidal.εIso (modStalkFunctor.{u, v, max (u + 1) v} B Λ X
           (x.toGeometricPoint B f s))).inv a := by
   rw [← εIso_inv_modUnitWeightedSum_modFiberStalkOf]

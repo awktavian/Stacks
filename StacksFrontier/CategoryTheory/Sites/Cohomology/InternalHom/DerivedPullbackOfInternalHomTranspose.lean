@@ -55,7 +55,7 @@ attribute [local instance] HasDerivedCategory.standard
 
 namespace AlgebraicGeometry.RingedToposSiteHom
 
-variable {X Y : RingedTopos.{u, u, u}}
+variable {X Y : RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
@@ -83,18 +83,18 @@ tensor product `Stacks.SheafOfModules.derivedTensorProductFunctor` that the deri
 and the bijection of Stacks 08J8 are stated over. -/
 def derivedPullbackTensorIsoInternal :
     Functor.uncurry.obj
-        (Stacks.SheafOfModules.derivedTensorProductFunctor (RingedTopos.toRingedSite Y)) ⋙
+        (Stacks.SheafOfModules.derivedTensorProductFunctor Y) ⋙
         derivedPullback h ≅
       (derivedPullback h).prod (derivedPullback h) ⋙
         Functor.uncurry.obj
-          (Stacks.SheafOfModules.derivedTensorProductFunctor (RingedTopos.toRingedSite X)) :=
+          (Stacks.SheafOfModules.derivedTensorProductFunctor X) :=
   Functor.isoWhiskerRight
-      (Functor.uncurry.mapIso (RingedSite.derivedTensorFunctorIso (RingedTopos.toRingedSite Y)))
+      (Functor.uncurry.mapIso (RingedSite.derivedTensorFunctorIso Y))
       (derivedPullback h) ≪≫
     Stacks.Sheaves.DerivedPullback.derivedPullbackTensorIso h hmos ≪≫
     Functor.isoWhiskerLeft ((derivedPullback h).prod (derivedPullback h))
       (Functor.uncurry.mapIso
-        (RingedSite.derivedTensorFunctorIso (RingedTopos.toRingedSite X))).symm
+        (RingedSite.derivedTensorFunctorIso X)).symm
 
 /-- Applying the underlying equivalence of an additive equivalence is applying it. Stated with
 the equivalence abstract, so that rewriting with it never compares the large types the
@@ -111,11 +111,11 @@ private theorem toEquiv_symm_apply' {α β : Type*} [Add α] [Add β] (e : α �
 theorem derivedPullbackTensorIsoInternal_inv_app
     (A B : DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))) :
     (derivedPullbackTensorIsoInternal h hmos).inv.app (A, B) =
-      (RingedSite.derivedTensorObjIso (RingedTopos.toRingedSite X)
+      (RingedSite.derivedTensorObjIso X
           ((derivedPullback h).obj A) ((derivedPullback h).obj B)).hom ≫
         ((Stacks.Sheaves.DerivedPullback.derivedPullbackTensorIso h hmos).app (A, B)).inv ≫
           (derivedPullback h).map
-            (RingedSite.derivedTensorObjIso (RingedTopos.toRingedSite Y) A B).inv := by
+            (RingedSite.derivedTensorObjIso Y A B).inv := by
   simp only [derivedPullbackTensorIsoInternal, Iso.trans_inv, NatTrans.comp_app, Category.assoc]
   rfl
 
@@ -124,12 +124,12 @@ theorem derivedPullbackSheafHomPairing_eq_homComparisonDatum
     (K L : DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))) :
     derivedPullbackSheafHomPairing h hmos K L =
       Stacks.Cohomology.DerivedInternalHomPullback.Transpose.homComparisonDatum (derivedPullback h)
-        (RingedSite.derivedSheafHomBifunctor (RingedTopos.toRingedSite Y))
+        (RingedSite.derivedSheafHomBifunctor Y)
         (Functor.uncurry.obj
-          (Stacks.SheafOfModules.derivedTensorProductFunctor (RingedTopos.toRingedSite Y)))
+          (Stacks.SheafOfModules.derivedTensorProductFunctor Y))
         (Functor.uncurry.obj
-          (Stacks.SheafOfModules.derivedTensorProductFunctor (RingedTopos.toRingedSite X)))
-        (fun A B C => (RingedSite.derivedCurryHomEquiv (RingedTopos.toRingedSite Y) A B C).toEquiv)
+          (Stacks.SheafOfModules.derivedTensorProductFunctor X))
+        (fun A B C => (RingedSite.derivedCurryHomEquiv Y A B C).toEquiv)
         (derivedPullbackTensorIsoInternal h hmos) K L := by
   rw [derivedPullbackSheafHomPairing,
     Stacks.Cohomology.DerivedInternalHomPullback.Transpose.homComparisonDatum,
@@ -146,14 +146,14 @@ theorem derivedPullbackSheafHomMap_eq_homComparison
     (K L : DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))) :
     derivedPullbackSheafHomMap h hmos K L =
       Stacks.Cohomology.DerivedInternalHomPullback.Transpose.homComparison (derivedPullback h)
-        (RingedSite.derivedSheafHomBifunctor (RingedTopos.toRingedSite Y))
-        (RingedSite.derivedSheafHomBifunctor (RingedTopos.toRingedSite X))
+        (RingedSite.derivedSheafHomBifunctor Y)
+        (RingedSite.derivedSheafHomBifunctor X)
         (Functor.uncurry.obj
-          (Stacks.SheafOfModules.derivedTensorProductFunctor (RingedTopos.toRingedSite Y)))
+          (Stacks.SheafOfModules.derivedTensorProductFunctor Y))
         (Functor.uncurry.obj
-          (Stacks.SheafOfModules.derivedTensorProductFunctor (RingedTopos.toRingedSite X)))
-        (fun A B C => (RingedSite.derivedCurryHomEquiv (RingedTopos.toRingedSite Y) A B C).toEquiv)
-        (fun A B C => (RingedSite.derivedCurryHomEquiv (RingedTopos.toRingedSite X) A B C).toEquiv)
+          (Stacks.SheafOfModules.derivedTensorProductFunctor X))
+        (fun A B C => (RingedSite.derivedCurryHomEquiv Y A B C).toEquiv)
+        (fun A B C => (RingedSite.derivedCurryHomEquiv X A B C).toEquiv)
         (derivedPullbackTensorIsoInternal h hmos) K L := by
   rw [derivedPullbackSheafHomMap, derivedPullbackSheafHomPairing_eq_homComparisonDatum,
     Stacks.Cohomology.DerivedInternalHomPullback.Transpose.homComparison, toEquiv_symm_apply']

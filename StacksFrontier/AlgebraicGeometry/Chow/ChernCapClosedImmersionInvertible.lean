@@ -109,10 +109,10 @@ theorem val_meromorphicDivisorCycle_eq_chernComponentCycle {V : Scheme.{u}} (q :
     ((meromorphicDivisorCycle C q hm hM s).val : AlgebraicCycle V ℤ) =
       ((chernComponentCycle C q hm hM s : CycleGroup C q m) : AlgebraicCycle V ℤ) := by
   refine Function.locallyFinsuppWithin.ext fun x => ?_
-  by_cases hx : ∃ Z : Stacks.Divisors.PrimeDivisor V, Z.genericPoint = x
+  by_cases hx : ∃ Z : AlgebraicGeometry.PrimeDivisor V, Z.genericPoint = x
   · obtain ⟨Z, rfl⟩ := hx
     rw [meromorphicDivisorCycle_genericPoint, chernComponentCycle_genericPoint]
-  · have hne : ∀ Z : Stacks.Divisors.PrimeDivisor V, Z.genericPoint ≠ x := fun Z hZ => hx ⟨Z, hZ⟩
+  · have hne : ∀ Z : AlgebraicGeometry.PrimeDivisor V, Z.genericPoint ≠ x := fun Z hZ => hx ⟨Z, hZ⟩
     rw [meromorphicDivisorCycle_eq_zero C q hm hM s x hne,
       chernComponentCycle_eq_zero C q hm hM s x hne]
 
@@ -174,11 +174,11 @@ theorem rationallyEquivalent_firstChernComponentCycleRule_pullbackComponentRule
   set N : (W.map p).subscheme.Modules :=
     (Scheme.Modules.pullback (W.map p).subschemeι).obj L with hNdef
   have hNinv : AlgebraicGeometry.SheafOfModules.IsInvertible (W.map p).subscheme.presheaf
-      (W.map p).subscheme.ringCatSheaf.2 N := isInvertible_presheaf_modulePullback L _
+      (W.map p).subscheme.ringCatSheaf.property N := isInvertible_presheaf_modulePullback L _
   have hNinv' : AlgebraicGeometry.SheafOfModules.IsInvertible (W.map p).subscheme.sheaf.obj
       (W.map p).subscheme.ringCatSheaf.property N := hNinv
   have hMinv : AlgebraicGeometry.SheafOfModules.IsInvertible W.subscheme.presheaf
-      W.subscheme.ringCatSheaf.2
+      W.subscheme.ringCatSheaf.property
       ((Scheme.Modules.pullback W.subschemeι).obj ((Scheme.Modules.pullback p).obj L)) :=
     isInvertible_presheaf_modulePullback ((Scheme.Modules.pullback p).obj L) _
   -- the section chosen on the image component, and its pullback
@@ -192,7 +192,7 @@ theorem rationallyEquivalent_firstChernComponentCycleRule_pullbackComponentRule
   have hτbasis : IsStalkBasis ((Scheme.Modules.pullback r).obj N)
       (genericPoint W.subscheme) τ := hσbasis.genericStalkPullback
   have hRinv : AlgebraicGeometry.SheafOfModules.IsInvertible W.subscheme.presheaf
-      W.subscheme.ringCatSheaf.2 ((Scheme.Modules.pullback r).obj N) :=
+      W.subscheme.ringCatSheaf.property ((Scheme.Modules.pullback r).obj N) :=
     isInvertible_presheaf_modulePullback N r
   have hτ : τ ≠ 0 :=
     hτbasis.ne_zero

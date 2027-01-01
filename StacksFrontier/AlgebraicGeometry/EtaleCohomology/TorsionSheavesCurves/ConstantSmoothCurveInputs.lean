@@ -91,9 +91,10 @@ theorem isUnit_natCast_of_ne_ringExpChar {ℓ : ℕ} (hℓ : ℓ.Prime) (h : ℓ
 /-- The `n`-th roots of unity of a ring isomorphic to a domain form a finite set. -/
 theorem finite_rootsOfUnitySubtype {R : Type*} [CommRing R] {S : Type*} [CommRing S] [IsDomain S]
     (e : R ≃+* S) (n : ℕ) [NeZero n] : Finite {f : Rˣ // f ^ n = 1} :=
-  Finite.of_injective (fun f => (⟨Units.map e.toRingHom.toMonoidHom f.1, (mem_rootsOfUnity n _).mpr
-      (by rw [← map_pow, f.2, map_one])⟩ : rootsOfUnity n S))
-    fun a b h => Subtype.ext (Units.ext (e.injective (congrArg (fun g => ((g.1 : Sˣ) : S)) h)))
+  Finite.of_injective (fun f =>
+      (⟨Units.map e.toRingHom.toMonoidHom f.val, (mem_rootsOfUnity n _).mpr
+      (by rw [← map_pow, f.property, map_one])⟩ : rootsOfUnity n S))
+    fun a b h => Subtype.ext (Units.ext (e.injective (congrArg (fun g => ((g.val : Sˣ) : S)) h)))
 
 end Field
 

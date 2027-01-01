@@ -196,24 +196,28 @@ spaces; the base component is the identification of the two base objects, and th
 cartesian because both of its horizontal arrows are invertible. -/
 def residueFiberHomVal
     (x y : (schemeDeformationCategoryProjection (Λ := Λ) (k := k) X).Fiber
-      (residueFieldObject.{u, u, u} Λ k)) : x.1 ⟶ y.1 := by
-  haveI hx : IsIso x.1.specialMap := isIso_specialMap_of_base_eq_residueFieldObject x.1 x.2
-  haveI hy : IsIso y.1.specialMap := isIso_specialMap_of_base_eq_residueFieldObject y.1 y.2
+      (residueFieldObject.{u, u, u} Λ k)) : x.val ⟶ y.val := by
+  haveI hx : IsIso x.val.specialMap :=
+    isIso_specialMap_of_base_eq_residueFieldObject x.val x.property
+  haveI hy : IsIso y.val.specialMap :=
+    isIso_specialMap_of_base_eq_residueFieldObject y.val y.property
   refine
-    { base := eqToHom (x.2.trans y.2.symm)
-      map := inv y.1.specialMap ≫ x.1.specialMap
+    { base := eqToHom (x.property.trans y.property.symm)
+      map := inv y.val.specialMap ≫ x.val.specialMap
       cartesian := ?_
       special_compat := by simp }
-  have := isIso_baseSpecMap_eqToHom (x.2.trans y.2.symm)
+  have := isIso_baseSpecMap_eqToHom (x.property.trans y.property.symm)
   refine IsPullback.of_horiz_isIso ⟨?_⟩
-  refine (cancel_epi y.1.specialMap).mp ?_
-  calc y.1.specialMap ≫ (inv y.1.specialMap ≫ x.1.specialMap) ≫ x.1.toBase
-      = x.1.specialMap ≫ x.1.toBase := by simp
-    _ = X.hom ≫ residueSpecMap x.1.base := x.1.specialCartesian.w
-    _ = X.hom ≫ residueSpecMap y.1.base ≫ baseSpecMap (eqToHom (x.2.trans y.2.symm)) := by
+  refine (cancel_epi y.val.specialMap).mp ?_
+  calc y.val.specialMap ≫ (inv y.val.specialMap ≫ x.val.specialMap) ≫ x.val.toBase
+      = x.val.specialMap ≫ x.val.toBase := by simp
+    _ = X.hom ≫ residueSpecMap x.val.base := x.val.specialCartesian.w
+    _ = X.hom ≫ residueSpecMap y.val.base ≫ baseSpecMap (eqToHom
+        (x.property.trans y.property.symm)) := by
         rw [residueSpecMap_naturality]
-    _ = y.1.specialMap ≫ y.1.toBase ≫ baseSpecMap (eqToHom (x.2.trans y.2.symm)) := by
-        rw [← Category.assoc, ← Category.assoc, y.1.specialCartesian.w]
+    _ = y.val.specialMap ≫ y.val.toBase ≫ baseSpecMap (eqToHom
+        (x.property.trans y.property.symm)) := by
+        rw [← Category.assoc, ← Category.assoc, y.val.specialCartesian.w]
 
 /-- The canonical arrow lies over the identity of the residue-field object, its base component
 being the identification of the two base objects. -/
@@ -223,8 +227,8 @@ theorem residueFiberHom_isHomLift
     (schemeDeformationCategoryProjection (Λ := Λ) (k := k) X).IsHomLift
       (𝟙 (residueFieldObject.{u, u, u} Λ k)) (residueFiberHomVal x y) := by
   refine IsHomLift.of_fac' _ (𝟙 (residueFieldObject.{u, u, u} Λ k))
-    (residueFiberHomVal x y) x.2 y.2 ?_
-  show eqToHom (x.2.trans y.2.symm) = _
+    (residueFiberHomVal x y) x.property y.property ?_
+  change eqToHom (x.property.trans y.property.symm) = _
   simp
 
 /-- The canonical arrow of the fibre over the residue field. -/
@@ -239,17 +243,18 @@ epi, and the base component is determined by the lifting condition. -/
 instance residueFiberHom_subsingleton
     (x y : (schemeDeformationCategoryProjection (Λ := Λ) (k := k) X).Fiber
       (residueFieldObject.{u, u, u} Λ k)) : Subsingleton (x ⟶ y) := by
-  have hy : IsIso y.1.specialMap := isIso_specialMap_of_base_eq_residueFieldObject y.1 y.2
+  have hy : IsIso y.val.specialMap :=
+    isIso_specialMap_of_base_eq_residueFieldObject y.val y.property
   refine ⟨fun f g => ?_⟩
   apply Functor.Fiber.hom_ext
   apply SchemeDeformationCategory.Hom.ext
-  · have := f.2
-    have := g.2
+  · have := f.property
+    have := g.property
     exact (IsHomLift.fac' (schemeDeformationCategoryProjection (Λ := Λ) (k := k) X)
       (𝟙 (residueFieldObject.{u, u, u} Λ k)) f.val).trans
       (IsHomLift.fac' (schemeDeformationCategoryProjection (Λ := Λ) (k := k) X)
         (𝟙 (residueFieldObject.{u, u, u} Λ k)) g.val).symm
-  · exact (cancel_epi y.1.specialMap).mp
+  · exact (cancel_epi y.val.specialMap).mp
       (f.val.special_compat.trans g.val.special_compat.symm)
 
 /-- Every arrow of the fibre over the residue field is invertible: the two composites are arrows

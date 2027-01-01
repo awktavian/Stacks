@@ -55,7 +55,7 @@ Beck--Chevalley comparison that needs a morphism of sites.  For the pullback
 is how the functor is *built*, so the comparison is definitional and the hypothesis disappears;
 left exactness of `f⁻¹`, which is what the point of the target site is constructed from, is a
 field of `MorphismOfTopoi`.  Nothing here is assumed about the underlying sites of `f` beyond
-the standing smallness of a `AlgebraicGeometry.RingedTopos.{u, u, u}`, which part (2) of
+the standing smallness of a `AlgebraicGeometry.RingedSite.{u, u, u}`, which part (2) of
 Stacks 00YA needs in order to produce a point of a site at all.
 
 **The chain, and what each link is.**  The statements are made for the four-field morphism of
@@ -87,7 +87,7 @@ stated for.  The last two agree on the nose for the structure sheaf of a ringed 
 sides being built from the same presheaf of commutative rings.  All three identifications hold
 by `rfl` and are used silently below.
 
-**Universes.**  Both ringed topoi are taken at `AlgebraicGeometry.RingedTopos.{u, u, u}`: the
+**Universes.**  Both ringed topoi are taken at `AlgebraicGeometry.RingedSite.{u, u, u}`: the
 objects, morphisms and sections universes agree.  The narrowing is forced independently by
 `SheafOfModules.pullback`, by both parts of Stacks 0DEN, and by part (2) of Stacks 00YA, whose
 reconstruction of a point of the site is stated for a site small in the universe of the sheaves
@@ -122,7 +122,7 @@ universe u
 
 namespace Stacks.Sheaves.DerivedPullback.StalkBaseChangeOfToposHom
 
-variable {X Y : AlgebraicGeometry.RingedTopos.{u, u, u}}
+variable {X Y : AlgebraicGeometry.RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [X.J.HasSheafCompose (forget RingCat.{u})] [Y.J.HasSheafCompose (forget RingCat.{u})]
@@ -301,7 +301,7 @@ Stacks 05V1 at `Ψ` and the algebraic half is the stalkwise formula for the exte
 scalars. -/
 @[stacks 05V5 "the formula `(f^*F)_p ≅ F_q ⊗_{O'_q} O_p` at a point `p` of the source site,
 naturally in the `O'`-module `F`, with `q = f ∘ p` the point of the target site induced by `p`;
-for an arbitrary morphism of ringed topoi, at `RingedTopos.{u, u, u}`"]
+for an arbitrary morphism of ringed topoi, at `RingedSite.{u, u, u}`"]
 def stalkFunctorIso :
     g.pullbackModules ⋙ Stacks.sheafModuleFiberOfCommRing Φ X.O ≅
       Stacks.sheafModuleFiberOfCommRing (targetPoint g Φ) Y.O ⋙
@@ -314,7 +314,7 @@ end Stacks.Sheaves.DerivedPullback.StalkBaseChangeOfToposHom
 
 namespace Stacks.Sheaves.DerivedPullback.StalkBaseChangeOfToposHom
 
-variable {X Y : AlgebraicGeometry.RingedTopos.{u, u, u}}
+variable {X Y : AlgebraicGeometry.RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [X.J.HasSheafCompose (forget RingCat.{u})] [Y.J.HasSheafCompose (forget RingCat.{u})]

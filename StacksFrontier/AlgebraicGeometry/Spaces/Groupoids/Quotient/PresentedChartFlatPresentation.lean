@@ -148,16 +148,16 @@ theorem relativeProperty_liftedChart
     {G : GroupoidInAlgebraicSpaces C S hS A} {W : BigFppfOver C S hS}
     (f : (schemeFibredCategory C S hS W).val ⥤ᵇ quotientStack G)
     (hP : ∀ (V : BigFppfOver C S hS)
-      (y : BigFppfOver C V.left.1 V.left.2 ⥤ (quotientStack G).obj)
+      (y : BigFppfOver C V.left.obj V.left.property ⥤ (quotientStack G).obj)
       (_hy : y ⋙ (quotientStack G).p = Over.map V.hom)
-      (F : (BigFppfOver C V.left.1 V.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace C V.left.1 V.left.2 F),
+      (F : (BigFppfOver C V.left.obj V.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace C V.left.obj V.left.property F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map V.hom)
           (schemeFibredCategory C S hS W).val.p (quotientStack G).p y f.toFunctor)
         (presheafOfCategories (F ⋙ typeToCat)).p) →
       P (algebraicSpaceMap C S hS V
-        ((spacesOverSmallerBaseFunctor C V.left.1 S V.left.2 hS V.hom).obj ⟨F, hF⟩))) :
+        ((spacesOverSmallerBaseFunctor C V.left.obj S V.left.property hS V.hom).obj ⟨F, hF⟩))) :
     RelativeProperty.{u, u + 1, u + 1} C S hS P (liftedChart f) :=
   relativeProperty_of_equivalences C S hS P
     (𝒳' := liftedSpaceStack (schemeSpace W))
@@ -188,16 +188,16 @@ theorem hasRelativeProperty_liftedChart_comp_cover
     (f : (schemeFibredCategory C S hS W).val ⥤ᵇ quotientStack G)
     (hf : IsRepresentableByAlgebraicSpaces C S hS f)
     (hP : ∀ (T : BigFppfOver C S hS)
-      (y : BigFppfOver C T.left.1 T.left.2 ⥤ (quotientStack G).obj)
+      (y : BigFppfOver C T.left.obj T.left.property ⥤ (quotientStack G).obj)
       (_hy : y ⋙ (quotientStack G).p = Over.map T.hom)
-      (F : (BigFppfOver C T.left.1 T.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace C T.left.1 T.left.2 F),
+      (F : (BigFppfOver C T.left.obj T.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace C T.left.obj T.left.property F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map T.hom)
           (schemeFibredCategory C S hS W).val.p (quotientStack G).p y f.toFunctor)
         (presheafOfCategories (F ⋙ typeToCat)).p) →
       P (algebraicSpaceMap C S hS T
-        ((spacesOverSmallerBaseFunctor C T.left.1 S T.left.2 hS T.hom).obj ⟨F, hF⟩)))
+        ((spacesOverSmallerBaseFunctor C T.left.obj S T.left.property hS T.hom).obj ⟨F, hF⟩)))
     (b : V ⟶ W)
     (hb : P (schemeSpaceMap b :
       schemeSpace V ⟶
@@ -248,16 +248,16 @@ def ChartRelativeProperty (C : BigFppfSite.{u}) (S : Scheme.{u}) (hS : C.Contain
     {W : BigFppfOver C S hS}
     (f : (schemeFibredCategory C S hS W).val ⥤ᵇ quotientStack G) : Prop :=
   ∀ (T : BigFppfOver C S hS)
-    (y : BigFppfOver C T.left.1 T.left.2 ⥤ (quotientStack G).obj)
+    (y : BigFppfOver C T.left.obj T.left.property ⥤ (quotientStack G).obj)
     (_hy : y ⋙ (quotientStack G).p = Over.map T.hom)
-    (F : (BigFppfOver C T.left.1 T.left.2)ᵒᵖ ⥤ Type u)
-    (hF : IsAlgebraicSpace C T.left.1 T.left.2 F),
+    (F : (BigFppfOver C T.left.obj T.left.property)ᵒᵖ ⥤ Type u)
+    (hF : IsAlgebraicSpace C T.left.obj T.left.property F),
     Nonempty (StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map T.hom)
         (schemeFibredCategory C S hS W).val.p (quotientStack G).p y f.toFunctor)
       (presheafOfCategories (F ⋙ typeToCat)).p) →
     P (algebraicSpaceMap C S hS T
-      ((spacesOverSmallerBaseFunctor C T.left.1 S T.left.2 hS T.hom).obj ⟨F, hF⟩))
+      ((spacesOverSmallerBaseFunctor C T.left.obj S T.left.property hS T.hom).obj ⟨F, hF⟩))
 
 /-- **A chart of a quotient stack refined by an fppf cover is a surjective, flat, locally
 finitely presented presentation.** Let `f : (Sch/W)_{fppf} ⟶ [U/R]` be a 1-morphism

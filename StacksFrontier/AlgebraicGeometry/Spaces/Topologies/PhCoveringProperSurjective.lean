@@ -121,44 +121,44 @@ theorem exists_properSurjective_hQuasiProjective_schemeCover_of_isProper_toAffin
   let Qt : AlgebraicSpaces B (Spec A) hA := eqv.inverse.obj Qobj
   let cIso : (spacesOverSmallerBaseFunctor B (Spec A) S hA hS g₀).obj Qt ≅ Qobj :=
     eqv.counitIso.app Qobj
-  let cOver : ((spacesOverSmallerBaseFunctor B (Spec A) S hA hS g₀).obj Qt).1 ≅ (Over.mk q' :
+  let cOver : ((spacesOverSmallerBaseFunctor B (Spec A) S hA hS g₀).obj Qt).obj ≅ (Over.mk q' :
       Over (yoneda.obj U' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)) :=
     (ObjectProperty.ι P₀).mapIso cIso
-  let cLeft : ((spacesOverSmallerBaseFunctor B (Spec A) S hA hS g₀).obj Qt).1.left ≅ Q :=
+  let cLeft : ((spacesOverSmallerBaseFunctor B (Spec A) S hA hS g₀).obj Qt).obj.left ≅ Q :=
     (Over.forget (yoneda.obj U' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)).mapIso cOver
   have hcw : cLeft.hom ≫ q' =
-      ((spacesOverSmallerBaseFunctor B (Spec A) S hA hS g₀).obj Qt).1.hom := Over.w cOver.hom
+      ((spacesOverSmallerBaseFunctor B (Spec A) S hA hS g₀).obj Qt).obj.hom := Over.w cOver.hom
   -- The lower-shriek extension along `g₀`, and the comparison of `Λ Q̃` with `Q`.
-  let fIso : (OverShriek.relocalizePresheafFunctor g₀).obj Qt.1 ≅
-      ((spacesOverSmallerBaseFunctor B (Spec A) S hA hS g₀).obj Qt).1.left :=
+  let fIso : (OverShriek.relocalizePresheafFunctor g₀).obj Qt.obj ≅
+      ((spacesOverSmallerBaseFunctor B (Spec A) S hA hS g₀).obj Qt).obj.left :=
     ((spacesOverSmallerBaseFunctorForgetIso B (Spec A) S hA hS g₀).app Qt).symm
-  let lam : (OverShriek.relocalizePresheafFunctor g₀).obj Qt.1 ⟶ Q := (fIso ≪≫ cLeft).hom
+  let lam : (OverShriek.relocalizePresheafFunctor g₀).obj Qt.obj ⟶ Q := (fIso ≪≫ cLeft).hom
   have : IsIso lam := (fIso ≪≫ cLeft).isIso_hom
-  have hlam : lam ≫ q' = OverShriek.relocalizeToYoneda g₀ Qt.1 :=
+  have hlam : lam ≫ q' = OverShriek.relocalizeToYoneda g₀ Qt.obj :=
     (Category.assoc fIso.hom cLeft.hom q').trans
       ((congrArg (fun z ↦ fIso.hom ≫ z) hcw).trans
         (relocalizeToYoneda_eq B (Spec A) S hA hS g₀ Qt))
   -- Properness of the structural morphism of `Q̃` over the smaller base.
-  have hstructS : IsProper B S hS (OverShriek.relocalizeToYoneda g₀ Qt.1) := by
+  have hstructS : IsProper B S hS (OverShriek.relocalizeToYoneda g₀ Qt.obj) := by
     rw [← hlam]
     exact (isProper_isIso_comp_iff B S hS lam q').mpr hq'
   have : IsIso (OverShriek.relocalizeToYoneda g₀
       (yoneda.obj (Over.mk (𝟙 (B.obj hA))) : (BigFppfOver B (Spec A) hA)ᵒᵖ ⥤ Type u)) :=
     isIso_relocalizeToYoneda_yonedaId B (Spec A) S hA hS g₀
-  have hstruct : IsProper B (Spec A) hA (toYonedaId B (Spec A) hA Qt.1) := by
-    refine (isProper_relocalize_iff B (Spec A) hA S hS g₀ Qt.2
+  have hstruct : IsProper B (Spec A) hA (toYonedaId B (Spec A) hA Qt.obj) := by
+    refine (isProper_relocalize_iff B (Spec A) hA S hS g₀ Qt.property
       (isAlgebraicSpace_yoneda B (Spec A) hA (Over.mk (𝟙 (B.obj hA))))
-      (toYonedaId B (Spec A) hA Qt.1)).mp ?_
+      (toYonedaId B (Spec A) hA Qt.obj)).mp ?_
     refine (isProper_comp_isIso_iff B S hS
-      ((OverShriek.relocalizePresheafFunctor g₀).map (toYonedaId B (Spec A) hA Qt.1))
+      ((OverShriek.relocalizePresheafFunctor g₀).map (toYonedaId B (Spec A) hA Qt.obj))
       (OverShriek.relocalizeToYoneda g₀
         (yoneda.obj (Over.mk (𝟙 (B.obj hA))) : (BigFppfOver B (Spec A) hA)ᵒᵖ ⥤ Type u))).mp ?_
-    rw [relocalizeToYoneda_eq_map_toYonedaId B (Spec A) S hA hS g₀ Qt.1]
+    rw [relocalizeToYoneda_eq_map_toYonedaId B (Spec A) S hA hS g₀ Qt.obj]
     exact hstructS
   -- Chow's lemma over `Spec A`.
   obtain ⟨V', p, hpProper, hpSurj, hpHqp⟩ :=
-    hasChowSchemeCover_of_isSeparated_isFiniteType B A hA Qt.1 Qt.2
-      (toYonedaId B (Spec A) hA Qt.1) hstruct.1 hstruct.2.1
+    hasChowSchemeCover_of_isSeparated_isFiniteType B A hA Qt.obj Qt.property
+      (toYonedaId B (Spec A) hA Qt.obj) hstruct.1 hstruct.2.1
   -- Carry the cover back to the base `S`.
   let yIso := relocalizedYonedaIso B (B.obj hA) (B.obj hS) g₀ V'
   refine ⟨(Over.map g₀).obj V',
@@ -166,7 +166,7 @@ theorem exists_properSurjective_hQuasiProjective_schemeCover_of_isProper_toAffin
     ⟨Spec A, B.inclusion.map V'.hom, inferInstance, hpHqp⟩⟩
   · have h1 : IsProper B S hS ((OverShriek.relocalizePresheafFunctor g₀).map p) :=
       (isProper_relocalize_iff B (Spec A) hA S hS g₀
-        (isAlgebraicSpace_yoneda B (Spec A) hA V') Qt.2 p).mpr hpProper
+        (isAlgebraicSpace_yoneda B (Spec A) hA V') Qt.property p).mpr hpProper
     have h2 : IsProper B S hS ((OverShriek.relocalizePresheafFunctor g₀).map p ≫ lam) :=
       (isProper_comp_isIso_iff B S hS
         ((OverShriek.relocalizePresheafFunctor g₀).map p) lam).mpr h1
@@ -261,7 +261,7 @@ theorem isPHCovering_of_isProper_isSurjective
   have hmSurj : _root_.AlgebraicGeometry.Surjective ((BigFppfOver.toScheme B S hS).map m) :=
     hmOf (@_root_.AlgebraicGeometry.Surjective.{u}) (by
       rw [hm]
-      exact (presheafSurjective_iff_isSurjective_yoneda B S hS Us.1 Us.property V
+      exact (presheafSurjective_iff_isSurjective_yoneda B S hS Us.obj Us.property V
         (ρ ≫ pullback.snd f a)).mpr hcompSurj)
   -- A finite affine open covering of `V` is a standard ph covering of `U`.
   let : _root_.AlgebraicGeometry.IsProper ((BigFppfOver.toScheme B S hS).map m) := hmProper
@@ -290,7 +290,7 @@ theorem isPHCovering_of_isProper_isSurjective
       hVAff ((BigFppfOver.toScheme B S hS).map m) (fun i ↦ VA.f i) hmProper hmSurj
       hVOpen VA.iUnion_range ?_
     intro i
-    show VA.f i ≫ (BigFppfOver.toScheme B S hS).map m =
+    change VA.f i ≫ (BigFppfOver.toScheme B S hS).map m =
       (BigFppfOver.toScheme B S hS).map (r i) ≫ (BigFppfOver.toScheme B S hS).map m
     rw [hr i]
   have hpc : pullback.fst f a ≫ f = pullback.snd f a ≫ a := pullback.condition
@@ -301,7 +301,7 @@ theorem isPHCovering_of_isProper_isSurjective
           (congrArg (fun z ↦ z ≫ a) hm.symm)))
   refine ⟨E, hstandard, ⟨⟨fun _ ↦ (), fun i ↦ yoneda.map (r i) ≫ ρ ≫ pullback.fst f a, ?_⟩⟩⟩
   intro i
-  show (yoneda.map (r i) ≫ ρ ≫ pullback.fst f a) ≫ f = yoneda.map (r i ≫ m) ≫ a
+  change (yoneda.map (r i) ≫ ρ ≫ pullback.fst f a) ≫ f = yoneda.map (r i ≫ m) ≫ a
   exact (Category.assoc (yoneda.map (r i)) (ρ ≫ pullback.fst f a) f).trans
     ((congrArg (fun z ↦ yoneda.map (r i) ≫ z) hcond).trans
       ((Category.assoc (yoneda.map (r i)) (yoneda.map m) a).symm.trans

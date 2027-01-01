@@ -58,6 +58,10 @@ All in the namespace `Stacks.Models.RegularProperModelSituation`:
 * [Stacks Project, Section 0CEI](https://stacks.math.columbia.edu/tag/0CEI)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Stacks.Picard
@@ -95,10 +99,10 @@ private theorem natCard_torsionBy_le_pow_finrank_of_injOn (ℓ : ℕ) [Fact ℓ.
   rw [← natCard_torsionBy_eq_pow]
   refine Nat.card_le_card_of_injective
     (fun x => (⟨f x, ?_⟩ : AddSubgroup.torsionBy B (ℓ : ℤ))) fun x y hxy => ?_
-  · show (ℓ : ℤ) • f x = 0
+  · change (ℓ : ℤ) • f x = 0
     rw [← map_zsmul]
-    exact (congrArg f x.2).trans (map_zero f)
-  · exact Subtype.ext (hf x.2 y.2 (congrArg Subtype.val hxy))
+    exact (congrArg f x.property).trans (map_zero f)
+  · exact Subtype.ext (hf x.property y.property (congrArg Subtype.val hxy))
 
 /-- In an exact sequence `0 ⟶ M ⟶ N ⟶ Q` of abelian groups with `N` and `Q` finite,
 `|N| ≤ |M| |Q|`. -/
@@ -126,8 +130,8 @@ private theorem finite_torsionBy_of_moduleFinite (H : Type*) [AddCommGroup H] [M
     ((AddGroup.fg_iff_addSubgroup_fg P).2 (by simpa [P] using Submodule.fg_toAddSubgroup hS))
   exact Module.finite_of_fg_torsion P fun x =>
     ⟨⟨n, mem_nonZeroDivisors_iff_ne_zero.mpr hn⟩, Subtype.ext (by
-      show n • (x : H) = 0
-      exact x.2)⟩
+      change n • (x : H) = 0
+      exact x.property)⟩
 
 end TorsionCount
 
@@ -142,14 +146,14 @@ theorem isField_stalk_specialFiberComponentGenericPoint_of_isReduced [IsReduced 
     (Z : irreducibleComponents S.specialFiber) :
     IsField (S.specialFiber.presheaf.stalk (S.specialFiberComponentGenericPoint Z)) := by
   set ξ := S.specialFiberComponentGenericPoint Z
-  have hclosure : closure ({ξ} : Set S.specialFiber) = Z.1 := by
-    show closure {(S.specialFiberComponentι Z) (genericPoint _)} = _
+  have hclosure : closure ({ξ} : Set S.specialFiber) = Z.val := by
+    change closure {(S.specialFiberComponentι Z) (genericPoint _)} = _
     rw [← Set.image_singleton,
       (S.specialFiberComponentι Z).isClosedEmbedding.closure_image_eq, genericPoint_closure,
       Set.image_univ, range_specialFiberComponentι]
-  have hgen : IsGenericPoint ξ Z.1 := hclosure
+  have hgen : IsGenericPoint ξ Z.val := hclosure
   have hmax : IsMax ξ := fun w hw =>
-    le_of_eq (Topology.eq_of_specializes_isGenericPoint (hclosure ▸ Z.2) hgen hw)
+    le_of_eq (Topology.eq_of_specializes_isGenericPoint (hclosure ▸ Z.property) hgen hw)
   have hdim : ringKrullDim (S.specialFiber.presheaf.stalk ξ) = 0 := by
     rw [ringKrullDim_stalk_eq_coheight]
     simpa only [WithBot.coe_zero] using
@@ -272,7 +276,7 @@ theorem isAtWorstNodalOfRelativeDimensionOne_of_picardTorsion_local
     S.topologicalKrullDim_specialFiber ⟨x⟩
   obtain ⟨hkfd, hk6⟩ := h0CE6 S.k S.specialFiberToSpec hdimk.le ℓ hℓunit
   have := hkfd
-  set dk := Module.finrank (ZMod ℓ) (AddSubgroup.torsionBy (ofScheme S.specialFiber) (ℓ : ℤ))
+  let dk := Module.finrank (ZMod ℓ) (AddSubgroup.torsionBy (ofScheme S.specialFiber) (ℓ : ℤ))
   have hXk := natCard_torsionBy_le_pow_finrank_of_injOn (A := ofScheme S.X)
     (B := ofScheme S.specialFiber) ℓ (schemePullbackClassHom S.specialFiberι) hinjk
   -- [Stacks, Tag 0CEA]
@@ -306,9 +310,9 @@ theorem isAtWorstNodalOfRelativeDimensionOne_of_picardTorsion_local
     exact htop
   have hsmZ := S.smooth_specialFiberComponentToSpec_of_eq x hx hsm n e heq hmult hmin
   -- the geometric special fibre
-  set kbar := AlgebraicClosure S.k
-  set a := Spec.map (CommRingCat.ofHom (algebraMap S.k kbar))
-  set Y := pullback S.specialFiberToSpec a
+  let kbar := AlgebraicClosure S.k
+  let a := Spec.map (CommRingCat.ofHom (algebraMap S.k kbar))
+  let Y := pullback S.specialFiberToSpec a
   let : Y.Over (Spec (.of kbar)) := ⟨pullback.snd _ _⟩
   have hYred : IsReduced Y := S.isReduced_pullback_specialFiberToSpec_of_smooth hsmZ kbar
   have : IsProper (Y ↘ Spec (.of kbar)) := inferInstanceAs (IsProper (pullback.snd _ _))

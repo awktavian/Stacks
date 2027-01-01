@@ -180,7 +180,7 @@ theorem isNormalRing_adicCompletion_stalk_of_isProper_of_isSurjective
   have : _root_.AlgebraicGeometry.IsNoetherian Vs := {}
   let A := Vs.presheaf.stalk v
   have : IsIntegrallyClosed A := IsNormal.stalk_normal v
-  have hA : B.Contains (Spec (.of A)) := @BigFppfSite.contains_spec_stalk B Vs V.left.2 _ v
+  have hA : B.Contains (Spec (.of A)) := @BigFppfSite.contains_spec_stalk B Vs V.left.property _ v
   let hmap : B.obj hA ⟶ B.obj hS := ObjectProperty.homMk (Vs.fromSpecStalk v ≫ V.hom.hom)
   let T : BigFppfOver B S hS := Over.mk hmap
   let τ : T ⟶ V := Over.homMk (ObjectProperty.homMk (Vs.fromSpecStalk v)) rfl
@@ -231,7 +231,7 @@ theorem isNormalRing_adicCompletion_henselianLocalRing_of_isProper
   let := stalkAlgebra B S hS N hN y hNdec E
   have := henselianLocalRing_isHenselization B S hS N hN y hNdec E
   obtain ⟨e, -⟩ := StacksDraft.exists_adicCompletion_ringEquiv_of_isHenselization
-    (R := E.scheme.left.1.presheaf.stalk E.point)
+    (R := E.scheme.left.obj.presheaf.stalk E.point)
     (H := (henselianLocalRing B S hS N hN y hNdec : Type (u + 1)))
   exact IsNormalRing.congr e hstalk
 

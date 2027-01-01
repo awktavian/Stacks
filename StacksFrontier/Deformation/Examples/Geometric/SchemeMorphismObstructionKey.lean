@@ -74,7 +74,7 @@ theorem ideal_compat_of_mem_span {V : Opens Z.carrier} {S : Set ↥(P.sheaf.obj.
         q.hom.app (Opposite.op V) (P.reduction.hom.app (Opposite.op V) a) :=
       congrArg (fun t => (t.hom.app (Opposite.op V)).hom a) hφ
     have hsm := P.ideal.app_smul (Opposite.op V) a ⟨x, hxk⟩
-    show (φ.hom.app (Opposite.op V)).hom (a * x) = _
+    change (φ.hom.app (Opposite.op V)).hom (a * x) = _
     rw [map_mul, ihx hxk, D.smul_inr (Opposite.op V) _ _ _ hb]
     exact congrArg (D.ι.app (Opposite.op V)) hsm.symm
 
@@ -95,7 +95,7 @@ theorem ideal_compat_of_generators {I : Type*} (u : I → ↥(P.sheaf.obj.obj (O
     (V : (Opens Z.carrier)ᵒᵖ) (z : ↥(kernelIdeal P.reduction.hom V)) :
     φ.hom.app V z = D.ι.app V (P.ideal.app V z) := by
   obtain ⟨V⟩ := V
-  obtain ⟨J, W, hW, hcov, hz⟩ := hgen V z.1 z.2
+  obtain ⟨J, W, hW, hcov, hz⟩ := hgen V z.val z.property
   have hres1 : ∀ {V₁ V₂ : Opens Z.carrier} (e : V₂ ≤ V₁) (y : ↥(P.sheaf.obj.obj (Opposite.op V₁))),
       (D.B'.obj.map (homOfLE e).op).hom (φ.hom.app (Opposite.op V₁) y) =
         φ.hom.app (Opposite.op V₂) ((P.sheaf.obj.map (homOfLE e).op).hom y) := fun e y =>
@@ -105,12 +105,13 @@ theorem ideal_compat_of_generators {I : Type*} (u : I → ↥(P.sheaf.obj.obj (O
       (D.B'.obj.map (homOfLE e).op).hom
           (D.ι.app (Opposite.op V₁) (P.ideal.app (Opposite.op V₁) y)) =
         D.ι.app (Opposite.op V₂) (P.ideal.app (Opposite.op V₂)
-          ⟨(P.sheaf.obj.map (homOfLE e).op).hom y.1,
-            Stacks.Sites.Conormal.map_kernel P.reduction.hom (homOfLE e).op y.2⟩) := fun e y =>
+          ⟨(P.sheaf.obj.map (homOfLE e).op).hom y.val,
+            Stacks.Sites.Conormal.map_kernel P.reduction.hom (homOfLE e).op
+                y.property⟩) := fun e y =>
     (D.ι.app_map (homOfLE e).op (P.ideal.app _ y)).symm.trans
       (congrArg (D.ι.app _) (P.ideal.app_map (homOfLE e).op y).symm)
   refine TopCat.Sheaf.eq_of_locally_eq' D.B' W V (fun j => homOfLE (hW j)) hcov _ _ fun j => ?_
-  refine (hres1 (hW j) z.1).trans (Eq.trans ?_ (hres2 (hW j) z).symm)
+  refine (hres1 (hW j) z.val).trans (Eq.trans ?_ (hres2 (hW j) z).symm)
   refine D.ideal_compat_of_mem_span P φ hφ ?_ (hz j) _
   rintro _ ⟨m, rfl⟩
   refine ⟨Stacks.Sites.Conormal.map_kernel P.reduction.hom (homOfLE le_top).op (hu m), ?_⟩
@@ -153,7 +154,7 @@ theorem homOverEquiv_unit_app {Z W : RingedSpace.{u, u}} (β : Z.carrier ⟶ W.c
   subst h
   have hu := congrArg (fun m => (m.hom.app (Opposite.op U)).hom t)
     (Stacks.SheafOfModules.unit_comp_map_ringedSpaceStructureMap χ)
-  simp only [homOverEquiv, Equiv.coe_fn_mk, eqToHom_refl, Category.id_comp,
+  simp only [homOverEquiv, eqToHom_refl,
     Z.presheaf.map_id, CommRingCat.id_apply]
   exact hu
 
@@ -241,26 +242,28 @@ variable {X Y : Scheme.{u}} (f : X ⟶ Y)
 /-- A morphism of total spaces lies over `Spec` of the base of the target deformation, read
 through the identification of the base of the source with it, exactly when it lies over
 `Spec k[M]` for the rebased structure morphisms. -/
-theorem comp_toBase_eq_iff_rebase (b : xε.1.scheme ⟶ yε.1.scheme) :
-    b ≫ yε.1.toBase = deformationAmbientToBase xε.1 (eqToHom (yε.2.trans xε.2.symm)) ↔
-      b ≫ (yε.1.rebase yε.2).toBase = (xε.1.rebase xε.2).toBase := by
+theorem comp_toBase_eq_iff_rebase (b : xε.val.scheme ⟶ yε.val.scheme) :
+    b ≫ yε.val.toBase = deformationAmbientToBase xε.val (eqToHom
+        (yε.property.trans xε.property.symm)) ↔
+      b ≫ (yε.val.rebase yε.property).toBase = (xε.val.rebase xε.property).toBase := by
   rw [SchemeDeformationCategory.rebase_toBase, SchemeDeformationCategory.rebase_toBase,
     deformationAmbientToBase, baseSpecMap_eqToHom]
   exact ⟨fun h => (Category.assoc _ _ _).symm.trans
-      ((congrArg (· ≫ eqToHom (congrArg baseSpec yε.2)) h).trans (by simp)),
-    fun h => by simpa using congrArg (· ≫ eqToHom (congrArg baseSpec yε.2.symm)) h⟩
+      ((congrArg (· ≫ eqToHom (congrArg baseSpec yε.property)) h).trans (by simp)),
+    fun h => by simpa using congrArg (· ≫ eqToHom (congrArg baseSpec yε.property.symm)) h⟩
 
 /-- **The global lifts of `f` over `Spec k[M]` are the lifts over `Spec k` agreeing on the
 functions `(0, m)`.** A morphism `b : X' ⟶ Y'` restricting to `f` lies over `Spec k[M]` exactly
 when it lies over `Spec k` and pulls the function `(0, m)` of `Y'` back to that of `X'`, for every
 `m ∈ M`. -/
 def globalLiftsOverBaseEquivField :
-    globalLiftsOverBase f xε.1 yε.1 (eqToHom (yε.2.trans xε.2.symm)) ≃
-      { b : xε.1.scheme ⟶ yε.1.scheme //
+    globalLiftsOverBase f xε.val yε.val (eqToHom (yε.property.trans xε.property.symm)) ≃
+      { b : xε.val.scheme ⟶ yε.val.scheme //
         (b ≫ schemeMorphismPushStructure pY yε = schemeMorphismPushStructure pX xε ∧
-          xε.1.specialMap ≫ b = f ≫ yε.1.specialMap) ∧
-        ∀ m : M, b.appTop ((yε.1.rebase yε.2).toBase.appTop (squareZeroSpecFunction (Λ := Λ) M m)) =
-          (xε.1.rebase xε.2).toBase.appTop (squareZeroSpecFunction (Λ := Λ) M m) } :=
+          xε.val.specialMap ≫ b = f ≫ yε.val.specialMap) ∧
+        ∀ m : M, b.appTop ((yε.val.rebase yε.property).toBase.appTop
+            (squareZeroSpecFunction (Λ := Λ) M m)) =
+          (xε.val.rebase xε.property).toBase.appTop (squareZeroSpecFunction (Λ := Λ) M m) } :=
   Equiv.subtypeEquivRight fun b => by
     rw [comp_toBase_eq_iff_rebase]
     exact ⟨fun ⟨h, hs⟩ => ⟨⟨(Category.assoc _ _ _).symm.trans
@@ -271,8 +274,8 @@ def globalLiftsOverBaseEquivField :
 variable {f} in
 /-- The special fibres and `f` form a commutative square over `Spec k`. -/
 theorem specialMap_comp_pushStructure_eq (hf : f ≫ pY = pX) :
-    xε.1.specialMap ≫ schemeMorphismPushStructure pX xε =
-      f ≫ yε.1.specialMap ≫ schemeMorphismPushStructure pY yε := by
+    xε.val.specialMap ≫ schemeMorphismPushStructure pX xε =
+      f ≫ yε.val.specialMap ≫ schemeMorphismPushStructure pY yε := by
   rw [specialMap_comp_schemeMorphismPushStructure, specialMap_comp_schemeMorphismPushStructure, hf]
 
 variable {f} in
@@ -283,7 +286,8 @@ theorem schemeMorphismPushBase_eq (hf : f ≫ pY = pX) :
         (TopCat.Sheaf.pullback CommRingCat.{u} t.toLRSHom.toShHom.hom.base).obj
           (baseSpec (residueFieldBase Λ k)).toRingedSpace.sheaf)
         ((specialMap_comp_schemeMorphismPushStructure pX xε).trans hf.symm).symm) ≫
-      Scheme.liftSourceBaseMap xε.1.specialMap yε.1.specialMap (schemeMorphismPushStructure pX xε)
+      Scheme.liftSourceBaseMap xε.val.specialMap yε.val.specialMap
+        (schemeMorphismPushStructure pX xε)
         (schemeMorphismPushStructure pY yε) f (specialMap_comp_pushStructure_eq xε yε hf) := by
   rw [schemeMorphismPushBase, Scheme.liftSourceBaseMap, eqToHom_trans_assoc]
   rfl
@@ -293,55 +297,55 @@ variable {f} in
 thickened structure sheaf of the source.** `Scheme.liftsEquivSheafHom` at `T = Spec k`,
 transported along `thickenedSheafIsoInverseImage`. -/
 def schemeMorphismSheafLiftEquiv (hf : f ≫ pY = pX) :
-    { b : xε.1.scheme ⟶ yε.1.scheme //
+    { b : xε.val.scheme ⟶ yε.val.scheme //
         b ≫ schemeMorphismPushStructure pY yε = schemeMorphismPushStructure pX xε ∧
-          xε.1.specialMap ≫ b = f ≫ yε.1.specialMap } ≃
-      { φ : Scheme.liftSource yε.1.specialMap f ⟶
+          xε.val.specialMap ≫ b = f ≫ yε.val.specialMap } ≃
+      { φ : Scheme.liftSource yε.val.specialMap f ⟶
           (fiberSolution (maximalIdeal_squareZeroExtensionArtinian_pow_two (Λ := Λ) M)
             xε).thickenedSheaf //
         φ ≫ (fiberSolution (maximalIdeal_squareZeroExtensionArtinian_pow_two (Λ := Λ) M)
               xε).thickenedSheafReduction =
-            Scheme.liftSourceReduction yε.1.specialMap f ≫
+            Scheme.liftSourceReduction yε.val.specialMap f ≫
               Stacks.SheafOfModules.ringedSpaceStructureMap f.toLRSHom.toShHom ∧
           schemeMorphismPushBase f pY yε ≫ φ =
             eqToHom (congrArg (fun t : X ⟶ baseSpec (residueFieldBase Λ k) =>
               (TopCat.Sheaf.pullback CommRingCat.{u} t.toLRSHom.toShHom.hom.base).obj
                 (baseSpec (residueFieldBase Λ k)).toRingedSpace.sheaf)
               ((specialMap_comp_schemeMorphismPushStructure pX xε).trans hf.symm).symm) ≫
-              Scheme.liftTargetBaseMap xε.1.specialMap (schemeMorphismPushStructure pX xε) ≫
+              Scheme.liftTargetBaseMap xε.val.specialMap (schemeMorphismPushStructure pX xε) ≫
                 (fiberSolution (maximalIdeal_squareZeroExtensionArtinian_pow_two (Λ := Λ) M)
                   xε).thickenedSheafIsoInverseImage.inv } :=
-  (Scheme.liftsEquivSheafHom xε.1.specialMap yε.1.specialMap (schemeMorphismPushStructure pX xε)
-      (schemeMorphismPushStructure pY yε) f (deformationSpecialMap_isHomeomorph xε.1)
+  (Scheme.liftsEquivSheafHom xε.val.specialMap yε.val.specialMap (schemeMorphismPushStructure pX xε)
+      (schemeMorphismPushStructure pY yε) f (deformationSpecialMap_isHomeomorph xε.val)
       (specialMap_comp_pushStructure_eq xε yε hf)).trans
     { toFun := fun φ =>
-        ⟨φ.1 ≫ (fiberSolution (maximalIdeal_squareZeroExtensionArtinian_pow_two (Λ := Λ) M)
+        ⟨φ.val ≫ (fiberSolution (maximalIdeal_squareZeroExtensionArtinian_pow_two (Λ := Λ) M)
             xε).thickenedSheafIsoInverseImage.inv,
-          (congrArg ((φ.1 ≫ (fiberSolution
+          (congrArg ((φ.val ≫ (fiberSolution
               (maximalIdeal_squareZeroExtensionArtinian_pow_two (Λ := Λ) M)
               xε).thickenedSheafIsoInverseImage.inv) ≫ ·)
             (RingedSpaceThickening.DeformationSolution.thickenedSheafIsoInverseImage_hom_comp
               _).symm).trans
-            ((Category.assoc _ _ _).trans ((congrArg (φ.1 ≫ ·)
+            ((Category.assoc _ _ _).trans ((congrArg (φ.val ≫ ·)
               ((fiberSolution (maximalIdeal_squareZeroExtensionArtinian_pow_two (Λ := Λ) M)
                 xε).thickenedSheafIsoInverseImage.inv_hom_id_assoc _)).trans
-                (φ.2.1.trans (Scheme.liftSourceReduction_comp _ _).symm))),
-          (congrArg (· ≫ (φ.1 ≫ (fiberSolution
+                (φ.property.1.trans (Scheme.liftSourceReduction_comp _ _).symm))),
+          (congrArg (· ≫ (φ.val ≫ (fiberSolution
               (maximalIdeal_squareZeroExtensionArtinian_pow_two (Λ := Λ) M)
               xε).thickenedSheafIsoInverseImage.inv))
               (schemeMorphismPushBase_eq xε yε hf)).trans
             ((Category.assoc _ _ _).trans (congrArg (eqToHom _ ≫ ·)
               ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ (fiberSolution
                 (maximalIdeal_squareZeroExtensionArtinian_pow_two (Λ := Λ) M)
-                xε).thickenedSheafIsoInverseImage.inv) φ.2.2))))⟩
+                xε).thickenedSheafIsoInverseImage.inv) φ.property.2))))⟩
       invFun := fun φ =>
-        ⟨φ.1 ≫ (fiberSolution (maximalIdeal_squareZeroExtensionArtinian_pow_two (Λ := Λ) M)
+        ⟨φ.val ≫ (fiberSolution (maximalIdeal_squareZeroExtensionArtinian_pow_two (Λ := Λ) M)
             xε).thickenedSheafIsoInverseImage.hom,
-          (Category.assoc _ _ _).trans ((congrArg (φ.1 ≫ ·)
+          (Category.assoc _ _ _).trans ((congrArg (φ.val ≫ ·)
             (RingedSpaceThickening.DeformationSolution.thickenedSheafIsoInverseImage_hom_comp
-              _)).trans (φ.2.1.trans (Scheme.liftSourceReduction_comp _ _))), by
+              _)).trans (φ.property.1.trans (Scheme.liftSourceReduction_comp _ _))), by
           have h1 := (Category.assoc _ _ _).symm.trans
-            ((congrArg (· ≫ φ.1) (schemeMorphismPushBase_eq xε yε hf).symm).trans φ.2.2)
+            ((congrArg (· ≫ φ.val) (schemeMorphismPushBase_eq xε yε hf).symm).trans φ.property.2)
           have h2 := (cancel_epi _).1 h1
           exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ (fiberSolution
               (maximalIdeal_squareZeroExtensionArtinian_pow_two (Λ := Λ) M)
@@ -351,11 +355,11 @@ def schemeMorphismSheafLiftEquiv (hf : f ≫ pY = pX) :
               xε).thickenedSheafIsoInverseImage.inv_hom_id).trans
               (Category.comp_id _))))⟩
       left_inv := fun φ => Subtype.ext ((Category.assoc _ _ _).trans
-        ((congrArg (φ.1 ≫ ·) (fiberSolution
+        ((congrArg (φ.val ≫ ·) (fiberSolution
           (maximalIdeal_squareZeroExtensionArtinian_pow_two (Λ := Λ) M)
           xε).thickenedSheafIsoInverseImage.inv_hom_id).trans (Category.comp_id _)))
       right_inv := fun φ => Subtype.ext ((Category.assoc _ _ _).trans
-        ((congrArg (φ.1 ≫ ·) (fiberSolution
+        ((congrArg (φ.val ≫ ·) (fiberSolution
           (maximalIdeal_squareZeroExtensionArtinian_pow_two (Λ := Λ) M)
           xε).thickenedSheafIsoInverseImage.hom_inv_id).trans (Category.comp_id _))) }
 
@@ -364,27 +368,27 @@ variable {f} in
 `f` over `Spec k`, the compatible map `f⁻¹𝒪_{Y'} ⟶ 𝒪_{X'}` of
 `schemeMorphismSheafLiftEquiv` sends the image of a global function `t` of `Y'` to `b^♯ t`. -/
 theorem schemeMorphismSheafLiftEquiv_apply_unit (hf : f ≫ pY = pX)
-    (b : { b : xε.1.scheme ⟶ yε.1.scheme //
+    (b : { b : xε.val.scheme ⟶ yε.val.scheme //
         b ≫ schemeMorphismPushStructure pY yε = schemeMorphismPushStructure pX xε ∧
-          xε.1.specialMap ≫ b = f ≫ yε.1.specialMap })
-    (t : Γ(yε.1.scheme, ⊤)) :
-    (((schemeMorphismSheafLiftEquiv xε yε hf b).1.hom.app (Opposite.op ⊤)).hom
+          xε.val.specialMap ≫ b = f ≫ yε.val.specialMap })
+    (t : Γ(yε.val.scheme, ⊤)) :
+    (((schemeMorphismSheafLiftEquiv xε yε hf b).val.hom.app (Opposite.op ⊤)).hom
         ((((TopCat.Sheaf.pullbackPushforwardAdjunction CommRingCat.{u}
-          (f ≫ yε.1.specialMap).toLRSHom.toShHom.hom.base).unit.app
-            yε.1.scheme.toRingedSpace.sheaf).hom.app (Opposite.op ⊤)).hom t)) =
-      b.1.appTop t := by
+          (f ≫ yε.val.specialMap).toLRSHom.toShHom.hom.base).unit.app
+            yε.val.scheme.toRingedSpace.sheaf).hom.app (Opposite.op ⊤)).hom t)) =
+      b.val.appTop t := by
   obtain ⟨b, hbk, hb⟩ := b
-  have h1 := RingedSpace.homOverEquiv_unit_app (Z := Scheme.liftTargetSpace xε.1.specialMap)
-    (W := yε.1.scheme.toRingedSpace) (f ≫ yε.1.specialMap).toLRSHom.toShHom.hom.base
-    (Scheme.liftTargetProjection xε.1.specialMap ≫ b.toLRSHom.toShHom)
-    (congrArg (fun t : X ⟶ yε.1.scheme => t.toLRSHom.toShHom.hom.base) hb) ⊤ t
+  have h1 := RingedSpace.homOverEquiv_unit_app (Z := Scheme.liftTargetSpace xε.val.specialMap)
+    (W := yε.val.scheme.toRingedSpace) (f ≫ yε.val.specialMap).toLRSHom.toShHom.hom.base
+    (Scheme.liftTargetProjection xε.val.specialMap ≫ b.toLRSHom.toShHom)
+    (congrArg (fun t : X ⟶ yε.val.scheme => t.toLRSHom.toShHom.hom.base) hb) ⊤ t
   have h2 := (fiberSolution (maximalIdeal_squareZeroExtensionArtinian_pow_two (Λ := Λ) M)
     xε).unit_app_comp_inverseImageToThickenedSheaf_app (Opposite.op ⊤)
   have h3 : ((fiberSolution (maximalIdeal_squareZeroExtensionArtinian_pow_two (Λ := Λ) M)
       xε).inverseImageToThickenedSheaf.hom.app
-      ((TopologicalSpace.Opens.map (Scheme.liftTargetProjection xε.1.specialMap ≫
+      ((TopologicalSpace.Opens.map (Scheme.liftTargetProjection xε.val.specialMap ≫
         b.toLRSHom.toShHom).hom.base).op.obj (Opposite.op ⊤))).hom
-      (((Scheme.liftTargetProjection xε.1.specialMap ≫ b.toLRSHom.toShHom).hom.c.app
+      (((Scheme.liftTargetProjection xε.val.specialMap ≫ b.toLRSHom.toShHom).hom.c.app
         (Opposite.op ⊤)).hom t) =
         ((fiberSolution (maximalIdeal_squareZeroExtensionArtinian_pow_two (Λ := Λ) M)
           xε).X'.presheaf.map (eqToHom (congrArg Opposite.op ((fiberSolution
@@ -398,7 +402,7 @@ theorem schemeMorphismSheafLiftEquiv_apply_unit (hf : f ≫ pY = pX)
   refine (nat_apply (fiberSolution (maximalIdeal_squareZeroExtensionArtinian_pow_two (Λ := Λ) M)
     xε).inverseImageToThickenedSheaf.hom _ _).trans ?_
   rw [h3]
-  show (xε.1.scheme.presheaf.map _).hom ((xε.1.scheme.presheaf.map _).hom _) = _
+  change (xε.val.scheme.presheaf.map _).hom ((xε.val.scheme.presheaf.map _).hom _) = _
   exact presheaf_map_map_apply_self _ _ _ _
 
 end Deformation.Examples

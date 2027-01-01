@@ -35,9 +35,6 @@ before Tag 0FKV on classes of global cocycles.
 
 @[expose] public noncomputable section
 
-attribute [local instance_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf
-
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory ComplexShape
 open TopologicalSpace AlgebraicGeometry
 open Stacks.Cohomology.DerivedGlobalCupProduct (cupProductOnSpace cupPairing)
@@ -90,7 +87,7 @@ variable (S : RingedSpace.{u, u}) {I : Type u} (Ui : I → Opens S.carrier)
 /-- The total Čech complex `Tot(Č(𝒰, 𝒦^•))`, read as a complex of modules over `Γ(S, 𝒪_S)`: the
 spelling of the ring in which the cup product of Section 0FKU is stated. -/
 abbrev totalCechBase : CochainComplex (ModuleCat.{u} (baseRing S)) ℤ :=
-  (totalCechComplexFunctorA S.sheaf ⊤ Ui hU).obj K.1
+  (totalCechComplexFunctorA S.sheaf ⊤ Ui hU).obj K.obj
 
 /-- **The cup product of the classes of two Čech cocycles is the class of their Čech cup
 product.** For cocycles `z ∈ Zⁱ(Tot(Č(𝒰, 𝒦^•)))` and `w ∈ Zʲ(Tot(Č(𝒰, ℳ^•)))`, and `z₀` the
@@ -111,35 +108,36 @@ theorem cupPairing_cechCycleClass {i j : ℤ}
             ((cechToBaseSections S Ui hU).app K)) ⊗ₘ
           (cycleClass w ≫ (DerivedCategory.homologyFunctor _ j).map
             ((cechToBaseSections S Ui hU).app M))) ≫
-        cupPairing (cupProductOnSpace S) (DerivedCategory.Q.obj K.1) (DerivedCategory.Q.obj M.1)
+        cupPairing (cupProductOnSpace S) (DerivedCategory.Q.obj K.obj) (DerivedCategory.Q.obj M.obj)
           i j ≫
         (DerivedCategory.homologyFunctor _ (i + j)).map
-          ((baseSections S).map ((derivedToTensorNatTrans S).app (K.1, M.1))) =
+          ((baseSections S).map ((derivedToTensorNatTrans S).app (K.obj, M.obj))) =
       (λ_ (ModuleCat.of (baseRing S) (baseRing S))).inv ≫ (z ⊗ₘ w) ≫
         cycleClass z₀ ≫
         (DerivedCategory.homologyFunctor (ModuleCat.{u} (baseRing S)) (i + j)).map
           ((DerivedCategory.Q (C := ModuleCat.{u} (CoeffRing S.sheaf ⊤))).map
-            (Y := (totalCechComplexFunctorA S.sheaf ⊤ Ui hU).obj (tensorPlus S K M).1)
-            (Stacks.Cech.SheafTensorPairing.cechCupProductSheafTensor S.sheaf ⊤ K.1 M.1 Ui hU)) ≫
+            (Y := (totalCechComplexFunctorA S.sheaf ⊤ Ui hU).obj (tensorPlus S K M).obj)
+            (Stacks.Cech.SheafTensorPairing.cechCupProductSheafTensor S.sheaf ⊤ K.obj M.obj
+                Ui hU)) ≫
         (DerivedCategory.homologyFunctor (ModuleCat.{u} (baseRing S)) (i + j)).map
           ((cechToBaseSections S Ui hU).app (tensorPlus S K M)) := by
   let H := DerivedCategory.homologyFunctor (ModuleCat.{u} (baseRing S)) (i + j)
   have hsq := map_comp_three H _ _ _ _ _ _ (cupProductSquareCommutes S Ui hU (K := K) (M := M))
-  let cK : DerivedCategory.Q.obj ((totalCechComplexFunctorA S.sheaf ⊤ Ui hU).obj K.1) ⟶
-      (baseSections S).obj (DerivedCategory.Q.obj K.1) := (cechToBaseSections S Ui hU).app K
-  let cM : DerivedCategory.Q.obj ((totalCechComplexFunctorA S.sheaf ⊤ Ui hU).obj M.1) ⟶
-      (baseSections S).obj (DerivedCategory.Q.obj M.1) := (cechToBaseSections S Ui hU).app M
+  let cK : DerivedCategory.Q.obj ((totalCechComplexFunctorA S.sheaf ⊤ Ui hU).obj K.obj) ⟶
+      (baseSections S).obj (DerivedCategory.Q.obj K.obj) := (cechToBaseSections S Ui hU).app K
+  let cM : DerivedCategory.Q.obj ((totalCechComplexFunctorA S.sheaf ⊤ Ui hU).obj M.obj) ⟶
+      (baseSections S).obj (DerivedCategory.Q.obj M.obj) := (cechToBaseSections S Ui hU).app M
   have h1 := RingTheory.TorProducts.tensor_cycleClass_naturality (R := baseRing S) z w cK cM
   have h2 := RingTheory.TorProducts.cycleClass_tensor_toTensor (R := baseRing S) z w z₀ hz₀
   have hsq' : H.map ((canonicalDerivedToTensorNatTrans (baseRing S)).app
         (totalCechBase S Ui hU K, totalCechBase S Ui hU M)) ≫
       H.map ((DerivedCategory.Q (C := ModuleCat.{u} (CoeffRing S.sheaf ⊤))).map
-        (Y := (totalCechComplexFunctorA S.sheaf ⊤ Ui hU).obj (tensorPlus S K M).1)
-        (Stacks.Cech.SheafTensorPairing.cechCupProductSheafTensor S.sheaf ⊤ K.1 M.1 Ui hU)) ≫
+        (Y := (totalCechComplexFunctorA S.sheaf ⊤ Ui hU).obj (tensorPlus S K M).obj)
+        (Stacks.Cech.SheafTensorPairing.cechCupProductSheafTensor S.sheaf ⊤ K.obj M.obj Ui hU)) ≫
       H.map ((cechToBaseSections S Ui hU).app (tensorPlus S K M)) =
       H.map ((Functor.uncurry.obj (tensorBase S)).map (cK ×ₘ cM)) ≫
-      H.map ((cupProductOnSpace S).app (DerivedCategory.Q.obj K.1, DerivedCategory.Q.obj M.1)) ≫
-      H.map ((baseSections S).map ((derivedToTensorNatTrans S).app (K.1, M.1))) := hsq
+      H.map ((cupProductOnSpace S).app (DerivedCategory.Q.obj K.obj, DerivedCategory.Q.obj M.obj)) ≫
+      H.map ((baseSections S).map ((derivedToTensorNatTrans S).app (K.obj, M.obj))) := hsq
   have h2' : (λ_ (ModuleCat.of (baseRing S) (baseRing S))).inv ≫ (cycleClass z ⊗ₘ cycleClass w) ≫
       (RingTheory.TorProducts.cohomologyTensorProduct
         (DerivedCategory.Q.obj (totalCechBase S Ui hU K))
@@ -151,7 +149,8 @@ theorem cupPairing_cechCycleClass {i j : ℤ}
       ((cycleClass z ≫ (DerivedCategory.homologyFunctor _ i).map cK) ⊗ₘ
         (cycleClass w ≫ (DerivedCategory.homologyFunctor _ j).map cM)) ≫
       (RingTheory.TorProducts.cohomologyTensorProduct ((baseSections S).obj
-        (DerivedCategory.Q.obj K.1)) ((baseSections S).obj (DerivedCategory.Q.obj M.1)) i j).map =
+        (DerivedCategory.Q.obj K.obj)) ((baseSections S).obj (DerivedCategory.Q.obj M.obj))
+            i j).map =
       (λ_ (ModuleCat.of (baseRing S) (baseRing S))).inv ≫ (cycleClass z ⊗ₘ cycleClass w) ≫
       (RingTheory.TorProducts.cohomologyTensorProduct
         (DerivedCategory.Q.obj (totalCechBase S Ui hU K))

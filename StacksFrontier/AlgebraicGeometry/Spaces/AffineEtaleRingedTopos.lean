@@ -14,7 +14,7 @@ and the structure sheaf of the affine étale site is by definition the restricti
 étale structure sheaf along it, so the comparison of the two ringed topoi is an isomorphism on
 structure sheaves.
 
-A `AlgebraicGeometry.RingedTopos` declares its underlying topos at the universe of its
+A `AlgebraicGeometry.RingedSite` declares its underlying topos at the universe of its
 structure rings, so both ringed topoi carry the structure sheaf at `u + 1`, the universe of the
 étale charts themselves: `AlgebraicGeometry.Space.liftedStructurePresheaf`, which is a sheaf.
 
@@ -111,7 +111,7 @@ noncomputable def affineEtaleStructureSheaf :
     (liftedStructureSheaf B S hS F).val
 
 /-- The affine étale site of `F` with its structure sheaf, as a ringed topos. -/
-noncomputable def affineEtaleRingedTopos : RingedTopos.{u, u + 1, u + 1} where
+noncomputable def affineEtaleRingedTopos : RingedSite.{u + 1, u, u + 1} where
   C := AffineEtale B S hS F
   J := AffineEtale.topology B S hS F
   O := affineEtaleStructureSheaf B S hS F hF
@@ -119,7 +119,7 @@ noncomputable def affineEtaleRingedTopos : RingedTopos.{u, u + 1, u + 1} where
 /-- The small étale site of `F` with its lifted structure sheaf, as a ringed topos: the small
 étale ringed topos `smallEtaleRingedTopos` with its structure rings in universe `u + 1` rather
 than `u`. -/
-noncomputable def liftedSmallEtaleRingedTopos : RingedTopos.{u, u + 1, u + 1} where
+noncomputable def liftedSmallEtaleRingedTopos : RingedSite.{u + 1, u, u + 1} where
   C := SmallEtale B S hS F
   J := SmallEtale.topology B S hS F
   O := (liftedStructureSheaf B S hS F).val

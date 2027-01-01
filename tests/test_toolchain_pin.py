@@ -260,21 +260,21 @@ MATHLIB_REV_IN_LAKEFILE = re.compile(
 # intentional dependency bump updates this table in the same commit as
 # the manifest; that friction is the pin.
 PINNED_MANIFEST_REVS = {
-    "Cli": "c24fe6078c630e89b489bffe59b3e20ac30d12c8",
-    "LeanSearchClient": "d6b4c7be5be75ec4917c873ac50c756dc1436372",
-    "Qq": "dce0ad79c486cb1fb504af04f953c3466b0c6db8",
-    "aesop": "4a174c490d8707121c4a9290800489f105d85e07",
-    "batteries": "66e469188fe07963e5cf666c7d4433f45b8131c5",
-    "importGraph": "a41f0e9a4dea23188ea9cc1c41ac9f8bbafe0b93",
-    "mathlib": "56a005855ea17e0b0958f73ec801ae140b0a1679",
-    "plausible": "dfa4f38190d07c37e315953e08b90fe2d95b3c24",
-    "proofwidgets": "df72b022e558978a1c50264cfc4d7fec86fa8e04",
+    "Cli": "c09cb1e4f1e6e1c231a1175a12b681b075054a1b",
+    "LeanSearchClient": "c61286b7b63cbfd563b28e11e81d0a18233a044a",
+    "Qq": "b0256621cb88178e9ad932a53633077b3029e621",
+    "aesop": "7d11bfa88558f8d3d90afdf6bd877ed70001498d",
+    "batteries": "6d971e7e6b3f7d0a501c5418815aa9022edd3499",
+    "importGraph": "b8cc5dd0a36233b88a6ed5a7dbf1207d09338c60",
+    "mathlib": "1b1ccf4b088b32fa3f23f2de1127433254a81e1e",
+    "plausible": "129d1ba9a16bc0660f46c79e9fb041ef5d5d80de",
+    "proofwidgets": "16259c0d07d61ee37d999d05b5cf96338b8daa11",
 }
 # The toolchain, pinned absolutely (not just relative to the manifest
 # `Cli` inputRev): a coordinated bump of `lean-toolchain` and that
 # inputRev passed every always-run leg before this. An intentional
 # toolchain bump updates this line in the same commit.
-PINNED_TOOLCHAIN = "leanprover/lean4:v4.35.0"
+PINNED_TOOLCHAIN = "leanprover/lean4:v4.36.0-rc2"
 # The manifest's top-level fields at the current pin.
 PINNED_MANIFEST_TOP_LEVEL = {
     "version": "1.2.0",
@@ -295,7 +295,7 @@ PINNED_MANIFEST_IDENTITY = {
         "url": "https://github.com/leanprover/lean4-cli",
         "scope": "leanprover",
         "type": "git",
-        "inputRev": "v4.35.0",
+        "inputRev": "v4.36.0-rc2",
         "manifestFile": "lake-manifest.json",
         "configFile": "lakefile.toml",
         "subDir": None,
@@ -349,7 +349,7 @@ PINNED_MANIFEST_IDENTITY = {
         "url": "https://github.com/leanprover-community/mathlib4",
         "scope": "leanprover-community",
         "type": "git",
-        "inputRev": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+        "inputRev": "1b1ccf4b088b32fa3f23f2de1127433254a81e1e",
         "manifestFile": "lake-manifest.json",
         "configFile": "lakefile.lean",
         "subDir": None,
@@ -403,7 +403,7 @@ PINNED_LAKEFILE = {
         {
             "name": "mathlib",
             "scope": "leanprover-community",
-            "rev": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+            "rev": "1b1ccf4b088b32fa3f23f2de1127433254a81e1e",
         }
     ],
     "lean_lib": [

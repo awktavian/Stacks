@@ -86,7 +86,7 @@ namespace Stacks.Descent
 
 /-- A prime number, packaged as an element of `Nat.Primes`, satisfies the `Fact` hypothesis the
 `p`-adic integers are indexed by. -/
-instance instFactPrimeNatPrimes (p : Nat.Primes) : Fact (p : ℕ).Prime := ⟨p.2⟩
+instance instFactPrimeNatPrimes (p : Nat.Primes) : Fact (p : ℕ).Prime := ⟨p.property⟩
 
 /-! ### The set of closed points of `Spec ℤ` is not locally closed -/
 
@@ -191,7 +191,7 @@ theorem padicIntProd_dvd_of_dvd_eval (p : Nat.Primes) (b : ∀ q : Nat.Primes, �
     by_cases h : p = q
     · subst h
       exact hb
-    · exact (isUnit_natCast_padicInt_of_ne p.2 q.2
+    · exact (isUnit_natCast_padicInt_of_ne p.property q.property
         (fun hpq => h (Nat.Primes.coe_nat_inj p q |>.mp hpq))).dvd
   refine ⟨fun q => (hq q).choose, funext fun q => ?_⟩
   simpa using (hq q).choose_spec

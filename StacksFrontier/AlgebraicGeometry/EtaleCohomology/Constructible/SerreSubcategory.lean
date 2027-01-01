@@ -53,6 +53,10 @@ live in any universe in which it is small in `Type (u + 1)` — every ring in `T
 * [Stacks Project, Tag 02MP](https://stacks.math.columbia.edu/tag/02MP)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -80,6 +84,7 @@ quotients and extensions, which is a Serre subcategory by Stacks 02MP. -/
 public theorem isConstructibleSetSheaf_of_mono_of_epi_and_isSerreClass_abelian_and_module
     (B : BigEtaleSite.{u}) (X : B.Scheme) [IsNoetherian X.obj]
     (Λ : Type r) [CommRing Λ] [IsNoetherianRing Λ] [Small.{u + 1} Λ] :
+    haveI := SmallEtale.isRightAdjoint_smallEtalePushforward_addCommGrpCat.{u, 0} B
     ((∀ (F G : Sheaf (SmallEtale.topology B X.obj X.property) (Type (u + 1))) (i : G ⟶ F),
         Mono i → IsConstructibleSetSheaf B X F → IsConstructibleSetSheaf B X G) ∧
       (∀ (F Q : Sheaf (SmallEtale.topology B X.obj X.property) (Type (u + 1))) (p : F ⟶ Q),
@@ -90,6 +95,7 @@ public theorem isConstructibleSetSheaf_of_mono_of_epi_and_isSerreClass_abelian_a
       ObjectProperty.IsSerreClass
         (fun F : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} Λ) =>
           IsConstructibleModuleSheaf B X Λ F) :=
+  haveI := SmallEtale.isRightAdjoint_smallEtalePushforward_addCommGrpCat.{u, 0} B
   ⟨⟨fun _ _ i hi hF => by
       have := hi
       exact isConstructibleSetSheaf_of_mono B X (representableIsConstructibleSetSheaf B X)

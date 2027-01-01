@@ -81,7 +81,7 @@ theorem length_quotient_pow_succ_eq_add_finrank_gradedPiece [IsNoetherianRing A]
     rintro ⟨x, hx⟩
     obtain ⟨y, rfl⟩ := Submodule.Quotient.mk_surjective _ x
     rw [← hx]
-    exact (Submodule.Quotient.mk_eq_zero _).mpr y.2
+    exact (Submodule.Quotient.mk_eq_zero _).mpr y.property
   rw [Module.length_eq_add_of_exact f g hf (Submodule.factor_surjective _) hfg, add_comm,
     Module.length_eq_of_surjective (S := A) (R := ResidueField A) (M := gradedPiece A n)
       residue_surjective,

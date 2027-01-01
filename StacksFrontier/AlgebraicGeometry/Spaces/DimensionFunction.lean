@@ -60,7 +60,7 @@ namespace TopologicalSpace
 function of the subspace `U`, then `δ` is a dimension function on `X`. -/
 theorem exists_dimensionFunction_of_cover {X : Type*} [TopologicalSpace X] (δ : X → ℤ)
     (h : ∀ x : X, ∃ U : Set X, IsOpen U ∧ x ∈ U ∧
-      ∃ d : DimensionFunction U, ∀ y : U, d y = δ y.1) :
+      ∃ d : DimensionFunction U, ∀ y : U, d y = δ y.val) :
     ∃ d : DimensionFunction X, ∀ x : X, d x = δ x := by
   rw [exists_dimensionFunction_iff]
   refine ⟨fun x y hxy hne => ?_, fun x y himm => ?_⟩

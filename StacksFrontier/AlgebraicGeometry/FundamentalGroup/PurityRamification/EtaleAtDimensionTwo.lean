@@ -65,7 +65,7 @@ theorem etaleAt_of_etaleAt_outside_closure_of_ringKrullDim_eq_two {A : Type u} [
     ⟨hn.of_isLocalRing.1, hn.of_isLocalRing.2⟩
   have hd : ringKrullDim (U.toScheme.presheaf.stalk xU) = 2 := eU.ringKrullDim.trans hdim
   have hetU : ∀ z : U.toScheme, z ∉ closure ({xU} : Set U.toScheme) → EtaleAt (U.ι ≫ f) z :=
-    fun z hz => etaleAt_comp_of_etale U.ι f z (het z.1 fun hcl => hz <|
+    fun z hz => etaleAt_comp_of_etale U.ι f z (het z.val fun hcl => hz <|
       specializes_iff_mem_closure.mp
         (U.ι.isEmbedding.specializes_iff.mp (specializes_iff_mem_closure.mpr hcl)))
   have hG := Stacks.PurityRamification.isGorensteinLocalRing_stalk_of_isCohenMacaulay (U.ι ≫ f)

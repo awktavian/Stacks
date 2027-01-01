@@ -14,6 +14,9 @@ sheafification, sheafifies the sectionwise tensor complex, makes it functorial o
 differential graded modules, and builds the evaluation maps used for the tensor-Hom adjunction.
 -/
 
+attribute [local instance] AlgebraicGeometry.RingedSite.tensorWEqualsLocallyBijective
+attribute [local instance] Stacks.Sites.FibredCategory.hasSheafify_addCommGrpCat
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
@@ -640,12 +643,12 @@ private def cocycleHom {R : Type u} [CommRing R]
     {A : DifferentialGradedAlgebra.{u, v} R}
     {M N : DifferentialGradedModule.{u, v, w} A} (f : (dgCategory A).Cocycle M N) :
     DifferentialGradedModule.Hom M N where
-  toFun := f.1.1
-  map_smul x a := f.1.2.2 a x
-  map_grading n x hx := by simpa only [add_zero] using f.1.2.1 n x hx
+  toFun := f.val.val
+  map_smul x a := f.val.property.2 a x
+  map_grading n x hx := by simpa only [add_zero] using f.val.property.1 n x hx
   map_d := by
-    have h := congrArg Subtype.val f.2
-    change N.d.comp f.1.1 - gradedSign R 0 • f.1.1.comp M.d = 0 at h
+    have h := congrArg Subtype.val f.property
+    change N.d.comp f.val.val - gradedSign R 0 • f.val.val.comp M.d = 0 at h
     simp only [gradedSign, Int.natAbs_zero, pow_zero, one_smul, sub_eq_zero] at h
     exact h.symm
 

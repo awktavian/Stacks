@@ -113,8 +113,8 @@ theorem smallBaseChangeSharp_factoredComparisonComp :
           (smallBaseChangeSharp B S hS h hreph) ≫
         (Functor.sheafPushforwardContinuousNatTrans
             (smallBaseChangeChartFactoredCompIso B S hS h g k hk hreph hrepg hrepk).hom
-            RingCat.{u} (SmallEtale.topology B S hS C.1) (SmallEtale.topology B S hS D.1)).app
-          (smallEtaleRingSheaf B S hS D.1 D.2) =
+            RingCat.{u} (SmallEtale.topology B S hS C.obj) (SmallEtale.topology B S hS D.obj)).app
+          (smallEtaleRingSheaf B S hS D.obj D.property) =
       smallBaseChangeSharp B S hS k hrepk := by
   subst hk
   exact smallBaseChangeSharp_comparisonComp B S hS h g hreph hrepg hrepk
@@ -126,11 +126,11 @@ two cartesian projections, is the cartesian projection of `k`.
 This is `AlgebraicGeometry.Space.toOver_map_chartBaseChangeCompComparison_comp_snd` transported
 along the factorisation. -/
 theorem toOver_map_chartBaseChangeFactoredCompComparison_comp_snd
-    (V : SmallEtale B S hS C.1) :
-    (SmallEtale.toOver B S hS D.1).map
+    (V : SmallEtale B S hS C.obj) :
+    (SmallEtale.toOver B S hS D.obj).map
           ((smallBaseChangeChartFactoredCompIso B S hS h g k hk hreph hrepg hrepk).hom.app V) ≫
-        hreph.snd ((smallBaseChange B S hS g hrepg).obj V).1.hom ≫ hrepg.snd V.1.hom =
-      hrepk.snd V.1.hom := by
+        hreph.snd ((smallBaseChange B S hS g hrepg).obj V).obj.hom ≫ hrepg.snd V.obj.hom =
+      hrepk.snd V.obj.hom := by
   subst hk
   exact toOver_map_chartBaseChangeCompComparison_comp_snd B S hS h g hreph hrepg hrepk V
 
@@ -160,7 +160,7 @@ of two fibre products of the same cospan. -/
 theorem representedSmallEtaleBaseChange_hom_app_comp_fst
     (V : SmallEtale B S hS (yoneda.obj T)) :
     ((representedSmallEtaleBaseChangeIso B S hS g hg).hom.app V).hom.left ≫
-        pullback.fst (yonedaEquiv V.1.hom).left g.left = (hg.snd V.1.hom).left :=
+        pullback.fst (yonedaEquiv V.obj.hom).left g.left = (hg.snd V.obj.hom).left :=
   (isPullback_representedChart_schemes B S hS g hg V).isoIsPullback_hom_fst _ _ _
 
 /-- **Chart base change of a representable algebraic space is compatible with composition, at a

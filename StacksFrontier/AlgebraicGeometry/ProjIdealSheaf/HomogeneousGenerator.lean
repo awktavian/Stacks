@@ -99,7 +99,7 @@ theorem exists_proj_ne_zero_isTop (a : A) (ha : a ≠ 0) :
     ∃ p, proj 𝒜 p a ≠ 0 ∧ ∀ i, p < i → proj 𝒜 i a = 0 := by
   classical
   have hne : (decompose 𝒜 a).support.Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
+    rw [← Finset.ne_empty_iff_nonempty]
     intro he
     exact ha (by rw [← DirectSum.sum_support_decompose 𝒜 a, he, Finset.sum_empty])
   refine ⟨(decompose 𝒜 a).support.max' hne, (mem_support_iff 𝒜 a _).1 (Finset.max'_mem _ hne),
@@ -114,7 +114,7 @@ theorem exists_proj_ne_zero_isBot (a : A) (ha : a ≠ 0) :
     ∃ p, proj 𝒜 p a ≠ 0 ∧ ∀ i, i < p → proj 𝒜 i a = 0 := by
   classical
   have hne : (decompose 𝒜 a).support.Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
+    rw [← Finset.ne_empty_iff_nonempty]
     intro he
     exact ha (by rw [← DirectSum.sum_support_decompose 𝒜 a, he, Finset.sum_empty])
   refine ⟨(decompose 𝒜 a).support.min' hne, (mem_support_iff 𝒜 a _).1 (Finset.min'_mem _ hne),

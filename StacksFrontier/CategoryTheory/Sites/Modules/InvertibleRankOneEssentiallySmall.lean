@@ -139,7 +139,7 @@ private theorem exists_small_cover (J₀ : GrothendieckTopology C₀) (J : Groth
     (hP : ∀ i, P (ee.inverse.obj (W i))) :
     ∃ (I' : Type w) (V : I' → C₀) (f : ∀ i, V i ⟶ U),
       Sieve.ofArrows V f ∈ J₀ U ∧ ∀ i, P (V i) := by
-  refine ⟨Σ Z : C₀, {h : Z ⟶ U // P Z}, fun x => x.1, fun x => x.2.1, ?_, fun x => x.2.2⟩
+  refine ⟨Σ Z : C₀, {h : Z ⟶ U // P Z}, fun x => x.1, fun x => x.2.val, ?_, fun x => x.2.property⟩
   apply J₀.superset_covering _ (ee.functor.cover_lift J₀ J hcov)
   intro Z h hh
   replace hh : (Sieve.ofArrows W g).arrows (ee.functor.map h) := hh

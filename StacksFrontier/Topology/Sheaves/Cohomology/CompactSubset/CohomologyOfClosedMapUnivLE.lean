@@ -20,6 +20,14 @@ universe uC vC w w' t s
 
 noncomputable section
 
+/- The coefficients up to the section `NoWeakening` sit at `max s t`, above the universe of the
+space, where Mathlib's plus construction does not reach. Sheafification there is
+`Stacks.SheafOfModules.coefficientSheafification`, installed as a local instance in this section
+only: the section `NoWeakening` works at `t := s`, where Mathlib's instance applies. -/
+section UnivLE
+
+attribute [local instance high] Stacks.SheafOfModules.coefficientSheafification
+
 variable {X : TopCat.{s}} (Z : Set X)
 
 /-- **The restriction of abelian sheaves to a subset, at a coefficient universe independent of
@@ -323,8 +331,8 @@ theorem cohomologyOfClosedMapCompUnivLE_zero_apply (U : OpenNhdsSet Z)
       (gen.{max s t} U.obj)).trans (congrArg _ (sectionsEquiv_eq_app_gen.{max s t} U.obj F g).symm)
   rw [cohomologyOfClosedMapCompUnivLE_apply]
   dsimp only [extSectionsAddEquiv, AddEquiv.trans_apply]
-  rw [addEquiv₀_mk₀_comp.{max s t}, hmap, sectionsAddEquiv_apply.{max s t},
-    sectionsAddEquiv_apply.{max s t}]
+  rw [addEquiv₀_mk₀_comp.{max s t} (freeRestrictionMapUnivLE.{t} Z U), hmap,
+    sectionsAddEquiv_apply.{max s t}, sectionsAddEquiv_apply.{max s t}]
   exact key _
 
 /-- In degree zero the neighbourhood-cohomology diagram is the neighbourhood-sections diagram, at
@@ -350,7 +358,7 @@ theorem extSectionsAddEquiv_cohomologyOfClosedMapUnivLE_zero
         ((openNeighborhoodCohomologyZeroIsoUnivLE.{t} Z F).hom.app U x) :=
     (ConcreteCategory.comp_apply _ _ x).symm.trans
       ((ConcreteCategory.congr_hom
-        (HasColimit.isoOfNatIso_ι_hom
+        (HasColimit.ι_isoOfNatIso_hom
           (openNeighborhoodCohomologyZeroIsoUnivLE.{t} Z F) U) x).trans
           (ConcreteCategory.comp_apply _ _ x))
   rw [cohomologyOfClosedMapUnivLE_ι.{t}, hκ]
@@ -644,15 +652,16 @@ theorem injective_cohomologyOfClosedMapUnivLE_succ :
     _ = Ext.comp (Ext.comp (Ext.mk₀ (freeNhdsMapUnivLE.{t} Z g)) b (zero_add p))
           hS.extClass rfl :=
         (Ext.comp_assoc (Ext.mk₀ (freeNhdsMapUnivLE.{t} Z g)) b hS.extClass (zero_add p) rfl
-          (show 0 + p + 1 = p + 1 by lia)).symm
+          (congrArg (· + 1) (zero_add p))).symm
     _ = Ext.comp (Ext.comp (Ext.mk₀ (freeNhdsMapUnivLE.{t} Z f))
           (Ext.comp yV (Ext.mk₀ S.g) (add_zero p)) (zero_add p)) hS.extClass rfl := by
         rw [hfg]
     _ = Ext.comp (Ext.mk₀ (freeNhdsMapUnivLE.{t} Z f))
           (Ext.comp (Ext.comp yV (Ext.mk₀ S.g) (add_zero p)) hS.extClass rfl)
           (zero_add (p + 1)) :=
-        Ext.comp_assoc (Ext.mk₀ (freeNhdsMapUnivLE.{t} Z f)) _ hS.extClass (zero_add p) rfl
-          (show 0 + p + 1 = p + 1 by lia)
+        Ext.comp_assoc (Ext.mk₀ (freeNhdsMapUnivLE.{t} Z f))
+          (Ext.comp yV (Ext.mk₀ S.g) (add_zero p)) hS.extClass (zero_add p) rfl
+          (congrArg (· + 1) (zero_add p))
     _ = 0 :=
         (congrArg (fun m ↦ Ext.comp (Ext.mk₀ (freeNhdsMapUnivLE.{t} Z f)) m
           (zero_add (p + 1))) hy').trans
@@ -716,7 +725,7 @@ theorem isIso_cohomologyOfClosedMapUnivLE
 
 end Induction
 
-
+end UnivLE
 
 section NoWeakening
 
@@ -915,7 +924,7 @@ theorem isIso_cohomologyOfClosedMap_of_univLE (p : ℕ)
           (cohomologyPresheafObjIsoPinned (Opens.grothendieckTopology (TopCat.of Z))
             ((restrictionFunctor X Z).obj F) p ⊤).hom := by
       refine ConcreteCategory.hom_ext _ _ fun x => ?_
-      show cohomologyOfClosedMapComp Z F p U.unop ((e.hom.app U) x) =
+      change cohomologyOfClosedMapComp Z F p U.unop ((e.hom.app U) x) =
         ((cohomologyPresheafObjIsoPinned (Opens.grothendieckTopology (TopCat.of Z))
           ((restrictionFunctor X Z).obj F) p ⊤).hom)
           (cohomologyOfClosedMapCompUnivLE.{s} Z F p U.unop x)
@@ -928,7 +937,7 @@ theorem isIso_cohomologyOfClosedMap_of_univLE (p : ℕ)
         (mk₀_inv_mk₀_hom_comp _ _))
     exact ((Category.assoc _ _ _).symm.trans
       ((congrArg (fun m => m ≫ cohomologyOfClosedMap Z F p)
-          (HasColimit.isoOfNatIso_ι_hom e U)).trans
+          (HasColimit.ι_isoOfNatIso_hom e U)).trans
         ((Category.assoc _ _ _).trans
           ((congrArg (fun m => e.hom.app U ≫ m) hiP).trans middle)))).trans
       ((congrArg (fun m => m ≫ (cohomologyPresheafObjIsoPinned

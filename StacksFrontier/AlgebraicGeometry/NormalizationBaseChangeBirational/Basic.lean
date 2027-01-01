@@ -94,7 +94,7 @@ of a specializing point is contained in the component, which is minimal. -/
 public theorem eq_of_specializes_of_mem_genericPoints [T0Space α] {x y : α}
     (hy : y ∈ genericPoints α) (hxy : x ⤳ y) : x = y := by
   have hback : closure ({x} : Set α) ⊆ closure ({y} : Set α) :=
-    (genericPoints.component ⟨y, hy⟩).2.2 isIrreducible_singleton.closure
+    (genericPoints.component ⟨y, hy⟩).property.2 isIrreducible_singleton.closure
       (specializes_iff_closure_subset.mp hxy)
   exact (hxy.antisymm (specializes_iff_closure_subset.mpr hback)).eq
 
@@ -103,7 +103,7 @@ private theorem exists_mem_genericPoints_specializes [QuasiSober α] (a : α) :
     ∃ η ∈ genericPoints α, η ⤳ a :=
   let Z : irreducibleComponents α :=
     ⟨irreducibleComponent a, irreducibleComponent_mem_irreducibleComponents a⟩
-  ⟨_, (genericPoints.ofComponent Z).2,
+  ⟨_, (genericPoints.ofComponent Z).property,
     (genericPoints.isGenericPoint_ofComponent Z).specializes mem_irreducibleComponent⟩
 
 /-- A point is the generic point of an irreducible component exactly when the only point
@@ -209,7 +209,7 @@ public theorem IsBirational.restrict {f : A ⟶ B} (hf : IsBirational f) (U : B.
     simpa only [← hmap z, ← hmap z'] using congrArg U.ι h
   · intro y hy
     obtain ⟨z, hz, hzy⟩ := hf.1.surjOn (mem_genericPoints_target_of_isOpenImmersion U.ι hy)
-    refine ⟨⟨z, show f z ∈ U from hzy ▸ y.2⟩,
+    refine ⟨⟨z, show f z ∈ U from hzy ▸ y.property⟩,
       mem_genericPoints_source_of_isOpenImmersion (f ⁻¹ᵁ U).ι hz, ?_⟩
     exact U.ι.isOpenEmbedding.injective ((hmap _).trans hzy)
   · intro z hz

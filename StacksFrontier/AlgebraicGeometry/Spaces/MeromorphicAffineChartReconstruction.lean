@@ -98,20 +98,20 @@ functions. -/
 public theorem iso_meromorphic_of_isLocalization_affineCharts
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : AlgebraicSpaces B S hS)
     (hwa : ∀ z ∈ weaklyAssociatedPointsOfSpace B S hS X, localRingDimension B S hS z = 0)
-    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.1)
-    (D : Under (structurePresheaf B S hS X.1))
-    (hDsheaf : Presheaf.IsSheaf (SmallEtale.topology B S hS X.1) D.right)
-    (hDloc : ∀ (U : SmallEtale B S hS X.1), IsAffine (smallEtaleScheme B S hS X.1 U) →
+    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.obj)
+    (D : Under (structurePresheaf B S hS X.obj))
+    (hDsheaf : Presheaf.IsSheaf (SmallEtale.topology B S hS X.obj) D.right)
+    (hDloc : ∀ (U : SmallEtale B S hS X.obj), IsAffine (smallEtaleScheme B S hS X.obj U) →
       letI := (D.hom.app (op U)).hom.toAlgebra
-      IsLocalization ((structurePresheaf B S hS X.1).obj (op U))⁰ (D.right.obj (op U))) :
-    Nonempty (Under.mk (toMeromorphicFunctionSheaf B S hS X.1 X.2).hom ≅ D) := by
-  have : (AffineEtale.inclusion B S hS X.1).IsCoverDense
-      (SmallEtale.topology B S hS X.1) :=
-    (AffineEtale.inclusion_isSpecialCocontinuous B S hS X.1 X.2).2.isCoverDense'
-  exact ⟨isoOfCoverDense (AffineEtale.inclusion B S hS X.1) _ _
-    (meromorphicFunctionSheaf B S hS X.1 X.2).property hDsheaf
+      IsLocalization ((structurePresheaf B S hS X.obj).obj (op U))⁰ (D.right.obj (op U))) :
+    Nonempty (Under.mk (toMeromorphicFunctionSheaf B S hS X.obj X.property).hom ≅ D) := by
+  have : (AffineEtale.inclusion B S hS X.obj).IsCoverDense
+      (SmallEtale.topology B S hS X.obj) :=
+    (AffineEtale.inclusion_isSpecialCocontinuous B S hS X.obj X.property).2.isCoverDense'
+  exact ⟨isoOfCoverDense (AffineEtale.inclusion B S hS X.obj) _ _
+    (meromorphicFunctionSheaf B S hS X.obj X.property).property hDsheaf
     (localizationPresheafIso _ _
-      (fun U => ((structurePresheaf B S hS X.1).obj (op U.unop.obj))⁰)
+      (fun U => ((structurePresheaf B S hS X.obj).obj (op U.unop.obj))⁰)
       (fun U => isFractionRing_meromorphicFunctionSheaf_obj B S hS X hwa hfin U.unop.obj
         U.unop.property)
       fun U => hDloc U.unop.obj U.unop.property)⟩

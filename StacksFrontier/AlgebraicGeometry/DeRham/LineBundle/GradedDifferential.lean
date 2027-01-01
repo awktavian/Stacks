@@ -319,33 +319,33 @@ of degree `n`**, over an affine open of `X`. With no wedge factors the form is `
 homogeneous function `g` of degree `n`, whose differential is `1 ∧ d g`; each further factor is a
 closed one-form, so the differential passes to the other factor by the Leibniz rule. -/
 theorem Situation.isHomogeneousLaurentForm_gradedDiff (U : D.X.affineOpens) :
-    ∀ (p : ℕ) (n : ℤ) (ω : Γ(D.gradedAmbient p, U.1)),
+    ∀ (p : ℕ) (n : ℤ) (ω : Γ(D.gradedAmbient p, U.val)),
       D.IsHomogeneousLaurentForm U p n ω →
-        D.IsHomogeneousLaurentForm U (p + 1) n (D.gradedDiff p U.1 ω) := by
+        D.IsHomogeneousLaurentForm U (p + 1) n (D.gradedDiff p U.val ω) := by
   intro p
   induction p with
   | zero =>
       rintro n ω ⟨x, rfl⟩
-      rw [D.gradedDiff_smul_one U.1 (D.laurentFunction n U x)]
+      rw [D.gradedDiff_smul_one U.val (D.laurentFunction n U x)]
       have h := D.isHomogeneousLaurentForm_gradedWedge 0 0 n n (zero_add n) U
         (D.isHomogeneousLaurentForm_gradedOne U) x
       rwa [D.gradedWedge_gradedOne_left] at h
   | succ q ih =>
       rintro n ω ⟨i, j, hij, η, x, hη, rfl⟩
       rw [show (D.laurentFormsAlgebra.mul (q : ℤ) 1).app
-            (op (D.laurentSpectrumToBase ⁻¹ᵁ U.1)) η
-            (D.laurentDifferential (D.laurentSpectrumToBase ⁻¹ᵁ U.1)
+            (op (D.laurentSpectrumToBase ⁻¹ᵁ U.val)) η
+            (D.laurentDifferential (D.laurentSpectrumToBase ⁻¹ᵁ U.val)
               (D.laurentFunction j U x)) =
-          D.gradedWedge q U.1 η (D.gradedD U.1 (D.laurentFunction j U x)) from rfl,
-        D.gradedDiff_gradedWedge_of_gradedDiff_eq_zero q U.1 η _
-          (D.gradedDiff_gradedD U.1 (D.laurentFunction j U x))]
+          D.gradedWedge q U.val η (D.gradedD U.val (D.laurentFunction j U x)) from rfl,
+        D.gradedDiff_gradedWedge_of_gradedDiff_eq_zero q U.val η _
+          (D.gradedDiff_gradedD U.val (D.laurentFunction j U x))]
       exact D.isHomogeneousLaurentForm_gradedWedge (q + 1) i j n hij U (ih i η hη) x
 
 /-- **The differential of a homogeneous form of degree `n` is a section of
 `Ω^{p+1}_{L^⋆/S, n}`.** -/
 theorem Situation.gradedDiff_mem_gradedLaurentForms (U : D.X.affineOpens) (p : ℕ) (n : ℤ)
-    {ω : Γ(D.gradedAmbient p, U.1)} (hω : D.IsHomogeneousLaurentForm U p n ω) :
-    D.gradedDiff p U.1 ω ∈ (D.gradedLaurentForms (p + 1) n).obj (op U.1) :=
+    {ω : Γ(D.gradedAmbient p, U.val)} (hω : D.IsHomogeneousLaurentForm U p n ω) :
+    D.gradedDiff p U.val ω ∈ (D.gradedLaurentForms (p + 1) n).obj (op U.val) :=
   D.mem_gradedLaurentForms U (D.isHomogeneousLaurentForm_gradedDiff U p n ω hω)
 
 /-! ### The pullback of a function as a degree-zero homogeneous function -/
@@ -466,21 +466,21 @@ theorem Situation.pushD_map {U W : D.X.Opens} (hWU : W ≤ U)
 /-- **The differential of a homogeneous form of degree `n` is a section of
 `Ω^{p+1}_{L^⋆/S, n}`**, at the pushforward spelling. -/
 theorem Situation.pushDiff_mem_gradedLaurentForms (U : D.X.affineOpens) (p : ℕ) (n : ℤ)
-    {ω : (D.laurentFormsPushforward (p : ℤ)).val.obj (op U.1)}
+    {ω : (D.laurentFormsPushforward (p : ℤ)).val.obj (op U.val)}
     (hω : D.IsHomogeneousLaurentForm U p n ω) :
-    D.pushDiff p U.1 ω ∈ (D.gradedLaurentForms (p + 1) n).obj (op U.1) :=
+    D.pushDiff p U.val ω ∈ (D.gradedLaurentForms (p + 1) n).obj (op U.val) :=
   D.gradedDiff_mem_gradedLaurentForms U p n hω
 
 /-- **The wedge of a homogeneous form of degree `n` with the differential of a degree-zero
 homogeneous function is a section of `Ω^{p+1}_{L^⋆/S, n}`**: the degrees add to `n + 0 = n`. -/
 theorem Situation.pushWedge_mem_gradedLaurentForms (U : D.X.affineOpens) (p : ℕ) (n : ℤ)
-    {ω : (D.laurentFormsPushforward (p : ℤ)).val.obj (op U.1)}
+    {ω : (D.laurentFormsPushforward (p : ℤ)).val.obj (op U.val)}
     (hω : D.IsHomogeneousLaurentForm U p n ω)
-    (x : (D.laurentAlgebra.piece 0).val.obj (op U.1)) :
-    D.pushWedge p U.1 ω (D.pushD U.1 (D.laurentFunctionOfOpen 0 U.1 x)) ∈
-      (D.gradedLaurentForms (p + 1) n).obj (op U.1) := by
+    (x : (D.laurentAlgebra.piece 0).val.obj (op U.val)) :
+    D.pushWedge p U.val ω (D.pushD U.val (D.laurentFunctionOfOpen 0 U.val x)) ∈
+      (D.gradedLaurentForms (p + 1) n).obj (op U.val) := by
   refine D.mem_gradedLaurentForms_of_eq (p + 1) n
-    (congrArg (fun f => D.pushWedge p U.1 ω (D.pushD U.1 f))
+    (congrArg (fun f => D.pushWedge p U.val ω (D.pushD U.val f))
       (D.laurentFunctionOfOpen_affine 0 U x)) ?_
   exact D.mem_gradedLaurentForms U
     (D.isHomogeneousLaurentForm_gradedWedge p n 0 n (add_zero n) U hω x)
@@ -642,7 +642,7 @@ private theorem Situation.gradedLaurentForms_le_dStableSubsheaf (p : ℕ) (n : �
     D.gradedLaurentForms p n ≤ D.dStableSubsheaf p n := by
   refine (D.gradedLaurentForms_le_iff _).mpr ?_
   intro U ω hω
-  have hres : ∀ (V : (Opens D.X)ᵒᵖ) (g : op U.1 ⟶ V) (W : D.X.Opens) (hWV : W ≤ V.unop),
+  have hres : ∀ (V : (Opens D.X)ᵒᵖ) (g : op U.val ⟶ V) (W : D.X.Opens) (hWV : W ≤ V.unop),
       (D.laurentFormsPushforward (p : ℤ)).val.map (homOfLE hWV).op
           ((D.laurentFormsPushforward (p : ℤ)).val.map g ω) =
         (D.laurentFormsPushforward (p : ℤ)).val.map

@@ -177,7 +177,7 @@ private lemma notMem_image_support_vanishingIdeal_closure (P : PrePureSituation.
     D.t ∉ Set.image (pullback.snd P.f D.g)
       (Scheme.IdealSheafData.vanishingIdeal
         (Closeds.closure ({D.isPullback.isoPullback.hom D.xi} :
-          Set ↑(pullback P.f D.g)))).support.1 := by
+          Set ↑(pullback P.f D.g)))).support.carrier := by
   rintro ⟨z, hz, hzt⟩
   have hs : D.isPullback.isoPullback.hom D.xi ⤳ z :=
     specializes_iff_mem_closure.mpr (by
@@ -253,7 +253,7 @@ private theorem exists_closedPoint_fiber_specializes_avoiding (P : PrePureSituat
   have : JacobsonSpace J.subscheme :=
     JacobsonSpace.of_isClosedEmbedding J.subschemeι.isClosedEmbedding
   obtain ⟨y', hy'⟩ :=
-    (jacobsonSpace_iff_locallyClosed.mp inferInstance) U ⟨yJ, hηU⟩ U.2.isLocallyClosed
+    (jacobsonSpace_iff_locallyClosed.mp inferInstance) U ⟨yJ, hηU⟩ U.is_open'.isLocallyClosed
   refine ⟨J.subschemeι y', ?_, ?_, ?_⟩
   · change y' ∈ J.subschemeι ⁻¹' closedPoints (D.g.fiber P.s)
     simpa only [J.subschemeι.isClosedEmbedding.preimage_closedPoints] using hy'.2
@@ -310,13 +310,13 @@ theorem exists_impurity_locallyOfFinitePresentation_closedPoint (P : PrePureSitu
       hpFst, hpSnd, hqFst, hqSnd, hAvoid, hI⟩ :=
     exists_affine_locallyFinitePresentation_separation P.f D.g D.t I
       (notMem_image_support_vanishingIdeal_closure P D hD)
-  have htV' : D.t' ∈ V.1 := D.specializes.mem_open V.1.isOpen htV
-  let v : V.1.toScheme := ⟨D.t, htV⟩
-  let v' : V.1.toScheme := ⟨D.t', htV'⟩
-  let gV := V.1.ι ≫ D.g
+  have htV' : D.t' ∈ V.val := D.specializes.mem_open V.val.isOpen htV
+  let v : V.val.toScheme := ⟨D.t, htV⟩
+  let v' : V.val.toScheme := ⟨D.t', htV'⟩
+  let gV := V.val.ι ≫ D.g
   obtain ⟨xv, hxvAss, hxvRestr, hxvFst, hxvSnd⟩ :=
-    exists_mem_relativeAssassin_restrict_open P D hD V.1 htV'
-  have hpEq : p = pullback.lift (pullback.fst P.f gV) (pullback.snd P.f gV ≫ V.1.ι)
+    exists_mem_relativeAssassin_restrict_open P D hD V.val htV'
+  have hpEq : p = pullback.lift (pullback.fst P.f gV) (pullback.snd P.f gV ≫ V.val.ι)
       (by simpa [gV, Category.assoc] using pullback.condition (f := P.f) (g := gV)) :=
     pullback.hom_ext (hpFst.trans (pullback.lift_fst _ _ _).symm)
       (hpSnd.trans (pullback.lift_snd _ _ _).symm)
@@ -350,17 +350,17 @@ theorem exists_impurity_locallyOfFinitePresentation_closedPoint (P : PrePureSitu
       simpa only [Scheme.Hom.comp_apply] using
         congrArg (fun k : pullback P.f gV ⟶ pullback P.f b ↦ k xv) hefst
     simpa only [G, hpoint] using hDC.1
-  have hclosureSupport : closure ({m.base xv} : Set ↑(pullback P.f b)) ⊆ I'.support.1 := by
-    refine closure_minimal (Set.singleton_subset_iff.mpr ?_) I'.support.2
+  have hclosureSupport : closure ({m.base xv} : Set ↑(pullback P.f b)) ⊆ I'.support.carrier := by
+    refine closure_minimal (Set.singleton_subset_iff.mpr ?_) I'.support.isClosed'
     have hxI : xv ∈ (I.comap p).support := by
       rw [Scheme.IdealSheafData.support_comap]
-      change p.base xv ∈ I.support.1
+      change p.base xv ∈ I.support.carrier
       rw [hpxv]
       change x₀ ∈ closure ({x₀} : Set ↑(pullback P.f D.g))
       exact subset_closure (Set.mem_singleton x₀)
     have hsupp := Scheme.IdealSheafData.support_antitone hI hxI
     rw [Scheme.IdealSheafData.support_comap] at hsupp
-    change q.base xv ∈ I'.support.1 at hsupp
+    change q.base xv ∈ I'.support.carrier at hsupp
     exact hqEq ▸ hsupp
   have hAvoidNew : closure ({m.base xv} : Set ↑(pullback P.f b)) ∩
       Set.range ((pullback.snd P.f b).fiberι (a v)) = ∅ := by
@@ -369,8 +369,8 @@ theorem exists_impurity_locallyOfFinitePresentation_closedPoint (P : PrePureSitu
     exact hAvoid ⟨(pullback.snd P.f b).fiberι (a v) w, hclosureSupport hzcl,
       (pullback.snd P.f b).apply_fiberι (a v) w⟩
   have hbaseNew : b (a v) = P.s := calc
-      b (a v) = D.g (V.1.ι v) := by
-        simpa using (congrArg (fun k : V.1.toScheme ⟶ P.S ↦ k v) hcomp).symm
+      b (a v) = D.g (V.val.ι v) := by
+        simpa using (congrArg (fun k : V.val.toScheme ⟶ P.S ↦ k v) hcomp).symm
       _ = P.s := by simpa [v] using D.mapsToChosenPoint
   let D' : ImpurityDiagram P :=
     { T := T'

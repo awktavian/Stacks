@@ -48,6 +48,11 @@ the source's "the right adjoint" means exactly this.
 * [Stacks Project, Tag 09TG](https://stacks.math.columbia.edu/tag/09TG)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -66,11 +71,14 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The inclusion `QCoh(𝒪_X) ⥤ Mod(𝒪_X)` is a left adjoint, at the module universe of the
 schemes: Stacks 077V (2), `AlgebraicGeometry.Space.isLeftAdjoint_ι_quasicoherentSheaves`, with
 its two closure hypotheses discharged. -/
-instance isLeftAdjoint_ι_quasicoherentSheaves_schemeUniverse :
+theorem isLeftAdjoint_ι_quasicoherentSheaves_schemeUniverse :
     (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
       ((Stacks.SheafOfModules.Tensor.ringSheaf
         (smallEtaleRingedSite B S hS F hF).O))).ι.IsLeftAdjoint :=
   isLeftAdjoint_ι_quasicoherentSheaves B S hS F hF
+
+attribute [local instance]
+  AlgebraicGeometry.Space.isLeftAdjoint_ι_quasicoherentSheaves_schemeUniverse
 
 /-- **The coherator** `Q_X : Mod(𝒪_X) ⥤ QCoh(𝒪_X)` of an algebraic space, the right adjoint of
 the inclusion of the quasi-coherent modules (Stacks 077V (2)). -/
@@ -90,30 +98,20 @@ def coheratorAdjunction :
 instance coherator_additive : (coherator B S hS F hF).Additive :=
   (coheratorAdjunction B S hS F hF).right_adjoint_additive
 
-/-- The counit `Q_X(𝓕) ⟶ 𝓕` of the coherator adjunction is an isomorphism at every quasi-coherent
-`𝒪_X`-module (Stacks 077V (2)). -/
-instance isIso_coheratorAdjunction_counit_app (M : QuasicoherentSheaves.{u, u} B S hS F hF) :
-    IsIso ((coheratorAdjunction B S hS F hF).counit.app
-      ((SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-        ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS F hF).O))).ι.obj M)) :=
-  have : (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O))).ι.Full :=
-    inferInstance
-  (Adjunction.isIso_counit_app_iff_mem_essImage _).mpr ⟨M, ⟨Iso.refl _⟩⟩
-
 open Stacks.Injectives.KInjectiveResolution in
 /-- The coherator, applied termwise and followed by the localization, has a total right derived
 functor on the whole homotopy category of `𝒪_X`-modules: the `𝒪_X`-modules are Grothendieck
 abelian at the universe of the schemes, so every cochain complex has a K-injective
 resolution. -/
-instance coherator_hasRightDerivedFunctor :
+theorem coherator_hasRightDerivedFunctor :
     ((coherator B S hS F hF).mapHomologicalComplex (ComplexShape.up ℤ) ⋙
       DerivedCategory.Q (C := QuasicoherentSheaves.{u, u} B S hS F hF)).HasRightDerivedFunctor
       (HomologicalComplex.quasiIso (Modules.{u, u} B S hS F hF) (ComplexShape.up ℤ)) :=
   letI := isGrothendieckAbelian_modules B S hS F hF
   hasRightDerivedFunctor_mapHomologicalComplex_comp_Q
     (A := QuasicoherentSheaves.{u, u} B S hS F hF) (coherator B S hS F hF)
+
+attribute [local instance] AlgebraicGeometry.Space.coherator_hasRightDerivedFunctor
 
 /-- **The derived coherator** `RQ_X : D(𝒪_X) ⥤ D(QCoh(𝒪_X))` of an algebraic space: the total
 right derived functor of the coherator on the whole unbounded derived category. -/
@@ -135,7 +133,7 @@ def derivedCoheratorUnit :
       (HomologicalComplex.quasiIso (Modules.{u, u} B S hS F hF) (ComplexShape.up ℤ))
 
 /-- The derivation unit exhibits `RQ_X` as a right derived functor of the coherator. -/
-instance derivedCoherator_isRightDerivedFunctor :
+theorem derivedCoherator_isRightDerivedFunctor :
     (derivedCoherator B S hS F hF).IsRightDerivedFunctor (derivedCoheratorUnit B S hS F hF)
       (HomologicalComplex.quasiIso (Modules.{u, u} B S hS F hF) (ComplexShape.up ℤ)) :=
   inferInstanceAs ((((coherator B S hS F hF).mapHomologicalComplex (ComplexShape.up ℤ) ⋙
@@ -145,6 +143,8 @@ instance derivedCoherator_isRightDerivedFunctor :
     (((coherator B S hS F hF).mapHomologicalComplex (ComplexShape.up ℤ) ⋙
       DerivedCategory.Q).totalRightDerivedUnit DerivedCategory.Q
         (HomologicalComplex.quasiIso (Modules.{u, u} B S hS F hF) (ComplexShape.up ℤ))) _)
+
+attribute [local instance] AlgebraicGeometry.Space.derivedCoherator_isRightDerivedFunctor
 
 /-- The derived coherator restricted to `D_QCoh(𝒪_X)` is right adjoint to the comparison functor
 `D(QCoh(𝒪_X)) ⥤ D_QCoh(𝒪_X)` of Stacks 08F1:

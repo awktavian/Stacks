@@ -30,20 +30,25 @@ is the object to which the proof of Stacks 08JY applies Stacks 08JX.
 * [Stacks Project, Tag 0DKK](https://stacks.math.columbia.edu/tag/0DKK)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
 universe u
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 namespace AlgebraicGeometry.Space.HomSituation
 
 open CoherentSituation
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] smallEtaleRingedSite_essentiallySmall
   Stacks.hasSheafCompose_forget₂_commRingCat pointTopology isGrothendieckAbelian_modules
 
@@ -54,22 +59,24 @@ Noetherian, `f` is locally of finite type and quasi-separated, `P` is perfect, a
 coherent — quasi-coherent of finite type on the locally Noetherian space `X` — flat over the base
 with support proper over it. -/
 theorem isPerfect_derivedHomDirectImage (hTop : B.Contains (⊤_ Scheme.{u}))
-    (hB : IsNoetherian B S hS hTop s.base.1) (hf : IsLocallyOfFiniteType B S hS s.f.hom)
+    (hB : IsNoetherian B S hS hTop s.base.obj) (hf : IsLocallyOfFiniteType B S hS s.f.hom)
     (hfqs : IsQuasiSeparated B S hS s.f.hom) (hGft : SheafOfModules.IsFiniteTypeOnSite s.G)
-    (hflat : IsFlatOver B S hS s.X.2 s.f.hom s.G) (hproper : HasProperSupportOver s.f s.G)
-    (P : DerivedCategory (Modules.{u, u} B S hS s.X.1 s.X.2))
-    (hP : (smallEtaleRingedSite B S hS s.X.1 s.X.2).IsPerfect P) :
-    (smallEtaleRingedSite B S hS s.base.1 s.base.2).IsPerfect
+    (hflat : IsFlatOver B S hS s.X.property s.f.hom s.G) (hproper : HasProperSupportOver s.f s.G)
+    (P : DerivedCategory (Modules.{u, u} B S hS s.X.obj s.X.property))
+    (hP : (smallEtaleRingedSite B S hS s.X.obj s.X.property).IsPerfect P) :
+    (smallEtaleRingedSite B S hS s.base.obj s.base.property).IsPerfect
       ((Stacks.DerivedFunctor.totalRightDerived (modulePushforward B S hS s.f)).obj
-        (((RingedSite.derivedSheafHomSmallBifunctor (smallEtaleRingedSite B S hS s.X.1 s.X.2)).obj
+        (((RingedSite.derivedSheafHomSmallBifunctor
+            (smallEtaleRingedSite B S hS s.X.obj s.X.property)).obj
           (op P)).obj (DerivedCategory.Q.obj
             ((HomologicalComplex.single _ (ComplexShape.up ℤ) 0).obj s.G)))) := by
-  have : Fact (HasEtaleLocalProperty B S hS s.X.1
+  have : Fact (HasEtaleLocalProperty B S hS s.X.obj
       (fun V : Scheme.{u} => IsLocallyNoetherian V)) :=
-    ⟨isLocallyNoetherian_of_isLocallyOfFiniteType B S hS s.X.2 s.base.2 s.f.hom hf hB.2.2⟩
+    ⟨isLocallyNoetherian_of_isLocallyOfFiniteType B S hS s.X.property s.base.property s.f.hom
+        hf hB.2.2⟩
   have := s.quasicoherent_G
-  have hGc : IsCoherent B S hS s.X.1 s.X.2 s.G :=
-    (isCoherent_iff_isQuasicoherentOnSite_and_isFiniteType B S hS s.X.1 s.X.2 s.G).2
+  have hGc : IsCoherent B S hS s.X.obj s.X.property s.G :=
+    (isCoherent_iff_isQuasicoherentOnSite_and_isFiniteType B S hS s.X.obj s.X.property s.G).2
       ⟨inferInstance, Stacks.SheafOfModules.presheafIsFiniteType_of_isFiniteTypeOnSite s.G hGft⟩
   obtain ⟨hp, hcl, hpr⟩ := hproper
   exact isPerfect_derivedModulePushforward_derivedSheafHom B S hS hTop s.f hf hfqs hB P hP _
@@ -77,14 +84,15 @@ theorem isPerfect_derivedHomDirectImage (hTop : B.Contains (⊤_ Scheme.{u}))
 
 /-- **`K = Rf_* RSheafHom(P, 𝒢)` is pseudo-coherent**, being perfect. -/
 theorem isPseudoCoherent_derivedHomDirectImage (hTop : B.Contains (⊤_ Scheme.{u}))
-    (hB : IsNoetherian B S hS hTop s.base.1) (hf : IsLocallyOfFiniteType B S hS s.f.hom)
+    (hB : IsNoetherian B S hS hTop s.base.obj) (hf : IsLocallyOfFiniteType B S hS s.f.hom)
     (hfqs : IsQuasiSeparated B S hS s.f.hom) (hGft : SheafOfModules.IsFiniteTypeOnSite s.G)
-    (hflat : IsFlatOver B S hS s.X.2 s.f.hom s.G) (hproper : HasProperSupportOver s.f s.G)
-    (P : DerivedCategory (Modules.{u, u} B S hS s.X.1 s.X.2))
-    (hP : (smallEtaleRingedSite B S hS s.X.1 s.X.2).IsPerfect P) :
-    (smallEtaleRingedSite B S hS s.base.1 s.base.2).IsPseudoCoherent
+    (hflat : IsFlatOver B S hS s.X.property s.f.hom s.G) (hproper : HasProperSupportOver s.f s.G)
+    (P : DerivedCategory (Modules.{u, u} B S hS s.X.obj s.X.property))
+    (hP : (smallEtaleRingedSite B S hS s.X.obj s.X.property).IsPerfect P) :
+    (smallEtaleRingedSite B S hS s.base.obj s.base.property).IsPseudoCoherent
       ((Stacks.DerivedFunctor.totalRightDerived (modulePushforward B S hS s.f)).obj
-        (((RingedSite.derivedSheafHomSmallBifunctor (smallEtaleRingedSite B S hS s.X.1 s.X.2)).obj
+        (((RingedSite.derivedSheafHomSmallBifunctor
+            (smallEtaleRingedSite B S hS s.X.obj s.X.property)).obj
           (op P)).obj (DerivedCategory.Q.obj
             ((HomologicalComplex.single _ (ComplexShape.up ℤ) 0).obj s.G)))) :=
   RingedSite.isPseudoCoherent_of_isPerfect_univ _
@@ -94,12 +102,14 @@ theorem isPseudoCoherent_derivedHomDirectImage (hTop : B.Contains (⊤_ Scheme.{
 degrees `≤ 0` (the last sentence of the proof of Stacks 08JY): `RSheafHom(Q, 𝒢)` has no
 cohomology in negative degrees, as `𝒢` sits in degree zero, and `Rf_*` is left t-exact. -/
 theorem isGE_derivedHomDirectImage
-    (Q : DerivedCategory (Modules.{u, u} B S hS s.X.1 s.X.2)) [Q.IsLE 0] :
+    (Q : DerivedCategory (Modules.{u, u} B S hS s.X.obj s.X.property)) [Q.IsLE 0] :
     ((Stacks.DerivedFunctor.totalRightDerived (modulePushforward B S hS s.f)).obj
-        (((RingedSite.derivedSheafHomSmallBifunctor (smallEtaleRingedSite B S hS s.X.1 s.X.2)).obj
+        (((RingedSite.derivedSheafHomSmallBifunctor
+            (smallEtaleRingedSite B S hS s.X.obj s.X.property)).obj
           (op Q)).obj (DerivedCategory.Q.obj
             ((HomologicalComplex.single _ (ComplexShape.up ℤ) 0).obj s.G)))).IsGE 0 := by
-  have h := RingedSite.isGE_derivedSheafHomSmall (smallEtaleRingedSite B S hS s.X.1 s.X.2) Q
+  have h := RingedSite.isGE_derivedSheafHomSmall (smallEtaleRingedSite B S hS s.X.obj
+      s.X.property) Q
     (DerivedCategory.Q.obj ((HomologicalComplex.single _ (ComplexShape.up ℤ) 0).obj s.G)) 0 0
   rw [sub_zero] at h
   exact isGE_derivedModulePushforward_obj B S hS s.f _ 0 h

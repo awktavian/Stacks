@@ -57,7 +57,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 `{f_i : Y_i → X}` which are fppf coverings in the sense of Stacks 03Y8. -/
 def fppfPrecoverage : Precoverage (AlgebraicSpaces B S hS) where
   coverings X := {R | ∃ (I : Type (u + 1)) (Y : I → AlgebraicSpaces B S hS) (f : ∀ i, Y i ⟶ X),
-    R = Presieve.ofArrows Y f ∧ Space.IsFppfCovering B S hS (fun i ↦ (Y i).1) (fun i ↦ (f i).hom)}
+    R = Presieve.ofArrows Y f ∧ Space.IsFppfCovering B S hS (fun i ↦ (Y i).obj) (fun i ↦ (f i).hom)}
 
 /-- The fppf topology on the category of algebraic spaces over `S`. -/
 abbrev fppfTopology : GrothendieckTopology (AlgebraicSpaces B S hS) :=
@@ -81,7 +81,7 @@ theorem singleton_mem_fppfPretopology {X Y : AlgebraicSpaces B S hS} {f : Y ⟶ 
     (hf : fppfSurjective B S hS f) : Presieve.singleton f ∈ fppfPretopology B S hS X := by
   have hR : Presieve.singleton f ∈ fppfPrecoverage B S hS X := by
     refine ⟨PUnit.{u + 2}, fun _ ↦ Y, fun _ ↦ f, (Presieve.ofArrows_pUnit f).symm, ?_⟩
-    refine ⟨X.2, fun _ ↦ Y.2, fun _ ↦ hf.1, fun _ ↦ hf.2.1, ?_⟩
+    refine ⟨X.property, fun _ ↦ Y.property, fun _ ↦ hf.1, fun _ ↦ hf.2.1, ?_⟩
     refine Set.eq_univ_of_forall fun x ↦ Set.mem_iUnion.2 ⟨PUnit.unit, hf.2.2 x⟩
   exact (GrothendieckTopology.mem_toPretopology _ (fppfTopology B S hS) _).2
     (Precoverage.generate_mem_toGrothendieck hR)

@@ -71,7 +71,7 @@ the localization of `𝒳_{lisse,étale}` at `(f')⁻¹ h_y` — with coefficien
 `(pr')⁻¹ ℋ`, both naturally in `ℋ`. -/
 @[stacks 0GR2 "lisse-étale case: Rᵖf'_*ℋ is the sheaf associated to y ↦ Hᵖ((V ×_y 𝒳)', pr'⁻¹ℋ)"]
 public theorem rightDerived_sheafPushforward_iso_sheafify_fibreCohomology (p : ℕ) :
-    letI : (siteFunctor.{u, w} B S hS f hf).1.IsCocontinuous
+    letI : (siteFunctor.{u, w} B S hS f hf).val.IsCocontinuous
         (topology.{u, w} B S hS 𝒳) (topology.{u, w} B S hS 𝒴) :=
       siteFunctor_isCocontinuous.{u, w} B S hS f hf
     letI : HasSheafify (topology.{u, w} B S hS 𝒳) AddCommGrpCat.{max (u + 1) a} :=
@@ -85,29 +85,29 @@ public theorem rightDerived_sheafPushforward_iso_sheafify_fibreCohomology (p : �
     letI := IsGrothendieckAbelian.enoughInjectives
       (C := Sheaf (topology.{u, w} B S hS 𝒳) AddCommGrpCat.{max (u + 1) a})
     letI := Functor.sheafPushforwardCocontinuous_additive.{u + 1, u + 1, u, u, a}
-      (siteFunctor.{u, w} B S hS f hf).1
+      (siteFunctor.{u, w} B S hS f hf).val
       (topology.{u, w} B S hS 𝒳) (topology.{u, w} B S hS 𝒴)
     Nonempty
-        (((siteFunctor.{u, w} B S hS f hf).1.sheafPushforwardCocontinuous
+        (((siteFunctor.{u, w} B S hS f hf).val.sheafPushforwardCocontinuous
             AddCommGrpCat.{max (u + 1) a} (topology.{u, w} B S hS 𝒳)
             (topology.{u, w} B S hS 𝒴)).rightDerived p ≅
           Functor.derivedPresheafDirectImage.{u + 1, u + 1, u, u, a}
-              (topology.{u, w} B S hS 𝒳) (siteFunctor.{u, w} B S hS f hf).1 p ⋙
+              (topology.{u, w} B S hS 𝒳) (siteFunctor.{u, w} B S hS f hf).val p ⋙
             presheafToSheaf (topology.{u, w} B S hS 𝒴) AddCommGrpCat.{max (u + 1) a}) ∧
       ∀ y : LisseEtale.{u, w} B S hS 𝒴,
         letI := Stacks.Cohomology.SiteModules.site_hasSheafify_addCommGrp.{u + 1, u, max (u + 1) a}
-          (J := fibreTopology (topology.{u, w} B S hS 𝒳) (siteFunctor.{u, w} B S hS f hf).1 y)
+          (J := fibreTopology (topology.{u, w} B S hS 𝒳) (siteFunctor.{u, w} B S hS f hf).val y)
         letI := Stacks.Cohomology.SiteModules.site_hasExt_addCommGrp.{u + 1, u, max (u + 1) a}
-          (J := fibreTopology (topology.{u, w} B S hS 𝒳) (siteFunctor.{u, w} B S hS f hf).1 y)
+          (J := fibreTopology (topology.{u, w} B S hS 𝒳) (siteFunctor.{u, w} B S hS f hf).val y)
         Nonempty
           (Functor.derivedPresheafDirectImage.{u + 1, u + 1, u, u, a}
-                (topology.{u, w} B S hS 𝒳) (siteFunctor.{u, w} B S hS f hf).1 p ⋙
+                (topology.{u, w} B S hS 𝒳) (siteFunctor.{u, w} B S hS f hf).val p ⋙
               (evaluation (LisseEtale.{u, w} B S hS 𝒴)ᵒᵖ AddCommGrpCat.{max (u + 1) a}).obj
                 (op y) ≅
             fibreRestriction.{u + 1, u + 1, u, a} (topology.{u, w} B S hS 𝒳)
-                (siteFunctor.{u, w} B S hS f hf).1 y ⋙
+                (siteFunctor.{u, w} B S hS f hf).val y ⋙
               Sheaf.functorH.{max (u + 1) a, max (u + 1) a, u, u + 1}
-                (fibreTopology (topology.{u, w} B S hS 𝒳) (siteFunctor.{u, w} B S hS f hf).1 y)
+                (fibreTopology (topology.{u, w} B S hS 𝒳) (siteFunctor.{u, w} B S hS f hf).val y)
                 p) := by
   refine ⟨rightDerived_sheafPushforward_iso_sheafify_derivedPresheaf.{u, w, a} B S hS f hf p,
     fun y => ?_⟩
@@ -118,7 +118,7 @@ public theorem rightDerived_sheafPushforward_iso_sheafify_fibreCohomology (p : �
   have := Sheaf.isGrothendieckAbelian_of_essentiallySmall
     (topology.{u, w} B S hS 𝒳) AddCommGrpCat.{max (u + 1) a}
   exact ⟨derivedPresheafDirectImageEvaluationIso.{u + 1, u + 1, u, a}
-    (topology.{u, w} B S hS 𝒳) (siteFunctor.{u, w} B S hS f hf).1 y p⟩
+    (topology.{u, w} B S hS 𝒳) (siteFunctor.{u, w} B S hS f hf).val y p⟩
 
 end AlgebraicGeometry.Stack.LisseEtale
 

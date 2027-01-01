@@ -39,8 +39,6 @@ open RingedSpaceModuleAdjunction
 
 universe u
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-attribute [local instance_reducible] ProjectiveSpectrum.top
 attribute [local instance] ProjectiveSpectrum.isPrime
 attribute [local instance] Stacks.RelativeProj.Situation.sectionModuleDecomposition
 attribute [local instance] Stacks.PullbackGradedAlgebra.monoidalCategory
@@ -147,20 +145,20 @@ end Sections
 section Chart
 
 variable {s : Stacks.RelativeProj.Situation.{u}}
-  (U : s.base.affineOpens) {d : ℕ} (c : s.sectionPieces U.1 d)
-  {T : Scheme.{u}} (f : T ⟶ s.base) (hf : (⊤ : T.Opens) ≤ f ⁻¹ᵁ U.1)
-  (g : T ⟶ AlgebraicGeometry.Proj (s.sectionRingGrading U.1))
-  (hg : (⊤ : T.Opens) ≤ g ⁻¹ᵁ Proj.basicOpen (s.sectionRingGrading U.1) (cHom U.1 c))
+  (U : s.base.affineOpens) {d : ℕ} (c : s.sectionPieces U.val d)
+  {T : Scheme.{u}} (f : T ⟶ s.base) (hf : (⊤ : T.Opens) ≤ f ⁻¹ᵁ U.val)
+  (g : T ⟶ AlgebraicGeometry.Proj (s.sectionRingGrading U.val))
+  (hg : (⊤ : T.Opens) ≤ g ⁻¹ᵁ Proj.basicOpen (s.sectionRingGrading U.val) (cHom U.val c))
   {T' : Scheme.{u}} (k : T' ⟶ T)
 
 include hf in
 /-- If `T` maps into the open `U` under `f`, then so does `T'` under `k ≫ f`. -/
-theorem hf_pullback : (⊤ : T'.Opens) ≤ (k ≫ f) ⁻¹ᵁ U.1 := fun _ _ => hf trivial
+theorem hf_pullback : (⊤ : T'.Opens) ≤ (k ≫ f) ⁻¹ᵁ U.val := fun _ _ => hf trivial
 
 include hg in
 /-- If `T` maps into the basic open `D₊(c)` under `g`, then so does `T'` under `k ≫ g`. -/
 theorem hg_pullback :
-    (⊤ : T'.Opens) ≤ (k ≫ g) ⁻¹ᵁ Proj.basicOpen (s.sectionRingGrading U.1) (cHom U.1 c) :=
+    (⊤ : T'.Opens) ≤ (k ≫ g) ⁻¹ᵁ Proj.basicOpen (s.sectionRingGrading U.val) (cHom U.val c) :=
   fun _ _ => hg trivial
 
 /-- The function `k^♯ : Γ(T, ⊤) ⟶ Γ(T', ⊤)` precomposed with a restriction is the restriction
@@ -176,19 +174,19 @@ theorem appLE_comp_appTop {X : Scheme.{u}} (h : T ⟶ X) (V : X.Opens)
 variable {g} in
 include hg in
 /-- **The function `g^♯(a / c^i)` along the pullback** is the pullback of the function. -/
-theorem kappaSec_pullback (i : ℕ) (a : s.sectionPieces U.1 (i * d)) :
+theorem kappaSec_pullback (i : ℕ) (a : s.sectionPieces U.val (i * d)) :
     kappaSec U c (k ≫ g) (hg_pullback U c g hg k) i a = k.appTop (kappaSec U c g hg i a) :=
   appLE_comp_appTop k g _ hg _ _
 
 variable {f g} in
 /-- **The base identity along the pullback.** -/
 theorem hgf_pullback
-    (hgf : ∀ r : s.base.ringCatSheaf.obj.obj (op U.1),
-      f.appLE U.1 ⊤ hf r = g.appLE _ ⊤ hg (Proj.awayToSection _ _ (baseFrac U c r)))
-    (r : s.base.ringCatSheaf.obj.obj (op U.1)) :
-    (k ≫ f).appLE U.1 ⊤ (hf_pullback U f hf k) r =
+    (hgf : ∀ r : s.base.ringCatSheaf.obj.obj (op U.val),
+      f.appLE U.val ⊤ hf r = g.appLE _ ⊤ hg (Proj.awayToSection _ _ (baseFrac U c r)))
+    (r : s.base.ringCatSheaf.obj.obj (op U.val)) :
+    (k ≫ f).appLE U.val ⊤ (hf_pullback U f hf k) r =
       (k ≫ g).appLE _ ⊤ (hg_pullback U c g hg k) (Proj.awayToSection _ _ (baseFrac U c r)) :=
-  (appLE_comp_appTop k f U.1 hf _ r).trans
+  (appLE_comp_appTop k f U.val hf _ r).trans
     ((congrArg k.appTop (hgf r)).trans (appLE_comp_appTop k g _ hg _ _).symm)
 
 variable {f g}
@@ -197,8 +195,8 @@ section Beta
 
 variable (ℳ : SheafOfModules.LeftGradedModule.{u, u, u, u, u} s.algebra)
   [∀ n : ℤ, (ℳ.piece n).IsQuasicoherent]
-  (hgf : ∀ r : s.base.ringCatSheaf.obj.obj (op U.1),
-    f.appLE U.1 ⊤ hf r = g.appLE _ ⊤ hg (Proj.awayToSection _ _ (baseFrac U c r)))
+  (hgf : ∀ r : s.base.ringCatSheaf.obj.obj (op U.val),
+    f.appLE U.val ⊤ hf r = g.appLE _ ⊤ hg (Proj.awayToSection _ _ (baseFrac U c r)))
 
 /-- **The comparison `β_m : f^*ℳ_{md} ⟶ g^*ℳ̃(U)` along a pullback** is the pullback of `β_m`,
 read through the contraction `(k ≫ f)^* ⟶ k^*f^*` and the composition law
@@ -209,18 +207,19 @@ theorem beta_pullback (m : ℤ) :
       compComparison k f (ℳ.piece (m * d)) ≫
         (Scheme.Modules.pullback k).map (beta ℳ U c f hf g hg hgf m) ≫
           (Scheme.Modules.pullbackComp k g).hom.app (moduleChart ℳ U) := by
-  refine AffineOpenHomRecovery.hom_ext (k ≫ f) U.1 (hf_pullback U f hf k) (ℳ.piece (m * d)) U.2
+  refine AffineOpenHomRecovery.hom_ext (k ≫
+      f) U.val (hf_pullback U f hf k) (ℳ.piece (m * d)) U.property
     _ fun x => ?_
   refine (beta_pullbackSection ℳ U c (k ≫ f) (hf_pullback U f hf k) (k ≫ g)
     (hg_pullback U c g hg k) (hgf_pullback U c hf hg k hgf) m x).trans ?_
   refine Eq.trans ?_ (congrArg (fun z => ((Scheme.Modules.pullbackComp k g).hom.app
       (moduleChart ℳ U)).val.app (op ⊤) (((Scheme.Modules.pullback k).map
         (beta ℳ U c f hf g hg hgf m)).val.app (op ⊤) z))
-    (compComparison_pullbackSection k f (ℳ.piece (m * d)) U.1 hf (hf_pullback U f hf k) x)).symm
+    (compComparison_pullbackSection k f (ℳ.piece (m * d)) U.val hf (hf_pullback U f hf k) x)).symm
   refine Eq.trans ?_ (congrArg (fun z => ((Scheme.Modules.pullbackComp k g).hom.app
       (moduleChart ℳ U)).val.app (op ⊤) z)
     (Scheme.Modules.pullbackSection_naturality k (beta ℳ U c f hf g hg hgf m) ⊤ ⊤ le_top
-      (Scheme.Modules.pullbackSection f (ℳ.piece (m * d)) U.1 ⊤ hf x))).symm
+      (Scheme.Modules.pullbackSection f (ℳ.piece (m * d)) U.val ⊤ hf x))).symm
   refine Eq.trans ?_ (congrArg (fun z => ((Scheme.Modules.pullbackComp k g).hom.app
       (moduleChart ℳ U)).val.app (op ⊤) (Scheme.Modules.pullbackSection k _ ⊤ ⊤ le_top z))
     (beta_pullbackSection ℳ U c f hf g hg hgf m x)).symm
@@ -236,22 +235,22 @@ variable {L : SheafOfModules.{u} (structureRingSheaf T.toRingedSpace)}
 /-- **The chart identity along the pullback**: if `ψ_i(a) = g^♯(a / c^i) · w^i` on `T`, then
 `(k^*ψ)_i(a) = (k ≫ g)^♯(a / c^i) · (k^*w)^i` on `T'`. -/
 theorem hCP_pullback
-    (hCP : ∀ (i : ℕ) (a : s.sectionPieces U.1 (i * d)),
-      ((laurent L).piece i).val.map (homOfLE hf).op (ψ.sectionHom i (op U.1) a) =
+    (hCP : ∀ (i : ℕ) (a : s.sectionPieces U.val (i * d)),
+      ((laurent L).piece i).val.map (homOfLE hf).op (ψ.sectionHom i (op U.val) a) =
         (show (structureRingSheaf T.toRingedSpace).obj.obj (op ⊤) from kappaSec U c g hg i a) •
           LaurentSections.pw w i)
     (hw : ∃ σ, (w : LaurentSections.Ring L (op ⊤)) = DirectSum.of _ 1 σ)
     (hw' : ∃ τ, ((w⁻¹ : (LaurentSections.Ring L (op ⊤))ˣ) : LaurentSections.Ring L (op ⊤)) =
       DirectSum.of _ (-1) τ)
-    (i : ℕ) (a : s.sectionPieces U.1 (i * d)) :
+    (i : ℕ) (a : s.sectionPieces U.val (i * d)) :
     ((laurent ((pullbackFunctor (ringedSpaceHom k)).obj L)).piece i).val.map
-        (homOfLE (hf_pullback U f hf k)).op ((ψ.pullback k).sectionHom i (op U.1) a) =
+        (homOfLE (hf_pullback U f hf k)).op ((ψ.pullback k).sectionHom i (op U.val) a) =
       (show (structureRingSheaf T'.toRingedSpace).obj.obj (op ⊤) from
         kappaSec U c (k ≫ g) (hg_pullback U c g hg k) i a) •
           LaurentSections.pw (LaurentSections.pullbackUnit' k L w) i := by
-  have e1 := sectionHom_pullback ψ k (i : ℤ) (op U.1) a
+  have e1 := sectionHom_pullback ψ k (i : ℤ) (op U.val) a
   have e2 := LaurentSections.pullbackSec_restrict k L (i : ℤ) (homOfLE hf).op
-    (ψ.sectionHom i (op U.1) a)
+    (ψ.sectionHom i (op U.val) a)
   have e3 := LaurentSections.pullbackSec_smul k L (i : ℤ) (op ⊤) (kappaSec U c g hg i a)
     (LaurentSections.pw w i)
   have e4 := LaurentSections.pw_pullbackUnit' k L w hw hw' (i : ℤ)
@@ -262,8 +261,8 @@ theorem hCP_pullback
 
 variable (ℳ : SheafOfModules.LeftGradedModule.{u, u, u, u, u} s.algebra)
   [∀ n : ℤ, (ℳ.piece n).IsQuasicoherent]
-  (hgf : ∀ r : s.base.ringCatSheaf.obj.obj (op U.1),
-    f.appLE U.1 ⊤ hf r = g.appLE _ ⊤ hg (Proj.awayToSection _ _ (baseFrac U c r)))
+  (hgf : ∀ r : s.base.ringCatSheaf.obj.obj (op U.val),
+    f.appLE U.val ⊤ hf r = g.appLE _ ⊤ hg (Proj.awayToSection _ _ (baseFrac U c r)))
 
 /-- **The degree-`n` member `b_n` of the local comparison along a pullback**: the comparison of
 the summands of Tag 01O6 followed by `b_n` for the pulled-back datum is the pullback of `b_n`
@@ -328,23 +327,23 @@ theorem hCP_congr {L' : SheafOfModules.{u} (structureRingSheaf T.toRingedSpace)}
     [Stacks.SheafOfModules.IsInvertible T.toRingedSpace.presheaf (isSheafStruct T) L']
     (e : L ≅ L') (ψ' : Twisting f s.algebra (d : ℤ) L')
     (hψ : ∀ n : ℤ, ψ.app n ≫ (congrIso e n).hom = ψ'.app n)
-    (hCP : ∀ (i : ℕ) (a : s.sectionPieces U.1 (i * d)),
-      ((laurent L).piece i).val.map (homOfLE hf).op (ψ.sectionHom i (op U.1) a) =
+    (hCP : ∀ (i : ℕ) (a : s.sectionPieces U.val (i * d)),
+      ((laurent L).piece i).val.map (homOfLE hf).op (ψ.sectionHom i (op U.val) a) =
         (show (structureRingSheaf T.toRingedSpace).obj.obj (op ⊤) from kappaSec U c g hg i a) •
           LaurentSections.pw w i)
     (hw : ∃ σ, (w : LaurentSections.Ring L (op ⊤)) = DirectSum.of _ 1 σ)
     (hw' : ∃ τ, ((w⁻¹ : (LaurentSections.Ring L (op ⊤))ˣ) : LaurentSections.Ring L (op ⊤)) =
       DirectSum.of _ (-1) τ)
-    (i : ℕ) (a : s.sectionPieces U.1 (i * d)) :
-    ((laurent L').piece i).val.map (homOfLE hf).op (ψ'.sectionHom i (op U.1) a) =
+    (i : ℕ) (a : s.sectionPieces U.val (i * d)) :
+    ((laurent L').piece i).val.map (homOfLE hf).op (ψ'.sectionHom i (op U.val) a) =
       (show (structureRingSheaf T.toRingedSpace).obj.obj (op ⊤) from kappaSec U c g hg i a) •
         LaurentSections.pw (LaurentSections.congrUnit e w) i := by
-  have e1 : ψ'.sectionHom i (op U.1) a =
-      (congrIso e i).hom.val.app _ (ψ.sectionHom i (op U.1) a) :=
-    (congrArg (fun φ => φ.val.app ((opensMap (ringedSpaceHom f)).op.obj (op U.1))
-      (pullbackUnit (ringedSpaceHom f) _ (op U.1) a)) (hψ i)).symm
+  have e1 : ψ'.sectionHom i (op U.val) a =
+      (congrIso e i).hom.val.app _ (ψ.sectionHom i (op U.val) a) :=
+    (congrArg (fun φ => φ.val.app ((opensMap (ringedSpaceHom f)).op.obj (op U.val))
+      (pullbackUnit (ringedSpaceHom f) _ (op U.val) a)) (hψ i)).symm
   have e2 := PresheafOfModules.naturality_apply (congrIso e (i : ℤ)).hom.val (homOfLE hf).op
-    (ψ.sectionHom i (op U.1) a)
+    (ψ.sectionHom i (op U.val) a)
   have e4 := LaurentSections.pw_congrUnit e w hw hw' (i : ℤ)
   refine (congrArg (fun z => ((laurent L').piece i).val.map (homOfLE hf).op z) e1).trans ?_
   refine e2.symm.trans ?_

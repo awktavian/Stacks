@@ -168,7 +168,7 @@ def baseChangeW : (baseChangeDiagonalOpen hpb).W ⟶ (DiagonalOpen.coborder f).W
   IsOpenImmersion.lift (DiagonalOpen.coborder f).ι
     ((baseChangeDiagonalOpen hpb).ι ≫ pullbackMapOfIsPullback hpb) (by
       rintro _ ⟨x, rfl⟩
-      exact ⟨⟨_, x.2⟩, rfl⟩)
+      exact ⟨⟨_, x.property⟩, rfl⟩)
 
 omit [Flat f] [LocallyOfFinitePresentation f] in
 /-- `baseChangeW` followed by the immersion of the coborder of `f` is the immersion of

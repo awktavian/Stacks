@@ -85,7 +85,7 @@ theorem isZero_alternatingCechComplex_X (F : TopCat.Presheaf Ab.{w} X) [Fintype 
     (hp : Fintype.card I ≤ p) : IsZero ((alternatingCechComplex U F).X p) := by
   have hbot := (AddSubgroup.eq_bot_iff_forall _).1 (alternatingSubgroup_eq_bot U F hp)
   have : Subsingleton (alternatingSubgroup U F p) :=
-    ⟨fun a b => Subtype.ext (by rw [hbot _ a.2, hbot _ b.2])⟩
+    ⟨fun a b => Subtype.ext (by rw [hbot _ a.property, hbot _ b.property])⟩
   rw [alternatingCechComplex_X]
   exact AddCommGrpCat.isZero_of_subsingleton _
 

@@ -68,7 +68,7 @@ sheaf of modules `π_X^*𝓕` (clause (2)). -/
 𝓕 a quasi-coherent 𝒪_X-module; the fpqc sheaf condition is \
 Space.isSheafFor_associatedPresheaf_of_isFpqcCovering"]
 theorem BigEtaleSpaceSite.isSheaf_associatedPresheaf {S : Scheme.{u}} (T : BigEtaleSpaceSite S)
-    (X : T.Spaces) (F : Space.Modules.{u, u} T.fppfSite S T.fppf_mem X.1 X.2)
+    (X : T.Spaces) (F : Space.Modules.{u, u} T.fppfSite S T.fppf_mem X.obj X.property)
     [F.IsQuasicoherentOnSite] :
     Presheaf.IsSheaf (T.bigEtaleTopology X) (T.associatedPresheaf X F) :=
   (Presheaf.isSheaf_of_iso_iff (T.associatedPresheafIsoPullback X F)).2
@@ -84,7 +84,7 @@ sheaf of modules `a_X^*𝓕` (clause (3)). -/
 𝓕 a quasi-coherent 𝒪_X-module; the fpqc sheaf condition is \
 Space.isSheafFor_associatedPresheaf_of_isFpqcCovering"]
 theorem BigFppfSpaceSite.isSheaf_associatedPresheaf {S : Scheme.{u}} (T : BigFppfSpaceSite S)
-    (X : T.Spaces) (F : Space.Modules.{u, u} T.schemeSite S T.scheme_mem X.1 X.2)
+    (X : T.Spaces) (F : Space.Modules.{u, u} T.schemeSite S T.scheme_mem X.obj X.property)
     [F.IsQuasicoherentOnSite] :
     Presheaf.IsSheaf (BigFppfSpaceOver.topology T X) (Space.associatedPresheaf F) :=
   (Presheaf.isSheaf_of_iso_iff (T.nonempty_associatedPresheaf_iso_pullback X F).some).2

@@ -41,16 +41,23 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out without
+this shortcut). -/
+local instance (priority := high) hasPullback_presheaf_ChartSectionsProjectiveOfChartPullback
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-- **The reading of a quasi-coherent module on a scheme through a chart is the Zariski pullback
 of its chart restriction.**  For `G` quasi-coherent on `X`, an étale chart `U` of `X` and a
 morphism `r : W ⟶ U` of the site, `baseChangeModule G W (h_r ≫ U)` is the pullback along `r` of
 `G|_U`. -/
 def baseChangeModuleIsoPullbackRestrictToChart {X : AlgebraicSpaces B S hS}
-    (G : Modules.{u, u} B S hS X.1 X.2) (hG : G.IsQuasicoherentOnSite)
-    (U : SmallEtale B S hS X.1) {W : BigFppfOver B S hS}
-    (r : W ⟶ (SmallEtale.toOver B S hS X.1).obj U) :
+    (G : Modules.{u, u} B S hS X.obj X.property) (hG : G.IsQuasicoherentOnSite)
+    (U : SmallEtale B S hS X.obj) {W : BigFppfOver B S hS}
+    (r : W ⟶ (SmallEtale.toOver B S hS X.obj).obj U) :
     (Scheme.Modules.pullback ((BigFppfOver.toScheme B S hS).map r)).obj
-        (restrictToChart B S hS X.2 G U) ≅
+        (restrictToChart B S hS X.property G U) ≅
       baseChangeModule B S hS G W (yoneda.map r ≫ U.obj.hom) :=
   restrictToChartBaseChangeIso B S hS (X := schemeSpace W) (Z := X)
       (ObjectProperty.homMk (yoneda.map r ≫ U.obj.hom)) G hG U (idEtaleChart B S hS W) r
@@ -66,13 +73,13 @@ over the functions on `V` (acting through `α : W ⟶ V`), so are the global sec
 of `p^* G` on `W` along `g`. -/
 theorem projective_baseChangeModule_of_projective_pullback_restrictToChart
     {X X' : AlgebraicSpaces B S hS} (p : X' ⟶ X)
-    (G : Modules.{u, u} B S hS X.1 X.2) (hG : G.IsQuasicoherentOnSite)
-    (U : SmallEtale B S hS X.1) {V W : BigFppfOver B S hS}
-    (r : W ⟶ (SmallEtale.toOver B S hS X.1).obj U) (g : yoneda.obj W ⟶ X'.1)
+    (G : Modules.{u, u} B S hS X.obj X.property) (hG : G.IsQuasicoherentOnSite)
+    (U : SmallEtale B S hS X.obj) {V W : BigFppfOver B S hS}
+    (r : W ⟶ (SmallEtale.toOver B S hS X.obj).obj U) (g : yoneda.obj W ⟶ X'.obj)
     (hg : g ≫ p.hom = yoneda.map r ≫ U.obj.hom) (α : W ⟶ V)
     (hproj :
       letI M := (Scheme.Modules.pullback ((BigFppfOver.toScheme B S hS).map r)).obj
-        (restrictToChart B S hS X.2 G U)
+        (restrictToChart B S hS X.property G U)
       letI : Module Γ((BigFppfOver.toScheme B S hS).obj V, ⊤) Γ(M, ⊤) :=
         Module.compHom Γ(M, ⊤) ((BigFppfOver.toScheme B S hS).map α).appTop.hom
       Module.Projective Γ((BigFppfOver.toScheme B S hS).obj V, ⊤) Γ(M, ⊤)) :
@@ -81,7 +88,7 @@ theorem projective_baseChangeModule_of_projective_pullback_restrictToChart
       Module.compHom _ ((BigFppfOver.toScheme B S hS).map α).appTop.hom
     Module.Projective Γ((BigFppfOver.toScheme B S hS).obj V, ⊤) (Γ(M, ⊤) : Type u) := by
   let e : (Scheme.Modules.pullback ((BigFppfOver.toScheme B S hS).map r)).obj
-        (restrictToChart B S hS X.2 G U) ≅
+        (restrictToChart B S hS X.property G U) ≅
       baseChangeModule B S hS ((modulePullback B S hS p).obj G) W g :=
     baseChangeModuleIsoPullbackRestrictToChart B S hS G hG U r ≪≫
       eqToIso (congrArg (baseChangeModule B S hS G W) hg.symm) ≪≫
@@ -98,11 +105,11 @@ namespace ModuleMapSituation
 theorem chartSectionsProjective_baseChangeTarget (D : ModuleMapSituation.{u, u} B S hS)
     {Y' : AlgebraicSpaces B S hS} (b : Y' ⟶ D.Y) {V W : BigFppfOver B S hS}
     (g : schemeSpace W ⟶ (D.baseChangeTarget b).X) (α : W ⟶ V)
-    (U : SmallEtale B S hS D.X.1) (r : W ⟶ (SmallEtale.toOver B S hS D.X.1).obj U)
+    (U : SmallEtale B S hS D.X.obj) (r : W ⟶ (SmallEtale.toOver B S hS D.X.obj).obj U)
     (hg : g.hom ≫ pullback.fst D.f.hom b.hom = yoneda.map r ≫ U.obj.hom)
     (hproj :
       letI M := (Scheme.Modules.pullback ((BigFppfOver.toScheme B S hS).map r)).obj
-        (restrictToChart B S hS D.X.2 D.G U)
+        (restrictToChart B S hS D.X.property D.G U)
       letI : Module Γ((BigFppfOver.toScheme B S hS).obj V, ⊤) Γ(M, ⊤) :=
         Module.compHom Γ(M, ⊤) ((BigFppfOver.toScheme B S hS).map α).appTop.hom
       Module.Projective Γ((BigFppfOver.toScheme B S hS).obj V, ⊤) Γ(M, ⊤)) :

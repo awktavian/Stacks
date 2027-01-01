@@ -58,11 +58,16 @@ Nothing here is registered.
 * [Stacks Project, Tag 08JL](https://stacks.math.columbia.edu/tag/08JL)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe u v
 
@@ -116,7 +121,7 @@ abbrev IsInQuasicoherentDerived (X : AlgebraicSpaces B S hS) (E : derivedModules
     Prop :=
   DerivedCategoryB.derivedCategoryB
     (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))) E
+      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))) E
 
 namespace RelativeDescentSituation
 
@@ -146,32 +151,32 @@ abbrev atStage (i : D.LaterIndex) : RelativeDescentSituation B S hS hZ I where
   stage_isQuasiCompact := D.stage_isQuasiCompact
   stage_isQuasiSeparated := D.stage_isQuasiSeparated
   transition_isAffine := D.transition_isAffine
-  i₀ := i.1
-  X₀ := D.Xᵢ i.1 i.2
-  p₀ := D.toYᵢ i.1 i.2
-  initial_isAlgebraicSpace := D.stageX_isAlgebraicSpace i.1 i.2
+  i₀ := i.val
+  X₀ := D.Xᵢ i.val i.property
+  p₀ := D.toYᵢ i.val i.property
+  initial_isAlgebraicSpace := D.stageX_isAlgebraicSpace i.val i.property
   initial_isFlat := D.isFlat_stageStructure i
   initial_isFinitePresentation :=
     (isFinitePresentation_isStableUnderBaseChange B S hS).of_isPullback
       (D.isPullback_stageStructure i).flip D.initial_isFinitePresentation
-  Xᵢ j hj := D.Xᵢ j (i.2.trans hj)
+  Xᵢ j hj := D.Xᵢ j (i.property.trans hj)
   stageX_isAlgebraicSpace j _hj := D.stageX_isAlgebraicSpace j _
-  toX₀ j hj := D.fᵢⱼ i.1 j i.2 _ hj
+  toX₀ j hj := D.fᵢⱼ i.val j i.property _ hj
   toYᵢ j _hj := D.toYᵢ j _
   stage_isPullback j hj :=
-    ((D.isPullback_sourceTransition (j := ⟨j, i.2.trans hj⟩) hj).map
+    ((D.isPullback_sourceTransition (j := ⟨j, i.property.trans hj⟩) hj).map
       (ObjectProperty.ι _)).flip
   fᵢⱼ j k _hj _hk hjk := D.fᵢⱼ j k _ _ hjk
   fᵢⱼ_toYᵢ j k _hj _hk hjk := D.fᵢⱼ_toYᵢ j k _ _ hjk
-  fᵢⱼ_toX₀ _j _k hj _hk hjk := D.transition_comp_transition i.2 _ _ hj hjk
+  fᵢⱼ_toX₀ _j _k hj _hk hjk := D.transition_comp_transition i.property _ _ hj hjk
   X := D.X
   X_isAlgebraicSpace := D.X_isAlgebraicSpace
-  toInitial := D.fᵢ i.1 i.2
+  toInitial := D.fᵢ i.val i.property
   toLimit := D.toLimit
   limit_isPullback := ((D.isPullback_sourceProjection i).map (ObjectProperty.ι _)).flip
   fᵢ j _hj := D.fᵢ j _
   fᵢ_toYᵢ j _hj := D.fᵢ_toYᵢ j _
-  fᵢ_toX₀ _j hj := D.projection_comp_transition i.2 _ hj
+  fᵢ_toX₀ _j hj := D.projection_comp_transition i.property _ hj
 
 /-- **The limit of the situation reindexed at a later stage is again a limit of schemes on
 affine charts** (internal, pending).  It mirrors
@@ -266,20 +271,20 @@ theorem relativelyPerfectFullyFaithful_of_homDescent
   intro hD
   refine ⟨fun i E E' hE hE' φ => ?_, fun i E E' hE hE' ψ ψ' hψ => ?_⟩
   · obtain ⟨j, χ, hχ⟩ := (D.homDescent_atStage_of_isStagePerfect h0DKV hstages hD i hE hE').1 φ
-    refine ⟨⟨j.1, i.2.trans j.2⟩, j.2, χ, ?_⟩
+    refine ⟨⟨j.val, i.property.trans j.property⟩, j.property, χ, ?_⟩
     rw [← hχ]
     exact (DerivedPullbackComposition.canonical B S hS).factorHom_eq_conjHom _ _ _ _
       (DerivedPullbackComposition.canonical_iso_eq_triangle_symm _ _ _ _) E E' χ
   · have pm := @DerivedPullbackComposition.factorHom_pullbackMap B S hS
       (DerivedPullbackComposition.canonical B S hS)
     obtain ⟨j, hij, hj⟩ := (D.homDescent_atStage_of_isStagePerfect h0DKV hstages hD i hE hE').2
-      ⟨i.1, le_refl _⟩
+      ⟨i.val, le_refl _⟩
       ((smallEtaleDerivedModulePullback B S hS
-        ((D.atStage i).stageToInitial ⟨i.1, le_refl _⟩)).map ψ)
+        ((D.atStage i).stageToInitial ⟨i.val, le_refl _⟩)).map ψ)
       ((smallEtaleDerivedModulePullback B S hS
-        ((D.atStage i).stageToInitial ⟨i.1, le_refl _⟩)).map ψ')
+        ((D.atStage i).stageToInitial ⟨i.val, le_refl _⟩)).map ψ')
       ((pm _ _ _ _ ψ).trans (hψ.trans (pm _ _ _ _ ψ').symm))
-    exact ⟨⟨j.1, i.2.trans j.2⟩, j.2,
+    exact ⟨⟨j.val, i.property.trans j.property⟩, j.property,
       (pm _ _ _ _ ψ).symm.trans (hj.trans (pm _ _ _ _ ψ'))⟩
 
 end RelativeDescentSituation

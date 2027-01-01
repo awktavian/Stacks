@@ -89,8 +89,8 @@ type and the image of `|X'| ⟶ |X|` contains the support of `𝒢`, then `F_sur
 @[stacks 083I "part (1): F_surj = F'_surj and F_zero = F'_zero"]
 theorem surjFunctor_and_zeroFunctor_inverseImageSituation_eq (hgflat : IsFlat B S hS g.hom)
     (hGft : SheafOfModules.IsFiniteTypeOnSite D.G)
-    (hGsupp : supportOfSheaf B S hS D.X.1 ((SheafOfModules.toSheaf _).obj D.G) ⊆
-      Set.range (pointsMap B S hS X'.1 g.hom)) :
+    (hGsupp : supportOfSheaf B S hS D.X.obj ((SheafOfModules.toSheaf _).obj D.G) ⊆
+      Set.range (pointsMap B S hS X'.obj g.hom)) :
     D.surjFunctor (modulePullbackSystem B S hS) =
         (D.inverseImageSituation g).surjFunctor (modulePullbackSystem B S hS) ∧
       D.zeroFunctor (modulePullbackSystem B S hS) =
@@ -104,8 +104,8 @@ type and the image of `|X'| ⟶ |X|` contains the support of `ℱ`, then `F_inj 
 @[stacks 083I "part (2): F_inj = F'_inj and F_zero = F'_zero"]
 theorem injFunctor_and_zeroFunctor_inverseImageSituation_eq (hgflat : IsFlat B S hS g.hom)
     (hFft : SheafOfModules.IsFiniteTypeOnSite D.F)
-    (hFsupp : supportOfSheaf B S hS D.X.1 ((SheafOfModules.toSheaf _).obj D.F) ⊆
-      Set.range (pointsMap B S hS X'.1 g.hom)) :
+    (hFsupp : supportOfSheaf B S hS D.X.obj ((SheafOfModules.toSheaf _).obj D.F) ⊆
+      Set.range (pointsMap B S hS X'.obj g.hom)) :
     D.injFunctor (modulePullbackSystem B S hS) =
         (D.inverseImageSituation g).injFunctor (modulePullbackSystem B S hS) ∧
       D.zeroFunctor (modulePullbackSystem B S hS) =
@@ -120,10 +120,10 @@ finite type and the image of `|X'| ⟶ |X|` contains the supports of `ℱ` and `
 theorem isoFunctor_inverseImageSituation_eq (hgflat : IsFlat B S hS g.hom)
     (hFft : SheafOfModules.IsFiniteTypeOnSite D.F)
     (hGft : SheafOfModules.IsFiniteTypeOnSite D.G)
-    (hFsupp : supportOfSheaf B S hS D.X.1 ((SheafOfModules.toSheaf _).obj D.F) ⊆
-      Set.range (pointsMap B S hS X'.1 g.hom))
-    (hGsupp : supportOfSheaf B S hS D.X.1 ((SheafOfModules.toSheaf _).obj D.G) ⊆
-      Set.range (pointsMap B S hS X'.1 g.hom)) :
+    (hFsupp : supportOfSheaf B S hS D.X.obj ((SheafOfModules.toSheaf _).obj D.F) ⊆
+      Set.range (pointsMap B S hS X'.obj g.hom))
+    (hGsupp : supportOfSheaf B S hS D.X.obj ((SheafOfModules.toSheaf _).obj D.G) ⊆
+      Set.range (pointsMap B S hS X'.obj g.hom)) :
     D.isoFunctor (modulePullbackSystem B S hS) =
       (D.inverseImageSituation g).isoFunctor (modulePullbackSystem B S hS) :=
   D.isoFunctor_pullbackSituation_eq g _ _ hgflat hFft hGft hFsupp hGsupp

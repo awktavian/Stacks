@@ -165,7 +165,7 @@ private lemma eq_zero_of_mem_supportedSectionsSubmodule_of_flat
       (Stacks.Divisors.isEffectiveCartierDivisor_iff_affineLocal D).mp hD (g.base x) hxD
     obtain ⟨-, ⟨V, hV, rfl⟩, hxV, hVsub⟩ :=
       Y.isBasis_affineOpens.exists_subset_of_mem_open
-        (show x ∈ U ⊓ g ⁻¹ᵁ W from ⟨hxU, hxW⟩) (U ⊓ g ⁻¹ᵁ W).2
+        (show x ∈ U ⊓ g ⁻¹ᵁ W from ⟨hxU, hxW⟩) (U ⊓ g ⁻¹ᵁ W).is_open'
     have hVU : V ≤ U := hVsub.trans inf_le_left
     set t : Γ(F, V) := F.presheaf.map (homOfLE hVU).op s
     have hres (y : Y) (hy : y ∈ V) :
@@ -191,7 +191,7 @@ private lemma supportedSectionsι_eq_zero_of_flat
   apply Scheme.Modules.hom_ext
   intro U
   ext s
-  exact eq_zero_of_mem_supportedSectionsSubmodule_of_flat g D hD F hflat U s.1 s.2
+  exact eq_zero_of_mem_supportedSectionsSubmodule_of_flat g D hD F hflat U s.val s.property
 
 /-- The pullback of a quasi-coherent module which is flat over `S` above the centre of a blowup
 is flat over the blowup above the exceptional preimage. -/
@@ -233,7 +233,7 @@ public theorem strictTransformIdeal_eq_bot_of_flat_at_exceptional
     (pullback.snd f (blowUpToBase I)) (exceptionalIdeal I) inferInstance
     (Scheme.unitModule (Stacks.StrictTransform.baseChange f (blowUpToBase I))) hbase
   exact eq_bot_iff.mpr (Scheme.IdealSheafData.le_def.mpr fun V s hs ↦
-    Ideal.mem_bot.mpr (hzero V.1 s (Scheme.IdealSheafData.ideal_ofIdeals_le _ V hs)))
+    Ideal.mem_bot.mpr (hzero V.val s (Scheme.IdealSheafData.ideal_ofIdeals_le _ V hs)))
 
 /-- **Stacks Project, Tag 080F (2).** If a quasi-coherent `𝒪_X`-module `F` is flat over `S` at
 every point lying over the centre of the blowup, then the canonical quotient map from `pr_X^* F`

@@ -117,7 +117,7 @@ lemma homOpEval_smul (n p q : ℤ) (h : p + n = q) (U : Cᵒᵖ) (r : Λ) (a : (
     homOpEval K L M n p q h U (r • a) e = homOpEval K L M n p q h U a (MulOpposite.op r • e) := by
   rw [homOpEval_apply, homOpEval_apply]
   unfold homOpComponent
-  rw [map_smul]
+  conv_rhs => rw [map_smul]
   rfl
 
 /-- Evaluation is compatible with precomposition:
@@ -132,7 +132,7 @@ lemma homOpEval_precomp {L' : CochainComplex (Sheaf K (ModuleCat.{max u v} Λ)) 
   have h1 := congrArg (fun φ => (φ.hom.app U).hom e)
     (homOpComplexPrecompX_π K L M f p (⟨(n, q), by simp only; omega⟩ : HomOpIndex p))
   unfold homOpComponent
-  show _ = ((((homOpComplexPrecompX (M := M) f p ≫ homOpComplexπ K L' M p
+  change _ = ((((homOpComplexPrecompX (M := M) f p ≫ homOpComplexπ K L' M p
     (⟨(n, q), by simp only; omega⟩ : HomOpIndex p)).hom.app U).hom e).app
       (op (Over.mk (𝟙 U.unop)))).hom a
   rw [h1]

@@ -138,7 +138,7 @@ theorem homologyAddEquiv_conj {A : Type u} [Category.{v} A] [Abelian A]
     refine h1.trans (h2.trans ?_)
     change (Cochain.ofHom f).comp
         ((((K.HomComplex L).iCycles n) z).comp (Cochain.ofHom g) (add_zero n)) (zero_add n) =
-      (Cochain.ofHom f).comp ((a.1).comp (Cochain.ofHom g) (add_zero n)) (zero_add n)
+      (Cochain.ofHom f).comp ((a.val).comp (Cochain.ofHom g) (add_zero n)) (zero_add n)
     congr 2
   have hnat := ConcreteCategory.congr_hom
     (HomologicalComplex.homologyπ_naturality (homComplexConj f g) n) z

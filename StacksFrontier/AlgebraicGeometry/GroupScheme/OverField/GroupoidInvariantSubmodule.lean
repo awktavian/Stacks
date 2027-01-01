@@ -145,13 +145,13 @@ theorem exists_bounded_closure {I : Type u} {M : I → Type u} {ar : I → Type 
       ∀ (i : I) (a : ar i) (x : M (src i a)), x ∈ S (src i a) → g i a x ⊆ S i := by
   classical
   let step : (∀ i, Set (M i)) → ∀ i, Set (M i) := fun A i ↦
-    A i ∪ ⋃ p : Σ a : ar i, ↥(A (src i a)), g i p.1 p.2.1
+    A i ∪ ⋃ p : Σ a : ar i, ↥(A (src i a)), g i p.1 p.2.val
   have hstep : ∀ A : ∀ i, Set (M i), (∀ i, Cardinal.mk ↥(A i) ≤ κ) →
       ∀ i, Cardinal.mk ↥(step A i) ≤ κ := by
     intro A hA i
     exact (Cardinal.mk_union_le _ _).trans (Cardinal.add_le_of_le hκ (hA i)
       (mk_iUnion_le_of_forall_le hκ (mk_sigma_le hκ (har i) fun a ↦ hA (src i a))
-        fun p ↦ hg i p.1 p.2.1))
+        fun p ↦ hg i p.1 p.2.val))
   let stages : ℕ → ∀ i, Set (M i) := fun n ↦ Nat.rec S₀ (fun _ A ↦ step A) n
   have hstages : ∀ (n : ℕ) (i : I), Cardinal.mk ↥(stages n i) ≤ κ := by
     intro n
@@ -238,7 +238,7 @@ theorem sections_eq_of_locally_eq {X : Scheme.{u}} (A : X.Modules) {O : X.Opens}
     (h : ∀ y ∈ O, ∃ (W : X.Opens) (hWO : W ≤ O), y ∈ W ∧
       A.presheaf.map (homOfLE hWO).op a = A.presheaf.map (homOfLE hWO).op b) : a = b := by
   classical
-  choose W hWO hyW hab using fun y : O ↦ h y.1 y.2
+  choose W hWO hyW hab using fun y : O ↦ h y.val y.property
   refine (CardinalGeneration.asSheaf A).eq_of_locally_eq' W O (fun y ↦ homOfLE (hWO y)) ?_ a b
     fun y ↦ hab y
   intro y hyO
@@ -270,7 +270,7 @@ section TransitionInvariant
 
 variable {U R : Scheme.{u}} (t s : R ⟶ U) (F : U.Modules)
   (α : (Scheme.Modules.pullback t).obj F ⟶ (Scheme.Modules.pullback s).obj F)
-  (N : ∀ V : U.affineOpens, Submodule Γ(U, V.1) Γ(F, V.1))
+  (N : ∀ V : U.affineOpens, Submodule Γ(U, V.val) Γ(F, V.val))
 
 /-- **The condition imposed on a family of submodules of the sections by a morphism
 `α : t^*F ⟶ s^*F`.**  For two morphisms `t s : R ⟶ U` of schemes, a family of submodules
@@ -280,11 +280,11 @@ pullback along `t` of a section in `N V` into the `Γ(R, W)`-span of the pullbac
 sections in `N V'`. -/
 abbrev IsTransitionInvariant : Prop :=
   ∀ (V V' : U.affineOpens) (W : R.affineOpens)
-    (ht : W.1 ≤ t ⁻¹ᵁ V.1) (hs : W.1 ≤ s ⁻¹ᵁ V'.1)
-    (n : Γ(F, V.1)), n ∈ N V →
-      α.app W.1 (pullbackSectionHom t F V.1 W.1 ht n) ∈
-        Submodule.span Γ(R, W.1)
-          (pullbackSectionHom s F V'.1 W.1 hs '' (N V' : Set Γ(F, V'.1)))
+    (ht : W.val ≤ t ⁻¹ᵁ V.val) (hs : W.val ≤ s ⁻¹ᵁ V'.val)
+    (n : Γ(F, V.val)), n ∈ N V →
+      α.app W.val (pullbackSectionHom t F V.val W.val ht n) ∈
+        Submodule.span Γ(R, W.val)
+          (pullbackSectionHom s F V'.val W.val hs '' (N V' : Set Γ(F, V'.val)))
 
 variable [F.IsQuasicoherent] (hN : IsCompatible F N)
 
@@ -366,7 +366,7 @@ section Invariant
 
 variable {S : Scheme.{u}} {G : GroupoidScheme S} (M : QuasicoherentModule G)
   (N : ∀ V : G.objects.left.affineOpens,
-    Submodule Γ(G.objects.left, V.1) Γ(M.module, V.1))
+    Submodule Γ(G.objects.left, V.val) Γ(M.module, V.val))
 
 /-- **The condition imposed on a candidate submodule by the descent morphism.**  A family of
 submodules `N V ⊆ Γ(F, V)` of the sections of a quasi-coherent module `(F, α)` on a groupoid
@@ -403,7 +403,7 @@ include hN in
 /-- Over an affine open, the sections of the subsheaf cut out by a compatible family are exactly
 the members of the family. -/
 theorem mem_of_section_invariantModule (V : G.objects.left.affineOpens)
-    (z : Γ(invariantModule M N hN, V.1)) : valSection M.module N hN z ∈ N V :=
+    (z : Γ(invariantModule M N hN, V.val)) : valSection M.module N hN z ∈ N V :=
   (isLocallyIn_iff_mem M.module N hN V _).mp (isLocallyIn_valSection M.module N hN z)
 
 section Flat
@@ -512,7 +512,7 @@ section MonoHom
 variable {S : Scheme.{u}} {G : GroupoidScheme S} [Flat G.source.left] [Flat G.target.left]
   (M : QuasicoherentModule G)
   (N : ∀ V : G.objects.left.affineOpens,
-    Submodule Γ(G.objects.left, V.1) Γ(M.module, V.1))
+    Submodule Γ(G.objects.left, V.val) Γ(M.module, V.val))
   (hN : IsCompatible M.module N)
 
 /-- The inclusion of the submodule cut out by an invariant compatible family is a
@@ -538,31 +538,31 @@ along `s` span an element containing the image under `α` of the pullback of `n`
 statement is phrased so as to hold vacuously unless `W` lies over `V` along `t` and over `V'` along
 `s`, which makes the resulting choice function total. -/
 theorem exists_finite_subset_span_alpha (V V' : U.affineOpens)
-    (W : R.affineOpens) (n : Γ(F, V.1)) :
-    ∃ e : Set Γ(F, V'.1), e.Finite ∧
-      ∀ (ht : W.1 ≤ t ⁻¹ᵁ V.1) (hs : W.1 ≤ s ⁻¹ᵁ V'.1),
-        α.app W.1 (pullbackSectionHom t F V.1 W.1 ht n) ∈
-          Submodule.span Γ(R, W.1)
-            (pullbackSectionHom s F V'.1 W.1 hs '' e) := by
+    (W : R.affineOpens) (n : Γ(F, V.val)) :
+    ∃ e : Set Γ(F, V'.val), e.Finite ∧
+      ∀ (ht : W.val ≤ t ⁻¹ᵁ V.val) (hs : W.val ≤ s ⁻¹ᵁ V'.val),
+        α.app W.val (pullbackSectionHom t F V.val W.val ht n) ∈
+          Submodule.span Γ(R, W.val)
+            (pullbackSectionHom s F V'.val W.val hs '' e) := by
   classical
-  by_cases h : W.1 ≤ t ⁻¹ᵁ V.1 ∧ W.1 ≤ s ⁻¹ᵁ V'.1
+  by_cases h : W.val ≤ t ⁻¹ᵁ V.val ∧ W.val ≤ s ⁻¹ᵁ V'.val
   · obtain ⟨ht, hs⟩ := h
-    have hspan := span_pullbackSection_eq_top s F V'.2 W.2 hs
-    have hmem : α.app W.1
-        (pullbackSectionHom t F V.1 W.1 ht n) ∈
-        Submodule.span Γ(R, W.1) (Set.range fun a : Γ(F, V'.1) ↦
-          pullbackSectionHom s F V'.1 W.1 hs a) :=
+    have hspan := span_pullbackSection_eq_top s F V'.property W.property hs
+    have hmem : α.app W.val
+        (pullbackSectionHom t F V.val W.val ht n) ∈
+        Submodule.span Γ(R, W.val) (Set.range fun a : Γ(F, V'.val) ↦
+          pullbackSectionHom s F V'.val W.val hs a) :=
       hspan.ge Submodule.mem_top
     obtain ⟨k, c, y, hy⟩ := Submodule.mem_span_set'.mp hmem
-    refine ⟨Set.range fun i : Fin k ↦ (y i).2.choose, Set.finite_range _, fun ht' hs' ↦ ?_⟩
-    show α.app W.1
-        (pullbackSectionHom t F V.1 W.1 ht n) ∈
-      Submodule.span Γ(R, W.1)
-        (pullbackSectionHom s F V'.1 W.1 hs ''
-          Set.range fun i : Fin k ↦ (y i).2.choose)
+    refine ⟨Set.range fun i : Fin k ↦ (y i).property.choose, Set.finite_range _, fun ht' hs' ↦ ?_⟩
+    change α.app W.val
+        (pullbackSectionHom t F V.val W.val ht n) ∈
+      Submodule.span Γ(R, W.val)
+        (pullbackSectionHom s F V'.val W.val hs ''
+          Set.range fun i : Fin k ↦ (y i).property.choose)
     rw [← hy]
     refine Submodule.sum_mem _ fun i _ ↦ Submodule.smul_mem _ _ (Submodule.subset_span ?_)
-    exact ⟨(y i).2.choose, Set.mem_range_self i, (y i).2.choose_spec⟩
+    exact ⟨(y i).property.choose, Set.mem_range_self i, (y i).property.choose_spec⟩
   · exact ⟨∅, Set.finite_empty, fun ht' hs' ↦ absurd ⟨ht', hs'⟩ h⟩
 
 variable (U R) in
@@ -584,13 +584,13 @@ def invSrc (a : InvArrow U R) : U.affineOpens :=
 
 /-- The set of sections over `V` added by an enlargement operator applied to a single section. -/
 def invGen
-    (gres : ∀ V V₀ : U.affineOpens, Γ(F, V₀.1) → Set Γ(F, V.1))
+    (gres : ∀ V V₀ : U.affineOpens, Γ(F, V₀.val) → Set Γ(F, V.val))
     (gα : ∀ V V' : U.affineOpens,
-      R.affineOpens → Γ(F, V.1) → Set Γ(F, V'.1))
+      R.affineOpens → Γ(F, V.val) → Set Γ(F, V'.val))
     (V : U.affineOpens) (a : InvArrow U R) :
-    Γ(F, (invSrc U R a).1) → Set Γ(F, V.1) :=
+    Γ(F, (invSrc U R a).val) → Set Γ(F, V.val) :=
   match a with
-  | .inl V₀ => fun x ↦ {y | ∃ h : V.1 ≤ V₀.1, F.presheaf.map (homOfLE h).op x = y}
+  | .inl V₀ => fun x ↦ {y | ∃ h : V.val ≤ V₀.val, F.presheaf.map (homOfLE h).op x = y}
   | .inr (.inl V₀) => fun y ↦ gres V V₀ y
   | .inr (.inr p) => fun n ↦ gα p.1 V p.2 n
 
@@ -603,17 +603,17 @@ form a compatible family of submodules invariant under `α`, i.e. the sections o
 theorem exists_bounded_invariant_compatible_family {κ : Cardinal.{u}}
     (hκ : Cardinal.aleph0 ≤ κ) (hU : Cardinal.mk U.affineOpens ≤ κ)
     (hR : Cardinal.mk R.affineOpens ≤ κ)
-    (S₀ : ∀ V : U.affineOpens, Set Γ(F, V.1))
+    (S₀ : ∀ V : U.affineOpens, Set Γ(F, V.val))
     (h₀ : ∀ V, Cardinal.mk ↥(S₀ V) ≤ κ) :
-    ∃ T : ∀ V : U.affineOpens, Set Γ(F, V.1),
+    ∃ T : ∀ V : U.affineOpens, Set Γ(F, V.val),
       (∀ V, S₀ V ⊆ T V) ∧ (∀ V, Cardinal.mk ↥(T V) ≤ κ) ∧
-      IsCompatible F (fun V ↦ Submodule.span Γ(U, V.1) (T V)) ∧
-      IsTransitionInvariant t s F α (fun V ↦ Submodule.span Γ(U, V.1) (T V)) := by
+      IsCompatible F (fun V ↦ Submodule.span Γ(U, V.val) (T V)) ∧
+      IsTransitionInvariant t s F α (fun V ↦ Submodule.span Γ(U, V.val) (T V)) := by
   classical
   choose gres hgresfin hgresspan using exists_finite_subset_span F
   choose gα hgαfin hgαspan using exists_finite_subset_span_alpha t s F α
   have hgbd : ∀ (V : U.affineOpens) (a : InvArrow U R)
-      (x : Γ(F, (invSrc U R a).1)), Cardinal.mk ↥(invGen F gres gα V a x) ≤ κ := by
+      (x : Γ(F, (invSrc U R a).val)), Cardinal.mk ↥(invGen F gres gα V a x) ≤ κ := by
     intro V a
     obtain V₀ | V₀ | p := a
     · exact fun x ↦ mk_le_of_subsingleton_of_aleph0_le hκ (by rintro y ⟨h1, rfl⟩ z ⟨h2, rfl⟩; rfl)
@@ -624,13 +624,13 @@ theorem exists_bounded_invariant_compatible_family {κ : Cardinal.{u}}
       (invGen F gres gα) hκ
       (fun _ ↦ mk_sum_le_of_le hκ hU (mk_sum_le_of_le hκ hU (mk_prod_le_of_le hκ hU hR)))
       hgbd S₀ h₀
-  · have hres : ∀ (V V₀ : U.affineOpens) (h : V.1 ≤ V₀.1) (x : Γ(F, V₀.1)),
+  · have hres : ∀ (V V₀ : U.affineOpens) (h : V.val ≤ V₀.val) (x : Γ(F, V₀.val)),
         x ∈ T V₀ → F.presheaf.map (homOfLE h).op x ∈ T V :=
       fun V V₀ h x hx ↦ hTcl V (.inl V₀) x hx ⟨h, rfl⟩
-    have hgenres : ∀ (V V₀ : U.affineOpens) (y : Γ(F, V₀.1)),
+    have hgenres : ∀ (V V₀ : U.affineOpens) (y : Γ(F, V₀.val)),
         y ∈ T V₀ → gres V V₀ y ⊆ T V := fun V V₀ y hy ↦ hTcl V (.inr (.inl V₀)) y hy
     have hgenα : ∀ (V V' : U.affineOpens) (W : R.affineOpens)
-        (n : Γ(F, V.1)), n ∈ T V → gα V V' W n ⊆ T V' :=
+        (n : Γ(F, V.val)), n ∈ T V → gα V V' W n ⊆ T V' :=
       fun V V' W n hn ↦ hTcl V' (.inr (.inr (V, W))) n hn
     refine ⟨T, hT₀, hTb, ?_, ?_⟩
     · refine isCompatible_span F T fun V V' h ↦ le_antisymm ?_ ?_
@@ -640,15 +640,15 @@ theorem exists_bounded_invariant_compatible_family {κ : Cardinal.{u}}
         rintro z ⟨x, hx, rfl⟩
         exact Submodule.subset_span (hres V' V h x hx)
     · intro V V' W ht hs n hn
-      refine mem_of_mem_span_of_semilinear (t.appLE V.1 W.1 ht).hom
-        (fun m ↦ α.app W.1
-          (pullbackSectionHom t F V.1 W.1 ht m))
+      refine mem_of_mem_span_of_semilinear (t.appLE V.val W.val ht).hom
+        (fun m ↦ α.app W.val
+          (pullbackSectionHom t F V.val W.val ht m))
         (fun x y ↦ by rw [map_add, map_add]) (by rw [map_zero, map_zero])
         (fun r x ↦ ?_) _ (fun m hm ↦ ?_) hn
-      · rw [show pullbackSectionHom t F V.1 W.1 ht (r • x) =
-              t.appLE V.1 W.1 ht r •
-                pullbackSectionHom t F V.1 W.1 ht x from
-            pullbackSectionHom_smul t F V.1 W.1 ht r x,
+      · rw [show pullbackSectionHom t F V.val W.val ht (r • x) =
+              t.appLE V.val W.val ht r •
+                pullbackSectionHom t F V.val W.val ht x from
+            pullbackSectionHom_smul t F V.val W.val ht r x,
           Scheme.Modules.Hom.app_smul]
       · refine Submodule.span_mono (Set.image_mono ?_) (hgαspan V V' W m ht hs)
         exact fun z hz ↦ Submodule.subset_span (hgenα V V' W m hm hz)
@@ -659,12 +659,12 @@ invariant, the sets are bounded by `κ`, and the given section is locally in the
 private theorem exists_invariant_compatible_family_of_section {κ : Cardinal.{u}}
     (hκ : Cardinal.aleph0 ≤ κ) (hU : Cardinal.mk U.affineOpens ≤ κ)
     (hR : Cardinal.mk R.affineOpens ≤ κ) (O : U.Opens) (x : Γ(F, O)) :
-    ∃ T : ∀ V : U.affineOpens, Set Γ(F, V.1), (∀ V, Cardinal.mk ↥(T V) ≤ κ) ∧
-      ∃ _ : IsCompatible F (fun V ↦ Submodule.span Γ(U, V.1) (T V)),
-        IsTransitionInvariant t s F α (fun V ↦ Submodule.span Γ(U, V.1) (T V)) ∧
-          IsLocallyIn F (fun V ↦ Submodule.span Γ(U, V.1) (T V)) x := by
+    ∃ T : ∀ V : U.affineOpens, Set Γ(F, V.val), (∀ V, Cardinal.mk ↥(T V) ≤ κ) ∧
+      ∃ _ : IsCompatible F (fun V ↦ Submodule.span Γ(U, V.val) (T V)),
+        IsTransitionInvariant t s F α (fun V ↦ Submodule.span Γ(U, V.val) (T V)) ∧
+          IsLocallyIn F (fun V ↦ Submodule.span Γ(U, V.val) (T V)) x := by
   obtain ⟨T, hT₀, hTb, hN, hinv⟩ := exists_bounded_invariant_compatible_family t s F α hκ hU hR
-    (fun V ↦ {y | ∃ h : V.1 ≤ O, y = F.presheaf.map (homOfLE h).op x})
+    (fun V ↦ {y | ∃ h : V.val ≤ O, y = F.presheaf.map (homOfLE h).op x})
     fun V ↦ mk_le_of_subsingleton_of_aleph0_le hκ (by rintro a ⟨ha, rfl⟩ b ⟨hb, rfl⟩; rfl)
   exact ⟨T, hTb, hN, hinv, fun V h ↦ Submodule.subset_span (hT₀ V ⟨h, rfl⟩)⟩
 

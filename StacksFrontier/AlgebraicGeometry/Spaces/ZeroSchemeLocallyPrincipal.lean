@@ -40,6 +40,9 @@ ideal sheaf that generates it. Every object of the small étale site is covered 
 * [Stacks Project, Tag 0846](https://stacks.math.columbia.edu/tag/0846)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite
@@ -85,7 +88,7 @@ theorem epi_of_locally_surjective
     Epi p := by
   have : Sheaf.IsLocallySurjective ((SheafOfModules.toSheaf R).map p) :=
     ⟨fun s => h _ s⟩
-  exact (SheafOfModules.toSheaf R).epi_of_epi_map inferInstance
+  exact (SheafOfModules.toSheaf.{w} R).epi_of_epi_map inferInstance
 
 /-- A morphism of sheaves of modules `p` is an epimorphism if every object `U` has a covering
 family `{V i ⟶ U}` such that `p` is surjective on sections over each `V i`. -/
@@ -192,7 +195,7 @@ private theorem has_single_generator_of_epi_from_unit
     ∃ σ : M.GeneratingSections, Nonempty (σ.I ≃ Fin 1) := by
   let σ := (unit_generatingSections R).ofEpi p
   refine ⟨σ, ?_⟩
-  show Nonempty (PUnit ≃ Fin 1)
+  change Nonempty (PUnit ≃ Fin 1)
   exact ⟨(Equiv.equivPUnit (Fin 1)).symm⟩
 
 /-! ### Affine étale covers -/
@@ -205,13 +208,13 @@ theorem affine_chart_cover
     (U : SmallEtale B S hS F) :
     ∃ (ι : Type (u + 1)) (W : ι → SmallEtale B S hS F) (f : ∀ i, W i ⟶ U),
       Sieve.ofArrows W f ∈ SmallEtale.topology B S hS F U ∧
-        ∀ i, IsAffine ((SmallEtale.toSchemes B S hS F).obj (W i)).1 := by
+        ∀ i, IsAffine ((SmallEtale.toSchemes B S hS F).obj (W i)).obj := by
   set E : PreZeroHypercover.{u + 1} U :=
     { I₀ := ULift.{u + 1}
         ((BigFppfOver.toScheme B S hS).obj
           ((SmallEtale.toOver B S hS F).obj U)).affineOpens
-      X := fun O => openChart B S hS F U O.down.1
-      f := fun O => openChartInclusion B S hS F U O.down.1 }
+      X := fun O => openChart B S hS F U O.down.val
+      f := fun O => openChartInclusion B S hS F U O.down.val }
   have hcov : IsEtaleCovering
       (⟨(SmallEtale.toSchemes B S hS F).obj U, E.map (SmallEtale.toSchemes B S hS F)⟩ :
         Covering B.Schemes) := by
@@ -227,12 +230,12 @@ theorem affine_chart_cover
       obtain ⟨y, hy⟩ := (Scheme.Opens.range_ι (X := (BigFppfOver.toScheme B S hS).obj
         ((SmallEtale.toOver B S hS F).obj U)) (O : _)).ge hO
       refine ⟨y, ?_⟩
-      show ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS F).map
+      change ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS F).map
         (openChartInclusion B S hS F U (O : _)))) y = x
       rw [heq]
       exact hy
     · intro O
-      exact etale_toScheme_toOver_map B S hS F (openChartInclusion B S hS F U O.down.1)
+      exact etale_toScheme_toOver_map B S hS F (openChartInclusion B S hS F U O.down.val)
   have hpre : E.presieve₀ ∈ SmallEtale.precoverage B S hS F U := by
     rw [SmallEtale.precoverage_eq_comap, Precoverage.mem_comap_iff,
       ← PreZeroHypercover.presieve₀_map]
@@ -240,9 +243,9 @@ theorem affine_chart_cover
   refine ⟨E.I₀, E.X, E.f, ?_, fun O => ?_⟩
   · exact Precoverage.generate_mem_toGrothendieck
       (J := SmallEtale.precoverage B S hS F) hpre
-  · show IsAffine ((BigFppfOver.toScheme B S hS).obj
+  · change IsAffine ((BigFppfOver.toScheme B S hS).obj
       ((SmallEtale.toOver B S hS F).obj (E.X O)))
-    exact O.down.2
+    exact O.down.property
 
 /-- The slice-site form of `affine_chart_cover`: an affine étale cover of an object over `Y`
 of the small étale site, as a family in `CategoryTheory.Over Y`. -/
@@ -251,7 +254,7 @@ theorem affine_chart_cover_over
     (Y : SmallEtale B S hS F) (T : Over Y) :
     ∃ (ι : Type (u + 1)) (W : ι → Over Y) (f : ∀ i, W i ⟶ T),
       Sieve.ofArrows W f ∈ (SmallEtale.topology B S hS F).over Y T ∧
-        ∀ i, IsAffine ((SmallEtale.toSchemes B S hS F).obj (W i).left).1 := by
+        ∀ i, IsAffine ((SmallEtale.toSchemes B S hS F).obj (W i).left).obj := by
   obtain ⟨ι, W, g, hc, hA⟩ := affine_chart_cover B S hS F T.left
   let W' (i : ι) : Over Y := Over.mk (g i ≫ T.hom)
   let f' (i : ι) : W' i ⟶ T := Over.homMk (g i) rfl
@@ -261,7 +264,7 @@ theorem affine_chart_cover_over
 
 /-! ### Local principality of the zero scheme -/
 
-variable (X : AlgebraicSpaces B S hS) (L : Modules.{u, u} B S hS X.1 X.2) (s : L.sections)
+variable (X : AlgebraicSpaces B S hS) (L : Modules.{u, u} B S hS X.obj X.property) (s : L.sections)
 
 /-- The zero scheme of a global section `s` of an invertible `𝒪_X`-module `L` is a locally
 principal closed subspace of `X`. -/
@@ -272,7 +275,7 @@ theorem isLocallyPrincipal_zeroScheme
       (structureRingSheaf B S hS X).property L) :
     IsLocallyPrincipal B S hS X (zeroScheme B S hS X L s) := by
   classical
-  let E := smallEtaleRingedSite B S hS X.1 X.2
+  let E := smallEtaleRingedSite B S hS X.obj X.property
   obtain ⟨Z, hZ⟩ :=
     exists_definingIdealAt_eq_sectionEvaluationIdealAt_of_isInvertible B S hS X L s hinv
   rw [isLocallyPrincipal_zeroScheme_iff B S hS X L s Z hZ]
@@ -303,9 +306,9 @@ theorem isLocallyPrincipal_zeroScheme
     rw [hs] at hn
     exact hn
   have hIdealCoeff (i : I) (W : E.C) (g : W ⟶ V i)
-      (hW : IsAffine ((SmallEtale.toSchemes B S hS X.1).obj W).1) :
+      (hW : IsAffine ((SmallEtale.toSchemes B S hS X.obj).obj W).obj) :
       J'.obj (op W) = Ideal.span {coeff i W g} := by
-    show J.obj (op W) = Ideal.span {coeff i W g}
+    change J.obj (op W) = Ideal.span {coeff i W g}
     have hJW : J.obj (op W) = definingIdealAt B S hS X Z (op W) :=
       definingIdealSheaf_obj B S hS X Z (op W)
     let eW := (SheafOfModules.evaluation ((Stacks.SheafOfModules.Tensor.ringSheaf E.O).over (V i))
@@ -322,7 +325,7 @@ theorem isLocallyPrincipal_zeroScheme
     rw [hJW, hZ W hW, hspan, hcoeff]
   have hCoeffMem (i : I) (Y : E.C) (h : Y ⟶ V i) :
       coeff i Y h ∈ J'.obj (op Y) := by
-    obtain ⟨K, W, g, hc, hAff⟩ := affine_chart_cover B S hS X.1 Y
+    obtain ⟨K, W, g, hc, hAff⟩ := affine_chart_cover B S hS X.obj Y
     let W' (k : K) : E.C := W k
     let g' (k : K) : W' k ⟶ Y := g k
     have hc' : Sieve.ofArrows W' g' ∈ E.J Y := hc
@@ -332,7 +335,7 @@ theorem isLocallyPrincipal_zeroScheme
     have hj : (Stacks.SheafOfModules.Tensor.ringSheaf E.O).obj.map (g' j).op (coeff i Y h) ∈
         J'.obj (op (W' j)) := by
       rw [hCoeffMap i h (g' j), hIdealCoeff i (W' j) (g' j ≫ h) (hAff j)]
-      show coeff i (W' j) (g' j ≫ h) ∈
+      change coeff i (W' j) (g' j ≫ h) ∈
         (Ideal.span {coeff i (W' j) (g' j ≫ h)} :
           Ideal ((Stacks.SheafOfModules.Tensor.ringSheaf E.O).obj.obj (op (W' j))))
       exact Ideal.subset_span (Set.mem_singleton _)
@@ -355,7 +358,7 @@ theorem isLocallyPrincipal_zeroScheme
     have hp : Epi p := by
       apply epi_of_section_locally_generates (J'.toSheafOfModules.over Y) sec
       intro T
-      obtain ⟨K, W, g, hc, hAff⟩ := affine_chart_cover_over B S hS X.1 Y T
+      obtain ⟨K, W, g, hc, hAff⟩ := affine_chart_cover_over B S hS X.obj Y T
       let W' (k : K) : Over Y := W k
       let g' (k : K) : W' k ⟶ T := g k
       have hc' : Sieve.ofArrows W' g' ∈ (E.J).over Y T := hc
@@ -373,7 +376,7 @@ theorem isLocallyPrincipal_zeroScheme
       obtain ⟨r, hr⟩ := Ideal.mem_span_singleton.mp hx
       refine ⟨r, ?_⟩
       apply Subtype.ext
-      show r * (Stacks.SheafOfModules.Tensor.ringSheaf E.O).obj.map (W' j).hom.op
+      change r * (Stacks.SheafOfModules.Tensor.ringSheaf E.O).obj.map (W' j).hom.op
         (coeff i Y h) = xVal
       rw [hCoeffMap i h (W' j).hom]
       exact (mul_comm r (coeff i (W' j).left ((W' j).hom ≫ h))).trans hr.symm

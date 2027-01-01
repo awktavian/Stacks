@@ -95,26 +95,28 @@ it is over `S`. That is
 theorem quasiSeparatedRelativeProperty_changeBaseHom
     {𝒳 𝒴 : CatFiberedInGroupoids.{u, v, u + 1, w} (BigFppfOver B S hS)} (f : 𝒳 ⟶ 𝒴)
     (hsmall : ∀ (U : BigFppfOver B S hS)
-        (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj)
+        (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj)
         (_hy : y ⋙ 𝒴.val.p = Over.map U.hom)
-        (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-        (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+        (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+        (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒴.val.p y
             (CatFiberedInGroupoids.homFunctor f))
           (presheafOfCategories (F ⋙ typeToCat)).p) →
         Space.IsQuasiCompact B S hS
             (algebraicSpaceMap B S hS U
-              ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)).hom ∧
+              ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
+                  ⟨F, hF⟩)).hom ∧
           Space.IsQuasiSeparated B S hS
             (algebraicSpaceMap B S hS U
-              ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)).hom) :
+              ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
+                  ⟨F, hF⟩)).hom) :
     ∀ (U : BigFppfOver B S' hS')
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤
+      (y : BigFppfOver B U.left.obj U.left.property ⥤
         (changeBaseFiberedInGroupoids B S S' hS hS' g 𝒴).val.obj)
       (_hy : y ⋙ (changeBaseFiberedInGroupoids B S S' hS hS' g 𝒴).val.p = Over.map U.hom)
-      (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+      (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map U.hom)
           (changeBaseFiberedInGroupoids B S S' hS hS' g 𝒳).val.p
@@ -123,11 +125,11 @@ theorem quasiSeparatedRelativeProperty_changeBaseHom
         (presheafOfCategories (F ⋙ typeToCat)).p) →
       Space.IsQuasiCompact B S' hS'
           (algebraicSpaceMap B S' hS' U
-            ((spacesOverSmallerBaseFunctor B U.left.1 S' U.left.2 hS' U.hom).obj
+            ((spacesOverSmallerBaseFunctor B U.left.obj S' U.left.property hS' U.hom).obj
               ⟨F, hF⟩)).hom ∧
         Space.IsQuasiSeparated B S' hS'
           (algebraicSpaceMap B S' hS' U
-            ((spacesOverSmallerBaseFunctor B U.left.1 S' U.left.2 hS' U.hom).obj
+            ((spacesOverSmallerBaseFunctor B U.left.obj S' U.left.property hS' U.hom).obj
               ⟨F, hF⟩)).hom := by
   intro U' y hy' F hF hE'
   obtain ⟨E'⟩ := hE'
@@ -135,9 +137,9 @@ theorem quasiSeparatedRelativeProperty_changeBaseHom
   rw [← hg, Over.mapComp_eq] at E'
   have key := hsmall (Over.mk h₀) y hy F hF
     ⟨TwoFibreProductOver.fstEquivalenceOver_trans g hy f.hom.w E'⟩
-  exact ⟨Space.isQuasiCompact_spacesOverSmallerBaseFunctor B U'.left.1 S U'.left.2 hS h₀
+  exact ⟨Space.isQuasiCompact_spacesOverSmallerBaseFunctor B U'.left.obj S U'.left.property hS h₀
       S' hS' g U'.hom hg F hF key.1,
-    Space.isQuasiSeparated_spacesOverSmallerBaseFunctor B U'.left.1 S U'.left.2 hS h₀
+    Space.isQuasiSeparated_spacesOverSmallerBaseFunctor B U'.left.obj S U'.left.property hS h₀
       S' hS' g U'.hom hg F hF key.2⟩
 
 /-- **The quasi-separated condition of Stacks 04YW passes along Construction A**, from the base

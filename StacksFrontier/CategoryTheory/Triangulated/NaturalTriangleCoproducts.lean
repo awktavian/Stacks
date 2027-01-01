@@ -130,8 +130,8 @@ theorem preservesColimit_of_natTrans_distTriang
     (hV : PreservesColimit (Discrete.functor K) RV)
     (hP : PreservesColimit (Discrete.functor K) RP) :
     PreservesColimit (Discrete.functor K) RX :=
-  preservesColimit_discreteFunctor_of_isIso_sigmaComparison RX K
-    (isIso_sigmaComparison_of_natTrans_distTriang RX RU RV RP fU fV gU gV δ K hT
+  PreservesCoproduct.of_iso_comparison RX K
+    (i := isIso_sigmaComparison_of_natTrans_distTriang RX RU RV RP fU fV gU gV δ K hT
       (isIso_sigmaComparison_of_preservesColimit RU K hU)
       (isIso_sigmaComparison_of_preservesColimit RV K hV)
       (isIso_sigmaComparison_of_preservesColimit RP K hP))

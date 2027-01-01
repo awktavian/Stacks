@@ -71,9 +71,9 @@ variable (X : RingedSpace.{u, u})
 /-- The first coordinates of the elements of a finite set of pairs `(i, j)` with `i + j = 0` are
 bounded above. -/
 theorem exists_bound_of_finset (S : Finset {ij : ℤ × ℤ // ij.1 + ij.2 = 0}) :
-    ∃ c : ℤ, ∀ ij ∈ S, ij.1.1 ≤ c :=
-  ⟨S.sum fun ij => |ij.1.1|, fun _ hij => (le_abs_self _).trans
-    (Finset.single_le_sum (f := fun ij : {ij : ℤ × ℤ // ij.1 + ij.2 = 0} => |ij.1.1|)
+    ∃ c : ℤ, ∀ ij ∈ S, ij.val.1 ≤ c :=
+  ⟨S.sum fun ij => |ij.val.1|, fun _ hij => (le_abs_self _).trans
+    (Finset.single_le_sum (f := fun ij : {ij : ℤ × ℤ // ij.1 + ij.2 = 0} => |ij.val.1|)
       (fun _ _ => abs_nonneg _) hij)⟩
 
 /-- **The first truncation of the proof of Stacks 0FPD.** If `M` has a left dual in `D(O_X)`,
@@ -103,8 +103,8 @@ theorem exists_isLE_restrict [HasDerivedCategory.{d} (Mod X.sheaf)]
   let := cochainComplexMonoidalCategory X
   set ι := Mc.ιTruncLE (c + 1)
   have : Mono ((ι ▷ Nc).f 1) := mono_mapBifunctorMap_f (R := X.sheaf) ι hNflat 1
-  have hiso : ∀ (ij : S), IsIso (ι.f ij.1.1.1) := fun ij =>
-    CochainComplex.isIso_ιTruncLE_f Mc (c + 1) _ (by have := hc ij.1 ij.2; omega)
+  have hiso : ∀ (ij : S), IsIso (ι.f ij.val.val.1) := fun ij =>
+    CochainComplex.isIso_ιTruncLE_f Mc (c + 1) _ (by have := hc ij.val ij.property; omega)
   obtain ⟨r⟩ := hR U le_rfl (Mc.truncLE (c + 1)) ι fun ij k =>
     ⟨(@inv _ _ _ _ (ι.f _) (hiso ij)).val.app _ (res _ _ (a ij k)),
       congrArg (fun ψ => ψ.val.app _ (res _ (le_topOpen_of_le X le_rfl) (a ij k)))

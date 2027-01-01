@@ -162,6 +162,7 @@ open Stacks.Modules
 variable {k : Type u} [Field k] [Fintype k] {p f : ℕ} [Fact p.Prime] [CharP k p]
   {hcard : Fintype.card k = p ^ f} {X S S' N : Over (Spec (.of k))} {r : ℕ}
 
+omit [Fintype k] in
 /-- `i × id` commutes with base change: `(i × id_{S'}) ≫ (id_X × g) = (id_N × g) ≫ (i × id_S)`. -/
 theorem leftMap_comp_productMap (i : N ⟶ X) (g : S' ⟶ S) :
     leftMap (S := S') i ≫ productMap g = productMap g ≫ leftMap (S := S) i := by
@@ -194,6 +195,19 @@ namespace LevelStructure
 
 variable [IsSeparated X.hom] {𝓔 : Shtuka p f hcard X S r} {i : N ⟶ X}
 
+/-- The component of a natural transformation out of modules on `X ×_k S'` at the first bundle
+of `𝓔.baseChange g` is its component at `(id_X × g)^* 𝓔.E`.
+
+`Stacks.Drinfeld.Shtuka.LevelStructure.baseChange` rewrites with it at
+`Stacks.Drinfeld.Shtuka.restrictFrobeniusTwistIso` before unfolding the base change: for a
+variable transformation the kernel identifies the two objects at once, while identifying them
+under `restrictFrobeniusTwistIso`, built from the `eqToIso` of
+`AlgebraicGeometry.Scheme.Modules.pullbackCongr`, put the kernel check of `t_comp` past its
+deterministic timeout. -/
+theorem app_baseChange_E {C : Type*} [Category C] {F G : (product X S').Modules ⥤ C}
+    (α : F ⟶ G) (g : S' ⟶ S) :
+    α.app (𝓔.baseChange g).E = α.app ((Scheme.Modules.pullback (productMap g)).obj 𝓔.E) := rfl
+
 /-- **Base change of a level structure** along `g : S' ⟶ S`: the level structure
 `(id_N × g)^* ι` on the base-changed shtuka `(id_X × g)^* 𝓔`, read through
 `(i × id_{S'})^* (id_X × g)^* ≅ (id_N × g)^* (i × id_S)^*` and `(id_N × g)^* 𝒪^r ≅ 𝒪^r`. -/
@@ -205,10 +219,11 @@ def baseChange (g : S' ⟶ S) (ℓ : LevelStructure 𝓔 i) : LevelStructure (�
   j_comp := by
     have hnat := (leftMapBaseChangeIso i g).hom.naturality 𝓔.j
     dsimp only [Functor.comp_obj, Functor.comp_map] at hnat
-    dsimp only [Shtuka.baseChange]
+    dsimp only [Shtuka.baseChange_j, Shtuka.baseChange_E, Shtuka.baseChange_E']
     simp only [Iso.trans_hom, Iso.app_hom, Functor.mapIso_hom]
     rw [reassoc_of% hnat, ← Functor.map_comp_assoc, ℓ.j_comp]
   t_comp := by
+    rw [app_baseChange_E (restrictFrobeniusTwistIso p f hcard i).hom g]
     have hnat := (leftMapBaseChangeIso i g).hom.naturality 𝓔.t
     dsimp only [Functor.comp_obj, Functor.comp_map] at hnat
     have hnatN := (frobeniusTwistBaseChangeIso p f hcard N g).hom.naturality ℓ.ι.hom
@@ -228,7 +243,7 @@ def baseChange (g : S' ⟶ S) (ℓ : LevelStructure 𝓔 i) : LevelStructure (�
     rw [← frobeniusTwistBaseChangeIso_eq, ← restrictFrobeniusTwistIso_eq,
       ← restrictFrobeniusTwistIso_eq, ← frobeniusTwistBaseChangeIso_eq] at hcube
     rw [← frobeniusTwistBaseChangeIso_eq] at hfree
-    dsimp only [Shtuka.baseChange]
+    dsimp only [Shtuka.baseChange_t, Shtuka.baseChange_E, Shtuka.baseChange_E']
     simp only [Iso.trans_hom, Iso.app_hom, Functor.mapIso_hom, Functor.map_comp, Category.assoc]
     rw [reassoc_of% hnat, ← Functor.map_comp_assoc (Scheme.Modules.pullback (productMap g)),
       ℓ.t_comp]

@@ -45,6 +45,9 @@ finiteness of `Hᵖ⁺¹(X, Iⁿ F)` ([Stacks, Tag 08AS]).
 * [Stacks Project, Tag 08AS](https://stacks.math.columbia.edu/tag/08AS)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 -- This file uses the locally small derived-category models below, which are not
 -- global instances (see `StacksFrontier.Homology.DerivedCategory.LocallySmall`):
 -- `D(R)` for `R`-modules.
@@ -63,9 +66,6 @@ namespace AlgebraicGeometry.Space.C1573
 open CategoryTheory.Limits Stacks.Cohomology.SiteModules
 open scoped IsMulCommutative
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance] hasInjectiveResolutions_modules HasDerivedCategory.standard
 
 section Tower
@@ -74,11 +74,11 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {X : AlgebraicSpaces B S hS} {A : Type u} [CommRing A]
   (φ : A →+*
     ↥(GlobalSectionRing
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))))
-  (F : Modules.{u, u} B S hS X.1 X.2) (I : Ideal A) (p : ℕ)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))))
+  (F : Modules.{u, u} B S hS X.obj X.property) (I : Ideal A) (p : ℕ)
 
 /-- The inverse system `n ↦ F / Iⁿ F` of `𝒪_X`-modules. -/
-def idealQuotientTower : ℕᵒᵖ ⥤ Modules.{u, u} B S hS X.1 X.2 where
+def idealQuotientTower : ℕᵒᵖ ⥤ Modules.{u, u} B S hS X.obj X.property where
   obj n := idealQuotient φ F (I ^ n.unop)
   map g := idealQuotientMap φ F (Ideal.pow_le_pow_right (leOfHom g.unop))
   map_id _ := idealQuotientMap_refl φ F
@@ -104,14 +104,15 @@ abbrev cohomologyIdealQuotientTr {m n : ℕ} (h : m ≤ n) :
 
 /-- The long exact cohomology sequence of `𝒪_X`-modules, as a cohomological `δ`-functor. -/
 def spaceCohomologyDeltaFunctor :
-    DeltaFunctor (Modules.{u, u} B S hS X.1 X.2)
+    DeltaFunctor (Modules.{u, u} B S hS X.obj X.property)
       (ModuleCat.{u + 1}
         ↥(GlobalSectionRing
-          ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)))) :=
-  haveI := enoughInjectives_modules B S hS X.1 X.2
+          ((Stacks.SheafOfModules.Tensor.ringSheaf
+              (smallEtaleRingedSite B S hS X.obj X.property).O)))) :=
+  haveI := enoughInjectives_modules B S hS X.obj X.property
   Stacks.DerivedIndexing.rightDerivedDeltaFunctorOfEnoughInjectives
     (globalSectionsFunctor.{u + 1, u, u, u}
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)))
+      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)))
 
 /-- The `n`-th functor of `spaceCohomologyDeltaFunctor` is `Hⁿ(X, -)`. -/
 theorem spaceCohomologyDeltaFunctor_functor (n : ℕ) :
@@ -207,9 +208,10 @@ theorem moduleFinite_cohomologyRes_of_isAffine [IsNoetherianRing A]
     (f : X ⟶ schemeSpace V) (hf : IsProper B S hS f.hom)
     (φ : A →+*
       ↥(GlobalSectionRing
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))))
+        ((Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS X.obj X.property).O))))
     (hφ : ∀ a, φ a = pullbackToGlobalFunctions B S hS X V f (α a))
-    (F : Modules.{u, u} B S hS X.1 X.2) [IsCoherent B S hS X.1 X.2 F] (p : ℕ) :
+    (F : Modules.{u, u} B S hS X.obj X.property) [IsCoherent B S hS X.obj X.property F] (p : ℕ) :
     Module.Finite A (cohomologyRes φ p F) := by
   have := isLocallyNoetherian_toScheme α
   have h := moduleFinite_cohomology_of_isProper_of_isAffine B V f hf F p
@@ -230,9 +232,11 @@ theorem exists_ker_cohomologyIdealQuotientProj_le_of_isAffine [IsNoetherianRing 
     (f : X ⟶ schemeSpace V) (hf : IsProper B S hS f.hom)
     (φ : A →+*
       ↥(GlobalSectionRing
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))))
+        ((Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS X.obj X.property).O))))
     (hφ : ∀ a, φ a = pullbackToGlobalFunctions B S hS X V f (α a))
-    (F : Modules.{u, u} B S hS X.1 X.2) [IsCoherent B S hS X.1 X.2 F] (I : Ideal A) (p : ℕ) :
+    (F : Modules.{u, u} B S hS X.obj X.property) [IsCoherent B S hS X.obj X.property F] (I : Ideal
+        A) (p : ℕ) :
     ∃ c₁ : ℕ, ∀ n : ℕ, c₁ ≤ n →
       LinearMap.ker (cohomologyIdealQuotientProj φ F I p n) ≤
         I ^ (n - c₁) • (⊤ : Submodule A (cohomologyRes φ p F)) := by
@@ -251,9 +255,11 @@ theorem exists_range_cohomologyIdealQuotientTr_eq_of_isAffine [IsNoetherianRing 
     (f : X ⟶ schemeSpace V) (hf : IsProper B S hS f.hom)
     (φ : A →+*
       ↥(GlobalSectionRing
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))))
+        ((Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS X.obj X.property).O))))
     (hφ : ∀ a, φ a = pullbackToGlobalFunctions B S hS X V f (α a))
-    (F : Modules.{u, u} B S hS X.1 X.2) [hF : IsCoherent B S hS X.1 X.2 F] (I : Ideal A)
+    (F : Modules.{u, u} B S hS X.obj X.property) [hF : IsCoherent B S hS X.obj X.property
+        F] (I : Ideal A)
     (p n : ℕ) :
     ∃ c₂ : ℕ, n ≤ c₂ ∧ ∀ (k : ℕ) (h : n ≤ k), c₂ ≤ k →
       LinearMap.range (cohomologyIdealQuotientTr φ F I p h) =
@@ -264,7 +270,7 @@ theorem exists_range_cohomologyIdealQuotientTr_eq_of_isAffine [IsNoetherianRing 
     isNoetherianRing_of_ringEquiv A α
   have := isLocallyNoetherian_toScheme α
   have hN := isNoetherian_of_isProper_toAffine B S hS V inferInstance f hf
-  have : Fact (HasEtaleLocalProperty B S hS X.1
+  have : Fact (HasEtaleLocalProperty B S hS X.obj
     (fun V : Scheme.{u} => IsLocallyNoetherian V)) := ⟨hN.2.2⟩
   exact Stacks.AdicCohomologyBound.exists_range_transition_eq_range_proj I _
     (fun m n h => cohomologyIdealQuotientTr _ F I p h) (cohomologyIdealPowerDelta _ F I p)
@@ -289,11 +295,13 @@ algebraic spaces and `F` a coherent `𝒪_X`-module. For every `p` there is a `c
 `ker (Hᵖ(X, F) ⟶ Hᵖ(X, F / Iⁿ F)) ⊆ Iⁿ⁻ᶜ¹ Hᵖ(X, F)` for all `n ≥ c₁`. -/
 theorem exists_ker_cohomologyIdealQuotientProj_le [IsNoetherianRing A]
     (f : X ⟶ schemeSpace (baseObject A B hA)) (hf : IsProper B (Spec (.of A)) hA f.hom)
-    (F : Modules.{u, u} B (Spec (.of A)) hA X.1 X.2) [IsCoherent B (Spec (.of A)) hA X.1 X.2 F]
+    (F : Modules.{u, u} B (Spec (.of A)) hA X.obj X.property) [IsCoherent B (Spec (.of A)) hA X.obj
+        X.property F]
     (I : Ideal A) (p : ℕ) :
     ∃ c₁ : ℕ, ∀ n : ℕ, c₁ ≤ n →
-      LinearMap.ker (cohomologyIdealQuotientProj (baseRingHom A B hA X.1 X.2) F I p n) ≤
-        I ^ (n - c₁) • (⊤ : Submodule A (cohomologyRes (baseRingHom A B hA X.1 X.2) p F)) :=
+      LinearMap.ker (cohomologyIdealQuotientProj (baseRingHom A B hA X.obj X.property) F I p n) ≤
+        I ^ (n -
+            c₁) • (⊤ : Submodule A (cohomologyRes (baseRingHom A B hA X.obj X.property) p F)) :=
   have : IsAffine ((BigFppfOver.toScheme B (Spec (.of A)) hA).obj (baseObject A B hA)) :=
     inferInstanceAs (IsAffine (Spec (.of A)))
   exists_ker_cohomologyIdealQuotientProj_le_of_isAffine (V := baseObject A B hA)
@@ -306,11 +314,13 @@ algebraic spaces and `F` a coherent `𝒪_X`-module. For every `p` and every `n`
 for all `k ≥ c₂(n)`. -/
 theorem exists_range_cohomologyIdealQuotientTr_eq [IsNoetherianRing A]
     (f : X ⟶ schemeSpace (baseObject A B hA)) (hf : IsProper B (Spec (.of A)) hA f.hom)
-    (F : Modules.{u, u} B (Spec (.of A)) hA X.1 X.2) [hF : IsCoherent B (Spec (.of A)) hA X.1 X.2 F]
+    (F : Modules.{u, u} B (Spec (.of A)) hA X.obj X.property) [hF : IsCoherent B (Spec (.of A)) hA
+        X.obj X.property F]
     (I : Ideal A) (p n : ℕ) :
     ∃ c₂ : ℕ, n ≤ c₂ ∧ ∀ (k : ℕ) (h : n ≤ k), c₂ ≤ k →
-      LinearMap.range (cohomologyIdealQuotientTr (baseRingHom A B hA X.1 X.2) F I p h) =
-        LinearMap.range (cohomologyIdealQuotientProj (baseRingHom A B hA X.1 X.2) F I p n) :=
+      LinearMap.range (cohomologyIdealQuotientTr (baseRingHom A B hA X.obj X.property) F I p h) =
+        LinearMap.range (cohomologyIdealQuotientProj (baseRingHom A B hA X.obj X.property) F
+            I p n) :=
   have : IsAffine ((BigFppfOver.toScheme B (Spec (.of A)) hA).obj (baseObject A B hA)) :=
     inferInstanceAs (IsAffine (Spec (.of A)))
   exists_range_cohomologyIdealQuotientTr_eq_of_isAffine (V := baseObject A B hA)
@@ -322,10 +332,11 @@ algebraic spaces and `F` a coherent `𝒪_X`-module. For every `p` the inverse s
 `(Hᵖ(X, F / Iⁿ F))ₙ` satisfies the Mittag-Leffler condition. -/
 theorem isMittagLefflerCategorical_cohomologyIdealQuotientTower [IsNoetherianRing A]
     (f : X ⟶ schemeSpace (baseObject A B hA)) (hf : IsProper B (Spec (.of A)) hA f.hom)
-    (F : Modules.{u, u} B (Spec (.of A)) hA X.1 X.2) [IsCoherent B (Spec (.of A)) hA X.1 X.2 F]
+    (F : Modules.{u, u} B (Spec (.of A)) hA X.obj X.property) [IsCoherent B (Spec (.of A)) hA X.obj
+        X.property F]
     (I : Ideal A) (p : ℕ) :
     IsMittagLefflerCategorical
-      (cohomologyIdealQuotientTower (baseRingHom A B hA X.1 X.2) F I p) :=
+      (cohomologyIdealQuotientTower (baseRingHom A B hA X.obj X.property) F I p) :=
   Stacks.AdicCohomologyBound.isMittagLefflerCategorical_of_exists_range_eq_range_proj _
     (cohomologyIdealQuotientProj _ F I p)
     (fun n => exists_range_cohomologyIdealQuotientTr_eq f hf F I p n)

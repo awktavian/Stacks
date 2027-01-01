@@ -86,8 +86,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 attribute [local instance] pointTopology
 
-variable (X : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS X.1)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+variable (X : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS X.obj)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
     (D : ResolutionPropertyDescentSituation B S hS hZ X hqc hqs)
 
 /-- The finite morphism `π : Y → X` of the situation of Stacks 0GUY, as a morphism of the
@@ -96,30 +96,30 @@ abbrev ResolutionPropertyDescentSituation.piHom : D.Y ⟶ X := ObjectProperty.ho
 
 /-- The direct image `π_*ℐ` of the sheaf of ideals of the situation of Stacks 0GUY along its
 finite morphism `π`, as an `𝒪_X`-module. -/
-noncomputable abbrev modulePushforwardIdeal : Modules.{u, u} B S hS X.1 X.2 :=
+noncomputable abbrev modulePushforwardIdeal : Modules.{u, u} B S hS X.obj X.property :=
   (modulePushforward B S hS (D.piHom B S hS hZ X hqc hqs)).obj D.I.toSheafOfModules
 
 /-- **The first sentence of the proof of Stacks 0GV0.**  In the situation of Stacks 0GUY with
 `X` Noetherian, the direct image `π_*ℐ` of the chosen finite type quasi-coherent sheaf of ideals
 along the finite morphism `π` is a coherent `𝒪_X`-module. -/
-theorem isCoherent_modulePushforwardIdeal (hX : IsNoetherian B S hS hZ X.1) :
-    IsCoherent B S hS X.1 X.2 (modulePushforwardIdeal B S hS hZ X hqc hqs D) := by
-  have hYN : HasEtaleLocalProperty B S hS D.Y.1
+theorem isCoherent_modulePushforwardIdeal (hX : IsNoetherian B S hS hZ X.obj) :
+    IsCoherent B S hS X.obj X.property (modulePushforwardIdeal B S hS hZ X hqc hqs D) := by
+  have hYN : HasEtaleLocalProperty B S hS D.Y.obj
       (fun T : Scheme.{u} => IsLocallyNoetherian T) :=
-    isLocallyNoetherian_of_isLocallyOfFiniteType B S hS D.Y.2 X.2 D.π
-      (isLocallyOfFiniteType_of_isFinite B S hS D.Y.2 X.2 D.isFinite_π) hX.2.2
-  have : Fact (HasEtaleLocalProperty B S hS D.Y.1
+    isLocallyNoetherian_of_isLocallyOfFiniteType B S hS D.Y.property X.property D.π
+      (isLocallyOfFiniteType_of_isFinite B S hS D.Y.property X.property D.isFinite_π) hX.2.2
+  have : Fact (HasEtaleLocalProperty B S hS D.Y.obj
       (fun V : Scheme.{u} => IsLocallyNoetherian V)) := ⟨hYN⟩
   have hIcoh : SheafOfModules.IsCoherentOnSite D.I.toSheafOfModules :=
-    isCoherentOnSite_of_isCartesian_of_isLocallyNoetherian B S hS D.Y.1 D.Y.2
+    isCoherentOnSite_of_isCartesian_of_isLocallyNoetherian B S hS D.Y.obj D.Y.property
       D.I.toSheafOfModules
-      (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS D.Y.1 D.Y.2
+      (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS D.Y.obj D.Y.property
         D.I.toSheafOfModules D.isFiniteTypeQuasicoherent_I.1)
       (Stacks.SheafOfModules.presheaf_isFiniteType_of_isFiniteTypeOnSite
         D.I.toSheafOfModules D.isFiniteTypeQuasicoherent_I.2)
   exact isCoherent_modulePushforward_of_isFinite' B S hS
     (D.piHom B S hS hZ X hqc hqs) D.isFinite_π hX.2.2 D.I.toSheafOfModules
-    ((isCoherent_iff_isCoherentOnSite B S hS D.Y.1 D.Y.2 D.I.toSheafOfModules).2 hIcoh)
+    ((isCoherent_iff_isCoherentOnSite B S hS D.Y.obj D.Y.property D.I.toSheafOfModules).2 hIcoh)
 
 /-- **Stacks 0GV0, the direction from the resolution property.**  In the situation of
 Stacks 0GUY with `X` Noetherian, if `X` has the resolution property then `π_*ℐ` is the quotient
@@ -132,9 +132,9 @@ locally free module.  The converse direction is not claimed; its input Stacks 0G
 local freeness under tensor powers and finite direct sums are all absent from the library, as \
 the module documentation records"]
 theorem exists_isFiniteLocallyFreeOnSite_epi_modulePushforwardIdeal
-    (hX : IsNoetherian B S hS hZ X.1)
-    (hRP : HasResolutionProperty.{u, u} B S hS X.1 X.2) :
-    ∃ (E : Modules.{u, u} B S hS X.1 X.2)
+    (hX : IsNoetherian B S hS hZ X.obj)
+    (hRP : HasResolutionProperty.{u, u} B S hS X.obj X.property) :
+    ∃ (E : Modules.{u, u} B S hS X.obj X.property)
       (_ : SheafOfModules.IsFiniteLocallyFreeOnSite E)
       (p : E ⟶ modulePushforwardIdeal B S hS hZ X hqc hqs D), Epi p := by
   have hcoh := isCoherent_modulePushforwardIdeal B S hS hZ X hqc hqs D hX

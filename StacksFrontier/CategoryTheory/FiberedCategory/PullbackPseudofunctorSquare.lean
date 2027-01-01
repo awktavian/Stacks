@@ -154,7 +154,7 @@ vertical by construction. -/
 public theorem cmpMor_cartPullbackOfEq_eq_of_fac {T V Z : 𝒮} {f : V ⟶ T} {ε : Z ⟶ V} {q : Z ⟶ T}
     (hq : ε ≫ f = q) {F : p.Fiber T ⥤ p.Fiber Z} (cA : CartStruct p (ε ≫ f) F) (w : p.Fiber T)
     (m : F.obj w ⟶ (fiberPullback (p := p) q).obj w)
-    (hm : Fiber.fiberInclusion.map m ≫ IsPreFibered.pullbackMap w.2 q = cA.proj w) :
+    (hm : Fiber.fiberInclusion.map m ≫ IsPreFibered.pullbackMap w.property q = cA.proj w) :
     cmpMor cA (cartPullbackOfEq hq) w = m := by
   refine fiberHom_ext_pullback q _ _ ?_
   rw [cmpMor_incl, hm]

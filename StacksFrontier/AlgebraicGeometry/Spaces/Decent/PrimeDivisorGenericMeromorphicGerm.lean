@@ -60,7 +60,7 @@ of Stacks 03G8.
 **The decisive restriction is structural, and it is in `RingedToposModules` itself: that
 development identifies the module universe with the ring universe.**  `pullbackModules` is a
 functor `SheafOfModules.{w'} (structureRingSheaf Y) ⥤ SheafOfModules.{w} (structureRingSheaf X)`
-for ringed topoi `RingedTopos.{v, u, w}` and `RingedTopos.{v', u', w'}`, the sections of the
+for ringed topoi `RingedSite.{u, v, w}` and `RingedSite.{u', v', w'}`, the sections of the
 module being forced into the universe `w` of the structure *rings*, which is in turn the
 universe of the sheaves of sets of the underlying topos — the geometric factor
 `Stacks.Sheaves.RingedToposModules.inverseImageModules` consumes a
@@ -194,13 +194,13 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 section Generic
 
 variable (R : Type u) [CommRing R] [IsLocalRing R]
-  [Algebra ((Z.genericChart B S hS hX hdec).scheme.left.1.presheaf.stalk
+  [Algebra ((Z.genericChart B S hS hX hdec).scheme.left.obj.presheaf.stalk
     (Z.genericChart B S hS hX hdec).point) R]
   [IsLocalRing.IsHenselization
-    ((Z.genericChart B S hS hX hdec).scheme.left.1.presheaf.stalk
+    ((Z.genericChart B S hS hX hdec).scheme.left.obj.presheaf.stalk
       (Z.genericChart B S hS hX hdec).point)
     (IsLocalRing.ResidueField
-      ((Z.genericChart B S hS hX hdec).scheme.left.1.presheaf.stalk
+      ((Z.genericChart B S hS hX hdec).scheme.left.obj.presheaf.stalk
         (Z.genericChart B S hS hX hdec).point)) R]
   (hR : B.Contains (Spec (.of R)))
 

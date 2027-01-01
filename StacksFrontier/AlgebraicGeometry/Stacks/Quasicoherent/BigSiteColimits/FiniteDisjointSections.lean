@@ -79,7 +79,7 @@ to sets preserves it. -/
 lemma isSheaf_sections (M : SheafOfModules.{m} R) :
     Presheaf.IsSheaf J (M.val.presheaf ⋙ CategoryTheory.forget AddCommGrpCat.{m}) :=
   ((sheafCompose J (CategoryTheory.forget AddCommGrpCat.{m})).obj
-    ⟨M.val.presheaf, M.isSheaf⟩).2
+    ⟨M.val.presheaf, M.isSheaf⟩).property
 
 /-- The sections of a sheaf of modules satisfy the sheaf condition for a covering family of
 arrows. -/

@@ -5,6 +5,7 @@ public import Mathlib.Topology.Algebra.OpenSubgroup
 public import Mathlib.Topology.LocallyConstant.Basic
 public import Mathlib.Topology.Homeomorph.Lemmas
 public import Mathlib.GroupTheory.OrderOfElement
+public import Mathlib.Topology.Separation.Connected
 
 /-!
 # Extending a Frobenius-invariant character across the closure of a Frobenius
@@ -97,15 +98,15 @@ theorem conj_invariant_of_mem_topologicalClosure_zpowers {χ : N → A}
     (hχc : IsLocallyConstant χ)
     (hinv : ∀ a b : N, (b : Γ) = ψ * a * ψ⁻¹ → χ b = χ a)
     {c : Γ} (hc : c ∈ (Subgroup.zpowers ψ).topologicalClosure) (a : N) :
-    χ ⟨c * a * c⁻¹, Subgroup.Normal.conj_mem inferInstance _ a.2 c⟩ = χ a := by
+    χ ⟨c * a * c⁻¹, Subgroup.Normal.conj_mem _ a.property c⟩ = χ a := by
   -- the set of `c` with this property is closed and contains the powers of `ψ`
   let S : Set Γ :=
-    {c | ∀ a : N, χ ⟨c * a * c⁻¹, Subgroup.Normal.conj_mem inferInstance _ a.2 c⟩ = χ a}
+    {c | ∀ a : N, χ ⟨c * a * c⁻¹, Subgroup.Normal.conj_mem _ a.property c⟩ = χ a}
   have hS : IsClosed S := by
     simp only [S, Set.ofPred_forall]
     refine isClosed_iInter fun a => ?_
     have hcont : Continuous fun c : Γ =>
-        (⟨c * a * c⁻¹, Subgroup.Normal.conj_mem inferInstance _ a.2 c⟩ : N) :=
+        (⟨c * a * c⁻¹, Subgroup.Normal.conj_mem _ a.property c⟩ : N) :=
       Continuous.subtype_mk (((continuous_id (X := Γ)).mul (continuous_const (y := (a : Γ)))).mul
         continuous_inv) _
     exact (hχc.comp_continuous hcont).isClosed_fiber (χ a)
@@ -120,9 +121,9 @@ theorem conj_invariant_of_mem_topologicalClosure_zpowers {χ : N → A}
         · refine Eq.trans ?_ h.symm
           congr 1
           simp only [mul_inv_rev, inv_inv, mul_assoc]
-        · simpa [mul_assoc] using Subgroup.Normal.conj_mem inferInstance _
-            (Subgroup.Normal.conj_mem inferInstance _ a.2 d) ψ⁻¹
-        · exact Subgroup.Normal.conj_mem inferInstance _ a.2 d
+        · simpa [mul_assoc] using Subgroup.Normal.conj_mem _
+            (Subgroup.Normal.conj_mem _ a.property d) ψ⁻¹
+        · exact Subgroup.Normal.conj_mem _ a.property d
         · simp only [mul_assoc, mul_inv_cancel_left, mul_inv_cancel, mul_one]
     intro j
     induction j using Int.induction_on with
@@ -145,14 +146,14 @@ noncomputable def mulClosureZPowersEquiv
     (hNC : ∀ z ∈ (Subgroup.zpowers ψ).topologicalClosure, z ∈ N → z = 1) :
     N × (Subgroup.zpowers ψ).topologicalClosure ≃ ↥(N ⊔ (Subgroup.zpowers ψ).topologicalClosure) :=
   Equiv.ofBijective
-    (fun p => ⟨p.1 * p.2, Subgroup.mul_mem_sup p.1.2 p.2.2⟩)
+    (fun p => ⟨p.1 * p.2, Subgroup.mul_mem_sup p.1.property p.2.property⟩)
     ⟨by
       rintro ⟨n, c⟩ ⟨n', c'⟩ h
       have h' : (n : Γ) * c = n' * c' := congrArg Subtype.val h
       have hz : (n' : Γ)⁻¹ * n = c' * (c : Γ)⁻¹ := by
         rw [inv_mul_eq_iff_eq_mul, ← mul_assoc, ← h', mul_inv_cancel_right]
-      have h1 := hNC _ (Subgroup.mul_mem _ c'.2 (Subgroup.inv_mem _ c.2))
-        (hz ▸ N.mul_mem (N.inv_mem n'.2) n.2)
+      have h1 := hNC _ (Subgroup.mul_mem _ c'.property (Subgroup.inv_mem _ c.property))
+        (hz ▸ N.mul_mem (N.inv_mem n'.property) n.property)
       rw [← hz, inv_mul_eq_one] at h1
       have h2 : (c : Γ) = c' := by
         rw [h1] at h'
@@ -185,7 +186,7 @@ theorem exists_extension_of_conj_invariant (hN : IsClosed (N : Set Γ))
     (hinv : ∀ a b : N, (b : Γ) = ψ * a * ψ⁻¹ → χ b = χ a) :
     ∃ χ' : ↥(N ⊔ (Subgroup.zpowers ψ).topologicalClosure) → A,
       (∀ a b, χ' (a * b) = χ' a + χ' b) ∧ IsLocallyConstant χ' ∧
-      (∀ n : N, χ' ⟨n, Subgroup.mem_sup_left n.2⟩ = χ n) ∧
+      (∀ n : N, χ' ⟨n, Subgroup.mem_sup_left n.property⟩ = χ n) ∧
       χ' ⟨ψ, Subgroup.mem_sup_right
         (Subgroup.le_topologicalClosure _ (Subgroup.mem_zpowers ψ))⟩ = 0 := by
   set C := (Subgroup.zpowers ψ).topologicalClosure
@@ -195,8 +196,8 @@ theorem exists_extension_of_conj_invariant (hN : IsClosed (N : Set Γ))
   set e := mulClosureZPowersEquiv N ψ hNC
   have he_apply : ∀ p, ((e p : ↥(N ⊔ C)) : Γ) = p.1 * p.2 := fun p => rfl
   have he : Continuous e :=
-    Continuous.subtype_mk ((continuous_subtype_val.comp continuous_fst).mul
-      (continuous_subtype_val.comp continuous_snd)) _
+    Continuous.subtype_mk ((continuous_subtypeVal.comp continuous_fst).mul
+      (continuous_subtypeVal.comp continuous_snd)) _
   let h := Continuous.homeoOfEquivCompactToT2 he
   have hχ0 : χ 1 = 0 := by simpa using hadd 1 1
   have hfst : ∀ p, (h.symm (e p)).1 = p.1 := fun p => congrArg Prod.fst (h.symm_apply_apply p)
@@ -205,7 +206,7 @@ theorem exists_extension_of_conj_invariant (hN : IsClosed (N : Set Γ))
   · intro m m'
     obtain ⟨⟨n, c⟩, rfl⟩ := e.surjective m
     obtain ⟨⟨n', c'⟩, rfl⟩ := e.surjective m'
-    have hconj : (c : Γ) * n' * (c : Γ)⁻¹ ∈ N := Subgroup.Normal.conj_mem inferInstance _ n'.2 c
+    have hconj : (c : Γ) * n' * (c : Γ)⁻¹ ∈ N := Subgroup.Normal.conj_mem _ n'.property c
     have hprod : e (⟨n, c⟩) * e (⟨n', c'⟩) =
         e (⟨n * ⟨(c : Γ) * n' * (c : Γ)⁻¹, hconj⟩, c * c'⟩) := by
       apply Subtype.ext
@@ -214,9 +215,9 @@ theorem exists_extension_of_conj_invariant (hN : IsClosed (N : Set Γ))
     simp only [hprod, hs]
     rw [hadd]
     congr 1
-    exact conj_invariant_of_mem_topologicalClosure_zpowers hχc hinv c.2 n'
+    exact conj_invariant_of_mem_topologicalClosure_zpowers hχc hinv c.property n'
   · intro n
-    have : (⟨n, Subgroup.mem_sup_left n.2⟩ : ↥(N ⊔ C)) = e (n, 1) := by
+    have : (⟨n, Subgroup.mem_sup_left n.property⟩ : ↥(N ⊔ C)) = e (n, 1) := by
       apply Subtype.ext
       simp [he_apply]
     simp only [this, hfst]
@@ -280,12 +281,12 @@ theorem isOpen_sup_topologicalClosure_zpowers_pow {H : Subgroup Γ} [H.Normal]
     refine Set.mem_iUnion.2 ⟨⟨r', by exact_mod_cast hrn⟩, ?_⟩
     have hj : j = r' + n * t := by
       rw [hr', mul_comm]; exact (Int.emod_add_ediv_mul j n).symm
-    show (φ ^ r')⁻¹ * (h * (fun x => φ ^ x) j) ∈ S
+    change (φ ^ r')⁻¹ * (h * (fun x => φ ^ x) j) ∈ S
     simp only
     rw [hj, zpow_add, zpow_natCast, ← mul_assoc, ← mul_assoc]
     refine S.mul_mem ?_ (Subgroup.mem_sup_right (Subgroup.le_topologicalClosure _ ?_))
     · refine Subgroup.mem_sup_left ?_
-      have := Subgroup.Normal.conj_mem inferInstance h hh (φ ^ r')⁻¹
+      have := Subgroup.Normal.conj_mem h hh (φ ^ r')⁻¹
       rwa [inv_inv] at this
     · rw [zpow_mul, zpow_natCast]
       exact Subgroup.zpow_mem_zpowers _ _
@@ -318,7 +319,7 @@ theorem isOpen_and_exists_extension {H : Subgroup Γ} [H.Normal] (hH : IsClosed 
         (∀ a b : ↥(H ⊓ U), (b : Γ) = φ ^ U.index * a * (φ ^ U.index)⁻¹ → χ b = χ a) →
         ∃ χ' : ↥(H ⊓ U ⊔ (Subgroup.zpowers (φ ^ U.index)).topologicalClosure) → A,
           (∀ a b, χ' (a * b) = χ' a + χ' b) ∧ IsLocallyConstant χ' ∧
-          (∀ n : ↥(H ⊓ U), χ' ⟨n, Subgroup.mem_sup_left n.2⟩ = χ n) ∧
+          (∀ n : ↥(H ⊓ U), χ' ⟨n, Subgroup.mem_sup_left n.property⟩ = χ n) ∧
           χ' ⟨φ ^ U.index, Subgroup.mem_sup_right
             (Subgroup.le_topologicalClosure _ (Subgroup.mem_zpowers _))⟩ = 0 := by
   have hidx : 0 < U.index := index_pos_of_isOpen hUo
@@ -357,7 +358,7 @@ theorem encard_invariant_le_encard_extension {H : Subgroup Γ} [H.Normal]
         χ' ⟨φ ^ U.index, Subgroup.mem_sup_right
           (Subgroup.le_topologicalClosure _ (Subgroup.mem_zpowers _))⟩ = 0}.encard := by
   set r : (↥(H ⊓ U ⊔ (Subgroup.zpowers (φ ^ U.index)).topologicalClosure) → A) →
-      (↥(H ⊓ U) → A) := fun χ' n => χ' ⟨n, Subgroup.mem_sup_left n.2⟩
+      (↥(H ⊓ U) → A) := fun χ' n => χ' ⟨n, Subgroup.mem_sup_left n.property⟩
   refine le_trans (Set.encard_le_encard ?_) (Set.encard_image_le r _)
   rintro χ ⟨hadd, hχc, hinv⟩
   obtain ⟨χ', hadd', hχc', hext, hψ⟩ :=

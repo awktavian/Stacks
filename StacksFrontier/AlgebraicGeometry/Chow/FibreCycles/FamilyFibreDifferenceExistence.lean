@@ -180,13 +180,13 @@ an invertible section on an affine open, which is automatically dense. -/
 theorem exists_unit_section (Z : Scheme.{u}) [IsIntegral Z] (g : (rationalFunctions Z)ˣ) :
     ∃ (U : Z.Opens) (_ : IsAffineOpen U) (hU : Dense (U : Set Z)) (s : (Γ(Z, U))ˣ),
       ofSection Z ⟨U, hU⟩ (s : Γ(Z, U)) = (g : rationalFunctions Z) := by
-  set e := (rationalFunctionsEquivFunctionField Z).1 with he
+  set e := (rationalFunctionsEquivFunctionField Z).val with he
   have hne : e (g : rationalFunctions Z) ≠ 0 := (g.isUnit.map e.toRingHom).ne_zero
   obtain ⟨U, hUaff, s, hUne, hs, t, rfl⟩ :=
     AlgebraicGeometry.exists_isUnit_germ_eq Z (e (g : rationalFunctions Z)) hne
   have hd : Dense (U : Set Z) := U.isOpen.dense (Set.nonempty_coe_sort.mp hUne)
   refine ⟨U, hUaff, hd, t, e.injective ?_⟩
-  rw [(rationalFunctionsEquivFunctionField Z).2 ⟨U, hd⟩ (t : Γ(Z, U))
+  rw [(rationalFunctionsEquivFunctionField Z).property ⟨U, hd⟩ (t : Γ(Z, U))
     ((genericPoint_spec Z).mem_open_set_iff U.isOpen |>.mpr (by simpa using hUne))]
   exact hs
 
@@ -400,13 +400,13 @@ theorem relativeDimension_familyBase_graphFamilyMember [IsIntegral Y] [QuasiComp
     (hn : schemeDeltaDimension C (i ≫ f) = (n : EInt))
     (ξ : genericPoints (graphFamilyMember f i U (g : Γ(Y, U))).subscheme) :
     relativeDimension C.dimensionFunction
-      (familyBase f (graphFamilyMember f i U (g : Γ(Y, U)))) ξ.1 = n := by
+      (familyBase f (graphFamilyMember f i U (g : Γ(Y, U)))) ξ.val = n := by
   have hYint : IsIntegral (graphClosure (i ≫ f) U (g : Γ(Y, U))) :=
     isIntegral_graphClosure (i ≫ f) U (g : Γ(Y, U)) hU
   have : IsIntegral (graphFamilyMember f i U (g : Γ(Y, U))).subscheme :=
     isIntegral_graphFamilyMember f i U (g : Γ(Y, U))
-  have hξ : ξ.1 = genericPoint (graphFamilyMember f i U (g : Γ(Y, U))).subscheme := by
-    simpa only [genericPoints_eq_singleton, Set.mem_singleton_iff] using ξ.2
+  have hξ : ξ.val = genericPoint (graphFamilyMember f i U (g : Γ(Y, U))).subscheme := by
+    simpa only [genericPoints_eq_singleton, Set.mem_singleton_iff] using ξ.property
   have hgen := schemeDeltaDimension_eq_genericPoint C
     (familyBase f (graphFamilyMember f i U (g : Γ(Y, U))))
   rw [schemeDeltaDimension_familyBase_graphFamilyMember C f i U g hU hn] at hgen
@@ -467,10 +467,10 @@ theorem principalDivisorPushforward_eq_sub_fibreCycles (k : ℤ) (V : X.IdealShe
     principalDivisorPushforward C f V hV g =
       (cycleAssociatedToClosedSubscheme C f
           (zeroFiber f (graphFamilyMember f V.subschemeι U (t : Γ(V.subscheme, U)))).subschemeι
-          k).1 -
+          k).val -
         (cycleAssociatedToClosedSubscheme C f
           (infinityFiber f
-            (graphFamilyMember f V.subschemeι U (t : Γ(V.subscheme, U)))).subschemeι k).1 := by
+            (graphFamilyMember f V.subschemeι U (t : Γ(V.subscheme, U)))).subschemeι k).val := by
   have hVint : IsIntegral V.subscheme := hV
   have : IsLocallyNoetherian V.subscheme :=
     LocallyOfFiniteType.isLocallyNoetherian (V.subschemeι ≫ f)
@@ -484,14 +484,14 @@ theorem principalDivisorPushforward_eq_sub_fibreCycles (k : ℤ) (V : X.IdealShe
     isClosedImmersion_graphInfinityFiber_comp (V.subschemeι ≫ f) U (t : Γ(V.subscheme, U))
   have hk : (k + 1 - 1 : ℤ) = k := by ring
   have h6' : principalCycle V.subscheme
-        ((rationalFunctionsEquivFunctionField V.subscheme).1
+        ((rationalFunctionsEquivFunctionField V.subscheme).val
           (g : rationalFunctions V.subscheme)) =
       (cycleAssociatedToClosedSubscheme C (V.subschemeι ≫ f)
           ((graphZeroFiber (V.subschemeι ≫ f) U (t : Γ(V.subscheme, U))).subschemeι ≫
-            graphProjection (V.subschemeι ≫ f) U (t : Γ(V.subscheme, U))) (k + 1 - 1)).1 -
+            graphProjection (V.subschemeι ≫ f) U (t : Γ(V.subscheme, U))) (k + 1 - 1)).val -
         (cycleAssociatedToClosedSubscheme C (V.subschemeι ≫ f)
           ((graphInfinityFiber (V.subschemeι ≫ f) U (t : Γ(V.subscheme, U))).subschemeι ≫
-            graphProjection (V.subschemeι ≫ f) U (t : Γ(V.subscheme, U))) (k + 1 - 1)).1 := by
+            graphProjection (V.subschemeι ≫ f) U (t : Γ(V.subscheme, U))) (k + 1 - 1)).val := by
     have h := congrArg Subtype.val
       (principalDivisorCycle_eq_sub_imageCycles C (V.subschemeι ≫ f) U t (k + 1) hdim g hU ht
         h₀ hInf)
@@ -499,11 +499,11 @@ theorem principalDivisorPushforward_eq_sub_fibreCycles (k : ℤ) (V : X.IdealShe
     exact h
   rw [hk] at h6'
   have hmem : principalCycle V.subscheme
-      ((rationalFunctionsEquivFunctionField V.subscheme).1
+      ((rationalFunctionsEquivFunctionField V.subscheme).val
         (g : rationalFunctions V.subscheme)) ∈
       cyclesOfDimension C (V.subschemeι ≫ f) k := by
     have h := principalCycle_mem_cyclesOfDimension C (V.subschemeι ≫ f) hdim
-      ((rationalFunctionsEquivFunctionField V.subscheme).1 (g : rationalFunctions V.subscheme))
+      ((rationalFunctionsEquivFunctionField V.subscheme).val (g : rationalFunctions V.subscheme))
     rwa [hk] at h
   have hc : (⟨_, hmem⟩ : CycleGroup C (V.subschemeι ≫ f) k) =
       cycleAssociatedToClosedSubscheme C (V.subschemeι ≫ f)
@@ -544,14 +544,14 @@ theorem exists_graphFamilyMember (k : ℤ) (V : X.IdealSheafData) (hV : IsIntegr
     ∃ W : (projectiveLineProduct f).IdealSheafData,
       IsIntegral W.subscheme ∧
       (∀ ξ : genericPoints W.subscheme,
-        relativeDimension C.dimensionFunction (familyBase f W) ξ.1 = k + 1) ∧
+        relativeDimension C.dimensionFunction (familyBase f W) ξ.val = k + 1) ∧
       ¬ Set.range W.subschemeι ⊆ Set.range (zeroSection f) ∧
       ¬ Set.range W.subschemeι ⊆ Set.range (infinitySection f) ∧
       ((W.support : Set (projectiveLineProduct f)) ⊆
         pullback.fst f (relativeProjectiveLine C.S ↘ C.S) ⁻¹' (V.support : Set X)) ∧
       (∀ x : X, principalDivisorPushforward C f V hV g x =
-        (cycleAssociatedToClosedSubscheme C f (zeroFiber f W).subschemeι k).1 x -
-          (cycleAssociatedToClosedSubscheme C f (infinityFiber f W).subschemeι k).1 x) := by
+        (cycleAssociatedToClosedSubscheme C f (zeroFiber f W).subschemeι k).val x -
+          (cycleAssociatedToClosedSubscheme C f (infinityFiber f W).subschemeι k).val x) := by
   have hVint : IsIntegral V.subscheme := hV
   have hLN : IsLocallyNoetherian V.subscheme :=
     LocallyOfFiniteType.isLocallyNoetherian (V.subschemeι ≫ f)
@@ -583,14 +583,14 @@ unchanged. -/
 @[stacks 02S4 "part (4)"]
 theorem exists_familyFibreDifferences (k : ℤ) (α : CycleGroup C f k)
     (hα : IsRationallyEquivalentToZero C f k α) :
-    ∃ (J : Type u) (W : J → (projectiveLineProduct f).IdealSheafData)
-      (hInt : ∀ j, IsIntegral (W j).subscheme)
-      (hDim : ∀ j, ∀ ξ : genericPoints (W j).subscheme,
-        relativeDimension C.dimensionFunction (familyBase f (W j)) ξ.1 = k + 1),
+    ∃ (J : Type u) (W : J → (projectiveLineProduct f).IdealSheafData),
+      (∀ j, IsIntegral (W j).subscheme) ∧
+      (∀ j, ∀ ξ : genericPoints (W j).subscheme,
+        relativeDimension C.dimensionFunction (familyBase f (W j)) ξ.val = k + 1) ∧
       (∀ j, ¬ Set.range (W j).subschemeι ⊆ Set.range (zeroSection f)) ∧
       (∀ j, ¬ Set.range (W j).subschemeι ⊆ Set.range (infinitySection f)) ∧
       LocallyFinite (fun j ↦ ((W j).support : Set (projectiveLineProduct f))) ∧
-      (∀ x : X, α.1 x = familyFibreDifferenceCoefficient C f k W x) := by
+      (∀ x : X, α.val x = familyFibreDifferenceCoefficient C f k W x) := by
   obtain ⟨J, V, hV, hdim, hLocal, g, hg⟩ := hα
   choose W hWint hWdim hW₀ hWInf hWsupp hWcoeff using
     fun j ↦ exists_graphFamilyMember C f k (V j) (hV j) (hdim j) (g j)

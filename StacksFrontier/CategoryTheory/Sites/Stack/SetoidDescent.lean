@@ -92,25 +92,25 @@ theorem eq_id_of_fibre_isThin_of_locallyEssSurj (hFeq : F ⋙ p𝒮₁ = p𝒮�
   refine Fiber.hom_ext ?_
   let P : TwoFibreProductOver p𝒮₂ p𝒯₁ p𝒮₁ F G :=
     { base := V
-      x := z.1
-      y := (pullbackFiber p𝒯₁ y f).1
-      hx := z.2
-      hy := (pullbackFiber p𝒯₁ y f).2
+      x := z.val
+      y := (pullbackFiber p𝒯₁ y f).val
+      hx := z.property
+      hy := (pullbackFiber p𝒯₁ y f).property
       iso := Fiber.fiberInclusion.mapIso e
-      vertical := e.hom.2 }
+      vertical := e.hom.property }
   let Φ : P ⟶ P :=
     { hbase := 𝟙 V
       a := Fiber.fiberInclusion.map a
       b := Fiber.fiberInclusion.map (pullbackFiberHom γ f)
-      ha := a.2
-      hb := (pullbackFiberHom γ f).2
+      ha := a.property
+      hb := (pullbackFiberHom γ f).property
       w := congrArg Fiber.fiberInclusion.map hwfib }
   have hlift : (TwoFibreProductOver.structureFunctor p𝒮₂ p𝒯₁ p𝒮₁ F G).IsHomLift (𝟙 V) Φ := by
     refine IsHomLift.of_fac' _ (𝟙 V) Φ rfl rfl ?_
     change (𝟙 V) = eqToHom rfl ≫ (𝟙 V) ≫ eqToHom rfl
     simp
   let Pf : (TwoFibreProductOver.structureFunctor p𝒮₂ p𝒯₁ p𝒮₁ F G).Fiber V := ⟨P, rfl⟩
-  exact congrArg (fun φ : Pf ⟶ Pf => φ.1.b) ((hthin V Pf Pf).elim ⟨Φ, hlift⟩ (𝟙 Pf))
+  exact congrArg (fun φ : Pf ⟶ Pf => φ.val.b) ((hthin V Pf Pf).elim ⟨Φ, hlift⟩ (𝟙 Pf))
 
 /-- **Stacks 05W9**. In a 2-cartesian diagram of stacks in groupoids over a site, if `F` is fully
 faithful, every object of a fibre of `𝒮₁` is locally in the essential image of `F`, and the 2-fibre

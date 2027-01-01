@@ -81,14 +81,14 @@ lemma mul_sheafToPresheaf_ι_setCommGrp
   let S := sheafToPresheaf J (Type (max u v))
   let R : CommGrp (Sheaf J (Type (max u v))) := Sites.AbelianSheaf.internalSheafObj J 𝒢.obj
   let m₁ : P.ι.obj A ⊗ P.ι.obj A ⟶ P.ι.obj A := @MonObj.mul _ _ _ R.X R.grp.toMonObj
-  show Functor.LaxMonoidal.μ S (P.ι.obj A) (P.ι.obj A) ≫
+  change Functor.LaxMonoidal.μ S (P.ι.obj A) (P.ι.obj A) ≫
       S.map (Functor.LaxMonoidal.μ P.ι A A ≫
           P.ι.map (P.fullyFaithfulι.preimage (X := A ⊗ A) (Y := A)
             (Functor.OplaxMonoidal.δ P.ι A A ≫ m₁))) = _
   rw [Functor.FullyFaithful.map_preimage, Functor.Monoidal.μ_δ_assoc]
   let m₂ : S.obj (P.ι.obj A) ⊗ S.obj (P.ι.obj A) ⟶ S.obj (P.ι.obj A) :=
     (Sites.AbelianSheaf.presheafGrpObj 𝒢.obj.obj).mul
-  show Functor.LaxMonoidal.μ S (P.ι.obj A) (P.ι.obj A) ≫
+  change Functor.LaxMonoidal.μ S (P.ι.obj A) (P.ι.obj A) ≫
       S.map ((fullyFaithfulSheafToPresheaf J (Type (max u v))).preimage
           (X := P.ι.obj A ⊗ P.ι.obj A) (Y := P.ι.obj A)
           (Functor.OplaxMonoidal.δ S (P.ι.obj A) (P.ι.obj A) ≫ m₂)) = m₂
@@ -116,11 +116,11 @@ lemma mulRightPairingEquiv_apply
     (T : (isFiniteLocallyConstantSetSheaf.{v, u, u} J).FullSubcategory)
     (𝒢 ℱ : (isFiniteLocallyConstantAbelianSheaf.{v, u, u} J).FullSubcategory)
     (β : {β : T ⊗ (setCommGrp J 𝒢).X ⟶ (setCommGrp J ℱ).X // IsMulRight β}) :
-    (mulRightPairingEquiv J T 𝒢 ℱ β).1 =
+    (mulRightPairingEquiv J T 𝒢 ℱ β).val =
       Functor.LaxMonoidal.μ (sheafToPresheaf J (Type (max u v))) _ _ ≫
         (sheafToPresheaf J (Type (max u v))).map
           (Functor.LaxMonoidal.μ (isFiniteLocallyConstantSetSheaf.{v, u, u} J).ι _ _ ≫
-            (isFiniteLocallyConstantSetSheaf.{v, u, u} J).ι.map β.1) :=
+            (isFiniteLocallyConstantSetSheaf.{v, u, u} J).ι.map β.val) :=
   rfl
 
 /-- The transport `β ↦ μ ≫ F'.map (μ ≫ F.map β)` along two fully faithful monoidal functors is
@@ -130,11 +130,12 @@ private theorem mulRightEquiv_comp_comp {C D E : Type*} [Category* C] [Category*
     {F : C ⥤ D} {F' : D ⥤ E} [F.Monoidal] [F'.Monoidal] (hF : F.FullyFaithful)
     (hF' : F'.FullyFaithful) {T' T A B : C} [MonObj A] [MonObj B] (h : T' ⟶ T)
     (β : {β : T ⊗ A ⟶ B // IsMulRight β}) :
-    (hF'.mulRightEquiv _ _ _ (hF.mulRightEquiv T' A B ⟨h ▷ _ ≫ β.1, β.2.whiskerRight_comp h⟩)).1 =
-      F'.map (F.map h) ▷ _ ≫ (hF'.mulRightEquiv _ _ _ (hF.mulRightEquiv T A B β)).1 := by
-  rw [show hF.mulRightEquiv T' A B ⟨h ▷ _ ≫ β.1, β.2.whiskerRight_comp h⟩ =
-    ⟨F.map h ▷ _ ≫ (hF.mulRightEquiv T A B β).1,
-      (hF.mulRightEquiv T A B β).2.whiskerRight_comp _⟩ from
+    (hF'.mulRightEquiv _ _ _
+        (hF.mulRightEquiv T' A B ⟨h ▷ _ ≫ β.val, β.property.whiskerRight_comp h⟩)).val =
+      F'.map (F.map h) ▷ _ ≫ (hF'.mulRightEquiv _ _ _ (hF.mulRightEquiv T A B β)).val := by
+  rw [show hF.mulRightEquiv T' A B ⟨h ▷ _ ≫ β.val, β.property.whiskerRight_comp h⟩ =
+    ⟨F.map h ▷ _ ≫ (hF.mulRightEquiv T A B β).val,
+      (hF.mulRightEquiv T A B β).property.whiskerRight_comp _⟩ from
     Subtype.ext (hF.mulRightEquiv_comp h β)]
   exact hF'.mulRightEquiv_comp _ _
 
@@ -143,8 +144,8 @@ lemma mulRightPairingEquiv_comp
     {T' T : (isFiniteLocallyConstantSetSheaf.{v, u, u} J).FullSubcategory} (h : T' ⟶ T)
     (𝒢 ℱ : (isFiniteLocallyConstantAbelianSheaf.{v, u, u} J).FullSubcategory)
     (β : {β : T ⊗ (setCommGrp J 𝒢).X ⟶ (setCommGrp J ℱ).X // IsMulRight β}) :
-    (mulRightPairingEquiv J T' 𝒢 ℱ ⟨h ▷ _ ≫ β.1, β.2.whiskerRight_comp h⟩).1 =
-      h.hom.hom ▷ (𝒢.obj.obj ⋙ forget AddCommGrpCat) ≫ (mulRightPairingEquiv J T 𝒢 ℱ β).1 := by
+    (mulRightPairingEquiv J T' 𝒢 ℱ ⟨h ▷ _ ≫ β.val, β.property.whiskerRight_comp h⟩).val =
+      h.hom.hom ▷ (𝒢.obj.obj ⋙ forget AddCommGrpCat) ≫ (mulRightPairingEquiv J T 𝒢 ℱ β).val := by
   exact mulRightEquiv_comp_comp (isFiniteLocallyConstantSetSheaf.{v, u, u} J).fullyFaithfulι
     (fullyFaithfulSheafToPresheaf J (Type (max u v))) h β
 
@@ -154,12 +155,12 @@ the first variable is additivity in the first variable of the corresponding pair
 lemma isMulLeft_iff_mulRightPairingEquiv
     (𝒢 ℱ 𝒦 : (isFiniteLocallyConstantAbelianSheaf.{v, u, u} J).FullSubcategory)
     (β : {β : (setCommGrp J 𝒦).X ⊗ (setCommGrp J 𝒢).X ⟶ (setCommGrp J ℱ).X // IsMulRight β}) :
-    IsMulLeft β.1 ↔ ∀ (X : Cᵒᵖ) (t t' : 𝒦.obj.obj.obj X) (g : 𝒢.obj.obj.obj X),
-      (mulRightPairingEquiv J (setCommGrp J 𝒦).X 𝒢 ℱ β).1.app X (t + t', g) =
-        (mulRightPairingEquiv J (setCommGrp J 𝒦).X 𝒢 ℱ β).1.app X (t, g) +
-          (mulRightPairingEquiv J (setCommGrp J 𝒦).X 𝒢 ℱ β).1.app X (t', g) := by
+    IsMulLeft β.val ↔ ∀ (X : Cᵒᵖ) (t t' : 𝒦.obj.obj.obj X) (g : 𝒢.obj.obj.obj X),
+      (mulRightPairingEquiv J (setCommGrp J 𝒦).X 𝒢 ℱ β).val.app X (t + t', g) =
+        (mulRightPairingEquiv J (setCommGrp J 𝒦).X 𝒢 ℱ β).val.app X (t, g) +
+          (mulRightPairingEquiv J (setCommGrp J 𝒦).X 𝒢 ℱ β).val.app X (t', g) := by
   let P := isFiniteLocallyConstantSetSheaf.{v, u, u} J
-  rw [← Functor.isMulLeft_μ_comp_map_iff_of_faithful P.ι β.1,
+  rw [← Functor.isMulLeft_μ_comp_map_iff_of_faithful P.ι β.val,
     ← Functor.isMulLeft_μ_comp_map_iff_of_faithful (sheafToPresheaf J (Type (max u v)))]
   exact (isMulLeft_congr _ (Sites.AbelianSheaf.presheafGrpObj 𝒦.obj.obj).toMonObj _
     (Sites.AbelianSheaf.presheafGrpObj ℱ.obj.obj).toMonObj
@@ -366,8 +367,8 @@ lemma mulRightGPairingEquiv_comp
     (h : S' ⟶ S)
     (B₁ B₂ : CommGrp (AlgebraicGeometry.ContinuousGSet.isFinite.{u', w} G).FullSubcategory)
     (β : {β : S ⊗ B₁.X ⟶ B₂.X // IsMulRight β}) :
-    (mulRightGPairingEquiv S' B₁ B₂ ⟨h ▷ _ ≫ β.1, β.2.whiskerRight_comp h⟩).1 =
-      (gsetPresheaf (G := G)).map h.hom ▷ _ ≫ (mulRightGPairingEquiv S B₁ B₂ β).1 := by
+    (mulRightGPairingEquiv S' B₁ B₂ ⟨h ▷ _ ≫ β.val, β.property.whiskerRight_comp h⟩).val =
+      (gsetPresheaf (G := G)).map h.hom ▷ _ ≫ (mulRightGPairingEquiv S B₁ B₂ β).val := by
   exact mulRightEquiv_comp_comp (AlgebraicGeometry.ContinuousGSet.isFinite.{u', w} G).fullyFaithfulι
     gsetPresheafFullyFaithful h β
 
@@ -461,32 +462,33 @@ lemma internalHomYonedaEquiv_comp
         (P.fullyFaithfulι.homEquiv (h ≫ φ))) =
       ⟨h.hom.hom ▷ _ ≫ (internalHomPresheafPairingEquiv T.obj.obj 𝒢.obj.obj ℱ.obj.obj
         ((fullyFaithfulSheafToPresheaf J (Type (max u v))).homEquiv
-          (P.fullyFaithfulι.homEquiv φ))).1,
+          (P.fullyFaithfulι.homEquiv φ))).val,
         IsAddRightPairing.whiskerRight_comp _ _ _ h.hom.hom
           (internalHomPresheafPairingEquiv T.obj.obj 𝒢.obj.obj ℱ.obj.obj
             ((fullyFaithfulSheafToPresheaf J (Type (max u v))).homEquiv
-              (P.fullyFaithfulι.homEquiv φ))).2⟩ :=
+              (P.fullyFaithfulι.homEquiv φ))).property⟩ :=
     Subtype.ext rfl
   have s₂ := Equiv.symm_apply_eq_of_naturality (mulRightPairingEquiv J T 𝒢 ℱ)
-    (mulRightPairingEquiv J T' 𝒢 ℱ) (fun β ↦ ⟨h ▷ _ ≫ β.1, β.2.whiskerRight_comp h⟩)
-    (fun β' ↦ ⟨h.hom.hom ▷ _ ≫ β'.1, IsAddRightPairing.whiskerRight_comp _ _ _ h.hom.hom β'.2⟩)
+    (mulRightPairingEquiv J T' 𝒢 ℱ) (fun β ↦ ⟨h ▷ _ ≫ β.val, β.property.whiskerRight_comp h⟩)
+    (fun β' ↦
+        ⟨h.hom.hom ▷ _ ≫ β'.val, IsAddRightPairing.whiskerRight_comp _ _ _ h.hom.hom β'.property⟩)
     (fun β ↦ Subtype.ext (mulRightPairingEquiv_comp J h 𝒢 ℱ β))
   have s₃ : ∀ β : {β : T ⊗ (setCommGrp J 𝒢).X ⟶ (setCommGrp J ℱ).X // IsMulRight β},
-      e.fullyFaithfulFunctor.mulRightEquiv T' _ _ ⟨h ▷ _ ≫ β.1, β.2.whiskerRight_comp h⟩ =
-        ⟨e.functor.map h ▷ _ ≫ (e.fullyFaithfulFunctor.mulRightEquiv T _ _ β).1,
-          (e.fullyFaithfulFunctor.mulRightEquiv T _ _ β).2.whiskerRight_comp _⟩ :=
+      e.fullyFaithfulFunctor.mulRightEquiv T' _ _ ⟨h ▷ _ ≫ β.val, β.property.whiskerRight_comp h⟩ =
+        ⟨e.functor.map h ▷ _ ≫ (e.fullyFaithfulFunctor.mulRightEquiv T _ _ β).val,
+          (e.fullyFaithfulFunctor.mulRightEquiv T _ _ β).property.whiskerRight_comp _⟩ :=
     fun β ↦ Subtype.ext (e.fullyFaithfulFunctor.mulRightEquiv_comp h β)
   have s₄ : ∀ β : {β : e.functor.obj T ⊗ (e.functor.mapCommGrp.obj (setCommGrp J 𝒢)).X ⟶
       (e.functor.mapCommGrp.obj (setCommGrp J ℱ)).X // IsMulRight β},
       mulRightGPairingEquiv (e.functor.obj T') (e.functor.mapCommGrp.obj (setCommGrp J 𝒢))
           (e.functor.mapCommGrp.obj (setCommGrp J ℱ))
-          ⟨e.functor.map h ▷ _ ≫ β.1, β.2.whiskerRight_comp _⟩ =
+          ⟨e.functor.map h ▷ _ ≫ β.val, β.property.whiskerRight_comp _⟩ =
         ⟨(gsetPresheaf (G := G)).map (e.functor.map h).hom ▷ _ ≫
             (mulRightGPairingEquiv (e.functor.obj T) (e.functor.mapCommGrp.obj (setCommGrp J 𝒢))
-              (e.functor.mapCommGrp.obj (setCommGrp J ℱ)) β).1,
+              (e.functor.mapCommGrp.obj (setCommGrp J ℱ)) β).val,
           IsAddRightPairing.whiskerRight_comp _ _ _ _
             (mulRightGPairingEquiv (e.functor.obj T) (e.functor.mapCommGrp.obj (setCommGrp J 𝒢))
-              (e.functor.mapCommGrp.obj (setCommGrp J ℱ)) β).2⟩ :=
+              (e.functor.mapCommGrp.obj (setCommGrp J ℱ)) β).property⟩ :=
     fun β ↦ Subtype.ext (mulRightGPairingEquiv_comp (e.functor.map h)
       (e.functor.mapCommGrp.obj (setCommGrp J 𝒢)) (e.functor.mapCommGrp.obj (setCommGrp J ℱ)) β)
   have s₅ := Equiv.symm_apply_eq_of_naturality
@@ -495,8 +497,8 @@ lemma internalHomYonedaEquiv_comp
     (ContinuousGAddCommGrp.homPairingEquiv (EE.functor.obj 𝒢).obj (EE.functor.obj ℱ).obj
       (e.functor.obj T').obj)
     (fun f ↦ (e.functor.map h).hom ≫ f)
-    (fun β' ↦ ⟨(gsetPresheaf (G := G)).map (e.functor.map h).hom ▷ _ ≫ β'.1,
-      IsAddRightPairing.whiskerRight_comp _ _ _ _ β'.2⟩)
+    (fun β' ↦ ⟨(gsetPresheaf (G := G)).map (e.functor.map h).hom ▷ _ ≫ β'.val,
+      IsAddRightPairing.whiskerRight_comp _ _ _ _ β'.property⟩)
     (fun f ↦ Subtype.ext (ContinuousGAddCommGrp.pairingOfGSetHom_comp _ (e.functor.map h).hom f))
   let Z := (ContinuousGAddCommGrp.forgetActionIsFinite G).obj (homTransport J e 𝒢 ℱ)
   let B₁ := e.functor.mapCommGrp.obj (setCommGrp J 𝒢)
@@ -506,7 +508,7 @@ lemma internalHomYonedaEquiv_comp
     fun T f ↦ e.toAdjunction.homEquiv T Z (Q.fullyFaithfulι.preimage f)
   have n₅ : ∀ f : Q.ι.obj (e.functor.obj T) ⟶ Q.ι.obj Z,
       tail₅ T' (Q.ι.map (e.functor.map h) ≫ f) = h ≫ tail₅ T f := fun f ↦ by
-    show e.toAdjunction.homEquiv T' Z
+    change e.toAdjunction.homEquiv T' Z
         (Q.fullyFaithfulι.preimage (Q.ι.map (e.functor.map h) ≫ f)) =
       h ≫ e.toAdjunction.homEquiv T Z (Q.fullyFaithfulι.preimage f)
     rw [← e.toAdjunction.homEquiv_naturality_left]
@@ -518,27 +520,27 @@ lemma internalHomYonedaEquiv_comp
           IsAddRightPairing _ _ _ β} → (T ⟶ e.inverse.obj Z) :=
     fun T q ↦ tail₅ T ((ContinuousGAddCommGrp.homPairingEquiv (EE.functor.obj 𝒢).obj
       (EE.functor.obj ℱ).obj (e.functor.obj T).obj).symm q)
-  have n₄ : ∀ q, tail₄ T' ⟨(gsetPresheaf (G := G)).map (e.functor.map h).hom ▷ _ ≫ q.1,
-      IsAddRightPairing.whiskerRight_comp _ _ _ _ q.2⟩ = h ≫ tail₄ T q := fun q ↦
+  have n₄ : ∀ q, tail₄ T' ⟨(gsetPresheaf (G := G)).map (e.functor.map h).hom ▷ _ ≫ q.val,
+      IsAddRightPairing.whiskerRight_comp _ _ _ _ q.property⟩ = h ≫ tail₄ T q := fun q ↦
     (congrArg (tail₅ T') (s₅ q)).trans (n₅ _)
   let tail₃ : ∀ T : P.FullSubcategory,
       {β : e.functor.obj T ⊗ B₁.X ⟶ B₂.X // IsMulRight β} → (T ⟶ e.inverse.obj Z) :=
     fun T β ↦ tail₄ T (mulRightGPairingEquiv (e.functor.obj T) B₁ B₂ β)
-  have n₃ : ∀ β, tail₃ T' ⟨e.functor.map h ▷ _ ≫ β.1, β.2.whiskerRight_comp _⟩ =
+  have n₃ : ∀ β, tail₃ T' ⟨e.functor.map h ▷ _ ≫ β.val, β.property.whiskerRight_comp _⟩ =
       h ≫ tail₃ T β := fun β ↦
     (congrArg (tail₄ T') (s₄ β)).trans (n₄ _)
   let tail₂ : ∀ T : P.FullSubcategory,
       {β : T ⊗ (setCommGrp J 𝒢).X ⟶ (setCommGrp J ℱ).X // IsMulRight β} →
         (T ⟶ e.inverse.obj Z) :=
     fun T β ↦ tail₃ T (e.fullyFaithfulFunctor.mulRightEquiv T _ _ β)
-  have n₂ : ∀ β, tail₂ T' ⟨h ▷ _ ≫ β.1, β.2.whiskerRight_comp h⟩ = h ≫ tail₂ T β := fun β ↦
+  have n₂ : ∀ β, tail₂ T' ⟨h ▷ _ ≫ β.val, β.property.whiskerRight_comp h⟩ = h ≫ tail₂ T β := fun β ↦
     (congrArg (tail₃ T') (s₃ β)).trans (n₃ _)
   let tail₁ : ∀ T : P.FullSubcategory,
       {β' : T.obj.obj ⊗ (𝒢.obj.obj ⋙ forget AddCommGrpCat) ⟶ ℱ.obj.obj ⋙ forget AddCommGrpCat //
         IsAddRightPairing _ _ _ β'} → (T ⟶ e.inverse.obj Z) :=
     fun T p ↦ tail₂ T ((mulRightPairingEquiv J T 𝒢 ℱ).symm p)
-  have n₁ : ∀ p, tail₁ T' ⟨h.hom.hom ▷ _ ≫ p.1,
-      IsAddRightPairing.whiskerRight_comp _ _ _ h.hom.hom p.2⟩ = h ≫ tail₁ T p := fun p ↦
+  have n₁ : ∀ p, tail₁ T' ⟨h.hom.hom ▷ _ ≫ p.val,
+      IsAddRightPairing.whiskerRight_comp _ _ _ h.hom.hom p.property⟩ = h ≫ tail₁ T p := fun p ↦
     (congrArg (tail₂ T') (s₂ p)).trans (n₂ _)
   exact (congrArg (tail₁ T') s₁).trans (n₁ _)
 
@@ -580,7 +582,7 @@ noncomputable def internalHomEvalTransport :
           ((fullyFaithfulSheafToPresheaf J (Type (max u v))).homEquiv
             ((isFiniteLocallyConstantSetSheaf.{v, u, u} J).fullyFaithfulι.homEquiv
               (𝟙 ((forgetFiniteLocallyConstantAbelianSheaf J).obj
-                (internalHomFiniteLocallyConstant J 𝒢 ℱ hℋ))))))))).1
+                (internalHomFiniteLocallyConstant J 𝒢 ℱ hℋ))))))))).val
 
 /-- **The isomorphism `E ℋom(𝒢, ℱ) ≅ Hom_ℤ(E 𝒢, E ℱ)` on elements**: `x` is sent to
 `m ↦ ev(x, m)`, the transported evaluation pairing. -/
@@ -609,7 +611,7 @@ lemma internalHomForgetActionIso_hom_apply
       ((ContinuousGAddCommGrp.homPairingEquiv (EE.functor.obj 𝒢).obj (EE.functor.obj ℱ).obj
         (e.functor.obj T₀).obj).symm q')
   have hθ : (internalHomForgetActionIso J e 𝒢 ℱ hℋ).hom = f' := by
-    show e.functor.map (e.toAdjunction.homEquiv T₀ Z f') ≫ e.toAdjunction.counit.app Z = f'
+    change e.functor.map (e.toAdjunction.homEquiv T₀ Z f') ≫ e.toAdjunction.counit.app Z = f'
     exact (e.toAdjunction.homEquiv_counit (g := e.toAdjunction.homEquiv T₀ Z f')).symm.trans
       (Equiv.symm_apply_apply _ f')
   exact congrArg (fun φ : e.functor.obj T₀ ⟶ Z ↦
@@ -639,22 +641,22 @@ lemma internalHomEvalTransport_add_left
         (𝟙 ((forgetFiniteLocallyConstantAbelianSheaf J).obj ℋ))))
   let βD : {β : (setCommGrp J ℋ).X ⊗ (setCommGrp J 𝒢).X ⟶ (setCommGrp J ℱ).X // IsMulRight β} :=
     (mulRightPairingEquiv J _ 𝒢 ℱ).symm p₀
-  have h₀ : IsMulLeft βD.1 := by
+  have h₀ : IsMulLeft βD.val := by
     rw [isMulLeft_iff_mulRightPairingEquiv J 𝒢 ℱ ℋ βD]
     intro X a a' g
     rw [show mulRightPairingEquiv J (setCommGrp J ℋ).X 𝒢 ℱ βD = p₀ from
       Equiv.apply_symm_apply _ _]
     rfl
   have h₁ : IsMulLeft (e.fullyFaithfulFunctor.mulRightEquiv _ (setCommGrp J 𝒢).X
-      (setCommGrp J ℱ).X βD).1 :=
-    (Functor.isMulLeft_μ_comp_map_iff_of_faithful e.functor βD.1).mpr h₀
+      (setCommGrp J ℱ).X βD).val :=
+    (Functor.isMulLeft_μ_comp_map_iff_of_faithful e.functor βD.val).mpr h₀
   let βC := e.fullyFaithfulFunctor.mulRightEquiv _ (setCommGrp J 𝒢).X (setCommGrp J ℱ).X βD
   have h₂ := (@Functor.isMulLeft_μ_comp_map_iff_of_faithful _ _ _ _ _ _
     (AlgebraicGeometry.ContinuousGSet.isFinite.{u', max u v} G).ι
     (ιContinuousGSetIsFiniteMonoidal (G := G))
     (AlgebraicGeometry.ContinuousGSet.isFinite.{u', max u v} G).fullyFaithfulι.faithful _ _ _
     (e.functor.mapCommGrp.obj (setCommGrp J ℋ)).grp.toMonObj
-    (e.functor.mapCommGrp.obj (setCommGrp J ℱ)).grp.toMonObj βC.1).mpr h₁
+    (e.functor.mapCommGrp.obj (setCommGrp J ℱ)).grp.toMonObj βC.val).mpr h₁
   have h₃ := (@Functor.isMulLeft_μ_comp_map_iff_of_faithful _ _ _ _ _ _ (gsetPresheaf (G := G))
     (gsetPresheafMonoidal (G := G)) gsetPresheafFullyFaithful.faithful _ _ _ _ _ _).mpr h₂
   exact (isMulLeft_gsetPresheaf_iff (e.functor.mapCommGrp.obj (setCommGrp J ℋ))
@@ -727,8 +729,8 @@ lemma internalHomEvalTransport_naturality
   let p₀' := internalHomPresheafPairingEquiv T₀'.obj.obj 𝒢'.obj.obj ℱ.obj.obj
     ((fullyFaithfulSheafToPresheaf J (Type (max u v))).homEquiv
       (P.fullyFaithfulι.homEquiv (𝟙 T₀')))
-  let evD := ((mulRightPairingEquiv J T₀ 𝒢 ℱ).symm p₀).1
-  let evD' := ((mulRightPairingEquiv J T₀' 𝒢' ℱ).symm p₀').1
+  let evD := ((mulRightPairingEquiv J T₀ 𝒢 ℱ).symm p₀).val
+  let evD' := ((mulRightPairingEquiv J T₀' 𝒢' ℱ).symm p₀').val
   let Φ : ∀ {T A : P.FullSubcategory}, (T ⊗ A ⟶ (setCommGrp J ℱ).X) →
       (S.obj (P.ι.obj T) ⊗ S.obj (P.ι.obj A) ⟶ S.obj (P.ι.obj (setCommGrp J ℱ).X)) :=
     fun β ↦ Functor.LaxMonoidal.μ S _ _ ≫ S.map (Functor.LaxMonoidal.μ P.ι _ _ ≫ P.ι.map β)
@@ -737,15 +739,15 @@ lemma internalHomEvalTransport_naturality
     have h₁ := (cancel_epi _).mp hβ
     have h₂ := (fullyFaithfulSheafToPresheaf J (Type (max u v))).map_injective h₁
     exact P.fullyFaithfulι.map_injective ((cancel_epi _).mp h₂)
-  have hev : Φ evD = p₀.1 :=
+  have hev : Φ evD = p₀.val :=
     (mulRightPairingEquiv_apply J T₀ 𝒢 ℱ ((mulRightPairingEquiv J T₀ 𝒢 ℱ).symm p₀)).symm.trans
       (congrArg Subtype.val (Equiv.apply_symm_apply (mulRightPairingEquiv J T₀ 𝒢 ℱ) p₀))
-  have hev' : Φ evD' = p₀'.1 :=
+  have hev' : Φ evD' = p₀'.val :=
     (mulRightPairingEquiv_apply J T₀' 𝒢' ℱ ((mulRightPairingEquiv J T₀' 𝒢' ℱ).symm p₀')).symm.trans
       (congrArg Subtype.val (Equiv.apply_symm_apply (mulRightPairingEquiv J T₀' 𝒢' ℱ) p₀'))
   have hD : h ▷ _ ≫ evD' = T₀ ◁ k ≫ evD := by
     apply hΦ
-    show Functor.LaxMonoidal.μ S _ _ ≫ S.map (Functor.LaxMonoidal.μ P.ι _ _ ≫ P.ι.map _) =
+    change Functor.LaxMonoidal.μ S _ _ ≫ S.map (Functor.LaxMonoidal.μ P.ι _ _ ≫ P.ι.map _) =
       Functor.LaxMonoidal.μ S _ _ ≫ S.map (Functor.LaxMonoidal.μ P.ι _ _ ≫ P.ι.map _)
     rw [Functor.μ_comp_map_whiskerRight_comp, Functor.μ_comp_map_whiskerRight_comp,
       Functor.μ_comp_map_whiskerLeft_comp, Functor.μ_comp_map_whiskerLeft_comp]
@@ -771,7 +773,7 @@ lemma internalHomEvalTransport_naturality
   have hT : Tr (h ▷ _ ≫ evD') = (gsetPresheaf (G := G)).map
       ((AlgebraicGeometry.ContinuousGSet.isFinite.{u', max u v} G).ι.map (e.functor.map h)) ▷ _ ≫
       Tr evD' := by
-    show _ ≫ _ = _
+    change _ ≫ _ = _
     rw [Functor.μ_comp_map_whiskerRight_comp e.functor,
       @Functor.μ_comp_map_whiskerRight_comp _ _ _ _ _ _
         (AlgebraicGeometry.ContinuousGSet.isFinite.{u', max u v} G).ι
@@ -781,7 +783,7 @@ lemma internalHomEvalTransport_naturality
   have hA : Tr (T₀ ◁ k ≫ evD) = _ ◁ (gsetPresheaf (G := G)).map
       ((AlgebraicGeometry.ContinuousGSet.isFinite.{u', max u v} G).ι.map (e.functor.map k)) ≫
       Tr evD := by
-    show _ ≫ _ = _
+    change _ ≫ _ = _
     rw [Functor.μ_comp_map_whiskerLeft_comp e.functor,
       @Functor.μ_comp_map_whiskerLeft_comp _ _ _ _ _ _
         (AlgebraicGeometry.ContinuousGSet.isFinite.{u', max u v} G).ι

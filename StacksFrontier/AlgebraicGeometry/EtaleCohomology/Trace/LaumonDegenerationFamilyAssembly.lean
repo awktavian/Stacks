@@ -82,7 +82,7 @@ theorem natCard_residueField_span_X :
     refine ⟨φ.injective, fun w => ?_⟩
     obtain ⟨r, rfl⟩ := Ideal.algebraMap_residueField_surjective y.asIdeal w
     refine ⟨r.coeff 0, ?_⟩
-    show algebraMap _ _ (Polynomial.C (r.coeff 0)) = _
+    change algebraMap _ _ (Polynomial.C (r.coeff 0)) = _
     rw [← sub_eq_zero, ← map_sub, Ideal.algebraMap_residueField_eq_zero, ← neg_mem_iff, neg_sub]
     exact Ideal.mem_span_singleton.2 Polynomial.X_dvd_sub_C
   rw [Nat.card_congr
@@ -106,8 +106,7 @@ geometric Frobenius at the origin. -/
 theorem laumonDegenerationFamilyInput_of_noPunctualSections
     (hH2 : LaumonFamilyNoPunctualSectionsInput'.{u}) : LaumonDegenerationFamilyInput.{u} := by
   intro B U ℓ _ _ _ _ _ _ k _ _ f _ _ _ _ _ e _ _ he j kbar _ _ _ _ p n _ _ hcard hℓp x E _ _ _ d b
-    m σ hσ ι' β hV hpure ψ hψ n₀ hn₀ D hD hfib
-  intro C hC
+    m σ hσ ι' β hV hpure ψ hψ n₀ hn₀ D hD hfib C hC
   classical
   -- the extension `k'` and the slope `c` of the line, off `D = 0` and off `s + c s = 0`
   have hD₁ : D * (MvPolynomial.X 0 + MvPolynomial.X 1) ≠ 0 := by
@@ -126,7 +125,7 @@ theorem laumonDegenerationFamilyInput_of_noPunctualSections
     · rwa [pow_one]
     · intro h0
       simpa [Polynomial.coeff_X, Polynomial.coeff_C_mul, Ne.symm h1] using
-        congrArg (Polynomial.coeff · n₀) h0
+        congrArg (fun q : Polynomial k' => q.coeff n₀) h0
   obtain ⟨n', -, hn'⟩ := FiniteField.card k' p
   have hcard' : Fintype.card k' = p ^ (n' : ℕ) := hn'
   -- the plane, the line and a geometric point of the plane over `x̄`
@@ -174,30 +173,30 @@ theorem laumonDegenerationFamilyInput_of_noPunctualSections
   have := hconn (AlgebraicClosure k')
   -- the curve `W = 𝔸¹_{k'}` and its origin `y`
   let W : B.Scheme := Stacks.ArtinSchreier.specObject (Polynomial k') B hL
-  let fW : W.1 ⟶ Spec (.of k') := Spec.map (CommRingCat.ofHom (algebraMap k' (Polynomial k')))
+  let fW : W.obj ⟶ Spec (.of k') := Spec.map (CommRingCat.ofHom (algebraMap k' (Polynomial k')))
   have : SmoothOfRelativeDimension 1 fW :=
     Stacks.GenericFiniteEtale.smoothOfRelativeDimension_specMap_polynomial k'
   have : LocallyOfFiniteType fW := by unfold fW; infer_instance
   have : QuasiCompact fW := by unfold fW; infer_instance
   have : IsSeparated fW := by unfold fW; infer_instance
-  have : IsIntegral W.1 := inferInstanceAs (IsIntegral (Spec (.of (Polynomial k'))))
-  let jW : V.1 ⟶ W.1 := B.inclusion.map jV
-  let y : W.1 := (⟨Ideal.span {Polynomial.X}, (Stacks.NodalCurve.isMaximal_span_X k').isPrime⟩ :
+  have : IsIntegral W.obj := inferInstanceAs (IsIntegral (Spec (.of (Polynomial k'))))
+  let jW : V.obj ⟶ W.obj := B.inclusion.map jV
+  let y : W.obj := (⟨Ideal.span {Polynomial.X}, (Stacks.NodalCurve.isMaximal_span_X k').isPrime⟩ :
     PrimeSpectrum _)
   have hy0 : y.asIdeal = Ideal.span {Polynomial.X} := rfl
-  have hyc : IsClosed ({y} : Set W.1) :=
+  have hyc : IsClosed ({y} : Set W.obj) :=
     (PrimeSpectrum.isClosed_singleton_iff_isMaximal _).2 (Stacks.NodalCurve.isMaximal_span_X k')
   have hyV : y ∉ Set.range jW.base := by
-    show y ∉ Set.range (B.inclusion.map jV)
+    change y ∉ Set.range (B.inclusion.map jV)
     rw [hrange]
     intro hy
     exact (PrimeSpectrum.mem_basicOpen _ _).1 hy (Ideal.mem_span_singleton.2 hXg')
-  have hy : jW.base (genericPoint V.1) ⤳ y := by
+  have hy : jW.base (genericPoint V.obj) ⤳ y := by
     rw [genericPoint_eq_of_isOpenImmersion jW]
     exact genericPoint_specializes y
   let dy : ℕ := Module.finrank k k'
   have hdy : 0 < dy := Module.finrank_pos
-  have hcardy : Nat.card (W.1.residueField y) = (p ^ n) ^ dy := by
+  have hcardy : Nat.card (W.obj.residueField y) = (p ^ n) ^ dy := by
     rw [natCard_residueField_span_X k', Nat.card_eq_fintype_card,
       Module.card_eq_pow_finrank (K := k) (V := k'), hcard]
   -- the local data at `y`
@@ -205,8 +204,9 @@ theorem laumonDegenerationFamilyInput_of_noPunctualSections
   intro L Ω _ _ _ _ _ _ _ _ _ A _ _ _ _ _ _ _ _ eA hA P _ Fr hFrD hFr hcardA
   rw [hcardy] at hcardA
   -- the representation `τ` of `G|_V` at the geometric generic point
-  let xV : GeometricPoint V.1 := (algebraicClosureGeometricPoint
-    (V.1.residueField (genericPoint V.1)) Ω).map (V.1.fromSpecResidueField (genericPoint V.1))
+  let xV : GeometricPoint V.obj := (algebraicClosureGeometricPoint
+    (V.obj.residueField (genericPoint V.obj)) Ω).map (V.obj.fromSpecResidueField
+        (genericPoint V.obj))
   obtain ⟨r, ρ, hρ, φ, ψ₀, N, hφψ, hψφ, mτ, τ, Pm, Qm, hτc, hPQ, hQP, hα, hτ⟩ :=
     exists_restrictScalarsRep_of_isLisse B V xV (laumonFamilyRestrictedHigherDirectImage k' B hS ℓ b
       (ψ.compAddMonoidHom (Algebra.trace k k').toAddMonoidHom) n₀ c zz p₀ _ hσ₁ jU g' jg') E

@@ -115,7 +115,7 @@ at `n = 0`, where `F_0 = F_flat`. -/
 theorem hasUniversalFlattening_of_isPureAbove (D : FlatnessSituation.{u} B S hS)
     (hf : IsFinitePresentation B S hS D.f.hom)
     (hF : SheafOfModules.IsFinitePresentationOnSite D.F)
-    (hpure : ∀ y : points B S hS D.Y.1,
+    (hpure : ∀ y : points B S hS D.Y.obj,
       IsPureAbove ((D.toFlatDimensionSituation hf hF).fpPrePureSituation hf y)) :
     D.HasUniversalFlattening ∧ Mono (D.flatSubfunctor D.isFlatStableUnderBaseChange).ι ∧
       IsFinitePresentation B S hS (D.flatSubfunctor D.isFlatStableUnderBaseChange).ι := by
@@ -157,7 +157,8 @@ This is part (1) for the module `𝒪_X`, which is of finite presentation. -/
 @[stacks 0CX2 "part (2)"]
 theorem hasUniversalFlattening_of_isPureAbove_structure {X Y : AlgebraicSpaces B S hS}
     (f : X ⟶ Y) (hf : IsFinitePresentation B S hS f.hom)
-    (hpure : ∀ y : points B S hS Y.1, IsPureAbove (structurePrePureSituation X.2 Y.2 f.hom
+    (hpure : ∀ y : points B S hS Y.obj,
+        IsPureAbove (structurePrePureSituation X.property Y.property f.hom
       (isFiniteType_of_isFinitePresentation B S hS hf)
       (isDecent_of_isFinitePresentation B S hS f hf) y)) :
     HasUniversalFlattening f ∧

@@ -853,7 +853,7 @@ noncomputable def sheafify_skyscraperPOM_stalkIso_skyscraper_addEquiv
   -- membership of x in every neighbourhood appearing in the stalk diagram
   have hmem : ∀ (U : (TopologicalSpace.OpenNhds x)ᵒᵖ),
       x ∈ ((TopologicalSpace.OpenNhds.inclusion x).op.obj U).unop :=
-    fun U => U.unop.2
+    fun U => U.unop.property
   -- the value identification on the diagram objects
   let eU : ∀ (U : (TopologicalSpace.OpenNhds x)ᵒᵖ),
       ((TopologicalSpace.OpenNhds.inclusion x).op ⋙ P).obj U = AddCommGrpCat.of N :=

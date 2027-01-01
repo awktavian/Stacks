@@ -75,7 +75,7 @@ variable (k : Type u) [Field k] {X : Scheme.{u}} (p : X ⟶ (fieldChowSituation 
 family has dimension one less than the member.** -/
 theorem topologicalKrullDim_component_of_isEffectiveCartierDivisor [IsIntegral W.subscheme]
     {r : ℤ} (hDim : ∀ ξ : genericPoints W.subscheme,
-      relativeDimension (fieldChowSituation k).dimensionFunction (familyBase p W) ξ.1 = r + 1)
+      relativeDimension (fieldChowSituation k).dimensionFunction (familyBase p W) ξ.val = r + 1)
     (D : W.subscheme.IdealSheafData) (hD : Stacks.Divisors.IsEffectiveCartierDivisor D)
     {c : Set D.subscheme} (hc : c ∈ irreducibleComponents D.subscheme) :
     topologicalKrullDim ↥c = (r.toNat : WithBot ℕ∞) := by
@@ -97,7 +97,7 @@ theorem topologicalKrullDim_component_of_isEffectiveCartierDivisor [IsIntegral W
 Cartier divisor `D` of `W` have dimension `r`. -/
 private theorem topologicalKrullDim_component_of_image_support_eq [IsIntegral W.subscheme]
     {r : ℤ} (hDim : ∀ ξ : genericPoints W.subscheme,
-      relativeDimension (fieldChowSituation k).dimensionFunction (familyBase p W) ξ.1 = r + 1)
+      relativeDimension (fieldChowSituation k).dimensionFunction (familyBase p W) ξ.val = r + 1)
     (D : W.subscheme.IdealSheafData) (hD : Stacks.Divisors.IsEffectiveCartierDivisor D)
     (σ : X ⟶ projectiveLineProduct p) [IsClosedImmersion σ] (S : Set X)
     (hS : W.subschemeι '' (D.support : Set W.subscheme) = σ '' S)
@@ -116,7 +116,7 @@ private theorem topologicalKrullDim_component_of_image_support_eq [IsIntegral W.
 integral of relative dimension `r + 1`, not contained in the zero section. -/
 theorem topologicalKrullDim_component_zeroFiber [IsIntegral W.subscheme] {r : ℤ}
     (hDim : ∀ ξ : genericPoints W.subscheme,
-      relativeDimension (fieldChowSituation k).dimensionFunction (familyBase p W) ξ.1 = r + 1)
+      relativeDimension (fieldChowSituation k).dimensionFunction (familyBase p W) ξ.val = r + 1)
     (h₀ : ¬ Set.range W.subschemeι ⊆ Set.range (zeroSection p))
     {c : Set ↥((zeroFiber p W).support : Set X)}
     (hc : c ∈ irreducibleComponents ↥((zeroFiber p W).support : Set X)) :
@@ -128,7 +128,7 @@ theorem topologicalKrullDim_component_zeroFiber [IsIntegral W.subscheme] {r : �
 /-- **Every irreducible component of the infinity fibre has dimension `r`.** -/
 theorem topologicalKrullDim_component_infinityFiber [IsIntegral W.subscheme] {r : ℤ}
     (hDim : ∀ ξ : genericPoints W.subscheme,
-      relativeDimension (fieldChowSituation k).dimensionFunction (familyBase p W) ξ.1 = r + 1)
+      relativeDimension (fieldChowSituation k).dimensionFunction (familyBase p W) ξ.val = r + 1)
     (hInf : ¬ Set.range W.subschemeι ⊆ Set.range (infinitySection p))
     {c : Set ↥((infinityFiber p W).support : Set X)}
     (hc : c ∈ irreducibleComponents ↥((infinityFiber p W).support : Set X)) :

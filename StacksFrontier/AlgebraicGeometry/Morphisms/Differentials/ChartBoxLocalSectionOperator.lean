@@ -115,9 +115,9 @@ variable [Algebra Γ(S, c.base) Γ(X, c.left)] [Algebra Γ(S, c.base) Γ(Y, c.ri
     DiffOp.IsDiffOpOfOrder (pullback.snd a b).relativeStructureSheafMap k E})
   (hE : ∀ (s : Γ((Scheme.Modules.pullback c.fromSpecLeft).obj F, ⊤))
       (t : Γ((Scheme.Modules.pullback c.fromSpecRight).obj G, ⊤)),
-      (c.boxDiffOpTensorEquiv hl hr F G F' k E).1 (s ⊗ₜ[Γ(S, c.base)] t) =
+      (c.boxDiffOpTensorEquiv hl hr F G F' k E).val (s ⊗ₜ[Γ(S, c.base)] t) =
         (c.leftDiffOpEquiv hl F F' k
-            ⟨D.restrict c.fromSpecLeft.opensRange, hD c.fromSpecLeft.opensRange⟩).1 s
+            ⟨D.restrict c.fromSpecLeft.opensRange, hD c.fromSpecLeft.opensRange⟩).val s
           ⊗ₜ[Γ(S, c.base)] t)
   (U' : X.Opens) (V' : Y.Opens) (hU : c.fromSpecLeft ⁻¹ᵁ U' = ⊤)
   (hV : c.fromSpecRight ⁻¹ᵁ V' = ⊤) (s : Γ(F, U')) (t : Γ(G, V'))
@@ -129,7 +129,7 @@ attached to a section `s` of `F` over `U'` and a section `t` of `G` over `V'` to
 attached to `D s` and `t`. -/
 theorem boxDiffOpEquiv_apply_boxSectionLocal :
     (c.boxDiffOpEquiv hl hr (externalTensorProduct a b F G)
-        (externalTensorProduct a b F' G) k E).1
+        (externalTensorProduct a b F' G) k E).val
         (c.boxSectionLocal hl hr F G U' V' hU hV s t) =
       c.boxSectionLocal hl hr F' G U' V' hU hV (D (op U') s) t := by
   have h0 := c.boxSectionsEquiv_boxSectionLocal hl hr F G U' V' hU hV s t
@@ -148,7 +148,7 @@ theorem boxDiffOpEquiv_apply_boxSectionLocal :
   refine (c.boxSectionsEquiv hl hr F' G).injective ?_
   refine Eq.trans (congrArg (fun y ↦ c.boxSectionsEquiv hl hr F' G
     ((c.boxDiffOpEquiv hl hr (externalTensorProduct a b F G)
-      (externalTensorProduct a b F' G) k E).1 y)) h0'.symm) ?_
+      (externalTensorProduct a b F' G) k E).val y)) h0'.symm) ?_
   exact (h1.symm.trans (h2.trans (congrArg
     (fun y ↦ y ⊗ₜ[Γ(S, c.base)] (modulesPullbackUnitTop c.fromSpecRight G V' hV t)) h3))).trans
     h4.symm
@@ -219,7 +219,7 @@ theorem apply_externalTensorSection_image
         Γ(Y, c.right)))).Opens) ≤ pullback.fst a b ⁻¹ᵁ U')
     (h₂ : ((c.specIso hl hr).inv ≫ c.ι) ''ᵁ (⊤ : (Spec (.of (Γ(X, c.left) ⊗[Γ(S, c.base)]
         Γ(Y, c.right)))).Opens) ≤ pullback.snd a b ⁻¹ᵁ V') :
-    E.1 (Over.mk (homOfLE hW))
+    E.val (Over.mk (homOfLE hW))
         (externalTensorSection a b F G s t (((c.specIso hl hr).inv ≫ c.ι) ''ᵁ ⊤) h₁ h₂) =
       externalTensorSection a b F' G (D (op U') s) t
         (((c.specIso hl hr).inv ≫ c.ι) ''ᵁ ⊤) h₁ h₂ := by
@@ -234,7 +234,7 @@ theorem apply_externalTensorSection_image
     (fun y ↦ Scheme.Modules.Hom.app
         ((Scheme.Modules.restrictFunctorIsoPullback
           ((c.specIso hl hr).inv ≫ c.ι)).app (externalTensorProduct a b F' G)).hom ⊤
-      (E.1 (Over.mk (homOfLE hW)) y)) hinvsrc)
+      (E.val (Over.mk (homOfLE hW)) y)) hinvsrc)
   exact ((c.restrictFunctorIsoPullback_app_inv_eq hl hr _
     (hcomb.symm.trans (hkey.trans htgt.symm))).symm.trans
       (c.restrictFunctorIsoPullback_app_inv_hom hl hr _ _))
@@ -246,7 +246,7 @@ operator carries the section of `F ⊠ G` attached to `s` and `t` to the one att
 `t`. -/
 theorem apply_externalTensorSection (W : (pullback a b).Opens) (hW : W ≤ c.ι.opensRange)
     (hW₁ : W ≤ pullback.fst a b ⁻¹ᵁ U') (hW₂ : W ≤ pullback.snd a b ⁻¹ᵁ V') :
-    E.1 (Over.mk (homOfLE hW)) (externalTensorSection a b F G s t W hW₁ hW₂) =
+    E.val (Over.mk (homOfLE hW)) (externalTensorSection a b F G s t W hW₁ hW₂) =
       externalTensorSection a b F' G (D (op U') s) t W hW₁ hW₂ := by
   have himg := c.image_specIso_inv_ι_top hl hr
   have hiR : ((c.specIso hl hr).inv ≫ c.ι) ''ᵁ (⊤ : (Spec (.of (Γ(X, c.left) ⊗[Γ(S, c.base)]
@@ -262,7 +262,7 @@ theorem apply_externalTensorSection (W : (pullback a b).Opens) (hW : W ≤ c.ι.
   have hbase := c.apply_externalTensorSection_image hl hr F F' G k D hD E hE U' V' hU hV s t
     hiR h₁ h₂
   have hnat := DiffOp.RawOp.isNatural_of_isDiffOpOfOrder
-    (pullback.snd a b).relativeStructureSheafMap k E.1 E.2
+    (pullback.snd a b).relativeStructureSheafMap k E.val E.property
     (Over.mk (homOfLE hW)) (Over.mk (homOfLE hiR))
     (Over.homMk (homOfLE hWimg) (Subsingleton.elim _ _))
     (externalTensorSection a b F G s t (((c.specIso hl hr).inv ≫ c.ι) ''ᵁ ⊤) h₁ h₂)
@@ -270,7 +270,7 @@ theorem apply_externalTensorSection (W : (pullback a b).Opens) (hW : W ≤ c.ι.
     (homOfLE hWimg)
   have hres' := externalTensorSection_presheaf_map a b F' G (D (op U') s) t h₁ h₂ hW₁ hW₂
     (homOfLE hWimg)
-  refine (congrArg (fun y ↦ E.1 (Over.mk (homOfLE hW)) y) hres.symm).trans ?_
+  refine (congrArg (fun y ↦ E.val (Over.mk (homOfLE hW)) y) hres.symm).trans ?_
   exact hnat.trans ((congrArg
     (fun y ↦ (externalTensorProduct a b F' G).presheaf.map (homOfLE hWimg).op y) hbase).trans
       hres')

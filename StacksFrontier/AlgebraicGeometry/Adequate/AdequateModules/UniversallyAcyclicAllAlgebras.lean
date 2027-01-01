@@ -88,7 +88,7 @@ public theorem plus_subcategoryAcyclic_moduleExtension_iff_forall_algebra
     (K : HomotopyCategory.Plus
       (SheafOfModules.isQuasicoherent (Spec A).ringCatSheaf).FullSubcategory) :
     HomotopyCategory.Plus.subcategoryAcyclic
-        (AdequateFunctor.ModuleValuedFunctor.{u, u} ↥A)
+        (PresheafOfModules.{u} (AdequateFunctor.algebraRingDiagram.{u} ↥A))
         (((tildeEquiv (R := A)).inverse ⋙
           AdequateFunctor.moduleExtensionFunctor.{u, u}
             ↥A).mapHomotopyCategoryPlus.obj K) ↔
@@ -138,7 +138,7 @@ having been reduced to the same family of conditions over the `A`-algebras. -/
 public theorem universallyAcyclic_spec_eq_inverseImage_moduleExtension :
     universallyAcyclic (Spec A) =
       (HomotopyCategory.Plus.subcategoryAcyclic
-          (AdequateFunctor.ModuleValuedFunctor.{u, u} ↥A)).inverseImage
+          (PresheafOfModules.{u} (AdequateFunctor.algebraRingDiagram.{u} ↥A))).inverseImage
         ((tildeEquiv (R := A)).inverse ⋙
           AdequateFunctor.moduleExtensionFunctor.{u, u} ↥A).mapHomotopyCategoryPlus := by
   ext K

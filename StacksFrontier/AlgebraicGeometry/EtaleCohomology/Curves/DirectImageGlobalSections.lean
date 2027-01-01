@@ -34,9 +34,13 @@ sections on `Y_étale`.** The direct image is restriction along base change, so 
 with sections over a terminal object `T` of `X_étale` is, on the nose, sections over the base
 change `T ×_X Y`, which is a terminal object of `Y_étale`. -/
 def etaleAbelianDirectImageCompΓIso :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
     etaleAbelianDirectImage.{u, v} i ⋙
         Sheaf.Γ X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v} ≅
       Sheaf.Γ Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v} :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
   Functor.isoWhiskerLeft _ (Sheaf.ΓNatIsoSheafSections X.smallEtaleTopology
       AddCommGrpCat.{max (u + 1) v} (terminalIsTerminal (C := X.Etale))) ≪≫
     (Sheaf.ΓNatIsoSheafSections Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}

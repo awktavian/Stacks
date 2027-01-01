@@ -74,8 +74,8 @@ theorem isCategoricalModuliSpace_of_isWellNighAffine (𝒳 : AlgebraicStacks.{u,
   have : IsAffine G.arrows.left := hR
   have : IsFiniteLocallyFree G.source.left := hs
   have : IsFiniteLocallyFree G.target.left := ht
-  have hUc : B.Contains G.objects.left := U.left.2
-  have hRc : B.Contains G.arrows.left := R.left.2
+  have hUc : B.Contains G.objects.left := U.left.property
+  have hRc : B.Contains G.arrows.left := R.left.property
   exact isCategoricalModuliSpace_of_presentation G hUc hRc (invariantSpectrumToBase G)
     (objectsToInvariantSpectrum_comp_invariantSpectrumToBase G)
     (Space.contains_spec_invariantRing_of_contains G hUc) c hG E N f hf

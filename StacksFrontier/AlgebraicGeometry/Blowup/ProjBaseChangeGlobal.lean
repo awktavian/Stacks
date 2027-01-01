@@ -222,7 +222,7 @@ theorem isPullback_map_toSpecZero :
       (Spec.map (ofHom (includeRight 𝒜 S).gradedZeroRingHom)) := by
   refine Scheme.isPullback_of_openCover _ _ _ _ (Proj.affineOpenCover 𝒜).openCover fun j ↦ ?_
   obtain ⟨i, a⟩ := j
-  exact isPullback_pullbackSnd_awayι 𝒜 S a.2 i.2
+  exact isPullback_pullbackSnd_awayι 𝒜 S a.property i.property
 
 /-! ### The base-change square over the base rings -/
 

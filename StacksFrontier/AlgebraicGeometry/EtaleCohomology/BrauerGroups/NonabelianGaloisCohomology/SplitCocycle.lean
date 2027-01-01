@@ -238,60 +238,60 @@ private theorem splitPGLCocycle_changeBasis (K : Type u) [Field K]
 private theorem centralSimpleAlgebraOfDegree_splits (K : Type u) [Field K]
     (Ksep : Type v) [Field Ksep] [Algebra K Ksep] [IsSepClosure K Ksep]
     (d : ℕ) (A : CentralSimpleAlgebraOfDegree.{u, v} K d) :
-    Algebra.IsSplit K A.1 Ksep := by
+    Algebra.IsSplit K A.val Ksep := by
   let Kbar := AlgebraicClosure K
   let Ksep' := separableClosure K Kbar
-  have hTFAE := Algebra.isCentralSimple_tfae K A.1 Kbar
-  have hCSA : Module.Finite K A.1 ∧ Algebra.IsCentral K A.1 ∧ IsSimpleRing A.1 :=
+  have hTFAE := Algebra.isCentralSimple_tfae K A.val Kbar
+  have hCSA : Module.Finite K A.val ∧ Algebra.IsCentral K A.val ∧ IsSimpleRing A.val :=
     ⟨inferInstance, inferInstance, inferInstance⟩
-  have hsplit : Algebra.IsSplit K A.1 Ksep' := (hTFAE.out 1 4).mp hCSA
+  have hsplit : Algebra.IsSplit K A.val Ksep' := (hTFAE.out 1 4).mp hCSA
   let e : Ksep' ≃ₐ[K] Ksep := IsSepClosure.equiv K Ksep' Ksep
   exact Algebra.IsSplit.of_algEquiv' Ksep' Ksep hsplit e
 
 private theorem centralSimpleAlgebraOfDegree_splitEquiv (K : Type u) [Field K]
     (Ksep : Type v) [Field Ksep] [Algebra K Ksep] [IsSepClosure K Ksep]
     (d : ℕ) (A : CentralSimpleAlgebraOfDegree.{u, v} K d) :
-    Nonempty ((Ksep ⊗[K] A.1) ≃ₐ[Ksep] Matrix (Fin d) (Fin d) Ksep) := by
+    Nonempty ((Ksep ⊗[K] A.val) ≃ₐ[Ksep] Matrix (Fin d) (Fin d) Ksep) := by
   obtain ⟨n, hn, ⟨e⟩⟩ := centralSimpleAlgebraOfDegree_splits K Ksep d A
   have hsize : n = d := by
     rw [Algebra.IsSplit.matrix_size_eq_degree Ksep e]
-    exact A.2
+    exact A.property
   exact ⟨e.trans (Matrix.reindexAlgEquiv Ksep Ksep (Fin.castOrderIso hsize).toEquiv)⟩
 
 private noncomputable def centralSimpleAlgebraOfDegree_cocycle (K : Type u)
     [Field K] (Ksep : Type v) [Field Ksep] [Algebra K Ksep]
     [IsSepClosure K Ksep] (d : ℕ) (hd : d ≠ 0)
     (A : CentralSimpleAlgebraOfDegree.{u, v} K d) : PGLCocycle K Ksep d :=
-  splitPGLCocycle K Ksep d hd A.1
+  splitPGLCocycle K Ksep d hd A.val
     (Classical.choice (centralSimpleAlgebraOfDegree_splitEquiv K Ksep d A))
 
 private theorem centralSimpleAlgebraOfDegree_cocycle_changeSplit (K : Type u)
     [Field K] (Ksep : Type v) [Field Ksep] [Algebra K Ksep]
     [IsSepClosure K Ksep] (d : ℕ) (hd : d ≠ 0)
     (A : CentralSimpleAlgebraOfDegree.{u, v} K d)
-    (e : (Ksep ⊗[K] A.1) ≃ₐ[Ksep] Matrix (Fin d) (Fin d) Ksep) :
+    (e : (Ksep ⊗[K] A.val) ≃ₐ[Ksep] Matrix (Fin d) (Fin d) Ksep) :
     PGLCocycle.IsCohomologous
       (centralSimpleAlgebraOfDegree_cocycle K Ksep d hd A)
-      (splitPGLCocycle K Ksep d hd A.1 e) :=
-  splitPGLCocycle_changeBasis K Ksep d hd A.1
+      (splitPGLCocycle K Ksep d hd A.val e) :=
+  splitPGLCocycle_changeBasis K Ksep d hd A.val
     (Classical.choice (centralSimpleAlgebraOfDegree_splitEquiv K Ksep d A)) e
 
 private theorem centralSimpleAlgebraOfDegree_cocycle_isomorphic (K : Type u)
     [Field K] (Ksep : Type v) [Field Ksep] [Algebra K Ksep]
     [IsSepClosure K Ksep] (d : ℕ) (hd : d ≠ 0)
     (A B : CentralSimpleAlgebraOfDegree.{u, v} K d)
-    (f : A.1 ≃ₐ[K] B.1) :
+    (f : A.val ≃ₐ[K] B.val) :
     PGLCocycle.IsCohomologous
       (centralSimpleAlgebraOfDegree_cocycle K Ksep d hd A)
       (centralSimpleAlgebraOfDegree_cocycle K Ksep d hd B) := by
   classical
   let eB := Classical.choice (centralSimpleAlgebraOfDegree_splitEquiv K Ksep d B)
-  let ψ := tensorAlgEquivOfAlgEquiv K Ksep A.1 B.1 f
+  let ψ := tensorAlgEquivOfAlgEquiv K Ksep A.val B.val f
   let eA := ψ.trans eB
   have hA := centralSimpleAlgebraOfDegree_cocycle_changeSplit K Ksep d hd A eA
   have hAB : PGLCocycle.IsCohomologous
-      (splitPGLCocycle K Ksep d hd A.1 eA)
-      (splitPGLCocycle K Ksep d hd B.1 eB) := by
+      (splitPGLCocycle K Ksep d hd A.val eA)
+      (splitPGLCocycle K Ksep d hd B.val eB) := by
     refine ⟨1, ?_⟩
     intro σ
     simp only [splitPGLCocycle]
@@ -414,7 +414,7 @@ private theorem agree_of_restrictNormalHom_eq (K : Type u) [Field K]
     (hSL : (S : Set Ksep) ⊆ L.toIntermediateField) {σ τ : Ksep ≃ₐ[K] Ksep}
     (heq : σ.restrictNormalHom L = τ.restrictNormalHom L) : ∀ x ∈ S, σ x = τ x := by
   intro x hx
-  have h := congrArg (fun e : L ≃ₐ[K] L => (e ⟨x, hSL hx⟩).1) heq
+  have h := congrArg (fun e : L ≃ₐ[K] L => (e ⟨x, hSL hx⟩).val) heq
   simpa [AlgEquiv.restrictNormalHom_apply] using h
 
 private theorem pglCocycle_finite_range (K : Type u) [Field K]
@@ -452,7 +452,7 @@ private theorem pglCocycle_exists_finiteGalois_basis_field (K : Type u) [Field K
   have hR : R.Finite := pglCocycle_finite_range K Ksep d f
   let C : Set Ksep := Set.range (fun p :
       ((R × (Fin d × Fin d)) × (Fin d × Fin d)) =>
-        (pglToMatrixAlgAut Ksep d p.1.1.1
+        (pglToMatrixAlgAut Ksep d p.1.1.val
           (Matrix.stdBasis Ksep (Fin d) (Fin d) p.1.2)) p.2.1 p.2.2)
   let : Finite R := hR
   have hC : C.Finite := Set.finite_range _
@@ -497,7 +497,7 @@ private theorem cocycleMatrixGaloisAut_preserves_finiteGalois_matrix (K : Type u
   apply L.toIntermediateField.sum_mem
   intro j _
   apply L.toIntermediateField.mul_mem
-  · have hx := ((σ.restrictNormalHom L) ⟨M i j, hM i j⟩).2
+  · have hx := ((σ.restrictNormalHom L) ⟨M i j, hM i j⟩).property
     simpa [AlgEquiv.restrictNormalHom_apply] using hx
   · simpa [cocycleMatrixGaloisAut, AlgEquiv.mul_apply,
       AlgEquiv.restrictScalars_apply, matrixGaloisAut_apply,
@@ -530,7 +530,7 @@ private def finiteGaloisMatrixActionFun (K : Type u) [Field K]
   fun i j => ⟨(cocycleMatrixGaloisAut K Ksep d f σ
     (finiteGaloisMatrixInclusion K Ksep d L M)) i j,
       cocycleMatrixGaloisAut_preserves_finiteGalois_matrix K Ksep d f L hcoeff σ _
-        (fun a b => (M a b).2) i j⟩
+        (fun a b => (M a b).property) i j⟩
 
 private theorem finiteGaloisMatrixInclusion_actionFun (K : Type u) [Field K]
     (Ksep : Type v) [Field Ksep] [Algebra K Ksep] (d : ℕ)
@@ -662,7 +662,7 @@ private theorem finiteGaloisMatrixAction_congr (K : Type u) [Field K]
         (finiteGaloisMatrixInclusion K Ksep d L M) := by
     ext i j
     have h := congrArg (fun e : L ≃ₐ[K] L =>
-      (e (M i j)).1) hστ
+      (e (M i j)).val) hστ
     simpa [finiteGaloisMatrixInclusion, matrixGaloisAut_apply,
       AlgEquiv.restrictNormalHom_apply] using h
   simp only [cocycleMatrixGaloisAut, AlgEquiv.mul_apply,

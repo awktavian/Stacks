@@ -156,9 +156,9 @@ public def gradedSplittingEval (Ψ : GradedSplittingComponents A J fX F r d) (f 
     (n : ℕ) (V : X.Opens)
     (t : Γ(asModules (idealPowerMultiple (baseIdealSheaf A J fX) (n * d) F), V)) : Γ(F, V) :=
   ∑ σ ∈ (degreeMonomials r n).attach,
-    baseSectionHom A fX V (∏ j, f j ^ (σ.1 : Fin r →₀ ℕ) j) •
+    baseSectionHom A fX V (∏ j, f j ^ (σ.val : Fin r →₀ ℕ) j) •
       Scheme.Modules.Hom.app
-        (gradedSplittingComponentAt Ψ (mem_degreeMonomials.1 σ.2)) V t
+        (gradedSplittingComponentAt Ψ (mem_degreeMonomials.1 σ.property)) V t
 
 /-- `Stacks.Coherent.gradedSplittingEval` is the weighted sum it is defined to be. -/
 public lemma gradedSplittingEval_eq (Ψ : GradedSplittingComponents A J fX F r d)
@@ -166,9 +166,9 @@ public lemma gradedSplittingEval_eq (Ψ : GradedSplittingComponents A J fX F r d
     (t : Γ(asModules (idealPowerMultiple (baseIdealSheaf A J fX) (n * d) F), V)) :
     gradedSplittingEval Ψ f n V t =
       ∑ σ ∈ (degreeMonomials r n).attach,
-        baseSectionHom A fX V (∏ j, f j ^ (σ.1 : Fin r →₀ ℕ) j) •
+        baseSectionHom A fX V (∏ j, f j ^ (σ.val : Fin r →₀ ℕ) j) •
           Scheme.Modules.Hom.app
-            (gradedSplittingComponentAt Ψ (mem_degreeMonomials.1 σ.2)) V t :=
+            (gradedSplittingComponentAt Ψ (mem_degreeMonomials.1 σ.property)) V t :=
   rfl
 
 /-- The substitution is additive on sections. -/
@@ -253,7 +253,7 @@ public lemma gradedSplittingComponentAt_app_smul {ψ : Fin r → (J ^ d : Ideal 
   refine Eq.trans ?_ (extendCoeff_congr_degree J d ψ hσ σ g hσg
     (mem_pow_pow_of_mem_pow_mul J d n hg))
   exact (extendCoeff_apply J d (Finsupp.degree σ) ψ σ g hσg
-    (reesMonomial J d (Finsupp.degree σ) ⟨g, hgσ⟩).2).symm
+    (reesMonomial J d (Finsupp.degree σ) ⟨g, hgσ⟩).property).symm
 
 /-- **Stacks Project, Tag 0EH6**, the last clause. A graded map satisfying the local-section
 formula `Φ_F (g s) = Φ(g) s`, composed with the substitution `T_j ↦ f_j`, is the canonical
@@ -274,21 +274,21 @@ public theorem gradedSplittingEvalHom_eq_ι (f : Fin r → A) (hf : ∀ j, f j �
     gradedSplittingEvalHom Ψ f n =
       ιModules (idealPowerMultiple (baseIdealSheaf A J fX) (n * d) F) := by
   refine hom_ext_of_baseSmul A J fX (n * d) _ _ fun V g hg m hmem => ?_
-  refine (gradedSplittingEvalHom_app Ψ f n V.1
-    ⟨baseSectionHom A fX V.1 g • m, hmem⟩).trans ?_
-  refine (gradedSplittingEval_eq Ψ f n V.1
-    ⟨baseSectionHom A fX V.1 g • m, hmem⟩).trans ?_
+  refine (gradedSplittingEvalHom_app Ψ f n V.val
+    ⟨baseSectionHom A fX V.val g • m, hmem⟩).trans ?_
+  refine (gradedSplittingEval_eq Ψ f n V.val
+    ⟨baseSectionHom A fX V.val g • m, hmem⟩).trans ?_
   have hg' := mem_pow_pow_of_mem_pow_mul J d n hg
   have hterm : ∀ σ ∈ (degreeMonomials r n).attach,
-      baseSectionHom A fX V.1 (∏ j, f j ^ (σ.1 : Fin r →₀ ℕ) j) •
+      baseSectionHom A fX V.val (∏ j, f j ^ (σ.val : Fin r →₀ ℕ) j) •
           Scheme.Modules.Hom.app
-            (gradedSplittingComponentAt Ψ (mem_degreeMonomials.1 σ.2)) V.1
-            ⟨baseSectionHom A fX V.1 g • m, hmem⟩ =
-        baseSectionHom A fX V.1
-          ((∏ j, f j ^ (σ.1 : Fin r →₀ ℕ) j) *
-            extendCoeff J d n ψ σ.1 ⟨g, hg'⟩) • m := by
+            (gradedSplittingComponentAt Ψ (mem_degreeMonomials.1 σ.property)) V.val
+            ⟨baseSectionHom A fX V.val g • m, hmem⟩ =
+        baseSectionHom A fX V.val
+          ((∏ j, f j ^ (σ.val : Fin r →₀ ℕ) j) *
+            extendCoeff J d n ψ σ.val ⟨g, hg'⟩) • m := by
     intro σ _
-    rw [gradedSplittingComponentAt_app_smul hΨ (mem_degreeMonomials.1 σ.2) V.1 g hg m hmem,
+    rw [gradedSplittingComponentAt_app_smul hΨ (mem_degreeMonomials.1 σ.property) V.val g hg m hmem,
       map_mul, mul_smul]
   rw [Finset.sum_congr rfl hterm, ← Finset.sum_smul, ← map_sum,
     Finset.sum_attach (degreeMonomials r n)
@@ -305,9 +305,9 @@ public theorem sum_pow_smul_gradedSplitting (f : Fin r → A) (hf : ∀ j, f j �
     (n : ℕ) (U : X.Opens)
     (t : Γ(asModules (idealPowerMultiple (baseIdealSheaf A J fX) (n * d) F), U)) :
     (∑ σ ∈ (degreeMonomials r n).attach,
-      baseSectionHom A fX U (∏ j, f j ^ (σ.1 : Fin r →₀ ℕ) j) •
+      baseSectionHom A fX U (∏ j, f j ^ (σ.val : Fin r →₀ ℕ) j) •
         Scheme.Modules.Hom.app
-          (gradedSplittingComponentAt Ψ (mem_degreeMonomials.1 σ.2)) U t) = t.1 := by
+          (gradedSplittingComponentAt Ψ (mem_degreeMonomials.1 σ.property)) U t) = t.val := by
   have h := congrArg (fun q => Scheme.Modules.Hom.app q U t)
     (gradedSplittingEvalHom_eq_ι f hf hψ hΨ n)
   rw [gradedSplittingEvalHom_app] at h

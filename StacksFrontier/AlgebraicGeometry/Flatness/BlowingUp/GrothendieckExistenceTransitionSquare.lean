@@ -69,11 +69,6 @@ open Stacks.DerivedTensor.RingedSite (derivedTensorProductFunctor)
 open Stacks.Cohomology.DerivedProjectionFormula
   (unit_comp_derivedPushforward_map_derivedPullbackTensorIso)
 
--- Sheafification on the opens of a space is the instance of the small site here, as in the files
--- of the derived functors this is compared with; the instance for enlarged coefficients would make
--- the derived categories built from it differ by unfolding.
-attribute [-instance] Stacks.Cohomology.SpectralLimit.hasSheafifyOpensMax
-
 universe u
 
 namespace AlgebraicGeometry.GrothendieckExistence
@@ -292,15 +287,19 @@ private theorem tensor_map_comp_app {P Q R : DerivedCategory X.Modules} (x : P �
 
 attribute [local instance 10000] HasDerivedCategory.standard in
 /-- The composition isomorphism `Rt_* ⋙ Ri'_* ≅ Ri_*` in the spelling of
-`Stacks.Cohomology.DerivedProjectionFormula.projectionFormulaMap_comp_of_comp_eq` is the one in the
-spelling of `closedImmersionDerivedPushforwardSingleIso_comp_hom_app`. -/
-private theorem derivedPushforwardCompIso_eqToIso_spelling :
+`Stacks.Cohomology.DerivedProjectionFormula.projectionFormulaMap_comp_of_comp_eq` at a proof `hk`
+of `t ≫ i' = i` on the underlying morphisms is the one in the spelling of
+`closedImmersionDerivedPushforwardSingleIso_comp_hom_app`. The main theorem passes the proof it
+gives `projectionFormulaMap_comp_of_comp_eq`, so that the two transports carry the same proof term:
+the kernel reaches a proof through `NatTrans.app` and `Iso.hom`, which it unfolds before comparing
+arguments, so two different proofs there make it evaluate the derived functors. -/
+private theorem derivedPushforwardCompIso_eqToIso_spelling
+    (hk : t.toLRSHom.toShHom ≫ i'.toLRSHom.toShHom = i.toLRSHom.toShHom) :
     (Stacks.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPushforwardCompIso
         t.toLRSHom.toShHom i'.toLRSHom.toShHom ≪≫
       eqToIso (congrArg (fun h : @Quiver.Hom RingedSpace.{u, u} _
           X'.toLocallyRingedSpace.toSheafedSpace X.toLocallyRingedSpace.toSheafedSpace =>
-            derivedPushforward h)
-        (congrArg (fun m : X' ⟶ X => m.toLRSHom.toShHom) h))) =
+            derivedPushforward h) hk)) =
     (Stacks.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPushforwardCompIso
           t.toLRSHom.toShHom i'.toLRSHom.toShHom ≪≫
         eqToIso (congrArg (fun h : X'.toLocallyRingedSpace.toSheafedSpace ⟶
@@ -396,7 +395,7 @@ theorem tensor_pushforwardTransition_comp_projectionFormula [IsClosedImmersion t
       derivedPushforward i'.toLRSHom.toShHom ≅ derivedPushforward i.toLRSHom.toShHom =>
         ((derivedTensorProductFunctor X.toRingedSpace.sheaf).map
           (ρ.hom.app ((DerivedCategory.singleFunctor X'.Modules 0).obj F'))).app E)
-    (derivedPushforwardCompIso_eqToIso_spelling t i' i h).symm
+    (derivedPushforwardCompIso_eqToIso_spelling t i' i h hsh).symm
   have S₂R := S₂.trans (congrArg (_ ≫ _ ≫ ·) hρ)
   have hΨ := tensor_map_comp_app (X := X'') (derivedUnitSingle t F'')
     ((derivedPushforward t.toLRSHom.toShHom).map (derivedSingleTransitionOf t φ))

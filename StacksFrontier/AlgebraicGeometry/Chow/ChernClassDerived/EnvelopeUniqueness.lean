@@ -218,9 +218,9 @@ theorem eq_of_restriction_eq_totalChernClassComplexLocallyBounded
     {R : ChowCohomologySeriesRing C G (H.f ≫ sX)} (D : TotalChernClassSeries C G (H.f ≫ sX) R)
     {c d : ∀ p : ℕ, chowCohomologyComponent C G sX (p : ℤ)}
     (hc : ∀ p : ℕ, chowCohomologyRestriction C G sX H.f (p : ℤ) hgys (c p) =
-      (totalChernClassComplexLocallyBounded C G (H.f ≫ sX) D H.P H.locallyBounded).1 p)
+      (totalChernClassComplexLocallyBounded C G (H.f ≫ sX) D H.P H.locallyBounded).val p)
     (hd : ∀ p : ℕ, chowCohomologyRestriction C G sX H.f (p : ℤ) hgys (d p) =
-      (totalChernClassComplexLocallyBounded C G (H.f ≫ sX) D H.P H.locallyBounded).1 p) :
+      (totalChernClassComplexLocallyBounded C G (H.f ≫ sX) D H.P H.locallyBounded).val p) :
     c = d := by
   funext p
   exact chowCohomologyRestriction_injective_of_isEnvelope C G sX H.f (p : ℤ) hgys H.envelope

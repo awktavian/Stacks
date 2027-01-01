@@ -31,9 +31,9 @@ quasi-compact inertia projection and irreducible space of points. **Stacks 0GWC*
 
 ## Main results
 
-* `AlgebraicGeometry.Stack.stacksSober_and_exists_openSubstack_isGerbeOver_of_isIntegral`:
+* `Stack.t0Space_and_quasiSober_and_exists_openSubstack_isGerbeOver_of_isIntegral`:
   **Stacks 0GWC**.
-* `AlgebraicGeometry.Stack.stacksSober_irreducibleSpace_existsUnique_isGenericPoint_of_isIntegral`
+* `Stack.t0Space_and_quasiSober_irreducibleSpace_existsUnique_isGenericPoint_of_isIntegral`
   and `AlgebraicGeometry.Stack.exists_openSubstack_isGerbeOver_isIntegral`: its two parts.
 * `AlgebraicGeometry.Stack.OpenSubstack.isDecent` and
   `AlgebraicGeometry.Stack.OpenSubstack.isReducedStack`: an open substack inherits decency and
@@ -45,10 +45,11 @@ quasi-compact inertia projection and irreducible space of points. **Stacks 0GWC*
 
 ## Implementation notes
 
-Sobriety is `StacksSober` of Stacks 004X, the form of **Stacks 0GW9**
-(`AlgebraicGeometry.Stack.AlgebraicStacks.stacksSober_points_of_isDecent`); the generic point is
-`IsGenericPoint x Set.univ`. A scheme `U` over `S` in the site is read as the algebraic stack
-`AlgebraicGeometry.Stack.schemeStack` of its big fppf site, and "a gerbe over `U`" is a
+Sobriety is `T0Space` together with `QuasiSober` (Stacks 004X, by
+`sober_iff_t0Space_and_quasiSober`), the form of **Stacks 0GW9**
+(`AlgebraicGeometry.Stack.AlgebraicStacks.t0Space_and_quasiSober_points_of_isDecent`); the generic
+point is `IsGenericPoint x Set.univ`. A scheme `U` over `S` in the site is read as the algebraic
+stack `AlgebraicGeometry.Stack.schemeStack` of its big fppf site, and "a gerbe over `U`" is a
 1-morphism to it which is `AlgebraicGeometry.Stack.AlgebraicStacks.IsGerbeOver` (**Stacks 06QC**).
 
 The source's "small detail omitted" — that the base `U` of the gerbe is reduced — is proved
@@ -242,17 +243,18 @@ point.
 Sobriety is **Stacks 0GW9**, `𝒳` being decent with quasi-compact inertia projection;
 irreducibility is part of integrality; and the unique generic point of the irreducible closed set
 `|𝒳|` is given by sobriety. -/
-theorem stacksSober_irreducibleSpace_existsUnique_isGenericPoint_of_isIntegral
+theorem t0Space_and_quasiSober_irreducibleSpace_existsUnique_isGenericPoint_of_isIntegral
     (𝒳 : AlgebraicStacks.{u, w} B S hS) (h𝒳 : IsIntegral B S hS 𝒳) :
     letI := pointTopology B S hS 𝒳.val
-    StacksSober (AlgebraicStacks.points B S hS 𝒳) ∧
+    (T0Space (AlgebraicStacks.points B S hS 𝒳) ∧ QuasiSober (AlgebraicStacks.points B S hS 𝒳)) ∧
       IrreducibleSpace (AlgebraicStacks.points B S hS 𝒳) ∧
         ∃! x : AlgebraicStacks.points B S hS 𝒳, IsGenericPoint x Set.univ := by
   let := pointTopology B S hS 𝒳.val
-  have hs := AlgebraicStacks.stacksSober_points_of_isDecent 𝒳 h𝒳.2.1 h𝒳.2.2.1
+  obtain ⟨_, _⟩ := AlgebraicStacks.t0Space_and_quasiSober_points_of_isDecent 𝒳 h𝒳.2.1 h𝒳.2.2.1
   have : IrreducibleSpace (AlgebraicStacks.points B S hS 𝒳) := h𝒳.2.2.2
-  obtain ⟨x, ⟨-, hx⟩, huniq⟩ := hs Set.univ (IrreducibleSpace.isIrreducible_univ _) isClosed_univ
-  exact ⟨hs, inferInstance, x, hx.symm, fun y hy => huniq y ⟨trivial, hy.symm⟩⟩
+  obtain ⟨x, hx⟩ := QuasiSober.sober
+    (IrreducibleSpace.isIrreducible_univ (AlgebraicStacks.points B S hS 𝒳)) isClosed_univ
+  exact ⟨⟨inferInstance, inferInstance⟩, inferInstance, x, hx, fun _ hy => hy.eq hx⟩
 
 /-- **Stacks 0GWC.** Let `𝒳` be an integral algebraic stack over `S` (**Stacks 0GWB**). Then
 1. `|𝒳|` is sober (Stacks 004X), irreducible, and has a unique generic point;
@@ -260,20 +262,21 @@ theorem stacksSober_irreducibleSpace_existsUnique_isGenericPoint_of_isIntegral
    from `𝒰` to the algebraic stack of `U` making `𝒰` a gerbe over it (**Stacks 06QC**).
 
 The two parts are
-`AlgebraicGeometry.Stack.stacksSober_irreducibleSpace_existsUnique_isGenericPoint_of_isIntegral`
+`Stack.t0Space_and_quasiSober_irreducibleSpace_existsUnique_isGenericPoint_of_isIntegral`
 and `AlgebraicGeometry.Stack.exists_openSubstack_isGerbeOver_isIntegral`. -/
 @[stacks 0GWC]
-theorem stacksSober_and_exists_openSubstack_isGerbeOver_of_isIntegral
+theorem t0Space_and_quasiSober_and_exists_openSubstack_isGerbeOver_of_isIntegral
     (𝒳 : AlgebraicStacks.{u, w} B S hS) (h𝒳 : IsIntegral B S hS 𝒳) :
     (letI := pointTopology B S hS 𝒳.val;
-      StacksSober (AlgebraicStacks.points B S hS 𝒳) ∧
+      (T0Space (AlgebraicStacks.points B S hS 𝒳) ∧
+          QuasiSober (AlgebraicStacks.points B S hS 𝒳)) ∧
         IrreducibleSpace (AlgebraicStacks.points B S hS 𝒳) ∧
           ∃! x : AlgebraicStacks.points B S hS 𝒳, IsGenericPoint x Set.univ) ∧
       ∃ (𝒰 : OpenSubstack 𝒳) (U : BigFppfOver B S hS),
         AlgebraicGeometry.IsIntegral ((BigFppfOver.toScheme B S hS).obj U) ∧
           ∃ f : 𝒰.toAlgebraicStack ⟶ schemeStack.{u, w} B S hS U,
             AlgebraicStacks.IsGerbeOver B S hS f :=
-  ⟨stacksSober_irreducibleSpace_existsUnique_isGenericPoint_of_isIntegral B S hS 𝒳 h𝒳,
+  ⟨t0Space_and_quasiSober_irreducibleSpace_existsUnique_isGenericPoint_of_isIntegral B S hS 𝒳 h𝒳,
     exists_openSubstack_isGerbeOver_isIntegral B S hS 𝒳 h𝒳⟩
 
 end AlgebraicGeometry.Stack

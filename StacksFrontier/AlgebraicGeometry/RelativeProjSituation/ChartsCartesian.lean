@@ -65,12 +65,12 @@ identification `Γ(S, U) ⟶ 𝒜(U)₀`, followed by the affine identification 
 `Stacks.RelativeProj.chartToOpen` of a situation is the structure morphism of `Proj` to
 `Spec (𝒜(U)₀)` followed by this. -/
 public def chartZero (U : s.base.affineOpens) :
-    Spec (CommRingCat.of (s.chartGrading U 0)) ⟶ U.1.toScheme :=
-  Spec.map (s.baseHom U.1) ≫ (isAffineOpen U).isoSpec.inv
+    Spec (CommRingCat.of (s.chartGrading U 0)) ⟶ U.val.toScheme :=
+  Spec.map (s.baseHom U.val) ≫ (isAffineOpen U).isoSpec.inv
 
 /-- The chart morphism of a situation factors through `Spec` of the degree-zero part. -/
 public theorem chartToOpen_eq (U : s.base.affineOpens) :
-    chartToOpen (s.chartGrading) U (s.baseHom U.1) =
+    chartToOpen (s.chartGrading) U (s.baseHom U.val) =
       Proj.toSpecZero (s.chartGrading U) ≫ s.chartZero U :=
   (Category.assoc _ _ _).symm
 
@@ -141,16 +141,17 @@ public theorem sectionRingZeroMap_eq_baseHom (U : s.base.Opens) :
 /-- The chart structure morphism `Stacks.RelativeProj.Situation.projInclusionToOpen` is the chart
 structure morphism `Stacks.RelativeProj.chartToOpen` of the family of section rings. -/
 public theorem projInclusionToOpen_eq_chartToOpen (U : s.base.affineOpens) :
-    projInclusionToOpen s U.1 U.2 = chartToOpen (s.chartGrading) U (s.baseHom U.1) := rfl
+    projInclusionToOpen s U.val U.property = chartToOpen (s.chartGrading) U (s.baseHom U.val) := rfl
 
 /-- **Tag 01NO for every relative `Proj` situation.** For every inclusion `U ≤ V` of affine opens
 of the base, the irrelevant ideal of `𝒜(U)` is covered by that of `𝒜(V)`, and the resulting
 comparison morphism `Proj 𝒜(U) ⟶ Proj 𝒜(V)` is an open immersion onto the part of `Proj 𝒜(V)`
 lying over `U`. -/
 public theorem chartsCartesian : s.ChartsCartesian where
-  irrelevant_le {U V} h := irrelevant_le_map_gradedSectionRestriction s U.1 V.1 h U.2 V.2
-  isOpenImmersion_map {U V} h := isOpenImmersion_projInclusionMap s h U.2 V.2
-  opensRange_map {U V} h := projInclusionToOpen_preimage_eq_opensRange s h U.2 V.2
+  irrelevant_le {U V} h :=
+    irrelevant_le_map_gradedSectionRestriction s U.val V.val h U.property V.property
+  isOpenImmersion_map {U V} h := isOpenImmersion_projInclusionMap s h U.property V.property
+  opensRange_map {U V} h := projInclusionToOpen_preimage_eq_opensRange s h U.property V.property
 
 /-- The gluing datum of a situation, built from
 `Stacks.RelativeProj.Situation.chartsCartesian`, is `Stacks.RelativeProj.Situation.chartData`. -/

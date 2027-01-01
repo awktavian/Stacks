@@ -6,6 +6,7 @@ public import StacksFrontier.AlgebraicGeometry.GroupScheme.OverField.Torsor
 public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.GroupSpaces.BaseChange
 public import StacksFrontier.AlgebraicGeometry.Topologies.Fppf
 public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.GroupSpaces.TorsorHomInverse
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # The category of torsors for a group object over a sheaf

@@ -94,24 +94,24 @@ over `S` induces a morphism `X ⟶ Spec A` of presheaves on the big fppf site of
 restriction to every étale scheme chart `V` of `X` is the morphism of schemes attached to `φ`
 followed by restriction of functions to `V`. -/
 theorem exists_specMap_of_globalHom (X : AlgebraicSpaces B S hS) (A : Type u) [CommRing A]
-    (φ : A →+* globalFunctions B S hS X.1) :
-    ∃ p : X.1 ⟶ schemePoints B S hS (Spec (CommRingCat.of A)),
-      ∀ V : SmallEtale B S hS X.1,
-        yonedaEquiv (V.1.hom ≫ p) =
+    (φ : A →+* globalFunctions B S hS X.obj) :
+    ∃ p : X.obj ⟶ schemePoints B S hS (Spec (CommRingCat.of A)),
+      ∀ V : SmallEtale B S hS X.obj,
+        yonedaEquiv (V.obj.hom ≫ p) =
           specMapOfGlobalHom A ((globalFunctionsChartRestriction B S hS X V).comp φ) := by
   classical
   let J := BigFppfOver.topology B S hS
   let Q := schemePoints B S hS (Spec (CommRingCat.of A))
   have hQ : Presheaf.IsSheaf J Q := isSheaf_schemePoints B S hS _
-  let r (V : SmallEtale B S hS X.1) : Q.obj (op V.1.left) :=
+  let r (V : SmallEtale B S hS X.obj) : Q.obj (op V.obj.left) :=
     specMapOfGlobalHom A ((globalFunctionsChartRestriction B S hS X V).comp φ)
-  let k (V : SmallEtale B S hS X.1) : yoneda.obj V.1.left ⟶ Q := yonedaEquiv.symm (r V)
-  have hk {V W : SmallEtale B S hS X.1} (g : V ⟶ W) :
-      yoneda.map ((SmallEtale.toOver B S hS X.1).map g) ≫ k W = k V := by
+  let k (V : SmallEtale B S hS X.obj) : yoneda.obj V.obj.left ⟶ Q := yonedaEquiv.symm (r V)
+  have hk {V W : SmallEtale B S hS X.obj} (g : V ⟶ W) :
+      yoneda.map ((SmallEtale.toOver B S hS X.obj).map g) ≫ k W = k V := by
     dsimp only [k]
     rw [yonedaEquiv_symm_naturality_left]
     refine congrArg yonedaEquiv.symm ?_
-    show (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.1).map g) ≫
+    change (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.obj).map g) ≫
         specMapOfGlobalHom A ((globalFunctionsChartRestriction B S hS X W).comp φ) =
       specMapOfGlobalHom A ((globalFunctionsChartRestriction B S hS X V).comp φ)
     rw [comp_specMapOfGlobalHom]
@@ -129,7 +129,7 @@ theorem exists_specMap_of_globalHom (X : AlgebraicSpaces B S hS) (A : Type u) [C
     X.property D.surjective D.etale
   let RF : Sheaf J (Type u) := ⟨yoneda.obj D.R, hR⟩
   let UF : Sheaf J (Type u) := ⟨yoneda.obj D.U, hU⟩
-  let XF : Sheaf J (Type u) := ⟨X.1, X.property.isSheaf⟩
+  let XF : Sheaf J (Type u) := ⟨X.obj, X.property.isSheaf⟩
   let QF : Sheaf J (Type u) := ⟨Q, hQ⟩
   let tf : RF ⟶ UF := ⟨yoneda.map D.t⟩
   let sf : RF ⟶ UF := ⟨yoneda.map D.s⟩
@@ -142,22 +142,22 @@ theorem exists_specMap_of_globalHom (X : AlgebraicSpaces B S hS) (A : Type u) [C
     simpa [p, c] using (Classical.choice hc).fac c WalkingParallelPair.one)
   refine ⟨p.hom, fun V => ?_⟩
   let hrep := D.etale.1
-  let W := hrep.pullback V.1.hom
-  let i := hrep.fst' V.1.hom
-  let j := hrep.snd V.1.hom
-  let hpull := hrep.isPullback' V.1.hom
-  have hjEtale := D.etale.property V.1.hom (yoneda.map i) j hpull
-  let WC := chartFromEtaleHom B S hS X W (yoneda.map j ≫ V.1.hom)
-    (chart_preimage_etale B S hS X V.1.hom V.2 j hjEtale)
+  let W := hrep.pullback V.obj.hom
+  let i := hrep.fst' V.obj.hom
+  let j := hrep.snd V.obj.hom
+  let hpull := hrep.isPullback' V.obj.hom
+  have hjEtale := D.etale.property V.obj.hom (yoneda.map i) j hpull
+  let WC := chartFromEtaleHom B S hS X W (yoneda.map j ≫ V.obj.hom)
+    (chart_preimage_etale B S hS X V.obj.hom V.property j hjEtale)
   let iC : WC ⟶ AC := ObjectProperty.homMk (CostructuredArrow.homMk i hpull.w)
   let jC : WC ⟶ V := ObjectProperty.homMk (CostructuredArrow.homMk j rfl)
-  have hlocal : yoneda.map j ≫ V.1.hom ≫ p.hom = yoneda.map j ≫ k V := by
+  have hlocal : yoneda.map j ≫ V.obj.hom ≫ p.hom = yoneda.map j ≫ k V := by
     rw [← Category.assoc, ← hpull.w, Category.assoc, hp]
     exact (hk iC).trans (hk jC).symm
   have he := congrArg yonedaEquiv hlocal
   rw [← yonedaEquiv_naturality, ← yonedaEquiv_naturality] at he
   have _ : Surjective ((BigFppfOver.toScheme B S hS).map j) :=
-    D.surjective.property V.1.hom (yoneda.map i) j hpull
+    D.surjective.property V.obj.hom (yoneda.map i) j hpull
   have _ : Etale ((BigFppfOver.toScheme B S hS).map j) := hjEtale
   have _ : Epi ((BigFppfOver.toScheme B S hS).map j) :=
     AlgebraicGeometry.Flat.epi_of_flat_of_surjective _

@@ -179,7 +179,7 @@ theorem exists_fac_triangEnvelope_of_localizingClosure {c N : D} [IsCompactObjec
   have : ∀ i, IsCompactObject.{v} (localizingClosureGen K i) :=
     isCompactObject_localizingClosureGen K
   have : HasCoproducts.{v} (ofObj K).localizingClosure.{v}.FullSubcategory :=
-    fun α ↦ inferInstance
+    ⟨fun α ↦ inferInstance⟩
   have : ∀ (i : ι) (α : Type v),
       PreservesColimitsOfShape (Discrete α) (preadditiveCoyoneda.obj (Opposite.op (K i))) :=
     fun i α ↦ preservesColimitsOfShape_discrete_of_isCompactObject (K i) α
@@ -398,7 +398,7 @@ theorem exists_roof [IsIso adj.counit] (hK : ∀ i, IsCompactObject.{v} (K i))
       rw [IsZero.iff_id_eq_zero]
       refine Sigma.hom_ext _ _ fun i => ?_
       simp only [comp_id, comp_zero]
-      exact (hLK i.1).eq_of_src _ _
+      exact (hLK i.val).eq_of_src _ _
     exact hle _ hZ
   obtain ⟨c, s, w, hs⟩ := distinguished_cocone_triangle₁ a
   have hc1 : IsCompactObject.{v} (c⟦(1 : ℤ)⟧) :=

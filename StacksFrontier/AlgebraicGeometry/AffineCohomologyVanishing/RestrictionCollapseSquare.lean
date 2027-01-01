@@ -70,6 +70,10 @@ Grothendieck's collapse, not a statement of a tagged result; [Stacks, Tag 01E5] 
 * [Stacks Project, Tag 0EX3](https://stacks.math.columbia.edu/tag/0EX3)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace AlgebraicGeometry

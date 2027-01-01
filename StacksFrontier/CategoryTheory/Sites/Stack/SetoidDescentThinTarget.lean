@@ -93,7 +93,7 @@ theorem eq_id_of_isThin_of_locallyEssSurj (hFeq : F ⋙ p𝒮₁ = p𝒮₂)
     (hthin₁ V _ _).elim _ _
   have hGmap : G.map (Fiber.fiberInclusion.map (pullbackFiberHom γ f)) = 𝟙 _ :=
     (congrArg Fiber.fiberInclusion.map hGγV).trans (Fiber.fiberInclusion.map_id _)
-  have hw : F.map (𝟙 z.1) ≫
+  have hw : F.map (𝟙 z.val) ≫
         (Fiber.fiberInclusion.mapIso (e ≪≫ mapPullbackFiberIso' hG y f)).hom =
       (Fiber.fiberInclusion.mapIso (e ≪≫ mapPullbackFiberIso' hG y f)).hom ≫
         G.map (Fiber.fiberInclusion.map (pullbackFiberHom γ f)) := by
@@ -102,18 +102,18 @@ theorem eq_id_of_isThin_of_locallyEssSurj (hFeq : F ⋙ p𝒮₁ = p𝒮₂)
   refine Fiber.hom_ext ?_
   let P : TwoFibreProductOver p𝒮₂ p𝒯₁ p𝒮₁ F G :=
     { base := V
-      x := z.1
-      y := (pullbackFiber p𝒯₁ y f).1
-      hx := z.2
-      hy := (pullbackFiber p𝒯₁ y f).2
+      x := z.val
+      y := (pullbackFiber p𝒯₁ y f).val
+      hx := z.property
+      hy := (pullbackFiber p𝒯₁ y f).property
       iso := Fiber.fiberInclusion.mapIso (e ≪≫ mapPullbackFiberIso' hG y f)
-      vertical := (e ≪≫ mapPullbackFiberIso' hG y f).hom.2 }
+      vertical := (e ≪≫ mapPullbackFiberIso' hG y f).hom.property }
   let Φ : P ⟶ P :=
     { hbase := 𝟙 V
-      a := 𝟙 z.1
+      a := 𝟙 z.val
       b := Fiber.fiberInclusion.map (pullbackFiberHom γ f)
-      ha := IsHomLift.id z.2
-      hb := (pullbackFiberHom γ f).2
+      ha := IsHomLift.id z.property
+      hb := (pullbackFiberHom γ f).property
       w := hw }
   have hlift : (TwoFibreProductOver.structureFunctor p𝒮₂ p𝒯₁ p𝒮₁ F G).IsHomLift (𝟙 V) Φ := by
     refine IsHomLift.of_fac' _ (𝟙 V) Φ rfl rfl ?_

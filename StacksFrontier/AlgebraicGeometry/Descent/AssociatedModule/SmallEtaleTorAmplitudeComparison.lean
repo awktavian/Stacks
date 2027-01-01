@@ -10,7 +10,7 @@ import StacksCore.Tactic.StacksAttribute
 Let `S` be a scheme and let `ε : S_étale ⟶ S_Zar` be the comparison morphism of ringed topoi of
 Stacks 08H7, read through the `Type u`-presented model
 `AlgebraicGeometry.SmallEtale.smallModelRingedTopos` of the small étale ringed topos so that
-both of its ringed topoi are `AlgebraicGeometry.RingedTopos.{u, u, u}`.  Stacks 08HF asserts, for
+both of its ringed topoi are `AlgebraicGeometry.RingedSite.{u, u, u}`.  Stacks 08HF asserts, for
 an object `E` of `D(𝒪_S)`:
 
 1. `E` has Tor amplitude in `[a, b]` **iff** `Lε^*E` has Tor amplitude in `[a, b]`;
@@ -40,10 +40,10 @@ read on the model, as
 
 **Why the statements are read on the model.**  Stacks 08HF is a statement about the small étale
 ringed topos `AlgebraicGeometry.SmallEtale.ringedTopos`, which is an
-`AlgebraicGeometry.RingedTopos.{u, u + 1, u}` — its sections lie strictly below its objects — and
+`AlgebraicGeometry.RingedSite.{u + 1, u, u}` — its sections lie strictly below its objects — and
 that is the one universe shape in which the Stacks 06YY chain constructing `Lε^*` is unavailable.
 `AlgebraicGeometry.SmallEtale.smallModelRingedTopos` is the equivalent
-`AlgebraicGeometry.RingedTopos.{u, u, u}` presentation built for that reason, and
+`AlgebraicGeometry.RingedSite.{u, u, u}` presentation built for that reason, and
 `AlgebraicGeometry.SmallEtale.toZariskiSmallModelHom` is `ε` read on it; the derived pullback
 `Lε^*` written below is the one that presentation carries.  Stacks 08H8 is proved on the small
 étale site itself, and
@@ -95,6 +95,12 @@ asserted.
 * [Stacks Project, Tag 08FZ](https://stacks.math.columbia.edu/tag/08FZ)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance] AlgebraicGeometry.SmallEtale.hasLeftDerivedFunctor_toZariskiSmallModel
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
@@ -128,9 +134,9 @@ and that it detects the zero sheaf — are the two assertions of Stacks 08H8, re
   product datum on either side rather than for the canonical one.  Clause (2) is
   `AlgebraicGeometry.SmallEtale.hasFiniteTorDimension_derivedPullback_of_hasFiniteTorDimension`"]
 public theorem hasTorAmplitude_derivedPullback_of_hasTorAmplitude
-    (T : DerivedTensorProduct S.zariskiRingedTopos.toRingedSite)
-    (T' : DerivedTensorProduct (smallModelRingedTopos B S hS).toRingedSite)
-    (E : RingedSite.DerivedModules S.zariskiRingedTopos.toRingedSite) (a b : ℤ) :
+    (T : DerivedTensorProduct S.zariskiRingedTopos)
+    (T' : DerivedTensorProduct (smallModelRingedTopos B S hS))
+    (E : RingedSite.DerivedModules S.zariskiRingedTopos) (a b : ℤ) :
     HasTorAmplitude T' ((derivedPullback (toZariskiSmallModelHom B S hS)).obj E) a b ↔
       HasTorAmplitude T E a b :=
   ⟨hasTorAmplitude_of_hasTorAmplitude_derivedPullback (toZariskiSmallModelHom B S hS)
@@ -152,9 +158,9 @@ amplitude of one of the two objects contains that of the other. -/
   side rather than for the canonical one.  Clause (1) is
   `AlgebraicGeometry.SmallEtale.hasTorAmplitude_derivedPullback_of_hasTorAmplitude`"]
 public theorem hasFiniteTorDimension_derivedPullback_of_hasFiniteTorDimension
-    (T : DerivedTensorProduct S.zariskiRingedTopos.toRingedSite)
-    (T' : DerivedTensorProduct (smallModelRingedTopos B S hS).toRingedSite)
-    (E : RingedSite.DerivedModules S.zariskiRingedTopos.toRingedSite) :
+    (T : DerivedTensorProduct S.zariskiRingedTopos)
+    (T' : DerivedTensorProduct (smallModelRingedTopos B S hS))
+    (E : RingedSite.DerivedModules S.zariskiRingedTopos) :
     HasFiniteTorDimension T' ((derivedPullback (toZariskiSmallModelHom B S hS)).obj E) ↔
       HasFiniteTorDimension T E :=
   ⟨hasFiniteTorDimension_of_hasFiniteTorDimension_derivedPullback

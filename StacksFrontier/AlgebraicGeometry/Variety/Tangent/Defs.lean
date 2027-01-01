@@ -161,25 +161,25 @@ structure TangentSpaceStructure {X S : Scheme.{u}} (f : X ⟶ S) (x : X) where
   add_apply : letI := addCommGroup
     ∀ θ η : DottedTangentArrow f x,
       ∃ μ : Spec (.of (DoubleDualNumber (X.residueField x))) ⟶ X,
-        firstDualNumberInclusion (X.residueField x) ≫ μ = θ.1 ∧
-        secondDualNumberInclusion (X.residueField x) ≫ μ = η.1 ∧
+        firstDualNumberInclusion (X.residueField x) ≫ μ = θ.val ∧
+        secondDualNumberInclusion (X.residueField x) ≫ μ = η.val ∧
         (θ + η).val = sumDualNumberMap (X.residueField x) ≫ μ
   /-- Scalar multiplication is precomposition by the map induced by `ε ↦ rε`. -/
   smul_apply : letI := addCommGroup; letI := module
     ∀ (r : X.residueField x) (θ : DottedTangentArrow f x),
-      (r • θ).val = scaleDualNumberMap (X.residueField x) r ≫ θ.1
+      (r • θ).val = scaleDualNumberMap (X.residueField x) r ≫ θ.val
 
 /-- A dotted tangent arrow sends the closed point of the spectrum of the dual numbers to `x`. -/
 lemma dotted_closedPoint {X S : Scheme.{u}} (f : X ⟶ S) (x : X)
     (θ : DottedTangentArrow f x) :
-    θ.1 (closedPoint (CommRingCat.of (DualNumber (X.residueField x)))) = x := by
+    θ.val (closedPoint (CommRingCat.of (DualNumber (X.residueField x)))) = x := by
   let _ : IsLocalHom (CommRingCat.ofHom
       (↑(TrivSqZeroExt.fstHom (X.residueField x) (X.residueField x)
         (X.residueField x)) : DualNumber (X.residueField x) →+* X.residueField x)).hom :=
     IsLocalHom.of_surjective _ (fun r ↦ ⟨TrivSqZeroExt.inl r, rfl⟩)
   have h := congrArg (fun g : Spec (.of (X.residueField x)) ⟶ X ↦
     g (closedPoint (CommRingCat.of (X.residueField x)))) θ.property.1
-  change θ.1 (dualNumberClosedPoint X x (closedPoint (CommRingCat.of (X.residueField x)))) =
+  change θ.val (dualNumberClosedPoint X x (closedPoint (CommRingCat.of (X.residueField x)))) =
     (X.fromSpecResidueField x) (closedPoint (CommRingCat.of (X.residueField x))) at h
   unfold dualNumberClosedPoint at h
   rw [Spec_closedPoint] at h
@@ -205,7 +205,7 @@ noncomputable def tangentDerivations {X S : Scheme.{u}} (f : X ⟶ S) (x : X) :
         change r * ((X.residue x a) * v) = (X.residue x a) * (r * v)
         ring⟩
   exact { carrier := { D | ∀ s : S.presheaf.stalk (f x), D (f.stalkMap x s) = 0 }
-          zero_mem' := fun _ ↦ Derivation.zero_apply _
+          zero_mem' := fun _ ↦ zero_apply _
           add_mem' := fun hD hE s ↦ by simp [hD s, hE s]
           smul_mem' := fun r D hD s ↦ by simp [hD s] }
 
@@ -214,19 +214,19 @@ noncomputable def dottedStalkHom {X S : Scheme.{u}} (f : X ⟶ S)
     (x : X) (θ : DottedTangentArrow f x) :
     X.presheaf.stalk x ⟶ .of (DualNumber (X.residueField x)) :=
   (X.presheaf.stalkCongr (Inseparable.of_eq (dotted_closedPoint f x θ).symm)).hom ≫
-    Scheme.stalkClosedPointTo θ.1
+    Scheme.stalkClosedPointTo θ.val
 
 /-- The arrow `θ` factors as `Spec` of its map on local rings followed by
 `X.fromSpecStalk x`. -/
 lemma dottedStalkHom_spec {X S : Scheme.{u}} (f : X ⟶ S)
     (x : X) (θ : DottedTangentArrow f x) :
-    Spec.map (dottedStalkHom f x θ) ≫ X.fromSpecStalk x = θ.1 := by
+    Spec.map (dottedStalkHom f x θ) ≫ X.fromSpecStalk x = θ.val := by
   have hs := Scheme.SpecMap_stalkSpecializes_fromSpecStalk
     (X := X) ((Inseparable.of_eq (dotted_closedPoint f x θ)).specializes)
   simp only [dottedStalkHom, Spec.map_comp, Category.assoc,
     TopCat.Presheaf.stalkCongr_hom]
   rw [hs]
-  exact Scheme.Spec_stalkClosedPointTo_fromSpecStalk θ.1
+  exact Scheme.Spec_stalkClosedPointTo_fromSpecStalk θ.val
 
 /-- The map on local rings of a dotted tangent arrow, followed by the projection of the dual
 numbers onto `κ(x)`, is the residue map. -/
@@ -276,7 +276,7 @@ lemma dottedStalkHom_base {X S : Scheme.{u}} (f : X ⟶ S)
         CommRingCat.ofHom (algebraMap (X.residueField x)
           (DualNumber (X.residueField x))) := by
   have hl : Spec.map (f.stalkMap x ≫ dottedStalkHom f x θ) ≫
-      S.fromSpecStalk (f x) = θ.1 ≫ f := by
+      S.fromSpecStalk (f x) = θ.val ≫ f := by
     rw [Spec.map_comp, Category.assoc,
       Scheme.SpecMap_stalkMap_fromSpecStalk, ← Category.assoc,
       dottedStalkHom_spec]
@@ -336,20 +336,20 @@ noncomputable def derivationStalkHom {X S : Scheme.{u}} (f : X ⟶ S)
         change r * ((X.residue x a) * v) = (X.residue x a) * (r * v)
         ring⟩
   exact CommRingCat.ofHom {
-    toFun := fun a ↦ (X.residue x a, D.1 a)
-    map_one' := TrivSqZeroExt.ext (map_one (X.residue x).hom) D.1.map_one_eq_zero
+    toFun := fun a ↦ (X.residue x a, D.val a)
+    map_one' := TrivSqZeroExt.ext (map_one (X.residue x).hom) D.val.map_one_eq_zero
     map_mul' := by
       intro a b
       apply TrivSqZeroExt.ext
       · exact map_mul (X.residue x).hom a b
-      · have hleib := D.1.leibniz a b
-        change D.1 (a * b) =
-          (X.residue x a) * D.1 b + (X.residue x b) * D.1 a at hleib
-        change D.1 (a * b) =
-          (X.residue x a) * D.1 b + D.1 a * (X.residue x b)
+      · have hleib := D.val.leibniz a b
+        change D.val (a * b) =
+          (X.residue x a) * D.val b + (X.residue x b) * D.val a at hleib
+        change D.val (a * b) =
+          (X.residue x a) * D.val b + D.val a * (X.residue x b)
         rw [hleib, mul_comm (X.residue x b)]
-    map_zero' := TrivSqZeroExt.ext (map_zero (X.residue x).hom) (map_zero D.1)
-    map_add' := fun a b ↦ TrivSqZeroExt.ext (map_add (X.residue x).hom a b) (map_add D.1 a b) }
+    map_zero' := TrivSqZeroExt.ext (map_zero (X.residue x).hom) (map_zero D.val)
+    map_add' := fun a b ↦ TrivSqZeroExt.ext (map_add (X.residue x).hom a b) (map_add D.val a b) }
 
 /-- The map on local rings of a derivation, followed by the projection of the dual numbers onto
 `κ(x)`, is the residue map. -/
@@ -408,7 +408,7 @@ lemma dottedToDerivation_derivationToDotted {X S : Scheme.{u}}
   let _ : Module (X.presheaf.stalk x) (X.residueField x) :=
     Module.compHom _ (X.residue x).hom
   refine Subtype.ext (Derivation.ext fun a ↦ ?_)
-  change (dottedStalkHom f x (derivationToDotted f x D) a).snd = D.1 a
+  change (dottedStalkHom f x (derivationToDotted f x D) a).snd = D.val a
   rw [dottedStalkHom_derivationToDotted]
   rfl
 
@@ -424,7 +424,7 @@ lemma derivationToDotted_dottedToDerivation {X S : Scheme.{u}}
     · rfl
   apply Subtype.ext
   change Spec.map (derivationStalkHom f x (dottedToDerivation f x θ)) ≫
-    X.fromSpecStalk x = θ.1
+    X.fromSpecStalk x = θ.val
   rw [hh, dottedStalkHom_spec]
 
 /-- Dotted tangent arrows are the same data as derivations annihilating the base. -/
@@ -462,7 +462,7 @@ noncomputable def derivationPairStalkHom {X S : Scheme.{u}} (f : X ⟶ S)
         change r * ((X.residue x a) * v) = (X.residue x a) * (r * v)
         ring⟩
   exact CommRingCat.ofHom {
-    toFun := fun a ↦ (X.residue x a, (D.1 a, E.1 a))
+    toFun := fun a ↦ (X.residue x a, (D.val a, E.val a))
     map_one' := TrivSqZeroExt.ext (map_one (X.residue x).hom)
       (Prod.ext (Derivation.map_one_eq_zero _) (Derivation.map_one_eq_zero _))
     map_mul' := by
@@ -470,17 +470,17 @@ noncomputable def derivationPairStalkHom {X S : Scheme.{u}} (f : X ⟶ S)
       apply TrivSqZeroExt.ext
       · exact map_mul (X.residue x).hom a b
       · apply Prod.ext
-        · have hleib := D.1.leibniz a b
-          change D.1 (a * b) =
-            (X.residue x a) * D.1 b + (X.residue x b) * D.1 a at hleib
-          change D.1 (a * b) =
-            (X.residue x a) * D.1 b + D.1 a * (X.residue x b)
+        · have hleib := D.val.leibniz a b
+          change D.val (a * b) =
+            (X.residue x a) * D.val b + (X.residue x b) * D.val a at hleib
+          change D.val (a * b) =
+            (X.residue x a) * D.val b + D.val a * (X.residue x b)
           rw [hleib, mul_comm (X.residue x b)]
-        · have hleib := E.1.leibniz a b
-          change E.1 (a * b) =
-            (X.residue x a) * E.1 b + (X.residue x b) * E.1 a at hleib
-          change E.1 (a * b) =
-            (X.residue x a) * E.1 b + E.1 a * (X.residue x b)
+        · have hleib := E.val.leibniz a b
+          change E.val (a * b) =
+            (X.residue x a) * E.val b + (X.residue x b) * E.val a at hleib
+          change E.val (a * b) =
+            (X.residue x a) * E.val b + E.val a * (X.residue x b)
           rw [hleib, mul_comm (X.residue x b)]
     map_zero' := TrivSqZeroExt.ext (map_zero (X.residue x).hom)
       (Prod.ext (map_zero _) (map_zero _))
@@ -492,14 +492,14 @@ noncomputable def derivationPairStalkHom {X S : Scheme.{u}} (f : X ⟶ S)
 private lemma derivationPairStalkHom_comp {X S : Scheme.{u}} (f : X ⟶ S) (x : X)
     (D E D' : tangentDerivations f x)
     (φ : X.residueField x × X.residueField x →ₗ[X.residueField x] X.residueField x)
-    (hφ : ∀ a, φ (D.1 a, E.1 a) = D'.1 a) :
+    (hφ : ∀ a, φ (D.val a, E.val a) = D'.val a) :
     derivationPairStalkHom f x D E ≫ CommRingCat.ofHom (TrivSqZeroExt.map φ) =
       derivationStalkHom f x D' := by
   ext a
   · change (TrivSqZeroExt.map φ (derivationPairStalkHom f x D E a)).fst = X.residue x a
     rw [TrivSqZeroExt.fst_map]
     rfl
-  · change (TrivSqZeroExt.map φ (derivationPairStalkHom f x D E a)).snd = D'.1 a
+  · change (TrivSqZeroExt.map φ (derivationPairStalkHom f x D E a)).snd = D'.val a
     rw [TrivSqZeroExt.snd_map]
     exact hφ a
 

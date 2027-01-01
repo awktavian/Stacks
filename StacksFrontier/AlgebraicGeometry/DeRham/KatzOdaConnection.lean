@@ -119,7 +119,7 @@ theorem katzOdaConnectionApp_restrict
   refine congrArg _ ((PresheafOfModules.naturality_apply (δ 0).val k _).symm.trans ?_)
   refine congrArg _ ((formsTensorTmul_restrict g H 0 k _ s).trans ?_)
   exact congrArg (fun z ↦ formsTensorTmul g H 0 V z (H.val.map k s))
-    ((relativeDifferentialFormsAlgebra g).one.2 k)
+    ((relativeDifferentialFormsAlgebra g).one.property k)
 
 /-- The connection of a Katz–Oda family, as additive maps on local sections. -/
 def katzOdaConnectionHom

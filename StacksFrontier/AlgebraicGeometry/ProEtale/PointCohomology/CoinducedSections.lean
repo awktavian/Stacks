@@ -58,8 +58,8 @@ lemma continuous_coindLift {V : (base K).ProEt} (h : GeomPt K V → X) (hh : Con
 /-- **Frobenius reciprocity on sections over an affine object.** -/
 def coindSectionsEquiv (V : (base K).ProEt) [IsAffine V.left] :
     contSections Λ (coindRep X) V ≃+ C(GeomPt K V, X) where
-  toFun s := ⟨fun φ ↦ s.1 φ 1, by
-    have hs := ((mem_contSections_iff_of_isAffine s.1).1 s.2).2
+  toFun s := ⟨fun φ ↦ s.val φ 1, by
+    have hs := ((mem_contSections_iff_of_isAffine s.val).1 s.property).2
     exact (continuous_eval_const (1 : galoisGroup K)).comp hs⟩
   invFun h :=
     ⟨fun φ ↦ ⟨fun x ↦ X.ρ x (h (x⁻¹ • φ)), (continuous_coindLift hX h h.continuous).comp
@@ -77,9 +77,9 @@ def coindSectionsEquiv (V : (base K).ProEt) [IsAffine V.left] :
     apply Subtype.ext
     funext φ
     ext x
-    change X.ρ x (s.1 (x⁻¹ • φ) 1) = s.1 φ x
-    rw [s.2.1 x⁻¹ φ, coindRep_apply_apply, inv_inv, mul_one,
-      show X.ρ x (X.ρ x⁻¹ (s.1 φ x)) = X.ρ (x * x⁻¹) (s.1 φ x) by rw [map_mul X.ρ x x⁻¹]; rfl,
+    change X.ρ x (s.val (x⁻¹ • φ) 1) = s.val φ x
+    rw [s.property.1 x⁻¹ φ, coindRep_apply_apply, inv_inv, mul_one,
+      show X.ρ x (X.ρ x⁻¹ (s.val φ x)) = X.ρ (x * x⁻¹) (s.val φ x) by rw [map_mul X.ρ x x⁻¹]; rfl,
       mul_inv_cancel, map_one]
     rfl
   right_inv h := by

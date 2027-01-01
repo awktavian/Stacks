@@ -161,7 +161,7 @@ lemma relocalizeDescend_map (β : G ⟶ (relocalizeRestrict f).obj F) {W W' : Ov
 /-- A map `G ⟶ j^{-1}F` extends to a map `Λ G ⟶ F`. -/
 def relocalizeOfRestricted (β : G ⟶ (relocalizeRestrict f).obj F) :
     (relocalizePresheafFunctor f).obj G ⟶ F where
-  app W := ↾fun p => relocalizeDescend f β (W := W.unop) (ψ := p.val.fst) p.2 p.val.snd
+  app W := ↾fun p => relocalizeDescend f β (W := W.unop) (ψ := p.val.fst) p.property p.val.snd
   naturality W W' g := by
     ext ⟨⟨ψ, s⟩, hψ⟩
     exact (relocalizeDescend_map f β g.unop (ψ := ψ) hψ s).symm
@@ -457,7 +457,7 @@ It is the morphism over which `relocalizePresheafFunctor f` is computed as a pre
 slice `C/U` over `h_{Over.mk f}`. -/
 def relocalizeStructureMap (G : (Over V)ᵒᵖ ⥤ Type v) :
     (relocalizePresheafFunctor f).obj G ⟶ yoneda.obj (Over.mk f) where
-  app _ := ↾fun s => Over.homMk s.1.1 s.2
+  app _ := ↾fun s => Over.homMk s.val.1 s.property
   naturality _ _ _ := by ext s; rfl
 
 end CategoryTheory.OverShriek

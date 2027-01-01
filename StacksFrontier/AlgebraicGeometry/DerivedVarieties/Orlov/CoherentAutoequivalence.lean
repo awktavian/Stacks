@@ -87,14 +87,14 @@ variable {X Y : Scheme.{u}}
 
 /-- An invertible module in the sense of `Stacks.SheafOfModules` is an `IsInvertibleModule`. -/
 private theorem isInvertibleModule_of_isInvertible (L : Y.Modules)
-    (hL : Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L) :
+    (hL : Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property L) :
     Stacks.Ample.IsInvertibleModule Y L :=
   (Stacks.InvertiblePullback.stacksIsInvertible_iff_algebraicGeometryIsInvertible Y.presheaf
     _ L).mp hL
 
 /-- **The stalks of an invertible module are nonzero.** -/
 theorem nontrivial_stalk_of_isInvertible (L : Y.Modules)
-    (hL : Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L) (y : Y) :
+    (hL : Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property L) (y : Y) :
     Nontrivial (TopCat.Presheaf.stalk (C := Ab.{u}) L.presheaf y) := by
   have := isInvertibleModule_of_isInvertible L hL
   obtain ⟨g, -, hg⟩ := Stacks.StalkOrder.exists_generator L y
@@ -104,7 +104,7 @@ theorem nontrivial_stalk_of_isInvertible (L : Y.Modules)
 invertible: the stalk of the tensor product is the tensor product of the stalks, and over a local
 ring the tensor product of two nonzero finite modules is nonzero. -/
 theorem preimage_supp_subset_supp_pullbackTensor (f : Y ⟶ X) (L : Y.Modules)
-    (hL : Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L) (M : X.Modules)
+    (hL : Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property L) (M : X.Modules)
     [M.IsFiniteType] :
     f ⁻¹' SheafOfModules.supp M ⊆ SheafOfModules.supp ((pullbackTensor f L).obj M) := by
   intro y hy
@@ -256,7 +256,7 @@ identity on the underlying topological space and an invertible module `ℒ` ([St
 theorem exists_pullbackTensor_of_fixes_perfectPointSheaf
     (hlin : letI : Linear k X.left.Modules := modulesLinear k X; e.functor.Linear k) :
     ∃ (f : X.left ≅ X.left) (L : X.left.Modules),
-      Stacks.SheafOfModules.IsInvertible X.left.presheaf X.left.ringCatSheaf.2 L ∧
+      Stacks.SheafOfModules.IsInvertible X.left.presheaf X.left.ringCatSheaf.property L ∧
       Nonempty (coherentToModules X.left ⋙ pullbackTensor f.hom L ≅
         coherentRestrictionOfFixes e hfix hfix' ⋙ coherentToModules X.left) ∧
       f.hom ≫ X.hom = X.hom ∧ ∀ x : X.left, f.hom x = x := by

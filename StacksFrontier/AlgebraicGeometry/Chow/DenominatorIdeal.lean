@@ -156,7 +156,7 @@ the sheaf of denominators in the structure sheaf. -/
 def denominatorIdealSheafData (L : SheafOfModules.{u} X.ringCatSheaf)
     (s : MeromorphicSection X.sheaf L) : X.IdealSheafData :=
   Scheme.IdealSheafData.ofIdeals fun U ↦
-    ((denominatorIdealSheafι L s).val.app (op U.1)).hom.range
+    ((denominatorIdealSheafι L s).val.app (op U.val)).hom.range
 
 /-- The sheaf of denominators of `s`, presented as a sheaf of modules on the underlying ringed
 space, which is the form its support is computed in. -/

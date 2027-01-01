@@ -58,7 +58,7 @@ include hp
 
 /-- The transition morphism `F k ×_S U ⟶ F l ×_S U` induced by `f : k ⟶ l`. -/
 noncomputable def pbMap (U : S.affineOpens) {k l : K} (f : k ⟶ l) :
-    pullback (p k) U.1.ι ⟶ pullback (p l) U.1.ι :=
+    pullback (p k) U.val.ι ⟶ pullback (p l) U.val.ι :=
   pullback.lift (pullback.fst _ _ ≫ F.map f) (pullback.snd _ _) (by
     rw [Category.assoc, hp f, pullback.condition])
 
@@ -78,7 +78,7 @@ lemma pbMap_snd (U : S.affineOpens) {k l : K} (f : k ⟶ l) :
 /-- Given a diagram `F` of schemes over a fixed scheme `S` and an affine open `U` of `S`, this is
 the diagram `k ↦ F k ×_S U` of the pullbacks of the `F k` along `U`. -/
 noncomputable def pbDiagram (U : S.affineOpens) : K ⥤ Scheme.{u} where
-  obj k := pullback (p k) U.1.ι
+  obj k := pullback (p k) U.val.ι
   map f := pbMap p hp U f
   map_id k := by apply pullback.hom_ext <;> simp
   map_comp f g := by apply pullback.hom_ext <;> simp
@@ -86,7 +86,7 @@ noncomputable def pbDiagram (U : S.affineOpens) : K ⥤ Scheme.{u} where
 /-- The object of `pbDiagram` at `k` is `F k ×_S U`. -/
 @[simp]
 lemma pbDiagram_obj (U : S.affineOpens) (k : K) :
-    (pbDiagram p hp U).obj k = pullback (p k) U.1.ι := rfl
+    (pbDiagram p hp U).obj k = pullback (p k) U.val.ι := rfl
 
 /-- The morphism of `pbDiagram` at `f` is `pbMap f`. -/
 @[simp]
@@ -97,7 +97,7 @@ end
 
 /-- The inclusion `F k ×_S U ⟶ F k ×_S V` for affine opens `U ≤ V` of `S`. -/
 noncomputable def pbRes {U V : S.affineOpens} (h : U ≤ V) (k : K) :
-    pullback (p k) U.1.ι ⟶ pullback (p k) V.1.ι :=
+    pullback (p k) U.val.ι ⟶ pullback (p k) V.val.ι :=
   pullback.lift (pullback.fst _ _) (pullback.snd _ _ ≫ S.homOfLE h) (by
     rw [Category.assoc, Scheme.homOfLE_ι, pullback.condition])
 
@@ -118,15 +118,15 @@ variable [∀ k, IsAffineHom (p k)]
 
 /-- For an affine morphism `p k` and an affine open `U` of `S`, the scheme `F k ×_S U` is
 affine. -/
-instance (U : S.affineOpens) (k : K) : IsAffine (pullback (p k) U.1.ι) := by
-  have : IsAffine (U.1 : Scheme.{u}) := U.2
+instance (U : S.affineOpens) (k : K) : IsAffine (pullback (p k) U.val.ι) := by
+  have : IsAffine (U.val : Scheme.{u}) := U.property
   exact inferInstanceAs (IsAffine (pullback _ _))
 
 include hp in
 /-- The diagram `k ↦ F k ×_S U` of affine schemes has a limit. -/
 instance (U : S.affineOpens) : HasLimit (pbDiagram p hp U) := by
   have (k : K) : IsAffine ((pbDiagram p hp U).obj k) :=
-    inferInstanceAs (IsAffine (pullback (p k) U.1.ι))
+    inferInstanceAs (IsAffine (pullback (p k) U.val.ι))
   exact hasLimit_of_isAffine _
 
 /-! ### Projections to and lifts into the limits `lim_k (F k ×_S U)` -/
@@ -156,7 +156,7 @@ include hp
 
 /-- The `k`-th projection out of `lim_k (F k ×_S U)`. -/
 noncomputable def pbπ (U : S.affineOpens) (k : K) :
-    limit (pbDiagram p hp U) ⟶ pullback (p k) U.1.ι :=
+    limit (pbDiagram p hp U) ⟶ pullback (p k) U.val.ι :=
   limit.π (pbDiagram p hp U) k
 
 /-- The projections `pbπ` are compatible with the transition morphisms `pbMap`. -/
@@ -173,7 +173,7 @@ lemma pbπ_hom_ext {U : S.affineOpens} {Z : Scheme.{u}}
 
 /-- The morphism into `lim_k (F k ×_S U)` determined by a compatible family. -/
 noncomputable def pbLift (U : S.affineOpens) {Z : Scheme.{u}}
-    (q : ∀ k, Z ⟶ pullback (p k) U.1.ι)
+    (q : ∀ k, Z ⟶ pullback (p k) U.val.ι)
     (hq : ∀ {k l : K} (f : k ⟶ l), q k ≫ pbMap p hp U f = q l) :
     Z ⟶ limit (pbDiagram p hp U) :=
   limit.lift (pbDiagram p hp U) { pt := Z, π := { app := q, naturality := by simp [hq] } }
@@ -181,7 +181,7 @@ noncomputable def pbLift (U : S.affineOpens) {Z : Scheme.{u}}
 /-- The lift `pbLift q` followed by the projection `pbπ k` is `q k`. -/
 @[reassoc (attr := simp)]
 lemma pbLift_pbπ (U : S.affineOpens) {Z : Scheme.{u}}
-    (q : ∀ k, Z ⟶ pullback (p k) U.1.ι)
+    (q : ∀ k, Z ⟶ pullback (p k) U.val.ι)
     (hq : ∀ {k l : K} (f : k ⟶ l), q k ≫ pbMap p hp U f = q l) (k : K) :
     pbLift p hp U q hq ≫ pbπ p hp U k = q k :=
   limit.lift_π _ _
@@ -233,7 +233,7 @@ lemma pbπ_snd_eq (U : S.affineOpens) (k l : K) :
 
 /-- The structure morphism `lim_k (F k ×_S U) ⟶ U`. -/
 noncomputable def pbLimitHom (U : S.affineOpens) :
-    limit (pbDiagram p hp U) ⟶ (U.1 : Scheme.{u}) :=
+    limit (pbDiagram p hp U) ⟶ (U.val : Scheme.{u}) :=
   pbπ p hp U (Nonempty.some IsCofiltered.nonempty) ≫ pullback.snd _ _
 
 /-- The composite of `pbπ U k` with the projection to `U` is `pbLimitHom U`. -/
@@ -261,7 +261,7 @@ noncomputable def pbρ (U : S.affineOpens) (k : K) :
 of `U` into `S`. -/
 @[reassoc (attr := simp)]
 lemma pbρ_comp (U : S.affineOpens) (k : K) :
-    pbρ p hp U k ≫ p k = pbLimitHom p hp U ≫ U.1.ι := by
+    pbρ p hp U k ≫ p k = pbLimitHom p hp U ≫ U.val.ι := by
   rw [pbρ, Category.assoc, pullback.condition, ← Category.assoc, pbπ_snd]
 
 omit [IsCofiltered K] in
@@ -292,16 +292,16 @@ omit [IsCofiltered K] [∀ k, IsAffineHom (p k)] in
 /-- The morphisms `pullback.lift (r k) t` into `F k ×_S U` are compatible with the transition
 morphisms `pbMap`. -/
 lemma pbUniv_aux (U : S.affineOpens) {Z : Scheme.{u}} (r : ∀ k, Z ⟶ F.obj k)
-    (t : Z ⟶ (U.1 : Scheme.{u})) (hr : ∀ {k l : K} (f : k ⟶ l), r k ≫ F.map f = r l)
-    (ht : ∀ k, r k ≫ p k = t ≫ U.1.ι) {k l : K} (f : k ⟶ l) :
+    (t : Z ⟶ (U.val : Scheme.{u})) (hr : ∀ {k l : K} (f : k ⟶ l), r k ≫ F.map f = r l)
+    (ht : ∀ k, r k ≫ p k = t ≫ U.val.ι) {k l : K} (f : k ⟶ l) :
     pullback.lift (r k) t (ht k) ≫ pbMap p hp U f = pullback.lift (r l) t (ht l) := by
   apply pullback.hom_ext <;> simp [hr]
 
 /-- The morphism into `lim_k (F k ×_S U)` determined by a compatible family of morphisms to the
 `F k` together with a morphism to `U`. -/
 noncomputable def pbUniv (U : S.affineOpens) {Z : Scheme.{u}} (r : ∀ k, Z ⟶ F.obj k)
-    (t : Z ⟶ (U.1 : Scheme.{u})) (hr : ∀ {k l : K} (f : k ⟶ l), r k ≫ F.map f = r l)
-    (ht : ∀ k, r k ≫ p k = t ≫ U.1.ι) :
+    (t : Z ⟶ (U.val : Scheme.{u})) (hr : ∀ {k l : K} (f : k ⟶ l), r k ≫ F.map f = r l)
+    (ht : ∀ k, r k ≫ p k = t ≫ U.val.ι) :
     Z ⟶ limit (pbDiagram p hp U) :=
   pbLift p hp U (fun k ↦ pullback.lift (r k) t (ht k)) (pbUniv_aux p hp U r t hr ht)
 
@@ -309,8 +309,8 @@ omit [IsCofiltered K] in
 /-- The morphism `pbUniv r t` followed by `pbπ U k` is `pullback.lift (r k) t`. -/
 @[reassoc]
 lemma pbUniv_pbπ (U : S.affineOpens) {Z : Scheme.{u}} (r : ∀ k, Z ⟶ F.obj k)
-    (t : Z ⟶ (U.1 : Scheme.{u})) (hr : ∀ {k l : K} (f : k ⟶ l), r k ≫ F.map f = r l)
-    (ht : ∀ k, r k ≫ p k = t ≫ U.1.ι) (k : K) :
+    (t : Z ⟶ (U.val : Scheme.{u})) (hr : ∀ {k l : K} (f : k ⟶ l), r k ≫ F.map f = r l)
+    (ht : ∀ k, r k ≫ p k = t ≫ U.val.ι) (k : K) :
     pbUniv p hp U r t hr ht ≫ pbπ p hp U k = pullback.lift (r k) t (ht k) :=
   pbLift_pbπ p hp U (fun k ↦ pullback.lift (r k) t (ht k)) (pbUniv_aux p hp U r t hr ht) k
 
@@ -318,16 +318,16 @@ omit [IsCofiltered K] in
 /-- The morphism `pbUniv r t` followed by `pbρ U k` is `r k`. -/
 @[reassoc (attr := simp)]
 lemma pbUniv_pbρ (U : S.affineOpens) {Z : Scheme.{u}} (r : ∀ k, Z ⟶ F.obj k)
-    (t : Z ⟶ (U.1 : Scheme.{u})) (hr : ∀ {k l : K} (f : k ⟶ l), r k ≫ F.map f = r l)
-    (ht : ∀ k, r k ≫ p k = t ≫ U.1.ι) (k : K) :
+    (t : Z ⟶ (U.val : Scheme.{u})) (hr : ∀ {k l : K} (f : k ⟶ l), r k ≫ F.map f = r l)
+    (ht : ∀ k, r k ≫ p k = t ≫ U.val.ι) (k : K) :
     pbUniv p hp U r t hr ht ≫ pbρ p hp U k = r k := by
   rw [pbρ, ← Category.assoc, pbUniv_pbπ, pullback.lift_fst]
 
 /-- The morphism `pbUniv r t` followed by `pbLimitHom U` is `t`. -/
 @[reassoc (attr := simp)]
 lemma pbUniv_pbLimitHom (U : S.affineOpens) {Z : Scheme.{u}} (r : ∀ k, Z ⟶ F.obj k)
-    (t : Z ⟶ (U.1 : Scheme.{u})) (hr : ∀ {k l : K} (f : k ⟶ l), r k ≫ F.map f = r l)
-    (ht : ∀ k, r k ≫ p k = t ≫ U.1.ι) :
+    (t : Z ⟶ (U.val : Scheme.{u})) (hr : ∀ {k l : K} (f : k ⟶ l), r k ≫ F.map f = r l)
+    (ht : ∀ k, r k ≫ p k = t ≫ U.val.ι) :
     pbUniv p hp U r t hr ht ≫ pbLimitHom p hp U = t := by
   rw [← pbπ_snd p hp U (Nonempty.some (IsCofiltered.nonempty (C := K))), ← Category.assoc,
     pbUniv_pbπ, pullback.lift_snd]
@@ -339,7 +339,7 @@ over `U ⟶ V` is a pullback square. -/
 lemma isPullback_pbResLimit {U V : S.affineOpens} (h : U ≤ V) :
     IsPullback (pbResLimit p hp h) (pbLimitHom p hp U) (pbLimitHom p hp V) (S.homOfLE h) := by
   have key : ∀ (s : PullbackCone (pbLimitHom p hp V) (S.homOfLE h)) (k : K),
-      (s.fst ≫ pbρ p hp V k) ≫ p k = s.snd ≫ U.1.ι := by
+      (s.fst ≫ pbρ p hp V k) ≫ p k = s.snd ≫ U.val.ι := by
     intro s k
     rw [Category.assoc, pbρ_comp, s.condition_assoc, Scheme.homOfLE_ι]
   refine ⟨⟨pbResLimit_pbLimitHom p hp h⟩, ⟨PullbackCone.IsLimit.mk _
@@ -376,7 +376,7 @@ lemma pbResLimit_gluedι {U V : S.affineOpens} (h : U ≤ V) :
 /-- The inclusion of `lim_k (F k ×_S U)` into the glued scheme is the base change of `U ⊆ S`
 along the structure morphism of the glued scheme. -/
 lemma isPullback_gluedι (U : S.affineOpens) :
-    IsPullback (pbLimitHom p hp U) (gluedι p hp U) U.1.ι (gluingData p hp).toBase :=
+    IsPullback (pbLimitHom p hp U) (gluedι p hp U) U.val.ι (gluingData p hp).toBase :=
   (gluingData p hp).isPullback_natTrans_ι_toBase U
 
 /-- Two morphisms out of the glued scheme that agree after every inclusion `gluedι U` are
@@ -457,17 +457,17 @@ noncomputable instance : (coneCover p s).LocallyDirected :=
 
 /-- The inclusion of a member of the cone cover into the vertex of the cone. -/
 noncomputable def coneCoverFst (U : S.affineOpens) :
-    pullback (coneBase p s) U.1.ι ⟶ s.pt :=
+    pullback (coneBase p s) U.val.ι ⟶ s.pt :=
   pullback.fst _ _
 
 /-- The projection from a member of the cone cover to the corresponding affine open of `S`. -/
 noncomputable def coneCoverSnd (U : S.affineOpens) :
-    pullback (coneBase p s) U.1.ι ⟶ (U.1 : Scheme.{u}) :=
+    pullback (coneBase p s) U.val.ι ⟶ (U.val : Scheme.{u}) :=
   pullback.snd _ _
 
 /-- The transition morphism of the cone cover attached to an inclusion of affine opens. -/
 noncomputable def coneCoverTrans {U V : S.affineOpens} (h : U ≤ V) :
-    pullback (coneBase p s) U.1.ι ⟶ pullback (coneBase p s) V.1.ι :=
+    pullback (coneBase p s) U.val.ι ⟶ pullback (coneBase p s) V.val.ι :=
   pullback.map _ _ _ _ (𝟙 _) (S.homOfLE h) (𝟙 _) (by simp) (by simp)
 
 /-- The inclusion of the member of the cone cover indexed by `U` is `coneCoverFst p s U`. -/
@@ -480,7 +480,7 @@ lemma coneCover_trans_eq {U V : S.affineOpens} (h : U ⟶ V) :
 /-- The pullback square defining the member of the cone cover indexed by `U` commutes. -/
 @[reassoc]
 lemma coneCoverFst_comp (U : S.affineOpens) :
-    coneCoverFst p s U ≫ coneBase p s = coneCoverSnd p s U ≫ U.1.ι :=
+    coneCoverFst p s U ≫ coneBase p s = coneCoverSnd p s U ≫ U.val.ι :=
   pullback.condition
 
 /-- The transition morphism `coneCoverTrans h` commutes with the inclusions into `s.pt`. -/
@@ -509,12 +509,12 @@ omit [∀ k, IsAffineHom (p k)] in
 /-- The restriction of `s.π.app k` to the member of the cone cover indexed by `U`, followed by
 `p k`, equals `coneCoverSnd p s U` followed by the inclusion of `U` into `S`. -/
 lemma coneLocal_ht (s : Cone F) (U : S.affineOpens) (k : K) :
-    (coneCoverFst p s U ≫ s.π.app k) ≫ p k = coneCoverSnd p s U ≫ U.1.ι := by
+    (coneCoverFst p s U ≫ s.π.app k) ≫ p k = coneCoverSnd p s U ≫ U.val.ι := by
   rw [Category.assoc, cone_π_comp p hp s k, coneCoverFst_comp]
 
 /-- The local comparison morphism from a member of the cone cover to the local limit. -/
 noncomputable def coneLocal (s : Cone F) (U : S.affineOpens) :
-    pullback (coneBase p s) U.1.ι ⟶ limit (pbDiagram p hp U) :=
+    pullback (coneBase p s) U.val.ι ⟶ limit (pbDiagram p hp U) :=
   pbUniv p hp U (fun k ↦ coneCoverFst p s U ≫ s.π.app k) (coneCoverSnd p s U)
     (coneLocal_hr p s U) (coneLocal_ht p hp s U)
 
@@ -567,7 +567,7 @@ lemma coneDesc_unique (s : Cone F) (m : s.pt ⟶ (gluingData p hp).glued)
   change coneCoverFst p s U ≫ m = coneCoverFst p s U ≫ coneDesc p hp s
   rw [coneCoverFst_coneDesc]
   have hsq := isPullback_gluedι p hp U
-  have hw : coneCoverSnd p s U ≫ U.1.ι
+  have hw : coneCoverSnd p s U ≫ U.val.ι
       = (coneCoverFst p s U ≫ m) ≫ (gluingData p hp).toBase := by
     rw [Category.assoc, hbase, coneCoverFst_comp]
   have heq : hsq.lift _ _ hw = coneLocal p hp s U := by

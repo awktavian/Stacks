@@ -50,7 +50,7 @@ theorem mem_genericPoints_of_forall_specializes_eq [T0Space α] [QuasiSober α] 
     ⟨irreducibleComponent x, irreducibleComponent_mem_irreducibleComponents x⟩
   have hZ : (genericPoints.ofComponent Z : α) = x :=
     h _ ((genericPoints.isGenericPoint_ofComponent Z).specializes mem_irreducibleComponent)
-  exact hZ ▸ (genericPoints.ofComponent Z).2
+  exact hZ ▸ (genericPoints.ofComponent Z).property
 
 /-- On a sober space a point is a generic point of an irreducible component exactly when it
 has no generization but itself. -/
@@ -64,26 +64,26 @@ taken in the subspace `T`, which is sober because it is closed, and read in the 
 through the inclusion, a closed embedding. -/
 theorem exists_isGenericPoint_irreducibleComponents_iff [T0Space α] [QuasiSober α] {T : Set α}
     (hT : IsClosed T) (x : α) :
-    (∃ Z : irreducibleComponents T, IsGenericPoint x (Subtype.val '' Z.1)) ↔
+    (∃ Z : irreducibleComponents T, IsGenericPoint x (Subtype.val '' Z.val)) ↔
       x ∈ T ∧ ∀ y ∈ T, y ⤳ x → y = x := by
   have : QuasiSober T := hT.isClosedEmbedding_subtypeVal.quasiSober
   constructor
   · rintro ⟨Z, hZ⟩
     obtain ⟨⟨x', hx'⟩, -, rfl⟩ := hZ.mem
     have hmem : (⟨x', hx'⟩ : T) ∈ genericPoints T := by
-      have : closure ({⟨x', hx'⟩} : Set T) = Z.1 :=
+      have : closure ({⟨x', hx'⟩} : Set T) = Z.val :=
         Set.image_injective.mpr Subtype.val_injective <| by
           rw [← hT.isClosedEmbedding_subtypeVal.closure_image_eq, Set.image_singleton]
           exact hZ
       rw [genericPoints, Set.mem_ofPred_eq, this]
-      exact Z.2
+      exact Z.property
     exact ⟨hx', fun y hy hyx => congrArg Subtype.val <|
       forall_specializes_eq_of_mem_genericPoints hmem ⟨y, hy⟩
         ((subtype_specializes_iff _ _).mpr hyx)⟩
   · rintro ⟨hx, hmin⟩
     have hgen : (⟨x, hx⟩ : T) ∈ genericPoints T :=
       mem_genericPoints_of_forall_specializes_eq fun y hy =>
-        Subtype.ext (hmin y.1 y.2 ((subtype_specializes_iff _ _).mp hy))
+        Subtype.ext (hmin y.val y.property ((subtype_specializes_iff _ _).mp hy))
     refine ⟨genericPoints.component ⟨_, hgen⟩, ?_⟩
     rw [isGenericPoint_def, ← (genericPoints.isGenericPoint ⟨_, hgen⟩).def,
       ← hT.isClosedEmbedding_subtypeVal.closure_image_eq, Set.image_singleton]

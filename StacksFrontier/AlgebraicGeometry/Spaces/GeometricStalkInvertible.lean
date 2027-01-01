@@ -79,6 +79,9 @@ tag where it is proved.
 * [Stacks Project, Tag 08AH](https://stacks.math.columbia.edu/tag/08AH)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory Opposite
@@ -116,20 +119,20 @@ module.**  By Stacks 0B8K there is an `𝒪_X`-module `𝒩` with `ℒ ⊗ 𝒩 
 takes that isomorphism to a linear equivalence `ℒ_{x̄} ⊗ 𝒩_{x̄} ≃ 𝒪_{X, x̄}` of stalks, and a
 module admitting such a partner is invertible.  No hypothesis on the stalk ring is needed. -/
 theorem module_invertible_moduleStalk (X : AlgebraicSpaces B S hS)
-    (x : GeometricPoint B S hS X.1) (L : Modules.{u, u} B S hS X.1 X.2)
+    (x : GeometricPoint B S hS X.obj) (L : Modules.{u, u} B S hS X.obj X.property)
     (hL : IsInvertibleModule X L) :
     Module.Invertible
-      ↥(((etaleSitePoint B S hS X.1 x X.2).presheafFiber (A := CommRingCat.{u})).obj
+      ↥(((etaleSitePoint B S hS X.obj x X.property).presheafFiber (A := CommRingCat.{u})).obj
         (smallEtaleRingedTopos B S hS X).O.obj)
-      ↥(Stacks.moduleStalk (etaleSitePoint B S hS X.1 x X.2)
+      ↥(Stacks.moduleStalk (etaleSitePoint B S hS X.obj x X.property)
         (smallEtaleRingedTopos B S hS X).O L) := by
   obtain ⟨N, ⟨e⟩⟩ :=
     (Stacks.SheafOfModules.isInvertible_iff_exists_tensor_iso_unit L).mp hL
-  have hcomp := ((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS X.1 x X.2)
+  have hcomp := ((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS X.obj x X.property)
       (smallEtaleRingedTopos B S hS X).O).mapIso e).symm ≪≫
-    geometricModuleStalkTensorIso B S hS X.1 X.2 (smallEtaleRingedTopos B S hS X).O x L N
+    geometricModuleStalkTensorIso B S hS X.obj X.property (smallEtaleRingedTopos B S hS X).O x L N
   exact Module.Invertible.left (hcomp.symm ≪≫
-    Stacks.unitModuleStalkIso (etaleSitePoint B S hS X.1 x X.2)
+    Stacks.unitModuleStalkIso (etaleSitePoint B S hS X.obj x X.property)
       (smallEtaleRingedTopos B S hS X).O).toLinearEquiv
 
 /-- **The stalk of an invertible module at a point of the small étale site is free of rank
@@ -138,35 +141,35 @@ sheaf there is a local ring, being the étale local ring up to
 `AlgebraicGeometry.Space.pointStalkRingEquiv`, and the Picard group of a local ring is
 trivial. -/
 theorem nonempty_linearEquiv_moduleStalkLarge_of_isInvertibleModule
-    (X : AlgebraicSpaces B S hS) (x : GeometricPoint B S hS X.1)
-    (L : Modules.{u, u} B S hS X.1 X.2) (hL : IsInvertibleModule X L) :
-    Nonempty (↥(Stacks.moduleStalkLarge (etaleSitePoint B S hS X.1 x X.2)
+    (X : AlgebraicSpaces B S hS) (x : GeometricPoint B S hS X.obj)
+    (L : Modules.{u, u} B S hS X.obj X.property) (hL : IsInvertibleModule X L) :
+    Nonempty (↥(Stacks.moduleStalkLarge (etaleSitePoint B S hS X.obj x X.property)
         (smallEtaleRingedTopos B S hS X).O L) ≃ₗ[
-        ↥(((etaleSitePoint B S hS X.1 x X.2).presheafFiber (A := CommRingCat.{u})).obj
+        ↥(((etaleSitePoint B S hS X.obj x X.property).presheafFiber (A := CommRingCat.{u})).obj
           (smallEtaleRingedTopos B S hS X).O.obj)]
-      ↥(((etaleSitePoint B S hS X.1 x X.2).presheafFiber (A := CommRingCat.{u})).obj
+      ↥(((etaleSitePoint B S hS X.obj x X.property).presheafFiber (A := CommRingCat.{u})).obj
         (smallEtaleRingedTopos B S hS X).O.obj)) := by
-  let : IsLocalRing ↥(etaleLocalRing B S hS X.1 x) :=
-    isLocalRing_etaleLocalRing B S hS X.1 X.2 x
-  let : IsLocalRing ↥(((etaleSitePoint B S hS X.1 x X.2).presheafFiber
+  let : IsLocalRing ↥(etaleLocalRing B S hS X.obj x) :=
+    isLocalRing_etaleLocalRing B S hS X.obj X.property x
+  let : IsLocalRing ↥(((etaleSitePoint B S hS X.obj x X.property).presheafFiber
       (A := CommRingCat.{u})).obj (smallEtaleRingedTopos B S hS X).O.obj) :=
     (pointStalkRingEquiv B S hS X x).symm.isLocalRing
   have := module_invertible_moduleStalk B S hS X x L hL
   obtain ⟨g⟩ := Stacks.SheafOfModules.Invertible.nonempty_linearEquiv_of_module_invertible
-    ↥(((etaleSitePoint B S hS X.1 x X.2).presheafFiber (A := CommRingCat.{u})).obj
+    ↥(((etaleSitePoint B S hS X.obj x X.property).presheafFiber (A := CommRingCat.{u})).obj
       (smallEtaleRingedTopos B S hS X).O.obj)
-    ↥(Stacks.moduleStalk (etaleSitePoint B S hS X.1 x X.2)
+    ↥(Stacks.moduleStalk (etaleSitePoint B S hS X.obj x X.property)
       (smallEtaleRingedTopos B S hS X).O L)
-  exact ⟨(Stacks.moduleStalkLargeLinearEquiv (etaleSitePoint B S hS X.1 x X.2)
+  exact ⟨(Stacks.moduleStalkLargeLinearEquiv (etaleSitePoint B S hS X.obj x X.property)
     (smallEtaleRingedTopos B S hS X).O L).trans g⟩
 
-variable (X : AlgebraicSpaces B S hS) (x : GeometricPoint B S hS X.1)
-  (F : Modules.{u, u} B S hS X.1 X.2)
-  (g : ↥(Stacks.moduleStalkLarge (etaleSitePoint B S hS X.1 x X.2)
+variable (X : AlgebraicSpaces B S hS) (x : GeometricPoint B S hS X.obj)
+  (F : Modules.{u, u} B S hS X.obj X.property)
+  (g : ↥(Stacks.moduleStalkLarge (etaleSitePoint B S hS X.obj x X.property)
         (smallEtaleRingedTopos B S hS X).O F)
-      ≃ₗ[↥(((etaleSitePoint B S hS X.1 x X.2).presheafFiber (A := CommRingCat.{u})).obj
+      ≃ₗ[↥(((etaleSitePoint B S hS X.obj x X.property).presheafFiber (A := CommRingCat.{u})).obj
         (smallEtaleRingedTopos B S hS X).O.obj)]
-      ↥(((etaleSitePoint B S hS X.1 x X.2).presheafFiber (A := CommRingCat.{u})).obj
+      ↥(((etaleSitePoint B S hS X.obj x X.property).presheafFiber (A := CommRingCat.{u})).obj
         (smallEtaleRingedTopos B S hS X).O.obj))
 
 /-- **A trivialisation of the stalk before the extension of scalars gives one of the geometric
@@ -175,13 +178,13 @@ extension of scalars defining the geometric stalk is along the ring *equivalence
 `AlgebraicGeometry.Space.pointStalkRingEquiv`, so it changes neither the underlying additive
 group nor the property of being free of rank one. -/
 noncomputable def etaleLocalRingToGeometricModuleStalkAddEquiv :
-    ↥(etaleLocalRing B S hS X.1 x) ≃+ ↥(geometricModuleStalk B S hS X x F) :=
+    ↥(etaleLocalRing B S hS X.obj x) ≃+ ↥(geometricModuleStalk B S hS X x F) :=
   ((pointStalkRingEquiv B S hS X x).symm.toAddEquiv.trans g.symm.toAddEquiv).trans
     (geometricModuleStalkAddEquiv B S hS X x F)
 
 /-- The comparison is the trivialisation read through the two identifications of the stalks. -/
 theorem etaleLocalRingToGeometricModuleStalkAddEquiv_apply
-    (a : ↥(etaleLocalRing B S hS X.1 x)) :
+    (a : ↥(etaleLocalRing B S hS X.obj x)) :
     etaleLocalRingToGeometricModuleStalkAddEquiv B S hS X x F g a =
       geometricModuleStalkAddEquiv B S hS X x F
         (g.symm ((pointStalkRingEquiv B S hS X x).symm a)) :=
@@ -190,7 +193,7 @@ theorem etaleLocalRingToGeometricModuleStalkAddEquiv_apply
 /-- The comparison of the étale local ring with the geometric stalk is linear over the étale
 local ring. -/
 theorem etaleLocalRingToGeometricModuleStalkAddEquiv_smul
-    (a b : ↥(etaleLocalRing B S hS X.1 x)) :
+    (a b : ↥(etaleLocalRing B S hS X.obj x)) :
     etaleLocalRingToGeometricModuleStalkAddEquiv B S hS X x F g (a • b) =
       a • etaleLocalRingToGeometricModuleStalkAddEquiv B S hS X x F g b := by
   refine Eq.trans
@@ -212,9 +215,9 @@ theorem etaleLocalRingToGeometricModuleStalkAddEquiv_smul
 `𝒪_X`-module `ℒ` on an algebraic space `X` and a geometric point `x̄`, the stalk `ℒ_{x̄}` of
 Stacks 05VQ is isomorphic to the étale local ring `𝒪_{X, x̄}` as a module over it. -/
 theorem nonempty_linearEquiv_geometricModuleStalk_of_isInvertibleModule
-    (L : Modules.{u, u} B S hS X.1 X.2) (hL : IsInvertibleModule X L) :
-    Nonempty (↥(geometricModuleStalk B S hS X x L) ≃ₗ[↥(etaleLocalRing B S hS X.1 x)]
-      ↥(etaleLocalRing B S hS X.1 x)) := by
+    (L : Modules.{u, u} B S hS X.obj X.property) (hL : IsInvertibleModule X L) :
+    Nonempty (↥(geometricModuleStalk B S hS X x L) ≃ₗ[↥(etaleLocalRing B S hS X.obj x)]
+      ↥(etaleLocalRing B S hS X.obj x)) := by
   obtain ⟨h⟩ := nonempty_linearEquiv_moduleStalkLarge_of_isInvertibleModule B S hS X x L hL
   exact ⟨((etaleLocalRingToGeometricModuleStalkAddEquiv B S hS X x L h).toLinearEquiv
     (etaleLocalRingToGeometricModuleStalkAddEquiv_smul B S hS X x L h)).symm⟩

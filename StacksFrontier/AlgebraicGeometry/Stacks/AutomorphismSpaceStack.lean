@@ -58,7 +58,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 fibred in groupoids this is the automorphism presheaf `Isom(x, x)` of Stacks 04YP. -/
 abbrev autSpace (U : BigFppfOver B S hS)
     (x : (haveI := 𝒳.val.isFiberedInGroupoids.isFibered; 𝒳.val.val.p.Fiber U)) :
-    (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u :=
+    (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u :=
   letI : 𝒳.val.val.p.IsFibered := 𝒳.val.isFiberedInGroupoids.isFibered
   (Over.iteratedSliceBackward U).op ⋙ 𝒳.val.val.p.morPresheaf x x
 
@@ -71,13 +71,14 @@ def isomSpaceIsoAutSpace (U : BigFppfOver B S hS) (x : 𝒳.val.val.p.Fiber U) :
 
 /-- **The automorphism space of a point of an algebraic stack is an algebraic space.** -/
 theorem isAlgebraicSpace_autSpace (U : BigFppfOver B S hS) (x : 𝒳.val.val.p.Fiber U) :
-    IsAlgebraicSpace B U.left.1 U.left.2 (autSpace 𝒳 U x) := by
+    IsAlgebraicSpace B U.left.obj U.left.property (autSpace 𝒳 U x) := by
   have : 𝒳.val.val.p.IsFibered := 𝒳.val.isFiberedInGroupoids.isFibered
   obtain ⟨F, hF, ⟨e⟩⟩ := (hasRepresentableDiagonal_iff_isAlgebraicSpaceIsomPresheaf B S hS 𝒳.val).mp
     (SelfIntersection.hasRepresentableDiagonal_of_isAlgebraicStack B S hS 𝒳.val 𝒳.property) U x x
   let e' : F ≅ isomSpace B S hS 𝒳.val U x x :=
     ((Functor.FullyFaithful.ofFullyFaithful uliftFunctor.{u, u}).whiskeringRight _).preimageIso e
-  exact isAlgebraicSpace_of_iso B U.left.1 U.left.2 (e' ≪≫ isomSpaceIsoAutSpace 𝒳 U x).symm hF
+  exact isAlgebraicSpace_of_iso B U.left.obj U.left.property (e' ≪≫
+      isomSpaceIsoAutSpace 𝒳 U x).symm hF
 
 /-- **The automorphism space of a point is locally of finite presentation when the inertia is.**
 It is the base change of `ℐ_𝒳 ⟶ 𝒳` along the point. -/
@@ -85,9 +86,10 @@ theorem isLocallyOfFinitePresentation_autSpace
     (hI : AlgebraicStacks.IsLocallyOfFinitePresentation B S hS
       (inertiaProjectionAlgebraicStacks B S hS 𝒳))
     (U : BigFppfOver B S hS) (x : 𝒳.val.val.p.Fiber U) :
-    Space.IsLocallyOfFinitePresentation B U.left.1 U.left.2 (terminal.from (autSpace 𝒳 U x)) := by
+    Space.IsLocallyOfFinitePresentation B U.left.obj U.left.property (terminal.from
+        (autSpace 𝒳 U x)) := by
   have : 𝒳.val.val.p.IsFibered := 𝒳.val.isFiberedInGroupoids.isFibered
-  exact isLocallyOfFinitePresentation_terminal_of_iso B U.left.1 U.left.2
+  exact isLocallyOfFinitePresentation_terminal_of_iso B U.left.obj U.left.property
     (isomSpaceIsoAutSpace 𝒳 U x)
     ((isLocallyOfFinitePresentation_inertiaProjection_iff_isomSpace B S hS 𝒳).1 hI U x)
 

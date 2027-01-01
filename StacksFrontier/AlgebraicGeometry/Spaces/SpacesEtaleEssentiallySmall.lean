@@ -391,9 +391,9 @@ the spaces-étale topos of an algebraic space and its small étale topos, for sh
 valued in `Type u`. -/
 noncomputable def smallEtaleToposEquivTypeU (Z : AlgebraicSpaces B S hS) :
     Sheaf (SpacesEtale.topology B S hS Z) (Type u) ≌
-      Sheaf (SmallEtale.topology B S hS Z.1) (Type u) :=
+      Sheaf (SmallEtale.topology B S hS Z.obj) (Type u) :=
   ((comparisonFunctor B S hS Z).sheafPushforwardContinuous (Type u)
-    (SmallEtale.topology B S hS Z.1) (SpacesEtale.topology B S hS Z)).asEquivalence
+    (SmallEtale.topology B S hS Z.obj) (SpacesEtale.topology B S hS Z)).asEquivalence
 
 /-- **Stacks 03G2, part (3)** at the universe of the structure rings: the morphism of small étale
 topoi induced by a morphism `f : X ⟶ Y` of algebraic spaces, for sheaves of sets valued in
@@ -404,8 +404,8 @@ This is the descent of `AlgebraicGeometry.Space.smallToposMorphism`, which is st
 the sense of Stacks 01D3 declares its underlying topos. It is built exactly as that one is: the
 spaces-étale morphism of topoi, transported along the comparison equivalences of Stacks 03G1. -/
 noncomputable def smallToposMorphismTypeU :
-    MorphismOfTopoi (Sheaf (SmallEtale.topology B S hS X.1) (Type u))
-      (Sheaf (SmallEtale.topology B S hS Y.1) (Type u)) :=
+    MorphismOfTopoi (Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
+      (Sheaf (SmallEtale.topology B S hS Y.obj) (Type u)) :=
   (spacesToposMorphismTypeU B S hS f).transport
     (smallEtaleToposEquivTypeU B S hS X) (smallEtaleToposEquivTypeU B S hS Y)
 
@@ -414,12 +414,12 @@ comparison equivalences of Stacks 03G1, with the spaces-étale direct image at `
 identifies the descended morphism of topoi and is not an extra choice. -/
 noncomputable def smallToposMorphismTypeU_comparison :
     ((comparisonFunctor B S hS X).sheafPushforwardContinuous (Type u)
-          (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X)) ⋙
+          (SmallEtale.topology B S hS X.obj) (SpacesEtale.topology B S hS X)) ⋙
         (smallToposMorphismTypeU B S hS f).pushforward ≅
       ((spacesBaseChange B S hS f).functor.sheafPushforwardContinuous (Type u)
           (SpacesEtale.topology B S hS Y) (SpacesEtale.topology B S hS X)) ⋙
         (comparisonFunctor B S hS Y).sheafPushforwardContinuous (Type u)
-          (SmallEtale.topology B S hS Y.1) (SpacesEtale.topology B S hS Y) :=
+          (SmallEtale.topology B S hS Y.obj) (SpacesEtale.topology B S hS Y) :=
   MorphismOfTopoi.transport_pushforward_comparison _ _ _
 
 end Descent

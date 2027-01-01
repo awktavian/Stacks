@@ -135,7 +135,7 @@ theorem pushTheta_app_top_degreeSection (d : ℕ) {a : A} (ha : a ∈ 𝒜 d) :
       = resTop (tensorPowerModule T L (d : ℤ)) (intValue ψ d ⟨a, ha⟩)
           (ψ.coveringOpen.ι ''ᵁ (ψ.glued ⁻¹ᵁ ⊤)) := by
   refine TopCat.Sheaf.eq_of_locally_eq_of_isSheafPresheaf (ψ.pushLaurent (d : ℤ)).isSheaf
-    (ι := Idx 𝒜) (fun p => AlgebraicGeometry.Proj.basicOpen 𝒜 (p.1.2 : A))
+    (ι := Idx 𝒜) (fun p => AlgebraicGeometry.Proj.basicOpen 𝒜 (p.val.2 : A))
     (fun _ => le_top) ?_ ?_
   · intro z _
     have hz : z ∈ (⨆ p : Idx 𝒜, chartIncl 𝒜 p ''ᵁ ⊤) := by
@@ -143,14 +143,16 @@ theorem pushTheta_app_top_degreeSection (d : ℕ) {a : A} (ha : a ∈ 𝒜 d) :
       trivial
     obtain ⟨p, hp⟩ := TopologicalSpace.Opens.mem_iSup.mp hz
     refine TopologicalSpace.Opens.mem_iSup.mpr ⟨p, ?_⟩
-    rwa [Stacks.AlgebraicGeometry.ProjChartGradedTheta.awayι_image_top 𝒜 p.1.2.2 p.2] at hp
+    rwa [Stacks.AlgebraicGeometry.ProjChartGradedTheta.awayι_image_top 𝒜 p.val.2.property
+        p.property] at hp
   · intro p
     refine Eq.trans (Stacks.AlgebraicGeometry.ModuleLimits.Hom_app_presheaf_map
       (pushTheta 𝒜 ψ (d : ℤ)) le_top (degreeSection 𝒜 d ⟨a, ha⟩)) ?_
     refine Eq.trans (pushTheta_app_basicOpen 𝒜 ψ (d : ℤ) p _) ?_
-    refine Eq.trans (chartTargetIso_inv_apply 𝒜 ψ (d : ℤ) (p.1.2 : A) _) ?_
-    refine Eq.trans (intChartSection_mk_one ψ p.1.2.2 (ψ.chartOpen_eq p.1.2.2 p.2).le p.2 d ha _
-      (coe_sectionsTwistEquivGradedPiece_degreeSection 𝒜 p.1.2.2 p.2 d ⟨a, ha⟩)) ?_
+    refine Eq.trans (chartTargetIso_inv_apply 𝒜 ψ (d : ℤ) (p.val.2 : A) _) ?_
+    refine Eq.trans (intChartSection_mk_one ψ p.val.2.property
+        (ψ.chartOpen_eq p.val.2.property p.property).le p.property d ha _
+      (coe_sectionsTwistEquivGradedPiece_degreeSection 𝒜 p.val.2.property p.property d ⟨a, ha⟩)) ?_
     exact (res_resTop (tensorPowerModule T L (d : ℤ)) (intValue ψ d ⟨a, ha⟩)
       (homOfLE (Scheme.Hom.image_mono _ (Scheme.Hom.preimage_mono _ le_top)))).symm
 
@@ -271,9 +273,9 @@ theorem eq_coveringOpen_of_isClauseOne {U' : T.Opens}
     exact ψ.nonvanishingOpenAt_le_coveringOpen_of_pos hg hm hmem
   · obtain ⟨k, g, hg⟩ := ψ.exists_mem_nonvanishingOpenAt_of_mem_coveringOpen hx
     have hmem : x ∈ U'.ι ''ᵁ (r' ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 (g : A)) := by
-      rwa [h1 g.2 (Nat.succ_pos k)]
+      rwa [h1 g.property (Nat.succ_pos k)]
     obtain ⟨y, -, rfl⟩ := hmem
-    exact y.2
+    exact y.property
 
 /-- **The twist-side identity behind the ring maps**: on `D₊(f)`, the section of `𝒪_X(je)`
 attached to `a ∈ A_{je}` is `a / f ^ j` times the one attached to `f ^ j`. -/
@@ -385,15 +387,15 @@ variable {σ : Type w} {A : Type u} [CommRing A] [SetLike σ A] [AddSubgroupClas
 ring maps on the fractions `a / f ^ j` are equal.** -/
 theorem eq_of_appLE_eq_proj {Y : Scheme.{u}} {Φ Φ' : Y ⟶ AlgebraicGeometry.Proj 𝒜}
     (W : Idx 𝒜 → Y.Opens)
-    (hW : ∀ p : Idx 𝒜, Φ ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 (p.1.2 : A) = W p)
-    (hW' : ∀ p : Idx 𝒜, Φ' ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 (p.1.2 : A) = W p)
-    (happ : ∀ (p : Idx 𝒜) (j : ℕ) (a : A) (ha : a ∈ 𝒜 (j • p.1.1)),
-      Φ.appLE (AlgebraicGeometry.Proj.basicOpen 𝒜 (p.1.2 : A)) (W p) (hW p).ge
-          ((AlgebraicGeometry.Proj.awayToSection 𝒜 (p.1.2 : A)).hom
-            (Away.mk 𝒜 p.1.2.2 j a ha)) =
-        Φ'.appLE (AlgebraicGeometry.Proj.basicOpen 𝒜 (p.1.2 : A)) (W p) (hW' p).ge
-          ((AlgebraicGeometry.Proj.awayToSection 𝒜 (p.1.2 : A)).hom
-            (Away.mk 𝒜 p.1.2.2 j a ha))) :
+    (hW : ∀ p : Idx 𝒜, Φ ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 (p.val.2 : A) = W p)
+    (hW' : ∀ p : Idx 𝒜, Φ' ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 (p.val.2 : A) = W p)
+    (happ : ∀ (p : Idx 𝒜) (j : ℕ) (a : A) (ha : a ∈ 𝒜 (j • p.val.1)),
+      Φ.appLE (AlgebraicGeometry.Proj.basicOpen 𝒜 (p.val.2 : A)) (W p) (hW p).ge
+          ((AlgebraicGeometry.Proj.awayToSection 𝒜 (p.val.2 : A)).hom
+            (Away.mk 𝒜 p.val.2.property j a ha)) =
+        Φ'.appLE (AlgebraicGeometry.Proj.basicOpen 𝒜 (p.val.2 : A)) (W p) (hW' p).ge
+          ((AlgebraicGeometry.Proj.awayToSection 𝒜 (p.val.2 : A)).hom
+            (Away.mk 𝒜 p.val.2.property j a ha))) :
     Φ = Φ' := by
   refine Scheme.hom_ext_of_forall _ _ fun y => ?_
   obtain ⟨m, g, hm, hg, hyg, -⟩ :=
@@ -402,18 +404,20 @@ theorem eq_of_appLE_eq_proj {Y : Scheme.{u}} {Φ Φ' : Y ⟶ AlgebraicGeometry.P
   let p : Idx 𝒜 := ⟨⟨m, ⟨g, hg⟩⟩, hm⟩
   have hy : y ∈ W p := (hW p) ▸ hyg
   refine ⟨W p, hy, ?_⟩
-  have : IsAffine (AlgebraicGeometry.Proj.basicOpen 𝒜 (p.1.2 : A)).toScheme :=
-    AlgebraicGeometry.Proj.isAffineOpen_basicOpen 𝒜 (p.1.2 : A) p.1.2.2 p.2
-  have hmor : Φ.appLE (AlgebraicGeometry.Proj.basicOpen 𝒜 (p.1.2 : A)) (W p) (hW p).ge =
-      Φ'.appLE (AlgebraicGeometry.Proj.basicOpen 𝒜 (p.1.2 : A)) (W p) (hW' p).ge := by
+  have : IsAffine (AlgebraicGeometry.Proj.basicOpen 𝒜 (p.val.2 : A)).toScheme :=
+    AlgebraicGeometry.Proj.isAffineOpen_basicOpen 𝒜 (p.val.2 : A) p.val.2.property p.property
+  have hmor : Φ.appLE (AlgebraicGeometry.Proj.basicOpen 𝒜 (p.val.2 : A)) (W p) (hW p).ge =
+      Φ'.appLE (AlgebraicGeometry.Proj.basicOpen 𝒜 (p.val.2 : A)) (W p) (hW' p).ge := by
     ext z
-    obtain ⟨n, a, ha, hmk⟩ := Away.mk_surjective 𝒜 p.1.2.2
-      ((AlgebraicGeometry.Proj.basicOpenIsoAway 𝒜 (p.1.2 : A) p.1.2.2 p.2).inv z)
-    have hz : (AlgebraicGeometry.Proj.awayToSection 𝒜 (p.1.2 : A)).hom
-        (Away.mk 𝒜 p.1.2.2 n a ha) = z := by
-      rw [← AlgebraicGeometry.Proj.basicOpenIsoAway_hom 𝒜 (p.1.2 : A) p.1.2.2 p.2, hmk]
+    obtain ⟨n, a, ha, hmk⟩ := Away.mk_surjective 𝒜 p.val.2.property
+      ((AlgebraicGeometry.Proj.basicOpenIsoAway 𝒜 (p.val.2 : A) p.val.2.property p.property).inv z)
+    have hz : (AlgebraicGeometry.Proj.awayToSection 𝒜 (p.val.2 : A)).hom
+        (Away.mk 𝒜 p.val.2.property n a ha) = z := by
+      rw [← AlgebraicGeometry.Proj.basicOpenIsoAway_hom 𝒜 (p.val.2 : A) p.val.2.property
+          p.property, hmk]
       exact ConcreteCategory.congr_hom
-        (AlgebraicGeometry.Proj.basicOpenIsoAway 𝒜 (p.1.2 : A) p.1.2.2 p.2).inv_hom_id z
+        (AlgebraicGeometry.Proj.basicOpenIsoAway 𝒜 (p.val.2 : A) p.val.2.property
+            p.property).inv_hom_id z
     rw [← hz]
     exact happ p n a ha
   rw [← Scheme.Hom.resLE_comp_ι Φ (hW p).ge, ← Scheme.Hom.resLE_comp_ι Φ' (hW' p).ge]
@@ -431,23 +435,26 @@ theorem eq_glued_of_isClause {r' : ψ.coveringOpen.toScheme ⟶ AlgebraicGeometr
         (Stacks.AlgebraicGeometry.ProjConeTwist.integerTwistAlgebra 𝒜))
       (laurentOn L ψ.coveringOpen)} (h1 : IsClauseOne ψ r') (h2 : IsClauseTwo ψ r' θ') :
     r' = ψ.glued := by
-  have hW : ∀ p : Idx 𝒜, r' ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 (p.1.2 : A)
-      = ψ.glued ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 (p.1.2 : A) := fun p =>
+  have hW : ∀ p : Idx 𝒜, r' ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 (p.val.2 : A)
+      = ψ.glued ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 (p.val.2 : A) := fun p =>
     Scheme.Hom.image_injective ψ.coveringOpen.ι
-      ((h1 p.1.2.2 p.2).trans (isClauseOne_glued ψ p.1.2.2 p.2).symm)
-  refine eq_of_appLE_eq_proj (fun p => ψ.glued ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 (p.1.2 : A))
+      ((h1 p.val.2.property p.property).trans
+          (isClauseOne_glued ψ p.val.2.property p.property).symm)
+  refine eq_of_appLE_eq_proj (fun p => ψ.glued ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 (p.val.2 : A))
     hW (fun _ => rfl) fun p j a ha => ?_
-  have ha' : a ∈ 𝒜 (j * p.1.1) := by simpa [smul_eq_mul] using ha
-  have hx := resTop_intValue_eq_smul h2 p.1.2.2 p.2 (hW p) j ha' ha
-  have hy := resTop_intValue_eq_smul (isClauseTwo_theta ψ) p.1.2.2 p.2 rfl j ha' ha
-  have hV : ψ.coveringOpen.ι ''ᵁ (ψ.glued ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 (p.1.2 : A))
-      ≤ nonvanishingOpen T (tensorPowerModule T L ((j * p.1.1 : ℕ) : ℤ))
-          (intValue ψ (j * p.1.1)
-            ⟨(p.1.2 : A) ^ j, Stacks.MorphismToProj.HomogeneousRatios.pow_mem p.1.2.2 j⟩) :=
-    Stacks.AlgebraicGeometry.ProjChartGradedDivision.le_nonvanishingOpen_intValue_pow ψ p.1.2.2
-      (ψ.chartOpen_eq p.1.2.2 p.2).le j
+  have ha' : a ∈ 𝒜 (j * p.val.1) := by simpa [smul_eq_mul] using ha
+  have hx := resTop_intValue_eq_smul h2 p.val.2.property p.property (hW p) j ha' ha
+  have hy := resTop_intValue_eq_smul (isClauseTwo_theta ψ) p.val.2.property p.property rfl j ha' ha
+  have hV : ψ.coveringOpen.ι ''ᵁ (ψ.glued ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 (p.val.2 : A))
+      ≤ nonvanishingOpen T (tensorPowerModule T L ((j * p.val.1 : ℕ) : ℤ))
+          (intValue ψ (j * p.val.1)
+            ⟨(p.val.2 : A) ^ j,
+                Stacks.MorphismToProj.HomogeneousRatios.pow_mem p.val.2.property j⟩) :=
+    Stacks.AlgebraicGeometry.ProjChartGradedDivision.le_nonvanishingOpen_intValue_pow ψ
+      p.val.2.property
+      (ψ.chartOpen_eq p.val.2.property p.property).le j
   have hxy := Stacks.AlgebraicGeometry.ProjSectionsUnique.eq_of_smul_restrict_eq
-    (tensorPowerModule T L ((j * p.1.1 : ℕ) : ℤ)) _ hV hx hy
+    (tensorPowerModule T L ((j * p.val.1 : ℕ) : ℤ)) _ hV hx hy
   exact (ConcreteCategory.bijective_of_isIso
     (ψ.coveringOpen.ι.appIso _).inv).1 hxy
 
@@ -463,35 +470,36 @@ pullbacks of sections over the standard opens `D₊(f)`, `f` homogeneous of posi
 theorem hom_ext_of_pullbackSection_basicOpen {Y : Scheme.{u}}
     (g : Y ⟶ AlgebraicGeometry.Proj 𝒜) {M : (AlgebraicGeometry.Proj 𝒜).Modules} {N : Y.Modules}
     {α β : (Scheme.Modules.pullback g).obj M ⟶ N}
-    (h : ∀ (p : Idx 𝒜) (s : Γ(M, AlgebraicGeometry.Proj.basicOpen 𝒜 (p.1.2 : A))),
-      α.app (g ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 (p.1.2 : A))
+    (h : ∀ (p : Idx 𝒜) (s : Γ(M, AlgebraicGeometry.Proj.basicOpen 𝒜 (p.val.2 : A))),
+      α.app (g ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 (p.val.2 : A))
           (pullbackSectionHom g M _ _ le_rfl s)
-        = β.app (g ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 (p.1.2 : A))
+        = β.app (g ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 (p.val.2 : A))
           (pullbackSectionHom g M _ _ le_rfl s)) :
     α = β := by
   refine Stacks.AlgebraicGeometry.ModuleLimits.hom_ext_of_pullbackSection g fun U a => ?_
   refine TopCat.Sheaf.eq_of_locally_eq_of_isSheafPresheaf N.isSheaf
-    (ι := {p : Idx 𝒜 // AlgebraicGeometry.Proj.basicOpen 𝒜 (p.1.2 : A) ≤ U})
-    (fun p => g ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 (p.1.1.2 : A))
-    (fun p => Scheme.Hom.preimage_mono _ p.2) ?_ ?_
+    (ι := {p : Idx 𝒜 // AlgebraicGeometry.Proj.basicOpen 𝒜 (p.val.2 : A) ≤ U})
+    (fun p => g ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 (p.val.val.2 : A))
+    (fun p => Scheme.Hom.preimage_mono _ p.property) ?_ ?_
   · intro y hy
     obtain ⟨m, b, hm, hb, hyb, hbU⟩ :=
       Stacks.AlgebraicGeometry.ProjShared.exists_basicOpen_homogeneous_le 𝒜 hy
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨⟨⟨m, ⟨b, hb⟩⟩, hm⟩, hbU⟩, hyb⟩
   · intro p
     have hres : ∀ γ : (Scheme.Modules.pullback g).obj M ⟶ N,
-        N.presheaf.map (homOfLE (Scheme.Hom.preimage_mono g p.2)).op
+        N.presheaf.map (homOfLE (Scheme.Hom.preimage_mono g p.property)).op
             (γ.app (g ⁻¹ᵁ U) (pullbackSectionHom g M U (g ⁻¹ᵁ U) le_rfl a))
-          = γ.app (g ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 (p.1.1.2 : A))
-              (pullbackSectionHom g M _ _ le_rfl (M.presheaf.map (homOfLE p.2).op a)) := by
+          = γ.app (g ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 (p.val.val.2 : A))
+              (pullbackSectionHom g M _ _ le_rfl (M.presheaf.map (homOfLE p.property).op a)) := by
       intro γ
       refine (Stacks.AlgebraicGeometry.ProjChartRatioPullback.app_map γ _ _).symm.trans ?_
       refine congrArg (γ.app _) ?_
       refine (Stacks.AlgebraicGeometry.ProjChartRatioPullback.map_pullbackSectionHom g M U _ _
-        (homOfLE (Scheme.Hom.preimage_mono g p.2)) le_rfl (Scheme.Hom.preimage_mono g p.2)
+        (homOfLE (Scheme.Hom.preimage_mono g p.property)) le_rfl
+            (Scheme.Hom.preimage_mono g p.property)
         a).trans ?_
-      exact (pullbackSectionHom_map g M U _ p.2 _ le_rfl _ a).symm
-    exact (hres α).trans ((h p.1 _).trans (hres β).symm)
+      exact (pullbackSectionHom_map g M U _ p.property _ le_rfl _ a).symm
+    exact (hres α).trans ((h p.val _).trans (hres β).symm)
 
 variable {T : Scheme.{u}} {L : T.Modules} [Stacks.Ample.IsInvertibleModule T L]
   {ψ : GradedSections 𝒜 L} {U' : T.Opens} {r' : U'.toScheme ⟶ AlgebraicGeometry.Proj 𝒜}
@@ -606,10 +614,10 @@ theorem eq_theta_of_isClauseTwo
     θ'' = theta 𝒜 ψ := by
   refine SheafOfModules.GradedAlgebra.Hom.ext fun n => ?_
   refine hom_ext_of_pullbackSection_basicOpen ψ.glued fun p s => ?_
-  exact (app_pullbackSection_eq_intChartSection h2 p.1.2.2 p.2
-      (ψ.chartOpen_eq p.1.2.2 p.2).le n s).trans
-    (app_pullbackSection_eq_intChartSection (isClauseTwo_theta ψ) p.1.2.2 p.2
-      (ψ.chartOpen_eq p.1.2.2 p.2).le n s).symm
+  exact (app_pullbackSection_eq_intChartSection h2 p.val.2.property p.property
+      (ψ.chartOpen_eq p.val.2.property p.property).le n s).trans
+    (app_pullbackSection_eq_intChartSection (isClauseTwo_theta ψ) p.val.2.property p.property
+      (ψ.chartOpen_eq p.val.2.property p.property).le n s).symm
 
 end ThetaUnique
 
@@ -677,10 +685,10 @@ theorem theta_map_one :
     (fun _ => inf_le_left) ?_ fun p => ?_
   · intro x hx
     obtain ⟨y, hyW, rfl⟩ := hx
-    obtain ⟨k, g, hg⟩ := ψ.exists_mem_nonvanishingOpenAt_of_mem_coveringOpen y.2
+    obtain ⟨k, g, hg⟩ := ψ.exists_mem_nonvanishingOpenAt_of_mem_coveringOpen y.property
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨k, g⟩, ⟨⟨y, hyW, rfl⟩, hg⟩⟩
   · refine Eq.trans (res_resTop _ _ _) ?_
-    refine Eq.trans (resTop_intValue_one ψ p.2.2 inf_le_right) ?_
+    refine Eq.trans (resTop_intValue_one ψ p.2.property inf_le_right) ?_
     exact (PresheafOfModules.sections_property _ _).symm
 
 /-- **`θ` as a unital map of `ℤ`-graded `𝒪_{U(ψ)}`-algebras.** -/

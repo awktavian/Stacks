@@ -84,19 +84,19 @@ theorem unitSubmodule_idealSheafDataOfChart_obj_affine
     (X : AlgebraicSpaces B S hS)
     (N : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
     (hN : IsCartesianOnAffineCharts N.toSheafOfModules)
-    (A : SmallEtale B S hS X.1) (V : (chartScheme A).affineOpens) :
-    (idealSheafDataOfChart B S hS X N hN A).unitSubmodule.toSubmodule.obj (op V.1) =
-      Ideal.map (openChartTopRingHom B S hS X A V.1)
-        (N.obj (op (openChart B S hS X.1 A V.1))) :=
+    (A : SmallEtale B S hS X.obj) (V : (chartScheme A).affineOpens) :
+    (idealSheafDataOfChart B S hS X N hN A).unitSubmodule.toSubmodule.obj (op V.val) =
+      Ideal.map (openChartTopRingHom B S hS X A V.val)
+        (N.obj (op (openChart B S hS X.obj A V.val))) :=
   Scheme.IdealSheafData.unitSubmodule_obj_affine _ V
 
 /-- The submodule of `𝒪_A` cut out by the kernel of pullback of regular functions along the closed
 immersion of schemes `Z ×_X A ⟶ A` is the submodule cut out by the sheaf of ideals that the
 defining ideal sheaf `𝓘_Z` of Stacks 03MB induces on the chart `A`. -/
 theorem unitSubmodule_ker_rep_snd
-    (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.1)
-    (A : SmallEtale B S hS X.1) :
-    (((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd A.1.hom)).ker).unitSubmodule =
+    (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.obj)
+    (A : SmallEtale B S hS X.obj) :
+    (((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd A.obj.hom)).ker).unitSubmodule =
       (idealSheafDataOfChart B S hS X (definingIdealSheaf B S hS X Z)
         (definingIdealSheaf_isCartesianOnAffineCharts B S hS X Z) A).unitSubmodule :=
   congrArg Scheme.IdealSheafData.unitSubmodule
@@ -107,12 +107,13 @@ theorem unitSubmodule_ker_rep_snd
 `AlgebraicGeometry.Space.definingIdealAt` of `Z` at the étale chart cut out by `V`, transported
 along `AlgebraicGeometry.Scheme.Opens.topIso`. -/
 theorem unitSubmodule_ker_rep_snd_obj_affine
-    (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.1)
-    (A : SmallEtale B S hS X.1) (V : (chartScheme A).affineOpens) :
-    (((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd A.1.hom)).ker).unitSubmodule.toSubmodule.obj
-        (op V.1) =
-      Ideal.map (openChartTopRingHom B S hS X A V.1)
-        (definingIdealAt B S hS X Z (op (openChart B S hS X.1 A V.1))) := by
+    (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.obj)
+    (A : SmallEtale B S hS X.obj) (V : (chartScheme A).affineOpens) :
+    (((BigFppfOver.toScheme B S hS).map
+        (Z.property.2.rep.snd A.obj.hom)).ker).unitSubmodule.toSubmodule.obj
+        (op V.val) =
+      Ideal.map (openChartTopRingHom B S hS X A V.val)
+        (definingIdealAt B S hS X Z (op (openChart B S hS X.obj A V.val))) := by
   rw [unitSubmodule_ker_rep_snd B S hS X Z A]
   exact unitSubmodule_idealSheafDataOfChart_obj_affine B S hS X
     (definingIdealSheaf B S hS X Z)
@@ -125,12 +126,12 @@ theorem eq_unitSubmodule_idealSheafDataOfChart_of_obj_affine
     (X : AlgebraicSpaces B S hS)
     (N : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
     (hN : IsCartesianOnAffineCharts N.toSheafOfModules)
-    (A : SmallEtale B S hS X.1)
+    (A : SmallEtale B S hS X.obj)
     (P : (SheafOfModules.unit (chartScheme A).ringCatSheaf).Submodule)
     (h : ∀ V : (chartScheme A).affineOpens,
-      P.toSubmodule.obj (op V.1) =
-        Ideal.map (openChartTopRingHom B S hS X A V.1)
-          (N.obj (op (openChart B S hS X.1 A V.1)))) :
+      P.toSubmodule.obj (op V.val) =
+        Ideal.map (openChartTopRingHom B S hS X A V.val)
+          (N.obj (op (openChart B S hS X.obj A V.val)))) :
     P = (idealSheafDataOfChart B S hS X N hN A).unitSubmodule :=
   Scheme.Modules.submodule_eq_of_obj_affineOpens_eq P _ fun V =>
     (h V).trans

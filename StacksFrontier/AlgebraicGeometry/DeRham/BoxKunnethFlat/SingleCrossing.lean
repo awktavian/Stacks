@@ -35,10 +35,8 @@ open scoped CategoryTheory.Prod
 
 universe u
 
-attribute [local implicit_reducible] TopCat.Sheaf StacksDraft.KFlat.modulePullback
-  StacksDraft.KFlat.modulePushforward CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf Stacks.SheafOfModules.Tensor.ringSheaf
-  TopCat.Presheaf.IsSheaf
+attribute [local implicit_reducible] StacksDraft.KFlat.modulePullback
+  StacksDraft.KFlat.modulePushforward Stacks.SheafOfModules.Tensor.ringSheaf
 
 namespace Stacks.Cohomology.KunnethNaive
 
@@ -367,7 +365,7 @@ theorem pushforward_tensor_single_eq :
       ((Stacks.Cohomology.BoxKunneth.boxProductRelativeCurried a b).obj
         (((HomologicalComplex.single _ (ComplexShape.up ℤ) i).obj F).X i)).obj
         (((HomologicalComplex.single _ (ComplexShape.up ℤ) j).obj G).X j) := by
-  show (StacksDraft.KFlat.modulePushforward (toInverseImageBase (pullback.fst a b ≫ a))).obj
+  change (StacksDraft.KFlat.modulePushforward (toInverseImageBase (pullback.fst a b ≫ a))).obj
       (((Stacks.SheafOfModules.Tensor.sheafTensor (pullback a b).toRingedSpace.sheaf).obj
           ((StacksDraft.KFlat.modulePullback (pullback.fst a b).toLRSHom.toShHom).obj
         (((HomologicalComplex.single X.Modules (ComplexShape.up ℤ) i).obj F.module).X i))).obj

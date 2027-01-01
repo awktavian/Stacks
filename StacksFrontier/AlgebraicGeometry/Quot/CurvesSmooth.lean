@@ -411,10 +411,10 @@ private theorem isOpen_setOf_isSmoothAt_and_hasRelativeDimensionAt (X : CurveFam
           Space.HasRelativeDimensionAt ((1 : ℕ) : ℕ∞) B integerBase hZ X.toBase.hom x} =
       ⋃ V : {V : Subfunctor X.total.obj // Space.IsOpenSubspace B integerBase hZ V ∧
           Space.IsSmooth B integerBase hZ (V.ι ≫ X.toBase.hom)},
-        Space.pointsMap B integerBase hZ V.1.toFunctor V.1.ι ''
-          {v : Space.points B integerBase hZ V.1.toFunctor |
+        Space.pointsMap B integerBase hZ V.val.toFunctor V.val.ι ''
+          {v : Space.points B integerBase hZ V.val.toFunctor |
             Space.HasRelativeDimensionAt ((1 : ℕ) : ℕ∞) B integerBase hZ
-              (V.1.ι ≫ X.toBase.hom) v} := by
+              (V.val.ι ≫ X.toBase.hom) v} := by
     ext x
     constructor
     · rintro ⟨⟨V, hV, p, hp, hVf⟩, hdim⟩
@@ -424,15 +424,15 @@ private theorem isOpen_setOf_isSmoothAt_and_hasRelativeDimensionAt (X : CurveFam
         (schemeSpace X.base).property p).mpr (hp ▸ hdim)
     · intro hx
       obtain ⟨V, p, hdim, hp⟩ := Set.mem_iUnion.mp hx
-      refine ⟨⟨V.1, V.2.1, p, hp, V.2.2⟩, hp ▸ ?_⟩
-      exact (Space.hasRelativeDimensionAt_comp_iff B integerBase hZ _ V.1.ι X.toBase.hom
-        (AlgebraicGeometry.Space.presheaf_etale_ι_of_isOpenSubspace B integerBase hZ _ V.2.1)
-        V.2.1.1 (schemeSpace X.base).property p).mp hdim
+      refine ⟨⟨V.val, V.property.1, p, hp, V.property.2⟩, hp ▸ ?_⟩
+      exact (Space.hasRelativeDimensionAt_comp_iff B integerBase hZ _ V.val.ι X.toBase.hom
+        (AlgebraicGeometry.Space.presheaf_etale_ι_of_isOpenSubspace B integerBase hZ _ V.property.1)
+        V.property.1.1 (schemeSpace X.base).property p).mp hdim
   rw [hEq]
   exact isOpen_iUnion fun V =>
-    Space.isOpenMap_pointsMap_of_isOpenImmersion B integerBase hZ V.1.ι V.2.1.2 _
-      (isOpen_setOf_hasRelativeDimensionAt_of_isSmooth B hZ V.2.1.1
-        (schemeSpace X.base).property (V.1.ι ≫ X.toBase.hom) V.2.2 _)
+    Space.isOpenMap_pointsMap_of_isOpenImmersion B integerBase hZ V.val.ι V.property.1.2 _
+      (isOpen_setOf_hasRelativeDimensionAt_of_isSmooth B hZ V.property.1.1
+        (schemeSpace X.base).property (V.val.ι ≫ X.toBase.hom) V.property.2 _)
 
 /-- **Stacks 0DZZ.** For any family of curves the locus in the base over which the family is
 smooth and has relative dimension one is open.

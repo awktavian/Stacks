@@ -92,7 +92,8 @@ What they reduce condition (4) to is exactly **one step**, the hypothesis `h_aff
 
 **That step is proved**, for a stack quasi-separated over a quasi-separated base scheme, as
 `AlgebraicGeometry.Stack.exists_affine_dominating` in
-`StacksFrontier/AlgebraicGeometry/Stacks/ColimitsOfCohomologyEqualizerAffineCover.lean`, so condition
+`StacksFrontier/AlgebraicGeometry/Stacks/ColimitsOfCohomologyEqualizerAffineCover.lean`, so
+condition
 (4) for the fppf site is proved there and with it the fppf assertion of Stacks 0GQV. What follows
 records why that step is not obtained the way condition (3) is.
 
@@ -158,8 +159,8 @@ With it available,
 `.isIso_colimit_post_rightDerived_globalSections_fppf_of_exists_affine_dominating` below is the
 full assertion of **Stacks 0GQV** for a quasi-compact algebraic stack quasi-separated over a
 quasi-separated base scheme, condition (3) of Stacks 0GN4 having been proved in
-`StacksFrontier/AlgebraicGeometry/Stacks/ColimitsOfCohomologyProductAffineCover.lean`; that assertion
-with `h_affine_dominating` discharged is
+`StacksFrontier/AlgebraicGeometry/Stacks/ColimitsOfCohomologyProductAffineCover.lean`; that
+assertion with `h_affine_dominating` discharged is
 `AlgebraicGeometry.Stack.isIso_colimit_post_rightDerived_globalSections_fppf_of_isQuasiCompact`.
 
 ## Implementation notes
@@ -334,7 +335,7 @@ theorem isLocallySurjective_equalizerLift_fppfTopology_of_exists_base_hom
   obtain ⟨w, g, R, hR, hfac, i, c, hc⟩ := h y α hα
   have hcart := Functor.IsStronglyCartesian.homEquivBase 𝒳.val.p (p i)
     (hk := 𝒳.isFiberedInGroupoids.isStronglyCartesian (p i)) (g ≫ α)
-  exact ⟨w, g, R, hR, hfac, i, _, (hcart.symm ⟨c, hc⟩).2⟩
+  exact ⟨w, g, R, hR, hfac, i, _, (hcart.symm ⟨c, hc⟩).property⟩
 
 /-- **Condition (4) of Stacks 0GN4 at an arbitrary topology of Stacks 06TP, from one equalizing
 morphism which dominates every equalizing morphism after a covering taken downstairs.** Let
@@ -385,7 +386,7 @@ theorem isLocallySurjective_equalizerLift_associatedTopology_of_exists_dominatin
   obtain ⟨R, hR, hlift⟩ := h y α hα
   have hch : ∀ i : Σ T : BigFppfOver B S hS, {k : T ⟶ 𝒳.val.p.obj y // R.arrows k},
       ∃ (w : 𝒳.val.obj) (g : w ⟶ y) (r : w ⟶ V),
-        𝒳.val.p.IsHomLift i.2.1 g ∧ r ≫ pV = g ≫ α := fun i => hlift i.2.2
+        𝒳.val.p.IsHomLift i.2.val g ∧ r ≫ pV = g ≫ α := fun i => hlift i.2.property
   choose w g r hg hr using hch
   refine ⟨Sieve.ofArrows w g, ?_, ?_⟩
   · rw [associatedTopology, Functor.inheritedTopology_eq]

@@ -1,7 +1,6 @@
 module
 
-public import
-  StacksFrontier.AlgebraicGeometry.Duality.TwistedInverseImageFTS.NewShriekRelativeDualizingModuleData
+public import StacksFrontier.AlgebraicGeometry.Duality.TwistedInverseImageFTS.NewShriekRelativeDualizingModuleData
 public import StacksFrontier.AlgebraicGeometry.Duality.UpperShriekRelativeDualizingModule
 public import StacksFrontier.AlgebraicGeometry.Duality.NormalizedOnOpens
 
@@ -69,11 +68,12 @@ theorem relativeDualizingModule_upperShriek_structureSheaf :
             (∀ (W W' : X.left.Opens) (h : W' ≤ W) (s : Γ(upperShriekStructureSheafZeroth f j, W)),
                 E W' (Stacks.AlgebraicGeometry.QuasicoherentBaseChange.restrictₗ _ h s) =
                   Stacks.AlgebraicGeometry.QuasicoherentBaseChange.restrictₗ ω.sheaf h (E W s)) ∧
-              ∀ (U : Y.left.affineOpens) (V : X.left.affineOpens) (hVU : V.1 ≤ f.left ⁻¹ᵁ U.1),
-                letI : Algebra Γ(Y.left, U.1) Γ(X.left, V.1) := (f.left.appLE U V hVU).hom.toAlgebra
-                ∀ (F : FiniteOpenFactorization.{u, u, u} Γ(Y.left, U.1) Γ(X.left, V.1))
-                  (s : Γ(upperShriekStructureSheafZeroth f j, V.1)),
-                  ω.localEquiv U V hVU F (E V.1 s) =
+              ∀ (U : Y.left.affineOpens) (V : X.left.affineOpens) (hVU : V.val ≤ f.left ⁻¹ᵁ U.val),
+                letI : Algebra Γ(Y.left, U.val) Γ(X.left, V.val) :=
+                  (f.left.appLE U V hVU).hom.toAlgebra
+                ∀ (F : FiniteOpenFactorization.{u, u, u} Γ(Y.left, U.val) Γ(X.left, V.val))
+                  (s : Γ(upperShriekStructureSheafZeroth f j, V.val)),
+                  ω.localEquiv U V hVU F (E V.val s) =
                     (upperShriekRelativeDualizingModuleData f j).localEquiv U V hVU F s) ∧
     (∀ (c : ∀ {X Y : Scheme.{u}} (f : X ⟶ Y), IsShriekable f → CompactificationOf (Over.mk f))
         {X Y S : Scheme.{u}} (f : X ⟶ Y) {q : Y ⟶ S} {p : X ⟶ S}

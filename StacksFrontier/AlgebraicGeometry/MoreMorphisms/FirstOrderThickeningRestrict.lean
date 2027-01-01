@@ -75,7 +75,7 @@ of `W` in `X'`. -/
 theorem ideal_ker_pow_morphismRestrict (i : X ⟶ X') [QuasiCompact i] (V : X'.Opens) (n : ℕ)
     (W : V.toScheme.affineOpens) :
     ((i ∣_ V).ker ^ n).ideal W =
-      (i.ker ^ n).ideal ⟨V.ι ''ᵁ W.1, W.2.image_of_isOpenImmersion _⟩ := by
+      (i.ker ^ n).ideal ⟨V.ι ''ᵁ W.val, W.property.image_of_isOpenImmersion _⟩ := by
   simp only [Scheme.IdealSheafData.ideal_pow, Pi.pow_apply]
   rw [Scheme.ker_morphismRestrict_ideal]
   rfl

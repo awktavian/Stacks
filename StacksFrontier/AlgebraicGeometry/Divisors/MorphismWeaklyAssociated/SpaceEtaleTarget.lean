@@ -65,6 +65,18 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {X Y Y' : AlgebraicSpaces B S hS} (g : X ⟶ Y') (ψ : Y' ⟶ Y)
 
+/-- Pullbacks of presheaves on the big fppf site over `S`, given directly: instance search for
+them times out under Lean v4.35.0. -/
+local instance (priority := high) hasPullbacks_presheaf_SpaceEtaleTarget :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  CategoryTheory.Limits.functorCategoryHasLimitsOfShape
+
+/-- The pullback of two morphisms of presheaves on the big fppf site over `S`. -/
+local instance (priority := high) hasPullback_presheaf_SpaceEtaleTarget
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-! ### The section of the base change -/
 
 /-- The base change `X ×_Y Y'` of `g ≫ ψ` along `ψ`. -/
@@ -94,7 +106,7 @@ theorem isEtale_etaleTargetProjection (hψ : IsEtale B S hS ψ.hom) :
 
 /-- The section `(𝟙_X, g)` of the projection `X ×_Y Y' ⟶ X`. -/
 noncomputable def etaleTargetSection : X ⟶ etaleTargetBaseChange B S hS g ψ :=
-  ObjectProperty.homMk (pullback.lift (𝟙 X.1) g.hom
+  ObjectProperty.homMk (pullback.lift (𝟙 X.obj) g.hom
     ((Category.id_comp (g ≫ ψ).hom).trans rfl))
 
 /-- The section is a section of the projection to `X`. -/
@@ -110,15 +122,15 @@ theorem etaleTargetSection_comp_structure :
 /-- **Stacks 03FV for the section of the base change.** The section `(𝟙_X, g)` is étale. -/
 theorem isEtale_etaleTargetSection (hψ : IsEtale B S hS ψ.hom) :
     IsEtale B S hS (etaleTargetSection B S hS g ψ).hom :=
-  isEtale_of_isEtale_over B S hS X.2 (etaleTargetBaseChange B S hS g ψ).2 X.2
-    (etaleTargetSection B S hS g ψ).hom (𝟙 X.1) (etaleTargetProjection B S hS g ψ).hom
-    (isEtale_id B S hS X.1) (isEtale_etaleTargetProjection B S hS g ψ hψ)
+  isEtale_of_isEtale_over B S hS X.property (etaleTargetBaseChange B S hS g ψ).property X.property
+    (etaleTargetSection B S hS g ψ).hom (𝟙 X.obj) (etaleTargetProjection B S hS g ψ).hom
+    (isEtale_id B S hS X.obj) (isEtale_etaleTargetProjection B S hS g ψ hψ)
     (congrArg (fun k : X ⟶ X ↦ k.hom) (etaleTargetSection_comp_projection B S hS g ψ))
 
 /-- The pullback of `𝓕` along the section identifies with `𝓕` itself: pulling back along the
 section and then along the projection is pulling back along their composite, which is the
 identity of `X`. -/
-noncomputable def etaleTargetSectionModuleIso (F : Modules.{u, u} B S hS X.1 X.2) :
+noncomputable def etaleTargetSectionModuleIso (F : Modules.{u, u} B S hS X.obj X.property) :
     (modulePullback B S hS (etaleTargetSection B S hS g ψ)).obj
         ((modulePullback B S hS (etaleTargetProjection B S hS g ψ)).obj F) ≅ F :=
   (modulePullbackCompIso B S hS (etaleTargetSection B S hS g ψ)
@@ -136,7 +148,7 @@ be an `𝒪_X`-module. A point of `WeakAss_{X/Y'}(𝓕)` lies in `WeakAss_{X/Y}(
 Under locally Noetherian fibres these are the sets the source writes `Ass_{X/Y'}(𝓕)` and
 `Ass_{X/Y}(𝓕)`. -/
 theorem isRelativeWeaklyAssociatedPoint_comp_of_isEtale (hψ : IsEtale B S hS ψ.hom)
-    (F : Modules.{u, u} B S hS X.1 X.2) {x : points B S hS X.1}
+    (F : Modules.{u, u} B S hS X.obj X.property) {x : points B S hS X.obj}
     (hx : IsRelativeWeaklyAssociatedPoint B S hS g F x) :
     IsRelativeWeaklyAssociatedPoint B S hS (g ≫ ψ) F x := by
   have hsec : IsRelativeWeaklyAssociatedPoint B S hS
@@ -153,13 +165,13 @@ theorem isRelativeWeaklyAssociatedPoint_comp_of_isEtale (hψ : IsEtale B S hS ψ
       (etaleTargetSection B S hS g ψ) (isEtale_etaleTargetSection B S hS g ψ hψ)
       (etaleTargetStructure B S hS g ψ)
       ((modulePullback B S hS (etaleTargetProjection B S hS g ψ)).obj F) x).1 hsec)
-  have hpt : pointsMap B S hS (etaleTargetBaseChange B S hS g ψ).1
+  have hpt : pointsMap B S hS (etaleTargetBaseChange B S hS g ψ).obj
       (etaleTargetProjection B S hS g ψ).hom
-      (pointsMap B S hS X.1 (etaleTargetSection B S hS g ψ).hom x) = x := by
+      (pointsMap B S hS X.obj (etaleTargetSection B S hS g ψ).hom x) = x := by
     have hcomp : (etaleTargetSection B S hS g ψ).hom ≫
-        (etaleTargetProjection B S hS g ψ).hom = 𝟙 X.1 :=
+        (etaleTargetProjection B S hS g ψ).hom = 𝟙 X.obj :=
       pullback.lift_fst _ _ _
-    have h := congrArg (fun k : X.1 ⟶ X.1 ↦ pointsMap B S hS X.1 k x) hcomp
+    have h := congrArg (fun k : X.obj ⟶ X.obj ↦ pointsMap B S hS X.obj k x) hcomp
     simp only [pointsMap_comp, Function.comp_apply, pointsMap_id, id_eq] at h
     exact h
   exact hpt ▸ hbc
@@ -167,7 +179,7 @@ theorem isRelativeWeaklyAssociatedPoint_comp_of_isEtale (hψ : IsEtale B S hS ψ
 /-- **Stacks 0CUZ, the relative weak assassin over an étale morphism of the target**, as a
 containment of sets: `WeakAss_{X/Y'}(𝓕) ⊆ WeakAss_{X/Y}(𝓕)` for `ψ : Y' ⟶ Y` étale. -/
 theorem relativeWeaklyAssociatedPoints_subset_comp_of_isEtale (hψ : IsEtale B S hS ψ.hom)
-    (F : Modules.{u, u} B S hS X.1 X.2) :
+    (F : Modules.{u, u} B S hS X.obj X.property) :
     relativeWeaklyAssociatedPoints B S hS g F ⊆
       relativeWeaklyAssociatedPoints B S hS (g ≫ ψ) F :=
   fun _ hx => isRelativeWeaklyAssociatedPoint_comp_of_isEtale B S hS g ψ hψ F hx

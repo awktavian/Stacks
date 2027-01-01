@@ -123,7 +123,7 @@ fppf covering `{g a}` of `S`: a member of the covering together with an affine o
 over `V`. -/
 private abbrev FppfChartIndex {S : Scheme.{u}} {ι : Type v} (Y : ι → Scheme.{u})
     (g : ∀ a, Y a ⟶ S) (V : S.affineOpens) : Type max v u :=
-  Σ a : ι, {V' : (Y a).affineOpens // V'.1 ≤ g a ⁻¹ᵁ V.1}
+  Σ a : ι, {V' : (Y a).affineOpens // V'.val ≤ g a ⁻¹ᵁ V.val}
 
 /-- **An fppf covering of the base induces one on an affine space over an affine open of it.**
 Let `{g a : Y a ⟶ S}` be an fppf covering and let `V` be an affine open of `S`. The morphisms
@@ -139,9 +139,9 @@ private theorem ofArrows_affineSpaceMap_mem_fppfPrecoverage {S : Scheme.{u}} {ι
     (Y : ι → Scheme.{u}) (g : ∀ a, Y a ⟶ S)
     (hg : Presieve.ofArrows Y g ∈ Scheme.fppfPrecoverage S) (V : S.affineOpens) (N : Type u) :
     Presieve.ofArrows
-        (fun j : FppfChartIndex Y g V => 𝔸(N; (j.2.1.1 : Scheme.{u})))
-        (fun j => AffineSpace.map N ((g j.1).resLE V.1 j.2.1.1 j.2.2)) ∈
-      Scheme.fppfPrecoverage 𝔸(N; (V.1 : Scheme.{u})) := by
+        (fun j : FppfChartIndex Y g V => 𝔸(N; (j.2.val.val : Scheme.{u})))
+        (fun j => AffineSpace.map N ((g j.1).resLE V.val j.2.val.val j.2.property)) ∈
+      Scheme.fppfPrecoverage 𝔸(N; (V.val : Scheme.{u})) := by
   let : IsZariskiLocalAtSource (@Flat) :=
     HasRingHomProperty.instIsZariskiLocalAtSource (Q := @RingHom.Flat)
   let : IsZariskiLocalAtTarget (@Flat) :=
@@ -150,21 +150,21 @@ private theorem ofArrows_affineSpaceMap_mem_fppfPrecoverage {S : Scheme.{u}} {ι
     HasRingHomProperty.instIsZariskiLocalAtSource (Q := @RingHom.FinitePresentation)
   let : IsZariskiLocalAtTarget (@LocallyOfFinitePresentation) :=
     HasRingHomProperty.instIsZariskiLocalAtTarget _ (Q := @RingHom.FinitePresentation)
-  have hsurj : ∀ x : (V.1 : Scheme.{u}), ∃ j : FppfChartIndex Y g V,
-      x ∈ Set.range ((g j.1).resLE V.1 j.2.1.1 j.2.2) := by
+  have hsurj : ∀ x : (V.val : Scheme.{u}), ∃ j : FppfChartIndex Y g V,
+      x ∈ Set.range ((g j.1).resLE V.val j.2.val.val j.2.property) := by
     intro x
-    obtain ⟨a, y, hy⟩ := exists_preimage_of_mem_fppfPrecoverage Y g hg (V.1.ι x)
-    have hyV : y ∈ g a ⁻¹ᵁ V.1 := by
-      change (g a).base y ∈ V.1
+    obtain ⟨a, y, hy⟩ := exists_preimage_of_mem_fppfPrecoverage Y g hg (V.val.ι x)
+    have hyV : y ∈ g a ⁻¹ᵁ V.val := by
+      change (g a).base y ∈ V.val
       rw [hy]
-      exact x.2
+      exact x.property
     obtain ⟨W, hW, hyW, hWsub⟩ :=
-      exists_isAffineOpen_mem_and_subset (X := Y a) (x := y) (U := g a ⁻¹ᵁ V.1) hyV
+      exists_isAffineOpen_mem_and_subset (X := Y a) (x := y) (U := g a ⁻¹ᵁ V.val) hyV
     exact ⟨⟨a, ⟨⟨W, hW⟩, hWsub⟩⟩, ⟨y, hyW⟩,
       Subtype.ext (((g a).coe_resLE_apply hWsub ⟨y, hyW⟩).trans hy)⟩
-  have hcovV : Presieve.ofArrows (fun j : FppfChartIndex Y g V => (j.2.1.1 : Scheme.{u}))
-      (fun j => (g j.1).resLE V.1 j.2.1.1 j.2.2) ∈
-        Scheme.fppfPrecoverage (V.1 : Scheme.{u}) := by
+  have hcovV : Presieve.ofArrows (fun j : FppfChartIndex Y g V => (j.2.val.val : Scheme.{u}))
+      (fun j => (g j.1).resLE V.val j.2.val.val j.2.property) ∈
+        Scheme.fppfPrecoverage (V.val : Scheme.{u}) := by
     rw [Scheme.fppfPrecoverage_eq_inf]
     refine ⟨(Scheme.ofArrows_mem_precoverage_iff (P := @Flat)).mpr ⟨hsurj, fun j => ?_⟩,
       (Scheme.ofArrows_mem_precoverage_iff
@@ -173,8 +173,8 @@ private theorem ofArrows_affineSpaceMap_mem_fppfPrecoverage {S : Scheme.{u}} {ι
     · exact IsZariskiLocalAtSource.resLE _
         (locallyOfFinitePresentation_of_mem_fppfPrecoverage Y g hg j.1)
   exact Precoverage.mem_coverings_of_isPullback
-    (fun j : FppfChartIndex Y g V => (g j.1).resLE V.1 j.2.1.1 j.2.2) hcovV
-    (𝔸(N; (V.1 : Scheme.{u})) ↘ (V.1 : Scheme.{u})) _ _
+    (fun j : FppfChartIndex Y g V => (g j.1).resLE V.val j.2.val.val j.2.property) hcovV
+    (𝔸(N; (V.val : Scheme.{u})) ↘ (V.val : Scheme.{u})) _ _
     fun j => AffineSpace.isPullback_map (n := N) _
 
 /-- The local condition of Stacks 09UI at a closed immersion `i` is absolute `m`-pseudo-coherence
@@ -241,41 +241,41 @@ private theorem isPseudoCoherentFrom_derivedPullback_derivedPushforward_chart
     (E : DerivedCategory X.Modules) (m : ℤ)
     (hE : (pullback.snd f g).IsPseudoCoherentFrom
       ((derivedPullback (pullback.fst f g).toLRSHom.toShHom).obj E) m)
-    (V : S.affineOpens) (V' : S'.affineOpens) (hV' : V'.1 ≤ g ⁻¹ᵁ V.1) (U : X.affineOpens)
-    (hUV : U.1 ≤ f ⁻¹ᵁ V.1) (n : ℕ)
-    (i : (U.1 : Scheme.{u}) ⟶ 𝔸(ULift.{u} (Fin n); (V.1 : Scheme.{u})))
+    (V : S.affineOpens) (V' : S'.affineOpens) (hV' : V'.val ≤ g ⁻¹ᵁ V.val) (U : X.affineOpens)
+    (hUV : U.val ≤ f ⁻¹ᵁ V.val) (n : ℕ)
+    (i : (U.val : Scheme.{u}) ⟶ 𝔸(ULift.{u} (Fin n); (V.val : Scheme.{u})))
     (hi : IsClosedImmersion i)
-    (hio : i ≫ (AffineSpace.over (ULift.{u} (Fin n)) (V.1 : Scheme.{u})).hom =
-      f.resLE V.1 U.1 hUV) :
+    (hio : i ≫ (AffineSpace.over (ULift.{u} (Fin n)) (V.val : Scheme.{u})).hom =
+      f.resLE V.val U.val hUV) :
     RingedSpace.IsPseudoCoherentFrom
-      (X := (𝔸(ULift.{u} (Fin n); (V'.1 : Scheme.{u}))).toRingedSpace)
+      (X := (𝔸(ULift.{u} (Fin n); (V'.val : Scheme.{u}))).toRingedSpace)
       ((derivedPullback (AffineSpace.map (ULift.{u} (Fin n))
-            (g.resLE V.1 V'.1 hV')).toLRSHom.toShHom).obj
+            (g.resLE V.val V'.val hV')).toLRSHom.toShHom).obj
         ((derivedPushforward i.toLRSHom.toShHom).obj
-          ((Scheme.Modules.restrictFunctor U.1.ι).mapDerivedCategory.obj E))) m := by
+          ((Scheme.Modules.restrictFunctor U.val.ι).mapDerivedCategory.obj E))) m := by
   have := hi
-  have : IsAffine (U.1 : Scheme.{u}) := U.2
-  have : IsAffine (V.1 : Scheme.{u}) := V.2
-  have : IsAffine (V'.1 : Scheme.{u}) := V'.2
+  have : IsAffine (U.val : Scheme.{u}) := U.property
+  have : IsAffine (V.val : Scheme.{u}) := V.property
+  have : IsAffine (V'.val : Scheme.{u}) := V'.property
   obtain ⟨e, he, hebase, hSq⟩ :=
     exists_isClosedImmersion_baseChange_affineSpace f g hUV hV' (ULift.{u} (Fin n)) i hio
   have := he
   have hpair := Scheme.Hom.isPseudoCoherentFromOnAffinePair_of_isPseudoCoherentFrom
     (pullback.snd f g) hE
-    ⟨pullback.fst f g ⁻¹ᵁ U.1 ⊓ pullback.snd f g ⁻¹ᵁ V'.1,
+    ⟨pullback.fst f g ⁻¹ᵁ U.val ⊓ pullback.snd f g ⁻¹ᵁ V'.val,
       isAffineOpen_inf_preimage f g hUV hV'⟩ V' inf_le_right
   have hafter := Scheme.Hom.IsPseudoCoherentFromOnAffinePair.forall_isClosedImmersion
     (pullback.snd f g) hpair n e he hebase
   have hres : Scheme.Modules.IsPseudoCoherentFromAfterPushforward e
-      ((derivedPullback ((pullback.fst f g).resLE U.1 _ inf_le_left).toLRSHom.toShHom).obj
-        ((Scheme.Modules.restrictFunctor U.1.ι).mapDerivedCategory.obj E)) m :=
+      ((derivedPullback ((pullback.fst f g).resLE U.val _ inf_le_left).toLRSHom.toShHom).obj
+        ((Scheme.Modules.restrictFunctor U.val.ι).mapDerivedCategory.obj E)) m :=
     hafter.of_iso e (Scheme.Modules.openRestrictionDerivedPullbackIso
-      (pullback.fst f g ⁻¹ᵁ U.1 ⊓ pullback.snd f g ⁻¹ᵁ V'.1 : (pullback f g).Opens).ι
-      (pullback.fst f g) U.1.ι ((pullback.fst f g).resLE U.1 _ inf_le_left)
+      (pullback.fst f g ⁻¹ᵁ U.val ⊓ pullback.snd f g ⁻¹ᵁ V'.val : (pullback f g).Opens).ι
+      (pullback.fst f g) U.val.ι ((pullback.fst f g).resLE U.val _ inf_le_left)
       (Scheme.Hom.resLE_comp_ι (pullback.fst f g) inf_le_left).symm E)
   exact isPseudoCoherentFrom_derivedPullback_derivedPushforward_of_baseChange i e
-    ((pullback.fst f g).resLE U.1 _ inf_le_left)
-    (AffineSpace.map (ULift.{u} (Fin n)) (g.resLE V.1 V'.1 hV')) _ m
+    ((pullback.fst f g).resLE U.val _ inf_le_left)
+    (AffineSpace.map (ULift.{u} (Fin n)) (g.resLE V.val V'.val hV')) _ m
     (Stacks.Cohomology.ClosedImmersionBaseChange.comp_toShHom_of_isPullback hSq.flip)
     (derivedBaseChangeIsoOfTorIndependent hSq.flip hi
       (f.chartTorIndependence_of_torIndependent g (torIndependent_of_flat_right f g)
@@ -304,18 +304,18 @@ public theorem Scheme.Hom.isPseudoCoherentFrom_of_forall_pullback_snd {X S : Sch
   have := hi
   refine ⟨n, i, hi, hio, ?_⟩
   have habs : RingedSpace.IsPseudoCoherentFrom
-      (X := (𝔸(ULift.{u} (Fin n); (V.1 : Scheme.{u}))).toRingedSpace)
+      (X := (𝔸(ULift.{u} (Fin n); (V.val : Scheme.{u}))).toRingedSpace)
       ((derivedPushforward i.toLRSHom.toShHom).obj
-        ((Scheme.Modules.restrictFunctor U.1.ι).mapDerivedCategory.obj E)) m := by
+        ((Scheme.Modules.restrictFunctor U.val.ι).mapDerivedCategory.obj E)) m := by
     refine (isPseudoCoherentFrom_iff_forall_fppf
-      (fun j : FppfChartIndex Y g V => 𝔸(ULift.{u} (Fin n); (j.2.1.1 : Scheme.{u})))
-      (fun j => AffineSpace.map (ULift.{u} (Fin n)) ((g j.1).resLE V.1 j.2.1.1 j.2.2))
+      (fun j : FppfChartIndex Y g V => 𝔸(ULift.{u} (Fin n); (j.2.val.val : Scheme.{u})))
+      (fun j => AffineSpace.map (ULift.{u} (Fin n)) ((g j.1).resLE V.val j.2.val.val j.2.property))
       (ofArrows_affineSpaceMap_mem_fppfPrecoverage Y g hg V (ULift.{u} (Fin n)))
       ((derivedPushforward i.toLRSHom.toShHom).obj
-        ((Scheme.Modules.restrictFunctor U.1.ι).mapDerivedCategory.obj E)) m).mpr fun j => ?_
+        ((Scheme.Modules.restrictFunctor U.val.ι).mapDerivedCategory.obj E)) m).mpr fun j => ?_
     have : Flat (g j.1) := flat_of_mem_fppfPrecoverage Y g hg j.1
     exact isPseudoCoherentFrom_derivedPullback_derivedPushforward_chart f (g j.1) E m (h j.1)
-      V j.2.1 j.2.2 U hUV n i hi hio
+      V j.2.val j.2.property U hUV n i hi hio
   exact (isPseudoCoherentFromAfterPushforward_iff_derivedPushforward i _ m).mpr habs
 
 /-- **Stacks 0CSQ.** Let `f : X ⟶ S` be locally of finite type, let `{g a : Y a ⟶ S}` be an fppf

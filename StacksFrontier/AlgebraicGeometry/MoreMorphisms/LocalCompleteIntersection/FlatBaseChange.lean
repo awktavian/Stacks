@@ -50,28 +50,28 @@ namespace AlgebraicGeometry
 universe u
 
 private lemma finiteTypeAt_iff_exists_restrict {X Y : Scheme.{u}} (f : X ⟶ Y) (x : X) :
-    (∃ (V : X.affineOpens) (_hxV : x ∈ V.1), LocallyOfFiniteType (V.1.ι ≫ f)) →
+    (∃ (V : X.affineOpens) (_hxV : x ∈ V.val), LocallyOfFiniteType (V.val.ι ≫ f)) →
       finiteTypeAt f x := by
   rintro ⟨V, hxV, hft⟩
   obtain ⟨_, ⟨U, hU, rfl⟩, hfxU, -⟩ :=
     Y.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (f x)) isOpen_univ
-  let xV : V.1.toScheme := ⟨x, hxV⟩
+  let xV : V.val.toScheme := ⟨x, hxV⟩
   obtain ⟨_, ⟨W, hW, rfl⟩, hxW, hWU⟩ :=
-    V.1.toScheme.isBasis_affineOpens.exists_subset_of_mem_open
-      (a := xV) (show f x ∈ U from hfxU) ((V.1.ι ≫ f) ⁻¹ᵁ U).isOpen
+    V.val.toScheme.isBasis_affineOpens.exists_subset_of_mem_open
+      (a := xV) (show f x ∈ U from hfxU) ((V.val.ι ≫ f) ⁻¹ᵁ U).isOpen
   change IsAffineOpen W at hW
-  let W' : X.affineOpens := ⟨V.1.ι ''ᵁ W, hW.image_of_isOpenImmersion V.1.ι⟩
-  have hW'U : W'.1 ≤ f ⁻¹ᵁ U := by
+  let W' : X.affineOpens := ⟨V.val.ι ''ᵁ W, hW.image_of_isOpenImmersion V.val.ι⟩
+  have hW'U : W'.val ≤ f ⁻¹ᵁ U := by
     rintro _ ⟨z, hz, rfl⟩
     exact hWU hz
   refine ⟨⟨U, hU⟩, W', ⟨xV, hxW, rfl⟩, hW'U, ?_⟩
-  have ht := (V.1.ι ≫ f).finiteType_appLE hU hW hWU
-  have eW : W ≤ V.1.ι ⁻¹ᵁ W'.1 := by
+  have ht := (V.val.ι ≫ f).finiteType_appLE hU hW hWU
+  have eW : W ≤ V.val.ι ⁻¹ᵁ W'.val := by
     simp [W']
-  have : IsIso (V.1.ι.appLE W'.1 W eW) :=
-    inferInstanceAs (IsIso (V.1.ι.app W'.1 ≫ V.1.toScheme.presheaf.map
-      (eqToHom (V.1.ι.preimage_image_eq W).symm).op))
-  rwa [← Scheme.Hom.appLE_comp_appLE V.1.ι f U W'.1 W hW'U eW, CommRingCat.hom_comp,
+  have : IsIso (V.val.ι.appLE W'.val W eW) :=
+    inferInstanceAs (IsIso (V.val.ι.app W'.val ≫ V.val.toScheme.presheaf.map
+      (eqToHom (V.val.ι.preimage_image_eq W).symm).op))
+  rwa [← Scheme.Hom.appLE_comp_appLE V.val.ι f U W'.val W hW'U eW, CommRingCat.hom_comp,
     RingHom.finiteType_respectsIso.cancel_right_isIso] at ht
 
 @[reassoc (attr := simp)] private lemma pullback_congrHom_hom_fst {X Y S : Scheme.{u}}
@@ -143,18 +143,18 @@ public theorem isLocalCompleteIntersectionMorphism_pullback_snd
   let : LocallyOfFiniteType q₀ := by infer_instance
   let : LocallyOfFiniteType π' := by infer_instance
   obtain ⟨_, ⟨W, hW, rfl⟩, hyW, hWU'⟩ :=
-    X'.isBasis_affineOpens.exists_subset_of_mem_open hyU' U'.2
+    X'.isBasis_affineOpens.exists_subset_of_mem_open hyU' U'.is_open'
   change IsAffineOpen W at hW
   let W' : X'.affineOpens := ⟨W, hW⟩
-  let m : W'.1.toScheme ⟶ U'.toScheme :=
-    Scheme.Hom.resLE (𝟙 X') U' W'.1 (by simpa using hWU')
-  have hm : m ≫ U'.ι = W'.1.ι := by
+  let m : W'.val.toScheme ⟶ U'.toScheme :=
+    Scheme.Hom.resLE (𝟙 X') U' W'.val (by simpa using hWU')
+  have hm : m ≫ U'.ι = W'.val.ι := by
     dsimp [m]
     simp
   let : LocallyOfFiniteType m := by infer_instance
-  have hLft : LocallyOfFiniteType (W'.1.ι ≫ pullback.snd f g) := by
+  have hLft : LocallyOfFiniteType (W'.val.ι ≫ pullback.snd f g) := by
     let : LocallyOfFiniteType (m ≫ q₀ ≫ π') := inferInstance
-    have hcomp' : m ≫ q₀ ≫ π' = W'.1.ι ≫ pullback.snd f g := by
+    have hcomp' : m ≫ q₀ ≫ π' = W'.val.ι ≫ pullback.snd f g := by
       rw [hqπ, ← Category.assoc, hm]
     rw [← hcomp']
     infer_instance

@@ -151,7 +151,7 @@ theorem CurveFamily.fiberDimension_eq_of_hom {X Y : CurveFamily B hZ} (φ : Y �
   unfold Space.fiberDimension
   congr 1
   ext d
-  simp only [Set.mem_setOf_eq]
+  simp only [Set.mem_ofPred_eq]
   constructor
   · intro h x hx
     obtain ⟨w, hw, hwy⟩ := Space.exists_points_of_isPullback B integerBase hZ sq x y hx
@@ -407,7 +407,7 @@ theorem CurveFamily.isCohenMacaulayDimOneFamily_of_base_eq_spec (Y : CurveFamily
   have sq : IsPullback E.hom (schemeSpaceMap h) Y.toBase (schemeSpaceMap (𝟙 Y.base)) := by
     rw [hid]
     refine IsPullback.of_horiz_isIso ⟨ObjectProperty.hom_ext _ ?_⟩
-    show e.hom ≫ Y.toBase.hom = yoneda.map h ≫ 𝟙 _
+    change e.hom ≫ Y.toBase.hom = yoneda.map h ≫ 𝟙 _
     rw [Category.comp_id]
     exact (Functor.map_preimage yoneda _).symm
   let Y' := Y.ofIsPullback B hZ (𝟙 Y.base) E.hom (schemeSpaceMap h) sq
@@ -447,7 +447,7 @@ theorem CurveFamily.exists_hom_isCohenMacaulayDimOneFamily_of_field (X : CurveFa
       (q.class B integerBase hZ _) = Space.pointsMap B integerBase hZ _ X.toBase.hom x := by
     refine Eq.trans ?_ hp
     refine congrArg (Quot.mk _) ?_
-    show Space.FieldValuedPoint.mk p.carrier p.contained p.toBase (𝟙 K ≫ v) = p
+    change Space.FieldValuedPoint.mk p.carrier p.contained p.toBase (𝟙 K ≫ v) = p
     rw [Category.id_comp]
   obtain ⟨w, hw, -⟩ := Space.exists_points_of_isPullback B integerBase hZ
     (AlgebraicSpaces.isPullback_hom B integerBase hZ hfib) x _ hq.symm
@@ -590,7 +590,7 @@ theorem fiberDimension_iso_comp {W X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} 
   unfold fiberDimension
   congr 1
   ext d
-  simp only [Set.mem_setOf_eq]
+  simp only [Set.mem_ofPred_eq]
   constructor
   · intro h x hx
     obtain ⟨n, hn, hle⟩ := h (pointsMap B S hS X e.inv x)
@@ -624,6 +624,17 @@ theorem fiberDimension_eq_comp_of_isPullback {W X Z Y : (BigFppfOver B S hS)ᵒ�
 end Space
 
 variable (B : BigFppfSite.{u}) (hZ : B.Contains integerBase)
+
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance (priority := high) hasPullbacks_presheaf_curvesH01 :
+    HasPullbacks ((BigFppfOver B integerBase hZ)ᵒᵖ ⥤ Type u) :=
+  inferInstance
+
+local instance (priority := high) hasPullback_presheaf_curvesH01
+    {X Y Z : (BigFppfOver B integerBase hZ)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  (hasPullbacks_presheaf_curvesH01 B hZ).has_limit _
 
 namespace CurveFamily
 
@@ -736,9 +747,9 @@ theorem curvesH01_isOpenSubstack_and_factors_iff_of
         (curvesSubstackInclusion B hZ (IsH01CurveFamily B hZ)
           (isOpenCurvesLocus_isH01CurveFamily_of hopen hpush).prop_of_hom)) ∧
     ∀ (U : BigFppfOver B integerBase hZ)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤ CurveFamily B hZ),
+      (y : BigFppfOver B U.left.obj U.left.property ⥤ CurveFamily B hZ),
       y ⋙ curvesProjectionOver B hZ = Over.map U.hom →
-      ((∃ z : BigFppfOver B U.left.1 U.left.2 ⥤
+      ((∃ z : BigFppfOver B U.left.obj U.left.property ⥤
           ObjectProperty.FullSubcategory (IsH01CurveFamily B hZ),
           z ⋙ ObjectProperty.ι (IsH01CurveFamily B hZ) = y) ↔
         IsH01CurveFamily B hZ (y.obj (Over.mk (𝟙 U.left)))) :=
@@ -821,7 +832,7 @@ theorem hasBijectiveGlobalFunctionsOnFieldFibres_curveFamilyOfSchemeMorphism
       AlgebraicSpaces.fiberProduct B integerBase hZ (schemeSpaceMap g) (schemeSpaceMap v) ⟶
         schemeSpace p.siteObject) = e.hom ≫ schemeSpaceMap (pullback.snd g v) :=
     (IsPullback.isoIsPullback_hom_snd _ _ _ _).symm
-  show Function.Bijective (Space.globalFunctionsMap B integerBase hZ
+  change Function.Bijective (Space.globalFunctionsMap B integerBase hZ
     (ObjectProperty.homMk (pullback.snd (schemeSpaceMap g).hom (schemeSpaceMap v).hom) :
       AlgebraicSpaces.fiberProduct B integerBase hZ (schemeSpaceMap g) (schemeSpaceMap v) ⟶
         schemeSpace p.siteObject))
@@ -923,9 +934,9 @@ theorem curvesH01_isOpenSubstack_and_factors_iff_and_over_field_iff_of
         (curvesSubstackInclusion B hZ (IsH01CurveFamily B hZ)
           (isOpenCurvesLocus_isH01CurveFamily_of hopen hpush).prop_of_hom)) ∧
     (∀ (U : BigFppfOver B integerBase hZ)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤ CurveFamily B hZ),
+      (y : BigFppfOver B U.left.obj U.left.property ⥤ CurveFamily B hZ),
       y ⋙ curvesProjectionOver B hZ = Over.map U.hom →
-      ((∃ z : BigFppfOver B U.left.1 U.left.2 ⥤
+      ((∃ z : BigFppfOver B U.left.obj U.left.property ⥤
           ObjectProperty.FullSubcategory (IsH01CurveFamily B hZ),
           z ⋙ ObjectProperty.ι (IsH01CurveFamily B hZ) = y) ↔
         IsH01CurveFamily B hZ (y.obj (Over.mk (𝟙 U.left))))) ∧
@@ -939,11 +950,11 @@ theorem curvesH01_isOpenSubstack_and_factors_iff_and_over_field_iff_of
       (hqsep : Space.IsQuasiSeparated B integerBase hZ (schemeSpaceMap g).hom)
       (hdim : topologicalKrullDim ((BigFppfOver.toScheme B integerBase hZ).obj T) ≤ 1)
       (U : BigFppfOver B integerBase hZ)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤ CurveFamily B hZ),
+      (y : BigFppfOver B U.left.obj U.left.property ⥤ CurveFamily B hZ),
       y ⋙ curvesProjectionOver B hZ = Over.map U.hom →
       (y.obj (Over.mk (𝟙 U.left)) ≅
         curveFamilyOfSchemeMorphism B hZ g hflat hproper hlfp hqc hsep hqsep hdim) →
-      ((∃ z : BigFppfOver B U.left.1 U.left.2 ⥤
+      ((∃ z : BigFppfOver B U.left.obj U.left.property ⥤
           ObjectProperty.FullSubcategory (IsH01CurveFamily B hZ),
           z ⋙ ObjectProperty.ι (IsH01CurveFamily B hZ) = y) ↔
         Function.Bijective ((BigFppfOver.toScheme B integerBase hZ).map g ≫ eqToHom hW).appTop ∧

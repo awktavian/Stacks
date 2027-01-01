@@ -40,13 +40,9 @@ By Stacks 071Q the class of the complex is `ε^*ω` for `ω ∈ D_QCoh(𝒪_T)`;
 `h^*ε^*K ≅ ε^*r^*K` reduces the claim to Stacks 08DW part (1) for `r` in its K-flat form,
 `Stacks.Duality.isQuasicoherent_homology_modulePullback_of_kFlat`.
 
-The global instance `Stacks.Cohomology.SiteModules.moduleSheavesAbelian` is switched off in the
-two sections, as in
-`StacksFrontier/AlgebraicGeometry/Spaces/RepresentedAssociatedModuleEtalePullback.lean`: it answers
-`Abelian` for these categories of modules at a universe join that is never the universe of the
-schemes.  For the same reason of instance search, the sheafification instances of the small étale
-site of `h_U` are supplied by hand where the reindexing is applied: the default ones found at the
-concrete universes produce a term the kernel rejects.
+The sheafification instances of the small étale site of `h_U` are supplied by hand where the
+reindexing is applied: the default ones found at the concrete universes produce a term the kernel
+rejects.
 
 ## References
 
@@ -56,6 +52,15 @@ concrete universes produce a term the kernel rejects.
 * [Stacks Project, Tag 06YY](https://stacks.math.columbia.edu/tag/06YY)
 * [Stacks Project, Tag 03LC](https://stacks.math.columbia.edu/tag/03LC)
 -/
+
+attribute [local instance] AlgebraicGeometry.SmallEtale.hasWeakSheafify_ringedTopos_J
+attribute [local instance] AlgebraicGeometry.SmallEtale.wEqualsLocallyBijective_ringedTopos_J
+attribute [local instance] AlgebraicGeometry.Space.additive_representedAssociatedModule
+attribute [local instance] AlgebraicGeometry.Space.modulePullback_additive
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteColimits_representedAssociatedModule
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_representedAssociatedModule
 
 @[expose] public noncomputable section
 
@@ -70,45 +75,62 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 section KFlat
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 variable (T : BigFppfOver B S hS)
 
 /-- The small étale ringed topos of the scheme `T` underlying an object of the big fppf site,
 over the big étale site carried by the same category of schemes. -/
-abbrev representedSchemeRingedTopos : RingedTopos.{u, u + 1, u} :=
+abbrev representedSchemeRingedTopos : RingedSite.{u + 1, u, u} :=
   _root_.AlgebraicGeometry.SmallEtale.ringedTopos (associatedBigEtaleSite B)
     ((BigFppfOver.toScheme B S hS).obj T) T.left.property
 
 /-- Sheafification of presheaves of abelian groups exists on the small étale site of `T`. -/
-instance : HasSheafify (representedSchemeRingedTopos B S hS T).J AddCommGrpCat.{u} :=
+theorem hasSheafify_representedSchemeRingedTopos_addCommGrpCat :
+    HasSheafify (representedSchemeRingedTopos B S hS T).J AddCommGrpCat.{u} :=
   (inferInstance : HasSheafify (_root_.AlgebraicGeometry.SmallEtale.topology
     (associatedBigEtaleSite B) ((BigFppfOver.toScheme B S hS).obj T) T.left.property)
       AddCommGrpCat.{u})
 
+attribute [local instance]
+  AlgebraicGeometry.Space.hasSheafify_representedSchemeRingedTopos_addCommGrpCat
+
 /-- Sheafification of presheaves of sets exists on the small étale site of `T`. -/
-instance : HasSheafify (representedSchemeRingedTopos B S hS T).J (Type u) :=
+theorem hasSheafify_representedSchemeRingedTopos_type :
+    HasSheafify (representedSchemeRingedTopos B S hS T).J (Type u) :=
   (inferInstance : HasSheafify (_root_.AlgebraicGeometry.SmallEtale.topology
     (associatedBigEtaleSite B) ((BigFppfOver.toScheme B S hS).obj T) T.left.property) (Type u))
 
+attribute [local instance] AlgebraicGeometry.Space.hasSheafify_representedSchemeRingedTopos_type
+
 /-- The functor of the equivalence between the small étale site of `h_U` and that of `T` is
 continuous. -/
-instance : (representedSmallEtaleEquivalence B S hS T).functor.IsContinuous
+theorem isContinuous_representedSmallEtaleEquivalence_smallEtale :
+    (representedSmallEtaleEquivalence B S hS T).functor.IsContinuous
     (SmallEtale.topology B S hS (yoneda.obj T)) (representedSchemeRingedTopos B S hS T).J :=
   isContinuous_representedSmallEtaleEquivalence_functor B S hS T
 
+attribute [local instance]
+  AlgebraicGeometry.Space.isContinuous_representedSmallEtaleEquivalence_smallEtale
+
 /-- The inverse of the equivalence between the small étale site of `h_U` and that of `T` is
 continuous. -/
-instance : (representedSmallEtaleEquivalence B S hS T).inverse.IsContinuous
+theorem isContinuous_representedSmallEtaleEquivalence_representedSchemeRingedTopos :
+    (representedSmallEtaleEquivalence B S hS T).inverse.IsContinuous
     (representedSchemeRingedTopos B S hS T).J (SmallEtale.topology B S hS (yoneda.obj T)) :=
   isContinuous_representedSmallEtaleEquivalence_inverse B S hS T
 
+attribute [local instance]
+  AlgebraicGeometry.Space.isContinuous_representedSmallEtaleEquivalence_representedSchemeRingedTopos
+
 /-- The functor of the equivalence between the small étale site of `h_U` and that of `T` is
 cocontinuous. -/
-instance : (representedSmallEtaleEquivalence B S hS T).functor.IsCocontinuous
+theorem isCocontinuous_representedSmallEtaleEquivalence_smallEtale :
+    (representedSmallEtaleEquivalence B S hS T).functor.IsCocontinuous
     (SmallEtale.topology B S hS (yoneda.obj T)) (representedSchemeRingedTopos B S hS T).J :=
   (inferInstance : (representedSmallEtaleEquivalence B S hS T).functor.IsCocontinuous
     (SmallEtale.topology B S hS (yoneda.obj T)) (representedSchemeSmallEtaleTopology B S hS T))
+
+attribute [local instance]
+  AlgebraicGeometry.Space.isCocontinuous_representedSmallEtaleEquivalence_smallEtale
 
 /-- The morphism of ringed topoi `ε : (T_étale, 𝒪) ⟶ (T_Zar, 𝒪_T)` of Stacks 08H7 for the scheme
 `T` underlying an object of the big fppf site, in the two-field form of Stacks 01D3 (2). -/
@@ -217,6 +239,20 @@ theorem isKFlat_representedAssociatedModule
 
 end KFlat
 
+attribute [local instance]
+  AlgebraicGeometry.Space.hasSheafify_representedSchemeRingedTopos_addCommGrpCat
+
+attribute [local instance] AlgebraicGeometry.Space.hasSheafify_representedSchemeRingedTopos_type
+
+attribute [local instance]
+  AlgebraicGeometry.Space.isCocontinuous_representedSmallEtaleEquivalence_smallEtale
+
+attribute [local instance]
+  AlgebraicGeometry.Space.isContinuous_representedSmallEtaleEquivalence_representedSchemeRingedTopos
+
+attribute [local instance]
+  AlgebraicGeometry.Space.isContinuous_representedSmallEtaleEquivalence_smallEtale
+
 /-- Equal functors induce the same functor on complexes, whatever the zero-morphism instances
 used to form it, so a property of `F(K)` holds for `G(K)` when `F = G`. -/
 theorem mapHomologicalComplex_obj_congr {C₁ C₂ : Type*} [Category C₁] [Category C₂]
@@ -230,24 +266,24 @@ theorem mapHomologicalComplex_obj_congr {C₁ C₂ : Type*} [Category C₁] [Cat
 
 section Derived
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 attribute [local instance 10000] HasDerivedCategory.standard
 
 /-- Pullback of modules along a morphism of algebraic spaces, in the spelling of the morphism of
 small étale ringed topoi, is additive (`AlgebraicGeometry.RingedToposHom.pullbackModules_additive`,
 restated at this spelling for instance search). -/
-instance pullbackModules_smallEtaleRingedToposHom_additive {X Y : AlgebraicSpaces B S hS}
+theorem pullbackModules_smallEtaleRingedToposHom_additive {X Y : AlgebraicSpaces B S hS}
     (f : X ⟶ Y) : (smallEtaleRingedToposHom B S hS f).toModulesHom.pullbackModules.Additive :=
   RingedToposHom.pullbackModules_additive (X := smallEtaleRingedTopos B S hS X)
     (Y := smallEtaleRingedTopos B S hS Y) (smallEtaleRingedToposHom B S hS f)
+
+attribute [local instance] AlgebraicGeometry.Space.pullbackModules_smallEtaleRingedToposHom_additive
 
 /-- Pullback of modules along a morphism of algebraic spaces, in the spelling of the morphism of
 small étale ringed topoi that the derived pullback is built from, is the pullback of modules of
 Stacks 03LU. -/
 theorem pullbackModules_eq_modulePullback {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) :
     ((smallEtaleRingedToposHom B S hS f).toModulesHom.pullbackModules :
-      Modules.{u, u} B S hS Y.1 Y.2 ⥤ Modules.{u, u} B S hS X.1 X.2) =
+      Modules.{u, u} B S hS Y.obj Y.property ⥤ Modules.{u, u} B S hS X.obj X.property) =
       modulePullback B S hS f := by
   have h := RingedToposHom.toModulesHom_eq_toRingedToposModulesHom
     (smallEtaleRingedToposHom B S hS f)
@@ -309,18 +345,24 @@ variable {T' T : BigFppfOver B S hS} (g : T' ⟶ T)
 
 /-- Pullback of modules along a morphism of represented algebraic spaces preserves zero
 morphisms, being additive; restated at the represented spelling for instance search. -/
-instance pullbackModules_representedSpaceMap_preservesZeroMorphisms :
+theorem pullbackModules_representedSpaceMap_preservesZeroMorphisms :
     (smallEtaleRingedToposHom B S hS
       (representedSpaceMap B S hS g)).toModulesHom.pullbackModules.PreservesZeroMorphisms :=
   have := pullbackModules_smallEtaleRingedToposHom_additive B S hS (representedSpaceMap B S hS g)
   Functor.preservesZeroMorphisms_of_additive _
 
+attribute [local instance]
+  AlgebraicGeometry.Space.pullbackModules_representedSpaceMap_preservesZeroMorphisms
+
 /-- The inverse image of modules along a morphism of represented algebraic spaces preserves zero
 morphisms, being additive; restated at the represented spelling for instance search. -/
-instance modulePullback_representedSpaceMap_preservesZeroMorphisms :
+theorem modulePullback_representedSpaceMap_preservesZeroMorphisms :
     (modulePullback B S hS (representedSpaceMap B S hS g)).PreservesZeroMorphisms :=
   have := modulePullback_additive (representedSpaceMap B S hS g)
   Functor.preservesZeroMorphisms_of_additive _
+
+attribute [local instance]
+  AlgebraicGeometry.Space.modulePullback_representedSpaceMap_preservesZeroMorphisms
 
 /-- **`ε^*` commutes with pullback along a morphism of represented algebraic spaces**, on
 modules: for `g : U' ⟶ U` in the big fppf site with underlying morphism of schemes `r`,

@@ -119,11 +119,11 @@ theorem ofArrows_unionPreimageIncl_mem_topology :
       BigFppfOver.topology B S hS (unionPreimageObj B S hS Z g W) := by
   refine BigFppfOver.ofArrows_mem_topology_of_isOpenImmersion B S hS _
     (isOpenImmersion_unionPreimageIncl B S hS Z g W) fun x ↦ ?_
-  obtain ⟨i, hi⟩ := (mem_unionPreimageOpens B S hS Z g W x.1).1 x.2
-  refine ⟨i, ⟨⟨x.1, hi⟩, ?_⟩⟩
+  obtain ⟨i, hi⟩ := (mem_unionPreimageOpens B S hS Z g W x.val).1 x.property
+  refine ⟨i, ⟨⟨x.val, hi⟩, ?_⟩⟩
   rw [unionPreimageIncl_toScheme]
   exact Subtype.ext (congrArg Subtype.val
-    (Scheme.homOfLE_apply' (preimage_le_unionPreimageOpens B S hS Z g W i) x.1 hi))
+    (Scheme.homOfLE_apply' (preimage_le_unionPreimageOpens B S hS Z g W i) x.val hi))
 
 end Space
 

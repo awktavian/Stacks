@@ -167,10 +167,10 @@ def polynomialStalkCocone :
       polynomialPresheaf (Opens.grothendieckTopology X) A E) where
   pt := CommRingCat.of (MvPolynomial (E.stalk x) (ToType (stalk A.obj x)))
   ι :=
-    { app := fun V => polynomialStalkEvalApp A E x V.unop.1 V.unop.2
+    { app := fun V => polynomialStalkEvalApp A E x V.unop.val V.unop.property
       naturality := fun _ W f =>
         (map_comp_polynomialStalkEvalApp A E x ((OpenNhds.inclusion x).map f.unop)
-          W.unop.2).trans (Category.comp_id _).symm }
+          W.unop.property).trans (Category.comp_id _).symm }
 
 /-- The comparison homomorphism from the stalk of the presheaf `U ↦ A(U)[E(U)]` to the polynomial
 algebra `Aₓ[Eₓ]` on the stalks. -/
@@ -201,11 +201,11 @@ def polynomialVariableCocone : Cocone ((OpenNhds.inclusion x).op ⋙ E) where
   pt := ToType (stalk (polynomialPresheaf (Opens.grothendieckTopology X) A E) x)
   ι :=
     { app := fun V => TypeCat.ofHom fun t =>
-        polynomialGermHom A E x V.unop.1 V.unop.2 (MvPolynomial.X t)
+        polynomialGermHom A E x V.unop.val V.unop.property (MvPolynomial.X t)
       naturality := by
         intro _ W f
         ext t
-        exact polynomialGermHom_X_res A E x ((OpenNhds.inclusion x).map f.unop) W.unop.2 t }
+        exact polynomialGermHom_X_res A E x ((OpenNhds.inclusion x).map f.unop) W.unop.property t }
 
 /-- The map sending the germ of a section of `E` at `x` to the germ of the corresponding
 variable. -/
@@ -382,7 +382,7 @@ theorem freeAlgebraSheafStalkRingEquiv_sheafify
     freeAlgebraSheafStalkRingEquiv A E x
         ((stalkSheafifyIso (polynomialPresheaf (Opens.grothendieckTopology X) A E) x).hom.hom ξ) =
       polynomialStalkHom A E x ξ := by
-  show polynomialStalkHom A E x
+  change polynomialStalkHom A E x
       ((stalkSheafifyIso (polynomialPresheaf (Opens.grothendieckTopology X) A E) x).inv.hom
         ((stalkSheafifyIso (polynomialPresheaf (Opens.grothendieckTopology X) A E) x).hom.hom ξ)) =
     polynomialStalkHom A E x ξ

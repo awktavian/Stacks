@@ -133,19 +133,19 @@ variable {S : GlobalCrystallineSituation.{u}} {B D : CrystallineThickening S} {p
 def smallSelfProductFirstOrderLift (h : IsLimit (BinaryFan.mk pr₀ pr₁)) :
     firstOrderThickeningCrysObject S B ⟶ D :=
   (BinaryFan.IsLimit.lift' h (firstOrderThickeningCrysP₀ S B)
-    (firstOrderThickeningCrysP₁ S B)).1
+    (firstOrderThickeningCrysP₁ S B)).val
 
 /-- `q ≫ pr₀ = p₀`. -/
 theorem smallSelfProductFirstOrderLift_fst (h : IsLimit (BinaryFan.mk pr₀ pr₁)) :
     smallSelfProductFirstOrderLift h ≫ pr₀ = firstOrderThickeningCrysP₀ S B :=
   (BinaryFan.IsLimit.lift' h (firstOrderThickeningCrysP₀ S B)
-    (firstOrderThickeningCrysP₁ S B)).2.1
+    (firstOrderThickeningCrysP₁ S B)).property.1
 
 /-- `q ≫ pr₁ = p₁`. -/
 theorem smallSelfProductFirstOrderLift_snd (h : IsLimit (BinaryFan.mk pr₀ pr₁)) :
     smallSelfProductFirstOrderLift h ≫ pr₁ = firstOrderThickeningCrysP₁ S B :=
   (BinaryFan.IsLimit.lift' h (firstOrderThickeningCrysP₀ S B)
-    (firstOrderThickeningCrysP₁ S B)).2.2
+    (firstOrderThickeningCrysP₁ S B)).property.2
 
 /-- The ambient morphism of schemes `T' ⟶ T(1)`. -/
 abbrev smallSelfProductFirstOrderHom (h : IsLimit (BinaryFan.mk pr₀ pr₁)) :
@@ -437,7 +437,7 @@ def smallSelfProductConormalInverse (h : IsLimit (BinaryFan.mk pr₀ pr₁))
       refine (congrArg sqZeroExtSnd (map_mul (smallSelfProductFirstOrderPullback h V).hom
         r k.val)).trans ?_
       refine (sqZeroExtSnd_mul _ _).trans ?_
-      rw [sqZeroExtFst_pullback_eq_zero h V k.2, zero_smul, add_zero,
+      rw [sqZeroExtFst_pullback_eq_zero h V k.property, zero_smul, add_zero,
         sqZeroExtFst_smallSelfProductFirstOrderPullback]
       rfl
   let ψ := (smallSelfProductDiagonalRelations h V).liftQ φ (by
@@ -486,12 +486,12 @@ theorem smallSelfProductConormalInverse_difference (h : IsLimit (BinaryFan.mk pr
       (op V) f
   exact (congrArg sqZeroExtSnd hq).trans (sqZeroExtSnd_mk _ _)
 
-/-- **Stacks Project, Tag 07J1, the inverse comparison.**  The comparison map
+/-- **The inverse comparison of the second assertion of [Stacks, Tag 07J1].**  The comparison map
 `(Ω_{X/S})_T(V) → K/K^{[2]}` followed by the map back out of the first-order thickening is the
 comparison of the presheaf of divided power differentials with the sheaf it generates.  In
-particular the comparison map is injective whenever that comparison is. -/
-@[stacks 07J1 "second assertion: the inverse comparison K/K^{[2]} → (Ω_{X/S})_T out of the \
-first-order thickening T', and that it undoes the comparison map"]
+particular the comparison map is injective whenever that comparison is.  This is a step of the
+proof; the second assertion itself is
+`Crystalline.GlobalCrystallineSituation.restrictedCrysDifferentialsSheafIsoConormalSheaf`. -/
 theorem smallSelfProductConormalInverse_comp_comparison (h : IsLimit (BinaryFan.mk pr₀ pr₁))
     (V : B.obj.thickening.target.scheme.Opens)
     (x : ↥((dpDifferentialsPresheaf B.obj.thickening.target S.S.scheme

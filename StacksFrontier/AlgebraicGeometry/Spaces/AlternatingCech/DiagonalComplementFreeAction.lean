@@ -91,11 +91,11 @@ Pick `i` with `σ⁻¹ i ≠ i`.  The composite `ψ : T ⟶ U^n` has equal compo
 factors; a point of `T` therefore produces a point of `W` lying on that diagonal, whereas the
 points of `W` avoid all the diagonals. -/
 theorem eq_one_of_comp_diagonalComplementAut_of_nonempty_points (U : SpacesEtale B S hS X)
-    (n : ℕ) (hsep : IsSeparated B S hS U.1.hom.hom) {T : AlgebraicSpaces B S hS}
+    (n : ℕ) (hsep : IsSeparated B S hS U.obj.hom.hom) {T : AlgebraicSpaces B S hS}
     (x : T ⟶ underlying B S hS X (diagonalComplement B S hS X U n hsep))
-    (hT : Nonempty (points B S hS T.1)) (σ : Equiv.Perm (Fin n))
+    (hT : Nonempty (points B S hS T.obj)) (σ : Equiv.Perm (Fin n))
     (hx : x ≫ (toSpaces B S hS X).map
-      (diagonalComplementAut B S hS X U n hsep σ).hom = x) :
+      (diagonalComplementAut B S hS X U n hsep σ).asIso.hom = x) :
     σ = 1 := by
   by_contra hσ
   obtain ⟨i, hi⟩ : ∃ i : Fin n, σ⁻¹ i ≠ i := by
@@ -112,7 +112,7 @@ theorem eq_one_of_comp_diagonalComplementAut_of_nonempty_points (U : SpacesEtale
     conv_lhs => rw [← hfix]
     rw [Category.assoc, ← Functor.map_comp, permProd_π]
   have hfactor := comp_toSpaces_map_projPair_eq B S hS X U n ψ i (σ⁻¹ i) hπ
-  have hmemW : pointsMap B S hS T.1 ψ.hom ∈
+  have hmemW : pointsMap B S hS T.obj ψ.hom ∈
       {g | ∀ z, g z ∈ diagonalComplementPoints B S hS X U n} := by
     intro z
     rw [hψ]
@@ -124,10 +124,10 @@ theorem eq_one_of_comp_diagonalComplementAut_of_nonempty_points (U : SpacesEtale
     exact mem_diagonalComplementPoints_pointsMap_diagonalComplementι B S hS X U n hsep _
   refine (mem_diagonalComplementPoints_iff B S hS X U n _).1 (hmemW y) i (σ⁻¹ i)
     (Ne.symm hi) ?_
-  show pointsMap B S hS (underlying B S hS X (selfProd B S hS X U n)).1
+  change pointsMap B S hS (underlying B S hS X (selfProd B S hS X U n)).obj
       ((toSpaces B S hS X).map (projPair B S hS X U n i (σ⁻¹ i))).hom
-      (pointsMap B S hS T.1 ψ.hom y) ∈
-    Set.range (pointsMap B S hS (underlying B S hS X U).1
+      (pointsMap B S hS T.obj ψ.hom y) ∈
+    Set.range (pointsMap B S hS (underlying B S hS X U).obj
       ((toSpaces B S hS X).map (diagTwo B S hS X U)).hom)
   rw [← pointsMap_comp_apply]
   have hcomp : ψ.hom ≫ ((toSpaces B S hS X).map

@@ -82,7 +82,8 @@ theorem extensionOfConormalHom_ideal_app_eq (U : (Opens X.carrier)ᵒᵖ)
         (restrictAlong.{u} (generatorsPresentation f E α) G) (conormalPushoutData δ) U
         ((extensionOfConormalHom δ).ideal.app U y) := by
   obtain ⟨n, hn⟩ := (pushoutProj_app_eq_zero_iff.{u} (generatorsPresentation f E α)
-    (restrictAlong.{u} (generatorsPresentation f E α) G) (conormalPushoutData δ) U y.1).1 y.2
+    (restrictAlong.{u} (generatorsPresentation f E α) G) (conormalPushoutData δ) U
+        y.val).1 y.property
   have h : (extensionOfConormalHom δ).ideal.app U y = n :=
     idealRestriction_app_eq_of_val.{u} (generatorsPresentation f E α) G
       (conormalPushoutData δ) U y n hn.symm
@@ -243,11 +244,11 @@ omit [Presheaf.IsLocallySurjective (Opens.grothendieckTopology X.carrier)
 /-- A local relation over `(f ≫ t)⁻¹𝒪_{S'}` maps to a local relation over `f⁻¹𝒪_S`. -/
 theorem freeAlgebraBaseMap_mem_kernelIdeal (U : (Opens X.carrier)ᵒᵖ)
     (g : ↥(kernelIdeal (generatorsPresentation (f ≫ t) E α).hom U)) :
-    ((freeAlgebraBaseMap f t E).hom.app U).hom g.1 ∈
+    ((freeAlgebraBaseMap f t E).hom.app U).hom g.val ∈
       kernelIdeal (generatorsPresentation f E α).hom U :=
   kernelIdeal_le_comap (generatorsPresentation (f ≫ t) E α).hom
     (generatorsPresentation f E α).hom (freeAlgebraBaseMap f t E).hom
-    (hom_of_comp_eq (freeAlgebraBaseMap_comp_generatorsPresentation t)) U g.2
+    (hom_of_comp_eq (freeAlgebraBaseMap_comp_generatorsPresentation t)) U g.property
 
 omit [Presheaf.IsLocallySurjective (Opens.grothendieckTopology X.carrier)
     (generatorsPresentation f E α).hom]
@@ -262,7 +263,7 @@ theorem idealRestriction_restrictBase_app (P : PresentedSquareZeroExtension f G 
       P.idealRestriction.app U ⟨_, freeAlgebraBaseMap_mem_kernelIdeal t U g⟩ :=
   ((P.restrictBase t).idealRestriction_app U g).trans
     ((congrArg (P.ideal.app U) (Subtype.ext
-      (congrArg (fun k => (k.hom.app U).hom g.1) (lift_restrictBase t P)))).trans
+      (congrArg (fun k => (k.hom.app U).hom g.val) (lift_restrictBase t P)))).trans
       (P.idealRestriction_app U _).symm)
 
 omit [Presheaf.IsLocallySurjective (Opens.grothendieckTopology X.carrier)
@@ -311,7 +312,7 @@ theorem restrictBase_extClass_eq_of_hom (P₁ P₂ : AlgebraSquareZeroExtension 
     (hred : θ ≫ P₂.reduction = P₁.reduction)
     (hideal : ∀ (V : (Opens X.carrier)ᵒᵖ) (y : ↥(kernelIdeal P₁.reduction.hom V)),
       P₂.ideal.app V ⟨θ.hom.app V y, kernelIdeal_le_comap P₁.reduction.hom P₂.reduction.hom
-        θ.hom (hom_of_comp_eq hred) V y.2⟩ = P₁.ideal.app V y) :
+        θ.hom (hom_of_comp_eq hred) V y.property⟩ = P₁.ideal.app V y) :
     (P₁.restrictBase t).toPresented.extClass = (P₂.restrictBase t).toPresented.extClass :=
   AlgebraSquareZeroExtension.extClass_eq_extClass_of_hom (P₁.restrictBase t) (P₂.restrictBase t)
     θ ((Category.assoc _ _ _).trans (congrArg (baseInverseImageRingMap f t ≫ ·) hbase)) hred

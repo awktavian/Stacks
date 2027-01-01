@@ -119,7 +119,7 @@ theorem liftClass_eq_tangentModuleMapAt_of_comp
     (hψ : ψ.base = eqToHom hQ₁ ≫ (squareZeroExtensionArtinian.{u, u, u} Λ k).map g ≫
       eqToHom hQ₂.symm)
     (ℓ₁ : globalLiftsOverBase f P₁ Q₁ e₁) (ℓ₂ : globalLiftsOverBase f P₂ Q₂ e₂)
-    (hcomp : ℓ₂.1 ≫ ψ.map = φ.map ≫ ℓ₁.1) :
+    (hcomp : ℓ₂.val ≫ ψ.map = φ.map ≫ ℓ₁.val) :
     liftClass f pX pY hf hM N hQ₂ ℓ₂ =
       tangentModuleMapAt.{u, u, u} (BasedCategory.ofFunctor
           (schemeMorphismDeformationCategoryProjection f pX pY hf)) hM g
@@ -220,8 +220,8 @@ theorem liftClass_eq_tangentModuleMapAt_of_trivialMap
       (schemeMorphismTargetTrivialAt f pX pY hf N)
       (eqToHom ((schemeMorphismTargetTrivialAt_base f pX pY hf N).trans
         (schemeMorphismSourceTrivialAt_base f pX pY hf N).symm)))
-    (hcomp : ℓ₂.1 ≫ (schemeMorphismTargetTrivialMap f pX pY hf g).map =
-      (schemeMorphismSourceTrivialMap f pX pY hf g).map ≫ ℓ₁.1) :
+    (hcomp : ℓ₂.val ≫ (schemeMorphismTargetTrivialMap f pX pY hf g).map =
+      (schemeMorphismSourceTrivialMap f pX pY hf g).map ≫ ℓ₁.val) :
     liftClass f pX pY hf hM N (schemeMorphismTargetTrivialAt_base f pX pY hf N) ℓ₂ =
       tangentModuleMapAt.{u, u, u} (BasedCategory.ofFunctor
           (schemeMorphismDeformationCategoryProjection f pX pY hf)) hM g

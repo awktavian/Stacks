@@ -75,7 +75,7 @@ theorem stalkIdeal_eq_top_of_notMem_support {x : X} (hx : x ∉ I.support) :
   obtain ⟨U, hU⟩ := not_forall.mp hx
   rw [X.mem_zeroLocus_iff] at hU
   obtain ⟨a, ha, hxa⟩ := by simpa using not_forall.mp hU
-  have hxU : x ∈ U.1 := X.basicOpen_le a hxa
+  have hxU : x ∈ U.val := X.basicOpen_le a hxa
   exact Ideal.eq_top_of_isUnit_mem _ (I.germ_mem_stalkIdeal U hxU ha)
     ((X.mem_basicOpen a x hxU).mp hxa)
 
@@ -87,9 +87,9 @@ theorem stalkIdeal_le_maximalIdeal_of_mem_support {x : X} (hx : x ∈ I.support)
   refine iSup_le fun U => Ideal.map_le_iff_le_comap.mpr fun a ha => ?_
   rw [mem_support_iff] at hx
   have hxa : x ∉ X.basicOpen a := by
-    simpa using (X.mem_zeroLocus_iff (I.ideal U.1) x).mp (hx U.1) a ha
+    simpa using (X.mem_zeroLocus_iff (I.ideal U.val) x).mp (hx U.val) a ha
   refine IsLocalRing.mem_maximalIdeal _ |>.mpr (mem_nonunits_iff.mpr fun hu => hxa ?_)
-  exact (X.mem_basicOpen a x U.2).mpr hu
+  exact (X.mem_basicOpen a x U.property).mpr hu
 
 /-- **The support of an ideal sheaf is exactly where its stalk is not the unit ideal.** -/
 theorem stalkIdeal_eq_top_iff {x : X} : I.stalkIdeal x = ⊤ ↔ x ∉ I.support := by

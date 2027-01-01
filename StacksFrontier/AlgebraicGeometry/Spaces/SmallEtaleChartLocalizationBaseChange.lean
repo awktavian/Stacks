@@ -106,17 +106,17 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-  (hrep : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.1)
+  (hrep : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.obj)
 
 /-- The representability witness of the morphism of algebraic spaces represented by the
 cartesian projection `ψ : V ×_Y X ⟶ V`.  It is canonical: the big fppf category over `S` has
 fibre products and `yoneda` preserves them. -/
 noncomputable abbrev chartProjectionRepresentable :
     yoneda.relativelyRepresentable
-      (representedSpaceMap B S hS (hrep.snd V.1.hom)).hom :=
-  relativelyRepresentable_yoneda_map B S hS (hrep.snd V.1.hom)
+      (representedSpaceMap B S hS (hrep.snd V.obj.hom)).hom :=
+  relativelyRepresentable_yoneda_map B S hS (hrep.snd V.obj.hom)
 
-variable (A : SmallEtale B S hS (yoneda.obj ((SmallEtale.toOver B S hS Y.1).obj V)))
+variable (A : SmallEtale B S hS (yoneda.obj ((SmallEtale.toOver B S hS Y.obj).obj V)))
 
 /-- **The content of the comparison.**  The fibre product `W ×_V U` of an étale chart `W` of the
 algebraic space represented by `V` with `U = V ×_Y X` over `V` is a fibre product of `W ⟶ Y` and
@@ -124,49 +124,49 @@ algebraic space represented by `V` with `U = V ×_Y X` over `V` is a fibre produ
 of `f` at `V`. -/
 theorem isPullback_chartLocalizationBaseChange :
     IsPullback
-      ((chartProjectionRepresentable B S hS f hrep V).fst A.1.hom ≫ hrep.fst V.1.hom)
-      (yoneda.map ((chartProjectionRepresentable B S hS f hrep V).snd A.1.hom))
-      f.hom (A.1.hom ≫ V.1.hom) :=
-  ((chartProjectionRepresentable B S hS f hrep V).isPullback A.1.hom).paste_horiz
-    (hrep.isPullback V.1.hom)
+      ((chartProjectionRepresentable B S hS f hrep V).fst A.obj.hom ≫ hrep.fst V.obj.hom)
+      (yoneda.map ((chartProjectionRepresentable B S hS f hrep V).snd A.obj.hom))
+      f.hom (A.obj.hom ≫ V.obj.hom) :=
+  ((chartProjectionRepresentable B S hS f hrep V).isPullback A.obj.hom).paste_horiz
+    (hrep.isPullback V.obj.hom)
 
 /-- **The comparison `W ×_Y X ≅ W ×_V U`** on the underlying objects of the big fppf category
 over `S`.  Both are fibre products of the same cospan — on the left the chosen representability
 witness of `f` at the composite chart `W ⟶ V ⟶ Y`, on the right the pasted square — and `yoneda`
 is fully faithful, so the comparison of presheaves descends to the site. -/
 noncomputable def chartLocalizationBaseChangeObjIso :
-    hrep.pullback (A.1.hom ≫ V.1.hom) ≅
-      (chartProjectionRepresentable B S hS f hrep V).pullback A.1.hom :=
+    hrep.pullback (A.obj.hom ≫ V.obj.hom) ≅
+      (chartProjectionRepresentable B S hS f hrep V).pullback A.obj.hom :=
   yoneda.preimageIso
-    ((hrep.isPullback (A.1.hom ≫ V.1.hom)).isoIsPullback _ _
+    ((hrep.isPullback (A.obj.hom ≫ V.obj.hom)).isoIsPullback _ _
       (isPullback_chartLocalizationBaseChange B S hS f hrep V A))
 
 /-- The comparison of objects, read in presheaves. -/
 theorem yoneda_map_chartLocalizationBaseChangeObjIso_hom :
     yoneda.map (chartLocalizationBaseChangeObjIso B S hS f hrep V A).hom =
-      ((hrep.isPullback (A.1.hom ≫ V.1.hom)).isoIsPullback _ _
+      ((hrep.isPullback (A.obj.hom ≫ V.obj.hom)).isoIsPullback _ _
         (isPullback_chartLocalizationBaseChange B S hS f hrep V A)).hom := by
   simp [chartLocalizationBaseChangeObjIso]
 
 /-- The comparison is compatible with the projections to `X`. -/
 theorem chartLocalizationBaseChangeObjIso_hom_comp_fst :
     yoneda.map (chartLocalizationBaseChangeObjIso B S hS f hrep V A).hom ≫
-        ((chartProjectionRepresentable B S hS f hrep V).fst A.1.hom ≫ hrep.fst V.1.hom) =
-      hrep.fst (A.1.hom ≫ V.1.hom) := by
+        ((chartProjectionRepresentable B S hS f hrep V).fst A.obj.hom ≫ hrep.fst V.obj.hom) =
+      hrep.fst (A.obj.hom ≫ V.obj.hom) := by
   rw [yoneda_map_chartLocalizationBaseChangeObjIso_hom, IsPullback.isoIsPullback_hom_fst]
 
 /-- The comparison is compatible with the projections to the chart, in presheaves. -/
 theorem chartLocalizationBaseChangeObjIso_hom_comp_snd :
     yoneda.map (chartLocalizationBaseChangeObjIso B S hS f hrep V A).hom ≫
-        yoneda.map ((chartProjectionRepresentable B S hS f hrep V).snd A.1.hom) =
-      yoneda.map (hrep.snd (A.1.hom ≫ V.1.hom)) := by
+        yoneda.map ((chartProjectionRepresentable B S hS f hrep V).snd A.obj.hom) =
+      yoneda.map (hrep.snd (A.obj.hom ≫ V.obj.hom)) := by
   rw [yoneda_map_chartLocalizationBaseChangeObjIso_hom, IsPullback.isoIsPullback_hom_snd]
 
 /-- The comparison is compatible with the projections to the chart, on the site. -/
 theorem chartLocalizationBaseChangeObjIso_hom_comp_snd' :
     (chartLocalizationBaseChangeObjIso B S hS f hrep V A).hom ≫
-        (chartProjectionRepresentable B S hS f hrep V).snd A.1.hom =
-      hrep.snd (A.1.hom ≫ V.1.hom) := by
+        (chartProjectionRepresentable B S hS f hrep V).snd A.obj.hom =
+      hrep.snd (A.obj.hom ≫ V.obj.hom) := by
   apply yoneda.map_injective
   rw [Functor.map_comp]
   exact chartLocalizationBaseChangeObjIso_hom_comp_snd B S hS f hrep V A
@@ -174,40 +174,40 @@ theorem chartLocalizationBaseChangeObjIso_hom_comp_snd' :
 /-- The projection of `W ×_V U` to `U`, followed by `ψ`, is the projection to `W` followed by
 the structure morphism of `W`: the representability square of `ψ` at `W`, read on the site. -/
 theorem chartProjection_comp_snd :
-    yonedaEquiv ((chartProjectionRepresentable B S hS f hrep V).fst A.1.hom) ≫
-        hrep.snd V.1.hom =
-      (chartProjectionRepresentable B S hS f hrep V).snd A.1.hom ≫ yonedaEquiv A.1.hom := by
+    yonedaEquiv ((chartProjectionRepresentable B S hS f hrep V).fst A.obj.hom) ≫
+        hrep.snd V.obj.hom =
+      (chartProjectionRepresentable B S hS f hrep V).snd A.obj.hom ≫ yonedaEquiv A.obj.hom := by
   apply yoneda.map_injective
   rw [Functor.map_comp, Functor.map_comp, CategoryTheory.yoneda_map_yonedaEquiv,
     CategoryTheory.yoneda_map_yonedaEquiv]
-  exact (chartProjectionRepresentable B S hS f hrep V).w A.1.hom
+  exact (chartProjectionRepresentable B S hS f hrep V).w A.obj.hom
 
 /-- The comparison is a morphism over `U`: its composite with the structure morphism of the
 right-hand chart is the structure morphism of the left-hand one.  Both are morphisms into the
 chosen representability witness of `f` at `V`, so they are compared on its two projections. -/
 theorem chartLocalizationBaseChangeComponent_over :
     (chartLocalizationBaseChangeObjIso B S hS f hrep V A).hom ≫
-        yonedaEquiv ((chartProjectionRepresentable B S hS f hrep V).fst A.1.hom) =
+        yonedaEquiv ((chartProjectionRepresentable B S hS f hrep V).fst A.obj.hom) =
       ((smallBaseChange B S hS f hrep).map
-        ((SmallEtale.chartLocalizationEquivalence B S hS Y.1 V).functor.obj A).hom).hom.left := by
+        ((SmallEtale.chartLocalizationEquivalence B S hS Y.obj V).functor.obj A).hom).hom.left := by
   refine hrep.hom_ext ?_ ?_
   · rw [Functor.map_comp, CategoryTheory.yoneda_map_yonedaEquiv, Category.assoc,
       chartLocalizationBaseChangeObjIso_hom_comp_fst B S hS f hrep V A]
     exact (CostructuredArrow.w ((smallBaseChange B S hS f hrep).map
-      ((SmallEtale.chartLocalizationEquivalence B S hS Y.1 V).functor.obj A).hom).hom).symm
+      ((SmallEtale.chartLocalizationEquivalence B S hS Y.obj V).functor.obj A).hom).hom).symm
   · rw [Category.assoc, chartProjection_comp_snd B S hS f hrep V A,
       ← Category.assoc, chartLocalizationBaseChangeObjIso_hom_comp_snd' B S hS f hrep V A]
     exact (smallBaseChange_map_snd B S hS f hrep
-      ((SmallEtale.chartLocalizationEquivalence B S hS Y.1 V).functor.obj A).hom).symm
+      ((SmallEtale.chartLocalizationEquivalence B S hS Y.obj V).functor.obj A).hom).symm
 
 /-- **The comparison of the two localized base changes at a single chart**, as an isomorphism of
 the slice of the small étale site of `X` over `U`. -/
 noncomputable def chartLocalizationBaseChangeComponent :
-    ((SmallEtale.chartLocalizationEquivalence B S hS Y.1 V).functor ⋙
+    ((SmallEtale.chartLocalizationEquivalence B S hS Y.obj V).functor ⋙
         Over.post (X := V) (smallBaseChange B S hS f hrep)).obj A ≅
-      (smallBaseChange B S hS (representedSpaceMap B S hS (hrep.snd V.1.hom))
+      (smallBaseChange B S hS (representedSpaceMap B S hS (hrep.snd V.obj.hom))
           (chartProjectionRepresentable B S hS f hrep V) ⋙
-        (SmallEtale.chartLocalizationEquivalence B S hS X.1
+        (SmallEtale.chartLocalizationEquivalence B S hS X.obj
           ((smallBaseChange B S hS f hrep).obj V)).functor).obj A :=
   Over.isoMk (ObjectProperty.isoMk _
     (CostructuredArrow.isoMk (chartLocalizationBaseChangeObjIso B S hS f hrep V A)
@@ -217,7 +217,7 @@ noncomputable def chartLocalizationBaseChangeComponent :
 
 section Naturality
 
-variable {A₁ A₂ : SmallEtale B S hS (yoneda.obj ((SmallEtale.toOver B S hS Y.1).obj V))}
+variable {A₁ A₂ : SmallEtale B S hS (yoneda.obj ((SmallEtale.toOver B S hS Y.obj).obj V))}
   (k : A₁ ⟶ A₂)
 
 /-- The universal-property condition of a relatively representable morphism for a map `h` of
@@ -231,37 +231,37 @@ private theorem relativelyRepresentable_fst_comp_eq {C D : Type*} [Category C] [
 /-- The universal-property condition for the base change of a morphism of charts along `f`,
 stated at the spelling of this file. -/
 theorem chartLocalizationChartHom_cond :
-    hrep.fst (A₁.1.hom ≫ V.1.hom) ≫ f.hom =
-      yoneda.map (hrep.snd (A₁.1.hom ≫ V.1.hom) ≫ k.hom.left) ≫ (A₂.1.hom ≫ V.1.hom) := by
+    hrep.fst (A₁.obj.hom ≫ V.obj.hom) ≫ f.hom =
+      yoneda.map (hrep.snd (A₁.obj.hom ≫ V.obj.hom) ≫ k.hom.left) ≫ (A₂.obj.hom ≫ V.obj.hom) := by
   exact relativelyRepresentable_fst_comp_eq hrep k.hom.left
     (by rw [← Category.assoc, CostructuredArrow.w k.hom])
 
 /-- The universal-property condition for the base change of a morphism of charts along `ψ`,
 stated at the spelling of this file. -/
 theorem chartLocalizationPullbackMap_cond :
-    (chartProjectionRepresentable B S hS f hrep V).fst A₁.1.hom ≫
-        (representedSpaceMap B S hS (hrep.snd V.1.hom)).hom =
-      yoneda.map ((chartProjectionRepresentable B S hS f hrep V).snd A₁.1.hom ≫ k.hom.left) ≫
-        A₂.1.hom := by
+    (chartProjectionRepresentable B S hS f hrep V).fst A₁.obj.hom ≫
+        (representedSpaceMap B S hS (hrep.snd V.obj.hom)).hom =
+      yoneda.map ((chartProjectionRepresentable B S hS f hrep V).snd A₁.obj.hom ≫ k.hom.left) ≫
+        A₂.obj.hom := by
   exact relativelyRepresentable_fst_comp_eq _ k.hom.left (CostructuredArrow.w k.hom)
 
 /-- Base change along `f` of a morphism of charts of `Y`, read on the underlying objects of the
 big fppf category over `S`: the morphism supplied by the universal property of the chosen
 representability witness of `f`. -/
 noncomputable abbrev chartLocalizationChartHom :
-    hrep.pullback (A₁.1.hom ≫ V.1.hom) ⟶ hrep.pullback (A₂.1.hom ≫ V.1.hom) :=
-  hrep.lift (hrep.fst (A₁.1.hom ≫ V.1.hom))
-    (hrep.snd (A₁.1.hom ≫ V.1.hom) ≫ k.hom.left)
+    hrep.pullback (A₁.obj.hom ≫ V.obj.hom) ⟶ hrep.pullback (A₂.obj.hom ≫ V.obj.hom) :=
+  hrep.lift (hrep.fst (A₁.obj.hom ≫ V.obj.hom))
+    (hrep.snd (A₁.obj.hom ≫ V.obj.hom) ≫ k.hom.left)
     (chartLocalizationChartHom_cond B S hS f hrep V k)
 
 /-- Base change along `ψ` of a morphism of charts, read on the underlying objects of the big
 fppf category over `S`. -/
 noncomputable abbrev chartLocalizationPullbackMap :
-    (chartProjectionRepresentable B S hS f hrep V).pullback A₁.1.hom ⟶
-      (chartProjectionRepresentable B S hS f hrep V).pullback A₂.1.hom :=
+    (chartProjectionRepresentable B S hS f hrep V).pullback A₁.obj.hom ⟶
+      (chartProjectionRepresentable B S hS f hrep V).pullback A₂.obj.hom :=
   (chartProjectionRepresentable B S hS f hrep V).lift
-    ((chartProjectionRepresentable B S hS f hrep V).fst A₁.1.hom)
-    ((chartProjectionRepresentable B S hS f hrep V).snd A₁.1.hom ≫ k.hom.left)
+    ((chartProjectionRepresentable B S hS f hrep V).fst A₁.obj.hom)
+    ((chartProjectionRepresentable B S hS f hrep V).snd A₁.obj.hom ≫ k.hom.left)
     (chartLocalizationPullbackMap_cond B S hS f hrep V k)
 
 /-- The localization of chart base change at `V`, after the comparison of Stacks 04M0, acts on
@@ -269,14 +269,14 @@ underlying morphisms of the big fppf category over `S` by
 `AlgebraicGeometry.Space.chartLocalizationChartHom`. -/
 theorem chartLocalizationBaseChange_lhs_map :
     ((smallBaseChange B S hS f hrep).map
-        (((SmallEtale.chartLocalizationEquivalence B S hS Y.1 V).functor.map k).left)).hom.left =
+        (((SmallEtale.chartLocalizationEquivalence B S hS Y.obj V).functor.map k).left)).hom.left =
       chartLocalizationChartHom B S hS f hrep V k := rfl
 
 /-- Chart base change along the morphism represented by `ψ`, followed by the comparison of
 Stacks 04M0, acts on underlying morphisms of the big fppf category over `S` by
 `AlgebraicGeometry.Space.chartLocalizationPullbackMap`. -/
 theorem chartLocalizationBaseChange_rhs_map :
-    ((smallBaseChange B S hS (representedSpaceMap B S hS (hrep.snd V.1.hom))
+    ((smallBaseChange B S hS (representedSpaceMap B S hS (hrep.snd V.obj.hom))
         (chartProjectionRepresentable B S hS f hrep V)).map k).hom.left =
       chartLocalizationPullbackMap B S hS f hrep V k := rfl
 
@@ -315,11 +315,11 @@ At a chart both composites are fibre products of the same cospan in the big fppf
 `S`, which is `AlgebraicGeometry.Space.chartLocalizationBaseChangeComponent`, and naturality is
 checked on the two projections of the pasted square. -/
 noncomputable def chartLocalizationBaseChangeIso :
-    (SmallEtale.chartLocalizationEquivalence B S hS Y.1 V).functor ⋙
+    (SmallEtale.chartLocalizationEquivalence B S hS Y.obj V).functor ⋙
         Over.post (X := V) (smallBaseChange B S hS f hrep) ≅
-      smallBaseChange B S hS (representedSpaceMap B S hS (hrep.snd V.1.hom))
+      smallBaseChange B S hS (representedSpaceMap B S hS (hrep.snd V.obj.hom))
           (chartProjectionRepresentable B S hS f hrep V) ⋙
-        (SmallEtale.chartLocalizationEquivalence B S hS X.1
+        (SmallEtale.chartLocalizationEquivalence B S hS X.obj
           ((smallBaseChange B S hS f hrep).obj V)).functor :=
   NatIso.ofComponents (chartLocalizationBaseChangeComponent B S hS f hrep V) fun k =>
     Over.OverMorphism.ext

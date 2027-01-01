@@ -45,7 +45,7 @@ structure IsoClassClassifier where
   /-- The section of `F` classified by an object of the fibre over `U`. -/
   cls : ∀ U : 𝒞, p.Fiber U → F.obj (op U)
   /-- A morphism lying over `f : V ⟶ U` relates the two sections by restriction along `f`. -/
-  cls_map : ∀ {V U : 𝒞} (f : V ⟶ U) (x' : p.Fiber V) (x : p.Fiber U) (φ : x'.1 ⟶ x.1),
+  cls_map : ∀ {V U : 𝒞} (f : V ⟶ U) (x' : p.Fiber V) (x : p.Fiber U) (φ : x'.val ⟶ x.val),
     p.IsHomLift f φ → cls V x' = F.map f.op (cls U x)
   /-- Two objects of one fibre classifying the same section are isomorphic in that fibre. -/
   injective : ∀ (U : 𝒞) (x y : p.Fiber U), cls U x = cls U y → Nonempty (x ≅ y)
@@ -58,7 +58,7 @@ variable {p F} (c : IsoClassClassifier p F)
 
 /-- The classifier is constant on the isomorphism classes of a fibre. -/
 theorem cls_eq_of_iso {U : 𝒞} {x y : p.Fiber U} (e : x ≅ y) : c.cls U x = c.cls U y := by
-  have h := c.cls_map (𝟙 U) x y e.hom.1 e.hom.2
+  have h := c.cls_map (𝟙 U) x y e.hom.val e.hom.property
   rwa [op_id, F.map_id, types_id_apply] at h
 
 /-- The map from isomorphism classes to sections induced by a classifier. -/
@@ -96,7 +96,7 @@ theorem equiv_naturality [p.IsFibered] {U V : 𝒞ᵒᵖ} (f : U ⟶ V)
   induction a using _root_.Quotient.ind with
   | _ x =>
     change c.cls V.unop (pullbackFiber p x f.unop) = F.map f.unop.op (c.cls U.unop x)
-    exact c.cls_map f.unop _ x (IsPreFibered.pullbackMap x.2 f.unop) inferInstance
+    exact c.cls_map f.unop _ x (IsPreFibered.pullbackMap x.property f.unop) inferInstance
 
 end IsoClassClassifier
 
@@ -123,18 +123,18 @@ theorem structureFunctor_isFiberedInSetoids (p𝒳 : 𝒳 ⥤ 𝒞) (p𝒴 : �
     have := h𝒴.isFiberedInGroupoids.isFibered
     intro P Q
     refine ⟨fun m m' => Functor.Fiber.hom_ext ?_⟩
-    have hm := m.2
-    have hm' := m'.2
-    have hb : m.1.hbase = m'.1.hbase := by
-      have e := IsHomLift.fac' (structureFunctor p𝒳 p𝒴 p𝒮 F G) (𝟙 U) m.1
-      have e' := IsHomLift.fac' (structureFunctor p𝒳 p𝒴 p𝒮 F G) (𝟙 U) m'.1
+    have hm := m.property
+    have hm' := m'.property
+    have hb : m.val.hbase = m'.val.hbase := by
+      have e := IsHomLift.fac' (structureFunctor p𝒳 p𝒴 p𝒮 F G) (𝟙 U) m.val
+      have e' := IsHomLift.fac' (structureFunctor p𝒳 p𝒴 p𝒮 F G) (𝟙 U) m'.val
       exact e.trans e'.symm
-    have ha := m.1.ha
-    have hb' := m.1.hb
-    have ha' : p𝒳.IsHomLift m.1.hbase m'.1.a := hb ▸ m'.1.ha
-    have hbb' : p𝒴.IsHomLift m.1.hbase m'.1.b := hb ▸ m'.1.hb
+    have ha := m.val.ha
+    have hb' := m.val.hb
+    have ha' : p𝒳.IsHomLift m.val.hbase m'.val.a := hb ▸ m'.val.ha
+    have hbb' : p𝒴.IsHomLift m.val.hbase m'.val.b := hb ▸ m'.val.hb
     exact Hom.ext hb
-      (Functor.hom_unique_of_fiber_isThin p𝒳 m.1.hbase (h𝒳.fiber_isThin _) _ _ ha ha')
-      (Functor.hom_unique_of_fiber_isThin p𝒴 m.1.hbase (h𝒴.fiber_isThin _) _ _ hb' hbb')
+      (Functor.hom_unique_of_fiber_isThin p𝒳 m.val.hbase (h𝒳.fiber_isThin _) _ _ ha ha')
+      (Functor.hom_unique_of_fiber_isThin p𝒴 m.val.hbase (h𝒴.fiber_isThin _) _ _ hb' hbb')
 
 end CategoryTheory.TwoFibreProductOver

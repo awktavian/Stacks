@@ -266,7 +266,7 @@ theorem _root_.SheafOfModules.isIso_of_bijective_val_app' {C : Type*} [Category 
   exact isIso_of_reflects_iso g (SheafOfModules.forget R ⋙ PresheafOfModules.toPresheaf R.obj)
 
 /-- **The identification of sections is an isomorphism of sheaves of modules.** -/
-instance isIso_zariskiDirectImageModuleHom
+theorem isIso_zariskiDirectImageModuleHom
     (M : SheafOfModules.{u} (structureRingSheaf B S hS (yonedaSpace B S hS T'))) :
     IsIso (zariskiDirectImageModuleHom τ M) :=
   SheafOfModules.isIso_of_bijective_val_app' _ fun O =>

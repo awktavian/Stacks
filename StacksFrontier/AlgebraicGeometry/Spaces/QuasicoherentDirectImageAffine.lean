@@ -92,7 +92,7 @@ theorem restrictScalars_moduleDirectImage (f : Y ⟶ X) :
 /-- The first half of the first sentence of Stacks 08AI, as a statement: the direct image over
 `A = f_*𝒪_Y` of a quasi-coherent `𝒪_Y`-module is quasi-coherent as an `A`-module. -/
 def DirectImagePreservesQuasicoherence (f : Y ⟶ X) : Prop :=
-  ∀ M : Modules.{u, u} B S hS Y.1 Y.2, M.IsQuasicoherentOnSite →
+  ∀ M : Modules.{u, u} B S hS Y.obj Y.property, M.IsQuasicoherentOnSite →
     ((moduleDirectImage B S hS f).obj M).IsQuasicoherentOnSite
 
 /-- **Stacks 08AI, the functor.** Direct image as a functor `QCoh(𝒪_Y) ⥤ QCoh(A)`, granted
@@ -101,7 +101,7 @@ first sentence of the tag. -/
 @[stacks 08AI "the functor F ↦ f_*F on quasi-coherent modules"]
 noncomputable def quasicoherentDirectImage (f : Y ⟶ X)
     (hqc : DirectImagePreservesQuasicoherence B S hS f) :
-    QuasicoherentSheaves.{u, u} B S hS Y.1 Y.2 ⥤
+    QuasicoherentSheaves.{u, u} B S hS Y.obj Y.property ⥤
       (SheafOfModules.isQuasicoherentOnSite (affineDirectImageAlgebra B S hS f)).FullSubcategory :=
   ObjectProperty.lift _ (ObjectProperty.ι _ ⋙ moduleDirectImage B S hS f)
     fun M ↦ hqc M.obj M.property

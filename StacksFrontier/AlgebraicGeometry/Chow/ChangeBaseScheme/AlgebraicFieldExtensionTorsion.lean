@@ -99,10 +99,10 @@ theorem isOfFinAddOrder_of_baseChangeChowPullback_eq_zero (k K : Type u) [Field 
     (hα : baseChangeChowPullback (fieldExtensionBaseChangeSituation k K) X.hom i α = 0) :
     IsOfFinAddOrder α := by
   obtain ⟨E, hE⟩ := exists_finiteSubextension_baseChangeChowPullback_eq_zero k K X i α hα
-  have hfd : FiniteDimensional k E.1 := E.2
+  have hfd : FiniteDimensional k E.val := E.property
   rw [isOfFinAddOrder_iff_nsmul_eq_zero]
-  exact ⟨Module.finrank k ↥E.1, Module.finrank_pos,
-    nsmul_eq_zero_of_baseChangeChowPullback_eq_zero_of_finiteDimensional k ↥E.1 X.hom i α hE⟩
+  exact ⟨Module.finrank k ↥E.val, Module.finrank_pos,
+    nsmul_eq_zero_of_baseChangeChowPullback_eq_zero_of_finiteDimensional k ↥E.val X.hom i α hE⟩
 
 end Stacks.Chow
 

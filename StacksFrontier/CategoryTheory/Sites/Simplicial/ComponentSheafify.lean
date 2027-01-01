@@ -28,7 +28,7 @@ namespace CategoryTheory.SimplicialSiteSituation
 component being small there. -/
 theorem hasWeakSheafifyComponent (S : SimplicialSiteSituation.{u}) (n : SimplexCategory) :
     HasWeakSheafify (S.componentTopology n) AddCommGrpCat.{u} :=
-  (GrothendieckTopology.hasSheafify_addCommGrpCat.{u, u, u} (S.componentTopology n)).1
+  (GrothendieckTopology.hasSheafify_addCommGrpCat.{u, u, u} (S.componentTopology n)).isRightAdjoint
 
 /-- Abelian sheaves on the total site are sheafifiable at the site universe, with the
 sheafification adjunction, the total category being small there; `HasWeakSheafify` follows from it

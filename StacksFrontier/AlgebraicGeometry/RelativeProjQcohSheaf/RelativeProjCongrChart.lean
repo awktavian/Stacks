@@ -136,9 +136,9 @@ theorem veroneseSections_chartTwisting_toFun_algebraTransport
       = (veroneseSections (chartTwisting A₁ U gU χ)).toFun n
           ⟨congrSectionHom Φ hΦ _ (y : A₂.sectionRing
               (U.ι ''ᵁ (⊤ : Opens U.toScheme.toRingedSpace.carrier))),
-            GradedRingHom.map_mem _ y.2⟩ :=
+            GradedRingHom.map_mem _ y.property⟩ :=
   veroneseSections_chartTwisting_toFun_algebraTransport_restrict Φ hΦ gU χ n y _
-    (congrSectionHom_apply_of_mem Φ hΦ _ _ y.2)
+    (congrSectionHom_apply_of_mem Φ hΦ _ _ y.property)
 
 /-- **The Veronese family of the chart-wise class of a transported quadruple is `comapVeronese` of
 the one of the original quadruple** along the graded ring map of sections induced by `Φ⁻¹`,
@@ -170,16 +170,16 @@ theorem Fd.toProj_chartEquiv_chartClass_comp_projMap_algebraTransport (V : S.Aff
     {k : ℕ} (hk : 0 < k) {T : Scheme.{u}} (gV : T ⟶ V.toOpens.toScheme)
     (P : Quadruple (gV ≫ V.toOpens.ι) (situationAlgebra A₁) (k : ℤ)) :
     toProj (A₁.grading V.toOpens)
-          (Fd.chartEquiv A₁ V.toOpens V.2 hk T
+          (Fd.chartEquiv A₁ V.toOpens V.property hk T
             (Fd.chartClass A₁ V.toOpens gV (Quotient.mk _ P)))
         ≫ AlgebraicGeometry.Proj.map (congrSectionHom Φ hΦ V.toOpens)
           (irrelevant_le_map_congrSectionHom Φ hΦ V.toOpens)
       = toProj (A₂.grading V.toOpens)
-          (Fd.chartEquiv A₂ V.toOpens V.2 hk T
+          (Fd.chartEquiv A₂ V.toOpens V.property hk T
             (Fd.chartClass A₂ V.toOpens gV (Quotient.mk _
               (P.algebraTransport (unitalHomInverse Φ hΦ)
                 (isIso_unitalHomInverse_app Φ hΦ))))) := by
-  have : IsAffine V.toOpens.toScheme := V.2
+  have : IsAffine V.toOpens.toScheme := V.property
   set P₂ := P.algebraTransport (unitalHomInverse Φ hΦ) (isIso_unitalHomInverse_app Φ hΦ)
     with hP₂
   rw [Fd.chartClass_mk A₁ V.toOpens gV P, Fd.chartClass_mk A₂ V.toOpens gV P₂]
@@ -209,10 +209,10 @@ theorem Fd.toProj_chartEquiv_chartClass_comp_projMap_algebraTransport (V : S.Aff
       V.toOpens.ι_image_top (veroneseSections Q₂.twisting) _ hψ₂
       (Quadruple.iSup_nonvanishingOpen_psiSection_eq_top (B := A₂.restrict V.toOpens.ι) (d := k)
         (fun n ↦ (A₂.restrict V.toOpens.ι).isQuasicoherent n) Q₂)
-  rw [Fd.toProj_chartEquiv_mk A₁ V.toOpens V.2 hk gV Q₁ rfl ψ₁ hψ₁
+  rw [Fd.toProj_chartEquiv_mk A₁ V.toOpens V.property hk gV Q₁ rfl ψ₁ hψ₁
       (ProjChartGradedClassifying.iSup_nonvanishingOpen_psiSection_comapVeronese
         (congrSectionHom Φ hΦ V.toOpens) ψ₁ hgen),
-    Fd.toProj_chartEquiv_mk A₂ V.toOpens V.2 hk gV Q₂ rfl _ hψ₂ hgen]
+    Fd.toProj_chartEquiv_mk A₂ V.toOpens V.property hk gV Q₂ rfl _ hψ₂ hgen]
   exact ProjChartGradedClassifying.toProj_classifyingHom_comp_projMap
     (congrSectionHom Φ hΦ V.toOpens) ψ₁ (irrelevant_le_map_congrSectionHom Φ hΦ V.toOpens) hk hgen
 
@@ -253,7 +253,7 @@ theorem F.classifyingMorphism_mk_eq_toProj_comp_chart (A : SheafGradedAlgebra S)
   have hepi : ∀ o : W.Opens, o = ⊤ → Epi o.ι := fun o h ↦ by
     subst h
     exact (Scheme.topIso W).isIso_hom.epi_of_iso
-  have := hepi (ξ.1 ⁻¹ᵁ U) (top_unique fun y _ ↦ (gU.base y).2)
+  have := hepi (ξ.1 ⁻¹ᵁ U) (top_unique fun y _ ↦ (gU.base y).property)
   rw [← Fd.chartHom_eq_toProj_comp_chart A U (relativeProj A) hU hk W]
   exact (cancel_epi (ξ.1 ⁻¹ᵁ U).ι).1 h1
 

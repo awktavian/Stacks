@@ -116,7 +116,7 @@ theorem le_preimage_of_base_surjective {X Y Y' : Scheme.{u}} {i : Y ⟶ Y'} {a :
     (ha : (⊤ : Y.Opens) ≤ a ⁻¹ᵁ W) : (⊤ : Y'.Opens) ≤ b ⁻¹ᵁ W := by
   intro y _
   obtain ⟨y₀, rfl⟩ := hi y
-  show b.base (i.base y₀) ∈ W
+  change b.base (i.base y₀) ∈ W
   rw [← Scheme.Hom.comp_apply, hba]
   exact ha (Set.mem_univ y₀)
 
@@ -168,7 +168,7 @@ theorem exists_isAffineOpen_chart_lift {X S T T' : Scheme.{u}} (f : X ⟶ S)
   have hran : Set.range ((i ⁻¹ᵁ V').ι ≫ a).base ⊆ (W : Set X) := by
     rintro y ⟨x, rfl⟩
     rw [Scheme.Hom.comp_apply]
-    exact hpre x.2
+    exact hpre x.property
   obtain ⟨b, hb₁, hb₂⟩ := exists_lift_of_range_subset f hi' ((i ⁻¹ᵁ V').ι ≫ a) (V'.ι ≫ h)
     (by rw [Category.assoc, hcomm, ← Category.assoc, ← morphismRestrict_ι, Category.assoc])
     hV hW hWV hran
@@ -245,7 +245,7 @@ theorem liftDiffDerivation_add (hcomm : a ≫ f = i ≫ h) (hb₁f : b₁ ≫ f 
   let := moduleOfAppLEBase f a hWV hUW (RingHom.ker i.appTop.hom)
   let := isScalarTowerOfAppLEBase f a hWV hUW (RingHom.ker i.appTop.hom)
   refine Derivation.ext fun x ↦ Subtype.ext ?_
-  rw [Derivation.add_apply, Submodule.coe_add, liftDiffDerivation_apply, liftDiffDerivation_apply,
+  rw [add_apply, Submodule.coe_add, liftDiffDerivation_apply, liftDiffDerivation_apply,
     liftDiffDerivation_apply]
   ring
 
@@ -277,7 +277,7 @@ theorem eq_of_liftDiffDerivation_eq_zero (hW : IsAffineOpen W) (hcomm : a ≫ f 
     (fun δ : Derivation Γ(S, V) Γ(X, W) (RingHom.ker i.appTop.hom) ↦
       ((δ x : RingHom.ker i.appTop.hom) : Γ(T', (⊤ : T'.Opens)))) hzero
   rw [liftDiffDerivation_apply] at hx
-  simp only [Derivation.zero_apply, ZeroMemClass.coe_zero] at hx
+  simp only [zero_apply, ZeroMemClass.coe_zero] at hx
   exact sub_eq_zero.mp hx
 
 end Torsor

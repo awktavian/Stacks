@@ -113,17 +113,18 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 restriction to the slice at one étale chart whose structure morphism is surjective on points
 is. -/
 theorem isFiniteLocallyFreeOnSite_iff_over_of_isSurjective
-    (M : Modules.{u, u} B S hS Y.1 Y.2) (V : (smallEtaleRingedSite B S hS Y.1 Y.2).C)
-    (hsurj : IsSurjective B S hS V.1.hom) :
+    (M : Modules.{u, u} B S hS Y.obj
+        Y.property) (V : (smallEtaleRingedSite B S hS Y.obj Y.property).C)
+    (hsurj : IsSurjective B S hS V.obj.hom) :
     SheafOfModules.IsFiniteLocallyFreeOnSite M ↔
       SheafOfModules.IsFiniteLocallyFreeOnSite
         (R := (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS Y.1 Y.2).O).over V) (M.over V) := by
+          (smallEtaleRingedSite B S hS Y.obj Y.property).O).over V) (M.over V) := by
   refine ⟨fun h => h.over V, fun h => ?_⟩
   exact (Stacks.SheafOfModules.isFiniteLocallyFreeOnSite_iff_exists_cover_isFiniteLocallyFreeOnSite
-    (smallEtaleRingedSite B S hS Y.1 Y.2) M).2
+    (smallEtaleRingedSite B S hS Y.obj Y.property) M).2
     ⟨PUnit.{u + 2}, fun _ => V,
-      SmallEtale.coversTop_of_isSurjective B S hS Y.1 Y.2 V hsurj, fun _ => h⟩
+      SmallEtale.coversTop_of_isSurjective B S hS Y.obj Y.property V hsurj, fun _ => h⟩
 
 /-! ### Finite local freeness is étale local on the base -/
 
@@ -138,22 +139,22 @@ surjective étale `V ⟶ Y`.  The clause itself, for an arbitrary ringed site, i
 `Stacks.SheafOfModules.isFiniteLocallyFreeOnSite_iff_exists_cover_isFiniteLocallyFreeOnSite`. -/
 theorem isFiniteLocallyFreeOnSite_etaleModulePullback_iff (f : X ⟶ Y)
     (hf : IsEtale B S hS f.hom) (hsurj : IsSurjective B S hS f.hom)
-    (M : Modules.{u, u} B S hS Y.1 Y.2) :
+    (M : Modules.{u, u} B S hS Y.obj Y.property) :
     SheafOfModules.IsFiniteLocallyFreeOnSite M ↔
       SheafOfModules.IsFiniteLocallyFreeOnSite ((etaleModulePullback B S hS f hf).obj M) := by
   constructor
   · intro hM
     refine
       (Stacks.SheafOfModules.isFiniteLocallyFreeOnSite_iff_exists_cover_isFiniteLocallyFreeOnSite
-        (smallEtaleRingedSite B S hS X.1 X.2)
+        (smallEtaleRingedSite B S hS X.obj X.property)
         ((etaleModulePullback B S hS f hf).obj M)).2
-      ⟨ULift.{u + 1} (smallEtaleRingedSite B S hS X.1 X.2).C, fun i => i.down,
+      ⟨ULift.{u + 1} (smallEtaleRingedSite B S hS X.obj X.property).C, fun i => i.down,
         Stacks.SheafOfModules.coversTop_ulift_self
-          (smallEtaleRingedSite B S hS X.1 X.2).J, fun i => ?_⟩
+          (smallEtaleRingedSite B S hS X.obj X.property).J, fun i => ?_⟩
     exact (isFiniteLocallyFreeOnSite_over_etaleModulePullback_iff B S hS f hf M i.down).2
       (hM.over _)
   · intro hN
-    obtain ⟨V, hV⟩ := exists_surjective_smallEtale_chart B S hS X.1 X.2
+    obtain ⟨V, hV⟩ := exists_surjective_smallEtale_chart B S hS X.obj X.property
     refine (isFiniteLocallyFreeOnSite_iff_over_of_isSurjective B S hS M
       ((smallEtaleRingedSitePostcomp B S hS f hf).obj V)
       (isSurjective_smallEtalePostcomp_obj_hom B S hS f hf hsurj V hV)).2 ?_

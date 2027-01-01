@@ -96,7 +96,7 @@ theorem representingMap_eq_yoneda_map_baseMap {W U : BigFppfOver B S hS}
     ⟨CatFiberedInGroupoids.homFunctor (Bicategory.InducedBicategory.mkHom b),
       CatFiberedInGroupoids.homFunctor_comp_p _⟩ W (𝟙 W)
   have : ∀ V, (schemeFibredCategory B S hS V).val.p.IsFibered :=
-    fun V => (schemeFibredCategory B S hS V).2.isFibered
+    fun V => (schemeFibredCategory B S hS V).property.isFibered
   have he := congrArg (StacksRepresentableCFG.sliceHomOfIsoClass
     (StacksRepresentableCFG.EquivalenceOver.refl (Over.forget U))) h
   have hbridge : ∀ a : (schemeFibredCategory B S hS U).val.p.Fiber W,
@@ -122,7 +122,7 @@ theorem baseMapOfBasedFunctor_liftBased (U : BigFppfOver B S hS) (x : Over U) :
       (Functor.TwoYoneda.liftBasedEvaluationIso (Over.forget U)
         (Functor.IsFiberedInGroupoids.over_forget U) x.left
         (Functor.Fiber.mk (a := x) rfl))]
-  show eqToHom (rfl : x.left = x.left) ≫ x.hom = x.hom
+  change eqToHom (rfl : x.left = x.left) ≫ x.hom = x.hom
   simp
 
 /-- **Stacks 0787.** An object of the algebraic stack of a scheme `U` over `S` — that is, a scheme

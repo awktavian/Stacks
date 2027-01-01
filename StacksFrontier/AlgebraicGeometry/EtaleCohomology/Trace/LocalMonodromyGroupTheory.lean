@@ -299,7 +299,7 @@ public theorem exists_pow_mul_mem_congruenceSubgroup (hρ : Continuous ρ) {J : 
     (hc : Multiplicative.toAdd (t σ) = c * Multiplicative.toAdd (t T)) (N : ℕ) :
     ∃ k : ℕ, ρ ((σ * T⁻¹ ^ k : J) : G) ∈ congruenceSubgroup ℓ r N := by
   have hopen : IsOpen ((congruenceSubgroup ℓ r N).comap (ρ.comp J.subtype) : Set J) :=
-    (isOpen_congruenceSubgroup N).preimage (hρ.comp continuous_subtype_val)
+    (isOpen_congruenceSubgroup N).preimage (hρ.comp continuous_subtypeVal)
   set C : ℕ → Set J := fun n =>
     {τ | (ℓ : ℤ_[ℓ]) ^ n ∣ Multiplicative.toAdd (t τ)} ∩
       ((congruenceSubgroup ℓ r N).comap (ρ.comp J.subtype) : Set J)ᶜ with hCdef

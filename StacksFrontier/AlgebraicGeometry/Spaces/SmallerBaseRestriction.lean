@@ -64,8 +64,8 @@ theorem relocalizeToYoneda_eq (B : BigFppfSite.{u}) (S S' : Scheme.{u})
     (hS : B.Contains S) (hS' : B.Contains S') (g : B.obj hS ⟶ B.obj hS')
     (F : AlgebraicSpaces B S hS) :
     (spacesOverSmallerBaseFunctorForgetIso B S S' hS hS' g).inv.app F ≫
-        ((spacesOverSmallerBaseFunctor B S S' hS hS' g).obj F).1.hom =
-      OverShriek.relocalizeToYoneda g F.1 := by
+        ((spacesOverSmallerBaseFunctor B S S' hS hS' g).obj F).obj.hom =
+      OverShriek.relocalizeToYoneda g F.obj := by
   ext W s
   exact spacesOverSmallerBaseFunctor_hom_app_forgetIso_inv_app B S S' hS hS' g F W s
 

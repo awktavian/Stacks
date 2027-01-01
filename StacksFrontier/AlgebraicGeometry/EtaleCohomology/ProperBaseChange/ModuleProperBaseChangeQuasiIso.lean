@@ -29,6 +29,10 @@ theorem. The same precautions about spellings apply (see the implementation note
 * [Stacks Project, Tag 0DDE](https://stacks.math.columbia.edu/tag/0DDE)
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -36,8 +40,7 @@ open AlgebraicGeometry AlgebraicGeometry.Scheme
 
 attribute [local instance] HasDerivedCategory.standard
 
-attribute [-instance] Stacks.SheafOfModules.coefficientSheafification
-  Stacks.EtaleCohomology.etaleAbelianDirectImage_additive
+attribute [-instance] Stacks.EtaleCohomology.etaleAbelianDirectImage_additive
 
 universe u w
 

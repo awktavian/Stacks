@@ -106,6 +106,11 @@ quotient map is invertible, that two modules are isomorphic — and the work of 
 * [Stacks Project, Tag 085U](https://stacks.math.columbia.edu/tag/085U)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -121,8 +126,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The whole of an algebraic space is a closed subspace of itself, being the intersection of
 the empty family of closed subspaces. -/
 private theorem isClosedSubspace_top_aux (W : AlgebraicSpaces B S hS) :
-    IsClosedSubspace B S hS (⊤ : Subfunctor W.1) := by
-  have h := isClosedSubspace_sInf B S hS W.2 (∅ : Set (Subfunctor W.1)) fun _ hZ => hZ.elim
+    IsClosedSubspace B S hS (⊤ : Subfunctor W.obj) := by
+  have h := isClosedSubspace_sInf B S hS W.property (∅ : Set (Subfunctor W.obj)) fun _ hZ => hZ.elim
   rwa [sInf_empty] at h
 
 /-! ### Reductions used by the three lemmas -/
@@ -140,9 +145,9 @@ dominated, at every affine étale chart, by the ideal of sections supported on
 ideal at every affine chart, hence contains the whole space by the injectivity half of
 Stacks 03MB, `AlgebraicGeometry.Space.le_of_forall_definingIdealAt_le`; so the infimum is
 `⊤`. -/
-theorem strictTransformSubfunctor_eq_top_of_forall_definingIdealAt_eq_bot (E : Subfunctor A'.1)
-    (h : ∀ U : SmallEtale B S hS (strictTransformPullback B S hS f b).1,
-      IsAffine ((BigFppfOver.toScheme B S hS).obj U.1.left) →
+theorem strictTransformSubfunctor_eq_top_of_forall_definingIdealAt_eq_bot (E : Subfunctor A'.obj)
+    (h : ∀ U : SmallEtale B S hS (strictTransformPullback B S hS f b).obj,
+      IsAffine ((BigFppfOver.toScheme B S hS).obj U.obj.left) →
       (strictTransformIdealSubmodule B S hS f b E).toSubmodule.obj (op U) = ⊥) :
     strictTransformSubfunctor B S hS f b E = ⊤ := by
   refine le_antisymm le_top (le_sInf ?_)
@@ -153,16 +158,17 @@ theorem strictTransformSubfunctor_eq_top_of_forall_definingIdealAt_eq_bot (E : S
 
 /-- The submodule of `pr_X^*F` of those sections that are supported on `|pr_{A'}^{-1}E|`, whose
 quotient is the strict transform of `F`. -/
-abbrev strictTransformSupportedSections (E : Subfunctor A'.1)
-    (F : Modules.{u, u} B S hS X.1 X.2) :
+abbrev strictTransformSupportedSections (E : Subfunctor A'.obj)
+    (F : Modules.{u, u} B S hS X.obj X.property) :
     ((modulePullback B S hS (strictTransformPullbackToSource B S hS f b)).obj F).Submodule :=
-  supportedSectionsSubmodule B S hS (strictTransformPullback B S hS f b).1
-    (strictTransformPullback B S hS f b).2 (exceptionalPreimageSet B S hS f b E)
+  supportedSectionsSubmodule B S hS (strictTransformPullback B S hS f b).obj
+    (strictTransformPullback B S hS f b).property (exceptionalPreimageSet B S hS f b E)
     ((modulePullback B S hS (strictTransformPullbackToSource B S hS f b)).obj F)
 
 /-- The canonical quotient map `pr_X^*F ⟶ F'` onto the strict transform of `F`: the cokernel
 projection of the inclusion of the sections supported on `|pr_{A'}^{-1}E|`. -/
-abbrev strictTransformSheafQuotient (E : Subfunctor A'.1) (F : Modules.{u, u} B S hS X.1 X.2) :
+abbrev strictTransformSheafQuotient (E : Subfunctor A'.obj) (F : Modules.{u, u} B S hS X.obj
+    X.property) :
     (modulePullback B S hS (strictTransformPullbackToSource B S hS f b)).obj F ⟶
       strictTransformSheaf B S hS f b E F :=
   cokernel.π (strictTransformSupportedSections B S hS f b E F).ι
@@ -193,20 +199,20 @@ Given `hloc` the conclusion is
 `AlgebraicGeometry.Space.strictTransformSubfunctor_eq_top_of_forall_definingIdealAt_eq_bot`,
 that is Stacks 03MB.  The tag is proved without `hloc` as
 `AlgebraicGeometry.Space.strictTransformSubfunctor_eq_top_of_isFlatAt_unconditional`. -/
-theorem strictTransformSubfunctor_eq_top_of_isFlatAt (Z : ClosedSubspaces B S hS A.1)
+theorem strictTransformSubfunctor_eq_top_of_isFlatAt (Z : ClosedSubspaces B S hS A.obj)
     (hloc : IsBlowupAlong B S hS Z b →
-      (∀ x : points B S hS X.1,
-        pointsMap B S hS X.1 f.hom x ∈ Set.range (pointsMap B S hS Z.1.toFunctor Z.1.ι) →
+      (∀ x : points B S hS X.obj,
+        pointsMap B S hS X.obj f.hom x ∈ Set.range (pointsMap B S hS Z.val.toFunctor Z.val.ι) →
           IsFlatAt B S hS f.hom x) →
-      ∀ U : SmallEtale B S hS (strictTransformPullback B S hS f b).1,
-        IsAffine ((BigFppfOver.toScheme B S hS).obj U.1.left) →
+      ∀ U : SmallEtale B S hS (strictTransformPullback B S hS f b).obj,
+        IsAffine ((BigFppfOver.toScheme B S hS).obj U.obj.left) →
         (strictTransformIdealSubmodule B S hS f b
-          (Z.1.preimage b.hom)).toSubmodule.obj (op U) = ⊥)
+          (Z.val.preimage b.hom)).toSubmodule.obj (op U) = ⊥)
     (hb : IsBlowupAlong B S hS Z b)
-    (hflat : ∀ x : points B S hS X.1,
-      pointsMap B S hS X.1 f.hom x ∈ Set.range (pointsMap B S hS Z.1.toFunctor Z.1.ι) →
+    (hflat : ∀ x : points B S hS X.obj,
+      pointsMap B S hS X.obj f.hom x ∈ Set.range (pointsMap B S hS Z.val.toFunctor Z.val.ι) →
         IsFlatAt B S hS f.hom x) :
-    strictTransformSubfunctor B S hS f b (Z.1.preimage b.hom) = ⊤ :=
+    strictTransformSubfunctor B S hS f b (Z.val.preimage b.hom) = ⊤ :=
   strictTransformSubfunctor_eq_top_of_forall_definingIdealAt_eq_bot B S hS f b _ (hloc hb hflat)
 
 /-- **Stacks 0865, part (2), conditional form.** In the situation of part (1), let `F` be a
@@ -231,19 +237,19 @@ argument from `hloc` uses nothing of `F`, so the tag's quasi-coherence assumptio
 weaken the statement.  The tag is proved without `hloc` as
 `isIso_strictTransformSheafQuotient_of_isFlatOverAtGeometricPoint_unconditional`. -/
 theorem isIso_strictTransformSheafQuotient_of_isFlatOverAtGeometricPoint
-    (Z : ClosedSubspaces B S hS A.1) (F : Modules.{u, u} B S hS X.1 X.2)
+    (Z : ClosedSubspaces B S hS A.obj) (F : Modules.{u, u} B S hS X.obj X.property)
     (hloc : IsBlowupAlong B S hS Z b →
-      (∀ xbar : GeometricPoint B S hS X.1,
-        pointsMap B S hS X.1 f.hom xbar.image ∈
-            Set.range (pointsMap B S hS Z.1.toFunctor Z.1.ι) →
+      (∀ xbar : GeometricPoint B S hS X.obj,
+        pointsMap B S hS X.obj f.hom xbar.image ∈
+            Set.range (pointsMap B S hS Z.val.toFunctor Z.val.ι) →
           IsFlatOverAtGeometricPoint B S hS f F xbar) →
-      (strictTransformSupportedSections B S hS f b (Z.1.preimage b.hom) F).ι = 0)
+      (strictTransformSupportedSections B S hS f b (Z.val.preimage b.hom) F).ι = 0)
     (hb : IsBlowupAlong B S hS Z b)
-    (hflat : ∀ xbar : GeometricPoint B S hS X.1,
-      pointsMap B S hS X.1 f.hom xbar.image ∈
-          Set.range (pointsMap B S hS Z.1.toFunctor Z.1.ι) →
+    (hflat : ∀ xbar : GeometricPoint B S hS X.obj,
+      pointsMap B S hS X.obj f.hom xbar.image ∈
+          Set.range (pointsMap B S hS Z.val.toFunctor Z.val.ι) →
         IsFlatOverAtGeometricPoint B S hS f F xbar) :
-    IsIso (strictTransformSheafQuotient B S hS f b (Z.1.preimage b.hom) F) :=
+    IsIso (strictTransformSheafQuotient B S hS f b (Z.val.preimage b.hom) F) :=
   cokernel.π_of_zero (hloc hb hflat)
 
 end Flat
@@ -325,8 +331,8 @@ No quasi-coherence hypothesis on `F` is carried, so the statement is more genera
 tag's: quasi-coherence of `F` enters the source's argument only through the two inputs above,
 both of which are hypotheses here.  The tag is proved without `hloc` and `hpres` as
 `AlgebraicGeometry.Space.exists_modulePushforward_strictTransformSheaf_iso_unconditional`. -/
-theorem exists_modulePushforward_strictTransformSheaf_iso (Z : ClosedSubspaces B S hS A.1)
-    (F : Modules.{u, u} B S hS X.1 X.2)
+theorem exists_modulePushforward_strictTransformSheaf_iso (Z : ClosedSubspaces B S hS A.obj)
+    (F : Modules.{u, u} B S hS X.obj X.property)
     (hloc : IsBlowupAlong B S hS Z b → IsAffineHom B S hS g.hom →
       ∃ (α : (modulePushforward B S hS (strictTransformPullbackMap B S hS g f b)).obj
                 ((modulePullback B S hS
@@ -335,17 +341,17 @@ theorem exists_modulePushforward_strictTransformSheaf_iso (Z : ClosedSubspaces B
                 ((modulePushforward B S hS g).obj F))
           (β : (modulePushforward B S hS (strictTransformPullbackMap B S hS g f b)).obj
                 (strictTransformSupportedSections B S hS (g ≫ f) b
-                  (Z.1.preimage b.hom) F).toSheafOfModules ≅
-              (strictTransformSupportedSections B S hS f b (Z.1.preimage b.hom)
+                  (Z.val.preimage b.hom) F).toSheafOfModules ≅
+              (strictTransformSupportedSections B S hS f b (Z.val.preimage b.hom)
                 ((modulePushforward B S hS g).obj F)).toSheafOfModules),
         (modulePushforward B S hS (strictTransformPullbackMap B S hS g f b)).map
-              (strictTransformSupportedSections B S hS (g ≫ f) b (Z.1.preimage b.hom) F).ι ≫
+              (strictTransformSupportedSections B S hS (g ≫ f) b (Z.val.preimage b.hom) F).ι ≫
             α.hom =
-          β.hom ≫ (strictTransformSupportedSections B S hS f b (Z.1.preimage b.hom)
+          β.hom ≫ (strictTransformSupportedSections B S hS f b (Z.val.preimage b.hom)
             ((modulePushforward B S hS g).obj F)).ι)
     (hpres : PreservesColimit
       (parallelPair
-        (strictTransformSupportedSections B S hS (g ≫ f) b (Z.1.preimage b.hom) F).ι 0)
+        (strictTransformSupportedSections B S hS (g ≫ f) b (Z.val.preimage b.hom) F).ι 0)
       (modulePushforward B S hS (strictTransformPullbackMap B S hS g f b)))
     (hb : IsBlowupAlong B S hS Z b) (hg : IsAffineHom B S hS g.hom) :
     ∃ (α : (modulePushforward B S hS (strictTransformPullbackMap B S hS g f b)).obj
@@ -354,12 +360,12 @@ theorem exists_modulePushforward_strictTransformSheaf_iso (Z : ClosedSubspaces B
             (modulePullback B S hS (strictTransformPullbackToSource B S hS f b)).obj
               ((modulePushforward B S hS g).obj F))
         (e : (modulePushforward B S hS (strictTransformPullbackMap B S hS g f b)).obj
-              (strictTransformSheaf B S hS (g ≫ f) b (Z.1.preimage b.hom) F) ≅
-            strictTransformSheaf B S hS f b (Z.1.preimage b.hom)
+              (strictTransformSheaf B S hS (g ≫ f) b (Z.val.preimage b.hom) F) ≅
+            strictTransformSheaf B S hS f b (Z.val.preimage b.hom)
               ((modulePushforward B S hS g).obj F)),
       (modulePushforward B S hS (strictTransformPullbackMap B S hS g f b)).map
-            (strictTransformSheafQuotient B S hS (g ≫ f) b (Z.1.preimage b.hom) F) ≫ e.hom =
-        α.hom ≫ strictTransformSheafQuotient B S hS f b (Z.1.preimage b.hom)
+            (strictTransformSheafQuotient B S hS (g ≫ f) b (Z.val.preimage b.hom) F) ≫ e.hom =
+        α.hom ≫ strictTransformSheafQuotient B S hS f b (Z.val.preimage b.hom)
           ((modulePushforward B S hS g).obj F) := by
   obtain ⟨α, β, hβ⟩ := hloc hb hg
   have := hpres
@@ -410,16 +416,16 @@ theorem iteratedStrictTransformPullbackIso_hom_toBlowUp :
         (strictTransformPullbackToBlowUp B S hS f b) c :=
   IsPullback.isoIsPullback_hom_snd _ _ _ _
 
-variable (E : Subfunctor A'.1)
+variable (E : Subfunctor A'.obj)
 
 /-- The strict transform of `X` with respect to `(b, E)`, as an algebraic space over `S`. -/
 abbrev strictTransformSpace : AlgebraicSpaces B S hS :=
-  ⟨(strictTransform B S hS f b E).1.toFunctor, (strictTransform B S hS f b E).2.1⟩
+  ⟨(strictTransform B S hS f b E).val.toFunctor, (strictTransform B S hS f b E).property.1⟩
 
 /-- The closed immersion of the strict transform of `X` into the base change `X ×_A A'`. -/
 abbrev strictTransformSpaceι :
     strictTransformSpace B S hS f b E ⟶ strictTransformPullback B S hS f b :=
-  ObjectProperty.homMk (strictTransform B S hS f b E).1.ι
+  ObjectProperty.homMk (strictTransform B S hS f b E).val.ι
 
 /-- The strict transform of `X` as an algebraic space over `A'`, which is what the second
 blowup takes the strict transform of. -/
@@ -465,11 +471,11 @@ theorem iteratedStrictTransformSpaceMap_toBlowUp :
 
 /-- The condition on the third centre of Stacks 0868: the points of `Y ⊆ A` are the points of
 `Z` together with the image under `|b|` of the points of `Z' ⊆ A'`. -/
-abbrev IsCompositeCentre (Z : ClosedSubspaces B S hS A.1) (Z' : ClosedSubspaces B S hS A'.1)
-    (Y : ClosedSubspaces B S hS A.1) : Prop :=
-  Set.range (pointsMap B S hS Y.1.toFunctor Y.1.ι) =
-    Set.range (pointsMap B S hS Z.1.toFunctor Z.1.ι) ∪
-      pointsMap B S hS A'.1 b.hom '' Set.range (pointsMap B S hS Z'.1.toFunctor Z'.1.ι)
+abbrev IsCompositeCentre (Z : ClosedSubspaces B S hS A.obj) (Z' : ClosedSubspaces B S hS A'.obj)
+    (Y : ClosedSubspaces B S hS A.obj) : Prop :=
+  Set.range (pointsMap B S hS Y.val.toFunctor Y.val.ι) =
+    Set.range (pointsMap B S hS Z.val.toFunctor Z.val.ι) ∪
+      pointsMap B S hS A'.obj b.hom '' Set.range (pointsMap B S hS Z'.val.toFunctor Z'.val.ι)
 
 end Composition
 

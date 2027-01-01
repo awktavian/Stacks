@@ -66,6 +66,18 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance hasPullbacks_presheaf_ProjectiveBundleBaseChangeSquare
+    (D : BaseSpaceDimensionSituation.{u}) :
+    HasPullbacks ((BigFppfOver D.site D.base D.base_mem)ᵒᵖ ⥤ Type u) := inferInstance
+
+local instance (priority := high) hasPullback_presheaf_ProjectiveBundleBaseChangeSquare
+    (D : BaseSpaceDimensionSituation.{u})
+    {X Y Z : (BigFppfOver D.site D.base D.base_mem)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 variable (D : BaseSpaceDimensionSituation.{u})
   {X X' : (BigFppfOver D.site D.base D.base_mem)ᵒᵖ ⥤ Type u} (sX : X ⟶ D.space)
   (hX : D.IsGood sX) (E : Modules.{u, u} D.site D.base D.base_mem X hX.1)
@@ -113,12 +125,13 @@ morphism `π' ≫ g ≫ s_X`: `π'` is proper, hence separated and locally of fi
 theorem isGood_projectiveBundleBaseChangeProj_comp :
     D.IsGood (pullback.snd (projectiveBundleProj (X := ⟨X, hX.1⟩) E hfree).hom g ≫ g ≫ sX) := by
   have hprop := isProper_projectiveBundleBaseChangeProj D sX hX E hfree g hX'
-  refine ⟨(projectiveBundleBaseChangeSpace D sX hX E hfree g hX').2, ?_, ?_⟩
+  refine ⟨(projectiveBundleBaseChangeSpace D sX hX E hfree g hX').property, ?_, ?_⟩
   · exact isQuasiSeparated_comp D.site D.base D.base_mem
-      (projectiveBundleBaseChangeSpace D sX hX E hfree g hX').2 hX'.1 _ (g ≫ sX)
+      (projectiveBundleBaseChangeSpace D sX hX E hfree g hX').property hX'.1 _ (g ≫ sX)
       (isQuasiSeparated_of_isSeparated D.site D.base D.base_mem hprop.1) hX'.2.1
   · exact isLocallyOfFiniteType_comp D.site D.base D.base_mem
-      (projectiveBundleBaseChangeSpace D sX hX E hfree g hX').2 hX'.1 D.isAlgebraicSpace _ (g ≫ sX)
+      (projectiveBundleBaseChangeSpace D sX hX E hfree g
+          hX').property hX'.1 D.isAlgebraicSpace _ (g ≫ sX)
       hprop.2.1.1 hX'.2.2
 
 section Rank
@@ -149,7 +162,7 @@ theorem hasRelativeDimension_projectiveBundleBaseChangeProj :
       (pullback.snd (projectiveBundleProj (X := ⟨X, hX.1⟩) E hfree).hom g) := fun x' =>
   (hasRelativeDimensionAt_iff_of_isPullback D.site D.base D.base_mem
       (isPullback_projectiveBundleBaseChange D sX hX E hfree g)
-      (projectiveBundle (X := ⟨X, hX.1⟩) E hfree).2 hX'.1 hX.1
+      (projectiveBundle (X := ⟨X, hX.1⟩) E hfree).property hX'.1 hX.1
       (isProper_projectiveBundleProj (X := ⟨X, hX.1⟩) E hfree).2.1.1 x' n).1
     (hasRelativeDimension_projectiveBundleProj (X := ⟨X, hX.1⟩) E n hr hfree _)
 
@@ -159,8 +172,8 @@ end Rank
 `𝒪_P(1)` along `g' : P' ⟶ P`. -/
 abbrev projectiveBundleBaseChangeTwist :
     Modules.{u, u} D.site D.base D.base_mem
-      (projectiveBundleBaseChangeSpace D sX hX E hfree g hX').1
-      (projectiveBundleBaseChangeSpace D sX hX E hfree g hX').2 :=
+      (projectiveBundleBaseChangeSpace D sX hX E hfree g hX').obj
+      (projectiveBundleBaseChangeSpace D sX hX E hfree g hX').property :=
   (modulePullback D.site D.base D.base_mem
       (projectiveBundleBaseChangeMap D sX hX E hfree g hX')).obj
     (projectiveBundleTwist (X := ⟨X, hX.1⟩) E hfree).obj

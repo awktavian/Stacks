@@ -114,24 +114,24 @@ of `Z` over `U` is the kernel of pullback of regular functions along `i`.
 `AlgebraicGeometry.Space.definingIdealAt_eq_ker` is this statement at the canonical base change
 chosen by representability of `Z.1.ι`; the point here is that any cartesian square will do, which
 is what a consumer carrying its own chart thickening has. -/
-theorem definingIdealAt_eq_ker_of_isPullback (Z : ClosedSubspaces B S hS X.1)
-    (U : SmallEtale B S hS X.1) {T : BigFppfOver B S hS}
-    (incl : T ⟶ (SmallEtale.toOver B S hS X.1).obj U)
-    (c : yoneda.obj T ⟶ Z.1.toFunctor)
-    (hsq : IsPullback (yoneda.map incl) c U.1.hom Z.1.ι) :
+theorem definingIdealAt_eq_ker_of_isPullback (Z : ClosedSubspaces B S hS X.obj)
+    (U : SmallEtale B S hS X.obj) {T : BigFppfOver B S hS}
+    (incl : T ⟶ (SmallEtale.toOver B S hS X.obj).obj U)
+    (c : yoneda.obj T ⟶ Z.val.toFunctor)
+    (hsq : IsPullback (yoneda.map incl) c U.obj.hom Z.val.ι) :
     definingIdealAt B S hS X Z (op U) =
       RingHom.ker ((BigFppfOver.toScheme B S hS).map incl).appTop.hom := by
-  have hm : Z.2.2.rep.lift c incl hsq.w.symm ≫ Z.2.2.rep.snd U.1.hom = incl :=
-    Z.2.2.rep.lift_snd c incl hsq.w.symm
-  have hn : yoneda.preimage (hsq.lift (yoneda.map (Z.2.2.rep.snd U.1.hom))
-      (Z.2.2.rep.fst U.1.hom) (Z.2.2.rep.isPullback U.1.hom).w.symm) ≫ incl =
-      Z.2.2.rep.snd U.1.hom := by
+  have hm : Z.property.2.rep.lift c incl hsq.w.symm ≫ Z.property.2.rep.snd U.obj.hom = incl :=
+    Z.property.2.rep.lift_snd c incl hsq.w.symm
+  have hn : yoneda.preimage (hsq.lift (yoneda.map (Z.property.2.rep.snd U.obj.hom))
+      (Z.property.2.rep.fst U.obj.hom) (Z.property.2.rep.isPullback U.obj.hom).w.symm) ≫ incl =
+      Z.property.2.rep.snd U.obj.hom := by
     refine yoneda.map_injective ?_
     rw [Functor.map_comp, Functor.map_preimage]
     exact hsq.lift_fst _ _ _
   rw [definingIdealAt_eq_ker B S hS X Z U, ← Scheme.Γ_map_op]
   refine le_antisymm ?_ ?_
-  · exact hm ▸ ker_le_ker_comp B S hS _ (Z.2.2.rep.snd U.1.hom)
+  · exact hm ▸ ker_le_ker_comp B S hS _ (Z.property.2.rep.snd U.obj.hom)
   · exact hn ▸ ker_le_ker_comp B S hS _ incl
 
 /-- **The conormal module of a first-order thickening, read on the sections over an étale scheme
@@ -143,8 +143,8 @@ for any presentation of the chart thickening.
 This is `AlgebraicGeometry.Space.firstOrderConormalModuleIso` — the unit `𝓘 ⟶ i_*i^*𝓘`, an
 isomorphism because the thickening is first order — evaluated at `U`.  It is pinned by
 `AlgebraicGeometry.Space.firstOrderConormalChartSectionsIso_hom_apply_coe`. -/
-def firstOrderConormalChartSectionsIso (Z : ClosedSubspaces B S hS X.1)
-    (hZ : IsFirstOrderThickening B S hS X Z.1) (U : SmallEtale B S hS X.1) :
+def firstOrderConormalChartSectionsIso (Z : ClosedSubspaces B S hS X.obj)
+    (hZ : IsFirstOrderThickening B S hS X Z.val) (U : SmallEtale B S hS X.obj) :
     (definingIdealSheaf B S hS X Z).toSheafOfModules.val.obj (op U) ≅
       ((modulePullback B S hS (subspaceInclusion B S hS X Z) ⋙
           modulePushforward B S hS (subspaceInclusion B S hS X Z)).obj
@@ -158,8 +158,8 @@ a regular function in the defining ideal is carried back to that regular functio
 
 This is `AlgebraicGeometry.Space.firstOrderConormalModuleIso_hom_comp_firstOrderConormalModuleι`
 read on sections. -/
-theorem firstOrderConormalChartSectionsIso_hom_apply_coe (Z : ClosedSubspaces B S hS X.1)
-    (hZ : IsFirstOrderThickening B S hS X Z.1) (U : SmallEtale B S hS X.1)
+theorem firstOrderConormalChartSectionsIso_hom_apply_coe (Z : ClosedSubspaces B S hS X.obj)
+    (hZ : IsFirstOrderThickening B S hS X Z.val) (U : SmallEtale B S hS X.obj)
     (a : (definingIdealSheaf B S hS X Z).toSheafOfModules.val.obj (op U)) :
     ((firstOrderConormalModuleι B S hS Z hZ).val.app (op U)).hom
         ((firstOrderConormalChartSectionsIso B S hS Z hZ U).hom.hom a) =
@@ -179,17 +179,17 @@ inverse image of the defining ideal sheaf
 the direct image is base change of charts, so its sections over `U` are the sections over
 `Z ×_X U` (`AlgebraicGeometry.Space.modulePushforwardChartIso`, whose target's sections are
 those by `AlgebraicGeometry.Space.smallBaseChangeModulePushforward_obj_val_obj`). -/
-def conormalChartSectionsIso (Z : ClosedSubspaces B S hS X.1)
-    (hZ : IsFirstOrderThickening B S hS X Z.1) (U : SmallEtale B S hS X.1) :
+def conormalChartSectionsIso (Z : ClosedSubspaces B S hS X.obj)
+    (hZ : IsFirstOrderThickening B S hS X Z.val) (U : SmallEtale B S hS X.obj) :
     (definingIdealSheaf B S hS X Z).toSheafOfModules.val.obj (op U) ≅
       ((smallBaseChangeModulePushforward.{u, u} B S hS
-            (subspaceInclusion B S hS X Z) Z.2.2.rep).obj
+            (subspaceInclusion B S hS X Z) Z.property.2.rep).obj
         (conormalModule B S hS X Z)).val.obj (op U) :=
   firstOrderConormalChartSectionsIso B S hS Z hZ U ≪≫
-    eqToIso (congrArg (fun N : Modules.{u, u} B S hS X.1 X.2 ↦ N.val.obj (op U))
+    eqToIso (congrArg (fun N : Modules.{u, u} B S hS X.obj X.property ↦ N.val.obj (op U))
       (modulePushforward_conormalModule_eq B S hS Z).symm) ≪≫
     (SheafOfModules.evaluation _ (op U)).mapIso
-      ((modulePushforwardChartIso B S hS (subspaceInclusion B S hS X Z) Z.2.2.rep).app
+      ((modulePushforwardChartIso B S hS (subspaceInclusion B S hS X Z) Z.property.2.rep).app
         (conormalModule B S hS X Z))
 
 /-- **The conormal data of a presented chart thickening is the conormal module's sections over
@@ -202,14 +202,14 @@ This is the identification that a consumer of the acting sheaf of [Stacks Projec
 needs on the target side: `AlgebraicGeometry.Space.ChartLiftPresentation.ActionSection` lands in
 `RingHom.ker i^♯` and `AlgebraicGeometry.Space.liftActionSheafChartEval` lands in the sections of
 `AlgebraicGeometry.Space.conormalModule`. -/
-def conormalChartKerEquiv (Z : ClosedSubspaces B S hS X.1)
-    (hZ : IsFirstOrderThickening B S hS X Z.1) (U : SmallEtale B S hS X.1)
-    {T : BigFppfOver B S hS} (incl : T ⟶ (SmallEtale.toOver B S hS X.1).obj U)
-    (c : yoneda.obj T ⟶ Z.1.toFunctor)
-    (hsq : IsPullback (yoneda.map incl) c U.1.hom Z.1.ι) :
+def conormalChartKerEquiv (Z : ClosedSubspaces B S hS X.obj)
+    (hZ : IsFirstOrderThickening B S hS X Z.val) (U : SmallEtale B S hS X.obj)
+    {T : BigFppfOver B S hS} (incl : T ⟶ (SmallEtale.toOver B S hS X.obj).obj U)
+    (c : yoneda.obj T ⟶ Z.val.toFunctor)
+    (hsq : IsPullback (yoneda.map incl) c U.obj.hom Z.val.ι) :
     RingHom.ker ((BigFppfOver.toScheme B S hS).map incl).appTop.hom ≃
       ToType (((smallBaseChangeModulePushforward.{u, u} B S hS
-            (subspaceInclusion B S hS X Z) Z.2.2.rep).obj
+            (subspaceInclusion B S hS X Z) Z.property.2.rep).obj
           (conormalModule B S hS X Z)).val.obj (op U)) :=
   by
   rw [← definingIdealAt_eq_ker_of_isPullback B S hS Z U incl c hsq]

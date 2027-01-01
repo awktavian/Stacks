@@ -69,9 +69,12 @@ Stacks 00IV, at the generic point of each integral closed subspace of δ-dimensi
 * `AlgebraicGeometry.Space.locallyFinite_cycleCoeffOfModule` and
   `AlgebraicGeometry.Space.cycleCoeffOfModule_mem_cyclesOfDimension`: the coefficient family is a
   `k`-cycle.
-* `AlgebraicGeometry.Space.associatedCycle_apply_eq_geometricLength`: **Stacks 0EEC**, the
-  coefficient of an integral closed subspace of δ-dimension `k` in `[F]_k` is the length of `F` at
-  its generic point.
+* `AlgebraicGeometry.Space.associatedCycle_apply_eq_geometricLength`: the coefficient of an
+  integral closed subspace of δ-dimension `k` in `[F]_k` is the length of `F` at the chosen
+  geometric point above its generic point. Stacks 0EEC itself, the length at the generic point in
+  the sense of Stacks 0EE2, is
+  `AlgebraicGeometry.Space.exists_associatedCycle_apply_eq_and_hasLengthAt` in
+  `StacksFrontier.AlgebraicGeometry.Spaces.Chow.CoherentSheafCycleLength`.
 * `AlgebraicGeometry.Space.associatedCycle_eq_zero_of_moduleSupport_eq_empty`: a module with empty
   support has associated cycle `0`.
 * `AlgebraicGeometry.Space.geometricLength_add_of_shortExact`: the length at a geometric point is
@@ -147,6 +150,9 @@ finite by Stacks 0EE4. Finiteness for the two outer terms then follows from addi
 * [Stacks Project, Tag 0ENF](https://stacks.math.columbia.edu/tag/0ENF)
 * [Stacks Project, Tag 07TZ](https://stacks.math.columbia.edu/tag/07TZ)
 -/
+
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
 
 @[expose] public noncomputable section
 
@@ -282,7 +288,7 @@ theorem moduleMultiplicity_pos_of_isIrreducibleComponent_moduleSupport
   obtain ⟨C, hC⟩ := hZ
   refine moduleMultiplicity_pos_of_subspacePointSet_subset B S hS hX F γ hγ Z ?_
   rw [hC]
-  exact Set.image_subset_iff.2 fun p _ => p.2
+  exact Set.image_subset_iff.2 fun p _ => p.property
 
 end Multiplicity
 
@@ -291,27 +297,27 @@ end Multiplicity
 section StalkSequence
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (X : AlgebraicSpaces B S hS) (x : GeometricPoint B S hS X.1)
+    (X : AlgebraicSpaces B S hS) (x : GeometricPoint B S hS X.obj)
 
 /-- The induced map of geometric stalks, read on a stalk element written through the extension of
 scalars which defines the geometric stalk. -/
-theorem geometricModuleStalkMap_addEquiv {F G : Modules.{u, u} B S hS X.1 X.2} (φ : F ⟶ G)
-    (w : Stacks.moduleStalkLarge (etaleSitePoint B S hS X.1 x X.2)
+theorem geometricModuleStalkMap_addEquiv {F G : Modules.{u, u} B S hS X.obj X.property} (φ : F ⟶ G)
+    (w : Stacks.moduleStalkLarge (etaleSitePoint B S hS X.obj x X.property)
       (smallEtaleRingedTopos B S hS X).O F) :
     geometricModuleStalkMap B S hS X x φ (geometricModuleStalkAddEquiv B S hS X x F w) =
       geometricModuleStalkAddEquiv B S hS X x G
-        (Stacks.moduleStalkLargeAddMap (etaleSitePoint B S hS X.1 x X.2)
+        (Stacks.moduleStalkLargeAddMap (etaleSitePoint B S hS X.obj x X.property)
           (smallEtaleRingedTopos B S hS X).O φ w) :=
   congrArg (fun z => geometricModuleStalkAddEquiv B S hS X x G
-      (Stacks.moduleStalkLargeAddMap (etaleSitePoint B S hS X.1 x X.2)
+      (Stacks.moduleStalkLargeAddMap (etaleSitePoint B S hS X.obj x X.property)
         (smallEtaleRingedTopos B S hS X).O φ z))
     ((geometricModuleStalkAddEquiv B S hS X x F).symm_apply_apply w)
 
 /-- The induced map of geometric stalks is linear over the étale local ring: it is the map of
 stalks of Stacks 05VQ, which is linear over the stalk of the structure sheaf, read through the
 extension of scalars along the comparison of that stalk with the étale local ring. -/
-theorem geometricModuleStalkMap_smul {F G : Modules.{u, u} B S hS X.1 X.2} (φ : F ⟶ G)
-    (r : etaleLocalRing B S hS X.1 x) (z : geometricModuleStalk B S hS X x F) :
+theorem geometricModuleStalkMap_smul {F G : Modules.{u, u} B S hS X.obj X.property} (φ : F ⟶ G)
+    (r : etaleLocalRing B S hS X.obj x) (z : geometricModuleStalk B S hS X x F) :
     geometricModuleStalkMap B S hS X x φ (r • z) =
       r • geometricModuleStalkMap B S hS X x φ z := by
   obtain ⟨w, rfl⟩ := (geometricModuleStalkAddEquiv B S hS X x F).surjective z
@@ -323,18 +329,18 @@ theorem geometricModuleStalkMap_smul {F G : Modules.{u, u} B S hS X.1 X.2} (φ :
         congrArg (geometricModuleStalkMap B S hS X x φ)
           (geometricModuleStalkAddEquiv_smul B S hS X x F c w).symm
     _ = geometricModuleStalkAddEquiv B S hS X x G
-          (Stacks.moduleStalkLargeAddMap (etaleSitePoint B S hS X.1 x X.2)
+          (Stacks.moduleStalkLargeAddMap (etaleSitePoint B S hS X.obj x X.property)
             (smallEtaleRingedTopos B S hS X).O φ (c • w)) :=
         geometricModuleStalkMap_addEquiv B S hS X x φ (c • w)
     _ = geometricModuleStalkAddEquiv B S hS X x G
-          (c • Stacks.moduleStalkLargeAddMap (etaleSitePoint B S hS X.1 x X.2)
+          (c • Stacks.moduleStalkLargeAddMap (etaleSitePoint B S hS X.obj x X.property)
             (smallEtaleRingedTopos B S hS X).O φ w) :=
         congrArg (geometricModuleStalkAddEquiv B S hS X x G)
-          (Stacks.moduleStalkLargeAddMap_smul (etaleSitePoint B S hS X.1 x X.2)
+          (Stacks.moduleStalkLargeAddMap_smul (etaleSitePoint B S hS X.obj x X.property)
             (smallEtaleRingedTopos B S hS X).O φ c w)
     _ = pointStalkRingEquiv B S hS X x c •
           geometricModuleStalkAddEquiv B S hS X x G
-            (Stacks.moduleStalkLargeAddMap (etaleSitePoint B S hS X.1 x X.2)
+            (Stacks.moduleStalkLargeAddMap (etaleSitePoint B S hS X.obj x X.property)
               (smallEtaleRingedTopos B S hS X).O φ w) :=
         geometricModuleStalkAddEquiv_smul B S hS X x G c _
     _ = pointStalkRingEquiv B S hS X x c •
@@ -344,8 +350,8 @@ theorem geometricModuleStalkMap_smul {F G : Modules.{u, u} B S hS X.1 X.2} (φ :
 
 /-- The map `F_x̄ → G_x̄` of geometric stalks induced by a morphism `φ : F ⟶ G` of `𝒪_X`-modules,
 as a map of modules over the étale local ring `𝒪_{X, x̄}`. -/
-def geometricModuleStalkLinearMap {F G : Modules.{u, u} B S hS X.1 X.2} (φ : F ⟶ G) :
-    geometricModuleStalk B S hS X x F →ₗ[etaleLocalRing B S hS X.1 x]
+def geometricModuleStalkLinearMap {F G : Modules.{u, u} B S hS X.obj X.property} (φ : F ⟶ G) :
+    geometricModuleStalk B S hS X x F →ₗ[etaleLocalRing B S hS X.obj x]
       geometricModuleStalk B S hS X x G where
   toFun z := geometricModuleStalkMap B S hS X x φ z
   map_add' := map_add (geometricModuleStalkMap B S hS X x φ)
@@ -354,17 +360,17 @@ def geometricModuleStalkLinearMap {F G : Modules.{u, u} B S hS X.1 X.2} (φ : F 
 /-- The `𝒪_X`-modules with sections in the universe of the schemes form a balanced category: they
 are abelian, the ambient site admitting sheafification in that universe and its local
 equivalences being the local bijections. -/
-theorem balanced_modules : Balanced (Modules.{u, u} B S hS X.1 X.2) := by
-  let : Abelian (Modules.{u, u} B S hS X.1 X.2) :=
-    @SheafOfModules.instAbelian _ _ _ _ (smallEtaleRingedSite_hasSheafify B S hS X.1 X.2)
-      (smallEtaleRingedSite_wEqualsLocallyBijective B S hS X.1 X.2)
+theorem balanced_modules : Balanced (Modules.{u, u} B S hS X.obj X.property) := by
+  let : Abelian (Modules.{u, u} B S hS X.obj X.property) :=
+    @SheafOfModules.instAbelian _ _ _ _ (smallEtaleRingedSite_hasSheafify B S hS X.obj X.property)
+      (smallEtaleRingedSite_wEqualsLocallyBijective B S hS X.obj X.property)
   exact Stacks.SheafOfModules.ImageSubsheaf.balanced_of_abelian
 
 /-- The left-hand map of a short exact sequence of `𝒪_X`-modules is injective on geometric
 stalks: a germ it kills dies on a smaller neighbourhood, where the map is injective on
 sections. -/
 theorem injective_geometricModuleStalkMap_f_of_shortExact
-    (σ : ShortComplex (Modules.{u, u} B S hS X.1 X.2)) (hσ : σ.ShortExact) :
+    (σ : ShortComplex (Modules.{u, u} B S hS X.obj X.property)) (hσ : σ.ShortExact) :
     Function.Injective (geometricModuleStalkMap B S hS X x σ.f) := by
   have := balanced_modules B S hS X
   rw [injective_iff_map_eq_zero]
@@ -381,7 +387,7 @@ theorem injective_geometricModuleStalkMap_f_of_shortExact
 stalks: a germ killed by the second map dies on a smaller neighbourhood, where the sections of
 the sequence are left exact. -/
 theorem exact_geometricModuleStalkMap_of_shortExact
-    (σ : ShortComplex (Modules.{u, u} B S hS X.1 X.2)) (hσ : σ.ShortExact) :
+    (σ : ShortComplex (Modules.{u, u} B S hS X.obj X.property)) (hσ : σ.ShortExact) :
     Function.Exact (geometricModuleStalkMap B S hS X x σ.f)
       (geometricModuleStalkMap B S hS X x σ.g) := by
   have := balanced_modules B S hS X
@@ -408,30 +414,31 @@ theorem exact_geometricModuleStalkMap_of_shortExact
 /-- An epimorphism of `𝒪_X`-modules is surjective on geometric stalks: an epimorphism of sheaves
 of modules is locally surjective, and a covering sieve of a neighbourhood of a geometric point
 contains an arrow through which the point lifts. -/
-theorem surjective_geometricModuleStalkMap_of_epi {F G : Modules.{u, u} B S hS X.1 X.2}
+theorem surjective_geometricModuleStalkMap_of_epi {F G : Modules.{u, u} B S hS X.obj X.property}
     (φ : F ⟶ G) [Epi φ] :
     Function.Surjective (geometricModuleStalkMap B S hS X x φ) := by
   intro z
   obtain ⟨N, t, rfl⟩ := geometricModuleStalkGerm_jointly_surjective B S hS X x G z
   have hmem : Presheaf.imageSieve ((PresheafOfModules.toPresheaf
         ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS X.1 X.2).O)).obj).map φ.val) t ∈
-      SmallEtale.topology B S hS X.1 N.chart :=
+          (smallEtaleRingedSite B S hS X.obj X.property).O)).obj).map φ.val) t ∈
+      SmallEtale.topology B S hS X.obj N.chart :=
     Stacks.SheafOfModules.EpiMono.imageSieve_mem_of_epi φ t
-  obtain ⟨V, g, ⟨s, hs⟩, y, hy⟩ := (etaleSitePoint B S hS X.1 x X.2).jointly_surjective _ hmem
+  obtain ⟨V, g, ⟨s, hs⟩, y, hy⟩ := (etaleSitePoint B S hS X.obj x
+      X.property).jointly_surjective _ hmem
     ⟨N.point, N.point_comp⟩
-  refine ⟨geometricModuleStalkGerm B S hS X x F ⟨V, y.1, y.2⟩ s, ?_⟩
-  refine Eq.trans (geometricModuleStalkMap_germ B S hS X x φ ⟨V, y.1, y.2⟩ s) ?_
-  refine Eq.trans (congrArg (geometricModuleStalkGerm B S hS X x G ⟨V, y.1, y.2⟩) hs) ?_
+  refine ⟨geometricModuleStalkGerm B S hS X x F ⟨V, y.val, y.property⟩ s, ?_⟩
+  refine Eq.trans (geometricModuleStalkMap_germ B S hS X x φ ⟨V, y.val, y.property⟩ s) ?_
+  refine Eq.trans (congrArg (geometricModuleStalkGerm B S hS X x G ⟨V, y.val, y.property⟩) hs) ?_
   exact geometricModuleStalkGerm_map B S hS X x G
-    (⟨g, congrArg Subtype.val hy⟩ : (⟨V, y.1, y.2⟩ : SmallEtaleNeighborhood x) ⟶ N) t
+    (⟨g, congrArg Subtype.val hy⟩ : (⟨V, y.val, y.property⟩ : SmallEtaleNeighborhood x) ⟶ N) t
 
 /-- **Additivity of the length at a geometric point.** The length at a geometric point of the
 middle term of a short exact sequence of `𝒪_X`-modules is the sum of the lengths of the two outer
 terms: the geometric stalks form a short exact sequence of modules over the étale local ring, and
 length is additive in a short exact sequence by Stacks 00IV. -/
 theorem geometricLength_add_of_shortExact
-    (σ : ShortComplex (Modules.{u, u} B S hS X.1 X.2)) (hσ : σ.ShortExact) :
+    (σ : ShortComplex (Modules.{u, u} B S hS X.obj X.property)) (hσ : σ.ShortExact) :
     geometricLength B S hS X x σ.X₂ =
       geometricLength B S hS X x σ.X₁ + geometricLength B S hS X x σ.X₃ := by
   have := hσ.epi_g
@@ -487,9 +494,9 @@ closed set is a closed embedding. -/
 def closedSetComponentPoints (T : Set (points B S hS X)) (hT : IsClosed T)
     (C : irreducibleComponents T) : IrreducibleCloseds (points B S hS X) where
   carrier := Subtype.val '' (C : Set T)
-  isIrreducible' := C.2.1.image _ continuous_subtype_val.continuousOn
+  isIrreducible' := C.property.1.image _ continuous_subtypeVal.continuousOn
   isClosed' := hT.isClosedEmbedding_subtypeVal.isClosedMap _
-    (isClosed_of_mem_irreducibleComponents _ C.2)
+    (isClosed_of_mem_irreducibleComponents _ C.property)
 
 /-- The integral closed subspace of a decent algebraic space supported on an irreducible component
 of a closed set of points: the reduced closed subspace of Stacks 03IQ on that component. -/
@@ -556,7 +563,7 @@ private theorem exists_isGenericPoint_of_deltaDimension_eq (sX : X ⟶ D.space) 
     {Z : IntegralClosedSubspace D.site D.base D.base_mem X} (hk : deltaDimension D sX Z = k)
     (hmem : Z.ambientGenericPoint D.site D.base D.base_mem ∈ T) :
     ∃ C : irreducibleComponents T,
-      IsGenericPoint (⟨Z.ambientGenericPoint D.site D.base D.base_mem, hmem⟩ : T) C.1 :=
+      IsGenericPoint (⟨Z.ambientGenericPoint D.site D.base D.base_mem, hmem⟩ : T) C.val :=
   isGenericPoint_of_deltaDimensionClosed_le D sX hX T hT _ hmem k hdim hk
 
 /-- **The step at which Stacks 0EE6 enters.** Let `F` be a coherent `𝒪_X`-module on a good
@@ -695,7 +702,7 @@ theorem associatedCycle_apply (sX : X ⟶ D.space) (hX : D.IsGood sX)
     (hdim : deltaDimensionClosed D sX hX (moduleSupport D.site D.base D.base_mem hX.1 F)
       (isClosed_moduleSupport D.site D.base D.base_mem hX.1 F) ≤ (k : EInt))
     (Z : IntegralClosedSubspace D.site D.base D.base_mem X) :
-    (associatedCycle D sX hX F k γ hγ hdim).1 Z =
+    (associatedCycle D sX hX F k γ hγ hdim).val Z =
       if deltaDimension D sX Z = k then
         ((moduleMultiplicity D.site D.base D.base_mem hX.1 F γ Z).toNat : ℤ)
       else 0 :=
@@ -711,12 +718,15 @@ theorem associatedCycle_apply_eq_zero_of_deltaDimension_ne (sX : X ⟶ D.space) 
       (isClosed_moduleSupport D.site D.base D.base_mem hX.1 F) ≤ (k : EInt))
     {Z : IntegralClosedSubspace D.site D.base D.base_mem X}
     (hZ : deltaDimension D sX Z ≠ k) :
-    (associatedCycle D sX hX F k γ hγ hdim).1 Z = 0 := by
+    (associatedCycle D sX hX F k γ hγ hdim).val Z = 0 := by
   rw [associatedCycle_apply, ite_eq_right hZ]
 
-/-- **Stacks 0EEC.** In Situation 0EDT let `X/B` be good, let `F` be a coherent `𝒪_X`-module with
-`dim_δ(Supp(F)) ≤ k`, and let `Z` be an integral closed subspace of `X` with `dim_δ(Z) = k` and
-generic point `ξ`. Then the coefficient of `Z` in `[F]_k` is the length of `F` at `ξ`.
+/-- **The coefficient of `Z` in `[F]_k` at the chosen geometric point.** In Situation 0EDT let
+`X/B` be good, let `F` be a coherent `𝒪_X`-module with `dim_δ(Supp(F)) ≤ k`, and let `Z` be an
+integral closed subspace of `X` with `dim_δ(Z) = k` and generic point `ξ`. Then the coefficient of
+`Z` in `[F]_k` is the length of `F` at the geometric point `γ ξ`, read in `ℤ` through
+`ENat.toNat`. Stacks 0EEC itself, at every geometric point above `ξ` and with the length at `ξ`
+shown finite, is `AlgebraicGeometry.Space.exists_associatedCycle_apply_eq_and_hasLengthAt`.
 
 The generic point is `AlgebraicGeometry.Space.IntegralClosedSubspace.ambientGenericPoint`, which is
 a generic point of `|Z|` by
@@ -727,9 +737,6 @@ from the dichotomy that `|Z|` is such a component exactly when `ξ` lies in `Sup
 length vanishes, and both halves of it are already recorded here, as
 `AlgebraicGeometry.Space.exists_irreducibleComponents_of_cycleCoeffOfModule_ne_zero` and
 `AlgebraicGeometry.Space.moduleMultiplicity_eq_zero_of_notMem_moduleSupport`. -/
-@[stacks 0EEC "the coefficient at a chosen geometric representative of the generic point, valued in
-  ℤ through ENat.toNat as cycle coefficients are; the reading at a point of |X| additionally needs
-  the equivalence of Lemma 0EE1, which is not proved in this library"]
 theorem associatedCycle_apply_eq_geometricLength (sX : X ⟶ D.space) (hX : D.IsGood sX)
     (F : Modules.{u, u} D.site D.base D.base_mem X hX.1)
     [IsCoherent D.site D.base D.base_mem X hX.1 F] (k : ℤ)
@@ -739,7 +746,7 @@ theorem associatedCycle_apply_eq_geometricLength (sX : X ⟶ D.space) (hX : D.Is
       (isClosed_moduleSupport D.site D.base D.base_mem hX.1 F) ≤ (k : EInt))
     {Z : IntegralClosedSubspace D.site D.base D.base_mem X}
     (hZ : deltaDimension D sX Z = k) :
-    (associatedCycle D sX hX F k γ hγ hdim).1 Z =
+    (associatedCycle D sX hX F k γ hγ hdim).val Z =
       ((geometricLength D.site D.base D.base_mem ⟨X, hX.1⟩
         (γ (Z.ambientGenericPoint D.site D.base D.base_mem)) F).toNat : ℤ) := by
   rw [associatedCycle_apply, ite_eq_left hZ, moduleMultiplicity]
@@ -760,7 +767,7 @@ theorem associatedCycle_apply_eq_zero_of_not_isIrreducibleComponent (sX : X ⟶ 
     (hZ : ¬ ∃ C : irreducibleComponents (moduleSupport D.site D.base D.base_mem hX.1 F),
       subspacePointSet D.site D.base D.base_mem X Z.subspace =
         Subtype.val '' (C : Set (moduleSupport D.site D.base D.base_mem hX.1 F))) :
-    (associatedCycle D sX hX F k γ hγ hdim).1 Z = 0 := by
+    (associatedCycle D sX hX F k γ hγ hdim).val Z = 0 := by
   by_contra h
   exact hZ (exists_irreducibleComponents_of_cycleCoeffOfModule_ne_zero D sX hX F k
     γ hγ hdim Z h)
@@ -824,9 +831,9 @@ theorem associatedCycle_add_of_shortExact (sX : X ⟶ D.space) (hX : D.IsGood sX
       associatedCycle D sX hX σ.X₁ k γ hγ hdim₁ +
         associatedCycle D sX hX σ.X₃ k γ hγ hdim₃ := by
   have hco : ∀ Z : IntegralClosedSubspace D.site D.base D.base_mem X,
-      (associatedCycle D sX hX σ.X₂ k γ hγ hdim₂).1 Z =
-        (associatedCycle D sX hX σ.X₁ k γ hγ hdim₁).1 Z +
-          (associatedCycle D sX hX σ.X₃ k γ hγ hdim₃).1 Z := by
+      (associatedCycle D sX hX σ.X₂ k γ hγ hdim₂).val Z =
+        (associatedCycle D sX hX σ.X₁ k γ hγ hdim₁).val Z +
+          (associatedCycle D sX hX σ.X₃ k γ hγ hdim₃).val Z := by
     intro Z
     by_cases hk : deltaDimension D sX Z = k
     · have hadd := moduleMultiplicity_add_of_shortExact D.site D.base D.base_mem hX.1 σ hσ γ Z

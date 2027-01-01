@@ -69,21 +69,21 @@ theorem isProperOver_of_isFpqcCovering {I : Type v} {X Y : AlgebraicSpaces B S h
     {X' Y' : I → AlgebraicSpaces B S hS} {g' : ∀ i, X' i ⟶ X} {f' : ∀ i, X' i ⟶ Y' i}
     {g : ∀ i, Y' i ⟶ Y} (sq : ∀ i, IsPullback (g' i) (f' i) f (g i))
     (hg : IsFpqcCovering B S hS fun i => (g i).hom)
-    (T : Set (points B S hS X.1)) (hT : IsClosed T)
+    (T : Set (points B S hS X.obj)) (hT : IsClosed T)
     (h : ∀ i, IsProperOver B S hS (X' i).property (Y' i).property (f' i).hom
       ((isLocallyOfFiniteType_isStableUnderBaseChange B S hS).of_isPullback (sq i) hf)
-      (pointsMap B S hS (X' i).1 (g' i).hom ⁻¹' T)
+      (pointsMap B S hS (X' i).obj (g' i).hom ⁻¹' T)
       (isClosed_preimage_pointsMap B S hS (X' i).property X.property (g' i).hom hT)) :
     IsProperOver B S hS X.property Y.property f.hom hf T hT := by
-  set Z := reducedClosedSubspace B S hS X.1 X.property T hT
+  set Z := reducedClosedSubspace B S hS X.obj X.property T hT
   have hZcl : IsClosedSubspace B S hS Z :=
-    isClosedSubspace_reducedClosedSubspace_of_closedImmersionDescent B S hS X.1 X.property T hT
+    isClosedSubspace_reducedClosedSubspace_of_closedImmersionDescent B S hS X.obj X.property T hT
       (isEffectiveDescentAlongSurjectiveEtale_isClosedImmersion B S hS)
   let Zs : AlgebraicSpaces B S hS := ⟨Z.toFunctor, hZcl.1⟩
   let ι : Zs ⟶ X := ObjectProperty.homMk Z.ι
   have hcov : Presieve.ofArrows Y' g ∈ Topology.precoverage.{u, v} .fpqc B S hS Y :=
     ⟨I, Y', g, rfl, Y.property, fun i => (Y' i).property, hg⟩
-  show properProperty B S hS (ι ≫ f)
+  change properProperty B S hS (ι ≫ f)
   refine MorphismProperty.IsLocalAtTarget.of_forall_pullbackSnd
     (P := properProperty B S hS) (K := Topology.precoverage.{u, v} .fpqc B S hS) hcov ?_
   intro U u _ hu
@@ -92,7 +92,7 @@ theorem isProperOver_of_isFpqcCovering {I : Type v} {X Y : AlgebraicSpaces B S h
   have hQcl : IsClosedSubspace B S hS Q :=
     isClosedSubspace_preimage B S hS (g' i).hom Z X.property (X' i).property hZcl
   have hQrange : Set.range (pointsMap B S hS Q.toFunctor Q.ι) =
-      pointsMap B S hS (X' i).1 (g' i).hom ⁻¹' T := by
+      pointsMap B S hS (X' i).obj (g' i).hom ⁻¹' T := by
     rw [range_pointsMap_ι_preimage B S hS (X' i).property X.property (g' i).hom Z hZcl.1,
       range_pointsMap_ι_reducedClosedSubspace]
   have hf' := (isLocallyOfFiniteType_isStableUnderBaseChange B S hS).of_isPullback (sq i) hf
@@ -130,15 +130,15 @@ theorem hasProperSupport_of_isFpqcCovering {I : Type v} {X Y : AlgebraicSpaces B
     {X' Y' : I → AlgebraicSpaces B S hS} {g' : ∀ i, X' i ⟶ X} {f' : ∀ i, X' i ⟶ Y' i}
     {g : ∀ i, Y' i ⟶ Y} (sq : ∀ i, IsPullback (g' i) (f' i) f (g i))
     (hg : IsFpqcCovering B S hS fun i => (g i).hom)
-    (G : Modules.{u, u} B S hS X.1 X.2) (hqc : G.IsQuasicoherentOnSite)
+    (G : Modules.{u, u} B S hS X.obj X.property) (hqc : G.IsQuasicoherentOnSite)
     (hft : SheafOfModules.IsFiniteTypeOnSite G)
     (h : ∀ i, HasProperSupport B S hS (X' i).property (Y' i).property (f' i).hom
       ((isLocallyOfFiniteType_isStableUnderBaseChange B S hS).of_isPullback (sq i) hf)
       ((SheafOfModules.toSheaf _).obj ((modulePullback B S hS (g' i)).obj G))) :
     HasProperSupport B S hS X.property Y.property f.hom hf ((SheafOfModules.toSheaf _).obj G) := by
-  have hcl : IsClosed (supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj G)) :=
+  have hcl : IsClosed (supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj G)) :=
     let := hft
-    isClosed_supportOfSheaf_of_isFiniteTypeOnSite B S hS X.1 X.property G
+    isClosed_supportOfSheaf_of_isFiniteTypeOnSite B S hS X.obj X.property G
   refine ⟨hcl, isProperOver_of_isFpqcCovering B S hS f hf sq hg _ hcl fun i => ?_⟩
   obtain ⟨hcl', hi⟩ := h i
   exact isProperOver_of_eq_set B S hS _ _ _ _

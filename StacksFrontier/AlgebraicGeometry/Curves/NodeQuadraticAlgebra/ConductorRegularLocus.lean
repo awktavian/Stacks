@@ -74,7 +74,7 @@ public theorem range_algebraMap_integralClosure_eq_top_of_isIntegrallyClosed
     (C : Type*) [CommRing C] (hC : IsIntegrallyClosed C) :
     LinearMap.range (Algebra.linearMap C ↥(integralClosure C (FractionRing C))) = ⊤ :=
   LinearMap.range_eq_top.mpr fun x =>
-    ((isIntegrallyClosed_iff (K := FractionRing C)).mp hC x.2).imp fun _ ha => Subtype.ext ha
+    ((isIntegrallyClosed_iff (K := FractionRing C)).mp hC x.property).imp fun _ ha => Subtype.ext ha
 
 /-- **At a regular point the normalization agrees with the ring.** Let `A` be a reduced
 Noetherian ring, let `A'` be its integral closure in its total ring of fractions and let `𝔭` be

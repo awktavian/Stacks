@@ -202,8 +202,8 @@ variable {B : Type u} [CommRing B] [IsDomain B] (V : ValuationSubring (FractionR
 /-- **`B` lies in every `A_Y`**: the image of `b ∈ B` in `V` lies in the image of the local ring
 at the center of `V` on every proper model, the center lying over `Spec V ⟶ Spec B`. -/
 theorem valuationSubringBaseMap_mem_centerRanges (a : centerRanges V hV) (b : B) :
-    valuationSubringBaseMap V hV b ∈ a.1 := by
-  obtain ⟨M, hM⟩ := a.2
+    valuationSubringBaseMap V hV b ∈ a.val := by
+  obtain ⟨M, hM⟩ := a.property
   rw [← hM]
   have key : ∀ l : Spec (.of V) ⟶ Spec (.of B), l = M.center V hV ≫ M.f →
       (Scheme.stalkClosedPointTo l).hom.range ≤ M.centerRange V hV := by
@@ -217,8 +217,8 @@ theorem valuationSubringBaseMap_mem_centerRanges (a : centerRanges V hV) (b : B)
 
 /-- The ring map `B → A_Y` (`AlgebraicGeometry.Scheme.ZariskiRiemann.valuationSubringBaseMap`
 with values in `A_Y`). -/
-def centerRangesBaseMap (a : centerRanges V hV) : B →+* a.1 :=
-  (valuationSubringBaseMap V hV).codRestrict a.1 (valuationSubringBaseMap_mem_centerRanges V hV a)
+def centerRangesBaseMap (a : centerRanges V hV) : B →+* a.val :=
+  (valuationSubringBaseMap V hV).codRestrict a.val (valuationSubringBaseMap_mem_centerRanges V hV a)
 
 section TensorEquiv
 
@@ -321,11 +321,11 @@ end TensorEquiv
 
 section Levels
 
-variable (Rsh : centerRanges V hV → Type u) [∀ a, CommRing (Rsh a)] [∀ a, Algebra a.1 (Rsh a)]
+variable (Rsh : centerRanges V hV → Type u) [∀ a, CommRing (Rsh a)] [∀ a, Algebra a.val (Rsh a)]
 
 /-- The ring map `B → A_Y → A_Y^{sh}`. -/
 def levelBaseMap (a : centerRanges V hV) : B →+* Rsh a :=
-  (algebraMap a.1 (Rsh a)).comp (centerRangesBaseMap V hV a)
+  (algebraMap a.val (Rsh a)).comp (centerRangesBaseMap V hV a)
 
 /-- **The level at `A_Y`**: the scheme `Spec A_Y^{sh} ×_{Spec B} Spec K`, that is
 `Spec (A_Y^{sh} ⊗_B K)`. -/
@@ -339,9 +339,9 @@ abbrev levelToGeneric (a : centerRanges V hV) :
   pullback.snd _ _
 
 variable (fsh : ∀ a b, a ≤ b → Rsh a →+* Rsh b)
-  (hfsh : ∀ a b (hab : a ≤ b) x, fsh a b hab (algebraMap a.1 (Rsh a) x) =
-    algebraMap b.1 (Rsh b)
-      (subringInclusion (fun a : centerRanges V hV => a.1) (fun _ _ h => h) a b hab x))
+  (hfsh : ∀ a b (hab : a ≤ b) x, fsh a b hab (algebraMap a.val (Rsh a) x) =
+    algebraMap b.val (Rsh b)
+      (subringInclusion (fun a : centerRanges V hV => a.val) (fun _ _ h => h) a b hab x))
 
 include hfsh in
 /-- The transition maps `A_Y^{sh} → A_{Y'}^{sh}` are `B`-algebra maps. -/
@@ -410,8 +410,8 @@ theorem algebraBaseChangeSystem_levelSystem_map (a b : centerRanges V hV) (hab :
       (levelTransition_snd V hV Rsh fsh hfsh a b hab).symm
 
 variable [Algebra V (colimitRing Rsh fsh)]
-  (hpin : ∀ a (x : a.1), algebraMap V (colimitRing Rsh fsh) x =
-    colimitOf Rsh fsh a (algebraMap a.1 (Rsh a) x))
+  (hpin : ∀ a (x : a.val), algebraMap V (colimitRing Rsh fsh) x =
+    colimitOf Rsh fsh a (algebraMap a.val (Rsh a) x))
 
 /-- The ring map `B → V → colim A_a^{sh}`. -/
 def colimitBaseMap : B →+* colimitRing Rsh fsh :=

@@ -451,9 +451,9 @@ variable (C : ChowSituation.{u}) {Y : Scheme.{u}} (sY : Y ⟶ C.S) [LocallyOfFin
 `ℰ` has rank `r_j`, the completed top Chern class `c_top(ℰ) ∈ A^*(Y)^∧` is concentrated in degree
 `r_j`. -/
 theorem topChernClassCompleted_apply_eq_of (j : _root_.ConnectedComponents Y) :
-    (topChernClassCompleted C sY E).1 j =
+    (topChernClassCompleted C sY E).val j =
       DirectSum.of _ (Scheme.Modules.rankOnConnectedComponent E j : ℤ)
-        ((topChernClassCompleted C sY E).1 j (Scheme.Modules.rankOnConnectedComponent E j)) := by
+        ((topChernClassCompleted C sY E).val j (Scheme.Modules.rankOnConnectedComponent E j)) := by
   have : IsLocallyNoetherian Y := LocallyOfFiniteType.isLocallyNoetherian sY
   refine DirectSum.ext fun p ↦ ?_
   by_cases hp : p = (Scheme.Modules.rankOnConnectedComponent E j : ℤ)
@@ -464,7 +464,7 @@ theorem topChernClassCompleted_apply_eq_of (j : _root_.ConnectedComponents Y) :
     have hr := restriction_completedBivariantSequence C (gysinSystemOfInvertible C) sY sY (𝟙 Y)
       (Category.id_comp sY) (gysinSystemOfInvertible_isNaturalUnderOpenImmersion C)
       (gysinSystemOfInvertible_isNaturalUnderOpensRestriction C)
-      (gysinSystemOfInvertible_isNaturalUnderPullbackComp C) (topChernClassCompleted C sY E).1 p j
+      (gysinSystemOfInvertible_isNaturalUnderPullbackComp C) (topChernClassCompleted C sY E).val p j
     refine hr.symm.trans ?_
     refine Eq.trans ?_ (bivariantConnectedComponentRestriction_topChernClassComponent C sY E j hp)
     exact congrArg (fun c ↦ bivariantConnectedComponentRestriction C (gysinSystemOfInvertible C)

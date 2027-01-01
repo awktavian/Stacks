@@ -127,7 +127,7 @@ theorem isIso_fromPreimage_of_le_range (Z : Subfunctor F') (f : F ⟶ F') [Mono 
   rw [isIso_iff_bijective]
   refine ⟨fun x y h ↦ Subtype.ext (injective_of_mono (f.app T) (congrArg Subtype.val h)),
     fun z ↦ ?_⟩
-  obtain ⟨x, hx, hxz⟩ := (image_preimage_eq_of_le_range Z f hZ).ge T z.2
+  obtain ⟨x, hx, hxz⟩ := (image_preimage_eq_of_le_range Z f hZ).ge T z.property
   exact ⟨⟨x, hx⟩, Subtype.ext hxz⟩
 
 /-- The inclusion of a subfunctor factors through a monomorphism into the ambient functor
@@ -159,7 +159,7 @@ theorem mem_yoneda_iff {T T' : C} (W : Subfunctor (yoneda.obj T)) (g : T' ⟶ T)
   · rintro ⟨l, hl⟩
     have h1 : ((l.app (Opposite.op T')) (𝟙 T') : (yoneda.obj T).obj (Opposite.op T')) = g := by
       simpa using types_congr_hom (congr_app hl (Opposite.op T')) (𝟙 T')
-    exact h1 ▸ (l.app (Opposite.op T') (𝟙 T')).2
+    exact h1 ▸ (l.app (Opposite.op T') (𝟙 T')).property
 
 end CategoryTheory.Subfunctor
 

@@ -116,17 +116,17 @@ theorem contains_relativeProj (hbase : B.Contains S) {c : Cardinal.{u}} (hc : c 
     (hsec : ∀ U : S.Opens, IsAffineOpen U → Cardinal.mk (A.sectionRing U) ≤ c) :
     B.Contains (relativeProj A).scheme := by
   have : Nonempty S.affineOpens := ⟨⟨⊥, isAffineOpen_bot S⟩⟩
-  have : ∀ U : S.affineOpens, IsOpenImmersion ((relativeProj A).chart U.1 U.2) :=
-    fun U => isOpenImmersion_chart (relativeProj A) U.1 U.2
+  have : ∀ U : S.affineOpens, IsOpenImmersion ((relativeProj A).chart U.val U.property) :=
+    fun U => isOpenImmersion_chart (relativeProj A) U.val U.property
   refine B.contains_of_openCover_of_size_le (μ := max S.size (max ℵ₀ c))
     (max_lt hbase (max_lt B.aleph0_lt_cutoff hc))
     (S.mk_affineOpens_le_size.trans (le_max_left _ _))
-    (fun U : S.affineOpens => (relativeProj A).chart U.1 U.2)
+    (fun U : S.affineOpens => (relativeProj A).chart U.val U.property)
     (fun x => ⟨(chartCover A (relativeProj A)).idx x,
       (chartCover A (relativeProj A)).covers x⟩)
     fun U => ?_
-  exact ((Scheme.size_Proj_le (A.grading U.1)).trans
-    (max_le_max le_rfl (hsec U.1 U.2))).trans (le_max_right _ _)
+  exact ((Scheme.size_Proj_le (A.grading U.val)).trans
+    (max_le_max le_rfl (hsec U.val U.property))).trans (le_max_right _ _)
 
 /-- **Stacks 000R (1).** The fibre product of the relative `Proj` with any scheme of the site
 over the base is again a scheme of the site: relative `Proj` and *its pullbacks* lie in `B`.

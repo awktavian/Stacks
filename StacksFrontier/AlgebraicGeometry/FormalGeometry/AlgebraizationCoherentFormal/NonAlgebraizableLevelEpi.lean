@@ -337,7 +337,7 @@ public theorem epi_levelTransitionOnOpen (a : ℕ → PlaneRing k) (φ : ℕ →
   rw [Opens.mem_grothendieckTopology]
   intro x hx
   obtain ⟨h, hxh, hhW⟩ := exists_ambientBasicOpen_nbhd k hx
-  rcases exists_mem_basicOpen_of_mem_U k x.val x.2 with hc | hc | hc
+  rcases exists_mem_basicOpen_of_mem_U k x.val x.property with hc | hc | hc
   · exact ⟨ambientBasicOpen k (h * xVar k),
       homOfLE (((situation k).U.ι.preimage_mono
         (PrimeSpectrum.basicOpen_mul_le_left h (xVar k))).trans hhW),

@@ -152,6 +152,16 @@ and the passage from `p ^ n` to the constant degree `q`, which is
 * [Stacks Project, Tag 015M](https://stacks.math.columbia.edu/tag/015M)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyBigAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyOpensAddCommGrpCat
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace Opposite
@@ -421,9 +431,12 @@ def zariskiPushforwardComp :
 
 section DerivedZariski
 
-variable [HasDerivedCategory.{w'} (Sheaf (opensTopology S₂) AddCommGrpCat.{u + 1})]
-  [HasDerivedCategory.{w'} (Sheaf (opensTopology S₁) AddCommGrpCat.{u + 1})]
-  [HasDerivedCategory.{w'} (Sheaf (opensTopology S₀) AddCommGrpCat.{u + 1})]
+variable [haveI := instHasSheafifyOpensAddCommGrpCat S₂;
+    HasDerivedCategory.{w'} (Sheaf (opensTopology S₂) AddCommGrpCat.{u + 1})]
+  [haveI := instHasSheafifyOpensAddCommGrpCat S₁;
+    HasDerivedCategory.{w'} (Sheaf (opensTopology S₁) AddCommGrpCat.{u + 1})]
+  [haveI := instHasSheafifyOpensAddCommGrpCat S₀;
+    HasDerivedCategory.{w'} (Sheaf (opensTopology S₀) AddCommGrpCat.{u + 1})]
 
 /-- **`Rf_{Zar, *}` is functorial in `f`**, `R(f₁ ≫ f₂)_{Zar, *} ≅ Rf₁_{Zar, *} ⋙ Rf₂_{Zar, *}`.
 Unconditional: the underived statement is `zariskiPushforwardComp` and the comparison of
@@ -432,6 +445,9 @@ Unconditional: the underived statement is `zariskiPushforwardComp` and the compa
 def derivedZariskiPushforwardComp :
     derivedZariskiPushforwardFunctor S₂ S₀ (f₁X ≫ f₂X) ≅
       derivedZariskiPushforwardFunctor S₂ S₁ f₁X ⋙ derivedZariskiPushforwardFunctor S₁ S₀ f₂X :=
+  haveI := instHasSheafifyOpensAddCommGrpCat S₀
+  haveI := instHasSheafifyOpensAddCommGrpCat S₁
+  haveI := instHasSheafifyOpensAddCommGrpCat S₂
   Stacks.EtaleCohomology.rightDerivedFunctorPlusCompIsoOfIso
     (zariskiPushforward S₂ S₁ f₁X) (zariskiPushforward S₁ S₀ f₂X)
     (zariskiPushforward S₂ S₀ (f₁X ≫ f₂X)) (zariskiPushforwardComp)
@@ -443,7 +459,8 @@ end DerivedZariski
 section Annihilation
 
 variable (S₀)
-variable [HasDerivedCategory.{w'} (Sheaf (opensTopology S₀) AddCommGrpCat.{u + 1})]
+variable [haveI := instHasSheafifyOpensAddCommGrpCat S₀;
+    HasDerivedCategory.{w'} (Sheaf (opensTopology S₀) AddCommGrpCat.{u + 1})]
 
 /-- **The annihilators of [Stacks, Tag 07Q9] multiply along a composition.**  If `a` is an
 annihilator of the cohomology sheaves of the cone of `α` in the sense of `Annihilation07Q9`, and
@@ -464,7 +481,8 @@ topoi, `...SmallSite.CrisZariskiCellComp` of `SmallSite/CrisZariskiSquareComposi
 `SmallSite/CrisZariskiCellCompositionProof.lean` proves and from which that module derives the
 composition functoriality of the underived comparison map. -/
 theorem annihilation07Q9_comp (a b : ℕ)
-    {A B₁ B₂ : DerivedCategory.Plus (Sheaf (opensTopology S₀) AddCommGrpCat.{u + 1})}
+    {A B₁ B₂ : haveI := instHasSheafifyOpensAddCommGrpCat S₀;
+      DerivedCategory.Plus (Sheaf (opensTopology S₀) AddCommGrpCat.{u + 1})}
     (α : A ⟶ B₁) (β : B₁ ⟶ B₂)
     (hα : Annihilation07Q9 S₀ a α) (hβ : Annihilation07Q9 S₀ b β) :
     Annihilation07Q9 S₀ (a * b) (α ≫ β) := by

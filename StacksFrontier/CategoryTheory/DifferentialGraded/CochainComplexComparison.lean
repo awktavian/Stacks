@@ -61,7 +61,7 @@ public theorem homotopicToZero_iff_eq_d {A C : CochainComplex B ℤ} {n : ℤ}
     (f : Cocycle A C n) :
     Nonempty (Homotopy (Cocycle.equivHomShift.symm f) 0) ↔
       ∃ (m : ℤ) (hm : m + 1 = n) (g : (dgCategory B).Hom A C m),
-        hm ▸ (dgCategory B).d g = f.1 := by
+        hm ▸ (dgCategory B).d g = f.val := by
   rw [← HomotopyCategory.quotient_map_eq_zero_iff, ← CohomologyClass.toHom_mk f,
     CohomologyClass.toHom_mk_eq_zero_iff]
   simp only [coboundaries, AddSubgroup.mem_mk, AddSubmonoid.mem_mk,
@@ -86,13 +86,13 @@ public def complexesToCochainFunctor :
     exact Cocycle.homOf_ofHom_eq_self _
   map_comp f g := by
     ext i
-    change (DGCategory.compCocycle (dgCategory B) g f).1.v i i
-        (add_zero i) = f.1.v i i (add_zero i) ≫ g.1.v i i (add_zero i)
+    change (DGCategory.compCocycle (dgCategory B) g f).val.v i i
+        (add_zero i) = f.val.v i i (add_zero i) ≫ g.val.v i i (add_zero i)
     unfold DGCategory.compCocycle
     change ((dgCategory B).comp (show (0 : ℤ) + 0 = 0 by lia)
-      g.1 f.1).v i i (add_zero i) = _
+      g.val f.val).v i i (add_zero i) = _
     rw [dgCategory_comp_v (B := B) (h := by lia)
-      (g := g.1) (f := f.1) i i i (add_zero i) (add_zero i)]
+      (g := g.val) (f := f.val) i i i (add_zero i) (add_zero i)]
 
 /-- The functor from the ordinary category of cochain complexes to the category of complexes of
 `CochainComplex.dgCategory B`: the identity on objects, and on morphisms the closed degree-zero
@@ -116,7 +116,7 @@ public noncomputable def complexesCategoryEquivalence :
     { E : (dgCategory B).Comp ≌ CochainComplex B ℤ //
       (∀ X : (dgCategory B).Comp, E.functor.obj X = X) ∧
       (∀ (X Y : (dgCategory B).Comp) (f : X ⟶ Y) (i : ℤ),
-        HEq ((E.functor.map f).f i) (f.1.v i i (add_zero i))) } := by
+        HEq ((E.functor.map f).f i) (f.val.v i i (add_zero i))) } := by
   letI : (complexesToCochainFunctor B).Full :=
     ⟨fun {_ _} f => ⟨Cocycle.ofHom f, Cocycle.homOf_ofHom_eq_self f⟩⟩
   letI : (complexesToCochainFunctor B).Faithful :=

@@ -124,7 +124,7 @@ variable (S : ReesSystem (RingHom.id A) I M M₀)
 /-- A coefficient of `Iᵏ`, read in the ideal `I.map (RingHom.id A)` that the underlying
 `IdealPowerSystem` is taken for. -/
 def coeffOfPow (k : ℕ) (a : ↥(I ^ k)) : ↥((I.map (RingHom.id A)) ^ k) :=
-  ⟨(a : A), (pow_map_ringHom_id I k).ge a.2⟩
+  ⟨(a : A), (pow_map_ringHom_id I k).ge a.property⟩
 
 /-- **Multiplication by an element of `Iᵏ`** as an `A`-linear map `M n → M (k + n)`: the
 multiplication map of the system, with its coefficient read in `Iᵏ` itself. -/
@@ -232,7 +232,7 @@ theorem tr_mul_mem_smulSpan (hcomp : IsFiltrationCompatible S) {e q r c : ℕ}
     exact S.smulOf_mem_smulSpan _ _
   have ha : (a : A) ∈ I ^ r * I ^ s := by
     rw [← pow_add, ← pow_map_ringHom_id]
-    exact a.2
+    exact a.property
   obtain ⟨z', hz', hza⟩ := hmul ha
   obtain rfl : z' = a := Subtype.ext hza
   exact hz'
@@ -285,7 +285,7 @@ private theorem range_tr_le_pow_smul_of_le (hcomp : IsFiltrationCompatible S)
     rw [smulSpan, Submodule.map_span, Submodule.span_le]
     rintro _ ⟨_, ⟨p, rfl⟩, rfl⟩
     rw [← S.tr_tr hnc (Nat.le_add_left c r), hcomp.tr_smulOf_self r c p.1 p.2, map_smul]
-    exact Submodule.smul_mem_smul p.1.2 Submodule.mem_top
+    exact Submodule.smul_mem_smul p.1.property Submodule.mem_top
   rintro _ ⟨w, rfl⟩
   exact hmap ⟨w, S.top_le_smulSpan hcomp hgen hc r Submodule.mem_top, rfl⟩
 
@@ -356,7 +356,7 @@ theorem proj_comparison {r c : ℕ}
     (hker : LinearMap.ker (S.proj (r + c)) = LinearMap.ker (S.tr (Nat.le_add_right r c)))
     (η : ↥(I ^ (r + c) • (⊤ : Submodule A M₀))) :
     S.proj r (S.comparison hrange hker η) = (η : M₀) := by
-  obtain ⟨z, hz⟩ := hrange η.2
+  obtain ⟨z, hz⟩ := hrange η.property
   rw [S.comparison_apply hrange hker η z hz, S.proj_tr, hz]
 
 /-- **The first composition of [Stacks, Tag 02OA] part (4)**: `M (r + 2c) → Iʳ⁺ᶜ M₀ → M r` is

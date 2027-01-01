@@ -137,7 +137,7 @@ theorem exists_pow_mul_eq_resHom_of_mem_denom [IsReduced Y]
   choose S hS using (mem_denom_iff c (Y.basicOpen r) ρ).mp hρ
   obtain ⟨b, hb⟩ := IsLocalization.exist_integer_multiples_of_finite (Submonoid.powers r)
     (fun j : Option ι => j.elim ρ S)
-  obtain ⟨n, hn⟩ := (Submonoid.mem_powers_iff (b : Γ(Y, U)) r).mp b.2
+  obtain ⟨n, hn⟩ := (Submonoid.mem_powers_iff (b : Γ(Y, U)) r).mp b.property
   have hclear : ∀ j : Option ι, ∃ a : Γ(Y, U),
       resHom (Y.basicOpen_le r) a = resHom (Y.basicOpen_le r) r ^ n * j.elim ρ S := by
     intro j

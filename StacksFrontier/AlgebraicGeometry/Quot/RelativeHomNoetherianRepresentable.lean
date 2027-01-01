@@ -31,6 +31,14 @@ Declarations are in the namespace `AlgebraicGeometry.Space.HomSituation`.
 * [Stacks Project, Tag 08JY](https://stacks.math.columbia.edu/tag/08JY)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.pullbackModules_smallEtaleRingedToposHom_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -47,10 +55,11 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 Stacks 08JY give that `Hom(𝓕, 𝒢)` is affine and of finite presentation over the base. -/
 theorem isAffineFinitePresentationAlgebraicSpaceOverBase_of_isNoetherian_source
     (v : HomSituation B S hS) (hTop : B.Contains (⊤_ Scheme.{u}))
-    (hB : IsNoetherian B S hS hTop v.base.1) (hXN : IsNoetherian B S hS hTop v.X.1)
+    (hB : IsNoetherian B S hS hTop v.base.obj) (hXN : IsNoetherian B S hS hTop v.X.obj)
     (hf : IsLocallyOfFiniteType B S hS v.f.hom) (hfqc : IsQuasiCompact B S hS v.f.hom)
     (hfqs : IsQuasiSeparated B S hS v.f.hom) (hF : SheafOfModules.IsFiniteTypeOnSite v.F)
-    (hG : SheafOfModules.IsFiniteTypeOnSite v.G) (hflat : IsFlatOver B S hS v.X.2 v.f.hom v.G)
+    (hG : SheafOfModules.IsFiniteTypeOnSite v.G) (hflat : IsFlatOver B S hS v.X.property
+        v.f.hom v.G)
     (hproper : HasProperSupportOver v.f v.G) :
     v.IsAffineFinitePresentationAlgebraicSpaceOverBase (modulePushforwardCoherence B S hS) := by
   have := v.quasicoherent_F
@@ -68,9 +77,10 @@ functor `Hom(𝓕, 𝒢)` is an algebraic space affine and of finite presentatio
 @[stacks 08JY]
 theorem isAffineFinitePresentationAlgebraicSpaceOverBase_of_isNoetherian
     (s : HomSituation B S hS) (hTop : B.Contains (⊤_ Scheme.{u}))
-    (hB : IsNoetherian B S hS hTop s.base.1) (hf : IsLocallyOfFiniteType B S hS s.f.hom)
+    (hB : IsNoetherian B S hS hTop s.base.obj) (hf : IsLocallyOfFiniteType B S hS s.f.hom)
     (hfqs : IsQuasiSeparated B S hS s.f.hom) (hF : SheafOfModules.IsFiniteTypeOnSite s.F)
-    (hG : SheafOfModules.IsFiniteTypeOnSite s.G) (hflat : IsFlatOver B S hS s.X.2 s.f.hom s.G)
+    (hG : SheafOfModules.IsFiniteTypeOnSite s.G) (hflat : IsFlatOver B S hS s.X.property
+        s.f.hom s.G)
     (hproper : HasProperSupportOver s.f s.G) :
     s.IsAffineFinitePresentationAlgebraicSpaceOverBase (modulePushforwardCoherence B S hS) := by
   refine s.isAffineFinitePresentationAlgebraicSpaceOverBase_of_restrictSource _ hB.1 hG hproper
@@ -78,7 +88,7 @@ theorem isAffineFinitePresentationAlgebraicSpaceOverBase_of_isNoetherian
   exact (s.restrictSource j).isAffineFinitePresentationAlgebraicSpaceOverBase_of_isNoetherian_source
     hTop hB (s.isNoetherian_restrictSource hTop hB hf hfqs j hj hU)
     (s.isLocallyOfFiniteType_restrictSource j hj hf)
-    (isQuasiCompact_of_isQuasiCompactSpace B S hS hTop s.base.2 hB.2.1 hU _)
+    (isQuasiCompact_of_isQuasiCompactSpace B S hS hTop s.base.property hB.2.1 hU _)
     (s.isQuasiSeparated_restrictSource j hj hfqs)
     (isFiniteTypeOnSite_modulePullback B S hS j s.F hF)
     (isFiniteTypeOnSite_modulePullback B S hS j s.G hG)

@@ -183,7 +183,7 @@ because that is the shape in which it occurs inside a longer composite of isomor
 `CategoryTheory.Iso.subst_trans₂` consumes it. -/
 theorem modulePullbackCompIso_eqToIso_left {B : BigFppfSite.{u}} {S : Scheme.{u}}
     {hS : B.Contains S} {A P T : AlgebraicSpaces B S hS} {g g' : T ⟶ P}
-    (h : g = g') (p : P ⟶ A) (M : Modules.{u, u} B S hS A.1 A.2) :
+    (h : g = g') (p : P ⟶ A) (M : Modules.{u, u} B S hS A.obj A.property) :
     ((modulePullbackCompIso B S hS g p).app M).symm ≪≫
         eqToIso (congrArg (fun r : T ⟶ P => (modulePullback B S hS r).obj
           ((modulePullback B S hS p).obj M)) h) =
@@ -238,7 +238,7 @@ theorem canonicalComparison_factorLeft
     {A P Q Q' R : AlgebraicSpaces B S hS} (p : P ⟶ Q) (u : Q ⟶ Q') (fi : Q' ⟶ A)
     (gi : Q ⟶ A) (hgi : u ≫ fi = gi) (q : P ⟶ R) (fj : R ⟶ A)
     (h : p ≫ gi = q ≫ fj) (h' : (p ≫ u) ≫ fi = q ≫ fj)
-    (M : Modules.{u, u} B S hS A.1 A.2) :
+    (M : Modules.{u, u} B S hS A.obj A.property) :
     canonicalComparison p q gi fj h M =
       (modulePullback B S hS p).mapIso (pullbackComparison B S hS u fi gi hgi M) ≪≫
         (pullbackComparison B S hS p u (p ≫ u) rfl ((modulePullback B S hS fi).obj M)).symm ≪≫
@@ -254,7 +254,7 @@ theorem canonicalComparison_factorRight
     {A P Q R R' : AlgebraicSpaces B S hS} (p : P ⟶ Q) (fi : Q ⟶ A) (q : P ⟶ R)
     (v : R ⟶ R') (fj : R' ⟶ A) (gj : R ⟶ A) (hgj : v ≫ fj = gj)
     (h : p ≫ fi = q ≫ gj) (h' : p ≫ fi = (q ≫ v) ≫ fj)
-    (M : Modules.{u, u} B S hS A.1 A.2) :
+    (M : Modules.{u, u} B S hS A.obj A.property) :
     canonicalComparison p q fi gj h M =
       canonicalComparison p (q ≫ v) fi fj h' M ≪≫
         pullbackComparison B S hS q v (q ≫ v) rfl ((modulePullback B S hS fj).obj M) ≪≫
@@ -274,7 +274,7 @@ variable {X Y : AlgebraicSpaces B S hS} {𝒰 : PreZeroHypercover.{v} X}
 /-- The pulled-back pairwise isomorphism of a canonical descent datum is the canonical
 comparison for the two legs composed with the `h₀`. -/
 theorem pullbackTransition_canonicalDescentDatum'
-    (Φ : 𝒰.HomOver 𝒱 g) (M : Modules.{u, u} B S hS Y.1 Y.2) (hM : M.IsQuasicoherentOnSite)
+    (Φ : 𝒰.HomOver 𝒱 g) (M : Modules.{u, u} B S hS Y.obj Y.property) (hM : M.IsQuasicoherentOnSite)
     (i j : 𝒰.I₀) :
     pullbackTransition B S hS Φ (canonicalDescentDatum' B S hS 𝒱.X 𝒱.f M hM) i j =
       (pullbackComparison B S hS (pairFst B S hS 𝒰.X 𝒰.f i j) (Φ.h₀ i)
@@ -321,7 +321,7 @@ is
 `AlgebraicGeometry.Space.QuasiCoherentDescent.pullbackTransition_canonicalDescentDatum'` and is
 performed where this is consumed. -/
 theorem canonicalComparison_pullbackTransition (Φ : 𝒰.HomOver 𝒱 g)
-    (M : Modules.{u, u} B S hS Y.1 Y.2) (i j : 𝒰.I₀) :
+    (M : Modules.{u, u} B S hS Y.obj Y.property) (i j : 𝒰.I₀) :
     (modulePullback B S hS (pairFst B S hS 𝒰.X 𝒰.f i j)).mapIso
           (canonicalComparison (Φ.h₀ i) (𝒰.f i) (𝒱.f (Φ.s₀ i)) g (Φ.w₀ i) M) ≪≫
         canonicalComparison (pairFst B S hS 𝒰.X 𝒰.f i j) (pairSnd B S hS 𝒰.X 𝒰.f i j)
@@ -371,7 +371,7 @@ instantiated at `g = 𝟙 X` this compares the pulled-back datum with the canoni
 of `(𝟙 X)^*M`, where that one compares it with the canonical descent datum of `M` itself, and
 the two comparisons of the component modules are different isomorphisms. -/
 def canonicalDescentDatumPullbackIso (Φ : 𝒰.HomOver 𝒱 g)
-    (M : Modules.{u, u} B S hS Y.1 Y.2) (hM : M.IsQuasicoherentOnSite) :
+    (M : Modules.{u, u} B S hS Y.obj Y.property) (hM : M.IsQuasicoherentOnSite) :
     pullbackDatum B S hS Φ (canonicalDescentDatum' B S hS 𝒱.X 𝒱.f M hM) ≅
       canonicalDescentDatum' B S hS 𝒰.X 𝒰.f ((modulePullback B S hS g).obj M)
         (isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS g M hM) :=
@@ -412,7 +412,7 @@ theorem refinementLeg (Φ : 𝒰.HomOver 𝒱 (𝟙 X)) (i : 𝒰.I₀) :
 
 /-- The comparison of the inverse image of a module along a member of the refining family with
 its iterated inverse image through the corresponding member of the refined family. -/
-def refinementComparison (Φ : 𝒰.HomOver 𝒱 (𝟙 X)) (M : Modules.{u, u} B S hS X.1 X.2)
+def refinementComparison (Φ : 𝒰.HomOver 𝒱 (𝟙 X)) (M : Modules.{u, u} B S hS X.obj X.property)
     (i : 𝒰.I₀) :
     (modulePullback B S hS (𝒰.f i)).obj M ≅
       (modulePullback B S hS (Φ.h₀ i)).obj
@@ -425,7 +425,7 @@ along a refinement commutes with the pairwise isomorphisms.**  This is the conte
 is the pullback along the refinement of its canonical descent datum relative to the refined
 family. -/
 theorem refinementComparison_transition
-    (Φ : 𝒰.HomOver 𝒱 (𝟙 X)) (M : Modules.{u, u} B S hS X.1 X.2)
+    (Φ : 𝒰.HomOver 𝒱 (𝟙 X)) (M : Modules.{u, u} B S hS X.obj X.property)
     (hM : M.IsQuasicoherentOnSite) (i j : 𝒰.I₀) :
     (modulePullback B S hS (pairFst B S hS 𝒰.X 𝒰.f i j)).mapIso
           (refinementComparison B S hS Φ M i) ≪≫
@@ -456,7 +456,7 @@ kernel is asked for no reduction here; the reconciliation with the compatibility
 `AlgebraicGeometry.Space.QuasiCoherentDescent.DescentDatum.Hom` is a projection of a structure
 literal and is performed where that field is filled. -/
 theorem refinementComparison_naturality
-    (Φ : 𝒰.HomOver 𝒱 (𝟙 X)) (M : Modules.{u, u} B S hS X.1 X.2)
+    (Φ : 𝒰.HomOver 𝒱 (𝟙 X)) (M : Modules.{u, u} B S hS X.obj X.property)
     (hM : M.IsQuasicoherentOnSite) (i j : 𝒰.I₀) :
     (modulePullback B S hS (pairFst B S hS 𝒰.X 𝒰.f i j)).map
           (refinementComparison B S hS Φ M i).hom ≫
@@ -474,7 +474,7 @@ morphisms.  This is
 comparisons cancelled by `CategoryTheory.Iso.inv_comp_eq_comp_inv_of_comp_eq`, whose four
 isomorphisms are supplied by name so that nothing is normalized at these types. -/
 theorem refinementComparison_inv_naturality
-    (Φ : 𝒰.HomOver 𝒱 (𝟙 X)) (M : Modules.{u, u} B S hS X.1 X.2)
+    (Φ : 𝒰.HomOver 𝒱 (𝟙 X)) (M : Modules.{u, u} B S hS X.obj X.property)
     (hM : M.IsQuasicoherentOnSite) (i j : 𝒰.I₀) :
     (modulePullback B S hS (pairFst B S hS 𝒰.X 𝒰.f i j)).map
           (refinementComparison B S hS Φ M i).inv ≫
@@ -511,7 +511,7 @@ The comparison for a morphism of families over an arbitrary morphism of the two 
 subsume this one, because at the identity it compares the pulled-back datum with the canonical
 descent datum of `(𝟙 X)^*M` rather than with that of `M`. -/
 def canonicalDescentDatumRefinementIso (Φ : 𝒰.HomOver 𝒱 (𝟙 X))
-    (M : Modules.{u, u} B S hS X.1 X.2) (hM : M.IsQuasicoherentOnSite) :
+    (M : Modules.{u, u} B S hS X.obj X.property) (hM : M.IsQuasicoherentOnSite) :
     canonicalDescentDatum' B S hS 𝒰.X 𝒰.f M hM ≅
       pullbackDatum B S hS Φ (canonicalDescentDatum' B S hS 𝒱.X 𝒱.f M hM) :=
   DescentDatum.isoMkOfTransitionEq B S hS (fun i => refinementComparison B S hS Φ M i)

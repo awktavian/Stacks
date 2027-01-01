@@ -52,6 +52,8 @@ restricted system.
 * [Stacks Project, Tag 0032](https://stacks.math.columbia.edu/tag/0032)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -191,8 +193,8 @@ def descentSituation
   limitCone := (CostructuredArrow.proj (schemeSpaceFunctor B S hS) D.Y ⋙ yoneda).mapCone
     (d.whisker G.leftOp)
   isLimit := D.isLimitRestrictedYoneda G hd
-  stage_isAlgebraicSpace a := ((schemeSpaceFunctor B S hS).obj (stage D F G a).left).2
-  limit_isAlgebraicSpace := ((schemeSpaceFunctor B S hS).obj d.pt.left).2
+  stage_isAlgebraicSpace a := ((schemeSpaceFunctor B S hS).obj (stage D F G a).left).property
+  limit_isAlgebraicSpace := ((schemeSpaceFunctor B S hS).obj d.pt.left).property
   stage_isQuasiCompact a :=
     isQuasiCompactSpace_yoneda_of_isAffine B S hS _ (hF (G.obj a).unop)
   stage_isQuasiSeparated a :=
@@ -206,13 +208,13 @@ def descentSituation
     haveI := hF (G.obj b).unop
     isAffineHom_yoneda_map B S hS (stageHom D F G h).left
   i₀ := a₀
-  X₀ := (D.space (stage D F G a₀)).1
+  X₀ := (D.space (stage D F G a₀)).obj
   p₀ := (D.projection (stage D F G a₀)).hom
-  initial_isAlgebraicSpace := (D.space (stage D F G a₀)).2
+  initial_isAlgebraicSpace := (D.space (stage D F G a₀)).property
   initial_isFlat := D.projection_isFlat _
   initial_isFinitePresentation := D.isFinitePresentation_projection _
-  Xᵢ a _ := (D.space (stage D F G a)).1
-  stageX_isAlgebraicSpace a _ := (D.space (stage D F G a)).2
+  Xᵢ a _ := (D.space (stage D F G a)).obj
+  stageX_isAlgebraicSpace a _ := (D.space (stage D F G a)).property
   toX₀ a h := (D.relativeMap (stageHom D F G h)).hom
   toYᵢ a _ := (D.projection (stage D F G a)).hom
   stage_isPullback a h := D.isPullback_relativeMap_hom (stageHom D F G h)
@@ -221,8 +223,8 @@ def descentSituation
     congrArg InducedCategory.Hom.hom (baseChangeMap_comp_inclusion D.f (stageHom D F G h))
   fᵢⱼ_toX₀ a b ha hb h := by
     rw [← InducedCategory.comp_hom, ← baseChangeMap_comp, stageHom_comp]
-  X := (D.space d.pt).1
-  X_isAlgebraicSpace := (D.space d.pt).2
+  X := (D.space d.pt).obj
+  X_isAlgebraicSpace := (D.space d.pt).property
   toInitial := (D.relativeMap (stageProj D F d G a₀)).hom
   toLimit := (D.projection d.pt).hom
   limit_isPullback := D.isPullback_relativeMap_hom (stageProj D F d G a₀)
@@ -257,12 +259,12 @@ theorem isSchemeLimit_descentSituation
   let toS := BigFppfOver.toScheme B S hS
   have : ∀ i, IsAffine ((F ⋙ proj ⋙ toS).obj i) := hF
   have hpt : IsAffine (toS.obj (proj.obj d.pt)) :=
-    EventualLimit.isAffine_of_isLimit (F ⋙ proj ⋙ toS) _ hd
+    Scheme.isAffine_of_isLimit _ hd
   refine ⟨?_, fun Z z R => ⟨?_⟩⟩
   · have : IsAffine (toS.obj (proj.obj (F.obj (G.obj a₀).unop))) := hF _
     exact isAffineHom_yoneda_map B S hS (U := proj.obj d.pt)
       (V := proj.obj (F.obj (G.obj a₀).unop)) (proj.map (d.π.app (G.obj a₀).unop))
-  let P : ∀ k : D'.LaterIndex, R.W.obj (op k) ⟶ proj.obj (F.obj (G.obj k.1).unop) := fun k =>
+  let P : ∀ k : D'.LaterIndex, R.W.obj (op k) ⟶ proj.obj (F.obj (G.obj k.val).unop) := fun k =>
     Yoneda.fullyFaithful.preimage (R.p k)
   have hP : ∀ k, yoneda.map (P k) = R.p k := fun k => Yoneda.fullyFaithful.map_preimage _
   let Pc : R.c.pt ⟶ proj.obj d.pt := Yoneda.fullyFaithful.preimage R.pc
@@ -271,23 +273,23 @@ theorem isSchemeLimit_descentSituation
     Yoneda.fullyFaithful.preimage z
   have hz₀ : yoneda.map z₀ = z := Yoneda.fullyFaithful.map_preimage _
   have hsq : ∀ k : D'.LaterIndex, IsPullback (P k) (R.q k)
-      (proj.map (F.map (G.map (homOfLE (show a₀ ≤ k.1 from k.2))).unop)) z₀ := fun k =>
+      (proj.map (F.map (G.map (homOfLE (show a₀ ≤ k.val from k.property))).unop)) z₀ := fun k =>
     .of_yoneda_map (by rw [hP k, hz₀]; exact R.isPullback k)
   have hsqc : IsPullback Pc R.qc (proj.map (d.π.app (G.obj a₀).unop)) z₀ :=
     .of_yoneda_map (by rw [hPc, hz₀]; exact R.isPullback_pt)
   have hp : ∀ (i j : D'.LaterIndex) (h : i ≤ j), R.W.map (homOfLE h).op ≫ P i =
-      P j ≫ proj.map (F.map (G.map (homOfLE (show i.1 ≤ j.1 from h))).unop) := fun i j h =>
+      P j ≫ proj.map (F.map (G.map (homOfLE (show i.val ≤ j.val from h))).unop) := fun i j h =>
     yoneda.map_injective (by
       rw [Functor.map_comp, Functor.map_comp, hP, hP]
       exact R.map_p i j h)
   have hπp : ∀ k : D'.LaterIndex,
-      R.c.π.app (op k) ≫ P k = Pc ≫ proj.map (d.π.app (G.obj k.1).unop) := fun k =>
+      R.c.π.app (op k) ≫ P k = Pc ≫ proj.map (d.π.app (G.obj k.val).unop) := fun k =>
     yoneda.map_injective (by
       rw [Functor.map_comp, Functor.map_comp, hP, hPc]
       exact R.π_p k)
   exact AlgebraicGeometry.Space.isLimitOfIsPullbackOfIsLimit
     (Y' := (D'.laterIndexInclusion.op ⋙ G.leftOp) ⋙ F ⋙ proj ⋙ toS) D'.initialLaterIndex
-    (fun k => k.2)
+    (fun k => k.property)
     ((Functor.Initial.isLimitWhiskerEquiv (D'.laterIndexInclusion.op ⋙ G.leftOp) _).symm hd)
     (toS.map z₀) (toS.mapCone R.c) (fun k => toS.map (P k)) (fun k => toS.map (R.q k))
     (fun k => (hsq k).map toS)

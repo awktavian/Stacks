@@ -119,26 +119,26 @@ theorem mapPullbackFiberIso_comp' (hE : p.IsFibredOneMorphism p' E)
     ((hE.comp hF).mapPullbackFiberIso a f).hom =
       (hF.mapPullbackFiberIso ((fiberFunctorOfCompEq hE.comp_eq U).obj a) f).hom ≫
         (fiberFunctorOfCompEq hF.comp_eq V).map (hE.mapPullbackFiberIso a f).hom := by
-  have hscE : p'.IsStronglyCartesian f (E.map (IsPreFibered.pullbackMap a.2 f)) :=
+  have hscE : p'.IsStronglyCartesian f (E.map (IsPreFibered.pullbackMap a.property f)) :=
     hE.map_isStronglyCartesian f _ inferInstance
-  have hscF : p''.IsStronglyCartesian f (F.map (E.map (IsPreFibered.pullbackMap a.2 f))) :=
+  have hscF : p''.IsStronglyCartesian f (F.map (E.map (IsPreFibered.pullbackMap a.property f))) :=
     hF.map_isStronglyCartesian f _ hscE
   have h1 : Fiber.fiberInclusion.map ((hE.comp hF).mapPullbackFiberIso a f).hom ≫
-      F.map (E.map (IsPreFibered.pullbackMap a.2 f)) =
-      IsPreFibered.pullbackMap ((fiberFunctorOfCompEq (hE.comp hF).comp_eq U).obj a).2 f :=
+      F.map (E.map (IsPreFibered.pullbackMap a.property f)) =
+      IsPreFibered.pullbackMap ((fiberFunctorOfCompEq (hE.comp hF).comp_eq U).obj a).property f :=
     mapPullbackFiberIso_hom_fac (hE.comp hF) a f
   have h2 : (Fiber.fiberInclusion.map
         (hF.mapPullbackFiberIso ((fiberFunctorOfCompEq hE.comp_eq U).obj a) f).hom ≫
       F.map (Fiber.fiberInclusion.map (hE.mapPullbackFiberIso a f).hom)) ≫
-      F.map (E.map (IsPreFibered.pullbackMap a.2 f)) =
-      IsPreFibered.pullbackMap ((fiberFunctorOfCompEq (hE.comp hF).comp_eq U).obj a).2 f :=
+      F.map (E.map (IsPreFibered.pullbackMap a.property f)) =
+      IsPreFibered.pullbackMap ((fiberFunctorOfCompEq (hE.comp hF).comp_eq U).obj a).property f :=
     (Category.assoc _ _ _).trans
       ((congrArg (fun z ↦ Fiber.fiberInclusion.map
             (hF.mapPullbackFiberIso ((fiberFunctorOfCompEq hE.comp_eq U).obj a) f).hom ≫ z)
           ((F.map_comp _ _).symm.trans
             (congrArg F.map (mapPullbackFiberIso_hom_fac hE a f)))).trans
         (mapPullbackFiberIso_hom_fac hF ((fiberFunctorOfCompEq hE.comp_eq U).obj a) f))
-  exact fiber_hom_ext_of_cartesian f (F.map (E.map (IsPreFibered.pullbackMap a.2 f)))
+  exact fiber_hom_ext_of_cartesian f (F.map (E.map (IsPreFibered.pullbackMap a.property f)))
     inferInstance _ _ (h1.trans h2.symm)
 
 /-- The inverse form of
@@ -322,7 +322,7 @@ objects. -/
 theorem surjective_fiberFunctorOfCompEq_uliftHomUp_obj (p : 𝒜 ⥤ 𝒞) (U : 𝒞) :
     Function.Surjective
       (fiberFunctorOfCompEq (isFibredOneMorphism_uliftHomUp p).comp_eq U).obj :=
-  fun x ↦ ⟨⟨ULiftHom.objDown x.1, x.2⟩, Subtype.ext rfl⟩
+  fun x ↦ ⟨⟨ULiftHom.objDown x.val, x.property⟩, Subtype.ext rfl⟩
 
 /-- The two factorizations of `K⁺ ∘ up = up ∘ K` induce the same map on the objects of a fibre. -/
 theorem fiberFunctorOfCompEq_uliftHom_obj (hK : p.IsFibredOneMorphism r K) (U : 𝒞)

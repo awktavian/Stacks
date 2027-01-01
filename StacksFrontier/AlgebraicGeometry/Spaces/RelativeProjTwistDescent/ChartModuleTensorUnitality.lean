@@ -57,9 +57,9 @@ universe w₁ w₂ w₃ v₁ v₂ v₃ u₁ u₂ u₃
 
 attribute [local instance] Strict.monoidalUnderlyingRingSheaf Strict.braidedUnderlyingRingSheaf
 
-variable {X₁ : AlgebraicGeometry.RingedTopos.{v₁, u₁, w₁}}
-    {X₂ : AlgebraicGeometry.RingedTopos.{v₂, u₂, w₂}}
-    {X₃ : AlgebraicGeometry.RingedTopos.{v₃, u₃, w₃}}
+variable {X₁ : AlgebraicGeometry.RingedSite.{u₁, v₁, w₁}}
+    {X₂ : AlgebraicGeometry.RingedSite.{u₂, v₂, w₂}}
+    {X₃ : AlgebraicGeometry.RingedSite.{u₃, v₃, w₃}}
   [X₁.J.HasSheafCompose (forget₂ CommRingCat.{w₁} RingCat.{w₁})]
   [X₂.J.HasSheafCompose (forget₂ CommRingCat.{w₂} RingCat.{w₂})]
   [X₃.J.HasSheafCompose (forget₂ CommRingCat.{w₃} RingCat.{w₃})]

@@ -68,7 +68,7 @@ theorem isZero_rightDerived_singlePlus_restrictScalars_of_isAffineOpen
     (hV : ∀ j, IsAffineOpen (V j)) (F : S.Modules) [F.IsQuasicoherent] (q : ℤ) (r : ℕ)
     (s : Fin (r + 1) → J) (m : ℕ) (hm : 0 < m) :
     IsZero (((SheafOfModules.evaluation.{u} (ringSheaf R) (op (⨅ k, V (s k)))).rightDerived
-      m).obj ((singlePlus R ((SheafOfModules.restrictScalars ψ).obj F) 0).1.X q)) := by
+      m).obj ((singlePlus R ((SheafOfModules.restrictScalars ψ).obj F) 0).obj.X q)) := by
   by_cases hq : q = 0
   · subst hq
     refine (Stacks.SerreCriterionH1.isZero_rightDerived_evaluation_of_isZero_hgroup (ringSheaf R)
@@ -92,18 +92,20 @@ theorem cechComputesSheaf_restrictScalars_of_isQuasicoherent
   refine ⟨fun a => ?_, fun I U hU z hz => ?_⟩
   · have hb := bijective_cechClass_of_acyclic R (fun W : S.affineOpens => (W : S.Opens))
       (top_eq_iSup_affineOpens S) (singlePlus R ((SheafOfModules.restrictScalars ψ).obj F) 0)
-      (isZero_rightDerived_singlePlus_restrictScalars_of_isAffineOpen S ψ _ (fun W => W.2) F) n
+      (isZero_rightDerived_singlePlus_restrictScalars_of_isAffineOpen S ψ _
+          (fun W => W.property) F) n
     obtain ⟨z, hz⟩ := hb.2 a
     exact ⟨_, _, _, z, hz⟩
-  · let V := fun j : AffineRefinementIndex S U => (j.1.2 : S.Opens)
+  · let V := fun j : AffineRefinementIndex S U => (j.val.2 : S.Opens)
     have hV := top_eq_iSup_affineRefinement S U hU
-    have hc : ∀ j : AffineRefinementIndex S U, V j ≤ U j.1.1 := fun j => j.2
+    have hc : ∀ j : AffineRefinementIndex S U, V j ≤ U j.val.1 := fun j => j.property
     have hb := bijective_cechClass_of_acyclic R V hV
       (singlePlus R ((SheafOfModules.restrictScalars ψ).obj F) 0)
-      (isZero_rightDerived_singlePlus_restrictScalars_of_isAffineOpen S ψ V (fun j => j.1.2.2) F) n
-    refine ⟨_, V, hV, fun j => j.1.1, hc, hb.1 ?_⟩
+      (isZero_rightDerived_singlePlus_restrictScalars_of_isAffineOpen S ψ V
+          (fun j => j.val.2.property) F) n
+    refine ⟨_, V, hV, fun j => j.val.1, hc, hb.1 ?_⟩
     have h := ConcreteCategory.congr_hom (cechClass_refinement R U hU V hV
-      (fun j => j.1.1) hc (singlePlus R ((SheafOfModules.restrictScalars ψ).obj F) 0) n) z
+      (fun j => j.val.1) hc (singlePlus R ((SheafOfModules.restrictScalars ψ).obj F) 0) n) z
     rw [ConcreteCategory.comp_apply] at h
     rw [map_zero, h, hz]
 

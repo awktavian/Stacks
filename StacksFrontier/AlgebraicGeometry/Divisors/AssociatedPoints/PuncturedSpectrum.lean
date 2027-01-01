@@ -51,7 +51,7 @@ variable (A : Type u) [CommRing A] [IsLocalRing A] [IsNoetherianRing A]
 spectrum of a Noetherian ring, which is a Noetherian topological space. -/
 instance compactSpace_puncturedSpectrum : CompactSpace (puncturedSpectrum A).toScheme :=
   @NoetherianSpace.compactSpace _ _
-    (NoetherianSpace.set ((puncturedSpectrum A).1 : Set (PrimeSpectrum A)))
+    (NoetherianSpace.set ((puncturedSpectrum A).carrier : Set (PrimeSpectrum A)))
 
 /-- A coherent module on the punctured spectrum of a Noetherian local ring has finitely many
 associated points. -/

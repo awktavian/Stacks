@@ -104,12 +104,12 @@ theorem eval_top_ne_zero_of_mem_nonvanishingLocus (L : X.Modules) (s : L.section
 /-- **On a reduced scheme the nonvanishing locus of a nonzero global section of an invertible
 module is nonempty.** -/
 theorem nonempty_nonvanishingLocus_of_ne_zero [IsReduced X] (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] (s : Γ(L, ⊤)) (hs : s ≠ 0) :
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] (s : Γ(L, ⊤)) (hs : s ≠ 0) :
     (nonvanishingLocus (X := X.toRingedSpace) L (sectionsOfTop L s)).Nonempty := by
-  rw [nonvanishingLocus_sectionsOfTop_eq, Set.nonempty_iff_ne_empty]
+  rw [nonvanishingLocus_sectionsOfTop_eq, ← Set.ne_empty_iff_nonempty]
   intro hempty
   obtain ⟨V, hV, htriv⟩ := Stacks.SheafRankOne.exists_cover_trivialization_of_isInvertible
-    (X := X.toRingedSpace) X.ringCatSheaf.2 L
+    (X := X.toRingedSpace) X.ringCatSheaf.property L
   have hres : ∀ x : X, L.presheaf.map (homOfLE (le_top (a := V x))).op s = 0 := by
     intro x
     obtain ⟨t⟩ := htriv x
@@ -128,9 +128,9 @@ theorem nonempty_nonvanishingLocus_of_ne_zero [IsReduced X] (L : X.Modules)
 /-- **An invertible module with a nowhere vanishing global section is isomorphic to the structure
 sheaf.** -/
 theorem isTrivial_of_nonvanishingLocus_eq_univ (L : X.Modules)
-    [hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] (s : L.sections)
+    [hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] (s : L.sections)
     (hs : nonvanishingLocus (X := X.toRingedSpace) L s = Set.univ) :
-    SheafOfModules.IsTrivial X.presheaf X.ringCatSheaf.2 L := by
+    SheafOfModules.IsTrivial X.presheaf X.ringCatSheaf.property L := by
   have _ : ∀ x : X.toRingedSpace.carrier, IsLocalRing (ringStalk X.toRingedSpace x) :=
     fun x => X.isLocalRing x
   have hLs : Stacks.SheafOfModules.IsInvertible X.toRingedSpace.presheaf
@@ -138,7 +138,7 @@ theorem isTrivial_of_nonvanishingLocus_eq_univ (L : X.Modules)
     Stacks.SheafOfModules.IsInvertible.ofAlgebraicGeometry _ _ _ hL
   have hle : ∀ V : X.Opens, V ≤ nonvanishingOpen (X := X.toRingedSpace) L s := by
     intro V x _
-    show x ∈ nonvanishingLocus (X := X.toRingedSpace) L s
+    change x ∈ nonvanishingLocus (X := X.toRingedSpace) L s
     rw [hs]
     exact Set.mem_univ x
   have hiso : IsIso (L.unitHomEquiv.symm s) :=
@@ -158,7 +158,7 @@ module which vanishes at some point forces the degree of that module to be posit
 def VanishingSectionDegreePos (k : Type u) [Field k] : Prop :=
   ∀ (Y : Scheme.{u}) (g : Y ⟶ Spec (.of k)) (hg : IsProper g) (_ : IsIntegral Y)
     (hd : topologicalKrullDim (Y : Type u) ≤ 1) (M : Y.Modules)
-    (hM : SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 M) (t : M.sections),
+    (hM : SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property M) (t : M.sections),
     t.eval (op ⊤) ≠ 0 →
     (∃ y : Y, y ∉ nonvanishingLocus (X := Y.toRingedSpace) M t) →
     0 < @invertibleCurveDegree k _ Y g hg hd M hM
@@ -177,14 +177,14 @@ variable (k : Type u) [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsPro
 it**, provided the degree of the module on that component is nonpositive. -/
 theorem subset_nonvanishingLocus_of_mem_nonvanishingLocus
     (hdim : topologicalKrullDim (X : Type u) ≤ 1) (L : X.Modules)
-    [hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     {C : Set X} (hC : C ∈ irreducibleComponents (X : Type u))
     (hdeg :
       haveI : SheafOfModules.IsInvertible
           (Scheme.IdealSheafData.vanishingIdeal
             ⟨C, isClosed_of_mem_irreducibleComponents C hC⟩).subscheme.presheaf
           (Scheme.IdealSheafData.vanishingIdeal
-            ⟨C, isClosed_of_mem_irreducibleComponents C hC⟩).subscheme.ringCatSheaf.2
+            ⟨C, isClosed_of_mem_irreducibleComponents C hC⟩).subscheme.ringCatSheaf.property
           ((RingedSpaceModuleAdjunction.modulePullback
             (Scheme.IdealSheafData.vanishingIdeal
               ⟨C, isClosed_of_mem_irreducibleComponents C hC⟩).subschemeι.toLRSHom.toShHom).obj
@@ -209,7 +209,7 @@ theorem subset_nonvanishingLocus_of_mem_nonvanishingLocus
     Scheme.IdealSheafData.range_subschemeι_vanishingIdeal _
   have hint : IsIntegral I.subscheme :=
     StacksTag09NX.isIntegral_subscheme_vanishingIdeal_of_isIrreducible _ hC.1
-  have hMinv : SheafOfModules.IsInvertible I.subscheme.presheaf I.subscheme.ringCatSheaf.2
+  have hMinv : SheafOfModules.IsInvertible I.subscheme.presheaf I.subscheme.ringCatSheaf.property
       ((RingedSpaceModuleAdjunction.modulePullback I.subschemeι.toLRSHom.toShHom).obj L) :=
     RingedSpaceModuleAdjunction.modulePullback_isInvertible_scheme _ L
   set S := nonvanishingLocus (X := I.subscheme.toRingedSpace)
@@ -238,13 +238,13 @@ every irreducible component of `X` has degree `≤ 0`. Then either `H⁰(X, ℒ)
 theorem subsingleton_globalSections_or_isTrivial_of_invertibleCurveDegree_nonpos [IsReduced X]
     [ConnectedSpace X] (_hequi : TopologicalSpace.Equidimensional (X : Type u))
     (hdim : topologicalKrullDim (X : Type u) = 1) (L : X.Modules)
-    [hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     (hdeg : ∀ (C : Set X) (hC : C ∈ irreducibleComponents (X : Type u)),
       haveI : SheafOfModules.IsInvertible
           (Scheme.IdealSheafData.vanishingIdeal
             ⟨C, isClosed_of_mem_irreducibleComponents C hC⟩).subscheme.presheaf
           (Scheme.IdealSheafData.vanishingIdeal
-            ⟨C, isClosed_of_mem_irreducibleComponents C hC⟩).subscheme.ringCatSheaf.2
+            ⟨C, isClosed_of_mem_irreducibleComponents C hC⟩).subscheme.ringCatSheaf.property
           ((RingedSpaceModuleAdjunction.modulePullback
             (Scheme.IdealSheafData.vanishingIdeal
               ⟨C, isClosed_of_mem_irreducibleComponents C hC⟩).subschemeι.toLRSHom.toShHom).obj
@@ -260,7 +260,7 @@ theorem subsingleton_globalSections_or_isTrivial_of_invertibleCurveDegree_nonpos
             (Scheme.IdealSheafData.vanishingIdeal
               ⟨C, isClosed_of_mem_irreducibleComponents C hC⟩).subschemeι.toLRSHom.toShHom).obj
             L) ≤ 0) :
-    Subsingleton Γ(L, ⊤) ∨ SheafOfModules.IsTrivial X.presheaf X.ringCatSheaf.2 L := by
+    Subsingleton Γ(L, ⊤) ∨ SheafOfModules.IsTrivial X.presheaf X.ringCatSheaf.property L := by
   classical
   by_cases hsub : Subsingleton Γ(L, ⊤)
   · exact Or.inl hsub
@@ -295,7 +295,7 @@ theorem subsingleton_globalSections_or_isTrivial_of_invertibleCurveDegree_nonpos
       exact hC.2 hxC
   have hUclosed : IsClosed U := by
     rw [hUeq, Set.sUnion_eq_biUnion]
-    exact (hfin.subset fun C hC => hC.1).isClosed_biUnion fun C hC =>
+    exact (hfin.subset (Set.sep_subset _ _)).isClosed_biUnion fun C hC =>
       isClosed_of_mem_irreducibleComponents C hC.1
   exact isTrivial_of_nonvanishingLocus_eq_univ L sf (IsClopen.eq_univ ⟨hUclosed, hUopen⟩ hUne)
 

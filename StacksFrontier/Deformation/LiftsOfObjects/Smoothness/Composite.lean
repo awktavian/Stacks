@@ -61,7 +61,7 @@ public theorem isSmooth_of_differential_surjective_of_comp
   have hψg : (𝓗.p).IsHomLift f (ψ.map g) :=
     BasedFunctor.preserves_isHomLift ψ f g
   have hsurj : Function.Surjective f.hom := hf.2.2.2.2.1
-  obtain ⟨x', h, -, hh, -, -⟩ := hsmooth f hsurj (ψ.obj y') x.1 (ψ.map g) hψg
+  obtain ⟨x', h, -, hh, -, -⟩ := hsmooth f hsurj (ψ.obj y') x.val (ψ.map g) hψg
   exact ⟨x', h, hh⟩
 
 end

@@ -79,16 +79,15 @@ namespace AlgebraicGeometry
 
 universe v u
 
-/-- **Stacks 03GN, the properness conclusion.** If `f : X ⟶ Y` is surjective, `X` is universally
-closed over `S` and `Y` is separated and locally of finite type over `S`, then `Y` is proper over
-`S`.
+/-- **[Stacks, Tag 03GN], the properness conclusion.** Let `f : X ⟶ Y` be a morphism of schemes
+over `S`, with structure morphism `g : Y ⟶ S`. If `f` is surjective, `X` is universally closed
+over `S` and `Y` is separated and locally of finite type over `S`, then `Y` is proper over `S`.
 
 The universal closedness of `g` is the first conclusion of Stacks 03GN, which is Mathlib's
-`AlgebraicGeometry.UniversallyClosed.of_comp_surjective` — tagged just below — and properness
-adds nothing beyond the two remaining hypotheses, quasi-compactness of `g` being implied by
-universal closedness. The tag is therefore recorded against that Mathlib declaration and no
-attribute is attached here; `AlgebraicGeometry.IsProper` is a Mathlib class with exactly these
-three fields, so the proof is the Mathlib lemma followed by the structure constructor. -/
+`AlgebraicGeometry.UniversallyClosed.of_comp_surjective`, tagged just below; quasi-compactness of
+`g` is part of universal closedness, so `IsProper g` follows from the structure constructor. -/
+@[stacks 03GN "the properness conclusion: Y is proper over S when also separated and locally of \
+finite type"]
 lemma isProper_of_comp_surjective {X Y S : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ S)
     [UniversallyClosed (f ≫ g)] [Surjective f] [IsSeparated g] [LocallyOfFiniteType g] :
     IsProper g :=
@@ -133,13 +132,13 @@ theorem exists_isProper_baseChange_of_isLimit_of_hasChowModification
   set pr : P ⟶ Y₀ := Over.homMk (ProjectiveSpace n Y₀.left ↘ Y₀.left) rfl with hpr
   set ρ : Xp ⟶ X₀ := Over.homMk π rfl with hρ
   have hu : jimm ≫ P.hom = Xp.hom := by
-    show jimm ≫ (ProjectiveSpace n Y₀.left ↘ Y₀.left) ≫ Y₀.hom = π ≫ X₀.hom
+    change jimm ≫ (ProjectiveSpace n Y₀.left ↘ Y₀.left) ≫ Y₀.hom = π ≫ X₀.hom
     rw [← Category.assoc, ← hcomm, Category.assoc, Over.w f₀]
   set u : Xp ⟶ P := Over.homMk jimm hu with hu'
   -- The Chow triangle, as an identity of morphisms over `D.obj i₀`.
   have hupr : u ≫ pr = ρ ≫ f₀ := by
     ext
-    show jimm ≫ (ProjectiveSpace n Y₀.left ↘ Y₀.left) = π ≫ f₀.left
+    change jimm ≫ (ProjectiveSpace n Y₀.left ↘ Y₀.left) = π ≫ f₀.left
     exact hcomm.symm
   have : CompactSpace Xp.left := QuasiCompact.compactSpace_of_compactSpace π
   have : QuasiSeparatedSpace Xp.left := (quasiSeparated_iff_quasiSeparatedSpace π).mp inferInstance

@@ -86,7 +86,7 @@ def pushforwardAlgebraModuleIso (Z : Over X) (hZ : yoneda.relativelyRepresentabl
 
 /-- The chart comparison of `modulePushforward` on the unit is the ring isomorphism of sections. -/
 private theorem modulePushforwardChartIso_hom_app_unit_val_app (Z : Over X)
-    (hZ : yoneda.relativelyRepresentable Z.hom.hom) (V : SmallEtale B S hS X.1)
+    (hZ : yoneda.relativelyRepresentable Z.hom.hom) (V : SmallEtale B S hS X.obj)
     (n : ((modulePushforward B S hS Z.hom).obj
       (SheafOfModules.unit (structureRingSheaf B S hS Z.left))).val.obj (op V)) :
     ((modulePushforwardChartIso B S hS Z.hom hZ).hom.app
@@ -96,7 +96,7 @@ private theorem modulePushforwardChartIso_hom_app_unit_val_app (Z : Over X)
 
 /-- The comparison is the composite of its two steps on sections. -/
 private theorem pushforwardAlgebraModuleIso_hom_val_app_eq_comp (Z : Over X)
-    (hZ : yoneda.relativelyRepresentable Z.hom.hom) (V : SmallEtale B S hS X.1)
+    (hZ : yoneda.relativelyRepresentable Z.hom.hom) (V : SmallEtale B S hS X.obj)
     (n : ((pushforwardAlgebra B S hS Z).underlyingModule).val.obj (op V)) :
     ((pushforwardAlgebraModuleIso B S hS Z hZ).hom.val.app (op V)) n =
       ((modulePushforwardChartIso B S hS Z.hom hZ).hom.app
@@ -109,7 +109,7 @@ private theorem pushforwardAlgebraModuleIso_hom_val_app_eq_comp (Z : Over X)
 `AlgebraicGeometry.Space.directImageRingSectionsRingEquiv`** from the sections of `π_* 𝒪_Z` over
 `V` to the regular functions on `V ×_X Z`. -/
 theorem pushforwardAlgebraModuleIso_hom_val_app (Z : Over X)
-    (hZ : yoneda.relativelyRepresentable Z.hom.hom) (V : SmallEtale B S hS X.1)
+    (hZ : yoneda.relativelyRepresentable Z.hom.hom) (V : SmallEtale B S hS X.obj)
     (n : ((pushforwardAlgebra B S hS Z).underlyingModule).val.obj (op V)) :
     ((pushforwardAlgebraModuleIso B S hS Z hZ).hom.val.app (op V)) n =
       directImageRingSectionsRingEquiv B S hS Z.hom hZ (structureRingSheaf B S hS Z.left) V n :=
@@ -119,7 +119,7 @@ theorem pushforwardAlgebraModuleIso_hom_val_app (Z : Over X)
 /-- **The comparison is multiplicative on sections**: the product of two sections of the algebra
 `π_* 𝒪_Z` goes to the product of regular functions on `V ×_X Z`. -/
 theorem pushforwardAlgebraModuleIso_hom_val_app_mul (Z : Over X)
-    (hZ : yoneda.relativelyRepresentable Z.hom.hom) (V : SmallEtale B S hS X.1)
+    (hZ : yoneda.relativelyRepresentable Z.hom.hom) (V : SmallEtale B S hS X.obj)
     (a b : (pushforwardAlgebra B S hS Z).right.obj.obj (op V)) :
     (pushforwardAlgebraModuleIso B S hS Z hZ).hom.val.app (op V) (a * b) =
       @HMul.hMul (chartSectionsRing B S hS Z.left ((smallBaseChange B S hS Z.hom hZ).obj V))
@@ -134,14 +134,14 @@ theorem pushforwardAlgebraModuleIso_hom_val_app_mul (Z : Over X)
         (pushforwardAlgebraModuleIso_hom_val_app B S hS Z hZ V b).symm))
 
 private theorem pushforwardAlgebraModuleIso_hom_inv_val_app (Z : Over X)
-    (hZ : yoneda.relativelyRepresentable Z.hom.hom) (V : SmallEtale B S hS X.1)
+    (hZ : yoneda.relativelyRepresentable Z.hom.hom) (V : SmallEtale B S hS X.obj)
     (x : chartSectionsRing B S hS Z.left ((smallBaseChange B S hS Z.hom hZ).obj V)) :
     (pushforwardAlgebraModuleIso B S hS Z hZ).hom.val.app (op V)
       ((pushforwardAlgebraModuleIso B S hS Z hZ).inv.val.app (op V) x) = x :=
   congrArg (fun φ => φ.val.app (op V) x) (pushforwardAlgebraModuleIso B S hS Z hZ).inv_hom_id
 
 private theorem pushforwardAlgebraModuleIso_inv_hom_val_app (Z : Over X)
-    (hZ : yoneda.relativelyRepresentable Z.hom.hom) (V : SmallEtale B S hS X.1)
+    (hZ : yoneda.relativelyRepresentable Z.hom.hom) (V : SmallEtale B S hS X.obj)
     (x : (pushforwardAlgebra B S hS Z).right.obj.obj (op V)) :
     (pushforwardAlgebraModuleIso B S hS Z hZ).inv.val.app (op V)
       ((pushforwardAlgebraModuleIso B S hS Z hZ).hom.val.app (op V) x) = x :=
@@ -149,13 +149,13 @@ private theorem pushforwardAlgebraModuleIso_inv_hom_val_app (Z : Over X)
 
 /-- The comparison is injective on sections. -/
 private theorem pushforwardAlgebraModuleIso_hom_val_app_injective (Z : Over X)
-    (hZ : yoneda.relativelyRepresentable Z.hom.hom) (V : SmallEtale B S hS X.1) :
+    (hZ : yoneda.relativelyRepresentable Z.hom.hom) (V : SmallEtale B S hS X.obj) :
     Function.Injective ((pushforwardAlgebraModuleIso B S hS Z hZ).hom.val.app (op V)) :=
   Function.LeftInverse.injective (pushforwardAlgebraModuleIso_inv_hom_val_app B S hS Z hZ V)
 
 /-- The inverse comparison is multiplicative too. -/
 private theorem pushforwardAlgebraModuleIso_inv_val_app_mul (Z : Over X)
-    (hZ : yoneda.relativelyRepresentable Z.hom.hom) (V : SmallEtale B S hS X.1)
+    (hZ : yoneda.relativelyRepresentable Z.hom.hom) (V : SmallEtale B S hS X.obj)
     (a b : chartSectionsRing B S hS Z.left ((smallBaseChange B S hS Z.hom hZ).obj V)) :
     (pushforwardAlgebraModuleIso B S hS Z hZ).inv.val.app (op V) (a * b) =
       @HMul.hMul ((pushforwardAlgebra B S hS Z).right.obj.obj (op V))
@@ -171,7 +171,7 @@ private theorem pushforwardAlgebraModuleIso_inv_val_app_mul (Z : Over X)
 
 /-- The comparison commutes with restriction along a morphism of charts of `X`. -/
 private theorem pushforwardAlgebraModuleIso_hom_val_app_map (Z : Over X)
-    (hZ : yoneda.relativelyRepresentable Z.hom.hom) {V W : SmallEtale B S hS X.1} (h : W ⟶ V)
+    (hZ : yoneda.relativelyRepresentable Z.hom.hom) {V W : SmallEtale B S hS X.obj} (h : W ⟶ V)
     (x : ((pushforwardAlgebra B S hS Z).underlyingModule).val.obj (op V)) :
     (pushforwardAlgebraModuleIso B S hS Z hZ).hom.val.app (op W)
       (((pushforwardAlgebra B S hS Z).underlyingModule).val.map h.op x) =
@@ -199,7 +199,7 @@ def pushforwardAlgebraChartMap {Z₁ Z₂ : Over X}
 theorem pushforwardAlgebraChartMap_val_app {Z₁ Z₂ : Over X}
     (hZ₁ : yoneda.relativelyRepresentable Z₁.hom.hom)
     (hZ₂ : yoneda.relativelyRepresentable Z₂.hom.hom)
-    (α : pushforwardAlgebra B S hS Z₂ ⟶ pushforwardAlgebra B S hS Z₁) (V : SmallEtale B S hS X.1)
+    (α : pushforwardAlgebra B S hS Z₂ ⟶ pushforwardAlgebra B S hS Z₁) (V : SmallEtale B S hS X.obj)
     (x : chartSectionsRing B S hS Z₂.left ((smallBaseChange B S hS Z₂.hom hZ₂).obj V)) :
     (pushforwardAlgebraChartMap B S hS hZ₁ hZ₂ α).val.app (op V) x =
       (pushforwardAlgebraModuleIso B S hS Z₁ hZ₁).hom.val.app (op V)
@@ -212,7 +212,7 @@ theorem pushforwardAlgebraChartMap_val_app_mul {Z₁ Z₂ : Over X}
     (hZ₁ : yoneda.relativelyRepresentable Z₁.hom.hom)
     (hZ₂ : yoneda.relativelyRepresentable Z₂.hom.hom)
     (α : pushforwardAlgebra B S hS Z₂ ⟶ pushforwardAlgebra B S hS Z₁)
-    (Q : SmallEtale B S hS X.1)
+    (Q : SmallEtale B S hS X.obj)
     (a b : chartSectionsRing B S hS Z₂.left ((smallBaseChange B S hS Z₂.hom hZ₂).obj Q)) :
     (pushforwardAlgebraChartMap B S hS hZ₁ hZ₂ α).val.app (op Q) (a * b) =
       @HMul.hMul (chartSectionsRing B S hS Z₁.left ((smallBaseChange B S hS Z₁.hom hZ₁).obj Q))
@@ -243,15 +243,15 @@ theorem exists_pushforwardAlgebraChartMap_val_app_eq_map {Z₁ Z₂ : Over X}
     (hZ₁ : yoneda.relativelyRepresentable Z₁.hom.hom)
     (hZ₂ : yoneda.relativelyRepresentable Z₂.hom.hom)
     (α : pushforwardAlgebra B S hS Z₂ ⟶ pushforwardAlgebra B S hS Z₁)
-    (hα : Presheaf.IsLocallySurjective (SmallEtale.topology B S hS X.1) α.right.hom)
-    (Q : SmallEtale B S hS X.1)
+    (hα : Presheaf.IsLocallySurjective (SmallEtale.topology B S hS X.obj) α.right.hom)
+    (Q : SmallEtale B S hS X.obj)
     (b : chartSectionsRing B S hS Z₁.left ((smallBaseChange B S hS Z₁.hom hZ₁).obj Q)) :
-    ∃ R : Sieve Q, R ∈ SmallEtale.topology B S hS X.1 Q ∧ ∀ ⦃W : SmallEtale B S hS X.1⦄
+    ∃ R : Sieve Q, R ∈ SmallEtale.topology B S hS X.obj Q ∧ ∀ ⦃W : SmallEtale B S hS X.obj⦄
       (h : W ⟶ Q), R h → ∃ a, (pushforwardAlgebraChartMap B S hS hZ₁ hZ₂ α).val.app (op W) a =
         (chartBaseChangeStructureModule B S hS Z₁.hom hZ₁).val.map h.op b := by
   refine ⟨Presheaf.imageSieve α.right.hom
     ((pushforwardAlgebraModuleIso B S hS Z₁ hZ₁).inv.val.app (op Q) b),
-    Presheaf.imageSieve_mem (SmallEtale.topology B S hS X.1) α.right.hom _, ?_⟩
+    Presheaf.imageSieve_mem (SmallEtale.topology B S hS X.obj) α.right.hom _, ?_⟩
   rintro W h ⟨a', ha'⟩
   refine ⟨(pushforwardAlgebraModuleIso B S hS Z₂ hZ₂).hom.val.app (op W) a', ?_⟩
   refine (congrArg (fun y => (pushforwardAlgebraModuleIso B S hS Z₁ hZ₁).hom.val.app (op W)
@@ -273,20 +273,20 @@ theorem exists_ideal_pushforwardSubmodule_eq_image_pushforwardAlgebraChartMap
     (hZ₁ : yoneda.relativelyRepresentable Z₁.hom.hom)
     (hZ₂ : yoneda.relativelyRepresentable Z₂.hom.hom) (haff : IsAffineHom B S hS Z₁.hom.hom)
     (α : pushforwardAlgebra B S hS Z₂ ⟶ pushforwardAlgebra B S hS Z₁)
-    (hα : Presheaf.IsLocallySurjective (SmallEtale.topology B S hS X.1) α.right.hom)
-    (J : (SheafOfModules.unit (smallEtaleRingSheaf B S hS Z₂.left.1 Z₂.left.2)).Submodule)
+    (hα : Presheaf.IsLocallySurjective (SmallEtale.topology B S hS X.obj) α.right.hom)
+    (J : (SheafOfModules.unit (smallEtaleRingSheaf B S hS Z₂.left.obj Z₂.left.property)).Submodule)
     (hM : (Stacks.SheafOfModules.ImageSubsheaf.imageSubmodule
       ((pushforwardSubmodule B S hS Z₂.hom hZ₂ _ J).ι ≫
         pushforwardAlgebraChartMap B S hS hZ₁ hZ₂ α)).toSheafOfModules.IsQuasicoherentOnSite) :
-    ∃ I : (SheafOfModules.unit (smallEtaleRingSheaf B S hS Z₁.left.1 Z₁.left.2)).Submodule,
+    ∃ I : (SheafOfModules.unit (smallEtaleRingSheaf B S hS Z₁.left.obj Z₁.left.property)).Submodule,
       I.toSheafOfModules.IsQuasicoherentOnSite ∧
       (SheafOfModules.IsFiniteTypeOnSite
           ((Stacks.SheafOfModules.ImageSubsheaf.imageSubmodule
             ((pushforwardSubmodule B S hS Z₂.hom hZ₂ _ J).ι ≫
               pushforwardAlgebraChartMap B S hS hZ₁ hZ₂ α)).toSheafOfModules :
-            Modules.{u, u} B S hS X.1 X.2) →
+            Modules.{u, u} B S hS X.obj X.property) →
         SheafOfModules.IsFiniteTypeOnSite
-          (I.toSheafOfModules : Modules.{u, u} B S hS Z₁.left.1 Z₁.left.2)) ∧
+          (I.toSheafOfModules : Modules.{u, u} B S hS Z₁.left.obj Z₁.left.property)) ∧
       pushforwardSubmodule B S hS Z₁.hom hZ₁ _ I =
         Stacks.SheafOfModules.ImageSubsheaf.imageSubmodule
           ((pushforwardSubmodule B S hS Z₂.hom hZ₂ _ J).ι ≫
@@ -303,7 +303,7 @@ chart `V`, `AlgebraicGeometry.Space.pushforwardAlgebraModuleIso` is
 `AlgebraicGeometry.Space.pushforwardAlgebraSectionsIso`: both are the projection of the limit
 defining the direct image to the base-changed chart `V ×_X Z`. -/
 theorem pushforwardAlgebraModuleIso_hom_val_app_eq_sectionsIso (Z : Over X)
-    (hZ : yoneda.relativelyRepresentable Z.hom.hom) (V : SmallEtale B S hS X.1)
+    (hZ : yoneda.relativelyRepresentable Z.hom.hom) (V : SmallEtale B S hS X.obj)
     (a : (pushforwardAlgebra B S hS Z).right.obj.obj (op V)) :
     (pushforwardAlgebraModuleIso B S hS Z hZ).hom.val.app (op V) a =
       (pushforwardAlgebraSectionsIso B S hS Z hZ V).hom a := by
@@ -318,7 +318,7 @@ theorem pushforwardAlgebraModuleIso_hom_val_app_eq_sectionsIso (Z : Over X)
 
 /-- The inverse comparison is the inverse identification of sections of Stacks 03G8. -/
 private theorem pushforwardAlgebraModuleIso_inv_val_app_eq_sectionsIso
-    (Z : Over X) (hZ : yoneda.relativelyRepresentable Z.hom.hom) (V : SmallEtale B S hS X.1)
+    (Z : Over X) (hZ : yoneda.relativelyRepresentable Z.hom.hom) (V : SmallEtale B S hS X.obj)
     (a : chartSectionsRing B S hS Z.left ((smallBaseChange B S hS Z.hom hZ).obj V)) :
     (pushforwardAlgebraModuleIso B S hS Z hZ).inv.val.app (op V) a =
       (pushforwardAlgebraSectionsIso B S hS Z hZ V).inv a := by
@@ -335,7 +335,7 @@ regular functions along the base-changed morphism** `Z₁ ×_X Q ⟶ Z₂ ×_X Q
 `AlgebraicGeometry.Space.smallBaseChangeOverMap`. -/
 theorem pushforwardAlgebraChartMap_pushforwardAlgebraMap_val_app {Z₁ Z₂ : Over X} (f : Z₁ ⟶ Z₂)
     (hZ₁ : yoneda.relativelyRepresentable Z₁.hom.hom)
-    (hZ₂ : yoneda.relativelyRepresentable Z₂.hom.hom) (Q : SmallEtale B S hS X.1)
+    (hZ₂ : yoneda.relativelyRepresentable Z₂.hom.hom) (Q : SmallEtale B S hS X.obj)
     (a : chartSectionsRing B S hS Z₂.left ((smallBaseChange B S hS Z₂.hom hZ₂).obj Q)) :
     (pushforwardAlgebraChartMap B S hS hZ₁ hZ₂ (pushforwardAlgebraMap B S hS f)).val.app (op Q) a =
       ((BigFppfOver.toScheme B S hS).map
@@ -356,10 +356,10 @@ and every morphism `c : Z₁ ×_X Q ⟶ Z₂ ×_X Q` over `Q` covering `f`, the 
 is pullback of functions along `c`. -/
 theorem pushforwardAlgebraChartMap_pushforwardAlgebraMap_val_app_eq_appTop {Z₁ Z₂ : Over X}
     (f : Z₁ ⟶ Z₂) (hZ₁ : yoneda.relativelyRepresentable Z₁.hom.hom)
-    (hZ₂ : yoneda.relativelyRepresentable Z₂.hom.hom) (Q : SmallEtale B S hS X.1)
-    (c : hZ₁.pullback Q.1.hom ⟶ hZ₂.pullback Q.1.hom)
-    (hsnd : c ≫ hZ₂.snd Q.1.hom = hZ₁.snd Q.1.hom)
-    (hfst : yoneda.map c ≫ hZ₂.fst Q.1.hom = hZ₁.fst Q.1.hom ≫ f.left.hom)
+    (hZ₂ : yoneda.relativelyRepresentable Z₂.hom.hom) (Q : SmallEtale B S hS X.obj)
+    (c : hZ₁.pullback Q.obj.hom ⟶ hZ₂.pullback Q.obj.hom)
+    (hsnd : c ≫ hZ₂.snd Q.obj.hom = hZ₁.snd Q.obj.hom)
+    (hfst : yoneda.map c ≫ hZ₂.fst Q.obj.hom = hZ₁.fst Q.obj.hom ≫ f.left.hom)
     (a : chartSectionsRing B S hS Z₂.left ((smallBaseChange B S hS Z₂.hom hZ₂).obj Q)) :
     (pushforwardAlgebraChartMap B S hS hZ₁ hZ₂ (pushforwardAlgebraMap B S hS f)).val.app (op Q) a =
       ((BigFppfOver.toScheme B S hS).map c).appTop.hom a := by
@@ -410,7 +410,7 @@ theorem pushforwardAlgebraChartMap_comp_of_comp_eq {Z₀ Z₁ Z₂ : Over X}
 the direct-image algebra maps conjugated by `AlgebraicGeometry.Space.pushforwardAlgebraModuleIso`
 (`AlgebraicGeometry.Space.chartStructureModuleDiagram_map`). -/
 def chartStructureModuleDiagram {K : Type w} [Category.{v} K]
-    (D : K ⥤ (AffineOver B S hS X)ᵒᵖ) : K ⥤ Modules.{u, u} B S hS X.1 X.2 where
+    (D : K ⥤ (AffineOver B S hS X)ᵒᵖ) : K ⥤ Modules.{u, u} B S hS X.obj X.property where
   obj k := chartBaseChangeStructureModule B S hS (D.obj k).unop.obj.hom
     (relativelyRepresentable_of_isAffineHom B S hS (D.obj k).unop.obj.hom (D.obj k).unop.property)
   map {k l} f := pushforwardAlgebraChartMap B S hS (Z₁ := (D.obj l).unop.obj)

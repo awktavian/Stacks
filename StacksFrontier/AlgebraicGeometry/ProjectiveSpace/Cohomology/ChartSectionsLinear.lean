@@ -111,7 +111,7 @@ theorem res_coeffToGlobalSections (r : R) :
           (algebraMap R (HomogeneousLocalization.Away _ f) r) := by
   refine Subtype.ext (funext fun p => HomogeneousLocalization.val_injective _ ?_)
   refine Eq.trans
-    (Stacks.AlgebraicGeometry.ProjEulerSequence.projToSpecCoeff_appTop_val R n r p.1) ?_
+    (Stacks.AlgebraicGeometry.ProjEulerSequence.projToSpecCoeff_appTop_val R n r p.val) ?_
   refine Eq.trans ?_ (ProjectiveSpectrum.Proj.awayToSection_apply
     (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R) f
     (algebraMap R (HomogeneousLocalization.Away _ f) r) p).symm

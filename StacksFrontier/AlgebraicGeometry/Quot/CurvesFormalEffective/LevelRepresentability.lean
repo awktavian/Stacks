@@ -151,14 +151,14 @@ private theorem hasEtaleLocalProperty_isLocallyNoetherian_of_locallyOfFiniteType
 
 private theorem level_isLocallyNoetherian (n : ℕ) :
     AlgebraicGeometry.Space.HasEtaleLocalProperty B AlgebraicGeometry.integerBase hZ
-      (ξ.level n).total.1 (fun X : Scheme.{u} => IsLocallyNoetherian X) := by
+      (ξ.level n).total.obj (fun X : Scheme.{u} => IsLocallyNoetherian X) := by
   refine hasEtaleLocalProperty_isLocallyNoetherian_of_locallyOfFiniteType B
     AlgebraicGeometry.integerBase hZ (ξ.level n).total.property (ξ.level n).base
     (ξ.level n).toBase.hom
     (isLocallyOfFiniteType_of_finitePresentation B AlgebraicGeometry.integerBase hZ
       (ξ.level n).finitePresentation) ?_
   change IsLocallyNoetherian
-    (((curvesProjectionOver B hZ).obj (ξ.level n)).left.1)
+    (((curvesProjectionOver B hZ).obj (ξ.level n)).left.obj)
   rw [ξ.level_eq n]
   let : IsNoetherianRing ξ.base.R := ξ.base.noetherian
   exact isLocallyNoetherian_spec_adicQuotient _ n
@@ -176,7 +176,7 @@ private theorem rebasedLevel_isLocallyNoetherian (n : ℕ) :
 
 private theorem closedLevel_dimension_le_one :
     AlgebraicGeometry.Space.dimension B AlgebraicGeometry.integerBase hZ
-      (ξ.level 0).total.1 (ξ.level 0).total.property ≤ 1 := by
+      (ξ.level 0).total.obj (ξ.level 0).total.property ≤ 1 := by
   let k := ξ.base.R ⧸ maximalIdeal ξ.base.R ^ (0 + 1)
   have : (maximalIdeal ξ.base.R ^ (0 + 1)).IsMaximal := by
     simpa only [zero_add, pow_one] using (maximalIdeal.isMaximal ξ.base.R)
@@ -187,7 +187,7 @@ private theorem closedLevel_dimension_le_one :
     contained := ξ.contains 0
     toBase := ξ.base.truncationToS 0
     value := eqToHom (ξ.level_eq 0).symm }
-  let f : (ξ.level 0).total.1 ⟶ yoneda.obj (ξ.level 0).base :=
+  let f : (ξ.level 0).total.obj ⟶ yoneda.obj (ξ.level 0).base :=
     (ξ.level 0).toBase.hom
   let a := yonedaEquiv.symm p.value
   have : IsIso a := by
@@ -210,12 +210,12 @@ private theorem closedLevel_dimension_le_one :
 
 private theorem level_isAbsolutelySeparated (n : ℕ) :
     AlgebraicGeometry.Space.IsAbsolutelySeparated B AlgebraicGeometry.integerBase hZ
-      (terminal_mem_of_integerBase_mem B hZ) (ξ.level n).total.1 := by
+      (terminal_mem_of_integerBase_mem B hZ) (ξ.level n).total.obj := by
   apply AlgebraicGeometry.Space.isAbsolutelySeparated_of_isSeparated B
     AlgebraicGeometry.integerBase hZ (terminal_mem_of_integerBase_mem B hZ)
     (f := (ξ.level n).toBase.hom)
   · apply isSeparated_yoneda_of_isSeparated
-    change (((curvesProjectionOver B hZ).obj (ξ.level n)).left.1).IsSeparated
+    change (((curvesProjectionOver B hZ).obj (ξ.level n)).left.obj).IsSeparated
     rw [ξ.level_eq n]
     change (Spec (.of (ξ.base.R ⧸ maximalIdeal ξ.base.R ^ (n + 1)))).IsSeparated
     infer_instance
@@ -223,10 +223,10 @@ private theorem level_isAbsolutelySeparated (n : ℕ) :
 
 private theorem closedLevel_isRepresentable
     (h0ADD : AlgebraicGeometry.Space.SchemeNeighbourhoodsInCodimensionOne.{u}) :
-    (ξ.level 0).total.1.IsRepresentable :=
+    (ξ.level 0).total.obj.IsRepresentable :=
   isRepresentable_of_separated_locallyNoetherian_dimension_le_one
     h0ADD B AlgebraicGeometry.integerBase hZ (terminal_mem_of_integerBase_mem B hZ)
-    (ξ.level 0).total.1 (ξ.level 0).total.property
+    (ξ.level 0).total.obj (ξ.level 0).total.property
     (level_isAbsolutelySeparated B hZ ξ 0) (level_isLocallyNoetherian B hZ ξ 0)
     (closedLevel_dimension_le_one B hZ ξ)
 
@@ -369,7 +369,7 @@ private lemma ker_pow_le_nthOrderToBase {X Y : Scheme.{u}}
   apply Scheme.IdealSheafData.le_def.mpr
   intro U
   simp only [Scheme.IdealSheafData.ideal_pow, Pi.pow_apply,
-    Scheme.IdealSheafData.ideal_map _ _ U (U.2.preimage _)]
+    Scheme.IdealSheafData.ideal_map _ _ U (U.property.preimage _)]
   exact Ideal.le_comap_pow _ _
 
 private lemma flat_pullback_comp {X S T U : Scheme.{u}} (f : X ⟶ S)

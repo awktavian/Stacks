@@ -22,7 +22,7 @@ records them with the universe pinned to `u + 1`, for use as local instances.
   `AlgebraicGeometry.ProEtale.isGrothendieckAbelian_proetaleModuleSheaf_succ` for sheaves of
   `Λ`-modules, `Λ : Type (u + 1)`.
 * `AlgebraicGeometry.ProEtale.isGrothendieckAbelian_proetale_ab_succ` for abelian sheaves (whose
-  sheafification is the base `AlgebraicGeometry.ProEtale.hasSheafify_proetale_addCommGrpCat_succ`).
+  sheafification is the instance `AlgebraicGeometry.ProEtale.hasSheafify_proetale_addCommGrpCat`).
 -/
 
 @[expose] public section
@@ -52,8 +52,6 @@ theorem enoughInjectives_proetaleModuleSheaf_succ (X : Scheme.{u}) :
     EnoughInjectives (Sheaf (Scheme.ProEt.topology X) (ModuleCat.{u + 1} Λ)) :=
   have := isGrothendieckAbelian_proetaleModuleSheaf_succ Λ X
   IsGrothendieckAbelian.enoughInjectives
-
-attribute [local instance] hasSheafify_proetale_addCommGrpCat_succ
 
 /-- Pro-étale abelian sheaves form a Grothendieck abelian category. -/
 theorem isGrothendieckAbelian_proetale_ab_succ (X : Scheme.{u}) :

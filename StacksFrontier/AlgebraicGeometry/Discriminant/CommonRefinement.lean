@@ -113,10 +113,10 @@ noncomputable def commonFiniteOpenRefinement
   letI : Algebra.FiniteType K T := Algebra.FiniteType.of_restrictScalars_finiteType A K T
   letI : Algebra.QuasiFinite K T := Algebra.QuasiFinite.of_restrictScalars A K T
   let h := finiteOpenFactorizationAbove (A := A) (B := T) (C := K)
-  refine ⟨h.1, ⟨(h.2.1.comp iF, h.2.1.comp iG), fun x => ?_, fun x => ?_, h.2.2.2⟩⟩
-  · exact (h.2.2.1 (iF x)).trans <| DFunLike.congr_fun
+  refine ⟨h.1, ⟨(h.2.val.comp iF, h.2.val.comp iG), fun x => ?_, fun x => ?_, h.2.property.2⟩⟩
+  · exact (h.2.property.1 (iF x)).trans <| DFunLike.congr_fun
       (Algebra.TensorProduct.lift_comp_includeLeft fF fG fun _ _ => Commute.all _ _) x
-  · exact (h.2.2.1 (iG x)).trans <| DFunLike.congr_fun
+  · exact (h.2.property.1 (iG x)).trans <| DFunLike.congr_fun
       (Algebra.TensorProduct.lift_comp_includeRight' fF fG fun _ _ => Commute.all _ _) x
 
 /-- A finite-open factorization dominating four given ones, with the four comparison maps, their
@@ -171,15 +171,15 @@ noncomputable def commonFiniteOpenRefinementFour
   let h₀₁₂ := commonFiniteOpenRefinement h₀₁.1 F₂
   let h := commonFiniteOpenRefinement h₀₁₂.1 F₃
   exact ⟨h.1,
-    h.2.1.1.comp (h₀₁₂.2.1.1.comp h₀₁.2.1.1),
-    h.2.1.1.comp (h₀₁₂.2.1.1.comp h₀₁.2.1.2),
-    h.2.1.1.comp h₀₁₂.2.1.2,
-    h.2.1.2,
-    fun x => (h.2.2.1 (h₀₁₂.2.1.1 (h₀₁.2.1.1 x))).trans
-      ((h₀₁₂.2.2.1 (h₀₁.2.1.1 x)).trans (h₀₁.2.2.1 x)),
-    fun x => (h.2.2.1 (h₀₁₂.2.1.1 (h₀₁.2.1.2 x))).trans
-      ((h₀₁₂.2.2.1 (h₀₁.2.1.2 x)).trans (h₀₁.2.2.2.1 x)),
-    fun x => (h.2.2.1 (h₀₁₂.2.1.2 x)).trans (h₀₁₂.2.2.2.1 x),
-    h.2.2.2.1, h.2.2.2.2⟩
+    h.2.val.1.comp (h₀₁₂.2.val.1.comp h₀₁.2.val.1),
+    h.2.val.1.comp (h₀₁₂.2.val.1.comp h₀₁.2.val.2),
+    h.2.val.1.comp h₀₁₂.2.val.2,
+    h.2.val.2,
+    fun x => (h.2.property.1 (h₀₁₂.2.val.1 (h₀₁.2.val.1 x))).trans
+      ((h₀₁₂.2.property.1 (h₀₁.2.val.1 x)).trans (h₀₁.2.property.1 x)),
+    fun x => (h.2.property.1 (h₀₁₂.2.val.1 (h₀₁.2.val.2 x))).trans
+      ((h₀₁₂.2.property.1 (h₀₁.2.val.2 x)).trans (h₀₁.2.property.2.1 x)),
+    fun x => (h.2.property.1 (h₀₁₂.2.val.2 x)).trans (h₀₁₂.2.property.2.1 x),
+    h.2.property.2.1, h.2.property.2.2⟩
 
 end Stacks.Discriminant

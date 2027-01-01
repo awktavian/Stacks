@@ -194,26 +194,26 @@ private theorem formallySmooth_stalkMap_of_isLocallyFree_of_perfectField
   have hfree : ∀ w : PrimeSpectrum A, w ∈ Module.freeLocus A Ω[A⁄F] := by
     intro w
     obtain ⟨z, hw⟩ := exists_primeIdealOf_eq hV w
-    let Sz := ToType (X.sheaf.presheaf.stalk z.1)
-    let T := ToType ((Spec (.of k)).presheaf.stalk (f z.1))
-    let p := hU.primeIdealOf ⟨f z.1, trivial⟩
-    let : Algebra F T := ((Spec (.of k)).presheaf.germ U (f z.1) trivial).hom.toAlgebra
-    have : IsLocalization.AtPrime T p.asIdeal := hU.isLocalization_stalk ⟨f z.1, trivial⟩
-    let : Algebra T Sz := algebraStalkMap f z.1
+    let Sz := ToType (X.sheaf.presheaf.stalk z.val)
+    let T := ToType ((Spec (.of k)).presheaf.stalk (f z.val))
+    let p := hU.primeIdealOf ⟨f z.val, trivial⟩
+    let : Algebra F T := ((Spec (.of k)).presheaf.germ U (f z.val) trivial).hom.toAlgebra
+    have : IsLocalization.AtPrime T p.asIdeal := hU.isLocalization_stalk ⟨f z.val, trivial⟩
+    let : Algebra T Sz := algebraStalkMap f z.val
     let : Algebra F Sz := ((algebraMap T Sz).comp (algebraMap F T)).toAlgebra
     have : IsScalarTower F T Sz := IsScalarTower.of_algebraMap_eq' rfl
-    let : Algebra A Sz := (X.presheaf.germ V z.1 z.2).hom.toAlgebra
+    let : Algebra A Sz := (X.presheaf.germ V z.val z.property).hom.toAlgebra
     have : IsLocalization.AtPrime Sz w.asIdeal := hw ▸ hV.isLocalization_stalk z
-    have hcompat : f.appLE U V hVU ≫ X.presheaf.germ V z.1 z.2 =
-        (Spec (.of k)).presheaf.germ U (f z.1) trivial ≫ f.stalkMap z.1 := by
-      rw [Scheme.Hom.appLE, Category.assoc, X.presheaf.germ_res (homOfLE hVU) z.1 z.2]
-      exact (Scheme.Hom.germ_stalkMap f U z.1 trivial).symm
+    have hcompat : f.appLE U V hVU ≫ X.presheaf.germ V z.val z.property =
+        (Spec (.of k)).presheaf.germ U (f z.val) trivial ≫ f.stalkMap z.val := by
+      rw [Scheme.Hom.appLE, Category.assoc, X.presheaf.germ_res (homOfLE hVU) z.val z.property]
+      exact (Scheme.Hom.germ_stalkMap f U z.val trivial).symm
     have : IsScalarTower F A Sz := IsScalarTower.of_algebraMap_eq fun a =>
       (DFunLike.congr_fun (congrArg CommRingCat.Hom.hom hcompat) a).symm
     have : IsLocalizedModule w.asIdeal.primeCompl (KaehlerDifferential.map F F A Sz) :=
       omega_localization_total F A w.asIdeal.primeCompl Sz
     have hfreeT : Module.Free Sz Ω[Sz⁄T] :=
-      free_kaehlerDifferential_stalkMap_of_isLocallyFree f hΩ z.1
+      free_kaehlerDifferential_stalkMap_of_isLocallyFree f hΩ z.val
     exact (Module.mem_freeLocus_of_isLocalization w Sz Ω[Sz⁄F]
       (KaehlerDifferential.map F F A Sz)).mpr
       (hfreeT.of_equiv (LinearEquiv.ofBijective (KaehlerDifferential.map F T Sz Sz)

@@ -28,6 +28,9 @@ This file proves the implication (1) ⇒ (2).
 * [Stacks Project, Tag 0997](https://stacks.math.columbia.edu/tag/0997)
 -/
 
+attribute [local instance] AlgebraicGeometry.RingedSite.preservesFiniteColimits_awayRestrictScalars
+attribute [local instance] AlgebraicGeometry.RingedSite.preservesFiniteLimits_awayRestrictScalars
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite

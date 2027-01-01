@@ -76,31 +76,33 @@ inclusion inside the chart restriction of `M`.
 
 The chart restriction of `M` is a Zariski sheafification, so this cannot be given by its
 sections; see the implementation notes. -/
-def restrictSubmoduleToChart (M : Modules.{u, u} B S hS X.1 X.2)
-    (N : M.Submodule) (V : SmallEtale B S hS X.1) :
-    (restrictToChartScheme B S hS X.1 X.2 M V).Submodule :=
+def restrictSubmoduleToChart (M : Modules.{u, u} B S hS X.obj X.property)
+    (N : M.Submodule) (V : SmallEtale B S hS X.obj) :
+    (restrictToChartScheme B S hS X.obj X.property M V).Submodule :=
   Stacks.SheafOfModules.localClosure _
     (Stacks.SheafOfModules.presheafRangeSubmodule
-      ((restrictToChartSchemeFunctor B S hS X.1 X.2 V).map N.ι).val)
+      ((restrictToChartSchemeFunctor B S hS X.obj X.property V).map N.ι).val)
 
 /-- A section of the chart restriction of `M` lies in the chart restriction of `N` exactly when
 the sieve of morphisms along which it restricts into the range of the restricted inclusion is a
 covering sieve.  This holds by definition. -/
-theorem mem_restrictSubmoduleToChart (M : Modules.{u, u} B S hS X.1 X.2)
-    (N : M.Submodule) (V : SmallEtale B S hS X.1) (Y : ((chartScheme V).Opens)ᵒᵖ)
-    (x : (restrictToChartScheme B S hS X.1 X.2 M V).val.obj Y) :
+theorem mem_restrictSubmoduleToChart (M : Modules.{u, u} B S hS X.obj X.property)
+    (N : M.Submodule) (V : SmallEtale B S hS X.obj) (Y : ((chartScheme V).Opens)ᵒᵖ)
+    (x : (restrictToChartScheme B S hS X.obj X.property M V).val.obj Y) :
     x ∈ (restrictSubmoduleToChart M N V).obj Y ↔
       (Stacks.SheafOfModules.presheafRangeSubmodule
-          ((restrictToChartSchemeFunctor B S hS X.1 X.2 V).map N.ι).val).toSubfunctor.sieveOfSection
+          ((restrictToChartSchemeFunctor B S hS X.obj X.property V).map
+              N.ι).val).toSubfunctor.sieveOfSection
             x ∈ Opens.grothendieckTopology (chartScheme V) Y.unop :=
   Iff.rfl
 
 /-- **The restriction loses nothing.**  Every value of the restricted inclusion `N ⟶ M` lies in
 the chart restriction of `N`. -/
-theorem app_mem_restrictSubmoduleToChart (M : Modules.{u, u} B S hS X.1 X.2)
-    (N : M.Submodule) (V : SmallEtale B S hS X.1) (Y : ((chartScheme V).Opens)ᵒᵖ)
-    (m : ((restrictToChartSchemeFunctor B S hS X.1 X.2 V).obj N.toSheafOfModules).val.obj Y) :
-    ((restrictToChartSchemeFunctor B S hS X.1 X.2 V).map N.ι).val.app Y m ∈
+theorem app_mem_restrictSubmoduleToChart (M : Modules.{u, u} B S hS X.obj X.property)
+    (N : M.Submodule) (V : SmallEtale B S hS X.obj) (Y : ((chartScheme V).Opens)ᵒᵖ)
+    (m : ((restrictToChartSchemeFunctor B S hS X.obj X.property V).obj
+        N.toSheafOfModules).val.obj Y) :
+    ((restrictToChartSchemeFunctor B S hS X.obj X.property V).map N.ι).val.app Y m ∈
       (restrictSubmoduleToChart M N V).obj Y :=
   Stacks.SheafOfModules.app_mem_localClosure_presheafRangeSubmodule _ Y m
 
@@ -110,22 +112,23 @@ inclusion of the larger one, because the first inclusion factors through the sec
 
 This is the property that a comparison of a submodule found on a chart with the restriction of
 one defined on the whole space rests on. -/
-theorem restrictSubmoduleToChart_mono (M : Modules.{u, u} B S hS X.1 X.2)
-    {N₁ N₂ : M.Submodule} (h : N₁ ≤ N₂) (V : SmallEtale B S hS X.1) :
+theorem restrictSubmoduleToChart_mono (M : Modules.{u, u} B S hS X.obj X.property)
+    {N₁ N₂ : M.Submodule} (h : N₁ ≤ N₂) (V : SmallEtale B S hS X.obj) :
     restrictSubmoduleToChart M N₁ V ≤ restrictSubmoduleToChart M N₂ V := by
   intro Y x hx
   rw [mem_restrictSubmoduleToChart] at hx
   rw [mem_restrictSubmoduleToChart]
   refine GrothendieckTopology.superset_covering _ (fun Z g hg => ?_) hx
   obtain ⟨m, hm⟩ := hg
-  have hι : Stacks.SheafOfModules.sheafFactorThruSubmodule N₁.ι N₂ (fun W y => h W y.2) ≫ N₂.ι =
+  have hι : Stacks.SheafOfModules.sheafFactorThruSubmodule N₁.ι N₂ (fun W y =>
+      h W y.property) ≫ N₂.ι =
       N₁.ι := Stacks.SheafOfModules.sheafFactorThruSubmodule_ι _ _ _
-  have hcomp := (restrictToChartSchemeFunctor B S hS X.1 X.2 V).map_comp
-    (Stacks.SheafOfModules.sheafFactorThruSubmodule N₁.ι N₂ (fun W y => h W y.2)) N₂.ι
+  have hcomp := (restrictToChartSchemeFunctor B S hS X.obj X.property V).map_comp
+    (Stacks.SheafOfModules.sheafFactorThruSubmodule N₁.ι N₂ (fun W y => h W y.property)) N₂.ι
   rw [hι] at hcomp
-  refine ⟨((restrictToChartSchemeFunctor B S hS X.1 X.2 V).map
+  refine ⟨((restrictToChartSchemeFunctor B S hS X.obj X.property V).map
     (Stacks.SheafOfModules.sheafFactorThruSubmodule N₁.ι N₂
-      (fun W y => h W y.2))).val.app _ m, ?_⟩
+      (fun W y => h W y.property))).val.app _ m, ?_⟩
   rw [← hm]
   exact congrArg (fun φ => PresheafOfModules.Hom.app (SheafOfModules.Hom.val φ) _ m) hcomp.symm
 

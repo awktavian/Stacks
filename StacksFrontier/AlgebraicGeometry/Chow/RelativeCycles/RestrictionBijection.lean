@@ -149,7 +149,7 @@ def cycleGroupExtend (C : ChowSituation.{u}) {X U : Scheme.{u}} (sX : X ⟶ C.S)
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian sX
   have : QuasiCompact j := inferInstance
   { toFun := fun d => ⟨AlgebraicCycle.map j (relativeDimension C.dimensionFunction sU)
-        (relativeDimension C.dimensionFunction sX) d.1,
+        (relativeDimension C.dimensionFunction sX) d.val,
       map_mem_cyclesOfDimension_of_isOpenImmersion C sX sU j hj k d⟩
     map_zero' := by
       apply Subtype.ext
@@ -167,11 +167,11 @@ def cycleGroupExtend (C : ChowSituation.{u}) {X U : Scheme.{u}} (sX : X ⟶ C.S)
       apply Function.locallyFinsuppWithin.ext
       intro x
       change AlgebraicCycle.map j (relativeDimension C.dimensionFunction sU)
-          (relativeDimension C.dimensionFunction sX) (a.1 + b.1) x =
+          (relativeDimension C.dimensionFunction sX) (a.val + b.val) x =
         AlgebraicCycle.map j (relativeDimension C.dimensionFunction sU)
-          (relativeDimension C.dimensionFunction sX) a.1 x +
+          (relativeDimension C.dimensionFunction sX) a.val x +
         AlgebraicCycle.map j (relativeDimension C.dimensionFunction sU)
-          (relativeDimension C.dimensionFunction sX) b.1 x
+          (relativeDimension C.dimensionFunction sX) b.val x
       by_cases hx : x ∈ Set.range j.base
       · obtain ⟨z, rfl⟩ := hx
         rw [cycleExtendCoeff_image C sX sU j hj, cycleExtendCoeff_image C sX sU j hj,
@@ -186,19 +186,19 @@ def cycleGroupExtend (C : ChowSituation.{u}) {X U : Scheme.{u}} (sX : X ⟶ C.S)
 theorem cycleGroupExtend_apply_image (C : ChowSituation.{u}) {X U : Scheme.{u}} (sX : X ⟶ C.S)
     [LocallyOfFiniteType sX] (sU : U ⟶ C.S) [LocallyOfFiniteType sU] (j : U ⟶ X)
     [IsOpenImmersion j] (hj : j ≫ sX = sU) (k : ℤ) (d : CycleGroup C sU k) (z : U) :
-    (cycleGroupExtend C sX sU j hj k d).1 (j.base z) = d.1 z := by
+    (cycleGroupExtend C sX sU j hj k d).val (j.base z) = d.val z := by
   let _ : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian sX
   let _ : QuasiCompact j := inferInstance
-  exact cycleExtendCoeff_image C sX sU j hj d.1 z
+  exact cycleExtendCoeff_image C sX sU j hj d.val z
 
 /-- The coefficient of an extension by zero vanishes off the open subscheme. -/
 theorem cycleGroupExtend_apply_of_notMem_range (C : ChowSituation.{u}) {X U : Scheme.{u}}
     (sX : X ⟶ C.S) [LocallyOfFiniteType sX] (sU : U ⟶ C.S) [LocallyOfFiniteType sU] (j : U ⟶ X)
     [IsOpenImmersion j] (hj : j ≫ sX = sU) (k : ℤ) (d : CycleGroup C sU k) (x : X)
-    (hx : x ∉ Set.range j.base) : (cycleGroupExtend C sX sU j hj k d).1 x = 0 := by
+    (hx : x ∉ Set.range j.base) : (cycleGroupExtend C sX sU j hj k d).val x = 0 := by
   let _ : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian sX
   let _ : QuasiCompact j := inferInstance
-  exact cycleExtendCoeff_notMem_range C sX sU j d.1 x hx
+  exact cycleExtendCoeff_notMem_range C sX sU j d.val x hx
 
 /-- Restricting an extension by zero returns the original cycle. -/
 @[simp]
@@ -229,7 +229,7 @@ theorem cycleGroupExtend_cycleGroupRestrict (C : ChowSituation.{u}) {X U : Schem
   · rw [cycleGroupExtend_apply_of_notMem_range C sX sU j hj k _ x hx]
     by_contra hne
     exact (hdim x hx).ne
-      ((mem_cyclesOfDimension_iff_forall_point C sX k c.1).mp c.2 x (Ne.symm hne))
+      ((mem_cyclesOfDimension_iff_forall_point C sX k c.val).mp c.property x (Ne.symm hne))
 
 /-- Restriction of cycles to an open subscheme whose complement has delta-dimension `< k` is
 injective. -/
@@ -463,16 +463,16 @@ def relativeCyclesRestrictEquiv {X S U : Scheme.{u}} (f : X ⟶ S) [LocallyOfFin
     [IsOpenImmersion j] (h : j ≫ f = fU) (r : ℕ)
     (hdim : ComplementFibreDimensionLT f fU j h r) :
     relativeCycles f r ≃+ relativeCycles fU r where
-  toFun α := ⟨fun s => fiberCycleRestrict f fU j h s r (α.1 s),
-    isRelativeCycle_fiberCycleRestrict f fU j h r α.2⟩
-  invFun β := ⟨extendedFamily f fU j h r β.1,
-    isRelativeCycle_extendedFamily f fU j h r hdim β.2⟩
+  toFun α := ⟨fun s => fiberCycleRestrict f fU j h s r (α.val s),
+    isRelativeCycle_fiberCycleRestrict f fU j h r α.property⟩
+  invFun β := ⟨extendedFamily f fU j h r β.val,
+    isRelativeCycle_extendedFamily f fU j h r hdim β.property⟩
   left_inv α := Subtype.ext (funext fun s =>
-    fiberCycleExtend_fiberCycleRestrict f fU j h r hdim s (α.1 s))
+    fiberCycleExtend_fiberCycleRestrict f fU j h r hdim s (α.val s))
   right_inv β := Subtype.ext (funext fun s =>
-    fiberCycleRestrict_extendedFamily f fU j h r β.1 s)
+    fiberCycleRestrict_extendedFamily f fU j h r β.val s)
   map_add' α β := Subtype.ext (funext fun s =>
-    map_add (fiberCycleRestrict f fU j h s r) (α.1 s) (β.1 s))
+    map_add (fiberCycleRestrict f fU j h s r) (α.val s) (β.val s))
 
 /-- The bijection of Tag 0H5F is fibrewise restriction of cycles. -/
 @[simp]
@@ -480,8 +480,8 @@ theorem relativeCyclesRestrictEquiv_apply {X S U : Scheme.{u}} (f : X ⟶ S)
     [LocallyOfFiniteType f] [IsLocallyNoetherian S] (fU : U ⟶ S) [LocallyOfFiniteType fU]
     (j : U ⟶ X) [IsOpenImmersion j] (h : j ≫ f = fU) (r : ℕ)
     (hdim : ComplementFibreDimensionLT f fU j h r) (α : relativeCycles f r) (s : S) :
-    (relativeCyclesRestrictEquiv f fU j h r hdim α).1 s =
-      fiberCycleRestrict f fU j h s r (α.1 s) :=
+    (relativeCyclesRestrictEquiv f fU j h r hdim α).val s =
+      fiberCycleRestrict f fU j h s r (α.val s) :=
   rfl
 
 /-- The inverse of the bijection of Tag 0H5F is fibrewise extension by zero. -/
@@ -490,8 +490,8 @@ theorem relativeCyclesRestrictEquiv_symm_apply {X S U : Scheme.{u}} (f : X ⟶ S
     [LocallyOfFiniteType f] [IsLocallyNoetherian S] (fU : U ⟶ S) [LocallyOfFiniteType fU]
     (j : U ⟶ X) [IsOpenImmersion j] (h : j ≫ f = fU) (r : ℕ)
     (hdim : ComplementFibreDimensionLT f fU j h r) (β : relativeCycles fU r) (s : S) :
-    ((relativeCyclesRestrictEquiv f fU j h r hdim).symm β).1 s =
-      fiberCycleExtend f fU j h s r (β.1 s) :=
+    ((relativeCyclesRestrictEquiv f fU j h r hdim).symm β).val s =
+      fiberCycleExtend f fU j h s r (β.val s) :=
   rfl
 
 end Stacks.Chow

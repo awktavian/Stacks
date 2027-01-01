@@ -185,6 +185,7 @@ section Complex
 sheaves: they are computed objectwise in abelian sheaves on the small étale site of `Y`. -/
 public instance hasColimitsOfShape_shriekCat (J : Type (max (u + 1) v)) :
     HasColimitsOfShape (Discrete J) (ShriekCat.{u, v} B X Y) := by
+  have := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
   have h : HasColimitsOfShape (Discrete J)
       (Sheaf (SmallEtale.topology B Y.obj Y.property) AddCommGrpCat.{max (u + 1) v}) :=
     Sheaf.instHasColimitsOfShape

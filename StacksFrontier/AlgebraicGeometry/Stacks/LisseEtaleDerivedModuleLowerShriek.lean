@@ -130,11 +130,6 @@ theorem moduleLowerShriekAcyclic (a : ℤ)
 
 section Derived
 
--- the abelian structure of the library on sheaves of modules whose sections contain the site
--- would be met first by instance search here, with a universe constraint it cannot solve
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 variable [HasDerivedCategory.{t} (SheafOfModules.{u}
   (SmallModel.targetRing (associatedTopology B S hS 𝒳.val.val.p (etaleTopology B))
         (associatedRingedTopos B S hS 𝒳.val.val.p 𝒳.val.isFiberedInGroupoids (etaleTopology B)
@@ -150,7 +145,7 @@ variable [HasDerivedCategory.{t} (SheafOfModules.{u}
 /-- **Stacks 07AS (2), existence**: the lower shriek `g_!` of sheaves of modules for the
 lisse-étale site has an unbounded left derived functor, defined at every object, for any models of
 the two derived categories. -/
-instance hasPointwiseLeftDerivedFunctor_moduleLowerShriek :
+theorem hasPointwiseLeftDerivedFunctor_moduleLowerShriek :
     (lowerShriekOnHomotopy (subsiteTopology B S hS 𝒳.val.val.p (etaleTopology B)
       (smoothObject.{u, w} B S hS 𝒳)) (associatedTopology B S hS 𝒳.val.val.p (etaleTopology B))
       (smoothObject.{u, w} B S hS 𝒳).ι
@@ -167,14 +162,27 @@ instance hasPointwiseLeftDerivedFunctor_moduleLowerShriek :
   hasPointwiseLeftDerivedLowerShriek_of_essentiallySmall _ _ _ _
     (moduleLowerShriekAcyclic B S hS 𝒳)
 
+attribute [local instance]
+  AlgebraicGeometry.Stack.LisseEtale.hasPointwiseLeftDerivedFunctor_moduleLowerShriek
+
+omit [HasDerivedCategory.{t} (SheafOfModules.{u} (SmallModel.targetRing (associatedTopology B S hS
+    𝒳.val.val.p (etaleTopology B)) (associatedRingedTopos B S hS 𝒳.val.val.p
+    𝒳.val.isFiberedInGroupoids (etaleTopology B) (etaleTopology_le_topology B)).O))]
+    [HasDerivedCategory.{t'} (SheafOfModules.{u} (inverseImageRing (subsiteTopology B S hS
+    𝒳.val.val.p (etaleTopology B) (smoothObject.{u, w} B S hS 𝒳)) (associatedTopology B S hS
+    𝒳.val.val.p (etaleTopology B)) (smoothObject.{u, w} B S hS 𝒳).ι (SmallModel.targetRing
+    (associatedTopology B S hS 𝒳.val.val.p (etaleTopology B)) (associatedRingedTopos B S hS
+    𝒳.val.val.p 𝒳.val.isFiberedInGroupoids (etaleTopology B) (etaleTopology_le_topology B)).O)))] in
 /-- Sheaves of modules on the étale site of an algebraic stack form a Grothendieck abelian
 category, the site being essentially small. -/
-instance isGrothendieckAbelian_etaleModules :
+theorem isGrothendieckAbelian_etaleModules :
     IsGrothendieckAbelian.{u} (SheafOfModules.{u}
       (SmallModel.targetRing (associatedTopology B S hS 𝒳.val.val.p (etaleTopology B))
         (associatedRingedTopos B S hS 𝒳.val.val.p 𝒳.val.isFiberedInGroupoids (etaleTopology B)
           (etaleTopology_le_topology B)).O)) :=
   SheafOfModules.isGrothendieckAbelian_of_essentiallySmall _
+
+attribute [local instance] AlgebraicGeometry.Stack.LisseEtale.isGrothendieckAbelian_etaleModules
 
 /-- **The functor `g^* : D(𝒳_{étale}, 𝒪_𝒳) ⥤ D(𝒪_{𝒳_{lisse,étale}})`**: restriction of sheaves of
 modules to the smooth objects is exact, so it acts on the unbounded derived categories
@@ -331,6 +339,11 @@ instance isTriangulated_derivedModuleLowerShriek :
 
 end Derived
 
+attribute [local instance]
+  AlgebraicGeometry.Stack.LisseEtale.hasPointwiseLeftDerivedFunctor_moduleLowerShriek
+
+attribute [local instance] AlgebraicGeometry.Stack.LisseEtale.isGrothendieckAbelian_etaleModules
+
 /-! ### The standard models
 
 The abelian structures used by the consumers of the first version of this file, and the
@@ -338,9 +351,6 @@ degreewise computation read at the standard models `HasDerivedCategory.standard`
 statement. -/
 
 section StandardModels
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 /-- Mathlib's abelian structure on the sheaves of modules on the étale site. -/
 abbrev abelianEtaleModules : Abelian (SheafOfModules.{u}
@@ -363,7 +373,7 @@ abbrev abelianLisseEtaleModules : Abelian
 of the two derived categories, named in the statement: the form in which the general theory
 (`Stacks.Cohomology.DerivedLowerShriek.derivedLowerShriek`, formed at those models) consumes
 it. -/
-instance hasPointwiseLeftDerivedFunctor_moduleLowerShriek_standard :
+theorem hasPointwiseLeftDerivedFunctor_moduleLowerShriek_standard :
     (lowerShriekOnHomotopy (subsiteTopology B S hS 𝒳.val.val.p (etaleTopology B)
       (smoothObject.{u, w} B S hS 𝒳))
       (associatedTopology B S hS 𝒳.val.val.p (etaleTopology B)) (smoothObject.{u, w} B S hS 𝒳).ι
@@ -393,6 +403,9 @@ instance hasPointwiseLeftDerivedFunctor_moduleLowerShriek_standard :
         (associatedRingedTopos B S hS 𝒳.val.val.p 𝒳.val.isFiberedInGroupoids (etaleTopology B)
           (etaleTopology_le_topology B)).O))
   hasPointwiseLeftDerivedLowerShriek_of_essentiallySmall _ _ _ _ (moduleLowerShriekAcyclic B S hS 𝒳)
+
+attribute [local instance]
+  AlgebraicGeometry.Stack.LisseEtale.hasPointwiseLeftDerivedFunctor_moduleLowerShriek_standard
 
 /-- **`Lg_!` is computed degreewise, at the standard models of the derived categories**: the
 comparison `Stacks.Cohomology.DerivedLowerShriek.derivedLowerShriekComparison` of the general

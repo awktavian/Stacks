@@ -71,7 +71,7 @@ theorem smoothAt_of_formallySmoothNAdic_stalkMap {X S : Scheme.{u}} (f : X ⟶ S
   have hext : IsDiscreteValuationRing.IsExtension
       (S.presheaf.stalk (f x)) (X.presheaf.stalk x) := ⟨⟩
   obtain ⟨hweak, hsep⟩ :=
-    (IsDiscreteValuationRing.formallySmooth_iff_weaklyUnramified_and_isSeparableExtension
+    (IsDiscreteValuationRing.formallySmooth_iff_weaklyUnramified_and_isTranscendentalSeparable
       (S.presheaf.stalk (f x)) (X.presheaf.stalk x)).mp h
   refine Stacks.SmoothAtClosedFibre.smoothAt_of_flat_of_formallySmooth_residueFieldMap f x
     (Flat.stalkMap f x)
@@ -84,7 +84,7 @@ theorem smoothAt_of_formallySmoothNAdic_stalkMap {X S : Scheme.{u}} (f : X ⟶ S
   have hfs : (algebraMap (IsLocalRing.ResidueField (S.presheaf.stalk (f x)))
       (IsLocalRing.ResidueField (X.presheaf.stalk x))).FormallySmooth :=
     RingHom.formallySmooth_algebraMap.mpr
-      ((Algebra.FormallySmooth.iff_isSeparableExtension _ _).mpr hsep)
+      ((Algebra.FormallySmooth.iff_isTranscendentalSeparable _ _).mpr hsep)
   exact hmap ▸ hfs
 
 /-- **Smoothness at a point from an adically formally smooth model of the stalk map.** If the

@@ -69,7 +69,7 @@ def phToBigEtaleAbelianAdjunction :
   have := ε.adj.rightAdjoint_preservesLimits
   exact (ProEtale.mapAbelianSheafAdjunction ε.adj).ofNatIsoRight
     (ProEtale.mapAbelianSheafRestrictionIso.{u + 1, u + 1, u + 1, u + 1, u + 1}
-      (Over.postEquiv (canonicalSpaceEquivalence P E h).1 (X := X)).inverse)
+      (Over.postEquiv (canonicalSpaceEquivalence P E h).val (X := X)).inverse)
 
 /-- The direct image `a_{X,*}` on abelian sheaves: `ε_{X,*}` followed by restriction to the small
 étale site. -/
@@ -128,7 +128,7 @@ instance : (phToBigEtaleAbelianPushforward P E h X).Faithful :=
 /-- **`ε_{X,*}a_X⁻¹ = π_X⁻¹` for abelian sheaves.** -/
 def phToSmallEtale_abelianInverseImage_comp_pushforwardIso :
     CategoryTheory.Sites.abelianInverseImage (phToSmallEtaleMorphism P E h X) ⋙
-        (Over.postEquiv (canonicalSpaceEquivalence P E h).1
+        (Over.postEquiv (canonicalSpaceEquivalence P E h).val
           (X := X)).inverse.sheafPushforwardContinuous
           AddCommGrpCat.{u + 1} (E.bigEtaleTopology (etaleSpace P E h X))
           (BigPHSpaceOver.topology P X) ≅
@@ -140,7 +140,7 @@ def phToSmallEtale_abelianInverseImage_comp_pushforwardIso :
     HasBinaryBiproducts.of_hasBinaryProducts
   have _ : PreservesFiniteLimits
       (CategoryTheory.Sites.abelianInverseImage (phToSmallEtaleMorphism P E h X) ⋙
-        (Over.postEquiv (canonicalSpaceEquivalence P E h).1
+        (Over.postEquiv (canonicalSpaceEquivalence P E h).val
           (X := X)).inverse.sheafPushforwardContinuous
           AddCommGrpCat.{u + 1} (E.bigEtaleTopology (etaleSpace P E h X))
           (BigPHSpaceOver.topology P X)) := by
@@ -149,7 +149,7 @@ def phToSmallEtale_abelianInverseImage_comp_pushforwardIso :
     · exact @PreservesLimits.preservesFiniteLimits _ _ _ _ _
         (phToBigEtaleAbelianAdjunction P E h X).rightAdjoint_preservesLimits
   have _ : (CategoryTheory.Sites.abelianInverseImage (phToSmallEtaleMorphism P E h X) ⋙
-      (Over.postEquiv (canonicalSpaceEquivalence P E h).1
+      (Over.postEquiv (canonicalSpaceEquivalence P E h).val
           (X := X)).inverse.sheafPushforwardContinuous
         AddCommGrpCat.{u + 1} (E.bigEtaleTopology (etaleSpace P E h X))
         (BigPHSpaceOver.topology P X)).Additive :=
@@ -165,7 +165,7 @@ def phToSmallEtale_abelianInverseImage_comp_pushforwardIso :
 `ε_{X,*}` followed by restriction to the small étale site of `X`. -/
 def phToSmallEtale_abelianInverseImage_comp_restrictionIso :
     CategoryTheory.Sites.abelianInverseImage (phToSmallEtaleMorphism P E h X) ⋙
-        (Over.postEquiv (canonicalSpaceEquivalence P E h).1
+        (Over.postEquiv (canonicalSpaceEquivalence P E h).val
           (X := X)).inverse.sheafPushforwardContinuous
           AddCommGrpCat.{u + 1} (E.bigEtaleTopology (etaleSpace P E h X))
           (BigPHSpaceOver.topology P X) ⋙

@@ -101,28 +101,28 @@ on the chart.
 The scalars of the two readings differ by `AlgebraicGeometry.Scheme.Opens.topIso`, along which
 `ULift.up` is a semilinear additive equivalence. -/
 theorem moduleFinitePresentation_sections_chartRestrictionSheaf
-    (M : Modules.{u, u} B S hS X.1 X.2) (hqc : M.IsQuasicoherentOnSite)
+    (M : Modules.{u, u} B S hS X.obj X.property) (hqc : M.IsQuasicoherentOnSite)
     (hfp : SheafOfModules.IsFinitePresentationOnSite M)
-    (A : SmallEtale B S hS X.1) (V : (chartScheme A).affineOpens) :
-    Module.FinitePresentation Γ(chartScheme A, V.1)
-      Γ(chartRestrictionSheaf B S hS X M A, V.1) := by
-  let : Module (Γ(↑(V.1), ⊤) : Type u)
-      (M.val.obj (Opposite.op ((chartOpens B S hS A).obj V.1)) : Type u) :=
-    moduleChartSections B S hS X M ((chartOpens B S hS A).obj V.1)
-  have : Module.FinitePresentation (Γ(↑(V.1), ⊤) : Type u)
-      (M.val.obj (Opposite.op ((chartOpens B S hS A).obj V.1)) : Type u) :=
+    (A : SmallEtale B S hS X.obj) (V : (chartScheme A).affineOpens) :
+    Module.FinitePresentation Γ(chartScheme A, V.val)
+      Γ(chartRestrictionSheaf B S hS X M A, V.val) := by
+  let : Module (Γ(↑(V.val), ⊤) : Type u)
+      (M.val.obj (Opposite.op ((chartOpens B S hS A).obj V.val)) : Type u) :=
+    moduleChartSections B S hS X M ((chartOpens B S hS A).obj V.val)
+  have : Module.FinitePresentation (Γ(↑(V.val), ⊤) : Type u)
+      (M.val.obj (Opposite.op ((chartOpens B S hS A).obj V.val)) : Type u) :=
     module_finitePresentation_sections_of_isFinitePresentationOnSite M hqc hfp
-      ((chartOpens B S hS A).obj V.1) V.2
-  refine finitePresentation_of_ringEquiv _ _ V.1.topIso.commRingCatIsoToRingEquiv _ _
+      ((chartOpens B S hS A).obj V.val) V.property
+  refine finitePresentation_of_ringEquiv _ _ V.val.topIso.commRingCatIsoToRingEquiv _ _
     ({ toFun := fun m => ULift.up m
        invFun := fun y => y.down
        left_inv := fun _ => rfl
        right_inv := fun _ => rfl
        map_add' := fun _ _ => rfl } :
-      (M.val.obj (Opposite.op ((chartOpens B S hS A).obj V.1)) : Type u) ≃+
-        (Γ(chartRestrictionSheaf B S hS X M A, V.1) : Type u))
+      (M.val.obj (Opposite.op ((chartOpens B S hS A).obj V.val)) : Type u) ≃+
+        (Γ(chartRestrictionSheaf B S hS X M A, V.val) : Type u))
     (fun r m => congrArg ULift.up (congrArg (fun y => y • m)
-      (ConcreteCategory.congr_hom V.1.topIso.hom_inv_id r).symm)) ‹_›
+      (ConcreteCategory.congr_hom V.val.topIso.hom_inv_id r).symm)) ‹_›
 
 /-- **The restriction to an étale scheme chart of a quasi-coherent module of finite presentation
 on the small étale site is of finite presentation** on the Zariski site of the chart's scheme.
@@ -131,17 +131,17 @@ The restriction needs no sheafification, so it is
 `AlgebraicGeometry.Space.chartRestrictionSheaf`, which is quasi-coherent and whose sections over
 every affine open of the chart's scheme are finitely presented; (5) ⇒ (3) of Stacks 01XZ
 concludes. -/
-theorem isFinitePresentation_restrictToChart (M : Modules.{u, u} B S hS X.1 X.2)
+theorem isFinitePresentation_restrictToChart (M : Modules.{u, u} B S hS X.obj X.property)
     (hqc : M.IsQuasicoherentOnSite) (hfp : SheafOfModules.IsFinitePresentationOnSite M)
-    (A : SmallEtale B S hS X.1) :
-    (restrictToChart B S hS X.2 M A).IsFinitePresentation := by
+    (A : SmallEtale B S hS X.obj) :
+    (restrictToChart B S hS X.property M A).IsFinitePresentation := by
   have : (chartRestrictionSheaf B S hS X M A).IsQuasicoherent :=
     isQuasicoherent_chartRestrictionSheaf B S hS X M hqc A
   refine SheafOfModules.IsFinitePresentation.of_iso
     (Stacks.AlgebraicGeometry.FinitePresentationLocal.isFinitePresentation_of_affineCover
-      (chartRestrictionSheaf B S hS X M A) (fun V : (chartScheme A).affineOpens => V.1)
+      (chartRestrictionSheaf B S hS X M A) (fun V : (chartScheme A).affineOpens => V.val)
       (TopologicalSpace.IsOpenCover.mk (iSup_affineOpens_eq_top (chartScheme A)))
-      (fun V => V.2)
+      (fun V => V.property)
       (fun V => moduleFinitePresentation_sections_chartRestrictionSheaf B S hS X M hqc hfp A V))
     (restrictToChartIsoChartRestrictionSheaf B S hS X M A).symm
 
@@ -150,9 +150,9 @@ quasi-coherent module.  This is the passage the implementation notes of
 `StacksFrontier/AlgebraicGeometry/Spaces/FlatFinitePresentationModuleLocus.lean` record as
 missing. -/
 theorem isFinitePresentationOnCharts_of_isFinitePresentationOnSite
-    (M : Modules.{u, u} B S hS X.1 X.2) (hqc : M.IsQuasicoherentOnSite)
+    (M : Modules.{u, u} B S hS X.obj X.property) (hqc : M.IsQuasicoherentOnSite)
     (hfp : SheafOfModules.IsFinitePresentationOnSite M) :
-    IsFinitePresentationOnCharts B S hS X.2 M :=
+    IsFinitePresentationOnCharts B S hS X.property M :=
   fun A => isFinitePresentation_restrictToChart B S hS X M hqc hfp A
 
 end AlgebraicGeometry.Space

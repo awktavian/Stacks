@@ -277,7 +277,8 @@ theorem presheaf_inverseImage_schemePointsMap (Q : MorphismProperty Scheme.{u})
   have hflip : IsPullback (pullback.snd γ f) (pullback.fst γ f) f γ :=
     (IsPullback.of_hasPullback γ f).flip
   have hsize : B.Contains (pullback γ f) :=
-    (Scheme.size_le_of_locallyOfFiniteType_of_quasiCompact (pullback.fst γ f)).trans_lt Z.left.2
+    (Scheme.size_le_of_locallyOfFiniteType_of_quasiCompact
+        (pullback.fst γ f)).trans_lt Z.left.property
   refine ⟨BigFppfOver.siteObjectOver B S hS Z hsize (pullback.fst γ f),
     schemePointsUnit B S hS (BigFppfOver.siteObjectOver B S hS Z hsize (pullback.fst γ f)) ≫
       schemePointsMap B S hS (pullback.snd γ f),

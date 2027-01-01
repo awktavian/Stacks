@@ -92,7 +92,7 @@ private lemma isZero_of_stalks_isZero {X : Scheme.{u}} (F : X.Modules)
     (hF : ∀ x : X, IsZero
       ((TopCat.Presheaf.stalkFunctor Ab.{u} x).obj F.val.presheaf)) : IsZero F := by
   refine (IsZero.iff_id_eq_zero F).2 ((SheafOfModules.toSheaf _).map_injective ?_)
-  show (𝟙 ((SheafOfModules.toSheaf _).obj F)) = 0
+  change (𝟙 ((SheafOfModules.toSheaf _).obj F)) = 0
   exact (IsZero.iff_id_eq_zero _).mp
     ((TopCat.Sheaf.isZero_iff_stalkFunctor_obj_isZero _).2 hF)
 
@@ -159,7 +159,7 @@ private lemma supp_middle_subset_of_exact
   let UH : X.Opens := ⟨(SheafOfModules.supp H₀)ᶜ,
     isOpen_compl_iff.mpr (SheafOfModules.isClosed_supp H₀)⟩
   let U : X.Opens := UF ⊓ UH
-  have hxU : x ∈ U.1 := ⟨hxF, hxH⟩
+  have hxU : x ∈ U.carrier := ⟨hxF, hxH⟩
   let : IsLocallyNoetherian U.toScheme := isLocallyNoetherian_of_isOpenImmersion U.ι
   let : CompactSpace U :=
     isCompact_iff_compactSpace.mp (TopologicalSpace.NoetherianSpace.isCompact (U : Set X))
@@ -280,7 +280,7 @@ private lemma smul_smul_eq_zero_of_exact (T : ShortComplex X.Modules) (hT : T.Ex
   classical
   have hbg : b • T.g.app U s = 0 :=
     (idealPowerMultiple_one_eq_bot_iff K T.X₃).mp hK U b hb _
-  refine TopCat.Presheaf.IsSheaf.section_ext (U := op U.1) T.X₂.isSheaf fun x hx => ?_
+  refine TopCat.Presheaf.IsSheaf.section_ext (U := op U.val) T.X₂.isSheaf fun x hx => ?_
   let G := PresheafOfModules.toPresheaf X.ringCatSheaf.obj
   let H := _root_.SheafOfModules.forget X.ringCatSheaf
   let Q₁ : TopCat.Presheaf AddCommGrpCat X := G.obj (H.obj T.X₁)
@@ -288,39 +288,40 @@ private lemma smul_smul_eq_zero_of_exact (T : ShortComplex X.Modules) (hT : T.Ex
   let Q₃ : TopCat.Presheaf AddCommGrpCat X := G.obj (H.obj T.X₃)
   have hxStalk :=
     (AlgebraicGeometry.SheafOfModules.exact_iff_stalkShortComplex_exact X.ringCatSheaf T).mp hT x
-  let bsUQ : Q₂.obj (op U.1) := b • s
+  let bsUQ : Q₂.obj (op U.val) := b • s
   have hker : (AlgebraicGeometry.SheafOfModules.stalkShortComplex
-      X.ringCatSheaf T x).g.hom (Q₂.germ U.1 x hx bsUQ) = 0 := by
-    show ((TopCat.Presheaf.stalkFunctor AddCommGrpCat x).map (G.map (H.map T.g)))
-      (Q₂.germ U.1 x hx bsUQ) = 0
-    rw [TopCat.Presheaf.stalkFunctor_map_germ_apply U.1 x hx (G.map (H.map T.g)) bsUQ]
-    have hsection : (G.map (H.map T.g)).app (op U.1) bsUQ = 0 := by
-      show T.g.app U.1 (b • s) = 0
+      X.ringCatSheaf T x).g.hom (Q₂.germ U.val x hx bsUQ) = 0 := by
+    change ((TopCat.Presheaf.stalkFunctor AddCommGrpCat x).map (G.map (H.map T.g)))
+      (Q₂.germ U.val x hx bsUQ) = 0
+    rw [TopCat.Presheaf.stalkFunctor_map_germ_apply U.val x hx (G.map (H.map T.g)) bsUQ]
+    have hsection : (G.map (H.map T.g)).app (op U.val) bsUQ = 0 := by
+      change T.g.app U.val (b • s) = 0
       rw [Scheme.Modules.Hom.app_smul, hbg]
     rw [hsection]
-    show ((Q₃.germ U.1 x hx).hom) 0 = 0
-    exact (Q₃.germ U.1 x hx).hom.map_zero
+    change ((Q₃.germ U.val x hx).hom) 0 = 0
+    exact (Q₃.germ U.val x hx).hom.map_zero
   rw [ShortComplex.ab_exact_iff] at hxStalk
   obtain ⟨y, hy⟩ := hxStalk _ hker
   obtain ⟨V, hxV, t, ht⟩ := Q₁.exists_germ_eq y
-  have hEq : Q₂.germ U.1 x hx bsUQ = Q₂.germ V x hxV (T.f.app V t) := by
+  have hEq : Q₂.germ U.val x hx bsUQ = Q₂.germ V x hxV (T.f.app V t) := by
     change ((TopCat.Presheaf.stalkFunctor AddCommGrpCat x).map (G.map (H.map T.f))) y = _ at hy
     rw [← ht, TopCat.Presheaf.stalkFunctor_map_germ_apply V x hxV (G.map (H.map T.f)) t] at hy
     exact hy.symm
   obtain ⟨W, hxW, iWU, iWV, hW⟩ := Q₂.germ_eq x hx hxV bsUQ (T.f.app V t) hEq
-  obtain ⟨-, ⟨A, hA, rfl⟩, hxA, hAW⟩ := X.isBasis_affineOpens.exists_subset_of_mem_open hxW W.2
+  obtain ⟨-, ⟨A, hA, rfl⟩, hxA, hAW⟩ :=
+    X.isBasis_affineOpens.exists_subset_of_mem_open hxW W.is_open'
   let A' : X.affineOpens := ⟨A, hA⟩
-  let jAW : A'.1 ⟶ W := homOfLE (show A'.1 ≤ W from hAW)
-  let hAU : A'.1 ≤ U.1 := hAW.trans (leOfHom iWU)
-  let qU : (op U.1) ⟶ op A'.1 := (jAW ≫ iWU).op
-  let qV : (op V) ⟶ op A'.1 := (jAW ≫ iWV).op
+  let jAW : A'.val ⟶ W := homOfLE (show A'.val ≤ W from hAW)
+  let hAU : A'.val ≤ U.val := hAW.trans (leOfHom iWU)
+  let qU : (op U.val) ⟶ op A'.val := (jAW ≫ iWU).op
+  let qV : (op V) ⟶ op A'.val := (jAW ≫ iWV).op
   let aA : Γ(X, A') := (X.ringCatSheaf.obj.map qU).hom a
   let bA : Γ(X, A') := (X.ringCatSheaf.obj.map qU).hom b
   let sA : Γ(T.X₂, A') := T.X₂.presheaf.map qU s
   let tA : Γ(T.X₁, A') := Q₁.map qV t
   have haA : aA ∈ J.ideal A' := by
     have hmem := Ideal.mem_map_of_mem (X.presheaf.map qU).hom ha
-    show (X.presheaf.map qU).hom a ∈ J.ideal A'
+    change (X.presheaf.map qU).hom a ∈ J.ideal A'
     rw [← Scheme.IdealSheafData.map_ideal J hAU]
     exact hmem
   have hkill : aA • tA = 0 :=
@@ -333,17 +334,17 @@ private lemma smul_smul_eq_zero_of_exact (T : ShortComplex X.Modules) (hT : T.Ex
           AddCommGrpCat.hom_comp, AddMonoidHom.comp_apply]) <;> rfl
     calc
       bA • sA = (T.X₂.presheaf.map qU) (b • s) := by
-        show (X.presheaf.map qU).hom b • (T.X₂.presheaf.map qU) s =
+        change (X.presheaf.map qU).hom b • (T.X₂.presheaf.map qU) s =
           (T.X₂.presheaf.map qU) (b • s)
         exact (Scheme.Modules.map_smul T.X₂ (jAW ≫ iWU) b s).symm
       _ = (T.X₂.presheaf.map qV) (T.f.app V t) := hWA'
       _ = T.f.app A' tA := by
-        show (T.X₂.presheaf.map qV) (T.f.app V t) = T.f.app A' (Q₁.map qV t)
+        change (T.X₂.presheaf.map qV) (T.f.app V t) = T.f.app A' (Q₁.map qV t)
         exact (NatTrans.naturality_apply (T.f.mapPresheaf) qV t).symm
   have hzeroA : aA • (bA • sA) = 0 := by
     rw [hEqA, ← Scheme.Modules.Hom.app_smul, hkill, map_zero]
-  refine ⟨A'.1, hAU, hxA, ?_⟩
-  show T.X₂.presheaf.map (homOfLE hAU).op (a • (b • s)) =
+  refine ⟨A'.val, hAU, hxA, ?_⟩
+  change T.X₂.presheaf.map (homOfLE hAU).op (a • (b • s)) =
     T.X₂.presheaf.map (homOfLE hAU).op 0
   simpa [aA, bA, sA, Scheme.Modules.map_smul, hzeroA]
 
@@ -351,7 +352,7 @@ private lemma smul_smul_eq_zero_of_exact (T : ShortComplex X.Modules) (hT : T.Ex
 private lemma idealPowerMultiple_eq_bot_of_isZero (J : X.IdealSheafData) (M : X.Modules)
     (hM : IsZero M) : Stacks.Algebraization.idealPowerMultiple J 1 M = ⊥ := by
   refine (idealPowerMultiple_one_eq_bot_iff J M).2 fun U a _ s => ?_
-  let E := _root_.SheafOfModules.evaluation X.ringCatSheaf (op U.1)
+  let E := _root_.SheafOfModules.evaluation X.ringCatSheaf (op U.val)
   let : E.PreservesZeroMorphisms := ⟨by intros; ext; rfl⟩
   exact (ModuleCat.isZero_iff_subsingleton.mp (E.map_isZero hM)).elim _ _
 
@@ -448,7 +449,7 @@ public theorem isSerreClass_hasProperSupport {X S : Scheme.{u}} [IsNoetherian S]
   have hsup : IsProperOver f (Z₁ ⊔ Z₃) := isProperOver_sup f Z₁ Z₃ hP₁ hP₃
   refine ⟨⟨SheafOfModules.supp (T.X₂.obj.obj (op 0)),
     SheafOfModules.isClosed_supp _⟩, rfl, isProperOver_of_le f ?_ hsup⟩
-  show SheafOfModules.supp (T.X₂.obj.obj (op 0)) ⊆ ((Z₁ ⊔ Z₃ : Closeds X) : Set X)
+  change SheafOfModules.supp (T.X₂.obj.obj (op 0)) ⊆ ((Z₁ ⊔ Z₃ : Closeds X) : Set X)
   simpa [hZ₁, hZ₃] using supp_middle_subset_of_exact I T hT
 
 /-! ### Systems with a common annihilating closed subscheme proper over the base -/

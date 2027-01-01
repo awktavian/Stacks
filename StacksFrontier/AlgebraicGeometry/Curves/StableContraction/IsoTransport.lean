@@ -82,10 +82,10 @@ theorem IsStableContraction.of_iso {f : X ⟶ Spec (.of k)} {gY : Y ⟶ Spec (.o
   let eY : (Scheme.Modules.pullback e.hom).obj (Stacks.Duality.dualizingSheafOverField gY) ≅
       Stacks.Duality.dualizingSheafOverField (e.hom ≫ gY) :=
     Stacks.Duality.dualizingSheafOverFieldBaseChangeIso gY e.hom (e.hom ≫ gY) hYsq
-  let : AlgebraicGeometry.SheafOfModules.IsInvertible Y'.presheaf Y'.ringCatSheaf.2
+  let : AlgebraicGeometry.SheafOfModules.IsInvertible Y'.presheaf Y'.ringCatSheaf.property
       ((Scheme.Modules.pullback e.hom).obj (Stacks.Duality.dualizingSheafOverField gY)) :=
     Stacks.Modules.isInvertible_pullback _ _
-  have hωY' : AlgebraicGeometry.SheafOfModules.IsInvertible Y'.presheaf Y'.ringCatSheaf.2
+  have hωY' : AlgebraicGeometry.SheafOfModules.IsInvertible Y'.presheaf Y'.ringCatSheaf.property
       (Stacks.Duality.dualizingSheafOverField (e.hom ≫ gY)) := by
     let : Y'.Over (Spec (.of k)) := ⟨e.hom ≫ gY⟩
     have : IsProper (Y' ↘ Spec (.of k)) := inferInstanceAs (IsProper (e.hom ≫ gY))

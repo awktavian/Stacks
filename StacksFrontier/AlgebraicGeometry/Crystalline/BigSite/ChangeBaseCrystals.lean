@@ -49,6 +49,16 @@ of base leaving the ambient divided power scheme of an object untouched.
 * [Stacks Project, Tag 03DL](https://stacks.math.columbia.edu/tag/03DL)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyBigAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyOpensAddCommGrpCat
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -68,15 +78,15 @@ theorem isIso_unitToPushforwardObjUnit_of_isIso {G : D ⥤ C} [G.IsContinuous K 
     IsIso (SheafOfModules.unitToPushforwardObjUnit φ) := by
   have : IsIso ((sheafToPresheaf K AddCommGrpCat.{w}).map
       ((SheafOfModules.toSheaf S).map (SheafOfModules.unitToPushforwardObjUnit φ))) := by
-    show IsIso (Functor.whiskerRight φ.hom (forget₂ RingCat.{w} AddCommGrpCat.{w}))
+    change IsIso (Functor.whiskerRight φ.hom (forget₂ RingCat.{w} AddCommGrpCat.{w}))
     infer_instance
   have : IsIso ((SheafOfModules.toSheaf S).map (SheafOfModules.unitToPushforwardObjUnit φ)) :=
     isIso_of_reflects_iso _ (sheafToPresheaf K AddCommGrpCat.{w})
   exact isIso_of_reflects_iso _ (SheafOfModules.toSheaf S)
 
 /-- **A finite free sheaf of modules restricts to a finite free sheaf of modules along an
-isomorphism of structure sheaves.**  A finite coproduct of copies of the structure sheaf is a
-finite biproduct, restriction is additive and so preserves it, and it carries the structure sheaf
+isomorphism of structure sheaves.**  Restriction is additive and so preserves finite coproducts
+(`CategoryTheory.Functor.preservesFiniteCoproductsOfAdditive`), and it carries the structure sheaf
 to the structure sheaf because the structure map is an isomorphism. -/
 theorem isFiniteFree_pushforward {G : D ⥤ C} [G.IsContinuous K J]
     (φ : S ⟶ (G.sheafPushforwardContinuous RingCat.{w} K J).obj R) [IsIso φ]
@@ -87,18 +97,18 @@ theorem isFiniteFree_pushforward {G : D ⥤ C} [G.IsContinuous K J]
   let H := SheafOfModules.pushforward.{w} φ
   let e := asIso (SheafOfModules.unitToPushforwardObjUnit φ)
   have hH : IsColimit (Cofan.mk (H.obj M) fun i ↦ H.map (ι i)) :=
-    (isBilimitOfPreserves H (biconeIsBilimitOfColimitCoconeOfIsColimit hc)).isColimit
+    isColimitCofanMkObjOfIsColimit H _ _ hc
   refine (isFiniteFree_iff_exists_isColimit _ _).mpr ⟨n, fun i ↦ e.hom ≫ H.map (ι i), ⟨?_⟩⟩
   refine Cofan.IsColimit.mk _ (fun s ↦ Cofan.IsColimit.desc hH (fun i ↦ e.inv ≫ s.inj i))
     (fun s i ↦ ?_) (fun s m hm ↦ ?_)
-  · show (e.hom ≫ H.map (ι i)) ≫ _ = _
+  · change (e.hom ≫ H.map (ι i)) ≫ _ = _
     have hi := Cofan.IsColimit.fac hH (fun i ↦ e.inv ≫ s.inj i) i
     change H.map (ι i) ≫ _ = _ at hi
     rw [Category.assoc, hi, Iso.hom_inv_id_assoc]
   · refine Cofan.IsColimit.hom_ext hH _ _ fun i ↦ ?_
     have hi : (e.hom ≫ H.map (ι i)) ≫ m = s.inj i := hm i
     rw [Cofan.IsColimit.fac]
-    show H.map (ι i) ≫ m = _
+    change H.map (ι i) ≫ m = _
     simpa only [Category.assoc, Iso.inv_hom_id_assoc] using congrArg (fun k ↦ e.inv ≫ k) hi
 
 /-- **Finite local freeness is carried by restriction along a continuous cocontinuous functor of

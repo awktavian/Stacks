@@ -139,8 +139,8 @@ private lemma exists_isIntegral_isNormal_affine_nhd (Y : Scheme.{u}) [IsLocallyN
       (_ : IsOpenImmersion j) (v : V), j.base v = y := by
   obtain ⟨Z, _, _, k, _, -, z, hz⟩ := exists_isIntegral_isNormal_isClosedImmersion Y y
   obtain ⟨U, hzU⟩ := Z.isBasis_affineOpens.isOpenCover.exists_mem z
-  let V : Z.Opens := U.1
-  have _ : IsAffine V.toScheme := U.2
+  let V : Z.Opens := U.val
+  have _ : IsAffine V.toScheme := U.property
   have _ : Nonempty V.toScheme := ⟨⟨z, hzU⟩⟩
   have _ : IsIntegral V.toScheme := isIntegral_of_isOpenImmersion V.ι
   have _ : IsNormal V.toScheme := isNormal_of_isOpenImmersion V.ι

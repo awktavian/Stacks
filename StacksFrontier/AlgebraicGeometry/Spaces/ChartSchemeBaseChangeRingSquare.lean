@@ -106,7 +106,7 @@ private theorem mapmapCompEqId {C D E : Type*} [Category C] [Category D] [Catego
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-  (hrep : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.1)
+  (hrep : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.obj)
 
 /-- **The content of the chart base-change square.**  At an étale scheme `W` over the chart
 scheme of `V` the comparison isomorphism of
@@ -127,7 +127,7 @@ theorem chartSchemeBaseChangeIso_hom_app_left_comp_fst (W : chartSchemeSite B S 
         ((chartReprEquivalence B S hS V).inverse.obj W) = 𝟙 _ := by
     rw [← Equivalence.unit_app_inverse]
     simp
-  have hc12 := mapmapCompEqId (SmallEtale.chartLocalizationEquivalence B S hS Y.1 V).functor
+  have hc12 := mapmapCompEqId (SmallEtale.chartLocalizationEquivalence B S hS Y.obj V).functor
     (Over.post (smallBaseChange B S hS f hrep)) _ _ h12
   simp only [chartSchemeBaseChangeIso,
     chartSchemeBaseChangeInnerIso, Iso.trans_hom, Iso.symm_hom, NatTrans.comp_app,
@@ -180,10 +180,10 @@ theorem chartSchemeBaseChangeSharp_square_of_hom
     @SheafOfModules.comparisonComp
         (chartSchemeSite B S hS Y V) _
         (chartSchemeSite B S hS X (baseChangeChart B S hS f hrep V)) _
-        ((smallEtaleRingedSite B S hS X.1 X.2).over (baseChangeChart B S hS f hrep V)).C _
+        ((smallEtaleRingedSite B S hS X.obj X.property).over (baseChangeChart B S hS f hrep V)).C _
         (chartSchemeTopology B S hS Y V)
         (chartSchemeTopology B S hS X (baseChangeChart B S hS f hrep V))
-        ((smallEtaleRingedSite B S hS X.1 X.2).over (baseChangeChart B S hS f hrep V)).J
+        ((smallEtaleRingedSite B S hS X.obj X.property).over (baseChangeChart B S hS f hrep V)).J
         (chartSchemeBaseChange B S hS f hrep V)
         (chartSchemeEquivalence B S hS X (baseChangeChart B S hS f hrep V)).functor
         (isContinuous_chartSchemeBaseChange B S hS f hrep V)
@@ -192,36 +192,37 @@ theorem chartSchemeBaseChangeSharp_square_of_hom
         (isContinuous_chartSchemeBaseChangeComp B S hS f hrep V)
         (chartSchemeSiteStructureSheaf B S hS Y V)
         (chartSchemeSiteStructureSheaf B S hS X (baseChangeChart B S hS f hrep V))
-        (Stacks.SheafOfModules.Tensor.ringSheaf ((smallEtaleRingedSite B S hS X.1 X.2).over
+        (Stacks.SheafOfModules.Tensor.ringSheaf ((smallEtaleRingedSite B S hS X.obj X.property).over
           (baseChangeChart B S hS f hrep V)).O)
         (chartSchemeBaseChangeSharp B S hS f hrep V)
         (chartSchemeEquivSharp B S hS X (baseChangeChart B S hS f hrep V)) ≫
       (@Functor.sheafPushforwardContinuousNatTrans
         (chartSchemeSite B S hS Y V) _
-        ((smallEtaleRingedSite B S hS X.1 X.2).over (baseChangeChart B S hS f hrep V)).C _
+        ((smallEtaleRingedSite B S hS X.obj X.property).over (baseChangeChart B S hS f hrep V)).C _
         _ _
         e.hom RingCat.{u} _
         (chartSchemeTopology B S hS Y V)
-        ((smallEtaleRingedSite B S hS X.1 X.2).over (baseChangeChart B S hS f hrep V)).J
+        ((smallEtaleRingedSite B S hS X.obj X.property).over (baseChangeChart B S hS f hrep V)).J
         (isContinuous_chartSchemeLocalizationComp B S hS f hrep V)
         (isContinuous_chartSchemeBaseChangeComp B S hS f hrep V)).app
-        (Stacks.SheafOfModules.Tensor.ringSheaf ((smallEtaleRingedSite B S hS X.1 X.2).over
+        (Stacks.SheafOfModules.Tensor.ringSheaf ((smallEtaleRingedSite B S hS X.obj X.property).over
           (baseChangeChart B S hS f hrep V)).O) =
     @SheafOfModules.comparisonComp
         (chartSchemeSite B S hS Y V) _
-        ((smallEtaleRingedSite B S hS Y.1 Y.2).over V).C _
-        ((smallEtaleRingedSite B S hS X.1 X.2).over (baseChangeChart B S hS f hrep V)).C _
+        ((smallEtaleRingedSite B S hS Y.obj Y.property).over V).C _
+        ((smallEtaleRingedSite B S hS X.obj X.property).over (baseChangeChart B S hS f hrep V)).C _
         (chartSchemeTopology B S hS Y V)
-        ((smallEtaleRingedSite B S hS Y.1 Y.2).over V).J
-        ((smallEtaleRingedSite B S hS X.1 X.2).over (baseChangeChart B S hS f hrep V)).J
+        ((smallEtaleRingedSite B S hS Y.obj Y.property).over V).J
+        ((smallEtaleRingedSite B S hS X.obj X.property).over (baseChangeChart B S hS f hrep V)).J
         (chartSchemeEquivalence B S hS Y V).functor
         (Over.post (X := V) (smallBaseChange B S hS f hrep))
         (isContinuous_chartSchemeIdentification_functor B S hS Y V)
         (isContinuous_overPost_smallBaseChange B S hS f hrep V)
         (isContinuous_chartSchemeLocalizationComp B S hS f hrep V)
         (chartSchemeSiteStructureSheaf B S hS Y V)
-        (Stacks.SheafOfModules.Tensor.ringSheaf ((smallEtaleRingedSite B S hS Y.1 Y.2).over V).O)
-        (Stacks.SheafOfModules.Tensor.ringSheaf ((smallEtaleRingedSite B S hS X.1 X.2).over
+        (Stacks.SheafOfModules.Tensor.ringSheaf
+            ((smallEtaleRingedSite B S hS Y.obj Y.property).over V).O)
+        (Stacks.SheafOfModules.Tensor.ringSheaf ((smallEtaleRingedSite B S hS X.obj X.property).over
           (baseChangeChart B S hS f hrep V)).O)
         (chartSchemeEquivSharp B S hS Y V)
         (chartLocalizedSharp B S hS f hrep V) := by
@@ -242,10 +243,10 @@ theorem chartSchemeBaseChangeSharp_square :
     @SheafOfModules.comparisonComp
         (chartSchemeSite B S hS Y V) _
         (chartSchemeSite B S hS X (baseChangeChart B S hS f hrep V)) _
-        ((smallEtaleRingedSite B S hS X.1 X.2).over (baseChangeChart B S hS f hrep V)).C _
+        ((smallEtaleRingedSite B S hS X.obj X.property).over (baseChangeChart B S hS f hrep V)).C _
         (chartSchemeTopology B S hS Y V)
         (chartSchemeTopology B S hS X (baseChangeChart B S hS f hrep V))
-        ((smallEtaleRingedSite B S hS X.1 X.2).over (baseChangeChart B S hS f hrep V)).J
+        ((smallEtaleRingedSite B S hS X.obj X.property).over (baseChangeChart B S hS f hrep V)).J
         (chartSchemeBaseChange B S hS f hrep V)
         (chartSchemeEquivalence B S hS X (baseChangeChart B S hS f hrep V)).functor
         (isContinuous_chartSchemeBaseChange B S hS f hrep V)
@@ -254,36 +255,37 @@ theorem chartSchemeBaseChangeSharp_square :
         (isContinuous_chartSchemeBaseChangeComp B S hS f hrep V)
         (chartSchemeSiteStructureSheaf B S hS Y V)
         (chartSchemeSiteStructureSheaf B S hS X (baseChangeChart B S hS f hrep V))
-        (Stacks.SheafOfModules.Tensor.ringSheaf ((smallEtaleRingedSite B S hS X.1 X.2).over
+        (Stacks.SheafOfModules.Tensor.ringSheaf ((smallEtaleRingedSite B S hS X.obj X.property).over
           (baseChangeChart B S hS f hrep V)).O)
         (chartSchemeBaseChangeSharp B S hS f hrep V)
         (chartSchemeEquivSharp B S hS X (baseChangeChart B S hS f hrep V)) ≫
       (@Functor.sheafPushforwardContinuousNatTrans
         (chartSchemeSite B S hS Y V) _
-        ((smallEtaleRingedSite B S hS X.1 X.2).over (baseChangeChart B S hS f hrep V)).C _
+        ((smallEtaleRingedSite B S hS X.obj X.property).over (baseChangeChart B S hS f hrep V)).C _
         _ _
         (chartSchemeEquivalenceBaseChangeIso B S hS f hrep V).hom RingCat.{u} _
         (chartSchemeTopology B S hS Y V)
-        ((smallEtaleRingedSite B S hS X.1 X.2).over (baseChangeChart B S hS f hrep V)).J
+        ((smallEtaleRingedSite B S hS X.obj X.property).over (baseChangeChart B S hS f hrep V)).J
         (isContinuous_chartSchemeLocalizationComp B S hS f hrep V)
         (isContinuous_chartSchemeBaseChangeComp B S hS f hrep V)).app
-        (Stacks.SheafOfModules.Tensor.ringSheaf ((smallEtaleRingedSite B S hS X.1 X.2).over
+        (Stacks.SheafOfModules.Tensor.ringSheaf ((smallEtaleRingedSite B S hS X.obj X.property).over
           (baseChangeChart B S hS f hrep V)).O) =
     @SheafOfModules.comparisonComp
         (chartSchemeSite B S hS Y V) _
-        ((smallEtaleRingedSite B S hS Y.1 Y.2).over V).C _
-        ((smallEtaleRingedSite B S hS X.1 X.2).over (baseChangeChart B S hS f hrep V)).C _
+        ((smallEtaleRingedSite B S hS Y.obj Y.property).over V).C _
+        ((smallEtaleRingedSite B S hS X.obj X.property).over (baseChangeChart B S hS f hrep V)).C _
         (chartSchemeTopology B S hS Y V)
-        ((smallEtaleRingedSite B S hS Y.1 Y.2).over V).J
-        ((smallEtaleRingedSite B S hS X.1 X.2).over (baseChangeChart B S hS f hrep V)).J
+        ((smallEtaleRingedSite B S hS Y.obj Y.property).over V).J
+        ((smallEtaleRingedSite B S hS X.obj X.property).over (baseChangeChart B S hS f hrep V)).J
         (chartSchemeEquivalence B S hS Y V).functor
         (Over.post (X := V) (smallBaseChange B S hS f hrep))
         (isContinuous_chartSchemeIdentification_functor B S hS Y V)
         (isContinuous_overPost_smallBaseChange B S hS f hrep V)
         (isContinuous_chartSchemeLocalizationComp B S hS f hrep V)
         (chartSchemeSiteStructureSheaf B S hS Y V)
-        (Stacks.SheafOfModules.Tensor.ringSheaf ((smallEtaleRingedSite B S hS Y.1 Y.2).over V).O)
-        (Stacks.SheafOfModules.Tensor.ringSheaf ((smallEtaleRingedSite B S hS X.1 X.2).over
+        (Stacks.SheafOfModules.Tensor.ringSheaf
+            ((smallEtaleRingedSite B S hS Y.obj Y.property).over V).O)
+        (Stacks.SheafOfModules.Tensor.ringSheaf ((smallEtaleRingedSite B S hS X.obj X.property).over
           (baseChangeChart B S hS f hrep V)).O)
         (chartSchemeEquivSharp B S hS Y V)
         (chartLocalizedSharp B S hS f hrep V) :=

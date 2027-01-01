@@ -31,6 +31,18 @@ The derived internal Hom of an algebraic space is that of the equi-universe mode
 way.
 -/
 
+attribute [local instance] AlgebraicGeometry.RingedSite.sliceEquivTransport_additive
+attribute [local instance] AlgebraicGeometry.Space.chartModelSliceEquivalence_functor_isContinuous
+attribute [local instance] AlgebraicGeometry.Space.chartModelSliceEquivalence_inverse_isContinuous
+attribute [local instance] AlgebraicGeometry.Space.chartModelTransport_additive
+attribute [local instance] AlgebraicGeometry.Space.chartModelTransport_preservesFiniteColimits
+attribute [local instance] AlgebraicGeometry.Space.chartModelTransport_preservesFiniteLimits
+attribute [local instance] AlgebraicGeometry.Space.isIso_chartModelSliceRingMap
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleModelModulesEquivalence_functor_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -41,7 +53,6 @@ namespace AlgebraicGeometry.Space
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance] hasMapBifunctor_sheafTensor_smallEtaleModel
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : AlgebraicSpaces B S hS)
 
@@ -69,7 +80,7 @@ def smallEtaleDerivedHomothety
     (smallEtaleModelDerivedEquivalence B S hS X).inverse.map
       (((smallEtaleModelModulesEquivalence B S hS X).functor.mapDerivedCategorySingleFunctor
           0).hom.app (SheafOfModules.unit (ringedToposStructureRingSheaf B S hS X)) ≫
-        RingedSite.derivedHomothety (smallEtaleModelRingedSite B S hS X.1 X.2)
+        RingedSite.derivedHomothety (smallEtaleModelRingedSite B S hS X.obj X.property)
           ((smallEtaleModelDerivedEquivalence B S hS X).functor.obj K))
 
 /-- The homothety map of `K` is the unit of the derived equivalence with the model, followed by
@@ -82,7 +93,7 @@ lemma smallEtaleDerivedHomothety_def
         (smallEtaleModelDerivedEquivalence B S hS X).inverse.map
           (((smallEtaleModelModulesEquivalence B S hS X).functor.mapDerivedCategorySingleFunctor
               0).hom.app (SheafOfModules.unit (ringedToposStructureRingSheaf B S hS X)) ≫
-            RingedSite.derivedHomothety (smallEtaleModelRingedSite B S hS X.1 X.2)
+            RingedSite.derivedHomothety (smallEtaleModelRingedSite B S hS X.obj X.property)
               ((smallEtaleModelDerivedEquivalence B S hS X).functor.obj K)) := rfl
 
 section Generic
@@ -115,7 +126,7 @@ is. -/
 theorem isIso_smallEtaleDerivedHomothety_iff
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))) :
     IsIso (smallEtaleDerivedHomothety B S hS X K) ↔
-      IsIso (RingedSite.derivedHomothety (smallEtaleModelRingedSite B S hS X.1 X.2)
+      IsIso (RingedSite.derivedHomothety (smallEtaleModelRingedSite B S hS X.obj X.property)
         ((smallEtaleModelDerivedEquivalence B S hS X).functor.obj K)) :=
   isIso_comp_inverse_map_comp_iff _
     ((smallEtaleModelDerivedEquivalence B S hS X).unitIso.app _)
@@ -126,11 +137,12 @@ theorem isIso_smallEtaleDerivedHomothety_iff
 the model of `K` is, for any functor `G` out of the derived category of the model. -/
 theorem isIso_map_functor_map_smallEtaleDerivedHomothety_iff {D : Type*} [Category D]
     (G : DerivedCategory (SheafOfModules.{u}
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleModelRingedSite B S hS X.1 X.2).O)) ⥤ D)
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleModelRingedSite B S hS X.obj X.property).O)) ⥤ D)
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))) :
     IsIso (G.map ((smallEtaleModelDerivedEquivalence B S hS X).functor.map
         (smallEtaleDerivedHomothety B S hS X K))) ↔
-      IsIso (G.map (RingedSite.derivedHomothety (smallEtaleModelRingedSite B S hS X.1 X.2)
+      IsIso (G.map (RingedSite.derivedHomothety (smallEtaleModelRingedSite B S hS X.obj X.property)
         ((smallEtaleModelDerivedEquivalence B S hS X).functor.obj K))) :=
   isIso_map_functor_map_comp_inverse_map_comp_iff _ G
     ((smallEtaleModelDerivedEquivalence B S hS X).unitIso.app _)
@@ -140,7 +152,7 @@ theorem isIso_map_functor_map_smallEtaleDerivedHomothety_iff {D : Type*} [Catego
 /-- **The homothety map and étale charts.** For an étale chart `φ : U ⟶ X` and `K` in
 `D(𝒪_X)`, `Lφ^*` of the homothety map `𝒪_X ⟶ R𝓗om(K, K)` is invertible exactly when the
 homothety map `𝒪_U ⟶ R𝓗om(Lφ^* K, Lφ^* K)` is. -/
-theorem isIso_map_smallEtaleDerivedHomothety_chartToSpace_iff (A : SmallEtale B S hS X.1)
+theorem isIso_map_smallEtaleDerivedHomothety_chartToSpace_iff (A : SmallEtale B S hS X.obj)
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))) :
     IsIso ((smallEtaleDerivedModulePullback B S hS (chartToSpace B S hS X A)).map
         (smallEtaleDerivedHomothety B S hS X K)) ↔
@@ -152,26 +164,27 @@ theorem isIso_map_smallEtaleDerivedHomothety_chartToSpace_iff (A : SmallEtale B 
   let eX := smallEtaleModelDerivedEquivalence B S hS X
   let D := chartModelDerivedIso B S hS X A
   let T := (chartModelTransport B S hS X A).mapDerivedCategory
-  let U : (smallEtaleModelRingedSite B S hS X.1 X.2).C :=
-    (smallEtaleModelEquivalence B S hS X.1).inverse.obj A
+  let U : (smallEtaleModelRingedSite B S hS X.obj X.property).C :=
+    (smallEtaleModelEquivalence B S hS X.obj).inverse.obj A
   have : ∀ (K₁ K₂ : HomologicalComplex (SheafOfModules.{u}
       (Stacks.SheafOfModules.Tensor.ringSheaf.{u, u, u}
-        ((smallEtaleModelRingedSite B S hS X.1 X.2).O.over U))) (ComplexShape.up ℤ)),
+        ((smallEtaleModelRingedSite B S hS X.obj X.property).O.over U))) (ComplexShape.up ℤ)),
       HomologicalComplex.HasMapBifunctor K₁ K₂
         (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-          ((smallEtaleModelRingedSite B S hS X.1 X.2).O.over U)) (ComplexShape.up ℤ) :=
+          ((smallEtaleModelRingedSite B S hS X.obj X.property).O.over U)) (ComplexShape.up ℤ) :=
     fun K₁ K₂ => hasMapBifunctor_sheafTensor_smallEtaleModelOver B S hS U K₁ K₂
   exact (NatIso.isIso_map_iff P _).trans <|
     (isIso_iff_of_reflects_iso _ eU.functor).symm.trans <|
     (NatIso.isIso_map_iff D _).trans <|
     (isIso_map_functor_map_smallEtaleDerivedHomothety_iff B S hS X T K).trans <|
     (RingedSite.isIso_map_derivedHomothety_sliceEquivTransport_iff
-      (X := smallEtaleModelRingedSite B S hS X.1 X.2)
-      (Y := smallEtaleModelRingedSite B S hS (chartSpace B S hS X A).1 (chartSpace B S hS X A).2)
+      (X := smallEtaleModelRingedSite B S hS X.obj X.property)
+      (Y := smallEtaleModelRingedSite B S hS (chartSpace B S hS X A).obj
+          (chartSpace B S hS X A).property)
       U
       (chartModelSliceEquivalence B S hS X A) (chartModelSliceRingMap B S hS X A)
       (hl := Stacks.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteLimits _)
-      (hc := Stacks.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteColimits _)
+      (hc := Stacks.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteColimits.{u, u, u, u} U)
       (eX.functor.obj K)).trans <|
     (RingedSite.isIso_derivedHomothety_iff_of_iso _
       (eU.functor.mapIso (P.app K) ≪≫ D.app K).symm).trans <|

@@ -162,7 +162,7 @@ def factorizationPresheaf : (BigFppfOver B (Spec (.of Λ)) hS)ᵒᵖ ⥤ Type u 
   map {T T'} e := TypeCat.ofHom
     (fun x : {_x : PUnit.{u + 1} //
         FactorsThroughPuncturedCoprod 𝔪 C (structureHom B hS T.unop)} =>
-      (⟨x.1, (structureHom_comp B hS e.unop) ▸ x.2.comp e.unop.left.hom⟩ :
+      (⟨x.val, (structureHom_comp B hS e.unop) ▸ x.property.comp e.unop.left.hom⟩ :
         {_x : PUnit.{u + 1} //
           FactorsThroughPuncturedCoprod 𝔪 C (structureHom B hS T'.unop)}))
   map_id _ := rfl
@@ -203,7 +203,7 @@ variable {𝔪 C B hS} in
 theorem factors_of_obj (X : (factorizationCategory 𝔪 C B hS).val.obj) :
     FactorsThroughPuncturedCoprod 𝔪 C
       (structureHom B hS ((factorizationCategory 𝔪 C B hS).val.p.obj X)) :=
-  X.fiber.as.2
+  X.fiber.as.property
 
 /-- **Objects of `𝒳 = 𝒮_F`.** There is an object of `𝒳` over `T` exactly when `T → S`
 factors through `S' = (S ∖ {𝔪}) ⨿ Spec C`. -/

@@ -123,7 +123,7 @@ public theorem primePoly_monic (hp : p ≠ 0) : (primePoly B p lam).Monic := by
 public theorem primePoly_natDegree [Nontrivial (XiAlg B)] :
     (primePoly B p lam).natDegree = p := by
   rw [primePoly_eq]
-  exact Polynomial.natDegree_X_pow_sub_C
+  exact Polynomial.natDegree_X_pow_sub_C _
 
 /-- The ring `B[z]⟨ξ⟩/(ξ - (z^p - λ))` of Tag 07N1, written as `B⟨ξ⟩[z]/(z^p - ξ - λ)`. -/
 public abbrev primeRing : Type u := AdjoinRoot (primePoly B p lam)

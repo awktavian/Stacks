@@ -41,7 +41,7 @@ hypothesis called `hIF` until it was proved.
 * `AlgebraicGeometry.RingedToposHom.isLocallyRinged_relocalized`: the same for the relocalized
   morphism of [Stacks Project, Tag 04J8], since its second factor — the relocalization morphism
   of [Stacks Project, Tag 04J4] — is locally ringed outright
-  (`AlgebraicGeometry.RingedTopos.relocalizationMorphism_isLocallyRinged`) and a composite of
+  (`AlgebraicGeometry.RingedSite.sheafRelocalizationMorphism_isLocallyRinged`) and a composite of
   locally ringed morphisms is locally ringed ([Stacks Project, Tag 04IG]).
 
 Neither statement carries a `@[stacks …]` attribute.  Registering clause (3) of Stacks 04IH at
@@ -55,13 +55,14 @@ The square is produced by `CategoryTheory.IsPullback.of_iso` out of the `j_F⁻�
 units square of `f`, with the two left-hand corners moved by the components of
 `inverseImageCompLocalizationIso` at the units subsheaf of `Y` and at the underlying sheaf of
 sets of `O'`; the comparison of the two left columns is that isomorphism's own naturality at
-`AlgebraicGeometry.RingedTopos.unitsι`, and the comparison of the two bottom arrows is
+`AlgebraicGeometry.RingedSite.unitsι`, and the comparison of the two bottom arrows is
 `localized_fSharpInverseImage_forget`.
 
 Two spellings have to be kept apart, and the proof is written in terms rather than in `simp`
-for that reason.  `(X.localizationMorphism F).toToposHom.inverseImage.obj (X.forgetRing.obj X.O)`
-and `(X.localizedRingedTopos F).forgetRing.obj (X.localizedRingedTopos F).O` are equal by `rfl`
-but not syntactically, so `simp only [Category.comp_id]` on a goal mentioning both reports the
+for that reason.
+`(X.sheafLocalizationMorphism F).toToposHom.inverseImage.obj (X.forgetRing.obj X.O)` and
+`(X.localizedRingedTopos F).forgetRing.obj (X.localizedRingedTopos F).O` are equal by `rfl` but
+not syntactically, so `simp only [Category.comp_id]` on a goal mentioning both reports the
 goal as not type-correct at `implicit` transparency; `Category.comp_id _` applied as a term
 instead goes through, because it is elaborated against the spelling already in the goal.
 
@@ -82,13 +83,13 @@ property and the adjunct in one step, leaving `CategoryTheory.Functor.Monoidal.�
 exactness of `f⁻¹` and nothing else.
 
 There is only one universal property to cancel through the lower shriek; in particular
-`AlgebraicGeometry.RingedTopos.localizationInverseImageIso` is not a second one: in the transport
+`AlgebraicGeometry.RingedSite.localizationInverseImageIso` is not a second one: in the transport
 (`Stacks.CategoryTheory.homEquiv_beckChevalley_transport`) the identification
 `λ_F : j_F⁻¹ ⋙ Φ_F ≅ toOver F` enters the inverse-image square as its inverse and the
 direct-image square as itself, so the two cancel against each other by `Iso.inv_hom_id_app`, and
 `λ_G` enters only through its naturality.  Nothing has to be known about either identification
 beyond that, which is why the argument never looks inside
-`AlgebraicGeometry.RingedTopos.localizationEquivalence`, a `Classical.choose`.
+`AlgebraicGeometry.RingedSite.localizationEquivalence`, a `Classical.choose`.
 
 ## References
 
@@ -109,8 +110,8 @@ universe v u
 
 namespace AlgebraicGeometry.RingedToposHom
 
-attribute [local instance] AlgebraicGeometry.RingedTopos.isContinuous_elementPostcomp
-  AlgebraicGeometry.RingedTopos.isCocontinuous_elementPostcomp
+attribute [local instance] AlgebraicGeometry.RingedSite.isContinuous_elementPostcomp
+  AlgebraicGeometry.RingedSite.isCocontinuous_elementPostcomp
   AlgebraicGeometry.hasSheafCompose_forget_ringCat
   AlgebraicGeometry.hasSheafCompose_forget_commRingCat
   Stacks.hasSheafCompose_forget₂_commRingCat
@@ -126,17 +127,17 @@ The bottom arrow is the structure map of `(f')♯` by
 `AlgebraicGeometry.RingedToposHom.localized_fSharpInverseImage_forget`, Stacks 04IF's
 structure-map identity.
 
-This is stated for ringed topoi in `RingedTopos.{v, u, v}` over essentially small sites, with
+This is stated for ringed topoi in `RingedSite.{u, v, v}` over essentially small sites, with
 every binder in the signature: the clause-(7) registration
 `AlgebraicGeometry.RingedToposHom.localized_isLocallyRinged` of
 `StacksFrontier/AlgebraicGeometry/Recovery04IH/LocalizedMorphismsLocallyRinged.lean` is the special
-case `RingedTopos.{u, u, u}`, which does not reach the small étale ringed topoi
-(`RingedTopos.{u, u + 1, u}`) that `AlgebraicGeometry.Space.chartRelocalized` needs.
+case `RingedSite.{u, u, u}`, which does not reach the small étale ringed topoi
+(`RingedSite.{u + 1, u, u}`) that `AlgebraicGeometry.Space.chartRelocalized` needs.
 
 This carries no attribute: registering clause (3) of [Stacks Project, Tag 04IH] at the level of
 ringed topoi belongs with that tag's other registrations.  The clause for a morphism of ringed
 *sites* is `AlgebraicGeometry.RingedSite.Hom.localized_isLocallyRinged_sites`. -/
-theorem isLocallyRinged_localized {X Y : RingedTopos.{v, u, v}} [EssentiallySmall.{v} X.C]
+theorem isLocallyRinged_localized {X Y : RingedSite.{u, v, v}} [EssentiallySmall.{v} X.C]
     [EssentiallySmall.{v} Y.C] (f : RingedToposHom X Y) (G : Y.Topos) (hf : f.IsLocallyRinged) :
     (f.localized G).IsLocallyRinged := by
   have hIF := f.localized_fSharpInverseImage_forget G
@@ -144,22 +145,23 @@ theorem isLocallyRinged_localized {X Y : RingedTopos.{v, u, v}} [EssentiallySmal
   -- was proved; the proof below is unchanged.
   obtain ⟨t, ht⟩ := hf
   have hmap := ht.map
-    (X.localizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage
-  have hnat := (f.inverseImageCompLocalizationIso G).hom.naturality (RingedTopos.unitsι Y)
-  refine ⟨(f.inverseImageCompLocalizationIso G).inv.app (RingedTopos.units Y) ≫
-    (X.localizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage.map t, ?_⟩
+    (X.sheafLocalizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage
+  have hnat := (f.inverseImageCompLocalizationIso G).hom.naturality (RingedSite.unitsι Y)
+  refine ⟨(f.inverseImageCompLocalizationIso G).inv.app (RingedSite.units Y) ≫
+    (X.sheafLocalizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage.map t,
+    ?_⟩
   refine hmap.of_iso
-    ((f.inverseImageCompLocalizationIso G).app (RingedTopos.units Y))
+    ((f.inverseImageCompLocalizationIso G).app (RingedSite.units Y))
     (Iso.refl _)
     ((f.inverseImageCompLocalizationIso G).app (Y.forgetRing.obj Y.O))
     (Iso.refl _) ?_ ?_ ?_ ?_
   · exact (Category.comp_id _).trans
-      (((f.inverseImageCompLocalizationIso G).app (RingedTopos.units Y)).hom_inv_id_assoc _).symm
+      (((f.inverseImageCompLocalizationIso G).app (RingedSite.units Y)).hom_inv_id_assoc _).symm
   · exact hnat
   · exact (Category.comp_id _).trans (Category.id_comp _).symm
   · refine Eq.trans (Category.comp_id _) ?_
     refine Eq.trans (congrArg
-      (X.localizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage.map
+      (X.sheafLocalizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage.map
         (fSharpInverseImage_forget_homEquiv f)).symm ?_
     refine Eq.trans hIF.symm ?_
     exact congrArg (fun z ↦ (f.inverseImageCompLocalizationIso G).hom.app
@@ -171,22 +173,22 @@ theorem isLocallyRinged_localized {X Y : RingedTopos.{v, u, v}} [EssentiallySmal
 `AlgebraicGeometry.RingedToposHom.relocalized` is by definition the composite of Stacks 04IF's
 localized morphism with the relocalization morphism of [Stacks Project, Tag 04J4], and the
 second factor is locally ringed outright
-(`AlgebraicGeometry.RingedTopos.relocalizationMorphism_isLocallyRinged`, whose structure map is
+(`AlgebraicGeometry.RingedSite.sheafRelocalizationMorphism_isLocallyRinged`, whose structure map is
 the identity on underlying sheaves of sets).  So this is
 `AlgebraicGeometry.RingedToposHom.isLocallyRinged_localized` pasted with [Stacks Project,
-Tag 04IG].  Its special case `RingedTopos.{u, u, u}` is
+Tag 04IG].  Its special case `RingedSite.{u, u, u}` is
 `AlgebraicGeometry.RingedToposHom.relocalized_isLocallyRinged`.
 
 This carries no attribute, for the same reason. -/
-theorem isLocallyRinged_relocalized {X Y : RingedTopos.{v, u, v}} [EssentiallySmall.{v} X.C]
+theorem isLocallyRinged_relocalized {X Y : RingedSite.{u, v, v}} [EssentiallySmall.{v} X.C]
     [EssentiallySmall.{v} Y.C] (f : RingedToposHom X Y) (G : Y.Topos) {F : X.Topos}
     (s : F ⟶ f.toToposHom.inverseImage.obj G) (hf : f.IsLocallyRinged) :
     (f.relocalized s).IsLocallyRinged :=
   isLocallyRinged_comp (X := X.localizedRingedTopos F)
     (Y := X.localizedRingedTopos (f.toToposHom.inverseImage.obj G))
-    (Z := Y.localizedRingedTopos G) (f.localized G) (X.relocalizationMorphism s)
+    (Z := Y.localizedRingedTopos G) (f.localized G) (X.sheafRelocalizationMorphism s)
     (f.isLocallyRinged_localized G hf)
-    (X.relocalizationMorphism_isLocallyRinged s)
+    (X.sheafRelocalizationMorphism_isLocallyRinged s)
 
 end AlgebraicGeometry.RingedToposHom
 

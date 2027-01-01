@@ -50,7 +50,7 @@ theorem Ideal.map_le_ringJacobson_of_add_mem (h : ∀ s ∈ S, ∀ i ∈ I, s + 
   obtain ⟨⟨i, t⟩, hit⟩ := (IsLocalization.mem_map_algebraMap_iff S A_S).1 hz
   refine isUnit_of_mul_isUnit_left (y := algebraMap A A_S t) ?_
   rw [add_mul, one_mul, hit, ← map_add]
-  exact IsLocalization.map_units A_S ⟨(t : A) + (i : A), h t t.2 i i.2⟩
+  exact IsLocalization.map_units A_S ⟨(t : A) + (i : A), h t t.property i i.property⟩
 
 /-- Localizing the submodule `I • ⊤` gives the extended ideal acting on the localized module.
 

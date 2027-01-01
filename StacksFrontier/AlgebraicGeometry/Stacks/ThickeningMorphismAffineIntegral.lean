@@ -225,7 +225,7 @@ theorem isAffineHom_inner_iff_outer (m : ThickeningMorphism i j hi hj) :
       Space.affineMorphismProperty B S hS (a ≫ b) → Space.closedImmersionProperty B S hS a →
         Space.surjectiveMorphismProperty B S hS a → Space.affineMorphismProperty B S hS b :=
     fun {A C D} a b hab hci hsurj =>
-      Space.isAffineHom_of_comp_of_isClosedImmersion_of_isSurjective B S hS C.2 D.2
+      Space.isAffineHom_of_comp_of_isClosedImmersion_of_isSurjective B S hS C.property D.property
         a.hom b.hom hci hsurj hab
   simpa only [exists_prop] using exists_hasRelativeProperty_inner_iff_outer B S hS m
     (Space.affineMorphismProperty B S hS) hcancel (isAffineHom_of_isThickening B S hS hi)
@@ -246,8 +246,8 @@ theorem isIntegralHom_inner_iff_outer (m : ThickeningMorphism i j hi hj) :
       Space.integralMorphismProperty B S hS (a ≫ b) → Space.closedImmersionProperty B S hS a →
         Space.surjectiveMorphismProperty B S hS a → Space.integralMorphismProperty B S hS b :=
     fun {A C D} a b hab hci hsurj =>
-      Space.isIntegralHom_of_comp_of_isClosedImmersion_of_isSurjective B S hS A.2 C.2 D.2
-        a.hom b.hom hci hsurj hab
+      Space.isIntegralHom_of_comp_of_isClosedImmersion_of_isSurjective B S hS A.property C.property
+        D.property a.hom b.hom hci hsurj hab
   exact exists_hasRelativeProperty_inner_iff_outer B S hS m
     (Space.integralMorphismProperty B S hS) hcancel
     (hasRelativeProperty_integral_of_isThickening B S hS hi)

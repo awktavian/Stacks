@@ -57,7 +57,7 @@ variable {O : Type u} [CommRing O]
 /-- The length of the localization of `O` at a minimal prime, as an integer: the multiplicity of
 the branch through that minimal prime. -/
 def minimalPrimeLength (p : minimalPrimes O) : ℤ :=
-  haveI : (p : Ideal O).IsPrime := p.2.1.1
+  haveI : (p : Ideal O).IsPrime := p.property.1.1
   ((Module.length (Localization.AtPrime (p : Ideal O))
     (Localization.AtPrime (p : Ideal O))).toNat : ℤ)
 
@@ -75,12 +75,13 @@ theorem ord_toNat_eq_finsum_minimalPrimeLength_mul (hdim : ringKrullDim O = 1) {
   have : Ring.KrullDimLE 1 O := Stacks.Chow.krullDimLE_one_of_ringKrullDim_eq_one hdim
   have : Fintype (minimalPrimes O) := (minimalPrimes.finite_of_isNoetherianRing O).fintype
   have h := Stacks.Chow.ord_eq_finsum_minimalPrimes_mul_length hdim hx
-  let g : minimalPrimes O → PrimeSpectrum O := fun p => ⟨p, p.2.1.1⟩
+  let g : minimalPrimes O → PrimeSpectrum O := fun p => ⟨p, p.property.1.1⟩
   have hg : Function.Injective g := fun p q hpq =>
     Subtype.ext (congrArg PrimeSpectrum.asIdeal hpq)
   have himage : {q : PrimeSpectrum O | q.asIdeal ∈ minimalPrimes O} = g '' Set.univ := by
     ext q
-    exact ⟨fun hq => ⟨⟨q.asIdeal, hq⟩, Set.mem_univ _, rfl⟩, by rintro ⟨p, -, rfl⟩; exact p.2⟩
+    exact ⟨fun hq => ⟨⟨q.asIdeal, hq⟩, Set.mem_univ _, rfl⟩,
+        by rintro ⟨p, -, rfl⟩; exact p.property⟩
   rw [himage, finsum_mem_image hg.injOn, finsum_mem_univ, finsum_eq_sum_of_fintype] at h
   have hne := Ring.ord_ne_top hx
   rw [h] at hne
@@ -103,8 +104,8 @@ theorem ordTotalFracInt_eq_finsum_minimalPrimeLength_mul_minimalPrimeOrd
   classical
   obtain ⟨a, b, rfl⟩ := exists_mk'_eq_of_isUnit (A := O) hf
   have : Fintype (minimalPrimes O) := (minimalPrimes.finite_of_isNoetherianRing O).fintype
-  rw [ordTotalFracInt_mk' O a b hf, ord_toNat_eq_finsum_minimalPrimeLength_mul hdim a.2,
-    ord_toNat_eq_finsum_minimalPrimeLength_mul hdim b.2, finsum_eq_sum_of_fintype,
+  rw [ordTotalFracInt_mk' O a b hf, ord_toNat_eq_finsum_minimalPrimeLength_mul hdim a.property,
+    ord_toNat_eq_finsum_minimalPrimeLength_mul hdim b.property, finsum_eq_sum_of_fintype,
     finsum_eq_sum_of_fintype, finsum_eq_sum_of_fintype, ← Finset.sum_sub_distrib]
   refine Finset.sum_congr rfl fun p _ => ?_
   rw [minimalPrimeOrd_mk', mul_sub]
@@ -191,11 +192,11 @@ theorem ordTotalFracInt_map_of_flatHom_toNat {A A' : Type*} [CommRing A] [CommRi
   have hmap : IsLocalization.map (M := A⁰) (T := A'⁰) Q' φ
         (nonZeroDivisors_le_comap_of_flatHom hflat) (IsLocalization.mk' Q (a : A) b) =
       IsLocalization.mk' Q' (φ (a : A))
-        (⟨φ (b : A), map_mem_nonZeroDivisors_of_flatHom hflat b.2⟩ : A'⁰) :=
+        (⟨φ (b : A), map_mem_nonZeroDivisors_of_flatHom hflat b.property⟩ : A'⁰) :=
     IsLocalization.map_mk' ..
   rw [ordTotalFracInt_congr A' _ (hmap ▸ hx.map _) hmap,
-    ordTotalFracInt_mk' A' ⟨_, map_mem_nonZeroDivisors_of_flatHom hflat a.2⟩
-      ⟨_, map_mem_nonZeroDivisors_of_flatHom hflat b.2⟩ _, ordTotalFracInt_mk' A a b hx]
+    ordTotalFracInt_mk' A' ⟨_, map_mem_nonZeroDivisors_of_flatHom hflat a.property⟩
+      ⟨_, map_mem_nonZeroDivisors_of_flatHom hflat b.property⟩ _, ordTotalFracInt_mk' A a b hx]
   have key (y : A⁰) : ((Ring.ord A' (φ (y : A))).toNat : ℤ) =
       ((Module.length A' (A' ⧸ Ideal.map φ (IsLocalRing.maximalIdeal A))).toNat : ℤ) *
         ((Ring.ord A (y : A)).toNat : ℤ) := by

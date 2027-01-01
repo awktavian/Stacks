@@ -98,12 +98,12 @@ lemma Scheme.Hom.ker_imageι_comp (f : X ⟶ Y) (q : Y ⟶ Z) :
 open of the target along the closed embedding `AlgebraicGeometry.Scheme.Hom.imageι`. -/
 noncomputable def Scheme.Hom.imageAffineOpens (f : X ⟶ Y) (U : Y.affineOpens) :
     f.image.affineOpens :=
-  ⟨f.imageι ⁻¹ᵁ U.1, U.2.preimage f.imageι⟩
+  ⟨f.imageι ⁻¹ᵁ U.val, U.property.preimage f.imageι⟩
 
 /-- The opens `Scheme.Hom.imageAffineOpens f U`, for `U` ranging over the affine opens of the
 target, cover the scheme-theoretic image of `f`. -/
 lemma Scheme.Hom.iSup_imageAffineOpens (f : X ⟶ Y) :
-    ⨆ U : Y.affineOpens, (f.imageAffineOpens U).1 = ⊤ :=
+    ⨆ U : Y.affineOpens, (f.imageAffineOpens U).val = ⊤ :=
   f.imageι.iSup_preimage_eq_top (iSup_affineOpens_eq_top Y)
 
 /-- The canonical morphism from the source to the scheme-theoretic image has trivial kernel:

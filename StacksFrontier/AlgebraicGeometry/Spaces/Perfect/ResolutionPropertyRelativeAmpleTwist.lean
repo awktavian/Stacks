@@ -90,6 +90,8 @@ steps of its proof.
 * [Stacks Project, Tag 03M1](https://stacks.math.columbia.edu/tag/03M1)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.isQuasicoherentOnSite_intTensorPowModule
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.MonoidalCategory Opposite
@@ -102,7 +104,7 @@ attribute [local instance] modulesMonoidalCategory
 attribute [local instance] Stacks.SheafInternalHom.schemeMonoidalCategory
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : AlgebraicSpaces B S hS)
-  (L : Modules.{u, u} B S hS X.1 X.2) [IsInvertibleModule X L]
+  (L : Modules.{u, u} B S hS X.obj X.property) [IsInvertibleModule X L]
 
 /-! ### The module theory of a twist by a tensor power -/
 
@@ -116,13 +118,13 @@ of two quasi-coherent modules is quasi-coherent by
 `AlgebraicGeometry.Space.isQuasicoherentOnSite_tensorObj`, and
 `AlgebraicGeometry.Space.modulesTensorObjIso` identifies that tensor product with this one. -/
 theorem isQuasicoherentOnSite_sheafTensor_intTensorPowModule
-    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite] (n : ℤ) :
+    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite] (n : ℤ) :
     (((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-      (structureSheaf B S hS X.1 X.2)).obj F).obj
+      (structureSheaf B S hS X.obj X.property)).obj F).obj
         (intTensorPowModule B S hS X L n)).IsQuasicoherentOnSite :=
   SheafOfModules.IsQuasicoherentOnSite.of_iso
-    (modulesTensorObjIso B S hS X.1 X.2 F (intTensorPowModule B S hS X L n))
-    (isQuasicoherentOnSite_tensorObj B S hS X.1 X.2 F (intTensorPowModule B S hS X L n))
+    (modulesTensorObjIso B S hS X.obj X.property F (intTensorPowModule B S hS X L n))
+    (isQuasicoherentOnSite_tensorObj B S hS X.obj X.property F (intTensorPowModule B S hS X L n))
 
 /-- **Every integer tensor power of an invertible `𝒪_X`-module is finite locally free.**  The
 power is invertible by Stacks 01CT (`AlgebraicGeometry.SheafOfModules.isInvertible_tensorPow`),
@@ -132,8 +134,9 @@ rank one by Stacks 0B8Q
 theorem isFiniteLocallyFreeOnSite_intTensorPowModule (n : ℤ) :
     SheafOfModules.IsFiniteLocallyFreeOnSite (intTensorPowModule B S hS X L n) :=
   (isFiniteLocallyFreeOfRank_one_of_isInvertible B S hS X (intTensorPowModule B S hS X L n)
-    (AlgebraicGeometry.SheafOfModules.isInvertible_tensorPow (structureSheaf B S hS X.1 X.2).obj
-      (structureRingPresheaf_isSheaf B S hS X.1 X.2) L n)).isFiniteLocallyFreeOnSite
+    (AlgebraicGeometry.SheafOfModules.isInvertible_tensorPow
+        (structureSheaf B S hS X.obj X.property).obj
+      (structureRingPresheaf_isSheaf B S hS X.obj X.property) L n)).isFiniteLocallyFreeOnSite
 
 /-! ### Steps 1–3: the chart sections of a twist -/
 
@@ -145,16 +148,17 @@ isomorphic to the chart restriction `AlgebraicGeometry.Space.restrictToChartSche
 This is `AlgebraicGeometry.Space.chartRestrictionSchemeModuleTensorPowModuleIso` reversed,
 followed by `AlgebraicGeometry.Space.restrictToChart_eq_restrictToChartScheme`, which identifies
 the two parallel restrictions of a module to the chart's scheme. -/
-def restrictToChartSchemeSheafTensorIntTensorPowModuleIso (A : SmallEtale B S hS X.1)
-    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite] (n : ℤ) :
+def restrictToChartSchemeSheafTensorIntTensorPowModuleIso (A : SmallEtale B S hS X.obj)
+    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite] (n : ℤ) :
     (chartRestrictionSchemeModule B S hS X F A ⊗
         Stacks.Ample.tensorPowModule (chartScheme A)
           (chartRestrictionSchemeModule B S hS X L A) n) ≅
-      restrictToChartScheme B S hS X.1 X.2
+      restrictToChartScheme B S hS X.obj X.property
         (((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-          (structureSheaf B S hS X.1 X.2)).obj F).obj (intTensorPowModule B S hS X L n)) A :=
+          (structureSheaf B S hS X.obj X.property)).obj F).obj
+              (intTensorPowModule B S hS X L n)) A :=
   (chartRestrictionSchemeModuleTensorPowModuleIso B S hS X L A F n).symm ≪≫
-    eqToIso (restrictToChart_eq_restrictToChartScheme B S hS X.2 _ A)
+    eqToIso (restrictToChart_eq_restrictToChartScheme B S hS X.property _ A)
 
 /-- **Steps 1–3 of the remaining proof of Stacks 0GUT.**  Let `L` be an invertible `𝒪_X`-module
 whose restriction to the scheme of an étale chart `A` is ample, and let `𝓕` be a quasi-coherent
@@ -175,26 +179,26 @@ generating sections are carried to the chart restriction of the twist along
 chart which step 3 itself produces are not used: the index type is all that is transported, and
 the sections over the chart are re-chosen from the global sections of the chart restriction. -/
 theorem exists_chartSections_hgen_sheafTensor_intTensorPowModule_of_isAmple
-    (A : SmallEtale B S hS X.1)
+    (A : SmallEtale B S hS X.obj)
     (hamp : Stacks.Ample.IsAmple (chartScheme A) (chartRestrictionSchemeModule B S hS X L A))
-    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite]
+    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite]
     (hFft : SheafOfModules.IsFiniteTypeOnSite F) :
     ∃ n₀ : ℤ, ∀ n : ℤ, n₀ ≤ n →
       ∃ (I : Type u) (_ : Finite I)
         (a : I → (((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-          (structureSheaf B S hS X.1 X.2)).obj F).obj
+          (structureSheaf B S hS X.obj X.property)).obj F).obj
             (intTensorPowModule B S hS X L n)).val.obj (op A)),
         ∀ O : (chartScheme A).Opens, IsAffineOpen O →
-          ∀ y : (restrictToChartScheme B S hS X.1 X.2
+          ∀ y : (restrictToChartScheme B S hS X.obj X.property
               (((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-                (structureSheaf B S hS X.1 X.2)).obj F).obj
+                (structureSheaf B S hS X.obj X.property)).obj F).obj
                   (intTensorPowModule B S hS X L n)) A).val.obj (op O),
             y ∈ Submodule.span ((chartScheme A).ringCatSheaf.obj.obj (op O))
               (Set.range fun i => chartSectionsToRestrict X _ A O
                 ((((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-                  (structureSheaf B S hS X.1 X.2)).obj F).obj
+                  (structureSheaf B S hS X.obj X.property)).obj F).obj
                     (intTensorPowModule B S hS X L n)).val.map
-                  (openChartInclusion B S hS X.1 A O).op (a i))) := by
+                  (openChartInclusion B S hS X.obj A O).op (a i))) := by
   obtain ⟨n₀, hn₀⟩ :=
     exists_generatingSections_chartTwistSections_of_isAmple B S hS X L A hamp F hFft
   refine ⟨n₀, fun n hn => ?_⟩
@@ -215,13 +219,13 @@ which `AlgebraicGeometry.Space.isFiniteLocallyFreeOnSite_tensorObj` is stated.
 The bridge between the two tensor products is `AlgebraicGeometry.Space.modulesTensorObjIso` and
 the untwisting isomorphism is
 `AlgebraicGeometry.Space.sheafTensorIntTensorPowUntwistIso`. -/
-def sheafTensorIntTensorPowUntwistMap (F G : Modules.{u, u} B S hS X.1 X.2) (n : ℤ)
+def sheafTensorIntTensorPowUntwistMap (F G : Modules.{u, u} B S hS X.obj X.property) (n : ℤ)
     (ψ : G ⟶ (((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-      (structureSheaf B S hS X.1 X.2)).obj F).obj (intTensorPowModule B S hS X L n))) :
+      (structureSheaf B S hS X.obj X.property)).obj F).obj (intTensorPowModule B S hS X L n))) :
     G ⊗ intTensorPowModule B S hS X L (-n) ⟶ F :=
-  (modulesTensorObjIso B S hS X.1 X.2 G (intTensorPowModule B S hS X L (-n))).hom ≫
+  (modulesTensorObjIso B S hS X.obj X.property G (intTensorPowModule B S hS X L (-n))).hom ≫
     (((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-      (structureSheaf B S hS X.1 X.2)).map ψ).app (intTensorPowModule B S hS X L (-n))) ≫
+      (structureSheaf B S hS X.obj X.property)).map ψ).app (intTensorPowModule B S hS X L (-n))) ≫
     (sheafTensorIntTensorPowUntwistIso B S hS X L F n).hom
 
 /-- **Step 6 of the remaining proof of Stacks 0GUT: untwisting preserves surjectivity.**  If
@@ -231,9 +235,9 @@ def sheafTensorIntTensorPowUntwistMap (F G : Modules.{u, u} B S hS X.1 X.2) (n :
 Tensoring by `L^{⊗ -n}` is an equivalence, hence preserves epimorphisms
 (`AlgebraicGeometry.Space.epi_sheafTensor_map_app_intTensorPowModule_iff`), and the two
 isomorphisms the untwisted morphism is composed with are epimorphisms. -/
-theorem epi_sheafTensorIntTensorPowUntwistMap (F G : Modules.{u, u} B S hS X.1 X.2) (n : ℤ)
+theorem epi_sheafTensorIntTensorPowUntwistMap (F G : Modules.{u, u} B S hS X.obj X.property) (n : ℤ)
     (ψ : G ⟶ (((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-      (structureSheaf B S hS X.1 X.2)).obj F).obj (intTensorPowModule B S hS X L n)))
+      (structureSheaf B S hS X.obj X.property)).obj F).obj (intTensorPowModule B S hS X L n)))
     (hψ : Epi ψ) :
     Epi (sheafTensorIntTensorPowUntwistMap B S hS X L F G n ψ) :=
   epi_comp' (@IsIso.epi_of_iso _ _ _ _ _ (Iso.isIso_hom _))

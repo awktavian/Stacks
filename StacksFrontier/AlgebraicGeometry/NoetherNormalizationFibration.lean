@@ -52,8 +52,7 @@ theorem ringKrullDim_tensorProduct_le_one {R S : Type*} [CommRing R] [CommRing S
   let c' : A := ⟨c, Algebra.self_mem_adjoin_singleton K c⟩
   have hint : Algebra.IsIntegral A (K ⊗[R] S) := by
     refine ⟨fun t => ?_⟩
-    induction t using TensorProduct.induction_on with
-    | zero => exact isIntegral_zero
+    induction t using TensorProduct.inductionOn with
     | tmul x s =>
       have h1 : IsIntegral A ((1 : K) ⊗ₜ[R] s) := by
         obtain ⟨F, hFm, hF⟩ := hb s
@@ -79,7 +78,7 @@ theorem ringKrullDim_tensorProduct_le_one {R S : Type*} [CommRing R] [CommRing S
     | add _ _ h₁ h₂ => exact h₁.add h₂
   have h1 : ringKrullDim (K ⊗[R] S) ≤ ringKrullDim A :=
     Order.krullDim_le_of_strictMono (PrimeSpectrum.comap (algebraMap A (K ⊗[R] S)))
-      fun _ _ h ↦ Ideal.IsIntegral.comap_lt_comap h
+      fun _ _ h ↦ Ideal.IsIntegral.under_lt_under h
   have hsurj : Function.Surjective (Polynomial.aeval (R := K) c') := by
     rintro ⟨t, ht⟩
     have ht' : t ∈ (Polynomial.aeval (R := K) c).range := by
@@ -124,7 +123,7 @@ theorem exists_eval₂RingHom_isIntegral (k : Type*) [Field k] (S : Type*) [Comm
     · by_cases hj : (j : ℕ) < d
       · simp [θ, hj, a]
       · have hjd : (j : ℕ) = d := by omega
-        have hdr : d < r := hjd ▸ j.2
+        have hdr : d < r := hjd ▸ j.isLt
         have hj' : j = ⟨d, hdr⟩ := Fin.ext hjd
         subst hj'
         simp [θ, b, hdr]
@@ -154,15 +153,15 @@ theorem exists_dense_isOpenImmersion_fiber_le_one {k : Type u} [Field k] {X : Sc
   have : Finite (irreducibleComponents X) :=
     TopologicalSpace.NoetherianSpace.finite_irreducibleComponents.to_subtype
   obtain ⟨V, hV, hdense⟩ : ∃ V : X.Opens, IsAffineOpen V ∧ Dense (V : Set X) := by
-    let η : irreducibleComponents X → X := fun Z => Z.2.1.genericPoint
-    have hη (Z : irreducibleComponents X) : IsGenericPoint (η Z) Z.1 :=
-      Z.2.1.isGenericPoint_genericPoint (isClosed_of_mem_irreducibleComponents _ Z.2)
+    let η : irreducibleComponents X → X := fun Z => Z.property.1.genericPoint
+    have hη (Z : irreducibleComponents X) : IsGenericPoint (η Z) Z.val :=
+      Z.property.1.isGenericPoint_genericPoint (isClosed_of_mem_irreducibleComponents _ Z.property)
     obtain ⟨V, hV, hηV⟩ := exists_affine_open_containing_generic_points
-      (fun Z : irreducibleComponents X => Z.1) (fun Z => Z.2) Subtype.val_injective η hη
+      (fun Z : irreducibleComponents X => Z.val) (fun Z => Z.property) Subtype.val_injective η hη
     refine ⟨V, hV, fun x => ?_⟩
     let Z : irreducibleComponents X :=
       ⟨irreducibleComponent x, irreducibleComponent_mem_irreducibleComponents x⟩
-    have hZ : Z.1 ⊆ closure (V : Set X) := by
+    have hZ : Z.val ⊆ closure (V : Set X) := by
       rw [← (hη Z).def]
       exact closure_mono (Set.singleton_subset_iff.mpr (hηV Z))
     exact hZ mem_irreducibleComponent
@@ -197,7 +196,7 @@ theorem exists_dense_isOpenImmersion_fiber_le_one {k : Type u} [Field k] {X : Sc
     refine (IsHomeomorph.topologicalKrullDim_eq _
       (Arrow.leftFunc.mapIso e).hom.homeomorph.isHomeomorph).le.trans ?_
     have := y.isPrime
-    show topologicalKrullDim (PrimeSpectrum (y.asIdeal.Fiber A)) ≤ 1
+    change topologicalKrullDim (PrimeSpectrum (y.asIdeal.Fiber A)) ≤ 1
     rw [PrimeSpectrum.topologicalKrullDim_eq_ringKrullDim]
     exact Stacks.NoetherFibration.ringKrullDim_tensorProduct_le_one b hb _
 

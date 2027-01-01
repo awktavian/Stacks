@@ -328,7 +328,7 @@ structure ModulesDirectedGlueData (S : Scheme.{u}) {ι : Type u} [Preorder ι]
   /-- The cover is locally directed: the overlap of the `i`-th and `j`-th charts is covered by the
   charts lying below both. -/
   locallyDirected : ∀ i j : ι, (f i).opensRange ⊓ (f j).opensRange
-    ≤ ⨆ k : {k : ι // k ≤ i ∧ k ≤ j}, (f k.1).opensRange
+    ≤ ⨆ k : {k : ι // k ≤ i ∧ k ≤ j}, (f k.val).opensRange
   /-- The comparison attached to an inclusion `i ≤ j` of charts, on sections over an open
   contained in the `i`-th chart and linear over the functions there. -/
   trans : ∀ {i j : ι} (_h : i ≤ j) {V : S.Opens} (_hV : V ≤ (f i).opensRange),
@@ -375,20 +375,20 @@ include D in
 /-- The overlap of three charts is covered by the charts lying below all three. -/
 theorem locallyDirected₃ (i j k : ι) :
     (f i).opensRange ⊓ (f j).opensRange ⊓ (f k).opensRange
-      ≤ ⨆ m : {m : ι // m ≤ i ∧ m ≤ j ∧ m ≤ k}, (f m.1).opensRange := by
+      ≤ ⨆ m : {m : ι // m ≤ i ∧ m ≤ j ∧ m ≤ k}, (f m.val).opensRange := by
   intro x hx
   obtain ⟨p, hxp⟩ := TopologicalSpace.Opens.mem_iSup.mp (D.locallyDirected i j hx.1)
   obtain ⟨q, hxq⟩ := TopologicalSpace.Opens.mem_iSup.mp
-    (D.locallyDirected p.1 k ⟨hxp, hx.2⟩)
+    (D.locallyDirected p.val k ⟨hxp, hx.2⟩)
   exact TopologicalSpace.Opens.mem_iSup.mpr
-    ⟨⟨q.1, q.2.1.trans p.2.1, q.2.1.trans p.2.2, q.2.2⟩, hxq⟩
+    ⟨⟨q.val, q.property.1.trans p.property.1, q.property.1.trans p.property.2, q.property.2⟩, hxq⟩
 
 include D in
 /-- An open contained in two charts is covered by its intersections with the charts lying below
 both. -/
 theorem le_iSup_inf_opensRange {i j : ι} {V : S.Opens} (hi : V ≤ (f i).opensRange)
     (hj : V ≤ (f j).opensRange) :
-    V ≤ ⨆ m : {m : ι // m ≤ i ∧ m ≤ j}, V ⊓ (f m.1).opensRange :=
+    V ≤ ⨆ m : {m : ι // m ≤ i ∧ m ≤ j}, V ⊓ (f m.val).opensRange :=
   le_iSup_inf_of_le_iSup ((le_inf hi hj).trans (D.locallyDirected i j))
 
 include D in
@@ -396,7 +396,7 @@ include D in
 all three. -/
 theorem le_iSup_inf_opensRange₃ {i j k : ι} {V : S.Opens} (hi : V ≤ (f i).opensRange)
     (hj : V ≤ (f j).opensRange) (hk : V ≤ (f k).opensRange) :
-    V ≤ ⨆ m : {m : ι // m ≤ i ∧ m ≤ j ∧ m ≤ k}, V ⊓ (f m.1).opensRange :=
+    V ≤ ⨆ m : {m : ι // m ≤ i ∧ m ≤ j ∧ m ≤ k}, V ⊓ (f m.val).opensRange :=
   le_iSup_inf_of_le_iSup ((le_inf (le_inf hi hj) hk).trans (D.locallyDirected₃ i j k))
 
 /-- **The comparison attached to the identity inclusion is the identity.** Functoriality at
@@ -477,25 +477,28 @@ checked on a cover and propagated by the sheaf condition. -/
 noncomputable def pairLocalEquiv (i j : ι) :
     OModuleLocalPresheaf.LocalEquiv (D.pre i ((f i).opensRange ⊓ (f j).opensRange))
       (D.pre j ((f i).opensRange ⊓ (f j).opensRange)) {k : ι // k ≤ i ∧ k ≤ j} where
-  cover k := (f k.1).opensRange
-  cover_le k := le_inf (D.opensRange_mono k.2.1) (D.opensRange_mono k.2.2)
+  cover k := (f k.val).opensRange
+  cover_le k := le_inf (D.opensRange_mono k.property.1) (D.opensRange_mono k.property.2)
   le_iSup_cover := D.locallyDirected i j
-  equiv k _ hV := D.pairEquiv k.1 k.2.1 k.2.2 hV
-  equiv_map k _ _ hV hWV t := D.pairEquiv_map k.1 k.2.1 k.2.2 hV hWV t
+  equiv k _ hV := D.pairEquiv k.val k.property.1 k.property.2 hV
+  equiv_map k _ _ hV hWV t := D.pairEquiv_map k.val k.property.1 k.property.2 hV hWV t
   equiv_agree k l V hk hl t := by
-    have key : ∀ m : {m : ι // m ≤ k.1 ∧ m ≤ l.1},
-        D.res j (inf_le_left : V ⊓ (f m.1).opensRange ≤ V) (D.pairEquiv k.1 k.2.1 k.2.2 hk t)
-          = D.res j (inf_le_left : V ⊓ (f m.1).opensRange ≤ V)
-              (D.pairEquiv l.1 l.2.1 l.2.2 hl t) := fun m =>
-      ((D.pairEquiv_map k.1 k.2.1 k.2.2 hk
-            (inf_le_left : V ⊓ (f m.1).opensRange ≤ V) t).symm.trans
-          (D.pairEquiv_eq_pairEquiv k.2.1 k.2.2 l.2.1 l.2.2 m.2.1 m.2.2
-            (inf_le_right : V ⊓ (f m.1).opensRange ≤ (f m.1).opensRange)
-            (D.res i (inf_le_left : V ⊓ (f m.1).opensRange ≤ V) t))).trans
-        (D.pairEquiv_map l.1 l.2.1 l.2.2 hl (inf_le_left : V ⊓ (f m.1).opensRange ≤ V) t)
+    have key : ∀ m : {m : ι // m ≤ k.val ∧ m ≤ l.val},
+        D.res j (inf_le_left : V ⊓ (f m.val).opensRange ≤
+            V) (D.pairEquiv k.val k.property.1 k.property.2 hk t)
+          = D.res j (inf_le_left : V ⊓ (f m.val).opensRange ≤ V)
+              (D.pairEquiv l.val l.property.1 l.property.2 hl t) := fun m =>
+      ((D.pairEquiv_map k.val k.property.1 k.property.2 hk
+            (inf_le_left : V ⊓ (f m.val).opensRange ≤ V) t).symm.trans
+          (D.pairEquiv_eq_pairEquiv k.property.1 k.property.2 l.property.1 l.property.2 m.property.1
+              m.property.2
+            (inf_le_right : V ⊓ (f m.val).opensRange ≤ (f m.val).opensRange)
+            (D.res i (inf_le_left : V ⊓ (f m.val).opensRange ≤ V) t))).trans
+        (D.pairEquiv_map l.val l.property.1 l.property.2 hl
+            (inf_le_left : V ⊓ (f m.val).opensRange ≤ V) t)
     exact (D.pre_isSheaf j ((f i).opensRange ⊓ (f j).opensRange)).eq_of_locally_eq
-      (hV := hk.trans (le_inf (D.opensRange_mono k.2.1) (D.opensRange_mono k.2.2)))
-      (fun m : {m : ι // m ≤ k.1 ∧ m ≤ l.1} => V ⊓ (f m.1).opensRange) (fun _ => inf_le_left)
+      (hV := hk.trans (le_inf (D.opensRange_mono k.property.1) (D.opensRange_mono k.property.2)))
+      (fun m : {m : ι // m ≤ k.val ∧ m ≤ l.val} => V ⊓ (f m.val).opensRange) (fun _ => inf_le_left)
       (D.le_iSup_inf_opensRange hk hl) key
 
 /-- **The pairwise transition isomorphism**, over an *arbitrary* open contained in both the `i`-th
@@ -539,44 +542,44 @@ theorem pairTrans_pairTrans (i j k : ι) {V : S.Opens} (hi : V ≤ (f i).opensRa
     D.pairTrans j k (le_inf hj hk) (D.pairTrans i j (le_inf hi hj) t)
       = D.pairTrans i k (le_inf hi hk) t := by
   have key : ∀ m : {m : ι // m ≤ i ∧ m ≤ j ∧ m ≤ k},
-      D.res k (inf_le_left : V ⊓ (f m.1).opensRange ≤ V)
+      D.res k (inf_le_left : V ⊓ (f m.val).opensRange ≤ V)
           (D.pairTrans j k (le_inf hj hk) (D.pairTrans i j (le_inf hi hj) t))
-        = D.res k (inf_le_left : V ⊓ (f m.1).opensRange ≤ V)
+        = D.res k (inf_le_left : V ⊓ (f m.val).opensRange ≤ V)
             (D.pairTrans i k (le_inf hi hk) t) := fun m => by
-    calc D.res k (inf_le_left : V ⊓ (f m.1).opensRange ≤ V)
+    calc D.res k (inf_le_left : V ⊓ (f m.val).opensRange ≤ V)
             (D.pairTrans j k (le_inf hj hk) (D.pairTrans i j (le_inf hi hj) t))
         = D.pairTrans j k (inf_le_left.trans (le_inf hj hk))
-            (D.res j (inf_le_left : V ⊓ (f m.1).opensRange ≤ V)
+            (D.res j (inf_le_left : V ⊓ (f m.val).opensRange ≤ V)
               (D.pairTrans i j (le_inf hi hj) t)) :=
           (D.pairTrans_map j k (le_inf hj hk) inf_le_left _).symm
       _ = D.pairTrans j k (inf_le_left.trans (le_inf hj hk))
             (D.pairTrans i j (inf_le_left.trans (le_inf hi hj))
-              (D.res i (inf_le_left : V ⊓ (f m.1).opensRange ≤ V) t)) :=
+              (D.res i (inf_le_left : V ⊓ (f m.val).opensRange ≤ V) t)) :=
           congrArg (D.pairTrans j k (inf_le_left.trans (le_inf hj hk)))
             (D.pairTrans_map i j (le_inf hi hj) inf_le_left t).symm
       _ = D.pairTrans j k (inf_le_left.trans (le_inf hj hk))
-            (D.pairEquiv m.1 m.2.1 m.2.2.1
-              (inf_le_right : V ⊓ (f m.1).opensRange ≤ (f m.1).opensRange)
-              (D.res i (inf_le_left : V ⊓ (f m.1).opensRange ≤ V) t)) :=
+            (D.pairEquiv m.val m.property.1 m.property.2.1
+              (inf_le_right : V ⊓ (f m.val).opensRange ≤ (f m.val).opensRange)
+              (D.res i (inf_le_left : V ⊓ (f m.val).opensRange ≤ V) t)) :=
           congrArg (D.pairTrans j k (inf_le_left.trans (le_inf hj hk)))
-            (D.pairTrans_eq i j m.2.1 m.2.2.1 inf_le_right _)
-      _ = D.pairEquiv m.1 m.2.2.1 m.2.2.2
-            (inf_le_right : V ⊓ (f m.1).opensRange ≤ (f m.1).opensRange)
-            (D.pairEquiv m.1 m.2.1 m.2.2.1 inf_le_right
-              (D.res i (inf_le_left : V ⊓ (f m.1).opensRange ≤ V) t)) :=
-          D.pairTrans_eq j k m.2.2.1 m.2.2.2 inf_le_right _
-      _ = D.pairEquiv m.1 m.2.1 m.2.2.2 inf_le_right
-            (D.res i (inf_le_left : V ⊓ (f m.1).opensRange ≤ V) t) :=
-          D.pairEquiv_pairEquiv m.2.1 m.2.2.1 m.2.2.2 inf_le_right _
+            (D.pairTrans_eq i j m.property.1 m.property.2.1 inf_le_right _)
+      _ = D.pairEquiv m.val m.property.2.1 m.property.2.2
+            (inf_le_right : V ⊓ (f m.val).opensRange ≤ (f m.val).opensRange)
+            (D.pairEquiv m.val m.property.1 m.property.2.1 inf_le_right
+              (D.res i (inf_le_left : V ⊓ (f m.val).opensRange ≤ V) t)) :=
+          D.pairTrans_eq j k m.property.2.1 m.property.2.2 inf_le_right _
+      _ = D.pairEquiv m.val m.property.1 m.property.2.2 inf_le_right
+            (D.res i (inf_le_left : V ⊓ (f m.val).opensRange ≤ V) t) :=
+          D.pairEquiv_pairEquiv m.property.1 m.property.2.1 m.property.2.2 inf_le_right _
       _ = D.pairTrans i k (inf_le_left.trans (le_inf hi hk))
-            (D.res i (inf_le_left : V ⊓ (f m.1).opensRange ≤ V) t) :=
-          (D.pairTrans_eq i k m.2.1 m.2.2.2 inf_le_right _).symm
-      _ = D.res k (inf_le_left : V ⊓ (f m.1).opensRange ≤ V)
+            (D.res i (inf_le_left : V ⊓ (f m.val).opensRange ≤ V) t) :=
+          (D.pairTrans_eq i k m.property.1 m.property.2.2 inf_le_right _).symm
+      _ = D.res k (inf_le_left : V ⊓ (f m.val).opensRange ≤ V)
             (D.pairTrans i k (le_inf hi hk) t) :=
           D.pairTrans_map i k (le_inf hi hk) inf_le_left t
   exact (D.pre_isSheaf k ((f i).opensRange ⊓ (f k).opensRange)).eq_of_locally_eq
     (hV := le_inf hi hk)
-    (fun m : {m : ι // m ≤ i ∧ m ≤ j ∧ m ≤ k} => V ⊓ (f m.1).opensRange) (fun _ => inf_le_left)
+    (fun m : {m : ι // m ≤ i ∧ m ≤ j ∧ m ≤ k} => V ⊓ (f m.val).opensRange) (fun _ => inf_le_left)
     (D.le_iSup_inf_opensRange₃ hi hj hk) key
 
 /-- **The pairwise glueing datum of a locally directed glueing datum.** The transition data over

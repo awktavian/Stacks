@@ -104,6 +104,8 @@ towers.** For isomorphisms `α : A ≅ A'` and `β : B ≅ B'` with `a ≫ β = 
 isomorphic. -/
 def baseChangedCotangentComplexIsoOfTower :
     baseChangedCotangentComplex.{u, v, w} J a b ≅ baseChangedCotangentComplex.{u, v, w} J a' b' :=
+  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   ((ComplexShape.embeddingUpIntLE (0 : ℤ)).extendFunctor (targetModules.{u, v, w} J D)).mapIso
     ((alternatingFaceMapComplex (targetModules.{u, v, w} J D)).mapIso
       (baseChangedCotangentSimplicialModuleIsoOfTower α β ha hb))

@@ -42,6 +42,20 @@ the small étale site.  Each preserves perfect objects by
 * [Stacks Project, Tag 03G1](https://stacks.math.columbia.edu/tag/03G1)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance] AlgebraicGeometry.RingedSite.additive_denseSubsiteModuleRestriction
+attribute [local instance] AlgebraicGeometry.RingedSite.additive_denseSubsiteModulesEquiv_inverse
+attribute [local instance] AlgebraicGeometry.Space.additive_spacesEtaleModelModulesEquiv_functor
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Stacks.DenseSubsiteModules
@@ -51,14 +65,13 @@ universe u
 namespace AlgebraicGeometry.Space
 
 attribute [local instance] AlgebraicGeometry.RingedSite.hasSheafCompose_forget₂_ringCat
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance] HasDerivedCategory.standard
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : AlgebraicSpaces B S hS)
 
-/-- The ringed site of the model of the spaces-étale site of `X`: the ringed site underlying
-`AlgebraicGeometry.Space.spacesEtaleModelRingedTopos`, with its fields spelled out. -/
+/-- The ringed site of the model of the spaces-étale site of `X`: the ringed topos
+`AlgebraicGeometry.Space.spacesEtaleModelRingedTopos`, which is a ringed site, with its fields
+spelled out. -/
 abbrev spacesEtaleModelRingedSite : RingedSite.{u, u, u} where
   C := SmallModel.{u} (SpacesEtale B S hS X)
   J := smallModelTopology B S hS X
@@ -67,16 +80,16 @@ abbrev spacesEtaleModelRingedSite : RingedSite.{u, u, u} where
 /-- The small étale ringed site of `X`, `AlgebraicGeometry.Space.smallEtaleRingedSite`, written as
 a structure literal so that instance search sees its fields. -/
 abbrev smallEtaleRingedSiteLiteral : RingedSite.{u + 1, u, u} where
-  C := SmallEtale B S hS X.1
-  J := SmallEtale.topology B S hS X.1
-  O := structureSheaf B S hS X.1 X.2
+  C := SmallEtale B S hS X.obj
+  J := SmallEtale.topology B S hS X.obj
+  O := structureSheaf B S hS X.obj X.property
 
 attribute [local instance] Stacks.Sites.overPost_isDenseSubsite
 
 /-- The first factor of `AlgebraicGeometry.Space.spacesEtaleModelModulesEquiv`: the Comparison
 Lemma along the dense subsite of the small étale model in the spaces-étale model. -/
 abbrev spacesEtaleModelModulesEquiv₁ :=
-  (moduleRestrictionEquivalence.{u} (smallEtaleModelTopology B S hS X.1)
+  (moduleRestrictionEquivalence.{u} (smallEtaleModelTopology B S hS X.obj)
       (smallModelTopology B S hS X) (spacesEtaleModelComparison B S hS X)
       (Stacks.SheafOfModules.Tensor.ringSheaf (spacesEtaleModelStructureSheaf B S hS X)))
 
@@ -106,47 +119,57 @@ end Exactness
 induced ringed site. -/
 abbrev spacesEtaleModelRestriction₁ :=
   (spacesEtaleModelRingedSite B S hS X).denseSubsiteModuleRestriction
-    (smallEtaleModelTopology B S hS X.1) (spacesEtaleModelComparison B S hS X)
+    (smallEtaleModelTopology B S hS X.obj) (spacesEtaleModelComparison B S hS X)
 
 /-- Restriction of scalars along the identification of the two structure sheaves on the small étale
 model, between the sheaves of modules of the two ringed sites. -/
 abbrev spacesEtaleModelRestriction₂ :
     SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
       ((spacesEtaleModelRingedSite B S hS X).denseSubsiteRestriction
-        (smallEtaleModelTopology B S hS X.1) (spacesEtaleModelComparison B S hS X)).O) ⥤
+        (smallEtaleModelTopology B S hS X.obj) (spacesEtaleModelComparison B S hS X)).O) ⥤
       SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
         ((smallEtaleRingedSiteLiteral B S hS X).denseSubsiteRestriction
-          (smallEtaleModelTopology B S hS X.1) (smallEtaleModelEquiv B S hS X).inverse).O) :=
+          (smallEtaleModelTopology B S hS X.obj) (smallEtaleModelEquiv B S hS X).inverse).O) :=
   SheafOfModules.restrictScalars.{u} (spacesEtaleModelRingRestrictionIso B S hS X).inv
 
 /-- The inverse of the Comparison Lemma along the small étale model. -/
 abbrev spacesEtaleModelRestriction₃ :=
   ((smallEtaleRingedSiteLiteral B S hS X).denseSubsiteModulesEquiv
-    (smallEtaleModelTopology B S hS X.1) (smallEtaleModelEquiv B S hS X).inverse).inverse
+    (smallEtaleModelTopology B S hS X.obj) (smallEtaleModelEquiv B S hS X).inverse).inverse
 
 /-- The inverse of the Comparison Lemma along the small étale model is additive. -/
-instance additive_spacesEtaleModelRestriction₃ : (spacesEtaleModelRestriction₃ B S hS X).Additive :=
+theorem additive_spacesEtaleModelRestriction₃ : (spacesEtaleModelRestriction₃ B S hS X).Additive :=
   RingedSite.additive_denseSubsiteModulesEquiv_inverse _ _ _
 
+attribute [local instance] AlgebraicGeometry.Space.additive_spacesEtaleModelRestriction₃
+
 /-- Restriction to the dense subsite of the small étale model is additive. -/
-instance additive_spacesEtaleModelRestriction₁ : (spacesEtaleModelRestriction₁ B S hS X).Additive :=
+theorem additive_spacesEtaleModelRestriction₁ : (spacesEtaleModelRestriction₁ B S hS X).Additive :=
   RingedSite.additive_denseSubsiteModuleRestriction _ _ _
+
+attribute [local instance] AlgebraicGeometry.Space.additive_spacesEtaleModelRestriction₁
 
 /-- Restriction of scalars along the identification of the two structure sheaves is an
 equivalence. -/
-instance isEquivalence_spacesEtaleModelRestriction₂ :
+theorem isEquivalence_spacesEtaleModelRestriction₂ :
     (spacesEtaleModelRestriction₂ B S hS X).IsEquivalence :=
   @RingedSite.isEquivalence_restrictScalars_of_isIso _ _ _ _ _ _ (Iso.isIso_inv _)
 
+attribute [local instance] AlgebraicGeometry.Space.isEquivalence_spacesEtaleModelRestriction₂
+
 /-- Restriction to the dense subsite of the small étale model is an equivalence. -/
-instance isEquivalence_spacesEtaleModelRestriction₁ :
+theorem isEquivalence_spacesEtaleModelRestriction₁ :
     (spacesEtaleModelRestriction₁ B S hS X).IsEquivalence :=
   RingedSite.isEquivalence_denseSubsiteModuleRestriction _ _ _
 
+attribute [local instance] AlgebraicGeometry.Space.isEquivalence_spacesEtaleModelRestriction₁
+
 /-- Restriction of scalars along the identification of the two structure sheaves is additive. -/
-instance additive_spacesEtaleModelRestriction₂ : (spacesEtaleModelRestriction₂ B S hS X).Additive :=
+theorem additive_spacesEtaleModelRestriction₂ : (spacesEtaleModelRestriction₂ B S hS X).Additive :=
   inferInstanceAs
     (SheafOfModules.restrictScalars.{u} (spacesEtaleModelRingRestrictionIso B S hS X).inv).Additive
+
+attribute [local instance] AlgebraicGeometry.Space.additive_spacesEtaleModelRestriction₂
 
 /-- The derived functor of `AlgebraicGeometry.Space.spacesEtaleModelModulesEquiv` is the composite
 of the derived functors of its three factors. -/
@@ -178,72 +201,82 @@ theorem isPerfect_spacesEtaleModelModulesEquiv_functor
     (K : DerivedCategory (SheafOfModules.{u}
       (Stacks.SheafOfModules.Tensor.ringSheaf (spacesEtaleModelRingedSite B S hS X).O)))
     (hK : (spacesEtaleModelRingedSite B S hS X).IsPerfect K) :
-    (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect
+    RingedSite.IsPerfect.{u + 1, u, u, u} (smallEtaleRingedSite B S hS X.obj X.property)
       ((spacesEtaleModelModulesEquiv B S hS X).functor.mapDerivedCategory.obj K) := by
   have h₁ := (spacesEtaleModelRingedSite B S hS X).isPerfect_mapDerivedCategory_moduleRestriction
-    (smallEtaleModelTopology B S hS X.1) (spacesEtaleModelComparison B S hS X) K hK
+    (smallEtaleModelTopology B S hS X.obj) (spacesEtaleModelComparison B S hS X) K hK
   have h₂ := RingedSite.isPerfect_mapDerivedCategory_restrictScalars_of_iso
     ((spacesEtaleModelRingedSite B S hS X).denseSubsiteRestriction
-      (smallEtaleModelTopology B S hS X.1) (spacesEtaleModelComparison B S hS X))
+      (smallEtaleModelTopology B S hS X.obj) (spacesEtaleModelComparison B S hS X))
     (smallEtaleModelStructureSheaf B S hS X) (spacesEtaleModelRingRestrictionIso B S hS X).symm _ h₁
   have h₃ := (smallEtaleRingedSiteLiteral B S hS X)
     |>.isPerfect_mapDerivedCategory_moduleRestrictionEquivalence_inverse
-    (smallEtaleModelTopology B S hS X.1) (smallEtaleModelEquiv B S hS X).inverse _ h₂
+    (smallEtaleModelTopology B S hS X.obj) (smallEtaleModelEquiv B S hS X).inverse _ h₂
   obtain ⟨L, hL, ⟨i⟩⟩ := h₃
   exact ⟨L, hL, ⟨i ≪≫ (spacesEtaleModelModulesEquivMapDerivedIso B S hS X K).symm⟩⟩
 
 /-- Restriction to the dense subsite given by the small étale model of the small étale site. -/
 abbrev smallEtaleModelRestriction₃ :=
   (smallEtaleRingedSiteLiteral B S hS X).denseSubsiteModuleRestriction
-    (smallEtaleModelTopology B S hS X.1) (smallEtaleModelEquiv B S hS X).inverse
+    (smallEtaleModelTopology B S hS X.obj) (smallEtaleModelEquiv B S hS X).inverse
 
 /-- Restriction of scalars along the inverse identification of the two structure sheaves on the
 small étale model. -/
 abbrev smallEtaleModelRestriction₂ :
     SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
       ((smallEtaleRingedSiteLiteral B S hS X).denseSubsiteRestriction
-        (smallEtaleModelTopology B S hS X.1) (smallEtaleModelEquiv B S hS X).inverse).O) ⥤
+        (smallEtaleModelTopology B S hS X.obj) (smallEtaleModelEquiv B S hS X).inverse).O) ⥤
       SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
         ((spacesEtaleModelRingedSite B S hS X).denseSubsiteRestriction
-          (smallEtaleModelTopology B S hS X.1) (spacesEtaleModelComparison B S hS X)).O) :=
+          (smallEtaleModelTopology B S hS X.obj) (spacesEtaleModelComparison B S hS X)).O) :=
   SheafOfModules.restrictScalars.{u} (spacesEtaleModelRingRestrictionIso B S hS X).hom
 
 /-- The inverse of the Comparison Lemma along the dense subsite of the small étale model in the
 spaces-étale model. -/
 abbrev smallEtaleModelRestriction₁ :=
   ((spacesEtaleModelRingedSite B S hS X).denseSubsiteModulesEquiv
-    (smallEtaleModelTopology B S hS X.1) (spacesEtaleModelComparison B S hS X)).inverse
+    (smallEtaleModelTopology B S hS X.obj) (spacesEtaleModelComparison B S hS X)).inverse
 
 /-- The inverse of the Comparison Lemma along the dense subsite of the small étale model in the
 spaces-étale model is additive. -/
-instance additive_smallEtaleModelRestriction₁ : (smallEtaleModelRestriction₁ B S hS X).Additive :=
+theorem additive_smallEtaleModelRestriction₁ : (smallEtaleModelRestriction₁ B S hS X).Additive :=
   RingedSite.additive_denseSubsiteModulesEquiv_inverse _ _ _
 
+attribute [local instance] AlgebraicGeometry.Space.additive_smallEtaleModelRestriction₁
+
 /-- Restriction to the small étale model of the small étale site is additive. -/
-instance additive_smallEtaleModelRestriction₃ : (smallEtaleModelRestriction₃ B S hS X).Additive :=
+theorem additive_smallEtaleModelRestriction₃ : (smallEtaleModelRestriction₃ B S hS X).Additive :=
   RingedSite.additive_denseSubsiteModuleRestriction _ _ _
 
+attribute [local instance] AlgebraicGeometry.Space.additive_smallEtaleModelRestriction₃
+
 /-- Restriction to the small étale model of the small étale site is an equivalence. -/
-instance isEquivalence_smallEtaleModelRestriction₃ :
+theorem isEquivalence_smallEtaleModelRestriction₃ :
     (smallEtaleModelRestriction₃ B S hS X).IsEquivalence :=
   RingedSite.isEquivalence_denseSubsiteModuleRestriction _ _ _
 
+attribute [local instance] AlgebraicGeometry.Space.isEquivalence_smallEtaleModelRestriction₃
+
 /-- Restriction of scalars along the inverse identification of the two structure sheaves is an
 equivalence. -/
-instance isEquivalence_smallEtaleModelRestriction₂ :
+theorem isEquivalence_smallEtaleModelRestriction₂ :
     (smallEtaleModelRestriction₂ B S hS X).IsEquivalence :=
   @RingedSite.isEquivalence_restrictScalars_of_isIso _ _ _ _ _ _ (Iso.isIso_hom _)
 
+attribute [local instance] AlgebraicGeometry.Space.isEquivalence_smallEtaleModelRestriction₂
+
 /-- Restriction of scalars along the inverse identification of the two structure sheaves is
 additive. -/
-instance additive_smallEtaleModelRestriction₂ : (smallEtaleModelRestriction₂ B S hS X).Additive :=
+theorem additive_smallEtaleModelRestriction₂ : (smallEtaleModelRestriction₂ B S hS X).Additive :=
   inferInstanceAs
     (SheafOfModules.restrictScalars.{u} (spacesEtaleModelRingRestrictionIso B S hS X).hom).Additive
+
+attribute [local instance] AlgebraicGeometry.Space.additive_smallEtaleModelRestriction₂
 
 /-- The derived functor of the inverse of `AlgebraicGeometry.Space.spacesEtaleModelModulesEquiv` is
 the composite of the derived functors of its three factors. -/
 def spacesEtaleModelModulesEquivInverseMapDerivedIso
-    (K : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) :
+    (K : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) :
     (spacesEtaleModelModulesEquiv B S hS X).inverse.mapDerivedCategory.obj K ≅
       (smallEtaleModelRestriction₁ B S hS X).mapDerivedCategory.obj
         ((smallEtaleModelRestriction₂ B S hS X).mapDerivedCategory.obj
@@ -268,22 +301,22 @@ def spacesEtaleModelModulesEquivInverseMapDerivedIso
 /-- **The equivalence of the `𝒪_X`-modules with the modules on the spaces-étale model carries
 perfect objects to perfect objects.** -/
 theorem isPerfect_spacesEtaleModelModulesEquiv_inverse
-    (K : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (hK : (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect K) :
+    (K : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (hK : RingedSite.IsPerfect.{u + 1, u, u, u} (smallEtaleRingedSite B S hS X.obj X.property) K) :
     (spacesEtaleModelRingedSite B S hS X).IsPerfect
       ((spacesEtaleModelModulesEquiv B S hS X).inverse.mapDerivedCategory.obj K) := by
   have h₃ := (smallEtaleRingedSiteLiteral B S hS X).isPerfect_mapDerivedCategory_moduleRestriction
-    (smallEtaleModelTopology B S hS X.1) (smallEtaleModelEquiv B S hS X).inverse K hK
+    (smallEtaleModelTopology B S hS X.obj) (smallEtaleModelEquiv B S hS X).inverse K hK
   have h₂ := RingedSite.isPerfect_mapDerivedCategory_restrictScalars_of_iso
     ((smallEtaleRingedSiteLiteral B S hS X).denseSubsiteRestriction
-      (smallEtaleModelTopology B S hS X.1) (smallEtaleModelEquiv B S hS X).inverse)
+      (smallEtaleModelTopology B S hS X.obj) (smallEtaleModelEquiv B S hS X).inverse)
     ((spacesEtaleModelComparison B S hS X).sheafPushforwardContinuous CommRingCat.{u}
-      (smallEtaleModelTopology B S hS X.1) (smallModelTopology B S hS X)
+      (smallEtaleModelTopology B S hS X.obj) (smallModelTopology B S hS X)
       |>.obj (spacesEtaleModelStructureSheaf B S hS X))
     (spacesEtaleModelRingRestrictionIso B S hS X) _ h₃
   have h₁ := (spacesEtaleModelRingedSite B S hS X)
     |>.isPerfect_mapDerivedCategory_moduleRestrictionEquivalence_inverse
-    (smallEtaleModelTopology B S hS X.1) (spacesEtaleModelComparison B S hS X) _ h₂
+    (smallEtaleModelTopology B S hS X.obj) (spacesEtaleModelComparison B S hS X) _ h₂
   obtain ⟨L, hL, ⟨i⟩⟩ := h₁
   exact ⟨L, hL, ⟨i ≪≫ (spacesEtaleModelModulesEquivInverseMapDerivedIso B S hS X K).symm⟩⟩
 

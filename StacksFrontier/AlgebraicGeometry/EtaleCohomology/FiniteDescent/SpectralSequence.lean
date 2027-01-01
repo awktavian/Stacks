@@ -40,6 +40,10 @@ integral, so that direct image along it is exact and preserves injectives; that 
 * [Stacks Project, Tag 09Z2](https://stacks.math.columbia.edu/tag/09Z2)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Simplicial

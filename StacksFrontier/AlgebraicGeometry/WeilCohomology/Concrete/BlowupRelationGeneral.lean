@@ -668,8 +668,8 @@ theorem codimensionGysin_blowupHom_closedSubschemeClass_apply (hr0 : 0 < r) (d :
   by_cases ht : t = d
   swap
   · have : IsEmpty (dimPartPiece (blowupObj i).obj.hom X.obj.hom (blowupHom i).hom.left d
-        t).toScheme := ⟨fun w ↦ ht ((isClopenDecomposition_dimPart X.obj.hom).eq_of_mem w.2
-          (blowupHom_mem_dimPart i w.1.2))⟩
+        t).toScheme := ⟨fun w ↦ ht ((isClopenDecomposition_dimPart X.obj.hom).eq_of_mem w.property
+          (blowupHom_mem_dimPart i w.val.property))⟩
     have := subsingleton_chowGroup_of_isEmpty (fieldChowSituation k)
       (dimPartPieceBase (blowupObj i).obj.hom X.obj.hom (blowupHom i).hom.left d t)
       ((d : ℤ) - r)
@@ -795,9 +795,9 @@ theorem heq_of_neg {T : Scheme.{u}} (q : T ⟶ (fieldChowSituation k).S) [Locall
   subst hn
   have h0 : ∀ a : CycleGroup (fieldChowSituation k) q n, a = 0 := fun a ↦ by
     refine Subtype.ext (Function.locallyFinsuppWithin.ext fun x ↦ ?_)
-    show a.1 x = 0
+    change a.val x = 0
     by_contra hx
-    have h1 := (mem_cyclesOfDimension_iff_forall_point _ q n a.1).1 a.2 x hx
+    have h1 := (mem_cyclesOfDimension_iff_forall_point _ q n a.val).1 a.property x hx
     have h2 := relativeDimension_fieldChowSituation_nonneg k q x
     omega
   obtain ⟨a, rfl⟩ := QuotientAddGroup.mk_surjective a

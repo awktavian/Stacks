@@ -82,7 +82,7 @@ lemma laterW_compatible ⦃a b : (↥(Set.Ici k₁))ᵒᵈ⦄ (v : a ⟶ b) :
     (laterDiagram Dv k₁).map v ⁻¹ᵁ laterW W k₁ b = laterW W k₁ a := hW _
 
 /-- The base point of the shrunk index is below every stage of it. -/
-lemma bot_le_Ici (k : ↥(Set.Ici k₁)) : (⟨k₁, le_rfl⟩ : ↥(Set.Ici k₁)) ≤ k := k.2
+lemma bot_le_Ici (k : ↥(Set.Ici k₁)) : (⟨k₁, le_rfl⟩ : ↥(Set.Ici k₁)) ≤ k := k.property
 
 /-- The models of the overlap over the shrunk index. -/
 @[reducible] noncomputable def laterMdl : (↥(Set.Ici k₁))ᵒᵈ ⥤ Scheme.{u} :=

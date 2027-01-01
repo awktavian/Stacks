@@ -166,16 +166,16 @@ algebraic spaces determined by a 1-morphism `f : 𝒳 ⥤ 𝒴` over the site ca
 named by an object `z` of `𝒳` to the section of `Y` named by `f z`. -/
 theorem inducedSpacesHom_hom_app_sectionOfObj
     (eF : StacksRepresentableCFG.EquivalenceOver p
-      (presheafOfCategories (X.1 ⋙ typeToCat)).p)
+      (presheafOfCategories (X.obj ⋙ typeToCat)).p)
     (eG : StacksRepresentableCFG.EquivalenceOver q
-      (presheafOfCategories (Y.1 ⋙ typeToCat)).p)
+      (presheafOfCategories (Y.obj ⋙ typeToCat)).p)
     (f : 𝒳 ⥤ 𝒴) (hf : f ⋙ q = p)
     (z : 𝒳) {W : BigFppfOver B S hS} (h : p.obj z = W) :
     (inducedSpacesHom B S hS p q eF eG f hf).hom.app (op W)
         (PresheafOfCategories.sectionOfObj eF z h) =
       PresheafOfCategories.sectionOfObj eG (f.obj z)
         ((Functor.congr_obj hf z).trans h) :=
-  inducedSpaceMap_app_sectionOfObj B S hS X.1 Y.1 p q eF eG f hf z h
+  inducedSpaceMap_app_sectionOfObj B S hS X.obj Y.obj p q eF eG f hf z h
 
 /-- **Stacks 04SW.** A morphism `g : X ⟶ Y` of algebraic spaces is the one determined by a
 1-morphism `f : 𝒳 ⥤ 𝒴` over the site if and only if it carries the section of `X` named by every
@@ -198,9 +198,9 @@ such hypothesis is carried. -/
   named sections"]
 theorem eq_inducedSpacesHom_iff_forall_sectionOfObj
     (eF : StacksRepresentableCFG.EquivalenceOver p
-      (presheafOfCategories (X.1 ⋙ typeToCat)).p)
+      (presheafOfCategories (X.obj ⋙ typeToCat)).p)
     (eG : StacksRepresentableCFG.EquivalenceOver q
-      (presheafOfCategories (Y.1 ⋙ typeToCat)).p)
+      (presheafOfCategories (Y.obj ⋙ typeToCat)).p)
     (f : 𝒳 ⥤ 𝒴) (hf : f ⋙ q = p) (g : X ⟶ Y) :
     g = inducedSpacesHom B S hS p q eF eG f hf ↔
       ∀ (z : 𝒳) (W : BigFppfOver B S hS) (h : p.obj z = W),
@@ -211,7 +211,7 @@ theorem eq_inducedSpacesHom_iff_forall_sectionOfObj
   · rintro rfl z W h
     exact inducedSpacesHom_hom_app_sectionOfObj B S hS p q eF eG f hf z h
   · exact fun hg => ObjectProperty.hom_ext _
-      (eq_inducedSpaceMap_of_app_sectionOfObj B S hS X.1 Y.1 p q eF eG f hf g.hom hg)
+      (eq_inducedSpaceMap_of_app_sectionOfObj B S hS X.obj Y.obj p q eF eG f hf g.hom hg)
 
 end Spaces
 
@@ -248,8 +248,8 @@ theorem morphismSpaceEquiv_eq_inducedSpaceMap
       𝒴.val.p (presheafOfCategories (G ⋙ typeToCat)).p)
     (Φ : {H : 𝒳.val.obj ⥤ 𝒴.val.obj // H ⋙ 𝒴.val.p = 𝒳.val.p}) :
     morphismSpaceEquiv B S hS 𝒳 𝒴 F G eX eY (Quotient.mk _ Φ) =
-      Space.inducedSpaceMap B S hS F G 𝒳.val.p 𝒴.val.p eX eY Φ.1 Φ.2 :=
-  Space.eq_inducedSpaceMap_of_app_sectionOfObj B S hS F G 𝒳.val.p 𝒴.val.p eX eY Φ.1 Φ.2 _
+      Space.inducedSpaceMap B S hS F G 𝒳.val.p 𝒴.val.p eX eY Φ.val Φ.property :=
+  Space.eq_inducedSpaceMap_of_app_sectionOfObj B S hS F G 𝒳.val.p 𝒴.val.p eX eY Φ.val Φ.property _
     (fun z _W h => morphismSpaceEquiv_app_sectionOfObj B S hS 𝒳 𝒴 F G eX eY Φ z h)
 
 end AlgebraicGeometry.Stack

@@ -102,6 +102,9 @@ vanishing `R^pε_*F = 0` of Tag 072W. Those two meet above the import level of
 * [Stacks Project, Tag 03ER](https://stacks.math.columbia.edu/tag/03ER)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.RingedSite.preservesFiniteColimits_pullbackTopos_coarseningHom
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
@@ -116,7 +119,14 @@ namespace Stacks.Cohomology
 /-- **The coverings of an object all of whose members lie in `B`.** -/
 def coveringsWithMembersIn {C : Type u} [Category.{u} C] (J : GrothendieckTopology C)
     (B : Set C) (V : C) : Set (PreZeroHypercover.{u} V) :=
-  {𝒰 | 𝒰.sieve₀ ∈ J V ∧ ∀ i, B (𝒰.X i)}
+  {𝒰 | 𝒰.sieve₀ ∈ J V ∧ ∀ i, 𝒰.X i ∈ B}
+
+/-- A covering lies in `coveringsWithMembersIn J B V` when it is a covering family all of whose
+members lie in `B`. -/
+theorem mem_coveringsWithMembersIn {C : Type u} [Category.{u} C] {J : GrothendieckTopology C}
+    {B : Set C} {V : C} {𝒰 : PreZeroHypercover.{u} V} :
+    𝒰 ∈ coveringsWithMembersIn J B V ↔ 𝒰.sieve₀ ∈ J V ∧ ∀ i, 𝒰.X i ∈ B :=
+  Iff.rfl
 
 /-- **Binding a covering into each member of a covering is a covering.** -/
 theorem sieve₀_bind_mem {C : Type u} [Category.{u} C] (J : GrothendieckTopology C) {V : C}
@@ -137,13 +147,14 @@ site has a covering whose members lie in `B`: any covering family is refined by 
 obtained by covering each of its members by members of `B`. -/
 def cofinalCoveringSystemOfBasis {C : Type u} [Category.{u} C] (J : GrothendieckTopology C)
     (B : Set C)
-    (hB : ∀ U : C, ∃ 𝒰 : PreZeroHypercover.{u} U, 𝒰.sieve₀ ∈ J U ∧ ∀ i, B (𝒰.X i))
+    (hB : ∀ U : C, ∃ 𝒰 : PreZeroHypercover.{u} U, 𝒰.sieve₀ ∈ J U ∧ ∀ i, 𝒰.X i ∈ B)
     (V : C) : CofinalCoveringSystem J V where
   cov := coveringsWithMembersIn J B V
-  isCover _ h := h.1
+  isCover _ h := (mem_coveringsWithMembersIn.1 h).1
   cofinal 𝒰 h𝒰 := by
     choose 𝒱 h𝒱 hB𝒱 using fun i ↦ hB (𝒰.X i)
-    exact ⟨𝒰.bind 𝒱, ⟨sieve₀_bind_mem J 𝒰 h𝒰 𝒱 h𝒱, fun p ↦ hB𝒱 p.1 p.2⟩, ⟨bindHom 𝒰 𝒱⟩⟩
+    exact ⟨𝒰.bind 𝒱, mem_coveringsWithMembersIn.2
+      ⟨sieve₀_bind_mem J 𝒰 h𝒰 𝒱 h𝒱, fun p ↦ hB𝒱 p.1 p.2⟩, ⟨bindHom 𝒰 𝒱⟩⟩
 
 /-- **The one-member covering of an object by its identity is a covering family for every
 topology**, the chaotic one included: the sieve it generates is the maximal sieve. -/
@@ -181,7 +192,7 @@ theorem isIso_fSharp_auxHomH_coarseningHom :
   have heq : (StacksPullbackFactorization.auxHomH
       (S.coarseningHom h).toRingedToposSiteHom).fSharp =
       ((𝟭 S.C).sheafAdjunctionContinuous CommRingCat.{u} J' S.J).counit.app S.O := by
-    show (((𝟭 S.C).sheafAdjunctionContinuous CommRingCat.{u} J' S.J).homEquiv _ _).symm
+    change (((𝟭 S.C).sheafAdjunctionContinuous CommRingCat.{u} J' S.J).homEquiv _ _).symm
         (𝟙 _) = _
     rw [Adjunction.homEquiv_counit, CategoryTheory.Functor.map_id, Category.id_comp]
   rw [heq]
@@ -231,8 +242,8 @@ instance preservesFiniteLimits_pushforward :
   inferInstance
 
 variable (A : ObjectProperty (_root_.SheafOfModules.{m} R)) (B : Set C)
-  (hB : ∀ U : C, ∃ 𝒰 : PreZeroHypercover.{max u v} U, 𝒰.sieve₀ ∈ J' U ∧ ∀ i, B (𝒰.X i))
-  (hvan : ∀ U : C, B U → ∀ p : ℕ, 0 < p → ∀ F : _root_.SheafOfModules.{m} R, A F →
+  (hB : ∀ U : C, ∃ 𝒰 : PreZeroHypercover.{max u v} U, 𝒰.sieve₀ ∈ J' U ∧ ∀ i, 𝒰.X i ∈ B)
+  (hvan : ∀ U : C, U ∈ B → ∀ p : ℕ, 0 < p → ∀ F : _root_.SheafOfModules.{m} R, A F →
     IsZero (Stacks.Cohomology.moduleCohomology R U p F))
 
 include hB hvan in
@@ -372,8 +383,8 @@ def derivedPullbackEquivalenceImageOfLE
     [EnoughInjectives (SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf S.O).ofLE h))]
     [J'.HasSheafCompose (CategoryTheory.forget AddCommGrpCat.{u})]
     [A.IsWeakSerreClass] (B : Set S.C)
-    (hB : ∀ U : S.C, ∃ 𝒰 : PreZeroHypercover.{u} U, 𝒰.sieve₀ ∈ J' U ∧ ∀ i, B (𝒰.X i))
-    (hvan : ∀ U : S.C, B U → ∀ p : ℕ, 0 < p →
+    (hB : ∀ U : S.C, ∃ 𝒰 : PreZeroHypercover.{u} U, 𝒰.sieve₀ ∈ J' U ∧ ∀ i, 𝒰.X i ∈ B)
+    (hvan : ∀ U : S.C, U ∈ B → ∀ p : ℕ, 0 < p →
       ∀ F : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf S.O), A F →
       IsZero (Stacks.Cohomology.moduleCohomology
         (Stacks.SheafOfModules.Tensor.ringSheaf S.O) U p F)) :
@@ -390,7 +401,7 @@ def derivedPullbackEquivalenceImageOfLE
     isWeakSerreClass_imageOfLE_of_vanishing h (Stacks.SheafOfModules.Tensor.ringSheaf S.O) A B
       hB hvan
   letI hBJ : ∀ U : S.C, ∃ 𝒰 : PreZeroHypercover.{u} U,
-      𝒰.sieve₀ ∈ S.J U ∧ ∀ i, B (𝒰.X i) := fun U ↦
+      𝒰.sieve₀ ∈ S.J U ∧ ∀ i, 𝒰.X i ∈ B := fun U ↦
     ⟨(hB U).choose, h U (hB U).choose_spec.1, (hB U).choose_spec.2⟩
   haveI := hA'
   derivedPullbackEquivalenceUnboundedRelative (S.coarseningHom h)
@@ -411,8 +422,8 @@ variable [HasSheafify J' AddCommGrpCat.{u}] [J'.WEqualsLocallyBijective AddCommG
   [EnoughInjectives (SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf S.O).ofLE h))]
   [J'.HasSheafCompose (CategoryTheory.forget AddCommGrpCat.{u})]
   [A.IsWeakSerreClass] (B : Set S.C)
-  (hB : ∀ U : S.C, ∃ 𝒰 : PreZeroHypercover.{u} U, 𝒰.sieve₀ ∈ J' U ∧ ∀ i, B (𝒰.X i))
-  (hvan : ∀ U : S.C, B U → ∀ p : ℕ, 0 < p →
+  (hB : ∀ U : S.C, ∃ 𝒰 : PreZeroHypercover.{u} U, 𝒰.sieve₀ ∈ J' U ∧ ∀ i, 𝒰.X i ∈ B)
+  (hvan : ∀ U : S.C, U ∈ B → ∀ p : ℕ, 0 < p →
     ∀ F : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf S.O), A F →
     IsZero (Stacks.Cohomology.moduleCohomology (Stacks.SheafOfModules.Tensor.ringSheaf S.O) U p F))
 

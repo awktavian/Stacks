@@ -133,9 +133,9 @@ public theorem finite_compl_of_ne_bot (X : Scheme.{u}) [IsNoetherian X] [IsInteg
     ((U : Set X)ᶜ).Finite := by
   obtain ⟨x, hxU⟩ := (Opens.ne_bot_iff_nonempty U).mp hU
   have hgen : genericPoint X ∈ U :=
-    (genericPoint_specializes x).mem_open U.2 hxU
+    (genericPoint_specializes x).mem_open U.is_open' hxU
   refine Stacks.Topology.Dimension.finite_of_not_irreducibleComponent_subset hdim.le
-    U.2.isClosed_compl ?_
+    U.is_open'.isClosed_compl ?_
   intro C hC hCsub
   obtain rfl := eq_univ_of_mem_irreducibleComponents X hC
   exact hCsub (Set.mem_univ (genericPoint X)) hgen
@@ -182,7 +182,7 @@ public theorem exists_ample_invertible_of_09NC
     exists_isAffineOpen_mem_and_subset (U := ⊤) (show x ∈ (⊤ : X.Opens) from trivial)
   have hUne : U ≠ ⊥ := (Opens.ne_bot_iff_nonempty U).mpr ⟨x, hxU⟩
   have hgen : genericPoint X ∈ U :=
-    (genericPoint_specializes x).mem_open U.2 hxU
+    (genericPoint_specializes x).mem_open U.is_open' hxU
   obtain ⟨L, hL, s, hgenerated, hnonvanishing⟩ :=
     AlgebraicGeometry.exists_isInvertible_generatingSections_nonvanishingOpen_eq X U hU hUne
       (finite_compl_of_ne_bot X hdim U hUne) (fun y _ => inferInstance)

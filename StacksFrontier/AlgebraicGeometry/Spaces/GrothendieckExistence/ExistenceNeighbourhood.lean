@@ -55,6 +55,9 @@ the factor `Fₙ`.
 * [Stacks Project, Tag 0CX4](https://stacks.math.columbia.edu/tag/0CX4)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.FlatSheafExistenceSituation.hasProduct_derivedSystem
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite
@@ -69,20 +72,20 @@ variable (D : FlatSheafExistenceSituation.{u})
 
 /-- The set `X₀ ⊂ |X|` of points lying over the closed subset `Spec(A₁)` of `Spec(A)`: the points
 whose image in `|Spec A|` lies in the image of `|Spec A₁|`. -/
-def pointsOverFirstStage : Set (points D.B D.S D.containsLimitBase D.X.left.1) :=
-  {x | pointsMap D.B D.S D.containsLimitBase D.X.left.1 D.X.hom.hom x ∈
+def pointsOverFirstStage : Set (points D.B D.S D.containsLimitBase D.X.left.obj) :=
+  {x | pointsMap D.B D.S D.containsLimitBase D.X.left.obj D.X.hom.hom x ∈
     Set.range (pointsMap D.B D.S D.containsLimitBase _
       (baseSpaceProjection D.system D.B D.containsLimitBase D.containsBaseAt 0).hom)}
 
 /-- The preimage `Wₙ = W ×_X Xₙ` of an open subspace `W` of `X` in `Xₙ`. -/
-abbrev stagePreimage (W : Subfunctor D.X.left.1) (n : ℕ) : Subfunctor (D.stage n).1 :=
+abbrev stagePreimage (W : Subfunctor D.X.left.obj) (n : ℕ) : Subfunctor (D.stage n).obj :=
   W.preimage (D.closedImmersion n).hom
 
 /-- `Wₙ = W ×_X Xₙ` is an open subspace of `Xₙ`. -/
-theorem isOpenSubspace_stagePreimage {W : Subfunctor D.X.left.1}
+theorem isOpenSubspace_stagePreimage {W : Subfunctor D.X.left.obj}
     (hW : IsOpenSubspace D.B D.S D.containsLimitBase W) (n : ℕ) :
     IsOpenSubspace D.B D.S D.containsLimitBase (D.stagePreimage W n) :=
-  isOpenSubspace_preimage D.B D.S D.containsLimitBase _ W D.X.left.2 (D.stage n).2 hW
+  isOpenSubspace_preimage D.B D.S D.containsLimitBase _ W D.X.left.property (D.stage n).property hW
 
 /-- For an object `K` of `D(𝒪_X)` with maps `πₙ : K ⟶ iₙ,* Fₙ`, the map
 `iₙ^* H⁰(K) ⟶ Fₙ` of `𝒪_{Xₙ}`-modules adjoint to `H⁰(πₙ) : H⁰(K) ⟶ H⁰(iₙ,* Fₙ) = iₙ,* Fₙ`. -/
@@ -93,7 +96,7 @@ def stageComparison (K : spaceDerivedCategory D.B D.S D.containsLimitBase D.X.le
   ((modulePullbackAdjunction D.B D.S D.containsLimitBase (D.closedImmersion n)).homEquiv _ _).symm
     ((spaceDerivedHomology D.B D.S D.containsLimitBase D.X.left 0).map (π n) ≫
       ((@DerivedCategory.singleFunctorCompHomologyFunctorIso _ _
-        (modulesAbelianSmallEtale D.B D.S D.containsLimitBase D.X.left.1 D.X.left.2)
+        (modulesAbelianSmallEtale D.B D.S D.containsLimitBase D.X.left.obj D.X.left.property)
         (spaceHasDerivedCategory D.B D.S D.containsLimitBase D.X.left) 0).app
           (D.pushforwardModule n)).hom)
 
@@ -105,7 +108,7 @@ def stageComparison (K : spaceDerivedCategory D.B D.S D.containsLimitBase D.X.le
 3. for every `n`, the map `H⁰(K) ⊗_{𝒪_X} 𝒪_{Xₙ} ⟶ Fₙ` induced by `πₙ` is an isomorphism on
    `Wₙ = W ×_X Xₙ`. -/
 structure IsExistenceNeighbourhood (K : spaceDerivedCategory D.B D.S D.containsLimitBase D.X.left)
-    (π : ∀ n : ℕ, K ⟶ D.derivedSystem.obj (op n)) (W : Subfunctor D.X.left.1)
+    (π : ∀ n : ℕ, K ⟶ D.derivedSystem.obj (op n)) (W : Subfunctor D.X.left.obj)
     (hW : IsOpenSubspace D.B D.S D.containsLimitBase W) : Prop where
   /-- `W` contains `X₀`. -/
   subset_range : D.pointsOverFirstStage ⊆

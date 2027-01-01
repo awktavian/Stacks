@@ -25,6 +25,10 @@ is a basis element in the proof of [Stacks, Tag 0G8J].
 * `AlgebraicGeometry.TopDegreeDifferential.exists_eq_globalSmul_of_ne_zero`.
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite
@@ -71,7 +75,7 @@ theorem exists_eq_globalSmul_of_ne_zero
   let v₀ : V := E.inv x₀
   have hv₀ : v₀ ≠ 0 := fun h0 => hx₀ <| by
     simpa [v₀, Iso.inv_hom_id_apply] using (congrArg E.hom.hom h0).trans (map_zero _)
-  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' v₀ hv₀).1
+  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' v₀ hv₀).1
     (finrank_topForms_eq_one_of_section h σ hσ n hd) (E.inv y)
   refine ⟨c, ?_⟩
   have hnat := congrArg (fun φ => φ.hom (E.inv x₀))

@@ -75,6 +75,10 @@ below.
 * [Stacks Project, Tag 08BS](https://stacks.math.columbia.edu/tag/08BS)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits TopologicalSpace
@@ -427,7 +431,7 @@ theorem derivedQuasiCoherent_jStar_mapDerivedCategory
 theorem quasiCompact_ι_of_isRetrocompact (hU : IsRetrocompact (U : Set X)) :
     QuasiCompact U.ι :=
   quasiCompact_iff_isSpectralMap.mpr (by
-    show IsSpectralMap (Subtype.val : U → X)
+    change IsSpectralMap (Subtype.val : U → X)
     exact IsRetrocompact_iff_isSpectralMap_subtypeVal.mp hU)
 
 /-- **Stacks 08D5 for the inclusion of a retrocompact open.** `Rj_*(E|_U)` has quasi-coherent

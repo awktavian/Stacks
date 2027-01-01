@@ -60,25 +60,40 @@ small étale site of `Y` to the slice at an arbitrary chart.
 * [Stacks Project, Tag 04M0](https://stacks.math.columbia.edu/tag/04M0)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_representedAssociatedModule
+attribute [local instance]
+  AlgebraicGeometry.Space.additive_representedSmallEtaleModuleEquivalence_functor
+attribute [local instance] AlgebraicGeometry.Space.modulePullback_additive
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteColimits_representedAssociatedModule
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_representedAssociatedModule
+attribute [local instance] AlgebraicGeometry.Space.pullbackModules_smallEtaleRingedToposHom_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+attribute [local instance] AlgebraicGeometry.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
 universe u
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-variable (Y : AlgebraicSpaces B S hS) (W : SmallEtale B S hS Y.1)
+variable (Y : AlgebraicSpaces B S hS) (W : SmallEtale B S hS Y.obj)
 
 /-- Restriction to the slice at an étale chart, read on the small étale site of the chart, is
 left exact: it is the direct image along a continuous functor. -/
 theorem preservesFiniteLimits_chartSmallEtaleRestrictionFunctor :
     PreservesFiniteLimits (chartSmallEtaleRestrictionFunctor Y W) :=
   @SheafOfModules.preservesFiniteLimits_pushforward _ _ _ _
-    (SmallEtale.chartLocalizationEquivalence B S hS Y.1 W).functor _ _
+    (SmallEtale.chartLocalizationEquivalence B S hS Y.obj W).functor _ _
     (isContinuous_chartLocalization_chartSpace B S hS Y W) _ _ _
 
 /-- Restriction to the slice at an étale chart, read on the small étale site of the chart, is
@@ -87,9 +102,9 @@ theorem preservesFiniteColimits_chartSmallEtaleRestrictionFunctor :
     PreservesFiniteColimits (chartSmallEtaleRestrictionFunctor Y W) :=
   have : PreservesColimitsOfSize.{u, u} (chartSmallEtaleRestrictionFunctor Y W) :=
     @Stacks.SheafOfModules.pushforward_preservesColimits.{u + 1, u, u, u + 1, u, u} _ _ _ _
-      (SmallEtale.topology B S hS (chartSpace B S hS Y W).1)
-      ((SmallEtale.topology B S hS Y.1).over W) _ _ _ _
-      (SmallEtale.chartLocalizationEquivalence B S hS Y.1 W).functor
+      (SmallEtale.topology B S hS (chartSpace B S hS Y W).obj)
+      ((SmallEtale.topology B S hS Y.obj).over W) _ _ _ _
+      (SmallEtale.chartLocalizationEquivalence B S hS Y.obj W).functor
       (isContinuous_chartLocalization_chartSpace B S hS Y W)
       (isCocontinuous_chartLocalizationEquivalence_functor B S hS Y W) _ _ (𝟙 _)
   PreservesColimitsOfSize.preservesFiniteColimits _
@@ -106,7 +121,7 @@ noncomputable def chartSmallEtaleRestrictionComplexIso
     haveI := etaleModulePullback_additive.{u, u} B S hS (chartToSpace B S hS Y W)
       (isEtale_chartToSpace B S hS Y W)
     ((chartSmallEtaleRestrictionFunctor Y W).mapHomologicalComplex (ComplexShape.up ℤ)).obj
-        ((smallEtaleRingedSite B S hS Y.1 Y.2).restrictComplex E W) ≅
+        ((smallEtaleRingedSite B S hS Y.obj Y.property).restrictComplex E W) ≅
       ((etaleModulePullback.{u, u} B S hS (chartToSpace B S hS Y W)
         (isEtale_chartToSpace B S hS Y W)).mapHomologicalComplex (ComplexShape.up ℤ)).obj E :=
   haveI := etaleModulePullback_additive.{u, u} B S hS (chartToSpace B S hS Y W)
@@ -203,19 +218,19 @@ to the small étale site of `T` it is the class of a strictly perfect complex, s
 perfect there and `ω` is perfect by Stacks 08HG. -/
 theorem exists_isPerfect_iso_derivedPullback_chartToSpace
     (E : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) ℤ)
-    (W : SmallEtale B S hS Y.1)
-    (hW : (smallEtaleRingedSite B S hS Y.1 Y.2).HasStrictlyPerfectQuasiIso E W) :
+    (W : SmallEtale B S hS Y.obj)
+    (hW : (smallEtaleRingedSite B S hS Y.obj Y.property).HasStrictlyPerfectQuasiIso E W) :
     ∃ ω : DerivedCategory
-        ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj W)).Modules,
+        ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj W)).Modules,
       RingedSpace.IsPerfect.{u, u + 1}
           (X := ((BigFppfOver.toScheme B S hS).obj
-            ((SmallEtale.toOver B S hS Y.1).obj W)).toRingedSpace) ω ∧
+            ((SmallEtale.toOver B S hS Y.obj).obj W)).toRingedSpace) ω ∧
         Nonempty ((representedDerivedAssociatedModule B S hS
-            ((SmallEtale.toOver B S hS Y.1).obj W)).obj ω ≅
+            ((SmallEtale.toOver B S hS Y.obj).obj W)).obj ω ≅
           (smallEtaleDerivedModulePullback B S hS (chartToSpace B S hS Y W)).obj
             (DerivedCategory.Q.obj E)) := by
   obtain ⟨P, hP, q, hq⟩ := hW
-  let T := (SmallEtale.toOver B S hS Y.1).obj W
+  let T := (SmallEtale.toOver B S hS Y.obj).obj W
   have : PreservesFiniteLimits (chartSmallEtaleRestrictionFunctor Y W) :=
     preservesFiniteLimits_chartSmallEtaleRestrictionFunctor B S hS Y W
   have : PreservesFiniteColimits (chartSmallEtaleRestrictionFunctor Y W) :=
@@ -234,8 +249,8 @@ theorem exists_isPerfect_iso_derivedPullback_chartToSpace
       (chartSmallEtaleRestrictionComplexIso B S hS Y W E)).symm ≪≫ (asIso (DerivedCategory.Q.map
       (((chartSmallEtaleRestrictionFunctor Y W).mapHomologicalComplex
         (ComplexShape.up ℤ)).map q))).symm
-  have hMperf : (smallEtaleRingedSite B S hS (chartSpace B S hS Y W).1
-      (chartSpace B S hS Y W).2).IsPerfect
+  have hMperf : (smallEtaleRingedSite B S hS (chartSpace B S hS Y W).obj
+      (chartSpace B S hS Y W).property).IsPerfect
       ((smallEtaleDerivedModulePullback B S hS (chartToSpace B S hS Y W)).obj
         (DerivedCategory.Q.obj E)) :=
     let ⟨E', hE', ⟨i⟩⟩ := RingedSite.isPerfect_Q_obj_of_isStrictlyPerfect _ P₁ hP₁
@@ -293,24 +308,24 @@ dimensions of the cohomology of `Lp^*K` for a field-valued point `p` representin
 @[stacks 0D1Z, sga "6 III 5.5" "(i), special case"]
 theorem isLocallyConstant_derivedFibreEuler (Y : AlgebraicSpaces B S hS)
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)))
-    (hK : (smallEtaleRingedSite B S hS Y.1 Y.2).IsPerfect K) :
+    (hK : (smallEtaleRingedSite B S hS Y.obj Y.property).IsPerfect K) :
     IsLocallyConstant (derivedFibreEuler Y K) := by
   have hKq := derivedCategoryB_of_isPerfect B S hS Y K hK
   obtain ⟨E, hE, ⟨eK⟩⟩ := hK
   rw [IsLocallyConstant.iff_exists_open]
   intro x
-  obtain ⟨U, φ, hsurj, het⟩ := Y.2.exists_atlas
-  let V₀ : SmallEtale B S hS Y.1 := ⟨CostructuredArrow.mk φ, het⟩
+  obtain ⟨U, φ, hsurj, het⟩ := Y.property.exists_atlas
+  let V₀ : SmallEtale B S hS Y.obj := ⟨CostructuredArrow.mk φ, het⟩
   have hx : x ∈ Set.range (pointsMap B S hS
-      (yoneda.obj ((SmallEtale.toOver B S hS Y.1).obj V₀)) V₀.obj.hom) :=
-    (surjective_iff_surjective_pointsMap B S hS Y.1 Y.2 U φ).mp hsurj x
+      (yoneda.obj ((SmallEtale.toOver B S hS Y.obj).obj V₀)) V₀.obj.hom) :=
+    (surjective_iff_surjective_pointsMap B S hS Y.obj Y.property U φ).mp hsurj x
   obtain ⟨Sv, hSv, hmod⟩ := hE V₀
   obtain ⟨W, k, hk, hxW⟩ :=
     SmallEtale.exists_mem_range_pointsMap_of_mem_topology B S hS Y V₀ hSv x hx
   obtain ⟨V', h, f, hf, -⟩ := hk
   have hW := RingedSite.hasStrictlyPerfectQuasiIso_of_hom _ E h (hmod f hf)
   obtain ⟨ω, hω, ⟨eω⟩⟩ := exists_isPerfect_iso_derivedPullback_chartToSpace B S hS Y E W hW
-  let T := (SmallEtale.toOver B S hS Y.1).obj W
+  let T := (SmallEtale.toOver B S hS Y.obj).obj W
   have hpc := DerivedFibreBetti.isPseudoCoherent_of_isPerfect ω hω
   have key : ∀ p : FieldValuedPoint B S hS (yoneda.obj T),
       derivedFibreEuler Y K (pointsMap B S hS (yoneda.obj T) W.obj.hom (p.class B S hS _)) =
@@ -341,7 +356,7 @@ theorem isLocallyConstant_derivedFibreEuler (Y : AlgebraicSpaces B S hS)
       (schemePointsHomeomorph B S hS T).continuous
   obtain ⟨z, rfl⟩ := hxW
   refine ⟨pointsMap B S hS (yoneda.obj T) W.obj.hom '' (g ⁻¹' {g z}),
-    isOpenMap_pointsMap_of_etale B S hS Y.2 T W.obj.hom W.property _ (hloc.isOpen_fiber _),
+    isOpenMap_pointsMap_of_etale B S hS Y.property T W.obj.hom W.property _ (hloc.isOpen_fiber _),
     ⟨z, rfl, rfl⟩, ?_⟩
   rintro _ ⟨_, hz', rfl⟩
   exact hz'

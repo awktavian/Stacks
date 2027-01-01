@@ -57,6 +57,8 @@ not in the one `constantFunctorOverIso` uses.
 * [Stacks Project, Tag 09BE](https://stacks.math.columbia.edu/tag/09BE)
 -/
 
+attribute [local instance] AlgebraicGeometry.RingedSite.additive_constantFunctorOver_general
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits

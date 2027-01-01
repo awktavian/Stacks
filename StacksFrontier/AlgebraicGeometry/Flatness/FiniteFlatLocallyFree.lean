@@ -154,20 +154,20 @@ theorem supp_pushforwardStructureSheaf_subschemeι {X : Scheme.{u}} (I : X.Ideal
     exists_isAffineOpen_mem_and_subset (U := (⊤ : X.Opens)) (x := x) (by trivial)
   let U : X.affineOpens := ⟨W, hW⟩
   let F := Stacks.Morphisms.pushforwardStructureSheaf I.subschemeι
-  have hxU : x ∈ U.1 := hxW
-  have hfin : Module.Finite Γ(X, U.1) Γ(F, U.1) := by
+  have hxU : x ∈ U.val := hxW
+  have hfin : Module.Finite Γ(X, U.val) Γ(F, U.val) := by
     refine Module.Finite.of_surjective
-      ({ toFun := fun a => (I.subschemeι.app U.1).hom a
-         map_add' := map_add (I.subschemeι.app U.1).hom
-         map_smul' := fun r a => map_mul (I.subschemeι.app U.1).hom r a } :
-        Γ(X, U.1) →ₗ[Γ(X, U.1)] Γ(F, U.1)) (I.subschemeι_app_surjective U)
-  have h2 : U.2.primeIdealOf ⟨x, hxU⟩ ∈ Module.support Γ(X, U.1) Γ(F, U.1) ↔
-      x ∈ X.zeroLocus (U := U.1) (I.ideal U) := by
+      ({ toFun := fun a => (I.subschemeι.app U.val).hom a
+         map_add' := map_add (I.subschemeι.app U.val).hom
+         map_smul' := fun r a => map_mul (I.subschemeι.app U.val).hom r a } :
+        Γ(X, U.val) →ₗ[Γ(X, U.val)] Γ(F, U.val)) (I.subschemeι_app_surjective U)
+  have h2 : U.property.primeIdealOf ⟨x, hxU⟩ ∈ Module.support Γ(X, U.val) Γ(F, U.val) ↔
+      x ∈ X.zeroLocus (U := U.val) (I.ideal U) := by
     rw [Module.support_eq_zeroLocus,
-      (annihilator_sections_pushforwardStructureSheaf I.subschemeι U.1).trans
-        (I.ker_subschemeι_app U), ← U.2.fromSpec_preimage_zeroLocus]
-    exact Iff.of_eq (congrArg (fun z : X => z ∈ X.zeroLocus (U := U.1) (I.ideal U))
-      (U.2.fromSpec_primeIdealOf ⟨x, hxU⟩))
+      (annihilator_sections_pushforwardStructureSheaf I.subschemeι U.val).trans
+        (I.ker_subschemeι_app U), ← U.property.fromSpec_preimage_zeroLocus]
+    exact Iff.of_eq (congrArg (fun z : X => z ∈ X.zeroLocus (U := U.val) (I.ideal U))
+      (U.property.fromSpec_primeIdealOf ⟨x, hxU⟩))
   exact (mem_support_sections_iff_mem_supp F U x hxU).symm.trans
     (h2.trans (I.mem_support_iff_of_mem (U := U) hxU).symm)
 

@@ -99,11 +99,11 @@ theorem map_hom_op_map_inv_op (F : Cᵒᵖ ⥤ AddCommGrpCat.{v}) (t : F.obj (op
 `i`. -/
 def characterSectionsCongr (F : Cᵒᵖ ⥤ AddCommGrpCat.{v}) :
     characterSections W' act' χ F ≃+ characterSections W act χ F where
-  toFun s := ⟨(F.map i.hom.op) s.1, mem_characterSections_map_hom i act act' hact χ F s.2⟩
-  invFun t := ⟨(F.map i.inv.op) t.1, mem_characterSections_map_inv i act act' hact χ F t.2⟩
-  left_inv s := Subtype.ext (map_inv_op_map_hom_op i F s.1)
-  right_inv t := Subtype.ext (map_hom_op_map_inv_op i F t.1)
-  map_add' s s' := Subtype.ext (map_add (F.map i.hom.op).hom s.1 s'.1)
+  toFun s := ⟨(F.map i.hom.op) s.val, mem_characterSections_map_hom i act act' hact χ F s.property⟩
+  invFun t := ⟨(F.map i.inv.op) t.val, mem_characterSections_map_inv i act act' hact χ F t.property⟩
+  left_inv s := Subtype.ext (map_inv_op_map_hom_op i F s.val)
+  right_inv t := Subtype.ext (map_hom_op_map_inv_op i F t.val)
+  map_add' s s' := Subtype.ext (map_add (F.map i.hom.op).hom s.val s'.val)
 
 variable (J : GrothendieckTopology C) [HasSheafify J AddCommGrpCat.{v}]
 
@@ -124,7 +124,7 @@ theorem characterTwistCongrHomCompare_section (F : Sheaf J AddCommGrpCat.{v})
       (F.obj.map i.inv.op) ((characterTwistHomEquiv W act χ J F u) : F.obj.obj (op W)) := by
   change ((characterTwistHomEquiv W' act' χ J F ((characterTwistHomEquiv W' act' χ J F).symm
     ((characterSectionsCongr i act act' hact χ F.obj).symm
-      (characterTwistHomEquiv W act χ J F u)))).1) = _
+      (characterTwistHomEquiv W act χ J F u)))).val) = _
   rw [Equiv.apply_symm_apply]
   rfl
 

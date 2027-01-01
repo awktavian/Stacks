@@ -93,14 +93,15 @@ find the category structure on the slice `Over V`.  This is the same effect reco
 * [Stacks Project, Tag 07U8](https://stacks.math.columbia.edu/tag/07U8)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public section
 
 universe u
 
 open CategoryTheory CategoryTheory.Limits Opposite
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace AlgebraicGeometry.Space
 
@@ -191,7 +192,7 @@ theorem isQuasicoherentOnSite_of_isQuasicoherentOnSite_restrictScalars
     M.IsQuasicoherentOnSite :=
   (Stacks.SheafOfModules.isQuasicoherentOnSite_iff_exists_cover_hasGlobalPresentation M).2
     ⟨_, _, SmallEtale.coversTop_affineCharts B S hS F, fun V ↦
-      hasGlobalPresentation_over_affine_chart B S hS α hA M hM V.1 V.2⟩
+      hasGlobalPresentation_over_affine_chart B S hS α hA M hM V.val V.property⟩
 
 /-- **The restriction of scalars of an `A`-module which is globally presented over `A|_V` on the
 slice at a chart is quasi-coherent there.**  This is the local statement behind the easy

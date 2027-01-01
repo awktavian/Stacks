@@ -108,7 +108,7 @@ The geometric content is proper base change for sheaves of sets on topological s
 Stacks 0D90; it is transported to the localized site by the sections formula of Stacks 09X3 in
 its natural form, `germSectionsPresheafIso`. -/
 theorem isIso_zariskiComparisonBaseChangeMap
-    (hf : StacksDraft.Topology.IsProperMap.{u, u, u} ⇑((siteToTop S).map f)) :
+    (hf : IsSeparatedMap ⇑((siteToTop S).map f) ∧ IsProperMap ⇑((siteToTop S).map f)) :
     IsIso (zariskiComparisonBaseChangeMap.{u, w, u} S f) :=
   isIso_zariskiComparisonBaseChangeMap_of_univ.{u, w} S f hf
     (germSectionsMapOutProperty.{u, w, u} S X) (germSectionsMapOutProperty.{u, w, u} S Y)

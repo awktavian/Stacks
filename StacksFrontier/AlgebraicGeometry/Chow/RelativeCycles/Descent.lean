@@ -329,7 +329,7 @@ theorem exists_fiberCycle_matching_lifts {X S S' : Scheme.{u}} (f : X ⟶ S)
       (f.fiberToSpecResidueField (g t)) (residueFieldBaseChangeSituation g t).g :=
     isPullback_restrictedFiberMap_baseChange f g t
   have hφ : GeometricallyReduced (residueFieldBaseChangeSituation g t).g :=
-    @geometricallyReduced_specMap_algebraMap_of_isSeparableExtension
+    @geometricallyReduced_specMap_algebraMap_of_isTranscendentalSeparable
       ↥(S.residueField (g t)) ↥(S'.residueField t) _ _ (g.residueFieldMap t).hom.toAlgebra hsep
   have : Surjective (residueFieldBaseChangeSituation g t).g :=
     ⟨fun _ ↦ ⟨⟨⊥, Ideal.isPrime_bot⟩, Subsingleton.elim _ _⟩⟩

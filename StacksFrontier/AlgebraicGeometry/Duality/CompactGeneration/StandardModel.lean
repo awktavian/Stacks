@@ -128,7 +128,7 @@ theorem isQuasicoherent_homology_derivedPushforward (K : quasiCoherentDerivedCat
     ((DerivedCategory.homologyFunctor Y.Modules i).obj
       ((derivedPushforward f).obj K.obj)).IsQuasicoherent :=
   AlgebraicGeometry.AnyModel.isQuasicoherent_homologyFunctor_derivedPushforward_of_qcqs
-    f K.obj K.2 i
+    f K.obj K.property i
 
 /-- **[Stacks, Tag 0A9E] at the standard model.** For a morphism `f : X ⟶ Y` of quasi-compact
 quasi-separated schemes, `Rf_* : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_Y)` at the standard model has a right

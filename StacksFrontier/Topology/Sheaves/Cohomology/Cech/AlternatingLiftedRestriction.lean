@@ -91,41 +91,41 @@ value at a tuple `i` is the value of the original at the underlying tuple, read 
 `T(V_{i₀…i_p})` along the given identification. -/
 def alternatingSubgroupLiftedEquiv (p : ℕ) :
     alternatingSubgroup U F p ≃+ alternatingSubgroup V (T.op ⋙ F) p where
-  toFun s := ⟨fun i ↦ F.map (e p i).hom.op (s.1 fun k ↦ (i k).down), by
+  toFun s := ⟨fun i ↦ F.map (e p i).hom.op (s.val fun k ↦ (i k).down), by
     refine ⟨fun i hi ↦ ?_, fun i j k hjk ↦ ?_⟩
-    · change F.map (e p i).hom.op (s.1 fun k ↦ (i k).down) = 0
-      rw [s.2.1 _ (fun h ↦ hi (injective_of_injective_down h)), map_zero]
+    · change F.map (e p i).hom.op (s.val fun k ↦ (i k).down) = 0
+      rw [s.property.1 _ (fun h ↦ hi (injective_of_injective_down h)), map_zero]
     · change F.map (e p (i ∘ Equiv.swap j k)).hom.op
-          (s.1 ((fun l ↦ (i l).down) ∘ Equiv.swap j k)) =
-        - (T.op ⋙ F).map _ (F.map (e p i).hom.op (s.1 fun l ↦ (i l).down))
-      rw [s.2.2 (fun l ↦ (i l).down) j k hjk, map_neg]
+          (s.val ((fun l ↦ (i l).down) ∘ Equiv.swap j k)) =
+        - (T.op ⋙ F).map _ (F.map (e p i).hom.op (s.val fun l ↦ (i l).down))
+      rw [s.property.2 (fun l ↦ (i l).down) j k hjk, map_neg]
       congr 1
-      change (F.map _ ≫ F.map _) (s.1 fun l ↦ (i l).down) =
-        (F.map _ ≫ F.map _) (s.1 fun l ↦ (i l).down)
+      change (F.map _ ≫ F.map _) (s.val fun l ↦ (i l).down) =
+        (F.map _ ≫ F.map _) (s.val fun l ↦ (i l).down)
       exact ConcreteCategory.congr_hom (map_comp_eq_map_comp_of_opens F _ _ _ _) _⟩
-  invFun s := ⟨fun i ↦ F.map (e p (fun k ↦ ⟨i k⟩)).inv.op (s.1 fun k ↦ ⟨i k⟩), by
+  invFun s := ⟨fun i ↦ F.map (e p (fun k ↦ ⟨i k⟩)).inv.op (s.val fun k ↦ ⟨i k⟩), by
     refine ⟨fun i hi ↦ ?_, fun i j k hjk ↦ ?_⟩
-    · change F.map (e p (fun k ↦ ⟨i k⟩)).inv.op (s.1 fun k ↦ ⟨i k⟩) = 0
-      rw [s.2.1 _ (fun h ↦ hi (injective_of_injective_up h)), map_zero]
+    · change F.map (e p (fun k ↦ ⟨i k⟩)).inv.op (s.val fun k ↦ ⟨i k⟩) = 0
+      rw [s.property.1 _ (fun h ↦ hi (injective_of_injective_up h)), map_zero]
     · change F.map (e p (fun l ↦ ⟨i (Equiv.swap j k l)⟩)).inv.op
-          (s.1 ((fun l ↦ (⟨i l⟩ : ULift.{u} (Fin r))) ∘ Equiv.swap j k)) =
-        - F.map _ (F.map (e p (fun l ↦ ⟨i l⟩)).inv.op (s.1 fun l ↦ ⟨i l⟩))
-      rw [s.2.2 (fun l ↦ (⟨i l⟩ : ULift.{u} (Fin r))) j k hjk, map_neg]
+          (s.val ((fun l ↦ (⟨i l⟩ : ULift.{u} (Fin r))) ∘ Equiv.swap j k)) =
+        - F.map _ (F.map (e p (fun l ↦ ⟨i l⟩)).inv.op (s.val fun l ↦ ⟨i l⟩))
+      rw [s.property.2 (fun l ↦ (⟨i l⟩ : ULift.{u} (Fin r))) j k hjk, map_neg]
       congr 1
-      change (F.map _ ≫ F.map _) (s.1 fun l ↦ (⟨i l⟩ : ULift.{u} (Fin r))) =
-        (F.map _ ≫ F.map _) (s.1 fun l ↦ (⟨i l⟩ : ULift.{u} (Fin r)))
+      change (F.map _ ≫ F.map _) (s.val fun l ↦ (⟨i l⟩ : ULift.{u} (Fin r))) =
+        (F.map _ ≫ F.map _) (s.val fun l ↦ (⟨i l⟩ : ULift.{u} (Fin r)))
       exact ConcreteCategory.congr_hom (map_comp_eq_map_comp_of_opens F _ _ _ _) _⟩
   left_inv s := by
     apply Subtype.ext
     funext i
     change (F.map (e p (fun k ↦ ⟨i k⟩)).hom.op ≫
-      F.map (e p (fun k ↦ ⟨i k⟩)).inv.op) (s.1 i) = s.1 i
+      F.map (e p (fun k ↦ ⟨i k⟩)).inv.op) (s.val i) = s.val i
     rw [← F.map_comp, ← op_comp, Iso.inv_hom_id, op_id, F.map_id]
     rfl
   right_inv s := by
     apply Subtype.ext
     funext i
-    change (F.map (e p i).inv.op ≫ F.map (e p i).hom.op) (s.1 i) = s.1 i
+    change (F.map (e p i).inv.op ≫ F.map (e p i).hom.op) (s.val i) = s.val i
     rw [← F.map_comp, ← op_comp, Iso.hom_inv_id, op_id, F.map_id]
     rfl
   map_add' _ _ := Subtype.ext <| funext fun _ ↦ map_add _ _ _
@@ -146,16 +146,16 @@ noncomputable def alternatingCechComplexLiftedIso :
       change (∑ j : Fin (p + 2), (-1 : ℤ) ^ (j : ℕ) •
         restr (T.op ⋙ F) (inter_le_omit V i j)
           (F.map (e p (i ∘ j.succAbove)).hom.op
-            (s.1 fun l ↦ (i (j.succAbove l)).down))) =
+            (s.val fun l ↦ (i (j.succAbove l)).down))) =
         F.map (e (p + 1) i).hom.op (∑ j : Fin (p + 2), (-1 : ℤ) ^ (j : ℕ) •
           restr F (inter_le_omit U (fun l ↦ (i l).down) j)
-            (s.1 ((fun l ↦ (i l).down) ∘ j.succAbove)))
+            (s.val ((fun l ↦ (i l).down) ∘ j.succAbove)))
       rw [map_sum]
       refine Finset.sum_congr rfl fun j _ ↦ ?_
       rw [map_zsmul]
       congr 1
-      change (F.map _ ≫ F.map _) (s.1 fun l ↦ (i (j.succAbove l)).down) =
-        (F.map _ ≫ F.map _) (s.1 fun l ↦ (i (j.succAbove l)).down)
+      change (F.map _ ≫ F.map _) (s.val fun l ↦ (i (j.succAbove l)).down) =
+        (F.map _ ≫ F.map _) (s.val fun l ↦ (i (j.succAbove l)).down)
       exact ConcreteCategory.congr_hom (map_comp_eq_map_comp_of_opens F _ _ _ _) _)
 
 /-- **The alternating Čech complexes of the two families agree, naturally in the coefficient
@@ -168,7 +168,7 @@ noncomputable def alternatingCechComplexFunctorLiftedIso :
     intro F G a
     ext p s
     exact Subtype.ext <| funext fun i ↦ ConcreteCategory.congr_hom
-      (a.naturality (e p i).hom.op).symm (s.1 fun l ↦ (i l).down))
+      (a.naturality (e p i).hom.op).symm (s.val fun l ↦ (i l).down))
 
 /-- **The total alternating Čech complexes of the two families agree**, for a complex of
 abelian presheaves on `X` and the corresponding complex of abelian presheaves on `Y`. -/

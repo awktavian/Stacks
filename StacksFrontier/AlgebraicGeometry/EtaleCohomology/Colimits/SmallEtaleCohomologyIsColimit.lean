@@ -126,7 +126,7 @@ the stable subgroups equal to them.
 
 Nothing in this tree discharges `HasCohomologyIdentityLaw` for a general system, and that is a
 statement about the tree, not a gap in this file: `EtaleSheafSystem`
-(`Colimits/SheafSystems.lean:112`, `@[stacks 0EZL]`) has fields `obj`, `map` and `map_comp` and no
+(`Colimits/SheafSystems.lean`, `@[stacks 0EZL]`) has fields `obj`, `map` and `map_comp` and no
 `map_id`, and the sheaf-level identity law that would imply this one is *refuted* for a legitimate
 system by `id_eq_zero_of_isIso_systemTransitionMap_zeroTransitionSystem`. The one system of the
 development for which the sheaf-level law is proved is the direct-image system
@@ -248,22 +248,22 @@ def stableCohomologyDiagram (E : PresentedSystem P) (p : ℕ) : I ⥤ AddCommGrp
   map {i j} α := AddCommGrpCat.ofHom
     (AddMonoidHom.mk'
       (fun x : stableCohomologySubgroup E p (Opposite.op i) =>
-        (⟨etaleCohomologyTransition E.sys α.op p x.1,
+        (⟨etaleCohomologyTransition E.sys α.op p x.val,
           (mem_stableCohomologySubgroup_iff E p (Opposite.op j)).2
-            (cohomologyIdem_etaleCohomologyTransition E p α.op x.1)⟩ :
+            (cohomologyIdem_etaleCohomologyTransition E p α.op x.val)⟩ :
             stableCohomologySubgroup E p (Opposite.op j)))
-      (fun x y => Subtype.ext (map_add (etaleCohomologyTransition E.sys α.op p) x.1 y.1)))
+      (fun x y => Subtype.ext (map_add (etaleCohomologyTransition E.sys α.op p) x.val y.val)))
   map_id i := by
     ext x
-    exact (mem_stableCohomologySubgroup_iff E p (Opposite.op i)).1 x.2
+    exact (mem_stableCohomologySubgroup_iff E p (Opposite.op i)).1 x.property
   map_comp {i j k} α β := by
     ext x
-    exact (E.transition_comp β.op α.op p x.1).symm
+    exact (E.transition_comp β.op α.op p x.val).symm
 
 /-- The arrows of `stableCohomologyDiagram` are the transitions of the system. -/
 theorem stableCohomologyDiagram_map_val (E : PresentedSystem P) (p : ℕ) {i j : I} (α : i ⟶ j)
     (x : stableCohomologySubgroup E p (Opposite.op i)) :
-    ((stableCohomologyDiagram E p).map α x).1 = etaleCohomologyTransition E.sys α.op p x.1 :=
+    ((stableCohomologyDiagram E p).map α x).val = etaleCohomologyTransition E.sys α.op p x.val :=
   rfl
 
 /-- **The cohomology cocone of a presented system**: the cocone on `stableCohomologyDiagram`
@@ -278,12 +278,12 @@ def stableCohomologyCocone (E : PresentedSystem P) (p : ℕ) :
         ((E.leg (Opposite.op i) p).comp (stableCohomologySubgroup E p (Opposite.op i)).subtype)
       naturality := fun i j α => by
         ext x
-        exact E.leg_comp_transition α.op p x.1 }
+        exact E.leg_comp_transition α.op p x.val }
 
 /-- The legs of `stableCohomologyCocone` are the legs of the presented system. -/
 theorem stableCohomologyCocone_ι_app_apply (E : PresentedSystem P) (p : ℕ) (i : I)
     (x : stableCohomologySubgroup E p (Opposite.op i)) :
-    (stableCohomologyCocone E p).ι.app i x = E.leg (Opposite.op i) p x.1 :=
+    (stableCohomologyCocone E p).ι.app i x = E.leg (Opposite.op i) p x.val :=
   rfl
 
 /-! ### The bridge -/
@@ -304,7 +304,7 @@ def isColimit_stableCohomologyCocone [IsDirected I (· ≤ ·)] [Nonempty I] [Un
     (fun y => ?_) (fun j y hy => ?_)
   · obtain ⟨i, x, hx⟩ := h.exists_leg_eq y
     exact ⟨i.unop, ⟨cohomologyIdem E p i x, ⟨x, rfl⟩⟩, (leg_cohomologyIdem E p i x).trans hx⟩
-  · obtain ⟨k, a, hk⟩ := h.exists_transition_eq_zero (Opposite.op j) y.1 hy
+  · obtain ⟨k, a, hk⟩ := h.exists_transition_eq_zero (Opposite.op j) y.val hy
     exact ⟨k.unop, a.unop, Subtype.ext hk⟩
 
 /-- A colimit cocone over a directed index in `AddCommGrpCat` has jointly surjective legs, and an
@@ -332,7 +332,7 @@ theorem isCohomologyColimit_of_isColimit [IsDirected I (· ≤ ·)] [Nonempty I]
   obtain ⟨h₁, h₂⟩ := exists_rep_and_exists_map_eq_zero_of_isColimit hc
   refine ⟨fun y => ?_, fun i x hx => ?_⟩
   · obtain ⟨j, z, hz⟩ := h₁ y
-    exact ⟨Opposite.op j, z.1, hz⟩
+    exact ⟨Opposite.op j, z.val, hz⟩
   · obtain ⟨k, f, hf⟩ := h₂ i.unop ⟨cohomologyIdem E p i x, ⟨x, rfl⟩⟩
       ((leg_cohomologyIdem E p i x).trans hx)
     exact ⟨Opposite.op k, f.op,

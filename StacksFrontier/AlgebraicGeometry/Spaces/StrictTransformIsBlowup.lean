@@ -123,24 +123,24 @@ A chart of `Y` becomes a chart of `X` by postcomposition with `g`
 chart diagram of `g` becomes a morphism of charts of `X` whose source lies over the complement
 of `T`; so a section supported on `T` restricts to zero along it. -/
 theorem supportedSectionsSubmodule_unit_le_kernelIdealSheaf_of_isEtale
-    (X Y : AlgebraicSpaces B S hS) (T : Set (points B S hS X.1))
+    (X Y : AlgebraicSpaces B S hS) (T : Set (points B S hS X.obj))
     (g : Y ⟶ X) (hg : IsEtale B S hS g.hom)
-    (hmiss : ∀ v : points B S hS Y.1, pointsMap B S hS Y.1 g.hom v ∉ T)
-    (V : (SmallEtale B S hS X.1)ᵒᵖ) :
-    (supportedSectionsSubmodule B S hS X.1 X.2 T
+    (hmiss : ∀ v : points B S hS Y.obj, pointsMap B S hS Y.obj g.hom v ∉ T)
+    (V : (SmallEtale B S hS X.obj)ᵒᵖ) :
+    (supportedSectionsSubmodule B S hS X.obj X.property T
         (SheafOfModules.unit (structureRingSheaf B S hS X))).toSubmodule.obj V ≤
       (kernelIdealSheaf B S hS g).obj V := by
   intro s hs
   refine (mem_ker_structureSharp_iff B S hS g V.unop s).2 fun j => ?_
-  set W : SmallEtale B S hS Y.1 := j.right.unop with hW
+  set W : SmallEtale B S hS Y.obj := j.right.unop with hW
   set h := chartBaseChangeMap B S hS g V.unop j with hh
-  have hcomm : W.1.hom ≫ g.hom = yoneda.map h ≫ V.unop.1.hom :=
+  have hcomm : W.obj.hom ≫ g.hom = yoneda.map h ≫ V.unop.obj.hom :=
     (chartDiagramOfIndex B S hS g V.unop j).comm
-  set W' : SmallEtale B S hS X.1 := (smallEtalePostcomp B S hS g hg).obj W with hW'
+  set W' : SmallEtale B S hS X.obj := (smallEtalePostcomp B S hS g hg).obj W with hW'
   set m : W' ⟶ V.unop := ObjectProperty.homMk (CostructuredArrow.homMk h hcomm.symm) with hm
-  have himage : ImageInOpen B S hS X.1
-      (pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj V.unop))
-        V.unop.1.hom ⁻¹' Tᶜ) m := by
+  have himage : ImageInOpen B S hS X.obj
+      (pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj V.unop))
+        V.unop.obj.hom ⁻¹' Tᶜ) m := by
     intro v
     exact (congrArg (· ∉ T) (pointsMap_apply_comm B S hS hcomm.symm v)).mpr (hmiss _)
   exact restrict_eq_zero_of_sectionSupportedIn_of_imageInOpen B S hS X T
@@ -161,65 +161,65 @@ along which the section is killed by
 `AlgebraicGeometry.Space.kernelIdealSheaf_le_ker_of_lift`.  The hypothesis on `𝒪_Y` then makes
 the pullback itself zero. -/
 theorem supportedSectionsSubmodule_unit_le_kernelIdealSheaf
-    (X Y : AlgebraicSpaces B S hS) (T : Set (points B S hS X.1)) (hT : IsClosed T)
-    (g : Y ⟶ X) (hTY : IsClosed (pointsMap B S hS Y.1 g.hom ⁻¹' T))
-    (hY : HasNoSectionsSupportedIn B S hS Y (pointsMap B S hS Y.1 g.hom ⁻¹' T)
+    (X Y : AlgebraicSpaces B S hS) (T : Set (points B S hS X.obj)) (hT : IsClosed T)
+    (g : Y ⟶ X) (hTY : IsClosed (pointsMap B S hS Y.obj g.hom ⁻¹' T))
+    (hY : HasNoSectionsSupportedIn B S hS Y (pointsMap B S hS Y.obj g.hom ⁻¹' T)
       (SheafOfModules.unit (structureRingSheaf B S hS Y)))
-    (V : (SmallEtale B S hS X.1)ᵒᵖ) :
-    (supportedSectionsSubmodule B S hS X.1 X.2 T
+    (V : (SmallEtale B S hS X.obj)ᵒᵖ) :
+    (supportedSectionsSubmodule B S hS X.obj X.property T
         (SheafOfModules.unit (structureRingSheaf B S hS X))).toSubmodule.obj V ≤
       (kernelIdealSheaf B S hS g).obj V := by
   -- The open complement of `T` in `X`, and the inclusion of supported sections in its kernel.
-  set Csub : Subfunctor X.1 := openSubspaceOfPoints B S hS X.1 Tᶜ with hCsub
+  set Csub : Subfunctor X.obj := openSubspaceOfPoints B S hS X.obj Tᶜ with hCsub
   have hCopen : IsOpenSubspace B S hS Csub :=
-    isOpenSubspace_openSubspaceOfPoints B S hS X.2 Tᶜ hT.isOpen_compl
+    isOpenSubspace_openSubspaceOfPoints B S hS X.property Tᶜ hT.isOpen_compl
   have hCrange : Set.range (pointsMap B S hS Csub.toFunctor Csub.ι) = Tᶜ :=
     range_pointsMap_ι_openSubspaceOfPoints B S hS Tᶜ
   set C : AlgebraicSpaces B S hS := ⟨Csub.toFunctor, hCopen.1⟩ with hC
   set c : C ⟶ X := ObjectProperty.homMk Csub.ι with hc
   have hcE : IsEtale B S hS c.hom := isEtale_ι_of_isOpenSubspace hCopen
-  have hcmiss : ∀ v : points B S hS C.1, pointsMap B S hS C.1 c.hom v ∉ T := by
+  have hcmiss : ∀ v : points B S hS C.obj, pointsMap B S hS C.obj c.hom v ∉ T := by
     intro v hv
     exact (hCrange.le (Set.mem_range_self v)) hv
   have hJc := supportedSectionsSubmodule_unit_le_kernelIdealSheaf_of_isEtale B S hS X C T c hcE
     hcmiss
   -- A morphism from a scheme chart to `X` landing outside `T` factors through the complement.
-  have hfac : ∀ (a : BigFppfOver B S hS) (φ : yoneda.obj a ⟶ X.1),
+  have hfac : ∀ (a : BigFppfOver B S hS) (φ : yoneda.obj a ⟶ X.obj),
       Set.range (pointsMap B S hS (yoneda.obj a) φ) ⊆ Tᶜ → ∃ ψ, ψ ≫ c.hom = φ := by
     intro a φ hφ
-    exact (factorsThrough_openSubspace_iff_points B S hS X.2
+    exact (factorsThrough_openSubspace_iff_points B S hS X.property
       (AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS a) Csub hCopen φ).2
       (by rw [hCrange]; exact hφ)
   intro s hs
   refine (mem_ker_structureSharp_iff B S hS g V.unop s).2 fun j => ?_
-  set W : SmallEtale B S hS Y.1 := j.right.unop with hW
+  set W : SmallEtale B S hS Y.obj := j.right.unop with hW
   set h := chartBaseChangeMap B S hS g V.unop j with hh
-  have hcomm : W.1.hom ≫ g.hom = yoneda.map h ≫ V.unop.1.hom :=
+  have hcomm : W.obj.hom ≫ g.hom = yoneda.map h ≫ V.unop.obj.hom :=
     (chartDiagramOfIndex B S hS g V.unop j).comm
   -- The pullback of `s` to the chart `W` of `Y`.
   set t : ToType ((structureRingSheaf B S hS Y).obj.obj (op W)) :=
     (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map h).op).hom s with ht
-  have hsupp : SectionSupportedIn B S hS Y.1 Y.2 (pointsMap B S hS Y.1 g.hom ⁻¹' T)
+  have hsupp : SectionSupportedIn B S hS Y.obj Y.property (pointsMap B S hS Y.obj g.hom ⁻¹' T)
       (SheafOfModules.unit (structureRingSheaf B S hS Y)) W t := by
     refine sectionSupportedIn_of_restrict_eq_zero_of_imageInOpen B S hS Y
-      (pointsMap B S hS Y.1 g.hom ⁻¹' T) hTY
+      (pointsMap B S hS Y.obj g.hom ⁻¹' T) hTY
       (SheafOfModules.unit (structureRingSheaf B S hS Y)) W t ?_
     intro U i hi
     -- The composite morphism of schemes `U ⟶ W ⟶ V`.
-    set k : (SmallEtale.toOver B S hS Y.1).obj U ⟶
-        (SmallEtale.toOver B S hS X.1).obj V.unop :=
-      (SmallEtale.toOver B S hS Y.1).map i ≫ h with hk
-    have hUhom : yoneda.map ((SmallEtale.toOver B S hS Y.1).map i) ≫ W.1.hom = U.1.hom :=
+    set k : (SmallEtale.toOver B S hS Y.obj).obj U ⟶
+        (SmallEtale.toOver B S hS X.obj).obj V.unop :=
+      (SmallEtale.toOver B S hS Y.obj).map i ≫ h with hk
+    have hUhom : yoneda.map ((SmallEtale.toOver B S hS Y.obj).map i) ≫ W.obj.hom = U.obj.hom :=
       CostructuredArrow.w i.hom
-    have hkcomm : yoneda.map k ≫ V.unop.1.hom = U.1.hom ≫ g.hom := by
+    have hkcomm : yoneda.map k ≫ V.unop.obj.hom = U.obj.hom ≫ g.hom := by
       rw [hk, Functor.map_comp, Category.assoc, ← hcomm, ← Category.assoc, hUhom]
     -- The chart `U` lies over the complement of `T`, hence maps to it.
     have hrange : Set.range (pointsMap B S hS
-        (yoneda.obj ((SmallEtale.toOver B S hS Y.1).obj U)) (U.1.hom ≫ g.hom)) ⊆ Tᶜ := by
+        (yoneda.obj ((SmallEtale.toOver B S hS Y.obj).obj U)) (U.obj.hom ≫ g.hom)) ⊆ Tᶜ := by
       rintro _ ⟨v, rfl⟩
       rw [← hUhom, pointsMap_comp_apply, pointsMap_comp_apply]
       exact hi v
-    obtain ⟨ψ, hψ⟩ := hfac _ (U.1.hom ≫ g.hom) hrange
+    obtain ⟨ψ, hψ⟩ := hfac _ (U.obj.hom ≫ g.hom) hrange
     -- Hence the section is killed there.
     have hker := kernelIdealSheaf_le_ker_of_lift B S hS c V.unop k ψ
       (by rw [hkcomm, ← hψ]) (hJc V hs)
@@ -227,7 +227,7 @@ theorem supportedSectionsSubmodule_unit_le_kernelIdealSheaf
       RingHom.mem_ker.mp hker
     have hfactor : (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map k).op).hom s =
         (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
-          ((SmallEtale.toOver B S hS Y.1).map i)).op).hom t := by
+          ((SmallEtale.toOver B S hS Y.obj).map i)).op).hom t := by
       rw [ht, hk, Functor.map_comp, op_comp, Functor.map_comp]
       rfl
     exact hfactor.symm.trans hzero
@@ -238,7 +238,7 @@ theorem supportedSectionsSubmodule_unit_le_kernelIdealSheaf
 section StrictTransform
 
 variable {A X A' : AlgebraicSpaces B S hS} (f : X ⟶ A) (b : A' ⟶ A)
-  (Z : ClosedSubspaces B S hS A.1)
+  (Z : ClosedSubspaces B S hS A.obj)
 
 /-- The inverse image of `Z` along `Y ⟶ X ⟶ A` is an effective Cartier divisor as soon as the
 inverse image of `f⁻¹Z` along `Y ⟶ X` is: the two closed subspaces of `Y` have the same
@@ -249,7 +249,7 @@ theorem isPullbackDefined_comp_of_isPullbackDefined_preimage {Y : AlgebraicSpace
     IsPullbackDefined B S hS (y ≫ f) Z := by
   refine isEffectiveCartierDivisor_of_subfunctor_eq
     (D' := preimageClosedSubspace y (preimageClosedSubspace f Z)) ?_ hy
-  exact Subfunctor.preimage_comp Z.1 y.hom f.hom
+  exact Subfunctor.preimage_comp Z.val y.hom f.hom
 
 /-- **A morphism to `X ×_A A'` over an object of the category `𝒞` of Stacks 085U factors through
 the strict transform.**  Let `b` be the blowup of `A` in `Z` and let `g : Y ⟶ X ×_A A'` be a
@@ -265,58 +265,58 @@ theorem exists_comp_eq_strictTransformSpaceι (hb : IsBlowupAlong B S hS Z b)
     {Y : AlgebraicSpaces B S hS} (g : Y ⟶ strictTransformPullback B S hS f b)
     (hg : IsPullbackDefined B S hS (g ≫ strictTransformPullbackToSource B S hS f b)
       (preimageClosedSubspace f Z)) :
-    ∃ l : Y ⟶ strictTransformSpace B S hS f b (preimageClosedSubspace b Z).1,
-      l ≫ strictTransformSpaceι B S hS f b (preimageClosedSubspace b Z).1 = g := by
+    ∃ l : Y ⟶ strictTransformSpace B S hS f b (preimageClosedSubspace b Z).val,
+      l ≫ strictTransformSpaceι B S hS f b (preimageClosedSubspace b Z).val = g := by
   -- The inverse image of the exceptional preimage along `g` is the assumed divisor.
-  have hpre : (exceptionalPreimageClosedSubspace B S hS f b Z).1.preimage g.hom =
+  have hpre : (exceptionalPreimageClosedSubspace B S hS f b Z).val.preimage g.hom =
       (preimageClosedSubspace (g ≫ strictTransformPullbackToSource B S hS f b)
-        (preimageClosedSubspace f Z)).1 := by
+        (preimageClosedSubspace f Z)).val := by
     rw [preimage_exceptionalPreimage_eq_preimage_centre B S hS f b Z g.hom,
       ← preimage_preimageClosedSubspace_comp_toSource B S hS f b Z g.hom]
     rfl
-  have hsets : pointsMap B S hS Y.1 g.hom ⁻¹'
-        exceptionalPreimageSet B S hS f b (preimageClosedSubspace b Z).1 =
-      subspacePointSet B S hS Y.1
+  have hsets : pointsMap B S hS Y.obj g.hom ⁻¹'
+        exceptionalPreimageSet B S hS f b (preimageClosedSubspace b Z).val =
+      subspacePointSet B S hS Y.obj
         (preimageClosedSubspace (g ≫ strictTransformPullbackToSource B S hS f b)
-          (preimageClosedSubspace f Z)).1 := by
+          (preimageClosedSubspace f Z)).val := by
     rw [← hpre]
     exact (range_pointsMap_preimage_ι B S hS g.hom
-      (exceptionalPreimage B S hS f b (preimageClosedSubspace b Z).1)).symm
+      (exceptionalPreimage B S hS f b (preimageClosedSubspace b Z).val)).symm
   -- `𝒪_Y` has no sections supported there, by Stacks 083S.
   have hYno : HasNoSectionsSupportedIn B S hS Y
-      (pointsMap B S hS Y.1 g.hom ⁻¹'
-        exceptionalPreimageSet B S hS f b (preimageClosedSubspace b Z).1)
+      (pointsMap B S hS Y.obj g.hom ⁻¹'
+        exceptionalPreimageSet B S hS f b (preimageClosedSubspace b Z).val)
       (SheafOfModules.unit (structureRingSheaf B S hS Y)) := by
     rw [hsets]
     exact hasNoSectionsSupportedIn_structureSheaf_of_isEffectiveCartierDivisor B S hS Y _ hg
   have hTclosed : IsClosed
-      (exceptionalPreimageSet B S hS f b (preimageClosedSubspace b Z).1) :=
+      (exceptionalPreimageSet B S hS f b (preimageClosedSubspace b Z).val) :=
     isClosed_range_pointsMap_of_isClosedImmersion B S hS
-      (strictTransformPullback B S hS f b).2 _
-      (exceptionalPreimage_isClosedSubspace B S hS f b (preimageClosedSubspace b Z).1
-        (preimageClosedSubspace b Z).2).2
-  have hTYclosed : IsClosed (pointsMap B S hS Y.1 g.hom ⁻¹'
-      exceptionalPreimageSet B S hS f b (preimageClosedSubspace b Z).1) := by
+      (strictTransformPullback B S hS f b).property _
+      (exceptionalPreimage_isClosedSubspace B S hS f b (preimageClosedSubspace b Z).val
+        (preimageClosedSubspace b Z).property).2
+  have hTYclosed : IsClosed (pointsMap B S hS Y.obj g.hom ⁻¹'
+      exceptionalPreimageSet B S hS f b (preimageClosedSubspace b Z).val) := by
     rw [hsets]
-    exact isClosed_range_pointsMap_of_isClosedImmersion B S hS Y.2 _
+    exact isClosed_range_pointsMap_of_isClosedImmersion B S hS Y.property _
       (preimageClosedSubspace (g ≫ strictTransformPullbackToSource B S hS f b)
-        (preimageClosedSubspace f Z)).2.2
+        (preimageClosedSubspace f Z)).property.2
   have hJ := supportedSectionsSubmodule_unit_le_kernelIdealSheaf B S hS
     (strictTransformPullback B S hS f b) Y
-    (exceptionalPreimageSet B S hS f b (preimageClosedSubspace b Z).1) hTclosed g
+    (exceptionalPreimageSet B S hS f b (preimageClosedSubspace b Z).val) hTclosed g
     hTYclosed hYno
   -- Stacks 03MB: the defining ideal of `X'` lies in the kernel ideal sheaf of `g`.
   refine (exists_comp_eq_iff_forall_isAffine_definingIdealAt_le B S hS
     (strictTransformPullback B S hS f b) Y
-    (strictTransform B S hS f b (preimageClosedSubspace b Z).1) g).2 ?_
+    (strictTransform B S hS f b (preimageClosedSubspace b Z).val) g).2 ?_
   intro U _ a k y hy
   refine le_trans ?_ (kernelIdealSheaf_le_ker_of_lift B S hS g U k y hy)
   intro s hs
   refine hJ (op U) ?_
   have hid : definingIdealAt B S hS (strictTransformPullback B S hS f b)
-      (strictTransform B S hS f b (preimageClosedSubspace b Z).1) (op U) =
+      (strictTransform B S hS f b (preimageClosedSubspace b Z).val) (op U) =
       (strictTransformIdealSubmodule B S hS f b
-        (preimageClosedSubspace b Z).1).toSubmodule.obj (op U) :=
+        (preimageClosedSubspace b Z).val).toSubmodule.obj (op U) :=
     congrArg (fun N : (SheafOfModules.unit
           (structureRingSheaf B S hS (strictTransformPullback B S hS f b))).Submodule =>
         N.toSubmodule.obj (op U))
@@ -346,7 +346,7 @@ morphism of `b` is unique. -/
 the centre, for an arbitrary blowup of the base and with no assumed inputs"]
 theorem isBlowupAlong_strictTransform (hb : IsBlowupAlong B S hS Z b) :
     IsBlowupAlong B S hS (preimageClosedSubspace f Z)
-      (strictTransformSpaceι B S hS f b (preimageClosedSubspace b Z).1 ≫
+      (strictTransformSpaceι B S hS f b (preimageClosedSubspace b Z).val ≫
         strictTransformPullbackToSource B S hS f b) := by
   have sq := AlgebraicSpaces.isPullback_fiberProduct B S hS f b
   refine isBlowupAlong_of_existsUnique_lift
@@ -365,24 +365,24 @@ theorem isBlowupAlong_strictTransform (hb : IsBlowupAlong B S hS Z b) :
       φ ≫ strictTransformPullbackToBlowUp B S hS f b = cl := by
     intro φ hφ
     refine hcluniq _ ?_
-    show (φ ≫ strictTransformPullbackToBlowUp B S hS f b) ≫ b = y ≫ f
+    change (φ ≫ strictTransformPullbackToBlowUp B S hS f b) ≫ b = y ≫ f
     rw [Category.assoc, ← sq.w, ← Category.assoc, hφ]
-  have hltop : l ≫ strictTransformSpaceι B S hS f b (preimageClosedSubspace b Z).1 ≫
+  have hltop : l ≫ strictTransformSpaceι B S hS f b (preimageClosedSubspace b Z).val ≫
       strictTransformPullbackToSource B S hS f b = y := by
     rw [← Category.assoc, hl, hgfst]
   refine ⟨l, hltop, ?_⟩
   intro l' hl'
-  have hl'top : l' ≫ strictTransformSpaceι B S hS f b (preimageClosedSubspace b Z).1 ≫
+  have hl'top : l' ≫ strictTransformSpaceι B S hS f b (preimageClosedSubspace b Z).val ≫
       strictTransformPullbackToSource B S hS f b = y := hl'
   -- Two lifts agree: `X ×_A A'` is cartesian and the closed immersion of `X'` is a monomorphism.
-  have hcomp : l' ≫ strictTransformSpaceι B S hS f b (preimageClosedSubspace b Z).1 =
-      l ≫ strictTransformSpaceι B S hS f b (preimageClosedSubspace b Z).1 := by
+  have hcomp : l' ≫ strictTransformSpaceι B S hS f b (preimageClosedSubspace b Z).val =
+      l ≫ strictTransformSpaceι B S hS f b (preimageClosedSubspace b Z).val := by
     refine sq.hom_ext ?_ ?_
     · rw [Category.assoc, Category.assoc, hl'top, hltop]
     · rw [hsnd _ (by rw [← Category.assoc] at hl'top; exact hl'top),
         hsnd _ (by rw [← Category.assoc] at hltop; exact hltop)]
   refine ObjectProperty.hom_ext _ ?_
-  refine (cancel_mono (strictTransform B S hS f b (preimageClosedSubspace b Z).1).1.ι).1 ?_
+  refine (cancel_mono (strictTransform B S hS f b (preimageClosedSubspace b Z).val).val.ι).1 ?_
   exact congrArg (fun ψ : Y ⟶ strictTransformPullback B S hS f b => ψ.hom) hcomp
 
 /-- **The canonical comparison of Stacks 0864 is an isomorphism onto the strict transform.**  Let
@@ -400,8 +400,8 @@ immersion of `X'` is the comparison by the uniqueness of the latter. -/
 theorem exists_iso_strictTransformSpace_comp_eq_strictTransformBlowUpComparison
     {X'' : AlgebraicSpaces B S hS} (b'' : X'' ⟶ X) (hb : IsBlowupAlong B S hS Z b)
     (hb'' : IsBlowupAlong B S hS (preimageClosedSubspace f Z) b'') :
-    ∃ e : X'' ≅ strictTransformSpace B S hS f b (preimageClosedSubspace b Z).1,
-      e.hom ≫ strictTransformSpaceι B S hS f b (preimageClosedSubspace b Z).1 =
+    ∃ e : X'' ≅ strictTransformSpace B S hS f b (preimageClosedSubspace b Z).val,
+      e.hom ≫ strictTransformSpaceι B S hS f b (preimageClosedSubspace b Z).val =
         strictTransformBlowUpComparison B S hS f b Z b'' hb hb'' := by
   obtain ⟨e, he⟩ := hb''.exists_iso (isBlowupAlong_strictTransform B S hS f b Z hb)
   refine ⟨e, (existsUnique_strictTransformBlowUpComparison_of_isBlowupAlong
@@ -425,12 +425,12 @@ theorem isClosedImmersion_strictTransformBlowUpComparison
     MorphismProperty.relative_respectsIso _
   have hiso : IsIso e.hom.hom :=
     ⟨⟨e.inv.hom, congrArg (fun ψ : X'' ⟶ X'' => ψ.hom) e.hom_inv_id,
-      congrArg (fun ψ : strictTransformSpace B S hS f b (preimageClosedSubspace b Z).1 ⟶
-        strictTransformSpace B S hS f b (preimageClosedSubspace b Z).1 => ψ.hom)
+      congrArg (fun ψ : strictTransformSpace B S hS f b (preimageClosedSubspace b Z).val ⟶
+        strictTransformSpace B S hS f b (preimageClosedSubspace b Z).val => ψ.hom)
         e.inv_hom_id⟩⟩
   rw [← he]
   exact MorphismProperty.RespectsIso.precomp _ e.hom.hom _
-    (strictTransform B S hS f b (preimageClosedSubspace b Z).1).2.2
+    (strictTransform B S hS f b (preimageClosedSubspace b Z).val).property.2
 
 /-- **The image of the canonical comparison of Stacks 0864 is the strict transform.**  This is
 the second half of the reading of clause (1) that the source's proof gives: the range of
@@ -443,17 +443,17 @@ theorem range_strictTransformBlowUpComparison
     {X'' : AlgebraicSpaces B S hS} (b'' : X'' ⟶ X) (hb : IsBlowupAlong B S hS Z b)
     (hb'' : IsBlowupAlong B S hS (preimageClosedSubspace f Z) b'') :
     Subfunctor.range (strictTransformBlowUpComparison B S hS f b Z b'' hb hb'').hom =
-      strictTransformSubfunctor B S hS f b (preimageClosedSubspace b Z).1 := by
+      strictTransformSubfunctor B S hS f b (preimageClosedSubspace b Z).val := by
   obtain ⟨e, he⟩ := exists_iso_strictTransformSpace_comp_eq_strictTransformBlowUpComparison
     B S hS f b Z b'' hb hb''
   rw [← he]
   refine le_antisymm (fun T x hx => ?_) (fun T x hx => ?_)
   · obtain ⟨w, rfl⟩ := hx
-    exact (e.hom.hom.app T w).2
+    exact (e.hom.hom.app T w).property
   · refine ⟨e.inv.hom.app T ⟨x, hx⟩, ?_⟩
     exact congrArg Subtype.val
-      (congrArg (fun ψ : strictTransformSpace B S hS f b (preimageClosedSubspace b Z).1 ⟶
-          strictTransformSpace B S hS f b (preimageClosedSubspace b Z).1 =>
+      (congrArg (fun ψ : strictTransformSpace B S hS f b (preimageClosedSubspace b Z).val ⟶
+          strictTransformSpace B S hS f b (preimageClosedSubspace b Z).val =>
         ψ.hom.app T ⟨x, hx⟩) e.inv_hom_id)
 
 end StrictTransform

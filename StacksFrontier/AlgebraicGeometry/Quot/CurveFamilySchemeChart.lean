@@ -148,7 +148,8 @@ theorem topologicalKrullDimAt_fiber_toScheme_map_le_of_isPullback
   have hcomm : p.hom ≫ X.toBase.hom = yoneda.map q ≫ yoneda.map φ :=
     congrArg (fun k => k.hom) sq.w
   have hq := (Space.holdsOnEveryEtaleChartAtPoint_iff_chartMap B integerBase hZ _
-    (fiberDimensionAt_isEtaleLocalOnSourceAndTarget (e : ℕ∞)) X.total.2 (schemeSpace X.base).2
+    (fiberDimensionAt_isEtaleLocalOnSourceAndTarget (e : ℕ∞)) X.total.property
+        (schemeSpace X.base).property
     X.toBase.hom _ p.hom (yoneda.map φ) q ha hb hcomm w r rfl rfl).1 hchart
   have hg := (Space.holdsOnEveryEtaleChartAtPoint_yoneda_map_iff B integerBase hZ _
     (fiberDimensionAt_isEtaleLocalOnSourceAndTarget (e : ℕ∞)) q w).1 hq

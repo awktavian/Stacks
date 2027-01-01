@@ -56,6 +56,10 @@ ringed space, which that file's ringed-space statements rely on.
 * [Stacks Project, Tag 0FPT](https://stacks.math.columbia.edu/tag/0FPT)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.MonoidalCategory TopologicalSpace Opposite AlgebraicGeometry
@@ -99,7 +103,7 @@ theorem isIso_derivedSheafHomCounit_of_isDualizingComplex [IsLocallyNoetherian X
     (coversTop_affineOpens X) _ fun V => ?_
   exact (Stacks.Cohomology.SliceDerivedSheafHom.isIso_map_derivedSheafHomCounit_iff
     (Stacks.SheafOfModules.ringedSite X.sheaf) (V : X.Opens) K K').2
-      (isIso_derivedSheafHomCounit_restrictD_of_isDualizingComplex (V : X.Opens) V.2 K K' hK
+      (isIso_derivedSheafHomCounit_restrictD_of_isDualizingComplex (V : X.Opens) V.property K K' hK
         hK').1
 
 /-- **`R𝓗om(K, K')` is an invertible object of `D(𝒪_X)`** for dualizing complexes `K`, `K'` on a
@@ -123,7 +127,7 @@ theorem isInvertible_derivedSheafHom_of_isDualizingComplex [IsLocallyNoetherian 
       ((Stacks.SheafOfModules.ringedSite X.sheaf).over (V : X.Opens))) _ _
     (Stacks.Cohomology.SliceDerivedSheafHom.derivedSheafHomRestrictionTransposeIso
       (Stacks.SheafOfModules.ringedSite X.sheaf) (V : X.Opens) K K').symm
-    (isIso_derivedSheafHomCounit_restrictD_of_isDualizingComplex (V : X.Opens) V.2 K K' hK
+    (isIso_derivedSheafHomCounit_restrictD_of_isDualizingComplex (V : X.Opens) V.property K K' hK
       hK').2
 
 /-- **[Stacks, Tag 0ATP].** Let `X` be a locally Noetherian scheme and let `K`, `K'` be dualizing

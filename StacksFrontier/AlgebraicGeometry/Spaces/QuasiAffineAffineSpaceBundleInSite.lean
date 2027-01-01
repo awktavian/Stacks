@@ -60,20 +60,20 @@ theorem locallyOfFiniteType_of_forall_isAffine_pullback_iso_affineSpace
     HasRingHomProperty.instIsZariskiLocalAtTarget (@LocallyOfFiniteType.{u})
   refine IsZariskiLocalAtTarget.of_iSup_eq_top
     (fun V : X.affineOpens => (V : X.Opens)) (iSup_affineOpens_eq_top X) fun V => ?_
-  have hVaff : IsAffine (V.1 : Scheme.{u}) := V.2
-  obtain ⟨e⟩ := h (V.1 : Scheme.{u}) hVaff V.1.ι
-  have hiso : IsIso e.hom.left := ((Over.forget (V.1 : Scheme.{u})).mapIso e).isIso_hom
-  have hw : e.hom.left ≫ (𝔸(ULift.{u} (Fin n); (V.1 : Scheme.{u})) ↘ (V.1 : Scheme.{u})) =
-      pullback.fst V.1.ι f := Over.w e.hom
-  have hfst : LocallyOfFiniteType (pullback.fst V.1.ι f) := by
+  have hVaff : IsAffine (V.val : Scheme.{u}) := V.property
+  obtain ⟨e⟩ := h (V.val : Scheme.{u}) hVaff V.val.ι
+  have hiso : IsIso e.hom.left := ((Over.forget (V.val : Scheme.{u})).mapIso e).isIso_hom
+  have hw : e.hom.left ≫ (𝔸(ULift.{u} (Fin n); (V.val : Scheme.{u})) ↘ (V.val : Scheme.{u})) =
+      pullback.fst V.val.ι f := Over.w e.hom
+  have hfst : LocallyOfFiniteType (pullback.fst V.val.ι f) := by
     rw [← hw]
     infer_instance
-  have hsnd : LocallyOfFiniteType (pullback.snd f V.1.ι) := by
-    rw [← pullbackSymmetry_hom_comp_fst f V.1.ι]
+  have hsnd : LocallyOfFiniteType (pullback.snd f V.val.ι) := by
+    rw [← pullbackSymmetry_hom_comp_fst f V.val.ι]
     infer_instance
-  rw [← pullbackRestrictIsoRestrict_hom_morphismRestrict f V.1] at hsnd
+  rw [← pullbackRestrictIsoRestrict_hom_morphismRestrict f V.val] at hsnd
   exact (MorphismProperty.cancel_left_of_respectsIso
-    (P := @LocallyOfFiniteType.{u}) (pullbackRestrictIsoRestrict f V.1).hom _).mp hsnd
+    (P := @LocallyOfFiniteType.{u}) (pullbackRestrictIsoRestrict f V.val).hom _).mp hsnd
 
 /-- For a quasi-affine scheme `X` satisfying the size cutoff of a big fppf site `B`, the
 affine-space bundle of Stacks 0F82 over `X` can be chosen with its total space satisfying the

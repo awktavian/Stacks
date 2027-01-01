@@ -171,7 +171,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 unit at `i`, the direct image along `i` of the unit at `g`, and the composition comparison of
 the direct images. -/
 theorem moduleCompAdjunction_unit_app (g : Z ⟶ X) (i : X ⟶ Y)
-    (F : Modules.{u, u} B S hS Y.1 Y.2) :
+    (F : Modules.{u, u} B S hS Y.obj Y.property) :
     (moduleCompAdjunction B S hS g i).unit.app F =
       (modulePullbackAdjunction B S hS i).unit.app F ≫
         (modulePushforward B S hS i).map
@@ -199,7 +199,7 @@ property of the comparison of inverse images as the mate of the comparison of di
 with the composite unit split by
 `AlgebraicGeometry.Space.moduleCompAdjunction_unit_app`. -/
 theorem modulePullbackAdjunction_unit_comp_app (g : Z ⟶ X) (i : X ⟶ Y)
-    (F : Modules.{u, u} B S hS Y.1 Y.2) :
+    (F : Modules.{u, u} B S hS Y.obj Y.property) :
     (modulePullbackAdjunction B S hS i).unit.app F ≫
         (modulePushforward B S hS i).map
           ((modulePullbackAdjunction B S hS g).unit.app
@@ -226,7 +226,7 @@ variable {U R : AlgebraicSpaces B S hS}
 direct image along `f` of the unit of `AlgebraicGeometry.Space.modulePullbackAdjunction` at
 `τ`, followed by the composition comparison of the direct images of Stacks 03LU. -/
 noncomputable def modulePullbackChartUnitArrow (f : X ⟶ Y) (τ : U ⟶ X)
-    (F : Modules.{u, u} B S hS X.1 X.2) :
+    (F : Modules.{u, u} B S hS X.obj X.property) :
     (modulePushforward B S hS f).obj F ⟶
       (modulePushforward B S hS (τ ≫ f)).obj ((modulePullback B S hS τ).obj F) :=
   (modulePushforward B S hS f).map ((modulePullbackAdjunction B S hS τ).unit.app F) ≫
@@ -241,7 +241,7 @@ inverse images.
 In Stacks 03M8, with `R = U ×_X U` and `t, s : R ⟶ U` its two projections, this is `t^*` for
 `h = t` and `s^*` for `h = s`. -/
 noncomputable def modulePullbackRestrictionArrow (τ : U ⟶ X) (h : R ⟶ U)
-    (F : Modules.{u, u} B S hS X.1 X.2) :
+    (F : Modules.{u, u} B S hS X.obj X.property) :
     (modulePushforward B S hS τ).obj ((modulePullback B S hS τ).obj F) ⟶
       (modulePushforward B S hS (h ≫ τ)).obj ((modulePullback B S hS (h ≫ τ)).obj F) :=
   (modulePushforward B S hS τ).map
@@ -259,7 +259,7 @@ comparisons of the direct images along `τ ≫ f` and along `(h ≫ τ) ≫ f`.
 
 For `h = t` it is the source's `t^*` and for `h = s` the source's `s^*`. -/
 noncomputable def modulePullbackChartParallelArrow (f : X ⟶ Y) (τ : U ⟶ X) (h : R ⟶ U)
-    (F : Modules.{u, u} B S hS X.1 X.2) :
+    (F : Modules.{u, u} B S hS X.obj X.property) :
     (modulePushforward B S hS (τ ≫ f)).obj ((modulePullback B S hS τ).obj F) ⟶
       (modulePushforward B S hS ((h ≫ τ) ≫ f)).obj
         ((modulePullback B S hS (h ≫ τ)).obj F) :=
@@ -286,7 +286,7 @@ the source prescribes.  It is a hypothesis here, and `ρ` a variable rather than
 implementation notes: with `ρ` a variable the proof is checked in a fraction of a second, and
 with the arrow's three factors written into it the kernel exceeds its budget. -/
 theorem modulePullbackPresentationComplex_of_unit_comp (f : X ⟶ Y) (τ : U ⟶ X) (ρ' : R ⟶ X)
-    (F : Modules.{u, u} B S hS X.1 X.2)
+    (F : Modules.{u, u} B S hS X.obj X.property)
     (ρ : (modulePushforward B S hS τ).obj ((modulePullback B S hS τ).obj F) ⟶
       (modulePushforward B S hS ρ').obj ((modulePullback B S hS ρ').obj F))
     (hρ : (modulePullbackAdjunction B S hS τ).unit.app F ≫ ρ =
@@ -333,7 +333,7 @@ vanish on the image of `f_*F`; see
 This is `AlgebraicGeometry.Space.modulePullbackPresentationComplex_of_unit_comp` with its
 hypothesis discharged by `AlgebraicGeometry.Space.modulePullbackAdjunction_unit_comp_app`. -/
 theorem modulePullbackPresentationComplex (f : X ⟶ Y) (τ : U ⟶ X) (h : R ⟶ U)
-    (F : Modules.{u, u} B S hS X.1 X.2) :
+    (F : Modules.{u, u} B S hS X.obj X.property) :
     ((modulePushforward B S hS f).map ((modulePullbackAdjunction B S hS τ).unit.app F) ≫
           (modulePushforwardCompIso B S hS τ f).hom.app ((modulePullback B S hS τ).obj F)) ≫
         (modulePushforwardCompIso B S hS τ f).inv.app ((modulePullback B S hS τ).obj F) ≫
@@ -368,7 +368,7 @@ This is what lets the two parallel arrows attached to the two projections `t, s`
 `R = U ×_X U` be compared: their targets are *named* `(t ≫ τ) ≫ f` and `(s ≫ τ) ≫ f`, and the
 source's `b` is only *equal* to both. -/
 theorem modulePullbackPresentationUnitArrow_congr (f : X ⟶ Y) {k l : R ⟶ X} (e : k = l)
-    (F : Modules.{u, u} B S hS X.1 X.2) :
+    (F : Modules.{u, u} B S hS X.obj X.property) :
     ((modulePushforward B S hS f).map ((modulePullbackAdjunction B S hS k).unit.app F) ≫
           (modulePushforwardCompIso B S hS k f).hom.app ((modulePullback B S hS k).obj F)) ≫
         eqToHom (congrArg (fun m : R ⟶ X ↦ (modulePushforward B S hS (m ≫ f)).obj
@@ -395,7 +395,7 @@ Both composites are the first arrow attached to `t ≫ τ`, by
 `AlgebraicGeometry.Space.modulePullbackPresentationComplex` and
 `AlgebraicGeometry.Space.modulePullbackPresentationUnitArrow_congr`. -/
 theorem modulePullbackPresentationComplex_eq (f : X ⟶ Y) (τ : U ⟶ X) (t s : R ⟶ U)
-    (hts : s ≫ τ = t ≫ τ) (F : Modules.{u, u} B S hS X.1 X.2) :
+    (hts : s ≫ τ = t ≫ τ) (F : Modules.{u, u} B S hS X.obj X.property) :
     ((modulePushforward B S hS f).map ((modulePullbackAdjunction B S hS τ).unit.app F) ≫
           (modulePushforwardCompIso B S hS τ f).hom.app ((modulePullback B S hS τ).obj F)) ≫
         (modulePushforwardCompIso B S hS τ f).inv.app ((modulePullback B S hS τ).obj F) ≫

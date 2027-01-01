@@ -137,7 +137,7 @@ theorem prop_biproduct [P.IsClosedUnderQuotients] [P.IsClosedUnderExtensions] [P
       ShortComplex.ShortExact.mk' (ShortComplex.kernelSequence_exact _) inferInstance
         (inferInstanceAs (Epi (biproduct.π E i)))
     exact P.prop_X₂_of_shortExact hSE
-      (P.prop_of_iso (kernelBiproductπIso E i).symm (ih _ hcard' fun j => h j.1)) (h i)
+      (P.prop_of_iso (kernelBiproductπIso E i).symm (ih _ hcard' fun j => h j.val)) (h i)
 
 /-- **Reduction to the summands of a finite biproduct.** A class in `Ext^q(A, Φ(⨁ⱼ Hⱼ))` can be
 killed as soon as each of its components can: the biproduct of the killing monomorphisms kills

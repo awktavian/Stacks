@@ -101,16 +101,16 @@ theorem isRepresentableByAlgebraicSpaces_secondDiagonal_iff_automorphism
         (relativeDiagonalBasedFunctor B S hS 𝒳 (CatFiberedInGroupoids.product 𝒳 𝒳)
           (diagonalBasedFunctor B S hS 𝒳)) ↔
       ∀ (U : BigFppfOver B S hS)
-        (Y : BigFppfOver B U.left.1 U.left.2 ⥤
+        (Y : BigFppfOver B U.left.obj U.left.property ⥤
           TwoFibreProductOver 𝒳.val.p 𝒳.val.p (CatFiberedInGroupoids.product 𝒳 𝒳).val.p
             (diagonalBasedFunctor B S hS 𝒳).toFunctor (diagonalBasedFunctor B S hS 𝒳).toFunctor)
         (_hY : Y ⋙ RelProdP 𝒳.val.p (CatFiberedInGroupoids.product 𝒳 𝒳).val.p
             (diagonalBasedFunctor B S hS 𝒳).toFunctor = Over.map U.hom),
-        ∃ F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u,
-          IsAlgebraicSpace B U.left.1 U.left.2 F ∧
+        ∃ F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u,
+          IsAlgebraicSpace B U.left.obj U.left.property F ∧
             (∀ a, Subsingleton (F.obj a)) ∧
             ∀ a, Nonempty (F.obj (op a)) ↔
-              (diagonalAut (Functor.comp_id 𝒳.val.p) (Y.obj a)).hom = 𝟙 (Y.obj a).x := by
+              (diagonalAut (Functor.comp_id 𝒳.val.p) (Y.obj a)).asIso.hom = 𝟙 (Y.obj a).x := by
   rw [isRepresentableByAlgebraicSpaces_relativeDiagonal_iff B S hS 𝒳
     (CatFiberedInGroupoids.product 𝒳 𝒳) (diagonalBasedFunctor B S hS 𝒳)]
   constructor

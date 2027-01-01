@@ -88,11 +88,11 @@ the geometric fibre of `f` over the image of `t` in `Y`, by composing with `p`. 
 public def fiberPointBaseChange (sq : IsPullback p f' f g) (t : GeometricPoint Y'.obj)
     (x : GeometricFiberPoint B f' t) :
     GeometricFiberPoint B f (t.map (B.inclusion.map g)) :=
-  ⟨x.1 ≫ B.inclusion.map p, by
+  ⟨x.val ≫ B.inclusion.map p, by
     have h : B.inclusion.map p ≫ B.inclusion.map f =
         B.inclusion.map f' ≫ B.inclusion.map g := by
       rw [← Functor.map_comp, ← Functor.map_comp, sq.w]
-    rw [Category.assoc, h, ← Category.assoc, x.2]
+    rw [Category.assoc, h, ← Category.assoc, x.property]
     rfl⟩
 
 /-- **Stacks 0F5J.** For a cartesian square, `p` induces a bijection from the geometric fibre
@@ -102,14 +102,15 @@ of `f'` over a geometric point `t` of `Y'` onto the geometric fibre of `f` over 
 public theorem fiberPointBaseChange_bijective (sq : IsPullback p f' f g)
     (t : GeometricPoint Y'.obj) :
     Function.Bijective (fiberPointBaseChange B p f' f g sq t) := by
-  refine ⟨fun x y hxy => Subtype.ext <| (sq.map B.inclusion).hom_ext ?_ (x.2.trans y.2.symm),
+  refine ⟨fun x y hxy => Subtype.ext <|
+      (sq.map B.inclusion).hom_ext ?_ (x.property.trans y.property.symm),
     fun y => ?_⟩
   · simpa [fiberPointBaseChange] using congrArg Subtype.val hxy
-  · have hcomm : y.1 ≫ B.inclusion.map f = t.hom ≫ B.inclusion.map g := by
-      simpa [GeometricPoint.map] using y.2
-    exact ⟨⟨(sq.map B.inclusion).lift y.1 t.hom hcomm,
-      (sq.map B.inclusion).lift_snd y.1 t.hom hcomm⟩,
-      Subtype.ext ((sq.map B.inclusion).lift_fst y.1 t.hom hcomm)⟩
+  · have hcomm : y.val ≫ B.inclusion.map f = t.hom ≫ B.inclusion.map g := by
+      simpa [GeometricPoint.map] using y.property
+    exact ⟨⟨(sq.map B.inclusion).lift y.val t.hom hcomm,
+      (sq.map B.inclusion).lift_snd y.val t.hom hcomm⟩,
+      Subtype.ext ((sq.map B.inclusion).lift_fst y.val t.hom hcomm)⟩
 
 /-- The base change of a morphism locally of finite type is locally of finite type, so the
 finite-type hypothesis of the vertical morphism of a cartesian square is inherited by its base
@@ -130,8 +131,10 @@ public theorem locallyQuasiFinite_of_isPullback (sq : IsPullback p f' f g)
 /-- The inverse image of abelian sheaves on small étale sites along a morphism of the big étale
 site. -/
 public abbrev abPullback {S T : B.Scheme} (q : T ⟶ S) :
+    haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B T.obj T.property
     Sheaf (SmallEtale.topology B S.obj S.property) AddCommGrpCat.{max (u + 1) v} ⥤
       Sheaf (SmallEtale.topology B T.obj T.property) AddCommGrpCat.{max (u + 1) v} :=
+  haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B T.obj T.property
   (smallEtaleBaseChange B q).sheafPullback AddCommGrpCat.{max (u + 1) v}
     (SmallEtale.topology B S.obj S.property) (SmallEtale.topology B T.obj T.property)
 
@@ -149,11 +152,14 @@ This is the right vertical arrow of the comparison square of Stacks 0F5J. -/
 public def fiberStalkBaseChangeIso (sq : IsPullback p f' f g) (t : GeometricPoint Y'.obj)
     (F : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{max (u + 1) v})
     (x : GeometricFiberPoint B f' t) :
+    haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X'.obj
+      X'.property
     etaleStalk B X.obj X.property
         ((fiberPointBaseChange B p f' f g sq t x).toGeometricPoint B f
           (t.map (B.inclusion.map g))) F.obj ≅
       etaleStalk B X'.obj X'.property (x.toGeometricPoint B f' t)
         ((abPullback.{u, v} B p).obj F).obj :=
+  haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X'.obj X'.property
   (etaleStalkSmallEtalePullObjIso B p (x.toGeometricPoint B f' t)
     AddCommGrpCat.{max (u + 1) v} F).symm
 
@@ -191,10 +197,14 @@ public theorem fiberStalksBaseChangeEquiv_natural (sq : IsPullback p f' f g)
     (t : GeometricPoint Y'.obj)
     {F G : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{max (u + 1) v}}
     (φ : F ⟶ G) (w : fiberStalks.{u, max (u + 1) v} B f (t.map (B.inclusion.map g)) F) :
+    haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X'.obj
+      X'.property
     fiberStalksBaseChangeEquiv B p f' f g sq t G
         (fiberStalksMap.{u, max (u + 1) v} B f (t.map (B.inclusion.map g)) φ w) =
       fiberStalksMap.{u, max (u + 1) v} B f' t ((abPullback.{u, v} B p).map φ)
-        (fiberStalksBaseChangeEquiv B p f' f g sq t F w) := by
+        (fiberStalksBaseChangeEquiv B p f' f g sq t F w) :=
+  haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X'.obj X'.property
+  by
   refine DFinsupp.ext fun x => ?_
   exact ConcreteCategory.congr_hom
     ((smallEtalePullbackSheafFiberIso B p (x.toGeometricPoint B f' t)
@@ -231,10 +241,13 @@ those decompositions by construction. -/
 @[stacks 0F5J "the base-change isomorphism on the stalk at a geometric point of the base"]
 public def fShriekStalkBaseChangeIso (sq : IsPullback p f' f g) (t : GeometricPoint Y'.obj)
     (F : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{max (u + 1) v}) :
+    haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y'.obj
+      Y'.property
     etaleStalk B Y'.obj Y'.property t
         ((abPullback.{u, v} B g).obj ((fShriekFunctor.{u, v} B f).obj F)).obj ≅
       etaleStalk B Y'.obj Y'.property t
         ((fShriekFunctor.{u, v} B f').obj ((abPullback.{u, v} B p).obj F)).obj :=
+  haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y'.obj Y'.property
   etaleStalkSmallEtalePullObjIso B g t AddCommGrpCat.{max (u + 1) v}
       ((fShriekFunctor.{u, v} B f).obj F) ≪≫
     fShriekStalkIso.{u, v} B f (t.map (B.inclusion.map g)) F ≪≫
@@ -250,13 +263,17 @@ the two direct sums, commutes. -/
 public theorem fShriekStalkBaseChangeIso_comp_fShriekStalkIso (sq : IsPullback p f' f g)
     (t : GeometricPoint Y'.obj)
     (F : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{max (u + 1) v}) :
+    haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y'.obj
+      Y'.property
     (etaleStalkSmallEtalePullObjIso B g t AddCommGrpCat.{max (u + 1) v}
           ((fShriekFunctor.{u, v} B f).obj F)).inv ≫
         (fShriekStalkBaseChangeIso B p f' f g sq t F).hom ≫
         (fShriekStalkIso.{u, v} B f' t ((abPullback.{u, v} B p).obj F)).hom =
       (fShriekStalkIso.{u, v} B f (t.map (B.inclusion.map g)) F).hom ≫
         AddCommGrpCat.ofHom
-          (fiberStalksBaseChangeEquiv B p f' f g sq t F).toAddMonoidHom := by
+          (fiberStalksBaseChangeEquiv B p f' f g sq t F).toAddMonoidHom :=
+  haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y'.obj Y'.property
+  by
   simp only [fShriekStalkBaseChangeIso, Iso.trans_hom, Iso.symm_hom, Category.assoc,
     Iso.inv_hom_id, Category.comp_id, Iso.inv_hom_id_assoc]
   rfl
@@ -267,12 +284,16 @@ decomposition for `f` and the comparison of the two direct sums. -/
 public theorem fShriekStalkBaseChangeIso_hom_comp (sq : IsPullback p f' f g)
     (t : GeometricPoint Y'.obj)
     (F : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{max (u + 1) v}) :
+    haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y'.obj
+      Y'.property
     (fShriekStalkBaseChangeIso B p f' f g sq t F).hom ≫
         (fShriekStalkIso.{u, v} B f' t ((abPullback.{u, v} B p).obj F)).hom =
       (etaleStalkSmallEtalePullObjIso B g t AddCommGrpCat.{max (u + 1) v}
           ((fShriekFunctor.{u, v} B f).obj F)).hom ≫
         (fShriekStalkIso.{u, v} B f (t.map (B.inclusion.map g)) F).hom ≫
-        (AddEquiv.toAddCommGrpIso (fiberStalksBaseChangeEquiv B p f' f g sq t F)).hom := by
+        (AddEquiv.toAddCommGrpIso (fiberStalksBaseChangeEquiv B p f' f g sq t F)).hom :=
+  haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y'.obj Y'.property
+  by
   exact (Iso.inv_comp_eq _).1 (fShriekStalkBaseChangeIso_comp_fShriekStalkIso B p f' f g sq t F)
 
 end Stalks

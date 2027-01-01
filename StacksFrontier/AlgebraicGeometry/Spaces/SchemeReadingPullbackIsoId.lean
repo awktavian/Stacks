@@ -33,7 +33,7 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
-  (E : Modules.{u, u} B S hS X.1 X.2) (hE : E.IsQuasicoherentOnSite)
+  (E : Modules.{u, u} B S hS X.obj X.property) (hE : E.IsQuasicoherentOnSite)
 
 /-- The abstract shape: a morphism `φ : F a ⟶ a` with `F φ ≫ φ = F λ ≫ φ`, for a
 natural isomorphism `λ : F ≅ 𝟭`, is `λ_a`. -/

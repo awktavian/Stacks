@@ -52,6 +52,10 @@ interchanged, on representatives.
 * [Stacks Project, Tag 0FP1](https://stacks.math.columbia.edu/tag/0FP1)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits TopologicalSpace
@@ -116,9 +120,8 @@ namespace Stacks.Cohomology.ClosedEmbeddingProjectionFormulaComplexes
 
 attribute [local instance] HasDerivedCategory.standard
 
-attribute [local implicit_reducible] TopCat.Sheaf StacksDraft.KFlat.modulePullback
-  StacksDraft.KFlat.modulePushforward CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf
+attribute [local implicit_reducible] StacksDraft.KFlat.modulePullback
+  StacksDraft.KFlat.modulePushforward
 
 variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
 

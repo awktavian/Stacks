@@ -63,7 +63,7 @@ section Generic
 
 attribute [local implicit_reducible] CartesianChartFamily.site BigFppfOver.siteObjectOver
 
-variable (E E' : Modules.{u, u} B S hS X.1 X.2) [hE : E.IsQuasicoherentOnSite]
+variable (E E' : Modules.{u, u} B S hS X.obj X.property) [hE : E.IsQuasicoherentOnSite]
   [hE' : E'.IsQuasicoherentOnSite] (u : E ⟶ E') (σ : E' ⟶ E) (hσ : σ ≫ u = 𝟙 E')
   (hfree : SheafOfModules.IsFiniteLocallyFreeOnSite E)
   (hfree' : SheafOfModules.IsFiniteLocallyFreeOnSite E')
@@ -104,9 +104,9 @@ theorem _root_.CategoryTheory.Functor.isIso_map_of_eq_comp_map_comp {C C' D : Ty
   infer_instance
 
 variable (σ₀ : SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf
-    (smallEtaleRingedSite B S hS X.1 X.2).O)) ⟶ E)
+    (smallEtaleRingedSite B S hS X.obj X.property).O)) ⟶ E)
   (τ : E ⟶ SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf
-    (smallEtaleRingedSite B S hS X.1 X.2).O)))
+    (smallEtaleRingedSite B S hS X.obj X.property).O)))
   (hsplit : τ ≫ σ₀ + u ≫ σ = 𝟙 E) (hσ₀u : σ₀ ≫ u = 0)
 
 omit hE hE' in
@@ -121,15 +121,15 @@ theorem chartSplit_add_eq_id :
       chartModuleMap u (bundleBaseChart X) ≫ chartModuleMap σ (bundleBaseChart X) = 𝟙 _ := by
   rw [Category.assoc, Iso.hom_inv_id_assoc]
   exact ((congrArg₂ (· + ·)
-      (schemeReadingMap_comp (T := (SmallEtale.toOver B S hS X.1).obj (bundleBaseChart X))
+      (schemeReadingMap_comp (T := (SmallEtale.toOver B S hS X.obj).obj (bundleBaseChart X))
         (chartToSpace B S hS X (bundleBaseChart X)) τ σ₀).symm
-      (schemeReadingMap_comp (T := (SmallEtale.toOver B S hS X.1).obj (bundleBaseChart X))
+      (schemeReadingMap_comp (T := (SmallEtale.toOver B S hS X.obj).obj (bundleBaseChart X))
         (chartToSpace B S hS X (bundleBaseChart X)) u σ).symm).trans
-    (schemeReadingMap_add (T := (SmallEtale.toOver B S hS X.1).obj (bundleBaseChart X))
+    (schemeReadingMap_add (T := (SmallEtale.toOver B S hS X.obj).obj (bundleBaseChart X))
       (chartToSpace B S hS X (bundleBaseChart X)) _ _).symm).trans
-    ((congrArg (schemeReadingMap (T := (SmallEtale.toOver B S hS X.1).obj (bundleBaseChart X))
+    ((congrArg (schemeReadingMap (T := (SmallEtale.toOver B S hS X.obj).obj (bundleBaseChart X))
       (chartToSpace B S hS X (bundleBaseChart X))) hsplit).trans
-      (schemeReadingMap_id (T := (SmallEtale.toOver B S hS X.1).obj (bundleBaseChart X))
+      (schemeReadingMap_id (T := (SmallEtale.toOver B S hS X.obj).obj (bundleBaseChart X))
         (chartToSpace B S hS X (bundleBaseChart X))))
 
 omit hE hE' in
@@ -141,11 +141,11 @@ theorem chartSection_comp_eq_zero :
       chartModuleMap u (bundleBaseChart X) = 0 := by
   have h : schemeReadingMap (chartToSpace B S hS X (bundleBaseChart X)) σ₀ ≫
       chartModuleMap u (bundleBaseChart X) = 0 :=
-    (schemeReadingMap_comp (T := (SmallEtale.toOver B S hS X.1).obj (bundleBaseChart X))
+    (schemeReadingMap_comp (T := (SmallEtale.toOver B S hS X.obj).obj (bundleBaseChart X))
         (chartToSpace B S hS X (bundleBaseChart X)) σ₀ u).symm.trans
-      ((congrArg (schemeReadingMap (T := (SmallEtale.toOver B S hS X.1).obj (bundleBaseChart X))
+      ((congrArg (schemeReadingMap (T := (SmallEtale.toOver B S hS X.obj).obj (bundleBaseChart X))
         (chartToSpace B S hS X (bundleBaseChart X))) hσ₀u).trans
-        (schemeReadingMap_zero (T := (SmallEtale.toOver B S hS X.1).obj (bundleBaseChart X))
+        (schemeReadingMap_zero (T := (SmallEtale.toOver B S hS X.obj).obj (bundleBaseChart X))
           (chartToSpace B S hS X (bundleBaseChart X))))
   rw [Category.assoc, h, comp_zero]
 
@@ -233,8 +233,8 @@ attribute [local instance] HasBinaryBiproducts.of_hasBinaryProducts
 
 attribute [local implicit_reducible] AlgebraicGeometry.Space.smallEtaleRingedSite
 
-variable (E : Modules.{u, u} B S hS X.1 X.2) {r : ℕ}
-    (hr : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.1 X.2) E r)
+variable (E : Modules.{u, u} B S hS X.obj X.property) {r : ℕ}
+    (hr : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.obj X.property) E r)
 
 /-- On the chart `U_U ⟶ U ⟶ P` of the affine part of the projective completion, the section `s`
 of `(0, 1)` is invertible. -/
@@ -242,15 +242,17 @@ theorem isIso_modulePullback_projectiveCompletionAffinePartChart_sectionHom :
     IsIso ((modulePullback B S hS
       (projectiveCompletionAffinePartChartToAffinePart E hr ≫
         projectiveCompletionAffinePartHom E hr)).map (projectiveCompletionSectionHom E hr)) := by
-  have hsplit : addUnitSnd X.2 E ≫ addUnitInr X.2 E + biprod.fst ≫ biprod.inl =
-      𝟙 (addUnit X.2 E) :=
+  have hsplit : addUnitSnd X.property E ≫ addUnitInr X.property E + biprod.fst ≫ biprod.inl =
+      𝟙 (addUnit X.property E) :=
     (add_comm _ _).trans biprod.total
   rw [projectiveCompletionSectionHom_eq]
   have key := @isIso_modulePullback_splitEpiComplementAtlasChart_sectionHom B S hS X
-    (addUnit X.2 E) E
-    (isQuasicoherentOnSite_addUnit hr) (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr)
+    (addUnit X.property E) E
+    (isQuasicoherentOnSite_addUnit hr) (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank
+        X.property hr)
     biprod.fst biprod.inl biprod.inl_fst (isFiniteLocallyFreeOnSite_addUnit hr)
-    hr.isFiniteLocallyFreeOnSite (addUnitInr X.2 E) (addUnitSnd X.2 E) hsplit biprod.inr_fst
+    hr.isFiniteLocallyFreeOnSite (addUnitInr X.property E) (addUnitSnd X.property
+        E) hsplit biprod.inr_fst
   with_reducible exact key
 
 /-- The section `s` of `(0, 1)` is invertible on the affine part `U = P ∖ i(𝐏(ℰ))` of the

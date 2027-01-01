@@ -98,7 +98,7 @@ theorem eq_empty_of_topologicalKrullDim_add_le_of_lt {Y : Type*} [TopologicalSpa
     (h : topologicalKrullDim T + (d : WithBot ℕ∞) ≤ (r : WithBot ℕ∞) + (s : WithBot ℕ∞))
     (hlt : r + s < d) : T = ∅ := by
   by_contra hne
-  have : Nonempty T := (Set.nonempty_iff_ne_empty.2 hne).to_subtype
+  have : Nonempty T := (Set.ne_empty_iff_nonempty.1 hne).to_subtype
   obtain ⟨m, -, hmd⟩ := exists_nat_topologicalKrullDim_le_of_add_le (T := T) (N := r + s)
     (by exact_mod_cast h)
   omega

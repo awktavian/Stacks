@@ -78,7 +78,7 @@ variable {C : Type u₁} [Category.{v₁} C]
 /-- The fibre of the category of elements of `G` over `U` is `G(U)`. -/
 def elementsFiberEquiv (G : Cᵒᵖ ⥤ Type a) (U : C) :
     (presheafOfCategories (G ⋙ typeToCat)).p.Fiber U ≃ G.obj (op U) where
-  toFun x := cast (congrArg (fun V : C => G.obj (op V)) x.2) x.1.fiber.as
+  toFun x := cast (congrArg (fun V : C => G.obj (op V)) x.property) x.val.fiber.as
   invFun s := ⟨⟨U, Discrete.mk s⟩, rfl⟩
   left_inv x := by
     rcases x with ⟨⟨V, s⟩, hV⟩
@@ -92,7 +92,7 @@ def elementsFiberEquiv (G : Cᵒᵖ ⥤ Type a) (U : C) :
 source with the restriction along `f` of the element named by its target. -/
 lemma elementsFiberEquiv_map_of_isHomLift (G : Cᵒᵖ ⥤ Type a) {V U : C} (f : V ⟶ U)
     (x : (presheafOfCategories (G ⋙ typeToCat)).p.Fiber U)
-    (y : (presheafOfCategories (G ⋙ typeToCat)).p.Fiber V) (φ : y.1 ⟶ x.1)
+    (y : (presheafOfCategories (G ⋙ typeToCat)).p.Fiber V) (φ : y.val ⟶ x.val)
     (hφ : (presheafOfCategories (G ⋙ typeToCat)).p.IsHomLift f φ) :
     elementsFiberEquiv G V y = G.map f.op (elementsFiberEquiv G U x) := by
   rcases x with ⟨x, hx⟩
@@ -113,7 +113,7 @@ lemma elementsFiberEquiv_eq_of_hom (G : Cᵒᵖ ⥤ Type a) {U : C}
     {x y : (presheafOfCategories (G ⋙ typeToCat)).p.Fiber U} (φ : x ⟶ y) :
     elementsFiberEquiv G U x = elementsFiberEquiv G U y := by
   have h := elementsFiberEquiv_map_of_isHomLift G (𝟙 U) y x
-    (Functor.Fiber.fiberInclusion.map φ) φ.2
+    (Functor.Fiber.fiberInclusion.map φ) φ.property
   rw [h, op_id, G.map_id]
   rfl
 
@@ -137,9 +137,9 @@ lemma isHomLift_map_of_comp {D : Type u₂} [Category.{v₂} D] {E : Type u₃} 
 def fiberFunctorOfComp {D : Type u₂} [Category.{v₂} D] {E : Type u₃} [Category.{v₃} E]
     {q : D ⥤ C} {r : E ⥤ C} {H : D ⥤ E} (hH : H ⋙ r = q) (U : C) :
     q.Fiber U ⥤ r.Fiber U where
-  obj z := ⟨H.obj z.1, (Functor.congr_obj hH z.1).trans z.2⟩
+  obj z := ⟨H.obj z.val, (Functor.congr_obj hH z.val).trans z.property⟩
   map {_ _} φ := ⟨H.map (Functor.Fiber.fiberInclusion.map φ),
-    isHomLift_map_of_comp hH (𝟙 U) _ φ.2⟩
+    isHomLift_map_of_comp hH (𝟙 U) _ φ.property⟩
   map_id _ := Functor.Fiber.hom_ext (H.map_id _)
   map_comp _ _ := Functor.Fiber.hom_ext (H.map_comp _ _)
 
@@ -277,9 +277,9 @@ noncomputable def pointwiseEquivOfEquivalenceOver
             (fiberFunctorOfComp e.inv.w U.unop).obj
               ((fiberFunctorOfComp e.hom.w U.unop).obj
                 ((elementsFiberEquiv G U.unop).symm s)) :=
-          Functor.Fiber.isoMk (e.unitIso.app ((elementsFiberEquiv G U.unop).symm s).1) (by
-            have hl := e.isHomLift_unitIso_hom_app ((elementsFiberEquiv G U.unop).symm s).1
-            rwa [((elementsFiberEquiv G U.unop).symm s).2] at hl)
+          Functor.Fiber.isoMk (e.unitIso.app ((elementsFiberEquiv G U.unop).symm s).val) (by
+            have hl := e.isHomLift_unitIso_hom_app ((elementsFiberEquiv G U.unop).symm s).val
+            rwa [((elementsFiberEquiv G U.unop).symm s).property] at hl)
         rw [← elementsFiberEquiv_eq_of_hom G hiso.hom]
         exact (elementsFiberEquiv G U.unop).apply_symm_apply s
       right_inv := fun t => by
@@ -289,9 +289,9 @@ noncomputable def pointwiseEquivOfEquivalenceOver
               ((fiberFunctorOfComp e.inv.w U.unop).obj
                 ((elementsFiberEquiv F U.unop).symm t)) ≅
             (elementsFiberEquiv F U.unop).symm t :=
-          Functor.Fiber.isoMk (e.counitIso.app ((elementsFiberEquiv F U.unop).symm t).1) (by
-            have hl := e.isHomLift_counitIso_hom_app ((elementsFiberEquiv F U.unop).symm t).1
-            rwa [((elementsFiberEquiv F U.unop).symm t).2] at hl)
+          Functor.Fiber.isoMk (e.counitIso.app ((elementsFiberEquiv F U.unop).symm t).val) (by
+            have hl := e.isHomLift_counitIso_hom_app ((elementsFiberEquiv F U.unop).symm t).val
+            rwa [((elementsFiberEquiv F U.unop).symm t).property] at hl)
         rw [elementsFiberEquiv_eq_of_hom F hiso.hom]
         exact (elementsFiberEquiv F U.unop).apply_symm_apply t }
   naturality {U V} f s := by
@@ -362,16 +362,16 @@ noncomputable def elementsIsoClassEquiv {p : 𝒮 ⥤ C} [p.IsFibered] (F : Cᵒ
             (elementsFiberEquiv F U ((fiberFunctorOfComp e.hom.w U).obj x)))) = _
       rw [Equiv.symm_apply_apply]
       apply Functor.isoClassMk_eq_of_iso
-      exact Functor.Fiber.isoMk (e.unitIso.app x.1).symm (by
-        have hl := e.isHomLift_unitIso_inv_app x.1
-        rwa [x.2] at hl)
+      exact Functor.Fiber.isoMk (e.unitIso.app x.val).symm (by
+        have hl := e.isHomLift_unitIso_inv_app x.val
+        rwa [x.property] at hl)
   right_inv s := by
     have hIso : (fiberFunctorOfComp e.hom.w U).obj
         ((fiberFunctorOfComp e.inv.w U).obj ((elementsFiberEquiv F U).symm s))
         ≅ (elementsFiberEquiv F U).symm s :=
-      Functor.Fiber.isoMk (e.counitIso.app ((elementsFiberEquiv F U).symm s).1) (by
-        have hl := e.isHomLift_counitIso_hom_app ((elementsFiberEquiv F U).symm s).1
-        rwa [((elementsFiberEquiv F U).symm s).2] at hl)
+      Functor.Fiber.isoMk (e.counitIso.app ((elementsFiberEquiv F U).symm s).val) (by
+        have hl := e.isHomLift_counitIso_hom_app ((elementsFiberEquiv F U).symm s).val
+        rwa [((elementsFiberEquiv F U).symm s).property] at hl)
     exact (elementsFiberEquiv_eq_of_hom F hIso.hom).trans
       (Equiv.apply_symm_apply (elementsFiberEquiv F U) s)
 
@@ -396,8 +396,9 @@ theorem elementsIsoClassEquiv_naturality {p : 𝒮 ⥤ C} [p.IsFibered]
     exact elementsFiberEquiv_map_of_isHomLift F f
       ((fiberFunctorOfComp e.hom.w U).obj x)
       ((fiberFunctorOfComp e.hom.w V).obj (p.pullbackFiber x f))
-      (e.hom.functor.map (Functor.IsPreFibered.pullbackMap x.2 f))
-      (isHomLift_map_of_comp e.hom.w f (Functor.IsPreFibered.pullbackMap x.2 f) inferInstance)
+      (e.hom.functor.map (Functor.IsPreFibered.pullbackMap x.property f))
+      (isHomLift_map_of_comp e.hom.w f (Functor.IsPreFibered.pullbackMap x.property f)
+          inferInstance)
 
 end IsoClass
 

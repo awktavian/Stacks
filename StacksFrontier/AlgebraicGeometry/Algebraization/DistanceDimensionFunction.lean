@@ -65,15 +65,15 @@ public theorem exists_max_dimensionFunction_on_closed
   let F := hSf.toFinset
   have hFmem {t : Set Y} : t ∈ F ↔ t ∈ S := hSf.mem_toFinset
   let η : F → Y := fun t => Classical.choose
-    (QuasiSober.sober (hSirreducible t.1 (hFmem.mp t.2))
-      (hSclosed t.1 (hFmem.mp t.2)))
+    (QuasiSober.sober (hSirreducible t.val (hFmem.mp t.property))
+      (hSclosed t.val (hFmem.mp t.property)))
   have hη (t : F) : IsGenericPoint (η t) (t : Set Y) :=
-    Classical.choose_spec (QuasiSober.sober (hSirreducible t.1 (hFmem.mp t.2))
-      (hSclosed t.1 (hFmem.mp t.2)))
+    Classical.choose_spec (QuasiSober.sober (hSirreducible t.val (hFmem.mp t.property))
+      (hSclosed t.val (hFmem.mp t.property)))
   have hsubset (t : F) : (t : Set Y) ⊆ (Z : Set Y) := by
-    show (t : Set Y) ⊆ Z.carrier
+    change (t : Set Y) ⊆ Z.carrier
     rw [hSunion]
-    exact Set.subset_sUnion_of_mem (hFmem.mp t.2)
+    exact Set.subset_sUnion_of_mem (hFmem.mp t.property)
   have : Nonempty F := by
     obtain ⟨x, hx⟩ := hZ
     have hx' : x ∈ ⋃₀ S := hSunion ▸ hx
@@ -119,7 +119,7 @@ private lemma distanceSystem_weight_ge_dimensionFunction_sub
     have hAc : closureSingleton A.isIrreducible'.genericPoint = A := IrreducibleCloseds.ext hA.def
     have hBc : closureSingleton B.isIrreducible'.genericPoint = B := IrreducibleCloseds.ext hB.def
     have hcod := (isCatenarySpace_and_topCodim_eq_of_isDimensionFunction Y
-      (Stacks.Chow.scheme_stacksSober Y) δ
+      δ
       (TopologicalSpace.DimensionFunction.isDimensionFunctionForCatenary δ)).2 _ _ hspec
     rw [hAc, hBc] at hcod
     rw [hcod, ENat.toNat_natCast,

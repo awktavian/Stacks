@@ -98,18 +98,18 @@ variable {L : Type u} [CompleteLattice L] {E : Type v} [LinearOrder E] [WellFoun
 
 /-- **The least index at which a family attains a given value of its range.** -/
 noncomputable def leastIndex (W : E → L) (V : ↥(Set.range W)) : E :=
-  (IsWellFounded.wf (r := ((· < ·) : E → E → Prop))).min {β | W β = V.1} V.2
+  (wellFounded_lt (α := E)).min {β | W β = V.val} V.property
 
 omit [CompleteLattice L] in
 /-- The least index attains the value it was chosen for. -/
-theorem apply_leastIndex (W : E → L) (V : ↥(Set.range W)) : W (leastIndex W V) = V.1 :=
-  (IsWellFounded.wf (r := ((· < ·) : E → E → Prop))).min_mem {β | W β = V.1} V.2
+theorem apply_leastIndex (W : E → L) (V : ↥(Set.range W)) : W (leastIndex W V) = V.val :=
+  (wellFounded_lt (α := E)).min_mem {β | W β = V.val} V.property
 
 omit [CompleteLattice L] in
 /-- The least index is least: any index attaining the same value is at least it. -/
-theorem leastIndex_le (W : E → L) (V : ↥(Set.range W)) {β : E} (h : W β = V.1) :
+theorem leastIndex_le (W : E → L) (V : ↥(Set.range W)) {β : E} (h : W β = V.val) :
     leastIndex W V ≤ β :=
-  not_lt.mp ((IsWellFounded.wf (r := ((· < ·) : E → E → Prop))).not_lt_min {β | W β = V.1} h)
+  not_lt.mp ((wellFounded_lt (α := E)).not_lt_min {β | W β = V.val} h)
 
 omit [CompleteLattice L] in
 /-- The least index of the value of the family at `α` is at most `α`. -/
@@ -129,8 +129,8 @@ theorem apply_le_apply_of_le {W : E → L} (hmono : ∀ β α : E, β < α → W
 It attains at most that value because the family is increasing, and not that value because the
 least index is least. -/
 theorem apply_lt_of_lt_leastIndex {W : E → L} (hmono : ∀ β α : E, β < α → W β ≤ W α)
-    (V : ↥(Set.range W)) {γ : E} (hγ : γ < leastIndex W V) : W γ < V.1 := by
-  have hle : W γ ≤ V.1 := by
+    (V : ↥(Set.range W)) {γ : E} (hγ : γ < leastIndex W V) : W γ < V.val := by
+  have hle : W γ ≤ V.val := by
     rw [← apply_leastIndex W V]
     exact hmono γ _ hγ
   exact lt_of_le_of_ne hle fun h => absurd (leastIndex_le W V h) (not_le.mpr hγ)
@@ -138,16 +138,16 @@ theorem apply_lt_of_lt_leastIndex {W : E → L} (hmono : ∀ β α : E, β < α 
 /-- **An index attaining a value strictly below a given one is strictly below that value's least
 index.** -/
 theorem lt_leastIndex_of_apply_lt {W : E → L} (hmono : ∀ β α : E, β < α → W β ≤ W α)
-    (V : ↥(Set.range W)) {γ : E} (hγ : W γ < V.1) : γ < leastIndex W V := by
+    (V : ↥(Set.range W)) {γ : E} (hγ : W γ < V.val) : γ < leastIndex W V := by
   by_contra h
-  have hle : V.1 ≤ W γ := by
+  have hle : V.val ≤ W γ := by
     rw [← apply_leastIndex W V]
     exact apply_le_apply_of_le hmono (not_lt.mp h)
   exact absurd hle hγ.not_ge
 
 /-- **The least index is strictly monotone on the range.** -/
 theorem leastIndex_strictMono {W : E → L} (hmono : ∀ β α : E, β < α → W β ≤ W α)
-    {V U : ↥(Set.range W)} (h : V.1 < U.1) : leastIndex W V < leastIndex W U :=
+    {V U : ↥(Set.range W)} (h : V.val < U.val) : leastIndex W V < leastIndex W U :=
   lt_leastIndex_of_apply_lt hmono U (by rwa [apply_leastIndex W V])
 
 /-- **The range of an increasing family is linearly ordered** by the order of the lattice: two
@@ -170,7 +170,7 @@ is a subrelation of the pullback of a well founded one. -/
 theorem wellFounded_lt_range {W : E → L} (hmono : ∀ β α : E, β < α → W β ≤ W α) :
     WellFounded ((· < ·) : ↥(Set.range W) → ↥(Set.range W) → Prop) :=
   Subrelation.wf (fun {_ _} h => leastIndex_strictMono hmono (Subtype.coe_lt_coe.mpr h))
-    (InvImage.wf (leastIndex W) IsWellFounded.wf)
+    (InvImage.wf (leastIndex W) (wellFounded_lt (α := E)))
 
 /-- **A value of the range with no immediate predecessor in the range is attained first at an
 index with no immediate predecessor in the index set.**
@@ -182,7 +182,8 @@ is strictly below `V` because `δ < b`, and every value strictly below `V` is at
 index strictly below `b`, hence at most `δ`, hence is at most `W δ`. -/
 theorem not_isPred_leastIndex {W : E → L} (hmono : ∀ β α : E, β < α → W β ≤ W α)
     {V : ↥(Set.range W)}
-    (hV : ¬ ∃ U : ↥(Set.range W), U.1 < V.1 ∧ ∀ T : ↥(Set.range W), T.1 < V.1 → T.1 ≤ U.1) :
+    (hV : ¬ ∃ U : ↥(Set.range W), U.val < V.val ∧ ∀ T : ↥(Set.range W),
+        T.val < V.val → T.val ≤ U.val) :
     ¬ ∃ δ : E, δ < leastIndex W V ∧ ∀ γ : E, γ < leastIndex W V → γ ≤ δ := by
   rintro ⟨δ, hδb, hδ⟩
   refine hV ⟨⟨W δ, ⟨δ, rfl⟩⟩, apply_lt_of_lt_leastIndex hmono V hδb, ?_⟩
@@ -203,8 +204,9 @@ theorem leastIndex_eq_iSup_of_not_isPred {W : E → L} (hmono : ∀ β α : E, �
     (hlimit : ∀ α : E, (¬ ∃ β : E, β < α ∧ ∀ γ : E, γ < α → γ ≤ β) →
       W α = ⨆ (β : E) (_ : β < α), W β)
     {V : ↥(Set.range W)}
-    (hV : ¬ ∃ U : ↥(Set.range W), U.1 < V.1 ∧ ∀ T : ↥(Set.range W), T.1 < V.1 → T.1 ≤ U.1) :
-    W (leastIndex W V) = ⨆ (U : ↥(Set.range W)) (_ : U.1 < V.1), W (leastIndex W U) := by
+    (hV : ¬ ∃ U : ↥(Set.range W), U.val < V.val ∧ ∀ T : ↥(Set.range W),
+        T.val < V.val → T.val ≤ U.val) :
+    W (leastIndex W V) = ⨆ (U : ↥(Set.range W)) (_ : U.val < V.val), W (leastIndex W U) := by
   rw [hlimit _ (not_isPred_leastIndex hmono hV)]
   refine le_antisymm (iSup₂_le fun γ hγ => ?_) (iSup₂_le fun U hU => ?_)
   · exact le_iSup₂_of_le ⟨W γ, ⟨γ, rfl⟩⟩ (apply_lt_of_lt_leastIndex hmono V hγ)
@@ -290,7 +292,7 @@ theorem withTopNatSegments_mono : ∀ β α : ULift.{1, 0} (WithTop ℕ), β < �
     induction α using WithTop.recTopCoe with
     | top => exact le_top
     | coe m =>
-      show Set.Iio n ⊆ Set.Iio m
+      change Set.Iio n ⊆ Set.Iio m
       exact Set.Iio_subset_Iio (le_of_lt (by exact_mod_cast h))
 
 /-- The stages of `withTopNatSegments` cover `ℕ`: their supremum is `⊤`. -/
@@ -370,7 +372,7 @@ proper stage.  So the lemma is neither vacuous nor degenerate at this instance. 
 theorem leastIndex_eq_iSup_withTopNatSegments :
     withTopNatSegments (leastIndex withTopNatSegments ⟨Set.univ, ⟨⟨⊤⟩, rfl⟩⟩) =
       ⨆ (U : ↥(Set.range withTopNatSegments))
-        (_ : U.1 < (⟨Set.univ, ⟨⟨⊤⟩, rfl⟩⟩ : ↥(Set.range withTopNatSegments)).1),
+        (_ : U.val < (⟨Set.univ, ⟨⟨⊤⟩, rfl⟩⟩ : ↥(Set.range withTopNatSegments)).val),
         withTopNatSegments (leastIndex withTopNatSegments U) := by
   refine leastIndex_eq_iSup_of_not_isPred withTopNatSegments_mono withTopNatSegments_limit ?_
   rintro ⟨⟨U, ⟨x⟩, rfl⟩, hU, hmax⟩
@@ -378,8 +380,8 @@ theorem leastIndex_eq_iSup_withTopNatSegments :
   | top => exact absurd hU (lt_irrefl _)
   | coe n =>
     have hnext : withTopNatSegments ⟨((n + 1 : ℕ) : WithTop ℕ)⟩ <
-        (⟨Set.univ, ⟨⟨⊤⟩, rfl⟩⟩ : ↥(Set.range withTopNatSegments)).1 := by
-      show Set.Iio (n + 1) < Set.univ
+        (⟨Set.univ, ⟨⟨⊤⟩, rfl⟩⟩ : ↥(Set.range withTopNatSegments)).val := by
+      change Set.Iio (n + 1) < Set.univ
       exact lt_of_le_of_ne le_top (Iio_ne_of_mem (Set.mem_univ _))
     have hle := hmax
       ⟨withTopNatSegments ⟨((n + 1 : ℕ) : WithTop ℕ)⟩, ⟨⟨((n + 1 : ℕ) : WithTop ℕ)⟩, rfl⟩⟩ hnext

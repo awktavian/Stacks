@@ -297,14 +297,14 @@ source is written `AlgebraicGeometry.schemeSpace`.**  This is
 The reason for a second spelling is recorded in the implementation notes of this file: the source
 of `chartToSpace` is a reducible `abbrev`, and at that spelling the unifier unfolds the chart
 inside every inverse image of modules and the map reading below exhausts the heartbeat budget. -/
-def chartToSchemeSpace (Y : AlgebraicSpaces B S hS) (W : SmallEtale B S hS Y.1) :
-    schemeSpace W.1.left ⟶ Y :=
-  ObjectProperty.homMk W.1.hom
+def chartToSchemeSpace (Y : AlgebraicSpaces B S hS) (W : SmallEtale B S hS Y.obj) :
+    schemeSpace W.obj.left ⟶ Y :=
+  ObjectProperty.homMk W.obj.hom
 
 /-- `AlgebraicGeometry.Space.chartToSchemeSpace` is `AlgebraicGeometry.Space.chartToSpace`: the
 two differ only in how the represented algebraic space of the chart scheme is written. -/
 theorem chartToSchemeSpace_eq_chartToSpace (Y : AlgebraicSpaces B S hS)
-    (W : SmallEtale B S hS Y.1) :
+    (W : SmallEtale B S hS Y.obj) :
     chartToSchemeSpace B S hS Y W = chartToSpace B S hS Y W :=
   rfl
 
@@ -312,12 +312,12 @@ theorem chartToSchemeSpace_eq_chartToSpace (Y : AlgebraicSpaces B S hS)
 `AlgebraicGeometry.Space.chartToSchemeSpace`.  This is
 `AlgebraicGeometry.Space.isEtale_chartToSpace`, étaleness being a property of the underlying
 morphism of presheaves, which the two spellings share. -/
-theorem isEtale_chartToSchemeSpace (Y : AlgebraicSpaces B S hS) (W : SmallEtale B S hS Y.1) :
+theorem isEtale_chartToSchemeSpace (Y : AlgebraicSpaces B S hS) (W : SmallEtale B S hS Y.obj) :
     IsEtale B S hS (chartToSchemeSpace B S hS Y W).hom :=
   isEtale_chartToSpace B S hS Y W
 
-variable {X X' : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
-    (U : SmallEtale B S hS X.1)
+variable {X X' : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
+    (U : SmallEtale B S hS X.obj)
 
 /-! ### The chart of a closed subspace cut out by a chart of the ambient space -/
 
@@ -330,9 +330,9 @@ the subspace which needs no transport along an isomorphism of presheaves.  Its c
 closed immersion of schemes `Z ×_X U ⟶ U`, is
 `AlgebraicGeometry.Space.chartBaseChangeHom`. -/
 def chartBaseChangeToSubspaceHom :
-    schemeSpace (Z.2.2.rep.pullback U.1.hom) ⟶
-      (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) :=
-  ObjectProperty.homMk (Z.2.2.rep.fst U.1.hom)
+    schemeSpace (Z.property.2.rep.pullback U.obj.hom) ⟶
+      (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) :=
+  ObjectProperty.homMk (Z.property.2.rep.fst U.obj.hom)
 
 /-- **The base change square of a closed subspace along an étale chart of the ambient space is
 cartesian in algebraic spaces.**  It is the pullback square of the representability datum of the
@@ -340,9 +340,9 @@ inclusion, and the inclusion of the algebraic spaces into the presheaves is fait
 reflects pullbacks it has. -/
 theorem isPullback_chartBaseChangeToSubspace :
     IsPullback (chartBaseChangeToSubspaceHom B S hS Z U)
-      (schemeSpaceMap (Z.2.2.rep.snd U.1.hom))
+      (schemeSpaceMap (Z.property.2.rep.snd U.obj.hom))
       (subspaceInclusion B S hS X Z) (chartToSchemeSpace B S hS X U) :=
-  IsPullback.of_map_of_faithful (ObjectProperty.ι _) (Z.2.2.rep.isPullback U.1.hom)
+  IsPullback.of_map_of_faithful (ObjectProperty.ι _) (Z.property.2.rep.isPullback U.obj.hom)
 
 /-- **The commutativity of the base change square**: the chart of the subspace followed by the
 inclusion of the subspace is the closed immersion of schemes followed by the chart of the ambient
@@ -351,7 +351,7 @@ space.
 This one equation is what moves every statement below onto the ambient chart. -/
 theorem chartBaseChangeToSubspace_comp_subspaceInclusion :
     chartBaseChangeToSubspaceHom B S hS Z U ≫ subspaceInclusion B S hS X Z =
-      schemeSpaceMap (Z.2.2.rep.snd U.1.hom) ≫ chartToSchemeSpace B S hS X U :=
+      schemeSpaceMap (Z.property.2.rep.snd U.obj.hom) ≫ chartToSchemeSpace B S hS X U :=
   (isPullback_chartBaseChangeToSubspace B S hS Z U).w
 
 /-! ### The two composite inverse images around the square -/
@@ -368,13 +368,13 @@ def conormalModuleChartCompIso :
     modulePullback B S hS (subspaceInclusion B S hS X Z) ⋙
         modulePullback B S hS (chartBaseChangeToSubspaceHom B S hS Z U) ≅
       modulePullback B S hS (chartToSchemeSpace B S hS X U) ⋙
-        modulePullback B S hS (schemeSpaceMap (Z.2.2.rep.snd U.1.hom)) :=
+        modulePullback B S hS (schemeSpaceMap (Z.property.2.rep.snd U.obj.hom)) :=
   modulePullbackCompIso B S hS (chartBaseChangeToSubspaceHom B S hS Z U)
       (subspaceInclusion B S hS X Z) ≪≫
     eqToIso (congrArg
-      (fun h : schemeSpace (Z.2.2.rep.pullback U.1.hom) ⟶ X => modulePullback B S hS h)
+      (fun h : schemeSpace (Z.property.2.rep.pullback U.obj.hom) ⟶ X => modulePullback B S hS h)
       (chartBaseChangeToSubspace_comp_subspaceInclusion B S hS Z U)) ≪≫
-    (modulePullbackCompIso B S hS (schemeSpaceMap (Z.2.2.rep.snd U.1.hom))
+    (modulePullbackCompIso B S hS (schemeSpaceMap (Z.property.2.rep.snd U.obj.hom))
       (chartToSchemeSpace B S hS X U)).symm
 
 /-- **The inverse image of the conormal module along the chart of the subspace cut out by a
@@ -387,7 +387,7 @@ inclusion (`AlgebraicGeometry.Space.conormalModule_eq`), so this is
 def modulePullbackConormalModuleChartIso :
     (modulePullback B S hS (chartBaseChangeToSubspaceHom B S hS Z U)).obj
         (conormalModule B S hS X Z) ≅
-      (modulePullback B S hS (schemeSpaceMap (Z.2.2.rep.snd U.1.hom))).obj
+      (modulePullback B S hS (schemeSpaceMap (Z.property.2.rep.snd U.obj.hom))).obj
         ((modulePullback B S hS (chartToSchemeSpace B S hS X U)).obj
           (definingIdealSheaf B S hS X Z).toSheafOfModules) :=
   (conormalModuleChartCompIso B S hS Z U).app
@@ -409,10 +409,10 @@ of the comparison of functors so that one elaboration of it serves both sides.
 
 **This is not the comparison with `Stacks.Immersion.immersionConormalSheafMap`**; the "What is
 not proved" section of this file says what still separates the two. -/
-theorem modulePullback_conormalMap_chartBaseChange (Z' : ClosedSubspaces B S hS X'.1)
+theorem modulePullback_conormalMap_chartBaseChange (Z' : ClosedSubspaces B S hS X'.obj)
     (g : X ⟶ X')
-    (f : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS))
+    (f : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS))
     (hsq : subspaceInclusion B S hS X Z ≫ g = f ≫ subspaceInclusion B S hS X' Z') :
     (modulePullback B S hS (chartBaseChangeToSubspaceHom B S hS Z U)).map
         (conormalMap B S hS Z Z' g f hsq) ≫
@@ -423,7 +423,7 @@ theorem modulePullback_conormalMap_chartBaseChange (Z' : ClosedSubspaces B S hS 
         (conormalModuleChartCompIso B S hS Z U).hom.app
           ((modulePullback B S hS g).obj
             (definingIdealSheaf B S hS X' Z').toSheafOfModules) ≫
-        (modulePullback B S hS (schemeSpaceMap (Z.2.2.rep.snd U.1.hom))).map
+        (modulePullback B S hS (schemeSpaceMap (Z.property.2.rep.snd U.obj.hom))).map
           ((modulePullback B S hS (chartToSchemeSpace B S hS X U)).map
             (idealSheafMap B S hS Z Z' g f hsq)) := by
   have hnat : (modulePullback B S hS (chartBaseChangeToSubspaceHom B S hS Z U)).map
@@ -434,7 +434,7 @@ theorem modulePullback_conormalMap_chartBaseChange (Z' : ClosedSubspaces B S hS 
       (conormalModuleChartCompIso B S hS Z U).hom.app
           ((modulePullback B S hS g).obj
             (definingIdealSheaf B S hS X' Z').toSheafOfModules) ≫
-        (modulePullback B S hS (schemeSpaceMap (Z.2.2.rep.snd U.1.hom))).map
+        (modulePullback B S hS (schemeSpaceMap (Z.property.2.rep.snd U.obj.hom))).map
           ((modulePullback B S hS (chartToSchemeSpace B S hS X U)).map
             (idealSheafMap B S hS Z Z' g f hsq)) :=
     (conormalModuleChartCompIso B S hS Z U).hom.naturality
@@ -460,15 +460,15 @@ part (4); this is that functor applied to `U`.  Its structure morphism is
 `AlgebraicGeometry.Space.chartBaseChangeToSubspaceHom`, by
 `AlgebraicGeometry.Space.chartToSchemeSpace_subspaceChartBaseChange`. -/
 def subspaceChartBaseChange :
-    SmallEtale B S hS (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS).1 :=
-  (smallBaseChange B S hS (subspaceInclusion B S hS X Z) Z.2.2.rep).obj U
+    SmallEtale B S hS (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS).obj :=
+  (smallBaseChange B S hS (subspaceInclusion B S hS X Z) Z.property.2.rep).obj U
 
 /-- The structure morphism of `AlgebraicGeometry.Space.subspaceChartBaseChange` is
 `AlgebraicGeometry.Space.chartBaseChangeToSubspaceHom`: the chart of the subspace which a chart of
 the ambient space cuts out is an object of the small étale site of the subspace, and nothing in
 the two spellings differs. -/
 theorem chartToSchemeSpace_subspaceChartBaseChange :
-    chartToSchemeSpace B S hS (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS)
+    chartToSchemeSpace B S hS (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS)
         (subspaceChartBaseChange B S hS Z U) =
       chartBaseChangeToSubspaceHom B S hS Z U :=
   rfl
@@ -556,12 +556,12 @@ theorem repPullbackCompIso_hom_fst {F G H : (BigFppfOver B S hS)ᵒᵖ ⥤ Type 
 
 /-- The inclusion of a closed subspace of a closed subspace is relatively representable: it is
 a composite of two relatively representable morphisms. -/
-theorem relativelyRepresentable_subspaceInclusion_comp (Y : ClosedSubspaces B S hS X'.1)
-    (T : ClosedSubspaces B S hS (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS).1) :
+theorem relativelyRepresentable_subspaceInclusion_comp (Y : ClosedSubspaces B S hS X'.obj)
+    (T : ClosedSubspaces B S hS (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS).obj) :
     yoneda.relativelyRepresentable
-      (subspaceInclusion B S hS (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS) T ≫
+      (subspaceInclusion B S hS (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS) T ≫
         subspaceInclusion B S hS X' Y).hom :=
-  yoneda.relativelyRepresentable.comp_mem _ _ T.2.2.rep Y.2.2.rep
+  yoneda.relativelyRepresentable.comp_mem _ _ T.property.2.rep Y.property.2.rep
 
 /-- **The chart of `T` cut out by the chart `Y ×_{X'} V` of `Y` is a fibre product of `T` and
 `V` over `X'`.**  Let `Y ⊆ X'` be a closed subspace, `T ⊆ Y` a closed subspace of it and `V` an
@@ -571,14 +571,14 @@ theorem relativelyRepresentable_subspaceInclusion_comp (Y : ClosedSubspaces B S 
 
 It is the vertical pasting of the two base-change squares
 `AlgebraicGeometry.Space.isPullback_chartBaseChangeToSubspace`. -/
-theorem isPullback_chartBaseChangeToSubspace_comp (Y : ClosedSubspaces B S hS X'.1)
-    (T : ClosedSubspaces B S hS (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS).1)
-    (V : SmallEtale B S hS X'.1) :
+theorem isPullback_chartBaseChangeToSubspace_comp (Y : ClosedSubspaces B S hS X'.obj)
+    (T : ClosedSubspaces B S hS (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS).obj)
+    (V : SmallEtale B S hS X'.obj) :
     IsPullback
       (chartBaseChangeToSubspaceHom B S hS T (subspaceChartBaseChange B S hS Y V))
-      (schemeSpaceMap (T.2.2.rep.snd (subspaceChartBaseChange B S hS Y V).1.hom) ≫
-        schemeSpaceMap (Y.2.2.rep.snd V.1.hom))
-      (subspaceInclusion B S hS (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS) T ≫
+      (schemeSpaceMap (T.property.2.rep.snd (subspaceChartBaseChange B S hS Y V).obj.hom) ≫
+        schemeSpaceMap (Y.property.2.rep.snd V.obj.hom))
+      (subspaceInclusion B S hS (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS) T ≫
         subspaceInclusion B S hS X' Y)
       (chartToSchemeSpace B S hS X' V) :=
   (isPullback_chartBaseChangeToSubspace B S hS T
@@ -589,13 +589,13 @@ theorem isPullback_chartBaseChangeToSubspace_comp (Y : ClosedSubspaces B S hS X'
 `AlgebraicGeometry.Space.subspaceChartBaseChange` cuts out `T` is the base change of `T` along
 the chart `V` of the outermost ambient space, by
 `AlgebraicGeometry.Space.repPullbackCompIso`. -/
-def subspaceChartBaseChangeCompIso (Y : ClosedSubspaces B S hS X'.1)
-    (T : ClosedSubspaces B S hS (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS).1)
-    (V : SmallEtale B S hS X'.1) :
-    T.2.2.rep.pullback (subspaceChartBaseChange B S hS Y V).1.hom ≅
-      (relativelyRepresentable_subspaceInclusion_comp B S hS Y T).pullback V.1.hom :=
-  repPullbackCompIso B S hS T.2.2.rep Y.2.2.rep
-    (relativelyRepresentable_subspaceInclusion_comp B S hS Y T) V.1.hom
+def subspaceChartBaseChangeCompIso (Y : ClosedSubspaces B S hS X'.obj)
+    (T : ClosedSubspaces B S hS (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS).obj)
+    (V : SmallEtale B S hS X'.obj) :
+    T.property.2.rep.pullback (subspaceChartBaseChange B S hS Y V).obj.hom ≅
+      (relativelyRepresentable_subspaceInclusion_comp B S hS Y T).pullback V.obj.hom :=
+  repPullbackCompIso B S hS T.property.2.rep Y.property.2.rep
+    (relativelyRepresentable_subspaceInclusion_comp B S hS Y T) V.obj.hom
 
 /-! ### All the way to a Zariski sheaf of ideals of the base-changed scheme -/
 
@@ -618,21 +618,21 @@ proved" section of this file. -/
 def modulePullbackConormalModuleChartZariskiIso :
     (modulePullback B S hS (chartBaseChangeToSubspaceHom B S hS Z U)).obj
         (conormalModule B S hS X Z) ≅
-      (representedAssociatedModule B S hS (Z.2.2.rep.pullback U.1.hom)
-          (isAlgebraicSpace_yoneda B S hS (Z.2.2.rep.pullback U.1.hom))).obj
-        ((Scheme.Modules.pullback (B.inclusion.map (Z.2.2.rep.snd U.1.hom).left)).obj
-          (schemeSpaceIdeal B S hS U.1.left
-            ⟨Z.1.preimage (chartToSchemeSpace B S hS X U).hom,
-              isClosedSubspace_preimage B S hS (chartToSchemeSpace B S hS X U).hom Z.1 X.2
-                (isAlgebraicSpace_yoneda B S hS U.1.left)
-                Z.2⟩).unitSubmodule.toSheafOfModules) :=
+      (representedAssociatedModule B S hS (Z.property.2.rep.pullback U.obj.hom)
+          (isAlgebraicSpace_yoneda B S hS (Z.property.2.rep.pullback U.obj.hom))).obj
+        ((Scheme.Modules.pullback (B.inclusion.map (Z.property.2.rep.snd U.obj.hom).left)).obj
+          (schemeSpaceIdeal B S hS U.obj.left
+            ⟨Z.val.preimage (chartToSchemeSpace B S hS X U).hom,
+              isClosedSubspace_preimage B S hS (chartToSchemeSpace B S hS X U).hom Z.val X.property
+                (isAlgebraicSpace_yoneda B S hS U.obj.left)
+                Z.property⟩).unitSubmodule.toSheafOfModules) :=
   modulePullbackConormalModuleChartIso B S hS Z U ≪≫
-    (modulePullback B S hS (schemeSpaceMap (Z.2.2.rep.snd U.1.hom))).mapIso
-      (chartModulePullbackDefiningIdealSheafIso B S hS Z U.1.left
-        (isAlgebraicSpace_yoneda B S hS U.1.left) (chartToSchemeSpace B S hS X U)
+    (modulePullback B S hS (schemeSpaceMap (Z.property.2.rep.snd U.obj.hom))).mapIso
+      (chartModulePullbackDefiningIdealSheafIso B S hS Z U.obj.left
+        (isAlgebraicSpace_yoneda B S hS U.obj.left) (chartToSchemeSpace B S hS X U)
         (isEtale_chartToSchemeSpace B S hS X U)) ≪≫
-    representedAssociatedModulePullbackIso B S hS (Z.2.2.rep.snd U.1.hom)
-      (relativelyRepresentable_yoneda_map B S hS (Z.2.2.rep.snd U.1.hom)) _
+    representedAssociatedModulePullbackIso B S hS (Z.property.2.rep.snd U.obj.hom)
+      (relativelyRepresentable_yoneda_map B S hS (Z.property.2.rep.snd U.obj.hom)) _
 
 end AlgebraicGeometry.Space
 

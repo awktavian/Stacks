@@ -45,7 +45,7 @@ theorem exists_eq_tmul_of_mem_range {M N : Type u} [AddCommGroup M] [Module k M]
   obtain ⟨y, rfl⟩ := hx
   induction y using TensorProduct.inductionOn with
   | tmul s n =>
-    obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.1 (hS s.2)
+    obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.1 (hS s.property)
     exact ⟨c • n, by simp [← hc, TensorProduct.smul_tmul]⟩
   | add y y' hy hy' =>
     obtain ⟨n, hn⟩ := hy

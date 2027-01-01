@@ -97,7 +97,7 @@ theorem mem_span_restrict_top_of_generatingSections (M : Y.Modules) [M.IsQuasico
     (σ : M.GeneratingSections) (O : Y.Opens) (hO : IsAffineOpen O) (y : M.val.obj (op O)) :
     y ∈ Submodule.span (Y.ringCatSheaf.obj.obj (op O))
       (Set.range fun i => M.val.map (homOfLE (le_top : O ≤ ⊤)).op ((σ.s i).eval (op ⊤))) :=
-  funext (fun i => (σ.s i).2 (homOfLE (le_top : O ≤ ⊤)).op) ▸
+  funext (fun i => (σ.s i).property (homOfLE (le_top : O ≤ ⊤)).op) ▸
     mem_span_eval_of_generatingSections M σ O hO y
 
 end Stacks.AffineSpanOfGeneratingSections

@@ -195,7 +195,7 @@ def familyResidueFieldUnit {J : Type u} (W : J → X.IdealSheafData)
     (hW : ∀ j, IsIntegral (W j).subscheme)
     (g : ∀ j, (rationalFunctions (W j).subscheme)ˣ) (x : X) : (X.residueField x)ˣ :=
   ∏ᶠ j : {j : J // genericPointOf (W j) (hW j) = x},
-    rationalFunctionUnitsEquivOfGenericPoint (W j.1) (hW j.1) j.2 (g j.1)
+    rationalFunctionUnitsEquivOfGenericPoint (W j.val) (hW j.val) j.property (g j.val)
 
 /-- Some member of the family has `x` as its generic point as soon as the product of the values
 at `x` of the rational functions of the family is not `1`. -/
@@ -206,7 +206,7 @@ theorem exists_genericPointOf_eq_of_familyResidueFieldUnit_ne_one {J : Type u}
     ∃ j, genericPointOf (W j) (hW j) = x := by
   by_contra hno
   have : IsEmpty {j : J // genericPointOf (W j) (hW j) = x} :=
-    ⟨fun j ↦ (not_exists.mp hno) j.1 j.2⟩
+    ⟨fun j ↦ (not_exists.mp hno) j.val j.property⟩
   exact hx (finprod_of_isEmpty _)
 
 /-- On a finite fibre the defining product of `Stacks.Chow.familyResidueFieldUnit` is an honest
@@ -217,7 +217,7 @@ theorem familyResidueFieldUnit_eq_prod {J : Type u} (W : J → X.IdealSheafData)
     [Fintype {j : J // genericPointOf (W j) (hW j) = x}] :
     familyResidueFieldUnit W hW g x =
       ∏ j : {j : J // genericPointOf (W j) (hW j) = x},
-        rationalFunctionUnitsEquivOfGenericPoint (W j.1) (hW j.1) j.2 (g j.1) :=
+        rationalFunctionUnitsEquivOfGenericPoint (W j.val) (hW j.val) j.property (g j.val) :=
   finprod_eq_prod_of_fintype _
 
 /-- The pointwise Milnor K₁-chain attached to a locally finite family of integral closed
@@ -228,18 +228,18 @@ def pointwiseChainOfFamily (k : ℤ) {J : Type u} (W : J → X.IdealSheafData)
     (hW : ∀ j, IsIntegral (W j).subscheme)
     (hLocal : LocallyFinite fun j ↦ ((W j).support : Set X))
     (g : ∀ j, (rationalFunctions (W j).subscheme)ˣ) : PointwiseKOneGroup C p k :=
-  ⟨fun x ↦ (milnorKTheoryOneAddEquiv (X.residueField x.1)).symm
-      (Additive.ofMul (familyResidueFieldUnit W hW g x.1)), by
+  ⟨fun x ↦ (milnorKTheoryOneAddEquiv (X.residueField x.val)).symm
+      (Additive.ofMul (familyResidueFieldUnit W hW g x.val)), by
     intro U hU
     refine Set.Finite.of_finite_image (f := fun x : pointsOfDimension C p (k + 1) ↦ (x : X))
       (((hLocal.finite_nonempty_inter_compact hU).image
         fun j ↦ genericPointOf (W j) (hW j)).subset ?_)
       (Set.injOn_of_injective Subtype.val_injective)
     rintro _ ⟨x, ⟨hxU, hxne⟩, rfl⟩
-    have hu : familyResidueFieldUnit W hW g x.1 ≠ 1 := fun h ↦ hxne (by simp [h])
+    have hu : familyResidueFieldUnit W hW g x.val ≠ 1 := fun h ↦ hxne (by simp [h])
     obtain ⟨j, hj⟩ := exists_genericPointOf_eq_of_familyResidueFieldUnit_ne_one W hW g hu
-    refine ⟨j, ⟨x.1, ?_, hxU⟩, hj⟩
-    show x.1 ∈ ((W j).support : Set X)
+    refine ⟨j, ⟨x.val, ?_, hxU⟩, hj⟩
+    show x.val ∈ ((W j).support : Set X)
     rw [support_eq_closure_genericPointOf (W j) (hW j), hj]
     exact subset_closure (Set.mem_singleton _)⟩
 
@@ -251,9 +251,9 @@ theorem toMul_milnorKTheoryOneAddEquiv_pointwiseChainOfFamily (k : ℤ) {J : Typ
     (W : J → X.IdealSheafData) (hW : ∀ j, IsIntegral (W j).subscheme)
     (hLocal : LocallyFinite fun j ↦ ((W j).support : Set X))
     (g : ∀ j, (rationalFunctions (W j).subscheme)ˣ) (x : pointsOfDimension C p (k + 1)) :
-    Additive.toMul (milnorKTheoryOneAddEquiv (X.residueField x.1)
-        ((pointwiseChainOfFamily C p k W hW hLocal g).1 x)) =
-      familyResidueFieldUnit W hW g x.1 := by
+    Additive.toMul (milnorKTheoryOneAddEquiv (X.residueField x.val)
+        ((pointwiseChainOfFamily C p k W hW hLocal g).val x)) =
+      familyResidueFieldUnit W hW g x.val := by
   simp [pointwiseChainOfFamily]
 
 omit [LocallyOfFiniteType p] in
@@ -263,8 +263,8 @@ theorem pointwiseChainOfFamily_eq_zero_iff (k : ℤ) {J : Type u} (W : J → X.I
     (hW : ∀ j, IsIntegral (W j).subscheme)
     (hLocal : LocallyFinite fun j ↦ ((W j).support : Set X))
     (g : ∀ j, (rationalFunctions (W j).subscheme)ˣ) (x : pointsOfDimension C p (k + 1)) :
-    (pointwiseChainOfFamily C p k W hW hLocal g).1 x = 0 ↔
-      familyResidueFieldUnit W hW g x.1 = 1 := by
+    (pointwiseChainOfFamily C p k W hW hLocal g).val x = 0 ↔
+      familyResidueFieldUnit W hW g x.val = 1 := by
   simp [pointwiseChainOfFamily]
 
 /-- The contribution of a point `x` to the divisor of the chain attached to a family is the sum
@@ -273,16 +273,17 @@ theorem pointwiseDivisorTerm_pointwiseChainOfFamily (k : ℤ) {J : Type u}
     (W : J → X.IdealSheafData) (hW : ∀ j, IsIntegral (W j).subscheme)
     (hLocal : LocallyFinite fun j ↦ ((W j).support : Set X))
     (g : ∀ j, (rationalFunctions (W j).subscheme)ˣ) (x : pointsOfDimension C p (k + 1))
-    [Fintype {j : J // genericPointOf (W j) (hW j) = x.1}] (y : X) :
+    [Fintype {j : J // genericPointOf (W j) (hW j) = x.val}] (y : X) :
     pointwiseDivisorTerm C p k (pointwiseChainOfFamily C p k W hW hLocal g) x y =
-      ∑ j : {j : J // genericPointOf (W j) (hW j) = x.1},
-        principalDivisorPushforward C p (W j.1) (hW j.1) (g j.1) y := by
+      ∑ j : {j : J // genericPointOf (W j) (hW j) = x.val},
+        principalDivisorPushforward C p (W j.val) (hW j.val) (g j.val) y := by
   rw [pointwiseDivisorTerm, pointwiseComponentFunction,
     toMul_milnorKTheoryOneAddEquiv_pointwiseChainOfFamily,
     familyResidueFieldUnit_eq_prod, integralComponentFunction_prod,
     principalDivisorPushforward_prod, algebraicCycle_sum_apply]
   exact Finset.sum_congr rfl fun j _ ↦ congrArg (fun c : AlgebraicCycle X ℤ ↦ c y)
-    (principalDivisorPushforward_eq_integralComponentAt C p (W j.1) (hW j.1) j.2 (g j.1)).symm
+    (principalDivisorPushforward_eq_integralComponentAt C p (W j.val) (hW j.val) j.property
+        (g j.val)).symm
 
 /-- A point lies in the support of an integral closed subscheme exactly when it lies in the
 closure of its generic point. -/
@@ -298,18 +299,18 @@ private theorem pointwiseDivisorTerm_pointwiseChainOfFamily_eq_sum_filter (k : �
     (W : J → X.IdealSheafData) (hW : ∀ j, IsIntegral (W j).subscheme)
     (hLocal : LocallyFinite fun j ↦ ((W j).support : Set X))
     (g : ∀ j, (rationalFunctions (W j).subscheme)ˣ) (x : pointsOfDimension C p (k + 1))
-    [DecidablePred fun j ↦ genericPointOf (W j) (hW j) = x.1] {y : X}
-    (hy : y ∈ closure ({x.1} : Set X)) (s : Finset J)
+    [DecidablePred fun j ↦ genericPointOf (W j) (hW j) = x.val] {y : X}
+    (hy : y ∈ closure ({x.val} : Set X)) (s : Finset J)
     (hs : ∀ j, y ∈ ((W j).support : Set X) → j ∈ s) :
     pointwiseDivisorTerm C p k (pointwiseChainOfFamily C p k W hW hLocal g) x y =
-      ∑ j ∈ s.filter fun j ↦ genericPointOf (W j) (hW j) = x.1,
+      ∑ j ∈ s.filter fun j ↦ genericPointOf (W j) (hW j) = x.val,
         principalDivisorPushforward C p (W j) (hW j) (g j) y := by
-  have : Finite {j : J // genericPointOf (W j) (hW j) = x.1} :=
-    Set.finite_coe_iff.mpr (finite_genericPointOf_eq W hW hLocal x.1)
-  let _ : Fintype {j : J // genericPointOf (W j) (hW j) = x.1} := Fintype.ofFinite _
-  have hsub : s.subtype (fun j ↦ genericPointOf (W j) (hW j) = x.1) = Finset.univ :=
-    Finset.eq_univ_of_forall fun j ↦ Finset.mem_subtype.mpr <| hs j.1 <|
-      (mem_support_iff_mem_closure_of_genericPointOf_eq (hW j.1) j.2 y).mpr hy
+  have : Finite {j : J // genericPointOf (W j) (hW j) = x.val} :=
+    Set.finite_coe_iff.mpr (finite_genericPointOf_eq W hW hLocal x.val)
+  let _ : Fintype {j : J // genericPointOf (W j) (hW j) = x.val} := Fintype.ofFinite _
+  have hsub : s.subtype (fun j ↦ genericPointOf (W j) (hW j) = x.val) = Finset.univ :=
+    Finset.eq_univ_of_forall fun j ↦ Finset.mem_subtype.mpr <| hs j.val <|
+      (mem_support_iff_mem_closure_of_genericPointOf_eq (hW j.val) j.property y).mpr hy
   rw [← Finset.sum_subtype_eq_sum_filter, hsub]
   exact pointwiseDivisorTerm_pointwiseChainOfFamily C p k W hW hLocal g x y
 
@@ -322,7 +323,7 @@ theorem pointwiseDivisorSum_pointwiseChainOfFamily (k : ℤ) {J : Type u}
     (hDim : ∀ j, schemeDeltaDimension C ((W j).subschemeι ≫ p) = ((k + 1 : ℤ) : EInt))
     (hLocal : LocallyFinite fun j ↦ ((W j).support : Set X))
     (g : ∀ j, (rationalFunctions (W j).subscheme)ˣ) (y : X) :
-    (pointwiseDivisorSum C p k (pointwiseChainOfFamily C p k W hW hLocal g)).1 y =
+    (pointwiseDivisorSum C p k (pointwiseChainOfFamily C p k W hW hLocal g)).val y =
       principalDivisorFamilyCoefficient C p W hW g y := by
   classical
   set π : J → pointsOfDimension C p (k + 1) := fun j ↦
@@ -341,14 +342,14 @@ theorem pointwiseDivisorSum_pointwiseChainOfFamily (k : ℤ) {J : Type u}
       hKfin.mem_toFinset.mpr
         (support_principalDivisorPushforward_subset C p (W j) (hW j) (g j) hj)
   have hnew : (pointwiseDivisorSum C p k
-      (pointwiseChainOfFamily C p k W hW hLocal g)).1 y = ∑ x ∈ T, G x := by
+      (pointwiseChainOfFamily C p k W hW hLocal g)).val y = ∑ x ∈ T, G x := by
     rw [pointwiseDivisorSum_apply]
     refine finsum_eq_sum_of_support_subset G fun x hx ↦ ?_
-    have hax : (pointwiseChainOfFamily C p k W hW hLocal g).1 x ≠ 0 := fun h ↦
+    have hax : (pointwiseChainOfFamily C p k W hW hLocal g).val x ≠ 0 := fun h ↦
       hx (pointwiseDivisorTerm_apply_of_eq_zero C p k _ h y)
-    have hy : y ∈ closure ({x.1} : Set X) := of_not_not fun hnot ↦
+    have hy : y ∈ closure ({x.val} : Set X) := of_not_not fun hnot ↦
       hx (pointwiseDivisorTerm_apply_of_notMem_closure C p k _ x hnot)
-    have hu : familyResidueFieldUnit W hW g x.1 ≠ 1 := fun h ↦
+    have hu : familyResidueFieldUnit W hW g x.val ≠ 1 := fun h ↦
       hax ((pointwiseChainOfFamily_eq_zero_iff C p k W hW hLocal g x).mpr h)
     obtain ⟨j, hj⟩ := exists_genericPointOf_eq_of_familyResidueFieldUnit_ne_one W hW g hu
     refine Finset.mem_coe.mpr (Finset.mem_image.mpr ⟨j, hKfin.mem_toFinset.mpr ?_,
@@ -357,12 +358,12 @@ theorem pointwiseDivisorSum_pointwiseChainOfFamily (k : ℤ) {J : Type u}
   have hfiber : ∀ x ∈ T, G x = ∑ j ∈ Ks.filter fun j ↦ π j = x, F j := by
     intro x hx
     obtain ⟨j₀, hj₀, hj₀x⟩ := Finset.mem_image.mp hx
-    have h₀ : y ∈ closure ({x.1} : Set X) :=
+    have h₀ : y ∈ closure ({x.val} : Set X) :=
       (mem_support_iff_mem_closure_of_genericPointOf_eq (hW j₀)
-        (show genericPointOf (W j₀) (hW j₀) = x.1 from congrArg Subtype.val hj₀x) y).mp
+        (show genericPointOf (W j₀) (hW j₀) = x.val from congrArg Subtype.val hj₀x) y).mp
         (hKfin.mem_toFinset.mp hj₀)
     have hfilter : (Ks.filter fun j ↦ π j = x) =
-        Ks.filter fun j ↦ genericPointOf (W j) (hW j) = x.1 :=
+        Ks.filter fun j ↦ genericPointOf (W j) (hW j) = x.val :=
       Finset.filter_congr fun j _ ↦ by simp only [hπ, Subtype.ext_iff]
     rw [hfilter]
     exact pointwiseDivisorTerm_pointwiseChainOfFamily_eq_sum_filter C p k W hW hLocal g x h₀ Ks
@@ -389,15 +390,15 @@ theorem pointwiseDivisorDifferential_range_le_ker_pointwiseChowClass (k : ℤ) :
   rintro _ ⟨a, rfl⟩
   rw [pointwiseChowClass_mem_ker_iff, mem_rationalEquivalences,
     pointwiseCycleEquiv_symm_pointwiseDivisorDifferential]
-  exact ⟨{x : pointsOfDimension C p (k + 1) // a.1 x ≠ 0},
-    fun j ↦ integralComponentAt j.1.1, fun j ↦ isIntegral_integralComponentAt j.1.1,
+  exact ⟨{x : pointsOfDimension C p (k + 1) // a.val x ≠ 0},
+    fun j ↦ integralComponentAt j.val.val, fun j ↦ isIntegral_integralComponentAt j.val.val,
     fun j ↦ by
       rw [schemeDeltaDimension_integralComponentAt C p]
-      exact congrArg _ ((mem_pointsOfDimension C p).mp j.1.2),
+      exact congrArg _ ((mem_pointsOfDimension C p).mp j.val.property),
     by
       simpa only [coe_support_integralComponentAt] using
         locallyFinite_closure_pointwiseSupport C p k a,
-    fun j ↦ pointwiseComponentFunction C p k a j.1,
+    fun j ↦ pointwiseComponentFunction C p k a j.val,
     pointwiseDivisorSum_spec C p k a⟩
 
 /-- Half of Stacks 0GU3: a pointwise Milnor K₀-chain with vanishing Chow class is a pointwise

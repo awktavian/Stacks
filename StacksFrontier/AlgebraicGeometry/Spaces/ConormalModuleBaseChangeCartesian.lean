@@ -175,10 +175,10 @@ A leg of a cartesian square of presheaves of types has as range the inverse imag
 of the opposite leg (`CategoryTheory.Subfunctor.range_eq_preimage_of_isPullback`), and the range
 of the inclusion of a subfunctor is that subfunctor. -/
 theorem closedSubspaces_eq_preimageSubspace_of_isPullback
-    (Z : ClosedSubspaces B S hS X.1) (Z' : ClosedSubspaces B S hS X'.1) (g : X ⟶ X')
-    (f : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS))
-    (hcart : IsPullback Z.1.ι f.hom g.hom Z'.1.ι) :
+    (Z : ClosedSubspaces B S hS X.obj) (Z' : ClosedSubspaces B S hS X'.obj) (g : X ⟶ X')
+    (f : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS))
+    (hcart : IsPullback Z.val.ι f.hom g.hom Z'.val.ι) :
     Z = preimageSubspace B S hS g Z' := by
   refine Subtype.ext ?_
   have h := Subfunctor.range_eq_preimage_of_isPullback hcart
@@ -190,26 +190,26 @@ square is the projection `g⁻¹(Z') ⟶ Z'`: both have the same composite with 
 `Z'`, by the commutativity of the square and `CategoryTheory.Subfunctor.fromPreimage_ι`, and
 that inclusion is a monomorphism. -/
 theorem vertical_eq_preimageProjection_of_isPullback
-    (Z' : ClosedSubspaces B S hS X'.1) (g : X ⟶ X')
-    (f : (⟨(preimageSubspace B S hS g Z').1.toFunctor,
-        (preimageSubspace B S hS g Z').2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS))
+    (Z' : ClosedSubspaces B S hS X'.obj) (g : X ⟶ X')
+    (f : (⟨(preimageSubspace B S hS g Z').val.toFunctor,
+        (preimageSubspace B S hS g Z').property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS))
     (hsq : subspaceInclusion B S hS X (preimageSubspace B S hS g Z') ≫ g =
       f ≫ subspaceInclusion B S hS X' Z') :
     f = preimageProjection B S hS g Z' := by
-  refine ObjectProperty.hom_ext _ ((cancel_mono Z'.1.ι).mp ?_)
+  refine ObjectProperty.hom_ext _ ((cancel_mono Z'.val.ι).mp ?_)
   have h := congrArg (fun k => k.hom) hsq
-  simpa [Subfunctor.fromPreimage_ι] using h.symm
+  exact h.symm.trans (Subfunctor.fromPreimage_ι Z'.val g.hom).symm
 
 /-- **The canonical inverse-image square is cartesian.**  This is
 `CategoryTheory.Subfunctor.isPullback_preimage` of [Stacks Project, Tag 083Q], transposed, read
 with the inverse image presented as a closed subspace.  It is what makes the cartesian
 hypothesis of the two clauses below satisfiable, and it exhibits the clauses for the
 canonical square as the instance of them at this square. -/
-theorem isPullback_preimageSubspace (g : X ⟶ X') (Z' : ClosedSubspaces B S hS X'.1) :
-    IsPullback (preimageSubspace B S hS g Z').1.ι
-      (preimageProjection B S hS g Z').hom g.hom Z'.1.ι :=
-  (Subfunctor.isPullback_preimage g.hom Z'.1).flip
+theorem isPullback_preimageSubspace (g : X ⟶ X') (Z' : ClosedSubspaces B S hS X'.obj) :
+    IsPullback (preimageSubspace B S hS g Z').val.ι
+      (preimageProjection B S hS g Z').hom g.hom Z'.val.ι :=
+  (Subfunctor.isPullback_preimage g.hom Z'.val).flip
 
 /-- **The kernel ideal sheaf of the upper inclusion of a fibre product square is the defining
 ideal sheaf of the inverse image.**  For a cartesian square of closed subspaces, the kernel ideal
@@ -233,10 +233,10 @@ degree-one agreement of `AlgebraicGeometry.Space.kernelIdealSheafZPowPullbackMap
 `AlgebraicGeometry.Space.kernelIdealSquareMap_one_eq_idealSheafMap` of
 `StacksFrontier/AlgebraicGeometry/Spaces/KernelIdealSquareMapDegreeOne.lean`. -/
 theorem kernelIdealSheaf_eq_definingIdealSheaf_preimageSubspace_of_isPullback
-    (Z : ClosedSubspaces B S hS X.1) (Z' : ClosedSubspaces B S hS X'.1) (g : X ⟶ X')
-    (f : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS))
-    (hcart : IsPullback Z.1.ι f.hom g.hom Z'.1.ι) :
+    (Z : ClosedSubspaces B S hS X.obj) (Z' : ClosedSubspaces B S hS X'.obj) (g : X ⟶ X')
+    (f : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS))
+    (hcart : IsPullback Z.val.ι f.hom g.hom Z'.val.ι) :
     kernelIdealSheaf B S hS (subspaceInclusion B S hS X Z) =
       definingIdealSheaf B S hS X (preimageSubspace B S hS g Z') := by
   obtain rfl := closedSubspaces_eq_preimageSubspace_of_isPullback B S hS Z Z' g f hcart
@@ -267,11 +267,11 @@ The horizontal arrows are closed immersions, where the source takes immersions; 
 implementation notes of this file record what the passage to the immersion case still needs. -/
 @[stacks 04CQ "surjectivity, at an arbitrary fibre product square"]
 theorem epi_conormalMap_of_isPullback
-    (Z : ClosedSubspaces B S hS X.1) (Z' : ClosedSubspaces B S hS X'.1) (g : X ⟶ X')
-    (f : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS))
+    (Z : ClosedSubspaces B S hS X.obj) (Z' : ClosedSubspaces B S hS X'.obj) (g : X ⟶ X')
+    (f : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS))
     (hsq : subspaceInclusion B S hS X Z ≫ g = f ≫ subspaceInclusion B S hS X' Z')
-    (hcart : IsPullback Z.1.ι f.hom g.hom Z'.1.ι) :
+    (hcart : IsPullback Z.val.ι f.hom g.hom Z'.val.ι) :
     Epi (conormalMap B S hS Z Z' g f hsq) := by
   obtain rfl := closedSubspaces_eq_preimageSubspace_of_isPullback B S hS Z Z' g f hcart
   obtain rfl := vertical_eq_preimageProjection_of_isPullback B S hS Z' g f hsq
@@ -287,11 +287,11 @@ This is `AlgebraicGeometry.Space.isIso_conormalMap_of_isFlat` released from the 
 inverse-image square, by the same two identifications. -/
 @[stacks 04CQ "flat isomorphism, at an arbitrary fibre product square"]
 theorem isIso_conormalMap_of_isPullback_of_isFlat
-    (Z : ClosedSubspaces B S hS X.1) (Z' : ClosedSubspaces B S hS X'.1) (g : X ⟶ X')
-    (f : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS))
+    (Z : ClosedSubspaces B S hS X.obj) (Z' : ClosedSubspaces B S hS X'.obj) (g : X ⟶ X')
+    (f : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS))
     (hsq : subspaceInclusion B S hS X Z ≫ g = f ≫ subspaceInclusion B S hS X' Z')
-    (hcart : IsPullback Z.1.ι f.hom g.hom Z'.1.ι)
+    (hcart : IsPullback Z.val.ι f.hom g.hom Z'.val.ι)
     (hg : (smallEtaleRingedToposHom B S hS g).IsFlat) :
     IsIso (conormalMap B S hS Z Z' g f hsq) := by
   obtain rfl := closedSubspaces_eq_preimageSubspace_of_isPullback B S hS Z Z' g f hcart

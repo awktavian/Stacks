@@ -116,8 +116,6 @@ attribute [local instance 2000] HasDerivedCategory.standard
 -- same opt-in that
 -- `StacksFrontier.Topology.Sheaves.Cohomology.DerivedPushforward.InternalHomPullbackMap`, where
 -- these functors are built, carries for the same reason.
-attribute [local instance_reducible] CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf
 
 variable (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   [PreservesFiniteLimits (associatedModuleOfSheaf B S hS)]

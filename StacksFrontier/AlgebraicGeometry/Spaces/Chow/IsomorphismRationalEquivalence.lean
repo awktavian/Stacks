@@ -99,7 +99,7 @@ theorem isRationallyEquivalentToZero_of_cycleGroupRestrict
     ⟨fun y => (Set.mem_empty_iff_false _).1 (hYpt ▸ Set.mem_range_self y)⟩
   obtain ⟨γ, hγ⟩ := exists_rationallyEquivalent_add_cycleGroupClosedPushforward_of_restrict.{v}
     D sX hX (Y.ι ≫ sX) hYgood sU hU hY.2 rfl hj hjc hcompl k α 0 (by
-      show IsRationallyEquivalentToZero.{v} D sU hU k (_ - _)
+      change IsRationallyEquivalentToZero.{v} D sU hU k (_ - _)
       rwa [map_zero, sub_zero])
   rw [CycleGroup.eq_zero_of_isEmpty_points D (Y.ι ≫ sX) hYempty γ, map_zero, add_zero] at hγ
   change IsRationallyEquivalentToZero.{v} D sX hX k (α - 0) at hγ
@@ -154,12 +154,12 @@ section VectorBundle
 variable (D : BaseSpaceDimensionSituation.{u}) (W : AlgebraicSpaces D.site D.base D.base_mem)
   (F : SheafOfModules.{u} (structureRingSheaf D.site D.base D.base_mem W))
   [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree F]
-  (sW : W.1 ⟶ D.space) (hW : D.IsGood sW)
+  (sW : W.obj ⟶ D.space) (hW : D.IsGood sW)
 
 /-- The restriction `p|_{o(X)} : o(X) → X` of the projection of a vector bundle to its zero
 locus is an isomorphism, with inverse the zero section. -/
 instance isIso_vectorBundleZeroLocus_ι_comp :
-    IsIso ((vectorBundleZeroLocus D.site D.base D.base_mem W F).1.ι ≫
+    IsIso ((vectorBundleZeroLocus D.site D.base D.base_mem W F).val.ι ≫
       (vectorBundleProjection D.site D.base D.base_mem W F).hom) :=
   (vectorBundleZeroLocusIso D.site D.base D.base_mem W F).isIso_inv
 
@@ -172,15 +172,15 @@ for every `k`-cycle `β` on `X`, `(p|_{o(X)})^*β ∼_rat 0` if and only if `β 
 In the proof of Stacks 0ERH, `(p|_{o(X)})^*β` is the Gysin pullback `o^*p^*β` of Stacks 0ERE. -/
 theorem isRationallyEquivalentToZero_flatPullbackMap_vectorBundleZeroLocus_iff
     (hflat : IsFlat D.site D.base D.base_mem
-      ((vectorBundleZeroLocus D.site D.base D.base_mem W F).1.ι ≫
+      ((vectorBundleZeroLocus D.site D.base D.base_mem W F).val.ι ≫
         (vectorBundleProjection D.site D.base D.base_mem W F).hom))
     (hr : HasRelativeDimension 0 D.site D.base D.base_mem
-      ((vectorBundleZeroLocus D.site D.base D.base_mem W F).1.ι ≫
+      ((vectorBundleZeroLocus D.site D.base D.base_mem W F).val.ι ≫
         (vectorBundleProjection D.site D.base D.base_mem W F).hom))
     (k n : ℤ) (hkn : k + ((0 : ℕ) : ℤ) = n) (β : CycleGroup D sW k) :
     IsRationallyEquivalentToZero.{v} D _ (isGood_vectorBundleZeroLocus D W F sW hW) n
         (flatPullbackMap D _ (isGood_vectorBundleZeroLocus D W F sW hW) sW hW
-          ((vectorBundleZeroLocus D.site D.base D.base_mem W F).1.ι ≫
+          ((vectorBundleZeroLocus D.site D.base D.base_mem W F).val.ι ≫
             (vectorBundleProjection D.site D.base D.base_mem W F).hom)
           (Category.assoc _ _ _) 0 hflat hr k n hkn β) ↔
       IsRationallyEquivalentToZero.{v} D sW hW k β :=

@@ -104,7 +104,7 @@ namespace AlgebraicGeometry.FiniteOrderDifferentialOperatorCategory
 actions. -/
 theorem hom_add_coe_apply {X S : Scheme.{u}} {a : X ⟶ S}
     {F G : FiniteOrderDifferentialOperatorCategory a} (D D' : F ⟶ G) (U : X.Opensᵒᵖ)
-    (s : F.module.val.obj U) : (D + D').1 U s = D.1 U s + D'.1 U s := rfl
+    (s : F.module.val.obj U) : (D + D').val U s = D.val U s + D'.val U s := rfl
 
 variable {X Y S : Scheme.{u}} {a : X ⟶ S} {b : Y ⟶ S}
 
@@ -117,12 +117,13 @@ theorem boxHom_externalTensorSection {F F' : FiniteOrderDifferentialOperatorCate
     {U' : X.Opens} {V' : Y.Opens} (s : Γ(F.module, U')) (t : Γ(G.module, V'))
     (W : (pullback a b).Opens) (hW₁ : W ≤ pullback.fst a b ⁻¹ᵁ U')
     (hW₂ : W ≤ pullback.snd a b ⁻¹ᵁ V') :
-    (boxHom D E).1 (op W) (externalTensorSection a b F.module G.module s t W hW₁ hW₂) =
-      externalTensorSection a b F'.module G'.module (D.1 (op U') s) (E.1 (op V') t) W hW₁ hW₂ := by
-  change (boxHomRight F' E).1 (op W) ((boxHomLeft G D).1 (op W) _) = _
-  exact (congrArg (fun z ↦ (boxHomRight F' E).1 (op W) z)
+    (boxHom D E).val (op W) (externalTensorSection a b F.module G.module s t W hW₁ hW₂) =
+      externalTensorSection a b F'.module G'.module (D.val (op U') s) (E.val (op V')
+          t) W hW₁ hW₂ := by
+  change (boxHomRight F' E).val (op W) ((boxHomLeft G D).val (op W) _) = _
+  exact (congrArg (fun z ↦ (boxHomRight F' E).val (op W) z)
       (boxHomLeft_externalTensorSection G D s t W hW₁ hW₂)).trans
-    (boxHomRight_externalTensorSection F' E (D.1 (op U') s) t W hW₁ hW₂)
+    (boxHomRight_externalTensorSection F' E (D.val (op U') s) t W hW₁ hW₂)
 
 /-- **Two finite-order differential operators out of `F ⊠ G` agreeing on the sections attached to
 pairs of local sections over every affine chart are equal.** An operator out of `F ⊠ G` has
@@ -135,21 +136,21 @@ theorem hom_ext_of_externalTensorSection {F F' : FiniteOrderDifferentialOperator
     (h : ∀ (c : Chart a b) (s : Γ(F.module, c.left)) (t : Γ(G.module, c.right))
       (h₁ : c.ι.opensRange ≤ pullback.fst a b ⁻¹ᵁ c.left)
       (h₂ : c.ι.opensRange ≤ pullback.snd a b ⁻¹ᵁ c.right),
-      P.1 (op c.ι.opensRange)
+      P.val (op c.ι.opensRange)
           (externalTensorSection a b F.module G.module s t c.ι.opensRange h₁ h₂) =
-        Q.1 (op c.ι.opensRange)
+        Q.val (op c.ι.opensRange)
           (externalTensorSection a b F.module G.module s t c.ι.opensRange h₁ h₂)) :
     P = Q := by
-  obtain ⟨k, hk⟩ := P.2
-  obtain ⟨l, hl⟩ := Q.2
-  refine Subtype.ext (globalDiffOp_ext_of_chart_sections_overBase a b (max k l) P.1 Q.1
+  obtain ⟨k, hk⟩ := P.property
+  obtain ⟨l, hl⟩ := Q.property
+  refine Subtype.ext (globalDiffOp_ext_of_chart_sections_overBase a b (max k l) P.val Q.val
     (isGlobalDiffOpOfOrder_of_le _ (Nat.le_max_left k l) _ hk)
     (isGlobalDiffOpOfOrder_of_le _ (Nat.le_max_right k l) _ hl) fun c x ↦ ?_)
   have h₁ : c.ι.opensRange ≤ pullback.fst a b ⁻¹ᵁ c.left := c.opensRange_ι.le.trans inf_le_left
   have h₂ : c.ι.opensRange ≤ pullback.snd a b ⁻¹ᵁ c.right := c.opensRange_ι.le.trans inf_le_right
   exact c.ext_of_externalTensorSection_of_eq F.module G.module
     (by rw [Scheme.Hom.image_top_eq_opensRange, Scheme.Hom.opensRange_comp_of_isIso]) h₁ h₂
-    (P.1 (op c.ι.opensRange)) (Q.1 (op c.ι.opensRange)) (fun s t ↦ h c s t h₁ h₂) x
+    (P.val (op c.ι.opensRange)) (Q.val (op c.ι.opensRange)) (fun s t ↦ h c s t h₁ h₂) x
 
 /-- **The box product of two identities is the identity.** Both operators fix the section of
 `F ⊠ G` attached to a pair of local sections. -/
@@ -168,10 +169,10 @@ theorem boxHom_comp {F₁ F₂ F₃ : FiniteOrderDifferentialOperatorCategory a}
     boxHom (D₂ ≫ D₁) (E₂ ≫ E₁) = boxHom D₂ E₂ ≫ boxHom D₁ E₁ := by
   refine hom_ext_of_externalTensorSection _ _ fun c s t h₁ h₂ ↦ ?_
   refine (boxHom_externalTensorSection (D₂ ≫ D₁) (E₂ ≫ E₁) s t c.ι.opensRange h₁ h₂).trans ?_
-  change _ = (boxHom D₁ E₁).1 (op c.ι.opensRange) ((boxHom D₂ E₂).1 (op c.ι.opensRange) _)
-  exact ((congrArg (fun z ↦ (boxHom D₁ E₁).1 (op c.ι.opensRange) z)
+  change _ = (boxHom D₁ E₁).val (op c.ι.opensRange) ((boxHom D₂ E₂).val (op c.ι.opensRange) _)
+  exact ((congrArg (fun z ↦ (boxHom D₁ E₁).val (op c.ι.opensRange) z)
       (boxHom_externalTensorSection D₂ E₂ s t c.ι.opensRange h₁ h₂)).trans
-    (boxHom_externalTensorSection D₁ E₁ (D₂.1 (op c.left) s) (E₂.1 (op c.right) t)
+    (boxHom_externalTensorSection D₁ E₁ (D₂.val (op c.left) s) (E₂.val (op c.right) t)
       c.ι.opensRange h₁ h₂)).symm
 
 /-- Two finite-order differential operators out of `F ⊠ G`, with `D₁ ⊠ E₁` a sum of two
@@ -182,11 +183,11 @@ private theorem boxHom_eq_add_of_externalTensorSection
     (h : ∀ (c : Chart a b) (s : Γ(F.module, c.left)) (t : Γ(G.module, c.right))
       (h₁ : c.ι.opensRange ≤ pullback.fst a b ⁻¹ᵁ c.left)
       (h₂ : c.ι.opensRange ≤ pullback.snd a b ⁻¹ᵁ c.right),
-      externalTensorSection a b F'.module G'.module (D₁.1 (op c.left) s) (E₁.1 (op c.right) t)
+      externalTensorSection a b F'.module G'.module (D₁.val (op c.left) s) (E₁.val (op c.right) t)
           c.ι.opensRange h₁ h₂ =
-        externalTensorSection a b F'.module G'.module (D₂.1 (op c.left) s) (E₂.1 (op c.right) t)
+        externalTensorSection a b F'.module G'.module (D₂.val (op c.left) s) (E₂.val (op c.right) t)
           c.ι.opensRange h₁ h₂ +
-        externalTensorSection a b F'.module G'.module (D₃.1 (op c.left) s) (E₃.1 (op c.right) t)
+        externalTensorSection a b F'.module G'.module (D₃.val (op c.left) s) (E₃.val (op c.right) t)
           c.ι.opensRange h₁ h₂) :
     boxHom D₁ E₁ = boxHom D₂ E₂ + boxHom D₃ E₃ := by
   refine hom_ext_of_externalTensorSection _ _ fun c s t h₁ h₂ ↦ ?_
@@ -201,8 +202,8 @@ theorem boxHom_add_left {F F' : FiniteOrderDifferentialOperatorCategory a}
     {G G' : FiniteOrderDifferentialOperatorCategory b} (D D' : F ⟶ F') (E : G ⟶ G') :
     boxHom (D + D') E = boxHom D E + boxHom D' E :=
   boxHom_eq_add_of_externalTensorSection _ _ _ _ _ _ fun c s t h₁ h₂ ↦
-    externalTensorSection_add_left a b F'.module G'.module (D.1 (op c.left) s)
-      (D'.1 (op c.left) s) (E.1 (op c.right) t) c.ι.opensRange h₁ h₂
+    externalTensorSection_add_left a b F'.module G'.module (D.val (op c.left) s)
+      (D'.val (op c.left) s) (E.val (op c.right) t) c.ι.opensRange h₁ h₂
 
 /-- **The box product is additive in its second argument.** -/
 @[stacks 0G46 "the other half of the bilinearity on morphisms asserted by the remark: the box \
@@ -211,8 +212,8 @@ theorem boxHom_add_right {F F' : FiniteOrderDifferentialOperatorCategory a}
     {G G' : FiniteOrderDifferentialOperatorCategory b} (D : F ⟶ F') (E E' : G ⟶ G') :
     boxHom D (E + E') = boxHom D E + boxHom D E' :=
   boxHom_eq_add_of_externalTensorSection _ _ _ _ _ _ fun c s t h₁ h₂ ↦
-    externalTensorSection_add_right a b F'.module G'.module (D.1 (op c.left) s)
-      (E.1 (op c.right) t) (E'.1 (op c.right) t) c.ι.opensRange h₁ h₂
+    externalTensorSection_add_right a b F'.module G'.module (D.val (op c.left) s)
+      (E.val (op c.right) t) (E'.val (op c.right) t) c.ι.opensRange h₁ h₂
 
 /-- **The box-product bifunctor of [Stacks, Tag 0G46].** The external tensor product on objects
 and the box product of two differential operators on morphisms form a functor from the product

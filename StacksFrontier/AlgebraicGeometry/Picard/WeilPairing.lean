@@ -141,11 +141,12 @@ variable {A : Type*} [AddCommGroup A] (ℓ : ℕ)
 /-- An additive endomorphism of `A` preserves the `m`-torsion. -/
 def torsionByRestrict (σ : A →+ A) (m : ℤ) :
     Submodule.torsionBy ℤ A m →+ Submodule.torsionBy ℤ A m where
-  toFun a := ⟨σ a.1, by
-    rw [Submodule.mem_torsionBy_iff, ← map_zsmul, (Submodule.mem_torsionBy_iff m a.1).1 a.2,
+  toFun a := ⟨σ a.val, by
+    rw [Submodule.mem_torsionBy_iff, ← map_zsmul,
+      (Submodule.mem_torsionBy_iff m a.val).1 a.property,
       map_zero]⟩
   map_zero' := Subtype.ext (map_zero σ)
-  map_add' a b := Subtype.ext (map_add σ a.1 b.1)
+  map_add' a b := Subtype.ext (map_add σ a.val b.val)
 
 @[simp]
 theorem torsionByRestrict_apply (σ : A →+ A) (m : ℤ) (a : Submodule.torsionBy ℤ A m) :
@@ -187,7 +188,7 @@ theorem eq_zero_of_compatible_of_smul_eigen (hℓ : ℓ.Prime) (σ : A →+ A) (
     have hy : y ∈ ψ.ker := by
       rw [AddMonoidHom.mem_ker]
       refine Subtype.ext ?_
-      show σ (x m) - c m • x m = 0
+      change σ (x m) - c m • x m = 0
       rw [hσx m, sub_self]
     have hcard := natCard_ker_sub_smul_le (e m) (he₀ m) (torsionByRestrict σ _) (c m) (hc m)
       (he m)

@@ -43,8 +43,6 @@ affine scheme preserve `M`.
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 universe u t
 
 namespace AlgebraicGeometry.Stack

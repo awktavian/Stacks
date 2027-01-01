@@ -23,9 +23,9 @@ is a proper intersection, computed by the formula of Stacks 0FFD as the class of
 over `Y_e`, which is the open and closed piece `Z_n ∩ g⁻¹(Y_e) ∩ (f ∘ g)⁻¹(X_d)` of
 `Γ_{f ∘ g} ∩ (X_d × Z_n)`; and these pieces, for `e` varying, partition it.
 
-As in `StacksFrontier.AlgebraicGeometry.WeilCohomology.Correspondences.DiagonalUnit`, the intersection
-products are formed with a family of diagonal classes `Δ`, and the results hold for every family
-satisfying the proper-intersection formula
+As in `StacksFrontier.AlgebraicGeometry.WeilCohomology.Correspondences.DiagonalUnit`, the
+intersection products are formed with a family of diagonal classes `Δ`, and the results hold for
+every family satisfying the proper-intersection formula
 `Stacks.WeilCohomology.DiagonalClassFamily.ProperIntersectionFormula`.
 
 ## Main definitions
@@ -95,12 +95,12 @@ theorem cycleAssociatedToClosedSubscheme_eq_sum_of_isOpenImmersion {C : ChowSitu
       cycleAssociatedToClosedSubscheme C p c k := by
   classical
   refine Subtype.ext (Function.locallyFinsuppWithin.ext fun x ↦ ?_)
-  simp only [AddSubgroup.val_finset_sum, Function.locallyFinsuppWithin.coe_sum, Finset.sum_apply]
-  by_cases hx : ∃ ξ : genericPoints W, c ξ.1 = x ∧ relativeDimension C.dimensionFunction p x = k
+  simp only [AddSubgroup.val_finsetSum, Function.locallyFinsuppWithin.coe_sum, Finset.sum_apply]
+  by_cases hx : ∃ ξ : genericPoints W, c ξ.val = x ∧ relativeDimension C.dimensionFunction p x = k
   · obtain ⟨ξ, rfl, hk⟩ := hx
-    obtain ⟨i₀, hi₀, ζ, hζ⟩ := hcover ξ.1
+    obtain ⟨i₀, hi₀, ζ, hζ⟩ := hcover ξ.val
     have hζgen : ζ ∈ genericPoints (F i₀) :=
-      mem_genericPoints_source_of_isOpenImmersion (j i₀) (by rw [hζ]; exact ξ.2)
+      mem_genericPoints_source_of_isOpenImmersion (j i₀) (by rw [hζ]; exact ξ.property)
     rw [Finset.sum_eq_single_of_mem i₀ hi₀]
     · have h₁ := cycleAssociatedToClosedSubscheme_apply C p (j i₀ ≫ c) k ⟨ζ, hζgen⟩
         (by rwa [Scheme.Hom.comp_apply, hζ])
@@ -111,12 +111,12 @@ theorem cycleAssociatedToClosedSubscheme_eq_sum_of_isOpenImmersion {C : ChowSitu
       refine cycleAssociatedToClosedSubscheme_apply_eq_zero C p _ k _ ?_
       rintro ⟨η, hη, -⟩
       rw [Scheme.Hom.comp_apply] at hη
-      have hηξ : j i η.1 = ξ.1 := c.isClosedEmbedding.injective hη
-      exact Set.disjoint_left.1 (hdisj i hi i₀ hi₀ hne) ⟨η.1, hηξ.trans hζ.symm⟩ ⟨ζ, rfl⟩
+      have hηξ : j i η.val = ξ.val := c.isClosedEmbedding.injective hη
+      exact Set.disjoint_left.1 (hdisj i hi i₀ hi₀ hne) ⟨η.val, hηξ.trans hζ.symm⟩ ⟨ζ, rfl⟩
   · rw [cycleAssociatedToClosedSubscheme_apply_eq_zero C p c k x hx]
     refine Finset.sum_eq_zero fun i _ ↦ cycleAssociatedToClosedSubscheme_apply_eq_zero C p _ k x ?_
     rintro ⟨η, hη, hk⟩
-    exact hx ⟨⟨j i η.1, mem_genericPoints_target_of_isOpenImmersion (j i) η.2⟩,
+    exact hx ⟨⟨j i η.val, mem_genericPoints_target_of_isOpenImmersion (j i) η.property⟩,
       by rwa [← Scheme.Hom.comp_apply], hk⟩
 
 end Stacks.Chow
@@ -188,7 +188,7 @@ theorem deltaDimension_graphPiece (f : Y ⟶ X) (hf : f ≫ sX = sY) (d e : ℕ)
     (T : irreducibleComponents (((dimPart sY e).ι ≫ f) ⁻¹ᵁ dimPart sX d).toScheme) :
     deltaDimension (fieldChowSituation k)
       (graphPiece k sX sY f hf d e ≫ prodBase (partBase sX d) (partBase sY e))
-      ⟨T, T.2.1, isClosed_of_mem_irreducibleComponents _ T.2⟩ = (e : ℤ) - 0 := by
+      ⟨T, T.property.1, isClosed_of_mem_irreducibleComponents _ T.property⟩ = (e : ℤ) - 0 := by
   rw [deltaDimension_congr (graphPiece_prodBase k sX sY f hf d e), sub_zero]
   exact deltaDimension_irreducibleComponent_of_relativeDimension k _ e
     (RelativeDimension.comp_isOpenImmersion _ _ (relativeDimension_partBase sY e)) T
@@ -206,7 +206,7 @@ theorem graphBlock_eq_zero (f : Y ⟶ X) (hf : f ≫ sX = sY) {d e : ℕ}
     (h : ∀ y : Y, y ∈ dimPart sY e → f y ∉ dimPart sX d) :
     graphBlock k sX sY f hf d e = 0 := by
   have : IsEmpty (((dimPart sY e).ι ≫ f) ⁻¹ᵁ dimPart sX d).toScheme :=
-    ⟨fun x ↦ h x.1.1 x.1.2 x.2⟩
+    ⟨fun x ↦ h x.val.val x.val.property x.property⟩
   rw [graphBlock, cycleAssociatedToClosedSubscheme_eq_zero_of_isEmpty, QuotientAddGroup.mk_zero,
     TensorProduct.tmul_zero]
 
@@ -215,7 +215,7 @@ omit [IsSeparated sX] in
 theorem finite_setOf_nonempty_preimage_dimPart [CompactSpace Y] (f : Y ⟶ X) :
     {d | (f ⁻¹ᵁ dimPart sX d : Set Y).Nonempty}.Finite := by
   have hlf : LocallyFinite fun d ↦ (dimPart sX d : Set X) :=
-    Stacks.Topology.locallyFinite_of_disjoint_open_cover _ (fun d ↦ (dimPart sX d).2)
+    Stacks.Topology.locallyFinite_of_disjoint_open_cover _ (fun d ↦ (dimPart sX d).is_open')
       (isClopenDecomposition_dimPart sX).exists_mem fun _ _ hij ↦
         TopologicalSpace.Opens.coe_disjoint.2 ((isClopenDecomposition_dimPart sX).disjoint _ _ hij)
   refine (hlf.finite_nonempty_inter_compact (isCompact_range f.continuous)).subset ?_
@@ -317,7 +317,7 @@ theorem range_graphFibre_subset :
   have h := congrArg (fun φ ↦ φ w) (graphFibre_condition k sX sY sZ f hf g hg d e n)
   simp only [Scheme.Hom.comp_apply] at h
   have hw := (pullback.fst (graphPiece k sX sY f hf d e ≫ pullback.snd _ _)
-    (graphPiece k sY sZ g hg e n ≫ pullback.fst _ _) w).2
+    (graphPiece k sY sZ g hg e n ≫ pullback.fst _ _) w).property
   simp only [Scheme.Hom.mem_preimage, Scheme.Hom.comp_apply] at hw
   simp only [SetLike.mem_coe, Scheme.Hom.mem_preimage, Scheme.Hom.comp_apply]
   rwa [h]
@@ -361,7 +361,7 @@ theorem mem_range_graphFibreι_iff (z : (((dimPart sZ n).ι ≫ g ≫ f) ⁻¹�
   · rintro ⟨w, rfl⟩
     rw [← Scheme.Hom.comp_apply, graphFibreι_ι_assoc]
     have hw := (pullback.snd (graphPiece k sX sY f hf d e ≫ pullback.snd _ _)
-      (graphPiece k sY sZ g hg e n ≫ pullback.fst _ _) w).2
+      (graphPiece k sY sZ g hg e n ≫ pullback.fst _ _) w).property
     simp only [Scheme.Hom.comp_apply]
     exact hw
   · intro hz
@@ -372,12 +372,12 @@ theorem mem_range_graphFibreι_iff (z : (((dimPart sZ n).ι ≫ g ≫ f) ⁻¹�
         (pullback.snd (graphPiece k sX sY f hf d e ≫ pullback.snd _ _)
           (graphPiece k sY sZ g hg e n ≫ pullback.fst _ _)) := by
       rw [IsOpenImmersion.range_pullbackSnd, SetLike.mem_coe, Scheme.Hom.mem_preimage]
-      show _ ∈ Set.range _
+      change _ ∈ Set.range _
       rw [graphPiece_snd, graphPiece_fst, Scheme.Opens.range_ι, SetLike.mem_coe,
         Scheme.Hom.mem_preimage,
         ← Scheme.Hom.comp_apply, morphismRestrict_ι_assoc, Scheme.Hom.comp_apply, hb,
         ← Scheme.Hom.comp_apply, Category.assoc, ← Scheme.Hom.mem_preimage]
-      exact z.2
+      exact z.property
     refine ⟨w, (((dimPart sZ n).ι ≫ g ≫ f) ⁻¹ᵁ dimPart sX d).ι.isOpenEmbedding.injective ?_⟩
     rw [← Scheme.Hom.comp_apply, graphFibreι_ι, Scheme.Hom.comp_apply, hw, hb]
 
@@ -424,6 +424,7 @@ variable (k : Type u) [Field k] {X Y Z : Scheme.{u}}
   [Smooth sX] [Smooth sY] [Smooth sZ] [IsSeparated sX] [IsSeparated sY] [IsSeparated sZ]
   {Δ : DiagonalClassFamily k}
 
+omit [IsSeparated sX] [IsSeparated sY] [IsSeparated sZ] in
 /-- Composition of a pure block `c ∈ Corrʳ(X_d, Y_e)` with a finite sum of pure blocks
 `c'_{e', m} ∈ Corrˢ(Y_{e'}, Z_m)`: only the blocks with `e' = e` contribute, and
 `(Σ_{e', m} c'_{e', m}) ∘ c = Σ_m c'_{e, m} ∘ c`. -/
@@ -444,6 +445,7 @@ theorem comp_lof_lof_sum_sum [IsProper sY] (Δ : DiagonalClassFamily k) (r s : �
     exact Finset.sum_eq_zero fun m _ ↦
       comp_lof_lof_lof_of_ne k sX sY sZ Δ r s d e e' (Ne.symm hne) _ _
 
+omit [IsSeparated sX] [IsSeparated sY] [IsSeparated sZ] in
 /-- Composition of two finite sums of pure blocks, `c = Σ_{d, e} c_{d, e}` and
 `c' = Σ_{e, m} c'_{e, m}` with the middle indices running over the same finite set:
 `(c' ∘ c)_{d, m} = Σ_e c'_{e, m} ∘ c_{d, e}`. -/
@@ -462,6 +464,9 @@ theorem comp_sum_lof_lof [IsProper sY] (Δ : DiagonalClassFamily k) (r s : ℤ) 
     comp_lof_lof_sum_sum k sX sY sZ Δ r s d e (c d e) he N c', Finset.sum_comm]
   exact Finset.sum_congr rfl fun m _ ↦ by rw [map_sum, map_sum]
 
+set_option synthInstance.maxHeartbeats 400000 in
+-- instance search for the nested `DirectSum` module structures on the correspondence blocks
+omit [IsSeparated sX] [IsSeparated sY] in
 /-- Transport along an equality of degrees of a finite sum of pure blocks is blockwise. -/
 theorem corrCongr_sum_lof_lof {r r' : ℤ} (h : r = r') (D E : Finset ℕ)
     (c : ∀ d e : ℕ, Correspondence (fieldChowSituation k) (partBase sX d) (partBase sY e) e r) :

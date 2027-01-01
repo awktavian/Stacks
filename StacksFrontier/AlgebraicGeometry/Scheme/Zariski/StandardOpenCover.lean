@@ -94,7 +94,7 @@ lemma exists_finite_basicOpen_refinement {R : Type u} [CommSemiring R]
   let β := Σ i, {g : R // PrimeSpectrum.basicOpen g ≤ U i ∧
     PrimeSpectrum.basicOpen g ≤ PrimeSpectrum.basicOpen f}
   have hcov : (PrimeSpectrum.basicOpen f : Set (PrimeSpectrum R)) ⊆
-      ⋃ b : β, (PrimeSpectrum.basicOpen b.2.1 : Set (PrimeSpectrum R)) := by
+      ⋃ b : β, (PrimeSpectrum.basicOpen b.2.val : Set (PrimeSpectrum R)) := by
     intro p hp
     obtain ⟨i, hpi⟩ := Opens.mem_iSup.mp (hU hp)
     obtain ⟨v, hvb, hpv, hvU⟩ :=
@@ -105,23 +105,23 @@ lemma exists_finite_basicOpen_refinement {R : Type u} [CommSemiring R]
     exact Set.mem_iUnion.mpr ⟨⟨i, ⟨g, hvU.trans inf_le_left,
       hvU.trans inf_le_right⟩⟩, hpv⟩
   obtain ⟨t, ht⟩ := (PrimeSpectrum.isCompact_basicOpen f).elim_finite_subcover
-      (fun b : β ↦ (PrimeSpectrum.basicOpen b.2.1 : Set (PrimeSpectrum R)))
-      (fun b ↦ (PrimeSpectrum.basicOpen b.2.1).isOpen) hcov
+      (fun b : β ↦ (PrimeSpectrum.basicOpen b.2.val : Set (PrimeSpectrum R)))
+      (fun b ↦ (PrimeSpectrum.basicOpen b.2.val).isOpen) hcov
   let φ : Fin t.card → β := fun j ↦ t.equivFin.symm j
-  refine ⟨t.card, fun j ↦ (φ j).2.1, fun j ↦ (φ j).1, ?_, ?_⟩
+  refine ⟨t.card, fun j ↦ (φ j).2.val, fun j ↦ (φ j).1, ?_, ?_⟩
   · apply le_antisymm
     · intro p hp
       obtain ⟨b, hbt, hpb⟩ := Set.mem_iUnion₂.mp (ht hp)
       refine Opens.mem_iSup.mpr ⟨t.equivFin ⟨b, hbt⟩, ?_⟩
-      have hφg : (φ (t.equivFin ⟨b, hbt⟩)).2.1 = b.2.1 :=
-        congrArg (fun x : β ↦ x.2.1) (by simp [φ])
-      change p ∈ (PrimeSpectrum.basicOpen ((φ (t.equivFin ⟨b, hbt⟩)).2.1) :
+      have hφg : (φ (t.equivFin ⟨b, hbt⟩)).2.val = b.2.val :=
+        congrArg (fun x : β ↦ x.2.val) (by simp [φ])
+      change p ∈ (PrimeSpectrum.basicOpen ((φ (t.equivFin ⟨b, hbt⟩)).2.val) :
         Set (PrimeSpectrum R))
       rwa [hφg]
     · intro p hp
       obtain ⟨j, hpj⟩ := Opens.mem_iSup.mp hp
-      exact (φ j).2.2.2 hpj
-  · exact fun j ↦ (φ j).2.2.1
+      exact (φ j).2.property.2 hpj
+  · exact fun j ↦ (φ j).2.property.1
 
 /-- If `D(g) ⊆ D(f)`, a positive power of `g` is a multiple of `f`. -/
 @[stacks 01HS "power_divisible", ega "I 1.1.9" "partial"]

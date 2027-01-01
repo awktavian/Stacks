@@ -52,14 +52,15 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : Algebra
 /-- **The section `1 ⊗ m` of `𝒪_X ⊗_R M`**: the image of `m` under the unit of the mapping
 property of `𝒪_X ⊗_R -`, read as a morphism `𝒪_X ⟶ 𝒪_X ⊗_R M`. -/
 def baseRingTensorSection (M : ModuleCat.{u} R) (m : M) :
-    unitModule B S hS X.2 ⟶ (baseRingTensorModule B S hS X φ).obj M :=
+    unitModule B S hS X.property ⟶ (baseRingTensorModule B S hS X φ).obj M :=
   modelSectionsHomEquiv B S hS X φ _
     (((baseRingTensorModuleAdjunction B S hS X φ).unit.app M).hom m)
 
 /-- A morphism `k` out of `𝒪_X ⊗_R M` sends `1 ⊗ m` to the section corresponding to the image of
 `1 ⊗ m` under the right adjoint of `k`. -/
 private theorem baseRingTensorSection_comp_eq {M : ModuleCat.{u} R}
-    {F : Modules.{u, u} B S hS X.1 X.2} {k : (baseRingTensorModule B S hS X φ).obj M ⟶ F} (m : M)
+    {F : Modules.{u, u} B S hS X.obj X.property} {k : (baseRingTensorModule B S hS X
+        φ).obj M ⟶ F} (m : M)
     {s : (baseRingGlobalSectionsModule B S hS X φ).obj F}
     (h : (baseRingGlobalSectionsModule B S hS X φ).map k
       (((baseRingTensorModuleAdjunction B S hS X φ).unit.app M).hom m) = s) :
@@ -76,7 +77,7 @@ theorem baseRingTensorSection_map {M N : ModuleCat.{u} R} (g : M ⟶ N) (m : M) 
 
 /-- **Morphisms out of `𝒪_X ⊗_R M` are determined by the sections `1 ⊗ m`.** -/
 theorem baseRingTensorModule_hom_ext {M : ModuleCat.{u} R}
-    {F : Modules.{u, u} B S hS X.1 X.2} {a b : (baseRingTensorModule B S hS X φ).obj M ⟶ F}
+    {F : Modules.{u, u} B S hS X.obj X.property} {a b : (baseRingTensorModule B S hS X φ).obj M ⟶ F}
     (h : ∀ m : M, baseRingTensorSection B S hS X φ M m ≫ a =
       baseRingTensorSection B S hS X φ M m ≫ b) : a = b := by
   apply ((baseRingTensorModuleAdjunction B S hS X φ).homEquiv _ _).injective

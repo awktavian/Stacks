@@ -133,6 +133,9 @@ module, which is what a quotient of two ideal powers needs.
 * [Stacks Project, Tag 04CJ](https://stacks.math.columbia.edu/tag/04CJ)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -207,9 +210,9 @@ theorem smul_gradedPiece_eq_zero (hcomm : ∀ (V : Cᵒᵖ) (a b : R.obj.obj V),
   obtain ⟨t, ht⟩ : ∃ t : ↥((idealPow I n).obj (op V)),
       (gradedPieceπ I n).val.app (op V) t = (gradedPiece I n).val.map g.op m := hlift g hg
   have hb : R.obj.map g.op a ∈ I.obj (op V) := I.map_mem g.op ha
-  have hmem := smul_mem_idealPow_succ' I hcomm n (op V) (R.obj.map g.op a) hb t.1 t.2
+  have hmem := smul_mem_idealPow_succ' I hcomm n (op V) (R.obj.map g.op a) hb t.val t.property
   have hsmul : R.obj.map g.op a • t =
-      (idealPowSuccHom I n).val.app (op V) ⟨R.obj.map g.op a • t.1, hmem⟩ := Subtype.ext rfl
+      (idealPowSuccHom I n).val.app (op V) ⟨R.obj.map g.op a • t.val, hmem⟩ := Subtype.ext rfl
   have hlin : (gradedPieceπ I n).val.app (op V) (R.obj.map g.op a • t) =
       R.obj.map g.op a • (gradedPieceπ I n).val.app (op V) t :=
     ((gradedPieceπ I n).val.app (op V)).hom.map_smul _ t
@@ -250,7 +253,7 @@ def idealPowKer (n : ℕ) {T : SheafOfModules.{w} R}
     have hsn : s ∈ (idealPow I n).obj U := by
       refine (idealPow I n).isSheaf s (J.superset_covering (fun V f hf => ?_) hs)
       obtain ⟨t, hts, _⟩ := hf
-      have h2 : (idealPow I n).ι.val.app (op V) t ∈ (idealPow I n).obj (op V) := t.2
+      have h2 : (idealPow I n).ι.val.app (op V) t ∈ (idealPow I n).obj (op V) := t.property
       rw [hts] at h2
       exact h2
     refine ⟨⟨s, hsn⟩, rfl, ?_⟩
@@ -296,7 +299,7 @@ theorem idealPowSuccHom_comp_eq_zero
         intro U a ha m hm
         exact key U a ha m hm
   ext U x
-  obtain ⟨t, hts, htz⟩ := _root_.SheafOfModules.Submodule.le_iff.1 hle U x.2
+  obtain ⟨t, hts, htz⟩ := _root_.SheafOfModules.Submodule.le_iff.1 hle U x.property
   have hx : (idealPowSuccHom I n).val.app U x = t := Subtype.ext hts.symm
   have hzero : h.val.app U ((idealPowSuccHom I n).val.app U x) = 0 := by
     rw [hx]
@@ -327,12 +330,12 @@ namespace AlgebraicGeometry.Space
 open Stacks.IdealPowerSheaf
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.1)
+  (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.obj)
 
 /-- A section of the defining ideal sheaf lies in the kernel ideal of the structure map of the
 inclusion: the two are the same ideal of sections, the defining ideal at an étale chart being
 defined as that kernel. -/
-theorem mem_kerIdeal_structureSharp_subspaceInclusion (U : (SmallEtale B S hS X.1)ᵒᵖ)
+theorem mem_kerIdeal_structureSharp_subspaceInclusion (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (a : ToType ((structureRingSheaf B S hS X).obj.obj U))
     (ha : a ∈ (definingIdealSheaf B S hS X Z).obj U) :
     a ∈ (SheafOfModules.kerIdeal
@@ -341,7 +344,7 @@ theorem mem_kerIdeal_structureSharp_subspaceInclusion (U : (SmallEtale B S hS X.
 
 /-- The `n`-th power `𝓘ⁿ` of the defining ideal sheaf of a closed subspace, as an
 `𝒪_X`-module. -/
-def definingIdealPowModule (n : ℕ) : Modules.{u, u} B S hS X.1 X.2 :=
+def definingIdealPowModule (n : ℕ) : Modules.{u, u} B S hS X.obj X.property :=
   (idealPow (definingIdealSheaf B S hS X Z) n).toSheafOfModules
 
 /-- The inclusion `𝓘ⁿ⁺¹ ⟶ 𝓘ⁿ` of consecutive powers of the defining ideal sheaf. -/
@@ -351,7 +354,7 @@ def definingIdealPowSuccHom (n : ℕ) :
 
 /-- **The degree-`n` graded piece `𝓘ⁿ/𝓘ⁿ⁺¹` of the defining ideal sheaf of a closed subspace**,
 as an `𝒪_X`-module. -/
-def conormalGradedPiece (n : ℕ) : Modules.{u, u} B S hS X.1 X.2 :=
+def conormalGradedPiece (n : ℕ) : Modules.{u, u} B S hS X.obj X.property :=
   cokernel (definingIdealPowSuccHom B S hS X Z n)
 
 /-- **The defining ideal sheaf annihilates `𝓘ⁿ/𝓘ⁿ⁺¹`.**  This is
@@ -372,7 +375,7 @@ clause of Stacks 04CJ, part (3). -/
 theorem essImage_modulePushforward_conormalGradedPiece (n : ℕ) :
     (modulePushforward B S hS (subspaceInclusion B S hS X Z)).essImage
       (conormalGradedPiece B S hS X Z n) :=
-  (essImage_modulePushforward_iff B S hS (subspaceInclusion B S hS X Z) Z.2.2 _).2
+  (essImage_modulePushforward_iff B S hS (subspaceInclusion B S hS X Z) Z.property.2 _).2
     (annihilatedByKerIdeal_conormalGradedPiece B S hS X Z n)
 
 /-- **The unit `𝓘ⁿ/𝓘ⁿ⁺¹ ⟶ i_*i^*(𝓘ⁿ/𝓘ⁿ⁺¹)` of Stacks 03LU is an isomorphism.** -/
@@ -380,7 +383,7 @@ theorem isIso_unit_conormalGradedPiece (n : ℕ) :
     IsIso ((modulePullbackAdjunction B S hS (subspaceInclusion B S hS X Z)).unit.app
       (conormalGradedPiece B S hS X Z n)) :=
   (essImage_modulePushforward_iff_isIso_modulePullbackAdjunction_unit B S hS
-    (subspaceInclusion B S hS X Z) Z.2.2 _).1
+    (subspaceInclusion B S hS X Z) Z.property.2 _).1
       (essImage_modulePushforward_conormalGradedPiece B S hS X Z n)
 
 /-! ### The inverse image of the inclusion of consecutive powers vanishes -/
@@ -439,9 +442,9 @@ statement is general in the module and the closed immersion, and the two objects
 the spelling the unit itself carries, so that no restatement of the type is needed; see the
 implementation notes of this file. -/
 def moduleUnitIsoOfEssImage {W : AlgebraicSpaces B S hS} (f : W ⟶ X)
-    (hf : IsClosedImmersion B S hS f.hom) (G : Modules.{u, u} B S hS X.1 X.2)
+    (hf : IsClosedImmersion B S hS f.hom) (G : Modules.{u, u} B S hS X.obj X.property)
     (h : (modulePushforward B S hS f).essImage G) :
-    (𝟭 (Modules.{u, u} B S hS X.1 X.2)).obj G ≅
+    (𝟭 (Modules.{u, u} B S hS X.obj X.property)).obj G ≅
       (modulePullback B S hS f ⋙ modulePushforward B S hS f).obj G :=
   have hff := fullyFaithfulModulePushforward B S hS f hf
   have := hff.full
@@ -455,8 +458,8 @@ inverse image is isomorphic to.**  If `f_*G` is a direct image along the closed 
 Like `AlgebraicGeometry.Space.moduleUnitIsoOfEssImage`, the statement is general in both modules,
 so that its instances cost no unfolding of the small étale site. -/
 def pushforwardIsoOfPullbackIso {W : AlgebraicSpaces B S hS} (f : W ⟶ X)
-    (hf : IsClosedImmersion B S hS f.hom) (G : Modules.{u, u} B S hS X.1 X.2)
-    (h : (modulePushforward B S hS f).essImage G) (Cc : Modules.{u, u} B S hS W.1 W.2)
+    (hf : IsClosedImmersion B S hS f.hom) (G : Modules.{u, u} B S hS X.obj X.property)
+    (h : (modulePushforward B S hS f).essImage G) (Cc : Modules.{u, u} B S hS W.obj W.property)
     (e : (modulePullback B S hS f).obj G ≅ Cc) :
     (modulePushforward B S hS f).obj Cc ≅ G :=
   (modulePushforward B S hS f).mapIso e.symm ≪≫
@@ -480,7 +483,7 @@ assertion that some module has that direct image. -/
 def conormalAlgebraPiecePushforwardIso (n : ℕ) :
     (modulePushforward B S hS (subspaceInclusion B S hS X Z)).obj
         (conormalAlgebraPiece B S hS X Z n) ≅ conormalGradedPiece B S hS X Z n :=
-  pushforwardIsoOfPullbackIso B S hS X (subspaceInclusion B S hS X Z) Z.2.2
+  pushforwardIsoOfPullbackIso B S hS X (subspaceInclusion B S hS X Z) Z.property.2
     (conormalGradedPiece B S hS X Z n)
     (essImage_modulePushforward_conormalGradedPiece B S hS X Z n)
     (conormalAlgebraPiece B S hS X Z n) (pullbackConormalGradedPieceIso B S hS X Z n)
@@ -495,11 +498,11 @@ The source introduces 76.6.1.1 by saying that `𝒞_{Z/X, n}` is "characterized 
 `AlgebraicGeometry.Space.conormalAlgebraPiecePushforwardIso` as the equality sign of the
 source rather than as the weaker assertion that some module has that direct image. -/
 @[stacks 09RP "the characterizing property 76.6.1.1 determines 𝒞_{Z/X, n} up to isomorphism"]
-def isoConormalAlgebraPiece (n : ℕ) (Cc : Modules.{u, u} B S hS Z.1.toFunctor Z.2.1)
+def isoConormalAlgebraPiece (n : ℕ) (Cc : Modules.{u, u} B S hS Z.val.toFunctor Z.property.1)
     (e : (modulePushforward B S hS (subspaceInclusion B S hS X Z)).obj Cc ≅
       conormalGradedPiece B S hS X Z n) :
     Cc ≅ conormalAlgebraPiece B S hS X Z n :=
-  (fullyFaithfulModulePushforward B S hS (subspaceInclusion B S hS X Z) Z.2.2).preimageIso
+  (fullyFaithfulModulePushforward B S hS (subspaceInclusion B S hS X Z) Z.property.2).preimageIso
     (e ≪≫ (conormalAlgebraPiecePushforwardIso B S hS X Z n).symm)
 
 end AlgebraicGeometry.Space

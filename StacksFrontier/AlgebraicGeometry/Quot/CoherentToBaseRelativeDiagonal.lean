@@ -94,11 +94,13 @@ affine structure morphism. -/
 theorem isAffineHom_smallerBasePresheafEquivalence_functor_obj {U : BigFppfOver B S hS}
     (X : Over (yoneda.obj (Over.mk U.hom) : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u))
     (hX : Space.IsAffineHom B S hS X.hom)
-    {F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u}
-    (e : F ≅ (smallerBasePresheafEquivalence B U.left.1 S U.left.2 hS U.hom).inverse.obj X) :
+    {F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u}
+    (e : F ≅
+        (smallerBasePresheafEquivalence B U.left.obj S U.left.property hS U.hom).inverse.obj X) :
     Space.IsAffineHom B S hS
-      ((smallerBasePresheafEquivalence B U.left.1 S U.left.2 hS U.hom).functor.obj F).hom := by
-  let E := smallerBasePresheafEquivalence B U.left.1 S U.left.2 hS U.hom
+      ((smallerBasePresheafEquivalence B U.left.obj S U.left.property hS U.hom).functor.obj
+          F).hom := by
+  let E := smallerBasePresheafEquivalence B U.left.obj S U.left.property hS U.hom
   let k : E.functor.obj F ≅ X := E.functor.mapIso e ≪≫ E.counitIso.app X
   let k' := (Over.forget _).mapIso k
   have sq : IsPullback k'.hom (E.functor.obj F).hom X.hom (𝟙 _) :=
@@ -112,7 +114,7 @@ is an algebraic space affine over the scheme.** For a point `y = (x, x', α)` of
 after lifting universes, the presheaf that Stacks 04SG attaches to an algebraic space `H` with an
 affine morphism to `U`. -/
 theorem exists_relVertHomPresheaf_iso (U : BigFppfOver B S hS)
-    (y : BigFppfOver B U.left.1 U.left.2 ⥤
+    (y : BigFppfOver B U.left.obj U.left.property ⥤
       (Stack.twoFibreProduct B S hS (baseCFG D.Y) (coherentCFG D) (coherentCFG D)
         (coherentToBaseCFG D).hom (coherentToBaseCFG D).hom).val.obj)
     (hy : y ⋙ (Stack.twoFibreProduct B S hS (baseCFG D.Y) (coherentCFG D) (coherentCFG D)
@@ -122,7 +124,7 @@ theorem exists_relVertHomPresheaf_iso (U : BigFppfOver B S hS)
         Nonempty (relVertHomPresheaf (baseCFG D.Y).isFiberedInGroupoids
             (coherentCFG D).isFiberedInGroupoids hy (coherentToBaseCFG D).hom.w ⋙
               uliftFunctor.{u, u + 1} ≅
-          (smallerBasePresheafEquivalence B U.left.1 S U.left.2 hS U.hom).inverse.obj X ⋙
+          (smallerBasePresheafEquivalence B U.left.obj S U.left.property hS U.hom).inverse.obj X ⋙
             uliftFunctor.{u + 1, u}) := by
   let hp := (coherentCFG D).isFiberedInGroupoids
   have : (coherentCFG D).val.p.IsFibered := hp.isFibered
@@ -130,21 +132,22 @@ theorem exists_relVertHomPresheaf_iso (U : BigFppfOver B S hS)
     Functor.sliceValue (coherentCFG D).val.p U (Y₁' y) (h1' hy)
   let x' : (coherentSiteProjection D.categoryData).Fiber U :=
     Functor.sliceValue (coherentCFG D).val.p U (Y₂' y) (h2' hy)
-  let o : BigFppfOver B U.left.1 U.left.2 := Over.mk (𝟙 U.left)
-  let tA' : x.1.T ⟶ x'.1.T := (y.obj o).iso.hom.down
-  have htA' : tA'.left = eqToHom x.2 ≫ eqToHom (show x'.1.T.left = U from x'.2).symm := by
+  let o : BigFppfOver B U.left.obj U.left.property := Over.mk (𝟙 U.left)
+  let tA' : x.val.T ⟶ x'.val.T := (y.obj o).iso.hom.down
+  have htA' : tA'.left =
+      eqToHom x.property ≫ eqToHom (show x'.val.T.left = U from x'.property).symm := by
     have := (y.obj o).vertical
     have h := IsHomLift.fac' (baseCFG D.Y).val.p (𝟙 (y.obj o).base) (y.obj o).iso.hom
     rw [Category.id_comp, eqToHom_trans] at h
     exact h.trans (eqToHom_trans _ _).symm
-  let ιi : x.1.T.left ≅ U := eqToIso x.2
-  obtain ⟨H, pH, hpH, ⟨θ⟩⟩ := isAffineAlgebraicSpaceOver_pairIsom (𝟙 x.1.T) tA'
-  let q : H.1 ⟶ yoneda.obj (Over.mk U.hom) := pH.hom ≫ (yoneda.mapIso ιi).hom
-  refine ⟨Over.mk q, H.2, ?_, ⟨?_⟩⟩
+  let ιi : x.val.T.left ≅ U := eqToIso x.property
+  obtain ⟨H, pH, hpH, ⟨θ⟩⟩ := isAffineAlgebraicSpaceOver_pairIsom (𝟙 x.val.T) tA'
+  let q : H.obj ⟶ yoneda.obj (Over.mk U.hom) := pH.hom ≫ (yoneda.mapIso ιi).hom
+  refine ⟨Over.mk q, H.property, ?_, ⟨?_⟩⟩
   · exact isAffineHom_comp_iso (yoneda.mapIso ιi).hom hpH
   · have hfac : ∀ (g : Over U), (schemeSpaceFunctor B S hS).map g.hom ≫ coherentFiberPoint D x =
         (schemeSpaceFunctor B S hS).map g.hom ≫ coherentFiberPoint D x' →
-          ∃ κ' : g.left ⟶ x.1.T.left, κ' ≫ ιi.hom = g.hom :=
+          ∃ κ' : g.left ⟶ x.val.T.left, κ' ≫ ιi.hom = g.hom :=
       fun g _ => ⟨g.hom ≫ ιi.inv, by rw [Category.assoc, Iso.inv_hom_id, Category.comp_id]⟩
     have := isIso_relVertHomInclusion_of_faithful (baseCFG D.Y).isFiberedInGroupoids hp hy
       (coherentToBaseCFG D).hom.w
@@ -158,8 +161,9 @@ theorem exists_relVertHomPresheaf_iso (U : BigFppfOver B S hS)
             (coherentSiteProjection D.categoryData) hp x x' ≪≫
           Functor.morPresheafIsoHomOver (coherentSiteProjection D.categoryData) x x')
           uliftFunctor.{u, u + 1} ≪≫
-        (pointPresheafIso x x' ιi.hom (𝟙 x.1.T)
-          ((eqToHom_trans (show x.1.T.left = U from x.2) x.2.symm).trans (eqToHom_refl _ _)).symm
+        (pointPresheafIso x x' ιi.hom (𝟙 x.val.T)
+          ((eqToHom_trans (show x.val.T.left = U from x.property) x.property.symm).trans
+              (eqToHom_refl _ _)).symm
           tA' pH θ htA' hfac).symm) ≪≫
       (Functor.associator _ _ _).symm
 
@@ -170,7 +174,8 @@ theorem isRepresentableByAlgebraicSpaces_relativeDiagonal_coherentToBaseCFG :
       (Stack.relativeDiagonal.{u, u + 1, u + 1} B S hS _ _ (coherentToBaseCFG D)).hom := by
   intro U _ _ y hy
   obtain ⟨X, hX, -, ⟨e⟩⟩ := exists_relVertHomPresheaf_iso D U y hy
-  exact ⟨_, isAlgebraicSpace_smallerBasePresheafEquivalence_inverse B U.left.1 S U.left.2 hS
+  exact ⟨_,
+      isAlgebraicSpace_smallerBasePresheafEquivalence_inverse B U.left.obj S U.left.property hS
       U.hom X hX,
     (nonempty_equivalenceOver_fst_iff (baseCFG D.Y).isFiberedInGroupoids
       (coherentCFG D).isFiberedInGroupoids hy (coherentToBaseCFG D).hom.w _).2 ⟨e⟩⟩

@@ -190,23 +190,23 @@ theorem canonicalMorphism_preimage_preimage (U : S.Opens) :
 followed by the chart of `U`. -/
 @[stacks 01LY "identification on affine opens"]
 theorem ι_toRelativeSpec (U : S.affineOpens) :
-    (f ⁻¹ᵁ U.1).ι ≫ toRelativeSpec f =
-      (f ⁻¹ᵁ U.1).toSpecΓ ≫ (gluedSpectrum (pushforwardSituation f)).chart U := by
+    (f ⁻¹ᵁ U.val).ι ≫ toRelativeSpec f =
+      (f ⁻¹ᵁ U.val).toSpecΓ ≫ (gluedSpectrum (pushforwardSituation f)).chart U := by
   refine (ι_pairToHom (pushforwardPair f) U).trans ?_
-  have e : Spec.map (𝟙 Γ(X, f ⁻¹ᵁ U.1)) = 𝟙 (Spec Γ(X, f ⁻¹ᵁ U.1)) := Spec.map_id _
-  exact (congrArg (fun k => (f ⁻¹ᵁ U.1).toSpecΓ ≫
+  have e : Spec.map (𝟙 Γ(X, f ⁻¹ᵁ U.val)) = 𝟙 (Spec Γ(X, f ⁻¹ᵁ U.val)) := Spec.map_id _
+  exact (congrArg (fun k => (f ⁻¹ᵁ U.val).toSpecΓ ≫
     k ≫ (gluedSpectrum (pushforwardSituation f)).chart U) e).trans
-      (congrArg (fun k => (f ⁻¹ᵁ U.1).toSpecΓ ≫ k) (Category.id_comp _))
+      (congrArg (fun k => (f ⁻¹ᵁ U.val).toSpecΓ ≫ k) (Category.id_comp _))
 
 /-- Over an affine open `U` of the base, the restriction of the canonical morphism to `f⁻¹(U)`,
 read in the open subscheme `π⁻¹(U)`, is the canonical morphism `f⁻¹(U) ⟶ Spec Γ(f⁻¹(U), 𝒪_X)`
 followed by the identification of that spectrum with `π⁻¹(U)`. -/
 theorem ι_toRelativeSpec_eq_chartIsoPreimage (U : S.affineOpens) :
-    (f ⁻¹ᵁ U.1).ι ≫ toRelativeSpec f =
-      (f ⁻¹ᵁ U.1).toSpecΓ ≫ ((pushforwardSpectrum f).chartIsoPreimage U).hom ≫
-        ((pushforwardSpectrum f).toBase ⁻¹ᵁ U.1).ι :=
+    (f ⁻¹ᵁ U.val).ι ≫ toRelativeSpec f =
+      (f ⁻¹ᵁ U.val).toSpecΓ ≫ ((pushforwardSpectrum f).chartIsoPreimage U).hom ≫
+        ((pushforwardSpectrum f).toBase ⁻¹ᵁ U.val).ι :=
   (ι_toRelativeSpec f U).trans <|
-    (congrArg (fun k => (f ⁻¹ᵁ U.1).toSpecΓ ≫ k)
+    (congrArg (fun k => (f ⁻¹ᵁ U.val).toSpecΓ ≫ k)
       ((pushforwardSpectrum f).chartIsoPreimage_hom_ι U)).symm
 
 /-! ### The canonical morphism on sections -/
@@ -215,33 +215,33 @@ theorem ι_toRelativeSpec_eq_chartIsoPreimage (U : S.affineOpens) :
 identifies the sections of the relative spectrum over `π⁻¹(U)` with the sections
 `Γ(X, f⁻¹(U))`: it is inverse to the universal algebra map at `U`. -/
 theorem universalAlgebraMap_app_comp_canonicalMorphism_appLE (U : S.affineOpens) :
-    (universalAlgebraMap (pushforwardSituation f)).right.app (op U.1) ≫
-        (canonicalMorphism f).appLE ((pushforwardSpectrum f).toBase ⁻¹ᵁ U.1) (f ⁻¹ᵁ U.1)
-          (canonicalMorphism_preimage_preimage f U.1).ge =
-      𝟙 Γ(X, f ⁻¹ᵁ U.1) :=
-  pairToHom_appLE (pushforwardPair f) U (canonicalMorphism_preimage_preimage f U.1).ge
+    (universalAlgebraMap (pushforwardSituation f)).right.app (op U.val) ≫
+        (canonicalMorphism f).appLE ((pushforwardSpectrum f).toBase ⁻¹ᵁ U.val) (f ⁻¹ᵁ U.val)
+          (canonicalMorphism_preimage_preimage f U.val).ge =
+      𝟙 Γ(X, f ⁻¹ᵁ U.val) :=
+  pairToHom_appLE (pushforwardPair f) U (canonicalMorphism_preimage_preimage f U.val).ge
 
 /-- The canonical morphism is an isomorphism on the sections over `π⁻¹(U)`, for every affine
 open `U` of the base, as a map to the sections over `f⁻¹(U)`. -/
 theorem isIso_canonicalMorphism_appLE (U : S.affineOpens) :
-    IsIso ((canonicalMorphism f).appLE ((pushforwardSpectrum f).toBase ⁻¹ᵁ U.1) (f ⁻¹ᵁ U.1)
-      (canonicalMorphism_preimage_preimage f U.1).ge) := by
+    IsIso ((canonicalMorphism f).appLE ((pushforwardSpectrum f).toBase ⁻¹ᵁ U.val) (f ⁻¹ᵁ U.val)
+      (canonicalMorphism_preimage_preimage f U.val).ge) := by
   have _ := isIso_universalAlgebraMap_app (pushforwardSituation f) U
   have h := universalAlgebraMap_app_comp_canonicalMorphism_appLE f U
-  have hc : IsIso ((universalAlgebraMap (pushforwardSituation f)).right.app (op U.1) ≫
-      (canonicalMorphism f).appLE ((pushforwardSpectrum f).toBase ⁻¹ᵁ U.1) (f ⁻¹ᵁ U.1)
-        (canonicalMorphism_preimage_preimage f U.1).ge) := by
+  have hc : IsIso ((universalAlgebraMap (pushforwardSituation f)).right.app (op U.val) ≫
+      (canonicalMorphism f).appLE ((pushforwardSpectrum f).toBase ⁻¹ᵁ U.val) (f ⁻¹ᵁ U.val)
+        (canonicalMorphism_preimage_preimage f U.val).ge) := by
     rw [h]
     exact IsIso.id _
   exact IsIso.of_isIso_comp_left
-    ((universalAlgebraMap (pushforwardSituation f)).right.app (op U.1)) _
+    ((universalAlgebraMap (pushforwardSituation f)).right.app (op U.val)) _
 
 /-- The canonical morphism is an isomorphism on the sections over `π⁻¹(U)` for every affine
 open `U` of the base. -/
 instance isIso_canonicalMorphism_app (U : S.affineOpens) :
-    IsIso ((canonicalMorphism f).app ((pushforwardSpectrum f).toBase ⁻¹ᵁ U.1)) := by
+    IsIso ((canonicalMorphism f).app ((pushforwardSpectrum f).toBase ⁻¹ᵁ U.val)) := by
   rw [Scheme.Hom.app_eq_appLE]
-  exact (Scheme.Hom.appLE_congr _ le_rfl rfl (canonicalMorphism_preimage_preimage f U.1)
+  exact (Scheme.Hom.appLE_congr _ le_rfl rfl (canonicalMorphism_preimage_preimage f U.val)
     fun g ↦ IsIso g).mpr (isIso_canonicalMorphism_appLE f U)
 
 end Stacks.RelativeSpec

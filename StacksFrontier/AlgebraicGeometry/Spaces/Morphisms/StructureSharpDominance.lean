@@ -51,9 +51,9 @@ theorem schemeTheoreticImageSubfunctor_eq_top_of_injective_structureSharp
     schemeTheoreticImageSubfunctor B S hS c.hom = ⊤ := by
   set Z := schemeTheoreticImageSubfunctor B S hS c.hom
   have hZ : IsClosedSubspace B S hS Z :=
-    isClosedSubspace_schemeTheoreticImageSubfunctor B S hS c.hom Y.2
-  let Zc : ClosedSubspaces B S hS Y.1 := ⟨Z, hZ⟩
-  let Tc : ClosedSubspaces B S hS Y.1 := ⟨⊤, isClosedSubspace_top B S hS Y⟩
+    isClosedSubspace_schemeTheoreticImageSubfunctor B S hS c.hom Y.property
+  let Zc : ClosedSubspaces B S hS Y.obj := ⟨Z, hZ⟩
+  let Tc : ClosedSubspaces B S hS Y.obj := ⟨⊤, isClosedSubspace_top B S hS Y⟩
   let W : AlgebraicSpaces B S hS := ⟨Z.toFunctor, hZ.1⟩
   let i : W ⟶ Y := ObjectProperty.homMk Z.ι
   let c' : X ⟶ W := ObjectProperty.homMk (toSchemeTheoreticImage B S hS c.hom)
@@ -91,7 +91,8 @@ theorem eq_of_comp_eq_of_isIso_structureSharp {X Y Z T : AlgebraicSpaces B S hS}
     (c : X ⟶ Y) [IsIso (structureSharp B S hS c)] (q : Z ⟶ T) (hq : IsSeparated B S hS q.hom)
     {a b : Y ⟶ Z} (hab : a ≫ q = b ≫ q) (h : c ≫ a = c ≫ b) : a = b := by
   ext1
-  exact eq_of_comp_eq_of_schemeTheoreticImageSubfunctor_eq_top T.2 Y.2 Z.2 q.hom hq
+  exact eq_of_comp_eq_of_schemeTheoreticImageSubfunctor_eq_top T.property Y.property Z.property
+    q.hom hq
     (congrArg (fun m => m.hom) hab) c.hom
     (schemeTheoreticImageSubfunctor_eq_top_of_isIso_structureSharp B S hS c)
     (congrArg (fun m => m.hom) h)

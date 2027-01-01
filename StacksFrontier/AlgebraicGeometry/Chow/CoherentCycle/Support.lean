@@ -96,7 +96,7 @@ locally Noetherian scheme form a locally finite family. -/
 theorem locallyFinite_irreducibleComponents_supp [IsLocallyNoetherian X] (F : X.Modules)
     [F.IsCoherent] :
     LocallyFinite fun Z : irreducibleComponents (SheafOfModules.supp F : Set X) ↦
-      (Subtype.val '' Z.1 : Set X) :=
+      (Subtype.val '' Z.val : Set X) :=
   have := isFiniteType_of_isCoherent F
   locallyFinite_image_irreducibleComponents_of_isLocallyNoetherianSpace
     (isLocallyNoetherianSpace_of_isLocallyNoetherian X) Subtype.val
@@ -186,17 +186,17 @@ of the scheme. -/
 theorem isFiniteLength_stalk_of_isGenericPoint_component_supp [IsLocallyNoetherian X]
     (F : X.Modules) [F.IsCoherent]
     (Z : irreducibleComponents (SheafOfModules.supp F : Set X)) (ξ : X)
-    (hξ : IsGenericPoint ξ (Subtype.val '' Z.1 : Set X)) :
+    (hξ : IsGenericPoint ξ (Subtype.val '' Z.val : Set X)) :
     IsFiniteLength (X.presheaf.stalk ξ) (F.presheaf.stalk ξ) := by
   have := isFiniteType_of_isCoherent F
   have hξsupp : ξ ∈ SheafOfModules.supp F := by
     obtain ⟨z, hz, hzξ⟩ := hξ.mem
-    exact hzξ ▸ z.2
+    exact hzξ ▸ z.property
   have : Nontrivial (F.presheaf.stalk ξ) :=
     (SheafOfModules.mem_supp_iff_nontrivial_stalk F ξ).mp hξsupp
   have : F.IsQuasicoherent := isQuasicoherent_of_isCoherent F
   exact isFiniteLength_stalk_of_fromSpecStalk_eq F ξ fun p hp ↦
-    eq_of_specializes_of_isGenericPoint_component Z.2 hξ
+    eq_of_specializes_of_isGenericPoint_component Z.property hξ
       (mem_supp_fromSpecStalk_of_mem_support F ξ p hp) (fromSpecStalk_specializes ξ p)
 
 /-- The stalk at `x` of a coherent sheaf on a locally Noetherian scheme whose support is contained
@@ -237,7 +237,7 @@ theorem isGenericPoint_component_supp_of_relativeDimension_eq (C : ChowSituation
     (hξ : ξ ∈ SheafOfModules.supp F)
     (hδ : relativeDimension C.dimensionFunction f ξ = k) :
     ∃ Z : irreducibleComponents (SheafOfModules.supp F : Set X),
-      IsGenericPoint ξ (Subtype.val '' Z.1 : Set X) := by
+      IsGenericPoint ξ (Subtype.val '' Z.val : Set X) := by
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
   have := isFiniteType_of_isCoherent F
   refine exists_isGenericPoint_of_relativeDimension_eq C f (SheafOfModules.isClosed_supp F)

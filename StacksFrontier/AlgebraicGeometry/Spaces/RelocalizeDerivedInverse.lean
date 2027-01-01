@@ -30,6 +30,15 @@ carries pseudo-coherent objects to pseudo-coherent objects, and an object suppor
   (Stacks 08GF).
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.hasLeftDerivedFunctor_relocalizePullbackOnHomotopy
+attribute [local instance] AlgebraicGeometry.Space.relocalizeModulesEquivalence_functor_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -38,7 +47,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 
 variable (B : BigFppfSite.{u}) {T S : Scheme.{u}} (hT : B.Contains T) (hS : B.Contains S)
@@ -129,46 +137,47 @@ variable {X' Y' : AlgebraicSpaces B T hT} (f : X' ⟶ Y')
 /-- **The inverse relocalization commutes with derived direct images**:
 `G_X ∘ R(Λ f)_* ≅ Rf_* ∘ G_Y`, read as `G_X ⋙ Rf_* ≅ R(Λ f)_* ⋙ G_Y`. -/
 def relocalizeInversePushforwardIso :
-    relocalizeInverse B hT hS g X'.1 X'.2 ⋙ derivedModulePushforward B T hT f ≅
+    relocalizeInverse B hT hS g X'.obj X'.property ⋙ derivedModulePushforward B T hT f ≅
       derivedModulePushforward B S hS (relocalizeHom B hT hS g f) ⋙
-        relocalizeInverse B hT hS g Y'.1 Y'.2 :=
+        relocalizeInverse B hT hS g Y'.obj Y'.property :=
   (Functor.rightUnitor _).symm ≪≫
-    Functor.isoWhiskerLeft _ (relocalizeInverseEquivalence B hT hS g Y'.1 Y'.2).unitIso ≪≫
-    Functor.isoWhiskerLeft (relocalizeInverse B hT hS g X'.1 X'.2)
+    Functor.isoWhiskerLeft _ (relocalizeInverseEquivalence B hT hS g Y'.obj Y'.property).unitIso ≪≫
+    Functor.isoWhiskerLeft (relocalizeInverse B hT hS g X'.obj X'.property)
       (Functor.isoWhiskerRight (relocalizeDerivedPushforwardIso B hT hS g f)
-        (relocalizeInverse B hT hS g Y'.1 Y'.2)) ≪≫
-    Functor.isoWhiskerRight (relocalizeInverseEquivalence B hT hS g X'.1 X'.2).counitIso
+        (relocalizeInverse B hT hS g Y'.obj Y'.property)) ≪≫
+    Functor.isoWhiskerRight (relocalizeInverseEquivalence B hT hS g X'.obj X'.property).counitIso
       (derivedModulePushforward B S hS (relocalizeHom B hT hS g f) ⋙
-        relocalizeInverse B hT hS g Y'.1 Y'.2) ≪≫
+        relocalizeInverse B hT hS g Y'.obj Y'.property) ≪≫
     Functor.leftUnitor _
 
 /-- **The relocalization commutes with derived pullbacks**, `ρ_X ∘ Lf^* ≅ L(Λ f)^* ∘ ρ_Y`: both
 are left adjoint to `G_X ⋙ Rf_* ≅ R(Λ f)_* ⋙ G_Y`. -/
 def relocalizeDerivedPullbackCompIso :
-    smallEtaleDerivedModulePullback B T hT f ⋙ relocalizeDerivedFunctor B hT hS g X'.1 X'.2 ≅
-      relocalizeDerivedFunctor B hT hS g Y'.1 Y'.2 ⋙
+    smallEtaleDerivedModulePullback B T hT f ⋙
+        relocalizeDerivedFunctor B hT hS g X'.obj X'.property ≅
+      relocalizeDerivedFunctor B hT hS g Y'.obj Y'.property ⋙
         smallEtaleDerivedModulePullback B S hS (relocalizeHom B hT hS g f) :=
   Adjunction.leftAdjointUniq
     (((smallEtaleDerivedModuleAdjunction B T hT f).comp
-      (relocalizeInverseEquivalence B hT hS g X'.1 X'.2).toAdjunction).ofNatIsoRight
+      (relocalizeInverseEquivalence B hT hS g X'.obj X'.property).toAdjunction).ofNatIsoRight
         (relocalizeInversePushforwardIso B hT hS g f))
-    ((relocalizeInverseEquivalence B hT hS g Y'.1 Y'.2).toAdjunction.comp
+    ((relocalizeInverseEquivalence B hT hS g Y'.obj Y'.property).toAdjunction.comp
       (smallEtaleDerivedModuleAdjunction B S hS (relocalizeHom B hT hS g f)))
 
 /-- **The inverse relocalization commutes with derived pullbacks**,
 `G_Y ⋙ Lf^* ≅ L(Λ f)^* ⋙ G_X`. -/
 def relocalizeInversePullbackIso :
-    relocalizeInverse B hT hS g Y'.1 Y'.2 ⋙ smallEtaleDerivedModulePullback B T hT f ≅
+    relocalizeInverse B hT hS g Y'.obj Y'.property ⋙ smallEtaleDerivedModulePullback B T hT f ≅
       smallEtaleDerivedModulePullback B S hS (relocalizeHom B hT hS g f) ⋙
-        relocalizeInverse B hT hS g X'.1 X'.2 :=
+        relocalizeInverse B hT hS g X'.obj X'.property :=
   (Functor.rightUnitor _).symm ≪≫
-    Functor.isoWhiskerLeft _ (relocalizeInverseEquivalence B hT hS g X'.1 X'.2).unitIso ≪≫
-    Functor.isoWhiskerLeft (relocalizeInverse B hT hS g Y'.1 Y'.2)
+    Functor.isoWhiskerLeft _ (relocalizeInverseEquivalence B hT hS g X'.obj X'.property).unitIso ≪≫
+    Functor.isoWhiskerLeft (relocalizeInverse B hT hS g Y'.obj Y'.property)
       (Functor.isoWhiskerRight (relocalizeDerivedPullbackCompIso B hT hS g f)
-        (relocalizeInverse B hT hS g X'.1 X'.2)) ≪≫
-    Functor.isoWhiskerRight (relocalizeInverseEquivalence B hT hS g Y'.1 Y'.2).counitIso
+        (relocalizeInverse B hT hS g X'.obj X'.property)) ≪≫
+    Functor.isoWhiskerRight (relocalizeInverseEquivalence B hT hS g Y'.obj Y'.property).counitIso
       (smallEtaleDerivedModulePullback B S hS (relocalizeHom B hT hS g f) ⋙
-        relocalizeInverse B hT hS g X'.1 X'.2) ≪≫
+        relocalizeInverse B hT hS g X'.obj X'.property) ≪≫
     Functor.leftUnitor _
 
 end AlgebraicGeometry.Space

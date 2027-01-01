@@ -98,17 +98,17 @@ of the target, the étale base-change isomorphism of Stacks 03LX, and the repres
 `AlgebraicGeometry.Space.preservesColimit_modulePushforward_representedSpaceMap`. -/
 theorem preservesColimit_modulePushforward_of_schemeTarget (V : BigFppfOver B S hS)
     {X : AlgebraicSpaces B S hS} (f : X ⟶ schemeSpace V) (hf : IsAffineHom B S hS f.hom)
-    {D : K ⥤ Modules.{u, u} B S hS X.1 X.2} (hD : ∀ k, (D.obj k).IsQuasicoherentOnSite) :
+    {D : K ⥤ Modules.{u, u} B S hS X.obj X.property} (hD : ∀ k, (D.obj k).IsQuasicoherentOnSite) :
     PreservesColimit D (modulePushforward B S hS f) := by
   -- The first form of Stacks 03WG: `f` is relatively representable, and its represented base
   -- changes are affine morphisms of schemes.
   have hrel : (MorphismProperty.inverseImage
       (@_root_.AlgebraicGeometry.IsAffineHom.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf f.hom :=
-    (presheaf_isAffineHom_of_isAffineHom_of_isAlgebraicSpace B S hS X.2
+    (presheaf_isAffineHom_of_isAffineHom_of_isAlgebraicSpace B S hS X.property
       (isAlgebraicSpace_yoneda B S hS V) hf).2
   -- Evaluate it at the identity of `yoneda.obj V`.
-  set g₀ : yoneda.obj V ⟶ (schemeSpace V).1 := 𝟙 (yoneda.obj V)
+  set g₀ : yoneda.obj V ⟶ (schemeSpace V).obj := 𝟙 (yoneda.obj V)
   set W : BigFppfOver B S hS := hrel.rep.pullback g₀
   set q : W ⟶ V := hrel.rep.snd g₀
   -- Lift the square to the category of algebraic spaces.

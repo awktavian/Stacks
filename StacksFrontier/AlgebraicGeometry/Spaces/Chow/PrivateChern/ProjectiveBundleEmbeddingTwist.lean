@@ -59,8 +59,6 @@ universe u
 
 namespace AlgebraicGeometry.Space.PrivateChern
 
-attribute [-instance] CategoryTheory.catToReflQuiver
-
 attribute [local implicit_reducible] AlgebraicGeometry.Space.smallEtaleRingedSite
 
 /-! ### Quotients up to an isomorphism of the target -/
@@ -115,16 +113,16 @@ section Reading
 /-- The inverse of `AlgebraicGeometry.Space.representedSmallEtaleModuleEquivalence`, on the modules
 of the represented algebraic space. -/
 abbrev readingInverse (T : BigFppfOver B S hS) :
-    Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).1
-        (representedAlgebraicSpace B S hS T).2 ⥤
+    Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).obj
+        (representedAlgebraicSpace B S hS T).property ⥤
       SheafOfModules.{u} (_root_.AlgebraicGeometry.SmallEtale.structureSheaf
         (associatedBigEtaleSite B) ((BigFppfOver.toScheme B S hS).obj T) T.left.property) :=
   (representedSmallEtaleModuleEquivalence B S hS T).inverse
 
 /-- **The reading of a morphism of modules on a represented algebraic space** on its scheme. -/
 abbrev readingMap (T : BigFppfOver B S hS)
-    {M N : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).1
-      (representedAlgebraicSpace B S hS T).2} (f : M ⟶ N) :
+    {M N : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).obj
+      (representedAlgebraicSpace B S hS T).property} (f : M ⟶ N) :
     representedZariskiModule B S hS T M ⟶ representedZariskiModule B S hS T N :=
   (SmallEtale.restrictModule (associatedBigEtaleSite B)
       ((BigFppfOver.toScheme B S hS).obj T) T.left.property).map
@@ -132,8 +130,8 @@ abbrev readingMap (T : BigFppfOver B S hS)
 
 /-- The reading of an isomorphism of modules on a represented algebraic space. -/
 abbrev readingIso (T : BigFppfOver B S hS)
-    {M N : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).1
-      (representedAlgebraicSpace B S hS T).2} (e : M ≅ N) :
+    {M N : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).obj
+      (representedAlgebraicSpace B S hS T).property} (e : M ≅ N) :
     representedZariskiModule B S hS T M ≅ representedZariskiModule B S hS T N :=
   (SmallEtale.restrictModule (associatedBigEtaleSite B)
       ((BigFppfOver.toScheme B S hS).obj T) T.left.property).mapIso
@@ -141,22 +139,22 @@ abbrev readingIso (T : BigFppfOver B S hS)
 
 /-- The reading of a composite is the composite of the readings. -/
 theorem readingMap_comp (T : BigFppfOver B S hS)
-    {M N K : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).1
-      (representedAlgebraicSpace B S hS T).2} (f : M ⟶ N) (g : N ⟶ K) :
+    {M N K : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).obj
+      (representedAlgebraicSpace B S hS T).property} (f : M ⟶ N) (g : N ⟶ K) :
     readingMap T (f ≫ g) = readingMap T f ≫ readingMap T g := by
   simp only [readingMap, Functor.map_comp]
 
 /-- The forward map of the reading of an isomorphism is the reading of its forward map. -/
 theorem readingIso_hom (T : BigFppfOver B S hS)
-    {M N : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).1
-      (representedAlgebraicSpace B S hS T).2} (e : M ≅ N) :
+    {M N : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).obj
+      (representedAlgebraicSpace B S hS T).property} (e : M ≅ N) :
     (readingIso T e).hom = readingMap T e.hom := by
   simp only [readingIso, readingMap, Functor.mapIso_hom]
 
 /-- The inverse of the reading of an isomorphism is the reading of its inverse. -/
 theorem readingIso_inv (T : BigFppfOver B S hS)
-    {M N : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).1
-      (representedAlgebraicSpace B S hS T).2} (e : M ≅ N) :
+    {M N : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).obj
+      (representedAlgebraicSpace B S hS T).property} (e : M ≅ N) :
     (readingIso T e).inv = readingMap T e.inv := by
   simp only [readingIso, readingMap, Functor.mapIso_inv]
 
@@ -164,8 +162,8 @@ theorem readingIso_inv (T : BigFppfOver B S hS)
 as their readings on the scheme agree**, reading being fully faithful on quasi-coherent modules
 (Stacks 03DX (2)). -/
 theorem exists_iso_comp_eq_of_readingMap {T : BigFppfOver B S hS}
-    {M A A' : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).1
-      (representedAlgebraicSpace B S hS T).2}
+    {M A A' : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).obj
+      (representedAlgebraicSpace B S hS T).property}
     (hM : M.IsQuasicoherentOnSite) (hA : A.IsQuasicoherentOnSite)
     (hA' : A'.IsQuasicoherentOnSite) (x : M ⟶ A) (y : M ⟶ A')
     (h : ∃ θ : representedZariskiModule B S hS T A ≅ representedZariskiModule B S hS T A',
@@ -197,7 +195,7 @@ directly. -/
 theorem pullbackComparison_square_inv {X PE PF T T' : AlgebraicSpaces B S hS}
     (πE : PE ⟶ X) (πF : PF ⟶ X) (ι : PF ⟶ PE) (hιπ : ι ≫ πE = πF) (φE : T ⟶ PE) (φF : T' ⟶ PF)
     (g : T' ⟶ T) (ψ' : T' ⟶ PE) (hglue : φF ≫ ι = ψ') (hg : g ≫ φE = ψ') (ψ : T' ⟶ X)
-    (hψ : φF ≫ πF = ψ) (w' : g ≫ (φE ≫ πE) = ψ) (E : Modules.{u, u} B S hS X.1 X.2) :
+    (hψ : φF ≫ πF = ψ) (w' : g ≫ (φE ≫ πE) = ψ) (E : Modules.{u, u} B S hS X.obj X.property) :
     (modulePullback B S hS φF).map
         (QuasiCoherentDescent.pullbackComparison B S hS ι πE πF hιπ E).hom ≫
       (QuasiCoherentDescent.pullbackComparison B S hS φF ι ψ' hglue
@@ -235,7 +233,7 @@ theorem pullbackComparison_square_inv {X PE PF T T' : AlgebraicSpaces B S hS}
 
 section Readings
 
-variable {X : AlgebraicSpaces B S hS} (E : Modules.{u, u} B S hS X.1 X.2)
+variable {X : AlgebraicSpaces B S hS} (E : Modules.{u, u} B S hS X.obj X.property)
   (hE : E.IsQuasicoherentOnSite)
 
 /-- The forward map of `schemeReadingPullbackIso` written out: the comparison of the reading
@@ -273,8 +271,8 @@ theorem quotientReadingOf_eq {T Y : BigFppfOver B S hS} {ρ : T ⟶ Y}
 through `AlgebraicGeometry.Space.PrivateChern.readingInverse`. -/
 theorem representedZariskiModulePullbackIso_naturality_readingInverse {T' T : BigFppfOver B S hS}
     (g : T' ⟶ T)
-    {M N : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).1
-      (representedAlgebraicSpace B S hS T).2} (hM : M.IsQuasicoherentOnSite)
+    {M N : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).obj
+      (representedAlgebraicSpace B S hS T).property} (hM : M.IsQuasicoherentOnSite)
     (hN : N.IsQuasicoherentOnSite) (f : M ⟶ N) :
     (Scheme.Modules.pullback (SmallEtale.schemeHom (associatedBigEtaleSite B) g.left)).map
         ((SmallEtale.restrictModule (associatedBigEtaleSite B)
@@ -293,8 +291,8 @@ theorem representedZariskiModulePullbackIso_naturality_readingInverse {T' T : Bi
 (`AlgebraicGeometry.Space.representedZariskiModulePullbackIso`), on modules of the represented
 algebraic space. -/
 def readingPullbackComparison {T' T : BigFppfOver B S hS} (g : T' ⟶ T)
-    (M : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).1
-      (representedAlgebraicSpace B S hS T).2) (hM : M.IsQuasicoherentOnSite) :
+    (M : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).obj
+      (representedAlgebraicSpace B S hS T).property) (hM : M.IsQuasicoherentOnSite) :
     (Scheme.Modules.pullback (siteSchemeHom g)).obj
       ((SmallEtale.restrictModule (associatedBigEtaleSite B)
       ((BigFppfOver.toScheme B S hS).obj T) T.left.property).obj ((readingInverse T).obj M)) ≅
@@ -306,8 +304,8 @@ def readingPullbackComparison {T' T : BigFppfOver B S hS} (g : T' ⟶ T)
 omit E hE in
 /-- `readingPullbackComparison` is natural in the module. -/
 theorem readingPullbackComparison_naturality {T' T : BigFppfOver B S hS} (g : T' ⟶ T)
-    {M N : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).1
-      (representedAlgebraicSpace B S hS T).2} (hM : M.IsQuasicoherentOnSite)
+    {M N : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).obj
+      (representedAlgebraicSpace B S hS T).property} (hM : M.IsQuasicoherentOnSite)
     (hN : N.IsQuasicoherentOnSite) (f : M ⟶ N) :
     (Scheme.Modules.pullback (siteSchemeHom g)).map
       ((SmallEtale.restrictModule (associatedBigEtaleSite B)
@@ -324,8 +322,8 @@ omit E hE in
 /-- **A morphism whose inverse image to `T'` vanishes reads as a morphism whose inverse image along
 `T' ⟶ T` vanishes**, for quasi-coherent modules. -/
 theorem pullback_map_readingMap_eq_zero {T' T : BigFppfOver B S hS} (g : T' ⟶ T)
-    {M N : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).1
-      (representedAlgebraicSpace B S hS T).2} (hM : M.IsQuasicoherentOnSite)
+    {M N : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).obj
+      (representedAlgebraicSpace B S hS T).property} (hM : M.IsQuasicoherentOnSite)
     (hN : N.IsQuasicoherentOnSite) (f : M ⟶ N)
     (hf : (modulePullback B S hS (representedSpaceMap B S hS g)).map f = 0) :
     (Scheme.Modules.pullback (siteSchemeHom g)).map
@@ -347,8 +345,8 @@ theorem pullback_map_readingMap_eq_zero {T' T : BigFppfOver B S hS} (g : T' ⟶ 
 omit E hE in
 /-- `readingPullbackComparison` is natural in the module, for isomorphisms of modules. -/
 theorem readingPullbackComparison_naturality_iso {T' T : BigFppfOver B S hS} (g : T' ⟶ T)
-    {M N : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).1
-      (representedAlgebraicSpace B S hS T).2} (hM : M.IsQuasicoherentOnSite)
+    {M N : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).obj
+      (representedAlgebraicSpace B S hS T).property} (hM : M.IsQuasicoherentOnSite)
     (hN : N.IsQuasicoherentOnSite) (ψ : M ≅ N) :
     (Scheme.Modules.pullback (siteSchemeHom g)).mapIso
       ((SmallEtale.restrictModule (associatedBigEtaleSite B)
@@ -383,8 +381,8 @@ theorem quotientReadingOf_eq_readingInverse {T Y : BigFppfOver B S hS} {ρ : T �
     {ψU : representedAlgebraicSpace B S hS T ⟶ X} (wρ : representedSpaceMap B S hS ρ ≫ ψY = ψU)
     {TU : ((BigFppfOver.toScheme B S hS).obj T).Modules}
     (univ : (Scheme.Modules.pullback (siteSchemeHom ρ)).obj (schemeReading E ψY) ⟶ TU)
-    {N L : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).1
-      (representedAlgebraicSpace B S hS T).2}
+    {N L : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).obj
+      (representedAlgebraicSpace B S hS T).property}
     (εL : representedZariskiModule B S hS T L ≅ TU)
     (κ₀ : N ≅ (modulePullback B S hS ψU).obj E) :
     quotientReadingOf E hE wρ univ εL κ₀ =
@@ -398,7 +396,7 @@ end Readings
 
 section SpaceSquare
 
-variable {X PE PF T T' : AlgebraicSpaces B S hS} {E : Modules.{u, u} B S hS X.1 X.2}
+variable {X PE PF T T' : AlgebraicSpaces B S hS} {E : Modules.{u, u} B S hS X.obj X.property}
   (πE : PE ⟶ X) (πF : PF ⟶ X) (ι : PF ⟶ PE) (hιπ : ι ≫ πE = πF) (φE : T ⟶ PE) (φF : T' ⟶ PF)
   (g : T' ⟶ T) (hglue : φF ≫ ι = g ≫ φE)
 
@@ -439,8 +437,8 @@ theorem squareComparison_trans (w' : g ≫ (φE ≫ πE) = φF ≫ πF) :
 
 /-- **The inverse image along `φ_ℱ` of the pulled-back quotient `π_ℱ^*ℰ ≅ ι^*π_ℰ^*ℰ ⟶ ι^*𝒜`**
 is the inverse image along `g` of the quotient `φ_ℰ^*τ`, through the comparisons. -/
-theorem modulePullback_map_comparison_comp {A : Modules.{u, u} B S hS PE.1 PE.2}
-    (τ : (modulePullback B S hS πE).obj E ⟶ A) {L : Modules.{u, u} B S hS T.1 T.2}
+theorem modulePullback_map_comparison_comp {A : Modules.{u, u} B S hS PE.obj PE.property}
+    (τ : (modulePullback B S hS πE).obj E ⟶ A) {L : Modules.{u, u} B S hS T.obj T.property}
     (aE : (modulePullback B S hS φE).obj A ≅ L)
     (χ : (modulePullback B S hS φE).obj ((modulePullback B S hS πE).obj E) ⟶ L)
     (hτ : (modulePullback B S hS φE).map τ ≫ aE.hom = χ) :
@@ -565,7 +563,7 @@ private theorem twist_shape {C₀ C₁ D₀ D₁ : Type*} [Category C₀] [Categ
 
 section Square
 
-variable {X PE PF : AlgebraicSpaces B S hS} {E : Modules.{u, u} B S hS X.1 X.2}
+variable {X PE PF : AlgebraicSpaces B S hS} {E : Modules.{u, u} B S hS X.obj X.property}
   (hE : E.IsQuasicoherentOnSite) (πE : PE ⟶ X) (πF : PF ⟶ X) (ι : PF ⟶ PE) (hιπ : ι ≫ πE = πF)
   {TE TF Y : BigFppfOver B S hS} (s : TF ⟶ TE) {ρE : TE ⟶ Y} {ρF : TF ⟶ Y} (hs : s ≫ ρE = ρF)
   {ψY : representedAlgebraicSpace B S hS Y ⟶ X} (φE : representedAlgebraicSpace B S hS TE ⟶ PE)
@@ -584,7 +582,6 @@ theorem schemeReadingPullbackIso_congr_iso
         (schemeReading E ψY) ≪≫ schemeReadingPullbackIso E hE ρF wρF :=
   Iso.ext (pullbackCongr_hom_app_schemeReadingPullbackIso E hE hs w'' wρF).symm
 
-include hιπ hglue in
 /-- **The cocycle of the comparisons of readings along `ρ_ℱ = s ≫ ρ_ℰ`**, as an identity of
 isomorphisms. -/
 theorem schemeReadingPullbackIso_cocycle_square
@@ -607,11 +604,10 @@ include hιπ hs hglue in
 the chart of `𝐏(ℰ)` and the inverse image of `univ` along `s` agrees with `z` through the
 comparisons, then the pulled-back quotient reads as `z`, through the comparison of readings along
 `ρ_ℱ`. -/
-theorem exists_iso_readingMap_comparison_comp {A : Modules.{u, u} B S hS PE.1 PE.2}
-    (hA : A.IsQuasicoherentOnSite)
+theorem exists_iso_readingMap_comparison_comp {A : Modules.{u, u} B S hS PE.obj PE.property}
     (τ : (modulePullback B S hS πE).obj E ⟶ A)
-    {L : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS TE).1
-      (representedAlgebraicSpace B S hS TE).2} (hL : L.IsQuasicoherentOnSite)
+    {L : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS TE).obj
+      (representedAlgebraicSpace B S hS TE).property} (hL : L.IsQuasicoherentOnSite)
     (aE : (modulePullback B S hS φE).obj A ≅ L)
     (χ : (modulePullback B S hS φE).obj ((modulePullback B S hS πE).obj E) ⟶ L)
     (hτ : (modulePullback B S hS φE).map τ ≫ aE.hom = χ)
@@ -682,7 +678,7 @@ theorem exists_iso_readingMap_comparison_comp {A : Modules.{u, u} B S hS PE.1 PE
         (isQuasicoherentOnSite_modulePullback_schemeReading E hE (φE ≫ πE))
         (QuasiCoherentDescent.pullbackComparison B S hS φE πE _ rfl E).symm)
       (hH := schemeReadingPullbackIso_eq_comparison E hE s w')
-      (hC := schemeReadingPullbackIso_cocycle_square hE πE πF ι hιπ s hs φE φF hglue wρE wρF w'
+      (hC := schemeReadingPullbackIso_cocycle_square hE πE πF s hs φE φF wρE wρF w'
         w''))
     (sq := squareComparison_trans πE πF ι hιπ φE φF (representedSpaceMap B S hS s) hglue w')
     (hspec := hspec')
@@ -699,7 +695,7 @@ section Chart
 `univ : ρ^*ℱ_Y ⟶ T_U`, the composite of the reading of `φ^*π^*ℰ ≅ (φ ≫ π)^*ℰ`, the comparison
 `ℰ_{φ ≫ π} ≅ ρ^*ℰ_Y`, `ρ^*q_Y` and `univ`. -/
 abbrev pulledBackQuotientReading {X P : AlgebraicSpaces B S hS}
-    {E F : Modules.{u, u} B S hS X.1 X.2} (hE : E.IsQuasicoherentOnSite) (q : E ⟶ F)
+    {E F : Modules.{u, u} B S hS X.obj X.property} (hE : E.IsQuasicoherentOnSite) (q : E ⟶ F)
     {T Y : BigFppfOver B S hS} {ρ : T ⟶ Y} {ψY : representedAlgebraicSpace B S hS Y ⟶ X}
     (φ : representedAlgebraicSpace B S hS T ⟶ P) (π : P ⟶ X)
     (wρ : representedSpaceMap B S hS ρ ≫ ψY = φ ≫ π)
@@ -715,15 +711,15 @@ abbrev pulledBackQuotientReading {X P : AlgebraicSpaces B S hS}
 variable data: if `φ^*τ`, followed by `φ^*𝒜 ≅ 𝓛`, reads as `univ : ρ^*ℱ_Y ⟶ T_U`, then
 `φ^*(π^*q ≫ τ)` reads as `ρ^*q_Y ≫ univ`. -/
 theorem exists_iso_readingMap_comp {X P : AlgebraicSpaces B S hS}
-    {E F : Modules.{u, u} B S hS X.1 X.2} (hE : E.IsQuasicoherentOnSite)
+    {E F : Modules.{u, u} B S hS X.obj X.property} (hE : E.IsQuasicoherentOnSite)
     (hF : F.IsQuasicoherentOnSite) (q : E ⟶ F) {T Y : BigFppfOver B S hS} {ρ : T ⟶ Y}
     {ψY : representedAlgebraicSpace B S hS Y ⟶ X} (φ : representedAlgebraicSpace B S hS T ⟶ P)
     (π : P ⟶ X) (wρ : representedSpaceMap B S hS ρ ≫ ψY = φ ≫ π)
     {TU : ((BigFppfOver.toScheme B S hS).obj T).Modules}
     (univ : (Scheme.Modules.pullback (siteSchemeHom ρ)).obj (schemeReading F ψY) ⟶ TU)
-    {L : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).1
-      (representedAlgebraicSpace B S hS T).2}
-    (εL : representedZariskiModule B S hS T L ≅ TU) {A : Modules.{u, u} B S hS P.1 P.2}
+    {L : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).obj
+      (representedAlgebraicSpace B S hS T).property}
+    (εL : representedZariskiModule B S hS T L ≅ TU) {A : Modules.{u, u} B S hS P.obj P.property}
     (τ : (modulePullback B S hS π).obj F ⟶ A) (aI : (modulePullback B S hS φ).obj A ≅ L)
     (χ : (modulePullback B S hS φ).obj ((modulePullback B S hS π).obj F) ⟶ L)
     (hτ : (modulePullback B S hS φ).map τ ≫ aI.hom = χ)
@@ -765,7 +761,7 @@ the second directly (`AlgebraicGeometry.Space.PrivateChern.exists_iso_readingMap
 inverse image along `s` of the tautological quotient of the chart of `𝐏(ℰ)` agrees, up to an
 isomorphism of the targets, with that of `𝐏(ℱ)` precomposed with `q`. -/
 theorem exists_iso_readingMap_embedding {X PE PF : AlgebraicSpaces B S hS}
-    {E F : Modules.{u, u} B S hS X.1 X.2} (hE : E.IsQuasicoherentOnSite)
+    {E F : Modules.{u, u} B S hS X.obj X.property} (hE : E.IsQuasicoherentOnSite)
     (hF : F.IsQuasicoherentOnSite) (q : E ⟶ F) (πE : PE ⟶ X) (πF : PF ⟶ X) (ι : PF ⟶ PE)
     (hιπ : ι ≫ πE = πF) {TE TF Y : BigFppfOver B S hS} (s : TF ⟶ TE) {ρE : TE ⟶ Y}
     {ρF : TF ⟶ Y} (hs : s ≫ ρE = ρF) {ψY : representedAlgebraicSpace B S hS Y ⟶ X}
@@ -774,10 +770,10 @@ theorem exists_iso_readingMap_embedding {X PE PF : AlgebraicSpaces B S hS}
     (hglue : φF ≫ ι = representedSpaceMap B S hS s ≫ φE)
     (wρE : representedSpaceMap B S hS ρE ≫ ψY = φE ≫ πE)
     (wρF : representedSpaceMap B S hS ρF ≫ ψY = φF ≫ πF)
-    {A : Modules.{u, u} B S hS PE.1 PE.2} (hA : A.IsQuasicoherentOnSite)
+    {A : Modules.{u, u} B S hS PE.obj PE.property}
     (τ : (modulePullback B S hS πE).obj E ⟶ A)
-    {L : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS TE).1
-      (representedAlgebraicSpace B S hS TE).2} (hL : L.IsQuasicoherentOnSite)
+    {L : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS TE).obj
+      (representedAlgebraicSpace B S hS TE).property} (hL : L.IsQuasicoherentOnSite)
     (aE : (modulePullback B S hS φE).obj A ≅ L)
     (χ : (modulePullback B S hS φE).obj ((modulePullback B S hS πE).obj E) ⟶ L)
     (hτ : (modulePullback B S hS φE).map τ ≫ aE.hom = χ)
@@ -789,9 +785,9 @@ theorem exists_iso_readingMap_embedding {X PE PF : AlgebraicSpaces B S hS}
         ((representedSmallEtaleModuleEquivalence B S hS TE).inverse.map χ) =
       quotientReadingOf E hE wρE univ εL
         (QuasiCoherentDescent.pullbackComparison B S hS φE πE _ rfl E).symm)
-    {AF : Modules.{u, u} B S hS PF.1 PF.2} (τF : (modulePullback B S hS πF).obj F ⟶ AF)
-    {LF : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS TF).1
-      (representedAlgebraicSpace B S hS TF).2}
+    {AF : Modules.{u, u} B S hS PF.obj PF.property} (τF : (modulePullback B S hS πF).obj F ⟶ AF)
+    {LF : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS TF).obj
+      (representedAlgebraicSpace B S hS TF).property}
     (aF : (modulePullback B S hS φF).obj AF ≅ LF)
     (χF : (modulePullback B S hS φF).obj ((modulePullback B S hS πF).obj F) ⟶ LF)
     (hτF : (modulePullback B S hS φF).map τF ≫ aF.hom = χF)
@@ -819,7 +815,7 @@ theorem exists_iso_readingMap_embedding {X PE PF : AlgebraicSpaces B S hS}
         readingMap TF ((modulePullback B S hS φF).map
           ((modulePullback B S hS πF).map q ≫ τF)) := by
   obtain ⟨θ₀, hθ₀⟩ := hspec
-  have h1 := exists_iso_readingMap_comparison_comp hE πE πF ι hιπ s hs φE φF hglue wρE wρF hA τ hL
+  have h1 := exists_iso_readingMap_comparison_comp hE πE πF ι hιπ s hs φE φF hglue wρE wρF τ hL
     aE χ hτ univ εL hχ _ θ₀ hsc hθ₀
   have h2 := exists_iso_readingMap_comp hE hF q φF πF wρF univF εF τF aF χF hτF hχF
   exact exists_iso_comp_eq_trans h1 (exists_iso_comp_eq_symm h2)
@@ -830,13 +826,15 @@ chart are**: the readings detect morphisms of quasi-coherent modules on the char
 which are flat locally isomorphic are isomorphic
 (`AlgebraicGeometry.Space.PrivateChern.exists_iso_comp_eq_of_modulePullback`). -/
 theorem exists_iso_of_readingMap_chart {X PE PF : AlgebraicSpaces B S hS}
-    {E F : Modules.{u, u} B S hS X.1 X.2} (hE : E.IsQuasicoherentOnSite) (q : E ⟶ F) [Epi q]
+    {E F : Modules.{u, u} B S hS X.obj X.property} (hE : E.IsQuasicoherentOnSite) (q : E ⟶
+        F) [Epi q]
     (πE : PE ⟶ X) (πF : PF ⟶ X) (ι : PF ⟶ PE) (hιπ : ι ≫ πE = πF) {TF : BigFppfOver B S hS}
     (φF : representedAlgebraicSpace B S hS TF ⟶ PF) (hφ : IsFlat B S hS φF.hom)
-    (hsurj : Function.Surjective (pointsMap B S hS (representedAlgebraicSpace B S hS TF).1 φF.hom))
-    {A : Modules.{u, u} B S hS PE.1 PE.2} (hA : A.IsQuasicoherentOnSite)
+    (hsurj : Function.Surjective
+        (pointsMap B S hS (representedAlgebraicSpace B S hS TF).obj φF.hom))
+    {A : Modules.{u, u} B S hS PE.obj PE.property} (hA : A.IsQuasicoherentOnSite)
     (τ : (modulePullback B S hS πE).obj E ⟶ A) [Epi τ]
-    {AF : Modules.{u, u} B S hS PF.1 PF.2} (hAF : AF.IsQuasicoherentOnSite)
+    {AF : Modules.{u, u} B S hS PF.obj PF.property} (hAF : AF.IsQuasicoherentOnSite)
     (τF : (modulePullback B S hS πF).obj F ⟶ AF) [Epi τF]
     (H : ∃ θ : representedZariskiModule B S hS TF
         ((modulePullback B S hS φF).obj ((modulePullback B S hS ι).obj A)) ≅
@@ -862,15 +860,15 @@ theorem exists_iso_of_readingMap_chart {X PE PF : AlgebraicSpaces B S hS}
       (isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS _ _
         (isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS _ _ hA))
       (isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS _ _ hAF) _ _ H
-  show (⋃ _ : Unit, Set.range (pointsMap B S hS _ φF.hom)) = Set.univ
+  change (⋃ _ : Unit, Set.range (pointsMap B S hS _ φF.hom)) = Set.univ
   rw [Set.iUnion_const]
   exact Set.range_eq_univ.mpr hsurj
 
-variable {X : AlgebraicSpaces B S hS} {E F : Modules.{u, u} B S hS X.1 X.2}
+variable {X : AlgebraicSpaces B S hS} {E F : Modules.{u, u} B S hS X.obj X.property}
   [hE : E.IsQuasicoherentOnSite] [hF : F.IsQuasicoherentOnSite]
   (hfreeE : SheafOfModules.IsFiniteLocallyFreeOnSite E)
   (hfreeF : SheafOfModules.IsFiniteLocallyFreeOnSite F) (q : E ⟶ F)
-  (hq : ∀ V : SmallEtale B S hS X.1, Epi (chartModuleMap q V))
+  (hq : ∀ V : SmallEtale B S hS X.obj, Epi (chartModuleMap q V))
 
 /-- **The glued morphism restricts on the presenting chart to the closed immersion of chart
 bundles.** -/
@@ -909,7 +907,7 @@ theorem exists_projectiveBundleEmbedding_twistIso [Epi q] :
     (projectiveBundleEmbedding_comp_proj hfreeE hfreeF q hq)
     (TE := (projectiveBundleChartPresentation E hfreeE).U)
     (TF := (projectiveBundleChartPresentation F hfreeF).U)
-    (Y := (SmallEtale.toOver B S hS X.1).obj (bundleBaseChart X))
+    (Y := (SmallEtale.toOver B S hS X.obj).obj (bundleBaseChart X))
     (ρE := projectiveBundleChartProj E hfreeE) (ρF := projectiveBundleChartProj F hfreeF)
     ((projectiveBundleFamilyEmbedding hfreeE hfreeF q hq).siteApp (bundleBaseChart X))
     ((projectiveBundleFamilyEmbedding hfreeE hfreeF q hq).siteApp_siteToChart (bundleBaseChart X))
@@ -917,7 +915,7 @@ theorem exists_projectiveBundleEmbedding_twistIso [Epi q] :
     (projectiveBundleAtlas_comp_projectiveBundleEmbedding hfreeE hfreeF q hq)
     (representedSpaceMap_projectiveBundleChartProj_comp E hfreeE)
     (representedSpaceMap_projectiveBundleChartProj_comp F hfreeF)
-    (projectiveBundleTwist E hfreeE).property (projectiveBundleTautological E hfreeE).hom
+    (projectiveBundleTautological E hfreeE).hom
     (isQuasicoherentOnSite_projectiveBundleChartTwist E hfreeE)
     (projectiveBundleTwistAtlasIso E hfreeE) (projectiveBundleChartQuotient E hfreeE)
     (by convert modulePullback_map_projectiveBundleTautological E hfreeE using 2)
@@ -939,7 +937,7 @@ theorem exists_projectiveBundleEmbedding_twistIso [Epi q] :
         (P := (BigFppfOver.toScheme B S hS).obj (projectiveBundleChartPresentation E hfreeE).U)
         (P' := (BigFppfOver.toScheme B S hS).obj (projectiveBundleChartPresentation F hfreeF).U)
         (Y := (BigFppfOver.toScheme B S hS).obj
-          ((SmallEtale.toOver B S hS X.1).obj (bundleBaseChart X)))
+          ((SmallEtale.toOver B S hS X.obj).obj (bundleBaseChart X)))
         (P₀ := Stacks.RelativeProj.projectiveBundle (chartScheme (bundleBaseChart X))
           (chartBundleModule E (bundleBaseChart X)))
         (P₀' := Stacks.RelativeProj.projectiveBundle (chartScheme (bundleBaseChart X))

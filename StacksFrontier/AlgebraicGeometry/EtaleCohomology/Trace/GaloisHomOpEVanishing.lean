@@ -33,7 +33,7 @@ namespace AlgebraicGeometry
 
 attribute [local instance] HasDerivedCategory.standard
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.1 ⟶ Spec (.of k))
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k))
   [IsCurve k f] [Smooth f] [GeometricallyConnected f] (kbar : Type u) [Field kbar]
   [Algebra k kbar] [IsAlgClosed kbar] [Algebra.IsAlgebraic k kbar] [Algebra.IsSeparable k kbar]
   [CompactSpace (kbar ≃ₐ[k] kbar)]
@@ -49,24 +49,24 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.1 �
 /-- **`Hᵠ(Γ^Gal(X̄, ℋom^•_ℤ(I, K))) = 0` for `q < 0` and for `q > 2`**, for `I` an injective
 resolution of `(j_! ℱ_M)[0]` and `K` the complex underlying an injective resolution of
 `j_! ℱ_μ`. -/
-theorem isZero_homology_galoisHomOpE_cyclotomic [ConnectedSpace X.1] (x : GeometricPoint X.1)
-    (M : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 x))
+theorem isZero_homology_galoisHomOpE_cyclotomic [ConnectedSpace X.obj] (x : GeometricPoint X.obj)
+    (M : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj x))
     (I : CochainComplex.InjectiveResolution
       ((CochainComplex.singleFunctor (EtaleModules.{u, 0} Λ (Over.mk j.toBase).left) 0).obj
         ((etaleModuleExtensionByZero.{u, 0} Λ j.immersion).obj
           ((representationSheaf B X x Λ).obj M))))
     [K₀.cocomplex.IsStrictlyGE 0]
-    (hG' : IsFinitePresentationLocallyConstantModuleSheaf.{u + 1, u, 0, 0} X.1.smallEtaleTopology
-      (ZMod n) ((etaleModuleRestrictScalars (algebraMap (ZMod n) Λ) X.1).obj
+    (hG' : IsFinitePresentationLocallyConstantModuleSheaf.{u + 1, u, 0, 0} X.obj.smallEtaleTopology
+      (ZMod n) ((etaleModuleRestrictScalars (algebraMap (ZMod n) Λ) X.obj).obj
         ((representationSheaf B X x Λ).obj M)))
     (hω : letI := connectedSpace_of_isCurve B X f
-      Stacks.ModuleInternalHom.IsLocallyConstantInjective X.1.smallEtaleTopology (ZMod n)
+      Stacks.ModuleInternalHom.IsLocallyConstantInjective X.obj.smallEtaleTopology (ZMod n)
         ((representationSheaf B X _ (ZMod n)).obj (cyclotomicContinuousModule B X f kbar y n)))
     (q : ℤ) (hq : q < 0 ∨ 2 < q) :
     IsZero ((galoisHomOpE (Over.mk j.toBase) kbar I.cocomplex
       (cyclotomicIntResolution B X f kbar y n j K₀)).homology q) := by
   have hT := isZero_homology_galoisDerivedGlobalSections_single Λᵐᵒᵖ f kbar
-    (homOpSheaf X.1.smallEtaleTopology ((representationSheaf B X x Λ).obj M)
+    (homOpSheaf X.obj.smallEtaleTopology ((representationSheaf B X x Λ).obj M)
       (let := connectedSpace_of_isCurve B X f; toAb _ ((representationSheaf B X _ (ZMod n)).obj
         (cyclotomicContinuousModule B X f kbar y n)))) q hq
   have hQ := IsZero.of_iso hT ((DerivedCategory.homologyFunctor _ q).mapIso

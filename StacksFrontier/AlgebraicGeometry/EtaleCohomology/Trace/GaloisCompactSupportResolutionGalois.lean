@@ -124,15 +124,15 @@ namespace AlgebraicGeometry
 
 attribute [local instance] HasDerivedCategory.standard
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1]
-  (x : GeometricPoint X.1) (Λ : Type) [Ring Λ] [Finite Λ]
-  {k : Type u} [Field k] (f : X.1 ⟶ Spec (.of k)) [IsCurve k f] [Smooth f]
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj]
+  (x : GeometricPoint X.obj) (Λ : Type) [Ring Λ] [Finite Λ]
+  {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k)) [IsCurve k f] [Smooth f]
   [GeometricallyConnected f] (j : CompactificationOf (Over.mk f)) (kbar : Type u) [Field kbar]
   [Algebra k kbar] [IsAlgClosed kbar] [Algebra.IsSeparable k kbar]
 
 /-- **A coeffacement for `Tᵢ` is zero on the Galois chain models** `Γ^Gal(I)` in degree `2 - i`. -/
 theorem homologyMap_galoisHomOpA_eq_zero (i : ℕ) (hi : i ≤ 2)
-    {M N : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 x)}
+    {M N : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj x)}
     (π : M ⟶ N)
     (h : ((compactSupportRepresentationHomology B X x Λ f j kbar).functor i).map π = 0)
     (I : CochainComplex.InjectiveResolution ((CochainComplex.singleFunctor _ 0).obj

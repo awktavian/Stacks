@@ -193,7 +193,7 @@ private noncomputable def discreteGroupoid (F : Functor.{0, z} ArtQ (Type z)) :
   source := 𝟙 F
   target := 𝟙 F
   comp := {
-    app := fun A => ↾ (fun (p : (composableArrows F F (𝟙 F) (𝟙 F)).obj A) => p.1.2)
+    app := fun A => ↾ (fun (p : (composableArrows F F (𝟙 F) (𝟙 F)).obj A) => p.val.2)
     naturality := by intro A B f; ext p; rfl
   }
   pointwiseGroupoid := by
@@ -213,9 +213,9 @@ private noncomputable def discreteGroupoid (F : Functor.{0, z} ArtQ (Type z)) :
       groupoid := inferInstance
       arrowEquiv := fun x y => {
         toFun := fun f => ⟨x, rfl, f.eq⟩
-        invFun := fun a => ⟨a.2.1.symm.trans a.2.2⟩
+        invFun := fun a => ⟨a.property.1.symm.trans a.property.2⟩
         left_inv := fun f => discreteHom_ext (a := x) (b := y) _ f
-        right_inv := fun a => Subtype.ext a.2.1.symm
+        right_inv := fun a => Subtype.ext a.property.1.symm
       }
       comp_eq := by intros; rfl
     }⟩
@@ -276,7 +276,7 @@ public theorem smooth_groupoid_quotient_not_smooth :
   have hfiber := nonsmoothQuotientGroupoid.evaluationArrowEquiv truncSqArt
       (α.obj z) (ULift.up (𝟙 truncSqArt)) hfiberTerm
   have hred : (corepresentedTruncSq.map truncCubeToSqArt) z = ULift.up (𝟙 truncSqArt) := by
-    have := hfiber.2.1.symm.trans hfiber.2.2
+    have := hfiber.property.1.symm.trans hfiber.property.2
     change (evaluationMap nonsmoothQuotientGroupoid truncCubeToSqArt).obj z =
       ULift.up (𝟙 truncSqArt) at this
     rwa [evaluationMap_obj] at this

@@ -54,7 +54,7 @@ instance finiteDimensional_algebraicClosure_of_essFiniteType
     let e₂ : MvRatFunc s (algebraicClosure k K) ≃ₐ[k] kbs :=
       (hkbs.1.aevalEquivField.trans <| equivOfEq <| by simp [kbs]).restrictScalars k
     have he₂ (i : s) : e₂ (algebraMap (MvPolynomial s (algebraicClosure k K)) _ (.X i)) =
-        ⟨i, subset_adjoin _ _ i.2⟩ := by simp [e₂]
+        ⟨i, subset_adjoin _ _ i.property⟩ := by simp [e₂]
     have h : (Algebra.algHom k ks kbs).comp e₁ =
         e₂.toAlgHom.comp (Algebra.algHom k (MvRatFunc s k) (MvRatFunc s (algebraicClosure k K))) :=
       MvRatFunc.ext_algHom fun i ↦ by

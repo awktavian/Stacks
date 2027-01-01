@@ -48,7 +48,7 @@ noncomputable abbrev projectiveTwist {R : Type u} [CommRing R] (n : ℕ)
   let X := projectiveSpaceOverRing n (.of R)
   exact (((Stacks.SheafOfModules.Tensor.sheafTensor
       ⟨X.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ (X.presheaf) (forget₂ CommRingCat RingCat)
-        (X.ringCatSheaf.2)⟩).obj (F)).obj (((Scheme.Modules.pullback
+        (X.ringCatSheaf.property)⟩).obj (F)).obj (((Scheme.Modules.pullback
       (projectiveSpaceOver.toIntegralAtUniverse n (Spec (.of R)))).obj
       (ProjectiveSpectrum.Proj.twistingSheaf
         (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) (ULift.{u} ℤ)) d))))

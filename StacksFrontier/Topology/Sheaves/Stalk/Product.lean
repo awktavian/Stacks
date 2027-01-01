@@ -251,8 +251,8 @@ theorem tauSeq_welldef (xseq : ℕ → X) (x : X)
   by_contra hnW
   -- xseq n ∈ W
   apply hn
-  have hU : xseq n ∈ U := (iU ⟨xseq n, hnW⟩).2
-  have hVm : xseq n ∈ V := (iV ⟨xseq n, hnW⟩).2
+  have hU : xseq n ∈ U := (iU ⟨xseq n, hnW⟩).property
+  have hVm : xseq n ∈ V := (iV ⟨xseq n, hnW⟩).property
   have hsval : s ⟨xseq n, hU⟩ = t ⟨xseq n, hVm⟩ := by
     have := key ⟨xseq n, hnW⟩
     -- iU ⟨xseq n, hnW⟩ has underlying point xseq n

@@ -110,10 +110,10 @@ private theorem restrict_eq_zero_of_range_subset_isZeroOpen
   let q : V ⟶ V₀ := ⟨qOver⟩
   have hq : q ≫ f₀ = k := by
     apply (SmallEtale.toScheme B S hS).map_injective
-    show B.inclusion.map (qbase ≫ f₀base) = B.inclusion.map kbase
+    change B.inclusion.map (qbase ≫ f₀base) = B.inclusion.map kbase
     rw [hqbase]
   rw [← hq, op_comp, F.obj.map_comp]
-  show (F.obj.map q.op) ((F.obj.map f₀.op) s) = 0
+  change (F.obj.map q.op) ((F.obj.map f₀.op) s) = 0
   rw [hzero]
   simp
 
@@ -161,13 +161,13 @@ public theorem zero_restrict_iff_image_le_zeroOpen (B : BigEtaleSite.{u})
       I₀ := ULift.{u + 1, u} {W : ((SmallEtale.toScheme B S hS).obj U).Opens |
         IsZeroOpen B S hS F U s W}
       X i := SmallEtale.openEtaleObject B S hS V
-        (((SmallEtale.toScheme B S hS).map f) ⁻¹ᵁ i.down.1)
+        (((SmallEtale.toScheme B S hS).map f) ⁻¹ᵁ i.down.val)
       f i := SmallEtale.openEtaleInclusion B S hS V
-        (((SmallEtale.toScheme B S hS).map f) ⁻¹ᵁ i.down.1)
+        (((SmallEtale.toScheme B S hS).map f) ⁻¹ᵁ i.down.val)
     }
     let G := SmallEtale.inclusion B S hS ⋙ Over.forget (B.obj S hS)
     have hmapEi (i : E.I₀) : ((E.map G).map B.inclusion).f i =
-        ((SmallEtale.toScheme B S hS).map f ⁻¹ᵁ i.down.1).ι :=
+        ((SmallEtale.toScheme B S hS).map f ⁻¹ᵁ i.down.val).ι :=
       SmallEtale.openEtaleInclusion_map B S hS V _
     -- since `f` lands in the zero locus, they form an étale covering
     have hEtale : IsEtaleCovering ⟨V.obj.left, E.map G⟩ := by
@@ -185,7 +185,7 @@ public theorem zero_restrict_iff_image_le_zeroOpen (B : BigEtaleSite.{u})
         (e : (SmallEtale.toScheme B S hS).obj Y ⟶ (SmallEtale.toScheme B S hS).obj (E.X j))
         (hg : (SmallEtale.toScheme B S hS).map g =
           e ≫ (SmallEtale.toScheme B S hS).map (E.f j)) :
-        Set.range ((SmallEtale.toScheme B S hS).map (g ≫ f)).base ⊆ j.down.1 := by
+        Set.range ((SmallEtale.toScheme B S hS).map (g ≫ f)).base ⊆ j.down.val := by
       rintro x ⟨y, rfl⟩
       rw [Functor.map_comp, hg,
         show (SmallEtale.toScheme B S hS).map (E.f j) = _ from hmapEi j]
@@ -202,22 +202,22 @@ public theorem zero_restrict_iff_image_le_zeroOpen (B : BigEtaleSite.{u})
     let Rsmall : PreZeroHypercover.{u + 1} V := {
       I₀ := Rfam.I₀
       X i := ⟨Over.mk (Rfam.f i ≫ V.obj.hom), by
-        show Etale (B.inclusion.map (Rfam.f i) ≫ B.inclusion.map V.obj.hom)
+        change Etale (B.inclusion.map (Rfam.f i) ≫ B.inclusion.map V.obj.hom)
         have : Etale (B.inclusion.map (Rfam.f i)) := hRprops.2 i
         exact Etale.etale_comp _ _⟩
       f i := ⟨Over.homMk (Rfam.f i) rfl⟩
     }
     have hRsmall : SmallEtale.IsCovering B S hS ⟨V, Rsmall⟩ := by
-      show B.IsCovering ⟨V.obj.left, Rsmall.map G⟩
+      change B.IsCovering ⟨V.obj.left, Rsmall.map G⟩
       rwa [show Rsmall.map G = Rfam by ext <;> rfl]
     refine eq_zero_of_restrict_eq_zero_of_isCovering B S hS F V Rsmall hRsmall _ fun i => ?_
     have hg : (SmallEtale.toScheme B S hS).map (Rsmall.f i) =
         B.inclusion.map (eqToHom (hX i)) ≫ (SmallEtale.toScheme B S hS).map (E.f (α i)) := by
-      show B.inclusion.map (Rfam.f i) = _
+      change B.inclusion.map (Rfam.f i) = _
       rw [hf i, Functor.map_comp]
       rfl
     simpa only [op_comp, F.obj.map_comp, ConcreteCategory.comp_apply] using
-      restrict_eq_zero_of_range_subset_isZeroOpen B S hS F U s _ (α i).down.2 (Rsmall.X i)
+      restrict_eq_zero_of_range_subset_isZeroOpen B S hS F U s _ (α i).down.property (Rsmall.X i)
         (Rsmall.f i ≫ f) (hrange (α i) (Rsmall.f i) _ hg)
 
 end AlgebraicGeometry

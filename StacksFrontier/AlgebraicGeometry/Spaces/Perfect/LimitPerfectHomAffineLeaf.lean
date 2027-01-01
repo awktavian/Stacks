@@ -62,12 +62,7 @@ theorem CategoryTheory.PullbackData.bijective_factorHom_of_fullyFaithful {A : Ty
   (((P.triangle h).app X).homCongr ((P.triangle h).app Y)).symm.bijective.comp
     (hf.map_bijective _ _)
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 namespace AlgebraicGeometry.Space
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -193,7 +188,7 @@ theorem isRingColimit_affineModelSystem : (affineModelSystem hT u hconv).IsRingC
 
 /-- The projection of a base-changed stage `X_i ×_{X₀} U` to the stage `X_i`. -/
 def affinePointStageFst (i : D.Stages) :
-    (affinePointSituation D hT u).system.obj (op i) ⟶ D.system.obj (op i.1) :=
+    (affinePointSituation D hT u).system.obj (op i) ⟶ D.system.obj (op i.val) :=
   pullback.fst _ u
 
 /-- The projection of the base-changed limit `X ×_{X₀} U` to the limit `X`. -/
@@ -224,7 +219,7 @@ projections to `X_i` and `X`. -/
 @[reassoc]
 theorem affinePoint_π_comp_stageFst (i : D.Stages) :
     (affinePointSituation D hT u).limitCone.π.app (op i) ≫ affinePointStageFst hT u i =
-      affinePointLimitFst hT u ≫ D.limitCone.π.app (op i.1) :=
+      affinePointLimitFst hT u ≫ D.limitCone.π.app (op i.val) :=
   pullback.lift_fst _ _ _
 
 end Affine
@@ -257,7 +252,7 @@ fibre product of the same cospan as the corresponding stage of the restricted si
 theorem isPullback_affinePointStage_restrict (i : D.Stages) :
     IsPullback (affinePointStageFst hT u i)
       (affinePointStageSnd hT u i ≫ e.inv)
-      ((D.toRelative.restrict hU₀ g hgflat hgfp).Y.map (homOfLE i.2).op)
+      ((D.toRelative.restrict hU₀ g hgflat hgfp).Y.map (homOfLE i.property).op)
       (D.toRelative.restrict hU₀ g hgflat hgfp).p₀ :=
   isPullback_comp_inv_of_iso (isPullback_affinePointStage hT u i) e hu
 
@@ -265,16 +260,16 @@ theorem isPullback_affinePointStage_restrict (i : D.Stages) :
 restricted relative situation. -/
 def affinePointRestrictStageIso (i : D.Stages) :
     (affinePointSituation D hT u).system.obj (op i) ≅
-      (D.toRelative.restrict hU₀ g hgflat hgfp).Xᵢ i.1 i.2 :=
+      (D.toRelative.restrict hU₀ g hgflat hgfp).Xᵢ i.val i.property :=
   (isPullback_affinePointStage_restrict hU₀ g hgflat hgfp hT e u hu i).isoIsPullback _ _
-    ((D.toRelative.restrict hU₀ g hgflat hgfp).stage_isPullback i.1 i.2)
+    ((D.toRelative.restrict hU₀ g hgflat hgfp).stage_isPullback i.val i.property)
 
 /-- The identification of a base-changed stage with a restricted stage, followed by the map to
 `X_i`, is the projection to `X_i`. -/
 @[reassoc]
 theorem affinePointRestrictStageIso_hom_toYᵢ (i : D.Stages) :
     (affinePointRestrictStageIso hU₀ g hgflat hgfp hT e u hu i).hom ≫
-        (D.toRelative.restrict hU₀ g hgflat hgfp).toYᵢ i.1 i.2 =
+        (D.toRelative.restrict hU₀ g hgflat hgfp).toYᵢ i.val i.property =
       affinePointStageFst hT u i :=
   IsPullback.isoIsPullback_hom_fst _ _ _ _
 
@@ -283,7 +278,7 @@ theorem affinePointRestrictStageIso_hom_toYᵢ (i : D.Stages) :
 @[reassoc]
 theorem affinePointRestrictStageIso_hom_toX₀ (i : D.Stages) :
     (affinePointRestrictStageIso hU₀ g hgflat hgfp hT e u hu i).hom ≫
-        (D.toRelative.restrict hU₀ g hgflat hgfp).toX₀ i.1 i.2 =
+        (D.toRelative.restrict hU₀ g hgflat hgfp).toX₀ i.val i.property =
       affinePointStageSnd hT u i ≫ e.inv :=
   IsPullback.isoIsPullback_hom_snd _ _ _ _
 

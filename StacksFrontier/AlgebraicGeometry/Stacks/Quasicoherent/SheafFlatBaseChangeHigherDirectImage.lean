@@ -46,10 +46,6 @@ schemes carry the class into the class). Everything else is proved:
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-  Stacks.Cohomology.SiteModules.moduleSheavesEnoughInjectives
-
 namespace AlgebraicGeometry.Stack.AlgebraicStacks
 
 universe u w

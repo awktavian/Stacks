@@ -110,8 +110,8 @@ theorem isLocallyOfFiniteTypeOnReductions_formalSpectrumMap_iff_of_hasLargeSite
     (hBD : D.HasLargeSite) (hBE : E.HasLargeSite) (g : ContinuousHom D E) :
     IsLocallyOfFiniteTypeOnReductions B S hS (formalSpectrumMap hA g) ↔
       Rig.IsFiniteTypeOnReductions g.toRingHom g.continuous := by
-  have hle : (TopologicalRing.nilIdx hA.1).1 ≤
-      Ideal.comap g.toRingHom (TopologicalRing.nilIdx hC.1).1 :=
+  have hle : (TopologicalRing.nilIdx hA.1).val ≤
+      Ideal.comap g.toRingHom (TopologicalRing.nilIdx hC.1).val :=
     TopologicalRing.topologicalNilradical_le_comap g.toRingHom g.continuous
   have hsq : (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).map
         ((BigAffineFppf.inclusion B S hS).map

@@ -49,7 +49,7 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  (X : AlgebraicSpaces B S hS) (x : GeometricPoint B S hS X.1)
+  (X : AlgebraicSpaces B S hS) (x : GeometricPoint B S hS X.obj)
 
 /-- **Finitely many eventual properties hold together.**  If each of finitely many properties of
 refinements of `N₁` is stable under further refinement and holds after refining any given one,
@@ -81,7 +81,7 @@ theorem exists_affine_forall_of_eventually {ι : Type*} [Finite ι] (N₁ : Smal
 
 /-- Finitely many sections with zero germ all vanish on one affine refinement. -/
 private theorem exists_affine_map_eq_zero_of_germ_eq_zero {ι : Type*} [Finite ι]
-    (F : Modules.{u, u} B S hS X.1 X.2) (N₁ : SmallEtaleNeighborhood x)
+    (F : Modules.{u, u} B S hS X.obj X.property) (N₁ : SmallEtaleNeighborhood x)
     (s : ι → F.val.obj (op N₁.chart))
     (h : ∀ i, geometricModuleStalkGerm B S hS X x F N₁ (s i) = 0) :
     ∃ (M : SmallEtaleNeighborhood x) (e : M ⟶ N₁), IsAffine (chartScheme M.chart) ∧
@@ -89,28 +89,28 @@ private theorem exists_affine_map_eq_zero_of_germ_eq_zero {ι : Type*} [Finite �
   refine exists_affine_forall_of_eventually B S hS X x N₁
     (fun i M e => F.val.map e.hom.op (s i) = 0)
     (fun i M M' e' e (hP : F.val.map e.hom.op _ = 0) => by
-      rw [← map_comp_apply_neighborhood B S hS X.2 F e' e, hP]
+      rw [← map_comp_apply_neighborhood B S hS X.property F e' e, hP]
       exact map_zero (ConcreteCategory.hom (F.val.map e'.hom.op)))
     (fun i M e => ?_)
   have h0 : geometricModuleStalkGerm B S hS X x F M (F.val.map e.hom.op (s i)) = 0 := by
     rw [geometricModuleStalkGerm_map, h]
   obtain ⟨M', e', he'⟩ := (geometricModuleStalkGerm_eq_zero_iff B S hS X x F M _).1 h0
   refine ⟨M', e', ?_⟩
-  rw [← map_comp_apply_neighborhood B S hS X.2 F e' e]
+  rw [← map_comp_apply_neighborhood B S hS X.property F e' e]
   exact he'
 
 variable {X x}
 
 /-- Restricting `g ^ k • s` along a refinement is restricting `s` and the restricted `g`. -/
-theorem map_pow_smul_neighborhood (F : Modules.{u, u} B S hS X.1 X.2)
+theorem map_pow_smul_neighborhood (F : Modules.{u, u} B S hS X.obj X.property)
     {N₀ M M' : SmallEtaleNeighborhood x} (d : M ⟶ N₀) (e : M' ⟶ M)
-    (a : chartRing B S hS X.1 X.2 N₀.chart) (k : ℕ) (s : F.val.obj (op M.chart)) :
-    F.val.map e.hom.op ((chartRestrict (hF := X.2) d.hom a) ^ k • s) =
-      (chartRestrict (hF := X.2) (e ≫ d).hom a) ^ k •
+    (a : chartRing B S hS X.obj X.property N₀.chart) (k : ℕ) (s : F.val.obj (op M.chart)) :
+    F.val.map e.hom.op ((chartRestrict (hF := X.property) d.hom a) ^ k • s) =
+      (chartRestrict (hF := X.property) (e ≫ d).hom a) ^ k •
         (show F.val.obj (op M'.chart) from F.val.map e.hom.op s) := by
   refine (PresheafOfModules.map_smul F.val e.hom.op _ s).trans ?_
   congr 1
-  show chartRestrict (hF := X.2) e.hom ((chartRestrict (hF := X.2) d.hom a) ^ k) = _
+  change chartRestrict (hF := X.property) e.hom ((chartRestrict (hF := X.property) d.hom a) ^ k) = _
   rw [map_pow, show (e ≫ d).hom = e.hom ≫ d.hom from rfl, chartRestrict_comp]
   rfl
 
@@ -119,12 +119,12 @@ variable (X x)
 /-- **Čech separation passes to the geometric stalk.**  If over every affine neighbourhood `M`
 lying over `N₀` a section of `F` killed by powers of all the restricted `gᵢ` vanishes, then an
 element of `F_x̄` killed by powers of all the germs of the `gᵢ` vanishes. -/
-theorem cechSeparated_geometricModuleStalk (F : Modules.{u, u} B S hS X.1 X.2)
-    (N₀ : SmallEtaleNeighborhood x) {r : ℕ} (g : Fin r → chartRing B S hS X.1 X.2 N₀.chart)
+theorem cechSeparated_geometricModuleStalk (F : Modules.{u, u} B S hS X.obj X.property)
+    (N₀ : SmallEtaleNeighborhood x) {r : ℕ} (g : Fin r → chartRing B S hS X.obj X.property N₀.chart)
     (h : ∀ (M : SmallEtaleNeighborhood x) (d : M ⟶ N₀), IsAffine (chartScheme M.chart) →
       ∀ s : F.val.obj (op M.chart),
-        (∀ i, ∃ k : ℕ, (chartRestrict (hF := X.2) d.hom (g i)) ^ k • s = 0) → s = 0) :
-    FormalGlueing.CechSeparated (fun i ↦ etaleLocalRingGerm B S hS X.1 x (op N₀) (g i))
+        (∀ i, ∃ k : ℕ, (chartRestrict (hF := X.property) d.hom (g i)) ^ k • s = 0) → s = 0) :
+    FormalGlueing.CechSeparated (fun i ↦ etaleLocalRingGerm B S hS X.obj x (op N₀) (g i))
       (geometricModuleStalk B S hS X x F) := by
   intro n hn
   obtain ⟨N, t, rfl⟩ := geometricModuleStalkGerm_jointly_surjective B S hS X x F n
@@ -134,7 +134,7 @@ theorem cechSeparated_geometricModuleStalk (F : Modules.{u, u} B S hS X.1 X.2)
       geometricModuleStalkGerm B S hS X x F N t := geometricModuleStalkGerm_map B S hS X x F c t
   choose k hk using hn
   obtain ⟨M, e, hM, hP⟩ := exists_affine_map_eq_zero_of_germ_eq_zero B S hS X x F M₀
-    (fun i => (chartRestrict (hF := X.2) d₀.hom (g i)) ^ k i • s₀) fun i => by
+    (fun i => (chartRestrict (hF := X.property) d₀.hom (g i)) ^ k i • s₀) fun i => by
       rw [germ_pow_smul_germ, hs₀]
       exact hk i
   have hzero : F.val.map e.hom.op s₀ = 0 := by
@@ -148,45 +148,46 @@ variable {X x}
 
 /-- The germ of a regular function, as a ring homomorphism out of `chartRing`. -/
 noncomputable abbrev neighborhoodGerm (M : SmallEtaleNeighborhood x) :
-    chartRing B S hS X.1 X.2 M.chart →+* etaleLocalRing B S hS X.1 x :=
-  etaleLocalRingGerm B S hS X.1 x (op M)
+    chartRing B S hS X.obj X.property M.chart →+* etaleLocalRing B S hS X.obj x :=
+  etaleLocalRingGerm B S hS X.obj x (op M)
 
 /-- The germ of the restriction of a regular function along a morphism of neighbourhoods equals
 the germ of the function itself. -/
 theorem chartGerm_chartRestrict {N₀ M : SmallEtaleNeighborhood x} (d : M ⟶ N₀)
-    (a : chartRing B S hS X.1 X.2 N₀.chart) :
-    neighborhoodGerm B S hS M (chartRestrict (hF := X.2) d.hom a) = neighborhoodGerm B S hS N₀ a :=
-  etaleLocalRingGerm_chartRestrict (hF := X.2) d a
+    (a : chartRing B S hS X.obj X.property N₀.chart) :
+    neighborhoodGerm B S hS M (chartRestrict (hF := X.property) d.hom
+        a) = neighborhoodGerm B S hS N₀ a :=
+  etaleLocalRingGerm_chartRestrict (hF := X.property) d a
 
 /-- Taking germs of sections is compatible with scalar multiplication by regular functions. -/
-theorem germ_smul_chart (F : Modules.{u, u} B S hS X.1 X.2) (M : SmallEtaleNeighborhood x)
-    (a : chartRing B S hS X.1 X.2 M.chart) (s : F.val.obj (op M.chart)) :
+theorem germ_smul_chart (F : Modules.{u, u} B S hS X.obj X.property) (M : SmallEtaleNeighborhood x)
+    (a : chartRing B S hS X.obj X.property M.chart) (s : F.val.obj (op M.chart)) :
     geometricModuleStalkGerm B S hS X x F M (a • s) =
       neighborhoodGerm B S hS M a • geometricModuleStalkGerm B S hS X x F M s :=
   geometricModuleStalkGerm_smul B S hS X x F M a s
 
 /-- Restriction of sections along a morphism of neighbourhoods, with its target type fixed. -/
-noncomputable def nbhdRestrict (F : Modules.{u, u} B S hS X.1 X.2)
+noncomputable def nbhdRestrict (F : Modules.{u, u} B S hS X.obj X.property)
     {M M' : SmallEtaleNeighborhood x} (e : M' ⟶ M) :
     F.val.obj (op M.chart) →+ F.val.obj (op M'.chart) :=
   (F.val.map e.hom.op).hom.toAddMonoidHom
 
 /-- Restriction of sections along a morphism of neighbourhoods is semilinear over the
 restriction of regular functions. -/
-theorem nbhdRestrict_smul (F : Modules.{u, u} B S hS X.1 X.2)
+theorem nbhdRestrict_smul (F : Modules.{u, u} B S hS X.obj X.property)
     {M M' : SmallEtaleNeighborhood x} (e : M' ⟶ M)
-    (a : chartRing B S hS X.1 X.2 M.chart) (s : F.val.obj (op M.chart)) :
+    (a : chartRing B S hS X.obj X.property M.chart) (s : F.val.obj (op M.chart)) :
     nbhdRestrict B S hS F e (a • s) =
-      chartRestrict (hF := X.2) e.hom a • nbhdRestrict B S hS F e s :=
+      chartRestrict (hF := X.property) e.hom a • nbhdRestrict B S hS F e s :=
   PresheafOfModules.map_smul F.val e.hom.op a s
 
 /-- The restriction of `a • s` along a morphism of neighbourhoods is the restriction of `a`
 acting on the restriction of `s`. -/
-theorem map_smul_neighborhood (F : Modules.{u, u} B S hS X.1 X.2)
+theorem map_smul_neighborhood (F : Modules.{u, u} B S hS X.obj X.property)
     {M M' : SmallEtaleNeighborhood x} (e : M' ⟶ M)
-    (a : chartRing B S hS X.1 X.2 M.chart) (s : F.val.obj (op M.chart)) :
+    (a : chartRing B S hS X.obj X.property M.chart) (s : F.val.obj (op M.chart)) :
     F.val.map e.hom.op (a • s) =
-      chartRestrict (hF := X.2) e.hom a •
+      chartRestrict (hF := X.property) e.hom a •
         (show F.val.obj (op M'.chart) from F.val.map e.hom.op s) :=
   PresheafOfModules.map_smul F.val e.hom.op a s
 
@@ -195,12 +196,12 @@ variable (X x)
 /-- **Čech glueing passes to the geometric stalk.**  If over every affine neighbourhood `M`
 lying over `N₀` the sections of `F` glue along the restricted `gᵢ`, then `F_x̄` glues along the
 germs of the `gᵢ`. -/
-theorem cechGlueingElementary_geometricModuleStalk (F : Modules.{u, u} B S hS X.1 X.2)
-    (N₀ : SmallEtaleNeighborhood x) {r : ℕ} (g : Fin r → chartRing B S hS X.1 X.2 N₀.chart)
+theorem cechGlueingElementary_geometricModuleStalk (F : Modules.{u, u} B S hS X.obj X.property)
+    (N₀ : SmallEtaleNeighborhood x) {r : ℕ} (g : Fin r → chartRing B S hS X.obj X.property N₀.chart)
     (h : ∀ (M : SmallEtaleNeighborhood x) (d : M ⟶ N₀), IsAffine (chartScheme M.chart) →
-      FormalGlueing.CechGlueingElementary (fun i ↦ chartRestrict (hF := X.2) d.hom (g i))
+      FormalGlueing.CechGlueingElementary (fun i ↦ chartRestrict (hF := X.property) d.hom (g i))
         (F.val.obj (op M.chart))) :
-    FormalGlueing.CechGlueingElementary (fun i ↦ etaleLocalRingGerm B S hS X.1 x (op N₀) (g i))
+    FormalGlueing.CechGlueingElementary (fun i ↦ etaleLocalRingGerm B S hS X.obj x (op N₀) (g i))
       (geometricModuleStalk B S hS X x F) := by
   classical
   intro k n hn
@@ -208,7 +209,7 @@ theorem cechGlueingElementary_geometricModuleStalk (F : Modules.{u, u} B S hS X.
       geometricModuleStalkGerm B S hS X x F Ni t = n i :=
     fun i => geometricModuleStalkGerm_jointly_surjective B S hS X x F (n i)
   choose Ni t ht using hrep
-  have := isCofiltered_smallEtaleNeighborhood B S hS X.1 X.2 x
+  have := isCofiltered_smallEtaleNeighborhood B S hS X.obj X.property x
   obtain ⟨M₁, e₁, -, hP₁⟩ := exists_affine_forall_of_eventually B S hS X x N₀
     (fun i M e => ∃ s : F.val.obj (op M.chart), geometricModuleStalkGerm B S hS X x F M s = n i)
     (fun i M M' e' e ⟨s, hs⟩ => ⟨F.val.map e'.hom.op s,
@@ -218,18 +219,18 @@ theorem cechGlueingElementary_geometricModuleStalk (F : Modules.{u, u} B S hS X.
       exact ⟨M', a, F.val.map b.hom.op (t i),
         (geometricModuleStalkGerm_map B S hS X x F b (t i)).trans (ht i)⟩)
   choose t₁ ht₁ using hP₁
-  set G : Fin r → chartRing B S hS X.1 X.2 M₁.chart :=
-    fun i => chartRestrict (hF := X.2) e₁.hom (g i)
+  set G : Fin r → chartRing B S hS X.obj X.property M₁.chart :=
+    fun i => chartRestrict (hF := X.property) e₁.hom (g i)
   have hG : ∀ i, neighborhoodGerm B S hS M₁ (G i) =
-      etaleLocalRingGerm B S hS X.1 x (op N₀) (g i) :=
+      etaleLocalRingGerm B S hS X.obj x (op N₀) (g i) :=
     fun i => chartGerm_chartRestrict B S hS e₁ (g i)
   let rel : Fin r → Fin r → ℕ → F.val.obj (op M₁.chart) := fun i j l =>
     (G i * G j) ^ l • ((G j) ^ k • t₁ i - (G i) ^ k • t₁ j)
   have hrel : ∀ i j l, geometricModuleStalkGerm B S hS X x F M₁ (rel i j l) =
-      (etaleLocalRingGerm B S hS X.1 x (op N₀) (g i) *
-          etaleLocalRingGerm B S hS X.1 x (op N₀) (g j)) ^ l •
-        ((etaleLocalRingGerm B S hS X.1 x (op N₀) (g j)) ^ k • n i -
-          (etaleLocalRingGerm B S hS X.1 x (op N₀) (g i)) ^ k • n j) := by
+      (etaleLocalRingGerm B S hS X.obj x (op N₀) (g i) *
+          etaleLocalRingGerm B S hS X.obj x (op N₀) (g j)) ^ l •
+        ((etaleLocalRingGerm B S hS X.obj x (op N₀) (g j)) ^ k • n i -
+          (etaleLocalRingGerm B S hS X.obj x (op N₀) (g i)) ^ k • n j) := by
     intro i j l
     simp only [rel, germ_smul_chart, map_sub, map_pow, map_mul, hG, ht₁]
   choose l hl using hn
@@ -237,12 +238,12 @@ theorem cechGlueingElementary_geometricModuleStalk (F : Modules.{u, u} B S hS X.
     (fun p : Fin r × Fin r => rel p.1 p.2 (l p.1 p.2)) fun p => by
       rw [hrel]
       exact hl p.1 p.2
-  set G' : Fin r → chartRing B S hS X.1 X.2 M₂.chart :=
-    fun i => chartRestrict (hF := X.2) (e₂ ≫ e₁).hom (g i)
-  have hG' : ∀ i, chartRestrict (hF := X.2) e₂.hom (G i) = G' i := by
+  set G' : Fin r → chartRing B S hS X.obj X.property M₂.chart :=
+    fun i => chartRestrict (hF := X.property) (e₂ ≫ e₁).hom (g i)
+  have hG' : ∀ i, chartRestrict (hF := X.property) e₂.hom (G i) = G' i := by
     intro i
-    show chartRestrict (hF := X.2) e₂.hom (chartRestrict (hF := X.2) e₁.hom (g i)) =
-      chartRestrict (hF := X.2) (e₂.hom ≫ e₁.hom) (g i)
+    change chartRestrict (hF := X.property) e₂.hom (chartRestrict (hF := X.property) e₁.hom (g i)) =
+      chartRestrict (hF := X.property) (e₂.hom ≫ e₁.hom) (g i)
     rw [chartRestrict_comp]
     rfl
   let n' : Fin r → F.val.obj (op M₂.chart) := fun i => F.val.map e₂.hom.op (t₁ i)

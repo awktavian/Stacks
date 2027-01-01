@@ -90,7 +90,7 @@ theorem not_isZero_hgroup_top_zero_of_ne_zero_section
   let E := SheafOfModules.evaluation (ringCatSheaf RT) (op (⊤ : X.Opens))
   let G := forget₂ (ModuleCat ((ringCatSheaf RT).obj.obj (op (⊤ : X.Opens)))) AddCommGrpCat
   have : PreservesFiniteLimits (secF X.ringCatSheaf ⊤) := by
-    show PreservesFiniteLimits (E ⋙ G)
+    change PreservesFiniteLimits (E ⋙ G)
     infer_instance
   have h' : IsZero (((secF X.ringCatSheaf ⊤).rightDerived 0).obj F) := h
   exact hs ((AddCommGrpCat.subsingleton_of_isZero
@@ -114,7 +114,7 @@ theorem not_isZero_hgroup_top_zero_of_support_dim_le_zero
 theorem not_isZero_pointTestModule {X : Scheme.{u}} [IsLocallyNoetherian X] (x : X)
     (hx : IsClosed ({x} : Set X)) {t : ℕ} (ht : t ≠ 0) :
     ¬ IsZero (pointTestModule x t) := fun h =>
-  Set.singleton_ne_empty x <|
+  (Set.singleton_nonempty x).ne_empty <|
     (supp_pointTestModule x hx ht).symm.trans (SheafOfModules.supp_eq_empty_of_isZero h)
 
 /-- **[Stacks, Tag 0B3J] applied to `𝒪_X/𝔪_x^t`.** That module is coherent with support `{x}`, so

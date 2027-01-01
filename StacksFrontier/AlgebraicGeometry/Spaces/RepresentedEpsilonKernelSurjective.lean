@@ -35,6 +35,9 @@ transport to the lifted rings) are crossed only in small lemmas whose crossing i
 directly at the concrete sheaves exhausts the elaborator's budget.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasSheafify_representedZariski_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.isContinuous_representedEpsilonFunctor
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Stacks.Sheaves.ToposPushforward
@@ -106,14 +109,10 @@ namespace AlgebraicGeometry.Space
 
 section Chart
 
-attribute [local instance 1]
-  Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Sheaf.hasWeakSheafifyCommRingCat
-  Sheaf.hasSheafifyAddCommGrpCat
-  Sheaf.wEqualsLocallyBijectiveAddCommGrpCat
+attribute [local instance 1] Sheaf.hasWeakSheafifyCommRingCat
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (d : ChartDiagram B S hS X.1 Y.1 f.hom)
+  {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (d : ChartDiagram B S hS X.obj Y.obj f.hom)
 
 /-- **The comparison of a chart on a pure tensor**: `s ⊗ m ↦ s · 𝒦(U ⟶ V)(k_m)`, read in the
 sections of `𝒦` over the étale chart `U`. -/
@@ -328,8 +327,7 @@ theorem exists_representedEpsilonKernelModel_app_eq_chartKernelPresheafHom
   let k := ((chartKernelPresheafHom B S hS (representedSpaceMap B S hS φ)
     (representedEpsilonChartDiagram B S hS φ hZW)).app (op V)).hom
   let e := ((representedNaiveCotangentKernelIso B S hS φ).hom.val.app (op V.left)).hom
-  induction x using TensorProduct.induction_on with
-  | zero => exact ⟨0, c.map_zero.trans ((congrArg e k.map_zero).trans e.map_zero).symm⟩
+  induction x using TensorProduct.inductionOn with
   | tmul s m =>
     exact exists_representedEpsilonKernelModel_app_eq_chartKernelPresheafHom_tmul B S hS φ hZW V s m
   | add x y hx hy =>

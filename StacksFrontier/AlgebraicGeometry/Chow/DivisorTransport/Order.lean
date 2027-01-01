@@ -1,6 +1,7 @@
 module
 
-public import Mathlib.AlgebraicGeometry.OrderOfVanishing
+public import Mathlib.AlgebraicGeometry.OrderOfVanishing.Basic
+public import Mathlib.AlgebraicGeometry.OrderOfVanishing.DVR
 public import StacksFrontier.AlgebraicGeometry.Chow.DivisorTransport.FunctionField
 public import StacksFrontier.RingTheory.OrderOfVanishing.RingEquivTransport
 

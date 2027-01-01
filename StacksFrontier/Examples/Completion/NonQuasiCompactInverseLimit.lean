@@ -117,11 +117,11 @@ theorem exists_inverse_system_isCompact_not_isCompact_limit :
         omega)
       (by
         intro x hx
-        let k : ℕ := x.1 (Opposite.op 0)
-        have hcoord : x.1 (Opposite.op (k + 1)) = k := by
-          have hcompat := x.2 (show Opposite.op (k + 1) ⟶ Opposite.op 0 from
+        let k : ℕ := x.val (Opposite.op 0)
+        have hcoord : x.val (Opposite.op (k + 1)) = k := by
+          have hcompat := x.property (show Opposite.op (k + 1) ⟶ Opposite.op 0 from
             Opposite.op (homOfLE (Nat.zero_le (k + 1))))
-          change x.1 (Opposite.op (k + 1)) = x.1 (Opposite.op 0) at hcompat
+          change x.val (Opposite.op (k + 1)) = x.val (Opposite.op 0) at hcompat
           simpa [k] using hcompat
         exact Set.mem_iUnion.mpr ⟨k, hcoord⟩)
     obtain ⟨m, hm⟩ := Infinite.exists_notMem_finset t
@@ -129,7 +129,7 @@ theorem exists_inverse_system_isCompact_not_isCompact_limit :
     obtain ⟨k, hx⟩ := Set.mem_iUnion.mp (ht (Set.mem_univ x))
     obtain ⟨hkt, hxk⟩ := Set.mem_iUnion.mp hx
     have hmk : m = k := by
-      change x.1 (Opposite.op (k + 1)) = k at hxk
+      change x.val (Opposite.op (k + 1)) = k at hxk
       simpa [x, tailSystem, tailStage] using hxk
     exact hm (hmk ▸ hkt)
 

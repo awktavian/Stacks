@@ -164,7 +164,7 @@ theorem pointwiseQuasicoherentDescentFunctor_obj_alpha
         inv (presentationSourceComparison F hF M.obj) :=
   pointwiseDescentObj_alpha F hF _ (isPointwiseDescentAdmissible_of_quasicoherent F hF M)
 
-variable [F.Full] [F.Faithful] (hloc : ∀ y : 𝒳, ∃ (I : Type u)
+variable [F.Full] (hloc : ∀ y : 𝒳, ∃ (I : Type u)
   (x : I → PointwiseFibration G) (g : ∀ i, F.obj (x i) ⟶ y),
     Sieve.ofArrows _ g ∈ BigFppfOver.associatedTopology C S hS p .fppf y)
 
@@ -220,7 +220,7 @@ theorem isFibredOneMorphism_pullbackFunctor :
 variable {U : AlgebraicSpaces C S hS} {𝒰 : Type v₁} [Category.{w₁} 𝒰]
   (p𝒰 : 𝒰 ⥤ BigFppfOver C S hS) (hp𝒰 : p𝒰.IsFiberedInGroupoids)
   (eU : StacksRepresentableCFG.EquivalenceOver p𝒰
-    (presheafOfCategories (U.1 ⋙ typeToCat)).p)
+    (presheafOfCategories (U.obj ⋙ typeToCat)).p)
 
 /-- **`f^*(F^*ℱ)|_{U_étale} ≅ (f ⋙ K)^*ℱ|_{U_étale}`**, with identity components, for a
 1-morphism `f` into the pointwise groupoid fibration. -/
@@ -268,7 +268,7 @@ theorem pullbackRestrictionIso_hom
 variable {V : AlgebraicSpaces C S hS} {𝒱 : Type v₂} [Category.{w₂} 𝒱]
   (q𝒱 : 𝒱 ⥤ BigFppfOver C S hS) (hq𝒱 : q𝒱.IsFiberedInGroupoids)
   (eV : StacksRepresentableCFG.EquivalenceOver q𝒱
-    (presheafOfCategories (V.1 ⋙ typeToCat)).p)
+    (presheafOfCategories (V.obj ⋙ typeToCat)).p)
 
 /-- **The comparison maps of equation 076R for `F^*ℱ` on the pointwise groupoid fibration are
 those of `ℱ` on `𝒳`.**  For a 2-commutative triangle `φ : a ⋙ g ≅ f` into the pointwise groupoid
@@ -282,11 +282,11 @@ theorem comparisonAlgebraicSpacesModules_pullbackFunctor
       r' g)
     (hfK : p𝒰.IsFibredOneMorphism p (f ⋙ K)) (hgK : q𝒱.IsFibredOneMorphism p (g ⋙ K))
     (φ : a ⋙ g ≅ f) (aSpace : U ⟶ V)
-    (ha : Space.schemeChartFunctor C S hS U.1 p𝒰 eU ⋙ a ≅
-      CostructuredArrow.map aSpace.hom ⋙ Space.schemeChartFunctor C S hS V.1 q𝒱 eV)
+    (ha : Space.schemeChartFunctor C S hS U.obj p𝒰 eU ⋙ a ≅
+      CostructuredArrow.map aSpace.hom ⋙ Space.schemeChartFunctor C S hS V.obj q𝒱 eV)
     (hφ : ∀ X : 𝒰, r'.IsHomLift (𝟙 _) (φ.inv.app X))
-    (hab : ∀ Z : CostructuredArrow yoneda U.1,
-      q𝒱.IsHomLift (𝟙 (q𝒱.obj (a.obj ((Space.schemeChartFunctor C S hS U.1 p𝒰 eU).obj Z))))
+    (hab : ∀ Z : CostructuredArrow yoneda U.obj,
+      q𝒱.IsHomLift (𝟙 (q𝒱.obj (a.obj ((Space.schemeChartFunctor C S hS U.obj p𝒰 eU).obj Z))))
         (ha.hom.app Z))
     (hφK : ∀ X : 𝒰, p.IsHomLift (𝟙 (p.obj ((f ⋙ K).obj X)))
       ((Space.whiskerTriangleIso K f a g φ).inv.app X))
@@ -351,7 +351,7 @@ theorem isFibredOneMorphism_presentation :
 variable {U : AlgebraicSpaces C S hS} {𝒰 : Type v₁} [Category.{w₁} 𝒰]
   (p𝒰 : 𝒰 ⥤ BigFppfOver C S hS) (hp𝒰 : p𝒰.IsFiberedInGroupoids)
   (eU : StacksRepresentableCFG.EquivalenceOver p𝒰
-    (presheafOfCategories (U.1 ⋙ typeToCat)).p)
+    (presheafOfCategories (U.obj ⋙ typeToCat)).p)
 
 /-- **`f^*(F^*ℱ)|_{U_étale} ≅ (f ⋙ F)^*ℱ|_{U_étale}`**, with identity components, for a
 1-morphism `f` into the pointwise groupoid fibration. -/
@@ -399,7 +399,7 @@ theorem presentationPullbackRestrictionIso_hom
 variable {V : AlgebraicSpaces C S hS} {𝒱 : Type v₂} [Category.{w₂} 𝒱]
   (q𝒱 : 𝒱 ⥤ BigFppfOver C S hS) (hq𝒱 : q𝒱.IsFiberedInGroupoids)
   (eV : StacksRepresentableCFG.EquivalenceOver q𝒱
-    (presheafOfCategories (V.1 ⋙ typeToCat)).p)
+    (presheafOfCategories (V.obj ⋙ typeToCat)).p)
 
 /-- **The comparison maps of equation 076R for `F^*ℱ` on the pointwise groupoid fibration are
 those of `ℱ` on `𝒳`.**  For a 2-commutative triangle `φ : a ⋙ g ≅ f` into the pointwise groupoid
@@ -413,12 +413,12 @@ theorem comparisonAlgebraicSpacesModules_presentationPullback
       (presheafOfGroupoids (evaluationGroupoidFunctor G.toGroupoidInFunctors)).p g)
     (hfF : p𝒰.IsFibredOneMorphism p (f ⋙ F)) (hgF : q𝒱.IsFibredOneMorphism p (g ⋙ F))
     (φ : a ⋙ g ≅ f) (aSpace : U ⟶ V)
-    (ha : Space.schemeChartFunctor C S hS U.1 p𝒰 eU ⋙ a ≅
-      CostructuredArrow.map aSpace.hom ⋙ Space.schemeChartFunctor C S hS V.1 q𝒱 eV)
+    (ha : Space.schemeChartFunctor C S hS U.obj p𝒰 eU ⋙ a ≅
+      CostructuredArrow.map aSpace.hom ⋙ Space.schemeChartFunctor C S hS V.obj q𝒱 eV)
     (hφ : ∀ X : 𝒰, (presheafOfGroupoids (evaluationGroupoidFunctor
       G.toGroupoidInFunctors)).p.IsHomLift (𝟙 _) (φ.inv.app X))
-    (hab : ∀ Z : CostructuredArrow yoneda U.1,
-      q𝒱.IsHomLift (𝟙 (q𝒱.obj (a.obj ((Space.schemeChartFunctor C S hS U.1 p𝒰 eU).obj Z))))
+    (hab : ∀ Z : CostructuredArrow yoneda U.obj,
+      q𝒱.IsHomLift (𝟙 (q𝒱.obj (a.obj ((Space.schemeChartFunctor C S hS U.obj p𝒰 eU).obj Z))))
         (ha.hom.app Z))
     (hφF : ∀ X : 𝒰, p.IsHomLift (𝟙 (p.obj ((f ⋙ F).obj X)))
       ((Space.whiskerTriangleIso F f a g φ).inv.app X))

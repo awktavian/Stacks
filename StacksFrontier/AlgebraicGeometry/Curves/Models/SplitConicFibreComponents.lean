@@ -86,7 +86,7 @@ omit hπ in
 theorem squarefree_X_one_mul_X_two (k : Type u) [Field k] :
     Squarefree (X 1 * X 2 : MvPolynomial (Fin 3) k) := by
   have hX : ∀ i : Fin 3, Irreducible (X i : MvPolynomial (Fin 3) k) :=
-    fun i => (MvPolynomial.X_prime (σ := Fin 3) (R := k) (i := i)).irreducible
+    fun i => (MvPolynomial.prime_X (σ := Fin 3) (R := k) (i := i)).irreducible
   rw [squarefree_mul_iff]
   refine ⟨(hX 1).isRelPrime_iff_not_dvd.2 ?_, (hX 1).squarefree, (hX 2).squarefree⟩
   rw [MvPolynomial.X_dvd_X]
@@ -118,8 +118,8 @@ theorem isReduced_specialFibre :
       intro x
       have := x.isPrime
       have : _root_.IsReduced (HomogeneousLocalization.AtPrime (PlaneCurveModel.grading _
-          ((isHomogeneous_conicEquation π).map (algebraMap R κ))) x.1.toIdeal) :=
-        isReduced_of_injective (algebraMap _ (Localization x.1.toIdeal.primeCompl))
+          ((isHomogeneous_conicEquation π).map (algebraMap R κ))) x.asHomogeneousIdeal.toIdeal) :=
+        isReduced_of_injective (algebraMap _ (Localization x.asHomogeneousIdeal.toIdeal.primeCompl))
           (HomogeneousLocalization.val_injective _)
       exact isReduced_of_injective (AlgebraicGeometry.Proj.stalkIso' _ x)
         (AlgebraicGeometry.Proj.stalkIso' _ x).injective
@@ -339,14 +339,14 @@ theorem specialFiberComponentIdeal_eq_ker
     (l : AlgebraicGeometry.Proj (lineGrading κ) ⟶ pullback (conicToSpec π) (residueSpecMap R))
     [IsClosedImmersion (l ≫ pullback.fst (conicToSpec π) (residueSpecMap R))]
     (Z : irreducibleComponents (conicSituation K hπ).specialFiber)
-    (h : Z.1 = Set.range l) :
+    (h : Z.val = Set.range l) :
     (conicSituation K hπ).specialFiberComponentIdeal Z =
       (l ≫ pullback.fst (conicToSpec π) (residueSpecMap R)).ker := by
-  have hset : (pullback.fst (conicToSpec π) (residueSpecMap R)) '' Z.1 =
+  have hset : (pullback.fst (conicToSpec π) (residueSpecMap R)) '' Z.val =
       Set.range (l ≫ pullback.fst (conicToSpec π) (residueSpecMap R)) := by
     rw [h, Scheme.Hom.comp_base, TopCat.coe_comp, Set.range_comp]
   have hcl : TopologicalSpace.Closeds.closure
-      ((pullback.fst (conicToSpec π) (residueSpecMap R)) '' Z.1) =
+      ((pullback.fst (conicToSpec π) (residueSpecMap R)) '' Z.val) =
       (l ≫ pullback.fst (conicToSpec π) (residueSpecMap R)).ker.support := by
     refine SetLike.coe_injective ?_
     rw [Scheme.Hom.support_ker, TopologicalSpace.Closeds.coe_closure, hset]
@@ -378,7 +378,7 @@ theorem specialFiberIdeal_eq_mul :
   have huniv : (Finset.univ : Finset (irreducibleComponents S.specialFiber)) = {Z1, Z2} := by
     ext Z
     simp only [Finset.mem_univ, Finset.mem_insert, Finset.mem_singleton, true_iff]
-    rcases eq_or_eq_of_mem_irreducibleComponents hAc hBc hA hB hcov Z.2 with h | h
+    rcases eq_or_eq_of_mem_irreducibleComponents hAc hBc hA hB hcov Z.property with h | h
     · exact Or.inl (Subtype.ext h)
     · exact Or.inr (Subtype.ext h)
   have h1 : IsClosedImmersion (firstLineFibre (mem_maximalIdeal_of_irreducible hπ) ≫

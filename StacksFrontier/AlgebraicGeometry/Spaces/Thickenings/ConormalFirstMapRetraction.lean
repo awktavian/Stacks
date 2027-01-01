@@ -85,7 +85,7 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  {X : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
+  {X : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
 
 /-- Evaluating a composite of morphisms of sheaves of modules on a section, in the form in which
 it is cheap to apply to morphisms whose types are large. -/
@@ -106,7 +106,7 @@ private theorem comp_val_app_apply_eq_zero {C : Type*} [Category C] {J : Grothen
 private theorem comp_comp_app_eq_zero {C : Type*} [Category C] {J : GrothendieckTopology C}
     {A₁ A₂ A₃ A₄ : Sheaf J RingCat.{u}} (f : A₁ ⟶ A₂) (g : A₂ ⟶ A₃) (k : A₃ ⟶ A₄) {V : Cᵒᵖ}
     (a : A₁.obj.obj V) (ha : f.hom.app V a = 0) : ((f ≫ g) ≫ k).hom.app V a = 0 := by
-  show k.hom.app V (g.hom.app V (f.hom.app V a)) = 0
+  change k.hom.app V (g.hom.app V (f.hom.app V a)) = 0
   rw [ha, map_zero, map_zero]
 
 /-- A morphism of sheaves of rings equal to a composite of three kills what the first factor
@@ -118,10 +118,10 @@ private theorem app_eq_zero_of_comp_comp_eq {C : Type*} [Category C]
   subst hk
   exact comp_comp_app_eq_zero f g k a ha
 
-variable (hZ : IsFirstOrderThickening B S hS X Z.1)
+variable (hZ : IsFirstOrderThickening B S hS X Z.val)
 
 variable {W : AlgebraicSpaces B S hS}
-  (κ : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶ W)
+  (κ : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶ W)
 
 /-- **The difference of two morphisms agreeing on a first order thickening, on the site of their
 common target**, as the datum the descent consumes, for the identity of `𝒪_W`: the ideal of
@@ -148,7 +148,7 @@ variable {Bas : AlgebraicSpaces B S hS} (qb : W ⟶ Bas)
 /-- **The difference of two morphisms over `qb` kills the functions read from `Bas`.** -/
 theorem descend_thickeningLiftDifferenceDataAt_eq_zero (c c' : X ⟶ W)
     (h : subspaceInclusion B S hS X Z ≫ c = κ) (h' : subspaceInclusion B S hS X Z ≫ c' = κ)
-    (hcc : c ≫ qb = c' ≫ qb) (V : (SmallEtale B S hS W.1)ᵒᵖ)
+    (hcc : c ≫ qb = c' ≫ qb) (V : (SmallEtale B S hS W.obj)ᵒᵖ)
     (s : (inverseImageStructureSheaf B S hS qb).obj.obj V) :
     (thickeningLiftDifferenceDataAt B S hS Z hZ κ c c' h h').toQuotientDerivation.descend
         ((structureSharpInverseImage B S hS qb).hom.app V s) = 0 := by
@@ -179,7 +179,7 @@ The transpose of the linear map by which they differ is the unit followed by the
 that map, and it carries `d a` to the difference of the two comorphisms at `a`. -/
 theorem structureSharpThroughThickeningAt_app_eq_of_unit_eq_zero (c c' : X ⟶ W)
     (h : subspaceInclusion B S hS X Z ≫ c = κ) (h' : subspaceInclusion B S hS X Z ≫ c' = κ)
-    (hcc : c ≫ qb = c' ≫ qb) {V : (SmallEtale B S hS W.1)ᵒᵖ}
+    (hcc : c ≫ qb = c' ≫ qb) {V : (SmallEtale B S hS W.obj)ᵒᵖ}
     (a : (structureRingSheaf B S hS W).obj.obj V)
     (ha : (((modulePullbackAdjunction B S hS κ).unit.app
       (sheafOfDifferentials B S hS qb)).val.app V).hom
@@ -199,7 +199,7 @@ theorem structureSharpThroughThickeningAt_app_eq_of_unit_eq_zero (c c' : X ⟶ W
 /-- The comorphism read through the thickening at an equal composite vanishes where the plain
 one does: the two differ by an `eqToHom`. -/
 theorem structureSharpThroughThickeningAt_app_eq_zero_iff (c : X ⟶ W)
-    (h : subspaceInclusion B S hS X Z ≫ c = κ) {V : (SmallEtale B S hS W.1)ᵒᵖ}
+    (h : subspaceInclusion B S hS X Z ≫ c = κ) {V : (SmallEtale B S hS W.obj)ᵒᵖ}
     (a : (structureRingSheaf B S hS W).obj.obj V) :
     (structureSharpThroughThickeningAt B S hS Z c κ h).hom.app V a = 0 ↔
       (structureSharpThroughThickening B S hS Z c).hom.app V a = 0 := by
@@ -210,7 +210,7 @@ theorem structureSharpThroughThickeningAt_app_eq_zero_iff (c : X ⟶ W)
 `a` together. -/
 theorem structureSharpThroughThickening_app_eq_zero_of_eq (c c' : X ⟶ W)
     (h : subspaceInclusion B S hS X Z ≫ c = κ) (h' : subspaceInclusion B S hS X Z ≫ c' = κ)
-    {V : (SmallEtale B S hS W.1)ᵒᵖ} (a : (structureRingSheaf B S hS W).obj.obj V)
+    {V : (SmallEtale B S hS W.obj)ᵒᵖ} (a : (structureRingSheaf B S hS W).obj.obj V)
     (heq : (structureSharpThroughThickeningAt B S hS Z c κ h).hom.app V a =
       (structureSharpThroughThickeningAt B S hS Z c' κ h').hom.app V a)
     (h0 : (structureSharpThroughThickening B S hS Z c').hom.app V a = 0) :
@@ -221,8 +221,8 @@ theorem structureSharpThroughThickening_app_eq_zero_of_eq (c c' : X ⟶ W)
 /-- **The comorphism of a morphism factoring through `p : W₀ ⟶ W`, read through the thickening,
 kills what the comorphism of `p` kills.** -/
 theorem structureSharpThroughThickeningAt_comp_app_eq_zero {W₀ : AlgebraicSpaces B S hS}
-    (c₀ : X ⟶ W₀) (e : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶ W₀)
-    (h₀ : subspaceInclusion B S hS X Z ≫ c₀ = e) (p : W₀ ⟶ W) {V : (SmallEtale B S hS W.1)ᵒᵖ}
+    (c₀ : X ⟶ W₀) (e : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶ W₀)
+    (h₀ : subspaceInclusion B S hS X Z ≫ c₀ = e) (p : W₀ ⟶ W) {V : (SmallEtale B S hS W.obj)ᵒᵖ}
     (a : (structureRingSheaf B S hS W).obj.obj V)
     (ha : (structureSharp B S hS p).hom.app V a = 0) :
     (structureSharpThroughThickeningAt B S hS Z (c₀ ≫ p) (e ≫ p)
@@ -232,7 +232,7 @@ theorem structureSharpThroughThickeningAt_comp_app_eq_zero {W₀ : AlgebraicSpac
 
 /-- The comparison of iterated direct images of a sheaf of rings is invertible. -/
 instance isIso_pushforwardRingSheafCompHom {V₁ V₂ V₃ : AlgebraicSpaces B S hS} (f : V₁ ⟶ V₂)
-    (g : V₂ ⟶ V₃) (O : Sheaf (SmallEtale.topology B S hS V₁.1) RingCat.{u}) :
+    (g : V₂ ⟶ V₃) (O : Sheaf (SmallEtale.topology B S hS V₁.obj) RingCat.{u}) :
     IsIso (pushforwardRingSheafCompHom B S hS f g O) :=
   ⟨⟨pushforwardRingSheafCompInv B S hS f g O, pushforwardRingSheafCompHom_comp_inv B S hS f g O,
     pushforwardRingSheafCompInv_comp_hom B S hS f g O⟩⟩
@@ -244,7 +244,7 @@ private theorem app_eq_zero_of_comp_isIso {C : Type*} [Category C]
     f.hom.app V a = 0 := by
   have e : f = (f ≫ t) ≫ inv t := by simp
   rw [e]
-  show (inv t).hom.app V ((f ≫ t).hom.app V a) = 0
+  change (inv t).hom.app V ((f ≫ t).hom.app V a) = 0
   rw [ha, map_zero]
 
 include hZ in
@@ -253,17 +253,17 @@ the comorphism itself kills.**  It is the comorphism followed by the direct imag
 `𝒪_X ⟶ i_*i^{-1}𝒪_X`, which is invertible for a thickening, and by the comparison of iterated
 direct images. -/
 theorem structureSharp_app_eq_zero_of_structureSharpThroughThickening (c : X ⟶ W)
-    {V : (SmallEtale B S hS W.1)ᵒᵖ} (a : (structureRingSheaf B S hS W).obj.obj V)
+    {V : (SmallEtale B S hS W.obj)ᵒᵖ} (a : (structureRingSheaf B S hS W).obj.obj V)
     (ha : (structureSharpThroughThickening B S hS Z c).hom.app V a = 0) :
     (structureSharp B S hS c).hom.app V a = 0 := by
   have : IsIso (ringUnit (smallToposMorphismTypeU B S hS (subspaceInclusion B S hS X Z))
       (structureRingSheaf B S hS X)) := isIso_thickeningRingUnit B S hS Z hZ.1
-  have h2 : IsIso ((pullbackRingSheafComp (SmallEtale.topology B S hS X.1)
-      (SmallEtale.topology B S hS W.1)
+  have h2 : IsIso ((pullbackRingSheafComp (SmallEtale.topology B S hS X.obj)
+      (SmallEtale.topology B S hS W.obj)
       (smallToposMorphismTypeU B S hS (subspaceInclusion B S hS X Z)).pushforward
       (smallToposMorphismTypeU B S hS c).pushforward
       (structureRingSheafInverseImage B S hS (subspaceInclusion B S hS X Z))).hom ≫
-    pullbackRingSheafMapOfNatTrans (SmallEtale.topology B S hS W.1)
+    pullbackRingSheafMapOfNatTrans (SmallEtale.topology B S hS W.obj)
       (structureRingSheafInverseImage B S hS (subspaceInclusion B S hS X Z))
       (smallToposMorphismTypeU_comp B S hS (subspaceInclusion B S hS X Z) c).hom) :=
     isIso_pushforwardRingSheafCompHom B S hS (subspaceInclusion B S hS X Z) c
@@ -278,14 +278,15 @@ theorem structureSharp_app_eq_zero_of_structureSharpThroughThickening (c : X ⟶
 
 /-- An étale chart `A` of an algebraic space `W`, as a morphism of algebraic spaces out of the
 representable algebraic space of its underlying object. -/
-noncomputable abbrev etaleChartHom (A : SmallEtale B S hS W.1) : yonedaSpace B S hS A.1.left ⟶ W :=
-  ObjectProperty.homMk A.1.hom
+noncomputable abbrev etaleChartHom (A : SmallEtale B S hS
+    W.obj) : yonedaSpace B S hS A.obj.left ⟶ W :=
+  ObjectProperty.homMk A.obj.hom
 
 /-- The commutative diagram of étale scheme charts over `etaleChartHom A` whose upper chart is the
 identity chart of `A` and whose lower chart is `A` itself. -/
-noncomputable def chartHomDiagram (A : SmallEtale B S hS W.1) :
-    ChartDiagram B S hS (yonedaSpace B S hS A.1.left).1 W.1 (etaleChartHom B S hS A).hom where
-  U := ⟨CostructuredArrow.mk (𝟙 (yoneda.obj A.1.left)), presheaf_etale_id B S hS A.1.left⟩
+noncomputable def chartHomDiagram (A : SmallEtale B S hS W.obj) :
+    ChartDiagram B S hS (yonedaSpace B S hS A.obj.left).obj W.obj (etaleChartHom B S hS A).hom where
+  U := ⟨CostructuredArrow.mk (𝟙 (yoneda.obj A.obj.left)), presheaf_etale_id B S hS A.obj.left⟩
   V := A
   g := 𝟙 _
   comm := by simp
@@ -293,7 +294,7 @@ noncomputable def chartHomDiagram (A : SmallEtale B S hS W.1) :
 /-- **The comorphism of an étale chart `A ⟶ W` is injective on the sections over `A`.**  Its
 projection to the identity chart of `A` is the pullback of regular functions along the identity
 of `A`. -/
-theorem eq_zero_of_structureSharp_chartHom_app_eq_zero (A : SmallEtale B S hS W.1)
+theorem eq_zero_of_structureSharp_chartHom_app_eq_zero (A : SmallEtale B S hS W.obj)
     (b : (structureRingSheaf B S hS W).obj.obj (op A))
     (hb : (structureSharp B S hS (etaleChartHom B S hS A)).hom.app (op A) b = 0) : b = 0 := by
   have h1 := directImageChartProjection_structureSharpSet_chartDiagram B S hS
@@ -304,7 +305,7 @@ theorem eq_zero_of_structureSharp_chartHom_app_eq_zero (A : SmallEtale B S hS W.
   have hsh : (structureSharpSet B S hS (etaleChartHom B S hS A)).hom.app (op A) b =
       (structureSharpSet B S hS (etaleChartHom B S hS A)).hom.app (op A)
         (0 : (structureRingSheaf B S hS W).obj.obj (op A)) := by
-    show (structureSharp B S hS (etaleChartHom B S hS A)).hom.app (op A) b =
+    change (structureSharp B S hS (etaleChartHom B S hS A)).hom.app (op A) b =
       (structureSharp B S hS (etaleChartHom B S hS A)).hom.app (op A) 0
     rw [hb, map_zero]
   have hpb : ∀ y, (chartDiagramPullback B S hS (etaleChartHom B S hS A)
@@ -339,7 +340,7 @@ private theorem exists_unit_app_eq_comp {C D E : Type*} [Category C] [Category D
 
 /-- **The unit of `(f ≫ g)^* ⊣ (f ≫ g)_*` factors through the unit of `g^* ⊣ g_*`.** -/
 theorem exists_modulePullbackAdjunction_comp_unit_app {X₁ X₂ X₃ : AlgebraicSpaces B S hS}
-    (f : X₁ ⟶ X₂) (g : X₂ ⟶ X₃) (M : Modules B S hS X₃.1 X₃.2) :
+    (f : X₁ ⟶ X₂) (g : X₂ ⟶ X₃) (M : Modules B S hS X₃.obj X₃.property) :
     ∃ T, (modulePullbackAdjunction B S hS (f ≫ g)).unit.app M =
       (modulePullbackAdjunction B S hS g).unit.app M ≫ T :=
   exists_unit_app_eq_comp (modulePullbackAdjunction B S hS g) (modulePullbackAdjunction B S hS f)
@@ -347,8 +348,8 @@ theorem exists_modulePullbackAdjunction_comp_unit_app {X₁ X₂ X₃ : Algebrai
 
 /-- **A section killed by the unit of `g` is killed by the unit of any `f ≫ g`.** -/
 theorem modulePullbackAdjunction_comp_unit_app_eq_zero {X₁ X₂ X₃ : AlgebraicSpaces B S hS}
-    (f : X₁ ⟶ X₂) (g : X₂ ⟶ X₃) (M : Modules B S hS X₃.1 X₃.2)
-    {V : (SmallEtale B S hS X₃.1)ᵒᵖ} (m : M.val.obj V)
+    (f : X₁ ⟶ X₂) (g : X₂ ⟶ X₃) (M : Modules B S hS X₃.obj X₃.property)
+    {V : (SmallEtale B S hS X₃.obj)ᵒᵖ} (m : M.val.obj V)
     (hm : (((modulePullbackAdjunction B S hS g).unit.app M).val.app V).hom m = 0) :
     (((modulePullbackAdjunction B S hS (f ≫ g)).unit.app M).val.app V).hom m = 0 := by
   obtain ⟨T, hT⟩ := exists_modulePullbackAdjunction_comp_unit_app B S hS f g M
@@ -359,14 +360,14 @@ theorem modulePullbackAdjunction_comp_unit_app_eq_zero {X₁ X₂ X₃ : Algebra
 
 section Chart
 
-variable {Y : AlgebraicSpaces B S hS} (p : X ⟶ Y) (A : SmallEtale B S hS X.1)
+variable {Y : AlgebraicSpaces B S hS} (p : X ⟶ Y) (A : SmallEtale B S hS X.obj)
 
-variable (r : yonedaSpace B S hS A.1.left ⟶
-      (⟨(preimageSubspace B S hS (etaleChartHom B S hS A) Z).1.toFunctor,
-        (preimageSubspace B S hS (etaleChartHom B S hS A) Z).2.1⟩ : AlgebraicSpaces B S hS))
-    (hr : subspaceInclusion B S hS (yonedaSpace B S hS A.1.left)
+variable (r : yonedaSpace B S hS A.obj.left ⟶
+      (⟨(preimageSubspace B S hS (etaleChartHom B S hS A) Z).val.toFunctor,
+        (preimageSubspace B S hS (etaleChartHom B S hS A) Z).property.1⟩ : AlgebraicSpaces B S hS))
+    (hr : subspaceInclusion B S hS (yonedaSpace B S hS A.obj.left)
         (preimageSubspace B S hS (etaleChartHom B S hS A) Z) ≫ r = 𝟙 _)
-    (hrp : r ≫ subspaceInclusion B S hS (yonedaSpace B S hS A.1.left)
+    (hrp : r ≫ subspaceInclusion B S hS (yonedaSpace B S hS A.obj.left)
         (preimageSubspace B S hS (etaleChartHom B S hS A) Z) ≫
       etaleChartHom B S hS A ≫ p = etaleChartHom B S hS A ≫ p)
 
@@ -374,9 +375,9 @@ include hr in
 /-- The retraction followed by the inclusion of the restricted thickening and the chart restricts
 on the restricted thickening to its projection to `Z` followed by the inclusion of `Z`. -/
 theorem chartRetraction_comp_eq :
-    subspaceInclusion B S hS (yonedaSpace B S hS A.1.left)
+    subspaceInclusion B S hS (yonedaSpace B S hS A.obj.left)
         (preimageSubspace B S hS (etaleChartHom B S hS A) Z) ≫
-      r ≫ subspaceInclusion B S hS (yonedaSpace B S hS A.1.left)
+      r ≫ subspaceInclusion B S hS (yonedaSpace B S hS A.obj.left)
           (preimageSubspace B S hS (etaleChartHom B S hS A) Z) ≫
         etaleChartHom B S hS A =
       preimageProjection B S hS (etaleChartHom B S hS A) Z ≫ subspaceInclusion B S hS X Z := by
@@ -386,7 +387,7 @@ theorem chartRetraction_comp_eq :
 include hrp in
 /-- The chart and the retraction followed by the inclusion and the chart agree over `Y`. -/
 theorem chartRetraction_comp_comp_eq : etaleChartHom B S hS A ≫ p =
-    (r ≫ subspaceInclusion B S hS (yonedaSpace B S hS A.1.left)
+    (r ≫ subspaceInclusion B S hS (yonedaSpace B S hS A.obj.left)
         (preimageSubspace B S hS (etaleChartHom B S hS A) Z) ≫
       etaleChartHom B S hS A) ≫ p := by
   rw [Category.assoc, Category.assoc, hrp]
@@ -404,17 +405,17 @@ theorem structureSharpThroughThickeningAt_chartHom_app_eq
         (preimageProjection B S hS (etaleChartHom B S hS A) Z ≫ subspaceInclusion B S hS X Z)
         rfl).hom.app (op A) a =
       (structureSharpThroughThickeningAt B S hS (preimageSubspace B S hS (etaleChartHom B S hS A) Z)
-        (r ≫ subspaceInclusion B S hS (yonedaSpace B S hS A.1.left)
+        (r ≫ subspaceInclusion B S hS (yonedaSpace B S hS A.obj.left)
             (preimageSubspace B S hS (etaleChartHom B S hS A) Z) ≫
           etaleChartHom B S hS A)
         (preimageProjection B S hS (etaleChartHom B S hS A) Z ≫ subspaceInclusion B S hS X Z)
         (chartRetraction_comp_eq B S hS Z A r hr)).hom.app (op A) a :=
   structureSharpThroughThickeningAt_app_eq_of_unit_eq_zero B S hS
     (preimageSubspace B S hS (etaleChartHom B S hS A) Z)
-    (isFirstOrderThickening_preimage B S hS Z.1 (etaleChartHom B S hS A) hZ)
+    (isFirstOrderThickening_preimage B S hS Z.val (etaleChartHom B S hS A) hZ)
     (preimageProjection B S hS (etaleChartHom B S hS A) Z ≫ subspaceInclusion B S hS X Z) p
     (etaleChartHom B S hS A)
-    (r ≫ subspaceInclusion B S hS (yonedaSpace B S hS A.1.left)
+    (r ≫ subspaceInclusion B S hS (yonedaSpace B S hS A.obj.left)
         (preimageSubspace B S hS (etaleChartHom B S hS A) Z) ≫
       etaleChartHom B S hS A) rfl (chartRetraction_comp_eq B S hS Z A r hr)
     (chartRetraction_comp_comp_eq B S hS Z p A r hrp) (V := op A) a
@@ -430,7 +431,7 @@ theorem structureSharpThroughThickening_chartHom_app_eq_zero
         ((universalDerivation B S hS p).d a) = 0)
     (h0 : (structureSharpThroughThickening B S hS
         (preimageSubspace B S hS (etaleChartHom B S hS A) Z)
-        (r ≫ subspaceInclusion B S hS (yonedaSpace B S hS A.1.left)
+        (r ≫ subspaceInclusion B S hS (yonedaSpace B S hS A.obj.left)
             (preimageSubspace B S hS (etaleChartHom B S hS A) Z) ≫
           etaleChartHom B S hS A)).hom.app (op A) a = 0) :
     (structureSharpThroughThickening B S hS (preimageSubspace B S hS (etaleChartHom B S hS A) Z)
@@ -446,10 +447,10 @@ theorem structureSharpThroughThickening_retraction_app_eq_zero
     (ha : (structureSharp B S hS (subspaceInclusion B S hS X Z)).hom.app (op A) a = 0) :
     (structureSharpThroughThickening B S hS
         (preimageSubspace B S hS (etaleChartHom B S hS A) Z)
-        (r ≫ subspaceInclusion B S hS (yonedaSpace B S hS A.1.left)
+        (r ≫ subspaceInclusion B S hS (yonedaSpace B S hS A.obj.left)
           (preimageSubspace B S hS (etaleChartHom B S hS A) Z) ≫
           etaleChartHom B S hS A)).hom.app (op A) a = 0 := by
-  have h₀ : subspaceInclusion B S hS (yonedaSpace B S hS A.1.left)
+  have h₀ : subspaceInclusion B S hS (yonedaSpace B S hS A.obj.left)
         (preimageSubspace B S hS (etaleChartHom B S hS A) Z) ≫
       r ≫ preimageProjection B S hS (etaleChartHom B S hS A) Z =
       preimageProjection B S hS (etaleChartHom B S hS A) Z := by
@@ -461,7 +462,7 @@ theorem structureSharpThroughThickening_retraction_app_eq_zero
       (subspaceInclusion B S hS X Z) a ha)
   have hc' : (r ≫ preimageProjection B S hS (etaleChartHom B S hS A) Z) ≫
       subspaceInclusion B S hS X Z =
-      r ≫ subspaceInclusion B S hS (yonedaSpace B S hS A.1.left)
+      r ≫ subspaceInclusion B S hS (yonedaSpace B S hS A.obj.left)
           (preimageSubspace B S hS (etaleChartHom B S hS A) Z) ≫ etaleChartHom B S hS A := by
     rw [Category.assoc]
     rfl
@@ -486,7 +487,7 @@ theorem eq_zero_of_unit_differential_eq_zero_of_retraction
   eq_zero_of_structureSharp_chartHom_app_eq_zero B S hS A a
     (structureSharp_app_eq_zero_of_structureSharpThroughThickening B S hS
       (preimageSubspace B S hS (etaleChartHom B S hS A) Z)
-      (isFirstOrderThickening_preimage B S hS Z.1 (etaleChartHom B S hS A) hZ)
+      (isFirstOrderThickening_preimage B S hS Z.val (etaleChartHom B S hS A) hZ)
       (etaleChartHom B S hS A) a
       (structureSharpThroughThickening_chartHom_app_eq_zero B S hS Z hZ p A r hr hrp a hd
         (structureSharpThroughThickening_retraction_app_eq_zero B S hS Z A r hr a ha)))
@@ -501,19 +502,19 @@ variable {Y : AlgebraicSpaces B S hS} (p : X ⟶ Y)
 
 /-- A section of the structure sheaf vanishing on every affine étale chart over its chart is
 zero: the affine charts cover, and the structure sheaf is separated. -/
-theorem eq_zero_of_forall_affineChart_map_eq_zero (U : SmallEtale B S hS X.1)
+theorem eq_zero_of_forall_affineChart_map_eq_zero (U : SmallEtale B S hS X.obj)
     (s : (structureRingSheaf B S hS X).obj.obj (op U))
-    (h : ∀ (K : SmallEtale B S hS X.1) (f : K ⟶ U),
-      IsAffine ((BigFppfOver.toScheme B S hS).obj K.1.left) →
+    (h : ∀ (K : SmallEtale B S hS X.obj) (f : K ⟶ U),
+      IsAffine ((BigFppfOver.toScheme B S hS).obj K.obj.left) →
         (structureRingSheaf B S hS X).obj.map f.op s = 0) : s = 0 := by
-  have hsep : Presheaf.IsSeparated (SmallEtale.topology B S hS X.1)
+  have hsep : Presheaf.IsSeparated (SmallEtale.topology B S hS X.obj)
       ((structureRingSheaf B S hS X).obj ⋙ CategoryTheory.forget RingCat.{u}) :=
-    ((sheafCompose (SmallEtale.topology B S hS X.1)
-      (CategoryTheory.forget RingCat.{u})).obj (structureRingSheaf B S hS X)).cond.isSeparated
-  obtain ⟨I, Yc, a, haff, hcov, -⟩ := SmallEtale.exists_affine_etale_ofArrows B S hS X.1 U
+    ((sheafCompose (SmallEtale.topology B S hS X.obj)
+      (CategoryTheory.forget RingCat.{u})).obj (structureRingSheaf B S hS X)).property.isSeparated
+  obtain ⟨I, Yc, a, haff, hcov, -⟩ := SmallEtale.exists_affine_etale_ofArrows B S hS X.obj U
   refine hsep U (Sieve.ofArrows Yc a) hcov s 0 ?_
   rintro K f ⟨K', g, m, ⟨j⟩, rfl⟩
-  show (structureRingSheaf B S hS X).obj.map (g ≫ a j).op s =
+  change (structureRingSheaf B S hS X).obj.map (g ≫ a j).op s =
     (structureRingSheaf B S hS X).obj.map (g ≫ a j).op 0
   rw [op_comp, Functor.map_comp, map_zero, ConcreteCategory.comp_apply, h _ (a j) (haff j),
     map_zero]
@@ -522,29 +523,30 @@ include hZ in
 /-- **The adjoint form of the first arrow of Stacks 05ZA is injective on sections** as soon as
 the thickening has a retraction over `Y` on every affine étale chart of `X`. -/
 theorem conormalSequenceIdealDifferential_injective
-    (hloc : ∀ A : SmallEtale B S hS X.1, IsAffine ((BigFppfOver.toScheme B S hS).obj A.1.left) →
-      ∃ r : yonedaSpace B S hS A.1.left ⟶
-          (⟨(preimageSubspace B S hS (etaleChartHom B S hS A) Z).1.toFunctor,
-            (preimageSubspace B S hS (etaleChartHom B S hS A) Z).2.1⟩ : AlgebraicSpaces B S hS),
-        subspaceInclusion B S hS (yonedaSpace B S hS A.1.left)
+    (hloc : ∀ A : SmallEtale B S hS X.obj, IsAffine ((BigFppfOver.toScheme B S hS).obj A.obj.left) →
+      ∃ r : yonedaSpace B S hS A.obj.left ⟶
+          (⟨(preimageSubspace B S hS (etaleChartHom B S hS A) Z).val.toFunctor,
+            (preimageSubspace B S hS (etaleChartHom B S hS A)
+                Z).property.1⟩ : AlgebraicSpaces B S hS),
+        subspaceInclusion B S hS (yonedaSpace B S hS A.obj.left)
             (preimageSubspace B S hS (etaleChartHom B S hS A) Z) ≫ r = 𝟙 _ ∧
-          r ≫ subspaceInclusion B S hS (yonedaSpace B S hS A.1.left)
+          r ≫ subspaceInclusion B S hS (yonedaSpace B S hS A.obj.left)
               (preimageSubspace B S hS (etaleChartHom B S hS A) Z) ≫
             etaleChartHom B S hS A ≫ p = etaleChartHom B S hS A ≫ p)
-    (U : SmallEtale B S hS X.1)
+    (U : SmallEtale B S hS X.obj)
     (x : (definingIdealSheaf B S hS X Z).toSheafOfModules.val.obj (op U))
     (hx : ((conormalSequenceIdealDifferential B S hS Z p).val.app (op U)).hom x = 0) :
     x = 0 := by
-  refine Subtype.ext (eq_zero_of_forall_affineChart_map_eq_zero B S hS U x.1 fun K f hK => ?_)
+  refine Subtype.ext (eq_zero_of_forall_affineChart_map_eq_zero B S hS U x.val fun K f hK => ?_)
   obtain ⟨r, hr, hrp⟩ := hloc K hK
   set y := (definingIdealSheaf B S hS X Z).toSheafOfModules.val.map f.op x
   have hy : ((conormalSequenceIdealDifferential B S hS Z p).val.app (op K)).hom y = 0 :=
     (PresheafOfModules.naturality_apply (conormalSequenceIdealDifferential B S hS Z p).val
       f.op x).trans ((congrArg _ hx).trans (map_zero _))
-  have hy' := ((conormalSequenceUnitDerivation_d B S hS Z p (op K) y.1).symm.trans
+  have hy' := ((conormalSequenceUnitDerivation_d B S hS Z p (op K) y.val).symm.trans
     (conormalSequenceIdealDifferential_val_app_apply B S hS Z p (op K) y).symm).trans hy
-  exact eq_zero_of_unit_differential_eq_zero_of_retraction B S hS Z hZ p K r hr hrp y.1
-    ((mem_definingIdealAt_iff B S hS X Z (op K) y.1).1 y.2) hy'
+  exact eq_zero_of_unit_differential_eq_zero_of_retraction B S hS Z hZ p K r hr hrp y.val
+    ((mem_definingIdealAt_iff B S hS X Z (op K) y.val).1 y.property) hy'
 
 include hZ in
 /-- **The first arrow of Stacks 05ZA for a first order thickening `Z ⊂ X` over `Y` is a
@@ -556,18 +558,19 @@ Its transpose `𝓘 ⟶ i_*i^*Ω_{X/Y}` is injective on sections by
 the unit `𝓘 ⟶ i_*i^*𝓘`, an isomorphism for a first order thickening, followed by the direct image
 of the first arrow; and the direct image along a closed immersion is faithful. -/
 theorem mono_conormalSequenceIdealPullbackMap_of_retractions
-    (hloc : ∀ A : SmallEtale B S hS X.1, IsAffine ((BigFppfOver.toScheme B S hS).obj A.1.left) →
-      ∃ r : yonedaSpace B S hS A.1.left ⟶
-          (⟨(preimageSubspace B S hS (etaleChartHom B S hS A) Z).1.toFunctor,
-            (preimageSubspace B S hS (etaleChartHom B S hS A) Z).2.1⟩ : AlgebraicSpaces B S hS),
-        subspaceInclusion B S hS (yonedaSpace B S hS A.1.left)
+    (hloc : ∀ A : SmallEtale B S hS X.obj, IsAffine ((BigFppfOver.toScheme B S hS).obj A.obj.left) →
+      ∃ r : yonedaSpace B S hS A.obj.left ⟶
+          (⟨(preimageSubspace B S hS (etaleChartHom B S hS A) Z).val.toFunctor,
+            (preimageSubspace B S hS (etaleChartHom B S hS A)
+                Z).property.1⟩ : AlgebraicSpaces B S hS),
+        subspaceInclusion B S hS (yonedaSpace B S hS A.obj.left)
             (preimageSubspace B S hS (etaleChartHom B S hS A) Z) ≫ r = 𝟙 _ ∧
-          r ≫ subspaceInclusion B S hS (yonedaSpace B S hS A.1.left)
+          r ≫ subspaceInclusion B S hS (yonedaSpace B S hS A.obj.left)
               (preimageSubspace B S hS (etaleChartHom B S hS A) Z) ≫
             etaleChartHom B S hS A ≫ p = etaleChartHom B S hS A ≫ p) :
-    @Mono (Modules.{u, u} B S hS Z.1.toFunctor Z.2.1) _ _ _
+    @Mono (Modules.{u, u} B S hS Z.val.toFunctor Z.property.1) _ _ _
       (conormalSequenceIdealPullbackMap B S hS Z p) := by
-  have hD : @Mono (Modules.{u, u} B S hS X.1 X.2) _ _ _
+  have hD : @Mono (Modules.{u, u} B S hS X.obj X.property) _ _ _
       (conormalSequenceIdealDifferential B S hS Z p) := by
     refine ⟨fun {P} g h hgh => ?_⟩
     refine SheafOfModules.hom_ext (PresheafOfModules.hom_ext fun V =>
@@ -577,7 +580,7 @@ theorem mono_conormalSequenceIdealPullbackMap_of_retractions
         (comp_val_app_apply_of_eq h _ _ rfl V t).symm)
     rw [← sub_eq_zero]
     refine conormalSequenceIdealDifferential_injective B S hS Z hZ p hloc V.unop _ ?_
-    show ((conormalSequenceIdealDifferential B S hS Z p).val.app V).hom
+    change ((conormalSequenceIdealDifferential B S hS Z p).val.app V).hom
       ((g.val.app V).hom t - (h.val.app V).hom t) = 0
     rw [map_sub, sub_eq_zero]
     exact e
@@ -591,7 +594,7 @@ theorem mono_conormalSequenceIdealPullbackMap_of_retractions
       (conormalSequenceIdealPullbackMap B S hS Z p)).symm.trans ?_
     rw [conormalSequenceIdealPullbackMap_eq_homEquiv_symm]
     exact Equiv.apply_symm_apply _ _
-  have hff := fullyFaithfulModulePushforward B S hS (subspaceInclusion B S hS X Z) Z.2.2
+  have hff := fullyFaithfulModulePushforward B S hS (subspaceInclusion B S hS X Z) Z.property.2
   have := hff.faithful
   refine (modulePushforward B S hS (subspaceInclusion B S hS X Z)).mono_of_mono_map ?_
   have hm : (modulePushforward B S hS (subspaceInclusion B S hS X Z)).map
@@ -601,7 +604,7 @@ theorem mono_conormalSequenceIdealPullbackMap_of_retractions
         conormalSequenceIdealDifferential B S hS Z p := by
     rw [← h1, IsIso.inv_hom_id_assoc]
   rw [hm]
-  exact @mono_comp (Modules.{u, u} B S hS X.1 X.2) _ _ _ _ _ (IsIso.mono_of_iso _) _ hD
+  exact @mono_comp (Modules.{u, u} B S hS X.obj X.property) _ _ _ _ _ (IsIso.mono_of_iso _) _ hD
 
 end Mono
 

@@ -63,7 +63,7 @@ variable {S₀ : Set LocallyQuasiCompactHausdorff.{u}} {Bound : Cardinal.{u} →
 /-- The object `h : W ⟶ X` of the localized Zariski site is the image under `Over.map h` of the
 terminal object `opensToSlice ⊤` of the localized Zariski site of `W`. -/
 def overMapOpensToSliceTopIso :
-    (Over.map W.hom).obj ((S.opensToSlice W.left).1.obj ⊤) ≅ W :=
+    (Over.map W.hom).obj ((S.opensToSlice W.left).val.obj ⊤) ≅ W :=
   (Over.map W.hom).mapIso
       ((opensToSlice_top_isTerminal S W.left).uniqueUpToIso Over.mkIdTerminal) ≪≫
     Over.isoMk (Iso.refl _) (by simp)
@@ -96,7 +96,7 @@ def comparisonInverseImageSectionsIso
   refine ((comparisonInverseImage.{u, w, t} S X).obj F).obj.mapIso
       (overMapOpensToSliceTopIso S W).op ≪≫ ?_
   refine ((sheafToPresheaf _ _).mapIso eSquare).symm.app
-      (op ((S.opensToSlice W.left).1.obj ⊤)) ≪≫ ?_
+      (op ((S.opensToSlice W.left).val.obj ⊤)) ≪≫ ?_
   exact (((sheafToPresheaf _ _).mapIso
     (asIso ((comparisonAdjunction.{u, w, t} S W.left).unit.app
       ((spaceInverseImage.{u, w, t} S W.hom).obj F)))).app (op ⊤)).symm

@@ -124,15 +124,15 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 (1).  A closed immersion is injective on points, so carrying every point is exactly
 surjectivity of the induced map on points, which is what `IsThickening` asks for. -/
 theorem isThickening_of_subspacePointSet_eq_univ (X : AlgebraicSpaces B S hS)
-    {G : Subfunctor X.1} (hG : IsClosedSubspace B S hS G)
-    (h : subspacePointSet B S hS X.1 G = Set.univ) :
+    {G : Subfunctor X.obj} (hG : IsClosedSubspace B S hS G)
+    (h : subspacePointSet B S hS X.obj G = Set.univ) :
     IsThickening B S hS X G :=
   ⟨hG, Set.range_eq_univ.mp h⟩
 
 /-- The top subfunctor of an algebraic space carries every point. -/
 private theorem subspacePointSet_top_eq_univ (X : AlgebraicSpaces B S hS) :
-    subspacePointSet B S hS X.1 (⊤ : Subfunctor X.1) = Set.univ :=
-  Set.range_eq_univ.2 (pointsMap_surjective_of_isIso B S hS (⊤ : Subfunctor X.1).ι)
+    subspacePointSet B S hS X.obj (⊤ : Subfunctor X.obj) = Set.univ :=
+  Set.range_eq_univ.2 (pointsMap_surjective_of_isIso B S hS (⊤ : Subfunctor X.obj).ι)
 
 /-! ### The chain of Stacks 0GV6 -/
 
@@ -144,28 +144,28 @@ points, and with, for every `i < t`, an open subspace `U ⊆ Z_i` whose points a
 
 At `W = ⊤` this is the conclusion of Stacks 0GV6; see the module documentation for why the
 thickening condition is stated on point sets and for the index `Z_i ∖ Z_{i+1}`. -/
-def IsResolutionBlowupStratified (X : AlgebraicSpaces B S hS) (W : Subfunctor X.1) : Prop :=
-  ∃ (t : ℕ) (Z : ℕ → Subfunctor X.1) (hZ : ∀ i, IsClosedSubspace B S hS (Z i)),
+def IsResolutionBlowupStratified (X : AlgebraicSpaces B S hS) (W : Subfunctor X.obj) : Prop :=
+  ∃ (t : ℕ) (Z : ℕ → Subfunctor X.obj) (hZ : ∀ i, IsClosedSubspace B S hS (Z i)),
     (∀ i, IsFinitePresentation B S hS (Z i).ι) ∧
     (∀ i, Z (i + 1) ≤ Z i) ∧
     Z 0 ≤ W ∧
-    subspacePointSet B S hS X.1 (Z 0) = subspacePointSet B S hS X.1 W ∧
-    subspacePointSet B S hS X.1 (Z t) = ∅ ∧
+    subspacePointSet B S hS X.obj (Z 0) = subspacePointSet B S hS X.obj W ∧
+    subspacePointSet B S hS X.obj (Z t) = ∅ ∧
     ∀ i < t, ∃ (U : OpenSubspaces B S hS (Z i).toFunctor) (Y : AlgebraicSpaces B S hS)
         (f : Y ⟶ (⟨(Z i).toFunctor, (hZ i).1⟩ : AlgebraicSpaces B S hS)),
-      Set.range (pointsMap B S hS U.1.toFunctor (U.1.ι ≫ (Z i).ι)) =
-          subspacePointSet B S hS X.1 (Z i) \ subspacePointSet B S hS X.1 (Z (i + 1)) ∧
+      Set.range (pointsMap B S hS U.val.toFunctor (U.val.ι ≫ (Z i).ι)) =
+          subspacePointSet B S hS X.obj (Z i) \ subspacePointSet B S hS X.obj (Z (i + 1)) ∧
         IsAdmissibleBlowup B S hS U f ∧
-        HasResolutionProperty.{u, u} B S hS Y.1 Y.2
+        HasResolutionProperty.{u, u} B S hS Y.obj Y.property
 
 /-- **The base case of the induction of Stacks 0GV6.**  The empty closed subspace of an
 algebraic space is stratified by the chain of length `0` constant at it: it is closed, its
 inclusion is of finite presentation because it has no points, and the condition on the strata
 is vacuous. -/
 theorem isResolutionBlowupStratified_emptyClosedSubspace (X : AlgebraicSpaces B S hS) :
-    IsResolutionBlowupStratified B S hS X (emptyClosedSubspace X).1 :=
-  ⟨0, fun _ => (emptyClosedSubspace X).1,
-    fun _ => (emptyClosedSubspace X).2,
+    IsResolutionBlowupStratified B S hS X (emptyClosedSubspace X).val :=
+  ⟨0, fun _ => (emptyClosedSubspace X).val,
+    fun _ => (emptyClosedSubspace X).property,
     fun _ => isFinitePresentation_ι_emptyClosedSubspace X,
     fun _ => le_rfl, le_rfl, rfl,
     subspacePointSet_emptyClosedSubspace X,
@@ -175,9 +175,9 @@ theorem isResolutionBlowupStratified_emptyClosedSubspace (X : AlgebraicSpaces B 
 space with no points is stratified by the chain of length `0` constant at its empty closed
 subspace: that chain's first member carries every point of `X`, because `X` has none. -/
 theorem isResolutionBlowupStratified_top_of_isEmpty_points (X : AlgebraicSpaces B S hS)
-    (hX : IsEmpty (points B S hS X.1)) :
+    (hX : IsEmpty (points B S hS X.obj)) :
     IsResolutionBlowupStratified B S hS X ⊤ := by
-  refine ⟨0, fun _ => (emptyClosedSubspace X).1, fun _ => (emptyClosedSubspace X).2,
+  refine ⟨0, fun _ => (emptyClosedSubspace X).val, fun _ => (emptyClosedSubspace X).property,
     fun _ => isFinitePresentation_ι_emptyClosedSubspace X, fun _ => le_rfl, le_top, ?_,
     subspacePointSet_emptyClosedSubspace X, fun i hi => absurd hi (Nat.not_lt_zero i)⟩
   rw [subspacePointSet_emptyClosedSubspace, subspacePointSet_top_eq_univ]
@@ -200,15 +200,15 @@ conditions — closedness, finite presentation over `X`, decrease, the thickenin
 empty last member, and an admissible blowup with the resolution property over each stratum —
 are all discharged. -/
 theorem IsResolutionBlowupStratified.prepend {X : AlgebraicSpaces B S hS}
-    {W D W₁ : Subfunctor X.1} (hD : IsClosedSubspace B S hS D)
+    {W D W₁ : Subfunctor X.obj} (hD : IsClosedSubspace B S hS D)
     (hDfp : IsFinitePresentation B S hS D.ι) (hDW : D ≤ W)
-    (hDpts : subspacePointSet B S hS X.1 D = subspacePointSet B S hS X.1 W)
+    (hDpts : subspacePointSet B S hS X.obj D = subspacePointSet B S hS X.obj W)
     (hW₁D : W₁ ≤ D) (U : OpenSubspaces B S hS D.toFunctor)
-    (hUpts : Set.range (pointsMap B S hS U.1.toFunctor (U.1.ι ≫ D.ι)) =
-      subspacePointSet B S hS X.1 D \ subspacePointSet B S hS X.1 W₁)
+    (hUpts : Set.range (pointsMap B S hS U.val.toFunctor (U.val.ι ≫ D.ι)) =
+      subspacePointSet B S hS X.obj D \ subspacePointSet B S hS X.obj W₁)
     {Y : AlgebraicSpaces B S hS} (f : Y ⟶ (⟨D.toFunctor, hD.1⟩ : AlgebraicSpaces B S hS))
     (hf : IsAdmissibleBlowup B S hS U f)
-    (hres : HasResolutionProperty.{u, u} B S hS Y.1 Y.2)
+    (hres : HasResolutionProperty.{u, u} B S hS Y.obj Y.property)
     (h₁ : IsResolutionBlowupStratified B S hS X W₁) :
     IsResolutionBlowupStratified B S hS X W := by
   obtain ⟨t, Z, hZcl, hZfp, hZmono, hZ₀W₁, hZ₀pts, hZt, hstep⟩ := h₁
@@ -220,8 +220,8 @@ theorem IsResolutionBlowupStratified.prepend {X : AlgebraicSpaces B S hS}
   · cases i with
     | zero =>
       refine ⟨U, Y, f, ?_, hf, hres⟩
-      show Set.range (pointsMap B S hS U.1.toFunctor (U.1.ι ≫ D.ι)) =
-        subspacePointSet B S hS X.1 D \ subspacePointSet B S hS X.1 (Z 0)
+      change Set.range (pointsMap B S hS U.val.toFunctor (U.val.ι ≫ D.ι)) =
+        subspacePointSet B S hS X.obj D \ subspacePointSet B S hS X.obj (Z 0)
       rw [hUpts, hZ₀pts]
     | succ j => exact hstep j (Nat.lt_of_succ_lt_succ hi)
 
@@ -239,17 +239,17 @@ the point-set form of the predicate's first and last conditions faithful to the 
 asserts nothing about when the hypothesis holds. -/
 theorem exists_thickening_filtration_of_isResolutionBlowupStratified_top
     {X : AlgebraicSpaces B S hS} (h : IsResolutionBlowupStratified B S hS X ⊤) :
-    ∃ (t : ℕ) (Z : ℕ → Subfunctor X.1) (hZ : ∀ i, IsClosedSubspace B S hS (Z i)),
+    ∃ (t : ℕ) (Z : ℕ → Subfunctor X.obj) (hZ : ∀ i, IsClosedSubspace B S hS (Z i)),
       (∀ i, IsFinitePresentation B S hS (Z i).ι) ∧
       (∀ i, Z (i + 1) ≤ Z i) ∧
       IsThickening B S hS X (Z 0) ∧
       IsEmpty (points B S hS (Z t).toFunctor) ∧
       ∀ i < t, ∃ (U : OpenSubspaces B S hS (Z i).toFunctor) (Y : AlgebraicSpaces B S hS)
           (f : Y ⟶ (⟨(Z i).toFunctor, (hZ i).1⟩ : AlgebraicSpaces B S hS)),
-        Set.range (pointsMap B S hS U.1.toFunctor (U.1.ι ≫ (Z i).ι)) =
-            subspacePointSet B S hS X.1 (Z i) \ subspacePointSet B S hS X.1 (Z (i + 1)) ∧
+        Set.range (pointsMap B S hS U.val.toFunctor (U.val.ι ≫ (Z i).ι)) =
+            subspacePointSet B S hS X.obj (Z i) \ subspacePointSet B S hS X.obj (Z (i + 1)) ∧
           IsAdmissibleBlowup B S hS U f ∧
-          HasResolutionProperty.{u, u} B S hS Y.1 Y.2 := by
+          HasResolutionProperty.{u, u} B S hS Y.obj Y.property := by
   obtain ⟨t, Z, hZcl, hZfp, hZmono, -, hZ₀pts, hZt, hstep⟩ := h
   refine ⟨t, Z, hZcl, hZfp, hZmono,
     isThickening_of_subspacePointSet_eq_univ B S hS X (hZcl 0) ?_, ?_, hstep⟩

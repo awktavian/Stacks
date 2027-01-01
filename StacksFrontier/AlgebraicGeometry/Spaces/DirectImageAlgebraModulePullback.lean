@@ -100,7 +100,7 @@ followed by extension of scalars along
 `AlgebraicGeometry.Space.directImageAlgebraRingCounit`. -/
 noncomputable def directImageAlgebraPullback (f : Y ⟶ X) :
     SheafOfModules.{u} (structureRingSheafDirectImage B S hS f) ⥤
-      Modules.{u, u} B S hS Y.1 Y.2 :=
+      Modules.{u, u} B S hS Y.obj Y.property :=
   inverseImageModules (smallEtaleRingedToposModulesHom B S hS f).toToposHom
       (structureRingSheafDirectImage B S hS f) ⋙
     Stacks.NoncommChangeOfRings.Sheaf.extendScalars.{u}

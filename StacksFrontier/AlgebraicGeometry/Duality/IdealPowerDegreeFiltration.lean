@@ -75,24 +75,24 @@ hypothesis on `j`, at the cost of quasi-coherence of the target. -/
 lemma secs_imageSubmodule_idealPowerMultiple_comp_qc (I : X.IdealSheafData) (n : ℕ)
     {M L : X.Modules} (j : M ⟶ L) (hM : M.IsQuasicoherent) (hL : L.IsQuasicoherent)
     (U : X.affineOpens) :
-    secs (imageSubmodule (subι (Stacks.Algebraization.idealPowerMultiple I n M) ≫ j)) U.1 =
-      I.ideal U ^ n • LinearMap.range (secMap j U.1) :=
+    secs (imageSubmodule (subι (Stacks.Algebraization.idealPowerMultiple I n M) ≫ j)) U.val =
+      I.ideal U ^ n • LinearMap.range (secMap j U.val) :=
   have hqc : ((Stacks.Algebraization.idealPowerMultiple I n M).toSheafOfModules :
       X.Modules).IsQuasicoherent :=
     Stacks.Algebraization.idealPowerMultiple_isQuasicoherent I n M
   have h1 : secs (imageSubmodule (subι (Stacks.Algebraization.idealPowerMultiple I n M) ≫ j))
-        U.1 =
-      LinearMap.range (secMap (subι (Stacks.Algebraization.idealPowerMultiple I n M) ≫ j) U.1) :=
+        U.val =
+      LinearMap.range (secMap (subι (Stacks.Algebraization.idealPowerMultiple I n M) ≫ j) U.val) :=
     imageSubmodule_obj_affine _ hqc hL U
   h1.trans
     (((congrArg (fun t => LinearMap.range t)
-          (secMap_comp (subι (Stacks.Algebraization.idealPowerMultiple I n M)) j U.1)).trans
+          (secMap_comp (subι (Stacks.Algebraization.idealPowerMultiple I n M)) j U.val)).trans
         (LinearMap.range_comp _ _)).trans
-      ((congrArg (Submodule.map (secMap j U.1))
-          ((secs_eq_range (Stacks.Algebraization.idealPowerMultiple I n M) U.1).symm.trans
+      ((congrArg (Submodule.map (secMap j U.val))
+          ((secs_eq_range (Stacks.Algebraization.idealPowerMultiple I n M) U.val).symm.trans
             (secs_idealPowerMultiple I n M hM U))).trans
         ((Submodule.map_smul'' _ _ _).trans
-          (congrArg (fun t : Submodule Γ(X, U.1) Γ(L, U.1) => I.ideal U ^ n • t)
+          (congrArg (fun t : Submodule Γ(X, U.val) Γ(L, U.val) => I.ideal U ^ n • t)
             (Submodule.map_top _)))))
 
 /-- The sectionwise kernel of a morphism of quasi-coherent modules is quasi-coherent. -/
@@ -142,12 +142,12 @@ lemma imageSubmodule_subι_kernelSubmodule_comp {A L C₁ C₂ : X.Modules} (j :
     rw [hL, secs_inf, hR]
     refine le_antisymm (fun s hs => ?_) (fun s hs => ?_)
     · obtain ⟨t, rfl⟩ := hs
-      have ht : secMap g W t.1 = 0 :=
-        (mem_kernelSubmodule_iff g W t.1).1 t.2
-      refine ⟨⟨t.1, rfl⟩, ?_⟩
+      have ht : secMap g W t.val = 0 :=
+        (mem_kernelSubmodule_iff g W t.val).1 t.property
+      refine ⟨⟨t.val, rfl⟩, ?_⟩
       refine (mem_kernelSubmodule_iff k W _).2 ?_
-      have h2 : secMap k W (secMap j W t.1) = 0 := by
-        rw [hsqW t.1, ht, map_zero]
+      have h2 : secMap k W (secMap j W t.val) = 0 := by
+        rw [hsqW t.val, ht, map_zero]
       exact h2
     · obtain ⟨⟨x, hx⟩, hsk⟩ := hs
       have hks : secMap k W s = 0 := (mem_kernelSubmodule_iff k W s).1 hsk
@@ -256,14 +256,14 @@ lemma isQuasicoherent_cycPwSub (hF : TermsCoherent F) (m : ℕ) :
 /-- The sections of the boundaries over an affine open are the image of the sections of the
 differential. -/
 lemma secs_bdrySub (hF : TermsCoherent F) (U : X.affineOpens) :
-    secs (bdrySub F p) U.1 = LinearMap.range (secMap (F.sc p).f U.1) :=
+    secs (bdrySub F p) U.val = LinearMap.range (secMap (F.sc p).f U.val) :=
   imageSubmodule_obj_affine (F.sc p).f
     (isQuasicoherent_X F hF ((ComplexShape.up ℤ).prev p)) (isQuasicoherent_X F hF p) U
 
 /-- The sections of `C n` over an affine open are `𝓘(U) ^ n` times the image of the sections of the
 differential. -/
 lemma secs_bdryPwSub (hF : TermsCoherent F) (n : ℕ) (U : X.affineOpens) :
-    secs (bdryPwSub I F p n) U.1 = I.ideal U ^ n • LinearMap.range (secMap (F.sc p).f U.1) :=
+    secs (bdryPwSub I F p n) U.val = I.ideal U ^ n • LinearMap.range (secMap (F.sc p).f U.val) :=
   secs_imageSubmodule_idealPowerMultiple_comp_qc I n (F.sc p).f
     (isQuasicoherent_X F hF ((ComplexShape.up ℤ).prev p)) (isQuasicoherent_X F hF p) U
 
@@ -272,7 +272,7 @@ multiple of the previous term. -/
 lemma idealPowerSub_bdrySub (hF : TermsCoherent F) (m : ℕ) :
     idealPowerSub I m (bdrySub F p) = bdryPwSub I F p m := by
   have key : ∀ U : X.affineOpens,
-      secs (idealPowerSub I m (bdrySub F p)) U.1 = secs (bdryPwSub I F p m) U.1 := fun U => by
+      secs (idealPowerSub I m (bdrySub F p)) U.val = secs (bdryPwSub I F p m) U.val := fun U => by
     rw [idealPowerSub_obj_affine I m (bdrySub F p) (isQuasicoherent_bdrySub F p hF) U,
       secs_bdrySub F p hF U, secs_bdryPwSub I F p hF m U]
   exact le_antisymm (Stacks.Algebraization.submodule_le_of_affine _ _ fun U => (key U).le)
@@ -280,8 +280,8 @@ lemma idealPowerSub_bdrySub (hF : TermsCoherent F) (m : ℕ) :
 
 /-- Sections of `𝓘 ^ n 𝓕^p` over an affine open contain `𝓘(U) ^ n` times any sections. -/
 private lemma smul_le_secs_pwSub (n : ℕ) (U : X.affineOpens)
-    (S : Submodule Γ(X, U.1) Γ((F.sc p).X₂, U.1)) :
-    I.ideal U ^ n • S ≤ secs (pwSub I F p n) U.1 :=
+    (S : Submodule Γ(X, U.val) Γ((F.sc p).X₂, U.val)) :
+    I.ideal U ^ n • S ≤ secs (pwSub I F p n) U.val :=
   (Submodule.smul_mono le_rfl le_top).trans
     ((Stacks.Algebraization.idealPowerMultiple_le_iff I n ((F.sc p).X₂) _).1 le_rfl U)
 

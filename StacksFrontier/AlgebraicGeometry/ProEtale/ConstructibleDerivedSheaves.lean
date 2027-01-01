@@ -84,6 +84,10 @@ sheaf: this is the equivalence of abelian categories
 def derivedModuleEquiv :
     DerivedCategory (Sheaf (Scheme.ProEt.topology X) (ModuleCat.{max (u + 1) r w} Λ)) ≌
       DerivedSheaves.{u, r, w} X Λ :=
+  haveI := RingedSite.moduleHasSheafify.{u + 1, u, max (u + 1) r w}
+    (constantCoefficientRingedSite.{u, r, w} X Λ).J
+  haveI := RingedSite.moduleWEqualsLocallyBijective.{u + 1, u, max (u + 1) r w}
+    (constantCoefficientRingedSite.{u, r, w} X Λ).J
   letI e := constantCoefficientModuleEquiv.{u, r, w} X Λ
   letI : e.functor.Additive := Functor.additive_of_preserves_binary_products _
   letI : e.inverse.Additive := Functor.additive_of_preserves_binary_products _

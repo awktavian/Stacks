@@ -62,6 +62,8 @@ declaration: `stackModuleHigherDirectImageObjIso` and
 * [Stacks Project, Tag 0300](https://stacks.math.columbia.edu/tag/0300)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_pushforwardModules_smallEtaleToposHom
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -78,11 +80,14 @@ attribute [local instance] hasSheafCompose_forget_ringCat
 /-- The sheaves of modules on the small étale site of an algebraic space form a Grothendieck
 abelian category at the universe of the schemes. Stated for algebraic spaces written as
 `⟨F, hF⟩`, as `AlgebraicGeometry.Space.additive_pushforwardModules_smallEtaleToposHom`. -/
-instance Space.isGrothendieckAbelian_smallEtaleRingedTopos_modules (B : BigFppfSite.{u})
+theorem Space.isGrothendieckAbelian_smallEtaleRingedTopos_modules (B : BigFppfSite.{u})
     (S : Scheme.{u}) (hS : B.Contains S) {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     {hF : IsAlgebraicSpace B S hS F} :
     IsGrothendieckAbelian.{u} (Space.smallEtaleRingedTopos B S hS ⟨F, hF⟩).Modules :=
   SheafOfModules.isGrothendieckAbelian_of_essentiallySmall _
+
+attribute [local instance]
+  AlgebraicGeometry.Space.isGrothendieckAbelian_smallEtaleRingedTopos_modules
 
 /-- **The higher direct images `Rⁱf_{small,*}`** of sheaves of modules along a morphism of
 algebraic spaces, on the small étale sites: the right derived functors of the direct image of the
@@ -107,32 +112,46 @@ variable (τ : SiteKind) (𝒵 : AlgebraicStacks.{u, t} B S hS)
 /-- The site of the ringed topos of an algebraic stack has sheafification of abelian groups at
 the universe of the schemes: `AlgebraicGeometry.Stack.hasSheafify_stackModules`, at the spelling
 of `AlgebraicGeometry.FibredSite.associatedRingedTopos`. -/
-instance hasSheafify_associatedRingedTopos :
+theorem hasSheafify_associatedRingedTopos :
     HasSheafify (FibredSite.associatedRingedTopos B S hS 𝒵.val.val.p 𝒵.val.isFiberedInGroupoids
       τ).J AddCommGrpCat.{u} :=
   hasSheafify_stackModules B S hS τ 𝒵
 
+attribute [local instance] AlgebraicGeometry.Stack.hasSheafify_associatedRingedTopos
+
 /-- `AlgebraicGeometry.Stack.wEqualsLocallyBijective_stackModules`, at the spelling of
 `AlgebraicGeometry.FibredSite.associatedRingedTopos`. -/
-instance wEqualsLocallyBijective_associatedRingedTopos :
+theorem wEqualsLocallyBijective_associatedRingedTopos :
     (FibredSite.associatedRingedTopos B S hS 𝒵.val.val.p 𝒵.val.isFiberedInGroupoids
       τ).J.WEqualsLocallyBijective AddCommGrpCat.{u} :=
   wEqualsLocallyBijective_stackModules B S hS τ 𝒵
 
+attribute [local instance] AlgebraicGeometry.Stack.wEqualsLocallyBijective_associatedRingedTopos
+
 /-- The site of the ringed topos of an algebraic stack is essentially small. -/
-instance essentiallySmall_associatedRingedTopos :
+theorem essentiallySmall_associatedRingedTopos :
     EssentiallySmall.{u} (FibredSite.associatedRingedTopos B S hS 𝒵.val.val.p
       𝒵.val.isFiberedInGroupoids τ).C :=
   essentiallySmall_obj_algebraicStack B S hS 𝒵
 
+attribute [local instance] AlgebraicGeometry.Stack.essentiallySmall_associatedRingedTopos
+
 /-- The modules on the ringed topos of an algebraic stack form a Grothendieck abelian category at
 the universe of the schemes. -/
-instance isGrothendieckAbelian_associatedRingedTopos :
+theorem isGrothendieckAbelian_associatedRingedTopos :
     IsGrothendieckAbelian.{u} (FibredSite.associatedRingedTopos B S hS 𝒵.val.val.p
       𝒵.val.isFiberedInGroupoids τ).Modules :=
   SheafOfModules.isGrothendieckAbelian_of_essentiallySmall _
 
 end Instances
+
+attribute [local instance] AlgebraicGeometry.Stack.essentiallySmall_associatedRingedTopos
+
+attribute [local instance] AlgebraicGeometry.Stack.hasSheafify_associatedRingedTopos
+
+attribute [local instance] AlgebraicGeometry.Stack.isGrothendieckAbelian_associatedRingedTopos
+
+attribute [local instance] AlgebraicGeometry.Stack.wEqualsLocallyBijective_associatedRingedTopos
 
 /-- The direct image of modules along the morphism of ringed topoi of a 1-morphism of algebraic
 stacks, read as a functor between the categories `AlgebraicGeometry.Stack.StackModules`. -/

@@ -75,30 +75,31 @@ attribute [local instance] pointTopology
 
 variable (k : Type u) [Field k] (B : BigFppfSite.{u}) (hk : B.Contains (Spec (.of k)))
     (X : AlgebraicSpaces B (Spec (.of k)) hk) {r : ℕ}
-    (f : X.1 ⟶ yoneda.obj (baseObject k B hk)) (hf : IsProper B (Spec (.of k)) hk f)
-    (L : Fin r → Modules.{u, u} B (Spec (.of k)) hk X.1 X.2)
-    [∀ j, Stacks.SheafOfModules.IsInvertible (structurePresheaf B (Spec (.of k)) hk X.1)
+    (f : X.obj ⟶ yoneda.obj (baseObject k B hk)) (hf : IsProper B (Spec (.of k)) hk f)
+    (L : Fin r → Modules.{u, u} B (Spec (.of k)) hk X.obj X.property)
+    [∀ j, Stacks.SheafOfModules.IsInvertible (structurePresheaf B (Spec (.of k)) hk X.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B (Spec (.of k)) hk X.1 X.2).O)).property (L j)]
+        (smallEtaleRingedSite B (Spec (.of k)) hk X.obj X.property).O)).property (L j)]
 
 include hf in
 /-- The direct image of the structure sheaf of the reduced closed subspace on an irreducible
 component of a closed set of points of a proper algebraic space over a field is coherent. -/
-theorem isCoherent_componentStructureSheaf {T : Set (points B (Spec (.of k)) hk X.1)}
+theorem isCoherent_componentStructureSheaf {T : Set (points B (Spec (.of k)) hk X.obj)}
     (hT : IsClosed T) (C : irreducibleComponents T) :
-    IsCoherent B (Spec (.of k)) hk X.1 X.2 (componentStructureSheaf B (Spec (.of k)) hk X hT C) :=
+    IsCoherent B (Spec (.of k)) hk X.obj X.property (componentStructureSheaf B (Spec (.of k)) hk
+        X hT C) :=
   isCoherent_structureSheafPushforward B (Spec (.of k)) hk
-    (hasEtaleLocalProperty_isLocallyNoetherian_of_isProper k B hk X.1 X.2 f hf) _
-    (isClosedSubspace_reducedClosedSubspace B (Spec (.of k)) hk X.1 X.2 _
+    (hasEtaleLocalProperty_isLocallyNoetherian_of_isProper k B hk X.obj X.property f hf) _
+    (isClosedSubspace_reducedClosedSubspace B (Spec (.of k)) hk X.obj X.property _
       (closedSetComponentPoints B (Spec (.of k)) hk T hT C).isClosed).2
 
 open scoped Classical in
 /-- The twisted Euler characteristics, extended by zero off the coherent modules. -/
-private def twistedEulerOnCoherent (H : Modules.{u, u} B (Spec (.of k)) hk X.1 X.2)
+private def twistedEulerOnCoherent (H : Modules.{u, u} B (Spec (.of k)) hk X.obj X.property)
     (n : Fin r → ℤ) : ℚ :=
-  if hH : IsCoherent B (Spec (.of k)) hk X.1 X.2 H then
-    (@eulerCharacteristic.{u, w} k _ B hk X.1 X.2 f hf
-      (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.1 X.2 H L n)
+  if hH : IsCoherent B (Spec (.of k)) hk X.obj X.property H then
+    (@eulerCharacteristic.{u, w} k _ B hk X.obj X.property f hf
+      (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.obj X.property H L n)
       (isCoherent_twistedModuleUlift_of_isProper.{u, w} k B hk X f hf L H hH n) : ℚ)
   else 0
 
@@ -107,33 +108,35 @@ include hf in
 has dimension at most that of the support.**  The scheme-theoretic support `Z` is proper over `k`,
 hence decent, so its dimension is the Krull dimension of `|Z|` (Stacks 0A4J); and `|Z| → |X|` is a
 closed embedding with image `Supp(F)` (part (4) of Stacks 07U0). -/
-theorem dimension_coherentSchemeTheoreticSupport_le (H : Modules.{u, u} B (Spec (.of k)) hk X.1 X.2)
-    [IsCoherent B (Spec (.of k)) hk X.1 X.2 H] :
+theorem dimension_coherentSchemeTheoreticSupport_le (H : Modules.{u, u} B (Spec (.of k)) hk X.obj
+    X.property)
+    [IsCoherent B (Spec (.of k)) hk X.obj X.property H] :
     dimension B (Spec (.of k)) hk
         (closedSubspaceToSpace B (Spec (.of k)) hk X
-          (coherentSchemeTheoreticSupport B (Spec (.of k)) hk X H)).1
+          (coherentSchemeTheoreticSupport B (Spec (.of k)) hk X H)).obj
         (closedSubspaceToSpace B (Spec (.of k)) hk X
-          (coherentSchemeTheoreticSupport B (Spec (.of k)) hk X H)).2 ≤
+          (coherentSchemeTheoreticSupport B (Spec (.of k)) hk X H)).property ≤
       topologicalKrullDim (moduleSupportSet B (Spec (.of k)) hk X H) := by
   set Zc := coherentSchemeTheoreticSupport B (Spec (.of k)) hk X H
   set Z := closedSubspaceToSpace B (Spec (.of k)) hk X Zc
   let i := closedSubspaceInclusion B (Spec (.of k)) hk X Zc
-  have hi : IsClosedImmersion B (Spec (.of k)) hk i.hom := Zc.2.2
+  have hi : IsClosedImmersion B (Spec (.of k)) hk i.hom := Zc.property.2
   have hfZ : IsProper B (Spec (.of k)) hk (i.hom ≫ f) :=
-    isProper_comp B (Spec (.of k)) hk Z.2 X.2
+    isProper_comp B (Spec (.of k)) hk Z.property X.property
       (isAlgebraicSpace_yoneda B (Spec (.of k)) hk (baseObject k B hk)) i.hom f
-      (isProper_of_isClosedImmersion B (Spec (.of k)) hk Z.2 X.2 i.hom hi) hf
-  have hdec := isDecentSpace_of_isProper_baseObject k B hk Z.1 Z.2 (i.hom ≫ f) hfZ
-  rw [← topologicalKrullDim_points_eq_dimension_of_isDecentSpace B (Spec (.of k)) hk Z.2 hdec]
+      (isProper_of_isClosedImmersion B (Spec (.of k)) hk Z.property X.property i.hom hi) hf
+  have hdec := isDecentSpace_of_isProper_baseObject k B hk Z.obj Z.property (i.hom ≫ f) hfZ
+  rw [← topologicalKrullDim_points_eq_dimension_of_isDecentSpace B (Spec (.of k)) hk
+      Z.property hdec]
   have hft : SheafOfModules.IsFiniteTypeOnSite H :=
     isFiniteTypeOnSite_of_isCoherentOnSite B (Spec (.of k)) hk X H
   have hpts := supportOfSheaf_eq_range_pointsMap_schemeTheoreticSupport B (Spec (.of k)) hk X H
     inferInstance hft
-  have hemb : IsEmbedding (pointsMap B (Spec (.of k)) hk Z.1 i.hom) :=
-    (isClosedEmbedding_pointsMap_of_isClosedImmersion B (Spec (.of k)) hk X.2 hi).isEmbedding
-  have hmem : ∀ p, pointsMap B (Spec (.of k)) hk Z.1 i.hom p ∈
+  have hemb : IsEmbedding (pointsMap B (Spec (.of k)) hk Z.obj i.hom) :=
+    (isClosedEmbedding_pointsMap_of_isClosedImmersion B (Spec (.of k)) hk X.property hi).isEmbedding
+  have hmem : ∀ p, pointsMap B (Spec (.of k)) hk Z.obj i.hom p ∈
       moduleSupportSet B (Spec (.of k)) hk X H := fun p => by
-    show _ ∈ supportOfSheaf B (Spec (.of k)) hk X.1 _
+    change _ ∈ supportOfSheaf B (Spec (.of k)) hk X.obj _
     rw [hpts]
     exact ⟨p, rfl⟩
   exact (hemb.codRestrict _ hmem).isInducing.topologicalKrullDim_le
@@ -143,8 +146,9 @@ coherent module are given by a rational polynomial which is zero or of total deg
 Krull dimension of the support.  This is
 `AlgebraicGeometry.Space.hasTwistedEulerPolynomialOfDegreeLE_coherentSchemeTheoreticSupport` and
 `AlgebraicGeometry.Space.dimension_coherentSchemeTheoreticSupport_le`. -/
-theorem exists_representsTwistedEuler_of_isCoherent (H : Modules.{u, u} B (Spec (.of k)) hk X.1 X.2)
-    (hH : IsCoherent B (Spec (.of k)) hk X.1 X.2 H) :
+theorem exists_representsTwistedEuler_of_isCoherent (H : Modules.{u, u} B (Spec (.of k)) hk X.obj
+    X.property)
+    (hH : IsCoherent B (Spec (.of k)) hk X.obj X.property H) :
     ∃ P : MvPolynomial (Fin r) ℚ,
       @RepresentsTwistedEuler.{u, w} k _ B hk X r f hf H L _
         (isCoherent_twistedModuleUlift_of_isProper.{u, w} k B hk X f hf L H hH) P ∧
@@ -163,27 +167,28 @@ the generic point of each irreducible component `C` of `T`.  Then
 components of dimension `dim T`, is given by a rational polynomial which is zero or of total degree
 `< dim T`. -/
 theorem exists_twistedEuler_sub_finsum_mul_componentStructureSheaf
-    {T : Set (points B (Spec (.of k)) hk X.1)} (hT : IsClosed T)
-    (x : irreducibleComponents T → GeometricPoint B (Spec (.of k)) hk X.1)
+    {T : Set (points B (Spec (.of k)) hk X.obj)} (hT : IsClosed T)
+    (x : irreducibleComponents T → GeometricPoint B (Spec (.of k)) hk X.obj)
     (hx : ∀ C, IsGenericPoint (x C).image (Subtype.val '' (C : Set T)))
-    (F : Modules.{u, u} B (Spec (.of k)) hk X.1 X.2) (hF : IsCoherent B (Spec (.of k)) hk X.1 X.2 F)
+    (F : Modules.{u, u} B (Spec (.of k)) hk X.obj X.property) (hF : IsCoherent B (Spec (.of k)) hk
+        X.obj X.property F)
     (hFT : moduleSupportSet B (Spec (.of k)) hk X F ⊆ T) :
     ∃ P : MvPolynomial (Fin r) ℚ,
       (P = 0 ∨ (P.totalDegree : WithBot ℕ∞) < topologicalKrullDim T) ∧
       ∀ n : Fin r → ℤ, MvPolynomial.eval (fun j => (n j : ℚ)) P =
-        (@eulerCharacteristic.{u, w} k _ B hk X.1 X.2 f hf
-          (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.1 X.2 F L n)
+        (@eulerCharacteristic.{u, w} k _ B hk X.obj X.property f hf
+          (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.obj X.property F L n)
           (isCoherent_twistedModuleUlift_of_isProper.{u, w} k B hk X f hf L F hF n) : ℚ) -
         ∑ᶠ C ∈ {C : irreducibleComponents T |
             topologicalKrullDim (Subtype.val '' (C : Set T)) = topologicalKrullDim T},
           ((geometricLength B (Spec (.of k)) hk X (x C) F).toNat : ℚ) *
-            (@eulerCharacteristic.{u, w} k _ B hk X.1 X.2 f hf
-              (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.1 X.2
+            (@eulerCharacteristic.{u, w} k _ B hk X.obj X.property f hf
+              (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.obj X.property
                 (componentStructureSheaf B (Spec (.of k)) hk X hT C) L n)
               (isCoherent_twistedModuleUlift_of_isProper.{u, w} k B hk X f hf L _
                 (isCoherent_componentStructureSheaf k B hk X f hf hT C) n) : ℚ) := by
   obtain ⟨P, hP, hval⟩ := exists_polynomial_sub_finsum_toNat_geometricLength_mul B (Spec (.of k)) hk
-    X (isNoetherian_of_isProper_baseObject k B hk X.1 X.2 f hf) hT x hx
+    X (isNoetherian_of_isProper_baseObject k B hk X.obj X.property f hf) hT x hx
     (twistedEulerOnCoherent.{u, w} k B hk X f hf L)
     (fun σ hσ h₁ h₂ h₃ n => by
       simp only [twistedEulerOnCoherent, dite_eq_left h₁, dite_eq_left h₂, dite_eq_left h₃]
@@ -208,31 +213,33 @@ point of `C` and `m_C = length_{𝒪_{X, x̄_C}}(F_{x̄_C})`.  Then
 is given by a rational polynomial in `n₁, …, n_r` which is zero or of total degree `< d`. -/
 @[stacks 0EDE]
 theorem exists_twistedEuler_sub_finsum_mul_twistedEuler_topDimensionalComponent
-    (F : Modules.{u, u} B (Spec (.of k)) hk X.1 X.2) (hF : IsCoherent B (Spec (.of k)) hk X.1 X.2 F)
+    (F : Modules.{u, u} B (Spec (.of k)) hk X.obj X.property) (hF : IsCoherent B (Spec (.of k)) hk
+        X.obj X.property F)
     (x : irreducibleComponents (moduleSupportSet B (Spec (.of k)) hk X F) → GeometricPoint B (Spec
-        (.of k)) hk X.1)
+        (.of k)) hk X.obj)
     (hx : ∀ C, IsGenericPoint (x C).image (Subtype.val '' (C : Set (moduleSupportSet B (Spec
         (.of k)) hk X F)))) :
     have hT : IsClosed (moduleSupportSet B (Spec (.of k)) hk X F) := isClosed_moduleSupportSet B
         (Spec (.of k)) hk X F hF
     have hW : ∀ C : irreducibleComponents (moduleSupportSet B (Spec (.of k)) hk X F),
-        IsClosedSubspace B (Spec (.of k)) hk (reducedClosedSubspace B (Spec (.of k)) hk X.1 X.2 _
+        IsClosedSubspace B (Spec (.of k)) hk (reducedClosedSubspace B (Spec (.of k)) hk X.obj
+            X.property _
           (closedSetComponentPoints B (Spec (.of k)) hk (moduleSupportSet B (Spec
               (.of k)) hk X F) hT C).isClosed) := fun C =>
-      isClosedSubspace_reducedClosedSubspace B (Spec (.of k)) hk X.1 X.2 _
+      isClosedSubspace_reducedClosedSubspace B (Spec (.of k)) hk X.obj X.property _
         (closedSetComponentPoints B (Spec (.of k)) hk (moduleSupportSet B (Spec
             (.of k)) hk X F) hT C).isClosed
     have hfZ : ∀ C : irreducibleComponents (moduleSupportSet B (Spec (.of k)) hk X F),
         IsProper B (Spec (.of k)) hk ((closedSubfunctorι B (Spec (.of k)) hk (hW C)).hom ≫ f) :=
-      fun C => isProper_comp B (Spec (.of k)) hk (hW C).1 X.2
+      fun C => isProper_comp B (Spec (.of k)) hk (hW C).1 X.property
         (isAlgebraicSpace_yoneda B (Spec (.of k)) hk (baseObject k B hk)) _ f
-        (isProper_of_isClosedImmersion B (Spec (.of k)) hk (hW C).1 X.2 _ (hW C).2) hf
+        (isProper_of_isClosedImmersion B (Spec (.of k)) hk (hW C).1 X.property _ (hW C).2) hf
     ∃ P : MvPolynomial (Fin r) ℚ,
       (P = 0 ∨ (P.totalDegree : WithBot ℕ∞) < topologicalKrullDim (moduleSupportSet B (Spec
           (.of k)) hk X F)) ∧
       ∀ n : Fin r → ℤ, MvPolynomial.eval (fun j => (n j : ℚ)) P =
-        (@eulerCharacteristic.{u, w} k _ B hk X.1 X.2 f hf
-          (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.1 X.2 F L n)
+        (@eulerCharacteristic.{u, w} k _ B hk X.obj X.property f hf
+          (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.obj X.property F L n)
           (isCoherent_twistedModuleUlift_of_isProper.{u, w} k B hk X f hf L F hF n) : ℚ) -
         ∑ᶠ C ∈ {C : irreducibleComponents (moduleSupportSet B (Spec (.of k)) hk X F) |
             topologicalKrullDim (Subtype.val '' (C : Set (moduleSupportSet B (Spec
@@ -242,16 +249,16 @@ theorem exists_twistedEuler_sub_finsum_mul_twistedEuler_topDimensionalComponent
             (closedSubfunctorι B (Spec (.of k)) hk (hW C)) (L j)
           ((geometricLength B (Spec (.of k)) hk X (x C) F).toNat : ℚ) *
             (@eulerCharacteristic.{u, w} k _ B hk (closedSubfunctorSpace B (Spec (.of k)) hk
-                (hW C)).1
-              (closedSubfunctorSpace B (Spec (.of k)) hk (hW C)).2
+                (hW C)).obj
+              (closedSubfunctorSpace B (Spec (.of k)) hk (hW C)).property
               ((closedSubfunctorι B (Spec (.of k)) hk (hW C)).hom ≫ f) (hfZ C)
               (twistedModuleUlift.{u, w} B (Spec (.of k)) hk
-                (closedSubfunctorSpace B (Spec (.of k)) hk (hW C)).1
-                (closedSubfunctorSpace B (Spec (.of k)) hk (hW C)).2
+                (closedSubfunctorSpace B (Spec (.of k)) hk (hW C)).obj
+                (closedSubfunctorSpace B (Spec (.of k)) hk (hW C)).property
                 (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf
                   (smallEtaleRingedSite B (Spec (.of k)) hk
-                    (closedSubfunctorSpace B (Spec (.of k)) hk (hW C)).1
-                    (closedSubfunctorSpace B (Spec (.of k)) hk (hW C)).2).O))
+                    (closedSubfunctorSpace B (Spec (.of k)) hk (hW C)).obj
+                    (closedSubfunctorSpace B (Spec (.of k)) hk (hW C)).property).O))
                 (fun j => (modulePullback B (Spec (.of k)) hk
                   (closedSubfunctorι B (Spec (.of k)) hk (hW C))).obj (L j)) n)
               (isCoherent_twistedModuleUlift_of_isProper.{u, w} k B hk

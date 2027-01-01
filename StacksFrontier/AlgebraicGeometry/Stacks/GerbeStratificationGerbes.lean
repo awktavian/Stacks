@@ -118,7 +118,7 @@ theorem map_mem_stratumUnits (p : ℕ) (a : WithTop ℕ) {A B : Type u} [CommRin
   induction a using WithTop.recTopCoe with
   | top => exact Subgroup.mem_top _
   | coe i =>
-    show Units.map f.toMonoidHom t ^ p ^ i = 1
+    change Units.map f.toMonoidHom t ^ p ^ i = 1
     rw [← map_pow, show t ^ p ^ i = 1 from ht, map_one]
 
 /-- Every power of a nonzero natural number is positive. -/
@@ -139,13 +139,13 @@ noncomputable def rootsHomMulEquiv (p : ℕ) [NeZero p] (i : ℕ) (T : Over 𝒵
 by `rootsOverEquiv`. -/
 theorem rootsHomMulEquiv_val (p : ℕ) [NeZero p] (i : ℕ) (T : Over 𝒵)
     (f : T ⟶ stratumGroup.{u} p (i : WithTop ℕ)) :
-    (rootsHomMulEquiv p i T f).1 = (rootsOverEquiv (p ^ i) (pow_pos_of_neZero p i) T f).1 := rfl
+    (rootsHomMulEquiv p i T f).val = (rootsOverEquiv (p ^ i) (pow_pos_of_neZero p i) T f).val := rfl
 
 /-- Restriction of sections of `μ_{p^i}` is restriction of units. -/
 theorem rootsHomMulEquiv_comp (p : ℕ) [NeZero p] (i : ℕ) {T T' : Over 𝒵} (v : T ⟶ T')
     (f : T' ⟶ stratumGroup.{u} p (i : WithTop ℕ)) :
-    (rootsHomMulEquiv p i T (v ≫ f)).1 =
-      Units.map (Scheme.Γ.map v.left.op).hom.toMonoidHom (rootsHomMulEquiv p i T' f).1 :=
+    (rootsHomMulEquiv p i T (v ≫ f)).val =
+      Units.map (Scheme.Γ.map v.left.op).hom.toMonoidHom (rootsHomMulEquiv p i T' f).val :=
   congrArg Subtype.val ((rootsOfUnityRepresentableBy (p ^ i) (pow_pos_of_neZero p i)).homEquiv_comp
     v f)
 
@@ -207,8 +207,8 @@ noncomputable def stratumHomMulEquiv [NeZero p] :
 /-- The identification of sections of the stratum group with units is natural. -/
 theorem stratumHomMulEquiv_comp [NeZero p] (a : WithTop ℕ) {T T' : Over 𝒵} (v : T ⟶ T')
     (f : T' ⟶ stratumGroup.{u} p a) :
-    (stratumHomMulEquiv p a T (v ≫ f)).1 =
-      Units.map (Scheme.Γ.map v.left.op).hom.toMonoidHom (stratumHomMulEquiv p a T' f).1 := by
+    (stratumHomMulEquiv p a T (v ≫ f)).val =
+      Units.map (Scheme.Γ.map v.left.op).hom.toMonoidHom (stratumHomMulEquiv p a T' f).val := by
   induction a using WithTop.recTopCoe with
   | top => exact gmHomEquiv_comp v f
   | coe i => exact rootsHomMulEquiv_comp p i v f
@@ -255,8 +255,8 @@ theorem exists_actMap_eq_of_lifts {V T : BigFppfOver 𝒞 𝒵 (Space.contains_s
   obtain ⟨ε, hε, -⟩ :=
     (isFiberedInGroupoids_weightedQuotientStack.{u, w} p).exists_isHomLift_id_comp
     (g := g) φ₂ φ₁
-  exact ⟨(chartVerticalEquiv.{u, w} p h₁ h₂ ⟨ε, hε⟩).1,
-    (chartVerticalEquiv.{u, w} p h₁ h₂ ⟨ε, hε⟩).2⟩
+  exact ⟨(chartVerticalEquiv.{u, w} p h₁ h₂ ⟨ε, hε⟩).val,
+    (chartVerticalEquiv.{u, w} p h₁ h₂ ⟨ε, hε⟩).property⟩
 
 /-- Two charts over the same base morphism have the same image in the coarse space. -/
 theorem coarseMap_eq_of_lifts (a : WithTop ℕ)
@@ -355,7 +355,7 @@ theorem existsUnique_coarse {ξ : (weightedQuotientStack.{u, w} 𝒞 k p hU).val
     rw [Category.id_comp] at e1 e2
     exact e1.symm.trans e2
   · intro V W g c z hz W' c' h hh φ hφ
-    show coarseMap p a ⟨h, hh⟩ = c' ≫ c ≫ z
+    change coarseMap p a ⟨h, hh⟩ = c' ≫ c ≫ z
     rw [← Category.assoc]
     exact hz (c' ≫ c) h hh φ (by rwa [Category.assoc])
   · intro V g hg
@@ -509,7 +509,7 @@ theorem locally_iso_of_coarseOf_eq [NeZero p] {U : BigFppfOver 𝒞 𝒵 (Space.
   have hk₁' := comp_mem_stratumSubfunctor a c hk₁
   have hk₂' := comp_mem_stratumSubfunctor a c hk₂
   let θ := (chartVerticalEquiv.{u, w} p (c ≫ k₁) (c ≫ k₂)).symm ⟨t, ht⟩
-  have hθ : (weightedQuotientStack.{u, w} 𝒞 k p hU).val.val.p.IsHomLift (𝟙 W) θ.1 := θ.2
+  have hθ : (weightedQuotientStack.{u, w} 𝒞 k p hU).val.val.p.IsHomLift (𝟙 W) θ.val := θ.property
   have l₁ : (weightedQuotientStack.{u, w} 𝒞 k p hU).val.val.p.IsHomLift (c ≫ f)
       (chartHom.{u, w} p c rfl ≫ φ₁) := inferInstance
   have l₂ : (weightedQuotientStack.{u, w} 𝒞 k p hU).val.val.p.IsHomLift (c ≫ f)
@@ -555,13 +555,13 @@ theorem isGerbeOver_coarse [NeZero p]
     refine ⟨⊤, GrothendieckTopology.top_mem _ _, fun V f _ => ?_⟩
     subst hy
     let s := coarseSection a (f ≫ y.hom)
-    refine ⟨⟨chartObj.{u, w} p s.1, (hPchart s.1).2 s.2⟩,
-      Over.homMk (eqToHom (obj_chartObj.{u, w} p s.1) ≫ f) ?_, ?_⟩
-    · show _ = coarseOf.{u, w} a hPmor hPchart ((hPchart s.1).2 s.2)
-      rw [coarseOf_chartObj.{u, w} a hPmor hPchart s.1 s.2]
+    refine ⟨⟨chartObj.{u, w} p s.val, (hPchart s.val).2 s.property⟩,
+      Over.homMk (eqToHom (obj_chartObj.{u, w} p s.val) ≫ f) ?_, ?_⟩
+    · change _ = coarseOf.{u, w} a hPmor hPchart ((hPchart s.val).2 s.property)
+      rw [coarseOf_chartObj.{u, w} a hPmor hPchart s.val s.property]
       exact (Category.assoc _ _ _).trans
         (congrArg _ (coarseMap_coarseSection p a (f ≫ y.hom)).symm)
-    · exact IsHomLift.of_fac' _ f _ (obj_chartObj.{u, w} p s.1) rfl
+    · exact IsHomLift.of_fac' _ f _ (obj_chartObj.{u, w} p s.val) rfl
         (by rw [eqToHom_refl, Category.comp_id]; rfl)
   · intro U x x' b hb
     have hb' : (Over.forget (coarseSiteObject hU a)).IsHomLift (𝟙 U) b := hb
@@ -619,7 +619,7 @@ theorem restrictUnits_comp {V V' W : BigFppfOver 𝒞 𝒵 (Space.contains_specU
     (c : V' ⟶ V) (g : V ⟶ W)
     (t : (Γ((BigFppfOver.toScheme 𝒞 𝒵 (Space.contains_specULiftZ 𝒞)).obj W, ⊤))ˣ) :
     restrictUnits (c ≫ g) t = restrictUnits c (restrictUnits g t) :=
-  Units.ext (restrict_comp c g t.1)
+  Units.ext (restrict_comp c g t.val)
 
 /-- The presheaf of points of `𝐆_m` is a sheaf. -/
 theorem isSheaf_gmPoints :
@@ -708,7 +708,7 @@ noncomputable def chartAct {W : BigFppfOver 𝒞 𝒵 (Space.contains_specULiftZ
     (h : W ⟶ totalSiteObject 𝒞 k hU)
     (t : (Γ((BigFppfOver.toScheme 𝒞 𝒵 (Space.contains_specULiftZ 𝒞)).obj W, ⊤))ˣ)
     (ht : actMap p t h = h) : chartObj.{u, w} p h ⟶ chartObj.{u, w} p h :=
-  ((chartVerticalEquiv.{u, w} p h h).symm ⟨t, ht⟩).1
+  ((chartVerticalEquiv.{u, w} p h h).symm ⟨t, ht⟩).val
 
 /-- The action of a unit on a chart object lies over the identity. -/
 instance isHomLift_chartAct {W : BigFppfOver 𝒞 𝒵 (Space.contains_specULiftZ 𝒞)}
@@ -716,7 +716,7 @@ instance isHomLift_chartAct {W : BigFppfOver 𝒞 𝒵 (Space.contains_specULift
     (t : (Γ((BigFppfOver.toScheme 𝒞 𝒵 (Space.contains_specULiftZ 𝒞)).obj W, ⊤))ˣ)
     (ht : actMap p t h = h) :
     (weightedQuotientStack.{u, w} 𝒞 k p hU).val.val.p.IsHomLift (𝟙 W) (chartAct.{u, w} h t ht) :=
-  ((chartVerticalEquiv.{u, w} p h h).symm ⟨t, ht⟩).2
+  ((chartVerticalEquiv.{u, w} p h h).symm ⟨t, ht⟩).property
 
 /-- Equal units act by equal automorphisms of a chart object. -/
 theorem chartAct_congr {W : BigFppfOver 𝒞 𝒵 (Space.contains_specULiftZ 𝒞)}
@@ -732,17 +732,17 @@ theorem chartVerticalEquiv_chartAct {W : BigFppfOver 𝒞 𝒵 (Space.contains_s
     (h : W ⟶ totalSiteObject 𝒞 k hU)
     (t : (Γ((BigFppfOver.toScheme 𝒞 𝒵 (Space.contains_specULiftZ 𝒞)).obj W, ⊤))ˣ)
     (ht : actMap p t h = h) :
-    (chartVerticalEquiv.{u, w} p h h ⟨chartAct.{u, w} h t ht, inferInstance⟩).1 = t := by
-  show (chartVerticalEquiv.{u, w} p h h ((chartVerticalEquiv.{u, w} p h h).symm ⟨t, ht⟩)).1 = t
+    (chartVerticalEquiv.{u, w} p h h ⟨chartAct.{u, w} h t ht, inferInstance⟩).val = t := by
+  change (chartVerticalEquiv.{u, w} p h h ((chartVerticalEquiv.{u, w} p h h).symm ⟨t, ht⟩)).val = t
   rw [Equiv.apply_symm_apply]
 
 /-- A vertical endomorphism of a chart object is the action of its unit. -/
 theorem eq_chartAct {W : BigFppfOver 𝒞 𝒵 (Space.contains_specULiftZ 𝒞)}
     (h : W ⟶ totalSiteObject 𝒞 k hU) (θ : chartObj.{u, w} p h ⟶ chartObj.{u, w} p h)
     (hθ : (weightedQuotientStack.{u, w} 𝒞 k p hU).val.val.p.IsHomLift (𝟙 W) θ) :
-    θ = chartAct.{u, w} h (chartVerticalEquiv.{u, w} p h h ⟨θ, hθ⟩).1
-      (chartVerticalEquiv.{u, w} p h h ⟨θ, hθ⟩).2 := by
-  show θ = ((chartVerticalEquiv.{u, w} p h h).symm (chartVerticalEquiv.{u, w} p h h ⟨θ, hθ⟩)).1
+    θ = chartAct.{u, w} h (chartVerticalEquiv.{u, w} p h h ⟨θ, hθ⟩).val
+      (chartVerticalEquiv.{u, w} p h h ⟨θ, hθ⟩).property := by
+  change θ = ((chartVerticalEquiv.{u, w} p h h).symm (chartVerticalEquiv.{u, w} p h h ⟨θ, hθ⟩)).val
   rw [Equiv.symm_apply_apply]
 
 /-- The action of units on a chart object is injective. -/
@@ -752,7 +752,7 @@ theorem chartAct_injective {W : BigFppfOver 𝒞 𝒵 (Space.contains_specULiftZ
     (ht : actMap p t h = h) (ht' : actMap p t' h = h)
     (e : chartAct.{u, w} h t ht = chartAct.{u, w} h t' ht') : t = t' := by
   rw [← chartVerticalEquiv_chartAct.{u, w} h t ht, ← chartVerticalEquiv_chartAct.{u, w} h t' ht']
-  exact congrArg (fun θ => (chartVerticalEquiv.{u, w} p h h θ).1) (Subtype.ext e)
+  exact congrArg (fun θ => (chartVerticalEquiv.{u, w} p h h θ).val) (Subtype.ext e)
 
 /-- Composing vertical morphisms of chart objects multiplies their units. -/
 theorem chartVerticalEquiv_comp' {W : BigFppfOver 𝒞 𝒵 (Space.contains_specULiftZ 𝒞)}
@@ -761,9 +761,9 @@ theorem chartVerticalEquiv_comp' {W : BigFppfOver 𝒞 𝒵 (Space.contains_spec
     (hθ : (weightedQuotientStack.{u, w} 𝒞 k p hU).val.val.p.IsHomLift (𝟙 W) θ)
     (hθ' : (weightedQuotientStack.{u, w} 𝒞 k p hU).val.val.p.IsHomLift (𝟙 W) θ')
     (hθθ' : (weightedQuotientStack.{u, w} 𝒞 k p hU).val.val.p.IsHomLift (𝟙 W) (θ ≫ θ')) :
-    (chartVerticalEquiv.{u, w} p h h'' ⟨θ ≫ θ', hθθ'⟩).1 =
-      (chartVerticalEquiv.{u, w} p h' h'' ⟨θ', hθ'⟩).1 *
-        (chartVerticalEquiv.{u, w} p h h' ⟨θ, hθ⟩).1 :=
+    (chartVerticalEquiv.{u, w} p h h'' ⟨θ ≫ θ', hθθ'⟩).val =
+      (chartVerticalEquiv.{u, w} p h' h'' ⟨θ', hθ'⟩).val *
+        (chartVerticalEquiv.{u, w} p h h' ⟨θ, hθ⟩).val :=
   chartVerticalEquiv_comp.{u, w} p ⟨θ, hθ⟩ ⟨θ', hθ'⟩
 
 /-- **Vertical morphisms of chart objects commute with the action of units.** -/
@@ -997,7 +997,7 @@ include hPmor hPchart in
 /-- **The automorphism of an object of the stratum attached to a unit of the stratum group.** -/
 noncomputable def bandHom {ξ : (weightedQuotientStack.{u, w} 𝒞 k p hU).val.val.obj} (hξ : P ξ)
     (t : baseUnits.{u, w} a ξ) : ξ ⟶ ξ :=
-  (exists_bandHom.{u, w} a hPmor hPchart hξ t.2).choose
+  (exists_bandHom.{u, w} a hPmor hPchart hξ t.property).choose
 
 /-- The automorphism attached to a unit lies over the identity. -/
 instance isHomLift_bandHom {ξ : (weightedQuotientStack.{u, w} 𝒞 k p hU).val.val.obj} (hξ : P ξ)
@@ -1005,20 +1005,22 @@ instance isHomLift_bandHom {ξ : (weightedQuotientStack.{u, w} 𝒞 k p hU).val.
     (weightedQuotientStack.{u, w} 𝒞 k p hU).val.val.p.IsHomLift
       (𝟙 ((weightedQuotientStack.{u, w} 𝒞 k p hU).val.val.p.obj ξ))
       (bandHom.{u, w} a hPmor hPchart hξ t) :=
-  (exists_bandHom.{u, w} a hPmor hPchart hξ t.2).choose_spec.1
+  (exists_bandHom.{u, w} a hPmor hPchart hξ t.property).choose_spec.1
 
 /-- The automorphism attached to a unit `t` satisfies `IsBandHom` for `t`. -/
 theorem isBandHom_bandHom {ξ : (weightedQuotientStack.{u, w} 𝒞 k p hU).val.val.obj} (hξ : P ξ)
-    (t : baseUnits.{u, w} a ξ) : IsBandHom.{u, w} a t.2 (bandHom.{u, w} a hPmor hPchart hξ t) :=
-  (exists_bandHom.{u, w} a hPmor hPchart hξ t.2).choose_spec.2
+    (t : baseUnits.{u, w} a ξ) : IsBandHom.{u, w} a t.property (bandHom.{u, w} a hPmor
+        hPchart hξ t) :=
+  (exists_bandHom.{u, w} a hPmor hPchart hξ t.property).choose_spec.2
 
 /-- A vertical endomorphism satisfying `IsBandHom` for `t` is the automorphism attached to `t`. -/
 theorem eq_bandHom {ξ : (weightedQuotientStack.{u, w} 𝒞 k p hU).val.val.obj} (hξ : P ξ)
     (t : baseUnits.{u, w} a ξ) (m : ξ ⟶ ξ)
     [(weightedQuotientStack.{u, w} 𝒞 k p hU).val.val.p.IsHomLift
       (𝟙 ((weightedQuotientStack.{u, w} 𝒞 k p hU).val.val.p.obj ξ)) m]
-    (hm : IsBandHom.{u, w} a t.2 m) : m = bandHom.{u, w} a hPmor hPchart hξ t :=
-  bandHom_ext.{u, w} a hPmor hPchart hξ t.2 hm (isBandHom_bandHom.{u, w} a hPmor hPchart hξ t)
+    (hm : IsBandHom.{u, w} a t.property m) : m = bandHom.{u, w} a hPmor hPchart hξ t :=
+  bandHom_ext.{u, w} a hPmor hPchart hξ t.property hm (isBandHom_bandHom.{u, w} a hPmor
+      hPchart hξ t)
 
 /-- The automorphism attached to `t * t'` is the composite of those attached to `t` and `t'`. -/
 theorem bandHom_mul {ξ : (weightedQuotientStack.{u, w} 𝒞 k p hU).val.val.obj} (hξ : P ξ)
@@ -1027,24 +1029,28 @@ theorem bandHom_mul {ξ : (weightedQuotientStack.{u, w} 𝒞 k p hU).val.val.obj
       bandHom.{u, w} a hPmor hPchart hξ t ≫ bandHom.{u, w} a hPmor hPchart hξ t' := by
   refine (eq_bandHom.{u, w} a hPmor hPchart hξ _ _ fun V g h hh φ hφ => ?_).symm
   have := hφ
-  have hfix : actMap p (restrictUnits g t.1 * restrictUnits g t'.1) h = h := by
+  have hfix : actMap p (restrictUnits g t.val * restrictUnits g t'.val) h = h := by
     rw [← map_mul]
-    exact actMap_restrictUnits.{u, w} a (t * t').2 g hh
-  have e : restrictUnits g (t * t').1 = restrictUnits g t.1 * restrictUnits g t'.1 := map_mul _ _ _
+    exact actMap_restrictUnits.{u, w} a (t * t').property g hh
+  have e : restrictUnits g (t * t').val = restrictUnits g t.val * restrictUnits g t'.val :=
+    map_mul _ _ _
   calc φ ≫ bandHom.{u, w} a hPmor hPchart hξ t ≫ bandHom.{u, w} a hPmor hPchart hξ t'
       = (φ ≫ bandHom.{u, w} a hPmor hPchart hξ t) ≫ bandHom.{u, w} a hPmor hPchart hξ t' :=
         (Category.assoc _ _ _).symm
-    _ = (chartAct.{u, w} h (restrictUnits g t.1) (actMap_restrictUnits.{u, w} a t.2 g hh) ≫ φ) ≫
+    _ = (chartAct.{u, w} h (restrictUnits g t.val)
+        (actMap_restrictUnits.{u, w} a t.property g hh) ≫ φ) ≫
           bandHom.{u, w} a hPmor hPchart hξ t' :=
         congrArg (· ≫ _) (isBandHom_bandHom.{u, w} a hPmor hPchart hξ t g h hh φ hφ)
-    _ = chartAct.{u, w} h (restrictUnits g t.1) (actMap_restrictUnits.{u, w} a t.2 g hh) ≫
+    _ = chartAct.{u, w} h (restrictUnits g t.val) (actMap_restrictUnits.{u, w} a t.property g hh) ≫
           (φ ≫ bandHom.{u, w} a hPmor hPchart hξ t') := Category.assoc _ _ _
-    _ = chartAct.{u, w} h (restrictUnits g t.1) (actMap_restrictUnits.{u, w} a t.2 g hh) ≫
-          (chartAct.{u, w} h (restrictUnits g t'.1) (actMap_restrictUnits.{u, w} a t'.2 g hh) ≫
+    _ = chartAct.{u, w} h (restrictUnits g t.val) (actMap_restrictUnits.{u, w} a t.property g hh) ≫
+          (chartAct.{u, w} h (restrictUnits g t'.val)
+              (actMap_restrictUnits.{u, w} a t'.property g hh) ≫
             φ) :=
         congrArg (_ ≫ ·) (isBandHom_bandHom.{u, w} a hPmor hPchart hξ t' g h hh φ hφ)
-    _ = (chartAct.{u, w} h (restrictUnits g t.1) (actMap_restrictUnits.{u, w} a t.2 g hh) ≫
-          chartAct.{u, w} h (restrictUnits g t'.1) (actMap_restrictUnits.{u, w} a t'.2 g hh)) ≫
+    _ = (chartAct.{u, w} h (restrictUnits g t.val) (actMap_restrictUnits.{u, w} a t.property g hh) ≫
+          chartAct.{u, w} h (restrictUnits g t'.val)
+              (actMap_restrictUnits.{u, w} a t'.property g hh)) ≫
             φ := (Category.assoc _ _ _).symm
     _ = _ := congrArg (· ≫ φ) ((chartAct_comp.{u, w} h _ _ _ _ hfix).trans
         (chartAct_congr.{u, w} h e.symm _ _))
@@ -1055,7 +1061,7 @@ theorem bandHom_one {ξ : (weightedQuotientStack.{u, w} 𝒞 k p hU).val.val.obj
   have : (weightedQuotientStack.{u, w} 𝒞 k p hU).val.val.p.IsHomLift
       (𝟙 ((weightedQuotientStack.{u, w} 𝒞 k p hU).val.val.p.obj ξ)) (𝟙 ξ) := IsHomLift.id rfl
   refine (eq_bandHom.{u, w} a hPmor hPchart hξ _ _ fun V g h hh φ hφ => ?_).symm
-  have e : restrictUnits g (1 : baseUnits.{u, w} a ξ).1 = 1 := map_one _
+  have e : restrictUnits g (1 : baseUnits.{u, w} a ξ).val = 1 := map_one _
   exact (Category.comp_id φ).trans ((Category.id_comp φ).symm.trans (congrArg (· ≫ φ)
     ((chartAct_one.{u, w} h (by rw [actMap_one])).symm.trans
       (chartAct_congr.{u, w} h e.symm _ _))))
@@ -1069,17 +1075,17 @@ theorem bandHom_comm {ξ : (weightedQuotientStack.{u, w} 𝒞 k p hU).val.val.ob
   rw [← bandHom_mul, mul_comm]
 
 /-- The automorphism of an object of the stratum, in the stratum, attached to a unit. -/
-noncomputable def bandAut (x : P.FullSubcategory) (t : baseUnits.{u, w} a x.obj) : Aut x where
-  hom := ObjectProperty.homMk (bandHom.{u, w} a hPmor hPchart x.property t)
-  inv := ObjectProperty.homMk (bandHom.{u, w} a hPmor hPchart x.property t⁻¹)
-  hom_inv_id := ObjectProperty.hom_ext _ (by
-    change bandHom.{u, w} a hPmor hPchart x.property t ≫
-      bandHom.{u, w} a hPmor hPchart x.property t⁻¹ = 𝟙 x.obj
-    rw [← bandHom_mul, mul_inv_cancel, bandHom_one])
-  inv_hom_id := ObjectProperty.hom_ext _ (by
-    change bandHom.{u, w} a hPmor hPchart x.property t⁻¹ ≫
-      bandHom.{u, w} a hPmor hPchart x.property t = 𝟙 x.obj
-    rw [← bandHom_mul, inv_mul_cancel, bandHom_one])
+noncomputable def bandAut (x : P.FullSubcategory) (t : baseUnits.{u, w} a x.obj) : Aut x := .of
+  { hom := ObjectProperty.homMk (bandHom.{u, w} a hPmor hPchart x.property t)
+    inv := ObjectProperty.homMk (bandHom.{u, w} a hPmor hPchart x.property t⁻¹)
+    hom_inv_id := ObjectProperty.hom_ext _ (by
+      change bandHom.{u, w} a hPmor hPchart x.property t ≫
+        bandHom.{u, w} a hPmor hPchart x.property t⁻¹ = 𝟙 x.obj
+      rw [← bandHom_mul, mul_inv_cancel, bandHom_one])
+    inv_hom_id := ObjectProperty.hom_ext _ (by
+      change bandHom.{u, w} a hPmor hPchart x.property t⁻¹ ≫
+        bandHom.{u, w} a hPmor hPchart x.property t = 𝟙 x.obj
+      rw [← bandHom_mul, inv_mul_cancel, bandHom_one]) }
 
 /-- **The band of the stratum, from units to automorphisms.** -/
 noncomputable def bandMonoidHom (x : P.FullSubcategory) :
@@ -1092,10 +1098,10 @@ noncomputable def bandMonoidHom (x : P.FullSubcategory) :
     rw [IsHomLift.fac' _ (𝟙 ((weightedQuotientStack.{u, w} 𝒞 k p hU).val.val.p.obj x.obj))
       (bandHom.{u, w} a hPmor hPchart x.property t)]
     simp⟩
-  map_one' := Subtype.ext (Aut.ext (ObjectProperty.hom_ext _
-    (bandHom_one.{u, w} a hPmor hPchart x.property)))
-  map_mul' t t' := Subtype.ext (Aut.ext (ObjectProperty.hom_ext _
-    (bandHom_comm.{u, w} a hPmor hPchart x.property t t')))
+  map_one' := Subtype.ext (Aut.ext (Iso.ext (ObjectProperty.hom_ext _
+    (bandHom_one.{u, w} a hPmor hPchart x.property))))
+  map_mul' t t' := Subtype.ext (Aut.ext (Iso.ext (ObjectProperty.hom_ext _
+    (bandHom_comm.{u, w} a hPmor hPchart x.property t t'))))
 
 /-- Membership in the stratum group is local. -/
 theorem mem_stratumUnits_of_locally {T : BigFppfOver 𝒞 𝒵 (Space.contains_specULiftZ 𝒞)}
@@ -1106,9 +1112,9 @@ theorem mem_stratumUnits_of_locally {T : BigFppfOver 𝒞 𝒵 (Space.contains_s
   induction a using WithTop.recTopCoe with
   | top => exact Subgroup.mem_top t
   | coe i =>
-    show t ^ p ^ i = 1
+    change t ^ p ^ i = 1
     refine units_ext_of_locally hR (fun V g hg => ?_)
-    show Units.map _ (t ^ p ^ i) = Units.map _ 1
+    change Units.map _ (t ^ p ^ i) = Units.map _ 1
     rw [map_pow, map_one]
     exact h g hg
 
@@ -1162,7 +1168,7 @@ theorem exists_autRel {ξ : (weightedQuotientStack.{u, w} 𝒞 k p hU).val.val.o
     ∃ s, s ∈ stratumUnits p a ∧ AutRel.{u, w} a m g s := by
   have hp := isFiberedInGroupoids_weightedQuotientStack.{u, w} p (𝒞 := 𝒞) (k := k) (hU := hU)
   obtain ⟨ε, hε, hεφ⟩ := hp.exists_isHomLift_id_comp (g := g) φ₀ (φ₀ ≫ m)
-  have hs0 := (chartVerticalEquiv.{u, w} p h₀ h₀ ⟨ε, hε⟩).2
+  have hs0 := (chartVerticalEquiv.{u, w} p h₀ h₀ ⟨ε, hε⟩).property
   have hsm := mem_stratumUnits_of_actMap_eq_self a hh₀ hs0
   refine ⟨_, hsm, fun W c h hh φ hφ => ?_⟩
   have := hφ
@@ -1174,7 +1180,7 @@ theorem exists_autRel {ξ : (weightedQuotientStack.{u, w} 𝒞 k p hU).val.val.o
   have hχ : (weightedQuotientStack.{u, w} 𝒞 k p hU).val.val.p.IsHomLift c
       (θ ≫ chartHom.{u, w} p c (rfl : c ≫ h₀ = c ≫ h₀)) := inferInstance
   have key := comp_chartAct.{u, w} (θ ≫ chartHom.{u, w} p c (rfl : c ≫ h₀ = c ≫ h₀))
-    (chartVerticalEquiv.{u, w} p h₀ h₀ ⟨ε, hε⟩).1 hs0 hfix
+    (chartVerticalEquiv.{u, w} p h₀ h₀ ⟨ε, hε⟩).val hs0 hfix
   rw [← eq_chartAct.{u, w} h₀ ε hε] at key
   calc φ ≫ m = (θ ≫ chartHom.{u, w} p c rfl) ≫ φ₀ ≫ m := by
         rw [← hθφ, Category.assoc, Category.assoc, Category.assoc]
@@ -1240,7 +1246,7 @@ automorphisms attached to `t` and `t'`, then `t` is the restriction of `t'` alon
 theorem eq_restrictUnits_of_comp_eq {x y : (weightedQuotientStack.{u, w} 𝒞 k p hU).val.val.obj}
     (hx : P x) (hy : P y) (f : x ⟶ y) (t : baseUnits.{u, w} a x) (t' : baseUnits.{u, w} a y)
     (hf : bandHom.{u, w} a hPmor hPchart hx t ≫ f = f ≫ bandHom.{u, w} a hPmor hPchart hy t') :
-    t.1 = restrictUnits ((weightedQuotientStack.{u, w} 𝒞 k p hU).val.val.p.map f) t'.1 := by
+    t.val = restrictUnits ((weightedQuotientStack.{u, w} 𝒞 k p hU).val.val.p.map f) t'.val := by
   obtain ⟨R, hR, hch⟩ := exists_covering_chart_mem.{u, w} a
     (mem_stratumSubfunctor_of_chart.{u, w} a hPmor hPchart hx)
   refine units_ext_of_locally hR (fun V g hg => ?_)
@@ -1249,8 +1255,9 @@ theorem eq_restrictUnits_of_comp_eq {x y : (weightedQuotientStack.{u, w} 𝒞 k 
       (g ≫ (weightedQuotientStack.{u, w} 𝒞 k p hU).val.val.p.map f) (φ ≫ f) := inferInstance
   have e1 := isBandHom_bandHom.{u, w} a hPmor hPchart hx t g h hh φ hφ
   have e2 := isBandHom_bandHom.{u, w} a hPmor hPchart hy t' _ h hh (φ ≫ f) hφf
-  have e3 : chartAct.{u, w} h (restrictUnits g t.1) (actMap_restrictUnits.{u, w} a t.2 g hh) ≫
-      φ ≫ f = chartAct.{u, w} h _ (actMap_restrictUnits.{u, w} a t'.2
+  have e3 : chartAct.{u, w} h (restrictUnits g t.val)
+      (actMap_restrictUnits.{u, w} a t.property g hh) ≫
+      φ ≫ f = chartAct.{u, w} h _ (actMap_restrictUnits.{u, w} a t'.property
         (g ≫ (weightedQuotientStack.{u, w} 𝒞 k p hU).val.val.p.map f) hh) ≫ φ ≫ f :=
     (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ f) e1.symm).trans
       ((Category.assoc _ _ _).trans ((congrArg (φ ≫ ·) hf).trans
@@ -1261,7 +1268,7 @@ theorem eq_restrictUnits_of_comp_eq {x y : (weightedQuotientStack.{u, w} 𝒞 k 
 
 /-- The underlying morphism of `bandMonoidHom x t` is the automorphism attached to `t`. -/
 theorem bandMonoidHom_apply_hom (x : P.FullSubcategory) (t : baseUnits.{u, w} a x.obj) :
-    ((bandMonoidHom.{u, w} a hPmor hPchart x t).1 : Aut x).hom.hom =
+    ((bandMonoidHom.{u, w} a hPmor hPchart x t).val : Aut x).asIso.hom.hom =
       bandHom.{u, w} a hPmor hPchart x.property t :=
   rfl
 
@@ -1269,21 +1276,21 @@ theorem bandMonoidHom_apply_hom (x : P.FullSubcategory) (t : baseUnits.{u, w} a 
 `bandMonoidHom x t`. -/
 theorem bandMonoidHom_eq_of (x : P.FullSubcategory) (t : baseUnits.{u, w} a x.obj)
     (α : (P.ι ⋙ (weightedQuotientStack.{u, w} 𝒞 k p hU).val.val.p).verticalAut x)
-    (h : bandHom.{u, w} a hPmor hPchart x.property t = (α.1 : Aut x).hom.hom) :
+    (h : bandHom.{u, w} a hPmor hPchart x.property t = (α.val : Aut x).asIso.hom.hom) :
     bandMonoidHom.{u, w} a hPmor hPchart x t = α :=
-  Subtype.ext (Aut.ext (ObjectProperty.hom_ext _ h))
+  Subtype.ext (Aut.ext (Iso.ext (ObjectProperty.hom_ext _ h)))
 
 /-- Every vertical automorphism of an object of the stratum is the automorphism attached to some
 unit of the stratum group. -/
 theorem exists_bandHom_eq_of_vertical (x : P.FullSubcategory)
     (α : (P.ι ⋙ (weightedQuotientStack.{u, w} 𝒞 k p hU).val.val.p).verticalAut x) :
     ∃ t : baseUnits.{u, w} a x.obj,
-      bandHom.{u, w} a hPmor hPchart x.property t = (α.1 : Aut x).hom.hom := by
-  have hc : (weightedQuotientStack.{u, w} 𝒞 k p hU).val.val.p.map (α.1 : Aut x).hom.hom =
+      bandHom.{u, w} a hPmor hPchart x.property t = (α.val : Aut x).asIso.hom.hom := by
+  have hc : (weightedQuotientStack.{u, w} 𝒞 k p hU).val.val.p.map (α.val : Aut x).asIso.hom.hom =
       𝟙 ((weightedQuotientStack.{u, w} 𝒞 k p hU).val.val.p.obj x.obj) :=
     Functor.verticalAut.cond α
   have hα := IsHomLift.map (p := (weightedQuotientStack.{u, w} 𝒞 k p hU).val.val.p)
-    (α.1 : Aut x).hom.hom
+    (α.val : Aut x).asIso.hom.hom
   rw [hc] at hα
   exact exists_bandHom_eq.{u, w} a hPmor hPchart x.property _
 
@@ -1292,7 +1299,7 @@ theorem bijective_bandMonoidHom (x : P.FullSubcategory) :
     Function.Bijective (bandMonoidHom.{u, w} a hPmor hPchart x) := by
   refine ⟨fun t t' e => bandHom_injective.{u, w} a hPmor hPchart x.property
     (((bandMonoidHom_apply_hom.{u, w} a hPmor hPchart x t).symm.trans
-      (congrArg (fun α => (α.1 : Aut x).hom.hom) e)).trans
+      (congrArg (fun α => (α.val : Aut x).asIso.hom.hom) e)).trans
       (bandMonoidHom_apply_hom.{u, w} a hPmor hPchart x t')),
     fun α => (exists_bandHom_eq_of_vertical.{u, w} a hPmor hPchart x α).imp
       fun t ht => bandMonoidHom_eq_of.{u, w} a hPmor hPchart x t α ht⟩
@@ -1316,8 +1323,8 @@ theorem bandHom_band_symm [NeZero p] (x : P.FullSubcategory)
     (α : (P.ι ⋙ (weightedQuotientStack.{u, w} 𝒞 k p hU).val.val.p).verticalAut x) :
     bandHom.{u, w} a hPmor hPchart x.property
         ((MulEquiv.ofBijective _ (bijective_bandMonoidHom.{u, w} a hPmor hPchart x)).symm α) =
-      (α.1 : Aut x).hom.hom :=
-  congrArg (fun β => (β.1 : Aut x).hom.hom)
+      (α.val : Aut x).asIso.hom.hom :=
+  congrArg (fun β => (β.val : Aut x).asIso.hom.hom)
     ((MulEquiv.ofBijective _ (bijective_bandMonoidHom.{u, w} a hPmor hPchart x)).apply_symm_apply α)
 
 
@@ -1326,7 +1333,7 @@ include hPmor hPchart in
 theorem band_naturality [NeZero p] (x y : P.FullSubcategory) (f : x ⟶ y)
     (α : (P.ι ⋙ (weightedQuotientStack.{u, w} 𝒞 k p hU).val.val.p).verticalAut x)
     (β : (P.ι ⋙ (weightedQuotientStack.{u, w} 𝒞 k p hU).val.val.p).verticalAut y)
-    (h : (α : Aut x).hom ≫ f = f ≫ (β : Aut y).hom) :
+    (h : (α : Aut x).asIso.hom ≫ f = f ≫ (β : Aut y).asIso.hom) :
     Over.Hom.left (band.{u, w} a hPmor hPchart x α) =
       ((P.ι ⋙ (weightedQuotientStack.{u, w} 𝒞 k p hU).val.val.p).map f).left.hom ≫
         Over.Hom.left (band.{u, w} a hPmor hPchart y β) := by
@@ -1336,7 +1343,7 @@ theorem band_naturality [NeZero p] (x y : P.FullSubcategory) (f : x ⟶ y)
         ((MulEquiv.ofBijective _ (bijective_bandMonoidHom.{u, w} a hPmor hPchart x)).symm α) ≫
         f.hom = f.hom ≫ bandHom.{u, w} a hPmor hPchart y.property
         ((MulEquiv.ofBijective _ (bijective_bandMonoidHom.{u, w} a hPmor hPchart y)).symm β) := by
-    have h' : (α.1 : Aut x).hom.hom ≫ f.hom = f.hom ≫ (β.1 : Aut y).hom.hom :=
+    have h' : (α.val : Aut x).asIso.hom.hom ≫ f.hom = f.hom ≫ (β.val : Aut y).asIso.hom.hom :=
       congrArg InducedCategory.Hom.hom h
     exact (congrArg (· ≫ f.hom) hx).trans (h'.trans (congrArg (f.hom ≫ ·) hy.symm))
   have ht := eq_restrictUnits_of_comp_eq.{u, w} a hPmor hPchart x.property y.property f.hom _ _ hf

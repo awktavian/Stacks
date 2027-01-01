@@ -34,6 +34,10 @@ pushforward, which preserves colimits because it is an equivalence.
 * [Stacks Project, Tag 03DN](https://stacks.math.columbia.edu/tag/03DN)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits SheafOfModules
@@ -49,33 +53,35 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 restriction of `M|_Y` to `V` give generating sections of the restriction of `M` to the composite
 chart `f ∘ V`, indexed by the same type. -/
 def generatingSectionsOverPostcomp {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (hf : IsEtale B S hS f.hom) (M : Modules.{u, u} B S hS X.1 X.2)
-    (V : (smallEtaleRingedSite B S hS Y.1 Y.2).C)
+    (hf : IsEtale B S hS f.hom) (M : Modules.{u, u} B S hS X.obj X.property)
+    (V : (smallEtaleRingedSite B S hS Y.obj Y.property).C)
     (σ : (((etaleModulePullback B S hS f hf).obj M).over V).GeneratingSections) :
     (M.over ((ringedSitePostcomp B S hS f hf).obj V)).GeneratingSections :=
   let E : Over V ≌ Over ((ringedSitePostcomp B S hS f hf).obj V) :=
     SmallEtale.postcompOverEquivalence B S hS f hf V
-  have hc1 : E.functor.IsContinuous ((smallEtaleRingedSite B S hS Y.1 Y.2).J.over V)
-      ((smallEtaleRingedSite B S hS X.1 X.2).J.over
+  have hc1 : E.functor.IsContinuous ((smallEtaleRingedSite B S hS Y.obj Y.property).J.over V)
+      ((smallEtaleRingedSite B S hS X.obj X.property).J.over
         ((ringedSitePostcomp B S hS f hf).obj V)) :=
     SmallEtale.isContinuous_overPostcomp B S hS f hf V
   have hc2 : E.inverse.IsContinuous
-      ((smallEtaleRingedSite B S hS X.1 X.2).J.over
+      ((smallEtaleRingedSite B S hS X.obj X.property).J.over
         ((ringedSitePostcomp B S hS f hf).obj V))
-      ((smallEtaleRingedSite B S hS Y.1 Y.2).J.over V) :=
+      ((smallEtaleRingedSite B S hS Y.obj Y.property).J.over V) :=
     SmallEtale.isContinuous_postcompOverInverse B S hS f hf V
-  let RY := (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)
-  let RX := (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
+  let RY := (Stacks.SheafOfModules.Tensor.ringSheaf
+      (smallEtaleRingedSite B S hS Y.obj Y.property).O)
+  let RX := (Stacks.SheafOfModules.Tensor.ringSheaf
+      (smallEtaleRingedSite B S hS X.obj X.property).O)
   let φ : RY.over V ⟶ (E.functor.sheafPushforwardContinuous RingCat.{u}
-      ((smallEtaleRingedSite B S hS Y.1 Y.2).J.over V)
-      ((smallEtaleRingedSite B S hS X.1 X.2).J.over
+      ((smallEtaleRingedSite B S hS Y.obj Y.property).J.over V)
+      ((smallEtaleRingedSite B S hS X.obj X.property).J.over
         ((ringedSitePostcomp B S hS f hf).obj V))).obj
       (RX.over ((ringedSitePostcomp B S hS f hf).obj V)) := 𝟙 _
   let ψ : RX.over ((ringedSitePostcomp B S hS f hf).obj V) ⟶
       (E.inverse.sheafPushforwardContinuous RingCat.{u}
-        ((smallEtaleRingedSite B S hS X.1 X.2).J.over
+        ((smallEtaleRingedSite B S hS X.obj X.property).J.over
           ((ringedSitePostcomp B S hS f hf).obj V))
-        ((smallEtaleRingedSite B S hS Y.1 Y.2).J.over V)).obj (RY.over V) := 𝟙 _
+        ((smallEtaleRingedSite B S hS Y.obj Y.property).J.over V)).obj (RY.over V) := 𝟙 _
   have H₁ : Functor.whiskerRight (NatTrans.op E.counit)
       (RX.over ((ringedSitePostcomp B S hS f hf).obj V)).obj =
       ψ.hom ≫ E.inverse.op.whiskerLeft φ.hom := by
@@ -106,8 +112,8 @@ def generatingSectionsOverPostcomp {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
 /-- The generating sections transferred to the composite chart are finite when the given ones
 are. -/
 instance generatingSectionsOverPostcomp_isFiniteType {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (hf : IsEtale B S hS f.hom) (M : Modules.{u, u} B S hS X.1 X.2)
-    (V : (smallEtaleRingedSite B S hS Y.1 Y.2).C)
+    (hf : IsEtale B S hS f.hom) (M : Modules.{u, u} B S hS X.obj X.property)
+    (V : (smallEtaleRingedSite B S hS Y.obj Y.property).C)
     (σ : (((etaleModulePullback B S hS f hf).obj M).over V).GeneratingSections)
     [σ.IsFiniteType] : (generatingSectionsOverPostcomp B S hS f hf M V σ).IsFiniteType :=
   ⟨inferInstanceAs (Finite σ.I)⟩
@@ -120,8 +126,8 @@ variable {I : Type u} {X : AlgebraicSpaces B S hS} (Yi : I → AlgebraicSpaces B
 /-- **An `𝒪_X`-module whose étale restriction to every member of a cover-dense family is of
 finite type is of finite type.** -/
 theorem isFiniteType_of_forall_etaleModulePullback
-    [(memberFunctor B S hS Yi f hf).IsCoverDense (SmallEtale.topology B S hS X.1)]
-    (M : Modules.{u, u} B S hS X.1 X.2)
+    [(memberFunctor B S hS Yi f hf).IsCoverDense (SmallEtale.topology B S hS X.obj)]
+    (M : Modules.{u, u} B S hS X.obj X.property)
     (h : ∀ i, ((etaleModulePullback.{u, u} B S hS (f i) (hf i)).obj M).IsFiniteType) :
     M.IsFiniteType := by
   classical
@@ -129,16 +135,16 @@ theorem isFiniteType_of_forall_etaleModulePullback
     SheafOfModules.IsFiniteType.exists_localGeneratorsData.{u}
       ((etaleModulePullback.{u, u} B S hS (f i) (hf i)).obj M)
   let J := Σ i : I, (q i).I
-  let Z (z : J) : (smallEtaleRingedSite B S hS X.1 X.2).C :=
+  let Z (z : J) : (smallEtaleRingedSite B S hS X.obj X.property).C :=
     (ringedSitePostcomp B S hS (f z.1) (hf z.1)).obj ((q z.1).X z.2)
   let gens (z : J) : (M.over (Z z)).GeneratingSections :=
     generatingSectionsOverPostcomp B S hS (f z.1) (hf z.1) M ((q z.1).X z.2)
       ((q z.1).generators z.2)
   refine ⟨⟨{ I := J, X := Z, coversTop := ?_, generators := gens }, ⟨fun z => ?_⟩⟩⟩
   · intro W
-    refine (smallEtaleRingedSite B S hS X.1 X.2).J.transitive
+    refine (smallEtaleRingedSite B S hS X.obj X.property).J.transitive
       ((memberFunctor B S hS Yi f hf).is_cover_of_isCoverDense
-        (SmallEtale.topology B S hS X.1) W) _ ?_
+        (SmallEtale.topology B S hS X.obj) W) _ ?_
     intro W' g hg
     obtain ⟨⟨p, a, -, -⟩⟩ := hg
     have hpush := (SmallEtale.coverPreserving_smallEtalePostcomp B S hS (f p.1)
@@ -150,9 +156,9 @@ theorem isFiniteType_of_forall_etaleModulePullback
       obtain ⟨k, ⟨b⟩⟩ := (Sieve.mem_ofObjects_iff _ _).mp hr₀
       exact (Sieve.mem_ofObjects_iff _ _).2
         ⟨⟨p.1, k⟩, ⟨c ≫ (ringedSitePostcomp B S hS (f p.1) (hf p.1)).map b⟩⟩
-    have hobj := (smallEtaleRingedSite B S hS X.1 X.2).J.superset_covering hle hpush
-    have hα := (smallEtaleRingedSite B S hS X.1 X.2).J.pullback_stable a hobj
-    refine (smallEtaleRingedSite B S hS X.1 X.2).J.superset_covering ?_ hα
+    have hobj := (smallEtaleRingedSite B S hS X.obj X.property).J.superset_covering hle hpush
+    have hα := (smallEtaleRingedSite B S hS X.obj X.property).J.pullback_stable a hobj
+    refine (smallEtaleRingedSite B S hS X.obj X.property).J.superset_covering ?_ hα
     intro T b hb
     obtain ⟨k, ⟨c⟩⟩ := (Sieve.mem_ofObjects_iff _ _).mp hb
     exact (Sieve.mem_ofObjects_iff _ _).2 ⟨k, ⟨c⟩⟩

@@ -31,8 +31,8 @@ and in particular `f_*(c₁(f^*ℒ) ∩ [X]) = c₁(ℒ) ∩ f_*[X]` in `CH_{n-1
 * `AlgebraicGeometry.Space.properCyclePushforward_eq_zsmul_of_forall_primeDivisor`: a proper
   pushforward of `k`-cycles with `dim_δ(Y) = k + 1` is determined by its coefficients at the
   prime divisors of `Y`.
-* `AlgebraicGeometry.Space.properCyclePushforward_canonicalDivisorCycle_pullback`: Stacks 0EQS,
-  first conclusion, for the Weil divisors at the canonical generators.
+* `AlgebraicGeometry.Space.properCyclePushforward_canonicalDivisorCycle_pullback`: the cycle
+  identity of Stacks 0EQS for the Weil divisors at the canonical generators.
 * `AlgebraicGeometry.Space.properCyclePushforward_canonicalDivisorCycleAt_pullback`: the same,
   graded by `k` with `dim_δ = k + 1`.
 * `AlgebraicGeometry.Space.properCyclePushforward_sectionWeilDivisor_pullback`: Stacks 0EQS, both
@@ -54,6 +54,13 @@ read on `A_𝔭` and the `B_𝔮`, and the identity is the ring-theoretic
 `d` the generic rank of `B` over `A`, which is `[R(X) : R(Y)]` by the generic fibre square of
 `f` (`AlgebraicGeometry.Space.length_localizedModule_chartRing_eq_functionFieldDegree_mul`). This
 is a norm-free form of Stacks 0EQ4.
+
+The reductions in `StacksFrontier.AlgebraicGeometry.Spaces.Chow.ProperPushforwardOfDivisor`
+(`AlgebraicGeometry.Space.properPushforward_divisorCycleOfSection` and its companions) take a
+free module and section on `X` and assume the first conclusion coefficientwise, as
+`AlgebraicGeometry.Space.ProperPushforwardNormRule`; they are not Stacks 0EQS. Here `f^*ℒ` and
+`f^*s` are the actual pullbacks and that coefficient identity is proved, so
+`AlgebraicGeometry.Space.properCyclePushforward_sectionWeilDivisor_pullback` carries the tag.
 
 ## References
 
@@ -198,7 +205,7 @@ theorem canonicalDivisorCycle_apply_of_codimension_eq_one
       W.krullDimLE_genericHenselianLocalRing D.site D.base D.base_mem hZ.1
         (isDecentSpace_of_isGood D sZ hZ) hintZ
         (hasEtaleLocalProperty_isLocallyNoetherian_of_isGood D sZ hZ)
-    (canonicalDivisorCycle D sZ hZ hintZ L hL s hs hn).1 W =
+    (canonicalDivisorCycle D sZ hZ hintZ L hL s hs hn).val W =
       orderOfVanishingSection.{u, u} D.site D.base D.base_mem hZ.1 (isDecentSpace_of_isGood D sZ hZ)
         (W.toPrimeDivisor D.site D.base D.base_mem hZ.1 h) L s
         ((W.toPrimeDivisor D.site D.base D.base_mem hZ.1 h).canonicalLocalRatio D.site D.base
@@ -207,7 +214,7 @@ theorem canonicalDivisorCycle_apply_of_codimension_eq_one
   unfold canonicalDivisorCycle
   rw [divisorCycleOfSection_coe]
   unfold divisorCycleCoefficients
-  rw [dif_pos h]
+  rw [dite_eq_left h]
   rfl
 
 end Coefficient
@@ -245,10 +252,10 @@ theorem finsum_canonicalDivisorCycle_pullback_mul_properCycleMult_eq {f : X ⟶ 
             hPull σ)
           (isRegularMeromorphicSection_pullbackMeromorphicSection D.site D.base D.base_mem
             (goodSpacesHom D sX hX sY hY f) hPull L
-            (Stacks.SheafOfModules.IsInvertible.toAlgebraicGeometry _ _ _ hL) σ hσ) hnX).1 Z *
+            (Stacks.SheafOfModules.IsInvertible.toAlgebraicGeometry _ _ _ hL) σ hσ) hnX).val Z *
           properCycleMult D sX hX sY hY f Z (W.toIntegralClosedSubspace D.site D.base D.base_mem) =
       (functionFieldDegreeAtGenericPoint D sX hX sY hY hintX f : ℤ) *
-        (canonicalDivisorCycle D sY hY hintY L hL σ hσ hnY).1
+        (canonicalDivisorCycle D sY hY hintY L hL σ hσ hnY).val
           (W.toIntegralClosedSubspace D.site D.base D.base_mem) := by
   classical
   have hXdec := D.isDecentSpace_of_isGood sX hX
@@ -269,7 +276,7 @@ theorem finsum_canonicalDivisorCycle_pullback_mul_properCycleMult_eq {f : X ⟶ 
     (pullbackMeromorphicSection D.site D.base D.base_mem φ L hPull σ)
     (isRegularMeromorphicSection_pullbackMeromorphicSection D.site D.base D.base_mem φ hPull L
       (Stacks.SheafOfModules.IsInvertible.toAlgebraicGeometry _ _ _ hL) σ hσ) hnX
-  have hα : ∀ Z, c.1 Z ≠ 0 → deltaDimension D sX Z = n - 1 := fun Z hZ => c.2.2 Z hZ
+  have hα : ∀ Z, c.val Z ≠ 0 → deltaDimension D sX Z = n - 1 := fun Z hZ => c.property.2 Z hZ
   set W' := W.toIntegralClosedSubspace D.site D.base D.base_mem
   have hW'cod := W.codimension_integralClosedSubspaceSupport D.site D.base D.base_mem hY.1
   have hW' : deltaDimension D sY W' = n - 1 :=
@@ -278,20 +285,20 @@ theorem finsum_canonicalDivisorCycle_pullback_mul_properCycleMult_eq {f : X ⟶ 
       W.genericPoint D.site D.base D.base_mem Y :=
     (W'.isGenericPoint_ambientGenericPoint D.site D.base D.base_mem hY.1).eq
       (W.isGenericPoint_genericPoint D.site D.base D.base_mem)
-  rw [finsum_mul_properCycleMult_eq_finsum_fibre D sX hX sY hY f (n - 1) c.1 hα W' hW', hamb]
+  rw [finsum_mul_properCycleMult_eq_finsum_fibre D sX hX sY hY f (n - 1) c.val hα W' hW', hamb]
   set G : points D.site D.base D.base_mem X → ℤ := fun x =>
-    c.1 (integralClosedSubspaceOfPoint D.site D.base D.base_mem hX.1 hXdec x) *
+    c.val (integralClosedSubspaceOfPoint D.site D.base D.base_mem hX.1 hXdec x) *
       (cycleResidueDegree D sX hX sY hY f x : ℤ)
   have hdrop : (∑ᶠ x ∈ {x | pointsMap D.site D.base D.base_mem X f x =
           W.genericPoint D.site D.base D.base_mem Y ∧
-        c.1 (integralClosedSubspaceOfPoint D.site D.base D.base_mem hX.1 hXdec x) ≠ 0}, G x) =
+        c.val (integralClosedSubspaceOfPoint D.site D.base D.base_mem hX.1 hXdec x) ≠ 0}, G x) =
       ∑ᶠ x ∈ {x | pointsMap D.site D.base D.base_mem X f x =
         W.genericPoint D.site D.base D.base_mem Y}, G x := by
     rw [← finsum_mem_inter_support G, ← finsum_mem_inter_support G {x |
       pointsMap D.site D.base D.base_mem X f x = W.genericPoint D.site D.base D.base_mem Y}]
     refine finsum_mem_congr ?_ fun _ _ => rfl
     ext x
-    simp only [Set.mem_inter_iff, Set.mem_setOf_eq, Function.mem_support]
+    simp only [Set.mem_inter_iff, Set.mem_ofPred_eq, Function.mem_support]
     exact ⟨fun h => ⟨h.1.1, h.2⟩, fun h => ⟨⟨h.1, left_ne_zero_of_mul h.2⟩, h.2⟩⟩
   rw [hdrop]
   have hfib := finite_fibre_primeDivisor_genericPoint D sX hX sY hY hintX hintY hfB hf hgen hdim W
@@ -300,7 +307,7 @@ theorem finsum_canonicalDivisorCycle_pullback_mul_properCycleMult_eq {f : X ⟶ 
       (W.genericPoint D.site D.base D.base_mem Y) hfib L hL
   have := hU
   have := hV
-  have hbijOn := bijOn_chartSchemeToPoints_fibre D.site D.base D.base_mem hXdec hYdec φ d hd _ e
+  have hbijOn := bijOn_chartSchemeToPoints_fibre D.site D.base D.base_mem φ d hd _ e
     he huniq hmono
   have hfinw : {w : chartScheme d.U | ((BigFppfOver.toScheme D.site D.base D.base_mem).map
       d.g).base w = e}.Finite :=
@@ -327,7 +334,7 @@ theorem finsum_canonicalDivisorCycle_pullback_mul_properCycleMult_eq {f : X ⟶ 
             Ring.KrullDimLE 1 ↥(W.genericHenselianLocalRing D.site D.base D.base_mem hX.1 hXdec) :=
           fun W => W.krullDimLE_genericHenselianLocalRing D.site D.base D.base_mem hX.1 hXdec hintX
             hXN
-        c.1 (integralClosedSubspaceOfPoint D.site D.base D.base_mem hX.1 hXdec
+        c.val (integralClosedSubspaceOfPoint D.site D.base D.base_mem hX.1 hXdec
             (chartSchemeToPoints D.site D.base D.base_mem X d.U w)) =
           orderOfVanishingSection.{u, u} D.site D.base D.base_mem hX.1 hXdec P
             ((modulePullback D.site D.base D.base_mem φ).obj L)
@@ -355,7 +362,7 @@ theorem finsum_canonicalDivisorCycle_pullback_mul_properCycleMult_eq {f : X ⟶ 
       (functionFieldDegreeAtGenericPoint D sX hX sY hY hintX f)
       (fun P hP _ => length_localizedModule_chartRing_eq_functionFieldDegree_mul D sX hX sY hY
         hintX hintY hfB hf hdom hdim d hd hU hV P hP) hfinw _ hαw)
-  change c.1 (integralClosedSubspaceOfPoint D.site D.base D.base_mem hX.1 hXdec
+  change c.val (integralClosedSubspaceOfPoint D.site D.base D.base_mem hX.1 hXdec
       (chartSchemeToPoints D.site D.base D.base_mem X d.U w)) *
       (cycleResidueDegree D sX hX sY hY f
         (chartSchemeToPoints D.site D.base D.base_mem X d.U w) : ℤ) =
@@ -381,13 +388,13 @@ theorem properCyclePushforward_eq_zsmul_of_forall_primeDivisor {f : X ⟶ Y}
     (α : CycleGroup D sX k) (β : CycleGroup D sY k) (m : ℤ)
     (h : ∀ W : PrimeDivisor D.site D.base D.base_mem Y,
       ∑ᶠ Z : IntegralClosedSubspace D.site D.base D.base_mem X,
-          α.1 Z * properCycleMult D sX hX sY hY f Z
+          α.val Z * properCycleMult D sX hX sY hY f Z
             (W.toIntegralClosedSubspace D.site D.base D.base_mem) =
-        m * β.1 (W.toIntegralClosedSubspace D.site D.base D.base_mem)) :
+        m * β.val (W.toIntegralClosedSubspace D.site D.base D.base_mem)) :
     properCyclePushforward D sX hX sY hY hfB hqc k α = m • β := by
   refine Subtype.ext (funext fun Z' => ?_)
   rw [properPushforward_apply]
-  change _ = m • β.1 Z'
+  change _ = m • β.val Z'
   rw [smul_eq_mul]
   by_cases hcod :
       codimension (integralClosedSubspaceSupport D.site D.base D.base_mem hY.1 Z') = 1
@@ -395,18 +402,18 @@ theorem properCyclePushforward_eq_zsmul_of_forall_primeDivisor {f : X ⟶ Y}
     rwa [IntegralClosedSubspace.toIntegralClosedSubspace_toPrimeDivisor] at hW
   · have hcod' := fun hδ => hcod
       ((codimension_eq_one_iff_deltaDimension_eq_sub_one D sY hY hintY hk Z').mpr hδ)
-    have hβ : β.1 Z' = 0 := by
+    have hβ : β.val Z' = 0 := by
       by_contra hb
-      exact hcod' (by rw [β.2.2 Z' hb]; ring)
+      exact hcod' (by rw [β.property.2 Z' hb]; ring)
     rw [hβ, mul_zero]
     refine finsum_eq_zero_of_forall_eq_zero fun Z => ?_
-    by_cases hα : α.1 Z = 0
+    by_cases hα : α.val Z = 0
     · rw [hα, zero_mul]
     by_cases hm : properCycleMult D sX hX sY hY f Z Z' = 0
     · rw [hm, mul_zero]
     obtain ⟨him, hdeg⟩ := (properCycleMult_ne_zero_iff D sX hX sY hY f Z Z').1 hm
     have hδY := deltaDimension_closureImage_of_properCycleDegree_ne_zero D sX hX sY hY f hdeg
-    rw [him, α.2.2 Z hα] at hδY
+    rw [him, α.property.2 Z hα] at hδY
     exact (hcod' (by rw [hδY]; ring)).elim
 
 variable (L : Modules.{u, u} D.site D.base D.base_mem Y hY.1)
@@ -427,11 +434,9 @@ sections, defined because `f` carries the generic point of `X` to the generic po
 is nonzero because `f^*` preserves regular meromorphic sections; `div` is the Weil divisor of
 Stacks 0EQE, part (1), at the canonical generators of Stacks 0EPR, `f_*` is proper pushforward
 of cycles (Stacks 0EP2) and `[R(X) : R(Y)]` is the degree of the extension of function fields
-(Stacks 0ENY). -/
-@[stacks 0EQS "first conclusion: f_*(div_{f^*L}(f^*s)) = [R(X):R(Y)] div_L(s) in Z_{n-1}(Y),
-for f : X → Y proper and dominant of good integral spaces with dim_δ X = dim_δ Y = n, L invertible
-on Y, s a nonzero meromorphic section; f^*L, f^*s, div (0EQE (1) at the canonical generators of
-0EPR), f_* and [R(X):R(Y)] all constructed; nothing carried", ega "IV 21.10.19" "special case"]
+(Stacks 0ENY). Both conclusions of Stacks 0EQS, in the vocabulary of Stacks 0EQE, are
+`AlgebraicGeometry.Space.properCyclePushforward_sectionWeilDivisor_pullback`. -/
+@[ega "IV 21.10.19" "special case"]
 theorem properCyclePushforward_canonicalDivisorCycle_pullback {f : X ⟶ Y} (hfB : f ≫ sY = sX)
     (hf : IsProper D.site D.base D.base_mem f) (hdom : IsDominant D.site D.base D.base_mem f)
     {n : ℤ} (hnX : deltaDimensionClosed D sX hX Set.univ isClosed_univ = (n : EInt))
@@ -543,13 +548,22 @@ function fields (Stacks 0ENY).
 In the second identity `c₁(f^*ℒ) ∩ [X]` is represented by the class of `div_{f^*ℒ}(f^*s)` in
 `CH_{n-1}(X)` (Stacks 0EQE, part (2)), and `c₁(ℒ) ∩ f_*[X]` is written as
 `[R(X) : R(Y)] (c₁(ℒ) ∩ [Y])`, since `f_*[X] = [R(X) : R(Y)] [Y]` (Stacks 0EP1), with
-`c₁(ℒ) ∩ [Y]` the class `AlgebraicGeometry.Space.weilDivisorOfInvertibleSheaf`. -/
+`c₁(ℒ) ∩ [Y]` the class `AlgebraicGeometry.Space.weilDivisorOfInvertibleSheaf`. The source
+prints the right side as `c₁(ℒ) ∩ f_*[Y]`, a slip for `c₁(ℒ) ∩ f_*[X]` (its proof uses
+`f_*[X] = [R(X) : R(Y)] [Y]`). The degree `[R(X) : R(Y)]` is finite under these hypotheses by
+Stacks 0ENY.
+
+Nothing beyond the hypotheses of the source is assumed: the coefficient identity at each prime
+divisor of `Y` (the input the source obtains from Stacks 0EQ4) is proved, as
+`AlgebraicGeometry.Space.finsum_canonicalDivisorCycle_pullback_mul_properCycleMult_eq`. -/
 @[stacks 0EQS "both conclusions: f_*(div_{f^*L}(f^*s)) = [R(X):R(Y)] div_L(s) in Z_{n-1}(Y), and
 f_*(c_1(f^*L) ∩ [X]) = c_1(L) ∩ f_*[X] = [R(X):R(Y)] (c_1(L) ∩ [Y]) in CH_{n-1}(Y), for f : X → Y
 proper and dominant of good integral spaces with dim_δ X = dim_δ Y = n, L invertible on Y, s a
 nonzero meromorphic section; div and c_1(-) ∩ [-] are Stacks 0EQE (1) and (2), f^*L, f^*s, f_*
 and [R(X):R(Y)] constructed; the left side of the second identity is the class of the
-pushforward of the cycle div_{f^*L}(f^*s) representing c_1(f^*L) ∩ [X]; nothing carried"]
+pushforward of the cycle div_{f^*L}(f^*s) representing c_1(f^*L) ∩ [X] (source's f_*[Y] read as
+f_*[X]); the coefficient identity at each prime divisor of Y, the source's use of 0EQ4, is proved
+on an étale chart; nothing carried"]
 theorem properCyclePushforward_sectionWeilDivisor_pullback (hL : IsInvertibleSheaf D sY hY L)
     {f : X ⟶ Y} (hfB : f ≫ sY = sX) (hf : IsProper D.site D.base D.base_mem f)
     (hdom : IsDominant D.site D.base D.base_mem f) {n : ℤ}

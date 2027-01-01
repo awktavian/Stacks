@@ -46,9 +46,9 @@ theorem properPushforward_principalDivisorCycle_apply_of_isOpenImmersion (C : Ch
       μ ≫ Wx.subschemeι = I.subschemeι ≫ j → dominantFunctionFieldMap μ fW = fI)
     (y : U) :
     (properPushforward C (I.subschemeι ≫ sU) sU I.subschemeι rfl (m - 1)
-        (principalDivisorCycle C (I.subschemeι ≫ sU) hnI fI)).1 y =
+        (principalDivisorCycle C (I.subschemeι ≫ sU) hnI fI)).val y =
       (properPushforward C (Wx.subschemeι ≫ sX) sX Wx.subschemeι rfl (n - 1)
-        (principalDivisorCycle C (Wx.subschemeι ≫ sX) hnW fW)).1 (j.base y) := by
+        (principalDivisorCycle C (Wx.subschemeι ≫ sX) hnW fW)).val (j.base y) := by
   subst hU
   subst hI
   have : IsLocallyNoetherian Wx.subscheme :=

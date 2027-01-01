@@ -50,14 +50,14 @@ variable {C : Type u} [Category.{v} C] [HasFiniteProducts C] {ι : Type w} [Line
 the projections onto the factors `P(inter U t)`, each followed by restriction to `V`. -/
 def eval (V : C) (p : ℕ) :
     SupportedChain U V p →+ (((cechComplexFunctor U).obj P).X p ⟶ P.obj (op V)) :=
-  FreeAbelianGroup.lift fun t => π U P p t.1 ≫ P.map t.2.hom.op
+  FreeAddCommGroup.lift fun t => π U P p t.val ≫ P.map t.property.hom.op
 
 omit [LinearOrder ι] in
 /-- Evaluation of a single supported tuple `t` is the projection onto `P(inter U t)` followed by
 restriction to `V`. -/
 theorem eval_of (V : C) (p : ℕ) (t : SupportedTuple U V p) :
-    eval U P V p (FreeAbelianGroup.of t) = π U P p t.1 ≫ P.map t.2.hom.op :=
-  FreeAbelianGroup.lift_apply_of _ _
+    eval U P V p (FreeAddCommGroup.of t) = π U P p t.val ≫ P.map t.property.hom.op :=
+  FreeAddCommGroup.lift_apply_of _ _
 
 variable (hU : ∀ i, IsSubterminal (U i))
 
@@ -67,11 +67,11 @@ include hU in
 theorem d_comp_eval (V : C) (p : ℕ) (a : SupportedChain U V (p + 1)) :
     ((cechComplexFunctor U).obj P).d p (p + 1) ≫ eval U P V (p + 1) a =
       eval U P V p (boundary U V p a) := by
-  induction a using FreeAbelianGroup.induction_on with
+  induction a using FreeAddCommGroup.induction_on with
   | zero => simp
   | of t =>
     rw [eval_of, ← Category.assoc, d_comp_π, Preadditive.sum_comp, Alternating.boundary,
-      FreeAbelianGroup.lift_apply_of, map_sum]
+      FreeAddCommGroup.lift_apply_of, map_sum]
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [map_zsmul, eval_of, Preadditive.zsmul_comp, Category.assoc, ← Functor.map_comp, ← op_comp]
     congr 4
@@ -84,7 +84,7 @@ include hU in
 /-- Evaluation is compatible with shrinking the supporting object. -/
 theorem eval_chainMap {V W : C} (h : Contained V W) (p : ℕ) (a : SupportedChain U W p) :
     eval U P V p (chainMap U h p a) = eval U P W p a ≫ P.map h.hom.op := by
-  induction a using FreeAbelianGroup.induction_on with
+  induction a using FreeAddCommGroup.induction_on with
   | zero => simp
   | of t =>
     rw [Alternating.chainMap_of, eval_of, eval_of, Category.assoc, ← Functor.map_comp, ← op_comp]
@@ -97,7 +97,7 @@ omit [LinearOrder ι] in
 include hU in
 /-- Evaluating the tautological tuple over its own intersection is the projection. -/
 theorem eval_self (p : ℕ) (t : Fin (p + 1) → ι) :
-    eval U P (inter U t) p (FreeAbelianGroup.of ⟨t, Contained.refl _⟩) = π U P p t := by
+    eval U P (inter U t) p (FreeAddCommGroup.of ⟨t, Contained.refl _⟩) = π U P p t := by
   rw [eval_of, Contained.hom_eq (isSubterminal_inter U hU t) _ (𝟙 _)]
   simp
 
@@ -106,14 +106,14 @@ tuple `t` evaluates the signed sorting of `t` over the intersection `inter U t`.
 def sortEnd (p : ℕ) :
     ((cechComplexFunctor U).obj P).X p ⟶ ((cechComplexFunctor U).obj P).X p :=
   lift U P fun t => eval U P (inter U t) p (projection U (inter U t) p
-    (FreeAbelianGroup.of ⟨t, Contained.refl _⟩))
+    (FreeAddCommGroup.of ⟨t, Contained.refl _⟩))
 
 /-- **The sorting homotopy**, from degree `p + 1` to degree `p`: the component at a tuple `t`
 evaluates the chain-level homotopy of `t` over the intersection `inter U t`. -/
 def sortHomotopy (p : ℕ) :
     ((cechComplexFunctor U).obj P).X (p + 1) ⟶ ((cechComplexFunctor U).obj P).X p :=
   lift U P fun t => eval U P (inter U t) (p + 1) (chainHomotopy U (inter U t) p
-    (FreeAbelianGroup.of ⟨t, Contained.refl _⟩))
+    (FreeAddCommGroup.of ⟨t, Contained.refl _⟩))
 
 /-- A map out of the Čech complex that is determined on the projections by a family of maps of
 supported chains `F`, compatible with `chainMap`, is determined on all supported chains. -/
@@ -124,14 +124,14 @@ private theorem comp_eval_of_comp_π {ι : Type w} (U : ι → C) (hU : ∀ i, I
     (hF : ∀ {V W : C} (h : Contained V W) (a : SupportedChain U W p),
       chainMap U h m (F W a) = F V (chainMap U h p a))
     (hg : ∀ t : Fin (p + 1) → ι, g ≫ π U P p t =
-      eval U P (inter U t) m (F _ (FreeAbelianGroup.of ⟨t, Contained.refl _⟩)))
+      eval U P (inter U t) m (F _ (FreeAddCommGroup.of ⟨t, Contained.refl _⟩)))
     (V : C) (a : SupportedChain U V p) :
     g ≫ eval U P V p a = eval U P V m (F V a) := by
-  induction a using FreeAbelianGroup.induction_on with
+  induction a using FreeAddCommGroup.induction_on with
   | zero => simp
   | of t =>
-    have ht : FreeAbelianGroup.of t =
-        chainMap U t.2 p (FreeAbelianGroup.of ⟨t.1, Contained.refl _⟩) :=
+    have ht : FreeAddCommGroup.of t =
+        chainMap U t.property p (FreeAddCommGroup.of ⟨t.val, Contained.refl _⟩) :=
       rfl
     rw [ht, ← hF, eval_chainMap U P hU, eval_chainMap U P hU, ← Category.assoc,
       eval_self U P hU, hg]
@@ -197,7 +197,7 @@ theorem sortEnd_eq_zero [Fintype ι] (p : ℕ) (hp : Fintype.card ι < p + 1) :
   refine hom_ext U P fun t => ?_
   have hni : ¬ Function.Injective t := fun h =>
     absurd (Fintype.card_le_of_injective t h) (by simpa using hp)
-  rw [sortEnd, lift_comp_π, zero_comp, Alternating.projection, FreeAbelianGroup.lift_apply_of,
+  rw [sortEnd, lift_comp_π, zero_comp, Alternating.projection, FreeAddCommGroup.lift_apply_of,
     dite_eq_right hni, map_zero]
 
 /-- **Signed sorting, as an endomorphism of the Čech complex.** -/

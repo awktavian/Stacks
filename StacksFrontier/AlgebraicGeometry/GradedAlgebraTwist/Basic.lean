@@ -107,21 +107,17 @@ theorem linearMap_ext6 {R : Type*} [CommRing R]
       φ (((a ⊗ₜ b) ⊗ₜ (d ⊗ₜ e)) ⊗ₜ (x ⊗ₜ y)) = ψ (((a ⊗ₜ b) ⊗ₜ (d ⊗ₜ e)) ⊗ₜ (x ⊗ₜ y))) :
     φ = ψ := by
   refine TensorProduct.ext' fun p z => ?_
-  induction p using TensorProduct.induction_on with
-  | zero => simp
+  induction p using TensorProduct.inductionOn with
   | add p₁ p₂ h₁ h₂ => simp only [TensorProduct.add_tmul, map_add, h₁, h₂]
   | tmul u v =>
-      induction z using TensorProduct.induction_on with
-      | zero => simp
+      induction z using TensorProduct.inductionOn with
       | add z₁ z₂ h₁ h₂ => simp only [TensorProduct.tmul_add, map_add, h₁, h₂]
       | tmul x y =>
-          induction u using TensorProduct.induction_on with
-          | zero => simp
+          induction u using TensorProduct.inductionOn with
           | add u₁ u₂ h₁ h₂ =>
               simp only [TensorProduct.add_tmul, map_add, h₁, h₂]
           | tmul a b =>
-              induction v using TensorProduct.induction_on with
-              | zero => simp
+              induction v using TensorProduct.inductionOn with
               | add v₁ v₂ h₁ h₂ =>
                   simp only [TensorProduct.tmul_add, TensorProduct.add_tmul, map_add, h₁, h₂]
               | tmul d e => exact h a b d e x y
@@ -234,14 +230,16 @@ theorem interchange_pure (U : Cᵒᵖ) (A B D E : SheafOfModules.{w} (structureS
     (tensorProductIso O hO (tensorProductBraiding O hO B D) (Iso.refl E))
   let rightAssociate := tensorProductIso O hO (Iso.refl A) (tensorProductAssociator O hO D B E)
   let lastAssociate := tensorProductAssociator O hO A D
-    ((sheafify O hO).obj (B.val ⊗ E.val))
-  show lastAssociate.inv.val.app U (rightAssociate.hom.val.app U
+    ((Invertible.structureSheafification O hO).obj (B.val ⊗ E.val))
+  change lastAssociate.inv.val.app U (rightAssociate.hom.val.app U
     (middleSwap.hom.val.app U (leftAssociate.hom.val.app U
-      ((tensorProductAssociator O hO A B ((sheafify O hO).obj (D.val ⊗ E.val))).hom.val.app U
+      ((tensorProductAssociator O hO A B
+          ((Invertible.structureSheafification O hO).obj (D.val ⊗ E.val))).hom.val.app U
           _)))) = _
   refine (congrArg (lastAssociate.inv.val.app U) ?_).trans
-    (tensorSections_associatorInvAt O hO U A D ((sheafify O hO).obj (B.val ⊗ E.val))
-      a d (tensorSectionsAt O hO U B E b e))
+    (tensorSections_associatorInvAt O hO U A D
+      ((Invertible.structureSheafification O hO).obj (B.val ⊗ E.val)) a d
+      (tensorSectionsAt O hO U B E b e))
   refine (congrArg (rightAssociate.hom.val.app U) ?_).trans
     ((tensorSections_tensorProductIsoAt O hO U A A _ _ (Iso.refl A)
       (tensorProductAssociator O hO D B E) a _).trans
@@ -257,8 +255,9 @@ theorem interchange_pure (U : Cᵒᵖ) (A B D E : SheafOfModules.{w} (structureS
               (congrArg (fun sectionValue => tensorSectionsAt O hO U _ E sectionValue e)
                 (tensorSections_braidingAt O hO U B D b d)))))
   refine (congrArg (leftAssociate.hom.val.app U)
-    (tensorSections_associatorAt O hO U A B ((sheafify O hO).obj (D.val ⊗ E.val))
-      a b (tensorSectionsAt O hO U D E d e))).trans ?_
+    (tensorSections_associatorAt O hO U A B
+      ((Invertible.structureSheafification O hO).obj (D.val ⊗ E.val)) a b
+      (tensorSectionsAt O hO U D E d e))).trans ?_
   exact (tensorSections_tensorProductIsoAt O hO U A A _ _ (Iso.refl A)
     (tensorProductAssociator O hO B D E).symm a _).trans
       (congrArg (tensorSectionsAt O hO U A _ a)
@@ -292,7 +291,7 @@ theorem hom_ext_of_isIso_sheafify_map {M P : SheafOfModules.{w} (structureSheaf 
     (h : ∀ (U : Cᵒᵖ) (q : Q.obj U), f.val.app U (η.app U q) = g.val.app U (η.app U q)) :
     f = g := by
   have hcu : IsIso (sheafifyAdjunction O hO).counit := by
-    show IsIso (PresheafOfModules.sheafificationAdjunction
+    change IsIso (PresheafOfModules.sheafificationAdjunction
       (𝟙 (structureSheaf O hO).obj)).counit
     infer_instance
   let e : (sheafify O hO).obj Q ≅ M :=
@@ -300,14 +299,14 @@ theorem hom_ext_of_isIso_sheafify_map {M P : SheafOfModules.{w} (structureSheaf 
   have key : ∀ (U : Cᵒᵖ) (q : Q.obj U),
       e.hom.val.app U ((toSheafify O hO Q).app U q) = η.app U q := by
     intro U q
-    show ((sheafifyAdjunction O hO).counit.app M).val.app U
+    change ((sheafifyAdjunction O hO).counit.app M).val.app U
       (((sheafify O hO).map η).val.app U ((toSheafify O hO Q).app U q)) = _
     rw [toSheafify_app_map_obj O hO η U q]
     exact sheafifyCounit_toSheafify_app O hO M U (η.app U q)
   refine (cancel_epi e.hom).mp ?_
   apply ((sheafifyAdjunction O hO).homEquiv Q P).injective
   refine PresheafOfModules.hom_ext fun U => ModuleCat.hom_ext (LinearMap.ext fun q => ?_)
-  show f.val.app U (e.hom.val.app U ((toSheafify O hO Q).app U q)) =
+  change f.val.app U (e.hom.val.app U ((toSheafify O hO Q).app U q)) =
     g.val.app U (e.hom.val.app U ((toSheafify O hO Q).app U q))
   rw [key U q]
   exact h U q
@@ -326,13 +325,15 @@ theorem tensorHom_app_ptmul {A B A' B' : PresheafOfModules.{w} (structureSheaf O
     (f ⊗ₘ g).app U (ptmul O hO A B U a b) = ptmul O hO A' B' U (f.app U a) (g.app U b) :=
   ModuleCat.MonoidalCategory.tensorHom_tmul _ _ _ _
 
-/-- The sheafification unit of an objectwise tensor product of two sheaves of modules. -/
+/-- The sheafification unit of an objectwise tensor product of two sheaves of modules: the unit
+of the sealed sheafification adjunction
+`Stacks.SheafOfModules.Invertible.structureSheafificationAdjunction`. -/
 def flatUnit (F G : SheafOfModules.{w} (structureSheaf O hO)) :
     (F.val ⊗ G.val) ⟶
         ((((Stacks.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w}
         ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ (O) (forget₂ CommRingCat RingCat) (hO)⟩).obj (F)).obj
         (G))).val := by
-  exact toSheafify O hO (F.val ⊗ G.val)
+  exact (Invertible.structureSheafificationAdjunction O hO).unit.app (F.val ⊗ G.val)
 
 /-- The sheafification unit sends a pure tensor of local sections to the section of the tensor
 product sheaf they determine. -/
@@ -344,7 +345,10 @@ theorem flatUnit_app (F G : SheafOfModules.{w} (structureSheaf O hO)) (U : Cᵒ�
 /-- Sheafification inverts the sheafification unit of an objectwise tensor product. -/
 theorem isIso_sheafify_map_flatUnit (F G : SheafOfModules.{w} (structureSheaf O hO)) :
     IsIso ((sheafify O hO).map (flatUnit O hO F G)) :=
-  TensorSheafification.isIso_sheafify_map_toSheafify O hO (F.val ⊗ G.val)
+  (Tensor.isIso_sheafification_map_iff
+    (R := ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩) _).1
+    (inferInstanceAs (IsIso ((Invertible.structureSheafification O hO).map
+      ((Invertible.structureSheafificationAdjunction O hO).unit.app (F.val ⊗ G.val)))))
 
 /-- The flat presentation of a twofold iterated tensor product sheaf. -/
 def flat2 (A B D E : SheafOfModules.{w} (structureSheaf O hO)) :
@@ -771,7 +775,7 @@ def oneSec (U : Cᵒᵖ) : (piece O hO A L 0).val.obj U :=
 /-- The unit morphism of the twist on the unit section. -/
 theorem oneMor_app (U : Cᵒᵖ) :
     (oneMor O hO A L ε).val.app U (unitSection O hO U) = oneSec O hO A L ε U := by
-  show (tensorProductRightUnitor O hO (A 0)).inv.val.app U
+  change (tensorProductRightUnitor O hO (A 0)).inv.val.app U
     (ε.val.app U (unitSection O hO U)) = _
   rw [tensorSections_rightUnitorInvAt]
   rfl
@@ -798,7 +802,7 @@ def insertOneRight (i : ℤ) :
 theorem insertOneLeft_app (i : ℤ) (U : Cᵒᵖ) (m : (piece O hO A L i).val.obj U) :
     (insertOneLeft O hO A L ε i).val.app U m =
       tensorSectionsAt O hO U (piece O hO A L 0) (piece O hO A L i) (oneSec O hO A L ε U) m := by
-  show (tensorMap O hO (oneMor O hO A L ε) (𝟙 (piece O hO A L i))).val.app U
+  change (tensorMap O hO (oneMor O hO A L ε) (𝟙 (piece O hO A L i))).val.app U
     ((tensorProductLeftUnitor O hO (piece O hO A L i)).inv.val.app U m) = _
   rw [tensorSections_leftUnitorInvAt, tensorMap_app, id_app, oneMor_app]
 
@@ -806,7 +810,7 @@ theorem insertOneLeft_app (i : ℤ) (U : Cᵒᵖ) (m : (piece O hO A L i).val.ob
 theorem insertOneRight_app (i : ℤ) (U : Cᵒᵖ) (m : (piece O hO A L i).val.obj U) :
     (insertOneRight O hO A L ε i).val.app U m =
       tensorSectionsAt O hO U (piece O hO A L i) (piece O hO A L 0) m (oneSec O hO A L ε U) := by
-  show (tensorMap O hO (𝟙 (piece O hO A L i)) (oneMor O hO A L ε)).val.app U
+  change (tensorMap O hO (𝟙 (piece O hO A L i)) (oneMor O hO A L ε)).val.app U
     ((tensorProductRightUnitor O hO (piece O hO A L i)).inv.val.app U m) = _
   rw [tensorSections_rightUnitorInvAt, tensorMap_app, id_app, oneMor_app]
 
@@ -952,7 +956,7 @@ theorem tensorSectionsAt_add_left (U : Cᵒᵖ) (F G : SheafOfModules.{w} (struc
     (s s' : F.val.obj U) (t : G.val.obj U) :
     tensorSectionsAt O hO U F G (s + s') t =
       tensorSectionsAt O hO U F G s t + tensorSectionsAt O hO U F G s' t := by
-  exact (congrArg ((toSheafify O hO (F.val ⊗ G.val)).app U) (TensorProduct.add_tmul s s' t)).trans
+  exact (congrArg ((flatUnit O hO F G).app U) (TensorProduct.add_tmul s s' t)).trans
     (map_add _ _ _)
 
 /-- The section of a tensor product determined by a pair of local sections is additive in its
@@ -961,7 +965,7 @@ theorem tensorSectionsAt_add_right (U : Cᵒᵖ) (F G : SheafOfModules.{w} (stru
     (s : F.val.obj U) (t t' : G.val.obj U) :
     tensorSectionsAt O hO U F G s (t + t') =
       tensorSectionsAt O hO U F G s t + tensorSectionsAt O hO U F G s t' := by
-  exact (congrArg ((toSheafify O hO (F.val ⊗ G.val)).app U) (TensorProduct.tmul_add s t t')).trans
+  exact (congrArg ((flatUnit O hO F G).app U) (TensorProduct.tmul_add s t t')).trans
     (map_add _ _ _)
 
 /-- The section of a tensor product determined by a pair of local sections is linear in its
@@ -969,20 +973,20 @@ first argument. -/
 theorem tensorSectionsAt_smul_left (U : Cᵒᵖ) (F G : SheafOfModules.{w} (structureSheaf O hO))
     (r : (structureSheaf O hO).obj.obj U) (s : F.val.obj U) (t : G.val.obj U) :
     tensorSectionsAt O hO U F G (r • s) t =
-      r • (show ((sheafify O hO).obj (F.val ⊗ G.val)).val.obj U from
+      r • (show ((Invertible.structureSheafification O hO).obj (F.val ⊗ G.val)).val.obj U from
         tensorSectionsAt O hO U F G s t) :=
-  ((toSheafify O hO (F.val ⊗ G.val)).app U).hom.map_smul r (ptmul O hO F.val G.val U s t)
+  ((flatUnit O hO F G).app U).hom.map_smul r (ptmul O hO F.val G.val U s t)
 
 /-- The section of a tensor product determined by a pair of local sections is linear in its
 second argument. -/
 theorem tensorSectionsAt_smul_right (U : Cᵒᵖ) (F G : SheafOfModules.{w} (structureSheaf O hO))
     (r : (structureSheaf O hO).obj.obj U) (s : F.val.obj U) (t : G.val.obj U) :
     tensorSectionsAt O hO U F G s (r • t) =
-      r • (show ((sheafify O hO).obj (F.val ⊗ G.val)).val.obj U from
+      r • (show ((Invertible.structureSheafification O hO).obj (F.val ⊗ G.val)).val.obj U from
         tensorSectionsAt O hO U F G s t) :=
-  (congrArg ((toSheafify O hO (F.val ⊗ G.val)).app U)
-    (TensorProduct.tmul_smul r s t)).trans
-      (((toSheafify O hO (F.val ⊗ G.val)).app U).hom.map_smul r _)
+  (congrArg ((flatUnit O hO F G).app U)
+    (TensorProduct.tmul_smul (show ↑(O.obj U) from r) s t)).trans
+      (((flatUnit O hO F G).app U).hom.map_smul r _)
 
 /-- The section of a tensor product determined by a pair of local sections is compatible with
 restriction. -/
@@ -992,7 +996,7 @@ theorem tensorSectionsAt_naturality (F G : SheafOfModules.{w} (structureSheaf O 
         ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ (O) (forget₂ CommRingCat RingCat) (hO)⟩).obj (F)).obj
         (G))).val.map f (tensorSectionsAt O hO U F G s t) =
       tensorSectionsAt O hO V F G (F.val.map f s) (G.val.map f t) :=
-  (PresheafOfModules.naturality_apply (toSheafify O hO (F.val ⊗ G.val)) f
+  (PresheafOfModules.naturality_apply (flatUnit O hO F G) f
     (ptmul O hO F.val G.val U s t)).symm
 
 /-! ### The algebra laws on local sections -/
@@ -1033,7 +1037,7 @@ theorem mulSection_naturality (i j : ℤ) {U V : Cᵒᵖ} (f : U ⟶ V)
     (piece O hO A L (i + j)).val.map f (mulSection O hO A ν L i j U a b) =
       mulSection O hO A ν L i j V ((piece O hO A L i).val.map f a)
         ((piece O hO A L j).val.map f b) := by
-  show (piece O hO A L (i + j)).val.map f
+  change (piece O hO A L (i + j)).val.map f
       ((mulMor O hO A ν L i j).val.app U
         (tensorSectionsAt O hO U (piece O hO A L i) (piece O hO A L j) a b)) =
     (mulMor O hO A ν L i j).val.app V
@@ -1177,7 +1181,7 @@ def mulHom (i j : ℤ) :
     (((Stacks.SheafOfModules.Tensor.sheafTensor
         ⟨S.sheaf.obj, Presheaf.isSheaf_of_isSheaf_comp _ (S.sheaf.obj) (forget₂ CommRingCat RingCat)
         (S.ringCatSheaf.property)⟩).obj ((𝒜.piece i))).obj ((𝒜.piece j))) ⟶ 𝒜.piece (i + j) :=
-  ((sheafifyAdjunction S.sheaf.obj S.ringCatSheaf.property).homEquiv
+  ((Invertible.structureSheafificationAdjunction S.sheaf.obj S.ringCatSheaf.property).homEquiv
     ((PresheafOfModules.tensorObj (O := S.sheaf.obj) ((𝒜.piece i).val) ((𝒜.piece j).val)))
       (𝒜.piece (i + j))).symm
       (PresheafOfModules.ofBilinear (toBilinear (𝒜.mul i j)))
@@ -1192,7 +1196,7 @@ theorem mulHom_app (i j : ℤ) (U : S.Opensᵒᵖ) (x : (𝒜.piece i).val.obj U
   (congrArg
       (fun φ => φ.app U (ptmul S.sheaf.obj S.ringCatSheaf.property (𝒜.piece i).val
         (𝒜.piece j).val U x y))
-      (((sheafifyAdjunction S.sheaf.obj S.ringCatSheaf.property).homEquiv
+      (((Invertible.structureSheafificationAdjunction S.sheaf.obj S.ringCatSheaf.property).homEquiv
         ((PresheafOfModules.tensorObj (O := S.sheaf.obj) ((𝒜.piece i).val) ((𝒜.piece j).val)))
           (𝒜.piece (i + j))).apply_symm_apply
           (PresheafOfModules.ofBilinear (toBilinear (𝒜.mul i j))))).trans

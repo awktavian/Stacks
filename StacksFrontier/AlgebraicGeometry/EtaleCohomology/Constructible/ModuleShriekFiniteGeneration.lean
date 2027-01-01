@@ -158,7 +158,7 @@ attribute [local instance 2000] wEqualsLocallyBijectiveModuleMax
 /-- Products indexed by a type of size `u` exist in `Λ`-modules at the coefficient universe
 `max (u + 1) r`; this is what the skyscraper sheaf at a point of the small étale site asks for. -/
 private theorem hasProductsModuleMax : HasProducts.{u} (ModuleCat.{max (u + 1) r} Λ) :=
-  fun _ => ModuleCat.hasLimitsOfShape
+  ⟨fun _ => ModuleCat.hasLimitsOfShape⟩
 
 /-- Limits of size `u` exist in `Λ`-modules at the coefficient universe `max (u + 1) r`. -/
 private theorem hasLimitsOfSizeModuleMax : HasLimitsOfSize.{u, u} (ModuleCat.{max (u + 1) r} Λ) :=
@@ -169,23 +169,23 @@ attribute [local instance] hasProductsModuleMax hasLimitsOfSizeModuleMax
 /-- The stalk at a geometric point, as the fibre functor on sheaves of `Λ`-modules of the point of
 the small étale site attached to it. This is `AlgebraicGeometry.etaleStalkFunctorModule`; it is
 written this way so that its left adjoint, the skyscraper sheaf, is available. -/
-private abbrev moduleStalk (t : GeometricPoint X.1) :
-    Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{max (u + 1) r} Λ) ⥤
+private abbrev moduleStalk (t : GeometricPoint X.obj) :
+    Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{max (u + 1) r} Λ) ⥤
       ModuleCat.{max (u + 1) r} Λ :=
-  (geometricPointSitePoint B X.1 X.property t).sheafFiber (A := ModuleCat.{max (u + 1) r} Λ)
+  (geometricPointSitePoint B X.obj X.property t).sheafFiber (A := ModuleCat.{max (u + 1) r} Λ)
 
 /-- The stalk functor on sheaves of `Λ`-modules preserves colimits of size `max (u + 1) r`, being
 a left adjoint; its right adjoint is the skyscraper sheaf at the point. -/
-private theorem preservesColimitsOfSize_moduleStalk (t : GeometricPoint X.1) :
+private theorem preservesColimitsOfSize_moduleStalk (t : GeometricPoint X.obj) :
     PreservesColimitsOfSize.{u + 1, u + 1} (moduleStalk B X Λ t) :=
-  ((geometricPointSitePoint B X.1 X.property t).skyscraperSheafAdjunction
+  ((geometricPointSitePoint B X.obj X.property t).skyscraperSheafAdjunction
     (A := ModuleCat.{max (u + 1) r} Λ)).leftAdjoint_preservesColimits
 
 /-- The stalk functor at a geometric point on sheaves of `Λ`-modules is a left adjoint, its right
 adjoint being the skyscraper sheaf at the corresponding point of the site. -/
-private theorem isLeftAdjoint_moduleStalk (t : GeometricPoint X.1) :
+private theorem isLeftAdjoint_moduleStalk (t : GeometricPoint X.obj) :
     (moduleStalk B X Λ t).IsLeftAdjoint :=
-  ((geometricPointSitePoint B X.1 X.property t).skyscraperSheafAdjunction
+  ((geometricPointSitePoint B X.obj X.property t).skyscraperSheafAdjunction
     (A := ModuleCat.{max (u + 1) r} Λ)).isLeftAdjoint
 
 /-- **The stalk of a cokernel vanishes exactly where the map is surjective on stalks.** The stalk
@@ -193,9 +193,10 @@ functor at a geometric point is a left adjoint, so it carries the cokernel of a 
 `Λ`-modules to the cokernel of the induced map of stalks, and a map of modules is surjective
 exactly when its cokernel vanishes. -/
 private theorem isZero_etaleStalk_cokernel_iff
-    {F F' : Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{max (u + 1) r} Λ)} (f : F' ⟶ F)
-    (t : GeometricPoint X.1) :
-    IsZero (etaleStalk B X.1 X.property t (cokernel f).obj) ↔
+    {F F' : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{max (u + 1) r}
+        Λ)} (f : F' ⟶ F)
+    (t : GeometricPoint X.obj) :
+    IsZero (etaleStalk B X.obj X.property t (cokernel f).obj) ↔
       Epi ((moduleStalk B X Λ t).map f) := by
   have := isLeftAdjoint_moduleStalk B X Λ t
   have e : (moduleStalk B X Λ t).obj (cokernel f) ≅ cokernel ((moduleStalk B X Λ t).map f) :=
@@ -210,18 +211,18 @@ omit [IsNoetherianRing Λ] in
 of `Ψ` to the subsum spanned by `s` factors through the restriction to the subsum spanned by a
 larger `s'`, so the same holds of the induced maps of stalks. -/
 private theorem range_moduleStalk_map_sigma_desc_le
-    {F : Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{max (u + 1) r} Λ)}
+    {F : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{max (u + 1) r} Λ)}
     {A : Type max (u + 1) r}
-    (M : A → Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{max (u + 1) r} Λ))
-    (Ψ : (∐ M) ⟶ F) (t : GeometricPoint X.1) {s s' : Finset (Discrete A)} (h : s ≤ s') :
+    (M : A → Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{max (u + 1) r} Λ))
+    (Ψ : (∐ M) ⟶ F) (t : GeometricPoint X.obj) {s s' : Finset (Discrete A)} (h : s ≤ s') :
     LinearMap.range ((moduleStalk B X Λ t).map
-        ((Sigma.desc fun a : {a // a ∈ s} => Sigma.ι M a.1.as) ≫ Ψ)).hom ≤
+        ((Sigma.desc fun a : {a // a ∈ s} => Sigma.ι M a.val.as) ≫ Ψ)).hom ≤
       LinearMap.range ((moduleStalk B X Λ t).map
-        ((Sigma.desc fun a : {a // a ∈ s'} => Sigma.ι M a.1.as) ≫ Ψ)).hom := by
-  have hw : ((Sigma.desc fun a : {a // a ∈ s} => Sigma.ι M a.1.as) ≫ Ψ) =
+        ((Sigma.desc fun a : {a // a ∈ s'} => Sigma.ι M a.val.as) ≫ Ψ)).hom := by
+  have hw : ((Sigma.desc fun a : {a // a ∈ s} => Sigma.ι M a.val.as) ≫ Ψ) =
       (Sigma.desc fun a : {a // a ∈ s} =>
-          Sigma.ι (fun a : {a // a ∈ s'} => M a.1.as) ⟨a.1, h a.2⟩) ≫
-        ((Sigma.desc fun a : {a // a ∈ s'} => Sigma.ι M a.1.as) ≫ Ψ) := by
+          Sigma.ι (fun a : {a // a ∈ s'} => M a.val.as) ⟨a.val, h a.property⟩) ≫
+        ((Sigma.desc fun a : {a // a ∈ s'} => Sigma.ι M a.val.as) ≫ Ψ) := by
     rw [← Category.assoc]
     congr 1
     apply Sigma.hom_ext
@@ -244,13 +245,13 @@ hit by one finite subsum.
 
 This is the stalkwise form of the finite generation step of the proof of Stacks 095N. -/
 public theorem exists_finset_epi_etaleStalk_map_sigma_of_isConstructibleModuleSheaf
-    (F : Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{max (u + 1) r} Λ))
+    (F : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{max (u + 1) r} Λ))
     {A : Type max (u + 1) r}
-    (G : A → Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{max (u + 1) r} Λ))
+    (G : A → Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{max (u + 1) r} Λ))
     (Ψ : (∐ G) ⟶ F) [Epi Ψ] (hF : IsConstructibleModuleSheaf B X Λ F)
-    (t : GeometricPoint X.1) :
-    ∃ s : Finset (Discrete A), Epi ((etaleStalkFunctorModule B X.1 X.property Λ t).map
-      ((Sigma.desc fun a : {a // a ∈ s} => Sigma.ι G a.1.as) ≫ Ψ)) := by
+    (t : GeometricPoint X.obj) :
+    ∃ s : Finset (Discrete A), Epi ((etaleStalkFunctorModule B X.obj X.property Λ t).map
+      ((Sigma.desc fun a : {a // a ∈ s} => Sigma.ι G a.val.as) ≫ Ψ)) := by
   classical
   have := preservesFilteredColimitsModuleMax.{u, r} Λ
   have hpres := preservesColimitsOfSize_moduleStalk B X Λ t
@@ -264,21 +265,21 @@ public theorem exists_finset_epi_etaleStalk_map_sigma_of_isConstructibleModuleSh
   obtain ⟨T, hT⟩ := Module.finite_def.1 hfg
   have hmono : ∀ {s s' : Finset (Discrete A)}, s ≤ s' →
       LinearMap.range ((moduleStalk B X Λ t).map
-          ((Sigma.desc fun a : {a // a ∈ s} => Sigma.ι G a.1.as) ≫ Ψ)).hom ≤
+          ((Sigma.desc fun a : {a // a ∈ s} => Sigma.ι G a.val.as) ≫ Ψ)).hom ≤
         LinearMap.range ((moduleStalk B X Λ t).map
-          ((Sigma.desc fun a : {a // a ∈ s'} => Sigma.ι G a.1.as) ≫ Ψ)).hom :=
+          ((Sigma.desc fun a : {a // a ∈ s'} => Sigma.ι G a.val.as) ≫ Ψ)).hom :=
     fun h => range_moduleStalk_map_sigma_desc_le B X Λ G Ψ t h
   have hmem : ∀ y : ToType ((moduleStalk B X Λ t).obj F), ∃ s : Finset (Discrete A),
       y ∈ LinearMap.range ((moduleStalk B X Λ t).map
-        ((Sigma.desc fun a : {a // a ∈ s} => Sigma.ι G a.1.as) ≫ Ψ)).hom := by
+        ((Sigma.desc fun a : {a // a ∈ s} => Sigma.ι G a.val.as) ≫ Ψ)).hom := by
     intro y
     obtain ⟨n, hn⟩ := hsurjΨ y
     obtain ⟨s, z, hz⟩ := Concrete.isColimit_exists_rep _ hcolim n
     refine ⟨s, z, ?_⟩
     have hz' : ((moduleStalk B X Λ t).map
-        (Sigma.desc fun a : {a // a ∈ s} => Sigma.ι G a.1.as)) z = n := hz
+        (Sigma.desc fun a : {a // a ∈ s} => Sigma.ι G a.val.as)) z = n := hz
     have hcomp : ((moduleStalk B X Λ t).map
-        ((Sigma.desc fun a : {a // a ∈ s} => Sigma.ι G a.1.as) ≫ Ψ)) z = y := by
+        ((Sigma.desc fun a : {a // a ∈ s} => Sigma.ι G a.val.as) ≫ Ψ)) z = y := by
       rw [Functor.map_comp, ConcreteCategory.comp_apply, hz', hn]
     exact hcomp
   refine ⟨T.sup fun y => (hmem y).choose, ?_⟩
@@ -286,12 +287,12 @@ public theorem exists_finset_epi_etaleStalk_map_sigma_of_isConstructibleModuleSh
   refine eq_top_iff.2 (le_trans (le_of_eq hT.symm) (Submodule.span_le.2 ?_))
   intro y hy
   exact hmono (Finset.le_sup (Finset.mem_coe.1 hy)) (hmem y).choose_spec
-variable [CompactSpace X.1] [QuasiSeparatedSpace X.1]
+variable [CompactSpace X.obj] [QuasiSeparatedSpace X.obj]
 
 /-- The constructible sheaves of `Λ`-modules on `X_étale`, as a property of objects of the category
 of sheaves of `Λ`-modules, at the universes of this file. -/
 private abbrev constructibleModuleSheavesMax :
-    ObjectProperty (Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{max (u + 1) r} Λ)) :=
+    ObjectProperty (Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{max (u + 1) r} Λ)) :=
   fun F => IsConstructibleModuleSheaf B X Λ F
 
 /-- The constructible sheaves of `Λ`-modules form a weak Serre subcategory; this is Stacks 03RZ (3)
@@ -317,23 +318,23 @@ is constructible. This is
 `AlgebraicGeometry.isConstructibleModuleSheaf_moduleShriekConstant` with the two space-level
 hypotheses taken as a conjunction rather than as instances. -/
 private theorem isConstructibleModuleSheaf_moduleShriekConstant_of_compact_of_quasiSeparated
-    (R : Type r) [CommRing R] (U : SmallEtale B X.1 X.property)
-    (hU : CompactSpace ((SmallEtale.toScheme B X.1 X.property).obj U) ∧
-      QuasiSeparatedSpace ((SmallEtale.toScheme B X.1 X.property).obj U)) :
+    (R : Type r) [CommRing R] (U : SmallEtale B X.obj X.property)
+    (hU : CompactSpace ((SmallEtale.toScheme B X.obj X.property).obj U) ∧
+      QuasiSeparatedSpace ((SmallEtale.toScheme B X.obj X.property).obj U)) :
     IsConstructibleModuleSheaf B X R (moduleShriekConstant.{u, r, r} B X R U) := by
   have hc := hU.1
   have hq := hU.2
   have hc' : CompactSpace U.obj.left.obj :=
-    inferInstanceAs (CompactSpace ((SmallEtale.toScheme B X.1 X.property).obj U))
+    inferInstanceAs (CompactSpace ((SmallEtale.toScheme B X.obj X.property).obj U))
   have hq' : QuasiSeparatedSpace U.obj.left.obj :=
-    inferInstanceAs (QuasiSeparatedSpace ((SmallEtale.toScheme B X.1 X.property).obj U))
+    inferInstanceAs (QuasiSeparatedSpace ((SmallEtale.toScheme B X.obj X.property).obj U))
   exact isConstructibleModuleSheaf_moduleShriekConstant B X R U
 
 /-- The extension by zero of a constant free rank-one module sheaf at an affine étale object is
 constructible, an affine scheme being quasi-compact and quasi-separated. -/
 private theorem isConstructibleModuleSheaf_moduleShriekConstant_of_isAffine
-    (R : Type r) [CommRing R] (U : SmallEtale B X.1 X.property)
-    (hU : SmallEtale.IsAffine B X.1 X.property U) :
+    (R : Type r) [CommRing R] (U : SmallEtale B X.obj X.property)
+    (hU : SmallEtale.IsAffine B X.obj X.property U) :
     IsConstructibleModuleSheaf B X R (moduleShriekConstant.{u, r, r} B X R U) := by
   have := hU
   exact isConstructibleModuleSheaf_moduleShriekConstant_of_compact_of_quasiSeparated B X R U
@@ -353,8 +354,8 @@ subcategory, Stacks 03RZ (3), so a binary coproduct — being a biproduct, hence
 one summand by the other — stays in the class. -/
 @[sga "4 IX 2.9" "(ii), special case"]
 public theorem isConstructibleModuleSheaf_sigma_moduleShriekConstant {n : ℕ}
-    (V : Fin n → SmallEtale B X.1 X.property)
-    (hV : ∀ j, SmallEtale.IsAffine B X.1 X.property (V j)) :
+    (V : Fin n → SmallEtale B X.obj X.property)
+    (hV : ∀ j, SmallEtale.IsAffine B X.obj X.property (V j)) :
     IsConstructibleModuleSheaf B X Λ
       (∐ fun j => moduleShriekConstant.{u, r, r} B X Λ (V j)) :=
   (constructibleModuleSheavesMax B X Λ).prop_coproduct fun j =>
@@ -364,10 +365,11 @@ public theorem isConstructibleModuleSheaf_sigma_moduleShriekConstant {n : ℕ}
 of points of `X` carrying a nonzero geometric stalk of that cokernel is a constructible subset:
 the cokernel is constructible, being a cokernel of a map between constructible sheaves. -/
 private theorem isConstructible_setOf_not_isZero_etaleStalk_cokernel
-    {F F' : Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{max (u + 1) r} Λ)} (f : F' ⟶ F)
+    {F F' : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{max (u + 1) r}
+        Λ)} (f : F' ⟶ F)
     (hF' : IsConstructibleModuleSheaf B X Λ F') (hF : IsConstructibleModuleSheaf B X Λ F) :
-    Topology.IsConstructible {x : X.1 | ∃ t : GeometricPoint X.1, t.LiesOver x ∧
-      ¬ IsZero (etaleStalk B X.1 X.property t (cokernel f).obj)} :=
+    Topology.IsConstructible {x : X.obj | ∃ t : GeometricPoint X.obj, t.LiesOver x ∧
+      ¬ IsZero (etaleStalk B X.obj X.property t (cokernel f).obj)} :=
   have := preservesFilteredColimitsModuleMax.{u, r} Λ
   isConstructible_support_moduleSheaf.{max (u + 1) r, u, r} B X Λ _
     ((constructibleModuleSheavesMax B X Λ).prop_cokernel f hF' hF)
@@ -376,12 +378,12 @@ private theorem isConstructible_setOf_not_isZero_etaleStalk_cokernel
 topology being generated by the constructible subsets, and so is its complement, which is
 constructible as well; the statement is given for the preimage in the type synonym carrying the
 constructible topology as its instance. -/
-private theorem isClosed_preimage_ofConstructible_of_isConstructible {Z : Set X.1}
+private theorem isClosed_preimage_ofConstructible_of_isConstructible {Z : Set X.obj}
     (hZ : Topology.IsConstructible Z) :
     IsClosed (WithConstructibleTopology.ofConstructible ⁻¹' Z) := by
   rw [← isOpen_compl_iff, ← Set.preimage_compl,
     WithConstructibleTopology.isOpen_preimage_ofConstructible,
-    constructibleTopology_eq_generateFrom_isConstructible ↥X.1]
+    constructibleTopology_eq_generateFrom_isConstructible ↥X.obj]
   exact TopologicalSpace.isOpen_generateFrom_of_mem hZ.compl
 
 /-- **The finite generation step of the proof of Stacks 095N, before reindexing.** Let `X` be a
@@ -402,26 +404,26 @@ quasi-compact by Stacks 0901, so Cantor's intersection theorem produces an `s` w
 The restricted map is then surjective on every geometric stalk, hence locally surjective by
 Stacks 03PU, hence an epimorphism. -/
 public theorem exists_finset_epi_sigma_desc_of_isConstructibleModuleSheaf
-    (F : Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{max (u + 1) r} Λ))
+    (F : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{max (u + 1) r} Λ))
     {A : Type max (u + 1) r}
-    (M : A → Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{max (u + 1) r} Λ))
+    (M : A → Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{max (u + 1) r} Λ))
     (Ψ : (∐ M) ⟶ F) [Epi Ψ] (hM : ∀ a, IsConstructibleModuleSheaf B X Λ (M a))
     (hF : IsConstructibleModuleSheaf B X Λ F) :
     ∃ s : Finset (Discrete A),
-      Epi ((Sigma.desc fun a : {a // a ∈ s} => Sigma.ι M a.1.as) ≫ Ψ) := by
+      Epi ((Sigma.desc fun a : {a // a ∈ s} => Sigma.ι M a.val.as) ≫ Ψ) := by
   classical
-  let T : Finset (Discrete A) → Set X.1 := fun s =>
-    {x : X.1 | ∃ t : GeometricPoint X.1, t.LiesOver x ∧
-      ¬ IsZero (etaleStalk B X.1 X.property t
-        (cokernel ((Sigma.desc fun a : {a // a ∈ s} => Sigma.ι M a.1.as) ≫ Ψ)).obj)}
-  have hTiff : ∀ (s : Finset (Discrete A)) (x : X.1), x ∈ T s ↔ ∃ t : GeometricPoint X.1,
+  let T : Finset (Discrete A) → Set X.obj := fun s =>
+    {x : X.obj | ∃ t : GeometricPoint X.obj, t.LiesOver x ∧
+      ¬ IsZero (etaleStalk B X.obj X.property t
+        (cokernel ((Sigma.desc fun a : {a // a ∈ s} => Sigma.ι M a.val.as) ≫ Ψ)).obj)}
+  have hTiff : ∀ (s : Finset (Discrete A)) (x : X.obj), x ∈ T s ↔ ∃ t : GeometricPoint X.obj,
       t.LiesOver x ∧ ¬ Epi ((moduleStalk B X Λ t).map
-        ((Sigma.desc fun a : {a // a ∈ s} => Sigma.ι M a.1.as) ≫ Ψ)) := fun s x =>
+        ((Sigma.desc fun a : {a // a ∈ s} => Sigma.ι M a.val.as) ≫ Ψ)) := fun s x =>
     exists_congr fun t => and_congr_right fun _ =>
       not_congr (isZero_etaleStalk_cokernel_iff B X Λ _ t)
   have hcons : ∀ s, Topology.IsConstructible (T s) := fun s =>
     isConstructible_setOf_not_isZero_etaleStalk_cokernel B X Λ _
-      ((constructibleModuleSheavesMax B X Λ).prop_coproduct fun a => hM a.1.as) hF
+      ((constructibleModuleSheavesMax B X Λ).prop_coproduct fun a => hM a.val.as) hF
   have hanti : ∀ {s s' : Finset (Discrete A)}, s ≤ s' → T s' ⊆ T s := by
     intro s s' hss x hx
     obtain ⟨t, ht, hne⟩ := (hTiff s' x).1 hx
@@ -432,20 +434,20 @@ public theorem exists_finset_epi_sigma_desc_of_isConstructibleModuleSheaf
   have hempty : (⋂ s, T s) = ∅ := by
     refine Set.eq_empty_iff_forall_notMem.2 fun x hx => ?_
     obtain ⟨s, hs⟩ := exists_finset_epi_etaleStalk_map_sigma_of_isConstructibleModuleSheaf
-      B X Λ F M Ψ hF (GeometricPoint.ofPoint X.1 x)
+      B X Λ F M Ψ hF (GeometricPoint.ofPoint X.obj x)
     obtain ⟨t, ht, hne⟩ := (hTiff s x).1 (Set.mem_iInter.1 hx s)
     refine hne ((ModuleCat.epi_iff_surjective _).2 ?_)
     exact surjective_map_of_natIsoOfCoefficients (ModuleCat.{max (u + 1) r} Λ)
-      (etaleStalkPresheafFunctorIsoOfEqBase B X.1 X.property
-        (ht.trans (GeometricPoint.ofPoint_liesOver X.1 x).symm) (ModuleCat.{max (u + 1) r} Λ))
-      ((Sigma.desc fun a : {a // a ∈ s} => Sigma.ι M a.1.as) ≫ Ψ).hom
+      (etaleStalkPresheafFunctorIsoOfEqBase B X.obj X.property
+        (ht.trans (GeometricPoint.ofPoint_liesOver X.obj x).symm) (ModuleCat.{max (u + 1) r} Λ))
+      ((Sigma.desc fun a : {a // a ∈ s} => Sigma.ι M a.val.as) ≫ Ψ).hom
       ((ModuleCat.epi_iff_surjective _).1 hs)
   obtain ⟨s, hs⟩ : ∃ s : Finset (Discrete A), T s = ∅ := by
     by_contra hcon
     have hne : ∀ s : Finset (Discrete A),
         (WithConstructibleTopology.ofConstructible ⁻¹' T s).Nonempty := by
       intro s
-      obtain ⟨y, hy⟩ := Set.nonempty_iff_ne_empty.2 fun h => hcon ⟨s, h⟩
+      obtain ⟨y, hy⟩ := Set.ne_empty_iff_nonempty.1 fun h => hcon ⟨s, h⟩
       exact ⟨WithConstructibleTopology.toConstructible y, by simpa using hy⟩
     have hcl : ∀ s : Finset (Discrete A),
         IsClosed (WithConstructibleTopology.ofConstructible ⁻¹' T s) := fun s =>
@@ -462,9 +464,9 @@ public theorem exists_finset_epi_sigma_desc_of_isConstructibleModuleSheaf
     rw [hempty] at hmem
     exact hmem
   refine ⟨s, ?_⟩
-  have hstalk : ∀ t : GeometricPoint X.1, Function.Surjective
-      ((etaleStalkPresheafFunctor B X.1 X.property t (ModuleCat.{max (u + 1) r} Λ)).map
-        ((Sigma.desc fun a : {a // a ∈ s} => Sigma.ι M a.1.as) ≫ Ψ).hom) := by
+  have hstalk : ∀ t : GeometricPoint X.obj, Function.Surjective
+      ((etaleStalkPresheafFunctor B X.obj X.property t (ModuleCat.{max (u + 1) r} Λ)).map
+        ((Sigma.desc fun a : {a // a ∈ s} => Sigma.ι M a.val.as) ≫ Ψ).hom) := by
     intro t
     by_contra hcon
     have hx : t.hom default ∈ T s :=
@@ -472,7 +474,7 @@ public theorem exists_finset_epi_sigma_desc_of_isConstructibleModuleSheaf
     rw [hs] at hx
     exact hx
   have := preservesFilteredColimitsOfSize_forget_moduleCatMax.{u, r} Λ
-  have := isLocallySurjective_of_surjective_etaleStalkMapOfCoefficients B X.1 X.property
+  have := isLocallySurjective_of_surjective_etaleStalkMapOfCoefficients B X.obj X.property
     (ModuleCat.{max (u + 1) r} Λ) _ hstalk
   exact inferInstance
 /-- **A finite subsum of a presentation of a constructible sheaf, reindexed by `Fin`.** Let `P` be a
@@ -485,25 +487,25 @@ A finite subsum is already surjective, by
 `AlgebraicGeometry.exists_finset_epi_sigma_desc_of_isConstructibleModuleSheaf`; reindexing that
 finite subset by `Fin` of its cardinality puts the result in the shape the presentations use. -/
 private theorem exists_finite_epi_comp_sigma_moduleShriekConstant_of_epi
-    (P : SmallEtale B X.1 X.property → Prop)
-    (hP : ∀ U : SmallEtale B X.1 X.property, P U →
+    (P : SmallEtale B X.obj X.property → Prop)
+    (hP : ∀ U : SmallEtale B X.obj X.property, P U →
       IsConstructibleModuleSheaf B X Λ (moduleShriekConstant.{u, r, r} B X Λ U))
-    {H Z : Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{max (u + 1) r} Λ)}
+    {H Z : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{max (u + 1) r} Λ)}
     (p : Z ⟶ H) (hH : IsConstructibleModuleSheaf B X Λ H)
-    {A : Type max (u + 1) r} (U : A → SmallEtale B X.1 X.property) (hU : ∀ a, P (U a))
+    {A : Type max (u + 1) r} (U : A → SmallEtale B X.obj X.property) (hU : ∀ a, P (U a))
     (q : (∐ fun a => moduleShriekConstant.{u, r, r} B X Λ (U a)) ⟶ Z) [Epi (q ≫ p)] :
-    ∃ (n : ℕ) (V : Fin n → SmallEtale B X.1 X.property), (∀ i, P (V i)) ∧
+    ∃ (n : ℕ) (V : Fin n → SmallEtale B X.obj X.property), (∀ i, P (V i)) ∧
       ∃ f : (∐ fun i : Fin n => moduleShriekConstant.{u, r, r} B X Λ (V i)) ⟶ Z,
         Epi (f ≫ p) := by
   classical
   obtain ⟨s, hs⟩ := exists_finset_epi_sigma_desc_of_isConstructibleModuleSheaf B X Λ H
     (fun a => moduleShriekConstant.{u, r, r} B X Λ (U a)) (q ≫ p) (fun a => hP _ (hU a)) hH
-  refine ⟨s.card, fun i => U (s.equivFin.symm i).1.as, fun i => hU _,
+  refine ⟨s.card, fun i => U (s.equivFin.symm i).val.as, fun i => hU _,
     (Sigma.reindex s.equivFin.symm
         (fun a : {a // a ∈ s} =>
-          moduleShriekConstant.{u, r, r} B X Λ (U a.1.as))).hom ≫
+          moduleShriekConstant.{u, r, r} B X Λ (U a.val.as))).hom ≫
       (Sigma.desc fun a : {a // a ∈ s} =>
-        Sigma.ι (fun a => moduleShriekConstant.{u, r, r} B X Λ (U a)) a.1.as) ≫ q, ?_⟩
+        Sigma.ι (fun a => moduleShriekConstant.{u, r, r} B X Λ (U a)) a.val.as) ≫ q, ?_⟩
   have := hs
   rw [Category.assoc, Category.assoc]
   infer_instance
@@ -513,14 +515,14 @@ of étale objects of `X` whose generators `j_{U!}\underline{\Lambda}_U` are cons
 constructible sheaf of `Λ`-modules which is a quotient of a direct sum of those generators over an
 arbitrary index set is a quotient of a *finite* direct sum of them. -/
 private theorem exists_finite_epi_sigma_moduleShriekConstant_of_exists_epi
-    (P : SmallEtale B X.1 X.property → Prop)
-    (hP : ∀ U : SmallEtale B X.1 X.property, P U →
+    (P : SmallEtale B X.obj X.property → Prop)
+    (hP : ∀ U : SmallEtale B X.obj X.property, P U →
       IsConstructibleModuleSheaf B X Λ (moduleShriekConstant.{u, r, r} B X Λ U))
-    (G : Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{max (u + 1) r} Λ))
+    (G : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{max (u + 1) r} Λ))
     (hG : IsConstructibleModuleSheaf B X Λ G)
-    (hpres : ∃ (A : Type max (u + 1) r) (U : A → SmallEtale B X.1 X.property), (∀ a, P (U a)) ∧
+    (hpres : ∃ (A : Type max (u + 1) r) (U : A → SmallEtale B X.obj X.property), (∀ a, P (U a)) ∧
       ∃ p : (∐ fun a => moduleShriekConstant.{u, r, r} B X Λ (U a)) ⟶ G, Epi p) :
-    ∃ (n : ℕ) (U : Fin n → SmallEtale B X.1 X.property), (∀ i, P (U i)) ∧
+    ∃ (n : ℕ) (U : Fin n → SmallEtale B X.obj X.property), (∀ i, P (U i)) ∧
       ∃ p : (∐ fun i => moduleShriekConstant.{u, r, r} B X Λ (U i)) ⟶ G, Epi p := by
   obtain ⟨A, U, hU, Ψ, hΨ⟩ := hpres
   have : Epi (Ψ ≫ 𝟙 G) := by simpa
@@ -532,21 +534,21 @@ attribute [local instance] smallEtaleHasSheafifyModuleMax
 /-- The small étale site of `X` with the *affine* étale objects of `X` as its distinguished
 collection of objects. -/
 private def affineObjectsSituation :
-    Stacks.QuasiCompactObjectsSituation (SmallEtale B X.1 X.property) where
-  topology := SmallEtale.topology B X.1 X.property
-  objects := {U | SmallEtale.IsAffine B X.1 X.property U}
+    Stacks.QuasiCompactObjectsSituation (SmallEtale B X.obj X.property) where
+  topology := SmallEtale.topology B X.obj X.property
+  objects := {U | SmallEtale.IsAffine B X.obj X.property U}
 
-omit [CompactSpace X.1] [QuasiSeparatedSpace X.1] in
+omit [CompactSpace X.obj] [QuasiSeparatedSpace X.obj] in
 /-- **The affine étale objects cover every étale object of `X`.** The covering of an étale object
 by its affine opens lying over affine opens of `X`,
 `AlgebraicGeometry.SmallEtale.affineSubordinateCover`, has affine members. -/
 private theorem hasEnoughObjects_affineObjectsSituation :
     (affineObjectsSituation B X).HasEnoughObjects := fun U =>
-  ⟨SmallEtale.affineSubordinateCover B X.1 X.property U,
-    SmallEtale.mem_topology_sieve₀_affineSubordinateCover B X.1 X.property U,
-    fun i => i.down.1.2⟩
+  ⟨SmallEtale.affineSubordinateCover B X.obj X.property U,
+    SmallEtale.mem_topology_sieve₀_affineSubordinateCover B X.obj X.property U,
+    fun i => i.down.1.property⟩
 
-omit [IsNoetherianRing Λ] [CompactSpace X.1] [QuasiSeparatedSpace X.1] in
+omit [IsNoetherianRing Λ] [CompactSpace X.obj] [QuasiSeparatedSpace X.obj] in
 /-- **Stacks 093B part (2) for sheaves of `Λ`-modules, generation by affine étale objects.**
 Every sheaf of `Λ`-modules on the small étale site of `X` is a quotient of a direct sum
 `⊕ j_{U_a!}\underline{\Lambda}_{U_a}` of extensions by zero of constant free rank-one module
@@ -557,9 +559,9 @@ collection of the source taken to be the affine étale objects rather than the q
 quasi-separated ones; they cover every étale object just as well. -/
 @[stacks 093B "part (2), sheaves of modules, generation by affine étale objects"]
 public theorem exists_epi_sigma_moduleShriekConstant_affine
-    (F : Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{max (u + 1) r} Λ)) :
-    ∃ (A : Type max (u + 1) r) (U : A → SmallEtale B X.1 X.property),
-      (∀ a, SmallEtale.IsAffine B X.1 X.property (U a)) ∧
+    (F : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{max (u + 1) r} Λ)) :
+    ∃ (A : Type max (u + 1) r) (U : A → SmallEtale B X.obj X.property),
+      (∀ a, SmallEtale.IsAffine B X.obj X.property (U a)) ∧
         ∃ p : (∐ fun a => moduleShriekConstant.{u, r, r} B X Λ (U a)) ⟶ F, Epi p :=
   Sheaf.exists_epi_sigma_of_coyonedaSections.{u, u + 1, r, r} (affineObjectsSituation B X)
     (hasEnoughObjects_affineObjectsSituation B X) Λ
@@ -587,10 +589,10 @@ universe; an affine object of the small étale site is quasi-compact and quasi-s
 what that statement asks of it. Nothing is assumed. -/
 @[sga "4 IX 2.9" "(ii)"]
 public theorem exists_finite_epi_comp_sigma_moduleShriekConstant_affine
-    {H Z : Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{max (u + 1) r} Λ)}
+    {H Z : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{max (u + 1) r} Λ)}
     (p : Z ⟶ H) [Epi p] (hH : IsConstructibleModuleSheaf B X Λ H) :
-    ∃ (n : ℕ) (V : Fin n → SmallEtale B X.1 X.property),
-      (∀ i, SmallEtale.IsAffine B X.1 X.property (V i)) ∧
+    ∃ (n : ℕ) (V : Fin n → SmallEtale B X.obj X.property),
+      (∀ i, SmallEtale.IsAffine B X.obj X.property (V i)) ∧
         ∃ f : (∐ fun i : Fin n => moduleShriekConstant.{u, r, r} B X Λ (V i)) ⟶ Z,
           Epi (f ≫ p) := by
   obtain ⟨A, U, hU, q, hq⟩ := exists_epi_sigma_moduleShriekConstant_affine B X Λ Z
@@ -603,7 +605,7 @@ end GeneralRing
 section SelfRing
 
 variable (B : BigEtaleSite.{u}) (X : B.Scheme) (Λ : Type (u + 1)) [CommRing Λ]
-  [IsNoetherianRing Λ] [CompactSpace X.1] [QuasiSeparatedSpace X.1]
+  [IsNoetherianRing Λ] [CompactSpace X.obj] [QuasiSeparatedSpace X.obj]
 
 attribute [local instance] smallEtaleHasSheafifyModuleMax
 
@@ -615,9 +617,9 @@ is constructible. This is
 hypotheses taken as a conjunction rather than as instances. -/
 @[sga "4 IX 2.9" "(ii), special case"]
 private theorem isConstructibleModuleSheaf_moduleShriekConstant_qcqs
-    (U : SmallEtale B X.1 X.property)
-    (hU : CompactSpace ((SmallEtale.toScheme B X.1 X.property).obj U) ∧
-      QuasiSeparatedSpace ((SmallEtale.toScheme B X.1 X.property).obj U)) :
+    (U : SmallEtale B X.obj X.property)
+    (hU : CompactSpace ((SmallEtale.toScheme B X.obj X.property).obj U) ∧
+      QuasiSeparatedSpace ((SmallEtale.toScheme B X.obj X.property).obj U)) :
     IsConstructibleModuleSheaf B X Λ (moduleShriekConstant.{u, u + 1, u + 1} B X Λ U) :=
   isConstructibleModuleSheaf_moduleShriekConstant_of_compact_of_quasiSeparated B X Λ U hU
 /-- **The finite generation step of the proof of Stacks 095N.** Let `X` be a quasi-compact and
@@ -630,11 +632,11 @@ infinite index set, `AlgebraicGeometry.exists_epi_sigma_moduleShriekConstant_qcq
 summands are constructible by Stacks 03S8 for modules. -/
 @[sga "4 IX 2.9" "(ii)"]
 public theorem exists_finite_epi_sigma_moduleShriekConstant_of_isConstructibleModuleSheaf
-    (G : Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{u + 1} Λ))
+    (G : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} Λ))
     (hG : IsConstructibleModuleSheaf B X Λ G) :
-    ∃ (n : ℕ) (U : Fin n → SmallEtale B X.1 X.property),
-      (∀ i, CompactSpace ((SmallEtale.toScheme B X.1 X.property).obj (U i)) ∧
-          QuasiSeparatedSpace ((SmallEtale.toScheme B X.1 X.property).obj (U i))) ∧
+    ∃ (n : ℕ) (U : Fin n → SmallEtale B X.obj X.property),
+      (∀ i, CompactSpace ((SmallEtale.toScheme B X.obj X.property).obj (U i)) ∧
+          QuasiSeparatedSpace ((SmallEtale.toScheme B X.obj X.property).obj (U i))) ∧
         ∃ p : (∐ fun i => moduleShriekConstant.{u, u + 1, u + 1} B X Λ (U i)) ⟶ G, Epi p :=
   exists_finite_epi_sigma_moduleShriekConstant_of_exists_epi B X Λ _
     (isConstructibleModuleSheaf_moduleShriekConstant_qcqs B X Λ) G hG
@@ -645,10 +647,10 @@ quasi-compact and quasi-separated scheme and `Λ` a Noetherian ring. A construct
 free rank-one module sheaves at *affine* objects of `X_étale`. -/
 @[sga "4 IX 2.9" "(ii)"]
 public theorem exists_finite_epi_sigma_moduleShriekConstant_affine_of_isConstructibleModuleSheaf
-    (G : Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{u + 1} Λ))
+    (G : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} Λ))
     (hG : IsConstructibleModuleSheaf B X Λ G) :
-    ∃ (n : ℕ) (U : Fin n → SmallEtale B X.1 X.property),
-      (∀ i, SmallEtale.IsAffine B X.1 X.property (U i)) ∧
+    ∃ (n : ℕ) (U : Fin n → SmallEtale B X.obj X.property),
+      (∀ i, SmallEtale.IsAffine B X.obj X.property (U i)) ∧
         ∃ p : (∐ fun i => moduleShriekConstant.{u, u + 1, u + 1} B X Λ (U i)) ⟶ G, Epi p :=
   exists_finite_epi_sigma_moduleShriekConstant_of_exists_epi B X Λ _
     (isConstructibleModuleSheaf_moduleShriekConstant_of_isAffine B X Λ) G hG
@@ -665,16 +667,18 @@ Nothing is granted. The two inputs of
 constructibility of the generators is
 `AlgebraicGeometry.isConstructibleModuleSheaf_moduleShriekConstant` (Stacks 03S8 for modules) and
 the finite generation step of the proof is
-`AlgebraicGeometry.exists_finite_epi_sigma_moduleShriekConstant_of_isConstructibleModuleSheaf`. -/
+`AlgebraicGeometry.exists_finite_epi_sigma_moduleShriekConstant_of_isConstructibleModuleSheaf`.
+This theorem and the affine one below carry the registration of 095N; the assembly steps with
+those inputs as arguments carry none. -/
 @[stacks 095N "quasi-compact quasi-separated presentation",
   sga "4 IX 2.7" "special case",
   sga "4 IX 2.9" "(ii)"]
 public theorem isConstructibleModuleSheaf_iff_qcqsShriekPresentation
-    (F : Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{u + 1} Λ)) :
+    (F : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} Λ)) :
     IsConstructibleModuleSheaf B X Λ F ↔
       HasFiniteShriekPresentation.{u, u + 1, u + 1} B X Λ
-        (fun W ↦ CompactSpace ((SmallEtale.toScheme B X.1 X.property).obj W) ∧
-          QuasiSeparatedSpace ((SmallEtale.toScheme B X.1 X.property).obj W)) F :=
+        (fun W ↦ CompactSpace ((SmallEtale.toScheme B X.obj X.property).obj W) ∧
+          QuasiSeparatedSpace ((SmallEtale.toScheme B X.obj X.property).obj W)) F :=
   isConstructibleModuleSheaf_iff_hasFiniteShriekPresentation B X Λ
     (fun U hc hq => isConstructibleModuleSheaf_moduleShriekConstant_qcqs B X Λ U ⟨hc, hq⟩)
     (exists_finite_epi_sigma_moduleShriekConstant_of_isConstructibleModuleSheaf B X Λ) F
@@ -689,10 +693,10 @@ Nothing is granted: this is
 hypothesis discharged by the affine form of the finite generation step proved just above. -/
 @[stacks 095N "affine presentation", sga "4 IX 2.7" "Module sheaves", sga "4 IX 2.9" "(ii)"]
 public theorem isConstructibleModuleSheaf_iff_hasFiniteAffineShriekPresentation
-    (F : Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{u + 1} Λ)) :
+    (F : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} Λ)) :
     IsConstructibleModuleSheaf B X Λ F ↔
       HasFiniteShriekPresentation.{u, u + 1, u + 1} B X Λ
-        (SmallEtale.IsAffine B X.1 X.property) F :=
+        (SmallEtale.IsAffine B X.obj X.property) F :=
   isConstructibleModuleSheaf_iff_affineShriekPresentation_of_gen B X Λ
     (exists_finite_epi_sigma_moduleShriekConstant_affine_of_isConstructibleModuleSheaf B X Λ) F
 end SelfRing

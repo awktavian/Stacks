@@ -54,15 +54,15 @@ theorem exists_stage_preimage_eq_of_isClosed
   obtain ⟨Iid, hI⟩ := exists_ideal_mem_iff_mem_zeroLocus B S hS c.pt hZ
   obtain ⟨gens, hgens⟩ := (IsNoetherian.noetherian Iid : Iid.FG)
   -- each generator comes from a stage
-  have hlift : ∀ g : gens, ∃ (i : I) (t : Γ(D.obj i, ⊤)), g.1 = (T.map (c.π.app i)).appTop t :=
-    fun g => exists_appTop_π_eq_of_isLimit D (T.mapCone c) hc g.1
+  have hlift : ∀ g : gens, ∃ (i : I) (t : Γ(D.obj i, ⊤)), g.val = (T.map (c.π.app i)).appTop t :=
+    fun g => exists_appTop_π_eq_of_isLimit D (T.mapCone c) hc g.val
   choose ig tg htg using hlift
   -- a common stage
   let Os : Finset I := Finset.univ.image ig
   obtain ⟨k, Tm, -⟩ := IsCofiltered.inf_exists Os ∅
   have hk : ∀ g, ig g ∈ Os := fun g => Finset.mem_image_of_mem _ (Finset.mem_univ g)
   let t' : gens → Γ(D.obj k, ⊤) := fun g => (T.map (E.map (Tm (hk g)))).appTop (tg g)
-  have ht' : ∀ g, g.1 = (T.map (c.π.app k)).appTop (t' g) := fun g => by
+  have ht' : ∀ g, g.val = (T.map (c.π.app k)).appTop (t' g) := fun g => by
     rw [htg g, ← c.w (Tm (hk g)), T.map_comp, Scheme.Hom.comp_appTop]
     rfl
   have hgz : (T.obj c.pt).zeroLocus (Iid : Set Γ(T.obj c.pt, ⊤)) =
@@ -80,7 +80,7 @@ theorem exists_stage_preimage_eq_of_isClosed
     have e : f = (T.map (c.π.app k)).appTop (t' ⟨f, hf⟩) := ht' ⟨f, hf⟩
     rwa [e, ← Scheme.preimage_basicOpen_top] at hx
   · rintro h _ ⟨g, rfl⟩ hx
-    refine h g.1 g.2 ?_
+    refine h g.val g.property ?_
     rwa [ht' g, ← Scheme.preimage_basicOpen_top]
 
 /-- **A subset of `|V_i| ∖ Z` closed there, with empty inverse image in the limit, has empty

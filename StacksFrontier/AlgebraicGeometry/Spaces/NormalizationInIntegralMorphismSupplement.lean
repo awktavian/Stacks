@@ -40,9 +40,11 @@ def normalizationInIsoOfIsIntegralHom' (f : Y ⟶ X) (hf : IsIntegralHom B S hS 
     (normalizationIn B S hS E f hqc').obj ≅ Over.mk f :=
   have hint : (pushforwardAlgebra B S hS (Over.mk f)).IsIntegral :=
     isIntegral_pushforwardAlgebra_of_universallyClosed B S hS f
-      ((isIntegralHom_iff_isAffineHom_and_universallyClosed B S hS Y.2 X.2 f.hom).1 hf).2
+      ((isIntegralHom_iff_isAffineHom_and_universallyClosed B S hS Y.property X.property
+          f.hom).1 hf).2
   have haff : IsAffineHom B S hS (Over.mk f).hom.hom :=
-    ((isIntegralHom_iff_isAffineHom_and_universallyClosed B S hS Y.2 X.2 f.hom).1 hf).1
+    ((isIntegralHom_iff_isAffineHom_and_universallyClosed B S hS Y.property X.property
+        f.hom).1 hf).1
   have hmono : Mono (AlgebraSheaf.integralClosureInclusion
       (pushforwardAlgebra B S hS (Over.mk f))) :=
     ⟨fun g h hgh => AlgebraSheaf.Hom.ext
@@ -65,7 +67,7 @@ def normalizationInIsoOfIsIntegralHom' (f : Y ⟶ X) (hf : IsIntegralHom B S hS 
             ((E.pushforwardIso X).app (op (⟨Over.mk f, haff⟩ : AffineOver B S hS X)) ≪≫
               ObjectProperty.isoMk
                 (P := (AlgebraSheaf.IsQuasicoherent :
-                  ObjectProperty (AlgebraSheaf.{u, u} B S hS X.1 X.2)))
+                  ObjectProperty (AlgebraSheaf.{u, u} B S hS X.obj X.property)))
                 (E.pushforward_obj X ⟨Over.mk f, haff⟩ ≪≫
                   (asIso (AlgebraSheaf.integralClosureInclusion
                     (pushforwardAlgebra B S hS (Over.mk f)))).symm))))

@@ -61,9 +61,13 @@ rings `R ⟶ A` inverted by sheafification: the sheafification functor of preshe
 exact, so it commutes with cohomology, and the sheafification of the complex
 `U ↦ L_{B(U)/R(U)}` is `L_{B/A}` (Remark 08SX over the base `R`). -/
 def presheafBaseCohomologySheafIso (ha : J.W a) (i : ℤ) :
+    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     (moduleSheafification J (B := B)).obj
         ((presheafBaseCotangentModuleComplex.{u, v, w} J f a).homology i) ≅
       (cotangentComplex.{u, v, w} J f).homology i :=
+  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   ((StacksDraft.DerivedCategoryHomology.mapHomologicalComplexHomologyIso
       (moduleSheafification J (B := B)) (ComplexShape.up ℤ) i).app
         (presheafBaseCotangentModuleComplex.{u, v, w} J f a)).symm ≪≫

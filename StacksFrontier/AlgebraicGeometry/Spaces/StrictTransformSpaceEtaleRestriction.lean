@@ -163,6 +163,9 @@ nor that file; a dedup pass should keep one of the two.
 * [Stacks Project, Tag 0B8Q](https://stacks.math.columbia.edu/tag/0B8Q)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -197,17 +200,17 @@ This is the compatibility that the proof of Stacks 0863 cites Stacks 0859 for; i
 the defining chartwise description of the supported-section subsheaf and uses none of the clauses
 of that tag. -/
 theorem supportedSectionsUnit_obj_postcomp (can : W' ⟶ W) (hcan : IsEtale B S hS can.hom)
-    (T : Set (points B S hS W.1)) (T' : Set (points B S hS W'.1))
-    (hT : T' = pointsMap B S hS W'.1 can.hom ⁻¹' T)
-    (V : SmallEtale B S hS W'.1) :
-    (supportedSectionsSubmodule B S hS W'.1 W'.2 T'
+    (T : Set (points B S hS W.obj)) (T' : Set (points B S hS W'.obj))
+    (hT : T' = pointsMap B S hS W'.obj can.hom ⁻¹' T)
+    (V : SmallEtale B S hS W'.obj) :
+    (supportedSectionsSubmodule B S hS W'.obj W'.property T'
         (SheafOfModules.unit (structureRingSheaf B S hS W'))).toSubmodule.obj (op V) =
-      (supportedSectionsSubmodule B S hS W.1 W.2 T
+      (supportedSectionsSubmodule B S hS W.obj W.property T
         (SheafOfModules.unit (structureRingSheaf B S hS W))).toSubmodule.obj
         (op ((smallEtalePostcomp B S hS can hcan).obj V)) := by
   subst hT
   exact SetLike.ext fun s => sectionSupportedOn_etaleAbelianRestriction_iff B S hS can hcan T
-    (moduleAddSheaf B S hS W.1 W.2 (SheafOfModules.unit (structureRingSheaf B S hS W))) V s
+    (moduleAddSheaf B S hS W.obj W.property (SheafOfModules.unit (structureRingSheaf B S hS W))) V s
 
 end Chartwise
 
@@ -220,13 +223,13 @@ variable {A X A' U V V' : AlgebraicSpaces B S hS}
 /-- The strict-transform ideal of the second situation is, at a chart, the one of the first
 situation at the postcomposed chart. -/
 private theorem strictTransformIdealSubmodule_obj_postcomp (f : X ⟶ A) (b : A' ⟶ A)
-    (E : Subfunctor A'.1) (w : U ⟶ V) (v' : V' ⟶ V) (E' : Subfunctor V'.1)
+    (E : Subfunctor A'.obj) (w : U ⟶ V) (v' : V' ⟶ V) (E' : Subfunctor V'.obj)
     (can : strictTransformPullback B S hS w v' ⟶ strictTransformPullback B S hS f b)
     (hcan : IsEtale B S hS can.hom)
     (hT : exceptionalPreimageSet B S hS w v' E' =
-      pointsMap B S hS (strictTransformPullback B S hS w v').1 can.hom ⁻¹'
+      pointsMap B S hS (strictTransformPullback B S hS w v').obj can.hom ⁻¹'
         exceptionalPreimageSet B S hS f b E)
-    (V₀ : SmallEtale B S hS (strictTransformPullback B S hS w v').1) :
+    (V₀ : SmallEtale B S hS (strictTransformPullback B S hS w v').obj) :
     (strictTransformIdealSubmodule B S hS w v' E').toSubmodule.obj (op V₀) =
       (strictTransformIdealSubmodule B S hS f b E).toSubmodule.obj
         (op ((smallEtalePostcomp B S hS can hcan).obj V₀)) :=
@@ -244,11 +247,11 @@ identifications `AlgebraicGeometry.Space.definingIdealAt_preimage_eq_definingIde
 and `AlgebraicGeometry.Space.supportedSectionsUnit_obj_postcomp`, and the infimum of subfunctors
 is computed pointwise as an intersection of sets. -/
 theorem strictTransformSubfunctor_le_preimage_of_isEtale (f : X ⟶ A) (b : A' ⟶ A)
-    (E : Subfunctor A'.1) (w : U ⟶ V) (v' : V' ⟶ V) (E' : Subfunctor V'.1)
+    (E : Subfunctor A'.obj) (w : U ⟶ V) (v' : V' ⟶ V) (E' : Subfunctor V'.obj)
     (can : strictTransformPullback B S hS w v' ⟶ strictTransformPullback B S hS f b)
     (hcan : IsEtale B S hS can.hom)
     (hT : exceptionalPreimageSet B S hS w v' E' =
-      pointsMap B S hS (strictTransformPullback B S hS w v').1 can.hom ⁻¹'
+      pointsMap B S hS (strictTransformPullback B S hS w v').obj can.hom ⁻¹'
         exceptionalPreimageSet B S hS f b E) :
     strictTransformSubfunctor B S hS w v' E' ≤
       (strictTransformSubfunctor B S hS f b E).preimage can.hom := by
@@ -256,7 +259,8 @@ theorem strictTransformSubfunctor_le_preimage_of_isEtale (f : X ⟶ A) (b : A' �
   rw [strictTransformSubfunctor] at hx
   rintro _ ⟨Z, ⟨hZcl, hZle⟩, rfl⟩
   refine hx _ ⟨Z.preimage can.hom, ⟨isClosedSubspace_preimage B S hS can.hom Z
-    (strictTransformPullback B S hS f b).2 (strictTransformPullback B S hS w v').2 hZcl,
+    (strictTransformPullback B S hS f b).property
+        (strictTransformPullback B S hS w v').property hZcl,
     fun V₀ hV₀ => ?_⟩, rfl⟩
   rw [definingIdealAt_preimage_eq_definingIdealAt_postcomp B S hS can hcan ⟨Z, hZcl⟩ V₀,
     strictTransformIdealSubmodule_obj_postcomp B S hS f b E w v' E' can hcan hT]
@@ -276,23 +280,23 @@ strict transforms with closed subspaces:  the first with the given one, and the 
 inverse image, whose defining ideal sheaf is computed chartwise by Stacks 04CO and
 `AlgebraicGeometry.Space.supportedSectionsUnit_obj_postcomp`. -/
 theorem strictTransformSubfunctor_eq_preimage_of_exists_definingIdealSheaf_eq
-    (f : X ⟶ A) (b : A' ⟶ A) (E : Subfunctor A'.1)
-    (w : U ⟶ V) (v' : V' ⟶ V) (E' : Subfunctor V'.1)
+    (f : X ⟶ A) (b : A' ⟶ A) (E : Subfunctor A'.obj)
+    (w : U ⟶ V) (v' : V' ⟶ V) (E' : Subfunctor V'.obj)
     (can : strictTransformPullback B S hS w v' ⟶ strictTransformPullback B S hS f b)
     (hcan : IsEtale B S hS can.hom)
     (hT : exceptionalPreimageSet B S hS w v' E' =
-      pointsMap B S hS (strictTransformPullback B S hS w v').1 can.hom ⁻¹'
+      pointsMap B S hS (strictTransformPullback B S hS w v').obj can.hom ⁻¹'
         exceptionalPreimageSet B S hS f b E)
-    (hex : ∃ Z₀ : ClosedSubspaces B S hS (strictTransformPullback B S hS f b).1,
+    (hex : ∃ Z₀ : ClosedSubspaces B S hS (strictTransformPullback B S hS f b).obj,
       definingIdealSheaf B S hS (strictTransformPullback B S hS f b) Z₀ =
         strictTransformIdealSubmodule B S hS f b E) :
     strictTransformSubfunctor B S hS w v' E' =
       (strictTransformSubfunctor B S hS f b E).preimage can.hom := by
   obtain ⟨Z₀, hZ₀⟩ := hex
   have hpre : definingIdealSheaf B S hS (strictTransformPullback B S hS w v')
-      ⟨Z₀.1.preimage can.hom, isClosedSubspace_preimage B S hS can.hom Z₀.1
-        (strictTransformPullback B S hS f b).2
-        (strictTransformPullback B S hS w v').2 Z₀.2⟩ =
+      ⟨Z₀.val.preimage can.hom, isClosedSubspace_preimage B S hS can.hom Z₀.val
+        (strictTransformPullback B S hS f b).property
+        (strictTransformPullback B S hS w v').property Z₀.property⟩ =
       strictTransformIdealSubmodule B S hS w v' E' := by
     refine SheafOfModules.Submodule.ext (PresheafOfModules.Submodule.ext fun V₀ => ?_)
     refine (definingIdealAt_preimage_eq_definingIdealAt_postcomp B S hS can hcan Z₀
@@ -309,12 +313,12 @@ the ideal of supported sections is cartesian on the affine charts.**  This is
 with the existence hypothesis discharged by
 `AlgebraicGeometry.Space.strictTransform_exists_of_cartesian`. -/
 theorem strictTransformSubfunctor_eq_preimage_of_isCartesianOnAffineCharts
-    (f : X ⟶ A) (b : A' ⟶ A) (E : Subfunctor A'.1)
-    (w : U ⟶ V) (v' : V' ⟶ V) (E' : Subfunctor V'.1)
+    (f : X ⟶ A) (b : A' ⟶ A) (E : Subfunctor A'.obj)
+    (w : U ⟶ V) (v' : V' ⟶ V) (E' : Subfunctor V'.obj)
     (can : strictTransformPullback B S hS w v' ⟶ strictTransformPullback B S hS f b)
     (hcan : IsEtale B S hS can.hom)
     (hT : exceptionalPreimageSet B S hS w v' E' =
-      pointsMap B S hS (strictTransformPullback B S hS w v').1 can.hom ⁻¹'
+      pointsMap B S hS (strictTransformPullback B S hS w v').obj can.hom ⁻¹'
         exceptionalPreimageSet B S hS f b E)
     (hcart : IsCartesianOnAffineCharts
       (strictTransformIdealSubmodule B S hS f b E).toSheafOfModules) :
@@ -343,25 +347,25 @@ closedness; and the structure sheaf is quasi-coherent by Stacks 03DL(6).  Quasi-
 ideal is cartesianity on affine charts by Descent Proposition 03DX(2), and
 `AlgebraicGeometry.Space.strictTransform_exists_of_cartesian` concludes. -/
 theorem strictTransform_exists_of_isQuasiCompact_openComplement (f : X ⟶ A) (b : A' ⟶ A)
-    (E : Subfunctor A'.1) (hE : IsClosedSubspace B S hS E)
+    (E : Subfunctor A'.obj) (hE : IsClosedSubspace B S hS E)
     (hqc : IsQuasiCompact B S hS
       (openComplement B S hS (exceptionalPreimage B S hS f b E)).ι) :
-    ∃ Z : ClosedSubspaces B S hS (strictTransformPullback B S hS f b).1,
+    ∃ Z : ClosedSubspaces B S hS (strictTransformPullback B S hS f b).obj,
       definingIdealSheaf B S hS (strictTransformPullback B S hS f b) Z =
         strictTransformIdealSubmodule B S hS f b E := by
   have hcl : IsClosedSubspace B S hS (exceptionalPreimage B S hS f b E) :=
     exceptionalPreimage_isClosedSubspace B S hS f b E hE
   have hTclosed : IsClosed (exceptionalPreimageSet B S hS f b E) :=
     isClosed_range_pointsMap_of_isClosedImmersion B S hS
-      (strictTransformPullback B S hS f b).2 _ hcl.2
+      (strictTransformPullback B S hS f b).property _ hcl.2
   refine strictTransform_exists_of_cartesian B S hS f b E ?_
   refine (isQuasicoherentOnSite_iff_isCartesianOnAffineCharts B S hS
-    (strictTransformPullback B S hS f b).1 (strictTransformPullback B S hS f b).2 _).mp ?_
+    (strictTransformPullback B S hS f b).obj (strictTransformPullback B S hS f b).property _).mp ?_
   exact isQuasicoherentOnSite_supportedSectionsSubmodule B S hS
-    (strictTransformPullback B S hS f b).2
+    (strictTransformPullback B S hS f b).property
     (SheafOfModules.unit (structureRingSheaf B S hS (strictTransformPullback B S hS f b)))
     (SheafOfModules.isQuasicoherentOnSite_unit _) hTclosed
-    (isOpenSubspace_openComplement B S hS (strictTransformPullback B S hS f b).2 _ hcl)
+    (isOpenSubspace_openComplement B S hS (strictTransformPullback B S hS f b).property _ hcl)
     (range_pointsMap_ι_openComplement B S hS _) hqc
 
 /-- **The strict transform of `X` is cut out by the ideal of supported sections as soon as the
@@ -373,17 +377,17 @@ algebraic spaces is quasi-compact,
 Affineness of that inclusion is the affineness half of Stacks 07ZU; for a locally principal
 closed subspace of an algebraic space it is Stacks 083D. -/
 theorem strictTransform_exists_of_isAffineHom_openComplement (f : X ⟶ A) (b : A' ⟶ A)
-    (E : Subfunctor A'.1) (hE : IsClosedSubspace B S hS E)
+    (E : Subfunctor A'.obj) (hE : IsClosedSubspace B S hS E)
     (haff : IsAffineHom B S hS
       (openComplement B S hS (exceptionalPreimage B S hS f b E)).ι) :
-    ∃ Z : ClosedSubspaces B S hS (strictTransformPullback B S hS f b).1,
+    ∃ Z : ClosedSubspaces B S hS (strictTransformPullback B S hS f b).obj,
       definingIdealSheaf B S hS (strictTransformPullback B S hS f b) Z =
         strictTransformIdealSubmodule B S hS f b E :=
   strictTransform_exists_of_isQuasiCompact_openComplement B S hS f b E hE
     (isQuasiCompact_of_isAffineHom' B S hS _
-      (isOpenSubspace_openComplement B S hS (strictTransformPullback B S hS f b).2 _
+      (isOpenSubspace_openComplement B S hS (strictTransformPullback B S hS f b).property _
         (exceptionalPreimage_isClosedSubspace B S hS f b E hE)).1
-      (strictTransformPullback B S hS f b).2 haff)
+      (strictTransformPullback B S hS f b).property haff)
 
 /-- **An effective Cartier divisor on an algebraic space is a locally principal closed
 subspace** — Stacks 083B, part (1) for an effective Cartier divisor.
@@ -400,23 +404,26 @@ The same statement is reached by a different route in
 `StacksFrontier/AlgebraicGeometry/Spaces/EffectiveCartierComplement.lean`; see the module
 documentation. -/
 theorem isLocallyPrincipal_definingIdealSheaf_of_isEffectiveCartierDivisor
-    (W : AlgebraicSpaces B S hS) (D : ClosedSubspaces B S hS W.1)
+    (W : AlgebraicSpaces B S hS) (D : ClosedSubspaces B S hS W.obj)
     (hD : IsEffectiveCartierDivisor B S hS W D) :
     IsLocallyPrincipal B S hS W D := by
-  have h₁ : HasWeakSheafify (smallEtaleRingedSite B S hS W.1 W.2).J AddCommGrpCat.{u} :=
-    inferInstanceAs (HasWeakSheafify (SmallEtale.topology B S hS W.1) AddCommGrpCat.{u})
-  have h₂ : (smallEtaleRingedSite B S hS W.1 W.2).J.WEqualsLocallyBijective AddCommGrpCat.{u} :=
-    inferInstanceAs ((SmallEtale.topology B S hS W.1).WEqualsLocallyBijective AddCommGrpCat.{u})
+  have h₁ : HasWeakSheafify (smallEtaleRingedSite B S hS W.obj W.property).J AddCommGrpCat.{u} :=
+    inferInstanceAs (HasWeakSheafify (SmallEtale.topology B S hS W.obj) AddCommGrpCat.{u})
+  have h₂ : (smallEtaleRingedSite B S hS W.obj
+      W.property).J.WEqualsLocallyBijective AddCommGrpCat.{u} :=
+    inferInstanceAs ((SmallEtale.topology B S hS W.obj).WEqualsLocallyBijective AddCommGrpCat.{u})
   have h₃ : Stacks.SheafOfModules.IsInvertible
-      (smallEtaleRingedSite B S hS W.1 W.2).O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS W.1 W.2).O).property
+      (smallEtaleRingedSite B S hS W.obj W.property).O.obj
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS W.obj W.property).O).property
       (definingIdealSheaf B S hS W D).toSheafOfModules :=
     Stacks.SheafOfModules.IsInvertible.ofAlgebraicGeometry _ _ _ hD
   have hflf := Stacks.SheafOfModules.Invertible.isFiniteLocallyFreeOfRank_one_of_locallyEitherUnit
-    (smallEtaleRingedSite B S hS W.1 W.2).O
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS W.1 W.2).O).property
+    (smallEtaleRingedSite B S hS W.obj W.property).O
+    (Stacks.SheafOfModules.Tensor.ringSheaf
+        (smallEtaleRingedSite B S hS W.obj W.property).O).property
     (definingIdealSheaf B S hS W D).toSheafOfModules
-    (smallEtaleRingedSite_isLocallyRinged B S hS W.1 W.2).2
+    (smallEtaleRingedSite_isLocallyRinged B S hS W.obj W.property).2
   obtain ⟨q, -, hr⟩ := hflf.exists_isFiniteLocallyFreeOfRankData
   exact Stacks.SheafOfModules.isLocallyGeneratedByOnSite_of_coversTop _ 1 q.X q.coversTop
     fun i => ⟨q.generators i, hr i⟩
@@ -427,7 +434,7 @@ principal.**  Local principality passes to the inverse image `pr_{A'}^{-1}E` by 
 locally principal closed subspace is affine by Stacks 083D,
 `AlgebraicGeometry.Space.isAffineHom_ι_openComplement`. -/
 theorem isAffineHom_openComplement_exceptionalPreimage (f : X ⟶ A) (b : A' ⟶ A)
-    (E : Subfunctor A'.1) (hE : IsClosedSubspace B S hS E)
+    (E : Subfunctor A'.obj) (hE : IsClosedSubspace B S hS E)
     (hlp : IsLocallyPrincipal B S hS A' ⟨E, hE⟩) :
     IsAffineHom B S hS
       (openComplement B S hS (exceptionalPreimage B S hS f b E)).ι :=
@@ -441,9 +448,9 @@ theorem isAffineHom_openComplement_exceptionalPreimage (f : X ⟶ A) (b : A' ⟶
 /-- **The strict transform of `X` is cut out by the ideal of supported sections whenever `E` is
 a locally principal closed subspace of `A'`.** -/
 theorem strictTransform_exists_of_isLocallyPrincipal (f : X ⟶ A) (b : A' ⟶ A)
-    (E : Subfunctor A'.1) (hE : IsClosedSubspace B S hS E)
+    (E : Subfunctor A'.obj) (hE : IsClosedSubspace B S hS E)
     (hlp : IsLocallyPrincipal B S hS A' ⟨E, hE⟩) :
-    ∃ Z : ClosedSubspaces B S hS (strictTransformPullback B S hS f b).1,
+    ∃ Z : ClosedSubspaces B S hS (strictTransformPullback B S hS f b).obj,
       definingIdealSheaf B S hS (strictTransformPullback B S hS f b) Z =
         strictTransformIdealSubmodule B S hS f b E :=
   strictTransform_exists_of_isAffineHom_openComplement B S hS f b E hE
@@ -457,12 +464,12 @@ effective Cartier divisor is locally principal, its inverse image is locally pri
 complement of that has affine hence quasi-compact inclusion, and part (3) of Stacks 0859 then
 makes the ideal of supported sections quasi-coherent. -/
 theorem strictTransform_exists_of_isEffectiveCartierDivisor (f : X ⟶ A) (b : A' ⟶ A)
-    (E : ClosedSubspaces B S hS A'.1)
+    (E : ClosedSubspaces B S hS A'.obj)
     (hE : IsEffectiveCartierDivisor B S hS A' E) :
-    ∃ Z : ClosedSubspaces B S hS (strictTransformPullback B S hS f b).1,
+    ∃ Z : ClosedSubspaces B S hS (strictTransformPullback B S hS f b).obj,
       definingIdealSheaf B S hS (strictTransformPullback B S hS f b) Z =
-        strictTransformIdealSubmodule B S hS f b E.1 :=
-  strictTransform_exists_of_isLocallyPrincipal B S hS f b E.1 E.2
+        strictTransformIdealSubmodule B S hS f b E.val :=
+  strictTransform_exists_of_isLocallyPrincipal B S hS f b E.val E.property
     (isLocallyPrincipal_definingIdealSheaf_of_isEffectiveCartierDivisor B S hS A' E hE)
 
 end Existence
@@ -483,12 +490,12 @@ The carried hypothesis is geometry of the first situation only — the inclusion
 `(X ×_A A') ∖ pr_{A'}^{-1}E` is affine — and is independent of the conclusion, which is a
 statement about the second situation and the comparison `can`. -/
 theorem strictTransformSubfunctor_eq_preimage_of_isAffineHom_openComplement
-    (f : X ⟶ A) (b : A' ⟶ A) (E : Subfunctor A'.1) (hE : IsClosedSubspace B S hS E)
-    (w : U ⟶ V) (v' : V' ⟶ V) (E' : Subfunctor V'.1)
+    (f : X ⟶ A) (b : A' ⟶ A) (E : Subfunctor A'.obj) (hE : IsClosedSubspace B S hS E)
+    (w : U ⟶ V) (v' : V' ⟶ V) (E' : Subfunctor V'.obj)
     (can : strictTransformPullback B S hS w v' ⟶ strictTransformPullback B S hS f b)
     (hcan : IsEtale B S hS can.hom)
     (hT : exceptionalPreimageSet B S hS w v' E' =
-      pointsMap B S hS (strictTransformPullback B S hS w v').1 can.hom ⁻¹'
+      pointsMap B S hS (strictTransformPullback B S hS w v').obj can.hom ⁻¹'
         exceptionalPreimageSet B S hS f b E)
     (haff : IsAffineHom B S hS
       (openComplement B S hS (exceptionalPreimage B S hS f b E)).ι) :
@@ -506,17 +513,17 @@ closed subspace cut out by the ideal of supported sections, which is the only th
 identification needs beyond the étale comparison, is
 `AlgebraicGeometry.Space.strictTransform_exists_of_isEffectiveCartierDivisor`. -/
 theorem strictTransformSubfunctor_eq_preimage_of_isEffectiveCartierDivisor
-    (f : X ⟶ A) (b : A' ⟶ A) (E : ClosedSubspaces B S hS A'.1)
+    (f : X ⟶ A) (b : A' ⟶ A) (E : ClosedSubspaces B S hS A'.obj)
     (hE : IsEffectiveCartierDivisor B S hS A' E)
-    (w : U ⟶ V) (v' : V' ⟶ V) (E' : Subfunctor V'.1)
+    (w : U ⟶ V) (v' : V' ⟶ V) (E' : Subfunctor V'.obj)
     (can : strictTransformPullback B S hS w v' ⟶ strictTransformPullback B S hS f b)
     (hcan : IsEtale B S hS can.hom)
     (hT : exceptionalPreimageSet B S hS w v' E' =
-      pointsMap B S hS (strictTransformPullback B S hS w v').1 can.hom ⁻¹'
-        exceptionalPreimageSet B S hS f b E.1) :
+      pointsMap B S hS (strictTransformPullback B S hS w v').obj can.hom ⁻¹'
+        exceptionalPreimageSet B S hS f b E.val) :
     strictTransformSubfunctor B S hS w v' E' =
-      (strictTransformSubfunctor B S hS f b E.1).preimage can.hom :=
-  strictTransformSubfunctor_eq_preimage_of_exists_definingIdealSheaf_eq B S hS f b E.1 w v' E'
+      (strictTransformSubfunctor B S hS f b E.val).preimage can.hom :=
+  strictTransformSubfunctor_eq_preimage_of_exists_definingIdealSheaf_eq B S hS f b E.val w v' E'
     can hcan hT (strictTransform_exists_of_isEffectiveCartierDivisor B S hS f b E hE)
 
 end Geometric

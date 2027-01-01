@@ -77,6 +77,10 @@ and nothing gives that it is a monomorphism.
 * [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -95,10 +99,12 @@ of `i_*`, being `i_*(coker φ)`.
 This is right exactness of `i_*`, in the form
 `AlgebraicGeometry.Space.modulePushforwardCokernelIso`. -/
 theorem essImage_modulePushforward_cokernel_map (i : Z ⟶ X)
-    (hi : IsClosedImmersion B S hS i.hom) {M N : Modules.{u, u} B S hS Z.1 Z.2} (φ : M ⟶ N) :
+    (hi : IsClosedImmersion B S hS
+        i.hom) {M N : Modules.{u, u} B S hS Z.obj Z.property} (φ : M ⟶ N) :
     (modulePushforward B S hS i).essImage
-      (cokernel (C := Modules.{u, u} B S hS X.1 X.2) ((modulePushforward B S hS i).map φ)) :=
-  ⟨cokernel (C := Modules.{u, u} B S hS Z.1 Z.2) φ,
+      (cokernel (C := Modules.{u, u} B S hS X.obj X.property)
+          ((modulePushforward B S hS i).map φ)) :=
+  ⟨cokernel (C := Modules.{u, u} B S hS Z.obj Z.property) φ,
     ⟨(modulePushforwardCokernelIso B S hS i hi φ).symm⟩⟩
 
 /-- **The kernel of a direct image is a direct image.**  For a morphism `φ` of `𝒪_Z`-modules,
@@ -107,18 +113,18 @@ theorem essImage_modulePushforward_cokernel_map (i : Z ⟶ X)
 No hypothesis on `i` is needed: `i_*` is the right adjoint of the adjunction of Stacks 03LU, so
 it preserves all limits. -/
 theorem essImage_modulePushforward_kernel_map (i : Z ⟶ X)
-    {M N : Modules.{u, u} B S hS Z.1 Z.2} (φ : M ⟶ N) :
+    {M N : Modules.{u, u} B S hS Z.obj Z.property} (φ : M ⟶ N) :
     (modulePushforward B S hS i).essImage
-      (kernel (C := Modules.{u, u} B S hS X.1 X.2) ((modulePushforward B S hS i).map φ)) :=
+      (kernel (C := Modules.{u, u} B S hS X.obj X.property) ((modulePushforward B S hS i).map φ)) :=
   have : PreservesLimits (modulePushforward B S hS i) :=
     (modulePullbackAdjunction B S hS i).rightAdjoint_preservesLimits
-  ⟨kernel (C := Modules.{u, u} B S hS Z.1 Z.2) φ,
+  ⟨kernel (C := Modules.{u, u} B S hS Z.obj Z.property) φ,
     ⟨PreservesKernel.iso (modulePushforward B S hS i) φ⟩⟩
 
 /-- A morphism between direct images is, read through the chosen isomorphisms, the direct image
 of a morphism of the witnesses, by full faithfulness. -/
 private theorem exists_modulePushforward_map_eq_of_essImage (i : Z ⟶ X)
-    (hi : IsClosedImmersion B S hS i.hom) {M N : Modules.{u, u} B S hS X.1 X.2}
+    (hi : IsClosedImmersion B S hS i.hom) {M N : Modules.{u, u} B S hS X.obj X.property}
     (hM : (modulePushforward B S hS i).essImage M)
     (hN : (modulePushforward B S hS i).essImage N) (φ : M ⟶ N) :
     ∃ φ' : hM.witness ⟶ hN.witness,
@@ -134,7 +140,7 @@ By full faithfulness (Stacks 04CJ, part (2)) the morphism, read through the chos
 is the direct image of a morphism of `𝒪_Z`-modules, and the cokernel of that direct image is one
 by `AlgebraicGeometry.Space.essImage_modulePushforward_cokernel_map`. -/
 theorem essImage_modulePushforward_cokernel (i : Z ⟶ X)
-    (hi : IsClosedImmersion B S hS i.hom) {M N : Modules.{u, u} B S hS X.1 X.2}
+    (hi : IsClosedImmersion B S hS i.hom) {M N : Modules.{u, u} B S hS X.obj X.property}
     (hM : (modulePushforward B S hS i).essImage M)
     (hN : (modulePushforward B S hS i).essImage N) (φ : M ⟶ N) :
     (modulePushforward B S hS i).essImage (cokernel φ) := by
@@ -152,7 +158,7 @@ of any morphism `M ⟶ N`.
 The argument is that of the cokernel statement, with left exactness — preservation of limits by
 a right adjoint — in place of right exactness. -/
 theorem essImage_modulePushforward_kernel (i : Z ⟶ X)
-    (hi : IsClosedImmersion B S hS i.hom) {M N : Modules.{u, u} B S hS X.1 X.2}
+    (hi : IsClosedImmersion B S hS i.hom) {M N : Modules.{u, u} B S hS X.obj X.property}
     (hM : (modulePushforward B S hS i).essImage M)
     (hN : (modulePushforward B S hS i).essImage N) (φ : M ⟶ N) :
     (modulePushforward B S hS i).essImage (kernel φ) := by
@@ -170,7 +176,7 @@ images along `i` is a direct image again.
 The cokernel is one by the cokernel statement, and the kernel of the projection `N ⟶ coker φ` is
 one by the kernel statement. -/
 theorem essImage_modulePushforward_image (i : Z ⟶ X)
-    (hi : IsClosedImmersion B S hS i.hom) {M N : Modules.{u, u} B S hS X.1 X.2}
+    (hi : IsClosedImmersion B S hS i.hom) {M N : Modules.{u, u} B S hS X.obj X.property}
     (hM : (modulePushforward B S hS i).essImage M)
     (hN : (modulePushforward B S hS i).essImage N) (φ : M ⟶ N) :
     (modulePushforward B S hS i).essImage (kernel (cokernel.π φ)) :=
@@ -188,10 +194,10 @@ finite type, on its scheme-theoretic support — is
 `AlgebraicGeometry.Space.exists_module_on_schemeTheoreticSupport`, which carries that tag and
 needs no presentation of `F`; see the implementation notes. -/
 theorem exists_modulePushforward_iso_of_cokernel (i : Z ⟶ X)
-    (hi : IsClosedImmersion B S hS i.hom) {M N F : Modules.{u, u} B S hS X.1 X.2}
+    (hi : IsClosedImmersion B S hS i.hom) {M N F : Modules.{u, u} B S hS X.obj X.property}
     (hM : (modulePushforward B S hS i).essImage M)
     (hN : (modulePushforward B S hS i).essImage N) (φ : M ⟶ N) (e : cokernel φ ≅ F) :
-    ∃ G : Modules.{u, u} B S hS Z.1 Z.2,
+    ∃ G : Modules.{u, u} B S hS Z.obj Z.property,
       Nonempty ((modulePushforward B S hS i).obj G ≅ F) :=
   Functor.essImage.ofIso e (essImage_modulePushforward_cokernel B S hS i hi hM hN φ)
 
@@ -202,7 +208,7 @@ a cokernel of a morphism between direct images along the closed immersion `i`, t
 This is the previous statement in the form in which the unit is the data: the direct image is
 fully faithful, so the unit is invertible at `F` exactly when `F` is a direct image. -/
 theorem isIso_unit_modulePullbackAdjunction_of_cokernel (i : Z ⟶ X)
-    (hi : IsClosedImmersion B S hS i.hom) {M N F : Modules.{u, u} B S hS X.1 X.2}
+    (hi : IsClosedImmersion B S hS i.hom) {M N F : Modules.{u, u} B S hS X.obj X.property}
     (hM : (modulePushforward B S hS i).essImage M)
     (hN : (modulePushforward B S hS i).essImage N) (φ : M ⟶ N) (e : cokernel φ ≅ F) :
     IsIso ((modulePullbackAdjunction B S hS i).unit.app F) := by

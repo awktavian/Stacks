@@ -339,7 +339,7 @@ theorem isLocallySurjective_fibreAlgebraHom_app [IsAffine S] (hsq : i ≫ f = g 
     obtain ⟨_, ⟨U, hU, rfl⟩, hzU, -⟩ := X.isBasis_affineOpens.exists_subset_of_mem_open
       (Set.mem_univ (i.base z)) isOpen_univ
     obtain ⟨_, ⟨V', hV', rfl⟩, hzV', hV'sub⟩ := Z.isBasis_affineOpens.exists_subset_of_mem_open
-      (show z ∈ ((W ⊓ i ⁻¹ᵁ U : Z.Opens) : Set Z) from ⟨hz, hzU⟩) (W ⊓ i ⁻¹ᵁ U).2
+      (show z ∈ ((W ⊓ i ⁻¹ᵁ U : Z.Opens) : Set Z) from ⟨hz, hzU⟩) (W ⊓ i ⁻¹ᵁ U).is_open'
     have hV'le : V' ≤ W ⊓ i ⁻¹ᵁ U := hV'sub
     have hV'W : V' ≤ W := hV'le.trans inf_le_left
     have hV'U : V' ≤ i ⁻¹ᵁ U := hV'le.trans inf_le_right

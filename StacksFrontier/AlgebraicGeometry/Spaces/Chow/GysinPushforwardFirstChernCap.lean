@@ -88,7 +88,7 @@ rule `chern`, which is the free parameter clause (1)(b) of Definition 0ER1 leave
 This is the source's choice "`s_i = s` whenever `Z_i ⊄ D`" of Section 0EQU, made once and for
 all rather than member by member. -/
 def restrictedSectionChernRule : FirstChernComponentCycleRule D p k := fun W hW =>
-  if hWE : W.subspace ≤ (vanishingLocus D p hp L s).1 then chern W hW
+  if hWE : W.subspace ≤ (vanishingLocus D p hp L s).val then chern W hW
   else
     canonicalDivisorCycleAt D (W.subspace.ι ≫ p)
       (isGood_closedSubspace D p hp ⟨W.subspace, W.isClosedSubspace⟩) W.isIntegralSpace
@@ -115,17 +115,17 @@ def restrictedSectionChernRule : FirstChernComponentCycleRule D p k := fun W hW 
 theorem restrictedSectionChernRule_of_le
     {W : IntegralClosedSubspace D.site D.base D.base_mem X}
     (hW : deltaDimension D p W = k + 1)
-    (hWE : W.subspace ≤ (vanishingLocus D p hp L s).1) :
+    (hWE : W.subspace ≤ (vanishingLocus D p hp L s).val) :
     restrictedSectionChernRule D p hp L s hL k chern W hW = chern W hW := by
-  rw [restrictedSectionChernRule, dif_pos hWE]
+  rw [restrictedSectionChernRule, dite_eq_left hWE]
 
 /-- On `W ⊄ D` the rule is the Weil divisor of the restricted global section, whose coefficient
 family is that of `AlgebraicGeometry.Space.sectionWeilDivisor` on `W`. -/
 theorem restrictedSectionChernRule_of_not_le_coe
     {W : IntegralClosedSubspace D.site D.base D.base_mem X}
     (hW : deltaDimension D p W = k + 1)
-    (hWE : ¬ W.subspace ≤ (vanishingLocus D p hp L s).1) :
-    (restrictedSectionChernRule D p hp L s hL k chern W hW).1 =
+    (hWE : ¬ W.subspace ≤ (vanishingLocus D p hp L s).val) :
+    (restrictedSectionChernRule D p hp L s hL k chern W hW).val =
       (sectionWeilDivisor D (W.subspace.ι ≫ p)
         (isGood_closedSubspace D p hp ⟨W.subspace, W.isClosedSubspace⟩) W.isIntegralSpace
         (closedSubspaceRestrictSheaf D p hp L ⟨W.subspace, W.isClosedSubspace⟩)
@@ -141,8 +141,8 @@ theorem restrictedSectionChernRule_of_not_le_coe
           (isInvertible_closedSubspaceRestrictSheaf D p hp L
             ⟨W.subspace, W.isClosedSubspace⟩ hL)
           (closedSubspaceRestrictSection_ne_zero D p hp L s hL
-            ⟨W.subspace, W.isClosedSubspace⟩ hWE))).1 := by
-  rw [restrictedSectionChernRule, dif_neg hWE]
+            ⟨W.subspace, W.isClosedSubspace⟩ hWE))).val := by
+  rw [restrictedSectionChernRule, dite_eq_right hWE]
   exact (sectionWeilDivisor_eq_canonicalDivisorCycleAt D (W.subspace.ι ≫ p) _
     W.isIntegralSpace _ _ _ _ _ _).symm
 
@@ -160,19 +160,19 @@ theorem gysinPushforwardComponentCoeff_eq_firstChernComponentCycle
     (W : IntegralClosedSubspace D.site D.base D.base_mem X) :
     gysinPushforwardComponentCoeff D p hp L s k chern W =
       (firstChernComponentCycle D p hp k
-        (restrictedSectionChernRule D p hp L s hL k chern) W).1 := by
+        (restrictedSectionChernRule D p hp L s hL k chern) W).val := by
   by_cases hW : deltaDimension D p W = k + 1
   · rw [firstChernComponentCycle_of_deltaDimension_eq D p hp k _ hW]
-    by_cases hWE : W.subspace ≤ (vanishingLocus D p hp L s).1
+    by_cases hWE : W.subspace ≤ (vanishingLocus D p hp L s).val
     · rw [gysinPushforwardComponentCoeff_of_le D p hp L s k chern hW hWE,
         restrictedSectionChernRule_of_le D p hp L s hL k chern hW hWE]
     · rw [gysinPushforwardComponentCoeff_of_not_le_eq_sectionWeilDivisor D p hp L s k chern hL
           hW hWE,
         show (integralClosedSubspacePushforward D p hp W k
-              (restrictedSectionChernRule D p hp L s hL k chern W hW)).1 =
+              (restrictedSectionChernRule D p hp L s hL k chern W hW)).val =
             cycleClosedPushforward D hp.1 W.isClosedSubspace.1
               (D.isDecentSpace_of_isGood p hp) W.isClosedSubspace.2
-              (restrictedSectionChernRule D p hp L s hL k chern W hW).1 from rfl,
+              (restrictedSectionChernRule D p hp L s hL k chern W hW).val from rfl,
         restrictedSectionChernRule_of_not_le_coe D p hp L s hL k chern hW hWE]
   · rw [gysinPushforwardComponentCoeff_of_deltaDimension_ne D p hp L s k chern hW,
       firstChernComponentCycle_of_deltaDimension_ne D p hp k _ hW]
@@ -200,19 +200,19 @@ definition of the cap product — with the same terms, by
 `AlgebraicGeometry.Space.gysinPushforwardComponentCoeff_eq_firstChernComponentCycle`. -/
 theorem cycleClosedPushforward_gysinCycleMap_eq_firstChernCapCycleMap
     (α : CycleGroup D p (k + 1)) :
-    cycleGroupClosedPushforward D hp.1 (vanishingLocus D p hp L s).2.1
-        (D.isDecentSpace_of_isGood p hp) (vanishingLocus D p hp L s).2.2 p hp.2.2
-        ((vanishingLocus D p hp L s).1.ι ≫ p) rfl k
+    cycleGroupClosedPushforward D hp.1 (vanishingLocus D p hp L s).property.1
+        (D.isDecentSpace_of_isGood p hp) (vanishingLocus D p hp L s).property.2 p hp.2.2
+        ((vanishingLocus D p hp L s).val.ι ≫ p) rfl k
         (gysinCycleMap D p (vanishingLocus D p hp L s) (isGood_vanishingLocus D p hp L s) k
           (canonicalGysinComponentRule D p hp (vanishingLocus D p hp L s)
             (isGood_vanishingLocus D p hp L s) k chern) α) =
       firstChernCapCycleMap D p hp k (restrictedSectionChernRule D p hp L s hL k chern) α := by
   refine Subtype.ext (funext fun V => ?_)
-  show cycleClosedPushforward D hp.1 (vanishingLocus D p hp L s).2.1
-      (D.isDecentSpace_of_isGood p hp) (vanishingLocus D p hp L s).2.2
+  change cycleClosedPushforward D hp.1 (vanishingLocus D p hp L s).property.1
+      (D.isDecentSpace_of_isGood p hp) (vanishingLocus D p hp L s).property.2
       (gysinCycleMap D p (vanishingLocus D p hp L s) (isGood_vanishingLocus D p hp L s) k
         (canonicalGysinComponentRule D p hp (vanishingLocus D p hp L s)
-          (isGood_vanishingLocus D p hp L s) k chern) α).1 V = _
+          (isGood_vanishingLocus D p hp L s) k chern) α).val V = _
   rw [cycleClosedPushforward_gysinCycleMap_eq_finsum D p hp L s k chern α V,
     firstChernCapCycleMap_apply]
   exact finsum_congr fun W => by

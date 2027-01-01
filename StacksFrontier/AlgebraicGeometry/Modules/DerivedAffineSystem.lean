@@ -133,7 +133,7 @@ theorem isIso_homEquiv_symm_of_isBaseChangeAlong {R S : Type u} [CommRing R] [Co
     have h₁ := ModuleCat.extendRestrictScalarsAdj_homEquiv_apply v m
     rw [Equiv.apply_symm_apply] at h₁
     exact h₁.symm.trans ((hg.equiv_tmul (1 : S) m).trans (one_smul _ _)).symm
-  show IsIso v
+  change IsIso v
   rw [hv]
   infer_instance
 
@@ -391,7 +391,7 @@ the restrictions. -/
 def derivedAffineSystem (hΦ : Φ.HasFlatBaseChange) (j : ℕ) : AffineSystem Y where
   obj U := (arrowSectionsResolution Y f U).derivedHomology (Φ.obj Γ(Y, U)) j
   map {U V} h := Φ.derivedSemilinearMap (Y.presheaf.map (homOfLE h).op)
-    (Scheme.flat_presheaf_map_of_isAffineOpen V.2 U.2 h) (arrowSectionsRes f h) _ _ j
+    (Scheme.flat_presheaf_map_of_isAffineOpen V.property U.property h) (arrowSectionsRes f h) _ _ j
   map_id U x := by
     rw [Φ.derivedSemilinearMap_apply_of_eq_id _
       (by rw [show (homOfLE (le_refl (U : Y.Opens))).op = 𝟙 _ from rfl, Y.presheaf.map_id]),
@@ -415,7 +415,8 @@ lemma derivedAffineSystem_obj (hΦ : Φ.HasFlatBaseChange) (j : ℕ) (U : Y.affi
 lemma derivedAffineSystem_map (hΦ : Φ.HasFlatBaseChange) (j : ℕ) {U V : Y.affineOpens}
     (h : (V : Y.Opens) ≤ U) :
     (Φ.derivedAffineSystem f hΦ j).map h = Φ.derivedSemilinearMap (Y.presheaf.map (homOfLE h).op)
-      (Scheme.flat_presheaf_map_of_isAffineOpen V.2 U.2 h) (arrowSectionsRes f h) _ _ j :=
+      (Scheme.flat_presheaf_map_of_isAffineOpen V.property U.property h) (arrowSectionsRes f
+          h) _ _ j :=
   rfl
 
 /-- **The `j`-th derived module `Lⱼ Φ(f)`** of a semilinear functor `Φ` commuting with flat base
@@ -448,7 +449,7 @@ def derivedAffineSystemMap (α : Φ ⟶ Ψ) (hΦ : Φ.HasFlatBaseChange) (hΨ : 
   app U := (derivedHomologyMap (α.app Γ(Y, U)) (arrowSectionsResolution Y f U) j).hom
   naturality {U V} h x := (congrArg (fun t => t.hom x)
     (Φ.derivedHomologyMap_comp_derivedMap (Y.presheaf.map (homOfLE h).op)
-      (Scheme.flat_presheaf_map_of_isAffineOpen V.2 U.2 h) α (arrowSectionsRes f h)
+      (Scheme.flat_presheaf_map_of_isAffineOpen V.property U.property h) α (arrowSectionsRes f h)
       (arrowSectionsResolution Y f U) (arrowSectionsResolution Y f V) j)).symm
 
 /-- **The morphism `Lⱼ Φ(f) ⟶ Lⱼ Ψ(f)` induced by a morphism `α : Φ ⟶ Ψ` of semilinear
@@ -488,7 +489,7 @@ def derivedAffineSystemMapOfSquare (hΦ : Φ.HasFlatBaseChange) (a : F' ⟶ G') 
   app U := (SimplicialProjectiveResolution.derivedMap (Φ.obj Γ(Y, U)) (arrowSectionsMap a b w U)
     (arrowSectionsResolution Y f U) (arrowSectionsResolution Y g U) j).hom
   naturality {U V} h x := by
-    have hρ := Scheme.flat_presheaf_map_of_isAffineOpen V.2 U.2 h
+    have hρ := Scheme.flat_presheaf_map_of_isAffineOpen V.property U.property h
     refine (congrArg (fun t => t.hom x) (Φ.derivedMap_comp_map_derivedMap
       (Y.presheaf.map (homOfLE h).op) hρ (arrowSectionsRes f h) (arrowSectionsResolution Y f U)
       (arrowSectionsResolution Y f V) (arrowSectionsMap a b w V)
@@ -546,7 +547,7 @@ def derivedAffineSystemδ (h : ShortExact α β) (hΦ₁ : Φ₁.HasFlatBaseChan
     Φ₃.derivedAffineSystem f hΦ₃ (j + 1) ⟶ Φ₁.derivedAffineSystem f hΦ₁ j where
   app U := ((h.shortExactOnProjectives Γ(Y, U)).derivedδ (arrowSectionsResolution Y f U) j).hom
   naturality {U V} h' x := (h.derivedSemilinearMap_derivedδ (Y.presheaf.map (homOfLE h').op)
-    (Scheme.flat_presheaf_map_of_isAffineOpen V.2 U.2 h') (arrowSectionsRes f h')
+    (Scheme.flat_presheaf_map_of_isAffineOpen V.property U.property h') (arrowSectionsRes f h')
     (arrowSectionsResolution Y f U) (arrowSectionsResolution Y f V) j x).symm
 
 variable (f) in
@@ -652,8 +653,8 @@ theorem isCoherent_derivedSheaf [IsLocallyNoetherian Y] [F'.IsFiniteType] [F.IsF
           Module.Finite A (P.derivedHomology (D := ModuleCat.{u} A) (Φ.obj A) j)) :
     _root_.SheafOfModules.IsCoherent (Φ.derivedSheaf f hΦ j) :=
   isCoherent_sheaf _ fun U => hfin _ (IsLocallyNoetherian.component_noetherian U) _
-    (AlgebraicGeometry.CoherentFinite.finite_sections F' U.2)
-    (AlgebraicGeometry.CoherentFinite.finite_sections F U.2) _
+    (AlgebraicGeometry.CoherentFinite.finite_sections F' U.property)
+    (AlgebraicGeometry.CoherentFinite.finite_sections F U.property) _
 
 /-! ### Stalks and support -/
 
@@ -666,23 +667,23 @@ restriction of scalars whose adjoint `Γ(Y, U)_𝔭 ⊗ X_U ⟶ Z` is an isomorp
 theorem length_stalk_derivedSheaf (hΦ : Φ.HasFlatBaseChange) (j : ℕ) (U : Y.affineOpens) {y : Y}
     (hy : y ∈ (U : Y.Opens))
     {Z : ComposableArrows (ModuleCat.{u}
-      (CommRingCat.of (Localization.AtPrime (U.2.primeIdealOf ⟨y, hy⟩).asIdeal))) 1}
+      (CommRingCat.of (Localization.AtPrime (U.property.primeIdealOf ⟨y, hy⟩).asIdeal))) 1}
     (g : arrowSections f U ⟶ (restrictScalarsArrow (algebraMap Γ(Y, U)
-      (Localization.AtPrime (U.2.primeIdealOf ⟨y, hy⟩).asIdeal))).obj Z)
+      (Localization.AtPrime (U.property.primeIdealOf ⟨y, hy⟩).asIdeal))).obj Z)
     (hg : IsIso (((extendRestrictScalarsArrowAdj _).homEquiv _ _).symm g))
     (Q : SimplicialProjectiveResolution Z) :
     Module.length (Y.presheaf.stalk y) ((Φ.derivedSheaf f hΦ j).presheaf.stalk y) =
-      Module.length (Localization.AtPrime (U.2.primeIdealOf ⟨y, hy⟩).asIdeal)
+      Module.length (Localization.AtPrime (U.property.primeIdealOf ⟨y, hy⟩).asIdeal)
         (Q.derivedHomology (D := ModuleCat.{u} _)
-          (Φ.obj (CommRingCat.of (Localization.AtPrime (U.2.primeIdealOf ⟨y, hy⟩).asIdeal)))
+          (Φ.obj (CommRingCat.of (Localization.AtPrime (U.property.primeIdealOf ⟨y, hy⟩).asIdeal)))
             j) := by
-  set 𝔭 := (U.2.primeIdealOf ⟨y, hy⟩).asIdeal
+  set 𝔭 := (U.property.primeIdealOf ⟨y, hy⟩).asIdeal
   let φ : Γ(Y, U) ⟶ CommRingCat.of (Localization.AtPrime 𝔭) :=
     CommRingCat.ofHom (algebraMap Γ(Y, U) (Localization.AtPrime 𝔭))
   have hb := isBaseChangeAlong_derivedSemilinearMap φ
     (RingHom.flat_algebraMap_iff.mpr (IsLocalization.flat _ 𝔭.primeCompl)) hΦ g hg
     (arrowSectionsResolution Y f U) Q j
-  rw [ModuleStalkSpecialization.length_stalk_eq_length_localizedModule _ U.2 hy,
+  rw [ModuleStalkSpecialization.length_stalk_eq_length_localizedModule _ U.property hy,
     ← length_localizedModule_eq_of_isBaseChangeAlong 𝔭.primeCompl _ hb]
   exact (LinearEquiv.ofBijective
     (LocalizedModule.map 𝔭.primeCompl (Φ.derivedSheafSectionsEquiv f hΦ j U).toLinearMap)
@@ -695,11 +696,11 @@ theorem length_stalk_derivedSheaf (hΦ : Φ.HasFlatBaseChange) (j : ℕ) (U : Y.
 private theorem length_stalk_derivedSheaf_extendScalarsArrow (hΦ : Φ.HasFlatBaseChange) (j : ℕ)
     (U : Y.affineOpens) {y : Y} (hy : y ∈ (U : Y.Opens))
     (Q : SimplicialProjectiveResolution ((extendScalarsArrow (algebraMap Γ(Y, U)
-      (Localization.AtPrime (U.2.primeIdealOf ⟨y, hy⟩).asIdeal))).obj (arrowSections f U))) :
+      (Localization.AtPrime (U.property.primeIdealOf ⟨y, hy⟩).asIdeal))).obj (arrowSections f U))) :
     Module.length (Y.presheaf.stalk y) ((Φ.derivedSheaf f hΦ j).presheaf.stalk y) =
-      Module.length (Localization.AtPrime (U.2.primeIdealOf ⟨y, hy⟩).asIdeal)
+      Module.length (Localization.AtPrime (U.property.primeIdealOf ⟨y, hy⟩).asIdeal)
         (Q.derivedHomology (D := ModuleCat.{u} _)
-          (Φ.obj (CommRingCat.of (Localization.AtPrime (U.2.primeIdealOf ⟨y, hy⟩).asIdeal)))
+          (Φ.obj (CommRingCat.of (Localization.AtPrime (U.property.primeIdealOf ⟨y, hy⟩).asIdeal)))
             j) :=
   length_stalk_derivedSheaf f hΦ j U hy
     ((extendRestrictScalarsArrowAdj _).unit.app (arrowSections f U)) (by
@@ -712,15 +713,15 @@ computed with any resolution. -/
 theorem sheafMultiplicity_derivedSheaf (hΦ : Φ.HasFlatBaseChange) (j : ℕ) (U : Y.affineOpens)
     {y : Y} (hy : y ∈ (U : Y.Opens))
     {Z : ComposableArrows (ModuleCat.{u}
-      (CommRingCat.of (Localization.AtPrime (U.2.primeIdealOf ⟨y, hy⟩).asIdeal))) 1}
+      (CommRingCat.of (Localization.AtPrime (U.property.primeIdealOf ⟨y, hy⟩).asIdeal))) 1}
     (g : arrowSections f U ⟶ (restrictScalarsArrow (algebraMap Γ(Y, U)
-      (Localization.AtPrime (U.2.primeIdealOf ⟨y, hy⟩).asIdeal))).obj Z)
+      (Localization.AtPrime (U.property.primeIdealOf ⟨y, hy⟩).asIdeal))).obj Z)
     (hg : IsIso (((extendRestrictScalarsArrowAdj _).homEquiv _ _).symm g))
     (Q : SimplicialProjectiveResolution Z) :
     Chow.sheafMultiplicity (Φ.derivedSheaf f hΦ j) y =
-      (Module.length (Localization.AtPrime (U.2.primeIdealOf ⟨y, hy⟩).asIdeal)
+      (Module.length (Localization.AtPrime (U.property.primeIdealOf ⟨y, hy⟩).asIdeal)
         (Q.derivedHomology (D := ModuleCat.{u} _)
-          (Φ.obj (CommRingCat.of (Localization.AtPrime (U.2.primeIdealOf ⟨y, hy⟩).asIdeal)))
+          (Φ.obj (CommRingCat.of (Localization.AtPrime (U.property.primeIdealOf ⟨y, hy⟩).asIdeal)))
             j)).toNat := by
   rw [Chow.sheafMultiplicity, length_stalk_derivedSheaf f hΦ j U hy g hg Q]
 
@@ -729,11 +730,11 @@ length of `Lⱼ Φ` at the localized arrow `X_U ⊗ Γ(Y, U)_𝔭`, computed wit
 theorem sheafMultiplicity_derivedSheaf_eq_length_extendScalarsArrow (hΦ : Φ.HasFlatBaseChange)
     (j : ℕ) (U : Y.affineOpens) {y : Y} (hy : y ∈ (U : Y.Opens))
     (Q : SimplicialProjectiveResolution ((extendScalarsArrow (algebraMap Γ(Y, U)
-      (Localization.AtPrime (U.2.primeIdealOf ⟨y, hy⟩).asIdeal))).obj (arrowSections f U))) :
+      (Localization.AtPrime (U.property.primeIdealOf ⟨y, hy⟩).asIdeal))).obj (arrowSections f U))) :
     Chow.sheafMultiplicity (Φ.derivedSheaf f hΦ j) y =
-      (Module.length (Localization.AtPrime (U.2.primeIdealOf ⟨y, hy⟩).asIdeal)
+      (Module.length (Localization.AtPrime (U.property.primeIdealOf ⟨y, hy⟩).asIdeal)
         (Q.derivedHomology (D := ModuleCat.{u} _)
-          (Φ.obj (CommRingCat.of (Localization.AtPrime (U.2.primeIdealOf ⟨y, hy⟩).asIdeal)))
+          (Φ.obj (CommRingCat.of (Localization.AtPrime (U.property.primeIdealOf ⟨y, hy⟩).asIdeal)))
             j)).toNat :=
   by rw [Chow.sheafMultiplicity, length_stalk_derivedSheaf_extendScalarsArrow f hΦ j U hy Q]
 
@@ -751,7 +752,7 @@ theorem supp_derivedSheaf_subset (hΦ : Φ.HasFlatBaseChange) (j : ℕ)
   obtain ⟨V, hV, hyV, -⟩ := TopologicalSpace.Opens.isBasis_iff_nbhd.mp Y.isBasis_affineOpens
     (show y ∈ (⊤ : Y.Opens) from trivial)
   let U : Y.affineOpens := ⟨V, hV⟩
-  set 𝔭 := (U.2.primeIdealOf ⟨y, hyV⟩).asIdeal
+  set 𝔭 := (U.property.primeIdealOf ⟨y, hyV⟩).asIdeal
   let φ : Γ(Y, U) ⟶ CommRingCat.of (Localization.AtPrime 𝔭) :=
     CommRingCat.ofHom (algebraMap Γ(Y, U) (Localization.AtPrime 𝔭))
   -- The terms of the localized arrow of sections vanish, since the stalks of `F'` and `F` do.
@@ -773,7 +774,8 @@ theorem supp_derivedSheaf_subset (hΦ : Φ.HasFlatBaseChange) (j : ℕ)
       Module.length_eq_zero_iff.2 <| not_nontrivial_iff_subsingleton.1
         fun h => hG ((SheafOfModules.mem_supp_iff_nontrivial_stalk G y).2 h)
     have h1 := hl.symm.trans
-      ((ModuleStalkSpecialization.length_stalk_eq_length_localizedModule G U.2 hyV).symm.trans h0)
+      ((ModuleStalkSpecialization.length_stalk_eq_length_localizedModule G U.property
+          hyV).symm.trans h0)
     exact @ModuleCat.isZero_of_subsingleton _ _ _ (Module.length_eq_zero_iff.1 h1)
   let Q : SimplicialProjectiveResolution
       ((extendScalarsArrow φ.hom).obj (arrowSections f U)) := Classical.arbitrary _

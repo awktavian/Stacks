@@ -89,8 +89,8 @@ factor is a direct image along `i`, which has only the zero section over an éta
 whose base change along `i` is empty, and so therefore has the tensor product. -/
 theorem isIso_inverseImageUnit_app_tensorPushforward (i : Z ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom)
-    {𝒜 : Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u}}
-    {ℬ : Sheaf (SmallEtale.topology B S hS Z.1) CommRingCat.{u}}
+    {𝒜 : Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u}}
+    {ℬ : Sheaf (SmallEtale.topology B S hS Z.obj) CommRingCat.{u}}
     (φ : 𝒜 ⟶ (pushforwardCommRingFunctor.{u, u, u, u + 1, u, u + 1}
       (smallToposMorphismTypeU B S hS i)).obj ℬ)
     (𝓕 : SheafOfModules.{u}
@@ -105,7 +105,7 @@ theorem isIso_inverseImageUnit_app_tensorPushforward (i : Z ⟶ X)
   refine isIso_inverseImageAdjDirectImageModules_unit_of_subsingleton_sections B S hS i hi 𝒜 _
     fun W hW ↦ ?_
   refine Stacks.SheafOfModules.subsingleton_tensorSheafBifunctor_obj_of_subsingleton_sections
-    (SmallEtale.topology B S hS X.1) 𝓕 _ (op W) fun V g ↦ ?_
+    (SmallEtale.topology B S hS X.obj) 𝓕 _ (op W) fun V g ↦ ?_
   exact subsingleton_sections_directImageModules_of_chartPreimage_eq_empty B S hS i hi.rep _ _
     V.unop (chartPreimage_eq_empty_of_hom B S hS i g.unop hW)
 
@@ -126,8 +126,8 @@ a direct image. -/
 @[stacks 04G0]
 theorem isIso_tensorPushforwardMap_of_isClosedImmersion (i : Z ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom)
-    {𝒜 : Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u}}
-    {ℬ : Sheaf (SmallEtale.topology B S hS Z.1) CommRingCat.{u}}
+    {𝒜 : Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u}}
+    {ℬ : Sheaf (SmallEtale.topology B S hS Z.obj) CommRingCat.{u}}
     (φ : 𝒜 ⟶ (pushforwardCommRingFunctor.{u, u, u, u + 1, u, u + 1}
       (smallToposMorphismTypeU B S hS i)).obj ℬ)
     (𝓕 : SheafOfModules.{u}

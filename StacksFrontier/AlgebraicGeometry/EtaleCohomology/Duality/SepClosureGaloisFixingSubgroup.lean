@@ -103,7 +103,7 @@ def sepClosureRingEquiv : L ≃+* separableClosure κ Ω :=
   RingEquiv.ofBijective ((algebraMap L Ω).codRestrict (separableClosure κ Ω).toSubalgebra
       (algebraMap_mem_separableClosure E hE))
     ⟨fun a b h => (algebraMap L Ω).injective (congrArg Subtype.val h), fun z => by
-      obtain ⟨l, hl⟩ := exists_algebraMap_eq_of_mem_separableClosure E hE z.2
+      obtain ⟨l, hl⟩ := exists_algebraMap_eq_of_mem_separableClosure E hE z.property
       exact ⟨l, Subtype.ext hl⟩⟩
 
 /-- `sepClosureRingEquiv E hE l`, read in `Ω`, is the image of `l` under `L → Ω`. -/
@@ -227,7 +227,7 @@ def sepClosureAutEquivFixingSubgroup : Gal(separableClosure κ Ω / κ) ≃ E.fi
   Equiv.ofBijective (fun σ => ⟨sepClosureAutToGal E hE σ,
       (mem_range_sepClosureAutToGal_iff E hE _).1 ⟨σ, rfl⟩⟩)
     ⟨fun σ τ h => sepClosureAutToGal_injective E hE (congrArg Subtype.val h), fun g => by
-      obtain ⟨σ, hσ⟩ := (mem_range_sepClosureAutToGal_iff E hE g.1).2 g.2
+      obtain ⟨σ, hσ⟩ := (mem_range_sepClosureAutToGal_iff E hE g.val).2 g.property
       exact ⟨σ, Subtype.ext hσ⟩⟩
 
 variable [IsSepClosed Ω]

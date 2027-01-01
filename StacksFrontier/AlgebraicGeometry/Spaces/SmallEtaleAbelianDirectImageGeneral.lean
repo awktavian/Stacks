@@ -55,12 +55,26 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {W X Y Z : AlgebraicSpaces B S hS}
 
+/-- Left Kan extensions of abelian presheaves along the opposite of spaces-étale base change
+exist; instance search does not find the universally quantified hypothesis on its own. -/
+instance hasLeftKanExtension_spacesBaseChange_functor_op (f : Y ⟶ X)
+    (F : (SpacesEtale B S hS X)ᵒᵖ ⥤ AddCommGrpCat.{u + 1}) :
+    (spacesBaseChange B S hS f).functor.op.HasLeftKanExtension F :=
+  inferInstance
+
+/-- Restriction of abelian sheaves along spaces-étale base change has a left adjoint, built from
+left Kan extension and sheafification. -/
+instance isRightAdjoint_spacesBaseChange_sheafPushforwardContinuous (f : Y ⟶ X) :
+    ((spacesBaseChange B S hS f).functor.sheafPushforwardContinuous AddCommGrpCat.{u + 1}
+      (SpacesEtale.topology B S hS X) (SpacesEtale.topology B S hS Y)).IsRightAdjoint :=
+  (Functor.sheafPullbackConstruction.sheafAdjunctionContinuous _ _ _ _).isRightAdjoint
+
 /-- **The direct image of abelian sheaves on the small étale sites along an arbitrary morphism
 `f : Y ⟶ X` of algebraic spaces over `S`**: the spaces-étale direct image of Stacks 03G2,
 part (1), conjugated by the comparison equivalences of Stacks 03G1. -/
 def smallEtaleAbelianDirectImage (f : Y ⟶ X) :
-    Sheaf (SmallEtale.topology B S hS Y.1) AddCommGrpCat.{u + 1} ⥤
-      Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u + 1} :=
+    Sheaf (SmallEtale.topology B S hS Y.obj) AddCommGrpCat.{u + 1} ⥤
+      Sheaf (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u + 1} :=
   (smallEtaleAbelianSheafComparisonEquiv B S hS Y).inverse ⋙
     (spacesBaseChange B S hS f).functor.sheafPushforwardContinuous AddCommGrpCat.{u + 1}
       (SpacesEtale.topology B S hS X) (SpacesEtale.topology B S hS Y) ⋙
@@ -71,8 +85,8 @@ def smallEtaleAbelianDirectImage (f : Y ⟶ X) :
 comparison equivalences of Stacks 03G1. It is left adjoint to
 `AlgebraicGeometry.Space.smallEtaleAbelianDirectImage`. -/
 def smallEtaleAbelianGeneralInverseImage (f : Y ⟶ X) :
-    Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u + 1} ⥤
-      Sheaf (SmallEtale.topology B S hS Y.1) AddCommGrpCat.{u + 1} :=
+    Sheaf (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u + 1} ⥤
+      Sheaf (SmallEtale.topology B S hS Y.obj) AddCommGrpCat.{u + 1} :=
   (smallEtaleAbelianSheafComparisonEquiv B S hS X).inverse ⋙
     (spacesBaseChange B S hS f).functor.sheafPullback AddCommGrpCat.{u + 1}
       (SpacesEtale.topology B S hS X) (SpacesEtale.topology B S hS Y) ⋙
@@ -175,31 +189,31 @@ spaces.** For `f : Y ⟶ X` and a geometric point `ȳ` of `Y`, the stalk at `ȳ`
 image of an abelian sheaf on the small étale site of `X` is the stalk of that sheaf at the
 image geometric point `f(ȳ)`, naturally in the sheaf. -/
 def smallEtaleAbelianGeneralInverseImageStalkIso (f : Y ⟶ X)
-    (y : GeometricPoint B S hS Y.1) :
+    (y : GeometricPoint B S hS Y.obj) :
     smallEtaleAbelianGeneralInverseImage B S hS f ⋙
-        sheafToPresheaf (SmallEtale.topology B S hS Y.1) AddCommGrpCat.{u + 1} ⋙
+        sheafToPresheaf (SmallEtale.topology B S hS Y.obj) AddCommGrpCat.{u + 1} ⋙
           stalkFunctor AddCommGrpCat.{u + 1} y ≅
-      sheafToPresheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u + 1} ⋙
+      sheafToPresheaf (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u + 1} ⋙
         stalkFunctor AddCommGrpCat.{u + 1} (geometricPointMap f.hom y) := by
   let A := AddCommGrpCat.{u + 1}
-  let Jsrc := SmallEtale.topology B S hS Y.1
-  let Jtgt := SmallEtale.topology B S hS X.1
+  let Jsrc := SmallEtale.topology B S hS Y.obj
+  let Jtgt := SmallEtale.topology B S hS X.obj
   let Ksrc := SpacesEtale.topology B S hS Y
   let Ktgt := SpacesEtale.topology B S hS X
   let g := (spacesBaseChange B S hS f).functor
   let x := geometricPointMap f.hom y
-  let q := etaleSitePoint B S hS Y.1 y Y.2
-  let p := etaleSitePoint B S hS X.1 x X.2
+  let q := etaleSitePoint B S hS Y.obj y Y.property
+  let p := etaleSitePoint B S hS X.obj x X.property
   let Psrc := spacesEtaleSitePoint y
   let Ptgt := spacesEtaleSitePoint x
-  haveI : HasColimitsOfShape (geometricFiber B S hS Y.1 y).Elementsᵒᵖ A :=
+  haveI : HasColimitsOfShape (geometricFiber B S hS Y.obj y).Elementsᵒᵖ A :=
     inferInstanceAs (HasColimitsOfShape q.fiber.Elementsᵒᵖ A)
   haveI : HasColimitsOfShape (SmallEtaleNeighborhood y)ᵒᵖ A :=
-    hasColimitsOfShape_of_equivalence (neighborhoodFiberElementsEquiv B S hS Y.1 y).op.symm
-  haveI : HasColimitsOfShape (geometricFiber B S hS X.1 x).Elementsᵒᵖ A :=
+    hasColimitsOfShape_of_equivalence (neighborhoodFiberElementsEquiv B S hS Y.obj y).op.symm
+  haveI : HasColimitsOfShape (geometricFiber B S hS X.obj x).Elementsᵒᵖ A :=
     inferInstanceAs (HasColimitsOfShape p.fiber.Elementsᵒᵖ A)
   haveI : HasColimitsOfShape (SmallEtaleNeighborhood x)ᵒᵖ A :=
-    hasColimitsOfShape_of_equivalence (neighborhoodFiberElementsEquiv B S hS X.1 x).op.symm
+    hasColimitsOfShape_of_equivalence (neighborhoodFiberElementsEquiv B S hS X.obj x).op.symm
   letI : RepresentablyFlat g := representablyFlat_spacesBaseChange B S hS f
   let hcover : CoverPreserving Ktgt Ksrc g := CoverPreserving.of_isContinuous g Ktgt Ksrc
   let efib : g ⋙ Psrc.fiber ≅ Ptgt.fiber := spacesBaseChangeFiberIso B S hS f y
@@ -220,9 +234,9 @@ def smallEtaleAbelianGeneralInverseImageStalkIso (f : Y ⟶ X)
   let eQ : q.sheafFiber (A := A) ≅ esrc.inverse ⋙ Psrc.sheafFiber :=
     (Functor.leftUnitor _).symm ≪≫
       Functor.isoWhiskerRight esrc.counitIso.symm _ ≪≫ Functor.associator .. ≪≫
-      Functor.isoWhiskerLeft esrc.inverse (spacesComparisonSheafFiberIso B S hS y Y.2).symm
+      Functor.isoWhiskerLeft esrc.inverse (spacesComparisonSheafFiberIso B S hS y Y.property).symm
   let eP : etgt.inverse ⋙ Ptgt.sheafFiber ≅ p.sheafFiber :=
-    Functor.isoWhiskerLeft etgt.inverse (spacesComparisonSheafFiberIso B S hS x X.2) ≪≫
+    Functor.isoWhiskerLeft etgt.inverse (spacesComparisonSheafFiberIso B S hS x X.property) ≪≫
       (Functor.associator ..).symm ≪≫
       Functor.isoWhiskerRight etgt.counitIso _ ≪≫ Functor.leftUnitor _
   let ePull : smallEtaleAbelianGeneralInverseImage B S hS f ⋙ esrc.inverse ≅
@@ -235,10 +249,10 @@ def smallEtaleAbelianGeneralInverseImageStalkIso (f : Y ⟶ X)
       Functor.isoWhiskerLeft etgt.inverse (eComap.symm ≪≫ eBase) ≪≫ eP
   exact Functor.isoWhiskerLeft (smallEtaleAbelianGeneralInverseImage B S hS f)
       (Functor.isoWhiskerLeft (sheafToPresheaf Jsrc A)
-        (etaleSitePointStalkFunctorIso B S hS Y.1 y Y.2).symm) ≪≫
+        (etaleSitePointStalkFunctorIso B S hS Y.obj y Y.property).symm) ≪≫
     eFiber ≪≫
     Functor.isoWhiskerLeft (sheafToPresheaf Jtgt A)
-      (etaleSitePointStalkFunctorIso B S hS X.1 x X.2)
+      (etaleSitePointStalkFunctorIso B S hS X.obj x X.property)
 
 end AlgebraicGeometry.Space
 

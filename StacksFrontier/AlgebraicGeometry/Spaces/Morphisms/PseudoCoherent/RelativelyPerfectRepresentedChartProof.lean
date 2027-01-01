@@ -52,6 +52,14 @@ Stacks 0DKQ itself is registered on
 * [Stacks Project, Tag 06Z0](https://stacks.math.columbia.edu/tag/06Z0)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -64,8 +72,6 @@ namespace AlgebraicGeometry.Space
 /-! ### Pseudo-coherence across `ε^*` -/
 
 section PseudoCoherence
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
@@ -120,7 +126,7 @@ a represented chart).  For `b : h_{T'} ⟶ Y` étale and `E₀ ∈ D_QCoh(𝒪_T
 finite Tor dimension: on every affine chart of `g` one interval bounds the stalks
 (`AlgebraicGeometry.Space.exists_relStalkTorAmp_representedAffineChartPiece`). -/
 theorem locallyHasFiniteTorDimension_of_hasLocallyFiniteTorDimensionAlong_represented
-    (g : T ⟶ T') (b : yoneda.obj T' ⟶ Y.1) (hb : IsEtale B S hS b)
+    (g : T ⟶ T') (b : yoneda.obj T' ⟶ Y.obj) (hb : IsEtale B S hS b)
     (E₀ : DerivedCategory (SheafOfModules.{u}
       (structureSheafRing ((BigFppfOver.toScheme B S hS).obj T).toRingedSpace)))
     (hE₀ : ∀ i : ℤ, ((DerivedCategory.homologyFunctor (SheafOfModules.{u}
@@ -165,7 +171,7 @@ theorem coversTop_representedAffineChartPiece (g : T ⟶ T')
   · obtain ⟨y, rfl⟩ := (pointsEquivScheme B S hS T).symm.surjective p
     obtain ⟨q, hq⟩ := hc y
     refine ⟨y, (pointsEquivScheme B S hS (specFppfOver B S hS (c y).hA (c y).gA)).symm q, ?_⟩
-    show pointsMap B S hS (yoneda.obj (specFppfOver B S hS (c y).hA (c y).gA))
+    change pointsMap B S hS (yoneda.obj (specFppfOver B S hS (c y).hA (c y).gA))
       (𝟙 _ ≫ yoneda.map (c y).α)
       ((pointsEquivScheme B S hS (specFppfOver B S hS (c y).hA (c y).gA)).symm q) = _
     rw [Category.id_comp, ChartBranch.pointsEquivScheme_symm_pointsMap, hq]
@@ -173,8 +179,6 @@ theorem coversTop_representedAffineChartPiece (g : T ⟶ T')
 end Tor
 
 section TorGlue
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 attribute [local instance] AlgebraicGeometry.Space.inverseImageRingedSite_hasWeakSheafify_over
   AlgebraicGeometry.Space.inverseImageRingedSite_wEqualsLocallyBijective_over
@@ -212,7 +216,7 @@ charts cover `h_T` (`AlgebraicGeometry.Space.coversTop_representedAffineChartPie
 the Tor clause descends
 (`AlgebraicGeometry.Space.locallyHasFiniteTorDimension_of_isEtale_family`). -/
 theorem hasLocallyFiniteTorDimensionAlong_of_locallyHasFiniteTorDimension_represented
-    (g : T ⟶ T') (b : yoneda.obj T' ⟶ Y.1) (hb : IsEtale B S hS b)
+    (g : T ⟶ T') (b : yoneda.obj T' ⟶ Y.obj) (hb : IsEtale B S hS b)
     (E₀ : DerivedCategory (SheafOfModules.{u}
       (structureSheafRing ((BigFppfOver.toScheme B S hS).obj T).toRingedSpace)))
     (hE₀ : ∀ i : ℤ, ((DerivedCategory.homologyFunctor (SheafOfModules.{u}
@@ -243,11 +247,6 @@ end TorGlue
 /-! ### Stacks 0DKQ, (1) ⇔ (2), at a represented chart -/
 
 section Main
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 10000] HasDerivedCategory.standard
 

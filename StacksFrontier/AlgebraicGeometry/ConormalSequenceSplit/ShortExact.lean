@@ -295,7 +295,7 @@ theorem mono_conormalDifferential_of_stalkSection {Z X S : Scheme.{u}} (i : Z �
               (Scheme.Hom.relativeDifferentials q)).val.presheaf (i.liftCoborder ⁻¹ᵁ V) z hz
             (((Scheme.Modules.pullbackPushforwardAdjunction i.liftCoborder).unit.app
               (Scheme.Hom.relativeDifferentials q)).val.app (op V)
-              ((Scheme.Hom.universalRelativeDerivation q).d s.1))) := by
+              ((Scheme.Hom.universalRelativeDerivation q).d s.val))) := by
       intro V hz s
       refine Eq.trans (stalkAb_map_germ (conormalDifferential i p) z
         (i.liftCoborder ⁻¹ᵁ V) hz _) ?_
@@ -314,7 +314,7 @@ theorem mono_conormalDifferential_of_stalkSection {Z X S : Scheme.{u}} (i : Z �
     refine eL.injective (Eq.trans (heL V₁ hz₁ s₁) (Eq.trans (hinj ?_) (heL V₂ hz₂ s₂).symm))
     refine Eq.trans (KaehlerDifferential.kerCotangentToTensor_toCotangent R A C _)
       (Eq.trans ?_ (KaehlerDifferential.kerCotangentToTensor_toCotangent R A C _).symm)
-    exact (heMgerm V₁ hz₁ s₁.1).symm.trans (h2.trans (heMgerm V₂ hz₂ s₂.1))
+    exact (heMgerm V₁ hz₁ s₁.val).symm.trans (h2.trans (heMgerm V₂ hz₂ s₂.val))
   exact (SheafOfModules.toSheaf Z.ringCatSheaf).mono_of_mono_map
     ((TopCat.Presheaf.mono_iff_stalk_mono _).2 fun z =>
       (AddCommGrpCat.mono_iff_injective _).2 (key z))

@@ -78,13 +78,14 @@ theorem Strict.unitTensorIso_eq
     [J.WEqualsLocallyBijective AddCommGrpCat.{max u v}] (L : Strict.Mod R) :
     Strict.unitTensorIso R L =
       tensorSheafUnitLeftIso R.obj (Stacks.SheafOfModules.Tensor.ringSheaf R).property L :=
-  leftUnitor_eq_tensorSheafLeftUnitor R.obj (Strict.isSheaf_ringSheaf R) L
+  (leftUnitor_eq_tensorSheafLeftUnitor R.obj (Strict.isSheaf_ringSheaf R) L).trans
+    (Iso.ext (congrArg (_ ≫ ·) (sheafificationForgetAdjunction_counit_app R L).symm))
 
 end BraidingSpelling
 
 section BraidingTransport
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
@@ -155,7 +156,7 @@ end Bookkeeping
 
 section LeftUnitor
 
-variable {X : RingedTopos.{v, u, max u v}} {Y : RingedTopos.{v', u', max u' v'}}
+variable {X : RingedSite.{u, v, max u v}} {Y : RingedSite.{u', v', max u' v'}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{max u v} RingCat.{max u v})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{max u' v'} RingCat.{max u' v'})]
   [X.J.HasSheafCompose (forget RingCat.{max u v})]
@@ -259,7 +260,7 @@ section LeftUnitorInv
 
 universe uu
 
-variable {X Y : RingedTopos.{uu, uu, uu}}
+variable {X Y : RingedSite.{uu, uu, uu}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{uu} RingCat.{uu})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{uu} RingCat.{uu})]
   [X.J.HasSheafCompose (forget RingCat.{uu})] [Y.J.HasSheafCompose (forget RingCat.{uu})]

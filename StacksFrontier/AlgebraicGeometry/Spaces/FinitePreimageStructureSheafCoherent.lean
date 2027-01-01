@@ -53,23 +53,23 @@ Surjectivity of `f` is not used. -/
 theorem isCoherent_modulePushforward_structureSheaf_preimage_of_isLocallyNoetherian (f : Y ⟶ X)
     (i : Z ⟶ X) {i' : Z' ⟶ Y} {f' : Z' ⟶ Z} (sq : IsPullback i' f' f i)
     (hf : IsFinite B S hS f.hom)
-    (hX : HasEtaleLocalProperty B S hS X.1 (fun T : Scheme.{u} ↦ IsLocallyNoetherian T))
+    (hX : HasEtaleLocalProperty B S hS X.obj (fun T : Scheme.{u} ↦ IsLocallyNoetherian T))
     (hi : IsClosedImmersion B S hS i.hom) :
-    IsCoherent B S hS Z.1 Z.2 ((modulePushforward B S hS f').obj
+    IsCoherent B S hS Z.obj Z.property ((modulePushforward B S hS f').obj
       (SheafOfModules.unit (structureRingSheaf B S hS Z'))) := by
-  have hZ : HasEtaleLocalProperty B S hS Z.1 (fun T : Scheme.{u} ↦ IsLocallyNoetherian T) :=
-    isLocallyNoetherian_of_isLocallyOfFiniteType B S hS Z.2 X.2 i.hom
+  have hZ : HasEtaleLocalProperty B S hS Z.obj (fun T : Scheme.{u} ↦ IsLocallyNoetherian T) :=
+    isLocallyNoetherian_of_isLocallyOfFiniteType B S hS Z.property X.property i.hom
       (isLocallyOfFiniteType_of_isImmersion B S hS i.hom
         (isImmersion_of_isClosedImmersion B S hS hi)) hX
   have hf' : IsFinite B S hS f'.hom :=
     isFinite_of_isPullback B S hS (AlgebraicSpaces.isPullback_hom B S hS sq) hf
-  have hZ' : HasEtaleLocalProperty B S hS Z'.1 (fun T : Scheme.{u} ↦ IsLocallyNoetherian T) :=
-    isLocallyNoetherian_of_isLocallyOfFiniteType B S hS Z'.2 Z.2 f'.hom
-      (isLocallyOfFiniteType_of_isFinite B S hS Z'.2 Z.2 hf') hZ
-  have : Fact (HasEtaleLocalProperty B S hS Z'.1
+  have hZ' : HasEtaleLocalProperty B S hS Z'.obj (fun T : Scheme.{u} ↦ IsLocallyNoetherian T) :=
+    isLocallyNoetherian_of_isLocallyOfFiniteType B S hS Z'.property Z.property f'.hom
+      (isLocallyOfFiniteType_of_isFinite B S hS Z'.property Z.property hf') hZ
+  have : Fact (HasEtaleLocalProperty B S hS Z'.obj
     (fun T : Scheme.{u} ↦ IsLocallyNoetherian T)) := ⟨hZ'⟩
   exact isCoherent_modulePushforward_of_isFinite' B S hS f' hf' hZ _
-    (isCoherent_structureSheaf B S hS Z'.1 Z'.2)
+    (isCoherent_structureSheaf B S hS Z'.obj Z'.property)
 
 end AlgebraicGeometry.Space
 

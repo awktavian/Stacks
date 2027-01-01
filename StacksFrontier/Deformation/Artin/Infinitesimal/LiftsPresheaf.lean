@@ -61,30 +61,30 @@ variable {p : X ⥤ C} {x x' : X} {V V' : C} {a : p.obj x ⟶ V} {a' : p.obj x' 
 `t` through a strongly cartesian arrow over `g` has the class of the base change of `t`. -/
 public lemma liftAlongClassMk_baseChange_eq {u : p.obj x' ⟶ p.obj x} {g : V' ⟶ V} {w : X}
     (hw : p.obj w = V') (t : LiftAlong p x a) (ξ : x' ⟶ x) (hξ : p.IsHomLift u ξ)
-    (χ : w ⟶ t.1.right) (hχ : p.IsStronglyCartesian g χ) (hsq : u ≫ a = a' ≫ g)
-    (s : LiftAlong p x' a') (χ' : s.1.right ⟶ t.1.right)
-    (hχ' : p.IsStronglyCartesian g χ') (hs : s.1.hom ≫ χ' = ξ ≫ t.1.hom) :
+    (χ : w ⟶ t.val.right) (hχ : p.IsStronglyCartesian g χ) (hsq : u ≫ a = a' ≫ g)
+    (s : LiftAlong p x' a') (χ' : s.val.right ⟶ t.val.right)
+    (hχ' : p.IsStronglyCartesian g χ') (hs : s.val.hom ≫ χ' = ξ ≫ t.val.hom) :
     liftAlongClassMk (liftAlongBaseChange (a' := a') hw t ξ hξ χ hχ hsq) = liftAlongClassMk s :=
   liftAlongClassMk_eq_of_cartesian _ s χ χ' hχ hχ'
     ((liftAlongBaseChange_fac (a' := a') hw t ξ hξ χ hχ hsq).trans hs.symm)
 
 /-- The isomorphism of targets underlying an isomorphism of lifts of `x` along `a`. -/
-public def liftAlongIsoRight {s t : LiftAlong p x a} (e : s ≅ t) : s.1.right ≅ t.1.right :=
+public def liftAlongIsoRight {s t : LiftAlong p x a} (e : s ≅ t) : s.val.right ≅ t.val.right :=
   (Under.forget x).mapIso (Functor.Fiber.fiberInclusion.mapIso e)
 
 /-- The isomorphism of targets of an isomorphism of lifts carries the structure arrow of the
 source to the structure arrow of the target. -/
 public lemma liftAlongIsoRight_w {s t : LiftAlong p x a} (e : s ≅ t) :
-    s.1.hom ≫ (liftAlongIsoRight e).hom = t.1.hom :=
-  Under.w e.hom.1
+    s.val.hom ≫ (liftAlongIsoRight e).hom = t.val.hom :=
+  Under.w e.hom.val
 
 /-- The class of a base change depends neither on the lift representing the class it is taken at
 nor on the chosen strongly cartesian arrow: isomorphic lifts have base changes of equal class. -/
 public lemma liftAlongClassMk_baseChange_congr {u : p.obj x' ⟶ p.obj x} {g : V' ⟶ V} {w w' : X}
     (hw : p.obj w = V') (hw' : p.obj w' = V') {t t' : LiftAlong p x a} (e : t ≅ t')
     (ξ : x' ⟶ x) (hξ : p.IsHomLift u ξ)
-    (χ : w ⟶ t.1.right) (hχ : p.IsStronglyCartesian g χ)
-    (χ' : w' ⟶ t'.1.right) (hχ' : p.IsStronglyCartesian g χ') (hsq : u ≫ a = a' ≫ g) :
+    (χ : w ⟶ t.val.right) (hχ : p.IsStronglyCartesian g χ)
+    (χ' : w' ⟶ t'.val.right) (hχ' : p.IsStronglyCartesian g χ') (hsq : u ≫ a = a' ≫ g) :
     liftAlongClassMk (liftAlongBaseChange (a' := a') hw t ξ hξ χ hχ hsq) =
       liftAlongClassMk (liftAlongBaseChange (a' := a') hw' t' ξ hξ χ' hχ' hsq) := by
   have hE : p.IsHomLift (𝟙 V) (liftAlongIsoRight e.symm).hom :=
@@ -99,8 +99,8 @@ public lemma liftAlongClassMk_baseChange_congr {u : p.obj x' ⟶ p.obj x} {g : V
       (φ := χ') (ψ := (liftAlongIsoRight e.symm).hom)
     simpa using h
   have hfac := liftAlongBaseChange_fac (a' := a') hw' t' ξ hξ χ' hχ' hsq
-  have key : ∀ ζ : x' ⟶ w', ζ ≫ χ' = ξ ≫ t'.1.hom →
-      ζ ≫ χ' ≫ (liftAlongIsoRight e.symm).hom = ξ ≫ t.1.hom := by
+  have key : ∀ ζ : x' ⟶ w', ζ ≫ χ' = ξ ≫ t'.val.hom →
+      ζ ≫ χ' ≫ (liftAlongIsoRight e.symm).hom = ξ ≫ t.val.hom := by
     intro ζ hζ
     rw [← Category.assoc, hζ, Category.assoc, liftAlongIsoRight_w]
   exact liftAlongClassMk_baseChange_eq hw t ξ hξ χ hχ hsq _
@@ -151,13 +151,13 @@ public noncomputable def liftAlongPresheaf : Dᵒᵖ ⥤ Type (max u₂ v₂) wh
     ext c
     induction c using Quotient.ind with
     | _ t =>
-    have hid : p.IsHomLift (𝟙 (L.obj W.unop)) (𝟙 t.1.right) :=
+    have hid : p.IsHomLift (𝟙 (L.obj W.unop)) (𝟙 t.val.right) :=
       IsHomLift.id (liftAlong_base_obj p (R.obj W.unop) (α.app W.unop) t)
-    have hχ : p.IsStronglyCartesian (L.map (𝟙 W.unop)) (𝟙 t.1.right) := by
+    have hχ : p.IsStronglyCartesian (L.map (𝟙 W.unop)) (𝟙 t.val.right) := by
       have := hid
       rw [L.map_id]
       infer_instance
-    exact liftAlongClassMk_baseChange_eq _ t _ _ _ _ _ t (𝟙 t.1.right) hχ (by simp)
+    exact liftAlongClassMk_baseChange_eq _ t _ _ _ _ _ t (𝟙 t.val.right) hχ (by simp)
   map_comp {W₁ W₂ W₃} f g := by
     ext c
     induction c using Quotient.ind with

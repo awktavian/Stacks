@@ -115,12 +115,12 @@ private theorem kernelι_app_spec (T : C) :
     rw [AddCommGrpCat.kernelIsoKer_hom_comp_subtype, kernelIsoOfEq_hom_comp_ι,
       PreservesKernel.iso_hom]
     simpa [E] using kernelComparison_comp_ι p E
-  have hval : ∀ z, ((e.hom z).1 : _) = (kernel.ι p).hom.app (op T) z := fun z =>
+  have hval : ∀ z, ((e.hom z).val : _) = (kernel.ι p).hom.app (op T) z := fun z =>
     ConcreteCategory.congr_hom he z
   have hbij := ConcreteCategory.bijective_of_isIso e.hom
   refine ⟨fun z => ?_, fun x y hxy => hbij.1 (Subtype.ext ?_), fun y hy => ?_⟩
   · exact (congrArg (fun w => (n • 𝟙 (E.obj G)).hom w) (hval z)).symm.trans
-      (AddMonoidHom.mem_ker.mp (e.hom z).2)
+      (AddMonoidHom.mem_ker.mp (e.hom z).property)
   · exact (hval x).trans (hxy.trans (hval y).symm)
   · obtain ⟨x, hx⟩ := hbij.2 ⟨y, AddMonoidHom.mem_ker.mpr hy⟩
     exact ⟨x, (hval x).symm.trans (congrArg Subtype.val hx)⟩

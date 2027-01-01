@@ -118,35 +118,35 @@ variable {L Ψ 𝕋 ω}
 instance : Category.{v₂} (Graph L Ψ 𝕋 ω) where
   Hom X Y := {u : (ev Ψ 𝕋).obj X.expr ⟶ (ev Ψ 𝕋).obj Y.expr // Good (L := L) (ω := ω) u}
   id _ := ⟨𝟙 _, good_id _⟩
-  comp f g := ⟨f.1 ≫ g.1, f.2.comp g.2⟩
-  id_comp f := Subtype.ext (Category.id_comp f.1)
-  comp_id f := Subtype.ext (Category.comp_id f.1)
-  assoc f g h := Subtype.ext (Category.assoc f.1 g.1 h.1)
+  comp f g := ⟨f.val ≫ g.val, f.property.comp g.property⟩
+  id_comp f := Subtype.ext (Category.id_comp f.val)
+  comp_id f := Subtype.ext (Category.comp_id f.val)
+  assoc f g h := Subtype.ext (Category.assoc f.val g.val h.val)
 
 /-- Two morphisms of `Graph` are equal if their underlying morphisms of `𝒟` are equal. -/
 @[ext]
-theorem hom_ext {X Y : Graph L Ψ 𝕋 ω} {f g : X ⟶ Y} (h : f.1 = g.1) : f = g :=
+theorem hom_ext {X Y : Graph L Ψ 𝕋 ω} {f g : X ⟶ Y} (h : f.val = g.val) : f = g :=
   Subtype.ext h
 
 /-- The underlying morphism of an identity of `Graph` is the identity. -/
-@[simp] theorem id_val (X : Graph L Ψ 𝕋 ω) : (𝟙 X : X ⟶ X).1 = 𝟙 _ := rfl
+@[simp] theorem id_val (X : Graph L Ψ 𝕋 ω) : (𝟙 X : X ⟶ X).val = 𝟙 _ := rfl
 
 /-- The underlying morphism of a composite in `Graph` is the composite of underlying morphisms. -/
 @[simp] theorem comp_val {X Y Z : Graph L Ψ 𝕋 ω} (f : X ⟶ Y) (g : Y ⟶ Z) :
-    (f ≫ g).1 = f.1 ≫ g.1 := rfl
+    (f ≫ g).val = f.val ≫ g.val := rfl
 
 variable (L Ψ 𝕋 ω) in
 /-- The evaluation, as a faithful functor to `𝒟`. -/
 def incl : Graph L Ψ 𝕋 ω ⥤ 𝒟 where
   obj X := (ev Ψ 𝕋).obj X.expr
-  map f := f.1
+  map f := f.val
 
 /-- `incl` sends an object to the evaluation of its formal expression. -/
 @[simp] theorem incl_obj (X : Graph L Ψ 𝕋 ω) : (incl L Ψ 𝕋 ω).obj X = (ev Ψ 𝕋).obj X.expr :=
   rfl
 
 /-- `incl` sends a morphism to its underlying morphism of `𝒟`. -/
-@[simp] theorem incl_map {X Y : Graph L Ψ 𝕋 ω} (f : X ⟶ Y) : (incl L Ψ 𝕋 ω).map f = f.1 := rfl
+@[simp] theorem incl_map {X Y : Graph L Ψ 𝕋 ω} (f : X ⟶ Y) : (incl L Ψ 𝕋 ω).map f = f.val := rfl
 
 /-- The functor `incl` is faithful. -/
 instance : (incl L Ψ 𝕋 ω).Faithful where
@@ -165,10 +165,10 @@ def freeIso {X Y : Graph L Ψ 𝕋 ω} (w : X.expr ≅ Y.expr) : X ≅ Y where
 morphisms, with the structure isomorphisms of formal expressions. -/
 instance : MonoidalCategoryStruct (Graph L Ψ 𝕋 ω) where
   tensorObj X Y := mk (X.expr ⊗ Y.expr) (X.isInvertible.map_tensor Ψ Y.isInvertible)
-  whiskerLeft X _ _ f := ⟨(ev Ψ 𝕋).obj X.expr ◁ f.1, f.2.whiskerLeft' _⟩
-  whiskerRight f Y := ⟨f.1 ▷ (ev Ψ 𝕋).obj Y.expr, f.2.whiskerRight _⟩
-  tensorHom f g := ⟨f.1 ⊗ₘ g.1,
-    ((f.2.whiskerRight _).comp (g.2.whiskerLeft' _)).congr (tensorHom_def _ _).symm⟩
+  whiskerLeft X _ _ f := ⟨(ev Ψ 𝕋).obj X.expr ◁ f.val, f.property.whiskerLeft' _⟩
+  whiskerRight f Y := ⟨f.val ▷ (ev Ψ 𝕋).obj Y.expr, f.property.whiskerRight _⟩
+  tensorHom f g := ⟨f.val ⊗ₘ g.val,
+    ((f.property.whiskerRight _).comp (g.property.whiskerLeft' _)).congr (tensorHom_def _ _).symm⟩
   tensorUnit := mk (𝟙_ (Expr 𝒜)) (isInvertible_map_tensorUnit Ψ)
   associator X Y Z := freeIso (α_ X.expr Y.expr Z.expr)
   leftUnitor X := freeIso (λ_ X.expr)
@@ -260,7 +260,7 @@ def ι : 𝒜 ⥤ Graph L Ψ 𝕋 ω where
   map_comp f g := hom_ext (Ψ.map_comp f g)
 
 /-- The underlying morphism of `(ι L Ψ 𝕋 ω).map g` is `Ψ.map g`. -/
-@[simp] theorem ι_map_val {A B : 𝒜} (g : A ⟶ B) : ((ι L Ψ 𝕋 ω).map g).1 = Ψ.map g := rfl
+@[simp] theorem ι_map_val {A B : 𝒜} (g : A ⟶ B) : ((ι L Ψ 𝕋 ω).map g).val = Ψ.map g := rfl
 
 /-- The monoidal structure of `ι`, given by that of `Ψ`. -/
 def ιCoreMonoidal : (ι L Ψ 𝕋 ω).CoreMonoidal where
@@ -291,10 +291,10 @@ instance : (ι L Ψ 𝕋 ω).Braided where
   braided A B := hom_ext (Functor.LaxBraided.braided (F := Ψ) A B)
 
 /-- The underlying morphism of the tensorator of `ι` is the tensorator of `Ψ`. -/
-@[simp] theorem ι_μ_val (A B : 𝒜) : (μ (ι L Ψ 𝕋 ω) A B).1 = μ Ψ A B := rfl
+@[simp] theorem ι_μ_val (A B : 𝒜) : (μ (ι L Ψ 𝕋 ω) A B).val = μ Ψ A B := rfl
 
 /-- The underlying morphism of the unit morphism of `ι` is that of `Ψ`. -/
-@[simp] theorem ι_ε_val : (ε (ι L Ψ 𝕋 ω)).1 = ε Ψ := rfl
+@[simp] theorem ι_ε_val : (ε (ι L Ψ 𝕋 ω)).val = ε Ψ := rfl
 
 end Graph
 

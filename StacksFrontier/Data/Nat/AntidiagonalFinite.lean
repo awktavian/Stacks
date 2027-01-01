@@ -35,11 +35,12 @@ most the sum, so sending a pair to its first entry is a map to `Fin (n + 1)`, an
 because the sum then determines the second entry. -/
 instance finite_subtype_add_eq (n : ℕ) : Finite {pq : ℕ × ℕ // pq.1 + pq.2 = n} :=
   Finite.of_injective
-    (fun x : {pq : ℕ × ℕ // pq.1 + pq.2 = n} => (⟨x.1.1, by have := x.2; omega⟩ : Fin (n + 1)))
+    (fun x : {pq : ℕ × ℕ // pq.1 + pq.2 = n} =>
+        (⟨x.val.1, by have := x.property; omega⟩ : Fin (n + 1)))
     fun x y h => by
-      have h1 : x.1.1 = y.1.1 := congrArg Fin.val h
-      have hx := x.2
-      have hy := y.2
+      have h1 : x.val.1 = y.val.1 := congrArg Fin.val h
+      have hx := x.property
+      have hy := y.property
       refine Subtype.ext (Prod.ext h1 ?_)
       omega
 

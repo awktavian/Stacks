@@ -111,12 +111,12 @@ into `g = g'`. -/
 epimorphism, carrying local surjectivity of `i♯ : i⁻¹𝒪_X ⟶ 𝒪_Z` (the inverse-image form of the \
 surjectivity clause of 03MB) as `hsharp`"]
 theorem epi_pullbackDifferentialsMap_of_isLocallySurjective (i : X ⟶ Y) (b : Y ⟶ Bb)
-    (hsharp : Presheaf.IsLocallySurjective (SmallEtale.topology B S hS X.1)
+    (hsharp : Presheaf.IsLocallySurjective (SmallEtale.topology B S hS X.obj)
       (structureSharpInverseImage B S hS i).hom) :
     Epi (pullbackDifferentialsMap B S hS i b) where
   left_cancellation {F} g g' hgg := by
     refine sheafOfDifferentials_hom_ext B S hS (i ≫ b) fun V t ↦ ?_
-    have hsep : Presheaf.IsSeparated (SmallEtale.topology B S hS X.1) F.val.presheaf :=
+    have hsep : Presheaf.IsSeparated (SmallEtale.topology B S hS X.obj) F.val.presheaf :=
       F.isSheaf.isSeparated
     refine hsep V.unop (Presheaf.imageSieve (structureSharpInverseImage B S hS i).hom t)
       (hsharp.imageSieve_mem _) _ _ ?_

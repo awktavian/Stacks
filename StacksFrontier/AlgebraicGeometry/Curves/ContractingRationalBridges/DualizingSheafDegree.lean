@@ -63,7 +63,7 @@ theorem invertibleCurveDegree_pullback_dualizingSheafOverField_eq_zero_of_isRati
   have hCeq : Equidimensional C.subscheme := Equidimensional.of_preirreducibleSpace C.subscheme
   obtain ⟨a, b, w, hS⟩ := (Stacks.Curves.dualizingSheafOverField_closedSubcurve_of_isInvertible
     f hXeq hdim C hCeq hCdim).2.2.2.2.2.2.2.2.1
-  let : SheafOfModules.IsInvertible C.subscheme.presheaf C.subscheme.ringCatSheaf.2
+  let : SheafOfModules.IsInvertible C.subscheme.presheaf C.subscheme.ringCatSheaf.property
       ((Scheme.Modules.pullback C.subschemeι).obj (Stacks.Duality.dualizingSheafOverField f)) :=
     Stacks.AlgebraicGeometry.Tag09NY.isInvertible_modulePullback C.subschemeι _ hω
   let : Field Γ(C.subscheme, ⊤) := (isField_of_universallyClosed k fC).toField
@@ -75,7 +75,7 @@ theorem invertibleCurveDegree_pullback_dualizingSheafOverField_eq_zero_of_isRati
     infer_instance
   have hf : C.subscheme.toSpecΓ ≫ Spec.map (CommRingCat.ofHom (algebraMap k Γ(C.subscheme, ⊤))) =
       fC := by
-    show C.subscheme.toSpecΓ ≫ Spec.map ((Scheme.ΓSpecIso (.of k)).inv ≫ fC.appTop) = fC
+    change C.subscheme.toSpecΓ ≫ Spec.map ((Scheme.ΓSpecIso (.of k)).inv ≫ fC.appTop) = fC
     rw [Spec.map_comp, ← Category.assoc, ← Scheme.toSpecΓ_naturality]
     simp
   let : C.subscheme.Over (Spec (.of k)) := ⟨fC⟩

@@ -183,7 +183,7 @@ theorem chartLocalization_inducedTopology (X : SmallEtale B S hS F) :
     obtain ⟨E, rfl, hE⟩ := (mem_precoverage_iff B S hS (yoneda.obj U)).mp hR
     rw [← Sieve.generate_map_eq_functorPushforward]
     refine Precoverage.generate_mem_toGrothendieck ?_
-    show Presieve.map (Over.forget X) (Presieve.map Φ E.presieve₀) ∈
+    change Presieve.map (Over.forget X) (Presieve.map Φ E.presieve₀) ∈
       PF ((Over.forget X).obj (Φ.obj A))
     refine (mem_precoverage_iff B S hS F).2 ⟨E.map (Φ ⋙ Over.forget X), ?_, ?_⟩
     · simp [PreZeroHypercover.presieve₀_map]
@@ -349,11 +349,11 @@ algebraic space `AlgebraicGeometry.Space.chartSpace` represented by the chart, w
 typeclass search can use: the two statements are definitionally equal, but the passage from
 `chartSpace B S hS X U` to the represented presheaf unfolds
 `AlgebraicGeometry.Space.chartOver`, which instance search does not do. -/
-instance isDenseSubsite_chartLocalization_chartSpace (U : SmallEtale B S hS X.1) :
-    (SmallEtale.chartLocalization B S hS X.1 U).IsDenseSubsite
-      (SmallEtale.topology B S hS (chartSpace B S hS X U).1)
-      ((SmallEtale.topology B S hS X.1).over U) :=
-  SmallEtale.isDenseSubsite_chartLocalization B S hS X.1 U
+instance isDenseSubsite_chartLocalization_chartSpace (U : SmallEtale B S hS X.obj) :
+    (SmallEtale.chartLocalization B S hS X.obj U).IsDenseSubsite
+      (SmallEtale.topology B S hS (chartSpace B S hS X U).obj)
+      ((SmallEtale.topology B S hS X.obj).over U) :=
+  SmallEtale.isDenseSubsite_chartLocalization B S hS X.obj U
 
 /-- Continuity of the comparison functor of Stacks 04M0, in the form typeclass search can use.
 It is an immediate consequence of
@@ -361,27 +361,27 @@ It is an immediate consequence of
 applied here by hand: searching for the dense-subsite hypothesis as a subgoal of Mathlib's
 `CategoryTheory.Functor.IsDenseSubsite.instIsContinuous` does not find that instance, whereas
 the same goal stated on its own is discharged by `infer_instance`. -/
-instance isContinuous_chartLocalization_chartSpace (U : SmallEtale B S hS X.1) :
-    (SmallEtale.chartLocalization B S hS X.1 U).IsContinuous
-      (SmallEtale.topology B S hS (chartSpace B S hS X U).1)
-      ((SmallEtale.topology B S hS X.1).over U) :=
+instance isContinuous_chartLocalization_chartSpace (U : SmallEtale B S hS X.obj) :
+    (SmallEtale.chartLocalization B S hS X.obj U).IsContinuous
+      (SmallEtale.topology B S hS (chartSpace B S hS X U).obj)
+      ((SmallEtale.topology B S hS X.obj).over U) :=
   @Functor.IsDenseSubsite.instIsContinuous _ _ _ _ _ _ _
     (isDenseSubsite_chartLocalization_chartSpace B S hS X U)
 
 /-- The structure morphism of an étale scheme chart is an étale morphism of algebraic spaces:
 that is the defining property of the object of the spaces-étale site it becomes under the
 comparison functor of Stacks 03G1. -/
-theorem isEtale_chartToSpace (U : SmallEtale B S hS X.1) :
+theorem isEtale_chartToSpace (U : SmallEtale B S hS X.obj) :
     IsEtale B S hS (chartToSpace B S hS X U).hom :=
-  ((comparisonFunctor B S hS X).obj U).2
+  ((comparisonFunctor B S hS X).obj U).property
 
 /-- The morphism of algebraic spaces represented by a morphism of étale scheme charts is étale:
 it is the Yoneda morphism of a morphism of the big fppf site factoring one étale chart of `X`
 through another, which is étale by cancellation between two étale charts. -/
-theorem isEtale_chartMap {V U : SmallEtale B S hS X.1} (f : V ⟶ U) :
+theorem isEtale_chartMap {V U : SmallEtale B S hS X.obj} (f : V ⟶ U) :
     IsEtale B S hS (chartMap B S hS X f).hom :=
   isEtale_of_presheaf_etale B S hS
-    (SmallEtale.presheaf_etale_yoneda_map B S hS ((SmallEtale.toOver B S hS X.1).map f)
+    (SmallEtale.presheaf_etale_yoneda_map B S hS ((SmallEtale.toOver B S hS X.obj).map f)
       V.property U.property (CostructuredArrow.w f.hom))
 
 /-- **Stacks 04M0 on sheaves.** Sheaves of sets on the localization of the small étale site of
@@ -397,16 +397,16 @@ the universe the glueing description of Stacks 03LS works at.  For the same equi
 arbitrary coefficient universe — `Type u` for the small étale ringed topos of
 `AlgebraicGeometry.Space.smallEtaleRingedTopos`, whose sheaves of sets take values there — see
 `AlgebraicGeometry.Space.chartSliceSheafEquivOfCoefficients`. -/
-noncomputable def chartSliceSheafEquiv (U : SmallEtale B S hS X.1) :
-    Sheaf ((SmallEtale.topology B S hS X.1).over U) (Type (u + 1)) ≌
-      Sheaf (SmallEtale.topology B S hS (chartSpace B S hS X U).1) (Type (u + 1)) :=
-  haveI : (SmallEtale.chartLocalizationEquivalence B S hS X.1 U).symm.inverse.IsDenseSubsite
-      (SmallEtale.topology B S hS (chartSpace B S hS X U).1)
-      ((SmallEtale.topology B S hS X.1).over U) :=
-    SmallEtale.isDenseSubsite_chartLocalization B S hS X.1 U
-  Equivalence.sheafCongr ((SmallEtale.topology B S hS X.1).over U)
-    (SmallEtale.topology B S hS (chartSpace B S hS X U).1)
-    (SmallEtale.chartLocalizationEquivalence B S hS X.1 U).symm (Type (u + 1))
+noncomputable def chartSliceSheafEquiv (U : SmallEtale B S hS X.obj) :
+    Sheaf ((SmallEtale.topology B S hS X.obj).over U) (Type (u + 1)) ≌
+      Sheaf (SmallEtale.topology B S hS (chartSpace B S hS X U).obj) (Type (u + 1)) :=
+  haveI : (SmallEtale.chartLocalizationEquivalence B S hS X.obj U).symm.inverse.IsDenseSubsite
+      (SmallEtale.topology B S hS (chartSpace B S hS X U).obj)
+      ((SmallEtale.topology B S hS X.obj).over U) :=
+    SmallEtale.isDenseSubsite_chartLocalization B S hS X.obj U
+  Equivalence.sheafCongr ((SmallEtale.topology B S hS X.obj).over U)
+    (SmallEtale.topology B S hS (chartSpace B S hS X U).obj)
+    (SmallEtale.chartLocalizationEquivalence B S hS X.obj U).symm (Type (u + 1))
 
 /-- **Stacks 04M0 on sheaves, at an arbitrary coefficient universe.** Sheaves on the
 localization of the small étale site of `X` at an étale scheme chart `U`, with values in an
@@ -418,16 +418,16 @@ left free.  That universe is `u + 1` for the glueing description of Stacks 03LS,
 sheaves are those of the spaces-étale site, and `u` for the small étale ringed topos of
 `AlgebraicGeometry.Space.smallEtaleRingedTopos`, whose sheaves of sets take values in
 `Type u`. -/
-noncomputable def chartSliceSheafEquivOfCoefficients (U : SmallEtale B S hS X.1) :
-    Sheaf ((SmallEtale.topology B S hS X.1).over U) (Type w) ≌
-      Sheaf (SmallEtale.topology B S hS (chartSpace B S hS X U).1) (Type w) :=
-  haveI : (SmallEtale.chartLocalizationEquivalence B S hS X.1 U).symm.inverse.IsDenseSubsite
-      (SmallEtale.topology B S hS (chartSpace B S hS X U).1)
-      ((SmallEtale.topology B S hS X.1).over U) :=
-    SmallEtale.isDenseSubsite_chartLocalization B S hS X.1 U
-  Equivalence.sheafCongr ((SmallEtale.topology B S hS X.1).over U)
-    (SmallEtale.topology B S hS (chartSpace B S hS X U).1)
-    (SmallEtale.chartLocalizationEquivalence B S hS X.1 U).symm (Type w)
+noncomputable def chartSliceSheafEquivOfCoefficients (U : SmallEtale B S hS X.obj) :
+    Sheaf ((SmallEtale.topology B S hS X.obj).over U) (Type w) ≌
+      Sheaf (SmallEtale.topology B S hS (chartSpace B S hS X U).obj) (Type w) :=
+  haveI : (SmallEtale.chartLocalizationEquivalence B S hS X.obj U).symm.inverse.IsDenseSubsite
+      (SmallEtale.topology B S hS (chartSpace B S hS X U).obj)
+      ((SmallEtale.topology B S hS X.obj).over U) :=
+    SmallEtale.isDenseSubsite_chartLocalization B S hS X.obj U
+  Equivalence.sheafCongr ((SmallEtale.topology B S hS X.obj).over U)
+    (SmallEtale.topology B S hS (chartSpace B S hS X U).obj)
+    (SmallEtale.chartLocalizationEquivalence B S hS X.obj U).symm (Type w)
 
 /-- The comparison equivalences of Stacks 04M0 at two étale scheme charts `V ⟶ U` of `X` turn
 postcomposition with the represented morphism of charts into the slice functor `Over.map`: an
@@ -437,15 +437,15 @@ over `U`, is the same as its postcomposition with `V ⟶ U` read as a chart over
 The underlying objects of the big fppf site of `S` are the same on both sides; what differs is
 the structure morphism to `X`, where the two readings differ by the commuting triangle
 `CostructuredArrow.w` of `f`. -/
-noncomputable def chartLocalizationPostcompIso {V U : SmallEtale B S hS X.1} (f : V ⟶ U) :
+noncomputable def chartLocalizationPostcompIso {V U : SmallEtale B S hS X.obj} (f : V ⟶ U) :
     smallEtalePostcomp B S hS (chartMap B S hS X f) (isEtale_chartMap B S hS X f) ⋙
-        SmallEtale.chartLocalization B S hS X.1 U ≅
-      SmallEtale.chartLocalization B S hS X.1 V ⋙ Over.map f := by
+        SmallEtale.chartLocalization B S hS X.obj U ≅
+      SmallEtale.chartLocalization B S hS X.obj V ⋙ Over.map f := by
   refine NatIso.ofComponents (fun A => ?_) ?_
-  · refine Over.isoMk (ObjectProperty.isoMk (P := IsEtaleChart B S hS X.1)
+  · refine Over.isoMk (ObjectProperty.isoMk (P := IsEtaleChart B S hS X.obj)
       (CostructuredArrow.isoMk (Iso.refl _) ?_)) ?_
     · exact ((Category.assoc A.obj.hom
-        (yoneda.map ((SmallEtale.toOver B S hS X.1).map f)) U.obj.hom).trans
+        (yoneda.map ((SmallEtale.toOver B S hS X.obj).map f)) U.obj.hom).trans
         (congrArg (fun t => A.obj.hom ≫ t) (CostructuredArrow.w f.hom))).symm
     · refine ObjectProperty.hom_ext _ (CostructuredArrow.hom_ext _ _ ?_)
       rfl
@@ -454,25 +454,25 @@ noncomputable def chartLocalizationPostcompIso {V U : SmallEtale B S hS X.1} (f 
 
 /-- The functor of `AlgebraicGeometry.Space.chartSliceSheafEquiv` is restriction along the
 comparison functor of Stacks 04M0. -/
-theorem chartSliceSheafEquiv_functor (U : SmallEtale B S hS X.1) :
+theorem chartSliceSheafEquiv_functor (U : SmallEtale B S hS X.obj) :
     (chartSliceSheafEquiv B S hS X U).functor =
-      (SmallEtale.chartLocalization B S hS X.1 U).sheafPushforwardContinuous (Type (u + 1))
-        (SmallEtale.topology B S hS (chartSpace B S hS X U).1)
-        ((SmallEtale.topology B S hS X.1).over U) := rfl
+      (SmallEtale.chartLocalization B S hS X.obj U).sheafPushforwardContinuous (Type (u + 1))
+        (SmallEtale.topology B S hS (chartSpace B S hS X U).obj)
+        ((SmallEtale.topology B S hS X.obj).over U) := rfl
 
 /-- The functor of `AlgebraicGeometry.Space.chartSliceSheafEquivOfCoefficients` is restriction
 along the comparison functor of Stacks 04M0, at an arbitrary coefficient universe. -/
-theorem chartSliceSheafEquivOfCoefficients_functor (U : SmallEtale B S hS X.1) :
+theorem chartSliceSheafEquivOfCoefficients_functor (U : SmallEtale B S hS X.obj) :
     (chartSliceSheafEquivOfCoefficients.{w} B S hS X U).functor =
-      (SmallEtale.chartLocalization B S hS X.1 U).sheafPushforwardContinuous (Type w)
-        (SmallEtale.topology B S hS (chartSpace B S hS X U).1)
-        ((SmallEtale.topology B S hS X.1).over U) := rfl
+      (SmallEtale.chartLocalization B S hS X.obj U).sheafPushforwardContinuous (Type w)
+        (SmallEtale.topology B S hS (chartSpace B S hS X U).obj)
+        ((SmallEtale.topology B S hS X.obj).over U) := rfl
 
 /-- The comparison functor of Stacks 04M0 at a chart `U`, followed by the slice projection, is
 postcomposition with the structure morphism of the chart: both send an étale chart of `U` to the
 étale chart of `X` obtained by composing with `U ⟶ X`. -/
-theorem chartLocalization_comp_forget (U : SmallEtale B S hS X.1) :
-    SmallEtale.chartLocalization B S hS X.1 U ⋙ Over.forget U =
+theorem chartLocalization_comp_forget (U : SmallEtale B S hS X.obj) :
+    SmallEtale.chartLocalization B S hS X.obj U ⋙ Over.forget U =
       smallEtalePostcomp B S hS (chartToSpace B S hS X U)
         (isEtale_chartToSpace B S hS X U) := rfl
 
@@ -485,32 +485,32 @@ By Stacks 03LQ the chart restriction is restriction along postcomposition with t
 morphism of the chart, which by `AlgebraicGeometry.Space.chartLocalization_comp_forget` is the
 comparison functor of Stacks 04M0 followed by the slice projection. -/
 @[sga "4 VII 1.6" "more general"]
-noncomputable def chartRestriction_overPullbackIso (U : SmallEtale B S hS X.1) :
+noncomputable def chartRestriction_overPullbackIso (U : SmallEtale B S hS X.obj) :
     chartRestriction B S hS X U ≅
-      (SmallEtale.topology B S hS X.1).overPullback (Type (u + 1)) U ⋙
+      (SmallEtale.topology B S hS X.obj).overPullback (Type (u + 1)) U ⋙
         (chartSliceSheafEquiv B S hS X U).functor := by
   have hu := isContinuous_chartLocalization_chartSpace B S hS X U
-  have hfg : (SmallEtale.chartLocalization B S hS X.1 U ⋙ Over.forget U).IsContinuous
-      (SmallEtale.topology B S hS (chartSpace B S hS X U).1) (SmallEtale.topology B S hS X.1) :=
+  have hfg : (SmallEtale.chartLocalization B S hS X.obj U ⋙ Over.forget U).IsContinuous
+      (SmallEtale.topology B S hS (chartSpace B S hS X U).obj) (SmallEtale.topology B S hS X.obj) :=
     smallEtalePostcomp_isContinuous B S hS (chartToSpace B S hS X U)
       (isEtale_chartToSpace B S hS X U)
   have e₀ : chartRestriction B S hS X U ≅
       (smallEtalePostcomp B S hS (chartToSpace B S hS X U)
           (isEtale_chartToSpace B S hS X U)).sheafPushforwardContinuous (Type (u + 1))
-        (SmallEtale.topology B S hS (chartSpace B S hS X U).1)
-        (SmallEtale.topology B S hS X.1) :=
+        (SmallEtale.topology B S hS (chartSpace B S hS X U).obj)
+        (SmallEtale.topology B S hS X.obj) :=
     smallToposMorphism_inverseImageIso B S hS (chartToSpace B S hS X U)
       (isEtale_chartToSpace B S hS X U)
-  have e₁ : (SmallEtale.topology B S hS X.1).overPullback (Type (u + 1)) U ⋙
+  have e₁ : (SmallEtale.topology B S hS X.obj).overPullback (Type (u + 1)) U ⋙
         (chartSliceSheafEquiv B S hS X U).functor ≅
       (smallEtalePostcomp B S hS (chartToSpace B S hS X U)
           (isEtale_chartToSpace B S hS X U)).sheafPushforwardContinuous (Type (u + 1))
-        (SmallEtale.topology B S hS (chartSpace B S hS X U).1)
-        (SmallEtale.topology B S hS X.1) :=
+        (SmallEtale.topology B S hS (chartSpace B S hS X U).obj)
+        (SmallEtale.topology B S hS X.obj) :=
     @Functor.sheafPushforwardContinuousComp' _ _ _ _ _ _ _ _ _
-      (Iso.refl (SmallEtale.chartLocalization B S hS X.1 U ⋙ Over.forget U)) (Type (u + 1)) _
-      (SmallEtale.topology B S hS (chartSpace B S hS X U).1)
-      ((SmallEtale.topology B S hS X.1).over U) (SmallEtale.topology B S hS X.1) hu _ hfg
+      (Iso.refl (SmallEtale.chartLocalization B S hS X.obj U ⋙ Over.forget U)) (Type (u + 1)) _
+      (SmallEtale.topology B S hS (chartSpace B S hS X U).obj)
+      ((SmallEtale.topology B S hS X.obj).over U) (SmallEtale.topology B S hS X.obj) hu _ hfg
   exact e₀ ≪≫ e₁.symm
 
 /-- **The first input owed by Stacks 03LS**, for a morphism of charts: the chartwise inverse
@@ -523,51 +523,51 @@ represented morphism of charts, and
 `AlgebraicGeometry.Space.chartLocalizationPostcompIso` identifies that postcomposition with
 `CategoryTheory.Over.map f` through the two comparison functors; both sides are therefore
 restriction along one of two isomorphic composites of functors of sites. -/
-noncomputable def chartInverseImage_overMapPullbackIso {V U : SmallEtale B S hS X.1}
+noncomputable def chartInverseImage_overMapPullbackIso {V U : SmallEtale B S hS X.obj}
     (f : V ⟶ U) :
     (chartSliceSheafEquiv B S hS X U).functor ⋙ chartInverseImage B S hS X f ≅
-      (SmallEtale.topology B S hS X.1).overMapPullback (Type (u + 1)) f ⋙
+      (SmallEtale.topology B S hS X.obj).overMapPullback (Type (u + 1)) f ⋙
         (chartSliceSheafEquiv B S hS X V).functor := by
   have hu := isContinuous_chartLocalization_chartSpace B S hS X U
   have hv := isContinuous_chartLocalization_chartSpace B S hS X V
-  have hfg : (SmallEtale.chartLocalization B S hS X.1 V ⋙ Over.map f).IsContinuous
-      (SmallEtale.topology B S hS (chartSpace B S hS X V).1)
-      ((SmallEtale.topology B S hS X.1).over U) :=
-    Functor.isContinuous_comp _ _ _ ((SmallEtale.topology B S hS X.1).over V) _
+  have hfg : (SmallEtale.chartLocalization B S hS X.obj V ⋙ Over.map f).IsContinuous
+      (SmallEtale.topology B S hS (chartSpace B S hS X V).obj)
+      ((SmallEtale.topology B S hS X.obj).over U) :=
+    Functor.isContinuous_comp _ _ _ ((SmallEtale.topology B S hS X.obj).over V) _
   have e₀ : (chartSliceSheafEquiv B S hS X U).functor ⋙ chartInverseImage B S hS X f ≅
       (chartSliceSheafEquiv B S hS X U).functor ⋙
         (smallEtalePostcomp B S hS (chartMap B S hS X f)
           (isEtale_chartMap B S hS X f)).sheafPushforwardContinuous (Type (u + 1))
-            (SmallEtale.topology B S hS (chartSpace B S hS X V).1)
-            (SmallEtale.topology B S hS (chartSpace B S hS X U).1) :=
+            (SmallEtale.topology B S hS (chartSpace B S hS X V).obj)
+            (SmallEtale.topology B S hS (chartSpace B S hS X U).obj) :=
     Functor.isoWhiskerLeft (chartSliceSheafEquiv B S hS X U).functor
       (smallToposMorphism_inverseImageIso B S hS (chartMap B S hS X f)
         (isEtale_chartMap B S hS X f))
   have e₁ : (chartSliceSheafEquiv B S hS X U).functor ⋙
         (smallEtalePostcomp B S hS (chartMap B S hS X f)
           (isEtale_chartMap B S hS X f)).sheafPushforwardContinuous (Type (u + 1))
-            (SmallEtale.topology B S hS (chartSpace B S hS X V).1)
-            (SmallEtale.topology B S hS (chartSpace B S hS X U).1) ≅
-      (SmallEtale.chartLocalization B S hS X.1 V ⋙
+            (SmallEtale.topology B S hS (chartSpace B S hS X V).obj)
+            (SmallEtale.topology B S hS (chartSpace B S hS X U).obj) ≅
+      (SmallEtale.chartLocalization B S hS X.obj V ⋙
           Over.map f).sheafPushforwardContinuous (Type (u + 1))
-        (SmallEtale.topology B S hS (chartSpace B S hS X V).1)
-        ((SmallEtale.topology B S hS X.1).over U) :=
+        (SmallEtale.topology B S hS (chartSpace B S hS X V).obj)
+        ((SmallEtale.topology B S hS X.obj).over U) :=
     @Functor.sheafPushforwardContinuousComp' _ _ _ _ _ _ _ _ _
       (chartLocalizationPostcompIso B S hS X f) (Type (u + 1)) _
-      (SmallEtale.topology B S hS (chartSpace B S hS X V).1)
-      (SmallEtale.topology B S hS (chartSpace B S hS X U).1)
-      ((SmallEtale.topology B S hS X.1).over U) _ hu hfg
-  have e₂ : (SmallEtale.topology B S hS X.1).overMapPullback (Type (u + 1)) f ⋙
+      (SmallEtale.topology B S hS (chartSpace B S hS X V).obj)
+      (SmallEtale.topology B S hS (chartSpace B S hS X U).obj)
+      ((SmallEtale.topology B S hS X.obj).over U) _ hu hfg
+  have e₂ : (SmallEtale.topology B S hS X.obj).overMapPullback (Type (u + 1)) f ⋙
         (chartSliceSheafEquiv B S hS X V).functor ≅
-      (SmallEtale.chartLocalization B S hS X.1 V ⋙
+      (SmallEtale.chartLocalization B S hS X.obj V ⋙
           Over.map f).sheafPushforwardContinuous (Type (u + 1))
-        (SmallEtale.topology B S hS (chartSpace B S hS X V).1)
-        ((SmallEtale.topology B S hS X.1).over U) :=
+        (SmallEtale.topology B S hS (chartSpace B S hS X V).obj)
+        ((SmallEtale.topology B S hS X.obj).over U) :=
     @Functor.sheafPushforwardContinuousComp' _ _ _ _ _ _ _ _ _
-      (Iso.refl (SmallEtale.chartLocalization B S hS X.1 V ⋙ Over.map f)) (Type (u + 1)) _
-      (SmallEtale.topology B S hS (chartSpace B S hS X V).1)
-      ((SmallEtale.topology B S hS X.1).over V)
-      ((SmallEtale.topology B S hS X.1).over U) hv _ hfg
+      (Iso.refl (SmallEtale.chartLocalization B S hS X.obj V ⋙ Over.map f)) (Type (u + 1)) _
+      (SmallEtale.topology B S hS (chartSpace B S hS X V).obj)
+      ((SmallEtale.topology B S hS X.obj).over V)
+      ((SmallEtale.topology B S hS X.obj).over U) hv _ hfg
   exact e₀ ≪≫ e₁ ≪≫ e₂.symm
 
 end AlgebraicGeometry.Space

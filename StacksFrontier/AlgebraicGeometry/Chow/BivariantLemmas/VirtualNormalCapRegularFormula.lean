@@ -162,7 +162,7 @@ theorem exists_isRegularClosedImmersionOfCodim_of_isRegular_stalk {W Y : Scheme.
   have hw : j w ∈ j.ker.support := by
     have hsupp : (j.ker.support : Set Y) = closure (Set.range j.base) := by
       rw [Scheme.Hom.support_ker]
-    show j w ∈ (j.ker.support : Set Y)
+    change j w ∈ (j.ker.support : Set Y)
     rw [hsupp]
     exact subset_closure ⟨w, rfl⟩
   have hofFn : List.ofFn (fun k : Fin xs.length => xs[k]) = xs := List.ofFn_getElem
@@ -176,26 +176,27 @@ theorem exists_isRegularClosedImmersionOfCodim_of_isRegular_stalk {W Y : Scheme.
   obtain ⟨V, hwV, f, hgen, hregV⟩ :=
     Stacks.AlgebraicGeometry.RegularIdealSheaf.exists_affineOpen_isRegular_of_isRegular_germ
       j.ker (j w) hw W₀ hwW₀ a hgen₀ hreg₀
-  refine ⟨V.1, hwV, fun {W'} j' h' H => ?_⟩
+  refine ⟨V.val, hwV, fun {W'} j' h' H => ?_⟩
   have : IsClosedImmersion j' := MorphismProperty.of_isPullback H.flip inferInstance
-  have hVtop : IsAffineOpen (⊤ : V.1.toScheme.Opens) := @isAffineOpen_top V.1.toScheme V.2
-  have hker' : j'.ker = j.ker.comap V.1.ι := by
+  have hVtop : IsAffineOpen (⊤ : V.val.toScheme.Opens) :=
+    @isAffineOpen_top V.val.toScheme V.property
+  have hker' : j'.ker = j.ker.comap V.val.ι := by
     rw [← H.isoPullback_hom_fst, Scheme.Hom.ker_comp_of_isIso,
       Scheme.IdealSheafData.ker_fst_of_isClosedImmersion]
   have hker : RingHom.ker (j'.app ⊤).hom =
-      Ideal.span (Set.range fun k => V.1.topIso.inv (f k)) := by
+      Ideal.span (Set.range fun k => V.val.topIso.inv (f k)) := by
     rw [← Scheme.Hom.ker_apply j' ⟨⊤, hVtop⟩, hker',
       Stacks.AlgebraicGeometry.RegularIdealSheaf.ideal_comap_ι_top j.ker V hVtop, hgen,
       Ideal.map_span, ← Set.range_comp]
     rfl
   intro x _
-  refine ⟨⊤, trivial, fun k => V.1.topIso.inv (f k), ?_,
+  refine ⟨⊤, trivial, fun k => V.val.topIso.inv (f k), ?_,
     Stacks.AlgebraicGeometry.isGeneratedByOn_definingIdealOfHom_of_ker_app_eq_span j' hVtop _
       hker⟩
   exact Stacks.AlgebraicGeometry.RegularIdealSheaf.isRegularSequenceOn_of_isWeaklyRegular
-    V.1.toScheme ⊤ hVtop _
-    (Stacks.AlgebraicGeometry.isWeaklyRegular_ofFn_map_of_flat V.1.topIso.inv.hom
-      (RingHom.Flat.of_bijective V.1.topIso.symm.commRingCatIsoToRingEquiv.bijective) f
+    V.val.toScheme ⊤ hVtop _
+    (Stacks.AlgebraicGeometry.isWeaklyRegular_ofFn_map_of_flat V.val.topIso.inv.hom
+      (RingHom.Flat.of_bijective V.val.topIso.symm.commRingCatIsoToRingEquiv.bijective) f
       hregV.toIsWeaklyRegular)
 
 /-! ### Open subschemes of a `δ`-equidimensional scheme -/
@@ -208,22 +209,25 @@ every irreducible component of `V` has `δ`-dimension `n`: the generic point of 
 theorem deltaDimension_irreducibleComponents_of_isOpenImmersion (C : ChowSituation.{u})
     {Y V : Scheme.{u}} (sY : Y ⟶ C.S) [LocallyOfFiniteType sY] {n : ℤ}
     (hY : ∀ T : irreducibleComponents Y,
-      deltaDimension C sY ⟨T, T.2.1, isClosed_of_mem_irreducibleComponents (T : Set Y) T.2⟩ = n)
+      deltaDimension C sY
+          ⟨T, T.property.1, isClosed_of_mem_irreducibleComponents (T : Set Y) T.property⟩ = n)
     (j : V ⟶ Y) [IsOpenImmersion j] (T : irreducibleComponents V) :
     deltaDimension C (j ≫ sY)
-      ⟨T, T.2.1, isClosed_of_mem_irreducibleComponents (T : Set V) T.2⟩ = n := by
-  have hη : IsGenericPoint T.2.1.genericPoint (T : Set V) :=
-    T.2.1.isGenericPoint_genericPoint (isClosed_of_mem_irreducibleComponents (T : Set V) T.2)
-  have hηgen : T.2.1.genericPoint ∈ genericPoints V := by
-    show closure {T.2.1.genericPoint} ∈ irreducibleComponents V
+      ⟨T, T.property.1, isClosed_of_mem_irreducibleComponents (T : Set V) T.property⟩ = n := by
+  have hη : IsGenericPoint T.property.1.genericPoint (T : Set V) :=
+    T.property.1.isGenericPoint_genericPoint (isClosed_of_mem_irreducibleComponents (T : Set V)
+        T.property)
+  have hηgen : T.property.1.genericPoint ∈ genericPoints V := by
+    change closure {T.property.1.genericPoint} ∈ irreducibleComponents V
     rw [hη.def]
-    exact T.2
-  have hgen : j T.2.1.genericPoint ∈ genericPoints Y :=
+    exact T.property
+  have hgen : j T.property.1.genericPoint ∈ genericPoints Y :=
     j.isOpenEmbedding.mem_genericPoints hηgen
-  have h := hY ⟨closure {j T.2.1.genericPoint}, hgen⟩
-  rw [deltaDimension_eq_of_isGenericPoint C sY _ (j T.2.1.genericPoint) isGenericPoint_closure]
+  have h := hY ⟨closure {j T.property.1.genericPoint}, hgen⟩
+  rw [deltaDimension_eq_of_isGenericPoint C sY _ (j T.property.1.genericPoint)
+      isGenericPoint_closure]
     at h
-  rw [deltaDimension_eq_of_isGenericPoint C (j ≫ sY) _ T.2.1.genericPoint hη,
+  rw [deltaDimension_eq_of_isGenericPoint C (j ≫ sY) _ T.property.1.genericPoint hη,
     relativeDimension_comp_isOpenImmersion]
   exact h
 
@@ -233,10 +237,11 @@ of an open subscheme. -/
 theorem deltaDimension_irreducibleComponents_opens (C : ChowSituation.{u}) {Y : Scheme.{u}}
     (sY : Y ⟶ C.S) [LocallyOfFiniteType sY] {n : ℤ}
     (hY : ∀ T : irreducibleComponents Y,
-      deltaDimension C sY ⟨T, T.2.1, isClosed_of_mem_irreducibleComponents (T : Set Y) T.2⟩ = n)
+      deltaDimension C sY
+          ⟨T, T.property.1, isClosed_of_mem_irreducibleComponents (T : Set Y) T.property⟩ = n)
     (V : Y.Opens) (T : irreducibleComponents V) :
     deltaDimension C (V.ι ≫ sY)
-      ⟨T, T.2.1, isClosed_of_mem_irreducibleComponents (T : Set V) T.2⟩ = n :=
+      ⟨T, T.property.1, isClosed_of_mem_irreducibleComponents (T : Set V) T.property⟩ = n :=
   deltaDimension_irreducibleComponents_of_isOpenImmersion C sY hY V.ι T
 
 /-- **A bound on relative dimension bounds the `δ`-dimension.** If `δ(w) ≤ m` at every point
@@ -291,7 +296,7 @@ def BivariantClass.CapRegularFormula (c : BivariantClass C G sZ sX i hi (r : ℤ
   ∀ ⦃V : Scheme.{u}⦄ (gV : V ⟶ X) [LocallyOfFiniteType gV],
     (∀ T : irreducibleComponents V,
       deltaDimension C (gV ≫ sX)
-        ⟨T, T.2.1, isClosed_of_mem_irreducibleComponents (T : Set V) T.2⟩ = n) →
+        ⟨T, T.property.1, isClosed_of_mem_irreducibleComponents (T : Set V) T.property⟩ = n) →
     schemeDeltaDimension C (pullback.fst i gV ≫ sZ) ≤ ((n - r : ℤ) : EInt) →
     Stacks.AlgebraicGeometry.RegularIdealSheaf.IsRegularClosedImmersionOfCodim
       (pullback.snd i gV) r →
@@ -323,7 +328,7 @@ theorem BivariantClass.cap_fundamentalChowClass_eq_of_generators
     {Y : Scheme.{u}} (g : Y ⟶ X) [LocallyOfFiniteType g]
     (hY : ∀ W : irreducibleComponents Y,
       deltaDimension C (g ≫ sX)
-        ⟨W, W.2.1, isClosed_of_mem_irreducibleComponents (W : Set Y) W.2⟩ = n)
+        ⟨W, W.property.1, isClosed_of_mem_irreducibleComponents (W : Set Y) W.property⟩ = n)
     (hZY : schemeDeltaDimension C (pullback.snd i g ≫ (g ≫ sX)) ≤ ((n - r : ℤ) : EInt))
     (hCM : ∀ ξ : (pullback i g : Scheme.{u}),
       relativeDimension C.dimensionFunction (g ≫ sX) ((pullback.snd i g).base ξ) = n - r →
@@ -427,7 +432,7 @@ theorem BivariantClass.cap_fundamentalChowClass_eq_of_capRegularFormula
     {Y : Scheme.{u}} (g : Y ⟶ X) [LocallyOfFiniteType g]
     (hY : ∀ W : irreducibleComponents Y,
       deltaDimension C (g ≫ sX)
-        ⟨W, W.2.1, isClosed_of_mem_irreducibleComponents (W : Set Y) W.2⟩ = n)
+        ⟨W, W.property.1, isClosed_of_mem_irreducibleComponents (W : Set Y) W.property⟩ = n)
     (hZY : schemeDeltaDimension C (pullback.snd i g ≫ (g ≫ sX)) ≤ ((n - r : ℤ) : EInt))
     (hCM : ∀ ξ : (pullback i g : Scheme.{u}),
       relativeDimension C.dimensionFunction (g ≫ sX) ((pullback.snd i g).base ξ) = n - r →
@@ -470,7 +475,7 @@ def BivariantClass.CapCohenMacaulayFormula (c : BivariantClass C G sZ sX i hi (r
   ∀ ⦃Y : Scheme.{u}⦄ (g : Y ⟶ X) [LocallyOfFiniteType g],
     (∀ W : irreducibleComponents Y,
       deltaDimension C (g ≫ sX)
-        ⟨W, W.2.1, isClosed_of_mem_irreducibleComponents (W : Set Y) W.2⟩ = n) →
+        ⟨W, W.property.1, isClosed_of_mem_irreducibleComponents (W : Set Y) W.property⟩ = n) →
     schemeDeltaDimension C (pullback.snd i g ≫ (g ≫ sX)) ≤ ((n - r : ℤ) : EInt) →
     (∀ ξ : (pullback i g : Scheme.{u}),
       relativeDimension C.dimensionFunction (g ≫ sX) ((pullback.snd i g).base ξ) = n - r →

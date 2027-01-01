@@ -214,7 +214,7 @@ theorem isRegularSectionOn_iff_forall_le (X : LocallyRingedSpace.{u}) (U : Opens
     · rw [Opens.functor_map_eq_inf]; exact inf_le_right
     · exact h ((Opens.map U.inclusion').obj W)
   · intro h W
-    exact h (U.isOpenEmbedding.functor.obj W) (by rintro _ ⟨y, _, rfl⟩; exact y.2)
+    exact h (U.isOpenEmbedding.functor.obj W) (by rintro _ ⟨y, _, rfl⟩; exact y.property)
 
 /-- **Stacks Project, Tag 01WZ, over an open.** A section of the structure sheaf is regular on an
 open exactly when its germ at every point of that open is a nonzerodivisor. -/
@@ -235,7 +235,7 @@ theorem mem_denominators_iff (X : LocallyRingedSpace.{u}) (U : Opens X)
   simp only [TopCat.Presheaf.submonoidPresheafOfStalk_obj, Submonoid.mem_iInf,
     Submonoid.mem_comap]
   exact ⟨fun h x hx => (Aux.isSMulRegular_iff_mem_nonZeroDivisors _ _).mpr (h ⟨x, hx⟩),
-    fun h x => (Aux.isSMulRegular_iff_mem_nonZeroDivisors _ _).mp (h x.1 x.2)⟩
+    fun h x => (Aux.isSMulRegular_iff_mem_nonZeroDivisors _ _).mp (h x.val x.property)⟩
 
 variable {X Y : LocallyRingedSpace.{u}} (f : X ⟶ Y)
 
@@ -269,7 +269,7 @@ noncomputable def totalQuotientPresheafPullback (hf : PullbacksMeromorphicSectio
           (X.presheaf.submonoidPresheafOfStalk fun x => (X.presheaf.stalk x)⁰).obj
             (op ((Opens.map f.base).obj V)) :=
         (mem_denominators_iff X _ _).mpr
-          (isRegularSectionOn_appPullback f hf V _ ((mem_denominators_iff Y V _).mp t.2))
+          (isRegularSectionOn_appPullback f hf V _ ((mem_denominators_iff Y V _).mp t.property))
       have hu : IsUnit ((X.presheaf.toTotalQuotientPresheaf.app
           (op ((Opens.map f.base).obj V))).hom
             (f.c.app (op V) (t : Y.presheaf.obj (op V)))) :=

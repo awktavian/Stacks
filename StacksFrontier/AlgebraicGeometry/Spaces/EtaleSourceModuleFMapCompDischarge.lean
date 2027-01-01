@@ -97,16 +97,16 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- The morphism of modules of a linear map of sections determines it: the two directions of the
 module chart correspondence of Stacks 03G4 are mutually inverse. -/
-theorem moduleFMapHom_injective (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2)
-    (G : Modules.{u, u} B S hS Y.1 Y.2) :
+theorem moduleFMapHom_injective (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.obj X.property)
+    (G : Modules.{u, u} B S hS Y.obj Y.property) :
     Function.Injective (moduleFMapHom B S hS f F G) :=
   Function.LeftInverse.injective (modulePushforwardHomFMap_moduleFMapHom B S hS f F G)
 
 section Source
 
 variable {X' : AlgebraicSpaces B S hS} (pU : X' ⟶ X) (f : X ⟶ Y)
-    (hU : IsEtale B S hS pU.hom) (N : Modules.{u, u} B S hS X'.1 X'.2)
-    (M : Modules.{u, u} B S hS Y.1 Y.2)
+    (hU : IsEtale B S hS pU.hom) (N : Modules.{u, u} B S hS X'.obj X'.property)
+    (M : Modules.{u, u} B S hS Y.obj Y.property)
     (ι : modulePushforward B S hS pU ⋙ modulePushforward B S hS f ≅
       modulePushforward B S hS (pU ≫ f))
 
@@ -163,7 +163,7 @@ theorem bijective_moduleFMapCompCounit :
 
 /-! ### The chart formula -/
 
-variable (e : ChartDiagram B S hS X'.1 Y.1 (pU ≫ f).hom)
+variable (e : ChartDiagram B S hS X'.obj Y.obj (pU ≫ f).hom)
 
 /-- Every chart diagram over `p_U ≫ f` factors through the étale chart of `X` obtained by
 postcomposing its own chart of `X'` with `p_U`, by the identity followed by its own vertical
@@ -211,7 +211,7 @@ theorem exists_bijective_moduleFMapCompCounit
         ModuleFMap B S hS (pU ≫ f) N M,
       Function.Bijective Ξ ∧
         ∀ (ξ : ModuleFMap B S hS f ((modulePushforward B S hS pU).obj N) M)
-          (e : ChartDiagram B S hS X'.1 Y.1 (pU ≫ f).hom) (s : M.val.obj (op e.V)),
+          (e : ChartDiagram B S hS X'.obj Y.obj (pU ≫ f).hom) (s : M.val.obj (op e.V)),
           (Ξ ξ).app e s =
             (modulePushforwardCounit B S hS pU N).app
               (ChartDiagram.etaleUnit B S hS pU hU e.U)
@@ -250,10 +250,10 @@ chart formula for composition with the counit along the étale structure morphis
 `AlgebraicGeometry.Space.bijective_modulePullbackChartBaseChange_of_compCorrespondence` consumes,
 is `AlgebraicGeometry.Space.moduleFMapEtaleSourceCompCorrespondence`. -/
 theorem bijective_modulePullbackChartBaseChange_of_isQuasicoherentOnSite (f : X ⟶ Y)
-    (M : Modules.{u, u} B S hS Y.1 Y.2) (hM : M.IsQuasicoherentOnSite)
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom)
-    (haU : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj d.U))
-    (haV : IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V)) :
+    (M : Modules.{u, u} B S hS Y.obj Y.property) (hM : M.IsQuasicoherentOnSite)
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom)
+    (haU : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj d.U))
+    (haV : IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj d.V)) :
     letI := chartDiagramAlgebra B S hS f d
     Function.Bijective (modulePullbackChartBaseChange B S hS f M d) :=
   bijective_modulePullbackChartBaseChange_of_compCorrespondence B S hS f M hM d haU haV

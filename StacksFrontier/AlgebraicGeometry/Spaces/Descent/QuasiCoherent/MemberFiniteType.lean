@@ -48,33 +48,35 @@ chart of `X`: the two are identified across the slice equivalence of the two sma
 at `V`, along which finite global generation is transported by
 `Stacks.SheafOfModules.FiniteTypeTransport.hasFiniteGlobalGenerators_of_functor`. -/
 theorem hasFiniteGlobalGenerators_over_postcomp (f : Y ⟶ X) (hf : IsEtale B S hS f.hom)
-    (M : Modules.{u, u} B S hS X.1 X.2)
-    (V : (smallEtaleRingedSite B S hS Y.1 Y.2).C)
+    (M : Modules.{u, u} B S hS X.obj X.property)
+    (V : (smallEtaleRingedSite B S hS Y.obj Y.property).C)
     (h : (((etaleModulePullback B S hS f hf).obj M).over V).HasFiniteGlobalGenerators) :
     (M.over ((ringedSitePostcomp B S hS f hf).obj V)).HasFiniteGlobalGenerators := by
   let E : Over V ≌ Over ((ringedSitePostcomp B S hS f hf).obj V) :=
     SmallEtale.postcompOverEquivalence B S hS f hf V
-  have hc1 : E.functor.IsContinuous ((smallEtaleRingedSite B S hS Y.1 Y.2).J.over V)
-      ((smallEtaleRingedSite B S hS X.1 X.2).J.over
+  have hc1 : E.functor.IsContinuous ((smallEtaleRingedSite B S hS Y.obj Y.property).J.over V)
+      ((smallEtaleRingedSite B S hS X.obj X.property).J.over
         ((ringedSitePostcomp B S hS f hf).obj V)) :=
     SmallEtale.isContinuous_overPostcomp B S hS f hf V
   have hc2 : E.inverse.IsContinuous
-      ((smallEtaleRingedSite B S hS X.1 X.2).J.over
+      ((smallEtaleRingedSite B S hS X.obj X.property).J.over
         ((ringedSitePostcomp B S hS f hf).obj V))
-      ((smallEtaleRingedSite B S hS Y.1 Y.2).J.over V) :=
+      ((smallEtaleRingedSite B S hS Y.obj Y.property).J.over V) :=
     SmallEtale.isContinuous_postcompOverInverse B S hS f hf V
-  let RY := (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)
-  let RX := (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
+  let RY := (Stacks.SheafOfModules.Tensor.ringSheaf
+      (smallEtaleRingedSite B S hS Y.obj Y.property).O)
+  let RX := (Stacks.SheafOfModules.Tensor.ringSheaf
+      (smallEtaleRingedSite B S hS X.obj X.property).O)
   let φ : RY.over V ⟶ (E.functor.sheafPushforwardContinuous RingCat.{u}
-      ((smallEtaleRingedSite B S hS Y.1 Y.2).J.over V)
-      ((smallEtaleRingedSite B S hS X.1 X.2).J.over
+      ((smallEtaleRingedSite B S hS Y.obj Y.property).J.over V)
+      ((smallEtaleRingedSite B S hS X.obj X.property).J.over
         ((ringedSitePostcomp B S hS f hf).obj V))).obj
       (RX.over ((ringedSitePostcomp B S hS f hf).obj V)) := 𝟙 _
   let ψ : RX.over ((ringedSitePostcomp B S hS f hf).obj V) ⟶
       (E.inverse.sheafPushforwardContinuous RingCat.{u}
-        ((smallEtaleRingedSite B S hS X.1 X.2).J.over
+        ((smallEtaleRingedSite B S hS X.obj X.property).J.over
           ((ringedSitePostcomp B S hS f hf).obj V))
-        ((smallEtaleRingedSite B S hS Y.1 Y.2).J.over V)).obj (RY.over V) := 𝟙 _
+        ((smallEtaleRingedSite B S hS Y.obj Y.property).J.over V)).obj (RY.over V) := 𝟙 _
   have H₁ : Functor.whiskerRight (NatTrans.op E.counit)
       (RX.over ((ringedSitePostcomp B S hS f hf).obj V)).obj =
       ψ.hom ≫ E.inverse.op.whiskerLeft φ.hom := by
@@ -109,7 +111,7 @@ namespace QuasiCoherentDescent
 variable {I : Type v} (Yi : I → AlgebraicSpaces B S hS)
   (f : ∀ i, Yi i ⟶ X) (hf : ∀ i, IsEtale B S hS (f i).hom)
 
-variable [(memberFunctor B S hS Yi f hf).IsCoverDense (SmallEtale.topology B S hS X.1)]
+variable [(memberFunctor B S hS Yi f hf).IsCoverDense (SmallEtale.topology B S hS X.obj)]
 
 /-- **An `𝒪_X`-module whose étale restriction to every member of the family is of finite type is
 of finite type.** Over a chart of `X` the sieve of the morphisms factoring through a chart of a
@@ -118,17 +120,17 @@ covering of the chart of the member on whose members finitely many global genera
 which `AlgebraicGeometry.Space.hasFiniteGlobalGenerators_over_postcomp` carries back to the
 composite charts of `X`. -/
 theorem isFiniteTypeOnSite_of_forall_etaleModulePullback
-    (M : Modules.{u, u} B S hS X.1 X.2)
+    (M : Modules.{u, u} B S hS X.obj X.property)
     (h : ∀ i, ((etaleModulePullback.{u, u} B S hS (f i) (hf i)).obj M).IsFiniteTypeOnSite) :
     M.IsFiniteTypeOnSite := by
-  have hT : ∀ W : (smallEtaleRingedSite B S hS X.1 X.2).C,
-      Sieve.ofObjects (fun z : {Z : (smallEtaleRingedSite B S hS X.1 X.2).C //
-        (M.over Z).HasFiniteGlobalGenerators} => z.1) W ∈
-        (smallEtaleRingedSite B S hS X.1 X.2).J W := by
+  have hT : ∀ W : (smallEtaleRingedSite B S hS X.obj X.property).C,
+      Sieve.ofObjects (fun z : {Z : (smallEtaleRingedSite B S hS X.obj X.property).C //
+        (M.over Z).HasFiniteGlobalGenerators} => z.val) W ∈
+        (smallEtaleRingedSite B S hS X.obj X.property).J W := by
     intro W
-    refine (smallEtaleRingedSite B S hS X.1 X.2).J.transitive
+    refine (smallEtaleRingedSite B S hS X.obj X.property).J.transitive
       ((memberFunctor B S hS Yi f hf).is_cover_of_isCoverDense
-        (SmallEtale.topology B S hS X.1) W) _ ?_
+        (SmallEtale.topology B S hS X.obj) W) _ ?_
     intro W' g hg
     obtain ⟨⟨p, a, -, -⟩⟩ := hg
     obtain ⟨I₁, W₁, g₁, hcov₁, hgen₁⟩ := (h p.1).locally_finitelyGenerated
@@ -137,8 +139,8 @@ theorem isFiniteTypeOnSite_of_forall_etaleModulePullback
       (hf p.1)).cover_preserve hcov₁
     have hle : Sieve.functorPushforward (ringedSitePostcomp B S hS (f p.1) (hf p.1))
         (Sieve.ofArrows W₁ g₁) ≤
-        Sieve.ofObjects (fun z : {Z : (smallEtaleRingedSite B S hS X.1 X.2).C //
-          (M.over Z).HasFiniteGlobalGenerators} => z.1)
+        Sieve.ofObjects (fun z : {Z : (smallEtaleRingedSite B S hS X.obj X.property).C //
+          (M.over Z).HasFiniteGlobalGenerators} => z.val)
           ((ringedSitePostcomp B S hS (f p.1) (hf p.1)).obj
             ((SmallEtale.postcompOverInverse B S hS (f p.1) (hf p.1) p.2).obj
               (Over.mk a)).left) := by
@@ -146,20 +148,20 @@ theorem isFiniteTypeOnSite_of_forall_etaleModulePullback
       obtain ⟨i₁, b, -⟩ := (Sieve.mem_ofArrows_iff _ _ _).mp hr₀
       exact ⟨⟨_, hasFiniteGlobalGenerators_over_postcomp B S hS (f p.1) (hf p.1) M (W₁ i₁)
         (hgen₁ i₁)⟩, ⟨q ≫ (ringedSitePostcomp B S hS (f p.1) (hf p.1)).map b⟩⟩
-    have hobj := (smallEtaleRingedSite B S hS X.1 X.2).J.superset_covering hle hpush
-    have hα := (smallEtaleRingedSite B S hS X.1 X.2).J.pullback_stable
+    have hobj := (smallEtaleRingedSite B S hS X.obj X.property).J.superset_covering hle hpush
+    have hα := (smallEtaleRingedSite B S hS X.obj X.property).J.pullback_stable
       ((Over.forget ((smallEtalePostcomp B S hS (f p.1) (hf p.1)).obj p.2)).mapIso
         ((SmallEtale.postcompOverCounitIso B S hS (f p.1) (hf p.1) p.2).app
           (Over.mk a))).inv hobj
-    exact (smallEtaleRingedSite B S hS X.1 X.2).J.superset_covering (fun _ _ hb => hb) hα
-  refine ⟨fun W => ⟨{q : (Σ Z : (smallEtaleRingedSite B S hS X.1 X.2).C, Z ⟶ W) //
-      (M.over q.1).HasFiniteGlobalGenerators}, fun q => q.1.1, fun q => q.1.2, ?_,
-      fun q => q.2⟩⟩
-  refine (smallEtaleRingedSite B S hS X.1 X.2).J.superset_covering ?_ (hT W)
+    exact (smallEtaleRingedSite B S hS X.obj X.property).J.superset_covering (fun _ _ hb => hb) hα
+  refine ⟨fun W => ⟨{q : (Σ Z : (smallEtaleRingedSite B S hS X.obj X.property).C, Z ⟶ W) //
+      (M.over q.1).HasFiniteGlobalGenerators}, fun q => q.val.1, fun q => q.val.2, ?_,
+      fun q => q.property⟩⟩
+  refine (smallEtaleRingedSite B S hS X.obj X.property).J.superset_covering ?_ (hT W)
   intro Z g hg
   obtain ⟨z, ⟨a⟩⟩ := (Sieve.mem_ofObjects_iff _ g).mp hg
   exact (Sieve.mem_ofArrows_iff _ _ _).2
-    ⟨⟨⟨Z, g⟩, hasFiniteGlobalGenerators_overMap M a z.2⟩, 𝟙 Z, (Category.id_comp _).symm⟩
+    ⟨⟨⟨Z, g⟩, hasFiniteGlobalGenerators_overMap M a z.property⟩, 𝟙 Z, (Category.id_comp _).symm⟩
 
 end QuasiCoherentDescent
 

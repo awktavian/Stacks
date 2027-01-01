@@ -157,7 +157,7 @@ No affineness is assumed.  The companion
 the chart scheme to be affine, an ideal sheaf on an affine scheme being determined by its ideal
 of global sections. -/
 theorem ker_appTop_chartBaseChangeHom (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.1) (A : SmallEtale B S hS X.1) :
+    (Z : ClosedSubspaces B S hS X.obj) (A : SmallEtale B S hS X.obj) :
     RingHom.ker (chartBaseChangeHom B S hS X Z A).appTop.hom =
       definingIdealAt B S hS X Z (op A) := by
   have h := definingIdealAt_eq_ker B S hS X Z A
@@ -174,10 +174,10 @@ out by `V`.
 This is `AlgebraicGeometry.Space.ker_rep_snd_eq_idealSheafDataOfChart` read over `V` through
 Mathlib's `AlgebraicGeometry.Scheme.Hom.ker_apply`. -/
 theorem ker_app_chartBaseChangeHom (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.1) (A : SmallEtale B S hS X.1)
+    (Z : ClosedSubspaces B S hS X.obj) (A : SmallEtale B S hS X.obj)
     (V : (chartScheme A).affineOpens) :
-    RingHom.ker ((chartBaseChangeHom B S hS X Z A).app V.1).hom =
-      openChartIdeal B S hS X (definingIdealSheaf B S hS X Z) A V.1 :=
+    RingHom.ker ((chartBaseChangeHom B S hS X Z A).app V.val).hom =
+      openChartIdeal B S hS X (definingIdealSheaf B S hS X Z) A V.val :=
   (Scheme.Hom.ker_apply (chartBaseChangeHom B S hS X Z A) V).symm.trans
     (congrArg (fun J : (chartScheme A).IdealSheafData => J.ideal V)
       (ker_rep_snd_eq_idealSheafDataOfChart B S hS X Z A))
@@ -187,10 +187,10 @@ criterion.**  A regular function on an affine open `V` of an étale chart `A` of
 ideal of sections of `𝓘_Z` over the chart cut out by `V` exactly when pullback along the closed
 immersion `Z ×_X A ⟶ chartScheme A` kills it. -/
 theorem mem_openChartIdeal_iff (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.1) (A : SmallEtale B S hS X.1)
-    (V : (chartScheme A).affineOpens) (y : Γ(chartScheme A, V.1)) :
-    y ∈ openChartIdeal B S hS X (definingIdealSheaf B S hS X Z) A V.1 ↔
-      ((chartBaseChangeHom B S hS X Z A).app V.1).hom y = 0 := by
+    (Z : ClosedSubspaces B S hS X.obj) (A : SmallEtale B S hS X.obj)
+    (V : (chartScheme A).affineOpens) (y : Γ(chartScheme A, V.val)) :
+    y ∈ openChartIdeal B S hS X (definingIdealSheaf B S hS X Z) A V.val ↔
+      ((chartBaseChangeHom B S hS X Z A).app V.val).hom y = 0 := by
   rw [← ker_app_chartBaseChangeHom B S hS X Z A V]
   exact RingHom.mem_ker
 
@@ -206,13 +206,13 @@ sections of the defining ideal sheaf `𝓘_Z` over the étale chart cut out by `
 `Stacks.Conormal.idealSheafSectionsIso` computes the left-hand side as the kernel of the map on
 functions, and `AlgebraicGeometry.Space.ker_app_chartBaseChangeHom` identifies that kernel. -/
 noncomputable def chartIdealSheafSectionsIso (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.1) (A : SmallEtale B S hS X.1)
+    (Z : ClosedSubspaces B S hS X.obj) (A : SmallEtale B S hS X.obj)
     (V : (chartScheme A).affineOpens) :
     (Stacks.ClosedImmersion.idealSheaf
-        (chartBaseChangeHom B S hS X Z A).toLRSHom.toShHom).val.obj (op V.1) ≅
-      ModuleCat.of Γ(chartScheme A, V.1)
-        (openChartIdeal B S hS X (definingIdealSheaf B S hS X Z) A V.1) :=
-  Stacks.Conormal.idealSheafSectionsIso (chartBaseChangeHom B S hS X Z A) V.1 ≪≫
+        (chartBaseChangeHom B S hS X Z A).toLRSHom.toShHom).val.obj (op V.val) ≅
+      ModuleCat.of Γ(chartScheme A, V.val)
+        (openChartIdeal B S hS X (definingIdealSheaf B S hS X Z) A V.val) :=
+  Stacks.Conormal.idealSheafSectionsIso (chartBaseChangeHom B S hS X Z A) V.val ≪≫
     eqToIso (by rw [ker_app_chartBaseChangeHom B S hS X Z A V])
 
 /-- **The ideal sheaf of the base changed closed immersion of a closed subspace is the ideal
@@ -230,7 +230,7 @@ and not only of the sections over one affine open; what it compares the ideal sh
 immersion with is the Zariski sheaf of ideals that `𝓘_Z` induces on the chart, which carries the
 same data as `𝓘_Z` over the affine opens of the chart. -/
 noncomputable def chartIdealSheafIso (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.1) (A : SmallEtale B S hS X.1) :
+    (Z : ClosedSubspaces B S hS X.obj) (A : SmallEtale B S hS X.obj) :
     Stacks.ClosedImmersion.idealSheaf (chartBaseChangeHom B S hS X Z A).toLRSHom.toShHom ≅
       Stacks.ClosedImmersion.idealSheaf
         (idealSheafDataOfChart B S hS X (definingIdealSheaf B S hS X Z)
@@ -263,9 +263,9 @@ theorem ker_app_representedClosedImmersion
     (Z : ClosedSubspaces B S hS (schemeSpace U).obj)
     (V : (chartScheme (selfChart B S hS U)).affineOpens) :
     RingHom.ker
-        ((chartBaseChangeHom B S hS (schemeSpace U) Z (selfChart B S hS U)).app V.1).hom =
+        ((chartBaseChangeHom B S hS (schemeSpace U) Z (selfChart B S hS U)).app V.val).hom =
       openChartIdeal B S hS (schemeSpace U)
-        (definingIdealSheaf B S hS (schemeSpace U) Z) (selfChart B S hS U) V.1 :=
+        (definingIdealSheaf B S hS (schemeSpace U) Z) (selfChart B S hS U) V.val :=
   ker_app_chartBaseChangeHom B S hS (schemeSpace U) Z (selfChart B S hS U) V
 
 /-- **The ideal sheaf of the closed immersion of schemes corresponding to a closed subspace of a
@@ -279,10 +279,10 @@ noncomputable def representedIdealSheafSectionsIso
     (Z : ClosedSubspaces B S hS (schemeSpace U).obj)
     (V : (chartScheme (selfChart B S hS U)).affineOpens) :
     (Stacks.ClosedImmersion.idealSheaf (chartBaseChangeHom B S hS (schemeSpace U) Z
-        (selfChart B S hS U)).toLRSHom.toShHom).val.obj (op V.1) ≅
-      ModuleCat.of Γ(chartScheme (selfChart B S hS U), V.1)
+        (selfChart B S hS U)).toLRSHom.toShHom).val.obj (op V.val) ≅
+      ModuleCat.of Γ(chartScheme (selfChart B S hS U), V.val)
         (openChartIdeal B S hS (schemeSpace U)
-          (definingIdealSheaf B S hS (schemeSpace U) Z) (selfChart B S hS U) V.1) :=
+          (definingIdealSheaf B S hS (schemeSpace U) Z) (selfChart B S hS U) V.val) :=
   chartIdealSheafSectionsIso B S hS (schemeSpace U) Z (selfChart B S hS U) V
 
 /-- **The ideal sheaf of the closed immersion of schemes corresponding to a closed subspace of a

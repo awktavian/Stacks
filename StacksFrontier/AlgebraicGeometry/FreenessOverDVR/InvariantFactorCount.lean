@@ -116,10 +116,10 @@ variable {M : Type v} [AddCommGroup M] [Module A M] {N : Type w} [AddCommGroup N
 /-- A submodule of a product which is a product of submodules splits as a product. -/
 private def prodSubmoduleEquiv (p : Submodule A M) (q : Submodule A N) :
     ↥(p.prod q) ≃ₗ[A] ↥p × ↥q where
-  toFun x := (⟨x.1.1, x.2.1⟩, ⟨x.1.2, x.2.2⟩)
+  toFun x := (⟨x.val.1, x.property.1⟩, ⟨x.val.2, x.property.2⟩)
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
-  invFun y := ⟨(y.1.1, y.2.1), y.1.2, y.2.2⟩
+  invFun y := ⟨(y.1.val, y.2.val), y.1.property, y.2.property⟩
   left_inv _ := rfl
   right_inv _ := rfl
 
@@ -134,10 +134,10 @@ private noncomputable def quotientProdEquiv (p : Submodule A M) (q : Submodule A
 private def piSubmoduleEquiv {ι : Type v} {P : ι → Type w} [∀ i, AddCommGroup (P i)]
     [∀ i, Module A (P i)] (p : ∀ i, Submodule A (P i)) :
     ↥(Submodule.pi Set.univ p) ≃ₗ[A] ∀ i, ↥(p i) where
-  toFun x i := ⟨x.1 i, x.2 i (Set.mem_univ i)⟩
+  toFun x i := ⟨x.val i, x.property i (Set.mem_univ i)⟩
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
-  invFun y := ⟨fun i => (y i).1, fun i _ => (y i).2⟩
+  invFun y := ⟨fun i => (y i).val, fun i _ => (y i).property⟩
   left_inv _ := rfl
   right_inv _ := rfl
 
@@ -159,10 +159,10 @@ private lemma torsionBy_pi {ι : Type v} {P : ι → Type w} [∀ i, AddCommGrou
 /-- A submodule contained in `q` is the same module whether viewed inside `M` or inside `q`. -/
 private def comapSubtypeEquiv {p q : Submodule A M} (h : p ≤ q) :
     ↥(p.comap q.subtype) ≃ₗ[A] ↥p where
-  toFun x := ⟨x.1.1, x.2⟩
+  toFun x := ⟨x.val.val, x.property⟩
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
-  invFun y := ⟨⟨y.1, h y.2⟩, y.2⟩
+  invFun y := ⟨⟨y.val, h y.property⟩, y.property⟩
   left_inv _ := rfl
   right_inv _ := rfl
 
@@ -211,7 +211,7 @@ private lemma eq_of_le_of_length_eq {p q : Submodule A M} (hpq : p ≤ q)
     Submodule.Quotient.subsingleton_iff.1 (Module.length_eq_zero_iff.1 h0)
   obtain ⟨x, hx⟩ := LinearMap.range_eq_top.1 hS (⟨z, hz⟩ : ↥q)
   have hxz : (x : M) = z := congrArg Subtype.val hx
-  exact hxz ▸ x.2
+  exact hxz ▸ x.property
 
 /-- The length of the submodule of `N` annihilated by `π ^ k`. For a finite module over a
 discrete valuation ring with uniformizer `π` and invariant factors `π ^ l i` this is
@@ -405,7 +405,7 @@ private lemma torsion_prod_pi_cyclic {β : ℕ} {ι : Type u} [Finite ι] (hπ :
     funext i
     have h2 := congrFun h1 i
     rw [Pi.smul_apply, smul_eq_mul, Pi.zero_apply] at h2
-    exact (mul_eq_zero.1 h2).resolve_left (mem_nonZeroDivisors_iff_ne_zero.1 a.2)
+    exact (mul_eq_zero.1 h2).resolve_left (mem_nonZeroDivisors_iff_ne_zero.1 a.property)
   · intro hx
     refine ⟨⟨π ^ Finset.univ.sup l,
       mem_nonZeroDivisors_iff_ne_zero.2 (pow_ne_zero _ hπ)⟩, ?_⟩

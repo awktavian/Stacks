@@ -123,7 +123,7 @@ The chart covers the final object of the small étale site by
 spans is a covering family to which the clause of Stacks 03DN for coherence applies.  The
 module universe is free. -/
 theorem isCoherentOnSite_of_over_of_isSurjective (M : Modules.{u, m} B S hS F hF)
-    (U : (smallEtaleRingedSite B S hS F hF).C) (hsurj : IsSurjective B S hS U.1.hom)
+    (U : (smallEtaleRingedSite B S hS F hF).C) (hsurj : IsSurjective B S hS U.obj.hom)
     (h : SheafOfModules.IsCoherentOnSite
       (R := (Stacks.SheafOfModules.Tensor.ringSheaf
         ((smallEtaleRingedSite B S hS F hF).over U).O)) (M.over U)) :
@@ -165,7 +165,7 @@ theorem isCoherentOnSite_of_forall_affine_over (M : Modules.{u, m} B S hS F hF)
           ((smallEtaleRingedSite B S hS F hF).over U).O)) (M.over U)) :
     SheafOfModules.IsCoherentOnSite M :=
   isCoherentOnSite_of_coversTop_over B S hS F hF M _ (SmallEtale.coversTop_affineCharts B S hS F)
-    fun U => h U.1 U.2
+    fun U => h U.val U.property
 
 /-- **The local-to-global half of Stacks 07UB(5).**  A module on an algebraic space is coherent
 as soon as its restriction to the slice at one étale chart surjective on points is both
@@ -176,7 +176,7 @@ The quasi-coherence clause is Stacks 03M0, conditions (1) and (2), in the form
 is `AlgebraicGeometry.Space.isCoherentOnSite_of_over_of_isSurjective`.  The module universe is
 the universe of the structure rings, which the quasi-coherence clause pins. -/
 theorem isCoherent_of_over_of_isSurjective (M : Modules.{u, u} B S hS F hF)
-    (U : (smallEtaleRingedSite B S hS F hF).C) (hsurj : IsSurjective B S hS U.1.hom)
+    (U : (smallEtaleRingedSite B S hS F hF).C) (hsurj : IsSurjective B S hS U.obj.hom)
     (hqc : (M.over U).IsQuasicoherentOnSite)
     (hcoh : SheafOfModules.IsCoherentOnSite
       (R := (Stacks.SheafOfModules.Tensor.ringSheaf

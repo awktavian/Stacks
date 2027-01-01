@@ -100,6 +100,11 @@ The size condition of the bounded relative spectrum is automatic: `𝒜` is a su
 * [Stacks Project, Tag 0GG0](https://stacks.math.columbia.edu/tag/0GG0)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_modulePushforward
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -122,7 +127,7 @@ abbrev equalizerSections (U : (SmallEtale B S hS F)ᵒᵖ) : Subring (A.right.ob
 theorem map_mem_equalizerSections {U V : (SmallEtale B S hS F)ᵒᵖ} (i : U ⟶ V)
     {x : A.right.obj.obj U} (hx : x ∈ equalizerSections φ ψ U) :
     (A.right.obj.map i).hom x ∈ equalizerSections φ ψ V := by
-  show (φ.right.hom.app V).hom ((A.right.obj.map i).hom x) =
+  change (φ.right.hom.app V).hom ((A.right.obj.map i).hom x) =
     (ψ.right.hom.app V).hom ((A.right.obj.map i).hom x)
   rw [app_map φ i x, app_map ψ i x]
   exact congrArg (C.right.obj.map i).hom hx
@@ -132,15 +137,15 @@ def equalizerPresheaf : (SmallEtale B S hS F)ᵒᵖ ⥤ CommRingCat.{u} where
   obj U := CommRingCat.of (equalizerSections φ ψ U)
   map {U V} i := CommRingCat.ofHom
     (((A.right.obj.map i).hom.comp (equalizerSections φ ψ U).subtype).codRestrict
-      (equalizerSections φ ψ V) fun a => map_mem_equalizerSections φ ψ i a.2)
+      (equalizerSections φ ψ V) fun a => map_mem_equalizerSections φ ψ i a.property)
   map_id U := by
     ext a
-    change (A.right.obj.map (𝟙 U)).hom a.1 = a.1
+    change (A.right.obj.map (𝟙 U)).hom a.val = a.val
     simp
   map_comp {U V W} i j := by
     ext a
-    change (A.right.obj.map (i ≫ j)).hom a.1 =
-      (A.right.obj.map j).hom ((A.right.obj.map i).hom a.1)
+    change (A.right.obj.map (i ≫ j)).hom a.val =
+      (A.right.obj.map j).hom ((A.right.obj.map i).hom a.val)
     simp
 
 /-- The subfunctor of the sections of `A` on which `φ` and `ψ` agree. -/
@@ -161,7 +166,7 @@ theorem isSheaf_equalizerPresheaf :
     refine (C.isSheaf_sectionsPresheaf _ hs).isSeparatedFor.ext fun V f hf => ?_
     have hf' : (φ.right.hom.app (op V)).hom ((A.right.obj.map f.op).hom s) =
         (ψ.right.hom.app (op V)).hom ((A.right.obj.map f.op).hom s) := hf
-    show (C.right.obj.map f.op).hom ((φ.right.hom.app U).hom s) =
+    change (C.right.obj.map f.op).hom ((φ.right.hom.app U).hom s) =
       (C.right.obj.map f.op).hom ((ψ.right.hom.app U).hom s)
     rw [← app_map φ f.op s, ← app_map ψ f.op s]
     exact hf'
@@ -186,14 +191,14 @@ def equalizerι : equalizerAlgebra φ ψ ⟶ A where
 @[simp]
 theorem equalizerι_app (U : (SmallEtale B S hS F)ᵒᵖ)
     (x : (equalizerAlgebra φ ψ).right.obj.obj U) :
-    ((equalizerι φ ψ).right.hom.app U).hom x = x.1 :=
+    ((equalizerι φ ψ).right.hom.app U).hom x = x.val :=
   rfl
 
 /-- The inclusion of the equalizer equalizes `φ` and `ψ`. -/
 theorem equalizerι_comp : equalizerι φ ψ ≫ φ = equalizerι φ ψ ≫ ψ := by
   refine Hom.ext (Sheaf.hom_ext (NatTrans.ext (funext fun U => ?_)))
   ext x
-  exact x.2
+  exact x.property
 
 /-! ### Quasi-coherence of the equalizer -/
 
@@ -203,7 +208,7 @@ theorem underlyingModuleMap_equalizerι_comp_sub :
       0 := by
   rw [Preadditive.comp_sub, sub_eq_zero]
   exact SheafOfModules.hom_ext
-    (PresheafOfModules.hom_ext fun U => ModuleCat.hom_ext (LinearMap.ext fun x => x.2))
+    (PresheafOfModules.hom_ext fun U => ModuleCat.hom_ext (LinearMap.ext fun x => x.property))
 
 /-- The linear map into the sections of the equalizer induced by a map into the sections of
 `A` which the difference of `φ` and `ψ` kills. -/
@@ -261,7 +266,7 @@ theorem isQuasicoherent_equalizerAlgebra (hA : A.IsQuasicoherent) (hC : C.IsQuas
 /-- The sections of the equalizer inject into those of `A`, so the equalizer of morphisms out of
 a direct-image algebra has fewer sections than the cutoff over every chart. -/
 theorem sectionsBelowCutoff_equalizerAlgebra {X : AlgebraicSpaces B S hS}
-    {A C : AlgebraSheaf.{u, u} B S hS X.1 X.2} (φ ψ : A ⟶ C)
+    {A C : AlgebraSheaf.{u, u} B S hS X.obj X.property} (φ ψ : A ⟶ C)
     (hA : AlgebraSheaf.SectionsBelowCutoff B S hS A) :
     AlgebraSheaf.SectionsBelowCutoff B S hS (equalizerAlgebra φ ψ) := fun V =>
   lt_of_le_of_lt (Cardinal.mk_le_of_injective Subtype.val_injective) (hA V)
@@ -294,7 +299,7 @@ end AlgebraSheaf
 
 section FiniteRelativeSpec
 
-variable {B S hS} {X : AlgebraicSpaces B S hS} (A : AlgebraSheaf.{u, u} B S hS X.1 X.2)
+variable {B S hS} {X : AlgebraicSpaces B S hS} (A : AlgebraSheaf.{u, u} B S hS X.obj X.property)
 
 /-- **The relative spectrum of a finite quasi-coherent algebra is finite over the base.** Over an
 affine open `V` of an atlas `U ⟶ X`, an affine étale chart of `X`, the fibre of
@@ -306,8 +311,8 @@ theorem isFinite_relativeSpecPointsπ (hA : AlgebraSheaf.SectionsBelowCutoff B S
     (hAq : A.IsQuasicoherent) (hfin : A.IsFinite) :
     IsFinite B S hS (relativeSpecPointsπ B S hS A) := by
   have hP := isAlgebraicSpace_relativeSpecPoints B S hS A hA hsheaf hAq
-  obtain ⟨U, a, hs, he⟩ := X.2.exists_atlas
-  let Uc : SmallEtale B S hS X.1 := ⟨CostructuredArrow.mk a, he⟩
+  obtain ⟨U, a, hs, he⟩ := X.property.exists_atlas
+  let Uc : SmallEtale B S hS X.obj := ⟨CostructuredArrow.mk a, he⟩
   obtain ⟨V', hV'⟩ := AlgebraSheaf.exists_dominatingChart B S hS A Uc
   have hμ : max Cardinal.aleph0 (Cardinal.mk (A.right.obj.obj (op V'))) < B.cutoff :=
     max_lt B.aleph0_lt_cutoff (hA V')
@@ -316,7 +321,7 @@ theorem isFinite_relativeSpecPointsπ (hA : AlgebraSheaf.SectionsBelowCutoff B S
     fun O => BigFppfOver.exists_affineOpen_restrict B S hS U O
   have hu' : ∀ O, _root_.AlgebraicGeometry.IsOpenImmersion
       ((BigFppfOver.toScheme B S hS).map (u O)) := hu
-  let Vc : ((BigFppfOver.toScheme B S hS).obj U).affineOpens → SmallEtale B S hS X.1 :=
+  let Vc : ((BigFppfOver.toScheme B S hS).obj U).affineOpens → SmallEtale B S hS X.obj :=
     fun O => etaleChartOfIsEtale B S hS (yoneda.map (u O) ≫ Uc.obj.hom)
       (isEtale_yoneda_map_comp_of_isOpenImmersion B S hS Uc (u O))
   have hVc : ∀ O, IsAffine (chartScheme (Vc O)) := hVaff
@@ -341,7 +346,7 @@ theorem isFinite_relativeSpecPointsπ (hA : AlgebraSheaf.SectionsBelowCutoff B S
       (affineChartSpec B S hS A hA (Vc O))).size ≤
         max Cardinal.aleph0 (Cardinal.mk (A.right.obj.obj (op V'))) := by
     intro O
-    show (Spec (A.right.obj.obj (op (Vc O)))).size ≤ _
+    change (Spec (A.right.obj.obj (op (Vc O)))).size ≤ _
     rw [Scheme.size_Spec]
     refine max_le_max le_rfl ?_
     let W : (chartScheme Uc).affineOpens :=
@@ -357,7 +362,7 @@ theorem isFinite_relativeSpecPointsπ (hA : AlgebraSheaf.SectionsBelowCutoff B S
       _ ≤ Cardinal.mk (A.right.obj.obj (op V')) := Cardinal.mk_le_of_surjective hk
   obtain ⟨Y₀, e, P, hP', hQP⟩ := exists_representing_over_of_openCover_of_size_le B S hS
     isZariskiLocalAtTarget_isFinite
-    (BigFppfOver.isSheaf_pullback_yoneda_obj π a hsheaf X.2.isSheaf) (pullback.snd π a)
+    (BigFppfOver.isSheaf_pullback_yoneda_obj π a hsheaf X.property.isSheaf) (pullback.snd π a)
     hu' (fun y => by
       have hy : y ∈ (⊤ : ((BigFppfOver.toScheme B S hS).obj U).Opens) := trivial
       rw [← iSup_affineOpens_eq_top] at hy
@@ -368,7 +373,7 @@ theorem isFinite_relativeSpecPointsπ (hA : AlgebraSheaf.SectionsBelowCutoff B S
     MorphismProperty.IsStableUnderBaseChange.respectsIso
   have h2 : pullback.snd π a = e.hom ≫ yoneda.map P := by
     rw [← hP', Iso.hom_inv_id_assoc]
-  exact (isFinite_iff_etaleLocal B S hS π hP X.2).2
+  exact (isFinite_iff_etaleLocal B S hS π hP X.property).2
     ⟨U, a, hs, he, isFinite_of_presheaf_isFinite
       (hf := by
         rw [h2]
@@ -417,7 +422,7 @@ irreducible_def kernelPairSndMap :
 
 /-- **The algebra `𝒜` of Stacks 0AGG**: the equalizer of the two `𝒪_X`-algebra maps
 `s♯, t♯ : g_* 𝒪_Y ⟶ h_* 𝒪_R` induced by the projections of the kernel pair. -/
-def kernelPairAlgebra : AlgebraSheaf.{u, u} B S hS X.1 X.2 :=
+def kernelPairAlgebra : AlgebraSheaf.{u, u} B S hS X.obj X.property :=
   AlgebraSheaf.equalizerAlgebra (kernelPairFstMap g) (kernelPairSndMap g)
 
 /-- The inclusion `𝒜 ⟶ g_* 𝒪_Y`. -/
@@ -529,25 +534,24 @@ def kernelPairSpecCoequalizer (hg : IsProper B S hS g.hom)
 
 /-! ### Finiteness of `𝒜` over `𝒪_X` (Stacks 08AR) -/
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 variable (g) in
 /-- **`g_* 𝒪_Y` is coherent** for `g` proper onto a locally Noetherian `X`, by Stacks 08AR
 (`AlgebraicGeometry.Space.isCoherent_higherDirectImage_of_isProper`) in degree `0`: `Y` is
 locally Noetherian, being of finite type over `X`, so `𝒪_Y` is coherent (Stacks 07UB), and
 `R^0 g_* = g_*`. -/
 theorem isCoherent_pushforwardAlgebra (hg : IsProper B S hS g.hom)
-    (hX : HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} ↦ IsLocallyNoetherian V)) :
-    IsCoherent B S hS X.1 X.2 (pushforwardAlgebra B S hS (Over.mk g)).underlyingModule := by
-  have := hasInjectiveResolutions_modules B S hS Y.1 Y.2
-  have hY : HasEtaleLocalProperty B S hS Y.1 (fun V : Scheme.{u} ↦ IsLocallyNoetherian V) :=
-    isLocallyNoetherian_of_isLocallyOfFiniteType B S hS Y.2 X.2 g.hom hg.2.1.1 hX
-  have : Fact (HasEtaleLocalProperty B S hS Y.1
+    (hX : HasEtaleLocalProperty B S hS X.obj (fun V : Scheme.{u} ↦ IsLocallyNoetherian V)) :
+    IsCoherent B S hS X.obj X.property (pushforwardAlgebra B S hS
+        (Over.mk g)).underlyingModule := by
+  have := hasInjectiveResolutions_modules B S hS Y.obj Y.property
+  have hY : HasEtaleLocalProperty B S hS Y.obj (fun V : Scheme.{u} ↦ IsLocallyNoetherian V) :=
+    isLocallyNoetherian_of_isLocallyOfFiniteType B S hS Y.property X.property g.hom hg.2.1.1 hX
+  have : Fact (HasEtaleLocalProperty B S hS Y.obj
     (fun V : Scheme.{u} ↦ IsLocallyNoetherian V)) := ⟨hY⟩
   have h := isCoherent_higherDirectImage_of_isProper B S hS g hg hX _
-    (isCoherent_structureSheaf B S hS Y.1 Y.2) 0
+    (isCoherent_structureSheaf B S hS Y.obj Y.property) 0
   rw [underlyingModule_pushforwardAlgebra]
-  exact isCoherent_of_iso B S hS X.2
+  exact isCoherent_of_iso B S hS X.property
     ((modulePushforward B S hS g).rightDerivedZeroIsoSelf.app _) h
 
 variable (g) in
@@ -555,34 +559,35 @@ variable (g) in
 `h = s ≫ g : R = Y ×_X Y ⟶ X`: `h` is proper, so this is `isCoherent_pushforwardAlgebra` for
 `h`. -/
 theorem isCoherent_pushforwardAlgebra_kernelPairOver (hg : IsProper B S hS g.hom)
-    (hX : HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} ↦ IsLocallyNoetherian V)) :
-    IsCoherent B S hS X.1 X.2 (pushforwardAlgebra B S hS (kernelPairOver g)).underlyingModule :=
+    (hX : HasEtaleLocalProperty B S hS X.obj (fun V : Scheme.{u} ↦ IsLocallyNoetherian V)) :
+    IsCoherent B S hS X.obj X.property (pushforwardAlgebra B S hS
+        (kernelPairOver g)).underlyingModule :=
   isCoherent_pushforwardAlgebra (pullback.fst g g ≫ g) (isProper_kernelPairOver_hom hg) hX
 
 /-- **`𝒜` is a finite `𝒪_X`-algebra**: over an affine étale chart `V` of `X`, `𝒜(V)` is an
 `𝒪_X(V)`-submodule of the finite module `(g_* 𝒪_Y)(V)` over the Noetherian ring `𝒪_X(V)`. -/
 theorem isFinite_kernelPairAlgebra (hg : IsProper B S hS g.hom)
-    (hX : HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} ↦ IsLocallyNoetherian V)) :
+    (hX : HasEtaleLocalProperty B S hS X.obj (fun V : Scheme.{u} ↦ IsLocallyNoetherian V)) :
     (kernelPairAlgebra g).IsFinite := by
   intro V hV
   have : IsAffine (chartScheme V) := hV
   have hC : RingHom.Finite ((pushforwardAlgebra B S hS (Over.mk g)).algebraMap (op V)) :=
     AlgebraSheaf.finite_algebraMap_of_moduleFinite _ V
-      (moduleFinite_sections_of_isCoherent B S hS X.1 X.2 _
+      (moduleFinite_sections_of_isCoherent B S hS X.obj X.property _
         (isCoherent_pushforwardAlgebra g hg hX) hV)
   have : IsLocallyNoetherian (chartScheme V) := isLocallyNoetherian_chartScheme B S hS X hX V
-  have : IsNoetherianRing ((structureSheaf B S hS X.1 X.2).obj.obj (op V)) :=
+  have : IsNoetherianRing ((structureSheaf B S hS X.obj X.property).obj.obj (op V)) :=
     IsLocallyNoetherian.component_noetherian (X := chartScheme V)
       ⟨⊤, isAffineOpen_top (chartScheme V)⟩
   let := ((pushforwardAlgebra B S hS (Over.mk g)).algebraMap (op V)).toAlgebra
   let := ((kernelPairAlgebra g).algebraMap (op V)).toAlgebra
-  have : Module.Finite ((structureSheaf B S hS X.1 X.2).obj.obj (op V))
+  have : Module.Finite ((structureSheaf B S hS X.obj X.property).obj.obj (op V))
       ((pushforwardAlgebra B S hS (Over.mk g)).right.obj.obj (op V)) := hC
   have := isNoetherian_of_isNoetherianRing_of_finite
-    ((structureSheaf B S hS X.1 X.2).obj.obj (op V))
+    ((structureSheaf B S hS X.obj X.property).obj.obj (op V))
     ((pushforwardAlgebra B S hS (Over.mk g)).right.obj.obj (op V))
   let L : (kernelPairAlgebra g).right.obj.obj (op V)
-      →ₗ[(structureSheaf B S hS X.1 X.2).obj.obj (op V)]
+      →ₗ[(structureSheaf B S hS X.obj X.property).obj.obj (op V)]
         (pushforwardAlgebra B S hS (Over.mk g)).right.obj.obj (op V) :=
     { toFun := fun a => ((kernelPairAlgebraι g).right.hom.app (op V)).hom a
       map_add' := fun a b => map_add _ a b
@@ -591,7 +596,7 @@ theorem isFinite_kernelPairAlgebra (hg : IsProper B S hS g.hom)
 
 /-- **Clause (1) of Stacks 0AGG for `X'`**: `X' = \underline{Spec}_X(𝒜) ⟶ X` is finite. -/
 theorem isFinite_kernelPairSpecToTarget (hg : IsProper B S hS g.hom)
-    (hX : HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} ↦ IsLocallyNoetherian V)) :
+    (hX : HasEtaleLocalProperty B S hS X.obj (fun V : Scheme.{u} ↦ IsLocallyNoetherian V)) :
     IsFinite B S hS (kernelPairSpecToTarget hg).hom :=
   isFinite_relativeSpecPointsπ (kernelPairAlgebra g) (sectionsBelowCutoff_kernelPairAlgebra g)
     (isSheaf_relativeSpecPoints B S hS (kernelPairAlgebra g)) (isQuasicoherent_kernelPairAlgebra hg)

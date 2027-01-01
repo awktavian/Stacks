@@ -61,7 +61,7 @@ argument work away from the diagonal.
 * `Stacks.SheafOfModules.coefficientSheafification` and
   `Stacks.SheafOfModules.coefficientLocallyBijective`: sheafification of abelian presheaves
   exists, and is characterised by local bijectivity, in any coefficient universe containing the
-  site. These are the instances that make the statements above typecheck away from the diagonal.
+  site. They are what makes the statements above typecheck away from the diagonal.
 
 ## Implementation notes
 
@@ -70,11 +70,16 @@ independent universe variable, because the carrier of `R.obj X ⊗[ℤ] F.obj X`
 of the ring and coefficient universes; writing it as a `max` is how the inequality `r ≤` module
 universe is expressed to the elaborator.
 
-`coefficientSheafification` and `coefficientLocallyBijective` are stated as instances guarded by
-`UnivLE`, so they fire exactly when the coefficient universe contains the site. Roughly thirty
-places in this library currently re-derive these two facts inline with `letI` and an explicit
-`hasSheafifyEssentiallySmallSite`/`WEqualsLocallyBijective.ofEssentiallySmall` universe
-instantiation; those are candidates for deletion in favour of these instances.
+`coefficientSheafification` and `coefficientLocallyBijective` are theorems, not instances.
+Instance search takes `HasSheafify J Ab` and `J.WEqualsLocallyBijective Ab` from Mathlib's plus
+construction
+(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover`) and
+the generic `WEqualsLocallyBijective` instance of `Mathlib.CategoryTheory.Sites.LocallyBijective`,
+so that `SheafOfModules.instAbelian` has one elaborated form whatever is imported. Their
+`UnivLE` hypotheses do not determine a coefficient universe that is still a metavariable, so as
+instances they committed such universes wrongly. They are used explicitly, by name and with the
+universes written, where the coefficient universe is strictly larger than the universes of the
+site, which the plus construction does not reach.
 
 Two steps need a defeq between `M.presheaf.obj X` and `M.obj X` that the elaborator will not
 take at its default transparency. Rather than lowering transparency, the defeq is isolated in the
@@ -179,30 +184,30 @@ restriction of `m` along `arrow`. -/
 noncomputable def freeRepresentableToPresheaf (U : C) (F : Cᵒᵖ ⥤ Ab.{max u v t})
     (m : F.obj (op U)) : freeRepresentable.{u, v, t} U ⟶ F where
   app point := AddCommGrpCat.ofHom
-    (FreeAbelianGroup.lift (fun arrow : ULift.{max u v t} (point.unop ⟶ U) =>
+    (FreeAddCommGroup.lift (fun arrow : ULift.{max u v t} (point.unop ⟶ U) =>
       F.map arrow.down.op m))
   naturality source target arrow := by
     apply AddCommGrpCat.hom_ext
-    apply FreeAbelianGroup.lift_ext
+    apply FreeAddCommGroup.lift_ext
     intro generator
     change ULift.{max u v t} (source.unop ⟶ U) at generator
-    change FreeAbelianGroup.lift
+    change FreeAddCommGroup.lift
         (fun a : ULift.{max u v t} (target.unop ⟶ U) => F.map a.down.op m)
-        (FreeAbelianGroup.map (fun a : ULift.{max u v t} (source.unop ⟶ U) =>
-          ULift.up (arrow.unop ≫ a.down)) (FreeAbelianGroup.of generator)) =
-      F.map arrow (FreeAbelianGroup.lift
+        (FreeAddCommGroup.map (fun a : ULift.{max u v t} (source.unop ⟶ U) =>
+          ULift.up (arrow.unop ≫ a.down)) (FreeAddCommGroup.of generator)) =
+      F.map arrow (FreeAddCommGroup.lift
         (fun a : ULift.{max u v t} (source.unop ⟶ U) => F.map a.down.op m)
-        (FreeAbelianGroup.of generator))
-    rw [FreeAbelianGroup.map_of_apply, FreeAbelianGroup.lift_apply_of,
-      FreeAbelianGroup.lift_apply_of, ← ConcreteCategory.comp_apply, ← F.map_comp]
+        (FreeAddCommGroup.of generator))
+    rw [FreeAddCommGroup.map_of_apply, FreeAddCommGroup.lift_apply_of,
+      FreeAddCommGroup.lift_apply_of, ← ConcreteCategory.comp_apply, ← F.map_comp]
     rfl
 
 /-- `freeRepresentableToPresheaf` on a generator. -/
 lemma freeRepresentableToPresheaf_app_of (U : C) (F : Cᵒᵖ ⥤ Ab.{max u v t})
     (m : F.obj (op U)) (point : Cᵒᵖ) (arrow : ULift.{max u v t} (point.unop ⟶ U)) :
-    (freeRepresentableToPresheaf.{u, v, t} U F m).app point (FreeAbelianGroup.of arrow) =
+    (freeRepresentableToPresheaf.{u, v, t} U F m).app point (FreeAddCommGroup.of arrow) =
       F.map arrow.down.op m :=
-  FreeAbelianGroup.lift_apply_of _ _
+  FreeAddCommGroup.lift_apply_of _ _
 
 end FreeRepresentable
 
@@ -214,13 +219,21 @@ variable {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)
 
 /-- **Sheafification of abelian presheaves exists in any coefficient universe containing the
 site.** The site is essentially small relative to such a universe, which is the hypothesis of
-`CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_of_essentiallySmall`. -/
-instance coefficientSheafification [UnivLE.{u, t}] [UnivLE.{v, t}] : HasSheafify J Ab.{t} :=
+`CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_of_essentiallySmall`.
+
+Not an instance: instance search uses Mathlib's plus construction. Use this theorem explicitly,
+with its universes written, where the coefficient universe `t` is strictly larger than the
+universes `u` and `v` of the site. -/
+theorem coefficientSheafification [UnivLE.{u, t}] [UnivLE.{v, t}] : HasSheafify J Ab.{t} :=
   GrothendieckTopology.hasSheafify_addCommGrpCat_of_essentiallySmall.{t, v, u} J
 
 /-- **Local bijectivity characterises the sheafification equivalences** in any coefficient
-universe containing the site. -/
-instance coefficientLocallyBijective [UnivLE.{u, t}] [UnivLE.{v, t}] :
+universe containing the site.
+
+Not an instance, for the reason given at `coefficientSheafification`: use it explicitly, with its
+universes written, where the coefficient universe is strictly larger than the universes of the
+site. -/
+theorem coefficientLocallyBijective [UnivLE.{u, t}] [UnivLE.{v, t}] :
     J.WEqualsLocallyBijective Ab.{t} :=
   GrothendieckTopology.WEqualsLocallyBijective.ofEssentiallySmall.{v, t, u, t + 1, t} J
 
@@ -233,13 +246,13 @@ lemma exists_tensorPresheafLift_eval (U : C) (M : PresheafOfModules.{max u v r t
     (m : M.obj (op U)) :
     ∃ a : tensorPresheaf.{u, v, max u v t, r} Rp (freeRepresentable.{u, v, max r t} U) ⟶ M,
       a.app (op U) ((1 : Rp.obj (op U)) ⊗ₜ[ℤ]
-        (FreeAbelianGroup.of (ULift.up (𝟙 U)) :
+        (FreeAddCommGroup.of (ULift.up (𝟙 U)) :
           (freeRepresentable.{u, v, max r t} U).obj (op U))) = m := by
   refine ⟨tensorPresheafLift.{u, v, max u v t, r} Rp
     (freeRepresentableToPresheaf.{u, v, max r t} U M.presheaf m), ?_⟩
   change (1 : Rp.obj (op U)) •
     (freeRepresentableToPresheaf.{u, v, max r t} U M.presheaf m).app (op U)
-      (FreeAbelianGroup.of (ULift.up (𝟙 U))) = m
+      (FreeAddCommGroup.of (ULift.up (𝟙 U))) = m
   rw [one_smul]
   exact (freeRepresentableToPresheaf_app_of.{u, v, max r t} U M.presheaf m (op U)
     (ULift.up (𝟙 U))).trans (ConcreteCategory.congr_hom (M.presheaf.map_id (op U)) m)
@@ -275,7 +288,11 @@ theorem presheafModulesGrothendieck :
 independent. All three nontrivial conditions transfer from presheaves of modules along the
 sheafification adjunction, whose left adjoint is exact. -/
 theorem sheafModulesGrothendieck (R : Sheaf J RingCat.{r}) :
+    haveI := coefficientSheafification.{u, v, max u v r t} J
+    haveI := coefficientLocallyBijective.{u, v, max u v r t} J
     IsGrothendieckAbelian.{max u v r t} (SheafOfModules.{max u v r t} R) := by
+  have := coefficientSheafification.{u, v, max u v r t} J
+  have := coefficientLocallyBijective.{u, v, max u v r t} J
   let _ : IsGrothendieckAbelian.{max u v r t} (PresheafOfModules.{max u v r t} R.obj) :=
     presheafModulesGrothendieck.{u, v, r, t} R.obj
   exact

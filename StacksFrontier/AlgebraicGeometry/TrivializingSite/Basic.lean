@@ -128,10 +128,10 @@ variable {L}
 
 /-- An inequality of trivializing affine opens is an inequality in the small affine Zariski
 site. -/
-public theorem val_le_val {U V : Site L} (h : U ≤ V) : U.1 ≤ V.1 := h
+public theorem val_le_val {U V : Site L} (h : U ≤ V) : U.val ≤ V.val := h
 
 /-- An arrow of trivializing affine opens is an arrow of the small affine Zariski site. -/
-public abbrev homVal {U V : Site L} (h : U ⟶ V) : U.1 ⟶ V.1 := homOfLE (val_le_val h.le)
+public abbrev homVal {U V : Site L} (h : U ⟶ V) : U.val ⟶ V.val := homOfLE (val_le_val h.le)
 
 end Site
 
@@ -150,14 +150,14 @@ public theorem exists_isTrivializing_le (U : X.AffineZariskiSite) (x : X) (hx : 
     ∃ V : X.AffineZariskiSite, V ≤ U ∧ x ∈ V.toOpens ∧ IsTrivializing L V := by
   obtain ⟨V₀, _, hxV₀, _, ⟨e⟩⟩ :=
     Stacks.Modules.exists_affineOpen_restrict_iso_unit_of_isInvertible L hx
-  obtain ⟨f, hfV₀, hxf⟩ := U.2.exists_basicOpen_le (V := V₀) ⟨x, hxV₀⟩ hx
+  obtain ⟨f, hfV₀, hxf⟩ := U.property.exists_basicOpen_le (V := V₀) ⟨x, hxV₀⟩ hx
   refine ⟨U.basicOpen f, U.basicOpen_le f, hxf, ⟨?_⟩⟩
   exact Stacks.SheafOfModules.isoUnitOverOfHom L (homOfLE hfV₀)
     (Stacks.Modules.overIsoUnitOfRestrictIsoUnit L V₀ e)
 
 /-- **The trivializing affine opens cover the scheme.** Every point lies in an affine open, and
 the refinement lemma produces a trivializing affine open inside it around that point. -/
-public theorem iSup_toOpens_eq_top : (⨆ V : Site L, V.1.toOpens) = ⊤ := by
+public theorem iSup_toOpens_eq_top : (⨆ V : Site L, V.val.toOpens) = ⊤ := by
   refine eq_top_iff.mpr fun x _ => ?_
   obtain ⟨U, hxU⟩ :=
     Opens.mem_iSup.mp ((iSup_affineOpens_eq_top X).ge (Set.mem_univ x))
@@ -196,21 +196,21 @@ opens.** The charts over the whole small affine Zariski site cover `Proj_S(𝒜)
 ones still do because they already cover the base. -/
 public abbrev trivCover : (relativeProj 𝒜).OpenCover where
   I₀ := Site L
-  X W := 𝒜.projOver W.1
-  f W := chart 𝒜 W.1
+  X W := 𝒜.projOver W.val
+  f W := chart 𝒜 W.val
   mem₀ := by
     rw [Scheme.presieve₀_mem_precoverage_iff]
     refine ⟨fun z => ?_, fun W => inferInstance⟩
     obtain ⟨W, hW⟩ := Opens.mem_iSup.mp
-      (show relativeProjToBase 𝒜 z ∈ (⨆ V : Site L, V.1.toOpens) from
+      (show relativeProjToBase 𝒜 z ∈ (⨆ V : Site L, V.val.toOpens) from
         (iSup_toOpens_eq_top L).ge trivial)
     exact ⟨W, mem_range_chart 𝒜 hW⟩
 
 /-- The members of the cover are the charts over the trivializing affine opens. -/
-public theorem trivCover_f (W : Site L) : (trivCover 𝒜 L).f W = chart 𝒜 W.1 := rfl
+public theorem trivCover_f (W : Site L) : (trivCover 𝒜 L).f W = chart 𝒜 W.val := rfl
 
 /-- The objects of the cover are the charts of the relative homogeneous spectrum. -/
-public theorem trivCover_X (W : Site L) : (trivCover 𝒜 L).X W = 𝒜.projOver W.1 := rfl
+public theorem trivCover_X (W : Site L) : (trivCover 𝒜 L).X W = 𝒜.projOver W.val := rfl
 
 /-- **The restricted chart family is locally directed**, with the transition morphisms of
 `Stacks.AlgebraicGeometry.RelativeProj.GradedAlgebra.transition` as its transition maps, i.e.
@@ -222,29 +222,29 @@ found around its image, and that basic open is shrunk to a trivializing one. -/
 public instance locallyDirected_trivCover : (trivCover 𝒜 L).LocallyDirected where
   trans {W W'} h := 𝒜.transition (Scheme.AffineZariskiSite.toOpens_mono (Site.val_le_val h.le))
     (mapDomain_res_eq_top_of_le 𝒜 (Site.val_le_val h.le) _)
-  trans_id W := 𝒜.transition_id W.1 _
+  trans_id W := 𝒜.transition_id W.val _
   trans_comp _ _ := (RelativeProjGeneral.transition_comp_of_le_opens 𝒜 _ _ _ _ _).symm
   w _ := RelativeProjGeneral.transition_comp_chart_of_le_opens 𝒜 _ _
   property_trans _ := RelativeProjGeneral.isOpenImmersion_transition_of_le_opens 𝒜 _ _
   directed {W W'} x := by
     obtain ⟨z, hz⟩ : ∃ z : relativeProj 𝒜, (pullback.fst ((trivCover 𝒜 L).f W)
         ((trivCover 𝒜 L).f W') ≫ (trivCover 𝒜 L).f W) x = z := ⟨_, rfl⟩
-    have hzW : relativeProjToBase 𝒜 z ∈ W.1.toOpens := by
-      have hmem : z ∈ (chart 𝒜 W.1).opensRange :=
+    have hzW : relativeProjToBase 𝒜 z ∈ W.val.toOpens := by
+      have hmem : z ∈ (chart 𝒜 W.val).opensRange :=
         ⟨pullback.fst ((trivCover 𝒜 L).f W) ((trivCover 𝒜 L).f W') x, by
           rw [← hz, Scheme.Hom.comp_apply]⟩
       rwa [opensRange_chart] at hmem
-    have hzW' : relativeProjToBase 𝒜 z ∈ W'.1.toOpens := by
-      have hmem : z ∈ (chart 𝒜 W'.1).opensRange :=
+    have hzW' : relativeProjToBase 𝒜 z ∈ W'.val.toOpens := by
+      have hmem : z ∈ (chart 𝒜 W'.val).opensRange :=
         ⟨pullback.snd ((trivCover 𝒜 L).f W) ((trivCover 𝒜 L).f W') x, by
           rw [← hz, pullback.condition, Scheme.Hom.comp_apply]⟩
       rwa [opensRange_chart] at hmem
     obtain ⟨f, g, he, hmf⟩ :=
-      exists_basicOpen_le_affine_inter W.1.2 W'.1.2 _ ⟨hzW, hzW'⟩
-    obtain ⟨V, hVf, hmV, hV⟩ := exists_isTrivializing_le L (W.1.basicOpen f) _ hmf
-    have heq : W.1.basicOpen f = W'.1.basicOpen g := Subtype.ext he
-    have hVW : V ≤ W.1 := hVf.trans (W.1.basicOpen_le f)
-    have hVW' : V ≤ W'.1 := (hVf.trans_eq heq).trans (W'.1.basicOpen_le g)
+      exists_basicOpen_le_affine_inter W.val.property W'.val.property _ ⟨hzW, hzW'⟩
+    obtain ⟨V, hVf, hmV, hV⟩ := exists_isTrivializing_le L (W.val.basicOpen f) _ hmf
+    have heq : W.val.basicOpen f = W'.val.basicOpen g := Subtype.ext he
+    have hVW : V ≤ W.val := hVf.trans (W.val.basicOpen_le f)
+    have hVW' : V ≤ W'.val := (hVf.trans_eq heq).trans (W'.val.basicOpen_le g)
     obtain ⟨y, hy⟩ := mem_range_chart 𝒜 (U := V) hmV
     refine ⟨⟨V, hV⟩, homOfLE hVW, homOfLE hVW', y, ?_⟩
     apply (pullback.fst ((trivCover 𝒜 L).f W) ((trivCover 𝒜 L).f W') ≫

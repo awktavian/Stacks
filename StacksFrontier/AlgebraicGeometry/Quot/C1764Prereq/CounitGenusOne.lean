@@ -35,19 +35,22 @@ over `f⁻¹(U)` for some open `U ∋ s`.
 * [Stacks Project, Tag 0E5X](https://stacks.math.columbia.edu/tag/0E5X)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.isInvertible_invertibleTensorPower
+attribute [local instance] AlgebraicGeometry.Space.modulePullback_preservesEpimorphisms
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
 universe u
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 namespace AlgebraicGeometry
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {hZ : B.Contains integerBase}
 
@@ -70,8 +73,8 @@ private theorem epi_counit_app_of_iso {C D : Type*} [Category C] [Category D] {F
 private theorem not_isZero_derivedStructureSheaf_residuePoint (Y : CurveFamily B hZ)
     (t : (BigFppfOver.toScheme B integerBase hZ).obj Y.base) :
     ¬ IsZero (Space.derivedStructureSheaf B integerBase hZ
-      (schemeSpace (CurveFamily.residuePoint B hZ Y t)).1
-      (schemeSpace (CurveFamily.residuePoint B hZ Y t)).2).obj := by
+      (schemeSpace (CurveFamily.residuePoint B hZ Y t)).obj
+      (schemeSpace (CurveFamily.residuePoint B hZ Y t)).property).obj := by
   intro h
   have h₀ := ((DerivedCategory.homologyFunctor _ 0).map_isZero h).of_iso
     ((DerivedCategory.singleFunctorCompHomologyFunctorIso _ 0).app _).symm
@@ -89,41 +92,42 @@ private theorem not_isZero_derivedStructureSheaf_residuePoint (Y : CurveFamily B
 
 /-- The structure sheaf, as a module over itself, is invertible (in the form used below). -/
 private theorem isInvertible_unit_ringSheaf {Z : AlgebraicSpaces B integerBase hZ}
-    (L : Space.Modules.{u, u} B integerBase hZ Z.1 Z.2)
-    [Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B integerBase hZ Z.1)
+    (L : Space.Modules.{u, u} B integerBase hZ Z.obj Z.property)
+    [Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B integerBase hZ Z.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (Space.smallEtaleRingedSite B integerBase hZ Z.1 Z.2).O)).property L] :
-    Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B integerBase hZ Z.1)
+        (Space.smallEtaleRingedSite B integerBase hZ Z.obj Z.property).O)).property L] :
+    Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B integerBase hZ Z.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (Space.smallEtaleRingedSite B integerBase hZ Z.1 Z.2).O)).property
+        (Space.smallEtaleRingedSite B integerBase hZ Z.obj Z.property).O)).property
       (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (Space.smallEtaleRingedSite B integerBase hZ Z.1 Z.2).O))) :=
-  Space.isInvertible_invertibleTensorPower B integerBase hZ Z.1 Z.2 L 0
+        (Space.smallEtaleRingedSite B integerBase hZ Z.obj Z.property).O))) :=
+  Space.isInvertible_invertibleTensorPower B integerBase hZ Z.obj Z.property L 0
 
 /-- The integer tensor powers of a module isomorphic to the structure sheaf are isomorphic to
 the structure sheaf. -/
 private theorem nonempty_invertibleTensorPower_iso_unit {Z : AlgebraicSpaces B integerBase hZ}
-    (L : Space.Modules.{u, u} B integerBase hZ Z.1 Z.2)
-    [Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B integerBase hZ Z.1)
+    (L : Space.Modules.{u, u} B integerBase hZ Z.obj Z.property)
+    [Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B integerBase hZ Z.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (Space.smallEtaleRingedSite B integerBase hZ Z.1 Z.2).O)).property L]
+        (Space.smallEtaleRingedSite B integerBase hZ Z.obj Z.property).O)).property L]
     (e : L ≅ SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf
-      (Space.smallEtaleRingedSite B integerBase hZ Z.1 Z.2).O))) (m : ℤ) :
-    Nonempty (Space.invertibleTensorPower B integerBase hZ Z.1 Z.2 L m ≅
+      (Space.smallEtaleRingedSite B integerBase hZ Z.obj Z.property).O))) (m : ℤ) :
+    Nonempty (Space.invertibleTensorPower B integerBase hZ Z.obj Z.property L m ≅
       SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (Space.smallEtaleRingedSite B integerBase hZ Z.1 Z.2).O))) := by
+        (Space.smallEtaleRingedSite B integerBase hZ Z.obj Z.property).O))) := by
   have hU := isInvertible_unit_ringSheaf L
   let e₀ : SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf
-      (Space.smallEtaleRingedSite B integerBase hZ Z.1 Z.2).O)) ≅
-      Space.invertibleTensorPower B integerBase hZ Z.1 Z.2
+      (Space.smallEtaleRingedSite B integerBase hZ Z.obj Z.property).O)) ≅
+      Space.invertibleTensorPower B integerBase hZ Z.obj Z.property
         (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (Space.smallEtaleRingedSite B integerBase hZ Z.1 Z.2).O))) 0 := Iso.refl _
-  exact ⟨Space.invertibleTensorPowerCongr B integerBase hZ Z.1 Z.2 e m ≪≫
-    Space.invertibleTensorPowerCongr B integerBase hZ Z.1 Z.2 e₀ m ≪≫
-    Space.invertibleTensorPowerTensorPowerIso B integerBase hZ Z.1 Z.2 _ 0 m ≪≫
-    eqToIso (congrArg (fun k => Space.invertibleTensorPower B integerBase hZ Z.1 Z.2
+          (Space.smallEtaleRingedSite B integerBase hZ Z.obj Z.property).O))) 0 := Iso.refl _
+  exact ⟨Space.invertibleTensorPowerCongr B integerBase hZ Z.obj Z.property e m ≪≫
+    Space.invertibleTensorPowerCongr B integerBase hZ Z.obj Z.property e₀ m ≪≫
+    Space.invertibleTensorPowerTensorPowerIso B integerBase hZ Z.obj Z.property _ 0 m ≪≫
+    eqToIso (congrArg (fun k => Space.invertibleTensorPower B integerBase hZ Z.obj Z.property
       (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (Space.smallEtaleRingedSite B integerBase hZ Z.1 Z.2).O))) k) (zero_mul m)) ≪≫ e₀.symm⟩
+        (Space.smallEtaleRingedSite B integerBase hZ Z.obj Z.property).O))) k) (zero_mul m))
+            ≪≫ e₀.symm⟩
 
 /-- **The counit is surjective near a fibre of genus one.** Let `f : X → S` be a prestable family
 of curves with relative dualizing complex `ω^•_{X/S}`, `ω_{X/S} = H^{-1}(ω^•_{X/S})`, and let `V`
@@ -146,7 +150,7 @@ theorem isCounitSurjectiveAbove_of_genus_eq_one {X : CurveFamily B hZ}
           ((BigFppfOver.toScheme B integerBase hZ).obj V) C)
     (m : ℤ) :
     X.IsCounitSurjectiveAbove
-      (@Space.invertibleTensorPower B integerBase hZ X.total.1 X.total.2
+      (@Space.invertibleTensorPower B integerBase hZ X.total.obj X.total.property
         (X.dualizingSheafOfComplex D) (CurveFamily.isInvertible_dualizingSheafOfComplex hX D) m)
       s := by
   have hωinv := CurveFamily.isInvertible_dualizingSheafOfComplex hX D
@@ -154,21 +158,21 @@ theorem isCounitSurjectiveAbove_of_genus_eq_one {X : CurveFamily B hZ}
     exists_etale_isSplitEpi_of_genus_ne_zero hX s hq (by rw [hg]; exact one_ne_zero)
   have sq : IsPullback (X.baseChangeHom c).totalMap (X.baseChange c).toBase X.toBase
       (schemeSpaceMap c) := (X.baseChangeHom c).cartesian
-  have hY' : Space.IsAffineSpace B integerBase hZ (schemeSpace T).1 :=
+  have hY' : Space.IsAffineSpace B integerBase hZ (schemeSpace T).obj :=
     Space.isAffineSpace_yoneda B integerBase hZ T hT
   obtain ⟨e₁, -⟩ := D.isAffineBaseChangePair (X.baseChange c).toBase (schemeSpaceMap c)
     (X.baseChangeHom c).totalMap sq hY'
   obtain ⟨e₀⟩ := nonempty_relDualizing_iso_single hX D
   have hωflat := Stacks.SheafOfModules.isFlat_of_isInvertible_ringedSite
-      (Space.smallEtaleRingedSite B integerBase hZ X.total.1 X.total.2).O _ _ hωinv
+      (Space.smallEtaleRingedSite B integerBase hZ X.total.obj X.total.property).O _ _ hωinv
   have hω'inv := Space.stacksIsInvertible_modulePullback_obj B integerBase hZ
     (X.baseChangeHom c).totalMap (X.dualizingSheafOfComplex D)
   have hω'flat := Stacks.SheafOfModules.isFlat_of_isInvertible_ringedSite
-      (Space.smallEtaleRingedSite B integerBase hZ (X.baseChange c).total.1
-        (X.baseChange c).total.2).O _ _ hω'inv
+      (Space.smallEtaleRingedSite B integerBase hZ (X.baseChange c).total.obj
+        (X.baseChange c).total.property).O _ _ hω'inv
   let e : ((Space.affineBaseChangeRightAdjoint B.contains_terminal sq X.finitePresentation
-      hY').obj (Space.derivedStructureSheaf B integerBase hZ (schemeSpace T).1
-        (schemeSpace T).2)).obj ≅
+      hY').obj (Space.derivedStructureSheaf B integerBase hZ (schemeSpace T).obj
+        (schemeSpace T).property)).obj ≅
       (DerivedCategory.singleFunctor _ (-1)).obj
         ((Space.modulePullback B integerBase hZ (X.baseChangeHom c).totalMap).obj
           (X.dualizingSheafOfComplex D)) :=
@@ -210,12 +214,12 @@ theorem isCounitSurjectiveAbove_of_genus_eq_one {X : CurveFamily B hZ}
       rfl
     exact h1.trans ((Scheme.Hom.comp_apply _ _ _).trans
       ((congrArg ((BigFppfOver.toScheme B integerBase hZ).map c) h2).trans ht))
-  let L := Space.invertibleTensorPower B integerBase hZ X.total.1 X.total.2
+  let L := Space.invertibleTensorPower B integerBase hZ X.total.obj X.total.property
     (X.dualizingSheafOfComplex D) m
   have hLinv : Stacks.SheafOfModules.IsInvertible
-      (Space.structurePresheaf B integerBase hZ X.total.1)
+      (Space.structurePresheaf B integerBase hZ X.total.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (Space.smallEtaleRingedSite B integerBase hZ X.total.1 X.total.2).O)).property L :=
+        (Space.smallEtaleRingedSite B integerBase hZ X.total.obj X.total.property).O)).property L :=
     Space.isInvertible_invertibleTensorPower B integerBase hZ _ _ _ m
   have hLa := Stacks.SheafOfModules.IsInvertible.toAlgebraicGeometry _ _ L hLinv
   have hLq : L.IsQuasicoherentOnSite :=

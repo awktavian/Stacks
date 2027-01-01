@@ -67,8 +67,8 @@ No order of the thickening enters. -/
 theorem C1573.exists_chart_isClosedImmersion_of_mono_of_isThickening
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) [Mono f.hom]
     (hT : IsThickening B S hS Y (Subfunctor.range f.hom))
-    (Z : BigFppfOver B S hS) (ζ : yoneda.obj Z ⟶ Y.1) (_hζ : IsEtale B S hS ζ) :
-    ∃ (J : BigFppfOver B S hS) (j : J ⟶ Z) (η : yoneda.obj J ⟶ X.1),
+    (Z : BigFppfOver B S hS) (ζ : yoneda.obj Z ⟶ Y.obj) (_hζ : IsEtale B S hS ζ) :
+    ∃ (J : BigFppfOver B S hS) (j : J ⟶ Z) (η : yoneda.obj J ⟶ X.obj),
       IsPullback (yoneda.map j) η ζ f.hom ∧
         _root_.AlgebraicGeometry.IsClosedImmersion
           ((BigFppfOver.toScheme B S hS).map j) ∧
@@ -98,7 +98,7 @@ theorem C1573.exists_chart_isClosedImmersion_of_mono_of_isThickening
   have hinv : inv (Subfunctor.toRange f.hom) ≫ f.hom = (Subfunctor.range f.hom).ι :=
     (IsIso.inv_comp_eq _).2 (Subfunctor.toRange_ι f.hom).symm
   have hiso : IsPullback (inv (Subfunctor.toRange f.hom)) (Subfunctor.range f.hom).ι f.hom
-      (𝟙 Y.1) :=
+      (𝟙 Y.obj) :=
     IsPullback.of_horiz_isIso ⟨by rw [hinv, Category.comp_id]⟩
   have hpaste := hpb.paste_horiz hiso
   rw [Category.comp_id] at hpaste
@@ -132,37 +132,37 @@ over `J`, so both lift across `j` by Stacks 039R in the form
 `AlgebraicGeometry.Space.exists_etaleLift_isPullback_of_chart`, which also transports the
 cartesian squares down to `f`. -/
 theorem C1573.exists_liftedEtalePresentation_charts_of_chart (f : X ⟶ Y)
-    (hJ : ∀ (Z : BigFppfOver B S hS) (ζ : yoneda.obj Z ⟶ Y.1), IsEtale B S hS ζ →
-      ∃ (J : BigFppfOver B S hS) (j : J ⟶ Z) (η : yoneda.obj J ⟶ X.1),
+    (hJ : ∀ (Z : BigFppfOver B S hS) (ζ : yoneda.obj Z ⟶ Y.obj), IsEtale B S hS ζ →
+      ∃ (J : BigFppfOver B S hS) (j : J ⟶ Z) (η : yoneda.obj J ⟶ X.obj),
         IsPullback (yoneda.map j) η ζ f.hom ∧
           _root_.AlgebraicGeometry.IsClosedImmersion ((BigFppfOver.toScheme B S hS).map j) ∧
           Function.Surjective ((BigFppfOver.toScheme B S hS).map j).base)
     (C : SpacesEtale B S hS X) :
-    ∃ (V W U R : BigFppfOver B S hS) (v : yoneda.obj V ⟶ Y.1) (w : yoneda.obj W ⟶ Y.1)
-        (c : yoneda.obj U ⟶ C.1.left.1) (a : U ⟶ V) (b : R ⟶ W) (s t : R ⟶ U),
+    ∃ (V W U R : BigFppfOver B S hS) (v : yoneda.obj V ⟶ Y.obj) (w : yoneda.obj W ⟶ Y.obj)
+        (c : yoneda.obj U ⟶ C.obj.left.obj) (a : U ⟶ V) (b : R ⟶ W) (s t : R ⟶ U),
       IsEtale B S hS v ∧ IsEtale B S hS w ∧ IsEtale B S hS c ∧
         (MorphismProperty.presheaf (MorphismProperty.inverseImage
           (@Surjective.{u} : MorphismProperty Scheme.{u})
           (BigFppfOver.toScheme B S hS))) c ∧
-        IsPullback (yoneda.map a) (c ≫ C.1.hom.hom) v f.hom ∧
+        IsPullback (yoneda.map a) (c ≫ C.obj.hom.hom) v f.hom ∧
         IsPullback (yoneda.map t) (yoneda.map s) c c ∧
-        IsPullback (yoneda.map b) (yoneda.map t ≫ c ≫ C.1.hom.hom) w f.hom := by
+        IsPullback (yoneda.map b) (yoneda.map t ≫ c ≫ C.obj.hom.hom) w f.hom := by
   -- An étale chart of `Y`, and the restriction of the thickening to it.
-  obtain ⟨Z, ζ, hζS, hζE⟩ := Y.2.exists_atlas
+  obtain ⟨Z, ζ, hζS, hζE⟩ := Y.property.exists_atlas
   have hζI : IsEtale B S hS ζ := isEtale_of_presheaf_etale B S hS hζE
   obtain ⟨J, j, η, hchart, hci, hjsurj⟩ := hJ Z ζ hζI
   have hηE : (AlgebraicGeometry.FormalSpace.etaleProperty B S hS).presheaf η :=
     etalePresheaf_of_isPullback B S hS hchart hζE
   have hηS : (SurjSite B S hS).presheaf η := surjectivePresheaf_of_isPullback B S hS hchart hζS
   -- An étale chart of `C`, and its base change to the chart of the thickening.
-  obtain ⟨U', c', hc'S, hc'E⟩ := C.1.left.2.exists_atlas
-  have hg₀E : (AlgebraicGeometry.FormalSpace.etaleProperty B S hS).presheaf (c' ≫ C.1.hom.hom) :=
+  obtain ⟨U', c', hc'S, hc'E⟩ := C.obj.left.property.exists_atlas
+  have hg₀E : (AlgebraicGeometry.FormalSpace.etaleProperty B S hS).presheaf (c' ≫ C.obj.hom.hom) :=
     presheaf_etale_of_isEtale B S hS
-      (isEtale_comp B S hS (isEtale_of_presheaf_etale B S hS hc'E) C.2)
+      (isEtale_comp B S hS (isEtale_of_presheaf_etale B S hS hc'E) C.property)
   obtain ⟨U, κ, m, hUpb⟩ :
       ∃ (U : BigFppfOver B S hS) (κ : yoneda.obj U ⟶ yoneda.obj J) (m : U ⟶ U'),
-        IsPullback κ (yoneda.map m) η (c' ≫ C.1.hom.hom) :=
-    ⟨_, _, _, hηE.rep.isPullback (c' ≫ C.1.hom.hom)⟩
+        IsPullback κ (yoneda.map m) η (c' ≫ C.obj.hom.hom) :=
+    ⟨_, _, _, hηE.rep.isPullback (c' ≫ C.obj.hom.hom)⟩
   obtain ⟨k, rfl⟩ := yoneda.map_surjective κ
   have hmE : (AlgebraicGeometry.FormalSpace.etaleProperty B S hS).presheaf (yoneda.map m) :=
     etalePresheaf_of_isPullback B S hS hUpb hηE
@@ -176,7 +176,7 @@ theorem C1573.exists_liftedEtalePresentation_charts_of_chart (f : X ⟶ Y)
     etaleSite_presheaf_comp B S hS hmE hc'E
   have hcS : (SurjSite B S hS).presheaf (yoneda.map m ≫ c') :=
     surjSite_presheaf_comp B S hS hmS hc'S
-  have hcw : yoneda.map k ≫ η = (yoneda.map m ≫ c') ≫ C.1.hom.hom :=
+  have hcw : yoneda.map k ≫ η = (yoneda.map m ≫ c') ≫ C.obj.hom.hom :=
     hUpb.w.trans (Category.assoc _ _ _).symm
   obtain ⟨R, s₀, t₀, hker⟩ :
       ∃ (R : BigFppfOver B S hS) (s t : R ⟶ U),
@@ -221,20 +221,20 @@ recorded in the implementation notes. Both inputs hold for the inclusion of a fi
 thickening, which is `AlgebraicGeometry.Space.nonempty_liftedEtalePresentation`, and for the
 inclusion of a thickening of arbitrary order. -/
 theorem C1573.nonempty_liftedEtalePresentation_of_lifting (f : X ⟶ Y) [Mono f.hom]
-    (hJ : ∀ (Z : BigFppfOver B S hS) (ζ : yoneda.obj Z ⟶ Y.1), IsEtale B S hS ζ →
-      ∃ (J : BigFppfOver B S hS) (j : J ⟶ Z) (η : yoneda.obj J ⟶ X.1),
+    (hJ : ∀ (Z : BigFppfOver B S hS) (ζ : yoneda.obj Z ⟶ Y.obj), IsEtale B S hS ζ →
+      ∃ (J : BigFppfOver B S hS) (j : J ⟶ Z) (η : yoneda.obj J ⟶ X.obj),
         IsPullback (yoneda.map j) η ζ f.hom ∧
           _root_.AlgebraicGeometry.IsClosedImmersion ((BigFppfOver.toScheme B S hS).map j) ∧
           Function.Surjective ((BigFppfOver.toScheme B S hS).map j).base)
     (hlift : ∀ {F G H : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}, IsAlgebraicSpace B S hS F →
-      IsAlgebraicSpace B S hS G → ∀ {v : F ⟶ Y.1} {π : H ⟶ F} {q : H ⟶ X.1},
-      IsPullback π q v f.hom → ∀ (w : G ⟶ Y.1), IsEtale B S hS w → ∀ (d : H ⟶ G),
+      IsAlgebraicSpace B S hS G → ∀ {v : F ⟶ Y.obj} {π : H ⟶ F} {q : H ⟶ X.obj},
+      IsPullback π q v f.hom → ∀ (w : G ⟶ Y.obj), IsEtale B S hS w → ∀ (d : H ⟶ G),
       d ≫ w = π ≫ v → ∃! α : F ⟶ G, π ≫ α = d ∧ α ≫ w = v)
     (C : SpacesEtale B S hS X) :
     Nonempty (LiftedEtalePresentation B S hS f C) := by
   have hext : ∀ {F G H : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}, IsAlgebraicSpace B S hS F →
-      IsAlgebraicSpace B S hS G → ∀ {v : F ⟶ Y.1} {π : H ⟶ F} {q : H ⟶ X.1},
-      IsPullback π q v f.hom → ∀ (w : G ⟶ Y.1), IsEtale B S hS w → ∀ (α β : F ⟶ G),
+      IsAlgebraicSpace B S hS G → ∀ {v : F ⟶ Y.obj} {π : H ⟶ F} {q : H ⟶ X.obj},
+      IsPullback π q v f.hom → ∀ (w : G ⟶ Y.obj), IsEtale B S hS w → ∀ (α β : F ⟶ G),
       α ≫ w = v → β ≫ w = v → π ≫ α = π ≫ β → α = β := by
     intro F G H hF hG v π q hpb w hw α β hα hβ h
     obtain ⟨α₀, -, huniq⟩ := hlift hF hG hpb w hw (π ≫ α) (by rw [Category.assoc, hα])
@@ -391,11 +391,11 @@ theorem C1573.nonempty_liftedEtalePresentation_of_lifting (f : X ⟶ Y) [Mono f.
     rw [Category.assoc, hπ₂w]; exact hQ.w
   obtain ⟨ζ₁, hζ₁b, hζ₁x⟩ : ∃ ζ : Q ⟶ yoneda.obj R,
       ζ ≫ yoneda.map b = πQ ≫ yoneda.map (pullback.fst k₁ k₂) ∧
-        ζ ≫ (yoneda.map t ≫ c ≫ C.1.hom.hom) = qQ :=
+        ζ ≫ (yoneda.map t ≫ c ≫ C.obj.hom.hom) = qQ :=
     ⟨hB.lift _ _ hQ₁, hB.lift_fst _ _ hQ₁, hB.lift_snd _ _ hQ₁⟩
   obtain ⟨ζ₂, hζ₂b, hζ₂x⟩ : ∃ ζ : Q ⟶ yoneda.obj R,
       ζ ≫ yoneda.map b = πQ ≫ yoneda.map (pullback.snd k₁ k₂) ∧
-        ζ ≫ (yoneda.map t ≫ c ≫ C.1.hom.hom) = qQ :=
+        ζ ≫ (yoneda.map t ≫ c ≫ C.obj.hom.hom) = qQ :=
     ⟨hB.lift _ _ hQ₂, hB.lift_fst _ _ hQ₂, hB.lift_snd _ _ hQ₂⟩
   have hcross : ζ₁ ≫ yoneda.map t = ζ₂ ≫ yoneda.map s := by
     refine (cancel_mono (yoneda.map a)).1 ?_
@@ -414,8 +414,8 @@ theorem C1573.nonempty_liftedEtalePresentation_of_lifting (f : X ⟶ Y) [Mono f.
   obtain ⟨ζ, hζt, hζs⟩ : ∃ ζ : Q ⟶ yoneda.obj R,
       ζ ≫ yoneda.map t = ζ₂ ≫ yoneda.map t ∧ ζ ≫ yoneda.map s = ζ₁ ≫ yoneda.map s :=
     ⟨hC.lift _ _ hzc, hC.lift_fst _ _ hzc, hC.lift_snd _ _ hzc⟩
-  have hζx : ζ ≫ yoneda.map t ≫ c ≫ C.1.hom.hom = qQ := by
-    rw [← Category.assoc ζ (yoneda.map t) (c ≫ C.1.hom.hom), hζt, Category.assoc]
+  have hζx : ζ ≫ yoneda.map t ≫ c ≫ C.obj.hom.hom = qQ := by
+    rw [← Category.assoc ζ (yoneda.map t) (c ≫ C.obj.hom.hom), hζt, Category.assoc]
     exact hζ₂x
   have hdt : (ζ ≫ yoneda.map b) ≫ w = πQ ≫ yoneda.map (pullback.fst k₁ k₂) ≫ w := by
     rw [Category.assoc, hB.w, ← Category.assoc, hζx]

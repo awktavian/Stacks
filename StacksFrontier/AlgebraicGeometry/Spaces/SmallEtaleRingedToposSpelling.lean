@@ -35,6 +35,9 @@ isomorphisms typed in the ringed-topos spelling.
   composition isomorphisms.
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.additive_smallEtaleRingedToposHom_pushforwardModules
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits

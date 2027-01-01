@@ -31,6 +31,15 @@ nonzero `K`-linear map `K = Γ(𝒪) ⟶ Γ(f_*𝒪_Z)` into a space of dimensio
   for `Z` without points, `Γ(U₀, f_*𝒪_Z) = 0`.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_representedAffineSections
+attribute [local instance] AlgebraicGeometry.Space.isClosedUnderCokernels_quasicoherentSheaves'
+attribute [local instance]
+  AlgebraicGeometry.Space.isClosedUnderKernels_quasicoherentSheaves_schemeUniverse'
+attribute [local instance] AlgebraicGeometry.Space.isIso_representedAffineAssociatedAdjunction_unit
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -38,8 +47,6 @@ open CategoryTheory CategoryTheory.Limits Opposite
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (U : BigFppfOver B S hS)
   [IsAffine ((BigFppfOver.toScheme B S hS).obj U)]
@@ -143,7 +150,7 @@ theorem subsingleton_globalFunctions'_of_structureSharp_eq_zero {Z : AlgebraicSp
     (h : ∀ a, ((structureSharp B S hS f).hom.app (op (idEtaleChart B S hS U₀))).hom a = 0) :
     Subsingleton (globalFunctions' B S hS Z.obj) := by
   have hV : IsIso ((comparisonFunctor B S hS ((schemeSpaceFunctor B S hS).obj U₀)).obj
-      (idEtaleChart B S hS U₀)).1.hom := by
+      (idEtaleChart B S hS U₀)).obj.hom := by
     change IsIso (𝟙 ((schemeSpaceFunctor B S hS).obj U₀)); infer_instance
   have hsm : ∀ a : ToType ((structureRingSheaf B S hS ((schemeSpaceFunctor B S hS).obj U₀)).obj.obj
       (op (idEtaleChart B S hS U₀))), structureMapApp B S hS f (idEtaleChart B S hS U₀) a =
@@ -202,7 +209,7 @@ theorem isIso_structureSharp_of_finrank_le_one
       (SheafOfModules.isQuasicoherentOnSite_unit _) hq h2
     have hs := subsingleton_globalFunctions'_of_structureSharp_eq_zero U₀ f
       (fun a => SheafOfModules.app_eq_zero_of_unitToRestrictScalarsObjUnit_eq_zero _ hu _ a)
-    have := nontrivial_globalFunctions'_of_point Z.2 x
+    have := nontrivial_globalFunctions'_of_point Z.property x
     exact not_subsingleton _ hs
   have := hfin
   have hb := LinearMap.bijective_of_ne_zero_of_finrank_le_one hK hN ℓ.hom hℓ

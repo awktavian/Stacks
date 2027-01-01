@@ -265,7 +265,7 @@ theorem isIso_restrictToChartSchemePullbackComparison_of_forall_isAffineOpen
   Stacks.LeibnizDerivation.isIso_of_isIso_app_basis
     (restrictToChartSchemePullbackComparison B S hS F hF M g)
     (Stacks.LeibnizDerivation.isBasis_affineOpens_le_preimage (chartSchemeMap g))
-    (fun p => h p.1.1 p.1.2 p.2.1 p.2.2.1 p.2.2.2)
+    (fun p => h p.val.1 p.val.2 p.property.1 p.property.2.1 p.property.2.2)
 
 end AlgebraicGeometry.Space
 

@@ -69,10 +69,10 @@ variable {X Y : Scheme.{u}}
 
 /-- **Over an affine open, the sections of `I 𝒪_X` are the ideal `I(U)`.** -/
 theorem mem_idealPowerMultiple_unit_iff (I : X.IdealSheafData) (U : X.affineOpens)
-    (f : Γ(X, U.1)) :
+    (f : Γ(X, U.val)) :
     f ∈ ((Stacks.Algebraization.idealPowerMultiple I 1
-        (SheafOfModules.unit X.ringCatSheaf)).toSubmodule.obj (op U.1) :
-          Submodule Γ(X, U.1) Γ(X, U.1)) ↔ f ∈ I.ideal U := by
+        (SheafOfModules.unit X.ringCatSheaf)).toSubmodule.obj (op U.val) :
+          Submodule Γ(X, U.val) Γ(X, U.val)) ↔ f ∈ I.ideal U := by
   rw [Stacks.Algebraization.idealPowerMultiple_unit_toSubmodule_obj_affine, pow_one]
   exact Iff.rfl
 
@@ -84,7 +84,7 @@ theorem mem_idealPowerMultiple_unit_iff_app_eq_zero (I : X.IdealSheafData) (W : 
     f ∈ (Stacks.Algebraization.idealPowerMultiple I 1
         (SheafOfModules.unit X.ringCatSheaf)).toSubmodule.obj (op W) ↔
       I.subschemeι.app W f = 0 := by
-  have hker : ∀ U : X.affineOpens, I.ideal U = RingHom.ker (I.subschemeι.app U.1).hom := by
+  have hker : ∀ U : X.affineOpens, I.ideal U = RingHom.ker (I.subschemeι.app U.val).hom := by
     intro U
     rw [← Scheme.Hom.ker_apply, Scheme.IdealSheafData.ker_subschemeι]
   have hnat : ∀ (U : X.Opens) (hUW : U ≤ W),
@@ -105,31 +105,31 @@ theorem mem_idealPowerMultiple_unit_iff_app_eq_zero (I : X.IdealSheafData) (W : 
           (SheafOfModules.unit X.ringCatSheaf)).toSubmodule.map_mem (homOfLE hUW).op hf)
     rw [hker, RingHom.mem_ker] at hres
     have h0 := (hnat U hUW).symm.trans hres
-    show I.subscheme.presheaf.germ _ x hx _ = I.subscheme.presheaf.germ _ x hx 0
+    change I.subscheme.presheaf.germ _ x hx _ = I.subscheme.presheaf.germ _ x hx 0
     rw [map_zero, ← TopCat.Presheaf.germ_res_apply I.subscheme.presheaf
       (homOfLE (show I.subschemeι ⁻¹ᵁ U ≤ I.subschemeι ⁻¹ᵁ W from
         fun _ h => hUW h)) x hxU]
-    show I.subscheme.presheaf.germ _ x hxU _ = 0
+    change I.subscheme.presheaf.germ _ x hxU _ = 0
     rw [h0, map_zero]
   · intro hf
     refine mem_of_forall_affineOpens _ _ fun U hU => ?_
-    show X.presheaf.map (homOfLE hU).op f ∈ ((Stacks.Algebraization.idealPowerMultiple
+    change X.presheaf.map (homOfLE hU).op f ∈ ((Stacks.Algebraization.idealPowerMultiple
       I 1 (SheafOfModules.unit X.ringCatSheaf)).toSubmodule.obj
-        (op U.1) : Submodule Γ(X, U.1) Γ(X, U.1))
+        (op U.val) : Submodule Γ(X, U.val) Γ(X, U.val))
     rw [mem_idealPowerMultiple_unit_iff, hker, RingHom.mem_ker]
-    show I.subschemeι.app U.1 (X.presheaf.map (homOfLE hU).op f) = 0
-    refine (hnat U.1 hU).trans ?_
+    change I.subschemeι.app U.val (X.presheaf.map (homOfLE hU).op f) = 0
+    refine (hnat U.val hU).trans ?_
     rw [hf, map_zero]
 
 variable (I : X.IdealSheafData) (c : X ⟶ Y) [QuasiCompact (I.subschemeι ≫ c)]
 
 /-- **Over an affine open of `Y`, a function lies in the ideal of the scheme-theoretic image of
 the subscheme cut out by `I` exactly when its pullback to `X` lies in `I 𝒪_X`.** -/
-theorem mem_ker_ideal_iff (V : Y.affineOpens) (s : Γ(Y, V.1))
-    (t : Γ(SheafOfModules.unit X.ringCatSheaf, c ⁻¹ᵁ V.1)) (ht : t = c.app V.1 s) :
+theorem mem_ker_ideal_iff (V : Y.affineOpens) (s : Γ(Y, V.val))
+    (t : Γ(SheafOfModules.unit X.ringCatSheaf, c ⁻¹ᵁ V.val)) (ht : t = c.app V.val s) :
     s ∈ (I.subschemeι ≫ c).ker.ideal V ↔
       t ∈ (Stacks.Algebraization.idealPowerMultiple I 1
-          (SheafOfModules.unit X.ringCatSheaf)).toSubmodule.obj (op (c ⁻¹ᵁ V.1)) := by
+          (SheafOfModules.unit X.ringCatSheaf)).toSubmodule.obj (op (c ⁻¹ᵁ V.val)) := by
   rw [Scheme.Hom.ker_apply, RingHom.mem_ker]
   refine Iff.trans ?_ (mem_idealPowerMultiple_unit_iff_app_eq_zero I _ t).symm
   subst ht
@@ -168,9 +168,10 @@ theorem exists_idealPowerMultiple_ker_iso_pushforward
       (P.ι ≫ u).val.app V x ∈ N.toSubmodule.obj V := by
     rintro ⟨V⟩ x
     refine mem_of_forall_affineOpens N _ fun W hW => ?_
-    have hx : (P.toSheafOfModules.val.map (homOfLE hW).op x).1 ∈
+    have hx : (P.toSheafOfModules.val.map (homOfLE hW).op x).val ∈
         (I.subschemeι ≫ c).ker.ideal W :=
-      (mem_idealPowerMultiple_unit_iff _ W _).1 (P.toSheafOfModules.val.map (homOfLE hW).op x).2
+      (mem_idealPowerMultiple_unit_iff _ W _).1 (P.toSheafOfModules.val.map (homOfLE hW).op
+          x).property
     have hnat := congrArg (fun g => g.hom x)
       ((P.ι ≫ u).val.naturality (homOfLE hW).op)
     exact (mem_ker_ideal_iff I c W _ _ hnat.symm).1 hx
@@ -181,9 +182,9 @@ theorem exists_idealPowerMultiple_ker_iso_pushforward
     have hnat := congrArg (fun g => g.hom x)
       ((N.ι ≫ inv u).val.naturality (homOfLE hW).op)
     refine (mem_idealPowerMultiple_unit_iff _ W _).2 ?_
-    refine (mem_ker_ideal_iff I c W _ (N.toSheafOfModules.val.map (homOfLE hW).op x).1 ?_).2
-      (N.toSheafOfModules.val.map (homOfLE hW).op x).2
-    exact (hinv W.1 _).symm.trans (congrArg (c.app W.1) hnat)
+    refine (mem_ker_ideal_iff I c W _ (N.toSheafOfModules.val.map (homOfLE hW).op x).val ?_).2
+      (N.toSheafOfModules.val.map (homOfLE hW).op x).property
+    exact (hinv W.val _).symm.trans (congrArg (c.app W.val) hnat)
   let f₁ : P.toSheafOfModules ⟶ N.toSheafOfModules := N.factorThru (P.ι ≫ u) h1
   let f₂ : N.toSheafOfModules ⟶ P.toSheafOfModules := P.factorThru (N.ι ≫ inv u) h2
   have hf₁ : f₁ ≫ N.ι = P.ι ≫ u := N.factorThru_ι _ h1
@@ -561,7 +562,7 @@ theorem range_inter_range_subset_singleton [IsProper (X ↘ Spec (.of k))] {C : 
       exact ⟨ha'C, ha'X⟩
     rw [hC.intersectionWithComplementaryCurveIdeal_eq,
       Scheme.IdealSheafData.coe_support_vanishingIdeal] at hmem
-    show c a' = _
+    change c a' = _
     rw [Set.mem_singleton_iff.mp hmem]
   · exfalso
     have hdisc := AlgebraicGeometry.isDiscrete_preimage_singleton_of_not_subsingleton_range hCdim
@@ -614,7 +615,7 @@ theorem one_le_topologicalKrullDim_of_not_subsingleton (T : Type*) [TopologicalS
       (isGenericPoint_def.mpr (hcon b)))⟩
   refine Order.one_le_krullDim_iff.mpr ⟨⟨closure {p}, isIrreducible_singleton.closure,
     isClosed_closure⟩, ⟨Set.univ, IrreducibleSpace.isIrreducible_univ T, isClosed_univ⟩, ?_⟩
-  exact lt_of_le_of_ne (fun _ _ => Set.mem_univ _) fun he => hp (congrArg (fun S => S.1) he)
+  exact lt_of_le_of_ne (fun _ _ => Set.mem_univ _) fun he => hp (congrArg (fun S => S.carrier) he)
 
 /-- A proper scheme over `k` of dimension at most zero has nonnegative Euler characteristic. -/
 private theorem finsum_finrank_nonneg_of_topologicalKrullDim_le_zero {T : Scheme.{u}}
@@ -658,7 +659,7 @@ theorem subsingleton_range_of_isRationalTail {X Y : Scheme.{u}} [X.Over (Spec (.
         (isField_of_universallyClosed k (D.subschemeι ≫ gY)).toField
       haveI : IsProper D.subscheme.toSpecΓ :=
         Stacks.AlgebraicGeometry.ProperGeomConnected.isProper_toSpecΓ (D.subschemeι ≫ gY)
-      SheafOfModules.IsInvertible D.subscheme.presheaf D.subscheme.ringCatSheaf.2
+      SheafOfModules.IsInvertible D.subscheme.presheaf D.subscheme.ringCatSheaf.property
         (Stacks.Duality.dualizingSheafOverField D.subscheme.toSpecΓ)) :
     (Set.range (C.subschemeι ≫ c)).Subsingleton := by
   by_contra hns
@@ -709,7 +710,7 @@ theorem subsingleton_range_of_isRationalTail {X Y : Scheme.{u}} [X.Over (Spec (.
     · exact Scheme.IdealSheafData.support_antitone inf_le_right hy
   -- `Y' ⊆ Z`
   have hZY' : Z ≤ complementaryCurveIdeal D := by
-    show Z ≤ (Scheme.Opens.ι D.support.compl).ker
+    change Z ≤ (Scheme.Opens.ι D.support.compl).ker
     rw [Scheme.Hom.ker_eq_vanishingIdeal_closure_range,
       ← Scheme.IdealSheafData.le_support_iff_le_vanishingIdeal]
     refine closure_minimal (fun y hy => ?_) Z.support.isClosed
@@ -769,7 +770,7 @@ theorem subsingleton_range_of_isRationalTail {X Y : Scheme.{u}} [X.Over (Spec (.
   obtain ⟨a, b, w, hS⟩ := (Stacks.Curves.dualizingSheafOverField_closedSubcurve_of_isInvertible
     gY hYeq hYdim D hDeq hDdim).2.2.2.2.2.2.2.2.1
   set fD := D.subschemeι ≫ gY
-  let : SheafOfModules.IsInvertible D.subscheme.presheaf D.subscheme.ringCatSheaf.2
+  let : SheafOfModules.IsInvertible D.subscheme.presheaf D.subscheme.ringCatSheaf.property
       ((Scheme.Modules.pullback D.subschemeι).obj (Stacks.Duality.dualizingSheafOverField gY)) :=
     Stacks.Modules.isInvertible_pullback D.subschemeι _
   let : Field Γ(D.subscheme, ⊤) := (isField_of_universallyClosed k fD).toField
@@ -783,7 +784,7 @@ theorem subsingleton_range_of_isRationalTail {X Y : Scheme.{u}} [X.Over (Spec (.
     infer_instance
   have hf : D.subscheme.toSpecΓ ≫ Spec.map (CommRingCat.ofHom (algebraMap k Γ(D.subscheme, ⊤))) =
       D.subschemeι ≫ (Y ↘ Spec (.of k)) := by
-    show D.subscheme.toSpecΓ ≫ Spec.map ((Scheme.ΓSpecIso (.of k)).inv ≫ fD.appTop) = fD
+    change D.subscheme.toSpecΓ ≫ Spec.map ((Scheme.ΓSpecIso (.of k)).inv ≫ fD.appTop) = fD
     rw [Spec.map_comp, ← Category.assoc, ← Scheme.toSpecΓ_naturality]
     simp
   have hdeg := invertibleCurveDegree_eq_sub_two_mul_of_shortExact D hDdim.le
@@ -826,7 +827,7 @@ theorem exists_comp_eq_of_isIteratedContractionOfRationalTails {X X₁ Y : Schem
         (isField_of_universallyClosed k (D.subschemeι ≫ gY)).toField
       haveI : IsProper D.subscheme.toSpecΓ :=
         Stacks.AlgebraicGeometry.ProperGeomConnected.isProper_toSpecΓ (D.subschemeι ≫ gY)
-      SheafOfModules.IsInvertible D.subscheme.presheaf D.subscheme.ringCatSheaf.2
+      SheafOfModules.IsInvertible D.subscheme.presheaf D.subscheme.ringCatSheaf.property
         (Stacks.Duality.dualizingSheafOverField D.subscheme.toSpecΓ)) :
     ∃ c' : X₁ ⟶ Y, t ≫ c' = c ∧ IsStableContraction f₁ gY c' := by
   induction hseq with

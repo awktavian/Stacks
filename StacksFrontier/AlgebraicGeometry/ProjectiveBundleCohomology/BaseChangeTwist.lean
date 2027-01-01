@@ -122,8 +122,8 @@ public theorem fibreMap_congr_hom {ψ ψ' : 𝒜 →+*ᵍ ℬ} (hψ : Homogeneou
     (e : ψ = ψ') {n : ℤ} (Y : (AlgebraicGeometry.Proj 𝒜).Opens)
     (s : (twistingSheaf 𝒜 n).val.obj (op Y)) (y : ProjectiveSpectrum ℬ)
     (hy : ProjectiveSpectrum.comapFun ψ hψ y ∈ Y) (hy' : ProjectiveSpectrum.comapFun ψ' hψ' y ∈ Y) :
-    Stacks.ProjTwistComparison.fibreMap ψ hψ y (s.1 ⟨_, hy⟩) =
-      Stacks.ProjTwistComparison.fibreMap ψ' hψ' y (s.1 ⟨_, hy'⟩) := by
+    Stacks.ProjTwistComparison.fibreMap ψ hψ y (s.val ⟨_, hy⟩) =
+      Stacks.ProjTwistComparison.fibreMap ψ' hψ' y (s.val ⟨_, hy'⟩) := by
   subst e
   rfl
 
@@ -131,8 +131,6 @@ end Congr
 
 section Theta
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 open Stacks.AlgebraicGeometry.RelativeProj Stacks.AlgebraicGeometry.RelativeProjTwists
 open AlgebraicGeometry.ProjectiveSpectrum.Proj
@@ -233,11 +231,11 @@ public theorem thetaChart_apply (U : X.Opens) (hU : IsAffineOpen U) (W : X'.Open
     (y : ((relativeProj (schemeSheafGradedAlgebra E' hqc')).chart W hW ⁻¹ᵁ
       (bundleBaseChange g E hqc E' hqc' hE ⁻¹ᵁ V) :
         (AlgebraicGeometry.Proj ((schemeSheafGradedAlgebra E' hqc').grading W)).Opens)) :
-    ((thetaChart g E hqc E' hqc' hE D U hU W hW h n).val.app (op V) x).1 y =
+    ((thetaChart g E hqc E' hqc' hE D U hU W hW h n).val.app (op V) x).val y =
       Stacks.ProjTwistComparison.fibreMap (bundleChartRingHom g E hqc E' hqc' hE U W hW h)
-        (irrelevant_le_bundleChartRingHom g E hqc E' hqc' hE U hU W hW h) y.1
-        (((chartPush D U hU n).val.app (op V) x).1
-          ⟨_, chartBC_mem g E hqc E' hqc' hE U hU W hW h V y.1 y.2⟩) :=
+        (irrelevant_le_bundleChartRingHom g E hqc E' hqc' hE U hU W hW h) y.val
+        (((chartPush D U hU n).val.app (op V) x).val
+          ⟨_, chartBC_mem g E hqc E' hqc' hE U hU W hW h V y.val y.property⟩) :=
   rfl
 
 /-- **The local values of the comparison agree on overlaps**, for nested pairs of affine opens. -/
@@ -245,15 +243,14 @@ public theorem thetaLoc_res {U₁ U₂ : X.Opens} (hU₁ : IsAffineOpen U₁) (h
     (hU : U₂ ≤ U₁) {W₁ W₂ : X'.Opens} (hW₁ : IsAffineOpen W₁) (hW₂ : IsAffineOpen W₂)
     (hW : W₂ ≤ W₁) (h₁ : W₁ ≤ g ⁻¹ᵁ U₁) (h₂ : W₂ ≤ g ⁻¹ᵁ U₂) (n : ℤ)
     (V : (relativeProj (schemeSheafGradedAlgebra E hqc)).scheme.Opens)
-    (hV : V ≤ (relativeProj (schemeSheafGradedAlgebra E hqc)).toBase ⁻¹ᵁ U₂)
     (x : (D.algebra.piece n).val.obj (op V)) :
     (D'.algebra.piece n).val.map (homOfLE (inf_le_inf_left _ (fun _ hz => hW hz))).op
         (thetaLoc g E hqc E' hqc' hE D D' U₁ hU₁ W₁ hW₁ h₁ n V x) =
       thetaLoc g E hqc E' hqc' hE D D' U₂ hU₂ W₂ hW₂ h₂ n V x := by
   refine (bijective_chartPush D' W₂ hW₂ n _ inf_le_right).1 ?_
   refine Subtype.ext (funext fun z => ?_)
-  refine (chartPush_apply_of_le _ hW hW₂ hW₁ D' n _ inf_le_right _ z).trans ?_
-  refine Eq.trans ?_ (congrArg (fun s => s.1 z)
+  refine (chartPush_apply_of_le _ hW hW₂ hW₁ D' n _ _ z).trans ?_
+  refine Eq.trans ?_ (congrArg (fun s => s.val z)
     (chartPush_thetaLoc g E hqc E' hqc' hE D D' U₂ hU₂ W₂ hW₂ h₂ n V x).symm)
   have e1 := PresheafOfModules.naturality_apply (chartPush D' W₁ hW₁ n).val
     (homOfLE (inf_le_inf_left _ (fun _ hz => hW hz) :
@@ -268,22 +265,22 @@ public theorem thetaLoc_res {U₁ U₂ : X.Opens} (hU₁ : IsAffineOpen U₁) (h
   refine (Stacks.ProjTwistComparison.fibreMap_comp _ _ _ _
     (HomogeneousIdeal.irrelevant_le_map_comp
       (irrelevant_le_bundleChartRingHom g E hqc E' hqc' hE U₁ hU₁ W₁ hW₁ h₁)
-      (irrelevant_le_res _ hW hW₂ hW₁)) z.1 _).symm.trans ?_
+      (irrelevant_le_res _ hW hW₂ hW₁)) z.val _).symm.trans ?_
   refine Eq.trans ?_ (thetaChart_apply g E hqc E' hqc' hE D U₂ hU₂ W₂ hW₂ h₂ n V x
-    ⟨z.1, ?_⟩).symm
+    ⟨z.val, ?_⟩).symm
   rotate_left
-  · exact z.2.1
-  refine Eq.trans ?_ (congrArg _ (chartPush_apply_of_le _ hU hU₂ hU₁ D n V hV x ⟨_, ?_⟩).symm)
+  · exact z.property.1
+  refine Eq.trans ?_ (congrArg _ (chartPush_apply_of_le _ hU hU₂ hU₁ D n V x ⟨_, ?_⟩).symm)
   rotate_left
-  · exact chartBC_mem g E hqc E' hqc' hE U₂ hU₂ W₂ hW₂ h₂ V z.1 z.2.1
+  · exact chartBC_mem g E hqc E' hqc' hE U₂ hU₂ W₂ hW₂ h₂ V z.val z.property.1
   refine Eq.trans ?_ (Stacks.ProjTwistComparison.fibreMap_comp _ _ _ _
     (HomogeneousIdeal.irrelevant_le_map_comp (irrelevant_le_res _ hU hU₂ hU₁)
-      (irrelevant_le_bundleChartRingHom g E hqc E' hqc' hE U₂ hU₂ W₂ hW₂ h₂)) z.1 _)
+      (irrelevant_le_bundleChartRingHom g E hqc E' hqc' hE U₂ hU₂ W₂ hW₂ h₂)) z.val _)
   exact fibreMap_congr_hom _ _ (res_comp_bundleChartRingHom g E hqc E' hqc' hE hU hW hW₁ hW₂ h₁ h₂)
     _ _ _ _ _
 
 /-- The affine opens of `X'` lying over an affine open `U` of `X`. -/
-public abbrev OverIdx (U : X.Opens) : Type u := {W : X'.affineOpens // W.1 ≤ g ⁻¹ᵁ U}
+public abbrev OverIdx (U : X.Opens) : Type u := {W : X'.affineOpens // W.val ≤ g ⁻¹ᵁ U}
 
 /-- The parts of the inverse image of an open over the affine opens of `X'` lying over `U` cover
 it. -/
@@ -292,7 +289,7 @@ public theorem le_iSup_overIdx (U : X.Opens)
     (hV : V ≤ (relativeProj (schemeSheafGradedAlgebra E hqc)).toBase ⁻¹ᵁ U) :
     bundleBaseChange g E hqc E' hqc' hE ⁻¹ᵁ V ≤ ⨆ i : OverIdx g U,
       bundleBaseChange g E hqc E' hqc' hE ⁻¹ᵁ V ⊓
-        (relativeProj (schemeSheafGradedAlgebra E' hqc')).toBase ⁻¹ᵁ i.1.1 := by
+        (relativeProj (schemeSheafGradedAlgebra E' hqc')).toBase ⁻¹ᵁ i.val.val := by
   intro p hp
   have hg : (relativeProj (schemeSheafGradedAlgebra E' hqc')).toBase.base p ∈ g ⁻¹ᵁ U := by
     have h1 : p ∈ (bundleBaseChange g E hqc E' hqc' hE ≫
@@ -310,44 +307,48 @@ variable (U : X.Opens) (hU : IsAffineOpen U) (n : ℤ)
 /-- The local values over the affine opens lying over `U`. -/
 public abbrev thetaLocFam (i : OverIdx g U) :
     (D'.algebra.piece n).val.obj (op (bundleBaseChange g E hqc E' hqc' hE ⁻¹ᵁ V ⊓
-      (relativeProj (schemeSheafGradedAlgebra E' hqc')).toBase ⁻¹ᵁ i.1.1)) :=
-  thetaLoc g E hqc E' hqc' hE D D' U hU i.1.1 i.1.2 i.2 n V x
+      (relativeProj (schemeSheafGradedAlgebra E' hqc')).toBase ⁻¹ᵁ i.val.val)) :=
+  thetaLoc g E hqc E' hqc' hE D D' U hU i.val.val i.val.property i.property n V x
 
-include hV in
 /-- The local values over the affine opens lying over `U` agree on overlaps. -/
 public theorem thetaLocFam_compat (k l : OverIdx g U) :
     (D'.algebra.piece n).val.resLE inf_le_left (thetaLocFam g E hqc E' hqc' hE D D' U hU n V x k) =
       (D'.algebra.piece n).val.resLE inf_le_right
         (thetaLocFam g E hqc E' hqc' hE D D' U hU n V x l) := by
   let O := (bundleBaseChange g E hqc E' hqc' hE ⁻¹ᵁ V ⊓
-      (relativeProj (schemeSheafGradedAlgebra E' hqc')).toBase ⁻¹ᵁ k.1.1) ⊓
+      (relativeProj (schemeSheafGradedAlgebra E' hqc')).toBase ⁻¹ᵁ k.val.val) ⊓
       (bundleBaseChange g E hqc E' hqc' hE ⁻¹ᵁ V ⊓
-      (relativeProj (schemeSheafGradedAlgebra E' hqc')).toBase ⁻¹ᵁ l.1.1)
+      (relativeProj (schemeSheafGradedAlgebra E' hqc')).toBase ⁻¹ᵁ l.val.val)
   refine TopCat.Sheaf.eq_of_locally_eq_of_isSheafPresheaf (D'.algebra.piece n).isSheaf
-    (fun m : {m : OverIdx g U // m.1.1 ≤ k.1.1 ⊓ l.1.1} => O ⊓
-      (relativeProj (schemeSheafGradedAlgebra E' hqc')).toBase ⁻¹ᵁ m.1.1.1)
+    (fun m : {m : OverIdx g U // m.val.val ≤ k.val.val ⊓ l.val.val} => O ⊓
+      (relativeProj (schemeSheafGradedAlgebra E' hqc')).toBase ⁻¹ᵁ m.val.val.val)
     (fun _ => inf_le_left) ?_ fun m => ?_
   · intro p hp
     have hp' := hp
     obtain ⟨⟨hpV, hpk⟩, -, hpl⟩ := hp'
     obtain ⟨W, hW, hpW, hWkl⟩ := TopologicalSpace.Opens.isBasis_iff_nbhd.mp X'.isBasis_affineOpens
-      (show (relativeProj (schemeSheafGradedAlgebra E' hqc')).toBase.base p ∈ k.1.1 ⊓ l.1.1 from
+      (show (relativeProj (schemeSheafGradedAlgebra E' hqc')).toBase.base p ∈ k.val.val ⊓
+          l.val.val from
         ⟨hpk, hpl⟩)
     exact TopologicalSpace.Opens.mem_iSup.mpr
-      ⟨⟨⟨⟨W, hW⟩, hWkl.trans (inf_le_left.trans k.2)⟩, hWkl⟩, hp, hpW⟩
-  · have key : ∀ (j : OverIdx g U) (hmj : m.1.1.1 ≤ j.1.1) (hj : O ⊓
-        (relativeProj (schemeSheafGradedAlgebra E' hqc')).toBase ⁻¹ᵁ m.1.1.1 ≤
+      ⟨⟨⟨⟨W, hW⟩, hWkl.trans (inf_le_left.trans k.property)⟩, hWkl⟩, hp, hpW⟩
+  · have key : ∀ (j : OverIdx g U) (hmj : m.val.val.val ≤ j.val.val) (hj : O ⊓
+        (relativeProj (schemeSheafGradedAlgebra E' hqc')).toBase ⁻¹ᵁ m.val.val.val ≤
         bundleBaseChange g E hqc E' hqc' hE ⁻¹ᵁ V ⊓
-          (relativeProj (schemeSheafGradedAlgebra E' hqc')).toBase ⁻¹ᵁ j.1.1),
+          (relativeProj (schemeSheafGradedAlgebra E' hqc')).toBase ⁻¹ᵁ j.val.val),
         (D'.algebra.piece n).val.resLE hj (thetaLocFam g E hqc E' hqc' hE D D' U hU n V x j) =
           (D'.algebra.piece n).val.resLE
             (inf_le_inf_right _ (inf_le_left.trans inf_le_left))
-            (thetaLoc g E hqc E' hqc' hE D D' U hU m.1.1.1 m.1.1.2 m.1.2 n V x) := fun j hmj hj =>
+            (thetaLoc g E hqc E' hqc' hE D D' U hU m.val.val.val m.val.val.property m.val.property n
+                V x) := fun j hmj hj =>
       ((D'.algebra.piece n).val.resLE_resLE (inf_le_inf_left _ fun _ hz => hmj hz) _ _).symm.trans
-        (congrArg _ (thetaLoc_res g E hqc E' hqc' hE D D' hU hU le_rfl j.1.2 m.1.1.2 hmj j.2
-          m.1.2 n V hV x))
+        (congrArg _
+            (thetaLoc_res g E hqc E' hqc' hE D D' hU hU le_rfl j.val.property m.val.val.property hmj
+            j.property
+          m.val.property n V x))
     rw [(D'.algebra.piece n).val.resLE_resLE, (D'.algebra.piece n).val.resLE_resLE]
-    exact (key k (m.2.trans inf_le_left) _).trans (key l (m.2.trans inf_le_right) _).symm
+    exact (key k (m.property.trans inf_le_left) _).trans (key l
+        (m.property.trans inf_le_right) _).symm
 
 omit hV in
 /-- The local value is additive. -/
@@ -367,7 +368,7 @@ public def thetaGlue :
   (TopCat.Sheaf.existsUnique_gluing_of_isSheafPresheaf (D'.algebra.piece n).isSheaf _
     (fun _ => inf_le_left) (le_iSup_overIdx g E hqc E' hqc' hE U V hV)
     (thetaLocFam g E hqc E' hqc' hE D D' U hU n V x)
-    (thetaLocFam_compat g E hqc E' hqc' hE D D' U hU n V hV x)).choose
+    (thetaLocFam_compat g E hqc E' hqc' hE D D' U hU n V x)).choose
 
 /-- The glued comparison restricts to the local values. -/
 public theorem resLE_thetaGlue (i : OverIdx g U) :
@@ -376,7 +377,7 @@ public theorem resLE_thetaGlue (i : OverIdx g U) :
   (TopCat.Sheaf.existsUnique_gluing_of_isSheafPresheaf (D'.algebra.piece n).isSheaf _
     (fun _ => inf_le_left) (le_iSup_overIdx g E hqc E' hqc' hE U V hV)
     (thetaLocFam g E hqc E' hqc' hE D D' U hU n V x)
-    (thetaLocFam_compat g E hqc E' hqc' hE D D' U hU n V hV x)).choose_spec.1 i
+    (thetaLocFam_compat g E hqc E' hqc' hE D D' U hU n V x)).choose_spec.1 i
 
 /-- The glued comparison is determined by its restrictions. -/
 public theorem eq_thetaGlue
@@ -412,8 +413,9 @@ public theorem thetaLoc_resLE (W : X'.Opens) (hW : IsAffineOpen W) (h : W ≤ g 
   refine Subtype.ext (funext fun z => ?_)
   refine (congrFun (congrArg Subtype.val e1) z).trans ?_
   refine Eq.trans ?_ (congrFun (congrArg Subtype.val e3) z).symm
-  refine Eq.trans ?_ (congrFun (congrArg Subtype.val e2) ⟨z.1, hV₁ z.2.1, z.2.2⟩).symm
-  exact congrFun (congrArg Subtype.val e4) ⟨z.1, z.2.1⟩
+  refine Eq.trans ?_ (congrFun (congrArg Subtype.val e2)
+      ⟨z.val, hV₁ z.property.1, z.property.2⟩).symm
+  exact congrFun (congrArg Subtype.val e4) ⟨z.val, z.property.1⟩
 
 end Theta
 

@@ -104,29 +104,29 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 section HomOfLe
 
-variable {X : AlgebraicSpaces B S hS} (Y Z : ClosedSubspaces B S hS X.1)
+variable {X : AlgebraicSpaces B S hS} (Y Z : ClosedSubspaces B S hS X.obj)
 
 /-- **The inclusion `𝓘_Y ⊆ 𝓘_Z` of defining ideal sheaves of a chain of closed subspaces.**  For
 `Z ⊆ Y` the defining ideal sheaf of `Y` is contained in that of `Z`, by the inclusion-reversal
 clause of [Stacks Project, Tag 03MB]
 (`AlgebraicGeometry.Space.definingIdealSheaf_antitone`), so the inclusion of `𝓘_Y` into `𝒪_X`
 factors through `𝓘_Z`. -/
-def definingIdealSheafHomOfLe (hZY : Z.1 ≤ Y.1) :
+def definingIdealSheafHomOfLe (hZY : Z.val ≤ Y.val) :
     (definingIdealSheaf B S hS X Y).toSheafOfModules ⟶
       (definingIdealSheaf B S hS X Z).toSheafOfModules :=
   (definingIdealSheaf B S hS X Z).factorThru (definingIdealSheaf B S hS X Y).ι
-    fun U x ↦ definingIdealSheaf_antitone B S hS X Z Y hZY U x.2
+    fun U x ↦ definingIdealSheaf_antitone B S hS X Z Y hZY U x.property
 
 /-- The inclusion of defining ideal sheaves is compatible with their inclusions into `𝒪_X`. -/
 @[reassoc]
-theorem definingIdealSheafHomOfLe_comp_ι (hZY : Z.1 ≤ Y.1) :
+theorem definingIdealSheafHomOfLe_comp_ι (hZY : Z.val ≤ Y.val) :
     definingIdealSheafHomOfLe B S hS Y Z hZY ≫ (definingIdealSheaf B S hS X Z).ι =
       (definingIdealSheaf B S hS X Y).ι :=
   (definingIdealSheaf B S hS X Z).factorThru_ι _ _
 
 /-- The inclusion of defining ideal sheaves is a monomorphism, its composite with the
 monomorphism `𝓘_Z ⊆ 𝒪_X` being the monomorphism `𝓘_Y ⊆ 𝒪_X`. -/
-theorem mono_definingIdealSheafHomOfLe (hZY : Z.1 ≤ Y.1) :
+theorem mono_definingIdealSheafHomOfLe (hZY : Z.val ≤ Y.val) :
     Mono (definingIdealSheafHomOfLe B S hS Y Z hZY) :=
   mono_of_mono_fac (definingIdealSheafHomOfLe_comp_ι B S hS Y Z hZY)
 
@@ -136,10 +136,10 @@ end HomOfLe
 
 section Transpose
 
-variable {X X' : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
-    (Z' : ClosedSubspaces B S hS X'.1) (g : X ⟶ X')
-    (f : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS))
+variable {X X' : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
+    (Z' : ClosedSubspaces B S hS X'.obj) (g : X ⟶ X')
+    (f : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS))
     (hsq : subspaceInclusion B S hS X Z ≫ g = f ≫ subspaceInclusion B S hS X' Z')
 
 /-- **The transpose of the map of defining ideal sheaves, read inside the structure sheaf.**  The
@@ -174,11 +174,11 @@ end Transpose
 
 section Kernel
 
-variable {X : AlgebraicSpaces B S hS} (Y Z : ClosedSubspaces B S hS X.1) (hZY : Z.1 ≤ Y.1)
-    (W : ClosedSubspaces B S hS (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS).1)
-    (p : (⟨W.1.toFunctor, W.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS))
-    (hsq : subspaceInclusion B S hS (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS) W ≫
+variable {X : AlgebraicSpaces B S hS} (Y Z : ClosedSubspaces B S hS X.obj) (hZY : Z.val ≤ Y.val)
+    (W : ClosedSubspaces B S hS (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS).obj)
+    (p : (⟨W.val.toFunctor, W.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS))
+    (hsq : subspaceInclusion B S hS (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS) W ≫
         subspaceInclusion B S hS X Y =
       p ≫ subspaceInclusion B S hS X Z)
 
@@ -195,20 +195,21 @@ the identity of `Y`. -/
 theorem modulePullback_definingIdealSheaf_ι_comp_structureModulePullbackMap :
     (show (modulePullback B S hS (subspaceInclusion B S hS X Y)).obj
           (definingIdealSheaf B S hS X Y).toSheafOfModules ⟶
-        (show Modules.{u, u} B S hS (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS).1
-            (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS).2 from
+        (show Modules.{u, u} B S hS (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS).obj
+            (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS).property from
           SheafOfModules.unit
-            (structureRingSheaf B S hS (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS))) from
+            (structureRingSheaf B S hS
+                (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS))) from
       (modulePullback B S hS (subspaceInclusion B S hS X Y)).map
           (definingIdealSheaf B S hS X Y).ι ≫
         structureModulePullbackMap B S hS (subspaceInclusion B S hS X Y)) = 0 := by
-  let T : ClosedSubspaces B S hS (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS).1 :=
-    ⟨⊤, isClosedSubspace_top B S hS (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS)⟩
+  let T : ClosedSubspaces B S hS (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS).obj :=
+    ⟨⊤, isClosedSubspace_top B S hS (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS)⟩
   have hzero := idealSheafMap_eq_zero_of_factorization B S hS T Y (subspaceInclusion B S hS X Y)
-    (subspaceInclusion B S hS (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS) T) rfl
-    (𝟙 (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS)) (Category.id_comp _)
+    (subspaceInclusion B S hS (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS) T) rfl
+    (𝟙 (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS)) (Category.id_comp _)
   exact (idealSheafMap_comp_definingIdealSheaf_ι B S hS T Y (subspaceInclusion B S hS X Y)
-    (subspaceInclusion B S hS (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS) T)
+    (subspaceInclusion B S hS (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS) T)
     rfl).symm.trans ((congrArg (· ≫ _) hzero).trans zero_comp)
 
 /-- The inverse image along `j` of the inclusion `𝓘_Y ⊆ 𝓘_Z`, followed by the map
@@ -220,15 +221,16 @@ inverse image of the inclusion `𝓘_Y ⊆ 𝒪_X` read in `𝒪_Y`, which is ze
 theorem modulePullback_definingIdealSheafHomOfLe_comp_idealSheafMap :
     (show (modulePullback B S hS (subspaceInclusion B S hS X Y)).obj
           (definingIdealSheaf B S hS X Y).toSheafOfModules ⟶
-        (show Modules.{u, u} B S hS (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS).1
-            (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS).2 from
-          (definingIdealSheaf B S hS (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS)
+        (show Modules.{u, u} B S hS (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS).obj
+            (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS).property from
+          (definingIdealSheaf B S hS (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS)
             W).toSheafOfModules) from
       (modulePullback B S hS (subspaceInclusion B S hS X Y)).map
           (definingIdealSheafHomOfLe B S hS Y Z hZY) ≫
         idealSheafMap B S hS W Z (subspaceInclusion B S hS X Y) p hsq) = 0 := by
   refine (cancel_mono
-    (definingIdealSheaf B S hS (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS) W).ι).mp ?_
+    (definingIdealSheaf B S hS (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS)
+        W).ι).mp ?_
   refine Eq.trans (Category.assoc _ _ _) ?_
   refine Eq.trans (congrArg (fun m ↦ _ ≫ m)
     (idealSheafMap_comp_definingIdealSheaf_ι B S hS W Z

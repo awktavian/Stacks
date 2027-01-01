@@ -135,6 +135,16 @@ in quasi-coherent modules: [Stacks, Tag 07Q9] is
 * [Stacks Project, Tag 014A](https://stacks.math.columbia.edu/tag/014A)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyBigAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyOpensAddCommGrpCat
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated AlgebraicGeometry
@@ -211,7 +221,7 @@ exact `Φ`, read through the two coherence isomorphisms out of which
 theorem isIso_homologyFunctor_singleRightDerivedUnit_app [PreservesFiniteLimits Φ] (M : A) :
     IsIso ((DerivedCategory.Plus.homologyFunctor B 0).map ((singleRightDerivedUnit Φ).app M)) := by
   have := (Functor.isZero_and_preservesFiniteLimits_and_isIso_iff_preservesFiniteLimits
-    Φ Φ.rightDerivedFunctorPlus Φ.rightDerivedFunctorPlusUnit).2.2.2 ‹_› M
+    Φ Φ.rightDerivedFunctorPlus Φ.rightDerivedFunctorPlusUnith).2.2.2 ‹_› M
   rw [singleRightDerivedUnit_app, Functor.map_comp, Functor.map_comp]
   infer_instance
 
@@ -291,7 +301,8 @@ open Stacks.Cohomology
 section Annihilation
 
 variable (S' : GlobalCrystallineSituation.{u})
-  [HasDerivedCategory.{w'} (Sheaf (opensTopology S') AddCommGrpCat.{u + 1})]
+  [haveI := instHasSheafifyOpensAddCommGrpCat S';
+    HasDerivedCategory.{w'} (Sheaf (opensTopology S') AddCommGrpCat.{u + 1})]
 
 /-- **One distinguished triangle suffices for `Annihilation07Q9`.**  Fix a distinguished triangle
 `A ⟶ B ⟶ E₀ ⟶ A⟦1⟧` on `α`.  Then `α` satisfies the conclusion of [Stacks, Tag 07Q9] — the
@@ -304,13 +315,16 @@ the same morphism are isomorphic by `CategoryTheory.Pretriangulated.isoTriangleO
 with the identity on the first two terms — this is the five lemma of [Stacks, Tag 014A] — and
 `q • 𝟙` vanishing is invariant under isomorphism. -/
 theorem annihilation07Q9_iff_of_distTriang (q : ℕ)
-    {A B E₀ : DerivedCategory.Plus (Sheaf (opensTopology S') AddCommGrpCat.{u + 1})}
+    {A B E₀ : haveI := instHasSheafifyOpensAddCommGrpCat S';
+      DerivedCategory.Plus (Sheaf (opensTopology S') AddCommGrpCat.{u + 1})}
     (α : A ⟶ B) (v₀ : B ⟶ E₀) (w₀ : E₀ ⟶ A⟦(1 : ℤ)⟧)
-    (hT₀ : Triangle.mk α v₀ w₀ ∈
+    (hT₀ : haveI := instHasSheafifyOpensAddCommGrpCat S'; Triangle.mk α v₀ w₀ ∈
       distTriang (DerivedCategory.Plus (Sheaf (opensTopology S') AddCommGrpCat.{u + 1}))) :
+    haveI := instHasSheafifyOpensAddCommGrpCat S'
     Annihilation07Q9 S' q α ↔
       ∀ j : ℤ, (q : ℤ) • 𝟙 ((DerivedCategory.Plus.homologyFunctor
         (Sheaf (opensTopology S') AddCommGrpCat.{u + 1}) j).obj E₀) = 0 :=
+  haveI := instHasSheafifyOpensAddCommGrpCat S'
   ⟨fun h j => h E₀ v₀ w₀ hT₀ j, fun h E v wE hT j =>
     Stacks.Algebraization.smul_id_eq_zero_of_iso (q : ℤ)
       ((DerivedCategory.Plus.homologyFunctor
@@ -321,8 +335,10 @@ theorem annihilation07Q9_iff_of_distTriang (q : ℕ)
 /-- **`Annihilation07Q9` is implied by the existence of one cone with `q`-annihilated cohomology
 sheaves.**  The form in which a proof of [Stacks, Tag 07Q9] would supply it. -/
 theorem annihilation07Q9_of_exists (q : ℕ)
-    {A B : DerivedCategory.Plus (Sheaf (opensTopology S') AddCommGrpCat.{u + 1})} (α : A ⟶ B)
-    (h : ∃ (E₀ : DerivedCategory.Plus (Sheaf (opensTopology S') AddCommGrpCat.{u + 1}))
+    {A B : haveI := instHasSheafifyOpensAddCommGrpCat S';
+      DerivedCategory.Plus (Sheaf (opensTopology S') AddCommGrpCat.{u + 1})} (α : A ⟶ B)
+    (h : haveI := instHasSheafifyOpensAddCommGrpCat S';
+      ∃ (E₀ : DerivedCategory.Plus (Sheaf (opensTopology S') AddCommGrpCat.{u + 1}))
       (v₀ : B ⟶ E₀) (w₀ : E₀ ⟶ A⟦(1 : ℤ)⟧),
       Triangle.mk α v₀ w₀ ∈
           distTriang (DerivedCategory.Plus (Sheaf (opensTopology S') AddCommGrpCat.{u + 1})) ∧
@@ -342,8 +358,10 @@ variable (S S' : GlobalCrystallineSituation.{u}) (fS : S.S ⟶ S'.S) (fX : S.X �
   (hf : S.toClosedFiber ≫ DividedPowerScheme.closedFiberMap fS = fX ≫ S'.toClosedFiber)
   [HasDerivedCategory.{w} (Sheaf (smallTopology S) AddCommGrpCat.{u + 1})]
   [HasDerivedCategory.{w} (Sheaf (smallTopology S') AddCommGrpCat.{u + 1})]
-  [HasDerivedCategory.{w'} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})]
-  [HasDerivedCategory.{w'} (Sheaf (opensTopology S') AddCommGrpCat.{u + 1})]
+  [haveI := instHasSheafifyOpensAddCommGrpCat S;
+    HasDerivedCategory.{w'} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})]
+  [haveI := instHasSheafifyOpensAddCommGrpCat S';
+    HasDerivedCategory.{w'} (Sheaf (opensTopology S') AddCommGrpCat.{u + 1})]
 
 /-- **`ℋ^0 ∘ Ru_{X/S, *}` on a sheaf placed in degree zero is the underived `u_{X/S, *}`**, in the
 form a monomorphism hypothesis consumes it.  This is `R^0u_{X/S, *} ≅ u_{X/S, *}`
@@ -351,6 +369,7 @@ form a monomorphism hypothesis consumes it.  This is `R^0u_{X/S, *} ≅ u_{X/S, 
 adjoint and hence left exact. -/
 theorem mono_homologyFunctor_derivedZariskiDirectImage_map_iff
     {F G : Sheaf (smallTopology S') AddCommGrpCat.{u + 1}} (g : F ⟶ G) :
+    haveI := instHasSheafifyOpensAddCommGrpCat S'
     Mono ((DerivedCategory.Plus.homologyFunctor
         (Sheaf (opensTopology S') AddCommGrpCat.{u + 1}) 0).map
       ((derivedZariskiDirectImage S').map g)) ↔ Mono ((zariskiDirectImage S').map g) := by
@@ -359,10 +378,13 @@ theorem mono_homologyFunctor_derivedZariskiDirectImage_map_iff
   refine ⟨fun h => ?_, fun _ => ?_⟩
   · have : Mono ((higherZariskiDirectImage S' 0).map g) := h
     rw [← NatIso.naturality_1 e g]
-    infer_instance
-  · show Mono ((higherZariskiDirectImage S' 0).map g)
+    exact @mono_comp _ _ _ _ _ _ (@IsIso.mono_of_iso _ _ _ _ _ (e.app F).isIso_inv) _
+      (@mono_comp _ _ _ _ _ _ this _ (@IsIso.mono_of_iso _ _ _ _ _ (e.app G).isIso_hom))
+  · change Mono ((higherZariskiDirectImage S' 0).map g)
     rw [← NatIso.naturality_1 e.symm g]
-    infer_instance
+    exact @mono_comp _ _ _ _ _ _ (@IsIso.mono_of_iso _ _ _ _ _ (e.symm.app F).isIso_inv) _
+      (@mono_comp _ _ _ _ _ _ ‹Mono ((zariskiDirectImage S').map g)› _
+        (@IsIso.mono_of_iso _ _ _ _ _ (e.symm.app G).isIso_hom))
 
 include hf
 
@@ -376,6 +398,7 @@ nothing is gained or lost by forming the comparison with the canonical
 theorem mono_homologyMap_derivedZariskiComparison_iff
     (sq : CrisZariskiSquare S S' fS fX hf)
     (F : Sheaf (smallTopology S') AddCommGrpCat.{u + 1}) :
+    haveI := instHasSheafifyOpensAddCommGrpCat S'
     Mono ((DerivedCategory.homologyFunctor
         (Sheaf (opensTopology S') AddCommGrpCat.{u + 1}) 0).map (DerivedCategory.Plus.ι.map
       (derivedZariskiComparison S S' fS fX hf sq F))) ↔
@@ -423,6 +446,7 @@ theorem mono_homologyMap_derivedZariskiComparison_of_mono_crisUnit
     (sq : CrisZariskiSquare S S' fS fX hf)
     (F : Sheaf (smallTopology S') AddCommGrpCat.{u + 1})
     (hmono : Mono (crisUnit S S' fS fX hf F)) :
+    haveI := instHasSheafifyOpensAddCommGrpCat S'
     Mono ((DerivedCategory.homologyFunctor
       (Sheaf (opensTopology S') AddCommGrpCat.{u + 1}) 0).map (DerivedCategory.Plus.ι.map
         (derivedZariskiComparison S S' fS fX hf sq F))) := by
@@ -472,8 +496,10 @@ variable (S S' : GlobalCrystallineSituation.{u}) (fS : S.S ⟶ S'.S) (fX : S.X �
   (hf : S.toClosedFiber ≫ DividedPowerScheme.closedFiberMap fS = fX ≫ S'.toClosedFiber)
   [HasDerivedCategory.{w} (Sheaf (smallTopology S) AddCommGrpCat.{u + 1})]
   [HasDerivedCategory.{w} (Sheaf (smallTopology S') AddCommGrpCat.{u + 1})]
-  [HasDerivedCategory.{w'} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})]
-  [HasDerivedCategory.{w'} (Sheaf (opensTopology S') AddCommGrpCat.{u + 1})]
+  [haveI := instHasSheafifyOpensAddCommGrpCat S;
+    HasDerivedCategory.{w'} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})]
+  [haveI := instHasSheafifyOpensAddCommGrpCat S';
+    HasDerivedCategory.{w'} (Sheaf (opensTopology S') AddCommGrpCat.{u + 1})]
   [HasDerivedCategory.{w'} AddCommGrpCat.{u + 1}]
 
 include hf

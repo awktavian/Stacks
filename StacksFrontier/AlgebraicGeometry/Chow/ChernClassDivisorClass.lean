@@ -281,6 +281,7 @@ private theorem firstChernClassCap_fundamentalCycle_eq_cast {d : ℤ} (hd : d = 
 
 /-! ### Stacks 02U2 -/
 
+omit [IsIntegral X] in
 /-- Stacks 02TI for `L` in every degree: the cap product with the first Chern class of `L`
 factors through rational equivalence (`Stacks.Chow.firstChernCapFactorsEverywhere`). -/
 theorem firstChernClassCap_factors :
@@ -322,17 +323,17 @@ theorem chernClassCapFundamental_one_eq_firstChernClassCapFundamental
   have h : projectiveBundleChernTerm C p p (𝟙 X) (Category.id_comp p) 1
         (relativeDimension_identity X) (flatPullbackFactorsThroughRationalEquivalence_id C p)
         (invertibleChernCapOperator C p L (firstChernClassCap_factors C p L))
-          n 0 (by omega) (D.1 ⟨1, by omega⟩) =
+          n 0 (by omega) (D.val ⟨1, by omega⟩) =
       projectiveBundleChernTerm C p p (𝟙 X) (Category.id_comp p) 1
         (relativeDimension_identity X) (flatPullbackFactorsThroughRationalEquivalence_id C p)
         (invertibleChernCapOperator C p L (firstChernClassCap_factors C p L))
-          n 1 (by omega) (D.1 ⟨0, by omega⟩) := by
+          n 1 (by omega) (D.val ⟨0, by omega⟩) := by
     have hrel : ∑ i : Fin 2, (-1 : ℤ) ^ i.val •
         projectiveBundleChernTerm C p p (𝟙 X) (Category.id_comp p) 1
           (relativeDimension_identity X) (flatPullbackFactorsThroughRationalEquivalence_id C p)
           (invertibleChernCapOperator C p L (firstChernClassCap_factors C p L))
             n i.val (Nat.lt_succ_iff.mp i.isLt)
-          (D.1 ⟨1 - i.val, by omega⟩) = 0 := D.2.2
+          (D.val ⟨1 - i.val, by omega⟩) = 0 := D.property.2
     rw [Fin.sum_univ_two] at hrel
     simp only [Fin.isValue, Fin.val_zero, Fin.val_one, pow_zero, pow_one, one_smul, neg_smul,
       add_neg_eq_zero] at hrel
@@ -340,10 +341,10 @@ theorem chernClassCapFundamental_one_eq_firstChernClassCapFundamental
   rw [projectiveBundleChernTerm_id_zero, projectiveBundleChernTerm_id_one] at h
   -- the normalisation `c_0 = [X]`, solved for `c_0`
   have h0 : chowGroupCast C p (show n - ((⟨0, by omega⟩ : Fin 2) : ℤ) = n from by simp)
-      (D.1 ⟨0, by omega⟩) =
+      (D.val ⟨0, by omega⟩) =
       QuotientAddGroup.mk' (rationalEquivalences C p n)
-        (cycleAssociatedToClosedSubscheme C p (𝟙 X) n) := D.2.1
-  have h0' : D.1 ⟨0, by omega⟩ =
+        (cycleAssociatedToClosedSubscheme C p (𝟙 X) n) := D.property.1
+  have h0' : D.val ⟨0, by omega⟩ =
       chowGroupCast C p (show (n : ℤ) = n - ((⟨0, by omega⟩ : Fin 2) : ℤ) from by simp)
         (QuotientAddGroup.mk' (rationalEquivalences C p n)
           (cycleAssociatedToClosedSubscheme C p (𝟙 X) n)) := by

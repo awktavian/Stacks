@@ -255,7 +255,7 @@ theorem isLocallyInjective_rootPresheafHom :
     · have hab : a = b := by
         have h' : rootHom f hζ hn U.unop a.down = rootHom f hζ hn U.unop b.down := h
         rw [← sub_eq_zero, ← map_sub, rootHom_eq_zero_iff f hζ hn hsep, sub_eq_zero] at h'
-        exact ULift.ext _ _ h'
+        exact ULift.ext h'
       rw [hab, Presheaf.equalizerSieve_self_eq_top]
       exact X.smallEtaleTopology.top_mem _
 
@@ -408,7 +408,7 @@ theorem exists_separated_root_of_henselianLocalRing (A : Type*) [CommRing A]
   let κ := IsLocalRing.ResidueField A
   let r := IsLocalRing.residue A
   have : NeZero (n : κ) := ⟨natCast_residueField_ne_zero hn⟩
-  obtain ⟨ζ₀, hζ₀⟩ := HasEnoughRootsOfUnity.exists_primitiveRoot κ n
+  obtain ⟨ζ₀, hζ₀⟩ := HasEnoughRootsOfUnity.exists_isPrimitiveRoot κ n
   obtain ⟨a₀, rfl⟩ := IsLocalRing.residue_surjective ζ₀
   have hmonic : (X ^ n - 1 : A[X]).Monic := monic_X_pow_sub_C 1 hn0
   have heval : (X ^ n - 1 : A[X]).eval a₀ ∈ IsLocalRing.maximalIdeal A := by

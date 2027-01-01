@@ -55,7 +55,6 @@ section
 
 @[expose] public section
 
-set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 set_option backward.defeqAttrib.useBackward true
 
@@ -168,7 +167,7 @@ noncomputable def rightDiagram (F : D ⥤ D') (S : MorphismProperty D) (X : D) :
 
 /-- `rightDiagram F S X` sends an object `s : X ⟶ X'` of `X/S` to `F(X')`. -/
 @[simp] lemma rightDiagram_obj (F : D ⥤ D') (S : MorphismProperty D) (X : D)
-    (a : RightFractionCat S X) : (rightDiagram F S X).obj a = F.obj a.1.right := rfl
+    (a : RightFractionCat S X) : (rightDiagram F S X).obj a = F.obj a.obj.right := rfl
 
 /-- The diagram `(S/X) ⥤ D'`, `(s : X' ⟶ X) ↦ F(X')`, defining `LF` at `X`. -/
 @[implicit_reducible]
@@ -178,7 +177,7 @@ noncomputable def leftDiagram (F : D ⥤ D') (S : MorphismProperty D) (X : D) :
 
 /-- `leftDiagram F S X` sends an object `s : X' ⟶ X` of `S/X` to `F(X')`. -/
 @[simp] lemma leftDiagram_obj (F : D ⥤ D') (S : MorphismProperty D) (X : D)
-    (a : LeftFractionCat S X) : (leftDiagram F S X).obj a = F.obj a.1.left := rfl
+    (a : LeftFractionCat S X) : (leftDiagram F S X).obj a = F.obj a.obj.left := rfl
 
 variable (S : MorphismProperty D)
 
@@ -324,18 +323,18 @@ noncomputable def rightFractionCat_shiftEquiv (X : D) (n : ℤ) :
   let P₁ : ObjectProperty (Under (X⟦n⟧)) := fun f => S f.hom
   let P₂ : ObjectProperty (Under X) := fun f => S f.hom
   -- forward functor preserves the property
-  have hF : ∀ A : ObjectProperty.FullSubcategory P₁, P₂ (e.functor.obj A.1) := by
+  have hF : ∀ A : ObjectProperty.FullSubcategory P₁, P₂ (e.functor.obj A.obj) := by
     intro A
-    have key := (MorphismProperty.IsCompatibleWithShift.iff S A.1.hom (-n)).2 A.2
+    have key := (MorphismProperty.IsCompatibleWithShift.iff S A.obj.hom (-n)).2 A.property
     dsimp [e, Under.postEquiv, Under.post, Under.map, shiftEquiv]
     exact (MorphismProperty.cancel_left_of_respectsIso S
       ((shiftFunctorCompIsoId D n (-n) (by simp)).inv.app X)
-      ((shiftFunctor D (-n)).map A.1.hom)).2 key
+      ((shiftFunctor D (-n)).map A.obj.hom)).2 key
   -- inverse functor preserves the property
-  have hG : ∀ B : ObjectProperty.FullSubcategory P₂, P₁ (e.inverse.obj B.1) := by
+  have hG : ∀ B : ObjectProperty.FullSubcategory P₂, P₁ (e.inverse.obj B.obj) := by
     intro B
     dsimp [e, Under.postEquiv, Under.post, shiftEquiv]
-    exact (MorphismProperty.IsCompatibleWithShift.iff S B.1.hom n).2 B.2
+    exact (MorphismProperty.IsCompatibleWithShift.iff S B.obj.hom n).2 B.property
   let Fwd : ObjectProperty.FullSubcategory P₁ ⥤ ObjectProperty.FullSubcategory P₂ :=
     ObjectProperty.lift P₂ (ObjectProperty.ι P₁ ⋙ e.functor) hF
   let Inv : ObjectProperty.FullSubcategory P₂ ⥤ ObjectProperty.FullSubcategory P₁ :=
@@ -344,13 +343,13 @@ noncomputable def rightFractionCat_shiftEquiv (X : D) (n : ℤ) :
     { functor := Fwd
       inverse := Inv
       unitIso := NatIso.ofComponents
-        (fun A => P₁.isoMk (e.unitIso.app A.1))
+        (fun A => P₁.isoMk (e.unitIso.app A.obj))
         (by
           intro A B f
           apply (ObjectProperty.ι P₁).map_injective
           simp [Fwd, Inv, ObjectProperty.lift, ObjectProperty.isoMk])
       counitIso := NatIso.ofComponents
-        (fun B => P₂.isoMk (e.counitIso.app B.1))
+        (fun B => P₂.isoMk (e.counitIso.app B.obj))
         (by
           intro A B f
           apply (ObjectProperty.ι P₂).map_injective
@@ -439,14 +438,14 @@ noncomputable def rightFractionCat_isoEquiv {X' X : D} (φ : X' ≅ X) :
   let e : Under X' ≌ Under X := Under.mapIso (id φ.symm)
   let P₁ : ObjectProperty (Under X') := fun f => S f.hom
   let P₂ : ObjectProperty (Under X) := fun f => S f.hom
-  have hF : ∀ A : ObjectProperty.FullSubcategory P₁, P₂ (e.functor.obj A.1) := by
+  have hF : ∀ A : ObjectProperty.FullSubcategory P₁, P₂ (e.functor.obj A.obj) := by
     intro A
-    change S (φ.inv ≫ A.1.hom)
-    exact (MorphismProperty.cancel_left_of_respectsIso S φ.inv A.1.hom).2 A.2
-  have hG : ∀ B : ObjectProperty.FullSubcategory P₂, P₁ (e.inverse.obj B.1) := by
+    change S (φ.inv ≫ A.obj.hom)
+    exact (MorphismProperty.cancel_left_of_respectsIso S φ.inv A.obj.hom).2 A.property
+  have hG : ∀ B : ObjectProperty.FullSubcategory P₂, P₁ (e.inverse.obj B.obj) := by
     intro B
-    change S (φ.hom ≫ B.1.hom)
-    exact (MorphismProperty.cancel_left_of_respectsIso S φ.hom B.1.hom).2 B.2
+    change S (φ.hom ≫ B.obj.hom)
+    exact (MorphismProperty.cancel_left_of_respectsIso S φ.hom B.obj.hom).2 B.property
   let Fwd : ObjectProperty.FullSubcategory P₁ ⥤ ObjectProperty.FullSubcategory P₂ :=
     ObjectProperty.lift P₂ (ObjectProperty.ι P₁ ⋙ e.functor) hF
   let Inv : ObjectProperty.FullSubcategory P₂ ⥤ ObjectProperty.FullSubcategory P₁ :=
@@ -455,13 +454,13 @@ noncomputable def rightFractionCat_isoEquiv {X' X : D} (φ : X' ≅ X) :
     { functor := Fwd
       inverse := Inv
       unitIso := NatIso.ofComponents
-        (fun A => P₁.isoMk (e.unitIso.app A.1))
+        (fun A => P₁.isoMk (e.unitIso.app A.obj))
         (by
           intro A B f
           apply (ObjectProperty.ι P₁).map_injective
           simp [Fwd, Inv, ObjectProperty.lift, ObjectProperty.isoMk])
       counitIso := NatIso.ofComponents
-        (fun B => P₂.isoMk (e.counitIso.app B.1))
+        (fun B => P₂.isoMk (e.counitIso.app B.obj))
         (by
           intro A B f
           apply (ObjectProperty.ι P₂).map_injective
@@ -544,17 +543,17 @@ noncomputable def leftFractionCat_shiftEquiv (X : D) (n : ℤ) :
   let e : Over (X⟦n⟧) ≌ Over X := (Over.postEquiv X (shiftEquiv D n)).symm
   let P₁ : ObjectProperty (Over (X⟦n⟧)) := fun f => S f.hom
   let P₂ : ObjectProperty (Over X) := fun f => S f.hom
-  have hF : ∀ A : ObjectProperty.FullSubcategory P₁, P₂ (e.functor.obj A.1) := by
+  have hF : ∀ A : ObjectProperty.FullSubcategory P₁, P₂ (e.functor.obj A.obj) := by
     intro A
-    have key := (MorphismProperty.IsCompatibleWithShift.iff S A.1.hom (-n)).2 A.2
+    have key := (MorphismProperty.IsCompatibleWithShift.iff S A.obj.hom (-n)).2 A.property
     dsimp [e, Over.postEquiv, Over.post, Over.map, shiftEquiv]
     exact (MorphismProperty.cancel_right_of_respectsIso S
-      ((shiftFunctor D (-n)).map A.1.hom)
+      ((shiftFunctor D (-n)).map A.obj.hom)
       ((shiftFunctorCompIsoId D n (-n) (by simp)).hom.app X)).2 key
-  have hG : ∀ B : ObjectProperty.FullSubcategory P₂, P₁ (e.inverse.obj B.1) := by
+  have hG : ∀ B : ObjectProperty.FullSubcategory P₂, P₁ (e.inverse.obj B.obj) := by
     intro B
     dsimp [e, Over.postEquiv, Over.post, shiftEquiv]
-    exact (MorphismProperty.IsCompatibleWithShift.iff S B.1.hom n).2 B.2
+    exact (MorphismProperty.IsCompatibleWithShift.iff S B.obj.hom n).2 B.property
   let Fwd : ObjectProperty.FullSubcategory P₁ ⥤ ObjectProperty.FullSubcategory P₂ :=
     ObjectProperty.lift P₂ (ObjectProperty.ι P₁ ⋙ e.functor) hF
   let Inv : ObjectProperty.FullSubcategory P₂ ⥤ ObjectProperty.FullSubcategory P₁ :=
@@ -563,13 +562,13 @@ noncomputable def leftFractionCat_shiftEquiv (X : D) (n : ℤ) :
     { functor := Fwd
       inverse := Inv
       unitIso := NatIso.ofComponents
-        (fun A => P₁.isoMk (e.unitIso.app A.1))
+        (fun A => P₁.isoMk (e.unitIso.app A.obj))
         (by
           intro A B f
           apply (ObjectProperty.ι P₁).map_injective
           simp [Fwd, Inv, ObjectProperty.lift, ObjectProperty.isoMk])
       counitIso := NatIso.ofComponents
-        (fun B => P₂.isoMk (e.counitIso.app B.1))
+        (fun B => P₂.isoMk (e.counitIso.app B.obj))
         (by
           intro A B f
           apply (ObjectProperty.ι P₂).map_injective
@@ -642,14 +641,14 @@ noncomputable def leftFractionCat_isoEquiv {X' X : D} (φ : X' ≅ X) :
   let e : Over X' ≌ Over X := Over.mapIso φ
   let P₁ : ObjectProperty (Over X') := fun f => S f.hom
   let P₂ : ObjectProperty (Over X) := fun f => S f.hom
-  have hF : ∀ A : ObjectProperty.FullSubcategory P₁, P₂ (e.functor.obj A.1) := by
+  have hF : ∀ A : ObjectProperty.FullSubcategory P₁, P₂ (e.functor.obj A.obj) := by
     intro A
-    change S (A.1.hom ≫ φ.hom)
-    exact (MorphismProperty.cancel_right_of_respectsIso S A.1.hom φ.hom).2 A.2
-  have hG : ∀ B : ObjectProperty.FullSubcategory P₂, P₁ (e.inverse.obj B.1) := by
+    change S (A.obj.hom ≫ φ.hom)
+    exact (MorphismProperty.cancel_right_of_respectsIso S A.obj.hom φ.hom).2 A.property
+  have hG : ∀ B : ObjectProperty.FullSubcategory P₂, P₁ (e.inverse.obj B.obj) := by
     intro B
-    change S (B.1.hom ≫ φ.inv)
-    exact (MorphismProperty.cancel_right_of_respectsIso S B.1.hom φ.inv).2 B.2
+    change S (B.obj.hom ≫ φ.inv)
+    exact (MorphismProperty.cancel_right_of_respectsIso S B.obj.hom φ.inv).2 B.property
   let Fwd : ObjectProperty.FullSubcategory P₁ ⥤ ObjectProperty.FullSubcategory P₂ :=
     ObjectProperty.lift P₂ (ObjectProperty.ι P₁ ⋙ e.functor) hF
   let Inv : ObjectProperty.FullSubcategory P₂ ⥤ ObjectProperty.FullSubcategory P₁ :=
@@ -658,13 +657,13 @@ noncomputable def leftFractionCat_isoEquiv {X' X : D} (φ : X' ≅ X) :
     { functor := Fwd
       inverse := Inv
       unitIso := NatIso.ofComponents
-        (fun A => P₁.isoMk (e.unitIso.app A.1))
+        (fun A => P₁.isoMk (e.unitIso.app A.obj))
         (by
           intro A B f
           apply (ObjectProperty.ι P₁).map_injective
           simp [Fwd, Inv, ObjectProperty.lift, ObjectProperty.isoMk])
       counitIso := NatIso.ofComponents
-        (fun B => P₂.isoMk (e.counitIso.app B.1))
+        (fun B => P₂.isoMk (e.counitIso.app B.obj))
         (by
           intro A B f
           apply (ObjectProperty.ι P₂).map_injective

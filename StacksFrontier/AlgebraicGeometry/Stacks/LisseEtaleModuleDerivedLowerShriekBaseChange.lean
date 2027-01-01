@@ -47,9 +47,6 @@ namespace AlgebraicGeometry.Stack.LisseEtale
 
 universe u w
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 attribute [local instance] isContinuous_inclusion' isCocontinuous_inclusion'
   isContinuous_inclusion_topology' isCocontinuous_inclusion_topology'
   Stacks.hasSheafCompose_forget₂_commRingCat Stacks.essentiallySmall_over
@@ -90,7 +87,7 @@ def lisseEtaleModuleRingInverseImageHom :
 isomorphism. -/
 instance isIso_lisseEtaleModuleRingInverseImageHom :
     IsIso (lisseEtaleModuleRingInverseImageHom f hf) := by
-  haveI := isContinuous_subsiteFunctor.{u, w} B S hS f hf
+  have := isContinuous_subsiteFunctor.{u, w} B S hS f hf
   have : IsIso ((sheafToPresheaf _ _).map (lisseEtaleModuleRingInverseImageHom f hf)) :=
     inferInstanceAs (IsIso ((sheafToPresheaf _ _).map
       (eqToHom (subsiteRingStructureSheaf_inverseImageRing B S hS f hf).symm)))

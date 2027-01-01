@@ -43,7 +43,7 @@ a closed quotient morphism restricts, which is what is built here. The compariso
 it is not proved to be an isomorphism, and the identification of the restriction of
 `tensorDerivedSheafHomMap` with the map of the restricted situation is not anywhere. What is
 proved towards invertibility is the reduction to a statement after `(i|_{i⁻¹U})_*`, in
-`StacksFrontier/AlgebraicGeometry/Duality/RightAdjointLemmas/ExactSupportRestrictComparisonIso.lean`,
+`ExactSupportRestrictComparisonIso.lean` (beside the comparison file just named),
 and the descent half of it, now as an isomorphism of functors — `moduleDescend` commutes with
 restriction to `U` — in
 `StacksFrontier/Topology/Sheaves/Functors/Module/ExactSupportRestrictDescend.lean`, over its
@@ -138,10 +138,10 @@ theorem isLocallySurjective_restrictedMorphism
     TopCat.Presheaf.IsLocallySurjective (restrictedMorphism f V).hom.c := by
   rw [TopCat.Presheaf.isLocallySurjective_iff] at hf ⊢
   intro W t x hx
-  have hmem : (x.1 : Y.carrier) ∈ V.isOpenEmbedding.functor.obj W := ⟨x, hx, rfl⟩
+  have hmem : (x.val : Y.carrier) ∈ V.isOpenEmbedding.functor.obj W := ⟨x, hx, rfl⟩
   have hW := isOpenEmbeddingFunctor_obj_map_restrictedMorphismBase f V W
   obtain ⟨V₀, hV₀, ⟨s, hs⟩, hxV₀⟩ :=
-    hf (V.isOpenEmbedding.functor.obj W) (X.presheaf.map (eqToHom hW.symm).op t) x.1 hmem
+    hf (V.isOpenEmbedding.functor.obj W) (X.presheaf.map (eqToHom hW.symm).op t) x.val hmem
   have hle : V₀ ≤ V := fun z hz => isOpenEmbeddingFunctor_obj_le V W (hV₀ hz)
   have e : V.isOpenEmbedding.functor.obj ((Opens.map (Opens.inclusion' V)).obj V₀) = V₀ := by
     rw [Opens.functor_map_eq_inf, inf_eq_left]

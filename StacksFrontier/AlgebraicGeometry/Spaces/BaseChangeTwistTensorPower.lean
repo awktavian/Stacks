@@ -34,17 +34,17 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- **`p^*(𝒪_X ⊗ ℒ^{⊗ (d+1)})` read on `U` is `ℒ_U^{⊗ (d+1)}`.** -/
 theorem nonempty_restrictToChartScheme_unit_tensor_tensorPow_iso {X : AlgebraicSpaces B S hS}
-    (L : Modules.{u, u} B S hS X.1 X.2)
-    [Stacks.SheafOfModules.IsInvertible (structureSheaf B S hS X.1 X.2).obj
-      (structureRingPresheaf_isSheaf B S hS X.1 X.2) L]
-    (U : BigFppfOver B S hS) (p : yoneda.obj U ⟶ X.1)
+    (L : Modules.{u, u} B S hS X.obj X.property)
+    [Stacks.SheafOfModules.IsInvertible (structureSheaf B S hS X.obj X.property).obj
+      (structureRingPresheaf_isSheaf B S hS X.obj X.property) L]
+    (U : BigFppfOver B S hS) (p : yoneda.obj U ⟶ X.obj)
     [Stacks.Ample.IsInvertibleModule ((BigFppfOver.toScheme B S hS).obj U)
       (baseChangeModule B S hS L U p)] (d : ℕ) :
-    Nonempty (restrictToChartSchemeModules B S hS (representedAlgebraicSpace B S hS U).1
-        (representedAlgebraicSpace B S hS U).2
+    Nonempty (restrictToChartSchemeModules B S hS (representedAlgebraicSpace B S hS U).obj
+        (representedAlgebraicSpace B S hS U).property
         ((modulePullback B S hS (ObjectProperty.homMk p :
           representedAlgebraicSpace B S hS U ⟶ X)).obj
-            (SheafOfModules.unit (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) ⊗
+            (SheafOfModules.unit (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O) ⊗
               tensorPow B S hS L (d + 1))) (idEtaleChart B S hS U) ≅
       Stacks.Ample.tensorPowModule ((BigFppfOver.toScheme B S hS).obj U)
         (baseChangeModule B S hS L U p) ((d + 1 : ℕ) : ℤ)) := by
@@ -53,13 +53,13 @@ theorem nonempty_restrictToChartScheme_unit_tensor_tensorPow_iso {X : AlgebraicS
     (Stacks.SheafOfModules.IsInvertible.toAlgebraicGeometry _ _ L ‹_›)
   have hpL := isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS P L hL
   have hpO := isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS P
-    (SheafOfModules.unit (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
+    (SheafOfModules.unit (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))
     inferInstance
   have : Stacks.Ample.IsInvertibleModule ((BigFppfOver.toScheme B S hS).obj U)
       (zariskiModule U ((modulePullback B S hS P).obj L)) :=
     ‹Stacks.Ample.IsInvertibleModule _ (baseChangeModule B S hS L U p)›
   have e₁ := (zariskiFunctor U).mapIso (modulePullbackTensorPowIso P
-    (SheafOfModules.unit (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)) L (d + 1))
+    (SheafOfModules.unit (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)) L (d + 1))
   have e₂ := zariskiModuleTwistPowSuccIso U _ _ hpO hpL d
   have e₃ := Stacks.RelativeVeryAmple.tensorModulesMapIso ((BigFppfOver.toScheme B S hS).obj U)
     (baseChangeUnitModuleIso X U p)
@@ -75,32 +75,38 @@ section Invertible
 variable {X : AlgebraicSpaces B S hS}
 
 /-- The tensor product of two invertible `𝒪_X`-modules is invertible (Stacks 01CT (1)). -/
-theorem isInvertible_modulesTensorObj (M N : Modules.{u, u} B S hS X.1 X.2)
-    [Stacks.SheafOfModules.IsInvertible (structureSheaf B S hS X.1 X.2).obj
-      (structureRingPresheaf_isSheaf B S hS X.1 X.2) M]
-    [Stacks.SheafOfModules.IsInvertible (structureSheaf B S hS X.1 X.2).obj
-      (structureRingPresheaf_isSheaf B S hS X.1 X.2) N] :
-    Stacks.SheafOfModules.IsInvertible (structureSheaf B S hS X.1 X.2).obj
-      (structureRingPresheaf_isSheaf B S hS X.1 X.2) (M ⊗ N : Modules.{u, u} B S hS X.1 X.2) :=
-  have := Stacks.SheafOfModules.isInvertible_tensorSheaf (structureSheaf B S hS X.1 X.2).obj
-    (structureRingPresheaf_isSheaf B S hS X.1 X.2) M N
-  Stacks.SheafOfModules.isInvertible_of_iso _ _ (modulesTensorObjIso B S hS X.1 X.2 M N).symm
+theorem isInvertible_modulesTensorObj (M N : Modules.{u, u} B S hS X.obj X.property)
+    [Stacks.SheafOfModules.IsInvertible (structureSheaf B S hS X.obj X.property).obj
+      (structureRingPresheaf_isSheaf B S hS X.obj X.property) M]
+    [Stacks.SheafOfModules.IsInvertible (structureSheaf B S hS X.obj X.property).obj
+      (structureRingPresheaf_isSheaf B S hS X.obj X.property) N] :
+    Stacks.SheafOfModules.IsInvertible (structureSheaf B S hS X.obj X.property).obj
+      (structureRingPresheaf_isSheaf B S hS X.obj X.property) (M ⊗
+          N : Modules.{u, u} B S hS X.obj X.property) :=
+  have := Stacks.SheafOfModules.isInvertible_tensorSheaf (structureSheaf B S hS X.obj
+      X.property).obj
+    (structureRingPresheaf_isSheaf B S hS X.obj X.property) M N
+  Stacks.SheafOfModules.isInvertible_of_iso _ _ (modulesTensorObjIso B S hS X.obj X.property
+      M N).symm
 
 /-- The structure sheaf is an invertible `𝒪_X`-module. -/
 theorem isInvertible_modulesTensorUnit :
-    Stacks.SheafOfModules.IsInvertible (structureSheaf B S hS X.1 X.2).obj
-      (structureRingPresheaf_isSheaf B S hS X.1 X.2) (𝟙_ (Modules.{u, u} B S hS X.1 X.2)) := by
-  have e : (𝟙_ (Modules.{u, u} B S hS X.1 X.2)) ⊗ 𝟙_ (Modules.{u, u} B S hS X.1 X.2) ≅
-      𝟙_ (Modules.{u, u} B S hS X.1 X.2) := λ_ _
+    Stacks.SheafOfModules.IsInvertible (structureSheaf B S hS X.obj X.property).obj
+      (structureRingPresheaf_isSheaf B S hS X.obj X.property) (𝟙_
+          (Modules.{u, u} B S hS X.obj X.property)) := by
+  have e : (𝟙_ (Modules.{u, u} B S hS X.obj X.property)) ⊗ 𝟙_ (Modules.{u, u} B S hS X.obj
+      X.property) ≅
+      𝟙_ (Modules.{u, u} B S hS X.obj X.property) := λ_ _
   exact (Stacks.SheafOfModules.isInvertible_iff_exists_tensor_iso_unit _).mpr
-    ⟨𝟙_ (Modules.{u, u} B S hS X.1 X.2), ⟨(modulesTensorObjIso B S hS X.1 X.2 _ _).symm ≪≫ e⟩⟩
+    ⟨𝟙_ (Modules.{u, u} B S hS X.obj X.property),
+        ⟨(modulesTensorObjIso B S hS X.obj X.property _ _).symm ≪≫ e⟩⟩
 
 /-- The tensor powers of an invertible `𝒪_X`-module are invertible. -/
-theorem isInvertible_tensorPow (L : Modules.{u, u} B S hS X.1 X.2)
-    [Stacks.SheafOfModules.IsInvertible (structureSheaf B S hS X.1 X.2).obj
-      (structureRingPresheaf_isSheaf B S hS X.1 X.2) L] :
-    ∀ d : ℕ, Stacks.SheafOfModules.IsInvertible (structureSheaf B S hS X.1 X.2).obj
-      (structureRingPresheaf_isSheaf B S hS X.1 X.2) (tensorPow B S hS L d)
+theorem isInvertible_tensorPow (L : Modules.{u, u} B S hS X.obj X.property)
+    [Stacks.SheafOfModules.IsInvertible (structureSheaf B S hS X.obj X.property).obj
+      (structureRingPresheaf_isSheaf B S hS X.obj X.property) L] :
+    ∀ d : ℕ, Stacks.SheafOfModules.IsInvertible (structureSheaf B S hS X.obj X.property).obj
+      (structureRingPresheaf_isSheaf B S hS X.obj X.property) (tensorPow B S hS L d)
   | 0 => isInvertible_modulesTensorUnit
   | 1 => ‹_›
   | d + 2 => by
@@ -108,17 +114,17 @@ theorem isInvertible_tensorPow (L : Modules.{u, u} B S hS X.1 X.2)
     exact isInvertible_modulesTensorObj (tensorPow B S hS L (d + 1)) L
 
 /-- **The twist `𝒪_X ⊗ ℒ^{⊗ d}` of an invertible module is invertible.** -/
-theorem isInvertible_unit_tensor_tensorPow (L : Modules.{u, u} B S hS X.1 X.2)
-    [Stacks.SheafOfModules.IsInvertible (structureSheaf B S hS X.1 X.2).obj
-      (structureRingPresheaf_isSheaf B S hS X.1 X.2) L] (d : ℕ) :
-    Stacks.SheafOfModules.IsInvertible (structureSheaf B S hS X.1 X.2).obj
-      (structureRingPresheaf_isSheaf B S hS X.1 X.2)
-      (SheafOfModules.unit (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) ⊗
-        tensorPow B S hS L d : Modules.{u, u} B S hS X.1 X.2) := by
+theorem isInvertible_unit_tensor_tensorPow (L : Modules.{u, u} B S hS X.obj X.property)
+    [Stacks.SheafOfModules.IsInvertible (structureSheaf B S hS X.obj X.property).obj
+      (structureRingPresheaf_isSheaf B S hS X.obj X.property) L] (d : ℕ) :
+    Stacks.SheafOfModules.IsInvertible (structureSheaf B S hS X.obj X.property).obj
+      (structureRingPresheaf_isSheaf B S hS X.obj X.property)
+      (SheafOfModules.unit (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O) ⊗
+        tensorPow B S hS L d : Modules.{u, u} B S hS X.obj X.property) := by
   have := isInvertible_tensorPow L d
-  have : Stacks.SheafOfModules.IsInvertible (structureSheaf B S hS X.1 X.2).obj
-      (structureRingPresheaf_isSheaf B S hS X.1 X.2)
-      (SheafOfModules.unit (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)) :=
+  have : Stacks.SheafOfModules.IsInvertible (structureSheaf B S hS X.obj X.property).obj
+      (structureRingPresheaf_isSheaf B S hS X.obj X.property)
+      (SheafOfModules.unit (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)) :=
     isInvertible_modulesTensorUnit
   exact isInvertible_modulesTensorObj _ (tensorPow B S hS L d)
 

@@ -81,7 +81,7 @@ theorem exists_smooth_surjective_isEffective_pullback
   obtain ⟨Y, q₁, q₂, ⟨hY⟩⟩ : ∃ (Y : BigFppfOver B S hS) (q₁ : Y ⟶ V) (q₂ : Y ⟶ P),
       Nonempty (IsLimit (BinaryFan.mk q₁ q₂)) := ⟨_, _, _, ⟨prodIsProd V P⟩⟩
   obtain ⟨g', hg₁, hg₂⟩ : ∃ g' : T ⟶ Y, g' ≫ q₁ = pr₁ ≫ f ∧ g' ≫ q₂ = pr₂ :=
-    ⟨_, (BinaryFan.IsLimit.lift' hY (pr₁ ≫ f) pr₂).2⟩
+    ⟨_, (BinaryFan.IsLimit.lift' hY (pr₁ ≫ f) pr₂).property⟩
   have hg₁' : g' ≫ q₁ ≫ u = pr₁ ≫ f ≫ u := by rw [← Category.assoc, hg₁, Category.assoc]
   -- the chart
   obtain ⟨hA, hsurj, hsmooth⟩ := hpres W (pullbackSliceFunctor 𝒳.val.p (D.obj (f ≫ u) hf))
@@ -91,13 +91,13 @@ theorem exists_smooth_surjective_isEffective_pullback
   -- `T = W ×_U Y`
   have hTpb : IsPullback pr₁ g' f q₁ := by
     refine IsPullback.of_isLimit (c := PullbackCone.mk pr₁ g' hg₁.symm)
-      (PullbackCone.IsLimit.mk _ (fun s => (BinaryFan.IsLimit.lift' hT s.fst (s.snd ≫ q₂)).1)
-        (fun s => (BinaryFan.IsLimit.lift' hT s.fst (s.snd ≫ q₂)).2.1) (fun s => ?_)
+      (PullbackCone.IsLimit.mk _ (fun s => (BinaryFan.IsLimit.lift' hT s.fst (s.snd ≫ q₂)).val)
+        (fun s => (BinaryFan.IsLimit.lift' hT s.fst (s.snd ≫ q₂)).property.1) (fun s => ?_)
         (fun s m h₁ h₂ => ?_))
-    · obtain ⟨l, hl₁, hl₂⟩ : ∃ l, l = (BinaryFan.IsLimit.lift' hT s.fst (s.snd ≫ q₂)).1 ∧
+    · obtain ⟨l, hl₁, hl₂⟩ : ∃ l, l = (BinaryFan.IsLimit.lift' hT s.fst (s.snd ≫ q₂)).val ∧
           l ≫ pr₁ = s.fst ∧ l ≫ pr₂ = s.snd ≫ q₂ :=
-        ⟨_, rfl, (BinaryFan.IsLimit.lift' hT s.fst (s.snd ≫ q₂)).2.1,
-          (BinaryFan.IsLimit.lift' hT s.fst (s.snd ≫ q₂)).2.2⟩
+        ⟨_, rfl, (BinaryFan.IsLimit.lift' hT s.fst (s.snd ≫ q₂)).property.1,
+          (BinaryFan.IsLimit.lift' hT s.fst (s.snd ≫ q₂)).property.2⟩
       rw [← hl₁]
       obtain ⟨hl₁, hl₂⟩ := hl₂
       refine BinaryFan.IsLimit.hom_ext hY ?_ ?_
@@ -105,10 +105,10 @@ theorem exists_smooth_surjective_isEffective_pullback
         rw [← Category.assoc, hl₁, s.condition]
       · simp only [BinaryFan.mk_snd, Category.assoc, hg₂]
         exact hl₂
-    · obtain ⟨l, hl₁, hl₂⟩ : ∃ l, l = (BinaryFan.IsLimit.lift' hT s.fst (s.snd ≫ q₂)).1 ∧
+    · obtain ⟨l, hl₁, hl₂⟩ : ∃ l, l = (BinaryFan.IsLimit.lift' hT s.fst (s.snd ≫ q₂)).val ∧
           l ≫ pr₁ = s.fst ∧ l ≫ pr₂ = s.snd ≫ q₂ :=
-        ⟨_, rfl, (BinaryFan.IsLimit.lift' hT s.fst (s.snd ≫ q₂)).2.1,
-          (BinaryFan.IsLimit.lift' hT s.fst (s.snd ≫ q₂)).2.2⟩
+        ⟨_, rfl, (BinaryFan.IsLimit.lift' hT s.fst (s.snd ≫ q₂)).property.1,
+          (BinaryFan.IsLimit.lift' hT s.fst (s.snd ≫ q₂)).property.2⟩
       rw [← hl₁]
       obtain ⟨hl₁, hl₂⟩ := hl₂
       refine BinaryFan.IsLimit.hom_ext hT ?_ ?_
@@ -138,9 +138,9 @@ theorem exists_smooth_surjective_isEffective_pullback
   obtain ⟨pr, hpr⟩ : ∃ pr : Q ⟶ W₀', F.map pr = k := by
     refine ⟨Over.homMk (ObjectProperty.homMk k) ?_, rfl⟩
     apply ObjectProperty.hom_ext
-    show k ≫ B.inclusion.map (i' ≫ Y.hom) = B.inclusion.map Q.hom
+    change k ≫ B.inclusion.map (i' ≫ Y.hom) = B.inclusion.map Q.hom
     rw [Functor.map_comp, hi', ← Category.assoc, ← hpb.w, Category.assoc]
-    show B.inclusion.map π.left ≫ B.inclusion.map g'.left ≫ B.inclusion.map Y.hom =
+    change B.inclusion.map π.left ≫ B.inclusion.map g'.left ≫ B.inclusion.map Y.hom =
       B.inclusion.map Q.hom
     rw [← B.inclusion.map_comp, ← B.inclusion.map_comp, Over.w g', Over.w π]
   have hprw : pr ≫ w₀' = π ≫ g' :=
@@ -173,11 +173,12 @@ theorem exists_smooth_surjective_isEffective_pullback
     rw [hs₀, Category.id_comp, ← Category.assoc, hprw, Category.assoc, hg₂]
   let y : 𝒳.val.p.Fiber W₀' := ⟨g.obj (Over.mk (w₀' ≫ q₂)), Functor.congr_obj hg _⟩
   let prH : (Over.map pr₂).obj (Over.mk s₀.1) ⟶ Over.mk (w₀' ≫ q₂) := Over.homMk pr hpr₂
-  let ζ₁ : (pullbackFiber 𝒳.val.p (D.obj (f ≫ u) hf) (s₀.1 ≫ pr₁)).1 ⟶ y.1 := s₀.2.1 ≫ g.map prH
+  let ζ₁ : (pullbackFiber 𝒳.val.p (D.obj (f ≫ u) hf) (s₀.1 ≫ pr₁)).val ⟶ y.val :=
+    s₀.2.val ≫ g.map prH
   have hζ₁ : 𝒳.val.p.IsHomLift pr ζ₁ := by
-    have : 𝒳.val.p.IsHomLift (𝟙 Q) s₀.2.1 := s₀.2.2
+    have : 𝒳.val.p.IsHomLift (𝟙 Q) s₀.2.val := s₀.2.property
     have : 𝒳.val.p.IsHomLift pr (g.map prH) := VertHom.isHomLift_map hg prH
-    have : 𝒳.val.p.IsHomLift (𝟙 Q ≫ pr) (s₀.2.1 ≫ g.map prH) := inferInstance
+    have : 𝒳.val.p.IsHomLift (𝟙 Q ≫ pr) (s₀.2.val ≫ g.map prH) := inferInstance
     rw [Category.id_comp] at this
     exact this
   have hb' : pr ≫ (w₀' ≫ q₁) ≫ u = (s₀.1 ≫ pr₁) ≫ f ≫ u := by
@@ -241,7 +242,7 @@ theorem exists_smooth_surjective_isEffective_pullback
       Fiber.fiberInclusion.map (D.iso hf hf ((k₁ ≫ s₀.1) ≫ pr₁) ((k₂ ≫ s₀.1) ≫ pr₁)
         (by simpa only [Category.assoc] using hpair.1)).inv = 𝟙 _ := by
     rw [← Functor.map_comp, Iso.hom_inv_id, CategoryTheory.Functor.map_id]
-  exact chart_compat_aux _ _ hii _ _ s₀.2.1 (g.map prH) _ _ _ _ _ fac₁ fac₂
+  exact chart_compat_aux _ _ hii _ _ s₀.2.val (g.map prH) _ _ _ _ _ fac₁ fac₂
     (congrArg Subtype.val htw) hO
 
 end AlgebraicGeometry.Stack

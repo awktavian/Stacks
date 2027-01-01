@@ -54,6 +54,9 @@ direct images `Rf_*𝓕` and `Rf'_*𝓕'`. It is the algebraic-space analogue of
 * [Stacks Project, Tag 03G8](https://stacks.math.columbia.edu/tag/03G8)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -126,17 +129,21 @@ end EssentiallySmallSite
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- The `𝒪_X`-modules of an algebraic space have enough injectives. -/
-instance modules_enoughInjectives (X : AlgebraicSpaces B S hS) :
-    EnoughInjectives (Modules.{u, u} B S hS X.1 X.2) := by
-  have := smallEtaleRingedSite_essentiallySmall B S hS X.1 X.2
+theorem modules_enoughInjectives (X : AlgebraicSpaces B S hS) :
+    EnoughInjectives (Modules.{u, u} B S hS X.obj X.property) := by
+  have := smallEtaleRingedSite_essentiallySmall B S hS X.obj X.property
   infer_instance
+
+attribute [local instance] AlgebraicGeometry.Space.modules_enoughInjectives
 
 /-- The sheaves of modules over the structure sheaf of the small étale ringed topos of an
 algebraic space have enough injectives. -/
-instance toposModules_enoughInjectives (X : AlgebraicSpaces B S hS) :
+theorem toposModules_enoughInjectives (X : AlgebraicSpaces B S hS) :
     EnoughInjectives (SheafOfModules.{u}
       (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedTopos B S hS X).O)) :=
   inferInstance
+
+attribute [local instance] AlgebraicGeometry.Space.toposModules_enoughInjectives
 
 variable {B S hS}
 
@@ -149,11 +156,13 @@ private theorem pushforwardModules_isRightAdjoint {X Y : AlgebraicSpaces B S hS}
     (smallEtaleRingedToposModulesHom B S hS f)).isRightAdjoint
 
 /-- The module pushforward along a morphism of algebraic spaces is additive. -/
-instance pushforwardModules_additive {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) :
+theorem pushforwardModules_additive {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) :
     (Stacks.Sheaves.RingedToposModules.pushforwardModules
       (smallEtaleRingedToposModulesHom B S hS f)).Additive :=
   have := pushforwardModules_isRightAdjoint f
   Functor.additive_of_preserves_binary_products _
+
+attribute [local instance] AlgebraicGeometry.Space.pushforwardModules_additive
 
 /-! ### The base-change diagram -/
 
@@ -183,7 +192,7 @@ structure BaseChangeDiagram where
   /-- The square is cartesian, so `X'` is the base change `Y' ×_Y X`. -/
   isPullback : IsPullback g' f' f g
   /-- The coefficient `𝓕` on `X`. -/
-  F : Modules.{u, u} B S hS X.1 X.2
+  F : Modules.{u, u} B S hS X.obj X.property
   [isQuasicoherent : F.IsQuasicoherentOnSite]
 
 namespace BaseChangeDiagram
@@ -194,22 +203,22 @@ variable {B S hS} (D : BaseChangeDiagram B S hS)
 
 /-- The coefficient `𝓕' = (g')^*𝓕` on the base-changed source. -/
 @[stacks 073J "the pulled-back coefficient"]
-abbrev pulledBack : Modules.{u, u} B S hS D.X'.1 D.X'.2 :=
+abbrev pulledBack : Modules.{u, u} B S hS D.X'.obj D.X'.property :=
   (modulePullback B S hS D.g').obj D.F
 
 /-- The total derived direct image `Rf_*𝓕` on the lower-right corner. -/
 @[stacks 073J "the lower-right derived direct image"]
-abbrev derivedPushforward : DerivedCategory.Plus (Modules.{u, u} B S hS D.Y.1 D.Y.2) :=
+abbrev derivedPushforward : DerivedCategory.Plus (Modules.{u, u} B S hS D.Y.obj D.Y.property) :=
   (Stacks.Sheaves.RingedToposModules.pushforwardModules
       (smallEtaleRingedToposModulesHom B S hS D.f)).rightDerivedFunctorPlus.obj
-    ((DerivedCategory.Plus.singleFunctor (Modules.{u, u} B S hS D.X.1 D.X.2) 0).obj D.F)
+    ((DerivedCategory.Plus.singleFunctor (Modules.{u, u} B S hS D.X.obj D.X.property) 0).obj D.F)
 
 /-- The total derived direct image `Rf'_*𝓕'` on the lower-left corner. -/
 @[stacks 073J "the lower-left derived direct image"]
-abbrev derivedPushforward' : DerivedCategory.Plus (Modules.{u, u} B S hS D.Y'.1 D.Y'.2) :=
+abbrev derivedPushforward' : DerivedCategory.Plus (Modules.{u, u} B S hS D.Y'.obj D.Y'.property) :=
   (Stacks.Sheaves.RingedToposModules.pushforwardModules
       (smallEtaleRingedToposModulesHom B S hS D.f')).rightDerivedFunctorPlus.obj
-    ((DerivedCategory.Plus.singleFunctor (Modules.{u, u} B S hS D.X'.1 D.X'.2) 0).obj
+    ((DerivedCategory.Plus.singleFunctor (Modules.{u, u} B S hS D.X'.obj D.X'.property) 0).obj
       D.pulledBack)
 
 end BaseChangeDiagram

@@ -131,6 +131,7 @@ public def centre : (Spec (CommRingCat.of A)).IdealSheafData :=
 public theorem centre_eq_idealSheafOf :
     centre A = idealSheafOf A (IsLocalRing.maximalIdeal A) := rfl
 
+omit [IsLocalRing A] in
 /-- **The sections of `idealSheafOf A L` over all of `Spec A`.** They form the extension of `L`
 along `ι : A ≅ Γ(Spec A, ⊤)`. -/
 public theorem idealSheafOf_ideal_top (L : Ideal A) :
@@ -233,12 +234,12 @@ This is `Stacks.Blowup.ideal_comap_exceptionalIdeal_blowUpAffineChart` in the fo
 consumers want it, exactly as
 `Stacks.ResolutionOfSurfaces.CartierDescent.ideal_comap_blowUpAffineChart_top_eq_map` is the
 consumable form of the computation for a general ideal sheaf. -/
-public theorem ideal_comap_blowUpAffineChart_exceptionalIdeal_eq_span {a : Γ(S, U.1)}
+public theorem ideal_comap_blowUpAffineChart_exceptionalIdeal_eq_span {a : Γ(S, U.val)}
     (ha : a ∈ ℐ.ideal U) :
     Ideal.map (Scheme.ΓSpecIso (CommRingCat.of (affineBlowup (ℐ.ideal U) a))).hom.hom
         (((Stacks.Blowup.exceptionalIdeal ℐ).comap
           (Stacks.Blowup.blowUpAffineChart ℐ U ha)).ideal ⟨⊤, isAffineOpen_top _⟩) =
-      Ideal.span {algebraMap Γ(S, U.1) (affineBlowup (ℐ.ideal U) a) a} := by
+      Ideal.span {algebraMap Γ(S, U.val) (affineBlowup (ℐ.ideal U) a) a} := by
   rw [Stacks.Blowup.ideal_comap_exceptionalIdeal_blowUpAffineChart,
     map_hom_span_singleton_inv]
 
@@ -251,12 +252,12 @@ Inverse image and reading on an affine open both commute with powers
 (the private `ideal_comap_pow_top` above), so this is
 `Stacks.ResolutionOfSurfaces.CartierDescent.ideal_comap_blowUpAffineChart_exceptionalIdeal_eq_span`
 raised to the `d`-th power. -/
-public theorem ideal_comap_blowUpAffineChart_exceptionalIdeal_pow_eq_span {a : Γ(S, U.1)}
+public theorem ideal_comap_blowUpAffineChart_exceptionalIdeal_pow_eq_span {a : Γ(S, U.val)}
     (ha : a ∈ ℐ.ideal U) (d : ℕ) :
     Ideal.map (Scheme.ΓSpecIso (CommRingCat.of (affineBlowup (ℐ.ideal U) a))).hom.hom
         (((Stacks.Blowup.exceptionalIdeal ℐ ^ d).comap
           (Stacks.Blowup.blowUpAffineChart ℐ U ha)).ideal ⟨⊤, isAffineOpen_top _⟩) =
-      Ideal.span {algebraMap Γ(S, U.1) (affineBlowup (ℐ.ideal U) a) a ^ d} := by
+      Ideal.span {algebraMap Γ(S, U.val) (affineBlowup (ℐ.ideal U) a) a ^ d} := by
   have h2 := congrArg (fun J => Ideal.map (Scheme.ΓSpecIso
     (CommRingCat.of (affineBlowup (ℐ.ideal U) a))).hom.hom J)
     (ideal_comap_pow_top (Stacks.Blowup.exceptionalIdeal ℐ)
@@ -303,7 +304,7 @@ public theorem ideal_comap_chart_exceptionalIdeal {a : Γ(Spec (CommRingCat.of A
           (Stacks.Blowup.blowUpAffineChart (centre A) ⟨⊤, isAffineOpen_top _⟩ ha)).ideal
             ⟨⊤, isAffineOpen_top _⟩) =
       Ideal.span {algebraMap Γ(Spec (CommRingCat.of A), ⊤)
-        (affineBlowup ((centre A).ideal ⟨⊤, isAffineOpen_top _⟩) a) a} :=
+                    (affineBlowup ((centre A).ideal ⟨⊤, isAffineOpen_top _⟩) a) a} :=
   ideal_comap_blowUpAffineChart_exceptionalIdeal_eq_span (centre A)
     ⟨⊤, isAffineOpen_top _⟩ ha
 
@@ -321,7 +322,7 @@ public theorem ideal_comap_chart_exceptionalIdeal_pow {a : Γ(Spec (CommRingCat.
           (Stacks.Blowup.blowUpAffineChart (centre A) ⟨⊤, isAffineOpen_top _⟩ ha)).ideal
             ⟨⊤, isAffineOpen_top _⟩) =
       Ideal.span {algebraMap Γ(Spec (CommRingCat.of A), ⊤)
-        (affineBlowup ((centre A).ideal ⟨⊤, isAffineOpen_top _⟩) a) a ^ d} :=
+                    (affineBlowup ((centre A).ideal ⟨⊤, isAffineOpen_top _⟩) a) a ^ d} :=
   ideal_comap_blowUpAffineChart_exceptionalIdeal_pow_eq_span (centre A)
     ⟨⊤, isAffineOpen_top _⟩ ha d
 

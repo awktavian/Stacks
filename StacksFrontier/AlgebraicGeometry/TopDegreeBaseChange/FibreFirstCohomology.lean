@@ -330,7 +330,7 @@ theorem isZero_firstCohomologyStructureSheaf_fiber_of_vanishing_restrict_baseCha
   have hrW : Set.range (W.ι ≫ g) ⊆ Set.range V.ι := by
     rw [Scheme.Opens.range_ι]
     rintro - ⟨w, rfl⟩
-    exact hWV w.2
+    exact hWV w.property
   have souterW : IsPullback
       ((pullback.snd f g ⁻¹ᵁ W).ι ≫ pullback.fst f g) (pullback.snd f g ∣_ W) f
       (IsOpenImmersion.lift V.ι (W.ι ≫ g) hrW ≫ V.ι) := by

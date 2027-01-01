@@ -199,7 +199,7 @@ This is
 affine test object `\Spec κ(s)`; the fibre test scheme of `s` is the base test scheme of that
 object by `AlgebraicGeometry.Space.ModuleMapFlatTargetSituation.fibreTest_eq_baseTest`. -/
 theorem forall_mem_basePointIdeal_smul_top_of_fibreMapEqZero (s : S)
-    (hzero : D.FibreMapEqZero B S hS s) (V : SmallEtale B S hS D.X.1)
+    (hzero : D.FibreMapEqZero B S hS s) (V : SmallEtale B S hS D.X.obj)
     (hV : IsAffine (chartScheme V)) :
     letI : Module Γ(S, ⊤) (D.G.val.obj (op V) : Type u) :=
       Module.compHom _ (chartToBaseRingHom B S hS D.X V)
@@ -221,8 +221,8 @@ and vanishing after base change is stable under further base change, so it desce
 factorisation of `\Spec κ(s) ⟶ S` through `Z` that `J ⊆ 𝔭_s` provides. -/
 theorem fibreMapEqZero_of_forall_mem_smul_top (s : S) (J : Ideal Γ(S, ⊤))
     (hJ : J ≤ basePointIdeal B S hS s)
-    (h : ∀ V : SmallEtale B S hS D.X.1,
-      IsAffine ((SmallEtale.toOver B S hS D.X.1 ⋙ BigFppfOver.toScheme B S hS).obj V) →
+    (h : ∀ V : SmallEtale B S hS D.X.obj,
+      IsAffine ((SmallEtale.toOver B S hS D.X.obj ⋙ BigFppfOver.toScheme B S hS).obj V) →
       letI : Module Γ(S, ⊤) (D.G.val.obj (op V) : Type u) :=
         Module.compHom _ (chartToBaseRingHom B S hS D.X V)
       ∀ m : D.F.val.obj (op V), (D.u.val.app (op V)).hom m ∈
@@ -253,7 +253,7 @@ and the backward one from
 `AlgebraicGeometry.Space.ModuleMapFlatTargetSituation.fibreMapEqZero_of_forall_mem_smul_top`. -/
 theorem fibreMapEqZero_of_mem_closure_of_forall_chart
     (T : Set S) (s : S)
-    (hchart : ∀ V : SmallEtale B S hS D.X.1, IsAffine (chartScheme V) →
+    (hchart : ∀ V : SmallEtale B S hS D.X.obj, IsAffine (chartScheme V) →
       letI : Module Γ(S, ⊤) (D.G.val.obj (op V) : Type u) :=
         Module.compHom _ (chartToBaseRingHom B S hS D.X V)
       (∀ t ∈ T, ∀ m : D.F.val.obj (op V), (D.u.val.app (op V)).hom m ∈
@@ -287,7 +287,7 @@ The hypothesis `hproj` is **not** one of the hypotheses of Stacks 0CWB: the sour
 projectivity étale locally over the base from finite presentation, by Stacks 0CVY.  See the
 implementation notes of this file. -/
 theorem fibreMapEqZero_of_mem_closure_of_projective_sections
-    (hproj : ∀ V : SmallEtale B S hS D.X.1, IsAffine (chartScheme V) →
+    (hproj : ∀ V : SmallEtale B S hS D.X.obj, IsAffine (chartScheme V) →
       letI : Module Γ(S, ⊤) (D.G.val.obj (op V) : Type u) :=
         Module.compHom _ (chartToBaseRingHom B S hS D.X V)
       Module.Projective Γ(S, ⊤) (D.G.val.obj (op V) : Type u))
@@ -304,8 +304,8 @@ theorem fibreMapEqZero_of_mem_closure_of_projective_sections
   have := isScalarTower_chartRing_sections B S hS D.X D.G V
   exact Stacks.Flattening.forall_mem_smul_top_of_forall_le
     ((D.u.val.app (op V)).hom.restrictScalars Γ(S, ⊤)) (hproj V hV)
-    (fun t : T => basePointIdeal B S hS t.1) (basePointIdeal B S hS s)
-    (fun t => hfwd t.1 t.2)
+    (fun t : T => basePointIdeal B S hS t.val) (basePointIdeal B S hS s)
+    (fun t => hfwd t.val t.property)
     fun _ ha => mem_basePointIdeal_of_mem_closure B S hS hs fun t ht => ha ⟨t, ht⟩
 
 end ModuleMapFlatTargetSituation

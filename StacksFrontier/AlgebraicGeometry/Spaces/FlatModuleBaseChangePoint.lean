@@ -108,14 +108,15 @@ quasi-coherent by Stacks 03GA. -/
 being membership of the relative flat locus of Stacks 0DLR"]
 theorem mem_flatLocus_modulePullback_of_mem_flatLocus {g' : X' ⟶ X} {f' : X' ⟶ Y'} {f : X ⟶ Y}
     {g : Y' ⟶ Y} (sq : IsPullback g'.hom f'.hom f.hom g.hom)
-    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite] (x' : points B S hS X'.1)
-    (hx : pointsMap B S hS X'.1 g'.hom x' ∈ flatLocus B S hS X.2 f.hom F) :
-    x' ∈ flatLocus B S hS X'.2 f'.hom ((modulePullback B S hS g').obj F) := by
+    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite] (x' : points B S
+        hS X'.obj)
+    (hx : pointsMap B S hS X'.obj g'.hom x' ∈ flatLocus B S hS X.property f.hom F) :
+    x' ∈ flatLocus B S hS X'.property f'.hom ((modulePullback B S hS g').obj F) := by
   have hcat : IsPullback g' f' f g := IsPullback.of_map_of_faithful (F := ObjectProperty.ι _) sq
   have : ((modulePullback B S hS g').obj F).IsQuasicoherentOnSite :=
     isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS g' F
       inferInstance
-  obtain ⟨xbar, hxbar⟩ := exists_geometricRepresentative B S hS X'.1 x'
+  obtain ⟨xbar, hxbar⟩ := exists_geometricRepresentative B S hS X'.obj x'
   subst hxbar
   refine (mem_flatLocus_iff_isFlatOverAtGeometricPoint B S hS f' _ xbar).2
     (isFlatOverAtGeometricPoint_modulePullback B S hS hcat F xbar ?_)
@@ -147,15 +148,16 @@ quasi-coherent by Stacks 03GA. -/
 being membership of the relative flat locus of Stacks 0DLR"]
 theorem mem_flatLocus_of_mem_flatLocus_modulePullback {g' : X' ⟶ X} {f' : X' ⟶ Y'} {f : X ⟶ Y}
     {g : Y' ⟶ Y} (sq : IsPullback g'.hom f'.hom f.hom g.hom)
-    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite] (x' : points B S hS X'.1)
-    (hg : IsFlatAt B S hS g.hom (pointsMap B S hS X'.1 f'.hom x'))
-    (hx : x' ∈ flatLocus B S hS X'.2 f'.hom ((modulePullback B S hS g').obj F)) :
-    pointsMap B S hS X'.1 g'.hom x' ∈ flatLocus B S hS X.2 f.hom F := by
+    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite] (x' : points B S
+        hS X'.obj)
+    (hg : IsFlatAt B S hS g.hom (pointsMap B S hS X'.obj f'.hom x'))
+    (hx : x' ∈ flatLocus B S hS X'.property f'.hom ((modulePullback B S hS g').obj F)) :
+    pointsMap B S hS X'.obj g'.hom x' ∈ flatLocus B S hS X.property f.hom F := by
   have hcat : IsPullback g' f' f g := IsPullback.of_map_of_faithful (F := ObjectProperty.ι _) sq
   have : ((modulePullback B S hS g').obj F).IsQuasicoherentOnSite :=
     isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS g' F
       inferInstance
-  obtain ⟨xbar, hxbar⟩ := exists_geometricRepresentative B S hS X'.1 x'
+  obtain ⟨xbar, hxbar⟩ := exists_geometricRepresentative B S hS X'.obj x'
   subst hxbar
   refine (mem_flatLocus_iff_isFlatOverAtGeometricPoint B S hS f F
     (geometricPointMap g'.hom xbar)).2
@@ -197,25 +199,26 @@ nothing beyond quasi-coherence of `F` is assumed. -/
 @[stacks 05VW "parts (1) and (2) at a point of |X'|, flatness at a point being Stacks 05VV (1), \
 and the final assertion, for a quasi-coherent module"]
 theorem isFlatOverAtPoint_baseChange {g' : X' ⟶ X} {f' : X' ⟶ Y'}
-    {f : X ⟶ Y} {g : Y' ⟶ Y} (hpb : IsPullback g' f' f g) (F : Modules.{u, u} B S hS X.1 X.2)
+    {f : X ⟶ Y} {g : Y' ⟶ Y} (hpb : IsPullback g' f' f g) (F : Modules.{u, u} B S hS X.obj
+        X.property)
     [F.IsQuasicoherentOnSite] :
-    (∀ x' : points B S hS X'.1,
-        IsFlatOverAtPoint B S hS X.2 f.hom F (pointsMap B S hS X'.1 g'.hom x') →
-          IsFlatOverAtPoint B S hS X'.2 f'.hom ((modulePullback B S hS g').obj F) x') ∧
-      (∀ x' : points B S hS X'.1, IsFlatAt B S hS g.hom (pointsMap B S hS X'.1 f'.hom x') →
-        IsFlatOverAtPoint B S hS X'.2 f'.hom ((modulePullback B S hS g').obj F) x' →
-          IsFlatOverAtPoint B S hS X.2 f.hom F (pointsMap B S hS X'.1 g'.hom x')) ∧
-      (IsFlatOver B S hS X.2 f.hom F →
-        IsFlatOver B S hS X'.2 f'.hom ((modulePullback B S hS g').obj F)) := by
+    (∀ x' : points B S hS X'.obj,
+        IsFlatOverAtPoint B S hS X.property f.hom F (pointsMap B S hS X'.obj g'.hom x') →
+          IsFlatOverAtPoint B S hS X'.property f'.hom ((modulePullback B S hS g').obj F) x') ∧
+      (∀ x' : points B S hS X'.obj, IsFlatAt B S hS g.hom (pointsMap B S hS X'.obj f'.hom x') →
+        IsFlatOverAtPoint B S hS X'.property f'.hom ((modulePullback B S hS g').obj F) x' →
+          IsFlatOverAtPoint B S hS X.property f.hom F (pointsMap B S hS X'.obj g'.hom x')) ∧
+      (IsFlatOver B S hS X.property f.hom F →
+        IsFlatOver B S hS X'.property f'.hom ((modulePullback B S hS g').obj F)) := by
   have : ((modulePullback B S hS g').obj F).IsQuasicoherentOnSite :=
     isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS g' F inferInstance
   refine ⟨fun x' hx => ?_, fun x' hg hx => ?_, isFlatOver_modulePullback B S hS hpb F⟩
-  · obtain ⟨xbar, rfl⟩ := exists_geometricRepresentative B S hS X'.1 x'
+  · obtain ⟨xbar, rfl⟩ := exists_geometricRepresentative B S hS X'.obj x'
     exact (mem_flatLocus_iff_isFlatOverAtGeometricPoint B S hS f' _ xbar).2
       (isFlatOverAtGeometricPoint_modulePullback B S hS hpb F xbar
         ((mem_flatLocus_iff_isFlatOverAtGeometricPoint B S hS f F
           (geometricPointMap g'.hom xbar)).1 hx))
-  · obtain ⟨xbar, rfl⟩ := exists_geometricRepresentative B S hS X'.1 x'
+  · obtain ⟨xbar, rfl⟩ := exists_geometricRepresentative B S hS X'.obj x'
     exact (mem_flatLocus_iff_isFlatOverAtGeometricPoint B S hS f F
         (geometricPointMap g'.hom xbar)).2
       (isFlatOverAtGeometricPoint_of_modulePullback B S hS hpb F xbar hg

@@ -138,7 +138,7 @@ theorem hom_app_mem_span_ev (V : X.Opens) (a : L.val.obj (op V))
   let θW : ((modulePullback (hom δ)).obj L).val.obj (op W) → Y.presheaf.obj (op W) := fun z =>
     θ.hom.val.app (op W) z
   let c := Y.presheaf.map i.op (ev L δ θ V a)
-  show θW z ∈ Ideal.span {c}
+  change θW z ∈ Ideal.span {c}
   refine Submodule.span_induction ?_ ?_ ?_ ?_ hz
   · rintro _ ⟨Z₀, g, x, ⟨V₁, g', s, rfl⟩, rfl⟩
     have hle : W ≤ δ ⁻¹ᵁ V₁.unop := (g' ≫ g).unop.le
@@ -299,7 +299,7 @@ theorem resL_eq_of_ev_eq_one {X Z : Scheme.{u}} (q : X ⟶ Z) (δ : Z ⟶ X)
   simp only [resL_self] at t₁ t₂
   obtain ⟨c, hc⟩ := exists_units_smul_eq (X := ringedSpace X) L (q ⁻¹ᵁ A)
     (resL L (q.preimage_mono h₁) s₁) (resL L (q.preimage_mono h₂) s₂) t₁ t₂
-  let c₀ : X.presheaf.obj (op (q ⁻¹ᵁ A)) := c.1
+  let c₀ : X.presheaf.obj (op (q ⁻¹ᵁ A)) := c.val
   let c' : Z.presheaf.obj (op A) := inv (q.app A) c₀
   have hcc' : q.app A c' = c₀ := by
     simp only [c', ← CategoryTheory.comp_apply, IsIso.inv_hom_id, CategoryTheory.id_apply]
@@ -328,18 +328,19 @@ theorem isCompatible_of_ev_eq_one {X Z : Scheme.{u}} (q : X ⟶ Z) (δ : Z ⟶ X
   let F : TopCat.Sheaf AddCommGrpCat X.carrier := ⟨L.val.presheaf, SheafOfModules.isSheaf L⟩
   intro z₁ z₂
   refine F.eq_of_locally_eq' (fun B : {B : Z.Opens // IsAffineOpen B ∧ B ≤ W z₁ ⊓ W z₂} =>
-    q ⁻¹ᵁ B.1) _ (fun B => homOfLE (q.preimage_mono B.2.2)) ?_ _ _ fun B => ?_
+    q ⁻¹ᵁ B.val) _ (fun B => homOfLE (q.preimage_mono B.property.2)) ?_ _ _ fun B => ?_
   · intro x hx
     obtain ⟨_, ⟨B, hB, rfl⟩, hxB, hBU⟩ := Z.isBasis_affineOpens.exists_subset_of_mem_open
-      (show q x ∈ W z₁ ⊓ W z₂ from hx) (W z₁ ⊓ W z₂).2
+      (show q x ∈ W z₁ ⊓ W z₂ from hx) (W z₁ ⊓ W z₂).is_open'
     exact Opens.mem_iSup.mpr ⟨⟨B, hB, hBU⟩, hxB⟩
   · have e₁ := map_restrict_comp (X := ringedSpace X) L
-      (q.preimage_mono B.2.2) (inf_le_left : q ⁻¹ᵁ W z₁ ⊓ q ⁻¹ᵁ W z₂ ≤ _) (s z₁)
+      (q.preimage_mono B.property.2) (inf_le_left : q ⁻¹ᵁ W z₁ ⊓ q ⁻¹ᵁ W z₂ ≤ _) (s z₁)
     have e₂ := map_restrict_comp (X := ringedSpace X) L
-      (q.preimage_mono B.2.2) (inf_le_right : q ⁻¹ᵁ W z₁ ⊓ q ⁻¹ᵁ W z₂ ≤ _) (s z₂)
-    have := hq _ B.2.1
-    exact e₁.trans ((resL_eq_of_ev_eq_one q δ hδ L θ (B.2.2.trans inf_le_left)
-      (B.2.2.trans inf_le_right) (s z₁) (s z₂) (hs z₁) (hs z₂) (hs1 z₁) (hs1 z₂)).trans e₂.symm)
+      (q.preimage_mono B.property.2) (inf_le_right : q ⁻¹ᵁ W z₁ ⊓ q ⁻¹ᵁ W z₂ ≤ _) (s z₂)
+    have := hq _ B.property.1
+    exact e₁.trans ((resL_eq_of_ev_eq_one q δ hδ L θ (B.property.2.trans inf_le_left)
+      (B.property.2.trans inf_le_right) (s z₁) (s z₂) (hs z₁) (hs z₂) (hs1 z₁)
+          (hs1 z₂)).trans e₂.symm)
 
 /-- **Gluing of normalized trivializations.** Let `P` be proper and geometrically integral over
 a field `k`, let `Z` be a scheme over `k`, and let `L` be a sheaf of modules on `P ×_k Z` which is

@@ -71,7 +71,7 @@ theorem exists_comp_eq_of_range_subset_of_isOpenImmersion {X Y Z : BigFppfOver B
       ((BigFppfOver.toScheme B S hS).map g) hg
     change _ ≫ B.inclusion.map f.left = B.inclusion.map g.left at hfac
     rw [← hwf, ← Category.assoc]
-    show (IsOpenImmersion.lift _ _ hg ≫ B.inclusion.map f.left) ≫ _ = _
+    change (IsOpenImmersion.lift _ _ hg ≫ B.inclusion.map f.left) ≫ _ = _
     rw [hfac]
     exact hwg
   · refine (BigFppfOver.toScheme B S hS).map_injective ?_
@@ -84,52 +84,68 @@ namespace AlgebraicGeometry.Stack
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out without
+this shortcut). -/
+local instance hasPullbacks_presheaf_UnramifiedLiftingLocus :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+local instance (priority := high) hasPullback_presheaf_UnramifiedLiftingLocus
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-- **Two sections of an unramified algebraic space agree on an open subscheme.** Let `F` be an
 algebraic space over a scheme `T` of the big fppf site of `S` whose structure morphism, read over
 `S`, is unramified, and let `e₁`, `e₂` be two sections of `F` over `T`. There is an open subset
 `V` of `T` such that for every object `a` of the big fppf site of `T`, the restrictions of `e₁`
 and `e₂` to `a` agree exactly when the image of `a` in `T` lies in `V`. -/
 theorem exists_isOpen_map_eq_iff_range_subset (T : BigFppfOver B S hS)
-    (F : (BigFppfOver B T.left.1 T.left.2)ᵒᵖ ⥤ Type u)
-    (hF : IsAlgebraicSpace B T.left.1 T.left.2 F)
+    (F : (BigFppfOver B T.left.obj T.left.property)ᵒᵖ ⥤ Type u)
+    (hF : IsAlgebraicSpace B T.left.obj T.left.property F)
     (hu : Space.IsUnramified B S hS
       (algebraicSpaceMap B S hS T
-        ((spacesOverSmallerBaseFunctor B T.left.1 S T.left.2 hS T.hom).obj ⟨F, hF⟩)).hom)
+        ((spacesOverSmallerBaseFunctor B T.left.obj S T.left.property hS T.hom).obj ⟨F, hF⟩)).hom)
     (e₁ e₂ : F.obj (op (Over.mk (𝟙 T.left)))) :
     ∃ V : Set ((BigFppfOver.toScheme B S hS).obj T), IsOpen V ∧
-      ∀ (a : BigFppfOver B T.left.1 T.left.2) (t : a ⟶ Over.mk (𝟙 T.left)),
+      ∀ (a : BigFppfOver B T.left.obj T.left.property) (t : a ⟶ Over.mk (𝟙 T.left)),
         F.map t.op e₁ = F.map t.op e₂ ↔
-          Set.range ((BigFppfOver.toScheme B T.left.1 T.left.2).map t) ⊆ V := by
-  have hu' : Space.IsUnramified B T.left.1 T.left.2 (Space.toYonedaId B T.left.1 T.left.2 F) :=
-    (Space.holdsOnEveryEtaleChart_relocalizeToYoneda_iff B T.left.1 S T.left.2 hS T.hom
+          Set.range ((BigFppfOver.toScheme B T.left.obj T.left.property).map t) ⊆ V := by
+  let := hasPullbacks_presheaf_UnramifiedLiftingLocus B T.left.obj T.left.property
+  let : ∀ {X Y Z : (BigFppfOver B T.left.obj T.left.property)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z),
+      HasLimit (cospan f g) := fun f g =>
+    hasPullback_presheaf_UnramifiedLiftingLocus B T.left.obj T.left.property f g
+  have hu' : Space.IsUnramified B T.left.obj T.left.property (Space.toYonedaId B T.left.obj
+      T.left.property F) :=
+    (Space.holdsOnEveryEtaleChart_relocalizeToYoneda_iff B T.left.obj S T.left.property hS T.hom
       (@AlgebraicGeometry.Unramified.{u}) F).mp
       ((prop_algebraicSpaceMap_iff B S hS (Space.unramifiedMorphismProperty B S hS) T F hF).mp hu)
-  set h := Space.toYonedaId B T.left.1 T.left.2 F
-  have hΔ : Space.IsOpenImmersion B T.left.1 T.left.2 (pullback.diagonal h) :=
-    Space.isOpenImmersion_diagonal_of_isUnramified B T.left.1 T.left.2 hF
-      (isAlgebraicSpace_yoneda B T.left.1 T.left.2 _) _ hu'
+  set h := Space.toYonedaId B T.left.obj T.left.property F
+  have hΔ : Space.IsOpenImmersion B T.left.obj T.left.property (pullback.diagonal h) :=
+    Space.isOpenImmersion_diagonal_of_isUnramified B T.left.obj T.left.property hF
+      (isAlgebraicSpace_yoneda B T.left.obj T.left.property _) _ hu'
   let σ₁ : yoneda.obj (Over.mk (𝟙 T.left)) ⟶ F := yonedaEquiv.symm e₁
   let σ₂ : yoneda.obj (Over.mk (𝟙 T.left)) ⟶ F := yonedaEquiv.symm e₂
   have hσ : σ₁ ≫ h = σ₂ ≫ h := by
     apply yonedaEquiv.injective
     rw [yonedaEquiv_comp, yonedaEquiv_comp]
     exact Over.OverMorphism.ext rfl
-  let τ : yoneda.obj (Over.mk (𝟙 T.left)) ⟶ pullback h h := pullback.lift σ₁ σ₂ hσ
+  let τ : yoneda.obj (Over.mk (𝟙 T.left)) ⟶ CategoryTheory.Limits.pullback h h :=
+    pullback.lift σ₁ σ₂ hσ
   have hsq : IsPullback (pullback.fst τ (pullback.diagonal h))
       (pullback.snd τ (pullback.diagonal h)) τ (pullback.diagonal h) :=
     IsPullback.of_hasPullback _ _
-  have hopen : Space.IsOpenImmersion B T.left.1 T.left.2
+  have hopen : Space.IsOpenImmersion B T.left.obj T.left.property
       (pullback.fst τ (pullback.diagonal h)) :=
     (MorphismProperty.relative_isStableUnderBaseChange
       (MorphismProperty.inverseImage
         (@AlgebraicGeometry.IsOpenImmersion.{u} : MorphismProperty Scheme.{u})
-        (BigFppfOver.toScheme B T.left.1 T.left.2))).of_isPullback hsq.flip hΔ
+        (BigFppfOver.toScheme B T.left.obj T.left.property))).of_isPullback hsq.flip hΔ
   let j := pullback.fst τ (pullback.diagonal h)
   let i := hopen.rep.snd (𝟙 _)
   have hi : _root_.AlgebraicGeometry.IsOpenImmersion
-      ((BigFppfOver.toScheme B T.left.1 T.left.2).map i) :=
+      ((BigFppfOver.toScheme B T.left.obj T.left.property).map i) :=
     hopen.property_snd (𝟙 _)
-  refine ⟨Set.range ((BigFppfOver.toScheme B T.left.1 T.left.2).map i),
+  refine ⟨Set.range ((BigFppfOver.toScheme B T.left.obj T.left.property).map i),
     hi.base_open.isOpen_range, fun a t => ?_⟩
   -- equality of the restrictions is equality of the two composites out of `yoneda a`
   have key₁ : F.map t.op e₁ = F.map t.op e₂ ↔ yoneda.map t ≫ σ₁ = yoneda.map t ≫ σ₂ := by
@@ -140,7 +156,8 @@ theorem exists_isOpen_map_eq_iff_range_subset (T : BigFppfOver B S hS)
     exact yonedaEquiv.symm.injective.eq_iff.symm
   -- which is a factorisation through the pullback of the diagonal
   have key₂ : yoneda.map t ≫ σ₁ = yoneda.map t ≫ σ₂ ↔
-      ∃ k : yoneda.obj a ⟶ pullback τ (pullback.diagonal h), k ≫ j = yoneda.map t := by
+      ∃ k : yoneda.obj a ⟶ CategoryTheory.Limits.pullback τ (pullback.diagonal h),
+        k ≫ j = yoneda.map t := by
     constructor
     · intro heq
       refine ⟨pullback.lift (yoneda.map t) (yoneda.map t ≫ σ₁) ?_, pullback.lift_fst _ _ _⟩
@@ -156,10 +173,11 @@ theorem exists_isOpen_map_eq_iff_range_subset (T : BigFppfOver B S hS)
       simp only [Category.assoc, pullback.diagonal_fst, pullback.diagonal_snd,
         Category.comp_id, pullback.lift_fst, pullback.lift_snd, τ] at e₁' e₂'
       rw [← hk]
-      show k ≫ j ≫ σ₁ = k ≫ j ≫ σ₂
+      change k ≫ j ≫ σ₁ = k ≫ j ≫ σ₂
       exact e₁'.trans e₂'.symm
   -- which is a factorisation through the open subscheme `i`
-  have key₃ : (∃ k : yoneda.obj a ⟶ pullback τ (pullback.diagonal h), k ≫ j = yoneda.map t) ↔
+  have key₃ : (∃ k : yoneda.obj a ⟶ CategoryTheory.Limits.pullback τ (pullback.diagonal h),
+        k ≫ j = yoneda.map t) ↔
       ∃ l : a ⟶ hopen.rep.pullback (𝟙 _), l ≫ i = t := by
     constructor
     · rintro ⟨k, hk⟩
@@ -172,7 +190,7 @@ theorem exists_isOpen_map_eq_iff_range_subset (T : BigFppfOver B S hS)
   refine key₁.trans (key₂.trans (key₃.trans
     ⟨?_, exists_comp_eq_of_range_subset_of_isOpenImmersion i hi t⟩))
   rintro ⟨l, rfl⟩ _ ⟨y, rfl⟩
-  exact ⟨(BigFppfOver.toScheme B T.left.1 T.left.2).map l y, by
+  exact ⟨(BigFppfOver.toScheme B T.left.obj T.left.property).map l y, by
     rw [Functor.map_comp, Scheme.Hom.comp_apply]⟩
 
 /-- **The locus where an isomorphism lifts along a representable unramified 1-morphism is
@@ -193,7 +211,7 @@ theorem exists_isOpen_lift_iff_range_subset
       (CatFiberedInGroupoids.homFunctor g).obj s₂)
     (hφ : ℬ.val.p.IsHomLift (𝟙 T) φ) :
     ∃ V : Set ((BigFppfOver.toScheme B S hS).obj T), IsOpen V ∧
-      ∀ (a : BigFppfOver B T.left.1 T.left.2) (t : a ⟶ Over.mk (𝟙 T.left))
+      ∀ (a : BigFppfOver B T.left.obj T.left.property) (t : a ⟶ Over.mk (𝟙 T.left))
         (s₁' s₂' : 𝒜.val.obj) (m₁ : s₁' ⟶ s₁) (m₂ : s₂' ⟶ s₂),
         𝒜.val.p.IsHomLift ((Over.map T.hom).map t ≫ eqToHom (Functor.overMap_obj_mkId T)) m₁ →
         𝒜.val.p.IsHomLift ((Over.map T.hom).map t ≫ eqToHom (Functor.overMap_obj_mkId T)) m₂ →
@@ -201,7 +219,7 @@ theorem exists_isOpen_lift_iff_range_subset
             (CatFiberedInGroupoids.homFunctor g).map γ ≫
                 (CatFiberedInGroupoids.homFunctor g).map m₂ =
               (CatFiberedInGroupoids.homFunctor g).map m₁ ≫ φ) ↔
-          Set.range ((BigFppfOver.toScheme B T.left.1 T.left.2).map t) ⊆ V) := by
+          Set.range ((BigFppfOver.toScheme B T.left.obj T.left.property).map t) ⊆ V) := by
   classical
   let G := CatFiberedInGroupoids.homFunctor g
   have hG : G ⋙ ℬ.val.p = 𝒜.val.p := CatFiberedInGroupoids.homFunctor_comp_p g
@@ -240,14 +258,15 @@ theorem exists_isOpen_lift_iff_range_subset
     exact PresheafOfCategories.elementOf_eq_map _ _ u.a (E.hom.functor.map u)
       (Functor.isHomLift_map_of_comp_eq E.hom.w u.a u)
   -- the pullback of a point of the 2-fibre product along `t : a ⟶ c.x`
-  let mk (a : BigFppfOver B T.left.1 T.left.2) {s' s : 𝒜.val.obj} (i : y.obj a ≅ G.obj s')
+  let mk (a : BigFppfOver B T.left.obj T.left.property) {s' s : 𝒜.val.obj} (i : y.obj a ≅ G.obj s')
       (hv : ℬ.val.p.IsHomLift (𝟙 _) i.hom) (m : s' ⟶ s)
       {r} {f : (Over.map T.hom).obj a ⟶ r} (hm : 𝒜.val.p.IsHomLift f m) :
       TwoFibreProductOver (Over.map T.hom) 𝒜.val.p ℬ.val.p y G :=
     { base := (Over.map T.hom).obj a, x := a, y := s', hx := rfl,
       hy := IsHomLift.domain_eq _ f m, iso := i, vertical := hv }
   have hpull : ∀ (c : TwoFibreProductOver (Over.map T.hom) 𝒜.val.p ℬ.val.p y G)
-      (a : BigFppfOver B T.left.1 T.left.2) (t : a ⟶ c.x) (f : (Over.map T.hom).obj a ⟶ c.base)
+      (a : BigFppfOver B T.left.obj T.left.property) (t : a ⟶
+          c.x) (f : (Over.map T.hom).obj a ⟶ c.base)
       (s' : 𝒜.val.obj) (m : s' ⟶ c.y), (Over.map T.hom).IsHomLift f t →
       (hm : 𝒜.val.p.IsHomLift f m) → ∃ (i : y.obj a ≅ G.obj s')
         (hv : ℬ.val.p.IsHomLift (𝟙 _) i.hom),

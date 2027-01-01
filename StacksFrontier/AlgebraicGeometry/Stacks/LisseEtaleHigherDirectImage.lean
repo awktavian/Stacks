@@ -79,7 +79,7 @@ sheaves on it then form a Grothendieck abelian category and in particular have e
 injectives, which is what makes the right derived functors available. -/
 @[stacks 0GR2 "lisse-étale sheafification formula"]
 public theorem rightDerived_sheafPushforward_iso_sheafify_derivedPresheaf (p : ℕ) :
-    letI : (siteFunctor.{u, w} B S hS f hf).1.IsCocontinuous
+    letI : (siteFunctor.{u, w} B S hS f hf).val.IsCocontinuous
         (topology.{u, w} B S hS 𝒳) (topology.{u, w} B S hS 𝒴) :=
       siteFunctor_isCocontinuous.{u, w} B S hS f hf
     letI : HasSheafify (topology.{u, w} B S hS 𝒳) AddCommGrpCat.{max (u + 1) a} :=
@@ -93,16 +93,16 @@ public theorem rightDerived_sheafPushforward_iso_sheafify_derivedPresheaf (p : �
     letI := IsGrothendieckAbelian.enoughInjectives
       (C := Sheaf (topology.{u, w} B S hS 𝒳) AddCommGrpCat.{max (u + 1) a})
     letI := Functor.sheafPushforwardCocontinuous_additive.{u + 1, u + 1, u, u, a}
-      (siteFunctor.{u, w} B S hS f hf).1
+      (siteFunctor.{u, w} B S hS f hf).val
       (topology.{u, w} B S hS 𝒳) (topology.{u, w} B S hS 𝒴)
     Nonempty
-      (((siteFunctor.{u, w} B S hS f hf).1.sheafPushforwardCocontinuous
+      (((siteFunctor.{u, w} B S hS f hf).val.sheafPushforwardCocontinuous
           AddCommGrpCat.{max (u + 1) a} (topology.{u, w} B S hS 𝒳)
           (topology.{u, w} B S hS 𝒴)).rightDerived p ≅
         Functor.derivedPresheafDirectImage.{u + 1, u + 1, u, u, a}
-            (topology.{u, w} B S hS 𝒳) (siteFunctor.{u, w} B S hS f hf).1 p ⋙
+            (topology.{u, w} B S hS 𝒳) (siteFunctor.{u, w} B S hS f hf).val p ⋙
           presheafToSheaf (topology.{u, w} B S hS 𝒴) AddCommGrpCat.{max (u + 1) a}) := by
-  have : (siteFunctor.{u, w} B S hS f hf).1.IsCocontinuous
+  have : (siteFunctor.{u, w} B S hS f hf).val.IsCocontinuous
       (topology.{u, w} B S hS 𝒳) (topology.{u, w} B S hS 𝒴) :=
     siteFunctor_isCocontinuous.{u, w} B S hS f hf
   have : HasSheafify (topology.{u, w} B S hS 𝒳) AddCommGrpCat.{max (u + 1) a} :=
@@ -116,7 +116,7 @@ public theorem rightDerived_sheafPushforward_iso_sheafify_derivedPresheaf (p : �
   have := IsGrothendieckAbelian.enoughInjectives
     (C := Sheaf (topology.{u, w} B S hS 𝒳) AddCommGrpCat.{max (u + 1) a})
   exact ⟨Functor.rightDerivedSheafPushforwardCocontinuousIso.{u + 1, u + 1, u, u, a}
-    (siteFunctor.{u, w} B S hS f hf).1 (topology.{u, w} B S hS 𝒳)
+    (siteFunctor.{u, w} B S hS f hf).val (topology.{u, w} B S hS 𝒳)
     (topology.{u, w} B S hS 𝒴) p⟩
 
 end AlgebraicGeometry.Stack.LisseEtale

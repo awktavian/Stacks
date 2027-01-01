@@ -57,7 +57,7 @@ theorem contains_spec_adjoinFinset
     B.Contains (Spec (CommRingCat.of (Algebra.adjoin ℤ
       (i : Set Γ((BigFppfOver.toScheme B integerBase hZ).obj T, ⊤))))) := by
   set X := (BigFppfOver.toScheme B integerBase hZ).obj T
-  have hX : X.size < B.cutoff := T.left.2
+  have hX : X.size < B.cutoff := T.left.property
   have hR : Cardinal.mk Γ(X, ⊤) < B.cutoff := by
     have h := Scheme.size_congr X.isoSpec
     rw [Scheme.size_Spec] at h

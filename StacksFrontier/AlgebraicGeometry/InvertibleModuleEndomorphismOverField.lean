@@ -89,7 +89,7 @@ omit [IsIso ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop)] in
 `k`-linear bijection `End(𝒪_X) → End(ℒ)` sending the identity to the identity: the tensor
 functor is `k`-linear and an autoequivalence ([Stacks, Tag 01CS]). -/
 private theorem exists_linearMap_end_unit (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] :
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] :
     letI := modulesLinearOverField k f
     ∃ E : (structureSheafModule X ⟶ structureSheafModule X) →ₗ[k] (L ⟶ L),
       Function.Bijective E ∧ E (𝟙 _) = 𝟙 L := by
@@ -98,23 +98,23 @@ private theorem exists_linearMap_end_unit (L : X.Modules)
     (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
       ⟨X.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ X.presheaf (forget₂ CommRingCat RingCat)
         (ringSheafCond X)⟩).obj L
-  have hL : Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L :=
+  have hL : Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L :=
     Stacks.SheafOfModules.IsInvertible.ofAlgebraicGeometry _ _ _ ‹_›
   have : T.Linear k := tensorLeft_linear k (Over.mk f) L
   have : T.IsEquivalence :=
-    Stacks.SheafOfModules.tensorLeftFunctor_isEquivalence X.presheaf X.ringCatSheaf.2 L
+    Stacks.SheafOfModules.tensorLeftFunctor_isEquivalence X.presheaf X.ringCatSheaf.property L
   have : T.Additive := Functor.additive_of_preserves_binary_products T
   have := Stacks.SheafOfModules.TensorPower.isEquivalence_tensorRightFunctor X.presheaf
-    X.ringCatSheaf.2 L
+    X.ringCatSheaf.property L
   let e : T.obj (structureSheafModule X) ≅ L :=
-    (Stacks.SheafOfModules.TensorPower.tensorLeftIsoTensorRight X.presheaf X.ringCatSheaf.2
+    (Stacks.SheafOfModules.TensorPower.tensorLeftIsoTensorRight X.presheaf X.ringCatSheaf.property
       L).app _ ≪≫ Stacks.SheafOfModules.TensorPower.tensorPowerOneIso X.presheaf
-        X.ringCatSheaf.2 L
+        X.ringCatSheaf.property L
   refine ⟨(Linear.homCongr k e e).toLinearMap ∘ₗ T.mapLinearMap k,
     (Linear.homCongr k e e).bijective.comp ⟨T.map_injective, T.map_surjective⟩, ?_⟩
   simp [Linear.homCongr_apply]
 
-variable (L : X.Modules) [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+variable (L : X.Modules) [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
 
 /-- **An endomorphism of an invertible module is a scalar** on a scheme over `k` whose global
 functions are the constants. Tensoring on the left by `ℒ` is a `k`-linear autoequivalence

@@ -123,7 +123,7 @@ cohomology of the restriction of the underlying abelian sheaf of `F` to `(C/V)/T
 positive degrees. -/
 theorem subsingleton_sheafH_over_of_isQuasicoherentOnSite (V : SpacesEtale B S hS X)
     (F : SheafOfModules.{u + 1} (ringOver B S hS X V)) (hF : F.IsQuasicoherentOnSite)
-    (T : Over V) (hT : IsAffineSpace B S hS T.left.obj.left.1) (q : ℕ) (hq : 0 < q) :
+    (T : Over V) (hT : IsAffineSpace B S hS T.left.obj.left.obj) (q : ℕ) (hq : 0 < q) :
     Subsingleton (Sheaf.H.{u + 1}
       (((SheafOfModules.toSheaf.{u + 1} (ringOver B S hS X V)).obj F).over T) q) := by
   let e := iteratedSliceEquivSmall T
@@ -158,7 +158,7 @@ theorem isZero_moduleCohomology_of_isAffineSpace (V : SpacesEtale B S hS X)
     {_ : ((topology B S hS X).over V).WEqualsLocallyBijective AddCommGrpCat.{u + 1}}
     {_ : EnoughInjectives (SheafOfModules.{u + 1} (ringOver B S hS X V))}
     (F : SheafOfModules.{u + 1} (ringOver B S hS X V)) (hF : F.IsQuasicoherentOnSite)
-    (T : Over V) (hT : IsAffineSpace B S hS T.left.obj.left.1) (p : ℕ) (hp : 0 < p) :
+    (T : Over V) (hT : IsAffineSpace B S hS T.left.obj.left.obj) (p : ℕ) (hp : 0 < p) :
     IsZero (Stacks.Cohomology.moduleCohomology (ringOver B S hS X V) T p F) :=
   Stacks.Cohomology.isZero_moduleCohomology_of_subsingleton_sheafH_over _ T p F
     (subsingleton_sheafH_over_of_isQuasicoherentOnSite V F hF T hT p hp)
@@ -170,7 +170,7 @@ to the slice at `Q` vanishes in positive degrees. -/
 theorem subsingleton_sheafH_over_of_isQuasicoherentOnSite_site
     (M : SheafOfModules.{u + 1} (ringSheaf (spacesEtaleRingedSite B S hS X).O))
     (hM : M.IsQuasicoherentOnSite) (Q : SpacesEtale B S hS X)
-    (hQ : IsAffineSpace B S hS Q.obj.left.1) (q : ℕ) (hq : 0 < q) :
+    (hQ : IsAffineSpace B S hS Q.obj.left.obj) (q : ℕ) (hq : 0 < q) :
     Subsingleton (Sheaf.H.{u + 1}
       (((SheafOfModules.toSheaf.{u + 1} (ringSheaf (spacesEtaleRingedSite B S hS X).O)).obj
         M).over Q) q) := by
@@ -189,7 +189,7 @@ over the object vanishes. -/
 theorem surjective_val_app_of_shortExact_of_isAffineSpace
     {T : ShortComplex (SheafOfModules.{u + 1} (ringSheaf (spacesEtaleRingedSite B S hS X).O))}
     (hT : T.ShortExact) (h₁ : T.X₁.IsQuasicoherentOnSite) (Q : SpacesEtale B S hS X)
-    (hQ : IsAffineSpace B S hS Q.obj.left.1) :
+    (hQ : IsAffineSpace B S hS Q.obj.left.obj) :
     Function.Surjective (T.g.val.app (Opposite.op Q)) := by
   have := Stacks.Cohomology.LocalizedSite.preservesFiniteColimits_overPullback.{u + 1, u + 1,
     u + 1} (topology B S hS X) Q

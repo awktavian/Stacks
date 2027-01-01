@@ -31,10 +31,6 @@ theorem on formal functions in degree zero
 
 open CategoryTheory CategoryTheory.Limits Opposite Stacks.Cohomology.SiteModules
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 universe u
 
 namespace AlgebraicGeometry.Space
@@ -55,7 +51,7 @@ section Main
 variable {B : BigFppfSite.{u}} {A : Type u} [CommRing A] {hA : B.Contains (Spec (.of A))}
   (X : AlgebraicSpaces B (Spec (.of A)) hA) (I : Ideal A)
 
-variable [Fact (HasEtaleLocalProperty B (Spec (.of A)) hA X.1
+variable [Fact (HasEtaleLocalProperty B (Spec (.of A)) hA X.obj
     (fun V : Scheme.{u} => IsLocallyNoetherian V))]
 
 end Main
@@ -82,14 +78,16 @@ finite type over Spec A, of which only local finite type is used"]
 theorem bijective_completionFunctor_map_of_isProperOver [IsNoetherianRing A] [IsAdicComplete I A]
     (f : X ⟶ schemeSpace (baseObject A B hA))
     (hf : IsLocallyOfFiniteType B (Spec (.of A)) hA f.hom)
-    (F G : CoherentModules.{u, u} B (Spec (.of A)) hA X.1 X.2)
-    (hcl : IsClosed (supportOfSheaf B (Spec (.of A)) hA X.1 ((SheafOfModules.toSheaf _).obj F.obj) ∩
-      supportOfSheaf B (Spec (.of A)) hA X.1 ((SheafOfModules.toSheaf _).obj G.obj)))
-    (hp : IsProperOver B (Spec (.of A)) hA X.2 (schemeSpace (baseObject A B hA)).2 f.hom hf _ hcl) :
+    (F G : CoherentModules.{u, u} B (Spec (.of A)) hA X.obj X.property)
+    (hcl : IsClosed
+        (supportOfSheaf B (Spec (.of A)) hA X.obj ((SheafOfModules.toSheaf _).obj F.obj) ∩
+      supportOfSheaf B (Spec (.of A)) hA X.obj ((SheafOfModules.toSheaf _).obj G.obj)))
+    (hp : IsProperOver B (Spec (.of A)) hA X.property (schemeSpace (baseObject A B hA)).property
+        f.hom hf _ hcl) :
     letI := C1573.fact_isLocallyNoetherian_of_baseObject X f hf
-    Function.Bijective ((completionFunctor B (Spec (.of A)) hA X.1 X.2
-      (C1573.baseIdealSubmodule X.1 X.2 I)
-      (C1573.isQuasicoherentOnSite_baseIdealSubmodule (X := X.1) (hX := X.2) I)).map
+    Function.Bijective ((completionFunctor B (Spec (.of A)) hA X.obj X.property
+      (C1573.baseIdealSubmodule X.obj X.property I)
+      (C1573.isQuasicoherentOnSite_baseIdealSubmodule (X := X.obj) (hX := X.property) I)).map
         (X := F) (Y := G)) :=
   by apply C1573.bijective_completionFunctor_map_of_isProperOver <;> assumption
 
@@ -102,10 +100,12 @@ def completionFunctorProperOverFullyFaithful [IsNoetherianRing A] [IsAdicComplet
     (f : X ⟶ schemeSpace (baseObject A B hA))
     (hf : IsLocallyOfFiniteType B (Spec (.of A)) hA f.hom) :
     letI := C1573.fact_isLocallyNoetherian_of_baseObject X f hf
-    (completionFunctorProperOver B (Spec (.of A)) hA X.1
-      (schemeSpace (baseObject A B hA)).1 X.2 (schemeSpace (baseObject A B hA)).2 f.hom hf
-      (C1573.baseIdealSubmodule X.1 X.2 I)
-      (C1573.isQuasicoherentOnSite_baseIdealSubmodule (X := X.1) (hX := X.2) I)).FullyFaithful :=
+    (completionFunctorProperOver B (Spec (.of A)) hA X.obj
+      (schemeSpace (baseObject A B hA)).obj X.property
+          (schemeSpace (baseObject A B hA)).property f.hom hf
+      (C1573.baseIdealSubmodule X.obj X.property I)
+      (C1573.isQuasicoherentOnSite_baseIdealSubmodule (X := X.obj) (hX := X.property)
+          I)).FullyFaithful :=
   by apply C1573.completionFunctorProperOverFullyFaithful
 
 end Registered

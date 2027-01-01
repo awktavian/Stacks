@@ -91,7 +91,7 @@ theorem fiberCycleGroup_apply_eq_zero {X S : Scheme.{u}} (p : X ⟶ S) [LocallyO
       (p.fiberToSpecResidueField s) x ≠ (r : ℤ)) :
     (c : AlgebraicCycle (p.fiber s) ℤ) x = 0 := by
   by_contra hne
-  exact hx ((mem_cyclesOfDimension_iff_forall_point _ _ _ _).1 c.2 x hne)
+  exact hx ((mem_cyclesOfDimension_iff_forall_point _ _ _ _).1 c.property x hne)
 
 /-- The morphism of fibres induced by an isomorphism of the source over the base is an
 isomorphism. -/
@@ -364,24 +364,24 @@ def relativeCyclesAddEquivOfUniversalHomeomorphism
     (hres : ∀ t : S', IsIso (g.residueFieldMap t)) (r : ℕ) :
     ↥(relativeCycles f r) ≃+ ↥(relativeCycles (pullback.snd f g) r) where
   toFun α := ⟨baseChangeFamilyOfCyclesAddEquiv f g
-    (bijective_base_of_universalHomeomorphism g) hres r α.1, by
+    (bijective_base_of_universalHomeomorphism g) hres r α.val, by
       rw [baseChangeFamilyOfCyclesAddEquiv_eq_baseChangeFamily f g
-        (bijective_base_of_universalHomeomorphism g) hres r α.1]
-      exact (isRelativeCycle_baseChangeFamily_iff f g hres r α.1).mp α.2⟩
+        (bijective_base_of_universalHomeomorphism g) hres r α.val]
+      exact (isRelativeCycle_baseChangeFamily_iff f g hres r α.val).mp α.property⟩
   invFun β := ⟨(baseChangeFamilyOfCyclesAddEquiv f g
-    (bijective_base_of_universalHomeomorphism g) hres r).symm β.1, by
+    (bijective_base_of_universalHomeomorphism g) hres r).symm β.val, by
       refine (isRelativeCycle_baseChangeFamily_iff f g hres r _).mpr ?_
       rw [← baseChangeFamilyOfCyclesAddEquiv_eq_baseChangeFamily f g
           (bijective_base_of_universalHomeomorphism g) hres r,
         (baseChangeFamilyOfCyclesAddEquiv f g
           (bijective_base_of_universalHomeomorphism g) hres r).apply_symm_apply]
-      exact β.2⟩
+      exact β.property⟩
   left_inv α := Subtype.ext ((baseChangeFamilyOfCyclesAddEquiv f g
-    (bijective_base_of_universalHomeomorphism g) hres r).symm_apply_apply α.1)
+    (bijective_base_of_universalHomeomorphism g) hres r).symm_apply_apply α.val)
   right_inv β := Subtype.ext ((baseChangeFamilyOfCyclesAddEquiv f g
-    (bijective_base_of_universalHomeomorphism g) hres r).apply_symm_apply β.1)
+    (bijective_base_of_universalHomeomorphism g) hres r).apply_symm_apply β.val)
   map_add' α β := Subtype.ext (map_add (baseChangeFamilyOfCyclesAddEquiv f g
-    (bijective_base_of_universalHomeomorphism g) hres r) α.1 β.1)
+    (bijective_base_of_universalHomeomorphism g) hres r) α.val β.val)
 
 /-- **Stacks Project, Lemma 0H5G.** The additive equivalence of relative `r`-cycles attached to a
 universal homeomorphism inducing isomorphisms on all residue fields is base change: the family of
@@ -389,10 +389,10 @@ fibrewise cycles underlying the image of `α` is the base change of the family u
 @[simp, stacks 0H5G "the bijection is base change of families of cycles on fibres"]
 theorem relativeCyclesAddEquivOfUniversalHomeomorphism_coe
     (hres : ∀ t : S', IsIso (g.residueFieldMap t)) (r : ℕ) (α : ↥(relativeCycles f r)) :
-    (relativeCyclesAddEquivOfUniversalHomeomorphism f g hres r α).1 =
-      baseChangeFamily f g r α.1 :=
+    (relativeCyclesAddEquivOfUniversalHomeomorphism f g hres r α).val =
+      baseChangeFamily f g r α.val :=
   baseChangeFamilyOfCyclesAddEquiv_eq_baseChangeFamily f g
-    (bijective_base_of_universalHomeomorphism g) hres r α.1
+    (bijective_base_of_universalHomeomorphism g) hres r α.val
 
 end Main
 

@@ -138,8 +138,8 @@ Then `L(X) = ∏_i det(1 - φ_i T | V_i) ^ ((-1) ^ (i + 1))`. -/
 public theorem lFunction_eq_gradedCharSeries [IsAddTorsionFree Λ] (S : Finset ℤ)
     (hS : ∀ i ∉ S, Subsingleton (V i))
     (htrace : ∀ m : ℕ, m ≠ 0 →
-      ∑ x ∈ (D.eulerSystem.support m).filter fun x => residueDegree f x.1 ∣ m,
-          (residueDegree f x.1 : Λ) * ((D.matrix x) ^ (m / residueDegree f x.1)).trace
+      ∑ x ∈ (D.eulerSystem.support m).filter fun x => residueDegree f x.val ∣ m,
+          (residueDegree f x.val : Λ) * ((D.matrix x) ^ (m / residueDegree f x.val)).trace
         = ∑ i ∈ S, (if Even i then (1 : Λ) else -1) * LinearMap.trace Λ (V i) (φ i ^ m)) :
     D.lFunction = gradedCharSeries V φ := by
   rw [gradedCharSeries_eq_alternatingCharSeries V φ S hS]
@@ -151,8 +151,8 @@ public theorem lFunction_eq_gradedCharSeries [IsAddTorsionFree Λ] (S : Finset �
 public theorem traceIdentity_of_lFunction_eq_gradedCharSeries (S : Finset ℤ)
     (hS : ∀ i ∉ S, Subsingleton (V i)) (h : D.lFunction = gradedCharSeries V φ) (m : ℕ)
     (hm : m ≠ 0) :
-    ∑ x ∈ (D.eulerSystem.support m).filter fun x => residueDegree f x.1 ∣ m,
-        (residueDegree f x.1 : Λ) * ((D.matrix x) ^ (m / residueDegree f x.1)).trace
+    ∑ x ∈ (D.eulerSystem.support m).filter fun x => residueDegree f x.val ∣ m,
+        (residueDegree f x.val : Λ) * ((D.matrix x) ^ (m / residueDegree f x.val)).trace
       = ∑ i ∈ S, (if Even i then (1 : Λ) else -1) * LinearMap.trace Λ (V i) (φ i ^ m) := by
   rw [gradedCharSeries_eq_alternatingCharSeries V φ S hS] at h
   rw [D.traceFormula_of_lFunction_eq _ _ _ h m hm, ← Finset.sum_coe_sort S]
@@ -171,27 +171,28 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (ℓ : ℕ)
 variable [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
   ((smallEtaleBaseChange B f).sheafPushforwardContinuous
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-    (SmallEtale.topology B S.1 S.property)
-    (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-  HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+    (SmallEtale.topology B S.obj S.property)
+    (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+  HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 variable [∀ n : ℕ, HasWeakSheafify
-  (SmallEtale.topology B X.1 X.property)
+  (SmallEtale.topology B X.obj X.property)
   (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-variable [IsNoetherian X.1] [Fact ℓ.Prime]
+variable [IsNoetherian X.obj] [Fact ℓ.Prime]
 
 variable {k : Type u} [Field k] [Finite k]
 
 /-- The trace of a power of the matrix of `π_x^*` at a closed point is the trace of the
 corresponding power of `π_x^*` acting on the rational stalk. -/
 public theorem LAdicSheaf.trace_frobeniusMatrices_pow (F : LAdicSheaf B X ℓ)
-    (f : X.1 ⟶ Spec (.of k)) [LocallyOfFiniteType f] (x : closedPoints X.1) (m : ℕ) :
+    (f : X.obj ⟶ Spec (.of k)) [LocallyOfFiniteType f] (x : closedPoints X.obj) (m : ℕ) :
     (((LAdicSheaf.frobeniusMatrices B X ℓ F f).matrix x) ^ m).trace =
       LinearMap.trace (Padic ℓ) _
-        (LAdicSheaf.rationalStalkFrobenius B X ℓ F x.1 (finite_residueField f x.1 x.2) ^ m) := by
+        (LAdicSheaf.rationalStalkFrobenius B X ℓ F x.val (finite_residueField f x.val x.property)
+            ^ m) := by
   rw [LinearMap.trace_eq_matrix_trace (Padic ℓ) (chooseBasisFin (Padic ℓ)
-    (LAdicSheaf.rationalStalkLeft B X ℓ F (Stacks.Frobenius.geometricPointAt X.1 x.1))),
+    (LAdicSheaf.rationalStalkLeft B X ℓ F (Stacks.Frobenius.geometricPointAt X.obj x.val))),
     ← LinearMap.toMatrix_pow]
   rfl
 
@@ -206,15 +207,16 @@ the local traces being taken on the rational stalks. Then
 
 `L(X, F) = ∏_i det(1 - φ_i T | V_i) ^ ((-1) ^ (i + 1))`. -/
 public theorem LAdicSheaf.rationalLFunction_eq_gradedCharSeries (F : LAdicSheaf B X ℓ)
-    (f : X.1 ⟶ Spec (.of k)) [LocallyOfFiniteType f] [QuasiCompact f]
+    (f : X.obj ⟶ Spec (.of k)) [LocallyOfFiniteType f] [QuasiCompact f]
     (V : ℤ → Type w) [∀ i, AddCommGroup (V i)] [∀ i, Module (Padic ℓ) (V i)]
     [∀ i, FiniteDimensional (Padic ℓ) (V i)] (φ : ∀ i, V i →ₗ[Padic ℓ] V i) (S : Finset ℤ)
     (hS : ∀ i ∉ S, Subsingleton (V i))
     (htrace : ∀ m : ℕ, m ≠ 0 →
-      ∑ᶠ (x : closedPoints X.1) (_ : residueDegree f x.1 ∣ m),
-          (residueDegree f x.1 : Padic ℓ) * LinearMap.trace (Padic ℓ) _
-            (LAdicSheaf.rationalStalkFrobenius B X ℓ F x.1 (finite_residueField f x.1 x.2) ^
-              (m / residueDegree f x.1))
+      ∑ᶠ (x : closedPoints X.obj) (_ : residueDegree f x.val ∣ m),
+          (residueDegree f x.val : Padic ℓ) * LinearMap.trace (Padic ℓ) _
+            (LAdicSheaf.rationalStalkFrobenius B X ℓ F x.val
+                (finite_residueField f x.val x.property) ^
+              (m / residueDegree f x.val))
         = ∑ i ∈ S, (-1 : Padic ℓ) ^ i * LinearMap.trace (Padic ℓ) (V i) (φ i ^ m)) :
     LAdicSheaf.rationalLFunction B X ℓ F f = gradedCharSeries V φ := by
   refine FrobeniusMatrices.lFunction_eq_gradedCharSeries _ V φ S hS fun m hm => ?_
@@ -229,15 +231,16 @@ public theorem LAdicSheaf.rationalLFunction_eq_gradedCharSeries (F : LAdicSheaf 
 /-- The form of `LAdicSheaf.rationalLFunction_eq_gradedCharSeries` with the alternating sum taken
 over all degrees `i : ℤ`, for vector spaces of which only finitely many are nonzero. -/
 public theorem LAdicSheaf.rationalLFunction_eq_gradedCharSeries_of_finite (F : LAdicSheaf B X ℓ)
-    (f : X.1 ⟶ Spec (.of k)) [LocallyOfFiniteType f] [QuasiCompact f]
+    (f : X.obj ⟶ Spec (.of k)) [LocallyOfFiniteType f] [QuasiCompact f]
     (V : ℤ → Type w) [∀ i, AddCommGroup (V i)] [∀ i, Module (Padic ℓ) (V i)]
     [∀ i, FiniteDimensional (Padic ℓ) (V i)] (φ : ∀ i, V i →ₗ[Padic ℓ] V i)
     (hfin : {i : ℤ | Nontrivial (V i)}.Finite)
     (htrace : ∀ m : ℕ, m ≠ 0 →
-      ∑ᶠ (x : closedPoints X.1) (_ : residueDegree f x.1 ∣ m),
-          (residueDegree f x.1 : Padic ℓ) * LinearMap.trace (Padic ℓ) _
-            (LAdicSheaf.rationalStalkFrobenius B X ℓ F x.1 (finite_residueField f x.1 x.2) ^
-              (m / residueDegree f x.1))
+      ∑ᶠ (x : closedPoints X.obj) (_ : residueDegree f x.val ∣ m),
+          (residueDegree f x.val : Padic ℓ) * LinearMap.trace (Padic ℓ) _
+            (LAdicSheaf.rationalStalkFrobenius B X ℓ F x.val
+                (finite_residueField f x.val x.property) ^
+              (m / residueDegree f x.val))
         = ∑ᶠ i : ℤ, (-1 : Padic ℓ) ^ i * LinearMap.trace (Padic ℓ) (V i) (φ i ^ m)) :
     LAdicSheaf.rationalLFunction B X ℓ F f = gradedCharSeries V φ := by
   have hS : ∀ i ∉ hfin.toFinset, Subsingleton (V i) := fun i hi =>

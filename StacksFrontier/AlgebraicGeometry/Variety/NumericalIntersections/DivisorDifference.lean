@@ -108,7 +108,7 @@ public theorem intersectionNumber_eq_of_sub_eulerCharacteristic_eq (k : Type u) 
     (j : W ⟶ X) [IsClosedImmersion j] (d : ℕ)
     (hd : topologicalKrullDim Z ≤ (d + 1 : ℕ)) (hdW : topologicalKrullDim W ≤ d)
     (L : Fin (d + 1) → X.Modules)
-    [∀ t, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L t)]
+    [∀ t, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L t)]
     (P : MvPolynomial (Fin (d + 1)) ℚ)
     (hP : ∀ n : Fin (d + 1) → ℤ, MvPolynomial.eval (fun t => (n t : ℚ)) P =
       ((@eulerCharacteristic k _ Z (i ≫ f) inferInstance
@@ -198,7 +198,7 @@ public theorem intersectionNumber_eq_of_sub_eulerCharacteristic_eq_of_finiteDime
     (i : Z ⟶ X) [IsClosedImmersion i] (j : W ⟶ X) [IsClosedImmersion j] (d : ℕ)
     (hd : topologicalKrullDim Z ≤ (d + 1 : ℕ)) (hdW : topologicalKrullDim W ≤ d)
     (L : Fin (d + 1) → X.Modules)
-    [∀ t, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L t)]
+    [∀ t, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L t)]
     (hfin : ∀ G : Z.Modules, _root_.SheafOfModules.IsCoherent G →
       ∀ m : ℕ, FiniteDimensional k (cohomologyOverField k (i ≫ f) G m))
     (hdiff : ∀ S : Finset (Fin d),

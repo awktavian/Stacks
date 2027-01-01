@@ -80,15 +80,15 @@ function.
 Such a `W` is the chart of `Y` of an affine chart diagram over `p`
 (`AlgebraicGeometry.Space.HasAffineChartDiagram`) whose chart of `A'` is moreover placed over
 the atlas and carries a principal defining equation for `E`. -/
-def HasPrincipalChartDiagram (p : Y ⟶ A') (E : ClosedSubspaces B S hS A'.1)
-    (W : SmallEtale B S hS Y.1) : Prop :=
-  IsAffine ((BigFppfOver.toScheme B S hS).obj W.1.left) ∧
-    ∃ (V : SmallEtale B S hS A'.1) (q : W.1.left ⟶ V.1.left),
-      yoneda.map q ≫ V.1.hom = W.1.hom ≫ p.hom ∧
-      IsAffine ((BigFppfOver.toScheme B S hS).obj V.1.left) ∧
+def HasPrincipalChartDiagram (p : Y ⟶ A') (E : ClosedSubspaces B S hS A'.obj)
+    (W : SmallEtale B S hS Y.obj) : Prop :=
+  IsAffine ((BigFppfOver.toScheme B S hS).obj W.obj.left) ∧
+    ∃ (V : SmallEtale B S hS A'.obj) (q : W.obj.left ⟶ V.obj.left),
+      yoneda.map q ≫ V.obj.hom = W.obj.hom ≫ p.hom ∧
+      IsAffine ((BigFppfOver.toScheme B S hS).obj V.obj.left) ∧
       Nonempty (V ⟶ (⟨CostructuredArrow.mk (atlasHom B S hS A'),
-        atlasHom_etale B S hS A'⟩ : SmallEtale B S hS A'.1)) ∧
-      ∃ a : Γ((BigFppfOver.toScheme B S hS).obj V.1.left, ⊤),
+        atlasHom_etale B S hS A'⟩ : SmallEtale B S hS A'.obj)) ∧
+      ∃ a : Γ((BigFppfOver.toScheme B S hS).obj V.obj.left, ⊤),
         definingIdealAt B S hS A' E (op V) = Ideal.span {a}
 
 /-- **The charts of `Y` carrying a principal chart diagram over `p` for `E` are cover-dense.**
@@ -102,34 +102,34 @@ scheme points of the chart (`AlgebraicGeometry.Space.smallEtale_sieve_of_pointwi
 and the three stages described in the implementation notes of this file supply, above each
 point, an arrow of the sieve. -/
 theorem mem_topology_of_hasPrincipalChartDiagram (p : Y ⟶ A')
-    (E : ClosedSubspaces B S hS A'.1)
+    (E : ClosedSubspaces B S hS A'.obj)
     (hE : HasEffectiveCartierEtalePullbacks B S hS A' E)
-    (U : SmallEtale B S hS Y.1) (R : Sieve U)
-    (hR : ∀ ⦃W : SmallEtale B S hS Y.1⦄ (α : W ⟶ U),
+    (U : SmallEtale B S hS Y.obj) (R : Sieve U)
+    (hR : ∀ ⦃W : SmallEtale B S hS Y.obj⦄ (α : W ⟶ U),
       HasPrincipalChartDiagram B S hS p E W → R α) :
-    R ∈ SmallEtale.topology B S hS Y.1 U := by
-  refine smallEtale_sieve_of_pointwise_covering B S hS Y.1 U R fun z => ?_
+    R ∈ SmallEtale.topology B S hS Y.obj U := by
+  refine smallEtale_sieve_of_pointwise_covering B S hS Y.obj U R fun z => ?_
   obtain ⟨W₀, a₀, ⟨-, V₀, q₀, hq₀, -⟩, z₀, hz₀⟩ := exists_hasAffineChartDiagram B S hS p U z
   obtain ⟨V₁, πV, qa, hqa, y₁, hy₁⟩ :=
     exists_chart_over B S hS (𝟙 A') V₀
       (⟨CostructuredArrow.mk (atlasHom B S hS A'), atlasHom_etale B S hS A'⟩ :
-        SmallEtale B S hS A'.1)
+        SmallEtale B S hS A'.obj)
       (atlasHom_surjective B S hS A') ((BigFppfOver.toScheme B S hS).map q₀ z₀)
   have hatlas : yoneda.map qa ≫ (⟨CostructuredArrow.mk (atlasHom B S hS A'),
-      atlasHom_etale B S hS A'⟩ : SmallEtale B S hS A'.1).1.hom = V₁.1.hom := by
+      atlasHom_etale B S hS A'⟩ : SmallEtale B S hS A'.obj).obj.hom = V₁.obj.hom := by
     rw [hqa]; simp
   obtain ⟨V₃, mV, a, hV₃aff, -, hspan, y₃, hy₃⟩ :=
     exists_openChart_isRegular_span_definingIdealAt_of_etalePullbacks B S hS A' E hE V₁ y₁
   have hwy : ((BigFppfOver.toScheme B S hS).map q₀) z₀ =
       ((BigFppfOver.toScheme B S hS).map
-        ((SmallEtale.toOver B S hS A'.1).map (mV ≫ πV))) y₃ := by
+        ((SmallEtale.toOver B S hS A'.obj).map (mV ≫ πV))) y₃ := by
     simp only [Functor.map_comp, Scheme.Hom.comp_apply]
     rw [hy₃, hy₁]
   obtain ⟨W₁, πW, q₁, hq₁, -, w₁, hw₁, -⟩ :=
     exists_chart_pullback B S hS p W₀ q₀ hq₀ (mV ≫ πV) z₀ y₃ hwy
-  obtain ⟨W₂, πW₂, hW₂aff, w₂, hw₂⟩ := exists_affine_chart_at B S hS Y.1 W₁ w₁
+  obtain ⟨W₂, πW₂, hW₂aff, w₂, hw₂⟩ := exists_affine_chart_at B S hS Y.obj W₁ w₁
   have hprin : HasPrincipalChartDiagram B S hS p E W₂ :=
-    ⟨hW₂aff, V₃, (SmallEtale.toOver B S hS Y.1).map πW₂ ≫ q₁, by
+    ⟨hW₂aff, V₃, (SmallEtale.toOver B S hS Y.obj).map πW₂ ≫ q₁, by
       rw [Functor.map_comp, Category.assoc, hq₁, ← Category.assoc]
       exact congrArg (fun φ => φ ≫ p.hom) (CostructuredArrow.w (πW₂.hom)),
       hV₃aff, ⟨mV ≫ ObjectProperty.homMk (CostructuredArrow.homMk qa hatlas)⟩, a, hspan⟩

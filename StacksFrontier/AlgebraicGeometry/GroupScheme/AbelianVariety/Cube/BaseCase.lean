@@ -65,7 +65,7 @@ noncomputable abbrev fd (p : ℕ) := Stacks.Cech.alternatingCechModuleD (A ⊗ A
 omit [GrpObj A] [Fintype ι] [DecidableEq ι] in
 /-- The underlying cochain of the fibre differential of `x` is the Čech differential of `x`. -/
 theorem fd_val (p : ℕ) (x : FC U (G := G) p) :
-    (fd U p x).1 = CechCochains.cechD (coverB U) G.presheaf p x.1 := rfl
+    (fd U p x).val = CechCochains.cechD (coverB U) G.presheaf p x.val := rfl
 
 /-- Restriction to the face `e × A`, divided by `σ_Y`. -/
 noncomputable def fibY (p : ℕ) :
@@ -76,7 +76,7 @@ noncomputable def fibY (p : ℕ) :
   letI := fibMod U (G := G) p
   letI := fun O => sectionsAlgebra A.hom O
   { toFun := fun x j => (faceYB A).appLE _ _ (le_faceY U U (isPullback_B A) eA eA_hom a₀ ha₀ j)
-      (divGen hσY _ (x.1 (fun l => (a₀, j l))))
+      (divGen hσY _ (x.val (fun l => (a₀, j l))))
     map_add' := fun x y => by
       funext j
       simp only [Submodule.coe_add, CechCochains.Cochain.add_apply, divGen_add, map_add]
@@ -97,7 +97,7 @@ noncomputable def fibX (p : ℕ) :
   letI := fibMod U (G := G) p
   letI := fun O => sectionsAlgebra A.hom O
   { toFun := fun x j => (faceXB A).appLE _ _ (le_faceX U U (isPullback_B A) eA eA_hom a₀ ha₀ j)
-      (divGen hσX _ (x.1 (fun l => (j l, a₀))))
+      (divGen hσX _ (x.val (fun l => (j l, a₀))))
     map_add' := fun x y => by
       funext j
       simp only [Submodule.coe_add, CechCochains.Cochain.add_apply, divGen_add, map_add]
@@ -303,18 +303,19 @@ omit hAc [GrpObj A] [Fintype ι] [DecidableEq ι] in
 /-- If `x` is a cocycle, then the cochain of functions obtained by dividing `x` by `σ_Y` is a
 cocycle. -/
 theorem dg_zero_of_fd (p : ℕ) (x : FC U (G := G) p) (hx : fd U p x = 0) :
-    rawD (coverB U) p (dg (coverB U) hσY p x.1) = 0 := by
-  refine (rawD_dg (coverB U) hσY p x.1).trans ?_
-  have h : CechCochains.cechD (coverB U) G.presheaf p x.1 = 0 := congrArg Subtype.val hx
+    rawD (coverB U) p (dg (coverB U) hσY p x.val) = 0 := by
+  refine (rawD_dg (coverB U) hσY p x.val).trans ?_
+  have h : CechCochains.cechD (coverB U) G.presheaf p x.val = 0 := congrArg Subtype.val hx
   funext i
-  change divGen hσY _ (CechCochains.cechD (coverB U) G.presheaf p x.1 i) = 0
-  rw [show CechCochains.cechD (coverB U) G.presheaf p x.1 i = 0 from
+  change divGen hσY _ (CechCochains.cechD (coverB U) G.presheaf p x.val i) = 0
+  rw [show CechCochains.cechD (coverB U) G.presheaf p x.val i = 0 from
     congrArg (fun c : CechCochains.Cochain (coverB U) G.presheaf (p + 1) => c i) h]
   exact divGen_zero hσY _
 
-omit [DecidableEq ι] in
+omit [Fintype ι] [DecidableEq ι] in
 /-- **One-to-one on `H¹`**, by the Künneth formula in degree one. -/
-theorem fib_injOne (hU : ∀ (n : ℕ) (i : Fin (n + 1) → ι), IsAffineOpen (CechCochains.inter U i))
+theorem fib_injOne [Finite ι]
+    (hU : ∀ (n : ℕ) (i : Fin (n + 1) → ι), IsAffineOpen (CechCochains.inter U i))
     (hUcov : (⊤ : A.left.Opens) = ⨆ a, U a)
     (hchain : ∀ x : FC U (G := G) 0, fibδ U ha₀ (fibφ₀ U ha₀ hσY hσX x) =
       fibφ₁ U ha₀ hσY hσX (fd U 0 x))
@@ -326,21 +327,21 @@ theorem fib_injOne (hU : ∀ (n : ℕ) (i : Fin (n + 1) → ι), IsAffineOpen (C
   have hX : fibX U ha₀ hσX 1 x = rawD U 0 w := congrArg (fun y => y.2.1) hy
   have hfX : ∀ i : Fin 2 → ι, (faceXB A).appLE _ _
       (le_faceX U U (isPullback_B A) eA eA_hom a₀ ha₀ i)
-      (dg (coverB U) hσY 1 x.1 (fun l => (i l, a₀))) = rawD U 0 w i := by
+      (dg (coverB U) hσY 1 x.val (fun l => (i l, a₀))) = rawD U 0 w i := by
     intro i
     rw [← congrFun hX i]
     exact (faceXB_divGen_σX hσY hσX (vX_eq_one U ha₀ hσY hσX hAc hchain) _ _ _ _).symm
   obtain ⟨F₀, hF₀⟩ := exists_rawD_eq_of_cocycle U U (isPullback_B A) hU hU hUcov hUcov hAc hAc
-    eA eA_hom a₀ ha₀ eA eA_hom a₀ ha₀ (dg (coverB U) hσY 1 x.1)
+    eA eA_hom a₀ ha₀ eA eA_hom a₀ ha₀ (dg (coverB U) hσY 1 x.val)
     (dg_zero_of_fd U hσY 1 x hx) ⟨w, hfX⟩
     ⟨u, fun j => congrFun hY j⟩
   refine ⟨⟨mulσ (coverB U) (σ := σY) 0 F₀, isAlternating_zero (coverB U) G.presheaf _⟩,
     Subtype.ext ?_⟩
-  change CechCochains.cechD (coverB U) G.presheaf 0 (mulσ (coverB U) (σ := σY) 0 F₀) = x.1
+  change CechCochains.cechD (coverB U) G.presheaf 0 (mulσ (coverB U) (σ := σY) 0 F₀) = x.val
   rw [cechD_mulσ, hF₀]
-  exact mulσ_dg (coverB U) hσY 1 x.1
+  exact mulσ_dg (coverB U) hσY 1 x.val
 
-omit [Fintype ι] [DecidableEq ι] in
+omit hAc [Fintype ι] [DecidableEq ι] in
 /-- **One-to-one on `H⁰`**, when `A × A` has only constant global functions. -/
 theorem fib_injZero (hUcov : (⊤ : A.left.Opens) = ⨆ a, U a)
     (hBc : Function.Surjective ((Scheme.ΓSpecIso (.of k)).inv ≫ (A ⊗ A).hom.appTop))
@@ -351,7 +352,7 @@ theorem fib_injZero (hUcov : (⊤ : A.left.Opens) = ⨆ a, U a)
     (hcovB U hUcov) hBc _ (dg_zero_of_fd U hσY 0 x hx)
   have hY : fibY U ha₀ hσY 0 x = lam • one U := by
     funext j
-    change (faceYB A).appLE _ _ _ (dg (coverB U) hσY 0 x.1 (fun l => (a₀, j l))) = _
+    change (faceYB A).appLE _ _ _ (dg (coverB U) hσY 0 x.val (fun l => (a₀, j l))) = _
     rw [hlam]
     change (faceYB A).appLE _ _ _ ((Stacks.Cech.baseRingHom (A ⊗ A).hom _).hom lam * 1) =
       (Stacks.Cech.baseRingHom A.hom _).hom lam * 1
@@ -362,17 +363,17 @@ theorem fib_injZero (hUcov : (⊤ : A.left.Opens) = ⨆ a, U a)
     have := congrArg (evE U ha₀) (hY.symm.trans h0)
     rwa [evE_smul_one, map_zero] at this
   apply Subtype.ext
-  have hm := mulσ_dg (coverB U) hσY 0 x.1
+  have hm := mulσ_dg (coverB U) hσY 0 x.val
   rw [hlam, hlam0, zero_smul] at hm
   refine hm.symm.trans ?_
   funext i
   exact zero_smul _ _
 
-omit [GrpObj A] [Fintype ι] [DecidableEq ι] in
+omit hAc [GrpObj A] [Fintype ι] [DecidableEq ι] in
 /-- **Vanishing of `H⁰`** when `G` has no nonzero global sections. -/
 theorem fib_kerZero (hUcov : (⊤ : A.left.Opens) = ⨆ a, U a)
     (h0 : ∀ s : Γ(G, ⊤), s = 0) (x : FC U (G := G) 0) (hx : fd U 0 x = 0) : x = 0 := by
-  obtain ⟨s, hs⟩ := exists_section_of_cechD_eq_zero (coverB U) G (hcovB U hUcov) x.1
+  obtain ⟨s, hs⟩ := exists_section_of_cechD_eq_zero (coverB U) G (hcovB U hUcov) x.val
     (congrArg Subtype.val hx)
   apply Subtype.ext
   funext i

@@ -52,6 +52,10 @@ No hypothesis on `ℐ` is used: not finite type, not global generation.
 * [Stacks Project, Tag 0CQH](https://stacks.math.columbia.edu/tag/0CQH)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -69,7 +73,7 @@ variable (X : RingedSite.{u, u, u})
 /-- The structure sheaf restricted to a slice is a sheaf of commutative rings. -/
 theorem isMulCommutative_tensorRingSheaf_over (U : X.C) (V : (Over U)ᵒᵖ) :
     IsMulCommutative (((Stacks.SheafOfModules.Tensor.ringSheaf X.O).over U).obj.obj V) := by
-  show IsMulCommutative (X.O.obj.obj (op V.unop.left))
+  change IsMulCommutative (X.O.obj.obj (op V.unop.left))
   infer_instance
 
 attribute [local instance] isMulCommutative_tensorRingSheaf_over
@@ -138,10 +142,9 @@ theorem sheafTensor {N : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSh
   intro W g s
   let P : PresheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj :=
     (((PresheafOfModules.tensorBifunctor (X.O).obj)).obj S.val).obj N.val
-  let η := Stacks.SheafOfModules.TensorLocalProperties.sheafificationUnit
-    (R := Stacks.SheafOfModules.Tensor.ringSheaf X.O) P
+  let η := Stacks.SheafOfModules.TensorLocalProperties.tensorSheafificationUnit X.O P
   have : PresheafOfModules.IsLocallySurjective X.J η :=
-    inferInstanceAs (Presheaf.IsLocallySurjective X.J (CategoryTheory.toSheafify X.J P.presheaf))
+    Stacks.SheafOfModules.TensorLocalProperties.isLocallySurjective_tensorSheafificationUnit X.O P
   refine Stacks.SheafOfModules.eq_zero_of_locally_eq_zero (J := X.J) _
     (Presheaf.imageSieve_mem X.J ((PresheafOfModules.toPresheaf _).map η) s) ?_
   intro V k hk
@@ -182,7 +185,7 @@ theorem terminalSectionToEnd_app_overFunctor_eq_zero {U : X.C}
     (h : SectionKills X a S) :
     (Stacks.SheafOfModules.terminalSectionToEnd
         ((Stacks.SheafOfModules.Tensor.ringSheaf X.O).over U) (Over.mk (𝟙 U))
-        Over.mkIdTerminal a).app
+        Over.mkIdTerminal a).asHom.app
       ((SheafOfModules.overFunctor (Stacks.SheafOfModules.Tensor.ringSheaf X.O) U).obj S) =
       0 := by
   refine SheafOfModules.Hom.ext (PresheafOfModules.hom_ext fun V => ?_)
@@ -349,7 +352,7 @@ private theorem isDerivedComplete_of_smul_id_pow_eq_zero
   let A := SheafOfModules.{u} RV
   let : Linear (CatCenter A) A := Linear.ofRingMorphism (RingHom.id (CatCenter A))
   let : ∀ W : (Over V)ᵒᵖ, IsMulCommutative (RV.obj.obj W) := fun W ↦ by
-    show IsMulCommutative (X.O.obj.obj (op W.unop.left))
+    change IsMulCommutative (X.O.obj.obj (op W.unop.left))
     infer_instance
   have hLim : PreservesFiniteLimits
       (SheafOfModules.overFunctor.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)) V) :=
@@ -362,6 +365,7 @@ private theorem isDerivedComplete_of_smul_id_pow_eq_zero
   refine ⟨inferInstance, hLim, hColim, hProd, ?_⟩
   obtain ⟨n, hn⟩ := h V f hf
   refine isDerivedCompleteAt_of_isNilpotent ⟨n, ?_⟩
+  ext1
   rw [smul_id_pow, ← Stacks.SheafOfModules.terminalSectionToEnd_pow RV (Over.mk (𝟙 V))
     Over.mkIdTerminal f n]
   exact hn

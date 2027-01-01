@@ -187,14 +187,14 @@ instance preservesFiniteColimits_tensorRight
 instance additive_tensorRight (F : _root_.PresheafOfModules.{z} (ringPresheaf O)) :
     (PresheafOfModules.tensorRight F :
       _root_.PresheafOfModules.{z} (ringPresheaf O) ⥤ _).Additive :=
-  (additiveFunctor_iff _).1 (rightExactFunctor_le_additiveFunctor _ _ _
-    ((rightExactFunctor_iff _).2 inferInstance))
+  (additiveFunctor_iff _).1 (preservesFiniteColimits_le_additiveFunctor _ _ _
+    ((ObjectProperty.preservesFiniteColimits_iff _).2 inferInstance))
 
 /-- A right exact functor between abelian categories is additive. -/
 instance additive_tensorLeft (F : _root_.PresheafOfModules.{z} (ringPresheaf O)) :
     (PresheafOfModules.tensorLeft F).Additive :=
-  (additiveFunctor_iff _).1 (rightExactFunctor_le_additiveFunctor _ _ _
-    ((rightExactFunctor_iff _).2 inferInstance))
+  (additiveFunctor_iff _).1 (preservesFiniteColimits_le_additiveFunctor _ _ _
+    ((ObjectProperty.preservesFiniteColimits_iff _).2 inferInstance))
 
 /-- Tensoring in the first variable and tensoring in the second variable commute: both
 composites send a pure tensor `x ⊗ y` to `φ x ⊗ α y`. -/

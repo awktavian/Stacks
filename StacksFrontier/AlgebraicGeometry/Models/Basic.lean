@@ -135,16 +135,16 @@ private theorem subschemeCover_f_imageι_comp {S : CommRingCat.{u}} {V X : Schem
     [QuasiCompact g] (p : X ⟶ Spec S) (U : X.affineOpens) :
     g.ker.subschemeCover.f U ≫ g.imageι ≫ p = Spec.map (CommRingCat.ofHom
       ((Ideal.Quotient.mk (g.ker.ideal U)).comp
-        ((p.appLE ⊤ U.1 le_top).hom.comp (Scheme.ΓSpecIso S).inv.hom) : S →+* _)) := by
-  let qmk : CommRingCat.of Γ(X, U.1) ⟶ CommRingCat.of (Γ(X, U.1) ⧸ g.ker.ideal U) :=
+        ((p.appLE ⊤ U.val le_top).hom.comp (Scheme.ΓSpecIso S).inv.hom) : S →+* _)) := by
+  let qmk : CommRingCat.of Γ(X, U.val) ⟶ CommRingCat.of (Γ(X, U.val) ⧸ g.ker.ideal U) :=
     CommRingCat.ofHom (Ideal.Quotient.mk _)
   change (g.ker.subschemeCover.f U ≫ g.ker.subschemeι) ≫ p = _
   rw [g.ker.subschemeCover_map_subschemeι U, g.ker.glueDataObjι_ι U]
   calc
-    _ = Spec.map qmk ≫ (U.2.fromSpec ≫ p) := rfl
-    _ = Spec.map qmk ≫ (Spec.map (p.appLE ⊤ U.1 le_top) ≫ (isAffineOpen_top _).fromSpec) :=
+    _ = Spec.map qmk ≫ (U.property.fromSpec ≫ p) := rfl
+    _ = Spec.map qmk ≫ (Spec.map (p.appLE ⊤ U.val le_top) ≫ (isAffineOpen_top _).fromSpec) :=
       congrArg (fun k => Spec.map qmk ≫ k)
-        ((isAffineOpen_top _).SpecMap_appLE_fromSpec p U.2 le_top).symm
+        ((isAffineOpen_top _).SpecMap_appLE_fromSpec p U.property le_top).symm
     _ = _ := by
       simp [qmk, IsAffineOpen.fromSpec_top, Scheme.isoSpec_Spec, Scheme.ΓSpecIso_inv]
       congr 2
@@ -163,22 +163,22 @@ private theorem flat_imageι_comp {V₁ X₂ : Scheme.{u}}
   apply HasRingHomProperty.of_source_openCover (P := @Flat) 𝒰.openCover
   intro U
   let U₀ : X₂.affineOpens := U
-  let W : V₁.Opens := g ⁻¹ᵁ U₀.1
+  let W : V₁.Opens := g ⁻¹ᵁ U₀.val
   let γR := (Scheme.ΓSpecIso (CommRingCat.of R)).inv.hom
   let γK := (Scheme.ΓSpecIso (CommRingCat.of K)).inv.hom
-  let δ := (p₂.appLE ⊤ U₀.1 le_top).hom
-  let α : R →+* Γ(X₂, U₀.1) := δ.comp γR
-  let φ : Γ(X₂, U₀.1) →+* Γ(V₁, W) := (g.appLE U₀.1 W le_rfl).hom
+  let δ := (p₂.appLE ⊤ U₀.val le_top).hom
+  let α : R →+* Γ(X₂, U₀.val) := δ.comp γR
+  let φ : Γ(X₂, U₀.val) →+* Γ(V₁, W) := (g.appLE U₀.val W le_rfl).hom
   let θ : K →+* Γ(V₁, W) := (v₁.appLE ⊤ W (by simp)).hom.comp γK
   have hker : RingHom.ker φ = g.ker.ideal U₀ := by
-    change RingHom.ker (g.appLE U₀.1 W le_rfl).hom = g.ker.ideal U₀
+    change RingHom.ker (g.appLE U₀.val W le_rfl).hom = g.ker.ideal U₀
     rw [← Scheme.Hom.app_eq_appLE]
     exact (g.ker_apply U).symm
-  have hcompCat : p₂.appLE ⊤ U₀.1 le_top ≫ g.appLE U₀.1 W le_rfl =
+  have hcompCat : p₂.appLE ⊤ U₀.val le_top ≫ g.appLE U₀.val W le_rfl =
       i.appLE ⊤ ⊤ le_top ≫ v₁.appLE ⊤ W (by simp) := by
     calc
       _ = (g ≫ p₂).appLE ⊤ W (by simp) :=
-        Scheme.Hom.appLE_comp_appLE g p₂ ⊤ U₀.1 W le_top le_rfl
+        Scheme.Hom.appLE_comp_appLE g p₂ ⊤ U₀.val W le_top le_rfl
       _ = (v₁ ≫ i).appLE ⊤ W (by simp) := by rw [hg]
       _ = _ := Scheme.Hom.appLE_comp_appLE v₁ i ⊤ ⊤ W le_top (by simp)
   have hi : (i.appLE ⊤ ⊤ le_top).hom.comp γR = γK.comp (algebraMap R K) := by

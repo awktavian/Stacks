@@ -137,13 +137,13 @@ private theorem mem_maximal_isomorphism_open_of_ringKrullDim_stalk_le_one
   have hglobalFiber : (f ⁻¹' {x}).Finite :=
     ((f ∣_ V).finite_preimage_singleton xV).of_injective
     (fun y => by
-      let yV : (f ⁻¹ᵁ V).toScheme := ⟨y.1, by
-        change f y.1 ∈ V
-        rw [show f y.1 = x from Set.mem_singleton_iff.mp y.2]
+      let yV : (f ⁻¹ᵁ V).toScheme := ⟨y.val, by
+        change f y.val ∈ V
+        rw [show f y.val = x from Set.mem_singleton_iff.mp y.property]
         exact hxV⟩
       exact ⟨yV, Subtype.ext ((morphismRestrict_base_coe f V yV).trans
-        (Set.mem_singleton_iff.mp y.2))⟩)
-    (fun y z h => Subtype.ext (congrArg (fun w => (w.1.1 : Y)) h))
+        (Set.mem_singleton_iff.mp y.property))⟩)
+    (fun y z h => Subtype.ext (congrArg (fun w => (w.val.val : Y)) h))
   obtain ⟨W, hxW, hWiso⟩ :=
     exists_isIso_restrict_of_finite_fiber_of_normal f hf x hglobalFiber
   exact hUmax W hWiso hxW
@@ -303,7 +303,7 @@ private lemma topologicalKrullDim_le_of_isIntegralHom {X Y : Scheme} (f : X ⟶ 
   let V : X.Opens := f ⁻¹ᵁ U
   calc
     TopologicalSpace.localKrullDim X x ≤ topologicalKrullDim V :=
-      iInf_le_of_le V (iInf_le_of_le V.2 (iInf_le _ hxU))
+      iInf_le_of_le V (iInf_le_of_le V.is_open' (iInf_le _ hxU))
     _ ≤ topologicalKrullDim U := by
       rw [topologicalKrullDim_affineOpen_eq_ringKrullDim V (hU.preimage f),
         topologicalKrullDim_affineOpen_eq_ringKrullDim U hU]
@@ -317,7 +317,7 @@ private lemma exists_maximal_isomorphism_open {X Y : Scheme} (f : Y ⟶ X) :
   apply IsZariskiLocalAtTarget.of_forall_exists_morphismRestrict
     (P := MorphismProperty.isomorphisms Scheme)
   intro x
-  have hx : x.1 ∈ sSup {V : X.Opens | IsIso (f ∣_ V)} := x.2
+  have hx : x.val ∈ sSup {V : X.Opens | IsIso (f ∣_ V)} := x.property
   obtain ⟨V, hV, hxV⟩ := Opens.mem_sSup.mp hx
   refine ⟨U.ι ⁻¹ᵁ V, hxV, ?_⟩
   rw [(MorphismProperty.isomorphisms Scheme).arrow_mk_iso_iff
@@ -433,7 +433,7 @@ private lemma exists_common_finite_isomorphism_open
 
 private theorem exists_common_open_pullback_map
     {X Y Z : Scheme.{u}} (f : Y ⟶ X) (g : Z ⟶ X)
-    (U : X.Opens) (hf : IsIso (f ∣_ U)) (hg : IsIso (g ∣_ U)) :
+    (U : X.Opens) (hg : IsIso (g ∣_ U)) :
     ∃ r : (f ⁻¹ᵁ U).toScheme ⟶ Limits.pullback f g,
       r ≫ Limits.pullback.fst f g = (f ⁻¹ᵁ U).ι ∧
       r ≫ Limits.pullback.snd f g =
@@ -524,7 +524,7 @@ private lemma isIso_morphismRestrict_opensRange_of_isOpenImmersion
   refine (isIso_iff_isOpenImmersion_and_epi_base _).mpr ⟨inferInstance, ?_⟩
   rw [TopCat.epi_iff_surjective]
   intro y
-  obtain ⟨x, hx⟩ := y.2
+  obtain ⟨x, hx⟩ := y.property
   let z : (f ⁻¹ᵁ f.opensRange).toScheme := ⟨x, by
     change f x ∈ f.opensRange
     exact ⟨x, rfl⟩⟩
@@ -556,7 +556,7 @@ private lemma isClosed_singleton_of_isMin {X : Scheme} {x : X} (hx : IsMin x) :
 private lemma exists_mem_genericPoints_specializes {α : Type*} [TopologicalSpace α]
     [QuasiSober α] (x : α) : ∃ η ∈ genericPoints α, η ⤳ x :=
   ⟨_, (genericPoints.ofComponent ⟨irreducibleComponent x,
-      irreducibleComponent_mem_irreducibleComponents x⟩).2,
+      irreducibleComponent_mem_irreducibleComponents x⟩).property,
     (genericPoints.isGenericPoint_ofComponent _).specializes mem_irreducibleComponent⟩
 
 private lemma mem_genericPoints_of_isMax {X : Scheme} {x : X} (hx : IsMax x) :
@@ -575,12 +575,12 @@ private lemma finite_nonclosed_points_of_closed_disjoint_genericPoints
   apply (hfin.image (Subtype.val : E → X)).subset
   rintro x ⟨hxE, hx⟩
   obtain ⟨η, hη, hηz⟩ := exists_mem_genericPoints_specializes (⟨x, hxE⟩ : E)
-  have hηx : η.1 ⤳ x := hηz.map continuous_subtype_val
+  have hηx : η.val ⤳ x := hηz.map continuous_subtypeVal
   have hdim' : Order.krullDim X ≤ 2 := by
     rwa [← Order.krullDim_eq_of_orderIso (irreducibleSetEquivPoints (α := X))]
-  have heq : x = η.1 := eq_of_le_of_not_isMin_of_not_isMax hdim' hηx
+  have heq : x = η.val := eq_of_le_of_not_isMin_of_not_isMax hdim' hηx
     (fun h => hx (isClosed_singleton_of_isMin h))
-    (fun h => Set.disjoint_left.mp hgen η.2 (mem_genericPoints_of_isMax h))
+    (fun h => Set.disjoint_left.mp hgen η.property (mem_genericPoints_of_isMax h))
   exact ⟨η, hη, heq.symm⟩
 
 /-- Two points of the source with the same image in an open on which `f` is an isomorphism
@@ -984,7 +984,7 @@ private theorem exists_lift_to_normalization_of_isNormal
       g ≫ Scheme.normalization X hX = f := by
   obtain ⟨g, hg, _⟩ :=
     AlgebraicGeometry.Scheme.existsUnique_lift_normalization
-      hX f (fun η => (hf.1).1 η.2)
+      hX f (fun η => (hf.1).1 η.property)
   exact ⟨g, hg⟩
 
 private theorem exists_factor_through_blowUp_of_effective_cartier
@@ -1128,8 +1128,8 @@ private lemma bijOn_genericPoints_of_bijOn_components {X Y : Scheme.{u}} (f : X 
   · intro y hy
     obtain ⟨Z, hZ, hZy⟩ := hf.surjOn hy
     let x := genericPoints.ofComponent ⟨Z, hZ⟩
-    refine ⟨x.1, x.2, ?_⟩
-    have hxZ : closure ({x.1} : Set X) = Z :=
+    refine ⟨x.val, x.property, ?_⟩
+    have hxZ : closure ({x.val} : Set X) = Z :=
       genericPoints.isGenericPoint_ofComponent ⟨Z, hZ⟩
     dsimp only at hZy
     rw [← hxZ, hclosure] at hZy
@@ -1183,8 +1183,8 @@ private theorem genericPoints_map_normalization
     (hX : ∀ U : X.Opens, IsCompact (U : Set X) →
       (irreducibleComponents U).Finite)
     (η : genericPoints (Scheme.normalizationScheme X hX)) :
-    Scheme.normalization X hX η.1 ∈ genericPoints X :=
-  Scheme.normalization_mem_genericPoints X hX η.2
+    Scheme.normalization X hX η.val ∈ genericPoints X :=
+  Scheme.normalization_mem_genericPoints X hX η.property
 
 @[ega "II 6.3.9" "partial"]
 private theorem isNormal_normalizationScheme
@@ -1343,7 +1343,7 @@ private theorem exists_lift_normalization_of_proper_birational
   have : IsNormal (Scheme.normalizationScheme Y hY) :=
     isNormal_normalizationScheme hY
   have hgeneric : ∀ η : genericPoints (Scheme.normalizationScheme Y hY),
-      (Scheme.normalization Y hY ≫ f) η.1 ∈ genericPoints X :=
+      (Scheme.normalization Y hY ≫ f) η.val ∈ genericPoints X :=
     fun η => hf.bijOn.mapsTo (genericPoints_map_normalization hY η)
   obtain ⟨g, hg, _⟩ :=
     AlgebraicGeometry.Scheme.existsUnique_lift_normalization
@@ -1424,7 +1424,7 @@ private lemma exists_spec_stalk_lift_of_generic {X Y X' : Scheme.{u}} [IsReduced
 private lemma eq_of_comp_normalization_eq {X S : Scheme.{u}}
     (hX : ∀ U : X.Opens, IsCompact (U : Set X) → (irreducibleComponents U).Finite)
     [IsNormal S] {a b : S ⟶ Scheme.normalizationScheme X hX}
-    (hb : ∀ η : genericPoints S, (b ≫ Scheme.normalization X hX) η.1 ∈ genericPoints X)
+    (hb : ∀ η : genericPoints S, (b ≫ Scheme.normalization X hX) η.val ∈ genericPoints X)
     (hab : a ≫ Scheme.normalization X hX = b ≫ Scheme.normalization X hX) : a = b :=
   (AlgebraicGeometry.Scheme.existsUnique_lift_normalization hX _ hb).unique hab rfl
 
@@ -1471,8 +1471,8 @@ private lemma isBirational_lift_normalizations
       (fun η => by rw [hspoints]; exact hpy')
   have hsl : s' ≫ l = X'.fromSpecStalk x' := by
     refine eq_of_comp_normalization_eq hX (fun η => ?_) ?_
-    · have heq : (X'.fromSpecStalk x' ≫ q) η.1 = q x' := by
-        rw [Subsingleton.elim η.1 t]
+    · have heq : (X'.fromSpecStalk x' ≫ q) η.val = q x' := by
+        rw [Subsingleton.elim η.val t]
         exact congrArg q Scheme.fromSpecStalk_closedPoint
       rw [heq]
       exact hq.mapsTo hx'
@@ -1560,13 +1560,13 @@ private theorem nonunit_generator_of_mapped_ideal
 private theorem exists_exceptionalIdeal_stalk_generator_on_affine
     {X : Scheme.{u}} (I : X.IdealSheafData) (U : X.affineOpens)
     (x : (AlgebraicGeometry.blowUp I))
-    (hx : (AlgebraicGeometry.blowUpToBase I) x ∈ U.1) :
+    (hx : (AlgebraicGeometry.blowUpToBase I) x ∈ U.val) :
     ∃ a : I.ideal U,
       IdealSheafData.stalk (AlgebraicGeometry.exceptionalIdeal I) x =
         Ideal.span {((AlgebraicGeometry.blowUpToBase I).stalkMap x)
-          (X.presheaf.germ U.1 ((AlgebraicGeometry.blowUpToBase I) x) hx
-            (a : X.presheaf.obj (.op U.1)))} := by
-  have hcover : x ∈ ((AlgebraicGeometry.blowUpToBase I) ⁻¹ᵁ U.1).1 := hx
+                      (X.presheaf.germ U.val ((AlgebraicGeometry.blowUpToBase I) x) hx
+                        (a : X.presheaf.obj (.op U.val)))} := by
+  have hcover : x ∈ ((AlgebraicGeometry.blowUpToBase I) ⁻¹ᵁ U.val).carrier := hx
   rw [← AlgebraicGeometry.blownUpAffine_chart_cover I U] at hcover
   obtain ⟨a, ha⟩ := Set.mem_iUnion.mp hcover
   exact ⟨a, (AlgebraicGeometry.mem_affineBlowupStandardOpen_iff_exceptionalIdeal_stalk_eq_span
@@ -1660,7 +1660,7 @@ private theorem exists_finite_descent_to_zero
     exact h (μ a) a rfl
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
       intro a ha
       cases n with
       | zero => exact ⟨a, Relation.ReflTransGen.refl, ha⟩
@@ -1682,7 +1682,7 @@ private theorem exists_eventual_strict_drop
     exact h (measure a) a rfl
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
       intro a ha
       obtain ⟨b, hab, hcard, hdrop⟩ := hstep a
       rcases hdrop with hdrop | hmeasure
@@ -1871,13 +1871,13 @@ private lemma exists_stalk_numerator_denominator_of_birational
     change (inv k ≫ k) _ = _
     simp
   obtain ⟨⟨a, b⟩, hab⟩ := IsLocalization.surj (nonZeroDivisors (X.presheaf.stalk (f y))) w
-  refine ⟨a, b.1, ?_, ?_⟩
+  refine ⟨a, b.val, ?_, ?_⟩
   · intro hb
-    have hzero : k.hom (algebraMap (X.presheaf.stalk (f y)) X.functionField b.1) = 0 := by
+    have hzero : k.hom (algebraMap (X.presheaf.stalk (f y)) X.functionField b.val) = 0 := by
       rw [hmap, hb, map_zero]
-    have ha0 : algebraMap (X.presheaf.stalk (f y)) X.functionField b.1 = 0 :=
+    have ha0 : algebraMap (X.presheaf.stalk (f y)) X.functionField b.val = 0 :=
       k.hom.injective (hzero.trans (map_zero k.hom).symm)
-    exact (mem_nonZeroDivisors_iff_ne_zero.mp b.2)
+    exact (mem_nonZeroDivisors_iff_ne_zero.mp b.property)
       (IsFractionRing.injective (X.presheaf.stalk (f y)) X.functionField
         (ha0.trans (map_zero _).symm))
   · apply IsFractionRing.injective (Y.presheaf.stalk y) Y.functionField
@@ -2177,7 +2177,7 @@ private theorem exists_common_normal_modification
   have hfpOpen : IsIso
       (Limits.pullback.fst l q ∣_ (l ⁻¹ᵁ U)) :=
     isIso_pullback_fst_over_open l q U hUq
-  obtain ⟨r, hrY, hrX⟩ := exists_common_open_pullback_map l q U hUl hUq
+  obtain ⟨r, hrY, hrX⟩ := exists_common_open_pullback_map l q U hUq
   have : IsOpenImmersion r :=
     isOpenImmersion_of_section_over_iso_open
       (Limits.pullback.fst l q) (l ⁻¹ᵁ U) hfpOpen r hrY
@@ -2272,24 +2272,24 @@ private lemma hasDominatingTail_of_transcendental_residue (n : ℕ)
       (∀ x : S, ∃ U : S.Opens, x ∈ U ∧ IsIntegral U.toScheme) →
       ∀ (l : T ⟶ S) [IsProper l], IsBirational l → topologicalKrullDim T ≤ 2 →
       (contractedPoints l).ncard < n → HasDominatingTail l) :
-    ∀ m {S T : Scheme.{u}} [IsNoetherian S] [IsNoetherian T] [IsNormal S] [IsNormal T]
-      (hNagataS : IsNagataScheme S) (hdimS : topologicalKrullDim S ≤ 2)
-      (hlocalS : ∀ x : S, ∃ U : S.Opens, x ∈ U ∧ IsIntegral U.toScheme)
-      (l : T ⟶ S) [IsProper l] (hl : IsBirational l)
-      (hdimT : topologicalKrullDim T ≤ 2)
-      (y : T) (hy : ¬ IsClosed ({y} : Set T)) (hly : IsClosed ({l y} : Set S))
-      (e : T.presheaf.stalk y ≃+* R) (a b : S.presheaf.stalk (l y))
-      (hb : e ((l.stalkMap y).hom b) ≠ 0)
-      (hab : e ((l.stalkMap y).hom a) = u * e ((l.stalkMap y).hom b))
-      (hu : letI := (IsLocalRing.ResidueField.map
+    ∀ m {S T : Scheme.{u}} [IsNoetherian S] [IsNoetherian T] [IsNormal S] [IsNormal T],
+      IsNagataScheme S → topologicalKrullDim S ≤ 2 →
+      (∀ x : S, ∃ U : S.Opens, x ∈ U ∧ IsIntegral U.toScheme) →
+      ∀ (l : T ⟶ S) [IsProper l], IsBirational l →
+      topologicalKrullDim T ≤ 2 →
+      ∀ (y : T), ¬ IsClosed ({y} : Set T) → IsClosed ({l y} : Set S) →
+      ∀ (e : T.presheaf.stalk y ≃+* R) (a b : S.presheaf.stalk (l y)),
+      e ((l.stalkMap y).hom b) ≠ 0 →
+      e ((l.stalkMap y).hom a) = u * e ((l.stalkMap y).hom b) →
+      (letI := (IsLocalRing.ResidueField.map
         (e.toRingHom.comp (l.stalkMap y).hom)).toAlgebra;
         Transcendental (IsLocalRing.ResidueField (S.presheaf.stalk (l y)))
-          (IsLocalRing.residue R u)),
+          (IsLocalRing.residue R u)) →
       (IsDiscreteValuationRing.addVal R (e ((l.stalkMap y).hom b))).toNat = m →
       (contractedPoints l).ncard ≤ n → HasDominatingTail l := by
   intro m
   induction m using Nat.strong_induction_on with
-  | h m ihm =>
+  | ind m ihm =>
     intro S T _ _ _ _ hNagataS hdimS hlocalS l _ hl hdimT y hy hly e a b hb hab hu hm hcard
     have : IsReduced T := isReduced_of_isReduced_stalk T
     obtain ⟨S', q, _, _, _, hNagataS', hlocalS', hqbir, hdimS', hs, hprincipal⟩ :=
@@ -2338,7 +2338,7 @@ private theorem hasDominatingTail_of_normal
   classical
   generalize hn : (contractedPoints f).ncard = n
   induction n using Nat.strong_induction_on generalizing X Y with
-  | h n ih =>
+  | ind n ih =>
     have : IsReduced Y := isReduced_of_isReduced_stalk Y
     by_cases hbad : (contractedPoints f).Nonempty
     · obtain ⟨y, hy, hfy⟩ := hbad
@@ -2473,15 +2473,13 @@ points, and the resulting morphism agrees with the rational map over its domain.
 theorem exists_normalizedBlowUpChain_resolving_partialMap
     {S X Y : Scheme.{u}} [X.Over S] [Y.Over S] [IsNoetherian X] [IsProper (Y ↘ S)]
     (hNagata : IsNagataScheme X) (hdim : topologicalKrullDim X = 2)
-    (f : X.PartialMap Y) [f.IsOver S] :
+    (f : X.PartialMap Y) [f.IsOver (X ↘ S) (Y ↘ S)] :
     ∃ (Z : Scheme.{u}) (g : Z ⟶ X) (h : Z ⟶ Y),
       NormalizedBlowUpChain X finite_irreducibleComponents_isCompactOpen_of_isNoetherian Z g ∧
         h ≫ (Y ↘ S) = g ≫ (X ↘ S) ∧
           Limits.pullback.fst g f.domain.ι ≫ h =
             Limits.pullback.snd g f.domain.ι ≫ f.hom := by
-  have hcompat : f.hom ≫ (Y ↘ S) = f.domain.ι ≫ (X ↘ S) := by
-    simpa only [Scheme.Opens.ι_comp_over] using
-      (Scheme.Hom.isOver_iff (f := f.hom) (S := S)).mp inferInstance
+  have hcompat : f.hom ≫ (Y ↘ S) = f.domain.ι ≫ (X ↘ S) := f.over (X ↘ S) (Y ↘ S)
   have : NoetherianSpace f.domain.toScheme := NoetherianSpace.set (f.domain : Set X)
   -- The graph of the rational map inside `Y ×_S X`, and its scheme-theoretic image.
   let q : f.domain.toScheme ⟶ Limits.pullback (Y ↘ S) (X ↘ S) :=
@@ -2509,7 +2507,7 @@ theorem exists_normalizedBlowUpChain_resolving_partialMap
     have hpoint : p (q.toImage w) = f.domain.ι w := congrArg (fun k => k w) hqImage
     change p (q.toImage w) ∈ f.domain
     rw [hpoint]
-    exact w.2
+    exact w.property
   have hpBir : IsBirational p :=
     isBirational_of_isIso_pullback_snd_of_dense p f.domain f.dense_domain hVdense hiso
   have hagree : Limits.pullback.fst p f.domain.ι ≫ f' =

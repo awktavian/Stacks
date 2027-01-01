@@ -146,7 +146,7 @@ theorem exists_isAffineHom_app_of_isLimit (D : I ⥤ Scheme.{u})
       S.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
     exact ⟨⟨V, hV⟩, hxV⟩
   obtain ⟨σ, hσ⟩ := isCompact_univ.elim_finite_subcover
-    (fun V : S.affineOpens ↦ (V : Set S)) (fun V ↦ V.1.2)
+    (fun V : S.affineOpens ↦ (V : Set S)) (fun V ↦ V.val.is_open')
     fun x _ ↦ Set.mem_iUnion.2 (hmem x)
   have key : ∀ V : S.affineOpens, ∃ (j : I) (g : j ⟶ i₀),
       IsAffineOpen (D.map g ⁻¹ᵁ t.app i₀ ⁻¹ᵁ (V : S.Opens)) := by
@@ -154,17 +154,17 @@ theorem exists_isAffineHom_app_of_isLimit (D : I ⥤ Scheme.{u})
     set U : (D.obj i₀).Opens := t.app i₀ ⁻¹ᵁ (V : S.Opens) with hU
     have : QuasiSeparatedSpace (((Functor.const I).obj S).obj i₀) := ‹_›
     have hUc : IsCompact (U : Set (D.obj i₀)) :=
-      QuasiCompact.isCompact_preimage (f := t.app i₀) _ V.1.2 V.2.isCompact
+      QuasiCompact.isCompact_preimage (f := t.app i₀) _ V.val.is_open' V.property.isCompact
     have hcomp (a : Over i₀) : CompactSpace ((opensDiagram D i₀ U).obj a) :=
       isCompact_iff_compactSpace.mp
-        (QuasiCompact.isCompact_preimage (f := D.map a.hom) _ U.2 hUc)
+        (QuasiCompact.isCompact_preimage (f := D.map a.hom) _ U.is_open' hUc)
     have hqs (a : Over i₀) : QuasiSeparatedSpace ((opensDiagram D i₀ U).obj a) :=
-      (isQuasiSeparated_iff_quasiSeparatedSpace _ (D.map a.hom ⁻¹ᵁ U).2).mp
+      (isQuasiSeparated_iff_quasiSeparatedSpace _ (D.map a.hom ⁻¹ᵁ U).is_open').mp
         (.of_quasiSeparatedSpace _)
     have haff : IsAffine (opensCone D c i₀ U).pt := by
       change IsAffine (c.π.app i₀ ⁻¹ᵁ U).toScheme
       rw [hU, ← Scheme.Hom.comp_preimage, hπt i₀]
-      exact V.2.preimage f
+      exact V.property.preimage f
     obtain ⟨a, ha⟩ :=
       Scheme.exists_isAffine_of_isLimit _ _ (isLimitOpensCone D c hc i₀ U)
     exact ⟨a.left, a.hom, ha⟩
@@ -173,7 +173,7 @@ theorem exists_isAffineHom_app_of_isLimit (D : I ⥤ Scheme.{u})
   replace hi : ∀ V ∈ σ, i ⟶ j V := fun V hV ↦ (hi (Finset.mem_image_of_mem j hV)).some
   refine ⟨i, isAffineHom_of_forall_exists_isAffineOpen (t.app i) fun x ↦ ?_⟩
   obtain ⟨V, hVσ, hxV⟩ := Set.mem_iUnion₂.mp (hσ (Set.mem_univ x))
-  refine ⟨(V : S.Opens), hxV, V.2, ?_⟩
+  refine ⟨(V : S.Opens), hxV, V.property, ?_⟩
   rw [← EventuallyAffine.map_comp_app t (hi V hVσ ≫ g V), Scheme.Hom.comp_preimage, D.map_comp,
     Scheme.Hom.comp_preimage]
   exact (hj V).preimage (D.map (hi V hVσ))

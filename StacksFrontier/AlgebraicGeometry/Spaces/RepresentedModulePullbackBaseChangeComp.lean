@@ -111,11 +111,12 @@ theorem representedModulePushforwardSquareIso_trans_chartIso :
 `τ`, is the section of `τ`. -/
 theorem chartModProj_hom_app_of_trans_chartIso {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (hrep : yoneda.relativelyRepresentable f.hom) {A : Type*} [Category A]
-    {F : A ⥤ Modules.{u, u} B S hS Y.1 Y.2} {G : A ⥤ Modules.{u, u} B S hS X.1 X.2}
+    {F : A ⥤ Modules.{u, u} B S hS Y.obj Y.property}
+    {G : A ⥤ Modules.{u, u} B S hS X.obj X.property}
     (σ : F ≅ G ⋙ modulePushforward B S hS f)
     (τ : F ≅ G ⋙ smallBaseChangeModulePushforward.{u, u} B S hS f hrep)
     (h : σ ≪≫ Functor.isoWhiskerLeft G (modulePushforwardChartIso B S hS f hrep) = τ)
-    (N : A) (V : SmallEtale B S hS Y.1) (n : (F.obj N).val.obj (op V)) :
+    (N : A) (V : SmallEtale B S hS Y.obj) (n : (F.obj N).val.obj (op V)) :
     chartModProj B S hS f hrep (G.obj N) V ((σ.hom.app N).val.app (op V) n) =
       (τ.hom.app N).val.app (op V) n := by
   subst h
@@ -152,7 +153,7 @@ theorem representedBaseChange_comp_chase {C : Type*} [Category C] {P0 P0' P1 P2 
 theorem representedSmallEtaleBaseChangeIso_hom_app_fst {T' T : BigFppfOver B S hS} (g : T' ⟶ T)
     (hg : yoneda.relativelyRepresentable (yoneda.map g)) (V : SmallEtale B S hS (yoneda.obj T)) :
     ((representedSmallEtaleBaseChangeIso B S hS g hg).hom.app V).hom.left ≫
-        pullback.fst (yonedaEquiv V.1.hom).left g.left = (hg.snd V.1.hom).left := by
+        pullback.fst (yonedaEquiv V.obj.hom).left g.left = (hg.snd V.obj.hom).left := by
   rw [show ((representedSmallEtaleBaseChangeIso B S hS g hg).hom.app V).hom.left =
     (representedSmallEtaleBaseChangeComponent B S hS g hg V).hom.hom.left from rfl,
     representedSmallEtaleBaseChangeComponent_hom]
@@ -162,9 +163,9 @@ theorem representedSmallEtaleBaseChangeIso_hom_app_fst {T' T : BigFppfOver B S h
 changed charts is compatible with the cartesian projections. -/
 theorem eqToHom_left_comp_snd {X' Y' : AlgebraicSpaces B S hS} {f f' : X' ⟶ Y'} (hff : f = f')
     (hrep : yoneda.relativelyRepresentable f.hom) (hrep' : yoneda.relativelyRepresentable f'.hom)
-    (V : SmallEtale B S hS Y'.1)
+    (V : SmallEtale B S hS Y'.obj)
     (hV : (smallBaseChange B S hS f hrep).obj V = (smallBaseChange B S hS f' hrep').obj V) :
-    (eqToHom hV).hom.left ≫ hrep'.snd V.1.hom = hrep.snd V.1.hom := by
+    (eqToHom hV).hom.left ≫ hrep'.snd V.obj.hom = hrep.snd V.obj.hom := by
   subst hff
   obtain rfl : hrep = hrep' := rfl
   simp only [eqToHom_refl]
@@ -173,9 +174,10 @@ theorem eqToHom_left_comp_snd {X' Y' : AlgebraicSpaces B S hS} {f f' : X' ⟶ Y'
 /-- Peeling a fourfold composite under a chart projection. -/
 theorem chartModProj_comp4_apply {X' Y' : AlgebraicSpaces B S hS} (f : X' ⟶ Y')
     (hrep : yoneda.relativelyRepresentable f.hom)
-    {Q R₁ R₂ R₃ : Modules.{u, u} B S hS Y'.1 Y'.2} {N : Modules.{u, u} B S hS X'.1 X'.2}
+    {Q R₁ R₂ R₃ : Modules.{u, u} B S hS Y'.obj Y'.property}
+    {N : Modules.{u, u} B S hS X'.obj X'.property}
     (a : Q ⟶ R₁) (b : R₁ ⟶ R₂) (c : R₂ ⟶ R₃) (d : R₃ ⟶ (modulePushforward B S hS f).obj N)
-    (V : SmallEtale B S hS Y'.1) (x : Q.val.obj (op V)) :
+    (V : SmallEtale B S hS Y'.obj) (x : Q.val.obj (op V)) :
     chartModProj B S hS f hrep N V ((a ≫ b ≫ c ≫ d).val.app (op V) x) =
       chartModProj B S hS f hrep N V
         (d.val.app (op V) (c.val.app (op V) (b.val.app (op V) (a.val.app (op V) x)))) := rfl
@@ -204,8 +206,8 @@ theorem sheafOfModules_val_map_comp4 {CC : Type*} [Category CC] {J : Grothendiec
 /-- A morphism of `𝒪`-modules on the small étale site of an algebraic space is determined by its
 action on sections, with the sections spelled as those of `AlgebraicGeometry.Space.Modules`. -/
 theorem modules_hom_ext {Y' : AlgebraicSpaces B S hS}
-    {M M' : Modules.{u, u} B S hS Y'.1 Y'.2} {f g : M ⟶ M'}
-    (hfg : ∀ (V : SmallEtale B S hS Y'.1) (x : M.val.obj (op V)),
+    {M M' : Modules.{u, u} B S hS Y'.obj Y'.property} {f g : M ⟶ M'}
+    (hfg : ∀ (V : SmallEtale B S hS Y'.obj) (x : M.val.obj (op V)),
       f.val.app (op V) x = g.val.app (op V) x) : f = g :=
   Stacks.ChartUnitEq.hom_ext_val_app_unop hfg
 
@@ -256,17 +258,18 @@ theorem representedBaseChange_comp_mor (V : SmallEtale B S hS (yoneda.obj Z))
 value of a composite functor. -/
 theorem chartModProj_comp_apply' {X' Y' : AlgebraicSpaces B S hS} (f : X' ⟶ Y')
     (hrep : yoneda.relativelyRepresentable f.hom) {A : Type*} [Category A]
-    (G : A ⥤ Modules.{u, u} B S hS X'.1 X'.2) (N₀ : A) {Q R : Modules.{u, u} B S hS Y'.1 Y'.2}
+    (G : A ⥤ Modules.{u, u} B S hS X'.obj
+        X'.property) (N₀ : A) {Q R : Modules.{u, u} B S hS Y'.obj Y'.property}
     (p : Q ⟶ R) (q : R ⟶ (G ⋙ modulePushforward B S hS f).obj N₀)
-    (V : SmallEtale B S hS Y'.1) (x : Q.val.obj (op V)) :
+    (V : SmallEtale B S hS Y'.obj) (x : Q.val.obj (op V)) :
     chartModProj B S hS f hrep (G.obj N₀) V ((p ≫ q).val.app (op V) x) =
       chartModProj B S hS f hrep (G.obj N₀) V (q.val.app (op V) (p.val.app (op V) x)) := rfl
 
 /-- Rewriting the section under a chart projection of a component. -/
 theorem chartModProj_val_app_congr {X' Y' : AlgebraicSpaces B S hS} (f : X' ⟶ Y')
-    (hrep : yoneda.relativelyRepresentable f.hom) {M : Modules.{u, u} B S hS Y'.1 Y'.2}
-    {N : Modules.{u, u} B S hS X'.1 X'.2} (φ : M ⟶ (modulePushforward B S hS f).obj N)
-    (W : SmallEtale B S hS Y'.1) {y y' : M.val.obj (op W)} (h : y = y') :
+    (hrep : yoneda.relativelyRepresentable f.hom) {M : Modules.{u, u} B S hS Y'.obj Y'.property}
+    {N : Modules.{u, u} B S hS X'.obj X'.property} (φ : M ⟶ (modulePushforward B S hS f).obj N)
+    (W : SmallEtale B S hS Y'.obj) {y y' : M.val.obj (op W)} (h : y = y') :
     chartModProj B S hS f hrep N W (φ.val.app (op W) y) =
       chartModProj B S hS f hrep N W (φ.val.app (op W) y') := by
   rw [h]
@@ -277,7 +280,7 @@ theorem chartModProj_whiskerLeft_eqToHom_app {X' Y' Z' : AlgebraicSpaces B S hS}
     (fq : Y' ⟶ Z') {f' : X' ⟶ Z'} (hff : fp ≫ fq = f')
     (hrep : yoneda.relativelyRepresentable (fp ≫ fq).hom)
     (hrep' : yoneda.relativelyRepresentable f'.hom) {A : Type*} [Category A]
-    (G : A ⥤ Modules.{u, u} B S hS X'.1 X'.2) (N : A) (V : SmallEtale B S hS Z'.1)
+    (G : A ⥤ Modules.{u, u} B S hS X'.obj X'.property) (N : A) (V : SmallEtale B S hS Z'.obj)
     (z : ((G ⋙ modulePushforward B S hS f').obj N).val.obj (op V)) :
     chartModProj B S hS (fp ≫ fq) hrep (G.obj N) V
         (((Functor.whiskerLeft G (eqToHom (congrArg (modulePushforward B S hS) hff.symm))).app
@@ -296,13 +299,14 @@ structure PushforwardSquareChartComp {X' Y' Z' : AlgebraicSpaces B S hS} (fp : X
     (hpq : yoneda.relativelyRepresentable (fp ≫ fq).hom)
     (hf' : yoneda.relativelyRepresentable f'.hom)
     {AX AY AZ : Type*} [Category AX] [Category AY] [Category AZ]
-    (ΦX : AX ⥤ Modules.{u, u} B S hS X'.1 X'.2) (ΦY : AY ⥤ Modules.{u, u} B S hS Y'.1 Y'.2)
-    (ΦZ : AZ ⥤ Modules.{u, u} B S hS Z'.1 Z'.2)
+    (ΦX : AX ⥤ Modules.{u, u} B S hS X'.obj X'.property) (ΦY : AY ⥤ Modules.{u, u} B S hS Y'.obj
+        Y'.property)
+    (ΦZ : AZ ⥤ Modules.{u, u} B S hS Z'.obj Z'.property)
     (Ep : AX ⥤ AY) (Eqq : AY ⥤ AZ) (Epq : AX ⥤ AZ) (cE : Epq ⟶ Ep ⋙ Eqq)
     (τp : Ep ⋙ ΦY ≅ ΦX ⋙ smallBaseChangeModulePushforward.{u, u} B S hS fp hp)
     (τq : Eqq ⋙ ΦZ ≅ ΦY ⋙ smallBaseChangeModulePushforward.{u, u} B S hS fq hq)
     (τpq : Epq ⋙ ΦZ ≅ ΦX ⋙ smallBaseChangeModulePushforward.{u, u} B S hS f' hf') : Prop where
-  comp : ∀ (N : AX) (V : SmallEtale B S hS Z'.1) (x : ((Epq ⋙ ΦZ).obj N).val.obj (op V)),
+  comp : ∀ (N : AX) (V : SmallEtale B S hS Z'.obj) (x : ((Epq ⋙ ΦZ).obj N).val.obj (op V)),
       (ΦX.obj N).val.map (chartBaseChangeCompComparison B S hS fp fq hp hq hpq V).op
           ((τp.hom.app N).val.app (op ((smallBaseChange B S hS fq hq).obj V))
             ((τq.hom.app (Ep.obj N)).val.app (op V) ((ΦZ.map (cE.app N)).val.app (op V) x))) =
@@ -317,8 +321,9 @@ theorem pushforwardSquare_comp_generic {X' Y' Z' : AlgebraicSpaces B S hS} (fp :
     (hpq : yoneda.relativelyRepresentable (fp ≫ fq).hom)
     (hf' : yoneda.relativelyRepresentable f'.hom)
     {AX AY AZ : Type*} [Category AX] [Category AY] [Category AZ]
-    (ΦX : AX ⥤ Modules.{u, u} B S hS X'.1 X'.2) (ΦY : AY ⥤ Modules.{u, u} B S hS Y'.1 Y'.2)
-    (ΦZ : AZ ⥤ Modules.{u, u} B S hS Z'.1 Z'.2)
+    (ΦX : AX ⥤ Modules.{u, u} B S hS X'.obj X'.property) (ΦY : AY ⥤ Modules.{u, u} B S hS Y'.obj
+        Y'.property)
+    (ΦZ : AZ ⥤ Modules.{u, u} B S hS Z'.obj Z'.property)
     (Ep : AX ⥤ AY) (Eqq : AY ⥤ AZ) (Epq : AX ⥤ AZ) (cE : Epq ⟶ Ep ⋙ Eqq)
     (σp : Ep ⋙ ΦY ≅ ΦX ⋙ modulePushforward B S hS fp)
     (σq : Eqq ⋙ ΦZ ≅ ΦY ⋙ modulePushforward B S hS fq)
@@ -480,14 +485,14 @@ theorem representedModulePullbackIso_hom_comp_of_eq
     rw [← Category.comp_id (conjugateEquiv _ _ _), ← h2, ← Category.assoc, h1, Category.id_comp]
   refine Stacks.CategoryTheory.SquareComposition.leftAdjointUniq_comp_of_app
       (MX := (Modules.{u, u} B S hS
-          (⟨yoneda.obj X, isAlgebraicSpace_yoneda B S hS X⟩ : AlgebraicSpaces B S hS).1
-          (⟨yoneda.obj X, isAlgebraicSpace_yoneda B S hS X⟩ : AlgebraicSpaces B S hS).2))
+          (⟨yoneda.obj X, isAlgebraicSpace_yoneda B S hS X⟩ : AlgebraicSpaces B S hS).obj
+          (⟨yoneda.obj X, isAlgebraicSpace_yoneda B S hS X⟩ : AlgebraicSpaces B S hS).property))
       (MY := (Modules.{u, u} B S hS
-          (⟨yoneda.obj Y, isAlgebraicSpace_yoneda B S hS Y⟩ : AlgebraicSpaces B S hS).1
-          (⟨yoneda.obj Y, isAlgebraicSpace_yoneda B S hS Y⟩ : AlgebraicSpaces B S hS).2))
+          (⟨yoneda.obj Y, isAlgebraicSpace_yoneda B S hS Y⟩ : AlgebraicSpaces B S hS).obj
+          (⟨yoneda.obj Y, isAlgebraicSpace_yoneda B S hS Y⟩ : AlgebraicSpaces B S hS).property))
       (MZ := (Modules.{u, u} B S hS
-          (⟨yoneda.obj Z, isAlgebraicSpace_yoneda B S hS Z⟩ : AlgebraicSpaces B S hS).1
-          (⟨yoneda.obj Z, isAlgebraicSpace_yoneda B S hS Z⟩ : AlgebraicSpaces B S hS).2))
+          (⟨yoneda.obj Z, isAlgebraicSpace_yoneda B S hS Z⟩ : AlgebraicSpaces B S hS).obj
+          (⟨yoneda.obj Z, isAlgebraicSpace_yoneda B S hS Z⟩ : AlgebraicSpaces B S hS).property))
       (representedSmallEtaleModuleEquivalence B S hS X)
       (representedSmallEtaleModuleEquivalence B S hS Y)
       (representedSmallEtaleModuleEquivalence B S hS Z)

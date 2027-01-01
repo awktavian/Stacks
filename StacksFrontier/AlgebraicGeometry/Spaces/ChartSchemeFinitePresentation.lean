@@ -57,6 +57,15 @@ to instance search, which resolves that lemma's binders before its site argument
 * [Stacks Project, Tag 04M0](https://stacks.math.columbia.edu/tag/04M0)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_over_hasWeakSheafify_over
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_over_wEqualsLocallyBijective_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -90,7 +99,7 @@ end AlgebraicGeometry.SmallEtale
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  (U : AlgebraicSpaces B S hS) (W : (smallEtaleRingedSite B S hS U.1 U.2).C)
+  (U : AlgebraicSpaces B S hS) (W : (smallEtaleRingedSite B S hS U.obj U.property).C)
 
 /-- **Stacks 04M0 after Stacks 03ED**, `AlgebraicGeometry.Space.chartSchemeEquivalence` with its
 codomain written at the spelling the slice of the small étale ringed site carries.  Naming the
@@ -100,49 +109,61 @@ abbrev chartSchemeIdentification : chartSchemeSite B S hS U W ≌ Over W :=
   chartSchemeEquivalence B S hS U W
 
 /-- The functor of the chart-scheme identification is continuous. -/
-instance isContinuous_chartSchemeIdentification_functor :
+theorem isContinuous_chartSchemeIdentification_functor :
     (chartSchemeIdentification B S hS U W).functor.IsContinuous (chartSchemeTopology B S hS U W)
-      ((smallEtaleRingedSite B S hS U.1 U.2).over W).J :=
+      ((smallEtaleRingedSite B S hS U.obj U.property).over W).J :=
   isContinuous_chartSchemeEquivalence_functor B S hS U W
 
+attribute [local instance] AlgebraicGeometry.Space.isContinuous_chartSchemeIdentification_functor
+
 /-- The inverse of the chart-scheme identification is continuous. -/
-instance isContinuous_chartSchemeIdentification_inverse :
+theorem isContinuous_chartSchemeIdentification_inverse :
     (chartSchemeIdentification B S hS U W).inverse.IsContinuous
-      ((smallEtaleRingedSite B S hS U.1 U.2).over W).J (chartSchemeTopology B S hS U W) :=
+      ((smallEtaleRingedSite B S hS U.obj U.property).over W).J (chartSchemeTopology B S hS U W) :=
   isContinuous_chartSchemeEquivalence_inverse B S hS U W
+
+attribute [local instance] AlgebraicGeometry.Space.isContinuous_chartSchemeIdentification_inverse
 
 /-- The inverse of the chart-scheme identification is a dense subsite inclusion: it is an
 equivalence of categories continuous in both directions. -/
-instance isDenseSubsite_chartSchemeIdentification_inverse :
+theorem isDenseSubsite_chartSchemeIdentification_inverse :
     (chartSchemeIdentification B S hS U W).inverse.IsDenseSubsite
-      ((smallEtaleRingedSite B S hS U.1 U.2).over W).J (chartSchemeTopology B S hS U W) :=
+      ((smallEtaleRingedSite B S hS U.obj U.property).over W).J (chartSchemeTopology B S hS U W) :=
   isDenseSubsite_inverse_of_isContinuous _ _ (chartSchemeIdentification B S hS U W)
     (isContinuous_chartSchemeIdentification_functor B S hS U W)
     (isContinuous_chartSchemeIdentification_inverse B S hS U W)
 
+attribute [local instance] AlgebraicGeometry.Space.isDenseSubsite_chartSchemeIdentification_inverse
+
 /-- The functor of the chart-scheme identification is a dense subsite inclusion, being the
 inverse of the opposite equivalence. -/
-instance isDenseSubsite_chartSchemeIdentification_functor :
+theorem isDenseSubsite_chartSchemeIdentification_functor :
     (chartSchemeIdentification B S hS U W).functor.IsDenseSubsite
-      (chartSchemeTopology B S hS U W) ((smallEtaleRingedSite B S hS U.1 U.2).over W).J :=
+      (chartSchemeTopology B S hS U W) ((smallEtaleRingedSite B S hS U.obj U.property).over W).J :=
   isDenseSubsite_inverse_of_isContinuous _ _ (chartSchemeIdentification B S hS U W).symm
     (isContinuous_chartSchemeIdentification_inverse B S hS U W)
     (isContinuous_chartSchemeIdentification_functor B S hS U W)
 
+attribute [local instance] AlgebraicGeometry.Space.isDenseSubsite_chartSchemeIdentification_functor
+
 /-- Sheafification on the slice at a chart, at the spelling that reads the slice of the small
 étale ringed site as a ringed site in its own right. -/
-instance hasWeakSheafify_chartSlice :
-    HasWeakSheafify ((smallEtaleRingedSite B S hS U.1 U.2).over W).J AddCommGrpCat.{u} :=
-  inferInstanceAs (HasWeakSheafify ((smallEtaleRingedSite B S hS U.1 U.2).J.over W)
+theorem hasWeakSheafify_chartSlice :
+    HasWeakSheafify ((smallEtaleRingedSite B S hS U.obj U.property).over W).J AddCommGrpCat.{u} :=
+  inferInstanceAs (HasWeakSheafify ((smallEtaleRingedSite B S hS U.obj U.property).J.over W)
     AddCommGrpCat.{u})
+
+attribute [local instance] AlgebraicGeometry.Space.hasWeakSheafify_chartSlice
 
 /-- The agreement of local equivalences with locally bijective morphisms on the slice at a
 chart, in the same slice-as-a-ringed-site spelling. -/
-instance wEqualsLocallyBijective_chartSlice :
-    ((smallEtaleRingedSite B S hS U.1 U.2).over W).J.WEqualsLocallyBijective
+theorem wEqualsLocallyBijective_chartSlice :
+    ((smallEtaleRingedSite B S hS U.obj U.property).over W).J.WEqualsLocallyBijective
       AddCommGrpCat.{u} :=
-  inferInstanceAs (((smallEtaleRingedSite B S hS U.1 U.2).J.over W).WEqualsLocallyBijective
+  inferInstanceAs (((smallEtaleRingedSite B S hS U.obj U.property).J.over W).WEqualsLocallyBijective
     AddCommGrpCat.{u})
+
+attribute [local instance] AlgebraicGeometry.Space.wEqualsLocallyBijective_chartSlice
 
 /-- The structure sheaf of the small étale site of the scheme underlying an étale chart.  By
 `AlgebraicGeometry.Space.chartSchemeEquivalence_ringSheaf` this is, on the nose, the structure
@@ -157,10 +178,12 @@ scheme underlying the chart.**  The comparison of coefficients is the identity, 
 structure sheaves are equal by `AlgebraicGeometry.Space.chartSchemeEquivalence_ringSheaf`. -/
 abbrev chartSchemeSiteModule
     (M : SheafOfModules.{u}
-      (Stacks.SheafOfModules.Tensor.ringSheaf ((smallEtaleRingedSite B S hS U.1 U.2).over W).O)) :
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          ((smallEtaleRingedSite B S hS U.obj U.property).over W).O)) :
     SheafOfModules.{u} (chartSchemeSiteStructureSheaf B S hS U W) :=
   (SheafOfModules.pushforward.{u}
-    (R := (Stacks.SheafOfModules.Tensor.ringSheaf ((smallEtaleRingedSite B S hS U.1 U.2).over W).O))
+    (R := (Stacks.SheafOfModules.Tensor.ringSheaf
+        ((smallEtaleRingedSite B S hS U.obj U.property).over W).O))
     (F := (chartSchemeIdentification B S hS U W).functor) (𝟙 _)).obj M
 
 /-- **Finite presentation transports across the chart-scheme identification.**  A module on the
@@ -172,20 +195,22 @@ clause 03DL (7) of Modules on Sites, Lemma 03DM, applied to
 `AlgebraicGeometry.Space.chartSchemeIdentification`. -/
 theorem isFinitePresentation_chartSchemeModule_iff
     (M : SheafOfModules.{u}
-      (Stacks.SheafOfModules.Tensor.ringSheaf ((smallEtaleRingedSite B S hS U.1 U.2).over W).O)) :
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          ((smallEtaleRingedSite B S hS U.obj U.property).over W).O)) :
     M.IsFinitePresentation ↔ (chartSchemeSiteModule B S hS U W M).IsFinitePresentation := by
   have := hasWeakSheafify_chartSlice B S hS U W
   have := wEqualsLocallyBijective_chartSlice B S hS U W
   have : ∀ X : Over W,
-      HasSheafify (((smallEtaleRingedSite B S hS U.1 U.2).over W).J.over X)
+      HasSheafify (((smallEtaleRingedSite B S hS U.obj U.property).over W).J.over X)
         AddCommGrpCat.{u} :=
     inferInstanceAs (∀ X : Over W,
-      HasSheafify (((smallEtaleRingedSite B S hS U.1 U.2).J.over W).over X) AddCommGrpCat.{u})
+      HasSheafify (((smallEtaleRingedSite B S hS U.obj U.property).J.over W).over X)
+          AddCommGrpCat.{u})
   have : ∀ X : Over W,
-      (((smallEtaleRingedSite B S hS U.1 U.2).over W).J.over X).WEqualsLocallyBijective
+      (((smallEtaleRingedSite B S hS U.obj U.property).over W).J.over X).WEqualsLocallyBijective
         AddCommGrpCat.{u} :=
     inferInstanceAs (∀ X : Over W,
-      (((smallEtaleRingedSite B S hS U.1 U.2).J.over W).over X).WEqualsLocallyBijective
+      (((smallEtaleRingedSite B S hS U.obj U.property).J.over W).over X).WEqualsLocallyBijective
         AddCommGrpCat.{u})
   have := isDenseSubsite_chartSchemeIdentification_inverse B S hS U W
   have := isDenseSubsite_chartSchemeIdentification_functor B S hS U W

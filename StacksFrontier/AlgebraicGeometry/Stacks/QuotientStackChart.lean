@@ -264,32 +264,32 @@ theorem spacePointMap_associatedMap_comp_apply
     {F F' : (BigFppfOver C S hS)ᵒᵖ ⥤ Type u} (h : F ⟶ F')
     (𝒴 : CatFiberedInGroupoids.{u, u, u + 1, u + 1} (BigFppfOver C S hS))
     (b : (fibredCategory C S hS F').val ⥤ᵇ 𝒴.val) (x : Space.points C S hS F) :
-    spacePointMap C S hS F 𝒴 (((associatedMap C S hS h).1.hom).comp b) x =
+    spacePointMap C S hS F 𝒴 (((associatedMap C S hS h).val.hom).comp b) x =
       spacePointMap C S hS F' 𝒴 b (Space.pointsMap C S hS F h x) := by
   induction x using Quot.inductionOn with
   | h p =>
     let assoc := associatedMap C S hS h
     let src := spaceFieldValuedPoint C S hS F p
     let mid := spaceFieldValuedPoint C S hS F' (Space.FieldValuedPoint.map C S hS F h p)
-    have hbase : ((CatFiberedInGroupoids.homFunctor assoc.1).obj src.obj).base = mid.obj.base :=
-      BasedFunctor.w_obj assoc.1.hom src.obj
-    have hobj : (CatFiberedInGroupoids.homFunctor assoc.1).obj src.obj = mid.obj :=
-      Pseudofunctor.CoGrothendieck.ext hbase (assoc.2 src.obj)
+    have hbase : ((CatFiberedInGroupoids.homFunctor assoc.val).obj src.obj).base = mid.obj.base :=
+      BasedFunctor.w_obj assoc.val.hom src.obj
+    have hobj : (CatFiberedInGroupoids.homFunctor assoc.val).obj src.obj = mid.obj :=
+      Pseudofunctor.CoGrothendieck.ext hbase (assoc.property src.obj)
     have hobj' : (fieldValuedPointMap C S hS (fibredCategory C S hS F).val
-          ((assoc.1.hom).comp b) src).obj =
+          ((assoc.val.hom).comp b) src).obj =
         (fieldValuedPointMap C S hS (fibredCategory C S hS F').val b mid).obj :=
       congrArg b.toFunctor.obj hobj
     calc
-      spacePointMap C S hS F 𝒴 ((assoc.1.hom).comp b) (p.class C S hS F) =
+      spacePointMap C S hS F 𝒴 ((assoc.val.hom).comp b) (p.class C S hS F) =
           pointClass C S hS 𝒴.val 𝒴.property
             (fieldValuedPointMap C S hS (fibredCategory C S hS F).val
-              ((assoc.1.hom).comp b) src) :=
-        spacePointMap_class C S hS F 𝒴 ((assoc.1.hom).comp b) p
+              ((assoc.val.hom).comp b) src) :=
+        spacePointMap_class C S hS F 𝒴 ((assoc.val.hom).comp b) p
       _ = pointClass C S hS 𝒴.val 𝒴.property
             (fieldValuedPointMap C S hS (fibredCategory C S hS F').val b mid) :=
         (class_eq_class_iff_hasCommonExtension C S hS 𝒴.val 𝒴.property _ _).2
           ⟨fieldValuedPointMap C S hS (fibredCategory C S hS F).val
-            ((assoc.1.hom).comp b) src, ⟨𝟙 _⟩, ⟨eqToHom hobj'⟩⟩
+            ((assoc.val.hom).comp b) src, ⟨𝟙 _⟩, ⟨eqToHom hobj'⟩⟩
       _ = spacePointMap C S hS F' 𝒴 b
             ((Space.FieldValuedPoint.map C S hS F h p).class C S hS F') :=
         (spacePointMap_class C S hS F' 𝒴 b (Space.FieldValuedPoint.map C S hS F h p)).symm

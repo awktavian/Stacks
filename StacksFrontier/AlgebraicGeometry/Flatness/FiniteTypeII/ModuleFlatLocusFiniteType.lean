@@ -176,7 +176,7 @@ theorem isOpen_flatLocus_of_locallyOfFiniteType
   obtain ⟨_, ⟨W, hW, rfl⟩, hxW, -⟩ :=
     S.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (f x)) isOpen_univ
   obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVW⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open hxW (W.2.preimage f.continuous)
+    X.isBasis_affineOpens.exists_subset_of_mem_open hxW (W.is_open'.preimage f.continuous)
   let jX : Spec Γ(X, V) ⟶ X := hV.fromSpec
   let jS : Spec Γ(S, W) ⟶ S := hW.fromSpec
   let φ : Γ(S, W) ⟶ Γ(X, V) := f.appLE W V hVW
@@ -313,7 +313,7 @@ theorem isFinitelyPresentedRelative_flatLocus
   set U : X.Opens := ⟨flatLocus f F, isOpen_flatLocus_of_locallyOfFiniteType f F hS⟩
   obtain ⟨_, _⟩ := restrict_isQuasicoherent_and_isFiniteType U.ι F
   exact isFinitelyPresentedRelative_of_isFlatOver (U.ι ≫ f) (F.restrict U.ι) hS
-    fun y => (isFlatOverAt_restrict_iff U.ι f F y).mpr y.2
+    fun y => (isFlatOverAt_restrict_iff U.ι f F y).mpr y.property
 
 end
 

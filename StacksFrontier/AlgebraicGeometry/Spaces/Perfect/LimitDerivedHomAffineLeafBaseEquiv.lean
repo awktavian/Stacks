@@ -63,6 +63,10 @@ relation into the unit identity the computation needs.
 * [Stacks Project, Tag 06Y5](https://stacks.math.columbia.edu/tag/06Y5)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory
@@ -119,11 +123,6 @@ end ConjHom
 end CategoryTheory.Adjunction
 
 namespace AlgebraicGeometry.Space
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
@@ -204,7 +203,7 @@ theorem representedAffineDerivedPullbackHomEquivBase_factorHom (g : U' ⟶ U) (g
           (representedSpaceMap_comp B S hS g₂ g) φ) =
       representedAffineDerivedPullbackHomEquivBase B S hS g M N φ ≫
         representedAffineDerivedBaseTransition B S hS g g₂ N := by
-  show (representedAffineDerivedExtensionAdjunction B S hS (g₂ ≫ g)).homEquiv M _
+  change (representedAffineDerivedExtensionAdjunction B S hS (g₂ ≫ g)).homEquiv M _
       (representedAffineDerivedPullbackHomEquiv B S hS (g₂ ≫ g) M N
         ((canonicalPullbackData B S hS).factorHom
           (representedSpaceMap_comp B S hS g₂ g) φ)) = _

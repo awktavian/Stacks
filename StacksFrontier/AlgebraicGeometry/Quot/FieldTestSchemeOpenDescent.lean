@@ -71,18 +71,18 @@ variable {Y : AlgebraicSpaces B S hS}
 
 /-- The structure morphism of a test scheme `T ⟶ Y`, as a morphism of presheaves out of the
 presheaf represented by `T`. -/
-def schemesOverHom (T : SchemesOver Y) : yoneda.obj T.left ⟶ Y.1 :=
+def schemesOverHom (T : SchemesOver Y) : yoneda.obj T.left ⟶ Y.obj :=
   T.hom.hom
 
 /-- The set of points of `|Y|` through which a test scheme `T ⟶ Y` passes: the image of `|T|`. -/
-abbrev schemesOverPoints (T : SchemesOver Y) : Set (points B S hS Y.1) :=
+abbrev schemesOverPoints (T : SchemesOver Y) : Set (points B S hS Y.obj) :=
   Set.range (pointsMap B S hS (yoneda.obj T.left) (schemesOverHom T))
 
 /-- A test scheme lies in the subspace cut out by a set of points exactly when the points it
 passes through lie in that set. -/
-theorem testPoint_mem_openSubspaceOfPoints_iff (W : Set (points B S hS Y.1))
+theorem testPoint_mem_openSubspaceOfPoints_iff (W : Set (points B S hS Y.obj))
     (T : SchemesOver Y) :
-    testPoint T ∈ (openSubspaceOfPoints B S hS Y.1 W).obj (op T.left) ↔
+    testPoint T ∈ (openSubspaceOfPoints B S hS Y.obj W).obj (op T.left) ↔
       schemesOverPoints T ⊆ W := by
   rw [mem_openSubspaceOfPoints_iff, yonedaEquiv_symm_testPoint]
   exact Iff.rfl
@@ -124,8 +124,8 @@ theorem exists_schemesOverPoints_eq_singleton {T : SchemesOver Y}
 /-- For a test scheme with values in a field, the points it passes through lie in a set as soon
 as one of them does. -/
 theorem schemesOverPoints_subset_iff {T : SchemesOver Y}
-    (hT : Stack.IsFieldObject B S hS T.left) {x : points B S hS Y.1}
-    (hx : x ∈ schemesOverPoints T) (W : Set (points B S hS Y.1)) :
+    (hT : Stack.IsFieldObject B S hS T.left) {x : points B S hS Y.obj}
+    (hx : x ∈ schemesOverPoints T) (W : Set (points B S hS Y.obj)) :
     schemesOverPoints T ⊆ W ↔ x ∈ W := by
   obtain ⟨y, hy⟩ := exists_schemesOverPoints_eq_singleton hT
   rw [hy] at hx ⊢
@@ -133,24 +133,24 @@ theorem schemesOverPoints_subset_iff {T : SchemesOver Y}
 
 /-- A field-valued point of `Y`, as a test scheme over `Y`: the spectrum of its field, with the
 morphism to `Y` that its section is. -/
-def FieldValuedPoint.toSchemesOver (p : FieldValuedPoint B S hS Y.1) : SchemesOver Y :=
+def FieldValuedPoint.toSchemesOver (p : FieldValuedPoint B S hS Y.obj) : SchemesOver Y :=
   CostructuredArrow.mk (Y := p.siteObject)
     (ObjectProperty.homMk (yonedaEquiv.symm p.value) :
       (schemeSpaceFunctor B S hS).obj p.siteObject ⟶ Y)
 
 /-- The test scheme of a field-valued point has values in a field. -/
-theorem FieldValuedPoint.isFieldObject_toSchemesOver (p : FieldValuedPoint B S hS Y.1) :
+theorem FieldValuedPoint.isFieldObject_toSchemesOver (p : FieldValuedPoint B S hS Y.obj) :
     Stack.IsFieldObject B S hS (FieldValuedPoint.toSchemesOver p).left :=
   ⟨p.carrier, p.field, ⟨Iso.refl _⟩⟩
 
 /-- The test scheme of a field-valued point passes through the point it represents. -/
-theorem FieldValuedPoint.class_mem_schemesOverPoints (p : FieldValuedPoint B S hS Y.1) :
-    p.class B S hS Y.1 ∈ schemesOverPoints (FieldValuedPoint.toSchemesOver p) :=
+theorem FieldValuedPoint.class_mem_schemesOverPoints (p : FieldValuedPoint B S hS Y.obj) :
+    p.class B S hS Y.obj ∈ schemesOverPoints (FieldValuedPoint.toSchemesOver p) :=
   ⟨(FieldValuedPoint.tautological B S hS p).class B S hS _,
     FieldValuedPoint.pointsMap_class_tautological B S hS p⟩
 
 /-- Every point of `|Y|` is passed through by a test scheme with values in a field. -/
-theorem exists_isFieldObject_mem_schemesOverPoints (x : points B S hS Y.1) :
+theorem exists_isFieldObject_mem_schemesOverPoints (x : points B S hS Y.obj) :
     ∃ T : SchemesOver Y, Stack.IsFieldObject B S hS T.left ∧ x ∈ schemesOverPoints T := by
   obtain ⟨p, rfl⟩ := Quot.exists_rep x
   exact ⟨_, FieldValuedPoint.isFieldObject_toSchemesOver p,
@@ -159,24 +159,24 @@ theorem exists_isFieldObject_mem_schemesOverPoints (x : points B S hS Y.1) :
 /-- A field-valued point of `Y` dominating the image of a field-valued point of a test scheme
 `T₀` maps to `T₀` as a test scheme. -/
 theorem nonempty_toSchemesOver_hom_of_dominates (T₀ : SchemesOver Y)
-    (w : FieldValuedPoint B S hS (yoneda.obj T₀.left)) (r : FieldValuedPoint B S hS Y.1)
-    (h : FieldValuedPoint.Dominates B S hS Y.1 r
+    (w : FieldValuedPoint B S hS (yoneda.obj T₀.left)) (r : FieldValuedPoint B S hS Y.obj)
+    (h : FieldValuedPoint.Dominates B S hS Y.obj r
       (FieldValuedPoint.map B S hS _ (schemesOverHom T₀) w)) :
     Nonempty (FieldValuedPoint.toSchemesOver r ⟶ T₀) := by
   obtain ⟨f, hf⟩ := h
   refine ⟨CostructuredArrow.homMk (f ≫ w.value) ?_⟩
   refine ObjectProperty.hom_ext _ ?_
-  show yoneda.map (f ≫ w.value) ≫ schemesOverHom T₀ = yonedaEquiv.symm r.value
+  change yoneda.map (f ≫ w.value) ≫ schemesOverHom T₀ = yonedaEquiv.symm r.value
   apply yonedaEquiv.injective
   rw [Equiv.apply_symm_apply, yonedaEquiv_apply]
-  show (schemesOverHom T₀).app _ (𝟙 _ ≫ f ≫ w.value) = r.value
+  change (schemesOverHom T₀).app _ (𝟙 _ ≫ f ≫ w.value) = r.value
   rw [Category.id_comp, ← hf]
   exact NatTrans.naturality_apply (schemesOverHom T₀) f.op w.value
 
 /-- **Common field extensions of test schemes (Stacks 03BU).**  Two test schemes over `Y` with
 values in fields which pass through the same point of `|Y|` admit a common field extension over
 `Y`: a test scheme with values in a field mapping to both over `Y`. -/
-theorem exists_common_extension_of_mem {T₀ T₀' : SchemesOver Y} {x : points B S hS Y.1}
+theorem exists_common_extension_of_mem {T₀ T₀' : SchemesOver Y} {x : points B S hS Y.obj}
     (hx : x ∈ schemesOverPoints T₀) (hx' : x ∈ schemesOverPoints T₀') :
     ∃ T₁ : SchemesOver Y, Stack.IsFieldObject B S hS T₁.left ∧
       Nonempty (T₁ ⟶ T₀) ∧ Nonempty (T₁ ⟶ T₀') := by
@@ -194,8 +194,8 @@ theorem exists_common_extension_of_mem {T₀ T₀' : SchemesOver Y} {x : points 
 those it passes through in `|U|`. -/
 theorem schemesOverPoints_map {U : AlgebraicSpaces B S hS} (c : U ⟶ Y) (T : SchemesOver U) :
     schemesOverPoints ((CostructuredArrow.map (S := schemeSpaceFunctor B S hS) c).obj T) =
-      pointsMap B S hS U.1 c.hom '' schemesOverPoints T := by
-  show Set.range (pointsMap B S hS (yoneda.obj T.left) (schemesOverHom T ≫ c.hom)) = _
+      pointsMap B S hS U.obj c.hom '' schemesOverPoints T := by
+  change Set.range (pointsMap B S hS (yoneda.obj T.left) (schemesOverHom T ≫ c.hom)) = _
   rw [pointsMap_comp, Set.range_comp]
 
 end Points
@@ -212,7 +212,7 @@ theorem of_mem_schemesOverPoints (P : SchemesOver Y → Prop)
     (hP : ∀ {T₁ T₀ : SchemesOver Y}, (T₁ ⟶ T₀) → Stack.IsFieldObject B S hS T₁.left →
       Stack.IsFieldObject B S hS T₀.left → (P T₀ ↔ P T₁))
     {T T₀ : SchemesOver Y} (hT : Stack.IsFieldObject B S hS T.left)
-    (hT₀ : Stack.IsFieldObject B S hS T₀.left) {x : points B S hS Y.1}
+    (hT₀ : Stack.IsFieldObject B S hS T₀.left) {x : points B S hS Y.obj}
     (hx : x ∈ schemesOverPoints T) (hx₀ : x ∈ schemesOverPoints T₀) (h : P T) : P T₀ := by
   obtain ⟨T₁, hT₁, ⟨g⟩, ⟨g₀⟩⟩ := exists_common_extension_of_mem hx hx₀
   exact (hP g₀ hT₁ hT₀).2 ((hP g hT₁ hT).1 h)
@@ -239,10 +239,10 @@ theorem exists_isOpen_forall_isFieldObject_iff (P : SchemesOver Y → Prop)
           Stack.IsFieldObject B S hS T.left →
           (schemesOverPoints T ⊆ Wc ↔
             P ((CostructuredArrow.map (S := schemeSpaceFunctor B S hS) φ).obj T))) :
-    ∃ W : Set (points B S hS Y.1), IsOpen W ∧
+    ∃ W : Set (points B S hS Y.obj), IsOpen W ∧
       ∀ T₀ : SchemesOver Y, Stack.IsFieldObject B S hS T₀.left →
         (schemesOverPoints T₀ ⊆ W ↔ P T₀) := by
-  let W : Set (points B S hS Y.1) := {x | ∀ T₀ : SchemesOver Y,
+  let W : Set (points B S hS Y.obj) := {x | ∀ T₀ : SchemesOver Y,
     Stack.IsFieldObject B S hS T₀.left → x ∈ schemesOverPoints T₀ → P T₀}
   have hmem : ∀ T₀ : SchemesOver Y, Stack.IsFieldObject B S hS T₀.left →
       (schemesOverPoints T₀ ⊆ W ↔ P T₀) := by
@@ -257,12 +257,12 @@ theorem exists_isOpen_forall_isFieldObject_iff (P : SchemesOver Y → Prop)
   intro x hxW
   -- an affine étale chart through `x`
   obtain ⟨Z, b, hZ, hb, hz⟩ :=
-    exists_affine_etale_chart_at_finite_points B S hS Y.1 Y.2 (n := 1) (fun _ => x)
+    exists_affine_etale_chart_at_finite_points B S hS Y.obj Y.property (n := 1) (fun _ => x)
   obtain ⟨z, hzx⟩ := hz 0
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj Z) := hZ
   let e := ((BigFppfOver.toScheme B S hS).obj Z).isoSpec
   have hA : B.Contains (Spec (CommRingCat.of Γ((BigFppfOver.toScheme B S hS).obj Z, ⊤))) :=
-    lt_of_le_of_lt (Scheme.size_le_of_mono_quasiCompact e.inv) Z.left.2
+    lt_of_le_of_lt (Scheme.size_le_of_mono_quasiCompact e.inv) Z.left.property
   let gA : B.obj hA ⟶ B.obj hS := ObjectProperty.homMk e.inv ≫ Z.hom
   let eV : specFppfOver B S hS hA gA ≅ Z :=
     Over.isoMk (B.inclusion.preimageIso e.symm) (B.inclusion.map_injective (by
@@ -279,7 +279,7 @@ theorem exists_isOpen_forall_isFieldObject_iff (P : SchemesOver Y → Prop)
   obtain ⟨Wc, hWc, hWcP⟩ := hloc hA gA φ hφ
   have himage : x ∈ Set.range (pointsMap B S hS _ φ.hom) := by
     refine ⟨pointsMap B S hS _ (yoneda.map eV.inv) z, ?_⟩
-    show (pointsMap B S hS _ (yoneda.map eV.hom ≫ b) ∘
+    change (pointsMap B S hS _ (yoneda.map eV.hom ≫ b) ∘
       pointsMap B S hS _ (yoneda.map eV.inv)) z = x
     rw [← pointsMap_comp, ← Category.assoc, ← yoneda.map_comp, eV.inv_hom_id,
       CategoryTheory.Functor.map_id, Category.id_comp, hzx]
@@ -291,7 +291,7 @@ theorem exists_isOpen_forall_isFieldObject_iff (P : SchemesOver Y → Prop)
           (S := schemeSpaceFunctor B S hS) φ).obj T) hT hwT' W).symm.trans
       ((hmem _ hT).trans (hWcP T hT).symm)).trans (schemesOverPoints_subset_iff hT hwT Wc)
   refine ⟨pointsMap B S hS _ φ.hom '' Wc, ?_,
-    isOpenMap_pointsMap_of_etale B S hS Y.2 _ φ.hom hφ' Wc hWc, ?_⟩
+    isOpenMap_pointsMap_of_etale B S hS Y.property _ φ.hom hφ' Wc hWc, ?_⟩
   · rintro _ ⟨w, hw, rfl⟩
     exact (hiff w).2 hw
   · obtain ⟨w, rfl⟩ := himage
@@ -312,25 +312,26 @@ theorem exists_openSubspace_forall_isFieldObject_iff (P : SchemesOver Y → Prop
           Stack.IsFieldObject B S hS T.left →
           (schemesOverPoints T ⊆ Wc ↔
             P ((CostructuredArrow.map (S := schemeSpaceFunctor B S hS) φ).obj T))) :
-    ∃ W : OpenSubspaces B S hS Y.1, ∀ T₀ : SchemesOver Y, Stack.IsFieldObject B S hS T₀.left →
-      (testPoint T₀ ∈ W.1.obj (op T₀.left) ↔ P T₀) := by
+    ∃ W : OpenSubspaces B S hS Y.obj, ∀ T₀ : SchemesOver Y, Stack.IsFieldObject B S hS T₀.left →
+      (testPoint T₀ ∈ W.val.obj (op T₀.left) ↔ P T₀) := by
   obtain ⟨W, hW, hWP⟩ := exists_isOpen_forall_isFieldObject_iff P hP hloc
-  exact ⟨⟨openSubspaceOfPoints B S hS Y.1 W, isOpenSubspace_openSubspaceOfPoints B S hS Y.2 W hW⟩,
+  exact ⟨⟨openSubspaceOfPoints B S hS Y.obj W,
+      isOpenSubspace_openSubspaceOfPoints B S hS Y.property W hW⟩,
     fun T₀ hT₀ => (testPoint_mem_openSubspaceOfPoints_iff W T₀).trans (hWP T₀ hT₀)⟩
 
 /-- An open subspace `W` of `Y` is cut out by its set of points: a test scheme lies in `W`
 exactly when the points it passes through lie in the image of `|W|`. -/
-theorem testPoint_mem_iff_schemesOverPoints_subset (W : OpenSubspaces B S hS Y.1)
+theorem testPoint_mem_iff_schemesOverPoints_subset (W : OpenSubspaces B S hS Y.obj)
     (T : SchemesOver Y) :
-    testPoint T ∈ W.1.obj (op T.left) ↔
-      schemesOverPoints T ⊆ Set.range (pointsMap B S hS W.1.toFunctor W.1.ι) := by
+    testPoint T ∈ W.val.obj (op T.left) ↔
+      schemesOverPoints T ⊆ Set.range (pointsMap B S hS W.val.toFunctor W.val.ι) := by
   rw [← testPoint_mem_openSubspaceOfPoints_iff,
-    ← eq_openSubspaceOfPoints_range_pointsMap B S hS Y.2 W.1 W.2]
+    ← eq_openSubspaceOfPoints_range_pointsMap B S hS Y.property W.val W.property]
 
 /-- The image of the points of an open subspace is open. -/
-theorem isOpen_range_pointsMap_openSubspace (W : OpenSubspaces B S hS Y.1) :
-    IsOpen (Set.range (pointsMap B S hS W.1.toFunctor W.1.ι)) :=
-  isOpen_range_pointsMap_of_isOpenImmersion B S hS W.1.ι W.2.2
+theorem isOpen_range_pointsMap_openSubspace (W : OpenSubspaces B S hS Y.obj) :
+    IsOpen (Set.range (pointsMap B S hS W.val.toFunctor W.val.ι)) :=
+  isOpen_range_pointsMap_of_isOpenImmersion B S hS W.val.ι W.property.2
 
 end Descent
 

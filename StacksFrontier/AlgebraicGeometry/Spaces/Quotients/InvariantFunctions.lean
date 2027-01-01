@@ -195,7 +195,7 @@ which is a monomorphism. -/
 @[stacks 04AA "part (1): the sheaf of invariant functions"]
 noncomputable def invariantFunctionSheaf {R U : Over B} {X : AlgebraicSpaces site S hS}
     (j : PreRelation R U) (φ : U.left ⟶ X) (hφ : IsInvariant j φ) :
-    Sheaf (SmallEtale.topology site S hS X.1) CommRingCat.{u} :=
+    Sheaf (SmallEtale.topology site S hS X.obj) CommRingCat.{u} :=
   equalizer (relationFunctionMap site S hS j.target.left φ)
     (invariantSourceFunctionMap site S hS j φ hφ)
 

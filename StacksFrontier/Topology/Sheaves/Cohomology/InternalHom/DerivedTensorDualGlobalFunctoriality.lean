@@ -86,7 +86,6 @@ attribute [local instance 10000] HasDerivedCategory.standard
 -- the neighbour that defines `ringedSite`,
 -- `StacksDraft.Topology.Sheaves.Cohomology.HomComplexAndStrictPerfection`
 -- `.InternalHomComplexQuasiIso`.
-attribute [local implicit_reducible] CategoryTheory.sheafCompose
 
 variable {X : TopCat.{u}} (Rc : TopCat.Sheaf CommRingCat.{u} X)
   [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{u}]

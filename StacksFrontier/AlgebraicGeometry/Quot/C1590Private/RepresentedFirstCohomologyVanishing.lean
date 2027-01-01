@@ -30,6 +30,8 @@ space `h_V`.
 * [Stacks Project, Tag 03DX](https://stacks.math.columbia.edu/tag/03DX)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -38,7 +40,6 @@ open Stacks.Cohomology.SiteModules
 
 namespace AlgebraicGeometry.C1590Private
 
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] Space.hasInjectiveResolutions_modules
 
 universe u
@@ -54,11 +55,9 @@ def RepresentedFirstCohomologyVanishing : Prop :=
     IsZero (Hgroup ((BigFppfOver.toScheme B S hS).obj V).ringCatSheaf ⊤ 1 M) →
     IsZero (((globalSectionsFunctor.{u + 1, u, u, u}
       (Stacks.SheafOfModules.Tensor.ringSheaf (Space.smallEtaleRingedSite B S hS
-        (schemeSpace V).1 (schemeSpace V).2).O)).rightDerived 1).obj
+        (schemeSpace V).obj (schemeSpace V).property).O)).rightDerived 1).obj
       ((Space.representedAssociatedModule B S hS V (isAlgebraicSpace_yoneda B S hS V)).obj M))
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck in
 /-- For a quasi-coherent module `M` on a scheme `V` of the site, the vanishing of its Zariski `H¹`
 gives the vanishing of the étale `H¹` of the associated module `Φ M` on `h_V`. -/
 theorem representedFirstCohomologyVanishing : RepresentedFirstCohomologyVanishing B S hS := by
@@ -67,9 +66,9 @@ theorem representedFirstCohomologyVanishing : RepresentedFirstCohomologyVanishin
   have hK : K.IsQuasicoherentOnSite :=
     Space.isQuasicoherentOnSite_representedAssociatedModule B S hS W _ M hMq
   let O := Stacks.SheafOfModules.Tensor.ringSheaf (Space.smallEtaleRingedSite B S hS
-    (schemeSpace W).1 (schemeSpace W).2).O
+    (schemeSpace W).obj (schemeSpace W).property).O
   let A := Space.idEtaleChart B S hS W
-  let X : (Space.SmallEtale B S hS (schemeSpace W).1)ᵒᵖ := op A
+  let X : (Space.SmallEtale B S hS (schemeSpace W).obj)ᵒᵖ := op A
   have hX : IsInitial X := (Space.isTerminalIdEtaleChart B S hS W).op
   obtain ⟨e⟩ := Space.nonempty_chartZariskiPushforward_idEtaleChart_iso B S hS W M hMq
   have hZar0 := (Stacks.Cohomology.ModuleComparison.isZero_rightDerived_evaluation_iff_isZero_hgroup

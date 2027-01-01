@@ -3,6 +3,7 @@ module
 public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.CategoryTheory.Sites.Simplicial.CartesianDerived
 public import StacksFrontier.RingTheory.Dualizing.DerivedHomBaseChange.Conservative
+public import Mathlib.Algebra.Category.Grp.FilteredColimits
 
 /-!
 # Cartesian derived abelian sheaves are those with cartesian cohomology

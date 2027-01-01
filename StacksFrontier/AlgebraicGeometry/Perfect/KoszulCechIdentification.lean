@@ -152,36 +152,36 @@ variable {X : TopCat.{u}} {Y : TopCat.{v}} {I : Type w}
 /-- Restriction along the identifications of the intersections, on alternating cochains. -/
 def alternatingCechIntersectionsEquiv (p : ℕ) :
     alternatingSubgroup U F p ≃+ alternatingSubgroup V (T.op ⋙ F) p where
-  toFun s := ⟨fun i ↦ F.map (e p i).hom.op (s.1 i), by
+  toFun s := ⟨fun i ↦ F.map (e p i).hom.op (s.val i), by
     refine ⟨fun i hi ↦ ?_, fun i j k hjk ↦ ?_⟩
-    · change F.map (e p i).hom.op (s.1 i) = 0
-      rw [s.2.1 i hi, map_zero]
+    · change F.map (e p i).hom.op (s.val i) = 0
+      rw [s.property.1 i hi, map_zero]
     · change F.map (e p (i ∘ Equiv.swap j k)).hom.op
-          (s.1 (i ∘ Equiv.swap j k)) =
-        - (T.op ⋙ F).map _ (F.map (e p i).hom.op (s.1 i))
-      rw [s.2.2 i j k hjk, map_neg]
+          (s.val (i ∘ Equiv.swap j k)) =
+        - (T.op ⋙ F).map _ (F.map (e p i).hom.op (s.val i))
+      rw [s.property.2 i j k hjk, map_neg]
       congr 1
-      exact presheaf_map_two_eq_of_thin F _ _ _ _ (s.1 i)⟩
-  invFun s := ⟨fun i ↦ F.map (e p i).inv.op (s.1 i), by
+      exact presheaf_map_two_eq_of_thin F _ _ _ _ (s.val i)⟩
+  invFun s := ⟨fun i ↦ F.map (e p i).inv.op (s.val i), by
     refine ⟨fun i hi ↦ ?_, fun i j k hjk ↦ ?_⟩
-    · change F.map (e p i).inv.op (s.1 i) = 0
-      rw [s.2.1 i hi, map_zero]
+    · change F.map (e p i).inv.op (s.val i) = 0
+      rw [s.property.1 i hi, map_zero]
     · change F.map (e p (i ∘ Equiv.swap j k)).inv.op
-          (s.1 (i ∘ Equiv.swap j k)) =
-        - F.map _ (F.map (e p i).inv.op (s.1 i))
-      rw [s.2.2 i j k hjk, map_neg]
+          (s.val (i ∘ Equiv.swap j k)) =
+        - F.map _ (F.map (e p i).inv.op (s.val i))
+      rw [s.property.2 i j k hjk, map_neg]
       congr 1
-      exact presheaf_map_two_eq_of_thin F _ _ _ _ (s.1 i)⟩
+      exact presheaf_map_two_eq_of_thin F _ _ _ _ (s.val i)⟩
   left_inv s := by
     apply Subtype.ext
     funext i
-    change (F.map (e p i).hom.op ≫ F.map (e p i).inv.op) (s.1 i) = s.1 i
+    change (F.map (e p i).hom.op ≫ F.map (e p i).inv.op) (s.val i) = s.val i
     rw [← F.map_comp, ← op_comp, Iso.inv_hom_id, op_id, F.map_id]
     rfl
   right_inv s := by
     apply Subtype.ext
     funext i
-    change (F.map (e p i).inv.op ≫ F.map (e p i).hom.op) (s.1 i) = s.1 i
+    change (F.map (e p i).inv.op ≫ F.map (e p i).hom.op) (s.val i) = s.val i
     rw [← F.map_comp, ← op_comp, Iso.hom_inv_id, op_id, F.map_id]
     rfl
   map_add' s s' := Subtype.ext <| funext fun _ ↦ map_add _ _ _
@@ -200,14 +200,14 @@ def alternatingCechIntersectionsIso :
       refine Subtype.ext <| funext fun i ↦ ?_
       change (∑ j : Fin (p + 2), (-1 : ℤ) ^ (j : ℕ) •
         (T.op ⋙ F).map _ (F.map (e p (i ∘ j.succAbove)).hom.op
-          (s.1 (i ∘ j.succAbove)))) =
+          (s.val (i ∘ j.succAbove)))) =
         F.map (e (p + 1) i).hom.op (∑ j : Fin (p + 2), (-1 : ℤ) ^ (j : ℕ) •
-          F.map _ (s.1 (i ∘ j.succAbove)))
+          F.map _ (s.val (i ∘ j.succAbove)))
       rw [map_sum]
       refine Finset.sum_congr rfl fun j _ ↦ ?_
       rw [map_zsmul]
       congr 1
-      exact presheaf_map_two_eq_of_thin F _ _ _ _ (s.1 (i ∘ j.succAbove)))
+      exact presheaf_map_two_eq_of_thin F _ _ _ _ (s.val (i ∘ j.succAbove)))
 
 /-- The identification of alternating Čech complexes is natural in the coefficient
 presheaf. -/
@@ -219,7 +219,7 @@ def alternatingCechIntersectionsNatIso :
     intro F G a
     ext p s
     exact Subtype.ext <| funext fun i ↦
-      ConcreteCategory.congr_hom (a.naturality (e p i).hom.op).symm (s.1 i))
+      ConcreteCategory.congr_hom (a.naturality (e p i).hom.op).symm (s.val i))
 
 /-- Presheaves of abelian groups on `X` form a preadditive category. -/
 local instance : Preadditive (TopCat.Presheaf AddCommGrpCat.{t} X) :=
@@ -265,12 +265,12 @@ variable {X : TopCat.{u}} {I : Type w} (U : I → Opens X)
 def alternatingCechUliftEquiv (p : ℕ) :
     alternatingSubgroup U F p ≃+
       alternatingSubgroup (fun j : ULift.{t} I ↦ U j.down) F p where
-  toFun s := ⟨fun i ↦ s.1 (fun k ↦ (i k).down),
-    ⟨fun _ hi ↦ s.2.1 _ (fun hinj ↦ hi fun _ _ hab ↦ hinj (congrArg ULift.down hab)),
-      fun i j k hjk ↦ s.2.2 (fun k ↦ (i k).down) j k hjk⟩⟩
-  invFun s := ⟨fun i ↦ s.1 (fun k ↦ ULift.up.{t} (i k)),
-    ⟨fun _ hi ↦ s.2.1 _ (fun hinj ↦ hi fun _ _ hab ↦ hinj (congrArg ULift.up hab)),
-      fun i j k hjk ↦ s.2.2 (fun k ↦ ULift.up.{t} (i k)) j k hjk⟩⟩
+  toFun s := ⟨fun i ↦ s.val (fun k ↦ (i k).down),
+    ⟨fun _ hi ↦ s.property.1 _ (fun hinj ↦ hi fun _ _ hab ↦ hinj (congrArg ULift.down hab)),
+      fun i j k hjk ↦ s.property.2 (fun k ↦ (i k).down) j k hjk⟩⟩
+  invFun s := ⟨fun i ↦ s.val (fun k ↦ ULift.up.{t} (i k)),
+    ⟨fun _ hi ↦ s.property.1 _ (fun hinj ↦ hi fun _ _ hab ↦ hinj (congrArg ULift.up hab)),
+      fun i j k hjk ↦ s.property.2 (fun k ↦ ULift.up.{t} (i k)) j k hjk⟩⟩
   left_inv _ := rfl
   right_inv _ := rfl
   map_add' _ _ := rfl

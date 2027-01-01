@@ -119,7 +119,7 @@ public theorem norm_pow_le_of_isRoot_coinvariantsFrobenius_linear (ι : K →+* 
     (fun a => IsGradedUpper.extTensorHom k i (hup _)) hv'0 (fun a => by
       cases a with
       | none => exact hv'g φ μ (by rw [← hτ]; exact hvφ)
-      | some h => exact hv'g h 1 (by rw [← hτ, one_smul]; exact hvH h h.2))
+      | some h => exact hv'g h 1 (by rw [← hτ, one_smul]; exact hvH h h.property))
   have hdiag : ∀ g, gradedDiag (extTensorGrading k i d) (X (ρt g)) = X (σ' g : Matrix _ _ K) := by
     intro g
     rw [gradedDiag_extTensorHom k i (hup g), hσ']
@@ -144,7 +144,7 @@ public theorem norm_pow_le_of_isRoot_coinvariantsFrobenius_linear (ι : K →+* 
       rw [← Matrix.smul_vecMul, ← h, Matrix.vecMul_vecMul, hab, Matrix.vecMul_one]
     have hc : c ≠ 0 := by
       rintro rfl
-      exact hw0 (by simpa using h1.symm)
+      exact hw0 (h1.symm.trans (zero_smul K _))
     exact ⟨hc, (eq_inv_smul_iff₀ hc).mpr h1⟩
   obtain ⟨hμ0, hwφinv⟩ := hinv (X (σ' φ : Matrix _ _ K)) (X (σ' φ⁻¹ : Matrix _ _ K)) μ
     (by rw [← hXσ, mul_inv_cancel, map_one, Units.val_one, map_one]) hwφ

@@ -145,15 +145,15 @@ abbrev Stages (D : DescentSituation.{v, u} I) := {i : I // D.base ≤ i}
 /-- The stages at or beyond the chosen index are directed, the ambient index being directed. -/
 instance isDirectedStages : IsDirected D.Stages (· ≤ ·) where
   directed i j := by
-    obtain ⟨k, hik, hjk⟩ := directed_of (· ≤ ·) i.1 j.1
-    exact ⟨⟨k, i.2.trans hik⟩, hik, hjk⟩
+    obtain ⟨k, hik, hjk⟩ := directed_of (· ≤ ·) i.val j.val
+    exact ⟨⟨k, i.property.trans hik⟩, hik, hjk⟩
 
 /-! ### The objects and the comparison maps of Stacks 09RE -/
 
 /-- **The object `E_i = Lf_{i0}^*E₀` of Stacks 09RE.** -/
 def stageObj (E₀ : DerivedCategory (D.stage D.base).Modules) (i : D.Stages) :
-    DerivedCategory (D.stage i.1).Modules :=
-  (derivedPullback (D.transition i.2).toLRSHom.toShHom).obj E₀
+    DerivedCategory (D.stage i.val).Modules :=
+  (derivedPullback (D.transition i.property).toLRSHom.toShHom).obj E₀
 
 /-- **The object `E = Lf_0^*E₀` of Stacks 09RE.** -/
 def limitObj (E₀ : DerivedCategory (D.stage D.base).Modules) :
@@ -163,18 +163,18 @@ def limitObj (E₀ : DerivedCategory (D.stage D.base).Modules) :
 /-- The comparison `Lf_{i0}^* ⋙ Lf_{ji}^* ≅ Lf_{j0}^*` of the factorisation
 `f_{ji} ≫ f_{i0} = f_{j0}`, which identifies `Lf_{ji}^*E_i` with `E_j`. -/
 def stageComp {i j : D.Stages} (h : i ≤ j) :
-    derivedPullback (D.transition i.2).toLRSHom.toShHom ⋙
-        derivedPullback (D.transition (show i.1 ≤ j.1 from h)).toLRSHom.toShHom ≅
-      derivedPullback (D.transition j.2).toLRSHom.toShHom :=
-  D.pullbackTransitionIso i.2 (show i.1 ≤ j.1 from h)
+    derivedPullback (D.transition i.property).toLRSHom.toShHom ⋙
+        derivedPullback (D.transition (show i.val ≤ j.val from h)).toLRSHom.toShHom ≅
+      derivedPullback (D.transition j.property).toLRSHom.toShHom :=
+  D.pullbackTransitionIso i.property (show i.val ≤ j.val from h)
 
 /-- The comparison `Lf_{i0}^* ⋙ Lf_i^* ≅ Lf_0^*` of the factorisation `f_i ≫ f_{i0} = f_0`,
 which identifies `Lf_i^*E_i` with `E`. -/
 def projComp (i : D.Stages) :
-    derivedPullback (D.transition i.2).toLRSHom.toShHom ⋙
-        derivedPullback (D.projection i.1).toLRSHom.toShHom ≅
+    derivedPullback (D.transition i.property).toLRSHom.toShHom ⋙
+        derivedPullback (D.projection i.val).toLRSHom.toShHom ≅
       derivedPullback (D.projection D.base).toLRSHom.toShHom :=
-  D.pullbackProjectionIso i.2
+  D.pullbackProjectionIso i.property
 
 variable (E₀ K₀ : DerivedCategory (D.stage D.base).Modules)
 
@@ -184,7 +184,7 @@ Stacks 09RE**: apply `Lf_{ji}^*` and read the result through the comparison
 def homTransition (i j : D.Stages) (h : i ≤ j) :
     (stageObj E₀ i ⟶ stageObj K₀ i) → (stageObj E₀ j ⟶ stageObj K₀ j) := fun g =>
   ((stageComp h).app E₀).inv ≫
-    (derivedPullback (D.transition (show i.1 ≤ j.1 from h)).toLRSHom.toShHom).map g ≫
+    (derivedPullback (D.transition (show i.val ≤ j.val from h)).toLRSHom.toShHom).map g ≫
       ((stageComp h).app K₀).hom
 
 /-- **The map `Hom_{D(𝒪_{S_i})}(E_i, K_i) → Hom_{D(𝒪_S)}(E, K)` of Stacks 09RE**: apply `Lf_i^*`
@@ -192,7 +192,7 @@ and read the result through the comparison `Lf_i^*Lf_{i0}^* ≅ Lf_0^*` at `E₀
 def homProjection (i : D.Stages) :
     (stageObj E₀ i ⟶ stageObj K₀ i) → (limitObj E₀ ⟶ limitObj K₀) := fun g =>
   ((projComp i).app E₀).inv ≫
-    (derivedPullback (D.projection i.1).toLRSHom.toShHom).map g ≫ ((projComp i).app K₀).hom
+    (derivedPullback (D.projection i.val).toLRSHom.toShHom).map g ≫ ((projComp i).app K₀).hom
 
 /-- **The cocone clause of the conclusion of Stacks 09RE.** Pushing a homomorphism from the
 stage `i` to the stage `j` and then to the limit gives the same homomorphism `E ⟶ K` as pushing
@@ -207,8 +207,8 @@ theorem homProjection_homTransition (i j : D.Stages) (h : i ≤ j)
     (g : stageObj E₀ i ⟶ stageObj K₀ i) :
     homProjection E₀ K₀ j (homTransition E₀ K₀ i j h g) = homProjection E₀ K₀ i g :=
   Stacks.LimitHomDescent.conjugate_eq (stageComp h) (projComp j) (projComp i)
-    (D.pullbackProjectionIso (show i.1 ≤ j.1 from h))
-    (fun M => (D.pullbackProjectionIso_assoc i.2 (show i.1 ≤ j.1 from h) M).symm) E₀ K₀ g
+    (D.pullbackProjectionIso (show i.val ≤ j.val from h))
+    (fun M => (D.pullbackProjectionIso_assoc i.property (show i.val ≤ j.val from h) M).symm) E₀ K₀ g
 
 /-- **The maps of the directed system of Stacks 09RE compose.** For `i ≤ j ≤ k` among the
 stages, pushing a homomorphism from the stage `i` to the stage `j` and then to the stage `k`
@@ -227,9 +227,9 @@ theorem homTransition_homTransition (i j k : D.Stages) (h : i ≤ j) (h' : j ≤
     homTransition E₀ K₀ j k h' (homTransition E₀ K₀ i j h g) =
       homTransition E₀ K₀ i k (h.trans h') g :=
   Stacks.LimitHomDescent.conjugate_eq (stageComp h) (stageComp h') (stageComp (h.trans h'))
-    (D.pullbackTransitionIso (show i.1 ≤ j.1 from h) (show j.1 ≤ k.1 from h'))
-    (fun M => (D.pullbackTransitionIso_assoc i.2 (show i.1 ≤ j.1 from h)
-      (show j.1 ≤ k.1 from h') M).symm) E₀ K₀ g
+    (D.pullbackTransitionIso (show i.val ≤ j.val from h) (show j.val ≤ k.val from h'))
+    (fun M => (D.pullbackTransitionIso_assoc i.property (show i.val ≤ j.val from h)
+      (show j.val ≤ k.val from h') M).symm) E₀ K₀ g
 
 /-- **The conclusion of Stacks 09RE**: the map
 
@@ -251,16 +251,16 @@ their morphisms `f_{i0}` to `S₀`, the transition morphisms `f_{ji}`, and the l
 projections. -/
 def toSchemeSystem (D : DescentSituation.{v, u} I) :
     Stacks.LimitHomDescent.SchemeSystem.{v, u} (D.stage D.base) D.Stages where
-  stage j := D.stage j.1
-  toBase j := D.transition j.2
+  stage j := D.stage j.val
+  toBase j := D.transition j.property
   transition h := D.transition (show _ ≤ _ from h)
-  transition_toBase {i _} h := D.transition_comp_transition i.2 h
+  transition_toBase {i _} h := D.transition_comp_transition i.property h
   transition_comp h h' := D.transition_comp_transition h h'
-  transition_refl i := D.transition_refl i.1
+  transition_refl i := D.transition_refl i.val
   limit := D.limitScheme
   limitToBase := D.projection D.base
-  proj j := D.projection j.1
-  proj_toBase j := D.projection_comp_transition j.2
+  proj j := D.projection j.val
+  proj_toBase j := D.projection_comp_transition j.property
   proj_transition h := D.projection_comp_transition h
 
 /-- `Hom(E, K)` is the filtered colimit of the `Hom(E_i, K_i)` exactly when it is so for the

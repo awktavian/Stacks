@@ -121,7 +121,7 @@ theorem mapHomologicalComplexCompIso_inv_app_comp_counit
           (ComplexShape.up ℤ)).app J) =
       (NatTrans.mapHomologicalComplex (etaleModuleCoefficientAction φ X)
         (ComplexShape.up ℤ)).app J := by
-  ext n
+  ext n : 1
   simp [etaleModuleCoefficientAction]
 
 /-- **The chain-level square** behind `etaleModuleDerivedCoefficientAction_fac`: for a map

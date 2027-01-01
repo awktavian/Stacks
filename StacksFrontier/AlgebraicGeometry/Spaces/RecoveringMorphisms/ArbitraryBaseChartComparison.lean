@@ -74,7 +74,7 @@ base scheme `S`. -/
 def IsChartOverBase
     (g : RingedToposHom (smallEtaleRingedTopos B S hS X) (smallEtaleRingedTopos B S hS Y)) :
     Prop :=
-  ∀ (V : SmallEtale B S hS Y.1) [IsAffine (chartSch V)] (U : SmallEtale B S hS X.1)
+  ∀ (V : SmallEtale B S hS Y.obj) [IsAffine (chartSch V)] (U : SmallEtale B S hS X.obj)
     (s : (invRep g V).obj.obj (op U)),
     chartSchemeHom g V U s ≫ B.inclusion.map V.obj.left.hom =
       B.inclusion.map U.obj.left.hom
@@ -92,21 +92,21 @@ variable {g : RingedToposHom (smallEtaleRingedTopos B S hS X) (smallEtaleRingedT
   (hb : IsChartOverBase g)
 
 /-- `f_s`, as a morphism of the big fppf site of `S`. -/
-def chartOverHom (V : SmallEtale B S hS Y.1) [IsAffine (chartSch V)]
-    (U : SmallEtale B S hS X.1) (s : (invRep g V).obj.obj (op U)) :
+def chartOverHom (V : SmallEtale B S hS Y.obj) [IsAffine (chartSch V)]
+    (U : SmallEtale B S hS X.obj) (s : (invRep g V).obj.obj (op U)) :
     U.obj.left ⟶ V.obj.left :=
   BigFppfOver.homOfCompEq B S hS (chartSchemeHom g V U s) (hb V U s)
 
 /-- The underlying morphism of schemes of `chartOverHom hb V U s` is `f_s`. -/
 @[simp]
-theorem toScheme_map_chartOverHom (V : SmallEtale B S hS Y.1) [IsAffine (chartSch V)]
-    (U : SmallEtale B S hS X.1) (s : (invRep g V).obj.obj (op U)) :
+theorem toScheme_map_chartOverHom (V : SmallEtale B S hS Y.obj) [IsAffine (chartSch V)]
+    (U : SmallEtale B S hS X.obj) (s : (invRep g V).obj.obj (op U)) :
     (BigFppfOver.toScheme B S hS).map (chartOverHom hb V U s) = chartSchemeHom g V U s :=
   BigFppfOver.toScheme_map_homOfCompEq B S hS _ _
 
 /-- `f_s` as a morphism of the big fppf site is natural in the chart of the source. -/
-theorem chartOverHom_restrict (V : SmallEtale B S hS Y.1) [IsAffine (chartSch V)]
-    {U U' : SmallEtale B S hS X.1} (i : U' ⟶ U) (s : (invRep g V).obj.obj (op U)) :
+theorem chartOverHom_restrict (V : SmallEtale B S hS Y.obj) [IsAffine (chartSch V)]
+    {U U' : SmallEtale B S hS X.obj} (i : U' ⟶ U) (s : (invRep g V).obj.obj (op U)) :
     chartOverHom hb V U' ((invRep g V).obj.map i.op s) =
       i.hom.left ≫ chartOverHom hb V U s := by
   apply (BigFppfOver.toScheme B S hS).map_injective
@@ -114,11 +114,11 @@ theorem chartOverHom_restrict (V : SmallEtale B S hS Y.1) [IsAffine (chartSch V)
     chartSchemeHom_restrict]
 
 /-- `f_s` as a morphism of the big fppf site is natural in the chart of the target. -/
-theorem chartOverHom_map (U : SmallEtale B S hS X.1) {V V' : SmallEtale B S hS Y.1}
+theorem chartOverHom_map (U : SmallEtale B S hS X.obj) {V V' : SmallEtale B S hS Y.obj}
     [IsAffine (chartSch V)] [IsAffine (chartSch V')]
     (c : V' ⟶ V) (s' : (invRep g V').obj.obj (op U)) :
     chartOverHom hb V U ((g.toToposHom.inverseImage.map
-        ((SmallEtale.topology B S hS Y.1).yoneda.map c)).hom.app (op U) s') =
+        ((SmallEtale.topology B S hS Y.obj).yoneda.map c)).hom.app (op U) s') =
       chartOverHom hb V' U s' ≫ c.hom.left := by
   apply (BigFppfOver.toScheme B S hS).map_injective
   rw [Functor.map_comp, toScheme_map_chartOverHom, toScheme_map_chartOverHom,
@@ -128,7 +128,7 @@ theorem chartOverHom_map (U : SmallEtale B S hS X.1) {V V' : SmallEtale B S hS Y
 every affine étale chart `V` of `Y`, every étale chart `U` of `X` and every section `s` over
 `U` of `g⁻¹h_V`, the square `U ⟶ X ⟶ Y`, `U ⟶ V ⟶ Y` with `U ⟶ V` equal to `f_s` commutes. -/
 def IsChartCompatible (f : X ⟶ Y) : Prop :=
-  ∀ (V : SmallEtale B S hS Y.1) [IsAffine (chartSch V)] (U : SmallEtale B S hS X.1)
+  ∀ (V : SmallEtale B S hS Y.obj) [IsAffine (chartSch V)] (U : SmallEtale B S hS X.obj)
     (s : (invRep g V).obj.obj (op U)),
     U.obj.hom ≫ f.hom = yoneda.map (chartOverHom hb V U s) ≫ V.obj.hom
 
@@ -136,7 +136,7 @@ variable {hb}
 
 /-- **The comparison `g⁻¹h_V ⟶ chartFiber f V`** for a morphism `f` compatible with the charts
 of `g` and an affine étale chart `V` of `Y`: a section `s` goes to `f_s`. -/
-def invRepComparison {f : X ⟶ Y} (hf : IsChartCompatible hb f) (V : SmallEtale B S hS Y.1)
+def invRepComparison {f : X ⟶ Y} (hf : IsChartCompatible hb f) (V : SmallEtale B S hS Y.obj)
     [IsAffine (chartSch V)] :
     (invRep g V).obj ⟶ (chartFiber B S hS f V).toFunctor where
   app U := ↾fun s ↦ ⟨chartOverHom hb V U.unop s, hf V U.unop s⟩
@@ -147,7 +147,7 @@ def invRepComparison {f : X ⟶ Y} (hf : IsChartCompatible hb f) (V : SmallEtale
 /-- The comparison `invRepComparison hf V` sends a section `s` over `U` to `f_s`. -/
 @[simp]
 theorem invRepComparison_app_val {f : X ⟶ Y} (hf : IsChartCompatible hb f)
-    (V : SmallEtale B S hS Y.1) [IsAffine (chartSch V)] (U : SmallEtale B S hS X.1)
+    (V : SmallEtale B S hS Y.obj) [IsAffine (chartSch V)] (U : SmallEtale B S hS X.obj)
     (s : (invRep g V).obj.obj (op U)) :
     ((invRepComparison hf V).app (op U) s).val = chartOverHom hb V U s :=
   rfl
@@ -156,7 +156,7 @@ theorem invRepComparison_app_val {f : X ⟶ Y} (hf : IsChartCompatible hb f)
 of Stacks 04KL. -/
 theorem chartOverHom_eq (hS₀ : IsTerminal S)
     (g : RingedToposHom (smallEtaleRingedTopos B S hS X) (smallEtaleRingedTopos B S hS Y))
-    (V : SmallEtale B S hS Y.1) [IsAffine (chartSch V)] (U : SmallEtale B S hS X.1)
+    (V : SmallEtale B S hS Y.obj) [IsAffine (chartSch V)] (U : SmallEtale B S hS X.obj)
     (s : (invRep g V).obj.obj (op U)) :
     chartOverHom (isChartOverBase_of_isTerminal hS₀ g) V U s = Space.chartOverHom hS₀ g V U s :=
   rfl

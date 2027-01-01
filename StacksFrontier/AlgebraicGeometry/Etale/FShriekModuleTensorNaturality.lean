@@ -87,11 +87,11 @@ public theorem finiteSupportBaseChange_openMap_fac
     {V V' : SmallEtale B Y.obj Y.property} (g : V' ⟶ V) (E : FiniteSupport B f V) :
     (finiteSupportBaseChange B f A g E).openMap ≫
         openObjectι B X.obj X.property (baseChange B f V)
-          (supportOpen B X.obj X.property (baseChange B f V) E.1
+          (supportOpen B X.obj X.property (baseChange B f V) E.val
             (finiteSupport_isLocallyClosed B f V E)) =
       openObjectι B X.obj X.property (baseChange B f V')
           (supportOpen B X.obj X.property (baseChange B f V')
-            (finiteSupportBaseChange B f A g E).support.1
+            (finiteSupportBaseChange B f A g E).support.val
             (finiteSupport_isLocallyClosed B f V'
               (finiteSupportBaseChange B f A g E).support)) ≫
         (smallEtaleBaseChange B f).map g :=
@@ -121,7 +121,7 @@ public theorem modPullbackUnitSection_supportOpen
     ((modPullback.{u, v, max (u + 1) v} B Λ f).obj G).obj.map
         (openObjectι B X.obj X.property (baseChange B f V')
           (supportOpen B X.obj X.property (baseChange B f V')
-            (finiteSupportBaseChange B f A g E).support.1
+            (finiteSupportBaseChange B f A g E).support.val
             (finiteSupport_isLocallyClosed B f V'
               (finiteSupportBaseChange B f A g E).support))).op
         (modPullbackUnitSection B Λ f G V' (G.obj.map g.op t)) =
@@ -129,7 +129,7 @@ public theorem modPullbackUnitSection_supportOpen
         (finiteSupportBaseChange B f A g E).openMap.op
         (((modPullback.{u, v, max (u + 1) v} B Λ f).obj G).obj.map
           (openObjectι B X.obj X.property (baseChange B f V)
-            (supportOpen B X.obj X.property (baseChange B f V) E.1
+            (supportOpen B X.obj X.property (baseChange B f V) E.val
               (finiteSupport_isLocallyClosed B f V E))).op
           (modPullbackUnitSection B Λ f G V t)) := by
   have hmor : G.obj.map g.op ≫ modPullbackUnitSection B Λ f G V' =
@@ -142,13 +142,13 @@ public theorem modPullbackUnitSection_supportOpen
         ((modPullback.{u, v, max (u + 1) v} B Λ f).obj G).obj.map
           (openObjectι B X.obj X.property (baseChange B f V')
             (supportOpen B X.obj X.property (baseChange B f V')
-              (finiteSupportBaseChange B f A g E).support.1
+              (finiteSupportBaseChange B f A g E).support.val
               (finiteSupport_isLocallyClosed B f V'
                 (finiteSupportBaseChange B f A g E).support))).op =
       modPullbackUnitSection B Λ f G V ≫
         ((modPullback.{u, v, max (u + 1) v} B Λ f).obj G).obj.map
           (openObjectι B X.obj X.property (baseChange B f V)
-            (supportOpen B X.obj X.property (baseChange B f V) E.1
+            (supportOpen B X.obj X.property (baseChange B f V) E.val
               (finiteSupport_isLocallyClosed B f V E))).op ≫
         ((modPullback.{u, v, max (u + 1) v} B Λ f).obj G).obj.map
           (finiteSupportBaseChange B f A g E).openMap.op := by
@@ -172,31 +172,31 @@ public theorem finiteSupportBaseChange_tensorSupportedSections
             (F ⊗ (modPullback.{u, v, max (u + 1) v} B Λ f).obj G)) g E).sectionsMap.comp
         (tensorSupportedSectionsHom B Λ F
           ((modPullback.{u, v, max (u + 1) v} B Λ f).obj G) (baseChange B f V)
-          (modPullbackUnitSection B Λ f G V t) E.1
+          (modPullbackUnitSection B Λ f G V t) E.val
           (finiteSupport_isLocallyClosed B f V E)) =
       (tensorSupportedSectionsHom B Λ F
           ((modPullback.{u, v, max (u + 1) v} B Λ f).obj G) (baseChange B f V')
           (modPullbackUnitSection B Λ f G V' (G.obj.map g.op t))
           (finiteSupportBaseChange B f
-            ((forgetModuleSheaf.{u, v, max (u + 1) v} B X Λ).obj F) g E).support.1
+            ((forgetModuleSheaf.{u, v, max (u + 1) v} B X Λ).obj F) g E).support.val
           (finiteSupport_isLocallyClosed B f V'
             (finiteSupportBaseChange B f
               ((forgetModuleSheaf.{u, v, max (u + 1) v} B X Λ).obj F) g E).support)).comp
         (finiteSupportBaseChange B f
           ((forgetModuleSheaf.{u, v, max (u + 1) v} B X Λ).obj F) g E).sectionsMap := by
   refine AddMonoidHom.ext fun s => Subtype.ext ?_
-  show (F ⊗ ((modPullback.{u, v, max (u + 1) v} B Λ f).obj G)).obj.map
+  change (F ⊗ ((modPullback.{u, v, max (u + 1) v} B Λ f).obj G)).obj.map
         (finiteSupportBaseChange B f
           ((forgetModuleSheaf.{u, v, max (u + 1) v} B X Λ).obj F) g E).openMap.op
         ((Stacks.ModuleSheafTensorSection.moduleToTensorSection
             (SmallEtale.topology B X.obj X.property) Λ F
             ((modPullback.{u, v, max (u + 1) v} B Λ f).obj G)).app
           (op (openObject B X.obj X.property (baseChange B f V)
-            (supportOpen B X.obj X.property (baseChange B f V) E.1
+            (supportOpen B X.obj X.property (baseChange B f V) E.val
               (finiteSupport_isLocallyClosed B f V E))))
           (s.val ⊗ₜ[Λ] ((modPullback.{u, v, max (u + 1) v} B Λ f).obj G).obj.map
             (openObjectι B X.obj X.property (baseChange B f V)
-              (supportOpen B X.obj X.property (baseChange B f V) E.1
+              (supportOpen B X.obj X.property (baseChange B f V) E.val
                 (finiteSupport_isLocallyClosed B f V E))).op
             (modPullbackUnitSection B Λ f G V t))) =
       (Stacks.ModuleSheafTensorSection.moduleToTensorSection
@@ -205,7 +205,7 @@ public theorem finiteSupportBaseChange_tensorSupportedSections
         (op (openObject B X.obj X.property (baseChange B f V')
           (supportOpen B X.obj X.property (baseChange B f V')
             (finiteSupportBaseChange B f
-              ((forgetModuleSheaf.{u, v, max (u + 1) v} B X Λ).obj F) g E).support.1
+              ((forgetModuleSheaf.{u, v, max (u + 1) v} B X Λ).obj F) g E).support.val
             (finiteSupport_isLocallyClosed B f V'
               (finiteSupportBaseChange B f
                 ((forgetModuleSheaf.{u, v, max (u + 1) v} B X Λ).obj F) g E).support))))
@@ -215,7 +215,7 @@ public theorem finiteSupportBaseChange_tensorSupportedSections
             (openObjectι B X.obj X.property (baseChange B f V')
               (supportOpen B X.obj X.property (baseChange B f V')
                 (finiteSupportBaseChange B f
-                  ((forgetModuleSheaf.{u, v, max (u + 1) v} B X Λ).obj F) g E).support.1
+                  ((forgetModuleSheaf.{u, v, max (u + 1) v} B X Λ).obj F) g E).support.val
                 (finiteSupport_isLocallyClosed B f V'
                   (finiteSupportBaseChange B f
                     ((forgetModuleSheaf.{u, v, max (u + 1) v} B X Λ).obj F) g E).support))).op
@@ -228,7 +228,7 @@ public theorem finiteSupportBaseChange_tensorSupportedSections
       ((forgetModuleSheaf.{u, v, max (u + 1) v} B X Λ).obj F) g E).openMap.op s.val
     (((modPullback.{u, v, max (u + 1) v} B Λ f).obj G).obj.map
       (openObjectι B X.obj X.property (baseChange B f V)
-        (supportOpen B X.obj X.property (baseChange B f V) E.1
+        (supportOpen B X.obj X.property (baseChange B f V) E.val
           (finiteSupport_isLocallyClosed B f V E))).op
       (modPullbackUnitSection B Λ f G V t))).symm
 

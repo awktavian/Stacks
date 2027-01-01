@@ -104,7 +104,7 @@ def HasKilledIdealGenericIsoSub (X : Scheme.{u}) : Prop :=
   ∀ Z : Closeds X, IsIrreducible (Z : Set X) →
     ∀ Q : X.Modules, Q.IsQuasicoherent → Q.IsCoherent →
       (∀ U : X.affineOpens, (IdealPowerSmul.closedIdeal Z).ideal U •
-          (⊤ : Submodule Γ(X, U.1) Γ(Q, U.1)) = ⊥) →
+          (⊤ : Submodule Γ(X, U.val) Γ(Q, U.val)) = ⊥) →
       ∃ (W : Scheme.{u}) (i : W ⟶ X) (_ : IsClosedImmersion i) (_ : IsIntegral W) (r : ℕ)
         (I : (SheafOfModules.unit W.ringCatSheaf).Submodule),
         I.toSheafOfModules.IsQuasicoherent ∧

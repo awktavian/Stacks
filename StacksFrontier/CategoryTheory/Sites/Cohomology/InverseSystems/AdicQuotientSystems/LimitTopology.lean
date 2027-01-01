@@ -116,10 +116,10 @@ def stableImage (p n : ℕ) :
     ((globalModuleCohomology.{u, v, r, w} O p).map (gradedPieceMap O I F h)).hom
 
 /-- Multiplying an element of `Iⁿ` by one of `Iᵐ` lands in `I^(n+m)`. -/
-theorem pow_mul_mem_pow_add (n m : ℕ) (a : ↥(I ^ m)) : ∀ b ∈ I ^ n, b * a.1 ∈ I ^ (n + m) := by
+theorem pow_mul_mem_pow_add (n m : ℕ) (a : ↥(I ^ m)) : ∀ b ∈ I ^ n, b * a.val ∈ I ^ (n + m) := by
   intro b hb
   rw [pow_add]
-  exact Ideal.mul_mem_mul hb a.2
+  exact Ideal.mul_mem_mul hb a.property
 
 /-- The graded action is the descent of multiplication by `a ∈ Iᵐ` along the quotient. -/
 theorem gradedPieceMap_comp_act (hF : IsAdicQuotientSystem O I F) (m n : ℕ) (a : ↥(I ^ m)) :
@@ -166,7 +166,7 @@ theorem map_actTo_mem_stableImage (hF : IsAdicQuotientSystem O I F) (p m n k : �
 
 /-- A coordinate of an element of the inverse limit is the image of any later coordinate. -/
 theorem cohomologyLimit_coord (p : ℕ) (x : cohomologyLimit O F p) {n m : ℕ} (h : n ≤ m) :
-    ((globalModuleCohomology.{u, v, r, w} O p).map (towerMap F h)).hom (x.1 m) = x.1 n := by
+    ((globalModuleCohomology.{u, v, r, w} O p).map (towerMap F h)).hom (x.val m) = x.val n := by
   induction m, h using Nat.le_induction with
   | base =>
     have hid : towerMap F (le_refl n) = 𝟙 (F.obj (op n)) := by
@@ -179,7 +179,7 @@ theorem cohomologyLimit_coord (p : ℕ) (x : cohomologyLimit O F p) {n m : ℕ} 
         towerMap F (Nat.le_succ m) ≫ towerMap F h := (towerMap_comp F h (Nat.le_succ m)).symm
     rw [he, Functor.map_comp, ModuleCat.hom_comp, LinearMap.comp_apply]
     rw [show ((globalModuleCohomology.{u, v, r, w} O p).map
-        (towerMap F (Nat.le_succ m))).hom (x.1 (m + 1)) = x.1 m from x.2 m]
+        (towerMap F (Nat.le_succ m))).hom (x.val (m + 1)) = x.val m from x.property m]
     exact ih
 
 /-- Composing the lift of multiplication by `a ∈ Iᵐ` with the transition map gives
@@ -188,15 +188,15 @@ theorem map_mulLift_map_towerMap (hF : IsAdicQuotientSystem O I F) (p m n : ℕ)
     (z : (globalModuleCohomology.{u, v, r, w} O p).obj (F.obj (op (n + m)))) :
     ((globalModuleCohomology.{u, v, r, w} O p).map (mulLift hF m n a)).hom
         (((globalModuleCohomology.{u, v, r, w} O p).map
-          (towerMap F (Nat.le_add_right n m))).hom z) = a.1 • z := by
+          (towerMap F (Nat.le_add_right n m))).hom z) = a.val • z := by
   rw [cohomology_map_comp_apply, towerMap_comp_mulLift, map_globalSmul_apply]
 
 /-- On the inverse limit, the lift of multiplication by `a ∈ Iᵐ` sends the coordinate at `n` to
 `a` times the coordinate at `n + m`. -/
 theorem map_mulLift_coord (hF : IsAdicQuotientSystem O I F) (p m n : ℕ) (a : ↥(I ^ m))
     (x : cohomologyLimit O F p) :
-    ((globalModuleCohomology.{u, v, r, w} O p).map (mulLift hF m n a)).hom (x.1 n) =
-      a.1 • x.1 (n + m) := by
+    ((globalModuleCohomology.{u, v, r, w} O p).map (mulLift hF m n a)).hom (x.val n) =
+      a.val • x.val (n + m) := by
   rw [← cohomologyLimit_coord O F p x (Nat.le_add_right n m),
     map_mulLift_map_towerMap O I F hF p m n a]
 
@@ -206,17 +206,17 @@ theorem ι_map_act_eq_smul_coord (hF : IsAdicQuotientSystem O I F) (p m n : ℕ)
     (s : (globalModuleCohomology.{u, v, r, w} O p).obj (gradedPiece O I F n))
     (hsStable : s ∈ stableImage O I F p n) (x : cohomologyLimit O F p)
     (hs : ((globalModuleCohomology.{u, v, r, w} O p).map
-      (idealSmulι O (I ^ n) (F.obj (op n)))).hom s = x.1 n) :
+      (idealSmulι O (I ^ n) (F.obj (op n)))).hom s = x.val n) :
     ((globalModuleCohomology.{u, v, r, w} O p).map
         (idealSmulι O (I ^ (n + m)) (F.obj (op (n + m))))).hom
       (((globalModuleCohomology.{u, v, r, w} O p).map (act hF m n a)).hom s) =
-      a.1 • x.1 (n + m) := by
+      a.val • x.val (n + m) := by
   obtain ⟨z, hz⟩ := (Submodule.mem_iInf _).mp
     ((Submodule.mem_iInf _).mp hsStable (n + m)) (Nat.le_add_right n m)
   have hcompat : ((globalModuleCohomology.{u, v, r, w} O p).map
       (towerMap F (Nat.le_add_right n m))).hom
         (((globalModuleCohomology.{u, v, r, w} O p).map
-          (idealSmulι O (I ^ n) (F.obj (op (n + m))))).hom z) = x.1 n := by
+          (idealSmulι O (I ^ n) (F.obj (op (n + m))))).hom z) = x.val n := by
     rw [cohomology_map_comp_apply, ← idealSmulMap_comp_ι, ← cohomology_map_comp_apply, hz, hs]
   rw [← hz, cohomology_map_comp_apply, cohomology_map_comp_apply, ← Category.assoc,
     gradedPieceMap_comp_act O I F hF m n a, idealSmulScalarMap_comp_ι,
@@ -273,11 +273,11 @@ theorem ι_map_actTo_eq_smul_coord (hF : IsAdicQuotientSystem O I F) (p m n k : 
     (s : (globalModuleCohomology.{u, v, r, w} O p).obj (gradedPiece O I F n))
     (hsStable : s ∈ stableImage O I F p n) (x : cohomologyLimit O F p)
     (hs : ((globalModuleCohomology.{u, v, r, w} O p).map
-      (idealSmulι O (I ^ n) (F.obj (op n)))).hom s = x.1 n) :
+      (idealSmulι O (I ^ n) (F.obj (op n)))).hom s = x.val n) :
     ((globalModuleCohomology.{u, v, r, w} O p).map
         (idealSmulι O (I ^ k) (F.obj (op k)))).hom
       (((globalModuleCohomology.{u, v, r, w} O p).map (actTo hF m n k h a)).hom s) =
-      a.1 • x.1 k := by
+      a.val • x.val k := by
   subst k
   simpa only [actTo, eqToHom_refl, Category.comp_id] using
     ι_map_act_eq_smul_coord O I F hF p m n a s hsStable x hs
@@ -306,11 +306,11 @@ private theorem mem_range_of_exact_commutative_diagram
 /-- A coordinate of the inverse limit that dies one step earlier lifts to a class of the stable
 image of `Hᵖ(C, I^(n+1)Fₙ₊₁)`. -/
 theorem exists_stable_lift (hF : IsAdicQuotientSystem O I F) (p n : ℕ)
-    (x : cohomologyLimit O F p) (hx : x.1 n = 0) :
+    (x : cohomologyLimit O F p) (hx : x.val n = 0) :
     ∃ s : (globalModuleCohomology.{u, v, r, w} O p).obj (gradedPiece O I F (n + 1)),
       s ∈ stableImage O I F p (n + 1) ∧
       ((globalModuleCohomology.{u, v, r, w} O p).map
-        (idealSmulι O (I ^ (n + 1)) (F.obj (op (n + 1))))).hom s = x.1 (n + 1) := by
+        (idealSmulι O (I ^ (n + 1)) (F.obj (op (n + 1))))).hom s = x.val (n + 1) := by
   let S : ∀ (m : ℕ), n + 1 ≤ m → ShortComplex (SheafOfModules.{max u v r w} O) :=
     fun m hm => ShortComplex.mk (idealSmulι O (I ^ (n + 1)) (F.obj (op m)))
       (towerMap F (Nat.le_of_succ_le hm)) (hF.idealSmulι_comp_towerMap hm)
@@ -320,9 +320,9 @@ theorem exists_stable_lift (hF : IsAdicQuotientSystem O I F) (p n : ℕ)
         LinearMap.ker ((globalModuleCohomology.{u, v, r, w} O p).map (S m hm).g).hom :=
     ((cohomologyDeltaFunctor.{u, v, r, w} O).exact_map (hS m hm) p).moduleCat_range_eq_ker
   have hzero (m : ℕ) (hm : n + 1 ≤ m) :
-      ((globalModuleCohomology.{u, v, r, w} O p).map (S m hm).g).hom (x.1 m) = 0 :=
+      ((globalModuleCohomology.{u, v, r, w} O p).map (S m hm).g).hom (x.val m) = 0 :=
     (cohomologyLimit_coord O F p x (Nat.le_of_succ_le hm)).trans hx
-  obtain ⟨s, hs⟩ : x.1 (n + 1) ∈
+  obtain ⟨s, hs⟩ : x.val (n + 1) ∈
       LinearMap.range ((globalModuleCohomology.{u, v, r, w} O p).map
         (S (n + 1) le_rfl).f).hom := by
     rw [hex (n + 1) le_rfl]
@@ -347,13 +347,13 @@ theorem exists_stable_lift (hF : IsAdicQuotientSystem O I F) (p n : ℕ)
       (globalModuleCohomology.{u, v, r, w} O p).map (S (n + 1) le_rfl).f).hom = _
     rw [← Functor.map_comp, φ.comm₁₂, Functor.map_comp]
     rfl
-  have hxmap : (((globalModuleCohomology.{u, v, r, w} O p).map φ.τ₂).hom) (x.1 j) =
+  have hxmap : (((globalModuleCohomology.{u, v, r, w} O p).map φ.τ₂).hom) (x.val j) =
       (((globalModuleCohomology.{u, v, r, w} O p).map (S (n + 1) le_rfl).f).hom) s := by
     rw [hs]
     exact cohomologyLimit_coord O F p x hj
   cases p with
   | zero =>
-    obtain ⟨z, hz⟩ : x.1 j ∈ LinearMap.range
+    obtain ⟨z, hz⟩ : x.val j ∈ LinearMap.range
         ((globalModuleCohomology.{u, v, r, w} O 0).map (S j hj).f).hom := by
       rw [hex j hj]
       exact hzero j hj
@@ -376,7 +376,7 @@ theorem exists_stable_lift (hF : IsAdicQuotientSystem O I F) (p n : ℕ)
       (((globalModuleCohomology.{u, v, r, w} O (q + 1)).map (S j hj).g).hom)
       ((cohomologyDeltaFunctor.{u, v, r, w} O).exact_δ₂
         (hS (n + 1) le_rfl) q).moduleCat_range_eq_ker
-      (hex j hj) ?_ hcomm s (x.1 j) (hzero j hj) hxmap
+      (hex j hj) ?_ hcomm s (x.val j) (hzero j hj) hxmap
     have he := (cohomologyDeltaFunctor.{u, v, r, w} O).δ_naturality (hS j hj)
       (hS (n + 1) le_rfl) φ q
     have hid : φ.τ₃ = 𝟙 _ := rfl
@@ -411,8 +411,8 @@ vanishes. -/
 theorem mem_liftingSubgroup_succ_iff (p n : ℕ) (s : gradedCohomology O I F p (n + 1)) :
     s ∈ liftingSubgroup O I F p (n + 1) ↔
       s ∈ stableImage O I F p (n + 1) ∧
-        ∃ x : cohomologyLimit O F p, x.1 n = 0 ∧
-          gradedIncl O I F p (n + 1) s = x.1 (n + 1) := by
+        ∃ x : cohomologyLimit O F p, x.val n = 0 ∧
+          gradedIncl O I F p (n + 1) s = x.val (n + 1) := by
   change s ∈ stableImage O I F p (n + 1) ∧
     (∃ x : cohomologyLimit O F p, x ∈ (limitProj O F p n).ker ∧
       limitProj O F p (n + 1) x = gradedIncl O I F p (n + 1) s) ↔ _
@@ -448,11 +448,11 @@ theorem liftingSubgroup_classOfPow_smul (hF : IsAdicQuotientSystem O I F) (p : �
     obtain ⟨hsStable, xl, hxl, hsx⟩ := (mem_liftingSubgroup_succ_iff O I F p n s).mp hs
     refine ⟨_, ?_, isCanonicalAction_of_eq O I F hF p hcanonical k (n + 1) (k + (n + 1))
       (by omega) a s⟩
-    refine (mem_liftingSubgroup_succ_iff O I F p (k + n) _).mpr ⟨?_, a.1 • xl, ?_, ?_⟩
+    refine (mem_liftingSubgroup_succ_iff O I F p (k + n) _).mpr ⟨?_, a.val • xl, ?_, ?_⟩
     · exact map_actTo_mem_stableImage O I F hF p k (n + 1) (k + (n + 1)) (by omega) a s hsStable
-    · have hzero : a.1 • xl.1 (n + k) = 0 := by
+    · have hzero : a.val • xl.val (n + k) = 0 := by
         rw [← map_mulLift_coord O I F hF p k n a xl, hxl, map_zero]
-      change a.1 • xl.1 (k + n) = 0
+      change a.val • xl.val (k + n) = 0
       rw [Nat.add_comm k n]
       exact hzero
     · exact ι_map_actTo_eq_smul_coord O I F hF p k (n + 1) (k + (n + 1)) (by omega) a s
@@ -464,9 +464,9 @@ a uniform degree every element of `Ker(M → Hᵖ(C, Fₙ₊₁))` is a combinat
 theorem exists_approx (hF : IsAdicQuotientSystem O I F) (p : ℕ)
     (hACC : HasGradedACC O I F hF p) :
     ∃ (t : ℕ) (a : Fin t → ↥(GlobalSectionRing O)) (c : ℕ), (∀ i, a i ∈ I) ∧
-      ∀ n, c ≤ n → ∀ x : cohomologyLimit O F p, x.1 (n + 1) = 0 →
+      ∀ n, c ≤ n → ∀ x : cohomologyLimit O F p, x.val (n + 1) = 0 →
         ∃ y : Fin t → cohomologyLimit O F p,
-          (∀ i, (y i).1 n = 0) ∧ (x - ∑ i, a i • y i).1 (n + 2) = 0 := by
+          (∀ i, (y i).val n = 0) ∧ (x - ∑ i, a i • y i).val (n + 2) = 0 := by
   classical
   obtain ⟨action, hcanonical, hnoeth⟩ := hACC
   let := action
@@ -482,9 +482,9 @@ theorem exists_approx (hF : IsAdicQuotientSystem O I F) (p : ℕ)
   obtain ⟨sg, ag, c, hc⟩ :=
     AssociatedGraded.exists_eventual_degree_one_generators I hgraded E hhom
   let e := Fintype.equivFin sg
-  refine ⟨Fintype.card sg, fun i => (ag (e.symm i)).1, c, ?_, ?_⟩
+  refine ⟨Fintype.card sg, fun i => (ag (e.symm i)).val, c, ?_, ?_⟩
   · intro i
-    simpa only [pow_one] using (ag (e.symm i)).2
+    simpa only [pow_one] using (ag (e.symm i)).property
   · intro n hn x hx
     obtain ⟨tt, htStable, ht⟩ := exists_stable_lift O I F hF p (n + 1) x hx
     have htE : DirectSum.of (gradedCohomology O I F p) (n + 2) tt ∈ E :=
@@ -493,7 +493,7 @@ theorem exists_approx (hF : IsAdicQuotientSystem O I F) (p : ℕ)
         ((mem_liftingSubgroup_succ_iff O I F p (n + 1) tt).mpr ⟨htStable, x, hx, ht⟩)
     obtain ⟨z, hz, htz⟩ := hc (n + 1) (by omega) tt htE
     have hzx (i : sg) : ∃ yl : cohomologyLimit O F p,
-        yl.1 n = 0 ∧ gradedIncl O I F p (n + 1) (z i) = yl.1 (n + 1) := by
+        yl.val n = 0 ∧ gradedIncl O I F p (n + 1) (z i) = yl.val (n + 1) := by
       obtain ⟨-, yl, hyl, hzy⟩ := (mem_liftingSubgroup_succ_iff O I F p n (z i)).mp
         ((AssociatedGraded.of_mem_homogeneousSubmodule_iff I (liftingSubgroup O I F p)
           hP _ _).mp (hz i))
@@ -503,7 +503,7 @@ theorem exists_approx (hF : IsAdicQuotientSystem O I F) (p : ℕ)
     have heval (i : sg) :
         gradedIncl O I F p (n + 2) ((AssociatedGraded.classOfPow I 1 (ag i) •
           DirectSum.of (gradedCohomology O I F p) (n + 1) (z i)) (n + 2)) =
-            (ag i).1 • (yl i).1 (n + 2) := by
+            (ag i).val • (yl i).val (n + 2) := by
       have hzi := (mem_liftingSubgroup_succ_iff O I F p n (z i)).mp
         ((AssociatedGraded.of_mem_homogeneousSubmodule_iff I (liftingSubgroup O I F p)
           hP _ _).mp (hz i))
@@ -530,8 +530,8 @@ theorem exists_approx (hF : IsAdicQuotientSystem O I F) (p : ℕ)
     rw [hsum]
     calc ∑ i : sg, ev (AssociatedGraded.classOfPow I 1 (ag i) •
             DirectSum.of (gradedCohomology O I F p) (n + 1) (z i))
-        = ∑ i : sg, (ag i).1 • (yl i).1 (n + 2) := Finset.sum_congr rfl fun i _ => heval i
-      _ = _ := (Equiv.sum_comp e.symm fun i : sg => (ag i).1 • (yl i).1 (n + 2)).symm
+        = ∑ i : sg, (ag i).val • (yl i).val (n + 2) := Finset.sum_congr rfl fun i _ => heval i
+      _ = _ := (Equiv.sum_comp e.symm fun i : sg => (ag i).val • (yl i).val (n + 2)).symm
 
 end Approximation
 

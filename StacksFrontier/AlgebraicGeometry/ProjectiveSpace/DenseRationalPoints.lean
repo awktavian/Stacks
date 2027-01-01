@@ -98,10 +98,10 @@ locally of finite type are exactly its closed points.** This is
 theorem range_apply_closedPoint {X : Scheme.{u}} (f : X ⟶ Spec (CommRingCat.of K))
     [LocallyOfFiniteType f] :
     Set.range (fun p : {p : Spec (CommRingCat.of K) ⟶ X // p ≫ f = 𝟙 _} =>
-        p.1 (IsLocalRing.closedPoint K)) = closedPoints X := by
+        p.val (IsLocalRing.closedPoint K)) = closedPoints X := by
   refine Set.eq_of_subset_of_subset ?_ ?_
   · rintro x ⟨p, rfl⟩
-    exact (pointEquivClosedPoint f p).2
+    exact (pointEquivClosedPoint f p).property
   · intro x hx
     exact ⟨(pointEquivClosedPoint f).symm ⟨x, hx⟩,
       congrArg Subtype.val ((pointEquivClosedPoint f).apply_symm_apply ⟨x, hx⟩)⟩

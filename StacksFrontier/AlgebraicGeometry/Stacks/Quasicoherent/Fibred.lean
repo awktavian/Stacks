@@ -26,11 +26,11 @@ existence of such a lift over every arrow at every object is the condition.
 ## Implementation notes
 
 `Stacks.QCoh.projection` is read off a `Stacks.QCoh.CategoryData` obtained by choice, so its
-action on arrows is pinned only up to the two identifications `projection_obj` and
-`projection_map` that the data carry. `rawProjection` below is the functor written directly in
-terms of the `f`-map description of the hom-sets, `rawProjection_eq` identifies it with
-`Stacks.QCoh.projection`, and the argument is carried out for `rawProjection`, where the
-hom-sets are the `Σ`-type of Stacks 04U2 on the nose.
+action on arrows is pinned only up to the two identifications `Stacks.QCoh.projection_obj` and
+`Stacks.QCoh.projection_map`. `rawProjection` below is the functor written directly in terms of
+the `f`-map description `Stacks.QCoh.homEquivFMap` of the hom-sets, `rawProjection_eq`
+identifies it with `Stacks.QCoh.projection`, and the argument is carried out for
+`rawProjection`, whose objects are the bases on the nose.
 
 ## References
 
@@ -48,29 +48,17 @@ universe u
 
 variable {B : AlgebraicGeometry.BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-private noncomputable abbrev catData : CategoryData B S hS :=
-  Classical.choice (exists_categoryData (B := B) (S := S) (hS := hS))
-
-private noncomputable abbrev rawHom (A C : Object B S hS) :=
-  Equiv.cast (catData.hom_type A C)
-
 /-- The projection written directly in terms of the `f`-map description of the hom-sets. -/
 private noncomputable def rawProjection :
     Object B S hS ⥤ BigFppfOver B S hS where
   obj A := A.base
-  map {A C} m := (rawHom A C m).1
-  map_id A := by
-    change (Equiv.cast (catData.hom_type A A) (𝟙 A)).1 = _
-    rw [catData.identity]
-    rfl
-  map_comp {A C D} m n := by
-    change (Equiv.cast (catData.hom_type A D) (m ≫ n)).1 = _
-    rw [catData.composition]
-    rfl
+  map m := (homEquivFMap m).1
+  map_id A := congrArg Sigma.fst (homEquivFMap_id A)
+  map_comp m n := congrArg Sigma.fst (homEquivFMap_comp m n)
 
 private lemma rawProjection_eq :
     projection (B := B) (S := S) (hS := hS) = rawProjection :=
-  CategoryTheory.Functor.ext catData.projection_obj (fun _ _ m => catData.projection_map m)
+  CategoryTheory.Functor.ext projection_obj (fun _ _ m => projection_map m)
 
 private abbrev modulesOn (U : BigFppfOver B S hS) :=
   (SheafOfModules.isQuasicoherent
@@ -92,7 +80,7 @@ private noncomputable def modulePullback {U V : BigFppfOver B S hS} (f : V ⟶ U
 private noncomputable def moduleCartesianMap {U V : BigFppfOver B S hS}
     (f : V ⟶ U) (M : modulesOn U) :
     (ofModule ((modulePullback f).obj M)).val ⟶ (ofModule M).val :=
-  (rawHom _ _).symm ⟨f, (Scheme.Modules.pullbackPushforwardAdjunction
+  homEquivFMap.symm ⟨f, (Scheme.Modules.pullbackPushforwardAdjunction
     (schemeFunctor.map f)).unit.app M.obj⟩
 
 private lemma moduleCartesianMap_isStronglyCartesian
@@ -104,16 +92,9 @@ private lemma moduleCartesianMap_isStronglyCartesian
     rw [isStronglyCartesian_iff]
     have hm : homEquivPullbackHom _ _ m =
         ⟨f, 𝟙 ((Scheme.Modules.pullback (schemeFunctor.map f)).obj M.obj)⟩ := by
-      show (Equiv.sigmaCongrRight (fun g : V ⟶ U =>
-        (Scheme.Modules.pullbackPushforwardAdjunction (schemeFunctor.map g)).homEquiv
-          M.obj ((modulePullback f).obj M).obj |>.symm)
-        (rawHom (ofModule ((modulePullback f).obj M)).val (ofModule M).val m)) = _
+      rw [homEquivPullbackHom, Equiv.trans_apply]
       dsimp only [m, moduleCartesianMap]
       rw [Equiv.apply_symm_apply]
-      show (⟨f, (Scheme.Modules.pullbackPushforwardAdjunction (schemeFunctor.map f)).homEquiv _ _
-        |>.symm
-          ((Scheme.Modules.pullbackPushforwardAdjunction (schemeFunctor.map f)).unit.app M.obj)⟩ :
-        Σ g : V ⟶ U, (Scheme.Modules.pullback (schemeFunctor.map g)).obj M.obj ⟶ _) = _
       -- `Adjunction.homEquiv_symm_unit` is instantiated at the spelling the goal uses before
       -- being rewritten with: its statement is `dsimp%`-normalised, so the functor in the
       -- second argument of `homEquiv` is a separate variable there and a keyed rewrite has to
@@ -125,7 +106,7 @@ private lemma moduleCartesianMap_isStronglyCartesian
               (schemeFunctor.map f)).unit.app M.obj) =
           𝟙 ((Scheme.Modules.pullback (schemeFunctor.map f)).obj M.obj) :=
         Adjunction.homEquiv_symm_unit _ M.obj
-      exact Sigma.ext rfl (heq_of_eq hunit)
+      exact congrArg (Sigma.mk f) hunit
     rw [hm]
     -- The goal is `IsIso ⟨f, 𝟙 _⟩.snd`; instance search does not reduce the projection of an
     -- explicit pair, so the identity instance is supplied directly.

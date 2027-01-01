@@ -86,6 +86,13 @@ identification of [Stacks, Tag 0A0L] where a map would not.
 * [Stacks Project, Tag 0EGV](https://stacks.math.columbia.edu/tag/0EGV)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance]
+  Stacks.Algebraization.isRightAdjoint_ι_isDerivedComplete_idealSheafSiteSubmodule
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
@@ -112,40 +119,40 @@ Noetherian; and
 units. -/
 public theorem range_homologyMap_derivedSections_derivedCompletionUnit_sup_smul_eq_top
     (hK : RingedSpace.IsPseudoCoherent (X := X.toRingedSpace) K) (q : ℤ) :
-    LinearMap.range ((DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.1)) q).map
-          ((derivedSections (structureSheafRing X.toRingedSpace) U.1).map
+    LinearMap.range ((DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.val)) q).map
+          ((derivedSections (structureSheafRing X.toRingedSpace) U.val).map
             ((AlgebraicGeometry.RingedSite.derivedCompletionUnit (opensRingedSite X.sheaf)
               (idealSheafSiteSubmodule 𝓘)).app K))).hom ⊔
-        𝓘.ideal U • (⊤ : Submodule Γ(X, U.1)
-          ((DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.1)) q).obj
-            ((derivedSections (structureSheafRing X.toRingedSpace) U.1).obj
+        𝓘.ideal U • (⊤ : Submodule Γ(X, U.val)
+          ((DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.val)) q).obj
+            ((derivedSections (structureSheafRing X.toRingedSpace) U.val).obj
               ((AlgebraicGeometry.RingedSite.derivedCompletion (opensRingedSite X.sheaf)
                 (idealSheafSiteSubmodule 𝓘)).obj K)))) = ⊤ := by
-  have : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
+  have : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
   have hI : (𝓘.ideal U).FG := (𝓘.ideal U).fg_of_isNoetherianRing
   obtain ⟨ε, hε⟩ := exists_iso_derivedSections_derivedCompletion_affine_unit 𝓘 U K
-    (Dualizing.derivedCompletion Γ(X, U.1) (𝓘.ideal U) hI)
-    (adicCompletionAdjunction Γ(X, U.1) (𝓘.ideal U) hI)
+    (Dualizing.derivedCompletion Γ(X, U.val) (𝓘.ideal U) hI)
+    (adicCompletionAdjunction Γ(X, U.val) (𝓘.ideal U) hI)
   refine range_sup_smul_eq_top_of_linearEquiv (𝓘.ideal U) _ _ (LinearEquiv.refl _ _)
-    ((DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.1)) q).mapIso ε).toLinearEquiv
+    ((DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.val)) q).mapIso ε).toLinearEquiv
     (fun m => ?_)
-    (range_homologyMap_adicCompletionUnit_sup_smul_eq_top_degree Γ(X, U.1) (𝓘.ideal U) hI
-      ((derivedSections (structureSheafRing X.toRingedSpace) U.1).obj K)
+    (range_homologyMap_adicCompletionUnit_sup_smul_eq_top_degree Γ(X, U.val) (𝓘.ideal U) hI
+      ((derivedSections (structureSheafRing X.toRingedSpace) U.val).obj K)
       (fun n => finite_homology_derivedSections_of_isPseudoCoherent X K hK U n) q)
-  have hmap : (DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.1)) q).map
-        ((adicCompletionUnit Γ(X, U.1) (𝓘.ideal U) hI).app
-          ((derivedSections (structureSheafRing X.toRingedSpace) U.1).obj K)) ≫
-      ((DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.1)) q).mapIso ε).hom =
-      (DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.1)) q).map
-        ((derivedSections (structureSheafRing X.toRingedSpace) U.1).map
+  have hmap : (DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.val)) q).map
+        ((adicCompletionUnit Γ(X, U.val) (𝓘.ideal U) hI).app
+          ((derivedSections (structureSheafRing X.toRingedSpace) U.val).obj K)) ≫
+      ((DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.val)) q).mapIso ε).hom =
+      (DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.val)) q).map
+        ((derivedSections (structureSheafRing X.toRingedSpace) U.val).map
           ((AlgebraicGeometry.RingedSite.derivedCompletionUnit (opensRingedSite X.sheaf)
             (idealSheafSiteSubmodule 𝓘)).app K)) := by
     rw [Functor.mapIso_hom, ← Functor.map_comp]
     exact congrArg _ hε
-  exact congrArg (fun t : (DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.1)) q).obj
-      ((derivedSections (structureSheafRing X.toRingedSpace) U.1).obj K) ⟶
-      (DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.1)) q).obj
-        ((derivedSections (structureSheafRing X.toRingedSpace) U.1).obj
+  exact congrArg (fun t : (DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.val)) q).obj
+      ((derivedSections (structureSheafRing X.toRingedSpace) U.val).obj K) ⟶
+      (DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.val)) q).obj
+        ((derivedSections (structureSheafRing X.toRingedSpace) U.val).obj
           ((AlgebraicGeometry.RingedSite.derivedCompletion (opensRingedSite X.sheaf)
             (idealSheafSiteSubmodule 𝓘)).obj K)) => t.hom m) hmap
 
@@ -167,29 +174,29 @@ transports. -/
 public theorem existsUnique_bijective_adicComparison_homology_derivedSections
     (hK : RingedSpace.IsPseudoCoherent (X := X.toRingedSpace) K) (q : ℤ) :
     let Hq := fun (L : DerivedCategory X.Modules) ↦
-      (DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.1)) q).obj
-        ((derivedSections (structureSheafRing X.toRingedSpace) U.1).obj L)
+      (DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.val)) q).obj
+        ((derivedSections (structureSheafRing X.toRingedSpace) U.val).obj L)
     let Kc := (AlgebraicGeometry.RingedSite.derivedCompletion (opensRingedSite X.sheaf)
       (idealSheafSiteSubmodule 𝓘)).obj K
-    let a : Hq K →ₗ[Γ(X, U.1)] Hq Kc :=
-      ((DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.1)) q).map
-      ((derivedSections (structureSheafRing X.toRingedSpace) U.1).map
+    let a : Hq K →ₗ[Γ(X, U.val)] Hq Kc :=
+      ((DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.val)) q).map
+      ((derivedSections (structureSheafRing X.toRingedSpace) U.val).map
         ((AlgebraicGeometry.RingedSite.derivedCompletionUnit (opensRingedSite X.sheaf)
           (idealSheafSiteSubmodule 𝓘)).app K))).hom
-    ∃ c : AdicCompletion (𝓘.ideal U) (Hq K) →ₗ[Γ(X, U.1)] Hq Kc,
+    ∃ c : AdicCompletion (𝓘.ideal U) (Hq K) →ₗ[Γ(X, U.val)] Hq Kc,
       (∀ m, c (AdicCompletion.of (𝓘.ideal U) (Hq K) m) = a m) ∧ Function.Bijective c ∧
-        ∀ c' : AdicCompletion (𝓘.ideal U) (Hq K) →ₗ[Γ(X, U.1)] Hq Kc,
+        ∀ c' : AdicCompletion (𝓘.ideal U) (Hq K) →ₗ[Γ(X, U.val)] Hq Kc,
           (∀ m, c' (AdicCompletion.of (𝓘.ideal U) (Hq K) m) = a m) → c' = c := by
   intro Hq Kc a
-  have : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
+  have : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
   have hI : (𝓘.ideal U).FG := (𝓘.ideal U).fg_of_isNoetherianRing
-  have : Module.Finite Γ(X, U.1) (Hq K) :=
+  have : Module.Finite Γ(X, U.val) (Hq K) :=
     finite_homology_derivedSections_of_isPseudoCoherent X K hK U q
   -- the abstract identification of [Stacks, Tag 0A0L], used only for the properties it transports
   obtain ⟨-, hw⟩ := exists_iso_homology_derivedSections_derivedCompletion_whole 𝓘 K U hK q
-  obtain ⟨θ₀⟩ := (hw (Dualizing.derivedCompletion Γ(X, U.1) (𝓘.ideal U) hI)
-    (adicCompletionAdjunction Γ(X, U.1) (𝓘.ideal U) hI)).1
-  have θ : Hq Kc ≃ₗ[Γ(X, U.1)] AdicCompletion (𝓘.ideal U) (Hq K) := θ₀.toLinearEquiv
+  obtain ⟨θ₀⟩ := (hw (Dualizing.derivedCompletion Γ(X, U.val) (𝓘.ideal U) hI)
+    (adicCompletionAdjunction Γ(X, U.val) (𝓘.ideal U) hI)).1
+  have θ : Hq Kc ≃ₗ[Γ(X, U.val)] AdicCompletion (𝓘.ideal U) (Hq K) := θ₀.toLinearEquiv
   have : IsAdicComplete (𝓘.ideal U) (Hq Kc) :=
     Stacks.Coherent.isAdicComplete_of_linearEquiv (𝓘.ideal U) θ
       (AdicCompletion.isAdicComplete hI)

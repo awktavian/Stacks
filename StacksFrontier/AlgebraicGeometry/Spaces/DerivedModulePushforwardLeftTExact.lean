@@ -20,6 +20,11 @@ of modules along the quasi-isomorphisms, so they are isomorphic. The second is l
   then `Rf_*K ∈ D^{≥ n}(𝒪_Y)`.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.isRightDerivedFunctor_derivedModulePushforward
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -27,8 +32,6 @@ open CategoryTheory CategoryTheory.Limits
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 5000] CategoryTheory.IsGrothendieckAbelian.enoughInjectives
 
@@ -51,7 +54,7 @@ def derivedModulePushforwardIsoTotalRightDerived (f : X ⟶ Y) :
 /-- **`Rf_*` is left t-exact** for every morphism `f : X ⟶ Y` of algebraic spaces: if `K` has no
 cohomology below degree `n`, neither has `Rf_*K`. -/
 theorem isGE_derivedModulePushforward_obj_of_isGE (f : X ⟶ Y)
-    (K : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (n : ℤ) (hK : K.IsGE n) :
+    (K : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) (n : ℤ) (hK : K.IsGE n) :
     ((derivedModulePushforward B S hS f).obj K).IsGE n :=
   have := isGE_derivedModulePushforward_obj B S hS f K n hK
   DerivedCategory.TStructure.t.isGE_of_iso

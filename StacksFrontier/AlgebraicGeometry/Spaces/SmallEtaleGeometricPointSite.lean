@@ -53,10 +53,10 @@ theorem idChart_mem_of_mem_geometricPoint {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Ty
       (idChart B S hS p.val.siteObject) := ⟨𝟙 _, rfl⟩
   obtain ⟨V, f, hf, y, hy⟩ := Φ.jointly_surjective R hR x₀
   let s : idChart B S hS p.val.siteObject ⟶ V :=
-    ObjectProperty.homMk (CostructuredArrow.homMk y.1 (by
+    ObjectProperty.homMk (CostructuredArrow.homMk y.val (by
       apply yonedaEquiv.injective
       rw [yonedaEquiv_comp]
-      exact (congrArg (V.obj.hom.app _) (yonedaEquiv_yoneda_map y.1)).trans y.2))
+      exact (congrArg (V.obj.hom.app _) (yonedaEquiv_yoneda_map y.val)).trans y.property))
   have hsf : s ≫ f = 𝟙 _ := (isTerminal_idChart B S hS p.val.siteObject).hom_ext _ _
   exact hsf ▸ R.downward_closed hf s
 

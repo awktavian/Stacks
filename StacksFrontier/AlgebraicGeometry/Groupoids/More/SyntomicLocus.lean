@@ -83,7 +83,7 @@ private theorem exists_mem_syntomic_comp_ι_iff {X S : Scheme.{u}} (f : X ⟶ S)
   · rintro ⟨C, hx, hC⟩
     exact exists_appLE_of_comp_ι (@Syntomic.{u}) f hC hx
   · rintro ⟨U, hxU, V, e, halg⟩
-    exact ⟨U.1, hxU, comp_ι_of_appLE (@Syntomic.{u}) f U.2 V.2 e halg⟩
+    exact ⟨U.val, hxU, comp_ι_of_appLE (@Syntomic.{u}) f U.property V.property e halg⟩
 
 /-- For a morphism locally of finite presentation, syntomicity at a point is flatness of the
 stalk map there together with the closed fibre being a complete intersection over the residue
@@ -96,7 +96,7 @@ private theorem syntomicAt_iff_isFlatAt_and_isCompleteIntersectionFibreAt
   obtain ⟨-, ⟨V, hV, rfl⟩, hfxV, -⟩ :=
     S.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (f x)) isOpen_univ
   obtain ⟨-, ⟨U, hU, rfl⟩, hxU, hUV⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open hfxV (V.2.preimage f.continuous)
+    X.isBasis_affineOpens.exists_subset_of_mem_open hfxV (V.is_open'.preimage f.continuous)
   have hfp : FinitePresentationAt f x :=
     ⟨⟨V, hV⟩, ⟨U, hU⟩, hxU, hUV, f.finitePresentation_appLE hV hU hUV⟩
   have htfae := (syntomicAt_tfae f x ⟨V, hV⟩ hfxV).out 1 3

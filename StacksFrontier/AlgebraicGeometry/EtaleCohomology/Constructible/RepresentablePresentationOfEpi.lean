@@ -72,27 +72,27 @@ existence of surjections; the existence of the two surjections for a constructib
 geometric content and is not proved here. -/
 public theorem hasFiniteQCSRepresentableCoequalizerPresentation_of_epi
     (B : BigEtaleSite.{u}) (X : B.Scheme)
-    (F : Sheaf (SmallEtale.topology B X.1 X.property) (Type (u + 1)))
-    (n m : ℕ) (U : Fin n → SmallEtale B X.1 X.property)
-    (V : Fin m → SmallEtale B X.1 X.property)
-    (hU : ∀ i, CompactSpace ((SmallEtale.toScheme B X.1 X.property).obj (U i)) ∧
-      QuasiSeparatedSpace ((SmallEtale.toScheme B X.1 X.property).obj (U i)))
-    (hV : ∀ j, CompactSpace ((SmallEtale.toScheme B X.1 X.property).obj (V j)) ∧
-      QuasiSeparatedSpace ((SmallEtale.toScheme B X.1 X.property).obj (V j)))
+    (F : Sheaf (SmallEtale.topology B X.obj X.property) (Type (u + 1)))
+    (n m : ℕ) (U : Fin n → SmallEtale B X.obj X.property)
+    (V : Fin m → SmallEtale B X.obj X.property)
+    (hU : ∀ i, CompactSpace ((SmallEtale.toScheme B X.obj X.property).obj (U i)) ∧
+      QuasiSeparatedSpace ((SmallEtale.toScheme B X.obj X.property).obj (U i)))
+    (hV : ∀ j, CompactSpace ((SmallEtale.toScheme B X.obj X.property).obj (V j)) ∧
+      QuasiSeparatedSpace ((SmallEtale.toScheme B X.obj X.property).obj (V j)))
     (hpq :
-      letI : HasFiniteColimits (Sheaf (SmallEtale.topology B X.1 X.property) (Type (u + 1))) :=
+      letI : HasFiniteColimits (Sheaf (SmallEtale.topology B X.obj X.property) (Type (u + 1))) :=
         CategoryTheory.Sheaf.instHasFiniteColimits
       letI : HasColimitsOfShape (Discrete (Fin n))
-          (Sheaf (SmallEtale.topology B X.1 X.property) (Type (u + 1))) :=
+          (Sheaf (SmallEtale.topology B X.obj X.property) (Type (u + 1))) :=
         HasFiniteColimits.out _
       letI : HasColimitsOfShape (Discrete (Fin m))
-          (Sheaf (SmallEtale.topology B X.1 X.property) (Type (u + 1))) :=
+          (Sheaf (SmallEtale.topology B X.obj X.property) (Type (u + 1))) :=
         HasFiniteColimits.out _
       ∃ p : (∐ fun i ↦
-          (Sheaf.sheafifiedYoneda (SmallEtale.topology B X.1 X.property)).obj (U i)) ⟶ F,
+          (Sheaf.sheafifiedYoneda (SmallEtale.topology B X.obj X.property)).obj (U i)) ⟶ F,
         Epi p ∧ ∃ (c : PullbackCone p p) (_ : IsLimit c)
           (q : (∐ fun j ↦
-              (Sheaf.sheafifiedYoneda (SmallEtale.topology B X.1 X.property)).obj (V j)) ⟶ c.pt),
+              (Sheaf.sheafifiedYoneda (SmallEtale.topology B X.obj X.property)).obj (V j)) ⟶ c.pt),
             Epi q) :
     HasFiniteQCSRepresentableCoequalizerPresentation B X F := by
   obtain ⟨p, hp, c, hc, q, hq⟩ := hpq
@@ -107,18 +107,18 @@ This exhibits `AlgebraicGeometry.HasFiniteQCSRepresentableCoequalizerPresentatio
 sheaf of sets, so a statement taking it as a hypothesis is not vacuous. -/
 public theorem hasFiniteQCSRepresentableCoequalizerPresentation_of_iso_sigma
     (B : BigEtaleSite.{u}) (X : B.Scheme)
-    (F : Sheaf (SmallEtale.topology B X.1 X.property) (Type (u + 1)))
-    (n : ℕ) (U : Fin n → SmallEtale B X.1 X.property)
-    (hU : ∀ i, CompactSpace ((SmallEtale.toScheme B X.1 X.property).obj (U i)) ∧
-      QuasiSeparatedSpace ((SmallEtale.toScheme B X.1 X.property).obj (U i)))
+    (F : Sheaf (SmallEtale.topology B X.obj X.property) (Type (u + 1)))
+    (n : ℕ) (U : Fin n → SmallEtale B X.obj X.property)
+    (hU : ∀ i, CompactSpace ((SmallEtale.toScheme B X.obj X.property).obj (U i)) ∧
+      QuasiSeparatedSpace ((SmallEtale.toScheme B X.obj X.property).obj (U i)))
     (hF :
-      letI : HasFiniteColimits (Sheaf (SmallEtale.topology B X.1 X.property) (Type (u + 1))) :=
+      letI : HasFiniteColimits (Sheaf (SmallEtale.topology B X.obj X.property) (Type (u + 1))) :=
         CategoryTheory.Sheaf.instHasFiniteColimits
       letI : HasColimitsOfShape (Discrete (Fin n))
-          (Sheaf (SmallEtale.topology B X.1 X.property) (Type (u + 1))) :=
+          (Sheaf (SmallEtale.topology B X.obj X.property) (Type (u + 1))) :=
         HasFiniteColimits.out _
       Nonempty (F ≅ ∐ fun i ↦
-        (Sheaf.sheafifiedYoneda (SmallEtale.topology B X.1 X.property)).obj (U i))) :
+        (Sheaf.sheafifiedYoneda (SmallEtale.topology B X.obj X.property)).obj (U i))) :
     HasFiniteQCSRepresentableCoequalizerPresentation B X F := by
   obtain ⟨e⟩ := hF
   exact ⟨n, n, U, U, hU, hU, 𝟙 _, 𝟙 _,

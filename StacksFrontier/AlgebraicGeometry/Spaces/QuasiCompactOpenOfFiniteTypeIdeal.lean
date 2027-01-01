@@ -98,11 +98,11 @@ that the complement of the support is exactly the preimage of the unit locus, so
 there; the other is
 `AlgebraicGeometry.Space.exists_mem_support_compl_chartSchemeToPoints_eq`, which produces for
 every point of the unit locus a point of the chart's scheme off the support lying over it. -/
-theorem idealUnitLocus_eq_image_support_compl (A : SmallEtale B S hS X.1)
+theorem idealUnitLocus_eq_image_support_compl (A : SmallEtale B S hS X.obj)
     (hA : Function.Surjective (pointsMap B S hS
-      (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj A)) A.obj.hom)) :
+      (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj A)) A.obj.hom)) :
     idealUnitLocus B S hS X I =
-      chartSchemeToPoints B S hS X.1 A ''
+      chartSchemeToPoints B S hS X.obj A ''
         (((idealSheafDataOfChart B S hS X I hI A).support.compl : (chartScheme A).Opens) :
           Set (chartScheme A)) := by
   refine Set.eq_of_subset_of_subset (fun z hz => ?_) ?_
@@ -127,27 +127,28 @@ so `|U|` is a quasi-compact subset of `|X|`, and Tag 03E4 turns that into quasi-
 the open subspace `U`. -/
 @[stacks 0855 "part (3) implies part (2)"]
 theorem isQuasiCompactSpace_of_hasFiniteTypeQuasicoherentIdealZeroLocus
-    (hXqc : IsQuasiCompactSpace B S hS X.1)
-    {U : Subfunctor X.1} (hU : IsOpenSubspace B S hS U)
+    (hXqc : IsQuasiCompactSpace B S hS X.obj)
+    {U : Subfunctor X.obj} (hU : IsOpenSubspace B S hS U)
     (h : HasFiniteTypeQuasicoherentIdealZeroLocus B S hS X U) :
     IsQuasiCompactSpace B S hS U.toFunctor := by
   obtain ⟨J, ⟨hJq, hJft⟩, hJU⟩ := h
   have hJcart : IsCartesianOnAffineCharts J.toSheafOfModules :=
-    isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.1 X.2 J.toSheafOfModules hJq
+    isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.obj X.property
+      J.toSheafOfModules hJq
   obtain ⟨W, p, hWaff, hpsurj, hpet⟩ :=
-    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS X.1 X.2).1 hXqc
-  let A : SmallEtale B S hS X.1 :=
+    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS X.obj X.property).1 hXqc
+  let A : SmallEtale B S hS X.obj :=
     ⟨CostructuredArrow.mk p, (isEtale_iff_presheaf_of_yoneda B S hS p).1 hpet⟩
   have hA : Function.Surjective (pointsMap B S hS
-      (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj A)) A.obj.hom) :=
-    (presheafSurjective_iff_isSurjective_yoneda B S hS X.1 X.2 W p).1 hpsurj
+      (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj A)) A.obj.hom) :=
+    (presheafSurjective_iff_isSurjective_yoneda B S hS X.obj X.property W p).1 hpsurj
   have _ : IsAffine (chartScheme A) := hWaff
   have hcompact : IsCompact
       (((idealSheafDataOfChart B S hS X J hJcart A).support.compl : (chartScheme A).Opens) :
         Set (chartScheme A)) :=
     isCompact_of_isFiniteType_of_support_eq_compl _ _
       (isFiniteType_idealSheafDataOfChart B S hS X J hJq hJft hJcart A) (by simp)
-  refine isQuasiCompactSpace_of_isCompact_range B S hS X.2 hU ?_
+  refine isQuasiCompactSpace_of_isCompact_range B S hS X.property hU ?_
   have hrange : Set.range (pointsMap B S hS U.toFunctor U.ι) = idealUnitLocus B S hS X J := by
     rw [← compl_compl (Set.range (pointsMap B S hS U.toFunctor U.ι)), hJU, idealZeroLocus,
       compl_compl]

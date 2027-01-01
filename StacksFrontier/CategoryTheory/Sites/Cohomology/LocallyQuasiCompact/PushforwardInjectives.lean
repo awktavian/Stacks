@@ -143,7 +143,7 @@ theorem isZero_zariskiRightDerivedPresheaf_pushforward_opensToSlice
         AddCommGrpCat.{max (u + 1) v}).rightDerived p).obj
       ((S.abelianComparisonInverseImage.{u, w, max (u + 1) v} Y).obj
         ((topologicalPushforward.{u, w, v} S f).obj J))).obj
-          (op ((S.opensToSlice Y).1.obj V))) :=
+          (op ((S.opensToSlice Y).val.obj V))) :=
   have : Injective ((topologicalPushforward.{u, w, v} S f).obj J) :=
     (preservesInjectiveObjects_topologicalPushforward.{u, w, v} S f).injective_obj ‹Injective J›
   isZero_zariskiRightDerivedPresheaf_inverseImage_opensToSlice.{u, w, v} S Y _ p hp V

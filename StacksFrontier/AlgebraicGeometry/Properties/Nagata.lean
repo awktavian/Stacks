@@ -71,12 +71,12 @@ private theorem isJapaneseScheme_open_aux (X : Scheme.{u}) [IsIntegral X]
     U.toScheme.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
   let V : U.toScheme.affineOpens := ⟨V₀, hV₀⟩
   let W : X.affineOpens :=
-    ⟨U.ι ''ᵁ V.1, V.2.image_of_isOpenImmersion U.ι⟩
-  let : Nonempty W.1 := ⟨⟨U.ι x, ⟨x, hxV, rfl⟩⟩⟩
-  let : Nonempty V.1 := ⟨⟨x, hxV⟩⟩
-  let : IsDomain Γ(U.toScheme, V.1) := IsIntegral.component_integral V.1
+    ⟨U.ι ''ᵁ V.val, V.property.image_of_isOpenImmersion U.ι⟩
+  let : Nonempty W.val := ⟨⟨U.ι x, ⟨x, hxV, rfl⟩⟩⟩
+  let : Nonempty V.val := ⟨⟨x, hxV⟩⟩
+  let : IsDomain Γ(U.toScheme, V.val) := IsIntegral.component_integral V.val
   exact ⟨V, hxV,
-    IsJapaneseRing.of_ringEquiv (U.ι.appIso V.1).commRingCatIsoToRingEquiv
+    IsJapaneseRing.of_ringEquiv (U.ι.appIso V.val).commRingCatIsoToRingEquiv
       (isJapaneseScheme_forall_affineOpens X hX W)⟩
 
 /-- **Stacks Project, Tag 033V.** For an integral scheme, Japanese-ness is equivalent to
@@ -87,14 +87,14 @@ schemes. -/
 public theorem isJapaneseScheme_tfae (X : Scheme.{u}) [IsIntegral X] :
     List.TFAE [
       IsJapaneseScheme X,
-      ∀ U : X.affineOpens, ∀ _hU : Nonempty U.1,
-        letI : IsDomain Γ(X, U.1) := IsIntegral.component_integral U.1
-        IsJapaneseRing Γ(X, U.1),
+      ∀ U : X.affineOpens, ∀ _hU : Nonempty U.val,
+        letI : IsDomain Γ(X, U.val) := IsIntegral.component_integral U.val
+        IsJapaneseRing Γ(X, U.val),
       ∃ (I : Type u) (U : I → X.affineOpens),
-        TopologicalSpace.IsOpenCover (fun i ↦ (U i).1) ∧
-          ∀ i, ∃ _hU : Nonempty (U i).1,
-            letI : IsDomain Γ(X, (U i).1) := IsIntegral.component_integral (U i).1
-            IsJapaneseRing Γ(X, (U i).1),
+        TopologicalSpace.IsOpenCover (fun i ↦ (U i).val) ∧
+          ∀ i, ∃ _hU : Nonempty (U i).val,
+            letI : IsDomain Γ(X, (U i).val) := IsIntegral.component_integral (U i).val
+            IsJapaneseRing Γ(X, (U i).val),
       ∃ (I : Type u) (U : I → X.Opens),
         TopologicalSpace.IsOpenCover U ∧
         ∀ i, ∃ hU : IsIntegral (U i).toScheme,
@@ -110,7 +110,7 @@ public theorem isJapaneseScheme_tfae (X : Scheme.{u}) [IsIntegral X] :
     intro h
     let U : X → X.affineOpens := fun x => Classical.choose (h x)
     refine ⟨X, U, ?_, ?_⟩
-    · show (⨆ x : X, (U x).1) = ⊤
+    · change (⨆ x : X, (U x).val) = ⊤
       exact top_unique fun x _ ↦ Opens.mem_iSup.mpr ⟨x, (Classical.choose_spec (h x)).1⟩
     · intro x
       obtain ⟨hx, hj⟩ := Classical.choose_spec (h x)
@@ -118,19 +118,19 @@ public theorem isJapaneseScheme_tfae (X : Scheme.{u}) [IsIntegral X] :
   tfae_have 3 → 1 := by
     rintro ⟨I, U, hcover, hprop⟩ x
     obtain ⟨i, hxi⟩ := TopologicalSpace.Opens.mem_iSup.mp
-      (show x ∈ ⨆ i, (U i).1 from by rw [hcover]; trivial)
+      (show x ∈ ⨆ i, (U i).val from by rw [hcover]; trivial)
     obtain ⟨hU, hj⟩ := hprop i
-    let : Nonempty (U i).1 := ⟨⟨x, hxi⟩⟩
+    let : Nonempty (U i).val := ⟨⟨x, hxi⟩⟩
     exact ⟨U i, hxi, hj⟩
   tfae_have 1 → 4 := by
     intro h
     let V : X → X.affineOpens := fun x => Classical.choose (h x)
-    refine ⟨X, fun x => (V x).1, ?_, ?_⟩
-    · show (⨆ x : X, (V x).1) = ⊤
+    refine ⟨X, fun x => (V x).val, ?_, ?_⟩
+    · change (⨆ x : X, (V x).val) = ⊤
       exact top_unique fun x _ ↦ Opens.mem_iSup.mpr ⟨x, (Classical.choose_spec (h x)).1⟩
     intro x
-    let : Nonempty (V x).1 := ⟨⟨x, (Classical.choose_spec (h x)).1⟩⟩
-    exact isJapaneseScheme_open_aux X h (V x).1
+    let : Nonempty (V x).val := ⟨⟨x, (Classical.choose_spec (h x)).1⟩⟩
+    exact isJapaneseScheme_open_aux X h (V x).val
   tfae_have 4 → 1 := by
     rintro ⟨I, U, hcover, hprop⟩ x
     obtain ⟨i, hxi⟩ := TopologicalSpace.Opens.mem_iSup.mp
@@ -140,13 +140,13 @@ public theorem isJapaneseScheme_tfae (X : Scheme.{u}) [IsIntegral X] :
     let xU : (U i).toScheme := ⟨x, hxi⟩
     obtain ⟨V, hxV, hjV⟩ := hj xU
     let W : X.affineOpens :=
-      ⟨(U i).ι ''ᵁ V.1, V.2.image_of_isOpenImmersion (U i).ι⟩
-    have hxW : x ∈ W.1 := ⟨xU, hxV, rfl⟩
-    let : Nonempty W.1 := ⟨⟨x, hxW⟩⟩
-    let : Nonempty V.1 := ⟨⟨xU, hxV⟩⟩
-    let : IsDomain Γ((U i).toScheme, V.1) := IsIntegral.component_integral V.1
+      ⟨(U i).ι ''ᵁ V.val, V.property.image_of_isOpenImmersion (U i).ι⟩
+    have hxW : x ∈ W.val := ⟨xU, hxV, rfl⟩
+    let : Nonempty W.val := ⟨⟨x, hxW⟩⟩
+    let : Nonempty V.val := ⟨⟨xU, hxV⟩⟩
+    let : IsDomain Γ((U i).toScheme, V.val) := IsIntegral.component_integral V.val
     exact ⟨W, hxW, IsJapaneseRing.of_ringEquiv
-      ((U i).ι.appIso V.1).commRingCatIsoToRingEquiv.symm hjV⟩
+      ((U i).ι.appIso V.val).commRingCatIsoToRingEquiv.symm hjV⟩
   tfae_finish
 
 /-- **Stacks Project, Tag 033V.** Every nonempty open subscheme of a Japanese integral scheme is

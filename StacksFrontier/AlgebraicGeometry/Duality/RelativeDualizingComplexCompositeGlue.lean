@@ -4,7 +4,7 @@ public import StacksFrontier.AlgebraicGeometry.Duality.RelativeDualizingComplexC
 public import StacksFrontier.AlgebraicGeometry.Duality.RelativeDualizingComplexAffineSections
 public import StacksFrontier.AlgebraicGeometry.Duality.RightAdjointLemmas.TensorHomTorAmplitudeModel
 public import
-  StacksFrontier.AlgebraicGeometry.Duality.RightAdjointLemmas.ExactSupportFlatBaseChangeLocallyBounded
+StacksFrontier.AlgebraicGeometry.Duality.RightAdjointLemmas.ExactSupportFlatBaseChangeLocallyBounded
 public import StacksFrontier.AlgebraicGeometry.Duality.RightAdjointLemmas.ExactSupportFlatBaseChangeMap
 public import StacksFrontier.AlgebraicGeometry.MoreMorphisms.PseudoCoherentMorphism.Composition
 public import StacksFrontier.AlgebraicGeometry.MoreMorphisms.PseudoCoherentMorphism.FinitePresentation
@@ -57,6 +57,10 @@ Stacks 0BYS on `W'` is invertible. Indeed:
 * [Stacks Project, Tag 0E2M](https://stacks.math.columbia.edu/tag/0E2M)
 * [Stacks Project, Tag 079U](https://stacks.math.columbia.edu/tag/079U)
 -/
+
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
 
 @[expose] public noncomputable section
 
@@ -117,7 +121,9 @@ theorem pseudoCoherent_diag [Flat g] [LocallyOfFinitePresentation g] :
 restricts to the open `W`. -/
 theorem isLocallyBoundedBelow_derivedPullbackProj [Flat g] [LocallyOfFinitePresentation g]
     (K : DerivedCategory X.Modules)
-    (hK : g.IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _) K) :
+    (hK : g.IsPerfectRelativeTo
+      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+        (RingedSpace.inverseImage S.toRingedSpace g.base)) K) :
     RingedSpace.IsLocallyBoundedBelow Dg.W.toRingedSpace (Dg.derivedPullbackProj K) := by
   have hpb : IsPullback (pullback.fst g g) (pullback.snd g g) g g := IsPullback.of_hasPullback g g
   have h1 := isPerfectRelativeTo_derivedPullback hpb K hK
@@ -173,7 +179,9 @@ variable {X Y S : Scheme.{u}} {g : X ⟶ S} {f : Y ⟶ X} (Dg : DiagonalOpen g) 
 `R ℰom(𝒪_V, T) ≅ Lm^* R ℰom(𝒪_X, L pr₁^*K|_W)`, which is `Lm^*𝒪_X[0] = 𝒪_V[0]` by `ξ`. -/
 theorem nonempty_compExactSupport_tensorFactor_iso [Flat g] [LocallyOfFinitePresentation g]
     [Flat f] (K : DerivedCategory X.Modules)
-    (hK : g.IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _) K)
+    (hK : g.IsPerfectRelativeTo
+      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+        (RingedSpace.inverseImage S.toRingedSpace g.base)) K)
     (ξ : Dg.diagonalObject ⟶ Dg.derivedPullbackProj K) (hξ : IsIso (Dg.diagonalAction K ξ)) :
     Nonempty ((Dg.compQuotient Df).derivedSheafHomExactSupport.obj (Dg.compTensorFactor Df K) ≅
       structureSingle Df.W) := by
@@ -197,7 +205,9 @@ diagonal of Stacks 0BYS at `(L pr₁^*M|_{W'}, T, δ_*𝒪_V)` on `W'`:
 left-hand side with `R ℰom(𝒪_V, T) ⊗ᴸ Lδ^*(L pr₁^*M|_{W'})`, and `R ℰom(𝒪_V, T) = 𝒪_V[0]`. -/
 theorem nonempty_compExactSupport_iso_of_isIso_diagonal [Flat g] [LocallyOfFinitePresentation g]
     [Flat f] (M : DerivedCategory Y.Modules) (K : DerivedCategory X.Modules)
-    (hK : g.IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _) K)
+    (hK : g.IsPerfectRelativeTo
+      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+        (RingedSpace.inverseImage S.toRingedSpace g.base)) K)
     (ξ : Dg.diagonalObject ⟶ Dg.derivedPullbackProj K) (hξ : IsIso (Dg.diagonalAction K ξ))
     (hdiag : IsIso ((Stacks.Duality.TensorHomTorAmplitude.ambientRingedSite
       (Dg.compQuotient Df)).derivedTensorHomDiagonal ((Dg.comp Df).derivedPullbackProj M)

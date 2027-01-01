@@ -19,7 +19,7 @@ Let `f : (Sh(𝒞), 𝒪_𝒞) ⟶ (Sh(𝒟), 𝒪_𝒟)` be a morphism of ringe
 
 whose horizontal arrows are localization morphisms. Their pullbacks of sheaves of modules are
 restriction to sites of elements, which is exact and keeps K-injective complexes
-(`AlgebraicGeometry.RingedTopos.isKInjective_localization_pullbackModules`). So the general
+(`AlgebraicGeometry.RingedSite.isKInjective_localization_pullbackModules`). So the general
 criterion
 `AlgebraicGeometry.RingedToposHom.TwoIso.isIso_derivedBaseChange_of_isIso_moduleBaseChange`
 reduces the invertibility of the derived base change map `j_G^* Rf_* ⟶ Rf'_* j_{f⁻¹G}^*` of this
@@ -36,6 +36,9 @@ square to the invertibility of its module base change map `j_G^* f_* ⟶ f'_* j_
 * [Stacks Project, Tag 0944](https://stacks.math.columbia.edu/tag/0944)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.RingedSite.preservesFiniteLimits_localization_pullbackModules
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
@@ -46,9 +49,10 @@ namespace AlgebraicGeometry.RingedToposHom
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance] hasLeftDerivedFunctor_pullbackOnHomotopy
+attribute [local instance]
+  Stacks.Cohomology.DerivedPullbackOfToposHom.hasLeftDerivedFunctor_pullbackOnHomotopy
 
-variable {X Y : RingedTopos.{u, u, u}}
+variable {X Y : RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget RingCat.{u})] [Y.J.HasSheafCompose (forget RingCat.{u})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -71,7 +75,7 @@ theorem isIso_derivedBaseChange_localizedRingedToposSquare_of_isIso_moduleBaseCh
       (TwoIso.derivedPullbackSquareIso (f.localizedRingedToposSquare G)) (Iso.refl _) E) :=
   TwoIso.isIso_derivedBaseChange_of_isIso_moduleBaseChange _
     (fun I hI => by
-      have hK := RingedTopos.isKInjective_localization_pullbackModules X
+      have hK := RingedSite.isKInjective_localization_pullbackModules X
         (f.toToposHom.inverseImage.obj G) I hI
       exact hK) h E
 

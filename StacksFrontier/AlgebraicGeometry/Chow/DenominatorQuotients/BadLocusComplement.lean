@@ -177,7 +177,7 @@ implementation notes of
 `StacksFrontier.AlgebraicGeometry.Chow.DenominatorQuotients.ComponentOrderIdentification`. -/
 theorem ord_subschemeι_app_eq_of_isUnit (Z : X.IdealSheafData)
     [AlgebraicGeometry.IsIntegral Z.subscheme] [IsLocallyNoetherian Z.subscheme]
-    (z : Z.subscheme) {ξ : X} (hz : Z.subschemeι z = ξ) (hco : Order.coheight z = 1)
+    (z : Z.subscheme) {ξ : X} (hz : Z.subschemeι z = ξ)
     {V : X.Opens} (hξV : ξ ∈ V) [Nonempty (Z.subschemeι ⁻¹ᵁ V : Z.subscheme.Opens)]
     {a b : Γ(X, V)} {v : X.presheaf.stalk ξ} (hv : IsUnit v)
     (hav : (X.presheaf.germ V ξ hξV).hom a = v * (X.presheaf.germ V ξ hξV).hom b)
@@ -205,7 +205,7 @@ theorem ord_subschemeι_app_eq_of_isUnit (Z : X.IdealSheafData)
   rw [hAB, Scheme.ord_mul
       ((hvZ.map (algebraMap (Z.subscheme.presheaf.stalk z)
         Z.subscheme.functionField)).ne_zero) hBne,
-    Scheme.ord_algebraMap_of_isUnit hco hvZ, zero_add]
+    Scheme.ord_algebraMap_eq_zero_of_isUnit hvZ, zero_add]
 
 /-- **The coefficient of `(Xη → X)_* div_{ℒ|_{Xη}}(sη)` vanishes off the exceptional locus.**
 Outside `AlgebraicGeometry.denominatorBadLocus` the local ratio of `s` is a unit of the local
@@ -221,7 +221,7 @@ theorem componentDivisorCycle_apply_eq_zero_of_notMem_denominatorBadLocus
     (hδξ : relativeDimension C.dimensionFunction f ξ = k)
     (hmin : (integralComponentAt η).stalkIdeal ξ ∈ minimalPrimes (X.presheaf.stalk ξ))
     (hξ : ξ ∉ denominatorBadLocus X L s) :
-    (componentDivisorCycle C f L s hL hs hη hδη).1 ξ = 0 := by
+    (componentDivisorCycle C f L s hL hs hη hδη).val ξ = 0 := by
   have hNoeth := LocallyOfFiniteType.isLocallyNoetherian f
   have hint := isIntegral_integralComponentAt η
   have hLN := (integralComponentAt η).isLocallyNoetherian_subscheme
@@ -236,25 +236,24 @@ theorem componentDivisorCycle_apply_eq_zero_of_notMem_denominatorBadLocus
     hιpres hmulpres hξV hbas hb' hξ
   obtain ⟨z, hz⟩ : ∃ w : (integralComponentAt η).subscheme,
       (integralComponentAt η).subschemeι w = ξ := by
-    show ξ ∈ Set.range (integralComponentAt η).subschemeι.base
+    change ξ ∈ Set.range (integralComponentAt η).subschemeι.base
     rw [Scheme.IdealSheafData.range_subschemeι, coe_support_integralComponentAt]
     exact specializes_iff_mem_closure.mp hspec
   have hzV : z ∈ ((integralComponentAt η).subschemeι ⁻¹ᵁ V :
       (integralComponentAt η).subscheme.Opens) := by
-    show (integralComponentAt η).subschemeι.base z ∈ V
+    change (integralComponentAt η).subschemeι.base z ∈ V
     rwa [hz]
   have hNE : Nonempty ((integralComponentAt η).subschemeι ⁻¹ᵁ V :
     (integralComponentAt η).subscheme.Opens) := ⟨⟨z, hzV⟩⟩
   have hgenV : genericPoint (integralComponentAt η).subscheme ∈
       ((integralComponentAt η).subschemeι ⁻¹ᵁ V : (integralComponentAt η).subscheme.Opens) := by
-    show (integralComponentAt η).subschemeι.base
+    change (integralComponentAt η).subschemeι.base
       (genericPoint (integralComponentAt η).subscheme) ∈ V
     rw [subschemeι_genericPoint_integralComponentAt η]
     exact hspec.mem_open V.isOpen hξV
   refine Eq.trans (ord_sub_eq_componentDivisorCycle_apply C f L s hL hs hη hδη z hz
     hδξ hmin hξV hbas hbt ha' hb').symm ?_
-  rw [ord_subschemeι_app_eq_of_isUnit X (integralComponentAt η) z hz
-      (coheight_eq_one_of_relativeDimension C f hδη z hz hδξ) hξV hv hav
+  rw [ord_subschemeι_app_eq_of_isUnit X (integralComponentAt η) z hz hξV hv hav
       (germToFunctionField_subschemeι_app_ne_zero (integralComponentAt η) hξV hgenV hmin hb' z hz),
     sub_self]
 

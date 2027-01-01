@@ -94,8 +94,8 @@ theorem map_comp_relHomMap (κ : ConeTo π a₀) {M' M : D a₀} (ψ : M' ⟶ M)
 /-- The restriction of a morphism killed by the inverse image of `φ` is again killed by it. -/
 theorem relHomMap_mem (κ : ConeTo π a₀) (M : D a₀) {N N' : D a₀} (φ : N ⟶ N') {j i : I}
     (g : j ⟶ i) (α : P.relKerObj κ M φ i) :
-    P.relHomMap κ M N g α.1 ≫ (P.pull (κ.leg j)).map φ = 0 := by
-  rw [relHomMap_comp_map, α.2]
+    P.relHomMap κ M N g α.val ≫ (P.pull (κ.leg j)).map φ = 0 := by
+  rw [relHomMap_comp_map, α.property]
   exact Functor.conjHom_zero_of_preservesZeroMorphisms _
 
 /-- **The relative kernel functor**: the subfunctor of the relative Hom functor of `M` and `N`
@@ -103,13 +103,13 @@ consisting of the morphisms killed by the inverse image of `φ : N ⟶ N'`. -/
 def relKerFunctor (hP : P.IsCoherent) (κ : ConeTo π a₀) (M : D a₀) {N N' : D a₀} (φ : N ⟶ N') :
     Iᵒᵖ ⥤ Type v₂ where
   obj i := P.relKerObj κ M φ i.unop
-  map g := ↾fun α => ⟨P.relHomMap κ M N g.unop α.1, P.relHomMap_mem κ M φ g.unop α⟩
+  map g := ↾fun α => ⟨P.relHomMap κ M N g.unop α.val, P.relHomMap_mem κ M φ g.unop α⟩
   map_id i := by
     refine ConcreteCategory.hom_ext _ _ fun α => Subtype.ext ?_
-    exact P.relHomMap_id hP κ M N i.unop α.1
+    exact P.relHomMap_id hP κ M N i.unop α.val
   map_comp g h := by
     refine ConcreteCategory.hom_ext _ _ fun α => Subtype.ext ?_
-    exact P.relHomMap_comp hP κ M N h.unop g.unop α.1
+    exact P.relHomMap_comp hP κ M N h.unop g.unop α.val
 
 /-- The values of the relative kernel functor, as an equivalence with the kernel sets; it is the
 identity. -/
@@ -123,7 +123,7 @@ def relKerFunctorObjEquiv (hP : P.IsCoherent) (κ : ConeTo π a₀) (M : D a₀)
 @[simp]
 theorem relKerFunctorObjEquiv_apply_coe (hP : P.IsCoherent) (κ : ConeTo π a₀) (M : D a₀)
     {N N' : D a₀} (φ : N ⟶ N') (i : I) (α : (P.relKerFunctor hP κ M φ).obj (Opposite.op i)) :
-    (P.relKerFunctorObjEquiv hP κ M φ i α).1 = α.1 :=
+    (P.relKerFunctorObjEquiv hP κ M φ i α).val = α.val :=
   rfl
 
 /-- The underlying morphism of the image of an element of the kernel set under the inverse of
@@ -131,14 +131,14 @@ theorem relKerFunctorObjEquiv_apply_coe (hP : P.IsCoherent) (κ : ConeTo π a₀
 @[simp]
 theorem relKerFunctorObjEquiv_symm_apply_coe (hP : P.IsCoherent) (κ : ConeTo π a₀) (M : D a₀)
     {N N' : D a₀} (φ : N ⟶ N') (i : I) (α : P.relKerObj κ M φ i) :
-    ((P.relKerFunctorObjEquiv hP κ M φ i).symm α).1 = α.1 :=
+    ((P.relKerFunctorObjEquiv hP κ M φ i).symm α).val = α.val :=
   rfl
 
 /-- The underlying morphism of the restriction of a section of the relative kernel functor. -/
 @[simp]
 theorem relKerFunctor_map_coe (hP : P.IsCoherent) (κ : ConeTo π a₀) (M : D a₀) {N N' : D a₀}
     (φ : N ⟶ N') {j i : I} (g : j ⟶ i) (α : P.relKerObj κ M φ i) :
-    ((P.relKerFunctor hP κ M φ).map g.op α).1 = P.relHomMap κ M N g α.1 :=
+    ((P.relKerFunctor hP κ M φ).map g.op α).val = P.relHomMap κ M N g α.val :=
   rfl
 
 /-- The restriction of a section of the relative kernel functor, read through
@@ -147,8 +147,8 @@ the comparison of the pullback pseudofunctor datum. -/
 theorem relKerFunctorObjEquiv_map_coe (hP : P.IsCoherent) (κ : ConeTo π a₀) (M : D a₀)
     {N N' : D a₀} (φ : N ⟶ N') {j i : I} (g : Opposite.op i ⟶ Opposite.op j)
     (α : (P.relKerFunctor hP κ M φ).obj (Opposite.op i)) :
-    (P.relKerFunctorObjEquiv hP κ M φ j ((P.relKerFunctor hP κ M φ).map g α)).1 =
-      Functor.conjHom (P.triangle (κ.w g.unop)) (P.relKerFunctorObjEquiv hP κ M φ i α).1 :=
+    (P.relKerFunctorObjEquiv hP κ M φ j ((P.relKerFunctor hP κ M φ).map g α)).val =
+      Functor.conjHom (P.triangle (κ.w g.unop)) (P.relKerFunctorObjEquiv hP κ M φ i α).val :=
   rfl
 
 /-- **The relative kernel functor is functorial in a commutative square.**  A morphism `u` of
@@ -159,13 +159,13 @@ def relKerMap (hP : P.IsCoherent) (κ : ConeTo π a₀) {M M₁ : D a₀} (w : M
     (φ : N ⟶ N') {N₁ N₁' : D a₀} (φ₁ : N₁ ⟶ N₁') (u : N ⟶ N₁) (v : N' ⟶ N₁')
     (h : φ ≫ v = u ≫ φ₁) :
     P.relKerFunctor hP κ M φ ⟶ P.relKerFunctor hP κ M₁ φ₁ where
-  app i := ↾fun α => ⟨(P.pull (κ.leg i.unop)).map w ≫ α.1 ≫ (P.pull (κ.leg i.unop)).map u, by
+  app i := ↾fun α => ⟨(P.pull (κ.leg i.unop)).map w ≫ α.val ≫ (P.pull (κ.leg i.unop)).map u, by
     rw [Category.assoc, Category.assoc, ← Functor.map_comp, ← h, Functor.map_comp,
-      ← Category.assoc α.1, α.2, zero_comp, comp_zero]⟩
+      ← Category.assoc α.val, α.property, zero_comp, comp_zero]⟩
   naturality j i g := by
     refine ConcreteCategory.hom_ext _ _ fun α => Subtype.ext ?_
-    change _ ≫ P.relHomMap κ M N g.unop α.1 ≫ _ =
-      P.relHomMap κ M₁ N₁ g.unop (_ ≫ α.1 ≫ _)
+    change _ ≫ P.relHomMap κ M N g.unop α.val ≫ _ =
+      P.relHomMap κ M₁ N₁ g.unop (_ ≫ α.val ≫ _)
     rw [relHomMap_comp_map, map_comp_relHomMap]
 
 /-- The underlying morphism of a component of `CategoryTheory.PullbackData.relKerMap`. -/
@@ -173,24 +173,24 @@ def relKerMap (hP : P.IsCoherent) (κ : ConeTo π a₀) {M M₁ : D a₀} (w : M
 theorem relKerMap_app_coe (hP : P.IsCoherent) (κ : ConeTo π a₀) {M M₁ : D a₀} (w : M₁ ⟶ M)
     {N N' : D a₀} (φ : N ⟶ N') {N₁ N₁' : D a₀} (φ₁ : N₁ ⟶ N₁') (u : N ⟶ N₁) (v : N' ⟶ N₁')
     (h : φ ≫ v = u ≫ φ₁) (i : I) (α : P.relKerObj κ M φ i) :
-    ((P.relKerMap hP κ w φ φ₁ u v h).app (Opposite.op i) α).1 =
-      (P.pull (κ.leg i)).map w ≫ α.1 ≫ (P.pull (κ.leg i)).map u :=
+    ((P.relKerMap hP κ w φ φ₁ u v h).app (Opposite.op i) α).val =
+      (P.pull (κ.leg i)).map w ≫ α.val ≫ (P.pull (κ.leg i)).map u :=
   rfl
 
 /-- The component of `CategoryTheory.PullbackData.relKerMap` on the kernel sets. -/
 def relKerMapFun (κ : ConeTo π a₀) {M M₁ : D a₀} (w : M₁ ⟶ M) {N N' : D a₀} (φ : N ⟶ N')
     {N₁ N₁' : D a₀} (φ₁ : N₁ ⟶ N₁') (u : N ⟶ N₁) (v : N' ⟶ N₁') (h : φ ≫ v = u ≫ φ₁) (i : I) :
     P.relKerObj κ M φ i → P.relKerObj κ M₁ φ₁ i :=
-  fun α => ⟨(P.pull (κ.leg i)).map w ≫ α.1 ≫ (P.pull (κ.leg i)).map u, by
+  fun α => ⟨(P.pull (κ.leg i)).map w ≫ α.val ≫ (P.pull (κ.leg i)).map u, by
     rw [Category.assoc, Category.assoc, ← Functor.map_comp, ← h, Functor.map_comp,
-      ← Category.assoc α.1, α.2, zero_comp, comp_zero]⟩
+      ← Category.assoc α.val, α.property, zero_comp, comp_zero]⟩
 
 omit [∀ {a b : A} (f : a ⟶ b), (P.pull f).PreservesZeroMorphisms] in
 /-- `CategoryTheory.PullbackData.relKerMapFun` with the identity on the source. -/
 theorem relKerMapFun_id_coe (κ : ConeTo π a₀) (M : D a₀) {N N' : D a₀} (φ : N ⟶ N')
     {N₁ N₁' : D a₀} (φ₁ : N₁ ⟶ N₁') (u : N ⟶ N₁) (v : N' ⟶ N₁') (h : φ ≫ v = u ≫ φ₁) (i : I)
     (α : P.relKerObj κ M φ i) :
-    (P.relKerMapFun κ (𝟙 M) φ φ₁ u v h i α).1 = α.1 ≫ (P.pull (κ.leg i)).map u := by
+    (P.relKerMapFun κ (𝟙 M) φ φ₁ u v h i α).val = α.val ≫ (P.pull (κ.leg i)).map u := by
   simp [relKerMapFun]
 
 /-- **A component-wise bijective `CategoryTheory.PullbackData.relKerMap` is an isomorphism.** -/
@@ -210,8 +210,8 @@ theorem relKerFunctorObjEquiv_relKerMap_app (hP : P.IsCoherent) (κ : ConeTo π 
     (v : N' ⟶ N₁') (h : φ ≫ v = u ≫ φ₁) (i : I)
     (α : (P.relKerFunctor hP κ M φ).obj (Opposite.op i)) :
     (P.relKerFunctorObjEquiv hP κ M₁ φ₁ i
-        ((P.relKerMap hP κ w φ φ₁ u v h).app (Opposite.op i) α)).1 =
-      (P.pull (κ.leg i)).map w ≫ (P.relKerFunctorObjEquiv hP κ M φ i α).1 ≫
+        ((P.relKerMap hP κ w φ φ₁ u v h).app (Opposite.op i) α)).val =
+      (P.pull (κ.leg i)).map w ≫ (P.relKerFunctorObjEquiv hP κ M φ i α).val ≫
         (P.pull (κ.leg i)).map u :=
   rfl
 
@@ -225,9 +225,9 @@ theorem relKerMap_comp (hP : P.IsCoherent) (κ : ConeTo π a₀) {M M₁ M₂ : 
         (by rw [← Category.assoc, h, Category.assoc, h₁, Category.assoc]) := by
   ext i α
   refine Subtype.ext ?_
-  show (P.pull (κ.leg i.unop)).map w₁ ≫ ((P.pull (κ.leg i.unop)).map w ≫ α.1 ≫
+  change (P.pull (κ.leg i.unop)).map w₁ ≫ ((P.pull (κ.leg i.unop)).map w ≫ α.val ≫
       (P.pull (κ.leg i.unop)).map u) ≫ (P.pull (κ.leg i.unop)).map u₁ =
-    (P.pull (κ.leg i.unop)).map (w₁ ≫ w) ≫ α.1 ≫ (P.pull (κ.leg i.unop)).map (u ≫ u₁)
+    (P.pull (κ.leg i.unop)).map (w₁ ≫ w) ≫ α.val ≫ (P.pull (κ.leg i.unop)).map (u ≫ u₁)
   simp only [Functor.map_comp, Category.assoc]
 
 /-- `CategoryTheory.PullbackData.relKerMap` at identities is the identity. -/
@@ -236,7 +236,7 @@ theorem relKerMap_id (hP : P.IsCoherent) (κ : ConeTo π a₀) (M : D a₀) {N N
     P.relKerMap hP κ (𝟙 M) φ φ (𝟙 N) (𝟙 N') (by simp) = 𝟙 _ := by
   ext i α
   refine Subtype.ext ?_
-  show (P.pull (κ.leg i.unop)).map (𝟙 M) ≫ α.1 ≫ (P.pull (κ.leg i.unop)).map (𝟙 N) = α.1
+  change (P.pull (κ.leg i.unop)).map (𝟙 M) ≫ α.val ≫ (P.pull (κ.leg i.unop)).map (𝟙 N) = α.val
   simp
 
 /-- **The relative kernel functor is invariant under an isomorphism of squares.** -/
@@ -290,7 +290,7 @@ theorem transportHom_comp_map_eq_zero {C : Type*} [Category* C] {D₁ : Type*} [
     (α : G.obj M ⟶ G.obj N) (hα : α ≫ G.map φ = 0) :
     Functor.transportHom e α ≫ F.map φ = 0 := by
   rw [← Functor.conjHom_comp_map]
-  show Functor.transportHom e (α ≫ G.map φ) = 0
+  change Functor.transportHom e (α ≫ G.map φ) = 0
   rw [hα]
   exact Functor.conjHom_zero_of_preservesZeroMorphisms _
 
@@ -305,24 +305,24 @@ def relKerPrecompIso (hP : P.IsCoherent) (κ : ConeTo π a₀) (Φ : I₁ ⥤ I)
       Φ.op ⋙ P.relKerFunctor hP κ M φ :=
   NatIso.ofComponents
     (fun i =>
-      { hom := ↾fun α => ⟨Functor.transportHom (P.triangle (hκ i.unop)) α.1,
-          transportHom_comp_map_eq_zero (P.triangle (hκ i.unop)) φ α.1 α.2⟩
-        inv := ↾fun α => ⟨Functor.transportHom (P.triangle (hκ i.unop)).symm α.1,
-          transportHom_comp_map_eq_zero (P.triangle (hκ i.unop)).symm φ α.1 α.2⟩
+      { hom := ↾fun α => ⟨Functor.transportHom (P.triangle (hκ i.unop)) α.val,
+          transportHom_comp_map_eq_zero (P.triangle (hκ i.unop)) φ α.val α.property⟩
+        inv := ↾fun α => ⟨Functor.transportHom (P.triangle (hκ i.unop)).symm α.val,
+          transportHom_comp_map_eq_zero (P.triangle (hκ i.unop)).symm φ α.val α.property⟩
         hom_inv_id := ConcreteCategory.hom_ext _ _ fun α => Subtype.ext
-          ((Functor.transportHomEquiv (P.triangle (hκ i.unop)) _ _).left_inv α.1)
+          ((Functor.transportHomEquiv (P.triangle (hκ i.unop)) _ _).left_inv α.val)
         inv_hom_id := ConcreteCategory.hom_ext _ _ fun α => Subtype.ext
-          ((Functor.transportHomEquiv (P.triangle (hκ i.unop)) _ _).right_inv α.1) })
+          ((Functor.transportHomEquiv (P.triangle (hκ i.unop)) _ _).right_inv α.val) })
     (fun {_i _i'} g => ConcreteCategory.hom_ext _ _ fun α => Subtype.ext
-      (P.transportHom_relHomMap hP κ Φ k κ₁ hκ M N g.unop α.1))
+      (P.transportHom_relHomMap hP κ Φ k κ₁ hκ M N g.unop α.val))
 
 /-- The underlying morphism of a component of `CategoryTheory.PullbackData.relKerPrecompIso`. -/
 theorem relKerPrecompIso_hom_app_coe (hP : P.IsCoherent) (κ : ConeTo π a₀) (Φ : I₁ ⥤ I)
     (k : a₁ ⟶ a₀) (κ₁ : ConeTo (Φ ⋙ π) a₁) (hκ : ∀ i, κ₁.leg i ≫ k = κ.leg (Φ.obj i))
     (M : D a₀) {N N' : D a₀} (φ : N ⟶ N') (i : I₁)
     (α : P.relKerObj κ₁ ((P.pull k).obj M) ((P.pull k).map φ) i) :
-    ((P.relKerPrecompIso hP κ Φ k κ₁ hκ M φ).hom.app (Opposite.op i) α).1 =
-      Functor.transportHom (P.triangle (hκ i)) α.1 :=
+    ((P.relKerPrecompIso hP κ Φ k κ₁ hκ M φ).hom.app (Opposite.op i) α).val =
+      Functor.transportHom (P.triangle (hκ i)) α.val :=
   rfl
 
 end Precomp
@@ -332,8 +332,6 @@ end CategoryTheory.PullbackData
 namespace AlgebraicGeometry.Space
 
 universe u
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
 
@@ -392,7 +390,7 @@ theorem transportHom_mem {Y' : AlgebraicSpaces B S hS} (k : Y' ⟶ X) (M : topos
       (((toposModulePullbackData B S hS).pull k).map φ) = 0) :
     Functor.transportHom u α ≫ ((toposModulePullbackData B S hS).pull (T.hom ≫ k)).map φ = 0 := by
   rw [← Functor.conjHom_comp_map]
-  show Functor.transportHom u (α ≫ ((toposModulePullbackData B S hS).pull T.hom).map
+  change Functor.transportHom u (α ≫ ((toposModulePullbackData B S hS).pull T.hom).map
       (((toposModulePullbackData B S hS).pull k).map φ)) = 0
   rw [hα]
   exact Functor.conjHom_zero_of_preservesZeroMorphisms _

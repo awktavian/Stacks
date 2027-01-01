@@ -87,7 +87,7 @@ section Choice
 variable {𝒳 : BasedCategory.{v₁, w₁} (BigFppfOver B S hS)}
   {𝒴 : BasedCategory.{v₂, w₂} (BigFppfOver B S hS)}
   (f : 𝒳 ⥤ᵇ 𝒴) (hf : IsRepresentableByAlgebraicSpaces B S hS f)
-  (U : BigFppfOver B S hS) (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.obj)
+  (U : BigFppfOver B S hS) (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.obj)
   (hy : y ⋙ 𝒴.p = Over.map U.hom)
 
 /-- **Stacks 0402.** The algebraic space `F_y` over `U` representing the 2-fibre product
@@ -96,7 +96,7 @@ variable {𝒳 : BasedCategory.{v₁, w₁} (BigFppfOver B S hS)}
 
 This is a choice of representative; see the implementation notes. -/
 @[stacks 0402 "the representing algebraic space F_y"]
-noncomputable def baseChangeSpace : AlgebraicSpaces B U.left.1 U.left.2 :=
+noncomputable def baseChangeSpace : AlgebraicSpaces B U.left.obj U.left.property :=
   ⟨(hf U y hy).choose, (hf U y hy).choose_spec.1⟩
 
 /-- **Stacks 0402, the squiggly arrow.** The category of elements of
@@ -106,15 +106,15 @@ first projection of the 2-fibre product `(Sch/U)_fppf ×_{y, 𝒴} 𝒳`. -/
 theorem nonempty_equivalenceOver_baseChangeSpace :
     Nonempty (StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.p 𝒴.p y f.toFunctor)
-      (presheafOfCategories ((baseChangeSpace B S hS f hf U y hy).1 ⋙ typeToCat)).p) :=
+      (presheafOfCategories ((baseChangeSpace B S hS f hf U y hy).obj ⋙ typeToCat)).p) :=
   (hf U y hy).choose_spec.2
 
 /-- The algebraic space `F_y` of `AlgebraicGeometry.Stack.baseChangeSpace`, read as an algebraic
 space over `S` equipped with a morphism to the representable algebraic space of `U`, through the
 forward functor of Stacks 04SG. -/
 noncomputable abbrev baseChangeSpaceOverBase :
-    SpacesOverSmallerBase B U.left.1 S U.left.2 hS U.hom :=
-  (spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj
+    SpacesOverSmallerBase B U.left.obj S U.left.property hS U.hom :=
+  (spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
     (baseChangeSpace B S hS f hf U y hy)
 
 /-- **Stacks 0402.** The structure morphism `f_y : F_y ⟶ U` of the display, as a morphism of
@@ -122,7 +122,7 @@ algebraic spaces over `S` from `AlgebraicGeometry.Stack.baseChangeSpace` to the 
 algebraic space of `U`. -/
 @[stacks 0402 "the structure morphism f_y"]
 noncomputable abbrev baseChangeStructureMap :
-    (⟨(baseChangeSpaceOverBase B S hS f hf U y hy).1.left,
+    (⟨(baseChangeSpaceOverBase B S hS f hf U y hy).obj.left,
       (baseChangeSpaceOverBase B S hS f hf U y hy).property⟩ : AlgebraicSpaces B S hS) ⟶
       (schemeSpace (Over.mk U.hom) :
         AlgebraicSpaces B S hS) :=
@@ -142,7 +142,7 @@ theorem prop_baseChangeStructureMap
     {𝒳 𝒴 : CatFiberedInGroupoids.{u, v, u + 1, w} (BigFppfOver B S hS)} (f : 𝒳 ⟶ 𝒴)
     (hf : IsRepresentableByAlgebraicSpaces B S hS f.hom)
     (hP : HasRelativeProperty B S hS P f hf)
-    (U : BigFppfOver B S hS) (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj)
+    (U : BigFppfOver B S hS) (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj)
     (hy : y ⋙ 𝒴.val.p = Over.map U.hom) :
     P (baseChangeStructureMap B S hS f.hom hf U y hy) :=
   hP U y hy _ (baseChangeSpace B S hS f.hom hf U y hy).property

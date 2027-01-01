@@ -78,6 +78,10 @@ have no stalks, since `i_*R𝓗_Z` is supported on `Z`.
 * [Stacks Project, Tag 0G86](https://stacks.math.columbia.edu/tag/0G86)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Category Opposite TopologicalSpace AlgebraicGeometry
@@ -92,6 +96,8 @@ open Stacks.Perfect.SupportedDerivedBaseChange (supportedPullbackRoute
   supportedPullbackRoute_comp_counit)
 open AlgebraicGeometry.RingedSpaceThickening (derivedPullbackSingleObj)
 open Stacks.DeRham.GysinCohomologyBaseChange (ambientLocalCohomology)
+open Stacks.Perfect.SupportCounitComparison
+  (derivedSupportedSectionsToId_eq_derivedPushforwardAdjunction_counit)
 
 universe u
 
@@ -192,8 +198,7 @@ theorem derivedSupportedPushforward_hom_ext
         β ≫ (derivedPushforwardAdjunction Y T hT).counit.app K) : α = β := by
   let := pushforward_preservesFiniteLimits Y T
   let := pushforward_preservesFiniteColimits Y T hT
-  have hcounit := Stacks.Perfect.SupportCounitComparison.derivedSupportedSectionsToId_eq_derivedPushforwardAdjunction_counit
-    Y T hT
+  have hcounit := derivedSupportedSectionsToId_eq_derivedPushforwardAdjunction_counit Y T hT
   have hLRK : IsIso ((derivedPushforwardAdjunction Y T hT).counit.app
       ((derivedSupportedPushforward Y T hT).obj K)) :=
     hcounit ▸
@@ -388,7 +393,7 @@ theorem isLE_supportPush_range_of_conormalRank {c : ℕ} (hE : ConormalRank i c)
           rw [equationsClosedSet_fin_zero]
           ext z
           simp only [Set.mem_preimage, Set.mem_univ, iff_true]
-          exact z.1.2⟩) ((Scheme.Modules.restrictFunctor W.ι).obj F)
+          exact z.val.property⟩) ((Scheme.Modules.restrictFunctor W.ι).obj F)
       exact @DerivedCategory.isZero_of_isLE _ _ _ _ _ 0 n hn hLE
     · exact Stacks.Perfect.SupportedQuasicoherent.cohomologySupportedOn_derivedSupportedPushforward
         X _ (isClosed_range_base i) _ n x hx
@@ -478,6 +483,7 @@ def gysinBaseChangeSourceHom (left_comm : h ≫ i = i' ≫ g) (right_comm : g �
     (Scheme.Modules.pushforwardCongr left_comm).hom.app _ ≫
     (Scheme.Modules.pushforwardComp i' g).inv.app _
 
+omit [IsClosedImmersion i] [LocallyOfFinitePresentation i] [IsClosedImmersion i'] in
 /-- **The left vertical arrow on sections is `subschemeFormBaseChange`.** -/
 theorem gysinBaseChangeSourceHom_app (left_comm : h ≫ i = i' ≫ g)
     (right_comm : g ≫ π = π' ≫ t) (n : ℤ) (V : X.Opens)

@@ -86,7 +86,7 @@ precomposition with `f(k)`. -/
 def chartFactorSieve (Z : 𝒳) (κ : f.obj Z ⟶ (restrictionFunctor B S hS G q eG).obj V) :
     Sieve Z where
   arrows Z' m := ∃ (W : SmallEtale B S hS F)
-    (ζ : (CostructuredArrow.map fSpace.hom).obj W.1 ⟶ V.1)
+    (ζ : (CostructuredArrow.map fSpace.hom).obj W.obj ⟶ V.obj)
     (m' : Z' ⟶ (restrictionFunctor B S hS F p eF).obj W),
     f.map m' ≫ comparisonChartHom B S hS p q eF eG f fSpace ha
         (chartDiagramOfChartHom B S hS F G hF hG fSpace V W ζ) = f.map m ≫ κ
@@ -121,11 +121,11 @@ theorem chartFactorSieve_mem (Z : 𝒳)
 /-! ### The glued value of a compatible family -/
 
 variable (yf : ∀ (W : SmallEtale B S hS F)
-    (_ : (CostructuredArrow.map fSpace.hom).obj W.1 ⟶ V.1),
+    (_ : (CostructuredArrow.map fSpace.hom).obj W.obj ⟶ V.obj),
     ℱ.obj.obj (op ((restrictionFunctor B S hS F p eF).obj W)))
   (hyf : ∀ (W₁ W₂ : SmallEtale B S hS F)
-    (ζ₁ : (CostructuredArrow.map fSpace.hom).obj W₁.1 ⟶ V.1)
-    (ζ₂ : (CostructuredArrow.map fSpace.hom).obj W₂.1 ⟶ V.1)
+    (ζ₁ : (CostructuredArrow.map fSpace.hom).obj W₁.obj ⟶ V.obj)
+    (ζ₂ : (CostructuredArrow.map fSpace.hom).obj W₂.obj ⟶ V.obj)
     (Y : 𝒳) (n₁ : Y ⟶ (restrictionFunctor B S hS F p eF).obj W₁)
     (n₂ : Y ⟶ (restrictionFunctor B S hS F p eF).obj W₂),
     f.map n₁ ≫ comparisonChartHom B S hS p q eF eG f fSpace ha
@@ -158,7 +158,7 @@ given family, at the two factorizations. -/
 theorem chartFactorFamily_eq (Z : 𝒳)
     (κ : f.obj Z ⟶ (restrictionFunctor B S hS G q eG).obj V) {Z' : 𝒳} (m : Z' ⟶ Z)
     (hm : (chartFactorSieve B S hS F G p q hF hG eF eG f fSpace ha V Z κ).arrows m)
-    (W : SmallEtale B S hS F) (ζ : (CostructuredArrow.map fSpace.hom).obj W.1 ⟶ V.1)
+    (W : SmallEtale B S hS F) (ζ : (CostructuredArrow.map fSpace.hom).obj W.obj ⟶ V.obj)
     (m' : Z' ⟶ (restrictionFunctor B S hS F p eF).obj W)
     (hm' : f.map m' ≫ comparisonChartHom B S hS p q eF eG f fSpace ha
         (chartDiagramOfChartHom B S hS F G hF hG fSpace V W ζ) = f.map m ≫ κ) :
@@ -198,7 +198,7 @@ include hp hF hyf in
 members of `AlgebraicGeometry.Space.chartFactorSieve`. -/
 noncomputable def glueSection (Z : 𝒳)
     (κ : f.obj Z ⟶ (restrictionFunctor B S hS G q eG).obj V) : ℱ.obj.obj (op Z) :=
-  (((isSheaf_iff_isSheaf_of_type _ ℱ.obj).1 ℱ.2 _
+  (((isSheaf_iff_isSheaf_of_type _ ℱ.obj).1 ℱ.property _
       (chartFactorSieve_mem B S hS F G p q hp hF hG eF eG f fSpace ha V Z κ)).amalgamate
     (chartFactorFamily B S hS F G p q hF hG eF eG f fSpace ha V ℱ yf Z κ)
     (chartFactorFamily_compatible B S hS F G p q hF hG eF eG f fSpace ha V ℱ yf hyf Z κ))
@@ -208,13 +208,13 @@ include hp hF hyf in
 the member factors through.** -/
 theorem glueSection_restrict (Z : 𝒳)
     (κ : f.obj Z ⟶ (restrictionFunctor B S hS G q eG).obj V) {Z' : 𝒳} (m : Z' ⟶ Z)
-    (W : SmallEtale B S hS F) (ζ : (CostructuredArrow.map fSpace.hom).obj W.1 ⟶ V.1)
+    (W : SmallEtale B S hS F) (ζ : (CostructuredArrow.map fSpace.hom).obj W.obj ⟶ V.obj)
     (m' : Z' ⟶ (restrictionFunctor B S hS F p eF).obj W)
     (hm' : f.map m' ≫ comparisonChartHom B S hS p q eF eG f fSpace ha
         (chartDiagramOfChartHom B S hS F G hF hG fSpace V W ζ) = f.map m ≫ κ) :
     ℱ.obj.map m.op (glueSection B S hS F G p q hp hF hG eF eG f fSpace ha V ℱ yf hyf Z κ) =
       ℱ.obj.map m'.op (yf W ζ) := by
-  refine Eq.trans (((isSheaf_iff_isSheaf_of_type _ ℱ.obj).1 ℱ.2 _
+  refine Eq.trans (((isSheaf_iff_isSheaf_of_type _ ℱ.obj).1 ℱ.property _
     (chartFactorSieve_mem B S hS F G p q hp hF hG eF eG f fSpace ha V Z κ)).valid_glue
       (chartFactorFamily_compatible B S hS F G p q hF hG eF eG f fSpace ha V ℱ yf hyf Z κ) m
       ⟨W, ζ, m', hm'⟩) ?_
@@ -228,7 +228,7 @@ theorem glueSection_map (Z Z' : 𝒳) (n : Z' ⟶ Z)
     (κ : f.obj Z ⟶ (restrictionFunctor B S hS G q eG).obj V) :
     ℱ.obj.map n.op (glueSection B S hS F G p q hp hF hG eF eG f fSpace ha V ℱ yf hyf Z κ) =
       glueSection B S hS F G p q hp hF hG eF eG f fSpace ha V ℱ yf hyf Z' (f.map n ≫ κ) := by
-  refine (((isSheaf_iff_isSheaf_of_type _ ℱ.obj).1 ℱ.2).isSeparated _
+  refine (((isSheaf_iff_isSheaf_of_type _ ℱ.obj).1 ℱ.property).isSeparated _
     (chartFactorSieve_mem B S hS F G p q hp hF hG eF eG f fSpace ha V Z' (f.map n ≫ κ))).ext ?_
   rintro Z'' k ⟨W, ζ, m', hm'⟩
   have hkn : f.map m' ≫ comparisonChartHom B S hS p q eF eG f fSpace ha
@@ -243,7 +243,7 @@ include hp hF hyf in
 /-- **At a pair coming from a diagram of étale scheme charts the glued value is the given
 section.** The identity is a member of the sieve there, factoring through that very diagram. -/
 theorem glueSection_chart (W : SmallEtale B S hS F)
-    (ζ : (CostructuredArrow.map fSpace.hom).obj W.1 ⟶ V.1) :
+    (ζ : (CostructuredArrow.map fSpace.hom).obj W.obj ⟶ V.obj) :
     glueSection B S hS F G p q hp hF hG eF eG f fSpace ha V ℱ yf hyf
         ((restrictionFunctor B S hS F p eF).obj W)
         (comparisonChartHom B S hS p q eF eG f fSpace ha

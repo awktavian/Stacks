@@ -11,7 +11,8 @@ Let `A` be a Noetherian ring, `I ⊆ A` an ideal, `Z = V(I)` and `M` a finite `A
 associated prime `𝔭` of `M` with `𝔭 ∉ Z` and every `𝔮 ∈ V(𝔭 + I)`, the completion of `(A/𝔭)_𝔮`
 has no associated prime of dimension `1`.
 
-`StacksFrontier.AlgebraicGeometry.LocalCohomology.PushforwardCoherence.FirstLocalCohomologyFiniteness`
+The module `FirstLocalCohomologyFiniteness` (in
+`StacksDraft.AlgebraicGeometry.LocalCohomology.PushforwardCoherence`)
 proves everything that equivalence needs apart from Kollár's criterion, [Stacks, Tag 0BK3], at
 the one open immersion `U = Spec A \ Z ⟶ Spec A` and the one coherent module `M̃|_U`. The tag is
 stated here instead of there because the criterion is proved downstream of that module: it is
@@ -77,10 +78,10 @@ theorem finite_localCohomologyModule_one_iff_forall_ringKrullDim_ne_one (A : Typ
   -- The associated points of `M̃|_U` are the associated primes of `M` not containing `I`.
   have hassoc (x : (complementZeroLocus A I : Scheme)) :
       x ∈ Stacks.Divisors.associatedPoints (complementTilde A I M) ↔
-        IsAssociatedPrimeStacks A M x.1.asIdeal :=
+        IsAssociatedPrimeStacks A M x.val.asIdeal :=
     (isAssociatedPoint_restrict_iff (complementZeroLocus A I).ι
         ((tilde.functor (CommRingCat.of A)).obj M) x).trans
-      (isAssociatedPoint_tilde_iff A M x.1)
+      (isAssociatedPoint_tilde_iff A M x.val)
   -- A point of `Spec A` lies outside `U` exactly when its prime contains `I`.
   have hboundary (q : Spec (CommRingCat.of A)) :
       q ∉ Set.range (complementZeroLocus A I).ι.base ↔ I ≤ q.asIdeal := by
@@ -111,11 +112,11 @@ theorem finite_localCohomologyModule_one_iff_forall_ringKrullDim_ne_one (A : Typ
       (fun d => (2 : WithBot ℕ∞) ≤ d)).mp (fun w hw => hx w ((hboundary _).mpr hw))
     exact (forall_quotientPrime_iff A I p.asIdeal (fun d => d ≠ 1)).mp
       ((hdim p hpI).mp hc) q hpq hq
-  · refine (forall_adicCompletion_pointClosure_iff A I x.1
+  · refine (forall_adicCompletion_pointClosure_iff A I x.val
       (fun d => (2 : WithBot ℕ∞) ≤ d)).mpr ?_ w ((hboundary _).mp hw)
-    exact (hdim x.1 x.2).mpr
-      ((forall_quotientPrime_iff A I x.1.asIdeal (fun d => d ≠ 1)).mpr
-        (fun q hpq hq => h x.1 q ((hassoc x).mp hx) x.2 hpq hq))
+    exact (hdim x.val x.property).mpr
+      ((forall_quotientPrime_iff A I x.val.asIdeal (fun d => d ≠ 1)).mpr
+        (fun q hpq hq => h x.val q ((hassoc x).mp hx) x.property hpq hq))
 
 end Stacks.LocalCohomology
 

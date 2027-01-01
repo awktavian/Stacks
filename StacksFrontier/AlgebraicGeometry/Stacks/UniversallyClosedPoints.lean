@@ -93,7 +93,7 @@ private theorem isClosedMap_iff_of_isHomeomorph {A C A' C' : Type*} [Topological
   have himg : ∀ V : Set A, τ '' (p '' V) = q '' (σ '' V) := by
     intro V
     rw [← Set.image_comp, ← Set.image_comp]
-    exact Set.image_congr' hcomm
+    exact Set.image_congr' rfl hcomm
   refine ⟨fun hp T hT => ?_, fun hq V hV => ?_⟩
   · rw [← Set.image_preimage_eq T hσ.bijective.surjective, ← himg]
     exact hτ.isClosedMap _ (hp _ (hT.preimage hσ.continuous))
@@ -121,10 +121,10 @@ theorem universallyClosed_iff_forall_relocalize
     {𝒳 𝒴 : CatFiberedInGroupoids.{u, u, u + 1, u + 1} (BigFppfOver B S hS)} (f : 𝒳 ⟶ 𝒴) :
     UniversallyClosed B S hS f ↔
       ∀ (U : BigFppfOver B S hS)
-        (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj)
+        (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj)
         (_hy : y ⋙ 𝒴.val.p = Over.map U.hom)
-        (T : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-        (_hT : IsAlgebraicSpace B U.left.1 U.left.2 T),
+        (T : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+        (_hT : IsAlgebraicSpace B U.left.obj U.left.property T),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒴.val.p y
             (CatFiberedInGroupoids.homFunctor f))

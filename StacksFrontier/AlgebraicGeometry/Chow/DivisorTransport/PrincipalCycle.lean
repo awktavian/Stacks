@@ -69,16 +69,16 @@ variable {V W : Scheme.{u}}
 integral schemes, through the identification of `R(V)` with the function field of `V`. -/
 def rationalFunctionsRingEquivOfIso (φ : V ≅ W) [IsIntegral V] [IsIntegral W] :
     rationalFunctions V ≃+* rationalFunctions W :=
-  ((rationalFunctionsEquivFunctionField V).1.trans (functionFieldRingEquivOfIso φ)).trans
-    (rationalFunctionsEquivFunctionField W).1.symm
+  ((rationalFunctionsEquivFunctionField V).val.trans (functionFieldRingEquivOfIso φ)).trans
+    (rationalFunctionsEquivFunctionField W).val.symm
 
 /-- `Stacks.Chow.rationalFunctionsRingEquivOfIso` is, by construction, the transport of the
 function field read through Stacks 01RU's identification of `R(V)` with the function field. -/
 @[simp]
 theorem rationalFunctionsEquivFunctionField_rationalFunctionsRingEquivOfIso (φ : V ≅ W)
     [IsIntegral V] [IsIntegral W] (g : rationalFunctions V) :
-    (rationalFunctionsEquivFunctionField W).1 (rationalFunctionsRingEquivOfIso φ g) =
-      functionFieldRingEquivOfIso φ ((rationalFunctionsEquivFunctionField V).1 g) := by
+    (rationalFunctionsEquivFunctionField W).val (rationalFunctionsRingEquivOfIso φ g) =
+      functionFieldRingEquivOfIso φ ((rationalFunctionsEquivFunctionField V).val g) := by
   simp [rationalFunctionsRingEquivOfIso]
 
 /-- The transport of the units of the ring of rational functions — the nonzero rational functions
@@ -104,7 +104,7 @@ theorem residueDegree_eq_one_of_iso (φ : V ≅ W) (z : V) : φ.hom.residueDegre
   have hb : Function.Bijective (φ.hom.residueFieldMap z) :=
     ConcreteCategory.bijective_of_isIso (C := CommRingCat) (φ.hom.residueFieldMap z)
   let _ := (φ.hom.residueFieldMap z).hom.toAlgebra
-  show Module.finrank (W.residueField (φ.hom.base z)) (V.residueField z) = 1
+  change Module.finrank (W.residueField (φ.hom.base z)) (V.residueField z) = 1
   exact Module.finrank_of_bijective_algebraMap hb
 
 /-- The fibre of an isomorphism over a point is the single preimage point. -/
@@ -140,7 +140,7 @@ theorem map_principalCycle_of_iso (φ : V ≅ W) (wv : V → ℤ) (ww : W → �
   intro y
   have hweight : (AlgebraicCycle.mapCoeff φ.hom wv ww (φ.inv.base y) : ℤ) = 1 := by
     simp [AlgebraicCycle.mapCoeff, hw (φ.inv.base y), residueDegree_eq_one_of_iso]
-  show (∑ᶠ x ∈ φ.hom.base ⁻¹' {y}, principalCycle V f x *
+  change (∑ᶠ x ∈ φ.hom.base ⁻¹' {y}, principalCycle V f x *
     (AlgebraicCycle.mapCoeff φ.hom wv ww x : ℤ)) = _
   rw [preimage_singleton_of_iso, finsum_mem_singleton, hweight, mul_one,
     ← principalCycle_functionFieldRingEquivOfIso_apply φ f (φ.inv.base y),
@@ -151,8 +151,8 @@ theorem map_principalCycle_of_iso (φ : V ≅ W) (wv : V → ℤ) (ww : W → �
 theorem map_principalCycle_rationalFunctions_of_iso (φ : V ≅ W) (wv : V → ℤ) (ww : W → ℤ)
     (hw : ∀ z : V, wv z = ww (φ.hom.base z)) (g : rationalFunctions V) :
     AlgebraicCycle.map φ.hom wv ww
-        (principalCycle V ((rationalFunctionsEquivFunctionField V).1 g)) =
-      principalCycle W ((rationalFunctionsEquivFunctionField W).1
+        (principalCycle V ((rationalFunctionsEquivFunctionField V).val g)) =
+      principalCycle W ((rationalFunctionsEquivFunctionField W).val
         (rationalFunctionsRingEquivOfIso φ g)) := by
   rw [rationalFunctionsEquivFunctionField_rationalFunctionsRingEquivOfIso]
   exact map_principalCycle_of_iso φ wv ww hw _

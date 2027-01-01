@@ -189,7 +189,7 @@ noncomputable def tildeHomogeneousHom :
       (fun _ _ hab => pullback_tilde_homogeneous_ext (homogeneousPart 𝒜 F)
         (gradedGmAction 𝒜).action.smul.left fun n m => hab ⟨n, m⟩)
       (fun i => gradedDescentMorphism_homogeneous 𝒜 (homogeneousPart 𝒜 F) i.2)
-      (fun i => (mem_homogeneousPart_iff 𝒜 F i.1 (i.2 : sectionsModuleOf 𝒜 F)).mp i.2.2))
+      (fun i => (mem_homogeneousPart_iff 𝒜 F i.1 (i.2 : sectionsModuleOf 𝒜 F)).mp i.2.property))
 
 /-- **Stacks Project, Tag 0EKL.** For a `𝐆ₘ`-equivariant quasi-coherent module `F` on
 `X = Spec A` and `M = Γ(X, F)` with its canonical grading, the canonical comparison `M~ ⟶ F` is

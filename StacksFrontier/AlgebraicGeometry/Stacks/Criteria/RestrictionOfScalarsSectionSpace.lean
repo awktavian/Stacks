@@ -171,10 +171,10 @@ noncomputable def prodIsoPullbackOfIsTerminal {C : Type u₁} [Category.{v} C] {
   inv := prod.lift (pullback.fst base g) (pullback.snd base g)
   hom_inv_id := by
     apply prod.hom_ext <;>
-      simp [pullback.lift_fst, pullback.lift_snd]
+      simp
   inv_hom_id := by
     apply pullback.hom_ext <;>
-      simp [pullback.lift_fst, pullback.lift_snd]
+      simp
 
 /-- **The comparison of a fibre product over a final object with the product is compatible with
 base change in the first factor.** This is the single computation behind the naturality of
@@ -188,7 +188,7 @@ theorem prodIsoPullbackOfIsTerminal_hom_comp_map {C : Type u₁} [Category.{v} C
         pullback.map (f ≫ base) g base g f (𝟙 Y) (𝟙 Q) eq₁ eq₂ =
       prod.map f (𝟙 Y) ≫ (prodIsoPullbackOfIsTerminal hQ base g).hom := by
   apply pullback.hom_ext <;>
-    simp [pullback.lift_fst, pullback.lift_snd, pullback.lift_fst_assoc]
+    simp
 
 /-! ### The restriction of scalars over the final algebraic space -/
 
@@ -257,7 +257,7 @@ noncomputable def sectionsOverOfRestrictionPair (T : BigFppfOver B U hU)
 @[simp]
 theorem sectionsOverOfRestrictionPair_coe (T : BigFppfOver B U hU)
     (p : RestrictionPair B U hU (toCover B U hU Z W hW w) (toBase B U hU Z) (yoneda.obj T)) :
-    (sectionsOverOfRestrictionPair B U hU Z W hW w T p).1 =
+    (sectionsOverOfRestrictionPair B U hU Z W hW w T p).val =
       (prodIsoPullbackOfIsTerminal (terminalSpaceObjIsTerminal B U hU) p.base
         (toBase B U hU Z).hom).hom ≫ p.lift :=
   rfl
@@ -269,10 +269,10 @@ theorem comp_eq_pullback_snd_of_sectionsOver (T : BigFppfOver B U hU)
     (σ : SectionsOver B U hU Z T W w) :
     ((prodIsoPullbackOfIsTerminal (terminalSpaceObjIsTerminal B U hU)
           ((terminalSpaceObjIsTerminal B U hU).from (yoneda.obj T))
-          (toBase B U hU Z).hom).inv ≫ σ.1) ≫ (toCover B U hU Z W hW w).hom =
+          (toBase B U hU Z).hom).inv ≫ σ.val) ≫ (toCover B U hU Z W hW w).hom =
       pullback.snd ((terminalSpaceObjIsTerminal B U hU).from (yoneda.obj T))
         (toBase B U hU Z).hom :=
-  (Category.assoc _ _ _).trans ((congrArg _ σ.2).trans (prod.lift_snd _ _))
+  (Category.assoc _ _ _).trans ((congrArg _ σ.property).trans (prod.lift_snd _ _))
 
 /-- **The pair attached to a section.** Its first component is the unique morphism to the final
 object, which carries no information. -/
@@ -282,7 +282,7 @@ noncomputable def restrictionPairOfSectionsOver (T : BigFppfOver B U hU)
   ⟨(terminalSpaceObjIsTerminal B U hU).from (yoneda.obj T),
     (prodIsoPullbackOfIsTerminal (terminalSpaceObjIsTerminal B U hU)
         ((terminalSpaceObjIsTerminal B U hU).from (yoneda.obj T))
-        (toBase B U hU Z).hom).inv ≫ σ.1,
+        (toBase B U hU Z).hom).inv ≫ σ.val,
     comp_eq_pullback_snd_of_sectionsOver B U hU Z W hW w T σ⟩
 
 /-- **A pair for the restriction of scalars over the final algebraic space is a section.** The
@@ -306,7 +306,7 @@ noncomputable def restrictionPairEquivSectionsOver (T : BigFppfOver B U hU) :
           (toBase B U hU Z).hom).hom =
           (pullback.congrHom hbase rfl).hom := by
       apply pullback.hom_ext <;>
-        simp [pullback.lift_fst, pullback.lift_snd]
+        simp
     exact (Category.assoc _ _ _).symm.trans (congrArg (fun m => m ≫ p.lift) h)
   right_inv σ := Subtype.ext (Iso.hom_inv_id_assoc _ _)
 
@@ -332,9 +332,9 @@ and one `congrArg` suffice, where a rewrite along
 theorem sectionsOverOfRestrictionPair_restrict {T T' : BigFppfOver B U hU} (f : T' ⟶ T)
     (p : RestrictionPair B U hU (toCover B U hU Z W hW w) (toBase B U hU Z) (yoneda.obj T)) :
     (sectionsOverOfRestrictionPair B U hU Z W hW w T'
-        (RestrictionPair.restrict (yoneda.map f) p)).1 =
+        (RestrictionPair.restrict (yoneda.map f) p)).val =
       prod.map (yoneda.map f) (𝟙 (yoneda.obj Z)) ≫
-        (sectionsOverOfRestrictionPair B U hU Z W hW w T p).1 :=
+        (sectionsOverOfRestrictionPair B U hU Z W hW w T p).val :=
   (Category.assoc _ _ _).symm.trans
     ((congrArg (fun m => m ≫ p.lift)
         (prodIsoPullbackOfIsTerminal_hom_comp_map (terminalSpaceObjIsTerminal B U hU)

@@ -111,10 +111,10 @@ private theorem comp_factorizationIso_hom_app {𝒵 𝒴₁ 𝒴₂ 𝒳 : Type*
       c₂.hom.app M ≫ φ₂s.map (αψ₂.hom.app M) ≫ (Iso.refl φ₂s).hom.app (Lψ₂.obj M) := by
   simp [← Functor.map_comp_assoc]
 
-variable {X : AlgebraicGeometry.RingedTopos.{vX, uX, wX}}
-    {Z : AlgebraicGeometry.RingedTopos.{vZ, uZ, wZ}}
-    {Y₁ : AlgebraicGeometry.RingedTopos.{vA, uA, wA}}
-    {Y₂ : AlgebraicGeometry.RingedTopos.{vB, uB, wB}}
+variable {X : AlgebraicGeometry.RingedSite.{uX, vX, wX}}
+    {Z : AlgebraicGeometry.RingedSite.{uZ, vZ, wZ}}
+    {Y₁ : AlgebraicGeometry.RingedSite.{uA, vA, wA}}
+    {Y₂ : AlgebraicGeometry.RingedSite.{uB, vB, wB}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{wX} RingCat.{wX})]
   [Z.J.HasSheafCompose (forget₂ CommRingCat.{wZ} RingCat.{wZ})]
   [Y₁.J.HasSheafCompose (forget₂ CommRingCat.{wA} RingCat.{wA})]
@@ -267,7 +267,7 @@ instance isContinuous_representedSchemeBaseChange_comp_inverse :
 /-- Base change of schemes along `g` is continuous, with the topologies spelled as the projections
 of the ringed sites the direct images of `representedReindexHom` and
 `representedSchemeBaseChangeHom` are stated at. -/
-instance isContinuous_representedSchemeBaseChange_ringedSite :
+theorem isContinuous_representedSchemeBaseChange_ringedSite :
     (representedSchemeBaseChange B S hS g).IsContinuous
       (Stacks.SheafOfModules.siteRingedSite (representedSchemeSmallEtaleTopology B S hS T)
         (representedSchemeCommRingStructureSheaf B S hS T)).J
@@ -275,9 +275,12 @@ instance isContinuous_representedSchemeBaseChange_ringedSite :
         T'.left.property).J :=
   isContinuous_representedSchemeBaseChange B S hS g
 
+attribute [local instance]
+  AlgebraicGeometry.Space.isContinuous_representedSchemeBaseChange_ringedSite
+
 /-- The inverse of the comparison of Stacks 04M0 is continuous, with the topology of the scheme
 spelled as the projection of its small étale ringed site. -/
-instance isContinuous_representedSmallEtaleEquivalence_inverse_ringedSite
+theorem isContinuous_representedSmallEtaleEquivalence_inverse_ringedSite
     (U : BigFppfOver B S hS) :
     (representedSmallEtaleEquivalence B S hS U).inverse.IsContinuous
       (_root_.AlgebraicGeometry.smallEtaleRingedSite (associatedBigEtaleSite B) U.left.obj
@@ -285,6 +288,9 @@ instance isContinuous_representedSmallEtaleEquivalence_inverse_ringedSite
       (SmallEtale.topology B S hS (yoneda.obj U)) :=
   inferInstanceAs ((representedSmallEtaleEquivalence B S hS U).inverse.IsContinuous
     (representedSchemeSmallEtaleTopology B S hS U) (SmallEtale.topology B S hS (yoneda.obj U)))
+
+attribute [local instance]
+  AlgebraicGeometry.Space.isContinuous_representedSmallEtaleEquivalence_inverse_ringedSite
 
 /-- **The geometric direct images of the two routes round the square of `g` agree.**  On sheaves
 of sets on the small étale site of `yoneda.obj T'`, the direct image of Stacks 03G8 along `φ`
@@ -318,7 +324,7 @@ private theorem pushforward_map_fSharpSet_apply
       (fSharpSet (smallEtaleRingedToposModulesHom B S hS (representedSpaceMap B S hS g)))) y =
       (Sheaf.sectionsFunctor _
         (Opposite.op ((representedSmallEtaleEquivalence B S hS T).inverse.obj W.unop))).map
-        ((AlgebraicGeometry.RingedTopos.forgetRing _).map
+        ((AlgebraicGeometry.RingedSite.forgetRing _).map
           (smallEtaleRingedToposHom B S hS (representedSpaceMap B S hS g)).fSharp) y :=
     congrArg (fun f => (Sheaf.sectionsFunctor _ W).map
       ((representedReindexHom B S hS T).toToposHom.pushforward.map f) y)
@@ -358,7 +364,7 @@ private theorem chartRanIso_apply_fSharp (V : SmallEtale B S hS (yoneda.obj T)) 
             (Sheaf.ringSheaf (Stacks.SheafOfModules.Tensor.ringSheaf
               (smallEtaleRingedTopos B S hS ⟨yoneda.obj T', isAlgebraicSpace_yoneda B S hS T'⟩).O)))
       ((Sheaf.sectionsFunctor _ (Opposite.op V)).map
-        ((AlgebraicGeometry.RingedTopos.forgetRing _).map
+        ((AlgebraicGeometry.RingedSite.forgetRing _).map
           (smallEtaleRingedToposHom B S hS (representedSpaceMap B S hS g)).fSharp) y) =
       (smallBaseChangeSharp B S hS (representedSpaceMap B S hS g) hg).hom.app
         (Opposite.op V) y := by

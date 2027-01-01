@@ -73,8 +73,8 @@ theorem changeBigSiteCompComparison_app_composable (T : BigFppfOver B S hS)
       ((changeBigSite B B' h S hS).map G.source).hom
       ((changeBigSite B B' h S hS).map G.target).hom).obj
       (op ((inclusionOver h S hS).obj T)))
-    (hfst : p'.1.1 = changeBigSiteSectionEquiv B B' h S hS G.arrows T p.1.1)
-    (hsnd : p'.1.2 = changeBigSiteSectionEquiv B B' h S hS G.arrows T p.1.2) :
+    (hfst : p'.val.1 = changeBigSiteSectionEquiv B B' h S hS G.arrows T p.val.1)
+    (hsnd : p'.val.2 = changeBigSiteSectionEquiv B B' h S hS G.arrows T p.val.2) :
     (changeBigSiteCompComparison B B' h S hS G).hom.app
         (op ((inclusionOver h S hS).obj T))
         ((composableToPullback ((changeBigSite B B' h S hS).map G.source).hom

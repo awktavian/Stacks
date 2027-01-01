@@ -56,6 +56,8 @@ image (`AlgebraicGeometry.CurveFamily.isStableCurveFamily_of_range_subset_image_
 * [Stacks Project, Tag 0E6F](https://stacks.math.columbia.edu/tag/0E6F)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -134,7 +136,7 @@ theorem exists_contraction_baseChangeAlong_of_le {X Y' : CurveFamily B hZ}
     (e : Y'.base ⟶ X.base) {T : AlgebraicSpaces B integerBase hZ} {pXU' : T ⟶ X.total}
     {fXU' : T ⟶ schemeSpace Y'.base}
     (sqXU' : IsPullback pXU' fXU' X.toBase (schemeSpaceMap e)) (h' : T ⟶ Y'.total)
-    (hh' : h' ≫ Y'.toBase = fXU') {Wn : Y'.base.left.1.Opens}
+    (hh' : h' ≫ Y'.toBase = fXU') {Wn : Y'.base.left.obj.Opens}
     (hover : IsUniversalStructureContractionOver (X.ofIsPullback B hZ e pXU' fXU' sqXU') Y' rfl
       h' Wn)
     {W₁ : BigFppfOver B integerBase hZ} (j : W₁ ⟶ Y'.base)
@@ -188,9 +190,9 @@ theorem exists_contraction_baseChangeAlong_of_le {X Y' : CurveFamily B hZ}
 `ū : Spec κ(s) ⟶ U` lift the residue field of `s` along `e : U ⟶ S` and land in an open `O` of
 `U`. Every field-valued point of `S` meeting `s` is the image of a field-valued point of `O`. -/
 private theorem exists_map_eq_of_mem_range_residueField {S U : BigFppfOver B integerBase hZ}
-    {s : S.left.1} (e : U ⟶ S) (ū : (residueFieldValuedPoint B hZ S s).siteObject ⟶ U)
-    (hū : ū ≫ e = (residueFieldValuedPoint B hZ S s).value) (O : U.left.1.Opens)
-    (hO : B.Contains O.toScheme) (hūO : ∀ y, ū.left.1 y ∈ O)
+    {s : S.left.obj} (e : U ⟶ S) (ū : (residueFieldValuedPoint B hZ S s).siteObject ⟶ U)
+    (hū : ū ≫ e = (residueFieldValuedPoint B hZ S s).value) (O : U.left.obj.Opens)
+    (hO : B.Contains O.toScheme) (hūO : ∀ y, ū.left.hom y ∈ O)
     (p : Space.FieldValuedPoint B integerBase hZ (schemeSpace S).obj)
     (hp : s ∈ Set.range ((𝒯).map (p.value : p.siteObject ⟶ S))) :
     ∃ p' : Space.FieldValuedPoint B integerBase hZ (schemeSpace (ofScheme O.toScheme hO)).obj,
@@ -199,14 +201,14 @@ private theorem exists_map_eq_of_mem_range_residueField {S U : BigFppfOver B int
   let p₀ := residueFieldValuedPoint B hZ S s
   obtain ⟨w₀, hw₀⟩ : ∃ w : p₀.siteObject ⟶ S, w = p₀.value := ⟨_, rfl⟩
   have hūw : ū ≫ e = w₀ := hū.trans hw₀.symm
-  have hw₀𝒯 : (𝒯).map w₀ = S.left.1.fromSpecResidueField s := by
+  have hw₀𝒯 : (𝒯).map w₀ = S.left.obj.fromSpecResidueField s := by
     rw [hw₀]
     rfl
   let W₁ : BigFppfOver B integerBase hZ := ofScheme O.toScheme hO
   let j : W₁ ⟶ U := homOfScheme O.ι
   obtain ⟨wp, hwp⟩ : ∃ w : p.siteObject ⟶ S, w = p.value := ⟨_, rfl⟩
   obtain ⟨y, hy⟩ := hp
-  let t : Spec (.of p.carrier) ⟶ S.left.1 := (𝒯).map wp
+  let t : Spec (.of p.carrier) ⟶ S.left.obj := (𝒯).map wp
   have hsubK : Subsingleton (Spec (.of p.carrier)) := inferInstance
   have hyt : t.base (IsLocalRing.closedPoint p.carrier) = s := by
     have e1 : t.base (IsLocalRing.closedPoint p.carrier) = ((𝒯).map p.value).base y := by
@@ -219,7 +221,7 @@ private theorem exists_map_eq_of_mem_range_residueField {S U : BigFppfOver B int
     apply hom_ext_of_map_eq
     rw [Functor.map_comp, hw₀𝒯]
     exact hr
-  let r' : (𝒯).obj p.siteObject ⟶ U.left.1 := (𝒯).map (rS ≫ ū)
+  let r' : (𝒯).obj p.siteObject ⟶ U.left.obj := (𝒯).map (rS ≫ ū)
   have hsub : Set.range r'.base ⊆ Set.range O.ι.base := by
     rw [Scheme.Opens.range_ι]
     rintro _ ⟨z, rfl⟩
@@ -229,7 +231,7 @@ private theorem exists_map_eq_of_mem_range_residueField {S U : BigFppfOver B int
   have hval : (homOfScheme lft : p.siteObject ⟶ W₁) ≫ j ≫ e = wp := by
     apply hom_ext_of_map_eq
     rw [Functor.map_comp, Functor.map_comp, ← Category.assoc]
-    show (lft ≫ O.ι) ≫ _ = _
+    change (lft ≫ O.ι) ≫ _ = _
     rw [hlft, ← Functor.map_comp, Category.assoc, hūw, hrS]
   exact exists_map_eq_of_comp_eq (j ≫ e) p (homOfScheme lft) (hval.trans hwp)
 
@@ -237,16 +239,17 @@ private theorem exists_map_eq_of_mem_range_residueField {S U : BigFppfOver B int
 isomorphism on residue fields at the closed point. Every morphism `Spec κ(v) ⟶ U` sending the
 closed point to the image of the closed point under `ū` factors through `ū`. -/
 private theorem exists_comp_eq_of_isIso_residueFieldMap {S U V : BigFppfOver B integerBase hZ}
-    {s : S.left.1} (ū : (residueFieldValuedPoint B hZ S s).siteObject ⟶ U)
-    (hres : IsIso (ū.left.1.residueFieldMap (IsLocalRing.closedPoint (S.left.1.residueField s))))
-    {v : V.left.1} (k : (residueFieldValuedPoint B hZ V v).siteObject ⟶ U)
-    (hk : ((𝒯).map k).base (IsLocalRing.closedPoint (V.left.1.residueField v)) =
-      ū.left.1 (IsLocalRing.closedPoint (S.left.1.residueField s))) :
+    {s : S.left.obj} (ū : (residueFieldValuedPoint B hZ S s).siteObject ⟶ U)
+    (hres : IsIso
+        (ū.left.hom.residueFieldMap (IsLocalRing.closedPoint (S.left.obj.residueField s))))
+    {v : V.left.obj} (k : (residueFieldValuedPoint B hZ V v).siteObject ⟶ U)
+    (hk : ((𝒯).map k).base (IsLocalRing.closedPoint (V.left.obj.residueField v)) =
+      ū.left.hom (IsLocalRing.closedPoint (S.left.obj.residueField s))) :
     ∃ r : (residueFieldValuedPoint B hZ V v).siteObject ⟶
       (residueFieldValuedPoint B hZ S s).siteObject, r ≫ ū = k := by
   let p₀ := residueFieldValuedPoint B hZ S s
-  let pt : p₀.siteObject.left.1 := IsLocalRing.closedPoint (S.left.1.residueField s)
-  let t : Spec (.of (V.left.1.residueField v)) ⟶ U.left.1 := (𝒯).map k
+  let pt : p₀.siteObject.left.obj := IsLocalRing.closedPoint (S.left.obj.residueField s)
+  let t : Spec (.of (V.left.obj.residueField v)) ⟶ U.left.obj := (𝒯).map k
   obtain ⟨d, hd⟩ := Scheme.exists_comp_fromSpecResidueField_eq_of_closedPoint t hk
   have := hres
   let ι₀ := Space.residueFieldObjectMap B integerBase hZ p₀.siteObject U ū pt
@@ -254,8 +257,8 @@ private theorem exists_comp_eq_of_isIso_residueFieldMap {S U V : BigFppfOver B i
   let rP := Space.residueFieldMap B integerBase hZ p₀.siteObject pt
     (B.residueField_spec_contains p₀.siteObject.left.property pt)
   have hcompι := Space.residueFieldObjectMap_comp B integerBase hZ p₀.siteObject U ū pt
-  have e₁ : (inv ι₀ ≫ rP) ≫ ū = Space.residueFieldMap B integerBase hZ U (ū.left.1 pt)
-      (B.residueField_spec_contains U.left.property (ū.left.1 pt)) := by
+  have e₁ : (inv ι₀ ≫ rP) ≫ ū = Space.residueFieldMap B integerBase hZ U (ū.left.hom pt)
+      (B.residueField_spec_contains U.left.property (ū.left.hom pt)) := by
     rw [Category.assoc, ← hcompι, IsIso.inv_hom_id_assoc]
   refine ⟨homOfScheme (d ≫ (𝒯).map (inv ι₀ ≫ rP)), ?_⟩
   apply hom_ext_of_map_eq
@@ -265,7 +268,7 @@ private theorem exists_comp_eq_of_isIso_residueFieldMap {S U V : BigFppfOver B i
 
 /-- **Affine étale scheme charts.** Every family of curves has, at every point of its base, an
 étale scheme chart whose source is affine. -/
-private theorem exists_isAffine_etale_schemeChart (Y : CurveFamily B hZ) (y : Y.base.left.1) :
+private theorem exists_isAffine_etale_schemeChart (Y : CurveFamily B hZ) (y : Y.base.left.obj) :
     ∃ (Uc Zc : BigFppfOver B integerBase hZ) (φ : Uc ⟶ Y.base) (pc : schemeSpace Zc ⟶ Y.total)
       (qc : Zc ⟶ Uc), IsAffine ((𝒯).obj Uc) ∧ Etale ((𝒯).map φ) ∧
       IsPullback pc (schemeSpaceMap qc) Y.toBase (schemeSpaceMap φ) ∧
@@ -296,9 +299,10 @@ private theorem exists_isAffine_etale_schemeChart (Y : CurveFamily B hZ) (y : Y.
 over the image of the closed point under `ū`. The fibre of the chart at `uc` has bijective
 global functions and no rational tails or bridges. -/
 private theorem exists_isPullback_bijective_appTop_of_isStableCurveFamily_fibre
-    {S : BigFppfOver B integerBase hZ} {s : S.left.1} {Y' : CurveFamily B hZ}
+    {S : BigFppfOver B integerBase hZ} {s : S.left.obj} {Y' : CurveFamily B hZ}
     (ū : (residueFieldValuedPoint B hZ S s).siteObject ⟶ Y'.base)
-    (hres : IsIso (ū.left.1.residueFieldMap (IsLocalRing.closedPoint (S.left.1.residueField s))))
+    (hres : IsIso
+        (ū.left.hom.residueFieldMap (IsLocalRing.closedPoint (S.left.obj.residueField s))))
     {G : BigFppfOver B integerBase hZ} {tG : G ⟶ (residueFieldValuedPoint B hZ S s).siteObject}
     {jG : schemeSpace G ⟶ Y'.total}
     (sqG₀ : IsPullback jG (schemeSpaceMap tG) Y'.toBase (schemeSpaceMap ū))
@@ -308,9 +312,9 @@ private theorem exists_isPullback_bijective_appTop_of_isStableCurveFamily_fibre
     {Zc Uc : BigFppfOver B integerBase hZ} {pc : schemeSpace Zc ⟶ (Y'.baseChangeAlong j₂).total}
     {qc : Zc ⟶ Uc} {φ' : Uc ⟶ W₂}
     (sq' : IsPullback pc (schemeSpaceMap qc) (Y'.baseChangeAlong j₂).toBase (schemeSpaceMap φ'))
-    (uc : Uc.left.1)
+    (uc : Uc.left.obj)
     (huc : ((𝒯).map j₂).base (((𝒯).map φ').base uc) =
-      ū.left.1 (IsLocalRing.closedPoint (S.left.1.residueField s))) :
+      ū.left.hom (IsLocalRing.closedPoint (S.left.obj.residueField s))) :
     ∃ (C₀ : Scheme.{u}) (h₀ : C₀ ⟶ (𝒯).obj Zc)
       (g₀ : C₀ ⟶ Spec (.of (((𝒯).obj Uc).residueField uc))),
       IsPullback h₀ g₀ ((𝒯).map qc) (((𝒯).obj Uc).fromSpecResidueField uc) ∧
@@ -326,14 +330,14 @@ private theorem exists_isPullback_bijective_appTop_of_isStableCurveFamily_fibre
   have hpres := isPullback_presentation_of_factors sq' pG c rfl
   obtain ⟨-, hH0c, -, -⟩ := fibre_standing_of_isPrestableCurveFamily hY₂ hpres
   -- the point `Spec κ(uc) ⟶ Spec κ(s)` over `U`
-  have ht : ((𝒯).map (c ≫ φ' ≫ j₂)).base (IsLocalRing.closedPoint (Uc.left.1.residueField uc)) =
-      ū.left.1 (IsLocalRing.closedPoint (S.left.1.residueField s)) := by
-    have h₁ : ((𝒯).map c).base (IsLocalRing.closedPoint (Uc.left.1.residueField uc)) = uc :=
+  have ht : ((𝒯).map (c ≫ φ' ≫ j₂)).base (IsLocalRing.closedPoint (Uc.left.obj.residueField uc)) =
+      ū.left.hom (IsLocalRing.closedPoint (S.left.obj.residueField s)) := by
+    have h₁ : ((𝒯).map c).base (IsLocalRing.closedPoint (Uc.left.obj.residueField uc)) = uc :=
       Scheme.fromSpecResidueField_apply _ _
     have h₂ : ((𝒯).map (c ≫ φ' ≫ j₂)).base
-        (IsLocalRing.closedPoint (Uc.left.1.residueField uc)) =
+        (IsLocalRing.closedPoint (Uc.left.obj.residueField uc)) =
         ((𝒯).map j₂).base (((𝒯).map φ').base
-          (((𝒯).map c).base (IsLocalRing.closedPoint (Uc.left.1.residueField uc)))) := by
+          (((𝒯).map c).base (IsLocalRing.closedPoint (Uc.left.obj.residueField uc)))) := by
       simp only [Functor.map_comp]
       rfl
     rw [h₂, h₁]
@@ -419,34 +423,34 @@ private theorem exists_mem_forall_isStableCurveFamily_of_fibre {X Y' : CurveFami
     (hX : IsPrestableCurveFamily B hZ X) (e : Y'.base ⟶ X.base)
     {T : AlgebraicSpaces B integerBase hZ} {pXU' : T ⟶ X.total} {fXU' : T ⟶ schemeSpace Y'.base}
     (sqXU' : IsPullback pXU' fXU' X.toBase (schemeSpaceMap e)) (h' : T ⟶ Y'.total)
-    (hh' : h' ≫ Y'.toBase = fXU') {Wn : Y'.base.left.1.Opens}
+    (hh' : h' ≫ Y'.toBase = fXU') {Wn : Y'.base.left.obj.Opens}
     (hover : IsUniversalStructureContractionOver (X.ofIsPullback B hZ e pXU' fXU' sqXU') Y' rfl
       h' Wn)
-    {s : X.base.left.1} (ū : (residueFieldValuedPoint B hZ X.base s).siteObject ⟶ Y'.base)
-    {u : Y'.base.left.1}
-    (hu : ū.left.1 (IsLocalRing.closedPoint (X.base.left.1.residueField s)) = u) (huWn : u ∈ Wn)
-    (hres : IsIso (ū.left.1.residueFieldMap
-      (IsLocalRing.closedPoint (X.base.left.1.residueField s))))
+    {s : X.base.left.obj} (ū : (residueFieldValuedPoint B hZ X.base s).siteObject ⟶ Y'.base)
+    {u : Y'.base.left.obj}
+    (hu : ū.left.hom (IsLocalRing.closedPoint (X.base.left.obj.residueField s)) = u) (huWn : u ∈ Wn)
+    (hres : IsIso (ū.left.hom.residueFieldMap
+      (IsLocalRing.closedPoint (X.base.left.obj.residueField s))))
     {G : BigFppfOver B integerBase hZ}
     {tG : G ⟶ (residueFieldValuedPoint B hZ X.base s).siteObject} {jG : schemeSpace G ⟶ Y'.total}
     (sqG₀ : IsPullback jG (schemeSpaceMap tG) Y'.toBase (schemeSpaceMap ū))
     (hstF : IsStableCurveFamily B hZ (Y'.ofIsPullback B hZ ū jG (schemeSpaceMap tG) sqG₀)) :
-    ∃ O : Y'.base.left.1.Opens, u ∈ O ∧ O ≤ Wn ∧ ∀ (F : CurveFamily B hZ) (a : F ⟶ Y'),
+    ∃ O : Y'.base.left.obj.Opens, u ∈ O ∧ O ≤ Wn ∧ ∀ (F : CurveFamily B hZ) (a : F ⟶ Y'),
       (∀ x, ((𝒯).map a.baseMap).base x ∈ O) → IsStableCurveFamily B hZ F := by
-  let pt : (residueFieldValuedPoint B hZ X.base s).siteObject.left.1 :=
-    IsLocalRing.closedPoint (X.base.left.1.residueField s)
+  let pt : (residueFieldValuedPoint B hZ X.base s).siteObject.left.obj :=
+    IsLocalRing.closedPoint (X.base.left.obj.residueField s)
   -- the at-worst-nodal locus of `Y'` contains `u`
   obtain ⟨ΩN, hΩN, hΩNP⟩ :=
     (isOpenCurvesLocus_isAtWorstNodal B hZ).exists_isOpen_range_subset Y'
   have huΩN : u ∈ ΩN := (hΩNP (Y'.homOfIsPullback B hZ ū jG _ sqG₀)).1 hstF.1.1 ⟨pt, hu⟩
   -- over `U₂ = Wn ∩ ΩN` the family `Y'` is prestable
-  let U₂ : Y'.base.left.1.Opens := Wn ⊓ ⟨ΩN, hΩN⟩
+  let U₂ : Y'.base.left.obj.Opens := Wn ⊓ ⟨ΩN, hΩN⟩
   have hU₂ : B.Contains U₂.toScheme :=
     Scheme.size_lt_of_isOpenImmersion U₂.ι Y'.base.left.property
   let W₂ : BigFppfOver B integerBase hZ := ofScheme U₂.toScheme hU₂
   let j₂ : W₂ ⟶ Y'.base := homOfScheme U₂.ι
   have hj₂ : IsOpenImmersion ((𝒯).map j₂) := inferInstanceAs (IsOpenImmersion U₂.ι)
-  have hj₂W : ∀ y, ((𝒯).map j₂).base y ∈ U₂ := fun y => y.2
+  have hj₂W : ∀ y, ((𝒯).map j₂).base y ∈ U₂ := fun y => y.property
   let Y₂ := Y'.baseChangeAlong j₂
   have sqY₂ := AlgebraicSpaces.isPullback_fiberProduct B integerBase hZ Y'.toBase
     (schemeSpaceMap j₂)
@@ -474,7 +478,7 @@ private theorem exists_mem_forall_isStableCurveFamily_of_fibre {X Y' : CurveFami
       sq' uc ((congrArg (fun z => ((𝒯).map j₂).base z) huc).trans hu.symm))
   -- the image `O` of `Ω` in `U`
   refine ⟨⟨((𝒯).map j₂).base '' (Ω : Set ((𝒯).obj Y₂.base)),
-      ((𝒯).map j₂).isOpenEmbedding.isOpenMap _ Ω.2⟩,
+      ((𝒯).map j₂).isOpenEmbedding.isOpenMap _ Ω.is_open'⟩,
     ⟨_, huΩ, congrArg (fun z => ((𝒯).map j₂).base z) huc⟩, ?_, fun F a ha =>
       isStableCurveFamily_of_forall_mem_image_of_isOpenImmersion j₂ hj₂ Ω hΩ a ha⟩
   rintro _ ⟨y, -, rfl⟩
@@ -487,7 +491,7 @@ curves of genus `g ≥ 2` and `s ∈ S`. There are an étale morphism
 `c : X ×_S W ⟶ Y` over `W` satisfying conditions (1) and (2) of Stacks 0E8A. -/
 theorem exists_local_stabilization
     {X : CurveFamily B hZ} (hX : IsPrestableCurveFamily B hZ X) {g : ℕ} (hg : 2 ≤ g)
-    (hgen : X.HasFibresOfGenus g) (s : X.base.left.1) :
+    (hgen : X.HasFibresOfGenus g) (s : X.base.left.obj) :
     ∃ (W : BigFppfOver B integerBase hZ) (φ : W ⟶ X.base), Etale ((𝒯).map φ) ∧
       s ∈ Set.range ((𝒯).map φ) ∧
       (∀ p : Space.FieldValuedPoint B integerBase hZ (schemeSpace X.base).obj,
@@ -552,14 +556,14 @@ theorem exists_local_stabilization
     (isStructureContraction_schemeSpaceMap_iff_unit a).2
       ⟨hstA.isIso_unitToPushforwardObjUnit, hstA.isZero_rightDerived_one⟩
   -- the point `u` of `U` and the fibre there
-  let pt : p₀.siteObject.left.1 := IsLocalRing.closedPoint (X.base.left.1.residueField s)
-  obtain ⟨u, hu⟩ : ∃ u : U.left.1, ū.left.1 pt = u := ⟨_, rfl⟩
-  have hpt : IsIso (p₀.siteObject.left.1.fromSpecResidueField pt) :=
-    isIso_fromSpecResidueField_of_field (X.base.left.1.residueField s) pt
-  have h𝒯 : ū.left.1 ≫ e.left.1 = X.base.left.1.fromSpecResidueField s :=
-    congrArg (fun m => m.left.1) hū
-  have hres : IsIso (ū.left.1.residueFieldMap pt) := by
-    refine isIso_residueFieldMap_left_of_isIso_residueFieldMap_comp ū.left.1 e.left.1 pt ?_
+  let pt : p₀.siteObject.left.obj := IsLocalRing.closedPoint (X.base.left.obj.residueField s)
+  obtain ⟨u, hu⟩ : ∃ u : U.left.obj, ū.left.hom pt = u := ⟨_, rfl⟩
+  have hpt : IsIso (p₀.siteObject.left.obj.fromSpecResidueField pt) :=
+    isIso_fromSpecResidueField_of_field (X.base.left.obj.residueField s) pt
+  have h𝒯 : ū.left.hom ≫ e.left.hom = X.base.left.obj.fromSpecResidueField s :=
+    congrArg (fun m => m.left.hom) hū
+  have hres : IsIso (ū.left.hom.residueFieldMap pt) := by
+    refine isIso_residueFieldMap_left_of_isIso_residueFieldMap_comp ū.left.hom e.left.hom pt ?_
     rw [h𝒯]
     exact isIso_residueFieldMap_fromSpecResidueField _ s pt
   let jX : schemeSpace VX ⟶ XUf.total := ObjectProperty.homMk iXU
@@ -580,9 +584,9 @@ theorem exists_local_stabilization
   obtain ⟨Wn, huWn, hover⟩ := hasUniversalStructureContractionNear_of_hasEtaleSchemeChartAt XUf Y'
     rfl h' hc' u (hasEtaleSchemeChartAt _ _) (hasEtaleSchemeChartAt _ _) hs
   -- every point of `Spec κ(s)` maps to `u`
-  have hsub : Subsingleton (Spec (.of (X.base.left.1.residueField s))) := inferInstance
-  have hū_pt : ∀ y : p₀.siteObject.left.1, ū.left.1 y = u := fun y =>
-    (congrArg ū.left.1 (@Subsingleton.elim _ hsub y pt)).trans hu
+  have hsub : Subsingleton (Spec (.of (X.base.left.obj.residueField s))) := inferInstance
+  have hū_pt : ∀ y : p₀.siteObject.left.obj, ū.left.hom y = u := fun y =>
+    (congrArg ū.left.hom (@Subsingleton.elim _ hsub y pt)).trans hu
   -- the fibre of `Y'` at `u` is stable
   have h1F : (X.ofIsPullback B hZ w₀ qX (schemeSpaceMap vX)
       hqX₀).IsUniversalStructureContraction B hZ
@@ -597,7 +601,7 @@ theorem exists_local_stabilization
           sqG₀).isPullback_toBase_of_comp_eqToHom_refl s₂).paste_horiz sqG₀)
     refine hover T (t ≫ ū) (fun x => ?_) X'' Y'' _ fX _ fY c' S₁
       (Y'.isPullback_toBase_comp_eqToHom_refl S₂) ?_ e₂
-    · have hmem : ū.left.1 (((𝒯).map t).base x) ∈ Wn := (hū_pt _).symm ▸ huWn
+    · have hmem : ū.left.hom (((𝒯).map t).base x) ∈ Wn := (hū_pt _).symm ▸ huWn
       exact hmem
     · exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ jG) e₁).trans
         ((Category.assoc _ _ _).trans ((congrArg (pX ≫ ·) haG).trans
@@ -606,22 +610,22 @@ theorem exists_local_stabilization
     w₀ ū vX tG qX jG hqX₀ sqG₀ hX a hat h1F hstA
   obtain ⟨O, huO, hOWn, hOst⟩ := exists_mem_forall_isStableCurveFamily_of_fibre (Y' := Y') hX e
     sqXU' h' hh' hover ū hu huWn hres sqG₀ hstF
-  let U₁ : U.left.1.Opens := O
+  let U₁ : U.left.obj.Opens := O
   have huU₁ : u ∈ U₁ := huO
   have hU₁ : B.Contains U₁.toScheme := Scheme.size_lt_of_isOpenImmersion U₁.ι U.left.property
   let W₁ : BigFppfOver B integerBase hZ := ofScheme U₁.toScheme hU₁
   let j : W₁ ⟶ U := homOfScheme U₁.ι
   have hj𝒯 : (𝒯).map j = U₁.ι := rfl
-  have hjW : ∀ y, ((𝒯).map j).base y ∈ U₁ := fun y => y.2
+  have hjW : ∀ y, ((𝒯).map j).base y ∈ U₁ := fun y => y.property
   refine ⟨W₁, j ≫ e, ?_, ?_, ?_, ?_⟩
   · rw [Functor.map_comp, hj𝒯]
     have : Etale U₁.ι := inferInstance
     have := he
     exact Etale.etale_comp ((𝒯).map e) (f := U₁.ι)
   · refine ⟨⟨u, huU₁⟩, ?_⟩
-    show ((𝒯).map e).base u = s
+    change ((𝒯).map e).base u = s
     rw [← hu]
-    show (ū.left.1 ≫ e.left.1).base pt = s
+    change (ū.left.hom ≫ e.left.hom).base pt = s
     rw [h𝒯]
     exact Scheme.fromSpecResidueField_apply _ _
   · -- field-valued points over `s` lift

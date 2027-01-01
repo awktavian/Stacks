@@ -37,26 +37,26 @@ attribute [local instance 5000] SmallEtale.instHasSheafify SmallEtale.instWEqual
 
 attribute [-instance] CategoryTheory.sheafToPresheaf_isRightAdjoint
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- Sheafification of abelian presheaves on the equi-universe model of the small étale site, as
 an instance at the spelling of the ringed site, where instance search does not unfold
 `AlgebraicGeometry.Space.smallEtaleModelRingedSite` to the small site of the model. -/
-instance smallEtaleModelRingedSite_hasSheafify (X : AlgebraicSpaces B S hS) :
-    HasSheafify (smallEtaleModelRingedSite B S hS X.1 X.2).J AddCommGrpCat.{u} :=
-  inferInstanceAs (HasSheafify (smallEtaleModelTopology B S hS X.1) AddCommGrpCat.{u})
+theorem smallEtaleModelRingedSite_hasSheafify (X : AlgebraicSpaces B S hS) :
+    HasSheafify (smallEtaleModelRingedSite B S hS X.obj X.property).J AddCommGrpCat.{u} :=
+  inferInstanceAs (HasSheafify (smallEtaleModelTopology B S hS X.obj) AddCommGrpCat.{u})
+
+attribute [local instance] smallEtaleModelRingedSite_hasSheafify
 
 /-- The local isomorphisms of abelian presheaves on the equi-universe model of the small étale
 site are the locally bijective morphisms, at the spelling of the ringed site. -/
-instance smallEtaleModelRingedSite_wEqualsLocallyBijective (X : AlgebraicSpaces B S hS) :
-    (smallEtaleModelRingedSite B S hS X.1 X.2).J.WEqualsLocallyBijective AddCommGrpCat.{u} :=
-  inferInstanceAs ((smallEtaleModelTopology B S hS X.1).WEqualsLocallyBijective AddCommGrpCat.{u})
+theorem smallEtaleModelRingedSite_wEqualsLocallyBijective (X : AlgebraicSpaces B S hS) :
+    (smallEtaleModelRingedSite B S hS X.obj
+        X.property).J.WEqualsLocallyBijective AddCommGrpCat.{u} :=
+  inferInstanceAs ((smallEtaleModelTopology B S hS X.obj).WEqualsLocallyBijective AddCommGrpCat.{u})
+
+attribute [local instance] smallEtaleModelRingedSite_wEqualsLocallyBijective
 
 end AlgebraicGeometry.Space
 

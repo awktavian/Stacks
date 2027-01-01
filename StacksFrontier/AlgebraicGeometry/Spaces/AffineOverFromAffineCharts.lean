@@ -46,8 +46,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 represented by an affine scheme `W`, with `p : W ⟶ F` and `q : W ⟶ V` forming a cartesian square
 over `π`. -/
 abbrev AffineOnAffineCharts {X : AlgebraicSpaces B S hS} {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    (π : F ⟶ X.1) : Prop :=
-  ∀ V : SmallEtale B S hS X.1, IsAffineChart B S hS X.1 V →
+    (π : F ⟶ X.obj) : Prop :=
+  ∀ V : SmallEtale B S hS X.obj, IsAffineChart B S hS X.obj V →
     ∃ (W : BigAffineFppf B S hS) (p : yoneda.obj ((BigAffineFppf.inclusion B S hS).obj W) ⟶ F)
       (q : (BigAffineFppf.inclusion B S hS).obj W ⟶ V.obj.left),
       IsPullback p (yoneda.map q) π V.obj.hom
@@ -57,13 +57,13 @@ of `X` is represented by an affine scheme is affine.**  An étale morphism into 
 object of the site is an affine étale chart of `X`, so this is item (3) of
 `AlgebraicGeometry.Space.isAffineHom_tfae_of_isAlgebraicSpace`. -/
 theorem isAffineHom_of_affineChart {X : AlgebraicSpaces B S hS}
-    {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hFalg : IsAlgebraicSpace B S hS F) (π : F ⟶ X.1)
+    {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hFalg : IsAlgebraicSpace B S hS F) (π : F ⟶ X.obj)
     (h : AffineOnAffineCharts B S hS π) : IsAffineHom B S hS π := by
-  refine ((isAffineHom_tfae_of_isAlgebraicSpace B S hS π hFalg X.2).out 2 3).2 ?_
+  refine ((isAffineHom_tfae_of_isAlgebraicSpace B S hS π hFalg X.property).out 2 3).2 ?_
   intro V g hg
-  let V' : SmallEtale B S hS X.1 :=
+  let V' : SmallEtale B S hS X.obj :=
     ⟨CostructuredArrow.mk g, (isEtale_iff_presheaf_of_yoneda B S hS g).1 hg⟩
-  have hV' : IsAffineChart B S hS X.1 V' := V.property
+  have hV' : IsAffineChart B S hS X.obj V' := V.property
   obtain ⟨W, p, q, hpb⟩ := h V' hV'
   exact ⟨W, p, q, hpb⟩
 

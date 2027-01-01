@@ -43,11 +43,11 @@ chart is finitely generated. -/
 theorem fg_chartIdeal_of_isFiniteTypeOnSite
     (hIq : I.toSheafOfModules.IsQuasicoherentOnSite)
     (hIft : SheafOfModules.IsFiniteTypeOnSite I.toSheafOfModules)
-    (P : SmallEtale B S hS X.1)
-    (hP : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj P)) :
+    (P : SmallEtale B S hS X.obj)
+    (hP : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj P)) :
     (chartIdeal B S hS X I P).FG :=
   Module.Finite.iff_fg.1 (module_finite_sections_of_isFiniteTypeOnSite
-    (B := B) (S := S) (hS := hS) (F := X.1) (hF := X.2) I.toSheafOfModules hIq hIft P hP)
+    (B := B) (S := S) (hS := hS) (F := X.obj) (hF := X.property) I.toSheafOfModules hIq hIft P hP)
 
 /-- The chartwise Zariski sheaf of ideals attached to a finite type quasi-coherent sheaf of
 ideals is of finite type. -/
@@ -55,10 +55,10 @@ theorem isFiniteType_idealSheafDataOfChart
     (hIq : I.toSheafOfModules.IsQuasicoherentOnSite)
     (hIft : SheafOfModules.IsFiniteTypeOnSite I.toSheafOfModules)
     (hcart : IsCartesianOnAffineCharts I.toSheafOfModules)
-    (A : SmallEtale B S hS X.1) :
+    (A : SmallEtale B S hS X.obj) :
     (idealSheafDataOfChart B S hS X I hcart A).IsFiniteType :=
   fun V => Ideal.FG.map (fg_chartIdeal_of_isFiniteTypeOnSite B S hS X I hIq hIft
-    (openChart B S hS X.1 A V.1) V.2) _
+    (openChart B S hS X.obj A V.val) V.property) _
 
 end AlgebraicGeometry.Space
 

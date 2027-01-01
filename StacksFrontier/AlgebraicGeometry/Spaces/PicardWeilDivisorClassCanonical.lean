@@ -194,14 +194,14 @@ theorem canonicalRatioIsUnitOnGeneratingChart_of_isUnit_genericStalkCoefficient
       W.genericPoint B S hS X ∈ Set.range (pointsMap B S hS
           (yoneda.obj ((SmallEtale.toOver B S hS X).obj V)) V.obj.hom) →
       GeneratesOnChart B S hS hX L (regularMeromorphicSection B S hS hX hInt hN L hL) V →
-      ∃ w : (structurePresheaf B S hS (W.genericStalkSpace B S hS hX hdec).1).obj
+      ∃ w : (structurePresheaf B S hS (W.genericStalkSpace B S hS hX hdec).obj).obj
           (op (W.genericStalkChart B S hS hX hdec)),
         IsUnit w ∧ W.genericStalkCoefficient B S hS hX hdec L hL
             (regularMeromorphicSection B S hS hX hInt hN L hL) =
-          algebraMap ((structurePresheaf B S hS (W.genericStalkSpace B S hS hX hdec).1).obj
+          algebraMap ((structurePresheaf B S hS (W.genericStalkSpace B S hS hX hdec).obj).obj
               (op (W.genericStalkChart B S hS hX hdec)))
-            ((meromorphicFunctionSheaf B S hS (W.genericStalkSpace B S hS hX hdec).1
-              (W.genericStalkSpace B S hS hX hdec).2).obj.obj
+            ((meromorphicFunctionSheaf B S hS (W.genericStalkSpace B S hS hX hdec).obj
+              (W.genericStalkSpace B S hS hX hdec).property).obj.obj
                 (op (W.genericStalkChart B S hS hX hdec))) w) :
     CanonicalRatioIsUnitOnGeneratingChart B S hS hX hdec hInt hN := by
   intro L hL W V hmem hgen

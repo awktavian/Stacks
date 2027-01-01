@@ -50,8 +50,6 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 section
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 /-- The associated-module functor of a represented algebraic space preserves monomorphisms: it
 is the étale associated-module functor, left exact by [Stacks, Tag 08H8], followed by an
 equivalence. -/

@@ -402,9 +402,9 @@ public def firstOrderThickeningKernelEquiv (W : (Opens ↑T.scheme)ᵒᵖ) :
     ↑((dpDifferentialsModules T Y f).obj W) ≃+
       RingHom.ker (((firstOrderThickeningProj T Y f).app W).hom) where
   toFun ω := ⟨sqZeroExtMk 0 ω, RingHom.mem_ker.mpr rfl⟩
-  invFun x := sqZeroExtSnd x.1
+  invFun x := sqZeroExtSnd x.val
   left_inv _ := rfl
-  right_inv x := Subtype.ext (sqZeroExt_ext (RingHom.mem_ker.mp x.2).symm rfl)
+  right_inv x := Subtype.ext (sqZeroExt_ext (RingHom.mem_ker.mp x.property).symm rfl)
   map_add' _ _ := Subtype.ext (sqZeroExt_ext (add_zero (0 : ↑(T.scheme.sheaf.obj.obj W))).symm rfl)
 
 /-- **The difference of the two maps `𝒪_T → 𝒪_{T'}` is the universal divided power derivation

@@ -110,10 +110,6 @@ open Stacks.SheafOfModules.TensorStalkRingedSpace
 open scoped Stacks.GradedLocalization
 open scoped TensorProduct
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-  Stacks.SheafOfModules.TensorSheafification.structureSheaf ModuleCat.restrictScalars
-attribute [local instance_reducible] ProjectiveSpectrum.top
-
 universe u w
 
 variable {S : Type u} {σ : Type w} [CommRing S] [SetLike σ S] [AddSubgroupClass σ S]
@@ -148,20 +144,15 @@ public noncomputable def twistTensorSections (n : ℕ) (m : ℤ)
     := by
     exact ((sheafCompose J (forget₂ CommRingCat.{u} RingCat.{u})).obj
       (ProjectiveSpectrum.Proj.structureSheaf 𝒮)).property
-  letI : MonoidalCategory
-      (PresheafOfModules.{u}
-        (Stacks.SheafOfModules.TensorSheafification.structureSheaf O hO).obj) :=
-    PresheafOfModules.monoidalCategory (R := O)
-  exact (Stacks.SheafOfModules.TensorSheafification.toSheafify O hO
-    ((twistingSheaf 𝒮 (n : ℤ)).val ⊗ (twistSheafOfModules 𝒮 F m).val)).app (op ⊤)
-      (s ⊗ₜ[(O.obj (op ⊤))] t)
+  exact Stacks.SheafOfModules.tensorSectionsAt O hO (op ⊤) (twistingSheaf 𝒮 (n : ℤ))
+    (twistSheafOfModules 𝒮 F m) s t
 
 private theorem twistTensorSections_add_left (n : ℕ) (m : ℤ)
     (s₁ s₂ : twistGlobalSections 𝒮 n)
     (t : (twistSheafOfModules 𝒮 F m).val.obj (op ⊤)) :
     twistTensorSections 𝒮 F n m (s₁ + s₂) t =
       twistTensorSections 𝒮 F n m s₁ t + twistTensorSections 𝒮 F n m s₂ t := by
-  simp only [twistTensorSections, TensorProduct.add_tmul]
+  simp only [twistTensorSections, Stacks.SheafOfModules.tensorSectionsAt, TensorProduct.add_tmul]
   exact map_add _ _ _
 
 private theorem twistTensorSections_add_right (n : ℕ) (m : ℤ)
@@ -169,19 +160,19 @@ private theorem twistTensorSections_add_right (n : ℕ) (m : ℤ)
     (t₁ t₂ : (twistSheafOfModules 𝒮 F m).val.obj (op ⊤)) :
     twistTensorSections 𝒮 F n m s (t₁ + t₂) =
       twistTensorSections 𝒮 F n m s t₁ + twistTensorSections 𝒮 F n m s t₂ := by
-  simp only [twistTensorSections, TensorProduct.tmul_add]
+  simp only [twistTensorSections, Stacks.SheafOfModules.tensorSectionsAt, TensorProduct.tmul_add]
   exact map_add _ _ _
 
 private theorem twistTensorSections_zero_left (n : ℕ) (m : ℤ)
     (t : (twistSheafOfModules 𝒮 F m).val.obj (op ⊤)) :
     twistTensorSections 𝒮 F n m 0 t = 0 := by
-  simp only [twistTensorSections, TensorProduct.zero_tmul]
+  simp only [twistTensorSections, Stacks.SheafOfModules.tensorSectionsAt, TensorProduct.zero_tmul]
   exact map_zero _
 
 private theorem twistTensorSections_zero_right (n : ℕ) (m : ℤ)
     (s : twistGlobalSections 𝒮 n) :
     twistTensorSections 𝒮 F n m s 0 = 0 := by
-  simp only [twistTensorSections, TensorProduct.tmul_zero]
+  simp only [twistTensorSections, Stacks.SheafOfModules.tensorSectionsAt, TensorProduct.tmul_zero]
   exact map_zero _
 
 /-- The product of a global section of `𝒪(n)` and a global section of `ℱ(m)`, a global section of
@@ -311,24 +302,24 @@ local values. -/
 theorem multiplyTwistSections_apply (n m : ℤ)
     (U : Opens (ProjectiveSpectrum.top 𝒮))
     (s : (twistingSheaf 𝒮 n).val.obj (op U)) (t : (twistingSheaf 𝒮 m).val.obj (op U)) (x : U) :
-    (multiplyTwistSections 𝒮 n m U s t).1 x = s.1 x * t.1 x :=
+    (multiplyTwistSections 𝒮 n m U s t).val x = s.val x * t.val x :=
   Stacks.AlgebraicGeometry.TwistTensor.twistMultiplicationMap_tmul 𝒮 n m U s t x
 
 private theorem twistSectionsOn_ext {n : ℤ} {U : Opens (ProjectiveSpectrum.top 𝒮)}
-    {s t : (twistingSheaf 𝒮 n).val.obj (op U)} (h : ∀ x : U, s.1 x = t.1 x) : s = t :=
+    {s t : (twistingSheaf 𝒮 n).val.obj (op U)} (h : ∀ x : U, s.val x = t.val x) : s = t :=
   (associatedModuleSheafSectionsEquiv 𝒮 (twistGrading (S := S) 𝒮 n) U).injective
     (Subtype.ext (funext h))
 
 private theorem twistSectionsOn_cast_apply {n m : ℤ} (h : n = m)
     (U : Opens (ProjectiveSpectrum.top 𝒮)) (s : (twistingSheaf 𝒮 n).val.obj (op U)) (x : U) :
-    (cast (congrArg (fun i => ↥((twistingSheaf 𝒮 i).val.obj (op U))) h) s).1 x = s.1 x := by
+    (cast (congrArg (fun i => ↥((twistingSheaf 𝒮 i).val.obj (op U))) h) s).val x = s.val x := by
   cases h
   rfl
 
 private theorem twistSections_restrict_top_apply {k : ℤ}
     (v : (twistingSheaf 𝒮 k).val.obj (op ⊤)) (U : Opens (ProjectiveSpectrum.top 𝒮)) (x : U) :
-    ((twistingSheaf 𝒮 k).val.map (homOfLE le_top).op v).1 x =
-      v.1 ⟨x.1, show x.1 ∈ (⊤ : Opens (ProjectiveSpectrum.top 𝒮)) from trivial⟩ := rfl
+    ((twistingSheaf 𝒮 k).val.map (homOfLE le_top).op v).val x =
+      v.val ⟨x.val, show x.val ∈ (⊤ : Opens (ProjectiveSpectrum.top 𝒮)) from trivial⟩ := rfl
 
 /-- Associativity of the product of sections of twisting sheaves, with the first product given
 by any section of the right degree whose local values are the pointwise products. -/
@@ -336,7 +327,7 @@ private theorem multiplyTwistSections_assoc (a b c : ℤ) {k : ℤ} (hk : k = a 
     (U : Opens (ProjectiveSpectrum.top 𝒮))
     (s : (twistingSheaf 𝒮 a).val.obj (op U)) (t : (twistingSheaf 𝒮 b).val.obj (op U))
     (u : (twistingSheaf 𝒮 c).val.obj (op U)) (v : (twistingSheaf 𝒮 k).val.obj (op U))
-    (hv : ∀ x : U, v.1 x = s.1 x * t.1 x) :
+    (hv : ∀ x : U, v.val x = s.val x * t.val x) :
     HEq (multiplyTwistSections 𝒮 k c U v u)
       (multiplyTwistSections 𝒮 a (b + c) U s (multiplyTwistSections 𝒮 b c U t u)) := by
   have hdeg : k + c = a + (b + c) := by rw [hk]; ring
@@ -350,7 +341,7 @@ private theorem multiplyTwistSections_assoc (a b c : ℤ) {k : ℤ} (hk : k = a 
 every twisting sheaf. -/
 private theorem multiplyTwistSections_one (b : ℤ) {k : ℤ} (hk : k = 0)
     (U : Opens (ProjectiveSpectrum.top 𝒮))
-    (v : (twistingSheaf 𝒮 k).val.obj (op U)) (hv : ∀ x : U, v.1 x = 1)
+    (v : (twistingSheaf 𝒮 k).val.obj (op U)) (hv : ∀ x : U, v.val x = 1)
     (u : (twistingSheaf 𝒮 b).val.obj (op U)) :
     HEq (multiplyTwistSections 𝒮 k b U v u) u := by
   have hdeg : k + b = b := by rw [hk]; ring
@@ -442,15 +433,14 @@ theorem pureTensorSection_hom_ext
       f.val.app (op U) (pureTensorSection 𝒮 M N U x y) =
         g.val.app (op U) (pureTensorSection 𝒮 M N U x y)) :
     f = g := by
-  apply ((Stacks.SheafOfModules.TensorSheafification.sheafifyAdjunction (projStructureRing 𝒮)
-    (projStructureRingIsSheaf 𝒮)).homEquiv _ P).injective
+  apply ((Stacks.SheafOfModules.Invertible.structureSheafificationAdjunction
+    (projStructureRing 𝒮) (projStructureRingIsSheaf 𝒮)).homEquiv _ P).injective
   apply PresheafOfModules.hom_ext
   intro U
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro z
-  induction z using TensorProduct.induction_on with
-  | zero => exact (map_zero _).trans (map_zero _).symm
+  induction z using TensorProduct.inductionOn with
   | tmul x y => exact h U.unop x y
   | add z₁ z₂ h₁ h₂ => exact (map_add _ z₁ z₂).trans ((congrArg₂ (· + ·) h₁ h₂).trans
       (map_add _ z₁ z₂).symm)
@@ -512,7 +502,7 @@ theorem twistSheafMultiplicationMap_pureTensorSection (n m : ℤ)
       ⟨((AlgebraicGeometry.Proj 𝒮).toRingedSpace).presheaf,
         ((AlgebraicGeometry.Proj 𝒮).toRingedSpace).IsSheaf⟩)).map
       (((𝟙 F), (twistMultiplicationMap 𝒮 n m)) : (_, _) ⟶ (_, _)))).val.app (op U)
-  show f₄ (f₃ (f₂ ((tensorProductAssociator (projStructureRing 𝒮)
+  change f₄ (f₃ (f₂ ((tensorProductAssociator (projStructureRing 𝒮)
     (projStructureRingIsSheaf 𝒮) (L n) F (L m)).inv.val.app (op U)
     (pureTensorSection 𝒮 (L n) (twistSheafOfModules 𝒮 F m) U a
       (pureTensorSection 𝒮 F (L m) U b c))))) = _
@@ -678,7 +668,7 @@ private theorem multiplyByGlobalSection_pure (n m : ℤ)
       pureTensorSection 𝒮 F (twistingSheaf 𝒮 (n + m)) U b
         (multiplyTwistSections 𝒮 n m U
           ((twistingSheaf 𝒮 n).val.map (homOfLE le_top).op s) c) := by
-  show (twistSheafMultiplicationMap 𝒮 F n m).val.app (op U)
+  change (twistSheafMultiplicationMap 𝒮 F n m).val.app (op U)
     ((tensorInsertHom 𝒮 (twistingSheaf 𝒮 n) (twistSheafOfModules 𝒮 F m)
       (globalSectionHom 𝒮 (twistingSheaf 𝒮 n) s)).val.app (op U)
       (pureTensorSection 𝒮 F (twistingSheaf 𝒮 m) U b c)) = _
@@ -698,7 +688,7 @@ private theorem multiplyByGlobalSection_top (n m : ℤ)
     (multiplyByGlobalSection 𝒮 F n m s).val.app (op ⊤) t =
       (twistSheafMultiplicationMap 𝒮 F n m).val.app (op ⊤)
         (pureTensorSection 𝒮 (twistingSheaf 𝒮 n) (twistSheafOfModules 𝒮 F m) ⊤ s t) := by
-  show (twistSheafMultiplicationMap 𝒮 F n m).val.app (op ⊤)
+  change (twistSheafMultiplicationMap 𝒮 F n m).val.app (op ⊤)
     ((tensorInsertHom 𝒮 (twistingSheaf 𝒮 n) (twistSheafOfModules 𝒮 F m)
       (globalSectionHom 𝒮 (twistingSheaf 𝒮 n) s)).val.app (op ⊤) t) = _
   refine Eq.trans (congrArg (fun z => (twistSheafMultiplicationMap 𝒮 F n m).val.app (op ⊤) z)
@@ -732,7 +722,7 @@ private theorem heq_multiplyByGlobalSection_pure (k b : ℤ) {l : ℤ} (hdeg : k
 /-- Multiplying by a global section of `𝒪(0)` whose local values are all `1` is the identity. -/
 private theorem multiplyByGlobalSection_one (b : ℤ) {k : ℤ} (hk : k = 0)
     (v : (twistingSheaf 𝒮 k).val.obj (op ⊤))
-    (hv : ∀ x : (⊤ : Opens (ProjectiveSpectrum.top 𝒮)), v.1 x = 1)
+    (hv : ∀ x : (⊤ : Opens (ProjectiveSpectrum.top 𝒮)), v.val x = 1)
     (hdeg : k + b = b) :
     multiplyByGlobalSection 𝒮 F k b v ≫ eqToHom (congrArg (twistSheafOfModules 𝒮 F) hdeg) =
       𝟙 (twistSheafOfModules 𝒮 F b) := by
@@ -767,7 +757,7 @@ pointwise products. -/
 private theorem multiplyByGlobalSection_assoc (a b j : ℤ) {k : ℤ} (hk : k = a + b)
     (s : (twistingSheaf 𝒮 a).val.obj (op ⊤)) (t : (twistingSheaf 𝒮 b).val.obj (op ⊤))
     (v : (twistingSheaf 𝒮 k).val.obj (op ⊤))
-    (hv : ∀ x : (⊤ : Opens (ProjectiveSpectrum.top 𝒮)), v.1 x = s.1 x * t.1 x)
+    (hv : ∀ x : (⊤ : Opens (ProjectiveSpectrum.top 𝒮)), v.val x = s.val x * t.val x)
     (hdeg : k + j = a + (b + j)) :
     multiplyByGlobalSection 𝒮 F k j v ≫ eqToHom (congrArg (twistSheafOfModules 𝒮 F) hdeg) =
       multiplyByGlobalSection 𝒮 F b j t ≫ multiplyByGlobalSection 𝒮 F a (b + j) s := by
@@ -809,7 +799,7 @@ public theorem twistGlobalSections_one_eq_degreeSection :
 /-- The unit of the graded ring of twisted global sections has local value `1` at every
 point. -/
 public theorem twistGlobalSections_one_apply (x : (⊤ : Opens (ProjectiveSpectrum.top 𝒮))) :
-    (GradedMonoid.GOne.one : twistGlobalSections 𝒮 0).1 x = 1 := by
+    (GradedMonoid.GOne.one : twistGlobalSections 𝒮 0).val x = 1 := by
   rw [twistGlobalSections_one_eq_degreeSection]
   refine Eq.trans
     (degreeZeroToGlobalSections_apply 𝒮 (twistGrading (S := S) 𝒮 (0 : ℤ)) _ x) ?_
@@ -819,13 +809,13 @@ public theorem twistGlobalSections_one_apply (x : (⊤ : Opens (ProjectiveSpectr
 products of the local values. -/
 public theorem twistGlobalSections_mul_apply (n m : ℕ) (s : twistGlobalSections 𝒮 n)
     (t : twistGlobalSections 𝒮 m) (x : (⊤ : Opens (ProjectiveSpectrum.top 𝒮))) :
-    (GradedMonoid.GMul.mul s t : twistGlobalSections 𝒮 (n + m)).1 x = s.1 x * t.1 x :=
+    (GradedMonoid.GMul.mul s t : twistGlobalSections 𝒮 (n + m)).val x = s.val x * t.val x :=
   (globalSectionsRingMap 𝒮).mul_sections n m s t x
 
 /-- The unit of the graded section ring acts as the identity on the twisted global sections of
 `ℱ`, up to the shift of the degree by `0`. -/
 public theorem multiplyHomogeneousSections_one (m : ℤ) (v : twistGlobalSections 𝒮 0)
-    (hv : ∀ x : (⊤ : Opens (ProjectiveSpectrum.top 𝒮)), v.1 x = 1)
+    (hv : ∀ x : (⊤ : Opens (ProjectiveSpectrum.top 𝒮)), v.val x = 1)
     (t : (twistSheafOfModules 𝒮 F m).val.obj (op ⊤)) :
     HEq (multiplyHomogeneousSections 𝒮 F 0 m v t) t :=
   (heq_of_eq (multiplyHomogeneousSections_eq 𝒮 F 0 m v t)).trans
@@ -840,7 +830,7 @@ identification of the degrees. -/
 public theorem multiplyHomogeneousSections_assoc (n m : ℕ) (j : ℤ)
     (s : twistGlobalSections 𝒮 n) (t : twistGlobalSections 𝒮 m)
     (v : twistGlobalSections 𝒮 (n + m))
-    (hv : ∀ x : (⊤ : Opens (ProjectiveSpectrum.top 𝒮)), v.1 x = s.1 x * t.1 x)
+    (hv : ∀ x : (⊤ : Opens (ProjectiveSpectrum.top 𝒮)), v.val x = s.val x * t.val x)
     (z : (twistSheafOfModules 𝒮 F j).val.obj (op ⊤)) :
     HEq (multiplyHomogeneousSections 𝒮 F (n + m) j v z)
       (multiplyHomogeneousSections 𝒮 F n ((m : ℤ) + j) s

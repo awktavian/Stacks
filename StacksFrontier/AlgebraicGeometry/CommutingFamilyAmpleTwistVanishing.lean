@@ -73,6 +73,8 @@ theorem exists_isZero_Hgroup_tensorPowTwist_of_isGenerated {Z : Scheme.{u}} {R :
     fun d => tensorRightModules Z (tensorPowModule Z L (d : ℤ))
   have hΦeq : ∀ d, (Φ d).IsEquivalence := fun d =>
     Stacks.RelativeVeryAmple.isEquivalence_tensorRightFunctor_of_isInvertibleModule Z _
+  have hΦzero : ∀ d, (Φ d).PreservesZeroMorphisms := fun d =>
+    (Φ d).preservesZeroMorphisms_of_isLeftAdjoint
   refine exists_forall_isZero_of_isGenerated (𝒜 := SheafOfModules Z.ringCatSheaf)
     (H := fun p => Hfunctor Z.ringCatSheaf ⊤ p)
     (fun p A hA => Functor.map_isZero _ hA)

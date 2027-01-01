@@ -46,7 +46,7 @@ theorem relativeAssassinContainmentLocus_comp_schemeSpaceMap {X : AlgebraicSpace
     {V' V : BigFppfOver B S hS} (ψ : V' ⟶ V) (g : X ⟶ schemeSpace V')
     (hψ : AlgebraicGeometry.Etale ((BigFppfOver.toScheme B S hS).map ψ))
     (hinj : Function.Injective ((BigFppfOver.toScheme B S hS).map ψ).base)
-    (F : Modules.{u, u} B S hS X.1 X.2) (U : Set (points B S hS X.1)) :
+    (F : Modules.{u, u} B S hS X.obj X.property) (U : Set (points B S hS X.obj)) :
     relativeAssassinContainmentLocus B S hS V' g F U =
       ((BigFppfOver.toScheme B S hS).map ψ).base ⁻¹'
         relativeAssassinContainmentLocus B S hS V (g ≫ schemeSpaceMap ψ) F U := by
@@ -55,19 +55,19 @@ theorem relativeAssassinContainmentLocus_comp_schemeSpaceMap {X : AlgebraicSpace
   have hass : relativeWeaklyAssociatedPoints B S hS (g ≫ schemeSpaceMap ψ) F =
       relativeWeaklyAssociatedPoints B S hS g F :=
     relativeWeaklyAssociatedPoints_comp_eq_of_isEtale B S hS g (schemeSpaceMap ψ) hψet F
-  have hpt : ∀ x : points B S hS X.1,
+  have hpt : ∀ x : points B S hS X.obj,
       schemeSpacePointToScheme B S hS V
-          (pointsMap B S hS X.1 (g ≫ schemeSpaceMap ψ).hom x) =
+          (pointsMap B S hS X.obj (g ≫ schemeSpaceMap ψ).hom x) =
         ((BigFppfOver.toScheme B S hS).map ψ).base
-          (schemeSpacePointToScheme B S hS V' (pointsMap B S hS X.1 g.hom x)) := by
+          (schemeSpacePointToScheme B S hS V' (pointsMap B S hS X.obj g.hom x)) := by
     intro x
-    have hcomp : pointsMap B S hS X.1 (g ≫ schemeSpaceMap ψ).hom x =
-        pointsMap B S hS (schemeSpace V').1 (schemeSpaceMap ψ).hom
-          (pointsMap B S hS X.1 g.hom x) :=
+    have hcomp : pointsMap B S hS X.obj (g ≫ schemeSpaceMap ψ).hom x =
+        pointsMap B S hS (schemeSpace V').obj (schemeSpaceMap ψ).hom
+          (pointsMap B S hS X.obj g.hom x) :=
       congrArg (fun k => k x)
-        (pointsMap_comp B S hS X.1 g.hom (schemeSpaceMap ψ).hom)
+        (pointsMap_comp B S hS X.obj g.hom (schemeSpaceMap ψ).hom)
     rw [hcomp]
-    exact schemeSpacePointToScheme_pointsMap B S hS ψ (pointsMap B S hS X.1 g.hom x)
+    exact schemeSpacePointToScheme_pointsMap B S hS ψ (pointsMap B S hS X.obj g.hom x)
   ext y'
   simp only [Set.mem_preimage, mem_relativeAssassinContainmentLocus_iff, hass]
   exact ⟨fun h x hx hxy ↦ h x hx (hinj ((hpt x).symm.trans hxy)),
@@ -81,7 +81,7 @@ theorem relativeAssassinContainmentLocus_comp_schemeSpaceMap_of_isOpenImmersion
     {X : AlgebraicSpaces B S hS} {V' V : BigFppfOver B S hS} (ψ : V' ⟶ V)
     (g : X ⟶ schemeSpace V')
     (hψ : _root_.AlgebraicGeometry.IsOpenImmersion ((BigFppfOver.toScheme B S hS).map ψ))
-    (F : Modules.{u, u} B S hS X.1 X.2) (U : Set (points B S hS X.1)) :
+    (F : Modules.{u, u} B S hS X.obj X.property) (U : Set (points B S hS X.obj)) :
     relativeAssassinContainmentLocus B S hS V' g F U =
       ((BigFppfOver.toScheme B S hS).map ψ).base ⁻¹'
         relativeAssassinContainmentLocus B S hS V (g ≫ schemeSpaceMap ψ) F U :=

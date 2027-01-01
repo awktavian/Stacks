@@ -63,6 +63,10 @@ derived-complete objects ([Stacks, Tag 0A0E]).
 * [Stacks Project, Tag 0921](https://stacks.math.columbia.edu/tag/0921)
 -/
 
+attribute [local instance] Stacks.Algebraization.isFiniteType_idealSheafSiteSubmodule
+attribute [local instance]
+  Stacks.Algebraization.isRightAdjoint_ι_isDerivedComplete_idealSheafSiteSubmodule
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite
@@ -101,17 +105,20 @@ theorem isDerivedLimit_adicReductionTower_derivedCompletion
         (idealSheafSiteSubmodule 𝓘) K)
       ((derivedCompletion (Stacks.SheafOfModules.opensRingedSite Y.sheaf)
         (idealSheafSiteSubmodule 𝓘)).obj K) := by
+  -- `K` is reverted so that `set` rewrites its type in the goal instead of duplicating it.
+  revert K
   set X := Stacks.SheafOfModules.opensRingedSite Y.sheaf
   set I := idealSheafSiteSubmodule 𝓘
+  intro K
   obtain ⟨Kt, hKt, ⟨e⟩⟩ := Stacks.SheafOfModules.Tensor.exists_kFlat_representative X K
   have hpres := fun V : Y.affineOpens ↦
-    exists_isDerivedLimitWithProjections_map_kInjectiveAdicMilnorObj X I Kt hKt V.1
-  have hL' : ∀ V : Y.affineOpens, IsDerivedComplete (X.over V.1) (overIdeal I V.1)
+    exists_isDerivedLimitWithProjections_map_kInjectiveAdicMilnorObj X I Kt hKt V.val
+  have hL' : ∀ V : Y.affineOpens, IsDerivedComplete (X.over V.val) (overIdeal I V.val)
       ((_root_.SheafOfModules.overFunctor.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O))
-        V.1).mapDerivedCategory.obj (kInjectiveAdicMilnorObj X I Kt)) := fun V ↦ by
+        V.val).mapDerivedCategory.obj (kInjectiveAdicMilnorObj X I Kt)) := fun V ↦ by
     obtain ⟨π', hπ', -⟩ := hpres V
-    exact isDerivedComplete_of_isDerivedLimit (X.over V.1) _ _ _ hπ'.isDerivedLimit
-      fun n ↦ isDerivedComplete_derivedTensor_adicQuotient (X.over V.1) _ _ (n + 1)
+    exact isDerivedComplete_of_isDerivedLimit (X.over V.val) _ _ _ hπ'.isDerivedLimit
+      fun n ↦ isDerivedComplete_derivedTensor_adicQuotient (X.over V.val) _ _ (n + 1)
   refine isDerivedLimit_derivedCompletion_adicReductionTower_of_coversTop_slice X I Kt hKt e
     (coversTop_affineOpens (X := Y)) hL' fun V ↦ ?_
   obtain ⟨r, g, hgen⟩ := Stacks.KoszulProZero.exists_eq_generatedIdealSheaf_overIdeal_affine Y 𝓘 V
@@ -120,14 +127,14 @@ theorem isDerivedLimit_adicReductionTower_derivedCompletion
       (show Y.Modules from
         _root_.SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf X.O))) :=
     Stacks.AlgebraicGeometry.CoherentTFAE.isCoherent_unit Y
-  have : (ObjectProperty.ι (IsDerivedComplete (X.over V.1) (overIdeal I V.1))).IsRightAdjoint :=
-    isRightAdjoint_ι_isDerivedComplete_overIdeal X I V.1
-  exact isIso_pinnedAdicComparison_of_exists_factor (X.over V.1)
-    (fun i ↦ globalSectionOfSection X V.1 (g i))
+  have : (ObjectProperty.ι (IsDerivedComplete (X.over V.val) (overIdeal I V.val))).IsRightAdjoint :=
+    isRightAdjoint_ι_isDerivedComplete_overIdeal X I V.val
+  exact isIso_pinnedAdicComparison_of_exists_factor (X.over V.val)
+    (fun i ↦ globalSectionOfSection X V.val (g i))
     (fun n p hp ↦ Stacks.KoszulProZero.exists_koszulDualSystemOn_over_homologyMap_eq_zero_of_section
       Y (show Y.Modules from
         _root_.SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf X.O))) V g n p hp)
-    _ (overIdeal I V.1) hgen (hL' V) _ hπ' hu
+    _ (overIdeal I V.val) hgen (hL' V) _ hπ' hu
 
 end Stacks.Algebraization
 

@@ -91,7 +91,7 @@ theorem weaklyContractible_over
     (Sheaf.isLocallySurjective_iff_epi α.left).2 ((Over.epi_iff_epi_left α).mp inferInstance)
   let η := OverShriek.sheafUnitIso (U := U) J
   let s' := (η.hom.app G).hom.app (op (Over.mk f)) s
-  obtain ⟨x, hx⟩ := hV (Φ.obj F).left (Φ.obj G).left α.left hαlocal s'.1
+  obtain ⟨x, hx⟩ := hV (Φ.obj F).left (Φ.obj G).left α.left hαlocal s'.val
   have hcomp : (Φ.obj G).hom.hom.app (op V) ((α.left).hom.app (op V) x) =
       (Φ.obj F).hom.hom.app (op V) x :=
     congrArg (fun ψ => ψ.hom.app (op V) x) α.w
@@ -99,9 +99,9 @@ theorem weaklyContractible_over
     change {x : (Φ.obj F).left.obj.obj (op V) // _}
     refine ⟨x, ?_⟩
     change (Φ.obj F).hom.hom.app (op V) x = _
-    have hx0 : (α.left).hom.app (op V) x = s'.1 := by simpa using hx
+    have hx0 : (α.left).hom.app (op V) x = s'.val := by simpa using hx
     rw [← hcomp, hx0]
-    exact s'.2
+    exact s'.property
   have hx' : ((Ψ.map α).hom.app (op (Over.mk f))) x' = s' := Subtype.ext hx
   let t' := (η.app F).inv.hom.app (op (Over.mk f)) x'
   have ht : φ.hom.app (op (Over.mk f)) t' = s := by

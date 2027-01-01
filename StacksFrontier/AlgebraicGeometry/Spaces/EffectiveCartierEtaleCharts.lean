@@ -123,41 +123,41 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 the closed subscheme of `U` associated to an effective Cartier ideal sheaf.  This is the
 condition "`D ×_X U` is an effective Cartier divisor on `U`" of Stacks 083C (2), (3). -/
 def IsSchemeEffectiveCartierPullback (X : AlgebraicSpaces B S hS)
-    (D : ClosedSubspaces B S hS X.1) (U : BigFppfOver B S hS) (g : yoneda.obj U ⟶ X.1) : Prop :=
+    (D : ClosedSubspaces B S hS X.obj) (U : BigFppfOver B S hS) (g : yoneda.obj U ⟶ X.obj) : Prop :=
   ∃ (I : ((BigFppfOver.toScheme B S hS).obj U).IdealSheafData)
       (R : BigFppfOver B S hS) (j : R ⟶ U)
       (e : (BigFppfOver.toScheme B S hS).obj R ≅ I.subscheme),
     Stacks.Divisors.IsEffectiveCartierDivisor I ∧
       (BigFppfOver.toScheme B S hS).map j = e.hom ≫ I.subschemeι ∧
-      D.1.preimage g = Subfunctor.range (yoneda.map j)
+      D.val.preimage g = Subfunctor.range (yoneda.map j)
 
 /-- **Stacks 083C, condition (2).** The inverse image of the closed subspace is an effective
 Cartier divisor on one surjective étale scheme chart. -/
 def HasEffectiveCartierEtaleCover (X : AlgebraicSpaces B S hS)
-    (D : ClosedSubspaces B S hS X.1) : Prop :=
-  ∃ (U : BigFppfOver B S hS) (g : yoneda.obj U ⟶ X.1),
+    (D : ClosedSubspaces B S hS X.obj) : Prop :=
+  ∃ (U : BigFppfOver B S hS) (g : yoneda.obj U ⟶ X.obj),
     IsEtale B S hS g ∧ IsSurjective B S hS g ∧
       IsSchemeEffectiveCartierPullback B S hS X D U g
 
 /-- **Stacks 083C, condition (3).** The inverse image of the closed subspace is an effective
 Cartier divisor on every étale scheme chart. -/
 def HasEffectiveCartierEtalePullbacks (X : AlgebraicSpaces B S hS)
-    (D : ClosedSubspaces B S hS X.1) : Prop :=
-  ∀ (U : BigFppfOver B S hS) (g : yoneda.obj U ⟶ X.1),
+    (D : ClosedSubspaces B S hS X.obj) : Prop :=
+  ∀ (U : BigFppfOver B S hS) (g : yoneda.obj U ⟶ X.obj),
     IsEtale B S hS g → IsSchemeEffectiveCartierPullback B S hS X D U g
 
 /-- **Stacks 083C, condition (4).** Every point of the closed subspace has an affine étale
 neighbourhood of the ambient algebraic space on which the subspace is cut out by a
 nonzerodivisor on global sections. -/
 def HasAffinePrincipalEtaleNeighborhoods (X : AlgebraicSpaces B S hS)
-    (D : ClosedSubspaces B S hS X.1) : Prop :=
-  ∀ x : points B S hS D.1.toFunctor,
-    ∃ (U : BigFppfOver B S hS) (g : yoneda.obj U ⟶ X.1)
+    (D : ClosedSubspaces B S hS X.obj) : Prop :=
+  ∀ x : points B S hS D.val.toFunctor,
+    ∃ (U : BigFppfOver B S hS) (g : yoneda.obj U ⟶ X.obj)
       (v : points B S hS (yoneda.obj U)),
       IsAffine ((BigFppfOver.toScheme B S hS).obj U) ∧
       IsEtale B S hS g ∧
       pointsMap B S hS (yoneda.obj U) g v =
-        pointsMap B S hS D.1.toFunctor D.1.ι x ∧
+        pointsMap B S hS D.val.toFunctor D.val.ι x ∧
       ∃ (f : Γ((BigFppfOver.toScheme B S hS).obj U, ⊤))
           (R : BigFppfOver B S hS) (j : R ⟶ U)
           (e : (BigFppfOver.toScheme B S hS).obj R ≅
@@ -165,7 +165,7 @@ def HasAffinePrincipalEtaleNeighborhoods (X : AlgebraicSpaces B S hS)
         IsRegular f ∧
           (BigFppfOver.toScheme B S hS).map j =
             e.hom ≫ (Scheme.IdealSheafData.ofIdealTop (Ideal.span {f})).subschemeι ∧
-          D.1.preimage g = Subfunctor.range (yoneda.map j)
+          D.val.preimage g = Subfunctor.range (yoneda.map j)
 
 /-! ### The inverse image on a chart has exactly one closed-subscheme presentation -/
 
@@ -182,19 +182,19 @@ converse, the two subfunctor ranges agree, so `j` factors through the canonical 
 conversely, whence the two kernels agree; and `I` is the kernel of `j` because `j` differs from
 `I.subschemeι` by an isomorphism. -/
 theorem ker_eq_iff_exists_closedSubschemePresentation (X : AlgebraicSpaces B S hS)
-    (D : ClosedSubspaces B S hS X.1) (U : BigFppfOver B S hS) (g : yoneda.obj U ⟶ X.1)
+    (D : ClosedSubspaces B S hS X.obj) (U : BigFppfOver B S hS) (g : yoneda.obj U ⟶ X.obj)
     (I : ((BigFppfOver.toScheme B S hS).obj U).IdealSheafData) :
-    ((BigFppfOver.toScheme B S hS).map (D.2.2.rep.snd g)).ker = I ↔
+    ((BigFppfOver.toScheme B S hS).map (D.property.2.rep.snd g)).ker = I ↔
       ∃ (R : BigFppfOver B S hS) (j : R ⟶ U)
         (e : (BigFppfOver.toScheme B S hS).obj R ≅ I.subscheme),
         (BigFppfOver.toScheme B S hS).map j = e.hom ≫ I.subschemeι ∧
-          D.1.preimage g = Subfunctor.range (yoneda.map j) := by
-  set R₀ := D.2.2.rep.pullback g
-  set j₀ := D.2.2.rep.snd g
+          D.val.preimage g = Subfunctor.range (yoneda.map j) := by
+  set R₀ := D.property.2.rep.pullback g
+  set j₀ := D.property.2.rep.snd g
   have hci : _root_.AlgebraicGeometry.IsClosedImmersion
-      ((BigFppfOver.toScheme B S hS).map j₀) := D.2.2.property_snd g
-  have hpre : D.1.preimage g = Subfunctor.range (yoneda.map j₀) :=
-    (range_yoneda_snd_eq_preimage B S hS g D.2.2.rep).symm
+      ((BigFppfOver.toScheme B S hS).map j₀) := D.property.2.property_snd g
+  have hpre : D.val.preimage g = Subfunctor.range (yoneda.map j₀) :=
+    (range_yoneda_snd_eq_preimage B S hS g D.property.2.rep).symm
   constructor
   · rintro rfl
     have hle : (((BigFppfOver.toScheme B S hS).map j₀).ker).subschemeι.ker =
@@ -230,10 +230,10 @@ of a closed subspace on a scheme chart is an effective Cartier divisor exactly w
 of pullback of regular functions along the canonical base change `D ×_X U ⟶ U` is an effective
 Cartier ideal sheaf of `U`. -/
 theorem isSchemeEffectiveCartierPullback_iff (X : AlgebraicSpaces B S hS)
-    (D : ClosedSubspaces B S hS X.1) (U : BigFppfOver B S hS) (g : yoneda.obj U ⟶ X.1) :
+    (D : ClosedSubspaces B S hS X.obj) (U : BigFppfOver B S hS) (g : yoneda.obj U ⟶ X.obj) :
     IsSchemeEffectiveCartierPullback B S hS X D U g ↔
       Stacks.Divisors.IsEffectiveCartierDivisor
-        ((BigFppfOver.toScheme B S hS).map (D.2.2.rep.snd g)).ker := by
+        ((BigFppfOver.toScheme B S hS).map (D.property.2.rep.snd g)).ker := by
   constructor
   · rintro ⟨I, R, j, e, hI, hmap, hran⟩
     rwa [(ker_eq_iff_exists_closedSubschemePresentation B S hS X D U g I).2
@@ -248,18 +248,18 @@ neighbourhoods it asks for are exactly those on which the kernel of pullback of 
 functions along the canonical base change is generated by a nonzerodivisor on global
 sections. -/
 theorem hasAffinePrincipalEtaleNeighborhoods_iff (X : AlgebraicSpaces B S hS)
-    (D : ClosedSubspaces B S hS X.1) :
+    (D : ClosedSubspaces B S hS X.obj) :
     HasAffinePrincipalEtaleNeighborhoods B S hS X D ↔
-      ∀ x : points B S hS D.1.toFunctor,
-        ∃ (U : BigFppfOver B S hS) (g : yoneda.obj U ⟶ X.1)
+      ∀ x : points B S hS D.val.toFunctor,
+        ∃ (U : BigFppfOver B S hS) (g : yoneda.obj U ⟶ X.obj)
           (v : points B S hS (yoneda.obj U)),
           IsAffine ((BigFppfOver.toScheme B S hS).obj U) ∧
           IsEtale B S hS g ∧
           pointsMap B S hS (yoneda.obj U) g v =
-            pointsMap B S hS D.1.toFunctor D.1.ι x ∧
+            pointsMap B S hS D.val.toFunctor D.val.ι x ∧
           ∃ f : Γ((BigFppfOver.toScheme B S hS).obj U, ⊤),
             IsRegular f ∧
-              ((BigFppfOver.toScheme B S hS).map (D.2.2.rep.snd g)).ker =
+              ((BigFppfOver.toScheme B S hS).map (D.property.2.rep.snd g)).ker =
                 Scheme.IdealSheafData.ofIdealTop (Ideal.span {f}) := by
   refine forall_congr' fun x => ?_
   constructor
@@ -281,9 +281,9 @@ So the ideal sheaf `𝓘_Z` of Stacks 083B and the chart ideal sheaves appearing
 are the same data, read on affine charts: the left side is the ideal sheaf of a scheme, the
 right side the chart sections of `AlgebraicGeometry.Space.definingIdealSheaf`. -/
 theorem ker_rep_snd_eq_ofIdealTop_definingIdealAt (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.1) (U : SmallEtale B S hS X.1)
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj U.1.left)] :
-    ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd U.1.hom)).ker =
+    (Z : ClosedSubspaces B S hS X.obj) (U : SmallEtale B S hS X.obj)
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj U.obj.left)] :
+    ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd U.obj.hom)).ker =
       Scheme.IdealSheafData.ofIdealTop (definingIdealAt B S hS X Z (op U)) := by
   rw [Scheme.ker_of_isAffine, definingIdealAt_eq_ker, Scheme.Γ_map_op]
   rfl
@@ -295,10 +295,10 @@ Cartier divisor on every étale scheme chart, then it is so on a surjective éta
 an algebraic space has a scheme chart which is surjective and étale after every representable
 base change, and such a chart is étale and surjective on points. -/
 theorem hasEffectiveCartierEtaleCover_of_hasEffectiveCartierEtalePullbacks
-    (X : AlgebraicSpaces B S hS) (D : ClosedSubspaces B S hS X.1)
+    (X : AlgebraicSpaces B S hS) (D : ClosedSubspaces B S hS X.obj)
     (h : HasEffectiveCartierEtalePullbacks B S hS X D) :
     HasEffectiveCartierEtaleCover B S hS X D := by
-  obtain ⟨U, f, hfS, hfE⟩ := X.2.exists_atlas
+  obtain ⟨U, f, hfS, hfE⟩ := X.property.exists_atlas
   have hE := isEtale_of_presheaf_etale B S hS hfE
   exact ⟨U, f, hE, isSurjective_of_presheafSurjective B S hS f hfS, h U f hE⟩
 

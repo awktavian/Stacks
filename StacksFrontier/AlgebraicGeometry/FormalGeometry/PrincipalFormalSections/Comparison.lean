@@ -122,7 +122,7 @@ theorem bijective_restrict_quot (V : OpenNearVanishing A a f) (n : ℕ) :
     Function.Bijective (moduleSectionsRestrict (Quot f M n) V.le_complement) :=
   bijective_moduleSectionsRestrict_of_smul_eq_zero (pow_smul_quot_eq_zero f M n)
     V.le_complement fun q hq hqV hmem ↦
-      hqV (V.vanishing_le q hq (q.2.mem_of_pow_mem n hmem))
+      hqV (V.vanishing_le q hq (q.isPrime.mem_of_pow_mem n hmem))
 
 /-- The canonical extension of a section of `(M/fⁿM)~` from a neighbourhood of the formal locus to
 all of `U`. -/
@@ -172,7 +172,7 @@ def nbhdComparison (V : OpenNearVanishing A a f) :
 /-- The `n`-th component of `nbhdComparison` extends to `U` the reduction modulo `fⁿ`. -/
 @[simp]
 theorem nbhdComparison_apply (V : OpenNearVanishing A a f) (s : nearSections A a f M V) (n : ℕ) :
-    (nbhdComparison A a f M V s).1 n =
+    (nbhdComparison A a f M V s).val n =
       extendQuot A a f M V n (moduleSectionsMap (quotMk f M n) V.carrier s) := rfl
 
 /-- The comparison maps at the neighbourhoods are compatible with restriction to a smaller

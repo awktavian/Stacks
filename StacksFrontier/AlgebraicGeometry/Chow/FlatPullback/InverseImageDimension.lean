@@ -83,17 +83,18 @@ namespace Stacks.Chow
 
 /-- The generic point of an irreducible component generates it. -/
 private theorem isGenericPoint_genericPoint_component {P : Scheme.{u}}
-    (W : irreducibleComponents P) : IsGenericPoint W.2.1.genericPoint (W : Set P) :=
-  W.2.1.isGenericPoint_genericPoint (isClosed_of_mem_irreducibleComponents (W : Set P) W.2)
+    (W : irreducibleComponents P) : IsGenericPoint W.property.1.genericPoint (W : Set P) :=
+  W.property.1.isGenericPoint_genericPoint
+      (isClosed_of_mem_irreducibleComponents (W : Set P) W.property)
 
 /-- A generization of the generic point of an irreducible component generates that component. -/
 private theorem isGenericPoint_of_specializes_genericPoint {P : Scheme.{u}}
-    (W : irreducibleComponents P) {y : P} (h : y ⤳ W.2.1.genericPoint) :
+    (W : irreducibleComponents P) {y : P} (h : y ⤳ W.property.1.genericPoint) :
     IsGenericPoint y (W : Set P) := by
   have hsub : (W : Set P) ⊆ closure ({y} : Set P) := by
     rw [← isGenericPoint_genericPoint_component W]
     exact closure_minimal (Set.singleton_subset_iff.mpr h.mem_closure) isClosed_closure
-  exact Set.Subset.antisymm (W.2.2 isIrreducible_singleton.closure hsub) hsub
+  exact Set.Subset.antisymm (W.property.2 isIrreducible_singleton.closure hsub) hsub
 
 /-- Along a flat morphism the generic point of an irreducible component maps to the generic
 point of an irreducible component: a flat morphism lifts generalizations, so the generization
@@ -102,8 +103,8 @@ of the image lifts to a generization of the point, which must be the point itsel
 theorem exists_irreducibleComponent_map_genericPoint {P Z : Scheme.{u}} (p : P ⟶ Z) [Flat p]
     (W : irreducibleComponents P) :
     ∃ V : irreducibleComponents Z,
-      p.base W.2.1.genericPoint = genericPoints.ofComponent V := by
-  set ξ : P := W.2.1.genericPoint with hξdef
+      p.base W.property.1.genericPoint = genericPoints.ofComponent V := by
+  set ξ : P := W.property.1.genericPoint with hξdef
   set V : irreducibleComponents Z :=
     ⟨irreducibleComponent (p.base ξ), irreducibleComponent_mem_irreducibleComponents _⟩ with hVdef
   have hξW : IsGenericPoint ξ (W : Set P) := isGenericPoint_genericPoint_component W
@@ -117,10 +118,11 @@ flat morphism maps to the generic point of the base: there is only one irreducib
 downstairs. -/
 theorem map_genericPoint_irreducibleComponent_eq_genericPoint {P Z : Scheme.{u}} (p : P ⟶ Z)
     [Flat p] [IrreducibleSpace Z] (W : irreducibleComponents P) :
-    p.base W.2.1.genericPoint = genericPoint Z := by
+    p.base W.property.1.genericPoint = genericPoint Z := by
   obtain ⟨V, hV⟩ := exists_irreducibleComponent_map_genericPoint p W
   have hVU : (V : Set Z) = Set.univ :=
-    Set.eq_univ_of_univ_subset (V.2.2 (IrreducibleSpace.isIrreducible_univ Z) (Set.subset_univ _))
+    Set.eq_univ_of_univ_subset
+        (V.property.2 (IrreducibleSpace.isIrreducible_univ Z) (Set.subset_univ _))
   have hg : IsGenericPoint (genericPoints.ofComponent V : Z) (Set.univ : Set Z) := by
     simpa only [hVU] using genericPoints.isGenericPoint_ofComponent V
   exact hV.trans (hg.eq (genericPoint_spec Z))
@@ -132,7 +134,7 @@ theorem dense_image_irreducibleComponent {P Z : Scheme.{u}} (p : P ⟶ Z) [Flat 
     [IrreducibleSpace Z] (W : irreducibleComponents P) :
     closure (p.base '' (W : Set P)) = Set.univ := by
   have hmem : genericPoint Z ∈ p.base '' (W : Set P) :=
-    ⟨W.2.1.genericPoint,
+    ⟨W.property.1.genericPoint,
       (isGenericPoint_genericPoint_component W).mem,
       map_genericPoint_irreducibleComponent_eq_genericPoint p W⟩
   refine Set.eq_univ_iff_forall.mpr fun z ↦ ?_
@@ -160,9 +162,9 @@ in particular a specialization inside the source. -/
 @[ega "IV 5.5.2" "special case"]
 theorem ringKrullDim_stalk_fiber_genericPoint {P Z : Scheme.{u}} (p : P ⟶ Z)
     (W : irreducibleComponents P) :
-    ringKrullDim ((p.fiber (p.base W.2.1.genericPoint)).presheaf.stalk
-      (p.asFiber W.2.1.genericPoint)) = 0 := by
-  set ξ : P := W.2.1.genericPoint with hξdef
+    ringKrullDim ((p.fiber (p.base W.property.1.genericPoint)).presheaf.stalk
+      (p.asFiber W.property.1.genericPoint)) = 0 := by
+  set ξ : P := W.property.1.genericPoint with hξdef
   have hξW : IsGenericPoint ξ (W : Set P) := isGenericPoint_genericPoint_component W
   have hmax : IsMax (p.asFiber ξ) := by
     intro y hy
@@ -183,8 +185,8 @@ equidimensional of dimension `r`. -/
 @[ega "IV 5.6.5" "special case"]
 theorem toNat_residueTrdeg_genericPoint {P Z : Scheme.{u}} (p : P ⟶ Z) [LocallyOfFiniteType p]
     (W : irreducibleComponents P) (r : ℕ) (hrel : AlgebraicGeometry.RelativeDimension p r) :
-    Cardinal.toNat (residueTrdeg p W.2.1.genericPoint) = r := by
-  set ξ : P := W.2.1.genericPoint with hξdef
+    Cardinal.toNat (residueTrdeg p W.property.1.genericPoint) = r := by
+  set ξ : P := W.property.1.genericPoint with hξdef
   have hq : LocallyOfFiniteType (p.fiberToSpecResidueField (p.base ξ)) := by
     change LocallyOfFiniteType (pullback.snd p (Z.fromSpecResidueField (p.base ξ)))
     infer_instance
@@ -209,13 +211,13 @@ private theorem deltaDimension_comp_eq_add_of_map_eq (C : ChowSituation.{u}) {P 
     (p : P ⟶ Z) [LocallyOfFiniteType p] (q : Z ⟶ C.S) [LocallyOfFiniteType q] (r : ℕ)
     (hrel : AlgebraicGeometry.RelativeDimension p r) (W : irreducibleComponents P)
     (T : IrreducibleCloseds Z) (z : Z) (hz : IsGenericPoint z (T : Set Z))
-    (hη : p.base W.2.1.genericPoint = z) :
+    (hη : p.base W.property.1.genericPoint = z) :
     deltaDimension C (p ≫ q)
-        ⟨(W : Set P), W.2.1, isClosed_of_mem_irreducibleComponents (W : Set P) W.2⟩ =
+        ⟨(W : Set P), W.property.1, isClosed_of_mem_irreducibleComponents (W : Set P) W.property⟩ =
       deltaDimension C q T + (r : ℤ) := by
-  have hδ := relativeDimension_comp_eq_add_trdeg C.dimensionFunction q p W.2.1.genericPoint
+  have hδ := relativeDimension_comp_eq_add_trdeg C.dimensionFunction q p W.property.1.genericPoint
   rw [toNat_residueTrdeg_genericPoint p W r hrel, hη] at hδ
-  rw [deltaDimension_eq_of_isGenericPoint C (p ≫ q) _ W.2.1.genericPoint
+  rw [deltaDimension_eq_of_isGenericPoint C (p ≫ q) _ W.property.1.genericPoint
       (isGenericPoint_genericPoint_component W), deltaDimension_eq_of_isGenericPoint C q _ z hz]
   exact hδ
 
@@ -225,11 +227,12 @@ theorem deltaDimension_irreducibleComponent_eq_add (C : ChowSituation.{u}) {P Z 
     (p : P ⟶ Z) [LocallyOfFiniteType p] (q : Z ⟶ C.S) [LocallyOfFiniteType q] (r : ℕ)
     (hrel : AlgebraicGeometry.RelativeDimension p r) (W : irreducibleComponents P)
     (V : irreducibleComponents Z)
-    (hη : p.base W.2.1.genericPoint = genericPoints.ofComponent V) :
+    (hη : p.base W.property.1.genericPoint = genericPoints.ofComponent V) :
     deltaDimension C (p ≫ q)
-        ⟨(W : Set P), W.2.1, isClosed_of_mem_irreducibleComponents (W : Set P) W.2⟩ =
+        ⟨(W : Set P), W.property.1, isClosed_of_mem_irreducibleComponents (W : Set P) W.property⟩ =
       deltaDimension C q
-          ⟨(V : Set Z), V.2.1, isClosed_of_mem_irreducibleComponents (V : Set Z) V.2⟩ +
+          ⟨(V : Set Z), V.property.1,
+              isClosed_of_mem_irreducibleComponents (V : Set Z) V.property⟩ +
         (r : ℤ) := by
   exact deltaDimension_comp_eq_add_of_map_eq C p q r hrel W _ _
     (genericPoints.isGenericPoint_ofComponent V) hη
@@ -248,14 +251,16 @@ theorem schemeDeltaDimension_comp_eq_add (C : ChowSituation.{u}) {P Z : Scheme.{
     schemeDeltaDimension C (p ≫ q) = schemeDeltaDimension C q + ((r : ℤ) : EInt) := by
   set α : irreducibleComponents P → EInt := fun W ↦
     (deltaDimension C (p ≫ q)
-      ⟨(W : Set P), W.2.1, isClosed_of_mem_irreducibleComponents (W : Set P) W.2⟩ : EInt)
+      ⟨(W : Set P), W.property.1,
+          isClosed_of_mem_irreducibleComponents (W : Set P) W.property⟩ : EInt)
     with hαdef
   set β : irreducibleComponents Z → EInt := fun V ↦
     (deltaDimension C q
-      ⟨(V : Set Z), V.2.1, isClosed_of_mem_irreducibleComponents (V : Set Z) V.2⟩ : EInt)
+      ⟨(V : Set Z), V.property.1,
+          isClosed_of_mem_irreducibleComponents (V : Set Z) V.property⟩ : EInt)
     with hβdef
   have hstep (W : irreducibleComponents P) (V : irreducibleComponents Z)
-      (hη : p.base W.2.1.genericPoint = genericPoints.ofComponent V) :
+      (hη : p.base W.property.1.genericPoint = genericPoints.ofComponent V) :
       α W = β V + ((r : ℤ) : EInt) := by
     rw [hαdef, hβdef, ← coe_add_coe_eq_coe_add]
     exact congrArg (fun z : ℤ ↦ (z : EInt))
@@ -273,20 +278,20 @@ theorem schemeDeltaDimension_comp_eq_add (C : ChowSituation.{u}) {P Z : Scheme.{
     obtain ⟨T, hT, hyT⟩ := Set.mem_sUnion.mp
       (show y ∈ ⋃₀ irreducibleComponents P by rw [sUnion_irreducibleComponents]; simp)
     set W : irreducibleComponents P := ⟨T, hT⟩ with hWdef
-    have hξy : W.2.1.genericPoint ⤳ y :=
-      (W.2.1.isGenericPoint_genericPoint
-        (isClosed_of_mem_irreducibleComponents (W : Set P) W.2)).specializes hyT
+    have hξy : W.property.1.genericPoint ⤳ y :=
+      (W.property.1.isGenericPoint_genericPoint
+        (isClosed_of_mem_irreducibleComponents (W : Set P) W.property)).specializes hyT
     obtain ⟨V', hV'⟩ := exists_irreducibleComponent_map_genericPoint p W
     have hmem : (genericPoints.ofComponent V : Z) ∈ (V' : Set Z) := by
-      have h := (hpy ▸ hξy.map p.continuous : p.base W.2.1.genericPoint ⤳
+      have h := (hpy ▸ hξy.map p.continuous : p.base W.property.1.genericPoint ⤳
         (genericPoints.ofComponent V : Z)).mem_closure
       rw [hV', (genericPoints.isGenericPoint_ofComponent V').def] at h
       exact h
     have hVV' : (V : Set Z) ⊆ (V' : Set Z) := by
       rw [← (genericPoints.isGenericPoint_ofComponent V).def]
       exact closure_minimal (Set.singleton_subset_iff.mpr hmem)
-        (isClosed_of_mem_irreducibleComponents (V' : Set Z) V'.2)
-    have hVeq : V' = V := Subtype.ext (Set.Subset.antisymm (V.2.2 V'.2.1 hVV') hVV')
+        (isClosed_of_mem_irreducibleComponents (V' : Set Z) V'.property)
+    have hVeq : V' = V := Subtype.ext (Set.Subset.antisymm (V.property.2 V'.property.1 hVV') hVV')
     exact ⟨W, hstep W V (by rw [hV', hVeq])⟩
   rw [schemeDeltaDimension_eq_iSup, schemeDeltaDimension_eq_iSup, ← hαdef, ← hβdef,
     iSup_add_coe β (r : ℤ)]
@@ -305,7 +310,7 @@ theorem deltaDimension_irreducibleComponent_eq_add_of_irreducible (C : ChowSitua
     [LocallyOfFiniteType q] [IrreducibleSpace Z] (r : ℕ)
     (hrel : AlgebraicGeometry.RelativeDimension p r) (W : irreducibleComponents P) :
     deltaDimension C (p ≫ q)
-        ⟨(W : Set P), W.2.1, isClosed_of_mem_irreducibleComponents (W : Set P) W.2⟩ =
+        ⟨(W : Set P), W.property.1, isClosed_of_mem_irreducibleComponents (W : Set P) W.property⟩ =
       deltaDimension C q ⟨Set.univ, IrreducibleSpace.isIrreducible_univ Z, isClosed_univ⟩ +
         (r : ℤ) := by
   exact deltaDimension_comp_eq_add_of_map_eq C p q r hrel W _ _ (genericPoint_spec Z)
@@ -350,8 +355,8 @@ theorem deltaDimension_irreducibleComponent_pullback_snd_comp (C : ChowSituation
     (i : Z ⟶ Y) [IsClosedImmersion i] [IrreducibleSpace Z]
     (W : irreducibleComponents (pullback f i : Scheme.{u})) :
     deltaDimension C (pullback.snd f i ≫ i ≫ g)
-        ⟨(W : Set (pullback f i : Scheme.{u})), W.2.1,
-          isClosed_of_mem_irreducibleComponents (W : Set (pullback f i : Scheme.{u})) W.2⟩ =
+        ⟨(W : Set (pullback f i : Scheme.{u})), W.property.1,
+          isClosed_of_mem_irreducibleComponents (W : Set (pullback f i : Scheme.{u})) W.property⟩ =
       deltaDimension C (i ≫ g)
           ⟨Set.univ, IrreducibleSpace.isIrreducible_univ Z, isClosed_univ⟩ + (r : ℤ) :=
   have : Flat (pullback.snd f i) :=

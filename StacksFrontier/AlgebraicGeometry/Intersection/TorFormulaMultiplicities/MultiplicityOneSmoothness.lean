@@ -124,12 +124,12 @@ sheaf is the colength of the stalk of that ideal sheaf at the component's generi
 theorem componentMultiplicity_subschemeι_eq_toNat_length_quotient_stalk {X : Scheme.{u}}
     (I : X.IdealSheafData) (ζ : genericPoints I.subscheme) :
     Stacks.Chow.componentMultiplicity I.subschemeι ζ =
-      ((Module.length (X.presheaf.stalk (I.subschemeι ζ.1))
-        (X.presheaf.stalk (I.subschemeι ζ.1) ⧸
-          IdealSheafData.stalk I (I.subschemeι ζ.1))).toNat : ℤ) := by
-  let : Module (X.presheaf.stalk (I.subschemeι ζ.1)) (I.subscheme.presheaf.stalk ζ.1) :=
-    Module.compHom (I.subscheme.presheaf.stalk ζ.1) (I.subschemeι.stalkMap ζ.1).hom
-  have hlen := (IdealSheafData.subschemeStalkQuotLinearEquiv I ζ.1).length_eq
+      ((Module.length (X.presheaf.stalk (I.subschemeι ζ.val))
+        (X.presheaf.stalk (I.subschemeι ζ.val) ⧸
+          IdealSheafData.stalk I (I.subschemeι ζ.val))).toNat : ℤ) := by
+  let : Module (X.presheaf.stalk (I.subschemeι ζ.val)) (I.subscheme.presheaf.stalk ζ.val) :=
+    Module.compHom (I.subscheme.presheaf.stalk ζ.val) (I.subschemeι.stalkMap ζ.val).hom
+  have hlen := (IdealSheafData.subschemeStalkQuotLinearEquiv I ζ.val).length_eq
   dsimp only [Stacks.Chow.componentMultiplicity]
   exact congrArg (fun n : ℕ∞ => (n.toNat : ℤ)) hlen.symm
 
@@ -181,15 +181,15 @@ general point of `Z`. -/
 theorem intersectionMultiplicity_eq_one_and_exists_isOpen_smoothAt (k : Type u) [Field k]
     [PerfectField k] {X : Scheme.{u}} (p : X ⟶ Spec (.of k)) [LocallyOfFiniteType p]
     (IV IW : X.IdealSheafData) (ζ : genericPoints (IV ⊔ IW).subscheme)
-    (hX : IsRegularLocalRing (X.presheaf.stalk ((IV ⊔ IW).subschemeι ζ.1)))
-    (hproper : ringKrullDim (X.presheaf.stalk ((IV ⊔ IW).subschemeι ζ.1)) ≤
-      ringKrullDim (X.presheaf.stalk ((IV ⊔ IW).subschemeι ζ.1) ⧸
-          IdealSheafData.stalk IV ((IV ⊔ IW).subschemeι ζ.1)) +
-        ringKrullDim (X.presheaf.stalk ((IV ⊔ IW).subschemeι ζ.1) ⧸
-          IdealSheafData.stalk IW ((IV ⊔ IW).subschemeι ζ.1)))
+    (hX : IsRegularLocalRing (X.presheaf.stalk ((IV ⊔ IW).subschemeι ζ.val)))
+    (hproper : ringKrullDim (X.presheaf.stalk ((IV ⊔ IW).subschemeι ζ.val)) ≤
+      ringKrullDim (X.presheaf.stalk ((IV ⊔ IW).subschemeι ζ.val) ⧸
+          IdealSheafData.stalk IV ((IV ⊔ IW).subschemeι ζ.val)) +
+        ringKrullDim (X.presheaf.stalk ((IV ⊔ IW).subschemeι ζ.val) ⧸
+          IdealSheafData.stalk IW ((IV ⊔ IW).subschemeι ζ.val)))
     (hmult : Stacks.Chow.componentMultiplicity (IV ⊔ IW).subschemeι ζ = 1) :
-    Stacks.Intersection.intersectionMultiplicity IV IW ((IV ⊔ IW).subschemeι ζ.1) = 1 ∧
-      ∃ U : X.Opens, (IV ⊔ IW).subschemeι ζ.1 ∈ U ∧
+    Stacks.Intersection.intersectionMultiplicity IV IW ((IV ⊔ IW).subschemeι ζ.val) = 1 ∧
+      ∃ U : X.Opens, (IV ⊔ IW).subschemeι ζ.val ∈ U ∧
         (∀ v : IV.subscheme, IV.subschemeι v ∈ U →
           InfinitesimalLifting.SmoothAt (IV.subschemeι ≫ p) v) ∧
         (∀ w : IW.subscheme, IW.subschemeι w ∈ U →
@@ -199,7 +199,7 @@ theorem intersectionMultiplicity_eq_one_and_exists_isOpen_smoothAt (k : Type u) 
   rw [hmult, IdealSheafData.stalk_sup] at hcm
   have hlen := (ENat.toNat_eq_iff one_ne_zero).1
     (Nat.cast_injective (R := ℤ) (by simpa using hcm.symm))
-  have hsupp : (IV ⊔ IW).subschemeι ζ.1 ∈ (IV ⊔ IW).support := ζ.1.2
+  have hsupp : (IV ⊔ IW).subschemeι ζ.val ∈ (IV ⊔ IW).support := ζ.val.property
   rw [Scheme.IdealSheafData.support_sup] at hsupp
   exact intersectionMultiplicity_eq_one_and_exists_isOpen_smoothAt_of_length_quotient_sup_eq_one
     k p IV IW _ hX hsupp.1 hsupp.2 hlen hproper

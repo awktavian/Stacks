@@ -171,21 +171,21 @@ public def εApp (n : ℕ) :
 
 /-- The projections `M ⟶ Nₙ` are surjective on sections over affine opens. -/
 public theorem κ_surjective (n : ℕ) (U : X.affineOpens) :
-    Function.Surjective ((κ B e M ε n).val.app (op U.1)) := fun y => by
-  obtain ⟨z, hz⟩ := (bijective_iso_app (εApp B e M ε n) U.1).2 y
+    Function.Surjective ((κ B e M ε n).val.app (op U.val)) := fun y => by
+  obtain ⟨z, hz⟩ := (bijective_iso_app (εApp B e M ε n) U.val).2 y
   obtain ⟨x, hx⟩ := completionProjection_app_surjective X (baseIdealSheaf A I f) M n U z
-  exact ⟨x, (congrArg ((εApp B e M ε n).hom.val.app (op U.1)) hx).trans hz⟩
+  exact ⟨x, (congrArg ((εApp B e M ε n).hom.val.app (op U.val)) hx).trans hz⟩
 
 /-- The kernel of `M ⟶ Nₙ` on sections over an affine open `U` is `I(U)^(n+1) • M(U)`. -/
-public theorem κ_ker (n : ℕ) (U : X.affineOpens) (x : Γ(coherentObj M, U.1))
-    (hx : (κ B e M ε n).val.app (op U.1) x = 0) :
+public theorem κ_ker (n : ℕ) (U : X.affineOpens) (x : Γ(coherentObj M, U.val))
+    (hx : (κ B e M ε n).val.app (op U.val) x = 0) :
     x ∈ (baseIdealSheaf A I f).ideal U ^ (n + 1) •
-      (⊤ : Submodule Γ(X, U.1) Γ(coherentObj M, U.1)) := by
+      (⊤ : Submodule Γ(X, U.val) Γ(coherentObj M, U.val)) := by
   have hk := completionProjection_app_ker X (baseIdealSheaf A I f) M n U
-  have h0 : (completionProjection X (baseIdealSheaf A I f) M n).val.app (op U.1) x = 0 :=
-    (bijective_iso_app (εApp B e M ε n) U.1).1 (hx.trans (map_zero _).symm)
+  have h0 : (completionProjection X (baseIdealSheaf A I f) M n).val.app (op U.val) x = 0 :=
+    (bijective_iso_app (εApp B e M ε n) U.val).1 (hx.trans (map_zero _).symm)
   have h1 : x ∈ LinearMap.ker ((completionProjection X (baseIdealSheaf A I f) M n).val.app
-      (op U.1)).hom := h0
+      (op U.val)).hom := h0
   exact hk ▸ h1
 
 end AlgebraicGeometry.AdicFiniteAlgebra
@@ -228,10 +228,10 @@ public theorem adicFiniteAlgebraAlgebraization_of_isEquivalence
     infer_instance
   · obtain ⟨E⟩ := nonempty_algebraPullback_iso_of_sections
       (pullback.fst f (adicThickeningι A I n)) L.algebra (sysy B n) (L.c n)
-      (fun U => L.c_surjective n (op U.1) (κ_surjective B e M ε n U))
+      (fun U => L.c_surjective n (op U.val) (κ_surjective B e M ε n U))
       (fun U => by
         rw [ker_adicBaseChange_fst, Scheme.IdealSheafData.ideal_pow]
-        exact L.ker_c_le n U.1 _ (κ_ker B e M ε n U))
+        exact L.ker_c_le n U.val _ (κ_ker B e M ε n U))
     exact ⟨E ≪≫ pushforwardAlgebraIso (B n)⟩
 
 /-- **Grothendieck existence for finite sheaves of algebras over a proper base.** Let `A` be a

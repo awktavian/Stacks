@@ -173,9 +173,9 @@ private theorem precompDual_iff {k : Type u} [Field k] {M N K : ModuleCat.{u} k}
 precomposition with `H^{-i}(ξ ⊗ᴸ_A k)` on `k`-linear duals, so it exchanges injectivity and
 surjectivity of the two. -/
 private theorem extPrecomp_iff {A k : Type u} [CommRing A] [Field k] (f : A →+* k)
-    (E N : DerivedCategory.Minus (ModuleCat.{u} A)) (ξ : E.1 ⟶ N.1) (i : ℤ) :
+    (E N : DerivedCategory.Minus (ModuleCat.{u} A)) (ξ : E.obj ⟶ N.obj) (i : ℤ) :
     (Function.Injective
-        (fun α : DerivedCategory.Ext N.1
+        (fun α : DerivedCategory.Ext N.obj
             ((DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).obj
               ((ModuleCat.restrictScalars f).obj (ModuleCat.of k (ULift.{u} k)))) i =>
           ξ ≫ α) ↔
@@ -183,7 +183,7 @@ private theorem extPrecomp_iff {A k : Type u} [CommRing A] [Field k] (f : A →+
         ((DerivedCategory.homologyFunctor (ModuleCat.{u} k) (-i)).map
           ((totalDerivedExtensionScalars.{u, u, u} f).functor.map ξ))) ∧
     (Function.Surjective
-        (fun α : DerivedCategory.Ext N.1
+        (fun α : DerivedCategory.Ext N.obj
             ((DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).obj
               ((ModuleCat.restrictScalars f).obj (ModuleCat.of k (ULift.{u} k)))) i =>
           ξ ≫ α) ↔

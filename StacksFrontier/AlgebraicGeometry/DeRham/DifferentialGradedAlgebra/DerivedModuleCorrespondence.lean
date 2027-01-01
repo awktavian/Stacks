@@ -82,6 +82,10 @@ ring sheaf `A` is read as one through `Stacks.SheafOfModules.opensRingedSite`, h
 * [Stacks Project, Tag 0FTX](https://stacks.math.columbia.edu/tag/0FTX)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Sheaf Opposite TopologicalSpace
@@ -125,7 +129,7 @@ theorem derivedForget_map_toDerivedCategory_map {N N' : DifferentialGradedModule
     (derivedForget A).map ((toDerivedCategory.{u, u, u} A).map f) =
       (homotopyForget A).map f := by
   refine (Functor.congr_hom (toDerivedCategory_comp_derivedForget A) f).trans ?_
-  show 𝟙 _ ≫ (homotopyForget A).map f ≫ 𝟙 _ = (homotopyForget A).map f
+  change 𝟙 _ ≫ (homotopyForget A).map f ≫ 𝟙 _ = (homotopyForget A).map f
   rw [Category.id_comp, Category.comp_id]
 
 private theorem Q_map_eq_of_Qh_map_quotient_map {C : Type*} [Category C]
@@ -155,7 +159,7 @@ private theorem forgetUnitHom_aux {I : DifferentialGradedModule.{u, u, u} A} (n 
       ((toDerivedCategory.{u, u, u} A).map v ≫ (toDerivedCategoryIso b hb).inv)) ≫
       (((toDerivedCategory.{u, u, u} A).commShiftIso n).app
         ((HomotopyCategory.quotient A).obj M)).hom) = y := by
-  show forgetUnitHom A M n ((𝟙 _ ≫
+  change forgetUnitHom A M n ((𝟙 _ ≫
       ((toDerivedCategory.{u, u, u} A).map v ≫ (toDerivedCategoryIso b hb).inv)) ≫
       (((toDerivedCategory.{u, u, u} A).commShiftIso n).app
         ((HomotopyCategory.quotient A).obj M)).hom) = y
@@ -176,9 +180,10 @@ private theorem forgetUnitHom_aux {I : DifferentialGradedModule.{u, u, u} A} (n 
       ((DerivedCategory.quotientCompQhIso _).app I.complex).inv at hv
   have hQ := Q_map_eq_of_Qh_map_quotient_map _ _ hv
   rw [Category.id_comp] at hQ
-  have hhom : ((derivedForget A).mapIso (toDerivedCategoryIso b hb)).hom =
-      DerivedCategory.Q.map b.toHomologicalComplex :=
-    derivedForget_map_toDerivedCategory_map A _
+  have hhom : ((derivedForget A).mapIso (toDerivedCategoryIso (J := X.J) b hb)).hom =
+      DerivedCategory.Q.map b.toHomologicalComplex := by
+    rw [Functor.mapIso_hom]
+    exact derivedForget_map_toDerivedCategory_map A _
   rw [← hhom] at hQ
   have hQ' := (DerivedCategory.Q.map_comp _ _).symm.trans hQ
   have h1 : (((toDerivedCategory.{u, u, u} A).map ((HomotopyCategory.quotient A).map G) ≫
@@ -192,8 +197,8 @@ private theorem forgetUnitHom_aux {I : DifferentialGradedModule.{u, u, u} A} (n 
     rw [Category.assoc, Iso.app_hom, Iso.hom_inv_id_app]
     exact Category.comp_id _
   unfold forgetUnitHom
-  rw [h1, Functor.map_comp, derivedForget_map_toDerivedCategory_map, homotopyForget_quotient_map]
-  show _ ≫ (_ ≫ ((derivedForget A).mapIso (toDerivedCategoryIso b hb)).inv) ≫ _ = _
+  rw [h1, Functor.map_comp, derivedForget_map_toDerivedCategory_map, homotopyForget_quotient_map A]
+  change _ ≫ (_ ≫ ((derivedForget A).mapIso (toDerivedCategoryIso (J := X.J) b hb)).inv) ≫ _ = _
   refine (Category.assoc _ _ _).symm.trans ?_
   refine (congrArg (· ≫ _) (Category.assoc _ _ _).symm).trans ?_
   refine (congrArg (fun t => (t ≫ _) ≫ _) hQ').trans ?_
@@ -355,8 +360,8 @@ noncomputable abbrev dgaDerivedObject :
 over itself, in the derived category `D(𝒜, d)`. -/
 noncomputable abbrev dgaDerivedRegular :
     _root_.SheafOfModules.DifferentialGradedModule.derivedCategory.{u, u, u} 𝒜 :=
-  (_root_.SheafOfModules.DifferentialGradedModule.toDerivedCategory _).obj
-    ((_root_.SheafOfModules.DifferentialGradedModule.HomotopyCategory.quotient _).obj
+  (_root_.SheafOfModules.DifferentialGradedModule.toDerivedCategory 𝒜).obj
+    ((_root_.SheafOfModules.DifferentialGradedModule.HomotopyCategory.quotient 𝒜).obj
       (_root_.SheafOfModules.DifferentialGradedModule.regularModule 𝒜))
 
 /-- The cohomology `H^n(X, 𝒜)` of the complex underlying `𝒜`, as a module over `A(X)`. -/
@@ -609,6 +614,8 @@ noncomputable abbrev deRhamClassDerivedEquiv (n : ℤ) :
 in `D(f^{-1}𝒪_S)` attached to a relative de Rham cohomology class `ξ ∈ H^n_{dR}(X/S)`: the
 morphism of `D(Ω^•, d)` which Section 0FU3 attaches to `ξ`, with its differential graded
 structure forgotten. -/
+@[stacks 0FU7 "the morphism xi' : Omega^bullet -> Omega^bullet[n] of D(f^{-1}O_S) attached to a de
+  Rham class xi in H^n_dR by Differential Graded Sheaves Section 0FU3"]
 noncomputable abbrev deRhamClassMorphism (n : ℤ) (ξ : deRhamCohomology B D n) :
     deRhamDerivedObject B D ⟶ (deRhamDerivedObject B D)⟦n⟧ :=
   dgaClassMorphism (deRhamDifferentialGradedAlgebra B D) n ξ
@@ -632,6 +639,8 @@ theorem deRhamEvalOne_deRhamClassMorphism (n : ℤ) (ξ : deRhamCohomology B D n
 /-- **Stacks Project, Tag 0FU7, uniqueness.** A morphism `Ω^•_{X/S} ⟶ Ω^•_{X/S}[n]` of
 `D(f^{-1}𝒪_S)` which lifts to the derived category of right differential graded
 `Ω^•_{X/S}`-modules and whose value at the unit is `ξ` is `ξ'`. -/
+@[stacks 0FU7 "uniqueness: a morphism with properties (1) and (2) is the morphism attached to the
+  class"]
 theorem eq_deRhamClassMorphism (n : ℤ) (ξ : deRhamCohomology B D n)
     {f : deRhamDerivedObject B D ⟶ (deRhamDerivedObject B D)⟦n⟧}
     (hlift : ∃ g : deRhamDerivedRegular B D ⟶ (deRhamDerivedRegular B D)⟦n⟧,

@@ -75,23 +75,23 @@ where it annihilates the sections of `G` by
 `AlgebraicGeometry.Space.fittingIdeal_zero_smul_eq_zero`; that is the defining condition for
 membership in the annihilator ideal. -/
 theorem fittingIdeal_zero_le_annihilatorIdealSheaf
-    (G : Modules.{u, u} B S hS X.1 X.2) (hG : IsCartesianOnAffineCharts G)
-    (hfin : ∀ W : SmallEtale B S hS X.1,
-      IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj W) →
-        Module.Finite (chartRing B S hS X.1 X.2 W) (G.val.obj (op W))) :
-    fittingIdeal B S hS X.1 X.2 G 0 ≤ annihilatorIdealSheaf B S hS X G := by
+    (G : Modules.{u, u} B S hS X.obj X.property) (hG : IsCartesianOnAffineCharts G)
+    (hfin : ∀ W : SmallEtale B S hS X.obj,
+      IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj W) →
+        Module.Finite (chartRing B S hS X.obj X.property W) (G.val.obj (op W))) :
+    fittingIdeal B S hS X.obj X.property G 0 ≤ annihilatorIdealSheaf B S hS X G := by
   intro U a ha W g t
   exact fittingIdeal_zero_smul_eq_zero B S hS X G hG hfin W.unop _
-    ((fittingIdeal B S hS X.1 X.2 G 0).map_mem g ha) t
+    ((fittingIdeal B S hS X.obj X.property G 0).map_mem g ha) t
 
 /-- The support of an `𝒪_X`-module lies in the zero locus of its annihilator ideal sheaf: over a
 chart on which the annihilator is the unit ideal the module has only the zero section. -/
 theorem supportOfSheaf_subset_idealZeroLocus_annihilatorIdealSheaf
-    (G : Modules.{u, u} B S hS X.1 X.2) :
-    supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj G) ⊆
+    (G : Modules.{u, u} B S hS X.obj X.property) :
+    supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj G) ⊆
       idealZeroLocus B S hS X (annihilatorIdealSheaf B S hS X G) :=
   supportOfSheaf_subset_idealZeroLocus_of_idealSmul_idealPow_top_eq_bot B S hS X G _ (n := 1)
-    ((idealSmul_idealPow_top_eq_bot_iff B S hS X.1 X.2 _ G 1).2 fun W ↦ by
+    ((idealSmul_idealPow_top_eq_bot_iff B S hS X.obj X.property _ G 1).2 fun W ↦ by
       rw [pow_one]
       exact le_bot_iff.1 (Submodule.smul_le.2 fun a ha z _ ↦ (Submodule.mem_bot _).2
         (smul_eq_zero_of_mem_annihilatorIdealAt B S hS X G (op W) a ha z)))
@@ -106,16 +106,17 @@ the closed subspaces whose defining ideal sheaf annihilates `G`, and `Z₀` is o
 `Fit_0(G)` annihilates `G`. -/
 @[stacks 0CZ6 "part (1)"]
 theorem schemeTheoreticSupport_le_fittingClosedSubspace
-    (G : Modules.{u, u} B S hS X.1 X.2) [G.IsQuasicoherentOnSite]
-    [SheafOfModules.IsFiniteTypeOnSite G] (Z₀ : ClosedSubspaces B S hS X.1)
-    (cutOut : definingIdealSheaf B S hS X Z₀ = fittingIdeal B S hS X.1 X.2 G 0) :
+    (G : Modules.{u, u} B S hS X.obj X.property) [G.IsQuasicoherentOnSite]
+    [SheafOfModules.IsFiniteTypeOnSite G] (Z₀ : ClosedSubspaces B S hS X.obj)
+    (cutOut : definingIdealSheaf B S hS X Z₀ = fittingIdeal B S hS X.obj X.property G 0) :
     IsClosedSubspace B S hS (schemeTheoreticSupport B S hS X G) ∧
-      schemeTheoreticSupport B S hS X G ≤ Z₀.1 := by
-  have hcart := isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.1 X.2 G inferInstance
+      schemeTheoreticSupport B S hS X G ≤ Z₀.val := by
+  have hcart :=
+    isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.obj X.property G inferInstance
   have hfin := module_finite_sections_of_isFiniteTypeOnSite G inferInstance inferInstance
   obtain ⟨hZ, -⟩ := exists_isClosedSubspace_schemeTheoreticSupport B S hS X G inferInstance
     (Stacks.SheafOfModules.presheaf_isFiniteType_of_isFiniteTypeOnSite G inferInstance)
-  exact ⟨hZ, sInf_le ⟨Z₀.2, (le_of_eq cutOut).trans
+  exact ⟨hZ, sInf_le ⟨Z₀.property, (le_of_eq cutOut).trans
     (fittingIdeal_zero_le_annihilatorIdealSheaf B S hS X G hcart hfin)⟩⟩
 
 /-- **Stacks 0CZ6, part (2).**  Let `G` be a finite type, quasi-coherent `𝒪_X`-module, let `Z₀`
@@ -131,16 +132,17 @@ latter is the support by
 closed by Stacks 07TZ. -/
 @[stacks 0CZ6 "part (2)", sga "7 VI 5.1" "more general"]
 theorem range_pointsMap_schemeTheoreticSupport_eq_supportOfSheaf
-    (G : Modules.{u, u} B S hS X.1 X.2) [G.IsQuasicoherentOnSite]
-    [SheafOfModules.IsFiniteTypeOnSite G] (Z₀ : ClosedSubspaces B S hS X.1)
-    (cutOut : definingIdealSheaf B S hS X Z₀ = fittingIdeal B S hS X.1 X.2 G 0) :
+    (G : Modules.{u, u} B S hS X.obj X.property) [G.IsQuasicoherentOnSite]
+    [SheafOfModules.IsFiniteTypeOnSite G] (Z₀ : ClosedSubspaces B S hS X.obj)
+    (cutOut : definingIdealSheaf B S hS X Z₀ = fittingIdeal B S hS X.obj X.property G 0) :
     Set.range (pointsMap B S hS (schemeTheoreticSupport B S hS X G).toFunctor
         (schemeTheoreticSupport B S hS X G).ι) =
-        Set.range (pointsMap B S hS Z₀.1.toFunctor Z₀.1.ι) ∧
-      Set.range (pointsMap B S hS Z₀.1.toFunctor Z₀.1.ι) =
-        supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj G) ∧
-      IsClosed (supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj G)) := by
-  have hcart := isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.1 X.2 G inferInstance
+        Set.range (pointsMap B S hS Z₀.val.toFunctor Z₀.val.ι) ∧
+      Set.range (pointsMap B S hS Z₀.val.toFunctor Z₀.val.ι) =
+        supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj G) ∧
+      IsClosed (supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj G)) := by
+  have hcart :=
+    isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.obj X.property G inferInstance
   have hfin := module_finite_sections_of_isFiniteTypeOnSite G inferInstance inferInstance
   obtain ⟨hZ, hid⟩ := exists_isClosedSubspace_schemeTheoreticSupport B S hS X G inferInstance
     (Stacks.SheafOfModules.presheaf_isFiniteType_of_isFiniteTypeOnSite G inferInstance)
@@ -149,16 +151,16 @@ theorem range_pointsMap_schemeTheoreticSupport_eq_supportOfSheaf
         idealZeroLocus B S hS X (annihilatorIdealSheaf B S hS X G) := by
     rw [← hid]
     exact range_pointsMap_ι_eq_idealZeroLocus B S hS X ⟨_, hZ⟩
-  have hZ₀pts : Set.range (pointsMap B S hS Z₀.1.toFunctor Z₀.1.ι) =
-      supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj G) := by
+  have hZ₀pts : Set.range (pointsMap B S hS Z₀.val.toFunctor Z₀.val.ι) =
+      supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj G) := by
     rw [range_pointsMap_ι_eq_idealZeroLocus B S hS X Z₀, cutOut]
     exact idealZeroLocus_fittingIdeal_zero_eq_supportOfSheaf B S hS X G hcart hfin inferInstance
   have hle : idealZeroLocus B S hS X (annihilatorIdealSheaf B S hS X G) ⊆
-      supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj G) := by
+      supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj G) := by
     rw [← hZ₀pts, range_pointsMap_ι_eq_idealZeroLocus B S hS X Z₀, cutOut]
     exact idealZeroLocus_antitone B S hS X
       (fittingIdeal_zero_le_annihilatorIdealSheaf B S hS X G hcart hfin)
-  refine ⟨?_, hZ₀pts, isClosed_supportOfSheaf_of_isFiniteTypeOnSite B S hS X.1 X.2 G⟩
+  refine ⟨?_, hZ₀pts, isClosed_supportOfSheaf_of_isFiniteTypeOnSite B S hS X.obj X.property G⟩
   rw [hZpts, hZ₀pts]
   exact hle.antisymm (supportOfSheaf_subset_idealZeroLocus_annihilatorIdealSheaf B S hS X G)
 
@@ -172,18 +174,19 @@ of Stacks 04CJ part (3) for the closed immersion `Z₀ → X`,
 quasi-coherent module; it is of finite type by Stacks 07U0 part (3). -/
 @[stacks 0CZ6 "part (3)"]
 theorem exists_module_on_fittingClosedSubspace
-    (G : Modules.{u, u} B S hS X.1 X.2) [G.IsQuasicoherentOnSite]
-    [SheafOfModules.IsFiniteTypeOnSite G] (Z₀ : ClosedSubspaces B S hS X.1)
-    (cutOut : definingIdealSheaf B S hS X Z₀ = fittingIdeal B S hS X.1 X.2 G 0) :
-    ∃ G₀ : Modules.{u, u} B S hS (closedSubspaceToSpace B S hS X Z₀).1
-        (closedSubspaceToSpace B S hS X Z₀).2,
+    (G : Modules.{u, u} B S hS X.obj X.property) [G.IsQuasicoherentOnSite]
+    [SheafOfModules.IsFiniteTypeOnSite G] (Z₀ : ClosedSubspaces B S hS X.obj)
+    (cutOut : definingIdealSheaf B S hS X Z₀ = fittingIdeal B S hS X.obj X.property G 0) :
+    ∃ G₀ : Modules.{u, u} B S hS (closedSubspaceToSpace B S hS X Z₀).obj
+        (closedSubspaceToSpace B S hS X Z₀).property,
       G₀.IsQuasicoherentOnSite ∧ SheafOfModules.IsFiniteTypeOnSite G₀ ∧
         Nonempty ((modulePushforward B S hS (closedSubspaceInclusion B S hS X Z₀)).obj G₀ ≅
           G) := by
-  have hcart := isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.1 X.2 G inferInstance
+  have hcart :=
+    isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.obj X.property G inferInstance
   have hfin := module_finite_sections_of_isFiniteTypeOnSite G inferInstance inferInstance
   obtain ⟨G₀, hG₀, ⟨e⟩⟩ := isQuasicoherentEssImagePushforward_of_isClosedImmersion B S hS X
-    (closedSubspaceInclusion B S hS X Z₀) Z₀.2.2 G inferInstance
+    (closedSubspaceInclusion B S hS X Z₀) Z₀.property.2 G inferInstance
     (annihilatedByKerIdeal_of_definingIdealSheaf_eq_fittingIdeal_zero B S hS X G hcart hfin Z₀
       cutOut)
   exact ⟨G₀, hG₀,

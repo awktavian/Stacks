@@ -59,7 +59,7 @@ openness of versality, then it has openness of versality regarded over `S`. -/
 theorem hasOpenVersality_diagonalBaseChange
     (𝒳 : CatFiberedInGroupoids.{u, v, u + 1, w} (BigFppfOver B S hS))
     (V : BigFppfOver B S hS)
-    (y : BigFppfOver B V.left.1 V.left.2 ⥤ (CatFiberedInGroupoids.product 𝒳 𝒳).val.obj)
+    (y : BigFppfOver B V.left.obj V.left.property ⥤ (CatFiberedInGroupoids.product 𝒳 𝒳).val.obj)
     (hopen : HasOpenVersality
       (TwoFibreProductOver.fst (Over.map V.hom) 𝒳.val.p
         (CatFiberedInGroupoids.product 𝒳 𝒳).val.p y
@@ -80,7 +80,7 @@ functor `Y` in the proof of Stacks 07Y5. -/
 theorem hasOpenVersality_of_equivalenceOver_diagonalBaseChange
     (𝒳 : CatFiberedInGroupoids.{u, v, u + 1, w} (BigFppfOver B S hS))
     (V : BigFppfOver B S hS)
-    (y : BigFppfOver B V.left.1 V.left.2 ⥤ (CatFiberedInGroupoids.product 𝒳 𝒳).val.obj)
+    (y : BigFppfOver B V.left.obj V.left.property ⥤ (CatFiberedInGroupoids.product 𝒳 𝒳).val.obj)
     (hopen : HasOpenVersality
       (TwoFibreProductOver.fst (Over.map V.hom) 𝒳.val.p
         (CatFiberedInGroupoids.product 𝒳 𝒳).val.p y

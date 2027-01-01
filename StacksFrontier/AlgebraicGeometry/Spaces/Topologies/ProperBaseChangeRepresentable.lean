@@ -127,10 +127,10 @@ theorem isIso_spacesToposBaseChangeSquare_of_isRepresentable_of_properBaseChange
       (sq : IsPullback g' f' f g), _root_.AlgebraicGeometry.IsProper f →
         IsIso (Stacks.EtaleCohomology.smallEtaleSetBaseChange.{u, 0} g' f' f g sq.w))
     ⦃X Y X' Y' : AlgebraicSpaces B S hS⦄ (i : X' ⟶ X) (f' : X' ⟶ Y') (f : X ⟶ Y)
-    (g : Y' ⟶ Y) (sq : IsPullback i f' f g) (hX : X.1.IsRepresentable)
-    (hY : Y.1.IsRepresentable) (hY' : Y'.1.IsRepresentable) (hf : IsProper B S hS f.hom) :
+    (g : Y' ⟶ Y) (sq : IsPullback i f' f g) (hX : X.obj.IsRepresentable)
+    (hY : Y.obj.IsRepresentable) (hY' : Y'.obj.IsRepresentable) (hf : IsProper B S hS f.hom) :
     IsIso (spacesToposBaseChangeSquare B S hS i f' f g sq) := by
-  have hX' : X'.1.IsRepresentable := isRepresentable_of_iso B S hS
+  have hX' : X'.obj.IsRepresentable := isRepresentable_of_iso B S hS
     (isRepresentable_pullback_algebraicSpaces B S hS hX hY' f g)
     ((ObjectProperty.ι _).mapIso sq.isoPullback.symm)
   obtain ⟨W, ⟨rX⟩⟩ := hX.has_representation
@@ -165,7 +165,7 @@ theorem isIso_spacesToposBaseChangeSquare_of_isRepresentable_of_properBaseChange
     IsPullback.of_map yoneda hcomm (AlgebraicSpaces.isPullback_hom B S hS sqrep)
   have hrel : yoneda.relativelyRepresentable f.hom := by
     have h₀ : yoneda.relativelyRepresentable (eX.hom.hom ≫ f.hom) :=
-      Y.2.diagonal_representable.of_diag _
+      Y.property.diagonal_representable.of_diag _
     have hfe : f.hom = eX.inv.hom ≫ (eX.hom.hom ≫ f.hom) := by
       rw [← Category.assoc, ← ObjectProperty.FullSubcategory.comp_hom, Iso.inv_hom_id]
       rfl
@@ -177,7 +177,8 @@ theorem isIso_spacesToposBaseChangeSquare_of_isRepresentable_of_properBaseChange
     have := isIso_hom_hom_of_iso B S hS eY
     exact IsPullback.of_horiz_isIso ⟨congrArg (fun k ↦ k.hom) hm.symm⟩
   have hmp : _root_.AlgebraicGeometry.IsProper ((BigFppfOver.toScheme B S hS).map m) :=
-    ((presheaf_isProper_iff B S hS f.hom X.2 Y.2 hrel).mp hf).property eY.hom.hom eX.hom.hom m hpb
+    ((presheaf_isProper_iff B S hS f.hom X.property Y.property hrel).mp
+        hf).property eY.hom.hom eX.hom.hom m hpb
   exact isIso_spacesToposBaseChangeSquare_of_iso B S hS sq sqrep eX eY eX' eY' hn' hm' hm hn
     (isIso_spacesToposBaseChangeSquare_yonedaSpaceHom_of_properBaseChange h0A3U m n n' m' hsite hmp
       sqrep)

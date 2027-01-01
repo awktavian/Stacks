@@ -191,7 +191,7 @@ theorem familyAssociatedToModule_apply_coeff (f : X ⟶ S) [LocallyOfFiniteType 
     (hdim : ∀ s : S, topologicalKrullDim
       (SheafOfModules.supp ((Scheme.Modules.pullback (f.fiberι s)).obj F)) ≤
         (r : WithBot ℕ∞)) (s : S) (x : f.fiber s) :
-    (familyAssociatedToModule f F r hdim s).1 x =
+    (familyAssociatedToModule f F r hdim s).val x =
       open Classical in
       if x ∈ SheafOfModules.supp ((Scheme.Modules.pullback (f.fiberι s)).obj F) ∧
           relativeDimension (fieldChowSituation (S.residueField s)).dimensionFunction

@@ -181,8 +181,8 @@ public theorem isKernelCokernelAnnihilatedByPower_restrictedSystemMap {X Y : Sch
           (cokernel (C := X.Modules) (α.app (op k))) ≅
         cokernel (C := Y.Modules) ((restrictedSystemMap f I G Fsys α).app (op k)) :=
       PreservesCokernel.iso (Scheme.Modules.restrictFunctor f) (α.app (op k)) ≪≫
-        (cokernelCompIsIso ((Scheme.Modules.restrictFunctor f).map (α.app (op k)))
-          ((completionRestrictOpenIso f I G).hom.app (op k))).symm
+        (cokernelCompIsIso ((completionRestrictOpenIso f I G).hom.app (op k))
+          ((Scheme.Modules.restrictFunctor f).map (α.app (op k)))).symm
     exact idealPowerMultiple_eq_bot_of_iso (I.comap f) hiso.symm t
       (idealPowerMultiple_restrict_eq_bot f I t _ (h k).2)
 
@@ -199,24 +199,24 @@ public theorem exists_local_algebraization {X : Scheme.{u}} [IsLocallyNoetherian
     (Fsys : Stacks.Coherent.CoherentAdicSystems I)
     (α : Fsys.obj ⟶ ((completionFunctor X I).obj G).obj)
     (hα : IsKernelCokernelAnnihilatedByPower I α) (U : X.affineOpens) :
-    ∃ (F : AlgebraicGeometry.SheafOfModules.CoherentModules U.1.toScheme.ringCatSheaf)
-      (b : F ⟶ restrictCoherentModules U.1.ι G)
-      (β : ((Stacks.Coherent.restrictFunctor I U.1.ι).obj Fsys).obj ≅
-        ((completionFunctor U.1.toScheme (I.comap U.1.ι)).obj F).obj),
-      restrictedSystemMap U.1.ι I G Fsys α =
-          β.hom ≫ ((completionFunctor U.1.toScheme (I.comap U.1.ι)).map b).hom ∧
-        IsPowerAnnihilated (I.comap U.1.ι)
-            (kernel (C := U.1.toScheme.Modules) b.hom) ∧
-          IsPowerAnnihilated (I.comap U.1.ι)
-            (cokernel (C := U.1.toScheme.Modules) b.hom) := by
-  have hAff : IsAffine U.1.toScheme := U.2
-  have hNRX : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
-  have hNR : IsNoetherianRing Γ(U.1.toScheme, ⊤) := isNoetherianRing_of_ringEquiv _
-    (Scheme.restrictFunctorΓ.app (op U.1)).symm.commRingCatIsoToRingEquiv
-  exact affine_exists_algebraization_of_idealSheafData U.1.toScheme (I.comap U.1.ι)
-    (restrictCoherentModules U.1.ι G) ((Stacks.Coherent.restrictFunctor I U.1.ι).obj Fsys)
-    (restrictedSystemMap U.1.ι I G Fsys α)
-    (isKernelCokernelAnnihilatedByPower_restrictedSystemMap U.1.ι I G Fsys α hα)
+    ∃ (F : AlgebraicGeometry.SheafOfModules.CoherentModules U.val.toScheme.ringCatSheaf)
+      (b : F ⟶ restrictCoherentModules U.val.ι G)
+      (β : ((Stacks.Coherent.restrictFunctor I U.val.ι).obj Fsys).obj ≅
+        ((completionFunctor U.val.toScheme (I.comap U.val.ι)).obj F).obj),
+      restrictedSystemMap U.val.ι I G Fsys α =
+          β.hom ≫ ((completionFunctor U.val.toScheme (I.comap U.val.ι)).map b).hom ∧
+        IsPowerAnnihilated (I.comap U.val.ι)
+            (kernel (C := U.val.toScheme.Modules) b.hom) ∧
+          IsPowerAnnihilated (I.comap U.val.ι)
+            (cokernel (C := U.val.toScheme.Modules) b.hom) := by
+  have hAff : IsAffine U.val.toScheme := U.property
+  have hNRX : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
+  have hNR : IsNoetherianRing Γ(U.val.toScheme, ⊤) := isNoetherianRing_of_ringEquiv _
+    (Scheme.restrictFunctorΓ.app (op U.val)).symm.commRingCatIsoToRingEquiv
+  exact affine_exists_algebraization_of_idealSheafData U.val.toScheme (I.comap U.val.ι)
+    (restrictCoherentModules U.val.ι G) ((Stacks.Coherent.restrictFunctor I U.val.ι).obj Fsys)
+    (restrictedSystemMap U.val.ι I G Fsys α)
+    (isKernelCokernelAnnihilatedByPower_restrictedSystemMap U.val.ι I G Fsys α hα)
 
 /-! ### Coherence of the formal pullback -/
 
@@ -236,11 +236,11 @@ public theorem formalPullbackModule_isCoherent_of_annihilated {X : Scheme.{u}}
   refine formalPullbackModule_isCoherent I G Fsys α fun U => ?_
   obtain ⟨F, b, β, hβ, hK, hC⟩ := exists_local_algebraization I G Fsys α hα U
   have hFq : F.obj.IsQuasicoherent := isQuasicoherent_of_isCoherent F.obj
-  have hGq : (restrictCoherentModules U.1.ι G).obj.IsQuasicoherent :=
+  have hGq : (restrictCoherentModules U.val.ι G).obj.IsQuasicoherent :=
     isQuasicoherent_of_isCoherent _
   exact ⟨F, b, β, hβ,
-    fun V => isIPowerTorsion_ker_affineSectionMap (I.comap U.1.ι) b.hom hK V,
-    fun V => isIPowerTorsion_cokernel_affineSectionMap (I.comap U.1.ι) b.hom hC V⟩
+    fun V => isIPowerTorsion_ker_affineSectionMap (I.comap U.val.ι) b.hom hK V,
+    fun V => isIPowerTorsion_cokernel_affineSectionMap (I.comap U.val.ι) b.hom hC V⟩
 
 /-! ### The canonical comparison map and its invertibility -/
 
@@ -499,87 +499,87 @@ private theorem exists_iso_local_algebraization {X : Scheme.{u}} [IsLocallyNoeth
     (Fsys : Stacks.Coherent.CoherentAdicSystems I)
     (α : Fsys.obj ⟶ ((completionFunctor X I).obj G).obj)
     (hα : IsKernelCokernelAnnihilatedByPower I α) (U : X.affineOpens) :
-    ∃ (Floc : AlgebraicGeometry.SheafOfModules.CoherentModules U.1.toScheme.ringCatSheaf)
-      (b : Floc ⟶ restrictCoherentModules U.1.ι G)
-      (βloc : ((Stacks.Coherent.restrictFunctor I U.1.ι).obj Fsys).obj ≅
-        ((completionFunctor U.1.toScheme (I.comap U.1.ι)).obj Floc).obj)
-      (c : restrictCoherentModules U.1.ι (coherentFormalPullback I G Fsys α hα) ⟶ Floc)
-      (p : Floc.obj ⟶ formalPullbackModule U.1.toScheme (I.comap U.1.ι)
-        (restrictCoherentModules U.1.ι G)
-        ((Stacks.Coherent.restrictFunctor I U.1.ι).obj Fsys)
-        (restrictedSystemMap U.1.ι I G Fsys α)), IsIso c ∧
-      IsPowerAnnihilated (I.comap U.1.ι) (kernel (C := U.1.toScheme.Modules) b.hom) ∧
-      IsPowerAnnihilated (I.comap U.1.ι) (cokernel (C := U.1.toScheme.Modules) b.hom) ∧
-      p ≫ formalPullbackFst U.1.toScheme (I.comap U.1.ι) (restrictCoherentModules U.1.ι G)
-        ((Stacks.Coherent.restrictFunctor I U.1.ι).obj Fsys)
-        (restrictedSystemMap U.1.ι I G Fsys α) = b.hom ∧
-      c.hom ≫ p = (formalPullbackRestrictionIso U.1.ι I G Fsys α).hom ∧
-      c.hom ≫ (completionToLimit U.1.toScheme (I.comap U.1.ι) Floc ≫
-          limMap (C := U.1.toScheme.Modules) βloc.inv) =
-        (Scheme.Modules.restrictFunctor U.1.ι).map (formalPullbackSnd X I G Fsys α) ≫
-          (restrictSystemLimitIso U.1.ι I Fsys).hom := by
+    ∃ (Floc : AlgebraicGeometry.SheafOfModules.CoherentModules U.val.toScheme.ringCatSheaf)
+      (b : Floc ⟶ restrictCoherentModules U.val.ι G)
+      (βloc : ((Stacks.Coherent.restrictFunctor I U.val.ι).obj Fsys).obj ≅
+        ((completionFunctor U.val.toScheme (I.comap U.val.ι)).obj Floc).obj)
+      (c : restrictCoherentModules U.val.ι (coherentFormalPullback I G Fsys α hα) ⟶ Floc)
+      (p : Floc.obj ⟶ formalPullbackModule U.val.toScheme (I.comap U.val.ι)
+        (restrictCoherentModules U.val.ι G)
+        ((Stacks.Coherent.restrictFunctor I U.val.ι).obj Fsys)
+        (restrictedSystemMap U.val.ι I G Fsys α)), IsIso c ∧
+      IsPowerAnnihilated (I.comap U.val.ι) (kernel (C := U.val.toScheme.Modules) b.hom) ∧
+      IsPowerAnnihilated (I.comap U.val.ι) (cokernel (C := U.val.toScheme.Modules) b.hom) ∧
+      p ≫ formalPullbackFst U.val.toScheme (I.comap U.val.ι) (restrictCoherentModules U.val.ι G)
+        ((Stacks.Coherent.restrictFunctor I U.val.ι).obj Fsys)
+        (restrictedSystemMap U.val.ι I G Fsys α) = b.hom ∧
+      c.hom ≫ p = (formalPullbackRestrictionIso U.val.ι I G Fsys α).hom ∧
+      c.hom ≫ (completionToLimit U.val.toScheme (I.comap U.val.ι) Floc ≫
+          limMap (C := U.val.toScheme.Modules) βloc.inv) =
+        (Scheme.Modules.restrictFunctor U.val.ι).map (formalPullbackSnd X I G Fsys α) ≫
+          (restrictSystemLimitIso U.val.ι I Fsys).hom := by
   obtain ⟨Floc, b, βloc, hβ, hbK, hbC⟩ := exists_local_algebraization I G Fsys α hα U
-  have hAff : IsAffine U.1.toScheme := U.2
+  have hAff : IsAffine U.val.toScheme := U.property
   have hFlocq : Floc.obj.IsQuasicoherent := isQuasicoherent_of_isCoherent Floc.obj
-  have hGq : (restrictCoherentModules U.1.ι G).obj.IsQuasicoherent :=
+  have hGq : (restrictCoherentModules U.val.ι G).obj.IsQuasicoherent :=
     isQuasicoherent_of_isCoherent _
-  have hp : IsIso (formalPullbackFromAlgebraization U.1.toScheme (I.comap U.1.ι)
-      (restrictCoherentModules U.1.ι G) ((Stacks.Coherent.restrictFunctor I U.1.ι).obj Fsys)
-      (restrictedSystemMap U.1.ι I G Fsys α) Floc b βloc hβ) :=
-    formalPullbackFromAlgebraization_isIso U.1.toScheme (I.comap U.1.ι)
-      (restrictCoherentModules U.1.ι G) ((Stacks.Coherent.restrictFunctor I U.1.ι).obj Fsys)
-      (restrictedSystemMap U.1.ι I G Fsys α) Floc b βloc hβ
-      (fun V => isIPowerTorsion_ker_affineSectionMap (I.comap U.1.ι) b.hom hbK V)
-      (fun V => isIPowerTorsion_cokernel_affineSectionMap (I.comap U.1.ι) b.hom hbC V)
-  let hciso : restrictCoherentModules U.1.ι (coherentFormalPullback I G Fsys α hα) ≅ Floc :=
-    ObjectProperty.isoMk _ (formalPullbackRestrictionIso U.1.ι I G Fsys α ≪≫
+  have hp : IsIso (formalPullbackFromAlgebraization U.val.toScheme (I.comap U.val.ι)
+      (restrictCoherentModules U.val.ι G) ((Stacks.Coherent.restrictFunctor I U.val.ι).obj Fsys)
+      (restrictedSystemMap U.val.ι I G Fsys α) Floc b βloc hβ) :=
+    formalPullbackFromAlgebraization_isIso U.val.toScheme (I.comap U.val.ι)
+      (restrictCoherentModules U.val.ι G) ((Stacks.Coherent.restrictFunctor I U.val.ι).obj Fsys)
+      (restrictedSystemMap U.val.ι I G Fsys α) Floc b βloc hβ
+      (fun V => isIPowerTorsion_ker_affineSectionMap (I.comap U.val.ι) b.hom hbK V)
+      (fun V => isIPowerTorsion_cokernel_affineSectionMap (I.comap U.val.ι) b.hom hbC V)
+  let hciso : restrictCoherentModules U.val.ι (coherentFormalPullback I G Fsys α hα) ≅ Floc :=
+    ObjectProperty.isoMk _ (formalPullbackRestrictionIso U.val.ι I G Fsys α ≪≫
       (@asIso _ _ _ _ _ hp).symm)
   have hcan : hciso.hom.hom ≫ (@asIso _ _ _ _ _ hp).hom =
-      (formalPullbackRestrictionIso U.1.ι I G Fsys α).hom :=
+      (formalPullbackRestrictionIso U.val.ι I G Fsys α).hom :=
     (Category.assoc _ _ _).trans
-      ((congrArg (fun z => (formalPullbackRestrictionIso U.1.ι I G Fsys α).hom ≫ z)
+      ((congrArg (fun z => (formalPullbackRestrictionIso U.val.ι I G Fsys α).hom ≫ z)
           (@asIso _ _ _ _ _ hp).symm.hom_inv_id).trans (Category.comp_id _))
   refine ⟨Floc, b, βloc, hciso.hom, (@asIso _ _ _ _ _ hp).hom, inferInstance, hbK, hbC,
-    formalPullbackFromAlgebraization_fst U.1.toScheme (I.comap U.1.ι)
-      (restrictCoherentModules U.1.ι G)
-      ((Stacks.Coherent.restrictFunctor I U.1.ι).obj Fsys)
-      (restrictedSystemMap U.1.ι I G Fsys α) Floc b βloc hβ, hcan, ?_⟩
+    formalPullbackFromAlgebraization_fst U.val.toScheme (I.comap U.val.ι)
+      (restrictCoherentModules U.val.ι G)
+      ((Stacks.Coherent.restrictFunctor I U.val.ι).obj Fsys)
+      (restrictedSystemMap U.val.ι I G Fsys α) Floc b βloc hβ, hcan, ?_⟩
   have b1 : hciso.hom.hom ≫
-        (completionToLimit U.1.toScheme (I.comap U.1.ι) Floc ≫
-          limMap (C := U.1.toScheme.Modules) βloc.inv) =
+        (completionToLimit U.val.toScheme (I.comap U.val.ι) Floc ≫
+          limMap (C := U.val.toScheme.Modules) βloc.inv) =
       hciso.hom.hom ≫
         ((@asIso _ _ _ _ _ hp).hom ≫
-          formalPullbackSnd U.1.toScheme (I.comap U.1.ι) (restrictCoherentModules U.1.ι G)
-            ((Stacks.Coherent.restrictFunctor I U.1.ι).obj Fsys)
-            (restrictedSystemMap U.1.ι I G Fsys α)) :=
+          formalPullbackSnd U.val.toScheme (I.comap U.val.ι) (restrictCoherentModules U.val.ι G)
+            ((Stacks.Coherent.restrictFunctor I U.val.ι).obj Fsys)
+            (restrictedSystemMap U.val.ι I G Fsys α)) :=
     congrArg (fun z => hciso.hom.hom ≫ z)
-      (formalPullbackFromAlgebraization_snd U.1.toScheme (I.comap U.1.ι)
-        (restrictCoherentModules U.1.ι G)
-        ((Stacks.Coherent.restrictFunctor I U.1.ι).obj Fsys)
-        (restrictedSystemMap U.1.ι I G Fsys α) Floc b βloc hβ).symm
+      (formalPullbackFromAlgebraization_snd U.val.toScheme (I.comap U.val.ι)
+        (restrictCoherentModules U.val.ι G)
+        ((Stacks.Coherent.restrictFunctor I U.val.ι).obj Fsys)
+        (restrictedSystemMap U.val.ι I G Fsys α) Floc b βloc hβ).symm
   have b2 : hciso.hom.hom ≫
         ((@asIso _ _ _ _ _ hp).hom ≫
-          formalPullbackSnd U.1.toScheme (I.comap U.1.ι) (restrictCoherentModules U.1.ι G)
-            ((Stacks.Coherent.restrictFunctor I U.1.ι).obj Fsys)
-            (restrictedSystemMap U.1.ι I G Fsys α)) =
+          formalPullbackSnd U.val.toScheme (I.comap U.val.ι) (restrictCoherentModules U.val.ι G)
+            ((Stacks.Coherent.restrictFunctor I U.val.ι).obj Fsys)
+            (restrictedSystemMap U.val.ι I G Fsys α)) =
       (hciso.hom.hom ≫ (@asIso _ _ _ _ _ hp).hom) ≫
-        formalPullbackSnd U.1.toScheme (I.comap U.1.ι) (restrictCoherentModules U.1.ι G)
-          ((Stacks.Coherent.restrictFunctor I U.1.ι).obj Fsys)
-          (restrictedSystemMap U.1.ι I G Fsys α) := (Category.assoc _ _ _).symm
+        formalPullbackSnd U.val.toScheme (I.comap U.val.ι) (restrictCoherentModules U.val.ι G)
+          ((Stacks.Coherent.restrictFunctor I U.val.ι).obj Fsys)
+          (restrictedSystemMap U.val.ι I G Fsys α) := (Category.assoc _ _ _).symm
   have b3 : (hciso.hom.hom ≫ (@asIso _ _ _ _ _ hp).hom) ≫
-        formalPullbackSnd U.1.toScheme (I.comap U.1.ι) (restrictCoherentModules U.1.ι G)
-          ((Stacks.Coherent.restrictFunctor I U.1.ι).obj Fsys)
-          (restrictedSystemMap U.1.ι I G Fsys α) =
-      (formalPullbackRestrictionIso U.1.ι I G Fsys α).hom ≫
-        formalPullbackSnd U.1.toScheme (I.comap U.1.ι) (restrictCoherentModules U.1.ι G)
-          ((Stacks.Coherent.restrictFunctor I U.1.ι).obj Fsys)
-          (restrictedSystemMap U.1.ι I G Fsys α) :=
-    congrArg (fun z => z ≫ formalPullbackSnd U.1.toScheme (I.comap U.1.ι)
-      (restrictCoherentModules U.1.ι G)
-      ((Stacks.Coherent.restrictFunctor I U.1.ι).obj Fsys)
-      (restrictedSystemMap U.1.ι I G Fsys α)) hcan
+        formalPullbackSnd U.val.toScheme (I.comap U.val.ι) (restrictCoherentModules U.val.ι G)
+          ((Stacks.Coherent.restrictFunctor I U.val.ι).obj Fsys)
+          (restrictedSystemMap U.val.ι I G Fsys α) =
+      (formalPullbackRestrictionIso U.val.ι I G Fsys α).hom ≫
+        formalPullbackSnd U.val.toScheme (I.comap U.val.ι) (restrictCoherentModules U.val.ι G)
+          ((Stacks.Coherent.restrictFunctor I U.val.ι).obj Fsys)
+          (restrictedSystemMap U.val.ι I G Fsys α) :=
+    congrArg (fun z => z ≫ formalPullbackSnd U.val.toScheme (I.comap U.val.ι)
+      (restrictCoherentModules U.val.ι G)
+      ((Stacks.Coherent.restrictFunctor I U.val.ι).obj Fsys)
+      (restrictedSystemMap U.val.ι I G Fsys α)) hcan
   exact b1.trans (b2.trans (b3.trans
-    (formalPullbackRestrictionIso_hom_snd U.1.ι I G Fsys α)))
+    (formalPullbackRestrictionIso_hom_snd U.val.ι I G Fsys α)))
 
 /-- **The completion of the formal pullback is `(F_n)`.** The canonical comparison map is an
 isomorphism.
@@ -596,11 +596,11 @@ public theorem isIso_coherentFormalPullbackCompare {X : Scheme.{u}} [IsLocallyNo
     (hα : IsKernelCokernelAnnihilatedByPower I α) :
     IsIso (coherentFormalPullbackCompare I G Fsys α hα) := by
   refine Stacks.Coherent.isIso_of_isIso_restrictFunctor_map_system I
-    (coherentFormalPullbackCompare I G Fsys α hα) (fun U : X.affineOpens => U.1)
+    (coherentFormalPullbackCompare I G Fsys α hα) (fun U : X.affineOpens => U.val)
     (iSup_affineOpens_eq_top X) fun U => ?_
   obtain ⟨Floc, b, βloc, c, p, hc, -, -, -, -, hw⟩ :=
     exists_iso_local_algebraization I G Fsys α hα U
-  exact isIso_restrictFunctor_map_of_local_algebraization U.1.ι I
+  exact isIso_restrictFunctor_map_of_local_algebraization U.val.ι I
     (coherentFormalPullback I G Fsys α hα) Fsys (coherentFormalPullbackCompare I G Fsys α hα)
     (formalPullbackSnd X I G Fsys α)
     (completionProjection_homToAdicSystem (coherentFormalPullback I G Fsys α hα) Fsys
@@ -619,49 +619,49 @@ public theorem restrict_coherentFormalPullbackMap_eq {X : Scheme.{u}} [IsLocally
     (Fsys : Stacks.Coherent.CoherentAdicSystems I)
     (α : Fsys.obj ⟶ ((completionFunctor X I).obj G).obj)
     (hα : IsKernelCokernelAnnihilatedByPower I α) (U : X.affineOpens)
-    (Floc : AlgebraicGeometry.SheafOfModules.CoherentModules U.1.toScheme.ringCatSheaf)
-    (b : Floc ⟶ restrictCoherentModules U.1.ι G)
-    (p : Floc.obj ⟶ formalPullbackModule U.1.toScheme (I.comap U.1.ι)
-      (restrictCoherentModules U.1.ι G)
-      ((Stacks.Coherent.restrictFunctor I U.1.ι).obj Fsys)
-      (restrictedSystemMap U.1.ι I G Fsys α))
-    (hpb : p ≫ formalPullbackFst U.1.toScheme (I.comap U.1.ι)
-        (restrictCoherentModules U.1.ι G)
-        ((Stacks.Coherent.restrictFunctor I U.1.ι).obj Fsys)
-        (restrictedSystemMap U.1.ι I G Fsys α) = b.hom)
-    (c : restrictCoherentModules U.1.ι (coherentFormalPullback I G Fsys α hα) ⟶ Floc)
-    (hc : c.hom ≫ p = (formalPullbackRestrictionIso U.1.ι I G Fsys α).hom) :
+    (Floc : AlgebraicGeometry.SheafOfModules.CoherentModules U.val.toScheme.ringCatSheaf)
+    (b : Floc ⟶ restrictCoherentModules U.val.ι G)
+    (p : Floc.obj ⟶ formalPullbackModule U.val.toScheme (I.comap U.val.ι)
+      (restrictCoherentModules U.val.ι G)
+      ((Stacks.Coherent.restrictFunctor I U.val.ι).obj Fsys)
+      (restrictedSystemMap U.val.ι I G Fsys α))
+    (hpb : p ≫ formalPullbackFst U.val.toScheme (I.comap U.val.ι)
+        (restrictCoherentModules U.val.ι G)
+        ((Stacks.Coherent.restrictFunctor I U.val.ι).obj Fsys)
+        (restrictedSystemMap U.val.ι I G Fsys α) = b.hom)
+    (c : restrictCoherentModules U.val.ι (coherentFormalPullback I G Fsys α hα) ⟶ Floc)
+    (hc : c.hom ≫ p = (formalPullbackRestrictionIso U.val.ι I G Fsys α).hom) :
     c.hom ≫ b.hom =
-      (Scheme.Modules.restrictFunctor U.1.ι).map
+      (Scheme.Modules.restrictFunctor U.val.ι).map
         (coherentFormalPullbackMap I G Fsys α hα).hom := by
   have c1 : c.hom ≫ b.hom =
-      c.hom ≫ (p ≫ formalPullbackFst U.1.toScheme (I.comap U.1.ι)
-        (restrictCoherentModules U.1.ι G)
-        ((Stacks.Coherent.restrictFunctor I U.1.ι).obj Fsys)
-        (restrictedSystemMap U.1.ι I G Fsys α)) :=
+      c.hom ≫ (p ≫ formalPullbackFst U.val.toScheme (I.comap U.val.ι)
+        (restrictCoherentModules U.val.ι G)
+        ((Stacks.Coherent.restrictFunctor I U.val.ι).obj Fsys)
+        (restrictedSystemMap U.val.ι I G Fsys α)) :=
     congrArg (fun z => c.hom ≫ z) hpb.symm
-  have c2 : c.hom ≫ (p ≫ formalPullbackFst U.1.toScheme (I.comap U.1.ι)
-        (restrictCoherentModules U.1.ι G)
-        ((Stacks.Coherent.restrictFunctor I U.1.ι).obj Fsys)
-        (restrictedSystemMap U.1.ι I G Fsys α)) =
-      (c.hom ≫ p) ≫ formalPullbackFst U.1.toScheme (I.comap U.1.ι)
-        (restrictCoherentModules U.1.ι G)
-        ((Stacks.Coherent.restrictFunctor I U.1.ι).obj Fsys)
-        (restrictedSystemMap U.1.ι I G Fsys α) := (Category.assoc _ _ _).symm
-  have c3 : (c.hom ≫ p) ≫ formalPullbackFst U.1.toScheme (I.comap U.1.ι)
-        (restrictCoherentModules U.1.ι G)
-        ((Stacks.Coherent.restrictFunctor I U.1.ι).obj Fsys)
-        (restrictedSystemMap U.1.ι I G Fsys α) =
-      (formalPullbackRestrictionIso U.1.ι I G Fsys α).hom ≫
-        formalPullbackFst U.1.toScheme (I.comap U.1.ι) (restrictCoherentModules U.1.ι G)
-          ((Stacks.Coherent.restrictFunctor I U.1.ι).obj Fsys)
-          (restrictedSystemMap U.1.ι I G Fsys α) :=
-    congrArg (fun z => z ≫ formalPullbackFst U.1.toScheme (I.comap U.1.ι)
-      (restrictCoherentModules U.1.ι G)
-      ((Stacks.Coherent.restrictFunctor I U.1.ι).obj Fsys)
-      (restrictedSystemMap U.1.ι I G Fsys α)) hc
+  have c2 : c.hom ≫ (p ≫ formalPullbackFst U.val.toScheme (I.comap U.val.ι)
+        (restrictCoherentModules U.val.ι G)
+        ((Stacks.Coherent.restrictFunctor I U.val.ι).obj Fsys)
+        (restrictedSystemMap U.val.ι I G Fsys α)) =
+      (c.hom ≫ p) ≫ formalPullbackFst U.val.toScheme (I.comap U.val.ι)
+        (restrictCoherentModules U.val.ι G)
+        ((Stacks.Coherent.restrictFunctor I U.val.ι).obj Fsys)
+        (restrictedSystemMap U.val.ι I G Fsys α) := (Category.assoc _ _ _).symm
+  have c3 : (c.hom ≫ p) ≫ formalPullbackFst U.val.toScheme (I.comap U.val.ι)
+        (restrictCoherentModules U.val.ι G)
+        ((Stacks.Coherent.restrictFunctor I U.val.ι).obj Fsys)
+        (restrictedSystemMap U.val.ι I G Fsys α) =
+      (formalPullbackRestrictionIso U.val.ι I G Fsys α).hom ≫
+        formalPullbackFst U.val.toScheme (I.comap U.val.ι) (restrictCoherentModules U.val.ι G)
+          ((Stacks.Coherent.restrictFunctor I U.val.ι).obj Fsys)
+          (restrictedSystemMap U.val.ι I G Fsys α) :=
+    congrArg (fun z => z ≫ formalPullbackFst U.val.toScheme (I.comap U.val.ι)
+      (restrictCoherentModules U.val.ι G)
+      ((Stacks.Coherent.restrictFunctor I U.val.ι).obj Fsys)
+      (restrictedSystemMap U.val.ι I G Fsys α)) hc
   exact c1.trans (c2.trans (c3.trans
-    (formalPullbackRestrictionIso_hom_fst U.1.ι I G Fsys α)))
+    (formalPullbackRestrictionIso_hom_fst U.val.ι I G Fsys α)))
 
 /-- **The kernel and the cokernel of the projection are annihilated by a power of `ℐ` over each
 affine open.** Over `U` the projection is the local comparison map up to an isomorphism of its
@@ -673,11 +673,11 @@ public theorem isPowerAnnihilated_restrict_kernel_cokernel_coherentFormalPullbac
     (Fsys : Stacks.Coherent.CoherentAdicSystems I)
     (α : Fsys.obj ⟶ ((completionFunctor X I).obj G).obj)
     (hα : IsKernelCokernelAnnihilatedByPower I α) (U : X.affineOpens) :
-    IsPowerAnnihilated (I.comap U.1.ι)
-        ((Scheme.Modules.restrictFunctor U.1.ι).obj
+    IsPowerAnnihilated (I.comap U.val.ι)
+        ((Scheme.Modules.restrictFunctor U.val.ι).obj
           (kernel (C := X.Modules) (coherentFormalPullbackMap I G Fsys α hα).hom)) ∧
-      IsPowerAnnihilated (I.comap U.1.ι)
-        ((Scheme.Modules.restrictFunctor U.1.ι).obj
+      IsPowerAnnihilated (I.comap U.val.ι)
+        ((Scheme.Modules.restrictFunctor U.val.ι).obj
           (cokernel (C := X.Modules) (coherentFormalPullbackMap I G Fsys α hα).hom)) := by
   obtain ⟨Floc, b, βloc, c, p, hc, hbK, hbC, hpb, hcp, -⟩ :=
     exists_iso_local_algebraization I G Fsys α hα U
@@ -685,14 +685,14 @@ public theorem isPowerAnnihilated_restrict_kernel_cokernel_coherentFormalPullbac
   have hfst := restrict_coherentFormalPullbackMap_eq I G Fsys α hα U Floc b p hpb c hcp
   obtain ⟨nK, hnK⟩ := hbK
   obtain ⟨nC, hnC⟩ := hbC
-  refine ⟨⟨nK, idealPowerMultiple_eq_bot_of_iso (I.comap U.1.ι) ?_ nK hnK⟩,
-    ⟨nC, idealPowerMultiple_eq_bot_of_iso (I.comap U.1.ι) ?_ nC hnC⟩⟩
-  · exact PreservesKernel.iso (Scheme.Modules.restrictFunctor U.1.ι)
+  refine ⟨⟨nK, idealPowerMultiple_eq_bot_of_iso (I.comap U.val.ι) ?_ nK hnK⟩,
+    ⟨nC, idealPowerMultiple_eq_bot_of_iso (I.comap U.val.ι) ?_ nC hnC⟩⟩
+  · exact PreservesKernel.iso (Scheme.Modules.restrictFunctor U.val.ι)
       (coherentFormalPullbackMap I G Fsys α hα).hom ≪≫
       (kernelIsoOfEq hfst).symm ≪≫ kernelIsIsoComp c.hom b.hom
-  · exact PreservesCokernel.iso (Scheme.Modules.restrictFunctor U.1.ι)
+  · exact PreservesCokernel.iso (Scheme.Modules.restrictFunctor U.val.ι)
       (coherentFormalPullbackMap I G Fsys α hα).hom ≪≫
-      (cokernelIsoOfEq hfst).symm ≪≫ cokernelEpiComp c.hom b.hom
+      (cokernelIsoOfEq hfst).symm ≪≫ cokernelEpiComp b.hom c.hom
 
 /-! ### The global algebraization -/
 
@@ -772,8 +772,8 @@ provide. -/
 public theorem exists_unique_algebraization {X : Scheme.{u}} [IsLocallyNoetherian X]
     (I : X.IdealSheafData)
     (hloc : ∀ M : X.Modules,
-      (∀ U : X.affineOpens, IsPowerAnnihilated (I.comap U.1.ι)
-        ((Scheme.Modules.restrictFunctor U.1.ι).obj M)) → IsPowerAnnihilated I M)
+      (∀ U : X.affineOpens, IsPowerAnnihilated (I.comap U.val.ι)
+        ((Scheme.Modules.restrictFunctor U.val.ι).obj M)) → IsPowerAnnihilated I M)
     (G : AlgebraicGeometry.SheafOfModules.CoherentModules X.ringCatSheaf)
     (Fsys : Stacks.Coherent.CoherentAdicSystems I)
     (α : Fsys.obj ⟶ ((completionFunctor X I).obj G).obj)

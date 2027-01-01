@@ -47,13 +47,13 @@ cartesian square `jU, g'` over `pr₂` and `jV'` with `g'` separated of finite t
 compactification of `g'`, and `fV = jV' ≫ (Spec k'[t] → Spec k')` smooth of relative dimension one,
 with a compactification, and geometrically connected over every field extension of `k'`. -/
 public theorem laumonLineBasicOpen_elim {P : Polynomial k'} (hP : P ≠ 0) (C : Prop)
-    (H : ∀ (V' U' : B.Scheme) [IsNoetherian V'.1] [IsNoetherian U'.1] [ConnectedSpace V'.1]
-      [IrreducibleSpace V'.1] [IsAffine V'.1]
+    (H : ∀ (V' U' : B.Scheme) [IsNoetherian V'.obj] [IsNoetherian U'.obj] [ConnectedSpace V'.obj]
+      [IrreducibleSpace V'.obj] [IsAffine V'.obj]
       (jV' : V' ⟶ Stacks.ArtinSchreier.specObject (Polynomial k') B hL)
       (jU : U' ⟶ Stacks.ArtinSchreier.specObject (Polynomial (Polynomial k')) B hS) (g' : U' ⟶ V')
       [LocallyOfFiniteType (B.inclusion.map g')] [QuasiCompact (B.inclusion.map g')]
       [IsSeparated (B.inclusion.map g')] (_ : CompactificationOf (Over.mk (B.inclusion.map g')))
-      (fV : V'.1 ⟶ Spec (.of k')) [LocallyOfFiniteType fV] [QuasiCompact fV] [IsSeparated fV]
+      (fV : V'.obj ⟶ Spec (.of k')) [LocallyOfFiniteType fV] [QuasiCompact fV] [IsSeparated fV]
       [SmoothOfRelativeDimension 1 fV] (_ : CompactificationOf (Over.mk fV)),
       IsOpenImmersion (B.inclusion.map jV') →
       Set.range (B.inclusion.map jV') =
@@ -81,15 +81,15 @@ public theorem laumonLineBasicOpen_elim {P : Polynomial k'} (hP : P ≠ 0) (C : 
   let jU : U' ⟶ Stacks.ArtinSchreier.specObject (Polynomial (Polynomial k')) B hS :=
     ObjectProperty.homMk (pullback.fst π ι)
   let g' : U' ⟶ V' := ObjectProperty.homMk (pullback.snd π ι)
-  have : IsNoetherian V'.1 := inferInstanceAs (IsNoetherian (Spec (.of R)))
-  have : IsAffine V'.1 := inferInstanceAs (IsAffine (Spec (.of R)))
-  have : IrreducibleSpace V'.1 := inferInstanceAs (IrreducibleSpace (PrimeSpectrum R))
-  have : ConnectedSpace V'.1 := inferInstanceAs (ConnectedSpace (PrimeSpectrum R))
+  have : IsNoetherian V'.obj := inferInstanceAs (IsNoetherian (Spec (.of R)))
+  have : IsAffine V'.obj := inferInstanceAs (IsAffine (Spec (.of R)))
+  have : IrreducibleSpace V'.obj := inferInstanceAs (IrreducibleSpace (PrimeSpectrum R))
+  have : ConnectedSpace V'.obj := inferInstanceAs (ConnectedSpace (PrimeSpectrum R))
   have : CompactSpace ↥(pullback π ι : Scheme.{u}) :=
     QuasiCompact.compactSpace_of_compactSpace (pullback.snd π ι)
   have : IsLocallyNoetherian (pullback π ι : Scheme.{u}) :=
     LocallyOfFiniteType.isLocallyNoetherian (pullback.snd π ι)
-  have : IsNoetherian U'.1 := (⟨⟩ : IsNoetherian (pullback π ι : Scheme.{u}))
+  have : IsNoetherian U'.obj := (⟨⟩ : IsNoetherian (pullback π ι : Scheme.{u}))
   have : LocallyOfFiniteType (B.inclusion.map g') :=
     inferInstanceAs (LocallyOfFiniteType (pullback.snd π ι))
   have : QuasiCompact (B.inclusion.map g') := inferInstanceAs (QuasiCompact (pullback.snd π ι))
@@ -99,7 +99,7 @@ public theorem laumonLineBasicOpen_elim {P : Polynomial k'} (hP : P ≠ 0) (C : 
     inferInstanceAs (QuasiSeparatedSpace (Spec (.of R)))
   obtain ⟨jg', -⟩ := hasCompactification_of_compactSpace_quasiSeparatedSpace
     (B.inclusion.map g')
-  let fV : V'.1 ⟶ Spec (.of k') := Spec.map (CommRingCat.ofHom (algebraMap k' R))
+  let fV : V'.obj ⟶ Spec (.of k') := Spec.map (CommRingCat.ofHom (algebraMap k' R))
   have : SmoothOfRelativeDimension 1 fV :=
     Stacks.GenericFiniteEtale.smoothOfRelativeDimension_specMap_away k' P
   have : LocallyOfFiniteType fV := inferInstanceAs

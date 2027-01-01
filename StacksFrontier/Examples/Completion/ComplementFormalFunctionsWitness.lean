@@ -64,7 +64,7 @@ theorem complementFormalFunctions_witness :
 because `X ≠ 0`. -/
 theorem nonempty_openComplement_witness :
     (⟨⊥, inferInstance⟩ : PrimeSpectrum (Polynomial ℤ)) ∈
-      (openComplement (Polynomial ℤ) (Ideal.span {Polynomial.X})).1 := by
+      (openComplement (Polynomial ℤ) (Ideal.span {Polynomial.X})).carrier := by
   intro hmem
   exact Polynomial.X_ne_zero
     (Submodule.mem_bot _ |>.1 (hmem (Ideal.mem_span_singleton_self Polynomial.X)))

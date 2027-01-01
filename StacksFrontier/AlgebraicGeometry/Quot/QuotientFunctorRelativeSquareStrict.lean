@@ -58,7 +58,7 @@ problems on their sites do not resolve.
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (pushforwardCommRingFunctor inverseImageCommRingFunctor
   commRingImageAdjunction)
 open Stacks.Sheaves.ToposPullback (pullbackCommRingSheafFunctorId)
@@ -69,8 +69,8 @@ namespace Deformation.ToposThickening
 
 section RelativeBaseStrict
 
-variable {X : RingedTopos.{v, u, w}} {X' : RingedTopos.{v', u', w}}
-  {S : RingedTopos.{vS, uS, w}} {S' : RingedTopos.{vS', uS', w}}
+variable {X : RingedSite.{u, v, w}} {X' : RingedSite.{u', v', w}}
+  {S : RingedSite.{uS, vS, w}} {S' : RingedSite.{uS', vS', w}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [X'.J.HasSheafCompose (forget RingCat.{w})]
   [S.J.HasSheafCompose (forget RingCat.{w})] [S'.J.HasSheafCompose (forget RingCat.{w})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -198,7 +198,7 @@ theorem isStrict_relBase_of_imageSieve_mem
     (hloc : ∀ (V : X'.Cᵒᵖ) (x : X'.O.obj.obj V), i.fSharp.hom.app V x = 0 →
       relBaseImageSieve hi ht comm V x ∈ X'.J V.unop) :
     RelBaseIsStrict hi ht comm := by
-  show Epi (relBaseMorphism hi ht comm).idealMap
+  change Epi (relBaseMorphism hi ht comm).idealMap
   refine Stacks.SheafOfModules.EpiMono.epi_of_isLocallySurjective _ ⟨fun {U} x => ?_⟩
   refine X'.J.superset_covering ?_ (hloc (Opposite.op U)
     ((relBaseMorphism hi ht comm).idealI.incl.val.app (Opposite.op U) x)
@@ -222,16 +222,16 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- The arrow into the cartesian base change `X ×_Y U` attached to a morphism of étale scheme
 charts `p : W ⟶ U` lying over `f`. -/
-noncomputable abbrev chartArrowOfMap (W : SmallEtale B S hS X.1) (U : SmallEtale B S hS Y.1)
-    (p : W.1.left ⟶ U.1.left) (hp : W.1.hom ≫ f.hom = yoneda.map p ≫ U.1.hom) :
+noncomputable abbrev chartArrowOfMap (W : SmallEtale B S hS X.obj) (U : SmallEtale B S hS Y.obj)
+    (p : W.obj.left ⟶ U.obj.left) (hp : W.obj.hom ≫ f.hom = yoneda.map p ≫ U.obj.hom) :
     StructuredArrow (Opposite.op (chartBaseChange B S hS f U)) (comparisonFunctor B S hS X).op :=
   StructuredArrow.mk (Y := Opposite.op W) (baseChangeArrowOfChartDiagram B S hS f ⟨W, U, p, hp⟩).op
 
 /-- **The inverse-image form of the structure map carries the section attached to a regular
 function on a chart of the target to its pullback along the morphism of charts.** -/
-theorem fSharpInverseImage_chartPullbackInverseImageSection (W : SmallEtale B S hS X.1)
-    (U : SmallEtale B S hS Y.1) (p : W.1.left ⟶ U.1.left)
-    (hp : W.1.hom ≫ f.hom = yoneda.map p ≫ U.1.hom)
+theorem fSharpInverseImage_chartPullbackInverseImageSection (W : SmallEtale B S hS X.obj)
+    (U : SmallEtale B S hS Y.obj) (p : W.obj.left ⟶ U.obj.left)
+    (hp : W.obj.hom ≫ f.hom = yoneda.map p ≫ U.obj.hom)
     (b : (smallEtaleRingedTopos B S hS Y).O.obj.obj (Opposite.op U)) :
     (smallEtaleRingedToposHom B S hS f).fSharpInverseImage.hom.app (Opposite.op W)
         ((chartPullbackInverseImageSection B S hS f U (chartArrowOfMap B S hS f W U p hp)).hom b) =
@@ -239,9 +239,9 @@ theorem fSharpInverseImage_chartPullbackInverseImageSection (W : SmallEtale B S 
   have h1 := Deformation.ToposThickening.forget_map_homEquiv_symm
     (smallEtaleRingedToposHom B S hS f).toToposHom (smallEtaleRingedTopos B S hS Y).O
     (smallEtaleRingedTopos B S hS X).O (smallEtaleRingedToposHom B S hS f).fSharp
-  have h2 : (sheafCompose (SmallEtale.topology B S hS Y.1) (forget CommRingCat.{u})).map
+  have h2 : (sheafCompose (SmallEtale.topology B S hS Y.obj) (forget CommRingCat.{u})).map
       (smallEtaleRingedToposHom B S hS f).fSharp = structureSharpSet B S hS f :=
-    congrArg (sheafCompose (SmallEtale.topology B S hS Y.1) (forget RingCat.{u})).map
+    congrArg (sheafCompose (SmallEtale.topology B S hS Y.obj) (forget RingCat.{u})).map
       (forgetCommRingSheaf_map_fSharp B S hS f)
   have h3 := congrArg (fun m => m.hom.app (Opposite.op W)
     ((chartPullbackInverseImageSection B S hS f U (chartArrowOfMap B S hS f W U p hp)).hom b))
@@ -265,28 +265,29 @@ theorem fSharpInverseImage_chartPullbackInverseImageSection (W : SmallEtale B S 
 `f⁻¹ ⊣ f_*` followed by the chart projection.
 `AlgebraicGeometry.Space.chartPullbackInverseImageSection` is its value at the structure
 sheaf. -/
-noncomputable def chartInverseImageSectionHom (V : SmallEtale B S hS Y.1)
+noncomputable def chartInverseImageSectionHom (V : SmallEtale B S hS Y.obj)
     (j : StructuredArrow (Opposite.op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op)
-    (R : Sheaf (SmallEtale.topology B S hS Y.1) RingCat.{u}) :
+    (R : Sheaf (SmallEtale.topology B S hS Y.obj) RingCat.{u}) :
     R.obj.obj (Opposite.op V) ⟶
       (Stacks.Sheaves.ToposPullback.pullbackRingSheaf.{u, u, u, u + 1, u, u + 1}
-        (SmallEtale.topology B S hS X.1) (smallToposMorphismTypeU B S hS f).inverseImage R).obj.obj
+        (SmallEtale.topology B S hS X.obj) (smallToposMorphismTypeU B S hS f).inverseImage
+            R).obj.obj
           j.right :=
   (Stacks.Sheaves.ToposPushforward.ringUnit (smallToposMorphismTypeU B S hS f) R).hom.app
       (Opposite.op V) ≫
-    Stacks.Sheaves.ToposPullback.pullbackRingSectionsHom (SmallEtale.topology B S hS Y.1)
-      (SmallEtale.topology B S hS X.1) (smallEtaleDirectImage B S hS f)
+    Stacks.Sheaves.ToposPullback.pullbackRingSectionsHom (SmallEtale.topology B S hS Y.obj)
+      (SmallEtale.topology B S hS X.obj) (smallEtaleDirectImage B S hS f)
       (Stacks.Sheaves.ToposPullback.pullbackRingSheaf.{u, u, u, u + 1, u, u + 1}
-        (SmallEtale.topology B S hS X.1) (smallToposMorphismTypeU B S hS f).inverseImage R)
+        (SmallEtale.topology B S hS X.obj) (smallToposMorphismTypeU B S hS f).inverseImage R)
       (Opposite.op V) j.right (directImageChartProjection B S hS f V j)
 
 /-- **A map of sheaves of commutative rings killing a regular function kills its attached
 section**, read in the inverse image: the inverse image of the map carries the section attached
 to `b` to the section attached to the image of `b`, which is zero. -/
-theorem inverseImage_map_chartPullbackInverseImageSection_eq_zero (W : SmallEtale B S hS X.1)
-    (U : SmallEtale B S hS Y.1) (p : W.1.left ⟶ U.1.left)
-    (hp : W.1.hom ≫ f.hom = yoneda.map p ≫ U.1.hom)
-    {N : Sheaf (SmallEtale.topology B S hS Y.1) CommRingCat.{u}}
+theorem inverseImage_map_chartPullbackInverseImageSection_eq_zero (W : SmallEtale B S hS X.obj)
+    (U : SmallEtale B S hS Y.obj) (p : W.obj.left ⟶ U.obj.left)
+    (hp : W.obj.hom ≫ f.hom = yoneda.map p ≫ U.obj.hom)
+    {N : Sheaf (SmallEtale.topology B S hS Y.obj) CommRingCat.{u}}
     (φ : (smallEtaleRingedTopos B S hS Y).O ⟶ N)
     (b : (smallEtaleRingedTopos B S hS Y).O.obj.obj (Opposite.op U))
     (hb : φ.hom.app (Opposite.op U) b = 0) :
@@ -301,17 +302,17 @@ theorem inverseImage_map_chartPullbackInverseImageSection_eq_zero (W : SmallEtal
   refine h1.trans ?_
   refine (directImageChartProjection_map B S hS f U (chartArrowOfMap B S hS f W U p hp)
     ((smallEtaleRingedToposHom B S hS f).toToposHom.inverseImage.map
-      ((sheafCompose (SmallEtale.topology B S hS Y.1) (forget CommRingCat.{u})).map φ))
+      ((sheafCompose (SmallEtale.topology B S hS Y.obj) (forget CommRingCat.{u})).map φ))
     (((smallEtaleRingedToposHom B S hS f).toToposHom.adj.unit.app _).hom.app (Opposite.op U)
       b)).symm.trans ?_
   have h2 := congrArg (fun m => m.hom.app (Opposite.op U) b)
     ((smallEtaleRingedToposHom B S hS f).toToposHom.adj.unit.naturality
-      ((sheafCompose (SmallEtale.topology B S hS Y.1) (forget CommRingCat.{u})).map φ)).symm
+      ((sheafCompose (SmallEtale.topology B S hS Y.obj) (forget CommRingCat.{u})).map φ)).symm
   refine (congrArg ((directImageChartProjection B S hS f U
     (chartArrowOfMap B S hS f W U p hp)).app _) h2).trans ?_
   have h3 := congrArg (fun y : N.obj.obj (Opposite.op U) =>
     ((smallEtaleRingedToposHom B S hS f).toToposHom.adj.unit.app
-      ((sheafCompose (SmallEtale.topology B S hS Y.1) (forget CommRingCat.{u})).obj N)).hom.app
+      ((sheafCompose (SmallEtale.topology B S hS Y.obj) (forget CommRingCat.{u})).obj N)).hom.app
         (Opposite.op U) y) hb
   refine (congrArg ((directImageChartProjection B S hS f U
     (chartArrowOfMap B S hS f W U p hp)).app _) h3).trans ?_
@@ -321,7 +322,7 @@ theorem inverseImage_map_chartPullbackInverseImageSection_eq_zero (W : SmallEtal
 /-- The structure map of `f̃' = (id, f^♯)` is the inverse-image form of the structure map of `f`
 on sections: the identification of the inverse image along the identity is the identity on
 underlying sets. -/
-theorem relBaseRight_fSharp_app (V : (SmallEtale B S hS X.1)ᵒᵖ)
+theorem relBaseRight_fSharp_app (V : (SmallEtale B S hS X.obj)ᵒᵖ)
     (y : (Deformation.ToposThickening.inverseImageBaseRing
       (smallEtaleRingedToposHom B S hS f)).obj.obj V) :
     (Deformation.ToposThickening.relBaseRight (smallEtaleRingedToposHom B S hS f)).fSharp.hom.app
@@ -329,24 +330,24 @@ theorem relBaseRight_fSharp_app (V : (SmallEtale B S hS X.1)ᵒᵖ)
       (smallEtaleRingedToposHom B S hS f).fSharpInverseImage.hom.app V y := by
   have hid :=
     Stacks.Sheaves.ToposPullback.forget_map_pullbackCommRingSheafFunctorId_hom_app.{u, u, u + 1}
-    (SmallEtale.topology B S hS X.1) (smallEtaleRingedTopos B S hS X).O
+    (SmallEtale.topology B S hS X.obj) (smallEtaleRingedTopos B S hS X).O
   have hz : ∀ z, ((pullbackCommRingSheafFunctorId.{u, u, u + 1}
-      (SmallEtale.topology B S hS X.1)).hom.app
+      (SmallEtale.topology B S hS X.obj)).hom.app
       (smallEtaleRingedTopos B S hS X).O).hom.app V z = z := fun z =>
     congrArg (fun m => m.hom.app V z) hid
   exact (hz _).symm.trans (Deformation.ToposThickening.Sheaf.commRingIso_hom_inv_app_apply
-    ((pullbackCommRingSheafFunctorId.{u, u, u + 1} (SmallEtale.topology B S hS X.1)).app
+    ((pullbackCommRingSheafFunctorId.{u, u, u + 1} (SmallEtale.topology B S hS X.obj)).app
       (smallEtaleRingedTopos B S hS X).O) V _)
 
 /-- **A regular function on a chart of the target killed by the structure map of a thickening
 `t` of the target gives, on a chart of the source lying over it, a section of `f⁻¹𝒪_Y` killed by
 the reduction `f⁻¹t^♯` whose image under `f̃'^♯` is the pullback of the function.** -/
-theorem exists_inverseImageBaseReduction_eq_zero {S₀ : RingedTopos.{u, u + 1, u}}
+theorem exists_inverseImageBaseReduction_eq_zero {S₀ : RingedSite.{u + 1, u, u}}
     [S₀.J.HasSheafCompose (forget RingCat.{u})]
     [S₀.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
-    (t : RingedToposHom S₀ (smallEtaleRingedTopos B S hS Y)) (W : SmallEtale B S hS X.1)
-    (U : SmallEtale B S hS Y.1) (p : W.1.left ⟶ U.1.left)
-    (hp : W.1.hom ≫ f.hom = yoneda.map p ≫ U.1.hom)
+    (t : RingedToposHom S₀ (smallEtaleRingedTopos B S hS Y)) (W : SmallEtale B S hS X.obj)
+    (U : SmallEtale B S hS Y.obj) (p : W.obj.left ⟶ U.obj.left)
+    (hp : W.obj.hom ≫ f.hom = yoneda.map p ≫ U.obj.hom)
     (b : (smallEtaleRingedTopos B S hS Y).O.obj.obj (Opposite.op U))
     (hb : t.fSharp.hom.app (Opposite.op U) b = 0) :
     ∃ s : (Deformation.ToposThickening.inverseImageBaseRing
@@ -369,16 +370,16 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 Every point of an étale chart `V` of `X` lies in the image of an affine étale chart `W ⟶ V` of `X`
 which maps, over `f`, to an affine étale chart `U` of `Y`. -/
 theorem exists_affine_chart_over (Y X : AlgebraicSpaces B S hS) (f : X ⟶ Y)
-    (V : SmallEtale B S hS X.1)
-    (z : (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj V)) :
-    ∃ (W : SmallEtale B S hS X.1) (g : W ⟶ V) (U : SmallEtale B S hS Y.1)
-      (p : W.1.left ⟶ U.1.left),
-      IsAffine ((BigFppfOver.toScheme B S hS).obj W.1.left) ∧
-      IsAffine ((BigFppfOver.toScheme B S hS).obj U.1.left) ∧
-      yoneda.map p ≫ U.1.hom = W.1.hom ≫ f.hom ∧
-      ∃ z' : (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj W),
-        (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.1).map g) z' = z := by
-  obtain ⟨A₀, g₀, hg₀S, hg₀E⟩ := Y.2.exists_atlas
+    (V : SmallEtale B S hS X.obj)
+    (z : (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj V)) :
+    ∃ (W : SmallEtale B S hS X.obj) (g : W ⟶ V) (U : SmallEtale B S hS Y.obj)
+      (p : W.obj.left ⟶ U.obj.left),
+      IsAffine ((BigFppfOver.toScheme B S hS).obj W.obj.left) ∧
+      IsAffine ((BigFppfOver.toScheme B S hS).obj U.obj.left) ∧
+      yoneda.map p ≫ U.obj.hom = W.obj.hom ≫ f.hom ∧
+      ∃ z' : (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj W),
+        (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.obj).map g) z' = z := by
+  obtain ⟨A₀, g₀, hg₀S, hg₀E⟩ := Y.property.exists_atlas
   obtain ⟨V₁, π₁, q₁, hq₁, z₁, hz₁⟩ := exists_chart_over B S hS f V
     ⟨CostructuredArrow.mk g₀, hg₀E⟩ hg₀S z
   obtain ⟨U'', ι', hU''aff, y'', hy''⟩ := exists_affine_chart_at B S hS _
@@ -386,7 +387,7 @@ theorem exists_affine_chart_over (Y X : AlgebraicSpaces B S hS) (f : X ⟶ Y)
   obtain ⟨T₂, π₂, p₂, hp₂, -, w₂, hw₂, -⟩ := exists_chart_pullback B S hS f V₁
     q₁ hq₁ ι' z₁ y'' hy''.symm
   obtain ⟨T₃, π₃, hT₃aff, w₃, hw₃⟩ := exists_affine_chart_at B S hS _ T₂ w₂
-  refine ⟨T₃, π₃ ≫ π₂ ≫ π₁, U'', (SmallEtale.toOver B S hS X.1).map π₃ ≫ p₂, hT₃aff, hU''aff,
+  refine ⟨T₃, π₃ ≫ π₂ ≫ π₁, U'', (SmallEtale.toOver B S hS X.obj).map π₃ ≫ p₂, hT₃aff, hU''aff,
     ?_, w₃, ?_⟩
   · rw [Functor.map_comp, Category.assoc, hp₂, ← Category.assoc]
     exact congrArg (fun φ => φ ≫ f.hom) (CostructuredArrow.w (π₃.hom))
@@ -397,13 +398,13 @@ theorem exists_affine_chart_over (Y X : AlgebraicSpaces B S hS) (f : X ⟶ Y)
 covering sieve** of the small étale site. -/
 theorem sieve_mem_of_affine_chart_over (Y X : AlgebraicSpaces B S hS) (f : X ⟶ Y)
     (V : (smallEtaleRingedTopos B S hS X).C) (R : Sieve V)
-    (hR : ∀ (W : (smallEtaleRingedTopos B S hS X).C) (g : W ⟶ V) (U : SmallEtale B S hS Y.1)
-      (p : W.1.left ⟶ U.1.left),
-      IsAffine ((BigFppfOver.toScheme B S hS).obj W.1.left) →
-      IsAffine ((BigFppfOver.toScheme B S hS).obj U.1.left) →
-      yoneda.map p ≫ U.1.hom = W.1.hom ≫ f.hom → R g) :
+    (hR : ∀ (W : (smallEtaleRingedTopos B S hS X).C) (g : W ⟶ V) (U : SmallEtale B S hS Y.obj)
+      (p : W.obj.left ⟶ U.obj.left),
+      IsAffine ((BigFppfOver.toScheme B S hS).obj W.obj.left) →
+      IsAffine ((BigFppfOver.toScheme B S hS).obj U.obj.left) →
+      yoneda.map p ≫ U.obj.hom = W.obj.hom ≫ f.hom → R g) :
     R ∈ (smallEtaleRingedTopos B S hS X).J V := by
-  refine smallEtale_sieve_of_pointwise_covering B S hS X.1 V R (fun z => ?_)
+  refine smallEtale_sieve_of_pointwise_covering B S hS X.obj V R (fun z => ?_)
   obtain ⟨W, g, U, p, hW, hU, hp, z', hz'⟩ := exists_affine_chart_over B S hS Y X f V z
   exact ⟨W, g, hR W g U p hW hU hp, z', hz'⟩
 
@@ -438,11 +439,12 @@ theorem isThickeningHom_testScheme :
 generated by the images under `f̃'^♯` of the sections of `f'⁻¹𝒪_{T'}` killed by the reduction**:
 it is the extension of the ideal of `T` in `T'` (Stacks 09ZX, read on charts), and every pullback
 of a function in that ideal is such an image. -/
-theorem mem_span_of_mem_definingIdealAt_relativeMap (W : SmallEtale B S hS (D.space T').1)
-    (U : SmallEtale B S hS ((schemeSpaceFunctor B S hS).obj T'.left).1) (p : W.1.left ⟶ U.1.left)
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj W.1.left)]
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj U.1.left)]
-    (hp : yoneda.map p ≫ U.1.hom = W.1.hom ≫ (D.projection T').hom)
+theorem mem_span_of_mem_definingIdealAt_relativeMap (W : SmallEtale B S hS (D.space T').obj)
+    (U : SmallEtale B S hS ((schemeSpaceFunctor B S hS).obj T'.left).obj) (p : W.obj.left ⟶
+        U.obj.left)
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj W.obj.left)]
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj U.obj.left)]
+    (hp : yoneda.map p ≫ U.obj.hom = W.obj.hom ≫ (D.projection T').hom)
     (y : (smallEtaleRingedTopos B S hS (D.space T')).O.obj.obj (Opposite.op W))
     (hy : y ∈ definingIdealAt B S hS (D.space T')
       ⟨Subfunctor.range (D.relativeMap h).hom, (D.isThickeningHom_relativeMap h hh).2.1⟩
@@ -458,11 +460,11 @@ theorem mem_span_of_mem_definingIdealAt_relativeMap (W : SmallEtale B S hS (D.sp
   have hi := D.isThickeningHom_relativeMap h hh
   have ht := D.isThickeningHom_testScheme h hh
   have hZ : (⟨Subfunctor.range (D.relativeMap h).hom, hi.2.1⟩ :
-      ClosedSubspaces B S hS (D.space T').1) =
+      ClosedSubspaces B S hS (D.space T').obj) =
       ⟨(Subfunctor.range ((schemeSpaceFunctor B S hS).map h.left).hom).preimage
         (D.projection T').hom, isClosedSubspace_preimage B S hS (D.projection T').hom
           (Subfunctor.range ((schemeSpaceFunctor B S hS).map h.left).hom)
-          ((schemeSpaceFunctor B S hS).obj T'.left).2 (D.space T').2 ht.2.1⟩ :=
+          ((schemeSpaceFunctor B S hS).obj T'.left).property (D.space T').property ht.2.1⟩ :=
     Subtype.ext (D.range_relativeMap h)
   have ht2 : IsThickening B S hS ((schemeSpaceFunctor B S hS).obj T'.left)
       (Subfunctor.range ((schemeSpaceFunctor B S hS).map h.left).hom) := ht.2
@@ -483,10 +485,11 @@ theorem mem_span_of_fSharp_eq_zero_relativeMap
     (x : (smallEtaleRingedTopos B S hS (D.space T')).O.obj.obj V)
     (hx : (smallEtaleRingedToposHom B S hS (D.relativeMap h)).fSharp.hom.app V x = 0)
     (W : (smallEtaleRingedTopos B S hS (D.space T')).C) (g : W ⟶ V.unop)
-    (U : SmallEtale B S hS ((schemeSpaceFunctor B S hS).obj T'.left).1) (p : W.1.left ⟶ U.1.left)
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj W.1.left)]
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj U.1.left)]
-    (hp : yoneda.map p ≫ U.1.hom = W.1.hom ≫ (D.projection T').hom) :
+    (U : SmallEtale B S hS ((schemeSpaceFunctor B S hS).obj T'.left).obj) (p : W.obj.left ⟶
+        U.obj.left)
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj W.obj.left)]
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj U.obj.left)]
+    (hp : yoneda.map p ≫ U.obj.hom = W.obj.hom ≫ (D.projection T').hom) :
     (smallEtaleRingedTopos B S hS (D.space T')).O.obj.map g.op x ∈
       Ideal.span {y' : (smallEtaleRingedTopos B S hS (D.space T')).O.obj.obj (Opposite.op W) |
       ∃ s : (inverseImageBaseRing (smallEtaleRingedToposHom B S hS (D.projection T'))).obj.obj

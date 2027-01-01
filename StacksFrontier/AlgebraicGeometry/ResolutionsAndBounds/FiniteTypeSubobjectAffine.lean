@@ -110,8 +110,8 @@ theorem exists_fg_forall_exists_pow_smul_mem {R : Type u} [CommRing R] {N : Type
     rw [map_smul, ← Submonoid.smul_def]
     exact hc.symm
   obtain ⟨d, hd⟩ := (IsLocalizedModule.eq_iff_exists p f).mp hcy
-  obtain ⟨i, hi⟩ := d.2
-  obtain ⟨j, hj⟩ := c.2
+  obtain ⟨i, hi⟩ := d.property
+  obtain ⟨j, hj⟩ := c.property
   refine ⟨i + j, ?_⟩
   have hi' : a ^ i = (d : R) := hi
   have hj' : a ^ j = (c : R) := hj
@@ -160,7 +160,7 @@ private theorem exists_basicOpen_le {R : CommRingCat.{u}} (y : Spec R) (G : (Spe
     (hy : y ∈ G) :
     ∃ (b : R) (V : (Spec R).Opens), V = PrimeSpectrum.basicOpen b ∧ y ∈ V ∧ V ≤ G := by
   obtain ⟨-, ⟨-, ⟨b, rfl⟩, rfl⟩, hyb, hbG⟩ :=
-    PrimeSpectrum.isBasis_basic_opens.exists_subset_of_mem_open hy G.2
+    PrimeSpectrum.isBasis_basic_opens.exists_subset_of_mem_open hy G.is_open'
   exact ⟨b, PrimeSpectrum.basicOpen b, rfl, hyb, hbG⟩
 
 /-- Let `φ : K ⟶ H` be a morphism of modules on `Spec R` with `H` quasi-coherent, and let `V`
@@ -181,7 +181,7 @@ theorem surjective_app_of_eq_basicOpen {R : CommRingCat.{u}} {K H : (Spec R).Mod
   obtain ⟨⟨y, s⟩, hs⟩ := IsLocalizedModule.surj (Submonoid.powers b)
     (specRestrictₗ H (le_top (a := V))) z
   obtain ⟨k, w, hw⟩ := hgen y
-  obtain ⟨m, hm⟩ := s.2
+  obtain ⟨m, hm⟩ := s.property
   have hm' : b ^ m = (s : R) := hm
   have hs' : (s : R) • z = H.presheaf.map (homOfLE (le_top (a := V))).op y := hs
   set r : R := c ^ k * (s : R) with hr
@@ -203,7 +203,7 @@ theorem surjective_app_of_eq_basicOpen {R : CommRingCat.{u}} {K H : (Spec R).Mod
   obtain ⟨x, hx⟩ := ((Module.End.isUnit_iff _).mp (hunit K)).2
     (K.presheaf.map (homOfLE (le_top (a := V))).op w)
   refine ⟨x, ((Module.End.isUnit_iff _).mp (hunit H)).1 ?_⟩
-  show r • φ.app V x = r • z
+  change r • φ.app V x = r • z
   rw [← hsmul, show r • x = K.presheaf.map (homOfLE (le_top (a := V))).op w from hx, h1]
 
 /-! ### The local isomorphism criterion -/
@@ -267,24 +267,24 @@ The ring is a `CommRingCat` and the index of the cover an arbitrary finite type;
 `CommRing` which moreover indexes the cover by `Fin n` and gives the covering as an equality of
 opens rather than as an inequality. -/
 theorem exists_finite_basicOpen_cover_of_isCompact' {R : CommRingCat.{u}} (U : (Spec R).Opens)
-    (hU : IsCompact U.1) :
+    (hU : IsCompact U.carrier) :
     ∃ (ι : Type u) (_ : Finite ι) (a : ι → R),
       (∀ i, PrimeSpectrum.basicOpen (a i) ≤ U) ∧ U ≤ ⨆ i, PrimeSpectrum.basicOpen (a i) := by
   classical
-  have hsub : U.1 ⊆ ⋃ VV : {V : (Spec R).Opens //
-      (∃ b : R, V = PrimeSpectrum.basicOpen b) ∧ V ≤ U}, (VV.1 : Set (Spec R)) := by
+  have hsub : U.carrier ⊆ ⋃ VV : {V : (Spec R).Opens //
+      (∃ b : R, V = PrimeSpectrum.basicOpen b) ∧ V ≤ U}, (VV.val : Set (Spec R)) := by
     intro y hy
     obtain ⟨b, V, hVb, hyV, hVU⟩ := exists_basicOpen_le y U hy
     exact Set.mem_iUnion.mpr ⟨⟨V, ⟨b, hVb⟩, hVU⟩, hyV⟩
   obtain ⟨t, ht⟩ := hU.elim_finite_subcover
     (fun VV : {V : (Spec R).Opens // (∃ b : R, V = PrimeSpectrum.basicOpen b) ∧ V ≤ U} ↦
-      (VV.1 : Set (Spec R))) (fun VV ↦ VV.1.2) hsub
+      (VV.val : Set (Spec R))) (fun VV ↦ VV.val.is_open') hsub
   choose b hb using fun VV : {V : (Spec R).Opens //
-    (∃ b : R, V = PrimeSpectrum.basicOpen b) ∧ V ≤ U} ↦ VV.2.1
+    (∃ b : R, V = PrimeSpectrum.basicOpen b) ∧ V ≤ U} ↦ VV.property.1
   refine ⟨{VV : {V : (Spec R).Opens // (∃ b : R, V = PrimeSpectrum.basicOpen b) ∧ V ≤ U} //
-    VV ∈ t}, inferInstance, fun i ↦ b i.1, fun i ↦ ?_, fun y hy ↦ ?_⟩
-  · rw [← hb i.1]
-    exact i.1.2.2
+    VV ∈ t}, inferInstance, fun i ↦ b i.val, fun i ↦ ?_, fun y hy ↦ ?_⟩
+  · rw [← hb i.val]
+    exact i.val.property.2
   · obtain ⟨VV, hVVt, hyVV⟩ := Set.mem_iUnion₂.mp (ht hy)
     refine TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨VV, hVVt⟩, ?_⟩
     rw [← hb VV]
@@ -303,9 +303,9 @@ private theorem tildeMap_app_toOpen {R : CommRingCat.{u}} {M N : ModuleCat.{u} R
 private theorem fromTildeΓ_app_top_toOpen {R : CommRingCat.{u}} (M : (Spec R).Modules)
     (x : Γ(M, ⊤)) : M.fromTildeΓ.app ⊤ (tilde.toOpen _ ⊤ x) = x := by
   have h : tilde.toOpen ((modulesSpecToSheaf.obj M).presheaf.obj (op ⊤)) ⊤ ≫
-      (modulesSpecToSheaf.map M.fromTildeΓ).1.app (op ⊤) = 𝟙 _ := by
+      (modulesSpecToSheaf.map M.fromTildeΓ).hom.app (op ⊤) = 𝟙 _ := by
     rw [Scheme.Modules.toOpen_fromTildeΓ_app]
-    exact (modulesSpecToSheaf.obj M).1.map_id _
+    exact (modulesSpecToSheaf.obj M).obj.map_id _
   exact congr($h x)
 
 /-- The subobject given by a monomorphism from a quasi-coherent module of finite type is
@@ -325,7 +325,7 @@ and let `U` be a quasi-compact open on which `H` is of finite type. Then `H` has
 quasi-coherent subobject of finite type whose inclusion restricts to an isomorphism over `U`. -/
 theorem exists_finiteTypeQuasicoherentSubobject_isIso_restrict_of_spec
     {R : CommRingCat.{u}} (H : (Spec R).Modules) [H.IsQuasicoherent]
-    (U : (Spec R).Opens) (hU : IsCompact U.1) [(H.restrict U.ι).IsFiniteType] :
+    (U : (Spec R).Opens) (hU : IsCompact U.carrier) [(H.restrict U.ι).IsFiniteType] :
     ∃ K : CategoryTheory.Subobject H, (K : (Spec R).Modules).IsQuasicoherent ∧
       (K : (Spec R).Modules).IsFiniteType ∧
       CategoryTheory.IsIso ((Scheme.Modules.restrictFunctor U.ι).map K.arrow) := by
@@ -376,7 +376,7 @@ theorem exists_finiteTypeQuasicoherentSubobject_isIso_restrict_of_spec
     (fun g : tilde (ModuleCat.of R Q) ⟶ H ↦ g.app ⊤)
     (Subobject.underlyingIso_arrow (tilde.map (ModuleCat.ofHom Q.subtype) ≫ H.fromTildeΓ))
   refine (congr($harrow (tilde.toOpen (ModuleCat.of R Q) ⊤ ⟨a i ^ k • y, hk⟩))).trans ?_
-  show H.fromTildeΓ.app ⊤ ((tilde.map (ModuleCat.ofHom Q.subtype)).app ⊤
+  change H.fromTildeΓ.app ⊤ ((tilde.map (ModuleCat.ofHom Q.subtype)).app ⊤
     (tilde.toOpen (ModuleCat.of R Q) ⊤ ⟨a i ^ k • y, hk⟩)) = a i ^ k • y
   rw [tildeMap_app_toOpen]
   exact fromTildeΓ_app_top_toOpen H _
@@ -474,14 +474,14 @@ scheme `Z` and let `U` be a quasi-compact open on which `H` is of finite type. T
 quasi-coherent subobject of finite type whose inclusion restricts to an isomorphism over `U`. -/
 theorem exists_finiteTypeQuasicoherentSubobject_isIso_restrict_of_isAffine
     {Z : Scheme.{u}} [IsAffine Z] (H : Z.Modules) [H.IsQuasicoherent]
-    (U : Z.Opens) (hU : IsCompact U.1) [(H.restrict U.ι).IsFiniteType] :
+    (U : Z.Opens) (hU : IsCompact U.carrier) [(H.restrict U.ι).IsFiniteType] :
     ∃ K : CategoryTheory.Subobject H, (K : Z.Modules).IsQuasicoherent ∧
       (K : Z.Modules).IsFiniteType ∧
       CategoryTheory.IsIso ((Scheme.Modules.restrictFunctor U.ι).map K.arrow) := by
   have hOIh : IsOpenImmersion Z.isoSpec.hom := IsOpenImmersion.of_isIso _
   have hOIi : IsOpenImmersion Z.isoSpec.inv := IsOpenImmersion.of_isIso _
   have hcont : Continuous Z.isoSpec.hom.base := Z.isoSpec.hom.base.hom.continuous
-  have hU'c : IsCompact (Z.isoSpec.hom ''ᵁ U).1 := hU.image hcont
+  have hU'c : IsCompact (Z.isoSpec.hom ''ᵁ U).carrier := hU.image hcont
   have hqc' : ((Scheme.Modules.restrictFunctor Z.isoSpec.inv).obj H).IsQuasicoherent :=
     inferInstance
   have hft' : (((Scheme.Modules.restrictFunctor Z.isoSpec.inv).obj H).restrict

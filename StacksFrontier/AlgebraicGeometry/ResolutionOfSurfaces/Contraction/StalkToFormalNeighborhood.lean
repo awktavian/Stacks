@@ -52,7 +52,8 @@ the diagram computing the stalk `𝒪_{Y, y}`. -/
 public def stalkToΓCocone : Cocone ((OpenNhds.inclusion y).op ⋙ Y.presheaf) where
   pt := Γ(T, ⊤)
   ι :=
-    { app U := h.appLE U.unop.1 ⊤ (top_le_preimage_of_forall_base_eq h y hy U.unop.1 U.unop.2)
+    { app U := h.appLE U.unop.val ⊤ (top_le_preimage_of_forall_base_eq h y hy U.unop.val
+        U.unop.property)
       naturality := fun _ _ _ ↦ (h.map_appLE _ _).trans (Category.comp_id _).symm }
 
 /-- **The pullback of germs at `y` to a scheme lying entirely over `y`**: the germ at `y` of a
@@ -152,16 +153,16 @@ public theorem stalkToFormalNeighborhood_mem_filtration_one [IsReduced D.subsche
     {a : Y.presheaf.stalk y} (ha : a ∈ IsLocalRing.maximalIdeal (Y.presheaf.stalk y)) :
     stalkToFormalNeighborhood D f y hmaps a ∈ formalNeighborhoodFiltration D 1 := by
   rw [mem_formalNeighborhoodFiltration_succ_iff]
-  obtain ⟨U, hU, s, rfl⟩ := TopCat.Presheaf.germ_exist _ a
+  obtain ⟨U, hU, s, rfl⟩ := TopCat.Presheaf.exists_germ_eq _ a
   have hyU : y ∉ Y.basicOpen s := by
     rw [Scheme.mem_basicOpen]
     exact ha
   have hsub : D ^ (0 + 1) = D := pow_one D
-  show (stalkToThickening D f y hmaps 0).hom (Y.presheaf.germ U y hU s) = 0
+  change (stalkToThickening D f y hmaps 0).hom (Y.presheaf.germ U y hU s) = 0
   unfold stalkToThickening
   rw [Scheme.Hom.stalkToΓ_germ]
   have : IsReduced (thickening D 0) := by
-    show IsReduced (D ^ (0 + 1)).subscheme
+    change IsReduced (D ^ (0 + 1)).subscheme
     rw [hsub]
     infer_instance
   refine eq_zero_of_basicOpen_eq_bot _ ?_

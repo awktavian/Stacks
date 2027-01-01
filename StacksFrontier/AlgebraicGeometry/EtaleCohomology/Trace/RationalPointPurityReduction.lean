@@ -68,13 +68,13 @@ local instance (Λ : Type) [CommRing Λ] (S : Scheme.{u}) :
 
 section Scheme
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.1 ⟶ Spec (.of k))
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k))
   (k' : Type u) [Field k'] [Algebra k k'] [Module.Finite k k']
 
 /-- **Every geometric point of `X` lifts to `X ×_k k'`**: the field `Ω` of the point is an
 algebraically closed extension of `k`, into which `k'` embeds over `k`. -/
-theorem exists_geometricPoint_map_fieldExtensionProj (x : GeometricPoint X.1) :
-    ∃ x' : GeometricPoint (fieldExtensionScheme B X f k').1,
+theorem exists_geometricPoint_map_fieldExtensionProj (x : GeometricPoint X.obj) :
+    ∃ x' : GeometricPoint (fieldExtensionScheme B X f k').obj,
       x'.map (fieldExtensionProj B X f k').hom = x := by
   let φ : k →+* x.residueField := (Spec.preimage (x.hom ≫ f)).hom
   let : Algebra k x.residueField := φ.toAlgebra
@@ -91,9 +91,9 @@ theorem exists_geometricPoint_map_fieldExtensionProj (x : GeometricPoint X.1) :
   exact pullback.lift_fst _ _ _
 
 /-- **A `k'`-point of `X` gives a `k'`-rational point of `X ×_k k'`.** -/
-theorem exists_section_fieldExtensionScheme (a : Spec (.of k') ⟶ X.1)
+theorem exists_section_fieldExtensionScheme (a : Spec (.of k') ⟶ X.obj)
     (ha : a ≫ f = specAlgebraMap k k') :
-    ∃ s : Spec (.of k') ⟶ (fieldExtensionScheme B X f k').1,
+    ∃ s : Spec (.of k') ⟶ (fieldExtensionScheme B X f k').obj,
       s ≫ pullback.snd f (specAlgebraMap k k') = 𝟙 _ :=
   ⟨pullback.lift a (𝟙 _) (by rw [ha, Category.id_comp]), pullback.lift_snd _ _ _⟩
 
@@ -117,14 +117,14 @@ theorem HasDeligneConclusions.comp_etaleFundamentalGroupMap {k k' : Type u} [Fie
     (h : HasDeligneConclusions (geometricFrobeniusFamily f₀ (x'.map g)) p ι ρ) :
     HasDeligneConclusions (geometricFrobeniusFamily f' x') p ι
       (ρ.comp (etaleFundamentalGroupMap g x').toMonoidHom) := by
-  have hcl : ∀ y' : closedPoints X', g y'.1 ∈ closedPoints X₀ := fun y' => by
-    have h' := hg _ y'.2
+  have hcl : ∀ y' : closedPoints X', g y'.val ∈ closedPoints X₀ := fun y' => by
+    have h' := hg _ y'.property
     rwa [Set.image_singleton] at h'
   refine HasDeligneConclusions.comp_of_conj_pow (Fr := geometricFrobeniusFamily f₀ (x'.map g))
     (Fr' := geometricFrobeniusFamily f' x') (etaleFundamentalGroupMap g x').toMonoidHom
-    (etaleFundamentalGroupMap g x').continuous (fun y' => ⟨g y'.1, hcl y'⟩)
+    (etaleFundamentalGroupMap g x').continuous (fun y' => ⟨g y'.val, hcl y'⟩)
     (fun y' => residueFieldMapDegree g y') (fun y' => ?_) (fun y' => ?_) h
-  · have := finite_residueField f' y'.1 y'.2
+  · have := finite_residueField f' y'.val y'.property
     have := finite_residueField f₀ _ (hcl y')
     exact residueFieldMapDegree_ne_zero g y'
   · exact exists_etaleFundamentalGroupMap_geometricFrobeniusFamily_eq_conj_pow g x' y' (hcl y')
@@ -147,11 +147,11 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (ℓ : ℕ) [Fact ℓ.Prime]
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
   [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  {k : Type u} [Field k] [Fintype k] (f : X.1 ⟶ Spec (.of k)) [LocallyOfFiniteType f]
-  [QuasiCompact f] [IsSeparated f] (j : CompactificationOf (Over.mk f))
+  {k : Type u} [Field k] [Fintype k] (f : X.obj ⟶ Spec (.of k))
+  (j : CompactificationOf (Over.mk f))
   (k' : Type u) [Field k'] [Fintype k'] [Algebra k k'] [Module.Finite k k']
   (kbar : Type u) [Field kbar] [Algebra k kbar] [Algebra k' kbar] [IsScalarTower k k' kbar]
-  [IsNoetherian X.1] [IsNoetherian (fieldExtensionScheme B X f k').1]
+  [IsNoetherian X.obj] [IsNoetherian (fieldExtensionScheme B X f k').obj]
   (F : LAdicSheaf.{u, u + 1} B X ℓ) (i : ℤ)
   (p q : ℕ) [Fact p.Prime] [CharP k p] [CharP k' p]
   (hcard : Fintype.card k = p ^ q) (m : ℕ) (hcard' : Fintype.card k' = p ^ (q * (m + 1)))
@@ -176,20 +176,20 @@ theorem LAdicSheaf.charpoly_rationalGeometricCompactlySupportedFrobenius_fieldEx
         (m + 1)).charpoly := by
   have h := congrArg (ModuleCat.extendScalars.{0, 0, u + 1} (algebraMap ℤ_[ℓ] ℚ_[ℓ])).map
     (LAdicSheaf.fieldExtensionCohomologyIso_comm B X ℓ f j k' kbar F i p q hcard m hcard')
-  have hmp := ((ModuleCat.extendScalars.{0, 0, u + 1} (algebraMap ℤ_[ℓ] ℚ_[ℓ])).mapEnd
-    (LAdicSheaf.geometricCompactlySupportedCohomology B X ℓ f j kbar F i)).map_pow
-    (End.of (LAdicSheaf.geometricCompactlySupportedFrobenius B X ℓ f j kbar p q hcard F i)) (m + 1)
-  rw [Functor.map_comp, Functor.map_comp] at h
-  rw [show (ModuleCat.extendScalars.{0, 0, u + 1} (algebraMap ℤ_[ℓ] ℚ_[ℓ])).map
-      ((End.of (LAdicSheaf.geometricCompactlySupportedFrobenius B X ℓ f j kbar p q hcard F i)) ^
-        (m + 1)) = _ from hmp] at h
+  rw [Functor.map_comp, Functor.map_comp, map_end_pow] at h
   have hl := congrArg ModuleCat.Hom.hom h
   simp only [ModuleCat.hom_comp] at hl
   have hp : ((End.of (LAdicSheaf.rationalGeometricCompactlySupportedFrobenius B X ℓ f j kbar p q
-      hcard F i)) ^ (m + 1)).hom =
+      hcard F i)) ^ (m + 1)).asHom.hom =
       (LAdicSheaf.rationalGeometricCompactlySupportedFrobenius B X ℓ f j kbar p q hcard F i).hom ^
-        (m + 1) :=
-    map_pow (ModuleCat.endRingEquiv _) (End.of _) (m + 1)
+        (m + 1) := by
+    have h₀ := map_pow (ModuleCat.endRingEquiv
+      (LAdicSheaf.rationalGeometricCompactlySupportedCohomology B X ℓ f j kbar F i))
+      (End.of (LAdicSheaf.rationalGeometricCompactlySupportedFrobenius B X ℓ f j kbar p q hcard F
+        i))
+      (m + 1)
+    simp only [ModuleCat.endRingEquiv_apply] at h₀
+    exact h₀
   set e := LAdicSheaf.rationalFieldExtensionCohomologyIso B X ℓ f j k' kbar F i
   have hconj : (LAdicSheaf.rationalGeometricCompactlySupportedFrobenius B
       (fieldExtensionScheme B X f k') ℓ (pullback.snd f (specAlgebraMap k k'))
@@ -220,12 +220,12 @@ variable (B : BigEtaleSite.{u}) (ℓ : ℕ) [Fact ℓ.Prime]
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.1 S.property)
-      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.1 T.property)
+  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 
 /-- **The Frobenius characteristic polynomial of `ℱ_{ρ'}` on `X ×_k k'`**, for `ρ'` the restriction
@@ -234,15 +234,15 @@ of `ρ` to `π₁(X ×_k k')`: that of `(π_X^*) ^ (m + 1)` on `Hⁱ(X_k̄, ℱ_
 `Hⁱ_c(X'_{k̄}, g⁻¹ℱ_ρ)` with `Hⁱ_c(X_{k̄}, ℱ_ρ)`. -/
 theorem LAdicSheaf.charpoly_representationSheaf_fieldExtension {k : Type u} [Field k] [Fintype k]
     (kbar : Type u) [Field kbar] [Algebra k kbar] (p q : ℕ) [Fact p.Prime] [CharP k p]
-    (hcard : Fintype.card k = p ^ q) (X : B.Scheme) [IsNoetherian X.1] [ConnectedSpace X.1]
-    (f : X.1 ⟶ Spec (.of k)) [QuasiCompact f] [IsProper f] (k' : Type u) [Field k'] [Fintype k']
+    (hcard : Fintype.card k = p ^ q) (X : B.Scheme) [IsNoetherian X.obj] [ConnectedSpace X.obj]
+    (f : X.obj ⟶ Spec (.of k)) [QuasiCompact f] [IsProper f] (k' : Type u) [Field k'] [Fintype k']
     [Algebra k k'] [Module.Finite k k'] [CharP k' p] [Algebra k' kbar] [IsScalarTower k k' kbar]
     [IsAlgClosure k' kbar]
     (hℓ : ℓ ≠ p) (m : ℕ) (hcard' : Fintype.card k' = p ^ (q * (m + 1)))
-    [IsNoetherian (fieldExtensionScheme B X f k').1]
-    [ConnectedSpace (fieldExtensionScheme B X f k').1]
-    (x' : GeometricPoint (fieldExtensionScheme B X f k').1) {r : ℕ}
-    (ρ : EtaleFundamentalGroup X.1 (x'.map (fieldExtensionProj B X f k').hom) →* GL (Fin r) ℚ_[ℓ])
+    [IsNoetherian (fieldExtensionScheme B X f k').obj]
+    [ConnectedSpace (fieldExtensionScheme B X f k').obj]
+    (x' : GeometricPoint (fieldExtensionScheme B X f k').obj) {r : ℕ}
+    (ρ : EtaleFundamentalGroup X.obj (x'.map (fieldExtensionProj B X f k').hom) →* GL (Fin r) ℚ_[ℓ])
     (hρ : Continuous ρ) (i : ℤ)
     [FiniteDimensional ℚ_[ℓ] (LAdicSheaf.rationalGeometricCompactlySupportedCohomology B X ℓ f
       (CompactificationOf.ofProper f) kbar
@@ -291,11 +291,12 @@ theorem LAdicSheaf.representationPurityAt_of_fieldExtension
     (hrat : LAdicSheaf.GeometricRationalPurity B ℓ) {k : Type u} [Field k] [Fintype k]
     (kbar : Type u) [Field kbar] [Algebra k kbar] [IsAlgClosure k kbar] (p q : ℕ)
     [Fact p.Prime] [CharP k p] (hcard : Fintype.card k = p ^ q) (hℓ : ℓ ≠ p) (X : B.Scheme)
-    [IsNoetherian X.1] [ConnectedSpace X.1] (f : X.1 ⟶ Spec (.of k)) [QuasiCompact f] [IsProper f]
+    [IsNoetherian X.obj] [ConnectedSpace X.obj] (f : X.obj ⟶
+        Spec (.of k)) [QuasiCompact f] [IsProper f]
     (d : ℕ) [SmoothOfRelativeDimension d f]
     [ConnectedSpace (fieldBaseChange (Over.mk f) kbar)] (k' : Type u) [Field k'] [Finite k']
     [Algebra k k'] [Module.Finite k k'] (m : ℕ) (hm : Module.finrank k k' = m + 1)
-    (a : Spec (.of k') ⟶ X.1) (ha : a ≫ f = specAlgebraMap k k') :
+    (a : Spec (.of k') ⟶ X.obj) (ha : a ≫ f = specAlgebraMap k k') :
     LAdicSheaf.RepresentationPurityAt B ℓ X f kbar p q hcard := by
   have := Fintype.ofFinite k'
   intro x r ρ hρ hD i _ ι
@@ -310,7 +311,7 @@ theorem LAdicSheaf.representationPurityAt_of_fieldExtension
   have : Algebra.IsAlgebraic k kbar := IsAlgClosure.isAlgebraic
   have : Algebra.IsAlgebraic k' kbar := Algebra.IsAlgebraic.tower_top (K := k) k'
   have : IsAlgClosure k' kbar := ⟨inferInstance, inferInstance⟩
-  have : IsNoetherian (fieldExtensionScheme B X f k').1 :=
+  have : IsNoetherian (fieldExtensionScheme B X f k').obj :=
     isNoetherian_fieldExtensionScheme B X f k'
   have : SmoothOfRelativeDimension d (pullback.snd f (specAlgebraMap k k')) :=
     (smoothOfRelativeDimension_isStableUnderBaseChange d).of_isPullback
@@ -322,7 +323,7 @@ theorem LAdicSheaf.representationPurityAt_of_fieldExtension
       (Scheme.Hom.continuous _)
   have : Surjective (specAlgebraMap k' kbar) :=
     ⟨fun y => ⟨Nonempty.some inferInstance, Subsingleton.elim _ _⟩⟩
-  have : ConnectedSpace (fieldExtensionScheme B X f k').1 :=
+  have : ConnectedSpace (fieldExtensionScheme B X f k').obj :=
     Function.Surjective.connectedSpace
       (Scheme.Hom.surjective (fieldBaseChangeProj (Over.mk (pullback.snd f (specAlgebraMap k k')))
         kbar)) (Scheme.Hom.continuous _)
@@ -367,18 +368,19 @@ over `k`, the scheme `X ×_k k'` has the `k'`-rational point given by `x₀`
 theorem LAdicSheaf.rationalPointPurityReductionInput :
     LAdicSheaf.RationalPointPurityReductionInput B ℓ := by
   intro hrat k _ _ kbar _ _ _ p q _ _ hcard hℓ X _ _ f _ _ _ _ d _ _
-  have : Nonempty X.1 := ConnectedSpace.toNonempty
-  obtain ⟨x₀, -, hx₀⟩ := IsClosed.exists_closed_singleton (X := X.1) isClosed_univ Set.univ_nonempty
+  have : Nonempty X.obj := ConnectedSpace.toNonempty
+  obtain ⟨x₀, -, hx₀⟩ := IsClosed.exists_closed_singleton (X :=
+      X.obj) isClosed_univ Set.univ_nonempty
   have := finite_residueField f x₀ hx₀
-  let : Fintype (X.1.residueField x₀) := Fintype.ofFinite _
-  let : Algebra k (X.1.residueField x₀) := (fieldToResidue f x₀).hom.toAlgebra
-  have : Module.Finite k (X.1.residueField x₀) := Module.Finite.of_finite
+  let : Fintype (X.obj.residueField x₀) := Fintype.ofFinite _
+  let : Algebra k (X.obj.residueField x₀) := (fieldToResidue f x₀).hom.toAlgebra
+  have : Module.Finite k (X.obj.residueField x₀) := Module.Finite.of_finite
   obtain ⟨m, hm⟩ := Nat.exists_eq_succ_of_ne_zero
-    (Module.finrank_pos (R := k) (M := X.1.residueField x₀)).ne'
-  have ha := (fromSpecResidueField_comp_eq_iff f (X.1.residueField x₀) x₀ (𝟙 _)).2
+    (Module.finrank_pos (R := k) (M := X.obj.residueField x₀)).ne'
+  have ha := (fromSpecResidueField_comp_eq_iff f (X.obj.residueField x₀) x₀ (𝟙 _)).2
     (by rw [Category.comp_id]; rfl)
   exact LAdicSheaf.representationPurityAt_of_fieldExtension B ℓ hrat kbar p q hcard hℓ X f d
-    (X.1.residueField x₀) m hm _ ha
+    (X.obj.residueField x₀) m hm _ ha
 
 end Reduction
 

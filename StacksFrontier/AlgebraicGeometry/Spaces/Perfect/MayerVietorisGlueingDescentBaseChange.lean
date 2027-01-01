@@ -44,17 +44,29 @@ namespace AlgebraicGeometry.Space
 
 universe u
 
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance hasPullbacks_presheaf_MayerVietorisGlueingDescentBaseChange
+    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+local instance (priority := high) hasPullback_presheaf_MayerVietorisGlueingDescentBaseChange
+    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {W₀ : AlgebraicSpaces B S hS} {V₀ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {U₀ : Subfunctor W₀.1} {f₀ : V₀ ⟶ W₀.1}
-  (hsq : IsElementaryDistinguishedSquare B S hS W₀.2 U₀ f₀)
+  {U₀ : Subfunctor W₀.obj} {f₀ : V₀ ⟶ W₀.obj}
+  (hsq : IsElementaryDistinguishedSquare B S hS W₀.property U₀ f₀)
   {W W' : AlgebraicSpaces B S hS} (p : W ⟶ W₀) (p' : W' ⟶ W₀) (q : W' ⟶ W)
   (hq : q ≫ p = p')
 
 /-- The elementary distinguished square of `W` obtained by base change along `p : W ⟶ W₀`. -/
-abbrev edsPreimage : IsElementaryDistinguishedSquare B S hS W.2 (U₀.preimage p.hom)
+abbrev edsPreimage : IsElementaryDistinguishedSquare B S hS W.property (U₀.preimage p.hom)
     (pullback.snd f₀ p.hom) :=
-  isElementaryDistinguishedSquare_preimage B S hS W₀.2 W.2 U₀ f₀ hsq p.hom
+  isElementaryDistinguishedSquare_preimage B S hS W₀.property W.property U₀ f₀ hsq p.hom
 
 /-- The map of the open subspaces of the two base changes induced by `q`. -/
 def edsPreimageOpenMap :
@@ -111,7 +123,6 @@ theorem edsSnd_comp_edsPreimageEtaleMap :
   ObjectProperty.hom_ext _ (pullback.lift_snd _ _ _).symm
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance 2000] SheafOfModules.instAbelian
 attribute [local instance 3000] Abelian.toPreadditive
 
 /-- **Descent of an object along `q` between two base changes of an elementary distinguished

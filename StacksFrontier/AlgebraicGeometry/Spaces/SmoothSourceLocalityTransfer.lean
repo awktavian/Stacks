@@ -92,6 +92,18 @@ universe u v
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+/-- Pullbacks of presheaves of types on the site, supplied directly: under Mathlib v4.35.0 the
+instance search for `HasPullback` there times out. -/
+local instance (priority := high) hasPullback_presheaf_SmoothSourceLocalityTransfer
+    {F G H : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : F ⟶ H) (g : G ⟶ H) : HasPullback f g :=
+  HasLimitsOfShape.has_limit _
+
+/-- Products of presheaves of types on the site indexed by a small discrete type, supplied
+directly for the same reason. -/
+local instance (priority := high) hasLimitsOfShape_discrete_presheaf (J : Type) :
+    HasLimitsOfShape (Discrete J) ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  Limits.functorCategoryHasLimitsOfShape
+
 /-! ### Smoothness of a morphism of the site -/
 
 /-- A smooth chart of a presheaf on the big fppf site of `S` is a smooth morphism of algebraic
@@ -116,7 +128,7 @@ smooth, and smoothness is stable under composition. -/
 theorem isSmooth_yoneda_map_iff {U V : BigFppfOver B S hS} (j : U ⟶ V) :
     IsSmooth B S hS (yoneda.map j) ↔ Smooth ((BigFppfOver.toScheme B S hS).map j) := by
   refine ⟨smooth_toScheme_map_of_isSmooth_yoneda_map B S hS j, fun hj => ?_⟩
-  show HoldsOnEveryEtaleChart B S hS
+  change HoldsOnEveryEtaleChart B S hS
     (@Smooth.{u} : MorphismProperty Scheme.{u}) (yoneda.map j)
   rw [holdsOnEveryEtaleChart_iff_representable
     (B := B) (S := S) (hS := hS) (P := @Smooth.{u})
@@ -180,9 +192,9 @@ base change along a chart below is its special case at a chart of the target. -/
 theorem isSmoothCovering_pullback
     {I : Type v} {Y X : AlgebraicSpaces B S hS} {Yi : I → AlgebraicSpaces B S hS}
     (g : ∀ i, Yi i ⟶ Y) (f : X ⟶ Y)
-    (hg : IsSmoothCovering B S hS (fun i => (Yi i).1) (fun i => (g i).hom)) :
+    (hg : IsSmoothCovering B S hS (fun i => (Yi i).obj) (fun i => (g i).hom)) :
     IsSmoothCovering B S hS
-      (fun i => (AlgebraicSpaces.fiberProduct B S hS (g i) f).1)
+      (fun i => (AlgebraicSpaces.fiberProduct B S hS (g i) f).obj)
       (fun i => pullback.snd (g i).hom f.hom) := by
   refine ⟨X.property, fun i => (AlgebraicSpaces.fiberProduct B S hS (g i) f).property,
     fun i => ?_, ?_⟩
@@ -190,7 +202,7 @@ theorem isSmoothCovering_pullback
       (AlgebraicSpaces.isPullback_fiberProduct B S hS (g i) f) (hg.smooth i)
   · refine Set.eq_univ_iff_forall.mpr fun x => ?_
     obtain ⟨i, yi, hyi⟩ := Set.mem_iUnion.mp (Set.eq_univ_iff_forall.mp hg.jointly_surjective
-      (pointsMap B S hS X.1 f.hom x))
+      (pointsMap B S hS X.obj f.hom x))
     obtain ⟨w, -, hw⟩ := exists_point_of_isPullback B S hS
       (AlgebraicSpaces.isPullback_fiberProduct B S hS (g i) f) yi x hyi
     exact Set.mem_iUnion.mpr ⟨i, ⟨w, hw⟩⟩
@@ -205,12 +217,12 @@ pair of points. -/
 theorem isSmoothCovering_baseChange_of_chart
     {I : Type v} {X : AlgebraicSpaces B S hS}
     (Zi : I → AlgebraicSpaces B S hS) (gi : ∀ i, Zi i ⟶ X)
-    (hcover : Topology.IsCovering .smooth B S hS (fun i => (Zi i).1) (fun i => (gi i).hom))
-    (U : BigFppfOver B S hS) (a : yoneda.obj U ⟶ X.1) :
+    (hcover : Topology.IsCovering .smooth B S hS (fun i => (Zi i).obj) (fun i => (gi i).hom))
+    (U : BigFppfOver B S hS) (a : yoneda.obj U ⟶ X.obj) :
     ∃ (Ai : I → AlgebraicSpaces B S hS)
       (qi : ∀ i, Ai i ⟶ representedAlgebraicSpace B S hS U)
       (projZ : ∀ i, Ai i ⟶ Zi i),
-        Topology.IsCovering .smooth B S hS (fun i => (Ai i).1) (fun i => (qi i).hom) ∧
+        Topology.IsCovering .smooth B S hS (fun i => (Ai i).obj) (fun i => (qi i).hom) ∧
         (∀ i, IsPullback (qi i) (projZ i)
           (ObjectProperty.homMk a : representedAlgebraicSpace B S hS U ⟶ X) (gi i)) := by
   let Uobj := representedAlgebraicSpace B S hS U
@@ -225,7 +237,7 @@ theorem isSmoothCovering_baseChange_of_chart
     fun i => (Ai i).property, fun i => (isSmooth_isStableUnderBaseChange B S hS).of_isPullback
       (hpb i).flip (hcover.2.2.smooth i), Set.eq_univ_of_forall fun u => ?_⟩, hpb⟩
   obtain ⟨i, z, hz⟩ := Set.mem_iUnion.mp (Set.eq_univ_iff_forall.mp
-    hcover.2.2.jointly_surjective (pointsMap B S hS Uobj.1 au.hom u))
+    hcover.2.2.jointly_surjective (pointsMap B S hS Uobj.obj au.hom u))
   obtain ⟨w, hw, -⟩ := exists_point_of_isPullback B S hS (hpb i) u z hz.symm
   exact Set.mem_iUnion.mpr ⟨i, w, hw⟩
 
@@ -238,8 +250,8 @@ joint surjectivity is transitive. -/
 theorem etale_atlases_comp_isSmoothCovering
     {I : Type v} (Z : I → AlgebraicSpaces B S hS) (V : AlgebraicSpaces B S hS)
     (g : ∀ i, Z i ⟶ V)
-    (hbase : Topology.IsCovering .smooth B S hS (fun i => (Z i).1) (fun i => (g i).hom))
-    (U : I → BigFppfOver B S hS) (a : ∀ i, yoneda.obj (U i) ⟶ (Z i).1)
+    (hbase : Topology.IsCovering .smooth B S hS (fun i => (Z i).obj) (fun i => (g i).hom))
+    (U : I → BigFppfOver B S hS) (a : ∀ i, yoneda.obj (U i) ⟶ (Z i).obj)
     (hsurj : ∀ i, (MorphismProperty.inverseImage (@Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf (a i))
     (hetale : ∀ i, (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
@@ -259,11 +271,11 @@ theorem etale_atlases_comp_isSmoothCovering
   · refine Set.eq_univ_of_forall fun v => ?_
     obtain ⟨i, z, hz⟩ := Set.mem_iUnion.mp
       (Set.eq_univ_iff_forall.mp hbase.2.2.jointly_surjective v)
-    obtain ⟨w, hw⟩ := (surjective_iff_surjective_pointsMap B S hS (Z i).1 (hbase.2.1 i)
+    obtain ⟨w, hw⟩ := (surjective_iff_surjective_pointsMap B S hS (Z i).obj (hbase.2.1 i)
       (U i) (a i)).mp (hsurj i) z
     refine Set.mem_iUnion.mpr ⟨⟨i, PUnit.unit⟩, w, ?_⟩
     rw [pointsMap_comp]
-    show pointsMap B S hS (Z i).1 (g i).hom (pointsMap B S hS _ (a i) w) = v
+    change pointsMap B S hS (Z i).obj (g i).hom (pointsMap B S hS _ (a i) w) = v
     rw [hw, hz]
 
 /-- Around a smooth covering and an étale scheme chart `a` of its target: the base change of the
@@ -273,13 +285,13 @@ conditions off along any square `a ≫ f = h₀ ≫ b`. -/
 private theorem exists_scheme_cover_of_etale_chart
     {I : Type v} {X : AlgebraicSpaces B S hS}
     (Zi : I → AlgebraicSpaces B S hS) (gi : ∀ i, Zi i ⟶ X)
-    (hcover : Topology.IsCovering .smooth B S hS (fun i => (Zi i).1) (fun i => (gi i).hom))
-    (U : BigFppfOver B S hS) (a : yoneda.obj U ⟶ X.1)
+    (hcover : Topology.IsCovering .smooth B S hS (fun i => (Zi i).obj) (fun i => (gi i).hom))
+    (U : BigFppfOver B S hS) (a : yoneda.obj U ⟶ X.obj)
     (ha : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf a) :
     ∃ (Ai : I → AlgebraicSpaces B S hS)
       (qi : ∀ i, Ai i ⟶ representedAlgebraicSpace B S hS U) (projZ : ∀ i, Ai i ⟶ Zi i)
-      (Wi : I → BigFppfOver B S hS) (wi : ∀ i, yoneda.obj (Wi i) ⟶ (Ai i).1)
+      (Wi : I → BigFppfOver B S hS) (wi : ∀ i, yoneda.obj (Wi i) ⟶ (Ai i).obj)
       (d : ∀ p : Σ _ : I, PUnit.{v + 1}, Wi p.1 ⟶ U),
         (∀ i, IsPullback (qi i) (projZ i)
           (ObjectProperty.homMk a : representedAlgebraicSpace B S hS U ⟶ X) (gi i)) ∧
@@ -290,7 +302,7 @@ private theorem exists_scheme_cover_of_etale_chart
           (BigFppfOver.toScheme B S hS)).presheaf (wi i ≫ (projZ i).hom)) ∧
         (∀ p, yoneda.map (d p) = wi p.1 ≫ (qi p.1).hom) ∧
         (∀ {Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) {V : BigFppfOver B S hS}
-          (b : yoneda.obj V ⟶ Y.1) (h₀ : U ⟶ V), a ≫ f.hom = yoneda.map h₀ ≫ b →
+          (b : yoneda.obj V ⟶ Y.obj) (h₀ : U ⟶ V), a ≫ f.hom = yoneda.map h₀ ≫ b →
           ∀ p, yoneda.map (d p ≫ h₀) ≫ b =
             (wi p.1 ≫ (projZ p.1).hom) ≫ (gi p.1).hom ≫ f.hom) ∧
         Presieve.ofArrows (fun p : Σ _ : I, PUnit.{v + 1} => (BigFppfOver.toScheme B S hS).obj
@@ -361,11 +373,11 @@ theorem isLocalAtSource_smooth_of_schemes
         rw [Functor.map_comp]
         exact hlocal.comp hschemeCover (T.map (d p)) (by exact ⟨p⟩) hPalpha
       have htSurjPts : IsSurjective B S hS t :=
-        (surjective_iff_surjective_pointsMap B S hS X.1 X.property T0 t).mp htSurj
+        (surjective_iff_surjective_pointsMap B S hS X.obj X.property T0 t).mp htSurj
       have hcSurj := (surjective_iff_surjective_pointsMap B S hS
-        (Zi j).1 (Zi j).property (Wi j) (wi j ≫ (projZ j).hom)).mpr
+        (Zi j).obj (Zi j).property (Wi j) (wi j ≫ (projZ j).hom)).mpr
         (isSurjective_comp B S hS
-          ((surjective_iff_surjective_pointsMap B S hS (Ai j).1 (Ai j).property
+          ((surjective_iff_surjective_pointsMap B S hS (Ai j).obj (Ai j).property
             (Wi j) (wi j)).mp (hsurjWi j))
           (isSurjective_of_isPullback B S hS (hpb j) htSurjPts))
       exact (holdsOnEveryEtaleChart_iff_surjectiveChart B S hS P hP (Zi j).property
@@ -375,11 +387,11 @@ theorem isLocalAtSource_smooth_of_schemes
     have hmem : E.presieve₀ (E.f i) := ⟨i⟩
     obtain ⟨j, hobj, hindex⟩ := Presieve.ofArrows_surj gi (E.f i) (by
       simpa only [hpres] using hmem)
-    let e : E.toPreZeroHypercover.2 i ⟶ Zi j := eqToHom hobj.symm
+    let e : E.toPreZeroHypercover.X i ⟶ Zi j := eqToHom hobj.symm
     let : IsIso e := inferInstance
     have hcomp : Q (e ≫ (gi j ≫ f)) :=
       MorphismProperty.RespectsIso.precomp Q e (gi j ≫ f) (hgiQ j)
-    show Q (E.f i ≫ f)
+    change Q (E.f i ≫ f)
     rw [hindex]
     exact hcomp
   · intro hall U V a b h ha hb hcomm
@@ -395,12 +407,12 @@ theorem isLocalAtSource_smooth_of_schemes
         simpa only [hpres] using hmem)
       have hi := hall j
       change HoldsOnEveryEtaleChart B S hS P ((E.f j ≫ f).hom) at hi
-      let e : Zi i ⟶ E.toPreZeroHypercover.2 j := eqToHom hobj.symm
+      let e : Zi i ⟶ E.toPreZeroHypercover.X j := eqToHom hobj.symm
       let : IsIso e := inferInstance
       have hi' : HoldsOnEveryEtaleChart B S hS P ((gi i).hom ≫ f.hom) := by
         have := MorphismProperty.RespectsIso.precomp Q e (E.f j ≫ f) hi
         change Q (e ≫ (E.f j ≫ f)) at this
-        show Q (gi i ≫ f)
+        change Q (gi i ≫ f)
         rw [hgi]
         exact this
       rw [← Functor.map_comp]

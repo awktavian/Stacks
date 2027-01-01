@@ -139,12 +139,12 @@ kernel to unfold the infimum defining
 `Stacks.AlgebraicGeometry.IdealPower.idealPowerMultiple` and does not terminate. -/
 public lemma mem_idealPowerMultiple_of_subInclusion (I : X.IdealSheafData) (m : ℕ)
     {M : X.Modules} {A A' : M.Submodule} (hle : A ≤ A') (U : X.affineOpens)
-    (z : Γ(subMod A, U.1)) (hz : (z.1 : Γ(M, U.1)) ∈ I.ideal U ^ m • secs A' U.1) :
+    (z : Γ(subMod A, U.val)) (hz : (z.val : Γ(M, U.val)) ∈ I.ideal U ^ m • secs A' U.val) :
     z ∈ (sheafSubmoduleComap (subInclusion hle)
-      (idealPowerMultiple I m (subMod A'))).toSubmodule.obj (op U.1) :=
+      (idealPowerMultiple I m (subMod A'))).toSubmodule.obj (op U.val) :=
   mem_sheafSubmoduleComap _ _ _
     (le_idealPowerMultiple_obj I m (subMod A') U
-      (mem_smul_top_secs (secs A' U.1) (I.ideal U) m _ hz))
+      (mem_smul_top_secs (secs A' U.val) (I.ideal U) m _ hz))
 
 end AlgebraicGeometry
 
@@ -159,15 +159,15 @@ variable {X : Scheme.{u}} (I : X.IdealSheafData) (n m : ℕ) (G : X.Modules) [G.
 ideal-power filtration over an affine open are the corresponding product
 (`Stacks.AlgebraicGeometry.IdealPowerComparison.obj_idealPowerMultiple`). -/
 public lemma val_mem_smul_secs_idealPowerMultiple (U : X.affineOpens)
-    (z : Γ(idealPowSmul I (n + m) G, U.1)) :
-    (z.1 : Γ(G, U.1)) ∈ I.ideal U ^ m • secs (idealPowerMultiple I n G) U.1 := by
-  have hsecs : secs (idealPowerMultiple I n G) U.1 =
-      I.ideal U ^ n • (⊤ : Submodule Γ(X, U.1) Γ(G, U.1)) := obj_idealPowerMultiple I n G U
-  have hpow : I.ideal U ^ m • (I.ideal U ^ n • (⊤ : Submodule Γ(X, U.1) Γ(G, U.1))) =
-      I.ideal U ^ (n + m) • (⊤ : Submodule Γ(X, U.1) Γ(G, U.1)) := by
+    (z : Γ(idealPowSmul I (n + m) G, U.val)) :
+    (z.val : Γ(G, U.val)) ∈ I.ideal U ^ m • secs (idealPowerMultiple I n G) U.val := by
+  have hsecs : secs (idealPowerMultiple I n G) U.val =
+      I.ideal U ^ n • (⊤ : Submodule Γ(X, U.val) Γ(G, U.val)) := obj_idealPowerMultiple I n G U
+  have hpow : I.ideal U ^ m • (I.ideal U ^ n • (⊤ : Submodule Γ(X, U.val) Γ(G, U.val))) =
+      I.ideal U ^ (n + m) • (⊤ : Submodule Γ(X, U.val) Γ(G, U.val)) := by
     rw [← mul_smul, ← pow_add, Nat.add_comm m n]
   rw [hsecs, hpow]
-  exact (obj_idealPowerMultiple I (n + m) G U).le z.2
+  exact (obj_idealPowerMultiple I (n + m) G U).le z.property
 
 /-- **`𝓘^{n + m} 𝓖` lands in `𝓘^m (𝓘^n 𝓖)`**: the preimage, under the inclusion
 `𝓘^{n + m} 𝓖 ⟶ 𝓘^n 𝓖` of the filtration of `𝓖`, of the subsheaf `𝓘^m (𝓘^n 𝓖)` of `𝓘^n 𝓖` is

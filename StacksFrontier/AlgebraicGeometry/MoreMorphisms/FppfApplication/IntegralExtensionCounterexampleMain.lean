@@ -14,8 +14,8 @@ there is a scheme `S`, an open `U` of `S` which is *not* retrocompact, and a sur
 morphism over `U`, which is the base change along `U ↪ S` of no surjective integral morphism over
 `S`.
 
-The witness is built in
-`StacksFrontier/AlgebraicGeometry/MoreMorphisms/FppfApplication/IntegralExtensionCounterexample.lean`
+The witness is built in the module
+`StacksFrontier.AlgebraicGeometry.MoreMorphisms.FppfApplication.IntegralExtensionCounterexample`
 and its two companion modules: on `S = Spec (∏ (n : ℕ), ℤ)` and
 `U = D(2, 2, …) ∪ ⋃ n, D(eₙ)`, it is the relative spectrum of the square-zero extension of
 `𝒪_U` by the invertible ideal sheaf that is `𝒪` on `D(2, 2, …)` and `2 ^ n • ℤ` on `D(eₙ)`. That
@@ -93,6 +93,9 @@ statement.
 The source's proof uses the relative normalization of `S` in `V`, which exists only when
 `V ⟶ S` is quasi-compact and quasi-separated, i.e. when `U` is retrocompact; the second half
 shows this restriction cannot be removed. -/
+@[stacks 0CNX "the lemma as corrected in the errata: over every retrocompact open U of S a \
+surjective integral V ⟶ U is the base change along U ↪ S of a surjective integral morphism \
+over S, as schemes over U; and the statement for an arbitrary open U is false"]
 theorem exists_integral_surjective_extension_and_not_forall :
     (∀ (S : Scheme.{u}) (U : S.Opens) [QuasiCompact U.ι] (V : Scheme.{u}) (f : V ⟶ U.toScheme)
         [IsIntegralHom f] [Surjective f],

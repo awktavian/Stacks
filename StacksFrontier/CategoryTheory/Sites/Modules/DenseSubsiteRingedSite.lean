@@ -90,9 +90,11 @@ theorem denseRestrict_O :
 
 The topology of `AlgebraicGeometry.RingedSite.denseRestrict J X G` is `J`, but only
 definitionally, so instance search does not carry a hypothesis on `J` over to it. -/
-instance hasSheafify_denseRestrict [HasSheafify J AddCommGrpCat.{w}] :
+theorem hasSheafify_denseRestrict [HasSheafify J AddCommGrpCat.{w}] :
     HasSheafify (denseRestrict J X G).J AddCommGrpCat.{w} :=
   inferInstanceAs (HasSheafify J AddCommGrpCat.{w})
+
+attribute [local instance] AlgebraicGeometry.RingedSite.hasSheafify_denseRestrict
 
 /-- The sections of the restricted structure sheaf over an object of the subsite are the
 sections of the original structure sheaf over its image. -/

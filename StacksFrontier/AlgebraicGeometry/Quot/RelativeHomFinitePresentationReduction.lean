@@ -51,18 +51,19 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (s : HomSitu
 properness of its support are kept by base change of the base along `p`. -/
 theorem finitePresentationHypotheses_baseChangedSituation
     (hf : IsFinitePresentation B S hS s.f.hom) (hF : s.F.IsFinitePresentationOnSite)
-    (hG : s.G.IsFinitePresentationOnSite) (hflat : IsFlatOver B S hS s.X.2 s.f.hom s.G)
+    (hG : s.G.IsFinitePresentationOnSite) (hflat : IsFlatOver B S hS s.X.property s.f.hom s.G)
     (hproper : HasProperSupportOver s.f s.G) :
     IsFinitePresentation B S hS (s.baseChangedSituation p).f.hom ∧
       (s.baseChangedSituation p).F.IsFinitePresentationOnSite ∧
       (s.baseChangedSituation p).G.IsFinitePresentationOnSite ∧
-      IsFlatOver B S hS (s.baseChangedSituation p).X.2 (s.baseChangedSituation p).f.hom
+      IsFlatOver B S hS (s.baseChangedSituation p).X.property (s.baseChangedSituation p).f.hom
         (s.baseChangedSituation p).G ∧
       HasProperSupportOver (s.baseChangedSituation p).f (s.baseChangedSituation p).G := by
   have sq : IsPullback (s.baseChangedSourceProjection p) (s.baseChangedMorphism p) s.f p :=
     AlgebraicSpaces.isPullback_fiberProduct B S hS s.f p
-  exact ⟨IsFinitePresentation.of_isPullback B S hS (s.baseChangedSource p).2 s.X.2 base'.2
-      s.base.2 (AlgebraicSpaces.isPullback_hom B S hS sq) hf,
+  exact ⟨IsFinitePresentation.of_isPullback B S hS (s.baseChangedSource p).property s.X.property
+      base'.property
+      s.base.property (AlgebraicSpaces.isPullback_hom B S hS sq) hf,
     isFinitePresentationOnSite_modulePullback B S hS _ _ hF,
     isFinitePresentationOnSite_modulePullback B S hS _ _ hG,
     isFlatOver_modulePullback_of_isFinitePresentationOnSite B S hS sq s.G hG hflat,
@@ -79,23 +80,24 @@ variable {B : BigFppfSite.{u}} {W S : Scheme.{u}} {hW : B.Contains W} {hS : B.Co
 properness of its support are kept by relocalization of the base scheme along `h : W ⟶ S`. -/
 theorem finitePresentationHypotheses_relocalize
     (hf : IsFinitePresentation B W hW s.f.hom) (hF : s.F.IsFinitePresentationOnSite)
-    (hG : s.G.IsFinitePresentationOnSite) (hflat : IsFlatOver B W hW s.X.2 s.f.hom s.G)
+    (hG : s.G.IsFinitePresentationOnSite) (hflat : IsFlatOver B W hW s.X.property s.f.hom s.G)
     (hproper : HasProperSupportOver s.f s.G) :
     IsFinitePresentation B S hS (s.relocalize h).f.hom ∧
       (s.relocalize h).F.IsFinitePresentationOnSite ∧
       (s.relocalize h).G.IsFinitePresentationOnSite ∧
-      IsFlatOver B S hS (s.relocalize h).X.2 (s.relocalize h).f.hom (s.relocalize h).G ∧
+      IsFlatOver B S hS (s.relocalize h).X.property (s.relocalize h).f.hom (s.relocalize h).G ∧
       HasProperSupportOver (s.relocalize h).f (s.relocalize h).G := by
   refine ⟨⟨(Space.holdsOnEveryEtaleChart_relocalizeMap_iff B W S hW hS h _ s.f.hom).2 hf.1,
       (isQuasiCompact_relocalize_iff B W hW S hS h s.f.hom).2 hf.2.1,
       (isQuasiSeparated_relocalize_iff B W hW S hS h s.f.hom).2 hf.2.2⟩,
     isFinitePresentationOnSite_relocalizeModulesEquivalence_functor h s.F hF,
     isFinitePresentationOnSite_relocalizeModulesEquivalence_functor h s.G hG,
-    isFlatOver_relocalizeModulesEquivalence_functorSE B W S hW hS h s.f.hom s.X.2 _ s.G hflat, ?_⟩
+    isFlatOver_relocalizeModulesEquivalence_functorSE B W S hW hS h s.f.hom s.X.property _ s.G
+        hflat, ?_⟩
   obtain ⟨hp, hU, hpr⟩ := hproper
   exact ⟨_, (hasProperSupport_relocalizeModulesEquivalence_functor_iffSE B W S hW hS h
-    s.X.2 s.base.2 s.f.hom (relocalizeSpaceSE B W S hW hS h s.X).2
-    (relocalizeSpaceSE B W S hW hS h s.base).2 hp s.G).2 ⟨hU, hpr⟩⟩
+    s.X.property s.base.property s.f.hom (relocalizeSpaceSE B W S hW hS h s.X).property
+    (relocalizeSpaceSE B W S hW hS h s.base).property hp s.G).2 ⟨hU, hpr⟩⟩
 
 end Relocalize
 
@@ -115,12 +117,12 @@ theorem isAffineFinitePresentationAlgebraicSpaceOverBase_of_stages_of_isFinitePr
       ∀ (v : HomSituation B (⊤_ Scheme.{u}) hZ),
         v.base = (schemeSpaceFunctor B _ hZ).obj ((BigAffineFppf.inclusion _ _ hZ).obj T₀) →
         IsFinitePresentation B _ hZ v.f.hom → v.F.IsFinitePresentationOnSite →
-        v.G.IsFinitePresentationOnSite → IsFlatOver B _ hZ v.X.2 v.f.hom v.G →
+        v.G.IsFinitePresentationOnSite → IsFlatOver B _ hZ v.X.property v.f.hom v.G →
         HasProperSupportOver v.f v.G →
         v.IsAffineFinitePresentationAlgebraicSpaceOverBase (modulePushforwardCoherence B _ hZ))
     (s : HomSituation B W hW) (hc : ModulePushforwardCoherence B W hW)
     (hf : IsFinitePresentation B W hW s.f.hom) (hF : s.F.IsFinitePresentationOnSite)
-    (hG : s.G.IsFinitePresentationOnSite) (hflat : IsFlatOver B W hW s.X.2 s.f.hom s.G)
+    (hG : s.G.IsFinitePresentationOnSite) (hflat : IsFlatOver B W hW s.X.property s.f.hom s.G)
     (hproper : HasProperSupportOver s.f s.G) :
     s.IsAffineFinitePresentationAlgebraicSpaceOverBase hc := by
   let h : B.obj hW ⟶ B.obj hZ := ⟨terminal.from W⟩

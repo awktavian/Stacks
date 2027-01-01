@@ -231,7 +231,7 @@ public theorem nonempty_standardNodalDiagram_of_finiteTypeOverInt
   have : IsAffine V.toScheme := hV
   obtain ⟨U, hU, hxU, e⟩ : ∃ U : X.Opens, IsAffineOpen U ∧ x ∈ U ∧ U ≤ f ⁻¹ᵁ V := by
     obtain ⟨_, ⟨U, hU, rfl⟩, hxU, e⟩ := X.isBasis_affineOpens.exists_subset_of_mem_open
-      (show x ∈ f ⁻¹ᵁ V from hsV) (f ⁻¹ᵁ V).2
+      (show x ∈ f ⁻¹ᵁ V from hsV) (f ⁻¹ᵁ V).is_open'
     exact ⟨U, hU, hxU, e⟩
   have : IsAffine U.toScheme := hU
   -- the restricted family is at-worst-nodal of relative dimension one

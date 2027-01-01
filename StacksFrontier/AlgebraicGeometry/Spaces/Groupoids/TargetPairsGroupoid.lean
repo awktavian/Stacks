@@ -4,6 +4,7 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.More.CommonTarge
 public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.FunctorialityAuxiliaryGroupoid
 public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.Stabilizer.Composition
 public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.FunctorialityAuxiliarySpaces
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # The groupoid of pairs of arrows with a common target
@@ -103,7 +104,7 @@ theorem targetPairsComp_app_fst
     (p : (Deformation.composableArrows _ _ (targetPairsSnd G).hom (targetPairsFst G).hom).obj T) :
     (targetPairsFst G).hom.app T ((composableToPullback (targetPairsSnd G).hom
         (targetPairsFst G).hom ≫ (targetPairsComp G).hom).app T p) =
-      (targetPairsFst G).hom.app T p.1.1 :=
+      (targetPairsFst G).hom.app T p.val.1 :=
   (natTrans_app_congr (congrArg (fun k => k.hom) (targetPairsComp_fst G)) T _).trans
     (congrArg ((targetPairsFst G).hom.app T) (pullbackFst_app_composableToPullback _ _ T p))
 
@@ -113,7 +114,7 @@ theorem targetPairsComp_app_snd
     (p : (Deformation.composableArrows _ _ (targetPairsSnd G).hom (targetPairsFst G).hom).obj T) :
     (targetPairsSnd G).hom.app T ((composableToPullback (targetPairsSnd G).hom
         (targetPairsFst G).hom ≫ (targetPairsComp G).hom).app T p) =
-      (targetPairsSnd G).hom.app T p.1.2 :=
+      (targetPairsSnd G).hom.app T p.val.2 :=
   (natTrans_app_congr (congrArg (fun k => k.hom) (targetPairsComp_snd G)) T _).trans
     (congrArg ((targetPairsSnd G).hom.app T) (pullbackSnd_app_composableToPullback _ _ T p))
 
@@ -136,8 +137,8 @@ def targetPairsArrowEquiv (x y : G.arrows.obj.obj T) :
     exact (targetPairs_target_app G T a).symm)
   left_inv _ := Subsingleton.elim _ _
   right_inv a := Subtype.ext (fibreProduct_ext G.target G.target T
-    ((fibreProductMk_fst _ _ _ _ _ _).trans a.2.2.symm)
-    ((fibreProductMk_snd _ _ _ _ _ _).trans a.2.1.symm))
+    ((fibreProductMk_fst _ _ _ _ _ _).trans a.property.2.symm)
+    ((fibreProductMk_snd _ _ _ _ _ _).trans a.property.1.symm))
 
 /-- The groupoid of pairs with a common target, at a test object. -/
 def targetPairsPointwise :

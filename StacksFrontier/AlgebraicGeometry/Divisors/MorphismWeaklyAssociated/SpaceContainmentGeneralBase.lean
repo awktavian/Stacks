@@ -95,7 +95,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 the algebraic space of a larger object along a morphism of the site, is the part of the latter
 lying over the image of the underlying morphism of schemes. -/
 theorem range_pointsMap_schemeSpaceMap {V' V : BigFppfOver B S hS} (ψ : V' ⟶ V) :
-    Set.range (pointsMap B S hS (schemeSpace V').1 (schemeSpaceMap ψ).hom) =
+    Set.range (pointsMap B S hS (schemeSpace V').obj (schemeSpaceMap ψ).hom) =
       schemeSpacePointToScheme B S hS V ⁻¹'
         Set.range ((BigFppfOver.toScheme B S hS).map ψ).base := by
   ext y
@@ -109,11 +109,11 @@ theorem range_pointsMap_schemeSpaceMap {V' V : BigFppfOver B S hS} (ψ : V' ⟶ 
 /-- Compactness of the inverse image of a set of points along an open immersion of algebraic
 spaces is compactness of the intersection of that set with the range. -/
 theorem isCompact_preimage_pointsMap_of_isOpenImmersion {X X' : AlgebraicSpaces B S hS}
-    (ι : X' ⟶ X) (hι : IsOpenImmersion B S hS ι.hom) (U : Set (points B S hS X.1))
-    (hU : IsCompact (U ∩ Set.range (pointsMap B S hS X'.1 ι.hom))) :
-    IsCompact (pointsMap B S hS X'.1 ι.hom ⁻¹' U) := by
+    (ι : X' ⟶ X) (hι : IsOpenImmersion B S hS ι.hom) (U : Set (points B S hS X.obj))
+    (hU : IsCompact (U ∩ Set.range (pointsMap B S hS X'.obj ι.hom))) :
+    IsCompact (pointsMap B S hS X'.obj ι.hom ⁻¹' U) := by
   have : Mono ι.hom := mono_of_isOpenImmersion B S hS ι.hom hι
-  have hemb : IsOpenEmbedding (pointsMap B S hS X'.1 ι.hom) :=
+  have hemb : IsOpenEmbedding (pointsMap B S hS X'.obj ι.hom) :=
     .of_continuous_injective_isOpenMap (continuous_pointsMap B S hS ι.hom)
       (pointsMap_injective_of_mono B S hS ι.hom)
       (isOpenMap_pointsMap_of_isOpenImmersion B S hS ι.hom hι)
@@ -132,8 +132,8 @@ theorem exists_baseRestriction_of_isOpenImmersion {X : AlgebraicSpaces B S hS}
     ∃ (X' : AlgebraicSpaces B S hS) (ι : X' ⟶ X) (g : X' ⟶ schemeSpace V'),
       IsOpenImmersion B S hS ι.hom ∧ IsEtale B S hS ι.hom ∧
         IsFinitePresentation B S hS g.hom ∧ ι ≫ f = g ≫ schemeSpaceMap ψ ∧
-          Set.range (pointsMap B S hS X'.1 ι.hom) =
-            (fun x => schemeSpacePointToScheme B S hS V (pointsMap B S hS X.1 f.hom x)) ⁻¹'
+          Set.range (pointsMap B S hS X'.obj ι.hom) =
+            (fun x => schemeSpacePointToScheme B S hS V (pointsMap B S hS X.obj f.hom x)) ⁻¹'
               Set.range ((BigFppfOver.toScheme B S hS).map ψ).base := by
   have := hψ
   have hψoi : IsOpenImmersion B S hS (schemeSpaceMap ψ).hom :=
@@ -166,75 +166,75 @@ a quasi-compact open of `|V|` is quasi-compact. -/
 theorem isLocallyConstructible_relativeAssassinContainmentLocus_of_isFinitePresentation
     {X : AlgebraicSpaces B S hS} (V : BigFppfOver B S hS)
     (f : X ⟶ schemeSpace V) (hf : IsFinitePresentation B S hS f.hom)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite)
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : F.IsQuasicoherentOnSite)
     (hFfp : SheafOfModules.IsFinitePresentationOnSite F)
-    (U : Set (points B S hS X.1)) (hUopen : IsOpen U)
+    (U : Set (points B S hS X.obj)) (hUopen : IsOpen U)
     (hUqc : ∀ A : ((BigFppfOver.toScheme B S hS).obj V).Opens,
       IsCompact (A : Set ((BigFppfOver.toScheme B S hS).obj V)) →
       IsCompact (U ∩ (fun x =>
-          schemeSpacePointToScheme B S hS V (pointsMap B S hS X.1 f.hom x)) ⁻¹'
+          schemeSpacePointToScheme B S hS V (pointsMap B S hS X.obj f.hom x)) ⁻¹'
         (A : Set ((BigFppfOver.toScheme B S hS).obj V)))) :
     IsLocallyConstructible (relativeAssassinContainmentLocus B S hS V f F U) := by
   rw [Topology.IsLocallyConstructible.iff_of_isOpenCover
-    (U := fun A : ((BigFppfOver.toScheme B S hS).obj V).affineOpens => A.1)
+    (U := fun A : ((BigFppfOver.toScheme B S hS).obj V).affineOpens => A.val)
     (by exact iSup_affineOpens_eq_top ((BigFppfOver.toScheme B S hS).obj V))]
   intro A
-  have hAaff : IsAffine A.1.toScheme := A.2
-  have hAι : _root_.AlgebraicGeometry.IsOpenImmersion A.1.ι := inferInstance
-  have hψmap : (BigFppfOver.toScheme B S hS).map (openSubobjectHom B S hS V A.1.ι hAι) =
-      A.1.ι := toScheme_map_openSubobjectHom B S hS V A.1.ι hAι
+  have hAaff : IsAffine A.val.toScheme := A.property
+  have hAι : _root_.AlgebraicGeometry.IsOpenImmersion A.val.ι := inferInstance
+  have hψmap : (BigFppfOver.toScheme B S hS).map (openSubobjectHom B S hS V A.val.ι hAι) =
+      A.val.ι := toScheme_map_openSubobjectHom B S hS V A.val.ι hAι
   have hψ : _root_.AlgebraicGeometry.IsOpenImmersion
-      ((BigFppfOver.toScheme B S hS).map (openSubobjectHom B S hS V A.1.ι hAι)) := by
+      ((BigFppfOver.toScheme B S hS).map (openSubobjectHom B S hS V A.val.ι hAι)) := by
     rw [hψmap]
     exact hAι
   obtain ⟨X', ι, g, hιoi, hιet, hgfp, hcomm, hrange⟩ :=
     exists_baseRestriction_of_isOpenImmersion B S hS
-      (openSubobjectHom B S hS V A.1.ι hAι) hψ f hf
+      (openSubobjectHom B S hS V A.val.ι hAι) hψ f hf
   have hfun : ((BigFppfOver.toScheme B S hS).map
-        (openSubobjectHom B S hS V A.1.ι hAι)).base = A.1.ι.base := by rw [hψmap]
+        (openSubobjectHom B S hS V A.val.ι hAι)).base = A.val.ι.base := by rw [hψmap]
   have hrA : Set.range ((BigFppfOver.toScheme B S hS).map
-        (openSubobjectHom B S hS V A.1.ι hAι)).base =
-      (A.1 : Set ((BigFppfOver.toScheme B S hS).obj V)) := by
+        (openSubobjectHom B S hS V A.val.ι hAι)).base =
+      (A.val : Set ((BigFppfOver.toScheme B S hS).obj V)) := by
     rw [hfun]
-    exact A.1.range_ι
-  have hrange' : Set.range (pointsMap B S hS X'.1 ι.hom) =
-      (fun x => schemeSpacePointToScheme B S hS V (pointsMap B S hS X.1 f.hom x)) ⁻¹'
-        (A.1 : Set ((BigFppfOver.toScheme B S hS).obj V)) := by
+    exact A.val.range_ι
+  have hrange' : Set.range (pointsMap B S hS X'.obj ι.hom) =
+      (fun x => schemeSpacePointToScheme B S hS V (pointsMap B S hS X.obj f.hom x)) ⁻¹'
+        (A.val : Set ((BigFppfOver.toScheme B S hS).obj V)) := by
     rw [hrange, hrA]
   have hinter := relativeAssassinContainmentLocus_modulePullback_inter B S hS V f F U ι hιet
-    (A.1 : Set ((BigFppfOver.toScheme B S hS).obj V))
+    (A.val : Set ((BigFppfOver.toScheme B S hS).obj V))
     (fun x hx => by rw [hrange']; exact hx)
   have hpre : ((BigFppfOver.toScheme B S hS).map
-          (openSubobjectHom B S hS V A.1.ι hAι)).base ⁻¹'
+          (openSubobjectHom B S hS V A.val.ι hAι)).base ⁻¹'
         relativeAssassinContainmentLocus B S hS V (ι ≫ f)
-          ((modulePullback B S hS ι).obj F) (pointsMap B S hS X'.1 ι.hom ⁻¹' U) =
-      ((BigFppfOver.toScheme B S hS).map (openSubobjectHom B S hS V A.1.ι hAι)).base ⁻¹'
+          ((modulePullback B S hS ι).obj F) (pointsMap B S hS X'.obj ι.hom ⁻¹' U) =
+      ((BigFppfOver.toScheme B S hS).map (openSubobjectHom B S hS V A.val.ι hAι)).base ⁻¹'
         relativeAssassinContainmentLocus B S hS V f F U := by
     ext z
     have hz : ((BigFppfOver.toScheme B S hS).map
-        (openSubobjectHom B S hS V A.1.ι hAι)).base z ∈
-        (A.1 : Set ((BigFppfOver.toScheme B S hS).obj V)) := hrA ▸ Set.mem_range_self z
+        (openSubobjectHom B S hS V A.val.ι hAι)).base z ∈
+        (A.val : Set ((BigFppfOver.toScheme B S hS).obj V)) := hrA ▸ Set.mem_range_self z
     simp only [Set.mem_preimage]
     exact ⟨fun h1 => ((Set.ext_iff.1 hinter _).1 ⟨h1, hz⟩).1,
       fun h1 => ((Set.ext_iff.1 hinter _).2 ⟨h1, hz⟩).1⟩
   have hbase := relativeAssassinContainmentLocus_comp_schemeSpaceMap_of_isOpenImmersion
-    B S hS (openSubobjectHom B S hS V A.1.ι hAι) g hψ
-    ((modulePullback B S hS ι).obj F) (pointsMap B S hS X'.1 ι.hom ⁻¹' U)
+    B S hS (openSubobjectHom B S hS V A.val.ι hAι) g hψ
+    ((modulePullback B S hS ι).obj F) (pointsMap B S hS X'.obj ι.hom ⁻¹' U)
   rw [← hcomm] at hbase
-  have hUcpt : IsCompact (pointsMap B S hS X'.1 ι.hom ⁻¹' U) := by
+  have hUcpt : IsCompact (pointsMap B S hS X'.obj ι.hom ⁻¹' U) := by
     refine isCompact_preimage_pointsMap_of_isOpenImmersion B S hS ι hιoi U ?_
     rw [hrange']
-    exact hUqc A.1 A.2.isCompact
+    exact hUqc A.val A.property.isCompact
   have hres : IsLocallyConstructible
-      (((BigFppfOver.toScheme B S hS).map (openSubobjectHom B S hS V A.1.ι hAι)).base ⁻¹'
+      (((BigFppfOver.toScheme B S hS).map (openSubobjectHom B S hS V A.val.ι hAι)).base ⁻¹'
         relativeAssassinContainmentLocus B S hS V f F U) := by
     rw [← hpre, ← hbase]
     exact isLocallyConstructible_relativeAssassinContainmentLocus_of_isAffine B S hS
-      (openSubobject B S hS V A.1.ι hAι) hAaff g hgfp
+      (openSubobject B S hS V A.val.ι hAι) hAaff g hgfp
       ((modulePullback B S hS ι).obj F)
       (isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS ι F hF)
       (isFinitePresentationOnSite_modulePullback B S hS ι F hFfp)
-      (pointsMap B S hS X'.1 ι.hom ⁻¹' U)
+      (pointsMap B S hS X'.obj ι.hom ⁻¹' U)
       (hUopen.preimage (continuous_pointsMap B S hS ι.hom)) hUcpt
   rwa [hfun] at hres
 
@@ -246,9 +246,9 @@ relative assassin of `F` above that point lies in `U` is locally constructible. 
 theorem isLocallyConstructible_relativeAssassinContainmentLocus_of_isQuasiCompact
     {X : AlgebraicSpaces B S hS} (V : BigFppfOver B S hS)
     (f : X ⟶ schemeSpace V) (hf : IsFinitePresentation B S hS f.hom)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite)
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : F.IsQuasicoherentOnSite)
     (hFfp : SheafOfModules.IsFinitePresentationOnSite F)
-    (U : Subfunctor X.1) (hU : IsOpenSubspace B S hS U)
+    (U : Subfunctor X.obj) (hU : IsOpenSubspace B S hS U)
     (hUqc : IsQuasiCompact B S hS (U.ι ≫ f.hom)) :
     IsLocallyConstructible (relativeAssassinContainmentLocus B S hS V f F
       (Set.range (pointsMap B S hS U.toFunctor U.ι))) := by
@@ -261,7 +261,7 @@ theorem isLocallyConstructible_relativeAssassinContainmentLocus_of_isQuasiCompac
   have hAcpt : IsCompact (schemeSpacePointToScheme B S hS V ⁻¹'
       (A : Set ((BigFppfOver.toScheme B S hS).obj V))) :=
     (schemePointsHomeomorph B S hS V).isCompact_preimage.2 hA
-  have hkey := isQuasiCompactMap_pointsMap B S hS hU.1 (schemeSpace V).2
+  have hkey := isQuasiCompactMap_pointsMap B S hS hU.1 (schemeSpace V).property
     (U.ι ≫ f.hom) hUqc hAopen hAcpt
   rw [pointsMap_comp, Set.preimage_comp] at hkey
   have himg := hkey.image (continuous_pointsMap B S hS U.ι)

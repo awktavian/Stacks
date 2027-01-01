@@ -58,8 +58,8 @@ theorem eq_of_comp_eq_of_isIso_structureSharp {A D T U : AlgebraicSpaces B S hS}
     (Space.isClosedImmersion_isStableUnderBaseChange B S hS).of_isPullback
       (IsPullback.of_hasPullback l (pullback.diagonal t.hom)).flip ht
   have hE : IsAlgebraicSpace B S hS (pullback l (pullback.diagonal t.hom)) :=
-    isAlgebraicSpace_pullback B S hS l _ D.2 T.2
-      (isAlgebraicSpace_pullback B S hS t.hom t.hom T.2 T.2 U.2)
+    isAlgebraicSpace_pullback B S hS l _ D.property T.property
+      (isAlgebraicSpace_pullback B S hS t.hom t.hom T.property T.property U.property)
   let Z : Space.ClosedSubspaces B S hS D.obj :=
     ⟨Subfunctor.range p, Space.isClosedSubspace_range_of_isClosedImmersion B S hS p hE hp⟩
   have hlf : l ≫ pullback.fst t.hom t.hom = u.hom := pullback.lift_fst _ _ _
@@ -76,9 +76,9 @@ theorem eq_of_comp_eq_of_isIso_structureSharp {A D T U : AlgebraicSpaces B S hS}
     · rw [Category.assoc, Category.assoc, pullback.diagonal_snd, Category.comp_id, hls]
       exact (congrArg (·.hom) hcu).symm
   let c' : A.obj ⟶ pullback l (pullback.diagonal t.hom) := pullback.lift c.hom _ hcl
-  let g : A ⟶ (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) :=
+  let g : A ⟶ (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) :=
     ObjectProperty.homMk (c' ≫ Subfunctor.toRange p)
-  have hg : g ≫ ObjectProperty.homMk Z.1.ι = c := by
+  have hg : g ≫ ObjectProperty.homMk Z.val.ι = c := by
     apply ObjectProperty.hom_ext
     change (c' ≫ Subfunctor.toRange p) ≫ (Subfunctor.range p).ι = c.hom
     rw [Category.assoc, Subfunctor.toRange_ι]

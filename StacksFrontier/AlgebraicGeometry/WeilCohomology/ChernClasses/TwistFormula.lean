@@ -118,7 +118,7 @@ turns the sum into a convolution and property (3) gives each factor. -/
 theorem apply_sum_classOf_invertible (hc : IsTotalChernClassOnLocallyFree 𝔄 c) (P : C)
     {ι : Type*} (L : ι → (S.obj P).Modules)
     (hL : ∀ j, AlgebraicGeometry.SheafOfModules.IsInvertible (S.obj P).presheaf
-      (S.obj P).ringCatSheaf.2 (L j))
+      (S.obj P).ringCatSheaf.property (L j))
     (x : ι → Subring.center (𝔄.A P))
     (hx : ∀ j, (x j : 𝔄.A P) = 𝔄.c₁ P (picardClassOf (S.obj P) (L j) (hL j)))
     (s : Finset ι) (n : ℕ) :
@@ -130,7 +130,7 @@ theorem apply_sum_classOf_invertible (hc : IsTotalChernClassOnLocallyFree 𝔄 c
       rw [Finset.sum_empty, hc.map_zero]
       rcases Nat.eq_zero_or_pos n with rfl | hn
       · simp
-      · rw [if_neg (by omega : ¬ n = 0), Finset.empty_val, Multiset.map_zero,
+      · rw [ite_eq_right (by omega : ¬ n = 0), Finset.empty_val, Multiset.map_zero,
           Multiset.esymm_of_card_lt (by simpa using hn)]
         simp
   | insert a s ha ih =>
@@ -181,7 +181,7 @@ theorem apply_classOf_tensorObj_invertible (hc : IsTotalChernClassOnLocallyFree 
     (E L : (S.obj X).Modules) (r : ℕ)
     (hE : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} E r)
     (hL : AlgebraicGeometry.SheafOfModules.IsInvertible (S.obj X).presheaf
-      (S.obj X).ringCatSheaf.2 L) (i : ℕ) (hi : i ≤ r) :
+      (S.obj X).ringCatSheaf.property L) (i : ℕ) (hi : i ≤ r) :
     c X (VectorBundleKZero.classOf (S.obj X)
         (Scheme.Modules.tensorObjRingedSpace (S.obj X) E L)) i =
       ∑ j ∈ Finset.range (i + 1), (r - i + j).choose j •
@@ -193,9 +193,9 @@ theorem apply_classOf_tensorObj_invertible (hc : IsTotalChernClassOnLocallyFree 
   obtain ⟨-, Lk, hLk, hsum⟩ := (hfil ()).exists_classOf_eq_sum
   set L' := (Scheme.Modules.pullback (S.map p)).obj L with hL'def
   have hL' : AlgebraicGeometry.SheafOfModules.IsInvertible (S.obj P).presheaf
-      (S.obj P).ringCatSheaf.2 L' := isInvertible_pullback_obj (S.map p) L hL
+      (S.obj P).ringCatSheaf.property L' := isInvertible_pullback_obj (S.map p) L hL
   have hLkL' : ∀ k, AlgebraicGeometry.SheafOfModules.IsInvertible (S.obj P).presheaf
-      (S.obj P).ringCatSheaf.2 (Scheme.Modules.tensorObjRingedSpace (S.obj P) (Lk k) L') :=
+      (S.obj P).ringCatSheaf.property (Scheme.Modules.tensorObjRingedSpace (S.obj P) (Lk k) L') :=
     fun k => isInvertible_tensorObjRingedSpace _ _ (hLk k) hL'
   have stacksFlf : ∀ {Z : Scheme.{u}} (M : Z.Modules) (m : ℕ),
       AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} M m →
@@ -203,7 +203,7 @@ theorem apply_classOf_tensorObj_invertible (hc : IsTotalChernClassOnLocallyFree 
     (Stacks.FiniteLocallyFree.isFiniteLocallyFree_iff_algebraicGeometry M).mpr
       h.isFiniteLocallyFree
   have rankOne : ∀ {Z : Scheme.{u}} (M : Z.Modules),
-      AlgebraicGeometry.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.2 M →
+      AlgebraicGeometry.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property M →
         AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} M 1 := by
     intro Z M hM
     have := hM

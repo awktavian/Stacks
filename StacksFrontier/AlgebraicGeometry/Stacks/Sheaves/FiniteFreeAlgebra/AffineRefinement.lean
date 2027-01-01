@@ -55,8 +55,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 that lie over affine opens of `S`. -/
 noncomputable def affineSubordinateCoverSlice : PreZeroHypercover.{u + 1} g where
   I₀ := (affineSubordinateCover B S hS g.left).I₀
-  X i := Over.mk (openSubHom B S hS g.left i.down.1.1 ≫ g.hom)
-  f i := Over.homMk (openSubHom B S hS g.left i.down.1.1)
+  X i := Over.mk (openSubHom B S hS g.left i.down.1.val ≫ g.hom)
+  f i := Over.homMk (openSubHom B S hS g.left i.down.1.val)
 
 /-- **The affine opens lying over affine opens of `S` cover an object of the site over `U`.** -/
 theorem mem_overTopology_sieve₀_affineSubordinateCoverSlice :
@@ -68,8 +68,8 @@ theorem mem_overTopology_sieve₀_affineSubordinateCoverSlice :
 open of its underlying scheme lying over an affine open of `S` is a covering sieve.** -/
 theorem mem_overTopology_of_openSubObj (R : Sieve g)
     (hR : ∀ i : (affineSubordinateCover B S hS g.left).I₀,
-      R.arrows (Over.homMk (openSubHom B S hS g.left i.down.1.1) :
-        Over.mk (openSubHom B S hS g.left i.down.1.1 ≫ g.hom) ⟶ g)) :
+      R.arrows (Over.homMk (openSubHom B S hS g.left i.down.1.val) :
+        Over.mk (openSubHom B S hS g.left i.down.1.val ≫ g.hom) ⟶ g)) :
     R ∈ ((topology B S hS).over U) g := by
   refine ((topology B S hS).over U).superset_covering ?_
     (mem_overTopology_sieve₀_affineSubordinateCoverSlice B S hS g)
@@ -81,7 +81,7 @@ theorem mem_overTopology_of_openSubObj (R : Sieve g)
 instance isAffine_affineSubordinateCoverSlice_obj
     (i : (affineSubordinateCover B S hS g.left).I₀) :
     IsAffine ((toScheme B S hS).obj ((affineSubordinateCoverSlice B S hS g).X i).left) :=
-  i.down.1.2
+  i.down.1.property
 
 end AlgebraicGeometry.BigFppfOver
 

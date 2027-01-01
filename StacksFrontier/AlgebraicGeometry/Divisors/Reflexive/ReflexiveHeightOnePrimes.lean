@@ -86,7 +86,7 @@ theorem notMem_support_quotient_iff (s : M) (p : PrimeSpectrum A) :
   rw [Module.notMem_support_iff, Submodule.subsingleton_iff_forall_exists_smul_mem
     p.asIdeal.primeCompl (A ∙ s) (LocalizedModule.mkLinearMap p.asIdeal.primeCompl _)]
   exact forall_congr' fun m =>
-    ⟨fun ⟨t, ht⟩ => ⟨t, t.2, ht⟩, fun ⟨r, hr, h⟩ => ⟨⟨r, hr⟩, h⟩⟩
+    ⟨fun ⟨t, ht⟩ => ⟨t, t.property, ht⟩, fun ⟨r, hr, h⟩ => ⟨⟨r, hr⟩, h⟩⟩
 
 /-- The map `A_𝔭 → M_𝔭`, `a ↦ a·s`, sends `a / r` to `(a • s) / r`. -/
 private theorem toSpanSingletonAtPrime_mk (s : M) (p : PrimeSpectrum A) (a : A)
@@ -108,7 +108,7 @@ theorem surjective_toSpanSingletonAtPrime_iff (s : M) (p : PrimeSpectrum A) :
       rw [toSpanSingletonAtPrime_mk, LocalizedModule.mk_eq] at hx
       obtain ⟨u, hu⟩ := hx
       simp only [Submonoid.smul_def, one_smul, ← mul_smul] at hu
-      exact ⟨(u : A) * (r : A), p.asIdeal.primeCompl.mul_mem u.2 r.2,
+      exact ⟨(u : A) * (r : A), p.asIdeal.primeCompl.mul_mem u.property r.property,
         Submodule.mem_span_singleton.2 ⟨(u : A) * a, hu⟩⟩
   · induction y using LocalizedModule.induction_on with
     | _ m t =>
@@ -136,7 +136,7 @@ theorem injective_toSpanSingletonAtPrime [IsDomain A] [Module.IsTorsionFree A M]
     have hua : (u : A) * a = 0 := by
       by_contra hne
       exact hs (smul_right_injective M hne (by simpa using hu))
-    rw [(mul_eq_zero.1 hua).resolve_left fun h => u.2 (h ▸ p.asIdeal.zero_mem),
+    rw [(mul_eq_zero.1 hua).resolve_left fun h => u.property (h ▸ p.asIdeal.zero_mem),
       Localization.mk_zero]
 
 /-- A prime lies in the locus where a nonzero section of a torsion free module over a domain is an

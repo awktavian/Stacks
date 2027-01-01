@@ -46,6 +46,6 @@ that `X.mapObj p` needs, as soon as finite coproducts exist. -/
 theorem hasMap_of_finite {I J : Type*} [Limits.HasFiniteCoproducts C] (X : GradedObject I C)
     (p : I → J) (h : ∀ j, {i | p i = j ∧ ¬ Limits.IsZero (X i)}.Finite) : X.HasMap p := fun j =>
   Limits.hasCoproduct_of_finite_not_isZero _
-    (((h j).preimage Subtype.val_injective.injOn).subset fun i hi => ⟨i.2, hi⟩)
+    (((h j).preimage Subtype.val_injective.injOn).subset fun i hi => ⟨i.property, hi⟩)
 
 end CategoryTheory.GradedObject

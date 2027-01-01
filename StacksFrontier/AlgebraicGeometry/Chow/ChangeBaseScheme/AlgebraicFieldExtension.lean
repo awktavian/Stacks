@@ -147,7 +147,7 @@ theorem injective_baseChangeCyclePullbackOfIsPullback (B : FlatBaseChangeSituati
   apply Function.locallyFinsuppWithin.ext
   intro w
   have hw : sq.isoPullback.hom.base (sq.isoPullback.inv.base w) = w := by simp
-  have hy := congrArg (fun c : CycleGroup B.baseChange q k ↦ c.1 (sq.isoPullback.inv.base w)) h
+  have hy := congrArg (fun c : CycleGroup B.baseChange q k ↦ c.val (sq.isoPullback.inv.base w)) h
   rw [baseChangeCyclePullbackOfIsPullback_apply B hc f sq k z,
     baseChangeCyclePullbackOfIsPullback_apply B hc f sq k z', hw] at hy
   exact hy
@@ -173,16 +173,16 @@ theorem transitionCyclePullback_id (i : I) (k : ℤ)
     simpa using h
   have happly := baseChangeCyclePullbackOfIsPullback_apply' (s.transitionBaseChange (𝟙 i)) rfl
     (pullback.snd s.X.hom (s.stageToBase i)) (s.isPullback_stageTransition (𝟙 i)) k z y
-  show (baseChangeCyclePullbackOfIsPullback (s.transitionBaseChange (𝟙 i)) rfl
-    (pullback.snd s.X.hom (s.stageToBase i)) (s.isPullback_stageTransition (𝟙 i)) k z).1 y =
-      z.1 y
+  change (baseChangeCyclePullbackOfIsPullback (s.transitionBaseChange (𝟙 i)) rfl
+    (pullback.snd s.X.hom (s.stageToBase i)) (s.isPullback_stageTransition (𝟙 i)) k z).val y =
+      z.val y
   rw [happly, hpt]
-  by_cases hz : z.1 y = 0
+  by_cases hz : z.val y = 0
   · rw [hz, zero_mul]
   · have hdim : relativeDimension (s.transitionBaseChange (𝟙 i)).baseChange.dimensionFunction
         (pullback.snd s.X.hom (s.stageToBase i)) y = k :=
       (mem_cyclesOfDimension_iff_forall_point (s.stageSituation i)
-        (pullback.snd s.X.hom (s.stageToBase i)) k z.1).1 z.2 y hz
+        (pullback.snd s.X.hom (s.stageToBase i)) k z.val).1 z.property y hz
     have hwt : flatPullbackWeight (s.transitionBaseChange (𝟙 i)).baseChange
         (pullback.snd s.X.hom (s.stageToBase i)) (s.stageTransition (𝟙 i)) k y = 1 := by
       rw [s.stageTransition_id i]
@@ -334,13 +334,13 @@ instance : Nonempty (FiniteSubextension k K) := ⟨⟨⊥, inferInstance⟩⟩
 
 /-- The finite subextensions are directed: the compositum of two of them is one. -/
 instance : IsDirectedOrder (FiniteSubextension k K) where
-  directed E F := ⟨⟨E.1 ⊔ F.1, have := E.2; have := F.2; inferInstance⟩,
+  directed E F := ⟨⟨E.val ⊔ F.val, have := E.property; have := F.property; inferInstance⟩,
     Subtype.coe_le_coe.mp le_sup_left, Subtype.coe_le_coe.mp le_sup_right⟩
 
 /-- The directed system of the finite subextensions of `K/k` as commutative rings, with the
 inclusions as transition homomorphisms. -/
 def finiteSubextensionRingDiagram : FiniteSubextension k K ⥤ CommRingCat.{u} where
-  obj E := CommRingCat.of E.1
+  obj E := CommRingCat.of E.val
   map {_ _} h := CommRingCat.ofHom (IntermediateField.inclusion (leOfHom h)).toRingHom
   map_id _ := by ext x; rfl
   map_comp _ _ := by ext x; rfl
@@ -350,7 +350,7 @@ inclusions of the subextensions into `K`. -/
 def finiteSubextensionRingCocone : Cocone (finiteSubextensionRingDiagram k K) where
   pt := CommRingCat.of K
   ι :=
-    { app E := CommRingCat.ofHom (E.1.val).toRingHom
+    { app E := CommRingCat.ofHom (E.val.val).toRingHom
       naturality := by intro E F h; ext x; rfl }
 
 /-- **An algebraic extension is the filtered colimit of its finite subextensions.** Every element
@@ -393,7 +393,7 @@ def isLimit_finiteSubextensionCone [Algebra.IsAlgebraic k K] :
 /-- The structure morphism `Spec k' ⟶ Spec k` of a stage of the inverse system. -/
 def finiteSubextensionToBase (i : (FiniteSubextension k K)ᵒᵖ) :
     (finiteSubextensionDiagram k K).obj i ⟶ (fieldChowSituation k).S :=
-  Spec.map (CommRingCat.ofHom (algebraMap k i.unop.1))
+  Spec.map (CommRingCat.ofHom (algebraMap k i.unop.val))
 
 /-! ### The situation of Stacks 0FVQ attached to an algebraic field extension -/
 
@@ -416,28 +416,28 @@ def algebraicExtensionSystem [Algebra.IsAlgebraic k K]
     intro i j h
     change Spec.map (CommRingCat.ofHom
           (IntermediateField.inclusion (leOfHom h.unop)).toRingHom) ≫
-        Spec.map (CommRingCat.ofHom (algebraMap k j.unop.1)) =
-      Spec.map (CommRingCat.ofHom (algebraMap k i.unop.1))
+        Spec.map (CommRingCat.ofHom (algebraMap k j.unop.val)) =
+      Spec.map (CommRingCat.ofHom (algebraMap k i.unop.val))
     rw [← Spec.map_comp]
     congr 1
   limitToBase_comm := by
     intro i
-    change Spec.map (CommRingCat.ofHom (i.unop.1).val.toRingHom) ≫
-        Spec.map (CommRingCat.ofHom (algebraMap k i.unop.1)) =
+    change Spec.map (CommRingCat.ofHom (i.unop.val).val.toRingHom) ≫
+        Spec.map (CommRingCat.ofHom (algebraMap k i.unop.val)) =
       (Iso.refl _).hom ≫ Spec.map (CommRingCat.ofHom (algebraMap k K))
     rw [← Spec.map_comp, Iso.refl_hom, Category.id_comp]
     congr 1
   stageAffine i := by
     have : IsAffine ((finiteSubextensionDiagram k K).obj i) :=
-      inferInstanceAs (IsAffine (AlgebraicGeometry.Spec (CommRingCat.of i.unop.1)))
+      inferInstanceAs (IsAffine (AlgebraicGeometry.Spec (CommRingCat.of i.unop.val)))
     have : IsAffine (fieldChowSituation k).S :=
       inferInstanceAs (IsAffine (AlgebraicGeometry.Spec (CommRingCat.of k)))
     exact isAffineHom_of_isAffine (finiteSubextensionToBase k K i)
   stageLocallyNoetherian i := by
     dsimp [finiteSubextensionDiagram, finiteSubextensionRingDiagram]
     infer_instance
-  stageUniversallyCatenary i := Scheme.isUniversallyCatenary_spec_of_field i.unop.1
-  stageDimension i := fieldDimensionFunction i.unop.1
+  stageUniversallyCatenary i := Scheme.isUniversallyCatenary_spec_of_field i.unop.val
+  stageDimension i := fieldDimensionFunction i.unop.val
   stageDimension_eq := fun _ _ => rfl
   transitionFlat := by
     intro i j h
@@ -475,7 +475,7 @@ theorem surjective_limitProjection_algebraicExtensionSystem [Algebra.IsAlgebraic
     (X : Over (fieldChowSituation k).S) [CompactSpace X.left] [LocallyOfFiniteType X.hom]
     [QuasiCompact X.hom] (i : (FiniteSubextension k K)ᵒᵖ) :
     Surjective ((algebraicExtensionSystem k K X).limitProjection i) := by
-  exact surjective_spec_map_of_field (F := K) (L := i.unop.1)
+  exact surjective_spec_map_of_field (F := K) (L := i.unop.val)
     ((algebraicExtensionSystem k K X).limitProjection i)
 
 /-- A transition morphism `Spec k'' ⟶ Spec k'` of the inverse system of bases is surjective on
@@ -484,7 +484,7 @@ theorem surjective_diagram_map_algebraicExtensionSystem [Algebra.IsAlgebraic k K
     (X : Over (fieldChowSituation k).S) [CompactSpace X.left] [LocallyOfFiniteType X.hom]
     [QuasiCompact X.hom] {i j : (FiniteSubextension k K)ᵒᵖ} (h : i ⟶ j) :
     Surjective ((algebraicExtensionSystem k K X).diagram.map h) := by
-  exact surjective_spec_map_of_field (F := i.unop.1) (L := j.unop.1)
+  exact surjective_spec_map_of_field (F := i.unop.val) (L := j.unop.val)
     ((algebraicExtensionSystem k K X).diagram.map h)
 
 /-- **Injectivity on cycle groups for an algebraic field extension.** The comparison homomorphism

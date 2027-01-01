@@ -54,20 +54,21 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 slice of the small étale site of an algebraic space at an étale chart has rank `r` if and only if
 the module it becomes on the small étale site of the scheme underlying that chart has rank `r`. -/
 theorem isFiniteLocallyFreeOfRank_chartSchemeSiteModule_iff (U : AlgebraicSpaces B S hS)
-    (W : (smallEtaleRingedSite B S hS U.1 U.2).C)
+    (W : (smallEtaleRingedSite B S hS U.obj U.property).C)
     (M : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
-      ((smallEtaleRingedSite B S hS U.1 U.2).over W).O)) (r : ℕ) :
+      ((smallEtaleRingedSite B S hS U.obj U.property).over W).O)) (r : ℕ) :
     RingedSite.IsFiniteLocallyFreeOfRank
         (_root_.AlgebraicGeometry.smallEtaleRingedSite (associatedBigEtaleSite B)
           ((BigFppfOver.toScheme B S hS).obj (chartOverObject B S hS U W))
           (chartOverObject B S hS U W).left.property)
         (chartSchemeSiteModule B S hS U W M) r ↔
-      RingedSite.IsFiniteLocallyFreeOfRank ((smallEtaleRingedSite B S hS U.1 U.2).over W) M r := by
+      RingedSite.IsFiniteLocallyFreeOfRank ((smallEtaleRingedSite B S hS U.obj U.property).over
+          W) M r := by
   have h₁ := isContinuous_chartSchemeIdentification_functor B S hS U W
   have h₂ := isContinuous_chartSchemeIdentification_inverse B S hS U W
   have h₃ := isDenseSubsite_chartSchemeIdentification_inverse B S hS U W
   exact @RingedSite.isFiniteLocallyFreeOfRank_reindex_iff
-    ((smallEtaleRingedSite B S hS U.1 U.2).over W) _ _ (chartSchemeTopology B S hS U W)
+    ((smallEtaleRingedSite B S hS U.obj U.property).over W) _ _ (chartSchemeTopology B S hS U W)
     (chartSchemeIdentification B S hS U W) h₁ h₂ h₃ M r
 
 section ChartComparison
@@ -78,7 +79,7 @@ variable {X Y : AlgebraicSpaces B S hS}
 module of the Zariski direct image of the structure sheaf along the base change over `V`. -/
 private noncomputable def chartSchemeSiteModuleIsoAssociatedModule (f : X ⟶ Y)
     (hrep : yoneda.relativelyRepresentable f.hom)
-    (V : (smallEtaleRingedSite B S hS Y.1 Y.2).C)
+    (V : (smallEtaleRingedSite B S hS Y.obj Y.property).C)
     [_root_.AlgebraicGeometry.IsAffineHom
       (_root_.AlgebraicGeometry.SmallEtale.schemeHom (associatedBigEtaleSite B)
         (baseChangeChartHom B S hS f hrep V).left)] :
@@ -98,12 +99,12 @@ of `Y`, if the base change `ψ : V ×_Y X ⟶ V` of `f` over `V` is a finite loc
 schemes, the restriction of `f_*𝒪_X` to the slice at `V` is finite locally free. -/
 theorem isFiniteLocallyFreeOnSite_over_of_isFiniteLocallyFree_baseChangeChartHom (f : X ⟶ Y)
     (hrep : yoneda.relativelyRepresentable f.hom)
-    (V : (smallEtaleRingedSite B S hS Y.1 Y.2).C)
+    (V : (smallEtaleRingedSite B S hS Y.obj Y.property).C)
     (h : Stacks.Morphisms.IsFiniteLocallyFree
       ((BigFppfOver.toScheme B S hS).map (baseChangeChartHom B S hS f hrep V))) :
     SheafOfModules.IsFiniteLocallyFreeOnSite
       (R := (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS Y.1 Y.2).O).over V)
+        (smallEtaleRingedSite B S hS Y.obj Y.property).O).over V)
       ((pushforwardStructureModule B S hS f).over V) := by
   have : _root_.AlgebraicGeometry.IsAffineHom
       (_root_.AlgebraicGeometry.SmallEtale.schemeHom (associatedBigEtaleSite B)
@@ -120,8 +121,8 @@ theorem isFiniteLocallyFreeOnSite_over_of_isFiniteLocallyFree_baseChangeChartHom
 over `V` is a finite locally free morphism of schemes of rank `r`. -/
 theorem isFiniteLocallyFreeOfRank_over_iff_baseChangeChartHom (f : X ⟶ Y)
     (hrep : yoneda.relativelyRepresentable f.hom) (haff : IsAffineHom B S hS f.hom)
-    (V : (smallEtaleRingedSite B S hS Y.1 Y.2).C) (r : ℕ) :
-    RingedSite.IsFiniteLocallyFreeOfRank ((smallEtaleRingedSite B S hS Y.1 Y.2).over V)
+    (V : (smallEtaleRingedSite B S hS Y.obj Y.property).C) (r : ℕ) :
+    RingedSite.IsFiniteLocallyFreeOfRank ((smallEtaleRingedSite B S hS Y.obj Y.property).over V)
         ((pushforwardStructureModule B S hS f).over V) r ↔
       Stacks.Morphisms.IsFiniteLocallyFreeOfRank
         ((BigFppfOver.toScheme B S hS).map (baseChangeChartHom B S hS f hrep V)) r := by
@@ -155,7 +156,7 @@ theorem isFiniteLocallyFree_of_presheaf (f : X ⟶ Y)
       (@Stacks.Morphisms.IsFiniteLocallyFree.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf f.hom) :
     IsFiniteLocallyFree B S hS f := by
-  obtain ⟨V, hV⟩ := exists_surjective_smallEtale_chart B S hS Y.1 Y.2
+  obtain ⟨V, hV⟩ := exists_surjective_smallEtale_chart B S hS Y.obj Y.property
   exact isFiniteLocallyFree_of_presheaf_of_chartComparison_at B S hS f h.rep V hV
     (isFiniteLocallyFreeOnSite_over_of_isFiniteLocallyFree_baseChangeChartHom B S hS f h.rep V) h
 
@@ -175,18 +176,18 @@ theorem presheaf_iff_isFiniteLocallyFreeOfRank (f : X ⟶ Y) (r : ℕ) :
         (Stacks.Morphisms.IsFiniteLocallyFreeOfRank.property.{u} r)
         (BigFppfOver.toScheme B S hS)).presheaf f.hom ↔
       IsFiniteLocallyFreeOfRank B S hS f r := by
-  obtain ⟨V, hV⟩ := exists_surjective_smallEtale_chart B S hS Y.1 Y.2
+  obtain ⟨V, hV⟩ := exists_surjective_smallEtale_chart B S hS Y.obj Y.property
   have hC := isFiniteLocallyFreeOfRank_iff_over_of_isSurjective B S hS f r V hV
   refine ⟨fun hL => ?_, fun hR => ?_⟩
   · have haff := isAffineHom_of_presheaf_isFiniteLocallyFreeOfRank B S hS r hL
     have hB := isFiniteLocallyFreeOfRank_presheaf_iff_of_etaleChart_surjectiveOnPoints
-      B S hS r X.2 Y.2 hL.rep V.2 hV
+      B S hS r X.property Y.property hL.rep V.property hV
     exact hC.2 ⟨haff,
       (isFiniteLocallyFreeOfRank_over_iff_baseChangeChartHom B S hS f hL.rep haff V r).2
         (hB.1 hL)⟩
   · have hrep := relativelyRepresentable_of_isAffineHom B S hS f hR.1.1
     have hB := isFiniteLocallyFreeOfRank_presheaf_iff_of_etaleChart_surjectiveOnPoints
-      B S hS r X.2 Y.2 hrep V.2 hV
+      B S hS r X.property Y.property hrep V.property hV
     exact hB.2 ((isFiniteLocallyFreeOfRank_over_iff_baseChangeChartHom B S hS f hrep hR.1.1 V
       r).1 (hC.1 hR).2)
 

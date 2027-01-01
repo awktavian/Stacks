@@ -103,7 +103,7 @@ theorem image_inv_morphismRestrict_ι (g : X' ⟶ X) (U : X.Opens) [IsIso (g ∣
     have hyU : y ∈ g ⁻¹ᵁ U := by
       change g y ∈ U
       rw [← hwy]
-      exact w.2
+      exact w.property
     obtain ⟨w', hw'⟩ : ∃ w', (inv (g ∣_ U) ≫ (g ⁻¹ᵁ U).ι) w' = y := by
       have hr : (inv (g ∣_ U) ≫ (g ⁻¹ᵁ U).ι).opensRange = g ⁻¹ᵁ U := by
         rw [Scheme.Hom.opensRange_comp_of_isIso, Scheme.Opens.opensRange_ι]
@@ -296,7 +296,7 @@ theorem isZeroFirstStructureSheafCohomology_of_isPullback_fromSpecStalk (A : Typ
     · exact Or.inr hy
   have hX'top : Subsingleton (((structureAbelianSheaf X').cohomologyPresheaf.{u} 1).obj
       (op (⊤ : X'.Opens))) :=
-    (Stacks.Cohomology.TerminalCohomology.subsingleton_H_iff_subsingleton_H'_top _ 1).1 hX'
+    (Stacks.Cohomology.TerminalCohomology.subsingleton_H_iff_subsingleton_H'_top.{_, u} _ 1).1 hX'
   have hVvan : Subsingleton (((structureAbelianSheaf X).cohomologyPresheaf.{u} 1).obj (op V)) :=
     AddCommGrpCat.subsingleton_of_isZero
       ((Stacks.Cohomology.AffineCover.isZero_hgroup_iff_isZero_cohomologyPresheaf V _ 1).1
@@ -306,7 +306,8 @@ theorem isZeroFirstStructureSheafCohomology_of_isPullback_fromSpecStalk (A : Typ
     hX'top hVvan (subsingleton_cohomologyPresheaf_two_top_of_isModification A hdim f hf)
   have hW : IsZeroFirstStructureSheafCohomology (g ⁻¹ᵁ V).toScheme := by
     have := hasExt_sheaf_opens_ab (g ⁻¹ᵁ V).toScheme
-    refine (Stacks.Cohomology.TerminalCohomology.subsingleton_H_iff_subsingleton_H'_top _ 1).2 ?_
+    refine
+      (Stacks.Cohomology.TerminalCohomology.subsingleton_H_iff_subsingleton_H'_top.{_, u} _ 1).2 ?_
     have hs : Subsingleton (((structureAbelianSheaf X').cohomologyPresheaf.{u} 1).obj
         (op ((g ⁻¹ᵁ V).ι ''ᵁ ⊤))) := by
       rwa [Scheme.Hom.image_top_eq_opensRange, Scheme.Opens.opensRange_ι]

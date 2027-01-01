@@ -46,16 +46,16 @@ attribute [local instance high] Stacks.Cech.Refinement.sectionCommRing
 variable {X : TopCat.{u}} (O : Sheaf (Opens.grothendieckTopology X) CommRingCat.{u})
   [(Opens.grothendieckTopology X).WEqualsLocallyBijective AddCommGrpCat.{u}]
   (K M : CochainComplex.Plus (SheafOfModules.{u} (ringSheaf O)))
-  (hKM : CochainComplex.plus _ (HomologicalComplex.mapBifunctor K.1 M.1 (sheafTensor O) (up ℤ)))
+  (hKM : CochainComplex.plus _ (HomologicalComplex.mapBifunctor K.obj M.obj (sheafTensor O) (up ℤ)))
 
 /-- `Tot(K ⊗_{𝒪_X} M)` as a bounded below complex, given that it is bounded below. -/
 abbrev tensorPlusOf : CochainComplex.Plus (SheafOfModules.{u} (ringSheaf O)) :=
-  ⟨HomologicalComplex.mapBifunctor K.1 M.1 (sheafTensor O) (up ℤ), hKM⟩
+  ⟨HomologicalComplex.mapBifunctor K.obj M.obj (sheafTensor O) (up ℤ), hKM⟩
 
 /-- The sheaf-tensor coefficient pairing `Kᵃ ⊗ Mᵇ ⟶ Tot(K ⊗ M)^{a+b}` as a pairing of bounded
 below complexes. -/
 abbrev sheafTensorPairingOf : Pairing O K M (tensorPlusOf O K M hKM) :=
-  Stacks.Cech.SheafTensorPairing.sheafTensorComplexPairing O ⊤ K.1 M.1
+  Stacks.Cech.SheafTensorPairing.sheafTensorComplexPairing O ⊤ K.obj M.obj
 
 omit [(Opens.grothendieckTopology X).WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- The class of a cycle of a total Čech complex, as a morphism out of the unit, is the class of

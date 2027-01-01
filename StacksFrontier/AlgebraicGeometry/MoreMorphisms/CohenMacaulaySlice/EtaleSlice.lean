@@ -45,10 +45,10 @@ scheme-theoretic fibre `Z_s` is canonically homeomorphic to that preimage
 
 The separability hypothesis is phrased for the `κ(s)`-algebra structure on `κ(x)` induced by
 `AlgebraicGeometry.Scheme.Hom.residueFieldMap`.  Passing from `X` to a locally closed subscheme
-through `x` replaces `κ(x)` by an isomorphic field, and `Algebra.IsSeparableExtension` has to be
-transported along that isomorphism;  since the class quantifies over intermediate fields, the
-transport is done by hand, first for `Algebra.IsSeparablyGenerated` and then for
-`Algebra.IsSeparableExtension`.
+through `x` replaces `κ(x)` by an isomorphic field, and `Algebra.IsTranscendentalSeparable` has to
+be transported along that isomorphism;  since the class quantifies over intermediate fields, the
+transport is done by hand, applying Mathlib's `AlgEquiv.isSeparablyGenerated` to the corresponding
+finitely generated subextensions.
 
 ## References
 
@@ -154,7 +154,7 @@ private theorem topologicalKrullDimAt_fiber_subscheme_lt
       e.hom ≫ compFiberMap I.subschemeι f (g z) ≫
         pullback.fst f (S.fromSpecResidueField (g z)) := by
     rw [← I.comapIso_hom_fst (pullback.fst f (S.fromSpecResidueField (g z)))]
-    show (I.comapIso (pullback.fst f (S.fromSpecResidueField (g z)))).hom ≫
+    change (I.comapIso (pullback.fst f (S.fromSpecResidueField (g z)))).hom ≫
         (pullback.fst (pullback.fst f (S.fromSpecResidueField (g z))) I.subschemeι ≫
           pullback.fst f (S.fromSpecResidueField (g z))) = _
     unfold e
@@ -199,7 +199,7 @@ private theorem topologicalKrullDimAt_fiber_subscheme_lt
           Scheme.Hom.comp_apply _ _ w
         _ = f.fiberι (f (I.subschemeι z)) (f.asFiber (I.subschemeι z)) := by
           have hgw : (I.subschemeι ≫ f).fiberι (f (I.subschemeι z)) w = z := by
-            show (I.subschemeι ≫ f).fiberι ((I.subschemeι ≫ f) z)
+            change (I.subschemeι ≫ f).fiberι ((I.subschemeι ≫ f) z)
               ((I.subschemeι ≫ f).asFiber z) = z
             exact Scheme.Hom.fiberι_asFiber (I.subschemeι ≫ f) z
           rw [congrArg I.subschemeι hgw]
@@ -222,7 +222,7 @@ private theorem exists_smooth_divisor_of_pos_topologicalKrullDimAt_fiber
     (hsmooth : InfinitesimalLifting.SmoothAt f x)
     (hclosed : IsClosed ({f.asFiber x} : Set (f.fiber (f x))))
     (hsep : letI := (f.residueFieldMap x).hom.toAlgebra
-      Algebra.IsSeparableExtension (S.residueField (f x)) (X.residueField x))
+      Algebra.IsTranscendentalSeparable (S.residueField (f x)) (X.residueField x))
     (hpos : 0 < topologicalKrullDimAt (f.fiber (f x)) (f.asFiber x)) :
     ∃ (U : X.Opens) (_hU : IsAffineOpen U) (_hxU : x ∈ U)
       (I : U.toScheme.IdealSheafData),
@@ -307,45 +307,21 @@ private lemma exists_etale_open_slice_of_etaleAt
   ext y
   constructor
   · intro hy
-    have hyO : (⟨U.ι y, hy⟩ : f ⁻¹' {f x}) ∈ Subtype.val ⁻¹' O := hUO y.2
+    have hyO : (⟨U.ι y, hy⟩ : f ⁻¹' {f x}) ∈ Subtype.val ⁻¹' O := hUO y.property
     rw [hOeq, Set.mem_singleton_iff] at hyO
     exact Subtype.ext (congrArg Subtype.val hyO : U.ι y = x)
   · rintro rfl
-    show (U.ι ≫ f) z = f x
+    change (U.ι ≫ f) z = f x
     rw [Scheme.Hom.comp_apply]
     simp [z]
 
 /-! ### Transport along an immersion -/
 
-/-- `Algebra.IsSeparablyGenerated` transports along an isomorphism of extensions:  the image of a
-separating transcendence basis is one. -/
-private theorem isSeparablyGenerated_of_algEquiv {k K L : Type u} [Field k] [Field K] [Field L]
-    [Algebra k K] [Algebra k L] (e : K ≃ₐ[k] L)
-    (hK : Algebra.IsSeparablyGenerated k K) : Algebra.IsSeparablyGenerated k L := by
-  obtain ⟨s, hs, hsep⟩ := hK
-  let t : Set L := e '' s
-  let es : s ≃ t := Equiv.Set.image e.toEquiv s e.toEquiv.injective
-  have hcomp : (fun w : t => (w : L)) ∘ es = fun w : s => e w := rfl
-  have ht' : IsTranscendenceBasis k (fun w : t => (w : L)) :=
-    (isTranscendenceBasis_equiv' es hcomp).mp (e.isTranscendenceBasis hs)
-  let F : IntermediateField k K := IntermediateField.adjoin k s
-  let F' : IntermediateField k L := IntermediateField.adjoin k t
-  let eF : F ≃ₐ[k] F.map e.toAlgHom := IntermediateField.intermediateFieldMap e F
-  have hF : F.map e.toAlgHom = F' :=
-    IntermediateField.adjoin_map k s (e : K →ₐ[k] L)
-  let e1 : F ≃ₐ[k] F' := eF.trans (IntermediateField.equivOfEq hF)
-  have he : (algebraMap F' L).comp (e1 : F →ₐ[k] F') =
-      (e : K →+* L).comp (algebraMap F K) := by
-    ext w
-    rfl
-  have : Algebra.IsSeparable F K := hsep
-  exact ⟨t, ht', Algebra.IsSeparable.of_equiv_equiv e1.toRingEquiv e.toRingEquiv he⟩
-
-/-- `Algebra.IsSeparableExtension` transports along an isomorphism of extensions:  the finitely
+/-- `Algebra.IsTranscendentalSeparable` transports along an isomorphism of extensions:  the finitely
 generated subextensions correspond under the isomorphism. -/
-private theorem isSeparableExtension_of_algEquiv {k K L : Type u} [Field k] [Field K] [Field L]
+private theorem isTranscendentalSeparable_of_algEquiv {k K L : Type u} [Field k] [Field K] [Field L]
     [Algebra k K] [Algebra k L] (e : K ≃ₐ[k] L)
-    [hK : Algebra.IsSeparableExtension k K] : Algebra.IsSeparableExtension k L := by
+    [hK : Algebra.IsTranscendentalSeparable k K] : Algebra.IsTranscendentalSeparable k L := by
   refine ⟨fun L' hL' => ?_⟩
   let K' : IntermediateField k K := L'.comap e.toAlgHom
   have hmap : K'.map e.toAlgHom = L' := by
@@ -355,7 +331,7 @@ private theorem isSeparableExtension_of_algEquiv {k K L : Type u} [Field k] [Fie
       exact hv
     · intro hw
       refine ⟨e.symm w, ?_, e.apply_symm_apply w⟩
-      show e (e.symm w) ∈ L'
+      change e (e.symm w) ∈ L'
       simpa using hw
   have hK'fg : K'.FG := by
     have hL'fg : L'.FG := IntermediateField.essFiniteType_iff.mp hL'
@@ -368,18 +344,19 @@ private theorem isSeparableExtension_of_algEquiv {k K L : Type u} [Field k] [Fie
   have : Algebra.EssFiniteType k K' := IntermediateField.essFiniteType_iff.mpr hK'fg
   let e' : K' ≃ₐ[k] L' :=
     (IntermediateField.intermediateFieldMap e K').trans (IntermediateField.equivOfEq hmap)
-  exact isSeparablyGenerated_of_algEquiv e' (hK.isSeparablyGenerated K')
+  have := hK.forall_isSeparablyGenerated K' ‹_›
+  exact e'.isSeparablyGenerated
 
 /-- Separability of the residue field extension passes to an immersed subscheme, for the algebra
 structure given by the composite of the two residue field maps. -/
-private lemma isSeparableExtension_residueField_comp_of_isImmersion
+private lemma isTranscendentalSeparable_residueField_comp_of_isImmersion
     {X Y S : Scheme.{u}} (f : X ⟶ S) (j : Y ⟶ X) [IsImmersion j] (y : Y)
     (hsep : letI := (f.residueFieldMap (j y)).hom.toAlgebra
-      Algebra.IsSeparableExtension (S.residueField (f (j y)))
+      Algebra.IsTranscendentalSeparable (S.residueField (f (j y)))
         (X.residueField (j y))) :
     (letI := (((j.residueFieldMap y).hom.comp
         (f.residueFieldMap (j y)).hom).toAlgebra);
-      Algebra.IsSeparableExtension (S.residueField (f (j y)))
+      Algebra.IsTranscendentalSeparable (S.residueField (f (j y)))
         (Y.residueField y)) := by
   let k := S.residueField (f (j y))
   let K := X.residueField (j y)
@@ -392,22 +369,22 @@ private lemma isSeparableExtension_residueField_comp_of_isImmersion
     RingEquiv.ofBijective (show K →+* L from (j.residueFieldMap y).hom)
       (ConcreteCategory.bijective_of_isIso (j.residueFieldMap y))
   have hmap : eRing.toRingHom.comp (algebraMap k K) = algebraMap k L := rfl
-  have : Algebra.IsSeparableExtension k K := hsep
+  have : Algebra.IsTranscendentalSeparable k K := hsep
   let e : K ≃ₐ[k] L := AlgEquiv.ofRingEquiv (f := eRing) (fun a => by
     simpa using congrArg (fun q : k →+* L => q a) hmap)
-  exact isSeparableExtension_of_algEquiv e
+  exact isTranscendentalSeparable_of_algEquiv e
 
 /-- Separability of the residue field extension passes to an immersed subscheme through the
 point. -/
-private lemma isSeparableExtension_residueField_of_isImmersion
+private lemma isTranscendentalSeparable_residueField_of_isImmersion
     {X Y S : Scheme.{u}} (f : X ⟶ S) (j : Y ⟶ X) [IsImmersion j]
     (x : X) (y : Y) (hy : j y = x)
     (hsep : letI := (f.residueFieldMap x).hom.toAlgebra
-      Algebra.IsSeparableExtension (S.residueField (f x)) (X.residueField x)) :
+      Algebra.IsTranscendentalSeparable (S.residueField (f x)) (X.residueField x)) :
     letI := ((j ≫ f).residueFieldMap y).hom.toAlgebra
-    Algebra.IsSeparableExtension (S.residueField ((j ≫ f) y)) (Y.residueField y) := by
+    Algebra.IsTranscendentalSeparable (S.residueField ((j ≫ f) y)) (Y.residueField y) := by
   subst x
-  convert isSeparableExtension_residueField_comp_of_isImmersion f j y hsep using 1 <;>
+  convert isTranscendentalSeparable_residueField_comp_of_isImmersion f j y hsep using 1 <;>
     simp only [Scheme.Hom.comp_apply, Scheme.residueFieldMap_comp] <;> rfl
 
 /-- Closedness in the fibre passes to an immersed subscheme:  the fibre of the composite embeds
@@ -426,11 +403,11 @@ private lemma isClosed_asFiber_comp_of_isImmersion
     dsimp only [F, Function.comp_apply]
     rw [Homeomorph.apply_symm_apply]
     apply Subtype.ext
-    show j ((j ≫ f).fiberι _ ((j ≫ f).asFiber y)) = f.fiberι _ (f.asFiber (j y))
+    change j ((j ≫ f).fiberι _ ((j ≫ f).asFiber y)) = f.fiberι _ (f.asFiber (j y))
     rw [Scheme.Hom.fiberι_asFiber, Scheme.Hom.fiberι_asFiber]
   convert hclosed.preimage hF.continuous using 1
   ext a
-  show a = (j ≫ f).asFiber y ↔ F a = f.asFiber (j y)
+  change a = (j ≫ f).asFiber y ↔ F a = f.asFiber (j y)
   rw [← hp, hF.injective.eq_iff]
 
 /-! ### The étale slice -/
@@ -458,7 +435,7 @@ private theorem exists_etale_slice_of_smooth
     {X S : Scheme.{u}} (f : X ⟶ S) [Smooth f] (x : X)
     (hclosed : IsClosed ({f.asFiber x} : Set (f.fiber (f x))))
     (hsep : letI := (f.residueFieldMap x).hom.toAlgebra
-      Algebra.IsSeparableExtension (S.residueField (f x)) (X.residueField x)) :
+      Algebra.IsTranscendentalSeparable (S.residueField (f x)) (X.residueField x)) :
     ∃ (Z : Scheme.{u}) (i : Z ⟶ X) (z : Z), IsImmersion i ∧ i z = x ∧
       Etale (i ≫ f) ∧ {z' : Z | (i ≫ f) z' = f x} = {z} := by
   generalize hd : topologicalKrullDimAt (f.fiber (f x)) (f.asFiber x) = d
@@ -479,7 +456,7 @@ private theorem exists_etale_slice_of_smooth
     have hy' : j y = x := hy
     have hclosed' : IsClosed ({g.asFiber y} : Set (g.fiber (g y))) :=
       isClosed_asFiber_comp_of_isImmersion f j y (by cases hy'; exact hclosed)
-    have hsep' := isSeparableExtension_residueField_of_isImmersion f j x y hy' hsep
+    have hsep' := isTranscendentalSeparable_residueField_of_isImmersion f j x y hy' hsep
     have hdimU := AlgebraicGeometry.fiberDimensionAt_comp_openImmersion U.ι f
       (I.subschemeι y)
     have hfiniteU : topologicalKrullDimAt ((U.ι ≫ f).fiber ((U.ι ≫ f) (I.subschemeι y)))
@@ -490,7 +467,7 @@ private theorem exists_etale_slice_of_smooth
     have hlt := topologicalKrullDimAt_fiber_subscheme_lt (U.ι ≫ f) I hI y hfiniteU
     have hlt' : topologicalKrullDimAt (g.fiber (g y)) (g.asFiber y) < d := by
       rw [hdimU, show U.ι (I.subschemeι y) = x from hy, hd] at hlt
-      show topologicalKrullDimAt (((I.subschemeι ≫ U.ι) ≫ f).fiber
+      change topologicalKrullDimAt (((I.subschemeι ≫ U.ι) ≫ f).fiber
         (((I.subschemeι ≫ U.ι) ≫ f) y)) (((I.subschemeι ≫ U.ι) ≫ f).asFiber y) < d
       rw [Category.assoc]
       exact hlt
@@ -506,7 +483,7 @@ public theorem exists_etale_immersion_with_singleton_fiber
     (hsmooth : InfinitesimalLifting.SmoothAt f x)
     (hclosed : IsClosed ({f.asFiber x} : Set (f.fiber (f x))))
     (hsep : letI := (f.residueFieldMap x).hom.toAlgebra
-      Algebra.IsSeparableExtension (S.residueField (f x)) (X.residueField x)) :
+      Algebra.IsTranscendentalSeparable (S.residueField (f x)) (X.residueField x)) :
     ∃ (Z : Scheme.{u}) (i : Z ⟶ X) (z : Z),
       IsImmersion i ∧ i z = x ∧ Etale (i ≫ f) ∧
         {z' : Z | (i ≫ f) z' = f x} = {z} := by
@@ -517,7 +494,7 @@ public theorem exists_etale_immersion_with_singleton_fiber
     infer_instance
   let y : U.toScheme := ⟨x, hxU⟩
   have hclosed' := isClosed_asFiber_comp_of_isImmersion f U.ι y hclosed
-  have hsep' := isSeparableExtension_residueField_of_isImmersion f U.ι x y rfl hsep
+  have hsep' := isTranscendentalSeparable_residueField_of_isImmersion f U.ι x y rfl hsep
   exact exists_etale_slice_of_comp_immersion f U.ι x y rfl
     (exists_etale_slice_of_smooth (U.ι ≫ f) y hclosed' hsep')
 

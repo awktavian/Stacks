@@ -83,6 +83,17 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {hZ : B.Contains (⊤_ Scheme.{u})} {I : Type u} [Preorder I] [IsDirected I (· ≤ ·)]
   (D : MorphismDescentSituation B S hS hZ I)
 
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance hasPullbacks_presheaf_AffineMorphismDescent :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+/-- Pullbacks of presheaves on the big fppf site, found directly from `HasPullbacks`. -/
+local instance (priority := high) hasPullback_presheaf_AffineMorphismDescent
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-- **Stacks 07SF, part (1), at the distinguished stage, under the chapter's convention.** The
 projection `B ⟶ B₀` from the limit of the system of bases is affine. -/
 theorem isAffineHom_limit_π_initial_of_siteContainsBaseChangeLimits
@@ -175,8 +186,8 @@ theorem exists_isAffineHom_mapAt_of_descentAffineStage_of_siteContainsBaseChange
       (D.siteContainsBaseChangeLimits_stagesBaseChangeSystem hconv _)
       (D.isAffineSpace_limitBaseChange_of_isAffineHom_mapLimit_of_siteContainsBaseChangeLimits
         v hconv hV₀ hf)
-  exact ⟨j.1, j.2, D.isAffineHom_mapAt_of_isAffineSpace_baseChange v hV₀ hvSurj hvEtale
-    j.1 j.2 hj⟩
+  exact ⟨j.val, j.property, D.isAffineHom_mapAt_of_isAffineSpace_baseChange v hV₀ hvSurj hvEtale
+    j.val j.property hj⟩
 
 /-- Notation and assumptions as in Situation 70.6.1 (tag 084W), carried by
 `AlgebraicGeometry.Space.MorphismDescentSituation`, in the chapter's setting of Section 70.2

@@ -66,7 +66,7 @@ theorem Scheme.Opens.ι_mem_genericPoints {X : Scheme.{u}} (U : X.Opens) {η : (
     (hη : η ∈ genericPoints (U : Scheme.{u})) : U.ι.base η ∈ genericPoints X := by
   rw [mem_genericPoints_iff_forall_specializes_eq] at hη ⊢
   intro y hy
-  have hyU : y ∈ U := hy.mem_open U.isOpen η.2
+  have hyU : y ∈ U := hy.mem_open U.isOpen η.property
   have h' : (⟨y, hyU⟩ : (U : Scheme.{u})) ⤳ η :=
     Topology.IsInducing.subtypeVal.specializes_iff.mp hy
   exact congrArg Subtype.val (hη _ h')
@@ -96,7 +96,7 @@ omit [Smooth sX] in
 the generic point of each of its components. -/
 theorem relativeDimension_genericPoint_of_equidimensional (d : ℤ)
     (hd : ∀ V : irreducibleComponents X,
-      deltaDimension C sX ⟨V, V.2.1, isClosed_of_mem_irreducibleComponents _ V.2⟩ = d)
+      deltaDimension C sX ⟨V, V.property.1, isClosed_of_mem_irreducibleComponents _ V.property⟩ = d)
     {η : X} (hη : η ∈ genericPoints X) :
     relativeDimension C.dimensionFunction sX η = d := by
   rw [← deltaDimension_closure_singleton]
@@ -106,7 +106,8 @@ omit [Smooth sX] in
 /-- A scheme whose irreducible components all have δ-dimension `d` has δ-dimension at most `d`. -/
 theorem schemeDeltaDimension_le_of_equidimensional (d : ℤ)
     (hd : ∀ V : irreducibleComponents X,
-      deltaDimension C sX ⟨V, V.2.1, isClosed_of_mem_irreducibleComponents _ V.2⟩ = d) :
+      deltaDimension C sX
+          ⟨V, V.property.1, isClosed_of_mem_irreducibleComponents _ V.property⟩ = d) :
     schemeDeltaDimension C sX ≤ (d : EInt) :=
   iSup_le fun V ↦ (congrArg (fun z : ℤ ↦ (z : EInt)) (hd V)).le
 
@@ -123,7 +124,7 @@ dimension at each generic point is `d`. -/
 private theorem relativeDimension_opensι_genericPoint_of_equidimensional {Y : Scheme.{u}}
     (tY : Y ⟶ C.S) [LocallyOfFiniteType tY] (d : ℤ)
     (hd : ∀ V : irreducibleComponents Y,
-      deltaDimension C tY ⟨V, V.2.1, isClosed_of_mem_irreducibleComponents _ V.2⟩ = d)
+      deltaDimension C tY ⟨V, V.property.1, isClosed_of_mem_irreducibleComponents _ V.property⟩ = d)
     (W : Y.Opens) {η : (W : Scheme.{u})} (hη : η ∈ genericPoints (W : Scheme.{u})) :
     relativeDimension C.dimensionFunction (W.ι ≫ tY) η = d := by
   rw [relativeDimension_opensι_comp]
@@ -135,12 +136,13 @@ include hS in
 dimension `e`.** -/
 theorem relativeDimension_oneDimensionalPartPreimage (e : ℕ)
     (hd : ∀ V : irreducibleComponents X,
-      deltaDimension C sX ⟨V, V.2.1, isClosed_of_mem_irreducibleComponents _ V.2⟩ = e + 1) :
+      deltaDimension C sX ⟨V, V.property.1, isClosed_of_mem_irreducibleComponents _ V.property⟩
+          = e + 1) :
     AlgebraicGeometry.RelativeDimension ((hS.oneDimensionalPartPreimage sX).ι ≫ sX) e := by
   have h := hS.relativeDimension_of_forall_not_isZeroDimensionalBasePoint
     ((hS.oneDimensionalPartPreimage sX).ι ≫ sX) (e + 1) (fun η hη ↦ by
       exact_mod_cast relativeDimension_opensι_genericPoint_of_equidimensional sX _ hd _ hη)
-    (fun x ↦ x.2)
+    (fun x ↦ x.property)
   simpa using h
 
 /-! ### Stacks 0FCB, first clause -/
@@ -154,12 +156,13 @@ component of `X` has δ-dimension `d`. Then
   `A^p(X) ⟶ CH_{d-p}(X)`,   `c ↦ c ∩ [X]_d`,
 
 is an isomorphism for every `p ∈ ℤ`. -/
-@[stacks 0FCB "first clause, in full: S as in section 42.63 with field components allowed, X smooth \
-over S and equidimensional of dimension d (every irreducible component of δ-dimension d); bivariant \
-classes are those of the Gysin system of invertible modules, `Stacks.Chow.gysinSystemOfInvertible`"]
+@[stacks 0FCB "first clause, in full: S as in section 42.63 with field components allowed, X \
+smooth over S and equidimensional of dimension d (every irreducible component of δ-dimension \
+d); bivariant classes are those of the Gysin system of invertible modules, \
+`Stacks.Chow.gysinSystemOfInvertible`"]
 theorem chowCohomologyCapFundamentalClass_bijective_of_smooth_of_equidimensional (d : ℕ)
     (hd : ∀ V : irreducibleComponents X,
-      deltaDimension C sX ⟨V, V.2.1, isClosed_of_mem_irreducibleComponents _ V.2⟩ = d)
+      deltaDimension C sX ⟨V, V.property.1, isClosed_of_mem_irreducibleComponents _ V.property⟩ = d)
     (p : ℤ) :
     Function.Bijective
       (chowCohomologyCapFundamentalClass C (gysinSystemOfInvertible C) sX d p) := by
@@ -172,30 +175,30 @@ theorem chowCohomologyCapFundamentalClass_bijective_of_smooth_of_equidimensional
   rcases i with ⟨_ | _⟩
   · set W := sX ⁻¹ᵁ hS.dimensionPart ⟨false⟩
     have hX0 : ∀ x : (W : Scheme.{u}),
-        IsZeroDimensionalBasePoint C ((W.ι ≫ sX).base x) := fun x ↦ x.2
+        IsZeroDimensionalBasePoint C ((W.ι ≫ sX).base x) := fun x ↦ x.property
     have he := hS.relativeDimension_of_forall_isZeroDimensionalBasePoint (W.ι ≫ sX) d
       (fun η hη ↦ hgen W η hη) hX0
     exact hS.chowCohomologyCapFundamentalClass_bijective_of_forall_mem_zeroDimensional
-      hS.zeroDimensionalPart (fun _ hs ↦ hs) (W.ι ≫ sX) (fun x ↦ x.2) d he p
+      hS.zeroDimensionalPart (fun _ hs ↦ hs) (W.ι ≫ sX) (fun x ↦ x.property) d he p
       (compStructureFlatPullbackClass_bijective C (W.ι ≫ sX) d he p)
   · set W := sX ⁻¹ᵁ hS.dimensionPart ⟨true⟩
     have hX1 : ∀ x : (W : Scheme.{u}),
-        ¬ IsZeroDimensionalBasePoint C ((W.ι ≫ sX).base x) := fun x ↦ x.2
+        ¬ IsZeroDimensionalBasePoint C ((W.ι ≫ sX).base x) := fun x ↦ x.property
     by_cases hd0 : d = 0
     · have : IsEmpty (W : Scheme.{u}) := by
         refine ⟨fun x ↦ ?_⟩
         set Z : irreducibleComponents (W : Scheme.{u}) := ⟨irreducibleComponent x,
           irreducibleComponent_mem_irreducibleComponents x⟩
         set η := genericPoints.ofComponent Z
-        have hη := hgen W η.1 η.2
-        have hgS : ((W.ι ≫ sX).base η.1) ∈ genericPoints C.S :=
-          mem_genericPoints_of_flat (W.ι ≫ sX) η.2
-        have hδ1 : C.dimensionFunction ((W.ι ≫ sX).base η.1) = 1 :=
-          hS.2.2 _ fun hcl ↦ hX1 η.1 ⟨hcl, hgS⟩
-        have hge : C.dimensionFunction ((W.ι ≫ sX).base η.1) ≤
-            relativeDimension C.dimensionFunction (W.ι ≫ sX) η.1 := by
-          show _ ≤ C.dimensionFunction ((W.ι ≫ sX).base η.1) +
-            (Cardinal.toNat (residueTrdeg (W.ι ≫ sX) η.1) : ℤ)
+        have hη := hgen W η.val η.property
+        have hgS : ((W.ι ≫ sX).base η.val) ∈ genericPoints C.S :=
+          mem_genericPoints_of_flat (W.ι ≫ sX) η.property
+        have hδ1 : C.dimensionFunction ((W.ι ≫ sX).base η.val) = 1 :=
+          hS.2.2 _ fun hcl ↦ hX1 η.val ⟨hcl, hgS⟩
+        have hge : C.dimensionFunction ((W.ι ≫ sX).base η.val) ≤
+            relativeDimension C.dimensionFunction (W.ι ≫ sX) η.val := by
+          change _ ≤ C.dimensionFunction ((W.ι ≫ sX).base η.val) +
+            (Cardinal.toNat (residueTrdeg (W.ι ≫ sX) η.val) : ℤ)
           omega
         rw [hη, hδ1, hd0] at hge
         omega
@@ -232,11 +235,12 @@ equidimensional of dimension `0` the part `X₁` is empty. -/
 one-dimensional part of S (all of X when S has no zero-dimensional component), with the \
 intersection product of section 42.64 formed with the Gysin class Δ^! of the diagonal; over a \
 zero-dimensional component the clause is false as stated, see \
-`Stacks.Chow.not_chowCohomologyCapFundamentalClass_mulId_fieldChowSituation`; S as in section 42.63 \
-with field components allowed, X smooth and equidimensional of dimension e + 1"]
+`Stacks.Chow.not_chowCohomologyCapFundamentalClass_mulId_fieldChowSituation`; S as in section \
+42.63 with field components allowed, X smooth and equidimensional of dimension e + 1"]
 theorem chowGroupRestrict_chowCohomologyCapFundamentalClass_mulId (e : ℕ)
     (hd : ∀ V : irreducibleComponents X,
-      deltaDimension C sX ⟨V, V.2.1, isClosed_of_mem_irreducibleComponents _ V.2⟩ = e + 1)
+      deltaDimension C sX
+          ⟨V, V.property.1, isClosed_of_mem_irreducibleComponents _ V.property⟩ = e + 1)
     (p q : ℤ) (a : chowCohomologyComponent C (gysinSystemOfInvertible C) sX p)
     (b : chowCohomologyComponent C (gysinSystemOfInvertible C) sX q) :
     chowGroupRestrict C sX ((hS.oneDimensionalPartPreimage sX).ι ≫ sX)
@@ -269,11 +273,11 @@ theorem chowGroupRestrict_chowCohomologyCapFundamentalClass_mulId (e : ℕ)
   have hdim := schemeDeltaDimension_le_of_equidimensional sX ((e : ℤ) + 1) hd
   have he := hS.relativeDimension_oneDimensionalPartPreimage sX e hd
   have hX1 : ∀ x : (W : Scheme.{u}), ¬ IsZeroDimensionalBasePoint C ((W.ι ≫ sX).base x) :=
-    fun x ↦ x.2
+    fun x ↦ x.property
   rw [chowGroupRestrict_chowCohomologyCapFundamentalClass C sX W (p + q) _ hdim,
     chowGroupRestrict_chowCohomologyCapFundamentalClass C sX W p _ hdim,
     chowGroupRestrict_chowCohomologyCapFundamentalClass C sX W q _ hdim]
-  show chowCohomologyCapFundamentalClass C (gysinSystemOfInvertible C) (W.ι ≫ sX) (e + 1)
+  change chowCohomologyCapFundamentalClass C (gysinSystemOfInvertible C) (W.ι ≫ sX) (e + 1)
       (p + q) (chowCohomologyRestriction C (gysinSystemOfInvertible C) sX W.ι (p + q)
         (gysinSystemOfInvertible_isNaturalUnderBaseChangeIso C) (a.mulId C sX b)) = _
   rw [chowCohomologyRestriction_mulId]
@@ -282,7 +286,7 @@ theorem chowGroupRestrict_chowCohomologyCapFundamentalClass_mulId (e : ℕ)
     (diagonalGysinClass_compFlatPullbackEqOne_snd C (W.ι ≫ sX) (W.ι ≫ sX) he (𝟙 C.S)
       (Category.comp_id _)) p q
     (fun c' ↦
-      isExteriorProductOverBase_bivariantCapBaseFundamentalClass_of_forall_not_isZeroDimensionalBasePoint
+      isExteriorProductOverBase_bivariantCapBaseFundamentalClass_of_forall_not_isZeroDimBasePoint
         (W.ι ≫ sX) _ hS hX1 c') _ _
 
 end IsDedekindChowBase
@@ -343,8 +347,8 @@ theorem not_chowCohomologyCapFundamentalClass_mulId_fieldChowSituation :
     have hmem : fundamentalCycle C (𝟙 C.S) 0 ∈ rationalEquivalences C (𝟙 C.S) 0 :=
       (QuotientAddGroup.eq_zero_iff _).mp hfund
     have hzero := eq_zero_of_isRationallyEquivalentToZero_fieldChowSituation k _ hmem
-    have hval : (fundamentalCycle C (𝟙 C.S) 0).1 (genericPoint C.S) =
-        (0 : CycleGroup C (𝟙 C.S) 0).1 (genericPoint C.S) := by rw [hzero]
+    have hval : (fundamentalCycle C (𝟙 C.S) 0).val (genericPoint C.S) =
+        (0 : CycleGroup C (𝟙 C.S) 0).val (genericPoint C.S) := by rw [hzero]
     rw [fundamentalCycle_eq_single C (𝟙 C.S) genericPoints_eq_singleton hrel
       (Field.toIsField _)] at hval
     simp [Function.locallyFinsuppWithin.single_apply] at hval
@@ -354,14 +358,14 @@ theorem not_chowCohomologyCapFundamentalClass_mulId_fieldChowSituation :
       refine ⟨fun x y ↦ Subtype.ext (Function.locallyFinsuppWithin.ext fun z ↦ ?_)⟩
       have hnn : 0 ≤ relativeDimension C.dimensionFunction
           (pullback.fst (𝟙 C.S) (𝟙 C.S) ≫ (𝟙 C.S ≫ 𝟙 C.S)) z := by
-        show 0 ≤ C.dimensionFunction _ + (Cardinal.toNat (residueTrdeg _ z) : ℤ)
+        change 0 ≤ C.dimensionFunction _ + (Cardinal.toNat (residueTrdeg _ z) : ℤ)
         have h0 : C.dimensionFunction ((pullback.fst (𝟙 C.S) (𝟙 C.S) ≫ (𝟙 C.S ≫ 𝟙 C.S)).base z)
             = 0 := rfl
         omega
       have h₀ : ∀ w : CycleGroup C (pullback.fst (𝟙 C.S) (𝟙 C.S) ≫ (𝟙 C.S ≫ 𝟙 C.S))
-          (0 + 0 - 1 - 0), w.1 z = 0 := fun w ↦ by
+          (0 + 0 - 1 - 0), w.val z = 0 := fun w ↦ by
         by_contra h
-        have := (mem_cyclesOfDimension_iff_forall_point C _ _ w.1).1 w.2 z h
+        have := (mem_cyclesOfDimension_iff_forall_point C _ _ w.val).1 w.property z h
         omega
       rw [h₀ x, h₀ y]
     have := Quotient.instSubsingletonQuotient (QuotientAddGroup.leftRel

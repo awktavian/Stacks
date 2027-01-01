@@ -28,6 +28,11 @@ representing complex.
 * [Stacks Project, Tag 03DU](https://stacks.math.columbia.edu/tag/03DU)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_representedAssociatedModule
+attribute [local instance] AlgebraicGeometry.Space.modulePullbackDataTopos_additive
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.pullbackModules_smallEtaleRingedToposHom_additive
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -35,8 +40,6 @@ open CategoryTheory CategoryTheory.Limits
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
@@ -49,7 +52,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 class of the étale restriction `f^*K`. -/
 theorem nonempty_smallEtaleDerivedModulePullback_iso_etaleModulePullback
     {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsEtale B S hS f.hom)
-    (K : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ) :
+    (K : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ) :
     Nonempty ((smallEtaleDerivedModulePullback B S hS f).obj (DerivedCategory.Q.obj K) ≅
       DerivedCategory.Q.obj
         (((etaleModulePullback B S hS f hf).mapHomologicalComplex (ComplexShape.up ℤ)).obj K)) := by

@@ -65,7 +65,7 @@ theorem app_app (ψ : HomogeneousMap N P m) (φ : HomogeneousMap M N n) {x : C.O
 /-- The underlying graded map of the composition of two homogeneous morphisms. -/
 def homCompFun (h : m + n = p) (ψ : HomogeneousMap N P m) (φ : HomogeneousMap M N n) :
     GradedMap M P p := fun T =>
-  (ψ.1 ⟨T.x, T.i + n, T.j, by have := T.hij; omega⟩).comp (φ.1 ⟨T.x, T.i, T.i + n, rfl⟩)
+  (ψ.val ⟨T.x, T.i + n, T.j, by have := T.hij; omega⟩).comp (φ.val ⟨T.x, T.i, T.i + n, rfl⟩)
 
 /-- The underlying graded map of `homComp h ψ φ` evaluates `φ` at the canonical degree and `ψ` at
 the prescribed one. -/

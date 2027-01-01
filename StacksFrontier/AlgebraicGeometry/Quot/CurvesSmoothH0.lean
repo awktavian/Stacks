@@ -161,9 +161,9 @@ theorem curvesSmoothH0_isOpenSubstack_and_factors_iff_of
         (curvesSubstackInclusion B hZ (IsSmoothH0CurveFamily B hZ)
           (isOpenCurvesLocus_isSmoothH0CurveFamily_of hH01).prop_of_hom)) ∧
     ∀ (U : BigFppfOver B integerBase hZ)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤ CurveFamily B hZ),
+      (y : BigFppfOver B U.left.obj U.left.property ⥤ CurveFamily B hZ),
       y ⋙ curvesProjectionOver B hZ = Over.map U.hom →
-      ((∃ z : BigFppfOver B U.left.1 U.left.2 ⥤
+      ((∃ z : BigFppfOver B U.left.obj U.left.property ⥤
           ObjectProperty.FullSubcategory (IsSmoothH0CurveFamily B hZ),
           z ⋙ ObjectProperty.ι (IsSmoothH0CurveFamily B hZ) = y) ↔
         IsSmoothH0CurveFamily B hZ (y.obj (Over.mk (𝟙 U.left)))) :=
@@ -272,12 +272,12 @@ theorem curvesSmoothH0_factors_tfae_of
     (hUB : HasUniversallyBijectiveGlobalFunctions B hZ
         (curveFamilyOfSchemeMorphism B hZ g hflat hproper hlfp hqc hsep hqsep hdim) ↔
       Function.Bijective ((BigFppfOver.toScheme B integerBase hZ).map g).appTop)
-    (y : BigFppfOver B W.left.1 W.left.2 ⥤ CurveFamily B hZ)
+    (y : BigFppfOver B W.left.obj W.left.property ⥤ CurveFamily B hZ)
     (hy : y ⋙ curvesProjectionOver B hZ = Over.map W.hom)
     (e : y.obj (Over.mk (𝟙 W.left)) ≅
       curveFamilyOfSchemeMorphism B hZ g hflat hproper hlfp hqc hsep hqsep hdim) :
     List.TFAE [
-      ∃ z : BigFppfOver B W.left.1 W.left.2 ⥤
+      ∃ z : BigFppfOver B W.left.obj W.left.property ⥤
           ObjectProperty.FullSubcategory (IsSmoothH0CurveFamily B hZ),
         z ⋙ ObjectProperty.ι (IsSmoothH0CurveFamily B hZ) = y,
       Smooth ((BigFppfOver.toScheme B integerBase hZ).map g ≫ eqToHom hW) ∧
@@ -338,9 +338,9 @@ theorem curvesSmoothH0_isOpenSubstack_and_factors_iff_and_tfae_of
         (curvesSubstackInclusion B hZ (IsSmoothH0CurveFamily B hZ)
           (isOpenCurvesLocus_isSmoothH0CurveFamily_of hH01).prop_of_hom)) ∧
     ∀ (U : BigFppfOver B integerBase hZ)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤ CurveFamily B hZ),
+      (y : BigFppfOver B U.left.obj U.left.property ⥤ CurveFamily B hZ),
       y ⋙ curvesProjectionOver B hZ = Over.map U.hom →
-      ((∃ z : BigFppfOver B U.left.1 U.left.2 ⥤
+      ((∃ z : BigFppfOver B U.left.obj U.left.property ⥤
           ObjectProperty.FullSubcategory (IsSmoothH0CurveFamily B hZ),
           z ⋙ ObjectProperty.ι (IsSmoothH0CurveFamily B hZ) = y) ↔
         IsSmoothH0CurveFamily B hZ (y.obj (Over.mk (𝟙 U.left))))) ∧
@@ -353,12 +353,12 @@ theorem curvesSmoothH0_isOpenSubstack_and_factors_iff_and_tfae_of
       (hsep : Space.IsSeparated B integerBase hZ (schemeSpaceMap g).hom)
       (hqsep : Space.IsQuasiSeparated B integerBase hZ (schemeSpaceMap g).hom)
       (hdim : topologicalKrullDim ((BigFppfOver.toScheme B integerBase hZ).obj T) ≤ 1)
-      (y : BigFppfOver B W.left.1 W.left.2 ⥤ CurveFamily B hZ)
+      (y : BigFppfOver B W.left.obj W.left.property ⥤ CurveFamily B hZ)
       (_hy : y ⋙ curvesProjectionOver B hZ = Over.map W.hom)
       (_e : y.obj (Over.mk (𝟙 W.left)) ≅
         curveFamilyOfSchemeMorphism B hZ g hflat hproper hlfp hqc hsep hqsep hdim),
       List.TFAE [
-        ∃ z : BigFppfOver B W.left.1 W.left.2 ⥤
+        ∃ z : BigFppfOver B W.left.obj W.left.property ⥤
             ObjectProperty.FullSubcategory (IsSmoothH0CurveFamily B hZ),
           z ⋙ ObjectProperty.ι (IsSmoothH0CurveFamily B hZ) = y,
         Smooth ((BigFppfOver.toScheme B integerBase hZ).map g ≫ eqToHom hW) ∧
@@ -399,9 +399,9 @@ theorem curvesSmoothH0_isOpenSubstack_and_factors_iff_and_tfae_of_cohomology
           (isOpenCurvesLocus_isSmoothH0CurveFamily_of
             (isOpenCurvesLocus_isH01CurveFamily_of hopen hpush)).prop_of_hom)) ∧
     ∀ (U : BigFppfOver B integerBase hZ)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤ CurveFamily B hZ),
+      (y : BigFppfOver B U.left.obj U.left.property ⥤ CurveFamily B hZ),
       y ⋙ curvesProjectionOver B hZ = Over.map U.hom →
-      ((∃ z : BigFppfOver B U.left.1 U.left.2 ⥤
+      ((∃ z : BigFppfOver B U.left.obj U.left.property ⥤
           ObjectProperty.FullSubcategory (IsSmoothH0CurveFamily B hZ),
           z ⋙ ObjectProperty.ι (IsSmoothH0CurveFamily B hZ) = y) ↔
         IsSmoothH0CurveFamily B hZ (y.obj (Over.mk (𝟙 U.left))))) ∧
@@ -414,12 +414,12 @@ theorem curvesSmoothH0_isOpenSubstack_and_factors_iff_and_tfae_of_cohomology
       (hsep : Space.IsSeparated B integerBase hZ (schemeSpaceMap g).hom)
       (hqsep : Space.IsQuasiSeparated B integerBase hZ (schemeSpaceMap g).hom)
       (hdim : topologicalKrullDim ((BigFppfOver.toScheme B integerBase hZ).obj T) ≤ 1)
-      (y : BigFppfOver B W.left.1 W.left.2 ⥤ CurveFamily B hZ)
+      (y : BigFppfOver B W.left.obj W.left.property ⥤ CurveFamily B hZ)
       (_hy : y ⋙ curvesProjectionOver B hZ = Over.map W.hom)
       (_e : y.obj (Over.mk (𝟙 W.left)) ≅
         curveFamilyOfSchemeMorphism B hZ g hflat hproper hlfp hqc hsep hqsep hdim),
       List.TFAE [
-        ∃ z : BigFppfOver B W.left.1 W.left.2 ⥤
+        ∃ z : BigFppfOver B W.left.obj W.left.property ⥤
             ObjectProperty.FullSubcategory (IsSmoothH0CurveFamily B hZ),
           z ⋙ ObjectProperty.ι (IsSmoothH0CurveFamily B hZ) = y,
         Smooth ((BigFppfOver.toScheme B integerBase hZ).map g ≫ eqToHom hW) ∧

@@ -10,6 +10,10 @@ public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.ProperBaseChange.
 WIP.
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
@@ -20,8 +24,6 @@ attribute [local instance] HasDerivedCategory.standard
 universe v u
 
 namespace Stacks.EtaleCohomology
-
-attribute [-instance] Stacks.SheafOfModules.coefficientSheafification
 
 attribute [local instance 10000] CategoryTheory.Abelian.toPreadditive
   Preadditive.preadditiveHasZeroMorphisms

@@ -41,6 +41,12 @@ before `Hom(𝒪_X, -[i])` is read as hypercohomology.
 * [Stacks Project, Tag 08J8](https://stacks.math.columbia.edu/tag/08J8)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -77,9 +83,6 @@ namespace AlgebraicGeometry.Space
 
 universe u
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance] hasMapBifunctor_sheafTensor_smallEtaleModel
 
@@ -89,11 +92,11 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : Algebra
 `RSheafHom(E, -) ≅ E^∨ ⊗^L -`. -/
 def smallEtaleDerivedSheafHomTensorDualNatIso
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) E) :
+    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) E) :
     (smallEtaleDerivedSheafHom B S hS X).obj (op E) ≅
       (smallEtaleDerivedTensor B S hS X).obj (smallEtaleDerivedDual B S hS X E) :=
   let e := smallEtaleModelDerivedEquivalence B S hS X
-  let M := smallEtaleModelRingedSite B S hS X.1 X.2
+  let M := smallEtaleModelRingedSite B S hS X.obj X.property
   let hE' := isPerfect_smallEtaleModelDerivedEquivalence_functor_obj B S hS X E hE
   let α : (RingedSite.derivedSheafHomBifunctor M).obj (op (e.functor.obj E)) ≅
       (Stacks.SheafOfModules.derivedTensorProductFunctor M).flip.obj
@@ -132,7 +135,7 @@ instance smallEtaleDerivedTensor_flip_obj_additive
 /-- The identification `Hom(E, M) ≃+ Hom(𝒪_X, E^∨ ⊗^L M)` for a perfect `E`. -/
 def smallEtaleHomAddEquivUnitTensorDual
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) E)
+    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) E)
     (M : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))) :
     (E ⟶ M) ≃+ (structureDerived X ⟶
       ((smallEtaleDerivedTensor B S hS X).obj (smallEtaleDerivedDual B S hS X E)).obj M) :=
@@ -154,7 +157,7 @@ def smallEtaleHomAddEquivUnitTensorDual
 /-- The identification `Hom(E, M) ≃+ Hom(𝒪_X, E^∨ ⊗^L M)` is natural in `M`. -/
 theorem smallEtaleHomAddEquivUnitTensorDual_naturality
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) E)
+    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) E)
     {M M' : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))}
     (q : M ⟶ M') (g : E ⟶ M) :
     smallEtaleHomAddEquivUnitTensorDual B S hS X E hE M' (g ≫ q) =
@@ -175,7 +178,7 @@ identification `smallEtaleHomAddEquivUnitTensorDual` at `M[i]`, followed by the 
 `E^∨ ⊗^L -` with the shift. -/
 def smallEtaleExtAddEquivUnitTensorDual
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) E)
+    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) E)
     (M : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))) (i : ℤ) :
     (E ⟶ M⟦i⟧) ≃+ (structureDerived X ⟶
       (((smallEtaleDerivedTensor B S hS X).obj (smallEtaleDerivedDual B S hS X E)).obj M)⟦i⟧) :=
@@ -191,7 +194,7 @@ def smallEtaleExtAddEquivUnitTensorDual
 /-- The identification `smallEtaleExtAddEquivUnitTensorDual` is natural in `M`. -/
 theorem smallEtaleExtAddEquivUnitTensorDual_naturality
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) E)
+    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) E)
     {M M' : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))}
     (q : M ⟶ M') (i : ℤ) (g : E ⟶ M⟦i⟧) :
     smallEtaleExtAddEquivUnitTensorDual B S hS X E hE M' i (g ≫ q⟦i⟧') =
@@ -210,7 +213,7 @@ maps: for `a : M ⟶ N[1]` (the third morphism of a distinguished triangle), com
 `Hom(𝒪_X, (E^∨ ⊗^L -)[•])`. -/
 theorem smallEtaleExtAddEquivUnitTensorDual_shift
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) E)
+    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) E)
     {M N : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))}
     (a : M ⟶ N⟦(1 : ℤ)⟧) (i j : ℤ) (h : 1 + i = j) (g : E ⟶ M⟦i⟧) :
     smallEtaleExtAddEquivUnitTensorDual B S hS X E hE N j

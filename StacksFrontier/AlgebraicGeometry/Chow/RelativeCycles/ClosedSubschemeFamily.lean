@@ -131,8 +131,8 @@ theorem familyAssociatedToClosedSubscheme_apply_coeff (f : X ⟶ S) [LocallyOfFi
     {Z : Scheme.{u}} (i : Z ⟶ X) [IsClosedImmersion i] (r : ℕ) (s : S)
     (ξ : genericPoints ↥(pullback i (f.fiberι s)))
     (hξ : relativeDimension (fieldChowSituation (S.residueField s)).dimensionFunction
-      (f.fiberToSpecResidueField s) (fiberClosedImmersion f i s ξ.1) = (r : ℤ)) :
-    (familyAssociatedToClosedSubscheme f i r s).1 (fiberClosedImmersion f i s ξ.1) =
+      (f.fiberToSpecResidueField s) (fiberClosedImmersion f i s ξ.val) = (r : ℤ)) :
+    (familyAssociatedToClosedSubscheme f i r s).val (fiberClosedImmersion f i s ξ.val) =
       componentMultiplicity (fiberClosedImmersion f i s) ξ :=
   cycleAssociatedToClosedSubscheme_apply (fieldChowSituation (S.residueField s))
     (f.fiberToSpecResidueField s) (fiberClosedImmersion f i s) (r : ℤ) ξ hξ
@@ -143,10 +143,10 @@ theorem familyAssociatedToClosedSubscheme_apply_coeff_eq_zero (f : X ⟶ S)
     [LocallyOfFiniteType f] {Z : Scheme.{u}} (i : Z ⟶ X) [IsClosedImmersion i] (r : ℕ) (s : S)
     (x : f.fiber s)
     (hx : ¬ ∃ ξ : genericPoints ↥(pullback i (f.fiberι s)),
-      fiberClosedImmersion f i s ξ.1 = x ∧
+      fiberClosedImmersion f i s ξ.val = x ∧
         relativeDimension (fieldChowSituation (S.residueField s)).dimensionFunction
           (f.fiberToSpecResidueField s) x = (r : ℤ)) :
-    (familyAssociatedToClosedSubscheme f i r s).1 x = 0 :=
+    (familyAssociatedToClosedSubscheme f i r s).val x = 0 :=
   cycleAssociatedToClosedSubscheme_apply_eq_zero (fieldChowSituation (S.residueField s))
     (f.fiberToSpecResidueField s) (fiberClosedImmersion f i s) (r : ℤ) x hx
 

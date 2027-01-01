@@ -52,7 +52,7 @@ variable {Ω : Type u} [Field Ω] [IsAlgClosed Ω] {C : Scheme.{u}} (g : C ⟶ S
 
 /-- The prime divisor of a closed point. -/
 def primeDivisorOfClosedPoint (x : ClosedPoint C) : PrimeDivisor C :=
-  PrimeDivisor.ofCoheightOne x.1 (coheight_eq_one_of_isClosed g x.2)
+  PrimeDivisor.ofCoheightOne x.val (coheight_eq_one_of_isClosed g x.property)
 
 /-- The generic point of a prime divisor of a curve is a closed point. -/
 def closedPointOfPrimeDivisor (Z : PrimeDivisor C) : ClosedPoint C :=
@@ -108,23 +108,6 @@ def firstChern (C : Scheme.{u}) [IsIntegral C] [IsLocallyNoetherian C] :
     Stacks.Picard.ofScheme C →+ weilDivisorClassGroup C :=
   picardToWeilDivisorClassGroup C
 
-omit [IsLocallyNoetherian C] in
-/-- The order of the image of a unit of a local ring is zero. -/
-theorem ord_algebraMap_isUnit [IsIntegral C] [IsLocallyNoetherian C] {x : C}
-    (hx : coheight x = 1) [IsDiscreteValuationRing (C.presheaf.stalk x)]
-    {c : C.presheaf.stalk x} (hc : IsUnit c) :
-    C.ord (algebraMap (C.presheaf.stalk x) C.functionField c) x = 0 := by
-  obtain ⟨d, hd⟩ := hc.exists_right_inv
-  have hc0 : c ≠ 0 := hc.ne_zero
-  have hd0 : d ≠ 0 := fun h => by simp [h] at hd
-  have h1 := Stacks.BombieriStepanov.ord_algebraMap_nonneg hx hc0
-  have h2 := Stacks.BombieriStepanov.ord_algebraMap_nonneg hx hd0
-  have hsum := Scheme.ord_mul (x := x)
-    ((map_ne_zero_iff _ (IsFractionRing.injective _ _)).2 hc0)
-    ((map_ne_zero_iff _ (IsFractionRing.injective _ _)).2 hd0)
-  rw [← map_mul, hd, map_one, Stacks.BombieriStepanov.scheme_ord_one] at hsum
-  omega
-
 omit [IsAlgClosed Ω] [IsProper g] in
 /-- **The first Chern class of a point class** is the class of the prime divisor of the
 point. -/
@@ -145,8 +128,8 @@ theorem firstChern_pointClass (x : ClosedPoint C) :
       Stacks.Divisors.stalk_vanishingIdeal_singleton_of_isClosed _ _
     rw [hmax] at hc
     have hirr : Irreducible c := (IsDiscreteValuationRing.irreducible_iff_uniformizer c).2 hc
-    exact (Stacks.BombieriStepanov.ord_algebraMap_irreducible hZ1 hirr).symm
-  · rw [Finsupp.single_apply, if_neg (Ne.symm hZx)]
+    exact (Scheme.ord_algebraMap_irreducible hirr).symm
+  · rw [Finsupp.single_apply, ite_eq_right (Ne.symm hZx)]
     have hnot : Z.genericPoint ∉ (pointIdeal x).support := by
       intro h
       have h' : Z.genericPoint ∈ ((pointIdeal x).support : Set C) := h
@@ -155,7 +138,7 @@ theorem firstChern_pointClass (x : ClosedPoint C) :
     have htop := (Stacks.Divisors.stalk_eq_top_iff_notMem_support (pointIdeal x)
       Z.genericPoint).2 hnot
     rw [htop, eq_comm, Ideal.span_singleton_eq_top] at hc
-    exact (ord_algebraMap_isUnit hZ1 hc).symm
+    exact (Scheme.ord_algebraMap_eq_zero_of_isUnit hc).symm
 
 omit [IsAlgClosed Ω] [IsProper g] in
 /-- **The first Chern class of a divisor class** is the class of the divisor. -/
@@ -169,7 +152,7 @@ theorem firstChern_divisorClass (D : ClosedPoint C →₀ ℤ) :
     rw [← QuotientAddGroup.mk_zsmul]
     congr 1
     refine Subtype.ext (funext fun Z => ?_)
-    show n * (Finsupp.single x 1) (closedPointOfPrimeDivisor g Z) =
+    change n * (Finsupp.single x 1) (closedPointOfPrimeDivisor g Z) =
       (Finsupp.single x n) (closedPointOfPrimeDivisor g Z)
     classical
     by_cases h : x = closedPointOfPrimeDivisor g Z
@@ -183,24 +166,24 @@ omit [IsAlgClosed Ω] in
 include g in
 /-- A nonzero rational function has nonzero order at only finitely many closed points. -/
 theorem finite_setOf_ord_ne_zero {f : C.functionField} (hf : f ≠ 0) :
-    {x : ClosedPoint C | C.ord f x.1 ≠ 0}.Finite := by
+    {x : ClosedPoint C | C.ord f x.val ≠ 0}.Finite := by
   have hdvr : ∀ x : C, coheight x = 1 → IsDiscreteValuationRing (C.presheaf.stalk x) :=
     fun x hx => Stacks.BombieriStepanov.isDiscreteValuationRing_stalk_of_coheight_eq_one g x hx
   have hfin := (Stacks.BombieriStepanov.hasDegreeFormula_curveVal hdvr Ω g).finite_support f hf
   refine (hfin.preimage (f := fun x : ClosedPoint C =>
-    (⟨x.1, coheight_eq_one_of_isClosed g x.2⟩ : Stacks.BombieriStepanov.CurvePlace C))
+    (⟨x.val, coheight_eq_one_of_isClosed g x.property⟩ : Stacks.BombieriStepanov.CurvePlace C))
     (fun a _ b _ h => Subtype.ext (by simpa using congrArg Subtype.val h))).subset fun x hx => ?_
   simpa [Stacks.BombieriStepanov.ordZ_curveVal] using hx
 
 /-- The divisor `div f = ∑ ord_x(f) x` of a nonzero rational function, on the closed points. -/
 def divOf {f : C.functionField} (hf : f ≠ 0) : ClosedPoint C →₀ ℤ :=
-  Finsupp.ofSupportFinite (fun x => C.ord f x.1) (finite_setOf_ord_ne_zero g hf)
+  Finsupp.ofSupportFinite (fun x => C.ord f x.val) (finite_setOf_ord_ne_zero g hf)
 
 omit [IsAlgClosed Ω] in
 /-- The coefficient of `div f` at a closed point `x` is the order of `f` at `x`. -/
 @[simp]
 theorem divOf_apply {f : C.functionField} (hf : f ≠ 0) (x : ClosedPoint C) :
-    divOf g hf x = C.ord f x.1 := rfl
+    divOf g hf x = C.ord f x.val := rfl
 
 omit [IsAlgClosed Ω] in
 /-- Read as a Weil divisor, `div f` is the principal Weil divisor of `f`. -/

@@ -137,8 +137,7 @@ namespace Stacks.AlgebraicGeometry.ProjCoherentII
 universe u w t
 
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local instance_reducible] ProjectiveSpectrum.top
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
+attribute [local implicit_reducible] AlgebraicGeometry.Proj
   Stacks.SheafOfModules.TensorSheafification.structureSheaf
 
 variable {S : Type u} {M : Type u} {σ : Type w} {τ : Type t}
@@ -229,7 +228,7 @@ def truncatedTwistedToShifted (k : ℤ) :
   ((twistedToShiftedSections 𝒮 𝒨).comp
       (twistedSectionsTruncation 𝒮 𝒨 k).subtype).codRestrict _ fun x n hn => by
     rw [AddMonoidHom.comp_apply, twistedToShiftedSections_component]
-    exact (congrArg (twistedToShiftedComponent 𝒮 𝒨 n) (x.2 n hn)).trans (map_zero _)
+    exact (congrArg (twistedToShiftedComponent 𝒮 𝒨 n) (x.property n hn)).trans (map_zero _)
 
 /-! ### Part (4): the canonical map `M → N'` -/
 
@@ -273,7 +272,7 @@ theorem globalSectionsModuleMap_hom_mem_truncation (k : ℤ)
   have hz : (DirectSum.decompose 𝒨 m n) = 0 := by
     refine Subtype.ext ?_
     rw [ZeroMemClass.coe_zero]
-    exact hlow n hn _ (DirectSum.decompose 𝒨 m n).2
+    exact hlow n hn _ (DirectSum.decompose 𝒨 m n).property
   rw [hz, map_zero]
 
 /-- **Tag 0B5R (4): for `k` small enough there is a canonical map `M → N'`.** The map is Tag
@@ -308,7 +307,7 @@ theorem bijective_twistedToShiftedComponent
     have hx : x ∈ AlgebraicGeometry.Proj.degreeOpen 𝒮 d := by rw [hd]; trivial
     obtain ⟨f, hfx⟩ := TopologicalSpace.Opens.mem_iSup.mp hx
     refine (ProjShared.mem_ratioLocus_iff 𝒮 d x).mpr
-      ⟨0, (f : S), 1, by rw [zero_add]; exact f.2, SetLike.one_mem_graded 𝒮, ?_, ?_⟩
+      ⟨0, (f : S), 1, by rw [zero_add]; exact f.property, SetLike.one_mem_graded 𝒮, ?_, ?_⟩
     · exact (AlgebraicGeometry.Proj.mem_basicOpen 𝒮 (f : S) x).mp hfx
     · exact fun hmem => x.isPrime.ne_top ((Ideal.eq_top_iff_one _).mpr hmem)
   exact ModuleTwistIso.bijective_moduleTwistAb_app_of_le_ratioLocus 𝒮 𝒨 hW

@@ -1,6 +1,6 @@
 module
 
-public import Mathlib.Algebra.Homology.Embedding.StupidTrunc
+public import StacksFrontier.Algebra.Homology.Embedding.StupidTruncHomology
 public import Mathlib.CategoryTheory.Abelian.DiagramLemmas.Four
 public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.IteratedSlice
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.StrictlyPerfect.LocalLiftingThroughCohomologyIsomorphisms
@@ -59,9 +59,10 @@ Two pieces of bookkeeping:
   are compared by `Stacks.SheafOfModules.sliceBackward`, the pushforward along
   `Over.iteratedSliceBackward`, exactly as in the proof of Stacks 08FU (2); the comparison is
   in `StacksFrontier/Algebra/Category/ModuleCat/Sheaf/IteratedSlice.lean`.
-* Mathlib's stupid truncation `HomologicalComplex.stupidTrunc` has no inclusion into the
-  complex it truncates; `stupidTruncGEι` supplies it for the embedding
-  `ComplexShape.embeddingUpIntGE`.
+* A local approximation `P ⟶ K|_U` is truncated through Mathlib's inclusion
+  `HomologicalComplex.ιStupidTrunc` of `σ^{≥m}P`, whose effect on cohomology is
+  `HomologicalComplex.isIso_homologyMap_ιStupidTrunc_embeddingUpIntGE` and
+  `HomologicalComplex.epi_homologyMap_ιStupidTrunc_embeddingUpIntGE`.
 
 Every statement is available twice. The `_general` form has the objects of the site, the
 morphisms of the site and the sections of the structure sheaf at three independent universes
@@ -97,132 +98,6 @@ private theorem embeddingUpIntGE_f_toNat (a i : ℤ) (h : a ≤ i) :
     (ComplexShape.embeddingUpIntGE a).f (i - a).toNat = i := by
   rw [ComplexShape.embeddingUpIntGE_f]
   omega
-
-/-- The differential of a stupid truncation, in the degrees where the truncation agrees with
-the complex it truncates. -/
-private theorem stupidTrunc_d_eq {ι κ : Type*} {c : ComplexShape ι} {c' : ComplexShape κ}
-    {A : Type*} [Category A] [HasZeroMorphisms A] [HasZeroObject A]
-    (K : HomologicalComplex A c') (e : c.Embedding c') [e.IsRelIff]
-    {i j : ι} {i' j' : κ} (hi : e.f i = i') (hj : e.f j = j') :
-    (K.stupidTrunc e).d i' j' = (K.stupidTruncXIso e hi).hom ≫ K.d i' j' ≫
-      (K.stupidTruncXIso e hj).inv := by
-  subst i'
-  subst j'
-  change ((K.restriction e).extend e).d (e.f i) (e.f j) =
-    (((K.restriction e).extendXIso e rfl).hom ≫ 𝟙 ((K.restriction e).X i)) ≫
-      (K.restriction e).d i j ≫
-        (𝟙 ((K.restriction e).X j) ≫ ((K.restriction e).extendXIso e rfl).inv)
-  rw [Category.comp_id, Category.id_comp]
-  exact HomologicalComplex.extend_d_eq (K.restriction e) e rfl rfl
-
-variable {A : Type*} [Category A] [Preadditive A] [HasZeroObject A]
-
-/-- The stupid truncation above `a` of a cochain complex vanishes in every degree below `a`. -/
-private theorem isZero_stupidTrunc_X_of_lt (K : CochainComplex A ℤ) (a i : ℤ) (h : i < a) :
-    IsZero ((K.stupidTrunc (ComplexShape.embeddingUpIntGE a)).X i) := by
-  refine K.isZero_stupidTrunc_X _ i fun n => ?_
-  rw [ComplexShape.embeddingUpIntGE_f]
-  omega
-
-/-- The degreewise component of the inclusion of the stupid truncation above `a`: the identity
-of `Kⁱ` in degrees `i ≥ a`, and zero below. -/
-private noncomputable def stupidTruncGEι_f (K : CochainComplex A ℤ) (a i : ℤ) :
-    (K.stupidTrunc (ComplexShape.embeddingUpIntGE a)).X i ⟶ K.X i :=
-  if h : a ≤ i then
-    (K.stupidTruncXIso (ComplexShape.embeddingUpIntGE a) (embeddingUpIntGE_f_toNat a i h)).hom
-  else 0
-
-/-- In degrees at least `a` the inclusion of the stupid truncation above `a` is invertible. -/
-private theorem stupidTruncGEι_f_of_le (K : CochainComplex A ℤ) (a i : ℤ) (h : a ≤ i) :
-    stupidTruncGEι_f K a i =
-      (K.stupidTruncXIso (ComplexShape.embeddingUpIntGE a)
-        (embeddingUpIntGE_f_toNat a i h)).hom :=
-  dite_eq_left h
-
-/-- The components of `stupidTruncGEι_f` commute with the differentials. -/
-private theorem stupidTruncGEι_f_comm (K : CochainComplex A ℤ) (a i j : ℤ) :
-    stupidTruncGEι_f K a i ≫ K.d i j =
-      (K.stupidTrunc (ComplexShape.embeddingUpIntGE a)).d i j ≫ stupidTruncGEι_f K a j := by
-  by_cases hi : a ≤ i
-  · by_cases hij : i + 1 = j
-    · have hj : a ≤ j := by omega
-      rw [stupidTrunc_d_eq K (ComplexShape.embeddingUpIntGE a)
-          (embeddingUpIntGE_f_toNat a i hi) (embeddingUpIntGE_f_toNat a j hj),
-        stupidTruncGEι_f_of_le K a i hi, stupidTruncGEι_f_of_le K a j hj]
-      simp
-    · rw [K.shape i j hij,
-        (K.stupidTrunc (ComplexShape.embeddingUpIntGE a)).shape i j hij, comp_zero, zero_comp]
-  · exact (isZero_stupidTrunc_X_of_lt K a i (by omega)).eq_of_src _ _
-
-/-- The inclusion of the stupid truncation above `a` into the complex it truncates.
-
-Mathlib constructs the stupid truncation but not this inclusion. -/
-private noncomputable def stupidTruncGEι (K : CochainComplex A ℤ) (a : ℤ) :
-    K.stupidTrunc (ComplexShape.embeddingUpIntGE a) ⟶ K where
-  f i := stupidTruncGEι_f K a i
-  comm' i j _ := stupidTruncGEι_f_comm K a i j
-
-/-- The components of `stupidTruncGEι`. -/
-private theorem stupidTruncGEι_f_eq (K : CochainComplex A ℤ) (a i : ℤ) :
-    (stupidTruncGEι K a).f i = stupidTruncGEι_f K a i := rfl
-
-variable {A : Type*} [Category A] [Abelian A]
-
-/-- In degrees at least `a` the inclusion of the stupid truncation above `a` is an isomorphism. -/
-private theorem isIso_stupidTruncGEι_f (K : CochainComplex A ℤ) (a j : ℤ) (hj : a ≤ j) :
-    IsIso ((stupidTruncGEι K a).f j) := by
-  rw [stupidTruncGEι_f_eq, stupidTruncGEι_f_of_le K a j hj]
-  infer_instance
-
-/-- The inclusion of the stupid truncation above `a` is invertible on cohomology in every
-degree `> a`: the three terms of the short complex computing cohomology in such a degree sit in
-degrees `≥ a`, where the inclusion is an isomorphism. -/
-private theorem isIso_homologyMap_stupidTruncGEι (K : CochainComplex A ℤ) (a i : ℤ)
-    (hai : a < i) : IsIso (HomologicalComplex.homologyMap (stupidTruncGEι K a) i) := by
-  have hprev : (ComplexShape.up ℤ).prev i = i - 1 :=
-    ComplexShape.prev_eq' _ (show (ComplexShape.up ℤ).Rel (i - 1) i by simp)
-  have hnext : (ComplexShape.up ℤ).next i = i + 1 :=
-    ComplexShape.next_eq' _ (show (ComplexShape.up ℤ).Rel i (i + 1) by simp)
-  have h₁ : IsIso ((HomologicalComplex.shortComplexFunctor A (ComplexShape.up ℤ) i).map
-      (stupidTruncGEι K a)).τ₁ := by
-    rw [HomologicalComplex.shortComplexFunctor_map_τ₁]
-    exact isIso_stupidTruncGEι_f K a _ (by rw [hprev]; omega)
-  have h₂ : IsIso ((HomologicalComplex.shortComplexFunctor A (ComplexShape.up ℤ) i).map
-      (stupidTruncGEι K a)).τ₂ := by
-    rw [HomologicalComplex.shortComplexFunctor_map_τ₂]
-    exact isIso_stupidTruncGEι_f K a i (by omega)
-  have h₃ : IsIso ((HomologicalComplex.shortComplexFunctor A (ComplexShape.up ℤ) i).map
-      (stupidTruncGEι K a)).τ₃ := by
-    rw [HomologicalComplex.shortComplexFunctor_map_τ₃]
-    exact isIso_stupidTruncGEι_f K a _ (by rw [hnext]; omega)
-  have : IsIso ((HomologicalComplex.shortComplexFunctor A (ComplexShape.up ℤ) i).map
-      (stupidTruncGEι K a)) := ShortComplex.isIso_of_isIso _
-  rw [← quasiIsoAt_iff_isIso_homologyMap, quasiIsoAt_iff]
-  exact ShortComplex.quasiIso_of_isIso _
-
-/-- The inclusion of the stupid truncation above `a` is epic on cohomology in degree `a`: in
-that degree the middle and right terms of the short complex computing cohomology are unchanged,
-so the map of cycles is already invertible. -/
-private theorem epi_homologyMap_stupidTruncGEι (K : CochainComplex A ℤ) (a : ℤ) :
-    Epi (HomologicalComplex.homologyMap (stupidTruncGEι K a) a) := by
-  have hnext : (ComplexShape.up ℤ).next a = a + 1 :=
-    ComplexShape.next_eq' _ (show (ComplexShape.up ℤ).Rel a (a + 1) by simp)
-  have h₂ : IsIso ((HomologicalComplex.shortComplexFunctor A (ComplexShape.up ℤ) a).map
-      (stupidTruncGEι K a)).τ₂ := by
-    rw [HomologicalComplex.shortComplexFunctor_map_τ₂]
-    exact isIso_stupidTruncGEι_f K a a (by omega)
-  have h₃ : Mono ((HomologicalComplex.shortComplexFunctor A (ComplexShape.up ℤ) a).map
-      (stupidTruncGEι K a)).τ₃ := by
-    rw [HomologicalComplex.shortComplexFunctor_map_τ₃]
-    exact @IsIso.mono_of_iso _ _ _ _ _
-      (isIso_stupidTruncGEι_f K a ((ComplexShape.up ℤ).next a) (by rw [hnext]; omega))
-  have : IsIso (ShortComplex.cyclesMap
-      ((HomologicalComplex.shortComplexFunctor A (ComplexShape.up ℤ) a).map
-        (stupidTruncGEι K a))) :=
-    ShortComplex.isIso_cyclesMap_of_isIso_of_mono _
-  change Epi (ShortComplex.homologyMap
-    ((HomologicalComplex.shortComplexFunctor A (ComplexShape.up ℤ) a).map (stupidTruncGEι K a)))
-  exact ShortComplex.epi_homologyMap_of_epi_cyclesMap _
 
 end StupidTrunc
 
@@ -440,13 +315,13 @@ private theorem isStrictlyPerfect_stupidTruncGE
     by_cases hai : a ≤ i
     · exact fun hz => hi ((K.stupidTruncXIso (ComplexShape.embeddingUpIntGE a)
         (embeddingUpIntGE_f_toNat a i hai)).isZero_iff.mpr hz)
-    · exact absurd (isZero_stupidTrunc_X_of_lt K a i (by omega)) hi
+    · exact absurd (K.isZero_X_stupidTrunc_embeddingUpIntGE a i (by omega)) hi
   · by_cases hai : a ≤ i
     · exact IsDirectSummandOfFiniteFree.of_iso R
         (K.stupidTruncXIso (ComplexShape.embeddingUpIntGE a)
           (embeddingUpIntGE_f_toNat a i hai)) (hK.termDirectSummand i)
     · exact (isDirectSummandOfFiniteFree_iff_free R _).mpr
-        ⟨0, 0, 0, (isZero_stupidTrunc_X_of_lt K a i (by omega)).eq_of_src _ _⟩
+        ⟨0, 0, 0, (K.isZero_X_stupidTrunc_embeddingUpIntGE a i (by omega)).eq_of_src _ _⟩
 
 end StrictlyPerfect
 
@@ -580,14 +455,15 @@ private theorem localApproximation_truncate
   obtain ⟨P, hP, α, hαi, hαe⟩ := h
   refine ⟨P.stupidTrunc (ComplexShape.embeddingUpIntGE m),
     isStrictlyPerfect_stupidTruncGE ((Stacks.SheafOfModules.Tensor.ringSheaf X.O).over U) P m hP,
-    stupidTruncGEι P m ≫ α, ?_, ?_, fun j hj => isZero_stupidTrunc_X_of_lt P m j hj⟩
+    P.ιStupidTrunc (ComplexShape.embeddingUpIntGE m) ≫ α, ?_, ?_,
+    fun j hj => P.isZero_X_stupidTrunc_embeddingUpIntGE m j hj⟩
   · intro j hj
     rw [HomologicalComplex.homologyMap_comp]
     have := hαi j hj
-    have := isIso_homologyMap_stupidTruncGEι P m j hj
+    have := P.isIso_homologyMap_ιStupidTrunc_embeddingUpIntGE m j hj
     infer_instance
   · rw [HomologicalComplex.homologyMap_comp]
-    have := epi_homologyMap_stupidTruncGEι P m
+    have := P.epi_homologyMap_ιStupidTrunc_embeddingUpIntGE m
     infer_instance
 
 /-- The key step of part (1): over an object carrying an `(m + 1)`-approximation of `K` and an

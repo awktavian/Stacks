@@ -234,8 +234,8 @@ of `DGCategory.RightModule.homEquivYonedaEnvelopeVerdier` with the thick envelop
 the image. -/
 noncomputable def homEquivYonedaImageVerdier (x y : (yonedaImage C).FullSubcategory) (n : ℤ) :
     ((yonedaImageQ C G).obj x ⟶ ((yonedaImageQ C G).obj y)⟦n⟧) ≃
-      ((yonedaLocalizing C G).trW.Q.obj x.1 ⟶
-        ((yonedaLocalizing C G).trW.Q.obj y.1)⟦n⟧) :=
+      ((yonedaLocalizing C G).trW.Q.obj x.obj ⟶
+        ((yonedaLocalizing C G).trW.Q.obj y.obj)⟦n⟧) :=
   haveI := isVerdierLeftLocalizing_yonedaImage C G
   homEquivVerdierEmbeddingShift (yonedaImage C) (yonedaLocalizing C G) (yonedaImageQ C G) x y n
 

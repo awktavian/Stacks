@@ -39,7 +39,7 @@ theorem unitEnd_eq_globalSmul (a : GlobalSectionRing R) :
     unitEnd R a = globalSmul R a (SheafOfModules.unit R) :=
   SheafOfModules.hom_ext (PresheafOfModules.hom_ext fun X =>
     ModuleCat.hom_ext (LinearMap.ext fun x =>
-      (unitEnd_app_apply R a X x).trans (mul_comm (G := R.obj.obj X) x (a.1 X))))
+      (unitEnd_app_apply R a X x).trans (mul_comm (G := R.obj.obj X) x (a.val X))))
 
 /-- **An endomorphism of the free module of rank one is multiplication by its value at `1`.** -/
 theorem eq_globalSmul_unitEndSection

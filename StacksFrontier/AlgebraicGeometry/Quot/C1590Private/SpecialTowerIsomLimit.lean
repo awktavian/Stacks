@@ -32,17 +32,17 @@ namespace AlgebraicGeometry.C1590Private
 theorem isGroupoid_fiber {𝒞 : Type*} {𝒮 : Type*} [Category 𝒞] [Category 𝒮] (p : 𝒮 ⥤ 𝒞)
     (hp : p.IsFiberedInGroupoids) (T : 𝒞) : IsGroupoid (p.Fiber T) where
   all_isIso {a b} m := by
-    have : p.IsHomLift (𝟙 T) m.1 := m.2
-    have : p.IsStronglyCartesian (𝟙 T) m.1 := hp.isStronglyCartesian_homLift _ _
-    have : IsIso m.1 := IsStronglyCartesian.isIso_of_base_isIso p (𝟙 T) m.1
-    exact ⟨⟨inv m.1, inferInstance⟩, Fiber.hom_ext (IsIso.hom_inv_id m.1),
-      Fiber.hom_ext (IsIso.inv_hom_id m.1)⟩
+    have : p.IsHomLift (𝟙 T) m.val := m.property
+    have : p.IsStronglyCartesian (𝟙 T) m.val := hp.isStronglyCartesian_homLift _ _
+    have : IsIso m.val := IsStronglyCartesian.isIso_of_base_isIso p (𝟙 T) m.val
+    exact ⟨⟨inv m.val, inferInstance⟩, Fiber.hom_ext (IsIso.hom_inv_id m.val),
+      Fiber.hom_ext (IsIso.inv_hom_id m.val)⟩
 
 /-- The system of chosen cartesian lifts of an object of a fibred category. -/
 def chosenLiftSystem {𝒞 : Type*} {𝒮 : Type*} [Category 𝒞] [Category 𝒮] (p : 𝒮 ⥤ 𝒞)
     [p.IsFibered] {U : 𝒞} (x : p.Fiber U) : CartesianLiftSystem p x where
-  obj f := (pullbackFiber p x f.hom).1
-  hom f := IsPreFibered.pullbackMap x.2 f.hom
+  obj f := (pullbackFiber p x f.hom).val
+  hom f := IsPreFibered.pullbackMap x.property f.hom
   isStronglyCartesian _ := inferInstance
   trans h := pullbackFiberMap p x h
   trans_isHomLift _ := inferInstance
@@ -67,7 +67,7 @@ theorem map_transportSectionsEquiv {C D : Type*} [Category C] [Category D] (E : 
   have h1 := congrArg (fun k => k (ULift.up.{v} a)) (e.hom.naturality (E.functor.map h).op)
   have h2 : h ≫ E.unitIso.hom.app g₂ = E.unitIso.hom.app g₁ ≫ E.inverse.map (E.functor.map h) :=
     E.unitIso.hom.naturality h
-  show G.map h.op (G.map (E.unitIso.hom.app g₂).op
+  change G.map h.op (G.map (E.unitIso.hom.app g₂).op
       (ULift.down (e.hom.app _ (ULift.up.{v} a)))) =
     G.map (E.unitIso.hom.app g₁).op
       (ULift.down (e.hom.app _ (ULift.up.{v} (F.map (E.functor.map h).op a))))
@@ -102,15 +102,15 @@ of an étale limit tower, compatible morphisms `x|_{Wₙ} ⟶ y` over `Wₙ ⟶ 
 morphism `x|_U ⟶ y` over `U`. -/
 theorem IsEtaleLimitTower.existsUnique_mor (hW : IsEtaleLimitTower W κ ℓ)
     (hI : Stack.IsAlgebraicSpaceIsomPresheaf B S hS 𝒳) [𝒳.val.p.IsFibered]
-    (x y : 𝒳.val.p.Fiber U) (ψ : ∀ n, (pullbackFiber 𝒳.val.p x (κ n)).1 ⟶ y.1)
+    (x y : 𝒳.val.p.Fiber U) (ψ : ∀ n, (pullbackFiber 𝒳.val.p x (κ n)).val ⟶ y.val)
     (hψ : ∀ n, 𝒳.val.p.IsHomLift (κ n) (ψ n))
     (hc : ∀ n, pullbackFiberMap 𝒳.val.p x
       (Over.homMk (ℓ n) (hW.comp n) : Over.mk (κ n) ⟶ Over.mk (κ (n + 1))) ≫ ψ (n + 1) = ψ n) :
-    ∃! φ : (pullbackFiber 𝒳.val.p x (𝟙 U)).1 ⟶ y.1, 𝒳.val.p.IsHomLift (𝟙 U) φ ∧
+    ∃! φ : (pullbackFiber 𝒳.val.p x (𝟙 U)).val ⟶ y.val, 𝒳.val.p.IsHomLift (𝟙 U) φ ∧
       ∀ n, pullbackFiberMap 𝒳.val.p x
         (Over.homMk (κ n) (Category.comp_id _) : Over.mk (κ n) ⟶ Over.mk (𝟙 U)) ≫ φ = ψ n := by
   obtain ⟨F, hFa, ⟨e⟩⟩ := hI U x y
-  have : IsAffine U.left.1 := hW.isAffine
+  have : IsAffine U.left.obj := hW.isAffine
   let p := 𝒳.val.p
   let G := p.isomPresheaf x y
   let L := chosenLiftSystem p x
@@ -133,24 +133,25 @@ theorem IsEtaleLimitTower.existsUnique_mor (hW : IsEtaleLimitTower W κ ℓ)
   obtain ⟨t, ht, htu⟩ := hW.slice.algebraicSpace_existsUnique hFa s' hs'
   let top : Over U := Over.mk (𝟙 U)
   let jn : ∀ n, (Over.mk (κ n) : Over U) ⟶ top := fun n => Over.homMk (κ n) (Category.comp_id _)
-  let φ := L.morPresheafEquiv y top (σ top t).1
+  let φ := L.morPresheafEquiv y top (σ top t).val
   have key : ∀ (m : G.obj (op top)) n,
-      (L.morPresheafEquiv y (Over.mk (κ n)) (G.map (jn n).op m).1).1 =
-        pullbackFiberMap p x (jn n) ≫ (L.morPresheafEquiv y top m.1).1 := fun m n =>
-    L.morPresheafEquiv_morRestrict y (jn n) m.1
-  have hsecv : ∀ n, (L.morPresheafEquiv y (Over.mk (κ n)) (sec n).1).1 = ψ n := fun n =>
+      (L.morPresheafEquiv y (Over.mk (κ n)) (G.map (jn n).op m).val).val =
+        pullbackFiberMap p x (jn n) ≫ (L.morPresheafEquiv y top m.val).val := fun m n =>
+    L.morPresheafEquiv_morRestrict y (jn n) m.val
+  have hsecv : ∀ n, (L.morPresheafEquiv y (Over.mk (κ n)) (sec n).val).val = ψ n := fun n =>
     congrArg Subtype.val (Equiv.apply_symm_apply (L.morPresheafEquiv y (Over.mk (κ n))) _)
   have hlev : ∀ (m : G.obj (op top)) n, G.map (jn n).op m = sec n ↔
-      pullbackFiberMap p x (jn n) ≫ (L.morPresheafEquiv y top m.1).1 = ψ n := fun m n => by
+      pullbackFiberMap p x (jn n) ≫ (L.morPresheafEquiv y top m.val).val = ψ n := fun m n => by
     rw [← key]
     refine ⟨fun h => by rw [h, hsecv n], fun h => Subtype.ext
       ((L.morPresheafEquiv y _).injective (Subtype.ext (h.trans (hsecv n).symm)))⟩
   have hFσ : ∀ (a : F.obj (op (E.functor.obj top))) n, F.map (E.functor.map (jn n)).op a = s' n ↔
       G.map (jn n).op (σ top a) = sec n := fun a n =>
     map_eq_transportSectionsEquiv_symm_iff E e (jn n) a (sec n)
-  refine ⟨φ.1, ⟨φ.2, fun n => (hlev _ n).1 ((hFσ t n).1 (ht n))⟩, fun φ' ⟨hφ'1, hφ'2⟩ => ?_⟩
+  refine ⟨φ.val, ⟨φ.property, fun n => (hlev _ n).1 ((hFσ t n).1 (ht n))⟩,
+      fun φ' ⟨hφ'1, hφ'2⟩ => ?_⟩
   let m' : G.obj (op top) := ⟨(L.morPresheafEquiv y top).symm ⟨φ', hφ'1⟩, (hg _).all_isIso _⟩
-  have hm' : (L.morPresheafEquiv y top m'.1).1 = φ' :=
+  have hm' : (L.morPresheafEquiv y top m'.val).val = φ' :=
     congrArg Subtype.val (Equiv.apply_symm_apply (L.morPresheafEquiv y top) _)
   have : (σ top).symm m' = t := htu _ fun n => (hFσ _ n).2 <| by
     rw [Equiv.apply_symm_apply, hlev, hm']

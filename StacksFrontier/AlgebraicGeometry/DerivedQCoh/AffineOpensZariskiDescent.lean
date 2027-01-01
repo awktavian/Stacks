@@ -135,7 +135,7 @@ theorem isPushout_presheaf_map_basicOpen (hU : IsAffineOpen U) (a b : Γ(X, U))
     (X.presheaf.map (homOfLE (X.basicOpen_le b)).op).hom
     (X.presheaf.map (homOfLE h1).op).hom ?_ (Submonoid.powers a)).flip
   ext x
-  show (X.presheaf.map (homOfLE (X.basicOpen_le a)).op ≫ X.presheaf.map (homOfLE h1).op).hom x =
+  change (X.presheaf.map (homOfLE (X.basicOpen_le a)).op ≫ X.presheaf.map (homOfLE h1).op).hom x =
     (X.presheaf.map (homOfLE (X.basicOpen_le b)).op ≫
       X.presheaf.map (homOfLE (X.basicOpen_le ab)).op).hom x
   rw [← X.presheaf.map_comp, ← X.presheaf.map_comp]
@@ -159,7 +159,7 @@ theorem faithfullyFlat_pi_presheaf_map_basicOpen (hU : IsAffineOpen U) {I : Type
   · have hex : ∃ i, g i ∉ p.asIdeal := by
       by_contra h
       simp only [not_exists, not_not] at h
-      refine p.2.ne_top (top_le_iff.mp ?_)
+      refine p.isPrime.ne_top (top_le_iff.mp ?_)
       rw [← hg, Ideal.span_le]
       rintro _ ⟨i, rfl⟩
       exact h i
@@ -207,8 +207,8 @@ theorem Scheme.exists_spanning_basicOpen_family (U : X.affineOpens)
   have hchoice : ∀ x : (U : X.Opens), ∃ a : Γ(X, (U : X.Opens)),
       (x : X) ∈ X.basicOpen a ∧ S.arrows (homOfLE (X.affineBasicOpen_le a)) := by
     intro x
-    obtain ⟨V, f, hf, hxV⟩ := hS x x.2
-    obtain ⟨a, hle, hxa⟩ := U.2.exists_basicOpen_le (V := (V : X.Opens)) ⟨x, hxV⟩ x.2
+    obtain ⟨V, f, hf, hxV⟩ := hS x x.property
+    obtain ⟨a, hle, hxa⟩ := U.property.exists_basicOpen_le (V := (V : X.Opens)) ⟨x, hxV⟩ x.property
     refine ⟨a, hxa, ?_⟩
     have harr : (homOfLE (X.affineBasicOpen_le a) : X.affineBasicOpen a ⟶ U) =
         (homOfLE hle : X.affineBasicOpen a ⟶ V) ≫ f := Subsingleton.elim _ _
@@ -216,7 +216,7 @@ theorem Scheme.exists_spanning_basicOpen_family (U : X.affineOpens)
     exact S.downward_closed hf _
   choose a ha1 ha2 using hchoice
   have hspan : Ideal.span (Set.range a) = ⊤ := by
-    rw [← U.2.self_le_iSup_basicOpen_iff]
+    rw [← U.property.self_le_iSup_basicOpen_iff]
     intro x hx
     rw [Opens.mem_iSup]
     exact ⟨⟨a ⟨x, hx⟩, Set.mem_range_self _⟩, ha1 ⟨x, hx⟩⟩
@@ -260,8 +260,8 @@ theorem Scheme.isSheafFor_ofArrows_affineBasicOpen (X : Scheme.{u})
     (fun i j ↦ homOfLE (hres i j))
     (fun i j ↦ homOfLE (X.affineBasicOpen_le _))
     (fun i j ↦ rfl) ?_ (fun i j ↦ ?_) hM
-  · exact faithfullyFlat_pi_presheaf_map_basicOpen U.2 g hg
-  · exact isPushout_presheaf_map_basicOpen U.2 (g i) (g j) _ rfl (hres i j)
+  · exact faithfullyFlat_pi_presheaf_map_basicOpen U.property g hg
+  · exact isPushout_presheaf_map_basicOpen U.property (g i) (g j) _ rfl (hres i j)
 
 /-- **A cartesian presheaf of modules on the affine opens of a scheme is a Zariski sheaf.** Let
 `X` be a scheme and `M` a presheaf of modules on the affine opens of `X` over the restriction of
@@ -315,7 +315,7 @@ theorem Scheme.isSheaf_affineOpensTopology_of_cartesian (X : Scheme.{u})
           (fun i ↦ homOfLE (X.affineBasicOpen_le (g i))))).arrows (j ≫ k) from rfl,
         X.mem_generate_ofArrows_affineOpens_iff, X.mem_generate_ofArrows_affineOpens_iff]
       refine exists_congr fun i ↦ ?_
-      show (W : X.Opens) ≤ X.basicOpen (g i) ↔ (W : X.Opens) ≤ X.basicOpen (g' i)
+      change (W : X.Opens) ≤ X.basicOpen (g i) ↔ (W : X.Opens) ≤ X.basicOpen (g' i)
       rw [hbo i]
       exact ⟨fun hw ↦ le_inf (leOfHom j) hw, fun hw ↦ hw.trans inf_le_right⟩
     rw [heq]

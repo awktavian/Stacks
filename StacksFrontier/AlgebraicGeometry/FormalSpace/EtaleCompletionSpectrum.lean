@@ -98,7 +98,7 @@ theorem RingHom.Etale.existsUnique_lift_of_isLocallyNilpotent {Q T R R₀ : Type
   let g : T →ₐ[Q] R ⧸ RingHom.ker φ :=
     { toRingHom := (e.symm : R₀ →+* _).comp α
       commutes' := fun q ↦ by
-        show e.symm (α (ψ q)) = Ideal.Quotient.mk _ (β q)
+        change e.symm (α (ψ q)) = Ideal.Quotient.mk _ (β q)
         rw [show α (ψ q) = φ (β q) from RingHom.congr_fun h q, e.symm_apply_eq, he] }
   obtain ⟨l, hl, hu⟩ := Algebra.Etale.existsUnique_lift_of_isLocallyNilpotent hn g
   have hφl : ∀ t, φ (l t) = α t := fun t ↦ by
@@ -110,7 +110,7 @@ theorem RingHom.Etale.existsUnique_lift_of_isLocallyNilpotent {Q T R R₀ : Type
   have : L = l := hu L (by
     ext t
     apply e.injective
-    show e (Ideal.Quotient.mk _ (l' t)) = e (e.symm (α t))
+    change e (Ideal.Quotient.mk _ (l' t)) = e (e.symm (α t))
     rw [he, RingEquiv.apply_symm_apply]
     exact RingHom.congr_fun h₂ t)
   exact congrArg AlgHom.toRingHom this
@@ -198,7 +198,7 @@ morphisms of the underlying schemes included in the site. -/
 private theorem toScheme_map_comp_inclusion_map_hom {𝔅 : BigFppfSite.{u}} {S : Scheme.{u}}
     {hS : 𝔅.Contains S} {Z V : BigFppfOver 𝔅 S hS} (q : Z ⟶ V) :
     (BigFppfOver.toScheme 𝔅 S hS).map q ≫ 𝔅.inclusion.map V.hom = 𝔅.inclusion.map Z.hom := by
-  show 𝔅.inclusion.map q.left ≫ _ = _
+  change 𝔅.inclusion.map q.left ≫ _ = _
   rw [← 𝔅.inclusion.map_comp, Over.w q]
 
 /-- **Unique lifting along a thickening, in the big fppf site.** The morphisms of the site of
@@ -413,6 +413,18 @@ private theorem stageTransition_snd {X : Sheaf (BigFppfOver.topology 𝔅 S hS) 
     stageTransition c x f ≫ pullback.snd _ _ = pullback.snd _ _ :=
   baseChangeDiagram_map_snd c x f
 
+/-- Pullbacks of fppf sheaves, found directly (instance search through a preorder index category
+otherwise times out). -/
+local instance (priority := high) hasPullbacks_sheaf_etaleCompletionSpectrum :
+    HasPullbacks (Sheaf (BigFppfOver.topology 𝔅 S hS) (Type (u + 1))) :=
+  inferInstance
+
+/-- Limits of cospans of fppf sheaves, found directly. -/
+local instance (priority := high) hasLimit_cospan_sheaf_etaleCompletionSpectrum
+    {X Y Z : Sheaf (BigFppfOver.topology 𝔅 S hS) (Type (u + 1))} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 section Glueing
 
 variable {I : Type*} [Preorder I] {Δ : I ⥤ BigFppfOver 𝔅 S hS}
@@ -504,7 +516,7 @@ theorem hom_ext_of_stageBaseChange (hc : IsUniversalColimit c) (i₀ : I) {l₁ 
     (h₁ : l₁ ≫ y = x) (h₂ : l₂ ≫ y = x)
     (h : pullback.snd (c.ι.app i₀) x ≫ l₁ = pullback.snd (c.ι.app i₀) x ≫ l₂) : l₁ = l₂ := by
   refine (isColimitBaseChangeCocone c x hc).hom_ext fun j ↦ ?_
-  show pullback.snd (c.ι.app j) x ≫ l₁ = pullback.snd (c.ι.app j) x ≫ l₂
+  change pullback.snd (c.ι.app j) x ≫ l₁ = pullback.snd (c.ι.app j) x ≫ l₂
   obtain ⟨k, hk₁, hk₂⟩ := hlow j i₀
   have hov : ∀ l : X ⟶ Y, l ≫ y = x →
       (pullback.snd (c.ι.app j) x ≫ l) ≫ y = pullback.fst _ _ ≫ c.ι.app j := fun l hl ↦ by
@@ -579,8 +591,8 @@ private theorem etale_quotientMap_of_eq_canonicalMap {A : Type u} [CommRing A] {
     (hf : f.Etale) {φ : R →+* TopologicalRing.CompletionOver f}
     (hφ : φ = TopologicalRing.CompletionOver.canonicalMap f)
     (J : TopologicalRing.WeakIdealOfDefinitionIndex R)
-    (h : J.1 ≤ Ideal.comap φ (kerProjectionIdeal f J).1) :
-    (Ideal.quotientMap (kerProjectionIdeal f J).1 φ h).Etale := by
+    (h : J.val ≤ Ideal.comap φ (kerProjectionIdeal f J).val) :
+    (Ideal.quotientMap (kerProjectionIdeal f J).val φ h).Etale := by
   subst hφ
   exact TopologicalRing.CompletionOver.etale_quotientMap_canonicalMap hf J
 
@@ -617,10 +629,10 @@ theorem exists_etale_formalSpectrum_iso_of_isRepresentableEtale
       Stacks.Thickenings.IsThickening (T.map ((D.diagram ⋙ ι).map f)) :=
     fun _ _ f ↦ D.isThickening_map_diagram f
   have hlow : ∀ i j : WeakIdeals R, ∃ k, k ≤ i ∧ k ≤ j := fun i j ↦
-    ⟨OrderDual.toDual ⟨(OrderDual.ofDual i).1 ⊔ (OrderDual.ofDual j).1,
-      TopologicalRing.isWeakIdealOfDefinition_sup (OrderDual.ofDual i).2
-        (OrderDual.ofDual j).2⟩,
-      (le_sup_left : (OrderDual.ofDual i).1 ≤ _), (le_sup_right : (OrderDual.ofDual j).1 ≤ _)⟩
+    ⟨OrderDual.toDual ⟨(OrderDual.ofDual i).val ⊔ (OrderDual.ofDual j).val,
+      TopologicalRing.isWeakIdealOfDefinition_sup (OrderDual.ofDual i).property
+        (OrderDual.ofDual j).property⟩,
+      (le_sup_left : (OrderDual.ofDual i).val ≤ _), (le_sup_right : (OrderDual.ofDual j).val ≤ _)⟩
   let chart : AffineEtaleFormalCharts 𝔅 S hS (formalSpectrum D) := ⟨Over.mk p, hX, hp⟩
   have hxp : HasAffineEtaleStageBaseChanges c p := fun i ↦ by
     obtain ⟨d⟩ := nonempty_affineEtaleBaseChange 𝔅 S hS hY (ι.obj (D.diagram.obj i))
@@ -656,7 +668,7 @@ theorem exists_etale_formalSpectrum_iso_of_isRepresentableEtale
   let K : WeakIdeals R → WeakIdeals (TopologicalRing.CompletionOver f) :=
     fun i ↦ OrderDual.toDual (kerProjectionIdeal f (OrderDual.ofDual i))
   have hle : ∀ i : WeakIdeals R,
-      (OrderDual.ofDual i).1 ≤ Ideal.comap g.toRingHom (OrderDual.ofDual (K i)).1 :=
+      (OrderDual.ofDual i).val ≤ Ideal.comap g.toRingHom (OrderDual.ofDual (K i)).val :=
     fun i ↦ le_comap_kerProjectionIdeal f g hg _
   have hxg : HasAffineEtaleStageBaseChanges c (formalSpectrumMap hR g) := fun i ↦
     ⟨ι.obj (E.diagram.obj (K i)), ι.map (g.stageMap _ _ (hle i)),
@@ -667,7 +679,7 @@ theorem exists_etale_formalSpectrum_iso_of_isRepresentableEtale
         (etale_quotientMap_of_eq_canonicalMap hf hg _ (hle i))⟩
   -- the identification of the two base changes to `Spec (R ⧸ I₀)`
   let C := TopologicalRing.CompletionOver f
-  let K₀ : Ideal C := (OrderDual.ofDual (K i₀)).1
+  let K₀ : Ideal C := (OrderDual.ofDual (K i₀)).val
   have hker' : RingHom.ker (ψ : A →+* Γ(Z₀, ⊤)) = TopologicalRing.extendedIdeal f J₀ := by
     rw [hker, Ideal.Quotient.algebraMap_eq, Ideal.mk_ker]
   let e₁ : A ⧸ TopologicalRing.extendedIdeal f J₀ ≃+* Γ(Z₀, ⊤) :=
@@ -675,8 +687,8 @@ theorem exists_etale_formalSpectrum_iso_of_isRepresentableEtale
   let θ : Γ(Z₀, ⊤) ≃+* C ⧸ K₀ := e₁.symm.trans (quotientKerProjectionRingEquiv f J₀).symm
   have hθ : θ.toRingHom.comp f₀ = Ideal.quotientMap K₀ g.toRingHom (hle i₀) := by
     refine Ideal.Quotient.ringHom_ext (RingHom.ext fun r ↦ ?_)
-    show (quotientKerProjectionRingEquiv f J₀).symm (e₁.symm (algebraMap R Γ(Z₀, ⊤) r)) =
-      Ideal.Quotient.mk (kerProjectionIdeal f J₀).1 (g.toRingHom r)
+    change (quotientKerProjectionRingEquiv f J₀).symm (e₁.symm (algebraMap R Γ(Z₀, ⊤) r)) =
+      Ideal.Quotient.mk (kerProjectionIdeal f J₀).val (g.toRingHom r)
     rw [RingEquiv.symm_apply_eq, quotientKerProjectionRingEquiv_mk, hg,
       TopologicalRing.CompletionOver.projection_canonicalMap, RingEquiv.symm_apply_eq,
       ← ψ.commutes r]
@@ -685,7 +697,7 @@ theorem exists_etale_formalSpectrum_iso_of_isRepresentableEtale
     Scheme.Spec.mapIso θ.toCommRingCatIso.op ≪≫ Z₀.isoSpec.symm
   have hes : es.hom ≫ q₀ = Spec.map (CommRingCat.ofHom (Ideal.quotientMap K₀ g.toRingHom
       (hle i₀))) := by
-    show (Spec.map (CommRingCat.ofHom θ.toRingHom) ≫ Z₀.isoSpec.inv) ≫ q₀ = _
+    change (Spec.map (CommRingCat.ofHom θ.toRingHom) ≫ Z₀.isoSpec.inv) ≫ q₀ = _
     rw [Category.assoc, ← Scheme.isoSpec_inv_naturality, Scheme.isoSpec_Spec_inv,
       ← Spec.map_comp, ← Spec.map_comp, ← hθ]
     rfl
@@ -702,7 +714,7 @@ theorem exists_etale_formalSpectrum_iso_of_isRepresentableEtale
   let e₀ : pullback (c.ι.app i₀) (formalSpectrumMap hR g) ≅ pullback (c.ι.app i₀) p :=
     hzg.flip.isoPullback.symm ≪≫ Yo.mapIso m ≪≫ hw.flip.isoPullback
   have he₀ : e₀.hom ≫ pullback.fst _ _ = pullback.fst _ _ := by
-    show (hzg.flip.isoPullback.inv ≫ Yo.map m.hom ≫ hw.flip.isoPullback.hom) ≫
+    change (hzg.flip.isoPullback.inv ≫ Yo.map m.hom ≫ hw.flip.isoPullback.hom) ≫
       pullback.fst _ _ = _
     rw [Category.assoc, Category.assoc, hw.flip.isoPullback_hom_fst, ← Functor.map_comp, hmπ,
       hzg.flip.isoPullback_inv_fst]
@@ -729,7 +741,7 @@ theorem isEtaleULift_pullback_of_compact_pullback {X Y : FppfSheaf 𝔅 S hS} (�
         (r : (BigFppfOver.topology 𝔅 S hS).uliftYoneda.{u + 1}.obj W ⟶ X),
         IsPullback r ((BigFppfOver.topology 𝔅 S hS).uliftYoneda.{u + 1}.map p) Φ ξ →
         Etale ((BigFppfOver.toScheme 𝔅 S hS).map p))
-    (T : BigFppfOver 𝔅 S hS) (ξp : (uliftYoneda.{u + 1}).obj T ⟶ Y.val) :
+    (T : BigFppfOver 𝔅 S hS) (ξp : (uliftYoneda.{u + 1}).obj T ⟶ Y.obj) :
     Space.IsEtaleULift.{u + 1} 𝔅 S hS (pullback.fst ξp Φ.hom) := by
   classical
   let := HasRingHomProperty.instIsZariskiLocalAtSource (P := @Etale.{u}) (Q := RingHom.Etale)

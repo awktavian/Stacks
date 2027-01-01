@@ -189,10 +189,10 @@ private lemma restrictionMorphisms_multiplicative
     (S : Scheme.{u}) (U : S.Opens) (s : S) :
     (restrictionMorphisms (S := S) (U := U) (s := s)).IsMultiplicative where
   id_mem X := by
-    show IsPullback (𝟙 _) X.hom X.hom (S.homOfLE le_rfl)
+    change IsPullback (𝟙 _) X.hom X.hom (S.homOfLE le_rfl)
     simpa using IsPullback.id_horiz X.hom
   comp_mem f g hf hg := by
-    show IsPullback (f.left ≫ g.left) _ _ _
+    change IsPullback (f.left ≫ g.left) _ _ _
     simpa using hf.paste_horiz hg
 attribute [local instance] restrictionMorphisms_multiplicative
 private lemma restrictionMorphisms_rightCalculus
@@ -275,13 +275,13 @@ public def neighborhoodModelToAmbient (S : Scheme.{u}) (U : S.Opens) (s : S) :
 /-- The open component of compatible gluing data, with its finite-presentation proof forgotten. -/
 public noncomputable def openComponent (S : Scheme.{u}) (U : S.Opens) (s : S) :
     glueingDataNearPoint S U s ⥤ Over U.toScheme where
-  obj Z := Z.1.left.obj
+  obj Z := Z.obj.left.obj
   map f := f.hom.left.hom
 
 /-- The local component of compatible gluing data, with its finite-presentation proof forgotten. -/
 public noncomputable def localComponent (S : Scheme.{u}) (U : S.Opens) (s : S) :
     glueingDataNearPoint S U s ⥤ Over (Spec (S.presheaf.stalk s)) where
-  obj Z := Z.1.right.obj
+  obj Z := Z.obj.right.obj
   map f := f.hom.right.hom
 
 /-- The canonical comparison between restricting an `S`-scheme first to `U` and first to
@@ -398,8 +398,8 @@ private noncomputable def neighborhoodModelOpenPullback
     apply CategoryTheory.Over.OverMorphism.ext
     apply pullback.hom_ext <;>
       simp [FinitePresentationNeighborhoodModel.restrictMap,
-        FinitePresentationNeighborhoodModel.comp_left, pullback.lift_fst,
-        pullback.lift_snd, pullback.lift_fst_assoc, Category.assoc]
+        FinitePresentationNeighborhoodModel.comp_left,
+        Category.assoc]
 
 private noncomputable def neighborhoodModelLocalPullback
     (S : Scheme.{u}) (U : S.Opens) (s : S) :
@@ -417,8 +417,8 @@ private noncomputable def neighborhoodModelLocalPullback
     apply CategoryTheory.Over.OverMorphism.ext
     apply pullback.hom_ext <;>
       simp [FinitePresentationNeighborhoodModel.restrictMap,
-        FinitePresentationNeighborhoodModel.comp_left, pullback.lift_fst,
-        pullback.lift_snd, pullback.lift_fst_assoc, Category.assoc]
+        FinitePresentationNeighborhoodModel.comp_left,
+        Category.assoc]
 
 private lemma FinitePresentationNeighborhoodModel.overlapBase_eq
     {S : Scheme.{u}} {U : S.Opens} {s : S}
@@ -449,7 +449,7 @@ private noncomputable def FinitePresentationNeighborhoodModel.overlapIso
     fun Y ↦ FinitePresentation Y.hom).isoMk (Over.isoMk e (by
       have hh : (pullback.congrHom rfl h).hom ≫ pullback.snd X.hom (q ≫ l) =
           pullback.snd X.hom (p ≫ j) := by
-        simp [pullback.congrHom, pullback.map, pullback.lift_snd]
+        simp [pullback.congrHom, pullback.map]
       change e₁.hom ≫ (pullback.congrHom rfl h).hom ≫ e₂.inv ≫
         pullback.snd (pullback.snd X.hom l) q =
           pullback.snd (pullback.snd X.hom j) p
@@ -493,7 +493,7 @@ private lemma FinitePresentationNeighborhoodModel.overlapIso_hom_fst
   let e₂ := pullbackLeftPullbackSndIso X.hom l q
   let e₃ : pullback X.hom (p ≫ j) ≅ pullback X.hom (q ≫ l) :=
     pullback.congrHom rfl X.overlapBase_eq
-  show (e₁.hom ≫ e₃.hom ≫ e₂.inv) ≫
+  change (e₁.hom ≫ e₃.hom ≫ e₂.inv) ≫
       pullback.fst (pullback.snd X.hom l) q ≫ pullback.fst X.hom l =
     pullback.fst (pullback.snd X.hom j) p ≫ pullback.fst X.hom j
   calc
@@ -560,7 +560,7 @@ private lemma FinitePresentationNeighborhoodModel.overlapIso_naturality
       mR.hom.left ≫ ((restrictLocalToPuncturedLocal S U s).obj
         ((neighborhoodModelLocalRestrictionFunctor S U s).obj Y)).obj.hom :=
     mL.hom.w.trans mR.hom.w.symm
-  show mL = mR
+  change mL = mR
   apply (show ObjectProperty (Over (puncturedLocalScheme S U s)) from
     fun Z ↦ FinitePresentation Z.hom).ι.map_injective
   apply CategoryTheory.Over.OverMorphism.ext
@@ -588,7 +588,7 @@ private lemma FinitePresentationNeighborhoodModel.overlapIso_naturality
       refine Eq.trans (congrArg (fun g ↦ g ≫ f.left) X.overlapIso_hom_fst.symm) ?_
       refine Eq.trans (Category.assoc _ _ _) ?_
       exact congrArg (fun k ↦ X.overlapIso.hom.hom.left ≫ k) (Category.assoc _ _ _)
-    · show mL.hom.left ≫ (pullback.fst (pullback.snd Y.hom Y.localBase)
+    · change mL.hom.left ≫ (pullback.fst (pullback.snd Y.hom Y.localBase)
           (((S.fromSpecStalk s) ⁻¹ᵁ U).ι) ≫ pullback.snd Y.hom Y.localBase) =
         mR.hom.left ≫ (pullback.fst (pullback.snd Y.hom Y.localBase)
           (((S.fromSpecStalk s) ⁻¹ᵁ U).ι) ≫ pullback.snd Y.hom Y.localBase)
@@ -601,7 +601,7 @@ private lemma FinitePresentationNeighborhoodModel.overlapIso_naturality
       exact (congrArg (fun k ↦ mR.hom.left ≫ k)
         (pullback.condition (f := pullback.snd Y.hom Y.localBase)
           (g := (((S.fromSpecStalk s) ⁻¹ᵁ U).ι)))).symm
-  · show mL.hom.left ≫
+  · change mL.hom.left ≫
         ((restrictLocalToPuncturedLocal S U s).obj Y.localRestriction).obj.hom =
       mR.hom.left ≫
         ((restrictLocalToPuncturedLocal S U s).obj
@@ -683,7 +683,7 @@ private lemma pullback_map_isIso_of_isPullback
     · exact pullback.lift_snd x b hx
   have hm : IsPullback m (pullback.snd f₂ p) (pullback.snd g₁ q) (𝟙 T) :=
     IsPullback.mk' hw hExt hLift
-  show IsIso m
+  change IsIso m
   exact hm.isIso_fst_of_isIso
 
 private lemma FinitePresentationNeighborhoodModel.openRestrictionMap_isIso
@@ -928,15 +928,14 @@ public lemma over_pullback_map_fst {C : Type*} [Category C] [HasPullbacks C]
     {B T : C} (p : T ⟶ B) {X Y : Over B} (f : X ⟶ Y) :
     ((Over.pullback p).map f).left ≫ pullback.fst Y.hom p =
       pullback.fst X.hom p ≫ f.left := by
-  simp [Over.pullback, pullback.lift_fst]
+  simp [Over.pullback]
 
 private lemma FinitePresentationNeighborhoodModel.openAmbientIso_hom_fst
     {S : Scheme.{u}} {U : S.Opens} {s : S}
     (X : FinitePresentationNeighborhoodModel S U s) :
     X.openAmbientIso.hom.left ≫ pullback.fst (X.hom ≫ X.neighborhood.V.ι) U.ι =
       pullback.fst X.hom (S.homOfLE X.neighborhood.le_V) := by
-  simp [FinitePresentationNeighborhoodModel.openAmbientIso, pullback_factorization_iso,
-    pullback.lift_fst]
+  simp [FinitePresentationNeighborhoodModel.openAmbientIso, pullback_factorization_iso]
 
 private lemma FinitePresentationNeighborhoodModel.localAmbientIso_hom_fst
     {S : Scheme.{u}} {U : S.Opens} {s : S}
@@ -944,8 +943,7 @@ private lemma FinitePresentationNeighborhoodModel.localAmbientIso_hom_fst
     X.localAmbientIso.hom.left ≫
       pullback.fst (X.hom ≫ X.neighborhood.V.ι) (S.fromSpecStalk s) =
       pullback.fst X.hom X.localBase := by
-  simp [FinitePresentationNeighborhoodModel.localAmbientIso, pullback_factorization_iso,
-    pullback.lift_fst]
+  simp [FinitePresentationNeighborhoodModel.localAmbientIso, pullback_factorization_iso]
 
 private lemma neighborhoodModel_overlapComparison
     (S : Scheme.{u}) (U : S.Opens) (s : S)
@@ -959,7 +957,7 @@ private lemma neighborhoodModel_overlapComparison
   let b := X.overlapIso.hom.hom ≫
     (Over.pullback (((S.fromSpecStalk s) ⁻¹ᵁ U).ι)).map X.localAmbientIso.hom
   have hb := a.w.trans b.w.symm
-  show a = b
+  change a = b
   apply Over.OverMorphism.ext
   apply pullback.hom_ext
   · apply pullback.hom_ext
@@ -978,7 +976,7 @@ private lemma neighborhoodModel_overlapComparison
         at hq
       exact hp.trans (X.overlapIso_hom_fst.symm.trans
         (congrArg (fun k ↦ X.overlapIso.hom.hom.left ≫ k) hq.symm))
-    · show a.left ≫ (pullback.fst _ _ ≫ pullback.snd _ _) =
+    · change a.left ≫ (pullback.fst _ _ ≫ pullback.snd _ _) =
         b.left ≫ (pullback.fst _ _ ≫ pullback.snd _ _)
       dsimp only [Over.pullback_obj_hom, neighborhoodModelToAmbient] at *
       rw [pullback.condition]
@@ -1003,7 +1001,7 @@ public def overlapComparisonCompatible (S : Scheme.{u}) (U : S.Opens) (s : S)
         ((openComponent S U s).obj Z) ⟶
         (Over.pullback (((S.fromSpecStalk s) ⁻¹ᵁ U).ι)).obj
           ((localComponent S U s).obj Z) :=
-      Z.1.hom.hom
+      Z.obj.hom.hom
     let aX : (openComponent S U s).obj Z ⟶
         (Over.pullback U.ι).obj ((neighborhoodModelToAmbient S U s).obj X) := by
       simpa only [Z, Functor.comp_obj] using (a.app X).hom
@@ -1027,7 +1025,7 @@ private lemma affineNeighborhood_isCofiltered (S : Scheme.{u}) (s : S) :
     IsCofiltered (AffineNeighborhood S s) where
   cone_objs V W := by
     obtain ⟨T, hT, hs, hle⟩ := exists_isAffineOpen_mem_and_subset
-      (U := V.1 ⊓ W.1) (x := s) ⟨V.2.2, W.2.2⟩
+      (U := V.val ⊓ W.val) (x := s) ⟨V.property.2, W.property.2⟩
     exact ⟨⟨T, hT, hs⟩, homOfLE (hle.trans inf_le_left),
       homOfLE (hle.trans inf_le_right), trivial⟩
   cone_maps {V W} f g := ⟨V, 𝟙 V, Subsingleton.elim _ _⟩
@@ -1035,19 +1033,19 @@ attribute [local instance] affineNeighborhood_isCofiltered
 private def affineNeighborhoodInclusion (S : Scheme.{u}) (s : S) :
     AffineNeighborhood S s ⥤ OpenNhds s :=
   (show Monotone (fun V : AffineNeighborhood S s ↦
-    (⟨V.1, V.2.2⟩ : OpenNhds s)) from fun _ _ h ↦ h).functor
+    (⟨V.val, V.property.2⟩ : OpenNhds s)) from fun _ _ h ↦ h).functor
 private lemma affineNeighborhoodInclusion_initial (S : Scheme.{u}) (s : S) :
     (affineNeighborhoodInclusion S s).Initial := by
   apply Functor.initial_of_exists_of_isCofiltered
   · intro V
-    obtain ⟨W, hW, hs, hle⟩ := exists_isAffineOpen_mem_and_subset V.2
+    obtain ⟨W, hW, hs, hle⟩ := exists_isAffineOpen_mem_and_subset V.property
     exact ⟨⟨W, hW, hs⟩, ⟨homOfLE hle⟩⟩
   · intro V W f g
     exact ⟨W, 𝟙 _, Subsingleton.elim _ _⟩
 attribute [local instance] affineNeighborhoodInclusion_initial
 @[reducible] private noncomputable def affineNeighborhoodDiagram (S : Scheme.{u}) (s : S) :
     AffineNeighborhood S s ⥤ Scheme.{u} where
-  obj V := V.1.toScheme
+  obj V := V.val.toScheme
   map f := S.homOfLE (leOfHom f)
   map_id V := by simp
   map_comp f g := by simp
@@ -1055,11 +1053,11 @@ attribute [local instance] affineNeighborhoodInclusion_initial
     Cone (affineNeighborhoodDiagram S s) where
   pt := Spec (S.presheaf.stalk s)
   π :=
-    { app := fun V ↦ V.1.fromSpecStalkOfMem s V.2.2
+    { app := fun V ↦ V.val.fromSpecStalkOfMem s V.property.2
       naturality := by
         intro V W f
         dsimp [affineNeighborhoodDiagram]
-        apply (cancel_mono W.1.ι).1
+        apply (cancel_mono W.val.ι).1
         simp }
 private noncomputable def affineNeighborhoodRingCocone (S : Scheme.{u}) (s : S) :=
   (colimit.cocone ((OpenNhds.inclusion s).op ⋙ S.presheaf)).whisker
@@ -1078,25 +1076,25 @@ private noncomputable def affineNeighborhoodToSpec (S : Scheme.{u}) (s : S) :
     affineNeighborhoodDiagram S s ≅
       (((affineNeighborhoodInclusion S s).op ⋙
         ((OpenNhds.inclusion s).op ⋙ S.presheaf)).rightOp ⋙ Scheme.Spec) :=
-  NatIso.ofComponents (fun V ↦ V.2.1.isoSpec) (by
+  NatIso.ofComponents (fun V ↦ V.property.1.isoSpec) (by
     intro V W f
     dsimp [affineNeighborhoodDiagram]
-    exact (Scheme.Opens.toSpecΓ_SpecMap_presheaf_map V.1 W.1 (leOfHom f)).symm)
+    exact (Scheme.Opens.toSpecΓ_SpecMap_presheaf_map V.val W.val (leOfHom f)).symm)
 private noncomputable def affineNeighborhoodIsLimit (S : Scheme.{u}) (s : S) :
     IsLimit (affineNeighborhoodCone S s) := by
-  apply (IsLimit.postcomposeHomEquiv (affineNeighborhoodToSpec S s) _).1
+  apply (IsLimit.postcomposeHomEquiv (affineNeighborhoodToSpec S s) _).toFun
   apply (affineNeighborhoodSpecIsLimit S s).ofIsoLimit
   refine Cone.ext (Iso.refl _) ?_
   intro V
   dsimp [affineNeighborhoodSpecCone, affineNeighborhoodCone, affineNeighborhoodRingCocone,
     affineNeighborhoodToSpec, affineNeighborhoodInclusion]
-  change Spec.map (S.presheaf.germ V.1 s V.2.2) =
-    𝟙 _ ≫ V.1.fromSpecStalkOfMem s V.2.2 ≫ V.2.1.isoSpec.hom
+  change Spec.map (S.presheaf.germ V.val s V.property.2) =
+    𝟙 _ ≫ V.val.fromSpecStalkOfMem s V.property.2 ≫ V.property.1.isoSpec.hom
   simpa only [Category.id_comp, IsAffineOpen.isoSpec_hom] using
-    (Scheme.Opens.fromSpecStalkOfMem_toSpecΓ V.1 s V.2.2).symm
+    (Scheme.Opens.fromSpecStalkOfMem_toSpecΓ V.val s V.property.2).symm
 private lemma affineNeighborhoodDiagram_isAffine (S : Scheme.{u}) (s : S)
     (V : AffineNeighborhood S s) : IsAffine ((affineNeighborhoodDiagram S s).obj V) :=
-  V.2.1
+  V.property.1
 attribute [local instance] affineNeighborhoodDiagram_isAffine
 private lemma affineNeighborhoodDiagram_isAffineHom (S : Scheme.{u}) (s : S)
     {V W : AffineNeighborhood S s} (f : V ⟶ W) :
@@ -1104,9 +1102,9 @@ private lemma affineNeighborhoodDiagram_isAffineHom (S : Scheme.{u}) (s : S)
 attribute [local instance] affineNeighborhoodDiagram_isAffineHom
 private lemma exists_affineNeighborhood_model (S : Scheme.{u}) (s : S)
     (X : Over (Spec (S.presheaf.stalk s))) (hX : FinitePresentation X.hom) :
-    ∃ (V : AffineNeighborhood S s) (Y : Over V.1.toScheme),
+    ∃ (V : AffineNeighborhood S s) (Y : Over V.val.toScheme),
       FinitePresentation Y.hom ∧
-      Nonempty (X ≅ (Over.pullback (V.1.fromSpecStalkOfMem s V.2.2)).obj Y) :=
+      Nonempty (X ≅ (Over.pullback (V.val.fromSpecStalkOfMem s V.property.2)).obj Y) :=
   AlgebraicGeometry.LimitFPObjectDescent.exists_model_of_finitePresentation
     (affineNeighborhoodDiagram S s)
     (affineNeighborhoodCone S s) (affineNeighborhoodIsLimit S s) X hX
@@ -1214,19 +1212,19 @@ attribute [local instance] IsCofiltered.isConnected
 
 @[reducible] private noncomputable def affineNeighborhoodOverlapDiagram
     (S : Scheme.{u}) (U : S.Opens) (s : S) : AffineNeighborhood S s ⥤ Scheme.{u} where
-  obj V := (V.1.ι ⁻¹ᵁ U).toScheme
+  obj V := (V.val.ι ⁻¹ᵁ U).toScheme
   map {V W} f := (S.homOfLE (leOfHom f)).resLE _ _ (by
     rw [← Scheme.Hom.comp_preimage, Scheme.homOfLE_ι])
   map_id V := by
-    apply (cancel_mono (V.1.ι ⁻¹ᵁ U).ι).1
+    apply (cancel_mono (V.val.ι ⁻¹ᵁ U).ι).1
     simp
   map_comp {V W T} f g := by
-    apply (cancel_mono (T.1.ι ⁻¹ᵁ U).ι).1
+    apply (cancel_mono (T.val.ι ⁻¹ᵁ U).ι).1
     simp [Category.assoc]
 @[reducible] private noncomputable def affineNeighborhoodOverlapInclusion
     (S : Scheme.{u}) (U : S.Opens) (s : S) :
     affineNeighborhoodOverlapDiagram S U s ⟶ affineNeighborhoodDiagram S s where
-  app V := (V.1.ι ⁻¹ᵁ U).ι
+  app V := (V.val.ι ⁻¹ᵁ U).ι
   naturality := by intro V W f; simp [affineNeighborhoodOverlapDiagram, affineNeighborhoodDiagram]
 @[reducible] private noncomputable def affineNeighborhoodOverlapCone
     (S : Scheme.{u}) (U : S.Opens) (s : S) :
@@ -1235,14 +1233,14 @@ attribute [local instance] IsCofiltered.isConnected
   π :=
     { app := fun V ↦ ((affineNeighborhoodCone S s).π.app V).resLE _ _ (by
         change S.fromSpecStalk s ⁻¹ᵁ U ≤
-          V.1.fromSpecStalkOfMem s V.2.2 ⁻¹ᵁ (V.1.ι ⁻¹ᵁ U)
+          V.val.fromSpecStalkOfMem s V.property.2 ⁻¹ᵁ (V.val.ι ⁻¹ᵁ U)
         rw [← Scheme.Hom.comp_preimage, Scheme.Opens.fromSpecStalkOfMem_ι])
       naturality := by
         intro V W f
-        apply (cancel_mono (W.1.ι ⁻¹ᵁ U).ι).1
+        apply (cancel_mono (W.val.ι ⁻¹ᵁ U).ι).1
         dsimp [affineNeighborhoodDiagram, affineNeighborhoodCone, Functor.const]
         simp only [Category.id_comp, Category.assoc, Scheme.Hom.resLE_comp_ι]
-        apply (cancel_mono W.1.ι).1
+        apply (cancel_mono W.val.ι).1
         simp }
 private noncomputable def affineNeighborhoodOverlapIsLimit
     (S : Scheme.{u}) (U : S.Opens) (s : S) :
@@ -1271,23 +1269,23 @@ private lemma affineNeighborhoodOverlap_compactSpace
     (S : Scheme.{u}) (U : S.Opens) (s : S) (hU : IsRetrocompact (U : Set S))
     (V : AffineNeighborhood S s) :
     CompactSpace ((affineNeighborhoodOverlapDiagram S U s).obj V) := by
-  have : IsAffine V.1.toScheme := V.2.1
+  have : IsAffine V.val.toScheme := V.property.1
   exact isCompact_iff_compactSpace.mp
-    (IsRetrocompact.preimage_of_isOpenEmbedding V.1.ι.isOpenEmbedding hU).isCompact
+    (IsRetrocompact.preimage_of_isOpenEmbedding V.val.ι.isOpenEmbedding hU).isCompact
 private lemma affineNeighborhoodOverlap_quasiSeparatedSpace
     (S : Scheme.{u}) (U : S.Opens) (s : S) (V : AffineNeighborhood S s) :
     QuasiSeparatedSpace ((affineNeighborhoodOverlapDiagram S U s).obj V) := by
-  have : IsAffine V.1.toScheme := V.2.1
-  show QuasiSeparatedSpace (V.1.ι ⁻¹ᵁ U).toScheme
-  exact (V.1.ι ⁻¹ᵁ U).ι.isOpenEmbedding.quasiSeparatedSpace
+  have : IsAffine V.val.toScheme := V.property.1
+  change QuasiSeparatedSpace (V.val.ι ⁻¹ᵁ U).toScheme
+  exact (V.val.ι ⁻¹ᵁ U).ι.isOpenEmbedding.quasiSeparatedSpace
 private lemma affineNeighborhoodOverlap_isAffineHom
     (S : Scheme.{u}) (U : S.Opens) (s : S)
     {V W : AffineNeighborhood S s} (f : V ⟶ W) :
     IsAffineHom ((affineNeighborhoodOverlapDiagram S U s).map f) := by
-  have : IsAffine V.1.toScheme := V.2.1
-  have : IsAffine W.1.toScheme := W.2.1
+  have : IsAffine V.val.toScheme := V.property.1
+  have : IsAffine W.val.toScheme := W.property.1
   have h : IsPullback ((affineNeighborhoodOverlapDiagram S U s).map f)
-      (V.1.ι ⁻¹ᵁ U).ι (W.1.ι ⁻¹ᵁ U).ι (S.homOfLE (leOfHom f)) := by
+      (V.val.ι ⁻¹ᵁ U).ι (W.val.ι ⁻¹ᵁ U).ι (S.homOfLE (leOfHom f)) := by
     apply IsOpenImmersion.isPullback
     · simp [affineNeighborhoodOverlapDiagram]
     · simp [← Scheme.Hom.comp_preimage]
@@ -1385,7 +1383,7 @@ private lemma germAmbientIso_overlapComparisonCompatible
       (finitePresentationGermToGlueingData S U s).asEquivalence
       (germOpenAmbientIso S U s) (germLocalAmbientIso S U s) := by
   intro X
-  show (Over.pullback ((S.fromSpecStalk s) ∣_ U)).map
+  change (Over.pullback ((S.fromSpecStalk s) ∣_ U)).map
       ((germOpenAmbientIso S U s).hom.app X) ≫
         (canonicalOverlapIso S U s (Over.mk (X.hom ≫ X.neighborhood.V.ι))).hom =
     X.overlapIso.hom.hom ≫
@@ -1444,7 +1442,7 @@ private lemma finitePresentation_of_twoOpenPullbacks
     FinitePresentation f := by
   let W : Bool → Y.Opens := fun b ↦ if b then U else V
   have hW : IsOpenCover W := by
-    show (⨆ b, W b) = ⊤
+    change (⨆ b, W b) = ⊤
     simpa [W, iSup_bool_eq] using h
   apply finitePresentation_of_openCover f (Y.openCoverOfIsOpenCover W hW)
   intro b
@@ -1462,7 +1460,7 @@ private lemma property_relativeGluing_toBase
     [IsZariskiLocalAtTarget P] (h : ∀ i, P (d.natTrans.app i)) : P d.toBase := by
   apply IsZariskiLocalAtTarget.of_openCover (P := P) 𝒰
   intro i
-  show P (pullback.snd d.toBase (𝒰.f i))
+  change P (pullback.snd d.toBase (𝒰.f i))
   exact (MorphismProperty.cancel_left_of_respectsIso P
       (d.isPullback_natTrans_ι_toBase i).flip.isoPullback.hom
       (pullback.snd d.toBase (𝒰.f i))).mp
@@ -1507,14 +1505,14 @@ private lemma hom_ext_of_sup_eq_top {X Y : Scheme.{u}}
     (hU : U.ι ≫ f = U.ι ≫ g) (hV : V.ι ≫ f = V.ι ≫ g) : f = g := by
   let W : Bool → X.Opens := fun b => if b then U else V
   have hW : IsOpenCover W := by
-    show (⨆ b, W b) = ⊤
+    change (⨆ b, W b) = ⊤
     simpa [W, iSup_bool_eq] using h
   apply (X.openCoverOfIsOpenCover W hW).hom_ext
   intro b
   cases b
-  · show V.ι ≫ f = V.ι ≫ g
+  · change V.ι ≫ f = V.ι ≫ g
     exact hV
-  · show U.ι ≫ f = U.ι ≫ g
+  · change U.ι ≫ f = U.ι ≫ g
     exact hU
 
 private lemma exists_gluedHom_of_sup_eq_top {X Y : Scheme.{u}}
@@ -1524,7 +1522,7 @@ private lemma exists_gluedHom_of_sup_eq_top {X Y : Scheme.{u}}
     ∃ f : X ⟶ Y, U.ι ≫ f = fU ∧ V.ι ≫ f = fV := by
   let W : Bool → X.Opens := fun b => if b then U else V
   have hW : IsOpenCover W := by
-    show (⨆ b, W b) = ⊤
+    change (⨆ b, W b) = ⊤
     simpa [W, iSup_bool_eq] using h
   let C := X.openCoverOfIsOpenCover W hW
   let fs : ∀ b : C.I₀, C.X b ⟶ Y := by
@@ -1536,16 +1534,16 @@ private lemma exists_gluedHom_of_sup_eq_top {X Y : Scheme.{u}}
       pullback.snd (C.f b) (C.f c) ≫ fs c := by
     intro b c
     cases b <;> cases c
-    · show pullback.fst V.ι V.ι ≫ fV = pullback.snd V.ι V.ι ≫ fV
+    · change pullback.fst V.ι V.ι ≫ fV = pullback.snd V.ι V.ι ≫ fV
       congr 1
       exact (cancel_mono V.ι).1 (pullback.condition)
-    · show pullback.fst V.ι U.ι ≫ fV = pullback.snd V.ι U.ι ≫ fU
+    · change pullback.fst V.ι U.ι ≫ fV = pullback.snd V.ι U.ι ≫ fU
       apply (cancel_epi (pullbackSymmetry U.ι V.ι).hom).1
       simpa only [← Category.assoc, pullbackSymmetry_hom_comp_fst,
         pullbackSymmetry_hom_comp_snd] using hUV.symm
-    · show pullback.fst U.ι V.ι ≫ fU = pullback.snd U.ι V.ι ≫ fV
+    · change pullback.fst U.ι V.ι ≫ fU = pullback.snd U.ι V.ι ≫ fV
       exact hUV
-    · show pullback.fst U.ι U.ι ≫ fU = pullback.snd U.ι U.ι ≫ fU
+    · change pullback.fst U.ι U.ι ≫ fU = pullback.snd U.ι U.ι ≫ fU
       congr 1
       exact (cancel_mono U.ι).1 (pullback.condition)
   refine ⟨C.glueMorphisms fs hfs, ?_, ?_⟩
@@ -1625,13 +1623,13 @@ private theorem exists_gluedScheme_of_openImmersions
   have he₁ : e.hom ≫ D.f ⟨false⟩ ⟨true⟩ = i₁ := by
     simp only [glueAlongTwoOpens, ne_eq, GlueData.ofGlueData', dite_eq_ite, GlueData'.f',
       Bool.false_eq_true, ↓dreduceIte, ULift.up.injEq, ↓reduceDIte, ← Category.assoc, D, e]
-    show (eqToHom hV.symm ≫ eqToHom hV) ≫ i₁ = i₁
+    change (eqToHom hV.symm ≫ eqToHom hV) ≫ i₁ = i₁
     simp
   have he₂ : e.hom ≫ D.t ⟨false⟩ ⟨true⟩ ≫ D.f ⟨true⟩ ⟨false⟩ = i₂ := by
     simp only [glueAlongTwoOpens, ne_eq, GlueData.ofGlueData', dite_eq_ite, GlueData'.f',
       ↓dreduceIte, ULift.up.injEq, Bool.false_eq_true, Bool.true_eq_false, ↓reduceDIte,
       ↓reduceIte, eqToHom_naturality, Category.comp_id, eqToHom_trans, ← Category.assoc, D, e]
-    show (eqToHom hV.symm ≫ eqToHom hV) ≫ i₂ = i₂
+    change (eqToHom hV.symm ≫ eqToHom hV) ≫ i₂ = i₂
     simp
   have hglue : i₁ ≫ j₁ = i₂ ≫ j₂ := by
     rw [← he₁, ← he₂]
@@ -1882,7 +1880,7 @@ private lemma pullbackCompIsoOver_fst {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Y 
   let A' : (⊤ : MorphismProperty (Scheme.{u})).Over (⊤) Z :=
     MorphismProperty.Over.mk (P := ⊤) (Q := ⊤) A.hom (by trivial)
   dsimp [pullbackCompIsoOver]
-  show ((MorphismProperty.Over.pullbackComp
+  change ((MorphismProperty.Over.pullbackComp
     (P := (⊤ : MorphismProperty (Scheme.{u}))) (Q := ⊤) f g).hom.app A').left ≫
       pullback.fst (pullback.snd A.hom g) f ≫ pullback.fst A.hom g =
     pullback.fst A.hom (f ≫ g)
@@ -1901,7 +1899,7 @@ private lemma pullbackCompIsoOver_inv_fst {X Y Z : Scheme.{u}}
     _ = _ := by
       have hcancel : ((pullbackCompIsoOver f g).inv.app A).left ≫
           ((pullbackCompIsoOver f g).hom.app A).left = 𝟙 _ := by
-        show ((pullbackCompIsoOver f g).app A).inv.left ≫
+        change ((pullbackCompIsoOver f g).app A).inv.left ≫
             ((pullbackCompIsoOver f g).app A).hom.left = 𝟙 _
         exact congrArg (fun q :
           ((Over.pullback g ⋙ Over.pullback f).obj A ⟶
@@ -1942,7 +1940,7 @@ private lemma pullbackCongrIsoOver_fst {X Y : Scheme.{u}} {f g : X ⟶ Y}
   let A' : (⊤ : MorphismProperty (Scheme.{u})).Over (⊤) Y :=
     MorphismProperty.Over.mk (P := ⊤) (Q := ⊤) A.hom (by trivial)
   dsimp [pullbackCongrIsoOver]
-  show ((MorphismProperty.Over.pullbackCongr
+  change ((MorphismProperty.Over.pullbackCongr
     (P := (⊤ : MorphismProperty (Scheme.{u}))) (Q := ⊤) h).hom.app A').left ≫
       pullback.fst A.hom g = pullback.fst A.hom f
   exact MorphismProperty.Over.pullbackCongr_hom_app_left_fst
@@ -1972,7 +1970,7 @@ private lemma exists_nestedPullbackIso {T B' B : Scheme.{u}}
     pullbackCompIsoOver_inv_fst f g X
   have h2 : ((pullbackCongrIsoOver hfg).hom.app X).left ≫ pullback.fst X.hom h =
       pullback.fst X.hom (f ≫ g) := pullbackCongrIsoOver_fst hfg X
-  show (((pullbackCompIsoOver f g).inv.app X) ≫
+  change (((pullbackCompIsoOver f g).inv.app X) ≫
     ((pullbackCongrIsoOver hfg).hom.app X)).left ≫ pullback.fst X.hom h = _
   rw [Over.comp_left, Category.assoc, h2, h1]
 
@@ -2233,13 +2231,13 @@ private lemma range_morphismRestrict_opens {S : Scheme.{u}} (U W : S.Opens) :
   apply TopologicalSpace.Opens.ext
   apply Set.eq_of_subset_of_subset
   · rintro x ⟨y, rfl⟩
-    show U.ι ((W.ι ∣_ U) y) ∈ W
+    change U.ι ((W.ι ∣_ U) y) ∈ W
     rw [morphismRestrict_opens_apply U W y]
-    exact ((W.ι ⁻¹ᵁ U).ι y).2
+    exact ((W.ι ⁻¹ᵁ U).ι y).property
   · intro x hx
     change U.ι x ∈ W at hx
     let t : (W.ι ⁻¹ᵁ U).toScheme :=
-      ⟨⟨x.1, hx⟩, (x.2 : W.ι (⟨x.1, hx⟩ : W.toScheme) ∈ U)⟩
+      ⟨⟨x.val, hx⟩, (x.property : W.ι (⟨x.val, hx⟩ : W.toScheme) ∈ U)⟩
     exact ⟨t, hinj ((morphismRestrict_opens_apply U W t).trans rfl)⟩
 
 /-- Two finite-presentation schemes over two opens, identified over the intersection, glue to a
@@ -2303,9 +2301,9 @@ private lemma exists_gluing_of_overlap_iso_on_sup
         obtain ⟨w', rfl⟩ := hesurj w
         exact ⟨pullback.fst X.hom i w', hkpt w'⟩
     · rintro ⟨x, rfl⟩
-      show Ω.ι (Z.hom (k₁ x)) ∈ U
+      change Ω.ι (Z.hom (k₁ x)) ∈ U
       rw [hz₁ x, haι]
-      exact (X.hom x).2
+      exact (X.hom x).property
   have hpreW : ∀ z, (Z.hom z ∈ (Ω.ι ⁻¹ᵁ W : Ω.toScheme.Opens)) ↔ z ∈ Set.range k₂ := by
     intro z
     constructor
@@ -2322,9 +2320,9 @@ private lemma exists_gluing_of_overlap_iso_on_sup
         exact ⟨pullback.fst Y.hom j (e.hom.left x'), (hkpt x').symm⟩
       · exact h
     · rintro ⟨y, rfl⟩
-      show Ω.ι (Z.hom (k₂ y)) ∈ W
+      change Ω.ι (Z.hom (k₂ y)) ∈ W
       rw [hz₂ y, hbι]
-      exact (Y.hom y).2
+      exact (Y.hom y).property
   refine ⟨Z, k₁, k₂, ?_, ?_, ?_⟩
   · apply (IsOpenImmersion.isPullback X.hom k₁ a Z.hom hf₁ ?_).flip
     apply TopologicalSpace.Opens.ext
@@ -2470,31 +2468,31 @@ private lemma nonempty_iso_neighborhoodModel_of_pullbacks
   exact ((Category.assoc _ _ _).trans key).trans (Category.assoc _ _ _).symm
 
 private lemma exists_affineNeighborhood_le (S : Scheme.{u}) (s : S) (V : S.Opens)
-    (hs : s ∈ V) : ∃ W : AffineNeighborhood S s, W.1 ≤ V := by
+    (hs : s ∈ V) : ∃ W : AffineNeighborhood S s, W.val ≤ V := by
   obtain ⟨T, hT, hsT, hle⟩ := exists_isAffineOpen_mem_and_subset hs
   exact ⟨⟨T, hT, hsT⟩, hle⟩
 
 /-- The canonical morphism from the local scheme at `s` to an affine neighbourhood of `s`. -/
 private noncomputable def stalkπ (S : Scheme.{u}) (s : S) (V : AffineNeighborhood S s) :
-    Spec (S.presheaf.stalk s) ⟶ V.1.toScheme :=
+    Spec (S.presheaf.stalk s) ⟶ V.val.toScheme :=
   (affineNeighborhoodCone S s).π.app V
 
 private lemma stalkπ_comp_ι (S : Scheme.{u}) (s : S) (V : AffineNeighborhood S s) :
-    stalkπ S s V ≫ V.1.ι = S.fromSpecStalk s :=
+    stalkπ S s V ≫ V.val.ι = S.fromSpecStalk s :=
   Scheme.Opens.fromSpecStalkOfMem_ι _ _ _
 
 private lemma stalkπ_comp_homOfLE (S : Scheme.{u}) (s : S) {V V' : AffineNeighborhood S s}
-    (h : V'.1 ≤ V.1) : stalkπ S s V' ≫ S.homOfLE h = stalkπ S s V := by
-  apply (cancel_mono V.1.ι).1
+    (h : V'.val ≤ V.val) : stalkπ S s V' ≫ S.homOfLE h = stalkπ S s V := by
+  apply (cancel_mono V.val.ι).1
   rw [Category.assoc, Scheme.homOfLE_ι, stalkπ_comp_ι, stalkπ_comp_ι]
 
 /-- A morphism to the intersection of `U` with an affine neighbourhood of `s` which is
 compatible with the inclusions is the restriction of the canonical one. -/
 private lemma comp_restrict_of_comp_ι_stalk (S : Scheme.{u}) (U : S.Opens) (s : S)
     (V : AffineNeighborhood S s)
-    (τ : ((S.fromSpecStalk s) ⁻¹ᵁ U).toScheme ⟶ (V.1.ι ⁻¹ᵁ U).toScheme)
-    (hτ : τ ≫ (V.1.ι ⁻¹ᵁ U).ι = ((S.fromSpecStalk s) ⁻¹ᵁ U).ι ≫ stalkπ S s V) :
-    τ ≫ (V.1.ι ∣_ U) = (S.fromSpecStalk s) ∣_ U := by
+    (τ : ((S.fromSpecStalk s) ⁻¹ᵁ U).toScheme ⟶ (V.val.ι ⁻¹ᵁ U).toScheme)
+    (hτ : τ ≫ (V.val.ι ⁻¹ᵁ U).ι = ((S.fromSpecStalk s) ⁻¹ᵁ U).ι ≫ stalkπ S s V) :
+    τ ≫ (V.val.ι ∣_ U) = (S.fromSpecStalk s) ∣_ U := by
   apply (cancel_mono U.ι).1
   rw [Category.assoc, morphismRestrict_ι, ← Category.assoc, hτ, Category.assoc,
     stalkπ_comp_ι, morphismRestrict_ι]
@@ -2509,14 +2507,14 @@ private lemma comp_restrict_of_comp_ι_le (S : Scheme.{u}) (U : S.Opens) {V V' :
 
 private lemma localBase_eq_stalkπ_comp (S : Scheme.{u}) (U : S.Opens) (s : S)
     (M : FinitePresentationNeighborhoodModel S U s) (V : AffineNeighborhood S s)
-    (hV : V.1 ≤ M.neighborhood.V) :
+    (hV : V.val ≤ M.neighborhood.V) :
     stalkπ S s V ≫ S.homOfLE hV = M.localBase := by
   apply (cancel_mono M.neighborhood.V.ι).1
   rw [Category.assoc, Scheme.homOfLE_ι, stalkπ_comp_ι, M.localBase_fac]
 
 private lemma exists_affineNeighborhood_model' (S : Scheme.{u}) (s : S)
     (X : Over (Spec (S.presheaf.stalk s))) (hX : FinitePresentation X.hom) :
-    ∃ (V : AffineNeighborhood S s) (Y : Over V.1.toScheme),
+    ∃ (V : AffineNeighborhood S s) (Y : Over V.val.toScheme),
       FinitePresentation Y.hom ∧
       Nonempty (X ≅ (Over.pullback (stalkπ S s V)).obj Y) :=
   exists_affineNeighborhood_model S s X hX
@@ -2526,16 +2524,16 @@ local scheme at `s`, pulled back from an affine neighbourhood, descends to a sma
 neighbourhood, compatibly with the canonical comparisons. -/
 private lemma exists_overlap_descent
     (S : Scheme.{u}) (U : S.Opens) (s : S) (hU : IsRetrocompact (U : Set S))
-    (V : AffineNeighborhood S s) (A B : Over (V.1.ι ⁻¹ᵁ U).toScheme)
+    (V : AffineNeighborhood S s) (A B : Over (V.val.ι ⁻¹ᵁ U).toScheme)
     (hA : FinitePresentation A.hom) (hB : FinitePresentation B.hom)
-    (τ : ((S.fromSpecStalk s) ⁻¹ᵁ U).toScheme ⟶ (V.1.ι ⁻¹ᵁ U).toScheme)
-    (hτ : τ ≫ (V.1.ι ⁻¹ᵁ U).ι = ((S.fromSpecStalk s) ⁻¹ᵁ U).ι ≫ stalkπ S s V)
+    (τ : ((S.fromSpecStalk s) ⁻¹ᵁ U).toScheme ⟶ (V.val.ι ⁻¹ᵁ U).toScheme)
+    (hτ : τ ≫ (V.val.ι ⁻¹ᵁ U).ι = ((S.fromSpecStalk s) ⁻¹ᵁ U).ι ≫ stalkπ S s V)
     (e : (Over.pullback τ).obj A ≅ (Over.pullback τ).obj B) :
-    ∃ (V' : AffineNeighborhood S s) (h : V'.1 ≤ V.1)
-      (τ' : ((S.fromSpecStalk s) ⁻¹ᵁ U).toScheme ⟶ (V'.1.ι ⁻¹ᵁ U).toScheme)
-      (v : (V'.1.ι ⁻¹ᵁ U).toScheme ⟶ (V.1.ι ⁻¹ᵁ U).toScheme),
-      τ' ≫ (V'.1.ι ⁻¹ᵁ U).ι = ((S.fromSpecStalk s) ⁻¹ᵁ U).ι ≫ stalkπ S s V' ∧
-      v ≫ (V.1.ι ⁻¹ᵁ U).ι = (V'.1.ι ⁻¹ᵁ U).ι ≫ S.homOfLE h ∧
+    ∃ (V' : AffineNeighborhood S s) (h : V'.val ≤ V.val)
+      (τ' : ((S.fromSpecStalk s) ⁻¹ᵁ U).toScheme ⟶ (V'.val.ι ⁻¹ᵁ U).toScheme)
+      (v : (V'.val.ι ⁻¹ᵁ U).toScheme ⟶ (V.val.ι ⁻¹ᵁ U).toScheme),
+      τ' ≫ (V'.val.ι ⁻¹ᵁ U).ι = ((S.fromSpecStalk s) ⁻¹ᵁ U).ι ≫ stalkπ S s V' ∧
+      v ≫ (V.val.ι ⁻¹ᵁ U).ι = (V'.val.ι ⁻¹ᵁ U).ι ≫ S.homOfLE h ∧
       τ' ≫ v = τ ∧
       ∃ (ε : (Over.pullback v).obj A ≅ (Over.pullback v).obj B)
         (N₁ : (Over.pullback τ').obj ((Over.pullback v).obj A) ≅ (Over.pullback τ).obj A)
@@ -2546,7 +2544,7 @@ private lemma exists_overlap_descent
           pullback.fst (pullback.snd B.hom v) τ' ≫ pullback.fst B.hom v ∧
         N₁.inv ≫ (Over.pullback τ').map ε.hom ≫ N₂.hom = e.hom := by
   have hτeq : τ = (affineNeighborhoodOverlapCone S U s).π.app V := by
-    apply (cancel_mono (V.1.ι ⁻¹ᵁ U).ι).1
+    apply (cancel_mono (V.val.ι ⁻¹ᵁ U).ι).1
     rw [hτ]
     exact (Scheme.Hom.resLE_comp_ι _ _).symm
   subst hτeq
@@ -2577,74 +2575,74 @@ private lemma exists_neighborhoodModel_of_glueingData
         pullback.fst XO.hom ((S.fromSpecStalk s) ∣_ U) ≫ jU := by
   classical
   obtain ⟨V₀, Y₀, hY₀, ⟨eY⟩⟩ := exists_affineNeighborhood_model' S s YO hYO
-  obtain ⟨τ₀, hτ₀⟩ : ∃ τ : ((S.fromSpecStalk s) ⁻¹ᵁ U).toScheme ⟶ (V₀.1.ι ⁻¹ᵁ U).toScheme,
-      τ ≫ (V₀.1.ι ⁻¹ᵁ U).ι = ((S.fromSpecStalk s) ⁻¹ᵁ U).ι ≫ stalkπ S s V₀ :=
+  obtain ⟨τ₀, hτ₀⟩ : ∃ τ : ((S.fromSpecStalk s) ⁻¹ᵁ U).toScheme ⟶ (V₀.val.ι ⁻¹ᵁ U).toScheme,
+      τ ≫ (V₀.val.ι ⁻¹ᵁ U).ι = ((S.fromSpecStalk s) ⁻¹ᵁ U).ι ≫ stalkπ S s V₀ :=
     ⟨(affineNeighborhoodOverlapCone S U s).π.app V₀, Scheme.Hom.resLE_comp_ι _ _⟩
-  have hτ₀q : τ₀ ≫ (V₀.1.ι ∣_ U) = (S.fromSpecStalk s) ∣_ U :=
+  have hτ₀q : τ₀ ≫ (V₀.val.ι ∣_ U) = (S.fromSpecStalk s) ∣_ U :=
     comp_restrict_of_comp_ι_stalk S U s V₀ τ₀ hτ₀
-  let α : (Over.pullback τ₀).obj ((Over.pullback (V₀.1.ι ∣_ U)).obj XO) ≅
+  let α : (Over.pullback τ₀).obj ((Over.pullback (V₀.val.ι ∣_ U)).obj XO) ≅
       (Over.pullback ((S.fromSpecStalk s) ∣_ U)).obj XO :=
-    nestedPullbackIso τ₀ (V₀.1.ι ∣_ U) ((S.fromSpecStalk s) ∣_ U) hτ₀q XO
+    nestedPullbackIso τ₀ (V₀.val.ι ∣_ U) ((S.fromSpecStalk s) ∣_ U) hτ₀q XO
   let β : (Over.pullback (((S.fromSpecStalk s) ⁻¹ᵁ U).ι)).obj YO ≅
-      (Over.pullback τ₀).obj ((Over.pullback (V₀.1.ι ⁻¹ᵁ U).ι).obj Y₀) :=
+      (Over.pullback τ₀).obj ((Over.pullback (V₀.val.ι ⁻¹ᵁ U).ι).obj Y₀) :=
     (Over.pullback (((S.fromSpecStalk s) ⁻¹ᵁ U).ι)).mapIso eY ≪≫
       nestedPullbackIso (((S.fromSpecStalk s) ⁻¹ᵁ U).ι) (stalkπ S s V₀)
         ((((S.fromSpecStalk s) ⁻¹ᵁ U).ι) ≫ stalkπ S s V₀) rfl Y₀ ≪≫
-      (nestedPullbackIso τ₀ ((V₀.1.ι ⁻¹ᵁ U).ι)
+      (nestedPullbackIso τ₀ ((V₀.val.ι ⁻¹ᵁ U).ι)
         ((((S.fromSpecStalk s) ⁻¹ᵁ U).ι) ≫ stalkπ S s V₀) hτ₀ Y₀).symm
   obtain ⟨V₁, hWV₀, τ₁, v, hτ₁, hv, hτv, ε, N₁, N₂, hN₁, hN₂, hcomp⟩ :=
     exists_overlap_descent S U s hU V₀
-      ((Over.pullback (V₀.1.ι ∣_ U)).obj XO) ((Over.pullback (V₀.1.ι ⁻¹ᵁ U).ι).obj Y₀)
+      ((Over.pullback (V₀.val.ι ∣_ U)).obj XO) ((Over.pullback (V₀.val.ι ⁻¹ᵁ U).ι).obj Y₀)
       (finitePresentation_pullback _ XO hXO) (finitePresentation_pullback _ Y₀ hY₀)
       τ₀ hτ₀ (α ≪≫ c ≪≫ β)
   rw [nestedPullbackIso_eq_of_fst τ₁ v τ₀ hτv _ N₁ hN₁,
     nestedPullbackIso_eq_of_fst τ₁ v τ₀ hτv _ N₂ hN₂] at hcomp
-  have hvq : v ≫ (V₀.1.ι ∣_ U) = V₁.1.ι ∣_ U := comp_restrict_of_comp_ι_le S U hWV₀ v hv
-  have hτ₁q : τ₁ ≫ (V₁.1.ι ∣_ U) = (S.fromSpecStalk s) ∣_ U :=
+  have hvq : v ≫ (V₀.val.ι ∣_ U) = V₁.val.ι ∣_ U := comp_restrict_of_comp_ι_le S U hWV₀ v hv
+  have hτ₁q : τ₁ ≫ (V₁.val.ι ∣_ U) = (S.fromSpecStalk s) ∣_ U :=
     comp_restrict_of_comp_ι_stalk S U s V₁ τ₁ hτ₁
-  let YW : Over V₁.1.toScheme := (Over.pullback (S.homOfLE hWV₀)).obj Y₀
+  let YW : Over V₁.val.toScheme := (Over.pullback (S.homOfLE hWV₀)).obj Y₀
   have hYW : FinitePresentation YW.hom := finitePresentation_pullback _ Y₀ hY₀
-  let a' : (Over.pullback (V₁.1.ι ∣_ U)).obj XO ≅
-      (Over.pullback v).obj ((Over.pullback (V₀.1.ι ∣_ U)).obj XO) :=
-    (nestedPullbackIso v (V₀.1.ι ∣_ U) (V₁.1.ι ∣_ U) hvq XO).symm
-  let b' : (Over.pullback (V₁.1.ι ⁻¹ᵁ U).ι).obj YW ≅
-      (Over.pullback v).obj ((Over.pullback (V₀.1.ι ⁻¹ᵁ U).ι).obj Y₀) :=
-    nestedPullbackIso ((V₁.1.ι ⁻¹ᵁ U).ι) (S.homOfLE hWV₀)
-      (((V₁.1.ι ⁻¹ᵁ U).ι) ≫ S.homOfLE hWV₀) rfl Y₀ ≪≫
-    (nestedPullbackIso v ((V₀.1.ι ⁻¹ᵁ U).ι) (((V₁.1.ι ⁻¹ᵁ U).ι) ≫ S.homOfLE hWV₀) hv Y₀).symm
+  let a' : (Over.pullback (V₁.val.ι ∣_ U)).obj XO ≅
+      (Over.pullback v).obj ((Over.pullback (V₀.val.ι ∣_ U)).obj XO) :=
+    (nestedPullbackIso v (V₀.val.ι ∣_ U) (V₁.val.ι ∣_ U) hvq XO).symm
+  let b' : (Over.pullback (V₁.val.ι ⁻¹ᵁ U).ι).obj YW ≅
+      (Over.pullback v).obj ((Over.pullback (V₀.val.ι ⁻¹ᵁ U).ι).obj Y₀) :=
+    nestedPullbackIso ((V₁.val.ι ⁻¹ᵁ U).ι) (S.homOfLE hWV₀)
+      (((V₁.val.ι ⁻¹ᵁ U).ι) ≫ S.homOfLE hWV₀) rfl Y₀ ≪≫
+    (nestedPullbackIso v ((V₀.val.ι ⁻¹ᵁ U).ι) (((V₁.val.ι ⁻¹ᵁ U).ι) ≫ S.homOfLE hWV₀) hv Y₀).symm
   obtain ⟨H, jX, jY, hcartX, hcartY, hglue⟩ :=
-    exists_gluing_of_overlap_iso_on_sup U V₁.1 XO YW (a' ≪≫ ε ≪≫ b'.symm)
-  let O : (U ⊔ V₁.1 : S.Opens).toScheme.OpenCover.{u} :=
+    exists_gluing_of_overlap_iso_on_sup U V₁.val XO YW (a' ≪≫ ε ≪≫ b'.symm)
+  let O : (U ⊔ V₁.val : S.Opens).toScheme.OpenCover.{u} :=
     { I₀ := ULift.{u} Bool
       X := fun b => match b with
         | ⟨true⟩ => U.toScheme
-        | ⟨false⟩ => V₁.1.toScheme
+        | ⟨false⟩ => V₁.val.toScheme
       f := fun b => match b with
-        | ⟨true⟩ => S.homOfLE (le_sup_left : U ≤ U ⊔ V₁.1)
-        | ⟨false⟩ => S.homOfLE (le_sup_right : V₁.1 ≤ U ⊔ V₁.1)
+        | ⟨true⟩ => S.homOfLE (le_sup_left : U ≤ U ⊔ V₁.val)
+        | ⟨false⟩ => S.homOfLE (le_sup_right : V₁.val ≤ U ⊔ V₁.val)
       mem₀ := by
         rw [Scheme.presieve₀_mem_precoverage_iff]
         constructor
         · intro x
-          rcases x.2 with hx | hx
-          · exact ⟨⟨true⟩, ⟨x.1, hx⟩,
-              Subtype.ext (Scheme.homOfLE_apply (le_sup_left : U ≤ U ⊔ V₁.1) _)⟩
-          · exact ⟨⟨false⟩, ⟨x.1, hx⟩,
-              Subtype.ext (Scheme.homOfLE_apply (le_sup_right : V₁.1 ≤ U ⊔ V₁.1) _)⟩
+          rcases x.property with hx | hx
+          · exact ⟨⟨true⟩, ⟨x.val, hx⟩,
+              Subtype.ext (Scheme.homOfLE_apply (le_sup_left : U ≤ U ⊔ V₁.val) _)⟩
+          · exact ⟨⟨false⟩, ⟨x.val, hx⟩,
+              Subtype.ext (Scheme.homOfLE_apply (le_sup_right : V₁.val ≤ U ⊔ V₁.val) _)⟩
         · rintro ⟨b⟩
           cases b <;> exact inferInstance }
   have hfp : ∀ b : O.I₀, FinitePresentation (O.pullbackHom H.hom b) := by
     rintro ⟨b⟩
     cases b
-    · show FinitePresentation (pullback.snd H.hom
-        (S.homOfLE (le_sup_right : V₁.1 ≤ U ⊔ V₁.1)))
+    · change FinitePresentation (pullback.snd H.hom
+        (S.homOfLE (le_sup_right : V₁.val ≤ U ⊔ V₁.val)))
       rw [← hcartY.isoPullback_inv_snd]
       have : LocallyOfFinitePresentation YW.hom := hYW.1
       have : QuasiCompact YW.hom := hYW.2.1
       have : QuasiSeparated YW.hom := hYW.2.2
       exact ⟨inferInstance, inferInstance, inferInstance⟩
-    · show FinitePresentation (pullback.snd H.hom
-        (S.homOfLE (le_sup_left : U ≤ U ⊔ V₁.1)))
+    · change FinitePresentation (pullback.snd H.hom
+        (S.homOfLE (le_sup_left : U ≤ U ⊔ V₁.val)))
       rw [← hcartX.isoPullback_inv_snd]
       have : LocallyOfFinitePresentation XO.hom := hXO.1
       have : QuasiCompact XO.hom := hXO.2.1
@@ -2653,7 +2651,7 @@ private lemma exists_neighborhoodModel_of_glueingData
   have hFp : FinitePresentation H.hom :=
     finitePresentation_of_openCover H.hom O hfp
   let M : FinitePresentationNeighborhoodModel S U s :=
-    { neighborhood := ⟨U ⊔ V₁.1, le_sup_left, Or.inr V₁.2.2⟩
+    { neighborhood := ⟨U ⊔ V₁.val, le_sup_left, Or.inr V₁.property.2⟩
       source := H.left
       hom := H.hom
       finitePresentation := hFp }
@@ -2685,14 +2683,14 @@ private lemma exists_neighborhoodModel_of_glueingData
   have : Mono (pullback.fst Y₀.hom (S.homOfLE hWV₀)) :=
     (IsPullback.of_hasPullback _ _).mono_fst_of_mono
   have hβ : β.hom.left ≫
-      pullback.fst ((Over.pullback (V₀.1.ι ⁻¹ᵁ U).ι).obj Y₀).hom τ₀ ≫
-        pullback.fst Y₀.hom ((V₀.1.ι ⁻¹ᵁ U).ι) =
+      pullback.fst ((Over.pullback (V₀.val.ι ⁻¹ᵁ U).ι).obj Y₀).hom τ₀ ≫
+        pullback.fst Y₀.hom ((V₀.val.ι ⁻¹ᵁ U).ι) =
       pullback.fst YO.hom (((S.fromSpecStalk s) ⁻¹ᵁ U).ι) ≫ zL ≫
         pullback.fst Y₀.hom (S.homOfLE hWV₀) := by
-    have hn : (nestedPullbackIso τ₀ ((V₀.1.ι ⁻¹ᵁ U).ι)
+    have hn : (nestedPullbackIso τ₀ ((V₀.val.ι ⁻¹ᵁ U).ι)
         ((((S.fromSpecStalk s) ⁻¹ᵁ U).ι) ≫ stalkπ S s V₀) hτ₀ Y₀).inv.left ≫
-        pullback.fst ((Over.pullback (V₀.1.ι ⁻¹ᵁ U).ι).obj Y₀).hom τ₀ ≫
-          pullback.fst Y₀.hom ((V₀.1.ι ⁻¹ᵁ U).ι) =
+        pullback.fst ((Over.pullback (V₀.val.ι ⁻¹ᵁ U).ι).obj Y₀).hom τ₀ ≫
+          pullback.fst Y₀.hom ((V₀.val.ι ⁻¹ᵁ U).ι) =
         pullback.fst Y₀.hom ((((S.fromSpecStalk s) ⁻¹ᵁ U).ι) ≫ stalkπ S s V₀) :=
       nestedPullbackIso_inv_fst _ _ _ _ _
     have hm : ((Over.pullback (((S.fromSpecStalk s) ⁻¹ᵁ U).ι)).map eY.hom).left ≫
@@ -2706,28 +2704,28 @@ private lemma exists_neighborhoodModel_of_glueingData
     rw [hn, nestedPullbackIso_fst (((S.fromSpecStalk s) ⁻¹ᵁ U).ι) (stalkπ S s V₀)
       ((((S.fromSpecStalk s) ⁻¹ᵁ U).ι) ≫ stalkπ S s V₀) rfl Y₀, reassoc_of% hm, hzL]
   have hb : b'.hom.left ≫
-      pullback.fst ((Over.pullback (V₀.1.ι ⁻¹ᵁ U).ι).obj Y₀).hom v ≫
-        pullback.fst Y₀.hom ((V₀.1.ι ⁻¹ᵁ U).ι) =
-      pullback.fst YW.hom ((V₁.1.ι ⁻¹ᵁ U).ι) ≫ pullback.fst Y₀.hom (S.homOfLE hWV₀) := by
-    have hn : (nestedPullbackIso v ((V₀.1.ι ⁻¹ᵁ U).ι)
-        (((V₁.1.ι ⁻¹ᵁ U).ι) ≫ S.homOfLE hWV₀) hv Y₀).inv.left ≫
-        pullback.fst ((Over.pullback (V₀.1.ι ⁻¹ᵁ U).ι).obj Y₀).hom v ≫
-          pullback.fst Y₀.hom ((V₀.1.ι ⁻¹ᵁ U).ι) =
-        pullback.fst Y₀.hom (((V₁.1.ι ⁻¹ᵁ U).ι) ≫ S.homOfLE hWV₀) :=
+      pullback.fst ((Over.pullback (V₀.val.ι ⁻¹ᵁ U).ι).obj Y₀).hom v ≫
+        pullback.fst Y₀.hom ((V₀.val.ι ⁻¹ᵁ U).ι) =
+      pullback.fst YW.hom ((V₁.val.ι ⁻¹ᵁ U).ι) ≫ pullback.fst Y₀.hom (S.homOfLE hWV₀) := by
+    have hn : (nestedPullbackIso v ((V₀.val.ι ⁻¹ᵁ U).ι)
+        (((V₁.val.ι ⁻¹ᵁ U).ι) ≫ S.homOfLE hWV₀) hv Y₀).inv.left ≫
+        pullback.fst ((Over.pullback (V₀.val.ι ⁻¹ᵁ U).ι).obj Y₀).hom v ≫
+          pullback.fst Y₀.hom ((V₀.val.ι ⁻¹ᵁ U).ι) =
+        pullback.fst Y₀.hom (((V₁.val.ι ⁻¹ᵁ U).ι) ≫ S.homOfLE hWV₀) :=
       nestedPullbackIso_inv_fst _ _ _ _ _
     dsimp only [b']
     simp only [Iso.trans_hom, Iso.symm_hom, Over.comp_left, Category.assoc]
-    rw [hn, nestedPullbackIso_fst ((V₁.1.ι ⁻¹ᵁ U).ι) (S.homOfLE hWV₀)
-      (((V₁.1.ι ⁻¹ᵁ U).ι) ≫ S.homOfLE hWV₀) rfl Y₀]
+    rw [hn, nestedPullbackIso_fst ((V₁.val.ι ⁻¹ᵁ U).ι) (S.homOfLE hWV₀)
+      (((V₁.val.ι ⁻¹ᵁ U).ι) ≫ S.homOfLE hWV₀) rfl Y₀]
     rfl
   exact gluing_compatibility_of_descended_map
     τ₁ v τ₀ hτv
-    (V₁.1.ι ∣_ U) ((S.fromSpecStalk s) ∣_ U) hτ₁q
-    (((S.fromSpecStalk s) ⁻¹ᵁ U).ι) ((V₁.1.ι ⁻¹ᵁ U).ι)
-    XO ((Over.pullback (V₀.1.ι ∣_ U)).obj XO)
-    ((Over.pullback (V₀.1.ι ⁻¹ᵁ U).ι).obj Y₀) YO YW
-    (pullback.fst XO.hom (V₀.1.ι ∣_ U))
-    (pullback.fst Y₀.hom ((V₀.1.ι ⁻¹ᵁ U).ι))
+    (V₁.val.ι ∣_ U) ((S.fromSpecStalk s) ∣_ U) hτ₁q
+    (((S.fromSpecStalk s) ⁻¹ᵁ U).ι) ((V₁.val.ι ⁻¹ᵁ U).ι)
+    XO ((Over.pullback (V₀.val.ι ∣_ U)).obj XO)
+    ((Over.pullback (V₀.val.ι ⁻¹ᵁ U).ι).obj Y₀) YO YW
+    (pullback.fst XO.hom (V₀.val.ι ∣_ U))
+    (pullback.fst Y₀.hom ((V₀.val.ι ⁻¹ᵁ U).ι))
     (pullback.fst Y₀.hom (S.homOfLE hWV₀)) zL
     α β c.hom a' b' ε.hom
     (nestedPullbackIso_fst _ _ _ _ _) hβ
@@ -2746,10 +2744,10 @@ private lemma restrict_comp_eq_of {X Y Z T W : Scheme.{u}} (f : X ⟶ Z) (j : Y 
 
 private lemma exists_eventually_eq_restriction
     (S : Scheme.{u}) (s : S) (V : AffineNeighborhood S s)
-    (X Y : Over V.1.toScheme) (hX : FinitePresentation X.hom)
+    (X Y : Over V.val.toScheme) (hX : FinitePresentation X.hom)
     (hY : FinitePresentation Y.hom) (f g : X ⟶ Y)
     (hfg : (Over.pullback (stalkπ S s V)).map f = (Over.pullback (stalkπ S s V)).map g) :
-    ∃ (V' : AffineNeighborhood S s) (h : V'.1 ≤ V.1),
+    ∃ (V' : AffineNeighborhood S s) (h : V'.val ≤ V.val),
       (Over.pullback (S.homOfLE h)).map f = (Over.pullback (S.homOfLE h)).map g := by
   obtain ⟨V', e, he⟩ := eventually_eq_affineNeighborhood_morphism S s V X Y hX hY f g hfg
   exact ⟨V', leOfHom e, he⟩
@@ -2793,8 +2791,8 @@ private lemma exists_restriction_eq_of_map_eq
       m.hom.left ≫ pullback.fst N.hom N.localBase) h2).trans e2)
   obtain ⟨V, hVMN⟩ := exists_affineNeighborhood_le S s
     (M.neighborhood.V ⊓ N.neighborhood.V) ⟨M.neighborhood.mem_V, N.neighborhood.mem_V⟩
-  have hVM : V.1 ≤ M.neighborhood.V := hVMN.trans inf_le_left
-  have hVN : V.1 ≤ N.neighborhood.V := hVMN.trans inf_le_right
+  have hVM : V.val ≤ M.neighborhood.V := hVMN.trans inf_le_left
+  have hVN : V.val ≤ N.neighborhood.V := hVMN.trans inf_le_right
   have hbase : S.homOfLE hVM ≫ S.homOfLE g.base_le = S.homOfLE hVN :=
     S.homOfLE_homOfLE _ _
   have hbase' : S.homOfLE hVM ≫ S.homOfLE g'.base_le = S.homOfLE hVN :=
@@ -2846,7 +2844,7 @@ private lemma exists_restriction_eq_of_map_eq
     ((Over.pullback (S.homOfLE hVN)).obj (Over.mk N.hom))
     (finitePresentation_pullback _ _ M.finitePresentation)
     (finitePresentation_pullback _ _ N.finitePresentation) gV g'V hbc
-  have hV'M : V'.1 ≤ M.neighborhood.V := hV'V.trans hVM
+  have hV'M : V'.val ≤ M.neighborhood.V := hV'V.trans hVM
   have hV' : pullback.fst M.hom (S.homOfLE hV'V ≫ S.homOfLE hVM) ≫ g.left =
       pullback.fst M.hom (S.homOfLE hV'V ≫ S.homOfLE hVM) ≫ g'.left := by
     have e1 : ((Over.pullback (S.homOfLE hV'V)).map gV).left ≫
@@ -2869,30 +2867,30 @@ private lemma exists_restriction_eq_of_map_eq
     simp only [Category.assoc] at key2
     exact (cancel_epi (pullbackLeftPullbackSndIso M.hom (S.homOfLE hVM)
       (S.homOfLE hV'V)).hom).1 key2
-  have hmem : s ∈ U ⊔ V'.1 := Or.inr V'.2.2
-  have hV''M : U ⊔ V'.1 ≤ M.neighborhood.V := sup_le M.neighborhood.le_V hV'M
-  refine ⟨M.restrictNeighborhood ⟨U ⊔ V'.1, le_sup_left, hmem⟩ hV''M,
+  have hmem : s ∈ U ⊔ V'.val := Or.inr V'.property.2
+  have hV''M : U ⊔ V'.val ≤ M.neighborhood.V := sup_le M.neighborhood.le_V hV'M
+  refine ⟨M.restrictNeighborhood ⟨U ⊔ V'.val, le_sup_left, hmem⟩ hV''M,
     M.restrictNeighborhoodHom _ hV''M, M.restrictNeighborhoodHom_mem _ hV''M, ?_⟩
   apply FinitePresentationNeighborhoodModel.Hom.ext
-  show pullback.fst M.hom (S.homOfLE hV''M) ≫ g.left =
+  change pullback.fst M.hom (S.homOfLE hV''M) ≫ g.left =
     pullback.fst M.hom (S.homOfLE hV''M) ≫ g'.left
   refine hom_ext_of_range_union
     (pullback.fst (pullback.snd M.hom (S.homOfLE hV''M))
-      (S.homOfLE (le_sup_left : U ≤ U ⊔ V'.1)))
+      (S.homOfLE (le_sup_left : U ≤ U ⊔ V'.val)))
     (pullback.fst (pullback.snd M.hom (S.homOfLE hV''M))
-      (S.homOfLE (le_sup_right : V'.1 ≤ U ⊔ V'.1))) ?_ ?_ ?_
+      (S.homOfLE (le_sup_right : V'.val ≤ U ⊔ V'.val))) ?_ ?_ ?_
   · rw [IsOpenImmersion.range_pullbackFst, IsOpenImmersion.range_pullbackFst,
       Scheme.opensRange_homOfLE, Scheme.opensRange_homOfLE]
     apply Set.eq_univ_of_forall
     intro x
-    rcases (pullback.snd M.hom (S.homOfLE hV''M) x).2 with hx | hx
+    rcases (pullback.snd M.hom (S.homOfLE hV''M) x).property with hx | hx
     · exact Or.inl hx
     · exact Or.inr hx
   · exact restrict_comp_eq_of M.hom (S.homOfLE hV''M)
-      (S.homOfLE (le_sup_left : U ≤ U ⊔ V'.1)) (S.homOfLE M.neighborhood.le_V)
+      (S.homOfLE (le_sup_left : U ≤ U ⊔ V'.val)) (S.homOfLE M.neighborhood.le_V)
       (S.homOfLE_homOfLE _ _) g.left g'.left hi
   · exact restrict_comp_eq_of M.hom (S.homOfLE hV''M)
-      (S.homOfLE (le_sup_right : V'.1 ≤ U ⊔ V'.1)) (S.homOfLE hV'V ≫ S.homOfLE hVM)
+      (S.homOfLE (le_sup_right : V'.val ≤ U ⊔ V'.val)) (S.homOfLE hV'V ≫ S.homOfLE hVM)
       ((S.homOfLE_homOfLE _ _).trans (S.homOfLE_homOfLE _ _).symm) g.left g'.left hV'
 
 /-- The canonical comparison from the restriction of `f` along `m` to its restriction along
@@ -2925,18 +2923,18 @@ private lemma doubleRestrictLift_fst {X Y Z T : Scheme.{u}} (f : X ⟶ Z) (j : Y
 
 private lemma exists_eventually_eq_overlap_restriction
     (S : Scheme.{u}) (U : S.Opens) (s : S) (hU : IsRetrocompact (U : Set S))
-    (V : AffineNeighborhood S s) (X Y : Over (V.1.ι ⁻¹ᵁ U).toScheme)
+    (V : AffineNeighborhood S s) (X Y : Over (V.val.ι ⁻¹ᵁ U).toScheme)
     (hX : FinitePresentation X.hom)
     (hY : FinitePresentation Y.hom) (m₁ m₂ : X ⟶ Y)
-    (τ : ((S.fromSpecStalk s) ⁻¹ᵁ U).toScheme ⟶ (V.1.ι ⁻¹ᵁ U).toScheme)
-    (hτ : τ ≫ (V.1.ι ⁻¹ᵁ U).ι = ((S.fromSpecStalk s) ⁻¹ᵁ U).ι ≫ stalkπ S s V)
+    (τ : ((S.fromSpecStalk s) ⁻¹ᵁ U).toScheme ⟶ (V.val.ι ⁻¹ᵁ U).toScheme)
+    (hτ : τ ≫ (V.val.ι ⁻¹ᵁ U).ι = ((S.fromSpecStalk s) ⁻¹ᵁ U).ι ≫ stalkπ S s V)
     (hm : (Over.pullback τ).map m₁ = (Over.pullback τ).map m₂) :
-    ∃ (V' : AffineNeighborhood S s) (h : V'.1 ≤ V.1)
-      (v : (V'.1.ι ⁻¹ᵁ U).toScheme ⟶ (V.1.ι ⁻¹ᵁ U).toScheme),
-      v ≫ (V.1.ι ⁻¹ᵁ U).ι = (V'.1.ι ⁻¹ᵁ U).ι ≫ S.homOfLE h ∧
+    ∃ (V' : AffineNeighborhood S s) (h : V'.val ≤ V.val)
+      (v : (V'.val.ι ⁻¹ᵁ U).toScheme ⟶ (V.val.ι ⁻¹ᵁ U).toScheme),
+      v ≫ (V.val.ι ⁻¹ᵁ U).ι = (V'.val.ι ⁻¹ᵁ U).ι ≫ S.homOfLE h ∧
       (Over.pullback v).map m₁ = (Over.pullback v).map m₂ := by
   have hτeq : τ = (affineNeighborhoodOverlapCone S U s).π.app V := by
-    apply (cancel_mono (V.1.ι ⁻¹ᵁ U).ι).1
+    apply (cancel_mono (V.val.ι ⁻¹ᵁ U).ι).1
     rw [hτ]
     exact (Scheme.Hom.resLE_comp_ι _ _).symm
   subst hτeq
@@ -2978,10 +2976,10 @@ private lemma glue_cond_of_range_inter {X Y A B T : Scheme.{u}} (p : A ⟶ X) (q
 
 private lemma exists_morphism_after_restriction
     (S : Scheme.{u}) (s : S) (V : AffineNeighborhood S s)
-    (X Y : Over V.1.toScheme) (hX : FinitePresentation X.hom)
+    (X Y : Over V.val.toScheme) (hX : FinitePresentation X.hom)
     (hY : FinitePresentation Y.hom)
     (m : (Over.pullback (stalkπ S s V)).obj X ⟶ (Over.pullback (stalkπ S s V)).obj Y) :
-    ∃ (V' : AffineNeighborhood S s) (h : V'.1 ≤ V.1)
+    ∃ (V' : AffineNeighborhood S s) (h : V'.val ≤ V.val)
       (g : (Over.pullback (S.homOfLE h)).obj X ⟶ (Over.pullback (S.homOfLE h)).obj Y)
       (α : (Over.pullback (stalkπ S s V')).obj ((Over.pullback (S.homOfLE h)).obj X) ≅
         (Over.pullback (stalkπ S s V)).obj X)
@@ -3077,9 +3075,9 @@ private lemma exists_local_descent
     (M N : FinitePresentationNeighborhoodModel S U s)
     (aL : pullback M.hom M.localBase ⟶ N.source)
     (haL : aL ≫ N.hom = pullback.snd M.hom M.localBase ≫ N.localBase)
-    (V : AffineNeighborhood S s) (hVM : V.1 ≤ M.neighborhood.V)
-    (hVN : V.1 ≤ N.neighborhood.V) :
-    ∃ (V' : AffineNeighborhood S s) (h : V'.1 ≤ V.1)
+    (V : AffineNeighborhood S s) (hVM : V.val ≤ M.neighborhood.V)
+    (hVN : V.val ≤ N.neighborhood.V) :
+    ∃ (V' : AffineNeighborhood S s) (h : V'.val ≤ V.val)
       (b : pullback M.hom (S.homOfLE (h.trans hVM)) ⟶ N.source),
       b ≫ N.hom = pullback.snd M.hom (S.homOfLE (h.trans hVM)) ≫
           S.homOfLE (h.trans hVN) ∧
@@ -3102,8 +3100,8 @@ private lemma exists_local_descent
     (finitePresentation_pullback _ _ M.finitePresentation)
     (finitePresentation_pullback _ _ N.finitePresentation)
     (nM.hom ≫ kL ≫ nN.inv)
-  have hV'M : V'.1 ≤ M.neighborhood.V := h.trans hVM
-  have hV'N : V'.1 ≤ N.neighborhood.V := h.trans hVN
+  have hV'M : V'.val ≤ M.neighborhood.V := h.trans hVM
+  have hV'N : V'.val ≤ N.neighborhood.V := h.trans hVN
   have hα' : α.hom.left ≫ pullback.fst (pullback.snd M.hom (S.homOfLE hVM))
       (stalkπ S s V) =
       pullback.fst (pullback.snd (pullback.snd M.hom (S.homOfLE hVM)) (S.homOfLE h))
@@ -3274,45 +3272,45 @@ private lemma exists_overlap_agreement
       M.overlapIso.hom.hom.left ≫
         pullback.fst (pullback.snd M.hom M.localBase)
           (((S.fromSpecStalk s) ⁻¹ᵁ U).ι) ≫ aLm)
-    (V' : AffineNeighborhood S s) (hV'M : V'.1 ≤ M.neighborhood.V)
-    (hV'N : V'.1 ≤ N.neighborhood.V)
+    (V' : AffineNeighborhood S s) (hV'M : V'.val ≤ M.neighborhood.V)
+    (hV'N : V'.val ≤ N.neighborhood.V)
     (b : pullback M.hom (S.homOfLE hV'M) ⟶ N.source)
     (hbN : b ≫ N.hom = pullback.snd M.hom (S.homOfLE hV'M) ≫ S.homOfLE hV'N)
     (hDESC : restrictLift M.hom (S.homOfLE hV'M) (stalkπ S s V') M.localBase
       (localBase_eq_stalkπ_comp S U s M V' hV'M) ≫ b = aLm) :
-    ∃ (W : AffineNeighborhood S s) (hWV' : W.1 ≤ V'.1)
-      (cU : pullback M.hom ((W.1.ι ⁻¹ᵁ U).ι ≫ S.homOfLE (hWV'.trans hV'M)) ⟶
+    ∃ (W : AffineNeighborhood S s) (hWV' : W.val ≤ V'.val)
+      (cU : pullback M.hom ((W.val.ι ⁻¹ᵁ U).ι ≫ S.homOfLE (hWV'.trans hV'M)) ⟶
         pullback M.hom (S.homOfLE M.neighborhood.le_V))
-      (cV : pullback M.hom ((W.1.ι ⁻¹ᵁ U).ι ≫ S.homOfLE (hWV'.trans hV'M)) ⟶
+      (cV : pullback M.hom ((W.val.ι ⁻¹ᵁ U).ι ≫ S.homOfLE (hWV'.trans hV'M)) ⟶
         pullback M.hom (S.homOfLE hV'M)),
       cU ≫ pullback.fst M.hom (S.homOfLE M.neighborhood.le_V) =
-        pullback.fst M.hom ((W.1.ι ⁻¹ᵁ U).ι ≫ S.homOfLE (hWV'.trans hV'M)) ∧
+        pullback.fst M.hom ((W.val.ι ⁻¹ᵁ U).ι ≫ S.homOfLE (hWV'.trans hV'M)) ∧
       cV ≫ pullback.fst M.hom (S.homOfLE hV'M) =
-        pullback.fst M.hom ((W.1.ι ⁻¹ᵁ U).ι ≫ S.homOfLE (hWV'.trans hV'M)) ∧
+        pullback.fst M.hom ((W.val.ι ⁻¹ᵁ U).ι ≫ S.homOfLE (hWV'.trans hV'M)) ∧
       cU ≫ aU = cV ≫ b := by
   classical
   have : Mono M.localBase := mono_of_mono_fac M.localBase_fac
-  obtain ⟨τ, hτ⟩ : ∃ τ : ((S.fromSpecStalk s) ⁻¹ᵁ U).toScheme ⟶ (V'.1.ι ⁻¹ᵁ U).toScheme,
-      τ ≫ (V'.1.ι ⁻¹ᵁ U).ι = ((S.fromSpecStalk s) ⁻¹ᵁ U).ι ≫ stalkπ S s V' :=
+  obtain ⟨τ, hτ⟩ : ∃ τ : ((S.fromSpecStalk s) ⁻¹ᵁ U).toScheme ⟶ (V'.val.ι ⁻¹ᵁ U).toScheme,
+      τ ≫ (V'.val.ι ⁻¹ᵁ U).ι = ((S.fromSpecStalk s) ⁻¹ᵁ U).ι ≫ stalkπ S s V' :=
     ⟨(affineNeighborhoodOverlapCone S U s).π.app V', Scheme.Hom.resLE_comp_ι _ _⟩
-  have hτU : τ ≫ (V'.1.ι ∣_ U) = (S.fromSpecStalk s) ∣_ U :=
+  have hτU : τ ≫ (V'.val.ι ∣_ U) = (S.fromSpecStalk s) ∣_ U :=
     comp_restrict_of_comp_ι_stalk S U s V' τ hτ
   -- the inclusions of the overlap into the two neighbourhoods
-  have hρMU : (V'.1.ι ∣_ U) ≫ S.homOfLE M.neighborhood.le_V =
-      (V'.1.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M := by
+  have hρMU : (V'.val.ι ∣_ U) ≫ S.homOfLE M.neighborhood.le_V =
+      (V'.val.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M := by
     apply (cancel_mono M.neighborhood.V.ι).1
     rw [Category.assoc, Category.assoc, Scheme.homOfLE_ι, Scheme.homOfLE_ι,
       morphismRestrict_ι]
-  have hρNU : (V'.1.ι ∣_ U) ≫ S.homOfLE N.neighborhood.le_V =
-      (V'.1.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'N := by
+  have hρNU : (V'.val.ι ∣_ U) ≫ S.homOfLE N.neighborhood.le_V =
+      (V'.val.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'N := by
     apply (cancel_mono N.neighborhood.V.ι).1
     rw [Category.assoc, Category.assoc, Scheme.homOfLE_ι, Scheme.homOfLE_ι,
       morphismRestrict_ι]
-  have hτρ : τ ≫ ((V'.1.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M) =
+  have hτρ : τ ≫ ((V'.val.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M) =
       ((S.fromSpecStalk s) ⁻¹ᵁ U).ι ≫ M.localBase := by
     rw [← Category.assoc, hτ, Category.assoc,
       localBase_eq_stalkπ_comp S U s M V' hV'M]
-  have hτρM : τ ≫ ((V'.1.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M) =
+  have hτρM : τ ≫ ((V'.val.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M) =
       ((S.fromSpecStalk s) ∣_ U) ≫ S.homOfLE M.neighborhood.le_V := by
     rw [← hρMU, ← Category.assoc, hτU]
   -- the two morphisms over the overlap
@@ -3327,63 +3325,63 @@ private lemma exists_overlap_agreement
     Over.homMk (pullback.lift b (pullback.snd M.hom (S.homOfLE hV'M)) hbN)
       (pullback.lift_snd _ _ _)
   have hkb : kb.left ≫ pullback.fst N.hom (S.homOfLE hV'N) = b := pullback.lift_fst _ _ _
-  let θMU := nestedPullbackIso (V'.1.ι ∣_ U) (S.homOfLE M.neighborhood.le_V)
-    ((V'.1.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M) hρMU (Over.mk M.hom)
-  let θNU := nestedPullbackIso (V'.1.ι ∣_ U) (S.homOfLE N.neighborhood.le_V)
-    ((V'.1.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'N) hρNU (Over.mk N.hom)
-  let θMI := nestedPullbackIso ((V'.1.ι ⁻¹ᵁ U).ι) (S.homOfLE hV'M)
-    ((V'.1.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M) rfl (Over.mk M.hom)
-  let θNI := nestedPullbackIso ((V'.1.ι ⁻¹ᵁ U).ι) (S.homOfLE hV'N)
-    ((V'.1.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'N) rfl (Over.mk N.hom)
+  let θMU := nestedPullbackIso (V'.val.ι ∣_ U) (S.homOfLE M.neighborhood.le_V)
+    ((V'.val.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M) hρMU (Over.mk M.hom)
+  let θNU := nestedPullbackIso (V'.val.ι ∣_ U) (S.homOfLE N.neighborhood.le_V)
+    ((V'.val.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'N) hρNU (Over.mk N.hom)
+  let θMI := nestedPullbackIso ((V'.val.ι ⁻¹ᵁ U).ι) (S.homOfLE hV'M)
+    ((V'.val.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M) rfl (Over.mk M.hom)
+  let θNI := nestedPullbackIso ((V'.val.ι ⁻¹ᵁ U).ι) (S.homOfLE hV'N)
+    ((V'.val.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'N) rfl (Over.mk N.hom)
   have hθNU : θNU.hom.left ≫
-      pullback.fst N.hom ((V'.1.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'N) =
-      pullback.fst (pullback.snd N.hom (S.homOfLE N.neighborhood.le_V)) (V'.1.ι ∣_ U) ≫
+      pullback.fst N.hom ((V'.val.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'N) =
+      pullback.fst (pullback.snd N.hom (S.homOfLE N.neighborhood.le_V)) (V'.val.ι ∣_ U) ≫
         pullback.fst N.hom (S.homOfLE N.neighborhood.le_V) :=
     nestedPullbackIso_fst _ _ _ _ _
   have hθNI : θNI.hom.left ≫
-      pullback.fst N.hom ((V'.1.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'N) =
-      pullback.fst (pullback.snd N.hom (S.homOfLE hV'N)) ((V'.1.ι ⁻¹ᵁ U).ι) ≫
+      pullback.fst N.hom ((V'.val.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'N) =
+      pullback.fst (pullback.snd N.hom (S.homOfLE hV'N)) ((V'.val.ι ⁻¹ᵁ U).ι) ≫
         pullback.fst N.hom (S.homOfLE hV'N) :=
     nestedPullbackIso_fst _ _ _ _ _
   have hθMUinv : θMU.inv.left ≫
       pullback.fst (pullback.snd M.hom (S.homOfLE M.neighborhood.le_V))
-        (V'.1.ι ∣_ U) ≫ pullback.fst M.hom (S.homOfLE M.neighborhood.le_V) =
-      pullback.fst M.hom ((V'.1.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M) :=
+        (V'.val.ι ∣_ U) ≫ pullback.fst M.hom (S.homOfLE M.neighborhood.le_V) =
+      pullback.fst M.hom ((V'.val.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M) :=
     nestedPullbackIso_inv_fst _ _ _ _ _
   have hθMIinv : θMI.inv.left ≫
-      pullback.fst (pullback.snd M.hom (S.homOfLE hV'M)) ((V'.1.ι ⁻¹ᵁ U).ι) ≫
+      pullback.fst (pullback.snd M.hom (S.homOfLE hV'M)) ((V'.val.ι ⁻¹ᵁ U).ι) ≫
         pullback.fst M.hom (S.homOfLE hV'M) =
-      pullback.fst M.hom ((V'.1.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M) :=
+      pullback.fst M.hom ((V'.val.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M) :=
     nestedPullbackIso_inv_fst _ _ _ _ _
-  have hmapU : ((Over.pullback (V'.1.ι ∣_ U)).map kU).left ≫
+  have hmapU : ((Over.pullback (V'.val.ι ∣_ U)).map kU).left ≫
       pullback.fst (pullback.snd N.hom (S.homOfLE N.neighborhood.le_V))
-        (V'.1.ι ∣_ U) =
+        (V'.val.ι ∣_ U) =
       pullback.fst (pullback.snd M.hom (S.homOfLE M.neighborhood.le_V))
-        (V'.1.ι ∣_ U) ≫ kU.left := pullback.lift_fst _ _ _
-  have hmapI : ((Over.pullback ((V'.1.ι ⁻¹ᵁ U).ι)).map kb).left ≫
-      pullback.fst (pullback.snd N.hom (S.homOfLE hV'N)) ((V'.1.ι ⁻¹ᵁ U).ι) =
-      pullback.fst (pullback.snd M.hom (S.homOfLE hV'M)) ((V'.1.ι ⁻¹ᵁ U).ι) ≫
+        (V'.val.ι ∣_ U) ≫ kU.left := pullback.lift_fst _ _ _
+  have hmapI : ((Over.pullback ((V'.val.ι ⁻¹ᵁ U).ι)).map kb).left ≫
+      pullback.fst (pullback.snd N.hom (S.homOfLE hV'N)) ((V'.val.ι ⁻¹ᵁ U).ι) =
+      pullback.fst (pullback.snd M.hom (S.homOfLE hV'M)) ((V'.val.ι ⁻¹ᵁ U).ι) ≫
         kb.left := pullback.lift_fst _ _ _
-  have hm₁ : (θMU.inv ≫ (Over.pullback (V'.1.ι ∣_ U)).map kU ≫ θNU.hom).left ≫
-      pullback.fst N.hom ((V'.1.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'N) =
+  have hm₁ : (θMU.inv ≫ (Over.pullback (V'.val.ι ∣_ U)).map kU ≫ θNU.hom).left ≫
+      pullback.fst N.hom ((V'.val.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'N) =
       θMU.inv.left ≫ pullback.fst (pullback.snd M.hom
-        (S.homOfLE M.neighborhood.le_V)) (V'.1.ι ∣_ U) ≫ aU := by
+        (S.homOfLE M.neighborhood.le_V)) (V'.val.ι ∣_ U) ≫ aU := by
     simp only [Over.comp_left, Category.assoc]
     rw [hθNU, ← Category.assoc _ (pullback.fst (pullback.snd N.hom
-      (S.homOfLE N.neighborhood.le_V)) (V'.1.ι ∣_ U)) _, hmapU, Category.assoc, hkU]
-  have hm₂ : (θMI.inv ≫ (Over.pullback ((V'.1.ι ⁻¹ᵁ U).ι)).map kb ≫ θNI.hom).left ≫
-      pullback.fst N.hom ((V'.1.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'N) =
+      (S.homOfLE N.neighborhood.le_V)) (V'.val.ι ∣_ U)) _, hmapU, Category.assoc, hkU]
+  have hm₂ : (θMI.inv ≫ (Over.pullback ((V'.val.ι ⁻¹ᵁ U).ι)).map kb ≫ θNI.hom).left ≫
+      pullback.fst N.hom ((V'.val.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'N) =
       θMI.inv.left ≫ pullback.fst (pullback.snd M.hom (S.homOfLE hV'M))
-        ((V'.1.ι ⁻¹ᵁ U).ι) ≫ b := by
+        ((V'.val.ι ⁻¹ᵁ U).ι) ≫ b := by
     simp only [Over.comp_left, Category.assoc]
     rw [hθNI, ← Category.assoc _ (pullback.fst (pullback.snd N.hom (S.homOfLE hV'N))
-      ((V'.1.ι ⁻¹ᵁ U).ι)) _, hmapI, Category.assoc, hkb]
+      ((V'.val.ι ⁻¹ᵁ U).ι)) _, hmapI, Category.assoc, hkb]
   have : Mono (S.homOfLE M.neighborhood.le_V) := inferInstance
   have hmjM : Mono (pullback.fst M.hom (S.homOfLE M.neighborhood.le_V)) :=
     (IsPullback.of_hasPullback _ _).mono_fst_of_mono
   have hmrM : Mono (pullback.fst M.hom (S.homOfLE hV'M)) :=
     (IsPullback.of_hasPullback _ _).mono_fst_of_mono
-  have hmrhoN : Mono (pullback.fst N.hom ((V'.1.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'N)) :=
+  have hmrhoN : Mono (pullback.fst N.hom ((V'.val.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'N)) :=
     (IsPullback.of_hasPullback _ _).mono_fst_of_mono
   have hmloc : Mono (pullback.fst (pullback.snd M.hom M.localBase) (((S.fromSpecStalk s) ⁻¹ᵁ
       U).ι) ≫
@@ -3391,55 +3389,55 @@ private lemma exists_overlap_agreement
     have : Mono (pullback.fst (pullback.snd M.hom M.localBase) (((S.fromSpecStalk s) ⁻¹ᵁ U).ι)) :=
       (IsPullback.of_hasPullback _ _).mono_fst_of_mono
     infer_instance
-  have hdM : pullback.fst (pullback.snd M.hom ((V'.1.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M)) τ ≫
-      pullback.fst M.hom ((V'.1.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M) ≫ M.hom =
-      pullback.snd (pullback.snd M.hom ((V'.1.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M)) τ ≫ τ ≫ ((V'.1.ι ⁻¹ᵁ
+  have hdM : pullback.fst (pullback.snd M.hom ((V'.val.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M)) τ ≫
+      pullback.fst M.hom ((V'.val.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M) ≫ M.hom =
+      pullback.snd (pullback.snd M.hom ((V'.val.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M)) τ ≫ τ ≫ ((V'.val.ι ⁻¹ᵁ
           U).ι ≫ S.homOfLE hV'M) := by
     rw [pullback.condition, ← Category.assoc, pullback.condition, Category.assoc]
   let innerδ := pullback.lift
-    (pullback.fst (pullback.snd M.hom ((V'.1.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M)) τ ≫ pullback.fst M.hom
-        ((V'.1.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M))
-    (pullback.snd (pullback.snd M.hom ((V'.1.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M)) τ ≫ ((S.fromSpecStalk
+    (pullback.fst (pullback.snd M.hom ((V'.val.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M)) τ ≫ pullback.fst M.hom
+        ((V'.val.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M))
+    (pullback.snd (pullback.snd M.hom ((V'.val.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M)) τ ≫ ((S.fromSpecStalk
         s) ∣_ U))
     (by rw [Category.assoc, hdM, hτρM, Category.assoc])
   have hinnerfst : innerδ ≫ pullback.fst M.hom (S.homOfLE M.neighborhood.le_V) =
-      pullback.fst (pullback.snd M.hom ((V'.1.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M)) τ ≫ pullback.fst M.hom
-          ((V'.1.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M) :=
+      pullback.fst (pullback.snd M.hom ((V'.val.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M)) τ ≫ pullback.fst M.hom
+          ((V'.val.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M) :=
     pullback.lift_fst _ _ _
-  let δ := pullback.lift innerδ (pullback.snd (pullback.snd M.hom ((V'.1.ι ⁻¹ᵁ U).ι ≫ S.homOfLE
+  let δ := pullback.lift innerδ (pullback.snd (pullback.snd M.hom ((V'.val.ι ⁻¹ᵁ U).ι ≫ S.homOfLE
       hV'M)) τ)
     (pullback.lift_snd _ _ _)
   have hδfst : δ ≫ pullback.fst (pullback.snd M.hom (S.homOfLE M.neighborhood.le_V))
       ((S.fromSpecStalk s) ∣_ U) = innerδ :=
     pullback.lift_fst _ _ _
   let innerδ' := pullback.lift
-    (pullback.fst (pullback.snd M.hom ((V'.1.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M)) τ ≫ pullback.fst M.hom
-        ((V'.1.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M))
-    (pullback.snd (pullback.snd M.hom ((V'.1.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M)) τ ≫ ((S.fromSpecStalk
+    (pullback.fst (pullback.snd M.hom ((V'.val.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M)) τ ≫ pullback.fst M.hom
+        ((V'.val.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M))
+    (pullback.snd (pullback.snd M.hom ((V'.val.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M)) τ ≫ ((S.fromSpecStalk
         s) ⁻¹ᵁ U).ι)
     (by rw [Category.assoc, hdM, hτρ, Category.assoc])
   have hinnerfst' : innerδ' ≫ pullback.fst M.hom M.localBase =
-      pullback.fst (pullback.snd M.hom ((V'.1.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M)) τ ≫ pullback.fst M.hom
-          ((V'.1.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M) :=
+      pullback.fst (pullback.snd M.hom ((V'.val.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M)) τ ≫ pullback.fst M.hom
+          ((V'.val.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M) :=
     pullback.lift_fst _ _ _
-  let δ' := pullback.lift innerδ' (pullback.snd (pullback.snd M.hom ((V'.1.ι ⁻¹ᵁ U).ι ≫ S.homOfLE
+  let δ' := pullback.lift innerδ' (pullback.snd (pullback.snd M.hom ((V'.val.ι ⁻¹ᵁ U).ι ≫ S.homOfLE
       hV'M)) τ)
     (pullback.lift_snd _ _ _)
   have hδ'fst : δ' ≫ pullback.fst (pullback.snd M.hom M.localBase) (((S.fromSpecStalk s) ⁻¹ᵁ U).ι)
       = innerδ' :=
     pullback.lift_fst _ _ _
-  have hδM : pullback.fst (pullback.snd M.hom ((V'.1.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M)) τ ≫
+  have hδM : pullback.fst (pullback.snd M.hom ((V'.val.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M)) τ ≫
       θMU.inv.left ≫
-      pullback.fst (pullback.snd M.hom (S.homOfLE M.neighborhood.le_V)) (V'.1.ι ∣_ U) =
+      pullback.fst (pullback.snd M.hom (S.homOfLE M.neighborhood.le_V)) (V'.val.ι ∣_ U) =
       δ ≫ pullback.fst (pullback.snd M.hom (S.homOfLE M.neighborhood.le_V)) ((S.fromSpecStalk s)
           ∣_ U) := by
     apply (cancel_mono (pullback.fst M.hom (S.homOfLE M.neighborhood.le_V))).1
     rw [hδfst, hinnerfst]
     simp only [Category.assoc]
     rw [hθMUinv]
-  have hδ'M : pullback.fst (pullback.snd M.hom ((V'.1.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M)) τ ≫
+  have hδ'M : pullback.fst (pullback.snd M.hom ((V'.val.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M)) τ ≫
       θMI.inv.left ≫
-      pullback.fst (pullback.snd M.hom (S.homOfLE hV'M)) ((V'.1.ι ⁻¹ᵁ U).ι) =
+      pullback.fst (pullback.snd M.hom (S.homOfLE hV'M)) ((V'.val.ι ⁻¹ᵁ U).ι) =
       δ' ≫ pullback.fst (pullback.snd M.hom M.localBase) (((S.fromSpecStalk s) ⁻¹ᵁ U).ι) ≫
           (restrictLift M.hom (S.homOfLE hV'M) (stalkπ S s V') M.localBase
           (localBase_eq_stalkπ_comp S U s M V' hV'M)) := by
@@ -3463,37 +3461,38 @@ private lemma exists_overlap_agreement
           _).symm
       _ = innerδ ≫ pullback.fst M.hom (S.homOfLE M.neighborhood.le_V) := congrArg (fun k => k ≫
           pullback.fst M.hom (S.homOfLE M.neighborhood.le_V)) hδfst
-      _ = pullback.fst (pullback.snd M.hom ((V'.1.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M)) τ ≫ pullback.fst
-          M.hom ((V'.1.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M) := hinnerfst
+      _ = pullback.fst (pullback.snd M.hom ((V'.val.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M)) τ ≫ pullback.fst
+          M.hom ((V'.val.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M) := hinnerfst
       _ = innerδ' ≫ pullback.fst M.hom M.localBase := hinnerfst'.symm
       _ = (δ' ≫ pullback.fst (pullback.snd M.hom M.localBase) (((S.fromSpecStalk s) ⁻¹ᵁ U).ι)) ≫
           pullback.fst M.hom M.localBase := congrArg (fun k => k ≫ pullback.fst M.hom M.localBase)
           hδ'fst.symm
       _ = δ' ≫ pullback.fst (pullback.snd M.hom M.localBase) (((S.fromSpecStalk s) ⁻¹ᵁ U).ι) ≫
           pullback.fst M.hom M.localBase := Category.assoc _ _ _
-  have hmain : (Over.pullback τ).map (θMU.inv ≫ (Over.pullback (V'.1.ι ∣_ U)).map kU ≫ θNU.hom) =
-      (Over.pullback τ).map (θMI.inv ≫ (Over.pullback ((V'.1.ι ⁻¹ᵁ U).ι)).map kb ≫ θNI.hom) := by
+  have hmain : (Over.pullback τ).map (θMU.inv ≫ (Over.pullback (V'.val.ι ∣_ U)).map kU ≫ θNU.hom) =
+      (Over.pullback τ).map (θMI.inv ≫ (Over.pullback ((V'.val.ι ⁻¹ᵁ U).ι)).map kb ≫ θNI.hom) := by
     refine overPullback_hom_ext_fst τ ?_
-    have e1 : ((Over.pullback τ).map (θMU.inv ≫ (Over.pullback (V'.1.ι ∣_ U)).map kU ≫
+    have e1 : ((Over.pullback τ).map (θMU.inv ≫ (Over.pullback (V'.val.ι ∣_ U)).map kU ≫
         θNU.hom)).left ≫
-        pullback.fst (pullback.snd N.hom ((V'.1.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'N)) τ =
-        pullback.fst (pullback.snd M.hom ((V'.1.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M)) τ ≫ (θMU.inv ≫
-            (Over.pullback (V'.1.ι ∣_ U)).map kU ≫ θNU.hom).left :=
+        pullback.fst (pullback.snd N.hom ((V'.val.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'N)) τ =
+        pullback.fst (pullback.snd M.hom ((V'.val.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M)) τ ≫ (θMU.inv ≫
+            (Over.pullback (V'.val.ι ∣_ U)).map kU ≫ θNU.hom).left :=
       pullback.lift_fst _ _ _
-    have e2 : ((Over.pullback τ).map (θMI.inv ≫ (Over.pullback ((V'.1.ι ⁻¹ᵁ U).ι)).map kb ≫
+    have e2 : ((Over.pullback τ).map (θMI.inv ≫ (Over.pullback ((V'.val.ι ⁻¹ᵁ U).ι)).map kb ≫
         θNI.hom)).left ≫
-        pullback.fst (pullback.snd N.hom ((V'.1.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'N)) τ =
-        pullback.fst (pullback.snd M.hom ((V'.1.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M)) τ ≫ (θMI.inv ≫
-            (Over.pullback ((V'.1.ι ⁻¹ᵁ U).ι)).map kb ≫ θNI.hom).left :=
+        pullback.fst (pullback.snd N.hom ((V'.val.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'N)) τ =
+        pullback.fst (pullback.snd M.hom ((V'.val.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M)) τ ≫ (θMI.inv ≫
+            (Over.pullback ((V'.val.ι ⁻¹ᵁ U).ι)).map kb ≫ θNI.hom).left :=
       pullback.lift_fst _ _ _
     refine e1.trans (Eq.trans ?_ e2.symm)
-    apply (cancel_mono (pullback.fst N.hom ((V'.1.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'N))).1
+    apply (cancel_mono (pullback.fst N.hom ((V'.val.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'N))).1
     simp only [Category.assoc]
     rw [hm₁, hm₂]
-    calc pullback.fst (pullback.snd M.hom ((V'.1.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M)) τ ≫ θMU.inv.left ≫
-        pullback.fst (pullback.snd M.hom (S.homOfLE M.neighborhood.le_V)) (V'.1.ι ∣_ U) ≫ aU
-        = (pullback.fst (pullback.snd M.hom ((V'.1.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M)) τ ≫ θMU.inv.left ≫
-            pullback.fst (pullback.snd M.hom (S.homOfLE M.neighborhood.le_V)) (V'.1.ι ∣_ U)) ≫ aU
+    calc pullback.fst (pullback.snd M.hom ((V'.val.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M)) τ ≫ θMU.inv.left ≫
+        pullback.fst (pullback.snd M.hom (S.homOfLE M.neighborhood.le_V)) (V'.val.ι ∣_ U) ≫ aU
+        = (pullback.fst (pullback.snd M.hom ((V'.val.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M)) τ ≫
+            θMU.inv.left ≫
+            pullback.fst (pullback.snd M.hom (S.homOfLE M.neighborhood.le_V)) (V'.val.ι ∣_ U)) ≫ aU
                 := by
           simp only [Category.assoc]
       _ = (δ ≫ pullback.fst (pullback.snd M.hom (S.homOfLE M.neighborhood.le_V)) ((S.fromSpecStalk
@@ -3517,51 +3516,52 @@ private lemma exists_overlap_agreement
       _ = (δ' ≫ pullback.fst (pullback.snd M.hom M.localBase) (((S.fromSpecStalk s) ⁻¹ᵁ U).ι) ≫
           (restrictLift M.hom (S.homOfLE hV'M) (stalkπ S s V') M.localBase
           (localBase_eq_stalkπ_comp S U s M V' hV'M))) ≫ b := by simp only [Category.assoc]
-      _ = (pullback.fst (pullback.snd M.hom ((V'.1.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M)) τ ≫ θMI.inv.left ≫
-            pullback.fst (pullback.snd M.hom (S.homOfLE hV'M)) ((V'.1.ι ⁻¹ᵁ U).ι)) ≫ b :=
+      _ = (pullback.fst (pullback.snd M.hom ((V'.val.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M)) τ ≫
+          θMI.inv.left ≫
+            pullback.fst (pullback.snd M.hom (S.homOfLE hV'M)) ((V'.val.ι ⁻¹ᵁ U).ι)) ≫ b :=
           congrArg (fun k => k ≫ b) hδ'M.symm
       _ = _ := by simp only [Category.assoc]
   obtain ⟨W, hWV', v, hv, heq⟩ := exists_eventually_eq_overlap_restriction S U s hU V'
-    ((Over.pullback ((V'.1.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M)).obj (Over.mk M.hom))
-    ((Over.pullback ((V'.1.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'N)).obj (Over.mk N.hom))
+    ((Over.pullback ((V'.val.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M)).obj (Over.mk M.hom))
+    ((Over.pullback ((V'.val.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'N)).obj (Over.mk N.hom))
     (finitePresentation_pullback _ _ M.finitePresentation)
-    (finitePresentation_pullback _ _ N.finitePresentation) (θMU.inv ≫ (Over.pullback (V'.1.ι ∣_
-        U)).map kU ≫ θNU.hom) (θMI.inv ≫ (Over.pullback ((V'.1.ι ⁻¹ᵁ U).ι)).map kb ≫ θNI.hom) τ hτ
+    (finitePresentation_pullback _ _ N.finitePresentation) (θMU.inv ≫ (Over.pullback (V'.val.ι ∣_
+        U)).map kU ≫ θNU.hom) (θMI.inv ≫ (Over.pullback ((V'.val.ι ⁻¹ᵁ U).ι)).map kb ≫ θNI.hom) τ hτ
         hmain
-  have hWM : W.1 ≤ M.neighborhood.V := hWV'.trans hV'M
-  have hvρ : v ≫ ((V'.1.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M) = ((W.1.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hWM) := by
+  have hWM : W.val ≤ M.neighborhood.V := hWV'.trans hV'M
+  have hvρ : v ≫ ((V'.val.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M) = ((W.val.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hWM) := by
     rw [← Category.assoc, hv, Category.assoc, S.homOfLE_homOfLE]
-  let χ := pullback.lift (restrictLift M.hom ((V'.1.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M) v ((W.1.ι ⁻¹ᵁ
+  let χ := pullback.lift (restrictLift M.hom ((V'.val.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M) v ((W.val.ι ⁻¹ᵁ
       U).ι ≫ S.homOfLE hWM) hvρ)
-    (pullback.snd M.hom ((W.1.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hWM)) (restrictLift_snd _ _ _ _ _)
-  have hχfst : χ ≫ pullback.fst (pullback.snd M.hom ((V'.1.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M)) v =
-      restrictLift M.hom ((V'.1.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M) v ((W.1.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hWM)
+    (pullback.snd M.hom ((W.val.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hWM)) (restrictLift_snd _ _ _ _ _)
+  have hχfst : χ ≫ pullback.fst (pullback.snd M.hom ((V'.val.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M)) v =
+      restrictLift M.hom ((V'.val.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M) v ((W.val.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hWM)
           hvρ := pullback.lift_fst _ _ _
-  have e3 : ((Over.pullback v).map (θMU.inv ≫ (Over.pullback (V'.1.ι ∣_ U)).map kU ≫
+  have e3 : ((Over.pullback v).map (θMU.inv ≫ (Over.pullback (V'.val.ι ∣_ U)).map kU ≫
       θNU.hom)).left ≫
-      pullback.fst (pullback.snd N.hom ((V'.1.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'N)) v =
-      pullback.fst (pullback.snd M.hom ((V'.1.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M)) v ≫ (θMU.inv ≫
-          (Over.pullback (V'.1.ι ∣_ U)).map kU ≫ θNU.hom).left := pullback.lift_fst _ _ _
-  have e4 : ((Over.pullback v).map (θMI.inv ≫ (Over.pullback ((V'.1.ι ⁻¹ᵁ U).ι)).map kb ≫
+      pullback.fst (pullback.snd N.hom ((V'.val.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'N)) v =
+      pullback.fst (pullback.snd M.hom ((V'.val.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M)) v ≫ (θMU.inv ≫
+          (Over.pullback (V'.val.ι ∣_ U)).map kU ≫ θNU.hom).left := pullback.lift_fst _ _ _
+  have e4 : ((Over.pullback v).map (θMI.inv ≫ (Over.pullback ((V'.val.ι ⁻¹ᵁ U).ι)).map kb ≫
       θNI.hom)).left ≫
-      pullback.fst (pullback.snd N.hom ((V'.1.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'N)) v =
-      pullback.fst (pullback.snd M.hom ((V'.1.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M)) v ≫ (θMI.inv ≫
-          (Over.pullback ((V'.1.ι ⁻¹ᵁ U).ι)).map kb ≫ θNI.hom).left := pullback.lift_fst _ _ _
-  have hagree : pullback.fst (pullback.snd M.hom ((V'.1.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M)) v ≫ (θMU.inv
-      ≫ (Over.pullback (V'.1.ι ∣_ U)).map kU ≫ θNU.hom).left =
-      pullback.fst (pullback.snd M.hom ((V'.1.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M)) v ≫ (θMI.inv ≫
-          (Over.pullback ((V'.1.ι ⁻¹ᵁ U).ι)).map kb ≫ θNI.hom).left :=
+      pullback.fst (pullback.snd N.hom ((V'.val.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'N)) v =
+      pullback.fst (pullback.snd M.hom ((V'.val.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M)) v ≫ (θMI.inv ≫
+          (Over.pullback ((V'.val.ι ⁻¹ᵁ U).ι)).map kb ≫ θNI.hom).left := pullback.lift_fst _ _ _
+  have hagree : pullback.fst (pullback.snd M.hom ((V'.val.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M)) v ≫ (θMU.inv
+      ≫ (Over.pullback (V'.val.ι ∣_ U)).map kU ≫ θNU.hom).left =
+      pullback.fst (pullback.snd M.hom ((V'.val.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M)) v ≫ (θMI.inv ≫
+          (Over.pullback ((V'.val.ι ⁻¹ᵁ U).ι)).map kb ≫ θNI.hom).left :=
     e3.symm.trans ((congrArg (fun k => k.left ≫
-      pullback.fst (pullback.snd N.hom ((V'.1.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'N)) v) heq).trans e4)
-  have hagree2 := congrArg (fun k => χ ≫ k ≫ pullback.fst N.hom ((V'.1.ι ⁻¹ᵁ U).ι ≫ S.homOfLE
+      pullback.fst (pullback.snd N.hom ((V'.val.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'N)) v) heq).trans e4)
+  have hagree2 := congrArg (fun k => χ ≫ k ≫ pullback.fst N.hom ((V'.val.ι ⁻¹ᵁ U).ι ≫ S.homOfLE
       hV'N)) hagree
   simp only [Category.assoc] at hagree2
   rw [hm₁, hm₂] at hagree2
   refine ⟨W, hWV',
-    χ ≫ pullback.fst (pullback.snd M.hom ((V'.1.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M)) v ≫ θMU.inv.left ≫
-      pullback.fst (pullback.snd M.hom (S.homOfLE M.neighborhood.le_V)) (V'.1.ι ∣_ U),
-    χ ≫ pullback.fst (pullback.snd M.hom ((V'.1.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M)) v ≫ θMI.inv.left ≫
-      pullback.fst (pullback.snd M.hom (S.homOfLE hV'M)) ((V'.1.ι ⁻¹ᵁ U).ι), ?_, ?_, ?_⟩
+    χ ≫ pullback.fst (pullback.snd M.hom ((V'.val.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M)) v ≫ θMU.inv.left ≫
+      pullback.fst (pullback.snd M.hom (S.homOfLE M.neighborhood.le_V)) (V'.val.ι ∣_ U),
+    χ ≫ pullback.fst (pullback.snd M.hom ((V'.val.ι ⁻¹ᵁ U).ι ≫ S.homOfLE hV'M)) v ≫ θMI.inv.left ≫
+      pullback.fst (pullback.snd M.hom (S.homOfLE hV'M)) ((V'.val.ι ⁻¹ᵁ U).ι), ?_, ?_, ?_⟩
   · simp only [Category.assoc]
     rw [hθMUinv, ← Category.assoc, hχfst, restrictLift_fst]
   · simp only [Category.assoc]
@@ -3640,8 +3640,8 @@ private lemma exists_rightFraction_of_map
           (congrArg (fun k => k ≫ N.localBase) f.hom.right.hom.w)))
   obtain ⟨V, hVMN⟩ := exists_affineNeighborhood_le S s
     (M.neighborhood.V ⊓ N.neighborhood.V) ⟨M.neighborhood.mem_V, N.neighborhood.mem_V⟩
-  have hVM : V.1 ≤ M.neighborhood.V := hVMN.trans inf_le_left
-  have hVN : V.1 ≤ N.neighborhood.V := hVMN.trans inf_le_right
+  have hVM : V.val ≤ M.neighborhood.V := hVMN.trans inf_le_left
+  have hVN : V.val ≤ N.neighborhood.V := hVMN.trans inf_le_right
   obtain ⟨V', h, b, hbN, hDESC⟩ := exists_local_descent S U s M N (f.hom.right.hom.left ≫
       pullback.fst N.hom N.localBase) haL V hVM hVN
   obtain ⟨W, hWV', cU, cV, hcU, hcV, hagree⟩ := exists_overlap_agreement S U s hU M N
@@ -3649,60 +3649,62 @@ private lemma exists_rightFraction_of_map
         (f.hom.right.hom.left ≫ pullback.fst N.hom N.localBase) (glueingData_map_overlap S U s M N
         f) V' (h.trans hVM) (h.trans hVN)
     b hbN hDESC
-  have hOm : U ⊔ W.1 ≤ M.neighborhood.V :=
+  have hOm : U ⊔ W.val ≤ M.neighborhood.V :=
     sup_le M.neighborhood.le_V (hWV'.trans (h.trans hVM))
-  have hOn : U ⊔ W.1 ≤ N.neighborhood.V :=
+  have hOn : U ⊔ W.val ≤ N.neighborhood.V :=
     sup_le N.neighborhood.le_V (hWV'.trans (h.trans hVN))
-  have hmem : s ∈ U ⊔ W.1 := Or.inr W.2.2
-  have : IsOpenImmersion (((W.1.ι ⁻¹ᵁ U).ι) ≫ (S.homOfLE (hWV'.trans (h.trans hVM)))) :=
+  have hmem : s ∈ U ⊔ W.val := Or.inr W.property.2
+  have : IsOpenImmersion (((W.val.ι ⁻¹ᵁ U).ι) ≫ (S.homOfLE (hWV'.trans (h.trans hVM)))) :=
       inferInstance
-  have hbaseW : ((W.1.ι ⁻¹ᵁ U).ι) ≫ (S.homOfLE (le_sup_right : W.1 ≤ U ⊔ W.1)) = (W.1.ι ∣_ U) ≫
-      (S.homOfLE (le_sup_left : U ≤ U ⊔ W.1)) := by
-    apply (cancel_mono (U ⊔ W.1 : S.Opens).ι).1
+  have hbaseW : ((W.val.ι ⁻¹ᵁ U).ι) ≫ (S.homOfLE
+      (le_sup_right : W.val ≤ U ⊔ W.val)) = (W.val.ι ∣_ U) ≫
+      (S.homOfLE (le_sup_left : U ≤ U ⊔ W.val)) := by
+    apply (cancel_mono (U ⊔ W.val : S.Opens).ι).1
     rw [Category.assoc, Category.assoc, Scheme.homOfLE_ι, Scheme.homOfLE_ι,
       morphismRestrict_ι]
-  have hcondw : pullback.fst M.hom (((W.1.ι ⁻¹ᵁ U).ι) ≫ (S.homOfLE (hWV'.trans (h.trans hVM)))) ≫
+  have hcondw : pullback.fst M.hom (((W.val.ι ⁻¹ᵁ U).ι) ≫ (S.homOfLE (hWV'.trans (h.trans hVM)))) ≫
       M.hom =
-      (pullback.snd M.hom (((W.1.ι ⁻¹ᵁ U).ι) ≫ (S.homOfLE (hWV'.trans (h.trans hVM)))) ≫ (((W.1.ι
-          ⁻¹ᵁ U).ι) ≫ (S.homOfLE (le_sup_right : W.1 ≤ U ⊔ W.1)))) ≫ (S.homOfLE hOm) := by
+      (pullback.snd M.hom (((W.val.ι ⁻¹ᵁ U).ι) ≫ (S.homOfLE (hWV'.trans (h.trans hVM)))) ≫
+          (((W.val.ι
+          ⁻¹ᵁ U).ι) ≫ (S.homOfLE (le_sup_right : W.val ≤ U ⊔ W.val)))) ≫ (S.homOfLE hOm) := by
     rw [Category.assoc, Category.assoc, S.homOfLE_homOfLE]
     exact pullback.condition
-  let w := pullback.lift (pullback.fst M.hom (((W.1.ι ⁻¹ᵁ U).ι) ≫ (S.homOfLE (hWV'.trans (h.trans
+  let w := pullback.lift (pullback.fst M.hom (((W.val.ι ⁻¹ᵁ U).ι) ≫ (S.homOfLE (hWV'.trans (h.trans
       hVM)))))
-    (pullback.snd M.hom (((W.1.ι ⁻¹ᵁ U).ι) ≫ (S.homOfLE (hWV'.trans (h.trans hVM)))) ≫ (((W.1.ι
-        ⁻¹ᵁ U).ι) ≫ (S.homOfLE (le_sup_right : W.1 ≤ U ⊔ W.1)))) hcondw
-  have hwfst : w ≫ pullback.fst M.hom (S.homOfLE hOm) = pullback.fst M.hom (((W.1.ι ⁻¹ᵁ U).ι) ≫
+    (pullback.snd M.hom (((W.val.ι ⁻¹ᵁ U).ι) ≫ (S.homOfLE (hWV'.trans (h.trans hVM)))) ≫ (((W.val.ι
+        ⁻¹ᵁ U).ι) ≫ (S.homOfLE (le_sup_right : W.val ≤ U ⊔ W.val)))) hcondw
+  have hwfst : w ≫ pullback.fst M.hom (S.homOfLE hOm) = pullback.fst M.hom (((W.val.ι ⁻¹ᵁ U).ι) ≫
       (S.homOfLE (hWV'.trans (h.trans hVM)))) :=
     pullback.lift_fst _ _ _
   have hwsnd : w ≫ pullback.snd M.hom (S.homOfLE hOm) =
-      pullback.snd M.hom (((W.1.ι ⁻¹ᵁ U).ι) ≫ (S.homOfLE (hWV'.trans (h.trans hVM)))) ≫ (((W.1.ι
-          ⁻¹ᵁ U).ι) ≫ (S.homOfLE (le_sup_right : W.1 ≤ U ⊔ W.1))) := pullback.lift_snd _ _ _
+      pullback.snd M.hom (((W.val.ι ⁻¹ᵁ U).ι) ≫ (S.homOfLE (hWV'.trans (h.trans hVM)))) ≫ (((W.val.ι
+          ⁻¹ᵁ U).ι) ≫ (S.homOfLE (le_sup_right : W.val ≤ U ⊔ W.val))) := pullback.lift_snd _ _ _
   have : IsOpenImmersion (w ≫ pullback.fst M.hom (S.homOfLE hOm)) := by
     rw [hwfst]; infer_instance
   have : IsOpenImmersion w := IsOpenImmersion.of_comp w (pullback.fst M.hom (S.homOfLE hOm))
-  let u := pullback.lift w (pullback.snd M.hom (((W.1.ι ⁻¹ᵁ U).ι) ≫ (S.homOfLE (hWV'.trans
-      (h.trans hVM)))) ≫ (W.1.ι ∣_ U))
+  let u := pullback.lift w (pullback.snd M.hom (((W.val.ι ⁻¹ᵁ U).ι) ≫ (S.homOfLE (hWV'.trans
+      (h.trans hVM)))) ≫ (W.val.ι ∣_ U))
     (by rw [hwsnd, Category.assoc, hbaseW])
-  let v₀ := pullback.lift w (pullback.snd M.hom (((W.1.ι ⁻¹ᵁ U).ι) ≫ (S.homOfLE (hWV'.trans
-      (h.trans hVM)))) ≫ ((W.1.ι ⁻¹ᵁ U).ι))
+  let v₀ := pullback.lift w (pullback.snd M.hom (((W.val.ι ⁻¹ᵁ U).ι) ≫ (S.homOfLE (hWV'.trans
+      (h.trans hVM)))) ≫ ((W.val.ι ⁻¹ᵁ U).ι))
     (by rw [hwsnd, Category.assoc])
   have hu : u ≫ (pullback.fst (pullback.snd M.hom (S.homOfLE hOm)) (S.homOfLE (le_sup_left : U ≤ U
-      ⊔ W.1))) = w := pullback.lift_fst _ _ _
+      ⊔ W.val))) = w := pullback.lift_fst _ _ _
   have hv₀ : v₀ ≫ (pullback.fst (pullback.snd M.hom (S.homOfLE hOm)) (S.homOfLE (le_sup_right :
-      W.1 ≤ U ⊔ W.1))) = w := pullback.lift_fst _ _ _
+      W.val ≤ U ⊔ W.val))) = w := pullback.lift_fst _ _ _
   have hcover : Set.range (pullback.fst (pullback.snd M.hom (S.homOfLE hOm)) (S.homOfLE
-      (le_sup_left : U ≤ U ⊔ W.1))) ∪ Set.range (pullback.fst (pullback.snd M.hom (S.homOfLE hOm))
-      (S.homOfLE (le_sup_right : W.1 ≤ U ⊔ W.1))) = Set.univ := by
+      (le_sup_left : U ≤ U ⊔ W.val))) ∪ Set.range (pullback.fst (pullback.snd M.hom (S.homOfLE hOm))
+      (S.homOfLE (le_sup_right : W.val ≤ U ⊔ W.val))) = Set.univ := by
     rw [IsOpenImmersion.range_pullbackFst, IsOpenImmersion.range_pullbackFst,
       Scheme.opensRange_homOfLE, Scheme.opensRange_homOfLE]
     apply Set.eq_univ_of_forall
     intro x
-    rcases (pullback.snd M.hom (S.homOfLE hOm) x).2 with hx | hx
+    rcases (pullback.snd M.hom (S.homOfLE hOm) x).property with hx | hx
     · exact Or.inl hx
     · exact Or.inr hx
   have hrange : Set.range w = Set.range (pullback.fst (pullback.snd M.hom (S.homOfLE hOm))
-      (S.homOfLE (le_sup_left : U ≤ U ⊔ W.1))) ∩ Set.range (pullback.fst (pullback.snd M.hom
-      (S.homOfLE hOm)) (S.homOfLE (le_sup_right : W.1 ≤ U ⊔ W.1))) := by
+      (S.homOfLE (le_sup_left : U ≤ U ⊔ W.val))) ∩ Set.range (pullback.fst (pullback.snd M.hom
+      (S.homOfLE hOm)) (S.homOfLE (le_sup_right : W.val ≤ U ⊔ W.val))) := by
     apply Set.eq_of_subset_of_subset
     · rintro x ⟨z, rfl⟩
       exact ⟨⟨u z, by rw [← Scheme.Hom.comp_apply, hu]⟩,
@@ -3711,15 +3713,15 @@ private lemma exists_rightFraction_of_map
         Scheme.opensRange_homOfLE, Scheme.opensRange_homOfLE]
       rintro x ⟨hx1, hx2⟩
       have hpt : M.hom (pullback.fst M.hom (S.homOfLE hOm) x) =
-          (((W.1.ι ⁻¹ᵁ U).ι) ≫ (S.homOfLE (hWV'.trans (h.trans hVM)))) (⟨⟨(pullback.snd M.hom
-              (S.homOfLE hOm) x).1, hx2⟩, hx1⟩ :
-            (W.1.ι ⁻¹ᵁ U).toScheme) := by
+          (((W.val.ι ⁻¹ᵁ U).ι) ≫ (S.homOfLE (hWV'.trans (h.trans hVM)))) (⟨⟨(pullback.snd M.hom
+              (S.homOfLE hOm) x).val, hx2⟩, hx1⟩ :
+            (W.val.ι ⁻¹ᵁ U).toScheme) := by
         rw [← Scheme.Hom.comp_apply, pullback.condition, Scheme.Hom.comp_apply]
         exact (Subtype.ext ((Scheme.homOfLE_apply hOm
             (pullback.snd M.hom (S.homOfLE hOm) x)).trans
-          (Scheme.homOfLE_apply (hWV'.trans (h.trans hVM)) (((W.1.ι ⁻¹ᵁ U).ι)
-            (⟨⟨(pullback.snd M.hom (S.homOfLE hOm) x).1, hx2⟩, hx1⟩ :
-              (W.1.ι ⁻¹ᵁ U).toScheme))).symm)).trans
+          (Scheme.homOfLE_apply (hWV'.trans (h.trans hVM)) (((W.val.ι ⁻¹ᵁ U).ι)
+            (⟨⟨(pullback.snd M.hom (S.homOfLE hOm) x).val, hx2⟩, hx1⟩ :
+              (W.val.ι ⁻¹ᵁ U).toScheme))).symm)).trans
           (Scheme.Hom.comp_apply _ _ _).symm
       obtain ⟨z, hz1, hz2⟩ := Scheme.Pullback.exists_preimage_pullback _ _ hpt
       refine ⟨z, ?_⟩
@@ -3730,15 +3732,15 @@ private lemma exists_rightFraction_of_map
   have hmrM : Mono (pullback.fst M.hom (S.homOfLE (h.trans hVM))) :=
     (IsPullback.of_hasPullback _ _).mono_fst_of_mono
   have hucA : u ≫ (doubleRestrictLift M.hom (S.homOfLE hOm) (S.homOfLE (le_sup_left : U ≤ U ⊔
-      W.1)) (S.homOfLE M.neighborhood.le_V) (S.homOfLE_homOfLE _ _)) = cU :=
+      W.val)) (S.homOfLE M.neighborhood.le_V) (S.homOfLE_homOfLE _ _)) = cU :=
     (cancel_mono (pullback.fst M.hom (S.homOfLE M.neighborhood.le_V))).1
       ((Category.assoc _ _ _).trans
         ((congrArg (fun k => u ≫ k) (doubleRestrictLift_fst _ _ _ _ _)).trans
           (((Category.assoc _ _ _).symm.trans
             (congrArg (fun k => k ≫ pullback.fst M.hom (S.homOfLE hOm)) hu)).trans
               (hwfst.trans hcU.symm))))
-  have hvcB : v₀ ≫ (doubleRestrictLift M.hom (S.homOfLE hOm) (S.homOfLE (le_sup_right : W.1 ≤ U ⊔
-      W.1)) (S.homOfLE (hWV'.trans (h.trans hVM))) (S.homOfLE_homOfLE _ _)) ≫ (restrictLift M.hom
+  have hvcB : v₀ ≫ (doubleRestrictLift M.hom (S.homOfLE hOm) (S.homOfLE (le_sup_right : W.val ≤ U ⊔
+      W.val)) (S.homOfLE (hWV'.trans (h.trans hVM))) (S.homOfLE_homOfLE _ _)) ≫ (restrictLift M.hom
       (S.homOfLE (h.trans hVM)) (S.homOfLE hWV') (S.homOfLE (hWV'.trans (h.trans hVM)))
       (S.homOfLE_homOfLE _ _)) = cV :=
     (cancel_mono (pullback.fst M.hom (S.homOfLE (h.trans hVM)))).1
@@ -3746,16 +3748,16 @@ private lemma exists_rightFraction_of_map
         ((congrArg (fun k => v₀ ≫ k)
           ((Category.assoc _ _ _).trans
             ((congrArg (fun k => (doubleRestrictLift M.hom (S.homOfLE hOm) (S.homOfLE
-                (le_sup_right : W.1 ≤ U ⊔ W.1)) (S.homOfLE (hWV'.trans (h.trans hVM)))
+                (le_sup_right : W.val ≤ U ⊔ W.val)) (S.homOfLE (hWV'.trans (h.trans hVM)))
                 (S.homOfLE_homOfLE _ _)) ≫ k) (restrictLift_fst _ _ _ _ _)).trans
               (doubleRestrictLift_fst _ _ _ _ _)))).trans
           (((Category.assoc _ _ _).symm.trans
             (congrArg (fun k => k ≫ pullback.fst M.hom (S.homOfLE hOm)) hv₀)).trans
               (hwfst.trans hcV.symm))))
   have hglue : u ≫ ((doubleRestrictLift M.hom (S.homOfLE hOm) (S.homOfLE (le_sup_left : U ≤ U ⊔
-      W.1)) (S.homOfLE M.neighborhood.le_V) (S.homOfLE_homOfLE _ _)) ≫ (f.hom.left.hom.left ≫
+      W.val)) (S.homOfLE M.neighborhood.le_V) (S.homOfLE_homOfLE _ _)) ≫ (f.hom.left.hom.left ≫
       pullback.fst N.hom (S.homOfLE N.neighborhood.le_V))) = v₀ ≫ ((doubleRestrictLift M.hom
-      (S.homOfLE hOm) (S.homOfLE (le_sup_right : W.1 ≤ U ⊔ W.1)) (S.homOfLE (hWV'.trans (h.trans
+      (S.homOfLE hOm) (S.homOfLE (le_sup_right : W.val ≤ U ⊔ W.val)) (S.homOfLE (hWV'.trans (h.trans
       hVM))) (S.homOfLE_homOfLE _ _)) ≫ (restrictLift M.hom (S.homOfLE (h.trans hVM)) (S.homOfLE
       hWV') (S.homOfLE (hWV'.trans (h.trans hVM))) (S.homOfLE_homOfLE _ _)) ≫ b) :=
     (Category.assoc _ _ _).symm.trans
@@ -3766,138 +3768,145 @@ private lemma exists_rightFraction_of_map
             (((Category.assoc _ _ _).trans
               (congrArg (fun k => v₀ ≫ k) (Category.assoc _ _ _)))))))
   obtain ⟨gmap, hpg, hqg⟩ := exists_glued_hom_of_range_union (pullback.fst (pullback.snd M.hom
-      (S.homOfLE hOm)) (S.homOfLE (le_sup_left : U ≤ U ⊔ W.1))) (pullback.fst (pullback.snd M.hom
-      (S.homOfLE hOm)) (S.homOfLE (le_sup_right : W.1 ≤ U ⊔ W.1))) hcover
-    ((doubleRestrictLift M.hom (S.homOfLE hOm) (S.homOfLE (le_sup_left : U ≤ U ⊔ W.1)) (S.homOfLE
+      (S.homOfLE hOm)) (S.homOfLE (le_sup_left : U ≤ U ⊔ W.val))) (pullback.fst (pullback.snd M.hom
+      (S.homOfLE hOm)) (S.homOfLE (le_sup_right : W.val ≤ U ⊔ W.val))) hcover
+    ((doubleRestrictLift M.hom (S.homOfLE hOm) (S.homOfLE (le_sup_left : U ≤ U ⊔ W.val)) (S.homOfLE
         M.neighborhood.le_V) (S.homOfLE_homOfLE _ _)) ≫ (f.hom.left.hom.left ≫ pullback.fst N.hom
         (S.homOfLE N.neighborhood.le_V))) ((doubleRestrictLift M.hom (S.homOfLE hOm) (S.homOfLE
-        (le_sup_right : W.1 ≤ U ⊔ W.1)) (S.homOfLE (hWV'.trans (h.trans hVM))) (S.homOfLE_homOfLE
+        (le_sup_right : W.val ≤ U ⊔ W.val)) (S.homOfLE (hWV'.trans (h.trans hVM)))
+            (S.homOfLE_homOfLE
         _ _)) ≫ (restrictLift M.hom (S.homOfLE (h.trans hVM)) (S.homOfLE hWV') (S.homOfLE
         (hWV'.trans (h.trans hVM))) (S.homOfLE_homOfLE _ _)) ≫ b)
     (glue_cond_of_range_inter (pullback.fst (pullback.snd M.hom (S.homOfLE hOm)) (S.homOfLE
-        (le_sup_left : U ≤ U ⊔ W.1))) (pullback.fst (pullback.snd M.hom (S.homOfLE hOm))
-        (S.homOfLE (le_sup_right : W.1 ≤ U ⊔ W.1))) w u v₀ hu hv₀ hrange _ _ hglue)
+        (le_sup_left : U ≤ U ⊔ W.val))) (pullback.fst (pullback.snd M.hom (S.homOfLE hOm))
+        (S.homOfLE (le_sup_right : W.val ≤ U ⊔ W.val))) w u v₀ hu hv₀ hrange _ _ hglue)
   have hgw : gmap ≫ N.hom = pullback.snd M.hom (S.homOfLE hOm) ≫ (S.homOfLE hOn) := by
     refine hom_ext_of_range_union (pullback.fst (pullback.snd M.hom (S.homOfLE hOm)) (S.homOfLE
-        (le_sup_left : U ≤ U ⊔ W.1))) (pullback.fst (pullback.snd M.hom (S.homOfLE hOm))
-        (S.homOfLE (le_sup_right : W.1 ≤ U ⊔ W.1))) hcover ?_ ?_
+        (le_sup_left : U ≤ U ⊔ W.val))) (pullback.fst (pullback.snd M.hom (S.homOfLE hOm))
+        (S.homOfLE (le_sup_right : W.val ≤ U ⊔ W.val))) hcover ?_ ?_
     · calc (pullback.fst (pullback.snd M.hom (S.homOfLE hOm)) (S.homOfLE (le_sup_left : U ≤ U ⊔
-        W.1))) ≫ gmap ≫ N.hom
+        W.val))) ≫ gmap ≫ N.hom
           = ((pullback.fst (pullback.snd M.hom (S.homOfLE hOm)) (S.homOfLE (le_sup_left : U ≤ U ⊔
-              W.1))) ≫ gmap) ≫ N.hom := (Category.assoc _ _ _).symm
-        _ = ((doubleRestrictLift M.hom (S.homOfLE hOm) (S.homOfLE (le_sup_left : U ≤ U ⊔ W.1))
+              W.val))) ≫ gmap) ≫ N.hom := (Category.assoc _ _ _).symm
+        _ = ((doubleRestrictLift M.hom (S.homOfLE hOm) (S.homOfLE (le_sup_left : U ≤ U ⊔ W.val))
             (S.homOfLE M.neighborhood.le_V) (S.homOfLE_homOfLE _ _)) ≫ (f.hom.left.hom.left ≫
             pullback.fst N.hom (S.homOfLE N.neighborhood.le_V))) ≫ N.hom := congrArg (fun k => k ≫
             N.hom) hpg
-        _ = (doubleRestrictLift M.hom (S.homOfLE hOm) (S.homOfLE (le_sup_left : U ≤ U ⊔ W.1))
+        _ = (doubleRestrictLift M.hom (S.homOfLE hOm) (S.homOfLE (le_sup_left : U ≤ U ⊔ W.val))
             (S.homOfLE M.neighborhood.le_V) (S.homOfLE_homOfLE _ _)) ≫ (f.hom.left.hom.left ≫
             pullback.fst N.hom (S.homOfLE N.neighborhood.le_V)) ≫ N.hom := Category.assoc _ _ _
-        _ = (doubleRestrictLift M.hom (S.homOfLE hOm) (S.homOfLE (le_sup_left : U ≤ U ⊔ W.1))
+        _ = (doubleRestrictLift M.hom (S.homOfLE hOm) (S.homOfLE (le_sup_left : U ≤ U ⊔ W.val))
             (S.homOfLE M.neighborhood.le_V) (S.homOfLE_homOfLE _ _)) ≫ pullback.snd M.hom
             (S.homOfLE M.neighborhood.le_V) ≫ (S.homOfLE N.neighborhood.le_V) :=
             congrArg (fun k => (doubleRestrictLift M.hom (S.homOfLE hOm) (S.homOfLE (le_sup_left :
-                U ≤ U ⊔ W.1)) (S.homOfLE M.neighborhood.le_V) (S.homOfLE_homOfLE _ _)) ≫ k) haU
-        _ = ((doubleRestrictLift M.hom (S.homOfLE hOm) (S.homOfLE (le_sup_left : U ≤ U ⊔ W.1))
+                U ≤ U ⊔ W.val)) (S.homOfLE M.neighborhood.le_V) (S.homOfLE_homOfLE _ _)) ≫ k) haU
+        _ = ((doubleRestrictLift M.hom (S.homOfLE hOm) (S.homOfLE (le_sup_left : U ≤ U ⊔ W.val))
             (S.homOfLE M.neighborhood.le_V) (S.homOfLE_homOfLE _ _)) ≫ pullback.snd M.hom
             (S.homOfLE M.neighborhood.le_V)) ≫ (S.homOfLE N.neighborhood.le_V) := (Category.assoc
             _ _ _).symm
         _ = (pullback.snd (pullback.snd M.hom (S.homOfLE hOm)) (S.homOfLE (le_sup_left : U ≤ U ⊔
-            W.1))) ≫ (S.homOfLE N.neighborhood.le_V) :=
+            W.val))) ≫ (S.homOfLE N.neighborhood.le_V) :=
             congrArg (fun k => k ≫ (S.homOfLE N.neighborhood.le_V)) (doubleRestrictLift_snd _ _ _
                 _ _)
         _ = (pullback.snd (pullback.snd M.hom (S.homOfLE hOm)) (S.homOfLE (le_sup_left : U ≤ U ⊔
-            W.1))) ≫ (S.homOfLE (le_sup_left : U ≤ U ⊔ W.1)) ≫ (S.homOfLE hOn) :=
+            W.val))) ≫ (S.homOfLE (le_sup_left : U ≤ U ⊔ W.val)) ≫ (S.homOfLE hOn) :=
             congrArg (fun k => (pullback.snd (pullback.snd M.hom (S.homOfLE hOm)) (S.homOfLE
-                (le_sup_left : U ≤ U ⊔ W.1))) ≫ k) (S.homOfLE_homOfLE _ _).symm
+                (le_sup_left : U ≤ U ⊔ W.val))) ≫ k) (S.homOfLE_homOfLE _ _).symm
         _ = ((pullback.snd (pullback.snd M.hom (S.homOfLE hOm)) (S.homOfLE (le_sup_left : U ≤ U ⊔
-            W.1))) ≫ (S.homOfLE (le_sup_left : U ≤ U ⊔ W.1))) ≫ (S.homOfLE hOn) := (Category.assoc
+            W.val))) ≫
+                (S.homOfLE (le_sup_left : U ≤ U ⊔ W.val))) ≫ (S.homOfLE hOn) := (Category.assoc
             _ _ _).symm
         _ = ((pullback.fst (pullback.snd M.hom (S.homOfLE hOm)) (S.homOfLE (le_sup_left : U ≤ U ⊔
-            W.1))) ≫ pullback.snd M.hom (S.homOfLE hOm)) ≫ (S.homOfLE hOn) :=
+            W.val))) ≫ pullback.snd M.hom (S.homOfLE hOm)) ≫ (S.homOfLE hOn) :=
             congrArg (fun k => k ≫ (S.homOfLE hOn)) pullback.condition.symm
         _ = (pullback.fst (pullback.snd M.hom (S.homOfLE hOm)) (S.homOfLE (le_sup_left : U ≤ U ⊔
-            W.1))) ≫ pullback.snd M.hom (S.homOfLE hOm) ≫ (S.homOfLE hOn) := Category.assoc _ _ _
-    · calc (pullback.fst (pullback.snd M.hom (S.homOfLE hOm)) (S.homOfLE (le_sup_right : W.1 ≤ U ⊔
-        W.1))) ≫ gmap ≫ N.hom
-          = ((pullback.fst (pullback.snd M.hom (S.homOfLE hOm)) (S.homOfLE (le_sup_right : W.1 ≤ U
-              ⊔ W.1))) ≫ gmap) ≫ N.hom := (Category.assoc _ _ _).symm
-        _ = ((doubleRestrictLift M.hom (S.homOfLE hOm) (S.homOfLE (le_sup_right : W.1 ≤ U ⊔ W.1))
+            W.val))) ≫ pullback.snd M.hom (S.homOfLE hOm) ≫ (S.homOfLE hOn) := Category.assoc _ _ _
+    · calc (pullback.fst (pullback.snd M.hom (S.homOfLE hOm)) (S.homOfLE (le_sup_right : W.val ≤ U ⊔
+        W.val))) ≫ gmap ≫ N.hom
+          = ((pullback.fst (pullback.snd M.hom (S.homOfLE hOm)) (S.homOfLE (le_sup_right : W.val ≤ U
+              ⊔ W.val))) ≫ gmap) ≫ N.hom := (Category.assoc _ _ _).symm
+        _ = ((doubleRestrictLift M.hom (S.homOfLE hOm)
+            (S.homOfLE (le_sup_right : W.val ≤ U ⊔ W.val))
             (S.homOfLE (hWV'.trans (h.trans hVM))) (S.homOfLE_homOfLE _ _)) ≫ (restrictLift M.hom
             (S.homOfLE (h.trans hVM)) (S.homOfLE hWV') (S.homOfLE (hWV'.trans (h.trans hVM)))
             (S.homOfLE_homOfLE _ _)) ≫ b) ≫ N.hom := congrArg (fun k => k ≫ N.hom) hqg
-        _ = (doubleRestrictLift M.hom (S.homOfLE hOm) (S.homOfLE (le_sup_right : W.1 ≤ U ⊔ W.1))
+        _ = (doubleRestrictLift M.hom (S.homOfLE hOm) (S.homOfLE (le_sup_right : W.val ≤ U ⊔ W.val))
             (S.homOfLE (hWV'.trans (h.trans hVM))) (S.homOfLE_homOfLE _ _)) ≫ (restrictLift M.hom
             (S.homOfLE (h.trans hVM)) (S.homOfLE hWV') (S.homOfLE (hWV'.trans (h.trans hVM)))
             (S.homOfLE_homOfLE _ _)) ≫ b ≫ N.hom := by simp only [Category.assoc]
-        _ = (doubleRestrictLift M.hom (S.homOfLE hOm) (S.homOfLE (le_sup_right : W.1 ≤ U ⊔ W.1))
+        _ = (doubleRestrictLift M.hom (S.homOfLE hOm) (S.homOfLE (le_sup_right : W.val ≤ U ⊔ W.val))
             (S.homOfLE (hWV'.trans (h.trans hVM))) (S.homOfLE_homOfLE _ _)) ≫ (restrictLift M.hom
             (S.homOfLE (h.trans hVM)) (S.homOfLE hWV') (S.homOfLE (hWV'.trans (h.trans hVM)))
             (S.homOfLE_homOfLE _ _)) ≫ pullback.snd M.hom (S.homOfLE (h.trans hVM)) ≫ (S.homOfLE
             (h.trans hVN)) :=
             congrArg (fun k => (doubleRestrictLift M.hom (S.homOfLE hOm) (S.homOfLE (le_sup_right
-                : W.1 ≤ U ⊔ W.1)) (S.homOfLE (hWV'.trans (h.trans hVM))) (S.homOfLE_homOfLE _ _))
+                : W.val ≤ U ⊔ W.val)) (S.homOfLE (hWV'.trans (h.trans hVM)))
+                    (S.homOfLE_homOfLE _ _))
                 ≫ (restrictLift M.hom (S.homOfLE (h.trans hVM)) (S.homOfLE hWV') (S.homOfLE
                 (hWV'.trans (h.trans hVM))) (S.homOfLE_homOfLE _ _)) ≫ k) hbN
-        _ = (doubleRestrictLift M.hom (S.homOfLE hOm) (S.homOfLE (le_sup_right : W.1 ≤ U ⊔ W.1))
+        _ = (doubleRestrictLift M.hom (S.homOfLE hOm) (S.homOfLE (le_sup_right : W.val ≤ U ⊔ W.val))
             (S.homOfLE (hWV'.trans (h.trans hVM))) (S.homOfLE_homOfLE _ _)) ≫ ((restrictLift M.hom
             (S.homOfLE (h.trans hVM)) (S.homOfLE hWV') (S.homOfLE (hWV'.trans (h.trans hVM)))
             (S.homOfLE_homOfLE _ _)) ≫ pullback.snd M.hom (S.homOfLE (h.trans hVM))) ≫ (S.homOfLE
             (h.trans hVN)) := by
             simp only [Category.assoc]
-        _ = (doubleRestrictLift M.hom (S.homOfLE hOm) (S.homOfLE (le_sup_right : W.1 ≤ U ⊔ W.1))
+        _ = (doubleRestrictLift M.hom (S.homOfLE hOm) (S.homOfLE (le_sup_right : W.val ≤ U ⊔ W.val))
             (S.homOfLE (hWV'.trans (h.trans hVM))) (S.homOfLE_homOfLE _ _)) ≫ (pullback.snd M.hom
             (S.homOfLE (hWV'.trans (h.trans hVM))) ≫ S.homOfLE hWV') ≫ (S.homOfLE (h.trans hVN))
             :=
             congrArg (fun k => (doubleRestrictLift M.hom (S.homOfLE hOm) (S.homOfLE (le_sup_right
-                : W.1 ≤ U ⊔ W.1)) (S.homOfLE (hWV'.trans (h.trans hVM))) (S.homOfLE_homOfLE _ _))
+                : W.val ≤ U ⊔ W.val)) (S.homOfLE (hWV'.trans (h.trans hVM)))
+                    (S.homOfLE_homOfLE _ _))
                 ≫ k ≫ (S.homOfLE (h.trans hVN))) (restrictLift_snd _ _ _ _ _)
-        _ = ((doubleRestrictLift M.hom (S.homOfLE hOm) (S.homOfLE (le_sup_right : W.1 ≤ U ⊔ W.1))
+        _ = ((doubleRestrictLift M.hom (S.homOfLE hOm)
+            (S.homOfLE (le_sup_right : W.val ≤ U ⊔ W.val))
             (S.homOfLE (hWV'.trans (h.trans hVM))) (S.homOfLE_homOfLE _ _)) ≫ pullback.snd M.hom
             (S.homOfLE (hWV'.trans (h.trans hVM)))) ≫ S.homOfLE hWV' ≫ (S.homOfLE (h.trans hVN))
             := by
             simp only [Category.assoc]
-        _ = (pullback.snd (pullback.snd M.hom (S.homOfLE hOm)) (S.homOfLE (le_sup_right : W.1 ≤ U
-            ⊔ W.1))) ≫ S.homOfLE hWV' ≫ (S.homOfLE (h.trans hVN)) :=
+        _ = (pullback.snd (pullback.snd M.hom (S.homOfLE hOm)) (S.homOfLE (le_sup_right : W.val ≤ U
+            ⊔ W.val))) ≫ S.homOfLE hWV' ≫ (S.homOfLE (h.trans hVN)) :=
             congrArg (fun k => k ≫ S.homOfLE hWV' ≫ (S.homOfLE (h.trans hVN)))
               (doubleRestrictLift_snd _ _ _ _ _)
-        _ = (pullback.snd (pullback.snd M.hom (S.homOfLE hOm)) (S.homOfLE (le_sup_right : W.1 ≤ U
-            ⊔ W.1))) ≫ (S.homOfLE (hWV'.trans (h.trans hVN))) := congrArg (fun k => (pullback.snd
-            (pullback.snd M.hom (S.homOfLE hOm)) (S.homOfLE (le_sup_right : W.1 ≤ U ⊔ W.1))) ≫ k)
+        _ = (pullback.snd (pullback.snd M.hom (S.homOfLE hOm)) (S.homOfLE (le_sup_right : W.val ≤ U
+            ⊔ W.val))) ≫ (S.homOfLE (hWV'.trans (h.trans hVN))) := congrArg (fun k => (pullback.snd
+            (pullback.snd M.hom (S.homOfLE hOm))
+                (S.homOfLE (le_sup_right : W.val ≤ U ⊔ W.val))) ≫ k)
             (S.homOfLE_homOfLE _ _)
-        _ = (pullback.snd (pullback.snd M.hom (S.homOfLE hOm)) (S.homOfLE (le_sup_right : W.1 ≤ U
-            ⊔ W.1))) ≫ (S.homOfLE (le_sup_right : W.1 ≤ U ⊔ W.1)) ≫ (S.homOfLE hOn) :=
+        _ = (pullback.snd (pullback.snd M.hom (S.homOfLE hOm)) (S.homOfLE (le_sup_right : W.val ≤ U
+            ⊔ W.val))) ≫ (S.homOfLE (le_sup_right : W.val ≤ U ⊔ W.val)) ≫ (S.homOfLE hOn) :=
             congrArg (fun k => (pullback.snd (pullback.snd M.hom (S.homOfLE hOm)) (S.homOfLE
-                (le_sup_right : W.1 ≤ U ⊔ W.1))) ≫ k) (S.homOfLE_homOfLE _ _).symm
-        _ = ((pullback.snd (pullback.snd M.hom (S.homOfLE hOm)) (S.homOfLE (le_sup_right : W.1 ≤ U
-            ⊔ W.1))) ≫ (S.homOfLE (le_sup_right : W.1 ≤ U ⊔ W.1))) ≫ (S.homOfLE hOn) :=
+                (le_sup_right : W.val ≤ U ⊔ W.val))) ≫ k) (S.homOfLE_homOfLE _ _).symm
+        _ = ((pullback.snd (pullback.snd M.hom (S.homOfLE hOm)) (S.homOfLE (le_sup_right : W.val ≤ U
+            ⊔ W.val))) ≫ (S.homOfLE (le_sup_right : W.val ≤ U ⊔ W.val))) ≫ (S.homOfLE hOn) :=
             (Category.assoc _ _ _).symm
-        _ = ((pullback.fst (pullback.snd M.hom (S.homOfLE hOm)) (S.homOfLE (le_sup_right : W.1 ≤ U
-            ⊔ W.1))) ≫ pullback.snd M.hom (S.homOfLE hOm)) ≫ (S.homOfLE hOn) :=
+        _ = ((pullback.fst (pullback.snd M.hom (S.homOfLE hOm)) (S.homOfLE (le_sup_right : W.val ≤ U
+            ⊔ W.val))) ≫ pullback.snd M.hom (S.homOfLE hOm)) ≫ (S.homOfLE hOn) :=
             congrArg (fun k => k ≫ (S.homOfLE hOn)) pullback.condition.symm
-        _ = (pullback.fst (pullback.snd M.hom (S.homOfLE hOm)) (S.homOfLE (le_sup_right : W.1 ≤ U
-            ⊔ W.1))) ≫ pullback.snd M.hom (S.homOfLE hOm) ≫ (S.homOfLE hOn) := Category.assoc _ _
+        _ = (pullback.fst (pullback.snd M.hom (S.homOfLE hOm)) (S.homOfLE (le_sup_right : W.val ≤ U
+            ⊔ W.val))) ≫ pullback.snd M.hom (S.homOfLE hOm) ≫ (S.homOfLE hOn) := Category.assoc _ _
             _
-  refine ⟨(M.restrictNeighborhood ⟨U ⊔ W.1, le_sup_left, hmem⟩ hOm), (M.restrictNeighborhoodHom ⟨U
-      ⊔ W.1, le_sup_left, hmem⟩ hOm), M.restrictNeighborhoodHom_mem _ hOm, (⟨hOn, gmap, hgw⟩ :
-      (M.restrictNeighborhood ⟨U ⊔ W.1, le_sup_left, hmem⟩ hOm) ⟶ N), ?_⟩
+  refine ⟨(M.restrictNeighborhood ⟨U ⊔ W.val, le_sup_left, hmem⟩ hOm), (M.restrictNeighborhoodHom ⟨U
+      ⊔ W.val, le_sup_left, hmem⟩ hOm), M.restrictNeighborhoodHom_mem _ hOm, (⟨hOn, gmap, hgw⟩ :
+      (M.restrictNeighborhood ⟨U ⊔ W.val, le_sup_left, hmem⟩ hOm) ⟶ N), ?_⟩
   apply ObjectProperty.hom_ext
   apply Comma.hom_ext
   · apply ObjectProperty.hom_ext
     refine overPullback_hom_ext_fst (S.homOfLE N.neighborhood.le_V) ?_
     have e1 : ((neighborhoodModelOpenRestrictionFunctor S U s).map (⟨hOn, gmap, hgw⟩ :
-        (M.restrictNeighborhood ⟨U ⊔ W.1, le_sup_left, hmem⟩ hOm) ⟶ N)).hom.left ≫
+        (M.restrictNeighborhood ⟨U ⊔ W.val, le_sup_left, hmem⟩ hOm) ⟶ N)).hom.left ≫
         pullback.fst N.hom (S.homOfLE N.neighborhood.le_V) = (pullback.fst (pullback.snd M.hom
-            (S.homOfLE hOm)) (S.homOfLE (le_sup_left : U ≤ U ⊔ W.1))) ≫ gmap := pullback.lift_fst
+            (S.homOfLE hOm)) (S.homOfLE (le_sup_left : U ≤ U ⊔ W.val))) ≫ gmap := pullback.lift_fst
             _ _ _
     have e2 : ((neighborhoodModelOpenRestrictionFunctor S U s).map (M.restrictNeighborhoodHom ⟨U ⊔
-        W.1, le_sup_left, hmem⟩ hOm)).hom.left ≫
+        W.val, le_sup_left, hmem⟩ hOm)).hom.left ≫
         pullback.fst M.hom (S.homOfLE M.neighborhood.le_V) = (pullback.fst (pullback.snd M.hom
-            (S.homOfLE hOm)) (S.homOfLE (le_sup_left : U ≤ U ⊔ W.1))) ≫ pullback.fst M.hom
+            (S.homOfLE hOm)) (S.homOfLE (le_sup_left : U ≤ U ⊔ W.val))) ≫ pullback.fst M.hom
             (S.homOfLE hOm) :=
       pullback.lift_fst _ _ _
     have e3 : ((neighborhoodModelOpenRestrictionFunctor S U s).map (M.restrictNeighborhoodHom ⟨U ⊔
-        W.1, le_sup_left, hmem⟩ hOm)).hom.left =
-        (doubleRestrictLift M.hom (S.homOfLE hOm) (S.homOfLE (le_sup_left : U ≤ U ⊔ W.1))
+        W.val, le_sup_left, hmem⟩ hOm)).hom.left =
+        (doubleRestrictLift M.hom (S.homOfLE hOm) (S.homOfLE (le_sup_left : U ≤ U ⊔ W.val))
             (S.homOfLE M.neighborhood.le_V) (S.homOfLE_homOfLE _ _)) :=
       (cancel_mono (pullback.fst M.hom (S.homOfLE M.neighborhood.le_V))).1
         (e2.trans (doubleRestrictLift_fst _ _ _ _ _).symm)
@@ -3906,70 +3915,70 @@ private lemma exists_rightFraction_of_map
           N.neighborhood.le_V))) e3).symm.trans (Category.assoc _ _ _).symm))
   · apply ObjectProperty.hom_ext
     refine overPullback_hom_ext_fst N.localBase ?_
-    have hPloc : (restrictLift (pullback.snd M.hom (S.homOfLE hOm)) (S.homOfLE (le_sup_right : W.1
-        ≤ U ⊔ W.1)) (stalkπ S s W) (M.restrictNeighborhood ⟨U ⊔ W.1, le_sup_left, hmem⟩
-        hOm).localBase (localBase_eq_stalkπ_comp S U s (M.restrictNeighborhood ⟨U ⊔ W.1,
+    have hPloc : (restrictLift (pullback.snd M.hom (S.homOfLE hOm)) (S.homOfLE (le_sup_right : W.val
+        ≤ U ⊔ W.val)) (stalkπ S s W) (M.restrictNeighborhood ⟨U ⊔ W.val, le_sup_left, hmem⟩
+        hOm).localBase (localBase_eq_stalkπ_comp S U s (M.restrictNeighborhood ⟨U ⊔ W.val,
         le_sup_left, hmem⟩ hOm) W le_sup_right)) ≫ (pullback.fst (pullback.snd M.hom (S.homOfLE
-        hOm)) (S.homOfLE (le_sup_right : W.1 ≤ U ⊔ W.1))) = (pullback.fst (pullback.snd M.hom
-        (S.homOfLE hOm)) (M.restrictNeighborhood ⟨U ⊔ W.1, le_sup_left, hmem⟩ hOm).localBase) :=
+        hOm)) (S.homOfLE (le_sup_right : W.val ≤ U ⊔ W.val))) = (pullback.fst (pullback.snd M.hom
+        (S.homOfLE hOm)) (M.restrictNeighborhood ⟨U ⊔ W.val, le_sup_left, hmem⟩ hOm).localBase) :=
         restrictLift_fst _ _ _ _ _
     have e1 : ((neighborhoodModelLocalRestrictionFunctor S U s).map (⟨hOn, gmap, hgw⟩ :
-        (M.restrictNeighborhood ⟨U ⊔ W.1, le_sup_left, hmem⟩ hOm) ⟶ N)).hom.left ≫
+        (M.restrictNeighborhood ⟨U ⊔ W.val, le_sup_left, hmem⟩ hOm) ⟶ N)).hom.left ≫
         pullback.fst N.hom N.localBase = (pullback.fst (pullback.snd M.hom (S.homOfLE hOm))
-            (M.restrictNeighborhood ⟨U ⊔ W.1, le_sup_left, hmem⟩ hOm).localBase) ≫ gmap :=
+            (M.restrictNeighborhood ⟨U ⊔ W.val, le_sup_left, hmem⟩ hOm).localBase) ≫ gmap :=
             pullback.lift_fst _ _ _
     have e2 : ((neighborhoodModelLocalRestrictionFunctor S U s).map (M.restrictNeighborhoodHom ⟨U
-        ⊔ W.1, le_sup_left, hmem⟩ hOm)).hom.left ≫
+        ⊔ W.val, le_sup_left, hmem⟩ hOm)).hom.left ≫
         pullback.fst M.hom M.localBase = (pullback.fst (pullback.snd M.hom (S.homOfLE hOm))
-            (M.restrictNeighborhood ⟨U ⊔ W.1, le_sup_left, hmem⟩ hOm).localBase) ≫ pullback.fst
+            (M.restrictNeighborhood ⟨U ⊔ W.val, le_sup_left, hmem⟩ hOm).localBase) ≫ pullback.fst
             M.hom (S.homOfLE hOm) :=
       pullback.lift_fst _ _ _
-    have e3 : (restrictLift (pullback.snd M.hom (S.homOfLE hOm)) (S.homOfLE (le_sup_right : W.1 ≤
-        U ⊔ W.1)) (stalkπ S s W) (M.restrictNeighborhood ⟨U ⊔ W.1, le_sup_left, hmem⟩
-        hOm).localBase (localBase_eq_stalkπ_comp S U s (M.restrictNeighborhood ⟨U ⊔ W.1,
+    have e3 : (restrictLift (pullback.snd M.hom (S.homOfLE hOm)) (S.homOfLE (le_sup_right : W.val ≤
+        U ⊔ W.val)) (stalkπ S s W) (M.restrictNeighborhood ⟨U ⊔ W.val, le_sup_left, hmem⟩
+        hOm).localBase (localBase_eq_stalkπ_comp S U s (M.restrictNeighborhood ⟨U ⊔ W.val,
         le_sup_left, hmem⟩ hOm) W le_sup_right)) ≫ (doubleRestrictLift M.hom (S.homOfLE hOm)
-        (S.homOfLE (le_sup_right : W.1 ≤ U ⊔ W.1)) (S.homOfLE (hWV'.trans (h.trans hVM)))
+        (S.homOfLE (le_sup_right : W.val ≤ U ⊔ W.val)) (S.homOfLE (hWV'.trans (h.trans hVM)))
         (S.homOfLE_homOfLE _ _)) ≫ (restrictLift M.hom (S.homOfLE (h.trans hVM)) (S.homOfLE hWV')
         (S.homOfLE (hWV'.trans (h.trans hVM))) (S.homOfLE_homOfLE _ _)) =
-        ((neighborhoodModelLocalRestrictionFunctor S U s).map (M.restrictNeighborhoodHom ⟨U ⊔ W.1,
+        ((neighborhoodModelLocalRestrictionFunctor S U s).map (M.restrictNeighborhoodHom ⟨U ⊔ W.val,
         le_sup_left, hmem⟩ hOm)).hom.left ≫ (restrictLift M.hom (S.homOfLE (h.trans hVM)) (stalkπ
         S s V') M.localBase (localBase_eq_stalkπ_comp S U s M V' (h.trans hVM))) := by
       apply (cancel_mono (pullback.fst M.hom (S.homOfLE (h.trans hVM)))).1
       refine Eq.trans ((Category.assoc (restrictLift (pullback.snd M.hom (S.homOfLE hOm))
-          (S.homOfLE (le_sup_right : W.1 ≤ U ⊔ W.1)) (stalkπ S s W) (M.restrictNeighborhood ⟨U ⊔
-          W.1, le_sup_left, hmem⟩ hOm).localBase (localBase_eq_stalkπ_comp S U s
-          (M.restrictNeighborhood ⟨U ⊔ W.1, le_sup_left, hmem⟩ hOm) W le_sup_right))
-          ((doubleRestrictLift M.hom (S.homOfLE hOm) (S.homOfLE (le_sup_right : W.1 ≤ U ⊔ W.1))
+          (S.homOfLE (le_sup_right : W.val ≤ U ⊔ W.val)) (stalkπ S s W) (M.restrictNeighborhood ⟨U ⊔
+          W.val, le_sup_left, hmem⟩ hOm).localBase (localBase_eq_stalkπ_comp S U s
+          (M.restrictNeighborhood ⟨U ⊔ W.val, le_sup_left, hmem⟩ hOm) W le_sup_right))
+          ((doubleRestrictLift M.hom (S.homOfLE hOm) (S.homOfLE (le_sup_right : W.val ≤ U ⊔ W.val))
           (S.homOfLE (hWV'.trans (h.trans hVM))) (S.homOfLE_homOfLE _ _)) ≫ (restrictLift M.hom
           (S.homOfLE (h.trans hVM)) (S.homOfLE hWV') (S.homOfLE (hWV'.trans (h.trans hVM)))
           (S.homOfLE_homOfLE _ _)))
         (pullback.fst M.hom (S.homOfLE (h.trans hVM)))).trans
           (congrArg (fun k => (restrictLift (pullback.snd M.hom (S.homOfLE hOm)) (S.homOfLE
-              (le_sup_right : W.1 ≤ U ⊔ W.1)) (stalkπ S s W) (M.restrictNeighborhood ⟨U ⊔ W.1,
+              (le_sup_right : W.val ≤ U ⊔ W.val)) (stalkπ S s W) (M.restrictNeighborhood ⟨U ⊔ W.val,
               le_sup_left, hmem⟩ hOm).localBase (localBase_eq_stalkπ_comp S U s
-              (M.restrictNeighborhood ⟨U ⊔ W.1, le_sup_left, hmem⟩ hOm) W le_sup_right)) ≫ k)
+              (M.restrictNeighborhood ⟨U ⊔ W.val, le_sup_left, hmem⟩ hOm) W le_sup_right)) ≫ k)
             (Category.assoc (doubleRestrictLift M.hom (S.homOfLE hOm) (S.homOfLE (le_sup_right :
-                W.1 ≤ U ⊔ W.1)) (S.homOfLE (hWV'.trans (h.trans hVM))) (S.homOfLE_homOfLE _ _))
+                W.val ≤ U ⊔ W.val)) (S.homOfLE (hWV'.trans (h.trans hVM))) (S.homOfLE_homOfLE _ _))
                 (restrictLift M.hom (S.homOfLE (h.trans hVM)) (S.homOfLE hWV') (S.homOfLE
                 (hWV'.trans (h.trans hVM))) (S.homOfLE_homOfLE _ _)) (pullback.fst M.hom
                 (S.homOfLE (h.trans hVM)))))) ?_
       refine Eq.trans (congrArg (fun k => (restrictLift (pullback.snd M.hom (S.homOfLE hOm))
-          (S.homOfLE (le_sup_right : W.1 ≤ U ⊔ W.1)) (stalkπ S s W) (M.restrictNeighborhood ⟨U ⊔
-          W.1, le_sup_left, hmem⟩ hOm).localBase (localBase_eq_stalkπ_comp S U s
-          (M.restrictNeighborhood ⟨U ⊔ W.1, le_sup_left, hmem⟩ hOm) W le_sup_right)) ≫
-          (doubleRestrictLift M.hom (S.homOfLE hOm) (S.homOfLE (le_sup_right : W.1 ≤ U ⊔ W.1))
+          (S.homOfLE (le_sup_right : W.val ≤ U ⊔ W.val)) (stalkπ S s W) (M.restrictNeighborhood ⟨U ⊔
+          W.val, le_sup_left, hmem⟩ hOm).localBase (localBase_eq_stalkπ_comp S U s
+          (M.restrictNeighborhood ⟨U ⊔ W.val, le_sup_left, hmem⟩ hOm) W le_sup_right)) ≫
+          (doubleRestrictLift M.hom (S.homOfLE hOm) (S.homOfLE (le_sup_right : W.val ≤ U ⊔ W.val))
           (S.homOfLE (hWV'.trans (h.trans hVM))) (S.homOfLE_homOfLE _ _)) ≫ k)
         (restrictLift_fst _ _ _ _ _)) ?_
       refine Eq.trans (congrArg (fun k => (restrictLift (pullback.snd M.hom (S.homOfLE hOm))
-          (S.homOfLE (le_sup_right : W.1 ≤ U ⊔ W.1)) (stalkπ S s W) (M.restrictNeighborhood ⟨U ⊔
-          W.1, le_sup_left, hmem⟩ hOm).localBase (localBase_eq_stalkπ_comp S U s
-          (M.restrictNeighborhood ⟨U ⊔ W.1, le_sup_left, hmem⟩ hOm) W le_sup_right)) ≫ k)
+          (S.homOfLE (le_sup_right : W.val ≤ U ⊔ W.val)) (stalkπ S s W) (M.restrictNeighborhood ⟨U ⊔
+          W.val, le_sup_left, hmem⟩ hOm).localBase (localBase_eq_stalkπ_comp S U s
+          (M.restrictNeighborhood ⟨U ⊔ W.val, le_sup_left, hmem⟩ hOm) W le_sup_right)) ≫ k)
         (doubleRestrictLift_fst _ _ _ _ _)) ?_
       refine Eq.trans (Category.assoc _ _ _).symm ?_
       refine Eq.trans (congrArg (fun k => k ≫ pullback.fst M.hom (S.homOfLE hOm)) hPloc) ?_
       refine Eq.trans e2.symm ?_
       refine Eq.trans (congrArg (fun k => ((neighborhoodModelLocalRestrictionFunctor S U s).map
-          (M.restrictNeighborhoodHom ⟨U ⊔ W.1, le_sup_left, hmem⟩ hOm)).hom.left ≫ k)
+          (M.restrictNeighborhoodHom ⟨U ⊔ W.val, le_sup_left, hmem⟩ hOm)).hom.left ≫ k)
         (restrictLift_fst M.hom (S.homOfLE (h.trans hVM)) (stalkπ S s V') M.localBase
           (localBase_eq_stalkπ_comp S U s M V' (h.trans hVM))).symm) ?_
       exact (Category.assoc _ _ _).symm
@@ -3977,29 +3986,30 @@ private lemma exists_rightFraction_of_map
     refine Eq.trans (congrArg (fun k => k ≫ gmap) hPloc.symm) ?_
     refine Eq.trans (Category.assoc _ _ _) ?_
     refine Eq.trans (congrArg (fun k => (restrictLift (pullback.snd M.hom (S.homOfLE hOm))
-        (S.homOfLE (le_sup_right : W.1 ≤ U ⊔ W.1)) (stalkπ S s W) (M.restrictNeighborhood ⟨U ⊔
-        W.1, le_sup_left, hmem⟩ hOm).localBase (localBase_eq_stalkπ_comp S U s
-        (M.restrictNeighborhood ⟨U ⊔ W.1, le_sup_left, hmem⟩ hOm) W le_sup_right)) ≫ k) hqg) ?_
+        (S.homOfLE (le_sup_right : W.val ≤ U ⊔ W.val)) (stalkπ S s W) (M.restrictNeighborhood ⟨U ⊔
+        W.val, le_sup_left, hmem⟩ hOm).localBase (localBase_eq_stalkπ_comp S U s
+        (M.restrictNeighborhood ⟨U ⊔ W.val, le_sup_left, hmem⟩ hOm) W le_sup_right)) ≫ k) hqg) ?_
     refine Eq.trans ((congrArg (fun k => (restrictLift (pullback.snd M.hom (S.homOfLE hOm))
-        (S.homOfLE (le_sup_right : W.1 ≤ U ⊔ W.1)) (stalkπ S s W) (M.restrictNeighborhood ⟨U ⊔
-        W.1, le_sup_left, hmem⟩ hOm).localBase (localBase_eq_stalkπ_comp S U s
-        (M.restrictNeighborhood ⟨U ⊔ W.1, le_sup_left, hmem⟩ hOm) W le_sup_right)) ≫ k)
-      (Category.assoc (doubleRestrictLift M.hom (S.homOfLE hOm) (S.homOfLE (le_sup_right : W.1 ≤ U
-          ⊔ W.1)) (S.homOfLE (hWV'.trans (h.trans hVM))) (S.homOfLE_homOfLE _ _)) (restrictLift
+        (S.homOfLE (le_sup_right : W.val ≤ U ⊔ W.val)) (stalkπ S s W) (M.restrictNeighborhood ⟨U ⊔
+        W.val, le_sup_left, hmem⟩ hOm).localBase (localBase_eq_stalkπ_comp S U s
+        (M.restrictNeighborhood ⟨U ⊔ W.val, le_sup_left, hmem⟩ hOm) W le_sup_right)) ≫ k)
+      (Category.assoc (doubleRestrictLift M.hom (S.homOfLE hOm) (S.homOfLE (le_sup_right : W.val ≤ U
+          ⊔ W.val)) (S.homOfLE (hWV'.trans (h.trans hVM))) (S.homOfLE_homOfLE _ _)) (restrictLift
           M.hom (S.homOfLE (h.trans hVM)) (S.homOfLE hWV') (S.homOfLE (hWV'.trans (h.trans hVM)))
           (S.homOfLE_homOfLE _ _)) b).symm).trans
         (Category.assoc (restrictLift (pullback.snd M.hom (S.homOfLE hOm)) (S.homOfLE
-            (le_sup_right : W.1 ≤ U ⊔ W.1)) (stalkπ S s W) (M.restrictNeighborhood ⟨U ⊔ W.1,
+            (le_sup_right : W.val ≤ U ⊔ W.val)) (stalkπ S s W) (M.restrictNeighborhood ⟨U ⊔ W.val,
             le_sup_left, hmem⟩ hOm).localBase (localBase_eq_stalkπ_comp S U s
-            (M.restrictNeighborhood ⟨U ⊔ W.1, le_sup_left, hmem⟩ hOm) W le_sup_right))
-            ((doubleRestrictLift M.hom (S.homOfLE hOm) (S.homOfLE (le_sup_right : W.1 ≤ U ⊔ W.1))
+            (M.restrictNeighborhood ⟨U ⊔ W.val, le_sup_left, hmem⟩ hOm) W le_sup_right))
+            ((doubleRestrictLift M.hom (S.homOfLE hOm)
+                (S.homOfLE (le_sup_right : W.val ≤ U ⊔ W.val))
             (S.homOfLE (hWV'.trans (h.trans hVM))) (S.homOfLE_homOfLE _ _)) ≫ (restrictLift M.hom
             (S.homOfLE (h.trans hVM)) (S.homOfLE hWV') (S.homOfLE (hWV'.trans (h.trans hVM)))
             (S.homOfLE_homOfLE _ _))) b).symm) ?_
     refine Eq.trans (congrArg (fun k => k ≫ b) e3) ?_
     refine Eq.trans (Category.assoc _ _ _) ?_
     refine Eq.trans (congrArg (fun k => ((neighborhoodModelLocalRestrictionFunctor S U s).map
-        (M.restrictNeighborhoodHom ⟨U ⊔ W.1, le_sup_left, hmem⟩ hOm)).hom.left ≫ k) hDESC) ?_
+        (M.restrictNeighborhoodHom ⟨U ⊔ W.val, le_sup_left, hmem⟩ hOm)).hom.left ≫ k) hDESC) ?_
     exact (Category.assoc _ _ _).symm
 
 private lemma neighborhoodModelToGlueingData_essSurj
@@ -4043,7 +4053,7 @@ identifications with base change intertwine the gluing comparison with the canon
 iterated-pullback comparison on the overlap. -/
 @[stacks 0BQ5, no_expose]
 public noncomputable def glueingEquivalenceNearPoint
-    (S : Scheme.{u}) (U : S.Opens) (s : S) (hs : s ∉ U)
+    (S : Scheme.{u}) (U : S.Opens) (s : S)
     (hU : IsRetrocompact (U : Set S)) :
     { e : FinitePresentationGerm S U s ≌ glueingDataNearPoint S U s //
       ∃ a : (((FinitePresentationNeighborhoodModel.restrictionMorphisms
@@ -4119,7 +4129,7 @@ public lemma notMem_puncturedOpen (hs : IsClosed ({s} : Set S)) : s ∉ puncture
 public lemma isRetrocompact_of_quasiCompact_ι (V : S.Opens) (hqc : QuasiCompact V.ι) :
     IsRetrocompact (V : Set S) := by
   apply IsRetrocompact_iff_isSpectralMap_subtypeVal.mpr
-  show IsSpectralMap V.ι.base
+  change IsSpectralMap V.ι.base
   exact quasiCompact_iff_isSpectralMap.mp hqc
 
 /-- An open subscheme containing a closed point together with its complement is everything. -/
@@ -4263,7 +4273,7 @@ private lemma modelToAmbientFP_essSurj (hs : IsClosed ({s} : Set S)) :
     ⟨inferInstance, inferInstance, inferInstance⟩
   refine ⟨⟨⟨⊤, le_top, by trivial⟩, X.obj.left, X.obj.hom ≫ S.topIso.inv, hfp⟩, ⟨?_⟩⟩
   refine ObjectProperty.isoMk _ (CategoryTheory.Over.isoMk (Iso.refl _) ?_)
-  show 𝟙 X.obj.left ≫ X.obj.hom = (X.obj.hom ≫ S.topIso.inv) ≫ Scheme.Opens.ι ⊤
+  change 𝟙 X.obj.left ≫ X.obj.hom = (X.obj.hom ≫ S.topIso.inv) ≫ Scheme.Opens.ι ⊤
   rw [Category.id_comp, Category.assoc, Scheme.toIso_inv_ι, Category.comp_id]
 
 private lemma modelToAmbientFP_isEquivalence (hs : IsClosed ({s} : Set S)) :

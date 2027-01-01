@@ -109,7 +109,7 @@ private theorem exists_flatPullbackWeight_ne_zero_specializes (B : FlatBaseChang
   have : IsIntegral I.subscheme :=
     Scheme.IdealSheafData.isIntegral_subscheme_vanishingIdeal_closure x
   obtain ⟨ξ, hspec, hξ⟩ := exists_comap_genericPoint_over q x w hw
-  refine ⟨(I.comap q).subschemeι.base ξ.1, hspec, ?_, hξ⟩
+  refine ⟨(I.comap q).subschemeι.base ξ.val, hspec, ?_, hξ⟩
   set Z : Scheme.{u} := pullback (I.subschemeι ≫ f) B.g
   set e : (I.comap q).subscheme ≅ Z := I.comapIso q ≪≫ pullbackSymmetry _ _ ≪≫
     pullbackRightPullbackFstIso f B.g I.subschemeι with he
@@ -128,42 +128,42 @@ private theorem exists_flatPullbackWeight_ne_zero_specializes (B : FlatBaseChang
   set ζ : genericPoints Z := genericPointsIso e ξ
   have hdZ := deltaDimension_component_baseChange B (I.subschemeι ≫ f) k hdX
     (genericPoints.component ζ)
-  rw [deltaDimension_eq_of_isGenericPoint _ _ _ ζ.1 (genericPoints.isGenericPoint ζ)] at hdZ
-  have hjζ : j.base ζ.1 = (I.comap q).subschemeι.base ξ.1 := by
-    have hinv : e.inv.base (e.hom.base ξ.1) = ξ.1 := by
-      change ((e.hom ≫ e.inv) ξ.1) = ξ.1
+  rw [deltaDimension_eq_of_isGenericPoint _ _ _ ζ.val (genericPoints.isGenericPoint ζ)] at hdZ
+  have hjζ : j.base ζ.val = (I.comap q).subschemeι.base ξ.val := by
+    have hinv : e.inv.base (e.hom.base ξ.val) = ξ.val := by
+      change ((e.hom ≫ e.inv) ξ.val) = ξ.val
       rw [Iso.hom_inv_id]
       rfl
-    change (I.comap q).subschemeι.base (e.inv.base ζ.1) = _
-    rw [show ζ.1 = e.hom.base ξ.1 from rfl, hinv]
+    change (I.comap q).subschemeι.base (e.inv.base ζ.val) = _
+    rw [show ζ.val = e.hom.base ξ.val from rfl, hinv]
   have hdim : relativeDimension B.baseChange.dimensionFunction (pullback.snd f B.g)
-      ((I.comap q).subschemeι.base ξ.1) = k + B.c := by
+      ((I.comap q).subschemeι.base ξ.val) = k + B.c := by
     rwa [← hjζ, ← relativeDimension_comp_closedImmersion, hjsnd]
   exact flatPullbackWeight_ne_zero_of_genericPoint B.baseChange (pullback.snd f B.g) q (k + B.c)
-    x ((I.comap q).subschemeι.base ξ.1) ξ rfl hξ hdim
+    x ((I.comap q).subschemeι.base ξ.val) ξ rfl hξ hdim
 
 /-- The support of the flat base change of a cycle is the inverse image of its support. -/
 theorem tsupport_baseChangeCyclePullback (B : FlatBaseChangeSituation.{u})
     {X : Scheme.{u}} (f : X ⟶ B.base.S) [LocallyOfFiniteType f] (k : ℤ)
     (z : CycleGroup B.base f k) :
-    tsupport (baseChangeCyclePullback B f k z).1 =
-      pullback.fst f B.g ⁻¹' tsupport z.1 := by
+    tsupport (baseChangeCyclePullback B f k z).val =
+      pullback.fst f B.g ⁻¹' tsupport z.val := by
   apply subset_antisymm
   · refine closure_minimal ?_ ((isClosed_tsupport _).preimage (pullback.fst f B.g).continuous)
     intro w hw
     rw [Function.mem_support, baseChangeCyclePullback_apply] at hw
     exact subset_closure (Function.mem_support.mpr (mul_ne_zero_iff.mp hw).1)
   · intro w hw
-    have hlfs : LocallyFiniteSupport ⇑(z.1 : AlgebraicCycle X ℤ) :=
-      Function.locallyFinsupp.locallyFiniteSupport z.1
+    have hlfs : LocallyFiniteSupport ⇑(z.val : AlgebraicCycle X ℤ) :=
+      Function.locallyFinsupp.locallyFiniteSupport z.val
     rw [Set.mem_preimage, tsupport_eq_biUnion_closure_singleton hlfs] at hw
     obtain ⟨a, ha, hclos⟩ := Set.mem_iUnion₂.mp hw
-    have hza : z.1 a ≠ 0 := Function.mem_support.mp ha
+    have hza : z.val a ≠ 0 := Function.mem_support.mp ha
     obtain ⟨v, hvw, hva⟩ := AlgebraicGeometry.Flat.generalizingMap (pullback.fst f B.g)
       (specializes_iff_mem_closure.mpr hclos)
     obtain ⟨y, hyv, hyweight, hyfst⟩ := exists_flatPullbackWeight_ne_zero_specializes B f k a
-      ((mem_cyclesOfDimension_iff_forall_point B.base f k z.1).mp z.2 a hza) v hva
-    have hysupport : y ∈ Function.support ⇑(baseChangeCyclePullback B f k z).1 := by
+      ((mem_cyclesOfDimension_iff_forall_point B.base f k z.val).mp z.property a hza) v hva
+    have hysupport : y ∈ Function.support ⇑(baseChangeCyclePullback B f k z).val := by
       rw [Function.mem_support, baseChangeCyclePullback_apply, hyfst]
       exact mul_ne_zero hza hyweight
     exact closure_mono (Set.singleton_subset_iff.mpr hysupport)
@@ -188,7 +188,7 @@ theorem tsupport_baseChangeFamily {X S S' : Scheme.{u}} (f : X ⟶ S) [LocallyOf
         tsupport (α (g t) : AlgebraicCycle (f.fiber (g t)) ℤ) := by
   have hfun : ⇑(baseChangeFamily f g r α t : AlgebraicCycle ((pullback.snd f g).fiber t) ℤ) =
       ⇑(baseChangeCyclePullback (residueFieldBaseChangeSituation g t)
-            (f.fiberToSpecResidueField (g t)) (r : ℤ) (α (g t))).1 ∘
+            (f.fiberToSpecResidueField (g t)) (r : ℤ) (α (g t))).val ∘
         Scheme.homeoOfIso (fibreBaseChangeIso f g t) := by
     funext x
     rw [baseChangeFamily_eq_baseChangeFiberCycle f g r α t]

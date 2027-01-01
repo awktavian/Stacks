@@ -93,7 +93,7 @@ theorem ne_zero_of_isRegularMeromorphicSection (L : Modules.{u, u} B S hS X hX)
       ((Stacks.SheafOfModules.Tensor.ringSheaf (meromorphicRingedSite B S hS X hX).O).obj))) =
         0 := by
     refine Subtype.ext (funext fun W => hs W.unop ?_)
-    show (1 : (Stacks.SheafOfModules.Tensor.ringSheaf
+    change (1 : (Stacks.SheafOfModules.Tensor.ringSheaf
         (meromorphicRingedSite B S hS X hX).O).obj.obj W) • s.eval W =
       (0 : (Stacks.SheafOfModules.Tensor.ringSheaf
         (meromorphicRingedSite B S hS X hX).O).obj.obj W) • s.eval W
@@ -176,11 +176,11 @@ theorem isRegularMeromorphicSection_of_ne_zero
   have hcV : ∀ x : (Stacks.SheafOfModules.Tensor.ringSheaf
       (meromorphicRingedSite B S hS X hX).O).obj.obj (op V),
       x * (c : ↥(RingCat.sectionsSubring ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (meromorphicRingedSite B S hS X hX).O).obj))).1 (op V) *
+        (meromorphicRingedSite B S hS X hX).O).obj))).val (op V) *
         ((c⁻¹ : (↥(RingCat.sectionsSubring ((Stacks.SheafOfModules.Tensor.ringSheaf
           (meromorphicRingedSite B S hS X hX).O).obj)))ˣ) : ↥(RingCat.sectionsSubring
             ((Stacks.SheafOfModules.Tensor.ringSheaf
-              (meromorphicRingedSite B S hS X hX).O).obj))).1 (op V) = x := by
+              (meromorphicRingedSite B S hS X hX).O).obj))).val (op V) = x := by
     intro x
     rw [mul_assoc]
     have := congrFun (congrArg Subtype.val c.mul_inv) (op V)
@@ -189,7 +189,7 @@ theorem isRegularMeromorphicSection_of_ne_zero
       (meromorphicRingedSite B S hS X hX).O).obj.obj (op V),
       x • s.eval (op V) = (x * (c : ↥(RingCat.sectionsSubring
         ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (meromorphicRingedSite B S hS X hX).O).obj))).1 (op V)) • s₀.eval (op V) := by
+          (meromorphicRingedSite B S hS X hX).O).obj))).val (op V)) • s₀.eval (op V) := by
     intro x
     rw [hsc, mul_smul]
     rfl

@@ -87,7 +87,7 @@ public def SmallEtale.sheafifiedYonedaCompSheafOverFinalEquivalenceInverse :
 variable {V W : SmallEtale B X hX} (g : V ⟶ W) (A : Type w) [Category.{t} A]
   [((smallEtaleBaseChange B V.obj.hom).sheafPushforwardContinuous A
     (SmallEtale.topology B X hX)
-    (SmallEtale.topology B V.obj.left.1 V.obj.left.property)).IsRightAdjoint]
+    (SmallEtale.topology B V.obj.left.obj V.obj.left.property)).IsRightAdjoint]
 
 /-- **Inverse image along the structure morphism of `V` is restriction to the slice over `W`
 followed by restriction along `g : V ⟶ W`.** The right-hand side reads the doubly localized
@@ -100,11 +100,11 @@ a descent theorem on the localized site `J.over (SmallEtale.final B X hX)` consu
 @[sga "4 VII 1.6" "more general"]
 public def smallEtaleSheafPullbackIsoOverMapPullback :
     (smallEtaleBaseChange B V.obj.hom).sheafPullback A (SmallEtale.topology B X hX)
-        (SmallEtale.topology B V.obj.left.1 V.obj.left.property) ≅
+        (SmallEtale.topology B V.obj.left.obj V.obj.left.property) ≅
       (SmallEtale.topology B X hX).overPullback A W ⋙
         (SmallEtale.topology B X hX).overMapPullback A g ⋙
         ((smallEtaleEquivalenceOver B X hX V).sheafCongr
-          (SmallEtale.topology B V.obj.left.1 V.obj.left.property)
+          (SmallEtale.topology B V.obj.left.obj V.obj.left.property)
           ((SmallEtale.topology B X hX).over V) A).inverse :=
   smallEtaleSheafPullbackIsoPostcompose B X hX V A ≪≫
     eqToIso (overPullback_comp_sheafCongr_inverse B X hX V A).symm ≪≫

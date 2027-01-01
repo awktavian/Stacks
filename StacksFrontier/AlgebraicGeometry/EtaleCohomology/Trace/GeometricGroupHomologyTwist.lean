@@ -107,12 +107,12 @@ namespace AlgebraicGeometry
 
 attribute [local instance] compactSpace_etaleFundamentalGroup
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.1 ⟶ Spec (.of k))
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k))
   [IsCurve k f] [Smooth f] [GeometricallyConnected f] (kbar : Type u) [Field kbar]
   [Algebra k kbar] [IsAlgClosed kbar] [Algebra.IsAlgebraic k kbar] [IsAlgClosure k kbar]
   (Λ : Type) [Ring Λ] [Fintype Λ]
   (y : GeometricPoint (fieldBaseChange (Over.mk f) kbar)) (j : CompactificationOf (Over.mk f))
-  [CompactSpace X.1] [QuasiSeparatedSpace X.1] (hn : IsUnit ((Fintype.card Λ : ℕ) : kbar))
+  [CompactSpace X.obj] [QuasiSeparatedSpace X.obj] (hn : IsUnit ((Fintype.card Λ : ℕ) : kbar))
 
 include hn in
 /-- **The twisted homology `M ↦ H_i(π₁(X_k̄, η̄), M)(-1)`**, `(-1) = Hom(μ_{#Λ}(k̄), -)`. -/
@@ -120,7 +120,7 @@ def geometricGroupHomologyTwist :
     letI := connectedSpace_of_isCurve B X f
     letI := connectedSpace_fieldBaseChange f kbar
     Stacks.CategoryHomology.HomologicalDeltaFunctor
-      (FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
+      (FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom)))
       (ModuleCat.{u + 1} Λ) :=
@@ -134,7 +134,7 @@ def geometricGroupHomologyTwist :
   (geometricGroupHomology B X f kbar Λ y).postcomp
     (rootsOfUnityHomFunctor Λ kbar (Fintype.card Λ))
 
-omit [IsAlgClosure k kbar] [CompactSpace X.1] [QuasiSeparatedSpace X.1] in
+omit [Smooth f] [IsAlgClosure k kbar] [CompactSpace X.obj] [QuasiSeparatedSpace X.obj] in
 /-- In degree `i`, the twisted homology is `H_i(π₁(X_k̄, η̄), -)` followed by
 `Hom(μ_{#Λ}(k̄), -)`. -/
 lemma geometricGroupHomologyTwist_functor (i : ℕ) :

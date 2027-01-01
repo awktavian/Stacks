@@ -185,7 +185,7 @@ public theorem intersectionNumber_eq_intersectionNumber_id (k : Type u) [Field k
     (j : W ⟶ X) [IsClosedImmersion j] [IsIso j] (d : ℕ)
     (hW : topologicalKrullDim W ≤ (d : WithBot ℕ∞))
     (hX : topologicalKrullDim X ≤ (d : WithBot ℕ∞)) (L : Fin d → X.Modules)
-    [∀ i, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L i)] :
+    [∀ i, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L i)] :
     intersectionNumber k p j d hW L = intersectionNumber k p (𝟙 X) d hX L := by
   have : IsLocallyNoetherian W := isLocallyNoetherian_of_isClosedImmersion j
   rw [intersectionNumber_eq_sum_eulerCharacteristic,
@@ -228,7 +228,7 @@ public theorem selfIntersectionNumber_pullback_of_isFinite (k : Type u) [Field k
     {Y X : Scheme.{u}} (p : X ⟶ Spec (.of k)) [IsVariety k p] [IsProper p] (f : Y ⟶ X)
     [IsFinite f] [IsDominant f] [IsVariety k (f ≫ p)] (d : ℕ)
     (hd : topologicalKrullDim X = (d : WithBot ℕ∞)) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] :
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] :
     selfIntersectionNumber k (f ≫ p) (𝟙 Y) d
           (((topologicalKrullDim_eq_of_isFinite_of_isDominant f).trans hd).le)
           ((Scheme.Modules.pullback f).obj L) =
@@ -271,7 +271,7 @@ spelling of the same tag, read across the comparison of the two spellings
 `Stacks.PowerFamilyBridge.modulesIsAmple_iff_isAmple`.  No attribute is attached: Tag 0892 is
 already carried where it is proved. -/
 public theorem isAmple_pullback_of_isFinite {Y X : Scheme.{u}} (f : Y ⟶ X) [IsFinite f]
-    (L : X.Modules) [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    (L : X.Modules) [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     (hL : Scheme.Modules.IsAmple X L) :
     Scheme.Modules.IsAmple Y ((Scheme.Modules.pullback f).obj L) :=
   (Stacks.PowerFamilyBridge.modulesIsAmple_iff_isAmple Y _).mpr
@@ -299,7 +299,7 @@ public theorem degreeWithRespectTo_pullback_of_isFinite (k : Type u) [Field k]
     {Y X : Scheme.{u}} (p : X ⟶ Spec (.of k)) [IsVariety k p] [IsProper p] (f : Y ⟶ X)
     [IsFinite f] [IsDominant f] [IsVariety k (f ≫ p)] (d : ℕ)
     (hd : topologicalKrullDim X = (d : WithBot ℕ∞)) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     (hL : Scheme.Modules.IsAmple X L) :
     degreeWithRespectTo k (f ≫ p) (𝟙 Y) d
           ((topologicalKrullDim_eq_of_isFinite_of_isDominant f).trans hd)

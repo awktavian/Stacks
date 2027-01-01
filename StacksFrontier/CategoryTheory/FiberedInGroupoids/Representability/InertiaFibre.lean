@@ -128,17 +128,17 @@ noncomputable def toElements :
 variable [q.Faithful]
 
 include hp in
-lemma isIso_vertHom (a : 𝒯) (m : VertHom p p𝒯 Y Y a) : IsIso m.1 := by
-  have hm := m.2
-  have := hp.isStronglyCartesian_homLift (𝟙 (p𝒯.obj a)) m.1
-  exact Functor.IsStronglyCartesian.isIso_of_base_isIso p (𝟙 (p𝒯.obj a)) m.1
+lemma isIso_vertHom (a : 𝒯) (m : VertHom p p𝒯 Y Y a) : IsIso m.val := by
+  have hm := m.property
+  have := hp.isStronglyCartesian_homLift (𝟙 (p𝒯.obj a)) m.val
+  exact Functor.IsStronglyCartesian.isIso_of_base_isIso p (𝟙 (p𝒯.obj a)) m.val
 
 /-- The object of the inertia attached to a vertical automorphism of `Y a`. -/
 noncomputable def inertiaOf (a : 𝒯) (m : VertHom p p𝒯 Y Y a) : RelativeInertia F :=
   haveI := isIso_vertHom hp a m
   { obj := Y.obj a
-    auto := Aut.of (asIso m.1)
-    cond := map_eq_id_of_isHomLift hF m.1 m.2 }
+    auto := Aut.of (asIso m.val)
+    cond := map_eq_id_of_isHomLift hF m.val m.property }
 
 /-- The object of the 2-fibre product attached to a vertical automorphism of `Y a`. -/
 noncomputable def objOf (a : 𝒯) (m : VertHom p p𝒯 Y Y a) : Fib p p𝒯 F Y where
@@ -168,7 +168,7 @@ noncomputable def ofElements :
           comm := by
             have hfib : P.fiber.as = VertHom.restrict hp hY hY u.base Q.fiber.as :=
               Discrete.eq_of_hom u.fiber
-            change Y.map u.base ≫ Q.fiber.as.1 = P.fiber.as.1 ≫ Y.map u.base
+            change Y.map u.base ≫ Q.fiber.as.val = P.fiber.as.val ≫ Y.map u.base
             rw [hfib]
             exact (VertHom.restrict_fac hp hY hY u.base Q.fiber.as).symm }
       ha := IsHomLift.map p𝒯 u.base
@@ -233,7 +233,7 @@ noncomputable def unitIso : 𝟭 (Fib p p𝒯 F Y) ≅ toElements hp hF hY ⋙ o
 
 lemma sectOf_objOf (a : 𝒯) (m : VertHom p p𝒯 Y Y a) : sectOf hF (objOf hp hF hY a m) = m := by
   apply VertHom.ext
-  show 𝟙 _ ≫ m.1 ≫ 𝟙 _ = m.1
+  change 𝟙 _ ≫ m.val ≫ 𝟙 _ = m.val
   simp
 
 /-- The counit of the equivalence. -/

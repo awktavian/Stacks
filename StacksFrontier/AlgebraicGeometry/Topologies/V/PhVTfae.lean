@@ -168,8 +168,8 @@ theorem exists_isStandardVCovering_affineOpen_refinement {T : Scheme.{u}} [IsAff
       (fun c ↦ Set.range ((𝒞 j).f c).base) (fun c ↦ IsOpenImmersion.isOpen_range _)
       fun x _ ↦ Set.mem_iUnion.mpr ⟨(𝒞 j).idx x, (𝒞 j).covers x⟩
   choose S hS using hsubcover
-  refine ⟨Σ j : J, {c : (𝒞 j).I₀ // c ∈ S j}, fun κ ↦ Spec ((𝒞 κ.1).X κ.2.1),
-    fun κ ↦ ρ.s₀ κ.1, fun κ ↦ (𝒞 κ.1).f κ.2.1, inferInstance, fun _ ↦ inferInstance,
+  refine ⟨Σ j : J, {c : (𝒞 j).I₀ // c ∈ S j}, fun κ ↦ Spec ((𝒞 κ.1).X κ.2.val),
+    fun κ ↦ ρ.s₀ κ.1, fun κ ↦ (𝒞 κ.1).f κ.2.val, inferInstance, fun _ ↦ inferInstance,
     fun _ ↦ inferInstance, ?_⟩
   intro V _ _ _ gV
   obtain ⟨W, _, _, _, e, he, j, h, hcomm⟩ := hg V gV

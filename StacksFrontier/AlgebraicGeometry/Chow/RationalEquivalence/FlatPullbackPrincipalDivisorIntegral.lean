@@ -60,8 +60,8 @@ theorem schemeDeltaDimension_eq_add_of_flat (C : ChowSituation.{u}) {X Y : Schem
     (hbase : f ≫ sY = sX) (r : ℕ) (hf : AlgebraicGeometry.RelativeDimension f r) {n : ℤ}
     (hY : schemeDeltaDimension C sY = (n : EInt)) :
     schemeDeltaDimension C sX = ((n + (r : ℤ) : ℤ) : EInt) := by
-  have hgp : (univComponent X).2.1.genericPoint = genericPoint X :=
-    ((univComponent X).2.1.isGenericPoint_genericPoint
+  have hgp : (univComponent X).property.1.genericPoint = genericPoint X :=
+    ((univComponent X).property.1.isGenericPoint_genericPoint
       isClosed_univ).eq (genericPoint_spec X)
   have h := relativeDimension_genericPoint_irreducibleComponent C sX sY f hbase r hf hY
     (univComponent X)
@@ -84,18 +84,18 @@ theorem flatPullback_principalDivisorCycle (C : ChowSituation.{u}) {X Y : Scheme
     [IsIntegral X] [IsIntegral Y] (f : X ⟶ Y) [LocallyOfFiniteType f] [Flat f]
     (hbase : f ≫ sY = sX) (r : ℕ) (hf : AlgebraicGeometry.RelativeDimension f r) {n : ℤ}
     (hY : schemeDeltaDimension C sY = (n : EInt)) (g : Y.functionField) (hg : g ≠ 0) :
-    (flatPullback C sX sY f hbase r hf (n - 1) (principalDivisorCycle C sY hY g)).1 =
+    (flatPullback C sX sY f hbase r hf (n - 1) (principalDivisorCycle C sY hY g)).val =
       (principalDivisorCycle C sX
         (schemeDeltaDimension_eq_add_of_flat C sX sY f hbase r hf hY)
-        (dominantFunctionFieldMap f g)).1 := by
+        (dominantFunctionFieldMap f g)).val := by
   let : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian sX
   let : IsLocallyNoetherian Y := LocallyOfFiniteType.isLocallyNoetherian sY
   have hgen := relativeDimension_genericPoint_irreducibleComponent C sX sY f hbase r hf hY
   apply Function.locallyFinsuppWithin.ext
   intro x
-  show (flatPullback C sX sY f hbase r hf (n - 1) (principalDivisorCycle C sY hY g)).1 x =
+  change (flatPullback C sX sY f hbase r hf (n - 1) (principalDivisorCycle C sY hY g)).val x =
     (principalDivisorCycle C sX (schemeDeltaDimension_eq_add_of_flat C sX sY f hbase r hf hY)
-      (dominantFunctionFieldMap f g)).1 x
+      (dominantFunctionFieldMap f g)).val x
   by_cases hx : relativeDimension C.dimensionFunction sX x = n + (r : ℤ) - 1
   · have hcoh : coheight x = 1 :=
       coheight_eq_one_of_relativeDimension_eq_sub_one C sX hgen (n := n + (r : ℤ)) (by omega)
@@ -104,7 +104,7 @@ theorem flatPullback_principalDivisorCycle (C : ChowSituation.{u}) {X Y : Scheme
         (by omega) hzx hne
     by_cases hy : f.base x = genericPoint Y
     · have hlhs : (flatPullback C sX sY f hbase r hf (n - 1)
-          (principalDivisorCycle C sY hY g)).1 x = 0 := by
+          (principalDivisorCycle C sY hY g)).val x = 0 := by
         rw [flatPullback_apply, principalDivisorCycle_apply, hy,
           Scheme.ord_eq_zero_of_coheight_neq_one
             (by simpa using (IsMax.coheight_eq_zero
@@ -112,7 +112,7 @@ theorem flatPullback_principalDivisorCycle (C : ChowSituation.{u}) {X Y : Scheme
                 (by decide : ¬ (0 : ℕ∞) = 1)) g, zero_mul]
       have hrhs : (principalDivisorCycle C sX
           (schemeDeltaDimension_eq_add_of_flat C sX sY f hbase r hf hY)
-          (dominantFunctionFieldMap f g)).1 x = 0 := by
+          (dominantFunctionFieldMap f g)).val x = 0 := by
         rw [principalDivisorCycle_apply]
         exact ord_dominantFunctionFieldMap_eq_zero_of_map_eq_genericPoint f hcoh hy hg
       rw [hlhs, hrhs]
@@ -154,10 +154,10 @@ theorem flatPullback_principalDivisorCycle (C : ChowSituation.{u}) {X Y : Scheme
       by_contra hne
       exact hx (by have := (mem_cyclesOfDimension_iff_forall_point C sX m c).mp hc x hne; omega)
     rw [hzero _ _ (flatPullback C sX sY f hbase r hf (n - 1)
-        (principalDivisorCycle C sY hY g)).2 (by ring),
+        (principalDivisorCycle C sY hY g)).property (by ring),
       hzero _ _ (principalDivisorCycle C sX
         (schemeDeltaDimension_eq_add_of_flat C sX sY f hbase r hf hY)
-        (dominantFunctionFieldMap f g)).2 rfl]
+        (dominantFunctionFieldMap f g)).property rfl]
 
 end Stacks.Chow
 

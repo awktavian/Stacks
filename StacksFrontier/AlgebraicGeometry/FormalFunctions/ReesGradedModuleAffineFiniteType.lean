@@ -48,7 +48,7 @@ which `Stacks.Coherent.IsFiniteTypeOnAffine` writes it, does not change the unde
 of `F`. -/
 public lemma val_eqRec_reesGradedModule {d n : ℤ} (h : d = n) (U : (Opens X)ᵒᵖ)
     (z : ((reesGradedModule I F).piece d).val.obj U) :
-    (h ▸ z : ((reesGradedModule I F).piece n).val.obj U).1 = z.1 := by
+    (h ▸ z : ((reesGradedModule I F).piece n).val.obj U).val = z.val := by
   subst h; rfl
 
 /-- **The induction over `J · M`.** If every product of an element of the ideal `J` with one of a
@@ -66,14 +66,19 @@ private theorem exists_mem_closure_of_mem_idealSmulTop {R M : Type*} [CommRing R
   · intro r hr z _
     obtain ⟨c, -, hc⟩ := Submodule.mem_span_finset.1 (by rw [hG]; exact Submodule.mem_top (x := z))
     choose hb hmem using fun g (hg : g ∈ G) => hgen (r * c g) (Ideal.mul_mem_right _ _ hr) g hg
-    have hsum : (∑ g ∈ G.attach, (⟨(r * c g.1) • g.1, hb g.1 g.2⟩ : N)).1 = r • z := by
+    have hsum : (∑ g ∈ G.attach,
+        (⟨(r * c g.val) • g.val, hb g.val g.property⟩ : N)).val = r • z := by
       refine (AddSubmonoidClass.coe_finsetSum _ _).trans ?_
-      refine Eq.trans (Finset.sum_congr rfl fun g _ => (smul_smul r (c g.1) g.1).symm) ?_
+      refine Eq.trans (Finset.sum_congr rfl fun g _ => (smul_smul r (c g.val) g.val).symm) ?_
       rw [← Finset.smul_sum, Finset.sum_attach G fun g => c g • g, hc]
-    refine ⟨hsum ▸ (∑ g ∈ G.attach, (⟨(r * c g.1) • g.1, hb g.1 g.2⟩ : N)).2, ?_⟩
-    rw [show (⟨r • z, hsum ▸ (∑ g ∈ G.attach, (⟨(r * c g.1) • g.1, hb g.1 g.2⟩ : N)).2⟩ : N) =
-        ∑ g ∈ G.attach, (⟨(r * c g.1) • g.1, hb g.1 g.2⟩ : N) from Subtype.ext hsum.symm]
-    exact sum_mem fun g _ => hmem g.1 g.2
+    refine ⟨hsum ▸
+        (∑ g ∈ G.attach, (⟨(r * c g.val) • g.val, hb g.val g.property⟩ : N)).property, ?_⟩
+    rw [show
+        (⟨r • z,
+        hsum ▸ (∑ g ∈ G.attach, (⟨(r * c g.val) • g.val, hb g.val g.property⟩ : N)).property⟩ : N) =
+        ∑ g ∈ G.attach,
+            (⟨(r * c g.val) • g.val, hb g.val g.property⟩ : N) from Subtype.ext hsum.symm]
+    exact sum_mem fun g _ => hmem g.val g.property
   · intro z z' hz hz'
     obtain ⟨h1, hm1⟩ := hz
     obtain ⟨h2, hm2⟩ := hz'
@@ -100,57 +105,58 @@ public theorem isFiniteTypeOnAffine_reesGradedModule [F.IsQuasicoherent] [F.IsFi
     Stacks.Coherent.IsFiniteTypeOnAffine (reesGradedModule I F) := by
   classical
   intro U
-  let : Module.Finite Γ(X, U.1) Γ(F, U.1) :=
-    AlgebraicGeometry.moduleFinite_sections_on_affine F U.1 U.2
-  obtain ⟨G, hG⟩ : (⊤ : Submodule Γ(X, U.1) Γ(F, U.1)).FG := Module.Finite.fg_top
+  let : Module.Finite Γ(X, U.val) Γ(F, U.val) :=
+    AlgebraicGeometry.moduleFinite_sections_on_affine F U.val U.property
+  obtain ⟨G, hG⟩ : (⊤ : Submodule Γ(X, U.val) Γ(F, U.val)).FG := Module.Finite.fg_top
   refine ⟨G.image fun g => ⟨(0 : ℤ), reesSectionZero I F g⟩, fun n => ?_⟩
   rcases lt_or_ge n 0 with hn | hn
-  · have h0 : (reesMultiple I n F).toSubmodule.obj (op U.1) = ⊥ :=
-      (congrArg (fun N : F.Submodule => N.toSubmodule.obj (op U.1))
+  · have h0 : (reesMultiple I n F).toSubmodule.obj (op U.val) = ⊥ :=
+      (congrArg (fun N : F.Submodule => N.toSubmodule.obj (op U.val))
         (reesMultiple_eq_bot_of_neg I n F hn)).trans
-        (SheafOfModules.Submodule.bot_obj F (op U.1))
+        (SheafOfModules.Submodule.bot_obj F (op U.val))
     refine (AddSubgroup.eq_top_iff' _).2 fun x => ?_
-    rw [show x = 0 from Subtype.ext ((Submodule.eq_bot_iff _).1 h0 x.1 x.2)]
+    rw [show x = 0 from Subtype.ext ((Submodule.eq_bot_iff _).1 h0 x.val x.property)]
     exact zero_mem _
   obtain ⟨k, rfl⟩ := Int.eq_ofNat_of_zero_le hn
-  have hsec : (reesMultiple I (k : ℤ) F).toSubmodule.obj (op U.1) =
-      I.ideal U ^ k • (⊤ : Submodule Γ(X, U.1) Γ(F, U.1)) :=
-    (congrArg (fun N : F.Submodule => N.toSubmodule.obj (op U.1))
+  have hsec : (reesMultiple I (k : ℤ) F).toSubmodule.obj (op U.val) =
+      I.ideal U ^ k • (⊤ : Submodule Γ(X, U.val) Γ(F, U.val)) :=
+    (congrArg (fun N : F.Submodule => N.toSubmodule.obj (op U.val))
       (reesMultiple_eq_idealPowerMultiple I F k)).trans
       (Stacks.Algebraization.idealPowerMultiple_toSubmodule_obj_affine I k F U)
   have hgen : ∀ b ∈ I.ideal U ^ k, ∀ g ∈ G,
-      ∃ hb : b • g ∈ (reesMultiple I (k : ℤ) F).toSubmodule.obj (op U.1),
-        (⟨b • g, hb⟩ : ((reesGradedModule I F).piece (k : ℤ)).val.obj (op U.1)) ∈
+      ∃ hb : b • g ∈ (reesMultiple I (k : ℤ) F).toSubmodule.obj (op U.val),
+        (⟨b • g, hb⟩ : ((reesGradedModule I F).piece (k : ℤ)).val.obj (op U.val)) ∈
           AddSubgroup.closure
-            { t : ((reesGradedModule I F).piece (k : ℤ)).val.obj (op U.1) |
-              ∃ s : Σ d : ℤ, ((reesGradedModule I F).piece d).val.obj (op U.1),
+            { t : ((reesGradedModule I F).piece (k : ℤ)).val.obj (op U.val) |
+              ∃ s : Σ d : ℤ, ((reesGradedModule I F).piece d).val.obj (op U.val),
                 s ∈ G.image (fun g => ⟨(0 : ℤ), reesSectionZero I F g⟩) ∧
-                  ∃ (m : ℤ) (a : ((reesGradedAlgebra I).piece m).val.obj (op U.1))
+                  ∃ (m : ℤ) (a : ((reesGradedAlgebra I).piece m).val.obj (op U.val))
                     (h : s.1 + m = (k : ℤ)),
-                    t = h ▸ (reesGradedModule I F).smul s.1 m (op U.1) s.2 a } := by
+                    t = h ▸ (reesGradedModule I F).smul s.1 m (op U.val) s.2 a } := by
     intro b hb g hg
-    set a : (reesPiece I (k : ℤ)).val.obj (op U.1) :=
+    set a : (reesPiece I (k : ℤ)).val.obj (op U.val) :=
       (reesPieceAffineEquiv I (k : ℤ) (Int.natCast_nonneg k) U).symm
         ⟨b, by rw [Int.toNat_natCast]; exact hb⟩ with ha
-    have hamb : reesPieceAmbient I (k : ℤ) U.1 a = b := by
+    have hamb : reesPieceAmbient I (k : ℤ) U.val a = b := by
       rw [← reesPieceAffineEquiv_coe I (k : ℤ) (Int.natCast_nonneg k) U, ha,
         AddEquiv.apply_symm_apply]
-    set t : ((reesGradedModule I F).piece (k : ℤ)).val.obj (op U.1) :=
+    set t : ((reesGradedModule I F).piece (k : ℤ)).val.obj (op U.val) :=
       (zero_add (k : ℤ)) ▸
-        (reesGradedModule I F).smul 0 (k : ℤ) (op U.1) (reesSectionZero I F g) a with ht
-    have htval : t.1 = b • g := by
+        (reesGradedModule I F).smul 0 (k : ℤ) (op U.val) (reesSectionZero I F g) a with ht
+    have htval : t.val = b • g := by
       rw [ht, val_eqRec_reesGradedModule]
-      show reesPieceAmbient I (k : ℤ) U.1 a • g = b • g
+      change reesPieceAmbient I (k : ℤ) U.val a • g = b • g
       rw [hamb]
-    refine ⟨htval ▸ t.2, ?_⟩
-    rw [show (⟨b • g, htval ▸ t.2⟩ :
-        ((reesGradedModule I F).piece (k : ℤ)).val.obj (op U.1)) = t from
+    refine ⟨htval ▸ t.property, ?_⟩
+    rw [show (⟨b • g, htval ▸ t.property⟩ :
+        ((reesGradedModule I F).piece (k : ℤ)).val.obj (op U.val)) = t from
       Subtype.ext htval.symm]
     exact AddSubgroup.subset_closure
       ⟨⟨(0 : ℤ), reesSectionZero I F g⟩, Finset.mem_image_of_mem _ hg,
         (k : ℤ), a, zero_add (k : ℤ), ht⟩
   refine (AddSubgroup.eq_top_iff' _).2 fun x => ?_
-  exact mem_closure_of_mem_idealSmulTop (I.ideal U ^ k) _ _ G hG hgen x.1 (hsec.le x.2) x.2
+  exact mem_closure_of_mem_idealSmulTop (I.ideal U ^
+      k) _ _ G hG hgen x.val (hsec.le x.property) x.property
 
 /-- **`⨁ₙ ℐⁿF` is of finite type on every affine open as soon as `F` is coherent.** -/
 public theorem isFiniteTypeOnAffine_reesGradedModule_of_isCoherent (hF : F.IsCoherent) :

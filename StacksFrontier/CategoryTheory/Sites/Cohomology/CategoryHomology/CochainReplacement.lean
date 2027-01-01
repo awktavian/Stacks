@@ -23,6 +23,8 @@ public import StacksFrontier.CategoryTheory.Sites.Point.Topos
 public import StacksFrontier.Homology.Injectives.Sheaf.AbelianPresheaves
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.ChaoticSite.PointMorphism
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.HigherDirectImage.CompositeRightDerivedFunctors
+-- Imported for the priority it gives Mathlib's `hasColimitsEssentiallySmallSite`.
+public import StacksFrontier.CategoryTheory.Sites.AbelianSheafificationExistence
 import StacksCore.Tactic.StacksAttribute
 
 /-!
@@ -248,7 +250,7 @@ noncomputable def cochainReplacement
 noncomputable abbrev cochainReplacementComplex
     (C : Type u) [SmallCategory C] :
     (Cᵒᵖ ⥤ AddCommGrpCat.{max u v}) ⥤ CochainComplex AddCommGrpCat.{max u v} ℕ :=
-  (cochainReplacement C).1 ⋙ AlgebraicTopology.alternatingCofaceMapComplex _
+  (cochainReplacement C).val ⋙ AlgebraicTopology.alternatingCofaceMapComplex _
 
 /-- The functor sending an abelian presheaf `F` to the family `x ↦ F(x 0)` indexed by the strings
 `x` of `n` composable arrows of `C`, as a functor on the discrete category. -/
@@ -276,7 +278,7 @@ def replacementDegreeIso (C : Type u) [SmallCategory C] (n : ℕ) :
         fun y : ComposableArrows C n ↦ G.obj (Opposite.op y.left)).isLimit.conePointUniqueUpToIso
           (limit.isLimit (Discrete.functor
             fun y : ComposableArrows C n ↦ G.obj (Opposite.op y.left)))).hom ≫
-        limit.π ((replacementFamily C n).obj G) x =
+        limit.π ((replacementFamily.{u, v} C n).obj G) x =
       (AddCommGrpCat.HasLimit.productLimitCone
         fun y : ComposableArrows C n ↦ G.obj (Opposite.op y.left)).cone.π.app x :=
     IsLimit.conePointUniqueUpToIso_hom_comp _ _ x
@@ -284,18 +286,20 @@ def replacementDegreeIso (C : Type u) [SmallCategory C] (n : ℕ) :
         fun y : ComposableArrows C n ↦ F.obj (Opposite.op y.left)).isLimit.conePointUniqueUpToIso
           (limit.isLimit (Discrete.functor
             fun y : ComposableArrows C n ↦ F.obj (Opposite.op y.left)))).hom ≫
-        limit.π ((replacementFamily C n).obj F) x =
+        limit.π ((replacementFamily.{u, v} C n).obj F) x =
       (AddCommGrpCat.HasLimit.productLimitCone
         fun y : ComposableArrows C n ↦ F.obj (Opposite.op y.left)).cone.π.app x :=
     IsLimit.conePointUniqueUpToIso_hom_comp _ _ x
-  have hp : (replacementFamily C n ⋙ lim).map f ≫ limit.π ((replacementFamily C n).obj G) x =
-      limit.π ((replacementFamily C n).obj F) x ≫ ((replacementFamily C n).map f).app x :=
+  have hp : (replacementFamily.{u, v} C n ⋙ lim).map f ≫
+        limit.π ((replacementFamily.{u, v} C n).obj G) x =
+      limit.π ((replacementFamily.{u, v} C n).obj F) x ≫
+        ((replacementFamily.{u, v} C n).map f).app x :=
     limMap_π _ x
   rw [Category.assoc, Category.assoc]
   refine (congrArg (fun t ↦ _ ≫ t) hG).trans (Eq.trans ?_
     ((congrArg (fun t ↦ _ ≫ t) hp).trans
       ((Category.assoc _ _ _).symm.trans
-        (congrArg (fun t ↦ t ≫ ((replacementFamily C n).map f).app x) hF))).symm)
+        (congrArg (fun t ↦ t ≫ ((replacementFamily.{u, v} C n).map f).app x) hF))).symm)
   rfl
 
 /-- Each degree of the cochain replacement preserves limits of shape `J`, when abelian groups
@@ -761,13 +765,13 @@ composable arrows of `Under U` to `A`. -/
 def replacementPointEquiv {C : Type u} [SmallCategory C]
     (U : C) (A : AddCommGrpCat.{max u v}) (n : ℕ) :
     (∀ x : ComposableArrows C n,
-      ((GrothendieckTopology.pointBot U).skyscraperPresheaf A).obj (Opposite.op x.left)) ≃+
+      ((GrothendieckTopology.pointBot.{u} U).skyscraperPresheaf A).obj (Opposite.op x.left)) ≃+
       (ComposableArrows (Under U) n → A) := by
   let e := AddEquiv.piCongrRight (fun x : ComposableArrows C n ↦
-    (productFunctionIso
-      (fun _ : (GrothendieckTopology.pointBot U).fiber.obj x.left ↦ A)).addCommGroupIsoToAddEquiv)
+    Iso.addCommGroupIsoToAddEquiv
+      (productFunctionIso (fun _ : (GrothendieckTopology.pointBot.{u} U).fiber.obj x.left ↦ A)))
   let d : (∀ x : ComposableArrows C n,
-      (GrothendieckTopology.pointBot U).fiber.obj x.left → A) ≃+
+      (GrothendieckTopology.pointBot.{u} U).fiber.obj x.left → A) ≃+
         (ComposableArrows (Under U) n → A) :=
     { toFun := fun s x ↦ s ((pointChainEquiv U n) x).1 ((pointChainEquiv U n) x).2
       invFun := fun s x f ↦ s ((pointChainEquiv U n).symm ⟨x, f⟩)
@@ -784,10 +788,10 @@ first object of `x`. -/
 lemma replacementPointEquiv_apply {C : Type u} [SmallCategory C]
     (U : C) (A : AddCommGrpCat.{max u v}) (n : ℕ)
     (s : ∀ x : ComposableArrows C n,
-      ((GrothendieckTopology.pointBot U).skyscraperPresheaf A).obj (Opposite.op x.left))
+      ((GrothendieckTopology.pointBot.{u} U).skyscraperPresheaf A).obj (Opposite.op x.left))
     (x : ComposableArrows (Under U) n) :
     replacementPointEquiv U A n s x =
-      Pi.π (fun _ : (GrothendieckTopology.pointBot U).fiber.obj x.left.right ↦ A)
+      Pi.π (fun _ : (GrothendieckTopology.pointBot.{u} U).fiber.obj x.left.right ↦ A)
         (shrinkYonedaObjObjEquiv.symm x.left.hom) (s (x ⋙ Under.forget U)) :=
   productFunctionIso_apply _ _ _
 
@@ -795,7 +799,7 @@ lemma replacementPointEquiv_apply {C : Type u} [SmallCategory C]
 of the corresponding `shrinkYoneda` section. -/
 private lemma pointBot_fiber_map_shrinkYonedaObjObjEquiv_symm {C : Type u} [SmallCategory C]
     (U : C) {X Y : C} (a : U ⟶ X) (g : X ⟶ Y) :
-    (GrothendieckTopology.pointBot U).fiber.map g (shrinkYonedaObjObjEquiv.symm a) =
+    (GrothendieckTopology.pointBot.{u} U).fiber.map g (shrinkYonedaObjObjEquiv.symm a) =
       shrinkYonedaObjObjEquiv.symm (a ≫ g) := by
   change (shrinkYoneda.map g).app (Opposite.op U) (shrinkYonedaObjObjEquiv.symm a) = _
   rw [shrinkYoneda_map_app_shrinkYonedaObjObjEquiv_symm]
@@ -808,18 +812,18 @@ corresponding simplicial face, hence identify the cochain complexes. -/
 theorem cochainReplacementPointIsoNerve
     (C : Type u) [SmallCategory C] (U : C) (A : AddCommGrpCat.{max u v}) :
     ∃ e : ∀ n : ℕ,
-        (((cochainReplacement C).1.obj
+        (((cochainReplacement C).val.obj
           ((sheafBotEquivalence (C := C) AddCommGrpCat.{max u v}).functor.obj
-            ((GrothendieckTopology.pointBot U).skyscraperSheafFunctor.obj A))).obj (.mk n)) ≅
+            ((GrothendieckTopology.pointBot.{u} U).skyscraperSheafFunctor.obj A))).obj (.mk n)) ≅
           AddCommGrpCat.of (ComposableArrows (Under U) n → A),
       ∀ (n : ℕ) (i : Fin (n + 2)) (x : ComposableArrows (Under U) (n + 1))
-          (s : ((cochainReplacement C).1.obj
+          (s : ((cochainReplacement C).val.obj
             ((sheafBotEquivalence (C := C) AddCommGrpCat.{max u v}).functor.obj
-              ((GrothendieckTopology.pointBot U).skyscraperSheafFunctor.obj A))).obj (.mk n)),
+              ((GrothendieckTopology.pointBot.{u} U).skyscraperSheafFunctor.obj A))).obj (.mk n)),
         ((e (n + 1)).hom
-          (((cochainReplacement C).1.obj
+          (((cochainReplacement C).val.obj
             ((sheafBotEquivalence (C := C) AddCommGrpCat.{max u v}).functor.obj
-              ((GrothendieckTopology.pointBot U).skyscraperSheafFunctor.obj A))).δ i s)) x =
+              ((GrothendieckTopology.pointBot.{u} U).skyscraperSheafFunctor.obj A))).δ i s)) x =
           ((e n).hom s) ((nerve (Under U)).δ i x) := by
   refine ⟨fun n ↦ (replacementPointEquiv U A n).toAddCommGrpIso, fun n i x s ↦ ?_⟩
   change replacementPointEquiv U A (n + 1) ((replacementObj _).δ i s) x =
@@ -828,7 +832,7 @@ theorem cochainReplacementPointIsoNerve
     (Eq.trans ?_
       (replacementPointEquiv_apply U A n s ((nerve (Under U)).δ i x)).symm)
   let f := (x.map (homOfLE (Fin.zero_le (i.succAbove 0)))).right
-  let P := (GrothendieckTopology.pointBot U).fiber
+  let P := (GrothendieckTopology.pointBot.{u} U).fiber
   have h := ConcreteCategory.congr_hom
     (Pi.map'_comp_π (C := AddCommGrpCat.{max u v}) (fun a ↦ P.map f a)
       (fun _ ↦ 𝟙 A) (shrinkYonedaObjObjEquiv.symm x.left.hom))
@@ -874,7 +878,7 @@ theorem cochainReplacementPointAcyclic
     IsZero ((HomologicalComplex.homologyFunctor AddCommGrpCat.{max u v} (ComplexShape.up ℕ) n).obj
       ((cochainReplacementComplex C).obj
         ((sheafBotEquivalence (C := C) AddCommGrpCat.{max u v}).functor.obj
-          ((GrothendieckTopology.pointBot U).skyscraperSheafFunctor.obj A)))) := by
+          ((GrothendieckTopology.pointBot.{u} U).skyscraperSheafFunctor.obj A)))) := by
   let X := (nerve (Under U)).augmentOfIsTerminal Types.isTerminalPUnit
   let ed := (nerveExtraDegeneracy (Under.mkIdInitial (X := U))).map (functionsFunctor A)
   let L := AlgebraicTopology.AlternatingFaceMapComplex.obj
@@ -882,7 +886,7 @@ theorem cochainReplacementPointAcyclic
   obtain ⟨e, he⟩ := cochainReplacementPointIsoNerve C U A
   let K := (cochainReplacementComplex C).obj
     ((sheafBotEquivalence (C := C) AddCommGrpCat.{max u v}).functor.obj
-      ((GrothendieckTopology.pointBot U).skyscraperSheafFunctor.obj A))
+      ((GrothendieckTopology.pointBot.{u} U).skyscraperSheafFunctor.obj A))
   let eK : K ≅ L.unop := HomologicalComplex.Hom.isoOfComponents e (by
     intro i j hij
     obtain rfl : i + 1 = j := hij
@@ -890,13 +894,14 @@ theorem cochainReplacementPointAcyclic
         ((nerve (Under U)) ⋙ functionsFunctor A) i := by
       simp [L, AlgebraicTopology.AlternatingFaceMapComplex.obj]
     have hK : K.d i (i + 1) = AlgebraicTopology.AlternatingCofaceMapComplex.objD
-        (replacementObj ((GrothendieckTopology.pointBot U).skyscraperPresheaf A)) i := by
+        (replacementObj.{u, v} ((GrothendieckTopology.pointBot.{u} U).skyscraperPresheaf A)) i := by
       change (AlgebraicTopology.AlternatingCofaceMapComplex.obj
-        (replacementObj ((GrothendieckTopology.pointBot U).skyscraperPresheaf A))).d i (i + 1) = _
+        (replacementObj.{u, v} ((GrothendieckTopology.pointBot.{u} U).skyscraperPresheaf A))).d i
+          (i + 1) = _
       simp [AlgebraicTopology.AlternatingCofaceMapComplex.obj]
     have key : ∀ k : Fin (i + 2),
         (e i).hom ≫ (SimplicialObject.δ ((nerve (Under U)) ⋙ functionsFunctor A) k).unop =
-          (replacementObj ((GrothendieckTopology.pointBot U).skyscraperPresheaf A)).δ k ≫
+          (replacementObj.{u, v} ((GrothendieckTopology.pointBot.{u} U).skyscraperPresheaf A)).δ k ≫
             (e (i + 1)).hom := by
       intro k
       apply ConcreteCategory.hom_ext
@@ -909,8 +914,8 @@ theorem cochainReplacementPointAcyclic
       AlgebraicTopology.AlternatingCofaceMapComplex.objD, unop_sum, unop_zsmul]
     exact comp_sum_zsmul_eq_sum_zsmul_comp (e i).hom (e (i + 1)).hom
       (fun k ↦ (SimplicialObject.δ ((nerve (Under U)) ⋙ functionsFunctor A) k).unop)
-      (fun k ↦ (replacementObj
-        ((GrothendieckTopology.pointBot U).skyscraperPresheaf A)).δ k)
+      (fun k ↦ (replacementObj.{u, v}
+        ((GrothendieckTopology.pointBot.{u} U).skyscraperPresheaf A)).δ k)
       (fun k ↦ (-1 : ℤ) ^ (k : ℕ)) key)
   have hL : IsZero (L.homology n) :=
     (HomologicalComplex.isZero_single_obj_homology _ 0 _ n (by omega)).of_iso
@@ -970,13 +975,13 @@ theorem cochainReplacementPointProductAcyclic
       ((cochainReplacementComplex C).obj
         (∏ᶜ fun i : I ↦
           (sheafBotEquivalence (C := C) AddCommGrpCat.{max u v}).functor.obj
-            ((GrothendieckTopology.pointBot (U i)).skyscraperSheafFunctor.obj (A i))))) := by
+            ((GrothendieckTopology.pointBot.{u} (U i)).skyscraperSheafFunctor.obj (A i))))) := by
   let P : I → Cᵒᵖ ⥤ AddCommGrpCat.{max u v} := fun i ↦
     (sheafBotEquivalence (C := C) AddCommGrpCat.{max u v}).functor.obj
-      ((GrothendieckTopology.pointBot (U i)).skyscraperSheafFunctor.obj (A i))
+      ((GrothendieckTopology.pointBot.{u} (U i)).skyscraperSheafFunctor.obj (A i))
   have : PreservesLimitsOfShape (Discrete I) (cochainReplacementComplex.{u, v} C) :=
     HomologicalComplex.preservesLimitsOfShape_of_eval _ fun k ↦
-      replacementDegree_preservesLimitsOfShape C k (Discrete I)
+      replacementDegree_preservesLimitsOfShape.{u, v} C k (Discrete I)
   have : AB4StarOfSize.{u} AddCommGrpCat.{max u v} := AB4StarOfSize_shrink _
   let e := (HomologicalComplex.homologyFunctor _ (ComplexShape.up ℕ) n).mapIso
     (PreservesProduct.iso (cochainReplacementComplex C) P) ≪≫
@@ -993,34 +998,34 @@ theorem presheafEmbedsInPointProduct
       ∃ f : F ⟶
         (∏ᶜ fun i : I ↦
           (sheafBotEquivalence (C := C) AddCommGrpCat.{max u v}).functor.obj
-            ((GrothendieckTopology.pointBot (U i)).skyscraperSheafFunctor.obj (A i))),
+            ((GrothendieckTopology.pointBot.{u} (U i)).skyscraperSheafFunctor.obj (A i))),
         Mono f := by
   let P : C → Cᵒᵖ ⥤ AddCommGrpCat.{max u v} := fun U ↦
-    (GrothendieckTopology.pointBot U).skyscraperPresheaf (F.obj (Opposite.op U))
+    (GrothendieckTopology.pointBot.{u} U).skyscraperPresheaf (F.obj (Opposite.op U))
   let ι : ∀ U, F ⟶ P U := fun U ↦
-    (GrothendieckTopology.pointBot U).skyscraperPresheafHomEquiv
+    (GrothendieckTopology.pointBot.{u} U).skyscraperPresheafHomEquiv
       ((GrothendieckTopology.pointBotPresheafFiberIso U AddCommGrpCat.{max u v}).hom.app F)
   refine ⟨C, id, fun U ↦ F.obj (Opposite.op U), Pi.lift ι, ?_⟩
   rw [NatTrans.mono_iff_mono_app]
   intro V
   let r : (∏ᶜ P).obj V ⟶ F.obj V :=
     (Pi.π P V.unop).app V ≫
-      Pi.π (fun _ : (GrothendieckTopology.pointBot V.unop).fiber.obj V.unop ↦ F.obj V)
+      Pi.π (fun _ : (GrothendieckTopology.pointBot.{u} V.unop).fiber.obj V.unop ↦ F.obj V)
         (shrinkYonedaObjObjEquiv.symm (𝟙 V.unop))
   have h1 : (Pi.lift ι).app V ≫ (Pi.π P V.unop).app V = (ι V.unop).app V :=
     (NatTrans.comp_app (Pi.lift ι) (Pi.π P V.unop) V).symm.trans
-      (congrArg (fun α : F ⟶ P V.unop ↦ α.app V) (Pi.lift_π ι V.unop))
+      (congrArg (fun α : F ⟶ P V.unop ↦ α.app V) (Pi.lift_comp_π ι V.unop))
   have hr : (Pi.lift ι).app V ≫ r = 𝟙 _ := by
     dsimp [r]
     refine (Category.assoc _ _ _).symm.trans ((congrArg (fun t ↦ t ≫ _) h1).trans ?_)
     dsimp [ι]
-    refine ((GrothendieckTopology.pointBot V.unop).skyscraperPresheafHomEquiv_app_π
+    refine ((GrothendieckTopology.pointBot.{u} V.unop).skyscraperPresheafHomEquiv_app_π
       ((GrothendieckTopology.pointBotPresheafFiberIso V.unop
         AddCommGrpCat.{max u v}).hom.app F)
       V.unop (shrinkYonedaObjObjEquiv.symm (𝟙 V.unop))).trans ?_
-    change ((GrothendieckTopology.pointBot V.unop).toPresheafFiberNatTrans V.unop
+    change ((GrothendieckTopology.pointBot.{u} V.unop).toPresheafFiberNatTrans V.unop
       (shrinkYonedaObjObjEquiv.symm (𝟙 V.unop))).app F ≫
-        (inv ((GrothendieckTopology.pointBot V.unop).toPresheafFiberNatTrans V.unop
+        (inv ((GrothendieckTopology.pointBot.{u} V.unop).toPresheafFiberNatTrans V.unop
           (shrinkYonedaObjObjEquiv.symm (𝟙 V.unop)))).app F = 𝟙 _
     rw [← NatTrans.comp_app, IsIso.hom_inv_id]
     rfl
@@ -1057,7 +1062,7 @@ theorem cochainReplacementHomologyIsoSiteCohomology
   let r : G ≅ preadditiveCoyoneda.obj (Opposite.op Z) :=
     (Sheaf.ΓNatIsoLim (⊥ : GrothendieckTopology C) AddCommGrpCat.{u}).symm ≪≫
       ModuleSheafCohomology.globalSectionsRepresentation _
-  let D := (cochainReplacementDeltaFunctor.{u, u} C).1
+  let D := (cochainReplacementDeltaFunctor.{u, u} C).val
   let R := ModuleSheafCohomology.extDeltaFunctor E Z
   have hD : D.IsUniversal := by
     apply DeltaFunctor.isUniversal_of_forall_exists_mono

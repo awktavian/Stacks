@@ -102,6 +102,10 @@ the shape 06YY supplies it; see the implementation notes of
 * [Stacks Project, Tag 0D72](https://stacks.math.columbia.edu/tag/0D72)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
@@ -128,25 +132,34 @@ noncomputable def componentModulesRestriction (n : SimplexCategory) :
 
 /-- Restriction of sheaves of modules to a component is additive: on sections it is restriction
 of a section along a total-category arrow, which is a map of modules. -/
-instance componentModulesRestriction_additive (n : SimplexCategory) :
+theorem componentModulesRestriction_additive (n : SimplexCategory) :
     (S.componentModulesRestriction O n).Additive where
   map_add := rfl
 
+attribute [local instance]
+  CategoryTheory.SimplicialSiteSituation.componentModulesRestriction_additive
+
 /-- Restriction of sheaves of modules to a component preserves finite limits, being a direct
 image of sheaves of modules and hence a right adjoint. -/
-instance componentModulesRestriction_preservesFiniteLimits (n : SimplexCategory) :
+theorem componentModulesRestriction_preservesFiniteLimits (n : SimplexCategory) :
     PreservesFiniteLimits (S.componentModulesRestriction O n) :=
   SheafOfModules.preservesFiniteLimits_pushforward
     (𝟙 (S.componentRingSheaf (S.totalRingSheaf O) n))
 
+attribute [local instance]
+  CategoryTheory.SimplicialSiteSituation.componentModulesRestriction_preservesFiniteLimits
+
 /-- Restriction of sheaves of modules to a component preserves finite colimits: it is a direct
 image along the component inclusion, which is cocontinuous, hence almost cocontinuous. -/
-instance componentModulesRestriction_preservesFiniteColimits (n : SimplexCategory) :
+theorem componentModulesRestriction_preservesFiniteColimits (n : SimplexCategory) :
     PreservesFiniteColimits (S.componentModulesRestriction O n) :=
   preservesFiniteColimits_pushforward_of_isAlmostCocontinuous (componentFunctor S n)
     (𝟙 (S.componentRingSheaf (S.totalRingSheaf O) n))
     (isAlmostCocontinuous_of_isCocontinuous (componentFunctor S n) (S.componentTopology n)
       S.totalTopology)
+
+attribute [local instance]
+  CategoryTheory.SimplicialSiteSituation.componentModulesRestriction_preservesFiniteColimits
 
 /-- **Stacks 09WF for sheaves of modules.** The pullback transition
 `g_m^* ⋙ f_φ^* ⟶ g_n^*` of the restrictions of a sheaf of `O`-modules, read between the modules

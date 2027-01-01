@@ -78,7 +78,7 @@ theorem sectionsEquiv_veroneseRestrict {ψ : VeroneseSections 𝒜 d L}
     SectionsEquiv 𝒜 (veroneseRestrict 𝒜 ψ k) (veroneseRestrict 𝒜 ψ' k) := by
   obtain ⟨β, hβ⟩ := h
   refine ⟨natTensorPowCongr β k, fun m x => ?_⟩
-  have hx : ((x : A)) ∈ 𝒜 (k * m * d) := mem_graded_of_eq 𝒜 (by ring) x.2
+  have hx : ((x : A)) ∈ 𝒜 (k * m * d) := mem_graded_of_eq 𝒜 (by ring) x.property
   rw [veroneseRestrict_toFun, veroneseRestrict_toFun,
     veroneseComp_apply 𝒜 ψ k m x ⟨(x : A), hx⟩ rfl,
     veroneseComp_apply 𝒜 ψ' k m x ⟨(x : A), hx⟩ rfl,

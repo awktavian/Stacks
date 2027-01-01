@@ -370,20 +370,20 @@ theorem flatPullback_exteriorProduct_sndMap (C : ChowSituation.{u}) [Subsingleto
           (exteriorProductSndMap f g g' h hh)
           (exteriorProductSndMap_comp_structureMorphism f g g' h hh) r
           (relativeDimension_exteriorProductSndMap f g g' h hh r hr) (n + m)
-          (exteriorProduct C f g n m α γ)).1 =
-      (exteriorProduct C f g' n (m + (r : ℤ)) α (flatPullback C g' g h hh r hr m γ)).1 := by
+          (exteriorProduct C f g n m α γ)).val =
+      (exteriorProduct C f g' n (m + (r : ℤ)) α (flatPullback C g' g h hh r hr m γ)).val := by
   ext w
   simp only [flatPullback_apply, exteriorProduct_apply, exteriorProductSndMap_base_fst,
     exteriorProductSndMap_base_snd]
-  by_cases hα : α.1 ((pullback.fst f g').base w) = 0
+  by_cases hα : α.val ((pullback.fst f g').base w) = 0
   · rw [hα]; ring
-  by_cases hγ : γ.1 (h.base ((pullback.snd f g').base w)) = 0
+  by_cases hγ : γ.val (h.base ((pullback.snd f g').base w)) = 0
   · rw [hγ]; ring
   have hdx : relativeDimension C.dimensionFunction f ((pullback.fst f g').base w) = n :=
-    (mem_cyclesOfDimension_iff_forall_point C f n α.1).mp α.2 _ hα
+    (mem_cyclesOfDimension_iff_forall_point C f n α.val).mp α.property _ hα
   have hdy : relativeDimension C.dimensionFunction g
       (h.base ((pullback.snd f g').base w)) = m :=
-    (mem_cyclesOfDimension_iff_forall_point C g m γ.1).mp γ.2 _ hγ
+    (mem_cyclesOfDimension_iff_forall_point C g m γ.val).mp γ.property _ hγ
   obtain ⟨hn, hx⟩ := hXclosure _ hdx
   obtain ⟨hm, hy⟩ := hYclosure _ hdy
   rw [mul_assoc, exteriorProductWeight_mul_flatPullbackWeight_sndMap C f g g' h hh r hr n m

@@ -95,15 +95,15 @@ theorem homD_sum {M N : RightModule.{w} C} {p : ℤ} (s : Finset α)
 def sumCocycle (s : Finset α)
     (f : α → (rightModuleCategory.{w} C).Cocycle (X : (rightModuleCategory.{w} C).Obj) Y) :
     (rightModuleCategory.{w} C).Cocycle (X : (rightModuleCategory.{w} C).Obj) Y :=
-  ⟨∑ a ∈ s, (f a).1, by
-    rw [show (rightModuleCategory.{w} C).d (∑ a ∈ s, (f a).1) =
-      homD (∑ a ∈ s, (f a).1) from rfl, homD_sum]
-    exact Finset.sum_eq_zero fun a _ => (f a).2⟩
+  ⟨∑ a ∈ s, (f a).val, by
+    rw [show (rightModuleCategory.{w} C).d (∑ a ∈ s, (f a).val) =
+      homD (∑ a ∈ s, (f a).val) from rfl, homD_sum]
+    exact Finset.sum_eq_zero fun a _ => (f a).property⟩
 
 /-- The underlying morphism of a finite sum of cocycles is the sum of the underlying morphisms. -/
 @[simp] theorem sumCocycle_val (s : Finset α)
     (f : α → (rightModuleCategory.{w} C).Cocycle (X : (rightModuleCategory.{w} C).Obj) Y) :
-    (sumCocycle s f).1 = ∑ a ∈ s, (f a).1 :=
+    (sumCocycle s f).val = ∑ a ∈ s, (f a).val :=
   rfl
 
 /-- The sum of the classes of a finite family of cocycles is the class of their sum. -/
@@ -115,12 +115,12 @@ theorem mk_sum (s : Finset α)
   induction s using Finset.induction with
   | empty =>
     refine (homotopyPreadditive_zero (A := rightModuleCategory.{w} C) X Y).trans ?_
-    exact congrArg (Quotient.mk _) (Subtype.ext (Finset.sum_empty (f := fun a => (f a).1)).symm)
+    exact congrArg (Quotient.mk _) (Subtype.ext (Finset.sum_empty (f := fun a => (f a).val)).symm)
   | insert a s ha ih =>
     rw [Finset.sum_insert ha, ih,
       homotopyPreadditive_mk_add (A := rightModuleCategory.{w} C) X Y (f a) (sumCocycle s f)]
     exact congrArg (Quotient.mk _)
-      (Subtype.ext (Finset.sum_insert (f := fun a => (f a).1) ha).symm)
+      (Subtype.ext (Finset.sum_insert (f := fun a => (f a).val) ha).symm)
 
 end Sums
 
@@ -162,7 +162,7 @@ theorem sum_lof_apply (s : Finset α) (y : ∀ a, (M a).obj B p) {b : α} (hb : 
   · exact fun h => absurd hb h
 
 /-- The inclusion of a summand, read as a homogeneous morphism. -/
-@[simp] theorem coprodιCocycle_val (a : α) : (coprodιCocycle M a).1 = coprodι M a :=
+@[simp] theorem coprodιCocycle_val (a : α) : (coprodιCocycle M a).val = coprodι M a :=
   rfl
 
 end Yoneda
@@ -192,7 +192,7 @@ def yonedaCocycle {N : RightModule.{v} C} (b : N.obj B 0) (hb : N.d rfl b = 0) :
 /-- The underlying morphism of the cocycle attached to a closed element is the right action of
 that element. -/
 @[simp] theorem yonedaCocycle_val {N : RightModule.{v} C} (b : N.obj B 0)
-    (hb : N.d rfl b = 0) : (yonedaCocycle B b hb).1 = yonedaOfElem b :=
+    (hb : N.d rfl b = 0) : (yonedaCocycle B b hb).val = yonedaOfElem b :=
   rfl
 
 /-- The canonical map sends the class of a cocycle placed in the `a`-th summand to the class of
@@ -223,18 +223,18 @@ theorem bijective_cofanMap_coprodCofan :
     obtain ⟨k, hk⟩ := Quotient.exact hx
     rw [dPrime_eq_homD] at hk
     have hval : (∑ a ∈ x.support,
-        homComp (add_zero 0) (coprodι M a) (Quotient.out (x a)).1) = homD k := by
+        homComp (add_zero 0) (coprodι M a) (Quotient.out (x a)).val) = homD k := by
       simpa only [sumCocycle_val, compCocycle_val, coprodιCocycle_val, sub_zero] using hk
     obtain ⟨z, hz⟩ : ∃ z : ⨁ c, (M c).obj B (-1),
         yonedaEval (coprod M) B (-1) k = z := ⟨_, rfl⟩
     have key : (∑ a ∈ x.support, DirectSum.lof R α (fun c => (M c).obj B 0) a
-          (yonedaEval (M a) B 0 (Quotient.out (x a)).1)) =
+          (yonedaEval (M a) B 0 (Quotient.out (x a)).val)) =
         ((coprod M).d (show (-1 : ℤ) + 1 = 0 by omega) z : ⨁ c, (M c).obj B 0) := by
       have h0 := congrArg (yonedaEval (coprod M) B 0) hval
       rw [map_sum] at h0
       refine Eq.trans ?_ (h0.trans ?_)
       · exact Finset.sum_congr rfl fun a _ =>
-          (yonedaEval_homComp_coprodι a (Quotient.out (x a)).1).symm
+          (yonedaEval_homComp_coprodι a (Quotient.out (x a)).val).symm
       · exact (yonedaEval_homD (coprod M) B (-1) k).trans
           (congrArg ((coprod M).d rfl) hz)
     refine DirectSum.ext fun b => ?_
@@ -244,7 +244,7 @@ theorem bijective_cofanMap_coprodCofan :
     · simpa using hb
     have keyb := congrArg (fun y : ⨁ c, (M c).obj B 0 => y b) key
     rw [sum_lof_apply _ _ hb] at keyb
-    have hφ : (Quotient.out (x b)).1 = homD (yonedaOfElem (z b)) :=
+    have hφ : (Quotient.out (x b)).val = homD (yonedaOfElem (z b)) :=
       (yonedaEval (M b) B 0).injective (keyb.trans (yonedaEval_homD_yonedaOfElem (z b)).symm)
     conv_lhs => rw [← Quotient.out_eq (x b)]
     rw [homotopyPreadditive_zero (A := rightModuleCategory.{v} C)]
@@ -254,10 +254,10 @@ theorem bijective_cofanMap_coprodCofan :
   · intro g
     obtain ⟨φ, rfl⟩ : ∃ φ, Quotient.mk _ φ = g := ⟨Quotient.out g, Quotient.out_eq g⟩
     obtain ⟨z, hz⟩ : ∃ z : ⨁ c, (M c).obj B 0,
-        yonedaEval (coprod M) B 0 φ.1 = z := ⟨_, rfl⟩
+        yonedaEval (coprod M) B 0 φ.val = z := ⟨_, rfl⟩
     have hzero : ((coprod M).d rfl z : ⨁ c, (M c).obj B (0 + 1)) = 0 := by
-      have h1 := yonedaEval_homD (coprod M) B 0 φ.1
-      rw [show homD φ.1 = 0 from φ.2, map_zero, hz] at h1
+      have h1 := yonedaEval_homD (coprod M) B 0 φ.val
+      rw [show homD φ.val = 0 from φ.property, map_zero, hz] at h1
       exact h1.symm
     have hclosed : ∀ a : α, (M a).d rfl (z a) = 0 := fun a =>
       congrArg (fun y : ⨁ c, (M c).obj B (0 + 1) => y a) hzero
@@ -270,11 +270,11 @@ theorem bijective_cofanMap_coprodCofan :
     rw [sumCocycle_val, map_sum, hz]
     have hstep : ∀ a ∈ z.support,
         yonedaEval (coprod M) B 0 ((rightModuleCategory.{v} C).compCocycle
-            (coprodιCocycle M a) (yonedaCocycle B (z a) (hclosed a))).1 =
+            (coprodιCocycle M a) (yonedaCocycle B (z a) (hclosed a))).val =
           DirectSum.lof R α (fun c => (M c).obj B 0) a (z a) := by
       intro a _
       rw [compCocycle_val, coprodιCocycle_val,
-        yonedaEval_homComp_coprodι a (yonedaCocycle B (z a) (hclosed a)).1,
+        yonedaEval_homComp_coprodι a (yonedaCocycle B (z a) (hclosed a)).val,
         yonedaCocycle_val, yonedaEval_yonedaOfElem]
     rw [Finset.sum_congr rfl hstep]
     simpa only [DirectSum.lof_eq_of] using DirectSum.sum_support_of z

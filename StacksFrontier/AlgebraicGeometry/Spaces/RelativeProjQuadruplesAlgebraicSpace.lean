@@ -120,8 +120,8 @@ theorem limPointToProj_injective (T : BigFppfOver B S hS) :
     Function.Injective (ρ.limPointToProj hc (T := T)) := by
   intro ξ η h
   have h1 : ∀ ζ : LimPoint ρ T, (ρ.projEquiv (ρ.limPointToProj hc ζ).1 (hc T _) T
-      (ρ.limPointToProj hc ζ).2).1.2 = ζ := fun ζ =>
-    congrArg (fun p => p.1.2) (Equiv.apply_symm_apply (ρ.projEquiv ζ.point (hc T ζ.point) T) _)
+      (ρ.limPointToProj hc ζ).2).val.2 = ζ := fun ζ =>
+    congrArg (fun p => p.val.2) (Equiv.apply_symm_apply (ρ.projEquiv ζ.point (hc T ζ.point) T) _)
   rw [← h1 ξ, ← h1 η, h]
 
 include hc in

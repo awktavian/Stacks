@@ -41,6 +41,16 @@ coordinates on it.
 * [Stacks Project, Tag 07MV](https://stacks.math.columbia.edu/tag/07MV)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyBigAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyOpensAddCommGrpCat
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
@@ -76,13 +86,13 @@ theorem exists_smooth_etale_lift_mvPolynomial {A A₀ R : Type u} [CommRing A] [
   have : IsScalarTower A P C := .of_algebraMap_eq fun _ ↦ rfl
   have : Algebra.Smooth A P := {}
   have hAR : ∀ a : A, algebraMap P R (MvPolynomial.C a) = algebraMap A R a := fun a ↦ by
-    show algebraMap P₀ R (π (MvPolynomial.C a)) = _
+    change algebraMap P₀ R (π (MvPolynomial.C a)) = _
     rw [MvPolynomial.map_C, ← MvPolynomial.algebraMap_eq,
       ← IsScalarTower.algebraMap_apply A₀ P₀ R, ← IsScalarTower.algebraMap_apply A A₀ R]
   let ψA : C →ₐ[A] R :=
     { (ψ : C →+* R) with
       commutes' := fun a ↦ by
-        show ψ (algebraMap P C (MvPolynomial.C a)) = _
+        change ψ (algebraMap P C (MvPolynomial.C a)) = _
         rw [ψ.commutes, hAR] }
   refine ⟨C, inferInstance, inferInstance, Algebra.Smooth.comp A P C,
     fun i ↦ algebraMap P C (MvPolynomial.X i), ?_, ψA, hψ, ?_⟩
@@ -94,7 +104,7 @@ theorem exists_smooth_etale_lift_mvPolynomial {A A₀ R : Type u} [CommRing A] [
       · simp
     rw [h]
     exact RingHom.etale_algebraMap.2 hC
-  · show RingHom.ker (ψ : C →+* R) = _
+  · change RingHom.ker (ψ : C →+* R) = _
     rw [hker]
     have hπker : RingHom.ker (algebraMap P P₀) =
         (RingHom.ker (algebraMap A A₀)).map (MvPolynomial.C : A →+* P) :=
@@ -202,7 +212,7 @@ theorem exists_smoothLift_etaleCoordinates [IsAffine S.S.scheme] (hsm : Smooth S
         algebraMap Γ(W.toScheme, ⊤) (Localization.Away f) (algebraMap A₀ Γ(W.toScheme, ⊤) a) := by
       rw [← MvPolynomial.algebraMap_eq, ← IsScalarTower.algebraMap_apply,
         ← IsScalarTower.algebraMap_apply]
-    show e (algebraMap (MvPolynomial (Fin n) A₀) (Localization.Away f) (MvPolynomial.C a)) = _
+    change e (algebraMap (MvPolynomial (Fin n) A₀) (Localization.Away f) (MvPolynomial.C a)) = _
     rw [h₁, AlgEquiv.commutes]
     simp only [j, Category.assoc, Scheme.Hom.comp_appTop, CommRingCat.hom_comp,
       RingHom.coe_comp, Function.comp_apply]
@@ -224,8 +234,8 @@ theorem exists_finite_smoothLift_etaleCoordinates [IsAffine S.S.scheme] [Compact
   choose U j hj hU hx hL using exists_smoothLift_etaleCoordinates S hsm
   obtain ⟨s, hs⟩ := isCompact_univ.elim_finite_subcover (fun x ↦ Set.range (j x).base)
     (fun x ↦ (hj x).base_open.isOpen_range) fun x _ ↦ Set.mem_iUnion.2 ⟨x, hx x⟩
-  refine ⟨s, inferInstance, fun i ↦ U i.1, fun i ↦ j i.1, fun i ↦ hj i.1, fun i ↦ hU i.1,
-    Set.eq_univ_of_forall fun x ↦ ?_, fun i ↦ hL i.1⟩
+  refine ⟨s, inferInstance, fun i ↦ U i.val, fun i ↦ j i.val, fun i ↦ hj i.val, fun i ↦ hU i.val,
+    Set.eq_univ_of_forall fun x ↦ ?_, fun i ↦ hL i.val⟩
   obtain ⟨y, hy, hxy⟩ := Set.mem_iUnion₂.1 (hs (Set.mem_univ x))
   exact Set.mem_iUnion.2 ⟨⟨y, hy⟩, hxy⟩
 

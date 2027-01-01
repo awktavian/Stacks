@@ -104,7 +104,7 @@ def liftDeformationFiberAutEquivCompatiblePairs (ℓ : globalLiftsOverBase f P Q
           p.2 ≫ Q.toBase = Q.toBase ∧
           P.specialMap ≫ p.1 = P.specialMap ∧
           Q.specialMap ≫ p.2 = Q.specialMap ∧
-          ℓ.1 ≫ p.2 = p.1 ≫ ℓ.1 } :=
+          ℓ.val ≫ p.2 = p.1 ≫ ℓ.val } :=
   morphismFiberAutEquivSelfMapPairs f pX pY hf (liftDeformationObject f pX pY hf ℓ)
 
 /-! ### Conjugating a lift -/
@@ -125,9 +125,9 @@ def globalLiftsOverBaseConj (ℓ : globalLiftsOverBase f P Q e)
     rw [IsIso.inv_comp_eq, hαb]
   have hsα' : P.specialMap ≫ CategoryTheory.inv α = P.specialMap := by
     rw [IsIso.comp_inv_eq, hsα]
-  refine ⟨CategoryTheory.inv α ≫ ℓ.1 ≫ β, ?_, ?_⟩
-  · simp only [Category.assoc, hβb, ℓ.2.1, hαb']
-  · rw [← Category.assoc, hsα', ← Category.assoc, ℓ.2.2, Category.assoc, hsβ]
+  refine ⟨CategoryTheory.inv α ≫ ℓ.val ≫ β, ?_, ?_⟩
+  · simp only [Category.assoc, hβb, ℓ.property.1, hαb']
+  · rw [← Category.assoc, hsα', ← Category.assoc, ℓ.property.2, Category.assoc, hsβ]
 
 omit [IsIso e] in
 /-- The underlying morphism of the conjugate lift `globalLiftsOverBaseConj` is `α⁻¹ ≫ ℓ ≫ β`. -/
@@ -138,8 +138,8 @@ theorem globalLiftsOverBaseConj_val (ℓ : globalLiftsOverBase f P Q e)
     (hsα : P.specialMap ≫ α = P.specialMap)
     (hβb : β ≫ Q.toBase = Q.toBase)
     (hsβ : Q.specialMap ≫ β = Q.specialMap) :
-    (globalLiftsOverBaseConj f pX pY ℓ hα hαb hsα hβb hsβ).1 =
-      CategoryTheory.inv α ≫ ℓ.1 ≫ β := rfl
+    (globalLiftsOverBaseConj f pX pY ℓ hα hαb hsα hβb hsβ).val =
+      CategoryTheory.inv α ≫ ℓ.val ≫ β := rfl
 
 omit [IsIso e] in
 /-- **The conjugate of a lift by a pair is the lift itself exactly when the pair is compatible
@@ -151,7 +151,7 @@ theorem globalLiftsOverBaseConj_eq_self_iff (ℓ : globalLiftsOverBase f P Q e)
     (hβb : β ≫ Q.toBase = Q.toBase)
     (hsβ : Q.specialMap ≫ β = Q.specialMap) :
     globalLiftsOverBaseConj f pX pY ℓ hα hαb hsα hβb hsβ = ℓ ↔
-      ℓ.1 ≫ β = α ≫ ℓ.1 := by
+      ℓ.val ≫ β = α ≫ ℓ.val := by
   let := hα
   refine ⟨fun h => ?_, fun h => Subtype.ext ?_⟩
   · exact (IsIso.inv_comp_eq α).mp (congrArg Subtype.val h)
@@ -183,7 +183,7 @@ theorem exists_liftDeformationFiberAut_eq_iff (ℓ : globalLiftsOverBase f P Q e
   rw [globalLiftsOverBaseConj_eq_self_iff]
   constructor
   · rintro ⟨a, ha⟩
-    have hc := (liftDeformationFiberAutEquivCompatiblePairs f pX pY hf ℓ a).2.2.2.2.2.2
+    have hc := (liftDeformationFiberAutEquivCompatiblePairs f pX pY hf ℓ a).property.2.2.2.2.2
     rwa [ha] at hc
   · intro hcomm
     exact ⟨(liftDeformationFiberAutEquivCompatiblePairs f pX pY hf ℓ).symm

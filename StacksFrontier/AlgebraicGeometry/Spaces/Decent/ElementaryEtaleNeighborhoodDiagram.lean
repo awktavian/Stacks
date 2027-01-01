@@ -65,10 +65,23 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
+/-- Pullbacks of presheaves on `BigFppfOver B S hS`, given directly: instance search for them
+times out under Lean v4.35.0. -/
+local instance (priority := high) hasPullbacks_presheaf_ElementaryEtaleNeighborhoodDiagram
+    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  Limits.functorCategoryHasLimitsOfShape
+
+local instance (priority := high) hasPullback_presheaf_ElementaryEtaleNeighborhoodDiagram
+    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  (hasPullbacks_presheaf_ElementaryEtaleNeighborhoodDiagram B S hS).has_limit _
+
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) {x : points B S hS X.1}
-  (V : ElementaryEtaleNeighborhood B S hS Y.1 Y.property
-    (pointsMap B S hS X.1 f.hom x))
+  {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) {x : points B S hS X.obj}
+  (V : ElementaryEtaleNeighborhood B S hS Y.obj Y.property
+    (pointsMap B S hS X.obj f.hom x))
   {x' : points B S hS (pullback V.toSpace f.hom)}
   (U : ElementaryEtaleNeighborhood B S hS (pullback V.toSpace f.hom)
     (isAlgebraicSpace_pullback B S hS V.toSpace f.hom
@@ -81,7 +94,7 @@ def neighborhoodOver : U.scheme ⟶ V.scheme :=
 
 /-- The étale chart of the source determined by an elementary étale neighborhood of a point of
 `V ×_Y X`. -/
-def neighborhoodToSource : yoneda.obj U.scheme ⟶ X.1 :=
+def neighborhoodToSource : yoneda.obj U.scheme ⟶ X.obj :=
   U.toSpace ≫ pullback.snd V.toSpace f.hom
 
 theorem yoneda_map_neighborhoodOver :
@@ -146,10 +159,10 @@ theorem mono_comp_pullback_snd (α : A ⟶ Z) (β : W ⟶ Z) (r : R ⟶ A) (m : 
     refine pullback.hom_ext ?_ ?_
     · rw [Category.assoc, hgfst, ← Category.assoc, ha'fst, hc]
     · rw [Category.assoc, hgsnd, ha'snd]
-  haveI : Mono a' := by
+  have : Mono a' := by
     have : Mono (a' ≫ g) := by rw [hfac]; infer_instance
     exact mono_of_mono a' g
-  haveI : Mono (pullback.snd m β) := (IsPullback.of_hasPullback m β).mono_snd_of_mono
+  have : Mono (pullback.snd m β) := (IsPullback.of_hasPullback m β).mono_snd_of_mono
   rw [← ha'snd]
   infer_instance
 
@@ -166,7 +179,7 @@ def neighborhoodOverSource
     (hfst : pointsMap B S hS (pullback V.toSpace f.hom) (pullback.fst V.toSpace f.hom) x' =
       presheafPoint B S hS V.scheme V.point V.residueField_contained)
     (hsnd : pointsMap B S hS (pullback V.toSpace f.hom) (pullback.snd V.toSpace f.hom) x' = x) :
-    ElementaryEtaleNeighborhood B S hS X.1 X.property x where
+    ElementaryEtaleNeighborhood B S hS X.obj X.property x where
   scheme := U.scheme
   point := U.point
   residueField_contained := U.residueField_contained
@@ -182,10 +195,10 @@ def neighborhoodOverSource
     rw [U.map_point, hsnd]
   mono_residueField := by
     classical
-    haveI hamono : Mono (yoneda.map
+    have hamono : Mono (yoneda.map
         (residueFieldMap B S hS U.scheme U.point U.residueField_contained) ≫ U.toSpace) :=
       U.mono_residueField
-    haveI hmmono : Mono (yoneda.map
+    have hmmono : Mono (yoneda.map
         (residueFieldMap B S hS V.scheme V.point V.residueField_contained) ≫ V.toSpace) :=
       V.mono_residueField
     -- The residue-field point of `u`, pushed to the chart of `V`, has the same class as the
@@ -202,9 +215,9 @@ def neighborhoodOverSource
           (isAlgebraicSpace_pullback B S hS V.toSpace f.hom
             (isAlgebraicSpace_yoneda B S hS V.scheme) X.property Y.property) x' U with hqu
       set q0 : FieldValuedPoint B S hS (yoneda.obj V.scheme) :=
-        { carrier := V.scheme.left.1.residueField V.point
+        { carrier := V.scheme.left.obj.residueField V.point
           contained := V.residueField_contained
-          toBase := V.scheme.left.1.fromSpecResidueField V.point ≫ V.scheme.hom.1
+          toBase := V.scheme.left.obj.fromSpecResidueField V.point ≫ V.scheme.hom.hom
           value := residueFieldMap B S hS V.scheme V.point V.residueField_contained } with hq0
       set quV : FieldValuedPoint B S hS (yoneda.obj V.scheme) :=
         FieldValuedPoint.map B S hS (pullback V.toSpace f.hom)
@@ -229,7 +242,7 @@ def neighborhoodOverSource
               (qu.class B S hS (pullback V.toSpace f.hom)) := rfl
         rw [h1, neighborhoodFieldPoint_class, hfst]
         rfl
-      haveI : Mono (yonedaEquiv.symm q0.value) := by
+      have : Mono (yonedaEquiv.symm q0.value) := by
         rw [show yonedaEquiv.symm q0.value =
             yoneda.map (residueFieldMap B S hS V.scheme V.point V.residueField_contained) from
           hq0mor]
@@ -295,7 +308,7 @@ homomorphism `𝒪^h_{Y, y} ⟶ 𝒪^h_{X, x}` over the map `𝒪_{W, w} ⟶ �
 stalks. -/
 @[stacks 0EPL "the square of henselian local rings"]
 theorem exists_henselianLocalRingMap_of_neighborhood
-    (j : U.scheme ⟶ W.scheme) (hj : j.left.1 U.point = W.point) :
+    (j : U.scheme ⟶ W.scheme) (hj : j.left.hom U.point = W.point) :
     letI := isLocalRing_henselianLocalRing B S hS hX hXdec x
     letI := isLocalRing_henselianLocalRing B S hS hY hYdec y
     ∃ φ : (henselianLocalRing B S hS Y hY y hYdec : Type (u + 1)) →+*
@@ -303,31 +316,31 @@ theorem exists_henselianLocalRingMap_of_neighborhood
       IsLocalHom φ ∧
       φ.comp (stalkToHenselianLocalRing B S hS Y hY y hYdec W) =
         (stalkToHenselianLocalRing B S hS X hX x hXdec U).comp
-          ((W.scheme.left.1.presheaf.stalkCongr (Inseparable.of_eq hj.symm)).hom ≫
-            j.left.1.stalkMap U.point).hom := by
+          ((W.scheme.left.obj.presheaf.stalkCongr (Inseparable.of_eq hj.symm)).hom ≫
+            j.left.hom.stalkMap U.point).hom := by
   let := henselianLocalRing_isLocalRing B S hS X hX x hXdec
   let := stalkAlgebra B S hS X hX x hXdec U
   let := henselianLocalRing_isHenselization B S hS X hX x hXdec U
-  let : IsLocalHom (algebraMap (U.scheme.left.1.presheaf.stalk U.point)
+  let : IsLocalHom (algebraMap (U.scheme.left.obj.presheaf.stalk U.point)
       (henselianLocalRing B S hS X hX x hXdec : Type (u + 1))) :=
     IsLocalRing.IsHenselization.isLocalHom
-      (R := U.scheme.left.1.presheaf.stalk U.point)
-      (L := IsLocalRing.ResidueField (U.scheme.left.1.presheaf.stalk U.point))
+      (R := U.scheme.left.obj.presheaf.stalk U.point)
+      (L := IsLocalRing.ResidueField (U.scheme.left.obj.presheaf.stalk U.point))
   let : IsLocalHom
-      ((W.scheme.left.1.presheaf.stalkCongr (Inseparable.of_eq hj.symm)).hom ≫
-        j.left.1.stalkMap U.point).hom :=
-    isLocalHom_stalkCongr_comp_stalkMap j.left.1 hj
+      ((W.scheme.left.obj.presheaf.stalkCongr (Inseparable.of_eq hj.symm)).hom ≫
+        j.left.hom.stalkMap U.point).hom :=
+    isLocalHom_stalkCongr_comp_stalkMap j.left.hom hj
   let : HenselianLocalRing (henselianLocalRing B S hS X hX x hXdec : Type (u + 1)) :=
-    IsLocalRing.IsHenselization.henselian (U.scheme.left.1.presheaf.stalk U.point)
-      (IsLocalRing.ResidueField (U.scheme.left.1.presheaf.stalk U.point))
+    IsLocalRing.IsHenselization.henselian (U.scheme.left.obj.presheaf.stalk U.point)
+      (IsLocalRing.ResidueField (U.scheme.left.obj.presheaf.stalk U.point))
   let := henselianLocalRing_isLocalRing B S hS Y hY y hYdec
   let := stalkAlgebra B S hS Y hY y hYdec W
   let := henselianLocalRing_isHenselization B S hS Y hY y hYdec W
   obtain ⟨ψ, ⟨hψ, hψc⟩, -⟩ := existsUnique_isLocalHom_comp_algebraMap
     (H := (henselianLocalRing B S hS Y hY y hYdec : Type (u + 1)))
     ((stalkToHenselianLocalRing B S hS X hX x hXdec U).comp
-      ((W.scheme.left.1.presheaf.stalkCongr (Inseparable.of_eq hj.symm)).hom ≫
-        j.left.1.stalkMap U.point).hom)
+      ((W.scheme.left.obj.presheaf.stalkCongr (Inseparable.of_eq hj.symm)).hom ≫
+        j.left.hom.stalkMap U.point).hom)
   exact ⟨ψ, hψ, hψc⟩
 
 end Henselian
@@ -337,19 +350,19 @@ end Henselian
 
 section Diagram
 
-variable {Xs Ys : AlgebraicSpaces B S hS} (g : Xs ⟶ Ys) {z : points B S hS Xs.1}
-  (hXd : IsDecentSpace B S hS Xs.1) (hYd : IsDecentSpace B S hS Ys.1)
-  (N : ElementaryEtaleNeighborhood B S hS Xs.1 Xs.property z)
-  (M : ElementaryEtaleNeighborhood B S hS Ys.1 Ys.property
-    (pointsMap B S hS Xs.1 g.hom z))
-  (k : N.scheme ⟶ M.scheme) (hk : k.left.1 N.point = M.point)
-  (zbar : GeometricPoint B S hS Xs.1) (wbar : GeometricPoint B S hS Ys.1)
+variable {Xs Ys : AlgebraicSpaces B S hS} (g : Xs ⟶ Ys) {z : points B S hS Xs.obj}
+  (hXd : IsDecentSpace B S hS Xs.obj) (hYd : IsDecentSpace B S hS Ys.obj)
+  (N : ElementaryEtaleNeighborhood B S hS Xs.obj Xs.property z)
+  (M : ElementaryEtaleNeighborhood B S hS Ys.obj Ys.property
+    (pointsMap B S hS Xs.obj g.hom z))
+  (k : N.scheme ⟶ M.scheme) (hk : k.left.hom N.point = M.point)
+  (zbar : GeometricPoint B S hS Xs.obj) (wbar : GeometricPoint B S hS Ys.obj)
   (κN : Type u) [Field κN]
-  [Algebra (ResidueField (N.scheme.left.1.presheaf.stalk N.point : Type u)) κN]
-  [IsSepClosure (ResidueField (N.scheme.left.1.presheaf.stalk N.point : Type u)) κN]
+  [Algebra (ResidueField (N.scheme.left.obj.presheaf.stalk N.point : Type u)) κN]
+  [IsSepClosure (ResidueField (N.scheme.left.obj.presheaf.stalk N.point : Type u)) κN]
   (κM : Type u) [Field κM]
-  [Algebra (ResidueField (M.scheme.left.1.presheaf.stalk M.point : Type u)) κM]
-  [IsSepClosure (ResidueField (M.scheme.left.1.presheaf.stalk M.point : Type u)) κM]
+  [Algebra (ResidueField (M.scheme.left.obj.presheaf.stalk M.point : Type u)) κM]
+  [IsSepClosure (ResidueField (M.scheme.left.obj.presheaf.stalk M.point : Type u)) κM]
 
 /-- **Stacks 0EPL, the commutative diagram.** For a pointed morphism `k : (N, n) ⟶ (M, m)` of
 elementary étale neighborhoods over `g : X ⟶ Y`, the rows
@@ -361,122 +374,122 @@ of neighborhood stalks; and the étale and henselian local rings of the two spac
 henselization and the henselization of the respective neighborhood stalks. -/
 @[stacks 0EPL "the commutative diagram, as a diagram of ring homomorphisms"]
 theorem exists_diagram_of_neighborhood (hzbar : zbar.LiesOver z)
-    (hwbar : wbar.LiesOver (pointsMap B S hS Xs.1 g.hom z)) :
+    (hwbar : wbar.LiesOver (pointsMap B S hS Xs.obj g.hom z)) :
     letI := isLocalRing_henselianLocalRing B S hS Xs.property hXd z
     letI := isLocalRing_henselianLocalRing B S hS Ys.property hYd
-      (pointsMap B S hS Xs.1 g.hom z)
-    letI := isLocalRing_etaleLocalRing B S hS Xs.1 Xs.property zbar
-    letI := isLocalRing_etaleLocalRing B S hS Ys.1 Ys.property wbar
-    ∃ (algN : Algebra (N.scheme.left.1.presheaf.stalk N.point : Type u)
-          (etaleLocalRing B S hS Xs.1 zbar : Type (u + 1)))
-      (algM : Algebra (M.scheme.left.1.presheaf.stalk M.point : Type u)
-          (etaleLocalRing B S hS Ys.1 wbar : Type (u + 1)))
-      (algHX : Algebra (henselianLocalRing B S hS Xs.1 Xs.property z hXd : Type (u + 1))
-          (etaleLocalRing B S hS Xs.1 zbar : Type (u + 1)))
-      (algHY : Algebra (henselianLocalRing B S hS Ys.1 Ys.property
-            (pointsMap B S hS Xs.1 g.hom z) hYd : Type (u + 1))
-          (etaleLocalRing B S hS Ys.1 wbar : Type (u + 1)))
-      (φ : (henselianLocalRing B S hS Ys.1 Ys.property
-            (pointsMap B S hS Xs.1 g.hom z) hYd : Type (u + 1)) →+*
-          (henselianLocalRing B S hS Xs.1 Xs.property z hXd : Type (u + 1)))
-      (ψ : (etaleLocalRing B S hS Ys.1 wbar : Type (u + 1)) →+*
-          (etaleLocalRing B S hS Xs.1 zbar : Type (u + 1))),
+      (pointsMap B S hS Xs.obj g.hom z)
+    letI := isLocalRing_etaleLocalRing B S hS Xs.obj Xs.property zbar
+    letI := isLocalRing_etaleLocalRing B S hS Ys.obj Ys.property wbar
+    ∃ (algN : Algebra (N.scheme.left.obj.presheaf.stalk N.point : Type u)
+          (etaleLocalRing B S hS Xs.obj zbar : Type (u + 1)))
+      (algM : Algebra (M.scheme.left.obj.presheaf.stalk M.point : Type u)
+          (etaleLocalRing B S hS Ys.obj wbar : Type (u + 1)))
+      (algHX : Algebra (henselianLocalRing B S hS Xs.obj Xs.property z hXd : Type (u + 1))
+          (etaleLocalRing B S hS Xs.obj zbar : Type (u + 1)))
+      (algHY : Algebra (henselianLocalRing B S hS Ys.obj Ys.property
+            (pointsMap B S hS Xs.obj g.hom z) hYd : Type (u + 1))
+          (etaleLocalRing B S hS Ys.obj wbar : Type (u + 1)))
+      (φ : (henselianLocalRing B S hS Ys.obj Ys.property
+            (pointsMap B S hS Xs.obj g.hom z) hYd : Type (u + 1)) →+*
+          (henselianLocalRing B S hS Xs.obj Xs.property z hXd : Type (u + 1)))
+      (ψ : (etaleLocalRing B S hS Ys.obj wbar : Type (u + 1)) →+*
+          (etaleLocalRing B S hS Xs.obj zbar : Type (u + 1))),
       IsLocalHom φ ∧ IsLocalHom ψ ∧
-      φ.comp (stalkToHenselianLocalRing B S hS Ys.1 Ys.property
-            (pointsMap B S hS Xs.1 g.hom z) hYd M) =
-          (stalkToHenselianLocalRing B S hS Xs.1 Xs.property z hXd N).comp
-            ((M.scheme.left.1.presheaf.stalkCongr (Inseparable.of_eq hk.symm)).hom ≫
-              k.left.1.stalkMap N.point).hom ∧
-      (@algebraMap (henselianLocalRing B S hS Xs.1 Xs.property z hXd : Type (u + 1))
-            (etaleLocalRing B S hS Xs.1 zbar : Type (u + 1)) _ _ algHX).comp
-          (stalkToHenselianLocalRing B S hS Xs.1 Xs.property z hXd N) =
-        @algebraMap (N.scheme.left.1.presheaf.stalk N.point : Type u)
-          (etaleLocalRing B S hS Xs.1 zbar : Type (u + 1)) _ _ algN ∧
-      (@algebraMap (henselianLocalRing B S hS Ys.1 Ys.property
-              (pointsMap B S hS Xs.1 g.hom z) hYd : Type (u + 1))
-            (etaleLocalRing B S hS Ys.1 wbar : Type (u + 1)) _ _ algHY).comp
-          (stalkToHenselianLocalRing B S hS Ys.1 Ys.property
-            (pointsMap B S hS Xs.1 g.hom z) hYd M) =
-        @algebraMap (M.scheme.left.1.presheaf.stalk M.point : Type u)
-          (etaleLocalRing B S hS Ys.1 wbar : Type (u + 1)) _ _ algM ∧
-      ψ.comp (@algebraMap (henselianLocalRing B S hS Ys.1 Ys.property
-              (pointsMap B S hS Xs.1 g.hom z) hYd : Type (u + 1))
-            (etaleLocalRing B S hS Ys.1 wbar : Type (u + 1)) _ _ algHY) =
-        (@algebraMap (henselianLocalRing B S hS Xs.1 Xs.property z hXd : Type (u + 1))
-            (etaleLocalRing B S hS Xs.1 zbar : Type (u + 1)) _ _ algHX).comp φ ∧
-      @IsHenselization (N.scheme.left.1.presheaf.stalk N.point : Type u) _ _ κN _ _
-        (etaleLocalRing B S hS Xs.1 zbar : Type (u + 1)) _ _ algN ∧
-      @IsHenselization (M.scheme.left.1.presheaf.stalk M.point : Type u) _ _ κM _ _
-        (etaleLocalRing B S hS Ys.1 wbar : Type (u + 1)) _ _ algM := by
-  letI := isLocalRing_henselianLocalRing B S hS Xs.property hXd z
-  letI := isLocalRing_henselianLocalRing B S hS Ys.property hYd
-    (pointsMap B S hS Xs.1 g.hom z)
-  letI := isLocalRing_etaleLocalRing B S hS Xs.1 Xs.property zbar
-  letI := isLocalRing_etaleLocalRing B S hS Ys.1 Ys.property wbar
+      φ.comp (stalkToHenselianLocalRing B S hS Ys.obj Ys.property
+            (pointsMap B S hS Xs.obj g.hom z) hYd M) =
+          (stalkToHenselianLocalRing B S hS Xs.obj Xs.property z hXd N).comp
+            ((M.scheme.left.obj.presheaf.stalkCongr (Inseparable.of_eq hk.symm)).hom ≫
+              k.left.hom.stalkMap N.point).hom ∧
+      (@algebraMap (henselianLocalRing B S hS Xs.obj Xs.property z hXd : Type (u + 1))
+            (etaleLocalRing B S hS Xs.obj zbar : Type (u + 1)) _ _ algHX).comp
+          (stalkToHenselianLocalRing B S hS Xs.obj Xs.property z hXd N) =
+        @algebraMap (N.scheme.left.obj.presheaf.stalk N.point : Type u)
+          (etaleLocalRing B S hS Xs.obj zbar : Type (u + 1)) _ _ algN ∧
+      (@algebraMap (henselianLocalRing B S hS Ys.obj Ys.property
+              (pointsMap B S hS Xs.obj g.hom z) hYd : Type (u + 1))
+            (etaleLocalRing B S hS Ys.obj wbar : Type (u + 1)) _ _ algHY).comp
+          (stalkToHenselianLocalRing B S hS Ys.obj Ys.property
+            (pointsMap B S hS Xs.obj g.hom z) hYd M) =
+        @algebraMap (M.scheme.left.obj.presheaf.stalk M.point : Type u)
+          (etaleLocalRing B S hS Ys.obj wbar : Type (u + 1)) _ _ algM ∧
+      ψ.comp (@algebraMap (henselianLocalRing B S hS Ys.obj Ys.property
+              (pointsMap B S hS Xs.obj g.hom z) hYd : Type (u + 1))
+            (etaleLocalRing B S hS Ys.obj wbar : Type (u + 1)) _ _ algHY) =
+        (@algebraMap (henselianLocalRing B S hS Xs.obj Xs.property z hXd : Type (u + 1))
+            (etaleLocalRing B S hS Xs.obj zbar : Type (u + 1)) _ _ algHX).comp φ ∧
+      @IsHenselization (N.scheme.left.obj.presheaf.stalk N.point : Type u) _ _ κN _ _
+        (etaleLocalRing B S hS Xs.obj zbar : Type (u + 1)) _ _ algN ∧
+      @IsHenselization (M.scheme.left.obj.presheaf.stalk M.point : Type u) _ _ κM _ _
+        (etaleLocalRing B S hS Ys.obj wbar : Type (u + 1)) _ _ algM := by
+  let := isLocalRing_henselianLocalRing B S hS Xs.property hXd z
+  let := isLocalRing_henselianLocalRing B S hS Ys.property hYd
+    (pointsMap B S hS Xs.obj g.hom z)
+  let := isLocalRing_etaleLocalRing B S hS Xs.obj Xs.property zbar
+  let := isLocalRing_etaleLocalRing B S hS Ys.obj Ys.property wbar
   obtain ⟨algN, algHX, _algResX, htowerX, hSHN, hHX⟩ :=
-    exists_isHenselization_etaleLocalRing B S hS Xs.1 Xs.property z hXd N zbar hzbar κN
+    exists_isHenselization_etaleLocalRing B S hS Xs.obj Xs.property z hXd N zbar hzbar κN
   obtain ⟨algM, algHY, _algResY, htowerY, hSHM, hHY⟩ :=
-    exists_isHenselization_etaleLocalRing B S hS Ys.1 Ys.property
-      (pointsMap B S hS Xs.1 g.hom z) hYd M wbar hwbar κM
+    exists_isHenselization_etaleLocalRing B S hS Ys.obj Ys.property
+      (pointsMap B S hS Xs.obj g.hom z) hYd M wbar hwbar κM
   obtain ⟨φ, hφloc, hφsq⟩ :=
     exists_henselianLocalRingMap_of_neighborhood B S hS Xs.property Ys.property hXd hYd z
-      (pointsMap B S hS Xs.1 g.hom z) N M k hk
-  letI := algN
-  letI := algM
-  letI := algHX
-  letI := algHY
-  letI := hSHN
-  letI := hSHM
-  letI := hHX
-  letI := hHY
-  set θ := ((M.scheme.left.1.presheaf.stalkCongr (Inseparable.of_eq hk.symm)).hom ≫
-    k.left.1.stalkMap N.point).hom with hθ
-  haveI : IsLocalHom θ := isLocalHom_stalkCongr_comp_stalkMap k.left.1 hk
+      (pointsMap B S hS Xs.obj g.hom z) N M k hk
+  let := algN
+  let := algM
+  let := algHX
+  let := algHY
+  let := hSHN
+  let := hSHM
+  let := hHX
+  let := hHY
+  set θ := ((M.scheme.left.obj.presheaf.stalkCongr (Inseparable.of_eq hk.symm)).hom ≫
+    k.left.hom.stalkMap N.point).hom with hθ
+  have : IsLocalHom θ := isLocalHom_stalkCongr_comp_stalkMap k.left.hom hk
   obtain ⟨ψ, hψloc, hψsq⟩ :=
     IsLocalRing.IsHenselization.exists_isLocalHom_comp_of_isSepClosure θ
       (κA := κM) (κA' := κN)
-      (Ash := (etaleLocalRing B S hS Ys.1 wbar : Type (u + 1)))
-      (A'sh := (etaleLocalRing B S hS Xs.1 zbar : Type (u + 1)))
+      (Ash := (etaleLocalRing B S hS Ys.obj wbar : Type (u + 1)))
+      (A'sh := (etaleLocalRing B S hS Xs.obj zbar : Type (u + 1)))
   refine ⟨algN, algM, algHX, algHY, φ, ψ, hφloc, hψloc, hφsq, htowerX, htowerY, ?_,
     hSHN, hSHM⟩
   -- The remaining square is the uniqueness half of Stacks 04GS over the stalk of `M`.
-  let := stalkAlgebra B S hS Ys.1 Ys.property (pointsMap B S hS Xs.1 g.hom z) hYd M
-  let := henselianLocalRing_isHenselization B S hS Ys.1 Ys.property
-    (pointsMap B S hS Xs.1 g.hom z) hYd M
-  have : IsLocalHom (@algebraMap (N.scheme.left.1.presheaf.stalk N.point : Type u)
-      (etaleLocalRing B S hS Xs.1 zbar : Type (u + 1)) _ _ algN) :=
+  let := stalkAlgebra B S hS Ys.obj Ys.property (pointsMap B S hS Xs.obj g.hom z) hYd M
+  let := henselianLocalRing_isHenselization B S hS Ys.obj Ys.property
+    (pointsMap B S hS Xs.obj g.hom z) hYd M
+  have : IsLocalHom (@algebraMap (N.scheme.left.obj.presheaf.stalk N.point : Type u)
+      (etaleLocalRing B S hS Xs.obj zbar : Type (u + 1)) _ _ algN) :=
     IsLocalRing.IsHenselization.isLocalHom
-      (R := (N.scheme.left.1.presheaf.stalk N.point : Type u)) (L := κN)
-  have : HenselianLocalRing (etaleLocalRing B S hS Xs.1 zbar : Type (u + 1)) :=
+      (R := (N.scheme.left.obj.presheaf.stalk N.point : Type u)) (L := κN)
+  have : HenselianLocalRing (etaleLocalRing B S hS Xs.obj zbar : Type (u + 1)) :=
     IsLocalRing.IsHenselization.henselian
-      (R := (N.scheme.left.1.presheaf.stalk N.point : Type u)) (L := κN)
-  have : IsLocalHom (@algebraMap (henselianLocalRing B S hS Ys.1 Ys.property
-      (pointsMap B S hS Xs.1 g.hom z) hYd : Type (u + 1))
-      (etaleLocalRing B S hS Ys.1 wbar : Type (u + 1)) _ _ algHY) :=
+      (R := (N.scheme.left.obj.presheaf.stalk N.point : Type u)) (L := κN)
+  have : IsLocalHom (@algebraMap (henselianLocalRing B S hS Ys.obj Ys.property
+      (pointsMap B S hS Xs.obj g.hom z) hYd : Type (u + 1))
+      (etaleLocalRing B S hS Ys.obj wbar : Type (u + 1)) _ _ algHY) :=
     IsLocalRing.IsHenselization.isLocalHom
-      (R := (henselianLocalRing B S hS Ys.1 Ys.property
-        (pointsMap B S hS Xs.1 g.hom z) hYd : Type (u + 1))) (L := κM)
-  have : IsLocalHom (@algebraMap (henselianLocalRing B S hS Xs.1 Xs.property z hXd :
-      Type (u + 1)) (etaleLocalRing B S hS Xs.1 zbar : Type (u + 1)) _ _ algHX) :=
+      (R := (henselianLocalRing B S hS Ys.obj Ys.property
+        (pointsMap B S hS Xs.obj g.hom z) hYd : Type (u + 1))) (L := κM)
+  have : IsLocalHom (@algebraMap (henselianLocalRing B S hS Xs.obj Xs.property z hXd :
+      Type (u + 1)) (etaleLocalRing B S hS Xs.obj zbar : Type (u + 1)) _ _ algHX) :=
     IsLocalRing.IsHenselization.isLocalHom
-      (R := (henselianLocalRing B S hS Xs.1 Xs.property z hXd : Type (u + 1))) (L := κN)
-  have : IsLocalHom ((@algebraMap _ (etaleLocalRing B S hS Xs.1 zbar : Type (u + 1)) _ _
+      (R := (henselianLocalRing B S hS Xs.obj Xs.property z hXd : Type (u + 1))) (L := κN)
+  have : IsLocalHom ((@algebraMap _ (etaleLocalRing B S hS Xs.obj zbar : Type (u + 1)) _ _
       algN).comp θ) := RingHom.isLocalHom_comp _ _
-  have hleft : (ψ.comp (@algebraMap _ (etaleLocalRing B S hS Ys.1 wbar : Type (u + 1)) _ _
-        algHY)).comp (stalkToHenselianLocalRing B S hS Ys.1 Ys.property
-          (pointsMap B S hS Xs.1 g.hom z) hYd M) =
-      (@algebraMap _ (etaleLocalRing B S hS Xs.1 zbar : Type (u + 1)) _ _ algN).comp θ :=
+  have hleft : (ψ.comp (@algebraMap _ (etaleLocalRing B S hS Ys.obj wbar : Type (u + 1)) _ _
+        algHY)).comp (stalkToHenselianLocalRing B S hS Ys.obj Ys.property
+          (pointsMap B S hS Xs.obj g.hom z) hYd M) =
+      (@algebraMap _ (etaleLocalRing B S hS Xs.obj zbar : Type (u + 1)) _ _ algN).comp θ :=
     RingHom.ext fun r ↦
       (congrArg ψ (RingHom.congr_fun htowerY r)).trans (RingHom.congr_fun hψsq r)
-  have hright : ((@algebraMap _ (etaleLocalRing B S hS Xs.1 zbar : Type (u + 1)) _ _
-        algHX).comp φ).comp (stalkToHenselianLocalRing B S hS Ys.1 Ys.property
-          (pointsMap B S hS Xs.1 g.hom z) hYd M) =
-      (@algebraMap _ (etaleLocalRing B S hS Xs.1 zbar : Type (u + 1)) _ _ algN).comp θ :=
+  have hright : ((@algebraMap _ (etaleLocalRing B S hS Xs.obj zbar : Type (u + 1)) _ _
+        algHX).comp φ).comp (stalkToHenselianLocalRing B S hS Ys.obj Ys.property
+          (pointsMap B S hS Xs.obj g.hom z) hYd M) =
+      (@algebraMap _ (etaleLocalRing B S hS Xs.obj zbar : Type (u + 1)) _ _ algN).comp θ :=
     RingHom.ext fun r ↦ (congrArg _ (RingHom.congr_fun hφsq r)).trans
       (RingHom.congr_fun htowerX (θ r))
-  exact ((existsUnique_isLocalHom_comp_algebraMap (H := (henselianLocalRing B S hS Ys.1
-    Ys.property (pointsMap B S hS Xs.1 g.hom z) hYd : Type (u + 1)))
-    ((@algebraMap _ (etaleLocalRing B S hS Xs.1 zbar : Type (u + 1)) _ _ algN).comp θ)).unique
+  exact ((existsUnique_isLocalHom_comp_algebraMap (H := (henselianLocalRing B S hS Ys.obj
+    Ys.property (pointsMap B S hS Xs.obj g.hom z) hYd : Type (u + 1)))
+    ((@algebraMap _ (etaleLocalRing B S hS Xs.obj zbar : Type (u + 1)) _ _ algN).comp θ)).unique
     ⟨inferInstance, hleft⟩ ⟨inferInstance, hright⟩)
 
 /-- **Stacks 0EPL.** Let `g : X ⟶ Y` be a morphism of decent algebraic spaces over `S`, let `z`
@@ -496,73 +509,73 @@ Both choices of the remark are made here: `(M, m)` by Stacks 0BBP, and `(N, n)` 
 chooses an elementary étale neighborhood of the point of it above `m` and `z`. -/
 @[stacks 0EPL "the remark, with both choices made"]
 theorem exists_diagram (hzbar : zbar.LiesOver z)
-    (hwbar : wbar.LiesOver (pointsMap B S hS Xs.1 g.hom z)) :
+    (hwbar : wbar.LiesOver (pointsMap B S hS Xs.obj g.hom z)) :
     letI := isLocalRing_henselianLocalRing B S hS Xs.property hXd z
     letI := isLocalRing_henselianLocalRing B S hS Ys.property hYd
-      (pointsMap B S hS Xs.1 g.hom z)
-    letI := isLocalRing_etaleLocalRing B S hS Xs.1 Xs.property zbar
-    letI := isLocalRing_etaleLocalRing B S hS Ys.1 Ys.property wbar
-    ∃ (M₀ : ElementaryEtaleNeighborhood B S hS Ys.1 Ys.property
-          (pointsMap B S hS Xs.1 g.hom z))
-      (N₀ : ElementaryEtaleNeighborhood B S hS Xs.1 Xs.property z)
-      (k₀ : N₀.scheme ⟶ M₀.scheme) (hk₀ : k₀.left.1 N₀.point = M₀.point)
-      (algN : Algebra (N₀.scheme.left.1.presheaf.stalk N₀.point : Type u)
-          (etaleLocalRing B S hS Xs.1 zbar : Type (u + 1)))
-      (algM : Algebra (M₀.scheme.left.1.presheaf.stalk M₀.point : Type u)
-          (etaleLocalRing B S hS Ys.1 wbar : Type (u + 1)))
-      (algHX : Algebra (henselianLocalRing B S hS Xs.1 Xs.property z hXd : Type (u + 1))
-          (etaleLocalRing B S hS Xs.1 zbar : Type (u + 1)))
-      (algHY : Algebra (henselianLocalRing B S hS Ys.1 Ys.property
-            (pointsMap B S hS Xs.1 g.hom z) hYd : Type (u + 1))
-          (etaleLocalRing B S hS Ys.1 wbar : Type (u + 1)))
-      (φ : (henselianLocalRing B S hS Ys.1 Ys.property
-            (pointsMap B S hS Xs.1 g.hom z) hYd : Type (u + 1)) →+*
-          (henselianLocalRing B S hS Xs.1 Xs.property z hXd : Type (u + 1)))
-      (ψ : (etaleLocalRing B S hS Ys.1 wbar : Type (u + 1)) →+*
-          (etaleLocalRing B S hS Xs.1 zbar : Type (u + 1))),
+      (pointsMap B S hS Xs.obj g.hom z)
+    letI := isLocalRing_etaleLocalRing B S hS Xs.obj Xs.property zbar
+    letI := isLocalRing_etaleLocalRing B S hS Ys.obj Ys.property wbar
+    ∃ (M₀ : ElementaryEtaleNeighborhood B S hS Ys.obj Ys.property
+          (pointsMap B S hS Xs.obj g.hom z))
+      (N₀ : ElementaryEtaleNeighborhood B S hS Xs.obj Xs.property z)
+      (k₀ : N₀.scheme ⟶ M₀.scheme) (hk₀ : k₀.left.hom N₀.point = M₀.point)
+      (algN : Algebra (N₀.scheme.left.obj.presheaf.stalk N₀.point : Type u)
+          (etaleLocalRing B S hS Xs.obj zbar : Type (u + 1)))
+      (algM : Algebra (M₀.scheme.left.obj.presheaf.stalk M₀.point : Type u)
+          (etaleLocalRing B S hS Ys.obj wbar : Type (u + 1)))
+      (algHX : Algebra (henselianLocalRing B S hS Xs.obj Xs.property z hXd : Type (u + 1))
+          (etaleLocalRing B S hS Xs.obj zbar : Type (u + 1)))
+      (algHY : Algebra (henselianLocalRing B S hS Ys.obj Ys.property
+            (pointsMap B S hS Xs.obj g.hom z) hYd : Type (u + 1))
+          (etaleLocalRing B S hS Ys.obj wbar : Type (u + 1)))
+      (φ : (henselianLocalRing B S hS Ys.obj Ys.property
+            (pointsMap B S hS Xs.obj g.hom z) hYd : Type (u + 1)) →+*
+          (henselianLocalRing B S hS Xs.obj Xs.property z hXd : Type (u + 1)))
+      (ψ : (etaleLocalRing B S hS Ys.obj wbar : Type (u + 1)) →+*
+          (etaleLocalRing B S hS Xs.obj zbar : Type (u + 1))),
       yoneda.map k₀ ≫ M₀.toSpace = N₀.toSpace ≫ g.hom ∧
       IsLocalHom φ ∧ IsLocalHom ψ ∧
-      φ.comp (stalkToHenselianLocalRing B S hS Ys.1 Ys.property
-            (pointsMap B S hS Xs.1 g.hom z) hYd M₀) =
-          (stalkToHenselianLocalRing B S hS Xs.1 Xs.property z hXd N₀).comp
-            ((M₀.scheme.left.1.presheaf.stalkCongr (Inseparable.of_eq hk₀.symm)).hom ≫
-              k₀.left.1.stalkMap N₀.point).hom ∧
-      (@algebraMap (henselianLocalRing B S hS Xs.1 Xs.property z hXd : Type (u + 1))
-            (etaleLocalRing B S hS Xs.1 zbar : Type (u + 1)) _ _ algHX).comp
-          (stalkToHenselianLocalRing B S hS Xs.1 Xs.property z hXd N₀) =
-        @algebraMap (N₀.scheme.left.1.presheaf.stalk N₀.point : Type u)
-          (etaleLocalRing B S hS Xs.1 zbar : Type (u + 1)) _ _ algN ∧
-      (@algebraMap (henselianLocalRing B S hS Ys.1 Ys.property
-              (pointsMap B S hS Xs.1 g.hom z) hYd : Type (u + 1))
-            (etaleLocalRing B S hS Ys.1 wbar : Type (u + 1)) _ _ algHY).comp
-          (stalkToHenselianLocalRing B S hS Ys.1 Ys.property
-            (pointsMap B S hS Xs.1 g.hom z) hYd M₀) =
-        @algebraMap (M₀.scheme.left.1.presheaf.stalk M₀.point : Type u)
-          (etaleLocalRing B S hS Ys.1 wbar : Type (u + 1)) _ _ algM ∧
-      ψ.comp (@algebraMap (henselianLocalRing B S hS Ys.1 Ys.property
-              (pointsMap B S hS Xs.1 g.hom z) hYd : Type (u + 1))
-            (etaleLocalRing B S hS Ys.1 wbar : Type (u + 1)) _ _ algHY) =
-        (@algebraMap (henselianLocalRing B S hS Xs.1 Xs.property z hXd : Type (u + 1))
-            (etaleLocalRing B S hS Xs.1 zbar : Type (u + 1)) _ _ algHX).comp φ ∧
-      @IsHenselization (N₀.scheme.left.1.presheaf.stalk N₀.point : Type u) _ _ (SeparableClosure
-          (ResidueField (N₀.scheme.left.1.presheaf.stalk N₀.point : Type u))) _ _
-        (etaleLocalRing B S hS Xs.1 zbar : Type (u + 1)) _ _ algN ∧
-      @IsHenselization (M₀.scheme.left.1.presheaf.stalk M₀.point : Type u) _ _ (SeparableClosure
-          (ResidueField (M₀.scheme.left.1.presheaf.stalk M₀.point : Type u))) _ _
-        (etaleLocalRing B S hS Ys.1 wbar : Type (u + 1)) _ _ algM := by
-  letI := isLocalRing_henselianLocalRing B S hS Xs.property hXd z
-  letI := isLocalRing_henselianLocalRing B S hS Ys.property hYd
-    (pointsMap B S hS Xs.1 g.hom z)
-  letI := isLocalRing_etaleLocalRing B S hS Xs.1 Xs.property zbar
-  letI := isLocalRing_etaleLocalRing B S hS Ys.1 Ys.property wbar
+      φ.comp (stalkToHenselianLocalRing B S hS Ys.obj Ys.property
+            (pointsMap B S hS Xs.obj g.hom z) hYd M₀) =
+          (stalkToHenselianLocalRing B S hS Xs.obj Xs.property z hXd N₀).comp
+            ((M₀.scheme.left.obj.presheaf.stalkCongr (Inseparable.of_eq hk₀.symm)).hom ≫
+              k₀.left.hom.stalkMap N₀.point).hom ∧
+      (@algebraMap (henselianLocalRing B S hS Xs.obj Xs.property z hXd : Type (u + 1))
+            (etaleLocalRing B S hS Xs.obj zbar : Type (u + 1)) _ _ algHX).comp
+          (stalkToHenselianLocalRing B S hS Xs.obj Xs.property z hXd N₀) =
+        @algebraMap (N₀.scheme.left.obj.presheaf.stalk N₀.point : Type u)
+          (etaleLocalRing B S hS Xs.obj zbar : Type (u + 1)) _ _ algN ∧
+      (@algebraMap (henselianLocalRing B S hS Ys.obj Ys.property
+              (pointsMap B S hS Xs.obj g.hom z) hYd : Type (u + 1))
+            (etaleLocalRing B S hS Ys.obj wbar : Type (u + 1)) _ _ algHY).comp
+          (stalkToHenselianLocalRing B S hS Ys.obj Ys.property
+            (pointsMap B S hS Xs.obj g.hom z) hYd M₀) =
+        @algebraMap (M₀.scheme.left.obj.presheaf.stalk M₀.point : Type u)
+          (etaleLocalRing B S hS Ys.obj wbar : Type (u + 1)) _ _ algM ∧
+      ψ.comp (@algebraMap (henselianLocalRing B S hS Ys.obj Ys.property
+              (pointsMap B S hS Xs.obj g.hom z) hYd : Type (u + 1))
+            (etaleLocalRing B S hS Ys.obj wbar : Type (u + 1)) _ _ algHY) =
+        (@algebraMap (henselianLocalRing B S hS Xs.obj Xs.property z hXd : Type (u + 1))
+            (etaleLocalRing B S hS Xs.obj zbar : Type (u + 1)) _ _ algHX).comp φ ∧
+      @IsHenselization (N₀.scheme.left.obj.presheaf.stalk N₀.point : Type u) _ _ (SeparableClosure
+          (ResidueField (N₀.scheme.left.obj.presheaf.stalk N₀.point : Type u))) _ _
+        (etaleLocalRing B S hS Xs.obj zbar : Type (u + 1)) _ _ algN ∧
+      @IsHenselization (M₀.scheme.left.obj.presheaf.stalk M₀.point : Type u) _ _ (SeparableClosure
+          (ResidueField (M₀.scheme.left.obj.presheaf.stalk M₀.point : Type u))) _ _
+        (etaleLocalRing B S hS Ys.obj wbar : Type (u + 1)) _ _ algM := by
+  let := isLocalRing_henselianLocalRing B S hS Xs.property hXd z
+  let := isLocalRing_henselianLocalRing B S hS Ys.property hYd
+    (pointsMap B S hS Xs.obj g.hom z)
+  let := isLocalRing_etaleLocalRing B S hS Xs.obj Xs.property zbar
+  let := isLocalRing_etaleLocalRing B S hS Ys.obj Ys.property wbar
   obtain ⟨M₀, -⟩ := exists_affine_elementaryEtaleNeighborhood' B S hS Ys.property hYd
-    (pointsMap B S hS Xs.1 g.hom z)
+    (pointsMap B S hS Xs.obj g.hom z)
   obtain ⟨N₀, k₀, hk₀, hsq, -⟩ := exists_elementaryEtaleNeighborhood_pullback_isLocalHom
     B S hS Ys.property Xs.property hXd g.hom z M₀
   obtain ⟨algN, algM, algHX, algHY, φ, ψ, hφloc, hψloc, hφsq, htowerX, htowerY, hsquare,
     hSHN, hSHM⟩ := exists_diagram_of_neighborhood B S hS g hXd hYd N₀ M₀ k₀ hk₀ zbar wbar
-      (SeparableClosure (ResidueField (N₀.scheme.left.1.presheaf.stalk N₀.point : Type u)))
-      (SeparableClosure (ResidueField (M₀.scheme.left.1.presheaf.stalk M₀.point : Type u)))
+      (SeparableClosure (ResidueField (N₀.scheme.left.obj.presheaf.stalk N₀.point : Type u)))
+      (SeparableClosure (ResidueField (M₀.scheme.left.obj.presheaf.stalk M₀.point : Type u)))
       hzbar hwbar
   exact ⟨M₀, N₀, k₀, hk₀, algN, algM, algHX, algHY, φ, ψ, hsq, hφloc, hψloc, hφsq,
     htowerX, htowerY, hsquare, hSHN, hSHM⟩

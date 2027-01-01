@@ -17,7 +17,9 @@ module along a quasi-compact quasi-separated morphism, Stacks 03M9, which is a h
 `AlgebraicGeometry.Space.isQuasicoherent_pushforwardAlgebra`: the content proved here is that
 the module underlying the algebra `f_* 𝒪_Y` is the direct image of `𝒪_Y`.  The factorization is
 read off the anti-equivalence of Stacks 081V and its base-change compatibility, which are the
-parameters `E` and `C`.
+parameters `E` and `C`.  Stacks 081X itself is proved, with neither `E`, `C` nor Stacks 03M9
+assumed, by `AlgebraicGeometry.Space.directImageSpec_factorization` of
+`StacksFrontier.AlgebraicGeometry.Spaces.DirectImageSpecFactorization`.
 
 ## Main definitions
 
@@ -81,7 +83,7 @@ def isTerminalIdAffineOver (Y : AlgebraicSpaces B S hS) :
 /-- A morphism of algebra sheaves out of `𝒪_Y`, viewed as an algebra over itself, is the
 structure map of its target. -/
 theorem unitAlgebra_hom_right {Y : AlgebraicSpaces B S hS}
-    {A : AlgebraSheaf.{u, u} B S hS Y.1 Y.2} (m : unitAlgebra B S hS Y ⟶ A) :
+    {A : AlgebraSheaf.{u, u} B S hS Y.obj Y.property} (m : unitAlgebra B S hS Y ⟶ A) :
     m.right = A.hom := by
   ext U r
   exact m.comm U r
@@ -130,18 +132,18 @@ theorem underlyingModule_pushforwardAlgebra (f : Y ⟶ X) :
     (pushforwardAlgebra B S hS (Over.mk f)).underlyingModule =
       (modulePushforward B S hS f).obj (SheafOfModules.unit (structureRingSheaf B S hS Y)) :=
   congrArg
-    (fun G : Modules.{u, u} B S hS Y.1 Y.2 ⥤ Modules.{u, u} B S hS X.1 X.2 =>
+    (fun G : Modules.{u, u} B S hS Y.obj Y.property ⥤ Modules.{u, u} B S hS X.obj X.property =>
       G.obj (SheafOfModules.unit (structureRingSheaf B S hS Y)))
     (pushforwardModules_eq_modulePushforward B S hS f)
 
 /-- **The direct image of the structure sheaf along a quasi-compact, quasi-separated morphism of
 algebraic spaces is a quasi-coherent algebra.**  The hypothesis `h03M9` is Stacks 03M9, that such
-a direct image preserves quasi-coherence of modules. -/
-@[stacks 081X "quasi-coherence of the pushforward algebra"]
+a direct image preserves quasi-coherence of modules; the form with Stacks 03M9 supplied is
+`AlgebraicGeometry.Space.isQuasicoherent_pushforwardAlgebra_of_qcqs`. -/
 theorem isQuasicoherent_pushforwardAlgebra (f : Y ⟶ X)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
     (h03M9 : IsQuasiCompact B S hS f.hom → IsQuasiSeparated B S hS f.hom →
-      ∀ F : Modules.{u, u} B S hS Y.1 Y.2, F.IsQuasicoherentOnSite →
+      ∀ F : Modules.{u, u} B S hS Y.obj Y.property, F.IsQuasicoherentOnSite →
         ((modulePushforward B S hS f).obj F).IsQuasicoherentOnSite) :
     (pushforwardAlgebra B S hS (Over.mk f)).IsQuasicoherent := by
   have h := h03M9 hfqc hfqs _
@@ -161,7 +163,6 @@ def directImageFactorizationMap (f : Y ⟶ X)
 
 /-- **The canonical factorization `Y ⟶ \underline{Spec}_X(f_* 𝒪_Y) ⟶ X`.**  The canonical
 morphism composed with the structure morphism of the relative spectrum of `f_* 𝒪_Y` is `f`. -/
-@[stacks 081X "the canonical factorization"]
 theorem directImageFactorizationMap_factorization (f : Y ⟶ X)
     (hqc : (pushforwardAlgebra B S hS (Over.mk f)).IsQuasicoherent) :
     (directImageFactorizationMap B S hS E C f hqc).left ≫
@@ -180,7 +181,7 @@ theorem isAffineHom_relativeSpecDirectImage (f : Y ⟶ X)
 variable (f : Y ⟶ X) (hfqc : IsQuasiCompact B S hS f.hom)
     (hfqs : IsQuasiSeparated B S hS f.hom)
     (h03M9 : IsQuasiCompact B S hS f.hom → IsQuasiSeparated B S hS f.hom →
-      ∀ F : Modules.{u, u} B S hS Y.1 Y.2, F.IsQuasicoherentOnSite →
+      ∀ F : Modules.{u, u} B S hS Y.obj Y.property, F.IsQuasicoherentOnSite →
         ((modulePushforward B S hS f).obj F).IsQuasicoherentOnSite)
 
 /-- The relative spectrum `\underline{Spec}_X(f_* 𝒪_Y)` of the direct-image algebra of a
@@ -196,9 +197,12 @@ def qcqsDirectImageFactorizationMap :
   directImageFactorizationMap B S hS E C f
     (isQuasicoherent_pushforwardAlgebra B S hS f hfqc hfqs h03M9)
 
-/-- **Stacks 081X.** A quasi-compact, quasi-separated morphism `f : Y ⟶ X` of algebraic spaces
-factors canonically as `Y ⟶ \underline{Spec}_X(f_* 𝒪_Y) ⟶ X`. -/
-@[stacks 081X "the canonical factorization of a quasi-compact quasi-separated morphism"]
+/-- A quasi-compact, quasi-separated morphism `f : Y ⟶ X` of algebraic spaces factors as
+`Y ⟶ \underline{Spec}_X(f_* 𝒪_Y) ⟶ X`, read off the anti-equivalence `E` and its base-change
+compatibility `C`.  Stacks 081X is registered on
+`AlgebraicGeometry.Space.directImageSpec_factorization` of
+`StacksFrontier.AlgebraicGeometry.Spaces.DirectImageSpecFactorization`, which proves it with nothing
+missing from the library. -/
 theorem qcqsDirectImageFactorizationMap_factorization :
     (qcqsDirectImageFactorizationMap B S hS E C f hfqc hfqs h03M9).left ≫
         (qcqsRelativeSpecDirectImage B S hS E f hfqc hfqs h03M9).obj.hom = f :=

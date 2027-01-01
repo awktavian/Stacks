@@ -121,9 +121,9 @@ public theorem finrank_gradedPieceS_le_finrank_gradedPieceI_of_mem {d : ℕ}
     mem_gradedPieceI_iff.mpr ⟨I.mul_mem_right p hqI,
       add_comm e m ▸ hq.mul ((MvPolynomial.mem_homogeneousSubmodule _ _).mp hp)⟩
   let F : gradedPieceS k d m →ₗ[k] gradedPieceI I (m + e) :=
-    { toFun := fun p => ⟨q * (p : MvPolynomial (Fin d) k), hmem p p.2⟩
+    { toFun := fun p => ⟨q * (p : MvPolynomial (Fin d) k), hmem p p.property⟩
       map_add' := fun a b => Subtype.ext (by simp [mul_add])
-      map_smul' := fun c a => Subtype.ext (by simp [mul_smul_comm]) }
+      map_smul' := fun c a => Subtype.ext (by simp) }
   exact F.finrank_le_finrank_of_injective fun a b hab =>
     Subtype.ext (mul_left_cancel₀ hq0 (congrArg Subtype.val hab))
 

@@ -184,7 +184,7 @@ private lemma supportedSectionsRestrictPushEvaluationShortExact (X : RingedSpace
   · exact (ShortComplex.ShortExact.moduleCat_exact_iff_function_exact _).2
       (unit_app_val_app_eq_zero_iff_mem_range X Z hZ M W)
   · exact (ModuleCat.mono_iff_injective _).2 fun a b hab =>
-      (supportedSectionsSheaf Z M).2.2.1 (op W) hab
+      (supportedSectionsSheaf Z M).2.property.1 (op W) hab
   · refine (ModuleCat.epi_iff_surjective _).2 ?_
     intro z
     have hle : (openIntersection (openComplement Z hZ)).obj W ≤ W :=

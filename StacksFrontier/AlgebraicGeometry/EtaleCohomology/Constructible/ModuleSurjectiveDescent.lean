@@ -112,7 +112,7 @@ variable (B : BigEtaleSite.{u}) (Λ : Type (u + 1)) [CommRing Λ] [IsNoetherianR
 property of objects of the category of sheaves of `Λ`-modules, at the coefficient universe of this
 file. -/
 private abbrev constructibleModuleSheavesOn (Z : B.Scheme) :
-    ObjectProperty (Sheaf (SmallEtale.topology B Z.1 Z.property) (ModuleCat.{u + 1} Λ)) :=
+    ObjectProperty (Sheaf (SmallEtale.topology B Z.obj Z.property) (ModuleCat.{u + 1} Λ)) :=
   fun F => IsConstructibleModuleSheaf B Z Λ F
 
 /-- The constructible sheaves of `Λ`-modules form a weak Serre subcategory; this is Stacks 03RZ (3)
@@ -135,13 +135,13 @@ Stacks 095Q at which `f` is used. -/
 public theorem exists_epi_of_isColimit_of_surjective_module
     (hf : Function.Surjective (B.inclusion.map f).base)
     {I : Type (u + 1)} [SmallCategory I] [IsFiltered I]
-    (D : I ⥤ Sheaf (SmallEtale.topology B Y.1 Y.property) (ModuleCat.{u + 1} Λ))
+    (D : I ⥤ Sheaf (SmallEtale.topology B Y.obj Y.property) (ModuleCat.{u + 1} Λ))
     (t : Cocone D) (ht : IsColimit t)
     (hcompact : IsFinitelyPresentable.{u + 1}
       ((smallEtaleModulePullbackFunctor B Λ f).obj t.pt)) :
     ∃ i : I, Epi (t.ι.app i) := by
   have hadj := (smallEtaleBaseChange B f).sheafAdjunctionContinuous (ModuleCat.{u + 1} Λ)
-    (SmallEtale.topology B Y.1 Y.property) (SmallEtale.topology B X.1 X.property)
+    (SmallEtale.topology B Y.obj Y.property) (SmallEtale.topology B X.obj X.property)
   have := hadj.leftAdjoint_preservesColimits
   have : IsCardinalPresentable
       ((smallEtaleModulePullbackFunctor B Λ f).mapCocone t).pt Cardinal.aleph0.{u + 1} :=
@@ -164,9 +164,9 @@ This is the unconditional
 `AlgebraicGeometry.isConstructibleModuleSheaf_iff_qcqsShriekPresentation`, restated with the
 quasi-compactness and quasi-separatedness of `Z` as hypotheses rather than instances so that it
 can be applied at a scheme carrying them as hypotheses. -/
-private theorem isConstructibleModuleSheaf_iff_qcqs (Z : B.Scheme) (hZc : CompactSpace Z.1)
-    (hZq : QuasiSeparatedSpace Z.1)
-    (G : Sheaf (SmallEtale.topology B Z.1 Z.property) (ModuleCat.{u + 1} Λ)) :
+private theorem isConstructibleModuleSheaf_iff_qcqs (Z : B.Scheme) (hZc : CompactSpace Z.obj)
+    (hZq : QuasiSeparatedSpace Z.obj)
+    (G : Sheaf (SmallEtale.topology B Z.obj Z.property) (ModuleCat.{u + 1} Λ)) :
     IsConstructibleModuleSheaf B Z Λ G ↔
       HasFiniteShriekPresentation.{u, u + 1, u + 1} B Z Λ (IsQCQSEtaleObject B Z) G := by
   have := hZc
@@ -175,8 +175,8 @@ private theorem isConstructibleModuleSheaf_iff_qcqs (Z : B.Scheme) (hZc : Compac
 
 section QuasiCompact
 
-variable (hYc : CompactSpace Y.1) (hYq : QuasiSeparatedSpace Y.1)
-  (hXc : CompactSpace X.1) (hXq : QuasiSeparatedSpace X.1)
+variable (hYc : CompactSpace Y.obj) (hYq : QuasiSeparatedSpace Y.obj)
+  (hXc : CompactSpace X.obj) (hXq : QuasiSeparatedSpace X.obj)
 
 include hYc hYq hXc hXq
 
@@ -193,9 +193,9 @@ Stacks 095N on `X` makes `f⁻¹ℱ` a compact object, by
 `AlgebraicGeometry.exists_epi_of_isColimit_of_surjective_module` then produces the epimorphism. -/
 public theorem exists_epi_isConstructibleModuleSheaf_of_pullback
     (hf : Function.Surjective (B.inclusion.map f).base)
-    (F : Sheaf (SmallEtale.topology B Y.1 Y.property) (ModuleCat.{u + 1} Λ))
+    (F : Sheaf (SmallEtale.topology B Y.obj Y.property) (ModuleCat.{u + 1} Λ))
     (hF : IsConstructibleModuleSheaf B X Λ ((smallEtaleModulePullbackFunctor B Λ f).obj F)) :
-    ∃ (G : Sheaf (SmallEtale.topology B Y.1 Y.property) (ModuleCat.{u + 1} Λ)) (p : G ⟶ F),
+    ∃ (G : Sheaf (SmallEtale.topology B Y.obj Y.property) (ModuleCat.{u + 1} Λ)) (p : G ⟶ F),
       IsConstructibleModuleSheaf B Y Λ G ∧ Epi p := by
   have := hYc
   have := hYq
@@ -221,7 +221,7 @@ surjecting onto that kernel. Then `ℱ` is the cokernel of `ℋ ⟶ ker p ⟶ �
 by Stacks 03RZ (3). -/
 public theorem isConstructibleModuleSheaf_of_isConstructibleModuleSheaf_pullback
     (hf : Function.Surjective (B.inclusion.map f).base)
-    (F : Sheaf (SmallEtale.topology B Y.1 Y.property) (ModuleCat.{u + 1} Λ))
+    (F : Sheaf (SmallEtale.topology B Y.obj Y.property) (ModuleCat.{u + 1} Λ))
     (hF : IsConstructibleModuleSheaf B X Λ ((smallEtaleModulePullbackFunctor B Λ f).obj F)) :
     IsConstructibleModuleSheaf B Y Λ F := by
   have := SmallEtale.hasSheafify_moduleCat.{u, u + 1, u + 1} B X Λ
@@ -268,7 +268,7 @@ Stacks 095N on the quasi-compact quasi-separated schemes of `B`, from the uncond
 @[stacks 095Q "sheaves of modules"]
 public theorem isConstructibleModuleSheaf_pullback_iff_of_surjective
     (hf : Function.Surjective (B.inclusion.map f).base)
-    (F : Sheaf (SmallEtale.topology B Y.1 Y.property) (ModuleCat.{u + 1} Λ)) :
+    (F : Sheaf (SmallEtale.topology B Y.obj Y.property) (ModuleCat.{u + 1} Λ)) :
     IsConstructibleModuleSheaf B Y Λ F ↔
       IsConstructibleModuleSheaf B X Λ ((smallEtaleModulePullbackFunctor B Λ f).obj F) :=
   ⟨fun hF => isConstructibleModuleSheaf_pullback B Λ f F hF,

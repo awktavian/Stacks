@@ -70,6 +70,14 @@ quasi-coherence is closed under sequential colimits.
 * [Stacks Project, Tag 03M1](https://stacks.math.columbia.edu/tag/03M1)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.derivedCategoryB_isQuasicoherentOnSite_isClosedUnderIsomorphisms
+attribute [local instance] AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory
+attribute [local instance]
+  AlgebraicGeometry.Space.quasicoherentSheaves_isWeakSerreClass_schemeUniverse
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -80,7 +88,6 @@ namespace AlgebraicGeometry.Space
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 5000] isGrothendieckAbelian_ringedToposStructureRingSheaf
 attribute [local instance] etaleModulePullback_additive
   preservesFiniteLimits_etaleModulePullback preservesFiniteColimits_etaleModulePullback
@@ -159,10 +166,10 @@ private instance (X : AlgebraicSpaces B S hS) : (qcoh B S hS X).ContainsZero :=
   ⟨⟨0, isZero_zero _, SheafOfModules.IsQuasicoherentOnSite.of_isZero (isZero_zero _)⟩⟩
 
 private instance (X : AlgebraicSpaces B S hS) : (qcoh B S hS X).IsClosedUnderKernels :=
-  isClosedUnderKernels_quasicoherentSheaves_schemeUniverse B S hS X.1 X.2
+  isClosedUnderKernels_quasicoherentSheaves_schemeUniverse B S hS X.obj X.property
 
 private instance (X : AlgebraicSpaces B S hS) : (qcoh B S hS X).IsClosedUnderCokernels :=
-  isClosedUnderCokernels_quasicoherentSheaves B S hS X.1 X.2
+  isClosedUnderCokernels_quasicoherentSheaves B S hS X.obj X.property
 
 /-- `Lf^*` of a flat quasi-coherent module placed in degree `0` has quasi-coherent cohomology,
 vanishing outside degree `0`. -/
@@ -197,7 +204,8 @@ private theorem isFlat_free_smallEtale (I : Type u) :
     AlgebraicGeometry.SheafOfModules.IsFlat.{u, u + 1, u, u}
       (O := (smallEtaleRingedTopos B S hS Y).O)
       (SheafOfModules.free (R := ringedToposStructureRingSheaf B S hS Y) I) :=
-  Stacks.SheafOfModules.isFlat_free_of_anyIndex (Y := smallEtaleRingedSite B S hS Y.1 Y.2) I
+  Stacks.SheafOfModules.isFlat_free_of_anyIndex (Y :=
+      smallEtaleRingedSite B S hS Y.obj Y.property) I
 
 private theorem qcoh_free (I : Type u) :
     qcoh B S hS Y (SheafOfModules.free (R := ringedToposStructureRingSheaf B S hS Y) I) :=
@@ -268,9 +276,9 @@ private theorem qcoh_homology_singleFunctor_of_presentation (n : ℕ)
 `V` the affine chart of `Y`, the étale restriction of `Hʲ(Lf^* M)` to `W` is `Hʲ(Lk^*(b^*M))`,
 for `k` the chart map and `b` the structure morphism of `V`: étale restriction is the derived
 pullback (Stacks 03LV), and the two composites around the square agree (Stacks 0D6D). -/
-private def etaleModulePullbackHomologyIso (f : X ⟶ Y) (W : SmallEtale B S hS X.1)
-    (V : SmallEtale B S hS Y.1) (q : W.1.left ⟶ V.1.left)
-    (hq : yoneda.map q ≫ V.1.hom = W.1.hom ≫ f.hom)
+private def etaleModulePullbackHomologyIso (f : X ⟶ Y) (W : SmallEtale B S hS X.obj)
+    (V : SmallEtale B S hS Y.obj) (q : W.obj.left ⟶ V.obj.left)
+    (hq : yoneda.map q ≫ V.obj.hom = W.obj.hom ≫ f.hom)
     (M : SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) (j : ℤ) :
     (etaleModulePullback.{u, u} B S hS (chartToSpace B S hS X W)
         (isEtale_chartToSpace B S hS X W)).obj
@@ -323,10 +331,10 @@ theorem isQuasicoherentOnSite_homology_neg_smallEtaleDerivedModulePullback_singl
   refine isQuasicoherentOnSite_of_coversTop_etaleModulePullback B S hS X
     (affineChartDiagramCharts B S hS f) (coversTop_affineChartDiagramCharts B S hS f) _
     fun i => ?_
-  obtain ⟨-, V, q, hq, hVaff⟩ := i.2
+  obtain ⟨-, V, q, hq, hVaff⟩ := i.property
   obtain ⟨P⟩ := nonempty_presentation_modulePullback_chartToSpace_of_isAffine B S hS Y M hM V hVaff
   exact (qcoh B S hS _).prop_of_iso
-    (etaleModulePullbackHomologyIso f i.1 V q hq M (-(n : ℤ))).symm
+    (etaleModulePullbackHomologyIso f i.val V q hq M (-(n : ℤ))).symm
     (qcoh_homology_singleFunctor_of_presentation n (fun m hm => ih m hm)
       (chartSpaceMapOver B S hS q) _
       (isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS _ M hM) P)
@@ -358,7 +366,7 @@ private abbrev qcohD (X : AlgebraicSpaces B S hS) :
       (DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))) :=
   DerivedCategoryB.derivedCategoryB
     (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)))
+      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)))
 
 /-- **`Lf^*` of a bounded object with quasi-coherent cohomology has quasi-coherent cohomology**,
 by dévissage along the truncation triangles: the objects whose derived pullback lies in
@@ -369,9 +377,9 @@ private theorem qcohD_smallEtaleDerivedModulePullback_of_bounded (f : X ⟶ Y) (
     (hGE : E.IsGE a) (hLE : E.IsLE (a + (n : ℤ))) (hE : qcohD B S hS Y E) :
     qcohD B S hS X ((smallEtaleDerivedModulePullback B S hS f).obj E) := by
   have : (qcohD B S hS X).IsTriangulated :=
-    isTriangulated_quasicoherentDerivedCategory B S hS X.1 X.2
+    isTriangulated_quasicoherentDerivedCategory B S hS X.obj X.property
   have : (qcohD B S hS X).IsClosedUnderIsomorphisms :=
-    derivedCategoryB_isQuasicoherentOnSite_isClosedUnderIsomorphisms B S hS X.1 X.2
+    derivedCategoryB_isQuasicoherentOnSite_isClosedUnderIsomorphisms B S hS X.obj X.property
   exact ((qcohD B S hS X).inverseImage
     (smallEtaleDerivedModulePullback B S hS f)).prop_of_isGE_of_isLE a n E hGE hLE fun q _ _ =>
       isQuasicoherentOnSite_homology_smallEtaleDerivedModulePullback_singleFunctor f _ (hE q)
@@ -384,10 +392,11 @@ theorem derivedCategoryB_smallEtaleDerivedModulePullback_obj_of_isLE (f : X ⟶ 
     (hLE : E.IsLE b)
     (hE : DerivedCategoryB.derivedCategoryB
       (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))) E) :
+        ((Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS Y.obj Y.property).O))) E) :
     DerivedCategoryB.derivedCategoryB
       (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)))
+        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)))
       ((smallEtaleDerivedModulePullback B S hS f).obj E) := by
   intro j
   let L := smallEtaleDerivedModulePullback B S hS f
@@ -403,7 +412,7 @@ theorem derivedCategoryB_smallEtaleDerivedModulePullback_obj_of_isLE (f : X ⟶ 
   have hbd := qcohD_smallEtaleDerivedModulePullback_of_bounded f j (b - j).toNat _ hGE hLE'
     (DerivedCategoryB.derivedCategoryB_truncGE_obj _
       (@WeakSerre.isWeakSerre_of_isWeakSerreClass _ _ _ _
-        (quasicoherentSheaves_isWeakSerreClass_schemeUniverse B S hS Y.1 Y.2)) j E hE)
+        (quasicoherentSheaves_isWeakSerreClass_schemeUniverse B S hS Y.obj Y.property)) j E hE)
   exact SheafOfModules.IsQuasicoherentOnSite.of_iso
     (asIso ((DerivedCategory.homologyFunctor _ j).map T.mor₂)).symm (hbd j : _)
 
@@ -425,8 +434,8 @@ theorem isQuasicoherentOnSite_colimit_nat
       (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) :=
     Stacks.CountableCoproducts.hasColimitsOfShape_discrete_of_hasColimitsOfShape_nat
   have hsigma : qcoh B S hS X (∐ F.obj) :=
-    isQuasicoherentOnSite_of_isColimit_cofan_of_h03DX.{0, u, u} B S hS X.1 X.2
-      (isQuasicoherentOnSite_iff_isCartesianOnAffineCharts B S hS X.1 X.2) _
+    isQuasicoherentOnSite_of_isColimit_cofan_of_h03DX.{0, u, u} B S hS X.obj X.property
+      (isQuasicoherentOnSite_iff_isCartesianOnAffineCharts B S hS X.obj X.property) _
       (coproductIsCoproduct F.obj) hF
   have := Stacks.CountableCoproducts.epi_piMap F
   exact (qcoh B S hS X).prop_of_isColimit_cokernelCofork
@@ -438,12 +447,12 @@ theorem derivedCategoryB_Q_obj_truncLE
     (K : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) ℤ)
     (hK : DerivedCategoryB.derivedCategoryB
       (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)))
+        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)))
       (DerivedCategory.Q.obj K))
     (n : ℤ) :
     DerivedCategoryB.derivedCategoryB
       (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)))
+        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)))
       (DerivedCategory.Q.obj (K.truncLE n)) := by
   intro q
   by_cases hq : q ≤ n
@@ -461,12 +470,12 @@ theorem derivedCategoryB_smallEtaleDerivedModulePullback_obj_Q_truncLE (f : X �
     (K : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) ℤ)
     (hK : DerivedCategoryB.derivedCategoryB
       (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)))
+        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)))
       (DerivedCategory.Q.obj K))
     (n : ℤ) :
     DerivedCategoryB.derivedCategoryB
       (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)))
+        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)))
       ((smallEtaleDerivedModulePullback B S hS f).obj (DerivedCategory.Q.obj (K.truncLE n))) :=
   derivedCategoryB_smallEtaleDerivedModulePullback_obj_of_isLE f n _ inferInstance
     (derivedCategoryB_Q_obj_truncLE K hK n)

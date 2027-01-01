@@ -80,13 +80,13 @@ lemma sectionOfObj_ofEq {p' : 𝒮 ⥤ C} (h : p = p') (z : 𝒮) {W : C} (hz : 
 isomorphic objects of one fibre name the same section. -/
 def isoClassSection (W : C) :
     _root_.Quotient (isIsomorphicSetoid (p.Fiber W)) → F.obj (op W) := fun c =>
-  _root_.Quotient.liftOn c (fun x => sectionOfObj e x.1 x.2)
+  _root_.Quotient.liftOn c (fun x => sectionOfObj e x.val x.property)
     (fun _ _ h => sectionOfObj_eq_of_fiberIso e _ _
       ((Functor.isIsomorphicSetoid_r_iff _ _).1 h).some)
 
 /-- The section named by the class of an object is the section named by that object. -/
 @[simp] lemma isoClassSection_isoClassMk {W : C} (x : p.Fiber W) :
-    isoClassSection e W (Functor.isoClassMk p x) = sectionOfObj e x.1 x.2 :=
+    isoClassSection e W (Functor.isoClassMk p x) = sectionOfObj e x.val x.property :=
   rfl
 
 /-- Two isomorphism classes naming the same section are equal: objects of one fibre naming the
@@ -96,7 +96,8 @@ lemma isoClassSection_injective (W : C) : Function.Injective (isoClassSection e 
   induction c using _root_.Quotient.ind with
   | _ x =>
     induction c' using _root_.Quotient.ind with
-    | _ y => exact Functor.isoClassMk_eq_of_iso (fiberIsoOfSectionOfObj_eq e x.2 y.2 h)
+    | _ y => exact Functor.isoClassMk_eq_of_iso (fiberIsoOfSectionOfObj_eq e x.property
+        y.property h)
 
 /-- Every section of `F` over `W` is named by an isomorphism class in the fibre over `W`. -/
 lemma isoClassSection_surjective (W : C) : Function.Surjective (isoClassSection e W) := by
@@ -125,8 +126,8 @@ lemma isoClassSection_map [p.IsFibered] {V W : C} (f : V ⟶ W)
       F.map f.op (isoClassSection e W c) := by
   induction c using _root_.Quotient.ind with
   | _ x =>
-    exact sectionOfObj_map e x.2 (Functor.pullbackFiber p x f).2 f
-      (Functor.IsPreFibered.pullbackMap x.2 f) inferInstance
+    exact sectionOfObj_map e x.property (Functor.pullbackFiber p x f).property f
+      (Functor.IsPreFibered.pullbackMap x.property f) inferInstance
 
 end
 
@@ -153,7 +154,7 @@ noncomputable def isoClassPresheafIsoOfEquivalenceOver :
 carries the class of an object to the section that object names. -/
 @[simp] lemma isoClassPresheafIsoOfEquivalenceOver_hom_app_isoClassMk {W : C} (x : p.Fiber W) :
     (isoClassPresheafIsoOfEquivalenceOver e).hom.app (op W) (Functor.isoClassMk p x) =
-      ULift.up (sectionOfObj e x.1 x.2) :=
+      ULift.up (sectionOfObj e x.val x.property) :=
   rfl
 
 end PresheafIso

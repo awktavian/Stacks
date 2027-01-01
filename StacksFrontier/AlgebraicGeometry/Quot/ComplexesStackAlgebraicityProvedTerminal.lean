@@ -20,6 +20,14 @@ source uses. Nothing is registered.
 * [Stacks Project, Tag 0CXU](https://stacks.math.columbia.edu/tag/0CXU)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Deformation.Artin Deformation.ComplexLift
@@ -50,8 +58,6 @@ attribute [local instance] AlgebraicGeometry.Space.inverseImageRingedSite_hasWea
   AlgebraicGeometry.Space.instModulesHasDerivedCategory
 
 attribute [local instance] complexesCategory
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 
 /-- **Stacks 0DLN, granted results not yet proved here and the two running Stacks 0DLL steps**
@@ -87,8 +93,8 @@ theorem isAlgebraicStack_complexes_of_external_of_terminalVersality
       ∀ (y : ComplexesObject D) (hy : (complexesFunctor D ⋙ Over.post B.inclusion).obj y = U)
         (u : U.left), _root_.AlgebraicGeometry.IsFiniteTypePoint u →
         Deformation.Artin.IsVersalAt U (complexesFunctor D ⋙ Over.post B.inclusion) u y hy →
-        ∃ V : U.left.Opens, u ∈ V.1 ∧
-          ∀ u' : U.left, u' ∈ V.1 → _root_.AlgebraicGeometry.IsFiniteTypePoint u' →
+        ∃ V : U.left.Opens, u ∈ V.carrier ∧
+          ∀ u' : U.left, u' ∈ V.carrier → _root_.AlgebraicGeometry.IsFiniteTypePoint u' →
             Deformation.Artin.IsVersalAt U (complexesFunctor D ⋙ Over.post B.inclusion) u' y
               hy)
     (hcomp : ChangeOfBaseComparison.{u, z} B)
@@ -97,12 +103,12 @@ theorem isAlgebraicStack_complexes_of_external_of_terminalVersality
       {level : ℕ → SchemesOver D.Y} {transition : ∀ n, level n ⟶ level (n + 1)}
       (L : D.SpecLimitTower level transition)
       (K : ∀ n, derivedModules B _ hΛ (D.space (level n))),
-      (∀ n, (smallEtaleRingedSite B _ hΛ (D.space (level n)).1
-        (D.space (level n)).2).IsPseudoCoherent (K n)) →
+      (∀ n, (smallEtaleRingedSite B _ hΛ (D.space (level n)).obj
+        (D.space (level n)).property).IsPseudoCoherent (K n)) →
       ∀ (φ : ∀ n, ((smallEtaleDerivedPullbackData B _ hΛ).pull
         (D.relativeMap (transition n))).obj (K (n + 1)) ⟶ K n), (∀ n, IsIso (φ n)) →
       ∃ (E : derivedModules B _ hΛ (D.space L.T)),
-        (smallEtaleRingedSite B _ hΛ (D.space L.T).1 (D.space L.T).2).IsPseudoCoherent E ∧
+        (smallEtaleRingedSite B _ hΛ (D.space L.T).obj (D.space L.T).property).IsPseudoCoherent E ∧
         ∃ ψ : ∀ n, ((smallEtaleDerivedPullbackData B _ hΛ).pull
           (D.relativeMap (L.toLimit n))).obj E ⟶ K n, (∀ n, IsIso (ψ n)) ∧
           ∀ n, Functor.fibreComp (D.compComparison (transition n) (L.toLimit (n + 1))) (φ n)
@@ -115,10 +121,10 @@ theorem isAlgebraicStack_complexes_of_external_of_terminalVersality
       Stack.HasRepresentableDiagonal B _ hΛ 𝒳 →
       (∃ T : BigFppfOver B _ hΛ,
         ∀ (U : BigFppfOver B _ hΛ) (k : Type u) [Field k],
-          U.left.1 = Spec (.of k) → Deformation.Artin.IsFiniteTypeOver B _ hΛ U →
+          U.left.obj = Spec (.of k) → Deformation.Artin.IsFiniteTypeOver B _ hΛ U →
           Cardinal.lift.{u, u + 1}
               (Cardinal.mk (Quotient (isIsomorphicSetoid (𝒳.val.p.Fiber U)))) ≤
-            Cardinal.lift.{u + 1, u} T.left.1.size) →
+            Cardinal.lift.{u + 1, u} T.left.obj.size) →
       𝒳.val.p.IsStackInGroupoids.{u + 1} ((etaleTopology B).over (B.obj hΛ)) →
       Deformation.Artin.IsLimitPreserving.{u, u, u, u + 1, u + 1} B _ hΛ 𝒳 →
       Deformation.Artin.SatisfiesRS B _ hΛ 𝒳.val.p 𝒳.property →
@@ -144,7 +150,7 @@ theorem isAlgebraicStack_complexes_of_external_of_terminalVersality
                 schlessingerConditionS2_isomorphismClasses_of_isDeformationCategory 𝓕 hD
               letI : Fact (Deformation.IsPredeformationCategory 𝓕.p) := ⟨hD.predeformation⟩
               letI : Fact (Deformation.SchlessingerConditionS2
-                (CategoryOfElements.π
+                (Functor.Elements.π
                   (Deformation.isomorphismClasses 𝓕 hD.predeformation.cofibered))) := ⟨hS2⟩
               let F := Deformation.isomorphismClasses 𝓕 hD.predeformation.cofibered
               let T := Deformation.artinianTangentSpace Λ' k F
@@ -157,8 +163,8 @@ theorem isAlgebraicStack_complexes_of_external_of_terminalVersality
         ∀ (y : 𝒳.val.obj) (hy : (𝒳.val.p ⋙ Over.post B.inclusion).obj y = U) (u : U.left),
           _root_.AlgebraicGeometry.IsFiniteTypePoint u →
           Deformation.Artin.IsVersalAt U (𝒳.val.p ⋙ Over.post B.inclusion) u y hy →
-          ∃ V : U.left.Opens, u ∈ V.1 ∧
-            ∀ u' : U.left, u' ∈ V.1 → _root_.AlgebraicGeometry.IsFiniteTypePoint u' →
+          ∃ V : U.left.Opens, u ∈ V.carrier ∧
+            ∀ u' : U.left, u' ∈ V.carrier → _root_.AlgebraicGeometry.IsFiniteTypePoint u' →
               Deformation.Artin.IsVersalAt U (𝒳.val.p ⋙ Over.post B.inclusion) u' y hy) →
       (∀ s : Spec (CommRingCat.of Λ), _root_.AlgebraicGeometry.IsFiniteTypePoint s →
         IsGRing ((Spec (CommRingCat.of Λ)).presheaf.stalk s)) →
@@ -221,7 +227,7 @@ theorem isAlgebraicStack_complexes_of_external_of_terminalVersality
       FibreLiftClassPullback (hDer := hDer) hK m hKm)
     {S : Scheme.{u}} (hS : B.Contains S) (D : ComplexesSituation B S hS) :
     Stack.IsAlgebraicStack.{u, z, u + 1, u + 1} B S hS (complexesBasedCategory D) :=
-  isAlgebraicStack_complexes_of_held_of_fibreLiftClassPullback_finiteExt_properInSite_of_terminalVersality
+  isAlgebraicStack_complexes_of_fibreLiftPullback_finiteExt_properInSite_of_terminalVersality
     (h0CXU := h0CXU) hS D
     hnat hpull
     hcomp (fun hS => negativeExtVanishesOfFibres_proved B _ hS)

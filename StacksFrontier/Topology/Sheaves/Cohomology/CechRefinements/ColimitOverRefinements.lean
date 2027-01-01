@@ -92,7 +92,7 @@ structure OpenCoverSet (X : Type u) [TopologicalSpace X] where
   /-- The members of the covering. -/
   members : Set (Opens X)
   /-- The members cover the whole space. -/
-  iSup_eq_top : ⨆ V : members, V.1 = ⊤
+  iSup_eq_top : ⨆ V : members, V.val = ⊤
 
 namespace OpenCoverSet
 
@@ -103,7 +103,7 @@ structure Hom (U V : OpenCoverSet X) where
   /-- The chosen member of `U` containing a given member of `V`. -/
   index : V.members → U.members
   /-- Each member of the refining covering lies in its chosen member. -/
-  le_index (j : V.members) : j.1 ≤ (index j).1
+  le_index (j : V.members) : j.val ≤ (index j).val
 
 /-- Open coverings of a space, with the refinements between them, form a category. -/
 instance : Category (OpenCoverSet X) where
@@ -125,12 +125,12 @@ instance : Category (OpenCoverSet X) where
 of the space. -/
 def hypercover (U : OpenCoverSet X) : PreZeroHypercover.{u} (⊤ : Opens X) where
   I₀ := U.members
-  X i := i.1
+  X i := i.val
   f _ := homOfLE le_top
 
 /-- The object of the covering family indexed by a member of the covering is that member. -/
 @[simp] theorem hypercover_X (U : OpenCoverSet X) (i : U.members) :
-    (hypercover U).X i = i.1 := rfl
+    (hypercover U).X i = i.val := rfl
 
 /-- The covering family attached to an open covering generates a covering sieve. -/
 theorem hypercover_mem_grothendieckTopology (U : OpenCoverSet X) :
@@ -138,10 +138,10 @@ theorem hypercover_mem_grothendieckTopology (U : OpenCoverSet X) :
       Opens.grothendieckTopology X (⊤ : Opens X) := by
   rw [Opens.mem_grothendieckTopology]
   intro x hx
-  have hx' : x ∈ (⨆ i : U.members, i.1) := by simp [U.iSup_eq_top]
+  have hx' : x ∈ (⨆ i : U.members, i.val) := by simp [U.iSup_eq_top]
   obtain ⟨i, hi⟩ := Opens.mem_iSup.mp hx'
-  refine ⟨i.1, homOfLE le_top, ?_, hi⟩
-  exact ⟨i.1, 𝟙 _, homOfLE le_top, (hypercover U).presieve₀_f i, by simp⟩
+  refine ⟨i.val, homOfLE le_top, ?_, hi⟩
+  exact ⟨i.val, 𝟙 _, homOfLE le_top, (hypercover U).presieve₀_f i, by simp⟩
 
 /-- A refinement of open coverings, as a morphism of the associated covering families over the
 identity of the covered object. -/
@@ -156,16 +156,16 @@ pairwise intersections of their members. -/
 theorem exists_common_refinement (U V : OpenCoverSet X) :
     ∃ W : OpenCoverSet X, Nonempty (U ⟶ W) ∧ Nonempty (V ⟶ W) := by
   classical
-  refine ⟨{ members := Set.range (fun ij : U.members × V.members ↦ ij.1.1 ⊓ ij.2.1)
+  refine ⟨{ members := Set.range (fun ij : U.members × V.members ↦ ij.1.val ⊓ ij.2.val)
             iSup_eq_top := le_antisymm le_top ?_ }, ?_, ?_⟩
-  · calc (⊤ : Opens X) = (⨆ i : U.members, i.1) ⊓ ⨆ j : V.members, j.1 := by
+  · calc (⊤ : Opens X) = (⨆ i : U.members, i.val) ⊓ ⨆ j : V.members, j.val := by
           rw [U.iSup_eq_top, V.iSup_eq_top, inf_top_eq]
-      _ = ⨆ ij : U.members × V.members, ij.1.1 ⊓ ij.2.1 := iSup_inf_iSup
-      _ ≤ _ := iSup_le fun ij ↦ le_iSup_of_le ⟨ij.1.1 ⊓ ij.2.1, ⟨ij, rfl⟩⟩ le_rfl
-  · exact ⟨{ index := fun j ↦ (Classical.choose j.2).1
-             le_index := fun j ↦ (Classical.choose_spec j.2).symm.le.trans inf_le_left }⟩
-  · exact ⟨{ index := fun j ↦ (Classical.choose j.2).2
-             le_index := fun j ↦ (Classical.choose_spec j.2).symm.le.trans inf_le_right }⟩
+      _ = ⨆ ij : U.members × V.members, ij.1.val ⊓ ij.2.val := iSup_inf_iSup
+      _ ≤ _ := iSup_le fun ij ↦ le_iSup_of_le ⟨ij.1.val ⊓ ij.2.val, ⟨ij, rfl⟩⟩ le_rfl
+  · exact ⟨{ index := fun j ↦ (Classical.choose j.property).1
+             le_index := fun j ↦ (Classical.choose_spec j.property).symm.le.trans inf_le_left }⟩
+  · exact ⟨{ index := fun j ↦ (Classical.choose j.property).2
+             le_index := fun j ↦ (Classical.choose_spec j.property).symm.le.trans inf_le_right }⟩
 
 end OpenCoverSet
 

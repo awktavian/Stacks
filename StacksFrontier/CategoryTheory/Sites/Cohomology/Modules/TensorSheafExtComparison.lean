@@ -82,7 +82,7 @@ def extTensorSheafIso (P : Cᵒᵖ ⥤ AddCommGrpCat.{max u v w})
 /-- The free abelian presheaf on a presheaf of sets is sectionwise torsion-free. -/
 theorem isTorsionFree_freeAbelian {D : Type*} [Category* D] (F : Dᵒᵖ ⥤ Type w) (U : Dᵒᵖ) :
     Module.IsTorsionFree ℤ ((Presheaf.freeAbelian.obj F).obj U) := by
-  change Module.IsTorsionFree ℤ (FreeAbelianGroup (F.obj U))
+  change Module.IsTorsionFree ℤ (FreeAddCommGroup (F.obj U))
   exact Module.Flat.isTorsionFree
 
 /-- **The right derived functors of a functor corepresented by `𝒪_P` vanish where `Ext` out of

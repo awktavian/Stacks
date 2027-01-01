@@ -181,7 +181,7 @@ public theorem smallEtaleStagesFaithful_isConstructibleModuleSheaf (hc : IsLimit
   have : QuasiSeparatedSpace (Dg.obj (op i)).obj := hqs i
   have hAB : AB5OfSize.{u, u} (ModuleCat.{u + 1} Λ) :=
     AB5OfSize_of_univLE.{u, u, u + 1, u + 1} _
-  have hprod : HasProducts.{u} (ModuleCat.{u + 1} Λ) := fun _ => ModuleCat.hasLimitsOfShape
+  have hprod : HasProducts.{u} (ModuleCat.{u + 1} Λ) := ⟨fun _ => ModuleCat.hasLimitsOfShape⟩
   -- inverse image to the vertex is exact and additive
   have hprojFL : PreservesFiniteLimits
       (smallEtaleStageProjection B (ModuleCat.{u + 1} Λ) Dg c hX i) :=

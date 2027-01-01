@@ -40,15 +40,18 @@ universe u v w
 namespace Stacks.EtaleCohomology
 
 variable {X : Scheme.{u}}
-  [HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+  [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X;
+    HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
 
 /-- The restriction map `H²_étale(X, F) → H²_étale(U, F)` is surjective for every open subscheme
 `U ⊆ X`. -/
 @[stacks 0A5A "item (8) of 0A52: H²(X, F) → H²(U, F) surjective for all open U ⊆ X"]
 def IsDegreeTwoOpenRestrictionSurjective
     (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) : Prop :=
-  ∀ (U : X.Opens)
-    [HasExt.{w} (Sheaf (U : Scheme.{u}).smallEtaleTopology AddCommGrpCat.{max (u + 1) v})],
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+  ∀ (U : X.Opens),
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} (U : Scheme.{u})
+    ∀ [HasExt.{w} (Sheaf (U : Scheme.{u}).smallEtaleTopology AddCommGrpCat.{max (u + 1) v})],
     Function.Surjective (etaleCohomologyRestrictionMap.{u, v, w} U.ι F 2)
 
 /-- If the degree-two étale cohomology of the restriction of `F` to every open subscheme is a
@@ -56,8 +59,9 @@ subsingleton, then restriction of degree-two étale cohomology to every open sub
 surjective. -/
 theorem isDegreeTwoOpenRestrictionSurjective_of_subsingleton
     (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})
-    (h : ∀ (U : X.Opens)
-      [HasExt.{w} (Sheaf (U : Scheme.{u}).smallEtaleTopology AddCommGrpCat.{max (u + 1) v})],
+    (h : ∀ (U : X.Opens),
+      haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} (U : Scheme.{u})
+      ∀ [HasExt.{w} (Sheaf (U : Scheme.{u}).smallEtaleTopology AddCommGrpCat.{max (u + 1) v})],
       Subsingleton (Sheaf.H.{w} ((etaleAbelianInverseImage.{u, v} U.ι).obj F) 2)) :
     IsDegreeTwoOpenRestrictionSurjective.{u, v, w} F := fun U _ _ ↦
   have := h U

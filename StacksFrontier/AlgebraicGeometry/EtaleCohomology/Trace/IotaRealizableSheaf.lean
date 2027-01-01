@@ -91,15 +91,15 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (ℓ : ℕ)
   [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B f).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.1 S.property)
-      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.1 X.property)
+  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.obj X.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [IsNoetherian X.1] [Fact ℓ.Prime]
-  {k : Type u} [Field k] [Finite k] (f : X.1 ⟶ Spec (.of k)) [LocallyOfFiniteType f]
+  [IsNoetherian X.obj] [Fact ℓ.Prime]
+  {k : Type u} [Field k] [Finite k] (f : X.obj ⟶ Spec (.of k)) [LocallyOfFiniteType f]
 
 /-- **`ι`-realizability of an ℓ-adic sheaf** (Weil II 1.5, Kedlaya §6), in trace form: there is a
 lisse ℓ-adic sheaf `F'` such that at every closed point `y` and for every `n ≥ 1` the sum
@@ -107,11 +107,13 @@ lisse ℓ-adic sheaf `F'` such that at every closed point `y` and for every `n �
 Frobenius is mapped by `ι` into `ℝ`; equivalently (Newton's identities) the characteristic
 polynomial of `π_y` on `(F ⊕ F')_ȳ` is real along `ι`. -/
 def LAdicSheaf.IsIotaRealizable (F : LAdicSheaf B X ℓ) (ι : ℚ_[ℓ] →+* ℂ) : Prop :=
-  ∃ F' : LAdicSheaf B X ℓ, F'.IsLisse ∧ ∀ (y : closedPoints X.1) (n : ℕ), 1 ≤ n →
+  ∃ F' : LAdicSheaf B X ℓ, F'.IsLisse ∧ ∀ (y : closedPoints X.obj) (n : ℕ), 1 ≤ n →
     ι (LinearMap.trace ℚ_[ℓ] _
-        (LAdicSheaf.rationalStalkFrobenius B X ℓ F y.1 (finite_residueField f y.1 y.2) ^ n) +
+        (LAdicSheaf.rationalStalkFrobenius B X ℓ F y.val
+            (finite_residueField f y.val y.property) ^ n) +
       LinearMap.trace ℚ_[ℓ] _
-        (LAdicSheaf.rationalStalkFrobenius B X ℓ F' y.1 (finite_residueField f y.1 y.2) ^ n)) ∈
+        (LAdicSheaf.rationalStalkFrobenius B X ℓ F' y.val
+            (finite_residueField f y.val y.property) ^ n)) ∈
       Set.range ((↑) : ℝ → ℂ)
 
 /-- Realizability in the form of characteristic polynomials: `F` is `ι`-realizable exactly when
@@ -119,19 +121,20 @@ there is a lisse `F'` with the product of the Frobenius characteristic polynomia
 `F'_ȳ` real along `ι` at every closed point. -/
 theorem LAdicSheaf.isIotaRealizable_iff_charpoly (F : LAdicSheaf B X ℓ) (ι : ℚ_[ℓ] →+* ℂ) :
     LAdicSheaf.IsIotaRealizable B X ℓ f F ι ↔
-      ∃ F' : LAdicSheaf B X ℓ, F'.IsLisse ∧ ∀ (y : closedPoints X.1) (j : ℕ),
-        ι (((LAdicSheaf.rationalStalkFrobenius B X ℓ F y.1
-            (finite_residueField f y.1 y.2)).charpoly *
-          (LAdicSheaf.rationalStalkFrobenius B X ℓ F' y.1
-            (finite_residueField f y.1 y.2)).charpoly).coeff j) ∈ Set.range ((↑) : ℝ → ℂ) := by
+      ∃ F' : LAdicSheaf B X ℓ, F'.IsLisse ∧ ∀ (y : closedPoints X.obj) (j : ℕ),
+        ι (((LAdicSheaf.rationalStalkFrobenius B X ℓ F y.val
+            (finite_residueField f y.val y.property)).charpoly *
+          (LAdicSheaf.rationalStalkFrobenius B X ℓ F' y.val
+            (finite_residueField f y.val y.property)).charpoly).coeff j) ∈ Set.range ((↑) : ℝ
+                → ℂ) := by
   refine exists_congr fun F' => and_congr_right fun _ => forall_congr' fun y => ?_
   exact (coeff_charpoly_mul_mem_range_ofReal_iff ι _ _).symm
 
 /-- **The sheaf of an `ι`-realizable representation is `ι`-realizable**: for a continuous
 `ι`-realizable representation `ρ` of the étale fundamental group, the sheaf `ℱ_ρ` is
 `ι`-realizable. -/
-theorem LAdicSheaf.isIotaRealizable_representationSheaf [ConnectedSpace X.1]
-    (x : GeometricPoint X.1) {r : ℕ} (ρ : EtaleFundamentalGroup X.1 x →* GL (Fin r) ℚ_[ℓ])
+theorem LAdicSheaf.isIotaRealizable_representationSheaf [ConnectedSpace X.obj]
+    (x : GeometricPoint X.obj) {r : ℕ} (ρ : EtaleFundamentalGroup X.obj x →* GL (Fin r) ℚ_[ℓ])
     (hρ : Continuous ρ) {ι : ℚ_[ℓ] →+* ℂ} (h : Stacks.EtaleCohomology.IsIotaRealizable f x ι ρ) :
     LAdicSheaf.IsIotaRealizable B X ℓ f (LAdicSheaf.representationSheaf B X x ρ hρ) ι := by
   obtain ⟨r', ρ', hρ', hreal⟩ := h
@@ -145,36 +148,37 @@ theorem LAdicSheaf.isIotaRealizable_representationSheaf [ConnectedSpace X.1]
 section InverseImage
 
 variable {B X} {X' : B.Scheme} (g : X' ⟶ X)
-  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.1 T.property)
-    (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))] [IsNoetherian X'.1]
+  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
+    (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))] [IsNoetherian X'.obj]
   [LocallyOfFiniteType (B.inclusion.map g)]
 
-omit [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.1 X.property)
+omit [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.obj X.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))] in
 /-- **Realizability passes to inverse images** along a morphism `g : X' ⟶ X` of schemes of finite
 type over a finite field sending closed points to closed points. -/
 theorem LAdicSheaf.IsIotaRealizable.inverseImage {F : LAdicSheaf B X ℓ} {ι : ℚ_[ℓ] →+* ℂ}
     (hF : LAdicSheaf.IsIotaRealizable B X ℓ f F ι)
-    (hg : ∀ y : closedPoints X'.1, (B.inclusion.map g).base y.1 ∈ closedPoints X.1) :
+    (hg : ∀ y : closedPoints X'.obj, (B.inclusion.map g).base y.val ∈ closedPoints X.obj) :
     LAdicSheaf.IsIotaRealizable B X' ℓ (B.inclusion.map g ≫ f)
       (LAdicSheaf.inverseImage g F) ι := by
   obtain ⟨F', hF', hreal⟩ := hF
   refine ⟨LAdicSheaf.inverseImage g F', hF'.inverseImage g, fun y n hn => ?_⟩
-  set x : closedPoints X.1 := ⟨(B.inclusion.map g).base y.1, hg y⟩
-  have hx : Finite (X.1.residueField x.1) := finite_residueField f x.1 x.2
-  have : Finite (X'.1.residueField y.1) :=
-    finite_residueField ((B.inclusion.map g) ≫ f) y.1 y.2
-  let : Algebra (X.1.residueField x.1) (X'.1.residueField y.1) :=
-    ((B.inclusion.map g).residueFieldMap y.1).hom.toAlgebra
-  have : Module.Finite (X.1.residueField x.1) (X'.1.residueField y.1) := Module.Finite.of_finite
-  set m := Module.finrank (X.1.residueField x.1) (X'.1.residueField y.1)
+  set x : closedPoints X.obj := ⟨(B.inclusion.map g).base y.val, hg y⟩
+  have hx : Finite (X.obj.residueField x.val) := finite_residueField f x.val x.property
+  have : Finite (X'.obj.residueField y.val) :=
+    finite_residueField ((B.inclusion.map g) ≫ f) y.val y.property
+  let : Algebra (X.obj.residueField x.val) (X'.obj.residueField y.val) :=
+    ((B.inclusion.map g).residueFieldMap y.val).hom.toAlgebra
+  have : Module.Finite (X.obj.residueField x.val) (X'.obj.residueField
+      y.val) := Module.Finite.of_finite
+  set m := Module.finrank (X.obj.residueField x.val) (X'.obj.residueField y.val)
   have hm : m ≠ 0 := Module.finrank_pos.ne'
-  have hcard : Nat.card (X'.1.residueField y.1) =
-      Nat.card (X.1.residueField x.1) ^ (m - 1 + 1) := by
+  have hcard : Nat.card (X'.obj.residueField y.val) =
+      Nat.card (X.obj.residueField x.val) ^ (m - 1 + 1) := by
     rw [Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.2 hm)]
     exact Module.natCard_eq_pow_finrank
-  rw [LAdicSheaf.trace_rationalStalkFrobenius_inverseImage_pow X ℓ g F y.1 _ hx (m - 1) hcard hn,
-    LAdicSheaf.trace_rationalStalkFrobenius_inverseImage_pow X ℓ g F' y.1 _ hx (m - 1) hcard hn]
+  rw [LAdicSheaf.trace_rationalStalkFrobenius_inverseImage_pow X ℓ g F y.val _ hx (m - 1) hcard hn,
+    LAdicSheaf.trace_rationalStalkFrobenius_inverseImage_pow X ℓ g F' y.val _ hx (m - 1) hcard hn]
   exact hreal x _ (Nat.one_le_iff_ne_zero.2 (Nat.mul_ne_zero (Nat.succ_ne_zero _)
     (Nat.one_le_iff_ne_zero.1 hn)))
 

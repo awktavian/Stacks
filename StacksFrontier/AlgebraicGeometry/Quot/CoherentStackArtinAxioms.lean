@@ -200,7 +200,7 @@ theorem isApproximationFunctor_approximationFunctor :
       D.approximationFunctor :=
   let : Category.{u + 1} (CoherentObject D) := D.categoryData.category
   (Deformation.Artin.approximationFunctorData B S hS (coherentSiteProjection D.categoryData)
-    D.isFiberedInGroupoids_siteProjection).2
+    D.isFiberedInGroupoids_siteProjection).property
 
 /-! ### Formal objects of `Coh_{X/Y}` -/
 
@@ -231,14 +231,14 @@ def formalObjectOfSystem
     contains := contains
     level := level
     level_eq := hlevel
-    transition := fun n => (Equiv.cast (D.categoryData.hom_type _ _)).symm (transition n)
+    transition := fun n => D.categoryData.homEquiv.symm (transition n)
     transition_lift := fun n =>
       IsHomLift.of_fac' (coherentSiteProjection D.categoryData)
         (Deformation.Artin.truncationOverSucc B S hS A contains n)
-        ((Equiv.cast (D.categoryData.hom_type _ _)).symm (transition n))
+        (D.categoryData.homEquiv.symm (transition n))
         (hlevel n) (hlevel (n + 1)) (by
-          change ((Equiv.cast (D.categoryData.hom_type _ _))
-            ((Equiv.cast (D.categoryData.hom_type _ _)).symm (transition n))).base.left = _
+          change (D.categoryData.homEquiv
+            (D.categoryData.homEquiv.symm (transition n))).base.left = _
           rw [Equiv.apply_symm_apply]
           exact htransition n) }
 
@@ -290,7 +290,7 @@ theorem formalObject_transition_base
       Deformation.Artin.FormalObject B S hS (coherentSiteProjection D.categoryData))
     (n : ℕ) :
     letI : Category.{u + 1} (CoherentObject D) := D.categoryData.category
-    (Equiv.cast (D.categoryData.hom_type (ξ.level n) (ξ.level (n + 1)))
+    (D.categoryData.homEquiv (A := ξ.level n) (A' := ξ.level (n + 1))
         (ξ.transition n)).base.left =
       eqToHom (ξ.level_eq n) ≫
         Deformation.Artin.truncationOverSucc B S hS ξ.base ξ.contains n ≫

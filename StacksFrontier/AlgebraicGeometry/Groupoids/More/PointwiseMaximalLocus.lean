@@ -79,14 +79,14 @@ public theorem comp_ι_iff_forall_exists_mem (P : MorphismProperty Scheme.{u})
     P (W.ι ≫ f) ↔ ∀ x ∈ W, ∃ U : X.Opens, x ∈ U ∧ P (U.ι ≫ f) := by
   classical
   refine ⟨fun h x hx => ⟨W, hx, h⟩, fun h => ?_⟩
-  choose A hAmem hPA using fun y : W.toScheme => h y.1 y.2
+  choose A hAmem hPA using fun y : W.toScheme => h y.val y.property
   refine IsZariskiLocalAtSource.of_iSup_eq_top (P := P)
     (U := fun y : W.toScheme => W.ι ⁻¹ᵁ A y) ?_ fun y => ?_
   · refine top_le_iff.mp fun z _ => TopologicalSpace.Opens.mem_iSup.mpr ⟨z, ?_⟩
     exact hAmem z
   · have hrange : Set.range ((W.ι ⁻¹ᵁ A y).ι ≫ W.ι) ⊆ Set.range (A y).ι := by
       rintro - ⟨z, rfl⟩
-      exact ⟨⟨W.ι ((W.ι ⁻¹ᵁ A y).ι z), z.2⟩, rfl⟩
+      exact ⟨⟨W.ι ((W.ι ⁻¹ᵁ A y).ι z), z.property⟩, rfl⟩
     rw [← Category.assoc, ← IsOpenImmersion.lift_fac (A y).ι _ hrange, Category.assoc]
     exact IsZariskiLocalAtSource.comp (hPA y) _
 
@@ -114,25 +114,25 @@ public theorem exists_appLE_of_comp_ι (P : MorphismProperty Scheme.{u})
     {Q : ∀ {R T : Type u} [CommRing R] [CommRing T], (R →+* T) → Prop}
     [HasRingHomProperty P Q] [IsZariskiLocalAtSource P]
     {X S : Scheme.{u}} (f : X ⟶ S) {C : X.Opens} (h : P (C.ι ≫ f)) {x : X} (hx : x ∈ C) :
-    ∃ U : X.affineOpens, x ∈ U.1 ∧ ∃ V : S.affineOpens, ∃ e : U.1 ≤ f ⁻¹ᵁ V.1,
-      Q (f.appLE V.1 U.1 e).hom := by
+    ∃ U : X.affineOpens, x ∈ U.val ∧ ∃ V : S.affineOpens, ∃ e : U.val ≤ f ⁻¹ᵁ V.val,
+      Q (f.appLE V.val U.val e).hom := by
   have aff : ∀ {Y : Scheme.{u}} {y : Y} {O : Y.Opens}, y ∈ O →
-      ∃ A : Y.affineOpens, y ∈ A.1 ∧ A.1 ≤ O := fun hy =>
+      ∃ A : Y.affineOpens, y ∈ A.val ∧ A.val ≤ O := fun hy =>
     let ⟨A, hA, hyA, hAO⟩ := exists_isAffineOpen_mem_and_subset hy
     ⟨⟨A, hA⟩, hyA, hAO⟩
   obtain ⟨V, hfxV, -⟩ := aff (O := ⊤) (y := f x) trivial
-  obtain ⟨U, hxU, hUsub⟩ := aff (O := C ⊓ f ⁻¹ᵁ V.1) ⟨hx, hfxV⟩
-  have e : U.1 ≤ f ⁻¹ᵁ V.1 := fun z hz => (hUsub hz).2
-  have hPU : P (U.1.ι ≫ f) := comp_ι_of_le (fun z hz => (hUsub hz).1) h
-  have : IsAffine U.1.toScheme := U.2
-  have htop : (⊤ : U.1.toScheme.Opens) ≤ (U.1.ι ≫ f) ⁻¹ᵁ V.1 := fun z _ => e z.2
-  have hQ := HasRingHomProperty.appLE P (U.1.ι ≫ f) hPU V
-    ⟨⊤, isAffineOpen_top U.1.toScheme⟩ htop
+  obtain ⟨U, hxU, hUsub⟩ := aff (O := C ⊓ f ⁻¹ᵁ V.val) ⟨hx, hfxV⟩
+  have e : U.val ≤ f ⁻¹ᵁ V.val := fun z hz => (hUsub hz).2
+  have hPU : P (U.val.ι ≫ f) := comp_ι_of_le (fun z hz => (hUsub hz).1) h
+  have : IsAffine U.val.toScheme := U.property
+  have htop : (⊤ : U.val.toScheme.Opens) ≤ (U.val.ι ≫ f) ⁻¹ᵁ V.val := fun z _ => e z.property
+  have hQ := HasRingHomProperty.appLE P (U.val.ι ≫ f) hPU V
+    ⟨⊤, isAffineOpen_top U.val.toScheme⟩ htop
   refine ⟨U, hxU, V, e, ?_⟩
-  rw [← Scheme.Hom.appLE_comp_appLE U.1.ι f V.1 U.1 ⊤ e U.1.ι_preimage_self.ge,
+  rw [← Scheme.Hom.appLE_comp_appLE U.val.ι f V.val U.val ⊤ e U.val.ι_preimage_self.ge,
     CommRingCat.hom_comp] at hQ
   exact ((HasRingHomProperty.isLocal_ringHomProperty P).respectsIso.cancel_right_isIso
-    (f.appLE V.1 U.1 e) (U.1.ι.appLE U.1 ⊤ U.1.ι_preimage_self.ge)).mp hQ
+    (f.appLE V.val U.val e) (U.val.ι.appLE U.val ⊤ U.val.ι_preimage_self.ge)).mp hQ
 
 /-- **The transfer principle of Stacks Tag 04LH, fed by a pointwise condition.**  Let `P`, `Q`
 and `R` be properties of morphisms of schemes with `R ≤ Q`, with `Q` stable under composition

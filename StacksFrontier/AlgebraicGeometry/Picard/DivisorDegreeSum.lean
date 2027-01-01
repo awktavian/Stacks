@@ -141,7 +141,7 @@ private theorem finrank_sections_eq_sum_stalks
     Module.Finite.of_surjective
       ((Algebra.linearMap A (R m)).restrictScalars k)
       (IsArtinianRing.localization_surjective m.asIdeal.primeCompl (R m))
-  show Module.finrank k A = ∑ m : MaximalSpectrum A, Module.finrank k (R m)
+  change Module.finrank k A = ∑ m : MaximalSpectrum A, Module.finrank k (R m)
   calc
     Module.finrank k A = Module.finrank k (∀ m : MaximalSpectrum A, R m) :=
       (e.toLinearEquiv.restrictScalars k).finrank_eq
@@ -181,8 +181,8 @@ private theorem ker_subscheme_stalkMap
     (x : I.subscheme) (hx : I.subschemeι x ∈ (U : X.Opens)) :
     RingHom.ker (I.subschemeι.stalkMap x).hom =
       (I.ideal U).map (X.presheaf.germ U (I.subschemeι x) hx).hom := by
-  rw [ker_stalkMap_eq_map_ker_app I.subschemeι U U.2
-    (U.2.preimage I.subschemeι) (I.subschemeι_app_surjective U) x hx,
+  rw [ker_stalkMap_eq_map_ker_app I.subschemeι U U.property
+    (U.property.preimage I.subschemeι) (I.subschemeι_app_surjective U) x hx,
     I.ker_subschemeι_app U]
 
 private theorem exists_subscheme_stalk_quotientEquiv
@@ -198,21 +198,21 @@ private theorem exists_subscheme_stalk_quotientEquiv
   exact ⟨e, fun a => by simp [e]⟩
 
 private theorem isRegular_restrict_affine {X : Scheme.{u}} {U V : X.affineOpens}
-    (h : (U : X.Opens) ≤ V.1) (f : Γ(X, V)) (hf : _root_.IsRegular f) :
+    (h : (U : X.Opens) ≤ V.val) (f : Γ(X, V)) (hf : _root_.IsRegular f) :
     _root_.IsRegular ((X.presheaf.map (homOfLE h).op) f) :=
-  isRegular_map_of_flat _ ((𝟙 X : X ⟶ X).flat_appLE V.2 U.2 h) hf
+  isRegular_map_of_flat _ ((𝟙 X : X ⟶ X).flat_appLE V.property U.property h) hf
 
 private theorem isRegular_germ_of_affine {X : Scheme.{u}} (U : X.affineOpens)
-    (x : X) (hx : x ∈ U.1) {a : Γ(X, U.1)} (ha : _root_.IsRegular a) :
-    _root_.IsRegular ((X.presheaf.germ U.1 x hx).hom a) := by
-  let p : PrimeSpectrum Γ(X, U.1) := U.2.primeIdealOf ⟨x, hx⟩
-  let : Algebra Γ(X, U.1) (X.presheaf.stalk x) :=
+    (x : X) (hx : x ∈ U.val) {a : Γ(X, U.val)} (ha : _root_.IsRegular a) :
+    _root_.IsRegular ((X.presheaf.germ U.val x hx).hom a) := by
+  let p : PrimeSpectrum Γ(X, U.val) := U.property.primeIdealOf ⟨x, hx⟩
+  let : Algebra Γ(X, U.val) (X.presheaf.stalk x) :=
     X.presheaf.algebra_section_stalk ⟨x, hx⟩
   have : IsLocalization p.asIdeal.primeCompl (X.presheaf.stalk x) :=
-    U.2.isLocalization_stalk ⟨x, hx⟩
-  have hflat : Module.Flat Γ(X, U.1) (X.presheaf.stalk x) :=
+    U.property.isLocalization_stalk ⟨x, hx⟩
+  have hflat : Module.Flat Γ(X, U.val) (X.presheaf.stalk x) :=
     IsLocalization.flat (X.presheaf.stalk x) p.asIdeal.primeCompl
-  show _root_.IsRegular (algebraMap Γ(X, U.1) (X.presheaf.stalk x) a)
+  change _root_.IsRegular (algebraMap Γ(X, U.val) (X.presheaf.stalk x) a)
   exact isRegular_map_of_flat _ (RingHom.flat_algebraMap_iff.mpr hflat) ha
 
 private theorem exists_common_affine_generators
@@ -228,7 +228,7 @@ private theorem exists_common_affine_generators
     Stacks.CartierAffineLocal.exists_affineOpen_isRegular J hJ x
   obtain ⟨_, ⟨U, hU, rfl⟩, hxU, hUV⟩ :=
     X.isBasis_affineOpens.exists_subset_of_mem_open
-      (show x ∈ (V : X.Opens) ⊓ W.1 from ⟨hxV, hxW⟩) (V.1 ⊓ W.1).isOpen
+      (show x ∈ (V : X.Opens) ⊓ W.val from ⟨hxV, hxW⟩) (V.val ⊓ W.val).isOpen
   let A : X.affineOpens := ⟨U, hU⟩
   have hv : A ≤ V := fun _ hx => (hUV hx).1
   have hw : A ≤ W := fun _ hx => (hUV hx).2
@@ -251,7 +251,7 @@ private theorem surjective_coprod_desc_of_comp_subschemeι {X : Scheme.{u}}
     Function.Surjective (coprod.desc iI iJ) := by
   intro z
   have hx : (I * J).subschemeι z ∈ (I * J).support := by
-    show (I * J).subschemeι z ∈ ((I * J).support : Set X)
+    change (I * J).subschemeι z ∈ ((I * J).support : Set X)
     rw [← Scheme.IdealSheafData.range_subschemeι]
     exact ⟨z, rfl⟩
   have hx : (I * J).subschemeι z ∈ I.support ⊔ J.support := by
@@ -263,18 +263,18 @@ private theorem surjective_coprod_desc_of_comp_subschemeι {X : Scheme.{u}}
   · obtain ⟨y, hy⟩ : (I * J).subschemeι z ∈ Set.range I.subschemeι :=
       I.range_subschemeι ▸ hxI
     refine ⟨(coprod.inl : I.subscheme ⟶ I.subscheme ⨿ J.subscheme) y, ?_⟩
-    show (coprod.inl ≫ coprod.desc iI iJ) y = z
+    change (coprod.inl ≫ coprod.desc iI iJ) y = z
     rw [coprod.inl_desc]
     apply Scheme.Hom.injective (I * J).subschemeι
-    show (iI ≫ (I * J).subschemeι) y = (I * J).subschemeι z
+    change (iI ≫ (I * J).subschemeι) y = (I * J).subschemeι z
     rwa [hiI]
   · obtain ⟨y, hy⟩ : (I * J).subschemeι z ∈ Set.range J.subschemeι :=
       J.range_subschemeι ▸ hxJ
     refine ⟨(coprod.inr : J.subscheme ⟶ I.subscheme ⨿ J.subscheme) y, ?_⟩
-    show (coprod.inr ≫ coprod.desc iI iJ) y = z
+    change (coprod.inr ≫ coprod.desc iI iJ) y = z
     rw [coprod.inr_desc]
     apply Scheme.Hom.injective (I * J).subschemeι
-    show (iJ ≫ (I * J).subschemeι) y = (I * J).subschemeι z
+    change (iJ ≫ (I * J).subschemeι) y = (I * J).subschemeι z
     rwa [hiJ]
 
 /-- A locally quasi-finite morphism `g`, locally of finite type, is finite as soon as `p ≫ g` is
@@ -381,17 +381,17 @@ private theorem stalkMap_algebraMap {k : Type u} [Field k] {X Y : Scheme.{u}}
     letI := stalkAlgebra (i ≫ f) y
     i.stalkMap y (algebraMap k (X.presheaf.stalk (i y)) a) =
       algebraMap k (Y.presheaf.stalk y) a := by
-  show i.stalkMap y (X.presheaf.germ ⊤ (i y) (by simp)
+  change i.stalkMap y (X.presheaf.germ ⊤ (i y) (by simp)
     (f.appTop ((Scheme.ΓSpecIso (.of k)).inv a))) =
       Y.presheaf.germ ⊤ y (by simp)
         (i.appTop (f.appTop ((Scheme.ΓSpecIso (.of k)).inv a)))
   exact i.germ_stalkMap_apply ⊤ y (by simp) _
 
 private theorem map_ideal_germ_eq_top_of_notMem_supportSet {X : Scheme.{u}}
-    (I : X.IdealSheafData) (U : X.affineOpens) (x : X) (hxU : x ∈ U.1)
+    (I : X.IdealSheafData) (U : X.affineOpens) (x : X) (hxU : x ∈ U.val)
     (hx : x ∉ I.supportSet) :
     (I.ideal U).map (X.presheaf.germ U x hxU).hom = ⊤ := by
-  have hz : x ∉ X.zeroLocus (U := U.1) (I.ideal U) :=
+  have hz : x ∉ X.zeroLocus (U := U.val) (I.ideal U) :=
     mt (I.mem_supportSet_iff_of_mem hxU).mpr hx
   simp only [Scheme.mem_zeroLocus_iff, SetLike.mem_coe] at hz
   push Not at hz
@@ -402,7 +402,7 @@ private theorem map_ideal_germ_eq_top_of_notMem_supportSet {X : Scheme.{u}}
 private theorem nonempty_stalk_quotient_algEquiv
     {k : Type u} [Field k] {X : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) (I : X.IdealSheafData)
-    (U : X.affineOpens) (x : X) (hxU : x ∈ U.1) (hx : x ∈ I.supportSet) :
+    (U : X.affineOpens) (x : X) (hxU : x ∈ U.val) (hx : x ∈ I.supportSet) :
     letI := stalkAlgebra f x
     letI := stalkAlgebra (I.subschemeι ≫ f) (⟨x, hx⟩ : I.subscheme)
     Nonempty ((X.presheaf.stalk x ⧸ (I.ideal U).map (X.presheaf.germ U x hxU).hom) ≃ₐ[k]
@@ -418,7 +418,7 @@ private theorem nonempty_stalk_quotient_algEquiv
 private theorem localDegree_eq_finrank_quotient
     {k : Type u} [Field k] {X : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) (I : X.IdealSheafData)
-    (U : X.affineOpens) (x : X) (hxU : x ∈ U.1) :
+    (U : X.affineOpens) (x : X) (hxU : x ∈ U.val) :
     letI := stalkAlgebra f x
     localDegree f I x = Module.finrank k
       (X.presheaf.stalk x ⧸ (I.ideal U).map (X.presheaf.germ U x hxU).hom) := by
@@ -429,7 +429,7 @@ private theorem localDegree_eq_finrank_quotient
     obtain ⟨e'⟩ := nonempty_stalk_quotient_algEquiv f I U x hxU hx
     simpa only [localDegree, dite_eq_left hx] using e'.toLinearEquiv.finrank_eq.symm
   · simp only [localDegree, dite_eq_right hx]
-    show 0 = Module.finrank k (X.presheaf.stalk x ⧸
+    change 0 = Module.finrank k (X.presheaf.stalk x ⧸
       (I.ideal U).map (X.presheaf.germ U x hxU).hom)
     rw [map_ideal_germ_eq_top_of_notMem_supportSet I U x hxU hx]
     exact (Module.finrank_zero_of_subsingleton (R := k)).symm
@@ -491,7 +491,7 @@ private theorem finite_stalk_quotient
     {k : Type u} [Field k] {X : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) (I : X.IdealSheafData)
     [IsFinite (I.subschemeι ≫ f)]
-    (U : X.affineOpens) (x : X) (hxU : x ∈ U.1) :
+    (U : X.affineOpens) (x : X) (hxU : x ∈ U.val) :
     letI := stalkAlgebra f x
     Module.Finite k
       (X.presheaf.stalk x ⧸ (I.ideal U).map (X.presheaf.germ U x hxU).hom) := by
@@ -542,7 +542,7 @@ private theorem localDegree_mul
   rw [localDegree_eq_finrank_quotient f (I * J) U x hxU,
     localDegree_eq_finrank_quotient f I U x hxU,
     localDegree_eq_finrank_quotient f J U x hxU]
-  show Module.finrank k (X.presheaf.stalk x ⧸ ((I * J).ideal U).map ρ) =
+  change Module.finrank k (X.presheaf.stalk x ⧸ ((I * J).ideal U).map ρ) =
     Module.finrank k (X.presheaf.stalk x ⧸ (I.ideal U).map ρ) +
       Module.finrank k (X.presheaf.stalk x ⧸ (J.ideal U).map ρ)
   rw [hIJ, hI', hJ']
@@ -557,13 +557,13 @@ private theorem finrank_sections_eq_finsum_localDegree
     Module.finrank k Γ(I.subscheme, ⊤) = ∑ᶠ x, localDegree f I x := by
   classical
   rw [finrank_sections_eq_finsum_stalks]
-  show (∑ᶠ y : I.supportSet,
+  change (∑ᶠ y : I.supportSet,
     let := stalkAlgebra (I.subschemeι ≫ f) y
     Module.finrank k (I.subscheme.presheaf.stalk y)) = _
   calc
     _ = ∑ᶠ y : I.supportSet, localDegree f I y := by
       refine finsum_congr fun y => ?_
-      simp only [localDegree, dite_eq_left y.2]
+      simp only [localDegree, dite_eq_left y.property]
       rfl
     _ = _ := by
       rw [finsum_subtype_eq_finsum_cond]

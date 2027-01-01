@@ -63,19 +63,19 @@ sets on a quasi-compact quasi-separated scheme, this is the sheaves-of-sets case
 Stacks 09Z4. -/
 public theorem isFinitelyPresentable_of_hasFiniteQCSRepresentableCoequalizerPresentation
     (B : BigEtaleSite.{u}) (X : B.Scheme)
-    {F : Sheaf (SmallEtale.topology B X.1 X.property) (Type (u + 1))}
-    (hqc : ∀ W : SmallEtale B X.1 X.property,
-      CompactSpace ((SmallEtale.toScheme B X.1 X.property).obj W) →
-      QuasiSeparatedSpace ((SmallEtale.toScheme B X.1 X.property).obj W) →
-      (SmallEtale.topology B X.1 X.property).HasFiniteQuasiCompactCoverings W)
+    {F : Sheaf (SmallEtale.topology B X.obj X.property) (Type (u + 1))}
+    (hqc : ∀ W : SmallEtale B X.obj X.property,
+      CompactSpace ((SmallEtale.toScheme B X.obj X.property).obj W) →
+      QuasiSeparatedSpace ((SmallEtale.toScheme B X.obj X.property).obj W) →
+      (SmallEtale.topology B X.obj X.property).HasFiniteQuasiCompactCoverings W)
     (hF : HasFiniteQCSRepresentableCoequalizerPresentation B X F) :
     IsFinitelyPresentable.{u + 1} F := by
   let : HasFiniteColimits
-      (Sheaf (SmallEtale.topology B X.1 X.property) (Type (u + 1))) :=
+      (Sheaf (SmallEtale.topology B X.obj X.property) (Type (u + 1))) :=
     CategoryTheory.Sheaf.instHasFiniteColimits
   obtain ⟨n, m, U, V, hU, hV, f, g, ⟨e⟩⟩ := hF
   have (k : ℕ) : HasColimitsOfShape (Discrete (Fin k))
-      (Sheaf (SmallEtale.topology B X.1 X.property) (Type (u + 1))) :=
+      (Sheaf (SmallEtale.topology B X.obj X.property) (Type (u + 1))) :=
     HasFiniteColimits.out _
   have : IsFinitelyPresentable.{u + 1} (coequalizer f g) :=
     Sheaf.isFinitelyPresentable_coequalizer_sigmaSheafifiedYoneda _ U V
@@ -92,10 +92,10 @@ is carried as the hypothesis `h09Y9`. It is a special case of
 `AlgebraicGeometry.IsConstructibleSetSheaf.isFinitelyPresentable`, which proves Stacks 09Y9. -/
 public theorem isFinitelyPresentable_of_isConstructibleSetSheaf
     (B : BigEtaleSite.{u}) (X : B.Scheme)
-    [CompactSpace X.1] [QuasiSeparatedSpace X.1]
-    (h09Y9 : ∀ G : Sheaf (SmallEtale.topology B X.1 X.property) (Type (u + 1)),
+    [CompactSpace X.obj] [QuasiSeparatedSpace X.obj]
+    (h09Y9 : ∀ G : Sheaf (SmallEtale.topology B X.obj X.property) (Type (u + 1)),
       IsConstructibleSetSheaf B X G → HasFiniteQCSRepresentableCoequalizerPresentation B X G)
-    (F : Sheaf (SmallEtale.topology B X.1 X.property) (Type (u + 1)))
+    (F : Sheaf (SmallEtale.topology B X.obj X.property) (Type (u + 1)))
     (hF : IsConstructibleSetSheaf B X F) :
     IsFinitelyPresentable.{u + 1} F :=
   isFinitelyPresentable_of_hasFiniteQCSRepresentableCoequalizerPresentation B X

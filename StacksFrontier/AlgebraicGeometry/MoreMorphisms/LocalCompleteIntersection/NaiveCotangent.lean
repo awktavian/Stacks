@@ -410,8 +410,8 @@ theorem exists_restrict_isPerfect_and_hasTorAmplitude {X Y : Scheme.{u}} (g : X 
           ((AlgebraicGeometry.RingedSpace.derivedRestrictModules X.toRingedSpace W).obj
             (DerivedCategory.Q.obj (Scheme.naiveCotangentComplex g))) (-1) 0) := by
   obtain ⟨U, W, hxW, hWU, -⟩ := (hg x).1
-  exact ⟨W.1, hxW, isPerfect_and_hasTorAmplitude_restrict g hWU U.2 W.2
-    (isLocalCompleteIntersection_appLE g hg U.2 W.2 hWU)⟩
+  exact ⟨W.val, hxW, isPerfect_and_hasTorAmplitude_restrict g hWU U.property W.property
+    (isLocalCompleteIntersection_appLE g hg U.property W.property hWU)⟩
 
 /-- **Perfectness of `NL_{X/Y}` for a local complete intersection morphism**, obtained from the
 local statement because perfectness is local on the space, by Stacks 08CR. -/
@@ -540,17 +540,18 @@ theorem syntomic_of_hasTorAmplitude_naiveCotangentComplex {X Y : Scheme.{u}} (f 
     Syntomic f := by
   have : LocallyOfFinitePresentation f := hfp.locallyOfFinitePresentation
   intro x
-  obtain ⟨U, hfxU⟩ : ∃ U : Y.affineOpens, f.base x ∈ U.1 := by
+  obtain ⟨U, hfxU⟩ : ∃ U : Y.affineOpens, f.base x ∈ U.val := by
     obtain ⟨-, ⟨U, hU, rfl⟩, hfxU, -⟩ :=
       Y.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (f.base x)) isOpen_univ
     exact ⟨⟨U, hU⟩, hfxU⟩
-  obtain ⟨V, hxV, hVU⟩ : ∃ V : X.affineOpens, x ∈ V.1 ∧ V.1 ≤ f ⁻¹ᵁ U.1 := by
+  obtain ⟨V, hxV, hVU⟩ : ∃ V : X.affineOpens, x ∈ V.val ∧ V.val ≤ f ⁻¹ᵁ U.val := by
     obtain ⟨-, ⟨V, hV, rfl⟩, hxV, hVU⟩ :=
       X.isBasis_affineOpens.exists_subset_of_mem_open
-        (show x ∈ (f ⁻¹ᵁ U.1 : X.Opens) from hfxU) (f ⁻¹ᵁ U.1).2
+        (show x ∈ (f ⁻¹ᵁ U.val : X.Opens) from hfxU) (f ⁻¹ᵁ U.val).is_open'
     exact ⟨⟨V, hV⟩, hxV, hVU⟩
   exact ⟨V, hxV, U, hVU,
-    NaiveCotangentLocalCompleteIntersection.syntomic_appLE_of_hasTorAmplitude f hVU U.2 V.2 hamp⟩
+    NaiveCotangentLocalCompleteIntersection.syntomic_appLE_of_hasTorAmplitude f hVU U.property
+        V.property hamp⟩
 
 /-- **Stacks 0FK3, the implication (3) ⇒ (1).** A flat morphism of finite presentation whose
 naive cotangent complex has Tor amplitude in `[-1, 0]` is a local complete intersection

@@ -26,6 +26,12 @@ spelling of `AlgebraicGeometry.Space.derivedModulePullbackLeftDerived`.
 * [Stacks Project, Tag 0D6D](https://stacks.math.columbia.edu/tag/0D6D)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePullbackDataTopos_additive
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedToposHom_comp_pullbackModules_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedToposHom_pullbackModules_additive
+
 @[expose] public noncomputable section
 
 open CategoryTheory Stacks.Cohomology.DerivedPullbackOfToposHom
@@ -59,10 +65,10 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- The comparison of the derived pullback with degreewise pullback, at a complex, written out. -/
 theorem derivedPullComparison_app (h : X ⟶ Y)
-    (M : CochainComplex (Modules.{u, u} B S hS Y.1 Y.2) ℤ) :
+    (M : CochainComplex (Modules.{u, u} B S hS Y.obj Y.property) ℤ) :
     (derivedPullComparison B S hS h).app M =
       (derivedPull B S hS (hasDerivedModulePullbacks B S hS) h).map
-          ((DerivedCategory.quotientCompQhIso (Modules.{u, u} B S hS Y.1 Y.2)).inv.app M) ≫
+          ((DerivedCategory.quotientCompQhIso (Modules.{u, u} B S hS Y.obj Y.property)).inv.app M) ≫
         ((derivedModulePullbackLeftDerived B S hS).α h).app
           ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj M) ≫
         (quotientCompModulePullbackIso B S hS h).hom.app M :=
@@ -71,7 +77,7 @@ theorem derivedPullComparison_app (h : X ⟶ Y)
 /-- The comparison of the derived pullback datum at a composite, on the homotopy category, in
 the spelling of `AlgebraicGeometry.Space.derivedModulePullbackLeftDerived`. -/
 theorem smallEtaleDerivedPullbackData_compIso_inv_app_comp_α (f : X ⟶ Y) (g : Y ⟶ Z)
-    (M : HomotopyCategory (Modules.{u, u} B S hS Z.1 Z.2) (ComplexShape.up ℤ)) :
+    (M : HomotopyCategory (Modules.{u, u} B S hS Z.obj Z.property) (ComplexShape.up ℤ)) :
     ((smallEtaleDerivedPullbackData B S hS).compIso f g).inv.app
           (((derivedModulePullbackLeftDerived B S hS).Q Z).obj M) ≫
         ((derivedModulePullbackLeftDerived B S hS).α (f ≫ g)).app M =

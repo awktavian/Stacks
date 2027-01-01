@@ -99,7 +99,7 @@ theorem exists_isOpenSubspace_isAffineSpace_genericPoint
     ((BigFppfOver.toScheme D.site D.base D.base_mem).obj T).isBasis_affineOpens
       |>.exists_subset_of_mem_open
       (show t ∈ (⊤ : ((BigFppfOver.toScheme D.site D.base D.base_mem).obj T).Opens) from trivial)
-      (⊤ : ((BigFppfOver.toScheme D.site D.base D.base_mem).obj T).Opens).2
+      (⊤ : ((BigFppfOver.toScheme D.site D.base D.base_mem).obj T).Opens).is_open'
   obtain ⟨U₀, hU₀, hU₀aff, hU₀range⟩ :=
     exists_isOpenSubspace_isAffineSpace_of_isAffineOpen D.site D.base D.base_mem α hαopen Vaff
       hVaff

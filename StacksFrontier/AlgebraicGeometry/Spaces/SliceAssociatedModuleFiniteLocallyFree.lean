@@ -84,7 +84,7 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  (X : AlgebraicSpaces B S hS) (W : SmallEtale B S hS X.1)
+  (X : AlgebraicSpaces B S hS) (W : SmallEtale B S hS X.obj)
 
 /-- **Finite local freeness of a module on the slice at a chart is invariant under the
 localization of Stacks 04M0.**  This is the general-module form of
@@ -98,9 +98,9 @@ theorem isFiniteLocallyFreeOnSite_chartModuleReindex_iff
         ((chartModuleReindexEquivalence B S hS X W).functor.obj N) ↔
       SheafOfModules.IsFiniteLocallyFreeOnSite N :=
   @Stacks.SheafOfModules.isFiniteLocallyFreeOnSite_reindex_iff _ _ _ _
-    ((SmallEtale.topology B S hS X.1).over W)
-    (SmallEtale.topology B S hS (chartSpace B S hS X W).1)
-    (SmallEtale.chartLocalizationEquivalence B S hS X.1 W)
+    ((SmallEtale.topology B S hS X.obj).over W)
+    (SmallEtale.topology B S hS (chartSpace B S hS X W).obj)
+    (SmallEtale.chartLocalizationEquivalence B S hS X.obj W)
     (isContinuous_chartLocalization_chartSpace B S hS X W)
     ((structureRingSheaf B S hS X).over W)
     (isDenseSubsite_chartLocalizationEquivalence_inverse B S hS X W)
@@ -118,32 +118,32 @@ Stacks 03DX (2) to the slice at a chart, as the module documentation describes. 
 theorem isFiniteLocallyFreeOnSite_sliceAssociatedModule_iff (M : (chartScheme W).Modules)
     [M.IsQuasicoherent] :
     SheafOfModules.IsFiniteLocallyFreeOnSite
-        (SmallEtale.sliceAssociatedModule B S hS X.1 X.2 W M
-          (SmallEtale.isSheaf_sliceAssociatedPresheaf_of_isQuasicoherent B S hS X.1 W M)) ↔
+        (SmallEtale.sliceAssociatedModule B S hS X.obj X.property W M
+          (SmallEtale.isSheaf_sliceAssociatedPresheaf_of_isQuasicoherent B S hS X.obj W M)) ↔
       AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u} M := by
   -- Link 4: Stacks 070S (2), then Stacks 05VG for the clause 03DL (2).
   have e := _root_.AlgebraicGeometry.SmallEtale.associatedModuleIsoSectionsSheafOfModules
     (associatedBigEtaleSite B) (chartScheme W)
-    ((SmallEtale.toOver B S hS X.1).obj W).left.property M
+    ((SmallEtale.toOver B S hS X.obj).obj W).left.property M
   have hassoc : SheafOfModules.IsFiniteLocallyFreeOnSite
       (_root_.AlgebraicGeometry.SmallEtale.sectionsSheafOfModules (associatedBigEtaleSite B)
-        (chartScheme W) ((SmallEtale.toOver B S hS X.1).obj W).left.property M) ↔
+        (chartScheme W) ((SmallEtale.toOver B S hS X.obj).obj W).left.property M) ↔
       AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u} M :=
     (Iff.intro (SheafOfModules.IsFiniteLocallyFreeOnSite.of_iso e.symm)
         (SheafOfModules.IsFiniteLocallyFreeOnSite.of_iso e)).trans
       (_root_.AlgebraicGeometry.SmallEtale.isFiniteLocallyFreeOnSite_associatedModule_iff
         (associatedBigEtaleSite B) (chartScheme W)
-        ((SmallEtale.toOver B S hS X.1).obj W).left.property M)
+        ((SmallEtale.toOver B S hS X.obj).obj W).left.property M)
   -- Link 3: the comparison of Stacks 03DX (2) at the chart.
   have hrep := isFiniteLocallyFreeOnSite_representedSmallEtaleModule_iff B S hS
-    ((SmallEtale.toOver B S hS X.1).obj W)
+    ((SmallEtale.toOver B S hS X.obj).obj W)
     (_root_.AlgebraicGeometry.SmallEtale.sectionsSheafOfModules (associatedBigEtaleSite B)
-      (chartScheme W) ((SmallEtale.toOver B S hS X.1).obj W).left.property M)
+      (chartScheme W) ((SmallEtale.toOver B S hS X.obj).obj W).left.property M)
   -- Link 1, then link 2 as a rewrite.
   refine (isFiniteLocallyFreeOnSite_chartModuleReindex_iff B S hS X W
-    (SmallEtale.sliceAssociatedModule B S hS X.1 X.2 W M
+    (SmallEtale.sliceAssociatedModule B S hS X.obj X.property W M
       (SmallEtale.isSheaf_sliceAssociatedPresheaf_of_isQuasicoherent
-        B S hS X.1 W M))).symm.trans ?_
+        B S hS X.obj W M))).symm.trans ?_
   rw [chartModuleReindex_sliceAssociatedModule B S hS X W M]
   exact hrep.trans hassoc
 

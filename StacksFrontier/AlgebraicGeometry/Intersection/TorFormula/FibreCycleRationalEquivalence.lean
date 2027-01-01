@@ -149,7 +149,7 @@ theorem cycleAssociatedToClosedSubscheme_sup_eq_intersectionProductCycle (f : Y 
         ringKrullDim (Y.presheaf.stalk z ⧸ IdealSheafData.stalk (D ⊔ W) z) = 0 ∧
         ringKrullDim (Y.presheaf.stalk z ⧸ IdealSheafData.stalk W z) = 1) :
     haveI : IsLocallyNoetherian Y := LocallyOfFiniteType.isLocallyNoetherian f
-    (cycleAssociatedToClosedSubscheme C f (W ⊔ D).subschemeι k).1 =
+    (cycleAssociatedToClosedSubscheme C f (W ⊔ D).subschemeι k).val =
       intersectionProductCycle C f hY (subschemeStructureSheaf W) (subschemeStructureSheaf D)
         (isCoherent_subschemeStructureSheaf W) (isCoherent_subschemeStructureSheaf D) k
         (schemeDeltaDimension_reducedSupport_torSheaf_le C f hY W D k hWD) := by
@@ -193,10 +193,10 @@ theorem cycleAssociatedToClosedSubscheme_sup_eq_intersectionProductCycle_of_isIn
     [IsIntegral W.subscheme] (hD : Stacks.Divisors.IsEffectiveCartierDivisor D) (k : ℤ)
     (d : ℕ) (hd : topologicalKrullDim Y ≤ (d : WithBot ℕ∞))
     (hDim : ∀ ξ : genericPoints W.subscheme,
-      relativeDimension C.dimensionFunction (W.subschemeι ≫ f) ξ.1 = k + 1)
+      relativeDimension C.dimensionFunction (W.subschemeι ≫ f) ξ.val = k + 1)
     (hWD : schemeDeltaDimension C ((W ⊔ D).subschemeι ≫ f) ≤ (k : EInt)) :
     haveI : IsLocallyNoetherian Y := LocallyOfFiniteType.isLocallyNoetherian f
-    (cycleAssociatedToClosedSubscheme C f (W ⊔ D).subschemeι k).1 =
+    (cycleAssociatedToClosedSubscheme C f (W ⊔ D).subschemeι k).val =
       intersectionProductCycle C f hY (subschemeStructureSheaf W) (subschemeStructureSheaf D)
         (isCoherent_subschemeStructureSheaf W) (isCoherent_subschemeStructureSheaf D) k
         (schemeDeltaDimension_reducedSupport_torSheaf_le C f hY W D k hWD) :=
@@ -220,7 +220,7 @@ theorem properPushforward_intersectionProductCycle_eq_zeroFiberCycle
     [IsIntegral W.subscheme] (hY : IsRegular (projectiveLineProduct p))
     (hd : topologicalKrullDim (projectiveLineProduct p) ≤ (d : WithBot ℕ∞))
     (hDim : ∀ ξ : genericPoints W.subscheme,
-      relativeDimension C.dimensionFunction (familyBase p W) ξ.1 = k + 1)
+      relativeDimension C.dimensionFunction (familyBase p W) ξ.val = k + 1)
     (hWD : schemeDeltaDimension C ((W ⊔ (zeroSection p).ker).subschemeι ≫
       (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p)) ≤ (k : EInt)) :
     haveI : IsLocallyNoetherian (projectiveLineProduct p) :=
@@ -261,7 +261,7 @@ theorem properPushforward_intersectionProductCycle_eq_infinityFiberCycle
     [IsIntegral W.subscheme] (hY : IsRegular (projectiveLineProduct p))
     (hd : topologicalKrullDim (projectiveLineProduct p) ≤ (d : WithBot ℕ∞))
     (hDim : ∀ ξ : genericPoints W.subscheme,
-      relativeDimension C.dimensionFunction (familyBase p W) ξ.1 = k + 1)
+      relativeDimension C.dimensionFunction (familyBase p W) ξ.val = k + 1)
     (hWD : schemeDeltaDimension C ((W ⊔ (infinitySection p).ker).subschemeι ≫
       (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p)) ≤ (k : EInt)) :
     haveI : IsLocallyNoetherian (projectiveLineProduct p) :=
@@ -313,7 +313,7 @@ theorem sub_properPushforward_intersectionProductCycle_mem_rationalEquivalencesB
     [IsIntegral W.subscheme] (hY : IsRegular (projectiveLineProduct p))
     (hd : topologicalKrullDim (projectiveLineProduct p) ≤ (d : WithBot ℕ∞))
     (hDim : ∀ ξ : genericPoints W.subscheme,
-      relativeDimension C.dimensionFunction (familyBase p W) ξ.1 = k + 1)
+      relativeDimension C.dimensionFunction (familyBase p W) ξ.val = k + 1)
     (h₀ : ¬ Set.range W.subschemeι ⊆ Set.range (zeroSection p))
     (hInf : ¬ Set.range W.subschemeι ⊆ Set.range (infinitySection p))
     (hWD₀ : schemeDeltaDimension C ((W ⊔ (zeroSection p).ker).subschemeι ≫
@@ -369,7 +369,7 @@ theorem sub_properPushforward_intersectionProductCycle_mem_rationalEquivalences
     [AlgebraicGeometry.IsVariety Kf (p ≫ eqToHom hC)]
     [IsIntegral W.subscheme] (hY : IsRegular (projectiveLineProduct p))
     (hDim : ∀ ξ : genericPoints W.subscheme,
-      relativeDimension C.dimensionFunction (familyBase p W) ξ.1 = k + 1)
+      relativeDimension C.dimensionFunction (familyBase p W) ξ.val = k + 1)
     (h₀ : ¬ Set.range W.subschemeι ⊆ Set.range (zeroSection p))
     (hInf : ¬ Set.range W.subschemeι ⊆ Set.range (infinitySection p))
     (hWD₀ : schemeDeltaDimension C ((W ⊔ (zeroSection p).ker).subschemeι ≫
@@ -420,6 +420,7 @@ section IntegralComponentDimension
 
 variable (x : projectiveLineProduct p)
 
+omit [LocallyOfFiniteType p] in
 /-- The delta-dimension hypothesis of Tag 0AZG for `closure {x}`, read off the relative
 dimension of `x`: the only generic point of an irreducible component of `closure {x}` is `x`
 itself. -/
@@ -427,13 +428,13 @@ theorem relativeDimension_familyBase_integralComponentAt_genericPoints {k : ℤ}
     (hx : relativeDimension C.dimensionFunction
       (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) x = k + 1)
     (ξ : genericPoints (integralComponentAt x).subscheme) :
-    relativeDimension C.dimensionFunction (familyBase p (integralComponentAt x)) ξ.1 = k + 1 := by
+    relativeDimension C.dimensionFunction (familyBase p (integralComponentAt x)) ξ.val = k + 1 := by
   have : IsIntegral (integralComponentAt x).subscheme := isIntegral_integralComponentAt x
-  have hmem : ξ.1 ∈ ({genericPoint (integralComponentAt x).subscheme} :
+  have hmem : ξ.val ∈ ({genericPoint (integralComponentAt x).subscheme} :
       Set (integralComponentAt x).subscheme) := by
     rw [← genericPoints_eq_singleton]
-    exact ξ.2
-  have hξ : ξ.1 = genericPoint (integralComponentAt x).subscheme := Set.eq_of_mem_singleton hmem
+    exact ξ.property
+  have hξ : ξ.val = genericPoint (integralComponentAt x).subscheme := Set.eq_of_mem_singleton hmem
   rw [hξ, show familyBase p (integralComponentAt x) =
       (integralComponentAt x).subschemeι ≫
         (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) from rfl,

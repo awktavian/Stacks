@@ -59,19 +59,21 @@ namespace).
 
 ## Implementation notes
 
-The extension of scalars along `(f')^♯` carries **two** adjunctions in this tree, and they are
-different terms: `Stacks.FlatChangeOfRings.extendScalarsAdjunction`, which
-`Deformation.ToposThickening.pullbackBaseIdealToStructure` is defined by, obtains the
-presheaf-level adjunction from a `Nonempty`, whereas
+The extension of scalars along `(f')^♯` comes in **two** spellings in this tree, each with its
+adjunction to restriction of scalars along `(f')^♯`: `Stacks.FlatChangeOfRings.extendScalars`,
+with `Stacks.FlatChangeOfRings.extendScalarsAdjunction`, which
+`Deformation.ToposThickening.pullbackBaseIdealToStructure` is defined by, sheafifies with
+Mathlib's sheafification, whereas `Stacks.Sheaves.RingedToposModules.extendScalars`, with
 `Stacks.Sheaves.RingedToposModules.extendRestrictScalarsAdjunction`, which
 `Deformation.ToposThickening.MorphismOfThickenings.pullbackIdealToStructure` is read through,
-uses the explicit one. Nothing identifies their units, and for a fixed adjoint pair nothing can:
-the unit is determined only up to an automorphism of the left adjoint. So the comparison
-isomorphism is *not* the extension of scalars of the comparison of the two readings of `f⁻¹𝒥`; it
-is the transpose, along one adjunction, of that comparison followed by the unit of the other.
-`doubleAdjunctionIso` builds it and shows it is invertible, each triangle being cancelled with the
-adjunction whose unit wrote the map in question — which is why two adjunctions suffice and no
-comparison between their units is needed.
+sheafifies with the sealed `Stacks.SheafOfModules.Tensor.sheafification`. The two left adjoints
+are different functors, and nothing identifies the units of the two adjunctions. So the
+comparison isomorphism is *not* the extension of scalars of the comparison of the two readings of
+`f⁻¹𝒥`; it is the transpose, along one adjunction, of that comparison followed by the unit of the
+other. `doubleAdjunctionIso` builds it for any two adjunctions with a common right adjoint and
+shows it is invertible, each triangle being cancelled with the adjunction whose unit wrote the
+map in question — which is why two adjunctions suffice and no comparison between their left
+adjoints or their units is needed.
 
 The crossing between the two spellings `Stacks.Sheaves.RingedToposModules.fSharpCommRingSheaf` and
 `AlgebraicGeometry.RingedToposHom.fSharpInverseImage` of the structure map happens once, in
@@ -92,7 +94,7 @@ morphism of sheaves of commutative rings generalised, so that the crossing is di
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open Stacks.SheafOfModules.FlatSquareZero (ringMap)
 open Stacks.SheafOfModules.ChangeOfRings (unitToRestrictScalarsUnit)
 open Stacks.Sheaves.ToposPullback (pullbackModuleUnitIso)
@@ -107,36 +109,38 @@ namespace Deformation.ToposThickening
 
 section TwoAdjunctions
 
-variable {C₁ : Type*} [Category C₁] {C₂ : Type*} [Category C₂] {L : C₁ ⥤ C₂} {R : C₂ ⥤ C₁}
+variable {C₁ : Type*} [Category C₁] {C₂ : Type*} [Category C₂] {L L₁ L₂ : C₁ ⥤ C₂}
+  {R : C₂ ⥤ C₁}
 
-/-- **An isomorphism `L A ≅ L A'` out of an isomorphism `A ≅ A'`, written across two
-adjunctions.**
+/-- **An isomorphism `L₂ A ≅ L₁ A'` out of an isomorphism `A ≅ A'`, written across two
+adjunctions `L₁ ⊣ R` and `L₂ ⊣ R` with a common right adjoint.**
 
 For a single adjunction this would be `L.map ψ.hom`. The point of the construction is that the
-two adjunctions are allowed to be different terms: the map is the transpose along `Adj₂` of `ψ`
-followed by the unit of `Adj₁`, and its inverse is the transpose along `Adj₁` of `ψ⁻¹` followed by
-the unit of `Adj₂`. Each triangle is then cancelled with the adjunction that wrote the map being
-cancelled, so no identification of the two units is used — and for a fixed adjoint pair none is
-available, the unit being determined only up to an automorphism of `L`. -/
-noncomputable def doubleAdjunctionIso (Adj₁ Adj₂ : L ⊣ R) {A A' : C₁} (ψ : A ≅ A') :
-    L.obj A ≅ L.obj A' where
-  hom := (Adj₂.homEquiv A (L.obj A')).symm (ψ.hom ≫ Adj₁.unit.app A')
-  inv := (Adj₁.homEquiv A' (L.obj A)).symm (ψ.inv ≫ Adj₂.unit.app A)
+two adjunctions are allowed to be different terms, with different left adjoints: the map is the
+transpose along `Adj₂` of `ψ` followed by the unit of `Adj₁`, and its inverse is the transpose
+along `Adj₁` of `ψ⁻¹` followed by the unit of `Adj₂`. Each triangle is then cancelled with the
+adjunction that wrote the map being cancelled, so no comparison of the two left adjoints or of the
+two units is used — and even for a single left adjoint none would be available, the unit being
+determined only up to an automorphism of the left adjoint. -/
+noncomputable def doubleAdjunctionIso (Adj₁ : L₁ ⊣ R) (Adj₂ : L₂ ⊣ R) {A A' : C₁} (ψ : A ≅ A') :
+    L₂.obj A ≅ L₁.obj A' where
+  hom := (Adj₂.homEquiv A (L₁.obj A')).symm (ψ.hom ≫ Adj₁.unit.app A')
+  inv := (Adj₁.homEquiv A' (L₂.obj A)).symm (ψ.inv ≫ Adj₂.unit.app A)
   hom_inv_id := by
-    refine (Adj₂.homEquiv A (L.obj A)).injective ?_
+    refine (Adj₂.homEquiv A (L₂.obj A)).injective ?_
     rw [Adjunction.homEquiv_naturality_right, Equiv.apply_symm_apply, Category.assoc,
       ← Adjunction.homEquiv_unit, Equiv.apply_symm_apply, Iso.hom_inv_id_assoc,
       Adjunction.homEquiv_id]
   inv_hom_id := by
-    refine (Adj₁.homEquiv A' (L.obj A')).injective ?_
+    refine (Adj₁.homEquiv A' (L₁.obj A')).injective ?_
     rw [Adjunction.homEquiv_naturality_right, Equiv.apply_symm_apply, Category.assoc,
       ← Adjunction.homEquiv_unit, Equiv.apply_symm_apply, Iso.inv_hom_id_assoc,
       Adjunction.homEquiv_id]
 
 /-- The restriction along the unit of `Adj₂` of a transpose along `Adj₁` precomposed with
 `doubleAdjunctionIso`: the isomorphism contributes exactly `ψ`. -/
-private theorem unit_comp_doubleAdjunctionIso_hom_comp (Adj₁ Adj₂ : L ⊣ R) {A A' : C₁}
-    (ψ : A ≅ A') {M : C₂} (w : A' ⟶ R.obj M) :
+private theorem unit_comp_doubleAdjunctionIso_hom_comp (Adj₁ : L₁ ⊣ R) (Adj₂ : L₂ ⊣ R)
+    {A A' : C₁} (ψ : A ≅ A') {M : C₂} (w : A' ⟶ R.obj M) :
     Adj₂.unit.app A ≫ R.map ((doubleAdjunctionIso Adj₁ Adj₂ ψ).hom ≫
         (Adj₁.homEquiv A' M).symm w) = ψ.hom ≫ w := by
   rw [Functor.map_comp, ← Category.assoc,
@@ -154,8 +158,8 @@ end TwoAdjunctions
 
 /-! ### The square of Situation 08M7 -/
 
-variable {X : RingedTopos.{v, u, w}} {X' : RingedTopos.{v', u', w}}
-  {S : RingedTopos.{vS, uS, wS}} {S' : RingedTopos.{vS', uS', wS'}}
+variable {X : RingedSite.{u, v, w}} {X' : RingedSite.{u', v', w}}
+  {S : RingedSite.{uS, vS, wS}} {S' : RingedSite.{uS', vS', wS'}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [X'.J.HasSheafCompose (forget RingCat.{w})]
   [S.J.HasSheafCompose (forget RingCat.{wS})] [S'.J.HasSheafCompose (forget RingCat.{wS'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -272,12 +276,27 @@ noncomputable abbrev upperIdeal : SheafOfModules.{w}
   (inverseImageModules f'.toToposHom
       (Stacks.SheafOfModules.Tensor.ringSheaf S'.O)).obj ht.idealOfThickening.I
 
+/-- Extension of scalars along a morphism of sheaves of commutative rings out of `f⁻¹O_{ℬ'}`, in
+the spelling `Stacks.Sheaves.RingedToposModules.extendScalars` the pullback of sheaves of modules
+is built from, which sheafifies with the sealed `Stacks.SheafOfModules.Tensor.sheafification`. At
+the structure map this is `Stacks.Sheaves.RingedToposModules.extendScalarsFSharp`. -/
+noncomputable abbrev modulesExtendScalars
+    (c : inverseImageStructureCommRingSheaf f'.toModulesHom ⟶ X'.O) :
+    SheafOfModules.{w}
+        (Stacks.commRingSheafToRingSheaf (inverseImageStructureCommRingSheaf f'.toModulesHom)) ⥤
+      SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X'.O) :=
+  Stacks.Sheaves.RingedToposModules.extendScalars X'.J c.hom
+    (Stacks.Sheaves.ToposPushforward.inverseImageRingSheaf f'.toModulesHom.toToposHom
+      (Stacks.SheafOfModules.Tensor.ringSheaf S'.O)).property
+    (Stacks.SheafOfModules.Tensor.ringSheaf X'.O).property
+
 /-- The adjunction of Stacks 03CZ for a morphism of sheaves of commutative rings out of
-`f⁻¹O_{ℬ'}`, in the spelling with the explicit presheaf-level unit. At the structure map this is
-`Deformation.ToposThickening.MorphismOfThickenings.extendScalarsAdj`. -/
+`f⁻¹O_{ℬ'}`, in the spelling with the explicit presheaf-level unit and the sealed
+sheafification: its left adjoint is `Deformation.ToposThickening.modulesExtendScalars`. At the
+structure map this is `Deformation.ToposThickening.MorphismOfThickenings.extendScalarsAdj`. -/
 noncomputable def modulesAdj
     (c : inverseImageStructureCommRingSheaf f'.toModulesHom ⟶ X'.O) :
-    Stacks.FlatChangeOfRings.extendScalars c ⊣
+    modulesExtendScalars f' c ⊣
       SheafOfModules.restrictScalars (Stacks.FlatChangeOfRings.ringSheafMap c) :=
   Stacks.Sheaves.RingedToposModules.extendRestrictScalarsAdjunction X'.J c.hom
     (Stacks.Sheaves.ToposPushforward.inverseImageRingSheaf f'.toModulesHom.toToposHom
@@ -299,7 +318,7 @@ The two agree by `inverseImageIdealIso_symm_hom_comp_incl`. -/
 private theorem crux (c : inverseImageStructureCommRingSheaf f'.toModulesHom ⟶ X'.O)
     (hc : fSharpCommRingSheaf f'.toModulesHom = c) :
     eqToHom (congrArg (fun φ : inverseImageStructureCommRingSheaf f'.toModulesHom ⟶ X'.O ↦
-          (Stacks.FlatChangeOfRings.extendScalars φ).obj (upperIdeal t f' ht)) hc) ≫
+          (modulesExtendScalars f' φ).obj (upperIdeal t f' ht)) hc) ≫
         (doubleAdjunctionIso (Stacks.FlatChangeOfRings.extendScalarsAdjunction c)
               (modulesAdj f' c) (inverseImageIdealIso t f' ht).symm).hom ≫
           ((Stacks.FlatChangeOfRings.extendScalarsAdjunction c).homEquiv _ _).symm
@@ -323,14 +342,16 @@ with scalars then extended — is isomorphic to `Deformation.ToposThickening.pul
 which extends the scalars of `f⁻¹𝒥` read over `f⁻¹O_ℬ`.
 
 The inner modules are compared by `Deformation.ToposThickening.inverseImageIdealIso`, the identity
-on underlying sheaves of sets. The outer extensions of scalars are the same functor, but the two
-adjunctions presenting it are different terms with no comparison of their units available, so the
-isomorphism is not the extension of scalars of the inner one: it is `doubleAdjunctionIso`, the
-transpose along one adjunction of the inner comparison followed by the unit of the other. -/
+on underlying sheaves of sets. The outer extensions of scalars are two different functors, the
+sealed `Deformation.ToposThickening.modulesExtendScalars` and
+`Stacks.FlatChangeOfRings.extendScalars`, left adjoint to the same restriction of scalars, with
+no comparison of the units of the two adjunctions available, so the isomorphism is not the
+extension of scalars of the inner one: it is `doubleAdjunctionIso`, the transpose along one
+adjunction of the inner comparison followed by the unit of the other. -/
 noncomputable def pullbackIdealIso :
     f'.toModulesHom.pullbackModules.obj ht.idealOfThickening.I ≅ pullbackBaseIdeal t f' ht :=
   eqToIso (congrArg (fun φ : inverseImageStructureCommRingSheaf f'.toModulesHom ⟶ X'.O ↦
-      (Stacks.FlatChangeOfRings.extendScalars φ).obj (upperIdeal t f' ht))
+      (modulesExtendScalars f' φ).obj (upperIdeal t f' ht))
     (fSharpCommRingSheaf_toModulesHom_eq f')) ≪≫
     doubleAdjunctionIso (Stacks.FlatChangeOfRings.extendScalarsAdjunction f'.fSharpInverseImage)
       (modulesAdj f' f'.fSharpInverseImage) (inverseImageIdealIso t f' ht).symm
@@ -342,7 +363,7 @@ factorisation keeps the consumer from having to unfold the isomorphism under a m
 theorem pullbackIdealIso_hom :
     (pullbackIdealIso t f' ht).hom =
       eqToHom (congrArg (fun φ : inverseImageStructureCommRingSheaf f'.toModulesHom ⟶ X'.O ↦
-          (Stacks.FlatChangeOfRings.extendScalars φ).obj (upperIdeal t f' ht))
+          (modulesExtendScalars f' φ).obj (upperIdeal t f' ht))
         (fSharpCommRingSheaf_toModulesHom_eq f')) ≫
         (doubleAdjunctionIso
             (Stacks.FlatChangeOfRings.extendScalarsAdjunction f'.fSharpInverseImage)

@@ -113,7 +113,7 @@ def gradedSplitShortComplex : ShortComplex (CochainComplex (ModuleCat.{v} R) ℤ
   g := cochainMap E.b X
   zero := by
     have key : ∀ (i : ℤ) (a : x.obj X i),
-        app E.b.1 (add_zero i) (app E.a.1 (add_zero i) a) = 0 := fun i a =>
+        app E.b.val (add_zero i) (app E.a.val (add_zero i) a) = 0 := fun i a =>
       (app_comp_eq E.comp_zero i a).trans (zero_app _ _)
     ext i a
     exact key i a
@@ -127,22 +127,22 @@ def gradedSplitSplitting (i : ℤ) :
   r := cochainMapComponent E.π X i
   s := cochainMapComponent E.s X i
   f_r := by
-    have key : ∀ a : x.obj X i, app E.π (add_zero i) (app E.a.1 (add_zero i) a) = a := fun a =>
+    have key : ∀ a : x.obj X i, app E.π (add_zero i) (app E.a.val (add_zero i) a) = a := fun a =>
       (app_comp_eq E.π_a i a).trans (objCast_rfl (M := x) X a)
     ext a
     exact key a
   s_g := by
-    have key : ∀ a : z.obj X i, app E.b.1 (add_zero i) (app E.s (add_zero i) a) = a := fun a =>
+    have key : ∀ a : z.obj X i, app E.b.val (add_zero i) (app E.s (add_zero i) a) = a := fun a =>
       (app_comp_eq E.b_s i a).trans (objCast_rfl (M := z) X a)
     ext a
     exact key a
   id := by
     have key : ∀ a : y.obj X i,
-        app E.a.1 (add_zero i) (app E.π (add_zero i) a) +
-          app E.s (add_zero i) (app E.b.1 (add_zero i) a) = a := by
+        app E.a.val (add_zero i) (app E.π (add_zero i) a) +
+          app E.s (add_zero i) (app E.b.val (add_zero i) a) = a := by
       intro a
-      have h1 : app (homComp (show (0 : ℤ) + 0 = 0 by omega) E.a.1 E.π) (add_zero i) a +
-          app (homComp (show (0 : ℤ) + 0 = 0 by omega) E.s E.b.1) (add_zero i) a =
+      have h1 : app (homComp (show (0 : ℤ) + 0 = 0 by omega) E.a.val E.π) (add_zero i) a +
+          app (homComp (show (0 : ℤ) + 0 = 0 by omega) E.s E.b.val) (add_zero i) a =
             app (homId y) (add_zero i) a :=
         congrArg (fun ξ : (rightModuleCategory.{v} C).Hom y y 0 => app ξ (add_zero i) a)
           E.a_π_add_s_b

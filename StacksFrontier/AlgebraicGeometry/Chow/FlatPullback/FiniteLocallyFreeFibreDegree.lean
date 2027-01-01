@@ -109,7 +109,7 @@ theorem fibreDegreeIsRank_of_isFiniteLocallyFreeOfRank (C : ChowSituation.{u})
     have hdimcast : relativeDimension C.dimensionFunction sX x = k + ((0 : ℕ) : ℤ) := by
       rw [hdimX]; simp
     have hex : ∃ ξ : genericPoints ((integralComponentAt (f.base x)).comap f).subscheme,
-        ((integralComponentAt (f.base x)).comap f).subschemeι.base ξ.1 = x :=
+        ((integralComponentAt (f.base x)).comap f).subschemeι.base ξ.val = x :=
       exists_genericPoints_comap_integralComponentAt C sX sY f hbase 0 hf0 x
         (by rw [hdimX, hdimY]; simp)
     have hweight := flatPullbackWeight_eq_length_quotient_extendedMaximalIdeal C sX f

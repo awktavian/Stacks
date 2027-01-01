@@ -35,15 +35,15 @@ variable {R : Type*} [CommRing R] {ι : Type*} [Fintype ι] [DecidableEq ι]
 /-- `det(c - X M) = c^r · charpolyRev(M)(X / c)` for a unit `c`. -/
 theorem det_C_sub_X_smul_eq (M : Matrix ι ι R) (c : Rˣ) :
     (Matrix.scalar ι (C (c : R)) - (X : R[X]) • M.map C).det =
-      C ((c : R) ^ Fintype.card ι) * M.charpolyRev.comp (C (c⁻¹ : Rˣ).1 * X) := by
+      C ((c : R) ^ Fintype.card ι) * M.charpolyRev.comp (C (c⁻¹ : Rˣ).val * X) := by
   have h1 : Matrix.scalar ι (C (c : R)) - (X : R[X]) • M.map C =
-      C (c : R) • (1 - (C (c⁻¹ : Rˣ).1 * X) • M.map C) := by
+      C (c : R) • (1 - (C (c⁻¹ : Rˣ).val * X) • M.map C) := by
     rw [smul_sub, smul_smul, ← mul_assoc, ← C_mul, Units.mul_inv, C_1, one_mul,
       Matrix.scalar_apply, Matrix.smul_one_eq_diagonal]
   rw [h1, Matrix.det_smul, Matrix.charpolyRev, ← C_pow]
   congr 1
-  have h2 : (1 - (C (c⁻¹ : Rˣ).1 * X) • M.map C) =
-      (compRingHom (C (c⁻¹ : Rˣ).1 * X)).mapMatrix (1 - (X : R[X]) • M.map C) := by
+  have h2 : (1 - (C (c⁻¹ : Rˣ).val * X) • M.map C) =
+      (compRingHom (C (c⁻¹ : Rˣ).val * X)).mapMatrix (1 - (X : R[X]) • M.map C) := by
     refine Matrix.ext fun i j => ?_
     by_cases hij : i = j <;> simp [hij] <;> ring
   rw [h2, ← RingHom.map_det]

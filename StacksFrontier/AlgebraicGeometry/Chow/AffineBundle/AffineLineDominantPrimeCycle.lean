@@ -103,7 +103,7 @@ theorem mem_range_flatPullbackChow_primeCycle_of_rationallyEquivalentToZero_rest
     (flatPullbackChowOfRelativeDimension C ((𝔸(ULift.{u} (Fin 1); Y) ↘ Y) ≫ sY) sY
       (𝔸(ULift.{u} (Fin 1); Y) ↘ Y) rfl 1 (relativeDimension_affineSpaceOver Y 1) k).range := by
   have hcomplement : Set.range (Scheme.IdealSheafData.vanishingIdeal
-      (X := Y) ⟨((V : Set Y))ᶜ, V.2.isClosed_compl⟩).subschemeι.base =
+      (X := Y) ⟨((V : Set Y))ᶜ, V.is_open'.isClosed_compl⟩).subschemeι.base =
       (Set.range V.ι.base)ᶜ := by
     rw [Scheme.IdealSheafData.range_subschemeι,
       Scheme.IdealSheafData.coe_support_vanishingIdeal, Scheme.Opens.range_ι]
@@ -116,7 +116,7 @@ theorem mem_range_flatPullbackChow_primeCycle_of_rationallyEquivalentToZero_rest
       (k + ((1 : ℕ) : ℤ)) w']
     exact ((QuotientAddGroup.eq_zero_iff _).mpr hrat).symm
   · have hlt : schemeDeltaDimension C ((Scheme.IdealSheafData.vanishingIdeal
-        (X := Y) ⟨((V : Set Y))ᶜ, V.2.isClosed_compl⟩).subschemeι ≫ sY) < (n : EInt) := by
+        (X := Y) ⟨((V : Set Y))ᶜ, V.is_open'.isClosed_compl⟩).subschemeι ≫ sY) < (n : EInt) := by
       rw [← hn]
       exact schemeDeltaDimension_lt_of_range_eq_compl C sY _ V hcomplement hVne hn
     exact flatPullbackChow_surjective_of_isTrivialAffineSpaceBundle_of_base C 1 _ _

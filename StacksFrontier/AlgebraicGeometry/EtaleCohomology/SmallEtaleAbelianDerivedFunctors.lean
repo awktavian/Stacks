@@ -64,6 +64,10 @@ The existence of the unbounded derived direct image and the derived adjunction a
 * [Stacks Project, Tag 09T5](https://stacks.math.columbia.edu/tag/09T5)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -79,8 +83,10 @@ variable {X Y : Scheme.{u}}
 
 /-- Abelian sheaves on the small étale site of a scheme form a Grothendieck abelian category. -/
 public instance isGrothendieckAbelian_sheaf_smallEtale (X : Scheme.{u}) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
     IsGrothendieckAbelian.{max (u + 1) v}
       (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
   Sheaf.isGrothendieckAbelian_of_essentiallySmall X.smallEtaleTopology _
 
 /-- Abelian sheaves on the small étale site of `X : Scheme.{u}` with coefficients in
@@ -93,6 +99,7 @@ public theorem isGrothendieckAbelian_sheaf_smallEtale_objectUniverse (X : Scheme
 Grothendieck abelian category. -/
 public instance enoughInjectives_sheaf_smallEtale (X : Scheme.{u}) :
     EnoughInjectives (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
   inferInstance
 
 /-- Abelian sheaves on the small étale site of a scheme have enough injectives when the
@@ -116,9 +123,13 @@ public def etaleAbelianDirectImageCompIso {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g 
 /-- Direct image applied degreewise to unbounded complexes, followed by the localization onto
 the derived category of the target. Its right derived functor is `Rf_*`. -/
 public abbrev etaleAbelianPushforwardToDerivedCategory (f : X ⟶ Y) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
     HomotopyCategory (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})
         (ComplexShape.up ℤ) ⥤
       DerivedCategory (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
   (etaleAbelianDirectImage.{u, v} f).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
     DerivedCategory.Qh
 
@@ -126,9 +137,13 @@ public abbrev etaleAbelianPushforwardToDerivedCategory (f : X ⟶ Y) :
 quasi-isomorphisms. -/
 public instance etaleAbelianPushforwardToDerivedCategory_hasPointwiseRightDerivedFunctor
     (f : X ⟶ Y) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
     (etaleAbelianPushforwardToDerivedCategory.{u, v} f).HasPointwiseRightDerivedFunctor
       (HomotopyCategory.quasiIso
         (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) (ComplexShape.up ℤ)) :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
   Stacks.DerivedFunctor.hasPointwiseRightDerivedFunctor_of_exists_isKInjective _
     Stacks.DerivedFunctor.exists_quasiIso_isKInjective
 
@@ -136,8 +151,12 @@ public instance etaleAbelianPushforwardToDerivedCategory_hasPointwiseRightDerive
 the small étale sites: the left Kan extension of degreewise direct image along the
 localization of the full homotopy category of complexes. -/
 public abbrev etaleAbelianDerivedDirectImage (f : X ⟶ Y) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
     DerivedCategory (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) ⥤
       DerivedCategory (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
   (etaleAbelianPushforwardToDerivedCategory.{u, v} f).totalRightDerived DerivedCategory.Qh
     (HomotopyCategory.quasiIso
       (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) (ComplexShape.up ℤ))
@@ -145,8 +164,12 @@ public abbrev etaleAbelianDerivedDirectImage (f : X ⟶ Y) :
 /-- The derived-functor unit comparing degreewise direct image with the unbounded derived
 direct image. It is an isomorphism exactly at the K-injective complexes. -/
 public abbrev etaleAbelianDerivedDirectImageUnit (f : X ⟶ Y) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
     etaleAbelianPushforwardToDerivedCategory.{u, v} f ⟶
       DerivedCategory.Qh ⋙ etaleAbelianDerivedDirectImage.{u, v} f :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
   (etaleAbelianPushforwardToDerivedCategory.{u, v} f).totalRightDerivedUnit DerivedCategory.Qh
     (HomotopyCategory.quasiIso
       (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) (ComplexShape.up ℤ))
@@ -154,13 +177,21 @@ public abbrev etaleAbelianDerivedDirectImageUnit (f : X ⟶ Y) :
 /-- The inverse image `f⁻¹ : D(Y_étale) ⥤ D(X_étale)` on unbounded derived categories of abelian
 sheaves of the small étale sites, applied degreewise. -/
 public abbrev etaleAbelianDerivedInverseImage (f : X ⟶ Y) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
     DerivedCategory (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) ⥤
       DerivedCategory (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
   (etaleAbelianInverseImage.{u, v} f).mapDerivedCategory
 
 /-- **The derived inverse image is left adjoint to the derived direct image.** -/
 public def etaleAbelianDerivedAdjunction (f : X ⟶ Y) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
     etaleAbelianDerivedInverseImage.{u, v} f ⊣ etaleAbelianDerivedDirectImage.{u, v} f :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
   Stacks.DerivedFunctor.derivedAdjunction (etaleAbelianInverseImageDirectImageAdj.{u, v} f)
     (etaleAbelianDerivedDirectImage.{u, v} f) (etaleAbelianDerivedDirectImageUnit.{u, v} f)
     Stacks.DerivedFunctor.exists_quasiIso_isKInjective
@@ -168,7 +199,11 @@ public def etaleAbelianDerivedAdjunction (f : X ⟶ Y) :
 /-- The inverse image on unbounded derived categories of abelian étale sheaves is a left
 adjoint, its right adjoint being the derived direct image. -/
 public instance etaleAbelianDerivedInverseImage_isLeftAdjoint (f : X ⟶ Y) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
     (etaleAbelianDerivedInverseImage.{u, v} f).IsLeftAdjoint :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
   (etaleAbelianDerivedAdjunction.{u, v} f).isLeftAdjoint
 
 end Stacks.EtaleCohomology

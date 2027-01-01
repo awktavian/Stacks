@@ -91,7 +91,7 @@ theorem isTrivial_of_isTrivial_faces_and_fiber {S X Y Z : Scheme.{u}}
   have := hfp.locallyOfFinitePresentation
   have := hgp.locallyOfFinitePresentation
   have : Stacks.SheafOfModules.IsInvertible (pullback (pullback.fst f g ≫ f) h).presheaf
-      (pullback (pullback.fst f g ≫ f) h).ringCatSheaf.2 L :=
+      (pullback (pullback.fst f g ≫ f) h).ringCatSheaf.property L :=
     Stacks.SheafOfModules.IsInvertible.ofAlgebraicGeometry (h := ‹_›)
   -- `X ×_S Y ×_S Z` as the fibre product `(X ×_S Z) ×_Z (Y ×_S Z)`
   let r : pullback (pullback.fst f g ≫ f) h ⟶ pullback f h :=

@@ -71,7 +71,7 @@ topology induced from their product. -/
 @[instance_reducible]
 def towerLimit.limitTopology (D : ℕ → Type v) [∀ n, AddCommGroup (D n)] [∀ n, Module R (D n)]
     (f : ∀ n, D (n + 1) →ₗ[R] D n) : TopologicalSpace (towerLimit D f) :=
-  @TopologicalSpace.induced (towerLimit D f) (∀ n, D n) (fun x ↦ x.1)
+  @TopologicalSpace.induced (towerLimit D f) (∀ n, D n) (fun x ↦ x.val)
     (@Pi.topologicalSpace ℕ D (fun _ ↦ ⊥))
 
 variable {D : ℕ → Type v} [∀ n, AddCommGroup (D n)] [∀ n, Module R (D n)]
@@ -82,13 +82,13 @@ theorem towerLimit_proj_ker_antitone (i j : ℕ) (hij : i ≤ j) :
     LinearMap.ker (towerLimit.proj D f j) ≤ LinearMap.ker (towerLimit.proj D f i) := by
   intro x hx
   refine LinearMap.mem_ker.mpr ?_
-  show x.1 i = 0
-  change x.1 j = 0 at hx
+  change x.val i = 0
+  change x.val j = 0 at hx
   induction j, hij using Nat.le_induction with
   | base => exact hx
   | succ j hij ih =>
     refine ih ?_
-    rw [← x.2 j, hx, map_zero]
+    rw [← x.property j, hx, map_zero]
 
 /-- If `I^(n+1)` kills `Dₙ₊₁` modulo the kernel of the transition map, then `I^(n+1)M` lies in
 the kernel of the projection to `Dₙ`. -/
@@ -98,22 +98,22 @@ theorem pow_smul_le_proj_ker (I : Ideal R)
     I ^ (n + 1) • (⊤ : Submodule R (towerLimit D f)) ≤
       LinearMap.ker (towerLimit.proj D f n) := by
   refine Submodule.smul_le.mpr fun a ha x _ ↦ LinearMap.mem_ker.mpr ?_
-  show a • x.1 n = 0
-  rw [← x.2 n, ← map_smul]
-  exact LinearMap.mem_ker.mp (Submodule.smul_le.mp (hkill n) a ha (x.1 (n + 1)) (by simp))
+  change a • x.val n = 0
+  rw [← x.property n, ← map_smul]
+  exact LinearMap.mem_ker.mp (Submodule.smul_le.mp (hkill n) a ha (x.val (n + 1)) (by simp))
 
 /-- A sequence of elements of the inverse limit, each killed by one further projection, can be
 summed: the partial sums are compatible, hence define an element of the limit. -/
 theorem exists_mem_towerLimit_sum (a : ℕ → towerLimit D f)
     (ha : ∀ i, a i ∈ LinearMap.ker (towerLimit.proj D f i)) :
-    ∃ s : towerLimit D f, ∀ j, s.1 j = ∑ i ∈ Finset.range (j + 1), (a i).1 j := by
-  refine ⟨⟨fun j ↦ ∑ i ∈ Finset.range (j + 1), (a i).1 j, fun j ↦ ?_⟩, fun _ ↦ rfl⟩
-  show f j (∑ i ∈ Finset.range (j + 1 + 1), (a i).1 (j + 1)) =
-    ∑ i ∈ Finset.range (j + 1), (a i).1 j
+    ∃ s : towerLimit D f, ∀ j, s.val j = ∑ i ∈ Finset.range (j + 1), (a i).val j := by
+  refine ⟨⟨fun j ↦ ∑ i ∈ Finset.range (j + 1), (a i).val j, fun j ↦ ?_⟩, fun _ ↦ rfl⟩
+  change f j (∑ i ∈ Finset.range (j + 1 + 1), (a i).val (j + 1)) =
+    ∑ i ∈ Finset.range (j + 1), (a i).val j
   rw [map_sum]
-  simp only [(a _).2 j]
+  simp only [(a _).property j]
   rw [Finset.sum_range_succ]
-  have hz : (a (j + 1)).1 j = 0 :=
+  have hz : (a (j + 1)).val j = 0 :=
     towerLimit_proj_ker_antitone f j (j + 1) (Nat.le_succ j) (ha (j + 1))
   rw [hz, add_zero]
 
@@ -132,38 +132,38 @@ theorem exists_smul_sum {ι : Type w} [Fintype ι] (a : ι → R) (c : ℕ)
   classical
   let K := fun j ↦ LinearMap.ker (towerLimit.proj D f j)
   let chooseTerms : ∀ j, K (n + j + 1) → (ι → towerLimit D f) :=
-    fun j z ↦ (happrox (n + j) (hn.trans (Nat.le_add_right n j)) z.1 z.2).choose
+    fun j z ↦ (happrox (n + j) (hn.trans (Nat.le_add_right n j)) z.val z.property).choose
   have hterms (j : ℕ) (z : K (n + j + 1)) :
       (∀ i, chooseTerms j z i ∈ K (n + j)) ∧
-      z.1 - ∑ i, a i • chooseTerms j z i ∈ K (n + j + 2) :=
-    (happrox (n + j) (hn.trans (Nat.le_add_right n j)) z.1 z.2).choose_spec
+      z.val - ∑ i, a i • chooseTerms j z i ∈ K (n + j + 2) :=
+    (happrox (n + j) (hn.trans (Nat.le_add_right n j)) z.val z.property).choose_spec
   let residual : ∀ j, K (n + j + 1) := fun j ↦ Nat.rec
     (motive := fun j ↦ K (n + j + 1)) ⟨x, hx⟩
-    (fun j z ↦ ⟨z.1 - ∑ i, a i • chooseTerms j z i, (hterms j z).2⟩) j
+    (fun j z ↦ ⟨z.val - ∑ i, a i • chooseTerms j z i, (hterms j z).2⟩) j
   let b : ℕ → ι → towerLimit D f := fun j ↦ chooseTerms j (residual j)
   have hb (j : ℕ) (i : ι) : b j i ∈ K (n + j) := (hterms j (residual j)).1 i
-  have hres (j : ℕ) : (residual j).1 = x - ∑ k ∈ Finset.range j, ∑ i, a i • b k i := by
+  have hres (j : ℕ) : (residual j).val = x - ∑ k ∈ Finset.range j, ∑ i, a i • b k i := by
     induction j with
     | zero => simp [residual]
     | succ j ih =>
-      show (residual j).1 - ∑ i, a i • b j i = _
+      change (residual j).val - ∑ i, a i • b j i = _
       rw [ih, Finset.sum_range_succ, sub_sub]
   have hs (i : ι) := exists_mem_towerLimit_sum f (fun j ↦ b j i)
     (fun j ↦ towerLimit_proj_ker_antitone f j (n + j) (Nat.le_add_left j n) (hb j i))
   choose s hs using hs
   refine ⟨s, fun i ↦ ?_, ?_⟩
-  · show (s i).1 n = 0
+  · change (s i).val n = 0
     rw [hs]
     refine Finset.sum_eq_zero fun j _ ↦ ?_
     exact towerLimit_proj_ker_antitone f n (n + j) (Nat.le_add_right n j) (hb j i)
   · refine Subtype.ext (funext fun j ↦ ?_)
-    have hz : (residual (j + 1)).1.1 j = 0 :=
-      towerLimit_proj_ker_antitone f j (n + (j + 1) + 1) (by omega) (residual (j + 1)).2
+    have hz : (residual (j + 1)).val.val j = 0 :=
+      towerLimit_proj_ker_antitone f j (n + (j + 1) + 1) (by omega) (residual (j + 1)).property
     rw [hres] at hz
-    have hz' : x.1 j = ∑ k ∈ Finset.range (j + 1), ∑ i, a i • (b k i).1 j := by
+    have hz' : x.val j = ∑ k ∈ Finset.range (j + 1), ∑ i, a i • (b k i).val j := by
       simpa only [Submodule.coe_sub, Submodule.coe_sum, Submodule.coe_smul, Pi.sub_apply,
         Finset.sum_apply, Pi.smul_apply, sub_eq_zero] using hz
-    show x.1 j = (∑ i, a i • s i).1 j
+    change x.val j = (∑ i, a i • s i).val j
     simp only [Submodule.coe_sum, Submodule.coe_smul, Finset.sum_apply, Pi.smul_apply]
     simp_rw [hs, Finset.smul_sum]
     rw [Finset.sum_comm]
@@ -228,7 +228,7 @@ theorem iInf_induced_eq_adicModuleTopology {M : Type v} [AddCommGroup M] [Module
         simp [LinearMap.mem_ker.mp hz]
     have hfilter : @nhds M T₁ x = ⨅ n, Filter.principal
         ((fun y : M ↦ x + y) '' ((g n).ker : Set M)) := by
-      show @nhds M (⨅ n, TopologicalSpace.induced (fun y : M ↦ g n y) ⊥) x = _
+      change @nhds M (⨅ n, TopologicalSpace.induced (fun y : M ↦ g n y) ⊥) x = _
       rw [nhds_iInf]
       refine congrArg _ (funext fun n ↦ ?_)
       let : TopologicalSpace (N n) := ⊥
@@ -243,7 +243,7 @@ theorem iInf_induced_eq_adicModuleTopology {M : Type v} [AddCommGroup M] [Module
       (fun n ↦ (fun y : M ↦ x + y) ''
         ((I ^ n • (⊤ : Submodule R M) : Submodule R M) : Set M)) := by
     have hb := b.toAddGroupFilterBasis.nhds_hasBasis x
-    show (@nhds M (I.adicModuleTopology M) x).HasBasis _ _
+    change (@nhds M (I.adicModuleTopology M) x).HasBasis _ _
     refine hb.to_hasBasis ?_ ?_
     · intro U hU
       change (∃ n, U = ((I ^ n • (⊤ : Submodule R M) : Submodule R M) : Set M)) at hU

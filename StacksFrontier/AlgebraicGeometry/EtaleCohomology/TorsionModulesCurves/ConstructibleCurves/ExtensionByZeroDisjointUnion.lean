@@ -114,17 +114,17 @@ theorem isIso_etaleModuleBiproductToExtensionByZeroISup
   classical
   have := Fintype.ofFinite ι
   let T : ι ⊕ {x : X // x ∉ ⨆ a, W a} → Scheme.{u} :=
-    Sum.elim (fun a => (W a).toScheme) (fun x => Spec (X.residueField x.1))
+    Sum.elim (fun a => (W a).toScheme) (fun x => Spec (X.residueField x.val))
   let g : ∀ s, T s ⟶ X := fun s => match s with
     | .inl a => (W a).ι
-    | .inr x => X.fromSpecResidueField x.1
+    | .inr x => X.fromSpecResidueField x.val
   refine isIso_of_isIso_etaleModuleInverseImage_family Λ g ?_ _ fun s => ?_
   · refine Set.eq_univ_of_forall fun y => ?_
     by_cases hy : y ∈ ⨆ a, W a
     · obtain ⟨a, ha⟩ := TopologicalSpace.Opens.mem_iSup.1 hy
       exact Set.mem_iUnion.2 ⟨.inl a, ⟨⟨y, ha⟩, rfl⟩⟩
     · refine Set.mem_iUnion.2 ⟨.inr ⟨y, hy⟩, ?_⟩
-      show y ∈ Set.range (X.fromSpecResidueField y)
+      change y ∈ Set.range (X.fromSpecResidueField y)
       rw [range_fromSpecResidueField]
       rfl
   · rcases s with b | ⟨x, hx⟩

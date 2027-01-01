@@ -53,7 +53,7 @@ def FiberIso {p : 𝒳 ⥤ 𝒞} {U : 𝒞} (a b : p.Fiber U) : Type v₂ := a �
 
 /-- An isomorphism of the underlying objects lying over an identity is an isomorphism of the
 fibre. -/
-def FiberIso.mk' {p : 𝒳 ⥤ 𝒞} {U : 𝒞} {a b : p.Fiber U} (e : a.1 ≅ b.1)
+def FiberIso.mk' {p : 𝒳 ⥤ 𝒞} {U : 𝒞} {a b : p.Fiber U} (e : a.val ≅ b.val)
     (he : p.IsHomLift (𝟙 U) e.hom) : FiberIso a b :=
   Fiber.isoMk e he
 
@@ -98,7 +98,7 @@ abbrev fiberMapObj {p : 𝒳 ⥤ 𝒞} {r : 𝒮 ⥤ 𝒞} {F : 𝒳 ⥤ 𝒮} (
 /-- The underlying object of the image of an object of a fibre. -/
 @[simp]
 theorem fiberMapObj_val {p : 𝒳 ⥤ 𝒞} {r : 𝒮 ⥤ 𝒞} {F : 𝒳 ⥤ 𝒮} (hF : F ⋙ r = p) (U : 𝒞)
-    (z : p.Fiber U) : (fiberMapObj hF U z).1 = F.obj z.1 := rfl
+    (z : p.Fiber U) : (fiberMapObj hF U z).val = F.obj z.val := rfl
 
 /-- **Clause (2) of Stacks 02ZN.** Every object of a fibre of the target is, along a covering
 sieve of the base, in the essential image of the functor induced on fibres. -/

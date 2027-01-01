@@ -142,7 +142,7 @@ presheaves**: it is the base change along `z` of the limit cone restricted to th
 `i₀`. -/
 def isLimitYonedaMapCone : IsLimit (yoneda.mapCone R.c) :=
   isLimitOfIsPullbackOfIsLimit (Y' := D.laterIndexInclusion.op ⋙ D.Y) D.initialLaterIndex
-    (fun k => k.2) D.isLimitRestrict z (yoneda.mapCone R.c) R.p (fun k => yoneda.map (R.q k))
+    (fun k => k.property) D.isLimitRestrict z (yoneda.mapCone R.c) R.p (fun k => yoneda.map (R.q k))
     R.isPullback R.map_p
     (fun i j h => (yoneda.map_comp _ _).symm.trans (congrArg yoneda.map (R.map_q i j h)))
     R.pc (yoneda.map R.qc) R.isPullback_pt R.π_p
@@ -158,7 +158,7 @@ def isLimit_c : IsLimit R.c :=
 represents the base change of the affine transition morphism `Yᵢ ⟶ Y₀` along `z`. -/
 theorem isAffine_W (i : D.LaterIndex) :
     IsAffine ((BigFppfOver.toScheme B S hS).obj (R.W.obj (op i))) := by
-  obtain ⟨W', p', q', hpb'⟩ := D.transition_isAffine D.i₀ i.1 i.2 Z z
+  obtain ⟨W', p', q', hpb'⟩ := D.transition_isAffine D.i₀ i.val i.property Z z
   let e : yoneda.obj (R.W.obj (op i)) ≅ yoneda.obj ((BigAffineFppf.inclusion B S hS).obj W') :=
     (R.isPullback i).isoIsPullback _ _ hpb'
   let e' := Yoneda.fullyFaithful.preimageIso e

@@ -74,25 +74,25 @@ structure HomRepresentation where
   algebra_mul : ∀ (m n k : ℤ) (h : m + n = k)
       (a : algebra.grading m) (b : algebra.grading n),
     ∃ c : algebra.grading k,
-      (c.1 = (a.1 * b.1)) ∧ (algebraHom k c = A.comp h (algebraHom m a) (algebraHom n b))
+      (c.val = (a.val * b.val)) ∧ (algebraHom k c = A.comp h (algebraHom m a) (algebraHom n b))
   /-- The unit of the algebra is the identity of `x`. -/
-  algebra_one : ∃ e : algebra.grading 0, (e.1 = 1) ∧ (algebraHom 0 e = A.id x)
+  algebra_one : ∃ e : algebra.grading 0, (e.val = 1) ∧ (algebraHom 0 e = A.id x)
   /-- The right action on each module is composition in `A`. -/
   module_action : ∀ (y : A.Obj) (m n k : ℤ) (h : m + n = k)
       (a : (functor.obj y).grading m) (b : algebra.grading n),
     ∃ c : (functor.obj y).grading k,
-      (c.1 = MulOpposite.op (b.1) • a.1) ∧
+      (c.val = MulOpposite.op (b.val) • a.val) ∧
         (moduleHom y k c = A.comp h (moduleHom y m a) (algebraHom n b))
   /-- The functorial map is composition in `A`. -/
   map_comp : ∀ (y z : A.Obj) (m n k : ℤ) (h : m + n = k)
       (f : A.Hom y z m) (a : (functor.obj y).grading n),
     ∃ c : (functor.obj z).grading k,
-      (c.1 = (functor.map f).1 a.1) ∧ (moduleHom z k c = A.comp h f (moduleHom y n a))
+      (c.val = (functor.map f).val a.val) ∧ (moduleHom z k c = A.comp h f (moduleHom y n a))
   /-- The induced functor on closed degree-zero morphisms. -/
   complexesFunctor : A.Comp ⥤ DifferentialGradedModule.{u, w, w} algebra
   /-- The induced functor on closed degree-zero morphisms is the canonical one. -/
   complexesFunctor_eq : complexesFunctor =
-    functor.onComp ⋙ (DifferentialGradedModule.dgCategoryCompEquivalence algebra).1.functor
+    functor.onComp ⋙ (DifferentialGradedModule.dgCategoryCompEquivalence algebra).val.functor
   /-- The induced functor on homotopy classes. -/
   homotopyFunctor : A.K ⥤ DifferentialGradedModule.HomotopyCategory.{u, w, w} algebra
   /-- The induced functor on homotopy classes is the canonical one. -/
@@ -117,39 +117,39 @@ noncomputable def homRepresentation : HomRepresentation A x := by
     module_action := ?_
     map_comp := ?_
     complexesFunctor := (representableDGFunctor A x).onComp ⋙
-      (DifferentialGradedModule.dgCategoryCompEquivalence (endAlgebra A x)).1.functor
+      (DifferentialGradedModule.dgCategoryCompEquivalence (endAlgebra A x)).val.functor
     complexesFunctor_eq := rfl
     homotopyFunctor := (representableDGFunctor A x).onK ⋙
       (DifferentialGradedModule.homotopyCategoryEquivalence (endAlgebra A x)).inverse
     homotopyFunctor_eq := rfl }
   · intro n a
-    obtain ⟨f, hf⟩ := (DirectSum.mem_rangeGrading R (endFamily A x) n a.1).mp a.2
+    obtain ⟨f, hf⟩ := (DirectSum.mem_rangeGrading R (endFamily A x) n a.val).mp a.property
     have h₁ : DirectSum.rangeGradingEquiv R (endFamily A x) n a = f :=
       DirectSum.rangeGradingEquiv_eq_of_coe_eq R (endFamily A x) (i := n) a f hf
-    have hmem : endDifferential A x a.1 ∈ DirectSum.rangeGrading R (endFamily A x) (n + 1) := by
+    have hmem : endDifferential A x a.val ∈ DirectSum.rangeGrading R (endFamily A x) (n + 1) := by
       rw [hf, endDifferential_of]
       exact ⟨A.d f, DirectSum.lof_eq_of R ℤ (endFamily A x) (n + 1) (A.d f)⟩
     have h₂ : DirectSum.rangeGradingEquiv R (endFamily A x) (n + 1)
-        ⟨endDifferential A x a.1, hmem⟩ = A.d f :=
+        ⟨endDifferential A x a.val, hmem⟩ = A.d f :=
       DirectSum.rangeGradingEquiv_eq_of_coe_eq R (endFamily A x) (i := n + 1) _ (A.d f)
-        (by change endDifferential A x a.1 = _; rw [hf, endDifferential_of])
+        (by change endDifferential A x a.val = _; rw [hf, endDifferential_of])
     exact h₂.trans (congrArg A.d h₁.symm)
   · intro y n a
-    obtain ⟨f, hf⟩ := (DirectSum.mem_rangeGrading R (repFamily A x y) n a.1).mp a.2
+    obtain ⟨f, hf⟩ := (DirectSum.mem_rangeGrading R (repFamily A x y) n a.val).mp a.property
     have h₁ : DirectSum.rangeGradingEquiv R (repFamily A x y) n a = f :=
       DirectSum.rangeGradingEquiv_eq_of_coe_eq R (repFamily A x y) (i := n) a f hf
-    have hmem : repDifferential A x y a.1 ∈
+    have hmem : repDifferential A x y a.val ∈
         DirectSum.rangeGrading R (repFamily A x y) (n + 1) := by
       rw [hf, repDifferential_of]
       exact ⟨A.d f, DirectSum.lof_eq_of R ℤ (repFamily A x y) (n + 1) (A.d f)⟩
     have h₂ : DirectSum.rangeGradingEquiv R (repFamily A x y) (n + 1)
-        ⟨repDifferential A x y a.1, hmem⟩ = A.d f :=
+        ⟨repDifferential A x y a.val, hmem⟩ = A.d f :=
       DirectSum.rangeGradingEquiv_eq_of_coe_eq R (repFamily A x y) (i := n + 1) _ (A.d f)
-        (by change repDifferential A x y a.1 = _; rw [hf, repDifferential_of])
+        (by change repDifferential A x y a.val = _; rw [hf, repDifferential_of])
     exact h₂.trans (congrArg A.d h₁.symm)
   · intro m n k h a b
-    obtain ⟨f, hf⟩ := (DirectSum.mem_rangeGrading R (endFamily A x) m a.1).mp a.2
-    obtain ⟨g, hg⟩ := (DirectSum.mem_rangeGrading R (endFamily A x) n b.1).mp b.2
+    obtain ⟨f, hf⟩ := (DirectSum.mem_rangeGrading R (endFamily A x) m a.val).mp a.property
+    obtain ⟨g, hg⟩ := (DirectSum.mem_rangeGrading R (endFamily A x) n b.val).mp b.property
     have hmem : DirectSum.of (endFamily A x) k (A.comp h f g) ∈
         DirectSum.rangeGrading R (endFamily A x) k :=
       ⟨A.comp h f g, DirectSum.lof_eq_of R ℤ (endFamily A x) k (A.comp h f g)⟩
@@ -177,8 +177,8 @@ noncomputable def homRepresentation : HomRepresentation A x := by
     exact ⟨⟨DirectSum.of (endFamily A x) 0 (A.id x), hmem⟩, (endTotal_one_eq A x).symm,
       DirectSum.rangeGradingEquiv_eq_of_coe_eq R (endFamily A x) (i := 0) _ (A.id x) rfl⟩
   · intro y m n k h a b
-    obtain ⟨f, hf⟩ := (DirectSum.mem_rangeGrading R (repFamily A x y) m a.1).mp a.2
-    obtain ⟨g, hg⟩ := (DirectSum.mem_rangeGrading R (endFamily A x) n b.1).mp b.2
+    obtain ⟨f, hf⟩ := (DirectSum.mem_rangeGrading R (repFamily A x y) m a.val).mp a.property
+    obtain ⟨g, hg⟩ := (DirectSum.mem_rangeGrading R (endFamily A x) n b.val).mp b.property
     have hmem : DirectSum.of (repFamily A x y) k (A.comp h f g) ∈
         DirectSum.rangeGrading R (repFamily A x y) k :=
       ⟨A.comp h f g, DirectSum.lof_eq_of R ℤ (repFamily A x y) k (A.comp h f g)⟩
@@ -199,11 +199,11 @@ noncomputable def homRepresentation : HomRepresentation A x := by
         A.comp h (DirectSum.rangeGradingEquiv R (repFamily A x y) m a)
           (DirectSum.rangeGradingEquiv R (endFamily A x) n b) := by rw [ha, hb]
     refine ⟨⟨DirectSum.of (repFamily A x y) k (A.comp h f g), hmem⟩, ?_, hc.trans hcomp⟩
-    change DirectSum.of (repFamily A x y) k (A.comp h f g) = repActionLinear A x y b.1 a.1
+    change DirectSum.of (repFamily A x y) k (A.comp h f g) = repActionLinear A x y b.val a.val
     rw [hf, hg]
     exact hval
   · intro y z m n k h f a
-    obtain ⟨g, hg⟩ := (DirectSum.mem_rangeGrading R (repFamily A x y) n a.1).mp a.2
+    obtain ⟨g, hg⟩ := (DirectSum.mem_rangeGrading R (repFamily A x y) n a.val).mp a.property
     have hmem : DirectSum.of (repFamily A x z) k (A.comp h f g) ∈
         DirectSum.rangeGrading R (repFamily A x z) k :=
       ⟨A.comp h f g, DirectSum.lof_eq_of R ℤ (repFamily A x z) k (A.comp h f g)⟩
@@ -220,7 +220,7 @@ noncomputable def homRepresentation : HomRepresentation A x := by
     have hcomp : A.comp h f g =
         A.comp h f (DirectSum.rangeGradingEquiv R (repFamily A x y) n a) := by rw [ha]
     refine ⟨⟨DirectSum.of (repFamily A x z) k (A.comp h f g), hmem⟩, ?_, hc.trans hcomp⟩
-    change DirectSum.of (repFamily A x z) k (A.comp h f g) = repPostcomp A x f a.1
+    change DirectSum.of (repFamily A x z) k (A.comp h f g) = repPostcomp A x f a.val
     rw [hg]
     exact hval
 

@@ -96,7 +96,7 @@ theorem exists_canonicalTraceFormula_fibre (h₁ : TraceFormulaUpToDim B Λ kbar
     (hfib : ∀ z, topologicalKrullDim (g.fiber z) ≤ 1) (y : Spec (.of k) ⟶ P)
     (hy : y ≫ πP = 𝟙 _) (K : CochainComplex.Plus (EtaleModules.{u, 0} Λ U.obj))
     (hK : IsCtf B U Λ (DerivedCategory.Q.obj K.obj)) :
-    ∃ hUy : B.Contains (fibreScheme j' gb y),
+    B.Contains (fibreScheme j' gb y) ∧
       CanonicalTraceFormula Λ kbar p q hcard (fibreStructure j' gb y)
         (fibreCompactification j' gb y)
         ((etaleModuleInverseImage.{u, 0} Λ
@@ -136,14 +136,16 @@ theorem stalkTrace_directImage_eq_sum_fibre {U : Scheme.{u}} {W P : Over (Spec (
       ((etaleModuleInverseImage.{u, 0} Λ
         (pullback.fst j' (pullback.fst gb.left y))).mapCochainComplexPlus.obj K))
     (hsK : ∀ x : rationalPoints fU, StacksDraft.Perfect.IsPerfect
-      (DerivedCategory.Q.obj (rationalPointStalkComplex.{u, 0} Λ kbar x.1 K)))
+      (DerivedCategory.Q.obj (rationalPointStalkComplex.{u, 0} Λ kbar x.val K)))
     (hs : StacksDraft.Perfect.IsPerfect (DerivedCategory.Q.obj (rationalPointStalkComplex.{u, 0}
       Λ kbar y ((etaleModuleDirectImage.{u, 0} Λ gb.left).mapCochainComplexPlus.obj J))))
-    [Fintype {x : rationalPoints fU // x.1 ≫ j' ≫ gb.left = y}] :
+    [Fintype {x : rationalPoints fU // x.val ≫ j' ≫ gb.left = y}] :
     perfectDerivedTrace Λ ⟨_, hs⟩ (DerivedCategory.Q.map (rationalPointStalkFrobenius.{u, 0} Λ
         kbar p q hcard y ((etaleModuleDirectImage.{u, 0} Λ gb.left).mapCochainComplexPlus.obj J))) =
-      ∑ x : {x : rationalPoints fU // x.1 ≫ j' ≫ gb.left = y}, perfectDerivedTrace Λ ⟨_, hsK x.1⟩
-        (DerivedCategory.Q.map (rationalPointStalkFrobenius.{u, 0} Λ kbar p q hcard x.1.1 K)) := by
+      ∑ x : {x : rationalPoints fU // x.val ≫ j' ≫ gb.left = y}, perfectDerivedTrace Λ ⟨_,
+          hsK x.val⟩
+        (DerivedCategory.Q.map
+            (rationalPointStalkFrobenius.{u, 0} Λ kbar p q hcard x.val.val K)) := by
   obtain ⟨hXy, _, heqy⟩ := hUy
   have : IsClosedImmersion y := isClosedImmersion_of_comp_eq_id P.hom y hy
   have : QuasiCompact (fibreStructure j' gb.left y) := by
@@ -158,7 +160,7 @@ theorem stalkTrace_directImage_eq_sum_fibre {U : Scheme.{u}} {W P : Over (Spec (
   refine htr.trans ((htrF hXy hW).symm.trans (heqy.trans ?_))
   rw [finsum_eq_sum_of_fintype, ← Equiv.sum_comp E]
   exact Fintype.sum_congr _ _ fun x' => (stalkTrace_inverseImage Λ kbar p q hcard
-    (pullback.fst j' (pullback.fst gb.left y)) x'.1 K (hsK (E x').1)).2
+    (pullback.fst j' (pullback.fst gb.left y)) x'.val K (hsK (E x').val)).2
 
 /-- **The trace formula through a fibration in curves.** Let `c` be a compactification of `U` with
 a proper `ḡ : W ⟶ P` over `k` to a proper `P`, such that `U ⟶ W ⟶ P` factors as `g ≫ ι` with `ι`
@@ -203,34 +205,34 @@ theorem canonicalTraceFormula_of_fibration (h₁ : TraceFormulaUpToDim B Λ kbar
         (perfectDerivedTrace_frobeniusRestrictionCohomologyEndo_eq_of_iso Λ (Over.mk πP) kbar p q
           hcard eId hXP hPo).symm)
   have perY := fun y : rationalPoints πP => exists_canonicalTraceFormula_fibre kbar p q hcard h₁
-    U c.immersion gbs πP hfU g ι hι hj'g hfib y.1 y.2 K hK
+    U c.immersion gbs πP hfU g ι hι hj'g hfib y.val y.property K hK
   let ptOf : rationalPoints fU → rationalPoints πP := fun x =>
-    ⟨x.1 ≫ c.immersion ≫ gbs, by simpa only [Category.assoc, hfU] using x.2⟩
+    ⟨x.val ≫ c.immersion ≫ gbs, by simpa only [Category.assoc, hfU] using x.property⟩
   have hsK : ∀ x : rationalPoints fU, StacksDraft.Perfect.IsPerfect
-      (DerivedCategory.Q.obj (rationalPointStalkComplex.{u, 0} Λ kbar x.1 K)) := fun x => by
+      (DerivedCategory.Q.obj (rationalPointStalkComplex.{u, 0} Λ kbar x.val K)) := fun x => by
     obtain ⟨-, -, hsy, -⟩ := perY (ptOf x)
-    let x' := (rationalPointsFibreEquiv c.immersion gbs πP fU hfU _ (ptOf x).2).symm ⟨x, rfl⟩
-    exact (pullback.lift_fst _ _ _ : x'.1 ≫ pullback.fst c.immersion
-      (pullback.fst gbs (ptOf x).1) = x.1) ▸ isPerfect_stalk_of_inverseImage Λ kbar
-      (pullback.fst c.immersion (pullback.fst gbs (ptOf x).1)) x'.1 K (hsy x')
+    let x' := (rationalPointsFibreEquiv c.immersion gbs πP fU hfU _ (ptOf x).property).symm ⟨x, rfl⟩
+    exact (pullback.lift_fst _ _ _ : x'.val ≫ pullback.fst c.immersion
+      (pullback.fst gbs (ptOf x).val) = x.val) ▸ isPerfect_stalk_of_inverseImage Λ kbar
+      (pullback.fst c.immersion (pullback.fst gbs (ptOf x).val)) x'.val K (hsy x')
   refine ⟨hX, hsK, ?_⟩
   let := @Fintype.ofFinite (rationalPoints πP) (finite_rationalPoints πP)
   let := @Fintype.ofFinite (rationalPoints fU) (finite_rationalPoints fU)
   have key : ∀ y : rationalPoints πP, perfectDerivedTrace Λ ⟨_, hsP y⟩ (DerivedCategory.Q.map
-      (rationalPointStalkFrobenius.{u, 0} Λ kbar p q hcard y.1 C)) =
-      ∑ x : {x : rationalPoints fU // ptOf x = y}, perfectDerivedTrace Λ ⟨_, hsK x.1⟩
-        (DerivedCategory.Q.map (rationalPointStalkFrobenius.{u, 0} Λ kbar p q hcard x.1.1 K)) :=
+      (rationalPointStalkFrobenius.{u, 0} Λ kbar p q hcard y.val C)) =
+      ∑ x : {x : rationalPoints fU // ptOf x = y}, perfectDerivedTrace Λ ⟨_, hsK x.val⟩
+        (DerivedCategory.Q.map (rationalPointStalkFrobenius.{u, 0} Λ kbar p q hcard x.val.val K)) :=
     fun y => by
-      refine (stalkTrace_directImage_eq_sum_fibre kbar p q hcard c.immersion gb hfU K J ψ hJ y.1
-        y.2 (fun s => isPerfect_stalkComplex_of_isCtf B ⟨Spec (.of k), hSpec⟩ Λ _
-          (isCtf_inverseImage B Λ y.1 hSpec _ _ hctf) s) (perY y).2 hsK (hsP y)).trans ?_
+      refine (stalkTrace_directImage_eq_sum_fibre kbar p q hcard c.immersion gb hfU K J ψ hJ y.val
+        y.property (fun s => isPerfect_stalkComplex_of_isCtf B ⟨Spec (.of k), hSpec⟩ Λ _
+          (isCtf_inverseImage B Λ y.val hSpec _ _ hctf) s) (perY y).2 hsK (hsP y)).trans ?_
       exact Fintype.sum_equiv (Equiv.subtypeEquivRight
-        (p := fun x : rationalPoints fU => x.1 ≫ c.immersion ≫ gb.left = y.1)
+        (p := fun x : rationalPoints fU => x.val ≫ c.immersion ≫ gb.left = y.val)
         (q := fun x => ptOf x = y) fun x =>
           ⟨fun h => Subtype.ext h, congrArg Subtype.val⟩) _ _ fun _ => rfl
   rw [hLHS, heqP, finsum_eq_sum_of_fintype, finsum_eq_sum_of_fintype, Fintype.sum_congr _ _ key]
   exact Fintype.sum_fiberwise ptOf (fun x => perfectDerivedTrace Λ ⟨_, hsK x⟩
-    (DerivedCategory.Q.map (rationalPointStalkFrobenius.{u, 0} Λ kbar p q hcard x.1 K)))
+    (DerivedCategory.Q.map (rationalPointStalkFrobenius.{u, 0} Λ kbar p q hcard x.val K)))
 
 /-- **The fibration step of the trace formula in any dimension.** If the trace formula holds up
 to dimension `n` and for curves, it holds on every scheme fibred in curves over `𝔸^n_k`. -/

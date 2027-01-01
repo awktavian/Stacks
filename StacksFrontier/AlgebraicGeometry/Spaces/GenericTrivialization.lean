@@ -117,7 +117,7 @@ theorem exists_isAffine_isOpenImmersion_chart {X : (BigFppfOver B S hS)ᵒᵖ �
     (hX : IsAlgebraicSpace B S hS X) (hdec : IsDecentSpace B S hS X)
     (hne : Nonempty (points B S hS X)) :
     ∃ D : SmallEtale B S hS X, IsAffine (chartScheme D) ∧ Nonempty (chartScheme D) ∧
-      IsOpenImmersion B S hS D.1.hom := by
+      IsOpenImmersion B S hS D.obj.hom := by
   obtain ⟨G, hGo, hGrep, hGd⟩ :=
     exists_denseRange_isRepresentable_isOpenSubspace_of_isDecentSpace B S hS hX hdec
   obtain ⟨g⟩ := hGd.nonempty_iff.2 hne
@@ -144,8 +144,8 @@ theorem isDecentSpace_of_isNoetherian (hZ : B.Contains (⊤_ Scheme.{u}))
 
 /-- The ring of functions of a nonempty chart is nontrivial. -/
 private theorem nontrivial_chartRing_of_nonempty (Y : AlgebraicSpaces B S hS)
-    {D : SmallEtale B S hS Y.1} (h : Nonempty (chartScheme D)) :
-    Nontrivial (chartRing B S hS Y.1 Y.2 D) := by
+    {D : SmallEtale B S hS Y.obj} (h : Nonempty (chartScheme D)) :
+    Nontrivial (chartRing B S hS Y.obj Y.property D) := by
   obtain ⟨x⟩ := h
   exact ((chartScheme D).presheaf.germ ⊤ x trivial).hom.domain_nontrivial
 
@@ -159,48 +159,51 @@ reduced, Noetherian and nonzero, and the sections over it form a finite `A`-modu
 `A_f`, the sections over it are the localization away from `f`, and it is nonempty because `f` is
 a nonzero function on a reduced affine scheme. -/
 theorem exists_free_isOpenImmersion_chart (hZ : B.Contains (⊤_ Scheme.{u}))
-    (Y : AlgebraicSpaces B S hS) (hN : IsNoetherian B S hS hZ Y.1)
-    (hred : HasEtaleLocalProperty B S hS Y.1 (fun V : Scheme.{u} => IsReduced V))
-    (hne : Nonempty (points B S hS Y.1))
-    (G : Modules.{u, u} B S hS Y.1 Y.2) (hG : IsCoherent B S hS Y.1 Y.2 G) :
-    ∃ D : SmallEtale B S hS Y.1, IsAffine (chartScheme D) ∧ Nonempty (chartScheme D) ∧
-      IsOpenImmersion B S hS D.1.hom ∧
-      Module.Free (chartRing B S hS Y.1 Y.2 D) (G.val.obj (op D)) ∧
-      Module.Finite (chartRing B S hS Y.1 Y.2 D) (G.val.obj (op D)) := by
-  have : Fact (HasEtaleLocalProperty B S hS Y.1
+    (Y : AlgebraicSpaces B S hS) (hN : IsNoetherian B S hS hZ Y.obj)
+    (hred : HasEtaleLocalProperty B S hS Y.obj (fun V : Scheme.{u} => IsReduced V))
+    (hne : Nonempty (points B S hS Y.obj))
+    (G : Modules.{u, u} B S hS Y.obj Y.property) (hG : IsCoherent B S hS Y.obj Y.property G) :
+    ∃ D : SmallEtale B S hS Y.obj, IsAffine (chartScheme D) ∧ Nonempty (chartScheme D) ∧
+      IsOpenImmersion B S hS D.obj.hom ∧
+      Module.Free (chartRing B S hS Y.obj Y.property D) (G.val.obj (op D)) ∧
+      Module.Finite (chartRing B S hS Y.obj Y.property D) (G.val.obj (op D)) := by
+  have : Fact (HasEtaleLocalProperty B S hS Y.obj
       (fun V : Scheme.{u} => IsLocallyNoetherian V)) := ⟨hN.2.2⟩
-  have hft : PresheafOfModules.IsFiniteType (smallEtaleRingedSite B S hS Y.1 Y.2).J G.val :=
-    ((isCoherent_iff_isQuasicoherentOnSite_and_isFiniteType B S hS Y.1 Y.2 G).1 hG).2
+  have hft : PresheafOfModules.IsFiniteType (smallEtaleRingedSite B S hS Y.obj
+      Y.property).J G.val :=
+    ((isCoherent_iff_isQuasicoherentOnSite_and_isFiniteType B S hS Y.obj Y.property G).1 hG).2
   have hcart : IsCartesianOnAffineCharts G :=
-    isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS Y.1 Y.2 G
+    isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS Y.obj Y.property G
       hG.toIsQuasicoherentOnSite
-  obtain ⟨D, hDaff, hDne, hDoi⟩ := exists_isAffine_isOpenImmersion_chart B S hS Y.2
-    (isDecentSpace_of_isNoetherian B S hS hZ Y.2 hN) hne
+  obtain ⟨D, hDaff, hDne, hDoi⟩ := exists_isAffine_isOpenImmersion_chart B S hS Y.property
+    (isDecentSpace_of_isNoetherian B S hS hZ Y.property hN) hne
   have hDred : IsReduced (chartScheme D) :=
-    (exists_atlas_iff_forall_etale B S hS Y.1 (fun V : Scheme.{u} => IsReduced V) Y.2).mp hred
+    (exists_atlas_iff_forall_etale B S hS Y.obj (fun V : Scheme.{u} => IsReduced V)
+        Y.property).mp hred
       D.obj.left D.obj.hom D.property
   have hDnoeth : IsLocallyNoetherian (chartScheme D) := isLocallyNoetherian_chart B S hS hN.2.2 D
-  have : _root_.IsReduced (chartRing B S hS Y.1 Y.2 D) := @IsReduced.component_reduced _ hDred ⊤
-  have : IsNoetherianRing (chartRing B S hS Y.1 Y.2 D) :=
-    @IsLocallyNoetherian.component_noetherian _ hDnoeth ⟨⊤, @isAffineOpen_top _ hDaff⟩
+  have : _root_.IsReduced (chartRing B S hS Y.obj Y.property D) :=
+    IsReduced.component_reduced (X := chartScheme D) ⊤
+  have : IsNoetherianRing (chartRing B S hS Y.obj Y.property D) :=
+    IsLocallyNoetherian.component_noetherian (X := chartScheme D) ⟨⊤, isAffineOpen_top _⟩
   have := nontrivial_chartRing_of_nonempty B S hS Y hDne
-  have : Module.Finite (chartRing B S hS Y.1 Y.2 D) (G.val.obj (op D)) :=
-    moduleFinite_sections_of_isFiniteType B S hS Y.1 Y.2 hcart hft hDaff
+  have : Module.Finite (chartRing B S hS Y.obj Y.property D) (G.val.obj (op D)) :=
+    moduleFinite_sections_of_isFiniteType B S hS Y.obj Y.property hcart hft hDaff
   obtain ⟨f, hf0, hfree⟩ := Module.exists_ne_zero_free_localizedModule_away_of_isReduced
-    (chartRing B S hS Y.1 Y.2 D) (G.val.obj (op D))
-  let D' := openChart B S hS Y.1 D ((chartScheme D).basicOpen f)
-  let ι := openChartInclusion B S hS Y.1 D ((chartScheme D).basicOpen f)
+    (chartRing B S hS Y.obj Y.property D) (G.val.obj (op D))
+  let D' := openChart B S hS Y.obj D ((chartScheme D).basicOpen f)
+  let ι := openChartInclusion B S hS Y.obj D ((chartScheme D).basicOpen f)
   have hD'aff : IsAffine (chartScheme D') :=
-    isAffine_chartScheme_openChart_basicOpen B S hS Y.1 D hDaff f
-  let := chartAlgebra (hF := Y.2) ι
+    isAffine_chartScheme_openChart_basicOpen B S hS Y.obj D hDaff f
+  let := chartAlgebra (hF := Y.property) ι
   let := chartSectionsModule G ι
   have := chartSections_isScalarTower G ι
-  have := isLocalization_away_chartRing_openChart_basicOpen B S hS Y.2 D hDaff f
-  have := isLocalizedModule_chartRestrictLinear_openChart_basicOpen B S hS Y.2 G hcart D
+  have := isLocalization_away_chartRing_openChart_basicOpen B S hS Y.property D hDaff f
+  have := isLocalizedModule_chartRestrictLinear_openChart_basicOpen B S hS Y.property G hcart D
     hDaff f
-  have hD'free : Module.Free (chartRing B S hS Y.1 Y.2 D') (G.val.obj (op D')) :=
+  have hD'free : Module.Free (chartRing B S hS Y.obj Y.property D') (G.val.obj (op D')) :=
     Module.Free.of_isLocalizedModule_of_free_localizedModule (Submonoid.powers f)
-      (chartRing B S hS Y.1 Y.2 D') (chartRestrictLinear G ι)
+      (chartRing B S hS Y.obj Y.property D') (chartRestrictLinear G ι)
   have hD'ne : Nonempty (chartScheme D') := by
     have hne' : ((chartScheme D).basicOpen f : Set (chartScheme D)).Nonempty := by
       by_contra hcon
@@ -210,7 +213,7 @@ theorem exists_free_isOpenImmersion_chart (hZ : B.Contains (⊤_ Scheme.{u}))
     exact ⟨⟨x, hx⟩⟩
   exact ⟨D', hD'aff, hD'ne, MorphismProperty.comp_mem _ _ _
     (isOpenImmersion_yoneda_map_openSubHom B S hS _ _) hDoi, hD'free,
-    moduleFinite_sections_of_isFiniteType B S hS Y.1 Y.2 hcart hft hD'aff⟩
+    moduleFinite_sections_of_isFiniteType B S hS Y.obj Y.property hcart hft hD'aff⟩
 
 /-! ### Extending a section over the open complement -/
 
@@ -218,41 +221,42 @@ theorem exists_free_isOpenImmersion_chart (hZ : B.Contains (⊤_ Scheme.{u}))
 `ℐⁿ ⟶ 𝒢`**, by the surjectivity of the "in particular" display of Stacks 07UM: the map takes the
 value of the section on the unit section of `ℐⁿ` over every étale chart of `U`. -/
 theorem exists_idealPow_hom_eq_section (hZ : B.Contains (⊤_ Scheme.{u}))
-    (Y : AlgebraicSpaces B S hS) (hN : IsNoetherian B S hS hZ Y.1)
-    (J : IdealSheaves B S hS Y.1 Y.2) (hJ : J.toSheafOfModules.IsQuasicoherentOnSite)
-    (G : Modules.{u, u} B S hS Y.1 Y.2) [G.IsQuasicoherentOnSite]
+    (Y : AlgebraicSpaces B S hS) (hN : IsNoetherian B S hS hZ Y.obj)
+    (J : IdealSheaves B S hS Y.obj Y.property) (hJ : J.toSheafOfModules.IsQuasicoherentOnSite)
+    (G : Modules.{u, u} B S hS Y.obj Y.property) [G.IsQuasicoherentOnSite]
     (s : ((restrictToIdealComplement B S hS Y J).obj G).sections) :
     ∃ (n : ℕ) (φ : idealPowModule J n
         (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-            Y.1 Y.2).O)) ⟶ G),
-      ∀ (P : SmallEtale B S hS (idealComplement B S hS Y J).1)
-        (h : SheafOfModules.unitOf (1 : chartRing B S hS Y.1 Y.2 (pc B S hS Y J P)) ∈
+            Y.obj Y.property).O)) ⟶ G),
+      ∀ (P : SmallEtale B S hS (idealComplement B S hS Y J).obj)
+        (h : SheafOfModules.unitOf (1 : chartRing B S hS Y.obj Y.property (pc B S hS Y J P)) ∈
           (idealPowSubmodule J n (SheafOfModules.unit
-            (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))).obj
+            (Stacks.SheafOfModules.Tensor.ringSheaf
+                (smallEtaleRingedSite B S hS Y.obj Y.property).O))).obj
               (op (pc B S hS Y J P))),
         (φ.val.app (op (pc B S hS Y J P))).hom ⟨_, h⟩ = s.val (op P) := by
   have hforget : PreservesFilteredColimitsOfSize.{0, 0} (forget AddCommGrpCat.{u + 1}) :=
     preservesSmallestFilteredColimits_of_preservesFilteredColimits _
   obtain ⟨z, rfl⟩ := (canonicalMapToSections_bijective B S hS Y J hZ hN hJ G).2 s
   obtain ⟨n, φ, rfl⟩ := Concrete.colimit_exists_rep (homSystem B S hS Y J
-    (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1
-        Y.2).O)) G) z
+    (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj
+        Y.property).O)) G) z
   refine ⟨n, φ, fun P h => ?_⟩
-  show _ = ((SheafOfModules.unitHomEquiv _ (canonicalMapToHomRestrict B S hS Y J _ G
+  change _ = ((SheafOfModules.unitHomEquiv _ (canonicalMapToHomRestrict B S hS Y J _ G
     (Limits.colimit.ι (homSystem B S hS Y J _ G) n φ))).val (op P))
   refine Eq.trans ?_ (congrArg (fun t => (SheafOfModules.unitHomEquiv _ t).val (op P))
     (canonicalMapToHomRestrict_ι B S hS Y J _ G n φ)).symm
   refine Eq.trans ?_ (SheafOfModules.unitHomEquiv_apply_coe _ _ _).symm
   let O := SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-      Y.1 Y.2).O)
+      Y.obj Y.property).O)
   let one : ((restrictToIdealComplement B S hS Y J).obj O).val.obj (op P) :=
-    SheafOfModules.unitOf (1 : chartRing B S hS Y.1 Y.2 (pc B S hS Y J P))
+    SheafOfModules.unitOf (1 : chartRing B S hS Y.obj Y.property (pc B S hS Y J P))
   have hhom : ((idealPowRestrictIso B S hS Y J n O).hom.val.app (op P)).hom ⟨_, h⟩ = one := rfl
   have hinv : ((idealPowRestrictIso B S hS Y J n O).inv.val.app (op P)).hom one = ⟨_, h⟩ := by
     rw [← hhom]
     exact congrArg (fun k => (k.val.app (op P)).hom ⟨_, h⟩)
       (idealPowRestrictIso B S hS Y J n O).hom_inv_id
-  show _ = ((restrictToIdealComplement B S hS Y J).map φ).val.app (op P)
+  change _ = ((restrictToIdealComplement B S hS Y J).map φ).val.app (op P)
     (((idealPowRestrictIso B S hS Y J n O).inv.val.app (op P)).hom one)
   rw [hinv]
   rfl
@@ -261,46 +265,47 @@ theorem exists_idealPow_hom_eq_section (hZ : B.Contains (⊤_ Scheme.{u}))
 
 section IdealComplement
 
-variable (Y : AlgebraicSpaces B S hS) (J : IdealSheaves B S hS Y.1 Y.2)
+variable (Y : AlgebraicSpaces B S hS) (J : IdealSheaves B S hS Y.obj Y.property)
 
 /-- The image in `Y` of a point of an étale chart of `U = Y ∖ V(ℐ)` lies in the unit locus of
 `ℐ`. -/
-theorem range_pointsMap_pc_subset (P : SmallEtale B S hS (idealComplement B S hS Y J).1) :
-    Set.range (pointsMap B S hS _ (pc B S hS Y J P).1.hom) ⊆ idealUnitLocus B S hS Y J := by
+theorem range_pointsMap_pc_subset (P : SmallEtale B S hS (idealComplement B S hS Y J).obj) :
+    Set.range (pointsMap B S hS _ (pc B S hS Y J P).obj.hom) ⊆ idealUnitLocus B S hS Y J := by
   rintro _ ⟨y, rfl⟩
   rw [← range_pointsMap_idealComplementι B S hS Y J]
-  exact ⟨_, (pointsMap_comp_apply B S hS P.1.hom (idealComplementι B S hS Y J).hom y).symm⟩
+  exact ⟨_, (pointsMap_comp_apply B S hS P.obj.hom (idealComplementι B S hS Y J).hom y).symm⟩
 
 /-- **An étale chart of `Y` on which `ℐ` is the unit ideal is the postcomposition of an étale
 chart of `U = Y ∖ V(ℐ)`**, by an equality of charts. -/
-theorem exists_pc_eq_of_eq_top (W : SmallEtale B S hS Y.1) (hW : J.obj (op W) = ⊤) :
-    ∃ P : SmallEtale B S hS (idealComplement B S hS Y J).1, pc B S hS Y J P = W := by
-  obtain ⟨g, hg⟩ := (factorsThrough_openSubspace_iff_points B S hS Y.2
+theorem exists_pc_eq_of_eq_top (W : SmallEtale B S hS Y.obj) (hW : J.obj (op W) = ⊤) :
+    ∃ P : SmallEtale B S hS (idealComplement B S hS Y J).obj, pc B S hS Y J P = W := by
+  obtain ⟨g, hg⟩ := (factorsThrough_openSubspace_iff_points B S hS Y.property
     (AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS _)
     (idealComplementSubfunctor B S hS Y J)
-    (isOpenSubspace_idealComplementSubfunctor B S hS Y J) W.1.hom).2 (by
+    (isOpenSubspace_idealComplementSubfunctor B S hS Y J) W.obj.hom).2 (by
       rintro _ ⟨y, rfl⟩
       exact (range_pointsMap_ι_openSubspaceOfPoints B S hS (idealUnitLocus B S hS Y J)).ge
         ⟨W, hW, y, rfl⟩)
   exact ⟨⟨CostructuredArrow.mk g, presheaf_etale_of_postcomp B S hS
       (presheaf_etale_idealComplementι B S hS Y J) W.property hg⟩,
     ObjectProperty.FullSubcategory.ext
-      (congrArg (fun α : yoneda.obj ((SmallEtale.toOver B S hS Y.1).obj W) ⟶ Y.1 =>
-        (CostructuredArrow.mk α : CostructuredArrow yoneda Y.1)) hg)⟩
+      (congrArg (fun α : yoneda.obj ((SmallEtale.toOver B S hS Y.obj).obj W) ⟶ Y.obj =>
+        (CostructuredArrow.mk α : CostructuredArrow yoneda Y.obj)) hg)⟩
 
 /-- A property of the étale charts of `Y` which holds on every chart of `U = Y ∖ V(ℐ)` holds on
 every chart of `Y` carrying the unit ideal of `ℐ`. -/
-theorem forall_eq_top_of_forall_pc {p : SmallEtale B S hS Y.1 → Prop}
-    (h : ∀ P : SmallEtale B S hS (idealComplement B S hS Y J).1, p (pc B S hS Y J P))
-    (W : SmallEtale B S hS Y.1) (hW : J.obj (op W) = ⊤) : p W := by
+theorem forall_eq_top_of_forall_pc {p : SmallEtale B S hS Y.obj → Prop}
+    (h : ∀ P : SmallEtale B S hS (idealComplement B S hS Y J).obj, p (pc B S hS Y J P))
+    (W : SmallEtale B S hS Y.obj) (hW : J.obj (op W) = ⊤) : p W := by
   obtain ⟨P, rfl⟩ := exists_pc_eq_of_eq_top B S hS Y J W hW
   exact h P
 
 /-- A morphism of modules restricts to a map bijective on the sections over an étale chart `P`
 of `U = Y ∖ V(ℐ)` exactly when it is bijective on the sections over the composite chart of `Y`:
 restriction to `U` is restriction of sections. -/
-theorem bijective_restrictToIdealComplement_map_val_app_iff {M N : Modules.{u, u} B S hS Y.1 Y.2}
-    (φ : M ⟶ N) (P : SmallEtale B S hS (idealComplement B S hS Y J).1) :
+theorem bijective_restrictToIdealComplement_map_val_app_iff
+    {M N : Modules.{u, u} B S hS Y.obj Y.property}
+    (φ : M ⟶ N) (P : SmallEtale B S hS (idealComplement B S hS Y J).obj) :
     Function.Bijective (((restrictToIdealComplement B S hS Y J).map φ).val.app (op P)).hom ↔
       Function.Bijective (φ.val.app (op (pc B S hS Y J P))).hom :=
   Iff.rfl
@@ -325,27 +330,29 @@ theorem isBaseChange_of_bijective_liftBaseChange {R T M N : Type*} [CommRing R] 
 /-- **A power of a sheaf of ideals of `𝒪_Y`, taken as a submodule of `𝒪_Y`, lies in the sheaf of
 ideals**, for a positive exponent. -/
 theorem idealPowSubmodule_unit_le (Y : AlgebraicSpaces B S hS)
-    (J : IdealSheaves B S hS Y.1 Y.2) (n : ℕ) :
+    (J : IdealSheaves B S hS Y.obj Y.property) (n : ℕ) :
     idealPowSubmodule J (n + 1)
-      (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1
-          Y.2).O)) ≤ J := by
+      (SheafOfModules.unit
+          (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj
+          Y.property).O)) ≤ J := by
   refine idealPowSubmodule_le J (n + 1) fun X a ha z => ?_
   have haJ : a ∈ J.obj X := SheafOfModules.Submodule.le_iff.1
     (Stacks.Sites.idealPow_succ_le_self J n) X ha
   have hcomm : a • z = SheafOfModules.unitVal z • SheafOfModules.unitOf a := by
     rw [SheafOfModules.unit_smul, SheafOfModules.unit_smul]
     exact congrArg SheafOfModules.unitOf
-      ((chartRing_commRing B S hS Y.1 Y.2 X.unop).mul_comm a (SheafOfModules.unitVal z))
+      ((chartRing_commRing B S hS Y.obj Y.property X.unop).mul_comm a (SheafOfModules.unitVal z))
   rw [hcomm]
   exact (J.obj X).smul_mem _ haJ
 
 /-- A chart on which a positive power of a sheaf of ideals is the unit ideal carries the unit
 ideal of the sheaf of ideals itself. -/
 theorem eq_top_of_idealPowSubmodule_unit_eq_top (Y : AlgebraicSpaces B S hS)
-    (J : IdealSheaves B S hS Y.1 Y.2) (n : ℕ) (W : SmallEtale B S hS Y.1)
+    (J : IdealSheaves B S hS Y.obj Y.property) (n : ℕ) (W : SmallEtale B S hS Y.obj)
     (h : (idealPowSubmodule J (n + 1)
-      (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1
-          Y.2).O))).obj
+      (SheafOfModules.unit
+          (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj
+          Y.property).O))).obj
         (op W) = ⊤) :
     J.obj (op W) = ⊤ := by
   have hle := SheafOfModules.Submodule.le_iff.1 (idealPowSubmodule_unit_le B S hS Y J n) (op W)
@@ -355,7 +362,7 @@ theorem eq_top_of_idealPowSubmodule_unit_eq_top (Y : AlgebraicSpaces B S hS)
 /-- The sections of a finite product of `𝒪_Y`-modules over a chart are the product of the
 sections, through the projections. -/
 theorem bijective_pi_π_val_app_fin {Y : AlgebraicSpaces B S hS} {r : ℕ}
-    (F : Fin r → Modules.{u, u} B S hS Y.1 Y.2) (U : (SmallEtale B S hS Y.1)ᵒᵖ) :
+    (F : Fin r → Modules.{u, u} B S hS Y.obj Y.property) (U : (SmallEtale B S hS Y.obj)ᵒᵖ) :
     Function.Bijective (fun x : (∏ᶜ F).val.obj U => fun i => ((Pi.π F i).val.app U).hom x) :=
   SheafOfModules.bijective_pi_π_val_app F U
 
@@ -364,34 +371,37 @@ targets contain the unit section.**  For submodules `I ≤ K k` of `𝒪_Y` and 
 `φ k : K k ⟶ 𝒢`, the map `∑ k, π_k ≫ (I ⊆ K k) ≫ φ k` out of `I^{⊕ r}` sends a section `x` over a
 chart `X` on which every `K k` contains `1` to `∑ k, x_k • φ k(1)`. -/
 theorem val_app_sum_pi_π_comp_homOfLE {Y : AlgebraicSpaces B S hS}
-    {G : Modules.{u, u} B S hS Y.1 Y.2}
+    {G : Modules.{u, u} B S hS Y.obj Y.property}
     {I : (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-        Y.1 Y.2).O)).Submodule}
+        Y.obj Y.property).O)).Submodule}
     {r : ℕ}
     {K : Fin r →
-      (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1
-          Y.2).O)).Submodule}
-    (hle : ∀ k, I ≤ K k) (φ : ∀ k, ((K k).toSheafOfModules : Modules.{u, u} B S hS Y.1 Y.2) ⟶ G)
-    (X : SmallEtale B S hS Y.1)
-    (h1 : ∀ k, SheafOfModules.unitOf (1 : chartRing B S hS Y.1 Y.2 X) ∈ (K k).obj (op X))
+      (SheafOfModules.unit
+          (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj
+          Y.property).O)).Submodule}
+    (hle : ∀ k, I ≤ K k) (φ : ∀ k,
+        ((K k).toSheafOfModules : Modules.{u, u} B S hS Y.obj Y.property) ⟶ G)
+    (X : SmallEtale B S hS Y.obj)
+    (h1 : ∀ k, SheafOfModules.unitOf (1 : chartRing B S hS Y.obj Y.property X) ∈ (K k).obj (op X))
     (x : (∏ᶜ fun _ : Fin r =>
-      (I.toSheafOfModules : Modules.{u, u} B S hS Y.1 Y.2)).val.obj (op X)) :
-    ((∑ k, Pi.π (fun _ : Fin r => (I.toSheafOfModules : Modules.{u, u} B S hS Y.1 Y.2)) k ≫
+      (I.toSheafOfModules : Modules.{u, u} B S hS Y.obj Y.property)).val.obj (op X)) :
+    ((∑ k, Pi.π (fun _ : Fin r => (I.toSheafOfModules : Modules.{u, u} B S hS Y.obj Y.property)) k ≫
         Stacks.SheafOfModules.Submodule.homOfLE (hle k) ≫ φ k).val.app (op X)).hom x =
       ∑ k, SheafOfModules.unitVal (((Pi.π (fun _ : Fin r =>
-        (I.toSheafOfModules : Modules.{u, u} B S hS Y.1 Y.2)) k).val.app (op X)).hom x).1 •
+        (I.toSheafOfModules : Modules.{u, u} B S hS Y.obj Y.property)) k).val.app
+            (op X)).hom x).val •
           ((φ k).val.app (op X)).hom ⟨_, h1 k⟩ := by
   refine (_root_.SheafOfModules.sum_val_app_apply Finset.univ _ _ x).trans
     (Finset.sum_congr rfl fun k _ => ?_)
-  set y := ((Pi.π (fun _ : Fin r => (I.toSheafOfModules : Modules.{u, u} B S hS Y.1 Y.2))
+  set y := ((Pi.π (fun _ : Fin r => (I.toSheafOfModules : Modules.{u, u} B S hS Y.obj Y.property))
     k).val.app (op X)).hom x
   have hy : ((Stacks.SheafOfModules.Submodule.homOfLE (hle k)).val.app (op X)).hom y =
-      SheafOfModules.unitVal y.1 • ⟨_, h1 k⟩ := by
+      SheafOfModules.unitVal y.val • ⟨_, h1 k⟩ := by
     refine Subtype.ext ?_
-    show (y.1 : _) = SheafOfModules.unitVal y.1 •
-      SheafOfModules.unitOf (1 : chartRing B S hS Y.1 Y.2 X)
+    change (y.val : _) = SheafOfModules.unitVal y.val •
+      SheafOfModules.unitOf (1 : chartRing B S hS Y.obj Y.property X)
     rw [SheafOfModules.unit_smul, mul_one]
-  show ((φ k).val.app (op X)).hom
+  change ((φ k).val.app (op X)).hom
     (((Stacks.SheafOfModules.Submodule.homOfLE (hle k)).val.app (op X)).hom y) = _
   rw [hy]
   exact ((φ k).val.app (op X)).hom.map_smul _ _
@@ -406,53 +416,53 @@ The open subspace is the image of a chart `D` over which `𝒢` is free
 of a basis over `D`: every étale chart of `U` factors uniquely through `D`, and over an affine
 one the sections of `𝒢` are the base change of those over `D`, because `𝒢` is quasi-coherent. -/
 theorem exists_generic_basis (hZ : B.Contains (⊤_ Scheme.{u}))
-    (Y : AlgebraicSpaces B S hS) (hN : IsNoetherian B S hS hZ Y.1)
-    (hred : HasEtaleLocalProperty B S hS Y.1 (fun V : Scheme.{u} => IsReduced V))
-    (hne : Nonempty (points B S hS Y.1))
-    (G : Modules.{u, u} B S hS Y.1 Y.2) (hG : IsCoherent B S hS Y.1 Y.2 G) :
-    ∃ (J : IdealSheaves B S hS Y.1 Y.2) (r : ℕ)
+    (Y : AlgebraicSpaces B S hS) (hN : IsNoetherian B S hS hZ Y.obj)
+    (hred : HasEtaleLocalProperty B S hS Y.obj (fun V : Scheme.{u} => IsReduced V))
+    (hne : Nonempty (points B S hS Y.obj))
+    (G : Modules.{u, u} B S hS Y.obj Y.property) (hG : IsCoherent B S hS Y.obj Y.property G) :
+    ∃ (J : IdealSheaves B S hS Y.obj Y.property) (r : ℕ)
       (sec : Fin r → ((restrictToIdealComplement B S hS Y J).obj G).sections),
       J.toSheafOfModules.IsQuasicoherentOnSite ∧ (idealUnitLocus B S hS Y J).Nonempty ∧
-      ∀ P : SmallEtale B S hS (idealComplement B S hS Y J).1, IsAffine (chartScheme P) →
-        Function.Bijective (fun a : Fin r → chartRing B S hS Y.1 Y.2 (pc B S hS Y J P) =>
+      ∀ P : SmallEtale B S hS (idealComplement B S hS Y J).obj, IsAffine (chartScheme P) →
+        Function.Bijective (fun a : Fin r → chartRing B S hS Y.obj Y.property (pc B S hS Y J P) =>
           ∑ k, a k • (show G.val.obj (op (pc B S hS Y J P)) from (sec k).val (op P))) := by
   have hcart : IsCartesianOnAffineCharts G :=
-    isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS Y.1 Y.2 G
+    isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS Y.obj Y.property G
       hG.toIsQuasicoherentOnSite
   obtain ⟨D, hDaff, hDne, hDoi, hfree, hfin⟩ :=
     exists_free_isOpenImmersion_chart B S hS hZ Y hN hred hne G hG
   have := nontrivial_chartRing_of_nonempty B S hS Y hDne
   obtain ⟨r, ⟨b⟩⟩ : ∃ r : ℕ,
-      Nonempty (Module.Basis (Fin r) (chartRing B S hS Y.1 Y.2 D) (G.val.obj (op D))) :=
+      Nonempty (Module.Basis (Fin r) (chartRing B S hS Y.obj Y.property D) (G.val.obj (op D))) :=
     ⟨_, ⟨Module.finBasis _ _⟩⟩
   -- the ideal sheaf of the complement of the image of `D`
-  have hW₀open : IsOpen (Set.range (pointsMap B S hS _ D.1.hom)) :=
+  have hW₀open : IsOpen (Set.range (pointsMap B S hS _ D.obj.hom)) :=
     isOpen_range_pointsMap_of_isOpenImmersion B S hS _ hDoi
-  obtain ⟨J, hJq, hJunit⟩ : ∃ J : IdealSheaves B S hS Y.1 Y.2,
+  obtain ⟨J, hJq, hJunit⟩ : ∃ J : IdealSheaves B S hS Y.obj Y.property,
       J.toSheafOfModules.IsQuasicoherentOnSite ∧
-        idealUnitLocus B S hS Y J = Set.range (pointsMap B S hS _ D.1.hom) :=
+        idealUnitLocus B S hS Y J = Set.range (pointsMap B S hS _ D.obj.hom) :=
     ⟨reducedIdealSheaf B S hS Y _ hW₀open.isClosed_compl,
       isQuasicoherentOnSite_reducedIdealSheaf B S hS Y _ hW₀open.isClosed_compl,
       compl_injective (idealZeroLocus_reducedIdealSheaf B S hS Y _ hW₀open.isClosed_compl)⟩
-  have hlift : ∀ P : SmallEtale B S hS (idealComplement B S hS Y J).1,
+  have hlift : ∀ P : SmallEtale B S hS (idealComplement B S hS Y J).obj,
       Nonempty (pc B S hS Y J P ⟶ D) := by
     intro P
-    obtain ⟨h, hh⟩ := exists_comp_eq_of_isOpenImmersion B S hS Y.2
-      (AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS _) hDoi (pc B S hS Y J P).1.hom
+    obtain ⟨h, hh⟩ := exists_comp_eq_of_isOpenImmersion B S hS Y.property
+      (AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS _) hDoi (pc B S hS Y J P).obj.hom
       ((range_pointsMap_pc_subset B S hS Y J P).trans hJunit.le)
     refine ⟨ObjectProperty.homMk (CostructuredArrow.homMk (yoneda.preimage h) ?_)⟩
     rwa [Functor.map_preimage]
-  have hsub : ∀ P : SmallEtale B S hS (idealComplement B S hS Y J).1,
+  have hsub : ∀ P : SmallEtale B S hS (idealComplement B S hS Y J).obj,
       Subsingleton (pc B S hS Y J P ⟶ D) := by
     intro P
-    have _ : Mono D.1.hom := mono_of_presheaf_isOpenImmersion hDoi
+    have _ : Mono D.obj.hom := mono_of_presheaf_isOpenImmersion hDoi
     refine ⟨fun l₁ l₂ => ?_⟩
     apply ObjectProperty.hom_ext
     apply CostructuredArrow.hom_ext
     apply yoneda.map_injective
-    apply (cancel_mono D.1.hom).1
+    apply (cancel_mono D.obj.hom).1
     exact (CostructuredArrow.w l₁.hom).trans (CostructuredArrow.w l₂.hom).symm
-  obtain ⟨lift⟩ : Nonempty (∀ P : SmallEtale B S hS (idealComplement B S hS Y J).1,
+  obtain ⟨lift⟩ : Nonempty (∀ P : SmallEtale B S hS (idealComplement B S hS Y J).obj,
       pc B S hS Y J P ⟶ D) := ⟨fun P => Classical.choice (hlift P)⟩
   obtain ⟨sec, hsec⟩ : ∃ sec : Fin r → ((restrictToIdealComplement B S hS Y J).obj G).sections,
       ∀ k P, (sec k).val (op P) = (G.val.map (lift P).op).hom (b k) :=
@@ -468,14 +478,14 @@ theorem exists_generic_basis (hZ : B.Contains (⊤_ Scheme.{u}))
   refine ⟨J, r, sec, hJq, ?_, fun P hP => ?_⟩
   · obtain ⟨x⟩ := hDne
     exact ⟨_, hJunit.ge ⟨(pointsEquivScheme B S hS _).symm x, rfl⟩⟩
-  let := chartAlgebra (hF := Y.2) (lift P)
+  let := chartAlgebra (hF := Y.property) (lift P)
   let := chartSectionsModule G (lift P)
   have := chartSections_isScalarTower G (lift P)
-  have hbc : IsBaseChange (chartRing B S hS Y.1 Y.2 (pc B S hS Y J P))
+  have hbc : IsBaseChange (chartRing B S hS Y.obj Y.property (pc B S hS Y J P))
       (chartRestrictLinear G (lift P)) :=
     isBaseChange_of_bijective_liftBaseChange _ (hcart D (pc B S hS Y J P) hDaff hP (lift P))
   let cb := IsBaseChange.basis b hbc
-  have heq : (fun a : Fin r → chartRing B S hS Y.1 Y.2 (pc B S hS Y J P) =>
+  have heq : (fun a : Fin r → chartRing B S hS Y.obj Y.property (pc B S hS Y J P) =>
       ∑ k, a k • (show G.val.obj (op (pc B S hS Y J P)) from (sec k).val (op P))) =
       cb.equivFun.symm := by
     funext a
@@ -495,26 +505,28 @@ every chart of `U` and a map `ψ : ℐ^{⊕ r} ⟶ 𝒢` sending a section `x` o
 Each `s_k` extends to a map `𝒥ⁿᵏ ⟶ 𝒢` by Stacks 07UM, and `ℐ = 𝒥ⁿ` for an exponent `n ≥ 1`
 dominating every `nₖ`. -/
 theorem exists_pi_hom_eq_sum_sections (hZ : B.Contains (⊤_ Scheme.{u}))
-    (Y : AlgebraicSpaces B S hS) (hN : IsNoetherian B S hS hZ Y.1)
-    (J : IdealSheaves B S hS Y.1 Y.2) (hJq : J.toSheafOfModules.IsQuasicoherentOnSite)
-    (G : Modules.{u, u} B S hS Y.1 Y.2) [G.IsQuasicoherentOnSite] (r : ℕ)
+    (Y : AlgebraicSpaces B S hS) (hN : IsNoetherian B S hS hZ Y.obj)
+    (J : IdealSheaves B S hS Y.obj Y.property) (hJq : J.toSheafOfModules.IsQuasicoherentOnSite)
+    (G : Modules.{u, u} B S hS Y.obj Y.property) [G.IsQuasicoherentOnSite] (r : ℕ)
     (sec : Fin r → ((restrictToIdealComplement B S hS Y J).obj G).sections) :
     ∃ I : (SheafOfModules.unit
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)).Submodule,
-      (∀ W : SmallEtale B S hS Y.1, I.obj (op W) = ⊤ → J.obj (op W) = ⊤) ∧
+        (Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS Y.obj Y.property).O)).Submodule,
+      (∀ W : SmallEtale B S hS Y.obj, I.obj (op W) = ⊤ → J.obj (op W) = ⊤) ∧
       I.toSheafOfModules.IsQuasicoherentOnSite ∧
-      (∀ P : SmallEtale B S hS (idealComplement B S hS Y J).1,
+      (∀ P : SmallEtale B S hS (idealComplement B S hS Y J).obj,
         I.obj (op (pc B S hS Y J P)) = ⊤) ∧
-      ∃ ψ : (∏ᶜ fun _ : Fin r => (I.toSheafOfModules : Modules.{u, u} B S hS Y.1 Y.2)) ⟶ G,
-        ∀ (P : SmallEtale B S hS (idealComplement B S hS Y J).1)
+      ∃ ψ : (∏ᶜ fun _ : Fin r => (I.toSheafOfModules : Modules.{u, u} B S hS Y.obj Y.property)) ⟶ G,
+        ∀ (P : SmallEtale B S hS (idealComplement B S hS Y J).obj)
           (x : (∏ᶜ fun _ : Fin r =>
-            (I.toSheafOfModules : Modules.{u, u} B S hS Y.1 Y.2)).val.obj (op (pc B S hS Y J P))),
+            (I.toSheafOfModules : Modules.{u, u} B S hS Y.obj Y.property)).val.obj
+                (op (pc B S hS Y J P))),
           (ψ.val.app (op (pc B S hS Y J P))).hom x = ∑ k, SheafOfModules.unitVal
-            (((Pi.π (fun _ : Fin r => (I.toSheafOfModules : Modules.{u, u} B S hS Y.1 Y.2))
+            (((Pi.π (fun _ : Fin r => (I.toSheafOfModules : Modules.{u, u} B S hS Y.obj Y.property))
                 k).val.app
-              (op (pc B S hS Y J P))).hom x).1 •
+              (op (pc B S hS Y J P))).hom x).val •
                 (show G.val.obj (op (pc B S hS Y J P)) from (sec k).val (op P)) := by
-  have : Fact (HasEtaleLocalProperty B S hS Y.1
+  have : Fact (HasEtaleLocalProperty B S hS Y.obj
       (fun V : Scheme.{u} => IsLocallyNoetherian V)) := ⟨hN.2.2⟩
   choose n φ hφ using fun k => exists_idealPow_hom_eq_section B S hS hZ Y hN J hJq G (sec k)
   have hM : ∃ M : ℕ, ∀ k, n k ≤ M + 1 := by
@@ -524,13 +536,13 @@ theorem exists_pi_hom_eq_sum_sections (hZ : B.Contains (⊤_ Scheme.{u}))
   obtain ⟨M, hnM⟩ := hM
   refine ⟨idealPowSubmodule J (M + 1) _, eq_top_of_idealPowSubmodule_unit_eq_top B S hS Y J M,
     isQuasicoherentOnSite_idealPowModule B S hS Y J _ hZ hN hJq
-      (isCoherent_structureSheaf B S hS Y.1 Y.2) (M + 1),
+      (isCoherent_structureSheaf B S hS Y.obj Y.property) (M + 1),
     fun P => idealPowSubmodule_obj_pc_eq_top B S hS Y J (M + 1) _ P,
     ∑ k, Pi.π _ k ≫ Stacks.SheafOfModules.Submodule.homOfLE
       (idealPowSubmodule_antitone J _ (hnM k)) ≫ φ k, fun P x => ?_⟩
-  have h1 : ∀ k, SheafOfModules.unitOf (1 : chartRing B S hS Y.1 Y.2 (pc B S hS Y J P)) ∈
+  have h1 : ∀ k, SheafOfModules.unitOf (1 : chartRing B S hS Y.obj Y.property (pc B S hS Y J P)) ∈
       (idealPowSubmodule J (n k) (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS Y.1 Y.2).O))).obj (op (pc B S hS Y J P)) := fun k =>
+        (smallEtaleRingedSite B S hS Y.obj Y.property).O))).obj (op (pc B S hS Y J P)) := fun k =>
     mem_idealPowSubmodule_pc B S hS Y J (n k) _ P _
   rw [val_app_sum_pi_π_comp_homOfLE B S hS _ φ (pc B S hS Y J P) h1 x]
   exact Finset.sum_congr rfl fun k _ => congrArg (_ • ·) (hφ k P (h1 k))
@@ -547,16 +559,17 @@ The sections of `AlgebraicGeometry.Space.exists_generic_basis` over `U = Y ∖ V
 affine charts of `U` because the sections form a basis there, hence over all charts of `U`
 (Stacks 04JS); and a chart carrying the unit ideal of `ℐ ⊆ 𝒥` is a chart of `U`. -/
 theorem exists_generic_trivialization (hZ : B.Contains (⊤_ Scheme.{u}))
-    (Y : AlgebraicSpaces B S hS) (hN : IsNoetherian B S hS hZ Y.1)
-    (hred : HasEtaleLocalProperty B S hS Y.1 (fun V : Scheme.{u} => IsReduced V))
-    (hne : Nonempty (points B S hS Y.1))
-    (G : Modules.{u, u} B S hS Y.1 Y.2) (hG : IsCoherent B S hS Y.1 Y.2 G) :
+    (Y : AlgebraicSpaces B S hS) (hN : IsNoetherian B S hS hZ Y.obj)
+    (hred : HasEtaleLocalProperty B S hS Y.obj (fun V : Scheme.{u} => IsReduced V))
+    (hne : Nonempty (points B S hS Y.obj))
+    (G : Modules.{u, u} B S hS Y.obj Y.property) (hG : IsCoherent B S hS Y.obj Y.property G) :
     ∃ I : (SheafOfModules.unit
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)).Submodule,
+        (Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS Y.obj Y.property).O)).Submodule,
       I.toSheafOfModules.IsQuasicoherentOnSite ∧ (idealUnitLocus B S hS Y I).Nonempty ∧
       ∃ (r : ℕ) (ψ : (∏ᶜ fun _ : Fin r =>
-          (I.toSheafOfModules : Modules.{u, u} B S hS Y.1 Y.2)) ⟶ G),
-        ∀ W : SmallEtale B S hS Y.1, I.obj (op W) = ⊤ →
+          (I.toSheafOfModules : Modules.{u, u} B S hS Y.obj Y.property)) ⟶ G),
+        ∀ W : SmallEtale B S hS Y.obj, I.obj (op W) = ⊤ →
           Function.Bijective (ψ.val.app (op W)).hom := by
   have : G.IsQuasicoherentOnSite := hG.toIsQuasicoherentOnSite
   obtain ⟨J, r, sec, hJq, hJne, hbasis⟩ := exists_generic_basis B S hS hZ Y hN hred hne G hG
@@ -564,28 +577,29 @@ theorem exists_generic_trivialization (hZ : B.Contains (⊤_ Scheme.{u}))
   obtain ⟨I, hIJ, hIq, hItop, hrest⟩ := key
   obtain ⟨ψ, hψ⟩ := hrest
   -- bijectivity over every chart of the complement
-  have hall : ∀ P : SmallEtale B S hS (idealComplement B S hS Y J).1,
+  have hall : ∀ P : SmallEtale B S hS (idealComplement B S hS Y J).obj,
       Function.Bijective (ψ.val.app (op (pc B S hS Y J P))).hom := by
     refine SmallEtale.bijective_app_of_bijective_app_of_isAffineChart B S hS
-      (idealComplement B S hS Y J).1 (idealComplement B S hS Y J).2
+      (idealComplement B S hS Y J).obj (idealComplement B S hS Y J).property
       ((restrictToIdealComplement B S hS Y J).map ψ) (fun P hP => ?_)
     let e₁ : (∏ᶜ fun _ : Fin r =>
-        (I.toSheafOfModules : Modules.{u, u} B S hS Y.1 Y.2)).val.obj (op (pc B S hS Y J P)) →
-        (Fin r → chartRing B S hS Y.1 Y.2 (pc B S hS Y J P)) := fun x k =>
+        (I.toSheafOfModules : Modules.{u, u} B S hS Y.obj Y.property)).val.obj (op
+            (pc B S hS Y J P)) →
+        (Fin r → chartRing B S hS Y.obj Y.property (pc B S hS Y J P)) := fun x k =>
       SheafOfModules.unitVal (((Pi.π (fun _ : Fin r =>
-        (I.toSheafOfModules : Modules.{u, u} B S hS Y.1 Y.2)) k).val.app
-          (op (pc B S hS Y J P))).hom x).1
+        (I.toSheafOfModules : Modules.{u, u} B S hS Y.obj Y.property)) k).val.app
+          (op (pc B S hS Y J P))).hom x).val
     have he₁ : Function.Bijective e₁ := by
       have hπ := bijective_pi_π_val_app_fin B S hS
-        (fun _ : Fin r => (I.toSheafOfModules : Modules.{u, u} B S hS Y.1 Y.2))
+        (fun _ : Fin r => (I.toSheafOfModules : Modules.{u, u} B S hS Y.obj Y.property))
         (op (pc B S hS Y J P))
       let ev : (Fin r → I.obj (op (pc B S hS Y J P))) ≃
-          (Fin r → chartRing B S hS Y.1 Y.2 (pc B S hS Y J P)) :=
+          (Fin r → chartRing B S hS Y.obj Y.property (pc B S hS Y J P)) :=
         Equiv.piCongrRight fun _ => Equiv.subtypeUnivEquiv fun z => by
           rw [hItop P]; exact Submodule.mem_top
       exact ev.bijective.comp hπ
     have heq : (ψ.val.app (op (pc B S hS Y J P))).hom =
-        (fun a : Fin r → chartRing B S hS Y.1 Y.2 (pc B S hS Y J P) =>
+        (fun a : Fin r → chartRing B S hS Y.obj Y.property (pc B S hS Y J P) =>
           ∑ k, a k • (show G.val.obj (op (pc B S hS Y J P)) from (sec k).val (op P))) ∘ e₁ := by
       funext x
       exact hψ P x
@@ -599,7 +613,7 @@ theorem exists_generic_trivialization (hZ : B.Contains (⊤_ Scheme.{u}))
     refine ⟨x, V, ?_, hxV⟩
     rw [← hP]
     exact hItop P
-  have hbij : ∀ W : SmallEtale B S hS Y.1, I.obj (op W) = ⊤ →
+  have hbij : ∀ W : SmallEtale B S hS Y.obj, I.obj (op W) = ⊤ →
       Function.Bijective (ψ.val.app (op W)).hom := by
     intro W hW
     exact forall_eq_top_of_forall_pc B S hS Y J

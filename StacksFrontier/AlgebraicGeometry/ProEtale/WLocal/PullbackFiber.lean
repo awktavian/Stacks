@@ -53,38 +53,36 @@ noncomputable def fiber_pullback_snd_homeomorphic_fiber
       { x : X // f x = g t } :=
   let fiberX : TopCat := TopCat.of { x : X // f x = g t }
   let first : fiberX ⟶ X :=
-    TopCat.ofHom ⟨fun x => x.1, continuous_subtype_val⟩
+    TopCat.ofHom ⟨fun x => x.val, continuous_subtypeVal⟩
   let second : fiberX ⟶ T := TopCat.ofHom ⟨fun _ => t, continuous_const⟩
   have compat : first ≫ f = second ≫ g := by
     ext x
-    exact x.2
+    exact x.property
   let lift : fiberX ⟶ pullback f g := pullback.lift first second compat
   let toFun : { y : (pullback f g : TopCat.{u}) // (pullback.snd f g) y = t } →
       { x : X // f x = g t } := fun y =>
-    ⟨pullback.fst f g y.1, by
-      simpa [y.2] using ConcreteCategory.congr_hom (pullback.condition (f := f) (g := g)) y.1⟩
+    ⟨pullback.fst f g y.val, by
+      simpa [y.property] using ConcreteCategory.congr_hom (pullback.condition (f := f) (g := g))
+        y.val⟩
   { toFun := toFun
     invFun := fun x => ⟨lift x, by
-      simpa [lift, second] using
-        ConcreteCategory.congr_hom (pullback.lift_snd first second compat) x⟩
+      simp [lift, second]⟩
     left_inv := fun y => by
       refine Subtype.ext (pullback_point_ext f g _ _ ?_ ?_)
-      · simpa [lift, first, toFun] using
-          ConcreteCategory.congr_hom (pullback.lift_fst first second compat) (toFun y)
-      · simpa [lift, second, y.2] using
-          ConcreteCategory.congr_hom (pullback.lift_snd first second compat) (toFun y)
-    right_inv := fun x => Subtype.ext (by
-      simp [lift, first, toFun])
+      · simp [lift, first, toFun]
+      · simp [lift, second, y.property]
+    right_inv := fun x => Subtype.ext
+      (ConcreteCategory.congr_hom (pullback.lift_fst first second compat) x)
     continuous_toFun :=
-      ((pullback.fst f g).hom.continuous.comp continuous_subtype_val).subtype_mk _
+      ((pullback.fst f g).hom.continuous.comp continuous_subtypeVal).subtype_mk _
     continuous_invFun := lift.hom.continuous.subtype_mk _ }
 
 /-- On points, the canonical fibre homeomorphism is the first projection. -/
 theorem fiber_pullback_snd_homeomorphic_fiber_apply_coe
     {X T Z : TopCat.{u}} (f : X ⟶ Z) (g : T ⟶ Z) (t : T)
     (y : { y : (pullback f g : TopCat.{u}) // (pullback.snd f g) y = t }) :
-    ((fiber_pullback_snd_homeomorphic_fiber f g t) y).1 =
-      (pullback.fst f g) y.1 :=
+    ((fiber_pullback_snd_homeomorphic_fiber f g t) y).val =
+      (pullback.fst f g) y.val :=
   rfl
 
 end AlgebraicGeometry.ProEtale

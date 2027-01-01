@@ -73,8 +73,8 @@ theorem injective_of_injective_on_nonDegenerate
     rw [hxeq]; exact (NatTrans.naturality_apply f f₁.op _).symm ▸ rfl
   have hgx' : f.app _ x' = V.map f₂.op (f.app _ (y₂ : U _⦋m₂⦌)) := by
     rw [hx'eq]; exact (NatTrans.naturality_apply f f₂.op _).symm ▸ rfl
-  have hn₁ : f.app _ (y₁ : U _⦋m₁⦌) ∈ V.nonDegenerate m₁ := ha m₁ _ y₁.2
-  have hn₂ : f.app _ (y₂ : U _⦋m₂⦌) ∈ V.nonDegenerate m₂ := ha m₂ _ y₂.2
+  have hn₁ : f.app _ (y₁ : U _⦋m₁⦌) ∈ V.nonDegenerate m₁ := ha m₁ _ y₁.property
+  have hn₂ : f.app _ (y₂ : U _⦋m₂⦌) ∈ V.nonDegenerate m₂ := ha m₂ _ y₂.property
   set z := f.app _ x with hz
   have hzeq : z = V.map f₁.op (f.app _ (y₁ : U _⦋m₁⦌)) := hgx
   have hzeq' : z = V.map f₂.op (f.app _ (y₂ : U _⦋m₂⦌)) := hxx'.trans hgx'
@@ -88,7 +88,7 @@ theorem injective_of_injective_on_nonDegenerate
   have hgy : f.app _ (y₁ : U _⦋m₁⦌) = f.app _ (y₂ : U _⦋m₁⦌) := by
     have := congrArg Subtype.val hyeq
     simpa using this
-  have hy : (y₁ : U _⦋m₁⦌) = (y₂ : U _⦋m₁⦌) := hb m₁ y₁.2 y₂.2 hgy
+  have hy : (y₁ : U _⦋m₁⦌) = (y₂ : U _⦋m₁⦌) := hb m₁ y₁.property y₂.property hgy
   rw [hxeq, hx'eq, hfeq, hy]
 
 /-- **Stacks 017S** (part 2).
@@ -101,7 +101,7 @@ theorem surjective_of_surjective_on_nonDegenerate
     ∀ (n : ℕ), Function.Surjective (f.app (Opposite.op ⦋n⦌)) := by
   intro n w
   obtain ⟨m, φ, hφ, z, hweq⟩ := V.exists_nonDegenerate w
-  obtain ⟨x, hx, hfx⟩ := hb m z z.2
+  obtain ⟨x, hx, hfx⟩ := hb m z z.property
   refine ⟨U.map φ.op x, ?_⟩
   rw [NatTrans.naturality_apply f φ.op x, hfx, ← hweq]
 

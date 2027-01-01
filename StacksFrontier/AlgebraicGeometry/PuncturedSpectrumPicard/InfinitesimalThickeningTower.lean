@@ -91,7 +91,6 @@ universe u
 namespace Stacks.PuncturedSpectrumPicard
 
 attribute [local implicit_reducible]
-  TopCat.Sheaf
   structureSheafRing
   SheafOfModules.toSheaf
 

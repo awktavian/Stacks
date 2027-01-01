@@ -99,7 +99,7 @@ private lemma prop_pullback_obj_overMap_iff {S T : Scheme.{u}} (U' : S.Opens)
       P ((Over.pullback l).obj X).hom := by
   subst hg
   refine P.arrow_mk_iso_iff (Arrow.isoMk (pullbackCompMonoIso X.hom U'.ι l) (Iso.refl T) ?_)
-  show (pullbackCompMonoIso X.hom U'.ι l).hom ≫ pullback.snd X.hom l =
+  change (pullbackCompMonoIso X.hom U'.ι l).hom ≫ pullback.snd X.hom l =
     pullback.snd (X.hom ≫ U'.ι) (l ≫ U'.ι) ≫ 𝟙 T
   rw [pullbackCompMonoIso_hom_snd, Category.comp_id]
 
@@ -246,7 +246,7 @@ private lemma exists_open_of_descent {S : Scheme.{u}} (s : S) (U' : S.Opens) (hs
   obtain ⟨_, _, _⟩ := hX₁
   obtain ⟨_, _, _⟩ := hX₂
   obtain ⟨g₀, hg₀ι⟩ : ∃ g₀ : (affineOpenNhdsDiagram S s).obj i₀ ⟶ U'.toScheme,
-      g₀ ≫ U'.ι = Scheme.Opens.ι (X := S) i₀.obj.1 :=
+      g₀ ≫ U'.ι = Scheme.Opens.ι (X := S) i₀.obj.val :=
     ⟨S.homOfLE hi₀', S.homOfLE_ι hi₀'⟩
   have hlfp₁ : LocallyOfFinitePresentation ((Over.pullback g₀).obj X₁).hom :=
     inferInstanceAs (LocallyOfFinitePresentation (pullback.snd X₁.hom g₀))
@@ -270,32 +270,33 @@ private lemma exists_open_of_descent {S : Scheme.{u}} (s : S) (U' : S.Opens) (hs
   have hlfpa : LocallyOfFinitePresentation ((Over.pullback g₀).map a).left :=
     locallyOfFinitePresentation_of_comp _ ((Over.pullback g₀).obj X₂).hom
   have hπ : U'.fromSpecStalkOfMem s hsU' =
-      Scheme.Opens.fromSpecStalkOfMem (X := S) i₀.obj.1 s i₀.obj.2 ≫ g₀ :=
+      Scheme.Opens.fromSpecStalkOfMem (X := S) i₀.obj.val s i₀.obj.property ≫ g₀ :=
     (cancel_mono U'.ι).1 (calc
       U'.fromSpecStalkOfMem s hsU' ≫ U'.ι = S.fromSpecStalk s :=
           Scheme.Opens.fromSpecStalkOfMem_ι U' s hsU'
-      _ = Scheme.Opens.fromSpecStalkOfMem (X := S) i₀.obj.1 s i₀.obj.2 ≫
-            Scheme.Opens.ι (X := S) i₀.obj.1 :=
-          (Scheme.Opens.fromSpecStalkOfMem_ι _ s i₀.obj.2).symm
-      _ = Scheme.Opens.fromSpecStalkOfMem (X := S) i₀.obj.1 s i₀.obj.2 ≫ (g₀ ≫ U'.ι) :=
+      _ = Scheme.Opens.fromSpecStalkOfMem (X := S) i₀.obj.val s i₀.obj.property ≫
+            Scheme.Opens.ι (X := S) i₀.obj.val :=
+          (Scheme.Opens.fromSpecStalkOfMem_ι _ s i₀.obj.property).symm
+      _ = Scheme.Opens.fromSpecStalkOfMem (X := S) i₀.obj.val s i₀.obj.property ≫ (g₀ ≫ U'.ι) :=
           congrArg
-            (fun k ↦ Scheme.Opens.fromSpecStalkOfMem (X := S) i₀.obj.1 s i₀.obj.2 ≫ k) hg₀ι.symm
-      _ = (Scheme.Opens.fromSpecStalkOfMem (X := S) i₀.obj.1 s i₀.obj.2 ≫ g₀) ≫ U'.ι :=
+            (fun k ↦ Scheme.Opens.fromSpecStalkOfMem (X := S) i₀.obj.val s i₀.obj.property ≫ k)
+            hg₀ι.symm
+      _ = (Scheme.Opens.fromSpecStalkOfMem (X := S) i₀.obj.val s i₀.obj.property ≫ g₀) ≫ U'.ι :=
           (Category.assoc _ _ _).symm)
   rw [hπ] at hP
   have hlim : P (((Over.pullback ((specStalkCone S s).π.app i₀)).map
       ((Over.pullback g₀).map a)).left) := by
     rw [specStalkCone_π_app]
     exact (P.arrow_mk_iso_iff (overPullbackCompArrowIso g₀
-      (Scheme.Opens.fromSpecStalkOfMem (X := S) i₀.obj.1 s i₀.obj.2) a)).mp hP
+      (Scheme.Opens.fromSpecStalkOfMem (X := S) i₀.obj.val s i₀.obj.property) a)).mp hP
   obtain ⟨i, g, hstage⟩ := hdescend i₀ ((Over.pullback g₀).obj X₁) ((Over.pullback g₀).obj X₂)
     ((Over.pullback g₀).map a) hc₁ hs₁ hc₂ hs₂ hlfpa hlim
-  have hii₀ : i.obj.1 ≤ i₀.obj.1 :=
+  have hii₀ : i.obj.val ≤ i₀.obj.val :=
     (OpenNhds.le_def i.obj i₀.obj).mp (leOfHom ((affineOpenNhds S s).ι.map g))
-  have hiU' : i.obj.1 ≤ U' := hii₀.trans hi₀'
-  refine ⟨i.obj.1, hiU', i.obj.2, ?_⟩
-  have hdg : (affineOpenNhdsDiagram S s).map g ≫ Scheme.Opens.ι (X := S) i₀.obj.1 =
-      Scheme.Opens.ι (X := S) i.obj.1 := by
+  have hiU' : i.obj.val ≤ U' := hii₀.trans hi₀'
+  refine ⟨i.obj.val, hiU', i.obj.property, ?_⟩
+  have hdg : (affineOpenNhdsDiagram S s).map g ≫ Scheme.Opens.ι (X := S) i₀.obj.val =
+      Scheme.Opens.ι (X := S) i.obj.val := by
     rw [affineOpenNhdsDiagram_map]
     exact S.homOfLE_ι _
   have hmap : (affineOpenNhdsDiagram S s).map g ≫ g₀ = S.homOfLE hiU' := by

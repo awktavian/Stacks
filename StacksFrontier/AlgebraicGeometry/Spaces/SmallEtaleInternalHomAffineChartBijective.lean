@@ -168,13 +168,13 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- `AlgebraicGeometry.Space.chartOfTopHomEquiv` is the conjugation it is defined to be, by `rfl`.
 Stated unapplied, which is where the comparison is free; the two codomains are pinned by name,
 for the reason the implementation notes give. -/
-theorem chartOfTopHomEquiv_eq (M N : Modules.{u, u} B S hS X.1 X.2)
-    (V : SmallEtale B S hS X.1) :
+theorem chartOfTopHomEquiv_eq (M N : Modules.{u, u} B S hS X.obj X.property)
+    (V : SmallEtale B S hS X.obj) :
     chartOfTopHomEquiv B S hS X M N V =
       Stacks.Module.homEquivOfSemilinear
         (Q₁ := M.val.obj (op (openChartOfComparison B S hS X V ⊤)))
         (Q₂ := N.val.obj (op (openChartOfComparison B S hS X V ⊤)))
-        (chartRestrict (hF := X.2) (chartOfTopHom B S hS X V))
+        (chartRestrict (hF := X.property) (chartOfTopHom B S hS X V))
         (surjective_chartOfTopChartRestrict B S hS X V)
         ((M.val.map (op (chartOfTopHom B S hS X V))).hom)
         (fun y z => map_add (M.val.map (op (chartOfTopHom B S hS X V))).hom y z)
@@ -188,9 +188,9 @@ theorem chartOfTopHomEquiv_eq (M N : Modules.{u, u} B S hS X.1 X.2)
 
 /-- `AlgebraicGeometry.Space.chartTopHomEquiv` is the conjugation it is defined to be, by `rfl`.
 Stated unapplied, which is where the comparison is free. -/
-theorem chartTopHomEquiv_eq (M N : Modules.{u, u} B S hS X.1 X.2)
+theorem chartTopHomEquiv_eq (M N : Modules.{u, u} B S hS X.obj X.property)
     (hM : M.IsQuasicoherentOnSite) (hN : N.IsQuasicoherentOnSite)
-    (V : SmallEtale B S hS X.1) :
+    (V : SmallEtale B S hS X.obj) :
     chartTopHomEquiv B S hS X M N hM hN V =
       Stacks.Module.homEquivOfSemilinear (chartTopSectionsRingHom B S hS X V)
         (surjective_chartTopSectionsRingHom B S hS X V)
@@ -212,13 +212,13 @@ restriction maps applied through `CategoryTheory.ModuleCat.Hom.hom`, which is th
 hypothesis of `Stacks.Module.homEquivOfSemilinear_eq` takes at
 `AlgebraicGeometry.Space.chartOfTopHomEquiv`. -/
 theorem chartOfTopRestrict_hom_smallEtaleInternalHomChartEvaluation
-    (M N : Modules.{u, u} B S hS X.1 X.2) (V : SmallEtale B S hS X.1)
-    (α : (smallEtaleInternalHom B S hS X.1 X.2 M N).val.obj (op V))
+    (M N : Modules.{u, u} B S hS X.obj X.property) (V : SmallEtale B S hS X.obj)
+    (α : (smallEtaleInternalHom B S hS X.obj X.property M N).val.obj (op V))
     (y : M.val.obj (op V)) :
     (α.app (op (chartOverOfTop B S hS X V))).hom
         ((M.val.map (op (chartOfTopHom B S hS X V))).hom y) =
       (N.val.map (op (chartOfTopHom B S hS X V))).hom
-        (smallEtaleInternalHomChartEvaluation B S hS X.1 X.2 M N V α y) :=
+        (smallEtaleInternalHomChartEvaluation B S hS X.obj X.property M N V α y) :=
   chartOfTopRestrict_smallEtaleInternalHomChartEvaluation B S hS X M N V α y
 
 /-- The global sections of the chart restriction, read through
@@ -226,8 +226,8 @@ theorem chartOfTopRestrict_hom_smallEtaleInternalHomChartEvaluation
 `AlgebraicGeometry.Space.chartSchemeModuleSectionsLinearEquiv` at `⊤` of the one bridge between
 the two spellings of those sections.  This is the step at which the component formula at the
 composite sections identification becomes applicable to the chart-scheme conjugation. -/
-theorem chartTopSectionsFun_eq (M : Modules.{u, u} B S hS X.1 X.2)
-    (hM : M.IsQuasicoherentOnSite) (V : SmallEtale B S hS X.1)
+theorem chartTopSectionsFun_eq (M : Modules.{u, u} B S hS X.obj X.property)
+    (hM : M.IsQuasicoherentOnSite) (V : SmallEtale B S hS X.obj)
     (y : Γ(chartSchemeModule B S hS X M hM V, ⊤)) :
     chartTopSectionsFun B S hS X M hM V y =
       chartSchemeModuleSectionsLinearEquiv B S hS X M hM V ⊤
@@ -238,24 +238,24 @@ theorem chartTopSectionsFun_eq (M : Modules.{u, u} B S hS X.1 X.2)
 restrictions which the Hom-set transport produces from it, across the bridge between the two
 spellings of the global sections. -/
 theorem chartTopModCast_smallEtaleInternalHomAffineChartHomEquiv
-    (M N : Modules.{u, u} B S hS X.1 X.2) (hM : M.IsQuasicoherentOnSite)
-    (hN : N.IsQuasicoherentOnSite) (V : SmallEtale B S hS X.1)
+    (M N : Modules.{u, u} B S hS X.obj X.property) (hM : M.IsQuasicoherentOnSite)
+    (hN : N.IsQuasicoherentOnSite) (V : SmallEtale B S hS X.obj)
     (hV : IsAffine (chartScheme V))
-    (α : (smallEtaleInternalHom B S hS X.1 X.2 M N).val.obj (op V))
+    (α : (smallEtaleInternalHom B S hS X.obj X.property M N).val.obj (op V))
     (y : Γ(chartSchemeModule B S hS X M hM V, ⊤)) :
     chartTopModCast B S hS X N hN V
         (smallEtaleInternalHomAffineChartHomEquiv B S hS X M N hM hN V hV α y) =
       ((chartSchemeModuleHomEquiv B S hS X M N hM hN V
-          (smallEtaleInternalHomChartHomEquiv B S hS X.1 X.2 M N V α)).val.app (op ⊤)).hom
+          (smallEtaleInternalHomChartHomEquiv B S hS X.obj X.property M N V α)).val.app (op ⊤)).hom
         (chartTopModCast B S hS X M hM V y) :=
   rfl
 
 /-- The component of a section of the internal Hom at the chart which `⊤` cuts out, applied to
 the chart-scheme reading of a section, is that component applied to the composite sections
 identification of the bridged section.  The first link of the chart-scheme intertwining. -/
-theorem chartOverOfTop_app_chartTopSectionsFun (M N : Modules.{u, u} B S hS X.1 X.2)
-    (hM : M.IsQuasicoherentOnSite) (V : SmallEtale B S hS X.1)
-    (α : (smallEtaleInternalHom B S hS X.1 X.2 M N).val.obj (op V))
+theorem chartOverOfTop_app_chartTopSectionsFun (M N : Modules.{u, u} B S hS X.obj X.property)
+    (hM : M.IsQuasicoherentOnSite) (V : SmallEtale B S hS X.obj)
+    (α : (smallEtaleInternalHom B S hS X.obj X.property M N).val.obj (op V))
     (y : Γ(chartSchemeModule B S hS X M hM V, ⊤)) :
     (α.app (op (chartOverOfTop B S hS X V))).hom (chartTopSectionsFun B S hS X M hM V y) =
       (α.app (op (chartOverOfTop B S hS X V))).hom
@@ -268,14 +268,15 @@ theorem chartOverOfTop_app_chartTopSectionsFun (M N : Modules.{u, u} B S hS X.1 
 morphism is the chart-scheme reading of the affine-chart reading.  The last link of the
 chart-scheme intertwining. -/
 theorem chartSchemeModuleSectionsLinearEquiv_top_eq_chartTopSectionsFun
-    (M N : Modules.{u, u} B S hS X.1 X.2) (hM : M.IsQuasicoherentOnSite)
-    (hN : N.IsQuasicoherentOnSite) (V : SmallEtale B S hS X.1)
+    (M N : Modules.{u, u} B S hS X.obj X.property) (hM : M.IsQuasicoherentOnSite)
+    (hN : N.IsQuasicoherentOnSite) (V : SmallEtale B S hS X.obj)
     (hV : IsAffine (chartScheme V))
-    (α : (smallEtaleInternalHom B S hS X.1 X.2 M N).val.obj (op V))
+    (α : (smallEtaleInternalHom B S hS X.obj X.property M N).val.obj (op V))
     (y : Γ(chartSchemeModule B S hS X M hM V, ⊤)) :
     chartSchemeModuleSectionsLinearEquiv B S hS X N hN V ⊤
         (((chartSchemeModuleHomEquiv B S hS X M N hM hN V
-            (smallEtaleInternalHomChartHomEquiv B S hS X.1 X.2 M N V α)).val.app (op ⊤)).hom
+            (smallEtaleInternalHomChartHomEquiv B S hS X.obj X.property M N V α)).val.app
+                (op ⊤)).hom
           (chartTopModCast B S hS X M hM V y)) =
       chartTopSectionsFun B S hS X N hN V
         (smallEtaleInternalHomAffineChartHomEquiv B S hS X M N hM hN V hV α y) :=
@@ -294,12 +295,13 @@ The chart is bound at the spelling `(smallEtaleRingedSite … ).C` and not at
 `CategoryTheory.Category.{u, u + 1} (Over V)` and neither the `(Over V)ᵒᵖ` argument nor the
 `.val.app` of the transported morphism elaborates. -/
 theorem smallEtaleInternalHomChartHomEquiv_val_app_chartOverOfTop
-    (M N : Modules.{u, u} B S hS X.1 X.2) (V : (smallEtaleRingedSite B S hS X.1 X.2).C)
-    (α : (smallEtaleInternalHom B S hS X.1 X.2 M N).val.obj (op V)) :
-    (smallEtaleInternalHomChartHomEquiv B S hS X.1 X.2 M N V α).val.app
+    (M N : Modules.{u, u} B S hS X.obj
+        X.property) (V : (smallEtaleRingedSite B S hS X.obj X.property).C)
+    (α : (smallEtaleInternalHom B S hS X.obj X.property M N).val.obj (op V)) :
+    (smallEtaleInternalHomChartHomEquiv B S hS X.obj X.property M N V α).val.app
         (op (openChartOfComparisonOver B S hS X V ⊤)) =
       α.app (op (chartOverOfTop B S hS X V)) :=
-  smallEtaleInternalHomChartHomEquiv_val_app B S hS X.1 X.2 M N V α
+  smallEtaleInternalHomChartHomEquiv_val_app B S hS X.obj X.property M N V α
     (op (chartOverOfTop B S hS X V))
 
 
@@ -319,11 +321,11 @@ It is the bridge the implementation notes call for: a once-and-never-reused carr
 comparison between the two spellings, so that the comparison is made here, where both types are
 written out and nothing else is going on, and never inside another application.  Both conjugates
 of the change of coordinates are shown to be *this* linear map. -/
-def chartOverOfTopEvaluation (M N : Modules.{u, u} B S hS X.1 X.2)
-    (V : SmallEtale B S hS X.1)
-    (α : (smallEtaleInternalHom B S hS X.1 X.2 M N).val.obj (op V)) :
+def chartOverOfTopEvaluation (M N : Modules.{u, u} B S hS X.obj X.property)
+    (V : SmallEtale B S hS X.obj)
+    (α : (smallEtaleInternalHom B S hS X.obj X.property M N).val.obj (op V)) :
     M.val.obj (op (openChartOfComparison B S hS X V ⊤)) →ₗ[
-        chartRing B S hS X.1 X.2 (openChartOfComparison B S hS X V ⊤)]
+        chartRing B S hS X.obj X.property (openChartOfComparison B S hS X V ⊤)]
       N.val.obj (op (openChartOfComparison B S hS X V ⊤)) :=
   (α.app (op (chartOverOfTop B S hS X V))).hom
 
@@ -334,8 +336,8 @@ identity.
 
 This is the second bridge, for the *elements* which the first one's linear map is applied to;
 compare `AlgebraicGeometry.Space.chartTopModCast`. -/
-def chartTopSectionsModCast (M : Modules.{u, u} B S hS X.1 X.2)
-    (_hM : M.IsQuasicoherentOnSite) (V : SmallEtale B S hS X.1) :
+def chartTopSectionsModCast (M : Modules.{u, u} B S hS X.obj X.property)
+    (_hM : M.IsQuasicoherentOnSite) (V : SmallEtale B S hS X.obj) :
     (ModuleCat.restrictScalars (chartSectionsRingHom B S hS X V ⊤)).obj
         (M.val.obj (op (openChartOfComparison B S hS X V ⊤))) →
       M.val.obj (op (openChartOfComparison B S hS X V ⊤)) := id
@@ -344,8 +346,9 @@ def chartTopSectionsModCast (M : Modules.{u, u} B S hS X.1 X.2)
 `AlgebraicGeometry.Space.chartTopSectionsFunVal`, are the composite sections identification at `⊤`
 across the bridge for the restriction of scalars.  By `rfl`: that is how
 `AlgebraicGeometry.Space.chartTopSectionsFunVal` is defined. -/
-theorem chartTopSectionsFunVal_eq_chartTopSectionsModCast (M : Modules.{u, u} B S hS X.1 X.2)
-    (hM : M.IsQuasicoherentOnSite) (V : SmallEtale B S hS X.1)
+theorem chartTopSectionsFunVal_eq_chartTopSectionsModCast (M : Modules.{u, u} B S hS X.obj
+    X.property)
+    (hM : M.IsQuasicoherentOnSite) (V : SmallEtale B S hS X.obj)
     (x : (chartSchemeModule B S hS X M hM V).val.obj (op ⊤)) :
     chartTopSectionsFunVal B S hS X M hM V x =
       chartTopSectionsModCast B S hS X M hM V
@@ -364,13 +367,13 @@ The chart is bound at the spelling `(smallEtaleRingedSite … ).C`, as it is for
 `CategoryTheory.Category.{u, u + 1} (Over V)` and the `(Over V)ᵒᵖ` argument of `.val.app` does not
 elaborate. -/
 theorem chartOverOfTopEvaluation_chartTopSectionsModCast
-    (M N : Modules.{u, u} B S hS X.1 X.2) (hM : M.IsQuasicoherentOnSite)
-    (V : (smallEtaleRingedSite B S hS X.1 X.2).C)
-    (α : (smallEtaleInternalHom B S hS X.1 X.2 M N).val.obj (op V))
+    (M N : Modules.{u, u} B S hS X.obj X.property) (hM : M.IsQuasicoherentOnSite)
+    (V : (smallEtaleRingedSite B S hS X.obj X.property).C)
+    (α : (smallEtaleInternalHom B S hS X.obj X.property M N).val.obj (op V))
     (z : (ModuleCat.restrictScalars (chartSectionsRingHom B S hS X V ⊤)).obj
         (M.val.obj (op (openChartOfComparison B S hS X V ⊤)))) :
     chartOverOfTopEvaluation B S hS X M N V α (chartTopSectionsModCast B S hS X M hM V z) =
-      ((smallEtaleInternalHomChartHomEquiv B S hS X.1 X.2 M N V α).val.app
+      ((smallEtaleInternalHomChartHomEquiv B S hS X.obj X.property M N V α).val.app
         (op (openChartOfComparisonOver B S hS X V ⊤))).hom z :=
   rfl
 
@@ -392,20 +395,21 @@ bridges above.  Neither of the two spellings is compared with the other here: th
 already been made, once, in
 `AlgebraicGeometry.Space.chartOverOfTopEvaluation_chartTopSectionsModCast`. -/
 theorem smallEtaleInternalHomChartHomEquiv_chartTopSectionsFunVal
-    (M N : Modules.{u, u} B S hS X.1 X.2) (hM : M.IsQuasicoherentOnSite)
-    (hN : N.IsQuasicoherentOnSite) (V : (smallEtaleRingedSite B S hS X.1 X.2).C)
-    (α : (smallEtaleInternalHom B S hS X.1 X.2 M N).val.obj (op V))
+    (M N : Modules.{u, u} B S hS X.obj X.property) (hM : M.IsQuasicoherentOnSite)
+    (hN : N.IsQuasicoherentOnSite) (V : (smallEtaleRingedSite B S hS X.obj X.property).C)
+    (α : (smallEtaleInternalHom B S hS X.obj X.property M N).val.obj (op V))
     (x : (chartSchemeModule B S hS X M hM V).val.obj (op ⊤)) :
     chartOverOfTopEvaluation B S hS X M N V α (chartTopSectionsFunVal B S hS X M hM V x) =
       chartTopSectionsFunVal B S hS X N hN V
         (((chartSchemeModuleHomEquiv B S hS X M N hM hN V
-            (smallEtaleInternalHomChartHomEquiv B S hS X.1 X.2 M N V α)).val.app (op ⊤)).hom x) :=
+            (smallEtaleInternalHomChartHomEquiv B S hS X.obj X.property M N V α)).val.app
+                (op ⊤)).hom x) :=
   ((congrArg (fun y => chartOverOfTopEvaluation B S hS X M N V α y)
           (chartTopSectionsFunVal_eq_chartTopSectionsModCast B S hS X M hM V x)).trans
       ((chartOverOfTopEvaluation_chartTopSectionsModCast B S hS X M N hM V α
             (chartSchemeModuleSectionsLinearEquiv B S hS X M hM V ⊤ x)).trans
         (chartSchemeModuleSectionsLinearEquiv_chartSchemeModuleHomEquiv_apply B S hS X M N hM hN V
-          (smallEtaleInternalHomChartHomEquiv B S hS X.1 X.2 M N V α) ⊤ x).symm)).trans
+          (smallEtaleInternalHomChartHomEquiv B S hS X.obj X.property M N V α) ⊤ x).symm)).trans
     (chartTopSectionsFunVal_eq_chartTopSectionsModCast B S hS X N hN V _).symm
 
 /-- `AlgebraicGeometry.Space.smallEtaleInternalHomChartHomEquiv_chartTopSectionsFunVal` with the
@@ -413,24 +417,25 @@ chart bound at `AlgebraicGeometry.Space.SmallEtale`, which is where the rest of 
 coordinates is stated.  Only the *statement* of the previous one needs the other binding; applying
 it needs no instance at all. -/
 theorem chartOverOfTopEvaluation_chartTopSectionsFunVal
-    (M N : Modules.{u, u} B S hS X.1 X.2) (hM : M.IsQuasicoherentOnSite)
-    (hN : N.IsQuasicoherentOnSite) (V : SmallEtale B S hS X.1)
-    (α : (smallEtaleInternalHom B S hS X.1 X.2 M N).val.obj (op V))
+    (M N : Modules.{u, u} B S hS X.obj X.property) (hM : M.IsQuasicoherentOnSite)
+    (hN : N.IsQuasicoherentOnSite) (V : SmallEtale B S hS X.obj)
+    (α : (smallEtaleInternalHom B S hS X.obj X.property M N).val.obj (op V))
     (x : (chartSchemeModule B S hS X M hM V).val.obj (op ⊤)) :
     chartOverOfTopEvaluation B S hS X M N V α (chartTopSectionsFunVal B S hS X M hM V x) =
       chartTopSectionsFunVal B S hS X N hN V
         (((chartSchemeModuleHomEquiv B S hS X M N hM hN V
-            (smallEtaleInternalHomChartHomEquiv B S hS X.1 X.2 M N V α)).val.app (op ⊤)).hom x) :=
+            (smallEtaleInternalHomChartHomEquiv B S hS X.obj X.property M N V α)).val.app
+                (op ⊤)).hom x) :=
   smallEtaleInternalHomChartHomEquiv_chartTopSectionsFunVal B S hS X M N hM hN V α x
 
 /-- **The chart-scheme intertwining**, at the spelling that conjugation is semilinear over: the
 component at the chart which `⊤` cuts out carries the global sections of the chart restriction of
 `M` to those of `N`, as the affine-chart reading of the section prescribes.  **This is the whole
 hypothesis the chart-scheme side needs.** -/
-theorem chartOverOfTopEvaluation_chartTopSectionsFun (M N : Modules.{u, u} B S hS X.1 X.2)
+theorem chartOverOfTopEvaluation_chartTopSectionsFun (M N : Modules.{u, u} B S hS X.obj X.property)
     (hM : M.IsQuasicoherentOnSite) (hN : N.IsQuasicoherentOnSite)
-    (V : SmallEtale B S hS X.1) (hV : IsAffine (chartScheme V))
-    (α : (smallEtaleInternalHom B S hS X.1 X.2 M N).val.obj (op V))
+    (V : SmallEtale B S hS X.obj) (hV : IsAffine (chartScheme V))
+    (α : (smallEtaleInternalHom B S hS X.obj X.property M N).val.obj (op V))
     (y : Γ(chartSchemeModule B S hS X M hM V, ⊤)) :
     chartOverOfTopEvaluation B S hS X M N V α (chartTopSectionsFun B S hS X M hM V y) =
       chartTopSectionsFun B S hS X N hN V
@@ -445,22 +450,22 @@ theorem chartOverOfTopEvaluation_chartTopSectionsFun (M N : Modules.{u, u} B S h
 /-- **The `V`-side conjugate of the affine-chart reading is the component at the chart which `⊤`
 cuts out.** -/
 theorem chartOfTopHomEquiv_smallEtaleInternalHomChartEvaluation
-    (M N : Modules.{u, u} B S hS X.1 X.2) (V : SmallEtale B S hS X.1)
-    (α : (smallEtaleInternalHom B S hS X.1 X.2 M N).val.obj (op V)) :
+    (M N : Modules.{u, u} B S hS X.obj X.property) (V : SmallEtale B S hS X.obj)
+    (α : (smallEtaleInternalHom B S hS X.obj X.property M N).val.obj (op V)) :
     chartOfTopHomEquiv B S hS X M N V
-        (smallEtaleInternalHomChartEvaluation B S hS X.1 X.2 M N V α) =
+        (smallEtaleInternalHomChartEvaluation B S hS X.obj X.property M N V α) =
       chartOverOfTopEvaluation B S hS X M N V α :=
   Stacks.Module.eq_of_homEquivOfSemilinear_eq (chartOfTopHomEquiv_eq B S hS X M N V)
-    (smallEtaleInternalHomChartEvaluation B S hS X.1 X.2 M N V α)
+    (smallEtaleInternalHomChartEvaluation B S hS X.obj X.property M N V α)
     (chartOverOfTopEvaluation B S hS X M N V α)
     (chartOfTopRestrict_hom_smallEtaleInternalHomChartEvaluation B S hS X M N V α)
 
 /-- **The chart-scheme conjugate of the affine-chart reading is the same component.** -/
 theorem chartTopHomEquiv_smallEtaleInternalHomAffineChartHomEquiv
-    (M N : Modules.{u, u} B S hS X.1 X.2) (hM : M.IsQuasicoherentOnSite)
-    (hN : N.IsQuasicoherentOnSite) (V : SmallEtale B S hS X.1)
+    (M N : Modules.{u, u} B S hS X.obj X.property) (hM : M.IsQuasicoherentOnSite)
+    (hN : N.IsQuasicoherentOnSite) (V : SmallEtale B S hS X.obj)
     (hV : IsAffine (chartScheme V))
-    (α : (smallEtaleInternalHom B S hS X.1 X.2 M N).val.obj (op V)) :
+    (α : (smallEtaleInternalHom B S hS X.obj X.property M N).val.obj (op V)) :
     chartTopHomEquiv B S hS X M N hM hN V
         (smallEtaleInternalHomAffineChartHomEquiv B S hS X M N hM hN V hV α) =
       chartOverOfTopEvaluation B S hS X M N V α :=
@@ -472,11 +477,11 @@ theorem chartTopHomEquiv_smallEtaleInternalHomAffineChartHomEquiv
 /-- **The change of coordinates, carried out**: over an étale chart whose scheme is affine, the
 reading of a section of `𝓗om_{𝒪_X}(M, N)` as a `𝒪_X(V)`-linear map `M(V) → N(V)` is the
 affine-chart identification of the sections, conjugated by the two halves. -/
-theorem smallEtaleInternalHomChartEvaluation_eq (M N : Modules.{u, u} B S hS X.1 X.2)
+theorem smallEtaleInternalHomChartEvaluation_eq (M N : Modules.{u, u} B S hS X.obj X.property)
     (hM : M.IsQuasicoherentOnSite) (hN : N.IsQuasicoherentOnSite)
-    (V : SmallEtale B S hS X.1) (hV : IsAffine (chartScheme V))
-    (α : (smallEtaleInternalHom B S hS X.1 X.2 M N).val.obj (op V)) :
-    smallEtaleInternalHomChartEvaluation B S hS X.1 X.2 M N V α =
+    (V : SmallEtale B S hS X.obj) (hV : IsAffine (chartScheme V))
+    (α : (smallEtaleInternalHom B S hS X.obj X.property M N).val.obj (op V)) :
+    smallEtaleInternalHomChartEvaluation B S hS X.obj X.property M N V α =
       (chartOfTopHomEquiv B S hS X M N V).symm
         (chartTopHomEquiv B S hS X M N hM hN V
           (smallEtaleInternalHomAffineChartHomEquiv B S hS X M N hM hN V hV α)) :=
@@ -493,10 +498,11 @@ By `AlgebraicGeometry.Space.smallEtaleInternalHomChartEvaluation_eq` the reading
 of three bijections — the affine-chart identification of the sections and the two halves of the
 change of coordinates — so it is one itself.  The affineness of the chart enters only through the
 first, where it is `Stacks.Algebraization.sectionsTop_bijective`. -/
-theorem bijective_smallEtaleInternalHomChartEvaluation (M N : Modules.{u, u} B S hS X.1 X.2)
+theorem bijective_smallEtaleInternalHomChartEvaluation (M N : Modules.{u, u} B S hS X.obj
+    X.property)
     (hM : M.IsQuasicoherentOnSite) (hN : N.IsQuasicoherentOnSite)
-    (V : SmallEtale B S hS X.1) (hV : IsAffine (chartScheme V)) :
-    Function.Bijective (smallEtaleInternalHomChartEvaluation B S hS X.1 X.2 M N V) := by
+    (V : SmallEtale B S hS X.obj) (hV : IsAffine (chartScheme V)) :
+    Function.Bijective (smallEtaleInternalHomChartEvaluation B S hS X.obj X.property M N V) := by
   rw [funext (smallEtaleInternalHomChartEvaluation_eq B S hS X M N hM hN V hV)]
   exact (chartOfTopHomEquiv B S hS X M N V).symm.bijective.comp
     ((chartTopHomEquiv B S hS X M N hM hN V).bijective.comp

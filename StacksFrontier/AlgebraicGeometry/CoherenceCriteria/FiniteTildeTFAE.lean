@@ -159,8 +159,8 @@ private noncomputable def bindLocalGeneratorsData {C : Type u} [Category.{u} C]
       (Over.iteratedSliceEquiv ((D ij.1).X ij.2))
       (S := (R.over (Xc ij.1)).over ((D ij.1).X ij.2))
       (R := R.over ((D ij.1).X ij.2).left) (𝟙 _) (𝟙 _)
-      (by ext : 2; exact R.1.map_id _)
-      (by ext : 2; exact R.1.map_id _)
+      (by ext : 2; exact R.obj.map_id _)
+      (by ext : 2; exact R.obj.map_id _)
     have : e.inverse.IsEquivalence := e.isEquivalence_inverse
     have : PreservesColimitsOfSize.{u, u} e.inverse := inferInstance
     let g : (e.inverse.obj ((M.over (Xc ij.1)).over ((D ij.1).X ij.2))).GeneratingSections :=
@@ -343,11 +343,11 @@ private theorem kernel_toUnit_finiteType (X : Scheme.{u}) [IsLocallyNoetherian X
     (φ : SheafOfModules.free (R := X.ringCatSheaf) I ⟶
       SheafOfModules.unit X.ringCatSheaf) : (kernel φ).IsFiniteType := by
   obtain ⟨S, hS, hcov⟩ := Opens.isBasis_iff_cover.mp X.isBasis_affineOpens ⊤
-  let U : S → X.Opens := fun i ↦ i.1
+  let U : S → X.Opens := fun i ↦ i.val
   have cov : IsOpenCover U := (sSup_eq_iSup' S).symm.trans hcov.symm
   apply finiteType_of_cover (kernel φ) U cov
   intro i
-  have : IsAffine (U i).toScheme := hS i.2
+  have : IsAffine (U i).toScheme := hS i.property
   exact restrict_kernel_finiteType (U i).ι φ (kernel_toUnit_finiteType_affine (U i).toScheme)
 
 private alias unit_isCoherent := Stacks.AlgebraicGeometry.CoherentTFAE.isCoherent_unit
@@ -394,8 +394,8 @@ theorem coherent_tfae (X : Scheme.{u}) [IsLocallyNoetherian X]
   tfae_have 4 → 5 := by
     intro h
     obtain ⟨S, hS, hcov⟩ := Opens.isBasis_iff_cover.mp X.isBasis_affineOpens ⊤
-    exact ⟨S, fun i ↦ i.1, (sSup_eq_iSup' S).symm.trans hcov.symm,
-      fun i ↦ ⟨hS i.2, h i.1 (hS i.2)⟩⟩
+    exact ⟨S, fun i ↦ i.val, (sSup_eq_iSup' S).symm.trans hcov.symm,
+      fun i ↦ ⟨hS i.property, h i.val (hS i.property)⟩⟩
   tfae_have 5 → 3 := by
     rintro ⟨ι, U, hcov, h⟩
     apply finitePresentation_of_cover F U hcov

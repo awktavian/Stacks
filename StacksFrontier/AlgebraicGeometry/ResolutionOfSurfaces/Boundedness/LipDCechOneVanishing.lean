@@ -99,9 +99,7 @@ def ι₀Cochain (I : InjectiveResolution (SheafOfModules.unit R)) {J : Type u} 
     CechCochains.inter (X := TopCat.of T) V i ≤ V (i 0) ⊓ V (i 1))).app _
       ((secF R _).map (ι₀ I) (q (i 0) (i 1)))
 
-omit [HasSheafify (Opens.grothendieckTopology T) AddCommGrpCat.{u}]
-  [(Opens.grothendieckTopology T).WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [EnoughInjectives (SheafOfModules.{u} R)] in
+omit [EnoughInjectives (SheafOfModules.{u} R)] in
 /-- Restricting `ι₀Cochain` is restricting the original family, then mapping it to `I⁰`. -/
 theorem secRestrict_app_ι₀Cochain (I : InjectiveResolution (SheafOfModules.unit R))
     {J : Type u} (V : J → Opens T) (q : ∀ a b, (secF R (V a ⊓ V b)).obj (SheafOfModules.unit R))
@@ -113,9 +111,7 @@ theorem secRestrict_app_ι₀Cochain (I : InjectiveResolution (SheafOfModules.un
   simp only [ι₀Cochain]
   rw [secRestrict_app_comp, secRestrict_app_map]
 
-omit [HasSheafify (Opens.grothendieckTopology T) AddCommGrpCat.{u}]
-  [(Opens.grothendieckTopology T).WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [EnoughInjectives (SheafOfModules.{u} R)] in
+omit [EnoughInjectives (SheafOfModules.{u} R)] in
 /-- The image in `I⁰` of a cocycle of the unit module is a Čech cocycle. -/
 theorem cechD_ι₀Cochain (I : InjectiveResolution (SheafOfModules.unit R))
     {J : Type u} (V : J → Opens T)
@@ -155,9 +151,7 @@ theorem cechD_ι₀Cochain (I : InjectiveResolution (SheafOfModules.unit R))
   simp only [Fin.val_zero, Fin.val_one, Fin.val_two, pow_zero, pow_one, neg_one_sq]
   abel
 
-omit [HasSheafify (Opens.grothendieckTopology T) AddCommGrpCat.{u}]
-  [(Opens.grothendieckTopology T).WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [EnoughInjectives (SheafOfModules.{u} R)] in
+omit [EnoughInjectives (SheafOfModules.{u} R)] in
 /-- **Step 1: the image of the cocycle in `I⁰` is a Čech coboundary**, because the underlying
 abelian sheaf of the injective module `I⁰` is flasque. -/
 theorem exists_sub_eq_ι₀_of_cocycle (I : InjectiveResolution (SheafOfModules.unit R))
@@ -203,9 +197,7 @@ theorem exists_sub_eq_ι₀_of_cocycle (I : InjectiveResolution (SheafOfModules.
     e01 1 a (by funext k; fin_cases k; rfl) inf_le_left, e23 a inf_le_left, e23 c inf_le_right]
   abel
 
-omit [HasSheafify (Opens.grothendieckTopology T) AddCommGrpCat.{u}]
-  [(Opens.grothendieckTopology T).WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [EnoughInjectives (SheafOfModules.{u} R)] in
+omit [EnoughInjectives (SheafOfModules.{u} R)] in
 /-- **Step 2: the differentials of the primitives in `I⁰` glue to a global cocycle of `I¹`.** -/
 theorem exists_glue_d_of_sub_eq_ι₀ (I : InjectiveResolution (SheafOfModules.unit R))
     {J : Type u} (V : J → Opens T) (hV : ∀ x, ∃ j, x ∈ V j)

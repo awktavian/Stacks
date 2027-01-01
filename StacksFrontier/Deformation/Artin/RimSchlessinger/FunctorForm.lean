@@ -206,7 +206,7 @@ theorem pullbackFunctor_obj_eq (c : (Stack.fibredCategory B S hS F).val.p.Choice
     {V U : BigFppfOver B S hS} (f : V ⟶ U) (t : F.obj (op U)) :
     (c.pullbackFunctor f).obj (fibredCategoryFiberMk t) =
       fibredCategoryFiberMk (F.map f.op t) :=
-  fiberMk_eq_of_isHomLift f t ((c.pullbackFunctor f).obj (fibredCategoryFiberMk t)).2
+  fiberMk_eq_of_isHomLift f t ((c.pullbackFunctor f).obj (fibredCategoryFiberMk t)).property
     (c.map f (fibredCategoryFiberMk t))
     (c.isStronglyCartesian f (fibredCategoryFiberMk t)).toIsHomLift
 

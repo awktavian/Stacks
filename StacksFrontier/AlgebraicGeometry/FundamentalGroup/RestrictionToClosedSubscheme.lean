@@ -95,13 +95,13 @@ private def pullbackSectionEquiv {X T Z : Scheme.{u}} (U : FiniteEtaleOver X) (g
     {σ : Z ⟶ ((finiteEtaleBaseChange g).obj U).left //
         σ ≫ ((finiteEtaleBaseChange g).obj U).hom = h} ≃
       {s : Z ⟶ U.left // s ≫ U.hom = k} where
-  toFun σ := ⟨σ.1 ≫ finiteEtaleBaseChangeProj g U, by
-    rw [Category.assoc, finiteEtaleBaseChangeProj_comp_hom, ← Category.assoc, σ.2]
+  toFun σ := ⟨σ.val ≫ finiteEtaleBaseChangeProj g U, by
+    rw [Category.assoc, finiteEtaleBaseChangeProj_comp_hom, ← Category.assoc, σ.property]
     exact hk⟩
-  invFun s := ⟨baseChangeLift U g (show s.1 ≫ U.hom = h ≫ g by rw [s.2, hk]),
+  invFun s := ⟨baseChangeLift U g (show s.val ≫ U.hom = h ≫ g by rw [s.property, hk]),
     baseChangeLift_hom _ _ _⟩
   left_inv σ := Subtype.ext (finiteEtaleBaseChangeProj_hom_ext g U
-    (by rw [baseChangeLift_proj]) (by rw [baseChangeLift_hom, σ.2]))
+    (by rw [baseChangeLift_proj]) (by rw [baseChangeLift_hom, σ.property]))
   right_inv s := Subtype.ext (baseChangeLift_proj _ _ _)
 
 /-- The morphism of base-changed covers along `j` determined by a section of `V` over `j`, with
@@ -154,56 +154,58 @@ public theorem bijective_restrictSection_of_fullyFaithful {X T Y : Scheme.{u}} (
     (j : Y ⟶ T) (k : Y ⟶ X) (hk : j ≫ g = k)
     (hj : (finiteEtaleBaseChange j).FullyFaithful) (U : FiniteEtaleOver X) :
     Function.Bijective (fun s : {s : T ⟶ U.left // s ≫ U.hom = g} =>
-      (⟨j ≫ s.1, by rw [Category.assoc, s.2, hk]⟩ : {t : Y ⟶ U.left // t ≫ U.hom = k})) := by
+      (⟨j ≫ s.val,
+          by rw [Category.assoc, s.property, hk]⟩ : {t : Y ⟶ U.left // t ≫ U.hom = k})) := by
   have hepi : Epi (((finiteEtaleBaseChange j).obj (selfFiniteEtaleOver T)).hom) := by
     have := isIso_selfFiniteEtaleOver_baseChange_hom j
     infer_instance
   have hbase : ∀ V : FiniteEtaleOver T, Function.Bijective
       (fun σ : {σ : T ⟶ V.left // σ ≫ V.hom = 𝟙 T} =>
-        (⟨j ≫ σ.1, by rw [Category.assoc, σ.2, Category.comp_id]⟩ :
+        (⟨j ≫ σ.val, by rw [Category.assoc, σ.property, Category.comp_id]⟩ :
           {τ : Y ⟶ V.left // τ ≫ V.hom = j})) := by
     intro V
     refine ⟨?_, ?_⟩
     · intro σ₁ σ₂ hσ
-      have hv : j ≫ σ₁.1 = j ≫ σ₂.1 := congrArg Subtype.val hσ
+      have hv : j ≫ σ₁.val = j ≫ σ₂.val := congrArg Subtype.val hσ
       have hmap : (finiteEtaleBaseChange j).map
-            (MorphismProperty.Over.homMk σ₁.1 σ₁.2 : selfFiniteEtaleOver T ⟶ V)
+            (MorphismProperty.Over.homMk σ₁.val σ₁.property : selfFiniteEtaleOver T ⟶ V)
           = (finiteEtaleBaseChange j).map
-            (MorphismProperty.Over.homMk σ₂.1 σ₂.2 : selfFiniteEtaleOver T ⟶ V) := by
+            (MorphismProperty.Over.homMk σ₂.val σ₂.property : selfFiniteEtaleOver T ⟶ V) := by
         refine finiteEtaleOver_hom_ext j ?_
         rw [finiteEtaleBaseChangeProj_naturality, finiteEtaleBaseChangeProj_naturality]
-        show finiteEtaleBaseChangeProj j (selfFiniteEtaleOver T) ≫ σ₁.1
-          = finiteEtaleBaseChangeProj j (selfFiniteEtaleOver T) ≫ σ₂.1
+        change finiteEtaleBaseChangeProj j (selfFiniteEtaleOver T) ≫ σ₁.val
+          = finiteEtaleBaseChangeProj j (selfFiniteEtaleOver T) ≫ σ₂.val
         rw [selfFiniteEtaleOver_baseChange_proj_comp,
           selfFiniteEtaleOver_baseChange_proj_comp, hv]
       exact Subtype.ext (congrArg (fun m => m.left) (hj.map_injective hmap))
     · intro τ
-      refine ⟨⟨(hj.preimage (baseChangeSelfHom j V τ.2)).left,
-        (MorphismProperty.Over.w (hj.preimage (baseChangeSelfHom j V τ.2))).trans
+      refine ⟨⟨(hj.preimage (baseChangeSelfHom j V τ.property)).left,
+        (MorphismProperty.Over.w (hj.preimage (baseChangeSelfHom j V τ.property))).trans
           (selfFiniteEtaleOver_hom T)⟩, ?_⟩
       refine Subtype.ext ?_
-      show j ≫ (hj.preimage (baseChangeSelfHom j V τ.2)).left = τ.1
+      change j ≫ (hj.preimage (baseChangeSelfHom j V τ.property)).left = τ.val
       have hkey : finiteEtaleBaseChangeProj j (selfFiniteEtaleOver T) ≫
-            (hj.preimage (baseChangeSelfHom j V τ.2)).left
-          = ((finiteEtaleBaseChange j).obj (selfFiniteEtaleOver T)).hom ≫ τ.1 := by
-        rw [← finiteEtaleBaseChangeProj_naturality j (hj.preimage (baseChangeSelfHom j V τ.2)),
+            (hj.preimage (baseChangeSelfHom j V τ.property)).left
+          = ((finiteEtaleBaseChange j).obj (selfFiniteEtaleOver T)).hom ≫ τ.val := by
+        rw [← finiteEtaleBaseChangeProj_naturality j
+            (hj.preimage (baseChangeSelfHom j V τ.property)),
           hj.map_preimage]
-        exact baseChangeSelfHom_left_proj j V τ.2
+        exact baseChangeSelfHom_left_proj j V τ.property
       refine (cancel_epi (((finiteEtaleBaseChange j).obj (selfFiniteEtaleOver T)).hom)).mp ?_
       exact (selfFiniteEtaleOver_baseChange_proj_comp j
-        (hj.preimage (baseChangeSelfHom j V τ.2)).left).symm.trans hkey
+        (hj.preimage (baseChangeSelfHom j V τ.property)).left).symm.trans hkey
   have key : (fun s : {s : T ⟶ U.left // s ≫ U.hom = g} =>
-        (⟨j ≫ s.1, by rw [Category.assoc, s.2, hk]⟩ :
+        (⟨j ≫ s.val, by rw [Category.assoc, s.property, hk]⟩ :
           {t : Y ⟶ U.left // t ≫ U.hom = k}))
       = (pullbackSectionEquiv U g j k hk) ∘
           (fun σ : {σ : T ⟶ ((finiteEtaleBaseChange g).obj U).left //
               σ ≫ ((finiteEtaleBaseChange g).obj U).hom = 𝟙 T} =>
-            (⟨j ≫ σ.1, by rw [Category.assoc, σ.2, Category.comp_id]⟩ :
+            (⟨j ≫ σ.val, by rw [Category.assoc, σ.property, Category.comp_id]⟩ :
               {τ : Y ⟶ ((finiteEtaleBaseChange g).obj U).left //
                 τ ≫ ((finiteEtaleBaseChange g).obj U).hom = j})) ∘
           (pullbackSectionEquiv U g (𝟙 T) g (Category.id_comp g)).symm := by
     refine funext fun s => Subtype.ext ?_
-    show j ≫ s.1 = (j ≫ baseChangeLift U g _) ≫ finiteEtaleBaseChangeProj g U
+    change j ≫ s.val = (j ≫ baseChangeLift U g _) ≫ finiteEtaleBaseChangeProj g U
     rw [Category.assoc, baseChangeLift_proj]
   rw [key]
   exact (pullbackSectionEquiv U g j k hk).bijective.comp
@@ -216,7 +218,7 @@ composite with the structure morphism of the target is `g`. -/
 private def overHomEquivSection {X T : Scheme.{u}} (W : Over X) (g : T ⟶ X) :
     ((Over.mk g : Over X) ⟶ W) ≃ {s : T ⟶ W.left // s ≫ W.hom = g} where
   toFun u := ⟨u.left, Over.w u⟩
-  invFun s := Over.homMk s.1 s.2
+  invFun s := Over.homMk s.val s.property
   left_inv _ := rfl
   right_inv _ := rfl
 
@@ -227,7 +229,7 @@ public theorem fullyFaithful_finiteEtaleBaseChange_of_bijective_restrictSection
     {X Y : Scheme.{u}} (i : Y ⟶ X)
     (h : ∀ W : FiniteEtaleOver X, Function.Bijective
       (fun s : {s : X ⟶ W.left // s ≫ W.hom = 𝟙 X} =>
-        (⟨i ≫ s.1, by rw [Category.assoc, s.2, Category.comp_id]⟩ :
+        (⟨i ≫ s.val, by rw [Category.assoc, s.property, Category.comp_id]⟩ :
           {t : Y ⟶ W.left // t ≫ W.hom = i}))) :
     Nonempty (finiteEtaleBaseChange i).FullyFaithful := by
   have key : ∀ A B : FiniteEtaleOver X,
@@ -245,7 +247,7 @@ public theorem fullyFaithful_finiteEtaleBaseChange_of_bijective_restrictSection
       have hcomp : (fun u : (Over.mk (𝟙 X) : Over X) ⟶ W => overToSelf i ≫ u)
           = (overHomEquivSection W i).symm ∘
               (fun s : {s : X ⟶ W.left // s ≫ W.hom = 𝟙 X} =>
-                (⟨i ≫ s.1, by rw [Category.assoc, s.2, Category.comp_id]⟩ :
+                (⟨i ≫ s.val, by rw [Category.assoc, s.property, Category.comp_id]⟩ :
                   {t : Y ⟶ W.left // t ≫ W.hom = i})) ∘
               (overHomEquivSection W (𝟙 X)) :=
         funext fun _ => Over.OverMorphism.ext rfl
@@ -291,7 +293,8 @@ public theorem bijective_restrictSection_nthOrderInclusion {X Y : Scheme.{u}} (i
     Function.Bijective
       (fun s : {s : nthOrderInfinitesimalNeighbourhood i n ⟶ U.left //
           s ≫ U.hom = nthOrderToBase i n} =>
-        (⟨nthOrderInclusion i n ≫ s.1, by rw [Category.assoc, s.2, nthOrderInclusion_toBase]⟩ :
+        (⟨nthOrderInclusion i n ≫ s.val,
+            by rw [Category.assoc, s.property, nthOrderInclusion_toBase]⟩ :
           {t : Y ⟶ U.left // t ≫ U.hom = i})) := by
   have _ := finiteEtaleBaseChange_isEquivalence_of_isThickening (nthOrderInclusion i n)
     (nthOrderInclusion_isThickening i n)
@@ -394,7 +397,7 @@ private noncomputable def sectionAlgebraEquiv {X V : Scheme.{u}} (f : V ⟶ X) [
 private theorem sectionAlgebraEquiv_apply {X V : Scheme.{u}} (f : V ⟶ X) [IsAffineHom f]
     (G : Over X) (s : {s : G.left ⟶ V // s ≫ f = G.hom}) :
     sectionAlgebraEquiv f G s =
-      pushforwardAlgebraMap (Over.homMk s.1 s.2 : G ⟶ Over.mk f) :=
+      pushforwardAlgebraMap (Over.homMk s.val s.property : G ⟶ Over.mk f) :=
   have : IsAffineHom (Over.mk f : Over X).hom := ‹IsAffineHom f›
   overHomEquivAlgebraHom_apply ((overHomEquivSection (Over.mk f) G.hom).symm s)
 
@@ -402,17 +405,17 @@ private theorem sectionAlgebraEquiv_apply {X V : Scheme.{u}} (f : V ⟶ X) [IsAf
 composition with the canonical morphism of direct image algebras attached to `k`. -/
 private theorem sectionAlgebraEquiv_restrict {X V : Scheme.{u}} (f : V ⟶ X) [IsAffineHom f]
     {G G' : Over X} (k : G' ⟶ G) (s : {s : G.left ⟶ V // s ≫ f = G.hom})
-    (s' : {s : G'.left ⟶ V // s ≫ f = G'.hom}) (hs' : s'.1 = k.left ≫ s.1) :
+    (s' : {s : G'.left ⟶ V // s ≫ f = G'.hom}) (hs' : s'.val = k.left ≫ s.val) :
     sectionAlgebraEquiv f G' s' = sectionAlgebraEquiv f G s ≫ pushforwardAlgebraMap k := by
-  have h1 : (Over.homMk s'.1 s'.2 : G' ⟶ Over.mk f) =
-      k ≫ (Over.homMk s.1 s.2 : G ⟶ Over.mk f) :=
+  have h1 : (Over.homMk s'.val s'.property : G' ⟶ Over.mk f) =
+      k ≫ (Over.homMk s.val s.property : G ⟶ Over.mk f) :=
     Over.OverMorphism.ext hs'
   rw [sectionAlgebraEquiv_apply, sectionAlgebraEquiv_apply, h1, pushforwardAlgebraMap_comp]
 
 /-- `sectionAlgebraEquiv_restrict`, read on the underlying modules. -/
 private theorem underlyingModuleMap_sectionAlgebraEquiv_restrict {X V : Scheme.{u}} (f : V ⟶ X)
     [IsAffineHom f] {G G' : Over X} (k : G' ⟶ G) (s : {s : G.left ⟶ V // s ≫ f = G.hom})
-    (s' : {s : G'.left ⟶ V // s ≫ f = G'.hom}) (hs' : s'.1 = k.left ≫ s.1) :
+    (s' : {s : G'.left ⟶ V // s ≫ f = G'.hom}) (hs' : s'.val = k.left ≫ s.val) :
     AlgebraSheaf.underlyingModuleMap (sectionAlgebraEquiv f G' s') =
       AlgebraSheaf.underlyingModuleMap (sectionAlgebraEquiv f G s) ≫
         AlgebraSheaf.underlyingModuleMap (pushforwardAlgebraMap k) := by
@@ -424,7 +427,7 @@ private theorem underlyingModuleMap_sectionAlgebraEquiv_nthOrder {X Y V : Scheme
     (i : Y ⟶ X) [IsClosedImmersion i] (f : V ⟶ X) [IsAffineHom f] (n : ℕ)
     (s : {s : X ⟶ V // s ≫ f = 𝟙 X})
     (s' : {t : nthOrderInfinitesimalNeighbourhood i n ⟶ V // t ≫ f = nthOrderToBase i n})
-    (hs' : s'.1 = nthOrderToBase i n ≫ s.1) :
+    (hs' : s'.val = nthOrderToBase i n ≫ s.val) :
     AlgebraSheaf.underlyingModuleMap
         (sectionAlgebraEquiv f (nthInfinitesimalNeighbourhoodOver i n) s') =
       AlgebraSheaf.underlyingModuleMap (sectionAlgebraEquiv f (Over.mk (𝟙 X)) s) ≫
@@ -465,13 +468,13 @@ neighbourhood of `Y`. -/
 private theorem restrictSection_factor {X Y V : Scheme.{u}} (i : Y ⟶ X) [IsClosedImmersion i]
     (f : V ⟶ X) (n : ℕ) (s : {s : X ⟶ V // s ≫ f = 𝟙 X})
     (s' : {t : nthOrderInfinitesimalNeighbourhood i n ⟶ V // t ≫ f = nthOrderToBase i n})
-    (hs' : s'.1 = nthOrderToBase i n ≫ s.1) :
-    (⟨i ≫ s.1, by rw [Category.assoc, s.2, Category.comp_id]⟩ :
+    (hs' : s'.val = nthOrderToBase i n ≫ s.val) :
+    (⟨i ≫ s.val, by rw [Category.assoc, s.property, Category.comp_id]⟩ :
         {t : Y ⟶ V // t ≫ f = i}) =
-      ⟨nthOrderInclusion i n ≫ s'.1, by
-        rw [Category.assoc, s'.2, nthOrderInclusion_toBase]⟩ :=
+      ⟨nthOrderInclusion i n ≫ s'.val, by
+        rw [Category.assoc, s'.property, nthOrderInclusion_toBase]⟩ :=
   Subtype.ext
-    ((((congrArg (fun k => k ≫ s.1) (nthOrderInclusion_toBase i n)).symm).trans
+    ((((congrArg (fun k => k ≫ s.val) (nthOrderInclusion_toBase i n)).symm).trans
         (Category.assoc _ _ _)).trans
       (congrArg (fun z => nthOrderInclusion i n ≫ z) hs'.symm))
 
@@ -480,8 +483,8 @@ private theorem restrictSection_factor {X Y V : Scheme.{u}} (i : Y ⟶ X) [IsClo
 private theorem restrictSection_nthOrder_exists {X Y V : Scheme.{u}} (i : Y ⟶ X)
     [IsClosedImmersion i] (f : V ⟶ X) (n : ℕ) (s : {s : X ⟶ V // s ≫ f = 𝟙 X}) :
     ∃ s' : {t : nthOrderInfinitesimalNeighbourhood i n ⟶ V // t ≫ f = nthOrderToBase i n},
-      s'.1 = nthOrderToBase i n ≫ s.1 :=
-  ⟨⟨nthOrderToBase i n ≫ s.1, by rw [Category.assoc, s.2, Category.comp_id]⟩, rfl⟩
+      s'.val = nthOrderToBase i n ≫ s.val :=
+  ⟨⟨nthOrderToBase i n ≫ s.val, by rw [Category.assoc, s.property, Category.comp_id]⟩, rfl⟩
 
 /-- Let `f : V ⟶ X` be affine. If the sections of `f` over each infinitesimal neighbourhood of `Y`
 restrict bijectively to sections over `Y`, and morphisms of modules `f _* 𝒪_V ⟶ 𝒪_X` are determined
@@ -492,15 +495,15 @@ private theorem injective_restrictSection_of_bridge {X Y V : Scheme.{u}} (i : Y 
     (hrn : ∀ n : ℕ, Function.Bijective
       (fun t : {t : nthOrderInfinitesimalNeighbourhood i n ⟶ V //
           t ≫ f = nthOrderToBase i n} =>
-        (⟨nthOrderInclusion i n ≫ t.1, by
-            rw [Category.assoc, t.2, nthOrderInclusion_toBase]⟩ :
+        (⟨nthOrderInclusion i n ≫ t.val, by
+            rw [Category.assoc, t.property, nthOrderInclusion_toBase]⟩ :
           {t : Y ⟶ V // t ≫ f = i})))
     (hinj : ∀ φ ψ : AlgebraSheaf.underlyingModule
         (pushforwardAlgebra (Over.mk f : Over X).hom) ⟶ SheafOfModules.unit X.ringCatSheaf,
       (∀ n : ℕ, φ ≫ nthOrderUnitMap i n = ψ ≫ nthOrderUnitMap i n) → φ = ψ) :
     Function.Injective
       (fun s : {s : X ⟶ V // s ≫ f = 𝟙 X} =>
-        (⟨i ≫ s.1, by rw [Category.assoc, s.2, Category.comp_id]⟩ :
+        (⟨i ≫ s.val, by rw [Category.assoc, s.property, Category.comp_id]⟩ :
           {t : Y ⟶ V // t ≫ f = i})) := by
   intro s s' hss
   refine (sectionAlgebraEquiv f (Over.mk (𝟙 X))).injective
@@ -526,8 +529,8 @@ private theorem surjective_restrictSection_of_bridge {X Y V : Scheme.{u}} (i : Y
     (hrn : ∀ n : ℕ, Function.Bijective
       (fun t : {t : nthOrderInfinitesimalNeighbourhood i n ⟶ V //
           t ≫ f = nthOrderToBase i n} =>
-        (⟨nthOrderInclusion i n ≫ t.1, by
-            rw [Category.assoc, t.2, nthOrderInclusion_toBase]⟩ :
+        (⟨nthOrderInclusion i n ≫ t.val, by
+            rw [Category.assoc, t.property, nthOrderInclusion_toBase]⟩ :
           {t : Y ⟶ V // t ≫ f = i})))
     (hsurj : ∀ α : ∀ n : ℕ, AlgebraSheaf.underlyingModule
         (pushforwardAlgebra (Over.mk f : Over X).hom) ⟶
@@ -546,31 +549,31 @@ private theorem surjective_restrictSection_of_bridge {X Y V : Scheme.{u}} (i : Y
         AlgebraSheaf.underlyingModuleMap ψ = φ) :
     Function.Surjective
       (fun s : {s : X ⟶ V // s ≫ f = 𝟙 X} =>
-        (⟨i ≫ s.1, by rw [Category.assoc, s.2, Category.comp_id]⟩ :
+        (⟨i ≫ s.val, by rw [Category.assoc, s.property, Category.comp_id]⟩ :
           {t : Y ⟶ V // t ≫ f = i})) := by
   intro t
   have hex : ∀ n : ℕ, ∃ a : {t : nthOrderInfinitesimalNeighbourhood i n ⟶ V //
       t ≫ f = nthOrderToBase i n},
-      (⟨nthOrderInclusion i n ≫ a.1, by
-        rw [Category.assoc, a.2, nthOrderInclusion_toBase]⟩ :
+      (⟨nthOrderInclusion i n ≫ a.val, by
+        rw [Category.assoc, a.property, nthOrderInclusion_toBase]⟩ :
           {t : Y ⟶ V // t ≫ f = i}) = t := fun n => (hrn n).2 t
   choose tn htn using hex
-  have hstep : ∀ n : ℕ, (tn n).1 =
-      (nthInfinitesimalNeighbourhoodTransition i (Nat.le_succ n)).left ≫ (tn (n + 1)).1 := by
+  have hstep : ∀ n : ℕ, (tn n).val =
+      (nthInfinitesimalNeighbourhoodTransition i (Nat.le_succ n)).left ≫ (tn (n + 1)).val := by
     intro n
     have hval : nthOrderInclusion i n ≫
         ((nthInfinitesimalNeighbourhoodTransition i (Nat.le_succ n)).left ≫
-          (tn (n + 1)).1) = nthOrderInclusion i (n + 1) ≫ (tn (n + 1)).1 :=
+          (tn (n + 1)).val) = nthOrderInclusion i (n + 1) ≫ (tn (n + 1)).val :=
       (Category.assoc _ _ _).symm.trans
-        (congrArg (fun k => k ≫ (tn (n + 1)).1) (nthOrderInclusion_transition i n))
+        (congrArg (fun k => k ≫ (tn (n + 1)).val) (nthOrderInclusion_transition i n))
     have hmem : ((nthInfinitesimalNeighbourhoodTransition i (Nat.le_succ n)).left ≫
-        (tn (n + 1)).1) ≫ f = nthOrderToBase i n :=
+        (tn (n + 1)).val) ≫ f = nthOrderToBase i n :=
       (Category.assoc _ _ _).trans
         ((congrArg (fun z => (nthInfinitesimalNeighbourhoodTransition i
-            (Nat.le_succ n)).left ≫ z) (tn (n + 1)).2).trans
+            (Nat.le_succ n)).left ≫ z) (tn (n + 1)).property).trans
           (transition_comp_nthOrderToBase i n))
     have hx : (⟨(nthInfinitesimalNeighbourhoodTransition i (Nat.le_succ n)).left ≫
-          (tn (n + 1)).1, hmem⟩ :
+          (tn (n + 1)).val, hmem⟩ :
         {t : nthOrderInfinitesimalNeighbourhood i n ⟶ V //
           t ≫ f = nthOrderToBase i n}) = tn n :=
       (hrn n).1 ((Subtype.ext hval).trans ((htn (n + 1)).trans (htn n).symm))
@@ -608,8 +611,8 @@ private theorem surjective_restrictSection_of_bridge {X Y V : Scheme.{u}} (i : Y
     ((sectionAlgebraEquiv f (Over.mk (𝟙 X))).symm ψ) a ha).trans ?_).trans (htn 0)
   exact congrArg (fun z : {t : nthOrderInfinitesimalNeighbourhood i 0 ⟶ V //
       t ≫ f = nthOrderToBase i 0} =>
-    (⟨nthOrderInclusion i 0 ≫ z.1, by
-      rw [Category.assoc, z.2, nthOrderInclusion_toBase]⟩ :
+    (⟨nthOrderInclusion i 0 ≫ z.val, by
+      rw [Category.assoc, z.property, nthOrderInclusion_toBase]⟩ :
         {t : Y ⟶ V // t ≫ f = i})) hzero
 
 /-- Over a Noetherian scheme, if completion along the ideal sheaf of `i` is fully faithful on the
@@ -660,7 +663,7 @@ private theorem fullyFaithful_finiteEtaleBaseChange_of_dualSections_bridge {X Y 
   refine fullyFaithful_finiteEtaleBaseChange_of_bijective_restrictSection i fun W => ?_
   have key : ∀ (V : Scheme.{u}) (f : V ⟶ X), IsFinite f → Etale f → Function.Bijective
       (fun s : {s : X ⟶ V // s ≫ f = 𝟙 X} =>
-        (⟨i ≫ s.1, by rw [Category.assoc, s.2, Category.comp_id]⟩ :
+        (⟨i ≫ s.val, by rw [Category.assoc, s.property, Category.comp_id]⟩ :
           {t : Y ⟶ V // t ≫ f = i})) := by
     intro V f hfin het
     have : IsAffineHom f := inferInstance
@@ -674,8 +677,8 @@ private theorem fullyFaithful_finiteEtaleBaseChange_of_dualSections_bridge {X Y 
     have hrn : ∀ n : ℕ, Function.Bijective
         (fun t : {t : nthOrderInfinitesimalNeighbourhood i n ⟶ V //
             t ≫ f = nthOrderToBase i n} =>
-          (⟨nthOrderInclusion i n ≫ t.1, by
-              rw [Category.assoc, t.2, nthOrderInclusion_toBase]⟩ :
+          (⟨nthOrderInclusion i n ≫ t.val, by
+              rw [Category.assoc, t.property, nthOrderInclusion_toBase]⟩ :
             {t : Y ⟶ V // t ≫ f = i})) := fun n =>
       bijective_restrictSection_nthOrderInclusion i (MorphismProperty.Over.mk ⊤ f ⟨hfin, het⟩) n
     exact ⟨injective_restrictSection_of_bridge i f hrn hinj,

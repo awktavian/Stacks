@@ -208,7 +208,7 @@ theorem arrowInverse_comp_comp (G : GroupoidInAlgebraicSpaces 𝒞 S hS A) :
     rw [Category.id_comp, groupoidInverse_target]
   have h := groupoidCompose_inverseLeft G (𝟙 G.arrows.obj)
   rw [groupoidCompose_congr G _ w rfl (Category.id_comp _)] at h
-  show pullback.lift (𝟙 G.arrows.obj) (groupoidInverse G) w ≫ G.comp.hom = _
+  change pullback.lift (𝟙 G.arrows.obj) (groupoidInverse G) w ≫ G.comp.hom = _
   refine h.trans ?_
   simp only [identityAfterTarget, Category.id_comp,
     ObjectProperty.FullSubcategory.comp_hom]
@@ -221,7 +221,7 @@ theorem inverseArrowPair_comp_comp (G : GroupoidInAlgebraicSpaces 𝒞 S hS A) :
     rw [Category.id_comp, groupoidInverse_source]
   have h := groupoidCompose_inverseRight G (𝟙 G.arrows.obj)
   rw [groupoidCompose_congr G _ w (Category.id_comp _) rfl] at h
-  show pullback.lift (groupoidInverse G) (𝟙 G.arrows.obj) w ≫ G.comp.hom = _
+  change pullback.lift (groupoidInverse G) (𝟙 G.arrows.obj) w ≫ G.comp.hom = _
   refine h.trans ?_
   simp only [identityAfterSource, Category.id_comp,
     ObjectProperty.FullSubcategory.comp_hom]
@@ -235,16 +235,18 @@ open GroupoidInAlgebraicSpaces
 variable {G : GroupoidInAlgebraicSpaces 𝒞 S hS A}
 
 /-- Transporting a module along an equality of morphisms is an isomorphism. -/
-instance isIso_pullbackTransport {T X : AlgebraicSpaces 𝒞 S hS}
-    (M : Modules.{u, u} 𝒞 S hS X.1 X.2) {f g : T ⟶ X} (h : f = g) :
+theorem isIso_pullbackTransport {T X : AlgebraicSpaces 𝒞 S hS}
+    (M : Modules.{u, u} 𝒞 S hS X.obj X.property) {f g : T ⟶ X} (h : f = g) :
     IsIso (pullbackTransport M h) := by
   rw [show pullbackTransport M h =
     (eqToIso (congrArg (fun k : T ⟶ X => (modulePullback 𝒞 S hS k).obj M) h)).hom from rfl]
   infer_instance
 
+attribute [local instance] AlgebraicGeometry.Space.isIso_pullbackTransport
+
 /-- The inverse image of modules along `q` distributes over a five-fold composite. -/
 theorem modulePullback_map_comp_five {X Y : AlgebraicSpaces 𝒞 S hS} (q : X ⟶ Y)
-    {M₀ M₁ M₂ M₃ M₄ M₅ : Modules.{u, u} 𝒞 S hS Y.1 Y.2}
+    {M₀ M₁ M₂ M₃ M₄ M₅ : Modules.{u, u} 𝒞 S hS Y.obj Y.property}
     (a : M₀ ⟶ M₁) (f : M₁ ⟶ M₂) (c : M₂ ⟶ M₃) (d : M₃ ⟶ M₄) (e : M₄ ⟶ M₅) :
     (modulePullback 𝒞 S hS q).map (a ≫ (f ≫ c ≫ d) ≫ e) =
       (modulePullback 𝒞 S hS q).map a ≫ (modulePullback 𝒞 S hS q).map f ≫
@@ -255,7 +257,7 @@ theorem modulePullback_map_comp_five {X Y : AlgebraicSpaces 𝒞 S hS} (q : X �
 /-- The inverse image of modules along `q` distributes over a five-fold composite written as a
 `CategoryTheory.comp₃` of a `comp₃`. -/
 theorem modulePullback_map_comp₃_comp₃ {X Y : AlgebraicSpaces 𝒞 S hS} (q : X ⟶ Y)
-    {M₀ M₁ M₂ M₃ M₄ M₅ : Modules.{u, u} 𝒞 S hS Y.1 Y.2}
+    {M₀ M₁ M₂ M₃ M₄ M₅ : Modules.{u, u} 𝒞 S hS Y.obj Y.property}
     (a : M₀ ⟶ M₁) (f : M₁ ⟶ M₂) (c : M₂ ⟶ M₃) (d : M₃ ⟶ M₄) (e : M₄ ⟶ M₅) :
     (modulePullback 𝒞 S hS q).map (comp₃ a (comp₃ f c d) e) =
       (modulePullback 𝒞 S hS q).map a ≫ (modulePullback 𝒞 S hS q).map f ≫

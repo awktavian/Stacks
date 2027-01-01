@@ -63,18 +63,18 @@ is the blowup of `V` in `Z ∩ V = W`, hence isomorphic over `V` to `V'`. -/
 @[stacks 086D]
 theorem exists_isAdmissibleBlowup_isPullback'
     (hZ : B.Contains (⊤_ Scheme.{u})) {X V' : AlgebraicSpaces B S hS}
-    (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
-    (U V : OpenSubspaces B S hS X.1)
-    (hUqc : IsQuasiCompactSpace B S hS U.1.toFunctor)
-    (hVqc : IsQuasiCompactSpace B S hS V.1.toFunctor)
+    (hXqc : IsQuasiCompactSpace B S hS X.obj)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
+    (U V : OpenSubspaces B S hS X.obj)
+    (hUqc : IsQuasiCompactSpace B S hS U.val.toFunctor)
+    (hVqc : IsQuasiCompactSpace B S hS V.val.toFunctor)
     (b : V' ⟶ openSubspace B S hS X V)
     (hb : IsAdmissibleBlowup B S hS (openSubspaceRestrict B S hS X V U) b) :
     ∃ (X' : AlgebraicSpaces B S hS) (f : X' ⟶ X), IsAdmissibleBlowup B S hS U f ∧
       ∃ e : V' ⟶ X', IsPullback b e (openSubspaceι B S hS X V) f := by
   obtain ⟨W, hWfp, hWdisj, hWb⟩ := hb
   obtain ⟨Z, hZc, hZfp, hZdisj, hZW⟩ := exists_closedSubspace_extension_disjoint hZ hXqc hXqs
-    U.1 V.1 U.2 V.2 hUqc hVqc W.1 W.2 hWfp hWdisj
+    U.val V.val U.property V.property hUqc hVqc W.val W.property hWfp hWdisj
   obtain ⟨X', f, hf⟩ := exists_isBlowupAlong_of_isFinitePresentation ⟨Z, hZc⟩ hZfp
   obtain ⟨P, p, q, hsq, hp⟩ := hf.exists_restrictionToOpen V ⟨Z, hZc⟩
   have hWeq : closedSubspaceRestrict B S hS X V ⟨Z, hZc⟩ = W := Subtype.ext hZW

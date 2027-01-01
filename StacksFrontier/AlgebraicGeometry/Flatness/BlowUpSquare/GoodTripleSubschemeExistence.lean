@@ -165,7 +165,7 @@ theorem map_obstructionIdeal_eq (C C' : AffineChart S)
       C'.obstructionIdeal := by
   refine (S.D.isAffineOpen_preimage_subschemeι C'.U).ideal_ext_iff.mpr fun z hz ↦ ?_
   obtain ⟨g', g, he, hzg'⟩ :=
-    exists_basicOpen_le_affine_inter C'.U.2 C.U.2 (S.D.subschemeι z) ⟨hz, h hz⟩
+    exists_basicOpen_le_affine_inter C'.U.property C.U.property (S.D.subschemeι z) ⟨hz, h hz⟩
   set C₁ := C'.restrictBasicOpen g'
   have hle₁ : (C₁.U : S.X.Opens) ≤ (C'.U : S.X.Opens) := S.X.basicOpen_le g'
   have hle₂ : (C₁.U : S.X.Opens) ≤ (C.U : S.X.Opens) := he.le.trans (S.X.basicOpen_le g)
@@ -208,9 +208,9 @@ over an affine open `V` of `D` it is the infimum of the extensions to `V` of the
 ideals of the good charts whose affine open `D ∩ U` contains `V`.  Over `D ∩ U` itself it is the
 obstruction ideal of the chart (`goodChartObstructionIdeal_divisorAffineOpen`). -/
 def goodChartObstructionIdeal (V : S.D.subscheme.affineOpens) :
-    Ideal Γ(S.D.subscheme, V.1) :=
+    Ideal Γ(S.D.subscheme, V.val) :=
   ⨅ (C : AffineChart S) (_ : ∀ i : ℤ, (C.determinantalIdeal i).IsPrincipal)
-    (h : (V.1 : S.D.subscheme.Opens) ≤ S.D.subschemeι ⁻¹ᵁ (C.U : S.X.Opens)),
+    (h : (V.val : S.D.subscheme.Opens) ≤ S.D.subschemeι ⁻¹ᵁ (C.U : S.X.Opens)),
       C.obstructionIdeal.map (S.D.subscheme.presheaf.map (homOfLE h).op).hom
 
 /-- **Over the affine open of a good chart the glued family is the obstruction ideal of that
@@ -228,7 +228,7 @@ theorem goodChartObstructionIdeal_divisorAffineOpen (C : AffineChart S)
 /-- The good affine charts cover `D`: the good-triple condition read on `D`,
 `exists_good_chart_mem_preimage`. -/
 theorem exists_isGoodChartOpen_mem (hS : S.IsGoodTriple) (z : S.D.subscheme) :
-    ∃ V : S.D.subscheme.affineOpens, S.IsGoodChartOpen V ∧ z ∈ (V.1 : S.D.subscheme.Opens) := by
+    ∃ V : S.D.subscheme.affineOpens, S.IsGoodChartOpen V ∧ z ∈ (V.val : S.D.subscheme.Opens) := by
   obtain ⟨C, hI, hz⟩ := S.exists_good_chart_mem_preimage hS z
   exact ⟨C.divisorAffineOpen, ⟨C, hI, rfl⟩, hz⟩
 
@@ -237,7 +237,7 @@ opens: a standard open of `D ∩ U` is `D ∩ D(g)` for a section `g` over `U`
 (`AffineChart.exists_basicOpen_eq_preimage_restrictBasicOpen`), and the restriction of a good
 chart to `D(g)` is a good chart. -/
 theorem isGoodChartOpen_affineBasicOpen (V : S.D.subscheme.affineOpens)
-    (t : Γ(S.D.subscheme, V.1)) (hV : S.IsGoodChartOpen V) :
+    (t : Γ(S.D.subscheme, V.val)) (hV : S.IsGoodChartOpen V) :
     S.IsGoodChartOpen (S.D.subscheme.affineBasicOpen t) := by
   obtain ⟨C, hI, rfl⟩ := hV
   obtain ⟨g, hg⟩ := C.exists_basicOpen_eq_preimage_restrictBasicOpen t

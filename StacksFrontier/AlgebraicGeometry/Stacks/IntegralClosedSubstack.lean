@@ -101,7 +101,7 @@ theorem IntegralClosedSubstack.coe_support (Z : IntegralClosedSubstack B S hS �
 variable (B S hS 𝒳) in
 /-- **The irreducible closed subset of a point**: the closure `closure {x}` of a point of
 `|𝒳|`. -/
-def pointClosure (x : AlgebraicStacks.points B S hS 𝒳) :
+noncomputable def pointClosure (x : AlgebraicStacks.points B S hS 𝒳) :
     @IrreducibleCloseds (AlgebraicStacks.points B S hS 𝒳) (pointTopology B S hS 𝒳.val) :=
   letI := pointTopology B S hS 𝒳.val
   ⟨closure {x}, isIrreducible_singleton.closure, isClosed_closure⟩
@@ -117,8 +117,7 @@ theorem bijective_pointClosure_and_bijective_support
     Function.Bijective (pointClosure B S hS 𝒳) ∧
       Function.Bijective (IntegralClosedSubstack.support (𝒳 := 𝒳)) := by
   let := pointTopology B S hS 𝒳.val
-  have hsober := AlgebraicStacks.stacksSober_points_of_isDecent 𝒳 hd hqc
-  obtain ⟨_, _⟩ := stacksSober_iff_t0_and_quasiSober.mp hsober
+  obtain ⟨_, _⟩ := AlgebraicStacks.t0Space_and_quasiSober_points_of_isDecent 𝒳 hd hqc
   let := specializationOrder (AlgebraicStacks.points B S hS 𝒳)
   refine ⟨(irreducibleSetEquivPoints (α := AlgebraicStacks.points B S hS 𝒳)).symm.bijective,
     ⟨?_, ?_⟩⟩

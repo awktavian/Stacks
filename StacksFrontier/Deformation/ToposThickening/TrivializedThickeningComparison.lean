@@ -53,7 +53,7 @@ given by functoriality of `Ext` in `κ`. This is the commutative square of Stack
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (pushforwardCommRingFunctor)
 
 universe e v u w v' u' w' vv uu ww
@@ -129,12 +129,12 @@ variable {D : Type u'} [Category.{v'} D]
 
 /-- The ringed topos carried by a sheaf of commutative rings on a fixed site. -/
 abbrev ringedToposOn (K : GrothendieckTopology D) (O : Sheaf K CommRingCat.{w'}) :
-    RingedTopos.{v', u', w'} where
+    RingedSite.{u', v', w'} where
   C := D
   J := K
   O := O
 
-variable {X : RingedTopos.{v, u, w}} {K : GrothendieckTopology D}
+variable {X : RingedSite.{u, v, w}} {K : GrothendieckTopology D}
   [X.J.HasSheafCompose (forget RingCat.{w})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [K.HasSheafCompose (forget RingCat.{w'})]

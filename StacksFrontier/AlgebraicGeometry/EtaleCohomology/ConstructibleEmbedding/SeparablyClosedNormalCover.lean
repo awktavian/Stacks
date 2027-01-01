@@ -135,7 +135,7 @@ private theorem injective_appLE_toNormalization_and_isIntegral_mem_range {Z : Sc
     rw [show (eqToIso hjeq.symm).op.hom = (homOfLE hjtop).op from Subsingleton.elim _ _]
     rfl
   have hψ : ∀ x, (j.toNormalization.appLE _ ⊤ hgtop ≫ (Scheme.ΓSpecIso (.of L)).hom).hom x =
-      eR (iso.hom x).1 := fun x => by
+      eR (iso.hom x).val := fun x => by
     change ((j.toNormalization.app _ ≫ (Spec (.of L)).presheaf.map (homOfLE hgtop).op) ≫
       (Scheme.ΓSpecIso (.of L)).hom).hom x = _
     rw [j.toNormalization_app_preimage ⟨U, hU⟩]
@@ -151,7 +151,7 @@ private theorem injective_appLE_toNormalization_and_isIntegral_mem_range {Z : Sc
     rwa [RingEquiv.apply_symm_apply]
   refine ⟨iso.inv ⟨eR.symm ℓ, hb⟩, ?_⟩
   rw [hψ]
-  change eR ((iso.inv ≫ iso.hom) ⟨eR.symm ℓ, hb⟩).1 = ℓ
+  change eR ((iso.inv ≫ iso.hom) ⟨eR.symm ℓ, hb⟩).val = ℓ
   rw [Iso.inv_hom_id]
   exact eR.apply_symm_apply ℓ
 
@@ -165,7 +165,8 @@ private theorem isFractionRing_of_isIntegral_mem_range {A B L : Type*} [CommRing
     letI := ψ.toAlgebra
     IsFractionRing B L := by
   let := ψ.toAlgebra
-  refine ⟨fun y => IsUnit.mk0 _ fun h => nonZeroDivisors.ne_zero y.2 (hψ (by rwa [map_zero])),
+  refine ⟨fun y => IsUnit.mk0 _ fun h =>
+      nonZeroDivisors.ne_zero y.property (hψ (by rwa [map_zero])),
     fun ℓ => ?_, fun {x y} hxy => ⟨1, by rw [hψ hxy]⟩⟩
   obtain ⟨a, ha, hℓ⟩ := (Algebra.IsAlgebraic.isAlgebraic (R := A) ℓ).exists_integral_multiple
   obtain ⟨c, hc⟩ := hint (a • ℓ) hℓ

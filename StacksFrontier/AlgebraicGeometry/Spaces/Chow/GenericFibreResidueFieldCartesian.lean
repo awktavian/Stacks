@@ -63,16 +63,16 @@ theorem isIso_residueFibreComparison {p : X ⟶ Y}
     (hdim : localRingDimension B S hS (pointsMap B S hS X p x) = 0)
     (hfib : ∀ y y' : points B S hS X, pointsMap B S hS X p y = pointsMap B S hS X p x →
       pointsMap B S hS X p y' = pointsMap B S hS X p x → y = y')
-    (g : (residueFieldRepresentative B S hS X hdecX x).1.siteObject B S hS X ⟶
+    (g : (residueFieldRepresentative B S hS X hdecX x).val.siteObject B S hS X ⟶
       (residueFieldRepresentative B S hS Y hdecY
-        (pointsMap B S hS X p x)).1.siteObject B S hS Y)
+        (pointsMap B S hS X p x)).val.siteObject B S hS Y)
     (hg : yoneda.map g ≫ residueFieldMorphism B S hS Y hdecY (pointsMap B S hS X p x) =
       residueFieldMorphism B S hS X hdecX x ≫ p) :
     IsIso (residueFibreComparison B S hS hrep hdecX hdecY x g hg) := by
   have haff : IsAffine ((BigFppfOver.toScheme B S hS).obj
       (hrep.pullback (residueFieldMorphism B S hS Y hdecY (pointsMap B S hS X p x)))) :=
     isAffine_toScheme_obj_pullback_fieldMorphism B S hS hrep
-      (residueFieldRepresentative B S hS Y hdecY (pointsMap B S hS X p x)).1 hp
+      (residueFieldRepresentative B S hS Y hdecY (pointsMap B S hS X p x)).val hp
   have hfield := isField_appTop_pullback_residueFieldMorphism B S hS hrep hp hX hY hdecX hdecY
     hredX hredY x hdim hfib
   let _ : Field ↥Γ((BigFppfOver.toScheme B S hS).obj
@@ -87,7 +87,7 @@ theorem isIso_residueFibreComparison {p : X ⟶ Y}
   have hmonofst : Mono
       (hrep.fst (residueFieldMorphism B S hS Y hdecY (pointsMap B S hS X p x))) :=
     mono_fst_fieldMorphism B S hS hrep _
-      (residueFieldRepresentative B S hS Y hdecY (pointsMap B S hS X p x)).2.2
+      (residueFieldRepresentative B S hS Y hdecY (pointsMap B S hS X p x)).property.2
   have hfm : fieldMorphism B S hS X q = yoneda.map ε.inv ≫
       hrep.fst (residueFieldMorphism B S hS Y hdecY (pointsMap B S hS X p x)) := by
     rw [← hεa, ← Category.assoc, ← CategoryTheory.Functor.map_comp, ε.inv_hom_id,
@@ -133,9 +133,9 @@ theorem isPullback_residueFieldMorphism {p : X ⟶ Y}
     (hdim : localRingDimension B S hS (pointsMap B S hS X p x) = 0)
     (hfib : ∀ y y' : points B S hS X, pointsMap B S hS X p y = pointsMap B S hS X p x →
       pointsMap B S hS X p y' = pointsMap B S hS X p x → y = y')
-    (g : (residueFieldRepresentative B S hS X hdecX x).1.siteObject B S hS X ⟶
+    (g : (residueFieldRepresentative B S hS X hdecX x).val.siteObject B S hS X ⟶
       (residueFieldRepresentative B S hS Y hdecY
-        (pointsMap B S hS X p x)).1.siteObject B S hS Y)
+        (pointsMap B S hS X p x)).val.siteObject B S hS Y)
     (hg : yoneda.map g ≫ residueFieldMorphism B S hS Y hdecY (pointsMap B S hS X p x) =
       residueFieldMorphism B S hS X hdecX x ≫ p) :
     IsPullback (residueFieldMorphism B S hS X hdecX x) (yoneda.map g) p
@@ -157,9 +157,9 @@ theorem exists_isPullback_residueFieldMorphism {p : X ⟶ Y}
     (hdim : localRingDimension B S hS (pointsMap B S hS X p x) = 0)
     (hfib : ∀ y y' : points B S hS X, pointsMap B S hS X p y = pointsMap B S hS X p x →
       pointsMap B S hS X p y' = pointsMap B S hS X p x → y = y') :
-    ∃ g : (residueFieldRepresentative B S hS X hdecX x).1.siteObject B S hS X ⟶
+    ∃ g : (residueFieldRepresentative B S hS X hdecX x).val.siteObject B S hS X ⟶
         (residueFieldRepresentative B S hS Y hdecY
-          (pointsMap B S hS X p x)).1.siteObject B S hS Y,
+          (pointsMap B S hS X p x)).val.siteObject B S hS Y,
       IsPullback (residueFieldMorphism B S hS X hdecX x) (yoneda.map g) p
         (residueFieldMorphism B S hS Y hdecY (pointsMap B S hS X p x)) :=
   exists_isPullback_residueFieldMorphism_of_isIso B S hS hrep hdecX hdecY x hY

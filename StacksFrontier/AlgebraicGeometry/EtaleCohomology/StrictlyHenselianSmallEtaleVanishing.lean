@@ -37,8 +37,13 @@ universe u w
 namespace AlgebraicGeometry.Scheme
 
 /-- Abelian sheaves on the small étale site of a scheme can be sheafified with coefficients in
-the successor of the scheme universe. -/
-public instance hasSheafify_smallEtaleTopology_succ (S : Scheme.{u}) :
+the successor of the scheme universe.
+
+Not an instance: instance search finds this through Mathlib's plus construction
+(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover` and
+the generic `WEqualsLocallyBijective` instance), so that the abelian structures built on it have one
+elaborated form; use it by name only where a term is wanted. -/
+public theorem hasSheafify_smallEtaleTopology_succ (S : Scheme.{u}) :
     HasSheafify S.smallEtaleTopology AddCommGrpCat.{u + 1} := by
   let B := BigEtaleSite.containing S
   let hS := BigEtaleSite.contains_containing S
@@ -84,7 +89,7 @@ public theorem projective_constantSheaf_smallEtaleTopology
     MorphismProperty.Over.mkIdTerminal _ _
   exact Projective.of_iso
     ((equivCommuteConstant J A K G hterm hT').app (AddCommGrpCat.of (ULift ℤ)))
-    ((Functor.IsDenseSubsite.sheafEquiv J K G A).toAdjunction.map_projective _ hPJ)
+    (((Functor.IsDenseSubsite.sheafEquiv J K G A).map_projective_iff _).2 hPJ)
 
 /-- Positive-degree étale cohomology of an abelian sheaf on the small étale site of the
 spectrum of a strictly henselian local ring vanishes. -/

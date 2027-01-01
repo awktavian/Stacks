@@ -59,7 +59,7 @@ theorem pointPsi_app_heq_of_site {B₁ B₂ : BigFppfSite.{u}} (hB : B₁ = B₂
         (smallEtaleRingedTopos B₁ S₁ hS₁ X₁).O.obj
         (Stacks.SheafOfModules.Tensor.ringSheaf
           (smallEtaleRingedTopos B₁ S₁ hS₁ X₁).O).property L₁)}
-    {T₁ : BigFppfOver B₁ S₁ hS₁} {x₁ : yoneda.obj T₁ ⟶ X₁.1}
+    {T₁ : BigFppfOver B₁ S₁ hS₁} {x₁ : yoneda.obj T₁ ⟶ X₁.obj}
     {X₂ Y₂ : AlgebraicSpaces B₂ S₂ hS₂} {f₂ : X₂ ⟶ Y₂}
     {A₂ : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B₂ S₂ hS₂ Y₂)}
     {L₂ : SheafOfModules.{u}
@@ -74,7 +74,7 @@ theorem pointPsi_app_heq_of_site {B₁ B₂ : BigFppfSite.{u}} (hB : B₁ = B₂
         (smallEtaleRingedTopos B₂ S₂ hS₂ X₂).O.obj
         (Stacks.SheafOfModules.Tensor.ringSheaf
           (smallEtaleRingedTopos B₂ S₂ hS₂ X₂).O).property L₂)}
-    {T₂ : BigFppfOver B₂ S₂ hS₂} {x₂ : yoneda.obj T₂ ⟶ X₂.1}
+    {T₂ : BigFppfOver B₂ S₂ hS₂} {x₂ : yoneda.obj T₂ ⟶ X₂.obj}
     (hX : HEq X₁ X₂) (hY : HEq Y₁ Y₂) (hf : HEq f₁ f₂) (hA : HEq A₁ A₂) (hLL : HEq L₁ L₂)
     (hψ : HEq ψ₁ ψ₂) (hT : HEq T₁ T₂) (hx : HEq x₁ x₂) (n : ℤ) :
     HEq ((pointPsi (hL := hL₁) f₁ A₁ L₁ ψ₁ T₁ x₁).app n)
@@ -125,8 +125,6 @@ variable {s : RelativeProjSituation.{u, m}}
   (w : yoneda.obj W ⟶ (locusSpaceOfUnitalHom s f L ψ).obj) (d : ℕ)
   (Px : Presentation s.site s.base s.containsBase s.space.obj s.space.property)
 
-set_option maxHeartbeats 0 in
--- comparing the two readings of the target square leaf by leaf is expensive
 /-- Clause (1) at a scheme point `w : W ⟶ U(ψ)`: given the hypotheses `hcomp`, `hsite`, `hTZ`,
 `hτ₁`, `hχ`, `hT`, `hb` of `clauseOneTarget_square_overSite_point` and the target square `hsq`
 over `s.site` (by default the one that theorem provides), the inverse image along `w` of the `ψ_P`

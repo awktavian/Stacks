@@ -194,6 +194,13 @@ open AlgebraicGeometry CategoryTheory CategoryTheory.Limits IsLocalRing Cardinal
 
 universe u
 
+/-- Pullbacks of presheaves of types, supplied directly: instance search for them now times
+out. -/
+local instance (priority := high) hasLimit_cospan_presheaf_CurvesRebaseDefs.{u₁, v₁, w₁}
+    {D : Type u₁} [Category.{v₁} D] {Z₁ Z₂ Z : D ⥤ Type w₁} (g : Z₁ ⟶ Z) (f : Z₂ ⟶ Z) :
+    HasLimit (cospan g f) :=
+  @HasLimitsOfShape.has_limit _ _ _ _ functorCategoryHasLimitsOfShape _
+
 /-! ### Local instances
 
 Mathlib registers `CategoryTheory.MorphismProperty.RespectsIso.inverseImage` as an instance,
@@ -326,6 +333,13 @@ open AlgebraicGeometry CategoryTheory CategoryTheory.Limits IsLocalRing Cardinal
 namespace AlgebraicGeometry
 
 universe u v w
+
+/-- Pullbacks of presheaves of types, supplied directly: instance search for them now times
+out. -/
+local instance (priority := high) hasLimit_cospan_presheaf_CurvesRebase.{u₁, v₁, w₁}
+    {D : Type u₁} [Category.{v₁} D] {Z₁ Z₂ Z : D ⥤ Type w₁} (g : Z₁ ⟶ Z) (f : Z₂ ⟶ Z) :
+    HasLimit (cospan g f) :=
+  @HasLimitsOfShape.has_limit _ _ _ _ functorCategoryHasLimitsOfShape _
 
 private theorem terminal_mem_of_integerBase_mem
     (B : AlgebraicGeometry.BigFppfSite.{u})
@@ -773,7 +787,7 @@ private def rebaseEquivalence :
 private def fiberInclusion (T : Over (yoneda.obj (Over.mk a))) :
     (rebaseEquivalence a).functor.obj T ⟶
       (OverShriek.relocalizeRestrict a).obj T.left where
-  app W := ↾fun s => s.1
+  app W := ↾fun s => s.val
   naturality := by intros; rfl
 
 @[implicit_reducible]
@@ -788,7 +802,7 @@ private theorem fiber_isPullback (T : Over (yoneda.obj (Over.mk a))) :
   have hc : fiberInclusion a T ≫ ((Over.post (OverShriek.relocalizeRestrict a)).obj T).hom =
       fiberTerminalMap a T ≫ sectionMap a := by
     ext W s
-    exact s.2
+    exact s.property
   refine IsPullback.of_isLimit (PullbackCone.IsLimit.mk hc (fun t => ?_) ?_ ?_ ?_)
   · refine { app := fun W => ↾fun x => ⟨t.fst.app W x, ?_⟩
              naturality := ?_ }

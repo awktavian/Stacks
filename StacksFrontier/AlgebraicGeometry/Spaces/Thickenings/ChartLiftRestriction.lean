@@ -106,8 +106,8 @@ variable {B X' Y : AlgebraicSpaces C S hS}
 
 namespace ChartLiftPresentation
 
-variable {C S hS} {p : X' ⟶ B} {q : Y ⟶ B} {X : Subfunctor X'.1} {a : X.toFunctor ⟶ Y.1}
-  {U' : SmallEtale C S hS X'.1}
+variable {C S hS} {p : X' ⟶ B} {q : Y ⟶ B} {X : Subfunctor X'.obj} {a : X.toFunctor ⟶ Y.obj}
+  {U' : SmallEtale C S hS X'.obj}
 
 /-- The action of a global section of the chart of `Y` on a conormal element of the chart
 thickening is multiplication by the image of that section under the presented lift.  This is
@@ -137,43 +137,43 @@ The cartesian square is data for the same reason it is data in
 in this development.  It is never an obstruction — see
 `AlgebraicGeometry.Space.ChartLiftPresentation.Restriction.exists_of_isFirstOrderThickening`. -/
 structure Restriction (P : ChartLiftPresentation C S hS p q a U')
-    (V' : SmallEtale C S hS X'.1) where
+    (V' : SmallEtale C S hS X'.obj) where
   /-- the morphism of étale charts of `X'` along which the presentation is restricted -/
   chartMap : V' ⟶ U'
   /-- the closed subscheme of the smaller chart -/
   sub : BigFppfOver C S hS
   /-- its inclusion into the smaller chart -/
-  incl : sub ⟶ (SmallEtale.toOver C S hS X'.1).obj V'
+  incl : sub ⟶ (SmallEtale.toOver C S hS X'.obj).obj V'
   /-- the chart morphism of the closed subscheme -/
   subChart : yoneda.obj sub ⟶ X.toFunctor
   /-- the square presenting `X ×_{X'} V'` is cartesian -/
-  isPullback : IsPullback (yoneda.map incl) subChart V'.1.hom X.ι
+  isPullback : IsPullback (yoneda.map incl) subChart V'.obj.hom X.ι
   /-- the inclusion is a square-zero closed immersion -/
   squareZero : IsSquareZeroClosedImmersion C S hS incl
   /-- the smaller chart is affine -/
   isAffineAmbient :
-    IsAffine ((BigFppfOver.toScheme C S hS).obj ((SmallEtale.toOver C S hS X'.1).obj V'))
+    IsAffine ((BigFppfOver.toScheme C S hS).obj ((SmallEtale.toOver C S hS X'.obj).obj V'))
 
 namespace Restriction
 
-variable {P : ChartLiftPresentation C S hS p q a U'} {V' : SmallEtale C S hS X'.1}
+variable {P : ChartLiftPresentation C S hS p q a U'} {V' : SmallEtale C S hS X'.obj}
   (R : Restriction P V')
 
 /-- The morphism of the two ambient charts, as a morphism of the big fppf site. -/
-abbrev ambientMap : (SmallEtale.toOver C S hS X'.1).obj V' ⟶
-    (SmallEtale.toOver C S hS X'.1).obj U' :=
-  (SmallEtale.toOver C S hS X'.1).map R.chartMap
+abbrev ambientMap : (SmallEtale.toOver C S hS X'.obj).obj V' ⟶
+    (SmallEtale.toOver C S hS X'.obj).obj U' :=
+  (SmallEtale.toOver C S hS X'.obj).map R.chartMap
 
 /-- The smaller chart lies over `X'` through the bigger one. -/
 theorem ambientMap_comp_chart :
-    yoneda.map R.ambientMap ≫ U'.1.hom = V'.1.hom :=
+    yoneda.map R.ambientMap ≫ U'.obj.hom = V'.obj.hom :=
   CostructuredArrow.w _
 
 /-- The square presenting the smaller chart thickening commutes over `X'` through the bigger
 chart: this is the hypothesis under which the cartesian square of `P` produces the morphism of
 the two closed subschemes. -/
 theorem incl_ambientMap_comp_chart :
-    yoneda.map (R.incl ≫ R.ambientMap) ≫ U'.1.hom = R.subChart ≫ X.ι := by
+    yoneda.map (R.incl ≫ R.ambientMap) ≫ U'.obj.hom = R.subChart ≫ X.ι := by
   rw [Functor.map_comp, Category.assoc, R.ambientMap_comp_chart]
   exact R.isPullback.w
 
@@ -277,7 +277,7 @@ theorem mem_conormal_appTop (x : P.conormal) :
       ∈ RingHom.ker R.presentation.inclScheme.appTop.hom := by
   rw [RingHom.mem_ker, ← CommRingCat.comp_apply, ← Scheme.Hom.comp_appTop,
     ← R.subMapScheme_comp_inclScheme, Scheme.Hom.comp_appTop, CommRingCat.comp_apply,
-    RingHom.mem_ker.mp x.2, map_zero]
+    RingHom.mem_ker.mp x.property, map_zero]
 
 /-- **Restriction of the conormal data of the chart thickening.**  Restriction of regular
 functions along the morphism of ambient charts is a `Γ(W, ⊤)`-linear map from the conormal data
@@ -376,7 +376,7 @@ theorem translateHom_restrictDeriv (δ : P.Deriv) :
   let := R.isAffineAmbient
   refine CommRingCat.hom_ext (RingHom.ext fun x => ?_)
   rw [CommRingCat.hom_comp, RingHom.comp_apply]
-  show (R.presentation.translateHom (R.restrictDeriv δ)).hom x
+  change (R.presentation.translateHom (R.restrictDeriv δ)).hom x
     = R.ambientMapScheme.appTop.hom ((P.translateHom δ).hom x)
   simp only [translateHom, Stacks.Smooth.addDerivationHom_apply]
   rw [map_add, R.coe_restrictDeriv_apply δ x, Stacks.Smooth.appLE_top_top,
@@ -414,7 +414,7 @@ theorem map_translateSection (δ : P.Deriv) :
     (liftsSubfunctor C S hS p q a).toFunctor.map R.chartMap.op (P.translateSection δ) =
       R.presentation.translateSection (R.restrictDeriv δ) := by
   refine Subtype.ext ?_
-  show Y.1.map R.ambientMap.op (P.translateValue δ) = R.presentation.translateValue _
+  change Y.obj.map R.ambientMap.op (P.translateValue δ) = R.presentation.translateValue _
   simp only [translateValue]
   rw [yonedaEquiv_naturality, ← Category.assoc, ← Functor.map_comp,
     ← R.translate_restrictDeriv δ]
@@ -473,14 +473,14 @@ The cartesian square presenting the chart thickening at the smaller chart is sup
 `AlgebraicGeometry.Space.exists_squareZeroChart_of_isFirstOrderThickening`, exactly as it is for
 the presentation itself. -/
 theorem Restriction.exists_of_isFirstOrderThickening (P : ChartLiftPresentation C S hS p q a U')
-    (hX : IsFirstOrderThickening C S hS X' X) {V' : SmallEtale C S hS X'.1} (m : V' ⟶ U')
+    (hX : IsFirstOrderThickening C S hS X' X) {V' : SmallEtale C S hS X'.obj} (m : V' ⟶ U')
     (hV' : IsAffine
-      ((BigFppfOver.toScheme C S hS).obj ((SmallEtale.toOver C S hS X'.1).obj V'))) :
+      ((BigFppfOver.toScheme C S hS).obj ((SmallEtale.toOver C S hS X'.obj).obj V'))) :
     ∃ R : Restriction P V', R.chartMap = m := by
   obtain ⟨T₀, i₀, u₀, hpb, -, -, hsz⟩ :=
     exists_squareZeroChart_of_isFirstOrderThickening C S hS hX
-      ((SmallEtale.toOver C S hS X'.1).obj V') V'.1.hom
-      ((isEtale_iff_presheaf_of_yoneda C S hS V'.1.hom).2 V'.property) hV'
+      ((SmallEtale.toOver C S hS X'.obj).obj V') V'.obj.hom
+      ((isEtale_iff_presheaf_of_yoneda C S hS V'.obj.hom).2 V'.property) hV'
   exact ⟨{ chartMap := m
            sub := T₀
            incl := i₀

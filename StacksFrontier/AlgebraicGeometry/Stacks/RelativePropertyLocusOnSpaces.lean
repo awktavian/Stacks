@@ -43,6 +43,8 @@ from a smooth scheme chart of the target, and proves the maximality half of asse
 
 * `AlgebraicGeometry.Stack.exists_isRelativePropertyLocus_of_hasRelativePropertyLocusOnSpaces`:
   assertion (A) of Stacks 06M3 from its hypotheses on algebraic spaces.
+* `AlgebraicGeometry.Stack.exists_isRelativePropertyLocus_and_isRelativePropertyLocus_baseChange`:
+  **Stacks 06M3**, assertions (A) and (B) together.
 * `AlgebraicGeometry.Stack.isRelativePropertyLocus_baseChange_apply_symm` and
   `AlgebraicGeometry.Stack.pointSet_subset_preimage_of_hasRelativeProperty`: the maximality half of
   assertion (B).
@@ -69,8 +71,8 @@ has the property `P`. The `W(P, f)` of **Stacks 06M3** is the greatest element o
 def relativePropertyOpens (P : MorphismProperty (AlgebraicSpaces B S hS))
     {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hY : IsAlgebraicSpace B S hS Y) (f : X ⟶ Y) :
     Set {V : Subfunctor X // Space.IsOpenSubspace B S hS V} :=
-  {V | P (ObjectProperty.homMk (V.1.ι ≫ f) :
-    (⟨V.1.toFunctor, V.2.1⟩ : AlgebraicSpaces B S hS) ⟶ ⟨Y, hY⟩)}
+  {V | P (ObjectProperty.homMk (V.val.ι ≫ f) :
+    (⟨V.val.toFunctor, V.property.1⟩ : AlgebraicSpaces B S hS) ⟶ ⟨Y, hY⟩)}
 
 /-- **Hypothesis (3) of Stacks 06M3.** Every morphism `f : X ⟶ Y` of algebraic spaces over `S`
 with the property `Q` has a greatest open subspace `W(P, f)` of `X` on which it has `P`. -/
@@ -95,7 +97,7 @@ def RelativePropertyLocusBaseChange (P Q R : MorphismProperty (AlgebraicSpaces B
       R (ObjectProperty.homMk g : (⟨Y', hY'⟩ : AlgebraicSpaces B S hS) ⟶ ⟨Y, hY⟩) →
         ∀ W, IsGreatest (relativePropertyOpens B S hS P hY f) W →
           ∀ W', IsGreatest (relativePropertyOpens B S hS P hY' f') W' →
-            W'.1 = W.1.preimage g'
+            W'.val = W.val.preimage g'
 
 /-- **Hypothesis (2) of Stacks 06M3.** Smoothness implies `R`. -/
 def SmoothImplies (R : MorphismProperty (AlgebraicSpaces B S hS)) : Prop :=
@@ -220,8 +222,8 @@ private theorem range_pointsMap_subset_of_property_comp
     (h : P (ObjectProperty.homMk (X := (⟨V, hV⟩ : AlgebraicSpaces B S hS))
       (Y := (⟨X, hX⟩ : AlgebraicSpaces B S hS)) (j ≫ f'))) :
     Set.range (Space.pointsMap B S hS V j) ⊆
-      Set.range (Space.pointsMap B S hS W.1.toFunctor W.1.ι) := by
-  have hle : Subfunctor.range j ≤ W.1 :=
+      Set.range (Space.pointsMap B S hS W.val.toFunctor W.val.ι) := by
+  have hle : Subfunctor.range j ≤ W.val :=
     hW.2 (show (⟨Subfunctor.range j, Space.isOpenSubspace_subfunctorRange B S hS hV hj⟩ :
       {V : Subfunctor U // Space.IsOpenSubspace B S hS V}) ∈ relativePropertyOpens B S hS P hX f'
       from (property_comp_iff_property_range_ι_comp B S hS P hV hX hj f').1 h)
@@ -229,7 +231,7 @@ private theorem range_pointsMap_subset_of_property_comp
   rw [← Space.range_pointsMap_ι_range B S hS j]
   rintro _ ⟨z, rfl⟩
   refine ⟨Space.pointsMap B S hS (Subfunctor.range j).toFunctor (Subfunctor.homOfLe hle) z, ?_⟩
-  rw [← Function.comp_apply (f := Space.pointsMap B S hS W.1.toFunctor W.1.ι),
+  rw [← Function.comp_apply (f := Space.pointsMap B S hS W.val.toFunctor W.val.ι),
     ← Space.pointsMap_comp, Subfunctor.homOfLe_ι]
 
 /-! ### The chart construction -/
@@ -284,7 +286,7 @@ private theorem exists_isRelativePropertyLocus_of_chart (hsmR : SmoothImplies B 
               (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1} c f.hom).pt eU) ≫
             (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1} c f.hom).snd).hom)
             ⁻¹' (𝒲.pointSet B S hS) =
-        Set.range (Space.pointsMap B S hS W.1.toFunctor W.1.ι) ∧
+        Set.range (Space.pointsMap B S hS W.val.toFunctor W.val.ι) ∧
       𝒲.property = pointsWithin 𝒳 (𝒲.pointSet B S hS) := by
   classical
   have : (Space.openImmersionProperty B S hS).IsLocalAtTarget
@@ -370,13 +372,13 @@ private theorem exists_isRelativePropertyLocus_of_chart (hsmR : SmoothImplies B 
       Rs (yoneda.obj Vo) hRs hVp eR eV
   obtain ⟨W, hW⟩ := h3 U (yoneda.obj Vo) hU hVp f' hQf'
   obtain ⟨W'', hW''⟩ := h3 Hs Rs hHs hRs fH hQfH
-  have inv₁ : W''.1 = W.1.preimage av :=
+  have inv₁ : W''.val = W.val.preimage av :=
     h4 Hs U Rs (yoneda.obj Vo) hHs hU hRs hVp av fH f' pr₁ sq1 hQf'
       (hsmR Rs (yoneda.obj Vo) hRs hVp pr₁ hsm₁) W hW W'' hW''
-  have inv₂ : W''.1 = W.1.preimage bv :=
+  have inv₂ : W''.val = W.val.preimage bv :=
     h4 Hs U Rs (yoneda.obj Vo) hHs hU hRs hVp bv fH f' pr₂ sq2.flip hQf'
       (hsmR Rs (yoneda.obj Vo) hRs hVp pr₂ hsm₂) W hW W'' hW''
-  have hinv : W.1.preimage av = W.1.preimage bv := inv₁ ▸ inv₂
+  have hinv : W.val.preimage av = W.val.preimage bv := inv₁ ▸ inv₂
   have hrUbij : Function.Bijective (spacePointMap B S hS U Q₁.pt
       (representationMap B S hS U Q₁.pt eU)) :=
     bijective_spacePointMap_representing B S hS U Q₁.pt eU
@@ -388,7 +390,7 @@ private theorem exists_isRelativePropertyLocus_of_chart (hsmR : SmoothImplies B 
   have hcmp : spacePointMap B S hS U 𝒳.val (kk ≫ Q₁.snd).hom =
       pointsMap B S hS Q₁.pt.val Q₁.pt.property 𝒳.val.property Q₁.snd.hom ∘ rU :=
     spacePointMap_comp B S hS U Q₁.pt 𝒳.val (representationMap B S hS U Q₁.pt eU) Q₁.snd.hom
-  set Wpts := Set.range (Space.pointsMap B S hS W.1.toFunctor W.1.ι) with hWptsdef
+  set Wpts := Set.range (Space.pointsMap B S hS W.val.toFunctor W.val.ι) with hWptsdef
   set Ω := spacePointMap B S hS U 𝒳.val (kk ≫ Q₁.snd).hom '' Wpts with hΩdef
   have hQsq := CatFiberedInGroupoids.isTwoFibreProduct_tripleProductSquare.{u, u, u + 1, u + 1}
     c f.hom c
@@ -402,7 +404,8 @@ private theorem exists_isRelativePropertyLocus_of_chart (hsmR : SmoothImplies B 
       (CatFiberedInGroupoids.triplePairingMor.{u, u, u + 1, u + 1} c f.hom c) z
   have hinvpts : Space.pointsMap B S hS Hs av ⁻¹' Wpts =
       Space.pointsMap B S hS Hs bv ⁻¹' Wpts := by
-    rw [← range_pointsMap_preimage_eq B S hS av W.1, ← range_pointsMap_preimage_eq B S hS bv W.1,
+    rw [← range_pointsMap_preimage_eq B S hS av W.val,
+        ← range_pointsMap_preimage_eq B S hS bv W.val,
       hinv]
   have key : spacePointMap B S hS U 𝒳.val (kk ≫ Q₁.snd).hom ⁻¹' Ω = Wpts := by
     refine subset_antisymm ?_ (Set.subset_preimage_image _ _)
@@ -440,7 +443,7 @@ private theorem exists_isRelativePropertyLocus_of_chart (hsmR : SmoothImplies B 
     (fun V y hy G hG he => ⟨Space.isFlat_of_isSmooth B S hS _ (hsmQ₁snd V y hy G hG he),
       Space.isLocallyOfFinitePresentation_of_isSmooth B S hS (hsmQ₁snd V y hy G hG he)⟩)
   have hWptsopen : @IsOpen _ (Space.pointTopology B S hS U) Wpts :=
-    Space.isOpen_range_pointsMap_of_isOpenImmersion B S hS W.1.ι W.2.2
+    Space.isOpen_range_pointsMap_of_isOpenImmersion B S hS W.val.ι W.property.2
   have hΩopen : @IsOpen _ (pointTopology B S hS 𝒳.val) Ω :=
     isOpenMap_spacePointMap B S hS U hU 𝒳.val 𝒳.property (kk ≫ Q₁.snd).hom hbase Wpts hWptsopen
   clear_value Ω
@@ -478,9 +481,9 @@ private theorem exists_isRelativePropertyLocus_of_chart (hsmR : SmoothImplies B 
   have hVopsopen : Space.IsOpenSubspace B S hS Vops := by
     rw [hVopsdef, key]
     exact Space.isOpenSubspace_openSubspaceOfPoints B S hS hU Wpts hWptsopen
-  have hVopsW : Vops = W.1 :=
+  have hVopsW : Vops = W.val :=
     le_antisymm
-      (Space.le_of_range_pointsMap_ι_subset B S hS W.2 (by rw [hVopsrange]))
+      (Space.le_of_range_pointsMap_ι_subset B S hS W.property (by rw [hVopsrange]))
       (Space.le_of_range_pointsMap_ι_subset B S hS hVopsopen (by rw [hVopsrange]))
   set i0 := representingMap B S hS Qin.pt Q₁.pt Vops.toFunctor U eQ eU Qin.fst with hi0def
   have hi0oi : Space.IsOpenImmersion B S hS i0 :=
@@ -522,8 +525,8 @@ private theorem exists_isRelativePropertyLocus_of_chart (hsmR : SmoothImplies B 
       obtain ⟨x, hx⟩ := hrVbij.surjective r
       exact ⟨x, hrUbij.injective (by rw [hi0nat x, hx, hr])⟩
   have hmonoi0 : Mono i0 := Space.mono_of_isOpenImmersion B S hS i0 hi0oi
-  have hi0rng : Subfunctor.range i0 = W.1 := by
-    refine le_antisymm (Space.le_of_range_pointsMap_ι_subset B S hS W.2 ?_)
+  have hi0rng : Subfunctor.range i0 = W.val := by
+    refine le_antisymm (Space.le_of_range_pointsMap_ι_subset B S hS W.property ?_)
       (Space.le_of_range_pointsMap_ι_subset B S hS
         (Space.isOpenSubspace_subfunctorRange B S hS hVopsopen.1 hi0oi) ?_)
     · rw [Space.range_pointsMap_ι_range, hi0range]
@@ -551,7 +554,7 @@ private theorem exists_isRelativePropertyLocus_of_chart (hsmR : SmoothImplies B 
       (Q₁.paste Qin) hQout Vops.toFunctor (yoneda.obj Vo) hVopsopen.1 hVp eQ eV).mpr ?_
     rw [representingMap_paste_fst B S hS Q₁ Qin Vops.toFunctor U (yoneda.obj Vo) eQ eU eV,
       ← hi0def, ← hf'def, property_comp_iff_property_range_ι_comp B S hS P hVopsopen.1 hVp hi0oi]
-    have htr : ∀ (Z : Subfunctor U) (hZ : Space.IsOpenSubspace B S hS Z), Z = W.1 →
+    have htr : ∀ (Z : Subfunctor U) (hZ : Space.IsOpenSubspace B S hS Z), Z = W.val →
         P (ObjectProperty.homMk (X := (⟨Z.toFunctor, hZ.1⟩ : AlgebraicSpaces B S hS))
           (Y := (⟨yoneda.obj Vo, hVp⟩ : AlgebraicSpaces B S hS)) (Z.ι ≫ f')) := by
       rintro Z hZ rfl
@@ -637,9 +640,6 @@ and with that greatest open subspace compatible with base change along a morphis
 a 1-morphism `f : 𝒳 ⟶ 𝒴` of algebraic stacks over `S` representable by algebraic spaces and
 having `Q` has an open substack of `𝒳` on which it restricts to a 1-morphism with the relative
 property `P` of **Stacks 03YK** and which contains every open substack with that property. -/
-@[stacks 06M3 "assertion (A), the existence of the largest open substack of the source on which \
-a 1-morphism representable by algebraic spaces and having Q has P, from the four hypotheses of \
-the source on P, Q and R, by the chart construction of the source"]
 theorem exists_isRelativePropertyLocus_of_hasRelativePropertyLocusOnSpaces
     (P Q R : MorphismProperty (AlgebraicSpaces B S hS))
     [P.IsStableUnderBaseChange]
@@ -841,7 +841,7 @@ theorem property_baseChange_of_hasRelativeProperty
   rw [representingMap_congr_twoIso B S hS As Ts eA eT p3iso] at hQfA
   obtain ⟨WA, hWA⟩ := h3 As Ts hAs hTs _ hQfA
   have hWAeq := h4 As U Ts (yoneda.obj Vo) hAs hU hTs hVp _ _ _ _ hsq hQf' hRt WU hWU WA hWA
-  have hWAeq' : WA.1 = WU.1.preimage (representingMap B S hS
+  have hWAeq' : WA.val = WU.val.preimage (representingMap B S hS
       (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1} D.fst.hom KK.snd).pt
       Q₁.pt As U eA eU
       (cmp3.hom ≫ (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1}
@@ -913,9 +913,9 @@ theorem property_baseChange_of_hasRelativeProperty
         (fullSubcategoryInclusion D.pt V.property V.isAlgebraic).hom) hQinV VV As
       hVV hAs eVV eA
   have hjVptsle := range_pointsMap_subset_of_property_comp B S hS P hVV hTs hjVoi hWA hPjV
-  have hWApts : Set.range (Space.pointsMap B S hS WA.1.toFunctor WA.1.ι) =
+  have hWApts : Set.range (Space.pointsMap B S hS WA.val.toFunctor WA.val.ι) =
       Space.pointsMap B S hS As aU ⁻¹'
-        Set.range (Space.pointsMap B S hS WU.1.toFunctor WU.1.ι) := by
+        Set.range (Space.pointsMap B S hS WU.val.toFunctor WU.val.ι) := by
     rw [hWAeq', range_pointsMap_preimage_eq]
   have hrAbij : Function.Bijective (spacePointMap B S hS As
     (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1} D.fst.hom KK.snd).pt
@@ -1024,7 +1024,7 @@ theorem property_baseChange_of_hasRelativeProperty
     have hzy : Space.pointsMap B S hS VV jV y = z :=
       hrAbij.injective (by rw [hjVnat y, hy, hρ, hz])
     have hzWA : z ∈ Space.pointsMap B S hS As aU ⁻¹'
-        Set.range (Space.pointsMap B S hS WU.1.toFunctor WU.1.ι) := by
+        Set.range (Space.pointsMap B S hS WU.val.toFunctor WU.val.ι) := by
       rw [← hWApts]
       exact hjVptsle ⟨y, hzy⟩
     have hcmpU : spacePointMap B S hS U 𝒳.val
@@ -1072,11 +1072,6 @@ representable by algebraic spaces having `R` and let `D` be a 2-fibre product sq
 cospan `(g, f)`. If `W` is the `P`-locus of `f` and `W'` the `P`-locus of the base change
 `D.fst`, then every object of the apex lying in `W'` is carried by `D.snd` into `W`: that is,
 `W(P, f') ⊆ 𝒵 ×_𝒴 W(P, f)`. -/
-@[stacks 06M3 "assertion (B), the maximality half: the locus of the base change is carried into \
-the locus of the 1-morphism, so that together with the containment proved above the base change \
-of the locus is the locus of the base change. From the four hypotheses of the source on P, Q and \
-R, with Q for the 1-morphism and R for the base change as the source has them, by the source's \
-chart construction run at one more base change"]
 theorem isRelativePropertyLocus_baseChange_apply_symm
     (hsmR : SmoothImplies B S hS R)
     (h3 : HasRelativePropertyLocusOnSpaces B S hS P Q)
@@ -1124,6 +1119,59 @@ theorem pointSet_subset_preimage_of_hasRelativeProperty
       property_baseChange_of_hasRelativeProperty B S hS P Q R hsmR h3 h4 hQf hRg D hD
         (hfst := hfst) hW V hV hr,
       rfl⟩
+
+/-- **Stacks 06M3.** Let `P`, `Q`, `R` be properties of morphisms of algebraic spaces over `S`
+which are fppf local on the target and stable under arbitrary base change (hypothesis (1), the
+instance arguments), such that smoothness implies `R` (hypothesis (2), `hsmR`), every morphism
+with `Q` has a largest open subspace of its source on which it has `P` (hypothesis (3), `h3`),
+and that largest open subspace is compatible with base change along a morphism with `R`
+(hypothesis (4), `h4`). Let `f : 𝒳 ⟶ 𝒴` be a 1-morphism of algebraic stacks over `S`
+representable by algebraic spaces and having `Q`. Then
+
+* (A) there is a largest open substack `W` of `𝒳` on which `f` has `P`, and
+* (B) for every 1-morphism `g : 𝒵 ⟶ 𝒴` of algebraic stacks representable by algebraic spaces
+  and having `R`, and every 2-fibre product square `D` over `(g, f)`, the inverse image of `W`
+  along the projection `D.snd` to `𝒳` — the open substack `𝒵 ×_𝒴 W` of `𝒵 ×_𝒴 𝒳` — is the
+  largest open substack of `𝒵 ×_𝒴 𝒳` on which the base change `D.fst` of `f` has `P`.
+
+Assertion (A) is
+`AlgebraicGeometry.Stack.exists_isRelativePropertyLocus_of_hasRelativePropertyLocusOnSpaces`;
+in (B) the base change has `Q` by **Stacks 045C**, so it has a `P`-locus by (A), and the two
+containments are `AlgebraicGeometry.Stack.isRelativePropertyLocus_baseChange_apply` and
+`AlgebraicGeometry.Stack.isRelativePropertyLocus_baseChange_apply_symm`. -/
+@[stacks 06M3 "assertions (A) and (B): the largest open substack on which f has P, and its base \
+change along a 1-morphism with R as the largest open substack on which the base change of f has \
+P, under the four hypotheses of the source on P, Q and R"]
+theorem exists_isRelativePropertyLocus_and_isRelativePropertyLocus_baseChange
+    (hsmR : SmoothImplies B S hS R)
+    (h3 : HasRelativePropertyLocusOnSpaces B S hS P Q)
+    (h4 : RelativePropertyLocusBaseChange B S hS P Q R)
+    {𝒳 𝒴 : AlgebraicStacks.{u, w} B S hS} (f : 𝒳 ⟶ 𝒴)
+    (hf : IsRepresentableByAlgebraicSpaces B S hS f.hom.hom)
+    (hQf : HasRelativeProperty.{u, u, u + 1, u} B S hS Q f.hom hf) :
+    ∃ W : OpenSubstack 𝒳, IsRelativePropertyLocus B S hS P f hf W ∧
+      ∀ {𝒵 : AlgebraicStacks.{u, w} B S hS} (g : 𝒵 ⟶ 𝒴)
+        (hg : IsRepresentableByAlgebraicSpaces B S hS g.hom.hom),
+        HasRelativeProperty.{u, u, u + 1, u} B S hS R g.hom hg →
+        ∀ (D : Bicategory.TwoCommSq g f) (hD : Bicategory.IsTwoFibreProduct D),
+          ∃ W' : OpenSubstack D.pt,
+            (∀ x : D.pt.val.val.obj,
+              W'.property x ↔ W.property (D.snd.hom.hom.toFunctor.obj x)) ∧
+            IsRelativePropertyLocus B S hS P D.fst
+              (isRepresentableByAlgebraicSpaces_baseChange_algebraicStacks B S hS f g D hD hf)
+              W' := by
+  obtain ⟨W, hW⟩ := exists_isRelativePropertyLocus_of_hasRelativePropertyLocusOnSpaces
+    B S hS P Q R hsmR h3 h4 f hf hQf
+  refine ⟨W, hW, fun g hg hRg D hD => ?_⟩
+  have hfst := isRepresentableByAlgebraicSpaces_baseChange_algebraicStacks B S hS f g D hD hf
+  have hQfst : HasRelativeProperty.{u, u, u + 1, u} B S hS Q D.fst.hom hfst :=
+    hasRelativeProperty_baseChange_algebraicStacks B S hS Q f g D hD hf hfst hQf
+  obtain ⟨W', hW'⟩ := exists_isRelativePropertyLocus_of_hasRelativePropertyLocusOnSpaces
+    B S hS P Q R hsmR h3 h4 D.fst hfst hQfst
+  exact ⟨W', fun x =>
+    ⟨fun hx => isRelativePropertyLocus_baseChange_apply_symm B S hS P Q R hsmR h3 h4 hQf hRg D hD
+        hW hW' hx,
+      fun hx => isRelativePropertyLocus_baseChange_apply B S hS P D hD hW hW' hx⟩, hW'⟩
 
 end BaseChangeMaximality
 

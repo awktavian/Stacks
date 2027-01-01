@@ -68,18 +68,18 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- A morphism `q : c ⟶ a` of the site carries the test scheme named by a section of `Y` over
 `a` to the test scheme named by its restriction along `q`. -/
 def zeroTestHom (D : ModuleMapSituation.{u, u} B S hS) {a c : BigFppfOver B S hS} (q : c ⟶ a)
-    (s : D.Y.1.obj (op a)) :
-    D.zeroTest c (D.Y.1.map q.op s) ⟶ D.zeroTest a s :=
+    (s : D.Y.obj.obj (op a)) :
+    D.zeroTest c (D.Y.obj.map q.op s) ⟶ D.zeroTest a s :=
   CostructuredArrow.homMk q (by
     apply ObjectProperty.hom_ext
-    change yoneda.map q ≫ yonedaEquiv.symm s = yonedaEquiv.symm (D.Y.1.map q.op s)
+    change yoneda.map q ≫ yonedaEquiv.symm s = yonedaEquiv.symm (D.Y.obj.map q.op s)
     apply yonedaEquiv.injective
     simpa using (yonedaEquiv_naturality (yonedaEquiv.symm s) q).symm)
 
 /-- The underlying morphism of `zeroTestHom q s` is `q`. -/
 @[simp]
 theorem zeroTestHom_left (D : ModuleMapSituation.{u, u} B S hS) {a c : BigFppfOver B S hS}
-    (q : c ⟶ a) (s : D.Y.1.obj (op a)) : (D.zeroTestHom q s).left = q :=
+    (q : c ⟶ a) (s : D.Y.obj.obj (op a)) : (D.zeroTestHom q s).left = q :=
   rfl
 
 /-! ### The vanishing subfunctor is a sheaf -/
@@ -88,7 +88,7 @@ theorem zeroTestHom_left (D : ModuleMapSituation.{u, u} B S hS) {a c : BigFppfOv
 along which the base change of `u` vanishes at the restricted test scheme form a covering sieve,
 then the base change of `u` vanishes at the test scheme itself. -/
 theorem isZeroAt_zeroTest_of_sieveOfSection_mem (D : ModuleMapSituation.{u, u} B S hS)
-    {a : BigFppfOver B S hS} (s : D.Y.1.obj (op a))
+    {a : BigFppfOver B S hS} (s : D.Y.obj.obj (op a))
     (hs : D.zeroSubfunctor.sieveOfSection s ∈ BigFppfOver.topology B S hS a) :
     D.IsZeroAt (modulePullbackSystem B S hS) (D.zeroTest a s) := by
   classical
@@ -96,7 +96,7 @@ theorem isZeroAt_zeroTest_of_sieveOfSection_mem (D : ModuleMapSituation.{u, u} B
     BigFppfOver.exists_mem_of_mem_topology B S hS hs x
   set T : D.SchemesOver := D.zeroTest a s with hT
   set T' : (BigFppfOver.toScheme B S hS).obj a → D.SchemesOver :=
-    fun x => D.zeroTest (c x) (D.Y.1.map (q x).op s) with hT'
+    fun x => D.zeroTest (c x) (D.Y.obj.map (q x).op s) with hT'
   set g : ∀ x, T' x ⟶ T := fun x => D.zeroTestHom (q x) s with hg
   have hpre : Presieve.ofArrows T' g ∈
       (Scheme.fpqcPrecoverage.comap (testSchemeFunctor D.Y)).coverings T := by
@@ -119,7 +119,7 @@ theorem isZeroAt_zeroTest_of_sieveOfSection_mem (D : ModuleMapSituation.{u, u} B
 /-- **The vanishing subfunctor of the base is a sheaf for the big fppf topology.** -/
 theorem isSheaf_zeroSubfunctor (D : ModuleMapSituation.{u, u} B S hS) :
     Presheaf.IsSheaf (BigFppfOver.topology B S hS) D.zeroSubfunctor.toFunctor := by
-  have hY := (isSheaf_iff_isSheaf_of_type _ _).1 D.Y.2.isSheaf
+  have hY := (isSheaf_iff_isSheaf_of_type _ _).1 D.Y.property.isSheaf
   rw [isSheaf_iff_isSheaf_of_type, Subfunctor.isSheaf_iff _ hY]
   intro U s hU
   exact D.isZeroAt_zeroTest_of_sieveOfSection_mem s hU
@@ -131,13 +131,13 @@ theorem isSheaf_zeroSubfunctor (D : ModuleMapSituation.{u, u} B S hS) :
 `Y`. -/
 theorem mem_zeroSubfunctor_baseChangeTarget_iff (D : ModuleMapSituation.{u, u} B S hS)
     {Y' : AlgebraicSpaces B S hS} (b : Y' ⟶ D.Y) (a : BigFppfOver B S hS)
-    (x : Y'.1.obj (op a)) :
+    (x : Y'.obj.obj (op a)) :
     x ∈ (D.baseChangeTarget b).zeroSubfunctor.obj (op a) ↔
       b.hom.app (op a) x ∈ D.zeroSubfunctor.obj (op a) := by
   have hhom : ((D.baseChangeTarget b).zeroTest a x).hom ≫ b =
       (D.zeroTest a (b.hom.app (op a) x)).hom := by
     apply ObjectProperty.hom_ext
-    show yonedaEquiv.symm x ≫ b.hom = yonedaEquiv.symm (b.hom.app (op a) x)
+    change yonedaEquiv.symm x ≫ b.hom = yonedaEquiv.symm (b.hom.app (op a) x)
     apply yonedaEquiv.injective
     simp [yonedaEquiv_comp]
   have hobj : (D.overTarget b).obj ((D.baseChangeTarget b).zeroTest a x) =
@@ -158,6 +158,16 @@ theorem zeroSubfunctor_baseChangeTarget (D : ModuleMapSituation.{u, u} B S hS)
   exact D.mem_zeroSubfunctor_baseChangeTarget_iff b a x
 
 /-! ### The descent step -/
+
+/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out
+without this shortcut). -/
+private instance hasPullbacks_presheaf_zeroLocusClosedEtaleLocalDescent :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+private instance (priority := high) hasPullback_presheaf_zeroLocusClosedEtaleLocalDescent
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
 
 /-- Being represented by a morphism of the site with `Q` is read off the base change along any
 one of two equal morphisms. -/
@@ -196,10 +206,10 @@ base-changed situation is a closed subspace of `Y'`, then the vanishing subfunct
 closed subspace of `Y`. -/
 theorem isClosedSubspace_zeroSubfunctor_of_etaleLocalOnBase
     (D : ModuleMapSituation.{u, u} B S hS)
-    (hloc : ∀ y : points B S hS D.Y.1,
+    (hloc : ∀ y : points B S hS D.Y.obj,
       ∃ (Y' : AlgebraicSpaces B S hS) (b : Y' ⟶ D.Y),
         IsEtale B S hS b.hom ∧
-        y ∈ Set.range (pointsMap B S hS Y'.1 b.hom) ∧
+        y ∈ Set.range (pointsMap B S hS Y'.obj b.hom) ∧
         IsClosedSubspace B S hS (D.baseChangeTarget b).zeroSubfunctor) :
     IsClosedSubspace B S hS D.zeroSubfunctor := by
   classical
@@ -212,7 +222,7 @@ theorem isClosedSubspace_zeroSubfunctor_of_etaleLocalOnBase
       D.zeroSubfunctor.ι).2 ?_
     intro a h
     have step : ∀ x : (BigFppfOver.toScheme B S hS).obj a,
-        ∃ (Zx : BigFppfOver B S hS) (qx : Zx ⟶ a) (kx : yoneda.obj Zx ⟶ D.Y.1),
+        ∃ (Zx : BigFppfOver B S hS) (qx : Zx ⟶ a) (kx : yoneda.obj Zx ⟶ D.Y.obj),
           _root_.AlgebraicGeometry.Etale ((BigFppfOver.toScheme B S hS).map qx) ∧
           x ∈ Set.range ((BigFppfOver.toScheme B S hS).map qx).base ∧
           yoneda.map qx ≫ h = kx ∧
@@ -222,13 +232,14 @@ theorem isClosedSubspace_zeroSubfunctor_of_etaleLocalOnBase
       intro x
       obtain ⟨Y', b, hbet, hyb, hbclosed⟩ :=
         hloc (pointsMap B S hS (yoneda.obj a) h ((pointsEquivScheme B S hS a).symm x))
-      obtain ⟨W, p, hpsurj, hpet⟩ := Y'.2.exists_atlas
+      obtain ⟨W, p, hpsurj, hpet⟩ := Y'.property.exists_atlas
       have hket : (MorphismProperty.inverseImage (@_root_.AlgebraicGeometry.Etale.{u})
           (BigFppfOver.toScheme B S hS)).presheaf (p ≫ b.hom) := hbet W p hpet
       refine ⟨hket.rep.pullback h, hket.rep.snd h,
         hket.rep.fst h ≫ p ≫ b.hom, hket.property_snd h, ?_, ?_, ?_⟩
       · obtain ⟨z, hz⟩ := hyb
-        obtain ⟨α, hα⟩ := (surjective_iff_surjective_pointsMap B S hS Y'.1 Y'.2 W p).1 hpsurj z
+        obtain ⟨α, hα⟩ := (surjective_iff_surjective_pointsMap B S hS Y'.obj Y'.property W
+            p).1 hpsurj z
         have hcompat : pointsMap B S hS (yoneda.obj W) (p ≫ b.hom) α =
             pointsMap B S hS (yoneda.obj a) h ((pointsEquivScheme B S hS a).symm x) := by
           rw [pointsMap_comp, Function.comp_apply, hα, hz]
@@ -252,11 +263,11 @@ theorem isClosedSubspace_zeroSubfunctor_of_etaleLocalOnBase
       sieve_ofArrows_mem_topology_of_etale B hS Zx qx
         (fun t => by obtain ⟨z, hz⟩ := hqx t; exact ⟨t, z, hz⟩) hqet
     refine FormalSpace.isEffectiveDescentAlongCoveringSieve_isClosedImmersion B S hS
-      D.zeroSubfunctor.ι D.isSheaf_zeroSubfunctor D.Y.2.isSheaf h _ hsieve ?_
+      D.zeroSubfunctor.ι D.isSheaf_zeroSubfunctor D.Y.property.isSheaf h _ hsieve ?_
     rintro b' q ⟨Z, e, q', ⟨x⟩, rfl⟩
     refine presheaf_pullback_snd_congr D.zeroSubfunctor.ι ?_ (hqclosed x e)
     rw [Functor.map_comp, Category.assoc, hqfac x]
-  exact ⟨isAlgebraicSpace_of_relativelyRepresentable B S hS D.zeroSubfunctor.ι hci.rep D.Y.2,
+  exact ⟨isAlgebraicSpace_of_relativelyRepresentable B S hS D.zeroSubfunctor.ι hci.rep D.Y.property,
     hci⟩
 
 /-- **Closedness of the vanishing subfunctor of Stacks 083F is étale local on the base**: the
@@ -278,9 +289,9 @@ theorem isClosedSubspace_zeroSubfunctor (D : ModuleMapSituation.{u, u} B S hS)
     (hf : IsFinitePresentation B S hS D.f.hom)
     (hGfp : SheafOfModules.IsFinitePresentationOnSite D.G)
     (hGft : SheafOfModules.IsFiniteTypeOnSite D.G)
-    (hGflat : _root_.AlgebraicGeometry.Space.IsFlatOver B S hS D.X.2 D.f.hom D.G)
+    (hGflat : _root_.AlgebraicGeometry.Space.IsFlatOver B S hS D.X.property D.f.hom D.G)
     (hft : IsFiniteType B S hS D.f.hom) (hdec : IsDecent B S hS D.f.hom)
-    (hpure : ∀ y : points B S hS D.Y.1,
+    (hpure : ∀ y : points B S hS D.Y.obj,
       IsPureRelative (D.targetPrePureSituation hft hdec hGft y))
     (hdev : DevissageInput B S hS)
     (hdesc : ZeroLocusClosedEtaleLocalOnBase B S hS) :
@@ -296,7 +307,7 @@ theorem isClosedSubspace_zeroSubfunctor (D : ModuleMapSituation.{u, u} B S hS)
       ((modulePullback B S hS (D.baseChangeTargetProjection b)).obj D.G).IsQuasicoherentOnSite :=
     D.isQuasicoherentOnSite_baseChangeTargetG b
   have hGflat' : _root_.AlgebraicGeometry.Space.IsFlatOver B S hS
-      (D.baseChangeTarget b).X.2 (D.baseChangeTarget b).f.hom (D.baseChangeTarget b).G :=
+      (D.baseChangeTarget b).X.property (D.baseChangeTarget b).f.hom (D.baseChangeTarget b).G :=
     isFlatOver_modulePullback B S hS (D.isPullback_baseChangeTargetSpace b) D.G hGflat
   have hflt' : IsLocallyOfFiniteType B S hS (D.baseChangeTarget b).f.hom :=
     (isLocallyOfFiniteType_isStableUnderBaseChange B S hS).of_isPullback
@@ -324,9 +335,9 @@ theorem isClosedSubspace_zeroSubfunctor_of_devissage (D : ModuleMapSituation.{u,
     (hf : IsFinitePresentation B S hS D.f.hom)
     (hGfp : SheafOfModules.IsFinitePresentationOnSite D.G)
     (hGft : SheafOfModules.IsFiniteTypeOnSite D.G)
-    (hGflat : _root_.AlgebraicGeometry.Space.IsFlatOver B S hS D.X.2 D.f.hom D.G)
+    (hGflat : _root_.AlgebraicGeometry.Space.IsFlatOver B S hS D.X.property D.f.hom D.G)
     (hft : IsFiniteType B S hS D.f.hom) (hdec : IsDecent B S hS D.f.hom)
-    (hpure : ∀ y : points B S hS D.Y.1,
+    (hpure : ∀ y : points B S hS D.Y.obj,
       IsPureRelative (D.targetPrePureSituation hft hdec hGft y))
     (hdev : DevissageInput B S hS) :
     IsClosedSubspace B S hS D.zeroSubfunctor :=

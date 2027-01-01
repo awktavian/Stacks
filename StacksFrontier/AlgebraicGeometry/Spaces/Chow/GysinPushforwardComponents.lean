@@ -125,17 +125,17 @@ The inclusion `W → E` followed by the inclusion of `E` is the inclusion of `W`
 `AlgebraicGeometry.Space.cycleClosedPushforward_comp` together with
 `AlgebraicGeometry.Space.cycleClosedPushforward_congr`. -/
 theorem cycleClosedPushforward_containedPushforward_eq
-    (E : ClosedSubspaces D.site D.base D.base_mem X) (hE : D.IsGood (E.1.ι ≫ p)) (k : ℤ)
-    {W : IntegralClosedSubspace D.site D.base D.base_mem X} (hWE : W.subspace ≤ E.1)
+    (E : ClosedSubspaces D.site D.base D.base_mem X) (hE : D.IsGood (E.val.ι ≫ p)) (k : ℤ)
+    {W : IntegralClosedSubspace D.site D.base D.base_mem X} (hWE : W.subspace ≤ E.val)
     (c : CycleGroup D (W.subspace.ι ≫ p) k) :
-    cycleClosedPushforward D hp.1 E.2.1 (D.isDecentSpace_of_isGood p hp) E.2.2
-        (containedPushforward D p E hE k hWE c).1 =
-      (integralClosedSubspacePushforward D p hp W k c).1 :=
-  (cycleClosedPushforward_comp D hp.1 E.2.1 W.isClosedSubspace.1
-    (D.isDecentSpace_of_isGood p hp) (D.isDecentSpace_of_isGood (E.1.ι ≫ p) hE)
-    (isClosedImmersion_homOfLe_of_le D E hWE) E.2.2 c.1).symm.trans
+    cycleClosedPushforward D hp.1 E.property.1 (D.isDecentSpace_of_isGood p hp) E.property.2
+        (containedPushforward D p E hE k hWE c).val =
+      (integralClosedSubspacePushforward D p hp W k c).val :=
+  (cycleClosedPushforward_comp D hp.1 E.property.1 W.isClosedSubspace.1
+    (D.isDecentSpace_of_isGood p hp) (D.isDecentSpace_of_isGood (E.val.ι ≫ p) hE)
+    (isClosedImmersion_homOfLe_of_le D E hWE) E.property.2 c.val).symm.trans
     (cycleClosedPushforward_congr D hp.1 W.isClosedSubspace.1 (D.isDecentSpace_of_isGood p hp) _
-      W.isClosedSubspace.2 (Subfunctor.homOfLe_ι hWE) c.1)
+      W.isClosedSubspace.2 (Subfunctor.homOfLe_ι hWE) c.val)
 
 /-! ### Clause (1)(a): the two readings of `E ∩ W` -/
 
@@ -149,19 +149,19 @@ intersection inside `E`; the two agree because the cycle of a closed subspace do
 the ambient space. -/
 theorem cycleClosedPushforward_gysinIntersectionCycle_eq
     {W : IntegralClosedSubspace D.site D.base D.base_mem X}
-    (hW : deltaDimension D p W = k + 1) (hWE : ¬ W.subspace ≤ (vanishingLocus D p hp L s).1) :
-    cycleClosedPushforward D hp.1 (vanishingLocus D p hp L s).2.1
-        (D.isDecentSpace_of_isGood p hp) (vanishingLocus D p hp L s).2.2
+    (hW : deltaDimension D p W = k + 1) (hWE : ¬ W.subspace ≤ (vanishingLocus D p hp L s).val) :
+    cycleClosedPushforward D hp.1 (vanishingLocus D p hp L s).property.1
+        (D.isDecentSpace_of_isGood p hp) (vanishingLocus D p hp L s).property.2
         (gysinIntersectionCycle D p hp (vanishingLocus D p hp L s)
-          (isGood_vanishingLocus D p hp L s) k W hW hWE).1 =
+          (isGood_vanishingLocus D p hp L s) k W hW hWE).val =
       cycleClosedPushforward D hp.1 W.isClosedSubspace.1 (D.isDecentSpace_of_isGood p hp)
         W.isClosedSubspace.2
         (cycleCoeffOfClosedSubspace D (W.subspace.ι ≫ p)
           (isGood_closedSubspace D p hp ⟨W.subspace, W.isClosedSubspace⟩)
-          (interOnClosedSubspace D p hp L s ⟨W.subspace, W.isClosedSubspace⟩).1
-          (interOnClosedSubspace D p hp L s ⟨W.subspace, W.isClosedSubspace⟩).2 k
+          (interOnClosedSubspace D p hp L s ⟨W.subspace, W.isClosedSubspace⟩).val
+          (interOnClosedSubspace D p hp L s ⟨W.subspace, W.isClosedSubspace⟩).property k
           (canonicalGeometricPoint D.site D.base D.base_mem
-            (interOnClosedSubspace D p hp L s ⟨W.subspace, W.isClosedSubspace⟩).1.toFunctor)) :=
+            (interOnClosedSubspace D p hp L s ⟨W.subspace, W.isClosedSubspace⟩).val.toFunctor)) :=
   cycleClosedPushforward_interOnVanishingLocus_eq_cycleClosedPushforward_interOnClosedSubspace
     D p hp L s k ⟨W.subspace, W.isClosedSubspace⟩
 
@@ -177,10 +177,10 @@ every affine étale chart, which is
 `AlgebraicGeometry.Space.sectionEvaluationIdealAt_eq_bot`. -/
 theorem top_le_zeroSchemeSubfunctor_zero (B : BigFppfSite.{u}) (S : Scheme.{u})
     (hS : B.Contains S) (Y : AlgebraicSpaces B S hS)
-    (M : Modules.{u, u} B S hS Y.1 Y.2) :
-    (⊤ : Subfunctor Y.1) ≤ zeroSchemeSubfunctor B S hS Y M 0 := by
+    (M : Modules.{u, u} B S hS Y.obj Y.property) :
+    (⊤ : Subfunctor Y.obj) ≤ zeroSchemeSubfunctor B S hS Y M 0 := by
   refine le_zeroSchemeSubfunctor B S hS Y M 0
-    ⟨⊤, isClosedSubspace_top_subfunctor B S hS Y.2⟩ fun U hU => ?_
+    ⟨⊤, isClosedSubspace_top_subfunctor B S hS Y.property⟩ fun U hU => ?_
   rw [sectionEvaluationIdealAt_eq_bot B S hS Y M 0 (fun _ => rfl) U]
   exact bot_le
 
@@ -192,22 +192,22 @@ exactly when `Z ⊆ Z(s)`. -/
 theorem closedSubspaceRestrictSection_ne_zero
     (L : Modules.{u, u} D.site D.base D.base_mem X hp.1) (s : L.sections)
     (hL : IsInvertibleSheaf D p hp L) (Z : ClosedSubspaces D.site D.base D.base_mem X)
-    (hZ : ¬ Z.1 ≤ (vanishingLocus D p hp L s).1) :
+    (hZ : ¬ Z.val ≤ (vanishingLocus D p hp L s).val) :
     closedSubspaceRestrictSection D p hp L s Z ≠ 0 := by
   intro h0
   refine hZ ?_
-  have h1 : (vanishingLocus D p hp L s).1.preimage Z.1.ι =
+  have h1 : (vanishingLocus D p hp L s).val.preimage Z.val.ι =
       zeroSchemeSubfunctor D.site D.base D.base_mem
         (closedSubspaceToSpace D.site D.base D.base_mem ⟨X, hp.1⟩ Z)
         (closedSubspaceRestrictSheaf D p hp L Z)
         (closedSubspaceRestrictSection D p hp L s Z) :=
     congrArg Subtype.val (interOnClosedSubspace_eq_zeroScheme D p hp L s Z hL)
   rw [h0] at h1
-  have htop : (vanishingLocus D p hp L s).1.preimage Z.1.ι = ⊤ :=
+  have htop : (vanishingLocus D p hp L s).val.preimage Z.val.ι = ⊤ :=
     h1.trans (eq_top_iff.2 (top_le_zeroSchemeSubfunctor_zero D.site D.base D.base_mem
       (closedSubspaceToSpace D.site D.base D.base_mem ⟨X, hp.1⟩ Z)
       (closedSubspaceRestrictSheaf D p hp L Z)))
-  have hrange := (Subfunctor.preimage_eq_top_iff (vanishingLocus D p hp L s).1 Z.1.ι).1 htop
+  have hrange := (Subfunctor.preimage_eq_top_iff (vanishingLocus D p hp L s).val Z.val.ι).1 htop
   rwa [Subfunctor.range_ι] at hrange
 
 end Nonvanishing
@@ -230,44 +230,45 @@ def gysinPushforwardComponentCoeff
     (W : IntegralClosedSubspace D.site D.base D.base_mem X) :
     IntegralClosedSubspace D.site D.base D.base_mem X → ℤ :=
   if hW : deltaDimension D p W = k + 1 then
-    if W.subspace ≤ (vanishingLocus D p hp L s).1 then
-      (integralClosedSubspacePushforward D p hp W k (chern W hW)).1
+    if W.subspace ≤ (vanishingLocus D p hp L s).val then
+      (integralClosedSubspacePushforward D p hp W k (chern W hW)).val
     else
       cycleClosedPushforward D hp.1 W.isClosedSubspace.1 (D.isDecentSpace_of_isGood p hp)
         W.isClosedSubspace.2
         (cycleCoeffOfClosedSubspace D (W.subspace.ι ≫ p)
           (isGood_closedSubspace D p hp ⟨W.subspace, W.isClosedSubspace⟩)
-          (interOnClosedSubspace D p hp L s ⟨W.subspace, W.isClosedSubspace⟩).1
-          (interOnClosedSubspace D p hp L s ⟨W.subspace, W.isClosedSubspace⟩).2 k
+          (interOnClosedSubspace D p hp L s ⟨W.subspace, W.isClosedSubspace⟩).val
+          (interOnClosedSubspace D p hp L s ⟨W.subspace, W.isClosedSubspace⟩).property k
           (canonicalGeometricPoint D.site D.base D.base_mem
-            (interOnClosedSubspace D p hp L s ⟨W.subspace, W.isClosedSubspace⟩).1.toFunctor))
+            (interOnClosedSubspace D p hp L s ⟨W.subspace, W.isClosedSubspace⟩).val.toFunctor))
   else 0
 
 /-- For `W ⊆ E` of δ-dimension `k + 1` the component is `(W → X)_*(c₁(ℒ|_W) ∩ [W])`. -/
 theorem gysinPushforwardComponentCoeff_of_le
     {W : IntegralClosedSubspace D.site D.base D.base_mem X}
     (hW : deltaDimension D p W = k + 1)
-    (hWE : W.subspace ≤ (vanishingLocus D p hp L s).1) :
+    (hWE : W.subspace ≤ (vanishingLocus D p hp L s).val) :
     gysinPushforwardComponentCoeff D p hp L s k chern W =
-      (integralClosedSubspacePushforward D p hp W k (chern W hW)).1 := by
-  rw [gysinPushforwardComponentCoeff, dite_eq_left hW, if_pos hWE]
+      (integralClosedSubspacePushforward D p hp W k (chern W hW)).val := by
+  rw [gysinPushforwardComponentCoeff, dite_eq_left hW, ite_eq_left hWE]
 
 /-- For `W ⊄ E` of δ-dimension `k + 1` the component is the pushforward to `X` of the cycle of
 `E ∩ W` formed on `W`. -/
 theorem gysinPushforwardComponentCoeff_of_not_le
     {W : IntegralClosedSubspace D.site D.base D.base_mem X}
     (hW : deltaDimension D p W = k + 1)
-    (hWE : ¬ W.subspace ≤ (vanishingLocus D p hp L s).1) :
+    (hWE : ¬ W.subspace ≤ (vanishingLocus D p hp L s).val) :
     gysinPushforwardComponentCoeff D p hp L s k chern W =
       cycleClosedPushforward D hp.1 W.isClosedSubspace.1 (D.isDecentSpace_of_isGood p hp)
         W.isClosedSubspace.2
         (cycleCoeffOfClosedSubspace D (W.subspace.ι ≫ p)
           (isGood_closedSubspace D p hp ⟨W.subspace, W.isClosedSubspace⟩)
-          (interOnClosedSubspace D p hp L s ⟨W.subspace, W.isClosedSubspace⟩).1
-          (interOnClosedSubspace D p hp L s ⟨W.subspace, W.isClosedSubspace⟩).2 k
+          (interOnClosedSubspace D p hp L s ⟨W.subspace, W.isClosedSubspace⟩).val
+          (interOnClosedSubspace D p hp L s ⟨W.subspace, W.isClosedSubspace⟩).property k
           (canonicalGeometricPoint D.site D.base D.base_mem
-            (interOnClosedSubspace D p hp L s ⟨W.subspace, W.isClosedSubspace⟩).1.toFunctor)) := by
-  rw [gysinPushforwardComponentCoeff, dite_eq_left hW, if_neg hWE]
+            (interOnClosedSubspace D p hp L s
+                ⟨W.subspace, W.isClosedSubspace⟩).val.toFunctor)) := by
+  rw [gysinPushforwardComponentCoeff, dite_eq_left hW, ite_eq_right hWE]
 
 /-- At a subspace of δ-dimension other than `k + 1` the component is zero. -/
 theorem gysinPushforwardComponentCoeff_of_deltaDimension_ne
@@ -283,7 +284,7 @@ theorem gysinPushforwardComponentCoeff_of_not_le_eq_zeroScheme
     (hL : IsInvertibleSheaf D p hp L)
     {W : IntegralClosedSubspace D.site D.base D.base_mem X}
     (hW : deltaDimension D p W = k + 1)
-    (hWE : ¬ W.subspace ≤ (vanishingLocus D p hp L s).1) :
+    (hWE : ¬ W.subspace ≤ (vanishingLocus D p hp L s).val) :
     gysinPushforwardComponentCoeff D p hp L s k chern W =
       cycleClosedPushforward D hp.1 W.isClosedSubspace.1 (D.isDecentSpace_of_isGood p hp)
         W.isClosedSubspace.2
@@ -292,17 +293,17 @@ theorem gysinPushforwardComponentCoeff_of_not_le_eq_zeroScheme
           (vanishingLocus D (W.subspace.ι ≫ p)
             (isGood_closedSubspace D p hp ⟨W.subspace, W.isClosedSubspace⟩)
             (closedSubspaceRestrictSheaf D p hp L ⟨W.subspace, W.isClosedSubspace⟩)
-            (closedSubspaceRestrictSection D p hp L s ⟨W.subspace, W.isClosedSubspace⟩)).1
+            (closedSubspaceRestrictSection D p hp L s ⟨W.subspace, W.isClosedSubspace⟩)).val
           (vanishingLocus D (W.subspace.ι ≫ p)
             (isGood_closedSubspace D p hp ⟨W.subspace, W.isClosedSubspace⟩)
             (closedSubspaceRestrictSheaf D p hp L ⟨W.subspace, W.isClosedSubspace⟩)
-            (closedSubspaceRestrictSection D p hp L s ⟨W.subspace, W.isClosedSubspace⟩)).2 k
+            (closedSubspaceRestrictSection D p hp L s ⟨W.subspace, W.isClosedSubspace⟩)).property k
           (canonicalGeometricPoint D.site D.base D.base_mem
             (vanishingLocus D (W.subspace.ι ≫ p)
               (isGood_closedSubspace D p hp ⟨W.subspace, W.isClosedSubspace⟩)
               (closedSubspaceRestrictSheaf D p hp L ⟨W.subspace, W.isClosedSubspace⟩)
               (closedSubspaceRestrictSection D p hp L s
-                ⟨W.subspace, W.isClosedSubspace⟩)).1.toFunctor)) := by
+                ⟨W.subspace, W.isClosedSubspace⟩)).val.toFunctor)) := by
   rw [gysinPushforwardComponentCoeff_of_not_le D p hp L s k chern hW hWE]
   exact congrArg _ <| cycleCoeffOfClosedSubspace_eq_of_subfunctor_eq D (W.subspace.ι ≫ p)
     (isGood_closedSubspace D p hp ⟨W.subspace, W.isClosedSubspace⟩) k _ _
@@ -321,7 +322,7 @@ theorem gysinPushforwardComponentCoeff_of_not_le_eq_sectionWeilDivisor
     (hL : IsInvertibleSheaf D p hp L)
     {W : IntegralClosedSubspace D.site D.base D.base_mem X}
     (hW : deltaDimension D p W = k + 1)
-    (hWE : ¬ W.subspace ≤ (vanishingLocus D p hp L s).1) :
+    (hWE : ¬ W.subspace ≤ (vanishingLocus D p hp L s).val) :
     gysinPushforwardComponentCoeff D p hp L s k chern W =
       cycleClosedPushforward D hp.1 W.isClosedSubspace.1 (D.isDecentSpace_of_isGood p hp)
         W.isClosedSubspace.2
@@ -341,7 +342,7 @@ theorem gysinPushforwardComponentCoeff_of_not_le_eq_sectionWeilDivisor
             (isInvertible_closedSubspaceRestrictSheaf D p hp L
               ⟨W.subspace, W.isClosedSubspace⟩ hL)
             (closedSubspaceRestrictSection_ne_zero D p hp L s hL
-              ⟨W.subspace, W.isClosedSubspace⟩ hWE))).1 := by
+              ⟨W.subspace, W.isClosedSubspace⟩ hWE))).val := by
   have harith : k + 1 - 1 = k := by ring
   have h0EQF := congrArg Subtype.val
     (sectionWeilDivisor_eq_zeroSchemeCycle_and_weilDivisorOfInvertibleSheaf_eq.{u, u} D
@@ -363,15 +364,15 @@ Gysin map at the component rule `AlgebraicGeometry.Space.canonicalGysinComponent
 component `AlgebraicGeometry.Space.gysinPushforwardComponentCoeff`. -/
 theorem cycleClosedPushforward_gysinComponentCycle_eq
     (W : IntegralClosedSubspace D.site D.base D.base_mem X) :
-    cycleClosedPushforward D hp.1 (vanishingLocus D p hp L s).2.1
-        (D.isDecentSpace_of_isGood p hp) (vanishingLocus D p hp L s).2.2
+    cycleClosedPushforward D hp.1 (vanishingLocus D p hp L s).property.1
+        (D.isDecentSpace_of_isGood p hp) (vanishingLocus D p hp L s).property.2
         (gysinComponentCycle D p (vanishingLocus D p hp L s)
           (isGood_vanishingLocus D p hp L s) k
           (canonicalGysinComponentRule D p hp (vanishingLocus D p hp L s)
-            (isGood_vanishingLocus D p hp L s) k chern) W).1 =
+            (isGood_vanishingLocus D p hp L s) k chern) W).val =
       gysinPushforwardComponentCoeff D p hp L s k chern W := by
   by_cases hW : deltaDimension D p W = k + 1
-  · by_cases hWE : W.subspace ≤ (vanishingLocus D p hp L s).1
+  · by_cases hWE : W.subspace ≤ (vanishingLocus D p hp L s).val
     · rw [gysinComponentCycle_of_le D p (vanishingLocus D p hp L s)
         (isGood_vanishingLocus D p hp L s) k _ hW hWE,
         canonicalGysinComponentRule_chernCycle,
@@ -386,8 +387,8 @@ theorem cycleClosedPushforward_gysinComponentCycle_eq
   · rw [gysinComponentCycle_of_deltaDimension_ne D p (vanishingLocus D p hp L s)
       (isGood_vanishingLocus D p hp L s) k _ hW,
       gysinPushforwardComponentCoeff_of_deltaDimension_ne D p hp L s k chern hW]
-    exact cycleClosedPushforward_zero D hp.1 (vanishingLocus D p hp L s).2.1
-      (D.isDecentSpace_of_isGood p hp) (vanishingLocus D p hp L s).2.2
+    exact cycleClosedPushforward_zero D hp.1 (vanishingLocus D p hp L s).property.1
+      (D.isDecentSpace_of_isGood p hp) (vanishingLocus D p hp L s).property.2
 
 /-- **The pushforward to `X` of the refined Gysin map of Stacks 0ER1.**  For a `(k+1)`-cycle `α`
 on `X`,
@@ -400,19 +401,19 @@ the sum over all integral closed subspaces `W ⊆ X`, with `c_W` the component o
 side has the shape of the cap product of Stacks 0EQJ. -/
 theorem cycleClosedPushforward_gysinCycleMap_eq_finsum (α : CycleGroup D p (k + 1))
     (V : IntegralClosedSubspace D.site D.base D.base_mem X) :
-    cycleClosedPushforward D hp.1 (vanishingLocus D p hp L s).2.1
-        (D.isDecentSpace_of_isGood p hp) (vanishingLocus D p hp L s).2.2
+    cycleClosedPushforward D hp.1 (vanishingLocus D p hp L s).property.1
+        (D.isDecentSpace_of_isGood p hp) (vanishingLocus D p hp L s).property.2
         (gysinCycleMap D p (vanishingLocus D p hp L s) (isGood_vanishingLocus D p hp L s) k
           (canonicalGysinComponentRule D p hp (vanishingLocus D p hp L s)
-            (isGood_vanishingLocus D p hp L s) k chern) α).1 V =
+            (isGood_vanishingLocus D p hp L s) k chern) α).val V =
       ∑ᶠ W : IntegralClosedSubspace D.site D.base D.base_mem X,
-        α.1 W * gysinPushforwardComponentCoeff D p hp L s k chern W V := by
-  exact cycleClosedPushforward_finsum_mul_eq_of_forall D hp.1 (vanishingLocus D p hp L s).2.1
-    (D.isDecentSpace_of_isGood p hp) (vanishingLocus D p hp L s).2.2 (fun W => α.1 W)
+        α.val W * gysinPushforwardComponentCoeff D p hp L s k chern W V := by
+  exact cycleClosedPushforward_finsum_mul_eq_of_forall D hp.1 (vanishingLocus D p hp L s).property.1
+    (D.isDecentSpace_of_isGood p hp) (vanishingLocus D p hp L s).property.2 (fun W => α.val W)
     (fun W T => (gysinComponentCycle D p (vanishingLocus D p hp L s)
       (isGood_vanishingLocus D p hp L s) k
       (canonicalGysinComponentRule D p hp (vanishingLocus D p hp L s)
-        (isGood_vanishingLocus D p hp L s) k chern) W).1 T)
+        (isGood_vanishingLocus D p hp L s) k chern) W).val T)
     (fun W => gysinPushforwardComponentCoeff D p hp L s k chern W)
     (cycleClosedPushforward_gysinComponentCycle_eq D p hp L s k chern) V
 
@@ -426,37 +427,37 @@ composite `T → E → X` for `T ⊆ E` an integral closed subspace. -/
 
 section CapPushforward
 
-variable (E : ClosedSubspaces D.site D.base D.base_mem X) (hE : D.IsGood (E.1.ι ≫ p)) (k : ℤ)
-    (chernE : FirstChernComponentCycleRule D (E.1.ι ≫ p) k)
+variable (E : ClosedSubspaces D.site D.base D.base_mem X) (hE : D.IsGood (E.val.ι ≫ p)) (k : ℤ)
+    (chernE : FirstChernComponentCycleRule D (E.val.ι ≫ p) k)
 
 /-- **The component on `X` of the pushed-forward cap product of Stacks 0EQJ on a closed subspace
 `E ⊆ X`.**  For an integral closed subspace `T ⊆ E` of δ-dimension `k + 1` this is the
 coefficient family on `X` of the pushforward of the component cycle `c₁(𝒩|_T) ∩ [T]` along the
 composite closed immersion `T → E → X`; at a subspace of any other δ-dimension it is zero. -/
 def firstChernCapPushforwardComponentCoeff
-    (T : IntegralClosedSubspace D.site D.base D.base_mem E.1.toFunctor) :
+    (T : IntegralClosedSubspace D.site D.base D.base_mem E.val.toFunctor) :
     IntegralClosedSubspace D.site D.base D.base_mem X → ℤ :=
-  if hT : deltaDimension D (E.1.ι ≫ p) T = k + 1 then
+  if hT : deltaDimension D (E.val.ι ≫ p) T = k + 1 then
     cycleClosedPushforward D hp.1 T.isClosedSubspace.1 (D.isDecentSpace_of_isGood p hp)
-      (isClosedImmersion_comp D.site D.base D.base_mem T.subspace.ι E.1.ι
-        T.isClosedSubspace.2 E.2.2) (chernE T hT).1
+      (isClosedImmersion_comp D.site D.base D.base_mem T.subspace.ι E.val.ι
+        T.isClosedSubspace.2 E.property.2) (chernE T hT).val
   else 0
 
 /-- For `T ⊆ E` of δ-dimension `k + 1` the component is the pushforward of `c₁(𝒩|_T) ∩ [T]` along
 `T → E → X`. -/
 theorem firstChernCapPushforwardComponentCoeff_of_deltaDimension_eq
-    {T : IntegralClosedSubspace D.site D.base D.base_mem E.1.toFunctor}
-    (hT : deltaDimension D (E.1.ι ≫ p) T = k + 1) :
+    {T : IntegralClosedSubspace D.site D.base D.base_mem E.val.toFunctor}
+    (hT : deltaDimension D (E.val.ι ≫ p) T = k + 1) :
     firstChernCapPushforwardComponentCoeff D p hp E k chernE T =
       cycleClosedPushforward D hp.1 T.isClosedSubspace.1 (D.isDecentSpace_of_isGood p hp)
-        (isClosedImmersion_comp D.site D.base D.base_mem T.subspace.ι E.1.ι
-          T.isClosedSubspace.2 E.2.2) (chernE T hT).1 := by
+        (isClosedImmersion_comp D.site D.base D.base_mem T.subspace.ι E.val.ι
+          T.isClosedSubspace.2 E.property.2) (chernE T hT).val := by
   rw [firstChernCapPushforwardComponentCoeff, dite_eq_left hT]
 
 /-- At a subspace of δ-dimension other than `k + 1` the component is zero. -/
 theorem firstChernCapPushforwardComponentCoeff_of_deltaDimension_ne
-    {T : IntegralClosedSubspace D.site D.base D.base_mem E.1.toFunctor}
-    (hT : deltaDimension D (E.1.ι ≫ p) T ≠ k + 1) :
+    {T : IntegralClosedSubspace D.site D.base D.base_mem E.val.toFunctor}
+    (hT : deltaDimension D (E.val.ι ≫ p) T ≠ k + 1) :
     firstChernCapPushforwardComponentCoeff D p hp E k chernE T = 0 := by
   rw [firstChernCapPushforwardComponentCoeff, dite_eq_right hT]
 
@@ -466,19 +467,20 @@ include hE in
 pushing `c₁(𝒩|_T) ∩ [T]` forward along the composite `T → E → X`; this is
 `AlgebraicGeometry.Space.cycleClosedPushforward_comp`. -/
 theorem cycleClosedPushforward_firstChernComponentCycle_eq
-    (T : IntegralClosedSubspace D.site D.base D.base_mem E.1.toFunctor) :
-    cycleClosedPushforward D hp.1 E.2.1 (D.isDecentSpace_of_isGood p hp) E.2.2
-        (firstChernComponentCycle D (E.1.ι ≫ p) hE k chernE T).1 =
+    (T : IntegralClosedSubspace D.site D.base D.base_mem E.val.toFunctor) :
+    cycleClosedPushforward D hp.1 E.property.1 (D.isDecentSpace_of_isGood p hp) E.property.2
+        (firstChernComponentCycle D (E.val.ι ≫ p) hE k chernE T).val =
       firstChernCapPushforwardComponentCoeff D p hp E k chernE T := by
-  by_cases hT : deltaDimension D (E.1.ι ≫ p) T = k + 1
-  · rw [firstChernComponentCycle_of_deltaDimension_eq D (E.1.ι ≫ p) hE k chernE hT,
+  by_cases hT : deltaDimension D (E.val.ι ≫ p) T = k + 1
+  · rw [firstChernComponentCycle_of_deltaDimension_eq D (E.val.ι ≫ p) hE k chernE hT,
       firstChernCapPushforwardComponentCoeff_of_deltaDimension_eq D p hp E k chernE hT]
-    exact (cycleClosedPushforward_comp D hp.1 E.2.1 T.isClosedSubspace.1
-      (D.isDecentSpace_of_isGood p hp) (D.isDecentSpace_of_isGood (E.1.ι ≫ p) hE)
-      T.isClosedSubspace.2 E.2.2 (chernE T hT).1).symm
-  · rw [firstChernComponentCycle_of_deltaDimension_ne D (E.1.ι ≫ p) hE k chernE hT,
+    exact (cycleClosedPushforward_comp D hp.1 E.property.1 T.isClosedSubspace.1
+      (D.isDecentSpace_of_isGood p hp) (D.isDecentSpace_of_isGood (E.val.ι ≫ p) hE)
+      T.isClosedSubspace.2 E.property.2 (chernE T hT).val).symm
+  · rw [firstChernComponentCycle_of_deltaDimension_ne D (E.val.ι ≫ p) hE k chernE hT,
       firstChernCapPushforwardComponentCoeff_of_deltaDimension_ne D p hp E k chernE hT]
-    exact cycleClosedPushforward_zero D hp.1 E.2.1 (D.isDecentSpace_of_isGood p hp) E.2.2
+    exact cycleClosedPushforward_zero D hp.1 E.property.1 (D.isDecentSpace_of_isGood p
+        hp) E.property.2
 
 include hE in
 /-- **The pushforward to `X` of the cap product of Stacks 0EQJ formed on a closed subspace.**
@@ -489,15 +491,15 @@ For a `(k+1)`-cycle `α` on `E`,
 the sum over the integral closed subspaces `T ⊆ E`, the pushforward being along the composite
 `T → E → X`. -/
 theorem cycleClosedPushforward_firstChernCapCycleMap_eq_finsum
-    (α : CycleGroup D (E.1.ι ≫ p) (k + 1))
+    (α : CycleGroup D (E.val.ι ≫ p) (k + 1))
     (V : IntegralClosedSubspace D.site D.base D.base_mem X) :
-    cycleClosedPushforward D hp.1 E.2.1 (D.isDecentSpace_of_isGood p hp) E.2.2
-        (firstChernCapCycleMap D (E.1.ι ≫ p) hE k chernE α).1 V =
-      ∑ᶠ T : IntegralClosedSubspace D.site D.base D.base_mem E.1.toFunctor,
-        α.1 T * firstChernCapPushforwardComponentCoeff D p hp E k chernE T V := by
-  exact cycleClosedPushforward_finsum_mul_eq_of_forall D hp.1 E.2.1
-    (D.isDecentSpace_of_isGood p hp) E.2.2 (fun T => α.1 T)
-    (fun T Z => (firstChernComponentCycle D (E.1.ι ≫ p) hE k chernE T).1 Z)
+    cycleClosedPushforward D hp.1 E.property.1 (D.isDecentSpace_of_isGood p hp) E.property.2
+        (firstChernCapCycleMap D (E.val.ι ≫ p) hE k chernE α).val V =
+      ∑ᶠ T : IntegralClosedSubspace D.site D.base D.base_mem E.val.toFunctor,
+        α.val T * firstChernCapPushforwardComponentCoeff D p hp E k chernE T V := by
+  exact cycleClosedPushforward_finsum_mul_eq_of_forall D hp.1 E.property.1
+    (D.isDecentSpace_of_isGood p hp) E.property.2 (fun T => α.val T)
+    (fun T Z => (firstChernComponentCycle D (E.val.ι ≫ p) hE k chernE T).val Z)
     (fun T => firstChernCapPushforwardComponentCoeff D p hp E k chernE T)
     (cycleClosedPushforward_firstChernComponentCycle_eq D p hp E hE k chernE) V
 

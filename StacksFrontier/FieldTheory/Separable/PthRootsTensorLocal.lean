@@ -14,8 +14,8 @@ either a unit or nilpotent, because the `p`-th power of `x ⊗ a` is `(a^p x^p) 
 lies in `k`, so the `p`-th power of any element of `T` lies in the image of the field `K`.
 
 Reducedness of `T` is one of the four equivalent forms of separability of `K/k`
-(`Algebra.isSeparableExtension_tfae`, Stacks Tag 030W), and the locality above turns that into a
-criterion testable at a single point of a base change: if *some* nonzero reduced ring is a flat
+(`Algebra.isTranscendentalSeparable_tfae`, Stacks Tag 030W), and the locality above turns that into
+a criterion testable at a single point of a base change: if *some* nonzero reduced ring is a flat
 `T`-algebra, then `T` is reduced, hence `K/k` is separable. Indeed the maximal ideal of `T`
 consists of nilpotents, so it acts as zero on a reduced algebra; a flat algebra on which the
 maximal ideal acts as zero without being zero itself is faithfully flat, hence injective on `T`.
@@ -24,7 +24,7 @@ maximal ideal acts as zero without being zero itself is faithfully flat, hence i
 
 * `Algebra.isUnit_or_isNilpotent_tensorAdjoinPthRoots` — every element of `K ⊗[k] k^{1/p}` is a
   unit or nilpotent.
-* `Algebra.isSeparableExtension_of_flat_isReduced` — a field extension with a nonzero reduced
+* `Algebra.isTranscendentalSeparable_of_flat_isReduced` — a field extension with a nonzero reduced
   flat algebra over `K ⊗[k] k^{1/p}` is separable.
 
 ## References
@@ -47,7 +47,6 @@ theorem exists_tmul_one_eq_pow_expChar_tensorAdjoinPthRoots
     expChar_of_injective_algebraMap (algebraMap k _).injective p
   have hp : p ≠ 0 := (expChar_pos k p).ne'
   induction t with
-  | zero => exact ⟨0, by simp [zero_pow hp]⟩
   | tmul x a =>
       refine ⟨(AdjoinPthRoots.root k).symm a • x ^ p, ?_⟩
       rw [Algebra.TensorProduct.tmul_pow, AdjoinPthRoots.algebraMap_root_symm (p := p) a |>.symm,
@@ -93,10 +92,10 @@ The maximal ideal of `T = K ⊗[k] k^{1/p}` consists of nilpotents, hence acts a
 reduced algebra `S`; as `S` is nonzero and flat it is therefore faithfully flat over `T`, so
 `T → S` is injective and `T` is reduced. Reducedness of `T` is separability of `K/k` by Stacks
 Tag 030W. -/
-theorem isSeparableExtension_of_flat_isReduced (S : Type*) [CommRing S] [Nontrivial S]
+theorem isTranscendentalSeparable_of_flat_isReduced (S : Type*) [CommRing S] [Nontrivial S]
     [IsReduced S] [Algebra (K ⊗[k] AdjoinPthRoots k) S]
     [Module.Flat (K ⊗[k] AdjoinPthRoots k) S] :
-    Algebra.IsSeparableExtension k K := by
+    Algebra.IsTranscendentalSeparable k K := by
   have hzero : ∀ t ∈ IsLocalRing.maximalIdeal (K ⊗[k] AdjoinPthRoots k),
       algebraMap (K ⊗[k] AdjoinPthRoots k) S t = 0 :=
     fun t ht => (isNilpotent_of_mem_maximalIdeal_tensorAdjoinPthRoots k K ht).map
@@ -116,7 +115,7 @@ theorem isSeparableExtension_of_flat_isReduced (S : Type*) [CommRing S] [Nontriv
   have hred : IsReduced (K ⊗[k] AdjoinPthRoots k) :=
     isReduced_of_injective (algebraMap (K ⊗[k] AdjoinPthRoots k) S)
       (FaithfulSMul.algebraMap_injective _ S)
-  exact ((Algebra.isSeparableExtension_tfae k K (ringExpChar k)).out 3 1).mp hred
+  exact ((Algebra.isTranscendentalSeparable_tfae k K (ringExpChar k)).out 3 1).mp hred
 
 end Algebra
 

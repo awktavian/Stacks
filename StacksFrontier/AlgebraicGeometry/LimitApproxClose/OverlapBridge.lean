@@ -108,7 +108,7 @@ variable (S : Scheme.{u})
 /-- The action of `AlgebraicGeometry.Scheme.homOfLE` on the underlying point, at the spelling the
 pointwise arguments below meet. -/
 lemma homOfLE_coe {U V : S.Opens} (e : U ≤ V) (x : (U : Scheme.{u})) :
-    ((S.homOfLE e) x).1 = x.1 :=
+    ((S.homOfLE e) x).val = x.val :=
   congrArg (fun k : (U : Scheme.{u}) ⟶ S ↦ k x) (S.homOfLE_ι e)
 
 /-- The image of `S.homOfLE e` for `e : U ≤ V` is the inverse image of `Y` when `U ⊆ Y` and `U`
@@ -117,10 +117,10 @@ private lemma opensRange_homOfLE_eq_preimage {U V Y : S.Opens} (e : U ≤ V) (hY
     (h : ∀ x ∈ V, x ∈ Y → x ∈ U) : (S.homOfLE e).opensRange = V.ι ⁻¹ᵁ Y := by
   refine le_antisymm (fun x hx ↦ ?_) (fun x hx ↦ ?_)
   · obtain ⟨z, rfl⟩ := hx
-    change ((S.homOfLE e) z).1 ∈ Y
+    change ((S.homOfLE e) z).val ∈ Y
     rw [S.homOfLE_coe]
-    exact hY z.2
-  · exact ⟨⟨x.1, h _ x.2 hx⟩, Subtype.ext (S.homOfLE_coe _ _)⟩
+    exact hY z.property
+  · exact ⟨⟨x.val, h _ x.property hx⟩, Subtype.ext (S.homOfLE_coe _ _)⟩
 
 variable (V Y : S.Opens)
 

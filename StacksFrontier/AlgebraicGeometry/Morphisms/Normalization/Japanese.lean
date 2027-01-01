@@ -74,8 +74,8 @@ private theorem normalization_restrict_isFinite_of_isJapanese
     IsFinite (Scheme.normalization X hfinite ∣_ U.val) := by
   let A := Γ(X, U.val)
   let B := integralClosure A (FractionRing A)
-  let e : Spec (.of A) ≅ U.val.toScheme := U.2.isoSpec.symm
-  have : IsAffine U.val.toScheme := U.2
+  let e : Spec (.of A) ≅ U.val.toScheme := U.property.isoSpec.symm
+  have : IsAffine U.val.toScheme := U.property
   let νU := preimageNormalizationIsoSpecIntegralClosure hfinite U.val e
   have hB : Module.Finite A B := japanese_fractionField_integralClosure_finite A hU
   have hSpec : IsFinite (Spec.map (CommRingCat.ofHom (algebraMap A B))) :=
@@ -101,7 +101,7 @@ theorem normalization_isFinite (X : Scheme.{u}) [IsIntegral X]
       | inl hU =>
           rw [Set.finite_def]
           let : IsEmpty U := hU
-          exact ⟨⟨∅, fun C ↦ isEmptyElim (C.2.1.nonempty.some)⟩⟩
+          exact ⟨⟨∅, fun C ↦ isEmptyElim (C.property.1.nonempty.some)⟩⟩
       | inr hU =>
           let : Nonempty U := hU
           rw [irreducibleComponents_eq_singleton]

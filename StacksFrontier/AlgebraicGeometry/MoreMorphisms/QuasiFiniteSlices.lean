@@ -26,7 +26,8 @@ locally of finite presentation and locally quasi-finite.
 ## Implementation notes
 
 `AlgebraicGeometry.HasQuasiFiniteSlice` omits the regular-immersion clause and the singleton-fibre
-clause `Z_s = {x}` of Tag 0570, so neither is proved here.
+clause `Z_s = {x}` of Tag 0570, so neither is proved here; the complete Tag 0570 is proved in
+`StacksFrontier.AlgebraicGeometry.MoreMorphisms.CohenMacaulaySlice.RegularSliceThroughPoint`.
 
 ## References
 
@@ -57,15 +58,16 @@ theorem surjective_and_ker_of_surjective_of_isLocalization
   have hcompl : ∀ a : A, φ a ∈ Q.primeCompl → a ∈ p.primeCompl := fun a h h' => h ((hmem a).2 h')
   have hmk' : ∀ (a : A) (s : p.primeCompl),
       ψ (IsLocalization.mk' T a s) =
-        IsLocalization.mk' W (φ a) (⟨φ s.1, fun h => s.2 ((hmem _).1 h)⟩ : Q.primeCompl) := by
+        IsLocalization.mk' W (φ
+            a) (⟨φ s.val, fun h => s.property ((hmem _).1 h)⟩ : Q.primeCompl) := by
     intro a s
     rw [eq_comm, IsLocalization.mk'_eq_iff_eq_mul, ← hψ, ← hψ, ← map_mul,
       IsLocalization.mk'_spec]
   refine ⟨fun w => ?_, ?_⟩
   · obtain ⟨⟨b, t⟩, rfl⟩ := IsLocalization.mk'_surjective Q.primeCompl w
     obtain ⟨a, rfl⟩ := hφ b
-    obtain ⟨a', ha'⟩ := hφ t.1
-    refine ⟨IsLocalization.mk' T a (⟨a', hcompl _ (ha' ▸ t.2)⟩ : p.primeCompl), ?_⟩
+    obtain ⟨a', ha'⟩ := hφ t.val
+    refine ⟨IsLocalization.mk' T a (⟨a', hcompl _ (ha' ▸ t.property)⟩ : p.primeCompl), ?_⟩
     rw [hmk']
     congr 1
     exact Subtype.ext ha'
@@ -74,18 +76,18 @@ theorem surjective_and_ker_of_surjective_of_isLocalization
       obtain ⟨⟨a, s⟩, rfl⟩ := IsLocalization.mk'_surjective p.primeCompl τ
       rw [RingHom.mem_ker, hmk', IsLocalization.mk'_eq_zero_iff] at hτ
       obtain ⟨t, ht⟩ := hτ
-      obtain ⟨a'', ha''⟩ := hφ t.1
+      obtain ⟨a'', ha''⟩ := hφ t.val
       have hker : a'' * a ∈ RingHom.ker φ := by
         rw [RingHom.mem_ker, map_mul, ha'']; exact ht
-      have hane : a'' ∈ p.primeCompl := hcompl _ (ha'' ▸ t.2)
-      obtain ⟨v, hv⟩ : IsUnit (algebraMap A T (a'' * s.1)) :=
-        IsLocalization.map_units T (⟨a'' * s.1, mul_mem hane s.2⟩ : p.primeCompl)
-      have hvinv : (↑v⁻¹ : T) * (algebraMap A T a'' * algebraMap A T s.1) = 1 := by
+      have hane : a'' ∈ p.primeCompl := hcompl _ (ha'' ▸ t.property)
+      obtain ⟨v, hv⟩ : IsUnit (algebraMap A T (a'' * s.val)) :=
+        IsLocalization.map_units T (⟨a'' * s.val, mul_mem hane s.property⟩ : p.primeCompl)
+      have hvinv : (↑v⁻¹ : T) * (algebraMap A T a'' * algebraMap A T s.val) = 1 := by
         rw [← map_mul, ← hv]; exact v.inv_val
       have key : IsLocalization.mk' T a s = algebraMap A T (a'' * a) * (↑v⁻¹ : T) := by
         rw [IsLocalization.mk'_eq_iff_eq_mul, map_mul,
-          show algebraMap A T a'' * algebraMap A T a * (↑v⁻¹ : T) * algebraMap A T s.1
-            = algebraMap A T a * ((↑v⁻¹ : T) * (algebraMap A T a'' * algebraMap A T s.1)) by ring,
+          show algebraMap A T a'' * algebraMap A T a * (↑v⁻¹ : T) * algebraMap A T s.val
+            = algebraMap A T a * ((↑v⁻¹ : T) * (algebraMap A T a'' * algebraMap A T s.val)) by ring,
           hvinv, mul_one]
       have hres : IsLocalization.mk' T a s ∈ Ideal.map (algebraMap A T) (RingHom.ker φ) := by
         rw [key]
@@ -206,10 +208,10 @@ theorem stalkMap_surjective_and_ker_fromSpec (hρ : Function.Surjective ρ.hom) 
     (congrArg PrimeSpectrum.asIdeal hQ)
     (T := X.presheaf.stalk (i z)) (W := (Spec B).presheaf.stalk z)
     (i.stalkMap z).hom (fun s => by
-      show (i.stalkMap z).hom ((X.presheaf.germ U (i z) hzU).hom s) =
+      change (i.stalkMap z).hom ((X.presheaf.germ U (i z) hzU).hom s) =
         ((Spec B).presheaf.germ ⊤ z trivial).hom ((i.appLE U ⊤ hle).hom s)
       rw [Scheme.Hom.germ_stalkMap_apply i U z hzU s]
-      show _ = ((Spec B).presheaf.germ ⊤ z trivial).hom
+      change _ = ((Spec B).presheaf.germ ⊤ z trivial).hom
         (((Spec B).presheaf.map (homOfLE hle).op).hom ((i.app U).hom s))
       exact ((Spec B).presheaf.germ_res_apply (homOfLE hle) z trivial ((i.app U).hom s)).symm)
   exact ⟨key.1, fun h => by rw [key.2, hkerapp]; rfl⟩
@@ -230,7 +232,7 @@ noncomputable def quotKerEquiv {T W : Type*} [CommRing T] [CommRing W] {p : Idea
 theorem quotKerEquiv_mk {T W : Type*} [CommRing T] [CommRing W] {p : Ideal T}
     (ψ : T →+* W) (hψ : Function.Surjective ψ) (hker : RingHom.ker ψ = p) (t : T) :
     quotKerEquiv ψ hψ hker (Ideal.Quotient.mk p t) = ψ t := by
-  show (RingHom.quotientKerEquivOfSurjective hψ)
+  change (RingHom.quotientKerEquivOfSurjective hψ)
     (Ideal.quotEquivOfEq hker.symm (Ideal.Quotient.mk p t)) = ψ t
   rw [Ideal.quotEquivOfEq_mk, RingHom.quotientKerEquivOfSurjective_apply_mk]
 
@@ -311,12 +313,12 @@ theorem exists_isImmersion_slice {X : Scheme.{u}} {U : X.Opens} (hU : IsAffineOp
         ⟨(hU.primeIdealOf ⟨x, hxU⟩).asIdeal.map (Ideal.Quotient.mk (Ideal.ofList a)), hqprime⟩ =
         hU.primeIdealOf ⟨x, hxU⟩ := by
       apply PrimeSpectrum.ext
-      show Ideal.comap (Ideal.Quotient.mk (Ideal.ofList a))
+      change Ideal.comap (Ideal.Quotient.mk (Ideal.ofList a))
           ((hU.primeIdealOf ⟨x, hxU⟩).asIdeal.map (Ideal.Quotient.mk (Ideal.ofList a))) = _
       rw [Ideal.comap_map_of_surjective _ Ideal.Quotient.mk_surjective,
         ← RingHom.ker_eq_comap_bot, Ideal.mk_ker]
       exact sup_eq_left.mpr hIp
-    show hU.fromSpec ((Spec.map ρ) _) = x
+    change hU.fromSpec ((Spec.map ρ) _) = x
     rw [hpt, hU.fromSpec_primeIdealOf]
   · obtain ⟨h1, h2⟩ := stalkMap_surjective_and_ker_fromSpec hU ρ hρsurj
       ⟨(hU.primeIdealOf ⟨x, hxU⟩).asIdeal.map (Ideal.Quotient.mk (Ideal.ofList a)), hqprime⟩
@@ -386,7 +388,7 @@ theorem hasQuasiFiniteSlice_of_slice_data {X S : Scheme.{u}} (f : X ⟶ S)
     rw [Scheme.Hom.stalkMap_comp]
     rfl
   have hflat' : IsFlatAt (i ≫ f).toLRSHom.toShHom z := by
-    show ((i ≫ f).stalkMap z).hom.Flat
+    change ((i ≫ f).stalkMap z).hom.Flat
     rw [hstalk]
     exact ringHom_flat_comp_of_surjective _ (hflat hxU) _ hsurj (hker hxU)
   have hclosed' : IsClosed ({(i ≫ f).asFiber z} : Set ((i ≫ f).fiber ((i ≫ f) z))) :=
@@ -400,7 +402,7 @@ theorem hasQuasiFiniteSlice_of_slice_data {X S : Scheme.{u}} (f : X ⟶ S)
       ((topologicalKrullDimAt_fiber_eq_ringKrullDim_stalk (i ≫ f) z hclosed').trans hdim')
   have _ := hj
   refine ⟨V, j ≫ i, v, inferInstance, ?_, ?_, ?_, ?_⟩
-  · show i (j v) = i z
+  · change i (j v) = i z
     rw [hjv]
   · rwa [Category.assoc]
   · rwa [Category.assoc]
@@ -499,12 +501,11 @@ which is closed in its fibre and at which a morphism locally of finite presentat
 Cohen-Macaulay admits an immersion through it which is flat, locally of finite presentation and
 locally quasi-finite over the base.
 
-The regular-immersion clause and the singleton-fibre clause `Z_s = {x}` of Tag 0570 are *not*
-proved; `AlgebraicGeometry.HasQuasiFiniteSlice` drops both, and the weaker statement is what
-[Stacks, Tag 0571] uses. -/
-@[stacks 0570 "the weak form: only an immersion through the point which is flat, locally of finite
-presentation and locally quasi-finite over the base, which is what Tag 0571 consumes. The
-regular-immersion clause and the singleton-fibre clause (c) are not proved."]
+This is not the statement of [Stacks, Tag 0570]: `AlgebraicGeometry.HasQuasiFiniteSlice` drops
+the regular-immersion clause and the singleton-fibre clause `Z_s = {x}`, and the weaker statement
+is what [Stacks, Tag 0571] uses. The complete Tag 0570, with both clauses, is the theorem
+`exists_regularImmersion_flat_locallyQuasiFinite_singleton_fiber_of_isCohenMacaulayAt`
+in the namespace `Stacks.AlgebraicGeometry`, which carries the tag. -/
 theorem hasQuasiFiniteSlices : HasQuasiFiniteSlices.{u} := by
   intro X S f hlfp x hCMex hclosed
   obtain ⟨hf, hCM⟩ := hCMex
@@ -544,7 +545,7 @@ theorem hasQuasiFiniteSlices : HasQuasiFiniteSlices.{u} := by
     intro c hc
     refine (IsLocalization.AtPrime.to_map_mem_maximal_iff (X.presheaf.stalk x)
       (hU.primeIdealOf (⟨x, h⟩ : U)).asIdeal c).mp ?_
-    show (X.presheaf.germ U x h).hom c ∈ IsLocalRing.maximalIdeal (X.presheaf.stalk x)
+    change (X.presheaf.germ U x h).hom c ∈ IsLocalRing.maximalIdeal (X.presheaf.stalk x)
     exact hlmem _ (haa ▸ List.mem_map_of_mem hc)
   · exact fun h => hIT h ▸
       flat_mk_comp_algebraMap (R := S.presheaf.stalk (f x)) (Ideal.ofList l) hlflat

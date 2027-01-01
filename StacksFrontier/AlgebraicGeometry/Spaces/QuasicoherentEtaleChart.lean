@@ -152,18 +152,18 @@ the given chart.
 
 This is the geometric input of the equivalence of conditions (1) and (3) of Stacks 03M0. -/
 theorem SmallEtale.coversTop_of_isSurjective (hF : IsAlgebraicSpace B S hS F)
-    (U : SmallEtale B S hS F) (hsurj : IsSurjective B S hS U.1.hom) :
+    (U : SmallEtale B S hS F) (hsurj : IsSurjective B S hS U.obj.hom) :
     (SmallEtale.topology B S hS F).CoversTop (fun _ : PUnit.{u + 2} => U) := by
   have hsurjP := (presheafSurjective_iff_isSurjective_yoneda B S hS F hF
-    U.1.left U.1.hom).2 hsurj
+    U.obj.left U.obj.hom).2 hsurj
   intro W
-  have hrep : yoneda.relativelyRepresentable U.1.hom := U.property.rep
-  set g := W.1.hom
+  have hrep : yoneda.relativelyRepresentable U.obj.hom := U.property.rep
+  set g := W.obj.hom
   -- The fibre product `U ×_F W`, with its two projections.
   set V := hrep.pullback g
-  set q : V ⟶ W.1.left := hrep.snd g
-  set p : V ⟶ U.1.left := hrep.fst' g with hp
-  have hw : yoneda.map p ≫ U.1.hom = yoneda.map q ≫ g := by
+  set q : V ⟶ W.obj.left := hrep.snd g
+  set p : V ⟶ U.obj.left := hrep.fst' g with hp
+  have hw : yoneda.map p ≫ U.obj.hom = yoneda.map q ≫ g := by
     rw [hp, Functor.relativelyRepresentable.map_fst']
     exact hrep.w g
   have hqEtale : Etale ((BigFppfOver.toScheme B S hS).map q) :=
@@ -172,8 +172,8 @@ theorem SmallEtale.coversTop_of_isSurjective (hF : IsAlgebraicSpace B S hS F)
     hsurjP.property g (hrep.fst g) (hrep.snd g) (hrep.isPullback g)
   -- The fibre product is an étale chart of `F`, over `W` and over `U`.
   set Vc : SmallEtale B S hS F :=
-    ⟨CostructuredArrow.mk (yoneda.map q ≫ W.1.hom),
-      etale_comp_of_scheme B S hS q W.1.hom hqEtale W.property⟩
+    ⟨CostructuredArrow.mk (yoneda.map q ≫ W.obj.hom),
+      etale_comp_of_scheme B S hS q W.obj.hom hqEtale W.property⟩
   set a : Vc ⟶ W := ObjectProperty.homMk (CostructuredArrow.homMk q rfl)
   set b : Vc ⟶ U := ObjectProperty.homMk (CostructuredArrow.homMk p hw)
   have hpre : Presieve.singleton a ∈ SmallEtale.precoverage B S hS F W := by
@@ -192,14 +192,14 @@ theorem SmallEtale.coversTop_affineCharts :
     (SmallEtale.topology B S hS F).CoversTop
       (fun U : {U : SmallEtale B S hS F //
           IsAffine ((BigFppfOver.toScheme B S hS).obj
-            ((SmallEtale.toOver B S hS F).obj U))} => U.1) := by
+            ((SmallEtale.toOver B S hS F).obj U))} => U.val) := by
   intro W
   set E : PreZeroHypercover.{u + 1} W :=
     { I₀ := ULift.{u + 1}
         ((BigFppfOver.toScheme B S hS).obj
           ((SmallEtale.toOver B S hS F).obj W)).affineOpens
-      X := fun O => openChart B S hS F W O.down.1
-      f := fun O => openChartInclusion B S hS F W O.down.1 }
+      X := fun O => openChart B S hS F W O.down.val
+      f := fun O => openChartInclusion B S hS F W O.down.val }
   have hcov : IsEtaleCovering
       (⟨(SmallEtale.toSchemes B S hS F).obj W, E.map (SmallEtale.toSchemes B S hS F)⟩ :
         Covering B.Schemes) := by
@@ -220,7 +220,7 @@ theorem SmallEtale.coversTop_affineCharts :
       rw [heq]
       exact hy
     · intro O
-      exact etale_toScheme_toOver_map B S hS F (openChartInclusion B S hS F W O.down.1)
+      exact etale_toScheme_toOver_map B S hS F (openChartInclusion B S hS F W O.down.val)
   have hpre : E.presieve₀ ∈ SmallEtale.precoverage B S hS F W := by
     rw [SmallEtale.precoverage_eq_comap, Precoverage.mem_comap_iff,
       ← PreZeroHypercover.presieve₀_map]
@@ -248,7 +248,7 @@ The restriction is restriction to the slice of the small étale site at the char
 implementation notes. -/
 @[stacks 03M0 "(1) iff (3)"]
 theorem isQuasicoherentOnSite_iff_over_of_isSurjective (M : Modules.{u, u} B S hS F hF)
-    (U : (smallEtaleRingedSite B S hS F hF).C) (hsurj : IsSurjective B S hS U.1.hom) :
+    (U : (smallEtaleRingedSite B S hS F hF).C) (hsurj : IsSurjective B S hS U.obj.hom) :
     M.IsQuasicoherentOnSite ↔ (M.over U).IsQuasicoherentOnSite := by
   exact ⟨fun hM => Stacks.SheafOfModules.isQuasicoherent_over M hM U, fun h =>
     isQuasicoherentOnSite_of_coversTop B S hS F hF M (fun _ : PUnit.{u + 2} => U)
@@ -268,7 +268,7 @@ theorem isQuasicoherentOnSite_iff_forall_affine_over (M : Modules.{u, u} B S hS 
         (M.over U).IsQuasicoherentOnSite := by
   exact ⟨fun hM U _ => Stacks.SheafOfModules.isQuasicoherent_over M hM U, fun h =>
     isQuasicoherentOnSite_of_coversTop B S hS F hF M _
-      (SmallEtale.coversTop_affineCharts B S hS F) fun U => h U.1 U.2⟩
+      (SmallEtale.coversTop_affineCharts B S hS F) fun U => h U.val U.property⟩
 
 /-- A sheaf of `𝒪_F`-modules on the small étale site of an algebraic space `F` is
 quasi-coherent if and only if its restriction to every étale chart is quasi-coherent.

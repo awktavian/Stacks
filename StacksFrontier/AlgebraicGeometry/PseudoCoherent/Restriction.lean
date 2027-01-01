@@ -70,11 +70,11 @@ This is the shape of the conclusion of Stacks 09VD and of each clause of Stacks 
 asks for a *particular* closed immersion, and by Stacks 09VC the choice does not matter. -/
 public theorem exists_isClosedImmersion_affineSpace_ι_comp {X S : Scheme.{u}} [IsAffine S]
     (f : X ⟶ S) [LocallyOfFiniteType f] (U : X.affineOpens) :
-    ∃ (n : ℕ) (i : (U.1 : Scheme.{u}) ⟶ AffineSpace (ULift.{u} (Fin n)) S),
+    ∃ (n : ℕ) (i : (U.val : Scheme.{u}) ⟶ AffineSpace (ULift.{u} (Fin n)) S),
       IsClosedImmersion i ∧
-        i ≫ (AffineSpace.over (ULift.{u} (Fin n)) S).hom = U.1.ι ≫ f :=
-  have : IsAffine (U.1 : Scheme.{u}) := U.2
-  exists_isClosedImmersion_affineSpace (U.1.ι ≫ f)
+        i ≫ (AffineSpace.over (ULift.{u} (Fin n)) S).hom = U.val.ι ≫ f :=
+  have : IsAffine (U.val : Scheme.{u}) := U.property
+  exists_isClosedImmersion_affineSpace (U.val.ι ≫ f)
 
 /-- **The remark preceding Stacks 09UI, in the form Stacks 09VD consumes.** Let `S` be affine,
 let `V` be an affine open of `S`, let `f : X ⟶ V` be locally of finite type and let `U` be an
@@ -82,12 +82,12 @@ affine open of `X`. Then `U.ι ≫ f ≫ V.ι`, the restriction of `f` to `U` vi
 `S`, factors as a closed immersion of `U` into an affine space over `S` followed by the structure
 morphism of that affine space. -/
 public theorem exists_isClosedImmersion_affineSpace_ι_comp_ι {S X : Scheme.{u}} [IsAffine S]
-    (V : S.affineOpens) (f : X ⟶ (V.1 : Scheme.{u})) [LocallyOfFiniteType f]
+    (V : S.affineOpens) (f : X ⟶ (V.val : Scheme.{u})) [LocallyOfFiniteType f]
     (U : X.affineOpens) :
-    ∃ (n : ℕ) (i : (U.1 : Scheme.{u}) ⟶ AffineSpace (ULift.{u} (Fin n)) S),
+    ∃ (n : ℕ) (i : (U.val : Scheme.{u}) ⟶ AffineSpace (ULift.{u} (Fin n)) S),
       IsClosedImmersion i ∧
-        i ≫ (AffineSpace.over (ULift.{u} (Fin n)) S).hom = U.1.ι ≫ f ≫ V.1.ι :=
-  exists_isClosedImmersion_affineSpace_ι_comp (f ≫ V.1.ι) U
+        i ≫ (AffineSpace.over (ULift.{u} (Fin n)) S).hom = U.val.ι ≫ f ≫ V.val.ι :=
+  exists_isClosedImmersion_affineSpace_ι_comp (f ≫ V.val.ι) U
 
 namespace RingedSpace
 

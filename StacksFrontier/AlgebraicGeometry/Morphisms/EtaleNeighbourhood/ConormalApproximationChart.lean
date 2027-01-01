@@ -124,7 +124,7 @@ def chartQuotientPresentationOfBaseChangeFibre {Z X : Scheme.{u}} (i : Z ⟶ X)
     [CommRing D] [Algebra C B] [Algebra C D] {n m : ℕ}
     (P : Algebra.Presentation C B (Fin n) (Fin m)) (I : Ideal D)
     (eq : Γ(X, V) ≃+* TensorProduct C D B)
-    (eqZ : Γ(Z, i ⁻¹ᵁ V.1) ≃+* TensorProduct C (D ⧸ I) B)
+    (eqZ : Γ(Z, i ⁻¹ᵁ V.val) ≃+* TensorProduct C (D ⧸ I) B)
     (hres : ∀ x : Γ(X, V), eqZ ((i.app V).hom x) =
       Algebra.TensorProduct.map (Ideal.Quotient.mkₐ C I) (AlgHom.id C B) (eq x)) :
     Stacks.Conormal.ChartQuotientPresentation i V

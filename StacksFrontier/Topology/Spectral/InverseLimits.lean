@@ -322,7 +322,7 @@ private lemma continuous_patchToInvLimit : Continuous D.patchToInvLimit := by
     exact D.projFun_patchToInvLimit v j
   rw [heq]
   -- factor: PatchLimit → ∏ patch → patch (F.obj j) → F.obj j
-  exact continuous_id_of_patchTopology.comp ((continuous_apply j).comp continuous_subtype_val)
+  exact continuous_id_of_patchTopology.comp ((continuous_apply j).comp continuous_subtypeVal)
 
 /-- The inverse limit of a cofiltered diagram of spectral spaces is compact. -/
 instance invLimit_compactSpace : CompactSpace D.invLimit := by
@@ -453,7 +453,7 @@ private lemma isCompact_projFun_preimage (j : J) {U : Set (D.F.obj j)}
   -- S := { v : PatchLimit | v.val j ∈ U } is closed in the patch limit.
   let S : Set D.PatchLimit := { v | (v.val j : D.F.obj j) ∈ U }
   have hSclosed : IsClosed S :=
-    hUclosed_patch.preimage ((continuous_apply j).comp continuous_subtype_val)
+    hUclosed_patch.preimage ((continuous_apply j).comp continuous_subtypeVal)
   -- patchToInvLimit '' S = projFun j ⁻¹' U.
   have himg : D.patchToInvLimit '' S = D.projFun j ⁻¹' U := by
     refine Set.eq_of_subset_of_subset ?_ fun x hxU => ?_

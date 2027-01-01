@@ -59,6 +59,8 @@ In the namespace `AlgebraicGeometry.Stack.ParasiticQuotient`:
 * [Stacks Project, Tag 0H11](https://stacks.math.columbia.edu/tag/0H11)
 -/
 
+attribute [local instance] AlgebraicGeometry.Stack.FlatFppf.hasDerivedCategory_ambientModules
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -140,14 +142,21 @@ variable [HasDerivedCategory.{t'} (FlatFppf.flatFppfModules B S hS 𝒳)]
   (adj : Lsh ⊣ FlatFppf.derivedModuleRestriction B S hS 𝒳)
 
 /-- Restriction `g^*` to the flat-fppf site commutes with the shift. -/
-instance commShift_derivedModuleRestriction :
+@[instance_reducible]
+def commShift_derivedModuleRestriction :
     (FlatFppf.derivedModuleRestriction B S hS 𝒳).CommShift ℤ :=
   inferInstanceAs ((FlatFppf.moduleRestriction B S hS 𝒳).mapDerivedCategory.CommShift ℤ)
 
+attribute [local instance]
+  AlgebraicGeometry.Stack.ParasiticQuotient.commShift_derivedModuleRestriction
+
 /-- Restriction `g^*` to the flat-fppf site is a triangulated functor. -/
-instance isTriangulated_derivedModuleRestriction :
+theorem isTriangulated_derivedModuleRestriction :
     (FlatFppf.derivedModuleRestriction B S hS 𝒳).IsTriangulated :=
   inferInstanceAs (FlatFppf.moduleRestriction B S hS 𝒳).mapDerivedCategory.IsTriangulated
+
+attribute [local instance]
+  AlgebraicGeometry.Stack.ParasiticQuotient.isTriangulated_derivedModuleRestriction
 
 /-- **Stacks 07B9** (2)(b): `g^* K = 0` exactly when all cohomology modules of `K` are
 parasitic. -/
@@ -156,6 +165,7 @@ lemma isZero_derivedModuleRestriction_iff (K : DerivedCategory (fppfModules B S 
       ∀ n : ℤ, parasitic B S hS 𝒳 ((DerivedCategory.homologyFunctor _ n).obj K) :=
   FlatFppf.isZero_derivedModuleRestriction_iff_forall_isParasitic B S hS 𝒳 K
 
+omit [𝓛.IsWeakSerreClass] in
 include adj in
 /-- **Stacks 07BA** for `𝓛`, the orthogonality: `Hom(Lg_! g^* K, P') = 0` for `P'` in
 `D_{Parasitic ∩ 𝓛}(𝒪_𝒳)`. -/

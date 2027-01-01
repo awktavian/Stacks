@@ -57,6 +57,14 @@ at the big site of a scheme with the essential-surjectivity half of Descent, Pro
 The other half is `Stacks.SheafOfModules.isQuasicoherentOnSite_of_le`, which goes the other
 way.
 
+The step is not only stated: it is proved with no hypothesis, downstream of this file, at the
+module universe `u` of the schemes as
+`AlgebraicGeometry.Stack.forallQuasicoherentIsLocallyQuasicoherent` and at the module universe
+`max (u + 1) v w m` as
+`AlgebraicGeometry.Stack.forallQuasicoherentIsLocallyQuasicoherent_freeModuleUniverse`. At the
+universe `u` it is also a consequence of the whole of Stacks 06WK,
+`Stack.isQuasicoherentFppf_iff_isLocallyQuasicoherent_and_isIso_sheafifiedRestrictComparison`.
+
 ## The module universe
 
 `AlgebraicGeometry.Space.moduleRestriction` and
@@ -135,7 +143,14 @@ for a coarser topology, which is one half of Stacks 0EM8.
 
 It is exactly the residue between Stacks 0GQC and the hypothesis
 `AlgebraicGeometry.Space.RestrictionPreservesQuasicoherent` of Stacks 0GQD; see
-`AlgebraicGeometry.Space.restrictionPreservesQuasicoherent_of_forallIsLocallyQuasicoherent`. -/
+`AlgebraicGeometry.Space.restrictionPreservesQuasicoherent_of_forallIsLocallyQuasicoherent`.
+
+It is proved, with no hypothesis, at the module universe `u` by
+`AlgebraicGeometry.Stack.forallQuasicoherentIsLocallyQuasicoherent` and at the module universe
+`max (u + 1) v w m` by
+`AlgebraicGeometry.Stack.forallQuasicoherentIsLocallyQuasicoherent_freeModuleUniverse`; at the
+universe `u` it is also part of the forward direction of Stacks 06WK,
+`Stack.isQuasicoherentFppf_iff_isLocallyQuasicoherent_and_isIso_sheafifiedRestrictComparison`. -/
 noncomputable abbrev ForallQuasicoherentIsLocallyQuasicoherent : Prop :=
   ∀ M : FibredSite.quasicoherentModules.{u, v, w, m} B S hS p hp,
     IsLocallyQuasicoherent B (associatedBigEtaleSite B) rfl S hS p hp
@@ -150,7 +165,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {𝒳 : Type v} [Category.{w} 𝒳] (p : 𝒳 ⥤ BigFppfOver B S hS)
   (hp : p.IsFiberedInGroupoids)
   (e : StacksRepresentableCFG.EquivalenceOver p
-    (presheafOfCategories (X.1 ⋙ typeToCat)).p)
+    (presheafOfCategories (X.obj ⋙ typeToCat)).p)
 
 /-- **The functorial spelling of equation 075K on modules is the one with a 1-morphism folded
 in, at the identity 1-morphism.** The value of `AlgebraicGeometry.Space.moduleRestriction` at an
@@ -221,10 +236,10 @@ coarser-topology half of Stacks 0EM8. -/
 theorem isEquivalence_quasicoherentRestriction_of_forallIsLocallyQuasicoherent
     (hlqc : Stack.ForallQuasicoherentIsLocallyQuasicoherent.{u, v, w, max (u + 1) w m}
       B S hS p hp)
-    {P : Modules.{u, max (u + 1) w m} B S hS X.1 X.2 ⥤
+    {P : Modules.{u, max (u + 1) w m} B S hS X.obj X.property ⥤
       SheafOfModules.{max (u + 1) w m} (FibredSite.ringStructureSheafCore B S hS p hp .etale)}
     (adj : P ⊣ moduleRestriction.{u, v, w, max (u + 1) w m} B S hS X p hp e)
-    (Pq : QuasicoherentSheaves.{u, max (u + 1) w m} B S hS X.1 X.2 ⥤
+    (Pq : QuasicoherentSheaves.{u, max (u + 1) w m} B S hS X.obj X.property ⥤
       FibredSite.quasicoherentModules.{u, v, w, max (u + 1) w m} B S hS p hp)
     (hPq : Pq ⋙ FibredSite.toSiteModules B S hS p hp .etale ≅
       (quasicoherentModulesProperty.{u, max (u + 1) w m} B S hS X).ι ⋙ P)

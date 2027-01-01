@@ -92,9 +92,9 @@ theorem compactSpace_of_isPullback_of_universalHomeomorphism
   let 𝓤 := algebraicSpaceStack.{u, w} B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U)
   let 𝓥 := algebraicSpaceStack.{u, w} B S hS (yoneda.obj V) (isAlgebraicSpace_yoneda B S hS V)
   let u : 𝓤 ⟶ algebraicSpaceStack.{u, w} B S hS M hM :=
-    Bicategory.InducedBicategory.mkHom (associatedMap B S hS a).1
+    Bicategory.InducedBicategory.mkHom (associatedMap B S hS a).val
   let v : 𝓥 ⟶ algebraicSpaceStack.{u, w} B S hS M hM :=
-    Bicategory.InducedBicategory.mkHom (associatedMap B S hS b).1
+    Bicategory.InducedBicategory.mkHom (associatedMap B S hS b).val
   have h𝓤 : IsQuasiCompactStack.{u, w} B S hS 𝓤.val 𝓤.property :=
     isQuasiCompactStack_fibredCategory B S hS _ (isAlgebraicSpace_yoneda B S hS U)
       (Space.isQuasiCompactSpace_yoneda_obj B S hS inferInstance) _

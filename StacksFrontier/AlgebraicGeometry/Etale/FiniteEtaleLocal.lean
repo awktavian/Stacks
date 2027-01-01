@@ -226,7 +226,7 @@ lemma exists_etale_isSplitCover {X S : Scheme.{u}} (f : X ⟶ S) [IsFinite f] [E
     exact ⟨V, hV, hsV, fun y hy ↦ hVle hy⟩
   have : IsAffine V.toScheme := hV
   have hrank : ∀ y, (pullback.snd f V.ι).finrank y = f.finrank s := fun y ↦ by
-    rw [Scheme.Hom.finrank_pullback_snd]; exact hVle _ y.2
+    rw [Scheme.Hom.finrank_pullback_snd]; exact hVle _ y.property
   obtain ⟨U, g, _, _, hsplit⟩ :=
     exists_etale_surjective_isSplitCover_of_isAffine (pullback.snd f V.ι) _ hrank
   obtain ⟨u, hu⟩ := g.surjective ⟨s, hsV⟩

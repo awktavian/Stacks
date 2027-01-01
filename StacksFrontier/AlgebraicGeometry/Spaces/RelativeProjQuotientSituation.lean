@@ -69,21 +69,21 @@ object of the site over `S` through the canonical morphism to that scheme. -/
 noncomputable def affineOpensCoverObj (A : BigFppfOver B S hS) : BigFppfOver B S hS :=
   Over.mk (B.inclusion.preimage
     (show B.inclusion.obj ⟨∐ fun V : ((BigFppfOver.toScheme B S hS).obj A).affineOpens =>
-          (V.1 : Scheme.{u}), B.contains_sigma_affineOpens A.left.property⟩ ⟶
-        B.inclusion.obj A.left from Sigma.desc fun V => V.1.ι) ≫ A.hom)
+          (V.val : Scheme.{u}), B.contains_sigma_affineOpens A.left.property⟩ ⟶
+        B.inclusion.obj A.left from Sigma.desc fun V => V.val.ι) ≫ A.hom)
 
 /-- The canonical morphism from the coproduct of the affine opens. -/
 noncomputable def affineOpensCoverHom (A : BigFppfOver B S hS) : affineOpensCoverObj A ⟶ A :=
   Over.homMk (B.inclusion.preimage
     (show B.inclusion.obj ⟨∐ fun V : ((BigFppfOver.toScheme B S hS).obj A).affineOpens =>
-          (V.1 : Scheme.{u}), B.contains_sigma_affineOpens A.left.property⟩ ⟶
-        B.inclusion.obj A.left from Sigma.desc fun V => V.1.ι)) rfl
+          (V.val : Scheme.{u}), B.contains_sigma_affineOpens A.left.property⟩ ⟶
+        B.inclusion.obj A.left from Sigma.desc fun V => V.val.ι)) rfl
 
 /-- The morphism of schemes underlying `affineOpensCoverHom A` is the morphism `∐ V ⟶ T`
 induced by the inclusions of the affine opens `V` of the scheme `T` of `A`. -/
 theorem toScheme_map_affineOpensCoverHom (A : BigFppfOver B S hS) :
     (BigFppfOver.toScheme B S hS).map (affineOpensCoverHom A) =
-      Sigma.desc fun V : ((BigFppfOver.toScheme B S hS).obj A).affineOpens => V.1.ι :=
+      Sigma.desc fun V : ((BigFppfOver.toScheme B S hS).obj A).affineOpens => V.val.ι :=
   B.inclusion.map_preimage _
 
 /-- The morphism of schemes underlying `affineOpensCoverHom A` is étale. -/
@@ -92,7 +92,7 @@ theorem etale_toScheme_map_affineOpensCoverHom (A : BigFppfOver B S hS) :
   rw [toScheme_map_affineOpensCoverHom]
   have : IsZariskiLocalAtSource @Etale :=
     HasRingHomProperty.instIsZariskiLocalAtSource (P := @Etale) (Q := RingHom.Etale)
-  exact IsZariskiLocalAtSource.sigmaDesc fun V => inferInstanceAs (Etale V.1.ι)
+  exact IsZariskiLocalAtSource.sigmaDesc fun V => inferInstanceAs (Etale V.val.ι)
 
 /-- The morphism of schemes underlying `affineOpensCoverHom A` is surjective. -/
 theorem surjective_toScheme_map_affineOpensCoverHom (A : BigFppfOver B S hS) :
@@ -108,13 +108,13 @@ variable {X : AlgebraicSpaces B S hS}
 
 /-- The étale chart of `X` whose scheme is the coproduct of all the affine opens of the scheme of
 an étale chart `V`, mapping to `X` through `V`. -/
-noncomputable def affineOpensCoverChart (V : SmallEtale B S hS X.1) : SmallEtale B S hS X.1 :=
+noncomputable def affineOpensCoverChart (V : SmallEtale B S hS X.obj) : SmallEtale B S hS X.obj :=
   ⟨CostructuredArrow.mk
-      (yoneda.map (affineOpensCoverHom ((SmallEtale.toOver B S hS X.1).obj V)) ≫ V.1.hom),
-    etale_comp_of_scheme B S hS _ V.1.hom (etale_toScheme_map_affineOpensCoverHom _) V.property⟩
+      (yoneda.map (affineOpensCoverHom ((SmallEtale.toOver B S hS X.obj).obj V)) ≫ V.obj.hom),
+    etale_comp_of_scheme B S hS _ V.obj.hom (etale_toScheme_map_affineOpensCoverHom _) V.property⟩
 
 /-- The morphism of étale charts from `affineOpensCoverChart V` to `V`. -/
-noncomputable def affineOpensCoverChartHom (V : SmallEtale B S hS X.1) :
+noncomputable def affineOpensCoverChartHom (V : SmallEtale B S hS X.obj) :
     affineOpensCoverChart V ⟶ V :=
   ObjectProperty.homMk (CostructuredArrow.homMk (affineOpensCoverHom _) rfl)
 
@@ -123,37 +123,37 @@ as those of the module are: an epimorphism of quasi-coherent modules is surjecti
 étale charts, the sections over any chart embed into the product of the sections over its affine
 opens, and those are bounded all at once by the sections over the coproduct of the affine opens,
 which is an object of the site. -/
-theorem hasCardinalLT_sections_of_epi {M N : Modules.{u, u} B S hS X.1 X.2} (q : M ⟶ N)
+theorem hasCardinalLT_sections_of_epi {M N : Modules.{u, u} B S hS X.obj X.property} (q : M ⟶ N)
     (hq : Epi q)
     (hM : M.IsQuasicoherentOnSite) (hN : N.IsQuasicoherentOnSite)
-    (hbound : ∀ U : (SmallEtale B S hS X.1)ᵒᵖ, HasCardinalLT (M.val.obj U) B.cutoff)
-    (U : (SmallEtale B S hS X.1)ᵒᵖ) : HasCardinalLT (N.val.obj U) B.cutoff := by
+    (hbound : ∀ U : (SmallEtale B S hS X.obj)ᵒᵖ, HasCardinalLT (M.val.obj U) B.cutoff)
+    (U : (SmallEtale B S hS X.obj)ᵒᵖ) : HasCardinalLT (N.val.obj U) B.cutoff := by
   let V := U.unop
-  let A := (SmallEtale.toOver B S hS X.1).obj V
+  let A := (SmallEtale.toOver B S hS X.obj).obj V
   let T := (BigFppfOver.toScheme B S hS).obj A
   let W := affineOpensCoverChart V
   let g := affineOpensCoverChartHom V
   have hinj : Function.Injective (N.val.map g.op) := by
     intro a b hab
     have hsep := Stacks.SheafOfModules.isSeparated_presheaf N _
-      (sieve_generate_singleton_chart_mem_topology B S hS X.1 g
+      (sieve_generate_singleton_chart_mem_topology B S hS X.obj g
         (surjective_toScheme_map_affineOpensCoverHom A))
     exact (Presieve.isSeparatedFor_iff_generate.mpr hsep).ext fun _ _ hg => by
       cases hg
       exact hab
-  let PN : (chartScheme W).Modules := restrictToChart B S hS X.2 N W
-  let PM : (chartScheme W).Modules := restrictToChart B S hS X.2 M W
+  let PN : (chartScheme W).Modules := restrictToChart B S hS X.property N W
+  let PM : (chartScheme W).Modules := restrictToChart B S hS X.property M W
   have : PM.IsQuasicoherent := isQuasicoherent_restrictToChart_viaIdEtaleChart B S hS X M hM W
-  let j : ∀ Z : T.affineOpens, (Z.1 : Scheme.{u}) ⟶ chartScheme W :=
-    fun Z => Sigma.ι (fun V : T.affineOpens => (V.1 : Scheme.{u})) Z
-  have hje : ∀ Z, Sigma.ι (fun V : T.affineOpens => (V.1 : Scheme.{u})) Z ≫
+  let j : ∀ Z : T.affineOpens, (Z.val : Scheme.{u}) ⟶ chartScheme W :=
+    fun Z => Sigma.ι (fun V : T.affineOpens => (V.val : Scheme.{u})) Z
+  have hje : ∀ Z, Sigma.ι (fun V : T.affineOpens => (V.val : Scheme.{u})) Z ≫
       (Iso.refl (chartScheme W)).hom = j Z := fun Z => Category.comp_id _
   have : ∀ Z, _root_.AlgebraicGeometry.IsOpenImmersion (j Z) := fun Z => inferInstanceAs
     (_root_.AlgebraicGeometry.IsOpenImmersion
-      (Sigma.ι (fun V : T.affineOpens => (V.1 : Scheme.{u})) Z))
+      (Sigma.ι (fun V : T.affineOpens => (V.val : Scheme.{u})) Z))
   let O : T.affineOpens → (chartScheme W).Opens := fun Z => (j Z).opensRange
   have hOaff : ∀ Z, IsAffineOpen (O Z) := fun Z => by
-    have : IsAffine (Z.1 : Scheme.{u}) := Z.2
+    have : IsAffine (Z.val : Scheme.{u}) := Z.property
     exact isAffineOpen_opensRange _
   have hcov : ⨆ Z, O Z = ⊤ := iSup_opensRange_eq_top_of_sigma_iso j (Iso.refl _) hje
   set c := #Γ(PM, ⊤) with hc
@@ -165,7 +165,7 @@ theorem hasCardinalLT_sections_of_epi {M N : Modules.{u, u} B S hS X.1 X.2} (q :
     have hbot : O Z ⊓ (⨆ k : {k // k ≠ Z}, O k) = ⊥ := by
       rw [inf_iSup_eq]
       exact iSup_eq_bot.2 fun k => disjoint_iff.1
-        (disjoint_opensRange_of_sigma_iso j (Iso.refl _) hje (Ne.symm k.2))
+        (disjoint_opensRange_of_sigma_iso j (Iso.refl _) hje (Ne.symm k.property))
     have htop : O Z ⊔ (⨆ k : {k // k ≠ Z}, O k) = ⊤ := by
       rw [eq_top_iff, ← hcov]
       refine iSup_le fun k => ?_
@@ -193,7 +193,7 @@ theorem hasCardinalLT_sections_of_epi {M N : Modules.{u, u} B S hS X.1 X.2} (q :
   have hWtop : #(N.val.obj (op W)) = #Γ(PN, ⊤) := by
     rw [mk_restrictToChart_sections]
     exact Cardinal.mk_congr ((N.val.presheaf.mapIso
-      (openChartTopIso B S hS X.1 W).op).addCommGroupIsoToAddEquiv.toEquiv)
+      (openChartTopIso B S hS X.obj W).op).addCommGroupIsoToAddEquiv.toEquiv)
   rw [hasCardinalLT_iff_cardinal_mk_lt]
   calc #(N.val.obj U) ≤ #(N.val.obj (op W)) := Cardinal.mk_le_of_injective hinj
     _ = #Γ(PN, ⊤) := hWtop
@@ -208,8 +208,6 @@ theorem hasCardinalLT_sections_of_epi {M N : Modules.{u, u} B S hS X.1 X.2} (q :
 end Cutoff
 
 end AlgebraicGeometry.Space
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 namespace AlgebraicGeometry.Space.RelativeProjSituation
 

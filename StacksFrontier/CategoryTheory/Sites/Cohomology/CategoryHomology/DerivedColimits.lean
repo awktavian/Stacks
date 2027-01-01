@@ -6,6 +6,8 @@ public import StacksFrontier.CategoryTheory.Sites.Cohomology.CategoryHomology.Fu
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.CategoryHomology.AcyclicCoversInALargerUniverse
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.CategoryHomology.SimplicialReplacementDegreeZero
 import StacksCore.Tactic.StacksAttribute
+import Mathlib.CategoryTheory.Abelian.FunctorCategory
+import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # The simplicial replacement computes the derived colimits

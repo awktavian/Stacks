@@ -89,6 +89,10 @@ variable {X : TopCat.{u}} (Z : Set X) (hZ : IsClosed Z)
 01AZ), and a right adjoint of an additive functor is additive. -/
 instance supportedSectionsOnClosedFunctor_additive :
     (supportedSectionsOnClosedFunctor Z hZ).Additive :=
+  -- `TopCat.Sheaf` is reducible, so the instance-search key of the category of sheaves on
+  -- `TopCat.of Z` exposes the carrier `↥Z`, which the key `TopCat.carrier ?Z` of the general
+  -- instance `additive_closedInclusionPushforward` does not match; name it.
+  have := Stacks.ClosedImmersion.additive_closedInclusionPushforward (closedSubsetInclusion Z)
   (closedInclusionPushforward_supportedSectionsOnClosedFunctor_adjunction Z
     hZ).right_adjoint_additive
 

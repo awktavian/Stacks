@@ -192,7 +192,7 @@ theorem exists_affineOpen_mem_of_genericPoints_irreducibleComponents
       (fun i : S ↦ η i) (fun i ↦ hη i)
   choose V hVaff hηV hVU hVW using fun i : S ↦
     exists_affineOpen_le_disjoint W (U i) hW.isCompact (hUaff i) (Z i) (hZ i)
-      (η i) (hη i) (hηU i) i.2
+      (η i) (hη i) (hηU i) i.property
   let V' : X.Opens := ⨆ i : S, V i
   have hV'aff : IsAffineOpen V' := IsAffineOpen.iSup_of_disjoint hVaff fun i j hij ↦
     Disjoint.mono (hVU i) (hVU j) (hUdisj hij)

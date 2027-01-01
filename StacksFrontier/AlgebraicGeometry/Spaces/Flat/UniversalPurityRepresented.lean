@@ -62,6 +62,17 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 attribute [local instance] pointTopology
 
+/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out without
+this shortcut). -/
+local instance hasPullbacks_presheaf_UniversalPurityRepresented :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+/-- Fibre products of presheaves on the big fppf site over `S`, found directly. -/
+local instance (priority := high) hasPullback_presheaf_UniversalPurityRepresented
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-- The relative assassin condition transported to schemes: if `χ : h_{T ×_V W} ≅ T ×_Y X`
 identifies the site fibre product with the total space of an impurity diagram `D` compatibly
 with the projections, and `ξ` is carried by `χ` to a relative weak assassin point of `D`, then `ξ`
@@ -217,7 +228,7 @@ theorem isUniversallyPureAbove_of_isUniversallyPureAlong_represented
       t := pointsToScheme B S hS D.T D.t
       specializes := D.specializes
       mapsToChosenPoint := by
-        show (BigFppfOver.toScheme B S hS).map γ (pointsToScheme B S hS D.T D.t) = _
+        change (BigFppfOver.toScheme B S hS).map γ (pointsToScheme B S hS D.T D.t) = _
         rw [← pointsToScheme_pointsMap_yoneda, hγmap, pointsMap_comp_apply,
           D.mapsToChosenPoint]
       X_T := (BigFppfOver.toScheme B S hS).obj (pullback γ α)

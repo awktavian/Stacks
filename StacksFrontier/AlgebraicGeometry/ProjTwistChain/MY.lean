@@ -167,7 +167,7 @@ public theorem mapDomain_eq_iSup (ψ : 𝒜 →+*ᵍ ℬ) :
     mapDomain 𝒜 ℬ ψ = ⨆ i : MapIndex 𝒜, Proj.basicOpen ℬ (ψ i.2.1) :=
   le_antisymm
     (iSup_le fun d => iSup_le fun hd => iSup_le fun f =>
-      le_iSup (fun i : MapIndex 𝒜 => Proj.basicOpen ℬ (ψ i.2.1)) ⟨d, f, hd, f.2⟩)
+      le_iSup (fun i : MapIndex 𝒜 => Proj.basicOpen ℬ (ψ i.2.1)) ⟨d, f, hd, f.property⟩)
     (iSup_le fun i => basicOpen_le_mapDomain 𝒜 ℬ ψ i.2.2.1 i.2.2.2)
 
 /-- The local morphisms attached to two homogeneous elements agree on the overlap of their
@@ -250,16 +250,16 @@ public theorem mapHom_preimage_basicOpen (ψ : 𝒜 →+*ᵍ ℬ) (f : A) (d : �
     mapHom 𝒜 ℬ ψ ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 f =
       (mapDomain 𝒜 ℬ ψ).ι ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen ℬ (ψ f) := by
   refine TopologicalSpace.Opens.ext (Set.ext fun x => ?_)
-  obtain ⟨e, g, he, hg, hgx⟩ := (mem_mapDomain_iff 𝒜 ℬ ψ x.1).mp x.2
-  have hxg : x.1 ∈ AlgebraicGeometry.Proj.basicOpen ℬ (ψ g) := by simpa using hgx
+  obtain ⟨e, g, he, hg, hgx⟩ := (mem_mapDomain_iff 𝒜 ℬ ψ x.val).mp x.property
+  have hxg : x.val ∈ AlgebraicGeometry.Proj.basicOpen ℬ (ψ g) := by simpa using hgx
   have hyx : (AlgebraicGeometry.Proj ℬ).homOfLE (basicOpen_le_mapDomain 𝒜 ℬ ψ he hg)
-      ⟨x.1, hxg⟩ = x := Subtype.ext (by simp)
+      ⟨x.val, hxg⟩ = x := Subtype.ext (by simp)
   have hmem : ∀ U : (mapDomain 𝒜 ℬ ψ).toScheme.Opens,
-      ((⟨x.1, hxg⟩ : ↥(AlgebraicGeometry.Proj.basicOpen ℬ (ψ g))) ∈
+      ((⟨x.val, hxg⟩ : ↥(AlgebraicGeometry.Proj.basicOpen ℬ (ψ g))) ∈
         (AlgebraicGeometry.Proj ℬ).homOfLE (basicOpen_le_mapDomain 𝒜 ℬ ψ he hg) ⁻¹ᵁ U) ↔
       x ∈ U := fun U => by
-    show ((AlgebraicGeometry.Proj ℬ).homOfLE (basicOpen_le_mapDomain 𝒜 ℬ ψ he hg)
-      ⟨x.1, hxg⟩ ∈ U) ↔ x ∈ U
+    change ((AlgebraicGeometry.Proj ℬ).homOfLE (basicOpen_le_mapDomain 𝒜 ℬ ψ he hg)
+      ⟨x.val, hxg⟩ ∈ U) ↔ x ∈ U
     rw [hyx]
   have h1 : (AlgebraicGeometry.Proj ℬ).homOfLE (basicOpen_le_mapDomain 𝒜 ℬ ψ he hg) ⁻¹ᵁ
         (mapHom 𝒜 ℬ ψ ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 f) =

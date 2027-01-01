@@ -204,7 +204,7 @@ theorem constantZModAb_opens_of_isConnected {Y : Scheme.{u}} (pY : Y ⟶ Spec (.
   intro V hn
   by_cases hne : (V : Set Y).Nonempty
   swap
-  · have : IsEmpty (V : Scheme.{u}) := ⟨fun x => hne ⟨x.1, x.2⟩⟩
+  · have : IsEmpty (V : Scheme.{u}) := ⟨fun x => hne ⟨x.val, x.property⟩⟩
     exact of_isZero _ (isZero_of_isEmpty _)
   by_cases hpc : _root_.IsPreconnected (V : Set Y)
   · exact hconn V ⟨hne, hpc⟩
@@ -251,7 +251,7 @@ theorem of_isFinite {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsFinite f]
     (Q : Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1}) : TorsionCurveAssertions f Q := by
   have : IsFinite (𝟙 X ≫ f) := by rwa [Category.id_comp]
   have : Finite X := finite_of_isFinite_over_field f
-  have : IsEmpty ((⊥ : X.Opens) : Scheme.{u}) := ⟨fun x => x.2⟩
+  have : IsEmpty ((⊥ : X.Opens) : Scheme.{u}) := ⟨fun x => x.property⟩
   have hij : Set.range (⊥ : X.Opens).ι.base = (Set.range (𝟙 X : X ⟶ X).base)ᶜ := by simp
   exact of_isZero_etaleRestriction_of_constructible f (𝟙 X) (⊥ : X.Opens).ι hij Q
     (isZero_of_isEmpty _) finite_sheafH_zero_of_isConstructibleEtaleSheaf
@@ -317,7 +317,7 @@ theorem constantZModAb_of_smoothCurve {ℓ : ℕ} (hℓ : ℓ.Prime)
   have htop := constantZModAb_opens_of_isConnected pY hℓ hconn ⊤
   have := isNoetherian_opens (⊤ : Y.Opens)
   have := isNoetherian_opens (⊥ : Y.Opens)
-  have : IsEmpty ((⊥ : Y.Opens) : Scheme.{u}) := ⟨fun x => x.2⟩
+  have : IsEmpty ((⊥ : Y.Opens) : Scheme.{u}) := ⟨fun x => x.property⟩
   have hrange : Set.range (⊥ : Y.Opens).ι.base = (Set.range (⊤ : Y.Opens).ι.base)ᶜ := by simp
   exact constantZModAb_of_isClopen pY hℓ (⊤ : Y.Opens).ι (⊥ : Y.Opens).ι hrange htop
     (of_isZero _ (isZero_of_isEmpty _))

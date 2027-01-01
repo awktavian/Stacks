@@ -52,65 +52,65 @@ variable (hι₁ : AlgebraicStacks.IsFirstOrderThickening B S hS ι)
 /-- A function on `U`, read on the base of an object of the fibre over `U`. -/
 def frameScalar {U : Space.SpacesEtale B S hS W}
     (ζ : (proj : EtaleSmoothLift B S hS ι hι W x hx ⥤ _).Fiber U)
-    (r : (bandRing B S hS W).obj (op U)) : Space.globalFunctions' B S hS ζ.1.base.obj.left.1 :=
-  ((bandRing B S hS W).map (eqToHom (congrArg op ζ.2.symm))).hom r
+    (r : (bandRing B S hS W).obj (op U)) : Space.globalFunctions' B S hS ζ.val.base.obj.left.obj :=
+  ((bandRing B S hS W).map (eqToHom (congrArg op ζ.property.symm))).hom r
 
 /-- **The parameter of an endomorphism in a fibre**, Stacks 0CKH. -/
 def paramOf {U : Space.SpacesEtale B S hS W}
     {ζ : (proj : EtaleSmoothLift B S hS ι hι W x hx ⥤ _).Fiber U} (α : ζ ⟶ ζ) :
-    LiftsActingGroup hι₁ ζ.1 :=
-  autParam hι₁ ζ.1 (Functor.Fiber.fiberInclusion.map α) (base_eq_id_of_fiber α)
+    LiftsActingGroup hι₁ ζ.val :=
+  autParam hι₁ ζ.val (Functor.Fiber.fiberInclusion.map α) (base_eq_id_of_fiber α)
 
 /-- An endomorphism in the fibre is determined by its parameter. -/
 theorem paramOf_injective {U : Space.SpacesEtale B S hS W}
     {ζ : (proj : EtaleSmoothLift B S hS ι hι W x hx ⥤ _).Fiber U} {α β : ζ ⟶ ζ}
     (h : paramOf hι₁ α = paramOf hι₁ β) : α = β :=
   Functor.Fiber.fiberInclusion.map_injective
-    (autParam_injective hι₁ ζ.1 (base_eq_id_of_fiber α) (base_eq_id_of_fiber β) h)
+    (autParam_injective hι₁ ζ.val (base_eq_id_of_fiber α) (base_eq_id_of_fiber β) h)
 
 /-- The parameter of a composite of endomorphisms in the fibre is the sum of their parameters. -/
 theorem paramOf_comp {U : Space.SpacesEtale B S hS W}
     {ζ : (proj : EtaleSmoothLift B S hS ι hι W x hx ⥤ _).Fiber U} (α β : ζ ⟶ ζ) :
     paramOf hι₁ (α ≫ β) = paramOf hι₁ α + paramOf hι₁ β :=
-  autParam_comp hι₁ ζ.1 _ _ (base_eq_id_of_fiber α) (base_eq_id_of_fiber β)
+  autParam_comp hι₁ ζ.val _ _ (base_eq_id_of_fiber α) (base_eq_id_of_fiber β)
 
 /-- The parameter of the identity in the fibre is zero. -/
 theorem paramOf_id {U : Space.SpacesEtale B S hS W}
     (ζ : (proj : EtaleSmoothLift B S hS ι hι W x hx ⥤ _).Fiber U) :
     paramOf hι₁ (𝟙 ζ) = 0 :=
-  autParam_id hι₁ ζ.1
+  autParam_id hι₁ ζ.val
 
 /-- The endomorphism of `ζ` given by a lift lies over the identity of `U`. -/
 theorem isHomLift_homOfLift {U : Space.SpacesEtale B S hS W}
-    (ζ : (proj : EtaleSmoothLift B S hS ι hι W x hx ⥤ _).Fiber U) (s : Lifts hι₁ ζ.1) :
-    (proj : EtaleSmoothLift B S hS ι hι W x hx ⥤ _).IsHomLift (𝟙 U) (homOfLift hι₁ ζ.1 s) :=
-  IsHomLift.of_fac _ (𝟙 U) (homOfLift hι₁ ζ.1 s) ζ.2 ζ.2 (by
-    show 𝟙 U = eqToHom _ ≫ 𝟙 ζ.1.base ≫ eqToHom _
+    (ζ : (proj : EtaleSmoothLift B S hS ι hι W x hx ⥤ _).Fiber U) (s : Lifts hι₁ ζ.val) :
+    (proj : EtaleSmoothLift B S hS ι hι W x hx ⥤ _).IsHomLift (𝟙 U) (homOfLift hι₁ ζ.val s) :=
+  IsHomLift.of_fac _ (𝟙 U) (homOfLift hι₁ ζ.val s) ζ.property ζ.property (by
+    change 𝟙 U = eqToHom _ ≫ 𝟙 ζ.val.base ≫ eqToHom _
     exact ((congrArg (_ ≫ ·) (Category.id_comp _)).trans
       ((eqToHom_trans _ _).trans (eqToHom_refl _ _))).symm)
 
 /-- **The endomorphism with a given parameter**, in the fibre. -/
 def ofParam {U : Space.SpacesEtale B S hS W}
-    (ζ : (proj : EtaleSmoothLift B S hS ι hι W x hx ⥤ _).Fiber U) (θ : LiftsActingGroup hι₁ ζ.1) :
+    (ζ : (proj : EtaleSmoothLift B S hS ι hι W x hx ⥤ _).Fiber U) (θ : LiftsActingGroup hι₁ ζ.val) :
     ζ ⟶ ζ :=
-  haveI := isHomLift_homOfLift hι₁ ζ (liftsEquiv hι₁ ζ.1 θ)
-  Functor.Fiber.homMk _ U (homOfLift hι₁ ζ.1 (liftsEquiv hι₁ ζ.1 θ))
+  haveI := isHomLift_homOfLift hι₁ ζ (liftsEquiv hι₁ ζ.val θ)
+  Functor.Fiber.homMk _ U (homOfLift hι₁ ζ.val (liftsEquiv hι₁ ζ.val θ))
 
 /-- The endomorphism with parameter `θ` has parameter `θ`. -/
 theorem paramOf_ofParam {U : Space.SpacesEtale B S hS W}
-    (ζ : (proj : EtaleSmoothLift B S hS ι hι W x hx ⥤ _).Fiber U) (θ : LiftsActingGroup hι₁ ζ.1) :
+    (ζ : (proj : EtaleSmoothLift B S hS ι hι W x hx ⥤ _).Fiber U) (θ : LiftsActingGroup hι₁ ζ.val) :
     paramOf hι₁ (ofParam hι₁ ζ θ) = θ :=
-  autParam_homOfLift hι₁ ζ.1 θ
+  autParam_homOfLift hι₁ ζ.val θ
 
 /-- Multiplication by a function on `U` on the target `𝒞_{U/U'}` of the parameters of `ζ`. -/
 def frameMul {U : Space.SpacesEtale B S hS W}
     (ζ : (proj : EtaleSmoothLift B S hS ι hι W x hx ⥤ _).Fiber U)
     (r : (bandRing B S hS W).obj (op U)) :
-    Space.conormalModule B S hS ζ.1.ambient (liftsZ hι₁ ζ.1) ⟶
-      Space.conormalModule B S hS ζ.1.ambient (liftsZ hι₁ ζ.1) :=
-  Space.globalFunctionsSmul B S hS (X := liftsZSpace hι₁ ζ.1)
-    (liftsScalar hι₁ ζ.1 (frameScalar ζ r))
-    (Space.conormalModule B S hS ζ.1.ambient (liftsZ hι₁ ζ.1))
+    Space.conormalModule B S hS ζ.val.ambient (liftsZ hι₁ ζ.val) ⟶
+      Space.conormalModule B S hS ζ.val.ambient (liftsZ hι₁ ζ.val) :=
+  Space.globalFunctionsSmul B S hS (X := liftsZSpace hι₁ ζ.val)
+    (liftsScalar hι₁ ζ.val (frameScalar ζ r))
+    (Space.conormalModule B S hS ζ.val.ambient (liftsZ hι₁ ζ.val))
 
 /-- **The `Γ(U, 𝒪_U)`-module structure on the automorphisms of an object of the fibre**: `r · α`
 has parameter the parameter of `α` multiplied by `r` on `𝒞_{U/U'}`. -/
@@ -133,11 +133,11 @@ variable {U : Space.SpacesEtale B S hS W}
 
 /-- Multiplication by `r` is multiplication by any function `t` equal to `r` read on `ζ.1`. -/
 private theorem frameMul_eq_smul (r : (bandRing B S hS W).obj (op U))
-    {t : Space.globalFunctions' B S hS (liftsZSpace hι₁ ζ.1).1}
-    (h : Space.globalFunctionsMap B S hS (zProjection hι₁ ζ.1) (frameScalar ζ r) = t) :
-    frameMul hι₁ ζ r = Space.globalFunctionsSmul B S hS (X := liftsZSpace hι₁ ζ.1) t
-      (Space.conormalModule B S hS ζ.1.ambient (liftsZ hι₁ ζ.1)) :=
-  congrArg (Space.globalFunctionsSmul B S hS (X := liftsZSpace hι₁ ζ.1) · _) h
+    {t : Space.globalFunctions' B S hS (liftsZSpace hι₁ ζ.val).obj}
+    (h : Space.globalFunctionsMap B S hS (zProjection hι₁ ζ.val) (frameScalar ζ r) = t) :
+    frameMul hι₁ ζ r = Space.globalFunctionsSmul B S hS (X := liftsZSpace hι₁ ζ.val) t
+      (Space.conormalModule B S hS ζ.val.ambient (liftsZ hι₁ ζ.val)) :=
+  congrArg (Space.globalFunctionsSmul B S hS (X := liftsZSpace hι₁ ζ.val) · _) h
 
 /-- Multiplication by `r + s` is the sum of multiplication by `r` and by `s`. -/
 theorem frameMul_add (r s : (bandRing B S hS W).obj (op U)) :
@@ -220,7 +220,7 @@ lying over `g : V ⟶ U`, are functions on `V` read on the base of `ζ'`. -/
 theorem globalFunctionsMap_frameScalar {U V : Space.SpacesEtale B S hS W}
     (ζ : (proj : EtaleSmoothLift B S hS ι hι W x hx ⥤ _).Fiber U)
     (ζ' : (proj : EtaleSmoothLift B S hS ι hι W x hx ⥤ _).Fiber V) (g : V ⟶ U)
-    (m : ζ'.1 ⟶ ζ.1) (hm : (proj : EtaleSmoothLift B S hS ι hι W x hx ⥤ _).IsHomLift g m)
+    (m : ζ'.val ⟶ ζ.val) (hm : (proj : EtaleSmoothLift B S hS ι hι W x hx ⥤ _).IsHomLift g m)
     (r : (bandRing B S hS W).obj (op U)) :
     Space.globalFunctionsMap B S hS (Hom.base m).hom.left (frameScalar ζ r) =
       frameScalar ζ' (((bandRing B S hS W).map g.op).hom r) := by
@@ -238,7 +238,7 @@ variable {U : Space.SpacesEtale B S hS W}
 `r · α = β`, then `(g^* r) · α' = β'`. -/
 private theorem frameSmul_eq_of_comp_eq {V : Space.SpacesEtale B S hS W} (g : V ⟶ U)
     {ζ : (proj : EtaleSmoothLift B S hS ι hι W x hx ⥤ _).Fiber U}
-    {ζ' : (proj : EtaleSmoothLift B S hS ι hι W x hx ⥤ _).Fiber V} (m : ζ'.1 ⟶ ζ.1)
+    {ζ' : (proj : EtaleSmoothLift B S hS ι hι W x hx ⥤ _).Fiber V} (m : ζ'.val ⟶ ζ.val)
     (hm : (proj : EtaleSmoothLift B S hS ι hι W x hx ⥤ _).IsHomLift g m)
     (r : (bandRing B S hS W).obj (op U)) {α β : ζ ⟶ ζ} {α' β' : ζ' ⟶ ζ'}
     (hα : (Functor.Fiber.fiberInclusion.map α').comp m =
@@ -278,7 +278,7 @@ theorem frameSmul_conj (ζ ζ' : (proj : EtaleSmoothLift B S hS ι hι W x hx �
   have h0 : (((bandRing B S hS W).map (𝟙 U).op).hom r) = r := by
     rw [op_id, CategoryTheory.Functor.map_id]
     rfl
-  have := frameSmul_eq_of_comp_eq hι₁ (𝟙 U) _ φ.inv.2 r (hτ α) (hτ (frameSmul hι₁ ζ r α)) rfl
+  have := frameSmul_eq_of_comp_eq hι₁ (𝟙 U) _ φ.inv.property r (hτ α) (hτ (frameSmul hι₁ ζ r α)) rfl
   rwa [h0] at this
 
 end Compat

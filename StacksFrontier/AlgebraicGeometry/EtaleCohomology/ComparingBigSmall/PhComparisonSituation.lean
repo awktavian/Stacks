@@ -101,9 +101,9 @@ public theorem exists_properRefinement (U : B.Schemes) (R : Presieve U)
     have := hp
     have := hps
     have hW : W₀.size < B.cutoff := Scheme.size_lt_of_locallyOfFiniteType_of_quasiCompact p
-      (Scheme.size_lt_of_isOpenImmersion O.ι U.2)
+      (Scheme.size_lt_of_isOpenImmersion O.ι U.property)
     let W : B.Schemes := ⟨W₀, hW⟩
-    let f : W ⟶ B.obj O.toScheme (Scheme.size_lt_of_isOpenImmersion O.ι U.2) := ⟨p⟩
+    let f : W ⟶ B.obj O.toScheme (Scheme.size_lt_of_isOpenImmersion O.ι U.property) := ⟨p⟩
     refine ⟨W, f, hp, ?_, 𝒰.I₀, 𝒰.X, j, hj, hcov, fun k => ?_⟩
     · have hs : (PreZeroHypercover.singleton.{u + 1} f).presieve₀ = Presieve.singleton f := by
         simp
@@ -147,7 +147,8 @@ public def phEtaleCohomologyComparison (B : BigPHSite.{u})
     Stacks.ComparingTopologies.CohomologyComparison (phAssociatedBigEtaleSite B).Scheme :=
   properEtaleCohomologyComparison (phAssociatedBigEtaleSite B) B.precoverage
     (BigPHSite.etalePrecoverage_le_precoverage B)
-    (fun X F => (smallEtaleInverseImage_isSheaf_ph_of_properBaseChange B X.1 X.2 F h0A3U).1)
+    (fun X F =>
+        (smallEtaleInverseImage_isSheaf_ph_of_properBaseChange B X.obj X.property F h0A3U).1)
     (properDirectImageComparison_of_cohomologyCommutesWithBaseChange _ h095T)
     (BigPHSite.exists_properRefinement B)
 

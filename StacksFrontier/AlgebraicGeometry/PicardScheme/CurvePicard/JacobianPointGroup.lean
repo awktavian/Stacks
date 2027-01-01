@@ -185,8 +185,11 @@ def selfFieldPointsMulEquiv :
       (Over.mk (Spec.map (CommRingCat.ofHom (algebraMap k k))) ⟶ A) :=
   MulEquiv.mk'
     { toFun := fun p => fieldStructureHom k ≫ p
+      -- the identity is taken at `Spec k`, not as `𝟙 _`: the type of `𝟙 _` would have the
+      -- target `(𝟙_ _).left` where `(Over.mk _).left` is expected, and the kernel matches the two
+      -- by comparing the objects of `Over`, which evaluates `Spec.map` (about 25 s per occurrence)
       invFun := fun z => Over.homMk (U := 𝟙_ (Over (Spec (.of k))))
-        (V := Over.mk (Spec.map (CommRingCat.ofHom (algebraMap k k)))) (𝟙 _)
+        (V := Over.mk (Spec.map (CommRingCat.ofHom (algebraMap k k)))) (𝟙 (Spec (.of k)))
         (by simp) ≫ z
       left_inv := fun p => by
         ext
@@ -230,13 +233,13 @@ def picardDegreeZeroAddEquivOfDegree (e : schemePicard Z ≃+ schemePicard Z')
     (he : ∀ x, picardDegree k' f' hdim' (e x) = picardDegree k fZ hdim x) :
     picardDegreeZero k fZ hdim ≃+ picardDegreeZero k' f' hdim' where
   toFun x := ⟨e x, (mem_picardDegreeZero_iff _ _ _ _).2
-    ((he x).trans ((mem_picardDegreeZero_iff _ _ _ _).1 x.2))⟩
+    ((he x).trans ((mem_picardDegreeZero_iff _ _ _ _).1 x.property))⟩
   invFun y := ⟨e.symm y, (mem_picardDegreeZero_iff _ _ _ _).2 (by
     rw [← he, e.apply_symm_apply]
-    exact (mem_picardDegreeZero_iff _ _ _ _).1 y.2)⟩
-  left_inv x := Subtype.ext (e.symm_apply_apply x.1)
-  right_inv y := Subtype.ext (e.apply_symm_apply y.1)
-  map_add' x y := Subtype.ext (map_add e x.1 y.1)
+    exact (mem_picardDegreeZero_iff _ _ _ _).1 y.property)⟩
+  left_inv x := Subtype.ext (e.symm_apply_apply x.val)
+  right_inv y := Subtype.ext (e.apply_symm_apply y.val)
+  map_add' x y := Subtype.ext (map_add e x.val y.val)
 
 end Stacks.PicardCurve
 
@@ -283,7 +286,7 @@ theorem degreeZeroHomAddEquiv_comp {T T' : BigFppfOver B (Spec (.of k)) hk} (g :
     letI := jacobianGrpObj B hX hk f σ hσ
     degreeZeroHomAddEquiv B hX hk f σ hσ T' (Additive.ofMul (g ≫ ψ)) =
       degreeZeroMap B hX hk f σ hσ g (degreeZeroHomAddEquiv B hX hk f σ hσ T (Additive.ofMul ψ)) :=
-  Subtype.ext (congrArg (fun x => (Multiplicative.toAdd x).1)
+  Subtype.ext (congrArg (fun x => (Multiplicative.toAdd x).val)
     ((degreeZeroGrpRepresentableBy B hX hk f σ hσ).homEquiv_comp g ψ))
 
 attribute [local instance] CartesianMonoidalCategory.ofHasFiniteProducts
@@ -434,10 +437,10 @@ pullback of line bundles along the projection `X_K ⟶ X`. -/
 theorem jacobianFieldPointsAddEquiv_pointBaseChange (hdim : topologicalKrullDim X ≤ 1)
     (p : Additive (𝟙_ (Over (Spec (.of k))) ⟶ (jacobianGrp B hX hk f σ hσ).X)) :
     (jacobianFieldPointsAddEquiv B hX hk f σ hσ K hK
-        (Stacks.Groupoids.pointBaseChange (jacobianGrp B hX hk f σ hσ).X K p)).1 =
+        (Stacks.Groupoids.pointBaseChange (jacobianGrp B hX hk f σ hσ).X K p)).val =
       schemePicardPullbackHom
         (pullback.fst (B.inclusion.map f) (B.inclusion.map (fieldObj B hk K hK).hom))
-        (jacobianPointsAddEquiv B hX hk f σ hσ hdim p).1 := by
+        (jacobianPointsAddEquiv B hX hk f σ hσ hdim p).val := by
   have h₁ : (Stacks.Groupoids.fieldPointsMulEquiv K (jacobianGrp B hX hk f σ hσ).X).symm
       (Stacks.Groupoids.pointBaseChange (jacobianGrp B hX hk f σ hσ).X K p).toMul =
         (Over.post (X := B.obj hk) B.inclusion).map (fieldObjHom B hk K hK) ≫
@@ -453,18 +456,18 @@ theorem jacobianFieldPointsAddEquiv_pointBaseChange (hdim : topologicalKrullDim 
   set ξ := jacobianHomAddEquiv B hX hk f σ hσ (fieldObj B hk k hk)
     (Additive.ofMul (Stacks.Groupoids.fieldStructureHom k ≫ p.toMul))
   set w : schemePicard (baseChange B hX hk f (fieldObj B hk k hk)) :=
-    (degreeZeroFieldAddEquiv B hX hk f σ hσ k hk ξ).1
+    (degreeZeroFieldAddEquiv B hX hk f σ hσ k hk ξ).val
   have hL : (jacobianFieldPointsAddEquiv B hX hk f σ hσ K hK
-      (Stacks.Groupoids.pointBaseChange (jacobianGrp B hX hk f σ hσ).X K p)).1 =
+      (Stacks.Groupoids.pointBaseChange (jacobianGrp B hX hk f σ hσ).X K p)).val =
       schemePicardPullbackHom (baseChangeMap B hX hk f (fieldObjHom B hk K hK)) w := by
     change (degreeZeroFieldAddEquiv B hX hk f σ hσ K hK
       (jacobianHomAddEquiv B hX hk f σ hσ (fieldObj B hk K hK) (Additive.ofMul
         ((Stacks.Groupoids.fieldPointsMulEquiv K (jacobianGrp B hX hk f σ hσ).X).symm
-          (Stacks.Groupoids.pointBaseChange (jacobianGrp B hX hk f σ hσ).X K p).toMul)))).1 = _
+          (Stacks.Groupoids.pointBaseChange (jacobianGrp B hX hk f σ hσ).X K p).toMul)))).val = _
     rw [h₁]
     erw [jacobianHomAddEquiv_comp]
-    exact picardFieldAddEquiv_map B hX hk f σ hσ K hK k hk (fieldObjHom B hk K hK) ξ.1
-  have hR : (jacobianPointsAddEquiv B hX hk f σ hσ hdim p).1 =
+    exact picardFieldAddEquiv_map B hX hk f σ hσ K hK k hk (fieldObjHom B hk K hK) ξ.val
+  have hR : (jacobianPointsAddEquiv B hX hk f σ hσ hdim p).val =
       Stacks.GluePicard.picardModelAddEquiv (B.inclusion.obj (B.obj hX)).toRingedSpace
         (Stacks.Picard.schemePullbackClass (fieldSelfIso B hX hk f).inv
           ((Stacks.GluePicard.picardModelAddEquiv

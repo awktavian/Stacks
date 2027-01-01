@@ -56,9 +56,9 @@ specialization of a point carrying a nonzero coefficient, where the relative dim
 and relative dimension does not increase along a specialization. -/
 theorem relativeDimension_le_of_mem_tsupport (C : ChowSituation.{u}) {Y : Scheme.{u}}
     (p : Y ⟶ C.S) [LocallyOfFiniteType p] (k : ℤ) (c : CycleGroup C p k) {y : Y}
-    (hy : y ∈ tsupport (c.1 : AlgebraicCycle Y ℤ)) :
+    (hy : y ∈ tsupport (c.val : AlgebraicCycle Y ℤ)) :
     relativeDimension C.dimensionFunction p y ≤ k := by
-  have hlfs : LocallyFiniteSupport ⇑(c.1 : AlgebraicCycle Y ℤ) :=
+  have hlfs : LocallyFiniteSupport ⇑(c.val : AlgebraicCycle Y ℤ) :=
     Function.locallyFinsupp.locallyFiniteSupport _
   rw [tsupport_eq_biUnion_closure_singleton hlfs] at hy
   obtain ⟨z, hz, hzy⟩ := Set.mem_iUnion₂.mp hy
@@ -68,7 +68,7 @@ theorem relativeDimension_le_of_mem_tsupport (C : ChowSituation.{u}) {Y : Scheme
   have hZ : IsGenericPoint z (Z : Set Y) := isGenericPoint_closure
   have hgp : Z.isIrreducible.genericPoint = z :=
     (Z.isIrreducible.isGenericPoint_genericPoint Z.isClosed).eq hZ
-  have hdd := (mem_cyclesOfDimension C p k c.1).mp c.2 Z
+  have hdd := (mem_cyclesOfDimension C p k c.val).mp c.property Z
     (by rw [hgp]; exact Function.mem_support.mp hz)
   rwa [deltaDimension_eq_of_isGenericPoint C p Z z hZ] at hdd
 
@@ -78,12 +78,12 @@ reduced closed subscheme it carries has delta-dimension at most `r`. -/
 theorem topologicalKrullDim_tsupport_le (k : Type u) [Field k] {Y : Scheme.{u}}
     (p : Y ⟶ Spec (.of k)) [LocallyOfFiniteType p] (r : ℕ)
     (c : CycleGroup (fieldChowSituation k) p (r : ℤ)) :
-    topologicalKrullDim ↥(tsupport (c.1 : AlgebraicCycle Y ℤ)) ≤ (r : WithBot ℕ∞) := by
+    topologicalKrullDim ↥(tsupport (c.val : AlgebraicCycle Y ℤ)) ≤ (r : WithBot ℕ∞) := by
   have : JacobsonSpace (fieldChowSituation k).S :=
     inferInstanceAs (JacobsonSpace (Spec (CommRingCat.of k)))
   let I : Y.IdealSheafData := Scheme.IdealSheafData.vanishingIdeal
-    ⟨tsupport (c.1 : AlgebraicCycle Y ℤ), isClosed_tsupport _⟩
-  have hIrange : (Set.range I.subschemeι : Set Y) = tsupport (c.1 : AlgebraicCycle Y ℤ) := by
+    ⟨tsupport (c.val : AlgebraicCycle Y ℤ), isClosed_tsupport _⟩
+  have hIrange : (Set.range I.subschemeι : Set Y) = tsupport (c.val : AlgebraicCycle Y ℤ) := by
     rw [I.range_subschemeι, Scheme.IdealSheafData.coe_support_vanishingIdeal]
     rfl
   rw [← IsHomeomorph.topologicalKrullDim_eq _

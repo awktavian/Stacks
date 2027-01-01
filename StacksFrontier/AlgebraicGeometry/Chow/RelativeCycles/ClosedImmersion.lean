@@ -125,6 +125,7 @@ def fiberProperPushforward (s : S) (r : ℕ) :
 /-- **The pushforward `f_*α` of a family of cycles on fibres.** The member over `s` is the proper
 pushforward of the member of `α` over `s` along the morphism `f_s : X_s ⟶ Y_s` induced on the
 fibres. -/
+@[stacks 0H4N "proper pushforward of a family of cycles on fibres"]
 def properPushforwardFamily (r : ℕ) (α : FamilyOfCycles sX r) : FamilyOfCycles sY r :=
   fun s ↦ fiberProperPushforward sX sY f hf s r (α s)
 
@@ -276,7 +277,7 @@ theorem specializationCycle_properPushforwardFamily
   have hsupp : (Function.support fun ζ : sY.fiber (genericPoint (Spec (.of R))) ↦
       (fiberProperPushforward sX sY i hi (genericPoint (Spec (.of R))) r c :
           AlgebraicCycle (sY.fiber (genericPoint (Spec (.of R)))) ℤ) ζ *
-        (specializationIntegralCycle sY r ζ).1 z) ⊆
+        (specializationIntegralCycle sY r ζ).val z) ⊆
       Set.range (inducedFiberMap sX sY i hi (genericPoint (Spec (.of R)))).base := by
     intro ζ hζ
     by_contra hmem
@@ -289,16 +290,16 @@ theorem specializationCycle_properPushforwardFamily
     (fun ζ : sY.fiber (genericPoint (Spec (.of R))) ↦
       (fiberProperPushforward sX sY i hi (genericPoint (Spec (.of R))) r c :
           AlgebraicCycle (sY.fiber (genericPoint (Spec (.of R)))) ℤ) ζ *
-        (specializationIntegralCycle sY r ζ).1 z) hsupp
+        (specializationIntegralCycle sY r ζ).val z) hsupp
   have hval : ∀ ξ : sX.fiber (genericPoint (Spec (.of R))),
       (fiberProperPushforward sX sY i hi (genericPoint (Spec (.of R))) r c :
             AlgebraicCycle (sY.fiber (genericPoint (Spec (.of R)))) ℤ)
             ((inducedFiberMap sX sY i hi (genericPoint (Spec (.of R)))).base ξ) *
           (specializationIntegralCycle sY r
-            ((inducedFiberMap sX sY i hi (genericPoint (Spec (.of R)))).base ξ)).1 z =
+            ((inducedFiberMap sX sY i hi (genericPoint (Spec (.of R)))).base ξ)).val z =
         (c : AlgebraicCycle (sX.fiber (genericPoint (Spec (.of R)))) ℤ) ξ *
           (fiberProperPushforward sX sY i hi (IsLocalRing.closedPoint R) r
-            (specializationIntegralCycle sX r ξ)).1 z := fun ξ ↦ by
+            (specializationIntegralCycle sX r ξ)).val z := fun ξ ↦ by
     rw [fiberProperPushforward_apply_image sX sY i hi _ r c ξ,
       specializationIntegralCycle_inducedFiberMap sX sY i hi r ξ]
   rw [specializationCycle_apply, hre, finsum_congr hval]
@@ -415,7 +416,7 @@ private theorem baseChangeFamily_apply_cycleAssociated {Z : Scheme.{u}} (sZ : Z 
           ((integralComponentAt (restrictedFiberMap sZ (pullback.snd sZ g) (pullback.fst sZ g) g
             pullback.condition t x)).comap
             (restrictedFiberMap sZ (pullback.snd sZ g) (pullback.fst sZ g) g
-              pullback.condition t)).subschemeι (r : ℤ)).1 x :=
+              pullback.condition t)).subschemeι (r : ℤ)).val x :=
   rfl
 
 /-- The cycle of the inverse image of the reduced closure of the image of a point of the fibre
@@ -655,19 +656,20 @@ of finite type over `S`. For `r ≥ 0` proper pushforward along `i` is an additi
 @[stacks 0H5E "the bijection i_* : z(X/S, r) → z(X'/S, r) of relative r-cycles"]
 def relativeCyclesAddEquivOfIsThickening (hthick : Stacks.Thickenings.IsThickening i) (r : ℕ) :
     ↥(relativeCycles sX r) ≃+ ↥(relativeCycles sY r) where
-  toFun α := ⟨properPushforwardFamilyAddEquiv sX sY i hi hthick.2 r α.1, by
-    exact (isRelativeCycle_iff_isRelativeCycle_properPushforwardFamily sX sY i hi r α.1).mp α.2⟩
-  invFun β := ⟨(properPushforwardFamilyAddEquiv sX sY i hi hthick.2 r).symm β.1, by
+  toFun α := ⟨properPushforwardFamilyAddEquiv sX sY i hi hthick.2 r α.val, by
+    exact (isRelativeCycle_iff_isRelativeCycle_properPushforwardFamily sX sY i hi r α.val).mp
+        α.property⟩
+  invFun β := ⟨(properPushforwardFamilyAddEquiv sX sY i hi hthick.2 r).symm β.val, by
     refine (isRelativeCycle_iff_isRelativeCycle_properPushforwardFamily sX sY i hi r _).mpr ?_
     rw [← properPushforwardFamilyAddEquiv_apply sX sY i hi hthick.2 r,
       (properPushforwardFamilyAddEquiv sX sY i hi hthick.2 r).apply_symm_apply]
-    exact β.2⟩
+    exact β.property⟩
   left_inv α :=
-    Subtype.ext ((properPushforwardFamilyAddEquiv sX sY i hi hthick.2 r).symm_apply_apply α.1)
+    Subtype.ext ((properPushforwardFamilyAddEquiv sX sY i hi hthick.2 r).symm_apply_apply α.val)
   right_inv β :=
-    Subtype.ext ((properPushforwardFamilyAddEquiv sX sY i hi hthick.2 r).apply_symm_apply β.1)
+    Subtype.ext ((properPushforwardFamilyAddEquiv sX sY i hi hthick.2 r).apply_symm_apply β.val)
   map_add' α β :=
-    Subtype.ext (map_add (properPushforwardFamilyAddEquiv sX sY i hi hthick.2 r) α.1 β.1)
+    Subtype.ext (map_add (properPushforwardFamilyAddEquiv sX sY i hi hthick.2 r) α.val β.val)
 
 /-- The additive equivalence of relative `r`-cycles attached to a thickening is proper pushforward:
 the family of fibrewise cycles underlying the image of `α` is the fibrewise proper pushforward of
@@ -675,8 +677,8 @@ the family underlying `α`. -/
 @[simp, stacks 0H5E "the equivalence is the fibrewise proper pushforward of families of cycles"]
 theorem relativeCyclesAddEquivOfIsThickening_coe
     (hthick : Stacks.Thickenings.IsThickening i) (r : ℕ) (α : ↥(relativeCycles sX r)) :
-    (relativeCyclesAddEquivOfIsThickening sX sY i hi hthick r α).1 =
-      properPushforwardFamily sX sY i hi r α.1 :=
+    (relativeCyclesAddEquivOfIsThickening sX sY i hi hthick r α).val =
+      properPushforwardFamily sX sY i hi r α.val :=
   rfl
 
 end Thickening

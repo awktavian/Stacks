@@ -134,7 +134,7 @@ private theorem siteDiagram_map_comp_iso_hom_app {j k : Over i₀} (g : j ⟶ k)
 /-- The projection of a chart to its own stage is natural in the stage. -/
 theorem stageMap_naturality {j k : Over i₀} (g : j ⟶ k) :
     yoneda.map (C.siteDiagram.map g) ≫ C.stageMap k = C.stageMap j ≫ D.map g.left := by
-  show yoneda.map (C.siteDiagram.map g) ≫
+  change yoneda.map (C.siteDiagram.map g) ≫
       C.iso.hom.app k ≫ stageBaseChangeFst B S hS i₀ D U₀ f₀ k =
     (C.iso.hom.app j ≫ stageBaseChangeFst B S hS i₀ D U₀ f₀ j) ≫ D.map g.left
   rw [← Category.assoc, C.siteDiagram_map_comp_iso_hom_app g, Category.assoc,
@@ -144,7 +144,7 @@ theorem stageMap_naturality {j k : Over i₀} (g : j ⟶ k) :
 in the stage. -/
 theorem baseMap_naturality {j k : Over i₀} (g : j ⟶ k) :
     yoneda.map (C.siteDiagram.map g) ≫ C.baseMap k = C.baseMap j := by
-  show yoneda.map (C.siteDiagram.map g) ≫
+  change yoneda.map (C.siteDiagram.map g) ≫
       C.iso.hom.app k ≫ stageBaseChangeSnd B S hS i₀ D U₀ f₀ k =
     C.iso.hom.app j ≫ stageBaseChangeSnd B S hS i₀ D U₀ f₀ j
   rw [← Category.assoc, C.siteDiagram_map_comp_iso_hom_app g, Category.assoc,
@@ -420,11 +420,11 @@ theorem isSectionsColimit_of_equalizerPresentation_of_relationChart
         A.chartStagesRestrictionLimit (τ := t) (f₀ := f₀') rfl hI x
           = A.chartStagesRestrictionLimit (τ := yoneda.map s) hpb.w.symm hI x})
     (he : ∀ (i j : A.Stages) (h : i ≤ j) (σ : A.stageSections F₀ i),
-      (e j (A.stageTransition F₀ i j h σ)).1
-        = ((A.chartStagesDiagram U₀ f₀').map (homOfLE h).op).appTop.hom (e i σ).1)
+      (e j (A.stageTransition F₀ i j h σ)).val
+        = ((A.chartStagesDiagram U₀ f₀').map (homOfLE h).op).appTop.hom (e i σ).val)
     (heT : ∀ (i : A.Stages) (σ : A.stageSections F₀ i),
-      (eT (A.stageProjection F₀ hX i σ)).1
-        = ((A.chartStagesCone U₀ f₀' hI).π.app (op i)).appTop.hom (e i σ).1) :
+      (eT (A.stageProjection F₀ hX i σ)).val
+        = ((A.chartStagesCone U₀ f₀' hI).π.app (op i)).appTop.hom (e i σ).val) :
     A.IsSectionsColimit F₀ hX :=
   have : ∀ a, IsAffine ((A.chartStagesDiagram U₀ f₀').obj a) :=
     A.isAffine_chartStagesDiagram_obj U₀ f₀'

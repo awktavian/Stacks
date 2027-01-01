@@ -184,10 +184,10 @@ def sectionsHomotopyBridgeIso :
           ((SheafOfModules.evaluation.{u} O (op U)).mapHomotopyCategoryPlus.obj
             ((HomotopyCategory.Plus.quotient (SheafOfModules.{u} O)).obj K)) ≅
         (HomotopyCategory.quotient (ModuleCat.{u} (SectionRing O U)) (up ℤ)).obj
-          (((SheafOfModules.evaluation.{u} O (op U)).mapHomologicalComplex (up ℤ)).obj K.1)
+          (((SheafOfModules.evaluation.{u} O (op U)).mapHomologicalComplex (up ℤ)).obj K.obj)
     exact ((SheafOfModules.evaluation.{u} O (op U)).mapHomotopyCategory (up ℤ)).mapIso
         ((HomotopyCategory.Plus.quotientCompιIso (SheafOfModules.{u} O)).app K) ≪≫
-      ((SheafOfModules.evaluation.{u} O (op U)).mapHomotopyCategoryFactors (up ℤ)).app K.1
+      ((SheafOfModules.evaluation.{u} O (op U)).mapHomotopyCategoryFactors (up ℤ)).app K.obj
   · intro K L f
     cat_disch
 
@@ -208,7 +208,7 @@ def sectionsToDerivedNat :
       (DerivedCategory.Plus.QhCompιIsoιCompQh (ModuleCat.{u} (SectionRing O U))).inv ≫
     Functor.whiskerRight
       (Functor.whiskerLeft (HomotopyCategory.Plus.quotient (SheafOfModules.{u} O))
-        (SheafOfModules.evaluation.{u} O (op U)).rightDerivedFunctorPlusUnit)
+        (SheafOfModules.evaluation.{u} O (op U)).rightDerivedFunctorPlusUnith)
       DerivedCategory.Plus.ι ≫
     Functor.whiskerRight
       (Functor.whiskerRight
@@ -227,22 +227,22 @@ def sectionsToDerived (K : CochainComplex.Plus (SheafOfModules.{u} O)) :
 the underlying complex of a bounded below complex. -/
 private theorem isIso_sectionsToTotalCechDerived_of_quasiIso
     (K : CochainComplex.Plus (SheafOfModules.{u} O))
-    (h : ∀ (a : ℤ) [K.1.IsStrictlyGE a],
-      QuasiIso ((sectionsToTotalCech X O U Ui hU).app K.1)) :
+    (h : ∀ (a : ℤ) [K.obj.IsStrictlyGE a],
+      QuasiIso ((sectionsToTotalCech X O U Ui hU).app K.obj)) :
     IsIso ((sectionsToTotalCechDerived X O U Ui hU).app K) := by
-  obtain ⟨a, ha⟩ := (CochainComplex.plus_iff _ K.1).mp K.2
+  obtain ⟨a, ha⟩ := (CochainComplex.plus_iff _ K.obj).mp K.property
   have := h a
-  change IsIso (DerivedCategory.Q.map ((sectionsToTotalCech X O U Ui hU).app K.1))
+  change IsIso (DerivedCategory.Q.map ((sectionsToTotalCech X O U Ui hU).app K.obj))
   infer_instance
 
 /-- **On a bounded below complex of injectives the augmentation is invertible in the derived
 category.**  This is the first step of the construction. -/
 theorem isIso_sectionsToTotalCechDerived_of_injective
     (L : CochainComplex.Plus (SheafOfModules.{u} O))
-    (hL : ∀ n : ℤ, Injective (L.1.X n)) :
+    (hL : ∀ n : ℤ, Injective (L.obj.X n)) :
     IsIso ((sectionsToTotalCechDerived X O U Ui hU).app L) :=
   isIso_sectionsToTotalCechDerived_of_quasiIso X O U Ui hU L fun a _ =>
-    quasiIso_sectionsToTotalCech_of_injective X O U Ui hU L.1 a hL
+    quasiIso_sectionsToTotalCech_of_injective X O U Ui hU L.obj a hL
 
 /-- Derived sections invert quasi-isomorphisms of bounded below complexes. -/
 instance derivedSectionsFunctor_map_isIso
@@ -409,7 +409,7 @@ theorem CechToDerivedSectionsSystem.map_eq_of_injective_resolution
     (S : CechToDerivedSectionsSystem X O U) {J : Type u}
     (V : J → Opens X) (hV : U = ⨆ i, V i)
     {K L : CochainComplex.Plus (SheafOfModules.{u} O)} (f : K ⟶ L) [QuasiIso f.hom]
-    (hL : ∀ n : ℤ, Injective (L.1.X n)) :
+    (hL : ∀ n : ℤ, Injective (L.obj.X n)) :
     letI := isIso_sectionsToTotalCechDerived_of_injective X O U V hV L hL
     (S.map V hV).app K =
       (totalCechDerivedFunctor X O U V hV).map f ≫
@@ -461,7 +461,7 @@ private theorem sectionsToDerivedNat_app_factors
           ((HomotopyCategory.Plus.quotient (SheafOfModules.{u} O) ⋙
             (SheafOfModules.evaluation.{u} O (op U)).mapHomotopyCategoryPlus).obj K) ≫
         (DerivedCategory.Plus.ι (C := ModuleCat.{u} (SectionRing O U))).map
-          ((SheafOfModules.evaluation.{u} O (op U)).rightDerivedFunctorPlusUnit.app
+          ((SheafOfModules.evaluation.{u} O (op U)).rightDerivedFunctorPlusUnith.app
             ((HomotopyCategory.Plus.quotient (SheafOfModules.{u} O)).obj K)) ≫
         (DerivedCategory.Plus.ι (C := ModuleCat.{u} (SectionRing O U))).map
           ((SheafOfModules.evaluation.{u} O (op U)).rightDerivedFunctorPlus.map
@@ -475,11 +475,25 @@ natural isomorphisms that relate the localisation of the complex of sections to 
 derived functor. -/
 theorem isIso_sectionsToDerived_of_rightAcyclic
     (K : CochainComplex.Plus (SheafOfModules.{u} O))
-    (hK : ∀ n : ℤ, (SheafOfModules.evaluation.{u} O (op U)).rightAcyclic (K.1.X n)) :
+    (hK : ∀ n : ℤ, (SheafOfModules.evaluation.{u} O (op U)).rightAcyclic (K.obj.X n)) :
     IsIso ((sectionsToDerivedNat X O U).app K) := by
-  have hunit : IsIso ((SheafOfModules.evaluation.{u} O (op U)).rightDerivedFunctorPlusUnit.app
-      ((HomotopyCategory.Plus.quotient (SheafOfModules.{u} O)).obj K)) :=
-    CategoryTheory.Functor.isIso_totalRightDerivedUnit_app_of_rightAcyclic _ K.1 K.2 hK
+  have hunit : IsIso ((SheafOfModules.evaluation.{u} O (op U)).rightDerivedFunctorPlusUnith.app
+      ((HomotopyCategory.Plus.quotient (SheafOfModules.{u} O)).obj K)) := by
+    have hβ :=
+      CategoryTheory.Functor.isIso_totalRightDerivedUnit_app_of_rightAcyclic _ K.obj K.property hK
+    have hd := (Functor.isRightDerivedFunctor_iff_isIso_rightDerivedDesc
+      (SheafOfModules.evaluation.{u} O (op U)).rightDerivedFunctorPlus
+      (SheafOfModules.evaluation.{u} O (op U)).rightDerivedFunctorPlusUnith
+      (HomotopyCategory.Plus.quasiIso (SheafOfModules.{u} O)) _
+      (((SheafOfModules.evaluation.{u} O (op U)).mapHomotopyCategoryPlus ⋙
+        DerivedCategory.Plus.Qh).totalRightDerivedUnit
+        DerivedCategory.Plus.Qh (HomotopyCategory.Plus.quasiIso (SheafOfModules.{u} O)))).1
+      inferInstance
+    rw [← Functor.rightDerived_fac_app
+      (SheafOfModules.evaluation.{u} O (op U)).rightDerivedFunctorPlus
+      (SheafOfModules.evaluation.{u} O (op U)).rightDerivedFunctorPlusUnith
+      (HomotopyCategory.Plus.quasiIso (SheafOfModules.{u} O))] at hβ
+    rwa [isIso_comp_right_iff] at hβ
   rw [sectionsToDerivedNat_app_factors X O U K]
   have := hunit
   refine IsIso.comp_isIso' ?_ (IsIso.comp_isIso' ?_ (IsIso.comp_isIso' ?_
@@ -497,19 +511,19 @@ Every term is right acyclic for sections over `U` by [Stacks, Tag 09SY], so Lera
 lemma applies. -/
 theorem isIso_sectionsToDerived_of_isFlasque
     (K : CochainComplex.Plus (SheafOfModules.{u} O))
-    (hfl : ∀ n : ℤ, (abSheaf (K.1.X n)).IsFlasque) :
+    (hfl : ∀ n : ℤ, (abSheaf (K.obj.X n)).IsFlasque) :
     IsIso (sectionsToDerived X O U K) :=
   isIso_sectionsToDerived_of_rightAcyclic X O U K fun n =>
-    Stacks.Cohomology.FlasqueAcyclic.rightAcyclic_evaluation_of_isFlasque O (K.1.X n) U (hfl n)
+    Stacks.Cohomology.FlasqueAcyclic.rightAcyclic_evaluation_of_isFlasque O (K.obj.X n) U (hfl n)
 
 /-- **On a bounded below complex of flasque modules the augmentation is invertible in the derived
 category.** -/
 theorem isIso_sectionsToTotalCechDerived_of_isFlasque
     (K : CochainComplex.Plus (SheafOfModules.{u} O))
-    (hfl : ∀ n : ℤ, (abSheaf (K.1.X n)).IsFlasque) :
+    (hfl : ∀ n : ℤ, (abSheaf (K.obj.X n)).IsFlasque) :
     IsIso ((sectionsToTotalCechDerived X O U Ui hU).app K) :=
   isIso_sectionsToTotalCechDerived_of_quasiIso X O U Ui hU K fun a _ =>
-    quasiIso_sectionsToTotalCech_of_isFlasque X O U Ui hU K.1 a hfl
+    quasiIso_sectionsToTotalCech_of_isFlasque X O U Ui hU K.obj a hfl
 
 /-- **The total Čech complex of a bounded below complex of flasque modules computes its derived
 sections**, for every open covering.  Two of the three maps in
@@ -517,7 +531,7 @@ sections**, for every open covering.  Two of the three maps in
 the third. -/
 theorem isIso_totalCechToDerivedSections_app_of_isFlasque
     (K : CochainComplex.Plus (SheafOfModules.{u} O))
-    (hfl : ∀ n : ℤ, (abSheaf (K.1.X n)).IsFlasque) :
+    (hfl : ∀ n : ℤ, (abSheaf (K.obj.X n)).IsFlasque) :
     IsIso ((totalCechToDerivedSections X O U Ui hU).app K) := by
   have haug := isIso_sectionsToTotalCechDerived_of_isFlasque X O U Ui hU K hfl
   have hunit := isIso_sectionsToDerived_of_isFlasque X O U K hfl
@@ -533,7 +547,7 @@ and any open covering `Ui` of `U` one has `Γ(U, K^•) = Tot(Č^•(Ui, K^•))
 their composite, the unit `Γ(U, K^•) ⟶ RΓ(U, K^•)`, are all isomorphisms. -/
 theorem isIso_comparisons_of_isFlasque
     (K : CochainComplex.Plus (SheafOfModules.{u} O))
-    (hfl : ∀ n : ℤ, (abSheaf (K.1.X n)).IsFlasque) :
+    (hfl : ∀ n : ℤ, (abSheaf (K.obj.X n)).IsFlasque) :
     IsIso ((sectionsToTotalCechDerived X O U Ui hU).app K) ∧
       IsIso (((cechToDerivedSections X O U).map Ui hU).app K) ∧
         IsIso (sectionsToDerived X O U K) :=

@@ -54,18 +54,19 @@ over the pairs with `p + q = n`. The identification is the coproduct one, hence 
 `ιTensorObj` inclusions — which a bare existence statement would forget. -/
 @[stacks 0FFX "the degreewise formula for graded `F`-vector spaces, via the coproduct inclusions"]
 noncomputable def tensorDegreeIso (n : ℤ) :
-    (V ⊗ W) n ≅ ModuleCat.of F (DirectSum (Idx n) (fun a : Idx n => (V a.1.1) ⊗[F] (W a.1.2))) :=
-  ModuleCat.coprodIsoDirectSum (fun a : Idx n => V a.1.1 ⊗ W a.1.2)
+    (V ⊗ W) n ≅
+        ModuleCat.of F (DirectSum (Idx n) (fun a : Idx n => (V a.val.1) ⊗[F] (W a.val.2))) :=
+  ModuleCat.coprodIsoDirectSum (fun a : Idx n => V a.val.1 ⊗ W a.val.2)
 
 /-- The components of an element of `(V ⊗ W) n`. -/
 noncomputable def comps (n : ℤ) (x : (V ⊗ W) n) :
-    DirectSum (Idx n) (fun a : Idx n => V a.1.1 ⊗[F] W a.1.2) :=
+    DirectSum (Idx n) (fun a : Idx n => V a.val.1 ⊗[F] W a.val.2) :=
   (tensorDegreeIso V W n).hom.hom x
 
 open scoped Classical in
 lemma sum_ι_comps (n : ℤ) (x : (V ⊗ W) n) :
     ∑ a ∈ (comps V W n x).support,
-        (ιTensorObj V W a.1.1 a.1.2 n a.2).hom (comps V W n x a) = x := by
+        (ιTensorObj V W a.val.1 a.val.2 n a.property).hom (comps V W n x a) = x := by
   have hx : (tensorDegreeIso V W n).inv.hom (comps V W n x) = x :=
     (tensorDegreeIso V W n).hom_inv_id_apply x
   conv_rhs => rw [← hx, ← DirectSum.sum_support_of (comps V W n x), map_sum]
@@ -86,14 +87,15 @@ lemma coevApply_eq_zero_of_notMem (n : ℤ)
   change (πTensorObj V W n (-n) 0 (add_neg_cancel n)).hom (coevElt V W) = 0
   rw [← sum_ι_comps V W 0 (coevElt V W), map_sum]
   refine Finset.sum_eq_zero fun a ha => ?_
-  have hane : ¬ (a.1.1 = n ∧ a.1.2 = -n) := fun ⟨h1, h2⟩ =>
+  have hane : ¬ (a.val.1 = n ∧ a.val.2 = -n) := fun ⟨h1, h2⟩ =>
     h ((Subtype.ext (Prod.ext h1 h2) : a = ⟨(n, -n), by simp⟩) ▸ ha)
-  simpa using ConcreteCategory.congr_hom (ιTensorObj_πTensorObj_ne V W n (-n) a.1.1 a.1.2 0 a.2
+  simpa using ConcreteCategory.congr_hom
+      (ιTensorObj_πTensorObj_ne V W n (-n) a.val.1 a.val.2 0 a.property
     (add_neg_cancel n) hane) (comps V W 0 (coevElt V W) a)
 
 open scoped Classical in
 theorem finite_support_coevApply : {n : ℤ | coevApply V W n ≠ 0}.Finite :=
-  ((comps V W 0 (coevElt V W)).support.image fun a : Idx (0 : ℤ) => a.1.1).finite_toSet.subset
+  ((comps V W 0 (coevElt V W)).support.image fun a : Idx (0 : ℤ) => a.val.1).finite_toSet.subset
     fun n hn => not_not.1 fun hcon => hn (coevApply_eq_zero_of_notMem V W n fun hm =>
       hcon (Finset.mem_coe.2 (Finset.mem_image.2 ⟨_, hm, rfl⟩)))
 

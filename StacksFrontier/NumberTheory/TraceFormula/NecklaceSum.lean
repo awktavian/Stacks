@@ -94,14 +94,14 @@ public abbrev Free (d : ℕ) : Type :=
 /-- There are finitely many points of exact period `d`. -/
 public instance [Fact (2 ≤ q)] (d : ℕ) : Finite (Free q d) := by
   rcases Nat.eq_zero_or_pos d with rfl | hd
-  · exact Finite.of_injective (β := Empty) (fun k => absurd k.2.1 (lt_irrefl 0))
-      fun k => absurd k.2.1 (lt_irrefl 0)
+  · exact Finite.of_injective (β := Empty) (fun k => absurd k.property.1 (lt_irrefl 0))
+      fun k => absurd k.property.1 (lt_irrefl 0)
   · have : NeZero (R q d) := ⟨(R_pos hd).ne'⟩
     exact Subtype.finite
 
 /-- Two points are in the same orbit of multiplication by `q`. -/
 public def orbitSetoid (d : ℕ) : Setoid (Free q d) where
-  r k k' := ∃ i j : ℕ, (q : ZMod (R q d)) ^ i * k.1 = (q : ZMod (R q d)) ^ j * k'.1
+  r k k' := ∃ i j : ℕ, (q : ZMod (R q d)) ^ i * k.val = (q : ZMod (R q d)) ^ j * k'.val
   iseqv :=
     { refl := fun k => ⟨0, 0, rfl⟩
       symm := by
@@ -110,9 +110,10 @@ public def orbitSetoid (d : ℕ) : Setoid (Free q d) where
       trans := by
         rintro k k' k'' ⟨i, j, h⟩ ⟨a, b, h'⟩
         refine ⟨i + a, j + b, ?_⟩
-        calc (q : ZMod (R q d)) ^ (i + a) * k.1 = (q : ZMod _) ^ a * ((q : ZMod _) ^ i * k.1) := by
+        calc (q : ZMod (R q d)) ^ (i + a) * k.val =
+               (q : ZMod _) ^ a * ((q : ZMod _) ^ i * k.val) := by
               rw [pow_add, mul_comm ((q : ZMod _) ^ i), mul_assoc]
-          _ = (q : ZMod _) ^ j * ((q : ZMod _) ^ a * k'.1) := by rw [h, mul_left_comm]
+          _ = (q : ZMod _) ^ j * ((q : ZMod _) ^ a * k'.val) := by rw [h, mul_left_comm]
           _ = _ := by rw [h', pow_add, mul_assoc] }
 
 /-- **The orbits `S_d`** of exact size `d` of multiplication by `q` on `ℤ/(q^d - 1)`. -/
@@ -135,20 +136,20 @@ variable {q} [hq : Fact (2 ≤ q)]
 
 /-- `q^i k`, a point of exact period `d` together with `k`. -/
 public def qpow {d : ℕ} (k : Free q d) (i : ℕ) : Free q d :=
-  ⟨(q : ZMod (R q d)) ^ i * k.1, k.2.1, by
+  ⟨(q : ZMod (R q d)) ^ i * k.val, k.property.1, by
     rw [← iterate_mulq, minimalPeriod_apply_iterate
-      (mk_mem_periodicPts k.2.1 (isPeriodicPt_mulq q d k.1)), k.2.2]⟩
+      (mk_mem_periodicPts k.property.1 (isPeriodicPt_mulq q d k.val)), k.property.2]⟩
 
 /-- The underlying element of `qpow k i` is `q^i k`. -/
 public theorem qpow_val {d : ℕ} (k : Free q d) (i : ℕ) :
-    (qpow k i).1 = (q : ZMod (R q d)) ^ i * k.1 :=
+    (qpow k i).val = (q : ZMod (R q d)) ^ i * k.val :=
   rfl
 
 /-- Within an orbit, `q^j k' = q^i k` gives `k' = q^a k`. -/
 public theorem exists_qpow_eq {d : ℕ} {k k' : Free q d} (h : (orbitSetoid q d) k' k) :
     ∃ a : ℕ, a < d ∧ qpow k a = k' := by
   obtain ⟨j, i, hji⟩ := h
-  have hd := k.2.1
+  have hd := k.property.1
   refine ⟨((d - 1) * j + i) % d, Nat.mod_lt _ hd, Subtype.ext ?_⟩
   rw [qpow_val]
   have hpow : ∀ m, (q : ZMod (R q d)) ^ (m % d) = (q : ZMod (R q d)) ^ m := by
@@ -178,8 +179,8 @@ public theorem card_fiber {d : ℕ} (x : Orbits q d) :
       exact Quotient.sound ⟨0, i, by rw [pow_zero, one_mul]; rfl⟩
     · have h := congrArg Subtype.val hij
       rw [qpow_val, qpow_val, ← iterate_mulq, ← iterate_mulq] at h
-      have hk := k.2.2
-      exact iterate_injOn_Iio_minimalPeriod (f := mulq q d) (x := k.1)
+      have hk := k.property.2
+      exact iterate_injOn_Iio_minimalPeriod (f := mulq q d) (x := k.val)
         (by rw [hk]; exact Finset.mem_range.1 hi) (by rw [hk]; exact Finset.mem_range.1 hj) h
     · simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hk'
       obtain ⟨a, ha, rfl⟩ := exists_qpow_eq (Quotient.exact hk')
@@ -189,25 +190,25 @@ public theorem card_fiber {d : ℕ} (x : Orbits q d) :
 contributes `d` times. -/
 public theorem sum_free_eq_nsmul {A : Type*} [AddCommMonoid A] {d : ℕ} (G : ZMod (R q d) → A)
     (hG : ∀ t, G ((q : ZMod (R q d)) * t) = G t) :
-    ∑ k : Free q d, G k.1 = d • ∑ x : Orbits q d, G (Quotient.out x).1 := by
+    ∑ k : Free q d, G k.val = d • ∑ x : Orbits q d, G (Quotient.out x).val := by
   classical
   have hGpow : ∀ i t, G ((q : ZMod (R q d)) ^ i * t) = G t := by
     intro i
     induction i with
     | zero => simp
     | succ i ih => intro t; rw [pow_succ', mul_assoc, hG, ih]
-  have hinv : ∀ k : Free q d, G k.1 = G (Quotient.out (Quotient.mk (orbitSetoid q d) k)).1 := by
+  have hinv : ∀ k : Free q d, G k.val = G (Quotient.out (Quotient.mk (orbitSetoid q d) k)).val := by
     intro k
     obtain ⟨a, -, ha⟩ := exists_qpow_eq (Quotient.exact (Quotient.out_eq (Quotient.mk _ k)))
     rw [← ha, qpow_val, hGpow]
-  calc ∑ k : Free q d, G k.1
-        = ∑ k : Free q d, G (Quotient.out (Quotient.mk (orbitSetoid q d) k)).1 :=
+  calc ∑ k : Free q d, G k.val
+        = ∑ k : Free q d, G (Quotient.out (Quotient.mk (orbitSetoid q d) k)).val :=
         Finset.sum_congr rfl fun k _ => hinv k
     _ = ∑ x : Orbits q d, ∑ k ∈ Finset.univ.filter (fun k : Free q d =>
-          (Quotient.mk _ k : Orbits q d) = x), G (Quotient.out x).1 :=
+          (Quotient.mk _ k : Orbits q d) = x), G (Quotient.out x).val :=
         (Finset.sum_fiberwise' Finset.univ (fun k : Free q d => (Quotient.mk _ k : Orbits q d))
-          (fun x => G (Quotient.out x).1)).symm
-    _ = ∑ x : Orbits q d, d • G (Quotient.out x).1 := by
+          (fun x => G (Quotient.out x).val)).symm
+    _ = ∑ x : Orbits q d, d • G (Quotient.out x).val := by
         refine Finset.sum_congr rfl fun x _ => ?_
         rw [Finset.sum_const, card_fiber]
     _ = _ := Finset.smul_sum.symm
@@ -307,8 +308,8 @@ multiplication by `q`, `Σ_{t ∈ ℤ/R_n} H(t) = Σ_{d ∣ n} d Σ_{x ∈ S_d} 
 public theorem sum_eq_sum_divisors_orbits {A : Type*} [AddCommMonoid A] {n : ℕ} (hn : 0 < n)
     (H : ZMod (R q n) → A) (hH : ∀ t, H ((q : ZMod (R q n)) * t) = H t) :
     haveI : NeZero (R q n) := ⟨(R_pos hn).ne'⟩
-    ∑ t : ZMod (R q n), H t = ∑ d ∈ n.divisors.attach, d.1 •
-      ∑ x : Orbits q d.1, H (iota (Nat.dvd_of_mem_divisors d.2) (Quotient.out x).1) := by
+    ∑ t : ZMod (R q n), H t = ∑ d ∈ n.divisors.attach, d.val •
+      ∑ x : Orbits q d.val, H (iota (Nat.dvd_of_mem_divisors d.property) (Quotient.out x).val) := by
   classical
   have := NeZero.of_pos (R_pos (q := q) hn)
   have hmaps : ∀ t ∈ (Finset.univ : Finset (ZMod (R q n))),
@@ -317,14 +318,14 @@ public theorem sum_eq_sum_divisors_orbits {A : Type*} [AddCommMonoid A] {n : ℕ
     exact Nat.mem_divisors.2 ⟨(isPeriodicPt_mulq q n t).minimalPeriod_dvd, hn.ne'⟩
   rw [← Finset.sum_fiberwise_of_maps_to hmaps, ← Finset.sum_attach n.divisors]
   refine Finset.sum_congr rfl fun d _ => ?_
-  have hd : 0 < d.1 := Nat.pos_of_mem_divisors d.2
-  have hdn := Nat.dvd_of_mem_divisors d.2
+  have hd : 0 < d.val := Nat.pos_of_mem_divisors d.property
+  have hdn := Nat.dvd_of_mem_divisors d.property
   rw [← sum_free_eq_nsmul (fun k => H (iota hdn k)) fun t => by rw [iota_mul, hH]]
   symm
-  refine Finset.sum_bij (fun k _ => iota hdn k.1) (fun k _ => ?_) (fun k _ k' _ h => ?_)
+  refine Finset.sum_bij (fun k _ => iota hdn k.val) (fun k _ => ?_) (fun k _ k' _ h => ?_)
     (fun t ht => ?_) (fun k _ => rfl)
   · simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    rw [minimalPeriod_iota hd hn hdn, k.2.2]
+    rw [minimalPeriod_iota hd hn hdn, k.property.2]
   · exact Subtype.ext (iota_injective hd hn hdn h)
   · simp only [Finset.mem_filter, Finset.mem_univ, true_and] at ht
     obtain ⟨k, rfl⟩ := exists_iota_eq hd hn hdn t ht

@@ -51,6 +51,13 @@ boundedness of `K'` is needed: on every affine étale chart it follows from the 
 * [Stacks Project, Tag 08JF](https://stacks.math.columbia.edu/tag/08JF)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.isClosedUnderIsomorphisms_qcohDerived
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 /- Instances that come into scope here only through the base versions of imported modules,
 and that would change the elaboration below (universe joins, the small model of `D(R)`). -/
 attribute [-instance] SheafOfModules.hasBinBiprod
@@ -62,10 +69,6 @@ open CategoryTheory CategoryTheory.Limits Opposite
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
@@ -110,7 +113,7 @@ followed by `R𝓗om(L(g')^*E, φ)`. -/
 @[stacks 0DKI "(2)"]
 theorem geometricPointwiseBaseChange_sheafHom_of_isPerfect (sq : IsPullback g' f' f g)
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) E)
+    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) E)
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
     (hK : QcohDerived B S hS X K)
     (K' : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X')))
@@ -144,12 +147,13 @@ Stacks.Examples.PseudoCoherentSheafHomBaseChange"]
 theorem geometricPointwiseBaseChange_sheafHom_of_isPseudoCoherent (sq : IsPullback g' f' f g)
     (hg : HasFiniteTorDimension g)
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (hE : RingedSite.IsPseudoCoherent (smallEtaleRingedSite B S hS X.1 X.2) E)
+    (hE : RingedSite.IsPseudoCoherent (smallEtaleRingedSite B S hS X.obj X.property) E)
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
     (hK : DerivedCategoryB.derivedCategoryBPlus
           (A := SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))
           (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-            ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))) K)
+            ((Stacks.SheafOfModules.Tensor.ringSheaf
+                (smallEtaleRingedSite B S hS X.obj X.property).O))) K)
     (K' : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X')))
     (hK' : QcohDerived B S hS X' K')
     (φ : (smallEtaleDerivedModulePullback B S hS g').obj K ⟶ K')
@@ -216,8 +220,9 @@ theorem geometricPointwiseBaseChange_sheafHom_of_isPseudoCoherent (sq : IsPullba
       (asIso (smallEtaleDerivedPullbackSheafHomMap a'
         ((smallEtaleDerivedModulePullback B S hS g').obj E) K')).symm hH
   have hI := hH.isIso U V V' U' a b c a' f₀ g₀ f₀' g₀' hpb.w ha hb hc' hpb hfa hgb hfc ha'
-  have hP := (forall_isIso_geometricStalkBaseChangeCohomologyMap_iff_isIso_representedAffineSectionsBaseChangeComp
-    B S hS f₀ g₀ f₀' g₀' hpb.w hpb _ hQ₁ _ hQ₂ _).2 hI x'' n
+  have hP :=
+    (forall_isIso_geometricStalkBaseChangeCohomologyMap_iff_isIso_affineSectionsBaseChangeComp
+      B S hS f₀ g₀ f₀' g₀' hpb.w hpb _ hQ₁ _ hQ₂ _).2 hI x'' n
   have h' := (isIso_geometricStalkBaseChangeCohomologyMap_iff_affineQuadruple sq _ _ _ U V V' U'
     a b c a' f₀ g₀ f₀' g₀' hpb.w ha hb hc' hpb hfa hgb hfc ha' x'' n).2 hP
   rw [hx''] at h'
@@ -253,7 +258,7 @@ theorem geometricPointwiseBaseChange_tensor_and_sheafHom (sq : IsPullback g' f' 
           ((smallEtaleDerivedTensor B S hS X').obj
             ((smallEtaleDerivedModulePullback B S hS g').obj E)).map φ)) ∧
     (∀ (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))),
-      RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) E →
+      RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) E →
       GeometricPointwiseBaseChange B S hS f g f' g' sq.w
         (((smallEtaleDerivedSheafHom B S hS X).obj (op E)).obj K)
         (((smallEtaleDerivedSheafHom B S hS X').obj
@@ -263,7 +268,7 @@ theorem geometricPointwiseBaseChange_tensor_and_sheafHom (sq : IsPullback g' f' 
             (op ((smallEtaleDerivedModulePullback B S hS g').obj E))).map φ)) ∧
     (HasFiniteTorDimension g → DerivedCategoryB.IsBoundedBelow K →
       ∀ (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))),
-      RingedSite.IsPseudoCoherent (smallEtaleRingedSite B S hS X.1 X.2) E →
+      RingedSite.IsPseudoCoherent (smallEtaleRingedSite B S hS X.obj X.property) E →
       GeometricPointwiseBaseChange B S hS f g f' g' sq.w
         (((smallEtaleDerivedSheafHom B S hS X).obj (op E)).obj K)
         (((smallEtaleDerivedSheafHom B S hS X').obj

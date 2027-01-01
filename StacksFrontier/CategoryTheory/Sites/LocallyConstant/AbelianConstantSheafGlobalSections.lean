@@ -3,6 +3,7 @@ module
 public import StacksFrontier.CategoryTheory.Sites.LocallyConstant.AbelianInternalization
 public import StacksFrontier.CategoryTheory.Sites.LocallyConstant.ConstantSheafGlobalSections
 public import StacksFrontier.CategoryTheory.Sites.Topos.AbelianPushforwardExact
+public import Mathlib.Algebra.Category.Grp.FilteredColimits
 
 /-!
 # Constant abelian sheaves and global sections along a morphism of topoi, with no final object

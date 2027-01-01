@@ -97,7 +97,7 @@ lemma closedPoint_in_T_of_closedPoint_in_X
     simp [Subtype.ext_iff]
   have h₂ : IsClosed ({t} : Set T) := by
     rw [hpre]
-    exact h₁.preimage continuous_subtype_val
+    exact h₁.preimage continuous_subtypeVal
   simpa [Set.mem_singleton_iff] using h₂
 
 /-- The image of `{t} ⊆ T` under `Subtype.val : T → X` is `{(t : X)}`. -/
@@ -156,7 +156,7 @@ theorem starProperty_of_iUnion_isLocallyClosed
   obtain ⟨E, hEloc, hEpre⟩ := hInd.isLocallyClosed_iff.mp hAlc
   -- Pick a point `a ∈ A`; it lies in `L i` for some `i`.
   obtain ⟨a, haA⟩ := hAne
-  have haTX : (a : X) ∈ (⋃ i, L i : Set X) := a.2
+  have haTX : (a : X) ∈ (⋃ i, L i : Set X) := a.property
   rw [Set.mem_iUnion] at haTX
   obtain ⟨i, haLi⟩ := haTX
   -- `(a : X) ∈ E` since `a ∈ Subtype.val ⁻¹' E`.

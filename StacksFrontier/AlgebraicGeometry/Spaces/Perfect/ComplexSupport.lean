@@ -29,6 +29,10 @@ of the coefficient complexes.
 * [Stacks Project, Tag 03EL](https://stacks.math.columbia.edu/tag/03EL)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_moduleSheafFiber
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory
@@ -55,7 +59,7 @@ theorem isZero_sheafFiber_sheafTensor_of_left
     have : Subsingleton ((((curriedTensor (ModuleCat.{w} (ringFiber Φ O.obj))).obj
         ((sheafModuleFiberOfCommRing Φ O).obj M)).obj
         ((sheafModuleFiberOfCommRing Φ O).obj N)) : Type w) := by
-      show Subsingleton (TensorProduct _ _ _)
+      change Subsingleton (TensorProduct _ _ _)
       infer_instance
     exact (tensorSheafModuleFiberIso Φ O M N).toLinearEquiv.toEquiv.subsingleton_congr.2 this
   exact (AddCommGrpCat.isZero_iff_subsingleton).2 hT
@@ -65,7 +69,6 @@ end Stacks
 namespace AlgebraicGeometry.Space
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] smallEtaleRingedSite_essentiallySmall
   Stacks.hasSheafCompose_forget₂_commRingCat
 
@@ -75,12 +78,12 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (X : Algebra
 geometric point over a point outside `T` the stalks of the terms vanish, and the stalk functor is
 exact. -/
 theorem cohomologySupportedOn_Q_obj_of_supportOfSheaf_X_subset
-    (G : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ) (T : Set (points B S hS X.1))
-    (hG : ∀ q : ℤ, supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj (G.X q)) ⊆ T) :
-    CohomologySupportedOn.{u, u} B S hS X.1 X.2 T (DerivedCategory.Q.obj G) := by
+    (G : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ) (T : Set (points B S hS X.obj))
+    (hG : ∀ q : ℤ, supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj (G.X q)) ⊆ T) :
+    CohomologySupportedOn.{u, u} B S hS X.obj X.property T (DerivedCategory.Q.obj G) := by
   intro i x hx
   by_contra hxT
-  refine (notMem_supportOfSheaf_iff_forall_isZero_sheafFiber B S hS X.1 X.2 _ x).2
+  refine (notMem_supportOfSheaf_iff_forall_isZero_sheafFiber B S hS X.obj X.property _ x).2
     (fun p hp => ?_) hx
   let Φ := moduleSheafFiber B S hS X p
   refine IsZero.of_iso ?_ (Φ.mapIso ((DerivedCategory.homologyFunctorFactors _ i).app G) ≪≫

@@ -157,8 +157,8 @@ public theorem exists_common_preimage_of_preserved_trdeg {p : X' ⟶ X} {f' : X'
     exists_specializes_ringKrullDim_stalk_eq_zero (φ.fiber (φ y₀)) c₀
   let a := φ.fiberι (φ y₀) z
   let x'' := f''.fiberι s'' a
-  have hxbase : f'' x'' = s'' := (f''.fiberHomeo s'' a).2
-  have hφa : φ a = φ y₀ := (φ.fiberHomeo (φ y₀) z).2
+  have hxbase : f'' x'' = s'' := (f''.fiberHomeo s'' a).property
+  have hφa : φ a = φ y₀ := (φ.fiberHomeo (φ y₀) z).property
   have hp₂ : p₂ x'' = x₂' :=
     calc
       p₂ x'' = f'.fiberι (q₂ s'') (φ a) := (hφ_under a).symm

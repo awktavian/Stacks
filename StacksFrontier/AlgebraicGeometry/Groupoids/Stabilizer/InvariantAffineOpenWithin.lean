@@ -49,7 +49,7 @@ theorem exists_isInvariantOpen_isAffineOpen_mem_le
     (G.source.left.finite_preimage_singleton u).image _
   have hsatClosed : IsClosed (G.target.left.base ''
       (G.source.left.base ⁻¹' (W : Set G.objects.left)ᶜ)) :=
-    G.target.left.isClosedMap _ (W.2.isClosed_compl.preimage G.source.left.continuous)
+    G.target.left.isClosedMap _ (W.is_open'.isClosed_compl.preimage G.source.left.continuous)
   have hTW' : G.target.left.base '' (G.source.left.base ⁻¹' {u}) ⊆
       (G.target.left.base '' (G.source.left.base ⁻¹' (W : Set G.objects.left)ᶜ))ᶜ :=
     fun x hx => notMem_saturation_compl_of_subset G u hTW hx

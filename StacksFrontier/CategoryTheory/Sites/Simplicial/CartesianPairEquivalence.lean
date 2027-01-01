@@ -337,7 +337,7 @@ theorem pasteIsoOfEq_id_comp_eqToHom {m n : SimplexCategory} (e : m ⟶ m) (he :
 sheaf: the component in degree zero of the system attached to a pair is `ℱ`. -/
 noncomputable def pairZeroIso (A : CartesianPair S) : S.pairSheaf A ⦋0⦌ ≅ A.sheaf :=
   eqToIso (congrArg (fun k => (S.transitionMorphism k).inverseImage.obj A.sheaf)
-      SimplexCategory.vertexMap_zero_zero) ≪≫
+      SimplexCategory.const_eq_id) ≪≫
     (canonicalIdentityComparison S ⦋0⦌).app A.sheaf
 
 /-- The inverse image of the degree-zero sheaf of a pair along the vertex `0` of `⦋1⦌` is its
@@ -391,7 +391,7 @@ theorem vertexPaste_comp_vertexFaceIsoOne (A : CartesianPair S) :
         (S.vertexFaceIsoOne A).hom =
       (S.transitionMorphism (SimplexCategory.δ (1 : Fin 2))).inverseImage.map
         (S.pairZeroIso A).hom :=
-  S.pasteIsoOfEq_id_comp_eqToHom _ SimplexCategory.vertexMap_zero_zero _ _ _
+  S.pasteIsoOfEq_id_comp_eqToHom _ SimplexCategory.const_eq_id _ _ _
     SimplexCategory.vertexMap_one_zero A.sheaf
 
 /-- The compositor at the factorization of the last vertex of `⦋1⦌` through `δ¹₀`, followed by
@@ -405,7 +405,7 @@ theorem vertexPaste_comp_vertexFaceIsoZero (A : CartesianPair S) :
         (S.vertexFaceIsoZero A).hom =
       (S.transitionMorphism (SimplexCategory.δ (0 : Fin 2))).inverseImage.map
         (S.pairZeroIso A).hom :=
-  S.pasteIsoOfEq_id_comp_eqToHom _ SimplexCategory.vertexMap_zero_zero _ _ _
+  S.pasteIsoOfEq_id_comp_eqToHom _ SimplexCategory.const_eq_id _ _ _
     SimplexCategory.vertexMap_one_one A.sheaf
 
 /-- Transport along a simplex map equal to the identity of `⦋1⦌`, read between the inverse

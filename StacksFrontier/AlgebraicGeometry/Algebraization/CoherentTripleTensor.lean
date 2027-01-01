@@ -161,10 +161,10 @@ public theorem isSMulRegular_sections_tensorModules {X : Scheme.{u}} (F L : X.Mo
       (hF (V ⊓ U) ((hlin _ _).symm.trans ((congrArg φ h).trans (hlin _ _))))
   exact TopCat.Sheaf.eq_of_locally_eq'
     (⟨M.presheaf, M.isSheaf⟩ : TopCat.Sheaf AddCommGrpCat.{u} X.carrier)
-    (fun z : {z : X.carrier // z ∈ V} => (key z.1 z.2).choose) V
-    (fun z => homOfLE (key z.1 z.2).choose_spec.choose)
+    (fun z : {z : X.carrier // z ∈ V} => (key z.val z.property).choose) V
+    (fun z => homOfLE (key z.val z.property).choose_spec.choose)
     (fun z hz => Opens.mem_iSup.2 ⟨⟨z, hz⟩, (key z hz).choose_spec.choose_spec.1⟩) x y
-    (fun z => (key z.1 z.2).choose_spec.choose_spec.2)
+    (fun z => (key z.val z.property).choose_spec.choose_spec.2)
 
 /-- **`f`-torsion-freeness passes to a tensor product with an invertible module.** The image of
 `f` in the functions on an open of the punctured spectrum is the restriction of its image in the

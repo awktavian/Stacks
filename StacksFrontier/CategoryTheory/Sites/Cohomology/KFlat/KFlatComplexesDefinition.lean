@@ -54,7 +54,7 @@ the ring sheaf to agree with the universe of the sections of the module sheaves,
 else: the object universe `u` and the morphism universe `v` of the site are both independent
 of that common ring-and-module universe `w`.  So K-flatness is available on a site whose
 objects live above its structure sheaf — in particular on an
-`AlgebraicGeometry.RingedTopos.{u, u + 1, u}`, the shape of
+`AlgebraicGeometry.RingedSite.{u + 1, u, u}`, the shape of
 `AlgebraicGeometry.Space.smallEtaleRingedTopos`.
 
 This definition used to be read at a ring-and-module universe `max u v w`, with a note
@@ -87,7 +87,7 @@ variable [(Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, _, w, w} R).Additive]
   [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, _, w, w} R).obj M).Additive]
   [∀ (K₁ K₂ : CochainComplex
       (SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf R)) ℤ),
-    HomologicalComplex.HasMapBifunctorReg K₁ K₂ (Stacks.SheafOfModules.Tensor.sheafTensor R)
+    HomologicalComplex.HasMapBifunctor K₁ K₂ (Stacks.SheafOfModules.Tensor.sheafTensor R)
       (ComplexShape.up ℤ)]
 
 /-- A cochain complex `K` of sheaves of `O`-modules on a ringed site `(C, O)` is **K-flat**

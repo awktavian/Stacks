@@ -67,14 +67,15 @@ presented on the thickened topos `Sh(D)` as modules over the direct image `i_*O`
 `Deformation.ToposThickening.FlatLift`, and its isomorphism classes are
 `Deformation.ToposThickening.FlatLiftClass`.
 
-Part (2) is part (2) of the source, which is Stacks 08MU read in Situation 08VV. Stacks 08MU is
-`Deformation.ToposThickening.flatLiftClass_torsor` and gives the principal homogeneous structure
-under `Ext¹_O(ℱ, I ⊗_O ℱ)`; what Situation 08VV adds is the identification `I = f^*J`, which is
-recorded here as the first two parts of the conclusion: in the ideals themselves, as
-invertibility of `Deformation.ToposThickening.MorphismOfThickenings.idealMap`, and in the
-tensored form `Deformation.ToposThickening.idealTensorComparison` that the development uses
-throughout. So the coefficient group is written for `I ⊗_O ℱ` and the conclusion says in the
-same breath that this module is `f^*J ⊗_O ℱ`; this is the reading of part (1) in
+Part (2) is part (2) of the source, which is Stacks 08MU read in Situation 08VV. Stacks 08MU,
+`Deformation.ToposThickening.nonempty_addTorsor_flatLiftClass`, gives the principal homogeneous
+structure under `Ext¹_O(ℱ, I ⊗_O ℱ)`; what Situation 08VV adds is the identification
+`I = f^*J`, which is recorded here as the first two parts of the conclusion: in the ideals
+themselves, as invertibility of `Deformation.ToposThickening.MorphismOfThickenings.idealMap`, and
+in the tensored form
+`Deformation.ToposThickening.idealTensorComparison` that the development uses throughout. So the
+coefficient group is written for `I ⊗_O ℱ` and the conclusion says in the same breath that this
+module is `f^*J ⊗_O ℱ`; this is the reading of part (1) in
 `Deformation.ToposThickening.hasFlatLift_iff_obstruction_eq_zero'`, whose obstruction class is
 written for `I ⊗_O ℱ` for the same reason.
 
@@ -115,8 +116,8 @@ supplied here rather than assumed.
 
 * The class-level flat-lift dictionary that part (2) consumes,
   `Deformation.ToposThickening.IsFlatLiftClassCorrespondence`, is proved by
-  `Deformation.ToposThickening.isFlatLiftClassCorrespondence`, and is supplied at Stacks 08MU
-  itself, `Deformation.ToposThickening.flatLiftClass_torsor`, which therefore carries no 08MQ
+  `Deformation.ToposThickening.isFlatLiftClassCorrespondence`, which
+  `Deformation.ToposThickening.nonempty_addTorsor_flatLiftClass` uses, so part (2) carries no 08MQ
   hypothesis either.
 * The identification `I = f^*J` of Situation 08VV, also consumed by part (2), is proved by
   `Deformation.ToposThickening.MorphismOfThickenings.isIso_idealMap` in the ideals and by
@@ -140,7 +141,7 @@ supplied here rather than assumed.
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open Stacks.Sheaves.RingedToposModules.RingedToposHom (pullbackModules)
 open Stacks.Sheaves.ToposPushforward (pushforwardCommRingFunctor)
 
@@ -148,8 +149,8 @@ universe v u w v' u' vS uS wS vS' uS' wS' e
 
 namespace Deformation.ToposThickening
 
-variable {X : RingedTopos.{v, u, w}} {X' : RingedTopos.{v', u', w}}
-  {S : RingedTopos.{vS, uS, wS}} {S' : RingedTopos.{vS', uS', wS'}}
+variable {X : RingedSite.{u, v, w}} {X' : RingedSite.{u', v', w}}
+  {S : RingedSite.{uS, vS, wS}} {S' : RingedSite.{uS', vS', wS'}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [X'.J.HasSheafCompose (forget RingCat.{w})]
   [S.J.HasSheafCompose (forget RingCat.{wS})] [S'.J.HasSheafCompose (forget RingCat.{wS'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -184,8 +185,9 @@ principal homogeneous structure, whose coefficient group is written for `I ⊗_O
 convention of part (1) in
 `Deformation.ToposThickening.hasFlatLift_iff_obstruction_eq_zero'`, and the first two parts are
 what license the source's substitution of `f^*J ⊗_O ℱ` for it. The principal homogeneous
-structure itself is Stacks 08MU, `Deformation.ToposThickening.flatLiftClass_torsor`, which is
-what the source's proof of part (2) quotes. -/
+structure itself is Stacks 08MU,
+`Deformation.ToposThickening.nonempty_addTorsor_flatLiftClass`, which is what the source's proof
+of part (2) quotes. -/
 theorem flatLiftClass_torsor_of_isFlat (i : RingedToposHom X X') (t : RingedToposHom S S')
     (f : RingedToposHom X S) (f' : RingedToposHom X' S') (hi : FirstOrderThickening i)
     (ht : FirstOrderThickening t) (comm : f'.comp i = t.comp f)
@@ -206,9 +208,7 @@ theorem flatLiftClass_torsor_of_isFlat (i : RingedToposHom X X') (t : RingedTopo
           (FlatLiftClass i f' hi F)) :=
   ⟨(MorphismOfThickenings.ofFirstOrderThickenings i t f f' hi ht comm).isIso_idealMap hf' hstrict,
     isIdealComparisonIsoOfFlat i t f f' hi ht comm F hf' hstrict,
-    flatLiftClass_torsor i t f f' hi ht comm F hstrict hflat
-      (isFlatLiftClassCorrespondence.{_, _, _, _, _, _, _, _, _, _, _, e}
-        i t f f' hi ht comm F) hne⟩
+    nonempty_addTorsor_flatLiftClass i t f f' hi ht comm F hstrict hflat hne⟩
 
 end FlatLiftClassTorsor
 
@@ -322,21 +322,21 @@ that it matches `Iso.trans`. -/
 noncomputable instance AutOverIdentity.instGroup
     {F' : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X'.O)} :
     Group (AutOverIdentity i F') where
-  mul θ σ := ⟨θ.1 ≪≫ σ.1, by
-    rw [Iso.trans_hom, CategoryTheory.Functor.map_comp, θ.2, σ.2, Category.id_comp]⟩
+  mul θ σ := ⟨θ.val ≪≫ σ.val, by
+    rw [Iso.trans_hom, CategoryTheory.Functor.map_comp, θ.property, σ.property, Category.id_comp]⟩
   one := ⟨Iso.refl F', by rw [Iso.refl_hom, CategoryTheory.Functor.map_id]⟩
-  inv θ := ⟨θ.1.symm, by
-    have h : (pullbackModules i.toRingedToposModulesHom).map θ.1.inv ≫
-        (pullbackModules i.toRingedToposModulesHom).map θ.1.hom =
+  inv θ := ⟨θ.val.symm, by
+    have h : (pullbackModules i.toRingedToposModulesHom).map θ.val.inv ≫
+        (pullbackModules i.toRingedToposModulesHom).map θ.val.hom =
         𝟙 ((pullbackModules i.toRingedToposModulesHom).obj F') := by
-      rw [← CategoryTheory.Functor.map_comp, θ.1.inv_hom_id,
+      rw [← CategoryTheory.Functor.map_comp, θ.val.inv_hom_id,
         CategoryTheory.Functor.map_id]
-    rw [θ.2, Category.comp_id] at h
+    rw [θ.property, Category.comp_id] at h
     exact h⟩
-  mul_assoc θ σ τ := Subtype.ext (Iso.ext (Category.assoc θ.1.hom σ.1.hom τ.1.hom))
-  one_mul θ := Subtype.ext (Iso.ext (Category.id_comp θ.1.hom))
-  mul_one θ := Subtype.ext (Iso.ext (Category.comp_id θ.1.hom))
-  inv_mul_cancel θ := Subtype.ext (Iso.ext θ.1.inv_hom_id)
+  mul_assoc θ σ τ := Subtype.ext (Iso.ext (Category.assoc θ.val.hom σ.val.hom τ.val.hom))
+  one_mul θ := Subtype.ext (Iso.ext (Category.id_comp θ.val.hom))
+  mul_one θ := Subtype.ext (Iso.ext (Category.comp_id θ.val.hom))
+  inv_mul_cancel θ := Subtype.ext (Iso.ext θ.val.inv_hom_id)
 
 variable [HasSheafify X'.J AddCommGrpCat.{w}]
 
@@ -377,6 +377,8 @@ theorem pullbackModules_map_autOverIdentityHom (hi : FirstOrderThickening i)
   rw [autOverIdentityHom_eq, CategoryTheory.Functor.map_add,
     CategoryTheory.Functor.map_id, hz, add_zero]
 
+omit [HasWeakSheafify X'.J AddCommGrpCat.{w}] [X'.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
+  [HasSheafify X'.J AddCommGrpCat.{w}] in
 /-- `1 + α` is an automorphism of `ℱ'`, being a lift of the identity. -/
 theorem isIso_autOverIdentityHom (hi : FirstOrderThickening i)
     (F' : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X'.O))
@@ -420,6 +422,8 @@ noncomputable def autOverIdentityEquiv (hi : FirstOrderThickening i)
         rw [autOverIdentityHom_eq, AddEquiv.apply_symm_apply, ← hg]
         abel)
 
+omit [HasWeakSheafify X'.J AddCommGrpCat.{w}] [X'.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
+  [HasSheafify X'.J AddCommGrpCat.{w}] in
 /-- **The identification of the automorphisms over the identity is multiplicative.** Two
 corrections compose to zero, so `(1 + α) ∘ (1 + β) = 1 + (α + β)`: the bijection
 `Deformation.ToposThickening.autOverIdentityEquiv` carries addition to composition. -/
@@ -430,7 +434,7 @@ theorem autOverIdentityEquiv_add (hi : FirstOrderThickening i)
     (autOverIdentityEquiv hi F' (α + β)).val =
       (autOverIdentityEquiv hi F' α).val ≪≫ (autOverIdentityEquiv hi F' β).val := by
   refine Iso.ext ?_
-  show autOverIdentityHom hi F' (α + β) =
+  change autOverIdentityHom hi F' (α + β) =
     autOverIdentityHom hi F' α ≫ autOverIdentityHom hi F' β
   have hab : (idealProductHomEquiv hi F' F' α ≫ (idealProductSubmodule hi F').ι) ≫
       (idealProductHomEquiv hi F' F' β ≫ (idealProductSubmodule hi F').ι) = 0 :=
@@ -482,7 +486,7 @@ theorem autOverIdentity_equiv_extZero (i : RingedToposHom X X') (t : RingedTopos
   let B := Abelian.Ext.addEquiv₀.trans
     (homAddEquivOfIso (T := (pullbackModules i.toRingedToposModulesHom).obj L.module') κ)
   refine ⟨B.toEquiv.trans (autOverIdentityEquiv hi L.module'), fun α β => Subtype.ext ?_⟩
-  show (autOverIdentityEquiv hi L.module' (B (α + β))).val =
+  change (autOverIdentityEquiv hi L.module' (B (α + β))).val =
     (autOverIdentityEquiv hi L.module' (B α)).val ≪≫
       (autOverIdentityEquiv hi L.module' (B β)).val
   rw [map_add, autOverIdentityEquiv_add]

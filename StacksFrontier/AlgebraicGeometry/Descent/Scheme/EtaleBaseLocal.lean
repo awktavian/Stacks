@@ -3,6 +3,7 @@ module
 public import StacksFrontier.AlgebraicGeometry.Descent.Scheme.BaseOpenDatum
 public import StacksFrontier.AlgebraicGeometry.Descent.Scheme.EtaleDescendedRigidity
 import StacksCore.Tactic.EgaSgaAttribute
+import Mathlib.CategoryTheory.ExtremalEpi
 
 /-!
 # Effectivity of an étale descent datum is local on the base
@@ -377,7 +378,7 @@ lemma t_preimage (i j k : C.J) :
 /-- An open subscheme lies inside every larger open. -/
 private lemma ι_preimage_eq_top {Y : Scheme.{u}} {A B : Y.Opens} (hle : A ≤ B) :
     A.ι ⁻¹ᵁ B = ⊤ :=
-  top_le_iff.mp fun x _ ↦ hle x.2
+  top_le_iff.mp fun x _ ↦ hle x.property
 
 /-- A morphism whose preimage of an open is everything has its image inside that open. -/
 private lemma range_subset_of_preimage_eq_top {Y Z : Scheme.{u}} (h : Y ⟶ Z) (W : Z.Opens)
@@ -530,12 +531,12 @@ lemma cocycle (i j k : C.J) : C.t' i j k ≫ C.t' j k i ≫ C.t' k i j = 𝟙 _ 
     refine congrArg Over.Hom.left (BaseChart.eq_of_proj_comp_eq (C.tripleFaithful i j k)
       ((C.chart i).restrict hi) ((C.chart i).restrict hi)
       (e := Over.homMk _ hleft) (e' := 𝟙 _) ?_ ?_)
-    · show ((C.chart i).restrict hi).proj ≫ (((C.chart i).base.left.isoOfEq h₁).inv ≫
+    · change ((C.chart i).restrict hi).proj ≫ (((C.chart i).base.left.isoOfEq h₁).inv ≫
         (C.t' i j k ≫ C.t' j k i ≫ C.t' k i j) ≫
           ((C.chart i).base.left.isoOfEq h₁).hom) = ((C.chart i).restrict hi).proj
       rw [BaseChart.restrict_proj, ← Category.assoc, ← Category.assoc, hcomp, Category.assoc,
         Iso.inv_hom_id, Category.comp_id]
-    · show ((C.chart i).restrict hi).proj ≫ 𝟙 _ = ((C.chart i).restrict hi).proj
+    · change ((C.chart i).restrict hi).proj ≫ 𝟙 _ = ((C.chart i).restrict hi).proj
       rw [Category.comp_id]
   have h4 : (C.t' i j k ≫ C.t' j k i ≫ C.t' k i j) ≫
       ((C.chart i).base.left.isoOfEq h₁).hom = ((C.chart i).base.left.isoOfEq h₁).hom := by
@@ -663,25 +664,25 @@ theorem isEtaleEffective_of_isOpenCover {S X : Scheme.{u}} {f : X ⟶ S} (D : De
     (htriple : ∀ i j k,
       (etaleDescentFunctor (pullback.snd f (U i ⊓ U j ⊓ U k).ι)).Faithful) :
     D.IsEtaleEffective := by
-  have hl : ∀ T : {T : S.Opens // ∃ i, T = U i}, (D.baseDatum T.1).IsEtaleEffective := by
+  have hl : ∀ T : {T : S.Opens // ∃ i, T = U i}, (D.baseDatum T.val).IsEtaleEffective := by
     intro T
-    rw [T.2.choose_spec]
-    exact hlocal T.2.choose
+    rw [T.property.choose_spec]
+    exact hlocal T.property.choose
   have hp : ∀ T T' : {T : S.Opens // ∃ i, T = U i},
-      (etaleDescentFunctor (pullback.snd f (T.1 ⊓ T'.1).ι)).FullyFaithful := by
+      (etaleDescentFunctor (pullback.snd f (T.val ⊓ T'.val).ι)).FullyFaithful := by
     intro T T'
-    rw [T.2.choose_spec, T'.2.choose_spec]
+    rw [T.property.choose_spec, T'.property.choose_spec]
     exact hpair _ _
   have ht : ∀ T T' T'' : {T : S.Opens // ∃ i, T = U i},
-      (etaleDescentFunctor (pullback.snd f (T.1 ⊓ T'.1 ⊓ T''.1).ι)).Faithful := by
+      (etaleDescentFunctor (pullback.snd f (T.val ⊓ T'.val ⊓ T''.val).ι)).Faithful := by
     intro T T' T''
-    rw [T.2.choose_spec, T'.2.choose_spec, T''.2.choose_spec]
+    rw [T.property.choose_spec, T'.property.choose_spec, T''.property.choose_spec]
     exact htriple _ _ _
   refine EtaleBaseCharts.isEtaleEffective
     { J := {T : S.Opens // ∃ i, T = U i}
       base := Subtype.val
       iSup_base := ?_
-      chart := fun T ↦ D.baseChartOfIsEtaleEffective T.1 (hl T)
+      chart := fun T ↦ D.baseChartOfIsEtaleEffective T.val (hl T)
       etale := fun T ↦ inferInstance
       pairFullyFaithful := hp
       tripleFaithful := ht }

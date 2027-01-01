@@ -97,7 +97,7 @@ def pointOfMem {d : ℕ}
 omit [IsAlgClosed k] [IsProjectiveVariety k f] [Divisors.IsEffectiveCartierDivisor D] in
 /-- **A `k`-point of the fibre of `γ_d` is a member of `|D|`.** -/
 theorem mem_of_point {d : ℕ} (Z : abelFibre f D d (Stacks.Hilbert.fieldPoint k)) :
-    Z.1.ideal.comap (inv (pullback.fst f (𝟙 (Spec (.of k))))) ∈
+    Z.val.ideal.comap (inv (pullback.fst f (𝟙 (Spec (.of k))))) ∈
       Stacks.Divisors.completeLinearSystem D := by
   set π := pullback.fst f (𝟙 (Spec (.of k)))
   have : SmoothOfRelativeDimension 1 f := Stacks.Hilbert.smoothOfRelativeDimension_one_of_isCurve f
@@ -105,16 +105,16 @@ theorem mem_of_point {d : ℕ} (Z : abelFibre f D d (Stacks.Hilbert.fieldPoint k
     (smoothOfRelativeDimension_isStableUnderBaseChange (n := 1)).of_isPullback
       (IsPullback.of_hasPullback f _) ‹_›
   have hfl : Stacks.Morphisms.IsFiniteLocallyFree
-      (Z.1.ideal.subschemeι ≫ pullback.snd f (𝟙 (Spec (.of k)))) :=
+      (Z.val.ideal.subschemeι ≫ pullback.snd f (𝟙 (Spec (.of k)))) :=
     Stacks.Morphisms.IsFiniteLocallyFreeOfRank.isFiniteLocallyFree _ d
-      (h := Z.1.isFiniteLocallyFreeOfRank)
-  have hZ : Stacks.Divisors.IsEffectiveCartierDivisor Z.1.ideal :=
+      (h := Z.val.isFiniteLocallyFreeOfRank)
+  have hZ : Stacks.Divisors.IsEffectiveCartierDivisor Z.val.ideal :=
     (isRelativeEffectiveCartierDivisor_of_isFiniteLocallyFree
-      (pullback.snd f (𝟙 (Spec (.of k)))) Z.1.ideal).1
-  have hE : Stacks.Divisors.IsEffectiveCartierDivisor (Z.1.ideal.comap (inv π)) :=
+      (pullback.snd f (𝟙 (Spec (.of k)))) Z.val.ideal).1
+  have hE : Stacks.Divisors.IsEffectiveCartierDivisor (Z.val.ideal.comap (inv π)) :=
     Stacks.Divisors.isPullbackDefined_of_flat _ _ hZ
   refine ⟨hE, ?_⟩
-  obtain ⟨V, -, ht, ⟨β⟩⟩ := Z.2 (IsLocalRing.closedPoint k)
+  obtain ⟨V, -, ht, ⟨β⟩⟩ := Z.property (IsLocalRing.closedPoint k)
   have hV : V = ⊤ := eq_top_iff.mpr fun x _ => Subsingleton.elim (IsLocalRing.closedPoint k) x ▸ ht
   subst hV
   set j := familyBaseChangeMap (curveOver f)
@@ -125,10 +125,10 @@ theorem mem_of_point {d : ℕ} (Z : abelFibre f D d (Stacks.Hilbert.fieldPoint k
   have hjπ : j ≫ π = pV := familyBaseChangeMap_comp_fst _ _
   have hψ : inv pV ≫ j = inv π := by
     rw [← cancel_mono π, Category.assoc, hjπ, IsIso.inv_hom_id, IsIso.inv_hom_id]
-  have hpd : Stacks.Divisors.IsPullbackDefined (inv pV ≫ j) Z.1.ideal := by
+  have hpd : Stacks.Divisors.IsPullbackDefined (inv pV ≫ j) Z.val.ideal := by
     rw [hψ]; exact hE
   refine ⟨eqToIso (by rw [hψ]; rfl) ≪≫
-    (@Stacks.Divisors.invertibleSheafPullbackIso _ _ (inv pV ≫ j) Z.1.ideal hZ hpd).symm ≪≫
+    (@Stacks.Divisors.invertibleSheafPullbackIso _ _ (inv pV ≫ j) Z.val.ideal hZ hpd).symm ≪≫
     ((Scheme.Modules.pullbackComp (inv pV) j).app _).symm ≪≫
     (Scheme.Modules.pullback (inv pV)).mapIso β ≪≫
     (Scheme.Modules.pullbackComp (inv pV) pV).app _ ≪≫
@@ -142,14 +142,14 @@ def abelFibreSpecEquiv {d : ℕ}
       (Stacks.Divisors.modulesInvertibleSheaf D) = d) :
     abelFibre f D d (Stacks.Hilbert.fieldPoint k) ≃ Stacks.Divisors.completeLinearSystem D where
   toFun Z := ⟨_, mem_of_point k f D Z⟩
-  invFun E := pointOfMem k f D hd E.1 E.2
+  invFun E := pointOfMem k f D hd E.val E.property
   left_inv Z := by
     refine Subtype.ext (HilbertFamily.ext ?_)
-    change (Z.1.ideal.comap _).comap _ = _
+    change (Z.val.ideal.comap _).comap _ = _
     rw [← Scheme.IdealSheafData.comap_comp, IsIso.hom_inv_id, Scheme.IdealSheafData.comap_id]
   right_inv E := by
     refine Subtype.ext ?_
-    change (E.1.comap _).comap _ = _
+    change (E.val.comap _).comap _ = _
     rw [← Scheme.IdealSheafData.comap_comp, IsIso.inv_hom_id, Scheme.IdealSheafData.comap_id]
 
 end Stacks.LinearSystemScheme

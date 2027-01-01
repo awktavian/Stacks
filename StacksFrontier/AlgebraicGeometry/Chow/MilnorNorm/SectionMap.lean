@@ -190,7 +190,7 @@ def milnorKQuotientMulLeft {e : ℕ} (b : ↥(milnorKDegreeOneFiltration k e)) :
     ((milnorKPolyQuotientMk k e).comp
       (AddMonoidHom.mulLeft (b : MilnorKRing (RatFunc k))))
     fun _ hx ↦ AddMonoidHom.mem_ker.mpr ((milnorKPolyQuotientMk_eq_zero_iff _).mpr
-      (mul_mem_milnorKPolyFiltration_self (milnorKDegreeOneFiltration_le e b.2) hx))
+      (mul_mem_milnorKPolyFiltration_self (milnorKDegreeOneFiltration_le e b.property) hx))
 
 /-- Left multiplication by `b` sends the class of `x` to the class of `b x`. -/
 @[simp]
@@ -220,12 +220,12 @@ theorem milnorKQuotientMulLeft_mem_uniformizerMulQuotient {φ : Polynomial k} (h
     {c : milnorKPolyQuotient k e} (hc : c ∈ uniformizerMulQuotient hφ0 e) :
     milnorKQuotientMulLeft b c ∈ uniformizerMulQuotient hφ0 e := by
   obtain ⟨a, ha, rfl⟩ := exists_of_mem_uniformizerMulQuotient hφ0 hc
-  rw [milnorKQuotientMulLeft_mk, ← mul_assoc, mul_milnorKSymbol_eq_neg (polyUnit hφ0) b.2,
+  rw [milnorKQuotientMulLeft_mk, ← mul_assoc, mul_milnorKSymbol_eq_neg (polyUnit hφ0) b.property,
     neg_mul, map_neg]
   refine neg_mem ⟨milnorKSymbol (RatFunc k) (polyUnit hφ0) *
     ((b : MilnorKRing (RatFunc k)) * a), ?_, ?_⟩
   · exact mem_uniformizerMulFiltration hφ0 (mul_mem_milnorKPolyFiltration_self
-      (milnorKDegreeOneFiltration_le e b.2) ha)
+      (milnorKDegreeOneFiltration_le e b.property) ha)
   · exact congrArg (milnorKPolyQuotientMk k e) (mul_assoc _ _ _).symm
 
 /-- **The action of a degree-one element of `L_e` on `C₀`.** -/
@@ -235,7 +235,7 @@ def uniformizerMulLeft {φ : Polynomial k} (hφ0 : φ ≠ 0) {e : ℕ}
   AddMonoidHom.toIntLinearMap
     (AddMonoidHom.codRestrict ((milnorKQuotientMulLeft b).comp
         (uniformizerMulQuotient hφ0 e).subtype) (uniformizerMulQuotient hφ0 e)
-      fun c ↦ milnorKQuotientMulLeft_mem_uniformizerMulQuotient hφ0 b c.2)
+      fun c ↦ milnorKQuotientMulLeft_mem_uniformizerMulQuotient hφ0 b c.property)
 
 /-- The action on `C₀` is the restriction of left multiplication on `K^M_*(RatFunc k) / L_e`. -/
 @[simp]
@@ -252,7 +252,7 @@ theorem uniformizerMulLeft_eq_zero {φ : Polynomial k} (hφ0 : φ ≠ 0) {e : �
       milnorKPolyFiltration k e) :
     uniformizerMulLeft hφ0 b = 0 := by
   refine LinearMap.ext fun c ↦ Subtype.ext ?_
-  obtain ⟨a, ha, hca⟩ := exists_of_mem_uniformizerMulQuotient hφ0 c.2
+  obtain ⟨a, ha, hca⟩ := exists_of_mem_uniformizerMulQuotient hφ0 c.property
   change milnorKQuotientMulLeft b (c : milnorKPolyQuotient k e) = 0
   rw [← hca, milnorKQuotientMulLeft_mk, ← mul_assoc]
   exact (milnorKPolyQuotientMk_eq_zero_iff _).mpr (mul_mem_milnorKPolyFiltration_self hb ha)
@@ -508,7 +508,7 @@ theorem polyResidueSection_milnorKSymbolProd (hφ0 : φ ≠ 0) {e : ℕ}
       rfl
   | cons u l ih =>
       rw [milnorKSymbolProd_cons, polyResidueSection_apply, map_mul,
-        polySectionRingMap_milnorKSymbol, uniformizerMulLeftHom_apply, Module.End.mul_apply,
+        polySectionRingMap_milnorKSymbol, uniformizerMulLeftHom_apply, mul_apply_eq_comp,
         uniformizerMulLeft_coe]
       rw [show (polySectionRingMap hφm hφ1 hφ0 hφd
             (milnorKSymbolProd (Polynomial k ⧸ Ideal.span {φ}) l) (uniformizerClass hφ0 e) :

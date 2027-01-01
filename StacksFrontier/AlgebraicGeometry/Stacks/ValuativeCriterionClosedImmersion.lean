@@ -92,10 +92,10 @@ identifies that with the structural morphism `Λ_U F ⟶ h_U` of the relocalizat
 form both halves of Stacks 0CLP are verified in. -/
 theorem isClosedImmersion_relocalizeToYoneda_of_isClosedImmersion (f : 𝒳 ⟶ 𝒴)
     (hf : AlgebraicStacks.IsClosedImmersion B S hS f) (U : BigFppfOver B S hS)
-    (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.val.obj)
+    (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.val.obj)
     (hy : y ⋙ 𝒴.val.val.p = Over.map U.hom)
-    (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-    (hF : IsAlgebraicSpace B U.left.1 U.left.2 F)
+    (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+    (hF : IsAlgebraicSpace B U.left.obj U.left.property F)
     (e : StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.val.p 𝒴.val.val.p y f.hom.hom.toFunctor)
       (presheafOfCategories (F ⋙ typeToCat)).p) :
@@ -109,14 +109,14 @@ representing presheaf is a closed immersion, hence a monomorphism, and a monomor
 every section of the presheaf itself. -/
 theorem subsingleton_baseChange_of_isClosedImmersion (f : 𝒳 ⟶ 𝒴)
     (hf : AlgebraicStacks.IsClosedImmersion B S hS f) (U : BigFppfOver B S hS)
-    (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.val.obj)
+    (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.val.obj)
     (hy : y ⋙ 𝒴.val.val.p = Over.map U.hom)
-    (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-    (hF : IsAlgebraicSpace B U.left.1 U.left.2 F)
+    (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+    (hF : IsAlgebraicSpace B U.left.obj U.left.property F)
     (e : StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.val.p 𝒴.val.val.p y f.hom.hom.toFunctor)
       (presheafOfCategories (F ⋙ typeToCat)).p)
-    (W : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ) : Subsingleton (F.obj W) := by
+    (W : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ) : Subsingleton (F.obj W) := by
   have hmono : Mono (OverShriek.relocalizeToYoneda U.hom F) :=
     Space.mono_of_isClosedImmersion B S hS _
       (isClosedImmersion_relocalizeToYoneda_of_isClosedImmersion B S hS f hf U y hy F hF e)
@@ -140,7 +140,7 @@ theorem valuativeCriterionUniqueness_of_isClosedImmersion (f : 𝒳 ⟶ 𝒴)
   dsimp only
   intro y hy F hF e p
   have hsub := subsingleton_baseChange_of_isClosedImmersion B S hS f hf U y hy F hF e
-  refine Space.valuativeCriterionUniqueness_of_mono B U.left.1 U.left.2 p ?_
+  refine Space.valuativeCriterionUniqueness_of_mono B U.left.obj U.left.property p ?_
   rw [NatTrans.mono_iff_mono_app]
   intro W
   rw [mono_iff_injective]

@@ -178,7 +178,7 @@ theorem flat_tensor_of_localization_away {A : Type u} [CommRing A] {N : Type v} 
   let : Algebra L₀ L := (IsLocalization.lift
       (M := Submonoid.powers (Ideal.Quotient.mk K a)) (S := L₀)
       (g := algebraMap (A ⧸ K) L) (fun y => by
-        obtain ⟨n, hn⟩ := y.2
+        obtain ⟨n, hn⟩ := y.property
         rw [← hn, map_pow]
         exact hunit.pow n)).toAlgebra
   have : IsScalarTower A L₀ L := IsScalarTower.of_algebraMap_eq fun x => by

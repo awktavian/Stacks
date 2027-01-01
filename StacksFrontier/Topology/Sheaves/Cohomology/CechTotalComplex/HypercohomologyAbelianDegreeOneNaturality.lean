@@ -49,7 +49,7 @@ def pushCocycle {I : Type u} (Ui : I → Opens X)
     CechCochains.cocycles1 Ui (abelianSheaf G).presheaf :=
   ⟨Stacks.Cohomology.CechOne.push Ui ((SheafOfModules.toSheaf _).map f).hom 1 z.val, by
     rw [CechCochains.mem_cocycles1_iff, ← Stacks.Cohomology.CechOne.push_cechD,
-      (CechCochains.mem_cocycles1_iff _ _ _).mp z.2, map_zero]⟩
+      (CechCochains.mem_cocycles1_iff _ _ _).mp z.property, map_zero]⟩
 
 /-- **The class of a Čech cocycle is natural in the sheaf of modules.** -/
 theorem moduleClassOfCocycle_naturality {I : Type u} (Ui : I → Opens X) (hUi : ⊤ = ⨆ i, Ui i)

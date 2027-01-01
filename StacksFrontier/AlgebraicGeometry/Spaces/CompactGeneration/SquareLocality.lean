@@ -17,6 +17,9 @@ in the Mayer–Vietoris sequence
 * `AlgebraicGeometry.Space.isZero_of_isZero_derivedRestrict_eds`: the derived statement.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.etaleModuleLowerShriek_additive
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_etaleModuleLowerShriek
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -31,11 +34,11 @@ attribute [local instance] smallEtaleRingedSite_hasSheafify_addCommGrpCat
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 variable {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
-  (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
+  {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
+  (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
 
 /-- A sheaf of `𝒪_W`-modules restricting to zero on `U` and on `V` is zero. -/
-theorem isZero_of_isZero_restrict_eds (F : Modules.{u, u} B S hS W.1 W.2)
+theorem isZero_of_isZero_restrict_eds (F : Modules.{u, u} B S hS W.obj W.property)
     (hU : IsZero ((etaleModulePullback.{u, u} B S hS (edsOpenHom B S hS hsq)
       (isEtale_edsOpenHom B S hS hsq)).obj F))
     (hV : IsZero ((etaleModulePullback.{u, u} B S hS (edsEtaleHom B S hS hsq)
@@ -56,7 +59,8 @@ attribute [local instance] HasDerivedCategory.standard etaleModulePullback_addit
   preservesFiniteLimits_etaleModulePullback preservesFiniteColimits_etaleModulePullback
 
 /-- An object of `D(𝒪_W)` restricting to zero on `U` and on `V` is zero. -/
-theorem isZero_of_isZero_derivedRestrict_eds (E : DerivedCategory (Modules.{u, u} B S hS W.1 W.2))
+theorem isZero_of_isZero_derivedRestrict_eds (E : DerivedCategory
+    (Modules.{u, u} B S hS W.obj W.property))
     (hU : IsZero ((etaleModulePullback.{u, u} B S hS (edsOpenHom B S hS hsq)
       (isEtale_edsOpenHom B S hS hsq)).mapDerivedCategory.obj E))
     (hV : IsZero ((etaleModulePullback.{u, u} B S hS (edsEtaleHom B S hS hsq)

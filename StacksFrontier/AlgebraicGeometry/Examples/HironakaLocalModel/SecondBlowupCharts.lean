@@ -207,7 +207,7 @@ def affineBlowupCoordEquiv (hij : i ≠ j) (I : Ideal (MvPolynomial σ k))
   (RingEquiv.ofBijective ((chartFracMap k i j).codRestrict (affineBlowup I (X i))
       (chartFracMap_mem_affineBlowup (hI ▸ Ideal.subset_span (Or.inr rfl))))
     ⟨RingHom.injective_codRestrict.mpr (chartFracMap_injective hij), fun z => by
-      obtain ⟨p, hp⟩ := exists_chartFracMap_eq hij hI z.1 z.2
+      obtain ⟨p, hp⟩ := exists_chartFracMap_eq hij hI z.val z.property
       exact ⟨p, Subtype.ext hp⟩⟩).symm
 
 /-- `affineBlowupCoordEquiv` sends the image of `r ∈ R` to `blowupChartMap k i j r`. -/
@@ -303,9 +303,9 @@ theorem mem_basicOpen_or_mem_basicOpen (I : Ideal (MvPolynomial σ k))
   obtain ⟨r, hr⟩ := TopologicalSpace.Opens.mem_iSup.1 hy
   rw [Proj.mem_basicOpen] at hr
   apply hr
-  have hrI : (r : MvPolynomial σ k) ∈ Ideal.span {X i, X j} := hI ▸ r.2
+  have hrI : (r : MvPolynomial σ k) ∈ Ideal.span {X i, X j} := hI ▸ r.property
   obtain ⟨α, β, hαβ⟩ := Ideal.mem_span_pair.1 hrI
-  have hdec : Stacks.Blowup.reesDegOne I r.2 =
+  have hdec : Stacks.Blowup.reesDegOne I r.property =
       algebraMap _ (reesAlgebra I) α * Stacks.Blowup.reesDegOne I hi +
         algebraMap _ (reesAlgebra I) β * Stacks.Blowup.reesDegOne I hj := by
     apply Subtype.ext

@@ -89,14 +89,14 @@ namespace AlgebraicGeometry.Space
 universe u
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : AlgebraicSpaces B S hS)
-    (D : ClosedSubspaces B S hS X.1) (hD : IsEffectiveCartierDivisor B S hS X D)
+    (D : ClosedSubspaces B S hS X.obj) (hD : IsEffectiveCartierDivisor B S hS X D)
 
 /-! ### Contraction of a section of `𝒪_X(D)` with a section of `𝓘_D` -/
 
 /-- Contraction with a section `t` of `𝓘_D` over an étale chart, through the evaluation pairing
 `𝒪_X(D) ⊗_{𝒪_X} 𝓘_D ≅ 𝒪_X` of Stacks 0841: a linear functional on the sections of `𝒪_X(D)`
 there. -/
-def canonicalSectionDual (W : (SmallEtale B S hS X.1)ᵒᵖ)
+def canonicalSectionDual (W : (SmallEtale B S hS X.obj)ᵒᵖ)
     (t : (modulePresheaf B S hS X (idealSheafOfModules B S hS X D)).obj W) :
     Module.Dual ((structureCommRings B S hS X).obj W)
       ((modulePresheaf B S hS X (associatedInvertibleSheaf B S hS X D hD)).obj W) where
@@ -114,7 +114,7 @@ def canonicalSectionDual (W : (SmallEtale B S hS X.1)ᵒᵖ)
 
 /-- Contraction of the canonical section `1_D` with a section `t` of `𝓘_D` is `t` itself, read in
 `𝒪_X`: the evaluation pairing at the canonical section is the inclusion `𝓘_D ⟶ 𝒪_X`. -/
-theorem canonicalSectionDual_canonicalSection (W : (SmallEtale B S hS X.1)ᵒᵖ)
+theorem canonicalSectionDual_canonicalSection (W : (SmallEtale B S hS X.obj)ᵒᵖ)
     (t : (modulePresheaf B S hS X (idealSheafOfModules B S hS X D)).obj W) :
     canonicalSectionDual B S hS X D hD W t ((canonicalSection B S hS X D hD).eval W) =
       ((valPresheafMap (structureCommRings B S hS X) (structureRingSheaf B S hS X).property
@@ -125,7 +125,7 @@ theorem canonicalSectionDual_canonicalSection (W : (SmallEtale B S hS X.1)ᵒᵖ
 on every étale chart and with no trivialization: a section `t` of `𝓘_D` is the value at `1_D` of
 contraction with `t`. -/
 theorem definingIdealAt_le_sectionEvaluationIdealAt_canonicalSection
-    (U : SmallEtale B S hS X.1) :
+    (U : SmallEtale B S hS X.obj) :
     definingIdealAt B S hS X D (op U) ≤
       sectionEvaluationIdealAt B S hS X (associatedInvertibleSheaf B S hS X D hD)
         (canonicalSection B S hS X D hD) U := fun a ha =>
@@ -136,7 +136,7 @@ theorem definingIdealAt_le_sectionEvaluationIdealAt_canonicalSection
 
 section Trivialized
 
-variable (V : SmallEtale B S hS X.1)
+variable (V : SmallEtale B S hS X.obj)
     (e : SheafOfModules.unit ((structureRingSheaf B S hS X).over V) ≅
       (definingIdealSheaf B S hS X D).toSheafOfModules.over V)
 
@@ -181,7 +181,7 @@ theorem canonicalSectionDual_associatedSheafGenerator :
 /-- **The sheaf-hom attached to a section of `𝒪_X(D)` takes a multiple of the restricted
 generator of `𝓘_D` to that multiple of the restricted contraction.**  This is linearity of the
 sheaf-hom together with its compatibility with restriction. -/
-theorem homSectionCoeff_smul_unitIsoGenerator (W : SmallEtale B S hS X.1) (f : W ⟶ V)
+theorem homSectionCoeff_smul_unitIsoGenerator (W : SmallEtale B S hS X.obj) (f : W ⟶ V)
     (r : ToType ((structureRingSheaf B S hS X).obj.obj (op W)))
     (σ : (modulePresheaf B S hS X (associatedInvertibleSheaf B S hS X D hD)).obj (op V)) :
     homSectionCoeff (structureCommRings B S hS X)
@@ -277,8 +277,8 @@ so membership descends along a covering of the chart by charts which are affine 
 `𝓘_D`, and the evaluation ideal restricts into the evaluation ideal between affine charts because
 `𝒪_X(D)` is quasi-coherent. -/
 theorem definingIdealAt_eq_sectionEvaluationIdealAt_canonicalSection
-    (U : SmallEtale B S hS X.1)
-    (hU : IsAffine ((SmallEtale.toSchemes B S hS X.1).obj U).1) :
+    (U : SmallEtale B S hS X.obj)
+    (hU : IsAffine ((SmallEtale.toSchemes B S hS X.obj).obj U).obj) :
     definingIdealAt B S hS X D (op U) =
       sectionEvaluationIdealAt B S hS X (associatedInvertibleSheaf B S hS X D hD)
         (canonicalSection B S hS X D hD) U := by
@@ -289,13 +289,13 @@ theorem definingIdealAt_eq_sectionEvaluationIdealAt_canonicalSection
     isQuasicoherentOnSite_of_isInvertible B S hS X _
       (associatedInvertibleSheaf_isInvertible B S hS X D hD)
   have hcart : IsCartesianOnAffineCharts (associatedInvertibleSheaf B S hS X D hD) :=
-    isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.1 X.2 _ hqc
+    isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.obj X.property _ hqc
   obtain ⟨T, hT, htriv⟩ := exists_covering_unitIso_of_isInvertible B S hS X
     (idealSheafOfModules B S hS X D) hD U
   intro a ha
   refine submodule_mem_of_cover (definingIdealSheaf B S hS X D) a T hT fun V' g hg => ?_
   obtain ⟨eV⟩ := htriv g hg
-  obtain ⟨K, A, k, hcovA, hAff⟩ := affine_chart_cover B S hS X.1 V'
+  obtain ⟨K, A, k, hcovA, hAff⟩ := affine_chart_cover B S hS X.obj V'
   refine submodule_mem_of_cover (definingIdealSheaf B S hS X D) _ (Sieve.ofArrows A k)
     hcovA fun T' m hm => ?_
   obtain ⟨j, c, rfl⟩ := (Sieve.mem_ofArrows_iff A k m).mp hm
@@ -303,7 +303,7 @@ theorem definingIdealAt_eq_sectionEvaluationIdealAt_canonicalSection
       (definingIdealSheaf B S hS X D).obj (op (A j)) := by
     rw [definingIdealSheaf_obj,
       definingIdealAt_eq_sectionEvaluationIdealAt_of_unitIso B S hS X D hD (A j)
-        (unitIsoRestrict (smallEtaleRingedSite B S hS X.1 X.2) _ (k j) eV)]
+        (unitIsoRestrict (smallEtaleRingedSite B S hS X.obj X.property) _ (k j) eV)]
     exact sectionEvaluationIdealAt_map_le_of_bijective_sectionsBaseChange B S hS X
       (associatedInvertibleSheaf B S hS X D hD) (canonicalSection B S hS X D hD)
       (k j ≫ g) (hcart U (A j) hU (hAff j) (k j ≫ g)) (Ideal.mem_map_of_mem _ ha)
@@ -343,9 +343,9 @@ theorem zeroScheme_canonicalSection_eq :
 isomorphism of modules carrying one section to the other matches the linear functionals on the
 sections over a chart, so the two families of values at the sections coincide. -/
 theorem sectionEvaluationIdealAt_eq_of_iso
-    (L L' : Modules.{u, u} B S hS X.1 X.2) (s : L.sections) (s' : L'.sections) (i : L ≅ L')
-    (hi : ∀ W : (SmallEtale B S hS X.1)ᵒᵖ, (i.hom.val.app W).hom (s.eval W) = s'.eval W)
-    (U : SmallEtale B S hS X.1) :
+    (L L' : Modules.{u, u} B S hS X.obj X.property) (s : L.sections) (s' : L'.sections) (i : L ≅ L')
+    (hi : ∀ W : (SmallEtale B S hS X.obj)ᵒᵖ, (i.hom.val.app W).hom (s.eval W) = s'.eval W)
+    (U : SmallEtale B S hS X.obj) :
     sectionEvaluationIdealAt B S hS X L s U = sectionEvaluationIdealAt B S hS X L' s' U := by
   have hinv : (i.inv.val.app (op U)).hom (s'.eval (op U)) = s.eval (op U) := by
     have h1 : (i.inv.val.app (op U)).hom ((i.hom.val.app (op U)).hom (s.eval (op U))) =
@@ -362,18 +362,18 @@ theorem sectionEvaluationIdealAt_eq_of_iso
 zero scheme is the intersection of the closed subspaces whose defining ideal is contained in the
 evaluation ideal of the pair on every affine chart, and an isomorphism carrying one section to
 the other matches those evaluation ideals, so the two families being intersected coincide. -/
-theorem zeroScheme_eq_of_iso (L L' : Modules.{u, u} B S hS X.1 X.2) (s : L.sections)
+theorem zeroScheme_eq_of_iso (L L' : Modules.{u, u} B S hS X.obj X.property) (s : L.sections)
     (s' : L'.sections) (i : L ≅ L')
     (hi : SheafOfModules.sectionsMap i.hom s = s') :
     zeroScheme B S hS X L s = zeroScheme B S hS X L' s' := by
-  have hval : ∀ W : (SmallEtale B S hS X.1)ᵒᵖ,
+  have hval : ∀ W : (SmallEtale B S hS X.obj)ᵒᵖ,
       (i.hom.val.app W).hom (s.eval W) = s'.eval W :=
     fun W => congrArg (fun t : L'.sections => t.eval W) hi
-  have heq : ∀ U : SmallEtale B S hS X.1,
+  have heq : ∀ U : SmallEtale B S hS X.obj,
       sectionEvaluationIdealAt B S hS X L s U = sectionEvaluationIdealAt B S hS X L' s' U :=
     sectionEvaluationIdealAt_eq_of_iso B S hS X L L' s s' i hval
   refine Subtype.ext ?_
-  show zeroSchemeSubfunctor B S hS X L s = zeroSchemeSubfunctor B S hS X L' s'
+  change zeroSchemeSubfunctor B S hS X L s = zeroSchemeSubfunctor B S hS X L' s'
   rw [zeroSchemeSubfunctor_eq_sInf, zeroSchemeSubfunctor_eq_sInf]
   refine congrArg sInf (Set.ext fun Z => ?_)
   constructor
@@ -394,7 +394,7 @@ the evaluation ideal of `(L, s)` on every affine étale chart, which by
 isomorphism from its associated invertible sheaf to L carrying the canonical section to s is the \
 zero scheme of s, with no assumed inputs"]
 theorem eq_zeroScheme_of_canonicalSectionHom_comp
-    (L : Modules.{u, u} B S hS X.1 X.2) (s : L.sections)
+    (L : Modules.{u, u} B S hS X.obj X.property) (s : L.sections)
     (i : associatedInvertibleSheaf B S hS X D hD ≅ L)
     (hi : canonicalSectionHom B S hS X D hD ≫ i.hom = L.unitHomEquiv.symm s) :
     D = zeroScheme B S hS X L s := by
@@ -402,7 +402,7 @@ theorem eq_zeroScheme_of_canonicalSectionHom_comp
     L.unitHomEquiv.symm.injective
       ((SheafOfModules.unitHomEquiv_symm_comp (canonicalSection B S hS X D hD) i.hom).symm.trans
         hi)
-  have hval : ∀ W : (SmallEtale B S hS X.1)ᵒᵖ,
+  have hval : ∀ W : (SmallEtale B S hS X.obj)ᵒᵖ,
       (i.hom.val.app W).hom ((canonicalSection B S hS X D hD).eval W) = s.eval W :=
     fun W => congrArg (fun t : L.sections => t.eval W) hsec
   refine (Subtype.ext (zeroSchemeSubfunctor_eq B S hS X L s D fun U hU => ?_)).symm

@@ -201,7 +201,7 @@ public theorem cohomologyCommutesWithBaseChange_of_projectiveLine_unconditional
     CohomologyCommutesWithBaseChange.{u, v} f := by
   have := hf
   refine cohomologyCommutesWithBaseChange_of_affineOpens f fun V ↦ ?_
-  have : IsAffine V.1.toScheme := V.2
+  have : IsAffine V.val.toScheme := V.property
   exact cohomologyCommutesWithBaseChange_of_isAffine_unconditional hline _
 
 end Stacks.EtaleCohomology

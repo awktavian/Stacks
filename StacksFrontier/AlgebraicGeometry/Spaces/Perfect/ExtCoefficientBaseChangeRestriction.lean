@@ -16,13 +16,16 @@ to the preimage `g'⁻¹V` and to a perfect approximation of `E|_V`.
 * `AlgebraicGeometry.Space.baseChangeRestrictApproximationExt`.
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.pullbackModules_smallEtale_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
 universe u
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 namespace AlgebraicGeometry.Space
 
@@ -38,10 +41,10 @@ attribute [local instance] smallEtaleRingedSite_hasSheafify
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X X' : AlgebraicSpaces B S hS}
 
-variable {Uo : Subfunctor X.1} {V : Subfunctor X.1}
-  (hsq : IsElementaryDistinguishedSquare B S hS X.2 Uo V.ι) (g' : X' ⟶ X)
-  {Uo' : Subfunctor X'.1}
-  (hsq' : IsElementaryDistinguishedSquare B S hS X'.2 Uo' (V.preimage g'.hom).ι)
+variable {Uo : Subfunctor X.obj} {V : Subfunctor X.obj}
+  (hsq : IsElementaryDistinguishedSquare B S hS X.property Uo V.ι) (g' : X' ⟶ X)
+  {Uo' : Subfunctor X'.obj}
+  (hsq' : IsElementaryDistinguishedSquare B S hS X'.property Uo' (V.preimage g'.hom).ι)
 
 /-- **The restriction of `(g')^*𝒢^•` to the preimage neighbourhood** is the pullback of `𝒢^•|_V`
 along `g'⁻¹V ⟶ V`, both being pullbacks along `g'⁻¹V ⟶ X`. -/
@@ -76,7 +79,7 @@ def tensorPullbackComplexIsoOfIso {Z W : AlgebraicSpaces B S hS} (h : Z ⟶ W)
 instance resolution, which works up to reducible transparency, does not identify them. -/
 abbrev asModulesObj (Z : AlgebraicSpaces B S hS)
     (A : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Z))) :
-    DerivedCategory (Modules.{u, u} B S hS Z.1 Z.2) :=
+    DerivedCategory (Modules.{u, u} B S hS Z.obj Z.property) :=
   A
 
 /-- **The `Ext` groups of the base change, moved to the preimage neighbourhood and to a perfect
@@ -95,7 +98,7 @@ def baseChangeRestrictApproximationExt
     (c : P ⟶ (edsEtaleRestrict B S hS hsq).obj E) (s : ℤ)
     (hc : ∀ j : ℤ, s < j → IsIso ((DerivedCategory.homologyFunctor _ j).map c))
     (N : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y')) ℤ)
-    (hN : CohomologySupportedOn B S hS X'.1 X'.2 (edsComplementPoints B S hS Uo')
+    (hN : CohomologySupportedOn B S hS X'.obj X'.property (edsComplementPoints B S hS Uo')
       (tensorPullbackComplexDerived f' ((pullbackComplexSmallEtale g').obj G) N))
     (a : ℤ) (ha : (show DerivedCategory (SheafOfModules.{u}
       (ringedToposStructureRingSheaf B S hS (edsEtale B S hS hsq'))) from
@@ -113,19 +116,19 @@ def baseChangeRestrictApproximationExt
   (edsRestrictCoefficientExt hsq' f' ((pullbackComplexSmallEtale g').obj G)
       (asModulesObj X' ((smallEtaleDerivedModulePullback B S hS g').obj E)) N hN i).trans <|
   (homAddEquivOfIsoSource (C := DerivedCategory (Modules.{u, u} B S hS
-      (edsEtale B S hS hsq').1 (edsEtale B S hS hsq').2))
+      (edsEtale B S hS hsq').obj (edsEtale B S hS hsq').property))
     (show (edsEtaleRestrict B S hS hsq').obj
           (asModulesObj X' ((smallEtaleDerivedModulePullback B S hS g').obj E)) ≅
         asModulesObj _ ((smallEtaleDerivedModulePullback B S hS
           (edsEtalePreimageHom hsq g' hsq')).obj ((edsEtaleRestrict B S hS hsq).obj E)) from
       edsEtaleRestrictDerivedPullbackIso hsq g' hsq' E) _).trans <|
   (homAddEquivOfIsoTarget (C := DerivedCategory (Modules.{u, u} B S hS
-      (edsEtale B S hS hsq').1 (edsEtale B S hS hsq').2)) _
+      (edsEtale B S hS hsq').obj (edsEtale B S hS hsq').property)) _
     ((shiftFunctor _ i).mapIso (DerivedCategory.Q.mapIso
       ((tensorPullbackComplexIsoOfIso (edsEtaleHom B S hS hsq' ≫ f')
         (edsRestrictPullbackComplexIso hsq g' hsq' G)).app N)))).trans <|
   AddEquiv.ofBijective (Preadditive.leftComp (C := DerivedCategory (Modules.{u, u} B S hS
-      (edsEtale B S hS hsq').1 (edsEtale B S hS hsq').2)) _
+      (edsEtale B S hS hsq').obj (edsEtale B S hS hsq').property)) _
       (show asModulesObj _ ((smallEtaleDerivedModulePullback B S hS
             (edsEtalePreimageHom hsq g' hsq')).obj P) ⟶
           asModulesObj _ ((smallEtaleDerivedModulePullback B S hS
@@ -178,7 +181,7 @@ theorem baseChangeRestrictApproximationExt_apply
     (c : P ⟶ (edsEtaleRestrict B S hS hsq).obj E) (s : ℤ)
     (hc : ∀ j : ℤ, s < j → IsIso ((DerivedCategory.homologyFunctor _ j).map c))
     (N : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y')) ℤ)
-    (hN : CohomologySupportedOn B S hS X'.1 X'.2 (edsComplementPoints B S hS Uo')
+    (hN : CohomologySupportedOn B S hS X'.obj X'.property (edsComplementPoints B S hS Uo')
       (tensorPullbackComplexDerived f' ((pullbackComplexSmallEtale g').obj G) N))
     (a : ℤ) (ha : (show DerivedCategory (SheafOfModules.{u}
       (ringedToposStructureRingSheaf B S hS (edsEtale B S hS hsq'))) from
@@ -202,7 +205,7 @@ theorem baseChangeRestrictApproximationExt_apply
           edsRestrictCoefficientExtHom hsq' f' ((pullbackComplexSmallEtale g').obj G)
             (asModulesObj X' ((smallEtaleDerivedModulePullback B S hS g').obj E)) N i x) ≫
         (shiftFunctor (DerivedCategory (Modules.{u, u} B S hS
-          (edsEtale B S hS hsq').1 (edsEtale B S hS hsq').2)) i).map (DerivedCategory.Q.map
+          (edsEtale B S hS hsq').obj (edsEtale B S hS hsq').property)) i).map (DerivedCategory.Q.map
             ((tensorPullbackComplexIsoOfIso (edsEtaleHom B S hS hsq' ≫ f')
               (edsRestrictPullbackComplexIso hsq g' hsq' G)).hom.app N)) :=
   rfl
@@ -217,9 +220,9 @@ theorem baseChangeRestrictApproximationExt_naturality
     (hc : ∀ j : ℤ, s < j → IsIso ((DerivedCategory.homologyFunctor _ j).map c))
     {N N' : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y')) ℤ}
     (q : N ⟶ N')
-    (hN : CohomologySupportedOn B S hS X'.1 X'.2 (edsComplementPoints B S hS Uo')
+    (hN : CohomologySupportedOn B S hS X'.obj X'.property (edsComplementPoints B S hS Uo')
       (tensorPullbackComplexDerived f' ((pullbackComplexSmallEtale g').obj G) N))
-    (hN' : CohomologySupportedOn B S hS X'.1 X'.2 (edsComplementPoints B S hS Uo')
+    (hN' : CohomologySupportedOn B S hS X'.obj X'.property (edsComplementPoints B S hS Uo')
       (tensorPullbackComplexDerived f' ((pullbackComplexSmallEtale g').obj G) N'))
     (a : ℤ) (ha : (show DerivedCategory (SheafOfModules.{u}
       (ringedToposStructureRingSheaf B S hS (edsEtale B S hS hsq'))) from
@@ -246,7 +249,7 @@ theorem baseChangeRestrictApproximationExt_naturality
   let κ := tensorPullbackComplexIsoOfIso (edsEtaleHom B S hS hsq' ≫ f')
     (edsRestrictPullbackComplexIso hsq g' hsq' G)
   let Sh := shiftFunctor (DerivedCategory (Modules.{u, u} B S hS
-    (edsEtale B S hS hsq').1 (edsEtale B S hS hsq').2)) i
+    (edsEtale B S hS hsq').obj (edsEtale B S hS hsq').property)) i
   have h2 : Sh.map (DerivedCategory.Q.map ((tensorPullbackComplex (edsEtaleHom B S hS hsq' ≫ f')
         ((pullbackComplexSmallEtale (edsEtaleHom B S hS hsq')).obj
           ((pullbackComplexSmallEtale g').obj G))).map q)) ≫

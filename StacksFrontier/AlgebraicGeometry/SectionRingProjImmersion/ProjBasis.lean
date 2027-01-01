@@ -73,7 +73,7 @@ theorem exists_pos_basicOpen_le (W : (Proj 𝒜).Opens) {x : Proj 𝒜} (hx : x 
       Proj.basicOpen 𝒜 s ≤ W := by
   classical
   obtain ⟨w, ⟨V, hVB, rfl⟩, hxg, hgW⟩ :=
-    (Proj.isBasis_basicOpen 𝒜).exists_subset_of_mem_open hx W.2
+    (Proj.isBasis_basicOpen 𝒜).exists_subset_of_mem_open hx W.is_open'
   obtain ⟨g, rfl⟩ := hVB
   have hgW' : Proj.basicOpen 𝒜 g ≤ W := hgW
   have hdec : Proj.basicOpen 𝒜 g = ⨆ i : ℕ, Proj.basicOpen 𝒜 (GradedRing.proj 𝒜 i g) :=
@@ -85,10 +85,10 @@ theorem exists_pos_basicOpen_le (W : (Proj 𝒜).Opens) {x : Proj 𝒜} (hx : x 
   have hbtop : x ∈ (⨆ c : {s : R // ∃ j : ℕ, 0 < j ∧ s ∈ 𝒜 j}, Proj.basicOpen 𝒜 (c : R)) := by
     rw [iSup_basicOpen_pos_eq_top 𝒜]; trivial
   obtain ⟨b, hb⟩ := TopologicalSpace.Opens.mem_iSup.mp hbtop
-  obtain ⟨jb, hjb, hbmem⟩ := b.2
+  obtain ⟨jb, hjb, hbmem⟩ := b.property
   have hmem : GradedRing.proj 𝒜 i g ∈ 𝒜 i := by
     rw [GradedRing.proj_apply]; exact SetLike.coe_mem _
-  refine ⟨i + jb, GradedRing.proj 𝒜 i g * b.1, by omega,
+  refine ⟨i + jb, GradedRing.proj 𝒜 i g * b.val, by omega,
     SetLike.mul_mem_graded hmem hbmem, ?_, ?_⟩
   · rw [Proj.basicOpen_mul]; exact ⟨hi, hb⟩
   · rw [Proj.basicOpen_mul]

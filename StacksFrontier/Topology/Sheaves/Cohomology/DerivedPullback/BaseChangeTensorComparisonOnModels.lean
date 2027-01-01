@@ -53,8 +53,6 @@ attribute [local instance] HasDerivedCategory.standard
 
 attribute [local implicit_reducible] StacksDraft.KFlat.modulePullback structureSheafRing
   Stacks.SheafOfModules.Tensor.ringSheaf
-  CategoryTheory.sheafCompose AlgebraicGeometry.SheafedSpace.sheaf
-  TopCat.Presheaf.IsSheaf TopCat.Sheaf
 
 variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
   [HasSheafify (Opens.grothendieckTopology X.carrier) AddCommGrpCat.{u}]

@@ -84,7 +84,7 @@ theorem isLimitPreserving_artin_of_structureMorphism (𝒳 : Stack.AlgebraicStac
     (hf : IsLocallyOfFiniteType B S hS (structureMorphism B S hS 𝒳)) :
     Deformation.Artin.IsLimitPreserving.{u, u, u, u + 1, u} B S hS 𝒳.val := by
   intro I _ _ D c hc
-  let : 𝒳.val.val.p.IsFibered := 𝒳.val.2.isFibered
+  let : 𝒳.val.val.p.IsFibered := 𝒳.val.property.isFibered
   let inc := BigAffineFppf.inclusion B S hS
   let 𝒮 := schemeStack.{u, w} B S hS (Over.mk (𝟙 (B.obj hS)))
   let F := CatFiberedInGroupoids.homFunctor (structureMorphism B S hS 𝒳).hom
@@ -96,7 +96,7 @@ theorem isLimitPreserving_artin_of_structureMorphism (𝒳 : Stack.AlgebraicStac
       𝒳.val.val.p.IsHomLift g φ → 𝒮.val.val.p.IsHomLift g (F.map φ) := by
     intro x y R T g φ _
     exact Functor.isHomLift_map_of_comp_eq hF g φ
-  have hp : 𝒳.val.val.p.IsFiberedInGroupoids := 𝒳.val.2
+  have hp : 𝒳.val.val.p.IsFiberedInGroupoids := 𝒳.val.property
   have hHom := relativeDescentHom_of_isLocallyOfFiniteType B S hS
     (structureMorphism B S hS 𝒳) hf D c hc
   have hEq := relativeDescentEq_of_isLocallyOfFiniteType B S hS
@@ -107,8 +107,8 @@ theorem isLimitPreserving_artin_of_structureMorphism (𝒳 : Stack.AlgebraicStac
         (eq_of_isHomLift_schemeFibredCategory_id B S hS _ _ _ (hFmap _ m hm) (hFmap _ m' hm'))
   · refine Deformation.Artin.full_of_descentHom _ hp _ _ ?_
     intro i xi yi x y δ ε hδ hε φ hφ
-    obtain ⟨β, hβ⟩ := exists_isHomLift_schemeFibredCategory_id B S hS (F.obj xi.1) (F.obj yi.1)
-      (𝟙 (inc.obj (D.obj i))) ((hFobj _).trans xi.2) ((hFobj _).trans yi.2)
+    obtain ⟨β, hβ⟩ := exists_isHomLift_schemeFibredCategory_id B S hS (F.obj xi.val) (F.obj yi.val)
+      (𝟙 (inc.obj (D.obj i))) ((hFobj _).trans xi.property) ((hFobj _).trans yi.property)
     have hw : F.map φ ≫ F.map ε = F.map δ ≫ β := by
       have h₁ : 𝒮.val.val.p.IsHomLift (𝟙 (inc.obj c.pt)) (F.map φ) := hFmap _ φ hφ
       have h₂ : 𝒮.val.val.p.IsHomLift (inc.map (c.π.app i)) (F.map ε) := hFmap _ ε hε
@@ -128,10 +128,10 @@ theorem isLimitPreserving_artin_of_structureMorphism (𝒳 : Stack.AlgebraicStac
     obtain ⟨i⟩ := IsCofiltered.nonempty (C := I)
     let y₀ : 𝒮.val.val.obj := Over.mk (Over.mkIdTerminal.from (inc.obj (D.obj i)))
     let y : 𝒮.val.val.p.Fiber (inc.obj (D.obj i)) := ⟨y₀, rfl⟩
-    obtain ⟨γ, hγ⟩ := exists_isHomLift_schemeFibredCategory_id B S hS (F.obj x.1) y.1
-      (inc.map (c.π.app i)) ((hFobj _).trans x.2) rfl
+    obtain ⟨γ, hγ⟩ := exists_isHomLift_schemeFibredCategory_id B S hS (F.obj x.val) y.val
+      (inc.map (c.π.app i)) ((hFobj _).trans x.property) rfl
     have hγc : 𝒮.val.val.p.IsStronglyCartesian (inc.map (c.π.app i)) γ :=
-      𝒮.val.2.isStronglyCartesian_homLift _ _
+      𝒮.val.property.isStronglyCartesian_homLift _ _
     obtain ⟨k, s, x', xU, δ, β, -, hδ, hβ, hβiso, -, -⟩ :=
       hobj I D c hc i y x γ hγc
     refine ⟨k, x', inv β ≫ δ, ?_⟩

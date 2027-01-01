@@ -56,7 +56,7 @@ theorem exists_hom_to_stage_of_isLimit (G : CurveFamily B hZ)
         (BigAffineFppf.inclusion B integerBase hZ).map (c.π.app i) ≫ eqToHom hGi.symm := by
   have hlim := C1590Private.isLimitPreserving_curvesFiberedCategory B hZ
   let : (curvesFiberedCategory B hZ).val.p.IsFibered :=
-    (curvesFiberedCategory B hZ).2.isFibered
+    (curvesFiberedCategory B hZ).property.isFibered
   have := hlim I D c hc
   obtain ⟨i, ⟨Gi, hGi⟩, δ, hδ⟩ := Deformation.Artin.descentObj_of_essSurj
     (curvesFiberedCategory B hZ).val.p (D ⋙ BigAffineFppf.inclusion B integerBase hZ)
@@ -158,14 +158,14 @@ theorem exists_stage_totalMap_of_isLimit (i : I) (Fi Gi : CurveFamily B hZ)
   obtain ⟨εG, hεG, hεGc, keyG⟩ := Gi.exists_hom_pullback_totalIso_of_comp hGi hw
   refine ⟨k, s, hk, εF, εG, ?_, hεF, hεG, hεFc, hεGc, ?_⟩
   · apply ObjectProperty.hom_ext
-    show hk.hom ≫ ((Gi.ofBaseEq hGi).pullback (ι.map (D.map s))).toBaseYoneda =
+    change hk.hom ≫ ((Gi.ofBaseEq hGi).pullback (ι.map (D.map s))).toBaseYoneda =
       ((Fi.ofBaseEq hFi).pullback (ι.map (D.map s))).toBaseYoneda
     rw [hk_hom, Category.assoc, Category.assoc,
       ← Gi.pullbackTotalIsoOfEq_hom_fst hGi (ι.map (D.map s)), Iso.inv_hom_id_assoc, hv,
       Fi.pullbackTotalIsoOfEq_hom_fst]
   · apply ObjectProperty.hom_ext
     rw [ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.FullSubcategory.comp_hom, hk_hom,
-      ← cancel_mono eGk.hom]
+      ← Iso.cancel_iso_hom_right _ _ eGk]
     simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
     unfold coneBaseRestrict at hcomp
     rw [reassoc_of% keyF, hcomp, keyG]

@@ -81,36 +81,38 @@ theorem chartIdeal_eq_pow_of_forall_isAffine_hom
     (K I : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
     (hK : IsCartesianOnAffineCharts K.toSheafOfModules)
     (hI : IsCartesianOnAffineCharts I.toSheafOfModules) (n : ℕ)
-    (Uc : SmallEtale B S hS X.1) (hsurj : IsSurjective B S hS Uc.1.hom)
-    (h : ∀ A : SmallEtale B S hS X.1,
-      IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj A) →
+    (Uc : SmallEtale B S hS X.obj) (hsurj : IsSurjective B S hS Uc.obj.hom)
+    (h : ∀ A : SmallEtale B S hS X.obj,
+      IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj A) →
       (A ⟶ Uc) → chartIdeal B S hS X K A = chartIdeal B S hS X I A ^ n)
-    (A : SmallEtale B S hS X.1)
-    (hA : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj A)) :
+    (A : SmallEtale B S hS X.obj)
+    (hA : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj A)) :
     chartIdeal B S hS X K A = chartIdeal B S hS X I A ^ n := by
   classical
   obtain ⟨m, z, φ, hzaff, hzmem, -, het⟩ := SmallEtale.exists_finite_affine_etale_ofArrows_le
-    B S hS X.1 hA (SmallEtale.coversTop_of_isSurjective B S hS X.1 X.2 Uc hsurj A)
-  have _ : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj A)) :=
+    B S hS X.obj hA (SmallEtale.coversTop_of_isSurjective B S hS X.obj X.property Uc hsurj A)
+  have _ : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj A)) :=
     hA
   have _ : ∀ i, IsAffine ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS X.1).obj (z i))) := hzaff
+      ((SmallEtale.toOver B S hS X.obj).obj (z i))) := hzaff
   let _ : ∀ i, Algebra Γ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS X.1).obj A), ⊤)
-      Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj (z i)), ⊤) :=
+      ((SmallEtale.toOver B S hS X.obj).obj A), ⊤)
+      Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj (z i)), ⊤) :=
     fun i => ((BigFppfOver.toScheme B S hS).map
-      ((SmallEtale.toOver B S hS X.1).map (φ i))).appTop.hom.toAlgebra
+      ((SmallEtale.toOver B S hS X.obj).map (φ i))).appTop.hom.toAlgebra
   have hffΓ := _root_.AlgebraicGeometry.faithfullyFlat_pi_gamma_of_ofArrows_mem_fppfPrecoverage
-    (fun i => (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.1).map (φ i)))
+    (fun i => (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.obj).map (φ i)))
     (Scheme.etalePrecoverage_le_fppfPrecoverage _ het) fun _ => rfl
-  let _ : ∀ i, Algebra (chartRing B S hS X.1 X.2 A) (chartRing B S hS X.1 X.2 (z i)) :=
-    fun i => (chartRestrict (hF := X.2) (φ i)).toAlgebra
-  have _ : Module.FaithfullyFlat (chartRing B S hS X.1 X.2 A)
-      (∀ i, chartRing B S hS X.1 X.2 (z i)) := hffΓ
-  refine Ideal.eq_of_forall_map_eq (D := fun i => chartRing B S hS X.1 X.2 (z i)) fun i => ?_
+  let _ : ∀ i,
+      Algebra (chartRing B S hS X.obj X.property A) (chartRing B S hS X.obj X.property (z i)) :=
+    fun i => (chartRestrict (hF := X.property) (φ i)).toAlgebra
+  have _ : Module.FaithfullyFlat (chartRing B S hS X.obj X.property A)
+      (∀ i, chartRing B S hS X.obj X.property (z i)) := hffΓ
+  refine Ideal.eq_of_forall_map_eq (D :=
+      fun i => chartRing B S hS X.obj X.property (z i)) fun i => ?_
   obtain ⟨_, ⟨e⟩⟩ := hzmem i
-  show Ideal.map (chartRestrict (hF := X.2) (φ i)) (chartIdeal B S hS X K A) =
-    Ideal.map (chartRestrict (hF := X.2) (φ i)) (chartIdeal B S hS X I A ^ n)
+  change Ideal.map (chartRestrict (hF := X.property) (φ i)) (chartIdeal B S hS X K A) =
+    Ideal.map (chartRestrict (hF := X.property) (φ i)) (chartIdeal B S hS X I A ^ n)
   rw [chartIdeal_map_of_isCartesianOnAffineCharts B S hS X K hK hA (hzaff i) (φ i), Ideal.map_pow,
     chartIdeal_map_of_isCartesianOnAffineCharts B S hS X I hI hA (hzaff i) (φ i)]
   exact h (z i) (hzaff i) e
@@ -121,20 +123,20 @@ then on every étale chart `V` the kernel ideal sheaf of `N ×_X V ⟶ V` is the
 `Z ×_X V ⟶ V`: both are the sheaves of ideals that the defining ideal sheaves induce on `V`
 (`AlgebraicGeometry.Space.ker_rep_snd_eq_idealSheafDataOfChart`), and their ideals over an
 affine open of `V` are the defining ideals over the affine chart that open cuts out. -/
-theorem ker_eq_ker_sq_of_forall_isAffine (Z N : ClosedSubspaces B S hS X.1)
-    (h : ∀ A : SmallEtale B S hS X.1,
-      IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj A) →
+theorem ker_eq_ker_sq_of_forall_isAffine (Z N : ClosedSubspaces B S hS X.obj)
+    (h : ∀ A : SmallEtale B S hS X.obj,
+      IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj A) →
       chartIdeal B S hS X (definingIdealSheaf B S hS X N) A =
         chartIdeal B S hS X (definingIdealSheaf B S hS X Z) A ^ 2)
-    (V : SmallEtale B S hS X.1) :
-    ((BigFppfOver.toScheme B S hS).map (N.2.2.rep.snd V.1.hom)).ker =
-      ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd V.1.hom)).ker ^ 2 := by
+    (V : SmallEtale B S hS X.obj) :
+    ((BigFppfOver.toScheme B S hS).map (N.property.2.rep.snd V.obj.hom)).ker =
+      ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd V.obj.hom)).ker ^ 2 := by
   rw [ker_rep_snd_eq_idealSheafDataOfChart B S hS X N V,
     ker_rep_snd_eq_idealSheafDataOfChart B S hS X Z V]
   refine Scheme.IdealSheafData.ext (funext fun W => ?_)
   rw [Scheme.IdealSheafData.ideal_pow, Pi.pow_apply, ideal_idealSheafDataOfChart,
     ideal_idealSheafDataOfChart, openChartIdeal, openChartIdeal,
-    h (openChart B S hS X.1 V W.1) W.2, Ideal.map_pow]
+    h (openChart B S hS X.obj V W.val) W.property, Ideal.map_pow]
 
 /-- **The first order infinitesimal neighbourhood of a closed subspace exists**, in the
 chart-level description of [Stacks Project, Tag 05ZV]: for every closed subspace `Z` of an
@@ -147,11 +149,11 @@ because it is induced from `X`.  Its defining ideal is the square of that of `Z`
 charts over `U` by construction, hence on all affine charts by
 `AlgebraicGeometry.Space.chartIdeal_eq_pow_of_forall_isAffine_hom`, hence on all charts by
 `AlgebraicGeometry.Space.ker_eq_ker_sq_of_forall_isAffine`. -/
-theorem exists_ker_eq_ker_sq (Z : ClosedSubspaces B S hS X.1) :
-    ∃ N : ClosedSubspaces B S hS X.1, ∀ V : SmallEtale B S hS X.1,
-      ((BigFppfOver.toScheme B S hS).map (N.2.2.rep.snd V.1.hom)).ker =
-        ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd V.1.hom)).ker ^ 2 := by
-  obtain ⟨U, φ, hs, he⟩ := X.2.exists_atlas
+theorem exists_ker_eq_ker_sq (Z : ClosedSubspaces B S hS X.obj) :
+    ∃ N : ClosedSubspaces B S hS X.obj, ∀ V : SmallEtale B S hS X.obj,
+      ((BigFppfOver.toScheme B S hS).map (N.property.2.rep.snd V.obj.hom)).ker =
+        ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd V.obj.hom)).ker ^ 2 := by
+  obtain ⟨U, φ, hs, he⟩ := X.property.exists_atlas
   have hI := definingIdealSheaf_isCartesianOnAffineCharts B S hS X Z
   have hc := comap_idealSheafDataOfChart B S hS X _ hI (A := ⟨CostructuredArrow.mk φ, he⟩)
     (A' := ⟨CostructuredArrow.mk (yoneda.map (atlasRelationSource B S hS hs) ≫ φ),
@@ -166,13 +168,13 @@ theorem exists_ker_eq_ker_sq (Z : ClosedSubspaces B S hS X.1) :
     (chartIdeal_eq_pow_of_forall_isAffine_hom B S hS X _ _
       (definingIdealSheaf_isCartesianOnAffineCharts B S hS X _) hI 2
       ⟨CostructuredArrow.mk φ, he⟩
-      ((presheafSurjective_iff_isSurjective_yoneda B S hS X.1 X.2 U φ).1 hs)
+      ((presheafSurjective_iff_isSurjective_yoneda B S hS X.obj X.property U φ).1 hs)
       fun A hA m => ?_)⟩
   have hT : IsAffineOpen (⊤ : (chartScheme A).Opens) := @isAffineOpen_top _ hA
   have hker := (Scheme.IdealSheafData.ker_subschemeι_app (idealSheafDataOfChart B S hS X
     (definingIdealSheaf B S hS X Z) hI A) ⟨⊤, hT⟩).symm.trans
     (ker_appTop_subschemeι_idealSheafDataOfChart B S hS X _ hI A hA)
-  show definingIdealAt B S hS X ⟨_, hNc⟩ (op A) = _
+  change definingIdealAt B S hS X ⟨_, hNc⟩ (op A) = _
   rw [definingIdealAt_nthOrderInfinitesimalNeighbourhood B S hS hs he hJ 1 hNc A m,
     Stacks.IdealSheaf.comap_pow, comap_idealSheafDataOfChart]
   refine (Scheme.IdealSheafData.ker_subschemeι_app _ ⟨⊤, hT⟩).trans ?_

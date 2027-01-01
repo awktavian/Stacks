@@ -72,6 +72,19 @@ namespace AlgebraicGeometry.GroupoidInAlgebraicSpaces
 
 universe u
 
+/-- Pullbacks of presheaves on the big fppf site over `S`, given directly: instance search for
+them times out under Lean v4.35.0. -/
+local instance (priority := high) hasPullbacks_presheaf_groupoidObjectOfSpaces
+    {C : BigFppfSite.{u}} {S : Scheme.{u}} {hS : C.Contains S} :
+    HasPullbacks ((BigFppfOver C S hS)ᵒᵖ ⥤ Type u) :=
+  Limits.functorCategoryHasLimitsOfShape
+
+local instance (priority := high) hasPullback_presheaf_groupoidObjectOfSpaces
+    {C : BigFppfSite.{u}} {S : Scheme.{u}} {hS : C.Contains S}
+    {X Y Z : (BigFppfOver C S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  hasPullbacks_presheaf_groupoidObjectOfSpaces.has_limit _
+
 /-- **The composition of a groupoid in algebraic spaces, with the presheaf fibre product of its
 source and target named as the domain.**
 
@@ -110,7 +123,7 @@ theorem comp_app_pair {C : BigFppfSite.{u}} {S : Scheme.{u}} {hS : C.Contains S}
     refine Space.pullback_app_ext C hS G.source.hom G.target.hom T _ _ ?_ ?_
     · rw [Space.composableToPullback_fst_app, ha]
     · rw [Space.composableToPullback_snd_app, hb]
-  show G.comp.hom.app T (k.app T x) = G.comp.hom.app T
+  change G.comp.hom.app T (k.app T x) = G.comp.hom.app T
     ((composableToPullback G.source.hom G.target.hom).app T ⟨(a, b), hab⟩)
   rw [hq]
 
@@ -140,7 +153,7 @@ theorem comp_hom_comp_source_hom {C : BigFppfSite.{u}} {S : Scheme.{u}} {hS : C.
     compOnPairs G ≫ G.source.hom =
       pullback.snd G.source.hom G.target.hom ≫ G.source.hom := by
   ext T q
-  show G.source.hom.app T (G.comp.hom.app T q) =
+  change G.source.hom.app T (G.comp.hom.app T q) =
     G.source.hom.app T ((pullback.snd G.source.hom G.target.hom).app T q)
   rw [comp_app_eq_comp_app_fst_snd]
   exact (G.toGroupoidInFunctors.pointwiseData T).source_comp _ _
@@ -153,7 +166,7 @@ theorem comp_hom_comp_target_hom {C : BigFppfSite.{u}} {S : Scheme.{u}} {hS : C.
     compOnPairs G ≫ G.target.hom =
       pullback.fst G.source.hom G.target.hom ≫ G.target.hom := by
   ext T q
-  show G.target.hom.app T (G.comp.hom.app T q) =
+  change G.target.hom.app T (G.comp.hom.app T q) =
     G.target.hom.app T ((pullback.fst G.source.hom G.target.hom).app T q)
   rw [comp_app_eq_comp_app_fst_snd]
   exact (G.toGroupoidInFunctors.pointwiseData T).target_comp _ _

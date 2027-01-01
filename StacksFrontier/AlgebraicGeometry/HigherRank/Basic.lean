@@ -112,9 +112,9 @@ theorem isZero_stalk_pushforward_of_notMem_range {Z : Scheme.{u}} (i : Z ⟶ X)
     [IsClosedImmersion i] (H : Z.Modules) (x : X) (hx : x ∉ Set.range i.base) :
     IsZero (TopCat.Presheaf.stalk (C := Ab.{u})
       ((Scheme.Modules.pushforward i).obj H).val.presheaf x) := by
-  show IsZero (TopCat.Presheaf.stalk
+  change IsZero (TopCat.Presheaf.stalk
     ((closedInclusionPushforward (TopCat.of Z) (TopCat.of X) i.base).obj
-      ((SheafOfModules.toSheaf Z.ringCatSheaf).obj H)).1 x)
+      ((SheafOfModules.toSheaf Z.ringCatSheaf).obj H)).obj x)
   exact closedInclusion_pushforward_stalk_isZero_of_not_mem_range
     (TopCat.of Z) (TopCat.of X) i.base i.isClosedEmbedding
     ((SheafOfModules.toSheaf Z.ringCatSheaf).obj H) x hx
@@ -163,9 +163,9 @@ def HasIrreducibleHigherRankCriterion (X : Scheme.{u}) : Prop :=
         (∀ J : X.IdealSheafData, ξ ∉ J.support →
           ∃ G' : G.Submodule,
             G'.toSheafOfModules.IsCoherent ∧
-            (∀ (U : X.affineOpens) (s : Γ(G'.toSheafOfModules, U.1)),
-              (Scheme.Modules.Hom.app G'.ι U.1 s : Γ(G, U.1)) ∈
-                J.ideal U • (⊤ : Submodule Γ(X, U.1) Γ(G, U.1))) ∧
+            (∀ (U : X.affineOpens) (s : Γ(G'.toSheafOfModules, U.val)),
+              (Scheme.Modules.Hom.app G'.ι U.val s : Γ(G, U.val)) ∈
+                J.ideal U • (⊤ : Submodule Γ(X, U.val) Γ(G, U.val))) ∧
             Function.Surjective
               (((TopCat.Presheaf.stalkFunctor Ab ξ).map
                 (Scheme.Modules.Hom.mapPresheaf G'.ι)).hom) ∧
@@ -203,9 +203,9 @@ theorem property_higher_rank_of_criteria (X : Scheme.{u}) [IsNoetherian X]
           I.subschemeι (genericPoint I.subscheme) ∉ J.support →
           ∃ G' : G.Submodule,
             G'.toSheafOfModules.IsCoherent ∧
-            (∀ (U : X.affineOpens) (s : Γ(G'.toSheafOfModules, U.1)),
-              (Scheme.Modules.Hom.app G'.ι U.1 s : Γ(G, U.1)) ∈
-                J.ideal U • (⊤ : Submodule Γ(X, U.1) Γ(G, U.1))) ∧
+            (∀ (U : X.affineOpens) (s : Γ(G'.toSheafOfModules, U.val)),
+              (Scheme.Modules.Hom.app G'.ι U.val s : Γ(G, U.val)) ∈
+                J.ideal U • (⊤ : Submodule Γ(X, U.val) Γ(G, U.val))) ∧
             Function.Surjective
               (((TopCat.Presheaf.stalkFunctor Ab
                 (I.subschemeι (genericPoint I.subscheme))).map

@@ -230,7 +230,7 @@ theorem isIso_whiskerLeft_derivedPushforwardUnit :
         (ComplexShape.up ℤ)).app M)).2
       (AnyModel.isIso_derivedPushforwardUnit_app_of_isAffineHom.{w} f
         (((SheafOfModules.isQuasicoherent X.ringCatSheaf).ι.mapHomologicalComplex
-          (ComplexShape.up ℤ)).obj M) (fun n => (M.X n).2))
+          (ComplexShape.up ℤ)).obj M) (fun n => (M.X n).property))
   exact NatIso.isIso_of_isIso_app _
 
 variable [HasDerivedCategory.{w} (SheafOfModules.isQuasicoherent X.ringCatSheaf).FullSubcategory]

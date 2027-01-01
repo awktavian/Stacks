@@ -108,6 +108,10 @@ family of universes in which étale cohomology of such a scheme is computed.
 * [Stacks Project, Tag 0959](https://stacks.math.columbia.edu/tag/0959)
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Abelian

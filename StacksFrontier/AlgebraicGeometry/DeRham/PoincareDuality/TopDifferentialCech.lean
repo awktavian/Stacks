@@ -121,7 +121,7 @@ theorem rightDerived_toSheaf_map_eq_zero_iff {F G : SheafOfModules.{u} (ringShea
   · exact (forget₂ (ModuleCat.{u} ((ringSheaf O).obj.obj (op ⊤))) AddCommGrpCat.{u}).map_injective
       ((Stacks.Cohomology.TopDegree.map_eq_zero_of_natIso e.symm f h).trans (Functor.map_zero
         (forget₂ (ModuleCat.{u} ((ringSheaf O).obj.obj (op ⊤))) AddCommGrpCat.{u}) _ _).symm)
-  · show (forget₂ (ModuleCat.{u} ((ringSheaf O).obj.obj (op ⊤))) AddCommGrpCat.{u}).map
+  · change (forget₂ (ModuleCat.{u} ((ringSheaf O).obj.obj (op ⊤))) AddCommGrpCat.{u}).map
       (hypercohomologyMap O (singlePlusMapAt O f 0) (n : ℤ)) = 0
     rw [h, Functor.map_zero]
 
@@ -160,7 +160,7 @@ theorem isZero_rightDerived_singlePlus_restrictScalars (M : Z.Modules) [M.IsQuas
     (haff : ∀ (r : ℕ) (s : Fin (r + 1) → I), AlgebraicGeometry.IsAffineOpen (⨅ k, U (s k)))
     (q : ℤ) (r : ℕ) (s : Fin (r + 1) → I) (m : ℕ) (hm : 0 < m) :
     IsZero (((SheafOfModules.evaluation (ringSheaf A) (op (⨅ k, U (s k)))).rightDerived m).obj
-      ((singlePlus A ((SheafOfModules.restrictScalars α).obj M) 0).1.X q)) := by
+      ((singlePlus A ((SheafOfModules.restrictScalars α).obj M) 0).obj.X q)) := by
   by_cases hq : q = 0
   · subst hq
     exact (isZero_rightDerived_evaluation_restrictScalars A α M _ (haff r s) m hm).of_iso

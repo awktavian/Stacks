@@ -183,7 +183,7 @@ theorem isIso_unit_app_terminal_of_isIso_comparison
     hb.from _
   have hg : IsIso g := ⟨⟨terminal.from _, terminalIsTerminal.hom_ext _ _, hb.hom_ext _ _⟩⟩
   have hmap : IsIso (smallEtaleGlobalSectionsMapAt.{u, 0} i g G) := by
-    rw [← (globalSectionsSmallEtaleInverseImageComparison.{u, 0} i).2 G g]
+    rw [← (globalSectionsSmallEtaleInverseImageComparison.{u, 0} i).property G g]
     infer_instance
   let L := (smallEtaleBaseChange i).op.leftKanExtension G.obj
   have hnat := (toSheafify Z.smallEtaleTopology L).naturality g.op

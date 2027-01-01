@@ -139,7 +139,7 @@ theorem idealSheafPow_eq_idealPow (X : AlgebraicSpaces B S hS)
   refine SheafOfModules.idealSheaf_ext fun V => le_antisymm (fun x hx => ?_) (fun x hx => ?_)
   · exact Stacks.SheafOfModules.mem_sheafifySubmodule_of_mem hx fun _ _ hf => hf
   · obtain ⟨T, hT, hmem⟩ := Stacks.SheafOfModules.mem_sheafifySubmodule_iff.1 hx
-    exact (SmallEtale.topology B S hS X.1).superset_covering (fun _ f hf => hmem f hf) hT
+    exact (SmallEtale.topology B S hS X.obj).superset_covering (fun _ f hf => hmem f hf) hT
 
 /-! ### Products of local sections of the powers -/
 
@@ -149,7 +149,7 @@ theorem idealSheafPow_eq_idealPow (X : AlgebraicSpaces B S hS)
 `AlgebraicGeometry.Space.structureRingSheaf_mul_comm`. -/
 theorem mul_mem_idealAt_idealSheafPow_add (X : AlgebraicSpaces B S hS)
     (I : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule) (n m : ℕ)
-    {V : (SmallEtale B S hS X.1)ᵒᵖ}
+    {V : (SmallEtale B S hS X.obj)ᵒᵖ}
     {x y : ToType ((structureRingSheaf B S hS X).obj.obj V)}
     (hx : x ∈ SheafOfModules.idealAt (SheafOfModules.idealSheafPow I n) V)
     (hy : y ∈ SheafOfModules.idealAt (SheafOfModules.idealSheafPow I m) V) :
@@ -199,7 +199,7 @@ morphism `π : Y ⟶ X` of algebraic spaces, as an `𝒪_X`-module: the power re
 modules and pushed forward along `AlgebraicGeometry.Space.modulePushforward`. -/
 noncomputable abbrev idealSheafPowPushforward {X Y : AlgebraicSpaces B S hS} (π : Y ⟶ X)
     (I : (SheafOfModules.unit (structureRingSheaf B S hS Y)).Submodule) (n : ℕ) :
-    Modules.{u, u} B S hS X.1 X.2 :=
+    Modules.{u, u} B S hS X.obj X.property :=
   (modulePushforward B S hS π).obj (SheafOfModules.idealSheafPow I n).toSheafOfModules
 
 /-- The direct image of the first power is the direct image of the sheaf of ideals itself. -/

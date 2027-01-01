@@ -26,8 +26,9 @@ This file records that computation in the form its consumers need: the inclusion
 
 The converse — that a section of `M` annihilated by `α` comes from a section of `kernel α` — is
 `Stacks.SheafOfModules.exists_kernel_section`, which lives in
-`StacksFrontier.Algebra.Category.ModuleCat.Sheaf.StalkFreeCover` and is stated there for an arbitrary
-morphism of sheaves of modules. It is re-exported by the import above rather than restated here.
+`StacksFrontier.Algebra.Category.ModuleCat.Sheaf.StalkFreeCover` and is stated there for an
+arbitrary morphism of sheaves of modules. It is re-exported by the import above rather than restated
+here.
 
 ## Implementation notes
 
@@ -81,7 +82,7 @@ inclusion of the kernel: it sends an element of the kernel submodule to the sect
 lemma kernelSectionsIso_inv_ι
     (x : LinearMap.ker ((_root_.SheafOfModules.evaluation.{w} R V).map α).hom) :
     (_root_.SheafOfModules.evaluation.{w} R V).map (kernel.ι α)
-        ((kernelSectionsIso α V).inv x) = x.1 := by
+        ((kernelSectionsIso α V).inv x) = x.val := by
   rw [kernelSectionsIso, Iso.trans_inv, ModuleCat.comp_apply, ← ModuleCat.comp_apply,
     PreservesKernel.iso_inv_ι]
   exact ModuleCat.kernelIsoKer_inv_kernel_ι_apply _ x

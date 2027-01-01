@@ -75,28 +75,28 @@ variable {J : Type u} [SmallCategory J]
 the inverses of the components are compatible, a ring homomorphism carrying the inverse of a
 unit to the inverse of its image. -/
 theorem isUnit_of_isLimit {F : J ⥤ TopCommRingCat.{u}} {c : Cone F} (hc : IsLimit c)
-    (x : c.pt.α) (h : ∀ j, IsUnit ((c.π.app j).1 x)) : IsUnit x := by
+    (x : c.pt.α) (h : ∀ j, IsUnit ((c.π.app j).val x)) : IsUnit x := by
   classical
   let e : c.pt ≅ TopCommRingCat.of (limitSubring F) :=
     hc.conePointUniqueUpToIso (limitConeIsLimit F)
-  have hcomp : ∀ j, ((limitCone F).π.app j).1 (e.hom.1 x) = (c.π.app j).1 x := fun j =>
-    congrArg (fun g : c.pt ⟶ F.obj j => g.1 x)
+  have hcomp : ∀ j, ((limitCone F).π.app j).val (e.hom.val x) = (c.π.app j).val x := fun j =>
+    congrArg (fun g : c.pt ⟶ F.obj j => g.val x)
       (hc.conePointUniqueUpToIso_hom_comp (limitConeIsLimit F) j)
-  set y : limitSubring F := e.hom.1 x
-  have hyj : ∀ j, IsUnit (y.1 j) := fun j => by
+  set y : limitSubring F := e.hom.val x
+  have hyj : ∀ j, IsUnit (y.val j) := fun j => by
     have := h j
     rwa [← hcomp j] at this
   set z : (j : J) → (F.obj j).α := fun j => (((hyj j).unit⁻¹ : (F.obj j).αˣ) : (F.obj j).α)
-  have hmul : ∀ j, y.1 j * z j = 1 := fun j => (hyj j).mul_val_inv
+  have hmul : ∀ j, y.val j * z j = 1 := fun j => (hyj j).mul_val_inv
   have hzmem : z ∈ limitSubring F := by
     intro j k f
-    have hyk : (F.map f).1 (y.1 j) = y.1 k := y.2 f
-    have h1 : y.1 k * (F.map f).1 (z j) = 1 := by
+    have hyk : (F.map f).val (y.val j) = y.val k := y.property f
+    have h1 : y.val k * (F.map f).val (z j) = 1 := by
       rw [← hyk, ← map_mul, hmul j, map_one]
     exact (left_inv_eq_right_inv ((mul_comm _ _).trans (hmul k)) h1).symm
-  have hinv : e.inv.1 y = x :=
-    congrArg (fun g : c.pt ⟶ c.pt => g.1 x) e.hom_inv_id
-  exact hinv ▸ RingHom.isUnit_map e.inv.1
+  have hinv : e.inv.val y = x :=
+    congrArg (fun g : c.pt ⟶ c.pt => g.val x) e.hom_inv_id
+  exact hinv ▸ RingHom.isUnit_map e.inv.val
     (IsUnit.of_mul_eq_one (⟨z, hzmem⟩ : limitSubring F) (Subtype.ext (funext hmul)))
 
 end TopCommRingCat
@@ -116,11 +116,12 @@ contains `I`, so it lies in the image of `Spec (A/I) → Spec A`. -/
 theorem surjective_spfOfQuotientOn (I : SpfIndex A P) :
     Function.Surjective (spfOfQuotientOn A I) := by
   intro x
-  have hrange : x.1 ∈ Set.range (PrimeSpectrum.comap (Ideal.Quotient.mk I.1)) := by
+  have hrange : x.val ∈ Set.range (PrimeSpectrum.comap (Ideal.Quotient.mk I.val)) := by
     rw [range_comap_of_surjective _ _ Ideal.Quotient.mk_surjective,
       PrimeSpectrum.mem_zeroLocus, Ideal.mk_ker]
     exact SetLike.coe_subset_coe.2
-      ((mem_openPrimes_iff_le_of_isWeakIdealOfDefinition A I.isWeakIdealOfDefinition x.1).1 x.2)
+      ((mem_openPrimes_iff_le_of_isWeakIdealOfDefinition A I.isWeakIdealOfDefinition x.val).1
+          x.property)
   obtain ⟨q, hq⟩ := hrange
   exact ⟨q, Subtype.ext hq⟩
 
@@ -221,7 +222,7 @@ The ideals-of-definition case of `spfComponentHomOn`. -/
 
 /-- For ideals of definition `I ⊆ J` the morphism `Spec (A/J) → (Spf A, 𝒪_I)` of presheafed
 spaces of rings whose comparison map is the transition map of the inverse system. -/
-noncomputable def spfTransitionHomOn {I J : SpfIndex A P} (h : I.1 ≤ J.1) :
+noncomputable def spfTransitionHomOn {I J : SpfIndex A P} (h : I.val ≤ J.val) :
     (Spec (spfQuotientOn A J)).toPresheafedSpace ⟶ spfComponentSpaceOn A I :=
   (Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h))).toLRSHom.toHom ≫ spfComponentHomOn A I
 
@@ -229,14 +230,14 @@ noncomputable def spfTransitionHomOn {I J : SpfIndex A P} (h : I.1 ≤ J.1) :
 spaces of rings whose comparison map is the transition map of the inverse system.
 
 The ideals-of-definition case of `spfTransitionHomOn`. -/
-@[reducible] noncomputable def spfTransitionHom {I J : IdealsOfDefinition A} (h : I.1 ≤ J.1) :
+@[reducible] noncomputable def spfTransitionHom {I J : IdealsOfDefinition A} (h : I.val ≤ J.val) :
     (Spec (spfQuotient A J)).toPresheafedSpace ⟶ spfComponentSpace A I :=
   spfTransitionHomOn (A := A) (P := IsIdealOfDefinition) (I := I) (J := J) (h := h)
 
 /-- The stalk map of `AlgebraicGeometry.spfTransitionHomOn` is the stalk map of the transition map
 of the inverse system, followed by the comparison of the stalks of `𝒪_J` with those of
 `Spec (A/J)`. -/
-theorem stalkMap_spfTransitionHomOn {I J : SpfIndex A P} (h : I.1 ≤ J.1)
+theorem stalkMap_spfTransitionHomOn {I J : SpfIndex A P} (h : I.val ≤ J.val)
     (q : Spec (spfQuotientOn A J)) :
     (spfTransitionHomOn A h).stalkMap q =
       (TopCat.Presheaf.stalkFunctor CommRingCat.{u} (spfOfQuotientOn A J q)).map
@@ -249,7 +250,7 @@ of the inverse system, followed by the comparison of the stalks of `𝒪_J` with
 `Spec (A/J)`.
 
 The ideals-of-definition case of `stalkMap_spfTransitionHomOn`. -/
-theorem stalkMap_spfTransitionHom {I J : IdealsOfDefinition A} (h : I.1 ≤ J.1)
+theorem stalkMap_spfTransitionHom {I J : IdealsOfDefinition A} (h : I.val ≤ J.val)
     (q : Spec (spfQuotient A J)) :
     (spfTransitionHom A h).stalkMap q =
       (TopCat.Presheaf.stalkFunctor CommRingCat.{u} (spfOfQuotient A J q)).map
@@ -290,7 +291,7 @@ instance isLocalHom_stalkMap_spfComponentHom (I : IdealsOfDefinition A)
 /-- The transition map `𝒪_I → 𝒪_J` of the inverse system defining `𝒪_{Spf A}` is a local
 homomorphism on stalks: it is induced by the morphism of schemes
 `Spec (A/J) → Spec (A/I)`. -/
-theorem isLocalHom_stalkFunctor_map_spfTransitionOn {I J : SpfIndex A P} (h : I.1 ≤ J.1)
+theorem isLocalHom_stalkFunctor_map_spfTransitionOn {I J : SpfIndex A P} (h : I.val ≤ J.val)
     (x : spfSpace A) :
     IsLocalHom
       ((TopCat.Presheaf.stalkFunctor CommRingCat.{u} x).map (spfTransitionOn A h)).hom := by
@@ -313,7 +314,7 @@ homomorphism on stalks: it is induced by the morphism of schemes
 `Spec (A/J) → Spec (A/I)`.
 
 The ideals-of-definition case of `isLocalHom_stalkFunctor_map_spfTransitionOn`. -/
-theorem isLocalHom_stalkFunctor_map_spfTransition {I J : IdealsOfDefinition A} (h : I.1 ≤ J.1)
+theorem isLocalHom_stalkFunctor_map_spfTransition {I J : IdealsOfDefinition A} (h : I.val ≤ J.val)
     (x : spfSpace A) :
     IsLocalHom ((TopCat.Presheaf.stalkFunctor CommRingCat.{u} x).map (spfTransition A h)).hom :=
   isLocalHom_stalkFunctor_map_spfTransitionOn (A := A) (P := IsIdealOfDefinition) (I := I)
@@ -352,32 +353,32 @@ The ideals-of-definition case of `spfProjectionOn`. -/
 
 /-- The projections of `𝒪_{Spf A}` are compatible with the transition maps of the inverse
 system. -/
-theorem spfProjectionOn_app_spfTransitionOn_app {I J : SpfIndex A P} (h : I.1 ≤ J.1)
+theorem spfProjectionOn_app_spfTransitionOn_app {I J : SpfIndex A P} (h : I.val ≤ J.val)
     (U : (Opens (spfSpace A))ᵒᵖ) (s : ((spfPresheafOn A P).obj U).α) :
-    (spfTransitionOn A h).app U (((spfProjectionOn A I).app U).1 s) =
-      ((spfProjectionOn A J).app U).1 s :=
-  congrArg (fun k : spfPresheafOn A P ⟶ pseudoDiscrete (spfComponentOn A J) => (k.app U).1 s)
+    (spfTransitionOn A h).app U (((spfProjectionOn A I).app U).val s) =
+      ((spfProjectionOn A J).app U).val s :=
+  congrArg (fun k : spfPresheafOn A P ⟶ pseudoDiscrete (spfComponentOn A J) => (k.app U).val s)
     (limit.w (spfDiagramOn A P ⋙ pseudoDiscreteFunctor) (homOfLE h))
 
 /-- The projections of `𝒪_{Spf A}` are compatible with the transition maps of the inverse
 system.
 
 The ideals-of-definition case of `spfProjectionOn_app_spfTransitionOn_app`. -/
-theorem spfProjection_app_spfTransition_app {I J : IdealsOfDefinition A} (h : I.1 ≤ J.1)
+theorem spfProjection_app_spfTransition_app {I J : IdealsOfDefinition A} (h : I.val ≤ J.val)
     (U : (Opens (spfSpace A))ᵒᵖ) (s : ((spfPresheaf A).obj U).α) :
-    (spfTransition A h).app U (((spfProjection A I).app U).1 s) =
-      ((spfProjection A J).app U).1 s :=
+    (spfTransition A h).app U (((spfProjection A I).app U).val s) =
+      ((spfProjection A J).app U).val s :=
   spfProjectionOn_app_spfTransitionOn_app (A := A) (P := IsIdealOfDefinition) (I := I) (J := J)
     (h := h) (U := U) (s := s)
 
 /-- The transition maps of the inverse system carry the germ of one component of a section of
 `𝒪_{Spf A}` to the germ of the other. -/
-theorem stalkFunctor_map_spfTransitionOn_germ {I J : SpfIndex A P} (h : I.1 ≤ J.1)
+theorem stalkFunctor_map_spfTransitionOn_germ {I J : SpfIndex A P} (h : I.val ≤ J.val)
     {U : Opens (spfSpace A)} (s : ((spfPresheafOn A P).obj (op U)).α) {y : spfSpace A}
     (hy : y ∈ U) :
     (TopCat.Presheaf.stalkFunctor CommRingCat.{u} y).map (spfTransitionOn A h)
-        ((spfComponentOn A I).germ U y hy (((spfProjectionOn A I).app (op U)).1 s)) =
-      (spfComponentOn A J).germ U y hy (((spfProjectionOn A J).app (op U)).1 s) :=
+        ((spfComponentOn A I).germ U y hy (((spfProjectionOn A I).app (op U)).val s)) =
+      (spfComponentOn A J).germ U y hy (((spfProjectionOn A J).app (op U)).val s) :=
   (TopCat.Presheaf.stalkFunctor_map_germ_apply U y hy (spfTransitionOn A h) _).trans
     (congrArg ((spfComponentOn A J).germ U y hy)
       (spfProjectionOn_app_spfTransitionOn_app A h (op U) s))
@@ -387,10 +388,10 @@ every other component. -/
 theorem isUnit_germ_spfProjectionOn_of_isUnit {μ : SpfIndex A P} (lam : SpfIndex A P)
     {U : Opens (spfSpace A)} (s : ((spfPresheafOn A P).obj (op U)).α) {y : spfSpace A}
     (hy : y ∈ U)
-    (h : IsUnit ((spfComponentOn A μ).germ U y hy (((spfProjectionOn A μ).app (op U)).1 s))) :
-    IsUnit ((spfComponentOn A lam).germ U y hy (((spfProjectionOn A lam).app (op U)).1 s)) := by
-  have hnl : (spfIndexMeet A lam μ).1 ≤ lam.1 := inf_le_left
-  have hnm : (spfIndexMeet A lam μ).1 ≤ μ.1 := inf_le_right
+    (h : IsUnit ((spfComponentOn A μ).germ U y hy (((spfProjectionOn A μ).app (op U)).val s))) :
+    IsUnit ((spfComponentOn A lam).germ U y hy (((spfProjectionOn A lam).app (op U)).val s)) := by
+  have hnl : (spfIndexMeet A lam μ).val ≤ lam.val := inf_le_left
+  have hnm : (spfIndexMeet A lam μ).val ≤ μ.val := inf_le_right
   rw [← stalkFunctor_map_spfTransitionOn_germ A hnm] at h
   rw [← stalkFunctor_map_spfTransitionOn_germ A hnl]
   exact RingHom.isUnit_map _
@@ -402,14 +403,14 @@ there every other component is invertible too, because any two ideals of definit
 third one and the transition maps reflect units. -/
 theorem isLocalHom_spfProjectionOn_stalk (μ : SpfIndex A P) (x : spfSpace A) :
     IsLocalHom
-      ((TopCat.Presheaf.stalkFunctor TopCommRingCat.{u} x).map (spfProjectionOn A μ)).1 := by
+      ((TopCat.Presheaf.stalkFunctor TopCommRingCat.{u} x).map (spfProjectionOn A μ)).val := by
   have : PreservesFilteredColimits (forget TopCommRingCat.{u}) :=
     (HasForget₂.forget_comp (C := TopCommRingCat.{u}) (D := CommRingCat.{u})) ▸
       (inferInstance : PreservesFilteredColimits
         (forget₂ TopCommRingCat.{u} CommRingCat.{u} ⋙ forget CommRingCat.{u}))
   refine ⟨fun a ha => ?_⟩
   obtain ⟨U, hxU, s, rfl⟩ := (spfPresheafOn A P).exists_germ_eq a
-  set sμ : (spfComponentOn A μ).obj (op U) := ((spfProjectionOn A μ).app (op U)).1 s
+  set sμ : (spfComponentOn A μ).obj (op U) := ((spfProjectionOn A μ).app (op U)).val s
   have haP : IsUnit ((pseudoDiscrete (spfComponentOn A μ)).germ U x hxU sμ) :=
     TopCat.Presheaf.stalkFunctor_map_germ_apply (C := TopCommRingCat.{u}) U x hxU
       (spfProjectionOn A μ) s ▸ ha
@@ -428,19 +429,19 @@ theorem isLocalHom_spfProjectionOn_stalk (μ : SpfIndex A P) (x : spfSpace A) :
       (RingedSpace.mem_basicOpen (spfComponentRingedSpaceOn A μ) sμ x hxU).2 haC,
       fun y hy => (RingedSpace.mem_basicOpen (spfComponentRingedSpaceOn A μ) sμ y _).1 hy⟩
   set res : ((spfPresheafOn A P).obj (op V)).α :=
-    ((spfPresheafOn A P).map (homOfLE hVU).op).1 s
+    ((spfPresheafOn A P).map (homOfLE hVU).op).val s
   have hcomponent : ∀ lam : SpfIndex A P,
-      IsUnit (((spfProjectionOn A lam).app (op V)).1 res) := by
+      IsUnit (((spfProjectionOn A lam).app (op V)).val res) := by
     intro lam
-    have hslres : ((spfProjectionOn A lam).app (op V)).1 res =
-        (spfComponentOn A lam).map (homOfLE hVU).op (((spfProjectionOn A lam).app (op U)).1 s) :=
+    have hslres : ((spfProjectionOn A lam).app (op V)).val res =
+        (spfComponentOn A lam).map (homOfLE hVU).op (((spfProjectionOn A lam).app (op U)).val s) :=
       congrArg (fun k : (spfPresheafOn A P).obj (op U) ⟶
-          (pseudoDiscrete (spfComponentOn A lam)).obj (op V) => k.1 s)
+          (pseudoDiscrete (spfComponentOn A lam)).obj (op V) => k.val s)
         ((spfProjectionOn A lam).naturality (homOfLE hVU).op)
     rw [hslres]
     refine RingedSpace.isUnit_of_isUnit_germ (spfComponentRingedSpaceOn A lam) V _ fun y hy => ?_
     exact cast (congrArg IsUnit ((spfComponentOn A lam).germ_res_apply (homOfLE hVU) y hy
-      (((spfProjectionOn A lam).app (op U)).1 s))).symm
+      (((spfProjectionOn A lam).app (op U)).val s))).symm
       (isUnit_germ_spfProjectionOn_of_isUnit A lam s (hVU hy) (hVmem y hy))
   have hunitV : IsUnit res :=
     TopCommRingCat.isUnit_of_isLimit
@@ -449,7 +450,7 @@ theorem isLocalHom_spfProjectionOn_stalk (μ : SpfIndex A P) (x : spfSpace A) :
   have hgerm : (spfPresheafOn A P).germ U x hxU s = (spfPresheafOn A P).germ V x hxV res :=
     ((spfPresheafOn A P).germ_res_apply (homOfLE hVU) x hxV s).symm
   rw [hgerm]
-  exact RingHom.isUnit_map ((spfPresheafOn A P).germ V x hxV).1 hunitV
+  exact RingHom.isUnit_map ((spfPresheafOn A P).germ V x hxV).val hunitV
 
 /-- A germ of `𝒪_{Spf A}` is invertible as soon as its image in one term `𝒪_λ` of the inverse
 system is: the component in which it is invertible is invertible on a whole neighbourhood, and
@@ -458,7 +459,7 @@ third one and the transition maps reflect units.
 
 The ideals-of-definition case of `isLocalHom_spfProjectionOn_stalk`. -/
 theorem isLocalHom_spfProjection_stalk (μ : IdealsOfDefinition A) (x : spfSpace A) :
-    IsLocalHom ((TopCat.Presheaf.stalkFunctor TopCommRingCat.{u} x).map (spfProjection A μ)).1 :=
+    IsLocalHom ((TopCat.Presheaf.stalkFunctor TopCommRingCat.{u} x).map (spfProjection A μ)).val :=
   isLocalHom_spfProjectionOn_stalk (A := A) (P := IsIdealOfDefinition) (μ := μ) (x := x)
 
 /-- **Deferred by the source** ("At this point one should check several things"): the stalks of
@@ -470,7 +471,7 @@ theorem isLocalRing_stalk_spfPresheafOn (μ : SpfIndex A P) (x : spfSpace A) :
   have : IsLocalRing ((pseudoDiscrete (spfComponentOn A μ)).stalk x).α :=
     isLocalRing_stalk_pseudoDiscrete (spfComponentOn A μ) x
   let θ : ((spfPresheafOn A P).stalk x).α →+* ((pseudoDiscrete (spfComponentOn A μ)).stalk x).α :=
-    ((TopCat.Presheaf.stalkFunctor TopCommRingCat.{u} x).map (spfProjectionOn A μ)).1
+    ((TopCat.Presheaf.stalkFunctor TopCommRingCat.{u} x).map (spfProjectionOn A μ)).val
   have : IsLocalHom θ := isLocalHom_spfProjectionOn_stalk A μ x
   exact θ.domain_isLocalRing
 

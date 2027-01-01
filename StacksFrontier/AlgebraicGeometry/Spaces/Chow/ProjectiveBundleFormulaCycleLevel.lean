@@ -345,10 +345,10 @@ theorem flatPullbackMap_flatPullbackMap_eq_cycleGroupRestrict (m m' : ℤ) (h : 
     sq.flip n hflat hrel
   rw [← flatPullbackMap_eq_cycleGroupRestrict_of_isOpenImmersion D sX hX sU hU hj hjB hjf.1 hjf.2]
   refine Subtype.ext ?_
-  have h1 := congrArg (fun φ => (φ α).1)
+  have h1 := congrArg (fun φ => (φ α).val)
     (flatPullbackMap_comp D sPU hPU sP hP sX hX j' π hj'B hπB 0 n hj'f.2.1 hj'f.2.2 hflat hrel m
       (m + n) (by push_cast; ring))
-  have h2 := congrArg (fun φ => (φ α).1)
+  have h2 := congrArg (fun φ => (φ α).val)
     (flatPullbackMap_comp D sPU hPU sU hU sX hX πU j hπUB hjB n 0 hπUf.2.1 hπUf.2.2 hjf.1 hjf.2 m
       (m + n) (by push_cast; ring))
   simp only [AddMonoidHom.comp_apply] at h1 h2

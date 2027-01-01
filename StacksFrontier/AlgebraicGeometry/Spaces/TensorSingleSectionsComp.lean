@@ -33,6 +33,10 @@ by instantiation.
 * `AlgebraicGeometry.Space.tensorSingleSectionsNatTrans_comp`.
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory
@@ -41,9 +45,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance] HasDerivedCategory.standard
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
@@ -63,8 +64,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (representedAffineCommRingCatHom B S hS gt).hom.comp
       (representedAffineCommRingCatHom B S hS g₁).hom)
   (hi₁ : IsAffineHom B S hS i₁.hom) (hi₀ : IsAffineHom B S hS i₀.hom)
-  (F : Modules.{u, u} B S hS X₀.1 X₀.2) (hF : F.IsQuasicoherentOnSite)
-  (F₁ : Modules.{u, u} B S hS X₁.1 X₁.2) (hF₁ : F₁.IsQuasicoherentOnSite)
+  (F : Modules.{u, u} B S hS X₀.obj X₀.property) (hF : F.IsQuasicoherentOnSite)
+  (F₁ : Modules.{u, u} B S hS X₁.obj X₁.property) (hF₁ : F₁.IsQuasicoherentOnSite)
   (a : F₁ ⟶ (modulePushforward B S hS t).obj F)
 
 /-- **`ψ_i : RΓ_R(X, E ⊗^𝐋 (i_*F)[0]) ⟶ RΓ_{R₀}(X₀, Li^*E ⊗^𝐋 F[0])`**, natural in `E`, for an

@@ -80,22 +80,22 @@ condition (2) of Sites, Definition 00WV for `AlgebraicGeometry.overToSlice`. -/
 public theorem overStandardCoverings_comparison :
     ∀ {U : Over (base B S hS)}
       (E : { E : PreZeroHypercover.{u} U // E.sieve₀ ∈ overTopology τ B S hS U })
-      (hE : E ∈ overStandardCoverings τ B S hS U) (p : ℕ) (i : Fin (p + 1) → E.1.I₀),
-        letI : ∀ (q : ℕ) (j : Fin (q + 1) → E.1.I₀),
-          HasProduct (fun a ↦ Over.mk (E.1.f (j a))) :=
+      (hE : E ∈ overStandardCoverings τ B S hS U) (p : ℕ) (i : Fin (p + 1) → E.val.I₀),
+        letI : ∀ (q : ℕ) (j : Fin (q + 1) → E.val.I₀),
+          HasProduct (fun a ↦ Over.mk (E.val.f (j a))) :=
             overStandardCoverings_hasProducts τ B S hS E hE
-        letI : ∀ (q : ℕ) (j : Fin (q + 1) → (E.1.map (overToSlice τ B S hS)).I₀),
-          HasProduct (fun a ↦ Over.mk ((E.1.map (overToSlice τ B S hS)).f (j a))) :=
+        letI : ∀ (q : ℕ) (j : Fin (q + 1) → (E.val.map (overToSlice τ B S hS)).I₀),
+          HasProduct (fun a ↦ Over.mk ((E.val.map (overToSlice τ B S hS)).f (j a))) :=
             overStandardCoverings_hasImageProducts τ B S hS E hE
-        IsIso (Stacks.CechSite.cechProductMapOfFunctor (overToSlice τ B S hS) E.1 p i) := by
+        IsIso (Stacks.CechSite.cechProductMapOfFunctor (overToSlice τ B S hS) E.val p i) := by
   intro U E hE p i
   let := overStandardCoverings_hasProducts τ B S hS E hE
   let := overStandardCoverings_hasImageProducts τ B S hS E hE
-  let : PreservesLimit (Discrete.functor (fun a ↦ Over.mk (E.1.f (i a))))
+  let : PreservesLimit (Discrete.functor (fun a ↦ Over.mk (E.val.f (i a))))
       (Over.post (X := U) (overToSlice τ B S hS)) :=
-    Stacks.Sites.preservesLimit_fibreProducts_overPost (overToSlice τ B S hS) E.1
+    Stacks.Sites.preservesLimit_fibreProducts_overPost (overToSlice τ B S hS) E.val
       (fun _ _ _ ↦ inferInstance) (fun _ _ _ ↦ inferInstance) p i
-  exact Stacks.CechSite.isIso_cechProductMapOfFunctor (overToSlice τ B S hS) E.1 p i
+  exact Stacks.CechSite.isIso_cechProductMapOfFunctor (overToSlice τ B S hS) E.val p i
 
 end AlgebraicGeometry
 

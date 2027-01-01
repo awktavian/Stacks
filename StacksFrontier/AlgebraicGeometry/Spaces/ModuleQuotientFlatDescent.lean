@@ -50,7 +50,7 @@ attribute [local instance 10000] smallEtaleModulesAbelian
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {Z : AlgebraicSpaces B S hS} {I : Type*} {Z' : I → AlgebraicSpaces B S hS}
-    {M F₁ F₂ : Modules.{u, u} B S hS Z.1 Z.2}
+    {M F₁ F₂ : Modules.{u, u} B S hS Z.obj Z.property}
 
 /-- The inverse image of the composite `ker(χ₁) ⟶ M ⟶ F₂` through a factorization of the inverse
 image of `χ₂` through that of `χ₁`. -/
@@ -74,7 +74,7 @@ private theorem modulePullback_map_kernel_ι_comp_self {Y : AlgebraicSpaces B S 
 after a jointly surjective family of flat pullbacks.** -/
 theorem kernel_ι_comp_eq_zero_of_forall_modulePullback_of_isFlat (φ : ∀ i, Z' i ⟶ Z)
     (hφ : ∀ i, IsFlat B S hS (φ i).hom)
-    (hsurj : IsJointlySurjective B S hS (fun i => (Z' i).1) fun i => (φ i).hom)
+    (hsurj : IsJointlySurjective B S hS (fun i => (Z' i).obj) fun i => (φ i).hom)
     (χ₁ : M ⟶ F₁) (χ₂ : M ⟶ F₂)
     (h : ∀ i, ∃ β : (modulePullback B S hS (φ i)).obj F₁ ⟶ (modulePullback B S hS (φ i)).obj F₂,
       (modulePullback B S hS (φ i)).map χ₁ ≫ β = (modulePullback B S hS (φ i)).map χ₂) :
@@ -88,7 +88,7 @@ theorem kernel_ι_comp_eq_zero_of_forall_modulePullback_of_isFlat (φ : ∀ i, Z
 pullbacks factors through it.** -/
 theorem exists_comp_eq_of_forall_modulePullback_of_isFlat (φ : ∀ i, Z' i ⟶ Z)
     (hφ : ∀ i, IsFlat B S hS (φ i).hom)
-    (hsurj : IsJointlySurjective B S hS (fun i => (Z' i).1) fun i => (φ i).hom)
+    (hsurj : IsJointlySurjective B S hS (fun i => (Z' i).obj) fun i => (φ i).hom)
     (χ₁ : M ⟶ F₁) [Epi χ₁] (χ₂ : M ⟶ F₂)
     (h : ∀ i, ∃ β : (modulePullback B S hS (φ i)).obj F₁ ⟶ (modulePullback B S hS (φ i)).obj F₂,
       (modulePullback B S hS (φ i)).map χ₁ ≫ β = (modulePullback B S hS (φ i)).map χ₂) :
@@ -98,7 +98,7 @@ theorem exists_comp_eq_of_forall_modulePullback_of_isFlat (φ : ∀ i, Z' i ⟶ 
     Abelian.comp_epiDesc _ _ _⟩
 
 variable (φ : ∀ i, Z' i ⟶ Z) (hφ : ∀ i, IsFlat B S hS (φ i).hom)
-    (hsurj : IsJointlySurjective B S hS (fun i => (Z' i).1) fun i => (φ i).hom)
+    (hsurj : IsJointlySurjective B S hS (fun i => (Z' i).obj) fun i => (φ i).hom)
     (χ₁ : M ⟶ F₁) [Epi χ₁] (χ₂ : M ⟶ F₂) [Epi χ₂]
     (h : ∀ i, ∃ β : (modulePullback B S hS (φ i)).obj F₁ ≅ (modulePullback B S hS (φ i)).obj F₂,
       (modulePullback B S hS (φ i)).map χ₁ ≫ β.hom = (modulePullback B S hS (φ i)).map χ₂)

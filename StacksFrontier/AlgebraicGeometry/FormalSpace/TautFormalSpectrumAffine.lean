@@ -198,7 +198,6 @@ which is what the implication (1) ⟹ (3) above needs — because the smallness 
 set-theoretic condition of Stacks 0AIS. That substitution is what removes the finite type
 condition which bounds the size of the coproduct in
 `AlgebraicGeometry.FormalSpace.CompactPullbackRepresentable`. -/
-@[stacks 0AN5 "(3) implies (2)"]
 theorem relative_isAffineHom_formalSpectrumMap_of_isTaut
     {A C : Type u} [CommRing A] [TopologicalSpace A] [IsTopologicalRing A] [IsLinearTopology A A]
     [CommRing C] [TopologicalSpace C] [IsTopologicalRing C] [IsLinearTopology C C]
@@ -213,7 +212,7 @@ theorem relative_isAffineHom_formalSpectrumMap_of_isTaut
     MorphismProperty.IsStableUnderBaseChange.respectsIso
   have _ : FunctorToTypes.Small.{u} (formalSpectrum E).obj := small_sections_formalSpectrum hC E
   set Y : { K : Ideal C // TopologicalRing.IsWeakIdealOfDefinition K } → Scheme.{u} :=
-    fun K ↦ Spec (.of (C ⧸ K.1))
+    fun K ↦ Spec (.of (C ⧸ K.val))
   have hκ : (∐ Y).size < B.cutoff := hE
   have hstage : ∀ K : { K : Ideal C // TopologicalRing.IsWeakIdealOfDefinition K },
       ((BigAffineFppf.toScheme B S hS).obj (E.stage K)).size ≤ (∐ Y).size := fun K ↦

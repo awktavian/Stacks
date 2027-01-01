@@ -61,7 +61,7 @@ omit [IsCofiltered I] in
 limit projection `limit.π D i`. -/
 @[simp]
 theorem pointsLimitComparison_coe_apply (y : points B S hS (limit D)) (i : I) :
-    (pointsLimitComparison B S hS D y).1 i =
+    (pointsLimitComparison B S hS D y).val i =
       pointsMap B S hS (limit D) (limit.π D i) y :=
   rfl
 
@@ -84,16 +84,16 @@ theorem isHomeomorph_pointsLimitComparison (hSize : #I < B.cutoff.ord.cof)
   have hex := existsUnique_point_limit B S hS D hSize hHomSize hD hAffine hDecent
   have hinj : Function.Injective (pointsLimitComparison B S hS D) := by
     intro y z hyz
-    obtain ⟨_, -, hw⟩ := hex _ (pointsLimitComparison B S hS D y).2
+    obtain ⟨_, -, hw⟩ := hex _ (pointsLimitComparison B S hS D y).property
     rw [hw y fun _ ↦ rfl, hw z fun i ↦ congrFun (congrArg Subtype.val hyz.symm) i]
   have hsurj : Function.Surjective (pointsLimitComparison B S hS D) := by
     intro x
-    obtain ⟨y, hy, -⟩ := hex x.1 x.2
+    obtain ⟨y, hy, -⟩ := hex x.val x.property
     exact ⟨y, Subtype.ext (funext hy)⟩
   have hind : pointTopology B S hS (limit D) =
       TopologicalSpace.induced (pointsLimitComparison B S hS D) inferInstance := by
     rw [pointTopology_limit B S hS D hSize hHomSize hD hAffine]
-    show _ = TopologicalSpace.induced (pointsLimitComparison B S hS D)
+    change _ = TopologicalSpace.induced (pointsLimitComparison B S hS D)
       (TopologicalSpace.induced Subtype.val Pi.topologicalSpace)
     rw [induced_compose, induced_to_pi]
     rfl

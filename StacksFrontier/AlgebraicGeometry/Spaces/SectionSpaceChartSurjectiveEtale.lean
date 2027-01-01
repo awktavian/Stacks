@@ -181,51 +181,51 @@ private theorem exists_etale_surjective_cover_lift (hW : IsAlgebraicSpace B U hU
   have hfin : _root_.AlgebraicGeometry.IsFinite
       ((BigFppfOver.toScheme B U hU).map (prod.fst : T ⨯ Z ⟶ T)) :=
     isFinite_toScheme_map_prod_fst T Z hZfin
-  have hW' : IsAlgebraicSpace B U hU (pullback σ.1 p) :=
-    isAlgebraicSpace_pullback B U hU σ.1 p (isAlgebraicSpace_yoneda_prod_yoneda T Z)
+  have hW' : IsAlgebraicSpace B U hU (pullback σ.val p) :=
+    isAlgebraicSpace_pullback B U hU σ.val p (isAlgebraicSpace_yoneda_prod_yoneda T Z)
       (isAlgebraicSpace_yoneda B U hU V) hW
   have hw'et : IsEtale B U hU
-      (pullback.fst σ.1 p ≫ (PreservesLimitPair.iso yoneda T Z).inv) :=
+      (pullback.fst σ.val p ≫ (PreservesLimitPair.iso yoneda T Z).inv) :=
     isEtale_comp B U hU
       (isEtale_pullback_fst_sectionsOver (isAlgebraicSpace_yoneda B U hU V) hW hpe σ)
       (isEtale_of_isIso B U hU _)
   have hw'surj : IsSurjective B U hU
-      (pullback.fst σ.1 p ≫ (PreservesLimitPair.iso yoneda T Z).inv) :=
+      (pullback.fst σ.val p ≫ (PreservesLimitPair.iso yoneda T Z).inv) :=
     isSurjective_comp B U hU
       (isSurjective_pullback_fst_sectionsOver (isAlgebraicSpace_yoneda B U hU V) hW hps σ)
       (pointsMap_surjective_of_isIso B U hU _)
   obtain ⟨T', τ, hτs, hτe, s₀, hs₀⟩ :=
     Space.exists_surjective_etale_section_of_isFinite B U hU (prod.fst : T ⨯ Z ⟶ T)
-      (pullback σ.1 p) (pullback.fst σ.1 p ≫ (PreservesLimitPair.iso yoneda T Z).inv) hW'
+      (pullback σ.val p) (pullback.fst σ.val p ≫ (PreservesLimitPair.iso yoneda T Z).inv) hW'
       hw'surj hw'et
   obtain ⟨c, hcsnd⟩ : ∃ c : T' ⨯ Z ⟶ pullback τ (prod.fst : T ⨯ Z ⟶ T),
       c ≫ pullback.snd τ (prod.fst : T ⨯ Z ⟶ T) = prod.map τ (𝟙 Z) :=
     ⟨pullback.lift (prod.fst : T' ⨯ Z ⟶ T') (prod.map τ (𝟙 Z))
       (prod.map_fst τ (𝟙 Z)).symm, pullback.lift_snd _ _ _⟩
-  have hs₀' : s₀ ≫ pullback.fst σ.1 p =
+  have hs₀' : s₀ ≫ pullback.fst σ.val p =
       yoneda.map (pullback.snd τ (prod.fst : T ⨯ Z ⟶ T)) ≫
         (PreservesLimitPair.iso yoneda T Z).hom := by
     rw [← hs₀, Category.assoc, Category.assoc, Iso.inv_hom_id, Category.comp_id]
-  have step1 : s₀ ≫ pullback.snd σ.1 p ≫ p =
+  have step1 : s₀ ≫ pullback.snd σ.val p ≫ p =
       yoneda.map (pullback.snd τ (prod.fst : T ⨯ Z ⟶ T)) ≫
-        (PreservesLimitPair.iso yoneda T Z).hom ≫ σ.1 := by
+        (PreservesLimitPair.iso yoneda T Z).hom ≫ σ.val := by
     rw [← pullback.condition, ← Category.assoc, hs₀', Category.assoc]
   have hkey : ((PreservesLimitPair.iso yoneda T' Z).inv ≫
-        yoneda.map c ≫ s₀ ≫ pullback.snd σ.1 p) ≫ p =
-      prod.map (yoneda.map τ) (𝟙 (yoneda.obj Z)) ≫ σ.1 := by
+        yoneda.map c ≫ s₀ ≫ pullback.snd σ.val p) ≫ p =
+      prod.map (yoneda.map τ) (𝟙 (yoneda.obj Z)) ≫ σ.val := by
     have h1 : (PreservesLimitPair.iso yoneda T' Z).inv ≫
-        yoneda.map c ≫ s₀ ≫ pullback.snd σ.1 p ≫ p =
+        yoneda.map c ≫ s₀ ≫ pullback.snd σ.val p ≫ p =
           (PreservesLimitPair.iso yoneda T' Z).inv ≫
             yoneda.map (c ≫ pullback.snd τ (prod.fst : T ⨯ Z ⟶ T)) ≫
-              (PreservesLimitPair.iso yoneda T Z).hom ≫ σ.1 := by
+              (PreservesLimitPair.iso yoneda T Z).hom ≫ σ.val := by
       rw [Functor.map_comp, step1]
       simp only [Category.assoc]
     simp only [Category.assoc]
     rw [h1, hcsnd, ← Category.assoc, yoneda_prod_map_comm, Category.assoc,
       Iso.inv_hom_id_assoc]
   refine ⟨T', τ, hτs, hτe, ⟨(PreservesLimitPair.iso yoneda T' Z).inv ≫
-    yoneda.map c ≫ s₀ ≫ pullback.snd σ.1 p, ?_⟩, Subtype.ext hkey⟩
-  rw [← hp, ← Category.assoc, hkey, Category.assoc, σ.2, prod.map_snd, Category.comp_id]
+    yoneda.map c ≫ s₀ ≫ pullback.snd σ.val p, ?_⟩, Subtype.ext hkey⟩
+  rw [← hp, ← Category.assoc, hkey, Category.assoc, σ.property, prod.map_snd, Category.comp_id]
 
 /-- **The fibre of the comparison over a section which lifts to the space of sections of the
 chart is étale and surjective.** Such a fibre is a base change of the second projection of the
@@ -274,7 +274,7 @@ private theorem yoneda_map_comp_sectionPoint (hp : p ≫ w = v)
   refine NatTrans.ext (funext fun T₀ => ConcreteCategory.hom_ext _ _ fun x => ?_)
   obtain ⟨T''⟩ := T₀
   apply (sectionSpaceEquiv B U hU Z T'' W w).injective
-  show sectionSpaceEquiv B U hU Z T'' W w
+  change sectionSpaceEquiv B U hU Z T'' W w
       ((yonedaEquiv.symm ((sectionSpaceEquiv B U hU Z T W w).symm σ)).app (op T'')
         ((yoneda.map τ).app (op T'') x)) =
     sectionSpaceEquiv B U hU Z T'' W w ((sectionSpaceMap hp).app (op T'')

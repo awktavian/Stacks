@@ -57,8 +57,9 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 composite comparisons is the identity, then the span isomorphism of `εc` and `εe` along `r` is
 the inverse of the reading of `ζ₁` followed by the reading of `ζ₂`. -/
 theorem spanIsoOf_eq_of_comp_eq_refl {Z X_Q X₁ X₂ X₀ : AlgebraicSpaces B S hS}
-    {F_Q : Modules.{u, u} B S hS X_Q.1 X_Q.2} {F₁ : Modules.{u, u} B S hS X₁.1 X₁.2}
-    {F₂ : Modules.{u, u} B S hS X₂.1 X₂.2} {M : Modules.{u, u} B S hS X₀.1 X₀.2}
+    {F_Q : Modules.{u, u} B S hS X_Q.obj X_Q.property}
+    {F₁ : Modules.{u, u} B S hS X₁.obj X₁.property}
+    {F₂ : Modules.{u, u} B S hS X₂.obj X₂.property} {M : Modules.{u, u} B S hS X₀.obj X₀.property}
     (c' : X_Q ⟶ X₁) (e' : X_Q ⟶ X₂) (εc : (modulePullback B S hS c').obj F₁ ≅ F_Q)
     (εe : (modulePullback B S hS e').obj F₂ ≅ F_Q) (a₁ : X₁ ⟶ X₀) (a₂ : X₂ ⟶ X₀)
     (ζ₁ : (modulePullback B S hS a₁).obj M ≅ F₁) (ζ₂ : (modulePullback B S hS a₂).obj M ≅ F₂)
@@ -88,8 +89,8 @@ theorem spanIsoOf_eq_of_comp_eq_refl {Z X_Q X₁ X₂ X₀ : AlgebraicSpaces B S
 the comparison of Stacks 03LU followed by the reading of `ζB` and the inverse of the reading of
 `ζA`. -/
 theorem restrictForm_eq_readOf {Z X X₀ X' : AlgebraicSpaces B S hS}
-    {N : Modules.{u, u} B S hS X₀.1 X₀.2} {G : Modules.{u, u} B S hS X'.1 X'.2}
-    {F : Modules.{u, u} B S hS X.1 X.2} (a : X ⟶ X₀) (kB : X₀ ⟶ X') (k : X ⟶ X')
+    {N : Modules.{u, u} B S hS X₀.obj X₀.property} {G : Modules.{u, u} B S hS X'.obj X'.property}
+    {F : Modules.{u, u} B S hS X.obj X.property} (a : X ⟶ X₀) (kB : X₀ ⟶ X') (k : X ⟶ X')
     (hk : a ≫ kB = k) (ζA : (modulePullback B S hS a).obj N ≅ F)
     (ζB : (modulePullback B S hS k).obj G ≅ F) (p : Z ⟶ X) (rx : Z ⟶ X₀) (hp : p ≫ a = rx)
     (rxB : Z ⟶ X') (hB : rx ≫ kB = rxB) (hpB : p ≫ k = rxB) :

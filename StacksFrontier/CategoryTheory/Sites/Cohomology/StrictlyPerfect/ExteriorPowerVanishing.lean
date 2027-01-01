@@ -74,7 +74,9 @@ theorem isZero_exteriorPiece_of_card_lt
   obtain ⟨m, rfl⟩ := Int.eq_ofNat_of_zero_le (a := n) (by omega)
   let _ : LinearOrder ι := IsWellOrder.linearOrder WellOrderingRel
   have : IsEmpty ↥(Set.powersetCard ι m) :=
-    Set.isEmpty_coe_sort.2 (Set.powersetCard.eq_empty_iff.2 (by exact_mod_cast hn))
+    Set.isEmpty_coe_sort.2 (Set.powersetCard.eq_empty_iff.2 (by
+      rw [ENat.card_eq_coe_natCard]
+      exact_mod_cast hn))
   exact IsZero.of_iso
     (_root_.SheafOfModules.isZero_free_of_isEmpty (R := toRingCat X.J X.O)
       ↥(Set.powersetCard ι m))

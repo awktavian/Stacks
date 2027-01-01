@@ -4,6 +4,7 @@ public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.GroupoidInSpaces
 public import StacksFrontier.AlgebraicGeometry.Spaces.InvariantMorphisms
 public import StacksFrontier.AlgebraicGeometry.Spaces.Quotients.InvariantBaseChange
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # A groupoid over an invariant target
@@ -65,8 +66,8 @@ theorem target_comp (G : GroupoidInAlgebraicSpaces C S hS B)
     (p : {p : G.arrows.obj.obj T × G.arrows.obj.obj T //
       G.source.hom.app T p.1 = G.target.hom.app T p.2}) :
     G.target.hom.app T (G.toGroupoidInFunctors.comp.app T p) =
-      G.target.hom.app T p.1.1 :=
-  (G.toGroupoidInFunctors.pointwiseData T).target_comp p.1.1 p.1.2 p.2
+      G.target.hom.app T p.val.1 :=
+  (G.toGroupoidInFunctors.pointwiseData T).target_comp p.val.1 p.val.2 p.property
 
 /-- **Stacks 048G.** A morphism out of the object space of a groupoid in algebraic spaces
 which is invariant under the pre-relation of the groupoid makes the groupoid a groupoid over
@@ -106,16 +107,16 @@ noncomputable def overInvariantTarget (G : GroupoidInAlgebraicSpaces C S hS B)
           simp [Deformation.composableArrows, NatTrans.naturality_apply] }
     let π₁ : Deformation.composableArrows G.objects.obj G.arrows.obj
         G.source.hom G.target.hom ⟶ G.arrows.obj :=
-      { app := fun _ => ↾ fun p => p.1.1
+      { app := fun _ => ↾ fun p => p.val.1
         naturality := by intros; ext p; rfl }
     let π₂ : Deformation.composableArrows G.objects.obj G.arrows.obj
         G.source.hom G.target.hom ⟶ G.arrows.obj :=
-      { app := fun _ => ↾ fun p => p.1.2
+      { app := fun _ => ↾ fun p => p.val.2
         naturality := by intros; ext p; rfl }
     have hι₁ : ι ≫ pullback.fst G.source.hom G.target.hom = π₁ := by
-      simp [π₁, ι, composableToPullback, pullback.lift_fst]
+      simp [π₁, ι, composableToPullback]
     have hι₂ : ι ≫ pullback.snd G.source.hom G.target.hom = π₂ := by
-      simp [π₂, ι, composableToPullback, pullback.lift_snd]
+      simp [π₂, ι, composableToPullback]
     have hρι : ρ ≫ ι = 𝟙 _ := by
       refine pullback.hom_ext ?_ ?_
       · calc
@@ -133,17 +134,17 @@ noncomputable def overInvariantTarget (G : GroupoidInAlgebraicSpaces C S hS B)
     have hφApp (a : G.arrows.obj.obj T) :
         φ.hom.app T (G.target.hom.app T a) = φ.hom.app T (G.source.hom.app T a) := by
       simpa [NatTrans.comp_app] using congrArg (fun f => (f.app T) a) hφ'
-    have hfst : (pullback.fst G.source.hom G.target.hom).app T (ι.app T q) = q.1.1 := by
+    have hfst : (pullback.fst G.source.hom G.target.hom).app T (ι.app T q) = q.val.1 := by
       simpa [π₁] using congrArg (fun f => (f.app T) q) hι₁
     calc
       φ.hom.app T (G.source.hom.app T (G.comp.hom.app T (ι.app T q))) =
           φ.hom.app T (G.target.hom.app T (G.comp.hom.app T (ι.app T q))) :=
             (hφApp (G.comp.hom.app T (ι.app T q))).symm
-      _ = φ.hom.app T (G.target.hom.app T q.1.1) := congrArg (φ.hom.app T) (target_comp G T q)
+      _ = φ.hom.app T (G.target.hom.app T q.val.1) := congrArg (φ.hom.app T) (target_comp G T q)
       _ = φ.hom.app T (G.source.hom.app T
           ((pullback.fst G.source.hom G.target.hom).app T (ι.app T q))) := by
             rw [hfst]
-            exact hφApp q.1.1
+            exact hφApp q.val.1
   exact ⟨{ objects := G.objects
            arrows := G.arrows
            objectsToBase := φ

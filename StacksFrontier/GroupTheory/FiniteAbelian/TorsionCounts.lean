@@ -93,7 +93,7 @@ private def torsionBy_pi_equiv {ι : Type*} (A : ι → Type*)
     Submodule.torsionBy ℤ (∀ i, A i) a ≃+
       (∀ i, Submodule.torsionBy ℤ (A i) a) where
   toFun x i := ⟨x.val i, (Submodule.mem_torsionBy_iff _ _).mpr
-    (congrFun ((Submodule.mem_torsionBy_iff _ _).mp x.2) i)⟩
+    (congrFun ((Submodule.mem_torsionBy_iff _ _).mp x.property) i)⟩
   invFun x := ⟨fun i => (x i).val, by
     rw [Submodule.mem_torsionBy_iff]
     funext i
@@ -105,10 +105,10 @@ private def torsionBy_pi_equiv {ι : Type*} (A : ι → Type*)
 /-- For `a ∣ b`, the `a`-torsion of the `b`-torsion of `G` is the `a`-torsion of `G`. -/
 private def torsionBy_torsionBy_equiv (G : Type*) [AddCommGroup G] (a b : ℤ) (hab : a ∣ b) :
     Submodule.torsionBy ℤ (Submodule.torsionBy ℤ G b) a ≃+ Submodule.torsionBy ℤ G a where
-  toFun x := ⟨x.1.1, (Submodule.mem_torsionBy_iff _ _).mpr
+  toFun x := ⟨x.val.val, (Submodule.mem_torsionBy_iff _ _).mpr
     (congrArg Subtype.val (Submodule.smul_coe_torsionBy (R := ℤ) a x))⟩
-  invFun x := ⟨⟨x.1, Submodule.torsionBy_le_torsionBy_of_dvd a b hab x.2⟩,
-    Subtype.ext ((Submodule.mem_torsionBy_iff _ _).mp x.2)⟩
+  invFun x := ⟨⟨x.val, Submodule.torsionBy_le_torsionBy_of_dvd a b hab x.property⟩,
+    Subtype.ext ((Submodule.mem_torsionBy_iff _ _).mp x.property)⟩
   left_inv _ := rfl
   right_inv _ := rfl
   map_add' _ _ := rfl
@@ -194,13 +194,13 @@ private noncomputable def torsionBy_finset_prod_equiv_pi
       (∀ i : S, Submodule.torsionBy ℤ G (q i)) := by
   classical
   let T := Submodule.torsionBy ℤ G (∏ i ∈ S, q i)
-  let A : S → Submodule ℤ T := fun i => Submodule.torsionBy ℤ T (q i.1)
+  let A : S → Submodule ℤ T := fun i => Submodule.torsionBy ℤ T (q i.val)
   let e : (⨁ i, A i) ≃ₗ[ℤ] T := LinearEquiv.ofBijective (DirectSum.coeLinearMap A)
     (Submodule.torsionBy_isInternal (R := ℤ) (M := T) (S := S) (q := q) hq
       (Submodule.torsionBy_isTorsionBy (R := ℤ) (M := G) (∏ i ∈ S, q i)))
   exact (e.symm.toAddEquiv.trans (DirectSum.addEquivProd fun i : S => A i)).trans
-    (AddEquiv.piCongrRight fun i : S => torsionBy_torsionBy_equiv G (q i.1) _
-      (Finset.dvd_prod_of_mem q i.2))
+    (AddEquiv.piCongrRight fun i : S => torsionBy_torsionBy_equiv G (q i.val) _
+      (Finset.dvd_prod_of_mem q i.property))
 
 /-- Under the counts of `nonempty_torsionBy_addEquiv_pi_zmod_of_card`, for a prime factor `p` of
 `n` the torsion by `p ^ n.factorization p` is `(ℤ/p ^ n.factorization p)^r`. -/
@@ -221,7 +221,7 @@ theorem nonempty_torsionBy_ordProj_addEquiv_pi_zmod_of_card (G : Type*) [AddComm
 /-- The Chinese remainder theorem in each of `r` coordinates: the product over the prime factors
 `p` of `n` of `(ℤ/p ^ n.factorization p)^r` is `(ℤ/n)^r`. -/
 private noncomputable def piZModEquivPi (n : ℕ) (hn : n ≠ 0) (r : ℕ) :
-    (∀ p : n.primeFactors, Fin r → ZMod (p.1 ^ n.factorization p.1)) ≃+ (Fin r → ZMod n) where
+    (∀ p : n.primeFactors, Fin r → ZMod (p.val ^ n.factorization p.val)) ≃+ (Fin r → ZMod n) where
   toFun x j := (ZMod.equivPi n hn).symm fun p => x p j
   invFun x p j := ZMod.equivPi n hn (x j) p
   left_inv x := by
@@ -255,14 +255,14 @@ theorem nonempty_torsionBy_addEquiv_pi_zmod_of_card (G : Type*) [AddCommGroup G]
         (Nat.prod_primeFactors_pow_factorization hn).symm
   have eTorsionProd :
       Submodule.torsionBy ℤ G (n : ℤ) ≃+
-        (∀ p : n.primeFactors, Submodule.torsionBy ℤ G (q p.1)) := by
+        (∀ p : n.primeFactors, Submodule.torsionBy ℤ G (q p.val)) := by
     rw [← hprod]
     exact torsionBy_finset_prod_equiv_pi G n.primeFactors q hcop
   let eComponents :
-      (∀ p : n.primeFactors, Submodule.torsionBy ℤ G (q p.1)) ≃+
-        (∀ p : n.primeFactors, Fin r → ZMod (p.1 ^ n.factorization p.1)) :=
+      (∀ p : n.primeFactors, Submodule.torsionBy ℤ G (q p.val)) ≃+
+        (∀ p : n.primeFactors, Fin r → ZMod (p.val ^ n.factorization p.val)) :=
     AddEquiv.piCongrRight fun p =>
-      Classical.choice (nonempty_torsionBy_ordProj_addEquiv_pi_zmod_of_card G hn r h p.2)
+      Classical.choice (nonempty_torsionBy_ordProj_addEquiv_pi_zmod_of_card G hn r h p.property)
   exact ⟨eTorsionProd.trans (eComponents.trans (piZModEquivPi n hn r))⟩
 
 end Stacks

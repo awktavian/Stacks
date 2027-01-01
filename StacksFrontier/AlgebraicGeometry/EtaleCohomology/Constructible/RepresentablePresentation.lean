@@ -47,20 +47,20 @@ namespace AlgebraicGeometry
 quasi-compact, quasi-separated objects of the small étale site of `X`. -/
 public def HasFiniteQCSRepresentableCoequalizerPresentation
     (B : BigEtaleSite.{u}) (X : B.Scheme)
-    (F : Sheaf (SmallEtale.topology B X.1 X.property) (Type (u + 1))) : Prop :=
-  let J := SmallEtale.topology B X.1 X.property
+    (F : Sheaf (SmallEtale.topology B X.obj X.property) (Type (u + 1))) : Prop :=
+  let J := SmallEtale.topology B X.obj X.property
   letI : HasFiniteColimits (Sheaf J (Type (u + 1))) :=
     CategoryTheory.Sheaf.instHasFiniteColimits
-  ∃ (n m : ℕ) (U : Fin n → SmallEtale B X.1 X.property)
-      (V : Fin m → SmallEtale B X.1 X.property),
+  ∃ (n m : ℕ) (U : Fin n → SmallEtale B X.obj X.property)
+      (V : Fin m → SmallEtale B X.obj X.property),
     letI : HasColimitsOfShape (Discrete (Fin n)) (Sheaf J (Type (u + 1))) :=
       HasFiniteColimits.out _
     letI : HasColimitsOfShape (Discrete (Fin m)) (Sheaf J (Type (u + 1))) :=
       HasFiniteColimits.out _
-    (∀ i, CompactSpace ((SmallEtale.toScheme B X.1 X.property).obj (U i)) ∧
-      QuasiSeparatedSpace ((SmallEtale.toScheme B X.1 X.property).obj (U i))) ∧
-    (∀ j, CompactSpace ((SmallEtale.toScheme B X.1 X.property).obj (V j)) ∧
-      QuasiSeparatedSpace ((SmallEtale.toScheme B X.1 X.property).obj (V j))) ∧
+    (∀ i, CompactSpace ((SmallEtale.toScheme B X.obj X.property).obj (U i)) ∧
+      QuasiSeparatedSpace ((SmallEtale.toScheme B X.obj X.property).obj (U i))) ∧
+    (∀ j, CompactSpace ((SmallEtale.toScheme B X.obj X.property).obj (V j)) ∧
+      QuasiSeparatedSpace ((SmallEtale.toScheme B X.obj X.property).obj (V j))) ∧
       ∃ (f g : (∐ fun j ↦ (Sheaf.sheafifiedYoneda J).obj (V j)) ⟶
           (∐ fun i ↦ (Sheaf.sheafifiedYoneda J).obj (U i))),
         Nonempty (coequalizer f g ≅ F)

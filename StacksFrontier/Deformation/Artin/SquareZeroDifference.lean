@@ -98,9 +98,9 @@ variable {A' A : Type u} [CommRing A'] [CommRing A]
 /-- The kernel-valued difference `a₂ - a₁` of a point `(a₁, a₂)` of the self-fibre product
 of `f`. -/
 public def kerDifference (f : A' →+* A) (x : f.pullback f) : RingHom.ker f :=
-  ⟨x.1.2 - x.1.1, by
-    have hx : f x.1.1 = f x.1.2 := x.2
-    change f (x.1.2 - x.1.1) = 0
+  ⟨x.val.2 - x.val.1, by
+    have hx : f x.val.1 = f x.val.2 := x.property
+    change f (x.val.2 - x.val.1) = 0
     rw [map_sub, ← hx, sub_self]⟩
 
 /-- Differences telescope along a triple of elements with a common image. -/
@@ -115,7 +115,7 @@ public theorem kerDifference_add (f : A' →+* A) (a₁ a₂ a₃ : A')
 private theorem ker_mul_ker_eq_zero (f : A' →+* A) (hsq : RingHom.ker f ^ 2 = ⊥)
     (x y : RingHom.ker f) : (x : A') * (y : A') = 0 := by
   have hxy : (x : A') * (y : A') ∈ RingHom.ker f ^ 2 := by
-    simpa [pow_two] using Ideal.mul_mem_mul x.2 y.2
+    simpa [pow_two] using Ideal.mul_mem_mul x.property y.property
   rw [hsq] at hxy
   exact Ideal.mem_bot.mp hxy
 
@@ -138,43 +138,43 @@ public noncomputable def squareZeroDifferenceEquiv (f : A' →+* A)
     letI := Stacks.Smooth.kerModule hf hsq
     { e : f.pullback f ≃+*
         f.pullback (TrivSqZeroExt.fstHom A A (RingHom.ker f)).toRingHom //
-      ∀ x, (e x).1.1 = x.1.1 ∧
-        (e x).1.2 =
-          ((f x.1.1, kerDifference f x) : TrivSqZeroExt A (RingHom.ker f)) } := by
+      ∀ x, (e x).val.1 = x.val.1 ∧
+        (e x).val.2 =
+          ((f x.val.1, kerDifference f x) : TrivSqZeroExt A (RingHom.ker f)) } := by
   letI := Stacks.Smooth.kerModule hf hsq
   let φ : f.pullback f →+*
       f.pullback (TrivSqZeroExt.fstHom A A (RingHom.ker f)).toRingHom :=
-    { toFun x := ⟨(x.1.1, (f x.1.1, kerDifference f x)), rfl⟩
+    { toFun x := ⟨(x.val.1, (f x.val.1, kerDifference f x)), rfl⟩
       map_one' := by
         apply Subtype.ext
         refine Prod.ext (by simp) (TrivSqZeroExt.ext ?_ ?_) <;> simp [kerDifference]
       map_mul' x y := by
         apply Subtype.ext
         refine Prod.ext rfl (TrivSqZeroExt.ext (map_mul f _ _) ?_)
-        have hi : ((f x.1.1 •> kerDifference f y : RingHom.ker f) : A') =
-            x.1.1 * (kerDifference f y : A') :=
-          kerModule_smul_val f hf hsq x.1.1 (kerDifference f y)
-        have hj : ((kerDifference f x <• f y.1.1 : RingHom.ker f) : A') =
-            (kerDifference f x : A') * y.1.1 := by
-          rw [op_smul_eq_smul, kerModule_smul_val f hf hsq y.1.1 (kerDifference f x)]
+        have hi : ((f x.val.1 •> kerDifference f y : RingHom.ker f) : A') =
+            x.val.1 * (kerDifference f y : A') :=
+          kerModule_smul_val f hf hsq x.val.1 (kerDifference f y)
+        have hj : ((kerDifference f x <• f y.val.1 : RingHom.ker f) : A') =
+            (kerDifference f x : A') * y.val.1 := by
+          rw [op_smul_eq_smul, kerModule_smul_val f hf hsq y.val.1 (kerDifference f x)]
           exact mul_comm _ _
         have hxy : (kerDifference f x : A') * (kerDifference f y : A') = 0 :=
           ker_mul_ker_eq_zero f hsq _ _
-        have hx : x.1.2 = x.1.1 + (kerDifference f x : A') := by
+        have hx : x.val.2 = x.val.1 + (kerDifference f x : A') := by
           simp [kerDifference]
-        have hy : y.1.2 = y.1.1 + (kerDifference f y : A') := by
+        have hy : y.val.2 = y.val.1 + (kerDifference f y : A') := by
           simp [kerDifference]
         apply Subtype.ext
-        change x.1.2 * y.1.2 - x.1.1 * y.1.1 =
-          ((f x.1.1 •> kerDifference f y : RingHom.ker f) : A') +
-            ((kerDifference f x <• f y.1.1 : RingHom.ker f) : A')
+        change x.val.2 * y.val.2 - x.val.1 * y.val.1 =
+          ((f x.val.1 •> kerDifference f y : RingHom.ker f) : A') +
+            ((kerDifference f x <• f y.val.1 : RingHom.ker f) : A')
         rw [hx, hy, hi, hj]
         calc
-          (x.1.1 + (kerDifference f x : A')) * (y.1.1 + (kerDifference f y : A')) -
-                x.1.1 * y.1.1 =
-              x.1.1 * (kerDifference f y : A') + (kerDifference f x : A') * y.1.1 +
+          (x.val.1 + (kerDifference f x : A')) * (y.val.1 + (kerDifference f y : A')) -
+                x.val.1 * y.val.1 =
+              x.val.1 * (kerDifference f y : A') + (kerDifference f x : A') * y.val.1 +
                 (kerDifference f x : A') * (kerDifference f y : A') := by ring
-          _ = x.1.1 * (kerDifference f y : A') + (kerDifference f x : A') * y.1.1 := by
+          _ = x.val.1 * (kerDifference f y : A') + (kerDifference f x : A') * y.val.1 := by
               rw [hxy, add_zero]
       map_zero' := by
         apply Subtype.ext
@@ -182,23 +182,23 @@ public noncomputable def squareZeroDifferenceEquiv (f : A' →+* A)
       map_add' x y := by
         apply Subtype.ext
         refine Prod.ext rfl (TrivSqZeroExt.ext (map_add f _ _) (Subtype.ext ?_))
-        change x.1.2 + y.1.2 - (x.1.1 + y.1.1) =
+        change x.val.2 + y.val.2 - (x.val.1 + y.val.1) =
           ((kerDifference f x + kerDifference f y : RingHom.ker f) : A')
         simp only [AddMemClass.coe_add, kerDifference]
         ring }
   let ψ : f.pullback (TrivSqZeroExt.fstHom A A (RingHom.ker f)).toRingHom →
-      f.pullback f := fun y => ⟨(y.1.1, y.1.1 + (y.1.2.2 : A')), by
-    change f y.1.1 = f (y.1.1 + (y.1.2.2 : A'))
-    rw [map_add, RingHom.mem_ker.mp y.1.2.2.2, add_zero]⟩
+      f.pullback f := fun y => ⟨(y.val.1, y.val.1 + (y.val.2.2 : A')), by
+    change f y.val.1 = f (y.val.1 + (y.val.2.2 : A'))
+    rw [map_add, RingHom.mem_ker.mp y.val.2.2.property, add_zero]⟩
   have hleft : ∀ x, ψ (φ x) = x := by
     intro x
     refine Subtype.ext (Prod.ext rfl ?_)
-    change x.1.1 + (x.1.2 - x.1.1) = x.1.2
+    change x.val.1 + (x.val.2 - x.val.1) = x.val.2
     ring
   have hright : ∀ y, φ (ψ y) = y := by
     intro y
-    refine Subtype.ext (Prod.ext rfl (TrivSqZeroExt.ext y.2 (Subtype.ext ?_)))
-    change y.1.1 + (y.1.2.2 : A') - y.1.1 = (y.1.2.2 : A')
+    refine Subtype.ext (Prod.ext rfl (TrivSqZeroExt.ext y.property (Subtype.ext ?_)))
+    change y.val.1 + (y.val.2.2 : A') - y.val.1 = (y.val.2.2 : A')
     ring
   refine ⟨RingEquiv.ofBijective φ
     ⟨fun x y hxy => (hleft x).symm.trans ((congrArg ψ hxy).trans (hleft y)),
@@ -239,23 +239,23 @@ public theorem exists_squareZeroLiftEquivalence
           (IsoFiber (c.pullbackFunctor (ι.map f)) x ×
             IsoFiber (c.pullbackFunctor (ι.map g)) x),
         (∀ t,
-          ((E.functor.obj t).1).1.left = (c.pullbackFunctor (ι.map i)).obj t.1.left ∧
-          ((E.functor.obj t).2).1.left = (c.pullbackFunctor (ι.map j)).obj t.1.left) ∧
+          ((E.functor.obj t).1).obj.left = (c.pullbackFunctor (ι.map i)).obj t.obj.left ∧
+          ((E.functor.obj t).2).obj.left = (c.pullbackFunctor (ι.map j)).obj t.obj.left) ∧
         (∀ t t' (m : t ⟶ t'),
-          HEq ((E.functor.map m).1.1.left)
-            ((c.pullbackFunctor (ι.map i)).map m.1.left) ∧
-          HEq ((E.functor.map m).2.1.left)
-            ((c.pullbackFunctor (ι.map j)).map m.1.left)) ∧
+          HEq ((E.functor.map m).1.hom.left)
+            ((c.pullbackFunctor (ι.map i)).map m.hom.left) ∧
+          HEq ((E.functor.map m).2.hom.left)
+            ((c.pullbackFunctor (ι.map j)).map m.hom.left)) ∧
         (∀ t,
-          HEq ((E.functor.obj t).1).1.hom
-            (((c.pullbackFunctorCompIso (ι.map f) (ι.map i)).symm.app t.1.left).hom ≫
-              t.1.hom) ∧
-          HEq ((E.functor.obj t).2).1.hom
-            (((c.pullbackFunctorCompIso (ι.map g) (ι.map j)).symm.app t.1.left).hom ≫
-              eqToHom (congrArg (fun k => (c.pullbackFunctor k).obj t.1.left)
+          HEq ((E.functor.obj t).1).obj.hom
+            (((c.pullbackFunctorCompIso (ι.map f) (ι.map i)).symm.app t.obj.left).hom ≫
+              t.obj.hom) ∧
+          HEq ((E.functor.obj t).2).obj.hom
+            (((c.pullbackFunctorCompIso (ι.map g) (ι.map j)).symm.app t.obj.left).hom ≫
+              eqToHom (congrArg (fun k => (c.pullbackFunctor k).obj t.obj.left)
                 (show ι.map g ≫ ι.map j = ι.map (f ≫ i) from by
                   simpa only [Functor.map_comp] using congrArg ι.map h.symm)) ≫
-              t.1.hom)) := by
+              t.obj.hom)) := by
   let : p.IsFibered := hp.isFibered
   intro c ι x
   let F := c.pullbackFunctor (ι.map f)
@@ -335,23 +335,23 @@ public theorem exists_selfPullbackLiftEquivalence
           (IsoFiber (c.pullbackFunctor (ι.map r)) x ×
             IsoFiber (c.pullbackFunctor (ι.map r)) x),
         (∀ t,
-          ((E.functor.obj t).1).1.left = (c.pullbackFunctor (ι.map q₁)).obj t.1.left ∧
-          ((E.functor.obj t).2).1.left = (c.pullbackFunctor (ι.map q₂)).obj t.1.left) ∧
+          ((E.functor.obj t).1).obj.left = (c.pullbackFunctor (ι.map q₁)).obj t.obj.left ∧
+          ((E.functor.obj t).2).obj.left = (c.pullbackFunctor (ι.map q₂)).obj t.obj.left) ∧
         (∀ t t' (m : t ⟶ t'),
-          HEq ((E.functor.map m).1.1.left)
-            ((c.pullbackFunctor (ι.map q₁)).map m.1.left) ∧
-          HEq ((E.functor.map m).2.1.left)
-            ((c.pullbackFunctor (ι.map q₂)).map m.1.left)) ∧
+          HEq ((E.functor.map m).1.hom.left)
+            ((c.pullbackFunctor (ι.map q₁)).map m.hom.left) ∧
+          HEq ((E.functor.map m).2.hom.left)
+            ((c.pullbackFunctor (ι.map q₂)).map m.hom.left)) ∧
         (∀ t,
-          HEq ((E.functor.obj t).1).1.hom
-            (((c.pullbackFunctorCompIso (ι.map r) (ι.map q₁)).symm.app t.1.left).hom ≫
-              t.1.hom) ∧
-          HEq ((E.functor.obj t).2).1.hom
-            (((c.pullbackFunctorCompIso (ι.map r) (ι.map q₂)).symm.app t.1.left).hom ≫
-              eqToHom (congrArg (fun k => (c.pullbackFunctor k).obj t.1.left)
+          HEq ((E.functor.obj t).1).obj.hom
+            (((c.pullbackFunctorCompIso (ι.map r) (ι.map q₁)).symm.app t.obj.left).hom ≫
+              t.obj.hom) ∧
+          HEq ((E.functor.obj t).2).obj.hom
+            (((c.pullbackFunctorCompIso (ι.map r) (ι.map q₂)).symm.app t.obj.left).hom ≫
+              eqToHom (congrArg (fun k => (c.pullbackFunctor k).obj t.obj.left)
                 (show ι.map r ≫ ι.map q₂ = ι.map (r ≫ q₁) from by
                   simpa only [Functor.map_comp] using congrArg ι.map h.symm)) ≫
-              t.1.hom)) :=
+              t.obj.hom)) :=
   exists_squareZeroLiftEquivalence hp hRS U V V Z r r q₁ q₂ h hpb hsurj hsq
 
 end Lifts
@@ -400,8 +400,8 @@ public noncomputable def squareZeroDifferenceOverIso
     (κ₂ : letI := Stacks.Smooth.kerModule hf hsq
       Γ((BigAffineFppf.toScheme B S hS).obj U₂, ⊤) ≃+*
         f.pullback (TrivSqZeroExt.fstHom A A (RingHom.ker f)).toRingHom)
-    (hκ₁ : ∀ a, κU (((BigAffineFppf.toScheme B S hS).map q₁).appTop.hom a) = (κ₁ a).1.1)
-    (hκ₂ : ∀ a, κU (((BigAffineFppf.toScheme B S hS).map q₂).appTop.hom a) = (κ₂ a).1.1)
+    (hκ₁ : ∀ a, κU (((BigAffineFppf.toScheme B S hS).map q₁).appTop.hom a) = (κ₁ a).val.1)
+    (hκ₂ : ∀ a, κU (((BigAffineFppf.toScheme B S hS).map q₂).appTop.hom a) = (κ₂ a).val.1)
     (hκS : letI := Stacks.Smooth.kerModule hf hsq
       let T := BigAffineFppf.toScheme B S hS
       let e := κ₁.trans ((squareZeroDifferenceEquiv f hf hsq).val.trans κ₂.symm)
@@ -444,8 +444,8 @@ public noncomputable def squareZeroDifferenceOverIso
   have hring (a) : (T.map q₂).appTop.hom (ringEquiv a) = (T.map q₁).appTop.hom a := by
     apply κU.injective
     calc
-      κU ((T.map q₂).appTop.hom (ringEquiv a)) = (κ₂ (ringEquiv a)).1.1 := hκ₂ _
-      _ = (κ₁ a).1.1 := by
+      κU ((T.map q₂).appTop.hom (ringEquiv a)) = (κ₂ (ringEquiv a)).val.1 := hκ₂ _
+      _ = (κ₁ a).val.1 := by
         rw [hringEquiv a]
         exact ((squareZeroDifferenceEquiv f hf hsq).property (κ₁ a)).1
       _ = κU ((T.map q₁).appTop.hom a) := (hκ₁ a).symm
@@ -470,8 +470,8 @@ public theorem exists_differenceTransportLiftEquivalence
     (κ₂ : letI := Stacks.Smooth.kerModule hf hsq
       Γ((BigAffineFppf.toScheme B S hS).obj U₂, ⊤) ≃+*
         f.pullback (TrivSqZeroExt.fstHom A A (RingHom.ker f)).toRingHom)
-    (hκ₁ : ∀ a, κU (((BigAffineFppf.toScheme B S hS).map q₁).appTop.hom a) = (κ₁ a).1.1)
-    (hκ₂ : ∀ a, κU (((BigAffineFppf.toScheme B S hS).map q₂).appTop.hom a) = (κ₂ a).1.1)
+    (hκ₁ : ∀ a, κU (((BigAffineFppf.toScheme B S hS).map q₁).appTop.hom a) = (κ₁ a).val.1)
+    (hκ₂ : ∀ a, κU (((BigAffineFppf.toScheme B S hS).map q₂).appTop.hom a) = (κ₂ a).val.1)
     (hκS : letI := Stacks.Smooth.kerModule hf hsq
       let T := BigAffineFppf.toScheme B S hS
       let e := κ₁.trans ((squareZeroDifferenceEquiv f hf hsq).val.trans κ₂.symm)
@@ -487,20 +487,20 @@ public theorem exists_differenceTransportLiftEquivalence
     ∀ x : p.Fiber (ι.obj D),
       ∃ E : Functor.IsoFiber (c.pullbackFunctor (ι.map (d ≫ q₁))) x ≌
           Functor.IsoFiber (c.pullbackFunctor (ι.map (d ≫ q₂))) x,
-        (∀ t, (E.functor.obj t).1.left = (c.pullbackFunctor (ι.map e.hom)).obj t.1.left) ∧
+        (∀ t, (E.functor.obj t).obj.left = (c.pullbackFunctor (ι.map e.hom)).obj t.obj.left) ∧
         (∀ t t' (m : t ⟶ t'),
-          HEq (E.functor.map m).1.left
-            ((c.pullbackFunctor (ι.map e.hom)).map m.1.left)) ∧
+          HEq (E.functor.map m).hom.left
+            ((c.pullbackFunctor (ι.map e.hom)).map m.hom.left)) ∧
         (∀ t,
-          HEq (E.functor.obj t).1.hom
+          HEq (E.functor.obj t).obj.hom
             (((c.pullbackFunctorCompIso (ι.map (d ≫ q₂)) (ι.map e.hom)).symm.app
-              t.1.left).hom ≫
-              eqToHom (congrArg (fun k => (c.pullbackFunctor k).obj t.1.left)
+              t.obj.left).hom ≫
+              eqToHom (congrArg (fun k => (c.pullbackFunctor k).obj t.obj.left)
                 (show ι.map (d ≫ q₂) ≫ ι.map e.hom = ι.map (d ≫ q₁) from by
                   simpa only [Functor.map_comp] using
                     congrArg ι.map (show (d ≫ q₂) ≫ e.hom = d ≫ q₁ from by
                       rw [Category.assoc, he]))) ≫
-              t.1.hom)) := by
+              t.obj.hom)) := by
   let : p.IsFibered := hp.isFibered
   intro c ι e he x
   let e' := ι.map e.hom
@@ -538,12 +538,12 @@ public theorem exists_differenceTransportLiftEquivalence
     change IsIso (A₀.obj t).hom ↔ IsIso t.hom
     exact ⟨fun _ => IsGroupoid.all_isIso _, fun _ => IsGroupoid.all_isIso _⟩),
     fun t => rfl, fun t t' m => HEq.rfl, fun t => ?_⟩
-  change HEq ((A₀.asEquivalence.congrFullSubcategory _).functor.obj t).1.hom
-    (((c.pullbackFunctorCompIso (ι.map (d ≫ q₂)) e').symm.app t.1.left).hom ≫
-      eqToHom (congrArg (fun k => (c.pullbackFunctor k).obj t.1.left) hcomp) ≫ t.1.hom)
+  change HEq ((A₀.asEquivalence.congrFullSubcategory _).functor.obj t).obj.hom
+    (((c.pullbackFunctorCompIso (ι.map (d ≫ q₂)) e').symm.app t.obj.left).hom ≫
+      eqToHom (congrArg (fun k => (c.pullbackFunctor k).obj t.obj.left) hcomp) ≫ t.obj.hom)
   dsimp [Equivalence.congrFullSubcategory, A₀, CostructuredArrow.map₂,
     Functor.asEquivalence]
-  change HEq (α.hom.app t.1.left ≫ (𝟭 _).map t.1.hom ≫ 𝟙 x) _
+  change HEq (α.hom.app t.obj.left ≫ (𝟭 _).map t.obj.hom ≫ 𝟙 x) _
   simp [α, H₁]
 
 end Over

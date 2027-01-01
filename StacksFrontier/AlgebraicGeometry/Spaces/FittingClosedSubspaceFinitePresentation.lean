@@ -57,21 +57,21 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 module-theoretic Fitting ideal of the sections of `G`, which is finitely generated because those
 sections form a finitely presented module. -/
 theorem fg_definingIdealAt_of_isFinitePresentationOnSite
-    (X : AlgebraicSpaces B S hS) (G : Modules.{u, u} B S hS X.1 X.2)
+    (X : AlgebraicSpaces B S hS) (G : Modules.{u, u} B S hS X.obj X.property)
     (hGqc : G.IsQuasicoherentOnSite) (hGfp : SheafOfModules.IsFinitePresentationOnSite G)
-    (Y : ClosedSubspaces B S hS X.1) (r : ℕ)
-    (hY : definingIdealSheaf B S hS X Y = fittingIdeal B S hS X.1 X.2 G r)
-    (U : SmallEtale B S hS X.1)
-    (hU : IsAffine ((BigFppfOver.toScheme B S hS).obj U.1.left)) :
+    (Y : ClosedSubspaces B S hS X.obj) (r : ℕ)
+    (hY : definingIdealSheaf B S hS X Y = fittingIdeal B S hS X.obj X.property G r)
+    (U : SmallEtale B S hS X.obj)
+    (hU : IsAffine ((BigFppfOver.toScheme B S hS).obj U.obj.left)) :
     (definingIdealAt B S hS X Y (op U)).FG := by
   have hfp := module_finitePresentation_sections_of_isFinitePresentationOnSite G hGqc hGfp
-  have hfin : ∀ W : SmallEtale B S hS X.1,
-      IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj W) →
-        Module.Finite (chartRing B S hS X.1 X.2 W) (G.val.obj (op W)) :=
+  have hfin : ∀ W : SmallEtale B S hS X.obj,
+      IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj W) →
+        Module.Finite (chartRing B S hS X.obj X.property W) (G.val.obj (op W)) :=
     fun W hW => have := hfp W hW; inferInstance
   have hcart : IsCartesianOnAffineCharts G :=
-    isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.1 X.2 G hGqc
-  have hfgchart : (@fittingIdealOnChart B S hS X.1 X.2 G r U (hfin U hU)).FG :=
+    isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.obj X.property G hGqc
+  have hfgchart : (@fittingIdealOnChart B S hS X.obj X.property G r U (hfin U hU)).FG :=
     fg_fittingIdealOnChart G r (hfp U hU)
   rw [← fittingIdeal_obj_eq_fittingIdealOnChart G hcart hfin r hU] at hfgchart
   rw [show definingIdealAt B S hS X Y (op U) =
@@ -90,10 +90,10 @@ hence finitely generated, and finite generation over the affine charts is exactl
 deduces finite presentation from. -/
 @[ega "IV 1.4.5" "closed subspace case"]
 theorem isFinitePresentation_fittingClosedSubspace
-    (X : AlgebraicSpaces B S hS) (G : Modules.{u, u} B S hS X.1 X.2)
+    (X : AlgebraicSpaces B S hS) (G : Modules.{u, u} B S hS X.obj X.property)
     (hGqc : G.IsQuasicoherentOnSite) (hGfp : SheafOfModules.IsFinitePresentationOnSite G)
-    (Y : ClosedSubspaces B S hS X.1) (r : ℕ)
-    (hY : definingIdealSheaf B S hS X Y = fittingIdeal B S hS X.1 X.2 G r) :
+    (Y : ClosedSubspaces B S hS X.obj) (r : ℕ)
+    (hY : definingIdealSheaf B S hS X Y = fittingIdeal B S hS X.obj X.property G r) :
     IsFinitePresentation B S hS (subspaceInclusion B S hS X Y).hom :=
   isFinitePresentation_subspaceInclusion_of_forall_fg_definingIdealAt B S hS X Y
     fun U hU => fg_definingIdealAt_of_isFinitePresentationOnSite B S hS X G hGqc hGfp Y r hY U hU

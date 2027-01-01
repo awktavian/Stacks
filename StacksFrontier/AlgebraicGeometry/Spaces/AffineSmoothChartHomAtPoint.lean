@@ -110,17 +110,17 @@ a chart of the fibre carrying a morphism of the site to the site object on `Spec
 theorem exists_affine_chartGeometricPoint_hom_isClosed_isRegularLocalRing_finiteSeparable
     (X : AlgebraicSpaces B S hS) {T : BigFppfOver B S hS} {k : Type u} [Field k]
     (hT : (BigFppfOver.toScheme B S hS).obj T = Spec (.of k))
-    (ξ : X.1 ⟶ yoneda.obj T) (hξ : IsSmooth B S hS ξ) (x : points B S hS X.1) :
-    ∃ (Vch : SmallEtale B S hS X.1) (h : Vch.obj.left ⟶ T)
+    (ξ : X.obj ⟶ yoneda.obj T) (hξ : IsSmooth B S hS ξ) (x : points B S hS X.obj) :
+    ∃ (Vch : SmallEtale B S hS X.obj) (h : Vch.obj.left ⟶ T)
       (π : chartScheme Vch ⟶ Spec (.of k)) (v : chartScheme Vch)
-      (y : GeometricPoint B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj Vch))),
+      (y : GeometricPoint B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj Vch))),
       IsAffine (chartScheme Vch) ∧
       Vch.obj.hom ≫ ξ = yoneda.map h ∧
       π = (BigFppfOver.toScheme B S hS).map h ≫ eqToHom hT ∧
       Smooth ((BigFppfOver.toScheme B S hS).map h) ∧
       Smooth π ∧
-      (∃ v₀ : chartScheme Vch, chartSchemeToPoints B S hS X.1 Vch v₀ = x) ∧
-      chartPoint B S hS X.1 (SmallEtaleNeighborhood.ofChartGeometricPoint B S hS X Vch y) = v ∧
+      (∃ v₀ : chartScheme Vch, chartSchemeToPoints B S hS X.obj Vch v₀ = x) ∧
+      chartPoint B S hS X.obj (SmallEtaleNeighborhood.ofChartGeometricPoint B S hS X Vch y) = v ∧
         IsClosed ({v} : Set (chartScheme Vch)) ∧
           IsRegularLocalRing ((chartScheme Vch).presheaf.stalk v) ∧
             (letI := (π.residueFieldMap v).hom.toAlgebra;
@@ -129,7 +129,7 @@ theorem exists_affine_chartGeometricPoint_hom_isClosed_isRegularLocalRing_finite
                 Algebra.IsSeparable ((Spec (.of k)).residueField (π v))
                   ((chartScheme Vch).residueField v)) := by
   obtain ⟨Vch, h, hVaff, hsq, hsm, v₀, hv₀⟩ :=
-    exists_affine_smallEtale_smooth_chartScheme_at_point B S hS X.2 ξ hξ x
+    exists_affine_smallEtale_smooth_chartScheme_at_point B S hS X.property ξ hξ x
   have : Smooth ((BigFppfOver.toScheme B S hS).map h) := hsm
   have : Nonempty (chartScheme Vch) := ⟨v₀⟩
   obtain ⟨v, y, hy, hvclosed, hvreg, hvsep⟩ :=

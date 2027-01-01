@@ -153,7 +153,7 @@ public def mulRestrict (n i : ℤ) (V : Y.Opens)
             (Stacks.restr (reesComapMod f I F n).val (homOfLE hle).op x) z) hr)
           (reesMultipleSmul_restr (I.comap f) F n i hle x _).symm }
     (fun W a x => Subtype.ext
-      (smul_comm_reesPieceAmbient F (((f ⁻¹ᵁ V).ι.appIso W.unop).inv a) _ x.1))⟩
+      (smul_comm_reesPieceAmbient F (((f ⁻¹ᵁ V).ι.appIso W.unop).inv a) _ x.val))⟩
 
 /-- `Stacks.Blowup.mulRestrict` on sections. -/
 public theorem mulRestrict_app (n i : ℤ) (V : Y.Opens)

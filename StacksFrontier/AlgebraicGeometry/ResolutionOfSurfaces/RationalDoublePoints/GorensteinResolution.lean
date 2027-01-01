@@ -59,7 +59,7 @@ theorem exists_singularPointBlowupChain_isRegular_of_isGorensteinLocalRing
     (A : Type u) [CommRing A] [IsLocalRing A] [IsNormalDomain A] (hN : IsNagataRing A)
     (hdim : ringKrullDim A = 2) (hrat : DefinesRationalSingularity A)
     (hcompl : IsNormalRing (AdicCompletion (maximalIdeal A) A))
-    (hgor : letI := hN.1; Dualizing.IsGorensteinLocalRing A) :
+    (hgor : letI := hN.isNoetherianRing; Dualizing.IsGorensteinLocalRing A) :
     ∃ (Y : Scheme.{u}) (f : Y ⟶ Spec (.of A)),
       SingularPointBlowupChain IsRationalDoublePointStageNoetherian (Spec (.of A)) Y f ∧
         IsRegular Y :=
@@ -73,7 +73,7 @@ theorem exists_normalizedPointBlowupChain_isRegular_of_isGorensteinLocalRing
     (A : Type u) [CommRing A] [IsLocalRing A] [IsNormalDomain A] (hN : IsNagataRing A)
     (hdim : ringKrullDim A = 2) (hrat : DefinesRationalSingularity A)
     (hcompl : IsNormalRing (AdicCompletion (maximalIdeal A) A))
-    (hgor : letI := hN.1; Dualizing.IsGorensteinLocalRing A) :
+    (hgor : letI := hN.isNoetherianRing; Dualizing.IsGorensteinLocalRing A) :
     ∃ (Y : Scheme.{u}) (f : Y ⟶ Spec (.of A)),
       Stacks.ResolutionOfSurfaces.NormalizedPointBlowupChain (Spec (.of A))
         {IsLocalRing.closedPoint A} Y f ∧ IsRegular Y := by

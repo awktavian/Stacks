@@ -109,15 +109,15 @@ theorem exists_oneMorphism_representingMap_eq
   obtain ⟨q, hq⟩ :=
     Quotient.exists_rep ((morphismSpaceEquiv B S hS 𝒳.val 𝒴.val F G eF eG).symm h)
   refine ⟨Bicategory.InducedBicategory.mkHom
-    ((CatFiberedInGroupoids.homEquivBasedFunctor 𝒳.val 𝒴.val).symm ⟨q.1, q.2⟩), ?_⟩
+    ((CatFiberedInGroupoids.homEquivBasedFunctor 𝒳.val 𝒴.val).symm ⟨q.val, q.property⟩), ?_⟩
   have hsub : (⟨CatFiberedInGroupoids.homFunctor
-        ((CatFiberedInGroupoids.homEquivBasedFunctor 𝒳.val 𝒴.val).symm ⟨q.1, q.2⟩),
+        ((CatFiberedInGroupoids.homEquivBasedFunctor 𝒳.val 𝒴.val).symm ⟨q.val, q.property⟩),
       CatFiberedInGroupoids.homFunctor_comp_p
-        ((CatFiberedInGroupoids.homEquivBasedFunctor 𝒳.val 𝒴.val).symm ⟨q.1, q.2⟩)⟩ :
+        ((CatFiberedInGroupoids.homEquivBasedFunctor 𝒳.val 𝒴.val).symm ⟨q.val, q.property⟩)⟩ :
       {H : 𝒳.val.val.obj ⥤ 𝒴.val.val.obj // H ⋙ 𝒴.val.val.p = 𝒳.val.val.p}) = q :=
     Subtype.ext rfl
   rw [show representingMap B S hS 𝒳.val 𝒴.val F G eF eG
-        ((CatFiberedInGroupoids.homEquivBasedFunctor 𝒳.val 𝒴.val).symm ⟨q.1, q.2⟩)
+        ((CatFiberedInGroupoids.homEquivBasedFunctor 𝒳.val 𝒴.val).symm ⟨q.val, q.property⟩)
       = morphismSpaceEquiv B S hS 𝒳.val 𝒴.val F G eF eG (Quotient.mk _ q) from
     congrArg (morphismSpaceEquiv B S hS 𝒳.val 𝒴.val F G eF eG)
       (congrArg (Quotient.mk _) hsub), hq]
@@ -210,15 +210,15 @@ theorem isSmooth_comp_of_isRepresentableByAlgebraicSpace
         (StacksRepresentableCFG.EquivalenceOver.refl _) eG hsurj₂⟩
   obtain ⟨T, hT, t₁, t₂, ht₁, ht₁Surj, ht₂, hcond⟩ :=
     Space.exists_smoothPullback B S hS hF hG hU₂ φ u₂ hφ hu₂ hu₂Surj
-  have hψ : Unique ((associatedMap B S hS t₂).1 ≫ a₂ ≅
-      (associatedMap B S hS t₁).1 ≫ (equivalenceOverInvMap B S hS F eF ≫ f.hom)) := by
+  have hψ : Unique ((associatedMap B S hS t₂).val ≫ a₂ ≅
+      (associatedMap B S hS t₁).val ≫ (equivalenceOverInvMap B S hS F eF ≫ f.hom)) := by
     refine (nonempty_unique_twoIso_of_representingMap_eq B S hS
       (fibredCategory B S hS T) 𝒱.val T G
       (StacksRepresentableCFG.EquivalenceOver.refl _) eG ?_).some
     have hL := representingMap_comp B S hS T U₂ G
       (StacksRepresentableCFG.EquivalenceOver.refl _)
       (StacksRepresentableCFG.EquivalenceOver.refl _) eG
-      (associatedMap B S hS t₂).1 a₂
+      (associatedMap B S hS t₂).val a₂
     rw [representingMap_associatedMap, hu₂Eq] at hL
     have hR2 := representingMap_comp B S hS F F G
       (StacksRepresentableCFG.EquivalenceOver.refl _) eF eG
@@ -227,11 +227,11 @@ theorem isSmooth_comp_of_isRepresentableByAlgebraicSpace
     have hR := representingMap_comp B S hS T F G
       (StacksRepresentableCFG.EquivalenceOver.refl _)
       (StacksRepresentableCFG.EquivalenceOver.refl _) eG
-      (associatedMap B S hS t₁).1 (equivalenceOverInvMap B S hS F eF ≫ f.hom)
+      (associatedMap B S hS t₁).val (equivalenceOverInvMap B S hS F eF ≫ f.hom)
     rw [representingMap_associatedMap, hR2] at hR
     rw [hL, hR, hcond]
   refine ⟨T, V₂, hT, hV₂,
-    (associatedMap B S hS t₁).1 ≫ equivalenceOverInvMap B S hS F eF, b₂, t₂ ≫ h₂,
+    (associatedMap B S hS t₁).val ≫ equivalenceOverInvMap B S hS F eF, b₂, t₂ ≫ h₂,
     ⟨?_⟩, ?_, ?_, hb₂, ?_⟩
   · exact Bicategory.whiskerRightIso (eqToIso (associatedMap_comp B S hS t₂ h₂)) b₂ ≪≫
       α_ _ _ _ ≪≫ Bicategory.whiskerLeftIso _ η₂ ≪≫ (α_ _ _ _).symm ≪≫

@@ -95,13 +95,13 @@ sheaf of the small étale site with the restriction at `x` of the structure shea
 restriction map of the structure sheaf of the big fppf site along the counit, at the image of
 `W`, of the localization equivalence. -/
 public theorem localStructurePresheafIso_hom_app (x : 𝒳)
-    (W : SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x)) :
+    (W : SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x)) :
     letI : (Over.post (X := x) (p ⋙ Over.forget (B.obj hS))).IsEquivalence :=
       isEquivalence_overPost B S hS p hp x
     (localStructurePresheafIso B E h S hS p hp x τ hτ).hom.app (op W) =
-      (baseRingStructureSheaf B (p.obj x).left.1 (p.obj x).left.2 τ hτ).obj.map
+      (baseRingStructureSheaf B (p.obj x).left.obj (p.obj x).left.property τ hτ).obj.map
         (((Over.post (X := x) (p ⋙ Over.forget (B.obj hS))).asEquivalence.counit.app
-          ((smallEtaleInclusion B E h (p.obj x).left.1
+          ((smallEtaleInclusion B E h (p.obj x).left.obj
             (contains_base B E h S hS p x)).obj W)).op) :=
   rfl
 
@@ -147,10 +147,10 @@ sheaves written as in `AlgebraicGeometry.Stack.smallEtaleStructureComparison`, h
 adjoint. -/
 public instance presheafPushforward_structureMapRing_isRightAdjoint :
     (PresheafOfModules.pushforward.{u}
-      (show (SmallEtale.structureSheaf E (p.obj y).left.1
+      (show (SmallEtale.structureSheaf E (p.obj y).left.obj
             (contains_base B E h S hS p y)).obj ⟶
           (smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)).op ⋙
-            (SmallEtale.structureSheaf E (p.obj x).left.1
+            (SmallEtale.structureSheaf E (p.obj x).left.obj
               (contains_base B E h S hS p x)).obj from
         (SmallEtale.smallEtaleStructureMapRing E
           (smallEtaleBaseMorphism B E h S hS p φ)).hom)).IsRightAdjoint :=
@@ -169,15 +169,15 @@ public noncomputable def smallEtalePullbackComparisonIso :
 sheafification of the pullback of presheaves of modules of `𝓕^a` along `a_{small}^♯` is
 `(a^*𝓕)^a`, naturally in the `𝒪_V`-module `𝓕`. -/
 public noncomputable def associatedModuleSmallEtaleBaseChangeIso :
-    SmallEtale.associatedModule E (p.obj y).left.1 (contains_base B E h S hS p y) ⋙
-        SheafOfModules.forget (SmallEtale.structureSheaf E (p.obj y).left.1
+    SmallEtale.associatedModule E (p.obj y).left.obj (contains_base B E h S hS p y) ⋙
+        SheafOfModules.forget (SmallEtale.structureSheaf E (p.obj y).left.obj
           (contains_base B E h S hS p y)) ⋙
         PresheafOfModules.pullback.{u} (smallEtaleStructureComparison B E h S hS p hp φ τ hτ) ⋙
         PresheafOfModules.sheafification
-          (R₀ := (SmallEtale.structureSheaf E (p.obj x).left.1
+          (R₀ := (SmallEtale.structureSheaf E (p.obj x).left.obj
             (contains_base B E h S hS p x)).obj) (𝟙 _) ≅
       Scheme.Modules.pullback (B.inclusion.map (p.map φ).left) ⋙
-        SmallEtale.associatedModule E (p.obj x).left.1 (contains_base B E h S hS p x) :=
+        SmallEtale.associatedModule E (p.obj x).left.obj (contains_base B E h S hS p x) :=
   Functor.isoWhiskerLeft _ (Functor.isoWhiskerLeft _ (Functor.isoWhiskerRight
       (smallEtalePullbackComparisonIso B E h S hS p hp τ hτ φ) _)) ≪≫
     Functor.isoWhiskerLeft _ (SheafOfModules.pullbackIso.{u}
@@ -188,15 +188,15 @@ public noncomputable def associatedModuleSmallEtaleBaseChangeIso :
 /-- The sheafification of the pullback of presheaves of modules of `𝓕^a` along `a_{small}^♯` is
 `(a^*𝓕)^a`, at one `𝒪_V`-module `𝓕`. -/
 public noncomputable def associatedModuleObjSmallEtaleBaseChangeIso
-    (𝓕 : (p.obj y).left.1.Modules) :
+    (𝓕 : (p.obj y).left.obj.Modules) :
     (PresheafOfModules.sheafification
-        (R₀ := (SmallEtale.structureSheaf E (p.obj x).left.1
+        (R₀ := (SmallEtale.structureSheaf E (p.obj x).left.obj
           (contains_base B E h S hS p x)).obj) (𝟙 _)).obj
         ((PresheafOfModules.pullback.{u}
             (smallEtaleStructureComparison B E h S hS p hp φ τ hτ)).obj
-          ((SmallEtale.associatedModule E (p.obj y).left.1
+          ((SmallEtale.associatedModule E (p.obj y).left.obj
             (contains_base B E h S hS p y)).obj 𝓕).val) ≅
-      (SmallEtale.associatedModule E (p.obj x).left.1 (contains_base B E h S hS p x)).obj
+      (SmallEtale.associatedModule E (p.obj x).left.obj (contains_base B E h S hS p x)).obj
         ((Scheme.Modules.pullback (B.inclusion.map (p.map φ).left)).obj 𝓕) :=
   (associatedModuleSmallEtaleBaseChangeIso B E h S hS p hp τ hτ φ).app 𝓕
 

@@ -54,11 +54,11 @@ private theorem essentiallySmall_fiber {S : Scheme.{u}}
   let A := {a : (Scheme.Modules.pullback G.target.left).obj Y ⟶
         (Scheme.Modules.pullback G.source.left).obj Y //
       ∃ (M : C) (e : M.module ≅ Y), αAt M e = a}
-  refine ⟨ObjectProperty.ofObj (fun a : A => Classical.choose a.2), inferInstance, ?_⟩
+  refine ⟨ObjectProperty.ofObj (fun a : A => Classical.choose a.property), inferInstance, ?_⟩
   rintro M ⟨e⟩
   let a : A := ⟨αAt M e, ⟨M, e, rfl⟩⟩
-  let M₀ : C := Classical.choose a.2
-  obtain ⟨e₀, hα⟩ := Classical.choose_spec a.2
+  let M₀ : C := Classical.choose a.property
+  obtain ⟨e₀, hα⟩ := Classical.choose_spec a.property
   change αAt M₀ e₀ = αAt M e at hα
   have compat (N N' : C) (d : N.module ≅ Y) (d' : N'.module ≅ Y)
       (h : αAt N' d' = αAt N d) :
@@ -73,11 +73,11 @@ private theorem essentiallySmall_fiber {S : Scheme.{u}}
       inv := ⟨f.inv, compat M₀ M e₀ e hα.symm⟩
       hom_inv_id := by
         apply QuasicoherentModule.Hom.ext
-        show f.hom ≫ f.inv = 𝟙 _
+        change f.hom ≫ f.inv = 𝟙 _
         simp [f]
       inv_hom_id := by
         apply QuasicoherentModule.Hom.ext
-        show f.inv ≫ f.hom = 𝟙 _
+        change f.inv ≫ f.hom = 𝟙 _
         simp [f] }
   exact ⟨M₀, ⟨a⟩, ⟨i⟩⟩
 

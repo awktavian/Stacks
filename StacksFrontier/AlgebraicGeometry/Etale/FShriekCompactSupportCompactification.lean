@@ -97,26 +97,26 @@ public noncomputable def compactlySupportedSectionsMapIso (e : F ≅ G) :
       compactlySupportedSections k X.obj f B X.property G := by
   refine
     { toFun := fun s =>
-        ⟨e.hom.hom.app (op (SmallEtale.final B X.obj X.property)) s.1, ?_⟩
+        ⟨e.hom.hom.app (op (SmallEtale.final B X.obj X.property)) s.val, ?_⟩
       invFun := fun s =>
-        ⟨e.inv.hom.app (op (SmallEtale.final B X.obj X.property)) s.1, ?_⟩
+        ⟨e.inv.hom.app (op (SmallEtale.final B X.obj X.property)) s.val, ?_⟩
       left_inv := fun s => Subtype.ext <| Iso.hom_inv_id_apply
         (((sheafToPresheaf (SmallEtale.topology B X.obj X.property)
-          AddCommGrpCat.{v}).mapIso e).app (op (SmallEtale.final B X.obj X.property))) s.1
+          AddCommGrpCat.{v}).mapIso e).app (op (SmallEtale.final B X.obj X.property))) s.val
       right_inv := fun s => Subtype.ext <| Iso.inv_hom_id_apply
         (((sheafToPresheaf (SmallEtale.topology B X.obj X.property)
-          AddCommGrpCat.{v}).mapIso e).app (op (SmallEtale.final B X.obj X.property))) s.1
+          AddCommGrpCat.{v}).mapIso e).app (op (SmallEtale.final B X.obj X.property))) s.val
       map_add' := fun s t => Subtype.ext <|
-        (e.hom.hom.app (op (SmallEtale.final B X.obj X.property))).hom.map_add s.1 t.1 }
+        (e.hom.hom.app (op (SmallEtale.final B X.obj X.property))).hom.map_add s.val t.val }
   · rw [mem_compactlySupportedSections,
-      zeroOpen_sheafIso B X.obj X.property e (SmallEtale.final B X.obj X.property) s.1]
-    exact s.2
+      zeroOpen_sheafIso B X.obj X.property e (SmallEtale.final B X.obj X.property) s.val]
+    exact s.property
   · have h : zeroOpen B X.obj X.property F (SmallEtale.final B X.obj X.property)
-          (e.inv.hom.app (op (SmallEtale.final B X.obj X.property)) s.1) =
-        zeroOpen B X.obj X.property G (SmallEtale.final B X.obj X.property) s.1 :=
-      zeroOpen_sheafIso B X.obj X.property e.symm (SmallEtale.final B X.obj X.property) s.1
+          (e.inv.hom.app (op (SmallEtale.final B X.obj X.property)) s.val) =
+        zeroOpen B X.obj X.property G (SmallEtale.final B X.obj X.property) s.val :=
+      zeroOpen_sheafIso B X.obj X.property e.symm (SmallEtale.final B X.obj X.property) s.val
     rw [mem_compactlySupportedSections, h]
-    exact s.2
+    exact s.property
 
 end Transport
 
@@ -234,9 +234,9 @@ private theorem extensionByZeroCompactSupportMap_restrict
         ((SmallEtale.finalIsTerminal B Xbar.obj Xbar.property).from
           ((smallEtalePostcompose B Xbar.obj Xbar.property U).obj
             (SmallEtale.final B U.obj.left.obj U.obj.left.property))).op
-        (extensionByZeroCompactSupportMap k B Xbar fbar U F s).1 =
+        (extensionByZeroCompactSupportMap k B Xbar fbar U F s).val =
       ((abelianExtensionByZeroAdjunction B Xbar.obj Xbar.property U).unit.app F).hom.app
-        (op (SmallEtale.final B U.obj.left.obj U.obj.left.property)) s.1 := by
+        (op (SmallEtale.final B U.obj.left.obj U.obj.left.property)) s.val := by
   let j := U.obj.hom
   let ext := abelianExtensionByZero B Xbar.obj Xbar.property U
   let base := smallEtaleBaseChange B j
@@ -256,7 +256,7 @@ private theorem extensionByZeroCompactSupportMap_restrict
   let i := compactlySupportedSectionsMapIso k B U.obj.left (B.inclusion.map j ≫ fbar)
     (extensionByZeroRestrictionIso B U F)
   let phi := compactlySupportedSections_openInclusion k B j fbar (ext.obj F)
-  let out := (extensionByZeroCompactSupportMap k B Xbar fbar U F s).1
+  let out := (extensionByZeroCompactSupportMap k B Xbar fbar U F s).val
   let r : base.obj Xf ⟶ WU :=
     (SmallEtale.finalIsTerminal B U.obj.left.obj U.obj.left.property).from (base.obj Xf)
   have hr : r = qIso.hom :=
@@ -267,9 +267,9 @@ private theorem extensionByZeroCompactSupportMap_restrict
   have hNat : unitBase.hom.app (op V) ((ext.obj F).obj.map w.op out) =
       F'.obj.map (base.map w).op (unitBase.hom.app (op Xf) out) :=
     ConcreteCategory.congr_hom (unitBase.hom.naturality w.op) out
-  have hi : (i s).1 = openIso.hom.app (op WU) (unit.hom.app (op WU) s.1) :=
-    extensionByZeroRestrictionIso_hom_app B U F WU s.1
-  have hphi : F'.obj.map r.op ((i s).1) = unitBase.hom.app (op Xf) out :=
+  have hi : (i s).val = openIso.hom.app (op WU) (unit.hom.app (op WU) s.val) :=
+    extensionByZeroRestrictionIso_hom_app B U F WU s.val
+  have hphi : F'.obj.map r.op ((i s).val) = unitBase.hom.app (op Xf) out :=
     (phi.property.2 (i s)).1
   rw [hi] at hphi
   have hopenOut : openIso.hom.app (op WU) ((ext.obj F).obj.map w.op out) =
@@ -316,9 +316,9 @@ public theorem extensionByZeroCompactSupportMap_surjective :
   have hfbarProper : IsProper fbar := inferInstance
   have hfbarLFT : LocallyOfFiniteType fbar := inferInstance
   intro t
-  obtain ⟨a, ha⟩ : extToPushW t.1 ∈ Set.range (Gsrc.arrow.hom.app (op Xf)) :=
+  obtain ⟨a, ha⟩ : extToPushW t.val ∈ Set.range (Gsrc.arrow.hom.app (op Xf)) :=
     (abelianExtensionByZeroToPushforward_range_eq_fShriekSubsheaf
-      B Xbar.obj Xbar.property U F Xf).subset (Set.mem_range_self t.1)
+      B Xbar.obj Xbar.property U F Xf).subset (Set.mem_range_self t.val)
   let b := Gsrc.arrow.hom.app (op Xf) a
   have hbproper : properSupportSections B j F Xf b :=
     ((fShriekSubsheaf B j F).property Xf b).mp ⟨a, rfl⟩
@@ -347,7 +347,7 @@ public theorem extensionByZeroCompactSupportMap_surjective :
       (B.inclusion.map j ≫ fbar)
       ((Category.assoc _ _ _).symm.trans (congrArg (fun g => g ≫ fbar) hproj)) hpQf Zb hIproper
   refine ⟨⟨sigma, hsigmacompact⟩, Subtype.ext ?_⟩
-  let out := (extensionByZeroCompactSupportMap k B Xbar fbar U F ⟨sigma, hsigmacompact⟩).1
+  let out := (extensionByZeroCompactSupportMap k B Xbar fbar U F ⟨sigma, hsigmacompact⟩).val
   let post := smallEtalePostcompose B Xbar.obj Xbar.property U
   let w := (SmallEtale.finalIsTerminal B Xbar.obj Xbar.property).from (post.obj WU)
   have hrestr : (ext.obj F).obj.map w.op out = unit.hom.app (op WU) sigma :=
@@ -359,8 +359,8 @@ public theorem extensionByZeroCompactSupportMap_surjective :
     abelianExtensionByZeroAdjunction_unit_isIso B Xbar.obj Xbar.property U F
   have hqOut : F.obj.map qIso.inv.op (extToPushW out) = sigma :=
     (ConcreteCategory.bijective_of_isIso (unit.hom.app (op WU))).1 (houtBridge.trans hrestr)
-  have hqT : F.obj.map qIso.inv.op (extToPushW t.1) = sigma := by rw [← ha]
-  have hpushout : extToPushW out = extToPushW t.1 :=
+  have hqT : F.obj.map qIso.inv.op (extToPushW t.val) = sigma := by rw [← ha]
+  have hpushout : extToPushW out = extToPushW t.val :=
     (ConcreteCategory.bijective_of_isIso (F.obj.map qIso.inv.op)).1 (hqOut.trans hqT.symm)
   have : Mono (extToPush.app F) :=
     abelianExtensionByZeroToPushforward_mono B Xbar.obj Xbar.property U F
@@ -387,10 +387,10 @@ public theorem compactlySupportedSections_extensionByZero_restrict
     (s : compactlySupportedSections k U.obj.left.obj (B.inclusion.map U.obj.hom ≫ fbar) B
       U.obj.left.property F) :
     ((abelianExtensionByZeroAdjunction B Xbar.obj Xbar.property U).unit.app F).hom.app
-        (op (SmallEtale.final B U.obj.left.obj U.obj.left.property)) s.1 =
+        (op (SmallEtale.final B U.obj.left.obj U.obj.left.property)) s.val =
       ((abelianExtensionByZero B Xbar.obj Xbar.property U).obj F).obj.map
         ((SmallEtale.finalIsTerminal B Xbar.obj Xbar.property).from U).op
-        (compactlySupportedSections_extensionByZero k B Xbar fbar U F s).1 :=
+        (compactlySupportedSections_extensionByZero k B Xbar fbar U F s).val :=
   (extensionByZeroCompactSupportMap_restrict k B Xbar fbar U F s).symm
 
 end Compactification

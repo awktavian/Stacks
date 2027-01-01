@@ -5,6 +5,7 @@ public import StacksFrontier.AlgebraicGeometry.RelativeProjFiniteType.Basic
 public import StacksFrontier.AlgebraicGeometry.RelativeProjSeparated.Basic
 public import StacksFrontier.AlgebraicGeometry.RelativeProjFinitePresentation.GradedBaseChange
 public import StacksFrontier.RingTheory.HomogeneousLocalization.AwayFlatOverBase
+public import Mathlib.RingTheory.RingHom.FinitePresentation
 import StacksCore.Tactic.EgaSgaAttribute
 
 /-!
@@ -152,13 +153,13 @@ public theorem locallyOfFinitePresentation_toBase
   rw [IsZariskiLocalAtTarget.iff_of_iSup_eq_top (P := @LocallyOfFinitePresentation)
     (fun V : S.affineOpens => (V : S.Opens)) (iSup_affineOpens_eq_top S)]
   intro V
-  have hchart := (relativeProj A).chart_isPullback (V : S.Opens) V.2
+  have hchart := (relativeProj A).chart_isPullback (V : S.Opens) V.property
   have hrestrict := (isPullback_morphismRestrict (relativeProj A).toBase (V : S.Opens)).flip
   have he : (hchart.isoIsPullback _ _ hrestrict).inv ≫
-      projInclusionToOpen A (V : S.Opens) V.2 = (relativeProj A).toBase ∣_ (V : S.Opens) :=
+      projInclusionToOpen A (V : S.Opens) V.property = (relativeProj A).toBase ∣_ (V : S.Opens) :=
     hchart.isoIsPullback_inv_snd _ _ hrestrict
-  have : LocallyOfFinitePresentation (projInclusionToOpen A (V : S.Opens) V.2) :=
-    locallyOfFinitePresentation_projInclusionToOpen A (V : S.Opens) V.2 (hA _ V.2)
+  have : LocallyOfFinitePresentation (projInclusionToOpen A (V : S.Opens) V.property) :=
+    locallyOfFinitePresentation_projInclusionToOpen A (V : S.Opens) V.property (hA _ V.property)
   rw [← he]
   infer_instance
 

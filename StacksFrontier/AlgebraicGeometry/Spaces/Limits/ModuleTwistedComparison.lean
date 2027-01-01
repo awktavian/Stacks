@@ -40,7 +40,7 @@ open QuasiCoherentDescent
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 variable {X U W : AlgebraicSpaces B S hS} (ell : W ⟶ X) (π : W ⟶ U)
-  {P : Modules.{u, u} B S hS X.1 X.2} {G : Modules.{u, u} B S hS U.1 U.2}
+  {P : Modules.{u, u} B S hS X.obj X.property} {G : Modules.{u, u} B S hS U.obj U.property}
   (η : (modulePullback B S hS ell).obj P ≅ (modulePullback B S hS π).obj G)
 
 /-- The identity of `t^*P`, for `t = a ≫ ell = b ≫ ell`, transported along the restrictions of
@@ -113,7 +113,8 @@ theorem descent_aux {C : Type*} [Category C] {A A' Va Vb : C} (i₁ : A ≅ Va) 
 condition.**  If `ζ₁ : ell^*P₁ ≅ π^*G` and `ζ₂ : ell^*P₂ ≅ π^*G` have the same twisted comparison
 at a pair `a, b` with `a ≫ ell = b ≫ ell`, then the two restrictions of `ζ₁ ≫ ζ₂⁻¹` along `a`
 and `b` agree. -/
-theorem moduleHomRestrict_eq_of_twistedComparison_eq {P₁ P₂ : Modules.{u, u} B S hS X.1 X.2}
+theorem moduleHomRestrict_eq_of_twistedComparison_eq
+    {P₁ P₂ : Modules.{u, u} B S hS X.obj X.property}
     (ζ₁ : (modulePullback B S hS ell).obj P₁ ≅ (modulePullback B S hS π).obj G)
     (ζ₂ : (modulePullback B S hS ell).obj P₂ ≅ (modulePullback B S hS π).obj G)
     {T : AlgebraicSpaces B S hS} (a b : T ⟶ W) (t : T ⟶ X) (ha : a ≫ ell = t)
@@ -157,7 +158,7 @@ section Chart
 
 variable {Y V : AlgebraicSpaces B S hS} (p : X ⟶ Y) (cm : V ⟶ Y) (πk : W ⟶ V) (u : V ⟶ U)
   (w : W ⟶ Y) (hw₁ : ell ≫ p = w) (hw₂ : πk ≫ cm = w) (hu : πk ≫ u = π)
-  {M : Modules.{u, u} B S hS Y.1 Y.2}
+  {M : Modules.{u, u} B S hS Y.obj Y.property}
   (α : (modulePullback B S hS cm).obj M ≅ (modulePullback B S hS u).obj G)
 
 /-- The identification of `ell^*(p^*M)` with `π^*G` through a chart: `ell^*(p^*M)` and

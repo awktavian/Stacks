@@ -20,7 +20,8 @@ and a global section `t` of it such that
   *ample* invertible sheaf on `C`, isomorphic to the pullback of `M` by the comparison
   isomorphism Tag 09NE supplies.
 
-The third item is what the rest of the argument needs: the proof of Tag 09NX finishes by producing, for a
+The third item is what the rest of the argument needs: the proof of Tag 09NX finishes by producing,
+for a
 point `x` outside `T` lying on the single component `Z₁`, a section of a power of the ideal sheaf
 of the other components twisted by `M`, and it does so using ampleness *on `Z₁`* — which the
 comparison isomorphism transports to the pullback of `M`.  That step is
@@ -76,14 +77,14 @@ theorem exists_isAffineOpen_nonvanishingOpen_componentOverlap_subset
     [AlgebraicGeometry.IsReduced X] [X.IsSeparated]
     (hdim : topologicalKrullDim (X : Type u) ≤ 1) :
     ∃ (M : X.Modules)
-      (_ : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 M)
+      (_ : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property M)
       (t : M.sections),
       IsAffineOpen (nonvanishingOpen (X := X.toRingedSpace) M t) ∧
         componentOverlap X ⊆ (nonvanishingOpen (X := X.toRingedSpace) M t : Set X) ∧
         ∀ C : irreducibleComponents (X : Type u),
           ∃ (L : (componentScheme X C).Modules)
             (_ : AlgebraicGeometry.SheafOfModules.IsInvertible
-                  (componentScheme X C).presheaf (componentScheme X C).ringCatSheaf.2 L)
+                  (componentScheme X C).presheaf (componentScheme X C).ringCatSheaf.property L)
             (s : L.sections)
             (_ : (modulePullback (componentι X C).toLRSHom.toShHom).obj M ≅ L),
             AlgebraicGeometry.Scheme.Modules.IsAmple (componentScheme X C) L ∧

@@ -40,7 +40,7 @@ namespace Stacks.BombieriStepanov
 /-- A Dedekind domain of finite type over a finite field is not a field when its fraction field
 has transcendence degree one: a field would be finite over `E`, hence so would its fraction
 field, forcing transcendence degree zero. -/
-private theorem not_isField_of_trdeg_eq_one {E : Type u} [Field E] [Fintype E] {L : Type u}
+private theorem not_isField_of_trdeg_eq_one {E : Type u} [Field E] {L : Type u}
     [Field L] [Algebra E L] [Algebra.EssFiniteType E L] (htr : Algebra.trdeg E L = 1)
     {B : Type u} [CommRing B] [IsDedekindDomain B] [Algebra E B] [Algebra.FiniteType E B]
     [Algebra B L] [IsScalarTower E B L] [IsFractionRing B L] : ¬ IsField B := by
@@ -122,7 +122,7 @@ private theorem ker_ne_bot_of_range_subset_finite {B B₁ Ω : Type*} [CommRing 
 extends to a point of `B₁` over the chosen embedding `ι₁A` of the constants: lift it along the
 integral extension, then correct its restriction to the constants by an element of the group
 `Γ` of `B₁` over `B`. -/
-private theorem exists_pointsOver_comp_eq {E E₁ Ω : Type*} [Field E] [Field E₁] [Fintype E₁]
+private theorem exists_pointsOver_comp_eq {E E₁ Ω : Type*} [Field E] [Field E₁] [Finite E₁]
     [Algebra E E₁] [Field Ω] [IsAlgClosed Ω] [Algebra E Ω] {B B₁ : Type*} [CommRing B]
     [CommRing B₁] [Algebra E B] [Algebra B B₁] [Algebra.IsIntegral B B₁] [Algebra E₁ B₁]
     (Γ : Type*) [Group Γ] [MulSemiringAction Γ B₁] (G : (E₁ →ₐ[E] E₁) → Γ)
@@ -132,14 +132,14 @@ private theorem exists_pointsOver_comp_eq {E E₁ Ω : Type*} [Field E] [Field E
     (hinjB : Function.Injective (algebraMap B B₁)) (ι : E →+* Ω)
     (hι : ∀ c : E, ι c = algebraMap E Ω c) (ι₁A : E₁ →ₐ[E] Ω) :
     ∀ φ : B →+* Ω, (∀ c, φ (algebraMap E B c) = ι c) → (RingHom.ker φ).IsMaximal →
-      ∃ φ₁ : PointsOver B₁ (ι₁A : E₁ →+* Ω), φ₁.1.comp (algebraMap B B₁) = φ := by
+      ∃ φ₁ : PointsOver B₁ (ι₁A : E₁ →+* Ω), φ₁.val.comp (algebraMap B B₁) = φ := by
   intro φ hφE hφmax
   obtain ⟨φ', hφ'⟩ := exists_comp_algebraMap_eq hinjB φ
   let u : E₁ →ₐ[E] Ω :=
     { (φ'.comp (algebraMap E₁ B₁)) with
       commutes' := fun c => by
         rw [← hι]
-        show φ' (algebraMap E₁ B₁ (algebraMap E E₁ c)) = ι c
+        change φ' (algebraMap E₁ B₁ (algebraMap E E₁ c)) = ι c
         rw [hEB₁, ← RingHom.comp_apply, hφ', hφE] }
   obtain ⟨τ, hτ⟩ := exists_algEquiv_comp_eq u ι₁A
   refine ⟨⟨φ'.comp (MulSemiringAction.toRingHom Γ B₁ (G τ.toAlgHom)),
@@ -157,15 +157,15 @@ private theorem pow_eq_self_of_comp_eq {E₁ Ω : Type*} [Field E₁] [Fintype E
     (ι₁ : E₁ →+* Ω) {B B₁ : Type*} [CommRing B] [CommRing B₁] [Algebra B B₁] [Algebra E₁ B₁]
     {pr : ℕ} [Fact pr.Prime] [CharP Ω pr] {n : ℕ} (hq₁ : Fintype.card E₁ = pr ^ n)
     (huniq : ∀ ψ ψ' : PointsOver B₁ ι₁,
-      ψ.1.comp (algebraMap B B₁) = ψ'.1.comp (algebraMap B B₁) →
-      (Set.range (ψ.1.comp (algebraMap B B₁))).Finite → ψ = ψ')
-    (φ₁ : PointsOver B₁ ι₁) (g : B →+* E₁) (hφ₁ : φ₁.1.comp (algebraMap B B₁) = ι₁.comp g)
-    (hrangeι₁ : (Set.range ι₁).Finite) : ∀ z, φ₁.1 z ^ (pr ^ n) = φ₁.1 z := by
+      ψ.val.comp (algebraMap B B₁) = ψ'.val.comp (algebraMap B B₁) →
+      (Set.range (ψ.val.comp (algebraMap B B₁))).Finite → ψ = ψ')
+    (φ₁ : PointsOver B₁ ι₁) (g : B →+* E₁) (hφ₁ : φ₁.val.comp (algebraMap B B₁) = ι₁.comp g)
+    (hrangeι₁ : (Set.range ι₁).Finite) : ∀ z, φ₁.val z ^ (pr ^ n) = φ₁.val z := by
   have hfix : ∀ c : E₁, ι₁ c ^ (pr ^ n) = ι₁ c := by
     intro c
     rw [← map_pow, ← hq₁, FiniteField.pow_card]
-  let ψ' : PointsOver B₁ ι₁ := ⟨(iterateFrobenius Ω pr n).comp φ₁.1, RingHom.ext fun c => by
-    have := congrArg (fun F : E₁ →+* Ω => F c) φ₁.2
+  let ψ' : PointsOver B₁ ι₁ := ⟨(iterateFrobenius Ω pr n).comp φ₁.val, RingHom.ext fun c => by
+    have := congrArg (fun F : E₁ →+* Ω => F c) φ₁.property
     simp only [RingHom.comp_apply] at this ⊢
     rw [this, iterateFrobenius_def, hfix]⟩
   have heq : ψ' = φ₁ := huniq ψ' φ₁ (by
@@ -176,27 +176,27 @@ private theorem pow_eq_self_of_comp_eq {E₁ Ω : Type*} [Field E₁] [Fintype E
       refine hrangeι₁.subset ?_
       rintro _ ⟨b, rfl⟩
       refine ⟨g b, ?_⟩
-      show (ι₁.comp g) b = (ψ'.1.comp (algebraMap B B₁)) b
+      change (ι₁.comp g) b = (ψ'.val.comp (algebraMap B B₁)) b
       rw [RingHom.comp_assoc, hφ₁]
       simp only [RingHom.comp_apply, iterateFrobenius_def]
       exact (hfix _).symm)
   intro z
-  have := congrArg (fun ψ : PointsOver B₁ ι₁ => ψ.1 z) heq
+  have := congrArg (fun ψ : PointsOver B₁ ι₁ => ψ.val z) heq
   simpa [ψ', iterateFrobenius_def] using this
 
 /-- The kernel of a point of `B₁` whose values are fixed by the Frobenius of the finite field
 `E₁` is a rational maximal ideal: every element of `B₁` is congruent to a constant modulo it. -/
 private theorem exists_sub_algebraMap_mem_ker {E₁ Ω : Type*} [Field E₁] [Fintype E₁] [Field Ω]
     (ι₁ : E₁ →+* Ω) {B₁ : Type*} [CommRing B₁] [Algebra E₁ B₁] (φ₁ : PointsOver B₁ ι₁)
-    {q : ℕ} (hq₁ : Fintype.card E₁ = q) (hφ₁frob : ∀ z, φ₁.1 z ^ q = φ₁.1 z) :
-    ∀ z : B₁, ∃ c : E₁, z - algebraMap E₁ B₁ c ∈ RingHom.ker φ₁.1 := by
+    {q : ℕ} (hq₁ : Fintype.card E₁ = q) (hφ₁frob : ∀ z, φ₁.val z ^ q = φ₁.val z) :
+    ∀ z : B₁, ∃ c : E₁, z - algebraMap E₁ B₁ c ∈ RingHom.ker φ₁.val := by
   intro z
   let : Algebra E₁ Ω := ι₁.toAlgebra
-  obtain ⟨c, hc⟩ := exists_algebraMap_eq_of_pow_eq (E := E₁) (φ₁.1 z)
+  obtain ⟨c, hc⟩ := exists_algebraMap_eq_of_pow_eq (E := E₁) (φ₁.val z)
     (by rw [hq₁]; exact hφ₁frob z)
   refine ⟨c, ?_⟩
   rw [RingHom.mem_ker, map_sub, sub_eq_zero]
-  have := congrArg (fun F : E₁ →+* Ω => F c) φ₁.2
+  have := congrArg (fun F : E₁ →+* Ω => F c) φ₁.property
   simp only [RingHom.comp_apply] at this
   rw [this]
   exact hc.symm
@@ -206,7 +206,7 @@ a `σ₁`-twisted point of `B₁`: lift it as a point, then note that the lift p
 and the lift followed by the `Q`-power Frobenius are two points of `B₁` with the same restriction
 to `B`, hence equal. -/
 private theorem exists_pointsOver_comp_eq_twisted {E E₁ Ω : Type*} [Field E] [Field E₁]
-    [Fintype E₁] [Algebra E E₁] [Field Ω] {B B₁ : Type*} [CommRing B] [IsDedekindDomain B]
+    [Algebra E E₁] [Field Ω] {B B₁ : Type*} [CommRing B] [IsDedekindDomain B]
     [CommRing B₁] [Algebra E B] [Algebra B B₁] [Algebra E₁ B₁] {pr : ℕ} [Fact pr.Prime]
     [CharP Ω pr] (ι : E →+* Ω) (ι₁ : E₁ →+* Ω) (σ : B ≃+* B) {N : ℕ}
     (hN : ∀ b, (⇑σ)^[N] b = b) (σ₁B : B₁ ≃+* B₁)
@@ -215,25 +215,26 @@ private theorem exists_pointsOver_comp_eq_twisted {E E₁ Ω : Type*} [Field E] 
     {m Q : ℕ} (hQ : Q = pr ^ m * pr ^ m) (hQE₁ : ∀ c : E₁, c ^ Q = c)
     (hRQ : {z : Ω | z ^ Q ^ N = z}.Finite)
     (hlift : ∀ φ : B →+* Ω, (∀ c, φ (algebraMap E B c) = ι c) → (RingHom.ker φ).IsMaximal →
-      ∃ φ₁ : PointsOver B₁ ι₁, φ₁.1.comp (algebraMap B B₁) = φ)
+      ∃ φ₁ : PointsOver B₁ ι₁, φ₁.val.comp (algebraMap B B₁) = φ)
     (huniq : ∀ ψ ψ' : PointsOver B₁ ι₁,
-      ψ.1.comp (algebraMap B B₁) = ψ'.1.comp (algebraMap B B₁) →
-      (Set.range (ψ.1.comp (algebraMap B B₁))).Finite → ψ = ψ') :
-    ∀ φ : PointsOver B ι, (∀ b, φ.1 (σ b) = φ.1 b ^ Q) →
-      ∃ φ₁ : PointsOver B₁ ι₁, φ₁.1.comp (algebraMap B B₁) = φ.1 ∧
-        ∀ z, φ₁.1 (σ₁B z) = φ₁.1 z ^ Q := by
+      ψ.val.comp (algebraMap B B₁) = ψ'.val.comp (algebraMap B B₁) →
+      (Set.range (ψ.val.comp (algebraMap B B₁))).Finite → ψ = ψ') :
+    ∀ φ : PointsOver B ι, (∀ b, φ.val (σ b) = φ.val b ^ Q) →
+      ∃ φ₁ : PointsOver B₁ ι₁, φ₁.val.comp (algebraMap B B₁) = φ.val ∧
+        ∀ z, φ₁.val (σ₁B z) = φ₁.val z ^ Q := by
   intro φ hφ
-  have hvals : ∀ b, φ.1 b ^ (Q ^ N) = φ.1 b := pow_pow_eq_of_twisted σ hN Q φ.1 hφ
-  have : (RingHom.ker φ.1).IsMaximal := isMaximal_ker_of_finite_range φ.1
+  have hvals : ∀ b, φ.val b ^ (Q ^ N) = φ.val b := pow_pow_eq_of_twisted σ hN Q φ.val hφ
+  have : (RingHom.ker φ.val).IsMaximal := isMaximal_ker_of_finite_range φ.val
     (hRQ.subset (by rintro _ ⟨b, rfl⟩; exact hvals b))
-  obtain ⟨φ₁, hφ₁⟩ := hlift φ.1 (fun c => congrArg (fun F : E →+* Ω => F c) φ.2) inferInstance
+  obtain ⟨φ₁, hφ₁⟩ := hlift φ.val (fun c =>
+      congrArg (fun F : E →+* Ω => F c) φ.property) inferInstance
   refine ⟨φ₁, hφ₁, fun z => ?_⟩
-  let ψa : PointsOver B₁ ι₁ := ⟨φ₁.1.comp (σ₁B : B₁ →+* B₁), RingHom.ext fun c => by
+  let ψa : PointsOver B₁ ι₁ := ⟨φ₁.val.comp (σ₁B : B₁ →+* B₁), RingHom.ext fun c => by
     simp only [RingHom.comp_apply, RingEquiv.coe_toRingHom, hσ₁BE]
-    exact congrArg (fun F : E₁ →+* Ω => F c) φ₁.2⟩
-  let ψb : PointsOver B₁ ι₁ := ⟨(iterateFrobenius Ω pr (m + m)).comp φ₁.1,
+    exact congrArg (fun F : E₁ →+* Ω => F c) φ₁.property⟩
+  let ψb : PointsOver B₁ ι₁ := ⟨(iterateFrobenius Ω pr (m + m)).comp φ₁.val,
     RingHom.ext fun c => by
-      have h1 := congrArg (fun F : E₁ →+* Ω => F c) φ₁.2
+      have h1 := congrArg (fun F : E₁ →+* Ω => F c) φ₁.property
       simp only [RingHom.comp_apply] at h1 ⊢
       rw [h1, iterateFrobenius_def, ← map_pow, pow_add, ← hQ, hQE₁]⟩
   have hab : ψa = ψb := huniq ψa ψb (by
@@ -247,7 +248,7 @@ private theorem exists_pointsOver_comp_eq_twisted {E E₁ Ω : Type*} [Field E] 
       simp only [ψa, RingHom.comp_apply, RingEquiv.coe_toRingHom, hσ₁BB]
       rw [← RingHom.comp_apply, hφ₁]
       exact hvals _)
-  have := congrArg (fun ψ : PointsOver B₁ ι₁ => ψ.1 z) hab
+  have := congrArg (fun ψ : PointsOver B₁ ι₁ => ψ.val z) hab
   simp only [ψa, ψb, RingHom.comp_apply, RingEquiv.coe_toRingHom, iterateFrobenius_def,
     pow_add, ← hQ] at this
   exact this
@@ -257,7 +258,7 @@ of finite order of a Dedekind domain `B` of finite type over a finite field `E`,
 with `B` of transcendence degree one, the `σ`-twisted points `φ : B → Ω` number at most
 `Q + (2γ + 1) √Q` for `Q = p ^ (2e)` beyond a bound and along a progression. No maximal ideal of
 `B` with residue field `E` is assumed. -/
-theorem exists_ncard_twisted_le_of_isIntegral {E : Type u} [Field E] [Fintype E] (pr : ℕ)
+theorem exists_ncard_twisted_le_of_isIntegral {E : Type u} [Field E] [Finite E] (pr : ℕ)
     [Fact pr.Prime] [CharP E pr] {L : Type u} [Field L] [Algebra E L] [Algebra.EssFiniteType E L]
     (htr : Algebra.trdeg E L = 1)
     (hEint : ∀ c : L, IsIntegral E c → c ∈ (algebraMap E L).range)
@@ -266,7 +267,7 @@ theorem exists_ncard_twisted_le_of_isIntegral {E : Type u} [Field E] [Fintype E]
     (σ : B ≃+* B) (hσE : ∀ c, σ (algebraMap E B c) = algebraMap E B c) {N : ℕ} (hN0 : N ≠ 0)
     (hN : ∀ b, (⇑σ)^[N] b = b) {Ω : Type*} [Field Ω] [IsAlgClosed Ω] (ι : E →+* Ω) :
     ∃ γ a : ℕ, 0 < a ∧ ∀ e : ℕ, a ∣ e → γ ^ 2 + 3 * γ + 1 < pr ^ e →
-      {φ : PointsOver B ι | ∀ b, φ.1 (σ b) = φ.1 b ^ (pr ^ e * pr ^ e)}.ncard ≤
+      {φ : PointsOver B ι | ∀ b, φ.val (σ b) = φ.val b ^ (pr ^ e * pr ^ e)}.ncard ≤
         pr ^ e * pr ^ e + (2 * γ + 1) * pr ^ e := by
   classical
   -- `B` is not a field
@@ -320,8 +321,8 @@ theorem exists_ncard_twisted_le_of_isIntegral {E : Type u} [Field E] [Fintype E]
     IsIntegral.map_of_comp_eq (σ.symm : B →+* B) (σ₁.symm : L₁ →+* L₁)
       (RingHom.ext fun b => (hσ₁B' b).symm) hx
   let σ₁B : B₁ ≃+* B₁ :=
-    { toFun := fun x => ⟨σ₁ x, hmem x x.2⟩
-      invFun := fun x => ⟨σ₁.symm x, hmem' x x.2⟩
+    { toFun := fun x => ⟨σ₁ x, hmem x x.property⟩
+      invFun := fun x => ⟨σ₁.symm x, hmem' x x.property⟩
       left_inv := fun x => Subtype.ext (σ₁.symm_apply_apply (x : L₁))
       right_inv := fun x => Subtype.ext (σ₁.apply_symm_apply (x : L₁))
       map_mul' := fun x y => Subtype.ext (map_mul σ₁ (x : L₁) (y : L₁))
@@ -345,7 +346,7 @@ theorem exists_ncard_twisted_le_of_isIntegral {E : Type u} [Field E] [Fintype E]
   have : Algebra.IsInvariant B B₁ Γ := IsGaloisGroup.isInvariant
   have hΓB : ∀ (g : Γ) (b : B), g • algebraMap B B₁ b = algebraMap B B₁ b := fun g b =>
     Subtype.ext (by
-      show g (algebraMap B L₁ b) = algebraMap B L₁ b
+      change g (algebraMap B L₁ b) = algebraMap B L₁ b
       rw [IsScalarTower.algebraMap_apply B L L₁, AlgEquiv.commutes])
   have hΓE : ∀ (τ : (B ⧸ P₀) →ₐ[E] (B ⧸ P₀)) (c : B ⧸ P₀),
       galoisOfAut (L := L) pb τ • algebraMap (B ⧸ P₀) B₁ c = algebraMap (B ⧸ P₀) B₁ (τ c) :=
@@ -355,7 +356,7 @@ theorem exists_ncard_twisted_le_of_isIntegral {E : Type u} [Field E] [Fintype E]
     eq_one_of_forall_constJ pb g (fun c => congrArg Subtype.val (hg c))
   have hEB₁ : ∀ c : E, algebraMap (B ⧸ P₀) B₁ (algebraMap E (B ⧸ P₀) c) =
       algebraMap B B₁ (algebraMap E B c) := fun c => Subtype.ext (by
-    show constJ pb (algebraMap E (B ⧸ P₀) c) = algebraMap B L₁ (algebraMap E B c)
+    change constJ pb (algebraMap E (B ⧸ P₀) c) = algebraMap B L₁ (algebraMap E B c)
     rw [AlgHom.commutes, IsScalarTower.algebraMap_apply B L L₁,
       ← IsScalarTower.algebraMap_apply E B L, ← IsScalarTower.algebraMap_apply E L L₁])
   have hinjB : Function.Injective (algebraMap B B₁) := by
@@ -369,14 +370,15 @@ theorem exists_ncard_twisted_le_of_isIntegral {E : Type u} [Field E] [Fintype E]
   set ι₁ : (B ⧸ P₀) →+* Ω := (ι₁A : (B ⧸ P₀) →+* Ω)
   -- lifting points along `B ⊆ B₁`
   have hlift : ∀ φ : B →+* Ω, (∀ c, φ (algebraMap E B c) = ι c) → (RingHom.ker φ).IsMaximal →
-      ∃ φ₁ : PointsOver B₁ ι₁, φ₁.1.comp (algebraMap B B₁) = φ :=
+      ∃ φ₁ : PointsOver B₁ ι₁, φ₁.val.comp (algebraMap B B₁) = φ :=
     exists_pointsOver_comp_eq Γ (fun τ => galoisOfAut (L := L) pb τ) hΓB hΓE hEB₁ hinjB ι
       (fun _ => rfl) ι₁A
   -- uniqueness of lifts
-  have huniq : ∀ ψ ψ' : PointsOver B₁ ι₁, ψ.1.comp (algebraMap B B₁) = ψ'.1.comp (algebraMap B B₁) →
-      (Set.range (ψ.1.comp (algebraMap B B₁))).Finite → ψ = ψ' := by
+  have huniq : ∀ ψ ψ' : PointsOver B₁ ι₁, ψ.val.comp (algebraMap B
+      B₁) = ψ'.val.comp (algebraMap B B₁) →
+      (Set.range (ψ.val.comp (algebraMap B B₁))).Finite → ψ = ψ' := by
     intro ψ ψ' h hfin
-    have := finite_quotient_ker ψ.1 hfin
+    have := finite_quotient_ker ψ.val hfin
     exact eq_of_comp_algebraMap_eq ι₁ Γ hfaith ψ ψ' h
   -- characteristic and the size of `E₁`
   have : CharP Ω pr := charP_of_injective_algebraMap (algebraMap E Ω).injective pr
@@ -395,19 +397,19 @@ theorem exists_ncard_twisted_le_of_isIntegral {E : Type u} [Field E] [Fintype E]
     exact hP₀
   obtain ⟨φ₁, hφ₁⟩ := hlift φ₀ hφ₀E hφ₀max
   have hrangeι₁ : (Set.range ι₁).Finite := Set.finite_range _
-  have hφ₁frob : ∀ z, φ₁.1 z ^ (pr ^ (n₁ : ℕ)) = φ₁.1 z :=
+  have hφ₁frob : ∀ z, φ₁.val z ^ (pr ^ (n₁ : ℕ)) = φ₁.val z :=
     pow_eq_self_of_comp_eq ι₁ hq₁ huniq φ₁ (Ideal.Quotient.mk P₀) hφ₁ hrangeι₁
   have hq₁pos : 1 < pr ^ (n₁ : ℕ) := Nat.one_lt_pow n₁.ne_zero (Fact.out : pr.Prime).one_lt
   obtain ⟨hRfin, -⟩ := setOf_pow_eq_self_finite_ncard_le (Ω := Ω) hq₁pos
-  have hP₁max : (RingHom.ker φ₁.1).IsMaximal := isMaximal_ker_of_finite_range φ₁.1
+  have hP₁max : (RingHom.ker φ₁.val).IsMaximal := isMaximal_ker_of_finite_range φ₁.val
     (hRfin.subset (by rintro _ ⟨z, rfl⟩; exact hφ₁frob z))
   have hBinf : Infinite B := by
     by_contra h
     rw [not_infinite_iff_finite] at h
     exact hBnf (Finite.isField_of_domain B)
-  have hP₁ne : RingHom.ker φ₁.1 ≠ ⊥ :=
-    ker_ne_bot_of_range_subset_finite hinjB φ₁.1 hRfin hφ₁frob
-  have hP₁rat : ∀ z : B₁, ∃ c : B ⧸ P₀, z - algebraMap (B ⧸ P₀) B₁ c ∈ RingHom.ker φ₁.1 :=
+  have hP₁ne : RingHom.ker φ₁.val ≠ ⊥ :=
+    ker_ne_bot_of_range_subset_finite hinjB φ₁.val hRfin hφ₁frob
+  have hP₁rat : ∀ z : B₁, ∃ c : B ⧸ P₀, z - algebraMap (B ⧸ P₀) B₁ c ∈ RingHom.ker φ₁.val :=
     exists_sub_algebraMap_mem_ker ι₁ φ₁ hq₁ hφ₁frob
   -- the structures needed for the bound on `B₁` over `E₁`
   let : Algebra (B ⧸ P₀) L₁ := (constJ (L := L) pb : (B ⧸ P₀) →+* L₁).toAlgebra
@@ -431,7 +433,7 @@ theorem exists_ncard_twisted_le_of_isIntegral {E : Type u} [Field E] [Fintype E]
     rw [_root_.trdeg_eq_zero, zero_add] at h1
     rw [_root_.trdeg_eq_zero (R := L) (A := L₁), add_zero, htr] at h2
     rw [h1, ← h2]
-  obtain ⟨γ, hγ⟩ := exists_ncard_twisted_le pr htr₁ (RingHom.ker φ₁.1) hP₁ne hP₁rat σ₁B hσ₁BE
+  obtain ⟨γ, hγ⟩ := exists_ncard_twisted_le pr htr₁ (RingHom.ker φ₁.val) hP₁ne hP₁rat σ₁B hσ₁BE
     hN0 hσ₁BN ι₁
   refine ⟨γ, n₁, n₁.pos, fun e hdvd he => ?_⟩
   set Q := pr ^ e * pr ^ e with hQ
@@ -448,14 +450,14 @@ theorem exists_ncard_twisted_le_of_isIntegral {E : Type u} [Field E] [Fintype E]
     exact Nat.one_lt_pow hN0 (by nlinarith)
   obtain ⟨hRQ, -⟩ := setOf_pow_eq_self_finite_ncard_le (Ω := Ω) hQ1
   -- every twisted point of `B` lifts to a twisted point of `B₁`
-  have hlift' : ∀ φ : PointsOver B ι, (∀ b, φ.1 (σ b) = φ.1 b ^ Q) →
-      ∃ φ₁ : PointsOver B₁ ι₁, φ₁.1.comp (algebraMap B B₁) = φ.1 ∧
-        ∀ z, φ₁.1 (σ₁B z) = φ₁.1 z ^ Q :=
+  have hlift' : ∀ φ : PointsOver B ι, (∀ b, φ.val (σ b) = φ.val b ^ Q) →
+      ∃ φ₁ : PointsOver B₁ ι₁, φ₁.val.comp (algebraMap B B₁) = φ.val ∧
+        ∀ z, φ₁.val (σ₁B z) = φ₁.val z ^ Q :=
     exists_pointsOver_comp_eq_twisted ι ι₁ σ hN σ₁B hσ₁BB hσ₁BE hQ hQE₁ hRQ hlift huniq
   have : Nonempty (PointsOver B₁ ι₁) := ⟨φ₁⟩
   choose! Λ hΛ using hlift'
   refine (Set.ncard_le_ncard_of_injOn Λ
-    (t := {φ : PointsOver B₁ ι₁ | ∀ b, φ.1 (σ₁B b) = φ.1 b ^ (pr ^ (n₁ * t) * pr ^ (n₁ * t))})
+    (t := {φ : PointsOver B₁ ι₁ | ∀ b, φ.val (σ₁B b) = φ.val b ^ (pr ^ (n₁ * t) * pr ^ (n₁ * t))})
     (fun φ hφ => (hΛ φ hφ).2) (fun φ hφ φ' hφ' h => ?_) hfin₁).trans hle₁
   refine Subtype.ext (RingHom.ext fun b => ?_)
   rw [← (hΛ φ hφ).1, ← (hΛ φ' hφ').1, RingHom.comp_apply, RingHom.comp_apply, h]

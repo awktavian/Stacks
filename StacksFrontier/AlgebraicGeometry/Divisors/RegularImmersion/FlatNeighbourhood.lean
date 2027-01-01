@@ -92,7 +92,7 @@ private theorem rTensor_subtype_injective_of_isH1Regular
     simp [hτ]
   have htriv (i j : Fin r) : τ (Koszul.trivRel (algebraMap R B ∘ f) i j) = 0 := by
     rw [Koszul.trivRel, map_sub, hτsingle, hτsingle, sub_eq_zero]
-    show v j ⊗ₜ[R] (algebraMap R B (f i)) = v i ⊗ₜ[R] (algebraMap R B (f j))
+    change v j ⊗ₜ[R] (algebraMap R B (f i)) = v i ⊗ₜ[R] (algebraMap R B (f j))
     rw [Algebra.algebraMap_eq_smul_one, Algebra.algebraMap_eq_smul_one,
       ← TensorProduct.smul_tmul, ← TensorProduct.smul_tmul]
     congr 1
@@ -107,8 +107,7 @@ private theorem rTensor_subtype_injective_of_isH1Regular
     | smul c b _ hb => rw [hτsmul, hb, map_zero]
   have hsurj : Function.Surjective τ := by
     intro x
-    induction x using TensorProduct.induction_on with
-    | zero => exact ⟨0, map_zero τ⟩
+    induction x using TensorProduct.inductionOn with
     | tmul y b =>
       obtain ⟨a, ha⟩ := (Submodule.mem_span_range_iff_exists_fun R).mp y.property
       have hy : (∑ i, a i • v i) = y := by
@@ -169,13 +168,13 @@ private theorem bijective_algebraMap_quotient_vars
   let I : Ideal (MvPolynomial (Fin r) A) := Ideal.span (Set.range MvPolynomial.X)
   let l : (MvPolynomial (Fin r) A ⧸ I) →+* A :=
     Ideal.Quotient.lift I MvPolynomial.constantCoeff (by
-      show I ≤ RingHom.ker MvPolynomial.constantCoeff
+      change I ≤ RingHom.ker MvPolynomial.constantCoeff
       rw [Ideal.span_le]
       rintro _ ⟨i, rfl⟩
       simp)
   refine ⟨?_, ?_⟩
   · have hl (a : A) : l (algebraMap A (MvPolynomial (Fin r) A ⧸ I) a) = a := by
-      show MvPolynomial.constantCoeff (MvPolynomial.C a) = a
+      change MvPolynomial.constantCoeff (MvPolynomial.C a) = a
       simp
     intro a b hab
     exact (hl a).symm.trans ((congrArg l hab).trans (hl b))
@@ -218,7 +217,7 @@ private theorem flat_localizationAtPrime_of_isH1Regular
   let R := MvPolynomial (Fin r) A
   let : Algebra R B := (MvPolynomial.aeval f).toRingHom.toAlgebra
   have : IsScalarTower A R B := IsScalarTower.of_algebraMap_eq fun a => by
-    show algebraMap A B a = MvPolynomial.aeval f (MvPolynomial.C a)
+    change algebraMap A B a = MvPolynomial.aeval f (MvPolynomial.C a)
     simp
   have : Algebra.FinitePresentation R B :=
     Algebra.FinitePresentation.of_restrict_scalars_finitePresentation A R B
@@ -235,7 +234,7 @@ private theorem flat_localizationAtPrime_of_isH1Regular
       (by rintro _ ⟨a, ha, rfl⟩; exact ha)
   have hX (i : Fin r) : algebraMap P T (fP i) = algebraMap B T (f i) := by
     rw [← IsScalarTower.algebraMap_apply R P T, IsScalarTower.algebraMap_apply R B T]
-    show algebraMap B T (MvPolynomial.aeval f (MvPolynomial.X i)) = _
+    change algebraMap B T (MvPolynomial.aeval f (MvPolynomial.X i)) = _
     simp
   have hfP : Koszul.IsH1Regular (algebraMap P T ∘ fP) := by
     convert isH1Regular_map_of_flat (S := T) f hf using 1
@@ -246,7 +245,7 @@ private theorem flat_localizationAtPrime_of_isH1Regular
     rintro _ ⟨i, rfl⟩
     rw [← Localization.AtPrime.map_eq_maximalIdeal]
     apply Ideal.mem_map_of_mem
-    show MvPolynomial.aeval f (MvPolynomial.X i) ∈ q
+    change MvPolynomial.aeval f (MvPolynomial.X i) ∈ q
     simpa using hq (Ideal.subset_span (Set.mem_range_self i))
   let I : Ideal B := Ideal.span (Set.range f)
   let I₀ : Ideal R := Ideal.span (Set.range (MvPolynomial.X : Fin r → R))
@@ -351,53 +350,54 @@ flat over the base, then a point of `U` in the image of `i` has a flat open neig
 private theorem exists_open_flat_of_affine_sequence
     {S X Z : Scheme.{u}} [IsAffine S] (f : X ⟶ S) (i : Z ⟶ X)
     [IsClosedImmersion i] [LocallyOfFinitePresentation f] [Flat (i ≫ f)]
-    (U : X.affineOpens) {r : ℕ} (s : Fin r → Γ(X, U.1))
+    (U : X.affineOpens) {r : ℕ} (s : Fin r → Γ(X, U.val))
     (hs : Koszul.IsH1Regular s)
-    (hker : Ideal.span (Set.range s) = RingHom.ker (i.app U.1).hom)
-    (z : Z) (hz : i z ∈ U.1) :
+    (hker : Ideal.span (Set.range s) = RingHom.ker (i.app U.val).hom)
+    (z : Z) (hz : i z ∈ U.val) :
     ∃ V : X.Opens, i z ∈ V ∧ Flat (V.ι ≫ f) := by
-  have hUle : (U.1 : X.Opens) ≤ f ⁻¹ᵁ ⊤ := by simp
+  have hUle : (U.val : X.Opens) ≤ f ⁻¹ᵁ ⊤ := by simp
   let A := Γ(S, ⊤)
-  let B := Γ(X, U.1)
-  let C := Γ(Z, i ⁻¹ᵁ U.1)
-  let g := f.appLE ⊤ U.1 hUle
-  let h := i.app U.1
-  let gh := (i ≫ f).appLE ⊤ (i ⁻¹ᵁ U.1) (fun _ hz => hUle hz)
+  let B := Γ(X, U.val)
+  let C := Γ(Z, i ⁻¹ᵁ U.val)
+  let g := f.appLE ⊤ U.val hUle
+  let h := i.app U.val
+  let gh := (i ≫ f).appLE ⊤ (i ⁻¹ᵁ U.val) (fun _ hz => hUle hz)
   let : Algebra A B := g.hom.toAlgebra
   let : Algebra B C := h.hom.toAlgebra
   let : Algebra A C := gh.hom.toAlgebra
   have hcomp : g ≫ h = gh := (Stacks.AlgebraicGeometry.appLE_comp_app f i hUle).symm
   have : IsScalarTower A B C := IsScalarTower.of_algebraMap_eq fun a =>
     (ConcreteCategory.congr_hom hcomp a).symm
-  have : Algebra.FinitePresentation A B := f.finitePresentation_appLE (isAffineOpen_top S) U.2 _
-  have hZ : IsAffineOpen (i ⁻¹ᵁ U.1) := IsAffineHom.isAffine_preimage (f := i) U.1 U.2
+  have : Algebra.FinitePresentation A B := f.finitePresentation_appLE (isAffineOpen_top
+      S) U.property _
+  have hZ : IsAffineOpen (i ⁻¹ᵁ U.val) := IsAffineHom.isAffine_preimage (f := i) U.val U.property
   have : Module.Flat A C := (i ≫ f).flat_appLE (isAffineOpen_top S) hZ _
   let e : (B ⧸ RingHom.ker h.hom) ≃ₐ[A] C :=
     Ideal.quotientKerAlgEquivOfSurjective (f := IsScalarTower.toAlgHom A B C)
-      (i.app_surjective U.1 U.2)
+      (i.app_surjective U.val U.property)
   have hflat : Module.Flat A (B ⧸ Ideal.span (Set.range s)) := by
     rw [hker]
     exact Module.Flat.of_linearEquiv e.toLinearEquiv
-  let q := U.2.primeIdealOf ⟨i z, hz⟩
+  let q := U.property.primeIdealOf ⟨i z, hz⟩
   have hq : Ideal.span (Set.range s) ≤ q.asIdeal := by
     rw [hker]
-    have he := IsAffineOpen.comap_primeIdealOf_appLE U.1 U.2 (i ⁻¹ᵁ U.1) hZ le_rfl hz
+    have he := IsAffineOpen.comap_primeIdealOf_appLE U.val U.property (i ⁻¹ᵁ U.val) hZ le_rfl hz
     dsimp only [q]
     rw [← he]
     intro a ha
-    show (i.appLE U.1 (i ⁻¹ᵁ U.1) le_rfl) a ∈ (hZ.primeIdealOf ⟨z, hz⟩).asIdeal
+    change (i.appLE U.val (i ⁻¹ᵁ U.val) le_rfl) a ∈ (hZ.primeIdealOf ⟨z, hz⟩).asIdeal
     rw [← Scheme.Hom.app_eq_appLE]
-    rw [show i.app U.1 a = 0 from ha]
+    rw [show i.app U.val a = 0 from ha]
     exact Ideal.zero_mem _
   obtain ⟨b, hb, hflatb⟩ := exists_flat_localizationAway_of_isH1Regular s hs hflat q hq
   let V := X.basicOpen b
-  have hV : IsAffineOpen V := U.2.basicOpen b
+  have hV : IsAffineOpen V := U.property.basicOpen b
   have hVle : V ≤ f ⁻¹ᵁ ⊤ := by simp
   refine ⟨V, ?_, ?_⟩
-  · have hfs : U.2.fromSpec q = i z := U.2.fromSpec_primeIdealOf ⟨i z, hz⟩
-    have hmem : U.2.fromSpec q ∈ V := by
-      show q ∈ U.2.fromSpec ⁻¹ᵁ X.basicOpen b
-      rw [U.2.fromSpec_preimage_basicOpen b]
+  · have hfs : U.property.fromSpec q = i z := U.property.fromSpec_primeIdealOf ⟨i z, hz⟩
+    have hmem : U.property.fromSpec q ∈ V := by
+      change q ∈ U.property.fromSpec ⁻¹ᵁ X.basicOpen b
+      rw [U.property.fromSpec_preimage_basicOpen b]
       exact hb
     exact hfs ▸ hmem
   · let D := Γ(X, V)
@@ -406,10 +406,10 @@ private theorem exists_open_flat_of_affine_sequence
     let : Algebra B D := k.hom.toAlgebra
     let : Algebra A D := g'.hom.toAlgebra
     have : IsScalarTower A B D := IsScalarTower.of_algebraMap_eq fun a => by
-      show g' a = k (g a)
-      exact (ConcreteCategory.congr_hom (f.appLE_map (U := ⊤) (V := U.1) hUle
+      change g' a = k (g a)
+      exact (ConcreteCategory.congr_hom (f.appLE_map (U := ⊤) (V := U.val) hUle
         (homOfLE (X.basicOpen_le b)).op) a).symm
-    have : IsLocalization.Away b D := U.2.isLocalization_basicOpen b
+    have : IsLocalization.Away b D := U.property.isLocalization_basicOpen b
     have : Module.Flat A (Localization.Away b) := hflatb
     have : Module.Flat A D := Module.Flat.of_linearEquiv
       (((IsLocalization.algEquiv (Submonoid.powers b) D
@@ -524,10 +524,11 @@ theorem isRegularImmersion_subschemeι_of_isEffectiveCartierDivisor {X : Scheme.
     (isRegularIdealSheaf_of_exists_affine_generators X _ fun x _ => ?_)
   obtain ⟨V, hxV, t, ht, hgen⟩ :=
     (Stacks.CartierAffineLocalConverse.isEffectiveCartierDivisor_iff_nonZeroDivisor I).mp hI x
-  have hker : RingHom.ker (I.subschemeι.app V.1).hom = Ideal.span (Set.range fun _ : Fin 1 => t) :=
+  have hker : RingHom.ker (I.subschemeι.app V.val).hom = Ideal.span (Set.range fun _ : Fin
+      1 => t) :=
     by rw [I.ker_subschemeι_app V, hgen, Set.range_const]
-  refine ⟨V.1, V.2, hxV, 1, fun _ => t, ?_, ?_⟩
-  · exact isGeneratedByOn_definingIdealOfHom_of_ker_app_eq_span I.subschemeι V.2 _ hker
+  refine ⟨V.val, V.property, hxV, 1, fun _ => t, ?_, ?_⟩
+  · exact isGeneratedByOn_definingIdealOfHom_of_ker_app_eq_span I.subschemeι V.property _ hker
   · rw [show List.ofFn (fun _ : Fin 1 => t) = [t] from rfl]
     exact (isWeaklyRegular_singleton_iff _ t).mpr
       (isRegular_iff_mem_nonZeroDivisors.mpr ht).left

@@ -176,7 +176,7 @@ public theorem exists_scheme_iso_comp (f : X ⟶ S) (b : S₁ ⟶ S) (c : S₂ �
     rw [Scheme.IdealSheafData.ker_subschemeι, ideal_eq_ker_ι]
     refine ker_ι_le_ker_of_range_le _ _ ?_
     rintro _ ⟨x, rfl⟩
-    exact hWI x.2
+    exact hWI x.property
   let a := IsClosedImmersion.lift (ideal f b E).subschemeι
     (((Stacks.IteratedBaseChange.iso f b c d e).hom ⁻¹ᵁ
       exceptionalComplement f d E'').ι ≫ pullback.fst (pullback.snd f b) c) hi
@@ -214,7 +214,7 @@ public theorem exists_scheme_iso_comp (f : X ⟶ S) (b : S₁ ⟶ S) (c : S₂ �
     (exceptionalComplement (schemeToBase f b E) c E') aa fun x ↦ by
     change (aa ≫ pullback.snd (schemeToBase f b E) c) x ∈ (E'.support.compl : Set S₂)
     rw [haa_snd]
-    exact hWJ x.2
+    exact hWJ x.property
   have hchain : ((w2 ≫ (exceptionalComplement (schemeToBase f b E) c E').ι) ≫
         pullback.fst (schemeToBase f b E) c) ≫ (ideal f b E).subschemeι =
       ((Stacks.IteratedBaseChange.iso f b c d e).hom ⁻¹ᵁ
@@ -229,7 +229,7 @@ public theorem exists_scheme_iso_comp (f : X ⟶ S) (b : S₁ ⟶ S) (c : S₂ �
       pullback.fst (schemeToBase f b E) c) ≫ (ideal f b E).subschemeι) x ∈
         (exceptionalComplement f b E : Set (baseChange f b))
     rw [hchain]
-    exact hWI x.2
+    exact hWI x.property
   have hww : ww ≫ (((exceptionalComplement (schemeToBase f b E) c E').ι ≫
       pullback.fst (schemeToBase f b E) c) ⁻¹ᵁ
       ((ideal f b E).subschemeι ⁻¹ᵁ exceptionalComplement f b E)).ι ≫
@@ -277,7 +277,7 @@ public theorem exists_scheme_iso_comp (f : X ⟶ S) (b : S₁ ⟶ S) (c : S₂ �
         pullback.fst (pullback.snd f b) c) x ∈
           (exceptionalComplement f b E : Set (baseChange f b))
       rw [h1]
-      exact x.2
+      exact x.property
     · change (((((exceptionalComplement (schemeToBase f b E) c E').ι ≫
           pullback.fst (schemeToBase f b E) c) ⁻¹ᵁ
         ((ideal f b E).subschemeι ⁻¹ᵁ exceptionalComplement f b E)).ι ≫
@@ -287,7 +287,7 @@ public theorem exists_scheme_iso_comp (f : X ⟶ S) (b : S₁ ⟶ S) (c : S₂ �
       rw [h2]
       exact (((((exceptionalComplement (schemeToBase f b E) c E').ι ≫
           pullback.fst (schemeToBase f b E) c) ⁻¹ᵁ
-        ((ideal f b E).subschemeι ⁻¹ᵁ exceptionalComplement f b E)).ι) x).2
+        ((ideal f b E).subschemeι ⁻¹ᵁ exceptionalComplement f b E)).ι) x).property
   -- the two density inputs
   have hdomTau := isSchemeTheoreticallyDominant_toSubscheme
     (ideal (schemeToBase f b E) c E') (exceptionalComplement (schemeToBase f b E) c E')

@@ -92,17 +92,17 @@ namespace AlgebraicGeometry.Space.PrivateChern
 attribute [local implicit_reducible] AlgebraicGeometry.Space.smallEtaleRingedSite
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {X : AlgebraicSpaces B S hS} {E F L : Modules.{u, u} B S hS X.1 X.2}
+  {X : AlgebraicSpaces B S hS} {E F L : Modules.{u, u} B S hS X.obj X.property}
   [hE : E.IsQuasicoherentOnSite] [hF : F.IsQuasicoherentOnSite]
   (hfreeE : SheafOfModules.IsFiniteLocallyFreeOnSite E)
   (hfreeF : SheafOfModules.IsFiniteLocallyFreeOnSite F) (q : E ⟶ F)
-  (hq : ∀ V : SmallEtale B S hS X.1, Epi (chartModuleMap q V)) (i : L ⟶ E)
+  (hq : ∀ V : SmallEtale B S hS X.obj, Epi (chartModuleMap q V)) (i : L ⟶ E)
   (hL : IsInvertibleModule X L)
 
 include hL in
 /-- **The reading of an invertible module on an étale chart is invertible.** -/
 theorem isInvertible_schemeReading_chartToSpace (_hLq : L.IsQuasicoherentOnSite)
-    (V : SmallEtale B S hS X.1) :
+    (V : SmallEtale B S hS X.obj) :
     _root_.AlgebraicGeometry.SheafOfModules.IsInvertible (chartScheme V).sheaf.obj
       (chartScheme V).ringCatSheaf.property (schemeReading L (chartToSpace B S hS X V)) := by
   have := hL
@@ -110,7 +110,7 @@ theorem isInvertible_schemeReading_chartToSpace (_hLq : L.IsQuasicoherentOnSite)
       (chartRestrictionSchemeModule B S hS X L V) := inferInstance
   have e : chartRestrictionSchemeModule B S hS X L V ≅
       schemeReading L (chartToSpace B S hS X V) :=
-    eqToIso (restrictToChart_eq_restrictToChartScheme B S hS X.2 L V) ≪≫
+    eqToIso (restrictToChart_eq_restrictToChartScheme B S hS X.property L V) ≪≫
       (schemeReadingChartIso L V).symm
   have h2 : Stacks.Ample.IsInvertibleModule (chartScheme V)
       (schemeReading L (chartToSpace B S hS X V)) :=
@@ -155,8 +155,6 @@ theorem isEffectiveCartierDivisor_ker_siteSchemeHom_chartEmbedding (hiq : i ≫ 
 
 section Chart
 
-attribute [-instance] CategoryTheory.catToReflQuiver
-
 /-- The Yoneda image of a morphism acts by postcomposition. -/
 theorem yoneda_map_app_apply_eq {T U' U : BigFppfOver B S hS} (j : U' ⟶ U) (x' : T ⟶ U') :
     (yoneda.map j).app (op T) x' = x' ≫ j :=
@@ -183,11 +181,11 @@ include hE hF in
 /-- **The inverse image of `Z(σ)` on the presenting chart `𝐏(ℰ_U)` is `𝐏(ℱ_U)`.** -/
 theorem preimage_subbundleZeroScheme (hiq : i ≫ q = 0)
     (hC : (ShortComplex.mk i q hiq).ShortExact) (hLq : L.IsQuasicoherentOnSite) :
-    (subbundleZeroScheme hfreeE i hL).1.preimage
+    (subbundleZeroScheme hfreeE i hL).val.preimage
         (projectiveBundleChartPresentation E hfreeE).toSpace =
       Subfunctor.range (yoneda.map (chartEmbedding hfreeE hfreeF q hq)) := by
   obtain ⟨e, he⟩ := exists_iso_subbundleZeroScheme hfreeE hfreeF q hq i hL hiq hC hLq
-  have hhom : e.hom.hom ≫ (subbundleZeroScheme hfreeE i hL).1.ι =
+  have hhom : e.hom.hom ≫ (subbundleZeroScheme hfreeE i hL).val.ι =
       (projectiveBundleEmbedding hfreeE hfreeF q hq).hom := congrArg (fun m => m.hom) he
   have hatlas := toSpace_comp_projectiveBundleEmbedding hfreeE hfreeF q hq
   refine preimage_eq_range_yoneda_map _ _ _ (fun T x hx => ?_) (fun T x' => ?_)
@@ -196,12 +194,12 @@ theorem preimage_subbundleZeroScheme (hiq : i ≫ q = 0)
       (x := x) (modulePullback_map_subbundleMorphism_eq_zero_of_mem hfreeE i hL x hx)
   · have k : (projectiveBundleChartPresentation E hfreeE).toSpace.app (op T)
         ((yoneda.map (chartEmbedding hfreeE hfreeF q hq)).app (op T) x') =
-        (subbundleZeroScheme hfreeE i hL).1.ι.app (op T) (e.hom.hom.app (op T)
+        (subbundleZeroScheme hfreeE i hL).val.ι.app (op T) (e.hom.hom.app (op T)
           ((projectiveBundleChartPresentation F hfreeF).toSpace.app (op T) x')) := by
       rw [← NatTrans.comp_app_apply, ← hatlas, NatTrans.comp_app_apply, ← hhom,
         NatTrans.comp_app_apply]
     rw [← yoneda_map_app_apply_eq, k]
-    exact (e.hom.hom.app (op T) _).2
+    exact (e.hom.hom.app (op T) _).property
 
 end Chart
 
@@ -227,23 +225,25 @@ include hF hfreeF hq in
 Cartier divisor, and it is flat over `X` since it is isomorphic to `𝐏(ℱ)` over `X`. -/
 theorem isRelativeEffectiveCartierDivisor_subbundleZeroScheme (hiq : i ≫ q = 0)
     (hC : (ShortComplex.mk i q hiq).ShortExact) (hLq : L.IsQuasicoherentOnSite) (n : ℕ)
-    (hrF : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.1 X.2) F (n + 1)) :
+    (hrF : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.obj X.property) F
+        (n + 1)) :
     IsRelativeEffectiveCartierDivisor B S hS (projectiveBundleProj E hfreeE)
       (subbundleZeroScheme hfreeE i hL) := by
   refine ⟨isEffectiveCartierDivisor_subbundleZeroScheme hfreeE hfreeF q hq i hL hiq hC hLq, ?_⟩
   obtain ⟨e, he⟩ := exists_iso_subbundleZeroScheme hfreeE hfreeF q hq i hL hiq hC hLq
   have h1 : e.inv ≫ projectiveBundleEmbedding hfreeE hfreeF q hq =
-      ObjectProperty.homMk (subbundleZeroScheme hfreeE i hL).1.ι := by
+      ObjectProperty.homMk (subbundleZeroScheme hfreeE i hL).val.ι := by
     rw [← he, Iso.inv_hom_id_assoc]
-  have h2 : ObjectProperty.homMk (subbundleZeroScheme hfreeE i hL).1.ι ≫
+  have h2 : ObjectProperty.homMk (subbundleZeroScheme hfreeE i hL).val.ι ≫
       projectiveBundleProj E hfreeE = e.inv ≫ projectiveBundleProj F hfreeF := by
     rw [← h1, Category.assoc, projectiveBundleEmbedding_comp_proj]
-  have hι : (subbundleZeroScheme hfreeE i hL).1.ι ≫ (projectiveBundleProj E hfreeE).hom =
+  have hι : (subbundleZeroScheme hfreeE i hL).val.ι ≫ (projectiveBundleProj E hfreeE).hom =
       e.inv.hom ≫ (projectiveBundleProj F hfreeF).hom := congrArg (fun m => m.hom) h2
   rw [hι]
   have : IsIso e.inv.hom := (ObjectProperty.ι _).map_isIso e.inv
-  exact isFlat_comp B S hS (subbundleZeroScheme hfreeE i hL).2.1 (projectiveBundle F hfreeF).2 X.2
-    _ _ (isFlat_of_isIso _ (projectiveBundle F hfreeF).2)
+  exact isFlat_comp B S hS (subbundleZeroScheme hfreeE i hL).property.1 (projectiveBundle F
+      hfreeF).property X.property
+    _ _ (isFlat_of_isIso _ (projectiveBundle F hfreeF).property)
     (isFlat_projectiveBundleProj F n hrF hfreeF)
 
 end AlgebraicGeometry.Space.PrivateChern

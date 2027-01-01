@@ -69,9 +69,9 @@ variable (B : BigFppfSite.{u}) (E : BigEtaleSite.{u}) (h : E.cutoff = B.cutoff)
 ringed sites `ε_a` of Stacks 070R (2), typed with the structure sheaves by which the comparison
 map `a_{small}^♯` of Stacks 06WC is indexed. -/
 public noncomputable abbrev structureMapRingAt :
-    (SmallEtale.structureSheaf E (p.obj y).left.1 (contains_base B E h S hS p y)).obj ⟶
+    (SmallEtale.structureSheaf E (p.obj y).left.obj (contains_base B E h S hS p y)).obj ⟶
       (smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)).op ⋙
-        (SmallEtale.structureSheaf E (p.obj x).left.1 (contains_base B E h S hS p x)).obj :=
+        (SmallEtale.structureSheaf E (p.obj x).left.obj (contains_base B E h S hS p x)).obj :=
   (SmallEtale.smallEtaleStructureMapRing E (smallEtaleBaseMorphism B E h S hS p φ)).hom
 
 /-- The comparison map `a_{small}^♯` of Stacks 06WC is
@@ -85,7 +85,7 @@ modules `𝓜`, as a morphism of the underlying presheaves of modules: the compa
 composite pushforwards followed by the reindexing
 `AlgebraicGeometry.SmallEtale.smallEtalePushforwardFactoredCompIso`. -/
 public noncomputable abbrev sheafPushforwardCompCellVal
-    (𝓜 : SheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj x).left.1
+    (𝓜 : SheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj x).left.obj
       (contains_base B E h S hS p x))) :
     (PresheafOfModules.pushforward.{u} (structureMapRingAt B E h S hS p ψ)).obj
         ((PresheafOfModules.pushforward.{u} (structureMapRingAt B E h S hS p φ)).obj 𝓜.val) ⟶
@@ -103,9 +103,9 @@ public noncomputable abbrev sheafPushforwardCompCellVal
 /-- `AlgebraicGeometry.Stack.sheafPushforwardCompCellVal` on sections: restriction of the module
 along the identification of the two successive base changes. -/
 public theorem sheafPushforwardCompCellVal_app_apply
-    (𝓜 : SheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj x).left.1
+    (𝓜 : SheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj x).left.obj
       (contains_base B E h S hS p x)))
-    (W : (SmallEtale E (p.obj z).left.1 (contains_base B E h S hS p z))ᵒᵖ)
+    (W : (SmallEtale E (p.obj z).left.obj (contains_base B E h S hS p z))ᵒᵖ)
     (m : ((PresheafOfModules.pushforward.{u} (structureMapRingAt B E h S hS p ψ)).obj
       ((PresheafOfModules.pushforward.{u}
         (structureMapRingAt B E h S hS p φ)).obj 𝓜.val)).obj W) :
@@ -116,7 +116,7 @@ public theorem sheafPushforwardCompCellVal_app_apply
 /-- The composition cell for the pushforwards of presheaves of modules along the maps
 `a_{small}^♯` of Stacks 06WC, at the underlying presheaf of modules of a sheaf of modules `𝓜`. -/
 public noncomputable def presheafPushforwardCompCellAt
-    (𝓜 : SheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj x).left.1
+    (𝓜 : SheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj x).left.obj
       (contains_base B E h S hS p x))) :
     (PresheafOfModules.pushforward.{u}
           (smallEtaleStructureComparison B E h S hS p hp ψ τ hτ)).obj
@@ -133,7 +133,7 @@ public noncomputable def presheafPushforwardCompCellAt
 pushforwards followed by the inverse of
 `AlgebraicGeometry.Stack.smallEtalePushforwardComparisonCompIso`. -/
 public theorem presheafPushforwardCompCellAt_eq
-    (𝓜 : SheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj x).left.1
+    (𝓜 : SheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj x).left.obj
       (contains_base B E h S hS p x))) :
     presheafPushforwardCompCellAt B E h S hS p hp τ hτ φ ψ 𝓜 =
       ((PresheafOfModules.pushforwardComp.{u}
@@ -145,9 +145,9 @@ public theorem presheafPushforwardCompCellAt_eq
 /-- `AlgebraicGeometry.Stack.presheafPushforwardCompCellAt` on sections: the same restriction map
 as `AlgebraicGeometry.Stack.sheafPushforwardCompCellVal`. -/
 public theorem presheafPushforwardCompCellAt_app_apply
-    (𝓜 : SheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj x).left.1
+    (𝓜 : SheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj x).left.obj
       (contains_base B E h S hS p x)))
-    (W : (SmallEtale E (p.obj z).left.1 (contains_base B E h S hS p z))ᵒᵖ)
+    (W : (SmallEtale E (p.obj z).left.obj (contains_base B E h S hS p z))ᵒᵖ)
     (m : ((PresheafOfModules.pushforward.{u}
         (smallEtaleStructureComparison B E h S hS p hp ψ τ hτ)).obj
       ((PresheafOfModules.pushforward.{u}
@@ -159,7 +159,7 @@ public theorem presheafPushforwardCompCellAt_app_apply
 /-- The two composition cells for the pushforwards agree, up to the reindexings along
 `AlgebraicGeometry.Stack.smallEtaleStructureComparison_eq_structureMapRingAt`. -/
 public theorem pushforwardCompCell_bridge
-    (𝓜 : SheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj x).left.1
+    (𝓜 : SheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj x).left.obj
       (contains_base B E h S hS p x))) :
     (eqToIso (congrArg (fun k => PresheafOfModules.pushforward.{u} k)
             (smallEtaleStructureComparison_eq_structureMapRingAt
@@ -189,7 +189,7 @@ public theorem pushforwardCompCell_bridge
 /-- The underlying morphism of presheaves of modules of the pushforward of `g` along `ε_b` is the
 pushforward of `g.val` along `AlgebraicGeometry.Stack.structureMapRingAt`. -/
 public theorem pushforward_map_val_at
-    (N P : SheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj y).left.1
+    (N P : SheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj y).left.obj
       (contains_base B E h S hS p y))) (g : N ⟶ P) :
     ((SheafOfModules.pushforward.{u}
         (SmallEtale.smallEtaleStructureMapRing E
@@ -200,15 +200,15 @@ public theorem pushforward_map_val_at
 /-- `AlgebraicGeometry.Stack.sheafifiedPullbackComparisonAdjunction_homEquiv_symm_val`, with the
 reindexing of the pushforward along `AlgebraicGeometry.Stack.structureMapRingAt`. -/
 public theorem sheafifiedPullbackComparisonAdjunction_homEquiv_symm_val_at
-    (M : SheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj y).left.1
+    (M : SheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj y).left.obj
       (contains_base B E h S hS p y)))
-    (G : SheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj x).left.1
+    (G : SheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj x).left.obj
       (contains_base B E h S hS p x)))
     (w : (PresheafOfModules.pullback.{u}
       (smallEtaleStructureComparison B E h S hS p hp φ τ hτ)).obj M.val ⟶ G.val) :
     ((sheafifiedPullbackComparisonAdjunction B E h S hS p hp τ hτ φ).homEquiv M G
         (((PresheafOfModules.sheafificationAdjunction
-          (𝟙 (SmallEtale.structureSheaf E (p.obj x).left.1
+          (𝟙 (SmallEtale.structureSheaf E (p.obj x).left.obj
             (contains_base B E h S hS p x)).obj)).homEquiv _ G).symm w)).val =
       (PresheafOfModules.pullbackPushforwardAdjunction.{u}
           (smallEtaleStructureComparison B E h S hS p hp φ τ hτ)).homEquiv M.val G.val w ≫
@@ -224,7 +224,7 @@ attribute [local irreducible] AlgebraicGeometry.smallEtaleBaseChange CategoryThe
 /-- `AlgebraicGeometry.Stack.pushforwardCompCell_bridge` with the sheaf-level cell written as the
 underlying morphism of presheaves of modules of the 2-cell itself. -/
 public theorem pushforwardCompCell_bridge_val
-    (𝓜 : SheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj x).left.1
+    (𝓜 : SheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj x).left.obj
       (contains_base B E h S hS p x))) :
     (eqToIso (congrArg (fun k => PresheafOfModules.pushforward.{u} k)
             (smallEtaleStructureComparison_eq_structureMapRingAt
@@ -259,11 +259,11 @@ end BridgeVal
 compose, through `AlgebraicGeometry.Stack.sheafifiedPullbackComparisonCompIso`, to the
 sheafification of `u`. -/
 public theorem sheafifiedPullbackComparison_map_comp_of_presheafHomEquiv
-    {𝒩 : SheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj z).left.1
+    {𝒩 : SheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj z).left.obj
       (contains_base B E h S hS p z))}
-    {𝒩' : SheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj y).left.1
+    {𝒩' : SheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj y).left.obj
       (contains_base B E h S hS p y))}
-    {𝓜 : SheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj x).left.1
+    {𝓜 : SheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj x).left.obj
       (contains_base B E h S hS p x))}
     (uψ : (PresheafOfModules.pullback.{u}
       (smallEtaleStructureComparison B E h S hS p hp ψ τ hτ)).obj 𝒩.val ⟶ 𝒩'.val)
@@ -284,14 +284,14 @@ public theorem sheafifiedPullbackComparison_map_comp_of_presheafHomEquiv
         𝒩.val 𝓜.val u) :
     (sheafifiedPullbackComparison B E h S hS p hp τ hτ φ).map
           (((PresheafOfModules.sheafificationAdjunction
-            (𝟙 (SmallEtale.structureSheaf E (p.obj y).left.1
+            (𝟙 (SmallEtale.structureSheaf E (p.obj y).left.obj
               (contains_base B E h S hS p y)).obj)).homEquiv _ 𝒩').symm uψ) ≫
         ((PresheafOfModules.sheafificationAdjunction
-          (𝟙 (SmallEtale.structureSheaf E (p.obj x).left.1
+          (𝟙 (SmallEtale.structureSheaf E (p.obj x).left.obj
             (contains_base B E h S hS p x)).obj)).homEquiv _ 𝓜).symm uφ =
       (sheafifiedPullbackComparisonCompIso B E h S hS p hp τ hτ φ ψ).hom.app 𝒩 ≫
         ((PresheafOfModules.sheafificationAdjunction
-          (𝟙 (SmallEtale.structureSheaf E (p.obj x).left.1
+          (𝟙 (SmallEtale.structureSheaf E (p.obj x).left.obj
             (contains_base B E h S hS p x)).obj)).homEquiv _ 𝓜).symm u := by
   refine sheafifiedPullbackComparison_map_comp_of_homEquiv B E h S hS p hp τ hτ φ ψ _ _ _ ?_
   refine SheafOfModules.hom_ext ?_
@@ -304,7 +304,7 @@ public theorem sheafifiedPullbackComparison_map_comp_of_presheafHomEquiv
         (smallEtaleBaseMorphism B E h S hS p φ))).obj 𝓜)
       ((sheafifiedPullbackComparisonAdjunction B E h S hS p hp τ hτ φ).homEquiv 𝒩' 𝓜
         (((PresheafOfModules.sheafificationAdjunction
-          (𝟙 (SmallEtale.structureSheaf E (p.obj x).left.1
+          (𝟙 (SmallEtale.structureSheaf E (p.obj x).left.obj
             (contains_base B E h S hS p x)).obj)).homEquiv _ 𝓜).symm uφ))).trans
     ((congrArg (PresheafOfModules.pushforward.{u} (structureMapRingAt B E h S hS p ψ)).map
         (sheafifiedPullbackComparisonAdjunction_homEquiv_symm_val_at

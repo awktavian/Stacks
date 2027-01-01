@@ -189,7 +189,7 @@ theorem isGorensteinLocalRing_of_isDualizingRingModule_span_singleton {B : Type 
     apply hxy
     have h0 : ∀ z : (Ideal.span {(0 : B)} : Ideal B), (z : B) = 0 := fun z =>
       (Submodule.mem_bot B).mp
-        ((Ideal.span_singleton_eq_bot (x := (0 : B))).mpr rfl ▸ z.2)
+        ((Ideal.span_singleton_eq_bot (x := (0 : B))).mpr rfl ▸ z.property)
     exact Subtype.ext ((h0 x).trans (h0 y).symm)
   exact Dualizing.isGorensteinLocalRing_of_linearEquiv hd
     (LinearEquiv.toSpanNonzeroSingleton B B d hd0).symm
@@ -301,7 +301,7 @@ the extension of a dualizing ideal of `B` to every local ring of the normalized 
 def DualizingLocalStep : Prop :=
   ∀ (B : Type u) [CommRing B] [IsLocalRing B] [IsNormalDomain B] (hN : IsNagataRing B),
     ringKrullDim B = 2 → DefinesRationalSingularity B → ∀ (J : Ideal B),
-    (letI := hN.1; Stacks.Duality.IsDualizingRingModule B J) →
+    (letI := hN.isNoetherianRing; Stacks.Duality.IsDualizingRingModule B J) →
     ∀ (hW : ∀ U : (Spec (.of B)).Opens, IsCompact (U : Set (Spec (.of B))) →
         (irreducibleComponents U).Finite)
       (hc : IsClosed ({IsLocalRing.closedPoint B} : Set (Spec (.of B))))
@@ -328,7 +328,7 @@ theorem isDualizingIdealOn_step [IsLocalRing A] [IsNormalDomain A] (hN : IsNagat
     (w : W) (hw : IsClosed ({w} : Set W)) (hwT : h.base w ∈ ({IsLocalRing.closedPoint A} : Set _))
     (ih : IsDualizingIdealOn I h) :
     IsDualizingIdealOn I (Stacks.Blowup.normalizedBlowUp W hW w hw ≫ h) := by
-  have : IsNoetherianRing A := hN.1
+  have : IsNoetherianRing A := hN.isNoetherianRing
   obtain ⟨hmod, hWn, hWnoeth, hWdim⟩ := isModification_of_normalizedBlowUpSeq A hN hdim
     (normalizedBlowUpSeq_of_normalizedPointBlowupChain (hh.mono (Set.subset_univ _)))
   obtain ⟨hmod', hWn', hWnoeth', -⟩ := isModification_of_normalizedBlowUpSeq A hN hdim
@@ -419,12 +419,12 @@ point of every chain of normalized blowups of `Spec A` at points over the closed
 theorem isDualizingIdealOn_of_chain [IsLocalRing A] [IsNormalDomain A] (hN : IsNagataRing A)
     (hdim : ringKrullDim A = 2) (hrat : DefinesRationalSingularity A)
     (hstep : DualizingLocalStep.{u}) (I : Ideal A)
-    (hI : letI := hN.1; Stacks.Duality.IsDualizingRingModule A I) {Y : Scheme.{u}}
+    (hI : letI := hN.isNoetherianRing; Stacks.Duality.IsDualizingRingModule A I) {Y : Scheme.{u}}
     {f : Y ⟶ Spec (.of A)}
     (hc : Stacks.ResolutionOfSurfaces.NormalizedPointBlowupChain (Spec (.of A))
       {IsLocalRing.closedPoint A} Y f) :
     IsDualizingIdealOn I f := by
-  have : IsNoetherianRing A := hN.1
+  have : IsNoetherianRing A := hN.isNoetherianRing
   induction hc with
   | refl => exact isDualizingIdealOn_id I hI
   | step hh hW w hw hwT ih => exact isDualizingIdealOn_step hN hdim hrat hstep I hh hW w hw hwT ih
@@ -492,7 +492,7 @@ local ring of its normalized blowup at the closed point is dualizing. -/
 theorem exists_normalizedPointBlowupChain_isGorensteinLocalRing_stalk_of_step
     (hstep : ∀ (B : Type u) [CommRing B] [IsLocalRing B] [IsNormalDomain B] (hN : IsNagataRing B),
       ringKrullDim B = 2 → DefinesRationalSingularity B → ∀ (J : Ideal B),
-      (letI := hN.1; Stacks.Duality.IsDualizingRingModule B J) →
+      (letI := hN.isNoetherianRing; Stacks.Duality.IsDualizingRingModule B J) →
       ∀ (hW : ∀ U : (Spec (.of B)).Opens, IsCompact (U : Set (Spec (.of B))) →
           (irreducibleComponents U).Finite)
         (hc : IsClosed ({IsLocalRing.closedPoint B} : Set (Spec (.of B))))
@@ -509,14 +509,15 @@ theorem exists_normalizedPointBlowupChain_isGorensteinLocalRing_stalk_of_step
               hc).presheaf.germ ⊤ x trivial).hom)) :
     ∀ (A : Type u) [CommRing A] [IsLocalRing A] [IsNormalDomain A]
       (hN : IsNagataRing A), ringKrullDim A = 2 → DefinesRationalSingularity A →
-      (letI := hN.1; ∃ K : DerivedCategory (ModuleCat.{u} A), Dualizing.IsDualizingComplex K) →
+      (letI := hN.isNoetherianRing;
+        ∃ K : DerivedCategory (ModuleCat.{u} A), Dualizing.IsDualizingComplex K) →
       ∃ (Y : Scheme.{u}) (f : Y ⟶ Spec (.of A)),
         Stacks.ResolutionOfSurfaces.NormalizedPointBlowupChain (Spec (.of A))
           {IsLocalRing.closedPoint A} Y f ∧
         ∀ y : Y, ∃ _ : IsNoetherianRing (Y.presheaf.stalk y),
           Dualizing.IsGorensteinLocalRing (Y.presheaf.stalk y) := by
   intro A _ _ _ hN hdim hrat hK
-  have : IsNoetherianRing A := hN.1
+  have : IsNoetherianRing A := hN.isNoetherianRing
   have : IsNagataRing A := hN
   obtain ⟨I, hI0, hI⟩ := exists_ideal_isDualizingRingModule A hdim hK
   obtain ⟨X, g, -, hgmod, hprinc⟩ :=

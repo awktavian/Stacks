@@ -54,7 +54,7 @@ attribute [local instance] AlgebraicGeometry.hasSheafCompose_forget_ringCat
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (X Y : AlgebraicSpaces B S hS)
     (ψ : RingedToposHom (smallEtaleRingedTopos B S hS X) (smallEtaleRingedTopos B S hS Y))
-    (T : SmallEtale B S hS X.1) (V : SmallEtale B S hS Y.1)
+    (T : SmallEtale B S hS X.obj) (V : SmallEtale B S hS Y.obj)
     (s : smallEtaleChartSheaf B S hS X T ⟶
       ψ.toToposHom.inverseImage.obj (smallEtaleChartSheaf B S hS Y V))
 
@@ -151,14 +151,14 @@ noncomputable def chartRelocalizedRestrictionTwoIso :
       ((RingedToposHom.TwoIso.associator
           (chartLocalizationRingedToposHom B S hS X T)
           (ψ.relocalized s)
-          (RingedTopos.localizationMorphism (smallEtaleRingedTopos B S hS Y)
+          (RingedSite.sheafLocalizationMorphism (smallEtaleRingedTopos B S hS Y)
             (smallEtaleChartSheaf B S hS Y V))).trans
         ((RingedToposHom.TwoIso.whiskerLeft
             (chartLocalizationRingedToposHom B S hS X T)
             (ψ.relocalizedRingedSquare s)).trans
           ((RingedToposHom.TwoIso.associator
               (chartLocalizationRingedToposHom B S hS X T)
-              (RingedTopos.localizationMorphism (smallEtaleRingedTopos B S hS X)
+              (RingedSite.sheafLocalizationMorphism (smallEtaleRingedTopos B S hS X)
                 (smallEtaleChartSheaf B S hS X T))
               ψ).symm.trans
             (RingedToposHom.TwoIso.whiskerRight

@@ -71,7 +71,7 @@ structure maps.  They need `i_f` at the universe of the sections of the structur
 `AlgebraicGeometry.smallZariskiToBigZariskiMorphism` and
 `AlgebraicGeometry.smallEtaleToBigEtaleMorphism` are geometric morphisms of the topoi of sheaves
 of sets in `Type (u + 1)`, the universe of the objects of the sites, whereas an
-`AlgebraicGeometry.RingedTopos` declares its underlying topos at the universe of the sections of
+`AlgebraicGeometry.RingedSite` declares its underlying topos at the universe of the sections of
 its structure sheaf — and supplying it there is the cocontinuous-functor analogue of
 `isMorphismOfSites_of_essentiallySmall`, namely
 `CategoryTheory.Functor.morphismOfTopoi_of_isCocontinuous`.
@@ -106,11 +106,11 @@ morphism of sites for sheaves of sets valued in the universe of the sections of 
 sheaves. -/
 @[stacks 020Z "the morphism of sites, at the universe of the structure rings"]
 public instance smallZariskiInclusion_isMorphismOfSites_ringUniverse :
-    IsMorphismOfSites.{u} (SmallZariski.inclusion B S.1 S.property)
-      (SmallZariski.topology B S.1 S.property) (BigZariskiOver.topology B S.1 S.property) :=
-  have : EssentiallySmall.{u} (BigZariskiOver B S.1 S.property) :=
-    essentiallySmall_overBase (τ := .zariski) B S.1 S.property
-  have : RepresentablyFlat (SmallZariski.inclusion B S.1 S.property) :=
+    IsMorphismOfSites.{u} (SmallZariski.inclusion B S.obj S.property)
+      (SmallZariski.topology B S.obj S.property) (BigZariskiOver.topology B S.obj S.property) :=
+  have : EssentiallySmall.{u} (BigZariskiOver B S.obj S.property) :=
+    essentiallySmall_overBase (τ := .zariski) B S.obj S.property
+  have : RepresentablyFlat (SmallZariski.inclusion B S.obj S.property) :=
     flat_of_preservesFiniteLimits _
   isMorphismOfSites_of_essentiallySmall _ _ _
 
@@ -125,21 +125,21 @@ Its structure map is the identity, by
 `AlgebraicGeometry.smallZariskiPiStructureSharp_eq_id`. -/
 @[stacks 070R "`π_S` on the Zariski sites, as a morphism of ringed sites"]
 public noncomputable def smallZariskiPiRingedSiteHom :
-    RingedSite.HomGeneral (bigSiteRingedSite (τ := .zariski) B S.1 S.property)
-      (smallZariskiRingedSite B S.1 S.property) :=
-  ChangeOfSites.ringedSiteHom (SmallZariski.topology B S.1 S.property)
-    (BigZariskiOver.topology B S.1 S.property) (smallSiteInSchemesOver B S)
-    (bigSiteToOver (τ := .zariski) B S.1 S.property)
-    (SmallZariski.inclusion B S.1 S.property)
+    RingedSite.HomGeneral (bigSiteRingedSite (τ := .zariski) B S.obj S.property)
+      (smallZariskiRingedSite B S.obj S.property) :=
+  ChangeOfSites.ringedSiteHom (SmallZariski.topology B S.obj S.property)
+    (BigZariskiOver.topology B S.obj S.property) (smallSiteInSchemesOver B S)
+    (bigSiteToOver (τ := .zariski) B S.obj S.property)
+    (SmallZariski.inclusion B S.obj S.property)
     (smallZariskiInclusion_isMorphismOfSites_ringUniverse B) (𝟙 _)
-    (SmallZariski.structure_isSheaf B S.1 S.property)
-    (bigSite_structure_isSheaf (τ := .zariski) B S.1 S.property)
+    (SmallZariski.structure_isSheaf B S.obj S.property)
+    (bigSite_structure_isSheaf (τ := .zariski) B S.obj S.property)
 
 /-- The continuous functor underlying `π_S` on the Zariski sites is the inclusion of the small
 Zariski site of `S` into the big Zariski site over `S`. -/
 @[simp]
 public theorem smallZariskiPiRingedSiteHom_u :
-    (smallZariskiPiRingedSiteHom B (S := S)).u = SmallZariski.inclusion B S.1 S.property := rfl
+    (smallZariskiPiRingedSiteHom B (S := S)).u = SmallZariski.inclusion B S.obj S.property := rfl
 
 /-- **The structure map of `π_S` is the identity.**  Both structure sheaves are global functions
 on the underlying scheme, and the inclusion of the small site into the big one is compatible
@@ -159,10 +159,10 @@ morphism of ringed topoi. -/
 @[stacks 070R "the identity `i_f^{-1}𝒪 = 𝒪` for the big and small Zariski sites"]
 public theorem smallZariskiToBig_structureSheaf :
     ((smallZariskiToBigZariskiFunctor B T S f).sheafPushforwardContinuous CommRingCat.{u}
-          (SmallZariski.topology B T.1 T.property)
-          (BigZariskiOver.topology B S.1 S.property)).obj
-        (bigSiteRingedSite (τ := .zariski) B S.1 S.property).O =
-      (smallZariskiRingedSite B T.1 T.property).O := rfl
+          (SmallZariski.topology B T.obj T.property)
+          (BigZariskiOver.topology B S.obj S.property)).obj
+        (bigSiteRingedSite (τ := .zariski) B S.obj S.property).O =
+      (smallZariskiRingedSite B T.obj T.property).O := rfl
 
 end Zariski
 

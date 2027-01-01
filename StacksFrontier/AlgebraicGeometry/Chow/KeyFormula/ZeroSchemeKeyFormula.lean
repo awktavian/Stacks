@@ -116,7 +116,7 @@ theorem KeyFormulaSituation.isRationallyEquivalentToZeroWithin_leftCoeff_zeroSch
       schemeDeltaDimension C (((ℱ.normalizeL.toKeyFormulaData C q).component i).subschemeι ≫ q) =
         ((k + 1 : ℤ) : EInt))
     (α : CycleGroup C q k)
-    (hα : ∀ y : Y, α.1 y = (ℱ.normalizeL.toKeyFormulaData C q).leftCoeff C q y) :
+    (hα : ∀ y : Y, α.val y = (ℱ.normalizeL.toKeyFormulaData C q).leftCoeff C q y) :
     IsRationallyEquivalentToZeroWithin C q k α
       ((Stacks.Divisors.zeroScheme Y M t).support : Set Y) := by
   refine (ℱ.normalizeL.isRationallyEquivalentToZeroWithin_leftCoeff C q
@@ -128,7 +128,7 @@ theorem KeyFormulaSituation.isRationallyEquivalentToZeroWithin_leftCoeff_zeroSch
   · refine Set.iUnion_subset fun j ↦ ?_
     rw [coe_support_integralComponentAt]
     exact ((Stacks.Divisors.zeroScheme Y M t).support.isClosed.closure_subset_iff).mpr
-      (Set.singleton_subset_iff.mpr j.2)
+      (Set.singleton_subset_iff.mpr j.property)
 
 end Stacks.Chow
 

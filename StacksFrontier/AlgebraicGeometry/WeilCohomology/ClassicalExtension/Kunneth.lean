@@ -195,7 +195,7 @@ theorem kunnethTrace : T.toWeilData.KunnethTrace := by
     exact T.extTraceUntw_prod hX hY hXY _ _
   · rw [toWeilData_trace, twistCoord_cupTw, WeilData.coe_cup, twistCoord_pullTw,
       twistCoord_pullTw, coe_pullDeg, coe_pullDeg, T.extTraceUntw_prod hX hY hXY,
-      T.extTraceUntw_eq_zero_of_ne hX hi (T.twCoord X i d a).2, zero_mul]
+      T.extTraceUntw_eq_zero_of_ne hX hi (T.twCoord X i d a).property, zero_mul]
 
 /-- **Axiom (B), the Künneth formula**, for the extension. -/
 theorem toWeilData_kunneth : T.toWeilData.Kunneth :=

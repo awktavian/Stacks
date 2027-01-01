@@ -11,10 +11,10 @@ import StacksCore.Tactic.EgaSgaAttribute
 
 The small étale site of a scheme `S : Scheme.{u}` has its objects in `Type (u + 1)` and its
 morphisms in `Type u`, so `AlgebraicGeometry.SmallEtale.ringedTopos` is an
-`AlgebraicGeometry.RingedTopos.{u, u + 1, u}`: a ringed topos whose *section* universe lies
+`AlgebraicGeometry.RingedSite.{u + 1, u, u}`: a ringed topos whose *section* universe lies
 strictly below its *object* universe.  That is the one universe shape in which the ringed-topos
 machinery of this development is unavailable.  Stacks 06YY, 05VD and 07A4 are all proved for
-`AlgebraicGeometry.RingedTopos.{u, u, u}`, or — for the first of them — at free universes with
+`AlgebraicGeometry.RingedSite.{u, u, u}`, or — for the first of them — at free universes with
 the sections at the `max` of the two site universes; a ringed topos with objects in `Type (u+1)`
 and sections in `Type u` satisfies neither constraint.
 
@@ -22,13 +22,13 @@ The small étale site is nevertheless *essentially small* at `u`
 (`AlgebraicGeometry.SmallEtale.essentiallySmall`), so it is equivalent to a genuinely
 small category `SmallModel.{u} (SmallEtale B S hS) : Type u`.  Transporting the étale topology
 and the structure sheaf along that equivalence produces a ringed topos
-`AlgebraicGeometry.SmallEtale.smallModelRingedTopos : RingedTopos.{u, u, u}` whose topos of
+`AlgebraicGeometry.SmallEtale.smallModelRingedTopos : RingedSite.{u, u, u}` whose topos of
 sheaves and whose sheaves of modules are equivalent to those of `(S_étale, 𝒪)`, and which does
 lie in the universe shape the Stacks 06YY / 05VD / 07A4 chain is stated at.
 
 That transport is not special to the small étale site, and it is not carried out here: it is
-`AlgebraicGeometry.RingedTopos.smallModel` and its comparison morphisms, built at free universes
-for an arbitrary site which is essentially small at the universe of its structure sheaf's
+`CategoryTheory.GrothendieckTopology.smallModel` and its comparison morphisms, built at free
+universes for an arbitrary site which is essentially small at the universe of its structure sheaf's
 sections.  **Everything in this file is that construction instantiated at the small étale site
 of `S`**, which is essentially small at `u` by
 `AlgebraicGeometry.SmallEtale.essentiallySmall`; what the file adds is the comparison of the
@@ -53,7 +53,7 @@ This file therefore names:
 * `AlgebraicGeometry.SmallEtale.smallModelTopology`: the étale topology transported to the small
   model, namely the topology induced by the comparison.
 * `AlgebraicGeometry.SmallEtale.smallModelRingedTopos`: **the model**, a
-  `RingedTopos.{u, u, u}`, with structure sheaf the restriction of the structure sheaf of the
+  `RingedSite.{u, u, u}`, with structure sheaf the restriction of the structure sheaf of the
   small étale site along the comparison.
 * `AlgebraicGeometry.SmallEtale.toEtaleStructureIso`: the identification of the structure sheaf
   of the small étale site with the restriction, back along the comparison, of the structure
@@ -91,7 +91,11 @@ to be proved separately from essential smallness
 (`AlgebraicGeometry.SmallEtale.hasWeakSheafify_smallEtale`,
 `AlgebraicGeometry.SmallEtale.wEqualsLocallyBijective_smallEtale`,
 `AlgebraicGeometry.SmallEtale.hasSheafify_smallType`).
-No instance is declared here for that reason.
+No instance is declared here for that reason, except the continuity of the comparison at the
+spelling `(smallModelEquiv B S hS).symm`, the one reindexing along it is formed at
+(`AlgebraicGeometry.SmallEtale.isContinuous_smallModelEquiv_symm_functor_smallModelTopology` and
+`AlgebraicGeometry.SmallEtale.isContinuous_smallModelEquiv_symm_inverse_smallModelTopology`):
+Mathlib's instances for an equivalence of sites are keyed at `.inverse` and `.functor`.
 
 **The structure map of the comparison is the unit of Mathlib's equivalence of sheaf
 categories**, and that is where the content of
@@ -99,8 +103,8 @@ categories**, and that is where the content of
 `StacksFrontier.CategoryTheory.Sites.Modules.RingedToposSmallModel`.  Here it is only instantiated.
 
 **Essential smallness is passed to the generic comparison explicitly.**
-`AlgebraicGeometry.RingedTopos.toSmallModelHom` and
-`AlgebraicGeometry.RingedTopos.fromSmallModelHom` take the ringed topos packed, since a morphism
+`AlgebraicGeometry.RingedSite.toSmallModelHom` and
+`AlgebraicGeometry.RingedSite.fromSmallModelHom` take the ringed topos packed, since a morphism
 of ringed topoi needs one on each side, so they ask for `EssentiallySmall.{u}` of the projection
 `(ringedTopos B S hS).C`.  That projection does not reduce at instance transparency, so the
 search fails even though `AlgebraicGeometry.SmallEtale.essentiallySmall` is exactly the
@@ -144,7 +148,7 @@ comparison continuous and for which the comparison is a dense subsite inclusion 
 directions. -/
 public noncomputable abbrev smallModelTopology :
     GrothendieckTopology (SmallModel.{u} (SmallEtale B S hS)) :=
-  RingedTopos.smallModelTopology (topology B S hS)
+  GrothendieckTopology.smallModelTopology (topology B S hS)
 
 /-- The structure sheaf of the model: the restriction, along the comparison, of the structure
 sheaf `T ↦ Γ(T, 𝒪_T)` of the small étale site of `S`.
@@ -157,18 +161,18 @@ and a statement phrased with it forces every `HasSheafify`, `WEqualsLocallyBijec
 `HasSheafCompose` instance to be restated at the projected spelling of the topology. -/
 public noncomputable abbrev smallModelStructureSheaf :
     Sheaf (smallModelTopology B S hS) CommRingCat.{u} :=
-  RingedTopos.smallModelStructureSheaf (topology B S hS) (commRingStructureSheaf B S hS)
+  GrothendieckTopology.smallModelStructureSheaf (topology B S hS) (commRingStructureSheaf B S hS)
 
 /-- **The `Type u`-presented model of the small étale ringed topos of `S`.**  Its site is the
 small model of the small étale site, with the transported topology, and its structure sheaf is
 the restriction of the structure sheaf `T ↦ Γ(T, 𝒪_T)` of the small étale site along the
 comparison.
 
-Unlike `AlgebraicGeometry.SmallEtale.ringedTopos`, which is a `RingedTopos.{u, u + 1, u}`, this
-is a `RingedTopos.{u, u, u}`: the universe shape at which Stacks 06YY, 05VD and 07A4 are
+Unlike `AlgebraicGeometry.SmallEtale.ringedTopos`, which is a `RingedSite.{u + 1, u, u}`, this
+is a `RingedSite.{u, u, u}`: the universe shape at which Stacks 06YY, 05VD and 07A4 are
 available. -/
-public noncomputable def smallModelRingedTopos : RingedTopos.{u, u, u} :=
-  RingedTopos.smallModel (topology B S hS) (commRingStructureSheaf B S hS)
+public noncomputable def smallModelRingedTopos : RingedSite.{u, u, u} :=
+  GrothendieckTopology.smallModel (topology B S hS) (commRingStructureSheaf B S hS)
 
 /-- The site of the model is the small model of the small étale site. -/
 @[simp]
@@ -208,7 +212,7 @@ public noncomputable def toEtaleStructureIso :
       (((smallModelEquiv B S hS).functor).sheafPushforwardContinuous CommRingCat.{u}
         (topology B S hS) (smallModelTopology B S hS)).obj
           (smallModelRingedTopos B S hS).O :=
-  RingedTopos.smallModelStructureIso (topology B S hS) (commRingStructureSheaf B S hS)
+  GrothendieckTopology.smallModelStructureIso (topology B S hS) (commRingStructureSheaf B S hS)
 
 /-- **The comparison of the model with the small étale ringed topos, as a morphism of ringed
 topoi `(model) ⟶ (S_étale, 𝒪)`.**  Its underlying continuous functor is the comparison of the
@@ -216,7 +220,7 @@ small étale site with its small model, and its structure map is
 `AlgebraicGeometry.SmallEtale.toEtaleStructureIso`. -/
 public noncomputable def toEtaleHom :
     RingedToposSiteHom (smallModelRingedTopos B S hS) (ringedTopos B S hS) :=
-  @RingedTopos.toSmallModelHom (ringedTopos B S hS) (essentiallySmall B S hS)
+  @RingedSite.toSmallModelHom (ringedTopos B S hS) (essentiallySmall B S hS)
 
 @[simp]
 public theorem toEtaleHom_u :
@@ -245,7 +249,7 @@ universe, the pushforward is available with all four site universes free — whi
 transport is taken in this direction. -/
 public noncomputable def fromEtaleHom :
     RingedToposSiteHom (ringedTopos B S hS) (smallModelRingedTopos B S hS) :=
-  @RingedTopos.fromSmallModelHom (ringedTopos B S hS) (essentiallySmall B S hS)
+  @RingedSite.fromSmallModelHom (ringedTopos B S hS) (essentiallySmall B S hS)
 
 @[simp]
 public theorem fromEtaleHom_u :
@@ -292,9 +296,9 @@ public theorem isMorphismOfSites_opensToSmallModel :
 `(model) ⟶ (S_Zar, 𝒪_S)` obtained by composing the morphism `ε` of Stacks 08H7 with the
 comparison of the model with the small étale ringed topos.
 
-Both source and target are `RingedTopos.{u, u, u}`, so every statement of the Stacks 06YY,
+Both source and target are `RingedSite.{u, u, u}`, so every statement of the Stacks 06YY,
 05VD and 07A4 chain applies to this morphism; `ε` itself, whose source is a
-`RingedTopos.{u, u + 1, u}`, is outside the universe shape those statements are made at. -/
+`RingedSite.{u + 1, u, u}`, is outside the universe shape those statements are made at. -/
 public noncomputable def toZariskiSmallModelHom :
     RingedToposSiteHom (smallModelRingedTopos B S hS) S.zariskiRingedTopos :=
   (toZariskiRingedToposHom B S hS).comp (toEtaleHom B S hS)
@@ -322,4 +326,40 @@ public noncomputable def toZariskiSmallModelToposHom :
 
 end AlgebraicGeometry.SmallEtale
 
+end
+
+@[expose] public noncomputable section
+open CategoryTheory CategoryTheory.Limits
+universe u
+namespace AlgebraicGeometry.SmallEtale
+
+open Stacks.SheafOfModules
+variable (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
+
+/-- The comparison of the model with the small étale site, read from the model, is continuous. -/
+instance isContinuous_smallModelEquiv_symm_functor_smallModelTopology :
+    (smallModelEquiv B S hS).symm.functor.IsContinuous
+      (smallModelTopology B S hS) (topology B S hS) :=
+  inferInstanceAs ((smallModelEquiv B S hS).inverse.IsContinuous
+    (smallModelTopology B S hS) (topology B S hS))
+
+end AlgebraicGeometry.SmallEtale
+end
+
+@[expose] public noncomputable section
+open CategoryTheory CategoryTheory.Limits
+universe u
+namespace AlgebraicGeometry.SmallEtale
+
+open Stacks.SheafOfModules
+variable (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
+
+/-- The comparison of the small étale site with the model is continuous. -/
+instance isContinuous_smallModelEquiv_symm_inverse_smallModelTopology :
+    (smallModelEquiv B S hS).symm.inverse.IsContinuous
+      (topology B S hS) (smallModelTopology B S hS) :=
+  inferInstanceAs ((smallModelEquiv B S hS).functor.IsContinuous
+    (topology B S hS) (smallModelTopology B S hS))
+
+end AlgebraicGeometry.SmallEtale
 end

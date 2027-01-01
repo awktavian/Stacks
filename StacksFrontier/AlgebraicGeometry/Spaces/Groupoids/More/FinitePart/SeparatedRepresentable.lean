@@ -71,6 +71,25 @@ namespace AlgebraicGeometry.Space
 
 attribute [local instance] pointTopology
 
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance hasPullbacks_presheaf_SeparatedRepresentable
+    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+/-- Pullbacks of presheaves on the big fppf site, as a high-priority shortcut. -/
+local instance (priority := high) hasPullback_presheaf_SeparatedRepresentable
+    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
+/-- Discrete limits of presheaves on the big fppf site, as a shortcut (instance search times
+out without it). -/
+local instance hasLimitsOfShape_discrete_presheaf_SeparatedRepresentable
+    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (J : Type) :
+    HasLimitsOfShape (Discrete J) ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
 /-- The maps on points of the two sides of a commutative square agree. -/
 private theorem pointsMap_comm_of_comp_eq
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
@@ -483,10 +502,10 @@ private theorem finiteOpenSubspaceEquiv_toBase_hom_eq
     (v₁ v₂ : T.obj ⟶ (finiteOpenSubspacePresheaf B S hS f).toFunctor)
     (h : v₁ ≫ (finiteOpenSubspacePresheaf B S hS f).baseMap =
       v₂ ≫ (finiteOpenSubspacePresheaf B S hS f).baseMap) :
-    ((finiteOpenSubspaceEquiv B S hS f T).1 v₁).toBase.hom =
-      ((finiteOpenSubspaceEquiv B S hS f T).1 v₂).toBase.hom := by
+    ((finiteOpenSubspaceEquiv B S hS f T).val v₁).toBase.hom =
+      ((finiteOpenSubspaceEquiv B S hS f T).val v₂).toBase.hom := by
   let P := finiteOpenSubspacePresheaf B S hS f
-  let e := (finiteOpenSubspaceEquiv B S hS f T).1
+  let e := (finiteOpenSubspaceEquiv B S hS f T).val
   apply NatTrans.ext
   funext U
   apply ConcreteCategory.hom_ext
@@ -499,8 +518,8 @@ private theorem finiteOpenSubspaceEquiv_toBase_hom_eq
       (P.sections U.unop (v₂.app U x)).toBase.hom :=
     (P.baseMap_spec U.unop (v₁.app U x)).symm.trans
       ((congrArg yonedaEquiv.symm hpoint).trans (P.baseMap_spec U.unop (v₂.app U x)))
-  have h₁' := ((finiteOpenSubspaceEquiv B S hS f T).2 v₁ U.unop g).1
-  have h₂' := ((finiteOpenSubspaceEquiv B S hS f T).2 v₂ U.unop g).1
+  have h₁' := ((finiteOpenSubspaceEquiv B S hS f T).property v₁ U.unop g).1
+  have h₂' := ((finiteOpenSubspaceEquiv B S hS f T).property v₂ U.unop g).1
   rw [hx] at h₁' h₂'
   calc
     _ = (e v₁).toBase.hom.app U (yonedaEquiv g) := congrArg _ hx.symm
@@ -654,7 +673,7 @@ private theorem baseChange_datum_of_section
     (Z : Subfunctor (pullback b.hom f.hom))
     (hZ : IsOpenSubspace B S hS Z) (fin : IsFinite B S hS (Z.ι ≫ pullback.fst b.hom f.hom))
     (v : T.obj ⟶ (finiteOpenSubspacePresheaf B S hS f).toFunctor)
-    (hv : (finiteOpenSubspaceEquiv B S hS f T).1 v = ⟨b, Z, hZ, fin⟩)
+    (hv : (finiteOpenSubspaceEquiv B S hS f T).val v = ⟨b, Z, hZ, fin⟩)
     {Usite : BigFppfOver B S hS} (g : yoneda.obj Usite ⟶ T.obj)
     (R : FiniteOpenSubspace B S hS f (schemeSpace Usite))
     (hR : (finiteOpenSubspacePresheaf B S hS f).sections Usite
@@ -664,7 +683,7 @@ private theorem baseChange_datum_of_section
           (Z.ι ≫ pullback.fst b.hom f.hom) ∧
         j ≫ Z.ι ≫ pullback.snd b.hom f.hom = R.subspace.ι ≫ pullback.snd R.toBase.hom f.hom := by
   subst hR
-  have hPE := (finiteOpenSubspaceEquiv B S hS f T).2 v Usite g
+  have hPE := (finiteOpenSubspaceEquiv B S hS f T).property v Usite g
   refine ⟨hPE.1.trans (congrArg (fun a => g ≫ a.toBase.hom) hv), ?_⟩
   obtain ⟨j, hj, hX⟩ := hPE.2
   exact exists_baseChange_datum_of_eq B S hS f _ _ hv _ _ rfl g j hj hX
@@ -682,8 +701,8 @@ private theorem notMem_differenceImage_of_app_eq
     (fin₁ : IsFinite B S hS (Z₁.ι ≫ pullback.fst b.hom f.hom))
     (fin₂ : IsFinite B S hS (Z₂.ι ≫ pullback.fst b.hom f.hom))
     (v₁ v₂ : T.obj ⟶ (finiteOpenSubspacePresheaf B S hS f).toFunctor)
-    (hv₁ : (finiteOpenSubspaceEquiv B S hS f T).1 v₁ = ⟨b, Z₁, hZ₁, fin₁⟩)
-    (hv₂ : (finiteOpenSubspaceEquiv B S hS f T).1 v₂ = ⟨b, Z₂, hZ₂, fin₂⟩)
+    (hv₁ : (finiteOpenSubspaceEquiv B S hS f T).val v₁ = ⟨b, Z₁, hZ₁, fin₁⟩)
+    (hv₂ : (finiteOpenSubspaceEquiv B S hS f T).val v₂ = ⟨b, Z₂, hZ₂, fin₂⟩)
     (p : FieldValuedPoint B S hS T.obj)
     (hp : v₁.app (op (p.siteObject B S hS T.obj)) p.value =
       v₂.app (op (p.siteObject B S hS T.obj)) p.value) :
@@ -720,8 +739,8 @@ private theorem app_eq_of_notMem_differenceImage
     (fin₁ : IsFinite B S hS (Z₁.ι ≫ pullback.fst b.hom f.hom))
     (fin₂ : IsFinite B S hS (Z₂.ι ≫ pullback.fst b.hom f.hom))
     (v₁ v₂ : T.obj ⟶ (finiteOpenSubspacePresheaf B S hS f).toFunctor)
-    (hv₁ : (finiteOpenSubspaceEquiv B S hS f T).1 v₁ = ⟨b, Z₁, hZ₁, fin₁⟩)
-    (hv₂ : (finiteOpenSubspaceEquiv B S hS f T).1 v₂ = ⟨b, Z₂, hZ₂, fin₂⟩)
+    (hv₁ : (finiteOpenSubspaceEquiv B S hS f T).val v₁ = ⟨b, Z₁, hZ₁, fin₁⟩)
+    (hv₂ : (finiteOpenSubspaceEquiv B S hS f T).val v₂ = ⟨b, Z₂, hZ₂, fin₂⟩)
     (p : FieldValuedPoint B S hS T.obj)
     (hx : p.class B S hS T.obj ∈ (differenceImage B S hS f b Z₁ Z₂)ᶜ) :
     v₁.app (op (p.siteObject B S hS T.obj)) (yonedaEquiv (yonedaEquiv.symm p.value)) =
@@ -769,7 +788,7 @@ theorem isSeparated_baseMap_finiteOpenSubspacePresheaf
     universallyOpen_of_isFlat_of_isLocallyOfFinitePresentation B S hS X.property Y.property
       f.hom hflat hfp
   let Q : AlgebraicSpaces B S hS := ⟨pullback P.baseMap P.baseMap, hTarget⟩
-  let e := (finiteOpenSubspaceEquiv B S hS f Q).1
+  let e := (finiteOpenSubspaceEquiv B S hS f Q).val
   have hqbase : (e (pullback.snd P.baseMap P.baseMap)).toBase.hom =
       (e (pullback.fst P.baseMap P.baseMap)).toBase.hom := (finiteOpenSubspaceEquiv_toBase_hom_eq
     B S hS f Q (pullback.fst P.baseMap P.baseMap) _ pullback.condition).symm

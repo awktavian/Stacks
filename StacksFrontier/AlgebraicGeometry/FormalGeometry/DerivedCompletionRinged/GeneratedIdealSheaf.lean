@@ -335,13 +335,13 @@ directory: `AlgebraicGeometry.RingedSite.completionFunctor` is indexed by
 def globalSectionOfSections
     (s : RingCat.sectionsSubring ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)).obj) :
     Presheaf.globalSections (X.O.obj ⋙ forget CommRingCat.{w}) :=
-  (Presheaf.globalSectionsEquivSections _).symm ⟨s.1, fun g ↦ s.2 g⟩
+  (Presheaf.globalSectionsEquivSections _).symm ⟨s.val, fun g ↦ s.property g⟩
 
 /-- The value over `U` of `globalSectionOfSections s` is the component `s.1 U`. -/
 @[simp]
 theorem globalSectionVal_globalSectionOfSections
     (s : RingCat.sectionsSubring ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)).obj) (U : X.Cᵒᵖ) :
-    globalSectionVal (globalSectionOfSections (X := X) s) U = s.1 U := by
+    globalSectionVal (globalSectionOfSections (X := X) s) U = s.val U := by
   unfold globalSectionVal globalSectionOfSections
   rw [Equiv.apply_symm_apply]
 
@@ -496,16 +496,18 @@ variable {X : RingedSite.{u, v, w}} [HasWeakSheafify X.J AddCommGrpCat.{w}]
 def generatorVal (i : Fin r) (U : X.Cᵒᵖ) : (generatedIdealSheaf f).obj U :=
   ⟨globalSectionVal (f i) U, globalSectionVal_mem_generatedIdealSheaf f i U⟩
 
+omit [HasWeakSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}] in
 /-- The underlying section of `𝒪` of `generatorVal f i U` is the value of `f i` over `U`. -/
 @[simp]
 theorem generatorVal_coe (i : Fin r) (U : X.Cᵒᵖ) :
-    (generatorVal f i U).1 = globalSectionVal (f i) U := rfl
+    (generatorVal f i U).val = globalSectionVal (f i) U := rfl
 
 /-- **The `i`-th generator, as a global section of the sheaf of ideals it generates.** -/
 def generatorSection (i : Fin r) : (generatedIdealSheaf f).toSheafOfModules.sections :=
   PresheafOfModules.sectionsMk (generatorVal f i)
     fun _ _ g ↦ Subtype.ext (globalSectionVal_map (f i) g)
 
+omit [HasWeakSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}] in
 /-- The value over `U` of the global section `generatorSection f i` is `generatorVal f i U`. -/
 theorem generatorSection_val (i : Fin r) (U : X.Cᵒᵖ) :
     (generatorSection f i).val U = generatorVal f i U := rfl
@@ -524,7 +526,7 @@ theorem isLocallySurjective_generatingSectionsHom :
       ((PresheafOfModules.toPresheaf ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)).obj).map
         (generatingSectionsHom f).val) := by
   refine ⟨fun {V} s ↦ ?_⟩
-  obtain ⟨S, hS, hc⟩ := exists_sieve_of_mem_generatedIdealSheaf f s.2
+  obtain ⟨S, hS, hc⟩ := exists_sieve_of_mem_generatedIdealSheaf f s.property
   refine X.J.superset_covering (fun W g hg ↦ ?_) hS
   obtain ⟨c₀, hcw⟩ := hc g hg
   let c : Fin r → ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)).obj.obj (op W) := fun i ↦ c₀ i

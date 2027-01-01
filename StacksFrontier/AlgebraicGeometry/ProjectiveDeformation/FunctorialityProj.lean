@@ -99,7 +99,7 @@ variable {S : Scheme.{u}} {A B : SheafGradedAlgebra S} (ψ : SheafGradedAlgebraH
 /-- A homogeneous element of the section ring is the inclusion of its component. -/
 private theorem coe_eq_of_componentEquiv (U : S.Opens) (n : ℕ) (a : A.grading U n) :
     (a : A.sectionRing U) = DirectSum.of (A.sectionPieces U) n (A.componentEquiv U n a) := by
-  obtain ⟨y, hy⟩ := a.2
+  obtain ⟨y, hy⟩ := a.property
   have ha : (a : A.sectionRing U) = DirectSum.of (A.sectionPieces U) n y := hy.symm
   have hc : A.componentEquiv U n a = y := by
     rw [SheafGradedAlgebra.componentEquiv_apply, ha]; exact DirectSum.of_eq_same n y
@@ -107,9 +107,10 @@ private theorem coe_eq_of_componentEquiv (U : S.Opens) (n : ℕ) (a : A.grading 
 
 /-- The component of the image of a homogeneous element under `sectionHom`. -/
 theorem componentEquiv_sectionHom (U : S.Opens) (n : ℕ) (a : A.grading U n) :
-    B.componentEquiv U n ⟨ψ.sectionHom U (a : A.sectionRing U), (ψ.sectionHom U).map_mem a.2⟩ =
+    B.componentEquiv U n ⟨ψ.sectionHom U (a : A.sectionRing U),
+        (ψ.sectionHom U).map_mem a.property⟩ =
       (ψ.app (n : ℤ)).app U (A.componentEquiv U n a) := by
-  show (ψ.sectionHom U (a : A.sectionRing U)) n = _
+  change (ψ.sectionHom U (a : A.sectionRing U)) n = _
   rw [coe_eq_of_componentEquiv, SheafGradedAlgebraHom.sectionHom_of]
   exact DirectSum.of_eq_same n _
 
@@ -122,10 +123,10 @@ theorem componentEquiv_sectionBaseChange {S' : Scheme.{u}} (g : S' ⟶ S)
         ⟨Stacks.AlgebraicGeometry.RelativeProjBaseChangeTwist.sectionBaseChange A g U U' h
           (a : A.sectionRing U.toOpens),
           (Stacks.AlgebraicGeometry.RelativeProjBaseChangeTwist.sectionBaseChange A g U U'
-            h).map_mem a.2⟩ =
+            h).map_mem a.property⟩ =
       Scheme.Modules.pullbackSection g (A.piece (n : ℤ)) U.toOpens U'.toOpens h
         (A.componentEquiv U.toOpens n a) := by
-  show (Stacks.AlgebraicGeometry.RelativeProjBaseChangeTwist.sectionBaseChange A g U U' h
+  change (Stacks.AlgebraicGeometry.RelativeProjBaseChangeTwist.sectionBaseChange A g U U' h
     (a : A.sectionRing U.toOpens)) n = _
   rw [coe_eq_of_componentEquiv,
     Stacks.AlgebraicGeometry.RelativeProjBaseChangeTwist.sectionBaseChange_of]
@@ -209,7 +210,7 @@ theorem comparison_algebraPullbackSheafHom_pullbackSection {U : D₂.S'.Opens} {
             (Stacks.RelativeAmple.laurentPowers D₁.L')) d₀ hd₀ hnt).symm).val.app
           (op (φ.base ⁻¹ᵁ U)) w) = w := by
     intro w
-    show Scheme.Modules.Hom.app (Stacks.AlgebraicGeometry.SectionAlgebra.tailCompApp
+    change Scheme.Modules.Hom.app (Stacks.AlgebraicGeometry.SectionAlgebra.tailCompApp
       D₁.laurentPushforward d₀ hd₀ (n : ℤ)) (φ.base ⁻¹ᵁ U) _ = w
     rw [Stacks.AlgebraicGeometry.SectionAlgebra.tailCompApp_eq_eqToHom _ _ _ h0 hnt
       (by omega)]
@@ -225,7 +226,7 @@ theorem comparison_algebraPullbackSheafHom_pullbackSection {U : D₂.S'.Opens} {
       (eqToHom (Stacks.AlgebraicGeometry.SectionAlgebra.tailPiece_eq_piece
           (Stacks.AlgebraicGeometry.PushforwardGradedAlgebra.pushforwardGradedAlgebra D₂.f'
             (Stacks.RelativeAmple.laurentPowers D₂.L')) d₀ hd₀ hnt)).val.app (op U) y := by
-    show Scheme.Modules.Hom.app (Stacks.AlgebraicGeometry.SectionAlgebra.tailCompApp
+    change Scheme.Modules.Hom.app (Stacks.AlgebraicGeometry.SectionAlgebra.tailCompApp
       D₂.laurentPushforward d₀ hd₀ (n : ℤ)) U y = _
     rw [Stacks.AlgebraicGeometry.SectionAlgebra.tailCompApp_eq_eqToHom _ _ _ h0 hnt
       (by omega)]
@@ -288,10 +289,10 @@ theorem pairDatum_degreewiseIso (n : ℕ) (hn : 0 < n)
     have k1 := componentEquiv_sectionBaseChange (A := D₂.truncatedSectionAlgebra d₀ hd₀) φ.base
       ⟨U, hU⟩ ⟨U', hU'⟩ hUU' n a
     have k2 := componentEquiv_sectionHom Ψ U' n
-      ⟨sbc (a : (D₂.truncatedSectionAlgebra d₀ hd₀).sectionRing U), sbc.map_mem a.2⟩
+      ⟨sbc (a : (D₂.truncatedSectionAlgebra d₀ hd₀).sectionRing U), sbc.map_mem a.property⟩
     have k3 := componentEquiv_sectionHom c₁ U' n
       ⟨Ψ.sectionHom U' (sbc (a : (D₂.truncatedSectionAlgebra d₀ hd₀).sectionRing U)),
-        (Ψ.sectionHom U').map_mem (sbc.map_mem a.2)⟩
+        (Ψ.sectionHom U').map_mem (sbc.map_mem a.property)⟩
     have k4 := comparison_algebraPullbackSheafHom_pullbackSection φ d₀ hd₀ hUU' n hnd y
     have hΞ : (pairDatum φ d₀ hd₀ hU hU' hUU').toFun n a =
         Stacks.AlgebraicGeometry.ProjChartRatioPullbackLocalMul.restrictPowSection D₁.L'
@@ -421,17 +422,18 @@ change morphism of [Stacks, Tag 01O3]. -/
 theorem canonicalProjHom_comp_projBaseChangeHom :
     D₁.canonicalProjHom d₀ hd₀ ≫ projBaseChangeHom φ d₀ hd₀ hiso =
       φ.total ≫ D₂.canonicalProjHom d₀ hd₀ := by
-  let I := {p : D₁.S'.affineOpens × D₂.S'.affineOpens // p.1.1 ≤ φ.base ⁻¹ᵁ p.2.1}
-  let W : I → D₁.X'.Opens := fun p => D₁.f' ⁻¹ᵁ p.1.1.1
+  let I := {p : D₁.S'.affineOpens × D₂.S'.affineOpens // p.1.val ≤ φ.base ⁻¹ᵁ p.2.val}
+  let W : I → D₁.X'.Opens := fun p => D₁.f' ⁻¹ᵁ p.val.1.val
   have hW : IsOpenCover W := by
     refine eq_top_iff.mpr fun x _ => ?_
     obtain ⟨_, ⟨V, hV, rfl⟩, hxV, -⟩ := D₂.S'.isBasis_affineOpens.exists_subset_of_mem_open
       (Set.mem_univ (φ.base.base (D₁.f'.base x))) isOpen_univ
     obtain ⟨_, ⟨V', hV', rfl⟩, hxV', hle⟩ := D₁.S'.isBasis_affineOpens.exists_subset_of_mem_open
-      (show D₁.f'.base x ∈ φ.base ⁻¹ᵁ V from hxV) (φ.base ⁻¹ᵁ V).2
+      (show D₁.f'.base x ∈ φ.base ⁻¹ᵁ V from hxV) (φ.base ⁻¹ᵁ V).is_open'
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨(⟨V', hV'⟩, ⟨V, hV⟩), hle⟩, hxV'⟩
   refine Scheme.Cover.hom_ext (D₁.X'.openCoverOfIsOpenCover W hW) _ _ fun p => ?_
-  exact ι_canonicalProjHom_comp_projBaseChangeHom φ d₀ hd₀ p.1.2.2 p.1.1.2 p.2 hiso
+  exact ι_canonicalProjHom_comp_projBaseChangeHom φ d₀ hd₀ p.val.2.property p.val.1.property
+    p.property hiso
 
 end PolarizedFamily.AdmissibleDeformation
 

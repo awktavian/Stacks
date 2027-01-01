@@ -47,7 +47,6 @@ namespace AlgebraicGeometry.RingedSite
 -- `(X.over V).ringSheaf` and by `X.ringSheaf.over V`, agree; these attributes let the
 -- elaborator see it.
 attribute [local implicit_reducible]
-  CategoryTheory.sheafCompose
   CategoryTheory.Functor.sheafPushforwardContinuous
   SheafOfModules.pushforward
   SheafOfModules.overFunctor

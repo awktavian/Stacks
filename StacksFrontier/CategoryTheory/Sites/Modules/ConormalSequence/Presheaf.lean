@@ -153,7 +153,7 @@ noncomputable def cotangentMap : I.Cotangent →ₛₗ[Ideal.quotientMap K f hf]
 /-- The restriction of a conormal class is the class of the restriction. -/
 @[simp]
 lemma cotangentMap_toCotangent (x : I) :
-    cotangentMap I K f hf (I.toCotangent x) = K.toCotangent ⟨f x, hf x.2⟩ := rfl
+    cotangentMap I K f hf (I.toCotangent x) = K.toCotangent ⟨f x, hf x.property⟩ := rfl
 end Cotangent
 
 /-- The presheaf `U ↦ I(U)/I(U)²`, with its natural `A/I`-module structure. -/

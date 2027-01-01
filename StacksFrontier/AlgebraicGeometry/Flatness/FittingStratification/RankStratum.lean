@@ -89,8 +89,8 @@ private theorem fittingIdeal_eq_top_iff_forall_generated {X : Scheme.{u}} (F : X
   constructor
   · intro h x
     rw [isGeneratedByNear_iff_fittingIdeal_stalk_eq_top, h]
-    change (⨆ U : X.affineOpens, ⨆ hx : x ∈ U.1,
-      Ideal.map (X.presheaf.germ U.1 x hx).hom ⊤) = ⊤
+    change (⨆ U : X.affineOpens, ⨆ hx : x ∈ U.val,
+      Ideal.map (X.presheaf.germ U.val x hx).hom ⊤) = ⊤
     apply le_antisymm le_top
     obtain ⟨_, ⟨U, hU, rfl⟩, hxU, -⟩ :=
       X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ

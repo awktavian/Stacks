@@ -69,6 +69,13 @@ Stacks 071Q and the perfectness comparison of Stacks 08HG
 * [Stacks Project, Tag 08G5](https://stacks.math.columbia.edu/tag/08G5)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Stacks.HomWindow StacksDraft.DerivedModel
@@ -91,7 +98,7 @@ The model of the derived category is arbitrary.  The window is the one produced 
 model by the induction `AlgebraicGeometry.Space.hasHomWindow_of_isPerfect_of_affine`, whose affine
 case is `AlgebraicGeometry.Space.hasHomWindow_of_isAffineSpace`, carried across the comparison of
 the two models. -/
-@[stacks 09MB "part (1)"]
+@[stacks 09MB "part (1)", stacks 09M9 "Lemma 09MB of the section, part (1)"]
 theorem exists_window_subsingleton_hom_of_isPerfect
     (hqc : IsQuasiCompactSpace B S hS X) (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X)
     [hD : HasDerivedCategory.{w} (Modules.{u, u} B S hS X hX)]
@@ -131,7 +138,7 @@ all but finitely many `n`.
 
 Outside a bounded range of `n` the shift `L⟦n⟧` has no cohomology at all in the window of part
 (1), because `L` is bounded. -/
-@[stacks 09MB "part (2)"]
+@[stacks 09MB "part (2)", stacks 09M9 "Lemma 09MB of the section, part (2)"]
 theorem finite_setOf_not_subsingleton_hom_shift_of_isPerfect
     (hqc : IsQuasiCompactSpace B S hS X) (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X)
     [HasDerivedCategory.{w} (Modules.{u, u} B S hS X hX)]

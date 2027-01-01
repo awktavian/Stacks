@@ -53,6 +53,10 @@ products of the covering is elementwise the filtered colimit of the direct image
 * [Stacks Project, Tag 03F9](https://stacks.math.columbia.edu/tag/03F9)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -286,25 +290,25 @@ theorem isZero_cechCohomology_map_of_injective {i₀ : Iᵒᵖ} {U₀ : (D.obj i
   refine IsZero.of_iso ?_ (cechCohomologyIsoOfFunctor (smallEtaleBaseChange (c.π.app i₀)) E₀
     𝓖.obj (isIso_cechProductMapOfFunctor_smallEtaleBaseChange _ E₀) p)
   let Λ := {k : I // i₀.unop ≤ k}
-  let a : ∀ k : Λ, Opposite.op k.1 ⟶ i₀ := fun k ↦ (homOfLE k.2).op
+  let a : ∀ k : Λ, Opposite.op k.val ⟶ i₀ := fun k ↦ (homOfLE k.property).op
   let Pk : Λ → (D.obj i₀).Etaleᵒᵖ ⥤ Ab.{u + 1} := fun k ↦
-    ((systemPushforward D Ab.{u + 1} (a k)).obj (G.obj (Opposite.op k.1))).obj
+    ((systemPushforward D Ab.{u + 1} (a k)).obj (G.obj (Opposite.op k.val))).obj
   let φ : ∀ k, Pk k ⟶ ((smallEtalePushforwardAb (c.π.app i₀)).obj 𝓖).obj := fun k ↦
     (G.pushforwardLeg c ι (a k)).hom
   let ψ : ∀ {k l : Λ}, k ≤ l → (Pk k ⟶ Pk l) := fun {k l} h ↦
-    (G.pushforwardTransition (homOfLE (show k.1 ≤ l.1 from h)).op (a k)).hom
+    (G.pushforwardTransition (homOfLE (show k.val ≤ l.val from h)).op (a k)).hom
   have : Nonempty Λ := ⟨⟨i₀.unop, le_rfl⟩⟩
   have : IsDirected Λ (· ≤ ·) := ⟨fun k l ↦ by
-    obtain ⟨m, hkm, hlm⟩ := directed_of (· ≤ ·) k.1 l.1
-    exact ⟨⟨m, k.2.trans hkm⟩, hkm, hlm⟩⟩
+    obtain ⟨m, hkm, hlm⟩ := directed_of (· ≤ ·) k.val l.val
+    exact ⟨⟨m, k.property.trans hkm⟩, hkm, hlm⟩⟩
   rw [← HomologicalComplex.exactAt_iff_isZero_homology]
   refine exactAt_cechComplex_of_forall_exists E₀ φ ψ (fun {k l} h ↦ ?_) (fun {k l m} h₁ h₂ ↦ ?_)
     (fun n t x ↦ ?_) (fun n t k y hy ↦ ?_) p (fun k ↦ ?_)
   · exact congrArg (fun f ↦ f.hom)
-      (G.pushforwardTransition_comp_pushforwardLeg c ι hι (homOfLE (show k.1 ≤ l.1 from h)).op
+      (G.pushforwardTransition_comp_pushforwardLeg c ι hι (homOfLE (show k.val ≤ l.val from h)).op
         (a k))
   · exact (congrArg (fun f ↦ f.hom) (G.pushforwardTransition_comp (homOfLE
-      (show l.1 ≤ m.1 from h₂)).op (homOfLE (show k.1 ≤ l.1 from h₁)).op (a k))).symm
+      (show l.val ≤ m.val from h₂)).op (homOfLE (show k.val ≤ l.val from h₁)).op (a k))).symm
   · obtain ⟨hc₁, hc₂⟩ := hfib n t
     obtain ⟨k, b, y, hy⟩ := G.exists_pushforwardLeg_apply_eq c hc ι hι hpres _ x
     have hk : i₀.unop ≤ k.unop := leOfHom b.unop
@@ -312,12 +316,12 @@ theorem isZero_cechCohomology_map_of_injective {i₀ : Iᵒᵖ} {U₀ : (D.obj i
     exact ⟨⟨k.unop, hk⟩, y, hy⟩
   · obtain ⟨hc₁, hc₂⟩ := hfib n t
     obtain ⟨l, b, hb⟩ := G.exists_pushforwardTransition_apply_eq_zero c hc ι hι hpres _ (a k) y hy
-    have hkl : k.1 ≤ l.unop := leOfHom b.unop
+    have hkl : k.val ≤ l.unop := leOfHom b.unop
     obtain rfl : b = (homOfLE hkl).op := Subsingleton.elim _ _
-    exact ⟨⟨l.unop, k.2.trans hkl⟩, hkl, hb⟩
+    exact ⟨⟨l.unop, k.property.trans hkl⟩, hkl, hb⟩
   · rw [HomologicalComplex.exactAt_iff_isZero_homology]
     exact isZero_cechCohomology_pushforward_of_injective (D.map (a k)) E₀
-      (G.obj (Opposite.op k.1)) p hp
+      (G.obj (Opposite.op k.val)) p hp
 
 private theorem descent_chain {𝒳 : Type*} [Category* 𝒳] {o₀ o₁ o₂ o₃ o₄ o₅ o₆ o₇ o₈ o₃' : 𝒳}
     {exl : o₀ ⟶ o₁} {mapl : o₁ ⟶ o₂} {fst₁ : o₂ ⟶ o₃} {fstU : o₃ ⟶ o₄} {fst₂ : o₁ ⟶ o₅}
@@ -408,7 +412,7 @@ theorem EtaleSheafSystem.subsingleton_ext_of_injective {U : c.pt.Etale}
   let J := smallEtaleTopology c.pt
   let B := qcqsOverStageObjects c
   let Cov : ∀ U : c.pt.Etale, Set { E : PreZeroHypercover.{u} U // E.sieve₀ ∈ J U } :=
-    fun U E ↦ E.1 ∈ qcqsEtaleCovering c.pt U ∧ U ∈ B ∧ ∀ a, IsAffine (E.1.X a).left
+    fun U ↦ {E | E.val ∈ qcqsEtaleCovering c.pt U ∧ U ∈ B ∧ ∀ a, IsAffine (E.val.X a).left}
   have hlift : ∀ {V W : c.pt.Etale}, W ∈ B → (V ⟶ W) → V ∈ qcqsEtaleObjects c.pt → V ∈ B :=
     fun {V W} hW g hV ↦ by
       obtain ⟨-, i, V₀, hV₀, ⟨gW⟩⟩ := hW
@@ -421,18 +425,18 @@ theorem EtaleSheafSystem.subsingleton_ext_of_injective {U : c.pt.Etale}
     exact mem_qcqsEtaleObjects_of_iso (piOverLeftIsoOfIsLimit tc htc) hB
   exact Stacks.CechSite.subsingleton_ext_of_cechCohomology_isZero.{u + 1, u} J B Cov
     (fun E _ n t ↦ inferInstance)
-    (fun {U} E hE ↦ ⟨hE.2.1, fun a ↦ hlift hE.2.1 (E.1.f a) (hE.1.2.2.1 a),
-      fun n t ↦ hlift hE.2.1 ((∏ᶜ fun a ↦ Over.mk (E.1.f (t a))) : Over U).hom
-        (hfib E.1 hE.1 n t)⟩)
+    (fun {U} E hE ↦ ⟨hE.2.1, fun a ↦ hlift hE.2.1 (E.val.f a) (hE.1.2.2.1 a),
+      fun n t ↦ hlift hE.2.1 ((∏ᶜ fun a ↦ Over.mk (E.val.f (t a))) : Over U).hom
+        (hfib E.val hE.1 n t)⟩)
     (fun U hU R hR ↦ by
       obtain ⟨E, hE, haff, hle⟩ := exists_qcqsCovering_le U hU.1 R hR
       exact ⟨⟨E, hE.2.2.2⟩, ⟨hE, hU, haff⟩, hle⟩)
     𝓖 (fun {U} E hE p hp ↦ by
-      have : Finite E.1.I₀ := hE.1.1
+      have : Finite E.val.I₀ := hE.1.1
       obtain ⟨-, i, V₀, hV₀, ⟨gU⟩⟩ := hE.2.1
       have := hV₀.1
       have := hV₀.2
-      exact isZero_cechCohomology_of_injective hc G ι hι hpres hE.1.2.1 V₀ gU E.1 hE.2.2 p hp)
+      exact isZero_cechCohomology_of_injective hc G ι hι hpres hE.1.2.1 V₀ gU E.val hE.2.2 p hp)
     U hU (q + 1) (Nat.succ_pos q)
 
 include hc hι hpres in

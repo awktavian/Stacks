@@ -74,9 +74,7 @@ universe v u w m
 
 attribute [local instance] HasDerivedCategory.standard
 
-attribute [local implicit_reducible] constantSheaf Functor.sheafPushforwardContinuous
-  HomologicalComplex.homologyFunctor HomologicalComplex.homology
-  ShortComplex.LeftHomologyData.map
+attribute [local implicit_reducible] Functor.sheafPushforwardContinuous
 
 attribute [local instance] overPullback_preservesFiniteLimits
   overPullback_preservesFiniteColimits overPullback_preservesZeroMorphisms overPullback_additive
@@ -423,7 +421,7 @@ private lemma exists_iso_mappingCocone_of_mappingCone
     [∀ U : C, HasWeakSheafify (J.over U) (ModuleCat.{max u v w} Λ)]
     (T : CochainComplex (Sheaf J (ModuleCat.{max u v w} Λ)) ℤ) (b : ℤ) (n : ℕ)
     (α : (CochainComplex.singleFunctor (Sheaf J (ModuleCat.{max u v w} Λ)) b).obj
-        ((constantSheaf J (ModuleCat.{max u v w} Λ)).obj (freeMod.{v, u, w} Λ n)) ⟶ T)
+        ((constantSheaf J (ModuleCat.{max u v w} Λ)).obj (freeMod.{max u v, w} Λ n)) ⟶ T)
     (U : C) (P : CochainComplex (ModuleCat.{max u v w} Λ) ℤ) [P.IsStrictlyLE (b - 1)]
     (ePcone : DerivedCategory.Q.obj (CochainComplex.mappingCone
         (((J.overPullback (ModuleCat.{max u v w} Λ) U).mapHomologicalComplex (.up ℤ)).map α)) ≅
@@ -434,13 +432,13 @@ private lemma exists_iso_mappingCocone_of_mappingCone
           (.up ℤ)).obj P ⟶
         ((constantSheaf (J.over U) (ModuleCat.{max u v w} Λ)).mapHomologicalComplex (.up ℤ)).obj
           ((CochainComplex.singleFunctor (ModuleCat.{max u v w} Λ) (b - 1)).obj
-            (freeMod.{v, u, w} Λ n)),
+            (freeMod.{max u v, w} Λ n)),
       Nonempty (DerivedCategory.Q.obj
           (((J.overPullback (ModuleCat.{max u v w} Λ) U).mapHomologicalComplex (.up ℤ)).obj T) ≅
         DerivedCategory.Q.obj (CochainComplex.mappingCocone φ)) := by
   let G := J.overPullback (ModuleCat.{max u v w} Λ) U
   let cJ := constantSheaf (J.over U) (ModuleCat.{max u v w} Λ)
-  let N := freeMod.{v, u, w} Λ n
+  let N := freeMod.{max u v, w} Λ n
   let α' := (G.mapHomologicalComplex (.up ℤ)).map α
   have hdist := DerivedCategory.mappingCone_triangle_distinguished α'
   let eQ' := singleOverShiftIso.{v, u, w} J U b N
@@ -487,11 +485,11 @@ private lemma hasLocalConstantComplexModel_of_iso_mappingCocone
     (φ : ((constantSheaf J (ModuleCat.{max u v w} Λ)).mapHomologicalComplex (.up ℤ)).obj P ⟶
       ((constantSheaf J (ModuleCat.{max u v w} Λ)).mapHomologicalComplex (.up ℤ)).obj
         ((CochainComplex.singleFunctor (ModuleCat.{max u v w} Λ) (b - 1)).obj
-          (freeMod.{v, u, w} Λ n)))
+          (freeMod.{max u v, w} Λ n)))
     (Θ : DerivedCategory.Q.obj T ≅ DerivedCategory.Q.obj (CochainComplex.mappingCocone φ))
     (X : C) :
     HasLocalConstantComplexModel J T a b X := by
-  let N := freeMod.{v, u, w} Λ n
+  let N := freeMod.{max u v, w} Λ n
   obtain ⟨I₂, W, k, hcov₂, hgcover⟩ :=
     exists_cover_constant_chainMap_to_single J P (b - 1) N (hPfg (b - 1)) φ X
   refine hasLocalConstantComplexModel_of_cover.{v, max u v, w} J _ a b W k hcov₂ (fun j => ?_)
@@ -500,7 +498,7 @@ private lemma hasLocalConstantComplexModel_of_iso_mappingCocone
   let G' := J.overPullback (ModuleCat.{max u v w} Λ) (W j)
   let cJ' := constantSheaf (J.over (W j)) (ModuleCat.{max u v w} Λ)
   obtain ⟨hzero, hfg⟩ :=
-    mappingCocone_single_finite_bounded a b hab hP hPfg N (isFG_freeMod.{v, u, w} Λ n) gmod
+    mappingCocone_single_finite_bounded a b hab hP hPfg N (isFG_freeMod.{max u v, w} Λ n) gmod
   refine ⟨CochainComplex.mappingCocone gmod, hzero, hfg, ⟨?_⟩⟩
   have hchain : (G'.mapHomologicalComplex (.up ℤ)).map φ ≫
       (constantComplexOverIso J (W j)
@@ -538,7 +536,7 @@ private lemma hasLocalConstantComplexModel_of_chainMap
     (hT : ∀ q, IsFiniteTypeLocallyConstantModuleSheaf J Λ (T.homology q))
     (n : ℕ)
     (α : (CochainComplex.singleFunctor (Sheaf J (ModuleCat.{max u v w} Λ)) b).obj
-        ((constantSheaf J (ModuleCat.{max u v w} Λ)).obj (freeMod.{v, u, w} Λ n)) ⟶ T)
+        ((constantSheaf J (ModuleCat.{max u v w} Λ)).obj (freeMod.{max u v, w} Λ n)) ⟶ T)
     [Epi (HomologicalComplex.homologyMap α b)]
     (m : ℕ) (ih : HasLocalModelUpToAmplitude.{v, u, w} m) (hm : b - 1 - a ≤ (m : ℤ)) (X : C) :
     HasLocalConstantComplexModel J T a b X := by
@@ -551,7 +549,7 @@ private lemma hasLocalConstantComplexModel_of_chainMap
     mappingCone_isGE_isLE_and_prop
       (fun F : Sheaf J (ModuleCat.{max u v w} Λ) => IsFiniteTypeLocallyConstantModuleSheaf J Λ F)
       T a b hab hTQ _ (finiteTypeLocallyConstant_constantSheaf.{v, max u v, w} J _
-        (isFG_freeMod.{v, u, w} Λ n)) α
+        (isFG_freeMod.{max u v, w} Λ n)) α
   let := hGEcone
   let := hLEcone
   obtain ⟨T', hT'GE, hT'LE, ⟨eCone⟩⟩ :=

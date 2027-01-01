@@ -44,6 +44,8 @@ The statement for Situation 09RH,
 * [Stacks Project, Lemma 75.24.3 (Tag 09RJ)](https://stacks.math.columbia.edu/tag/09RJ)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -101,7 +103,7 @@ theorem projHom_sourceLimitSystem_eq_homComparison (i : D.LaterIndex) :
 theorem trans_sourceLimitSystem_eq_homTransition {i j : D.LaterIndex} (h : i ≤ j) :
     D.sourceLimitSystem.trans (canonicalPullbackData B S hS) K₀ L₀ i j h =
       D.homTransition (DerivedPullbackComposition.canonical B S hS) K₀ L₀
-        (show i.1 ≤ j.1 from h) := by
+        (show i.val ≤ j.val from h) := by
   funext φ
   rw [trans_canonicalPullbackData]
   exact (DerivedPullbackComposition.factorHom_eq_comp _ _ _ _ _ _ _ φ).symm
@@ -119,7 +121,7 @@ the total left derived functor, are the transition maps of Stacks 0DKV. -/
 theorem trans_smallEtale_sourceLimitSystem_eq_homTransition {i j : D.LaterIndex} (h : i ≤ j) :
     D.sourceLimitSystem.trans (smallEtaleDerivedPullbackData B S hS) K₀ L₀ i j h =
       D.homTransition (DerivedPullbackComposition.canonical B S hS) K₀ L₀
-        (show i.1 ≤ j.1 from h) := by
+        (show i.val ≤ j.val from h) := by
   rw [← trans_canonicalPullbackData_eq_smallEtale D.sourceLimitSystem K₀ L₀]
   exact trans_sourceLimitSystem_eq_homTransition D K₀ L₀ h
 

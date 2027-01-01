@@ -54,9 +54,9 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The source of a quasi-compact morphism of algebraic spaces with affine target is
 quasi-compact. -/
 theorem isQuasiCompactSpace_of_isQuasiCompact_hom_of_isAffineSpace {X Y : AlgebraicSpaces B S hS}
-    (f : X ⟶ Y) (hf : IsQuasiCompact B S hS f.hom) (hY : IsAffineSpace B S hS Y.1) :
-    IsQuasiCompactSpace B S hS X.1 :=
-  isQuasiCompactSpace_of_isQuasiCompact B S hS Y.2 hY.isQuasiCompactSpace f.hom hf
+    (f : X ⟶ Y) (hf : IsQuasiCompact B S hS f.hom) (hY : IsAffineSpace B S hS Y.obj) :
+    IsQuasiCompactSpace B S hS X.obj :=
+  isQuasiCompactSpace_of_isQuasiCompact B S hS Y.property hY.isQuasiCompactSpace f.hom hf
 
 variable (hZ : B.Contains (⊤_ Scheme.{u}))
 
@@ -64,23 +64,23 @@ variable (hZ : B.Contains (⊤_ Scheme.{u}))
 quasi-separated. -/
 theorem isAbsolutelyQuasiSeparated_of_isQuasiSeparated_hom_of_isAffineSpace
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsQuasiSeparated B S hS f.hom)
-    (hY : IsAffineSpace B S hS Y.1) : IsAbsolutelyQuasiSeparated B S hS hZ X.1 :=
-  isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ X.2
+    (hY : IsAffineSpace B S hS Y.obj) : IsAbsolutelyQuasiSeparated B S hS hZ X.obj :=
+  isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ X.property
     (isAbsolutelyQuasiSeparated_of_isAffineSpace B S hS hZ hY) hf
 
 /-- The algebraic space represented by an affine étale chart is an affine algebraic space. -/
-theorem isAffineSpace_chartSpace (Y : AlgebraicSpaces B S hS) (V : SmallEtale B S hS Y.1)
-    (hV : IsAffineChart B S hS Y.1 V) : IsAffineSpace B S hS (chartSpace B S hS Y V).1 :=
-  isAffineSpace_yoneda B S hS ((SmallEtale.toOver B S hS Y.1).obj V) hV
+theorem isAffineSpace_chartSpace (Y : AlgebraicSpaces B S hS) (V : SmallEtale B S hS Y.obj)
+    (hV : IsAffineChart B S hS Y.obj V) : IsAffineSpace B S hS (chartSpace B S hS Y V).obj :=
+  isAffineSpace_yoneda B S hS ((SmallEtale.toOver B S hS Y.obj).obj V) hV
 
 variable {X Y : AlgebraicSpaces B S hS}
 
 /-- For a quasi-separated `f : X ⟶ Y` and an affine étale chart `V` of `Y`, the base change
 `V ×_Y X` is a quasi-separated algebraic space. -/
 theorem isAbsolutelyQuasiSeparated_chartBaseChangeSpace (f : X ⟶ Y)
-    (V : SmallEtale B S hS Y.1) (hV : IsAffineChart B S hS Y.1 V)
+    (V : SmallEtale B S hS Y.obj) (hV : IsAffineChart B S hS Y.obj V)
     (hf : IsQuasiSeparated B S hS f.hom) :
-    IsAbsolutelyQuasiSeparated B S hS hZ (chartBaseChangeSpace B S hS f V).1 :=
+    IsAbsolutelyQuasiSeparated B S hS hZ (chartBaseChangeSpace B S hS f V).obj :=
   isAbsolutelyQuasiSeparated_of_isQuasiSeparated_hom_of_isAffineSpace B S hS hZ
     (chartBaseChangeProjection B S hS f V)
     (isQuasiSeparated_chartBaseChangeProjection B S hS f V hf)

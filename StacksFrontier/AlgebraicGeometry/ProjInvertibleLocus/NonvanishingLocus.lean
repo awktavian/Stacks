@@ -114,9 +114,6 @@ namespace Stacks.AlgebraicGeometry.ProjInvertibleLocus
 universe u w
 
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local instance_reducible] ProjectiveSpectrum.top
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-  Stacks.SheafOfModules.TensorSheafification.structureSheaf
 
 variable {S : Type u} {σ : Type w} [CommRing S] [SetLike σ S] [AddSubgroupClass σ S]
   (𝒮 : ℕ → σ) [GradedRing 𝒮]
@@ -196,7 +193,7 @@ theorem isUnit_ratioFiber (n : ℕ) {x : ProjectiveSpectrum.top 𝒮}
     (hx : p * q ∉ x.asHomogeneousIdeal.toIdeal) :
     IsUnit (ratioFiber 𝒮 n hx :
       Localization x.asHomogeneousIdeal.toIdeal.primeCompl) := by
-  show IsUnit (Localization.mk (p ^ (2 * n))
+  change IsUnit (Localization.mk (p ^ (2 * n))
     ⟨(p * q) ^ n, x.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem hx n⟩)
   rw [Localization.mk_eq_mk']
   exact (IsLocalization.AtPrime.isUnit_mk'_iff
@@ -207,9 +204,9 @@ theorem isUnit_ratioFiber (n : ℕ) {x : ProjectiveSpectrum.top 𝒮}
 private theorem mk_eq_mk_smul_ratioFiber (n : ℕ) {x : ProjectiveSpectrum.top 𝒮}
     (hx : p * q ∉ x.asHomogeneousIdeal.toIdeal) (m : S)
     (s : x.asHomogeneousIdeal.toIdeal.primeCompl)
-    (hden : s.1 * p ^ n ∈ x.asHomogeneousIdeal.toIdeal.primeCompl) :
+    (hden : s.val * p ^ n ∈ x.asHomogeneousIdeal.toIdeal.primeCompl) :
     (LocalizedModule.mk m s : ProjectiveSpectrum.Proj.ModuleFiber (M := S) 𝒮 x) =
-      (Localization.mk (m * q ^ n) ⟨s.1 * p ^ n, hden⟩ :
+      (Localization.mk (m * q ^ n) ⟨s.val * p ^ n, hden⟩ :
         Localization x.asHomogeneousIdeal.toIdeal.primeCompl) • ratioFiber 𝒮 n hx := by
   have hc : p ^ (2 * n) * q ^ n ∈ x.asHomogeneousIdeal.toIdeal.primeCompl :=
     Submonoid.mul_mem _
@@ -219,7 +216,7 @@ private theorem mk_eq_mk_smul_ratioFiber (n : ℕ) {x : ProjectiveSpectrum.top �
   have hnum : (p ^ (2 * n) * q ^ n) • m = (m * q ^ n) • p ^ (2 * n) := by
     simp only [smul_eq_mul]
     ring
-  have hden : s * ⟨_, hc⟩ = (⟨s.1 * p ^ n, hden⟩ :
+  have hden : s * ⟨_, hc⟩ = (⟨s.val * p ^ n, hden⟩ :
       x.asHomogeneousIdeal.toIdeal.primeCompl) *
         ⟨(p * q) ^ n, x.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem hx n⟩ :=
     Subtype.ext (by simp only [Submonoid.coe_mul]; ring)
@@ -256,7 +253,7 @@ theorem degreeZeroModuleAt_eq_span_ratioFiber (hp : p ∈ 𝒮 (e + d)) (hq : q 
     · have hpow : p ^ (2 * n) ∈ 𝒮 (2 * n * (e + d)) := by
         simpa [nsmul_eq_mul, Nat.mul_comm, Nat.mul_left_comm, Nat.mul_assoc] using
           SetLike.pow_mem_graded (A := 𝒮) (2 * n) hp
-      show p ^ (2 * n) ∈
+      change p ^ (2 * n) ∈
         integerGrading 𝒮 (((n * (2 * e + d) : ℕ) : ℤ) + ((n * d : ℕ) : ℤ))
       rw [show (((n * (2 * e + d) : ℕ) : ℤ) + ((n * d : ℕ) : ℤ)) = ((2 * n * (e + d) : ℕ) : ℤ)
         by push_cast; ring, integerGrading_natCast]
@@ -287,15 +284,15 @@ theorem degreeZeroModuleAt_eq_span_ratioFiber (hp : p ∈ 𝒮 (e + d)) (hq : q 
   have hnum : m * q ^ n ∈ 𝒮 (j + n * (e + d)) := by
     have h := SetLike.mul_mem_graded hmS (SetLike.pow_mem_graded n hq)
     rwa [smul_eq_mul, show j + n * d + n * e = j + n * (e + d) by ring] at h
-  have hdenG : s.1 * p ^ n ∈ 𝒮 (j + n * (e + d)) := by
+  have hdenG : s.val * p ^ n ∈ 𝒮 (j + n * (e + d)) := by
     have hppow : p ^ n ∈ 𝒮 (n * (e + d)) := by
       simpa [nsmul_eq_mul, Nat.mul_comm] using SetLike.pow_mem_graded n hp
     simpa only [Nat.add_assoc] using SetLike.mul_mem_graded hs hppow
-  have hdenMem : s.1 * p ^ n ∈ x.asHomogeneousIdeal.toIdeal.primeCompl :=
-    Submonoid.mul_mem _ s.2 (x.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem ha n)
+  have hdenMem : s.val * p ^ n ∈ x.asHomogeneousIdeal.toIdeal.primeCompl :=
+    Submonoid.mul_mem _ s.property (x.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem ha n)
   set rr : HomogeneousLocalization.AtPrime 𝒮 x.asHomogeneousIdeal.toIdeal :=
     HomogeneousLocalization.mk
-      ⟨j + n * (e + d), ⟨m * q ^ n, hnum⟩, ⟨s.1 * p ^ n, hdenG⟩, hdenMem⟩ with hrr
+      ⟨j + n * (e + d), ⟨m * q ^ n, hnum⟩, ⟨s.val * p ^ n, hdenG⟩, hdenMem⟩ with hrr
   have hgen : LocalizedModule.mk m s = rr • ratioFiber 𝒮 n hx := by
     change _ = HomogeneousLocalization.val rr • ratioFiber 𝒮 n hx
     rw [hrr, HomogeneousLocalization.val_mk]
@@ -312,7 +309,7 @@ noncomputable def degreeSectionRatio (hp : p ∈ 𝒮 (e + d)) (hq : q ∈ 𝒮 
   HomogeneousLocalization.mk
     ⟨n * (e + d),
       ⟨(f : S) * q ^ n, by
-        have h := SetLike.mul_mem_graded f.2 (SetLike.pow_mem_graded n hq)
+        have h := SetLike.mul_mem_graded f.property (SetLike.pow_mem_graded n hq)
         rwa [smul_eq_mul, show n * d + n * e = n * (e + d) by ring] at h⟩,
       ⟨p ^ n, by
         have h := SetLike.pow_mem_graded (A := 𝒮) n hp
@@ -334,7 +331,7 @@ theorem degreeSectionRatio_mem_maximalIdeal_iff (hp : p ∈ 𝒮 (e + d)) (hq : 
   refine (not_congr (HomogeneousLocalization.isUnit_iff_isUnit_val 𝒮
     x.asHomogeneousIdeal.toIdeal (degreeSectionRatio 𝒮 hp hq f hx))).symm.trans ?_
   rw [← mem_nonunits_iff, ← IsLocalRing.mem_maximalIdeal]
-  show (Localization.mk ((f : S) * q ^ n)
+  change (Localization.mk ((f : S) * q ^ n)
       ⟨p ^ n, x.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem ha n⟩ :
         Localization x.asHomogeneousIdeal.toIdeal.primeCompl) ∈
     IsLocalRing.maximalIdeal (Localization x.asHomogeneousIdeal.toIdeal.primeCompl) ↔ _
@@ -354,7 +351,7 @@ theorem mk_eq_degreeSectionRatio_smul_ratioFiber (hp : p ∈ 𝒮 (e + d)) (hq :
         ratioFiber 𝒮 n hx := by
   have ha := left_notMem_of_mul_notMem 𝒮 hx
   have hb := right_notMem_of_mul_notMem 𝒮 hx
-  have hppow : (1 : x.asHomogeneousIdeal.toIdeal.primeCompl).1 * p ^ n ∈
+  have hppow : (1 : x.asHomogeneousIdeal.toIdeal.primeCompl).val * p ^ n ∈
       x.asHomogeneousIdeal.toIdeal.primeCompl := by
     simpa using x.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem ha n
   change _ = HomogeneousLocalization.val (degreeSectionRatio 𝒮 hp hq f hx) • ratioFiber 𝒮 n hx
@@ -517,7 +514,7 @@ theorem mem_nonvanishingLocus_degreeSection_iff (d n : ℕ) (f : 𝒮 (n * d))
   obtain ⟨k, hk⟩ := Opens.mem_iSup.mp hx
   obtain ⟨a, ha⟩ := Opens.mem_iSup.mp hk
   obtain ⟨b, hb⟩ := Opens.mem_iSup.mp ha
-  exact mem_nonvanishingLocus_degreeSection_iff_of_mem_basicOpen_mul 𝒮 a.2 b.2 n f
+  exact mem_nonvanishingLocus_degreeSection_iff_of_mem_basicOpen_mul 𝒮 a.property b.property n f
     ((AlgebraicGeometry.Proj.mem_basicOpen 𝒮 ((a : S) * (b : S)) x).mp hb)
 
 /-- **Stacks Tag 01MV.** Let `S` be a graded ring, `X = Proj(S)`, `d ≥ 1`, `n ≥ 1` and

@@ -154,7 +154,7 @@ theorem top_le_preimage_restrictOpen (A : CrystallineThickening S)
     (⊤ : (A.restrictOpen W).obj.thickening.target.scheme.Opens) ≤
       (A.restrictOpen W).obj.toBase.hom ⁻¹ᵁ V := by
   intro x _
-  exact h x.2
+  exact h x.property
 
 /-- **Around every point of the ambient scheme of an object of `Cris(X/S)` there is an affine open
 lying over an affine open of the divided power base.**  Choose first an affine open `V` of `S`

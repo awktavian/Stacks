@@ -36,8 +36,6 @@ schemes `q`.  This file proves the comparison
 
 @[expose] public noncomputable section
 
-attribute [local instance_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf
 
 open CategoryTheory MonoidalCategory
 
@@ -55,11 +53,11 @@ of chart schemes `q`, and let `𝓕` and `𝓖` be quasi-coherent. Then
 
 `(𝓕 ⊗_{𝒪_X} f^*𝓖)|_U ≅ 𝓕|_U ⊗_{𝒪_U} q^*(𝓖|_V)`. -/
 theorem nonempty_restrictToChart_tensor_modulePullback_chartDiagram (f : X ⟶ Y)
-    (F : Modules.{u, u} B S hS X.1 X.2) (G : Modules.{u, u} B S hS Y.1 Y.2)
+    (F : Modules.{u, u} B S hS X.obj X.property) (G : Modules.{u, u} B S hS Y.obj Y.property)
     (hF : F.IsQuasicoherentOnSite) (hG : G.IsQuasicoherentOnSite)
     (hFG : (F ⊗ (modulePullback B S hS f).obj G).IsQuasicoherentOnSite)
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom) :
-    Nonempty (restrictToChart B S hS X.2 (F ⊗ (modulePullback B S hS f).obj G) d.U ≅
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom) :
+    Nonempty (restrictToChart B S hS X.property (F ⊗ (modulePullback B S hS f).obj G) d.U ≅
       chartDiagramTensorPullback B S hS f F G d) := by
   have hcomm : (chartToSpace B S hS X d.U ≫ f : chartSpace B S hS X d.U ⟶ Y) =
       representedSpaceMap B S hS d.g ≫ chartToSpace B S hS Y d.V :=
@@ -95,11 +93,11 @@ theorem nonempty_restrictToChart_tensor_modulePullback_chartDiagram (f : X ⟶ Y
           (restrictToChartIsoChartSpaceIdEtaleChart B S hS Y d.V G hG).symm))
   refine ⟨restrictToChartIsoChartSpaceIdEtaleChart B S hS X d.U
       (F ⊗ (modulePullback B S hS f).obj G) hFG ≪≫
-    (restrictToChartSchemeFunctor B S hS (chartSpace B S hS X d.U).1
-      (chartSpace B S hS X d.U).2
-      (idEtaleChart B S hS ((SmallEtale.toOver B S hS X.1).obj d.U))).mapIso e2 ≪≫
+    (restrictToChartSchemeFunctor B S hS (chartSpace B S hS X d.U).obj
+      (chartSpace B S hS X d.U).property
+      (idEtaleChart B S hS ((SmallEtale.toOver B S hS X.obj).obj d.U))).mapIso e2 ≪≫
     restrictToChartSchemeIdEtaleChartTensorIso B S hS
-      ((SmallEtale.toOver B S hS X.1).obj d.U) _ _ hPF hQG ≪≫
+      ((SmallEtale.toOver B S hS X.obj).obj d.U) _ _ hPF hQG ≪≫
     tensorComparison⟩
 
 end AlgebraicGeometry.Space

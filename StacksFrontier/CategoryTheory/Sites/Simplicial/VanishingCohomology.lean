@@ -232,16 +232,16 @@ open CochainComplex.HomComplex
 degrees: such a cochain is determined by its components `P_p ⟶ I^q` with `p + q = n`. -/
 def extendCochainEval (P : ChainComplex C ℕ) (I : CochainComplex C ℤ) (n : ℤ) :
     Cochain (P.extend ComplexShape.embeddingDownNat) I n →+
-      (∀ i : {pq : ℕ × ℤ // (pq.1 : ℤ) + pq.2 = n}, P.X i.1.1 ⟶ I.X i.1.2) where
+      (∀ i : {pq : ℕ × ℤ // (pq.1 : ℤ) + pq.2 = n}, P.X i.val.1 ⟶ I.X i.val.2) where
   toFun z i := (P.extendXIso ComplexShape.embeddingDownNat
-    (show ComplexShape.embeddingDownNat.f i.1.1 = -(i.1.1 : ℤ) from rfl)).inv ≫
-      z.v (-(i.1.1 : ℤ)) i.1.2 (by have := i.2; omega)
+    (show ComplexShape.embeddingDownNat.f i.val.1 = -(i.val.1 : ℤ) from rfl)).inv ≫
+      z.v (-(i.val.1 : ℤ)) i.val.2 (by have := i.property; omega)
   map_zero' := by ext i; simp
   map_add' z z' := by ext i; simp [Cochain.add_v, Preadditive.comp_add]
 
 /-- Cancelling the two identifications of the degree-`p` term of an extended chain complex. -/
 lemma extendXIso_inv_hom_apply (P : ChainComplex C ℕ) (I : CochainComplex C ℤ) (n : ℤ)
-    (x : ∀ i : {pq : ℕ × ℤ // (pq.1 : ℤ) + pq.2 = n}, P.X i.1.1 ⟶ I.X i.1.2)
+    (x : ∀ i : {pq : ℕ × ℤ // (pq.1 : ℤ) + pq.2 = n}, P.X i.val.1 ⟶ I.X i.val.2)
     (p p' : ℕ) (q : ℤ) (h : p' = p)
     (hpq : (p : ℤ) + q = n) (hpq' : (p' : ℤ) + q = n)
     (hf : ComplexShape.embeddingDownNat.f p' = -(p : ℤ)) :
@@ -272,12 +272,12 @@ lemma extendCochainEval_bijective (P : ChainComplex C ℕ) (I : CochainComplex C
       Cochain.mk fun r q hrq => if hr : r ≤ 0 then
         (P.extendXIso ComplexShape.embeddingDownNat
           (show ComplexShape.embeddingDownNat.f (-r).toNat = r by
-            show -((-r).toNat : ℤ) = r; omega)).hom ≫
+            change -((-r).toNat : ℤ) = r; omega)).hom ≫
           x ⟨((-r).toNat, q), by dsimp; omega⟩
       else 0
     refine ⟨z, ?_⟩
     ext ⟨⟨p, q⟩, hpq⟩
-    show (P.extendXIso ComplexShape.embeddingDownNat rfl).inv ≫
+    change (P.extendXIso ComplexShape.embeddingDownNat rfl).inv ≫
       z.v (-(p : ℤ)) q (by omega) = x ⟨(p, q), hpq⟩
     dsimp only [z, Cochain.mk_v]
     simp only [neg_nonpos, Nat.cast_nonneg, dite_true]
@@ -287,7 +287,7 @@ lemma extendCochainEval_bijective (P : ChainComplex C ℕ) (I : CochainComplex C
 components. -/
 def extendCochainEquiv (P : ChainComplex C ℕ) (I : CochainComplex C ℤ) (n : ℤ) :
     Cochain (P.extend ComplexShape.embeddingDownNat) I n ≃+
-      (∀ i : {pq : ℕ × ℤ // (pq.1 : ℤ) + pq.2 = n}, P.X i.1.1 ⟶ I.X i.1.2) :=
+      (∀ i : {pq : ℕ × ℤ // (pq.1 : ℤ) + pq.2 = n}, P.X i.val.1 ⟶ I.X i.val.2) :=
   AddEquiv.ofBijective (extendCochainEval P I n) (extendCochainEval_bijective P I n)
 
 /-- The component of `δ z` in column `0`: only the vertical term contributes, the differential
@@ -373,7 +373,7 @@ def homProductTotalEquiv (P : ChainComplex C ℕ) (I : CochainComplex C ℤ) (n 
       (homProductDoubleComplex P I).productTotalX n :=
   (extendCochainEquiv P I n).trans
     (AddEquiv.piCongrRight fun i =>
-      unitsZSmulAddEquiv (G := P.X i.1.1 ⟶ I.X i.1.2) (HomBicomplex.sign i.1.1 i.1.2))
+      unitsZSmulAddEquiv (G := P.X i.val.1 ⟶ I.X i.val.2) (HomBicomplex.sign i.val.1 i.val.2))
 
 /-- The comparison of the Hom complex with the product total complex commutes with the
 differentials. -/
@@ -455,7 +455,7 @@ lemma vertical_transport (p : ℕ) {q r : ℤ} (h : q + 1 = r) (x : (D.X p).X q)
 /-- The degree-`n` term of the product total complex of Stacks 0H0Q is the degree-`n` term of
 `Tot_π(D)`: the index `q` of a factor is determined by its index `p`. -/
 def cplxTotalEquiv (n : ℤ) : (toCplxCplx D).Tot n ≃+ D.productTotalX n where
-  toFun x i := CplxCplx.cast (toCplxCplx D) i.1.1 (by omega) (x i.1.1)
+  toFun x i := CplxCplx.cast (toCplxCplx D) i.val.1 (by omega) (x i.val.1)
   invFun y p := y ⟨(p, n - p), by push_cast; ring⟩
   left_inv := by
     intro x
@@ -477,7 +477,7 @@ def cplxTotalEquiv (n : ℤ) : (toCplxCplx D).Tot n ≃+ D.productTotalX n where
   map_add' := by
     intro x y
     funext i
-    exact (CplxCplx.cast (toCplxCplx D) i.1.1 (by omega)).map_add _ _
+    exact (CplxCplx.cast (toCplxCplx D) i.val.1 (by omega)).map_add _ _
 
 /-- The components of `cplxTotalEquiv`. -/
 lemma cplxTotalEquiv_apply (n : ℤ) (x : (toCplxCplx D).Tot n) (p : ℕ) (q : ℤ)

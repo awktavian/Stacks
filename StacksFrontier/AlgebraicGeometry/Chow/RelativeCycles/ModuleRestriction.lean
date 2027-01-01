@@ -76,7 +76,7 @@ private theorem topologicalKrullDim_preimage_le {A B : Type u} [TopologicalSpace
     [TopologicalSpace B] {e : A → B} (he : Topology.IsInducing e) (T : Set B) :
     topologicalKrullDim (e ⁻¹' T) ≤ topologicalKrullDim T :=
   ((he.comp Topology.IsInducing.subtypeVal).codRestrict
-    fun x : e ⁻¹' T => x.2).topologicalKrullDim_le
+    fun x : e ⁻¹' T => x.property).topologicalKrullDim_le
 
 /-! ### Multiplicity under isomorphisms and open pullbacks -/
 
@@ -210,7 +210,7 @@ theorem familyAssociatedToModule_openRestriction {X S U V : Scheme.{u}} (f : X �
     [F.IsFiniteType] [F.IsQuasicoherent] (r : ℕ)
     (hdim : ∀ s : S, topologicalKrullDim
       (SheafOfModules.supp ((Scheme.Modules.pullback (f.fiberι s)).obj F)) ≤ (r : WithBot ℕ∞)) :
-    (restrictedFamily f fU j i h r (familyAssociatedToModule f F r hdim)).1 =
+    (restrictedFamily f fU j i h r (familyAssociatedToModule f F r hdim)).val =
       familyAssociatedToModule fU ((Scheme.Modules.pullback j).obj F) r
         (supportDimension_le_of_openRestriction f fU j i h F r hdim) := by
   classical
@@ -244,24 +244,24 @@ theorem familyAssociatedToModule_openRestriction {X S U V : Scheme.{u}} (f : X �
   have hmult : sheafMultiplicity N x = sheafMultiplicity M (g x) :=
     sheafMultiplicity_pullback_fiberι_restrict f fU j i h F t x
   calc
-    ((restrictedFamily f fU j i h r (familyAssociatedToModule f F r hdim)).1 t :
+    ((restrictedFamily f fU j i h r (familyAssociatedToModule f F r hdim)).val t :
           AlgebraicCycle (fU.fiber t) ℤ) x =
         (familyAssociatedToModule f F r hdim (i t) :
           AlgebraicCycle (f.fiber (i t)) ℤ) (g x) :=
-      (restrictedFamily f fU j i h r (familyAssociatedToModule f F r hdim)).2 t x
+      (restrictedFamily f fU j i h r (familyAssociatedToModule f F r hdim)).property t x
     _ = (cycleAssociatedToCoherentSheaf Cy sY M (r : ℤ)
-        (fiberModule_schemeDeltaDimension_le f F r hdim (i t))).1 (g x) :=
-      congrArg (fun c : CycleGroup Cy sY (r : ℤ) => c.1 (g x))
+        (fiberModule_schemeDeltaDimension_le f F r hdim (i t))).val (g x) :=
+      congrArg (fun c : CycleGroup Cy sY (r : ℤ) => c.val (g x))
         (familyAssociatedToModule_apply f F r hdim (i t))
     _ = (cycleAssociatedToCoherentSheaf Cx sX N (r : ℤ)
         (fiberModule_schemeDeltaDimension_le fU ((Scheme.Modules.pullback j).obj F) r
-          (supportDimension_le_of_openRestriction f fU j i h F r hdim) t)).1 x := by
+          (supportDimension_le_of_openRestriction f fU j i h F r hdim) t)).val x := by
       rw [cycleAssociatedToCoherentSheaf_apply, cycleAssociatedToCoherentSheaf_apply]
       simp [hsupp, hmult, hdimRel]
     _ = (familyAssociatedToModule fU ((Scheme.Modules.pullback j).obj F) r
           (supportDimension_le_of_openRestriction f fU j i h F r hdim) t :
           AlgebraicCycle (fU.fiber t) ℤ) x :=
-      (congrArg (fun c : CycleGroup Cx sX (r : ℤ) => c.1 x)
+      (congrArg (fun c : CycleGroup Cx sX (r : ℤ) => c.val x)
         (familyAssociatedToModule_apply fU ((Scheme.Modules.pullback j).obj F) r
           (supportDimension_le_of_openRestriction f fU j i h F r hdim) t)).symm
 

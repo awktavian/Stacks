@@ -95,7 +95,7 @@ theorem ungradedAlgebraSheafHomEquiv_symm_ungradedAlgebraSheafIncl
     (n : ℤ) (U : X.Opens) (x : (A.piece n).val.obj (op U)) :
     (((ungradedAlgebraSheafHomEquiv A hA 𝒜).symm u).right.hom.app (op U)).hom
         (ungradedAlgebraSheafIncl X A hA n U x) =
-      (u.1.app (op U)).hom (A.toPresheafGradedAlgebra.incl n x) :=
+      (u.val.app (op U)).hom (A.toPresheafGradedAlgebra.incl n x) :=
   ConcreteCategory.congr_hom
     (NatTrans.congr_app
       (congrArg Subtype.val ((ungradedAlgebraSheafHomEquiv A hA 𝒜).apply_symm_apply u)) (op U))

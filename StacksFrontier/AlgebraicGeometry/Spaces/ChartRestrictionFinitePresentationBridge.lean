@@ -50,6 +50,9 @@ rests on, is false without it.
 * [Stacks Project, Tag 03GA](https://stacks.math.columbia.edu/tag/03GA)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public section
 
 open CategoryTheory
@@ -113,14 +116,14 @@ it, and it is the 04M0 reading of `F.over V` by
 `AlgebraicGeometry.Space.isFinitePresentation_etaleModulePullback_chartToSpace_iff`. -/
 theorem isFinitePresentation_restrictToChart_iff (X : AlgebraicSpaces B S hS)
     (F : SheafOfModules.{u} (structureRingSheaf B S hS X)) (hF : F.IsQuasicoherentOnSite)
-    (V : SmallEtale B S hS X.1) :
-    (restrictToChart B S hS X.2 F V).IsFinitePresentation ↔
+    (V : SmallEtale B S hS X.obj) :
+    (restrictToChart B S hS X.property F V).IsFinitePresentation ↔
       (F.over V).IsFinitePresentation := by
-  have e := eqToIso (restrictToChart_eq_restrictToChartScheme B S hS X.2 F V) ≪≫
+  have e := eqToIso (restrictToChart_eq_restrictToChartScheme B S hS X.property F V) ≪≫
     restrictToChartSchemeIsoAtIdEtaleChart B S hS X V F
   refine Iff.trans (isFinitePresentation_iff_of_iso e) ?_
   refine Iff.trans (isFinitePresentation_restrictToChartScheme_idEtaleChart_iff B S hS
-    ((SmallEtale.toOver B S hS X.1).obj V) _
+    ((SmallEtale.toOver B S hS X.obj).obj V) _
     (isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS
       (chartToSpace B S hS X V) F hF)) ?_
   refine Iff.trans (isFinitePresentation_iff_of_iso

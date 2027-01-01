@@ -77,13 +77,13 @@ theorem isLocalCompleteIntersectionMorphism_comp_of_smooth {X Y S : Scheme.{u}}
   obtain ⟨-, V, hfxV, P, i, π, hi, hireg, hπ, hfac⟩ := hg (f.base x)
   let _ : IsImmersion i := hi
   let _ : Smooth π := hπ
-  obtain ⟨U, hxU, hUV⟩ : ∃ U : X.affineOpens, x ∈ U.1 ∧ U.1 ≤ f ⁻¹ᵁ V := by
+  obtain ⟨U, hxU, hUV⟩ : ∃ U : X.affineOpens, x ∈ U.val ∧ U.val ≤ f ⁻¹ᵁ V := by
     obtain ⟨-, ⟨U, hU, rfl⟩, hxU, hUV⟩ :=
       X.isBasis_affineOpens.exists_subset_of_mem_open
-        (show x ∈ (f ⁻¹ᵁ V : X.Opens) from hfxV) (f ⁻¹ᵁ V).2
+        (show x ∈ (f ⁻¹ᵁ V : X.Opens) from hfxV) (f ⁻¹ᵁ V).is_open'
     exact ⟨⟨U, hU⟩, hxU, hUV⟩
-  have : IsAffine U.1.toScheme := U.2
-  obtain ⟨n, j, hjimm, hjfac⟩ := exists_immersion_affineSpace (f.resLE V U.1 hUV)
+  have : IsAffine U.val.toScheme := U.property
+  obtain ⟨n, j, hjimm, hjfac⟩ := exists_immersion_affineSpace (f.resLE V U.val hUV)
   let _ : IsImmersion j := hjimm
   have : Smooth (AffineSpace (ULift.{u} (Fin n)) V.toScheme ↘ V.toScheme) :=
     smooth_affineSpace_over _ _
@@ -104,12 +104,12 @@ theorem isLocalCompleteIntersectionMorphism_comp_of_smooth {X Y S : Scheme.{u}}
       IsKoszulRegularImmersion (j ≫ AffineSpace.map (ULift.{u} (Fin n)) i) :=
     Stacks.AlgebraicGeometry.isKoszulRegularImmersion_comp j
       (AffineSpace.map (ULift.{u} (Fin n)) i) hjreg hmapreg
-  refine ⟨finiteTypeAt_of_locallyOfFiniteType (f ≫ g) x, U.1, hxU,
+  refine ⟨finiteTypeAt_of_locallyOfFiniteType (f ≫ g) x, U.val, hxU,
     AffineSpace (ULift.{u} (Fin n)) P, j ≫ AffineSpace.map (ULift.{u} (Fin n)) i,
     (AffineSpace (ULift.{u} (Fin n)) P ↘ P) ≫ π, inferInstance, hcompreg, inferInstance, ?_⟩
-  calc U.1.ι ≫ f ≫ g = (f.resLE V U.1 hUV ≫ V.ι) ≫ g := by
+  calc U.val.ι ≫ f ≫ g = (f.resLE V U.val hUV ≫ V.ι) ≫ g := by
         rw [Scheme.Hom.resLE_comp_ι f hUV, Category.assoc]
-    _ = f.resLE V U.1 hUV ≫ i ≫ π := by rw [Category.assoc, hfac]
+    _ = f.resLE V U.val hUV ≫ i ≫ π := by rw [Category.assoc, hfac]
     _ = (j ≫ AffineSpace.map (ULift.{u} (Fin n)) i) ≫
           (AffineSpace (ULift.{u} (Fin n)) P ↘ P) ≫ π := by
         rw [← hjfac]

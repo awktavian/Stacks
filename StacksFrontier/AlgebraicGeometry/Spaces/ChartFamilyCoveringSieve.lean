@@ -68,11 +68,11 @@ variable {X : AlgebraicSpaces B S hS}
 /-- **A family of étale charts covering the points of an algebraic space is a covering family**:
 for `x ∈ X(T)`, the sieve of the morphisms `T' ⟶ T` along which `x` lifts to one of the charts is
 a covering sieve of `T`. -/
-theorem familyImageSieve_chartHom_mem_topology {ι : Type u} (V : ι → SmallEtale B S hS X.1)
-    (hcov : ∀ p : points B S hS X.1, ∃ k, p ∈ Set.range (pointsMap B S hS _ (V k).obj.hom))
-    (T : BigFppfOver B S hS) (x : X.1.obj (op T)) :
+theorem familyImageSieve_chartHom_mem_topology {ι : Type u} (V : ι → SmallEtale B S hS X.obj)
+    (hcov : ∀ p : points B S hS X.obj, ∃ k, p ∈ Set.range (pointsMap B S hS _ (V k).obj.hom))
+    (T : BigFppfOver B S hS) (x : X.obj.obj (op T)) :
     Presheaf.familyImageSieve (fun k => (V k).obj.hom) x ∈ BigFppfOver.topology B S hS T := by
-  let ψ : yoneda.obj T ⟶ X.1 := yonedaEquiv.symm x
+  let ψ : yoneda.obj T ⟶ X.obj := yonedaEquiv.symm x
   let P : ι → BigFppfOver B S hS := fun k => (V k).property.rep.pullback ψ
   let q : ∀ k, P k ⟶ T := fun k => (V k).property.rep.snd ψ
   refine BigFppfOver.topology B S hS |>.superset_covering ?_
@@ -93,15 +93,15 @@ theorem familyImageSieve_chartHom_mem_topology {ι : Type u} (V : ι → SmallEt
 locally free module is free**, on a finite type. -/
 theorem exists_affine_free_chart_over (F : SheafOfModules.{u} (structureRingSheaf B S hS X))
     [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree F]
-    (V₀ : SmallEtale B S hS X.1) (z₀ : chartScheme V₀) :
-    ∃ (V : SmallEtale B S hS X.1) (φ : V ⟶ V₀) (ι : Type u) (_ : Finite ι)
+    (V₀ : SmallEtale B S hS X.obj) (z₀ : chartScheme V₀) :
+    ∃ (V : SmallEtale B S hS X.obj) (φ : V ⟶ V₀) (ι : Type u) (_ : Finite ι)
       (_ : F.over V ≅ SheafOfModules.free (R := (structureRingSheaf B S hS X).over V) ι)
       (z : chartScheme V), IsAffine (chartScheme V) ∧
-        (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.1).map φ) z = z₀ := by
+        (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.obj).map φ) z = z₀ := by
   obtain ⟨q, hq, hfin⟩ :=
     AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.exists_isFiniteLocallyFreeData (M := F)
   obtain ⟨V, φ, ⟨i, ⟨g⟩⟩, hV, z, hz⟩ :=
-    SmallEtale.exists_affine_mem_range_of_mem_topology B S hS X.1 (q.coversTop V₀) z₀
+    SmallEtale.exists_affine_mem_range_of_mem_topology B S hS X.obj (q.coversTop V₀) z₀
   have := hfin.isFiniteType i
   have : IsIso (q.generators i).π := hq.isIso i
   exact ⟨V, φ, (q.generators i).I, inferInstance,
@@ -113,24 +113,25 @@ module is free**: affine charts `V_k` with morphisms `m_k` to the presenting cha
 to one of them locally on `T`. -/
 theorem exists_affine_free_chart_family (F : SheafOfModules.{u} (structureRingSheaf B S hS X))
     [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree F] :
-    ∃ (ι : Type u) (V : ι → SmallEtale B S hS X.1)
-      (_ : ∀ k, V k ⟶ presentationChart (presentationOfIsAlgebraicSpace B S hS X.1 X.2))
+    ∃ (ι : Type u) (V : ι → SmallEtale B S hS X.obj)
+      (_ : ∀ k, V k ⟶ presentationChart (presentationOfIsAlgebraicSpace B S hS X.obj X.property))
       (n : ι → Type u) (_ : ∀ k, Finite (n k))
       (_ : ∀ k, F.over (V k) ≅ SheafOfModules.free (R := (structureRingSheaf B S hS X).over (V k))
         (n k)),
       (∀ k, IsAffine (chartScheme (V k))) ∧
-        ∀ (T : BigFppfOver B S hS) (x : X.1.obj (op T)),
+        ∀ (T : BigFppfOver B S hS) (x : X.obj.obj (op T)),
           Presheaf.familyImageSieve (fun k => (V k).obj.hom) x ∈ BigFppfOver.topology B S hS T := by
-  let P := presentationOfIsAlgebraicSpace B S hS X.1 X.2
+  let P := presentationOfIsAlgebraicSpace B S hS X.obj X.property
   choose V φ n hn e z hV hz using exists_affine_free_chart_over F (presentationChart P)
   refine ⟨_, V, φ, n, hn, e, hV, familyImageSieve_chartHom_mem_topology V fun p => ?_⟩
   obtain ⟨a, rfl⟩ := Presentation.pointsMap_surjective P p
   let z₀ : chartScheme (presentationChart P) := pointsToScheme B S hS P.U a
   obtain ⟨b, hb⟩ := surjective_pointsToScheme B S hS _ (z z₀)
   refine ⟨z₀, b, ?_⟩
-  have ha : pointsMap B S hS _ (yoneda.map ((SmallEtale.toOver B S hS X.1).map (φ z₀))) b = a := by
+  have ha :
+      pointsMap B S hS _ (yoneda.map ((SmallEtale.toOver B S hS X.obj).map (φ z₀))) b = a := by
     refine injective_pointsToScheme B S hS P.U ?_
-    refine (pointsToScheme_pointsMap_yoneda B S hS ((SmallEtale.toOver B S hS X.1).map (φ z₀))
+    refine (pointsToScheme_pointsMap_yoneda B S hS ((SmallEtale.toOver B S hS X.obj).map (φ z₀))
       b).trans ?_
     rw [hb]
     exact hz z₀

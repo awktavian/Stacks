@@ -41,6 +41,10 @@ Stacks 09DS to replace the base scheme by `Spec ℤ`.
 * [Stacks Project, Tag 04X4](https://stacks.math.columbia.edu/tag/04X4)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -67,7 +71,7 @@ identities. -/
 @[simp]
 theorem relocalizeHom_id (X : AlgebraicSpaces B W hW) :
     relocalizeHomSE B W S hW hS h (𝟙 X) = 𝟙 _ :=
-  ObjectProperty.hom_ext _ ((OverShriek.relocalizePresheafFunctor h).map_id X.1)
+  ObjectProperty.hom_ext _ ((OverShriek.relocalizePresheafFunctor h).map_id X.obj)
 
 /-- **The standing datum `Λ_h f : Λ_h X ⟶ Λ_h Y` over `S`.** Local finite presentation,
 quasi-compactness and quasi-separatedness are unchanged by the lower-shriek extension. -/
@@ -89,7 +93,7 @@ theorem isSeparated_relocalize (hsep : IsSeparated B W hW D.f.hom) :
 /-! ### Test schemes -/
 
 /-- The morphism of presheaves underlying the structure morphism of a test scheme. -/
-abbrev testChart (T : SchemesOver D.Y) : yoneda.obj T.left ⟶ D.Y.1 := T.hom.hom
+abbrev testChart (T : SchemesOver D.Y) : yoneda.obj T.left ⟶ D.Y.obj := T.hom.hom
 
 /-- The structure morphisms of test schemes are compatible with a morphism `b : T ⟶ T'` of test
 schemes. -/
@@ -236,53 +240,54 @@ variable {B : BigFppfSite.{u}} {W S : Scheme.{u}} {hW : B.Contains W} {hS : B.Co
 `𝒪_{Λ_h X}`-module is its reindexing along the equivalence of small étale sites, which keeps
 finite presentations. -/
 theorem isFinitePresentationOnSite_relocalizeModulesEquivalence_inverse
-    (M : Modules.{u, u} B S hS (relocalizeSpaceSE B W S hW hS h X).1
-      (relocalizeSpaceSE B W S hW hS h X).2) (hM : M.IsFinitePresentationOnSite) :
-    ((relocalizeModulesEquivalenceSE B W S hW hS h X.2
-      (relocalizeSpaceSE B W S hW hS h X).2).inverse.obj M).IsFinitePresentationOnSite := by
+    (M : Modules.{u, u} B S hS (relocalizeSpaceSE B W S hW hS h X).obj
+      (relocalizeSpaceSE B W S hW hS h X).property) (hM : M.IsFinitePresentationOnSite) :
+    ((relocalizeModulesEquivalenceSE B W S hW hS h X.property
+      (relocalizeSpaceSE B W S hW hS h X).property).inverse.obj M).IsFinitePresentationOnSite := by
   have : M.IsFinitePresentation :=
     (isFinitePresentation_iff_isFinitePresentationOnSite B S hS M).2 hM
   refine (isFinitePresentation_iff_isFinitePresentationOnSite B W hW _).1 ?_
   exact Stacks.SheafOfModules.ModelFinitePresentation.isFinitePresentation_pushforward
     (hsheafify := smallEtaleRingedSite_hasSheafify_over B S hS _
-      (relocalizeSpaceSE B W S hW hS h X).2)
+      (relocalizeSpaceSE B W S hW hS h X).property)
     (hlocBij := smallEtaleRingedSite_wEqualsLocallyBijective_over B S hS _
-      (relocalizeSpaceSE B W S hW hS h X).2)
-    (hsheafify' := smallEtaleRingedSite_hasSheafify_over B W hW X.1 X.2)
-    (hlocBij' := smallEtaleRingedSite_wEqualsLocallyBijective_over B W hW X.1 X.2)
-    (hdense := SmallEtale.isDenseSubsite_relocalizeEquivalence_functor (F := X.1) B W S hW hS h)
+      (relocalizeSpaceSE B W S hW hS h X).property)
+    (hsheafify' := smallEtaleRingedSite_hasSheafify_over B W hW X.obj X.property)
+    (hlocBij' := smallEtaleRingedSite_wEqualsLocallyBijective_over B W hW X.obj X.property)
+    (hdense := SmallEtale.isDenseSubsite_relocalizeEquivalence_functor (F := X.obj) B W S hW hS h)
     (hpull := SmallEtale.instHasPullbacks B S hS _) (hpull' := SmallEtale.instHasPullbacks B W hW _)
-    (SmallEtale.relocalizeEquivalence B W S hW hS h X.1) (𝟙 _) (Iso.refl _) M
+    (SmallEtale.relocalizeEquivalence B W S hW hS h X.obj) (𝟙 _) (Iso.refl _) M
 
 /-- **Finite presentation is carried from `X` to `Λ_h X`.** The module attached to an
 `𝒪_X`-module is its direct image along the inverse of the equivalence of small étale sites, read
 through the counit, which keeps finite presentations. -/
 theorem isFinitePresentationOnSite_relocalizeModulesEquivalence_functor
-    (F : Modules.{u, u} B W hW X.1 X.2) (hF : F.IsFinitePresentationOnSite) :
-    ((relocalizeModulesEquivalenceSE B W S hW hS h X.2
-      (relocalizeSpaceSE B W S hW hS h X).2).functor.obj F).IsFinitePresentationOnSite := by
+    (F : Modules.{u, u} B W hW X.obj X.property) (hF : F.IsFinitePresentationOnSite) :
+    ((relocalizeModulesEquivalenceSE B W S hW hS h X.property
+      (relocalizeSpaceSE B W S hW hS h X).property).functor.obj F).IsFinitePresentationOnSite := by
   have hFfp : F.IsFinitePresentation :=
     (isFinitePresentation_iff_isFinitePresentationOnSite B W hW F).2 hF
   refine (isFinitePresentation_iff_isFinitePresentationOnSite B S hS
     (X := relocalizeSpaceSE B W S hW hS h X) _).1 ?_
-  let e := SmallEtale.relocalizeEquivalence B W S hW hS h X.1
-  let R := relocalizeRingSheafSE B W S hW hS h (relocalizeSpaceSE B W S hW hS h X).2
-  let E := relocalizeModulesEquivalenceSE B W S hW hS h X.2 (relocalizeSpaceSE B W S hW hS h X).2
-  let ψ := Stacks.SheafOfModules.reindexBackSharp (J' := SmallEtale.topology B W hW X.1) e R
+  let e := SmallEtale.relocalizeEquivalence B W S hW hS h X.obj
+  let R := relocalizeRingSheafSE B W S hW hS h (relocalizeSpaceSE B W S hW hS h X).property
+  let E := relocalizeModulesEquivalenceSE B W S hW hS h X.property (relocalizeSpaceSE B W S hW hS h
+      X).property
+  let ψ := Stacks.SheafOfModules.reindexBackSharp (J' := SmallEtale.topology B W hW X.obj) e R
   have hψ : IsIso ψ := by
     have : IsIso ((sheafToPresheaf _ RingCat.{u}).map ψ) :=
       inferInstanceAs (IsIso (Functor.whiskerRight (NatTrans.op e.counit) R.obj))
     exact isIso_of_reflects_iso ψ (sheafToPresheaf _ RingCat.{u})
   have hd : e.symm.functor.IsDenseSubsite
-      (SmallEtale.topology B S hS (relocalizeSpaceSE B W S hW hS h X).1)
-      (SmallEtale.topology B W hW X.1) :=
-    SmallEtale.isDenseSubsite_relocalizeEquivalence_inverse (F := X.1) B W S hW hS h
+      (SmallEtale.topology B S hS (relocalizeSpaceSE B W S hW hS h X).obj)
+      (SmallEtale.topology B W hW X.obj) :=
+    SmallEtale.isDenseSubsite_relocalizeEquivalence_inverse (F := X.obj) B W S hW hS h
   exact @Stacks.SheafOfModules.ModelFinitePresentation.isFinitePresentation_pushforward
-    _ _ _ _ _ _ _ (smallEtaleRingedSite_hasSheafify_over B W hW X.1 X.2)
-    (smallEtaleRingedSite_wEqualsLocallyBijective_over B W hW X.1 X.2)
-    (smallEtaleRingedSite_hasSheafify_over B S hS _ (relocalizeSpaceSE B W S hW hS h X).2)
+    _ _ _ _ _ _ _ (smallEtaleRingedSite_hasSheafify_over B W hW X.obj X.property)
+    (smallEtaleRingedSite_wEqualsLocallyBijective_over B W hW X.obj X.property)
+    (smallEtaleRingedSite_hasSheafify_over B S hS _ (relocalizeSpaceSE B W S hW hS h X).property)
     (smallEtaleRingedSite_wEqualsLocallyBijective_over B S hS _
-      (relocalizeSpaceSE B W S hW hS h X).2)
+      (relocalizeSpaceSE B W S hW hS h X).property)
     e.symm hd (SmallEtale.instHasPullbacks B W hW _) (SmallEtale.instHasPullbacks B S hS _)
     R ψ hψ (E.counitIso.app (SheafOfModules.unit R)) F hFfp
 
@@ -299,18 +304,18 @@ variable {B : BigFppfSite.{u}} {W S : Scheme.{u}} {hW : B.Contains W} {hS : B.Co
 
 /-- The equivalence `Mod(𝒪_{X_T}) ≌ Mod(𝒪_{Λ_h X_T})` of the relocalization of modules. -/
 abbrev relocalizeModules (T : SchemesOver D.Y) :
-    Modules.{u, u} B W hW (D.space T).1 (D.space T).2 ≌
-      Modules.{u, u} B S hS (relocalizeSpaceSE B W S hW hS h (D.space T)).1
-        (relocalizeSpaceSE B W S hW hS h (D.space T)).2 :=
-  relocalizeModulesEquivalenceSE B W S hW hS h (D.space T).2
-    (relocalizeSpaceSE B W S hW hS h (D.space T)).2
+    Modules.{u, u} B W hW (D.space T).obj (D.space T).property ≌
+      Modules.{u, u} B S hS (relocalizeSpaceSE B W S hW hS h (D.space T)).obj
+        (relocalizeSpaceSE B W S hW hS h (D.space T)).property :=
+  relocalizeModulesEquivalenceSE B W S hW hS h (D.space T).property
+    (relocalizeSpaceSE B W S hW hS h (D.space T)).property
 
 /-- **The transport of modules** `Mod(𝒪_{X_T}) ⥤ Mod(𝒪_{(Λ_h X)_T})`: relocalize, then pull back
 along the comparison `(Λ_h X)_T ≅ Λ_h (X_T)`. -/
 abbrev relocalizeModuleFunctor (T : SchemesOver D.Y) :
-    Modules.{u, u} B W hW (D.space T).1 (D.space T).2 ⥤
-      Modules.{u, u} B S hS ((D.relocalize h).space (D.relocalizeTest h T)).1
-        ((D.relocalize h).space (D.relocalizeTest h T)).2 :=
+    Modules.{u, u} B W hW (D.space T).obj (D.space T).property ⥤
+      Modules.{u, u} B S hS ((D.relocalize h).space (D.relocalizeTest h T)).obj
+        ((D.relocalize h).space (D.relocalizeTest h T)).property :=
   (D.relocalizeModules h T).functor ⋙ modulePullback B S hS (D.relocalizeSpaceIso h T).inv
 
 /-- The comparison of base changes, read with its inverse, sits in a cartesian square over the
@@ -346,15 +351,17 @@ def relocalizeObject : CoherentObject (D.relocalize h) where
       (isFinitePresentationOnSite_relocalizeModulesEquivalence_functor h A.F
         A.finitePresentation)
       (isFlatOver_relocalizeModulesEquivalence_functorSE B W S hW hS h (D.projection A.T).hom
-        (D.space A.T).2 (relocalizeSpaceSE B W S hW hS h (D.space A.T)).2 A.F A.flat)
+        (D.space A.T).property (relocalizeSpaceSE B W S hW hS h (D.space A.T)).property A.F A.flat)
   properSupport := by
     obtain ⟨hp, hU, hproper⟩ := A.properSupport
     have hfp := isFinitePresentationOnSite_relocalizeModulesEquivalence_functor h A.F
       A.finitePresentation
     obtain ⟨hU', hproper'⟩ := (hasProperSupport_relocalizeModulesEquivalence_functor_iffSE B W S hW
-      hS h (D.space A.T).2 ((schemeSpaceFunctor B W hW).obj A.T.left).2 (D.projection A.T).hom
-      (relocalizeSpaceSE B W S hW hS h (D.space A.T)).2
-      (relocalizeSpaceSE B W S hW hS h ((schemeSpaceFunctor B W hW).obj A.T.left)).2 hp A.F).2
+      hS h (D.space A.T).property ((schemeSpaceFunctor B W hW).obj A.T.left).property
+          (D.projection A.T).hom
+      (relocalizeSpaceSE B W S hW hS h (D.space A.T)).property
+      (relocalizeSpaceSE B W S hW hS h ((schemeSpaceFunctor B W hW).obj A.T.left)).property
+          hp A.F).2
       ⟨hU, hproper⟩
     obtain ⟨hU'', hproper''⟩ := (modulePullbackStabilityOfFinitePresentation B S hS).properSupport
       (D.isPullback_relocalizeSpaceIso_inv h A.T)

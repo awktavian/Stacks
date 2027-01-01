@@ -189,7 +189,7 @@ theorem isUnramifiedAt_of_cover_of_not_mem {F A C Ω : Type*} [Field F] [CommRin
     obtain ⟨y', hy', hyy'⟩ : (y : Ω) ∈ (IntermediateField.adjoin K'' (Set.range ψN)).map
         (IntermediateField.adjoin K'' (Set.range ψ)).val := by
       rw [hmap]
-      exact y.2
+      exact y.property
     rwa [← Subtype.ext hyy']
   have hM : ∀ m ∈ Submonoid.powers (adjoinGen F s),
       algebraMap (Algebra.adjoin F {s}) (IntermediateField.adjoin K'' (Set.range ψ)) m ≠ 0 := by

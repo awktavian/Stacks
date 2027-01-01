@@ -199,7 +199,8 @@ theorem isIso_ringBaseChangeCohomologyMap_tensor_of_model
         ((((ModuleCat.restrictScalars (modelRingMap R A R' A' R₀)).mapHomologicalComplex
           (ComplexShape.up ℤ)).obj Z).X i)) s) := by
     intro i s
-    have hu : IsUnit (modelRingMap R A R' A' R₀ s) := IsLocalization.map_units A' (⟨_, s.2⟩ : S)
+    have hu : IsUnit (modelRingMap R A R' A' R₀ s) :=
+        IsLocalization.map_units A' (⟨_, s.property⟩ : S)
     rw [Module.End.isUnit_iff]
     exact IsUnit.smul_bijective (β := Z.X i) hu
   have hL := CochainComplex.isLocalizedModule_homologyMap_whiskerLeft

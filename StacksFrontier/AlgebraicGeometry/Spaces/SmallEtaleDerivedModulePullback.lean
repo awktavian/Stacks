@@ -18,9 +18,9 @@ algebraic spaces.
 
 That composite was previously unavailable, and the obstruction was recorded in
 `StacksFrontier/AlgebraicGeometry/Spaces/DerivedModulePushforward.lean`: the ringed-topos
-construction of Tag 06YY was stated at `AlgebraicGeometry.RingedTopos.{w, w, w}` for an
+construction of Tag 06YY was stated at `AlgebraicGeometry.RingedSite.{w, w, w}` for an
 `AlgebraicGeometry.RingedToposSiteHom`, whereas the small étale ringed topos of an algebraic
-space is `AlgebraicGeometry.RingedTopos.{u, u + 1, u}` and its morphisms carry no functor
+space is `AlgebraicGeometry.RingedSite.{u + 1, u, u}` and its morphisms carry no functor
 between the underlying sites.  Both halves of that obstruction are dissolved by the generalized
 construction, which asks for neither.
 
@@ -89,7 +89,7 @@ does not see that equality: with the uses below rewritten to `structureRingSheaf
 synthesize. The spelling the ringed-topos pullback is stated at is therefore the one used
 throughout here. -/
 abbrev ringedToposStructureRingSheaf (X : AlgebraicSpaces B S hS) :
-    Sheaf (SmallEtale.topology B S hS X.1) RingCat.{u} :=
+    Sheaf (SmallEtale.topology B S hS X.obj) RingCat.{u} :=
   Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedTopos B S hS X).O
 
 variable {X Y : AlgebraicSpaces B S hS}

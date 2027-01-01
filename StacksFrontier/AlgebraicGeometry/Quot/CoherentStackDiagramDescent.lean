@@ -53,6 +53,9 @@ and these form a cocone (`AlgebraicGeometry.Space.CoherentDescentDiagram.coneMap
 * [Stacks Project, Tag 0422](https://stacks.math.columbia.edu/tag/0422)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -79,7 +82,7 @@ theorem isFpqcCovering_memberMap :
     IsFpqcCovering B S hS fun l => (Δ.memberMap g hg l).hom :=
   isFpqcCovering_baseChangeMap D.f (Δ.toBase g hg) hcov
 
-variable (M : Modules.{u, u} B S hS (D.space (baseObject g)).1 (D.space (baseObject g)).2)
+variable (M : Modules.{u, u} B S hS (D.space (baseObject g)).obj (D.space (baseObject g)).property)
   (hM : M.IsQuasicoherentOnSite)
   (e : ∀ l, (modulePullback B S hS (Δ.memberMap g hg l)).obj M ≅ (Δ.P l).F)
 
@@ -97,7 +100,7 @@ theorem isFinitePresentationOnSite_of_iso : M.IsFinitePresentationOnSite := by
 include hcov hM e in
 /-- **Flatness over the base descends** (Stacks 05VY, 05VX). -/
 theorem isFlatOver_of_iso :
-    IsFlatOver B S hS (D.space (baseObject g)).2 (D.projection (baseObject g)).hom M := by
+    IsFlatOver B S hS (D.space (baseObject g)).property (D.projection (baseObject g)).hom M := by
   have := hM
   have hc := Δ.isFpqcCovering_memberMap g hg hcov
   refine isFlatOver_of_flat_covering B S hS Δ.member (Δ.memberMap g hg)
@@ -117,26 +120,26 @@ include hcov hM e in
 theorem properSupport_of_iso (hfp : M.IsFinitePresentationOnSite) :
     ∃ (hp : IsLocallyOfFiniteType B S hS (D.projection (baseObject g)).hom)
       (hU : IsClosed (D.support (baseObject g) M)),
-      IsProperOver B S hS (D.space (baseObject g)).2
-        ((schemeSpaceFunctor B S hS).obj (baseObject g).left).2
+      IsProperOver B S hS (D.space (baseObject g)).property
+        ((schemeSpaceFunctor B S hS).obj (baseObject g).left).property
         (D.projection (baseObject g)).hom hp (D.support (baseObject g) M) hU := by
   have := hfp
   have hU : IsClosed (D.support (baseObject g) M) :=
-    isClosed_supportOfSheaf_of_isFiniteTypeOnSite B S hS _ (D.space (baseObject g)).2 M
+    isClosed_supportOfSheaf_of_isFiniteTypeOnSite B S hS _ (D.space (baseObject g)).property M
   refine ⟨isLocallyOfFiniteType_projection D _, hU, ?_⟩
   refine isProperOver_of_isFpqcCovering B S hS (D.projection (baseObject g)) _
     (g' := Δ.memberMap g hg) (f' := fun l => D.projection (Δ.P l).T)
     (g := fun l => (schemeSpaceFunctor B S hS).map (Δ.fP l))
     (fun l => isPullback_baseChangeMap D.f (Δ.toBase g hg l)) hcov _ hU (fun l => ?_)
-  have hset : pointsMap B S hS (Δ.member l).1 (Δ.memberMap g hg l).hom ⁻¹'
+  have hset : pointsMap B S hS (Δ.member l).obj (Δ.memberMap g hg l).hom ⁻¹'
       D.support (baseObject g) M = D.support (Δ.P l).T (Δ.P l).F := by
     rw [← supportOfSheaf_modulePullback_eq B S hS _ M hM inferInstance]
     exact supportOfSheaf_eq_of_iso B S hS _ (e l)
   obtain ⟨hp, hUl, hpr⟩ := (Δ.P l).properSupport
-  have key : ∀ (T : Set (points B S hS (Δ.member l).1)) (hT : IsClosed T),
+  have key : ∀ (T : Set (points B S hS (Δ.member l).obj)) (hT : IsClosed T),
       T = D.support (Δ.P l).T (Δ.P l).F →
-        IsProperOver B S hS (Δ.member l).2
-          ((schemeSpaceFunctor B S hS).obj (Δ.P l).T.left).2 (D.projection (Δ.P l).T).hom hp
+        IsProperOver B S hS (Δ.member l).property
+          ((schemeSpaceFunctor B S hS).obj (Δ.P l).T.left).property (D.projection (Δ.P l).T).hom hp
           T hT := by
     rintro T hT rfl
     exact hpr

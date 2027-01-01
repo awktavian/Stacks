@@ -122,7 +122,8 @@ theorem ev_add (S : Sheaf J (ModuleCat.{w} Λ)) {M : ModuleCat.{w} Λ} (m m' : M
     evPresheaf S.obj m ≫ toSheafify J _ + evPresheaf S.obj m' ≫ toSheafify J _
   rw [← Preadditive.add_comp]
   congr 1
-  all_goals (ext U s; exact TensorProduct.add_tmul m m' s)
+  ext U s
+  exact TensorProduct.add_tmul m m' s
 
 /-- `ev (r • m) = r • ev m`. -/
 @[simp]

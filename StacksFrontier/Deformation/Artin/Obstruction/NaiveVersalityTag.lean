@@ -101,12 +101,12 @@ public theorem naiveVersalityCriterion : NaiveVersalityCriterion hp hRS P hΩ E 
   obtain ⟨teq, hteqnat, hteqcan⟩ := data.exists_tangentEquiv
   refine ⟨fun h => ?_, fun hclosed hversal => ?_⟩
   · exact isVersalAt_of_derivedFibreHomologyMap_conditions c.ring P.ring B S hS
-      P.obj.alg.toScheme P.obj.alg.mem c.immersion P.factorization p P.point P.obj.obj.2
+      P.obj.alg.toScheme P.obj.alg.mem c.immersion P.factorization p P.point P.obj.obj.property
       hp hRS hΩ E hE ξ
       (fun _ _ _ _ _ D hq hchart => data.nonempty_underFiber_iff_comp_eq_zero D hq hchart)
       teq hteqnat hteqcan u hu h.1 h.2
   · exact derivedFibreHomologyMap_conditions_of_isVersalAt c.ring P.ring B S hS
-      P.obj.alg.toScheme P.obj.alg.mem c.immersion P.factorization p P.point P.obj.obj.2
+      P.obj.alg.toScheme P.obj.alg.mem c.immersion P.factorization p P.point P.obj.obj.property
       hp hRS hΩ E hE ξ teq hteqnat hteqcan u hclosed
       (fun _ _ _ _ _ D hq hchart hkill =>
         (data.nonempty_underFiber_iff_comp_eq_zero D hq hchart).mpr hkill)

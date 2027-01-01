@@ -72,18 +72,19 @@ and `k + 1` are equal but not syntactically so, and the cap product of Stacks 0E
 needs the second. -/
 def vanishingLocusTopCycleAt {σ : L.sections} (hσ : σ ≠ 0) {k : ℤ}
     (hn : deltaDimensionClosed D sX hX Set.univ isClosed_univ = ((k + 1 + 1 : ℤ) : EInt)) :
-    CycleGroup D ((vanishingLocus D sX hX L σ).1.ι ≫ sX) (k + 1) :=
-  ⟨(vanishingLocusTopCycle D sX hX hint L hL hσ hn).1, by
-    simpa only [add_sub_cancel_right] using (vanishingLocusTopCycle D sX hX hint L hL hσ hn).2⟩
+    CycleGroup D ((vanishingLocus D sX hX L σ).val.ι ≫ sX) (k + 1) :=
+  ⟨(vanishingLocusTopCycle D sX hX hint L hL hσ hn).val, by
+    simpa only [add_sub_cancel_right]
+      using (vanishingLocusTopCycle D sX hX hint L hL hσ hn).property⟩
 
 /-- **`i_*[D]_{n-1} = div_ℒ(σ)` at the grading of Stacks 0EQJ.**  The pushforward along
 `i : D → X` of `AlgebraicGeometry.Space.vanishingLocusTopCycleAt` is the Weil divisor of
 Stacks 0EQE of the meromorphic section of `σ`, in the spelling of Section 0EQU. -/
 theorem cycleGroupClosedPushforward_vanishingLocusTopCycleAt {σ : L.sections} (hσ : σ ≠ 0) {k : ℤ}
     (hn : deltaDimensionClosed D sX hX Set.univ isClosed_univ = ((k + 1 + 1 : ℤ) : EInt)) :
-    cycleGroupClosedPushforward D hX.1 (vanishingLocus D sX hX L σ).2.1
-        (D.isDecentSpace_of_isGood sX hX) (vanishingLocus D sX hX L σ).2.2 sX hX.2.2
-        ((vanishingLocus D sX hX L σ).1.ι ≫ sX) rfl (k + 1)
+    cycleGroupClosedPushforward D hX.1 (vanishingLocus D sX hX L σ).property.1
+        (D.isDecentSpace_of_isGood sX hX) (vanishingLocus D sX hX L σ).property.2 sX hX.2.2
+        ((vanishingLocus D sX hX L σ).val.ι ≫ sX) rfl (k + 1)
         (vanishingLocusTopCycleAt D sX hX hint L hL hσ hn) =
       canonicalDivisorCycleAt D sX hX hint L hL
         (globalSectionMeromorphic D.site D.base D.base_mem hX.1 L σ)
@@ -108,22 +109,23 @@ theorem cycleGroupClosedPushforward_firstChernCapCycleMap_vanishingLocusTopCycle
     {σ : L.sections} (hσ : σ ≠ 0) {k : ℤ}
     (hn : deltaDimensionClosed D sX hX Set.univ isClosed_univ = ((k + 1 + 1 : ℤ) : EInt))
     (chern : FirstChernComponentCycleRule D sX k) :
-    cycleGroupClosedPushforward D hX.1 (vanishingLocus D sX hX L σ).2.1
-        (D.isDecentSpace_of_isGood sX hX) (vanishingLocus D sX hX L σ).2.2 sX hX.2.2
-        ((vanishingLocus D sX hX L σ).1.ι ≫ sX) rfl k
-        (firstChernCapCycleMap D ((vanishingLocus D sX hX L σ).1.ι ≫ sX)
-          (isGood_ι_of_isClosedSubspace D sX hX (vanishingLocus D sX hX L σ).1
-            (vanishingLocus D sX hX L σ).2) k
-          (closedSubspaceChernRule D sX hX (vanishingLocus D sX hX L σ).1
-            (vanishingLocus D sX hX L σ).2 k chern)
+    cycleGroupClosedPushforward D hX.1 (vanishingLocus D sX hX L σ).property.1
+        (D.isDecentSpace_of_isGood sX hX) (vanishingLocus D sX hX L σ).property.2 sX hX.2.2
+        ((vanishingLocus D sX hX L σ).val.ι ≫ sX) rfl k
+        (firstChernCapCycleMap D ((vanishingLocus D sX hX L σ).val.ι ≫ sX)
+          (isGood_ι_of_isClosedSubspace D sX hX (vanishingLocus D sX hX L σ).val
+            (vanishingLocus D sX hX L σ).property) k
+          (closedSubspaceChernRule D sX hX (vanishingLocus D sX hX L σ).val
+            (vanishingLocus D sX hX L σ).property k chern)
           (vanishingLocusTopCycleAt D sX hX hint L hL hσ hn)) =
       firstChernCapCycleMap D sX hX k chern
         (canonicalDivisorCycleAt D sX hX hint L hL
           (globalSectionMeromorphic D.site D.base D.base_mem hX.1 L σ)
           (isRegularMeromorphicSection_of_ne_zero_of_isGood D sX hX hint L hL
             (globalSectionMeromorphic_ne_zero_of_isInvertibleSheaf D sX hX L hL hσ)) hn) := by
-  rw [cycleGroupClosedPushforward_firstChernCapCycleMap D sX hX (vanishingLocus D sX hX L σ).1
-      (vanishingLocus D sX hX L σ).2 k chern (vanishingLocusTopCycleAt D sX hX hint L hL hσ hn),
+  rw [cycleGroupClosedPushforward_firstChernCapCycleMap D sX hX (vanishingLocus D sX hX L σ).val
+      (vanishingLocus D sX hX L σ).property k chern
+          (vanishingLocusTopCycleAt D sX hX hint L hL hσ hn),
     cycleGroupClosedPushforward_vanishingLocusTopCycleAt D sX hX hint L hL hσ hn]
 
 end AlgebraicGeometry.Space

@@ -174,9 +174,9 @@ theorem mono_and_nonempty_cokernelIso_of_comp_eq {C : Type*} [Category C] [Abeli
   have hφ : φ = inv c ≫ E ≫ E' ≫ ψ ≫ inv m := by
     rw [reassoc_of% h]
     simp
-  refine ⟨?_, ⟨(cokernelCompIsIso φ m).symm ≪≫ (cokernelEpiComp c (φ ≫ m)).symm ≪≫
-    cokernelIsoOfEq (by rw [h, Category.assoc]) ≪≫ cokernelEpiComp E (E' ≫ ψ) ≪≫
-      cokernelEpiComp E' ψ⟩⟩
+  refine ⟨?_, ⟨(cokernelCompIsIso m φ).symm ≪≫ (cokernelEpiComp (φ ≫ m) c).symm ≪≫
+    cokernelIsoOfEq (by rw [h, Category.assoc]) ≪≫ cokernelEpiComp (E' ≫ ψ) E ≪≫
+      cokernelEpiComp ψ E'⟩⟩
   rw [hφ]
   infer_instance
 

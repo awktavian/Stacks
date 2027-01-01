@@ -201,8 +201,8 @@ theorem eq_relativeChart_of_homOfLE_eq {Φ : ψ.coveringOpen.toScheme ⟶ rp.sch
           ≫ rp.chart V hV) :
     Φ = relativeChart rp V hV ψ :=
   ψ.hom_ext_of_homOfLE_eq fun e g =>
-    (h (e + 1) (g : A.sectionRing V) g.2 (Nat.succ_pos e)).trans
-      (homOfLE_relativeChart_of_pos rp V hV ψ g.2 (Nat.succ_pos e)).symm
+    (h (e + 1) (g : A.sectionRing V) g.property (Nat.succ_pos e)).trans
+      (homOfLE_relativeChart_of_pos rp V hV ψ g.property (Nat.succ_pos e)).symm
 
 /-- **Stacks Project, Tag 01O9: `r_{L, ψ'}` is a morphism over the base.** The tag calls
 `r_{ℒ, ψ}` a morphism of schemes *over* `S`; over an affine open `V` of the base that says the
@@ -232,7 +232,7 @@ theorem toBase_base_relativeChart_mem (t : ψ.coveringOpen.toScheme) :
       = (ψ.glued ≫ projInclusionToOpen A V hV ≫ V.ι).base t := by
     rw [← relativeChart_comp_toBase rp V hV ψ]; rfl
   rw [h]
-  exact ((projInclusionToOpen A V hV).base (ψ.glued.base t)).2
+  exact ((projInclusionToOpen A V hV).base (ψ.glued.base t)).property
 
 end Affine
 

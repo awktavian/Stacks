@@ -84,7 +84,7 @@ private theorem range_map_openHom (X : B.Scheme) (U : X.obj.Opens) :
 
 /-- The affine opens of an object of the big étale site cover it. -/
 private theorem iUnion_range_map_openHom (X : B.Scheme) :
-    (⋃ U : X.obj.affineOpens, Set.range (B.inclusion.map (openHom B X U.1)).base) = Set.univ := by
+    (⋃ U : X.obj.affineOpens, Set.range (B.inclusion.map (openHom B X U.val)).base) = Set.univ := by
   simp only [range_map_openHom]
   simpa only [TopologicalSpace.Opens.coe_iSup, TopologicalSpace.Opens.coe_top] using
     congrArg (fun U : X.obj.Opens => (U : Set X.obj)) (iSup_affineOpens_eq_top X.obj)
@@ -186,12 +186,12 @@ private theorem isStratifiedSheaf_pullback_of_stratification_top {X Y : B.Scheme
     (hs : ∀ i, P (s.piece i) (smallEtalePullObj B (s.inclusion i) F)) :
     IsStratifiedSheaf B X P (smallEtalePullObj B f F) := by
   intro W
-  refine ⟨pullbackStratification B f s W.1, fun i => ?_⟩
+  refine ⟨pullbackStratification B f s W.val, fun i => ?_⟩
   exact hPIso _ (pullObjSquareIso B
-      (pullback.snd (s.inclusion i) (openHom B X W.1 ≫ f) ≫ openHom B X W.1) f
-      (pullback.fst (s.inclusion i) (openHom B X W.1 ≫ f)) (s.inclusion i)
+      (pullback.snd (s.inclusion i) (openHom B X W.val ≫ f) ≫ openHom B X W.val) f
+      (pullback.fst (s.inclusion i) (openHom B X W.val ≫ f)) (s.inclusion i)
       (by rw [Category.assoc]; exact pullback.condition.symm) F).symm
-    (hPPull _ _ (pullback.fst (s.inclusion i) (openHom B X W.1 ≫ f)) _ (hs i))
+    (hPPull _ _ (pullback.fst (s.inclusion i) (openHom B X W.val ≫ f)) _ (hs i))
 
 /-- **Stacks 095G for an arbitrary condition on the strata.** The inverse image of a stratified
 sheaf along any morphism of the big étale site is stratified, for a condition `P` on the strata
@@ -220,24 +220,24 @@ public theorem isStratifiedSheaf_pullback {X Y : B.Scheme} (f : X ⟶ Y)
     (fun Z _ _ G => (isStratifiedSheaf_tfae B P hPIso hPImmersion Z G).out 1 2)
     (fun Z _ _ G hG => ((isStratifiedSheaf_tfae B P hPIso hPImmersion Z G).out 1 3).mp hG)
     (smallEtalePullObj B f F) (I := Y.obj.affineOpens)
-    (fun U => pullback (openHom B Y U.1) f)
-    (fun U => pullback.snd (openHom B Y U.1) f) (fun U => ?_) ?_ (fun U => ?_)
+    (fun U => pullback (openHom B Y U.val) f)
+    (fun U => pullback.snd (openHom B Y U.val) f) (fun U => ?_) ?_ (fun U => ?_)
   · exact property_map_pullback_snd B (@IsOpenImmersion) _ _ inferInstance
   · simp_rw [range_map_pullback_snd]
     rw [← Set.preimage_iUnion, iUnion_range_map_openHom, Set.preimage_univ]
-  · have hUaff : IsAffine (openObj B Y U.1).obj := U.2
-    have hUcpt : CompactSpace (openObj B Y U.1).obj := Scheme.compactSpace_of_isAffine _
-    have hUqs : QuasiSeparatedSpace (openObj B Y U.1).obj := inferInstance
-    have hrestrict : IsStratifiedSheaf B (openObj B Y U.1) P
-        (smallEtalePullObj B (openHom B Y U.1) F) :=
-      isStratifiedSheaf_pullback_of_isOpenImmersion B (openHom B Y U.1) inferInstance P hPIso F hF
-    obtain ⟨s, hs⟩ := ((isStratifiedSheaf_tfae B P hPIso hPImmersion (openObj B Y U.1)
-      (smallEtalePullObj B (openHom B Y U.1) F)).out 1 3).mp hrestrict
+  · have hUaff : IsAffine (openObj B Y U.val).obj := U.property
+    have hUcpt : CompactSpace (openObj B Y U.val).obj := Scheme.compactSpace_of_isAffine _
+    have hUqs : QuasiSeparatedSpace (openObj B Y U.val).obj := inferInstance
+    have hrestrict : IsStratifiedSheaf B (openObj B Y U.val) P
+        (smallEtalePullObj B (openHom B Y U.val) F) :=
+      isStratifiedSheaf_pullback_of_isOpenImmersion B (openHom B Y U.val) inferInstance P hPIso F hF
+    obtain ⟨s, hs⟩ := ((isStratifiedSheaf_tfae B P hPIso hPImmersion (openObj B Y U.val)
+      (smallEtalePullObj B (openHom B Y U.val) F)).out 1 3).mp hrestrict
     exact isStratifiedSheaf_congr B _ P hPIso
-      (pullObjSquareIso B (pullback.snd (openHom B Y U.1) f) f
-        (pullback.fst (openHom B Y U.1) f) (openHom B Y U.1) pullback.condition.symm F).symm
+      (pullObjSquareIso B (pullback.snd (openHom B Y U.val) f) f
+        (pullback.fst (openHom B Y U.val) f) (openHom B Y U.val) pullback.condition.symm F).symm
       (isStratifiedSheaf_pullback_of_stratification_top B
-        (pullback.fst (openHom B Y U.1) f) P hPIso hPPull _ s hs)
+        (pullback.fst (openHom B Y U.val) f) P hPIso hPPull _ s hs)
 
 end General
 

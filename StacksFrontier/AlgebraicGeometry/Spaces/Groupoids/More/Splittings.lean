@@ -103,7 +103,7 @@ structure OpenFiniteSubgroupoid (G : GroupoidInAlgebraicSpaces C S hS B) where
       arrows.toFunctor (arrows.ι ≫ G.source.hom) (arrows.ι ≫ G.target.hom)).obj T),
     arrows.ι.app T (comp.app T p) =
       G.toGroupoidInFunctors.comp.app T
-        ⟨(arrows.ι.app T p.1.1, arrows.ι.app T p.1.2), p.2⟩
+        ⟨(arrows.ι.app T p.val.1, arrows.ι.app T p.val.2), p.property⟩
   /-- Evaluation at every test scheme is a groupoid. -/
   pointwiseGroupoid : ∀ T, Nonempty (Deformation.PointwiseGroupoid
     ((arrows.ι ≫ G.source.hom).app T) ((arrows.ι ≫ G.target.hom).app T)

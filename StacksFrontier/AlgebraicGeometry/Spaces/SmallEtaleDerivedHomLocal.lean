@@ -31,9 +31,6 @@ namespace AlgebraicGeometry.Space
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
 
 attribute [local instance 5000] SmallEtale.instHasSheafify SmallEtale.instWEqualsLocallyBijective
@@ -52,16 +49,17 @@ theorem isGE_smallEtaleDerivedSheafHom_pullback_of_isEtale {Z X : AlgebraicSpace
       (op ((smallEtaleDerivedModulePullback B S hS u).obj K))).obj
         ((smallEtaleDerivedModulePullback B S hS u).obj L)).IsGE n := by
   refine isGE_of_isGE_smallEtaleDerivedModulePullback_chartToSpace B S hS
-    (SmallEtale.coversTop_affineCharts B S hS Z.1) _ n fun E => ?_
-  let E' := (smallEtalePostcomp B S hS u hu).obj E.1
+    (SmallEtale.coversTop_affineCharts B S hS Z.obj) _ n fun E => ?_
+  let E' := (smallEtalePostcomp B S hS u hu).obj E.val
   have hE := isGE_smallEtaleDerivedModulePullback_obj_of_isEtale (chartToSpace B S hS X E')
     (isEtale_chartToSpace B S hS X E') _ n h
-  let c := smallEtaleDerivedModulePullbackCompIso B S hS (chartToSpace B S hS Z E.1) u
+  let c := smallEtaleDerivedModulePullbackCompIso B S hS (chartToSpace B S hS Z E.val) u
   exact DerivedCategory.TStructure.t.isGE_of_iso
     (smallEtaleDerivedSheafHomChartIso B S hS X E' K L ≪≫
-      ((smallEtaleDerivedSheafHom B S hS (chartSpace B S hS Z E.1)).mapIso (c.app K).op).app _ ≪≫
-      ((smallEtaleDerivedSheafHom B S hS (chartSpace B S hS Z E.1)).obj _).mapIso (c.app L).symm ≪≫
-      (smallEtaleDerivedSheafHomChartIso B S hS Z E.1 _ _).symm) n
+      ((smallEtaleDerivedSheafHom B S hS (chartSpace B S hS Z E.val)).mapIso (c.app K).op).app _ ≪≫
+      ((smallEtaleDerivedSheafHom B S hS (chartSpace B S hS Z E.val)).obj _).mapIso
+          (c.app L).symm ≪≫
+      (smallEtaleDerivedSheafHomChartIso B S hS Z E.val _ _).symm) n
 
 section Conj
 
@@ -199,7 +197,7 @@ variable (B S hS)
 
 /-- `chartDerivedPullbackIso c` is Stacks 0D6D followed by the transport along
 `chartMap c ≫ chartToSpace A = chartToSpace C`. -/
-theorem chartDerivedPullbackIso_eq {X : AlgebraicSpaces B S hS} {C A : SmallEtale B S hS X.1}
+theorem chartDerivedPullbackIso_eq {X : AlgebraicSpaces B S hS} {C A : SmallEtale B S hS X.obj}
     (c : C ⟶ A) :
     chartDerivedPullbackIso B S hS c =
       smallEtaleDerivedModulePullbackCompIso B S hS (chartMap B S hS X c)
@@ -209,7 +207,7 @@ theorem chartDerivedPullbackIso_eq {X : AlgebraicSpaces B S hS} {C A : SmallEtal
 
 /-- Derived pullbacks of a morphism along charts are compatible along morphisms of charts. -/
 theorem chartDerivedPullbackIso_conj_map {X : AlgebraicSpaces B S hS}
-    {C A : SmallEtale B S hS X.1} (c : C ⟶ A)
+    {C A : SmallEtale B S hS X.obj} (c : C ⟶ A)
     {K L : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))}
     (d : K ⟶ L) :
     (chartDerivedPullbackIso B S hS c).inv.app K ≫
@@ -225,7 +223,8 @@ morphisms `K ⟶ L` with the same derived pullbacks to a covering family of char
 theorem eq_of_smallEtaleDerivedModulePullback_map_eq {X : AlgebraicSpaces B S hS}
     {K L : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))}
     (hKL : (((smallEtaleDerivedSheafHom B S hS X).obj (op K)).obj L).IsGE 0)
-    {ι : Type*} {A : ι → SmallEtale B S hS X.1} (hA : (SmallEtale.topology B S hS X.1).CoversTop A)
+    {ι : Type*} {A : ι → SmallEtale B S hS X.obj} (hA : (SmallEtale.topology B S hS
+        X.obj).CoversTop A)
     {d d' : K ⟶ L}
     (h : ∀ i, (smallEtaleDerivedModulePullback B S hS (chartToSpace B S hS X (A i))).map d =
       (smallEtaleDerivedModulePullback B S hS (chartToSpace B S hS X (A i))).map d') :

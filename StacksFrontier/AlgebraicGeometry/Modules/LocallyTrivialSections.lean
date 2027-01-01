@@ -56,7 +56,7 @@ variable {X : Scheme.{u}}
 
 /-- Every point of an open `U` has an affine open neighbourhood inside `U`. -/
 private theorem exists_affineOpens_le {x : X} {U : X.Opens} (hx : x ∈ U) :
-    ∃ W : X.affineOpens, x ∈ W.1 ∧ W.1 ≤ U := by
+    ∃ W : X.affineOpens, x ∈ W.val ∧ W.val ≤ U := by
   obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVU⟩ :=
     X.isBasis_affineOpens.exists_subset_of_mem_open hx U.isOpen
   exact ⟨⟨V, hV⟩, hxV, hVU⟩
@@ -65,9 +65,9 @@ private theorem exists_affineOpens_le {x : X} {U : X.Opens} (hx : x ∈ U) :
 affine opens such that every point of every open has an affine neighbourhood with `P` inside it.
 A section restricting to zero over every affine open with `P` inside its domain is zero. -/
 theorem eq_zero_of_locally (L : X.Modules) (P : X.affineOpens → Prop)
-    (hP : ∀ (x : X) (U : X.Opens), x ∈ U → ∃ W : X.affineOpens, P W ∧ x ∈ W.1 ∧ W.1 ≤ U)
+    (hP : ∀ (x : X) (U : X.Opens), x ∈ U → ∃ W : X.affineOpens, P W ∧ x ∈ W.val ∧ W.val ≤ U)
     {U : X.Opens} (m : Γ(L, U))
-    (h : ∀ (V : X.affineOpens), P V → ∀ (hVU : V.1 ≤ U), L.presheaf.map (homOfLE hVU).op m = 0) :
+    (h : ∀ (V : X.affineOpens), P V → ∀ (hVU : V.val ≤ U), L.presheaf.map (homOfLE hVU).op m = 0) :
     m = 0 := by
   refine TopCat.Presheaf.section_ext ⟨L.presheaf, L.isSheaf⟩ U _ _ fun x hx => ?_
   obtain ⟨V, hPV, hxV, hVU⟩ := hP x U hx
@@ -76,7 +76,7 @@ theorem eq_zero_of_locally (L : X.Modules) (P : X.affineOpens → Prop)
 
 /-- **A section which vanishes over every affine open inside its domain is zero.** -/
 theorem eq_zero_of_locally_affine (L : X.Modules) {U : X.Opens} (m : Γ(L, U))
-    (h : ∀ (V : X.affineOpens) (hVU : V.1 ≤ U), L.presheaf.map (homOfLE hVU).op m = 0) :
+    (h : ∀ (V : X.affineOpens) (hVU : V.val ≤ U), L.presheaf.map (homOfLE hVU).op m = 0) :
     m = 0 :=
   eq_zero_of_locally L (fun _ => True) (fun _ _ hx => by
     obtain ⟨V, hxV, hVU⟩ := exists_affineOpens_le hx
@@ -88,9 +88,9 @@ property of affine opens such that every point of every open has an affine neigh
 second map lifts along the first, the short complex is exact: exactness is detected on stalks,
 and every germ is represented over such an affine open. -/
 theorem exact_of_affinewise (S : ShortComplex X.Modules) (P : X.affineOpens → Prop)
-    (hP : ∀ (x : X) (U : X.Opens), x ∈ U → ∃ W : X.affineOpens, P W ∧ x ∈ W.1 ∧ W.1 ≤ U)
-    (hS : ∀ (W : X.affineOpens), P W → ∀ β : Γ(S.X₂, W.1), S.g.app W.1 β = 0 →
-      ∃ α : Γ(S.X₁, W.1), S.f.app W.1 α = β) :
+    (hP : ∀ (x : X) (U : X.Opens), x ∈ U → ∃ W : X.affineOpens, P W ∧ x ∈ W.val ∧ W.val ≤ U)
+    (hS : ∀ (W : X.affineOpens), P W → ∀ β : Γ(S.X₂, W.val), S.g.app W.val β = 0 →
+      ∃ α : Γ(S.X₁, W.val), S.f.app W.val α = β) :
     S.Exact := by
   classical
   refine (AlgebraicGeometry.SheafOfModules.exact_iff_stalkShortComplex_exact X.ringCatSheaf
@@ -108,23 +108,23 @@ theorem exact_of_affinewise (S : ShortComplex X.Modules) (P : X.affineOpens → 
     obtain ⟨W₀, hzW₀, iU, iV, hWeq⟩ := TopCat.Presheaf.germ_eq S.X₃.val.presheaf z hzO₁ hzO₁
       (S.g.app O₁ s) 0 (by rw [hgm, map_zero])
     obtain ⟨W, hPW, hzW, hWW₀⟩ := hP z W₀ hzW₀
-    have hWO : W.1 ≤ O₁ := hWW₀.trans iU.le
+    have hWO : W.val ≤ O₁ := hWW₀.trans iU.le
     have h2 : S.X₃.val.map iU.op (S.g.app O₁ s) = 0 :=
       (hWeq : S.X₃.val.map iU.op (S.g.app O₁ s) =
         S.X₃.val.map iV.op (0 : S.X₃.val.obj (op O₁))).trans (map_zero _)
-    have hgβ : S.g.app W.1 (S.X₂.val.map (homOfLE hWO).op s) = 0 := by
+    have hgβ : S.g.app W.val (S.X₂.val.map (homOfLE hWO).op s) = 0 := by
       refine (PresheafOfModules.naturality_apply S.g.val (homOfLE hWO).op s).trans ?_
       refine (PresheafOfModules.map_comp_apply S.X₃.val iU.op (homOfLE hWW₀).op
         (S.g.app O₁ s)).trans ?_
       rw [h2]
       exact map_zero _
     obtain ⟨α, hα⟩ := hS W hPW (S.X₂.val.map (homOfLE hWO).op s) hgβ
-    refine ⟨TopCat.Presheaf.germ S.X₁.val.presheaf W.1 z hzW α, ?_⟩
+    refine ⟨TopCat.Presheaf.germ S.X₁.val.presheaf W.val z hzW α, ?_⟩
     refine (TopCat.Presheaf.stalkFunctor_map_germ_apply (F := S.X₁.val.presheaf)
-      (G := S.X₂.val.presheaf) W.1 z hzW
+      (G := S.X₂.val.presheaf) W.val z hzW
       ((PresheafOfModules.toPresheaf _).map S.f.val) α).trans ?_
     refine Eq.trans (congrArg
-      (fun w => TopCat.Presheaf.germ S.X₂.val.presheaf W.1 z hzW w) hα) ?_
+      (fun w => TopCat.Presheaf.germ S.X₂.val.presheaf W.val z hzW w) hα) ?_
     exact (TopCat.Presheaf.germ_res_apply' S.X₂.val.presheaf (homOfLE hWO).op z hzW s).trans hs
   · rintro ⟨n, rfl⟩
     simp
@@ -168,7 +168,7 @@ every affine open on which `L` is trivial, then they are included. -/
 theorem submodule_le_of_locallyTrivial
     [AlgebraicGeometry.SheafOfModules.OnSpace.IsInvertible L] (N₁ N₂ : L.Submodule)
     (h : ∀ (T : X.Opens) (_ : L.over T ≅ SheafOfModules.unit (X.ringCatSheaf.over T))
-      (W : X.affineOpens), W.1 ≤ T → N₁.obj (op W.1) ≤ N₂.obj (op W.1)) : N₁ ≤ N₂ := by
+      (W : X.affineOpens), W.val ≤ T → N₁.obj (op W.val) ≤ N₂.obj (op W.val)) : N₁ ≤ N₂ := by
   refine SheafOfModules.Submodule.le_iff.mpr (PresheafOfModules.Submodule.le_iff.mpr ?_)
   intro U s hs
   refine N₂.isSheaf s ?_
@@ -178,7 +178,7 @@ theorem submodule_le_of_locallyTrivial
     AlgebraicGeometry.SheafOfModules.OnSpace.IsInvertible.locally_iso (L := L) x
   obtain ⟨W, hxW, hWle⟩ :=
     AlgebraicGeometry.Scheme.Modules.exists_affineOpens_le (show x ∈ U.unop ⊓ T from ⟨hx, hxT⟩)
-  refine ⟨W.1, homOfLE (hWle.trans inf_le_left), ?_, hxW⟩
+  refine ⟨W.val, homOfLE (hWle.trans inf_le_left), ?_, hxW⟩
   exact h T eT W (hWle.trans inf_le_right)
     (N₁.toSubmodule.map (homOfLE (hWle.trans inf_le_left)).op hs)
 
@@ -187,7 +187,7 @@ basis of the topology. -/
 theorem exists_trivializing_affine [AlgebraicGeometry.SheafOfModules.OnSpace.IsInvertible L]
     (x : X) (U : X.Opens) (hx : x ∈ U) :
     ∃ W : X.affineOpens, (∃ (T : X.Opens) (_ : L.over T ≅ SheafOfModules.unit
-      (X.ringCatSheaf.over T)), W.1 ≤ T) ∧ x ∈ W.1 ∧ W.1 ≤ U := by
+      (X.ringCatSheaf.over T)), W.val ≤ T) ∧ x ∈ W.val ∧ W.val ≤ U := by
   obtain ⟨T, hxT, ⟨eT⟩⟩ :=
     AlgebraicGeometry.SheafOfModules.OnSpace.IsInvertible.locally_iso (L := L) x
   obtain ⟨W, hxW, hWle⟩ :=
@@ -205,7 +205,8 @@ theorem onSpace_isInvertible_of_isInvertible (L : X.Modules)
       IsLocalRing (Stacks.SheafOfModules.TensorStalkRingedSpace.ringStalk X.toRingedSpace z) :=
     fun z => X.isLocalRing z
   obtain ⟨I, U, hU, hiso⟩ :=
-    (@Stacks.SheafOfModules.Invertible.isLocallyTrivial_of_isInvertible X.toRingedSpace L _ h).1
+    (@Stacks.SheafOfModules.Invertible.isLocallyTrivial_of_isInvertible X.toRingedSpace L _
+        h).exists_trivializing_cover
   refine ⟨fun x => ?_⟩
   rw [Opens.coversTop_iff] at hU
   obtain ⟨i, hi⟩ := Opens.mem_iSup.mp (hU ▸ (show x ∈ (⊤ : Opens X) from trivial))

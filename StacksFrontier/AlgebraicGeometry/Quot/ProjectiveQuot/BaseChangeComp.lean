@@ -43,7 +43,7 @@ theorem ι_freeModulePullbackIso_inv {T' T : Scheme.{u}} (g : T' ⟶ T) (j : Fin
           (Sigma.ι (fun _ : Fin r => Scheme.unitModule (projectiveSpaceOver n T)) j :
             _ ⟶ freeModule n r T) := by
   simp only [freeModulePullbackIso, Iso.trans_inv, Sigma.ι_mapIso_inv_assoc,
-    PreservesCoproduct.inv_hom, ι_comp_sigmaComparison]
+    PreservesCoproduct.iso_inv, ι_comp_sigmaComparison]
 
 /-- The inverse form of `AlgebraicGeometry.Scheme.Modules.pullbackUnitIso_comp_eq`: the
 identifications `f^* 𝒪 ≅ 𝒪` are compatible with composition. -/

@@ -184,11 +184,11 @@ theorem isFlatOver_iff_forall_isFlatOverAtOnChartDiagram
 at the image geometric point `ȳ = f ∘ x̄`, the scalars being restricted along the canonical
 homomorphism of étale local rings of Stacks 04NG. -/
 noncomputable def IsFlatOverAtGeometricPoint {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (F : Modules.{u, m} B S hS X.1 X.2) (xbar : GeometricPoint B S hS X.1) : Prop :=
-  letI : Module (etaleLocalRing B S hS Y.1 (geometricPointMap f.hom xbar))
+    (F : Modules.{u, m} B S hS X.obj X.property) (xbar : GeometricPoint B S hS X.obj) : Prop :=
+  letI : Module (etaleLocalRing B S hS Y.obj (geometricPointMap f.hom xbar))
       (geometricModuleStalk B S hS X xbar F) :=
-    Module.compHom _ (etaleLocalRingMap X.2 f.hom xbar)
-  Module.Flat (etaleLocalRing B S hS Y.1 (geometricPointMap f.hom xbar))
+    Module.compHom _ (etaleLocalRingMap X.property f.hom xbar)
+  Module.Flat (etaleLocalRing B S hS Y.obj (geometricPointMap f.hom xbar))
     (geometricModuleStalk B S hS X xbar F)
 
 /-- **A module whose geometric stalk vanishes at a point is flat over the target there.**
@@ -206,16 +206,16 @@ development has, but only inside
 crystalline-site file that none of the flatness-of-spaces files imports, and whose import
 here would be a large one for a two-line fact. -/
 theorem isFlatOverAtGeometricPoint_of_subsingleton_geometricModuleStalk
-    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (F : Modules.{u, m} B S hS X.1 X.2)
-    (xbar : GeometricPoint B S hS X.1)
+    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (F : Modules.{u, m} B S hS X.obj X.property)
+    (xbar : GeometricPoint B S hS X.obj)
     (h : Subsingleton (geometricModuleStalk B S hS X xbar F)) :
     IsFlatOverAtGeometricPoint B S hS f F xbar := by
-  let : Module (etaleLocalRing B S hS Y.1 (geometricPointMap f.hom xbar))
+  let : Module (etaleLocalRing B S hS Y.obj (geometricPointMap f.hom xbar))
       (geometricModuleStalk B S hS X xbar F) :=
-    Module.compHom _ (etaleLocalRingMap X.2 f.hom xbar)
+    Module.compHom _ (etaleLocalRingMap X.property f.hom xbar)
   have := h
   exact Module.Flat.of_retract
-    (M := etaleLocalRing B S hS Y.1 (geometricPointMap f.hom xbar))
+    (M := etaleLocalRing B S hS Y.obj (geometricPointMap f.hom xbar))
     0 0 (LinearMap.ext fun _ ↦ Subsingleton.elim _ _)
 
 /-! ### The commuting square of local rings -/
@@ -230,28 +230,28 @@ Stacks 04NG.
 Agreement on germs of global sections is what determines the square when the chart of `Y` is
 affine, since then the germs of its global sections generate `𝒪_{V, v}`. -/
 theorem etaleLocalRingMap_chartLocalRingToEtaleLocalRing_germ {X Y : AlgebraicSpaces B S hS}
-    (f : X ⟶ Y) (xbar : GeometricPoint B S hS X.1) (U : SmallEtaleNeighborhood xbar)
+    (f : X ⟶ Y) (xbar : GeometricPoint B S hS X.obj) (U : SmallEtaleNeighborhood xbar)
     (V : SmallEtaleNeighborhood (geometricPointMap f.hom xbar))
     (g : U.chart.obj.left ⟶ V.chart.obj.left)
     (hcomm : U.chart.obj.hom ≫ f.hom = yoneda.map g ≫ V.chart.obj.hom)
     (hpoint : U.point ≫ g = V.point) (a : Γ(chartScheme V.chart, ⊤)) :
-    etaleLocalRingMap X.2 f.hom xbar
-        (chartLocalRingToEtaleLocalRing B S hS Y.1 Y.2 V
-          ((chartScheme V.chart).presheaf.germ ⊤ (chartPoint B S hS Y.1 V) trivial a)) =
-      chartLocalRingToEtaleLocalRing B S hS X.1 X.2 U
-        ((chartScheme U.chart).presheaf.germ ⊤ (chartPoint B S hS X.1 U) trivial
+    etaleLocalRingMap X.property f.hom xbar
+        (chartLocalRingToEtaleLocalRing B S hS Y.obj Y.property V
+          ((chartScheme V.chart).presheaf.germ ⊤ (chartPoint B S hS Y.obj V) trivial a)) =
+      chartLocalRingToEtaleLocalRing B S hS X.obj X.property U
+        ((chartScheme U.chart).presheaf.germ ⊤ (chartPoint B S hS X.obj U) trivial
           ((Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map g).op).hom a)) := by
-  calc etaleLocalRingMap X.2 f.hom xbar
-        (chartLocalRingToEtaleLocalRing B S hS Y.1 Y.2 V
-          ((chartScheme V.chart).presheaf.germ ⊤ (chartPoint B S hS Y.1 V) trivial a))
-      = etaleLocalRingMap X.2 f.hom xbar
-          (etaleLocalRingGerm B S hS Y.1 (geometricPointMap f.hom xbar) (Opposite.op V) a) :=
-        congrArg _ (chartLocalRingToEtaleLocalRing_germ B S hS Y.1 Y.2 V a)
-    _ = etaleLocalRingGerm B S hS X.1 xbar (Opposite.op U)
+  calc etaleLocalRingMap X.property f.hom xbar
+        (chartLocalRingToEtaleLocalRing B S hS Y.obj Y.property V
+          ((chartScheme V.chart).presheaf.germ ⊤ (chartPoint B S hS Y.obj V) trivial a))
+      = etaleLocalRingMap X.property f.hom xbar
+          (etaleLocalRingGerm B S hS Y.obj (geometricPointMap f.hom xbar) (Opposite.op V) a) :=
+        congrArg _ (chartLocalRingToEtaleLocalRing_germ B S hS Y.obj Y.property V a)
+    _ = etaleLocalRingGerm B S hS X.obj xbar (Opposite.op U)
           ((Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map g).op).hom a) :=
         (congrArg (fun k => k a)
-          (etaleLocalRingMap_isEtaleLocalRingMap X.2 f.hom xbar U V g hcomm hpoint)).symm
-    _ = _ := (chartLocalRingToEtaleLocalRing_germ B S hS X.1 X.2 U _).symm
+          (etaleLocalRingMap_isEtaleLocalRingMap X.property f.hom xbar U V g hcomm hpoint)).symm
+    _ = _ := (chartLocalRingToEtaleLocalRing_germ B S hS X.obj X.property U _).symm
 
 /-! ### The final step of the proof of Stacks 05VU -/
 
@@ -264,31 +264,31 @@ The étale local ring `𝒪_{Y, ȳ}` is the strict henselization of `𝒪_{V, v}
 flatness of a module over a local ring agrees with flatness over any of its henselizations by
 Stacks 05VL. -/
 theorem flat_chartLocalRing_geometricModuleStalk_iff {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (F : Modules.{u, m} B S hS X.1 X.2) (xbar : GeometricPoint B S hS X.1)
+    (F : Modules.{u, m} B S hS X.obj X.property) (xbar : GeometricPoint B S hS X.obj)
     (V : SmallEtaleNeighborhood (geometricPointMap f.hom xbar)) :
-    letI : Module (etaleLocalRing B S hS Y.1 (geometricPointMap f.hom xbar))
+    letI : Module (etaleLocalRing B S hS Y.obj (geometricPointMap f.hom xbar))
         (geometricModuleStalk B S hS X xbar F) :=
-      Module.compHom _ (etaleLocalRingMap X.2 f.hom xbar)
-    letI : Module (chartLocalRing B S hS Y.1 V) (geometricModuleStalk B S hS X xbar F) :=
-      Module.compHom _ ((etaleLocalRingMap X.2 f.hom xbar).comp
-        (chartLocalRingToEtaleLocalRing B S hS Y.1 Y.2 V))
-    (Module.Flat (chartLocalRing B S hS Y.1 V) (geometricModuleStalk B S hS X xbar F) ↔
+      Module.compHom _ (etaleLocalRingMap X.property f.hom xbar)
+    letI : Module (chartLocalRing B S hS Y.obj V) (geometricModuleStalk B S hS X xbar F) :=
+      Module.compHom _ ((etaleLocalRingMap X.property f.hom xbar).comp
+        (chartLocalRingToEtaleLocalRing B S hS Y.obj Y.property V))
+    (Module.Flat (chartLocalRing B S hS Y.obj V) (geometricModuleStalk B S hS X xbar F) ↔
       IsFlatOverAtGeometricPoint B S hS f F xbar) := by
-  let T := chartHenselizationTower B S hS Y.1 V
-  let e := chartStrictHenselizationEquiv B S hS Y.1 Y.2 V
+  let T := chartHenselizationTower B S hS Y.obj V
+  let e := chartStrictHenselizationEquiv B S hS Y.obj Y.property V
   let N := geometricModuleStalk B S hS X xbar F
-  let : Module (etaleLocalRing B S hS Y.1 (geometricPointMap f.hom xbar)) N :=
-    Module.compHom _ (etaleLocalRingMap X.2 f.hom xbar)
+  let : Module (etaleLocalRing B S hS Y.obj (geometricPointMap f.hom xbar)) N :=
+    Module.compHom _ (etaleLocalRingMap X.property f.hom xbar)
   let : Module T.strictHenselization N := Module.compHom _ e.toRingHom
   let : Module T.henselization N :=
     Module.compHom _ (algebraMap T.henselization T.strictHenselization)
-  let : Module (chartLocalRing B S hS Y.1 V) N :=
+  let : Module (chartLocalRing B S hS Y.obj V) N :=
     Module.compHom _ (algebraMap _ T.strictHenselization)
-  have h1 : List.TFAE [Module.Flat (chartLocalRing B S hS Y.1 V) N,
+  have h1 : List.TFAE [Module.Flat (chartLocalRing B S hS Y.obj V) N,
       Module.Flat T.henselization N, Module.Flat T.strictHenselization N] :=
-    flat_tfae_henselization (R := (chartLocalRing B S hS Y.1 V))
+    flat_tfae_henselization (R := (chartLocalRing B S hS Y.obj V))
       (Rh := T.henselization) (Rsh := T.strictHenselization)
-      (K := separableClosure (ResidueField (chartLocalRing B S hS Y.1 V))
+      (K := separableClosure (ResidueField (chartLocalRing B S hS Y.obj V))
         (chartGeometricPoint V).residueField) (Msh := N)
   have h2 := flat_compHom_ringEquiv_iff (M := N) e
   exact (h1.out 1 3).trans h2

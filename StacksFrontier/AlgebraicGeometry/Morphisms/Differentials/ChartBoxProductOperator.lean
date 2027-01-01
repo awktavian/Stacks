@@ -113,7 +113,7 @@ theorem order_conj (e : M ≃ₗ[S] N) (e' : M' ≃ₗ[S] N') :
   induction k with
   | zero =>
     intro D hD g n
-    show e' (D (e.symm (g • n))) = g • e' (D (e.symm n))
+    change e' (D (e.symm (g • n))) = g • e' (D (e.symm n))
     rw [map_smul, hD g, map_smul]
   | succ k ih =>
     intro D hD g
@@ -239,7 +239,7 @@ noncomputable def leftDiffOpEquiv :
     ((Equiv.subtypeEquivRight (c.leftOrder_iff hl F F' k)).trans
       (AffineDiffOp.globalDiffOpEquiv (R := Γ(S, c.base))
         ((Scheme.Modules.pullback c.fromSpecLeft).obj F)
-        ((Scheme.Modules.pullback c.fromSpecLeft).obj F') k).1)
+        ((Scheme.Modules.pullback c.fromSpecLeft).obj F') k).val)
 
 include hl in
 /-- The operator on the sections over the first factor of a chart attached to a differential
@@ -249,15 +249,15 @@ theorem leftDiffOpEquiv_apply
     (D : {D : DiffOp.RawOp F F' c.fromSpecLeft.opensRange //
         DiffOp.IsDiffOpOfOrder a.relativeStructureSheafMap k D})
     (x : Γ((Scheme.Modules.pullback c.fromSpecLeft).obj F, ⊤)) :
-    (leftDiffOpEquiv c hl F F' k D).1 x =
+    (leftDiffOpEquiv c hl F F' k D).val x =
       Scheme.Modules.Hom.app
         ((Scheme.Modules.restrictFunctorIsoPullback c.fromSpecLeft).app F').hom ⊤
-        (D.1 (AlgebraicGeometry.imageOver c.fromSpecLeft ⊤)
+        (D.val (AlgebraicGeometry.imageOver c.fromSpecLeft ⊤)
           (Scheme.Modules.Hom.app
             ((Scheme.Modules.restrictFunctorIsoPullback c.fromSpecLeft).app F).inv ⊤ x)) :=
   ((AffineDiffOp.globalDiffOpEquiv (R := Γ(S, c.base))
       ((Scheme.Modules.pullback c.fromSpecLeft).obj F)
-      ((Scheme.Modules.pullback c.fromSpecLeft).obj F') k).2
+      ((Scheme.Modules.pullback c.fromSpecLeft).obj F') k).property
     (Equiv.subtypeEquivRight (c.leftOrder_iff hl F F' k)
       (diffOpEquivGlobalDiffOpPullback c.fromSpecLeft a F F' k D)) x).trans
     (diffOpEquivGlobalDiffOpPullback_coe_apply c.fromSpecLeft a F F' k D ⊤ x)
@@ -403,7 +403,7 @@ noncomputable def boxDiffOpEquiv (M M' : (pullback a b).Modules) [M.IsQuasicoher
     ((Equiv.subtypeEquivRight (c.boxOrder_iff hl hr M M' k)).trans
       (AffineDiffOp.globalDiffOpEquiv (R := Γ(Y, c.right))
         ((Scheme.Modules.pullback ((c.specIso hl hr).inv ≫ c.ι)).obj M)
-        ((Scheme.Modules.pullback ((c.specIso hl hr).inv ≫ c.ι)).obj M') k).1)
+        ((Scheme.Modules.pullback ((c.specIso hl hr).inv ≫ c.ι)).obj M') k).val)
 
 /-! ### The sections of a box product on a chart, over the ring of the chart -/
 
@@ -497,15 +497,15 @@ theorem existsUnique_boxDiffOp (F' : X.Modules) [F'.IsQuasicoherent] (k : ℕ)
         DiffOp.IsDiffOpOfOrder (pullback.snd a b).relativeStructureSheafMap k E},
       ∀ (s : Γ((Scheme.Modules.pullback c.fromSpecLeft).obj F, ⊤))
         (t : Γ((Scheme.Modules.pullback c.fromSpecRight).obj G, ⊤)),
-        (c.boxDiffOpTensorEquiv hl hr F G F' k E).1 (s ⊗ₜ[Γ(S, c.base)] t) =
+        (c.boxDiffOpTensorEquiv hl hr F G F' k E).val (s ⊗ₜ[Γ(S, c.base)] t) =
           (c.leftDiffOpEquiv hl F F' k
-              ⟨D.restrict c.fromSpecLeft.opensRange, hD c.fromSpecLeft.opensRange⟩).1 s
+              ⟨D.restrict c.fromSpecLeft.opensRange, hD c.fromSpecLeft.opensRange⟩).val s
             ⊗ₜ[Γ(S, c.base)] t := by
   obtain ⟨D₀, ⟨hD₀tmul, hD₀ord⟩, huniq⟩ :=
     LinearMap.IsDifferentialOperatorOfOrderLE.existsUnique_rTensor
       (B := ↑Γ(Y, c.right)) (N := Γ((Scheme.Modules.pullback c.fromSpecRight).obj G, ⊤))
       (c.leftDiffOpEquiv hl F F' k
-        ⟨D.restrict c.fromSpecLeft.opensRange, hD c.fromSpecLeft.opensRange⟩).2
+        ⟨D.restrict c.fromSpecLeft.opensRange, hD c.fromSpecLeft.opensRange⟩).property
       (Stacks.TensorProductPushout.pushoutModule_algebraMap_apply ↑Γ(S, c.base) ↑Γ(X, c.left)
         ↑Γ(Y, c.right))
       (Stacks.TensorProductPushout.pushoutModule_smul_tmul_tmul ↑Γ(S, c.base) ↑Γ(X, c.left)
@@ -515,13 +515,13 @@ theorem existsUnique_boxDiffOp (F' : X.Modules) [F'.IsQuasicoherent] (k : ℕ)
   refine ⟨(c.boxDiffOpTensorEquiv hl hr F G F' k).symm ⟨D₀, hD₀ord⟩, ?_, ?_⟩
   · intro s t
     rw [show ((c.boxDiffOpTensorEquiv hl hr F G F' k)
-        ((c.boxDiffOpTensorEquiv hl hr F G F' k).symm ⟨D₀, hD₀ord⟩)).1 = D₀ from
+        ((c.boxDiffOpTensorEquiv hl hr F G F' k).symm ⟨D₀, hD₀ord⟩)).val = D₀ from
       congrArg Subtype.val ((c.boxDiffOpTensorEquiv hl hr F G F' k).apply_symm_apply _)]
     exact hD₀tmul s t
   · intro E hE
     exact ((c.boxDiffOpTensorEquiv hl hr F G F' k).eq_symm_apply).2
       (Subtype.ext (huniq _ ⟨fun s t ↦ hE s t,
-        (c.boxDiffOpTensorEquiv hl hr F G F' k E).2⟩))
+        (c.boxDiffOpTensorEquiv hl hr F G F' k E).property⟩))
 
 end Box
 

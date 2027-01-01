@@ -117,7 +117,7 @@ theorem exists_isOpen_nonempty_topologicalKrullDimAt_eq_add_fiber
   -- `W₁` is nonempty: the dense image of `g` meets the nonempty open `V₁`.
   obtain ⟨x₀⟩ : Nonempty W₁.toScheme := by
     obtain ⟨v, hvV₁, w, hw⟩ := (IsDominant.denseRange (f := g)).inter_open_nonempty
-      (V₁ : Set V) V₁.2 hV₁dense.nonempty
+      (V₁ : Set V) V₁.is_open' hV₁dense.nonempty
     exact ⟨⟨w, show g w ∈ V₁ from hw ▸ hvV₁⟩⟩
   -- Some piece is nonempty, being dense in a nonempty fibre.
   have hfibne : Nonempty ((W₁.ι ≫ g).fiber ((W₁.ι ≫ g) x₀)) := ⟨(W₁.ι ≫ g).asFiber x₀⟩

@@ -66,7 +66,7 @@ identified with the chosen restriction of `eZ`, and an arrow `βV` out of its so
 restriction of `t` along `gZ`. -/
 private theorem exists_fiber_iso_and_hom_of_isStronglyCartesian
     {p : F ⥤ C} (c : p.ChoiceOfPullbacks) {V Z : C} (i : V ⟶ Z) (eZ : p.Fiber Z)
-    {xV t : F} (rV : xV ⟶ eZ.1) [p.IsStronglyCartesian i rV] (gZ : Z ⟶ p.obj t) (βV : xV ⟶ t)
+    {xV t : F} (rV : xV ⟶ eZ.val) [p.IsStronglyCartesian i rV] (gZ : Z ⟶ p.obj t) (βV : xV ⟶ t)
     [p.IsHomLift (i ≫ gZ) βV] :
     ∃ (eV : c.obj i eZ ≅ (⟨xV, IsHomLift.domain_eq p i rV⟩ : p.Fiber V))
       (φ : c.obj i eZ ⟶ c.obj i (c.obj gZ ⟨t, rfl⟩)),
@@ -110,7 +110,7 @@ theorem exists_glued_arrow_of_fiberSquareComparison_full
   let E := fiberSquareComparison p c f g i j h
   let eZ : p.Fiber Z := ⟨e, he⟩
   let t' : p.Fiber Z := c.obj gZ ⟨t, rfl⟩
-  let κ : t'.1 ⟶ t := c.map gZ ⟨t, rfl⟩
+  let κ : t'.val ⟶ t := c.map gZ ⟨t, rfl⟩
   have hκ : p.IsStronglyCartesian gZ κ := c.isStronglyCartesian gZ _
   have hrV : p.IsStronglyCartesian i rV := hp.isStronglyCartesian_homLift i rV
   have hrW : p.IsStronglyCartesian j rW := hp.isStronglyCartesian_homLift j rW
@@ -124,7 +124,7 @@ theorem exists_glued_arrow_of_fiberSquareComparison_full
   let eU : c.obj f (c.obj i eZ) ≅ xUf :=
     fiberIsoOfCartesian f (c.map f (c.obj i eZ) ≫ Fiber.fiberInclusion.map eV.hom) sV
       (by
-        have : p.IsHomLift (𝟙 V) (Fiber.fiberInclusion.map eV.hom) := eV.hom.2
+        have : p.IsHomLift (𝟙 V) (Fiber.fiberInclusion.map eV.hom) := eV.hom.property
         have : p.IsStronglyCartesian (𝟙 V) (Fiber.fiberInclusion.map eV.hom) :=
           hp.isStronglyCartesian_homLift _ _
         simpa using (inferInstance : p.IsCartesian (f ≫ 𝟙 V)
@@ -179,9 +179,9 @@ theorem exists_glued_object_of_fiberSquareComparison_essSurj
   let eb : xUf ≅ c.obj g xWf := fiberIsoOfCartesian g sW (c.map g xWf) inferInstance inferInstance
   obtain ⟨z, ex, ey, hcomp⟩ :=
     exists_fiber_of_fiberSquareComparison_essSurj p c f g i j h xVf xWf (ea ≪≫ eb)
-  let rV : xV ⟶ z.1 := Fiber.fiberInclusion.map ex.inv ≫ c.map i z
-  let rW : xW ⟶ z.1 := Fiber.fiberInclusion.map ey.inv ≫ c.map j z
-  refine ⟨z.1, z.2, rV, rW, inferInstance, inferInstance, ?_⟩
+  let rV : xV ⟶ z.val := Fiber.fiberInclusion.map ex.inv ≫ c.map i z
+  let rW : xW ⟶ z.val := Fiber.fiberInclusion.map ey.inv ≫ c.map j z
+  refine ⟨z.val, z.property, rV, rW, inferInstance, inferInstance, ?_⟩
   have hea : Fiber.fiberInclusion.map ea.hom ≫ sV = c.map f xVf :=
     fiberIsoOfCartesian_hom_fac _ _ _ _ _
   have heb : Fiber.fiberInclusion.map eb.hom ≫ c.map g xWf = sW :=

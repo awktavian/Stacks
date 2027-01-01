@@ -329,7 +329,7 @@ def derivedStalkDerivedPullbackRingCatIso (K : DerivedCategory X.Modules) :
   letI := AlgebraicGeometry.SheafOfModules.stalkFunctor_additive Y.ringCatSheaf y
   letI : (ModuleCat.extendScalars.{u, u, u} (stalkMapRingCat f y)).Additive :=
     haveI := (ModuleCat.extendRestrictScalarsAdj.{u, u, u} (stalkMapRingCat f y)).isLeftAdjoint
-    CategoryTheory.rightExactFunctor_le_additiveFunctor _ _ _
+    CategoryTheory.preservesFiniteColimits_le_additiveFunctor _ _ _
       (by change PreservesFiniteColimits (ModuleCat.extendScalars.{u, u, u} (stalkMapRingCat f y))
           infer_instance)
   (AlgebraicGeometry.SheafOfModules.stalkFunctor Y.ringCatSheaf y).mapDerivedCategory.mapIso
@@ -435,7 +435,7 @@ def restrictScalarsCompDerivedIso {R₁ R₂ R₃ : Type u} [Ring R₁] [Ring R�
     (ModuleCat.restrictScalars.{u} gf).mapDerivedCategory.obj N ≅
       (ModuleCat.restrictScalars.{u} f).mapDerivedCategory.obj
         ((ModuleCat.restrictScalars.{u} g).mapDerivedCategory.obj N) :=
-  ((Functor.mapDerivedCategoryCompIso
+  ((Functor.mapDerivedCategoryCompIsoOfCompIso
     (ModuleCat.restrictScalarsComp'.{u} f g gf h).symm).app N).symm
 
 /-- **The pointwise Tor bound of a composite** (the hypothesis of
@@ -465,8 +465,7 @@ section RelativeTorBound
 
 open Stacks.Cohomology.DerivedInternalHomPullback Stacks.Cohomology.HigherDirectImage
 
-attribute [local implicit_reducible] structureSheafRing CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf
+attribute [local implicit_reducible] structureSheafRing
 
 variable {X' X : Scheme.{u}}
 

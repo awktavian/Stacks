@@ -127,12 +127,12 @@ The composition law of [Stacks Project, Tag 04G2] carries invertibility from the
 that composite. -/
 private theorem exists_retraction_conormalMap_of_isIso
     (X X' X'' : AlgebraicSpaces B S hS) (g : X ⟶ X') (g' : X' ⟶ X'')
-    (Z : ClosedSubspaces B S hS X.1)
-    (Z' : ClosedSubspaces B S hS X'.1) (Z'' : ClosedSubspaces B S hS X''.1)
-    (f : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS))
-    (f' : (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z''.1.toFunctor, Z''.2.1⟩ : AlgebraicSpaces B S hS))
+    (Z : ClosedSubspaces B S hS X.obj)
+    (Z' : ClosedSubspaces B S hS X'.obj) (Z'' : ClosedSubspaces B S hS X''.obj)
+    (f : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS))
+    (f' : (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z''.val.toFunctor, Z''.property.1⟩ : AlgebraicSpaces B S hS))
     (hsq : subspaceInclusion B S hS X Z ≫ g = f ≫ subspaceInclusion B S hS X' Z')
     (hsq' : subspaceInclusion B S hS X' Z' ≫ g' = f' ≫ subspaceInclusion B S hS X'' Z'')
     (hsq'' : subspaceInclusion B S hS X Z ≫ g ≫ g' =
@@ -158,9 +158,9 @@ private theorem eq_of_comp_eq_of_retraction {C : Type*} [Category* C] {T A Bb : 
 /-- The conormal map of a square depends on its two vertical edges only through their values, so
 invertibility transports along equalities of those edges. -/
 private theorem isIso_conormalMap_congr (X X' : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.1) (Z' : ClosedSubspaces B S hS X'.1) {g g' : X ⟶ X'}
-    {f f' : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS)}
+    (Z : ClosedSubspaces B S hS X.obj) (Z' : ClosedSubspaces B S hS X'.obj) {g g' : X ⟶ X'}
+    {f f' : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS)}
     (hg : g = g') (hf : f = f')
     (hsq : subspaceInclusion B S hS X Z ≫ g = f ≫ subspaceInclusion B S hS X' Z')
     (hsq' : subspaceInclusion B S hS X Z ≫ g' = f' ≫ subspaceInclusion B S hS X' Z')
@@ -193,9 +193,9 @@ noncomputable abbrev thickeningChartProjection {i : Z ⟶ X} {j : Z ⟶ Y}
     (ti : UniversalFirstOrderThickening B S hS i)
     (tj : UniversalFirstOrderThickening B S hS j) (V : BigFppfOver B S hS)
     (v : yoneda.obj V ⟶ tj.ambient.obj) :
-    (⟨(thickeningChartSubspace B S hS tj V v).1.toFunctor,
-        (thickeningChartSubspace B S hS tj V v).2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      ⟨ti.closedSub.1.toFunctor, ti.closedSub.2.1⟩ :=
+    (⟨(thickeningChartSubspace B S hS tj V v).val.toFunctor,
+        (thickeningChartSubspace B S hS tj V v).property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      ⟨ti.closedSub.val.toFunctor, ti.closedSub.property.1⟩ :=
   ObjectProperty.homMk (tj.sub.fromPreimage v ≫ tj.sourceIso.inv ≫ ti.sourceIso.hom)
 
 /-! ### The square of the canonical morphism -/
@@ -210,8 +210,8 @@ theorem universalThickeningComparison_square (g : X ⟶ Y) {i : Z ⟶ X} {j : Z 
     subspaceInclusion B S hS ti.ambient ti.closedSub ≫
         universalThickeningComparison B S hS g hij ti tj =
       (ObjectProperty.homMk (universalThickeningSourceMap B S hS ti tj) :
-          (⟨ti.closedSub.1.toFunctor, ti.closedSub.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-            ⟨tj.closedSub.1.toFunctor, tj.closedSub.2.1⟩) ≫
+          (⟨ti.closedSub.val.toFunctor, ti.closedSub.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+            ⟨tj.closedSub.val.toFunctor, tj.closedSub.property.1⟩) ≫
         subspaceInclusion B S hS tj.ambient tj.closedSub :=
   ObjectProperty.hom_ext _ (universalThickeningComparison_restrict B S hS g hij ti tj)
 
@@ -246,23 +246,23 @@ private theorem isEtaleCovering_fromPreimage {j : Z ⟶ Y}
     IsEtaleCovering B S hS (fun k => (tj.sub.preimage (c k)).toFunctor)
       (fun k => tj.sub.fromPreimage (c k)) := by
   have hprealg : ∀ k, IsAlgebraicSpace B S hS (tj.sub.preimage (c k)).toFunctor := fun k =>
-    (isClosedSubspace_preimage B S hS (c k) tj.sub tj.ambient.2
-      (isAlgebraicSpace_yoneda B S hS (V' k)) tj.closedSub.2).1
-  refine ⟨tj.closedSub.2.1, hprealg, fun k => ?_, ?_⟩
+    (isClosedSubspace_preimage B S hS (c k) tj.sub tj.ambient.property
+      (isAlgebraicSpace_yoneda B S hS (V' k)) tj.closedSub.property).1
+  refine ⟨tj.closedSub.property.1, hprealg, fun k => ?_, ?_⟩
   · exact isEtale_of_isPullback B S hS
       (ObjectProperty.homMk (tj.sub.preimage (c k)).ι :
         (⟨(tj.sub.preimage (c k)).toFunctor, hprealg k⟩ : AlgebraicSpaces B S hS) ⟶
           ⟨yoneda.obj (V' k), isAlgebraicSpace_yoneda B S hS (V' k)⟩)
       (ObjectProperty.homMk (tj.sub.fromPreimage (c k)) :
         (⟨(tj.sub.preimage (c k)).toFunctor, hprealg k⟩ : AlgebraicSpaces B S hS) ⟶
-          ⟨tj.sub.toFunctor, tj.closedSub.2.1⟩)
+          ⟨tj.sub.toFunctor, tj.closedSub.property.1⟩)
       (ObjectProperty.homMk (c k) :
         (⟨yoneda.obj (V' k), isAlgebraicSpace_yoneda B S hS (V' k)⟩ : AlgebraicSpaces B S hS) ⟶
           tj.ambient)
       (ObjectProperty.homMk tj.sub.ι :
-        (⟨tj.sub.toFunctor, tj.closedSub.2.1⟩ : AlgebraicSpaces B S hS) ⟶ tj.ambient)
-      (isPullback_homMk B S hS tj.closedSub.2.1
-        (isAlgebraicSpace_yoneda B S hS (V' k)) tj.ambient.2 (hprealg k)
+        (⟨tj.sub.toFunctor, tj.closedSub.property.1⟩ : AlgebraicSpaces B S hS) ⟶ tj.ambient)
+      (isPullback_homMk B S hS tj.closedSub.property.1
+        (isAlgebraicSpace_yoneda B S hS (V' k)) tj.ambient.property (hprealg k)
         (Subfunctor.isPullback_preimage (c k) tj.sub)).flip (hcov.etale k)
   · refine Set.eq_univ_of_forall fun q => ?_
     obtain ⟨k, b, hb⟩ := Set.mem_iUnion.mp (Set.eq_univ_iff_forall.mp hcov.jointly_surjective
@@ -342,8 +342,8 @@ theorem exists_retraction_modulePullback_conormalMap_universalThickening (g : X 
             ti.ambient) ≫ universalThickeningComparison B S hS g hij ti tj =
       (thickeningChartProjection B S hS ti tj V v ≫
           (ObjectProperty.homMk (universalThickeningSourceMap B S hS ti tj) :
-            (⟨ti.closedSub.1.toFunctor, ti.closedSub.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-              ⟨tj.closedSub.1.toFunctor, tj.closedSub.2.1⟩)) ≫
+            (⟨ti.closedSub.val.toFunctor, ti.closedSub.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+              ⟨tj.closedSub.val.toFunctor, tj.closedSub.property.1⟩)) ≫
         subspaceInclusion B S hS tj.ambient tj.closedSub := by
     rw [Category.assoc (thickeningChartProjection B S hS ti tj V v), ← Category.assoc, hsqβ,
       Category.assoc, hsq']
@@ -362,8 +362,8 @@ theorem exists_retraction_modulePullback_conormalMap_universalThickening (g : X 
       Iso.hom_inv_id_assoc, Iso.inv_hom_id, Category.comp_id]
   have hup : thickeningChartProjection B S hS ti tj V v ≫
         (ObjectProperty.homMk (universalThickeningSourceMap B S hS ti tj) :
-          (⟨ti.closedSub.1.toFunctor, ti.closedSub.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-            ⟨tj.closedSub.1.toFunctor, tj.closedSub.2.1⟩) =
+          (⟨ti.closedSub.val.toFunctor, ti.closedSub.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+            ⟨tj.closedSub.val.toFunctor, tj.closedSub.property.1⟩) =
       preimageProjection B S hS
         (ObjectProperty.homMk v :
           (⟨yoneda.obj V, isAlgebraicSpace_yoneda B S hS V⟩ : AlgebraicSpaces B S hS) ⟶
@@ -442,27 +442,28 @@ theorem mono_conormalMap_universalThickening (g : X ⟶ Y) {i : Z ⟶ X} {j : Z 
       (universalThickeningComparison B S hS g hij ti tj)
       (ObjectProperty.homMk (universalThickeningSourceMap B S hS ti tj))
       (universalThickeningComparison_square B S hS g hij ti tj)) := by
-  obtain ⟨W, aw, hawSurj, hawEtale⟩ := tj.ambient.2.exists_atlas
+  obtain ⟨W, aw, hawSurj, hawEtale⟩ := tj.ambient.property.exists_atlas
   obtain ⟨K, V', π, hV'aff, hcovV⟩ := exists_affine_isEtaleCovering_yoneda B S hS W
   -- The affine étale charts of an atlas of `Z''` cover `Z''`.
   have hchart : IsEtaleCovering B S hS (fun k => yoneda.obj (V' k))
       (fun k => yoneda.map (π k) ≫ aw) := by
     exact isEtaleCovering_comp_unit B S hS aw (fun k => yoneda.map (π k))
-      (isEtaleCovering_atlas B S hS tj.ambient.2 hawSurj hawEtale) hcovV
+      (isEtaleCovering_atlas B S hS tj.ambient.property hawSurj hawEtale) hcovV
   -- Their charts of `Z` cover `Z`, through the two identifications of the smaller spaces.
   have hpre := isEtaleCovering_fromPreimage B S hS tj V' (fun k => yoneda.map (π k) ≫ aw) hchart
   have hcov : IsEtaleCovering B S hS
-      (fun k => (thickeningChartSubspace B S hS tj (V' k) (yoneda.map (π k) ≫ aw)).1.toFunctor)
+      (fun k => (thickeningChartSubspace B S hS tj (V' k) (yoneda.map (π k) ≫ aw)).val.toFunctor)
       (fun k => (thickeningChartProjection B S hS ti tj (V' k)
         (yoneda.map (π k) ≫ aw)).hom) := by
     exact isEtaleCovering_comp_unit B S hS (tj.sourceIso.inv ≫ ti.sourceIso.hom)
       (fun k => tj.sub.fromPreimage (yoneda.map (π k) ≫ aw))
-      (isEtaleCovering_of_isIso B S hS (tj.sourceIso.inv ≫ ti.sourceIso.hom) ti.closedSub.2.1) hpre
+      (isEtaleCovering_of_isIso B S hS (tj.sourceIso.inv ≫ ti.sourceIso.hom)
+          ti.closedSub.property.1) hpre
   -- A morphism of modules is determined by its inverse images along that covering.
   refine ⟨fun φ ψ hφψ => ?_⟩
   refine QuasiCoherentDescent.modulePullback_map_injective_of_isEtaleCovering B S hS
-    (fun k => (⟨(thickeningChartSubspace B S hS tj (V' k) (yoneda.map (π k) ≫ aw)).1.toFunctor,
-        (thickeningChartSubspace B S hS tj (V' k) (yoneda.map (π k) ≫ aw)).2.1⟩ :
+    (fun k => (⟨(thickeningChartSubspace B S hS tj (V' k) (yoneda.map (π k) ≫ aw)).val.toFunctor,
+        (thickeningChartSubspace B S hS tj (V' k) (yoneda.map (π k) ≫ aw)).property.1⟩ :
       AlgebraicSpaces B S hS))
     (fun k => thickeningChartProjection B S hS ti tj (V' k) (yoneda.map (π k) ≫ aw))
     hcov φ ψ fun k => ?_

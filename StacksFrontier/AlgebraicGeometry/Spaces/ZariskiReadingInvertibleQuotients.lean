@@ -231,12 +231,13 @@ theorem isInvertible_zariskiReading
     (L : Modules.{u, u} B S hS (yoneda.obj T) (isAlgebraicSpace_yoneda B S hS T))
     (hL : IsInvertibleModule (yonedaSpace B S hS T) L) :
     AlgebraicGeometry.SheafOfModules.IsInvertible ((BigFppfOver.toScheme B S hS).obj T).presheaf
-      ((BigFppfOver.toScheme B S hS).obj T).ringCatSheaf.2 ((zariskiReadingFunctor T).obj L) := by
+      ((BigFppfOver.toScheme B S hS).obj
+          T).ringCatSheaf.property ((zariskiReadingFunctor T).obj L) := by
   refine (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).mp ?_
   refine Stacks.SheafOfModules.Picard.isInvertible_map_obj_of_tensorIsoOn
     (structureSheaf B S hS (yoneda.obj T) (isAlgebraicSpace_yoneda B S hS T)).obj _
     ((BigFppfOver.toScheme B S hS).obj T).presheaf
-    ((BigFppfOver.toScheme B S hS).obj T).ringCatSheaf.2 (zariskiReadingFunctor T)
+    ((BigFppfOver.toScheme B S hS).obj T).ringCatSheaf.property (zariskiReadingFunctor T)
     (P := fun M => M.IsQuasicoherentOnSite)
     (fun M hM => isQuasicoherentOnSite_of_isInvertible B S hS (yonedaSpace B S hS T) M
       ((Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).mp hM))
@@ -289,12 +290,12 @@ quasi-coherent modules and reflects their isomorphisms. -/
 theorem isInvertibleModule_zariskiAssociated (L : ((BigFppfOver.toScheme B S hS).obj T).Modules)
     (hL : AlgebraicGeometry.SheafOfModules.IsInvertible
       ((BigFppfOver.toScheme B S hS).obj T).presheaf
-      ((BigFppfOver.toScheme B S hS).obj T).ringCatSheaf.2 L) :
+      ((BigFppfOver.toScheme B S hS).obj T).ringCatSheaf.property L) :
     IsInvertibleModule (yonedaSpace B S hS T) ((zariskiAssociatedFunctor T).obj L) := by
   obtain ⟨M, ⟨e⟩⟩ := (Stacks.SheafOfModules.isInvertible_iff_exists_tensor_iso_unit L).1
     ((Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).mpr hL)
   have hMs : Stacks.SheafOfModules.IsInvertible ((BigFppfOver.toScheme B S hS).obj T).presheaf
-      ((BigFppfOver.toScheme B S hS).obj T).ringCatSheaf.2 M :=
+      ((BigFppfOver.toScheme B S hS).obj T).ringCatSheaf.property M :=
     (Stacks.SheafOfModules.isInvertible_iff_exists_tensor_iso_unit M).2
       ⟨L, ⟨Stacks.SheafOfModules.tensorSheafBraiding _ _ M L ≪≫ e⟩⟩
   have hLq : L.IsQuasicoherent := @Stacks.Divisors.isQuasicoherent_of_isInvertible _ L hL

@@ -58,7 +58,7 @@ section Reading
 
 attribute [local implicit_reducible] AlgebraicGeometry.Space.smallEtaleRingedSite
 
-variable {E F : Modules.{u, u} B S hS X.1 X.2} (q : E ⟶ F)
+variable {E F : Modules.{u, u} B S hS X.obj X.property} (q : E ⟶ F)
 
 /-- The reading `q_ψ : ℰ_ψ ⟶ ℱ_ψ` of a morphism of modules on a scheme over `X`. -/
 abbrev moduleReadingMap {T : BigFppfOver B S hS} (ψ : representedAlgebraicSpace B S hS T ⟶ X) :
@@ -70,8 +70,9 @@ abbrev moduleReadingMap {T : BigFppfOver B S hS} (ψ : representedAlgebraicSpace
 
 /-- Reading a module on a represented space on its scheme, as a functor. -/
 abbrev readingFunctor (T : BigFppfOver B S hS) :
-    Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).1
-        (representedAlgebraicSpace B S hS T).2 ⥤ ((BigFppfOver.toScheme B S hS).obj T).Modules :=
+    Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).obj
+        (representedAlgebraicSpace B S hS T).property ⥤ ((BigFppfOver.toScheme B S hS).obj
+            T).Modules :=
   (representedSmallEtaleModuleEquivalence B S hS T).inverse ⋙
     _root_.AlgebraicGeometry.SmallEtale.restrictModule (associatedBigEtaleSite B)
       ((BigFppfOver.toScheme B S hS).obj T) T.left.property
@@ -79,8 +80,8 @@ abbrev readingFunctor (T : BigFppfOver B S hS) :
 /-- On morphisms, `readingFunctor T` is the inverse of the small étale module equivalence
 followed by restriction of modules to the scheme of `T`. -/
 theorem readingFunctor_map {T : BigFppfOver B S hS}
-    {M N : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).1
-      (representedAlgebraicSpace B S hS T).2} (x : M ⟶ N) :
+    {M N : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).obj
+      (representedAlgebraicSpace B S hS T).property} (x : M ⟶ N) :
     (readingFunctor T).map x =
       (_root_.AlgebraicGeometry.SmallEtale.restrictModule (associatedBigEtaleSite B)
         ((BigFppfOver.toScheme B S hS).obj T) T.left.property).map
@@ -130,7 +131,8 @@ theorem schemeReadingPullbackIso_naturality (hE : E.IsQuasicoherentOnSite)
 along an étale morphism is exact (Stacks 03LV), and the restriction from the small étale site of
 a scheme to its small Zariski site is right exact on sequences with quasi-coherent kernel
 (Stacks 06VE). -/
-theorem epi_moduleReadingMap {L : Modules.{u, u} B S hS X.1 X.2} (i : L ⟶ E) (hiq : i ≫ q = 0)
+theorem epi_moduleReadingMap {L : Modules.{u, u} B S hS X.obj X.property} (i : L ⟶
+    E) (hiq : i ≫ q = 0)
     (hC : (ShortComplex.mk i q hiq).ShortExact) (hL : L.IsQuasicoherentOnSite)
     {T : BigFppfOver B S hS} (ψ : representedAlgebraicSpace B S hS T ⟶ X)
     (hψ : IsEtale B S hS ψ.hom) : Epi (moduleReadingMap q ψ) := by
@@ -138,9 +140,9 @@ theorem epi_moduleReadingMap {L : Modules.{u, u} B S hS X.1 X.2} (i : L ⟶ E) (
       (_root_.AlgebraicGeometry.SmallEtale.structureSheaf (associatedBigEtaleSite B)
         ((BigFppfOver.toScheme B S hS).obj T) T.left.property)) :=
     Preadditive.preadditiveHasZeroMorphisms
-  have hex : exactFunctor (Modules.{u, u} B S hS X.1 X.2)
-      (Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).1
-        (representedAlgebraicSpace B S hS T).2) (modulePullback B S hS ψ) :=
+  have hex : exactFunctor (Modules.{u, u} B S hS X.obj X.property)
+      (Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).obj
+        (representedAlgebraicSpace B S hS T).property) (modulePullback B S hS ψ) :=
     modulePullback_exact B S hS ψ hψ
   obtain ⟨_, _⟩ := (exactFunctor_iff _).mp hex
   have h₁ : ((ShortComplex.mk i q hiq).map (modulePullback B S hS ψ)).ShortExact :=
@@ -167,19 +169,20 @@ end Reading
 
 section Charts
 
-variable {E F : Modules.{u, u} B S hS X.1 X.2} [hE : E.IsQuasicoherentOnSite]
+variable {E F : Modules.{u, u} B S hS X.obj X.property} [hE : E.IsQuasicoherentOnSite]
   [hF : F.IsQuasicoherentOnSite] (q : E ⟶ F)
 
 /-- The reading `q_V : ℰ_V ⟶ ℱ_V` of a morphism of modules over an étale chart. -/
-abbrev chartModuleMap (V : SmallEtale B S hS X.1) : chartBundleModule E V ⟶ chartBundleModule F V :=
+abbrev chartModuleMap (V : SmallEtale B S hS
+    X.obj) : chartBundleModule E V ⟶ chartBundleModule F V :=
   moduleReadingMap q (chartToSpace B S hS X V)
 
 /-- **The readings over charts commute with the identifications along morphisms of charts.** -/
-theorem chartModuleMap_comp_chartModuleIso_hom {V V' : SmallEtale B S hS X.1} (h : V' ⟶ V) :
+theorem chartModuleMap_comp_chartModuleIso_hom {V V' : SmallEtale B S hS X.obj} (h : V' ⟶ V) :
     chartModuleMap q V' ≫ (chartBundleModuleIso F h).hom =
       (chartBundleModuleIso E h).hom ≫ (Scheme.Modules.pullback (chartSchemeMap h)).map
         (chartModuleMap q V) := by
-  have key := schemeReadingPullbackIso_naturality q hE hF ((SmallEtale.toOver B S hS X.1).map h)
+  have key := schemeReadingPullbackIso_naturality q hE hF ((SmallEtale.toOver B S hS X.obj).map h)
     (representedSpaceMap_toOver_map_comp_chartToSpace h)
   rw [chartBundleModuleIso, chartBundleModuleIso, Iso.symm_hom, Iso.symm_hom, Iso.eq_inv_comp,
     ← Category.assoc, ← key, Category.assoc, Iso.hom_inv_id, Category.comp_id]
@@ -187,9 +190,10 @@ theorem chartModuleMap_comp_chartModuleIso_hom {V V' : SmallEtale B S hS X.1} (h
 
 omit hE hF in
 /-- The reading over a chart of a surjection with quasi-coherent kernel is a surjection. -/
-theorem epi_chartModuleMap {L : Modules.{u, u} B S hS X.1 X.2} (i : L ⟶ E) (hiq : i ≫ q = 0)
+theorem epi_chartModuleMap {L : Modules.{u, u} B S hS X.obj X.property} (i : L ⟶
+    E) (hiq : i ≫ q = 0)
     (hC : (ShortComplex.mk i q hiq).ShortExact) (hL : L.IsQuasicoherentOnSite)
-    (V : SmallEtale B S hS X.1) : Epi (chartModuleMap q V) :=
+    (V : SmallEtale B S hS X.obj) : Epi (chartModuleMap q V) :=
   epi_moduleReadingMap q i hiq hC hL _ (isEtale_chartToSpace B S hS X V)
 
 end Charts
@@ -210,14 +214,14 @@ private theorem embedding_naturality_shape {C : Type*} [Category C]
   rw [Category.assoc, Category.assoc, hE', ← Category.assoc eF', hemb, Category.assoc βF,
     ← Category.assoc PF'.inv, ← hF, Category.assoc]
 
-variable {E F : Modules.{u, u} B S hS X.1 X.2} [hE : E.IsQuasicoherentOnSite]
+variable {E F : Modules.{u, u} B S hS X.obj X.property} [hE : E.IsQuasicoherentOnSite]
   [hF : F.IsQuasicoherentOnSite] (hfreeE : SheafOfModules.IsFiniteLocallyFreeOnSite E)
   (hfreeF : SheafOfModules.IsFiniteLocallyFreeOnSite F) (q : E ⟶ F)
-  (hq : ∀ V : SmallEtale B S hS X.1, Epi (chartModuleMap q V))
+  (hq : ∀ V : SmallEtale B S hS X.obj, Epi (chartModuleMap q V))
 
 /-- **The closed immersion `𝐏(ℱ_V) ⟶ 𝐏(ℰ_V)` over a chart**, induced by the surjection
 `q_V : ℰ_V ⟶ ℱ_V`. -/
-def chartBundleEmbedding (V : SmallEtale B S hS X.1) : chartBundle F V ⟶ chartBundle E V :=
+def chartBundleEmbedding (V : SmallEtale B S hS X.obj) : chartBundle F V ⟶ chartBundle E V :=
   haveI := isFiniteLocallyFree_chartBundleModule E hfreeE V
   haveI := isFiniteLocallyFree_chartBundleModule F hfreeF V
   haveI := hq V
@@ -226,7 +230,7 @@ def chartBundleEmbedding (V : SmallEtale B S hS X.1) : chartBundle F V ⟶ chart
       (Stacks.RelativeProj.bundlePresentationIso (chartBundleModule E V)).hom
 
 /-- The closed immersion lies over the chart. -/
-theorem chartBundleEmbedding_comp_toChart (V : SmallEtale B S hS X.1) :
+theorem chartBundleEmbedding_comp_toChart (V : SmallEtale B S hS X.obj) :
     chartBundleEmbedding hfreeE hfreeF q hq V ≫ chartBundleToChart E V =
       chartBundleToChart F V := by
   have := isFiniteLocallyFree_chartBundleModule E hfreeE V
@@ -242,7 +246,7 @@ theorem chartBundleEmbedding_comp_toChart (V : SmallEtale B S hS X.1) :
 
 /-- The closed immersions over the charts commute with the base-change morphisms between
 charts. -/
-theorem chartBundleMap_comp_chartBundleEmbedding {V V' : SmallEtale B S hS X.1} (h : V' ⟶ V) :
+theorem chartBundleMap_comp_chartBundleEmbedding {V V' : SmallEtale B S hS X.obj} (h : V' ⟶ V) :
     chartBundleMap F h ≫ chartBundleEmbedding hfreeE hfreeF q hq V =
       chartBundleEmbedding hfreeE hfreeF q hq V' ≫ chartBundleMap E h := by
   have := isFiniteLocallyFree_chartBundleModule E hfreeE

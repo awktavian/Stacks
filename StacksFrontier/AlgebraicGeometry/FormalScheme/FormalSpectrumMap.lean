@@ -74,16 +74,16 @@ theorem exists_isCompact_opens_subset {X : Type u} [TopologicalSpace X] [Prespec
     {K : Set X} {U : Opens X} (hK : IsCompact K) (hKU : K ⊆ (U : Set X)) :
     ∃ V : Opens X, IsCompact (V : Set X) ∧ V ≤ U ∧ K ⊆ (V : Set X) := by
   classical
-  have hcover : K ⊆ ⋃ V : {V : Opens X // IsCompact (V : Set X) ∧ V ≤ U}, (V.1 : Set X) := by
+  have hcover : K ⊆ ⋃ V : {V : Opens X // IsCompact (V : Set X) ∧ V ≤ U}, (V.val : Set X) := by
     intro point hpoint
     obtain ⟨small, ⟨hopen, hcompact⟩, hpointSmall, hsmall⟩ :=
       PrespectralSpace.isTopologicalBasis.exists_subset_of_mem_open (hKU hpoint) U.isOpen
     exact Set.mem_iUnion.2 ⟨⟨⟨small, hopen⟩, hcompact, hsmall⟩, hpointSmall⟩
   obtain ⟨finiteCover, hfiniteCover⟩ := hK.elim_finite_subcover
-    (fun V : {V : Opens X // IsCompact (V : Set X) ∧ V ≤ U} => (V.1 : Set X))
-    (fun V => V.1.isOpen) hcover
-  refine ⟨⨆ V ∈ finiteCover, V.1, ?_, iSup₂_le fun V _ => V.2.2, ?_⟩
-  · simpa only [Opens.coe_iSup] using finiteCover.isCompact_biUnion fun V _ => V.2.1
+    (fun V : {V : Opens X // IsCompact (V : Set X) ∧ V ≤ U} => (V.val : Set X))
+    (fun V => V.val.isOpen) hcover
+  refine ⟨⨆ V ∈ finiteCover, V.val, ?_, iSup₂_le fun V _ => V.property.2, ?_⟩
+  · simpa only [Opens.coe_iSup] using finiteCover.isCompact_biUnion fun V _ => V.property.1
   · intro point hpoint
     obtain ⟨V, hV⟩ := Set.mem_iUnion.1 (hfiniteCover hpoint)
     obtain ⟨hmem, hpointV⟩ := Set.mem_iUnion.1 hV
@@ -165,24 +165,24 @@ theorem continuous_pseudoDiscrete_pushforward {Y Z : TopCat.{u}} [PrespectralSpa
       (α.app (op V)).hom := by
   refine continuous_iInf_rng.2 fun W => continuous_induced_rng.2 ?_
   obtain ⟨V', hV'compact, hV'le, hWV'⟩ := exists_isCompact_opens_subset
-    (W.2.1.image g.hom.continuous)
-    (show g.hom '' (W.1 : Set Y) ⊆ (V : Set Z) from
-      Set.image_subset_iff.2 fun _ hx => W.2.2 hx)
-  have hWle' : W.1 ≤ (Opens.map g).obj V' := fun x hx => hWV' ⟨x, hx, rfl⟩
-  have heq : (F.map (homOfLE W.2.2).op).hom.comp (α.app (op V)).hom
+    (W.property.1.image g.hom.continuous)
+    (show g.hom '' (W.val : Set Y) ⊆ (V : Set Z) from
+      Set.image_subset_iff.2 fun _ hx => W.property.2 hx)
+  have hWle' : W.val ≤ (Opens.map g).obj V' := fun x hx => hWV' ⟨x, hx, rfl⟩
+  have heq : (F.map (homOfLE W.property.2).op).hom.comp (α.app (op V)).hom
       = (F.map (homOfLE hWle').op).hom.comp
           ((α.app (op V')).hom.comp (G.map (homOfLE hV'le).op).hom) := by
     rw [← CommRingCat.hom_comp, ← CommRingCat.hom_comp, ← CommRingCat.hom_comp,
       α.naturality, Category.assoc]
-    show (α.app (op V) ≫ F.map _).hom = (α.app (op V) ≫ F.map _ ≫ F.map _).hom
+    change (α.app (op V) ≫ F.map _).hom = (α.app (op V) ≫ F.map _ ≫ F.map _).hom
     rw [← F.map_comp]
     congr 2
-  show Continuous[pseudoDiscreteTopology G V, ⊥]
-    ((F.map (homOfLE W.2.2).op).hom.comp (α.app (op V)).hom)
+  change Continuous[pseudoDiscreteTopology G V, ⊥]
+    ((F.map (homOfLE W.property.2).op).hom.comp (α.app (op V)).hom)
   rw [heq]
   let _ : TopologicalSpace (G.obj (op V)) := pseudoDiscreteTopology G V
   let _ : TopologicalSpace (G.obj (op V')) := ⊥
-  let _ : TopologicalSpace (F.obj (op W.1)) := ⊥
+  let _ : TopologicalSpace (F.obj (op W.val)) := ⊥
   exact (@continuous_of_discreteTopology _ ⊥ (discreteTopology_bot _) _ ⊥
     ((F.map (homOfLE hWle').op).hom.comp (α.app (op V')).hom)).comp
     (continuous_pseudoDiscreteTopology_restrict G hV'compact hV'le)
@@ -201,7 +201,7 @@ the map itself. -/
 @[simp]
 theorem pseudoDiscretePushforward_app_val {Y Z : TopCat.{u}} [PrespectralSpace Z] (g : Y ⟶ Z)
     {F : Y.Presheaf CommRingCat.{u}} {G : Z.Presheaf CommRingCat.{u}} (α : G ⟶ g _* F)
-    (V : (Opens Z)ᵒᵖ) : ((pseudoDiscretePushforward g α).app V).1 = (α.app V).hom := rfl
+    (V : (Opens Z)ᵒᵖ) : ((pseudoDiscretePushforward g α).app V).val = (α.app V).hom := rfl
 
 /-! ### The formal spectrum of a continuous ring map -/
 
@@ -213,18 +213,18 @@ variable (A : Type u) [CommRing A] [TopologicalSpace A] [IsTopologicalRing A]
 omit [IsTopologicalRing A] [IsTopologicalRing B] in
 /-- The preimage of an open prime under a continuous ring map is an open prime. -/
 theorem comap_mem_openPrimes {φ : A →+* B} (hφ : Continuous φ) (q : openPrimes B) :
-    PrimeSpectrum.comap φ q.1 ∈ openPrimes A :=
-  hφ.isOpen_preimage _ q.2
+    PrimeSpectrum.comap φ q.val ∈ openPrimes A :=
+  hφ.isOpen_preimage _ q.property
 
 /-- The map of spaces underlying `Spf φ`: an open prime `q` of `B` goes to the open prime
 `φ⁻¹(q)` of `A`, which is the restriction to the open primes of `Spec φ`. -/
 def spfMapBase {φ : A →+* B} (hφ : Continuous φ) : spfSpace B ⟶ spfSpace A :=
-  TopCat.ofHom ⟨fun q => ⟨PrimeSpectrum.comap φ q.1, comap_mem_openPrimes A B hφ q⟩,
-    ((PrimeSpectrum.continuous_comap φ).comp continuous_subtype_val).subtype_mk _⟩
+  TopCat.ofHom ⟨fun q => ⟨PrimeSpectrum.comap φ q.val, comap_mem_openPrimes A B hφ q⟩,
+    ((PrimeSpectrum.continuous_comap φ).comp continuous_subtypeVal).subtype_mk _⟩
 
 /-- On sections the transition map of the inverse system defining `𝒪_{Spf A}` is the comparison
 map of the structure sheaves of `Spec (A/I)` and `Spec (A/J)`. -/
-theorem spfTransition_app {I J : IdealsOfDefinition A} (h : I.1 ≤ J.1)
+theorem spfTransition_app {I J : IdealsOfDefinition A} (h : I.val ≤ J.val)
     (V : Opens (spfSpace A)) :
     ((spfTransition A h).app (op V)).hom
       = StructureSheaf.comap (Ideal.Quotient.factor h)
@@ -238,16 +238,16 @@ variable {φ : A →+* B} (hφ : Continuous φ)
 `Spec (B/J) → Spec (A/I)` induced by `φ`, pushed forward to `Spf A`. No transport is needed, the
 square of spectra over `Spf A` commuting definitionally. -/
 noncomputable def spfComponentMap (J : IdealsOfDefinition B) (I : IdealsOfDefinition A)
-    (hI : I.1 ≤ Ideal.comap φ J.1) :
+    (hI : I.val ≤ Ideal.comap φ J.val) :
     spfComponent A I ⟶ (spfMapBase A B hφ) _* spfComponent B J :=
-  Functor.whiskerLeft _ (Spec.map (CommRingCat.ofHom (Ideal.quotientMap J.1 φ hI))).c
+  Functor.whiskerLeft _ (Spec.map (CommRingCat.ofHom (Ideal.quotientMap J.val φ hI))).c
 
 /-- On sections the induced map `𝒪^A_I → (Spf φ)_* 𝒪^B_J` is the comparison map of the structure
 sheaves of `Spec (A/I)` and `Spec (B/J)`. -/
 theorem spfComponentMap_app (J : IdealsOfDefinition B) (I : IdealsOfDefinition A)
-    (hI : I.1 ≤ Ideal.comap φ J.1) (V : Opens (spfSpace A)) :
+    (hI : I.val ≤ Ideal.comap φ J.val) (V : Opens (spfSpace A)) :
     ((spfComponentMap A B hφ J I hI).app (op V)).hom
-      = StructureSheaf.comap (Ideal.quotientMap J.1 φ hI)
+      = StructureSheaf.comap (Ideal.quotientMap J.val φ hI)
           ((Opens.map (spfOfQuotient A I)).obj V)
           ((Opens.map (spfOfQuotient B J)).obj ((Opens.map (spfMapBase A B hφ)).obj V))
           (fun _ hx => hx) := rfl
@@ -256,17 +256,17 @@ theorem spfComponentMap_app (J : IdealsOfDefinition B) (I : IdealsOfDefinition A
 `A`: shrinking the ideal of definition of `A` and then mapping to `𝒪^B_J` is mapping to `𝒪^B_J`
 directly. -/
 theorem spfTransition_comp_spfComponentMap (J : IdealsOfDefinition B)
-    {I I' : IdealsOfDefinition A} (h : I.1 ≤ I'.1) (hI' : I'.1 ≤ Ideal.comap φ J.1) :
+    {I I' : IdealsOfDefinition A} (h : I.val ≤ I'.val) (hI' : I'.val ≤ Ideal.comap φ J.val) :
     spfTransition A h ≫ spfComponentMap A B hφ J I' hI'
       = spfComponentMap A B hφ J I (h.trans hI') := by
   refine NatTrans.ext (funext fun V => CommRingCat.hom_ext ?_)
-  exact (comap_eq_comp_comap (Ideal.quotientMap_comp_factor J.1 φ h hI') ..).symm
+  exact (comap_eq_comp_comap (Ideal.quotientMap_comp_factor J.val φ h hI') ..).symm
 
 /-- The induced maps of sheaves are compatible with the transition maps of the inverse system of
 `B`: mapping to `𝒪^B_J` and then enlarging the ideal of definition of `B` is mapping to
 `𝒪^B_{J'}` directly. -/
 theorem spfComponentMap_comp_spfTransition (I : IdealsOfDefinition A)
-    {J J' : IdealsOfDefinition B} (hI : I.1 ≤ Ideal.comap φ J.1) (h : J.1 ≤ J'.1) :
+    {J J' : IdealsOfDefinition B} (hI : I.val ≤ Ideal.comap φ J.val) (h : J.val ≤ J'.val) :
     spfComponentMap A B hφ J I hI ≫
         Functor.whiskerLeft (Opens.map (spfMapBase A B hφ)).op (spfTransition B h)
       = spfComponentMap A B hφ J' I (hI.trans (Ideal.comap_mono h)) := by
@@ -276,8 +276,8 @@ theorem spfComponentMap_comp_spfTransition (I : IdealsOfDefinition A)
 /-- The pseudo-discretised form of `AlgebraicGeometry.spfTransition_comp_spfComponentMap`:
 shrinking the ideal of definition of `A` before mapping to `𝒪^B_J` changes nothing. -/
 theorem pseudoDiscretePushforward_spfComponentMap_comp [PrespectralSpace (spfSpace A)]
-    (J : IdealsOfDefinition B) {I I' : IdealsOfDefinition A} (h : I.1 ≤ I'.1)
-    (hI' : I'.1 ≤ Ideal.comap φ J.1) :
+    (J : IdealsOfDefinition B) {I I' : IdealsOfDefinition A} (h : I.val ≤ I'.val)
+    (hI' : I'.val ≤ Ideal.comap φ J.val) :
     (spfDiagram A ⋙ pseudoDiscreteFunctor).map (homOfLE h) ≫
         pseudoDiscretePushforward (spfMapBase A B hφ) (spfComponentMap A B hφ J I' hI')
       = pseudoDiscretePushforward (spfMapBase A B hφ)
@@ -292,13 +292,13 @@ variable (I₀ : IdealsOfDefinition A)
 the canonical choice, once `I₀` is fixed, of an ideal of definition of `A` contained in
 `φ⁻¹(J)`. -/
 def spfPullbackIdeal (J : IdealsOfDefinition B) : IdealsOfDefinition A :=
-  ⟨I₀.1 ⊓ Ideal.comap φ J.1,
-    TopologicalRing.isIdealOfDefinition_inf_comap hφ I₀.2 J.2.1⟩
+  ⟨I₀.val ⊓ Ideal.comap φ J.val,
+    TopologicalRing.isIdealOfDefinition_inf_comap hφ I₀.property J.property.1⟩
 
 omit [IsTopologicalRing A] [IsTopologicalRing B] in
 /-- The ideal of definition `I₀ ⊓ φ⁻¹(J)` is contained in `φ⁻¹(J)`. -/
 theorem spfPullbackIdeal_le (J : IdealsOfDefinition B) :
-    (spfPullbackIdeal A B hφ I₀ J).1 ≤ Ideal.comap φ J.1 := inf_le_right
+    (spfPullbackIdeal A B hφ I₀ J).val ≤ Ideal.comap φ J.val := inf_le_right
 
 omit [IsTopologicalRing A] [IsTopologicalRing B] in
 /-- Enlarging the ideal of definition of `B` enlarges `I₀ ⊓ φ⁻¹(J)`, so the choice is monotone
@@ -370,10 +370,10 @@ theorem spfLimitMap_eq (I₀ I₀' : IdealsOfDefinition A) :
   let := prespectralSpace_spfSpace_of_isWeaklyPreAdmissible A
     (isWeaklyPreAdmissible_of_isPreAdmissible hA)
   refine limit.hom_ext fun J => ?_
-  let K : IdealsOfDefinition A := ⟨(spfPullbackIdeal A B hφ I₀ J).1 ⊓
-    (spfPullbackIdeal A B hφ I₀' J).1,
-    (spfPullbackIdeal A B hφ I₀ J).2.inf (spfPullbackIdeal A B hφ I₀' J).2⟩
-  have step (I₁ : IdealsOfDefinition A) (hK : K.1 ≤ (spfPullbackIdeal A B hφ I₁ J).1) :
+  let K : IdealsOfDefinition A := ⟨(spfPullbackIdeal A B hφ I₀ J).val ⊓
+    (spfPullbackIdeal A B hφ I₀' J).val,
+    (spfPullbackIdeal A B hφ I₀ J).property.inf (spfPullbackIdeal A B hφ I₀' J).property⟩
+  have step (I₁ : IdealsOfDefinition A) (hK : K.val ≤ (spfPullbackIdeal A B hφ I₁ J).val) :
       spfLimitMap A B hφ I₁ hA ≫ limit.π ((spfDiagram B ⋙ pseudoDiscreteFunctor) ⋙
           TopCat.Presheaf.pushforward TopCommRingCat.{u} (spfMapBase A B hφ)) J
         = limit.π (spfDiagram A ⋙ pseudoDiscreteFunctor) K
@@ -392,7 +392,7 @@ theorem spfLimitMap_eq (I₀ I₀' : IdealsOfDefinition A) :
 `I₀` of `A`. -/
 theorem spfMapC_eq (I₀ I₀' : IdealsOfDefinition A) :
     spfMapC A B hφ I₀ hA = spfMapC A B hφ I₀' hA := by
-  show spfLimitMap A B hφ I₀ hA ≫ _ = spfLimitMap A B hφ I₀' hA ≫ _
+  change spfLimitMap A B hφ I₀ hA ≫ _ = spfLimitMap A B hφ I₀' hA ≫ _
   rw [spfLimitMap_eq A B hφ hA I₀ I₀']
 
 /-- `Spf φ` does not depend on the chosen ideal of definition `I₀` of `A`, so it is canonically

@@ -59,7 +59,7 @@ public theorem range_idealTensorToSmul :
   · intro y hy
     obtain ⟨ξ, rfl⟩ := hy
     induction ξ using TensorProduct.inductionOn with
-    | tmul x m => exact Submodule.smul_mem_smul x.2 Submodule.mem_top
+    | tmul x m => exact Submodule.smul_mem_smul x.property Submodule.mem_top
     | add p q hp hq => rw [map_add]; exact Submodule.add_mem _ hp hq
   · rw [Submodule.smul_le]
     intro a ha m _

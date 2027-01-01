@@ -262,7 +262,7 @@ noncomputable abbrev baseObj : BigFppfOver B (Spec (.of k)) hS := Over.mk (𝟙 
 /-- The zero section of the affine line over `k`. -/
 noncomputable abbrev zeroSection : baseObj k B hS ⟶ lineObj k B hS := linePoint k B hS _ 0
 
-omit [HasSheafify (BigFppfOver.topology B (Spec (.of k)) hS) (Type u)] in
+omit [CharZero k] [HasSheafify (BigFppfOver.topology B (Spec (.of k)) hS) (Type u)] in
 /-- The zero section of the affine line over a field is not smooth: it pulls the coordinate,
 a nonzerodivisor of the ring of functions on the line, back to zero, so the field is not flat
 over that ring. -/
@@ -299,8 +299,8 @@ theorem not_smooth_zeroSection :
   have hc : _root_.IsRegular c := by
     have hX : _root_.IsRegular (ψ c) := hψc ▸ MvPolynomial.isRegular_X
     constructor <;> intro a b hab <;> apply hψinj
-    · exact hX.1 (by simpa only [map_mul] using congrArg ψ hab)
-    · exact hX.2 (by simpa only [map_mul] using congrArg ψ hab)
+    · exact hX.left (by simpa only [map_mul] using congrArg ψ hab)
+    · exact hX.right (by simpa only [map_mul] using congrArg ψ hab)
   have hreg := Module.Flat.isSMulRegular_of_isRegular (M := Γ(Spec (.of k), ⊤)) hc
   have hz : z.appTop c = 0 := linePoint_appTop_coord k B hS (baseObj k B hS) 0
   have h10 : (1 : Γ(Spec (.of k), ⊤)) = 0 :=

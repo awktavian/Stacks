@@ -134,7 +134,7 @@ the nose, so the two outer factors of
 the middle one is restriction along the comparison of the chart base changes. -/
 theorem smallBaseChange_pushforward_comparisonTypeU_inv_app_apply (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom)
-    (H : Sheaf (SpacesEtale.topology B S hS X) (Type u)) (V : SmallEtale B S hS Y.1)
+    (H : Sheaf (SpacesEtale.topology B S hS X) (Type u)) (V : SmallEtale B S hS Y.obj)
     (a : ((comparisonFunctor B S hS Y ⋙ (spacesBaseChange B S hS f).functor).op ⋙ H.obj).obj
       (op V)) :
     letI := isContinuous_smallBaseChange B S hS f hf
@@ -150,9 +150,9 @@ composite it was chosen over: the geometric comparison of Stacks 03G2, part (1),
 inverse of the chart-base-change comparison of Stacks 03G2, part (4). -/
 private theorem representable_hom_app_restriction (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom)
-    (H : Sheaf (SpacesEtale.topology B S hS X) (Type u)) (V : SmallEtale B S hS Y.1)
+    (H : Sheaf (SpacesEtale.topology B S hS X) (Type u)) (V : SmallEtale B S hS Y.obj)
     (a : ((smallEtaleDirectImage B S hS f ⋙
-      Sheaf.sectionsFunctor (SmallEtale.topology B S hS Y.1) (op V)).obj
+      Sheaf.sectionsFunctor (SmallEtale.topology B S hS Y.obj) (op V)).obj
       ((smallEtaleComparisonRestriction B S hS X).obj H))) :
     letI := isContinuous_smallBaseChange B S hS f hf
     ((smallEtaleRingedToposHom_representable B S hS f hf).hom.app
@@ -187,9 +187,9 @@ naturality of the comparison and by
 restricted one. -/
 theorem directImageChartProjection_smallEtaleRingedToposHom_representable (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom)
-    (F : Sheaf (SmallEtale.topology B S hS X.1) (Type u)) (V : SmallEtale B S hS Y.1)
+    (F : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) (V : SmallEtale B S hS Y.obj)
     (a : ((smallEtaleDirectImage B S hS f ⋙
-      Sheaf.sectionsFunctor (SmallEtale.topology B S hS Y.1) (op V)).obj F)) :
+      Sheaf.sectionsFunctor (SmallEtale.topology B S hS Y.obj) (op V)).obj F)) :
     letI := isContinuous_smallBaseChange B S hS f hf
     ((smallEtaleRingedToposHom_representable B S hS f hf).hom.app F).hom.app (op V) a =
       (directImageChartProjection B S hS f V (chartBaseChangeArrow B S hS f hf V)).app F a := by
@@ -223,7 +223,7 @@ at the structure sheaf. -/
 theorem sheafCompose_smallEtaleRingedToposHom_representableRing (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom) :
     letI := isContinuous_smallBaseChange B S hS f hf
-    (sheafCompose (SmallEtale.topology B S hS Y.1)
+    (sheafCompose (SmallEtale.topology B S hS Y.obj)
           (forget₂ CommRingCat.{u} RingCat.{u})).map
         ((smallEtaleRingedToposHom_representableRing B S hS f hf).hom.app
           (smallEtaleRingedTopos B S hS X).O) =
@@ -262,8 +262,8 @@ theorem fSharp_comp_smallEtaleRingedToposHom_representableRing (f : X ⟶ Y)
       cartesianProjectionSharpCommRing B S hS f hf := by
   let := isContinuous_smallBaseChange B S hS f hf
   have := (fullyFaithfulForgetCommRingSheaf.{u, u, u + 1}
-    (SmallEtale.topology B S hS Y.1)).faithful
-  apply Functor.map_injective (sheafCompose (SmallEtale.topology B S hS Y.1)
+    (SmallEtale.topology B S hS Y.obj)).faithful
+  apply Functor.map_injective (sheafCompose (SmallEtale.topology B S hS Y.obj)
     (forget₂ CommRingCat.{u} RingCat.{u}))
   rw [Functor.map_comp, sheafCompose_smallEtaleRingedToposHom_representableRing,
     forgetCommRingSheaf_map_fSharp, sheafCompose_cartesianProjectionSharpCommRing]
@@ -280,16 +280,16 @@ This is the reading at `V` of
 `AlgebraicGeometry.Space.fSharp_comp_smallEtaleRingedToposHom_representableRing`. -/
 theorem fSharp_app_comp_pushforwardAlgebraSectionsIso {Xx : AlgebraicSpaces B S hS}
     (Yy : Over Xx) (hY : yoneda.relativelyRepresentable Yy.hom.hom)
-    (V : SmallEtale B S hS Xx.1) :
+    (V : SmallEtale B S hS Xx.obj) :
     (smallEtaleRingedToposHom B S hS Yy.hom).fSharp.hom.app (op V) ≫
         (pushforwardAlgebraSectionsIso B S hS Yy hY V).hom =
-      ((BigFppfOver.toScheme B S hS).map (hY.snd V.1.hom)).appTop := by
+      ((BigFppfOver.toScheme B S hS).map (hY.snd V.obj.hom)).appTop := by
   let := isContinuous_smallBaseChange B S hS Yy.hom hY
   exact NatTrans.congr_app
     (congrArg (fun m : (smallEtaleRingedTopos B S hS Xx).O ⟶
         ((smallBaseChange B S hS Yy.hom hY).sheafPushforwardContinuous CommRingCat.{u}
-          (SmallEtale.topology B S hS Xx.1)
-          (SmallEtale.topology B S hS Yy.left.1)).obj
+          (SmallEtale.topology B S hS Xx.obj)
+          (SmallEtale.topology B S hS Yy.left.obj)).obj
         (smallEtaleRingedTopos B S hS Yy.left).O => m.hom)
       (fSharp_comp_smallEtaleRingedToposHom_representableRing B S hS Yy.hom hY)) (op V)
 

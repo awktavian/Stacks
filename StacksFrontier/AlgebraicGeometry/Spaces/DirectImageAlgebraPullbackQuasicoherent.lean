@@ -90,13 +90,9 @@ tag, `AlgebraicGeometry.Space.isQuasicoherentOnSite_restrictScalars_structureSha
 
 ### The abelian structure of `𝒜`-modules
 
-`Stacks.Cohomology.SiteModules.moduleSheavesAbelian` is the instance instance search finds for
-`Abelian (SheafOfModules.{u} 𝒜)`, and it does not apply: it asks for a module universe at least
-the universe of the objects of the site, which on the small étale site is one above the universe
-of the coefficient rings.  It is removed in this file, and the abelian structure is supplied as
-`SheafOfModules.instAbelian`, which needs only the sheafification conditions that the small étale
-site has at the universe of the coefficient rings.  Without that the kernel and the cokernel of a
-morphism of `𝒜`-modules do not elaborate.
+The abelian structure is Mathlib's `SheafOfModules.instAbelian`, which needs only the
+sheafification conditions that the small étale site has at the universe of the coefficient rings.
+Without those the kernel and the cokernel of a morphism of `𝒜`-modules do not elaborate.
 
 ## References
 
@@ -110,6 +106,11 @@ morphism of `𝒜`-modules do not elaborate.
 * [Stacks Project, Tag 07U8](https://stacks.math.columbia.edu/tag/07U8)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
@@ -120,9 +121,6 @@ noncomputable section
 
 namespace AlgebraicGeometry.Space
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
 
@@ -130,7 +128,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 `𝒜 = f_*𝒪_Y`: the functor `𝒢 ↦ 𝒜 ⊗_{𝒪_X} 𝒢` from `𝒪_X`-modules to `𝒜`-modules on the small
 étale site of `X`. -/
 noncomputable abbrev directImageAlgebraExtendScalars :
-    Modules.{u, u} B S hS X.1 X.2 ⥤
+    Modules.{u, u} B S hS X.obj X.property ⥤
       SheafOfModules.{u} (structureRingSheafDirectImage B S hS f) :=
   Stacks.NoncommChangeOfRings.Sheaf.extendScalars.{u} (structureSharp B S hS f)
 
@@ -138,7 +136,7 @@ noncomputable abbrev directImageAlgebraExtendScalars :
 `𝒜`-module read as an `𝒪_X`-module. -/
 noncomputable abbrev directImageAlgebraRestrictScalars :
     SheafOfModules.{u} (structureRingSheafDirectImage B S hS f) ⥤
-      Modules.{u, u} B S hS X.1 X.2 :=
+      Modules.{u, u} B S hS X.obj X.property :=
   SheafOfModules.restrictScalars.{u} (structureSharp B S hS f)
 
 /-- **Stacks 03CZ at the structure map `f♯ : 𝒪_X ⟶ 𝒜`**: extension of scalars along `f♯` is left
@@ -170,7 +168,7 @@ it is the pullback of that module by
 `AlgebraicGeometry.Space.directImageAlgebraPullbackExtendScalarsIso`, and the pullback of a
 quasi-coherent module is quasi-coherent. -/
 theorem isQuasicoherentOnSite_directImageAlgebraPullback_extendScalars
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite) :
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : F.IsQuasicoherentOnSite) :
     ((directImageAlgebraPullback B S hS f).obj
       ((directImageAlgebraExtendScalars B S hS f).obj F)).IsQuasicoherentOnSite :=
   (SheafOfModules.isQuasicoherentOnSite _).prop_of_iso
@@ -198,7 +196,7 @@ preserves quasi-coherence**, as a statement: the single input of
 
 This is `𝒢 ↦ 𝒜 ⊗_{𝒪_X} 𝒢` preserving quasi-coherence. -/
 def ExtendScalarsPreservesQuasicoherence : Prop :=
-  ∀ F : Modules.{u, u} B S hS X.1 X.2, F.IsQuasicoherentOnSite →
+  ∀ F : Modules.{u, u} B S hS X.obj X.property, F.IsQuasicoherentOnSite →
     ((directImageAlgebraRestrictScalars B S hS f).obj
       ((directImageAlgebraExtendScalars B S hS f).obj F)).IsQuasicoherentOnSite
 
@@ -233,14 +231,15 @@ theorem isQuasicoherentOnSite_directImageAlgebraPullback_of_extendScalars
   have hRsERsG := hE _ hRsG
   have hRsK : ((directImageAlgebraRestrictScalars B S hS f).obj
       (kernel ε)).IsQuasicoherentOnSite := by
-    have hker := (isQuasicoherentOnSite_kernel_and_cokernel B S hS X.1 X.2
+    have hker := (isQuasicoherentOnSite_kernel_and_cokernel B S hS X.obj X.property
       ((directImageAlgebraRestrictScalars B S hS f).map ε) hRsERsG hRsG).1
     exact (SheafOfModules.isQuasicoherentOnSite _).prop_of_iso
       (asIso (kernelComparison ε (directImageAlgebraRestrictScalars B S hS f))).symm hker
   set η := (directImageAlgebraExtendRestrictAdjunction B S hS f).counit.app (kernel ε)
   have hcoker := isCokernelEpiComp (Abelian.epiIsCokernelOfKernel _ (kernelIsKernel ε))
     (g := η) (h := η ≫ kernel.ι ε) rfl
-  have := isClosedUnderColimitsOfShape_quasicoherentSheaves_of_essentiallySmall B S hS Y.1 Y.2
+  have := isClosedUnderColimitsOfShape_quasicoherentSheaves_of_essentiallySmall B S hS Y.obj
+    Y.property
     WalkingParallelPair
   have hc := isColimitOfPreserves (directImageAlgebraPullback B S hS f) hcoker
   have : HasColimit (parallelPair (η ≫ kernel.ι ε) 0 ⋙ directImageAlgebraPullback B S hS f) :=
@@ -271,7 +270,7 @@ theorem affineDirectImageEquivalence_of_extendScalars_of_isIso_unit_counit
     (hunit : ∀ G : SheafOfModules.{u} (structureRingSheafDirectImage B S hS f),
       G.IsQuasicoherentOnSite →
         IsIso ((directImageAlgebraPullbackAdjunction B S hS f).unit.app G))
-    (hcounit : ∀ M : Modules.{u, u} B S hS Y.1 Y.2, M.IsQuasicoherentOnSite →
+    (hcounit : ∀ M : Modules.{u, u} B S hS Y.obj Y.property, M.IsQuasicoherentOnSite →
       IsIso ((directImageAlgebraPullbackAdjunction B S hS f).counit.app M)) :
     AffineDirectImageEquivalence B S hS f :=
   affineDirectImageEquivalence_of_isIso_unit_counit B S hS f

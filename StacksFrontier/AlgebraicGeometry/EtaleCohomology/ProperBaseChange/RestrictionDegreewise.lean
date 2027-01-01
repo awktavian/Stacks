@@ -1,6 +1,7 @@
 module
 
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.ProperBaseChange.RestrictionLongExactSequence
+public import Mathlib.CategoryTheory.Abelian.Exact
 
 /-!
 # Degreewise dévissage for surjectivity of the restriction map

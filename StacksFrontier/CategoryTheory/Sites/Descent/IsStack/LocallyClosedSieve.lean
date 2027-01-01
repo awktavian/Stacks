@@ -48,15 +48,15 @@ theorem mem_of_generate_ofArrows_arrows (J : GrothendieckTopology 𝒮) {U : �
 /-- If some object with property `P` admits a cartesian morphism to `x` over `f`, then the chosen
 pullback `f^* x` is isomorphic over the identity to an object with property `P`. -/
 theorem isoOverId_pullbackFiber (p : 𝒳 ⥤ 𝒮) (P : ObjectProperty 𝒳) [p.IsPreFibered]
-    {V U : 𝒮} (x : p.Fiber U) (f : V ⟶ U) {a : 𝒳} (ζ : a ⟶ x.1)
+    {V U : 𝒮} (x : p.Fiber U) (f : V ⟶ U) {a : 𝒳} (ζ : a ⟶ x.val)
     (hζ : p.IsCartesian f ζ) (hPa : P a) :
-    IsoOverId p P (pullbackFiber p x f).1 := by
+    IsoOverId p P (pullbackFiber p x f).val := by
   have : p.IsCartesian f ζ := hζ
-  have : p.IsCartesian f (IsPreFibered.pullbackMap x.2 f) :=
-    IsPreFibered.pullbackMap.IsCartesian x.2 f
-  refine ⟨a, hPa, IsCartesian.domainUniqueUpToIso p f ζ (IsPreFibered.pullbackMap x.2 f), ?_⟩
-  rw [show p.obj (pullbackFiber p x f).1 = V from (pullbackFiber p x f).2]
-  exact IsCartesian.domainUniqueUpToIso_inv_isHomLift p f ζ (IsPreFibered.pullbackMap x.2 f)
+  have : p.IsCartesian f (IsPreFibered.pullbackMap x.property f) :=
+    IsPreFibered.pullbackMap.IsCartesian x.property f
+  refine ⟨a, hPa, IsCartesian.domainUniqueUpToIso p f ζ (IsPreFibered.pullbackMap x.property f), ?_⟩
+  rw [show p.obj (pullbackFiber p x f).val = V from (pullbackFiber p x f).property]
+  exact IsCartesian.domainUniqueUpToIso_inv_isHomLift p f ζ (IsPreFibered.pullbackMap x.property f)
 
 /-- If `P` is locally closed and every chosen pullback of `x` along a covering sieve `R` is
 isomorphic over the identity to an object with property `P`, then so is `x`. -/
@@ -64,8 +64,8 @@ theorem isoOverId_of_locallyClosed (p : 𝒳 ⥤ 𝒮) [p.IsPreFibered]
     (P : ObjectProperty 𝒳) (J : GrothendieckTopology 𝒮)
     (h3 : LocallyClosed p P J) {U : 𝒮} {R : Sieve U} (hR : R ∈ J U) (x : p.Fiber U)
     (hpull : ∀ i : (Σ V : 𝒮, {f : V ⟶ U // R.arrows f}),
-      IsoOverId p P (pullbackFiber p x i.2.val).1) :
-    IsoOverId p P x.1 :=
+      IsoOverId p P (pullbackFiber p x i.2.val).val) :
+    IsoOverId p P x.val :=
   h3 (fun (i : Σ V : 𝒮, {f : V ⟶ U // R.arrows f}) => i.1)
     (fun (i : Σ V : 𝒮, {f : V ⟶ U // R.arrows f}) => i.2.val)
     (mem_of_generate_ofArrows_arrows J hR) x hpull

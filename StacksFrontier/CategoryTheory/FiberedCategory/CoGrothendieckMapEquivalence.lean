@@ -72,16 +72,6 @@ namespace CategoryTheory.Pseudofunctor.CoGrothendieck
 variable {𝒮 : Type u₁} [Category.{v₁} 𝒮]
   {F G : Pseudofunctor (LocallyDiscrete 𝒮ᵒᵖ) Cat.{v₂, u₂}}
 
-/-! ### Extensionality in the heterogeneous form -/
-
-/-- Two objects of `∫ᶜ F` with equal bases and heterogeneously equal fibres agree. -/
-theorem obj_ext_heq {x y : ∫ᶜ F} (hb : x.base = y.base) (hf : HEq x.fiber y.fiber) : x = y := by
-  obtain ⟨xb, xf⟩ := x
-  obtain ⟨yb, yf⟩ := y
-  obtain rfl : xb = yb := hb
-  obtain rfl : xf = yf := eq_of_heq hf
-  rfl
-
 /-- Two morphisms of `∫ᶜ F` with equal bases and heterogeneously equal fibres agree. This is
 `CategoryTheory.Pseudofunctor.CoGrothendieck.Hom.ext` with no `eqToHom` transport, which is the
 form to use when the two bases are definitionally equal. -/
@@ -188,7 +178,7 @@ theorem hasVerticalPreimages_map (α : F ⟶ G) (hiso : ∀ a, IsIso (α.app a))
   have := hiso { as := op y.base }
   have he : y = (map α).obj
       ⟨y.base, (inv (α.app { as := op y.base })).toFunctor.obj y.fiber⟩ :=
-    obj_ext_heq rfl (heq_of_eq (obj_inv_obj (α.app { as := op y.base }) y.fiber).symm)
+    CoGrothendieck.ext rfl (heq_of_eq (obj_inv_obj (α.app { as := op y.base }) y.fiber).symm)
   exact ⟨_, rfl, eqToIso he, IsHomLift.eqToHom_domain_lift_id he rfl⟩
 
 /-! ### The equivalence over the base -/

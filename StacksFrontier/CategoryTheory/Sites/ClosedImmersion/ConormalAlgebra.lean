@@ -203,8 +203,8 @@ sheaf `𝓘_Z ⊆ 𝒪_X` of Stacks 03MB. -/
   "the homogeneous pieces, as inverse images of the ideal powers, for a closed subspace",
   ega "IV 16.1.2" "I^n/I^{n+1} pieces"]
 noncomputable def conormalAlgebraPiece (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.1) (n : ℕ) :
-    Modules.{u, u} B S hS Z.1.toFunctor Z.2.1 :=
+    (Z : ClosedSubspaces B S hS X.obj) (n : ℕ) :
+    Modules.{u, u} B S hS Z.val.toFunctor Z.property.1 :=
   (modulePullback B S hS (subspaceInclusion B S hS X Z)).obj
     (idealPow (definingIdealSheaf B S hS X Z) n).toSheafOfModules
 
@@ -212,7 +212,7 @@ noncomputable def conormalAlgebraPiece (X : AlgebraicSpaces B S hS)
 defining ideal sheaf.  This is the defining equation, stated so that consumers may rewrite with
 it rather than unfold the definition. -/
 theorem conormalAlgebraPiece_eq (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.1) (n : ℕ) :
+    (Z : ClosedSubspaces B S hS X.obj) (n : ℕ) :
     conormalAlgebraPiece B S hS X Z n =
       (modulePullback B S hS (subspaceInclusion B S hS X Z)).obj
         (idealPow (definingIdealSheaf B S hS X Z) n).toSheafOfModules :=
@@ -222,14 +222,14 @@ theorem conormalAlgebraPiece_eq (X : AlgebraicSpaces B S hS)
 compatibility `𝒞_{Z/X, 1} = 𝒞_{Z/X}` of the source: the first power of the defining ideal
 sheaf is the ideal sheaf itself, so the two inverse images agree on the nose. -/
 theorem conormalAlgebraPiece_one (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.1) :
+    (Z : ClosedSubspaces B S hS X.obj) :
     conormalAlgebraPiece B S hS X Z 1 = conormalModule B S hS X Z :=
   rfl
 
 /-- The degree-zero piece of the conormal algebra is the inverse image of the whole structure
 sheaf of `X`, which is the structure sheaf of `Z`. -/
 theorem conormalAlgebraPiece_zero (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.1) :
+    (Z : ClosedSubspaces B S hS X.obj) :
     conormalAlgebraPiece B S hS X Z 0 =
       (modulePullback B S hS (subspaceInclusion B S hS X Z)).obj
         (⊤ : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule).toSheafOfModules :=
@@ -238,7 +238,7 @@ theorem conormalAlgebraPiece_zero (X : AlgebraicSpaces B S hS)
 /-- The pieces of the conormal algebra decrease along the inclusions of the ideal powers: the
 inverse image of the inclusion `𝓘^{n+1} ⟶ 𝓘^n`. -/
 noncomputable def conormalAlgebraPieceSuccHom (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.1) (n : ℕ) :
+    (Z : ClosedSubspaces B S hS X.obj) (n : ℕ) :
     conormalAlgebraPiece B S hS X Z (n + 1) ⟶ conormalAlgebraPiece B S hS X Z n :=
   (modulePullback B S hS (subspaceInclusion B S hS X Z)).map
     (idealPowSuccHom (definingIdealSheaf B S hS X Z) n)

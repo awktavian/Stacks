@@ -333,10 +333,10 @@ end Restrict
 fibre. For `z` a chosen pullback of `x` this is the comparison `𝒢|_U ⟶ Aut(x)` of Stacks 0CJY on
 sections. -/
 private def fiberHom (a : Band p V) {W : 𝒞} (z : p.Fiber W) (h : W ⟶ V) : z ⟶ z :=
-  ⟨a.hom z.1 (eqToHom z.2 ≫ h), a.isHomLift z.2 _⟩
+  ⟨a.hom z.val (eqToHom z.property ≫ h), a.isHomLift z.property _⟩
 
 private lemma fiberInclusion_map_fiberHom (a : Band p V) {W : 𝒞} (z : p.Fiber W) (h : W ⟶ V) :
-    Fiber.fiberInclusion.map (a.fiberHom z h) = a.hom z.1 (eqToHom z.2 ≫ h) := rfl
+    Fiber.fiberInclusion.map (a.fiberHom z h) = a.hom z.val (eqToHom z.property ≫ h) := rfl
 
 attribute [local simp] fiberInclusion_map_fiberHom
 
@@ -357,7 +357,8 @@ private lemma fiberHom_naturality (a : Band p V) {W : 𝒞} {z z' : p.Fiber W} (
   refine Fiber.hom_ext ?_
   simp only [Functor.map_comp, fiberInclusion_map_fiberHom]
   refine a.natural _ _ (Fiber.fiberInclusion.map e) ?_
-  have h2 := map_comp_eqToHom (V := V) (𝟙 W) (Fiber.fiberInclusion.map e) e.2 z.2 z'.2 h
+  have h2 := map_comp_eqToHom (V :=
+      V) (𝟙 W) (Fiber.fiberInclusion.map e) e.property z.property z'.property h
   rwa [Category.id_comp] at h2
 
 /-- **The comparison is compatible with base change**: the base change along `k` of the value of a
@@ -368,8 +369,8 @@ private lemma pullbackFiberHom_fiberHom [p.IsFibered] (a : Band p V) {W Z : 𝒞
     pullbackFiberHom (a.fiberHom z h) k = a.fiberHom (pullbackFiber p z k) (k ≫ h) := by
   refine (pullbackFiberHom_uniq (a.fiberHom z h) k _ ?_).symm
   simp only [fiberInclusion_map_fiberHom]
-  refine a.natural _ _ (IsPreFibered.pullbackMap z.2 k) ?_
-  exact map_comp_eqToHom k _ inferInstance (pullbackFiber p z k).2 z.2 h
+  refine a.natural _ _ (IsPreFibered.pullbackMap z.property k) ?_
+  exact map_comp_eqToHom k _ inferInstance (pullbackFiber p z k).property z.property h
 
 /-- **Clause (1) of Stacks 0CJY**: the comparison is multiplicative. -/
 private lemma fiberHom_mul (a b : Band p V) {W : 𝒞} (z : p.Fiber W) (h : W ⟶ V) :
@@ -468,21 +469,22 @@ include hp in
 of a fibre is determined by its base changes along a covering because `Mor` is a sheaf. -/
 private theorem eq_of_fiberHom_eq (hst : p.IsStack J) (hlc : p.LocallyConnected J) {V : 𝒞}
     (x : p.Fiber V) {a b : Band p V} (hab : a.fiberHom x (𝟙 V) = b.fiberHom x (𝟙 V)) : a = b := by
-  have habh : a.hom x.1 (eqToHom x.2 ≫ 𝟙 V) = b.hom x.1 (eqToHom x.2 ≫ 𝟙 V) :=
+  have habh : a.hom x.val (eqToHom x.property ≫ 𝟙 V) = b.hom x.val (eqToHom x.property ≫ 𝟙 V) :=
     congrArg Fiber.fiberInclusion.map hab
   ext z hz
   -- Agreement propagates to the chosen restriction of `x` along `hz`.
-  have hA := hom_eq_of_hom_eq_base hp (IsPreFibered.pullbackMap x.2 hz) hz inferInstance x.2
-    (pullbackFiber p x hz).2 (𝟙 V) habh
+  have hA := hom_eq_of_hom_eq_base hp (IsPreFibered.pullbackMap x.property
+      hz) hz inferInstance x.property
+    (pullbackFiber p x hz).property (𝟙 V) habh
   -- It suffices to prove the goal in the fibre over `p.obj z`.
   rw [hom_eq_fiberInclusion_map_fiberHom a, hom_eq_fiberInclusion_map_fiberHom b]
   refine congrArg _ ?_
-  obtain ⟨S, hS, hiso⟩ := hlc z (pullbackFiber p x hz).1 rfl (pullbackFiber p x hz).2
+  obtain ⟨S, hS, hiso⟩ := hlc z (pullbackFiber p x hz).val rfl (pullbackFiber p x hz).property
   refine eq_of_pullbackFiberHom_locally_eq p (hst.isMorSheaf _ _ _) hS ?_
   intro W' k hk
   obtain ⟨z₁, y₁, ξ, υ, e, hξ, hυ, he⟩ := hiso k hk
   -- Down to `y₁` along `υ`, across to `z₁` along `e`, and then to the chosen restriction of `z`.
-  have hB := hom_eq_of_hom_eq_base hp υ k hυ (pullbackFiber p x hz).2
+  have hB := hom_eq_of_hom_eq_base hp υ k hυ (pullbackFiber p x hz).property
     (IsHomLift.domain_eq p k υ) (hz ≫ 𝟙 V) hA
   have hC := hom_eq_of_hom_eq_base hp e.hom (𝟙 W') he (IsHomLift.domain_eq p k υ)
     (IsHomLift.domain_eq p (𝟙 W') e.hom) (k ≫ hz ≫ 𝟙 V) hB
@@ -490,9 +492,9 @@ private theorem eq_of_fiberHom_eq (hst : p.IsStack J) (hlc : p.LocallyConnected 
   have hξs : p.IsStronglyCartesian k ξ := hp.isStronglyCartesian_homLift k ξ
   have hD := hom_eq_of_hom_eq_base hp
     (IsStronglyCartesian.map p k ξ (g := 𝟙 W') (f' := k) (Category.id_comp k).symm
-      (IsPreFibered.pullbackMap (Fiber.mk (rfl : p.obj z = p.obj z)).2 k))
+      (IsPreFibered.pullbackMap (Fiber.mk (rfl : p.obj z = p.obj z)).property k))
     (𝟙 W') inferInstance (IsHomLift.domain_eq p (𝟙 W') e.hom)
-    (pullbackFiber p (Fiber.mk (rfl : p.obj z = p.obj z)) k).2 (k ≫ hz ≫ 𝟙 V) hC
+    (pullbackFiber p (Fiber.mk (rfl : p.obj z = p.obj z)) k).property (k ≫ hz ≫ 𝟙 V) hC
   rw [pullbackFiberHom_fiberHom, pullbackFiberHom_fiberHom]
   refine Fiber.hom_ext ?_
   simp only [fiberInclusion_map_fiberHom]
@@ -621,25 +623,25 @@ private lemma comp_eq_of_fiberwise (hp : p.IsFiberedInGroupoids)
       pullbackFiberHom (m W z h) k = m Z (pullbackFiber p z k) (k ≫ h))
     (hmnat : ∀ (W : 𝒞) (z z' : p.Fiber W) (e : z ⟶ z') (h : W ⟶ V),
       m W z h ≫ e = e ≫ m W z' h)
-    {W T : 𝒞} (z : p.Fiber W) (y : p.Fiber T) (k : W ⟶ T) (φ : z.1 ⟶ y.1)
+    {W T : 𝒞} (z : p.Fiber W) (y : p.Fiber T) (k : W ⟶ T) (φ : z.val ⟶ y.val)
     (hφ : p.IsHomLift k φ) (h : T ⟶ V) :
     Fiber.fiberInclusion.map (m W z (k ≫ h)) ≫ φ =
       φ ≫ Fiber.fiberInclusion.map (m T y h) := by
   have hcart : p.IsStronglyCartesian k φ := hp.isStronglyCartesian_homLift k φ
   obtain ⟨χ, hχ⟩ : ∃ χ : z ≅ pullbackFiber p y k,
-      Fiber.fiberInclusion.map χ.hom ≫ IsPreFibered.pullbackMap y.2 k = φ :=
-    ⟨fiberIsoOfCartesian k φ (IsPreFibered.pullbackMap y.2 k) inferInstance
-      (IsPreFibered.pullbackMap.IsCartesian y.2 k), fiberIsoOfCartesian_hom_fac _ _ _ _ _⟩
+      Fiber.fiberInclusion.map χ.hom ≫ IsPreFibered.pullbackMap y.property k = φ :=
+    ⟨fiberIsoOfCartesian k φ (IsPreFibered.pullbackMap y.property k) inferInstance
+      (IsPreFibered.pullbackMap.IsCartesian y.property k), fiberIsoOfCartesian_hom_fac _ _ _ _ _⟩
   calc Fiber.fiberInclusion.map (m W z (k ≫ h)) ≫ φ
       = Fiber.fiberInclusion.map (m W z (k ≫ h) ≫ χ.hom) ≫
-          IsPreFibered.pullbackMap y.2 k := by
+          IsPreFibered.pullbackMap y.property k := by
         rw [Functor.map_comp, Category.assoc, hχ]
     _ = Fiber.fiberInclusion.map (χ.hom ≫ m W (pullbackFiber p y k) (k ≫ h)) ≫
-          IsPreFibered.pullbackMap y.2 k := by
+          IsPreFibered.pullbackMap y.property k := by
         rw [hmnat]
     _ = Fiber.fiberInclusion.map χ.hom ≫
           Fiber.fiberInclusion.map (pullbackFiberHom (m T y h) k) ≫
-          IsPreFibered.pullbackMap y.2 k := by
+          IsPreFibered.pullbackMap y.property k := by
         rw [← hmbase, Functor.map_comp, Category.assoc]
     _ = φ ≫ Fiber.fiberInclusion.map (m T y h) := by
         rw [pullbackFiberHom_fac, ← Category.assoc, hχ]
@@ -657,7 +659,7 @@ private lemma exists_band_of_fiberwise (hp : p.IsFiberedInGroupoids)
             map_hom := ?_
             natural := ?_ }, ?_⟩
   · intro z h
-    have := (m (p.obj z) (Fiber.mk (rfl : p.obj z = p.obj z)) h).2
+    have := (m (p.obj z) (Fiber.mk (rfl : p.obj z = p.obj z)) h).property
     exact (IsHomLift.eq_of_isHomLift p (𝟙 (p.obj z)) _).symm
   · intro x y hx hy φ hφ
     obtain rfl := hφ
@@ -784,7 +786,7 @@ private lemma exists_iso_pullbackFiber_locally (hp : p.IsFiberedInGroupoids)
     (hlc : p.LocallyConnected J) {W : 𝒞} (z x' : p.Fiber W) :
     ∃ R ∈ J W, ∀ ⦃W' : 𝒞⦄ (f : W' ⟶ W), R.arrows f →
       Nonempty (pullbackFiber p z f ≅ pullbackFiber p x' f) := by
-  obtain ⟨S, hS, hiso⟩ := hlc z.1 x'.1 z.2 x'.2
+  obtain ⟨S, hS, hiso⟩ := hlc z.val x'.val z.property x'.property
   refine ⟨S, hS, ?_⟩
   intro W' f hf
   obtain ⟨z₁, y₁, ξ, υ, e, hξ, hυ, he⟩ := hiso f hf
@@ -793,10 +795,10 @@ private lemma exists_iso_pullbackFiber_locally (hp : p.IsFiberedInGroupoids)
   have hξc : p.IsStronglyCartesian f ξ := hp.isStronglyCartesian_homLift f ξ
   have hυc : p.IsStronglyCartesian f υ := hp.isStronglyCartesian_homLift f υ
   have i₁ : pullbackFiber p z f ≅ (Fiber.mk (IsHomLift.domain_eq p f ξ) : p.Fiber W') :=
-    fiberIsoOfCartesian f (IsPreFibered.pullbackMap z.2 f) ξ
+    fiberIsoOfCartesian f (IsPreFibered.pullbackMap z.property f) ξ
       (IsPreFibered.pullbackMap.IsCartesian _ _) inferInstance
   have i₂ : (Fiber.mk (IsHomLift.domain_eq p f υ) : p.Fiber W') ≅ pullbackFiber p x' f :=
-    fiberIsoOfCartesian f υ (IsPreFibered.pullbackMap x'.2 f) inferInstance
+    fiberIsoOfCartesian f υ (IsPreFibered.pullbackMap x'.property f) inferInstance
       (IsPreFibered.pullbackMap.IsCartesian _ _)
   have e' : (Fiber.mk (IsHomLift.domain_eq p f ξ) : p.Fiber W') ≅
       (Fiber.mk (IsHomLift.domain_eq p f υ) : p.Fiber W') := Fiber.isoMk e he
@@ -915,8 +917,8 @@ private theorem exists_injection_band (hp : p.IsFiberedInGroupoids) (hst : p.IsS
   classical
   obtain ⟨S, hS, hobj⟩ := hne V
   refine ⟨Σ W : 𝒞, {g : W ⟶ V // S.arrows g},
-    fun i => ((hobj i.2.1 i.2.2).some ⟶ (hobj i.2.1 i.2.2).some),
-    fun a i => a.fiberHom (hobj i.2.1 i.2.2).some i.2.1, ?_⟩
+    fun i => ((hobj i.2.val i.2.property).some ⟶ (hobj i.2.val i.2.property).some),
+    fun a i => a.fiberHom (hobj i.2.val i.2.property).some i.2.val, ?_⟩
   intro a b hab
   refine eq_of_restrict_eq hst hS fun {W} f hf => ?_
   refine eq_of_fiberHom_eq hp hst hlc (hobj f hf).some ?_

@@ -192,8 +192,7 @@ namespace Stacks.AlgebraicGeometry.ProjTwistComparison
 universe u w t
 
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local instance_reducible] ProjectiveSpectrum.top TopCat.Sheaf
-attribute [local implicit_reducible] sheafCompose PresheafOfModules.presheaf
+attribute [local implicit_reducible] PresheafOfModules.presheaf
   SheafOfModules.toSheaf
 
 section Basis
@@ -207,7 +206,7 @@ public def PositiveElem : Type u := {f : S // ∃ d : ℕ, 0 < d ∧ f ∈ 𝒮 
 
 /-- The standard open `D₊(f)` cut out by a positive-degree homogeneous element. -/
 public def positiveBasicOpen (p : PositiveElem 𝒮) : Opens (ProjectiveSpectrum.top 𝒮) :=
-  ProjectiveSpectrum.basicOpen 𝒮 p.1
+  ProjectiveSpectrum.basicOpen 𝒮 p.val
 
 /-- The standard opens of positive-degree homogeneous elements are exactly the members of
 `Stacks.Veronese.positiveBasicOpenSet`. -/

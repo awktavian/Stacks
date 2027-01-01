@@ -68,7 +68,7 @@ isomorphism. -/
 public theorem isIso_bigHSmallEtaleBaseChange [IsProper (B.inclusion.map f)] :
     IsIso (bigHSmallEtaleBaseChange B f) :=
   isIso_bigHSmallEtaleBaseChange_of_isIso_smallEtaleSetBaseChange B f
-    (fun G => smallEtaleInverseImage_isProperFinitePresentationSheaf B X.1 X.2 G)
+    (fun G => smallEtaleInverseImage_isProperFinitePresentationSheaf B X.obj X.property G)
     fun _ _ g g' f' sq =>
       have : IsProper ((hAssociatedBigEtaleSite B).inclusion.map f) :=
         ‹IsProper (B.inclusion.map f)›

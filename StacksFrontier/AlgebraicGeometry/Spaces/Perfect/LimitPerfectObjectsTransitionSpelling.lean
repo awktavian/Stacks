@@ -144,6 +144,14 @@ pasting coherences are in a section that does not see them.
 * [Stacks Project, Lemma 75.9.1 (Tag 08GN)](https://stacks.math.columbia.edu/tag/08GN)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -153,7 +161,6 @@ namespace AlgebraicGeometry.Space
 universe u
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance 2000] SheafOfModules.instAbelian
 attribute [local instance 3000] Abelian.toPreadditive
 
 /-! ### The assembly, at free functors
@@ -192,8 +199,8 @@ section OneStage
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {W₀ : AlgebraicSpaces B S hS} {V₀ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {U₀ : Subfunctor W₀.1} {f₀ : V₀ ⟶ W₀.1}
-  (hsq : IsElementaryDistinguishedSquare B S hS W₀.2 U₀ f₀)
+  {U₀ : Subfunctor W₀.obj} {f₀ : V₀ ⟶ W₀.obj}
+  (hsq : IsElementaryDistinguishedSquare B S hS W₀.property U₀ f₀)
   {Wb W W' : AlgebraicSpaces B S hS} (pb : Wb ⟶ W₀) (p : W ⟶ W₀) (p' : W' ⟶ W₀)
   (q : W ⟶ Wb) (q' : W' ⟶ W) (hq : q ≫ pb = p) (hq' : q' ≫ p = p')
   (s : W' ⟶ Wb) (hs : s = q' ≫ q) (hsp : s ≫ pb = p')
@@ -412,8 +419,8 @@ section TwoStages
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {W₀ : AlgebraicSpaces B S hS} {V₀ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {U₀ : Subfunctor W₀.1} {f₀ : V₀ ⟶ W₀.1}
-  (hsq : IsElementaryDistinguishedSquare B S hS W₀.2 U₀ f₀)
+  {U₀ : Subfunctor W₀.obj} {f₀ : V₀ ⟶ W₀.obj}
+  (hsq : IsElementaryDistinguishedSquare B S hS W₀.property U₀ f₀)
   {Wb W₁ W₂ W' : AlgebraicSpaces B S hS} (pb : Wb ⟶ W₀) (p₁ : W₁ ⟶ W₀) (p₂ : W₂ ⟶ W₀)
   (p' : W' ⟶ W₀) (q₁ : W₁ ⟶ Wb) (q₂ : W₂ ⟶ Wb) (q₁' : W' ⟶ W₁) (q₂' : W' ⟶ W₂)
   (hq₁ : q₁ ≫ pb = p₁) (hq₂ : q₂ ≫ pb = p₂) (hq₁' : q₁' ≫ p₁ = p') (hq₂' : q₂' ≫ p₂ = p')
@@ -492,10 +499,12 @@ theorem exists_glue_isPerfect_derivedPullback_iso_of_factorHom_of_stage
     (αV : (smallEtaleDerivedModulePullback B S hS (edsPreimageEtaleMap hsq p₁ p' q₁' hq₁')).obj
         (edsBridgeEtaleObj hsq pb p₁ q₁ hq₁ Bb) ≅
       (smallEtaleDerivedModulePullback B S hS (edsEtaleHom B S hS (edsPreimage hsq p'))).obj E)
-    (hA : (smallEtaleRingedSite B S hS (edsOpen B S hS (edsPreimage hsq p₂)).1
-      (edsOpen B S hS (edsPreimage hsq p₂)).2).IsPerfect (edsBridgeOpenObj hsq pb p₂ q₂ hq₂ Ab))
-    (hBo : (smallEtaleRingedSite B S hS (edsEtale B S hS (edsPreimage hsq p₂)).1
-      (edsEtale B S hS (edsPreimage hsq p₂)).2).IsPerfect (edsBridgeEtaleObj hsq pb p₂ q₂ hq₂ Bb))
+    (hA : (smallEtaleRingedSite B S hS (edsOpen B S hS (edsPreimage hsq p₂)).obj
+      (edsOpen B S hS (edsPreimage hsq p₂)).property).IsPerfect
+          (edsBridgeOpenObj hsq pb p₂ q₂ hq₂ Ab))
+    (hBo : (smallEtaleRingedSite B S hS (edsEtale B S hS (edsPreimage hsq p₂)).obj
+      (edsEtale B S hS (edsPreimage hsq p₂)).property).IsPerfect
+          (edsBridgeEtaleObj hsq pb p₂ q₂ hq₂ Bb))
     (hfac : ((edsBridgeInterComp hsq pb p₂ p' q₂ q₂' hq₂ hq₂' s hs₂ hsp).app
             (edsBridgeInterOpenObj hsq pb Ab)).inv ≫
           (smallEtaleDerivedModulePullback B S hS
@@ -509,7 +518,7 @@ theorem exists_glue_isPerfect_derivedPullback_iso_of_factorHom_of_stage
         (edsOpenHom B S hS (edsPreimage hsq p₂))).obj F ≅ edsBridgeOpenObj hsq pb p₂ q₂ hq₂ Ab)
       (_ : (smallEtaleDerivedModulePullback B S hS
         (edsEtaleHom B S hS (edsPreimage hsq p₂))).obj F ≅ edsBridgeEtaleObj hsq pb p₂ q₂ hq₂ Bb),
-      (smallEtaleRingedSite B S hS W₂.1 W₂.2).IsPerfect F ∧
+      (smallEtaleRingedSite B S hS W₂.obj W₂.property).IsPerfect F ∧
         Nonempty ((smallEtaleDerivedModulePullback B S hS q₂').obj F ≅ E) :=
   exists_glue_isPerfect_derivedPullback_iso_of_factorHom hsq pb p₂ p' q₂ q₂' hq₂ hq₂' Ab Bb E
     s hs₂ hsp c

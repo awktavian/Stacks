@@ -132,16 +132,16 @@ over an open neighbourhood of that point. -/
 private theorem exists_open_avoiding_section_images {T U : Scheme.{u}} {A : Type*} [Finite A]
     (p : T ⟶ U) [IsSeparated p] (V : A → T.Opens) (u : U)
     (hIso : ∀ a, IsIso ((V a).ι ≫ p))
-    (hsep : ∀ a b, a ≠ b → ∀ z : T, z ∈ (V a).1 → z ∈ (V b).1 → p z ≠ u) :
-    ∃ Q : U.Opens, u ∈ Q.1 ∧
-      ∀ a b, a ≠ b → ∀ v : U, v ∈ Q.1 → (V a).sectionOfIsIso p v ∉ (V b).1 := by
+    (hsep : ∀ a b, a ≠ b → ∀ z : T, z ∈ (V a).carrier → z ∈ (V b).carrier → p z ≠ u) :
+    ∃ Q : U.Opens, u ∈ Q.carrier ∧
+      ∀ a b, a ≠ b → ∀ v : U, v ∈ Q.carrier → (V a).sectionOfIsIso p v ∉ (V b).carrier := by
   classical
-  let bad (a b : A) : Set U := {v | a ≠ b ∧ (V a).sectionOfIsIso p v ∈ (V b).1}
+  let bad (a b : A) : Set U := {v | a ≠ b ∧ (V a).sectionOfIsIso p v ∈ (V b).carrier}
   have hbadClosed (a b : A) : IsClosed (bad a b) := by
     by_cases hab : a = b
     · subst hab
       simp [bad]
-    · have hpre : IsClosed {v : U | (V a).sectionOfIsIso p v ∈ (V b).1} :=
+    · have hpre : IsClosed {v : U | (V a).sectionOfIsIso p v ∈ (V b).carrier} :=
         ((V b).isClosed_of_isIso_ι_comp p).preimage ((V a).sectionOfIsIso p).continuous
       simpa [bad, hab] using hpre
   have hnot (a b : A) : u ∉ bad a b := by
@@ -190,11 +190,11 @@ disjoint. -/
 private theorem pairwise_disjoint_baseChangeRestrict_preimage {X Y S : Scheme.{u}} (f : X ⟶ S)
     (g : Y ⟶ S) (Q : Y.Opens) {A : Type*} (V : A → (pullback f g).Opens)
     (hIso : ∀ a, IsIso ((V a).ι ≫ pullback.snd f g))
-    (hQsep : ∀ a b, a ≠ b → ∀ v : Y, v ∈ Q.1 →
-      (V a).sectionOfIsIso (pullback.snd f g) v ∉ (V b).1) :
+    (hQsep : ∀ a b, a ≠ b → ∀ v : Y, v ∈ Q.carrier →
+      (V a).sectionOfIsIso (pullback.snd f g) v ∉ (V b).carrier) :
     Pairwise (Disjoint on fun a ↦ baseChangeRestrict f g Q ⁻¹ᵁ V a) := by
   intro a b hab
-  show Disjoint (baseChangeRestrict f g Q ⁻¹ᵁ V a) (baseChangeRestrict f g Q ⁻¹ᵁ V b)
+  change Disjoint (baseChangeRestrict f g Q ⁻¹ᵁ V a) (baseChangeRestrict f g Q ⁻¹ᵁ V b)
   rw [← TopologicalSpace.Opens.coe_disjoint]
   refine Set.disjoint_left.mpr fun z haz hbz ↦ ?_
   refine hQsep a b hab (Q.ι (pullback.snd f (Q.ι ≫ g) z)) (pullback.snd f (Q.ι ≫ g) z).property ?_
@@ -287,10 +287,10 @@ private theorem exists_etaleNeighborhood_disjointOpenCopies_of_openCopies
     (V : (Σ i, Fin (m i)) → (pullback f U.toBase).Opens)
     (hIso : ∀ a, IsIso ((V a).ι ≫ pullback.snd f U.toBase))
     (hsep : ∀ a b, a ≠ b → ∀ z : (pullback f U.toBase : Scheme.{u}),
-      z ∈ (V a).1 → z ∈ (V b).1 → pullback.snd f U.toBase z ≠ U.point)
+      z ∈ (V a).carrier → z ∈ (V b).carrier → pullback.snd f U.toBase z ≠ U.point)
     (hcover : ∀ i (z : (pullback f U.toBase : Scheme.{u})),
       pullback.snd f U.toBase z = U.point → pullback.fst f U.toBase z = x i →
-        ∃ j : Fin (m i), z ∈ (V ⟨i, j⟩).1) :
+        ∃ j : Fin (m i), z ∈ (V ⟨i, j⟩).carrier) :
     ∃ (U' : EtaleNeighborhood S s) (W : (pullback f U'.toBase).Opens)
       (V' : (Σ i, Fin (m i)) → (pullback f U'.toBase).Opens),
       sSup (Set.range V') ⊔ W = ⊤ ∧ Pairwise (Disjoint on V') ∧ (∀ a, Disjoint (V' a) W) ∧
@@ -315,7 +315,7 @@ private theorem exists_etaleNeighborhood_disjointOpenCopies_of_openCopies
   have hcover' (i : ι) (z : (pullback f (Q.ι ≫ U.toBase) : Scheme.{u}))
       (hz : pullback.snd f (Q.ι ≫ U.toBase) z = u)
       (hzx : pullback.fst f (Q.ι ≫ U.toBase) z = x i) :
-      ∃ j : Fin (m i), z ∈ (V' ⟨i, j⟩).1 := by
+      ∃ j : Fin (m i), z ∈ (V' ⟨i, j⟩).carrier := by
     have hzbase : pullback.snd f U.toBase (g z) = U.point := by
       rw [baseChangeRestrict_snd_apply, hz]
       rfl
@@ -326,7 +326,7 @@ private theorem exists_etaleNeighborhood_disjointOpenCopies_of_openCopies
     intro hzi
     obtain ⟨j, hj⟩ := hcover' i _ (snd_fiberι_comp_apply f (Q.ι ≫ U.toBase) W u z) hzi
     exact (Set.disjoint_left.mp (TopologicalSpace.Opens.coe_disjoint.mpr (hdisjoint ⟨i, j⟩)))
-      hj ((W.ι ≫ pullback.snd f (Q.ι ≫ U.toBase)).fiberι u z).2
+      hj ((W.ι ≫ pullback.snd f (Q.ι ≫ U.toBase)).fiberι u z).property
   have hclosedEach (a : Σ i, Fin (m i)) :
       IsClosed ((V' a) : Set (pullback f (Q.ι ≫ U.toBase) : Scheme.{u})) :=
     have := hIso' a
@@ -345,20 +345,20 @@ private theorem exists_etaleNeighborhood_openCopies_cover_range {X S : Scheme.{u
       (V : (Σ i, Fin (m i)) → (pullback f U.toBase).Opens),
       (∀ a, IsIso ((V a).ι ≫ pullback.snd f U.toBase)) ∧
         (∀ a b, a ≠ b → ∀ z : (pullback f U.toBase : Scheme.{u}),
-          z ∈ (V a).1 → z ∈ (V b).1 → pullback.snd f U.toBase z ≠ U.point) ∧
+          z ∈ (V a).carrier → z ∈ (V b).carrier → pullback.snd f U.toBase z ≠ U.point) ∧
         ∀ i (z : (pullback f U.toBase : Scheme.{u})),
           pullback.snd f U.toBase z = U.point → pullback.fst f U.toBase z = x i →
-            ∃ j : Fin (m ⟨x i, ⟨i, rfl⟩⟩), z ∈ (V ⟨⟨x i, ⟨i, rfl⟩⟩, j⟩).1 := by
+            ∃ j : Fin (m ⟨x i, ⟨i, rfl⟩⟩), z ∈ (V ⟨⟨x i, ⟨i, rfl⟩⟩, j⟩).carrier := by
   classical
   let α : Type u := Set.range x
   let e : α ≃ Fin (Nat.card α) := Finite.equivFin α
-  let y : Fin (Nat.card α) → X := fun i ↦ (e.symm i).1
+  let y : Fin (Nat.card α) → X := fun i ↦ (e.symm i).val
   have hyinj : Function.Injective y := fun i j hij ↦ e.symm.injective (Subtype.ext hij)
   have hybase (i : Fin (Nat.card α)) : f (y i) = s := by
-    obtain ⟨j, hj⟩ := (e.symm i).2
+    obtain ⟨j, hj⟩ := (e.symm i).property
     exact (congrArg f hj).symm.trans (hx j)
   have hyetale (i : Fin (Nat.card α)) : EtaleAt f (y i) := by
-    obtain ⟨j, hj⟩ := (e.symm i).2
+    obtain ⟨j, hj⟩ := (e.symm i).property
     rw [show y i = x j from hj.symm]
     exact hetale j
   obtain ⟨U, m, V, hIso, hsep, hcover⟩ :=
@@ -418,21 +418,21 @@ public theorem exists_etaleNeighborhood_disjoint_openCopies_decomposition
   classical
   let α : Type u := Set.range x
   let pt (i : Fin n) : α := ⟨x i, ⟨i, rfl⟩⟩
-  let rep (a : α) : Fin n := Classical.choose a.2
-  have hrep (a : α) : x (rep a) = a.1 := Classical.choose_spec a.2
+  let rep (a : α) : Fin n := Classical.choose a.property
+  have hrep (a : α) : x (rep a) = a.val := Classical.choose_spec a.property
   have hptrep (a : α) : pt (rep a) = a := Subtype.ext (hrep a)
   obtain ⟨U₀, m₀, V₀, hIso₀, hsep₀, hcover₀⟩ :=
     exists_etaleNeighborhood_openCopies_cover_range f n x s hx hetale
   have hcoverα (a : α) (z : (pullback f U₀.toBase : Scheme.{u}))
       (hz : pullback.snd f U₀.toBase z = U₀.point)
-      (hzx : pullback.fst f U₀.toBase z = a.1) :
-      ∃ j : Fin (m₀ a), z ∈ (V₀ ⟨a, j⟩).1 := by
+      (hzx : pullback.fst f U₀.toBase z = a.val) :
+      ∃ j : Fin (m₀ a), z ∈ (V₀ ⟨a, j⟩).carrier := by
     obtain ⟨j, hj⟩ := hcover₀ (rep a) z hz (by rwa [hrep a])
     have he : m₀ (pt (rep a)) = m₀ a := congrArg m₀ (hptrep a)
     exact ⟨Fin.cast he j, (Sigma.ext (hptrep a) (heq_fin_cast he j).symm :
       (⟨pt (rep a), j⟩ : Σ a : α, Fin (m₀ a)) = ⟨a, Fin.cast he j⟩) ▸ hj⟩
   obtain ⟨U, W, Vα, htopα, hpairsα, hdisjointα, hIsoα, hnoα⟩ :=
-    exists_etaleNeighborhood_disjointOpenCopies_of_openCopies f U₀ (fun a : α ↦ a.1) m₀ V₀
+    exists_etaleNeighborhood_disjointOpenCopies_of_openCopies f U₀ (fun a : α ↦ a.val) m₀ V₀
       hIso₀ hsep₀ hcoverα
   let m : Fin n → ℕ := fun i ↦ if i = rep (pt i) then m₀ (pt i) else 0
   have hactive (a : Σ i : Fin n, Fin (m i)) : a.1 = rep (pt a.1) := by

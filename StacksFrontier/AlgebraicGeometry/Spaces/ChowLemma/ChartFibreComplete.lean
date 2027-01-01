@@ -3,6 +3,7 @@ module
 public import StacksFrontier.AlgebraicGeometry.FiniteLocallyFreeRank.FieldSections
 public import StacksFrontier.AlgebraicGeometry.FiniteLocallyFreeRank.LocalAtTarget
 public import StacksFrontier.AlgebraicGeometry.Spaces.Decent.UniversallyBoundedFibres
+public import Mathlib.CategoryTheory.ExtremalEpi
 
 /-!
 # A field-valued point of an algebraic space has only as many lifts to a chart as the fibre
@@ -101,15 +102,15 @@ private theorem exists_injective_lifts_to_sections
       exact (CategoryTheory.Functor.map_id yoneda T).symm
     · rw [yoneda.map_preimage, hsq.lift_fst]
   choose s hs₁ hs₂ using hsec
-  refine ⟨fun m ↦ ⟨eT.inv ≫ (BigFppfOver.toScheme B S hS).map (s m.1 m.2), ?_⟩, ?_⟩
-  · rw [Category.assoc, ← Category.assoc ((BigFppfOver.toScheme B S hS).map (s m.1 m.2)),
+  refine ⟨fun m ↦ ⟨eT.inv ≫ (BigFppfOver.toScheme B S hS).map (s m.val m.property), ?_⟩, ?_⟩
+  · rw [Category.assoc, ← Category.assoc ((BigFppfOver.toScheme B S hS).map (s m.val m.property)),
       ← CategoryTheory.Functor.map_comp, hs₁, CategoryTheory.Functor.map_id,
       Category.id_comp, Iso.inv_hom_id]
   · intro m m' h
-    have h2 : s m.1 m.2 = s m'.1 m'.2 :=
+    have h2 : s m.val m.property = s m'.val m'.property :=
       (BigFppfOver.toScheme B S hS).map_injective ((cancel_epi eT.inv).1 (congrArg Subtype.val h))
     refine Subtype.ext (yoneda.map_injective ?_)
-    rw [← hs₂ m.1 m.2, ← hs₂ m'.1 m'.2, h2]
+    rw [← hs₂ m.val m.property, ← hs₂ m'.val m'.property, h2]
 
 /-- **As many pairwise distinct lifts of a field-valued point to a chart as the fibre degree
 allows are all the lifts.**
@@ -143,8 +144,8 @@ theorem exists_eq_of_isFiniteLocallyFreeOfRank_fibre
     hf.comp fun a b h ↦ hwinj (congrArg Subtype.val h)
   obtain ⟨k, hk⟩ := Stacks.Morphisms.exists_eq_of_isFiniteLocallyFreeOfRank _ r n
     (Stacks.Morphisms.isFiniteLocallyFreeOfRank_postcomp eT _ hr) hrn
-    (fun k ↦ (f ⟨w k, hw k⟩).1) (fun k ↦ (f _).2) (fun a b hab ↦ hg (Subtype.ext hab)) _
-    (f ⟨v, hv⟩).2
+    (fun k ↦ (f ⟨w k, hw k⟩).val) (fun k ↦ (f _).property) (fun a b hab ↦ hg (Subtype.ext hab)) _
+    (f ⟨v, hv⟩).property
   exact ⟨k, congrArg Subtype.val (hf (Subtype.ext hk))⟩
 
 /-- **A chart with universally bounded fibres has one bound beyond which distinct lifts of a

@@ -105,7 +105,7 @@ universe `w` is already shared by the three ringed topoi in
 universes are collapsed onto `w` as well because
   `Stacks.Cohomology.DerivedPullbackPushforwardAdjunction.exists_quasiIso_isKInjective`,
 which supplies the K-injective resolutions this file runs on, is stated for
-`AlgebraicGeometry.RingedTopos.{w, w, w}`.  That collapse is not a convenience of
+`AlgebraicGeometry.RingedSite.{w, w, w}`.  That collapse is not a convenience of
 Tag 07A6 either — `SheafOfModules.isGrothendieckAbelianU`, which is what makes the category of
 modules Grothendieck abelian, requires `Category.{u, u} C` and forces the section universe to
 dominate the site universe.  The three derived-category universes `dX`, `dY`, `dZ` are left
@@ -137,7 +137,7 @@ universe w dX dY dZ
 
 section Defs
 
-variable {X Y Z : RingedTopos.{w, w, w}}
+variable {X Y Z : RingedSite.{w, w, w}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Z.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -223,7 +223,7 @@ end Defs
 
 section Main
 
-variable {X Y Z : RingedTopos.{w, w, w}}
+variable {X Y Z : RingedSite.{w, w, w}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Z.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]

@@ -99,7 +99,7 @@ public theorem hEtaleCovering_isSite (B : BigHSite.{u}) :
   have : Precoverage.HasIsos Scheme.etalePrecoverage.{u} :=
     ⟨by
       intro S T f hf
-      show Presieve.singleton f ∈ Scheme.etalePretopology T
+      change Presieve.singleton f ∈ Scheme.etalePretopology T
       exact Scheme.etalePretopology.has_isos f⟩
   have : Scheme.etalePrecoverage.{u}.IsStableUnderComposition := by
     unfold Scheme.etalePrecoverage
@@ -155,12 +155,12 @@ public theorem hAssociatedEtaleTopology_le_hTopology (B : BigHSite.{u}) :
 /-- The big-site comparison from h to étale is induced by the identity functor on the common
 slice category: every étale covering of the slice is an h covering of the slice. -/
 public theorem bigEtaleOverTopology_le_bigHOverTopology (B : BigHSite.{u}) (X : B.Schemes) :
-    BigEtaleOver.topology (hAssociatedBigEtaleSite B) X.1 X.2 ≤ B.topology.over X := by
+    BigEtaleOver.topology (hAssociatedBigEtaleSite B) X.obj X.property ≤ B.topology.over X := by
   apply Precoverage.toGrothendieck_le_iff_le_toPrecoverage.mpr
   intro Y R hR
   obtain ⟨E, hR, hE⟩ := (BigEtaleOver.mem_precoverage_iff _ _ _).mp hR
   rw [GrothendieckTopology.mem_toPrecoverage_iff, hR, GrothendieckTopology.mem_over_iff]
-  let p := Over.forget ((hAssociatedBigEtaleSite B).obj X.1 X.2)
+  let p := Over.forget ((hAssociatedBigEtaleSite B).obj X.obj X.property)
   let E' : Covering (hAssociatedBigEtaleSite B).Scheme := ⟨Y.left, E.map p⟩
   have hE' : (hAssociatedBigEtaleSite B).IsCovering E' := hE
   have hmem : (E.presieve₀.map (Over.forget X)) ∈
@@ -169,7 +169,7 @@ public theorem bigEtaleOverTopology_le_bigHOverTopology (B : BigHSite.{u}) (X : 
     rw [← PreZeroHypercover.presieve₀_map]
   have heq : Sieve.overEquiv Y (Sieve.generate E.presieve₀) =
       Sieve.generate (E.presieve₀.map p) := by
-    show Sieve.functorPushforward p (Sieve.generate E.presieve₀) = _
+    change Sieve.functorPushforward p (Sieve.generate E.presieve₀) = _
     exact Sieve.generate_map_eq_functorPushforward p |>.symm
   rw [heq]
   exact hAssociatedEtaleTopology_le_hTopology B Y.left
@@ -178,9 +178,9 @@ public theorem bigEtaleOverTopology_le_bigHOverTopology (B : BigHSite.{u}) (X : 
 /-- Restriction along the identity on the common slice takes h sheaves to étale sheaves. -/
 public instance hChangeOfTopology_isContinuous (B : BigHSite.{u}) (X : B.Schemes) :
     (𝟭 (Over X)).IsContinuous
-      (BigEtaleOver.topology (hAssociatedBigEtaleSite B) X.1 X.2)
+      (BigEtaleOver.topology (hAssociatedBigEtaleSite B) X.obj X.property)
       (B.topology.over X) :=
-  let J := BigEtaleOver.topology (hAssociatedBigEtaleSite B) X.1 X.2
+  let J := BigEtaleOver.topology (hAssociatedBigEtaleSite B) X.obj X.property
   let h := bigEtaleOverTopology_le_bigHOverTopology B X
   { op_comp_isSheaf_of_types := fun G => by
       change Presieve.IsSheaf J G.obj
@@ -192,8 +192,9 @@ functor on the common slice category. -/
 public def hToBigEtaleMorphism (B : BigHSite.{u}) (X : B.Schemes) :
     MorphismOfTopoi
       (Sheaf (B.topology.over X) (Type (u + 1)))
-      (Sheaf (BigEtaleOver.topology (hAssociatedBigEtaleSite B) X.1 X.2) (Type (u + 1))) := by
-  let J := BigEtaleOver.topology (hAssociatedBigEtaleSite B) X.1 X.2
+      (Sheaf (BigEtaleOver.topology (hAssociatedBigEtaleSite B) X.obj X.property)
+          (Type (u + 1))) := by
+  let J := BigEtaleOver.topology (hAssociatedBigEtaleSite B) X.obj X.property
   let K := B.topology.over X
   letI : (𝟭 (Over X)).IsContinuous J K := hChangeOfTopology_isContinuous B X
   haveI : PreservesFiniteLimits
@@ -217,7 +218,7 @@ identity functor on the common slice category. -/
 public def hToBigEtale_pushforwardIso (B : BigHSite.{u}) (X : B.Schemes) :
     (hToBigEtaleMorphism B X).pushforward ≅
       (𝟭 (Over X)).sheafPushforwardContinuous (Type (u + 1))
-        (BigEtaleOver.topology (hAssociatedBigEtaleSite B) X.1 X.2)
+        (BigEtaleOver.topology (hAssociatedBigEtaleSite B) X.obj X.property)
         (B.topology.over X) := by
   dsimp [hToBigEtaleMorphism]
   exact Iso.refl _
@@ -227,16 +228,16 @@ public def hToBigEtale_pushforwardIso (B : BigHSite.{u}) (X : B.Schemes) :
 public def hToSmallEtaleMorphism (B : BigHSite.{u}) (X : B.Schemes) :
     MorphismOfTopoi
       (Sheaf (B.topology.over X) (Type (u + 1)))
-      (Sheaf (SmallEtale.topology (hAssociatedBigEtaleSite B) X.1 X.2) (Type (u + 1))) :=
-  (bigEtaleToSmallEtaleMorphism (hAssociatedBigEtaleSite B) X.1 X.2).comp
+      (Sheaf (SmallEtale.topology (hAssociatedBigEtaleSite B) X.obj X.property) (Type (u + 1))) :=
+  (bigEtaleToSmallEtaleMorphism (hAssociatedBigEtaleSite B) X.obj X.property).comp
     (hToBigEtaleMorphism B X)
 
 /-- The morphism of small étale topoi induced by base change along a morphism of the big h
 site, formed in its associated big étale site. -/
 public def hSmallEtaleMorphism (B : BigHSite.{u}) {X Y : B.Schemes} (f : X ⟶ Y) :
     MorphismOfTopoi
-      (Sheaf (SmallEtale.topology (hAssociatedBigEtaleSite B) X.1 X.2) (Type (u + 1)))
-      (Sheaf (SmallEtale.topology (hAssociatedBigEtaleSite B) Y.1 Y.2) (Type (u + 1))) :=
+      (Sheaf (SmallEtale.topology (hAssociatedBigEtaleSite B) X.obj X.property) (Type (u + 1)))
+      (Sheaf (SmallEtale.topology (hAssociatedBigEtaleSite B) Y.obj Y.property) (Type (u + 1))) :=
   let E := hAssociatedBigEtaleSite B
   let g := smallEtaleBaseChange E f
   let h := smallEtaleBaseChange_isMorphismOfSites E f
@@ -244,7 +245,7 @@ public def hSmallEtaleMorphism (B : BigHSite.{u}) {X Y : B.Schemes} (f : X ⟶ Y
   let L := Classical.choose h.hasExactLeftAdjoint
   let hL := Classical.choose_spec h.hasExactLeftAdjoint
   { pushforward := g.sheafPushforwardContinuous (Type (u + 1))
-      (SmallEtale.topology E Y.1 Y.2) (SmallEtale.topology E X.1 X.2)
+      (SmallEtale.topology E Y.obj Y.property) (SmallEtale.topology E X.obj X.property)
     inverseImage := L
     adj := Classical.choice hL.1
     preservesFiniteLimits := hL.2 }
@@ -258,8 +259,8 @@ public def bigHBigEtale_pushforwardCommIso (B : BigHSite.{u}) {X Y : B.Schemes} 
       (hToBigEtaleMorphism B X)).pushforward ≅
       ((hToBigEtaleMorphism B Y).comp (bigHMorphismOfTopoi B f)).pushforward := by
   let E := hAssociatedBigEtaleSite B
-  let JeX := BigEtaleOver.topology E X.1 X.2
-  let JeY := BigEtaleOver.topology E Y.1 Y.2
+  let JeX := BigEtaleOver.topology E X.obj X.property
+  let JeY := BigEtaleOver.topology E Y.obj Y.property
   let JhX := B.topology.over X
   let JhY := B.topology.over Y
   let eX : Over X ⥤ Over X := 𝟭 _
@@ -296,8 +297,8 @@ public def bigHSmallEtale_pushforwardCommIso (B : BigHSite.{u}) {X Y : B.Schemes
       ((hToSmallEtaleMorphism B Y).comp (bigHMorphismOfTopoi B f)).pushforward := by
   let εX := hToBigEtaleMorphism B X
   let εY := hToBigEtaleMorphism B Y
-  let πX := bigEtaleToSmallEtaleMorphism (hAssociatedBigEtaleSite B) X.1 X.2
-  let πY := bigEtaleToSmallEtaleMorphism (hAssociatedBigEtaleSite B) Y.1 Y.2
+  let πX := bigEtaleToSmallEtaleMorphism (hAssociatedBigEtaleSite B) X.obj X.property
+  let πY := bigEtaleToSmallEtaleMorphism (hAssociatedBigEtaleSite B) Y.obj Y.property
   let s := hSmallEtaleMorphism B f
   let b := bigHMorphismOfTopoi B f
   let hSmall := bigSmallEtalePushforwardCommIso (hAssociatedBigEtaleSite B) X Y f

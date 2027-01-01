@@ -101,7 +101,7 @@ def IsFppfCovering {κ : Cardinal.{u}} (E : Covering.{u + 1, u, u + 1} (SchemeBe
 belong to `S₀`. -/
 def CoveringSupportedOn {κ : Cardinal.{u}} (S₀ : Set Scheme.{u})
     (E : Covering.{u + 1, u, u + 1} (SchemeBelow κ)) : Prop :=
-  E.1.1 ∈ S₀ ∧ ∀ i, (E.2.X i).1 ∈ S₀
+  E.1.obj ∈ S₀ ∧ ∀ i, (E.2.X i).obj ∈ S₀
 
 /-- A big fppf site, retaining all choices in the construction: the initial set of schemes
 and coverings, the size cutoff defining its underlying full subcategory, and the bounded family

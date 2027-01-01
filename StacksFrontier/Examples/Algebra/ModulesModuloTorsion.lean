@@ -212,7 +212,7 @@ public theorem localizedModuleFunctor_kernel_eq {R : Type u} [CommRing R]
     ∀ x : M, ∃ s : S, (s : R) • x = 0
   rw [IsLocalizedModule.subsingleton_iff S (M.localizedModuleMkLinearMap S)]
   exact ⟨fun h x => let ⟨r, hr, hrx⟩ := h x; ⟨⟨r, hr⟩, hrx⟩,
-    fun h x => let ⟨s, hs⟩ := h x; ⟨s, s.2, hs⟩⟩
+    fun h x => let ⟨s, hs⟩ := h x; ⟨s, s.property, hs⟩⟩
 
 /-- Localizing modules at `S` presents the category of modules over `Localization S` as the Serre
 quotient by the modules whose elements are annihilated by members of `S`.

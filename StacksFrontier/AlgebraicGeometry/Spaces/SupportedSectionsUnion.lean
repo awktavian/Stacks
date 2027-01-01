@@ -61,6 +61,10 @@ consumer, and keeping `j` opaque is what makes the statement elaborate.
 * [Stacks Project, Tag 04KA](https://stacks.math.columbia.edu/tag/04KA)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -83,9 +87,9 @@ being supported on `|h|⁻¹T` there is being supported on `T` here, by
 theorem hasNoSectionsSupportedIn_etaleModulePullback
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {V X : AlgebraicSpaces B S hS} (h : V ⟶ X) (hh : IsEtale B S hS h.hom)
-    (T : Set (points B S hS X.1)) (M : Modules.{u, u} B S hS X.1 X.2)
+    (T : Set (points B S hS X.obj)) (M : Modules.{u, u} B S hS X.obj X.property)
     (hM : HasNoSectionsSupportedIn B S hS X T M) :
-    HasNoSectionsSupportedIn B S hS V (pointsMap B S hS V.1 h.hom ⁻¹' T)
+    HasNoSectionsSupportedIn B S hS V (pointsMap B S hS V.obj h.hom ⁻¹' T)
       ((etaleModulePullback B S hS h hh).obj M) := fun W s hs =>
   hM ((smallEtalePostcomp B S hS h hh).obj W) s
     ((sectionSupportedIn_etaleModulePullback_iff B S hS h hh T M W s).mp hs)
@@ -95,13 +99,16 @@ modules**, being the case of
 `AlgebraicGeometry.Space.hasNoSectionsSupportedIn_of_injective` at an isomorphism. -/
 theorem hasNoSectionsSupportedIn_of_iso
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {X : AlgebraicSpaces B S hS} (T : Set (points B S hS X.1))
-    {M N : Modules.{u, u} B S hS X.1 X.2} (ψ : M ≅ N)
+    {X : AlgebraicSpaces B S hS} (T : Set (points B S hS X.obj))
+    {M N : Modules.{u, u} B S hS X.obj X.property} (ψ : M ≅ N)
     (hN : HasNoSectionsSupportedIn B S hS X T N) :
     HasNoSectionsSupportedIn B S hS X T M :=
   hasNoSectionsSupportedIn_of_injective T ψ.hom
-    (fun W => PresheafOfModules.injective_of_mono
-      ((SheafOfModules.forget _).map ψ.hom) (op W)) hN
+    (fun W => by
+      let : Mono ((SheafOfModules.forget _).mapIso ψ).hom :=
+        @IsIso.mono_of_iso _ _ _ _ _ (Iso.isIso_hom _)
+      exact PresheafOfModules.injective_of_mono ((SheafOfModules.forget _).mapIso ψ).hom
+        (op W)) hN
 
 /-- **The étale pullback of a pullback is the pullback along the composite.**  For an étale
 `j : V ⟶ Q`, a morphism `q : Q ⟶ X` whose composite with `j` is étale, and an `𝒪_X`-module `M`,
@@ -113,7 +120,7 @@ pullbacks compose by `AlgebraicGeometry.Space.modulePullbackCompIso`. -/
 def etaleModulePullbackModulePullbackIso
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {V Q X : AlgebraicSpaces B S hS} (j : V ⟶ Q) (hj : IsEtale B S hS j.hom) (q : Q ⟶ X)
-    (hjq : IsEtale B S hS (j ≫ q).hom) (M : Modules.{u, u} B S hS X.1 X.2) :
+    (hjq : IsEtale B S hS (j ≫ q).hom) (M : Modules.{u, u} B S hS X.obj X.property) :
     (etaleModulePullback B S hS j hj).obj ((modulePullback B S hS q).obj M) ≅
       (etaleModulePullback B S hS (j ≫ q) hjq).obj M :=
   (((modulePullbackIsoEtaleModulePullback B S hS j hj).app
@@ -131,13 +138,13 @@ carried across `AlgebraicGeometry.Space.etaleModulePullbackModulePullbackIso`. -
 theorem hasNoSectionsSupportedIn_etaleModulePullback_modulePullback
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {V Q X : AlgebraicSpaces B S hS} (j : V ⟶ Q) (hj : IsEtale B S hS j.hom) (q : Q ⟶ X)
-    (hjq : IsEtale B S hS (j ≫ q).hom) (T : Set (points B S hS X.1))
-    (M : Modules.{u, u} B S hS X.1 X.2) (hM : HasNoSectionsSupportedIn B S hS X T M) :
+    (hjq : IsEtale B S hS (j ≫ q).hom) (T : Set (points B S hS X.obj))
+    (M : Modules.{u, u} B S hS X.obj X.property) (hM : HasNoSectionsSupportedIn B S hS X T M) :
     HasNoSectionsSupportedIn B S hS V
-      (pointsMap B S hS V.1 j.hom ⁻¹' (pointsMap B S hS Q.1 q.hom ⁻¹' T))
+      (pointsMap B S hS V.obj j.hom ⁻¹' (pointsMap B S hS Q.obj q.hom ⁻¹' T))
       ((etaleModulePullback B S hS j hj).obj ((modulePullback B S hS q).obj M)) := by
-  have hset : pointsMap B S hS V.1 (j ≫ q).hom ⁻¹' T =
-      pointsMap B S hS V.1 j.hom ⁻¹' (pointsMap B S hS Q.1 q.hom ⁻¹' T) := by
+  have hset : pointsMap B S hS V.obj (j ≫ q).hom ⁻¹' T =
+      pointsMap B S hS V.obj j.hom ⁻¹' (pointsMap B S hS Q.obj q.hom ⁻¹' T) := by
     rw [show (j ≫ q).hom = j.hom ≫ q.hom from rfl, pointsMap_comp]
     rfl
   refine hasNoSectionsSupportedIn_of_iso B S hS _
@@ -165,43 +172,43 @@ This is the space-level counterpart of the scheme-level
 theorem supportedSectionsSubmodule_union_eq_of_isEtale
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {V X : AlgebraicSpaces B S hS} (j : V ⟶ X) (hj : IsEtale B S hS j.hom) [Mono j.hom]
-    (T₁ T₂ : Set (points B S hS X.1)) (hT₂ : IsClosed T₂)
-    (hfac : ∀ (A : BigFppfOver B S hS) (f : yoneda.obj A ⟶ X.1),
+    (T₁ T₂ : Set (points B S hS X.obj)) (hT₂ : IsClosed T₂)
+    (hfac : ∀ (A : BigFppfOver B S hS) (f : yoneda.obj A ⟶ X.obj),
       Set.range (pointsMap B S hS (yoneda.obj A) f) ⊆ T₂ᶜ → ∃ g, g ≫ j.hom = f)
-    (hVrange : Set.range (pointsMap B S hS V.1 j.hom) ⊆ T₂ᶜ)
-    (M : Modules.{u, u} B S hS X.1 X.2)
-    (hV : HasNoSectionsSupportedIn B S hS V (pointsMap B S hS V.1 j.hom ⁻¹' T₁)
+    (hVrange : Set.range (pointsMap B S hS V.obj j.hom) ⊆ T₂ᶜ)
+    (M : Modules.{u, u} B S hS X.obj X.property)
+    (hV : HasNoSectionsSupportedIn B S hS V (pointsMap B S hS V.obj j.hom ⁻¹' T₁)
       ((etaleModulePullback B S hS j hj).obj M)) :
-    supportedSectionsSubmodule B S hS X.1 X.2 (T₁ ∪ T₂) M =
-      supportedSectionsSubmodule B S hS X.1 X.2 T₂ M := by
+    supportedSectionsSubmodule B S hS X.obj X.property (T₁ ∪ T₂) M =
+      supportedSectionsSubmodule B S hS X.obj X.property T₂ M := by
   refine SheafOfModules.Submodule.ext (PresheafOfModules.Submodule.ext fun W₀ => ?_)
   obtain ⟨W⟩ := W₀
   ext s
-  refine Iff.trans (mem_supportedSectionsSubmodule_iff B S hS X.1 X.2 (T₁ ∪ T₂) M W s)
-    (Iff.trans ?_ (mem_supportedSectionsSubmodule_iff B S hS X.1 X.2 T₂ M W s).symm)
+  refine Iff.trans (mem_supportedSectionsSubmodule_iff B S hS X.obj X.property (T₁ ∪ T₂) M W s)
+    (Iff.trans ?_ (mem_supportedSectionsSubmodule_iff B S hS X.obj X.property T₂ M W s).symm)
   refine ⟨fun hs => ?_, fun hs x hx => Or.inr (hs hx)⟩
   refine sectionSupportedIn_of_restrict_eq_zero_of_imageInOpen B S hS X T₂ hT₂ M W s
     fun U i hi => ?_
   have hrange : Set.range (pointsMap B S hS
-      (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj U)) U.1.hom) ⊆ T₂ᶜ := by
+      (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj U)) U.obj.hom) ⊆ T₂ᶜ := by
     rintro y ⟨z, rfl⟩
-    have hw : yoneda.map i.hom.left ≫ W.1.hom = U.1.hom := CostructuredArrow.w i.hom
+    have hw : yoneda.map i.hom.left ≫ W.obj.hom = U.obj.hom := CostructuredArrow.w i.hom
     have hz := hi z
     rw [← hw, pointsMap_comp]
     exact hz
-  obtain ⟨g, hg⟩ := hfac ((SmallEtale.toOver B S hS X.1).obj U) U.1.hom hrange
+  obtain ⟨g, hg⟩ := hfac ((SmallEtale.toOver B S hS X.obj).obj U) U.obj.hom hrange
   obtain ⟨U', m, e, he⟩ := exists_factorisation_smallEtalePostcomp B S hS j hj i g hg
-  have hsm : SectionSupportedIn B S hS X.1 X.2 (T₁ ∪ T₂) M
+  have hsm : SectionSupportedIn B S hS X.obj X.property (T₁ ∪ T₂) M
       ((smallEtalePostcomp B S hS j hj).obj U') (M.val.map m.op s) :=
     sectionSupportedIn_restrict m s hs
   have hpostrange : Set.range (pointsMap B S hS
-      (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj
+      (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj
         ((smallEtalePostcomp B S hS j hj).obj U')))
-      ((smallEtalePostcomp B S hS j hj).obj U').1.hom) ⊆ T₂ᶜ := by
+      ((smallEtalePostcomp B S hS j hj).obj U').obj.hom) ⊆ T₂ᶜ := by
     rintro y ⟨z, rfl⟩
-    exact hVrange ⟨pointsMap B S hS _ U'.1.hom z,
-      (congrFun (pointsMap_comp B S hS _ U'.1.hom j.hom) z).symm⟩
-  have hsm1 : SectionSupportedIn B S hS X.1 X.2 T₁ M
+    exact hVrange ⟨pointsMap B S hS _ U'.obj.hom z,
+      (congrFun (pointsMap_comp B S hS _ U'.obj.hom j.hom) z).symm⟩
+  have hsm1 : SectionSupportedIn B S hS X.obj X.property T₁ M
       ((smallEtalePostcomp B S hS j hj).obj U') (M.val.map m.op s) := by
     intro x hx
     rcases hsm hx with h | h
@@ -223,23 +230,23 @@ support is empty and it is zero. -/
 theorem etaleModulePullback_map_supportedSections_ι_eq_zero
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {Vb P₁ : AlgebraicSpaces B S hS} (h : Vb ⟶ P₁) (hh : IsEtale B S hS h.hom)
-    (T : Set (points B S hS P₁.1)) (N : Modules.{u, u} B S hS P₁.1 P₁.2)
-    (hempty : pointsMap B S hS Vb.1 h.hom ⁻¹' T = ∅) :
+    (T : Set (points B S hS P₁.obj)) (N : Modules.{u, u} B S hS P₁.obj P₁.property)
+    (hempty : pointsMap B S hS Vb.obj h.hom ⁻¹' T = ∅) :
     (etaleModulePullback.{u, u} B S hS h hh).map
-      (supportedSectionsSubmodule B S hS P₁.1 P₁.2 T N).ι = 0 := by
+      (supportedSectionsSubmodule B S hS P₁.obj P₁.property T N).ι = 0 := by
   ext U x
-  have hsupp : supportOfSection B S hS P₁.1 (moduleAddSheaf B S hS P₁.1 P₁.2 N)
-      ((smallEtalePostcomp B S hS h hh).obj U.unop) x.1 = ∅ := by
+  have hsupp : supportOfSection B S hS P₁.obj (moduleAddSheaf B S hS P₁.obj P₁.property N)
+      ((smallEtalePostcomp B S hS h hh).obj U.unop) x.val = ∅ := by
     refine Set.eq_empty_iff_forall_notMem.2 fun y hy => ?_
-    have hT := (mem_supportedSectionsSubmodule_iff B S hS P₁.1 P₁.2 T N
-      ((smallEtalePostcomp B S hS h hh).obj U.unop) x.1).mp x.2 hy
-    refine (Set.eq_empty_iff_forall_notMem.1 hempty) (pointsMap B S hS _ U.unop.1.hom y) ?_
-    have he : pointsMap B S hS Vb.1 h.hom (pointsMap B S hS _ U.unop.1.hom y) =
-        pointsMap B S hS _ ((smallEtalePostcomp B S hS h hh).obj U.unop).1.hom y :=
-      (congrFun (pointsMap_comp B S hS _ U.unop.1.hom h.hom) y).symm
+    have hT := (mem_supportedSectionsSubmodule_iff B S hS P₁.obj P₁.property T N
+      ((smallEtalePostcomp B S hS h hh).obj U.unop) x.val).mp x.property hy
+    refine (Set.eq_empty_iff_forall_notMem.1 hempty) (pointsMap B S hS _ U.unop.obj.hom y) ?_
+    have he : pointsMap B S hS Vb.obj h.hom (pointsMap B S hS _ U.unop.obj.hom y) =
+        pointsMap B S hS _ ((smallEtalePostcomp B S hS h hh).obj U.unop).obj.hom y :=
+      (congrFun (pointsMap_comp B S hS _ U.unop.obj.hom h.hom) y).symm
     exact Set.mem_preimage.mpr (by rw [he]; exact hT)
-  exact eq_zero_of_supportOfSection_eq_empty (F := moduleAddSheaf B S hS P₁.1 P₁.2 N)
-    ((smallEtalePostcomp B S hS h hh).obj U.unop) x.1 hsupp
+  exact eq_zero_of_supportOfSection_eq_empty (F := moduleAddSheaf B S hS P₁.obj P₁.property N)
+    ((smallEtalePostcomp B S hS h hh).obj U.unop) x.val hsupp
 
 /-- **The projection onto the quotient by the sections supported on `T` becomes an isomorphism
 after a pullback no point of whose source lies over `T`.**  Let `j : Vb ⟶ Q` be étale, let
@@ -256,31 +263,31 @@ theorem isIso_etaleModulePullback_map_modulePullback_map_cokernelProjection
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {Vb Q P₁ : AlgebraicSpaces B S hS} (j : Vb ⟶ Q) (hj : IsEtale B S hS j.hom)
     (q : Q ⟶ P₁) (hjq : IsEtale B S hS (j ≫ q).hom)
-    (T : Set (points B S hS P₁.1)) (N : Modules.{u, u} B S hS P₁.1 P₁.2)
-    (hempty : pointsMap B S hS Vb.1 (j ≫ q).hom ⁻¹' T = ∅) :
+    (T : Set (points B S hS P₁.obj)) (N : Modules.{u, u} B S hS P₁.obj P₁.property)
+    (hempty : pointsMap B S hS Vb.obj (j ≫ q).hom ⁻¹' T = ∅) :
     IsIso ((etaleModulePullback B S hS j hj).map
       ((modulePullback B S hS q).map
-        (cokernel.π (supportedSectionsSubmodule B S hS P₁.1 P₁.2 T N).ι))) := by
+        (cokernel.π (supportedSectionsSubmodule B S hS P₁.obj P₁.property T N).ι))) := by
   have hzero := etaleModulePullback_map_supportedSections_ι_eq_zero B S hS (j ≫ q) hjq T N hempty
   have hpres := preservesFiniteColimits_etaleModulePullback B S hS (j ≫ q) hjq
   have hiso1 : IsIso ((etaleModulePullback.{u, u} B S hS (j ≫ q) hjq).map
-      (cokernel.π (supportedSectionsSubmodule B S hS P₁.1 P₁.2 T N).ι)) := by
+      (cokernel.π (supportedSectionsSubmodule B S hS P₁.obj P₁.property T N).ι)) := by
     have hcok : IsIso (cokernel.π ((etaleModulePullback.{u, u} B S hS (j ≫ q) hjq).map
-        (supportedSectionsSubmodule B S hS P₁.1 P₁.2 T N).ι)) := cokernel.π_of_zero hzero
+        (supportedSectionsSubmodule B S hS P₁.obj P₁.property T N).ι)) := cokernel.π_of_zero hzero
     have hcok2 : IsIso ((etaleModulePullback.{u, u} B S hS (j ≫ q) hjq).map
-        (cokernel.π (supportedSectionsSubmodule B S hS P₁.1 P₁.2 T N).ι) ≫
+        (cokernel.π (supportedSectionsSubmodule B S hS P₁.obj P₁.property T N).ι) ≫
       (PreservesCokernel.iso (etaleModulePullback.{u, u} B S hS (j ≫ q) hjq)
-        (supportedSectionsSubmodule B S hS P₁.1 P₁.2 T N).ι).hom) := by
+        (supportedSectionsSubmodule B S hS P₁.obj P₁.property T N).ι).hom) := by
       rw [PreservesCokernel.π_iso_hom]
       exact hcok
     exact IsIso.of_isIso_comp_right _
       (PreservesCokernel.iso (etaleModulePullback.{u, u} B S hS (j ≫ q) hjq)
-        (supportedSectionsSubmodule B S hS P₁.1 P₁.2 T N).ι).hom
+        (supportedSectionsSubmodule B S hS P₁.obj P₁.property T N).ι).hom
   have hiso2 : IsIso ((modulePullback B S hS (j ≫ q)).map
-      (cokernel.π (supportedSectionsSubmodule B S hS P₁.1 P₁.2 T N).ι)) :=
+      (cokernel.π (supportedSectionsSubmodule B S hS P₁.obj P₁.property T N).ι)) :=
     (NatIso.isIso_map_iff (modulePullbackIsoEtaleModulePullback B S hS (j ≫ q) hjq) _).mpr hiso1
   have hiso3 : IsIso ((modulePullback B S hS q ⋙ modulePullback B S hS j).map
-      (cokernel.π (supportedSectionsSubmodule B S hS P₁.1 P₁.2 T N).ι)) :=
+      (cokernel.π (supportedSectionsSubmodule B S hS P₁.obj P₁.property T N).ι)) :=
     (NatIso.isIso_map_iff (modulePullbackCompIso B S hS j q) _).mpr hiso2
   exact (NatIso.isIso_map_iff (modulePullbackIsoEtaleModulePullback B S hS j hj) _).mp hiso3
 
@@ -296,8 +303,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 private theorem chartPointsMap_pointsToScheme (V : SmallEtale B S hS F)
     (x : points B S hS (yoneda.obj ((SmallEtale.toOver B S hS F).obj V))) :
     chartPointsMap V (pointsToScheme B S hS ((SmallEtale.toOver B S hS F).obj V) x) =
-      pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS F).obj V)) V.1.hom x :=
-  congrArg (pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS F).obj V)) V.1.hom)
+      pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS F).obj V)) V.obj.hom x :=
+  congrArg (pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS F).obj V)) V.obj.hom)
     ((schemePointsHomeomorph B S hS ((SmallEtale.toOver B S hS F).obj V)).symm_apply_apply x)
 
 /-- A point of a chart comes from an open subchart exactly when it lies in the open. -/
@@ -325,13 +332,13 @@ theorem supportedSectionsSubmodule_union_eq (T W : Set (points B S hS F)) (hT : 
     (G : Modules.{u, u} B S hS F hF)
     (hW : ∀ V : SmallEtale B S hS F,
       Disjoint (Set.range (pointsMap B S hS
-        (yoneda.obj ((SmallEtale.toOver B S hS F).obj V)) V.1.hom)) T →
+        (yoneda.obj ((SmallEtale.toOver B S hS F).obj V)) V.obj.hom)) T →
       ∀ s : G.val.obj (op V), SectionSupportedIn B S hS F hF W G V s → s = 0) :
     supportedSectionsSubmodule B S hS F hF (T ∪ W) G =
       supportedSectionsSubmodule B S hS F hF T G := by
   refine SheafOfModules.Submodule.ext (PresheafOfModules.Submodule.ext fun V =>
     Submodule.ext fun s => ?_)
-  show SectionSupportedIn B S hS F hF (T ∪ W) G V.unop s ↔
+  change SectionSupportedIn B S hS F hF (T ∪ W) G V.unop s ↔
     SectionSupportedIn B S hS F hF T G V.unop s
   refine ⟨fun hs => ?_, fun hs x hx => Or.inl (hs hx)⟩
   -- The open part of the chart lying outside the closed set `T`.
@@ -342,16 +349,17 @@ theorem supportedSectionsSubmodule_union_eq (T W : Set (points B S hS F)) (hT : 
   set ι₀ := openChartInclusion B S hS F V.unop O with hι₀
   have hO' : ∀ x, pointsToScheme B S hS ((SmallEtale.toOver B S hS F).obj V.unop) x ∈
       (O : Set (chartScheme V.unop)) ↔
-      pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS F).obj V.unop)) V.unop.1.hom x ∉ T :=
+      pointsMap B S hS (yoneda.obj
+          ((SmallEtale.toOver B S hS F).obj V.unop)) V.unop.obj.hom x ∉ T :=
     fun x => by rw [← chartPointsMap_pointsToScheme V.unop x]; rfl
   have hmap : ∀ y : points B S hS (yoneda.obj ((SmallEtale.toOver B S hS F).obj V₀)),
-      pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS F).obj V.unop)) V.unop.1.hom
+      pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS F).obj V.unop)) V.unop.obj.hom
         (pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS F).obj V₀))
           (yoneda.map ((SmallEtale.toOver B S hS F).map ι₀)) y) ∉ T :=
     fun y => (hO' _).mp ((mem_range_pointsMap_openChartInclusion_iff _ O _).mp ⟨y, rfl⟩)
   -- The chart `V₀` has no point over `T`, so the hypothesis applies to the restriction of `s`.
   have hdisj : Disjoint (Set.range (pointsMap B S hS
-      (yoneda.obj ((SmallEtale.toOver B S hS F).obj V₀)) V₀.1.hom)) T :=
+      (yoneda.obj ((SmallEtale.toOver B S hS F).obj V₀)) V₀.obj.hom)) T :=
     Set.disjoint_left.2 (by
       rintro _ ⟨y, rfl⟩ h
       exact hmap y ((pointsMap_chart_hom B S hS F ι₀ y) ▸ h))

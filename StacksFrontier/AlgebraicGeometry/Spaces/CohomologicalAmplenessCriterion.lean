@@ -49,6 +49,10 @@ isomorphism `yoneda.obj U ≅ X` such that the restriction `𝓛_U` of `𝓛` to
 * [Stacks Project, Tag 01PS](https://stacks.math.columbia.edu/tag/01PS)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite MonoidalCategory Stacks.Cohomology.SiteModules
@@ -66,8 +70,8 @@ is the tensor product of the restrictions**: the inverse image is monoidal (Stac
 `AlgebraicGeometry.Space.modulePullbackTensorIso`) and so is the identity-chart restriction on
 quasi-coherent modules (`AlgebraicGeometry.Space.restrictToChartSchemeIdEtaleChartTensorIso`). -/
 noncomputable def baseChangeModuleTensorObjIso {X : AlgebraicSpaces B S hS}
-    (A L : Modules.{u, u} B S hS X.1 X.2) (hA : A.IsQuasicoherentOnSite)
-    (hL : L.IsQuasicoherentOnSite) (U : BigFppfOver B S hS) (p : yoneda.obj U ⟶ X.1) :
+    (A L : Modules.{u, u} B S hS X.obj X.property) (hA : A.IsQuasicoherentOnSite)
+    (hL : L.IsQuasicoherentOnSite) (U : BigFppfOver B S hS) (p : yoneda.obj U ⟶ X.obj) :
     baseChangeModule B S hS (A ⊗ L) U p ≅
       Stacks.RelativeVeryAmple.tensorModules ((BigFppfOver.toScheme B S hS).obj U)
         (baseChangeModule B S hS A U p) (baseChangeModule B S hS L U p) :=
@@ -84,40 +88,47 @@ noncomputable def baseChangeModuleTensorObjIso {X : AlgebraicSpaces B S hS}
 /-- The isomorphism `L^{⊗ (n + 2)} ≅ L^{⊗ (n + 1)} ⊗ L` of `𝒪_X`-modules, with the monoidal
 product on the right. -/
 noncomputable def invertibleTensorPowerSuccIsoTensorObj {X : AlgebraicSpaces B S hS}
-    (L : Modules.{u, u} B S hS X.1 X.2)
-    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).property L]
+    (L : Modules.{u, u} B S hS X.obj X.property)
+    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O).property L]
     (n : ℕ) :
-    invertibleTensorPower B S hS X.1 X.2 L ((n + 1 + 1 : ℕ) : ℤ) ≅
-      invertibleTensorPower B S hS X.1 X.2 L ((n + 1 : ℕ) : ℤ) ⊗ L :=
-  eqToIso (congrArg (fun m : ℤ => invertibleTensorPower B S hS X.1 X.2 L m)
+    invertibleTensorPower B S hS X.obj X.property L ((n + 1 + 1 : ℕ) : ℤ) ≅
+      invertibleTensorPower B S hS X.obj X.property L ((n + 1 : ℕ) : ℤ) ⊗ L :=
+  eqToIso (congrArg (fun m : ℤ => invertibleTensorPower B S hS X.obj X.property L m)
       (by omega : ((n + 1 + 1 : ℕ) : ℤ) = ((n + 1 : ℕ) : ℤ) + 1)) ≪≫
     (@Stacks.SheafOfModules.Invertible.tensorPowerSuccIso.{u, u + 1, u}
-      (smallEtaleRingedSite B S hS X.1 X.2).C _ (smallEtaleRingedSite B S hS X.1 X.2).J
-      (structurePresheaf B S hS X.1)
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).property
+      (smallEtaleRingedSite B S hS X.obj X.property).C _
+          (smallEtaleRingedSite B S hS X.obj X.property).J
+      (structurePresheaf B S hS X.obj)
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O).property
       _ _ L (Stacks.SheafOfModules.IsInvertible.toAlgebraicGeometry _ _ L hL) _).symm ≪≫
-    (modulesTensorObjIso B S hS X.1 X.2 _ L).symm
+    (modulesTensorObjIso B S hS X.obj X.property _ L).symm
 
 /-- **The restriction of `𝓛^{⊗ (n + 1)}` to a scheme over the space is the `(n + 1)`-st tensor
 power of the restriction of `𝓛`**: the inverse image and the restriction to the Zariski site are
 both compatible with tensor products of quasi-coherent modules. -/
 noncomputable def baseChangeModuleTensorPowerIso {X : AlgebraicSpaces B S hS}
-    (L : Modules.{u, u} B S hS X.1 X.2)
-    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).property L]
-    (U : BigFppfOver B S hS) (p : yoneda.obj U ⟶ X.1)
+    (L : Modules.{u, u} B S hS X.obj X.property)
+    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O).property L]
+    (U : BigFppfOver B S hS) (p : yoneda.obj U ⟶ X.obj)
     [Stacks.Ample.IsInvertibleModule ((BigFppfOver.toScheme B S hS).obj U)
       (baseChangeModule B S hS L U p)] :
-    ∀ n : ℕ, baseChangeModule B S hS (invertibleTensorPower B S hS X.1 X.2 L ((n + 1 : ℕ) : ℤ))
+    ∀ n : ℕ, baseChangeModule B S hS (invertibleTensorPower B S hS X.obj X.property L
+        ((n + 1 : ℕ) : ℤ))
         U p ≅ Stacks.Ample.tensorPowModule ((BigFppfOver.toScheme B S hS).obj U)
           (baseChangeModule B S hS L U p) ((n + 1 : ℕ) : ℤ)
   | 0 =>
     baseChangeModuleMapIso B S hS
       (@Stacks.SheafOfModules.Invertible.tensorPowerOneIso.{u, u + 1, u}
-        (smallEtaleRingedSite B S hS X.1 X.2).C _ (smallEtaleRingedSite B S hS X.1 X.2).J
-        (structurePresheaf B S hS X.1)
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).property
+        (smallEtaleRingedSite B S hS X.obj X.property).C _
+            (smallEtaleRingedSite B S hS X.obj X.property).J
+        (structurePresheaf B S hS X.obj)
+        (Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS X.obj X.property).O).property
         _ _ L (Stacks.SheafOfModules.IsInvertible.toAlgebraicGeometry _ _ L hL)) U p ≪≫
       (Stacks.Ample.tensorPowModuleOneIso _ _).symm
   | n + 1 =>
@@ -125,10 +136,11 @@ noncomputable def baseChangeModuleTensorPowerIso {X : AlgebraicSpaces B S hS}
       baseChangeModuleTensorObjIso _ L
         (isQuasicoherentOnSite_of_isInvertibleModule X _
           (@Stacks.SheafOfModules.Invertible.tensorPower_isInvertible.{u, u + 1, u}
-            (smallEtaleRingedSite B S hS X.1 X.2).C _ (smallEtaleRingedSite B S hS X.1 X.2).J
-            (structurePresheaf B S hS X.1)
+            (smallEtaleRingedSite B S hS X.obj X.property).C _
+                (smallEtaleRingedSite B S hS X.obj X.property).J
+            (structurePresheaf B S hS X.obj)
             (Stacks.SheafOfModules.Tensor.ringSheaf
-              (smallEtaleRingedSite B S hS X.1 X.2).O).property _ _ L hL _))
+              (smallEtaleRingedSite B S hS X.obj X.property).O).property _ _ L hL _))
         (isQuasicoherentOnSite_of_isInvertibleModule X L hL) U p ≪≫
       Stacks.RelativeVeryAmple.tensorModulesMapIso ((BigFppfOver.toScheme B S hS).obj U)
         (baseChangeModuleTensorPowerIso L U p n)
@@ -145,19 +157,20 @@ attribute [local instance] pointTopology in
 of `X ≅ yoneda.obj U` cut out by an open set `W` of points is an affine scheme, then the points of
 the scheme underlying `U` mapping into `W` form an affine open. -/
 theorem exists_isAffineOpen_of_isAffineSpace_openSubspaceOfPoints (U : BigFppfOver B S hS)
-    {X : AlgebraicSpaces B S hS} (e : yoneda.obj U ≅ X.1) (W : Set (points B S hS X.1))
-    (hW : IsOpen W) (haff : IsAffineSpace B S hS (openSubspaceOfPoints B S hS X.1 W).toFunctor) :
+    {X : AlgebraicSpaces B S hS} (e : yoneda.obj U ≅ X.obj) (W : Set (points B S hS X.obj))
+    (hW : IsOpen W) (haff : IsAffineSpace B S hS (openSubspaceOfPoints B S hS X.obj W).toFunctor) :
     ∃ O : ((BigFppfOver.toScheme B S hS).obj U).Opens, IsAffineOpen O ∧
       ∀ t, t ∈ O ↔
         pointsMap B S hS (yoneda.obj U) e.hom ((pointsEquivScheme B S hS U).symm t) ∈ W := by
   obtain ⟨A, hA, ⟨e₁⟩⟩ := haff
-  let m : yoneda.obj A ⟶ yoneda.obj U := e₁.inv ≫ (openSubspaceOfPoints B S hS X.1 W).ι ≫ e.inv
+  let m : yoneda.obj A ⟶ yoneda.obj U := e₁.inv ≫ (openSubspaceOfPoints B S hS X.obj W).ι ≫ e.inv
   let φ : A ⟶ U := yoneda.preimage m
   have hm : yoneda.map φ = m := yoneda.map_preimage m
   have hopen : IsOpenImmersion B S hS (yoneda.map φ) := by
     rw [hm]
     exact MorphismProperty.comp_mem _ _ _ (isOpenImmersion_of_isIso B S hS _)
-      (MorphismProperty.comp_mem _ _ _ (isOpenSubspace_openSubspaceOfPoints B S hS X.2 W hW).2
+      (MorphismProperty.comp_mem _ _ _
+          (isOpenSubspace_openSubspaceOfPoints B S hS X.property W hW).2
         (isOpenImmersion_of_isIso B S hS _))
   have hφ : _root_.AlgebraicGeometry.IsOpenImmersion ((BigFppfOver.toScheme B S hS).map φ) :=
     (presheaf_yoneda_map_iff B S hS inferInstance φ).1 hopen
@@ -171,13 +184,13 @@ theorem exists_isAffineOpen_of_isAffineSpace_openSubspaceOfPoints (U : BigFppfOv
     rw [← hm]
     exact (pointsToScheme_pointsMap_yoneda B S hS φ w).symm
   have hcomp : ∀ w, pointsMap B S hS _ m w = pointsMap B S hS _ e.inv
-      (pointsMap B S hS _ (openSubspaceOfPoints B S hS X.1 W).ι
+      (pointsMap B S hS _ (openSubspaceOfPoints B S hS X.obj W).ι
         (pointsMap B S hS _ e₁.inv w)) := fun w => by
     simp only [m, pointsMap_comp_apply]
   have hinv : ∀ {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : F ≅ G) y,
       pointsMap B S hS G f.inv (pointsMap B S hS F f.hom y) = y := fun f =>
     (pointsHomeomorphOfIso B S hS f).left_inv
-  have hrange := range_pointsMap_ι_openSubspaceOfPoints B S hS (F := X.1) W
+  have hrange := range_pointsMap_ι_openSubspaceOfPoints B S hS (F := X.obj) W
   constructor
   · rintro ⟨a, rfl⟩
     obtain ⟨w, rfl⟩ := πA.surjective a
@@ -189,7 +202,6 @@ theorem exists_isAffineOpen_of_isAffineSpace_openSubspaceOfPoints (U : BigFppfOv
     refine ⟨πA (pointsMap B S hS _ e₁.hom v), ?_⟩
     rw [hnat, hcomp, hinv e₁, hv, hinv e, Equiv.apply_symm_apply]
 
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] pointTopology HasDerivedCategory.standard
 
 /-- **Stacks 0D2W.**  Let `S` be a scheme, `X` a Noetherian algebraic space over `S` and `𝓛` an
@@ -200,50 +212,56 @@ underlying `U` is an invertible and ample module.  See the module docstring. -/
 @[stacks 0D2W]
 theorem exists_isAmple_of_forall_isCoherent_isZero_rightDerived_one_twistStep
     (hZ : B.Contains (⊤_ Scheme.{u})) (X : AlgebraicSpaces B S hS)
-    (hN : IsNoetherian B S hS hZ X.1) (L : Modules.{u, u} B S hS X.1 X.2)
-    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).property L]
-    (h : have := enoughInjectives_modules B S hS X.1 X.2
-      ∀ F : Modules.{u, u} B S hS X.1 X.2, IsCoherent B S hS X.1 X.2 F →
+    (hN : IsNoetherian B S hS hZ X.obj) (L : Modules.{u, u} B S hS X.obj X.property)
+    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O).property L]
+    (h : have := enoughInjectives_modules B S hS X.obj X.property
+      ∀ F : Modules.{u, u} B S hS X.obj X.property, IsCoherent B S hS X.obj X.property F →
         ∃ n : ℕ, 1 ≤ n ∧ IsZero (((globalSectionsFunctor.{u + 1, u, u, u}
           (Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS X.1 X.2).O)).rightDerived 1).obj
-            (twistStep B S hS X.1 X.2 L n F))) :
-    ∃ (U : BigFppfOver B S hS) (eX : yoneda.obj U ≅ X.1)
+            (smallEtaleRingedSite B S hS X.obj X.property).O)).rightDerived 1).obj
+            (twistStep B S hS X.obj X.property L n F))) :
+    ∃ (U : BigFppfOver B S hS) (eX : yoneda.obj U ≅ X.obj)
       (_ : Stacks.Ample.IsInvertibleModule ((BigFppfOver.toScheme B S hS).obj U)
         (baseChangeModule B S hS L U eX.hom)),
       Stacks.Ample.IsAmple ((BigFppfOver.toScheme B S hS).obj U)
         (baseChangeModule B S hS L U eX.hom) := by
-  have hXN : Fact (HasEtaleLocalProperty B S hS X.1
+  have hXN : Fact (HasEtaleLocalProperty B S hS X.obj
       (fun V : Scheme.{u} => IsLocallyNoetherian V)) := ⟨hN.2.2⟩
   have hcl := exists_mem_sectionGeneratingLocus_of_isClosed hZ X hN L h
-  have hpow : ∀ d : ℕ, Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).property
-      (invertibleTensorPower B S hS X.1 X.2 L d) := fun d =>
+  have hpow : ∀ d : ℕ, Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O).property
+      (invertibleTensorPower B S hS X.obj X.property L d) := fun d =>
     @Stacks.SheafOfModules.Invertible.tensorPower_isInvertible.{u, u + 1, u}
-      (smallEtaleRingedSite B S hS X.1 X.2).C _ (smallEtaleRingedSite B S hS X.1 X.2).J
-      (structurePresheaf B S hS X.1)
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).property
+      (smallEtaleRingedSite B S hS X.obj X.property).C _ (smallEtaleRingedSite B S hS X.obj
+          X.property).J
+      (structurePresheaf B S hS X.obj)
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O).property
       _ _ L hL d
   have hft : ∀ d : ℕ,
-      SheafOfModules.IsFiniteTypeOnSite (invertibleTensorPower B S hS X.1 X.2 L d) := fun d =>
+      SheafOfModules.IsFiniteTypeOnSite (invertibleTensorPower B S hS X.obj X.property L
+          d) := fun d =>
     have := isCoherentOnSite_of_isInvertible _ (hpow d)
     isFiniteTypeOnSite_of_isCoherentOnSite B S hS X _
-  have hrep : X.1.IsRepresentable := by
-    refine isRepresentable_of_isNoetherian_of_isClosed_mem_range B S hS hZ X.2 hN fun x hx => ?_
+  have hrep : X.obj.IsRepresentable := by
+    refine isRepresentable_of_isNoetherian_of_isClosed_mem_range B S hS hZ X.property hN
+      fun x hx => ?_
     obtain ⟨d, hd, s, hxs⟩ := hcl x hx
     obtain ⟨A, -, ⟨e⟩⟩ := isAffineSpace_generatingSubspace hZ X hN L h d hd s
     refine ⟨_, isOpenSubspace_generatingSubspace B S hS _ s (hft d),
       ⟨A, ⟨Functor.representableByEquiv.symm e.symm⟩⟩, ?_⟩
     rwa [range_pointsMap_ι_generatingSubspace]
-  let U := X.1.reprX
-  let eX : yoneda.obj U ≅ X.1 := X.1.reprW
+  let U := X.obj.reprX
+  let eX : yoneda.obj U ≅ X.obj := X.obj.reprW
   have hL' := isInvertibleModule_baseChangeModule L hL U eX.hom
   refine ⟨U, eX, hL', ?_⟩
   let T := (BigFppfOver.toScheme B S hS).obj U
   let πX := pointsHomeomorphOfIso B S hS eX
-  have : CompactSpace (points B S hS X.1) :=
-    compactSpace_points_of_isQuasiCompactSpace B S hS X.2 hN.1
+  have : CompactSpace (points B S hS X.obj) :=
+    compactSpace_points_of_isQuasiCompactSpace B S hS X.property hN.1
   have : CompactSpace T := (πX.symm.trans (schemePointsHomeomorph B S hS U)).compactSpace
   refine Stacks.AmpleCohomologicalCriterion.isAmple_of_closed_points T _ fun t ht => ?_
   set x := pointsMap B S hS (yoneda.obj U) eX.hom ((pointsEquivScheme B S hS U).symm t)
@@ -251,7 +269,7 @@ theorem exists_isAmple_of_forall_isCoherent_isZero_rightDerived_one_twistStep
     have hc := ((schemePointsHomeomorph B S hS U).symm.trans πX).isClosedMap _ ht
     rwa [Set.image_singleton] at hc
   obtain ⟨k, rfl⟩ : ∃ k, d = k + 1 := ⟨d - 1, by omega⟩
-  let M := invertibleTensorPower B S hS X.1 X.2 L ((k + 1 : ℕ) : ℤ)
+  let M := invertibleTensorPower B S hS X.obj X.property L ((k + 1 : ℕ) : ℤ)
   obtain ⟨O, hOaff, hO⟩ := exists_isAffineOpen_of_isAffineSpace_openSubspaceOfPoints U eX
     (sectionGeneratingLocus B S hS M s)
     (isOpen_sectionGeneratingLocus B S hS M s (hft (k + 1)))

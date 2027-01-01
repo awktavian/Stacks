@@ -54,12 +54,12 @@ theorem prop_algebraicSpaceMap_relativeDiagonal_iff_isomSpace
     (P : MorphismProperty ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u)) [P.RespectsIso]
     {𝒳 𝒴 : AlgebraicStacks.{u, w} B S hS} (f : 𝒳 ⟶ 𝒴) (hq : 𝒴.val.val.p.Faithful)
     (U : BigFppfOver B S hS)
-    (y : BigFppfOver B U.left.1 U.left.2 ⥤
+    (y : BigFppfOver B U.left.obj U.left.property ⥤
       (twoFibreProduct B S hS 𝒴.val 𝒳.val 𝒳.val f.hom.hom f.hom.hom).val.obj)
     (hy : y ⋙ (twoFibreProduct B S hS 𝒴.val 𝒳.val 𝒳.val f.hom.hom f.hom.hom).val.p =
       Over.map U.hom)
-    (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-    (hF : IsAlgebraicSpace B U.left.1 U.left.2 F)
+    (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+    (hF : IsAlgebraicSpace B U.left.obj U.left.property F)
     (hE : Nonempty (StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.val.p
         (twoFibreProduct B S hS 𝒴.val 𝒳.val 𝒳.val f.hom.hom f.hom.hom).val.p y
@@ -67,7 +67,7 @@ theorem prop_algebraicSpaceMap_relativeDiagonal_iff_isomSpace
       (presheafOfCategories (F ⋙ typeToCat)).p)) :
     letI : 𝒳.val.val.p.IsFibered := 𝒳.val.isFiberedInGroupoids.isFibered
     P (algebraicSpaceMap B S hS U
-        ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)).hom ↔
+        ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩)).hom ↔
       P (OverShriek.relocalizeToYoneda U.hom (isomSpace B S hS 𝒳.val U
           (Functor.sliceValue 𝒳.val.val.p U (Y₁' y) (h1' hy))
           (Functor.sliceValue 𝒳.val.val.p U (Y₂' y) (h2' hy)))) := by
@@ -86,7 +86,7 @@ theorem prop_algebraicSpaceMap_relativeDiagonal_iff_isomSpace
   let Q : MorphismProperty (AlgebraicSpaces B S hS) := P.inverseImage (ObjectProperty.ι _)
   have _ : Q.RespectsIso := MorphismProperty.RespectsIso.inverseImage _ _
   refine (prop_algebraicSpaceMap_iff B S hS Q U F hF).trans ?_
-  show P (OverShriek.relocalizeToYoneda U.hom F) ↔ _
+  change P (OverShriek.relocalizeToYoneda U.hom F) ↔ _
   rw [← OverShriek.relocalizePresheafFunctor_map_comp_relocalizeToYoneda U.hom iI.hom]
   exact P.cancel_left_of_respectsIso _ _
 

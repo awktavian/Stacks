@@ -27,6 +27,11 @@ categories.
 * [Stacks Project, Tag 06YY](https://stacks.math.columbia.edu/tag/06YY)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.hasLeftDerivedFunctor_pullbackOnHomotopy_spacesEtaleModelHom
+attribute [local instance] AlgebraicGeometry.Space.isContinuous_smallModelPostcomp_ringedTopos
+attribute [local instance] AlgebraicGeometry.Space.isContinuous_smallModelPostcomp_ringedTopos_left
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -70,14 +75,6 @@ theorem preservesFiniteLimits_spacesEtaleModelHom_pullbackTopos :
     PreservesLimitsOfSize.preservesFiniteLimits _
   preservesFiniteLimits_of_natIso (F := (spacesEtaleModelPostcompHom B S hS j hj).pushforwardTopos)
     (spacesEtaleModelPullbackIsoPushforward B S hS j hj).symm
-
-/-- The inverse image of modules along `AlgebraicGeometry.Space.spacesEtaleModelHom j` preserves
-finite colimits, being a left adjoint. -/
-instance preservesFiniteColimits_spacesEtaleModelHom_pullbackTopos :
-    PreservesFiniteColimits (spacesEtaleModelHom B S hS j).pullbackTopos :=
-  haveI : PreservesColimitsOfSize.{0, 0} (spacesEtaleModelHom B S hS j).pullbackTopos :=
-    (spacesEtaleModelHom B S hS j).pullbackPushforwardAdjunctionTopos.leftAdjoint_preservesColimits
-  PreservesColimitsOfSize.preservesFiniteColimits _
 
 /-- **Derived pullback along an étale morphism, on the spaces-étale models, is the functor that
 the (exact) inverse image induces on derived categories.** -/

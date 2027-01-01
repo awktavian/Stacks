@@ -254,6 +254,9 @@ Stacks 061C is on `AlgebraicGeometry.Space.liftSubfunctor`, the lifts into a def
 * [Stacks Project, Tag 04CO](https://stacks.math.columbia.edu/tag/04CO), its conormal half.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -324,61 +327,62 @@ variable {B X' Y : AlgebraicSpaces C S hS}
 /-- A morphism `a' : U' ⟶ Y` from an étale scheme chart `U'` of `X'` *lifts* `a : X ⟶ Y` along the
 subspace `X ⊆ X'` when it lies over `B` and agrees with `a` on every point of the chart which lies
 in `X`, that is on `X ×_{X'} U'`. -/
-def IsChartLift (p : X' ⟶ B) (q : Y ⟶ B) {X : Subfunctor X'.1} (a : X.toFunctor ⟶ Y.1)
-    (U' : SmallEtale C S hS X'.1)
-    (a' : yoneda.obj ((SmallEtale.toOver C S hS X'.1).obj U') ⟶ Y.1) : Prop :=
-  a' ≫ q.hom = U'.1.hom ≫ p.hom ∧
-    ∀ (W : BigFppfOver C S hS) (k : W ⟶ (SmallEtale.toOver C S hS X'.1).obj U')
-      (t : yoneda.obj W ⟶ X.toFunctor), yoneda.map k ≫ U'.1.hom = t ≫ X.ι →
+def IsChartLift (p : X' ⟶ B) (q : Y ⟶ B) {X : Subfunctor X'.obj} (a : X.toFunctor ⟶ Y.obj)
+    (U' : SmallEtale C S hS X'.obj)
+    (a' : yoneda.obj ((SmallEtale.toOver C S hS X'.obj).obj U') ⟶ Y.obj) : Prop :=
+  a' ≫ q.hom = U'.obj.hom ≫ p.hom ∧
+    ∀ (W : BigFppfOver C S hS) (k : W ⟶ (SmallEtale.toOver C S hS X'.obj).obj U')
+      (t : yoneda.obj W ⟶ X.toFunctor), yoneda.map k ≫ U'.obj.hom = t ≫ X.ι →
       yoneda.map k ≫ a' = t ≫ a
 
 /-- Being a lift is preserved by restriction to a smaller étale chart. -/
-theorem IsChartLift.restrict {p : X' ⟶ B} {q : Y ⟶ B} {X : Subfunctor X'.1} {a : X.toFunctor ⟶ Y.1}
-    {U' V' : SmallEtale C S hS X'.1}
-    {a' : yoneda.obj ((SmallEtale.toOver C S hS X'.1).obj U') ⟶ Y.1}
+theorem IsChartLift.restrict {p : X' ⟶ B} {q : Y ⟶ B} {X : Subfunctor X'.obj}
+    {a : X.toFunctor ⟶ Y.obj}
+    {U' V' : SmallEtale C S hS X'.obj}
+    {a' : yoneda.obj ((SmallEtale.toOver C S hS X'.obj).obj U') ⟶ Y.obj}
     (h : IsChartLift C S hS p q a U' a') (m : V' ⟶ U') :
-    IsChartLift C S hS p q a V' (yoneda.map ((SmallEtale.toOver C S hS X'.1).map m) ≫ a') := by
-  have hw : yoneda.map ((SmallEtale.toOver C S hS X'.1).map m) ≫ U'.1.hom = V'.1.hom :=
+    IsChartLift C S hS p q a V' (yoneda.map ((SmallEtale.toOver C S hS X'.obj).map m) ≫ a') := by
+  have hw : yoneda.map ((SmallEtale.toOver C S hS X'.obj).map m) ≫ U'.obj.hom = V'.obj.hom :=
     CostructuredArrow.w _
   refine ⟨?_, fun W k t hkt => ?_⟩
   · rw [Category.assoc, h.1, ← Category.assoc, hw]
-  · have hk : yoneda.map (k ≫ (SmallEtale.toOver C S hS X'.1).map m) ≫ U'.1.hom = t ≫ X.ι := by
+  · have hk : yoneda.map (k ≫ (SmallEtale.toOver C S hS X'.obj).map m) ≫ U'.obj.hom = t ≫ X.ι := by
       rw [Functor.map_comp, Category.assoc, hw, hkt]
-    have := h.2 W (k ≫ (SmallEtale.toOver C S hS X'.1).map m) t hk
+    have := h.2 W (k ≫ (SmallEtale.toOver C S hS X'.obj).map m) t hk
     rwa [Functor.map_comp, Category.assoc] at this
 
 /-- The lifting condition, in terms of the fibre product `X ×_{X'} U'`: a morphism out of a chart
 is a lift exactly when it lies over `B` and its restriction to the preimage of `X` in the chart
 agrees with the restriction of `a` there. -/
-theorem isChartLift_iff_restrict (p : X' ⟶ B) (q : Y ⟶ B) {X : Subfunctor X'.1}
-    (a : X.toFunctor ⟶ Y.1) (U' : SmallEtale C S hS X'.1)
-    (a' : yoneda.obj ((SmallEtale.toOver C S hS X'.1).obj U') ⟶ Y.1) :
+theorem isChartLift_iff_restrict (p : X' ⟶ B) (q : Y ⟶ B) {X : Subfunctor X'.obj}
+    (a : X.toFunctor ⟶ Y.obj) (U' : SmallEtale C S hS X'.obj)
+    (a' : yoneda.obj ((SmallEtale.toOver C S hS X'.obj).obj U') ⟶ Y.obj) :
     IsChartLift C S hS p q a U' a' ↔
-      a' ≫ q.hom = U'.1.hom ≫ p.hom ∧
-        (X.preimage U'.1.hom).ι ≫ a' = X.fromPreimage U'.1.hom ≫ a := by
+      a' ≫ q.hom = U'.obj.hom ≫ p.hom ∧
+        (X.preimage U'.obj.hom).ι ≫ a' = X.fromPreimage U'.obj.hom ≫ a := by
   refine and_congr_right' ⟨fun h => ?_, fun h W k t hkt => ?_⟩
   · ext Z x
     obtain ⟨Z⟩ := Z
-    have hx : U'.1.hom.app (op Z) x.1 ∈ X.obj (op Z) := x.2
-    set y : X.toFunctor.obj (op Z) := ⟨U'.1.hom.app (op Z) x.1, hx⟩
+    have hx : U'.obj.hom.app (op Z) x.val ∈ X.obj (op Z) := x.property
+    set y : X.toFunctor.obj (op Z) := ⟨U'.obj.hom.app (op Z) x.val, hx⟩
     have hty : yonedaEquiv (yonedaEquiv.symm y) = y := Equiv.apply_symm_apply _ _
-    have hcompat : yoneda.map x.1 ≫ U'.1.hom = yonedaEquiv.symm y ≫ X.ι := by
+    have hcompat : yoneda.map x.val ≫ U'.obj.hom = yonedaEquiv.symm y ≫ X.ι := by
       refine yonedaEquiv.injective ?_
       rw [yonedaEquiv_comp, yonedaEquiv_comp, yonedaEquiv_yoneda_map, hty]
       rfl
-    have key := congrArg yonedaEquiv (h Z x.1 _ hcompat)
+    have key := congrArg yonedaEquiv (h Z x.val _ hcompat)
     rw [yonedaEquiv_comp, yonedaEquiv_comp, yonedaEquiv_yoneda_map, hty] at key
     exact key
   · refine yonedaEquiv.injective ?_
-    have hval : U'.1.hom.app (op W) k = (yonedaEquiv t).1 := by
+    have hval : U'.obj.hom.app (op W) k = (yonedaEquiv t).val := by
       have hh := congrArg yonedaEquiv hkt
       rwa [yonedaEquiv_comp, yonedaEquiv_yoneda_map, yonedaEquiv_comp] at hh
-    have hk : k ∈ (X.preimage U'.1.hom).obj (op W) := by
-      change U'.1.hom.app (op W) k ∈ X.obj (op W)
+    have hk : k ∈ (X.preimage U'.obj.hom).obj (op W) := by
+      change U'.obj.hom.app (op W) k ∈ X.obj (op W)
       rw [hval]
-      exact (yonedaEquiv t).2
+      exact (yonedaEquiv t).property
     have hxy := ConcreteCategory.congr_hom (congr_app h (op W))
-      (⟨k, hk⟩ : (X.preimage U'.1.hom).toFunctor.obj (op W))
+      (⟨k, hk⟩ : (X.preimage U'.obj.hom).toFunctor.obj (op W))
     rw [yonedaEquiv_comp, yonedaEquiv_yoneda_map, yonedaEquiv_comp]
     refine hxy.trans ?_
     exact congrArg (ConcreteCategory.hom (a.app (op W))) (Subtype.ext hval)
@@ -390,13 +394,13 @@ where the target is not deformed: the subfunctor of the restriction of `Y` to th
 of `X'` whose sections over a chart `U'` are the morphisms `a' : U' ⟶ Y` over `B` whose
 restriction to `X ×_{X'} U'` is the restriction of `a`. -/
 @[stacks 061D "the rule `U' ↦ {a' : U' ⟶ Y over B with a'|_U = a|_U}`"]
-def liftsSubfunctor (p : X' ⟶ B) (q : Y ⟶ B) {X : Subfunctor X'.1} (a : X.toFunctor ⟶ Y.1) :
-    Subfunctor ((SmallEtale.toOver C S hS X'.1).op ⋙ Y.1) where
+def liftsSubfunctor (p : X' ⟶ B) (q : Y ⟶ B) {X : Subfunctor X'.obj} (a : X.toFunctor ⟶ Y.obj) :
+    Subfunctor ((SmallEtale.toOver C S hS X'.obj).op ⋙ Y.obj) where
   obj U' := {α | IsChartLift C S hS p q a U'.unop (yonedaEquiv.symm α)}
   map {U' V'} m := by
     intro α hα
     change IsChartLift C S hS p q a V'.unop
-      (yonedaEquiv.symm (Y.1.map ((SmallEtale.toOver C S hS X'.1).map m.unop).op α))
+      (yonedaEquiv.symm (Y.obj.map ((SmallEtale.toOver C S hS X'.obj).map m.unop).op α))
     rw [← yonedaEquiv_symm_naturality_left]
     exact hα.restrict C S hS m.unop
 
@@ -404,58 +408,58 @@ def liftsSubfunctor (p : X' ⟶ B) (q : Y ⟶ B) {X : Subfunctor X'.1} (a : X.to
 into an algebraic space satisfy étale descent, and both clauses of the lifting condition are
 local. -/
 @[stacks 061D "the rule of the remark is a sheaf of sets"]
-theorem isSheaf_liftsSubfunctor (p : X' ⟶ B) (q : Y ⟶ B) {X : Subfunctor X'.1}
-    (a : X.toFunctor ⟶ Y.1) :
-    Presheaf.IsSheaf (SmallEtale.topology C S hS X'.1)
+theorem isSheaf_liftsSubfunctor (p : X' ⟶ B) (q : Y ⟶ B) {X : Subfunctor X'.obj}
+    (a : X.toFunctor ⟶ Y.obj) :
+    Presheaf.IsSheaf (SmallEtale.topology C S hS X'.obj)
       (liftsSubfunctor C S hS p q a).toFunctor := by
-  have hYbig : Presheaf.IsSheaf (BigFppfOver.topology C S hS) Y.1 := Y.2.isSheaf
-  have hY := SmallEtale.isSheaf_comp_toOver C S hS X'.1 hYbig
-  have hB := SmallEtale.isSheaf_comp_toOver C S hS X'.1 B.2.isSheaf
+  have hYbig : Presheaf.IsSheaf (BigFppfOver.topology C S hS) Y.obj := Y.property.isSheaf
+  have hY := SmallEtale.isSheaf_comp_toOver C S hS X'.obj hYbig
+  have hB := SmallEtale.isSheaf_comp_toOver C S hS X'.obj B.property.isSheaf
   rw [isSheaf_iff_isSheaf_of_type,
     Subfunctor.isSheaf_iff _ ((isSheaf_iff_isSheaf_of_type _ _).1 hY)]
   intro U' α hα
-  have key : ∀ {V' : SmallEtale C S hS X'.1} (m : V' ⟶ U'.unop),
+  have key : ∀ {V' : SmallEtale C S hS X'.obj} (m : V' ⟶ U'.unop),
       ((liftsSubfunctor C S hS p q a).sieveOfSection α).arrows m →
-      yoneda.map ((SmallEtale.toOver C S hS X'.1).map m) ≫ U'.unop.1.hom = V'.1.hom ∧
+      yoneda.map ((SmallEtale.toOver C S hS X'.obj).map m) ≫ U'.unop.obj.hom = V'.obj.hom ∧
         IsChartLift C S hS p q a V'
-          (yoneda.map ((SmallEtale.toOver C S hS X'.1).map m) ≫ yonedaEquiv.symm α) :=
+          (yoneda.map ((SmallEtale.toOver C S hS X'.obj).map m) ≫ yonedaEquiv.symm α) :=
     fun m hm => ⟨CostructuredArrow.w _, by rw [yonedaEquiv_symm_naturality_left]; exact hm⟩
   refine ⟨?_, ?_⟩
   · refine yonedaEquiv.injective ?_
     refine ((isSheaf_iff_isSheaf_of_type _ _).1 hB _ hα).isSeparatedFor.ext ?_
     intro V' m hm
     obtain ⟨hw, hlift⟩ := key m hm
-    change B.1.map ((SmallEtale.toOver C S hS X'.1).map m).op
+    change B.obj.map ((SmallEtale.toOver C S hS X'.obj).map m).op
         (yonedaEquiv (yonedaEquiv.symm α ≫ q.hom)) =
-      B.1.map ((SmallEtale.toOver C S hS X'.1).map m).op
-        (yonedaEquiv (U'.unop.1.hom ≫ p.hom))
+      B.obj.map ((SmallEtale.toOver C S hS X'.obj).map m).op
+        (yonedaEquiv (U'.unop.obj.hom ≫ p.hom))
     rw [yonedaEquiv_naturality, yonedaEquiv_naturality]
     refine congrArg _ ?_
-    calc yoneda.map ((SmallEtale.toOver C S hS X'.1).map m) ≫ yonedaEquiv.symm α ≫ q.hom
-        = (yoneda.map ((SmallEtale.toOver C S hS X'.1).map m) ≫ yonedaEquiv.symm α) ≫ q.hom := by
+    calc yoneda.map ((SmallEtale.toOver C S hS X'.obj).map m) ≫ yonedaEquiv.symm α ≫ q.hom
+        = (yoneda.map ((SmallEtale.toOver C S hS X'.obj).map m) ≫ yonedaEquiv.symm α) ≫ q.hom := by
           rw [Category.assoc]
-      _ = V'.1.hom ≫ p.hom := hlift.1
-      _ = (yoneda.map ((SmallEtale.toOver C S hS X'.1).map m) ≫ U'.unop.1.hom) ≫ p.hom := by
+      _ = V'.obj.hom ≫ p.hom := hlift.1
+      _ = (yoneda.map ((SmallEtale.toOver C S hS X'.obj).map m) ≫ U'.unop.obj.hom) ≫ p.hom := by
           rw [hw]
-      _ = yoneda.map ((SmallEtale.toOver C S hS X'.1).map m) ≫ U'.unop.1.hom ≫ p.hom := by
+      _ = yoneda.map ((SmallEtale.toOver C S hS X'.obj).map m) ≫ U'.unop.obj.hom ≫ p.hom := by
           rw [Category.assoc]
   · intro W k t hkt
     refine yonedaEquiv.injective ?_
-    have hR' := (CoverPreserving.of_isContinuous (SmallEtale.toOver C S hS X'.1)
-      (SmallEtale.topology C S hS X'.1) (BigFppfOver.topology C S hS)).cover_preserve hα
+    have hR' := (CoverPreserving.of_isContinuous (SmallEtale.toOver C S hS X'.obj)
+      (SmallEtale.topology C S hS X'.obj) (BigFppfOver.topology C S hS)).cover_preserve hα
     have hW := (BigFppfOver.topology C S hS).pullback_stable k hR'
     refine ((isSheaf_iff_isSheaf_of_type _ _).1 hYbig _ hW).isSeparatedFor.ext ?_
     intro W₁ g hg
     obtain ⟨V', m, h, hm, hgk⟩ := hg
     obtain ⟨hw, hlift⟩ := key m hm
     have hkey := hlift.2 W₁ h (yoneda.map g ≫ t) <|
-      calc yoneda.map h ≫ V'.1.hom
-          = yoneda.map h ≫ yoneda.map ((SmallEtale.toOver C S hS X'.1).map m) ≫
-              U'.unop.1.hom := by rw [hw]
-        _ = yoneda.map (h ≫ (SmallEtale.toOver C S hS X'.1).map m) ≫ U'.unop.1.hom := by
+      calc yoneda.map h ≫ V'.obj.hom
+          = yoneda.map h ≫ yoneda.map ((SmallEtale.toOver C S hS X'.obj).map m) ≫
+              U'.unop.obj.hom := by rw [hw]
+        _ = yoneda.map (h ≫ (SmallEtale.toOver C S hS X'.obj).map m) ≫ U'.unop.obj.hom := by
             rw [Functor.map_comp, Category.assoc]
-        _ = yoneda.map (g ≫ k) ≫ U'.unop.1.hom := by rw [hgk]
-        _ = yoneda.map g ≫ yoneda.map k ≫ U'.unop.1.hom := by
+        _ = yoneda.map (g ≫ k) ≫ U'.unop.obj.hom := by rw [hgk]
+        _ = yoneda.map g ≫ yoneda.map k ≫ U'.unop.obj.hom := by
             rw [Functor.map_comp, Category.assoc]
         _ = yoneda.map g ≫ t ≫ X.ι := by rw [hkt]
         _ = (yoneda.map g ≫ t) ≫ X.ι := by rw [Category.assoc]
@@ -463,9 +467,9 @@ theorem isSheaf_liftsSubfunctor (p : X' ⟶ B) (q : Y ⟶ B) {X : Subfunctor X'.
     refine congrArg _ ?_
     calc yoneda.map g ≫ yoneda.map k ≫ yonedaEquiv.symm α
         = yoneda.map (g ≫ k) ≫ yonedaEquiv.symm α := by rw [Functor.map_comp, Category.assoc]
-      _ = yoneda.map (h ≫ (SmallEtale.toOver C S hS X'.1).map m) ≫ yonedaEquiv.symm α := by
+      _ = yoneda.map (h ≫ (SmallEtale.toOver C S hS X'.obj).map m) ≫ yonedaEquiv.symm α := by
           rw [hgk]
-      _ = yoneda.map h ≫ yoneda.map ((SmallEtale.toOver C S hS X'.1).map m) ≫
+      _ = yoneda.map h ≫ yoneda.map ((SmallEtale.toOver C S hS X'.obj).map m) ≫
             yonedaEquiv.symm α := by rw [Functor.map_comp, Category.assoc]
       _ = (yoneda.map g ≫ t) ≫ a := hkey
       _ = yoneda.map g ≫ t ≫ a := by rw [Category.assoc]
@@ -478,9 +482,9 @@ zero on every étale chart; the conormal module is the inverse image of the asso
 ideals, and the inverse image of a zero module is zero. -/
 theorem isZero_conormalModule_top (Y : AlgebraicSpaces C S hS) :
     IsZero (conormalModule C S hS Y ⟨⊤, isClosedSubspace_top C S hS Y⟩) := by
-  have hret : (ObjectProperty.homMk (inv (⊤ : Subfunctor Y.1).ι) :
-      Y ⟶ (⟨(⊤ : Subfunctor Y.1).toFunctor, (isClosedSubspace_top C S hS Y).1⟩ :
-        AlgebraicSpaces C S hS)) ≫ ObjectProperty.homMk (⊤ : Subfunctor Y.1).ι = 𝟙 Y :=
+  have hret : (ObjectProperty.homMk (inv (⊤ : Subfunctor Y.obj).ι) :
+      Y ⟶ (⟨(⊤ : Subfunctor Y.obj).toFunctor, (isClosedSubspace_top C S hS Y).1⟩ :
+        AlgebraicSpaces C S hS)) ≫ ObjectProperty.homMk (⊤ : Subfunctor Y.obj).ι = 𝟙 Y :=
     ObjectProperty.hom_ext _ (IsIso.inv_hom_id _)
   have hbot := definingIdealAt_eq_bot_of_retraction C S hS Y
     ⟨⊤, isClosedSubspace_top C S hS Y⟩ _ hret
@@ -490,7 +494,7 @@ theorem isZero_conormalModule_top (Y : AlgebraicSpaces C S hS) :
     change Subsingleton
       ((definingIdealSheaf C S hS Y ⟨⊤, isClosedSubspace_top C S hS Y⟩).obj U)
     have hsec : ∀ z : ((definingIdealSheaf C S hS Y
-        ⟨⊤, isClosedSubspace_top C S hS Y⟩).obj U), z.1 = 0 := fun z => (hbot U).le z.2
+        ⟨⊤, isClosedSubspace_top C S hS Y⟩).obj U), z.val = 0 := fun z => (hbot U).le z.property
     exact ⟨fun x y => Subtype.ext ((hsec x).trans (hsec y).symm)⟩
   rw [conormalModule_eq]
   have := modulePullback_additive
@@ -501,9 +505,9 @@ theorem isZero_conormalModule_top (Y : AlgebraicSpaces C S hS) :
 lifting problem is always zero: it is a morphism of `𝒪_X`-modules out of the inverse image of the
 conormal module `𝒞_{Y/Y}`, which vanishes. -/
 @[stacks 061D "the map `A` is always zero"]
-theorem eq_zero_of_isZero_conormalModule_top (Z : ClosedSubspaces C S hS X'.1)
-    (a : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS) ⟶
-      (⟨(⊤ : Subfunctor Y.1).toFunctor, (isClosedSubspace_top C S hS Y).1⟩ :
+theorem eq_zero_of_isZero_conormalModule_top (Z : ClosedSubspaces C S hS X'.obj)
+    (a : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS) ⟶
+      (⟨(⊤ : Subfunctor Y.obj).toFunctor, (isClosedSubspace_top C S hS Y).1⟩ :
         AlgebraicSpaces C S hS))
     (A : (modulePullback C S hS a).obj
         (conormalModule C S hS Y ⟨⊤, isClosedSubspace_top C S hS Y⟩) ⟶
@@ -520,16 +524,16 @@ subspace `X ⊆ X'`, for `a : X ⟶ Y` over `B`.  The sheaf of lifts it acts on 
 `AlgebraicGeometry.Space.liftsSubfunctor` taken at the underlying morphism of presheaves
 `a.hom`. -/
 @[stacks 061D "the acting sheaf `SheafHom_{𝒪_X}(a^*Ω_{Y/B}, 𝒞_{X/X'})`"]
-noncomputable def liftActionSheaf (Z : ClosedSubspaces C S hS X'.1) (q : Y ⟶ B)
-    (a : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS) ⟶ Y) :
-    Modules.{u, u + 1} C S hS Z.1.toFunctor Z.2.1 :=
-  smallEtaleInternalHom C S hS Z.1.toFunctor Z.2.1
+noncomputable def liftActionSheaf (Z : ClosedSubspaces C S hS X'.obj) (q : Y ⟶ B)
+    (a : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS) ⟶ Y) :
+    Modules.{u, u + 1} C S hS Z.val.toFunctor Z.property.1 :=
+  smallEtaleInternalHom C S hS Z.val.toFunctor Z.property.1
     ((modulePullback C S hS a).obj (sheafOfDifferentials C S hS q))
     (conormalModule C S hS X' Z)
 
 /-! ### The acting sheaf read on the spaces-étale site of the ambient space -/
 
-variable {G : Subfunctor X'.1}
+variable {G : Subfunctor X'.obj}
 
 /-- **The acting sheaf of Stacks 061D, read on the small étale site of the ambient space.**
 `AlgebraicGeometry.Space.liftActionSheaf` is built on the small étale site of the closed
@@ -543,22 +547,23 @@ available at a thickening of arbitrary order because base change of charts exhib
 étale site of `X'` as a dense subsite of that of `X`,
 `AlgebraicGeometry.Space.thickeningChartBaseChange_isDenseSubsite`.  The equation as the source
 states it — base change as an equivalence of the two *sites* — is not used and is not available
-at arbitrary order; `StacksFrontier/AlgebraicGeometry/Spaces/Thickenings/SpacesEtaleEquivalence.lean`
+at arbitrary order;
+`StacksFrontier/AlgebraicGeometry/Spaces/Thickenings/SpacesEtaleEquivalence.lean`
 records what of it is proved. -/
 noncomputable def liftActionSheafChart (hG : IsThickening C S hS X' G) (q : Y ⟶ B)
     (a : IsThickening.space C S hS hG ⟶ Y) :
-    Sheaf (SmallEtale.topology C S hS X'.1) AddCommGrpCat.{u + 1} :=
+    Sheaf (SmallEtale.topology C S hS X'.obj) AddCommGrpCat.{u + 1} :=
   letI := thickeningChartBaseChange_isDenseSubsite C S hS hG
   ((thickeningChartBaseChange C S hS hG).sheafPushforwardContinuous AddCommGrpCat.{u + 1}
-        (SmallEtale.topology C S hS X'.1)
-        (SmallEtale.topology C S hS (IsThickening.space C S hS hG).1)).obj
+        (SmallEtale.topology C S hS X'.obj)
+        (SmallEtale.topology C S hS (IsThickening.space C S hS hG).obj)).obj
     ((SheafOfModules.toSheaf _).obj (liftActionSheaf C S hS ⟨G, hG.1⟩ q a))
 
 /-- The sections of `AlgebraicGeometry.Space.liftActionSheafChart` over a chart `U'` of the
 ambient space are, on the nose, the sections of `AlgebraicGeometry.Space.liftActionSheaf` over
 the base-changed chart `X ×_{X'} U'`: restriction along a functor changes no sections. -/
 theorem liftActionSheafChart_val_obj (hG : IsThickening C S hS X' G) (q : Y ⟶ B)
-    (a : IsThickening.space C S hS hG ⟶ Y) (U' : SmallEtale C S hS X'.1) :
+    (a : IsThickening.space C S hS hG ⟶ Y) (U' : SmallEtale C S hS X'.obj) :
     (liftActionSheafChart C S hS hG q a).obj.obj (op U') =
       AddCommGrpCat.of ((liftActionSheaf C S hS ⟨G, hG.1⟩ q a).val.obj
         (op ((thickeningChartBaseChange C S hS hG).obj U'))) :=
@@ -584,7 +589,7 @@ noncomputable def liftActionSheafAmbient (hG : IsThickening C S hS X' G) (q : Y 
     (a : IsThickening.space C S hS hG ⟶ Y) :
     Sheaf (SpacesEtale.topology C S hS X') AddCommGrpCat.{u + 1} :=
   ((comparisonFunctor C S hS X').sheafPushforwardContinuous AddCommGrpCat.{u + 1}
-      (SmallEtale.topology C S hS X'.1) (SpacesEtale.topology C S hS X')).inv.obj
+      (SmallEtale.topology C S hS X'.obj) (SpacesEtale.topology C S hS X')).inv.obj
     (liftActionSheafChart C S hS hG q a)
 
 /-- The restriction of `AlgebraicGeometry.Space.liftActionSheafAmbient` to the small étale site
@@ -595,10 +600,10 @@ equivalence, the only comparison datum the second leg of the transport introduce
 noncomputable def liftActionSheafAmbientChartIso (hG : IsThickening C S hS X' G) (q : Y ⟶ B)
     (a : IsThickening.space C S hS hG ⟶ Y) :
     ((comparisonFunctor C S hS X').sheafPushforwardContinuous AddCommGrpCat.{u + 1}
-        (SmallEtale.topology C S hS X'.1) (SpacesEtale.topology C S hS X')).obj
+        (SmallEtale.topology C S hS X'.obj) (SpacesEtale.topology C S hS X')).obj
       (liftActionSheafAmbient C S hS hG q a) ≅ liftActionSheafChart C S hS hG q a :=
   ((comparisonFunctor C S hS X').sheafPushforwardContinuous AddCommGrpCat.{u + 1}
-      (SmallEtale.topology C S hS X'.1)
+      (SmallEtale.topology C S hS X'.obj)
       (SpacesEtale.topology C S hS X')).asEquivalence.counitIso.app _
 
 /-- **The acting presheaf of Stacks 061C at the acting sheaf of Stacks 061D.** The presheaf of

@@ -46,22 +46,23 @@ functions. It was once the only property of the pairing available;
 `Stacks.ProjectiveBundleConormal.sectionMulNegOne_eq_negOneMulIso` below now evaluates
 `sectionMulNegOne` on a named pair as well. -/
 theorem sectionMulNegOne_smul_left {X : Scheme.{u}} (L : X.Modules)
-    [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     (V : X.Opens) (r : Γ(X, V)) (a : Γ(L, V))
-    (t : Γ(Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2 L (-1), V)) :
-    Stacks.SheafOfModules.Invertible.sectionMulNegOne X.presheaf X.ringCatSheaf.2 L (op V)
+    (t : Γ(Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property L
+        (-1), V)) :
+    Stacks.SheafOfModules.Invertible.sectionMulNegOne X.presheaf X.ringCatSheaf.property L (op V)
         (r • a) t =
-      ((𝟙_ X.Modules).smul r).hom
-        (Stacks.SheafOfModules.Invertible.sectionMulNegOne X.presheaf X.ringCatSheaf.2 L
+      ((𝟙_ X.Modules).smul r).asHom.hom
+        (Stacks.SheafOfModules.Invertible.sectionMulNegOne X.presheaf X.ringCatSheaf.property L
           (op V) a t) := by
   refine Eq.trans (invertibleEvaluation_tensorSectionsAt L V (r • a) t).symm ?_
   refine Eq.trans (congrArg ((invertibleEvaluation L).hom.val.app (op V))
     (Stacks.AlgebraicGeometry.GradedAlgebraTwist.tensorSectionsAt_smul_left X.presheaf
-      X.ringCatSheaf.2 (op V) L
-      (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2 L (-1))
+      X.ringCatSheaf.property (op V) L
+      (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property L (-1))
       r a t)) ?_
   refine Eq.trans (((invertibleEvaluation L).hom.val.app (op V)).hom.map_smul r _) ?_
-  exact congrArg (fun z : Γ(𝟙_ X.Modules, V) => ((𝟙_ X.Modules).smul r).hom z)
+  exact congrArg (fun z : Γ(𝟙_ X.Modules, V) => ((𝟙_ X.Modules).smul r).asHom.hom z)
     (invertibleEvaluation_tensorSectionsAt L V a t)
 
 /-- `Stacks.ProjectiveBundleConormal.sectionMulNegOne_smul_left` with the value of the unscaled
@@ -72,12 +73,13 @@ definition; naming the unscaled product is what lets the statement be written wi
 type ascription, the sections of `𝟙_ X.Modules` not being read at the `Γ(X, V)` spelling that
 carries the `Mul` instance. -/
 theorem sectionMulNegOne_smul_left_eq_mul {X : Scheme.{u}} (L : X.Modules)
-    [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     (V : X.Opens) (r g : Γ(X, V)) (a : Γ(L, V))
-    (t : Γ(Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2 L (-1), V))
-    (hg : Stacks.SheafOfModules.Invertible.sectionMulNegOne X.presheaf X.ringCatSheaf.2 L
+    (t : Γ(Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property L
+        (-1), V))
+    (hg : Stacks.SheafOfModules.Invertible.sectionMulNegOne X.presheaf X.ringCatSheaf.property L
       (op V) a t = g) :
-    Stacks.SheafOfModules.Invertible.sectionMulNegOne X.presheaf X.ringCatSheaf.2 L (op V)
+    Stacks.SheafOfModules.Invertible.sectionMulNegOne X.presheaf X.ringCatSheaf.property L (op V)
         (r • a) t = r * g :=
   (sectionMulNegOne_smul_left L V r a t).trans (congrArg (fun z : Γ(X, V) => r * z) hg)
 
@@ -90,7 +92,7 @@ open Stacks.SheafOfModules.Invertible (sectionMulNegOne tensorPower tensorPowerO
 open Stacks.ProjBundleInverseBaseChange (negOneMulIso negOneMulIso_hom_tensorSectionsAt)
 
 variable {X : Scheme.{u}} (L : X.Modules)
-  [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+  [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
   (V : X.Opens)
 
 /-- **The two crossings between the monoidal tensor product of sheaves of modules and the tensor
@@ -103,23 +105,20 @@ over differ only in their unit comparison — `Stacks.SheafOfModules.monoidalCat
 `Stacks.SheafOfModules.sheafifyUnitIso` where `Stacks.SheafInternalHom.monoidalCategory` takes
 `CategoryTheory.Iso.refl` — so the tensor products, and these crossings, agree.
 
-**The two `Iso` structures are not definitionally equal and their `inv` fields are not either**
-(`rfl` on either is rejected, and on the bare `Iso`s the kernel spends the whole
-heartbeat budget before rejecting). Their `hom` fields *are*, so
-`CategoryTheory.Iso.ext` reduces the comparison to a `rfl` that costs nothing. -/
+`Stacks.SheafOfModules.tensorObjIso` is sealed, so no `rfl` compares the two: this is
+`Stacks.SheafOfModules.Invertible.tensorIso_eq_tensorObjIso` read backwards. -/
 theorem tensorObjIso_eq_tensorIso (A B : X.Modules) :
-    Stacks.SheafOfModules.tensorObjIso X.presheaf X.ringCatSheaf.2 A B =
-      AlgebraicGeometry.SheafOfModules.tensorIso X.presheaf X.ringCatSheaf.2 A B := by
-  apply Iso.ext
-  rfl
+    Stacks.SheafOfModules.tensorObjIso X.presheaf X.ringCatSheaf.property A B =
+      AlgebraicGeometry.SheafOfModules.tensorIso X.presheaf X.ringCatSheaf.property A B :=
+  (Stacks.SheafOfModules.Invertible.tensorIso_eq_tensorObjIso X.presheaf X.ringCatSheaf.property
+      A B).symm
 
 /-- **The two spellings of "the monoidal unit of sheaves of modules is the structure sheaf" are
-the same isomorphism.** Both are the sheafification counit at
-`SheafOfModules.unit`; as with `Stacks.ProjectiveBundleConormal.tensorObjIso_eq_tensorIso` only
-the `hom` fields are definitionally equal, so `CategoryTheory.Iso.ext` is what compares them. -/
+the same isomorphism.** Both are the sheafification counit at `SheafOfModules.unit`; only the
+`hom` fields are definitionally equal, so `CategoryTheory.Iso.ext` is what compares them. -/
 theorem sheafifyUnitIso_eq_unitIso :
-    Stacks.SheafOfModules.sheafifyUnitIso X.presheaf X.ringCatSheaf.2 =
-      AlgebraicGeometry.SheafOfModules.unitIso X.presheaf X.ringCatSheaf.2 := by
+    Stacks.SheafOfModules.sheafifyUnitIso X.presheaf X.ringCatSheaf.property =
+      AlgebraicGeometry.SheafOfModules.unitIso X.presheaf X.ringCatSheaf.property := by
   apply Iso.ext
   rfl
 
@@ -129,17 +128,17 @@ isomorphism (`Stacks.ProjectiveBundleConormal.sheafifyUnitIso_eq_unitIso`) and a
 cancels its own inverse. -/
 theorem sheafifyUnitIso_hom_unitIso_inv
     (z : (SheafOfModules.unit (Stacks.SheafOfModules.TensorSheafification.structureSheaf
-      X.presheaf X.ringCatSheaf.2)).val.obj (op V)) :
-    (Stacks.SheafOfModules.sheafifyUnitIso X.presheaf X.ringCatSheaf.2).hom.val.app (op V)
+      X.presheaf X.ringCatSheaf.property)).val.obj (op V)) :
+    (Stacks.SheafOfModules.sheafifyUnitIso X.presheaf X.ringCatSheaf.property).hom.val.app (op V)
         ((AlgebraicGeometry.SheafOfModules.unitIso X.presheaf
-          X.ringCatSheaf.2).inv.val.app (op V) z) = z :=
+          X.ringCatSheaf.property).inv.val.app (op V) z) = z :=
   Eq.trans
     (congrArg (fun φ => φ.val.app (op V)
         ((AlgebraicGeometry.SheafOfModules.unitIso X.presheaf
-          X.ringCatSheaf.2).inv.val.app (op V) z))
+          X.ringCatSheaf.property).inv.val.app (op V) z))
       (congrArg Iso.hom (sheafifyUnitIso_eq_unitIso (X := X))))
     (Stacks.SheafOfModules.hom_val_app_inv_val_app
-      (AlgebraicGeometry.SheafOfModules.unitIso X.presheaf X.ringCatSheaf.2) (op V) z)
+      (AlgebraicGeometry.SheafOfModules.unitIso X.presheaf X.ringCatSheaf.property) (op V) z)
 
 /-- **The product of a section of `L` with a section of `L^{⊗ -1}` is the successor comparison of
 [Stacks, Tag 01CU] on the product section, with the factors exchanged.** This *evaluates*
@@ -156,46 +155,46 @@ that isomorphism is a four-fold composite which splits on a section by `rfl`; th
 `Stacks.SheafOfModules.tensorSections_tensorProductIsoAt`, and the identification `L^{⊗ 1} ≅ L`
 cancels against its inverse. -/
 theorem sectionMulNegOne_eq_tensorPowerSucc (b : Γ(L, V))
-    (t : Γ(tensorPower X.presheaf X.ringCatSheaf.2 L (-1), V)) :
-    sectionMulNegOne X.presheaf X.ringCatSheaf.2 L (op V) b t =
-      (tensorPowerReindex X.presheaf X.ringCatSheaf.2 L
+    (t : Γ(tensorPower X.presheaf X.ringCatSheaf.property L (-1), V)) :
+    sectionMulNegOne X.presheaf X.ringCatSheaf.property L (op V) b t =
+      (tensorPowerReindex X.presheaf X.ringCatSheaf.property L
           (show (-1 : ℤ) + 1 = 0 by omega)).hom.val.app (op V)
-        ((tensorPowerSuccIso X.presheaf X.ringCatSheaf.2 L (-1)).hom.val.app (op V)
-          (tensorSectionsAt X.presheaf X.ringCatSheaf.2 (op V)
-            (tensorPower X.presheaf X.ringCatSheaf.2 L (-1)) L t b)) := by
+        ((tensorPowerSuccIso X.presheaf X.ringCatSheaf.property L (-1)).hom.val.app (op V)
+          (tensorSectionsAt X.presheaf X.ringCatSheaf.property (op V)
+            (tensorPower X.presheaf X.ringCatSheaf.property L (-1)) L t b)) := by
   refine congrArg (fun z : ((((Stacks.SheafOfModules.Tensor.sheafTensor
       ⟨X.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ (X.presheaf) (forget₂ CommRingCat RingCat)
-        (X.ringCatSheaf.2)⟩).obj (tensorPower X.presheaf X.ringCatSheaf.2 L (-1))).obj
+        (X.ringCatSheaf.property)⟩).obj (tensorPower X.presheaf X.ringCatSheaf.property L (-1))).obj
           (L))).val.obj (op V) =>
-      (tensorPowerReindex X.presheaf X.ringCatSheaf.2 L
+      (tensorPowerReindex X.presheaf X.ringCatSheaf.property L
           (show (-1 : ℤ) + 1 = 0 by omega)).hom.val.app (op V)
-        ((tensorPowerSuccIso X.presheaf X.ringCatSheaf.2 L (-1)).hom.val.app (op V) z)) ?_
+        ((tensorPowerSuccIso X.presheaf X.ringCatSheaf.property L (-1)).hom.val.app (op V) z)) ?_
   refine Eq.trans (congrArg
     (fun z : ((((Stacks.SheafOfModules.Tensor.sheafTensor
       ⟨X.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ (X.presheaf) (forget₂ CommRingCat RingCat)
-        (X.ringCatSheaf.2)⟩).obj (tensorPower X.presheaf X.ringCatSheaf.2 L (-1))).obj
-          (tensorPower X.presheaf X.ringCatSheaf.2 L 1))).val.obj (op V) =>
-      (tensorProductIso X.presheaf X.ringCatSheaf.2
-          (Iso.refl (tensorPower X.presheaf X.ringCatSheaf.2 L (-1)))
-          (tensorPowerOneIso X.presheaf X.ringCatSheaf.2 L)).hom.val.app (op V) z)
-    (Stacks.SheafOfModules.tensorSections_braidingAt X.presheaf X.ringCatSheaf.2 (op V)
-      (tensorPower X.presheaf X.ringCatSheaf.2 L 1)
-      (tensorPower X.presheaf X.ringCatSheaf.2 L (-1))
-      ((tensorPowerOneIso X.presheaf X.ringCatSheaf.2 L).inv.val.app (op V) b) t)) ?_
+        (X.ringCatSheaf.property)⟩).obj (tensorPower X.presheaf X.ringCatSheaf.property L (-1))).obj
+          (tensorPower X.presheaf X.ringCatSheaf.property L 1))).val.obj (op V) =>
+      (tensorProductIso X.presheaf X.ringCatSheaf.property
+          (Iso.refl (tensorPower X.presheaf X.ringCatSheaf.property L (-1)))
+          (tensorPowerOneIso X.presheaf X.ringCatSheaf.property L)).hom.val.app (op V) z)
+    (Stacks.SheafOfModules.tensorSections_braidingAt X.presheaf X.ringCatSheaf.property (op V)
+      (tensorPower X.presheaf X.ringCatSheaf.property L 1)
+      (tensorPower X.presheaf X.ringCatSheaf.property L (-1))
+      ((tensorPowerOneIso X.presheaf X.ringCatSheaf.property L).inv.val.app (op V) b) t)) ?_
   refine Eq.trans (Stacks.SheafOfModules.tensorSections_tensorProductIsoAt X.presheaf
-    X.ringCatSheaf.2 (op V)
-    (tensorPower X.presheaf X.ringCatSheaf.2 L (-1))
-    (tensorPower X.presheaf X.ringCatSheaf.2 L (-1))
-    (tensorPower X.presheaf X.ringCatSheaf.2 L 1) L
-    (Iso.refl (tensorPower X.presheaf X.ringCatSheaf.2 L (-1)))
-    (tensorPowerOneIso X.presheaf X.ringCatSheaf.2 L) t
-    ((tensorPowerOneIso X.presheaf X.ringCatSheaf.2 L).inv.val.app (op V) b)) ?_
+    X.ringCatSheaf.property (op V)
+    (tensorPower X.presheaf X.ringCatSheaf.property L (-1))
+    (tensorPower X.presheaf X.ringCatSheaf.property L (-1))
+    (tensorPower X.presheaf X.ringCatSheaf.property L 1) L
+    (Iso.refl (tensorPower X.presheaf X.ringCatSheaf.property L (-1)))
+    (tensorPowerOneIso X.presheaf X.ringCatSheaf.property L) t
+    ((tensorPowerOneIso X.presheaf X.ringCatSheaf.property L).inv.val.app (op V) b)) ?_
   exact congrArg
     (fun z : L.val.obj (op V) =>
-      tensorSectionsAt X.presheaf X.ringCatSheaf.2 (op V)
-        (tensorPower X.presheaf X.ringCatSheaf.2 L (-1)) L t z)
+      tensorSectionsAt X.presheaf X.ringCatSheaf.property (op V)
+        (tensorPower X.presheaf X.ringCatSheaf.property L (-1)) L t z)
     (Stacks.SheafOfModules.hom_val_app_inv_val_app
-      (tensorPowerOneIso X.presheaf X.ringCatSheaf.2 L) (op V) b)
+      (tensorPowerOneIso X.presheaf X.ringCatSheaf.property L) (op V) b)
 
 /-- `Stacks.ProjectiveBundleConormal.sectionMulNegOne_eq_tensorPowerSucc` read against the right
 trivialisation `Stacks.ProjBundleInverseBaseChange.negOneMulIso`, whose own section formula
@@ -205,19 +204,19 @@ successor comparison. The crossing of the two units is
 reindexed zeroth power with the monoidal unit is `eqToHom` of an equality of definitionally
 equal objects, hence the identity. -/
 theorem sectionMulNegOne_eq_negOneMulIso_tensorIso (b : Γ(L, V))
-    (t : Γ(tensorPower X.presheaf X.ringCatSheaf.2 L (-1), V)) :
-    sectionMulNegOne X.presheaf X.ringCatSheaf.2 L (op V) b t =
-      (Stacks.SheafOfModules.sheafifyUnitIso X.presheaf X.ringCatSheaf.2).hom.val.app (op V)
-        ((negOneMulIso X.presheaf X.ringCatSheaf.2 L).hom.val.app (op V)
-          ((AlgebraicGeometry.SheafOfModules.tensorIso X.presheaf X.ringCatSheaf.2
-              (tensorPower X.presheaf X.ringCatSheaf.2 L (-1)) L).inv.val.app (op V)
-            (tensorSectionsAt X.presheaf X.ringCatSheaf.2 (op V)
-              (tensorPower X.presheaf X.ringCatSheaf.2 L (-1)) L t b))) := by
+    (t : Γ(tensorPower X.presheaf X.ringCatSheaf.property L (-1), V)) :
+    sectionMulNegOne X.presheaf X.ringCatSheaf.property L (op V) b t =
+      (Stacks.SheafOfModules.sheafifyUnitIso X.presheaf X.ringCatSheaf.property).hom.val.app (op V)
+        ((negOneMulIso X.presheaf X.ringCatSheaf.property L).hom.val.app (op V)
+          ((AlgebraicGeometry.SheafOfModules.tensorIso X.presheaf X.ringCatSheaf.property
+              (tensorPower X.presheaf X.ringCatSheaf.property L (-1)) L).inv.val.app (op V)
+            (tensorSectionsAt X.presheaf X.ringCatSheaf.property (op V)
+              (tensorPower X.presheaf X.ringCatSheaf.property L (-1)) L t b))) := by
   refine Eq.trans (sectionMulNegOne_eq_tensorPowerSucc L V b t) ?_
   refine Eq.trans ?_ (congrArg
-    (fun z => (Stacks.SheafOfModules.sheafifyUnitIso X.presheaf X.ringCatSheaf.2).hom.val.app
+    (fun z => (Stacks.SheafOfModules.sheafifyUnitIso X.presheaf X.ringCatSheaf.property).hom.val.app
       (op V) z)
-    (negOneMulIso_hom_tensorSectionsAt X.presheaf X.ringCatSheaf.2 L (op V) t b)).symm
+    (negOneMulIso_hom_tensorSectionsAt X.presheaf X.ringCatSheaf.property L (op V) t b)).symm
   exact (sheafifyUnitIso_hom_unitIso_inv V _).symm
 
 /-- **The product of a section of `L` with a section of `L^{⊗ -1}` is the left-hand side of the
@@ -231,26 +230,26 @@ of [Stacks, Tag 0B3V] clause 3 pins its section of `ℐ(σ)`
 replaced by the one `hup` is stated with,
 `Stacks.ProjectiveBundleConormal.tensorObjIso_eq_tensorIso`. -/
 theorem sectionMulNegOne_eq_negOneMulIso (b : Γ(L, V))
-    (t : Γ(tensorPower X.presheaf X.ringCatSheaf.2 L (-1), V)) :
-    sectionMulNegOne X.presheaf X.ringCatSheaf.2 L (op V) b t =
-      (Stacks.SheafOfModules.sheafifyUnitIso X.presheaf X.ringCatSheaf.2).hom.val.app (op V)
-        ((negOneMulIso X.presheaf X.ringCatSheaf.2 L).hom.val.app (op V)
-          ((Stacks.SheafOfModules.tensorObjIso X.presheaf X.ringCatSheaf.2
-              (tensorPower X.presheaf X.ringCatSheaf.2 L (-1)) L).inv.val.app (op V)
-            (tensorSectionsAt X.presheaf X.ringCatSheaf.2 (op V)
-              (tensorPower X.presheaf X.ringCatSheaf.2 L (-1)) L t b))) :=
+    (t : Γ(tensorPower X.presheaf X.ringCatSheaf.property L (-1), V)) :
+    sectionMulNegOne X.presheaf X.ringCatSheaf.property L (op V) b t =
+      (Stacks.SheafOfModules.sheafifyUnitIso X.presheaf X.ringCatSheaf.property).hom.val.app (op V)
+        ((negOneMulIso X.presheaf X.ringCatSheaf.property L).hom.val.app (op V)
+          ((Stacks.SheafOfModules.tensorObjIso X.presheaf X.ringCatSheaf.property
+              (tensorPower X.presheaf X.ringCatSheaf.property L (-1)) L).inv.val.app (op V)
+            (tensorSectionsAt X.presheaf X.ringCatSheaf.property (op V)
+              (tensorPower X.presheaf X.ringCatSheaf.property L (-1)) L t b))) :=
   Eq.trans (sectionMulNegOne_eq_negOneMulIso_tensorIso L V b t)
     (congrArg
-      (fun z => (Stacks.SheafOfModules.sheafifyUnitIso X.presheaf X.ringCatSheaf.2).hom.val.app
-          (op V)
-        ((negOneMulIso X.presheaf X.ringCatSheaf.2 L).hom.val.app (op V) z))
+      (fun z =>
+        (Stacks.SheafOfModules.sheafifyUnitIso X.presheaf X.ringCatSheaf.property).hom.val.app
+          (op V) ((negOneMulIso X.presheaf X.ringCatSheaf.property L).hom.val.app (op V) z))
       (PresheafOfModules.hom_congr_apply
         (congrArg SheafOfModules.Hom.val
           (congrArg Iso.inv
-            (tensorObjIso_eq_tensorIso (tensorPower X.presheaf X.ringCatSheaf.2 L (-1)) L)))
+            (tensorObjIso_eq_tensorIso (tensorPower X.presheaf X.ringCatSheaf.property L (-1)) L)))
         (op V)
-        (tensorSectionsAt X.presheaf X.ringCatSheaf.2 (op V)
-          (tensorPower X.presheaf X.ringCatSheaf.2 L (-1)) L t b))).symm
+        (tensorSectionsAt X.presheaf X.ringCatSheaf.property (op V)
+          (tensorPower X.presheaf X.ringCatSheaf.property L (-1)) L t b))).symm
 
 end Evaluate
 
@@ -320,18 +319,19 @@ theorem kernelTautologicalMapTwisted_tensorSectionsAt_eq_mul
     (b : Γ(tautologicalTwist E (symPieces E), V))
     (g g₀ : Γ((bundle E).scheme, V))
     (hz : (kernelTautologicalMap E Q).val.app (op V) z =
-      ((tautologicalTwist E (symPieces E)).smul g).hom b)
+      ((tautologicalTwist E (symPieces E)).smul g).asHom.hom b)
     (hg₀ : Stacks.SheafOfModules.Invertible.sectionMulNegOne (bundle E).scheme.presheaf
-        (bundle E).scheme.ringCatSheaf.2 (tautologicalTwist E (symPieces E)) (op V) b w = g₀) :
+        (bundle E).scheme.ringCatSheaf.property (tautologicalTwist E (symPieces E)) (op V) b
+            w = g₀) :
     (kernelTautologicalMapTwisted E Q).val.app (op V)
-        (tensorSectionsAt (bundle E).scheme.presheaf (bundle E).scheme.ringCatSheaf.2 (op V)
+        (tensorSectionsAt (bundle E).scheme.presheaf (bundle E).scheme.ringCatSheaf.property (op V)
           ((Scheme.Modules.pullback (bundle E).toBase).obj (kernel Q.q))
           (inverseTautologicalTwist E) z w) =
       g * g₀ :=
   (kernelTautologicalMapTwisted_tensorSectionsAt E Q V z w).trans
     ((congrArg (fun a : Γ(tautologicalTwist E (symPieces E), V) =>
           Stacks.SheafOfModules.Invertible.sectionMulNegOne (bundle E).scheme.presheaf
-            (bundle E).scheme.ringCatSheaf.2 (tautologicalTwist E (symPieces E)) (op V) a w)
+            (bundle E).scheme.ringCatSheaf.property (tautologicalTwist E (symPieces E)) (op V) a w)
         hz).trans
       (sectionMulNegOne_smul_left_eq_mul (tautologicalTwist E (symPieces E)) V g g₀ b w hg₀))
 
@@ -370,7 +370,7 @@ theorem appLE_eq_zero_of_tautologicalSectionOver_eq_smul
     (k : Γ(kernel Q.q, W)) (g : Γ((bundle E).scheme, V))
     (hg : (tautologicalTwist E (symPieces E)).presheaf.map (homOfLE hV).op
           (tautologicalSectionOver E W ((kernel.ι Q.q).val.app (op W) k)) =
-        ((tautologicalTwist E (symPieces E)).smul g).hom
+        ((tautologicalTwist E (symPieces E)).smul g).asHom.hom
           ((tautologicalTwist E (symPieces E)).presheaf.map (homOfLE hV).op
             (tautologicalSectionOver E W s))) :
     σ.appLE V W hWV g = 0 := by
@@ -387,7 +387,7 @@ theorem appLE_eq_zero_of_tautologicalSectionOver_eq_smul
         ((bundle E).toBase ⁻¹ᵁ W) W (preimage_toBase_preimage E hσ W).ge
         (tautologicalSectionOver E W ((kernel.ι Q.q).val.app (op W) k)) =
       (((Scheme.Modules.pullback σ).obj (tautologicalTwist E (symPieces E))).smul
-          (σ.appLE V W hWV g)).hom
+          (σ.appLE V W hWV g)).asHom.hom
         (Scheme.Modules.pullbackSection σ (tautologicalTwist E (symPieces E))
           ((bundle E).toBase ⁻¹ᵁ W) W (preimage_toBase_preimage E hσ W).ge
           (tautologicalSectionOver E W s)) :=
@@ -400,19 +400,19 @@ theorem appLE_eq_zero_of_tautologicalSectionOver_eq_smul
         (congrArg (fun y : Γ((Scheme.Modules.pullback σ).obj
               (tautologicalTwist E (symPieces E)), W) =>
             (((Scheme.Modules.pullback σ).obj (tautologicalTwist E (symPieces E))).smul
-              (σ.appLE V W hWV g)).hom y)
+              (σ.appLE V W hWV g)).asHom.hom y)
           (hres s)))
   have hq0 : Q.q.val.app (op W) ((kernel.ι Q.q).val.app (op W) k) = 0 :=
     (SheafOfModules.comp_val_app_apply (kernel.ι Q.q) Q.q (op W) k).symm.trans
       (congrArg (fun φ : kernel Q.q ⟶ Q.L => φ.val.app (op W) k) (kernel.condition Q.q))
   have hB : (0 : Γ(Q.L, W)) =
-      (Q.L.smul (σ.appLE V W hWV g)).hom (Q.q.val.app (op W) s) :=
+      (Q.L.smul (σ.appLE V W hWV g)).asHom.hom (Q.q.val.app (op W) s) :=
     hq0.symm.trans
       ((hom_pullbackSection_tautologicalMap E Q hσ e hqe W
             ((kernel.ι Q.q).val.app (op W) k)).symm.trans
         ((congrArg (e.hom.val.app (op W)) hA).trans
           ((((e.hom.val.app (op W))).hom.map_smul (σ.appLE V W hWV g) _).trans
-            (congrArg (fun y : Γ(Q.L, W) => (Q.L.smul (σ.appLE V W hWV g)).hom y)
+            (congrArg (fun y : Γ(Q.L, W) => (Q.L.smul (σ.appLE V W hWV g)).asHom.hom y)
               (hom_pullbackSection_tautologicalMap E Q hσ e hqe W s)))))
   refine Eq.symm (Eq.trans (map_zero eL).symm ?_)
   refine Eq.trans (congrArg eL hB) ?_
@@ -447,16 +447,17 @@ theorem appLE_kernelTautologicalMapTwisted_tensorSectionsAt_eq_zero
       (tautologicalTwist E (symPieces E)).presheaf.map (homOfLE hV).op
         (tautologicalSectionOver E W ((kernel.ι Q.q).val.app (op W) k)))
     (hz : (kernelTautologicalMap E Q).val.app (op V) z =
-      ((tautologicalTwist E (symPieces E)).smul g).hom
+      ((tautologicalTwist E (symPieces E)).smul g).asHom.hom
         ((tautologicalTwist E (symPieces E)).presheaf.map (homOfLE hV).op
           (tautologicalSectionOver E W s)))
     (hg₀ : Stacks.SheafOfModules.Invertible.sectionMulNegOne (bundle E).scheme.presheaf
-        (bundle E).scheme.ringCatSheaf.2 (tautologicalTwist E (symPieces E)) (op V)
+        (bundle E).scheme.ringCatSheaf.property (tautologicalTwist E (symPieces E)) (op V)
         ((tautologicalTwist E (symPieces E)).presheaf.map (homOfLE hV).op
           (tautologicalSectionOver E W s)) w = g₀) :
     σ.appLE V W hWV
         ((kernelTautologicalMapTwisted E Q).val.app (op V)
-          (tensorSectionsAt (bundle E).scheme.presheaf (bundle E).scheme.ringCatSheaf.2 (op V)
+          (tensorSectionsAt (bundle E).scheme.presheaf
+              (bundle E).scheme.ringCatSheaf.property (op V)
             ((Scheme.Modules.pullback (bundle E).toBase).obj (kernel Q.q))
             (inverseTautologicalTwist E) z w)) = 0 := by
   refine Eq.trans (congrArg (σ.appLE V W hWV)
@@ -516,13 +517,13 @@ theorem pullbackSection_smul_appLE_toBase (M : (bundle E).scheme.Modules) (W : X
     (V : (bundle E).scheme.Opens) (hV : V ≤ (bundle E).toBase ⁻¹ᵁ W) (hWV : W ≤ σ ⁻¹ᵁ V)
     (a : Γ(X, W)) (b : Γ(M, V)) :
     Scheme.Modules.pullbackSection σ M V W hWV
-        ((M.smul ((bundle E).toBase.appLE W V hV a)).hom b) =
-      (((Scheme.Modules.pullback σ).obj M).smul a).hom
+        ((M.smul ((bundle E).toBase.appLE W V hV a)).asHom.hom b) =
+      (((Scheme.Modules.pullback σ).obj M).smul a).asHom.hom
         (Scheme.Modules.pullbackSection σ M V W hWV b) :=
   (Scheme.Modules.pullbackSection_smul σ M V W hWV
       ((bundle E).toBase.appLE W V hV a) b).trans
     (congrArg (fun r : Γ(X, W) =>
-        (((Scheme.Modules.pullback σ).obj M).smul r).hom
+        (((Scheme.Modules.pullback σ).obj M).smul r).asHom.hom
           (Scheme.Modules.pullbackSection σ M V W hWV b))
       (appLE_appLE_toBase E hσ W V hV hWV a))
 

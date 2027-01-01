@@ -152,7 +152,7 @@ public theorem exists_finite_isClosed_support_of_maximal_order
   have : QuasiSober (E.support : Set X) := hYcl.isClosedEmbedding_subtypeVal.quasiSober
   have : IrreducibleSpace (E.support : Set X) := isIrreducible_iff_irreducibleSpace.mp hEirr
   set T' : Set (E.support : Set X) := Subtype.val ⁻¹' (J'.support : Set X) with hT'def
-  have hT'cl : IsClosed T' := J'.support.isClosed.preimage continuous_subtype_val
+  have hT'cl : IsClosed T' := J'.support.isClosed.preimage continuous_subtypeVal
   have hT'comp : ∀ C ∈ irreducibleComponents (E.support : Set X), ¬ C ⊆ T' := by
     intro C hC hCsub
     have hCuniv : (Set.univ : Set (E.support : Set X)) ⊆ C :=

@@ -303,7 +303,7 @@ variable [D.IsFlat]
 /-- **The diagram of the `κ`-generated submodules of a crystal**, as a diagram of crystals. -/
 def cardinalGeneratedSubcrystalFunctor (M : Crystal D) (κ : Cardinal.{u}) :
     CardinalGeneratedSubcrystal M κ ⥤ Crystal D where
-  obj N := N.1.toCrystal
+  obj N := N.val.toCrystal
   map h := Subcrystal.homOfLE' (leOfHom h)
   map_id _ := Crystal.Hom.ext (funext fun _ => Subobject.ofLE_refl _)
   map_comp _ _ := Crystal.Hom.ext (funext fun _ =>
@@ -313,19 +313,19 @@ def cardinalGeneratedSubcrystalFunctor (M : Crystal D) (κ : Cardinal.{u}) :
 @[simp]
 theorem cardinalGeneratedSubcrystalFunctor_obj (M : Crystal D) (κ : Cardinal.{u})
     (N : CardinalGeneratedSubcrystal M κ) :
-    (cardinalGeneratedSubcrystalFunctor M κ).obj N = N.1.toCrystal := rfl
+    (cardinalGeneratedSubcrystalFunctor M κ).obj N = N.val.toCrystal := rfl
 
 /-- **The canonical cocone from the `κ`-generated submodules of a crystal to the crystal.** -/
 def cardinalGeneratedSubcrystalCocone (M : Crystal D) (κ : Cardinal.{u}) :
     Cocone (cardinalGeneratedSubcrystalFunctor M κ) where
   pt := M
   ι :=
-    { app := fun N => N.1.ι
+    { app := fun N => N.val.ι
       naturality := by
         intro N N' f
         refine Crystal.Hom.ext (funext fun i => ?_)
-        change Subobject.ofLE _ _ (leOfHom f i) ≫ (N'.1.sub i).arrow
-          = (N.1.sub i).arrow ≫ 𝟙 (M.F i)
+        change Subobject.ofLE _ _ (leOfHom f i) ≫ (N'.val.sub i).arrow
+          = (N.val.sub i).arrow ≫ 𝟙 (M.F i)
         rw [Category.comp_id, Subobject.ofLE_arrow] }
 
 /-- The vertex of the canonical cocone is the crystal itself. -/
@@ -337,7 +337,7 @@ theorem cardinalGeneratedSubcrystalCocone_pt (M : Crystal D) (κ : Cardinal.{u})
 @[simp]
 theorem cardinalGeneratedSubcrystalCocone_ι_app (M : Crystal D) (κ : Cardinal.{u})
     (N : CardinalGeneratedSubcrystal M κ) :
-    (cardinalGeneratedSubcrystalCocone M κ).ι.app N = N.1.ι := rfl
+    (cardinalGeneratedSubcrystalCocone M κ).ι.app N = N.val.ι := rfl
 
 /-- The submodules of a crystal form a `u`-small type: a submodule is determined by its family
 of components, there are `u`-many indices, and modules on a scheme are well-powered. -/
@@ -356,8 +356,8 @@ half of the tag, the analogue for a system of schemes of the hypothesis `hgen` o
 `Stacks.AlgebraicGeometry.CardinalGeneration.isColimit_cocone_of_exists_mem`. -/
 def isColimit_cardinalGeneratedSubcrystalCocone_of_exists_mem (M : Crystal D) (κ : Cardinal.{u})
     (hκ : Cardinal.aleph0 ≤ κ)
-    (hgen : ∀ (i : D.I) (U : (D.X i).affineOpens) (s : Γ(M.F i, U.1)),
-      ∃ N : CardinalGeneratedSubcrystal M κ, s ∈ Set.range ((N.1.sub i).arrow.app U.1)) :
+    (hgen : ∀ (i : D.I) (U : (D.X i).affineOpens) (s : Γ(M.F i, U.val)),
+      ∃ N : CardinalGeneratedSubcrystal M κ, s ∈ Set.range ((N.val.sub i).arrow.app U.val)) :
     IsColimit (cardinalGeneratedSubcrystalCocone M κ) := by
   have : IsFiltered (CardinalGeneratedSubcrystal M κ) :=
     isFiltered_cardinalGeneratedSubcrystal_of_aleph0_le M hκ

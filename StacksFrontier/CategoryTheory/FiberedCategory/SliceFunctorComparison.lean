@@ -84,7 +84,7 @@ lemma map_toTerminal_isHomLift (f : Over U) :
 /-- The comparison morphism `G(f) ⟶ f^* y` for `y = G(id_U)`: the unique morphism over `id_V`
 through which `G(f) ⟶ y` factors past the chosen cartesian lift `f^* y ⟶ y`. -/
 noncomputable def sliceComparison (f : Over U) :
-    G.obj f ⟶ (c.obj f.hom (sliceObj G hG)).1 :=
+    G.obj f ⟶ (c.obj f.hom (sliceObj G hG)).val :=
   have := map_toTerminal_isHomLift G hG f
   IsStronglyCartesian.map p𝒴 f.hom (c.map f.hom (sliceObj G hG))
     (Category.id_comp f.hom).symm (G.map (toTerminal f))
@@ -114,7 +114,7 @@ lemma sliceComparison_isIso (h𝒴 : p𝒴.IsFiberedInGroupoids) (f : Over U) :
 /-- A morphism `G(f') ⟶ f^* y` lying over `h.left`, for `h : f' ⟶ f`, is determined by its
 composite with the chosen cartesian lift `f^* y ⟶ y`. -/
 lemma hom_ext_of_fac {f' f : Over U} (h : f' ⟶ f)
-    (ψ₁ ψ₂ : G.obj f' ⟶ (c.obj f.hom (sliceObj G hG)).1)
+    (ψ₁ ψ₂ : G.obj f' ⟶ (c.obj f.hom (sliceObj G hG)).val)
     (hψ₁ : p𝒴.IsHomLift h.left ψ₁) (hψ₂ : p𝒴.IsHomLift h.left ψ₂)
     (h₁ : ψ₁ ≫ c.map f.hom (sliceObj G hG) = G.map (toTerminal f'))
     (h₂ : ψ₂ ≫ c.map f.hom (sliceObj G hG) = G.map (toTerminal f')) : ψ₁ = ψ₂ :=

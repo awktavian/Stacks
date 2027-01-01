@@ -40,6 +40,8 @@ and so `D(pt, Λ)` with `D(Λ)`.
 * [Stacks Project, Tag 0B56](https://stacks.math.columbia.edu/tag/0B56)
 -/
 
+attribute [local instance] Stacks.PointRingedSite.ev_faithful
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry
@@ -90,7 +92,7 @@ def constModule (P : ModuleCat.{v} (pointScalars A)) : SheafOfModules.{v} (point
   isSheaf := Presheaf.isSheaf_bot _
 
 /-- Taking sections over the point is full. -/
-instance : (ev A).Full where
+theorem full_ev : (ev A).Full where
   map_surjective {M N} g := by
     refine ⟨⟨{ app := fun _ => g, naturality := fun {U V} f => ?_ }⟩, rfl⟩
     obtain rfl := eq_op_pt A U
@@ -100,9 +102,13 @@ instance : (ev A).Full where
     rw [map_apply_eq_self A M]
     exact (map_apply_eq_self A N f (g x)).symm
 
+attribute [local instance] Stacks.EtaleCohomology.EtaleCoefficients.full_ev
+
 /-- Every module is the sections over the point of a sheaf of modules. -/
-instance : (ev A).EssSurj where
+theorem essSurj_ev : (ev A).EssSurj where
   mem_essImage P := ⟨constModule A P, ⟨Iso.refl _⟩⟩
+
+attribute [local instance] Stacks.EtaleCohomology.EtaleCoefficients.essSurj_ev
 
 /-- Taking sections over the point is an equivalence. -/
 instance : (ev A).IsEquivalence where
@@ -114,14 +120,18 @@ def pointModuleEquivalence :
   (ev A).asEquivalence.symm
 
 /-- The functor from modules to sheaves of modules on the point is additive. -/
-instance : (pointModuleEquivalence A).functor.Additive :=
+theorem additive_pointModuleEquivalence : (pointModuleEquivalence A).functor.Additive :=
   Functor.additive_of_preserves_binary_products _
 
-/-- Taking sections over the point is additive. -/
-instance : (pointModuleEquivalence A).inverse.Additive :=
-  Functor.additive_of_preserves_binary_products _
+attribute [local instance] Stacks.EtaleCohomology.EtaleCoefficients.additive_pointModuleEquivalence
 
 end PointModules
+
+attribute [local instance] Stacks.EtaleCohomology.EtaleCoefficients.additive_pointModuleEquivalence
+
+attribute [local instance] Stacks.EtaleCohomology.EtaleCoefficients.essSurj_ev
+
+attribute [local instance] Stacks.EtaleCohomology.EtaleCoefficients.full_ev
 
 /-! ### The point ringed by `Λ` and the structure morphism to it -/
 
@@ -131,10 +141,8 @@ variable (Λ : Type (u + 1)) [CommRing Λ]
 
 /-- **The point ringed by `Λ`**: the one-point site with the chaotic topology and constant
 structure sheaf `Λ`. -/
-abbrev pointRingedTopos : RingedTopos.{u + 1, u + 1, u + 1} where
-  C := (Stacks.PointRingedSite.site Λ).C
-  J := (Stacks.PointRingedSite.site Λ).J
-  O := (Stacks.PointRingedSite.site Λ).O
+abbrev pointRingedTopos : RingedSite.{u + 1, u + 1, u + 1} :=
+  Stacks.PointRingedSite.site Λ
 
 /-- Sheaves of sets on the point are sets. -/
 def pointToposEquiv : (pointRingedTopos Λ).Topos ≌ Type (u + 1) :=
@@ -196,13 +204,12 @@ def toPointTopos : MorphismOfTopoi (ringedTopos Λ X).Topos (pointRingedTopos Λ
       infer_instance
     infer_instance
 
-/-- The inverse image of `toPointTopos Λ X` preserves finite limits. -/
-instance : PreservesFiniteLimits (toPointTopos Λ X).inverseImage :=
-  (toPointTopos Λ X).preservesFiniteLimits
-
 /-- The direct image of `toPointTopos Λ X` is a right adjoint. -/
-instance : (toPointTopos Λ X).pushforward.IsRightAdjoint :=
+theorem isRightAdjoint_toPointTopos_pushforward : (toPointTopos Λ X).pushforward.IsRightAdjoint :=
   (toPointTopos Λ X).adj.isRightAdjoint
+
+attribute [local instance]
+  Stacks.EtaleCohomology.EtaleCoefficients.isRightAdjoint_toPointTopos_pushforward
 
 /-- The structure map `Λ ⟶ π_*Λ̲` of the morphism to the point: the sheafification unit
 `Λ ⟶ Λ̲(X)` of the constant presheaf, read through the identification of the direct image of a
@@ -226,32 +233,62 @@ def toPoint : RingedToposHom (ringedTopos Λ X) (pointRingedTopos Λ) where
   fSharp := toPointStructureMap Λ X
 
 /-- The pullback along `toPoint Λ X` on the homotopy category has a left derived functor. -/
-instance : (Stacks.Cohomology.DerivedPullbackOfToposHom.pullbackOnHomotopy
+theorem hasLeftDerivedFunctor_pullbackOnHomotopy_toPoint :
+    (Stacks.Cohomology.DerivedPullbackOfToposHom.pullbackOnHomotopy
     (toPoint Λ X)).HasLeftDerivedFunctor
       (Stacks.Cohomology.DerivedPullbackOfToposHom.quasiIsoTarget (Y := pointRingedTopos Λ)) :=
   Stacks.Cohomology.DerivedPullbackOfToposHom.hasLeftDerivedFunctor_pullbackOnHomotopy (toPoint Λ X)
 
+attribute [local instance]
+  Stacks.EtaleCohomology.EtaleCoefficients.hasLeftDerivedFunctor_pullbackOnHomotopy_toPoint
+
 /-- Sheaves of `Λ̲`-modules on the small étale site of `X` form a Grothendieck abelian category. -/
-instance : IsGrothendieckAbelian.{u + 1} (SheafOfModules.{u + 1}
+theorem isGrothendieckAbelian_ringedTopos : IsGrothendieckAbelian.{u + 1} (SheafOfModules.{u + 1}
     (Stacks.SheafOfModules.Tensor.ringSheaf (ringedTopos Λ X).O)) :=
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck.{u + 1, u + 1, u + 1, u + 1} _
 
+attribute [local instance]
+  Stacks.EtaleCohomology.EtaleCoefficients.isGrothendieckAbelian_ringedTopos
+
 /-- Sheaves of modules on the point ringed by `Λ` form a Grothendieck abelian category. -/
-instance : IsGrothendieckAbelian.{u + 1} (SheafOfModules.{u + 1}
+theorem isGrothendieckAbelian_pointRingedTopos :
+    IsGrothendieckAbelian.{u + 1} (SheafOfModules.{u + 1}
     (Stacks.SheafOfModules.Tensor.ringSheaf (pointRingedTopos Λ).O)) :=
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck.{u + 1, u + 1, u + 1, u + 1} _
 
+attribute [local instance]
+  Stacks.EtaleCohomology.EtaleCoefficients.isGrothendieckAbelian_pointRingedTopos
+
 /-- Sheaves of `Λ̲`-modules on the small étale site of `X` have enough injectives. -/
-instance : EnoughInjectives (SheafOfModules.{u + 1}
+theorem enoughInjectives_ringedTopos : EnoughInjectives (SheafOfModules.{u + 1}
     (Stacks.SheafOfModules.Tensor.ringSheaf (ringedTopos Λ X).O)) :=
   IsGrothendieckAbelian.enoughInjectives
 
+attribute [local instance] Stacks.EtaleCohomology.EtaleCoefficients.enoughInjectives_ringedTopos
+
 /-- Sheaves of modules on the point ringed by `Λ` have enough injectives. -/
-instance : EnoughInjectives (SheafOfModules.{u + 1}
+theorem enoughInjectives_pointRingedTopos : EnoughInjectives (SheafOfModules.{u + 1}
     (Stacks.SheafOfModules.Tensor.ringSheaf (pointRingedTopos Λ).O)) :=
   IsGrothendieckAbelian.enoughInjectives
 
 end ToPoint
+
+attribute [local instance]
+  Stacks.EtaleCohomology.EtaleCoefficients.enoughInjectives_pointRingedTopos
+
+attribute [local instance] Stacks.EtaleCohomology.EtaleCoefficients.enoughInjectives_ringedTopos
+
+attribute [local instance]
+  Stacks.EtaleCohomology.EtaleCoefficients.hasLeftDerivedFunctor_pullbackOnHomotopy_toPoint
+
+attribute [local instance]
+  Stacks.EtaleCohomology.EtaleCoefficients.isGrothendieckAbelian_pointRingedTopos
+
+attribute [local instance]
+  Stacks.EtaleCohomology.EtaleCoefficients.isGrothendieckAbelian_ringedTopos
+
+attribute [local instance]
+  Stacks.EtaleCohomology.EtaleCoefficients.isRightAdjoint_toPointTopos_pushforward
 
 /-! ### `D(pt, Λ) = D(Λ)` -/
 
@@ -278,14 +315,15 @@ def pointDerivedEquivalence : DerivedCategory (ModuleCat.{u + 1} (pointScalars �
   Dualizing.mapDerivedCategoryEquivalenceOfEquivalence (pointModuleEquivalence Λ)
 
 /-- `pointDerived Λ` is an equivalence. -/
-instance : (pointDerived Λ).IsEquivalence :=
+theorem isEquivalence_pointDerived : (pointDerived Λ).IsEquivalence :=
   (pointDerivedEquivalence Λ).isEquivalence_functor
+
+attribute [local instance] Stacks.EtaleCohomology.EtaleCoefficients.isEquivalence_pointDerived
 
 /-- The image of the ring placed in degree zero is the structure sheaf placed in degree zero. -/
 def pointDerivedSingleIso : (pointDerived Λ).obj ((DerivedCategory.singleFunctor _ 0).obj
       (ModuleCat.of (pointScalars Λ) (Shrink.{u + 1} (pointScalars Λ)))) ≅
-    Stacks.DerivedTensor.RingedSite.unitObject
-      ⟨(pointRingedTopos Λ).C, (pointRingedTopos Λ).J, (pointRingedTopos Λ).O⟩ :=
+    Stacks.DerivedTensor.RingedSite.unitObject (pointRingedTopos Λ) :=
   ((pointModuleEquivalence Λ).functor.mapDerivedCategorySingleFunctor 0).app _ ≪≫
     (DerivedCategory.singleFunctor _ 0).mapIso
       ((pointModuleEquivalence Λ).functor.mapIso

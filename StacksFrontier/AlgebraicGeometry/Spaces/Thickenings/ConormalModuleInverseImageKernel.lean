@@ -74,7 +74,7 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  {X : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
+  {X : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
 
 /-! ### The direct image of modules over the inverse-image structure sheaf -/
 
@@ -83,16 +83,20 @@ abbrev thickeningToposHom :=
   (smallEtaleRingedToposModulesHom B S hS (subspaceInclusion B S hS X Z)).toToposHom
 
 /-- The direct image of sheaves of sets along the inclusion of a closed subspace is full. -/
-instance full_thickeningToposHom_pushforward :
+theorem full_thickeningToposHom_pushforward :
     (thickeningToposHom B S hS Z).pushforward.Full :=
   (fullyFaithfulSmallEtalePushforwardOfIsClosedImmersion B S hS
-    (subspaceInclusion B S hS X Z) Z.2.2).full
+    (subspaceInclusion B S hS X Z) Z.property.2).full
+
+attribute [local instance] AlgebraicGeometry.Space.full_thickeningToposHom_pushforward
 
 /-- The direct image of sheaves of sets along the inclusion of a closed subspace is faithful. -/
-instance faithful_thickeningToposHom_pushforward :
+theorem faithful_thickeningToposHom_pushforward :
     (thickeningToposHom B S hS Z).pushforward.Faithful :=
   (fullyFaithfulSmallEtalePushforwardOfIsClosedImmersion B S hS
-    (subspaceInclusion B S hS X Z) Z.2.2).faithful
+    (subspaceInclusion B S hS X Z) Z.property.2).faithful
+
+attribute [local instance] AlgebraicGeometry.Space.faithful_thickeningToposHom_pushforward
 
 /-- The unit `𝒪_X ⟶ i_*i^{-1}𝒪_X` of the inclusion of a closed subspace, as a morphism of
 sheaves of rings. -/
@@ -102,7 +106,7 @@ abbrev thickeningRingUnit :=
 /-- **The direct image of sheaves of `i^{-1}𝒪_X`-modules along the inclusion of a closed
 subspace**, read as sheaves of `𝒪_X`-modules through the unit `𝒪_X ⟶ i_*i^{-1}𝒪_X`. -/
 abbrev thickeningTransport :=
-  Stacks.SheafOfModules.IdealTransport.transport (SmallEtale.topology B S hS X.1)
+  Stacks.SheafOfModules.IdealTransport.transport (SmallEtale.topology B S hS X.obj)
     (thickeningToposHom B S hS Z).pushforward (thickeningRingUnit B S hS Z)
 
 /-- Restriction of scalars along the inverse-image form of the structure map, followed by the
@@ -134,14 +138,14 @@ def thickeningTransportIso :
 /-- **The two forms of the structure map are adjunct.** -/
 theorem thickeningRingUnit_comp_pullbackRingSheafMap :
     thickeningRingUnit B S hS Z ≫
-        pullbackRingSheafMap (SmallEtale.topology B S hS X.1)
+        pullbackRingSheafMap (SmallEtale.topology B S hS X.obj)
           (thickeningToposHom B S hS Z).pushforward
           (structureSharpRingInverseImage B S hS (subspaceInclusion B S hS X Z)) =
       structureSharp B S hS (subspaceInclusion B S hS X Z) :=
   ringUnit_comp_map_structureSharpRingInverseImage B S hS (subspaceInclusion B S hS X Z)
 
 /-- The unit `𝒪_X ⟶ i_*i^{-1}𝒪_X` is an isomorphism for the inclusion of a thickening. -/
-theorem isIso_thickeningRingUnit (hZ : IsThickening B S hS X Z.1) :
+theorem isIso_thickeningRingUnit (hZ : IsThickening B S hS X Z.val) :
     IsIso (thickeningRingUnit B S hS Z) :=
   isIso_ringUnit_of_isThickening B S hS Z hZ (structureRingSheaf B S hS X)
 
@@ -149,7 +153,7 @@ theorem isIso_thickeningRingUnit (hZ : IsThickening B S hS X Z.1) :
 
 /-- **The defining ideal of a first-order thickening is the direct image of the conormal
 module**, `𝓘 ≅ i_*𝒞_{Z/X}`, in the inverse-image presentation of the direct image. -/
-def conormalDirectImageIso (hZ : IsFirstOrderThickening B S hS X Z.1) :
+def conormalDirectImageIso (hZ : IsFirstOrderThickening B S hS X Z.val) :
     (SheafOfModules.kerIdeal
         (structureSharp B S hS (subspaceInclusion B S hS X Z))).toSheafOfModules ≅
       (thickeningTransport B S hS Z).obj
@@ -162,7 +166,7 @@ def conormalDirectImageIso (hZ : IsFirstOrderThickening B S hS X Z.1) :
 /-- **The inclusion `𝒞_{Z/X} ⟶ i^{-1}𝒪_X` of the conormal module of a first-order thickening
 into the inverse image of the structure sheaf of the ambient space**, as a morphism of sheaves
 of `i^{-1}𝒪_X`-modules on the small étale site of `Z`. -/
-def conormalInverseImageι (hZ : IsFirstOrderThickening B S hS X Z.1) :
+def conormalInverseImageι (hZ : IsFirstOrderThickening B S hS X Z.val) :
     (SheafOfModules.restrictScalars
           (structureSharpRingInverseImage B S hS
             (subspaceInclusion B S hS X Z))).obj (conormalModule B S hS X Z) ⟶
@@ -170,7 +174,7 @@ def conormalInverseImageι (hZ : IsFirstOrderThickening B S hS X Z.1) :
         (structureRingSheafInverseImage B S hS (subspaceInclusion B S hS X Z)) :=
   Stacks.SheafOfModules.IdealTransport.idealι
     (hηiso := isIso_thickeningRingUnit B S hS Z hZ.1)
-    (SmallEtale.topology B S hS X.1)
+    (SmallEtale.topology B S hS X.obj)
     (thickeningToposHom B S hS Z).pushforward
     (structureSharpRingInverseImage B S hS (subspaceInclusion B S hS X Z))
     (thickeningRingUnit B S hS Z)
@@ -178,8 +182,8 @@ def conormalInverseImageι (hZ : IsFirstOrderThickening B S hS X Z.1) :
     (conormalDirectImageIso B S hS Z hZ)
 
 /-- **The inclusion lands in the kernel of the reduction**, on sections. -/
-theorem app_conormalInverseImageι_eq_zero (hZ : IsFirstOrderThickening B S hS X Z.1)
-    (V : (SmallEtale B S hS (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS).1)ᵒᵖ)
+theorem app_conormalInverseImageι_eq_zero (hZ : IsFirstOrderThickening B S hS X Z.val)
+    (V : (SmallEtale B S hS (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS).obj)ᵒᵖ)
     (m : ((SheafOfModules.restrictScalars
         (structureSharpRingInverseImage B S hS
           (subspaceInclusion B S hS X Z))).obj (conormalModule B S hS X Z)).val.obj V) :
@@ -188,13 +192,13 @@ theorem app_conormalInverseImageι_eq_zero (hZ : IsFirstOrderThickening B S hS X
         ((conormalInverseImageι B S hS Z hZ).val.app V m) = 0 :=
   Stacks.SheafOfModules.IdealTransport.app_idealι_eq_zero
     (hηiso := isIso_thickeningRingUnit B S hS Z hZ.1)
-    (SmallEtale.topology B S hS X.1)
+    (SmallEtale.topology B S hS X.obj)
     (thickeningToposHom B S hS Z).pushforward _ _ _ (conormalDirectImageIso B S hS Z hZ)
     (thickeningRingUnit_comp_pullbackRingSheafMap B S hS Z) V m
 
 /-- **Every section of `i^{-1}𝒪_X` killed by the reduction comes from the conormal module.** -/
-theorem exists_conormalInverseImageι_eq (hZ : IsFirstOrderThickening B S hS X Z.1)
-    (V : (SmallEtale B S hS (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS).1)ᵒᵖ)
+theorem exists_conormalInverseImageι_eq (hZ : IsFirstOrderThickening B S hS X Z.val)
+    (V : (SmallEtale B S hS (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS).obj)ᵒᵖ)
     (s : (structureRingSheafInverseImage B S hS
       (subspaceInclusion B S hS X Z)).obj.obj V)
     (hs : ((structureSharpRingInverseImage B S hS
@@ -205,14 +209,14 @@ theorem exists_conormalInverseImageι_eq (hZ : IsFirstOrderThickening B S hS X Z
       (conormalInverseImageι B S hS Z hZ).val.app V m = s :=
   Stacks.SheafOfModules.IdealTransport.exists_idealι_eq
     (hηiso := isIso_thickeningRingUnit B S hS Z hZ.1)
-    (SmallEtale.topology B S hS X.1)
+    (SmallEtale.topology B S hS X.obj)
     (thickeningToposHom B S hS Z).pushforward _ _ _ (conormalDirectImageIso B S hS Z hZ)
     (thickeningRingUnit_comp_pullbackRingSheafMap B S hS Z) V s hs
 
 /-- **The direct image of the inclusion, on sections over the small étale site of `X`, is the
 unit `𝒪_X ⟶ i_*i^{-1}𝒪_X` of a local section of the defining ideal.** -/
 theorem exists_structureSharp_eq_zero_map_conormalInverseImageι_val_app
-    (hZ : IsFirstOrderThickening B S hS X Z.1) (U : (SmallEtale B S hS X.1)ᵒᵖ)
+    (hZ : IsFirstOrderThickening B S hS X Z.val) (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (t : ((thickeningTransport B S hS Z).obj
       ((SheafOfModules.restrictScalars
         (structureSharpRingInverseImage B S hS
@@ -224,23 +228,23 @@ theorem exists_structureSharp_eq_zero_map_conormalInverseImageι_val_app
           ((thickeningRingUnit B S hS Z).hom.app U) r :=
   Stacks.SheafOfModules.IdealTransport.exists_mem_kerIdeal_map_idealι_val_app
     (hηiso := isIso_thickeningRingUnit B S hS Z hZ.1)
-    (SmallEtale.topology B S hS X.1)
+    (SmallEtale.topology B S hS X.obj)
     (thickeningToposHom B S hS Z).pushforward _ _ _
     (conormalDirectImageIso B S hS Z hZ) U t
 
 /-- **The inclusion is injective on sections.** -/
-theorem conormalInverseImageι_injective (hZ : IsFirstOrderThickening B S hS X Z.1)
-    (V : (SmallEtale B S hS (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS).1)ᵒᵖ) :
+theorem conormalInverseImageι_injective (hZ : IsFirstOrderThickening B S hS X Z.val)
+    (V : (SmallEtale B S hS (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS).obj)ᵒᵖ) :
     Function.Injective ((conormalInverseImageι B S hS Z hZ).val.app V) :=
   Stacks.SheafOfModules.IdealTransport.idealι_injective
     (hηiso := isIso_thickeningRingUnit B S hS Z hZ.1)
-    (SmallEtale.topology B S hS X.1)
+    (SmallEtale.topology B S hS X.obj)
     (thickeningToposHom B S hS Z).pushforward _ _ _
     (conormalDirectImageIso B S hS Z hZ) V
 
 /-- **The conormal module of a first-order thickening is the kernel of the reduction
 `i^♯ : i^{-1}𝒪_X ⟶ 𝒪_Z`**, as sheaves of `i^{-1}𝒪_X`-modules on the small étale site of `Z`. -/
-def conormalInverseImageKernelIso (hZ : IsFirstOrderThickening B S hS X Z.1) :
+def conormalInverseImageKernelIso (hZ : IsFirstOrderThickening B S hS X Z.val) :
     (SheafOfModules.restrictScalars
           (structureSharpRingInverseImage B S hS
             (subspaceInclusion B S hS X Z))).obj (conormalModule B S hS X Z) ≅
@@ -249,20 +253,20 @@ def conormalInverseImageKernelIso (hZ : IsFirstOrderThickening B S hS X Z.1) :
           (subspaceInclusion B S hS X Z))).toSheafOfModules :=
   Stacks.SheafOfModules.IdealTransport.idealKernelIso
     (hηiso := isIso_thickeningRingUnit B S hS Z hZ.1)
-    (SmallEtale.topology B S hS X.1)
+    (SmallEtale.topology B S hS X.obj)
     (thickeningToposHom B S hS Z).pushforward _ _ _ (conormalDirectImageIso B S hS Z hZ)
     (thickeningRingUnit_comp_pullbackRingSheafMap B S hS Z)
 
 /-- The isomorphism with the kernel, composed with the inclusion of the kernel ideal into
 `i^{-1}𝒪_X`, is `AlgebraicGeometry.Space.conormalInverseImageι`. -/
-theorem conormalInverseImageKernelIso_hom_comp_ι (hZ : IsFirstOrderThickening B S hS X Z.1) :
+theorem conormalInverseImageKernelIso_hom_comp_ι (hZ : IsFirstOrderThickening B S hS X Z.val) :
     (conormalInverseImageKernelIso B S hS Z hZ).hom ≫
         (SheafOfModules.kerIdeal
           (structureSharpRingInverseImage B S hS (subspaceInclusion B S hS X Z))).ι =
       conormalInverseImageι B S hS Z hZ :=
   Stacks.SheafOfModules.IdealTransport.idealKernelIso_hom_comp_ι
     (hηiso := isIso_thickeningRingUnit B S hS Z hZ.1)
-    (SmallEtale.topology B S hS X.1)
+    (SmallEtale.topology B S hS X.obj)
     (thickeningToposHom B S hS Z).pushforward _ _ _ (conormalDirectImageIso B S hS Z hZ)
     (thickeningRingUnit_comp_pullbackRingSheafMap B S hS Z)
 
@@ -270,8 +274,8 @@ theorem conormalInverseImageKernelIso_hom_comp_ι (hZ : IsFirstOrderThickening B
 square zero.** Read on the small étale site of `Z`: two sections of `i^{-1}𝒪_X` over the same
 object which the reduction kills have vanishing product. -/
 theorem mul_eq_zero_of_structureSharpRingInverseImage_app_eq_zero
-    (hZ : IsFirstOrderThickening B S hS X Z.1)
-    (V : (SmallEtale B S hS (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS).1)ᵒᵖ)
+    (hZ : IsFirstOrderThickening B S hS X Z.val)
+    (V : (SmallEtale B S hS (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS).obj)ᵒᵖ)
     (m m' : (structureRingSheafInverseImage B S hS
       (subspaceInclusion B S hS X Z)).obj.obj V)
     (hm : ((structureSharpRingInverseImage B S hS
@@ -281,13 +285,13 @@ theorem mul_eq_zero_of_structureSharpRingInverseImage_app_eq_zero
     m * m' = 0 :=
   Stacks.SheafOfModules.IdealTransport.mul_eq_zero_of_app_eq_zero
     (hηiso := isIso_thickeningRingUnit B S hS Z hZ.1)
-    (SmallEtale.topology B S hS X.1)
+    (SmallEtale.topology B S hS X.obj)
     (thickeningToposHom B S hS Z).pushforward _ _ _ (conormalDirectImageIso B S hS Z hZ)
     (thickeningRingUnit_comp_pullbackRingSheafMap B S hS Z) V m m' hm hm'
 
 /-- **The inclusion commutes with restriction**, read on sections. -/
-theorem conormalInverseImageι_val_app_map (hZ : IsFirstOrderThickening B S hS X Z.1)
-    {V W : (SmallEtale B S hS (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS).1)ᵒᵖ}
+theorem conormalInverseImageι_val_app_map (hZ : IsFirstOrderThickening B S hS X Z.val)
+    {V W : (SmallEtale B S hS (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS).obj)ᵒᵖ}
     (h : V ⟶ W)
     (m : ((SheafOfModules.restrictScalars
         (structureSharpRingInverseImage B S hS
@@ -306,8 +310,8 @@ theorem conormalInverseImageι_val_app_map (hZ : IsFirstOrderThickening B S hS X
 /-- **The image of the inclusion `𝒞_{Z/X} ⟶ i^{-1}𝒪_X` has square zero**: the product of the
 images of two sections of the conormal module over the same object of the small étale site of
 `Z` vanishes. -/
-theorem mul_app_conormalInverseImageι_eq_zero (hZ : IsFirstOrderThickening B S hS X Z.1)
-    (V : (SmallEtale B S hS (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS).1)ᵒᵖ)
+theorem mul_app_conormalInverseImageι_eq_zero (hZ : IsFirstOrderThickening B S hS X Z.val)
+    (V : (SmallEtale B S hS (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS).obj)ᵒᵖ)
     (m m' : ((SheafOfModules.restrictScalars
         (structureSharpRingInverseImage B S hS
           (subspaceInclusion B S hS X Z))).obj (conormalModule B S hS X Z)).val.obj V) :
@@ -319,7 +323,7 @@ theorem mul_app_conormalInverseImageι_eq_zero (hZ : IsFirstOrderThickening B S 
         (conormalInverseImageι B S hS Z hZ).val.app V m') = 0 :=
   Stacks.SheafOfModules.IdealTransport.mul_app_idealι_eq_zero
     (hηiso := isIso_thickeningRingUnit B S hS Z hZ.1)
-    (SmallEtale.topology B S hS X.1)
+    (SmallEtale.topology B S hS X.obj)
     (thickeningToposHom B S hS Z).pushforward _ _ _ (conormalDirectImageIso B S hS Z hZ)
     (thickeningRingUnit_comp_pullbackRingSheafMap B S hS Z) V m m'
 

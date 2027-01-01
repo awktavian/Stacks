@@ -183,7 +183,7 @@ theorem isScalarTower_stalkBase {U : Y.Opens} (hUW : U ≤ g ⁻¹ᵁ W) (hfx : 
     algebraStalk (inverseImageFirstRingMap f.toLRSHom.toShHom g.toLRSHom.toShHom).hom x
   refine IsScalarTower.of_algebraMap_eq' (RingHom.ext fun r => ?_)
   -- both sides, written out on an element
-  show ((Stacks.SheafifyStalk.stalkInverseImageStructureSheafIso f x).inv.hom
+  change ((Stacks.SheafifyStalk.stalkInverseImageStructureSheafIso f x).inv.hom
       ((Y.presheaf.germ U (f.base x) hfx).hom ((g.appLE W U hUW).hom r))) =
     ((TopCat.Presheaf.stalkFunctor CommRingCat.{u} x).map
         (inverseImageFirstRingMap f.toLRSHom.toShHom g.toLRSHom.toShHom).hom).hom
@@ -278,37 +278,37 @@ theorem injective_onH₁_nlExtensionBaseChangeMap_stalk_of_lci
   obtain ⟨W, hgfxW, -⟩ :=
     AlgebraicGeometry.exists_affineOpen_mem_le (g.base (f.base x)) ⊤ (Opens.mem_top _)
   obtain ⟨U, hfxU, hUW⟩ :=
-    AlgebraicGeometry.exists_affineOpen_mem_le (f.base x) (g ⁻¹ᵁ W.1) hgfxW
-  obtain ⟨V, hxV, hVU⟩ := AlgebraicGeometry.exists_affineOpen_mem_le x (f ⁻¹ᵁ U.1) hfxU
-  have hVW : V.1 ≤ (f ≫ g) ⁻¹ᵁ W.1 := fun z hz => hUW (hVU hz)
-  have hgfx : (f ≫ g).base x ∈ W.1 := hgfxW
+    AlgebraicGeometry.exists_affineOpen_mem_le (f.base x) (g ⁻¹ᵁ W.val) hgfxW
+  obtain ⟨V, hxV, hVU⟩ := AlgebraicGeometry.exists_affineOpen_mem_le x (f ⁻¹ᵁ U.val) hfxU
+  have hVW : V.val ≤ (f ≫ g) ⁻¹ᵁ W.val := fun z hz => hUW (hVU hz)
+  have hgfx : (f ≫ g).base x ∈ W.val := hgfxW
   -- the algebra structures of the section rings
-  let _ : Algebra Γ(Z, W.1) Γ(Y, U.1) := algebraAppLE g hUW
-  let _ : Algebra Γ(Y, U.1) Γ(X, V.1) := algebraAppLE f hVU
-  let _ : Algebra Γ(Z, W.1) Γ(X, V.1) := algebraAppLE (f ≫ g) hVW
-  have htowerSections : IsScalarTower Γ(Z, W.1) Γ(Y, U.1) Γ(X, V.1) :=
+  let _ : Algebra Γ(Z, W.val) Γ(Y, U.val) := algebraAppLE g hUW
+  let _ : Algebra Γ(Y, U.val) Γ(X, V.val) := algebraAppLE f hVU
+  let _ : Algebra Γ(Z, W.val) Γ(X, V.val) := algebraAppLE (f ≫ g) hVW
+  have htowerSections : IsScalarTower Γ(Z, W.val) Γ(Y, U.val) Γ(X, V.val) :=
     IsScalarTower.of_algebraMap_eq' (by
-      show ((f ≫ g).appLE W.1 V.1 hVW).hom =
-        (f.appLE U.1 V.1 hVU).hom.comp (g.appLE W.1 U.1 hUW).hom
+      change ((f ≫ g).appLE W.val V.val hVW).hom =
+        (f.appLE U.val V.val hVU).hom.comp (g.appLE W.val U.val hUW).hom
       rw [← CommRingCat.hom_comp]
       exact congrArg CommRingCat.Hom.hom
-        (Scheme.Hom.appLE_comp_appLE f g W.1 U.1 V.1 hUW hVU).symm)
+        (Scheme.Hom.appLE_comp_appLE f g W.val U.val V.val hUW hVU).symm)
   -- the algebra structures of the stalks over the section rings
-  let _ : Algebra Γ(Z, W.1)
+  let _ : Algebra Γ(Z, W.val)
       ↑((inverseImageBaseRing f.toLRSHom.toShHom g.toLRSHom.toShHom).presheaf.stalk x) :=
     algebraStalkBase f g hgfx
-  let _ : Algebra Γ(Y, U.1)
+  let _ : Algebra Γ(Y, U.val)
       ↑(((TopCat.Sheaf.pullback CommRingCat.{u} f.base).obj Y.sheaf).presheaf.stalk x) :=
     algebraStalkInverseImage f hfxU
-  let _ : Algebra Γ(X, V.1) ↑(X.presheaf.stalk x) :=
-    X.presheaf.algebra_section_stalk (⟨x, hxV⟩ : V.1)
-  let _ : Algebra Γ(Y, U.1) ↑(X.presheaf.stalk x) := algebraStalkOfAppLE f hVU hxV
-  let _ : Algebra Γ(Z, W.1) ↑(X.presheaf.stalk x) := algebraStalkOfAppLE (f ≫ g) hVW hxV
-  let _ : Algebra Γ(Z, W.1)
+  let _ : Algebra Γ(X, V.val) ↑(X.presheaf.stalk x) :=
+    X.presheaf.algebra_section_stalk (⟨x, hxV⟩ : V.val)
+  let _ : Algebra Γ(Y, U.val) ↑(X.presheaf.stalk x) := algebraStalkOfAppLE f hVU hxV
+  let _ : Algebra Γ(Z, W.val) ↑(X.presheaf.stalk x) := algebraStalkOfAppLE (f ≫ g) hVW hxV
+  let _ : Algebra Γ(Z, W.val)
       ↑(((TopCat.Sheaf.pullback CommRingCat.{u} f.base).obj Y.sheaf).presheaf.stalk x) :=
-    ((algebraMap Γ(Y, U.1)
+    ((algebraMap Γ(Y, U.val)
         ↑(((TopCat.Sheaf.pullback CommRingCat.{u} f.base).obj Y.sheaf).presheaf.stalk x)).comp
-      (algebraMap Γ(Z, W.1) Γ(Y, U.1))).toAlgebra
+      (algebraMap Γ(Z, W.val) Γ(Y, U.val))).toAlgebra
   -- the algebra structures of the stalks over one another
   let _ : Algebra
       ↑((inverseImageBaseRing f.toLRSHom.toShHom g.toLRSHom.toShHom).presheaf.stalk x)
@@ -332,46 +332,46 @@ theorem injective_onH₁_nlExtensionBaseChangeMap_stalk_of_lci
         ringedSpaceStructureMap f.toLRSHom.toShHom)
       (ringedSpaceStructureMap f.toLRSHom.toShHom) x rfl
   -- the towers through the section rings
-  have h₁ : IsScalarTower Γ(Y, U.1) Γ(X, V.1) ↑(X.presheaf.stalk x) :=
+  have h₁ : IsScalarTower Γ(Y, U.val) Γ(X, V.val) ↑(X.presheaf.stalk x) :=
     isScalarTower_appLE f hVU hxV
-  have h₂ : IsScalarTower Γ(Z, W.1) Γ(X, V.1) ↑(X.presheaf.stalk x) :=
+  have h₂ : IsScalarTower Γ(Z, W.val) Γ(X, V.val) ↑(X.presheaf.stalk x) :=
     isScalarTower_appLE (f ≫ g) hVW hxV
-  have h₃ : IsScalarTower Γ(Y, U.1)
+  have h₃ : IsScalarTower Γ(Y, U.val)
       ↑(((TopCat.Sheaf.pullback CommRingCat.{u} f.base).obj Y.sheaf).presheaf.stalk x)
       ↑(X.presheaf.stalk x) := isScalarTower_stalkInverseImage f hVU hxV hfxU
-  have h₄ : IsScalarTower Γ(Z, W.1) Γ(Y, U.1) ↑(X.presheaf.stalk x) :=
-    isScalarTower_trans_right (A := Γ(Y, U.1)) (B := Γ(X, V.1))
-  have h₅ : IsScalarTower Γ(Z, W.1) Γ(Y, U.1)
+  have h₄ : IsScalarTower Γ(Z, W.val) Γ(Y, U.val) ↑(X.presheaf.stalk x) :=
+    isScalarTower_trans_right (A := Γ(Y, U.val)) (B := Γ(X, V.val))
+  have h₅ : IsScalarTower Γ(Z, W.val) Γ(Y, U.val)
       ↑(((TopCat.Sheaf.pullback CommRingCat.{u} f.base).obj Y.sheaf).presheaf.stalk x) :=
     IsScalarTower.of_algebraMap_eq' rfl
-  have h₆ : IsScalarTower Γ(Z, W.1)
+  have h₆ : IsScalarTower Γ(Z, W.val)
       ↑(((TopCat.Sheaf.pullback CommRingCat.{u} f.base).obj Y.sheaf).presheaf.stalk x)
       ↑(X.presheaf.stalk x) :=
-    isScalarTower_trans_left (A := Γ(Y, U.1))
+    isScalarTower_trans_left (A := Γ(Y, U.val))
       (B := ↑(((TopCat.Sheaf.pullback CommRingCat.{u} f.base).obj Y.sheaf).presheaf.stalk x))
-  have h₇ : IsScalarTower Γ(Z, W.1)
+  have h₇ : IsScalarTower Γ(Z, W.val)
       ↑((inverseImageBaseRing f.toLRSHom.toShHom g.toLRSHom.toShHom).presheaf.stalk x)
       ↑(((TopCat.Sheaf.pullback CommRingCat.{u} f.base).obj Y.sheaf).presheaf.stalk x) :=
     isScalarTower_stalkBase f g hgfx hUW hfxU
-  have h₈ : IsScalarTower Γ(Z, W.1)
+  have h₈ : IsScalarTower Γ(Z, W.val)
       ↑((inverseImageBaseRing f.toLRSHom.toShHom g.toLRSHom.toShHom).presheaf.stalk x)
       ↑(X.presheaf.stalk x) :=
     isScalarTower_trans_right
       (A := ↑((inverseImageBaseRing f.toLRSHom.toShHom g.toLRSHom.toShHom).presheaf.stalk x))
       (B := ↑(((TopCat.Sheaf.pullback CommRingCat.{u} f.base).obj Y.sheaf).presheaf.stalk x))
   -- the three localizations
-  have hlocA := isLocalization_stalkBase f g hgfx W.2
-  have hlocB := isLocalization_stalkInverseImage f hfxU U.2
-  have hlocC := isLocalization_stalk hxV V.2
+  have hlocA := isLocalization_stalkBase f g hgfx W.property
+  have hlocB := isLocalization_stalkInverseImage f hfxU U.property
+  have hlocC := isLocalization_stalk hxV V.property
   -- the local complete intersection condition on the section rings
-  have hlci : RingHom.IsLocalCompleteIntersection (algebraMap Γ(Y, U.1) Γ(X, V.1)) :=
+  have hlci : RingHom.IsLocalCompleteIntersection (algebraMap Γ(Y, U.val) Γ(X, V.val)) :=
     AlgebraicGeometry.NaiveCotangentLocalCompleteIntersection.isLocalCompleteIntersection_appLE
-      f hf U.2 V.2 hVU
+      f hf U.property V.property hVU
   exact fun h =>
     NaiveCotangent.injective_onH₁_nlExtensionBaseChangeMap_of_isLocalization_of_lci hlci
-      (W.2.primeIdealOf ⟨(f ≫ g).base x, hgfx⟩).asIdeal.primeCompl
-      (U.2.primeIdealOf ⟨f.base x, hfxU⟩).asIdeal.primeCompl
-      (V.2.primeIdealOf ⟨x, hxV⟩).asIdeal.primeCompl h
+      (W.property.primeIdealOf ⟨(f ≫ g).base x, hgfx⟩).asIdeal.primeCompl
+      (U.property.primeIdealOf ⟨f.base x, hfxU⟩).asIdeal.primeCompl
+      (V.property.primeIdealOf ⟨x, hxV⟩).asIdeal.primeCompl h
 
 end Main
 

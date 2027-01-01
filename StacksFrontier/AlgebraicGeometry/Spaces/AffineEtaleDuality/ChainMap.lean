@@ -32,6 +32,8 @@ global section of the internal Hom complex whose local cochain over `⊤` is `ι
   is `ψ` itself in that degree, by `AlgebraicGeometry.AffineEtaleDuality.compMap_f`.
 -/
 
+attribute [local instance] AlgebraicGeometry.AffineEtaleDuality.epsT_additive
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite CochainComplex.HomComplex
@@ -59,10 +61,6 @@ abbrev Fc : CochainComplex (Mod A B hX) ℤ :=
 /-- The internal Hom complex `SheafHom^•(ε^* P̃, J)`. -/
 abbrev Tc : CochainComplex (SheafOfModules.{u + 1} (O A B hX)) ℤ :=
   (RingedSite.sheafHomComplex (Xs A B hX) (Fc (B := B) (hX := hX) P) J).obj
-
-/-- The sections of each term of the internal Hom complex are `u`-small. -/
-instance small_Tc (n : ℤ) (Y : (Site A B hX)ᵒᵖ) : Small.{u} (((Tc P J).X n).val.obj Y) :=
-  RingedSite.small_sheafHomComplex_obj (Xs A B hX) _ _ n Y
 
 /-- The `u`-small model of the degree-`n` term of the internal Hom complex. -/
 abbrev Tsmall (n : ℤ) : Mod A B hX :=
@@ -106,7 +104,7 @@ def topSection {n : ℤ} (d : Cochain P I n) : ((Tc P J).X n).val.obj (op (top A
 lemma sectionsIso_hom_topSection {n : ℤ} (d : Cochain P I n) :
     (((RingedSite.sheafHomComplex (Xs A B hX) (Fc P) J).sectionsIso (top A B hX)).hom.f n)
       (topSection ι d) = topCochain ι d := by
-  show ((((RingedSite.sheafHomComplex (Xs A B hX) (Fc P) J).sectionsIso (top A B hX)).inv.f n) ≫
+  change ((((RingedSite.sheafHomComplex (Xs A B hX) (Fc P) J).sectionsIso (top A B hX)).inv.f n) ≫
     (((RingedSite.sheafHomComplex (Xs A B hX) (Fc P) J).sectionsIso (top A B hX)).hom.f n))
       (topCochain ι d) = _
   rw [← HomologicalComplex.comp_f, Iso.inv_hom_id]
@@ -181,7 +179,7 @@ lemma topSection_δ {n m : ℤ} (d : Cochain P I n) :
   apply (ConcreteCategory.bijective_of_isIso (e.hom.f m)).1
   have h := congrArg (fun g => g (topSection ι d)) (congrArg ConcreteCategory.hom (e.hom.comm n m))
   refine h.symm.trans ?_
-  show ((CochainComplex.HomComplex _ _).d n m) (e.hom.f n (topSection ι d)) = _
+  change ((CochainComplex.HomComplex _ _).d n m) (e.hom.f n (topSection ι d)) = _
   rw [sectionsIso_hom_topSection, sectionsIso_hom_topSection, topCochain_δ]
   rfl
 
@@ -260,7 +258,7 @@ lemma phiN_app_top (n : ℤ) (d : Cochain P I n) :
       (((epsTAdj A B hX).homEquiv _ _).apply_symm_apply (sigmaMap ι n))
     rw [Adjunction.homEquiv_unit] at this
     exact this.trans (sigmaMap_apply ι n d)
-  show Shrink.addEquiv (α := ((Tc P J).X n).val.obj (op (top A B hX)))
+  change Shrink.addEquiv (α := ((Tc P J).X n).val.obj (op (top A B hX)))
     ((phiSmall ι n).val.app (op (top A B hX))
     (unitSection A B hX ((Dc P I).X n) d)) = _
   rw [h, AddEquiv.apply_symm_apply]

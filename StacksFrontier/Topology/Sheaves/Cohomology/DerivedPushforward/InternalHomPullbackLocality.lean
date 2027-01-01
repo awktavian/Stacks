@@ -34,6 +34,10 @@ on `Y`" of the proof of Tag 0GM7.
   `C`.
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite
@@ -401,10 +405,10 @@ def jShriekDerivedPullbackAdjunction :
 fully faithful. -/
 instance isIso_jShriekDerivedPullbackAdjunction_unit :
     IsIso (jShriekDerivedPullbackAdjunction X U).unit := by
-  letI := Stacks.DerivedGlueing.fullyFaithful_jShriek_mapDerivedCategory (structureSheafRing X) U
-  haveI := (Stacks.DerivedGlueing.fullyFaithful_jShriek_mapDerivedCategory
+  let := Stacks.DerivedGlueing.fullyFaithful_jShriek_mapDerivedCategory (structureSheafRing X) U
+  have := (Stacks.DerivedGlueing.fullyFaithful_jShriek_mapDerivedCategory
     (structureSheafRing X) U).full
-  haveI := (Stacks.DerivedGlueing.fullyFaithful_jShriek_mapDerivedCategory
+  have := (Stacks.DerivedGlueing.fullyFaithful_jShriek_mapDerivedCategory
     (structureSheafRing X) U).faithful
   exact Adjunction.unit_isIso_of_L_fully_faithful _
 
@@ -438,7 +442,7 @@ variable (X : AlgebraicGeometry.RingedSpace.{u, u}) (U : TopologicalSpace.Opens 
 its restriction to the slice site over the open does. -/
 theorem isZero_modulePullback_ofRestrict_iff (M : SheafOfModules.{u} (structureSheafRing X)) :
     IsZero ((modulePullback (X.ofRestrict U.isOpenEmbedding)).obj M) ↔
-      IsZero ((SheafOfModules.overFunctor (structureSheafRing X) U).obj M) :=
+      IsZero ((SheafOfModules.overFunctor.{u} (structureSheafRing X) U).obj M) :=
   ((AlgebraicGeometry.SheafOfModules.overFunctorIsoPullback X U M).isZero_iff).symm.trans
     ⟨fun h => (Functor.map_isZero
         (U.sheafOfModulesEquivOver (structureSheafRing X)).inverse h).of_iso
@@ -450,7 +454,8 @@ derived restriction to the slice site over the open does.** -/
 theorem isZero_derivedPullback_ofRestrict_iff
     (Z : DerivedCategory (SheafOfModules.{u} (structureSheafRing X))) :
     IsZero ((derivedPullback (X.ofRestrict U.isOpenEmbedding)).obj Z) ↔
-      IsZero ((SheafOfModules.overFunctor (structureSheafRing X) U).mapDerivedCategory.obj Z) := by
+      IsZero ((SheafOfModules.overFunctor.{u} (structureSheafRing X) U).mapDerivedCategory.obj
+        Z) := by
   rw [isZero_obj_iff_of_iso_mapDerivedCategory _ _
       (derivedPullbackOpenImmersionIso (X.ofRestrict U.isOpenEmbedding)) Z,
     isZero_obj_iff_of_iso_mapDerivedCategory _ _ (Iso.refl _) Z]
@@ -462,8 +467,7 @@ theorem isZero_derivedPullback_ofRestrict_iff
 -- here would only take the latter away.  Its reduct stops at an explicit-constructor
 -- projection, while `Tensor.ringSheaf X.sheaf` reduces to `(sheafCompose _ _).obj X.sheaf`;
 -- these two Mathlib definitions are the gap between them.
-attribute [local implicit_reducible] CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf
+-- Mathlib now marks these `@[implicit_reducible]` itself, so no local attribute is needed.
 
 /-- **The derived pullback to an open subspace kills `R𝓗om(A, C)` as soon as it kills `C`.**
 Restriction to the slice site over the open commutes with the derived internal hom
@@ -479,10 +483,10 @@ theorem isZero_derivedPullback_ofRestrict_derivedSheafHom
   refine (isZero_derivedPullback_ofRestrict_iff X U _).2 ?_
   have := AlgebraicGeometry.RingedSite.additive_derivedSheafHom_obj
     ((Stacks.SheafOfModules.ringedSite X.sheaf).over U)
-    ((SheafOfModules.overFunctor (structureSheafRing X) U).mapDerivedCategory.obj A)
+    ((SheafOfModules.overFunctor.{u} (structureSheafRing X) U).mapDerivedCategory.obj A)
   exact (Functor.map_isZero ((AlgebraicGeometry.RingedSite.derivedSheafHomBifunctor
       ((Stacks.SheafOfModules.ringedSite X.sheaf).over U)).obj
-        (op ((SheafOfModules.overFunctor (structureSheafRing X) U).mapDerivedCategory.obj A)))
+        (op ((SheafOfModules.overFunctor.{u} (structureSheafRing X) U).mapDerivedCategory.obj A)))
       hC').of_iso
     ((AlgebraicGeometry.RingedSite.derivedHomRestriction
       (Stacks.SheafOfModules.ringedSite X.sheaf) U).iso A C)
@@ -555,8 +559,7 @@ attribute [local instance] HasDerivedCategory.standard
 -- search has to see through it to find the additive structure of a hom group of the derived
 -- category; only the two Mathlib definitions bridging its reduct with
 -- `Tensor.ringSheaf X.sheaf` need the local attribute.
-attribute [local implicit_reducible] CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf
+-- Mathlib now marks these `@[implicit_reducible]` itself, so no local attribute is needed.
 
 -- `Tensor.ringSheaf` is the third definition in that bridge, and it is seated one level lower,
 -- at `instance_reducible`, because the three faults it answers for all live at `.instances`

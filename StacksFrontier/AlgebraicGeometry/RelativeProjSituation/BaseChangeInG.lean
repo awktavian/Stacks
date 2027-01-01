@@ -319,16 +319,16 @@ change along `𝟙 S` is the restriction map by
 `Stacks.RelativeProj.Situation.gradedBaseChange_id`, and `Proj.map` of the restriction map is
 the comparison morphism of charts of `s`. -/
 public theorem chartBaseChangeHom_id (W W' : s.base.affineOpens)
-    (h : W'.1 ≤ (𝟙 s.base) ⁻¹ᵁ W.1) :
+    (h : W'.val ≤ (𝟙 s.base) ⁻¹ᵁ W.val) :
     chartBaseChangeHom (𝟙 s.base) (Stacks.Conormal.gradedPullbackId s.algebra)
         (fun m => Stacks.Conormal.isIso_gradedPullbackId_app s.algebra (m : ℤ)) W W' h
       = relativeProjChart s W' := by
   have h' : W' ≤ W := h
   have hirr : (s.chartGrading W')₊ ≤ ((s.chartGrading W)₊).map (s.gradedRestrict h') :=
     s.chartsCartesian.irrelevant_le h'
-  rw [chartBaseChangeHom, Proj.map_congr (gradedBaseChange_id W.1 W'.1 h h') _ hirr,
+  rw [chartBaseChangeHom, Proj.map_congr (gradedBaseChange_id W.val W'.val h h') _ hirr,
     show AlgebraicGeometry.Proj.map (s.gradedRestrict h') hirr =
-      projInclusionMap s W'.1 W.1 h' W'.2 W.2 from rfl,
+      projInclusionMap s W'.val W.val h' W'.property W.property from rfl,
     relativeProjChart_transition s h']
 
 /-- **The base-change comparison morphism along the identity is the identity.** Two morphisms
@@ -343,7 +343,7 @@ public theorem relativeProjBaseChange_id :
   refine (relativeProjChart_comp_relativeProjBaseChange (𝟙 s.base)
     (Stacks.Conormal.gradedPullbackId s.algebra)
     (fun m => Stacks.Conormal.isIso_gradedPullbackId_app s.algebra (m : ℤ)) p).trans ?_
-  exact (chartBaseChangeHom_id p.1.2 p.1.1 p.2).trans (Category.comp_id _).symm
+  exact (chartBaseChangeHom_id p.val.2 p.val.1 p.property).trans (Category.comp_id _).symm
 
 end Stacks.RelativeProj.Situation
 

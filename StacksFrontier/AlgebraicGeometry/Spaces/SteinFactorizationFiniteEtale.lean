@@ -71,18 +71,18 @@ theorem isFinite_and_isEtale_of_steinFactorization_of_inputs
     (hstr : IsIso (smallEtaleRingedToposHom B S hS f').fSharp)
     (hf : IsProper B S hS (f' ≫ π).hom) (hfl : IsFlat B S hS (f' ≫ π).hom)
     (hfp : IsFinitePresentation B S hS (f' ≫ π).hom)
-    (hred : ∀ y, IsGeometricallyReducedFibreAt B S hS (f' ≫ π).hom X.2 Y.2 y)
-    (hconn : ∀ y' : GeometricPoint B S hS Y'.1,
+    (hred : ∀ y, IsGeometricallyReducedFibreAt B S hS (f' ≫ π).hom X.property Y.property y)
+    (hconn : ∀ y' : GeometricPoint B S hS Y'.obj,
       ConnectedPullback B S hS f'.hom (yonedaEquiv.symm y'.val.value))
     (hpush : ∀ {X₀ Y₀ : AlgebraicSpaces B S hS} (g : X₀ ⟶ Y₀),
       IsProper B S hS g.hom → IsFlat B S hS g.hom → IsFinitePresentation B S hS g.hom →
-      (∀ y : GeometricPoint B S hS Y₀.1,
-        HasEtaleLocalProperty B (Spec (.of y.1.carrier)) y.1.contained
-          (fibreOverFieldValuedPoint B S hS g.hom y.1)
+      (∀ y : GeometricPoint B S hS Y₀.obj,
+        HasEtaleLocalProperty B (Spec (.of y.val.carrier)) y.val.contained
+          (fibreOverFieldValuedPoint B S hS g.hom y.val)
           (fun T : Scheme.{u} => _root_.AlgebraicGeometry.IsReduced T)) →
-      (∀ y : GeometricPoint B S hS Y₀.1,
-        ConnectedPoints B (Spec (.of y.1.carrier)) y.1.contained
-          (fibreOverFieldValuedPoint B S hS g.hom y.1)) →
+      (∀ y : GeometricPoint B S hS Y₀.obj,
+        ConnectedPoints B (Spec (.of y.val.carrier)) y.val.contained
+          (fibreOverFieldValuedPoint B S hS g.hom y.val)) →
       IsIso (structureSharp B S hS g) ∧
         ∀ (Y' : AlgebraicSpaces B S hS) (g' : Y' ⟶ Y₀),
           IsIso (structureSharp B S hS (pullback.snd g g')))
@@ -94,10 +94,13 @@ theorem isFinite_and_isEtale_of_steinFactorization_of_inputs
     IsFinite B S hS π.hom ∧ IsEtale B S hS π.hom := by
   have hsurj := ProperFlatStein.isSurjective_of_connectedPullback B S hS f'.hom hconn
   have huc : UniversallyClosed B S hS π.hom :=
-    universallyClosed_of_comp_of_isSurjective B S hS X.2 Y'.2 Y.2 f'.hom π.hom hsurj hf.2.2
+    universallyClosed_of_comp_of_isSurjective B S hS X.property Y'.property Y.property f'.hom π.hom
+      hsurj hf.2.2
   have hπint : IsIntegralHom B S hS π.hom :=
-    (isIntegralHom_iff_isAffineHom_and_universallyClosed B S hS Y'.2 Y.2 π.hom).2 ⟨hπ, huc⟩
-  exact ProperFlatStein.isFinite_and_isEtale_of_stein_of_inputs B S hS X.2 Y.2 Y'.2 f'.hom π.hom
+    (isIntegralHom_iff_isAffineHom_and_universallyClosed B S hS Y'.property Y.property
+        π.hom).2 ⟨hπ, huc⟩
+  exact ProperFlatStein.isFinite_and_isEtale_of_stein_of_inputs B S hS X.property Y.property
+    Y'.property f'.hom π.hom
     hπ hπint hf hfl hfp hred hconn
     (fun V _ c hc _ hP a b sq =>
       ProperFlatStein.bijective_pullbackToGlobalFunctions_of_isIso_fSharp B S hS f' hstr V c hc

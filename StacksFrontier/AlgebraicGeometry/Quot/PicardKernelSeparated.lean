@@ -38,21 +38,21 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- The restriction of an isomorphism of inverse images, on homomorphisms. -/
 theorem restrictPullbackHom_hom {V Z W : AlgebraicSpaces B S hS} {p : Z ⟶ W} {q : V ⟶ W}
-    (a : V ⟶ Z) (ha : a ≫ p = q) {M N : Modules.{u, u} B S hS W.1 W.2}
+    (a : V ⟶ Z) (ha : a ≫ p = q) {M N : Modules.{u, u} B S hS W.obj W.property}
     (γ : (modulePullback B S hS p).obj M ≅ (modulePullback B S hS p).obj N) :
     restrictPullbackHom a ha γ.hom = (restrictPullbackIso a ha ha γ).hom :=
   rfl
 
 /-- The restriction of an isomorphism of inverse images, on inverse homomorphisms. -/
 theorem restrictPullbackHom_inv {V Z W : AlgebraicSpaces B S hS} {p : Z ⟶ W} {q : V ⟶ W}
-    (a : V ⟶ Z) (ha : a ≫ p = q) {M N : Modules.{u, u} B S hS W.1 W.2}
+    (a : V ⟶ Z) (ha : a ≫ p = q) {M N : Modules.{u, u} B S hS W.obj W.property}
     (γ : (modulePullback B S hS p).obj M ≅ (modulePullback B S hS p).obj N) :
     restrictPullbackHom a ha γ.inv = (restrictPullbackIso a ha ha γ).inv :=
   congrArg Iso.hom (restrictPullbackIso_symm a ha ha γ)
 
 /-- Restriction of homomorphisms of inverse images is compatible with composition. -/
 theorem restrictPullbackHom_comp_hom {V Z W : AlgebraicSpaces B S hS} {p : Z ⟶ W} {q : V ⟶ W}
-    (a : V ⟶ Z) (ha : a ≫ p = q) {M N P : Modules.{u, u} B S hS W.1 W.2}
+    (a : V ⟶ Z) (ha : a ≫ p = q) {M N P : Modules.{u, u} B S hS W.obj W.property}
     (α : (modulePullback B S hS p).obj M ⟶ (modulePullback B S hS p).obj N)
     (β : (modulePullback B S hS p).obj N ⟶ (modulePullback B S hS p).obj P) :
     restrictPullbackHom a ha (α ≫ β) = restrictPullbackHom a ha α ≫ restrictPullbackHom a ha β := by
@@ -62,7 +62,7 @@ theorem restrictPullbackHom_comp_hom {V Z W : AlgebraicSpaces B S hS} {p : Z ⟶
 
 /-- Restriction of homomorphisms of inverse images carries identities to identities. -/
 theorem restrictPullbackHom_id {V Z W : AlgebraicSpaces B S hS} {p : Z ⟶ W} {q : V ⟶ W}
-    (a : V ⟶ Z) (ha : a ≫ p = q) (M : Modules.{u, u} B S hS W.1 W.2) :
+    (a : V ⟶ Z) (ha : a ≫ p = q) (M : Modules.{u, u} B S hS W.obj W.property) :
     restrictPullbackHom a ha (𝟙 ((modulePullback B S hS p).obj M)) = 𝟙 _ :=
   congrArg Iso.hom (restrictPullbackIso_refl a ha)
 
@@ -88,7 +88,7 @@ overlap.**  Two isomorphisms `x`, `y` of the inverse images of `M` and `N` along
 same isomorphism on the base change `X_{U ×_T U'}` of the overlap of the two test schemes, which
 the fibre product maps to. -/
 theorem restrictPullbackIso_fiberFst_eq {T U U' : s.SchemesOver} (g : U ⟶ T) (g' : U' ⟶ T)
-    {M N : Modules.{u, u} B S hS (s.baseChange T).1 (s.baseChange T).2}
+    {M N : Modules.{u, u} B S hS (s.baseChange T).obj (s.baseChange T).property}
     (x : (modulePullback B S hS (baseChangeMap s.f g)).obj M ≅
       (modulePullback B S hS (baseChangeMap s.f g)).obj N)
     (y : (modulePullback B S hS (baseChangeMap s.f g')).obj M ≅
@@ -147,7 +147,7 @@ with `σ_T^*M ≅ σ_T^*N` and `X_{g_i}^*M ≅ X_{g_i}^*N` for every `i`.  Then 
 theorem nonempty_iso_of_isFpqcCovering (hstr : s.StructureSheafMapIso) {T : s.SchemesOver}
     {I : Type v} {U : I → s.SchemesOver} (g : ∀ i, U i ⟶ T)
     (hg : IsFpqcCovering B S hS fun i ↦ (spaceMap (g i)).hom)
-    {M N : Modules.{u, u} B S hS (s.baseChange T).1 (s.baseChange T).2}
+    {M N : Modules.{u, u} B S hS (s.baseChange T).obj (s.baseChange T).property}
     (hM : IsInvertibleModule (s.baseChange T) M) (hN : N.IsQuasicoherentOnSite)
     (β : (modulePullback B S hS (baseChangeSection σ hσ T)).obj M ≅
       (modulePullback B S hS (baseChangeSection σ hσ T)).obj N)
@@ -199,11 +199,12 @@ theorem nonempty_iso_of_isFpqcCovering (hstr : s.StructureSheafMapIso) {T : s.Sc
       (isQuasicoherentOnSite_of_isInvertibleModule _ M hM)
   have hqcN : ((modulePullback B S hS (𝟙 (s.baseChange T))).obj N).IsQuasicoherentOnSite :=
     isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS _ N hN
-  have glue := fun {P Q : Modules.{u, u} B S hS (s.baseChange T).1 (s.baseChange T).2} hP hQ α hα ↦
+  have glue := fun {P Q : Modules.{u, u} B S hS (s.baseChange T).obj (s.baseChange
+      T).property} hP hQ α hα ↦
     gluesModuleHomAlongFpqcCovering (𝟙 _) (fun i ↦ baseChangeMap s.f (g i))
       (fun i ↦ baseChangeMap s.f (g i)) (fun i ↦ Category.comp_id _)
       (isFpqcCovering_baseChangeMap s.f g hg) P Q hP hQ α hα
-  have hid : ∀ {P : Modules.{u, u} B S hS (s.baseChange T).1 (s.baseChange T).2} hP
+  have hid : ∀ {P : Modules.{u, u} B S hS (s.baseChange T).obj (s.baseChange T).property} hP
       (a : (modulePullback B S hS (𝟙 (s.baseChange T))).obj P ⟶
         (modulePullback B S hS (𝟙 (s.baseChange T))).obj P),
       (∀ i, restrictPullbackHom (baseChangeMap s.f (g i)) (Category.comp_id _) a = 𝟙 _) → a = 𝟙 _ :=

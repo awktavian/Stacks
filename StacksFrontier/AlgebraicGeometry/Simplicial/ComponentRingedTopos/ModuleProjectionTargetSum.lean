@@ -67,7 +67,7 @@ Only the first step is pointwise: Stacks 03EL is stated between uncurried bifunc
 
 *The two spellings of a component's modules cross without trouble here.* The direct-sum formula
 is stated for `SheafOfModules` over `CategoryTheory.SimplicialSiteSituation.componentRingSheaf`
-and everything else here for `AlgebraicGeometry.RingedTopos.Modules` of
+and everything else here for `AlgebraicGeometry.RingedSite.Modules` of
 `…componentRingedTopos`; `…componentModulesRestriction` is the former by definition, so the
 crossing is a delta step and the elaborator takes it. The same is true of the summand
 identification `Stacks.Sheaves.RingedToposModules.pullbackModulesObjUnitIso`, which is stated at
@@ -85,6 +85,15 @@ in under a second. It is the same crossing that
 * [Stacks Project, Tag 0D72](https://stacks.math.columbia.edu/tag/0D72)
 * [Stacks Project, Tag 0D9E](https://stacks.math.columbia.edu/tag/0D9E)
 -/
+
+attribute [local instance]
+  CategoryTheory.SimplicialSiteSituation.componentModulesRestriction_additive
+attribute [local instance]
+  CategoryTheory.SimplicialSiteSituation.componentModulesRestriction_preservesFiniteColimits
+attribute [local instance]
+  CategoryTheory.SimplicialSiteSituation.componentModulesRestriction_preservesFiniteLimits
+attribute [local instance]
+  CategoryTheory.SimplicialSiteSituation.preservesFiniteLimits_componentModuleLowerShriekUnitTensor
 
 @[expose] public noncomputable section
 
@@ -153,12 +162,15 @@ abbrev restrictionTensorWhiskered :
 
 /-- Tensoring in the left variable commutes with colimits, and precomposition with the
 restriction is computed pointwise, so `A ↦ g_m^* ⋙ (A ⊗_{O_m} -)` commutes with colimits. -/
-instance preservesColimit_restrictionTensorWhiskered {J : Type*} [Category J]
+theorem preservesColimit_restrictionTensorWhiskered {J : Type*} [Category J]
     (D : J ⥤ (S.componentRingedTopos O m).Modules) :
     PreservesColimit D (S.restrictionTensorWhiskered O m) :=
   preservesColimit_of_evaluation _ _ fun M =>
     Stacks.SheafOfModules.Strict.preservesColimit_sheafTensorFlip
       (S.componentRingedTopos O m).O D ((S.componentModulesRestriction O m).obj M)
+
+attribute [local instance]
+  CategoryTheory.SimplicialSiteSituation.preservesColimit_restrictionTensorWhiskered
 
 /-- `g_m^* ⋙ (O_m ⊗_{O_m} -) ≅ g_m^*`: the left unitor of the component,
 `CategoryTheory.SimplicialSiteSituation.componentModuleUnitTensorLeftUnitor`, whiskered with the

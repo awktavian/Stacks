@@ -45,8 +45,7 @@ attribute [-instance] CategoryTheory.catToReflQuiver
 
 -- The statements mix the `Modules` and `ModuleSheaves` spellings of the categories of modules,
 -- which agree only at default transparency; these make them agree for unification.
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose SheafedSpace.sheaf
-  AlgebraicGeometry.RingedSpace.inverseImage
+attribute [local implicit_reducible] AlgebraicGeometry.RingedSpace.inverseImage
 
 namespace AlgebraicGeometry.DeRhamLerayHirsch
 
@@ -153,7 +152,8 @@ theorem map_comp_pushforwardComparisonQ_comp_eqToHom {A B : RingedSpace.{u, u}} 
     (h : HEq φ ψ) :
     DerivedCategory.Q.map φ ≫
         Stacks.Cohomology.CupProductAndDerivedPushforwardOnRingedSpaces.pushforwardComparisonQ a L ≫
-          eqToHom (congrArg (fun k => (derivedPushforward k).obj (DerivedCategory.Q.obj L)) e) =
+          eqToHom (congrArg (fun k : A ⟶ B => (derivedPushforward k).obj (DerivedCategory.Q.obj L))
+            e) =
       DerivedCategory.Q.map ψ ≫ Stacks.DeRham.BlowupTriangle.unit b L := by
   subst e
   obtain rfl := eq_of_heq h
@@ -165,8 +165,8 @@ morphism, read across `baseMap f g = relativeBase f g`, is the canonical map of 
 [Stacks, Tag 0FUV]. -/
 theorem deRhamDirectImageMap_comp_eqToHom :
     deRhamDirectImageMap f g ≫
-        eqToHom (congrArg (fun k => (derivedPushforward k).obj (deRhamObject (f ≫ g)))
-          (baseMap_eq_relativeBase f g)) =
+        eqToHom (congrArg (fun k : inverseImageBase (f ≫ g) ⟶ inverseImageBase g =>
+          (derivedPushforward k).obj (deRhamObject (f ≫ g))) (baseMap_eq_relativeBase f g)) =
       DerivedCategory.Q.map (Stacks.DeRham.BlowupTriangle.chain f g) ≫
         Stacks.DeRham.BlowupTriangle.unit (Stacks.DeRhamSmooth.relativeBase f g)
           (deRhamCochainComplex (f ≫ g)) :=

@@ -165,22 +165,22 @@ public theorem exists_tame_generator_forall_isOpen {ℓ : ℕ} [Fact ℓ.Prime]
     · exact Subgroup.isClosed_of_isOpen _ ((isOpen_congruenceSubgroup 1).preimage (hρ₃.comp hφ))
   have : CompactSpace J := isCompact_iff_compactSpace.mp hJ.isCompact
   let t' : J →* Multiplicative ℤ_[ℓ] := t.comp (Subgroup.inclusion hJI)
-  have ht' : Continuous t' := htc.comp (continuous_subtype_val.subtype_mk fun x => hJI x.2)
+  have ht' : Continuous t' := htc.comp (continuous_subtypeVal.subtype_mk fun x => hJI x.property)
   have hker₂ : ∀ τ : J, t' τ = 1 → (ρ₂.comp φ) τ = 1 := fun τ h =>
     map_eq_one_of_forall_exists_coprime_pow_mem (ρ := ρ₂.comp φ) (σ := (τ : Gal(L/K)))
-      (hρ₂.comp hφ) τ.2.1.2 (htker _ h)
+      (hρ₂.comp hφ) τ.property.1.2 (htker _ h)
   have hker₃ : ∀ τ : J, t' τ = 1 → (ρ₃.comp φ) τ = 1 := fun τ h =>
     map_eq_one_of_forall_exists_coprime_pow_mem (ρ := ρ₃.comp φ) (σ := (τ : Gal(L/K)))
-      (hρ₃.comp hφ) τ.2.2 (htker _ h)
+      (hρ₃.comp hφ) τ.property.2 (htker _ h)
   obtain ⟨T, hgen⟩ := Stacks.FundamentalGroup.exists_forall_exists_eq_mul_of_compactSpace t' ht'
   have hτ : ∀ U : OpenSubgroup Gal(L/K), ∃ m : ℕ, ℓ.Coprime m ∧
       (Fr * (T : Gal(L/K)) * Fr⁻¹ * ((T : Gal(L/K)) ^ q)⁻¹) ^ m ∈ U := by
     intro U
-    obtain ⟨τ, hτ, hτ1, -⟩ := htFr Fr hFrD hFr ⟨T, hJI T.2⟩
+    obtain ⟨τ, hτ, hτ1, -⟩ := htFr Fr hFrD hFr ⟨T, hJI T.property⟩
     obtain ⟨m, hm, hmU⟩ := htker τ hτ1 U
     exact ⟨m, hm, by rw [← hτ]; exact hmU⟩
-  refine ⟨T, hJI T.2, map_mul_eq_pow_mul_of_tame (ρ := ρ₁.comp φ) (hρ₁.comp hφ)
-    (T := (T : Gal(L/K))) (Fr := Fr) T.2.1.1.2 hτ, fun m hm => ?_⟩
+  refine ⟨T, hJI T.property, map_mul_eq_pow_mul_of_tame (ρ := ρ₁.comp φ) (hρ₁.comp hφ)
+    (T := (T : Gal(L/K))) (Fr := Fr) T.property.1.1.2 hτ, fun m hm => ?_⟩
   have hpow_dvd : ∀ {n : ℕ} {H : Subgroup (GL (Fin n) ℤ_[ℓ])} {g : GL (Fin n) ℤ_[ℓ]} {f₀ d : ℕ},
       g ^ f₀ ∈ H → f₀ ∣ d → g ^ d ∈ H := by
     rintro n H g f₀ d h ⟨e, rfl⟩
@@ -230,9 +230,10 @@ section Kronecker
 
 /-- An inclusion of fixed-vector spaces persists along a field embedding. -/
 public theorem mulVec_map_eq_self_of_forall_mulVec_eq_self {K L : Type*} [Field K] [Field L]
-    (ι : K →+* L) {n : Type*} [Fintype n] [DecidableEq n] {M M' : Matrix n n K}
+    (ι : K →+* L) {n : Type*} [Fintype n] {M M' : Matrix n n K}
     (h : ∀ v : n → K, M *ᵥ v = v → M' *ᵥ v = v) (w : n → L) (hw : M.map ι *ᵥ w = w) :
     M'.map ι *ᵥ w = w := by
+  classical
   have hK : ∀ v : n → K, (M - 1) *ᵥ v = 0 → (M' - 1) *ᵥ v = 0 := fun v hv => by
     rw [Matrix.sub_mulVec, Matrix.one_mulVec, sub_eq_zero] at hv ⊢
     exact h v hv

@@ -168,7 +168,7 @@ module is an equivalence ([Stacks, Tag 01CS]), hence additive, hence carries the
 the zero object. -/
 theorem isZero_rightDerived_one_pushforward_tensorPullback (w : W)
     (hw : IsClosed ({w} : Set W)) (L : W.Modules)
-    [Stacks.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.2 L]
+    [Stacks.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.property L]
     (F : (AlgebraicGeometry.blowUp
       (Scheme.IdealSheafData.vanishingIdeal (⟨{w}, hw⟩ : Closeds W))).Modules)
     (h1 : IsZero (((Scheme.Modules.pushforward (AlgebraicGeometry.blowUpToBase
@@ -206,7 +206,7 @@ omit [AlgebraicGeometry.IsIntegral W] in
 theorem isZeroFirstDirectImageBlowUp_exceptionalTwistPullback (w : W)
     (hw : IsClosed ({w} : Set W)) [IsRegularLocalRing (W.presheaf.stalk w)]
     (hstalkdim : ringKrullDim (W.presheaf.stalk w) = 2)
-    (L : W.Modules) [Stacks.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.2 L] :
+    (L : W.Modules) [Stacks.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.property L] :
     IsZeroFirstDirectImageBlowUp w hw
       ((Stacks.ProjectionFormula.tensorRightInvertible
           (AlgebraicGeometry.blowUp (Scheme.IdealSheafData.vanishingIdeal
@@ -230,7 +230,7 @@ The projection formula
 theorem isZeroFirstDirectImageBlowUp_pullback (w : W) (hw : IsClosed ({w} : Set W))
     [IsRegularLocalRing (W.presheaf.stalk w)]
     (hstalkdim : ringKrullDim (W.presheaf.stalk w) = 2)
-    (L : W.Modules) [Stacks.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.2 L] :
+    (L : W.Modules) [Stacks.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.property L] :
     IsZeroFirstDirectImageBlowUp w hw
       ((Scheme.Modules.pullback (AlgebraicGeometry.blowUpToBase
         (Scheme.IdealSheafData.vanishingIdeal (⟨{w}, hw⟩ : Closeds W)))).obj L) :=

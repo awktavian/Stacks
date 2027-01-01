@@ -81,7 +81,7 @@ private lemma topologicalKrullDim_preimage_val_comm {X : Type*} [TopologicalSpac
     topologicalKrullDim ((Subtype.val : ↥S → X) ⁻¹' T)
       = topologicalKrullDim ((Subtype.val : ↥T → X) ⁻¹' S) := by
   have h : ∀ S T : Set X, (Subtype.val : ↥S → X) ⁻¹' T = (Subtype.val : ↥S → X) ⁻¹' (S ∩ T) :=
-    fun S T => by ext y; exact ⟨fun hy => ⟨y.2, hy⟩, fun hy => hy.2⟩
+    fun S T => by ext y; exact ⟨fun hy => ⟨y.property, hy⟩, fun hy => hy.2⟩
   rw [h S T, h T S, Set.inter_comm T S,
     topologicalKrullDim_preimage_val S (S ∩ T) Set.inter_subset_left,
     topologicalKrullDim_preimage_val T (S ∩ T) Set.inter_subset_right]
@@ -162,8 +162,8 @@ private lemma le_iff_chartIdeal_le (hf : f ∈ homogeneousSubmodule (Fin N) k 1)
     (hp : p.IsHomogeneous (homogeneousSubmodule (Fin N) k))
     (x : ↥(ProjectiveSpectrum.basicOpen (homogeneousSubmodule (Fin N) k) f :
       Set (ProjectiveSpectrum (homogeneousSubmodule (Fin N) k)))) :
-    p ≤ x.1.asHomogeneousIdeal.toIdeal
-      ↔ chartIdeal f p ≤ chartIdeal f x.1.asHomogeneousIdeal.toIdeal := by
+    p ≤ x.val.asHomogeneousIdeal.toIdeal
+      ↔ chartIdeal f p ≤ chartIdeal f x.val.asHomogeneousIdeal.toIdeal := by
   classical
   refine ⟨fun h => Ideal.comap_mono (Ideal.map_mono h), fun h a ha => ?_⟩
   rw [← DirectSum.sum_support_decompose (homogeneousSubmodule (Fin N) k) a]
@@ -171,7 +171,7 @@ private lemma le_iff_chartIdeal_le (hf : f ∈ homogeneousSubmodule (Fin N) k 1)
   have hd : ((DirectSum.decompose (homogeneousSubmodule (Fin N) k) a d :
       MvPolynomial (Fin N) k)) ∈ homogeneousSubmodule (Fin N) k (d • 1) := by
     simpa only [smul_eq_mul, mul_one] using
-      (DirectSum.decompose (homogeneousSubmodule (Fin N) k) a d).2
+      (DirectSum.decompose (homogeneousSubmodule (Fin N) k) a d).property
   exact (ProjIsoSpecTopComponent.ToSpec.mk_mem_carrier x _).mp (h (mk_mem_chartIdeal hf hd
     (hp d ha)))
 
@@ -196,7 +196,7 @@ private def chartEquiv (hf : f ∈ homogeneousSubmodule (Fin N) k 1) :
 private lemma chartEquiv_asIdeal (hf : f ∈ homogeneousSubmodule (Fin N) k 1)
     (x : ↥(ProjectiveSpectrum.basicOpen (homogeneousSubmodule (Fin N) k) f :
       Set (ProjectiveSpectrum (homogeneousSubmodule (Fin N) k)))) :
-    (chartEquiv hf x).asIdeal = chartIdeal f x.1.asHomogeneousIdeal.toIdeal := rfl
+    (chartEquiv hf x).asIdeal = chartIdeal f x.val.asHomogeneousIdeal.toIdeal := rfl
 
 /-- **The chart homeomorphism carries `V₊(p) ∩ D₊(f)` onto `V(chartIdeal f p)`.** -/
 private lemma mem_preimage_zeroLocus_iff (hf : f ∈ homogeneousSubmodule (Fin N) k 1)
@@ -277,8 +277,8 @@ private lemma isEmpty_preimage_basicOpen_of_mem (i : Fin N)
         (ProjectiveSpectrum.basicOpen (homogeneousSubmodule (Fin N) k) (X i) :
           Set (ProjectiveSpectrum (homogeneousSubmodule (Fin N) k)))) := by
   refine ⟨fun y => ?_⟩
-  have h1 : p ≤ y.1.1.asHomogeneousIdeal.toIdeal := y.1.2
-  have h2 : (X i : MvPolynomial (Fin N) k) ∉ y.1.1.asHomogeneousIdeal := y.2
+  have h1 : p ≤ y.val.val.asHomogeneousIdeal.toIdeal := y.val.property
+  have h2 : (X i : MvPolynomial (Fin N) k) ∉ y.val.val.asHomogeneousIdeal := y.property
   exact h2 (h1 hip)
 
 /-- **The dimension of `V₊(p)` is bounded by the dimensions of the standard charts.** The
@@ -294,7 +294,7 @@ private lemma topologicalKrullDim_zeroLocus_le {c : WithBot ℕ∞}
       (homogeneousSubmodule (Fin N) k) (p : Set (MvPolynomial (Fin N) k))) ≤ c := by
   rw [topologicalKrullDim_eq_iSup_localKrullDim]
   refine iSup_le fun x => ?_
-  obtain ⟨i, hi⟩ := Stacks.ProjectiveSpace.exists_mem_basicOpen_X (R := k) (σ := Fin N) x.1
+  obtain ⟨i, hi⟩ := Stacks.ProjectiveSpace.exists_mem_basicOpen_X (R := k) (σ := Fin N) x.val
   refine le_trans ?_ (hc i)
   exact iInf_le_of_le ((Subtype.val : ↥(ProjectiveSpectrum.zeroLocus
       (homogeneousSubmodule (Fin N) k) (p : Set (MvPolynomial (Fin N) k)))
@@ -302,7 +302,7 @@ private lemma topologicalKrullDim_zeroLocus_le {c : WithBot ℕ∞}
       (ProjectiveSpectrum.basicOpen (homogeneousSubmodule (Fin N) k) (X i) :
         Set (ProjectiveSpectrum (homogeneousSubmodule (Fin N) k))))
     (iInf_le_of_le ((ProjectiveSpectrum.basicOpen (homogeneousSubmodule (Fin N) k)
-      (X i)).2.preimage continuous_subtype_val) (iInf_le _ hi))
+      (X i)).is_open'.preimage continuous_subtypeVal) (iInf_le _ hi))
 
 /-- **The dimension of a projective zero locus, plus one, is the dimension of its affine cone.**
 For a homogeneous prime `p` of `k[X₀, …, X_{N-1}]` whose projective zero locus `Z = V₊(p)` is

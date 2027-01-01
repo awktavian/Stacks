@@ -38,14 +38,16 @@ multiplication by `h^♯ x` on `f_*f^*𝓜`
 unit is linear for the global functions of `Y`. -/
 theorem modulePullbackAdjunction_unit_comp_map_globalSmul {X Y : AlgebraicSpaces B S hS}
     (f : X ⟶ Y) {T : BigFppfOver B S hS} (h : Y ⟶ schemeSpace T)
-    (x : Γ((BigFppfOver.toScheme B S hS).obj T, ⊤)) (M : Modules.{u, u} B S hS Y.1 Y.2) :
+    (x : Γ((BigFppfOver.toScheme B S hS).obj T, ⊤)) (M : Modules.{u, u} B S hS Y.obj Y.property) :
     (modulePullbackAdjunction B S hS f).unit.app M ≫
         (modulePushforward B S hS f).map
           (Stacks.Cohomology.SiteModules.globalSmul
-            ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
+            ((Stacks.SheafOfModules.Tensor.ringSheaf
+                (smallEtaleRingedSite B S hS X.obj X.property).O))
             (pullbackToGlobalFunctions B S hS X T (f ≫ h) x) ((modulePullback B S hS f).obj M)) =
       Stacks.Cohomology.SiteModules.globalSmul
-          ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))
+          ((Stacks.SheafOfModules.Tensor.ringSheaf
+              (smallEtaleRingedSite B S hS Y.obj Y.property).O))
           (pullbackToGlobalFunctions B S hS Y T h x) M ≫
         (modulePullbackAdjunction B S hS f).unit.app M := by
   rw [modulePushforward_map_globalSmul_pullbackToGlobalFunctions]

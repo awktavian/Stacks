@@ -2,6 +2,7 @@ module
 
 public import StacksFrontier.Topology.Sheaves.Cohomology.CechTotalComplex.HypercohomologyBoundary
 public import StacksFrontier.Algebra.Homology.CupProductBoundaryClass
+public import Mathlib.Algebra.Category.ModuleCat.Projective
 
 /-!
 # Čech classes in hypercohomology
@@ -426,7 +427,7 @@ theorem exists_cechLift
 For such a complex the comparison `Tot(Č(𝒰, K)) ⟶ RΓ(X, K)` is an isomorphism for every open
 covering, by [Stacks, Tag 0FKV]'s identification `Γ(X, K) = Tot(Č(𝒰, K)) = RΓ(X, K)`. -/
 theorem cechComputes_of_isFlasque (K : CochainComplex.Plus (SheafOfModules.{u} (ringSheaf O)))
-    (hK : ∀ n : ℤ, (Stacks.Cohomology.CechSheaf.abSheaf (K.1.X n)).IsFlasque) :
+    (hK : ∀ n : ℤ, (Stacks.Cohomology.CechSheaf.abSheaf (K.obj.X n)).IsFlasque) :
     CechComputes O K := by
   have hiso : ∀ {I : Type u} (U : I → Opens X) (hU : ⊤ = ⨆ i, U i) (n : ℤ),
       IsIso (cechClass O U hU K n) := by

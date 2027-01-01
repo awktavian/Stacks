@@ -93,6 +93,12 @@ through `AlgebraicGeometry.Space.exactFunctor_modulePullback_of_isFlat`.
 * [Stacks Project, Tag 04JC](https://stacks.math.columbia.edu/tag/04JC)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_modulePullback
+attribute [local instance] AlgebraicGeometry.Space.additive_toposModulePushforward
+attribute [local instance] AlgebraicGeometry.Space.modules_enoughInjectives
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -101,7 +107,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] HasDerivedCategory.standard enoughInjectives_modules
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -123,7 +128,7 @@ No property of `F` is asked, because the modules spelling of the étale case is 
 whole natural transformation. -/
 theorem isIso_toposModuleBaseChangeMap_app_of_isEtale {f : X ⟶ Y} {g : Y' ⟶ Y} {f' : X' ⟶ Y'}
     {g' : X' ⟶ X} (sq : IsPullback g' f' f g) (hg : IsEtale B S hS g.hom)
-    (F : Modules.{u, u} B S hS X.1 X.2) :
+    (F : Modules.{u, u} B S hS X.obj X.property) :
     IsIso ((toposModuleBaseChangeMap f g f' g' sq.w).app F) := by
   have := isIso_moduleBaseChangeMap_of_isEtale B S hS g' f' f g sq hg
   have : IsIso ((moduleBaseChangeMap f g f' g' sq.w).app F) :=
@@ -158,7 +163,7 @@ theorem isIso_toposModuleDerivedBaseChangeMap_app_of_isEtale {f : X ⟶ Y} {g : 
     [PreservesFiniteLimits (modulePullback B S hS g')]
     [PreservesFiniteColimits (modulePullback B S hS g')]
     (sq : IsPullback g' f' f g) (hg : IsEtale B S hS g.hom)
-    (M : DerivedCategory.Plus (Modules.{u, u} B S hS X.1 X.2)) :
+    (M : DerivedCategory.Plus (Modules.{u, u} B S hS X.obj X.property)) :
     IsIso ((toposModuleDerivedBaseChangeMap f g f' g' sq.w).app M) :=
   have := preservesInjectiveObjects_modulePullback_of_isEtale g'
     (isEtale_of_isPullback B S hS f' g' g f sq.flip hg)

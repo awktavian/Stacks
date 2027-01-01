@@ -243,7 +243,7 @@ degree count. -/
 instance fact_irreducible_curvePolynomial (k : Type u) [Field k] (a : k) :
     Fact (Irreducible (Polynomial.X ^ 3 - Polynomial.C (RatFunc.X ^ 2 + RatFunc.C a) :
       Polynomial (RatFunc k))) :=
-  ⟨X_pow_sub_C_irreducible_of_prime Nat.prime_three (ratFuncX_sq_add_C_not_cube a)⟩
+  ⟨irreducible_X_pow_sub_C_of_prime Nat.prime_three (ratFuncX_sq_add_C_not_cube a)⟩
 
 /-- **The chart ring of the curve maps into `k(x)[y] ⧸ (y³ - x² - a)`**, by `Y₀ ↦ x` and
 `Y₁ ↦ y`. -/

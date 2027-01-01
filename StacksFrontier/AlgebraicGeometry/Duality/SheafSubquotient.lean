@@ -365,8 +365,8 @@ def cokLiftIso₃ (S : ShortComplex X.Modules) :
         subHom (imageSubmodule_le_kernelSubmodule S.f S.g S.zero)) ≅
       subq (imageSubmodule S.f) (Stacks.Algebraization.kernelSubmodule S.g)
         (imageSubmodule_le_kernelSubmodule S.f S.g S.zero) :=
-  cokernelEpiComp (C := X.Modules) (toImageSubmodule S.f)
-    (subHom (imageSubmodule_le_kernelSubmodule S.f S.g S.zero))
+  cokernelEpiComp (C := X.Modules) (subHom (imageSubmodule_le_kernelSubmodule S.f S.g S.zero))
+    (toImageSubmodule S.f)
 
 /-- The homology of a short complex of modules on a scheme is the subquotient of its middle term
 cut out by the sectionwise image of the first map inside the sectionwise kernel of the second. -/
@@ -471,8 +471,8 @@ lemma imageSubmodule_subι_comp_kernelSubmodule_subι {C₂ : X.Modules} (Q : L.
   rw [imageSubmodule_subι_comp_obj (subι Q) (mono_subι Q)]
   refine le_antisymm (fun s hs => ?_) (fun s hs => ?_)
   · obtain ⟨t, rfl⟩ := hs
-    have ht := (mem_kernelSubmodule_iff (subι Q ≫ k) W t.1).1 t.2
-    exact ⟨t.1.2, (mem_kernelSubmodule_iff k W _).2 ht⟩
+    have ht := (mem_kernelSubmodule_iff (subι Q ≫ k) W t.val).1 t.property
+    exact ⟨t.val.property, (mem_kernelSubmodule_iff k W _).2 ht⟩
   · obtain ⟨hsQ, hsk⟩ := hs
     refine ⟨⟨⟨s, hsQ⟩, (mem_kernelSubmodule_iff (subι Q ≫ k) W _).2 ?_⟩, rfl⟩
     exact (mem_kernelSubmodule_iff k W s).1 hsk
@@ -554,7 +554,7 @@ lemma kernelSubmodule_le_comap {L₁ L₂ C₁ C₂ : X.Modules} (g₁ : L₁ �
   refine SheafOfModules.Submodule.le_iff.mpr
     (PresheafOfModules.Submodule.le_iff.mpr fun U s hs => ?_)
   rw [Stacks.Algebraization.kernelSubmodule_toSubmodule_obj, LinearMap.mem_ker] at hs
-  show ((t.val.app U).hom s) ∈ (Stacks.Algebraization.kernelSubmodule g₂).toSubmodule.obj U
+  change ((t.val.app U).hom s) ∈ (Stacks.Algebraization.kernelSubmodule g₂).toSubmodule.obj U
   rw [Stacks.Algebraization.kernelSubmodule_toSubmodule_obj, LinearMap.mem_ker]
   have h1 : ((t ≫ g₂).val.app U).hom s = (g₂.val.app U).hom ((t.val.app U).hom s) := rfl
   have h2 : ((g₁ ≫ t').val.app U).hom s = (t'.val.app U).hom ((g₁.val.app U).hom s) := rfl
@@ -577,7 +577,7 @@ lemma imageSubmodule_le_comap {A₁ A₂ L₁ L₂ : X.Modules} (a₁ : A₁ ⟶
     (PresheafOfModules.Submodule.le_iff.mpr fun U s hs => ?_)
   rw [imageSubmodule, Stacks.Algebraization.kernelSubmodule_toSubmodule_obj,
     LinearMap.mem_ker] at hs
-  show ((t.val.app U).hom s) ∈ (imageSubmodule a₂).toSubmodule.obj U
+  change ((t.val.app U).hom s) ∈ (imageSubmodule a₂).toSubmodule.obj U
   rw [imageSubmodule, Stacks.Algebraization.kernelSubmodule_toSubmodule_obj, LinearMap.mem_ker]
   have h1 : ((t ≫ cokernel.π (C := X.Modules) a₂).val.app U).hom s =
       ((cokernel.π (C := X.Modules) a₂).val.app U).hom ((t.val.app U).hom s) := rfl

@@ -46,7 +46,9 @@ Parts (1) and (2) are therefore equivalent by unfolding, as in the source.
 **The full equivalence.** Two implications of Stacks 0D36 are not proved in this file: the
 ampleness half of part (3) implies part (2), and part (4) implies part (3). They need Stacks 01VJ
 (relative ampleness is local on the base) and Stacks 0D35 (descent of relative ampleness along a
-surjective étale morphism of affine schemes), and are proved for an invertible module in
+surjective étale morphism of affine schemes, proved unconditionally as
+`AlgebraicGeometry.Space.isRelativelyAmple_iff_isRelativelyAmple_baseChange_etale`), and are
+proved for an invertible module in
 `StacksFrontier/AlgebraicGeometry/Spaces/RelativeAmpleBaseChangeCriteriaComplete.lean`, which
 assembles the four parts into `AlgebraicGeometry.Space.isRelativelyAmple_tfae_of_isInvertible`.
 
@@ -83,11 +85,11 @@ base change of `f : X ⟶ Y` along `g` is represented by a scheme of the site, a
 cartesian square realising it the pullback of `L` is invertible and ample relative to that
 scheme over `T` in the sense of Stacks 01VH. -/
 def IsAmpleOnBaseChange {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (L : Modules.{u, u} B S hS X.1 X.2) (T : BigFppfOver B S hS)
-    (g : yoneda.obj T ⟶ Y.1) : Prop :=
-  (∃ (U : BigFppfOver B S hS) (q : U ⟶ T) (p : yoneda.obj U ⟶ X.1),
+    (L : Modules.{u, u} B S hS X.obj X.property) (T : BigFppfOver B S hS)
+    (g : yoneda.obj T ⟶ Y.obj) : Prop :=
+  (∃ (U : BigFppfOver B S hS) (q : U ⟶ T) (p : yoneda.obj U ⟶ X.obj),
       IsPullback p (yoneda.map q) f.hom g) ∧
-    ∀ (U : BigFppfOver B S hS) (p : yoneda.obj U ⟶ X.1) (q : U ⟶ T),
+    ∀ (U : BigFppfOver B S hS) (p : yoneda.obj U ⟶ X.obj) (q : U ⟶ T),
       IsPullback p (yoneda.map q) f.hom g →
         ∃ hL : Stacks.Ample.IsInvertibleModule ((BigFppfOver.toScheme B S hS).obj U)
             (baseChangeModule B S hS L U p),
@@ -106,9 +108,9 @@ both sides. -/
 @[stacks 0D36 "parts (1) and (2), which the source calls equivalent by definition and which
 the library's Tag 0D31 predicate makes so here too"]
 theorem isRelativelyAmple_iff_forall_isAmpleOnBaseChange {X Y : AlgebraicSpaces B S hS}
-    (f : X ⟶ Y) (L : Modules.{u, u} B S hS X.1 X.2) :
+    (f : X ⟶ Y) (L : Modules.{u, u} B S hS X.obj X.property) :
     IsRelativelyAmple B S hS f L ↔
-      ∀ (T : BigFppfOver B S hS) (g : yoneda.obj T ⟶ Y.1),
+      ∀ (T : BigFppfOver B S hS) (g : yoneda.obj T ⟶ Y.obj),
         IsAmpleOnBaseChange B S hS f L T g := by
   constructor
   · intro h T g
@@ -124,8 +126,8 @@ Stacks 0D36 is this restricted to the affine objects of the site. -/
 @[stacks 0D36 "part (1) implies part (2) at a single base change, hence part (1) implies part
 (3) by restriction to affine Z"]
 theorem isAmpleOnBaseChange_of_isRelativelyAmple {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y}
-    {L : Modules.{u, u} B S hS X.1 X.2} (h : IsRelativelyAmple B S hS f L)
-    (T : BigFppfOver B S hS) (g : yoneda.obj T ⟶ Y.1) :
+    {L : Modules.{u, u} B S hS X.obj X.property} (h : IsRelativelyAmple B S hS f L)
+    (T : BigFppfOver B S hS) (g : yoneda.obj T ⟶ Y.obj) :
     IsAmpleOnBaseChange B S hS f L T g :=
   (isRelativelyAmple_iff_forall_isAmpleOnBaseChange f L).mp h T g
 
@@ -136,9 +138,9 @@ change of `f` is a scheme carrying a relatively ample pullback of the module: an
 @[stacks 0D36 "part (1) implies part (4): a surjective etale chart of the base over which the
 pullback is a scheme with ample pullback"]
 theorem exists_etaleChart_isAmpleOnBaseChange_of_isRelativelyAmple
-    {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y} {L : Modules.{u, u} B S hS X.1 X.2}
+    {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y} {L : Modules.{u, u} B S hS X.obj X.property}
     (h : IsRelativelyAmple B S hS f L) :
-    ∃ (V : BigFppfOver B S hS) (g : yoneda.obj V ⟶ Y.1),
+    ∃ (V : BigFppfOver B S hS) (g : yoneda.obj V ⟶ Y.obj),
       (MorphismProperty.presheaf (MorphismProperty.inverseImage
         (@Surjective.{u} : MorphismProperty Scheme.{u})
         (BigFppfOver.toScheme B S hS))) g ∧
@@ -146,7 +148,7 @@ theorem exists_etaleChart_isAmpleOnBaseChange_of_isRelativelyAmple
         (@Etale.{u} : MorphismProperty Scheme.{u})
         (BigFppfOver.toScheme B S hS))) g ∧
       IsAmpleOnBaseChange B S hS f L V g := by
-  obtain ⟨V, g, hsurj, hetale⟩ := Y.2.exists_atlas
+  obtain ⟨V, g, hsurj, hetale⟩ := Y.property.exists_atlas
   exact ⟨V, g, hsurj, hetale, isAmpleOnBaseChange_of_isRelativelyAmple h V g⟩
 
 /-- **Stacks 0D36, the schematic half of part (3) implies part (2).** If the base change of
@@ -160,12 +162,12 @@ schemes; this is the half of the implication that the source takes from Stacks 0
 to a scheme is a scheme — unconditionally. The ampleness clause of that implication is not
 proved here; see `isRelativelyAmple_tfae_of_isInvertible`"]
 theorem relativelyRepresentable_of_forall_affine_isAmpleOnBaseChange
-    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (L : Modules.{u, u} B S hS X.1 X.2)
+    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (L : Modules.{u, u} B S hS X.obj X.property)
     (h : ∀ (T : BigFppfOver B S hS), IsAffine ((BigFppfOver.toScheme B S hS).obj T) →
-      ∀ g : yoneda.obj T ⟶ Y.1, IsAmpleOnBaseChange B S hS f L T g) :
+      ∀ g : yoneda.obj T ⟶ Y.obj, IsAmpleOnBaseChange B S hS f L T g) :
     yoneda.relativelyRepresentable f.hom := by
   have key := presheaf_of_affineBaseChange B S hS
-    (P := (⊤ : MorphismProperty Scheme.{u})) inferInstance X.2 Y.2
+    (P := (⊤ : MorphismProperty Scheme.{u})) inferInstance X.property Y.property
     (f := f.hom) fun T hT g => by
       obtain ⟨U, q, p, hsq⟩ := (h T hT g).1
       exact ⟨U, q, p, hsq, trivial⟩

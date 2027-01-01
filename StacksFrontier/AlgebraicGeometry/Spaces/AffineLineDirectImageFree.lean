@@ -56,6 +56,11 @@ Stacks 03G8 part (2)); `V₀` being the identity chart, that scheme is `𝔸¹_S
 * [Stacks Project, Tag 03DX](https://stacks.math.columbia.edu/tag/03DX)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -126,18 +131,19 @@ a quasi-coherent `𝒪_Y`-module such that `M(V₀)` is a free `𝒪_Y(V₀)`-mo
 `I`. Then `M ≅ 𝒪_Y^{⊕ I}`: the morphism `𝒪_Y^{⊕ I} ⟶ M` sending the `i`-th generator to the
 global section extending the `i`-th basis vector is bijective on the sections over `V₀`. -/
 theorem nonempty_free_iso_of_basis (Y : AlgebraicSpaces B S hS)
-    (M : Modules.{u, u} B S hS Y.1 Y.2) (hM : M.IsQuasicoherentOnSite)
-    {V₀ : SmallEtale B S hS Y.1} (hV₀ : IsTerminal V₀) (hV₀aff : IsAffineChart B S hS Y.1 V₀)
-    {I : Type u} (b : Module.Basis I (chartRing B S hS Y.1 Y.2 V₀) (M.val.obj (op V₀))) :
+    (M : Modules.{u, u} B S hS Y.obj Y.property) (hM : M.IsQuasicoherentOnSite)
+    {V₀ : SmallEtale B S hS Y.obj} (hV₀ : IsTerminal V₀) (hV₀aff : IsAffineChart B S hS Y.obj V₀)
+    {I : Type u} (b : Module.Basis I (chartRing B S hS Y.obj Y.property V₀) (M.val.obj (op V₀))) :
     Nonempty (SheafOfModules.free
-      (R := Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O) I ≅
+      (R := Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS Y.obj Y.property).O) I ≅
         M) := by
   let s : I → M.sections := fun i => sectionsOfIsTerminal M hV₀ (b i)
   let φ := M.freeHomEquiv.symm s
   have hcomp : (φ.val.app (op V₀)).hom ∘
         (Stacks.Sites.freeSectionsMap (R := Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS Y.1 Y.2).O) I (op V₀)).hom =
-      Finsupp.linearCombination (chartRing B S hS Y.1 Y.2 V₀) b := by
+          (smallEtaleRingedSite B S hS Y.obj Y.property).O) I (op V₀)).hom =
+      Finsupp.linearCombination (chartRing B S hS Y.obj Y.property V₀) b := by
     funext c
     induction c using Finsupp.induction_linear with
     | zero => simp
@@ -148,19 +154,19 @@ theorem nonempty_free_iso_of_basis (Y : AlgebraicSpaces B S hS)
       rw [Function.comp_apply, Stacks.Sites.freeSectionsMap_single,
         Finsupp.linearCombination_single]
       have hφ : SheafOfModules.ιFree (R := Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS Y.1 Y.2).O) i ≫ φ = M.unitHomEquiv.symm (s i) := by
+          (smallEtaleRingedSite B S hS Y.obj Y.property).O) i ≫ φ = M.unitHomEquiv.symm (s i) := by
         rw [← SheafOfModules.unitHomEquiv_symm_freeHomEquiv_apply, Equiv.apply_symm_apply]
       change ((SheafOfModules.ιFree (R := Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS Y.1 Y.2).O) i ≫ φ).val.app (op V₀)).hom r = r • b i
+          (smallEtaleRingedSite B S hS Y.obj Y.property).O) i ≫ φ).val.app (op V₀)).hom r = r • b i
       rw [hφ, unitHomEquiv_symm_val_app_apply]
       exact congrArg (r • ·) (sectionsOfIsTerminal_val_self M hV₀ (b i))
   have hbij : Function.Bijective (φ.val.app (op V₀)).hom := by
     refine (Function.Bijective.of_comp_iff _
-      (bijective_freeSectionsMap_of_isAffine B S hS Y.1 Y.2 I V₀ hV₀aff)).1 ?_
+      (bijective_freeSectionsMap_of_isAffine B S hS Y.obj Y.property I V₀ hV₀aff)).1 ?_
     rw [hcomp, ← b.coe_repr_symm]
     exact b.repr.symm.bijective
   have : IsIso φ := isIso_of_bijective_val_app_isTerminal B S hS Y
-    (isQuasicoherentOnSite_free B S hS Y.1 Y.2 I) hM φ hV₀ hV₀aff hbij
+    (isQuasicoherentOnSite_free B S hS Y.obj Y.property I) hM φ hV₀ hV₀aff hbij
   exact ⟨asIso φ⟩
 
 end FreeOfBasis
@@ -224,11 +230,11 @@ theorem isAffine_affineBase :
 
 /-- The affine line `𝔸¹_S`, as an object of the big fppf site over `S`. -/
 abbrev affineLineTotal : BigFppfOver B S hS :=
-  BigFppfOver.affineSpace B S hS 1 (affineBase B S hS) (isAffine_affineBase B S hS)
+  BigFppfOver.affineSpace B S hS 1 (affineBase B S hS)
 
 /-- The structure morphism `𝔸¹_S ⟶ S`, as a morphism of the big fppf site over `S`. -/
 abbrev affineLineProj : affineLineTotal B S hS ⟶ affineBase B S hS :=
-  BigFppfOver.affineSpaceProj B S hS 1 (affineBase B S hS) (isAffine_affineBase B S hS)
+  BigFppfOver.affineSpaceProj B S hS 1 (affineBase B S hS)
 
 /-- The algebraic space `Y = h_S`. -/
 abbrev affineBaseSpace : AlgebraicSpaces B S hS :=
@@ -243,7 +249,7 @@ abbrev affineLineMap : affineLineAlgebraicSpace B S hS ⟶ affineBaseSpace B S h
   ObjectProperty.homMk (yoneda.map (affineLineProj B S hS))
 
 /-- The identity chart of `Y = h_S`, a terminal object of its small étale site. -/
-abbrev affineBaseChart : SmallEtale B S hS (affineBaseSpace B S hS).1 :=
+abbrev affineBaseChart : SmallEtale B S hS (affineBaseSpace B S hS).obj :=
   etaleChartOfIso B S hS (Iso.refl (yoneda.obj (affineBase B S hS)))
 
 omit [IsAffine S] in
@@ -254,58 +260,61 @@ theorem isTerminal_affineBaseChart : Nonempty (IsTerminal (affineBaseChart B S h
 
 /-- The identity chart `affineBaseChart` of `Y = h_S` is an affine chart. -/
 theorem isAffineChart_affineBaseChart :
-    IsAffineChart B S hS (affineBaseSpace B S hS).1 (affineBaseChart B S hS) :=
+    IsAffineChart B S hS (affineBaseSpace B S hS).obj (affineBaseChart B S hS) :=
   isAffine_affineBase B S hS
 
 /-- The algebraic space `Y = h_S` is representable by an affine scheme. -/
-theorem isAffineSpace_affineBaseSpace : IsAffineSpace B S hS (affineBaseSpace B S hS).1 :=
+theorem isAffineSpace_affineBaseSpace : IsAffineSpace B S hS (affineBaseSpace B S hS).obj :=
   ⟨affineBase B S hS, isAffine_affineBase B S hS, ⟨Iso.refl _⟩⟩
 
 /-- The algebraic space `X = h_{𝔸¹_S}` is representable by an affine scheme. -/
 theorem isAffineSpace_affineLineAlgebraicSpace :
-    IsAffineSpace B S hS (affineLineAlgebraicSpace B S hS).1 :=
-  ⟨affineLineTotal B S hS, BigFppfOver.isAffine_affineSpace B S hS 1 _ _, ⟨Iso.refl _⟩⟩
+    IsAffineSpace B S hS (affineLineAlgebraicSpace B S hS).obj :=
+  ⟨affineLineTotal B S hS, BigFppfOver.isAffine_affineSpace B S hS 1 _ (isAffine_affineBase B S hS),
+    ⟨Iso.refl _⟩⟩
 
 /-- The structure morphism of the affine line is an affine morphism of algebraic spaces. -/
 theorem isAffineHom_affineLineMap : IsAffineHom B S hS (affineLineMap B S hS).hom :=
   isAffineHom_of_isAffineSpace B S hS _ (isAffineSpace_affineLineAlgebraicSpace B S hS)
     (isAffineSpace_affineBaseSpace B S hS)
 
+omit [IsAffine S] in
 /-- The structure morphism `f : X ⟶ Y` of the affine line is representable. -/
 theorem relativelyRepresentable_affineLineMap :
     yoneda.relativelyRepresentable (affineLineMap B S hS).hom :=
   Functor.relativelyRepresentable.map yoneda (affineLineProj B S hS)
 
 /-- The morphism of the identity chart `affineBaseChart` to `Y = h_S` is an isomorphism. -/
-instance isIso_affineBaseChart_hom : IsIso (affineBaseChart B S hS).1.hom :=
+instance isIso_affineBaseChart_hom : IsIso (affineBaseChart B S hS).obj.hom :=
   inferInstanceAs (IsIso (𝟙 (yoneda.obj (affineBase B S hS))))
 
 /-- The fibre product `X ×_Y V₀` over the identity chart `V₀` of `Y` is `𝔸¹_S` itself. -/
 def affineLinePullbackIso :
-    (relativelyRepresentable_affineLineMap B S hS).pullback (affineBaseChart B S hS).1.hom ≅
+    (relativelyRepresentable_affineLineMap B S hS).pullback (affineBaseChart B S hS).obj.hom ≅
       affineLineTotal B S hS :=
   have : IsIso ((relativelyRepresentable_affineLineMap B S hS).fst
-      (affineBaseChart B S hS).1.hom) :=
+      (affineBaseChart B S hS).obj.hom) :=
     ((relativelyRepresentable_affineLineMap B S hS).isPullback _).isIso_fst_of_isIso
   Yoneda.fullyFaithful.preimageIso (asIso ((relativelyRepresentable_affineLineMap B S hS).fst
-    (affineBaseChart B S hS).1.hom))
+    (affineBaseChart B S hS).obj.hom))
 
+omit [IsAffine S] in
 /-- Under that identification the projection `X ×_Y V₀ ⟶ V₀` is the structure morphism. -/
 theorem affineLinePullbackIso_hom_comp_proj :
     (affineLinePullbackIso B S hS).hom ≫ affineLineProj B S hS =
-      (relativelyRepresentable_affineLineMap B S hS).snd (affineBaseChart B S hS).1.hom := by
+      (relativelyRepresentable_affineLineMap B S hS).snd (affineBaseChart B S hS).obj.hom := by
   apply yoneda.map_injective
   have hj : yoneda.map (affineLinePullbackIso B S hS).hom =
-      (relativelyRepresentable_affineLineMap B S hS).fst (affineBaseChart B S hS).1.hom :=
+      (relativelyRepresentable_affineLineMap B S hS).fst (affineBaseChart B S hS).obj.hom :=
     Yoneda.fullyFaithful.map_preimage _
   rw [Functor.map_comp, hj]
   exact ((relativelyRepresentable_affineLineMap B S hS).isPullback
-    (affineBaseChart B S hS).1.hom).w.trans (Category.comp_id _)
+    (affineBaseChart B S hS).obj.hom).w.trans (Category.comp_id _)
 
 /-- The regular functions on `X ×_Y V₀` are those of `𝔸¹_S`. -/
 def affineLineChartRingEquiv :
     Γ((BigFppfOver.toScheme B S hS).obj
-        ((relativelyRepresentable_affineLineMap B S hS).pullback (affineBaseChart B S hS).1.hom),
+        ((relativelyRepresentable_affineLineMap B S hS).pullback (affineBaseChart B S hS).obj.hom),
         ⊤) ≃+*
       Γ((BigFppfOver.toScheme B S hS).obj (affineLineTotal B S hS), ⊤) :=
   have : IsIso ((BigFppfOver.toScheme B S hS).map (affineLinePullbackIso B S hS).hom).appTop :=
@@ -314,19 +323,20 @@ def affineLineChartRingEquiv :
   (asIso ((BigFppfOver.toScheme B S hS).map
     (affineLinePullbackIso B S hS).hom).appTop).symm.commRingCatIsoToRingEquiv
 
+omit [IsAffine S] in
 /-- The isomorphism `affineLineChartRingEquiv` sends the pullback of `r ∈ Γ(S, 𝒪)` along the
 projection `X ×_Y V₀ ⟶ V₀` to its pullback along the structure morphism `𝔸¹_S ⟶ S`. -/
 theorem affineLineChartRingEquiv_apply_snd (r : Γ(S, ⊤)) :
     affineLineChartRingEquiv B S hS (((BigFppfOver.toScheme B S hS).map
         ((relativelyRepresentable_affineLineMap B S hS).snd
-          (affineBaseChart B S hS).1.hom)).appTop r) =
+          (affineBaseChart B S hS).obj.hom)).appTop r) =
       (𝔸(ULift.{u} (Fin 1); S) ↘ S).appTop r := by
   have h : ((BigFppfOver.toScheme B S hS).map ((relativelyRepresentable_affineLineMap B S hS).snd
-        (affineBaseChart B S hS).1.hom)).appTop r =
+        (affineBaseChart B S hS).obj.hom)).appTop r =
       ((BigFppfOver.toScheme B S hS).map (affineLinePullbackIso B S hS).hom).appTop
         (((BigFppfOver.toScheme B S hS).map (affineLineProj B S hS)).appTop r) := by
     have := congrArg (fun φ : (relativelyRepresentable_affineLineMap B S hS).pullback
-        (affineBaseChart B S hS).1.hom ⟶ affineBase B S hS =>
+        (affineBaseChart B S hS).obj.hom ⟶ affineBase B S hS =>
           ((BigFppfOver.toScheme B S hS).map φ).appTop r)
       (affineLinePullbackIso_hom_comp_proj B S hS)
     simp only [Functor.map_comp, Scheme.Hom.comp_appTop, CommRingCat.comp_apply] at this
@@ -352,6 +362,7 @@ def affineLineDirectImageSectionsRingEquiv :
       (affineBaseChart B S hS)).commRingCatIsoToRingEquiv.trans
     (affineLineChartRingEquiv B S hS)
 
+omit [IsAffine S] in
 /-- That identification carries the structure map of `f_*𝒪_X` to the structure morphism of
 `𝔸¹_S` (Stacks 03G8, part (2)). -/
 theorem affineLineDirectImageSectionsRingEquiv_algebraMap (r : Γ(S, ⊤)) :
@@ -369,16 +380,16 @@ theorem affineLineDirectImageSectionsRingEquiv_algebraMap (r : Γ(S, ⊤)) :
 the monomials. -/
 def affineLineDirectImageSectionsBasis :
     Module.Basis (ULift.{u} (Fin 1) →₀ ℕ)
-      (chartRing B S hS (affineBaseSpace B S hS).1 (affineBaseSpace B S hS).2
+      (chartRing B S hS (affineBaseSpace B S hS).obj (affineBaseSpace B S hS).property
         (affineBaseChart B S hS))
       ((pushforwardAlgebra B S hS (Over.mk (affineLineMap B S hS))).underlyingModule.val.obj
         (op (affineBaseChart B S hS))) :=
-  let ψ : chartRing B S hS (affineBaseSpace B S hS).1 (affineBaseSpace B S hS).2
+  let ψ : chartRing B S hS (affineBaseSpace B S hS).obj (affineBaseSpace B S hS).property
       (affineBaseChart B S hS) →+* Γ(𝔸(ULift.{u} (Fin 1); S), ⊤) :=
     (𝔸(ULift.{u} (Fin 1); S) ↘ S).appTop.hom
   letI := Module.compHom Γ(𝔸(ULift.{u} (Fin 1); S), ⊤) ψ
   let b₀ : Module.Basis (ULift.{u} (Fin 1) →₀ ℕ)
-      (chartRing B S hS (affineBaseSpace B S hS).1 (affineBaseSpace B S hS).2
+      (chartRing B S hS (affineBaseSpace B S hS).obj (affineBaseSpace B S hS).property
         (affineBaseChart B S hS)) Γ(𝔸(ULift.{u} (Fin 1); S), ⊤) :=
     affineSpaceGlobalSectionsBasis (ULift.{u} (Fin 1)) S
   b₀.map (linearEquivOfRingEquiv
@@ -397,7 +408,8 @@ theorem nonempty_affineLineDirectImageFreeIso :
     Nonempty ((modulePushforward B S hS (affineLineMap B S hS)).obj
         (SheafOfModules.unit (structureRingSheaf B S hS (affineLineAlgebraicSpace B S hS))) ≅
       SheafOfModules.free (R := Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS (affineBaseSpace B S hS).1 (affineBaseSpace B S hS).2).O)
+        (smallEtaleRingedSite B S hS (affineBaseSpace B S hS).obj
+            (affineBaseSpace B S hS).property).O)
         (ULift.{u} ℕ)) := by
   obtain ⟨hV₀⟩ := isTerminal_affineBaseChart B S hS
   obtain ⟨e⟩ := nonempty_free_iso_of_basis B S hS (affineBaseSpace B S hS)

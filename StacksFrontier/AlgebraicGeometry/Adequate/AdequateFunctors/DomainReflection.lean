@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.CategoryTheory.Preadditive.LeftExact
 public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.SectionwiseShortExact
 public import StacksFrontier.Algebra.Module.Adequate.FiniteTypeDetection
 public import StacksFrontier.AlgebraicGeometry.Adequate.AdequateFunctors.DomainRestriction
@@ -57,7 +58,7 @@ variable {A : Type u} [CommRing A] {D : Type u₁} [Category.{v₁} D]
 /-- The components of a restricted morphism of module-valued functors are components of the
 original, at the algebras of the domain. -/
 public theorem pushforward₀_map_app
-    {F G : ModuleValuedFunctor.{u, u} A} (φ : F ⟶ G) (X : D) :
+    {F G : PresheafOfModules.{u} (algebraRingDiagram.{u} A)} (φ : F ⟶ G) (X : D) :
     ((PresheafOfModules.pushforward₀ ι.op (algebraRingDiagram.{u} A)).map φ).app
         (op (op X)) =
       φ.app (op (op (ι.obj X))) := rfl
@@ -66,7 +67,7 @@ public theorem pushforward₀_map_app
 `A`-algebra, for adequate `G` and `H`, provided the domain contains every finite-type algebra. -/
 private theorem exists_preimage_of_domain
     (hft : ∀ C : CommAlgCat.{u} A, Algebra.FiniteType A ↥C → ∃ X : D, ι.obj X = C)
-    {F G H : ModuleValuedFunctor.{u, u} A}
+    {F G H : PresheafOfModules.{u} (algebraRingDiagram.{u} A)}
     (hG : IsAdequate (𝟭 _) G) (hH : IsAdequate (𝟭 _) H) (α : F ⟶ G) (β : G ⟶ H)
     (h : ∀ (X : D) (w : G.obj (op (op (ι.obj X)))), β.app (op (op (ι.obj X))) w = 0 →
       ∃ v : F.obj (op (op (ι.obj X))), α.app (op (op (ι.obj X))) v = w)
@@ -82,7 +83,7 @@ of the domain is an isomorphism**, provided the domain contains every `A`-algebr
 type. -/
 public theorem isIso_of_isIso_restriction
     (hft : ∀ C : CommAlgCat.{u} A, Algebra.FiniteType A ↥C → ∃ X : D, ι.obj X = C)
-    {F G : ModuleValuedFunctor.{u, u} A}
+    {F G : PresheafOfModules.{u} (algebraRingDiagram.{u} A)}
     (hF : IsAdequate (𝟭 _) F) (hG : IsAdequate (𝟭 _) G) (φ : F ⟶ G)
     (hφ : IsIso ((PresheafOfModules.pushforward₀ ι.op (algebraRingDiagram.{u} A)).map φ)) :
     IsIso φ := by
@@ -96,19 +97,19 @@ public theorem isIso_of_isIso_restriction
     rw [pushforward₀_map_app ι φ X] at h
     exact (ConcreteCategory.isIso_iff_bijective (φ.app (op (op (ι.obj X))))).mp h
   have hzero : IsAdequate (𝟭 (CommAlgCat.{u} A))
-      (0 : ModuleValuedFunctor.{u, u} A) :=
+      (0 : PresheafOfModules.{u} (algebraRingDiagram.{u} A)) :=
     isAdequate_of_isZero (𝟭 _) (isZero_zero _)
   have hinj : ∀ (R : CommAlgCat.{u} A) (w : F.obj (op (op R))),
       φ.app (op (op R)) w = 0 → w = 0 := by
     intro R w hw
     obtain ⟨v, hv⟩ := exists_preimage_of_domain ι hft
-      (F := (0 : ModuleValuedFunctor.{u, u} A)) hF hG 0 φ
+      (F := (0 : PresheafOfModules.{u} (algebraRingDiagram.{u} A))) hF hG 0 φ
       (fun X w' hw' => ⟨0, by simp [(hdom X).1 (hw'.trans (map_zero _).symm)]⟩) R w hw
     simpa using hv.symm
   have hsurj : ∀ (R : CommAlgCat.{u} A) (y : G.obj (op (op R))),
       ∃ x : F.obj (op (op R)), φ.app (op (op R)) x = y := fun R y =>
     exists_preimage_of_domain ι hft
-      (H := (0 : ModuleValuedFunctor.{u, u} A)) hG hzero φ 0
+      (H := (0 : PresheafOfModules.{u} (algebraRingDiagram.{u} A))) hG hzero φ 0
       (fun X w' _ => (hdom X).2 w') R y (by simp)
   refine (PresheafOfModules.jointlyFaithful_evaluation.jointlyReflectsIsomorphisms.isIso_iff
     φ).mpr fun Y =>
@@ -121,7 +122,7 @@ public theorem isIso_of_isIso_restriction
 
 /-- Restriction of module-valued functors from all `A`-algebras to the domain `ι`. -/
 private abbrev restriction :
-    ModuleValuedFunctor.{u, u} A ⥤ ModuleValuedFunctorOn.{u} ι :=
+    PresheafOfModules.{u} (algebraRingDiagram.{u} A) ⥤ ModuleValuedFunctorOn.{u} ι :=
   PresheafOfModules.pushforward₀ ι.op (algebraRingDiagram.{u} A)
 
 /-- Restriction to a domain of algebras preserves limits of any shape that abelian groups
@@ -141,14 +142,14 @@ private theorem preservesLimitsOfShape_restriction (J : Type) [SmallCategory J]
 public theorem preservesFiniteLimits_restriction :
     PreservesFiniteLimits
       (PresheafOfModules.pushforward₀ ι.op (algebraRingDiagram.{u} A) :
-        ModuleValuedFunctor.{u, u} A ⥤ ModuleValuedFunctorOn.{u} ι) :=
+        PresheafOfModules.{u} (algebraRingDiagram.{u} A) ⥤ ModuleValuedFunctorOn.{u} ι) :=
   ⟨fun J _ _ => preservesLimitsOfShape_restriction ι J⟩
 
 /-- Restriction to a domain of algebras is right exact. -/
 public theorem preservesFiniteColimits_restriction :
     PreservesFiniteColimits
       (PresheafOfModules.pushforward₀ ι.op (algebraRingDiagram.{u} A) :
-        ModuleValuedFunctor.{u, u} A ⥤ ModuleValuedFunctorOn.{u} ι) :=
+        PresheafOfModules.{u} (algebraRingDiagram.{u} A) ⥤ ModuleValuedFunctorOn.{u} ι) :=
   ⟨fun J _ _ => pushforward₀_preservesColimitsOfShape.{u, u} ι.op
     (algebraRingDiagram.{u} A) J⟩
 

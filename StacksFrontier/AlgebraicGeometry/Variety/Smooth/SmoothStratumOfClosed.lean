@@ -54,7 +54,8 @@ theorem topologicalKrullDim_lt_of_isClosed_of_interior_eq_empty {X Y : Type*}
     rintro x ⟨y, -, rfl⟩
     exact hgZ ⟨y, rfl⟩
   obtain ⟨C, hC, hCcontains⟩ :=
-    exists_mem_irreducibleComponents_subset_of_isIrreducible (φ p.last : Set X) (φ p.last).2
+    exists_mem_irreducibleComponents_subset_of_isIrreducible (φ p.last : Set X) (φ
+        p.last).isIrreducible'
   have hCnot : ¬ C ⊆ Z := by
     intro hCZ
     obtain ⟨O, hO, hOne, hOC⟩ :=
@@ -103,7 +104,7 @@ theorem exists_smoothOfRelativeDimension_closedImmersion_of_isClosed {k : Type u
     ext x
     simp only [Scheme.Hom.coe_preimage, Set.mem_preimage, SetLike.mem_coe, Opens.coe_top,
       Set.mem_univ, iff_true]
-    exact x.2
+    exact x.property
   obtain ⟨V₀, hzV, e', he'⟩ := Smooth.exists_smoothOfRelativeDimension_nbhd (S.ι ≫ g) ⟨z, hz⟩
   have : NoetherianSpace V₀.toScheme :=
     (V₀.ι ≫ S.ι ≫ ιZ).isEmbedding.isInducing.noetherianSpace
@@ -123,7 +124,7 @@ theorem exists_smoothOfRelativeDimension_closedImmersion_of_isClosed {k : Type u
   obtain ⟨O, hO, hOpre⟩ := (ιZ.isClosedEmbedding.isInducing.isOpen_iff).1 ha
   let Y : W.Opens := ⟨O, hO⟩
   have hra : Set.range a.base = Z ∩ (Y : Set W) := by
-    show Set.range ((V.ι ≫ V₀.ι ≫ S.ι) ≫ ιZ).base = _
+    change Set.range ((V.ι ≫ V₀.ι ≫ S.ι) ≫ ιZ).base = _
     rw [Scheme.Hom.comp_base, TopCat.coe_comp, Set.range_comp, ← hOpre,
       Set.image_preimage_eq_inter_range, hrange, Set.inter_comm]
     rfl
@@ -144,7 +145,7 @@ theorem exists_smoothOfRelativeDimension_closedImmersion_of_isClosed {k : Type u
     · intro hy
       have hy' : Y.ι.base y ∈ Set.range a.base := by
         rw [hra]
-        exact ⟨hy, y.2⟩
+        exact ⟨hy, y.property⟩
       obtain ⟨x, hx⟩ := hy'
       refine ⟨x, Y.ι.isOpenEmbedding.injective ?_⟩
       rw [← Scheme.Hom.comp_apply, hi, hx]

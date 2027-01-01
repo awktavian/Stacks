@@ -58,7 +58,7 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   [∀ X, ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, _, w, w} R).obj X).Additive]
   [∀ (K₁ K₂ : HomologicalComplex
       (SheafOfModules (Stacks.SheafOfModules.Tensor.ringSheaf R)) (ComplexShape.up ℤ)),
-    K₁.HasMapBifunctorReg K₂ (Stacks.SheafOfModules.Tensor.sheafTensor R) (ComplexShape.up ℤ)]
+    K₁.HasMapBifunctor K₂ (Stacks.SheafOfModules.Tensor.sheafTensor R) (ComplexShape.up ℤ)]
 
 /-- A cochain complex `K` of sheaves of `R`-modules is **K-flat** if `Tot(F ⊗_R K)` is acyclic
 for every acyclic cochain complex `F`. -/

@@ -72,7 +72,7 @@ construction the image of `𝒜 i`. -/
 theorem surjective_gradedAddHom_quotientMk (i : ι) :
     Function.Surjective (GradedRingHom.gradedAddHom (quotientMk 𝒜 I) i) := by
   intro y
-  obtain ⟨a, ha, hay⟩ := (mem_quotientGrading_iff 𝒜 I).1 y.2
+  obtain ⟨a, ha, hay⟩ := (mem_quotientGrading_iff 𝒜 I).1 y.property
   exact ⟨⟨a, ha⟩, Subtype.ext hay⟩
 
 /-- The kernel of the graded quotient map is the ideal one quotiented by. -/

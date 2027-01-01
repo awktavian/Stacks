@@ -175,31 +175,31 @@ lemma tensorRestrictFactors_inv_hom (A B : CochainComplex (Modules X.O) ℤ) :
 /-- **The derived-to-total comparison of Stacks 06YU commutes with restriction to a slice, at a
 pair of K-flat complexes.** -/
 lemma toTensor_restrict_square_models (m : tensorRestrictModels X) :
-    (restriction X U).mapDerivedCategory.map (T.toTensor m.1.1 m.2.1) ≫
+    (restriction X U).mapDerivedCategory.map (T.toTensor m.1.val m.2.val) ≫
         ((restriction X U).mapDerivedCategoryFactors.app
-          (((tensorComplex X.O).obj m.1.1).obj m.2.1)).hom ≫
-        DerivedCategory.Q.map (restrictTensorComplexOver X U m.1.1 m.2.1) =
+          (((tensorComplex X.O).obj m.1.val).obj m.2.val)).hom ≫
+        DerivedCategory.Q.map (restrictTensorComplexOver X U m.1.val m.2.val) =
       (derivedTensorRestrictNatIso X U T TU).hom.app
-          (DerivedCategory.Q.obj m.1.1, DerivedCategory.Q.obj m.2.1) ≫
-        tensorRestrictFactorsHom X U TU m.1.1 m.2.1 ≫
-        TU.toTensor ((restrictionComplex X U).obj m.1.1)
-          ((restrictionComplex X U).obj m.2.1) := by
+          (DerivedCategory.Q.obj m.1.val, DerivedCategory.Q.obj m.2.val) ≫
+        tensorRestrictFactorsHom X U TU m.1.val m.2.val ≫
+        TU.toTensor ((restrictionComplex X U).obj m.1.val)
+          ((restrictionComplex X U).obj m.2.val) := by
   rw [derivedTensorRestrictNatIso_hom_app_models X U T TU m,
     derivedTensorRestrictModelIso_hom X U T TU m,
-    derivedTensorRestrictIsoOfKFlat_hom X U T TU m.1.1 m.2.1 m.1.2 m.2.2,
-    TU.toTensor_eq_comparison ((restrictionComplex X U).obj m.1.1)
-      ((restrictionComplex X U).obj m.2.1) (kFlat_restrictionComplex X U m.1.1 m.1.2)
-      (kFlat_restrictionComplex X U m.2.1 m.2.2),
-    T.toTensor_eq_comparison m.1.1 m.2.1 m.1.2 m.2.2]
+    derivedTensorRestrictIsoOfKFlat_hom X U T TU m.1.val m.2.val m.1.property m.2.property,
+    TU.toTensor_eq_comparison ((restrictionComplex X U).obj m.1.val)
+      ((restrictionComplex X U).obj m.2.val) (kFlat_restrictionComplex X U m.1.val m.1.property)
+      (kFlat_restrictionComplex X U m.2.val m.2.property),
+    T.toTensor_eq_comparison m.1.val m.2.val m.1.property m.2.property]
   simp only [Category.assoc]
-  rw [reassoc_of% tensorRestrictFactors_inv_hom X U TU m.1.1 m.2.1]
+  rw [reassoc_of% tensorRestrictFactors_inv_hom X U TU m.1.val m.2.val]
   simp
 
 /-- **The derived-to-total comparison of Stacks 06YU commutes with restriction to a slice, at a
 pair of K-flat complexes**, with the K-flatness carried as hypotheses rather than in a model. -/
 lemma toTensor_restrict_square_kFlat (A B : CochainComplex (Modules X.O) ℤ)
-    (hA : Stacks.SheafOfModules.KFlat.KFlat X.O A)
-    (hB : Stacks.SheafOfModules.KFlat.KFlat X.O B) :
+    (hA : Stacks.SheafOfModules.KFlat X.O A)
+    (hB : Stacks.SheafOfModules.KFlat X.O B) :
     (restriction X U).mapDerivedCategory.map (T.toTensor A B) ≫
         ((restriction X U).mapDerivedCategoryFactors.app
           (((tensorComplex X.O).obj A).obj B)).hom ≫

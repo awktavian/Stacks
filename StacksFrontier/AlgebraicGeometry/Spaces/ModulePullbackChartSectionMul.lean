@@ -46,9 +46,9 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- **The chart projection of the direct image is natural in the sheaf of sets**, read on a
 section. -/
-theorem moduleChartProjection_app_hom_app (k : Z ⟶ X) (V : SmallEtale B S hS X.1)
+theorem moduleChartProjection_app_hom_app (k : Z ⟶ X) (V : SmallEtale B S hS X.obj)
     (a : StructuredArrow (op (chartBaseChange B S hS k V)) (comparisonFunctor B S hS Z).op)
-    {F F' : Sheaf (SmallEtale.topology B S hS Z.1) (Type u)} (h : F ⟶ F')
+    {F F' : Sheaf (SmallEtale.topology B S hS Z.obj) (Type u)} (h : F ⟶ F')
     (x : ((smallEtaleDirectImage B S hS k).obj F).obj.obj (op V)) :
     (moduleChartProjection B S hS k V a).app F'
         (((smallEtaleDirectImage B S hS k).map h).hom.app (op V) x) =
@@ -62,7 +62,7 @@ chart section of a product of homogeneous sections of `𝒜` over `d.V` is the p
 inverse image `k^*𝒜`, of the chart sections of the two factors. -/
 theorem modulePullbackChartSection_mul (k : Z ⟶ X)
     (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS X))
-    (d : ChartDiagram B S hS Z.1 X.1 k.hom) (i j : ℤ)
+    (d : ChartDiagram B S hS Z.obj X.obj k.hom) (i j : ℤ)
     (s : (A.piece i).val.obj (op d.V)) (t : (A.piece j).val.obj (op d.V)) :
     modulePullbackChartSection B S hS k (A.piece (i + j)) d ((A.mul i j).app (op d.V) s t) =
       ((toposPullbackGradedAlgebra (smallEtaleRingedToposModulesHom B S hS k) A).mul i j).app

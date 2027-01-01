@@ -36,11 +36,12 @@ affine étale charts of `X`.
 * [Stacks Project, Tag 03DW](https://stacks.math.columbia.edu/tag/03DW)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 
@@ -53,12 +54,6 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 attribute [local instance] hasProductsOfShape_nat_modules_ringUniverse
   enoughInjectives_modules_ringUniverse isGrothendieckAbelian_modules_ringUniverse
-
-/-- The sections functor over an étale chart commutes with countable products. -/
-instance preservesLimitsOfShape_nat_sectionsFunctor (U : SmallEtale B S hS X) :
-    PreservesLimitsOfShape (Discrete ℕ)
-      (Stacks.Cohomology.SiteInverseLimits.sectionsFunctor (smallEtaleRingedSite B S hS X hX) U) :=
-  inferInstance
 
 /-- A quasi-coherent module on an algebraic space has no higher cohomology on an affine étale
 chart, in the derived-category indexing of the right derived functors. -/

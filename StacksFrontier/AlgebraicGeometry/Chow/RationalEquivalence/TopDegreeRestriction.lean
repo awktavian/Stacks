@@ -83,12 +83,12 @@ theorem eq_of_forall_chowGroupRestrict_eq (C : ChowSituation.{u}) {W : Scheme.{u
       rw [← hv, relativeDimension_comp_isOpenImmersion]
       exact hdim _
     rw [chowGroupRestrict_mk, chowGroupRestrict_mk] at hres
-    have hcyc := congrArg (fun c : CycleGroup C sU k => c.1 u)
+    have hcyc := congrArg (fun c : CycleGroup C sU k => c.val u)
       (mk_injective_of_relativeDimension_le C sU k hdimU hres)
     simpa only [cycleGroupRestrict_apply] using hcyc
-  · have hz : ∀ c : CycleGroup C sW k, c.1 w = 0 := fun c => by
+  · have hz : ∀ c : CycleGroup C sW k, c.val w = 0 := fun c => by
       by_contra hne
-      exact hw ((mem_cyclesOfDimension_iff_forall_point C sW k c.1).mp c.2 w hne)
+      exact hw ((mem_cyclesOfDimension_iff_forall_point C sW k c.val).mp c.property w hne)
     rw [hz a, hz b]
 
 end Stacks.Chow

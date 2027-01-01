@@ -115,6 +115,14 @@ three ringed topoi share one universe of sections.
   for sheaves of modules.
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  CategoryTheory.Sheaf.hasSheafifyAddCommGrpCat
+  CategoryTheory.Sheaf.wEqualsLocallyBijectiveAddCommGrpCat
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -126,8 +134,8 @@ namespace AlgebraicGeometry.RingedToposHom
 
 section Tower
 
-variable {X : RingedTopos.{v, u, max u v w}} {Y : RingedTopos.{v', u', max u' v' w'}}
-  {Z : RingedTopos.{v'', u'', w''}}
+variable {X : RingedSite.{u, v, max u v w}} {Y : RingedSite.{u', v', max u' v' w'}}
+  {Z : RingedSite.{u'', v'', w''}}
   [X.J.HasSheafCompose (forget RingCat.{max u v w})]
   [Y.J.HasSheafCompose (forget RingCat.{max u' v' w'})]
   [Z.J.HasSheafCompose (forget RingCat.{w''})]
@@ -147,6 +155,8 @@ abbrev towerBaseMap := G.toToposHom.inverseImageRing.map F.fSharpInverseImage
 def fSharpExtendScalars :
     Sheaf.targetModules.{u, v, w} X.J (G.toToposHom.inverseImageRing.obj Y.O) ⥤
       Sheaf.targetModules.{u, v, w} X.J X.O :=
+  haveI := Sheaf.hasSheafifyAddCommGrpCat.{u, v, w} X.J
+  haveI := Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} X.J
   extendScalars X.J G.fSharpInverseImage.hom
     (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w}
       (G.toToposHom.inverseImageRing.obj Y.O)).property
@@ -154,6 +164,8 @@ def fSharpExtendScalars :
 
 /-- Extension of scalars is additive: its right adjoint, restriction of scalars, is. -/
 instance fSharpExtendScalars_additive : (fSharpExtendScalars G).Additive :=
+  haveI := Sheaf.hasSheafifyAddCommGrpCat.{u, v, w} X.J
+  haveI := Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} X.J
   (extendRestrictScalarsAdjunction X.J G.fSharpInverseImage.hom
     (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w}
       (G.toToposHom.inverseImageRing.obj Y.O)).property
@@ -226,7 +238,7 @@ section Composite
 
 open Stacks.Sheaves.ToposPushforward (inverseImageCommRingComp)
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w}} {Z : RingedTopos.{v'', u'', w}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w}} {Z : RingedSite.{u'', v'', w}}
   [X.J.HasSheafCompose (forget RingCat.{w})]
   [Y.J.HasSheafCompose (forget RingCat.{w})]
   [Z.J.HasSheafCompose (forget RingCat.{w})]

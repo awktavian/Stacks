@@ -53,6 +53,10 @@ cohomology is stated.
 * [Stacks Project, Tag 08KB](https://stacks.math.columbia.edu/tag/08KB)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory Limits Opposite Stacks.Cohomology.SiteModules
@@ -75,8 +79,6 @@ theorem ModuleCat.finrank_restrictScalars_uliftFunctor {R : Type*} [Ring R] {k :
       right_inv := fun _ => rfl }
 
 namespace AlgebraicGeometry.Space
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 section Cohomology
 
@@ -182,12 +184,12 @@ theorem isQuasicoherentOnSite_fibreModule (A : CoherentObject D) (t : A.testSche
 the pullback `M_t` is invertible, hence quasi-coherent, and a tensor product of quasi-coherent
 modules is quasi-coherent (Stacks 03M1). -/
 theorem isQuasicoherentOnSite_fibreTwistedModule (A : CoherentObject D) (t : A.testScheme)
-    (M : Modules.{u, u} B S hS D.X.1 D.X.2)
-    [Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.1)
+    (M : Modules.{u, u} B S hS D.X.obj D.X.property)
+    [Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS D.X.1 D.X.2).O)).property M] :
+        (smallEtaleRingedSite B S hS D.X.obj D.X.property).O)).property M] :
     (((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-      (smallEtaleRingedSite B S hS (A.fibreSpace t).1 (A.fibreSpace t).2).O).obj
+      (smallEtaleRingedSite B S hS (A.fibreSpace t).obj (A.fibreSpace t).property).O).obj
         (A.fibreModule t)).obj
       ((modulePullback B S hS
         (baseChangeProjection D.f (A.pointTest t))).obj M)).IsQuasicoherentOnSite := by
@@ -197,8 +199,8 @@ theorem isQuasicoherentOnSite_fibreTwistedModule (A : CoherentObject D) (t : A.t
     (isQuasicoherentOnSite_of_isInvertible B S hS D.X M
       (Stacks.SheafOfModules.IsInvertible.toAlgebraicGeometry _ _ _ ‹_›))
   exact SheafOfModules.IsQuasicoherentOnSite.of_iso
-    (modulesTensorObjIso B S hS (A.fibreSpace t).1 (A.fibreSpace t).2 _ _)
-    (isQuasicoherentOnSite_tensorObj B S hS (A.fibreSpace t).1 (A.fibreSpace t).2 _ _)
+    (modulesTensorObjIso B S hS (A.fibreSpace t).obj (A.fibreSpace t).property _ _)
+    (isQuasicoherentOnSite_tensorObj B S hS (A.fibreSpace t).obj (A.fibreSpace t).property _ _)
 
 end CoherentObject
 

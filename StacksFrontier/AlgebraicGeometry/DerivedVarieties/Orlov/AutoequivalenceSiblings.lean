@@ -62,7 +62,7 @@ attribute [local instance 100000] CoherentAbelian.coherentModulesAbelian
 /-- **An invertible module on a regular Noetherian scheme, placed in degree zero, is perfect**: it
 is coherent ([Stacks, Tag 01XZ]). -/
 theorem isPerfect_single_of_isInvertible {X : Scheme.{u}} (hX : IsRegular X) [IsNoetherian X]
-    (L : X.Modules) (hL : Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L) :
+    (L : X.Modules) (hL : Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L) :
     IsPerfect (X := X.toRingedSpace) ((DerivedCategory.singleFunctor X.Modules 0).obj L) :=
   isPerfect_single_of_isCoherent X hX L
     (@Stacks.AlgebraicGeometry.CoherenceCriteria.isCoherent_of_isInvertible X _ L hL)
@@ -156,7 +156,7 @@ variable {X : Scheme.{u}} {hX : IsRegular X} [IsNoetherian X]
 `M ↦ Lf^*M ⊗^𝐋 ℒ` are siblings ([Stacks, Tag 0FZU]): on coherent modules the latter is
 `𝓕 ↦ (f^*𝓕 ⊗ ℒ)[0]`, and there are no negative `Ext`s between coherent modules. -/
 theorem areSiblingsPerfect_perfectPullbackDerivedTensor (f : X ≅ X) (L : X.Modules)
-    (hL : Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L)
+    (hL : Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L)
     (α : coherentToModules X ⋙ pullbackTensor f.hom L ≅
       coherentRestrictionOfFixes e hfix hfix' ⋙ coherentToModules X) :
     @AreSiblingsPerfect X X hX hX _ _ e.functor
@@ -222,7 +222,7 @@ theorem exists_areSiblingsPerfect_of_fixes_perfectPointSheaf
       Nonempty (e.inverse.obj (perfectPointSheaf X.left hX x hx) ≅
         perfectPointSheaf X.left hX x hx)) :
     ∃ (f : X.left ≅ X.left) (L : X.left.Modules)
-      (hL : Stacks.SheafOfModules.IsInvertible X.left.presheaf X.left.ringCatSheaf.2 L),
+      (hL : Stacks.SheafOfModules.IsInvertible X.left.presheaf X.left.ringCatSheaf.property L),
       f.hom ≫ X.hom = X.hom ∧ (∀ x : X.left, f.hom x = x) ∧
       @AreSiblingsPerfect X.left X.left hX hX _ _ e.functor
         (perfectPullbackDerivedTensor f.hom L (isPerfect_single_of_isInvertible hX L hL))

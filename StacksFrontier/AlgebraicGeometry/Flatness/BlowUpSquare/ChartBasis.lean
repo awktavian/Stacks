@@ -73,7 +73,7 @@ domain inside `W`. -/
 theorem exists_mem_le (C : AffineChart S) {W : S.X.Opens} {x : S.X}
     (hxC : x ∈ (C.U : Set S.X)) (hxW : x ∈ W) :
     ∃ C' : AffineChart S, x ∈ (C'.U : Set S.X) ∧ (C'.U : S.X.Opens) ≤ W := by
-  obtain ⟨g, hgle, hxg⟩ := C.U.2.exists_basicOpen_le
+  obtain ⟨g, hgle, hxg⟩ := C.U.property.exists_basicOpen_le
     (⟨x, ⟨hxW, hxC⟩⟩ : (W ⊓ (C.U : S.X.Opens) : S.X.Opens)) hxC
   refine ⟨C.restrictBasicOpen g, ?_, ?_⟩
   · simpa using hxg
@@ -113,7 +113,7 @@ theorem exists_chart_mem_le (S : ComplexAndDivisorSituation.{u, d}) (x : S.X) (W
   obtain ⟨E, ⟨hE⟩, hrest⟩ := C.represents
   refine ⟨{ U := C.U
             f := (S.X.presheaf.map (homOfLE hCU₀).op) f₀
-            regular := IsAffineOpen.isRegular_presheaf_map_of_le hU₀ C.U.2 hCU₀ hf₀
+            regular := IsAffineOpen.isRegular_presheaf_map_of_le hU₀ C.U.property hCU₀ hf₀
             divisor_ideal := ideal_eq_span_map S.D (V := ⟨U₀, hU₀⟩) hCU₀ hspan₀
             complex := C.complex
             represents := ⟨E, ⟨?_⟩, hrest⟩ },
@@ -170,7 +170,7 @@ theorem exists_chart_isPrincipal_determinantalIdeal_of_notMem_supportSet
       ∀ i : ℤ, (C.determinantalIdeal i).IsPrincipal := by
   obtain ⟨V, hxV, hV⟩ :=
     Stacks.CartierAffineLocalConverse.exists_affineOpen_ideal_eq_top S.D hx
-  obtain ⟨C, hxC, hCV⟩ := S.exists_chart_mem_le x V.1 hxV
+  obtain ⟨C, hxC, hCV⟩ := S.exists_chart_mem_le x V.val hxV
   have htop : S.D.ideal C.U = ⊤ := by
     rw [← Scheme.IdealSheafData.map_ideal S.D (U := C.U) (V := V) hCV, hV, Ideal.map_top]
   exact ⟨C, hxC, fun i => C.isPrincipal_determinantalIdeal_of_ideal_eq_top htop i⟩

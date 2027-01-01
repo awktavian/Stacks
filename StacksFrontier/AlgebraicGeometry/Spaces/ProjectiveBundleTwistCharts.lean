@@ -80,7 +80,7 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
-  (E : Modules.{u, u} B S hS X.1 X.2) [hE : E.IsQuasicoherentOnSite]
+  (E : Modules.{u, u} B S hS X.obj X.property) [hE : E.IsQuasicoherentOnSite]
   (hfree : SheafOfModules.IsFiniteLocallyFreeOnSite E)
 
 /-! ### The charts over the presenting chart -/
@@ -88,7 +88,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : Algebra
 /-- **The morphism `P_V ⟶ P` over an étale chart `V` of `X` with a morphism `m : V ⟶ U` to the
 presenting chart**: the morphism of chart bundles `P_V ⟶ P_U` over `m` followed by the atlas
 `P_U ⟶ P`. -/
-abbrev projectiveBundleChartOfHom {V : SmallEtale B S hS X.1} (m : V ⟶ bundleBaseChart X) :
+abbrev projectiveBundleChartOfHom {V : SmallEtale B S hS X.obj} (m : V ⟶ bundleBaseChart X) :
     representedAlgebraicSpace B S hS ((projectiveBundleChartFamily E hfree).site V) ⟶
       projectiveBundle E hfree :=
   representedSpaceMap B S hS ((projectiveBundleChartFamily E hfree).siteMap m) ≫
@@ -98,7 +98,7 @@ abbrev projectiveBundleChartOfHom {V : SmallEtale B S hS X.1} (m : V ⟶ bundleB
 the square formed by `P_V ⟶ P`, the projection `P_V ⟶ V`, the projection `π` and the chart
 `V ⟶ X` is cartesian.  It is the cartesian square of the chart bundles over `m` pasted with the
 cartesian square `P_U = P ×_X U` of `AlgebraicGeometry.Space.isPullback_projectiveBundleProj`. -/
-theorem isPullback_projectiveBundleChartOfHom {V : SmallEtale B S hS X.1}
+theorem isPullback_projectiveBundleChartOfHom {V : SmallEtale B S hS X.obj}
     (m : V ⟶ bundleBaseChart X) :
     IsPullback (projectiveBundleChartOfHom E hfree m).hom
       (yoneda.map ((projectiveBundleChartFamily E hfree).siteToChart V))
@@ -112,7 +112,7 @@ theorem isPullback_projectiveBundleChartOfHom {V : SmallEtale B S hS X.1}
 `a, b : V ⟶ U` of charts factor through the relation chart `R = U ×_X U`
 (`AlgebraicGeometry.Space.chartRelationLift`), and the atlas `P_U ⟶ P` identifies the two
 morphisms `P_R ⇉ P_U`. -/
-theorem projectiveBundleChartOfHom_eq {V : SmallEtale B S hS X.1} (a b : V ⟶ bundleBaseChart X) :
+theorem projectiveBundleChartOfHom_eq {V : SmallEtale B S hS X.obj} (a b : V ⟶ bundleBaseChart X) :
     projectiveBundleChartOfHom E hfree a = projectiveBundleChartOfHom E hfree b := by
   have hsq := isPullback_projectiveBundlePresentation X
   obtain ⟨l, hl₁, hl₂⟩ : ∃ l : V ⟶ bundleRelationChart X,
@@ -133,7 +133,7 @@ inverse image of `𝒪_P(1)` along `P_V ⟶ P` on the scheme `P_V`.  It is the p
 morphism of chart bundles `P_V ⟶ P_U` of the identification on `P_U`
 (`AlgebraicGeometry.Space.projectiveBundleTwistChartReadingIso`), followed by the comparison of
 the twists of the chart bundles over `m` (Stacks 01O3). -/
-def projectiveBundleTwistChartOfHomReadingIso {V : SmallEtale B S hS X.1}
+def projectiveBundleTwistChartOfHomReadingIso {V : SmallEtale B S hS X.obj}
     (m : V ⟶ bundleBaseChart X) :
     schemeReading (projectiveBundleTwist E hfree).obj (projectiveBundleChartOfHom E hfree m) ≅
       chartBundleTwist E V :=
@@ -149,7 +149,7 @@ def projectiveBundleTwistChartOfHomReadingIso {V : SmallEtale B S hS X.1}
 
 /-- The base change `𝐏(g^*ℰ|_V) ⟶ P_V` of the chart bundle along a morphism of schemes
 `g : Y ⟶ V`. -/
-abbrev chartBundleBaseChange (V : SmallEtale B S hS X.1) {Y : Scheme.{u}}
+abbrev chartBundleBaseChange (V : SmallEtale B S hS X.obj) {Y : Scheme.{u}}
     (g : Y ⟶ chartScheme V) :
     Stacks.RelativeProj.projectiveBundle Y
         ((Scheme.Modules.pullback g).obj (chartBundleModule E V)) ⟶ chartBundle E V :=
@@ -157,7 +157,7 @@ abbrev chartBundleBaseChange (V : SmallEtale B S hS X.1) {Y : Scheme.{u}}
     ((Scheme.Modules.pullback g).obj (chartBundleModule E V)) (Iso.refl _)
 
 /-- **`𝐏(g^*ℰ|_V) = P_V ×_V Y`** (Stacks 01O3). -/
-theorem isPullback_chartBundleBaseChange (V : SmallEtale B S hS X.1) {Y : Scheme.{u}}
+theorem isPullback_chartBundleBaseChange (V : SmallEtale B S hS X.obj) {Y : Scheme.{u}}
     (g : Y ⟶ chartScheme V) :
     IsPullback (chartBundleBaseChange E V g)
       (Stacks.RelativeProj.projectiveBundleToBase Y
@@ -171,7 +171,7 @@ for an étale chart `V` of `X` with a morphism `m : V ⟶ U` to the presenting c
 of schemes `g : Y ⟶ V`: the pullback along `𝐏(g^*ℰ|_V) ⟶ P_V` of
 `AlgebraicGeometry.Space.projectiveBundleTwistChartOfHomReadingIso`, followed by the base change
 of the twist (Stacks 01O3). -/
-def projectiveBundleTwistBaseChangeIso {V : SmallEtale B S hS X.1} (m : V ⟶ bundleBaseChart X)
+def projectiveBundleTwistBaseChangeIso {V : SmallEtale B S hS X.obj} (m : V ⟶ bundleBaseChart X)
     {Y : Scheme.{u}} (g : Y ⟶ chartScheme V) :
     (Scheme.Modules.pullback (chartBundleBaseChange E V g)).obj
         (schemeReading (projectiveBundleTwist E hfree).obj (projectiveBundleChartOfHom E hfree m)) ≅
@@ -188,8 +188,9 @@ of an étale chart `V` of `X`, the base change `𝐏(ℰ|_V ⊗ κ(x)) = P_V ×_
 `Spec κ(x)`.  On it `𝒪_P(1)` restricts to the twist of `𝐏(ℰ|_V ⊗ κ(x))`, by
 `AlgebraicGeometry.Space.projectiveBundleTwistBaseChangeIso`. -/
 theorem exists_iso_projectiveSpaceOver_residueField (n : ℕ)
-    (hr : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.1 X.2) E (n + 1))
-    (V : SmallEtale B S hS X.1) (x : chartScheme V) :
+    (hr : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.obj X.property)
+        E (n + 1))
+    (V : SmallEtale B S hS X.obj) (x : chartScheme V) :
     ∃ e : Stacks.RelativeProj.projectiveBundle (Spec ((chartScheme V).residueField x))
         ((Scheme.Modules.pullback ((chartScheme V).fromSpecResidueField x)).obj
           (chartBundleModule E V)) ≅
@@ -210,7 +211,7 @@ theorem exists_iso_projectiveSpaceOver_residueField (n : ℕ)
 
 section Chow
 
-variable (V : SmallEtale B S hS X.1)
+variable (V : SmallEtale B S hS X.obj)
 
 /-- **The chart bundle `P_V` is the projective bundle `Stacks.Chow.bundle (ℰ|_V)`** over which
 the projective bundle formula of Stacks 02TW is stated: the comparison

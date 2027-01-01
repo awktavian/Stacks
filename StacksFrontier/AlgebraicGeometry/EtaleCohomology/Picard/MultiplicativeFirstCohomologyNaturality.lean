@@ -32,6 +32,14 @@ pulling back invertible modules. The same holds for the maps `H¹(X_étale, μ_n
 * [Stacks Project, Tag 03P8](https://stacks.math.columbia.edu/tag/03P8)
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+
+attribute [local instance] AlgebraicGeometry.RingedSite.hasSheafify_denseRestrict
+attribute [local instance] AlgebraicGeometry.RingedSite.hasWeakSheafify_denseRestrict
+attribute [local instance] AlgebraicGeometry.RingedSite.wEqualsLocallyBijective_denseRestrict
+attribute [local instance] AlgebraicGeometry.SmallEtale.addCommGroupPicardGroupSmallEtaleRingedSite
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry Stacks.Cohomology.Torsors
@@ -94,6 +102,7 @@ isomorphism `𝐆_m ≅ ULift 𝐆_m` and the universe lift of `H¹` — carry t
 generators of `L` with coefficients in any universe to its class with coefficients at `u + 1`. -/
 theorem sheafHOneAddEquiv_symm_extPostcomp_generatorTorsorOn
     [HasExt.{w} (Sheaf S.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})] :
+    letI := Scheme.wEqualsLocallyBijective_smallEtaleTopology.{u, v} S
     letI := Stacks.EtaleCohomology.ConstantTransport.hasExt_sheaf_smallEtaleTopology S
     (Stacks.Sheaves.UniverseLift.sheafHOneAddEquiv.{u + 1, w, max (u + 1) v, u + 1, u, u + 1}
         S.smallEtaleTopology (Stacks.Kummer.multiplicativeSheaf.{u, u + 1} S)).symm
@@ -103,6 +112,7 @@ theorem sheafHOneAddEquiv_symm_extPostcomp_generatorTorsorOn
           (generatorTorsorOn.{max (u + 1) v} L hL (multiplicativeUnitsEquiv.{v} S))))) =
       torsorIsoClassesEquivH1 _ (Quotient.mk _
         (generatorTorsorOn.{u + 1} L hL (multiplicativeUnitsEquiv.{u + 1} S))) := by
+  have := Scheme.wEqualsLocallyBijective_smallEtaleTopology.{u, v} S
   let := Stacks.EtaleCohomology.ConstantTransport.hasExt_sheaf_smallEtaleTopology S
   rw [AddEquiv.symm_apply_eq]
   refine (sheafHMap_generatorTorsorOn.{w, max (u + 1) v, u, u + 1, u} L hL
@@ -144,9 +154,9 @@ theorem h1MultiplicativeAddEquivOfContains_generatorTorsorOn :
   have : HasSheafify (SmallEtale.topology B S hS) AddCommGrpCat.{u} :=
     hasSheafifyEssentiallySmallSite.{u} _ _
   have : HasSheafify (SmallEtale.topology B S hS) AddCommGrpCat.{u + 1} :=
-    hasSheafifyEssentiallySmallSite.{u} _ _
+    Stacks.SheafOfModules.coefficientSheafification.{u + 1, u, u + 1} (SmallEtale.topology B S hS)
   have : (SmallEtale.topology B S hS).WEqualsLocallyBijective AddCommGrpCat.{u + 1} :=
-    GrothendieckTopology.WEqualsLocallyBijective.ofEssentiallySmall _
+    Stacks.SheafOfModules.coefficientLocallyBijective.{u + 1, u, u + 1} (SmallEtale.topology B S hS)
   have : IsGrothendieckAbelian.{u + 1} (Sheaf (SmallEtale.topology B S hS) AddCommGrpCat.{u + 1}) :=
     smallEtaleSheaf_isGrothendieckAbelian B ⟨S, hS⟩
   have : HasExt.{u + 1} (Sheaf (SmallEtale.topology B S hS) AddCommGrpCat.{u + 1}) :=
@@ -294,7 +304,7 @@ def smallModelGenerator (U : SmallModel.{u} (smallEtaleRingedSite B S hS).C)
       (Stacks.Cohomology.Torsors.Generators.smallModelRingedSite (smallEtaleRingedSite B S hS))
       (smallModelModule B hS L) U := by
   refine ⟨smallModelSection B hS L hL U (sec L x), fun V f => ?_⟩
-  have h := (smallModelSection_bijective B hS L hL V).comp (x.2 ((Scheme.Etale.forget S).map
+  have h := (smallModelSection_bijective B hS L hL V).comp (x.property ((Scheme.Etale.forget S).map
     ((smallFunctor (smallEtaleRingedSite B S hS) ⋙ SmallEtale.toEtaleSite B S hS ⋙
       𝟭 S.Etale).map f)))
   refine (congrArg Function.Bijective (funext fun r => ?_)).mp h
@@ -318,8 +328,8 @@ theorem smallModelGenerator_restrict {U V : SmallModel.{u} (smallEtaleRingedSite
 /-- The comparison of the torsor of universal generators on the small model with the generator
 torsor of Tag 040E of the restriction of `L^a`. -/
 def smallModelTorsorHom :
-    (generatorTorsorOn.{0} L hL (smallModelUnitsEquiv B hS)).1.Hom
-      (smallModelGeneratorTorsor B hS L hL).torsor.1 where
+    (generatorTorsorOn.{0} L hL (smallModelUnitsEquiv B hS)).val.Hom
+      (smallModelGeneratorTorsor B hS L hL).torsor.val where
   hom :=
     { app U := TypeCat.ofHom fun x => ((smallModelGeneratorTorsor B hS L hL).sectionsEquiv U).symm
         (smallModelGenerator B hS L hL U.unop x.down)
@@ -333,7 +343,7 @@ def smallModelTorsorHom :
                 ((smallFunctor (smallEtaleRingedSite B S hS) ⋙ SmallEtale.toEtaleSite B S hS ⋙
                   𝟭 S.Etale).map f.unop).op x.down)))).val =
           (((smallModelGeneratorTorsor B hS L hL).sectionsEquiv V)
-            ((smallModelGeneratorTorsor B hS L hL).torsor.1.presheaf.map f
+            ((smallModelGeneratorTorsor B hS L hL).torsor.val.presheaf.map f
               (((smallModelGeneratorTorsor B hS L hL).sectionsEquiv U).symm
                 (smallModelGenerator B hS L hL U.unop x.down)))).val
         rw [Equiv.apply_symm_apply, smallModelGenerator_restrict]
@@ -368,7 +378,7 @@ theorem torsorClass_smallModel :
       Quotient.mk (torsorSetoid _) (smallModelGeneratorTorsor B hS L hL).torsor :=
   Quotient.sound ⟨smallModelTorsorHom B hS L hL,
     Stacks.Cohomology.Torsors.Generators.torsorHom_isIso
-      (generatorTorsorOn.{0} L hL (smallModelUnitsEquiv B hS)).2 _⟩
+      (generatorTorsorOn.{0} L hL (smallModelUnitsEquiv B hS)).property _⟩
 
 /-- **The identification `H¹(S_étale, 𝒪^*) = Pic(S)` on the size-bounded small étale site
 sends the class of the torsor of local generators of `L` to the class of `L`.** -/
@@ -450,6 +460,10 @@ theorem etaleH1MultiplicativeAddEquivPicard_generatorTorsorOn
     (h1MultiplicativeAddEquivOfContains_generatorTorsorOn (BigEtaleSite.ofSet {S}) hS L hL)).trans
     (h1UnitsAddEquivOfScheme_generatorTorsorOn (BigEtaleSite.ofSet {S}) hS L hL)
 
+/-- A local generator is determined by its section. -/
+theorem sec_injective {U : S.Etale} : Function.Injective (sec L (U := U)) :=
+  fun _ _ h => Subtype.ext h
+
 /-! ### Pullback of local generators along a morphism of schemes -/
 
 section Pullback
@@ -465,6 +479,14 @@ def baseChangeSectionsMap {A : Over X} {T : Over Y} (p : (Over.map π).obj A ⟶
     Γ((Scheme.Modules.pullback A.hom).obj ((Scheme.Modules.pullback π).obj L), ⊤) :=
   (Stacks.Sites.baseChangeSectionsIso L (Over.mk π) A).hom (pullbackSectionsMap L p s)
 
+/-- `baseChangeSectionsMap` along `p` of the pullback of `s` along `q` is
+`baseChangeSectionsMap` of `s` along the composite `p ≫ q`. -/
+theorem baseChangeSectionsMap_comp {A : Over X} {T T' : Over Y} (p : (Over.map π).obj A ⟶ T)
+    (q : T ⟶ T') (s : Γ((Scheme.Modules.pullback T'.hom).obj L, ⊤)) :
+    baseChangeSectionsMap π L p (pullbackSectionsMap L q s) =
+      baseChangeSectionsMap π L (p ≫ q) s := by
+  rw [baseChangeSectionsMap, baseChangeSectionsMap, pullbackSectionsMap_comp_apply]
+
 /-- Pulling back a section `baseChangeSectionsMap π L p s` along `g : B ⟶ A` gives
 `baseChangeSectionsMap` of `s` along the composite `(Over.map π).map g ≫ p`. -/
 theorem pullbackSectionsMap_baseChangeSectionsMap {A B : Over X} {T : Over Y} (g : B ⟶ A)
@@ -473,7 +495,7 @@ theorem pullbackSectionsMap_baseChangeSectionsMap {A B : Over X} {T : Over Y} (g
       baseChangeSectionsMap π L ((Over.map π).map g ≫ p) s := by
   refine (congrArg (fun φ => φ (pullbackSectionsMap L p s))
     (Stacks.Sites.pullbackSectionsMap_baseChange L (Over.mk π) g)).symm.trans ?_
-  show (Stacks.Sites.baseChangeSectionsIso L (Over.mk π) B).hom
+  change (Stacks.Sites.baseChangeSectionsIso L (Over.mk π) B).hom
     (pullbackSectionsMap L ((Over.map π).map g) (pullbackSectionsMap L p s)) = _
   rw [← pullbackSectionsMap_comp_apply]
   rfl
@@ -522,7 +544,7 @@ def generatorPullback (U : Y.Etale) (s : (generatorPresheaf L).obj (op U)) :
     (generatorPresheaf ((Scheme.Modules.pullback π).obj L)).obj
       (op ((Stacks.EtaleCohomology.smallEtaleBaseChange π).obj U)) :=
   ⟨baseChangeSectionsMap π L (baseChangeProjection π U) (sec L s),
-    IsUniversalGenerator.baseChangeSectionsMap π L (baseChangeProjection π U) s.2⟩
+    IsUniversalGenerator.baseChangeSectionsMap π L (baseChangeProjection π U) s.property⟩
 
 /-- The section underlying the pullback of a local generator is the pullback of its section. -/
 theorem sec_generatorPullback (U : Y.Etale) (s : (generatorPresheaf L).obj (op U)) :
@@ -536,18 +558,12 @@ theorem generatorPullback_naturality {U U' : Y.Etale} (f : U' ⟶ U)
     generatorPullback π L U' ((generatorPresheaf L).map f.op s) =
       (generatorPresheaf ((Scheme.Modules.pullback π).obj L)).map
         ((Stacks.EtaleCohomology.smallEtaleBaseChange π).map f).op (generatorPullback π L U s) := by
-  apply Subtype.ext
-  show sec ((Scheme.Modules.pullback π).obj L) (generatorPullback π L U'
-      ((generatorPresheaf L).map f.op s)) =
-    sec ((Scheme.Modules.pullback π).obj L)
-      ((generatorPresheaf ((Scheme.Modules.pullback π).obj L)).map
-        ((Stacks.EtaleCohomology.smallEtaleBaseChange π).map f).op (generatorPullback π L U s))
+  apply sec_injective
   rw [sec_generatorPullback, sec_map, sec_map, sec_generatorPullback]
-  refine Eq.trans ?_ (pullbackSectionsMap_baseChangeSectionsMap π L _ _ (sec L s)).symm
-  exact (congrArg (Stacks.Sites.baseChangeSectionsIso L (Over.mk π) _).hom
-    (pullbackSectionsMap_comp_apply L _ _ (sec L s)).symm).trans
-    (congrArg (fun p => baseChangeSectionsMap π L p (sec L s))
-      (baseChangeProjection_naturality π f))
+  exact (baseChangeSectionsMap_comp π L _ _ (sec L s)).trans
+    ((congrArg (fun p => baseChangeSectionsMap π L p (sec L s))
+      (baseChangeProjection_naturality π f)).trans
+      (pullbackSectionsMap_baseChangeSectionsMap π L _ _ (sec L s)).symm)
 
 /-- `generatorPullback` carries the action of a unit `a` to the action of the pullback of `a`. -/
 theorem generatorPullback_unitSmul (U : Y.Etale) (a : (Γ(U.left, ⊤))ˣ)
@@ -557,7 +573,7 @@ theorem generatorPullback_unitSmul (U : Y.Etale) (a : (Γ(U.left, ⊤))ˣ)
         (Units.map (pullback.fst U.hom π).appTop.hom.toMonoidHom a)
         (generatorPullback π L U s) := by
   apply Subtype.ext
-  show sec ((Scheme.Modules.pullback π).obj L) (generatorPullback π L U (unitSmul L a s)) =
+  change sec ((Scheme.Modules.pullback π).obj L) (generatorPullback π L U (unitSmul L a s)) =
     sec ((Scheme.Modules.pullback π).obj L) (unitSmul ((Scheme.Modules.pullback π).obj L)
         (Units.map (pullback.fst U.hom π).appTop.hom.toMonoidHom a) (generatorPullback π L U s))
   rw [sec_generatorPullback, sec_unitSmul]
@@ -589,10 +605,10 @@ theorem liftedGeneratorPresheaf_generatorPullback {U U' : Y.Etaleᵒᵖ} (f : U 
 /-- The pullback of local generators, as a morphism from the torsor of generators of `L` on
 `Y_étale` to the direct image of the torsor of generators of `π^*L` on `X_étale`. -/
 def generatorTorsorPullback :
-    (generatorTorsorOn.{max (u + 1) v} L hL (multiplicativeUnitsEquiv.{v} Y)).1.presheaf ⟶
+    (generatorTorsorOn.{max (u + 1) v} L hL (multiplicativeUnitsEquiv.{v} Y)).val.presheaf ⟶
       (Stacks.EtaleCohomology.smallEtaleBaseChange π).op ⋙
         (generatorTorsorOn.{max (u + 1) v} ((Scheme.Modules.pullback π).obj L)
-          (isInvertible_pullback L hL π) (multiplicativeUnitsEquiv.{v} X)).1.presheaf where
+          (isInvertible_pullback L hL π) (multiplicativeUnitsEquiv.{v} X)).val.presheaf where
   app U := TypeCat.ofHom fun x => ULift.up (generatorPullback π L U.unop x.down)
   naturality {U U'} f := by
     apply ConcreteCategory.hom_ext
@@ -638,7 +654,7 @@ theorem etaleH1MultiplicativeAddEquivPicard_naturality {X Y : Scheme.{u}} (π : 
     exact (Stacks.Picard.pullbackClass_classOf π.toLRSHom.toShHom L hL).symm
   · intro U h s
     rw [multiplicativeInverseImageComparison_transpose]
-    exact ULift.ext _ _ (generatorPullback_unitSmul π L U.unop _ s.down)
+    exact ULift.ext (generatorPullback_unitSmul π L U.unop _ s.down)
 
 /-- Restriction of étale cohomology along a morphism of schemes commutes with morphisms of
 coefficient sheaves. -/
@@ -672,7 +688,7 @@ theorem h1RootsOfUnityToPicard_naturality {X Y : Scheme.{u}} (π : X ⟶ Y)
     rw [Stacks.EtaleCohomology.rootsOfUnityPullbackMap_apply, ← Sheaf.H.map_comp_apply,
       rootsOfUnityInverseImageComparison_comp_rootsOfUnityι, Sheaf.H.map_comp_apply,
       etaleCohomologyRestrictionMap_sheafHMap]
-  show etaleH1MultiplicativeAddEquivPicard.{w, v, u} X
+  change etaleH1MultiplicativeAddEquivPicard.{w, v, u} X
     (Sheaf.H.map (rootsOfUnityι.{u, v} X n) 1
       (Stacks.EtaleCohomology.rootsOfUnityPullbackMap.{u, v, w} π n 1 x)) = _
   rw [key, etaleH1MultiplicativeAddEquivPicard_naturality]

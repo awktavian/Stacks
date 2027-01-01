@@ -128,7 +128,7 @@ theorem comp_base {T : AlgebraicSpaces B S hS} {a'' a' a : (pointsCategory B S h
 theorem yoneda_map_comp_pointMap_hom {T : AlgebraicSpaces B S hS}
     {a' a : (pointsCategory B S hS T).obj} (u : a' ⟶ a) :
     yoneda.map u.base ≫ (pointMap a).hom = (pointMap a').hom := by
-  show yoneda.map u.base ≫ yonedaEquiv.symm a.fiber.as = yonedaEquiv.symm a'.fiber.as
+  change yoneda.map u.base ≫ yonedaEquiv.symm a.fiber.as = yonedaEquiv.symm a'.fiber.as
   rw [fiber_as_eq u]
   exact (yonedaEquiv_symm_map u.base.op a.fiber.as).symm
 
@@ -305,7 +305,7 @@ variable [P.IsStableUnderBaseChange]
 /-- The family `U ×_T X ⟶ U` attached to a point `(U, t)` of `T`. -/
 abbrev baseChangeObj (X : SpacesOver B S hS P T) (a : (pointsCategory B S hS T).obj) :
     CartesianFamilies B S hS P :=
-  ⟨⟨baseChangeComma X.1.of a, familyProperty_baseChangeComma X.1.of X.2 a⟩⟩
+  ⟨⟨baseChangeComma X.obj.of a, familyProperty_baseChangeComma X.obj.of X.property a⟩⟩
 
 /-- The functor over the site from `𝒮_T` to the families with property `P` attached to an
 algebraic space over `T` with property `P`: it sends a point `(U, t)` to `U ×_T X ⟶ U`. -/
@@ -313,21 +313,21 @@ def baseChangeBased (X : SpacesOver B S hS P T) :
     pointsCategory B S hS T ⥤ᵇ BasedCategory.ofFunctor (cartesianProjection B S hS P) where
   toFunctor :=
     { obj a := baseChangeObj X a
-      map u := ⟨ObjectProperty.homMk (baseChangeCommaMap X.1.of u),
-        isStronglyCartesian_baseChangeCommaMap X.1.of u⟩
+      map u := ⟨ObjectProperty.homMk (baseChangeCommaMap X.obj.of u),
+        isStronglyCartesian_baseChangeCommaMap X.obj.of u⟩
       map_id a := by
         apply WideSubcategory.hom_ext
         apply ObjectProperty.hom_ext
         apply Comma.hom_ext
         · apply ObjectProperty.hom_ext
-          exact baseChangeCommaMap_id_left X.1.of a
+          exact baseChangeCommaMap_id_left X.obj.of a
         · rfl
       map_comp u v := by
         apply WideSubcategory.hom_ext
         apply ObjectProperty.hom_ext
         apply Comma.hom_ext
         · apply ObjectProperty.hom_ext
-          exact baseChangeCommaMap_comp_left X.1.of u v
+          exact baseChangeCommaMap_comp_left X.obj.of u v
         · rfl }
   w := rfl
 
@@ -364,7 +364,7 @@ def baseChangeFunctor :
     apply ObjectProperty.hom_ext
     apply Comma.hom_ext
     · apply ObjectProperty.hom_ext
-      exact baseChangeCommaHom_id_left X.1.of a
+      exact baseChangeCommaHom_id_left X.obj.of a
     · rfl
   map_comp e e' := by
     apply BasedNatTrans.ext

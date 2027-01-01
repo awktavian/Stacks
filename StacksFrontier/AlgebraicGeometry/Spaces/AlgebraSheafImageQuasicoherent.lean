@@ -87,12 +87,6 @@ closed under cokernels unconditionally
 unconditionally (`AlgebraicGeometry.Space.isClosedUnderKernels_quasicoherentSheaves_smallEtale`,
 whose own `h03DX` is Descent, Proposition 03DX(2)).
 
-**`Stacks.Cohomology.SiteModules.moduleSheavesAbelian` is removed where the abelian structure is
-used.**  That instance states the abelian structure of `SheafOfModules.{max u v r w}`, whose
-module universe cannot be the `u` of `AlgebraicGeometry.Space.Modules.{u, u}`; left in place it is
-selected ahead of Mathlib's `SheafOfModules.instAbelian` and the elaboration dies with
-`stuck at solving universe constraint u =?= max (u + 1) ?u`.  The two agree where both apply.
-
 **No `@[stacks 082B]` attribute is claimed.**  Stacks 082B asserts that the finite type
 quasi-coherent subalgebras are *directed* and that `A` is their colimit.  This file supplies
 nonemptiness only.  The existence of upper bounds needs the identification of the sections of a
@@ -109,6 +103,9 @@ and what has to be bounded is the sections of `C ⨿ D`.
 * [Stacks Project, Tag 03DX](https://stacks.math.columbia.edu/tag/03DX)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -122,7 +119,6 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-! ### Quasi-coherence of the image of a morphism of modules -/
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian in
 /-- **The image of a morphism of quasi-coherent `𝒪_F`-modules is quasi-coherent**, with no
 hypothesis beyond quasi-coherence of the source and target.
 
@@ -373,7 +369,6 @@ theorem isLocallySurjective_factorThruImage_right
 
 /-! ### The underlying module of the image is the image of the underlying module map -/
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian in
 /-- **The underlying `𝒪_F`-module of the image of a morphism of algebra sheaves is the image of
 the underlying morphism of modules.**
 
@@ -413,7 +408,6 @@ noncomputable def underlyingModuleImageIso {A C : AlgebraSheaf.{u, u} B S hS F h
 
 /-! ### Quasi-coherence and finite type of the image -/
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian in
 /-- **The image of a morphism of quasi-coherent sheaves of `𝒪_F`-algebras is quasi-coherent.**
 
 The underlying module of the image is the image of the underlying morphism of modules, and the
@@ -463,8 +457,8 @@ This is the nonemptiness half of the directedness assertion of Stacks 082B, and 
 missing; the other half is the existence of upper bounds, for which see
 `AlgebraicGeometry.Space.isFiltered_finiteTypeSubalgebra_of_exists_sup`. -/
 theorem nonempty_finiteTypeSubalgebra_of_isQuasicoherent (Y : AlgebraicSpaces B S hS)
-    (A : AlgebraSheaf.{u, u} B S hS Y.1 Y.2) (hA : A.IsQuasicoherent) :
-    Nonempty (FiniteTypeSubalgebra B S hS Y.1 Y.2 A) := by
+    (A : AlgebraSheaf.{u, u} B S hS Y.obj Y.property) (hA : A.IsQuasicoherent) :
+    Nonempty (FiniteTypeSubalgebra B S hS Y.obj Y.property A) := by
   have hqc : (image (unitAlgebraHom B S hS Y A)).IsQuasicoherent :=
     AlgebraSheaf.isQuasicoherent_image _ (isQuasicoherent_unitAlgebra B S hS Y) hA
   have hft : (image (unitAlgebraHom B S hS Y A)).IsFiniteType :=
@@ -486,11 +480,11 @@ itself exists (`AlgebraicGeometry.Space.algebraSheaf_exists_sup`), but its quasi
 finite type need the sections of a coproduct of algebra sheaves over an affine chart to be the
 tensor product of the sections, which this tree does not carry. -/
 theorem isFiltered_finiteTypeSubalgebra_of_exists_sup (Y : AlgebraicSpaces B S hS)
-    (A : AlgebraSheaf.{u, u} B S hS Y.1 Y.2) (hA : A.IsQuasicoherent)
-    (h : ∀ C D : FiniteTypeSubalgebra B S hS Y.1 Y.2 A,
-      ∃ (E : FiniteTypeSubalgebra B S hS Y.1 Y.2 A) (_ : C ⟶ E) (_ : D ⟶ E), True) :
-    IsFiltered (FiniteTypeSubalgebra B S hS Y.1 Y.2 A) :=
-  isFiltered_finiteTypeSubalgebra_of_cocone_objs B S hS Y.1 Y.2 A
+    (A : AlgebraSheaf.{u, u} B S hS Y.obj Y.property) (hA : A.IsQuasicoherent)
+    (h : ∀ C D : FiniteTypeSubalgebra B S hS Y.obj Y.property A,
+      ∃ (E : FiniteTypeSubalgebra B S hS Y.obj Y.property A) (_ : C ⟶ E) (_ : D ⟶ E), True) :
+    IsFiltered (FiniteTypeSubalgebra B S hS Y.obj Y.property A) :=
+  isFiltered_finiteTypeSubalgebra_of_cocone_objs B S hS Y.obj Y.property A
     (nonempty_finiteTypeSubalgebra_of_isQuasicoherent B S hS Y A hA) h
 
 /-- **The finite type quasi-coherent subalgebras of the integral closure of `𝒪_Y` in itself are
@@ -504,7 +498,7 @@ algebra over itself is quasi-coherent.  Having no hypotheses, this witnesses tha
 quasi-coherence hypothesis above is satisfiable. -/
 theorem nonempty_finiteTypeSubalgebra_integralClosureSheaf_unitAlgebra
     (Y : AlgebraicSpaces B S hS) :
-    Nonempty (FiniteTypeSubalgebra B S hS Y.1 Y.2
+    Nonempty (FiniteTypeSubalgebra B S hS Y.obj Y.property
       (AlgebraSheaf.integralClosureSheaf (unitAlgebra B S hS Y))) :=
   nonempty_finiteTypeSubalgebra_of_isQuasicoherent B S hS Y _
     (AlgebraSheaf.isQuasicoherent_integralClosureSheaf _ (isQuasicoherent_unitAlgebra B S hS Y))

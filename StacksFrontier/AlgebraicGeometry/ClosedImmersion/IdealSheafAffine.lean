@@ -76,10 +76,10 @@ theorem injective_tilde_map_app (u : M ⟶ N) (hu : Function.Injective u.hom)
   have key : ∀ s, ((modulesSpecToSheaf.map (tilde.map u)).hom.app (op V)).hom s = 0 → s = 0 := by
     intro s hs
     refine TopCat.Presheaf.IsSheaf.section_ext
-      (F := (modulesSpecToSheaf.obj (tilde M)).obj) (modulesSpecToSheaf.obj (tilde M)).2
+      (F := (modulesSpecToSheaf.obj (tilde M)).obj) (modulesSpecToSheaf.obj (tilde M)).property
       (U := op V) (t := 0) (fun x hxV => ?_)
     obtain ⟨_, ⟨_, ⟨r, rfl⟩, rfl⟩, hxr, hrV⟩ :=
-      PrimeSpectrum.isBasis_basic_opens.exists_subset_of_mem_open hxV V.2
+      PrimeSpectrum.isBasis_basic_opens.exists_subset_of_mem_open hxV V.is_open'
     refine ⟨_, hrV, hxr, injective_tilde_map_app_basicOpen u hu r ?_⟩
     simp only [map_zero]
     exact (congr($((modulesSpecToSheaf.map (tilde.map u)).hom.naturality
@@ -118,7 +118,7 @@ variable (g : M ⟶ N) {p : Submodule R M} (hp : LinearMap.ker g.hom = p)
 submodule `p` which is the kernel of `g`. -/
 def kerShortComplex : ShortComplex (ModuleCat.{u} R) :=
   ShortComplex.mk (ModuleCat.ofHom p.subtype) g
-    (by ext x; exact (LinearMap.mem_ker (f := g.hom)).1 (hp ▸ x.2))
+    (by ext x; exact (LinearMap.mem_ker (f := g.hom)).1 (hp ▸ x.property))
 
 include hp in
 /-- The short complex `p ⟶ M ⟶ N` is exact at `M`. -/
@@ -211,8 +211,8 @@ theorem tilde_subtype_comp_quotUnitHom :
         ((tilde.toOpen (ModuleCat.of R I) ⊤).hom y)) = 0
   refine Eq.trans (congrArg (moduleSpecΓFunctor.map
     (tildeSelf.hom ≫ quotUnitHom I)).hom h1) ?_
-  refine (moduleSpecΓFunctor_map_quotUnitHom_toOpen I y.1).trans ?_
-  rw [Ideal.Quotient.eq_zero_iff_mem.mpr y.2, map_zero]
+  refine (moduleSpecΓFunctor_map_quotUnitHom_toOpen I y.val).trans ?_
+  rw [Ideal.Quotient.eq_zero_iff_mem.mpr y.property, map_zero]
   rfl
 
 /-- The quotient map `R ⟶ R ⧸ I` is an epimorphism of `R`-modules. -/

@@ -50,6 +50,16 @@ restricts, over each basic open `W ⊆ V`, to a cycle of the complex of abelian 
 Tags covered: none.
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyBigAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyOpensAddCommGrpCat
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated AlgebraicGeometry
@@ -121,7 +131,8 @@ theorem homologyπ_app_zsmul_eq_zero
     (W : S.X.Opens)
     (hW : q • 𝟙 (((((sheafSections (opensTopology S) AddCommGrpCat.{u + 1}).obj
       (op W)).mapHomologicalComplex _).obj K).homology j) = 0)
-    (z : ToType ((K.sc j).cycles.val.obj (op W))) :
+    (z : haveI := instHasSheafifyOpensAddCommGrpCat S; ToType ((K.sc j).cycles.obj.obj (op W))) :
+    haveI := instHasSheafifyOpensAddCommGrpCat S
     (K.sc j).homologyπ.hom.app (op W) (q • z) = 0 := by
   have hmono : Function.Injective ((K.sc j).iCycles.hom.app (op W)) := by
     have : Mono (K.sc j).iCycles.hom := (sheafToPresheaf _ _).map_mono (K.sc j).iCycles
@@ -129,18 +140,18 @@ theorem homologyπ_app_zsmul_eq_zero
   have hx : (((((sheafSections (opensTopology S) AddCommGrpCat.{u + 1}).obj
       (op W)).mapHomologicalComplex _).obj K).sc j).g
       ((K.sc j).iCycles.hom.app (op W) z) = 0 := by
-    show ((K.sc j).iCycles ≫ (K.sc j).g).hom.app (op W) z = 0
+    change ((K.sc j).iCycles ≫ (K.sc j).g).hom.app (op W) z = 0
     rw [(K.sc j).iCycles_g]
     rfl
   obtain ⟨y, hy⟩ := Stacks.Triangulated.exists_f_eq_smul_of_smul_id_homology_eq_zero _ q hW _ hx
   have hyz : (K.sc j).toCycles.hom.app (op W) y = q • z := by
     apply hmono
     refine Eq.trans ?_ (hy.trans (map_zsmul _ q z).symm)
-    show ((K.sc j).toCycles ≫ (K.sc j).iCycles).hom.app (op W) y = _
+    change ((K.sc j).toCycles ≫ (K.sc j).iCycles).hom.app (op W) y = _
     rw [(K.sc j).toCycles_i]
     rfl
   rw [← hyz]
-  show ((K.sc j).toCycles ≫ (K.sc j).homologyπ).hom.app (op W) y = 0
+  change ((K.sc j).toCycles ≫ (K.sc j).homologyπ).hom.app (op W) y = 0
   rw [(K.sc j).toCycles_comp_homologyπ]
   rfl
 
@@ -158,21 +169,22 @@ theorem smul_id_homology_eq_zero_of_isBasis
     {ℬ : Set S.X.Opens} (hℬ : Opens.IsBasis ℬ)
     (h : ∀ W ∈ ℬ, q • 𝟙 (((((sheafSections (opensTopology S) AddCommGrpCat.{u + 1}).obj
       (op W)).mapHomologicalComplex _).obj K).homology j) = 0) :
+    haveI := instHasSheafifyOpensAddCommGrpCat S
     q • 𝟙 (K.homology j) = 0 := by
   have hπ : q • (K.sc j).homologyπ = 0 := by
     refine Sheaf.hom_ext ?_
     ext V z
-    show AddCommGrpCat.Hom.hom (q • (K.sc j).homologyπ.hom.app V) z = 0
+    change AddCommGrpCat.Hom.hom (q • (K.sc j).homologyπ.hom.app V) z = 0
     rw [AddCommGrpCat.hom_zsmul, AddMonoidHom.smul_apply, ← map_zsmul]
     refine TopCat.Sheaf.eq_of_locally_eq' (F := (K.sc j).homology)
-      (fun i : {W : S.X.Opens // W ∈ ℬ ∧ W ≤ V.unop} => i.1) V.unop
-      (fun i => homOfLE i.2.2) ?_ _ 0 fun i => ?_
+      (fun i : {W : S.X.Opens // W ∈ ℬ ∧ W ≤ V.unop} => i.val) V.unop
+      (fun i => homOfLE i.property.2) ?_ _ 0 fun i => ?_
     · intro x hx
       obtain ⟨U', hU'ℬ, hxU', hU'V⟩ := (Opens.isBasis_iff_nbhd.1 hℬ) hx
       exact Opens.mem_iSup.2 ⟨⟨U', hU'ℬ, hU'V⟩, hxU'⟩
     · rw [map_zero, ← NatTrans.naturality_apply, map_zsmul]
-      exact homologyπ_app_zsmul_eq_zero S K j q i.1 (h i.1 i.2.1) _
-  show q • 𝟙 (K.sc j).homology = 0
+      exact homologyπ_app_zsmul_eq_zero S K j q i.val (h i.val i.property.1) _
+  change q • 𝟙 (K.sc j).homology = 0
   rw [← cancel_epi (K.sc j).homologyπ, comp_zero, Preadditive.comp_zsmul, Category.comp_id]
   exact hπ
 
@@ -182,10 +194,12 @@ sections functor at `W` is additive, so this is
 def sectionsMappingConeIso
     {K L : CochainComplex (Sheaf (opensTopology S) AddCommGrpCat.{u + 1}) ℤ}
     (φ : K ⟶ L) (W : S.X.Opens) :
+    haveI := instHasSheafifyOpensAddCommGrpCat S
     (((sheafSections (opensTopology S) AddCommGrpCat.{u + 1}).obj (op W)).mapHomologicalComplex
       _).obj (CochainComplex.mappingCone φ) ≅
       CochainComplex.mappingCone ((((sheafSections (opensTopology S)
         AddCommGrpCat.{u + 1}).obj (op W)).mapHomologicalComplex _).map φ) :=
+  haveI := instHasSheafifyOpensAddCommGrpCat S
   CochainComplex.mappingCone.mapHomologicalComplexIso φ _
 
 /-- **The conclusion of [Stacks, Tag 07Q9] from sections over a basis.**  Let `α : A ⟶ B` be a
@@ -200,15 +214,19 @@ The sectionwise hypothesis is moved onto the sections of the mapping cone of `φ
 `smul_id_homology_eq_zero_of_isBasis`, and transported to every cone of `α` by
 `Stacks.Triangulated.coneHomologyAnnihilation_of_arrowIso`. -/
 theorem annihilation07Q9_of_isBasis_mappingCone
-    [HasDerivedCategory.{w} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})] (q : ℕ)
-    {A B : DerivedCategory.Plus (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})} (α : A ⟶ B)
+    [haveI := instHasSheafifyOpensAddCommGrpCat S;
+      HasDerivedCategory.{w} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})] (q : ℕ)
+    {A B : haveI := instHasSheafifyOpensAddCommGrpCat S;
+      DerivedCategory.Plus (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})} (α : A ⟶ B)
     {K L : CochainComplex (Sheaf (opensTopology S) AddCommGrpCat.{u + 1}) ℤ} (φ : K ⟶ L)
-    (e : Arrow.mk (DerivedCategory.Plus.ι.map α) ≅ Arrow.mk (DerivedCategory.Q.map φ))
+    (e : haveI := instHasSheafifyOpensAddCommGrpCat S;
+      Arrow.mk (DerivedCategory.Plus.ι.map α) ≅ Arrow.mk (DerivedCategory.Q.map φ))
     {ℬ : Set S.X.Opens} (hℬ : Opens.IsBasis ℬ)
     (h : ∀ W ∈ ℬ, ∀ j : ℤ, (q : ℤ) • 𝟙 ((CochainComplex.mappingCone
       ((((sheafSections (opensTopology S) AddCommGrpCat.{u + 1}).obj
         (op W)).mapHomologicalComplex _).map φ)).homology j) = 0) :
     Annihilation07Q9 S q α :=
+  haveI := instHasSheafifyOpensAddCommGrpCat S
   Stacks.Triangulated.coneHomologyAnnihilation_of_arrowIso _ q α φ e fun j =>
     smul_id_homology_eq_zero_of_isBasis S _ j (q : ℤ) hℬ fun W hW =>
       Stacks.Algebraization.smul_id_eq_zero_of_iso (q : ℤ)

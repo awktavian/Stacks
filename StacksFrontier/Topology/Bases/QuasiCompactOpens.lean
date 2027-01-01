@@ -82,21 +82,22 @@ theorem hasCofinalCompactRefinements_of_isCompact_isOpen
     exact ⟨b, k, hbB, hxb, hb_sub⟩
   choose! b k hbB hxb hbV' using hsel
   -- Index the family by points of `U` and extract a finite subcover.
-  let b' : U → Set X := fun x => b x.1
-  have hb'open : ∀ x : U, IsOpen (b' x) := fun x => hB.isOpen (hbB x.1 x.2)
-  have hb'comp : ∀ x : U, IsCompact (b' x) := fun x => (hbB x.1 x.2).2
+  let b' : U → Set X := fun x => b x.val
+  have hb'open : ∀ x : U, IsOpen (b' x) := fun x => hB.isOpen (hbB x.val x.property)
+  have hb'comp : ∀ x : U, IsCompact (b' x) := fun x => (hbB x.val x.property).2
   obtain ⟨F, hF⟩ := hUcomp.elim_finite_subcover b' hb'open
     fun x hx => Set.mem_iUnion.mpr ⟨⟨x, hx⟩, hxb x hx⟩
   let e : Fin F.card ≃ {x // x ∈ F} := F.equivFin.symm
   -- The point of `U` indexed by `i`, so that the two components of a member of `F` never
   -- have to be reached through a chain of projections.
-  let p : Fin F.card → U := fun i => (e i).1
+  let p : Fin F.card → U := fun i => (e i).val
   let W : Fin F.card → Set X := fun i => b' (p i)
   refine ⟨Fin F.card, Finset.univ, W, fun i _ => hb'open (p i),
     fun i _ => hb'comp (p i), ?_,
     fun i _ i' _ => h2.inter_isCompact _ _ (hb'open (p i)) (hb'comp (p i))
       (hb'open (p i')) (hb'comp (p i')),
-    fun i _ => ⟨k (p i).1 (p i).2, (hbV' (p i).1 (p i).2).trans Set.inter_subset_left⟩⟩
+    fun i _ =>
+      ⟨k (p i).val (p i).property, (hbV' (p i).val (p i).property).trans Set.inter_subset_left⟩⟩
   refine le_antisymm (fun x hx => ?_) (fun x hx => ?_)
   · obtain ⟨j, hjF, hxj⟩ : ∃ j ∈ F, x ∈ b' j := by
       simpa [Set.mem_iUnion, exists_prop] using hF hx
@@ -105,7 +106,7 @@ theorem hasCofinalCompactRefinements_of_isCompact_isOpen
     simpa [W, p, e.apply_symm_apply] using hxj
   · simp only [Set.mem_iUnion, exists_prop] at hx
     obtain ⟨i, _, hxi⟩ := hx
-    exact ((hbV' (p i).1 (p i).2).trans Set.inter_subset_right) hxi
+    exact ((hbV' (p i).val (p i).property).trans Set.inter_subset_right) hxi
 
 /-- **Stacks 0069.** Under hypotheses (H1) and (H2), `X` is locally quasi-compact, every
 quasi-compact open of `X` is retrocompact, and every quasi-compact open of `X` has a cofinal system

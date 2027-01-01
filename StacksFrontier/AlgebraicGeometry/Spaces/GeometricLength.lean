@@ -95,9 +95,9 @@ by Stacks 0EE1 does not depend on the choice — proved, for a quasi-coherent `F
 point of `|X|` together with the independence of Lemma 0EE1
 (`AlgebraicGeometry.Space.geometricLength_eq_of_image_eq`) into the definition at a point of
 `|X|`"]
-def geometricLength (X : AlgebraicSpaces B S hS) (x : GeometricPoint B S hS X.1)
-    (F : Modules.{u, m} B S hS X.1 X.2) : ℕ∞ :=
-  Module.length (etaleLocalRing B S hS X.1 x) (geometricModuleStalk B S hS X x F)
+def geometricLength (X : AlgebraicSpaces B S hS) (x : GeometricPoint B S hS X.obj)
+    (F : Modules.{u, m} B S hS X.obj X.property) : ℕ∞ :=
+  Module.length (etaleLocalRing B S hS X.obj x) (geometricModuleStalk B S hS X x F)
 
 variable {B S hS}
 
@@ -109,7 +109,7 @@ The length of a module is `0` exactly when the module has one element
 (`Module.length_eq_zero_iff`), and the stalk at `x̄` is nontrivial exactly when some germ is
 nonzero (`AlgebraicGeometry.Space.nontrivial_geometricModuleStalk_iff`). -/
 theorem geometricLength_eq_zero_iff (X : AlgebraicSpaces B S hS)
-    (x : GeometricPoint B S hS X.1) (F : Modules.{u, m} B S hS X.1 X.2) :
+    (x : GeometricPoint B S hS X.obj) (F : Modules.{u, m} B S hS X.obj X.property) :
     geometricLength B S hS X x F = 0 ↔
       ∀ (N : SmallEtaleNeighborhood x) (s : F.val.obj (Opposite.op N.chart)),
         geometricModuleStalkGerm B S hS X x F N s = 0 := by
@@ -123,7 +123,7 @@ This is the contrapositive form of
 `AlgebraicGeometry.Space.geometricLength_eq_zero_iff`, read through
 `Module.length_pos_iff`. -/
 theorem geometricLength_pos_iff (X : AlgebraicSpaces B S hS)
-    (x : GeometricPoint B S hS X.1) (F : Modules.{u, m} B S hS X.1 X.2) :
+    (x : GeometricPoint B S hS X.obj) (F : Modules.{u, m} B S hS X.obj X.property) :
     0 < geometricLength B S hS X x F ↔
       ∃ (N : SmallEtaleNeighborhood x) (s : F.val.obj (Opposite.op N.chart)),
         geometricModuleStalkGerm B S hS X x F N s ≠ 0 := by
@@ -144,12 +144,12 @@ This is the final step of Stacks 0EE3 for algebraic spaces: for a closed immersi
 surjectivity of the germ map of `i` and the computation of the stalk of a direct image at the
 image point. -/
 theorem geometricLength_eq_of_surjective_of_addEquiv {X Y : AlgebraicSpaces B S hS}
-    (x : GeometricPoint B S hS X.1) (y : GeometricPoint B S hS Y.1)
-    (F : Modules.{u, m} B S hS X.1 X.2) (G : Modules.{u, m} B S hS Y.1 Y.2)
-    (φ : etaleLocalRing B S hS X.1 x →+* etaleLocalRing B S hS Y.1 y)
+    (x : GeometricPoint B S hS X.obj) (y : GeometricPoint B S hS Y.obj)
+    (F : Modules.{u, m} B S hS X.obj X.property) (G : Modules.{u, m} B S hS Y.obj Y.property)
+    (φ : etaleLocalRing B S hS X.obj x →+* etaleLocalRing B S hS Y.obj y)
     (hφ : Function.Surjective φ)
     (e : geometricModuleStalk B S hS X x F ≃+ geometricModuleStalk B S hS Y y G)
-    (he : ∀ (r : etaleLocalRing B S hS X.1 x) (s : geometricModuleStalk B S hS X x F),
+    (he : ∀ (r : etaleLocalRing B S hS X.obj x) (s : geometricModuleStalk B S hS X x F),
       e (r • s) = φ r • e s) :
     geometricLength B S hS X x F = geometricLength B S hS Y y G :=
   Module.length_eq_of_surjective_of_addEquiv φ hφ e.symm fun r n =>

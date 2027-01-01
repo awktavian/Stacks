@@ -144,9 +144,8 @@ theorem Submodule.span_image_eq_top_of_span_image_toLocalizedQuotient'_eq_top
   have : Module.Finite A Mt := Module.Finite.of_isLocalizedModule (S.addIdeal I) fM
   rw [Submodule.image_toLocalizedQuotient', Submodule.span_image_mkQ_eq_top_iff,
     Submodule.localized'_smul_top, sup_comm] at h
-  exact top_le_iff.mp (Submodule.le_of_le_smul_of_le_jacobson_bot
-    (Module.finite_def.mp inferInstance)
-    (by rw [Ideal.jacobson_bot]; exact Ideal.map_addIdeal_le_ringJacobson S I A) h.ge)
+  exact top_le_iff.mp (Submodule.le_of_le_smul_of_le_jacobson
+    (Module.finite_def.mp inferInstance) (Ideal.map_addIdeal_le_ringJacobson S I A) h.ge)
 
 /-- **Stacks 0GLX**: if `s` generates `S⁻¹(M/IM)` and `M` is finite, then `s` generates `M_f`
 for some `f ∈ S + I`.
@@ -159,7 +158,7 @@ That works because `T` is a submonoid (`Submonoid.addIdeal`) which absorbs `I` u
 so `I` lands in the Jacobson radical of `T⁻¹R` (`Ideal.map_addIdeal_le_ringJacobson`) and
 Nakayama applies over `T` directly. Concretely: enlarge the hypothesis from `S` to `T`
 (`Submodule.span_image_eq_top_iff` at both ends), strip the quotient, apply 00DV (4)
-(`Submodule.le_of_le_smul_of_le_jacobson_bot`) to get that `s` spans `T⁻¹M`, then descend to a
+(`Submodule.le_of_le_smul_of_le_jacobson`) to get that `s` spans `T⁻¹M`, then descend to a
 single `f ∈ T` by the `I = 0` case above. `S + I` is not an ad-hoc answer: it is exactly the
 submonoid over which `I` becomes Jacobson.
 
@@ -187,7 +186,7 @@ theorem Submodule.exists_mem_addIdeal_and_span_image_eq_top
   refine Submodule.span_image_eq_top_of_span_image_toLocalizedQuotient'_eq_top S I s fM ?_
   exact (Submodule.span_image_eq_top_iff (Localization T) T _ _).2 fun q =>
     let ⟨σ, hσ⟩ := (Submodule.span_image_eq_top_iff Rₛ S fQ _).1 hs q
-    ⟨⟨σ, S.le_addIdeal I σ.2⟩, hσ⟩
+    ⟨⟨σ, S.le_addIdeal I σ.property⟩, hσ⟩
 
 /-- **Stacks 0GLX**, in the concrete `LocalizedModule` model: the tag's literal `M_f`. -/
 @[stacks 0GLX]

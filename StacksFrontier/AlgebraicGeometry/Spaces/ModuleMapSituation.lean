@@ -99,9 +99,9 @@ structure ModuleMapSituation where
   /-- The morphism of algebraic spaces being base changed along. -/
   f : X ⟶ Y
   /-- The source module of the map. -/
-  F : Modules.{u, m} B S hS X.1 X.2
+  F : Modules.{u, m} B S hS X.obj X.property
   /-- The target module of the map. -/
-  G : Modules.{u, m} B S hS X.1 X.2
+  G : Modules.{u, m} B S hS X.obj X.property
   /-- The source module is quasi-coherent. -/
   quasicoherent_F : F.IsQuasicoherentOnSite
   /-- The target module is quasi-coherent. -/
@@ -166,7 +166,7 @@ stated relative to a system supplied as a hypothesis; see the implementation not
 structure ModulePullbackSystem where
   /-- The pullback functor of a morphism of algebraic spaces. -/
   functor {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) :
-    Modules.{u, m} B S hS Y.1 Y.2 ⥤ Modules.{u, m} B S hS X.1 X.2
+    Modules.{u, m} B S hS Y.obj Y.property ⥤ Modules.{u, m} B S hS X.obj X.property
   /-- The comparison of a composite of pullbacks with the pullback of the composite. -/
   compIso {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y ⟶ Z) :
     functor g ⋙ functor f ≅ functor (f ≫ g)
@@ -187,7 +187,7 @@ variable {B S hS}
 pullbacks by the comparison isomorphism. -/
 theorem map_comp_eq_conj (P : ModulePullbackSystem.{u, m} B S hS)
     {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y ⟶ Z)
-    {M N : Modules.{u, m} B S hS Z.1 Z.2} (a : M ⟶ N) :
+    {M N : Modules.{u, m} B S hS Z.obj Z.property} (a : M ⟶ N) :
     (P.functor (f ≫ g)).map a =
       (P.compIso f g).inv.app M ≫
         (P.functor f).map ((P.functor g).map a) ≫ (P.compIso f g).hom.app N := by
@@ -213,7 +213,7 @@ def subterminalSchemesOverFunctor (Y : AlgebraicSpaces B S hS)
       (T' ⟶ T) → Q T → Q T') :
     (CostructuredArrow (schemeSpaceFunctor B S hS) Y)ᵒᵖ ⥤ Type u where
   obj T := {x : PUnit.{u + 1} // Q T.unop}
-  map g := ↾fun x => ⟨x.1, stable g.unop x.2⟩
+  map g := ↾fun x => ⟨x.val, stable g.unop x.property⟩
   map_id := by
     intro T
     apply ConcreteCategory.hom_ext
@@ -245,7 +245,7 @@ theorem nonempty_subterminalSchemesOverFunctor_obj_iff (Y : AlgebraicSpaces B S 
       (T' ⟶ T) → Q T → Q T')
     (T : CostructuredArrow (schemeSpaceFunctor B S hS) Y) :
     Nonempty ((subterminalSchemesOverFunctor B S hS Y Q stable).obj (Opposite.op T)) ↔ Q T :=
-  ⟨fun ⟨x⟩ => x.2, fun h => ⟨⟨PUnit.unit, h⟩⟩⟩
+  ⟨fun ⟨x⟩ => x.property, fun h => ⟨⟨PUnit.unit, h⟩⟩⟩
 
 /-! ### The four base-change loci -/
 
@@ -277,7 +277,7 @@ def IsZeroAt (T : D.SchemesOver) : Prop := D.baseChangeHom P T = 0
 theorem isIsoAt_of_hom {T T' : D.SchemesOver} (g : T' ⟶ T) (h : D.IsIsoAt P T) :
     D.IsIsoAt P T' := by
   have : IsIso ((P.functor (D.baseChangeProjection T)).map D.u) := h
-  show IsIso ((P.functor (D.baseChangeProjection T')).map D.u)
+  change IsIso ((P.functor (D.baseChangeProjection T')).map D.u)
   rw [← D.baseChangeMap_comp_baseChangeProjection g,
     P.map_comp_eq_conj (D.baseChangeMap g) (D.baseChangeProjection T) D.u]
   infer_instance
@@ -292,7 +292,7 @@ theorem isSurjectiveAt_of_hom {T T' : D.SchemesOver} (g : T' ⟶ T)
     (h : D.IsSurjectiveAt P T) : D.IsSurjectiveAt P T' := by
   have : Epi ((P.functor (D.baseChangeProjection T)).map D.u) := h
   have := P.preservesEpimorphisms (D.baseChangeMap g)
-  show Epi ((P.functor (D.baseChangeProjection T')).map D.u)
+  change Epi ((P.functor (D.baseChangeProjection T')).map D.u)
   rw [← D.baseChangeMap_comp_baseChangeProjection g,
     P.map_comp_eq_conj (D.baseChangeMap g) (D.baseChangeProjection T) D.u]
   infer_instance
@@ -302,7 +302,7 @@ theorem isZeroAt_of_hom {T T' : D.SchemesOver} (g : T' ⟶ T)
     (h : D.IsZeroAt P T) : D.IsZeroAt P T' := by
   have := P.preservesZeroMorphisms (D.baseChangeMap g)
   have h' : (P.functor (D.baseChangeProjection T)).map D.u = 0 := h
-  show (P.functor (D.baseChangeProjection T')).map D.u = 0
+  change (P.functor (D.baseChangeProjection T')).map D.u = 0
   rw [← D.baseChangeMap_comp_baseChangeProjection g,
     P.map_comp_eq_conj (D.baseChangeMap g) (D.baseChangeProjection T) D.u, h']
   simp
@@ -337,7 +337,7 @@ base-changed map is an isomorphism there. -/
 @[simp]
 theorem nonempty_isoFunctor_obj_iff (T : D.SchemesOver) :
     Nonempty ((D.isoFunctor P).obj (Opposite.op T)) ↔ IsIso (D.baseChangeHom P T) :=
-  ⟨fun ⟨x⟩ => x.2, fun h => ⟨⟨PUnit.unit, h⟩⟩⟩
+  ⟨fun ⟨x⟩ => x.property, fun h => ⟨⟨PUnit.unit, h⟩⟩⟩
 
 /-- The functor of universal-injectivity loci is nonempty at a test scheme exactly when
 the base-changed map is injective after every further scheme base change. -/
@@ -345,21 +345,21 @@ the base-changed map is injective after every further scheme base change. -/
 theorem nonempty_injFunctor_obj_iff (T : D.SchemesOver) :
     Nonempty ((D.injFunctor P).obj (Opposite.op T)) ↔
       (∀ (T' : D.SchemesOver) (_g : T' ⟶ T), Mono (D.baseChangeHom P T')) :=
-  ⟨fun ⟨x⟩ => x.2, fun h => ⟨⟨PUnit.unit, h⟩⟩⟩
+  ⟨fun ⟨x⟩ => x.property, fun h => ⟨⟨PUnit.unit, h⟩⟩⟩
 
 /-- The functor of surjectivity loci is nonempty at a test scheme exactly when the
 base-changed map is surjective there. -/
 @[simp]
 theorem nonempty_surjFunctor_obj_iff (T : D.SchemesOver) :
     Nonempty ((D.surjFunctor P).obj (Opposite.op T)) ↔ Epi (D.baseChangeHom P T) :=
-  ⟨fun ⟨x⟩ => x.2, fun h => ⟨⟨PUnit.unit, h⟩⟩⟩
+  ⟨fun ⟨x⟩ => x.property, fun h => ⟨⟨PUnit.unit, h⟩⟩⟩
 
 /-- The functor of vanishing loci is nonempty at a test scheme exactly when the
 base-changed map is zero there. -/
 @[simp]
 theorem nonempty_zeroFunctor_obj_iff (T : D.SchemesOver) :
     Nonempty ((D.zeroFunctor P).obj (Opposite.op T)) ↔ D.baseChangeHom P T = 0 :=
-  ⟨fun ⟨x⟩ => x.2, fun h => ⟨⟨PUnit.unit, h⟩⟩⟩
+  ⟨fun ⟨x⟩ => x.property, fun h => ⟨⟨PUnit.unit, h⟩⟩⟩
 
 /-- A value of the functor of isomorphism loci has at most one element. -/
 instance isoFunctor_obj_subsingleton (T : D.SchemesOver) :

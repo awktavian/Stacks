@@ -64,7 +64,7 @@ open QuasiCoherentDescent in
 /-- The restriction of a homomorphism of inverse images to a refinement is its restricted
 reading through the comparison of Stacks 03LU. -/
 theorem moduleHomRefine_eq_restrictForm {V W Z : AlgebraicSpaces B S hS} {a : W ⟶ V}
-    {q : V ⟶ Z} {k : W ⟶ Z} (hk : a ≫ q = k) (M N : Modules.{u, u} B S hS Z.1 Z.2)
+    {q : V ⟶ Z} {k : W ⟶ Z} (hk : a ≫ q = k) (M N : Modules.{u, u} B S hS Z.obj Z.property)
     (v : (modulePullback B S hS q).obj M ⟶ (modulePullback B S hS q).obj N) :
     moduleHomRefine hk M N v = restrictForm B S hS a q k hk v :=
   restrictPullbackHom_eq_restrictForm a hk v
@@ -72,7 +72,7 @@ theorem moduleHomRefine_eq_restrictForm {V W Z : AlgebraicSpaces B S hS} {a : W 
 /-- Two restrictions of members of a compatible family along maps agreeing over `X` coincide. -/
 private theorem restrictForm_eq_of_moduleHomFamilyCompatible {ι : Type*}
     {X : AlgebraicSpaces B S hS} {Ui : ι → AlgebraicSpaces B S hS} {p : ∀ i, Ui i ⟶ X}
-    {M N : Modules.{u, u} B S hS X.1 X.2}
+    {M N : Modules.{u, u} B S hS X.obj X.property}
     {α : ∀ i, (modulePullback B S hS (p i)).obj M ⟶ (modulePullback B S hS (p i)).obj N}
     (hα : ModuleHomFamilyCompatible M N p α) {Y : AlgebraicSpaces B S hS} {i j : ι}
     {a : Y ⟶ Ui i} {b : Y ⟶ Ui j} {k : Y ⟶ X} (ha : a ≫ p i = k) (hb : b ≫ p j = k) :
@@ -90,7 +90,7 @@ theorem isPairwiseCompatible_restrictForm_of_moduleHomFamilyCompatible {ι J : T
     {X : AlgebraicSpaces B S hS} {Ui : ι → AlgebraicSpaces B S hS} (p : ∀ i, Ui i ⟶ X)
     {Xk : J → AlgebraicSpaces B S hS} (v : ∀ k, Xk k ⟶ X) (ik : J → ι)
     (t : ∀ k, Xk k ⟶ Ui (ik k)) (hvt : ∀ k, t k ≫ p (ik k) = v k)
-    {M N : Modules.{u, u} B S hS X.1 X.2}
+    {M N : Modules.{u, u} B S hS X.obj X.property}
     (α : ∀ i, (modulePullback B S hS (p i)).obj M ⟶ (modulePullback B S hS (p i)).obj N)
     (hα : ModuleHomFamilyCompatible M N p α)
     (w : ∀ k, (modulePullback B S hS (v k)).obj M ⟶ (modulePullback B S hS (v k)).obj N)
@@ -133,7 +133,7 @@ theorem existsUnique_modulePullback_map_eq_of_refinement {ι J : Type*}
     {Xk : J → AlgebraicSpaces B S hS} (v : ∀ k, Xk k ⟶ X)
     (hv : IsFpqcCovering B S hS fun k ↦ (v k).hom) (ik : J → ι) (t : ∀ k, Xk k ⟶ Ui (ik k))
     (hvt : ∀ k, t k ≫ p (ik k) = v k)
-    {M N : Modules.{u, u} B S hS X.1 X.2}
+    {M N : Modules.{u, u} B S hS X.obj X.property}
     (hM : M.IsQuasicoherentOnSite) (hN : N.IsQuasicoherentOnSite)
     (α : ∀ i, (modulePullback B S hS (p i)).obj M ⟶ (modulePullback B S hS (p i)).obj N)
     (hα : ModuleHomFamilyCompatible M N p α) :
@@ -181,8 +181,8 @@ through some `r i`; `AlgebraicGeometry.Space.existsUnique_modulePullback_map_eq_
 concludes. -/
 theorem existsUnique_modulePullback_map_eq_of_moduleHomFamilyCompatible
     (V : BigFppfOver B S hS)
-    (M N : Modules.{u, u} B S hS ((schemeSpaceFunctor B S hS).obj V).1
-      ((schemeSpaceFunctor B S hS).obj V).2)
+    (M N : Modules.{u, u} B S hS ((schemeSpaceFunctor B S hS).obj V).obj
+      ((schemeSpaceFunctor B S hS).obj V).property)
     (hM : M.IsQuasicoherentOnSite) (hN : N.IsQuasicoherentOnSite)
     {ι : Type*} (U : ι → BigFppfOver B S hS) (r : ∀ i, U i ⟶ V)
     (hr : Sieve.generate (Presieve.ofArrows U r) ∈ BigFppfOver.topology B S hS V)

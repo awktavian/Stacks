@@ -25,6 +25,12 @@ These are the three clauses of `AlgebraicGeometry.Space.AffineCoheratorCase` at 
 * `AlgebraicGeometry.Space.affineCoreflection_of_equivalence`: the three clauses.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_shiftFunctor_spaceDerivedCategory
+attribute [local instance] AlgebraicGeometry.Space.isTriangulated_spaceQuasicoherentProp
+attribute [local instance] AlgebraicGeometry.Space.pretriangulated_spaceDerivedCategory
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -32,8 +38,6 @@ open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 universe u v w
 
 namespace AlgebraicGeometry.Space
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 section Orthogonal
 
@@ -104,17 +108,18 @@ theorem affineCoreflection_of_equivalence (Y : AlgebraicSpaces B S hS)
     (adj : T ⊣ G) [IsIso adj.unit]
     (hcounit : ∀ E, spaceQuasicoherentProp B S hS Y E → IsIso (adj.counit.app E))
     (hTqc : ∀ M, spaceQuasicoherentProp B S hS Y (T.obj M))
-    (hTrep : ∀ M, ∃ (C : CochainComplex (Modules.{u, u} B S hS Y.1 Y.2) ℤ)
+    (hTrep : ∀ M, ∃ (C : CochainComplex (Modules.{u, u} B S hS Y.obj Y.property) ℤ)
       (_ : ∀ n, (C.X n).IsQuasicoherentOnSite), Nonempty ((spaceDerivedQ B S hS Y).obj C ≅ T.obj M))
     (IsLEA : A → ℤ → Prop)
     (hTle : ∀ M b, IsLEA M b → SpaceCohomologyVanishesAbove B S hS Y b (T.obj M))
-    (hGamp : ∀ (b : ℤ) (I : CochainComplex (Modules.{u, u} B S hS Y.1 Y.2) ℤ), I.IsKInjective →
+    (hGamp : ∀ (b : ℤ) (I : CochainComplex (Modules.{u, u} B S hS Y.obj Y.property) ℤ),
+        I.IsKInjective →
       SectionsAmplitudeLE B S hS Y b I → IsLEA (G.obj ((spaceDerivedQ B S hS Y).obj I)) b) :
     (∀ K, spaceCoreflective B S hS Y K) ∧
     (∀ E, spaceQuasicoherentProp B S hS Y E →
-      ∃ (C : CochainComplex (Modules.{u, u} B S hS Y.1 Y.2) ℤ)
+      ∃ (C : CochainComplex (Modules.{u, u} B S hS Y.obj Y.property) ℤ)
         (_ : ∀ n, (C.X n).IsQuasicoherentOnSite), Nonempty ((spaceDerivedQ B S hS Y).obj C ≅ E)) ∧
-    ∀ (b : ℤ) (I : CochainComplex (Modules.{u, u} B S hS Y.1 Y.2) ℤ), I.IsKInjective →
+    ∀ (b : ℤ) (I : CochainComplex (Modules.{u, u} B S hS Y.obj Y.property) ℤ), I.IsKInjective →
       SectionsAmplitudeLE B S hS Y b I →
         ∃ (E Q' : spaceDerivedCategory B S hS Y) (a : E ⟶ (spaceDerivedQ B S hS Y).obj I)
           (b' : (spaceDerivedQ B S hS Y).obj I ⟶ Q') (c : Q' ⟶ E⟦(1 : ℤ)⟧),

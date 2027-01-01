@@ -86,8 +86,6 @@ open Stacks.Cohomology.CohomologicalDescent
 
 universe u
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 namespace AlgebraicGeometry.Scheme.LocallyFiniteTypeEtale
 
 variable {S : Scheme.{u}} (Λ : Type u) [CommRing Λ]
@@ -204,7 +202,7 @@ theorem localSerre_of_etaleVanishingAboveBound [Finite Λ] (hS : IsUnboundedDesc
         (∀ V hV, ∃ d : ℕ, b.degreeBound V hV = d ∧
           ((liftedEquiv S).inverse.obj V).obj.hom.etaleCohomologyBound = d) ∧
         ∀ V hV (𝒰 : PreZeroHypercover.{u + 1} V),
-          (b.coverings V hV).cov 𝒰 ↔ IsQuasiCompactEtaleCovering 𝒰 :=
+          𝒰 ∈ (b.coverings V hV).cov ↔ IsQuasiCompactEtaleCovering 𝒰 :=
   ⟨(localSerreFamilyOfVanishing Λ hS hvan).weakSerre,
     (localSerreFamilyOfVanishing Λ hS hvan).restriction,
     (localSerreFamilyOfVanishing Λ hS hvan).locality, boundOfVanishing Λ hS hvan, rfl,
@@ -238,7 +236,7 @@ theorem localSerre_of_field (k : Type u) [Field k] (hk : Finite k ∨ IsSepClose
         (∀ V hV, ∃ d : ℕ, b.degreeBound V hV = d ∧
           ((liftedEquiv S).inverse.obj V).obj.hom.etaleCohomologyBound = d) ∧
         ∀ V hV (𝒰 : PreZeroHypercover.{u + 1} V),
-          (b.coverings V hV).cov 𝒰 ↔ IsQuasiCompactEtaleCovering 𝒰 :=
+          𝒰 ∈ (b.coverings V hV).cov ↔ IsQuasiCompactEtaleCovering 𝒰 :=
   localSerre_of_etaleVanishingAboveBound Λ (isUnboundedDescentEtaleBase_of_field k hk e)
     (etaleVanishingAboveBound_of_field k hk e Nat.card_pos)
 
@@ -269,7 +267,7 @@ theorem localSerre_of_finite (k : Type u) [Field k] [Finite k] (e : S ≅ Spec (
           (∀ V hV, ∃ d : ℕ, b.degreeBound V hV = d ∧
             ((liftedEquiv S).inverse.obj V).obj.hom.etaleCohomologyBound = d) ∧
           ∀ V hV (𝒰 : PreZeroHypercover.{u + 1} V),
-            (b.coverings V hV).cov 𝒰 ↔ IsQuasiCompactEtaleCovering 𝒰 :=
+            𝒰 ∈ (b.coverings V hV).cov ↔ IsQuasiCompactEtaleCovering 𝒰 :=
   fun Λ _ _ _ ↦ localSerre_of_field S Λ k (Or.inl inferInstance) e
 
 /-- **Stacks 0DC6, type (2): `S` the spectrum of a separably closed field.** Let `S ≅ Spec k`
@@ -295,7 +293,7 @@ theorem localSerre_of_isSepClosed (k : Type u) [Field k] [IsSepClosed k]
           (∀ V hV, ∃ d : ℕ, b.degreeBound V hV = d ∧
             ((liftedEquiv S).inverse.obj V).obj.hom.etaleCohomologyBound = d) ∧
           ∀ V hV (𝒰 : PreZeroHypercover.{u + 1} V),
-            (b.coverings V hV).cov 𝒰 ↔ IsQuasiCompactEtaleCovering 𝒰 :=
+            𝒰 ∈ (b.coverings V hV).cov ↔ IsQuasiCompactEtaleCovering 𝒰 :=
   fun Λ _ _ _ ↦ localSerre_of_field S Λ k (Or.inr inferInstance) e
 
 end AlgebraicGeometry.Scheme.LocallyFiniteTypeEtale

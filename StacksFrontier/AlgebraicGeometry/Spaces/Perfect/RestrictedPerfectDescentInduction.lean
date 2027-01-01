@@ -90,29 +90,29 @@ affine case is the affine case of Stacks 09RI–09RJ proved in
 theorem perfectObjectsDescend_of_isElementaryDistinguishedSquare
     (hb : ChartsBounded B S hS D.system)
     (hobj : ∀ (W V : SpacesEtale B S hS ⟨D.system.obj (op D.base), D.algebraicSpace D.base⟩)
-      (U : Subfunctor W.1.left.1) (f : V.1.left.1 ⟶ W.1.left.1),
-      f ≫ W.1.hom.hom = V.1.hom.hom →
-      IsElementaryDistinguishedSquare B S hS W.1.left.property U f →
-      IsQuasiCompactSpace B S hS W.1.left.1 →
-      IsAbsolutelyQuasiSeparated B S hS hZ W.1.left.1 →
+      (U : Subfunctor W.obj.left.obj) (f : V.obj.left.obj ⟶ W.obj.left.obj),
+      f ≫ W.obj.hom.hom = V.obj.hom.hom →
+      IsElementaryDistinguishedSquare B S hS W.obj.left.property U f →
+      IsQuasiCompactSpace B S hS W.obj.left.obj →
+      IsAbsolutelyQuasiSeparated B S hS hZ W.obj.left.obj →
       IsQuasiCompactSpace B S hS U.toFunctor →
-      IsAffineSpace B S hS V.1.left.1 →
-      D.RestrictedObjectsDescend (U.ι ≫ W.1.hom.hom) →
-      D.RestrictedObjectsDescend V.1.hom.hom →
-      D.RestrictedHomsDescend (pullback.fst U.ι f ≫ U.ι ≫ W.1.hom.hom) →
-      D.RestrictedObjectsDescend W.1.hom.hom)
+      IsAffineSpace B S hS V.obj.left.obj →
+      D.RestrictedObjectsDescend (U.ι ≫ W.obj.hom.hom) →
+      D.RestrictedObjectsDescend V.obj.hom.hom →
+      D.RestrictedHomsDescend (pullback.fst U.ι f ≫ U.ι ≫ W.obj.hom.hom) →
+      D.RestrictedObjectsDescend W.obj.hom.hom)
     (hhom : ∀ (W V : SpacesEtale B S hS ⟨D.system.obj (op D.base), D.algebraicSpace D.base⟩)
-      (U : Subfunctor W.1.left.1) (f : V.1.left.1 ⟶ W.1.left.1),
-      f ≫ W.1.hom.hom = V.1.hom.hom →
-      IsElementaryDistinguishedSquare B S hS W.1.left.property U f →
-      IsQuasiCompactSpace B S hS W.1.left.1 →
-      IsAbsolutelyQuasiSeparated B S hS hZ W.1.left.1 →
+      (U : Subfunctor W.obj.left.obj) (f : V.obj.left.obj ⟶ W.obj.left.obj),
+      f ≫ W.obj.hom.hom = V.obj.hom.hom →
+      IsElementaryDistinguishedSquare B S hS W.obj.left.property U f →
+      IsQuasiCompactSpace B S hS W.obj.left.obj →
+      IsAbsolutelyQuasiSeparated B S hS hZ W.obj.left.obj →
       IsQuasiCompactSpace B S hS U.toFunctor →
-      IsAffineSpace B S hS V.1.left.1 →
-      D.RestrictedHomsDescend (U.ι ≫ W.1.hom.hom) →
-      D.RestrictedHomsDescend V.1.hom.hom →
-      D.RestrictedHomsDescend (pullback.fst U.ι f ≫ U.ι ≫ W.1.hom.hom) →
-      D.RestrictedHomsDescend W.1.hom.hom) :
+      IsAffineSpace B S hS V.obj.left.obj →
+      D.RestrictedHomsDescend (U.ι ≫ W.obj.hom.hom) →
+      D.RestrictedHomsDescend V.obj.hom.hom →
+      D.RestrictedHomsDescend (pullback.fst U.ι f ≫ U.ι ≫ W.obj.hom.hom) →
+      D.RestrictedHomsDescend W.obj.hom.hom) :
     D.PerfectObjectsDescend := by
   have h := qcqs_induction_on_self B S hS hZ
     ⟨D.system.obj (op D.base), D.algebraicSpace D.base⟩ (D.quasiCompact D.base)
@@ -139,37 +139,37 @@ and `U ×_{W₀} V₀` is quasi-compact by Stacks 073B. -/
 theorem perfectObjectsDescend_of_restrictTo_isElementaryDistinguishedSquare
     (hb : ChartsBounded B S hS D.system)
     (hobj : ∀ (W V : SpacesEtale B S hS ⟨D.system.obj (op D.base), D.algebraicSpace D.base⟩)
-      (U : Subfunctor W.1.left.1) (f : V.1.left.1 ⟶ W.1.left.1),
-      f ≫ W.1.hom.hom = V.1.hom.hom →
-      IsElementaryDistinguishedSquare B S hS W.1.left.property U f →
-      IsQuasiCompactSpace B S hS W.1.left.1 →
-      IsAbsolutelyQuasiSeparated B S hS hZ W.1.left.1 →
+      (U : Subfunctor W.obj.left.obj) (f : V.obj.left.obj ⟶ W.obj.left.obj),
+      f ≫ W.obj.hom.hom = V.obj.hom.hom →
+      IsElementaryDistinguishedSquare B S hS W.obj.left.property U f →
+      IsQuasiCompactSpace B S hS W.obj.left.obj →
+      IsAbsolutelyQuasiSeparated B S hS hZ W.obj.left.obj →
       IsQuasiCompactSpace B S hS U.toFunctor →
-      IsAffineSpace B S hS V.1.left.1 →
-      D.RestrictedObjectsDescend (U.ι ≫ W.1.hom.hom) →
-      D.RestrictedObjectsDescend V.1.hom.hom →
-      D.RestrictedHomsDescend (pullback.fst U.ι f ≫ U.ι ≫ W.1.hom.hom) →
-      D.RestrictedObjectsDescend W.1.hom.hom) :
+      IsAffineSpace B S hS V.obj.left.obj →
+      D.RestrictedObjectsDescend (U.ι ≫ W.obj.hom.hom) →
+      D.RestrictedObjectsDescend V.obj.hom.hom →
+      D.RestrictedHomsDescend (pullback.fst U.ι f ≫ U.ι ≫ W.obj.hom.hom) →
+      D.RestrictedObjectsDescend W.obj.hom.hom) :
     D.PerfectObjectsDescend := by
   refine D.perfectObjectsDescend_of_isElementaryDistinguishedSquare hb hobj ?_
   intro W V U f hf hsq hWqc hWqs hUqc hVaff hFU hFV hFP hW' hWqc' hWqs'
   have hUa : IsAlgebraicSpace B S hS U.toFunctor := hsq.isOpenSubspace.1
   have hUqs : IsAbsolutelyQuasiSeparated B S hS hZ U.toFunctor :=
     isAbsolutelyQuasiSeparated_subfunctor B S hS hZ hWqs U hUa
-  have hVqc : IsQuasiCompactSpace B S hS V.1.left.1 := hVaff.isQuasiCompactSpace
-  have hVqs : IsAbsolutelyQuasiSeparated B S hS hZ V.1.left.1 :=
+  have hVqc : IsQuasiCompactSpace B S hS V.obj.left.obj := hVaff.isQuasiCompactSpace
+  have hVqs : IsAbsolutelyQuasiSeparated B S hS hZ V.obj.left.obj :=
     isAbsolutelyQuasiSeparated_of_isAffineSpace B S hS hZ hVaff
   have hPa : IsAlgebraicSpace B S hS (pullback U.ι f) :=
-    isAlgebraicSpace_pullback B S hS U.ι f hUa hsq.isAlgebraicSpace W.1.left.property
+    isAlgebraicSpace_pullback B S hS U.ι f hUa hsq.isAlgebraicSpace W.obj.left.property
   have hPqc : IsQuasiCompactSpace B S hS (pullback U.ι f) :=
-    isQuasiCompactSpace_pullback B S hS hZ U.ι f hUa W.1.left.property hUqc hVqc hWqs
+    isQuasiCompactSpace_pullback B S hS hZ U.ι f hUa W.obj.left.property hUqc hVqc hWqs
   have hPqs : IsAbsolutelyQuasiSeparated B S hS hZ (pullback U.ι f) :=
     isAbsolutelyQuasiSeparated_pullback B S hS hZ U.ι f hUa hsq.isAlgebraicSpace
-      W.1.left.property hUqs hVqs
+      W.obj.left.property hUqs hVqs
   have hFV' := hFV hsq.isAlgebraicSpace hVqc hVqs
   rw [← hf] at hFV'
   exact D.perfectHomsDescend_restrictTo_of_isElementaryDistinguishedSquare hW' hWqc' hWqs'
-    W.1.hom.hom U f hsq hUa hUqc hUqs hVqc hVqs hPa hPqc hPqs (hFU hUa hUqc hUqs) hFV'
+    W.obj.hom.hom U f hsq hUa hUqc hUqs hVqc hVqs hPa hPqc hPqs (hFU hUa hUqc hUqs) hFV'
     (hFP hPa hPqc hPqs)
 
 end AlgebraicGeometry.Space.DescentSituation

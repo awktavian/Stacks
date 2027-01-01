@@ -152,13 +152,13 @@ theorem ker_eq_baseIdeal_of_pushforwardAdicProj [IsArtinianRing A] [IsLocalRing 
     (h0 : IsIso (C := Y.Modules) (Scheme.Modules.unitToPushforwardUnit fXY)) :
     iY.ker = baseIdeal pV (IsLocalRing.maximalIdeal A) := by
   refine Scheme.IdealSheafData.ext (funext fun O => ?_)
-  let := sectionsAlgebra pV O.1
+  let := sectionsAlgebra pV O.val
   have hlad := (flat_sections_and_app_pushforwardAdicProj_one_eq_zero_iff p pV hg hc N hN
-    hSE hqc O.1 O.2).2
+    hSE hqc O.val O.property).2
   have hbridge := app_pushforwardAdicProj_one_eq_zero_iff_app_eq_zero p
-    (IsLocalRing.maximalIdeal A) iX iY fXY g hkX hsq h0 O.1
-  have hdef : (algebraMap A Γ(V, O.1)) =
-      (pV.appLE ⊤ O.1 le_top).hom.comp (Scheme.ΓSpecIso (.of A)).inv.hom := rfl
+    (IsLocalRing.maximalIdeal A) iX iY fXY g hkX hsq h0 O.val
+  have hdef : (algebraMap A Γ(V, O.val)) =
+      (pV.appLE ⊤ O.val le_top).hom.comp (Scheme.ΓSpecIso (.of A)).inv.hom := rfl
   refine SetLike.ext fun s => ?_
   rw [Scheme.Hom.ker_apply, RingHom.mem_ker, baseIdeal_ideal, ← hdef]
   refine Iff.trans (hbridge s).symm (Iff.trans (hlad s) ?_)

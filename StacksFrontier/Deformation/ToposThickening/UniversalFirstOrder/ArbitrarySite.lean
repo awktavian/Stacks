@@ -73,7 +73,7 @@ builds on and neither a change to what is asserted.
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (inverseImageCommRingFunctor)
 
 universe v u w v' u' w' v'' u'' w'' v''' u''' w'''
@@ -95,9 +95,9 @@ identical sites for the two first order thickenings: a first order thickening `B
 base, a morphism `X ⟶ B` to the reduced base, the inverse image of the base ideal transported to
 the site of `X`, a module on `X`, and the prescribed map from that ideal to that module. -/
 public structure ArbitrarySiteExtensionProblem
-    (X : RingedTopos.{v, u, w})
-    (B : RingedTopos.{v', u', w'})
-    (B' : RingedTopos.{v'', u'', w''})
+    (X : RingedSite.{u, v, w})
+    (B : RingedSite.{u', v', w'})
+    (B' : RingedSite.{u'', v'', w''})
     [X.J.HasSheafCompose (forget RingCat.{w})]
     [B.J.HasSheafCompose (forget RingCat.{w'})]
     [B'.J.HasSheafCompose (forget RingCat.{w''})]
@@ -149,9 +149,9 @@ public structure ArbitrarySiteExtensionProblem
 
 namespace ArbitrarySiteExtensionProblem
 
-variable {X : RingedTopos.{v, u, w}}
-  {B : RingedTopos.{v', u', w'}}
-  {B' : RingedTopos.{v'', u'', w''}}
+variable {X : RingedSite.{u, v, w}}
+  {B : RingedSite.{u', v', w'}}
+  {B' : RingedSite.{u'', v'', w''}}
   [X.J.HasSheafCompose (forget RingCat.{w})]
   [B.J.HasSheafCompose (forget RingCat.{w'})]
   [B'.J.HasSheafCompose (forget RingCat.{w''})]
@@ -166,7 +166,7 @@ equivalence underlying `i`, and the invertible 2-morphism records the morphism o
   stacks 08V4 "the same square-zero extension problem, as stated in the Cotangent chapter"]
 public structure CompatibleFirstOrderThickening
     (S : ArbitrarySiteExtensionProblem X B B')
-    (X' : RingedTopos.{v''', u''', w'''})
+    (X' : RingedSite.{u''', v''', w'''})
     [X'.J.HasSheafCompose (forget RingCat.{w'''})]
     [X'.J.HasSheafCompose (forget₂ CommRingCat.{w'''} RingCat.{w'''})] where
   /-- The thickening of the source. -/
@@ -240,9 +240,9 @@ end ArbitrarySiteExtensionProblem
 /-- A solution of the extension problem on an arbitrary equivalent source site, with the site
 itself included in the object rather than fixed in advance. -/
 public structure ArbitrarySiteSolution
-    {X : RingedTopos.{v, u, w}}
-    {B : RingedTopos.{v', u', w'}}
-    {B' : RingedTopos.{v'', u'', w''}}
+    {X : RingedSite.{u, v, w}}
+    {B : RingedSite.{u', v', w'}}
+    {B' : RingedSite.{u'', v'', w''}}
     [X.J.HasSheafCompose (forget RingCat.{w})]
     [B.J.HasSheafCompose (forget RingCat.{w'})]
     [B'.J.HasSheafCompose (forget RingCat.{w''})]
@@ -251,7 +251,7 @@ public structure ArbitrarySiteSolution
     [B'.J.HasSheafCompose (forget₂ CommRingCat.{w''} RingCat.{w''})]
     (S : ArbitrarySiteExtensionProblem X B B') where
   /-- The thickened source ringed topos. -/
-  sourceExtension : RingedTopos.{v''', u''', w'''}
+  sourceExtension : RingedSite.{u''', v''', w'''}
   /-- Its topology admits the forgetful sheaf composition to sheaves of sets. -/
   sourceHasSheafComposeForget : sourceExtension.J.HasSheafCompose (forget RingCat.{w'''})
   /-- Its topology admits the forgetful sheaf composition to sheaves of rings. -/
@@ -262,14 +262,12 @@ public structure ArbitrarySiteSolution
     letI := sourceHasSheafCompose
     S.CompatibleFirstOrderThickening sourceExtension
 
-attribute [instance] ArbitrarySiteSolution.sourceHasSheafComposeForget
-  ArbitrarySiteSolution.sourceHasSheafCompose
 
 namespace ArbitrarySiteSolution
 
-variable {X : RingedTopos.{v, u, w}}
-    {B : RingedTopos.{v', u', w'}}
-    {B' : RingedTopos.{v'', u'', w''}}
+variable {X : RingedSite.{u, v, w}}
+    {B : RingedSite.{u', v', w'}}
+    {B' : RingedSite.{u'', v'', w''}}
     [X.J.HasSheafCompose (forget RingCat.{w})]
     [B.J.HasSheafCompose (forget RingCat.{w'})]
     [B'.J.HasSheafCompose (forget RingCat.{w''})]

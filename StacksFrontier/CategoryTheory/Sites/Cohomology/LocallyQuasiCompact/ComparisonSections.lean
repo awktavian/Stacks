@@ -53,7 +53,7 @@ def comparisonSectionsIso (X : S.category)
     (U : Opens X.obj) :
     G.obj.obj (op U) ≅
       ((S.comparisonInverseImage.{u, w, v} X).obj G).obj.obj
-        (op ((S.opensToSlice X).1.obj U)) := by
+        (op ((S.opensToSlice X).val.obj U)) := by
   haveI := comparisonAdjunction_unit_isIso.{u, w, v} S X
   haveI : IsIso ((S.comparisonAdjunction.{u, w, v} X).unit.app G) := inferInstance
   exact ((sheafToPresheaf _ _).mapIso

@@ -44,6 +44,11 @@ is invertible at `(j_!E, K)`. This is the proof of Tag 0GL5 in the source.
   invertible exactly when the projection map of `f̄` is invertible at `(j_!E, K)`.
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry

@@ -49,11 +49,11 @@ public structure ClosedIdealQuotientCompletionSituation where
   weaklyAdmissible : TopologicalRing.IsWeaklyAdmissible A
   /-- The structure morphisms of the formal spectrum of `A` over `S`. -/
   overS : ∀ J : TopologicalRing.WeakIdealOfDefinitionIndex A,
-    Spec (.of (A ⧸ J.1)) ⟶ S
+    Spec (.of (A ⧸ J.val)) ⟶ S
   /-- Compatibility of the structure morphisms under refinement of weak ideals. -/
   overS_compatible : ∀ (J L :
       TopologicalRing.WeakIdealOfDefinitionIndex A)
-      (h : (J.1 : Ideal A) ≤ L.1),
+      (h : (J.val : Ideal A) ≤ L.val),
     Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h)) ≫ overS J = overS L
   /-- The closed ideal by which we quotient. -/
   K : Ideal A
@@ -102,7 +102,7 @@ public theorem ker_canonicalMap_eq {A : Type u} [CommRing A] [TopologicalSpace A
       rw [← hb.iInter_add_right_eq_closure (s := (K : Set A))]
       simp only [Set.mem_iInter]; intro I hI
       have hcoord := congrArg
-        (fun y : TopologicalRing.CompletionOver f => y.1 ⟨I, hI⟩) hx
+        (fun y : TopologicalRing.CompletionOver f => y.val ⟨I, hI⟩) hx
       have hmem : f x ∈ Ideal.map f I := (Ideal.Quotient.eq_zero_iff_mem).mp
         (by simpa [f, TopologicalRing.CompletionOver.canonicalMap] using hcoord)
       obtain ⟨y, hy, hyx⟩ :=
@@ -111,7 +111,7 @@ public theorem ker_canonicalMap_eq {A : Type u} [CommRing A] [TopologicalSpace A
         (Ideal.Quotient.mk_eq_mk_iff_sub_mem x y).mp hyx.symm
       rw [Set.mem_add]; exact ⟨x - y, hsub, y, hy, by ring⟩
     simpa [hK.closure_eq] using hclosure
-  · intro hx; show TopologicalRing.CompletionOver.canonicalMap f x = 0
+  · intro hx; change TopologicalRing.CompletionOver.canonicalMap f x = 0
     apply Subtype.ext; funext J
     have hzero : f x = 0 := Ideal.Quotient.eq_zero_iff_mem.mpr hx
     simp [f, TopologicalRing.CompletionOver.canonicalMap, hzero]
@@ -143,7 +143,7 @@ private def tail (n : ℕ) : AddSubgroup Q where
     simp [hx i hi]
 
 @[instance_reducible]
-private def qBasis : AddGroupFilterBasis Q where
+private noncomputable def qBasis : AddGroupFilterBasis Q where
   sets := Set.range (fun n : ℕ => (tail n : Set Q))
   nonempty := ⟨tail 0, ⟨0, rfl⟩⟩
   inter_sets := by
@@ -225,7 +225,7 @@ private def box (J : Finset ℕ) (n : ℕ → ℕ) : AddSubgroup (ℕ → Q) whe
       exact (tail (n i)).neg_mem (hx.2 i hi)
 
 @[instance_reducible]
-private def boxBasis : AddGroupFilterBasis (ℕ → Q) where
+private noncomputable def boxBasis : AddGroupFilterBasis (ℕ → Q) where
   sets := Set.range (fun p : Finset ℕ × (ℕ → ℕ) => (box p.1 p.2 : Set (ℕ → Q)))
   nonempty := ⟨box ∅ 0, ⟨(∅, 0), rfl⟩⟩
   inter_sets := by
@@ -353,7 +353,7 @@ private def outerSubmodule : Submodule K2 (ℕ → Q) where
     intro i hi
     by_contra h
     have hxy : x i = 0 ∧ y i = 0 := by
-      simpa [Set.mem_union, Set.mem_setOf_eq] using h
+      simpa [Set.mem_union, Set.mem_ofPred_eq] using h
     simp [hxy.1, hxy.2] at hi
   smul_mem' := by
     intro c x hx
@@ -368,7 +368,7 @@ private abbrev V := outerSubmodule
 private noncomputable instance vTopology : TopologicalSpace V :=
   TopologicalSpace.induced (fun x : V => (x : ℕ → Q)) boxTopology
 
-private def boxSubmodule (J : Finset ℕ) (n : ℕ → ℕ) : Submodule K2 (ℕ → Q) where
+private noncomputable def boxSubmodule (J : Finset ℕ) (n : ℕ → ℕ) : Submodule K2 (ℕ → Q) where
   carrier := box J n
   zero_mem' := (box J n).zero_mem
   add_mem' := (box J n).add_mem
@@ -431,7 +431,7 @@ private theorem outer_isClosed : IsClosed (outerSubmodule : Set (ℕ → Q)) := 
   have hnotSub : ¬ ({i | x i ≠ 0} ⊆ {i | (x + z) i ≠ 0}) := fun hsub =>
     hxnot (hyfinite.subset hsub)
   obtain ⟨i, hxi, hyi⟩ := Set.not_subset.mp hnotSub
-  have hyzero : (x + z) i = 0 := by simpa [Set.mem_setOf_eq] using hyi
+  have hyzero : (x + z) i = 0 := by simpa [Set.mem_ofPred_eq] using hyi
   have hzmem : z i ∈ tail (n i) := hz.2 i (by simp)
   have hzne : z i = -x i := eq_neg_of_add_eq_zero_right (by simpa using hyzero)
   have hxTail : x i ∈ tail (n i) := by simpa [hzne] using (tail (n i)).neg_mem hzmem
@@ -445,7 +445,7 @@ private noncomputable instance vUniformSpace : UniformSpace V :=
   UniformSpace.comap (fun x : V => (x : ℕ → Q)) boxUniformSpace
 
 private def vValAddHom : V →+ (ℕ → Q) where
-  toFun := fun x => x.1
+  toFun := fun x => x.val
   map_zero' := rfl
   map_add' _ _ := rfl
 
@@ -471,17 +471,17 @@ private abbrev A := TrivSqZeroExt K2 V
 
 private noncomputable instance aTopologicalRing : IsTopologicalRing A := inferInstance
 
-private noncomputable def vSum (x : V) : Q := ∑ i ∈ x.2.toFinset, x.1 i
+private noncomputable def vSum (x : V) : Q := ∑ i ∈ x.property.toFinset, x.val i
 
-private lemma v_support_mem (x : V) (i : ℕ) : i ∈ x.2.toFinset ↔ x.1 i ≠ 0 := by
-  simpa using (Set.Finite.mem_toFinset x.2 (a := i))
+private lemma v_support_mem (x : V) (i : ℕ) : i ∈ x.property.toFinset ↔ x.val i ≠ 0 := by
+  simpa using (Set.Finite.mem_toFinset x.property (a := i))
 
 private lemma vSum_eq_of_superset {x : V} {s : Finset ℕ}
-    (hs : x.2.toFinset ⊆ s) :
-    (∑ i ∈ x.2.toFinset, x.1 i) = ∑ i ∈ s, x.1 i := by
+    (hs : x.property.toFinset ⊆ s) :
+    (∑ i ∈ x.property.toFinset, x.val i) = ∑ i ∈ s, x.val i := by
   apply Finset.sum_subset hs
   intro i hi hnot
-  have hxi : x.1 i = 0 := by
+  have hxi : x.val i = 0 := by
     by_contra hne
     exact hnot ((v_support_mem x i).2 hne)
   simp [hxi]
@@ -489,22 +489,22 @@ private lemma vSum_eq_of_superset {x : V} {s : Finset ℕ}
 private noncomputable def vSumLinear : V →ₗ[K2] Q where
   toFun := vSum
   map_add' x y := by
-    let s := x.2.toFinset ∪ y.2.toFinset
-    have hxs : x.2.toFinset ⊆ s := Finset.subset_union_left
-    have hys : y.2.toFinset ⊆ s := Finset.subset_union_right
-    have hxys : (x + y).2.toFinset ⊆ s := by
+    let s := x.property.toFinset ∪ y.property.toFinset
+    have hxs : x.property.toFinset ⊆ s := Finset.subset_union_left
+    have hys : y.property.toFinset ⊆ s := Finset.subset_union_right
+    have hxys : (x + y).property.toFinset ⊆ s := by
       intro i hi
       by_contra h
-      have hnot : i ∉ x.2.toFinset ∧ i ∉ y.2.toFinset := by
+      have hnot : i ∉ x.property.toFinset ∧ i ∉ y.property.toFinset := by
         simpa [s, Finset.mem_union] using h
-      have hx0 : x.1 i = 0 := by
+      have hx0 : x.val i = 0 := by
         by_contra hn
         exact hnot.1 ((v_support_mem x i).2 hn)
-      have hy0 : y.1 i = 0 := by
+      have hy0 : y.val i = 0 := by
         by_contra hn
         exact hnot.2 ((v_support_mem y i).2 hn)
-      have hxy : (x + y).1 i = 0 := by simp [hx0, hy0]
-      have hi' : (x + y).1 i ≠ 0 := (v_support_mem (x + y) i).1 hi
+      have hxy : (x + y).val i = 0 := by simp [hx0, hy0]
+      have hi' : (x + y).val i ≠ 0 := (v_support_mem (x + y) i).1 hi
       simp [hxy] at hi'
     rw [vSum, vSum, vSum,
       vSum_eq_of_superset hxs, vSum_eq_of_superset hys,
@@ -514,11 +514,11 @@ private noncomputable def vSumLinear : V →ₗ[K2] Q where
   map_smul' c x := by
     rcases k2_eq_zero_or_one c with rfl | rfl <;> simp [vSum]
 
-private lemma vSum_mem_tail {x : V} {n : ℕ} (hx : ∀ i, x.1 i ∈ tail n) :
+private lemma vSum_mem_tail {x : V} {n : ℕ} (hx : ∀ i, x.val i ∈ tail n) :
     vSum x ∈ tail n := by
   classical
-  let s := x.2.toFinset
-  show (∑ i ∈ s, x.1 i) ∈ tail n
+  let s := x.property.toFinset
+  change (∑ i ∈ s, x.val i) ∈ tail n
   induction s using Finset.induction_on with
   | empty => simp [tail]
   | @insert i s hi ih =>
@@ -533,8 +533,8 @@ private theorem vSum_continuousAt_zero :
   obtain ⟨n, rfl⟩ := hU
   refine ⟨(∅, fun _ => n), trivial, ?_⟩
   intro x hx
-  have hx' : x.1 ∈ box ∅ (fun _ => n) := hx
-  have htail : ∀ i, x.1 i ∈ tail n := by
+  have hx' : x.val ∈ box ∅ (fun _ => n) := hx
+  have htail : ∀ i, x.val i ∈ tail n := by
     intro i
     exact hx'.2 i (by simp)
   exact vSum_mem_tail htail
@@ -563,11 +563,11 @@ private noncomputable def vCoord (i : ℕ) : Q →ₗ[K2] V where
     by_cases hji : j = i <;> simp [hji]
 
 private lemma vSum_coord (i : ℕ) (q : Q) : vSum (vCoord i q) = q := by
-  have hs : (vCoord i q).2.toFinset ⊆ {i} := by
+  have hs : (vCoord i q).property.toFinset ⊆ {i} := by
     intro j hj
     by_contra hji
     have hji' : j ≠ i := by simpa using hji
-    have hval : (vCoord i q).1 j = 0 := by simp [vCoord, hji']
+    have hval : (vCoord i q).val j = 0 := by simp [vCoord, hji']
     exact ((v_support_mem (vCoord i q) j).1 hj) hval
   unfold vSum
   rw [vSum_eq_of_superset hs]
@@ -602,13 +602,13 @@ private theorem a_nhds_hasBasis : (𝓝 (0 : A)).HasBasis
     refine ⟨p.2, trivial, ?_⟩
     intro x hx
     change x.fst = 0 ∧ x.snd ∈ vBoxSubmodule p.2.1 p.2.2 at hx
-    show x ∈ aIdeal p.2
+    change x ∈ aIdeal p.2
     exact hx
   · intro p hp
     refine ⟨((), p), ⟨trivial, hp⟩, ?_⟩
     intro x hx
     change x.fst = 0 ∧ x.snd ∈ vBoxSubmodule p.1 p.2 at hx
-    show x ∈ aIdeal p
+    change x ∈ aIdeal p
     exact hx
 
 private noncomputable instance aLinearTopology : IsLinearTopology A A := by
@@ -618,7 +618,7 @@ private noncomputable instance aLinearTopology : IsLinearTopology A A := by
     (fun I r x hx => I.smul_mem r hx)
 
 private noncomputable instance vT2 : T2Space V :=
-  T2Space.of_injective_continuous Subtype.val_injective continuous_subtype_val
+  T2Space.of_injective_continuous Subtype.val_injective continuous_subtypeVal
 
 private noncomputable instance aT2 : T2Space A := inferInstance
 
@@ -703,12 +703,12 @@ private theorem phi_continuous : Continuous phi := by
       TopologicalSpace.induced TrivSqZeroExt.snd qTopology
   have hfstEq : TrivSqZeroExt.fst ∘ phi = TrivSqZeroExt.fst := by
     funext x
-    show TrivSqZeroExt.fst (phi x) = x.fst
+    change TrivSqZeroExt.fst (phi x) = x.fst
     rw [phi_apply]
     rfl
   have hsndEq : TrivSqZeroExt.snd ∘ phi = vSumLinear ∘ TrivSqZeroExt.snd := by
     funext x
-    show TrivSqZeroExt.snd (phi x) = vSumLinear x.snd
+    change TrivSqZeroExt.snd (phi x) = vSumLinear x.snd
     rw [phi_apply]
     rfl
   have hfst : Continuous (TrivSqZeroExt.fst ∘ phi) := by
@@ -725,20 +725,20 @@ private noncomputable def qPrefix (n : ℕ) : Q :=
 
 private lemma qPrefix_apply (n i : ℕ) : qPrefix n i = if i < n then 1 else 0 := by
   classical
-  simp [qPrefix, Finsupp.finset_sum_apply, Finsupp.single_apply, Finset.mem_range]
+  simp [qPrefix, Finsupp.finsetSum_apply, Finsupp.single_apply, Finset.mem_range]
 
 private lemma qPrefix_diff_mem_tail {n m : ℕ} (hnm : n ≤ m) :
     qPrefix m - qPrefix n ∈ tail n := by
   intro i hi
   have him : i < m := lt_of_lt_of_le hi hnm
-  show qPrefix m i - qPrefix n i = 0
+  change qPrefix m i - qPrefix n i = 0
   rw [qPrefix_apply, qPrefix_apply]
   simp [hi, him]
 
 private lemma vCoord_mem_vBox {p : Finset ℕ × (ℕ → ℕ)} {i : ℕ} {q : Q}
     (hi : i ∉ p.1) (hq : q ∈ tail (p.2 i)) :
     vCoord i q ∈ vBoxSubmodule p.1 p.2 := by
-  show (vCoord i q : V).1 ∈ box p.1 p.2
+  change (vCoord i q : V).val ∈ box p.1 p.2
   constructor
   · intro j hj
     have hji : j ≠ i := by
@@ -750,7 +750,7 @@ private lemma vCoord_mem_vBox {p : Finset ℕ × (ℕ → ℕ)} {i : ℕ} {q : Q
     by_cases hji : j = i
     · subst j
       simpa [vCoord] using hq
-    · have hz : (vCoord i q : V).1 j = 0 := by simp [vCoord, hji]
+    · have hz : (vCoord i q : V).val j = 0 := by simp [vCoord, hji]
       rw [hz]
       exact (tail (p.2 j)).zero_mem
 
@@ -766,10 +766,9 @@ private theorem a2_nhds_hasBasis : (𝓝 (0 : A2)).HasBasis
     (fun _ : Finset ℕ × (ℕ → ℕ) => True) (fun p => (a2Ideal p : Set A2)) := by
   rw [ULift.topologicalSpace, nhds_induced]
   convert a_nhds_hasBasis.comap (ULift.down : A2 → A) using 1
-  · simp
-  · funext p
-    ext x
-    rfl
+  funext p
+  ext x
+  rfl
 
 private noncomputable instance a2LinearTopology : IsLinearTopology A2 A2 := by
   let : AddSubmonoidClass (Submodule A2 A2) A2 := Submodule.addSubmonoidClass
@@ -852,7 +851,7 @@ private noncomputable def phi2 : A2 →+* Aq :=
   phi.comp (ULift.ringEquiv (R := A)).toRingHom
 
 private theorem phi2_apply (x : A2) : phi2 x = (x.down.fst, vSum x.down.snd) := by
-  show phi ((ULift.ringEquiv (R := A)) x) = (x.down.fst, vSum x.down.snd)
+  change phi ((ULift.ringEquiv (R := A)) x) = (x.down.fst, vSum x.down.snd)
   rw [phi_apply]
   rfl
 
@@ -866,7 +865,7 @@ private theorem phi2_continuous : Continuous phi2 :=
   phi_continuous.comp continuous_uliftDown
 
 private theorem phi2_ker_closed : IsClosed (RingHom.ker phi2 : Set A2) := by
-  show IsClosed (phi2 ⁻¹' ({0} : Set Aq))
+  change IsClosed (phi2 ⁻¹' ({0} : Set Aq))
   exact isClosed_singleton.preimage phi2_continuous
 
 /-- A pure-tensor `(0, q)` with `q` in a deep enough tail comes from `a2Ideal p`. -/
@@ -916,7 +915,7 @@ private noncomputable def witnessSituation :
   isLinearTopologyA := a2LinearTopology
   weaklyAdmissible := a2WeaklyAdmissible
   overS J := AlgebraicGeometry.Spec.map <| CommRingCat.ofHom <|
-    (Ideal.Quotient.mk J.1).comp scalarLiftHom
+    (Ideal.Quotient.mk J.val).comp scalarLiftHom
   overS_compatible J L h := by
     rw [← AlgebraicGeometry.Spec.map_comp]
     congr 1
@@ -928,7 +927,7 @@ private theorem quotient_mem_map_of_phi_mem {I : Ideal A2} {x : A2}
     targetQuotientMap x ∈ I.map targetQuotientMap := by
   obtain ⟨y, hy, hxy⟩ := (Ideal.mem_map_iff_of_surjective phi2 phi2_surjective).mp hx
   have hker : x - y ∈ targetKernel := by
-    show phi2 (x - y) = 0
+    change phi2 (x - y) = 0
     rw [map_sub, hxy]
     simp
   have hquot : targetQuotientMap x = targetQuotientMap y :=
@@ -956,20 +955,20 @@ private lemma phi2_prefixLift (n : ℕ) : phi2 (prefixLift n) = (0, qPrefix n) :
 
 private lemma phi2_prefixLift_sub (n N : ℕ) :
     phi2 (prefixLift n - prefixLift N) = (0, qPrefix n - qPrefix N) := by
-  rw [map_sub, phi2_prefixLift, phi2_prefixLift]
+  rw [RingHom.map_sub phi2, phi2_prefixLift, phi2_prefixLift]
   rfl
 
 /-- Equal images in the completion coordinate at `J` follow from `phi2` of the difference
 lying in `J.map phi2`. -/
 private theorem mk_eq_of_phi2_sub_mem_map {J : TopologicalRing.WeakIdealOfDefinitionIndex A2}
-    {x y : A2} (h : phi2 (x - y) ∈ J.1.map phi2) :
+    {x y : A2} (h : phi2 (x - y) ∈ J.val.map phi2) :
     Ideal.Quotient.mk (TopologicalRing.extendedIdeal targetQuotientMap J)
         (targetQuotientMap x) =
       Ideal.Quotient.mk (TopologicalRing.extendedIdeal targetQuotientMap J)
         (targetQuotientMap y) := by
   apply (Ideal.Quotient.eq).2
   have hmem := quotient_mem_map_of_phi_mem h
-  change targetQuotientMap (x - y) ∈ J.1.map targetQuotientMap at hmem
+  change targetQuotientMap (x - y) ∈ J.val.map targetQuotientMap at hmem
   simpa only [map_sub] using hmem
 
 private noncomputable def completionSeq (n : ℕ) :
@@ -981,7 +980,7 @@ private theorem completionCoord_eventually_constant
     ∃ z, ∀ᶠ n : ℕ in atTop,
       TopologicalRing.CompletionOver.projection targetQuotientMap J
         (completionSeq n) = z := by
-  obtain ⟨N, hN⟩ := phi2_tail_mem_map J.2.1 (Ideal.zero_mem J.1)
+  obtain ⟨N, hN⟩ := phi2_tail_mem_map J.property.1 (Ideal.zero_mem J.val)
   refine ⟨TopologicalRing.CompletionOver.projection targetQuotientMap J
     (completionSeq N), ?_⟩
   filter_upwards [Filter.eventually_atTop.mpr ⟨N, fun n hn => hn⟩] with n hn
@@ -997,7 +996,7 @@ private noncomputable def completionCoordLimit
 private theorem completionCoordLimit_spec
     (J : TopologicalRing.WeakIdealOfDefinitionIndex A2) :
     ∀ᶠ n : ℕ in atTop,
-      (completionSeq n).1 J = completionCoordLimit J := by
+      (completionSeq n).val J = completionCoordLimit J := by
   simpa [completionCoordLimit,
     TopologicalRing.CompletionOver.projection] using
     Classical.choose_spec (completionCoord_eventually_constant J)
@@ -1010,7 +1009,7 @@ private noncomputable def completionLimit :
   have hK := completionCoordLimit_spec K
   obtain ⟨n, hn⟩ := Filter.Eventually.exists (hJ.and hK)
   rw [← hn.1, ← hn.2]
-  exact (completionSeq n).2 J K h
+  exact (completionSeq n).property J K h
 
 private theorem completionCoordLimit_eq_of_eventually
     (J : TopologicalRing.WeakIdealOfDefinitionIndex A2) {z}
@@ -1064,7 +1063,7 @@ private theorem phi2_map_mem_snd_tail {N : ℕ} {z : A2}
     exact hy.2
   rw [← hzy, phi2_apply]
   apply vSum_mem_tail
-  have hbox : (ULift.ringEquiv (R := A) y).snd.1 ∈ box ∅ (fun _ => N) := hy'
+  have hbox : (ULift.ringEquiv (R := A) y).snd.val ∈ box ∅ (fun _ => N) := hy'
   intro i
   exact hbox.2 i (by simp)
 
@@ -1122,8 +1121,8 @@ theorem exists_not_surjective_canonicalMap :
           TopologicalRing.CompletionOver.projection_canonicalMap
             targetQuotientMap J (prefixLift N)
   have hqmem : targetQuotientMap a - targetQuotientMap (prefixLift N) ∈
-      J.1.map targetQuotientMap := (Ideal.Quotient.eq).mp hclasses'
-  have hmap : phi2 (a - prefixLift N) ∈ J.1.map phi2 :=
+      J.val.map targetQuotientMap := (Ideal.Quotient.eq).mp hclasses'
+  have hmap : phi2 (a - prefixLift N) ∈ J.val.map phi2 :=
     phi_mem_map_of_quotient_mem_map (by simpa only [map_sub] using hqmem)
   have htail : (phi2 (a - prefixLift N)).snd ∈ tail N := phi2_map_mem_snd_tail hmap
   have hsecond : (phi2 (a - prefixLift N)).snd = q - qPrefix N := by

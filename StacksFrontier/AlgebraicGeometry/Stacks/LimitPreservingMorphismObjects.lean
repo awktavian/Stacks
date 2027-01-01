@@ -81,8 +81,8 @@ theorem isLimitPreservingOnObjects_of_isLimitPreserving
     (hf : IsLimitPreserving.{u, v, w, uX, vX} B S hS f) :
     BigFppfOver.IsLimitPreservingOnObjects.{u, v, w, vX, uX}
       B S hS 𝒳 𝒴 f := by
-  let : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-  let : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+  let : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+  let : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
   dsimp [BigFppfOver.IsLimitPreservingOnObjects]
   intro I hI _ D c hc i y x γ hγ
   dsimp [IsLimitPreserving] at hf
@@ -114,7 +114,7 @@ theorem isLimitPreservingOnObjects_of_isLimitPreserving
     Functor.congr_obj (Deformation.Artin.colimitComparison_ι pY E d i) ySmall
   let : pY.IsHomLift (d.π.app i ≫ 𝟙 _) γ := by simpa [d, inc] using hγ.toIsHomLift
   let lift := Functor.toPullbackFiber pY a y (d.π.app i ≫ 𝟙 _) γ
-  let := 𝒴.2.fiber_isGroupoid d.pt
+  let := 𝒴.property.fiber_isGroupoid d.pt
   let eFiber := asIso lift ≪≫ (eqToIso ey).symm
   let eSmall := AsSmall.up.{vX, uX, max v w vX (u + 1) uX u}.mapIso eFiber
   let : Category.{max v w vX (u + 1) uX u, max v w vX (u + 1) uX u}
@@ -161,8 +161,8 @@ theorem isLimitPreservingOnObjects_of_isLimitPreserving
       _ = (eSmall.hom ≫ KY.map hy.hom) ≫ KY.map hy.inv :=
         congrArg (fun q => q ≫ KY.map hy.inv) hcompat.symm
       _ = lhs.map hx.hom ≫ (lhs.map hx.inv ≫ eSmall.hom) := by
-        simp only [Category.assoc, Iso.map_hom_inv_id, Functor.comp_obj,
-          Iso.map_hom_inv_id_assoc]
+        simp only [Category.assoc, Iso.hom_inv_id_map, Functor.comp_obj,
+          Iso.hom_inv_id_map_assoc]
         exact Category.comp_id eSmall.hom
   let β₀ := AsSmall.down.map hx.inv
   have hcompatFiber : AsSmall.down.map (η.app z).hom ≫ cmpY.map hy.inv =
@@ -207,11 +207,11 @@ theorem isLimitPreservingOnObjects_of_isLimitPreserving
     simpa only [Category.id_comp, Category.comp_id] using h
   refine ⟨m, t.unop, xs.toFiber, xU, δ, β, γ', ?_, ?_, ?_, ?_, ?_⟩
   · let : pX.IsHomLift (d.π.app m) δ := by dsimp [δ]; infer_instance
-    simpa [d, inc] using 𝒳.2.isStronglyCartesian_homLift (d.π.app m) δ
-  · exact βf.2
-  · have : IsIso βf := (𝒳.2.fiber_isGroupoid d.pt).all_isIso βf
+    simpa [d, inc] using 𝒳.property.isStronglyCartesian_homLift (d.π.app m) δ
+  · exact βf.property
+  · have : IsIso βf := (𝒳.property.fiber_isGroupoid d.pt).all_isIso βf
     exact Functor.map_isIso Functor.Fiber.fiberInclusion βf
-  · exact 𝒴.2.isStronglyCartesian_homLift (E.map t.unop) γ'
+  · exact 𝒴.property.isStronglyCartesian_homLift (E.map t.unop) γ'
   · change F.map δ ≫ γ' = F.map β ≫ γ
     let fu := Functor.fiberFunctorOfCompEq hF d.pt
     let yu := (Functor.SplitFiber.restrict pY (d.π.app m)).obj ys
@@ -268,7 +268,7 @@ theorem isLimitPreservingOnObjects_of_isLimitPreserving
       simp only [Category.assoc, Functor.pullbackFiberProj_fac]
       change F.map δ ≫ Functor.Fiber.fiberInclusion.map
           (hFib.mapPullbackFiberIso xs.obj xs.hom).inv ≫
-          Functor.IsPreFibered.pullbackMap ys.obj.2 xs.hom = _
+          Functor.IsPreFibered.pullbackMap ys.obj.property xs.hom = _
       rw [Functor.IsFibredOneMorphism.mapPullbackFiberIso_inv_fac,
         ← F.map_comp, Functor.pullbackFiberProj_fac]
       exact (Functor.IsFibredOneMorphism.mapPullbackFiberIso_inv_fac
@@ -281,7 +281,7 @@ theorem isLimitPreservingOnObjects_of_isLimitPreserving
       dsimp only [eFiber, Iso.trans_hom, asIso_hom, Iso.symm_hom, eqToIso.inv]
       rw [Category.assoc, eqToHom_trans, Functor.map_comp, Category.assoc, eqToHom_map]
       change Functor.Fiber.fiberInclusion.map lift ≫ eqToHom _ ≫
-        Functor.IsPreFibered.pullbackMap y.2 (d.π.app m ≫ yt.hom) = γ
+        Functor.IsPreFibered.pullbackMap y.property (d.π.app m ≫ yt.hom) = γ
       exact (congrArg (fun k => Functor.Fiber.fiberInclusion.map lift ≫ k)
           (Functor.eqToHom_comp_pullbackMap y ep.symm _)).trans
         (Functor.toPullbackFiber_fac pY a y _ γ)

@@ -139,41 +139,41 @@ This is `AlgebraicGeometry.Space.memberChart`, repeated as a reducible abbreviat
 of a module over such a chart have to be recognized as the sections of its étale restriction to
 the member, and the elaborator does not perform that identification through a semireducible
 definition. -/
-abbrev memberObj (p : Σ i : I, SmallEtale B S hS (Yi i).1) : SmallEtale B S hS X.1 :=
+abbrev memberObj (p : Σ i : I, SmallEtale B S hS (Yi i).obj) : SmallEtale B S hS X.obj :=
   (smallEtalePostcomp B S hS (f p.1) (hf p.1)).obj p.2
 
 /-- The site of the charts of the members of a family of algebraic spaces étale over `X`: the
 pairs of a member and a chart of it, with the morphisms of the induced charts of `X`. -/
 abbrev MemberSite :=
-  InducedCategory (SmallEtale B S hS X.1) (memberObj B S hS Yi f hf)
+  InducedCategory (SmallEtale B S hS X.obj) (memberObj B S hS Yi f hf)
 
 /-- The object of the site of the charts of the members attached to a member of the family and a
 chart of that member. -/
-abbrev memberPair (i : I) (V : SmallEtale B S hS (Yi i).1) : MemberSite B S hS Yi f hf :=
+abbrev memberPair (i : I) (V : SmallEtale B S hS (Yi i).obj) : MemberSite B S hS Yi f hf :=
   ⟨i, V⟩
 
 /-- The functor from the charts of the members to the charts of `X`. -/
-abbrev memberFunctor : MemberSite B S hS Yi f hf ⥤ SmallEtale B S hS X.1 :=
+abbrev memberFunctor : MemberSite B S hS Yi f hf ⥤ SmallEtale B S hS X.obj :=
   inducedFunctor (memberObj B S hS Yi f hf)
 
 /-- The topology of the charts of the members, restricted from the small étale topology of
 `X`. -/
 abbrev memberTopology : GrothendieckTopology (MemberSite B S hS Yi f hf) :=
-  (memberFunctor B S hS Yi f hf).restrictedTopology (SmallEtale.topology B S hS X.1)
+  (memberFunctor B S hS Yi f hf).restrictedTopology (SmallEtale.topology B S hS X.obj)
 
 /-- **The charts of the members of an étale covering are cover dense in the small étale site of
 `X`.**  Every chart of `X` is refined by charts of the members, so the sieve of the morphisms
 into it which factor through a chart of a member is covering. -/
 theorem isCoverDense_memberFunctor
-    (hcov : IsEtaleCovering B S hS (fun i => (Yi i).1) (fun i => (f i).hom)) :
-    (memberFunctor B S hS Yi f hf).IsCoverDense (SmallEtale.topology B S hS X.1) where
+    (hcov : IsEtaleCovering B S hS (fun i => (Yi i).obj) (fun i => (f i).hom)) :
+    (memberFunctor B S hS Yi f hf).IsCoverDense (SmallEtale.topology B S hS X.obj) where
   is_cover W := by
     obtain ⟨V, q, hcover⟩ := exists_refinement_of_jointlySurjective B S hS Yi f hf
       (fun x => by
         obtain ⟨i, y, hy⟩ :=
           Set.mem_iUnion.1 (hcov.jointly_surjective.symm ▸ Set.mem_univ x)
         exact ⟨i, y, hy⟩) W
-    refine (SmallEtale.topology B S hS X.1).superset_covering ?_ hcover
+    refine (SmallEtale.topology B S hS X.obj).superset_covering ?_ hcover
     rintro Z r ⟨_, b, _, ⟨i⟩, rfl⟩
     exact ⟨⟨⟨i, V i⟩, b, q i, rfl⟩⟩
 
@@ -182,7 +182,7 @@ theorem isCoverDense_memberFunctor
 /-- The pairwise condition of Stacks 04W3 on a family of morphisms of the inverse images of two
 `𝒪_X`-modules along the members of a family: the canonical comparisons of Stacks 04W5 intertwine
 the members of the family on every pairwise fibre product. -/
-def IsPairwiseCompatible {M N : Modules.{u, u} B S hS X.1 X.2}
+def IsPairwiseCompatible {M N : Modules.{u, u} B S hS X.obj X.property}
     (w : ∀ i, (modulePullback B S hS (f i)).obj M ⟶ (modulePullback B S hS (f i)).obj N) :
     Prop :=
   ∀ i j, (modulePullback B S hS (pairFst B S hS Yi f i j)).map (w i) ≫
@@ -199,10 +199,10 @@ pairwise condition, which is the form in which a morphism of the canonical desce
 Stacks 04W5 is natural over the site of the charts of the members. -/
 theorem etaleForm_naturality_memberPair
     (hcomp : PairEtaleRestrictionComp B S hS Yi f hf)
-    {M N : Modules.{u, u} B S hS X.1 X.2}
+    {M N : Modules.{u, u} B S hS X.obj X.property}
     (w : ∀ i, (modulePullback B S hS (f i)).obj M ⟶ (modulePullback B S hS (f i)).obj N)
-    (hw : IsPairwiseCompatible B S hS Yi f w) (i j : I) (V : SmallEtale B S hS (Yi i).1)
-    (V' : SmallEtale B S hS (Yi j).1)
+    (hw : IsPairwiseCompatible B S hS Yi f w) (i j : I) (V : SmallEtale B S hS (Yi i).obj)
+    (V' : SmallEtale B S hS (Yi j).obj)
     (k : (smallEtalePostcomp B S hS (f j) (hf j)).obj V' ⟶
       (smallEtalePostcomp B S hS (f i) (hf i)).obj V)
     (m : M.val.obj (.op ((smallEtalePostcomp B S hS (f i) (hf i)).obj V))) :
@@ -214,34 +214,35 @@ theorem etaleForm_naturality_memberPair
 
 section CoverDense
 
-variable [(memberFunctor B S hS Yi f hf).IsCoverDense (SmallEtale.topology B S hS X.1)]
+variable [(memberFunctor B S hS Yi f hf).IsCoverDense (SmallEtale.topology B S hS X.obj)]
 
 /-- The structure sheaf of `X`, read on the charts of the members. -/
 abbrev memberRing : Sheaf (memberTopology B S hS Yi f hf) RingCat.{u} :=
   Stacks.DenseSubsiteModules.ringRestriction (memberTopology B S hS Yi f hf)
-    (SmallEtale.topology B S hS X.1) (memberFunctor B S hS Yi f hf)
-    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
+    (SmallEtale.topology B S hS X.obj) (memberFunctor B S hS Yi f hf)
+    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))
 
 /-- Restriction of `𝒪_X`-modules to the charts of the members.  It is fully faithful by the
 Comparison Lemma for sheaves of modules. -/
 abbrev memberRestriction :
-    Modules.{u, u} B S hS X.1 X.2 ⥤ SheafOfModules.{u} (memberRing B S hS Yi f hf) :=
+    Modules.{u, u} B S hS X.obj X.property ⥤ SheafOfModules.{u} (memberRing B S hS Yi f hf) :=
   Stacks.DenseSubsiteModules.moduleRestriction (memberTopology B S hS Yi f hf)
-    (SmallEtale.topology B S hS X.1) (memberFunctor B S hS Yi f hf)
-    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
+    (SmallEtale.topology B S hS X.obj) (memberFunctor B S hS Yi f hf)
+    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))
 
 /-- The identity, read as the morphism of presheaves of rings along which `𝒪_X`-modules are
 restricted to the charts of the members. -/
 abbrev memberRingMap :
     (memberRing B S hS Yi f hf).obj ⟶ (memberFunctor B S hS Yi f hf).op ⋙
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).obj :=
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O)).obj :=
   𝟙 ((memberRing B S hS Yi f hf).obj)
 
 /-- A section of the restriction of an `𝒪_X`-module to the site of the charts of the members,
 read as a section of the module itself over the induced chart of `X`.  The result type is
 ascribed because the structure ring of a chart of a member is the structure ring of the induced
 chart of `X` definitionally but not syntactically. -/
-def memberSect {M : Modules.{u, u} B S hS X.1 X.2} (p : (MemberSite B S hS Yi f hf)ᵒᵖ)
+def memberSect {M : Modules.{u, u} B S hS X.obj X.property} (p : (MemberSite B S hS Yi f hf)ᵒᵖ)
     (m : ((memberRestriction B S hS Yi f hf).obj M).val.obj p) :
     M.val.obj (Opposite.op ((smallEtalePostcomp B S hS (f p.unop.1) (hf p.unop.1)).obj
       p.unop.2)) :=
@@ -249,7 +250,7 @@ def memberSect {M : Modules.{u, u} B S hS X.1 X.2} (p : (MemberSite B S hS Yi f 
 
 /-- Reading a section of the restriction to the site of the charts of the members as a section
 over the induced chart of `X` does not change it. -/
-theorem memberSect_eq {M : Modules.{u, u} B S hS X.1 X.2}
+theorem memberSect_eq {M : Modules.{u, u} B S hS X.obj X.property}
     (p : (MemberSite B S hS Yi f hf)ᵒᵖ)
     (m : ((memberRestriction B S hS Yi f hf).obj M).val.obj p) :
     memberSect B S hS Yi f hf p m = m :=
@@ -266,39 +267,42 @@ def memberHom {p q : MemberSite B S hS Yi f hf} (k : p ⟶ q) :
 /-- The étale form of a member of a family of morphisms of the inverse images, read on sections
 over a chart of that member as a map of the sections of the two modules over the induced chart
 of `X`. -/
-def memberChartForm {M N : Modules.{u, u} B S hS X.1 X.2}
+def memberChartForm {M N : Modules.{u, u} B S hS X.obj X.property}
     (w : ∀ i, (modulePullback B S hS (f i)).obj M ⟶ (modulePullback B S hS (f i)).obj N)
-    (i : I) (V : SmallEtale B S hS (Yi i).1) :
+    (i : I) (V : SmallEtale B S hS (Yi i).obj) :
     M.val.obj (Opposite.op ((smallEtalePostcomp B S hS (f i) (hf i)).obj V)) ⟶
       N.val.obj (Opposite.op ((smallEtalePostcomp B S hS (f i) (hf i)).obj V)) :=
   etaleModulePullbackHomApp B S hS (f i) (hf i) (etaleForm B S hS (f i) (hf i) (w i)) V
 
+omit [(memberFunctor B S hS Yi f hf).IsCoverDense (SmallEtale.topology B S hS X.obj)] in
 /-- `AlgebraicGeometry.Space.QuasiCoherentDescent.memberChartForm` is the étale form read on
 sections over the chart. -/
-theorem memberChartForm_eq {M N : Modules.{u, u} B S hS X.1 X.2}
+theorem memberChartForm_eq {M N : Modules.{u, u} B S hS X.obj X.property}
     (w : ∀ i, (modulePullback B S hS (f i)).obj M ⟶ (modulePullback B S hS (f i)).obj N)
-    (i : I) (V : SmallEtale B S hS (Yi i).1) :
+    (i : I) (V : SmallEtale B S hS (Yi i).obj) :
     memberChartForm B S hS Yi f hf w i V =
       (etaleForm B S hS (f i) (hf i) (w i)).val.app (.op V) :=
   etaleModulePullbackHomApp_eq B S hS (f i) (hf i) (etaleForm B S hS (f i) (hf i) (w i)) V
 
+omit [(memberFunctor B S hS Yi f hf).IsCoverDense (SmallEtale.topology B S hS X.obj)] in
 /-- `AlgebraicGeometry.Space.QuasiCoherentDescent.memberChartForm` on a section. -/
-theorem memberChartForm_apply {M N : Modules.{u, u} B S hS X.1 X.2}
+theorem memberChartForm_apply {M N : Modules.{u, u} B S hS X.obj X.property}
     (w : ∀ i, (modulePullback B S hS (f i)).obj M ⟶ (modulePullback B S hS (f i)).obj N)
-    (i : I) (V : SmallEtale B S hS (Yi i).1)
+    (i : I) (V : SmallEtale B S hS (Yi i).obj)
     (t : M.val.obj (Opposite.op ((smallEtalePostcomp B S hS (f i) (hf i)).obj V))) :
     memberChartForm B S hS Yi f hf w i V t =
       (etaleForm B S hS (f i) (hf i) (w i)).val.app (.op V) t :=
   etaleModulePullbackHomApp_apply B S hS (f i) (hf i)
     (etaleForm B S hS (f i) (hf i) (w i)) V t
 
+omit [(memberFunctor B S hS Yi f hf).IsCoverDense (SmallEtale.topology B S hS X.obj)] in
 /-- **The pairwise condition of a family of morphisms of the inverse images, read as naturality
 of the readings of their étale forms on the charts of the members.** -/
 theorem memberChartForm_naturality (hcomp : PairEtaleRestrictionComp B S hS Yi f hf)
-    {M N : Modules.{u, u} B S hS X.1 X.2}
+    {M N : Modules.{u, u} B S hS X.obj X.property}
     (w : ∀ i, (modulePullback B S hS (f i)).obj M ⟶ (modulePullback B S hS (f i)).obj N)
-    (hw : IsPairwiseCompatible B S hS Yi f w) (i j : I) (V : SmallEtale B S hS (Yi i).1)
-    (V' : SmallEtale B S hS (Yi j).1)
+    (hw : IsPairwiseCompatible B S hS Yi f w) (i j : I) (V : SmallEtale B S hS (Yi i).obj)
+    (V' : SmallEtale B S hS (Yi j).obj)
     (k : (smallEtalePostcomp B S hS (f j) (hf j)).obj V' ⟶
       (smallEtalePostcomp B S hS (f i) (hf i)).obj V)
     (t : M.val.obj (Opposite.op ((smallEtalePostcomp B S hS (f i) (hf i)).obj V))) :
@@ -312,7 +316,7 @@ theorem memberChartForm_naturality (hcomp : PairEtaleRestrictionComp B S hS Yi f
 /-- The étale form of a member of a family of morphisms of the inverse images, read on sections
 over a chart of that member: a linear map of the sections of the two restrictions of the modules
 to the site of the charts of the members. -/
-def memberFormApp {M N : Modules.{u, u} B S hS X.1 X.2}
+def memberFormApp {M N : Modules.{u, u} B S hS X.obj X.property}
     (w : ∀ i, (modulePullback B S hS (f i)).obj M ⟶ (modulePullback B S hS (f i)).obj N)
     (p : (MemberSite B S hS Yi f hf)ᵒᵖ) :
     ((memberRestriction B S hS Yi f hf).obj M).val.obj p ⟶
@@ -320,7 +324,7 @@ def memberFormApp {M N : Modules.{u, u} B S hS X.1 X.2}
   memberChartForm B S hS Yi f hf w p.unop.1 p.unop.2
 
 /-- `AlgebraicGeometry.Space.QuasiCoherentDescent.memberFormApp` on a section. -/
-theorem memberFormApp_apply {M N : Modules.{u, u} B S hS X.1 X.2}
+theorem memberFormApp_apply {M N : Modules.{u, u} B S hS X.obj X.property}
     (w : ∀ i, (modulePullback B S hS (f i)).obj M ⟶ (modulePullback B S hS (f i)).obj N)
     (p : (MemberSite B S hS Yi f hf)ᵒᵖ)
     (z : ((memberRestriction B S hS Yi f hf).obj M).val.obj p) :
@@ -331,8 +335,9 @@ theorem memberFormApp_apply {M N : Modules.{u, u} B S hS X.1 X.2}
 /-- **The restriction of a morphism of `𝒪_X`-modules to the site of the charts of the members
 is, at a pair of a member of the family and a chart of that member, its étale restriction to
 that member read on sections over the chart.** -/
-theorem memberRestriction_map_val_app {M N : Modules.{u, u} B S hS X.1 X.2} (φ : M ⟶ N) (i : I)
-    (V : SmallEtale B S hS (Yi i).1) :
+theorem memberRestriction_map_val_app {M N : Modules.{u, u} B S hS X.obj X.property} (φ : M ⟶
+    N) (i : I)
+    (V : SmallEtale B S hS (Yi i).obj) :
     ((memberRestriction B S hS Yi f hf).map φ).val.app
         (.op (memberPair B S hS Yi f hf i V)) =
       ((etaleModulePullback.{u, u} B S hS (f i) (hf i)).map φ).val.app (.op V) :=
@@ -340,6 +345,7 @@ theorem memberRestriction_map_val_app {M N : Modules.{u, u} B S hS X.1 X.2} (φ 
 
 /-! ### A pairwise compatible family as a morphism of the restrictions -/
 
+omit [(memberFunctor B S hS Yi f hf).IsCoverDense (SmallEtale.topology B S hS X.obj)] in
 /-- **The pairwise condition of a family of morphisms of the inverse images, read as the
 commuting naturality square of the readings of their étale forms over two charts of two members
 of the family.**  This is
@@ -347,21 +353,21 @@ of the family.**  This is
 morphisms of the modules of sections, which is the shape
 `Stacks.DenseSubsiteModules.moduleRestrictionHom` consumes. -/
 theorem memberChartForm_naturality_hom
-    {M N : Modules.{u, u} B S hS X.1 X.2}
+    {M N : Modules.{u, u} B S hS X.obj X.property}
     (w : ∀ i, (modulePullback B S hS (f i)).obj M ⟶ (modulePullback B S hS (f i)).obj N)
-    (hnat : ∀ (i j : I) (V : SmallEtale B S hS (Yi i).1) (V' : SmallEtale B S hS (Yi j).1)
+    (hnat : ∀ (i j : I) (V : SmallEtale B S hS (Yi i).obj) (V' : SmallEtale B S hS (Yi j).obj)
         (k : (smallEtalePostcomp B S hS (f j) (hf j)).obj V' ⟶
           (smallEtalePostcomp B S hS (f i) (hf i)).obj V)
         (t : M.val.obj (Opposite.op ((smallEtalePostcomp B S hS (f i) (hf i)).obj V))),
       memberChartForm B S hS Yi f hf w j V' (M.val.map k.op t) =
         N.val.map k.op (memberChartForm B S hS Yi f hf w i V t))
-    (i j : I) (V : SmallEtale B S hS (Yi i).1)
-    (V' : SmallEtale B S hS (Yi j).1)
+    (i j : I) (V : SmallEtale B S hS (Yi i).obj)
+    (V' : SmallEtale B S hS (Yi j).obj)
     (k : (smallEtalePostcomp B S hS (f j) (hf j)).obj V' ⟶
       (smallEtalePostcomp B S hS (f i) (hf i)).obj V) :
     M.val.map k.op ≫ (ModuleCat.restrictScalars
           (((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS X.1 X.2).O)).obj.map k.op).hom).map
+            (smallEtaleRingedSite B S hS X.obj X.property).O)).obj.map k.op).hom).map
         (memberChartForm B S hS Yi f hf w j V') =
       memberChartForm B S hS Yi f hf w i V ≫ N.val.map k.op :=
   PresheafOfModules.naturality_of_apply M.val N.val k.op
@@ -374,9 +380,9 @@ readings of the étale forms of the members of the family are natural across the
 members by `AlgebraicGeometry.Space.QuasiCoherentDescent.memberChartForm_naturality`, which is
 the pairwise condition of Stacks 04W3. -/
 def memberForm
-    {M N : Modules.{u, u} B S hS X.1 X.2}
+    {M N : Modules.{u, u} B S hS X.obj X.property}
     (w : ∀ i, (modulePullback B S hS (f i)).obj M ⟶ (modulePullback B S hS (f i)).obj N)
-    (hnat : ∀ (i j : I) (V : SmallEtale B S hS (Yi i).1) (V' : SmallEtale B S hS (Yi j).1)
+    (hnat : ∀ (i j : I) (V : SmallEtale B S hS (Yi i).obj) (V' : SmallEtale B S hS (Yi j).obj)
         (k : (smallEtalePostcomp B S hS (f j) (hf j)).obj V' ⟶
           (smallEtalePostcomp B S hS (f i) (hf i)).obj V)
         (t : M.val.obj (Opposite.op ((smallEtalePostcomp B S hS (f i) (hf i)).obj V))),
@@ -384,8 +390,8 @@ def memberForm
         N.val.map k.op (memberChartForm B S hS Yi f hf w i V t)) :
     (memberRestriction B S hS Yi f hf).obj M ⟶ (memberRestriction B S hS Yi f hf).obj N :=
   Stacks.DenseSubsiteModules.moduleRestrictionHom (memberTopology B S hS Yi f hf)
-    (SmallEtale.topology B S hS X.1) (memberFunctor B S hS Yi f hf)
-    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)) M N
+    (SmallEtale.topology B S hS X.obj) (memberFunctor B S hS Yi f hf)
+    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)) M N
     (memberFormApp B S hS Yi f hf w)
     fun p q g => memberChartForm_naturality_hom B S hS Yi f hf w hnat p.unop.1 q.unop.1
       p.unop.2 q.unop.2 ((memberFunctor B S hS Yi f hf).map g.unop)
@@ -394,9 +400,9 @@ def memberForm
 a member of the family and a chart of that member, the reading of the étale form of that
 member. -/
 theorem memberForm_val_app
-    {M N : Modules.{u, u} B S hS X.1 X.2}
+    {M N : Modules.{u, u} B S hS X.obj X.property}
     (w : ∀ i, (modulePullback B S hS (f i)).obj M ⟶ (modulePullback B S hS (f i)).obj N)
-    (hnat : ∀ (i j : I) (V : SmallEtale B S hS (Yi i).1) (V' : SmallEtale B S hS (Yi j).1)
+    (hnat : ∀ (i j : I) (V : SmallEtale B S hS (Yi i).obj) (V' : SmallEtale B S hS (Yi j).obj)
         (k : (smallEtalePostcomp B S hS (f j) (hf j)).obj V' ⟶
           (smallEtalePostcomp B S hS (f i) (hf i)).obj V)
         (t : M.val.obj (Opposite.op ((smallEtalePostcomp B S hS (f i) (hf i)).obj V))),
@@ -409,9 +415,9 @@ theorem memberForm_val_app
 /-- `AlgebraicGeometry.Space.QuasiCoherentDescent.memberFormApp` at a pair of a member of the
 family and a chart of that member is the reading of the étale form of that member over the
 chart. -/
-theorem memberFormApp_memberPair {M N : Modules.{u, u} B S hS X.1 X.2}
+theorem memberFormApp_memberPair {M N : Modules.{u, u} B S hS X.obj X.property}
     (w : ∀ i, (modulePullback B S hS (f i)).obj M ⟶ (modulePullback B S hS (f i)).obj N)
-    (i : I) (V : SmallEtale B S hS (Yi i).1) :
+    (i : I) (V : SmallEtale B S hS (Yi i).obj) :
     memberFormApp B S hS Yi f hf w (.op (memberPair B S hS Yi f hf i V)) =
       memberChartForm B S hS Yi f hf w i V :=
   rfl
@@ -419,9 +425,9 @@ theorem memberFormApp_memberPair {M N : Modules.{u, u} B S hS X.1 X.2}
 /-- **A morphism of `𝒪_X`-modules restricting to the morphism attached to a pairwise compatible
 family has the members of that family as its étale forms.** -/
 theorem etaleModulePullback_map_eq_etaleForm
-    {M N : Modules.{u, u} B S hS X.1 X.2}
+    {M N : Modules.{u, u} B S hS X.obj X.property}
     (w : ∀ i, (modulePullback B S hS (f i)).obj M ⟶ (modulePullback B S hS (f i)).obj N)
-    (hnat : ∀ (i j : I) (V : SmallEtale B S hS (Yi i).1) (V' : SmallEtale B S hS (Yi j).1)
+    (hnat : ∀ (i j : I) (V : SmallEtale B S hS (Yi i).obj) (V' : SmallEtale B S hS (Yi j).obj)
         (k : (smallEtalePostcomp B S hS (f j) (hf j)).obj V' ⟶
           (smallEtalePostcomp B S hS (f i) (hf i)).obj V)
         (t : M.val.obj (Opposite.op ((smallEtalePostcomp B S hS (f i) (hf i)).obj V))),
@@ -445,8 +451,8 @@ theorem etaleModulePullback_map_eq_etaleForm
 Comparison Lemma for sheaves of modules. -/
 theorem full_memberRestriction : (memberRestriction B S hS Yi f hf).Full :=
   Stacks.DenseSubsiteModules.full_moduleRestriction (memberTopology B S hS Yi f hf)
-    (SmallEtale.topology B S hS X.1) (memberFunctor B S hS Yi f hf)
-    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
+    (SmallEtale.topology B S hS X.obj) (memberFunctor B S hS Yi f hf)
+    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))
 
 end CoverDense
 
@@ -459,10 +465,10 @@ This is the fullness half of Stacks 04W6, read on modules: the charts of the mem
 covering are cover dense in the small étale site of `X`, so the family, being natural across
 those charts, is the restriction of a morphism of `𝒪_X`-modules by the Comparison Lemma. -/
 theorem exists_modulePullback_map_eq_of_naturality
-    (hcov : IsEtaleCovering B S hS (fun i => (Yi i).1) (fun i => (f i).hom))
-    {M N : Modules.{u, u} B S hS X.1 X.2}
+    (hcov : IsEtaleCovering B S hS (fun i => (Yi i).obj) (fun i => (f i).hom))
+    {M N : Modules.{u, u} B S hS X.obj X.property}
     (w : ∀ i, (modulePullback B S hS (f i)).obj M ⟶ (modulePullback B S hS (f i)).obj N)
-    (hnat : ∀ (i j : I) (V : SmallEtale B S hS (Yi i).1) (V' : SmallEtale B S hS (Yi j).1)
+    (hnat : ∀ (i j : I) (V : SmallEtale B S hS (Yi i).obj) (V' : SmallEtale B S hS (Yi j).obj)
         (k : (smallEtalePostcomp B S hS (f j) (hf j)).obj V' ⟶
           (smallEtalePostcomp B S hS (f i) (hf i)).obj V)
         (t : M.val.obj (Opposite.op ((smallEtalePostcomp B S hS (f i) (hf i)).obj V))),
@@ -484,8 +490,8 @@ is the naturality above, by
 `AlgebraicGeometry.Space.QuasiCoherentDescent.memberChartForm_naturality`, which is where the
 compatibility of the comparison of Stacks 03LU with étale restriction is used. -/
 theorem exists_modulePullback_map_eq (hcomp : PairEtaleRestrictionComp B S hS Yi f hf)
-    (hcov : IsEtaleCovering B S hS (fun i => (Yi i).1) (fun i => (f i).hom))
-    {M N : Modules.{u, u} B S hS X.1 X.2}
+    (hcov : IsEtaleCovering B S hS (fun i => (Yi i).obj) (fun i => (f i).hom))
+    {M N : Modules.{u, u} B S hS X.obj X.property}
     (w : ∀ i, (modulePullback B S hS (f i)).obj M ⟶ (modulePullback B S hS (f i)).obj N)
     (hw : IsPairwiseCompatible B S hS Yi f w) :
     ∃ φ : M ⟶ N, ∀ i, (modulePullback B S hS (f i)).map φ = w i := by
@@ -495,7 +501,7 @@ theorem exists_modulePullback_map_eq (hcomp : PairEtaleRestrictionComp B S hS Yi
 
 /-- The components of a morphism of two canonical descent data of an étale family satisfy the
 pairwise condition of Stacks 04W3. -/
-theorem isPairwiseCompatible_of_descentHom {M N : Modules.{u, u} B S hS X.1 X.2}
+theorem isPairwiseCompatible_of_descentHom {M N : Modules.{u, u} B S hS X.obj X.property}
     (hM : M.IsQuasicoherentOnSite) (hN : N.IsQuasicoherentOnSite)
     (θ : etaleCanonicalDescentDatum B S hS Yi f hf M hM ⟶
       etaleCanonicalDescentDatum B S hS Yi f hf N hN) :
@@ -506,8 +512,8 @@ theorem isPairwiseCompatible_of_descentHom {M N : Modules.{u, u} B S hS X.1 X.2}
 morphism of the two quasi-coherent `𝒪_X`-modules.** -/
 theorem exists_modulePullback_map_eq_descentHom
     (hcomp : PairEtaleRestrictionComp B S hS Yi f hf)
-    (hcov : IsEtaleCovering B S hS (fun i => (Yi i).1) (fun i => (f i).hom))
-    {M N : Modules.{u, u} B S hS X.1 X.2} (hM : M.IsQuasicoherentOnSite)
+    (hcov : IsEtaleCovering B S hS (fun i => (Yi i).obj) (fun i => (f i).hom))
+    {M N : Modules.{u, u} B S hS X.obj X.property} (hM : M.IsQuasicoherentOnSite)
     (hN : N.IsQuasicoherentOnSite)
     (θ : etaleCanonicalDescentDatum B S hS Yi f hf M hM ⟶
       etaleCanonicalDescentDatum B S hS Yi f hf N hN) :
@@ -519,7 +525,7 @@ theorem exists_modulePullback_map_eq_descentHom
 fullness half of Stacks 04W6. -/
 theorem full_etaleCanonicalDescentFunctor_of_isEtaleCovering
     (hcomp : PairEtaleRestrictionComp B S hS Yi f hf)
-    (hcov : IsEtaleCovering B S hS (fun i => (Yi i).1) (fun i => (f i).hom)) :
+    (hcov : IsEtaleCovering B S hS (fun i => (Yi i).obj) (fun i => (f i).hom)) :
     (etaleCanonicalDescentFunctor B S hS Yi f hf).Full where
   map_surjective {M N} θ := by
     obtain ⟨φ, hφ⟩ := exists_modulePullback_map_eq_descentHom B S hS Yi f hf hcomp hcov
@@ -530,18 +536,18 @@ theorem full_etaleCanonicalDescentFunctor_of_isEtaleCovering
 Zariski covering being an étale covering by Stacks 0DF1. -/
 theorem full_etaleCanonicalDescentFunctor_of_isZariskiCovering
     (hcomp : ModulePullbackCompIsoEtaleRestriction B S hS)
-    (hcov : IsZariskiCovering B S hS I (fun i => (Yi i).1) (fun i => (f i).hom)) :
+    (hcov : IsZariskiCovering B S hS I (fun i => (Yi i).obj) (fun i => (f i).hom)) :
     (etaleCanonicalDescentFunctor B S hS Yi f hf).Full :=
   full_etaleCanonicalDescentFunctor_of_isEtaleCovering B S hS Yi f hf
     (hcomp.toPair B S hS Yi f hf)
-    (isEtaleCovering_of_isZariskiCovering B S hS X.2 (fun i => (Yi i).2) hcov)
+    (isEtaleCovering_of_isZariskiCovering B S hS X.property (fun i => (Yi i).property) hcov)
 
 /-- **The canonical descent functor of a Zariski covering of an algebraic space is fully
 faithful.** Faithfulness is `faithful_etaleCanonicalDescentFunctor_of_isZariskiCovering` and
 fullness is `full_etaleCanonicalDescentFunctor_of_isZariskiCovering`. -/
 def fullyFaithfulEtaleCanonicalDescentFunctorOfIsZariskiCovering
     (hcomp : ModulePullbackCompIsoEtaleRestriction B S hS)
-    (hcov : IsZariskiCovering B S hS I (fun i => (Yi i).1) (fun i => (f i).hom)) :
+    (hcov : IsZariskiCovering B S hS I (fun i => (Yi i).obj) (fun i => (f i).hom)) :
     (etaleCanonicalDescentFunctor B S hS Yi f hf).FullyFaithful :=
   haveI := faithful_etaleCanonicalDescentFunctor_of_isZariskiCovering B S hS Yi f hf hcov
   haveI := full_etaleCanonicalDescentFunctor_of_isZariskiCovering B S hS Yi f hf hcomp hcov

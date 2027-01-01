@@ -144,13 +144,8 @@ variable [HasSheafify J (Type v)]
 the arbitrary-index statement: Mathlib's `CategoryTheory.FinitaryExtensive` covers only finite
 coproducts, while `K.I` is an arbitrary type. -/
 theorem isVanKampenColimit_sheafComponentCocone :
-    IsVanKampenColimit (sheafComponentCocone J K) := by
-  let H : K.I → Sheaf J (Type v) :=
-    fun i => (presheafToSheaf J (Type v)).obj (yoneda.obj (K.obj i))
-  have hd := isColimitSheafComponentCocone J K
-  exact (isVanKampenColimit_sheafCoproduct J H).of_iso
-    (Cocone.ext ((coproductIsCoproduct' (Discrete.functor H)).coconePointUniqueUpToIso hd)
-      (IsColimit.comp_coconePointUniqueUpToIso_hom (coproductIsCoproduct' (Discrete.functor H)) hd))
+    IsVanKampenColimit (sheafComponentCocone J K) :=
+  isVanKampenColimit_sheafCoproduct J (isColimitSheafComponentCocone J K)
 
 /-- Assembling a family of sheaves over the sheafified components is the general assembling
 functor of a van Kampen coproduct, for the cocone `sheafComponentCocone`. -/

@@ -27,6 +27,10 @@ The sheaf is the colimit of its subsheaves `F[n!]` (`Stacks.Torsion.isIso_torsio
 and is finitely presentable, so its identity factors through one of them; `n!` then kills it.
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -67,8 +71,8 @@ theorem isFinitelyPresentable_of_isConstructibleEtaleSheafIn [CompactSpace X]
     [QuasiSeparatedSpace X] {B : BigEtaleSite.{u}} {hX : B.Contains X}
     {F : Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1}}
     (hF : IsConstructibleEtaleSheafIn B hX F) : IsFinitelyPresentable.{u + 1} F := by
-  have : CompactSpace (B.obj X hX).1 := ‹CompactSpace X›
-  have : QuasiSeparatedSpace (B.obj X hX).1 := ‹QuasiSeparatedSpace X›
+  have : CompactSpace (B.obj X hX).obj := ‹CompactSpace X›
+  have : QuasiSeparatedSpace (B.obj X hX).obj := ‹QuasiSeparatedSpace X›
   have : IsFinitelyPresentable.{u + 1} ((toBoundedSiteAb B hX).obj F) :=
     isFinitelyPresentable_of_isConstructibleAbelianSheaf B (B.obj X hX)
       (hasFiniteShriekPresentation_of_isConstructibleModuleSheaf_int B (B.obj X hX)) _ hF

@@ -163,6 +163,9 @@ condition and the inverse limit — and in making `hML` available at all.
 * [Stacks Project, Tag 08DX](https://stacks.math.columbia.edu/tag/08DX)
 -/
 
+attribute [local instance]
+  Stacks.Algebraization.isRightAdjoint_ι_isDerivedComplete_idealSheafSiteSubmodule
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -273,7 +276,8 @@ public theorem isDerivedLimitWithProjections_map_rightDerivedFunctor
   have hfst : RF.map (Pi.lift π) ≫ piComparison RF (fun n : ℕ ↦ T.obj ⟨n⟩) =
       Pi.lift fun n : ℕ ↦ RF.map (π n) := by
     refine Pi.hom_ext _ _ fun n ↦ ?_
-    rw [Category.assoc, piComparison_comp_π, ← RF.map_comp, Pi.lift_π, Pi.lift_π]
+    rw [Category.assoc, piComparison_comp_π, ← RF.map_comp]
+    simp
   exact ⟨h, δ', hfst ▸ hT'⟩
 
 end RightDerived
@@ -456,11 +460,12 @@ public theorem isIso_whiskerLeft_hypercohomologyEdge_of_isAffineOpen
       ((DerivedCategory.homologyFunctor X.Modules p).obj (T.obj n)).IsQuasicoherent)
     (U : X.affineOpens) (q : ℤ) :
     IsIso (Functor.whiskerLeft T
-      (hypercohomologyEdge (structureSheafRing X.toRingedSpace) U.1 q)) :=
+      (hypercohomologyEdge (structureSheafRing X.toRingedSpace) U.val q)) :=
   (NatTrans.isIso_iff_isIso_app _).2 fun n ↦
     Stacks.Cohomology.AcyclicOpen.isIso_hypercohomologyEdge_app_of_isBasis X.toRingedSpace
       (T.obj n) X.affineOpens X.isBasis_affineOpens
-      (isZero_rightDerived_evaluation_homology_of_isQuasicoherent X (T.obj n) (hqc n)) U.1 U.2 q
+      (isZero_rightDerived_evaluation_homology_of_isQuasicoherent X (T.obj n)
+          (hqc n)) U.val U.property q
 
 /-- **The tower `n ↦ H^q(U, Tₙ)` of hypercohomology modules over an affine open is the tower
 `n ↦ Γ(U, H^q(Tₙ))` of sections of the cohomology sheaves**, through the edge morphism. This is
@@ -473,14 +478,14 @@ public def homologyDerivedSectionsTowerIsoOfIsAffineOpen (T : ℕᵒᵖ ⥤ Deri
     (hqc : ∀ (n : ℕᵒᵖ) (p : ℤ),
       ((DerivedCategory.homologyFunctor X.Modules p).obj (T.obj n)).IsQuasicoherent)
     (U : X.affineOpens) (q : ℤ) :
-    T ⋙ derivedSections (structureSheafRing X.toRingedSpace) U.1 ⋙
+    T ⋙ derivedSections (structureSheafRing X.toRingedSpace) U.val ⋙
         DerivedCategory.homologyFunctor
-          (ModuleCat.{u} ((structureSheafRing X.toRingedSpace).obj.obj (op U.1))) q ≅
+          (ModuleCat.{u} ((structureSheafRing X.toRingedSpace).obj.obj (op U.val))) q ≅
       T ⋙ DerivedCategory.homologyFunctor
           (SheafOfModules.{u} (structureSheafRing X.toRingedSpace)) q ⋙
-        _root_.SheafOfModules.evaluation (structureSheafRing X.toRingedSpace) (op U.1) :=
+        _root_.SheafOfModules.evaluation (structureSheafRing X.toRingedSpace) (op U.val) :=
   @asIso _ _ _ _ (Functor.whiskerLeft T
-      (hypercohomologyEdge (structureSheafRing X.toRingedSpace) U.1 q))
+      (hypercohomologyEdge (structureSheafRing X.toRingedSpace) U.val q))
     (isIso_whiskerLeft_hypercohomologyEdge_of_isAffineOpen T hqc U q)
 
 /-- The components of `Stacks.Algebraization.homologyDerivedSectionsTowerIsoOfIsAffineOpen` are
@@ -491,7 +496,7 @@ public theorem homologyDerivedSectionsTowerIsoOfIsAffineOpen_hom_app
       ((DerivedCategory.homologyFunctor X.Modules p).obj (T.obj n)).IsQuasicoherent)
     (U : X.affineOpens) (q : ℤ) (n : ℕᵒᵖ) :
     (homologyDerivedSectionsTowerIsoOfIsAffineOpen T hqc U q).hom.app n =
-      (hypercohomologyEdge (structureSheafRing X.toRingedSpace) U.1 q).app (T.obj n) :=
+      (hypercohomologyEdge (structureSheafRing X.toRingedSpace) U.val q).app (T.obj n) :=
   rfl
 
 /-- **Mittag-Leffler for the tower of cohomology sheaves read on an affine open gives
@@ -504,9 +509,9 @@ public theorem isMittagLefflerCategorical_homology_derivedSections_of_isAffineOp
       ((DerivedCategory.homologyFunctor X.Modules p).obj (T.obj n)).IsQuasicoherent)
     (U : X.affineOpens) (q : ℤ)
     (hML : IsMittagLefflerCategorical (T ⋙ DerivedCategory.homologyFunctor X.Modules q ⋙
-      _root_.SheafOfModules.evaluation (structureSheafRing X.toRingedSpace) (op U.1))) :
-    IsMittagLefflerCategorical ((T ⋙ derivedSections (structureSheafRing X.toRingedSpace) U.1) ⋙
-      DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.1)) q) :=
+      _root_.SheafOfModules.evaluation (structureSheafRing X.toRingedSpace) (op U.val))) :
+    IsMittagLefflerCategorical ((T ⋙ derivedSections (structureSheafRing X.toRingedSpace) U.val) ⋙
+      DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.val)) q) :=
   IsMittagLefflerCategorical.of_natIso
     (homologyDerivedSectionsTowerIsoOfIsAffineOpen T hqc U q) hML
 
@@ -535,18 +540,18 @@ public theorem exists_isIso_comp_limit_sections_homology_of_isAffineOpen
     (U : X.affineOpens) (q : ℤ)
     (hML : IsMittagLefflerCategorical (T ⋙
       DerivedCategory.homologyFunctor X.Modules (q - 1) ⋙
-        _root_.SheafOfModules.evaluation (structureSheafRing X.toRingedSpace) (op U.1))) :
-    ∃ c : (DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.1)) q).obj
-          ((derivedSections (structureSheafRing X.toRingedSpace) U.1).obj L) ⟶
+        _root_.SheafOfModules.evaluation (structureSheafRing X.toRingedSpace) (op U.val))) :
+    ∃ c : (DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.val)) q).obj
+          ((derivedSections (structureSheafRing X.toRingedSpace) U.val).obj L) ⟶
         limit (T ⋙ DerivedCategory.homologyFunctor X.Modules q ⋙
-          _root_.SheafOfModules.evaluation (structureSheafRing X.toRingedSpace) (op U.1)),
+          _root_.SheafOfModules.evaluation (structureSheafRing X.toRingedSpace) (op U.val)),
       IsIso c ∧ ∀ n : ℕ,
         c ≫ limit.π (T ⋙ DerivedCategory.homologyFunctor X.Modules q ⋙
-            _root_.SheafOfModules.evaluation (structureSheafRing X.toRingedSpace) (op U.1))
+            _root_.SheafOfModules.evaluation (structureSheafRing X.toRingedSpace) (op U.val))
             (op n) =
-          (hypercohomologyEdge (structureSheafRing X.toRingedSpace) U.1 q).app L ≫
+          (hypercohomologyEdge (structureSheafRing X.toRingedSpace) U.val q).app L ≫
             (_root_.SheafOfModules.evaluation (structureSheafRing X.toRingedSpace)
-              (op U.1)).map ((DerivedCategory.homologyFunctor X.Modules q).map (π n)) := by
+              (op U.val)).map ((DerivedCategory.homologyFunctor X.Modules q).map (π n)) := by
   obtain ⟨c₀, hiso, hc₀⟩ := exists_isIso_comp_limit_homology_derivedSections U T L π hL q
     (isMittagLefflerCategorical_homology_derivedSections_of_isAffineOpen T hqc U (q - 1) hML)
   refine ⟨c₀ ≫ (HasLimit.isoOfNatIso
@@ -560,7 +565,7 @@ public theorem exists_isIso_comp_limit_sections_homology_of_isAffineOpen
   refine Eq.trans (eq_whisker (hc₀ n) _) ?_
   refine Eq.trans (whisker_eq _
     (homologyDerivedSectionsTowerIsoOfIsAffineOpen_hom_app T hqc U q (op n))) ?_
-  exact (hypercohomologyEdge (structureSheafRing X.toRingedSpace) U.1 q).naturality (π n)
+  exact (hypercohomologyEdge (structureSheafRing X.toRingedSpace) U.val q).naturality (π n)
 
 end AffineEdge
 
@@ -729,24 +734,24 @@ public theorem exists_isIso_comp_limit_sections_homology_adicReductionTower_of_i
     (hML : IsMittagLefflerCategorical
       (adicReductionTower (opensRingedSite X.sheaf) (idealSheafSiteSubmodule 𝓘) K ⋙
         DerivedCategory.homologyFunctor X.Modules (q - 1) ⋙
-          _root_.SheafOfModules.evaluation (structureSheafRing X.toRingedSpace) (op V.1))) :
-    ∃ c : (DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, V.1)) q).obj
-          ((derivedSections (structureSheafRing X.toRingedSpace) V.1).obj
+          _root_.SheafOfModules.evaluation (structureSheafRing X.toRingedSpace) (op V.val))) :
+    ∃ c : (DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, V.val)) q).obj
+          ((derivedSections (structureSheafRing X.toRingedSpace) V.val).obj
             ((derivedCompletion (opensRingedSite X.sheaf) (idealSheafSiteSubmodule 𝓘)).obj K)) ⟶
         limit (adicReductionTower (opensRingedSite X.sheaf) (idealSheafSiteSubmodule 𝓘) K ⋙
           DerivedCategory.homologyFunctor X.Modules q ⋙
-            _root_.SheafOfModules.evaluation (structureSheafRing X.toRingedSpace) (op V.1)),
+            _root_.SheafOfModules.evaluation (structureSheafRing X.toRingedSpace) (op V.val)),
       IsIso c ∧ ∀ n : ℕ,
         c ≫ limit.π (adicReductionTower (opensRingedSite X.sheaf)
               (idealSheafSiteSubmodule 𝓘) K ⋙
             DerivedCategory.homologyFunctor X.Modules q ⋙
-              _root_.SheafOfModules.evaluation (structureSheafRing X.toRingedSpace) (op V.1))
+              _root_.SheafOfModules.evaluation (structureSheafRing X.toRingedSpace) (op V.val))
             (op n) =
-          (hypercohomologyEdge (structureSheafRing X.toRingedSpace) V.1 q).app
+          (hypercohomologyEdge (structureSheafRing X.toRingedSpace) V.val q).app
               ((derivedCompletion (opensRingedSite X.sheaf)
                 (idealSheafSiteSubmodule 𝓘)).obj K) ≫
             (_root_.SheafOfModules.evaluation (structureSheafRing X.toRingedSpace)
-              (op V.1)).map ((DerivedCategory.homologyFunctor X.Modules q).map
+              (op V.val)).map ((DerivedCategory.homologyFunctor X.Modules q).map
                 (derivedCompletionAdicFactor (opensRingedSite X.sheaf)
                   (idealSheafSiteSubmodule 𝓘) K (n + 1))) :=
   exists_isIso_comp_limit_sections_homology_of_isAffineOpen _ _ _ hlim hqc V q hML

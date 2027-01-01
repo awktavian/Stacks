@@ -108,9 +108,9 @@ private theorem finrank_directSum_of_subsingleton_notMem
     (s : Finset ι) (hs : ∀ i ∉ s, Subsingleton (M i)) :
     Module.finrank F (DirectSum ι M) = ∑ i ∈ s, Module.finrank F (M i) := by
   classical
-  set N : {x // x ∈ s} → Type v := fun j => M j.1
+  set N : {x // x ∈ s} → Type v := fun j => M j.val
   let g : (DirectSum {x // x ∈ s} N) →ₗ[F] (DirectSum ι M) :=
-    DirectSum.toModule F _ _ fun i => DirectSum.lof F ι M i.1
+    DirectSum.toModule F _ _ fun i => DirectSum.lof F ι M i.val
   let f : (DirectSum ι M) →ₗ[F] (DirectSum {x // x ∈ s} N) :=
     DirectSum.toModule F _ _ fun i =>
       if h : i ∈ s then DirectSum.lof F _ N ⟨i, h⟩ else 0
@@ -118,7 +118,7 @@ private theorem finrank_directSum_of_subsingleton_notMem
     refine DirectSum.linearMap_ext _ fun i => LinearMap.ext fun x => ?_
     simp only [LinearMap.comp_apply, g, f, LinearMap.id_apply]
     rw [DirectSum.toModule_lof, DirectSum.toModule_lof]
-    simp only [i.2, ↓reduceDIte]
+    simp only [i.property, ↓reduceDIte]
     rfl
   have hgf : g.comp f = LinearMap.id := by
     refine DirectSum.linearMap_ext _ fun i => LinearMap.ext fun x => ?_

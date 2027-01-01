@@ -15,7 +15,7 @@ residue field extension `κ(x)/k` is separable.
 
 * `Stacks.Curves.ringKrullDim_stalk_eq_one_and_depth_eq_one_of_isNode` — the local ring at a
   node is one-dimensional of depth one.
-* `Stacks.Curves.isNodalAlgebra_stalk_iff_isSeparableExtension_of_isNode` — at a node, the
+* `Stacks.Curves.isNodalAlgebra_stalk_iff_isTranscendentalSeparable_of_isNode` — at a node, the
   nodal-algebra condition is exactly separability of the residue field extension.
 
 ## Implementation notes
@@ -90,7 +90,7 @@ is itself one of the clauses of (2). -/
 @[stacks 0C4D "conditions (1) and (2) over an arbitrary base field, at a point already known to \
 be a node: the nodal-algebra condition on the local ring is exactly separability of the residue \
 field extension"]
-theorem isNodalAlgebra_stalk_iff_isSeparableExtension_of_isNode
+theorem isNodalAlgebra_stalk_iff_isTranscendentalSeparable_of_isNode
     (k : Type u) [Field k] (X : Scheme.{u}) [X.Over (AlgebraicGeometry.Spec (.of k))]
     [LocallyOfFiniteType (X ↘ AlgebraicGeometry.Spec (.of k))]
     (hX : topologicalKrullDim X = 1) (x : X) (hnode : IsNode k X x) :
@@ -100,10 +100,10 @@ theorem isNodalAlgebra_stalk_iff_isSeparableExtension_of_isNode
     letI : Algebra k (X.presheaf.stalk x) := kToStalk.toAlgebra
     letI : Algebra k (X.residueField x) := ((X.residue x).hom.comp kToStalk).toAlgebra
     (IsNodalAlgebra k (X.presheaf.stalk x) ↔
-      Algebra.IsSeparableExtension k (X.residueField x)) := by
+      Algebra.IsTranscendentalSeparable k (X.residueField x)) := by
   intro kToStalk
   refine ⟨fun h => ?_, fun hsep =>
-    isNodalAlgebra_stalk_of_isNode_of_isSeparableExtension k X hX x hsep hnode⟩
+    isNodalAlgebra_stalk_of_isNode_of_isTranscendentalSeparable k X hX x hsep hnode⟩
   exact ((isNodalAlgebra_stalk_iff_deltaInvariant_eq_one_and_two_geometricBranches k X hX
     x).mp h).1
 

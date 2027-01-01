@@ -229,12 +229,12 @@ private lemma covSieve_ptHom {V : S} (x : ι.obj V) : (covSieve ι pt V).arrows 
 initial object. -/
 private noncomputable def elementsInitial : IsInitial (ι.elementsMk pt (default : ι.obj pt)) := by
   refine
-    IsInitial.ofUniqueHom (fun V ↦ ⟨ptHom ι pt V.2, map_ptHom ι pt V.2 default⟩) (fun V m ↦ ?_)
+    IsInitial.ofUniqueHom (fun V ↦ ⟨ptHom ι pt V.val, map_ptHom ι pt V.val default⟩) (fun V m ↦ ?_)
   refine Functor.Elements.hom_ext ?_
   dsimp only
   refine ι.map_injective (ConcreteCategory.hom_ext _ _ fun z ↦ ?_)
   rw [map_ptHom, Subsingleton.elim z (default : ι.obj pt)]
-  exact m.2
+  exact m.map_val
 
 end Punctual
 
@@ -257,7 +257,7 @@ private lemma exists_cospan_of_map_eq {Y₁ Y₂ Z : C} (g₁ : Y₁ ⟶ Z) (g�
   let α₂ : Φ.fiber.elementsMk Y₂ a₂ ⟶ Φ.fiber.elementsMk Z (Φ.fiber.map g₁ a₁) := ⟨g₂, ha.symm⟩
   obtain ⟨z, q₁, q₂, fac⟩ := IsCofiltered.cospan α₁ α₂
   replace fac := congrArg Functor.Elements.Hom.hom fac
-  exact ⟨z.1, z.2, q₁.1, q₂.1, fac, q₁.map_val, q₂.map_val⟩
+  exact ⟨z.obj, z.val, q₁.hom, q₂.hom, fac, q₁.map_val, q₂.map_val⟩
 
 omit hιfull hιfaith in
 /-- `hu` read on elements: it takes `ι (u g)` to `Φ.fiber g`. -/

@@ -58,30 +58,33 @@ attribute [local instance] HasBinaryBiproducts.of_hasBinaryProducts
 namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
-    (E : Modules.{u, u} B S hS X.1 X.2) {r : ℕ}
-    (hr : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.1 X.2) E r)
+    (E : Modules.{u, u} B S hS X.obj X.property) {r : ℕ}
+    (hr : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.obj X.property) E r)
 
 /-- **The hyperplane at infinity `i : 𝐏(ℰ) ⟶ P = 𝐏(ℰ ⊕ 𝒪_X)`**, the closed immersion of the
 projection `ℰ ⊕ 𝒪_X ⟶ ℰ`, split by the inclusion of `ℰ`. -/
 abbrev projectiveCompletionInfinityImmersion :
-    @projectiveBundle B S hS X E (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr)
+    @projectiveBundle B S hS X E (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr)
         hr.isFiniteLocallyFreeOnSite ⟶ projectiveCompletion E hr :=
-  @projectiveBundleMapOfSplitEpi B S hS X (addUnit X.2 E) E (isQuasicoherentOnSite_addUnit hr)
-    (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr) biprod.fst biprod.inl
+  @projectiveBundleMapOfSplitEpi B S hS X (addUnit X.property
+      E) E (isQuasicoherentOnSite_addUnit hr)
+    (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr) biprod.fst biprod.inl
     biprod.inl_fst (isFiniteLocallyFreeOnSite_addUnit hr) hr.isFiniteLocallyFreeOnSite
 
 /-- **The affine part `U = P ∖ i(𝐏(ℰ))` of the projective completion.** -/
 abbrev projectiveCompletionAffinePart : AlgebraicSpaces B S hS :=
-  @projectiveBundleSplitEpiComplement B S hS X (addUnit X.2 E) E
-    (isQuasicoherentOnSite_addUnit hr) (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr)
+  @projectiveBundleSplitEpiComplement B S hS X (addUnit X.property E) E
+    (isQuasicoherentOnSite_addUnit hr) (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank
+        X.property hr)
     biprod.fst biprod.inl biprod.inl_fst (isFiniteLocallyFreeOnSite_addUnit hr)
     hr.isFiniteLocallyFreeOnSite
 
 /-- The inclusion `ι : U ⟶ P`. -/
 abbrev projectiveCompletionAffinePartHom :
     projectiveCompletionAffinePart E hr ⟶ projectiveCompletion E hr :=
-  @projectiveBundleSplitEpiComplementHom B S hS X (addUnit X.2 E) E
-    (isQuasicoherentOnSite_addUnit hr) (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr)
+  @projectiveBundleSplitEpiComplementHom B S hS X (addUnit X.property E) E
+    (isQuasicoherentOnSite_addUnit hr) (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank
+        X.property hr)
     biprod.fst biprod.inl biprod.inl_fst (isFiniteLocallyFreeOnSite_addUnit hr)
     hr.isFiniteLocallyFreeOnSite
 
@@ -101,26 +104,29 @@ abbrev projectiveCompletionTautologicalInl :
 /-- The inclusion `ι : U ⟶ P` is representable. -/
 theorem relativelyRepresentable_projectiveCompletionAffinePartHom :
     yoneda.relativelyRepresentable (projectiveCompletionAffinePartHom E hr).hom :=
-  @relativelyRepresentable_projectiveBundleSplitEpiComplementHom B S hS X (addUnit X.2 E) E
-    (isQuasicoherentOnSite_addUnit hr) (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr)
+  @relativelyRepresentable_projectiveBundleSplitEpiComplementHom B S hS X (addUnit X.property E) E
+    (isQuasicoherentOnSite_addUnit hr) (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank
+        X.property hr)
     biprod.fst biprod.inl biprod.inl_fst (isFiniteLocallyFreeOnSite_addUnit hr)
     hr.isFiniteLocallyFreeOnSite
 
 /-- **The étale chart `U_U = U ×_P P_U` of the affine part**, over the presenting chart bundle
 `P_U` of the projective completion. -/
 abbrev projectiveCompletionAffinePartChart : BigFppfOver B S hS :=
-  @splitEpiComplementAtlasChart B S hS X (addUnit X.2 E) E
-    (isQuasicoherentOnSite_addUnit hr) (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr)
+  @splitEpiComplementAtlasChart B S hS X (addUnit X.property E) E
+    (isQuasicoherentOnSite_addUnit hr) (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank
+        X.property hr)
     biprod.fst biprod.inl biprod.inl_fst (isFiniteLocallyFreeOnSite_addUnit hr)
     hr.isFiniteLocallyFreeOnSite
 
 /-- The open immersion `U_U ⟶ P_U`. -/
 abbrev projectiveCompletionAffinePartChartHom :
     projectiveCompletionAffinePartChart E hr ⟶
-      (@projectiveBundleChartPresentation B S hS X (addUnit X.2 E)
+      (@projectiveBundleChartPresentation B S hS X (addUnit X.property E)
         (isQuasicoherentOnSite_addUnit hr) (isFiniteLocallyFreeOnSite_addUnit hr)).U :=
-  @splitEpiComplementAtlasChartHom B S hS X (addUnit X.2 E) E
-    (isQuasicoherentOnSite_addUnit hr) (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr)
+  @splitEpiComplementAtlasChartHom B S hS X (addUnit X.property E) E
+    (isQuasicoherentOnSite_addUnit hr) (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank
+        X.property hr)
     biprod.fst biprod.inl biprod.inl_fst (isFiniteLocallyFreeOnSite_addUnit hr)
     hr.isFiniteLocallyFreeOnSite
 
@@ -128,8 +134,9 @@ abbrev projectiveCompletionAffinePartChartHom :
 abbrev projectiveCompletionAffinePartChartToAffinePart :
     representedAlgebraicSpace B S hS (projectiveCompletionAffinePartChart E hr) ⟶
       projectiveCompletionAffinePart E hr :=
-  ObjectProperty.homMk (@splitEpiComplementAtlasChartToComplement B S hS X (addUnit X.2 E) E
-    (isQuasicoherentOnSite_addUnit hr) (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr)
+  ObjectProperty.homMk (@splitEpiComplementAtlasChartToComplement B S hS X (addUnit X.property E) E
+    (isQuasicoherentOnSite_addUnit hr)
+        (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr)
     biprod.fst biprod.inl biprod.inl_fst (isFiniteLocallyFreeOnSite_addUnit hr)
     hr.isFiniteLocallyFreeOnSite)
 
@@ -138,10 +145,11 @@ theorem isPullback_projectiveCompletionAffinePartChart :
     IsPullback (projectiveCompletionAffinePartChartToAffinePart E hr).hom
       (yoneda.map (projectiveCompletionAffinePartChartHom E hr))
       (projectiveCompletionAffinePartHom E hr).hom
-      (@projectiveBundleChart B S hS X (addUnit X.2 E) (isQuasicoherentOnSite_addUnit hr)
+      (@projectiveBundleChart B S hS X (addUnit X.property E) (isQuasicoherentOnSite_addUnit hr)
         (isFiniteLocallyFreeOnSite_addUnit hr)) :=
-  @isPullback_splitEpiComplementAtlasChart B S hS X (addUnit X.2 E) E
-    (isQuasicoherentOnSite_addUnit hr) (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr)
+  @isPullback_splitEpiComplementAtlasChart B S hS X (addUnit X.property E) E
+    (isQuasicoherentOnSite_addUnit hr) (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank
+        X.property hr)
     biprod.fst biprod.inl biprod.inl_fst (isFiniteLocallyFreeOnSite_addUnit hr)
     hr.isFiniteLocallyFreeOnSite
 
@@ -151,13 +159,15 @@ theorem range_projectiveCompletionAffinePartChartHom :
     Set.range ((BigFppfOver.toScheme B S hS).map
         (projectiveCompletionAffinePartChartHom E hr)).base =
       (Set.range ((BigFppfOver.toScheme B S hS).map
-        ((@projectiveBundleChartFamilyHomOfSplitEpi B S hS X (addUnit X.2 E) E
-    (isQuasicoherentOnSite_addUnit hr) (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr)
+        ((@projectiveBundleChartFamilyHomOfSplitEpi B S hS X (addUnit X.property E) E
+    (isQuasicoherentOnSite_addUnit hr)
+        (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr)
     biprod.fst biprod.inl biprod.inl_fst (isFiniteLocallyFreeOnSite_addUnit hr)
     hr.isFiniteLocallyFreeOnSite).siteApp
           (presentationChart (projectiveBundlePresentation X)))).base)ᶜ :=
-  @range_splitEpiComplementAtlasChartHom B S hS X (addUnit X.2 E) E
-    (isQuasicoherentOnSite_addUnit hr) (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr)
+  @range_splitEpiComplementAtlasChartHom B S hS X (addUnit X.property E) E
+    (isQuasicoherentOnSite_addUnit hr) (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank
+        X.property hr)
     biprod.fst biprod.inl biprod.inl_fst (isFiniteLocallyFreeOnSite_addUnit hr)
     hr.isFiniteLocallyFreeOnSite
 
@@ -166,7 +176,7 @@ theorem projectiveCompletionAffinePartChartToAffinePart_comp :
     projectiveCompletionAffinePartChartToAffinePart E hr ≫
         projectiveCompletionAffinePartHom E hr =
       representedSpaceMap B S hS (projectiveCompletionAffinePartChartHom E hr) ≫
-        @projectiveBundleAtlas B S hS X (addUnit X.2 E) (isQuasicoherentOnSite_addUnit hr)
+        @projectiveBundleAtlas B S hS X (addUnit X.property E) (isQuasicoherentOnSite_addUnit hr)
           (isFiniteLocallyFreeOnSite_addUnit hr) :=
   ObjectProperty.hom_ext _ (isPullback_projectiveCompletionAffinePartChart E hr).w
 
@@ -179,7 +189,7 @@ theorem isEtale_projectiveCompletionAffinePartChartToAffinePart :
     MorphismProperty.relative_isStableUnderBaseChange _
   exact (isEtale_iff_presheaf_of_yoneda B S hS _).2
     (MorphismProperty.of_isPullback (isPullback_projectiveCompletionAffinePartChart E hr).flip
-      (@projectiveBundleChartPresentation B S hS X (addUnit X.2 E)
+      (@projectiveBundleChartPresentation B S hS X (addUnit X.property E)
         (isQuasicoherentOnSite_addUnit hr) (isFiniteLocallyFreeOnSite_addUnit hr)).etale)
 
 /-- The chart `U_U ⟶ U` is surjective on points. -/
@@ -188,12 +198,12 @@ theorem surjective_pointsMap_projectiveCompletionAffinePartChartToAffinePart :
       (projectiveCompletionAffinePartChartToAffinePart E hr).hom) :=
   surjective_pointsMap_of_isPullback B S hS
     (isPullback_projectiveCompletionAffinePartChart E hr).flip
-    (@surjective_pointsMap_projectiveBundleAtlas B S hS X (addUnit X.2 E)
+    (@surjective_pointsMap_projectiveBundleAtlas B S hS X (addUnit X.property E)
       (isQuasicoherentOnSite_addUnit hr) (isFiniteLocallyFreeOnSite_addUnit hr))
 
 /-- Inverse images along equal morphisms of algebraic spaces preserve being an isomorphism. -/
 theorem isIso_modulePullback_map_of_eq {Y Z : AlgebraicSpaces B S hS} {f g : Y ⟶ Z}
-    (hfg : f = g) {M N : Modules.{u, u} B S hS Z.1 Z.2} (v : M ⟶ N)
+    (hfg : f = g) {M N : Modules.{u, u} B S hS Z.obj Z.property} (v : M ⟶ N)
     (hv : IsIso ((modulePullback B S hS g).map v)) : IsIso ((modulePullback B S hS f).map v) := by
   subst hfg
   exact hv

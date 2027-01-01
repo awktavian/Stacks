@@ -284,6 +284,9 @@ The `HasProduct` arguments are irrelevant to this, `HasLimit` being a `Prop`.
 * [Stacks Project, Tag 0999](https://stacks.math.columbia.edu/tag/0999)
 -/
 
+attribute [local instance]
+  Stacks.Algebraization.isRightAdjoint_ι_isDerivedComplete_idealSheafSiteSubmodule
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -424,7 +427,7 @@ public theorem hom_ext_of_comp_proj
   obtain ⟨δ, hT⟩ := hK
   have hzero : (g - g') ≫ (Pi.lift π) = 0 := by
     refine Limits.Pi.hom_ext _ _ fun n => ?_
-    rw [Category.assoc, Limits.Pi.lift_π, Preadditive.sub_comp, hgg n, sub_self, zero_comp]
+    rw [Category.assoc, Limits.Pi.lift_comp_π, Preadditive.sub_comp, hgg n, sub_self, zero_comp]
   obtain ⟨b, hb⟩ := Pretriangulated.Triangle.coyoneda_exact₂ _
     (Pretriangulated.inv_rot_of_distTriang _ hT) (g - g') hzero
   refine sub_eq_zero.mp ?_

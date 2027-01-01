@@ -127,7 +127,7 @@ public def truncationAboveMap (φ : M →ₗ[S] N)
     ↥(truncationAbove 𝒮 𝒨 k) →ₗ[S] ↥(truncationAbove 𝒮 𝒩 k) :=
   LinearMap.codRestrict (truncationAbove 𝒮 𝒩 k)
     (φ.comp (truncationAbove 𝒮 𝒨 k).subtype)
-    (fun x => map_mem_truncationAbove 𝒮 𝒨 𝒩 φ hφ k x.2)
+    (fun x => map_mem_truncationAbove 𝒮 𝒨 𝒩 φ hφ k x.property)
 
 /-- The map induced on truncations is `φ` on underlying elements. -/
 @[simp]

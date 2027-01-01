@@ -69,6 +69,10 @@ site `C` transcribed to `Δ × C`.
   derived base change along the augmentation.
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -108,6 +112,8 @@ instance augmentationFlatResolution_isStrictlyLE
     (augmentationFlatResolution J ε hθ X).IsStrictlyLE 0 :=
   (exists_augExtendScalars_quasiIso_total J ε hθ X).choose_spec.choose
 
+omit [(projection C).IsCocontinuous (projectionTopology C J) J]
+  [Stacks.Sites.PreservesCoveringPullbacks (projectionTopology C J) (projection C)] in
 /-- The terms of the flat resolution are flat. -/
 theorem augmentationFlatResolution_isFlat
     (hθ : QuasiIso ((mooreAbSheafCochain J).map (unitMap' (augmentationCommRingMap J ε).hom)))
@@ -132,6 +138,8 @@ instance quasiIso_augmentationFlatResolutionπ
   (exists_augExtendScalars_quasiIso_total J ε hθ X).choose_spec.choose_spec.choose_spec.choose_spec
     |>.1
 
+omit [(projection C).IsCocontinuous (projectionTopology C J) J]
+  [Stacks.Sites.PreservesCoveringPullbacks (projectionTopology C J) (projection C)] in
 /-- The column/row conclusion at the flat resolution: the adjoint `ε^* M ⟶ X` of the resolution map
 induces a quasi-isomorphism of the total complexes of the Moore double complexes. -/
 theorem quasiIso_total_map_augmentationFlatResolution
@@ -276,7 +284,10 @@ commutative rings on a site and a sheaf of `ℬ`-modules `ℱ`,
 `L_{ℬ/𝒜} ⊗^𝐋_ℬ ℱ ⟶ Lπ_!(P¹_{𝒫/π^{-1}𝒜}(ℱ)) ⟶ ℱ ⟶ (L_{ℬ/𝒜} ⊗^𝐋_ℬ ℱ)[1]`
 
 is a distinguished triangle in `D(ℬ)`. -/
-@[stacks 09DH]
+@[stacks 09DH "the distinguished triangle `L_{ℬ/𝒜} ⊗^𝐋_ℬ ℱ ⟶ Lπ_!(P¹_{𝒫/𝒜}(ℱ)) ⟶ ℱ ⟶ \
+(L_{ℬ/𝒜} ⊗^𝐋_ℬ ℱ)[1]` in `D(ℬ)`, for any homomorphism of sheaves of commutative rings on a site \
+and any sheaf of `ℬ`-modules, with the outer terms identified by the constructed isomorphisms \
+`atiyahTriangleFirstTermIso` and `atiyahTriangleThirdTermIso`"]
 theorem sheafAtiyahTriangle_distinguished (F : SheafOfModules.{u} (targetRing J (B := B))) :
     sheafAtiyahTriangle J f F ∈ distinguishedTriangles :=
   resolutionAtiyahClass_mem_distinguished J f F _ _

@@ -447,7 +447,7 @@ theorem epi_idealTensorAction (D : MorphismOfThickenings.{u})
 noncomputable def idealMultipleFactor (hi : IsThickening i)
     (M : SheafOfModules.{u} (structureSheafRing X')) :
     (idealTensorFunctor i).obj M ⟶ infinitesimalPart i M :=
-  Abelian.factorThruImage (idealAction i M) ≫ (idealMultipleIso i hi M).1.hom
+  Abelian.factorThruImage (idealAction i M) ≫ (idealMultipleIso i hi M).val.hom
 
 /-- The factorization of the ideal action through the ideal multiple recovers the ideal
 action. -/
@@ -456,7 +456,7 @@ theorem idealMultipleFactor_comp_infinitesimalι (hi : IsThickening i)
     idealMultipleFactor i hi M ≫ infinitesimalι i M = (idealActionNatTrans i).app M :=
   (Category.assoc _ _ _).trans
     ((congrArg (fun z => Abelian.factorThruImage (idealAction i M) ≫ z)
-      (idealMultipleIso i hi M).2).trans (Abelian.image.fac _))
+      (idealMultipleIso i hi M).property).trans (Abelian.image.fac _))
 
 /-- The ideal action of **Stacks 08LI** read on the reduced space: the **Stacks 01CD**
 comparison `i^*(ℐ ⊗_{𝒪_{X'}} 𝒩) ≅ i^* ℐ ⊗_{𝒪_X} i^* 𝒩` followed by the restriction of the
@@ -478,7 +478,7 @@ theorem restrictedIdealAction_eq (D : MorphismOfThickenings.{u})
   refine (Category.assoc _ _ _).symm.trans ?_
   refine (congrArg (fun z => z ≫
       ((modulePullback D.i).map (Abelian.factorThruImage (idealAction D.i M)) ≫
-        (modulePullback D.i).map (idealMultipleIso D.i D.i_isThickening M).1.hom))
+        (modulePullback D.i).map (idealMultipleIso D.i D.i_isThickening M).val.hom))
     ((Stacks.RingedSpace.comparisonBifunctorIso D.i).hom_inv_id_app (D.idealI, M))).trans ?_
   exact Category.id_comp _
 

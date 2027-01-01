@@ -61,6 +61,10 @@ site is then reached along the identification of the two, which is
 * [Stacks Project, Tag 0D7M](https://stacks.math.columbia.edu/tag/0D7M)
 -/
 
+attribute [local instance] AlgebraicGeometry.SimplicialScheme.isIso_sliceComponentUnitHom
+attribute [local instance]
+  AlgebraicGeometry.SimplicialScheme.sliceComponentModuleAt_preservesColimitsOfSize
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace

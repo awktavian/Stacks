@@ -69,7 +69,7 @@ and surjective. -/
 theorem isProperMap_surjective_of_properSurjective {A B : LocallyQuasiCompactHausdorff.{u}}
     {f : A ⟶ B} (hf : properSurjective f) :
     _root_.IsProperMap (f : A → B) ∧ Function.Surjective (f : A → B) :=
-  ⟨isProperMap_of_isProperMap (ConcreteCategory.hom f).continuous hf.1, hf.2⟩
+  hf
 
 variable {S₀ : Set LocallyQuasiCompactHausdorff.{u}} {Bound : Cardinal.{u} → Cardinal.{u}}
   (S : LocallyQuasiCompactZariskiSituation.{u, w} S₀ Bound)

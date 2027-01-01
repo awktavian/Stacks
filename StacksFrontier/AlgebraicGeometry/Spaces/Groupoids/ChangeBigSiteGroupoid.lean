@@ -4,6 +4,7 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.ChangeOfBigSiteAtlas
 public import StacksFrontier.AlgebraicGeometry.Spaces.ChangeOfBigSiteUnconditional
 public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.GroupoidInSpacesOfComposable
 public import StacksFrontier.Deformation.Groupoid.Internal
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # A groupoid in algebraic spaces after enlarging the big fppf site
@@ -157,11 +158,11 @@ theorem comp_hom_app_eq (G : GroupoidInAlgebraicSpaces C S hS B)
     (hb : (pullback.snd G.source.hom G.target.hom).app T κ = b)
     (hab : G.source.hom.app T a = G.target.hom.app T b) :
     G.comp.hom.app T κ = G.toGroupoidInFunctors.comp.app T ⟨(a, b), hab⟩ := by
-  have h1 : ((pullbackToComposable G.source.hom G.target.hom).app T κ).1.1 = a := by
+  have h1 : ((pullbackToComposable G.source.hom G.target.hom).app T κ).val.1 = a := by
     rw [← ha]
     exact natTrans_app_congr
       (pullbackToComposable_comp_composableFst G.source.hom G.target.hom) T κ
-  have h2 : ((pullbackToComposable G.source.hom G.target.hom).app T κ).1.2 = b := by
+  have h2 : ((pullbackToComposable G.source.hom G.target.hom).app T κ).val.2 = b := by
     rw [← hb]
     exact natTrans_app_congr
       (pullbackToComposable_comp_composableSnd G.source.hom G.target.hom) T κ

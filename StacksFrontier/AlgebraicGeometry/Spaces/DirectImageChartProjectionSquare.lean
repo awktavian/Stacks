@@ -67,11 +67,11 @@ section General
 variable {A C : AlgebraicSpaces B S hS}
 
 /-- Chart projections at equal indices agree. -/
-theorem directImageChartProjection_congr (q : A ⟶ C) (V : SmallEtale B S hS C.1)
+theorem directImageChartProjection_congr (q : A ⟶ C) (V : SmallEtale B S hS C.obj)
     {j j' : StructuredArrow (op (chartBaseChange B S hS q V)) (comparisonFunctor B S hS A).op}
-    (h : j = j') (F : Sheaf (SmallEtale.topology B S hS A.1) (Type u))
+    (h : j = j') (F : Sheaf (SmallEtale.topology B S hS A.obj) (Type u))
     (a : (smallEtaleDirectImage B S hS q ⋙
-      Sheaf.sectionsFunctor (SmallEtale.topology B S hS C.1) (op V)).obj F) :
+      Sheaf.sectionsFunctor (SmallEtale.topology B S hS C.obj) (op V)).obj F) :
     HEq ((directImageChartProjection B S hS q V j).app F a)
       ((directImageChartProjection B S hS q V j').app F a) := by
   subst h
@@ -79,11 +79,11 @@ theorem directImageChartProjection_congr (q : A ⟶ C) (V : SmallEtale B S hS C.
 
 /-- Reading at the index of the chart diagram of an index is reading at that index. -/
 private theorem directImageChartProjection_index_chartDiagramOfIndex (q : A ⟶ C)
-    (V : SmallEtale B S hS C.1)
+    (V : SmallEtale B S hS C.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS q V)) (comparisonFunctor B S hS A).op)
-    (F : Sheaf (SmallEtale.topology B S hS A.1) (Type u))
+    (F : Sheaf (SmallEtale.topology B S hS A.obj) (Type u))
     (a : (smallEtaleDirectImage B S hS q ⋙
-      Sheaf.sectionsFunctor (SmallEtale.topology B S hS C.1) (op V)).obj F) :
+      Sheaf.sectionsFunctor (SmallEtale.topology B S hS C.obj) (op V)).obj F) :
     HEq ((directImageChartProjection B S hS q V
       (indexOfChartDiagram B S hS q (chartDiagramOfIndex B S hS q V j))).app F a)
       ((directImageChartProjection B S hS q V j).app F a) :=
@@ -94,11 +94,11 @@ private theorem directImageChartProjection_index_chartDiagramOfIndex (q : A ⟶ 
 to `q₂_* 𝒪` along `q₁ = q₂`, at the index of a chart diagram over `q₂` is reading it at the index
 of the same chart diagram over `q₁`. -/
 theorem directImageChartProjection_eqToHom {q₁ q₂ : A ⟶ C} (h : q₁ = q₂)
-    (V : SmallEtale B S hS C.1) (U : SmallEtale B S hS A.1)
-    (m₁ m₂ : (SmallEtale.toOver B S hS A.1).obj U ⟶ (SmallEtale.toOver B S hS C.1).obj V)
+    (V : SmallEtale B S hS C.obj) (U : SmallEtale B S hS A.obj)
+    (m₁ m₂ : (SmallEtale.toOver B S hS A.obj).obj U ⟶ (SmallEtale.toOver B S hS C.obj).obj V)
     (hm : m₁ = m₂)
-    (hc₁ : U.1.hom ≫ q₁.hom = yoneda.map m₁ ≫ V.1.hom)
-    (hc₂ : U.1.hom ≫ q₂.hom = yoneda.map m₂ ≫ V.1.hom)
+    (hc₁ : U.obj.hom ≫ q₁.hom = yoneda.map m₁ ≫ V.obj.hom)
+    (hc₂ : U.obj.hom ≫ q₂.hom = yoneda.map m₂ ≫ V.obj.hom)
     (x : ((pushforwardCommRingFunctor (smallEtaleRingedToposHom B S hS q₁).toToposHom).obj
       (smallEtaleRingedTopos B S hS A).O).obj.obj (op V)) :
     (directImageChartProjection B S hS q₂ V
@@ -158,7 +158,7 @@ morphism.**  For `p : A₁ ⟶ A₂` and `z : A₂ ⟶ X`, reading the direct-im
 above `A₁ ×_{A₂} j'` is pulling back the reading of `s` at `j'` along the chartwise morphism of
 `k`. -/
 theorem directImageChartProjection_pushforwardAlgMap {A₁ A₂ X : AlgebraicSpaces B S hS}
-    (p : A₁ ⟶ A₂) (z : A₂ ⟶ X) (V : SmallEtale B S hS X.1)
+    (p : A₁ ⟶ A₂) (z : A₂ ⟶ X) (V : SmallEtale B S hS X.obj)
     (j' : StructuredArrow (op (chartBaseChange B S hS z V)) (comparisonFunctor B S hS A₂).op)
     (k : StructuredArrow (op (chartBaseChange B S hS p j'.right.unop))
       (comparisonFunctor B S hS A₁).op)
@@ -186,7 +186,7 @@ moving `y` to `g_*(a_* 𝒪_{A₁})` by the inverses of the two composition comp
 it at a chart `j` of `A₂` and then at a chart `k` of `A₁` is reading `y` at the composed
 index. -/
 theorem directImageChartProjection_compIso_inv {A₁ A₂ X : AlgebraicSpaces B S hS}
-    (a : A₁ ⟶ A₂) (g : A₂ ⟶ X) (V : SmallEtale B S hS X.1)
+    (a : A₁ ⟶ A₂) (g : A₂ ⟶ X) (V : SmallEtale B S hS X.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS g V)) (comparisonFunctor B S hS A₂).op)
     (k : StructuredArrow (op (chartBaseChange B S hS a j.right.unop))
       (comparisonFunctor B S hS A₁).op)
@@ -223,7 +223,7 @@ theorem directImageChartProjection_compIso_inv {A₁ A₂ X : AlgebraicSpaces B 
     have h2 := forget_hom_inv_app_apply
       ((smallEtaleRingedToposHom_compRingIso B S hS a g).app (smallEtaleRingedTopos B S hS A₁).O)
       (underlyingRingSheaf_map_pullbackCommRingSheafFunctorIsoOfNatIso_hom
-        (SmallEtale.topology B S hS X.1) (smallEtaleRingedTopos B S hS A₁).O
+        (SmallEtale.topology B S hS X.obj) (smallEtaleRingedTopos B S hS A₁).O
         (smallToposMorphismTypeU_comp B S hS a g)) (op V) y
     exact (congrArg _ h1).trans h2
   exact (directImageChartProjection_smallToposMorphismTypeU_comp B S hS a g V j k
@@ -288,10 +288,10 @@ theorem directImageChartProjection_pushforwardSquareMap_aux (g : Y ⟶ X) (Zo : 
       (pushforwardCommRingCompIso (smallEtaleRingedToposHom B S hS Wo.hom).toToposHom
         (smallEtaleRingedToposHom B S hS g).toToposHom (smallEtaleRingedTopos B S hS
             Wo.left).O).inv)
-    (d : ChartDiagram B S hS Y.1 X.1 g.hom)
+    (d : ChartDiagram B S hS Y.obj X.obj g.hom)
     (j₀ : StructuredArrow (op (chartBaseChange B S hS Zo.hom d.V))
       (comparisonFunctor B S hS Zo.left).op)
-    (T : SmallEtale B S hS Wo.left.1)
+    (T : SmallEtale B S hS Wo.left.obj)
     (φ₀ : op (chartBaseChange B S hS Wo.hom d.U) ⟶
       (comparisonFunctor B S hS Wo.left).op.obj (op T))
     (φ₂ : op (chartBaseChange B S hS p j₀.right.unop) ⟶

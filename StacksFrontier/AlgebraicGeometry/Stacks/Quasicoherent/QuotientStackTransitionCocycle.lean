@@ -40,11 +40,12 @@ variable {C : BigFppfSite.{u}} {S : Scheme.{u}} {hS : C.Contains S}
 composites of the maps agree. -/
 theorem associatedMap_toFunctor_comp_eq {F₁ F₂ F₂' F₃ : (BigFppfOver C S hS)ᵒᵖ ⥤ Type u}
     (x : F₁ ⟶ F₂) (y : F₂ ⟶ F₃) (x' : F₁ ⟶ F₂') (y' : F₂' ⟶ F₃) (h : x ≫ y = x' ≫ y') :
-    (associatedMap C S hS x).1.hom.toFunctor ⋙ (associatedMap C S hS y).1.hom.toFunctor =
-      (associatedMap C S hS x').1.hom.toFunctor ⋙ (associatedMap C S hS y').1.hom.toFunctor := by
+    (associatedMap C S hS x).val.hom.toFunctor ⋙ (associatedMap C S hS y).val.hom.toFunctor =
+      (associatedMap C S hS x').val.hom.toFunctor ⋙ (associatedMap C S hS
+          y').val.hom.toFunctor := by
   have e1 := congrArg (fun k => k.hom.toFunctor) (associatedMap_comp C S hS x y)
   have e2 := congrArg (fun k => k.hom.toFunctor) (associatedMap_comp C S hS x' y')
-  exact e1.symm.trans ((congrArg (fun k => (associatedMap C S hS k).1.hom.toFunctor) h).trans e2)
+  exact e1.symm.trans ((congrArg (fun k => (associatedMap C S hS k).val.hom.toFunctor) h).trans e2)
 
 /-- A transport followed by a morphism of the category fibred in sets attached to a presheaf is
 determined by its base. -/

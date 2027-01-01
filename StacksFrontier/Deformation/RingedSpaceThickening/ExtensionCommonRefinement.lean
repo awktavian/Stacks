@@ -203,7 +203,7 @@ theorem extClass_eq_extClass_of_hom (P' : AlgebraSquareZeroExtension f G)
     (hred : θ ≫ P'.reduction = P.reduction)
     (hideal : ∀ (V : (Opens X.carrier)ᵒᵖ) (y : ↥(kernelIdeal P.reduction.hom V)),
       P'.ideal.app V ⟨θ.hom.app V y, kernelIdeal_le_comap P.reduction.hom P'.reduction.hom
-        θ.hom (hom_of_comp_eq hred) V y.2⟩ = P.ideal.app V y) :
+        θ.hom (hom_of_comp_eq hred) V y.property⟩ = P.ideal.app V y) :
     P.toPresented.extClass = P'.toPresented.extClass := by
   refine PresentedSquareZeroExtension.extClass_eq_extClass P.toPresented P'.toPresented
     (Functor.whiskerRight θ.hom (forget CommRingCat.{u})) θ ?_ hred ?_ hideal

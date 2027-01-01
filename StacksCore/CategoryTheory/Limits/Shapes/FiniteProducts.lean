@@ -37,7 +37,7 @@ theorem hasCoproduct_of_finite_not_isZero {J : Type*} [HasFiniteCoproducts C] (f
           · exact h.eq_of_src _ _
           · simp [h])
         (fun t m hm => Sigma.hom_ext (f := fun j : hf.toFinset => f j) _ _ fun j => by
-          have hj : ¬ IsZero (f j) := hf.mem_toFinset.1 j.2
+          have hj : ¬ IsZero (f j) := hf.mem_toFinset.1 j.property
           simpa [hj] using hm j) }
 
 end CategoryTheory.Limits

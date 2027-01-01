@@ -169,15 +169,15 @@ in terms of the lifts of `f`, with no reference to the deformation category of m
 theorem nonempty_globalLiftsOverBase_iff_exists_schemeMorphismDeformation
     (xε : (schemeDeformationCategoryProjection (Λ := Λ) (k := k) (Over.mk pX)).Fiber A)
     (yε : (schemeDeformationCategoryProjection (Λ := Λ) (k := k) (Over.mk pY)).Fiber A) :
-    Nonempty (globalLiftsOverBase f xε.1 yε.1 (eqToHom (yε.2.trans xε.2.symm))) ↔
+    Nonempty (globalLiftsOverBase f xε.val yε.val (eqToHom (yε.property.trans xε.property.symm))) ↔
       ∃ mε : (schemeMorphismDeformationCategoryProjection f pX pY hf).Fiber A,
         IsIsomorphic ((fiberFunctor (schemeMorphismSourceBased f pX pY hf) A).obj mε) xε ∧
           IsIsomorphic ((fiberFunctor (schemeMorphismTargetBased f pX pY hf) A).obj mε) yε :=
-  ⟨fun ⟨ℓ⟩ => ⟨liftDeformationFiberObject f pX pY hf yε.2 ℓ,
-      isIsomorphic_sourceFiber_liftDeformationFiberObject f pX pY hf hX xε.2 yε.2 ℓ,
-      isIsomorphic_targetFiber_liftDeformationFiberObject f pX pY hf yε.2 ℓ⟩,
+  ⟨fun ⟨ℓ⟩ => ⟨liftDeformationFiberObject f pX pY hf yε.property ℓ,
+      isIsomorphic_sourceFiber_liftDeformationFiberObject f pX pY hf hX xε.property yε.property ℓ,
+      isIsomorphic_targetFiber_liftDeformationFiberObject f pX pY hf yε.property ℓ⟩,
     fun ⟨mε, hsrc, htgt⟩ =>
-      ⟨(exists_globalLift_of_isIsomorphic_endpoints f pX pY hf hM xε.2 yε.2 mε hsrc
+      ⟨(exists_globalLift_of_isIsomorphic_endpoints f pX pY hf hM xε.property yε.property mε hsrc
         htgt).choose⟩⟩
 
 end Lifts
@@ -280,7 +280,7 @@ variable
         ((squareZeroExtensionArtinian.{u, u, u} Λ k).obj M)),
     (∃ θ : P.base ⟶ schemeMorphismCoefficientSheaf f pY M,
         P.d ≫ θ = ξ xε yε) ↔
-      Nonempty (globalLiftsOverBase f xε.1 yε.1 (eqToHom (yε.2.trans xε.2.symm))))
+      Nonempty (globalLiftsOverBase f xε.val yε.val (eqToHom (yε.property.trans xε.property.symm))))
 
 include hM hinv hfactor in
 /-- **The zero locus of the sixth arrow of [Stacks Project, Tag 0E3V] is the set of pairs of
@@ -380,7 +380,7 @@ variable
           f.toLRSHom.toShHom pY.toLRSHom.toShHom hkf).base ⟶
           schemeMorphismCoefficientSheaf f pY M,
         pulledConormalMap f.toLRSHom.toShHom pY.toLRSHom.toShHom ≫ θ = ξ xε yε) ↔
-      Nonempty (globalLiftsOverBase f xε.1 yε.1 (eqToHom (yε.2.trans xε.2.symm))))
+      Nonempty (globalLiftsOverBase f xε.val yε.val (eqToHom (yε.property.trans xε.property.symm))))
 
 include hM hinvd hfactord in
 /-- **[Stacks Project, Tag 0E3V], exactness at the fifth spot with the obstruction arrow

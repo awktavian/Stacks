@@ -21,6 +21,11 @@ of the module sheaf of `M` along the morphisms of the total site.
   transition of `M` along `φ` is the restriction map of the module sheaf of `M`.
 -/
 
+attribute [local instance]
+  CategoryTheory.SimplicialSemiRepresentable.transitionSiteFunctor_isCocontinuous
+attribute [local instance]
+  CategoryTheory.SimplicialSemiRepresentable.transitionSiteFunctor_isContinuous
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite

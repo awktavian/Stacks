@@ -112,8 +112,7 @@ open Stacks.AlgebraicGeometry.ProjTwistTensorPow (twistOver)
 open AlgebraicGeometry.ProjectiveSpectrum.Proj (twistingSheafModule)
 
 attribute [local instance] MvPolynomial.gradedAlgebra
-attribute [local instance_reducible] ProjectiveSpectrum.top
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
+attribute [local implicit_reducible] AlgebraicGeometry.Proj
 
 variable (R : Type u) [CommRing R] (n : ℕ)
 
@@ -225,7 +224,7 @@ theorem canonicalTwistGammaTopIso_hom_degreeSection (m : ℕ)
             (polyGrading (ULift.{u} ℤ) n) m a)) =
       AlgebraicGeometry.ProjectiveSpectrum.Proj.degreeSection (polyGrading R n) m
         ⟨MvPolynomial.map (fromULiftInt R) (a : MvPolynomial (Fin (n + 1)) (ULift.{u} ℤ)),
-          (polyGradedMap (Fin (n + 1)) (fromULiftInt R)).map_mem a.2⟩ :=
+          (polyGradedMap (Fin (n + 1)) (fromULiftInt R)).map_mem a.property⟩ :=
   Eq.trans
     (canonicalTwistGammaTopIso_hom_pullbackGlobalSections R n (m : ℤ)
       (AlgebraicGeometry.ProjectiveSpectrum.Proj.degreeSection
@@ -241,12 +240,12 @@ theorem canonicalTwistGammaTopIso_hom_degreeSection (m : ℕ)
 /-- The monomial `T^e` of `R[T₀, …, Tₙ]` attached to a degree-`d` multidegree `e`. -/
 def coordMonomialOver {n : ℕ} {d : ℤ} (e : MonomialIndex.{u} n d) :
     MvPolynomial (Fin (n + 1)) R :=
-  MvPolynomial.monomial (Finsupp.equivMapDomain Equiv.ulift e.1) 1
+  MvPolynomial.monomial (Finsupp.equivMapDomain Equiv.ulift e.val) 1
 
 /-- `T^e` is homogeneous of degree the total degree of `e`. -/
 theorem coordMonomialOver_mem {n : ℕ} {d : ℤ} (e : MonomialIndex.{u} n d) :
-    coordMonomialOver R e ∈ polyGrading R n e.1.degree :=
-  MvPolynomial.isHomogeneous_monomial 1 (degree_equivMapDomain_ulift e.1)
+    coordMonomialOver R e ∈ polyGrading R n e.val.degree :=
+  MvPolynomial.isHomogeneous_monomial 1 (degree_equivMapDomain_ulift e.val)
 
 /-- Applying `ℤ → R` to the coefficients of the integral monomial `T^e` gives the monomial `T^e`
 of `R[T₀, …, Tₙ]`. -/
@@ -259,7 +258,7 @@ theorem map_fromULiftInt_coordMonomial {n : ℕ} {d : ℤ} (e : MonomialIndex.{u
 theorem mapCoordMonomial_eq {n : ℕ} {d : ℤ} (e : MonomialIndex.{u} n d) :
     (⟨MvPolynomial.map (fromULiftInt R) (coordMonomial e),
         (polyGradedMap (Fin (n + 1)) (fromULiftInt R)).map_mem (coordMonomial_mem e)⟩ :
-      polyGrading R n e.1.degree) =
+      polyGrading R n e.val.degree) =
       ⟨coordMonomialOver R e, coordMonomialOver_mem R e⟩ :=
   Subtype.ext (map_fromULiftInt_coordMonomial R e)
 
@@ -273,8 +272,8 @@ Both sides are read in the natural-number degree `e.1.degree`, transported to th
 theorem canonicalTwistGammaTopIso_hom_twistOverSection (d : ℤ) (e : MonomialIndex.{u} n d) :
     (canonicalTwistGammaTopIso R n d).hom
         (twistOverSection n (Spec (CommRingCat.of R)) d e) =
-      (eqToHom (congrArg (twistingSheafModule (polyGrading R n)) e.2)).app ⊤
-        (AlgebraicGeometry.ProjectiveSpectrum.Proj.degreeSection (polyGrading R n) e.1.degree
+      (eqToHom (congrArg (twistingSheafModule (polyGrading R n)) e.property)).app ⊤
+        (AlgebraicGeometry.ProjectiveSpectrum.Proj.degreeSection (polyGrading R n) e.val.degree
           ⟨coordMonomialOver R e, coordMonomialOver_mem R e⟩) := by
   obtain ⟨e, he⟩ := e
   subst he

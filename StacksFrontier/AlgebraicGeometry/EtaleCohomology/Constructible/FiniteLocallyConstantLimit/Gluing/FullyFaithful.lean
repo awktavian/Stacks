@@ -67,18 +67,19 @@ family of objects `V k` of the small étale site of `S` covering its final objec
 functor from sheaves on the small étale site of `S` to descent data for the structure morphisms of
 the `V k`, in the pseudofunctor of small étale inverse images, is fully faithful. -/
 public def fullyFaithful_toDescentData
-    {ι : Type*} (V : ι → SmallEtale B S.1 S.property)
+    {ι : Type*} (V : ι → SmallEtale B S.obj S.property)
     (hV : Sieve.ofArrows V (fun k => (SmallEtale.finalIsTerminal B S.obj S.property).from (V k)) ∈
       SmallEtale.topology B S.obj S.property (SmallEtale.final B S.obj S.property)) :
     ((pseudofunctor B A).toDescentData (fun k => (V k).obj.hom)).FullyFaithful := by
   let g := fun k => (SmallEtale.finalIsTerminal B S.obj S.property).from (V k)
-  have : ((SmallEtale.topology B S.1 S.property).pseudofunctorOver A).IsPrestack
-      (SmallEtale.topology B S.1 S.property) :=
+  have : ((SmallEtale.topology B S.obj S.property).pseudofunctorOver A).IsPrestack
+      (SmallEtale.topology B S.obj S.property) :=
     GrothendieckTopology.isPrestack_pseudofunctorOver _ A
-  let h0 := ((SmallEtale.topology B S.1 S.property).pseudofunctorOver A).fullyFaithfulToDescentData
+  let h0 := ((SmallEtale.topology B S.obj S.property).pseudofunctorOver
+      A).fullyFaithfulToDescentData
     g hV
   let h1 := Pseudofunctor.StrongTrans.fullyFaithfulToDescentData g
-    (((SmallEtale.topology B S.1 S.property).pseudofunctorOver A).transportStrongTrans
+    (((SmallEtale.topology B S.obj S.property).pseudofunctorOver A).transportStrongTrans
       (fibre B A S) (fibreEquiv B A S))
     (Pseudofunctor.isEquivalence_transportStrongTrans_app _ _ _) h0
   let h2 := Pseudofunctor.StrongTrans.fullyFaithfulToDescentData g (strongTrans B A S)

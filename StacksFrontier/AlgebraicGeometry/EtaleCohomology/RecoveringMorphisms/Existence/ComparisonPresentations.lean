@@ -49,16 +49,16 @@ def overOpenEquiv {S U V' : Scheme.{u}} {V : S.Opens} (pV : V' ⟶ V.toScheme) (
 instance isAffine_openObj {B : BigEtaleSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
     (V : S.affineOpens) :
     IsAffine ((SmallEtale.toScheme B S hS).obj (openObj B S hS (V : S.Opens))) :=
-  V.2
+  V.property
 
 /-- The solution of `P` read off a morphism over `Y'` depends only on the underlying
 morphism. -/
 theorem homOverEquivSolutions_congr {Y' U V : Scheme.{u}} [IsAffine Y'] [IsAffine V] {pV : V ⟶ Y'}
     {pU : U ⟶ Y'} {n : ℕ} {P : Fin n → MvPolynomial (Fin n) Γ(Y', ⊤)}
     (pres : Stacks.EtaleCohomology.StandardPresentationOver V pV P)
-    {m m' : {m : U ⟶ V // m ≫ pV = pU}} (h : m.1 = m'.1) (i : Fin n) :
-    (Stacks.EtaleCohomology.homOverEquivSolutions U V pV pU P pres m).1 i =
-      (Stacks.EtaleCohomology.homOverEquivSolutions U V pV pU P pres m').1 i := by
+    {m m' : {m : U ⟶ V // m ≫ pV = pU}} (h : m.val = m'.val) (i : Fin n) :
+    (Stacks.EtaleCohomology.homOverEquivSolutions U V pV pU P pres m).val i =
+      (Stacks.EtaleCohomology.homOverEquivSolutions U V pV pU P pres m').val i := by
   rw [Subtype.ext h]
 
 section Target
@@ -147,7 +147,7 @@ theorem nonempty_baseChange_over (hg : g.IsLocallyRinged) (k : V' ⟶ openObj B 
   let U := (smallEtaleBaseChange B (glueHom g)).obj V'
   have hz := congrArg (fun m => m z) (baseChangeSchemeHom_comp (glueHom g) U V' (𝟙 U))
   simp only [Scheme.Hom.comp_apply] at hz
-  show B.inclusion.map (glueHom g) (B.inclusion.map U.obj.hom z) ∈ (V : Y.obj.Opens)
+  change B.inclusion.map (glueHom g) (B.inclusion.map U.obj.hom z) ∈ (V : Y.obj.Opens)
   rw [← hz]
   exact (nonempty_hom_opensToBoundedEtale_iff B Y.obj Y.property V' V).1 ⟨k⟩ ⟨_, rfl⟩
 

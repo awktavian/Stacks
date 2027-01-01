@@ -119,7 +119,7 @@ theorem isSurjective_of_isLocallySurjective {F : (BigFppfOver B S hS)ᵒᵖ ⥤ 
   obtain ⟨c, g, ⟨t, ht⟩, z, -⟩ := BigFppfOver.exists_mem_arrows_mem_range B S hS
     (Presheaf.imageSieve_mem (BigFppfOver.topology B S hS) f
       (U := op (FieldValuedPoint.siteObject B S hS G q)) q.value) (Classical.arbitrary _)
-  obtain ⟨Ω, instΩ, hΩ, ρ, -⟩ := exists_fieldSpec_at_point B c.left.2 z
+  obtain ⟨Ω, instΩ, hΩ, ρ, -⟩ := exists_fieldSpec_at_point B c.left.property z
   set W : BigFppfOver B S hS := Over.mk (⟨ρ ≫ c.hom.hom⟩ : B.obj hΩ ⟶ B.obj hS) with hW
   set σ : W ⟶ c := Over.homMk (⟨ρ⟩ : B.obj hΩ ⟶ c.left) (by ext; rfl) with hσ
   refine ⟨FieldValuedPoint.class B S hS F
@@ -127,7 +127,7 @@ theorem isSurjective_of_isLocallySurjective {F : (BigFppfOver B S hS)ᵒᵖ ⥤ 
   rw [pointsMap_class]
   refine FieldValuedPoint.class_eq_class_of_hasCommonExtension B S hS G
     ⟨_, FieldValuedPoint.dominates_refl B S hS G _, ⟨σ ≫ g, ?_⟩⟩
-  show G.map (σ ≫ g).op q.value = f.app _ (F.map σ.op t)
+  change G.map (σ ≫ g).op q.value = f.app _ (F.map σ.op t)
   rw [NatTrans.naturality_apply f σ.op t, ht, op_comp, G.map_comp, types_comp_apply]
 
 /-- The range of a morphism from a representable presheaf is contained in the open subspace cut

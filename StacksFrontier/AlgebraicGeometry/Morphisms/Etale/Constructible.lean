@@ -44,7 +44,7 @@ theorem isLocallyConstructible_of_etale_surjective_of_isAffine {T V : Scheme.{u}
   set O : C.I₀ → V.Opens := fun i ↦ ⟨Set.range (C.f i ≫ g), (C.f i ≫ g).isOpenMap.isOpen_range⟩
   have hcover : TopologicalSpace.IsOpenCover O := by
     refine TopologicalSpace.IsOpenCover.of_sets (v := fun i ↦ (O i : Set V))
-      (fun i ↦ (O i).2) ?_
+      (fun i ↦ (O i).is_open') ?_
     ext y
     simp only [Set.mem_iUnion, Set.mem_univ, iff_true]
     obtain ⟨x, hx⟩ := hgs y
@@ -57,7 +57,7 @@ theorem isLocallyConstructible_of_etale_surjective_of_isAffine {T V : Scheme.{u}
   have himage := (C.f i ≫ g).isLocallyConstructible_image hpre
   have hset : (C.f i ≫ g) '' ((C.f i ≫ g) ⁻¹' s) = (O i : Set V) ∩ s :=
     Set.image_preimage_eq_range_inter
-  have hsub := himage.preimage_of_isOpenEmbedding (O i).2.isOpenEmbedding_subtypeVal
+  have hsub := himage.preimage_of_isOpenEmbedding (O i).is_open'.isOpenEmbedding_subtypeVal
   rw [hset] at hsub
   change IsLocallyConstructible ((Subtype.val : O i → V) ⁻¹' ((O i : Set V) ∩ s)) at hsub
   have heq : (Subtype.val : O i → V) ⁻¹' ((O i : Set V) ∩ s) =
@@ -77,7 +77,7 @@ theorem isLocallyConstructible_of_etale_surjective {T V : Scheme.{u}} (g : T ⟶
     have hset : Limits.pullback.snd g v ⁻¹' (v ⁻¹' s) =
         Limits.pullback.fst g v ⁻¹' (g ⁻¹' s) := by
       ext x
-      show v (Limits.pullback.snd g v x) ∈ s ↔ g (Limits.pullback.fst g v x) ∈ s
+      change v (Limits.pullback.snd g v x) ∈ s ↔ g (Limits.pullback.fst g v x) ∈ s
       exact Iff.of_eq (congrArg (fun y ↦ y ∈ s) (congrArg (fun f ↦ f x)
         (Limits.pullback.condition (f := g) (g := v)))).symm
     rw [hset]
@@ -91,7 +91,7 @@ theorem isLocallyConstructible_of_etale_surjective {T V : Scheme.{u}} (g : T ⟶
       (v.isOpenEmbedding.isEmbedding.homeomorphImage Set.univ)).trans
       (Homeomorph.setCongr (show ((v : V.affineCover.X i → V) '' Set.univ) =
         (v.opensRange : Set V) by ext y; simp))
-  show IsLocallyConstructible ((v.opensRange : Set V) ↓∩ s)
+  change IsLocallyConstructible ((v.opensRange : Set V) ↓∩ s)
   exact (e.isLocallyConstructible_preimage_iff _).mp hlocV
 
 end AlgebraicGeometry

@@ -128,7 +128,7 @@ theorem isWeaklyAssociatedPoint_of_isWeaklyAssociatedPoint_tensorPullback_of_fin
   obtain ⟨_, ⟨V, hV, rfl⟩, hsV, -⟩ :=
     S.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (f x)) isOpen_univ
   obtain ⟨_, ⟨W₁, hW₁, rfl⟩, hxW₁, hW₁V⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open (show x ∈ f ⁻¹ᵁ V from hsV) (f ⁻¹ᵁ V).2
+    X.isBasis_affineOpens.exists_subset_of_mem_open (show x ∈ f ⁻¹ᵁ V from hsV) (f ⁻¹ᵁ V).is_open'
   have hW₁V' : W₁ ≤ f ⁻¹ᵁ V := hW₁V
   let R₀ := Γ(S, V)
   let A := Γ(X, W₁)
@@ -201,7 +201,7 @@ theorem isWeaklyAssociatedPoint_of_isWeaklyAssociatedPoint_tensorPullback_of_fin
       rw [← algebraMap_smul A (r ^ k), ← map_smul, hk, map_zero]
     rw [← hwt, ← IsLocalizedModule.mk'_smul, IsLocalizedModule.mk'_eq_zero'] at h1
     obtain ⟨t', ht'⟩ := h1
-    exact ⟨k, t', t'.2, ht'⟩
+    exact ⟨k, t', t'.property, ht'⟩
   -- the key observation, and the basic open `W = D(g)` around `x`
   obtain ⟨g, hgq, hKO⟩ := exists_mul_pow_smul_mem_smul_top_of_smul_mem_smul_top (P := P₁) p q
   let W : X.Opens := X.basicOpen g
@@ -226,7 +226,7 @@ theorem isWeaklyAssociatedPoint_of_isWeaklyAssociatedPoint_tensorPullback_of_fin
   have hpt : U.toBase U.point = f x := U.map_point
   have hptV : U.toBase U.point ∈ V := by rw [hpt]; exact hsV
   let hX : X' ⟶ X := gX ≫ W.ι
-  have hle : (⊤ : X'.Opens) ≤ hX ⁻¹ᵁ W₁ := fun y _ => hWW₁ (gX y).2
+  have hle : (⊤ : X'.Opens) ≤ hX ⁻¹ᵁ W₁ := fun y _ => hWW₁ (gX y).property
   let C := Γ(X', ⊤)
   let : Algebra A C := (hX.appLE W₁ ⊤ hle).hom.toAlgebra
   let : Algebra R' C := ((Scheme.ΓSpecIso (.of R')).inv ≫ qX.appTop).hom.toAlgebra
@@ -333,7 +333,7 @@ theorem isWeaklyAssociatedPoint_of_isWeaklyAssociatedPoint_tensorPullback_of_fin
   -- the key observation, read in `C`
   have hgunit : IsUnit (algebraMap A C g) := by
     refine X'.toRingedSpace.isUnit_of_isUnit_germ ⊤ _ fun y _ => ?_
-    have hyW : hX y ∈ W := (gX y).2
+    have hyW : hX y ∈ W := (gX y).property
     have h1 : X'.presheaf.germ ⊤ y trivial (algebraMap A C g) =
         hX.stalkMap y (X.presheaf.germ W₁ (hX y) (hWW₁ hyW) g) := by
       rw [Scheme.Hom.germ_stalkMap_apply]

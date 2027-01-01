@@ -47,7 +47,7 @@ theorem exists_linearMap_ker_of_natural
     (hα : ∀ {X Y} (f : X ⟶ Y) (x : F.obj X), τ X x = 0 →
       α Y ((F.map f) x) = (E.map f) (α X x))
     (A : FGModuleCat.{vM} k) :
-    ∃ ψ : LinearMap.ker (τ A) →ₗ[k] E.obj A, ∀ x, ψ x = α A x.1 := by
+    ∃ ψ : LinearMap.ker (τ A) →ₗ[k] E.obj A, ∀ x, ψ x = α A x.val := by
   let B : FGModuleCat.{vM} k := FGModuleCat.of k (↥A × ↥A)
   let p₁ : B ⟶ A := FGModuleCat.ofHom (LinearMap.fst k ↥A ↥A)
   let p₂ : B ⟶ A := FGModuleCat.ofHom (LinearMap.snd k ↥A ↥A)
@@ -61,7 +61,7 @@ theorem exists_linearMap_ker_of_natural
     apply FGModuleCat.hom_ext; apply LinearMap.ext; intro x; rfl
   have hp₂i₁ : i₁ ≫ p₂ = 0 := by
     apply FGModuleCat.hom_ext; apply LinearMap.ext; intro x; rfl
-  refine ⟨{ toFun := fun x => α A x.1, map_add' := ?_, map_smul' := ?_ }, fun _ => rfl⟩
+  refine ⟨{ toFun := fun x => α A x.val, map_add' := ?_, map_smul' := ?_ }, fun _ => rfl⟩
   · rintro ⟨x, hx⟩ ⟨y, hy⟩
     let z : F.obj B := (F.map i₁) x + (F.map i₂) y
     have hz : τ B z = 0 := by
@@ -155,7 +155,7 @@ A morphism `x ⟶ y` of the total category lying over `k[f] : k[M] ⟶ k[N]` car
 theorem tangentModuleAt_map_tangentClassAt (h𝓕 : IsDeformationCategory.{u, v, w} 𝓕.p)
     {M N : FGModuleCat.{max v w} k} (f : M ⟶ N)
     (x : 𝓕.p.Fiber ((squareZeroExtensionArtinian.{u, w, max v w} Λ k).obj M))
-    (y : 𝓕.p.Fiber ((squareZeroExtensionArtinian.{u, w, max v w} Λ k).obj N)) (a : x.1 ⟶ y.1)
+    (y : 𝓕.p.Fiber ((squareZeroExtensionArtinian.{u, w, max v w} Λ k).obj N)) (a : x.val ⟶ y.val)
     [𝓕.p.IsHomLift ((squareZeroExtensionArtinian.{u, w, max v w} Λ k).map f) a] :
     ((associatedTangentSpaceModuleStructure.{u, v, w} 𝓕 h𝓕.predeformation
         (tangentConditionS2.{u, v, w} h𝓕)).functor.map f) (tangentClassAt.{u, v, w} 𝓕 h𝓕 M x) =

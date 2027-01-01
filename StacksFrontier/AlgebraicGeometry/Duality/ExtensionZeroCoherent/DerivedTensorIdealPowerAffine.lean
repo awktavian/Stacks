@@ -307,25 +307,25 @@ variable {X : Scheme.{u}} (I : X.IdealSheafData) (n : ℕ)
 under multiplication, for `𝓜` quasi-coherent: the sections of `𝓘^n 𝓜` there are `𝓘(W)^n 𝓜(W)`,
 whose elements are finite sums of products `a • m`, the images of the pure tensors `m ⊗ a`. -/
 public lemma exists_idealPowerTensorMulAmbient_app_eq (M : X.Modules) [M.IsQuasicoherent]
-    (W : X.affineOpens) (v : Γ(M, W.1))
-    (hv : v ∈ (idealPowerMultiple I n M).toSubmodule.obj (op W.1)) :
-    ∃ s, ((idealPowerTensorMulAmbient I n M).val.app (op W.1)).hom s = v := by
+    (W : X.affineOpens) (v : Γ(M, W.val))
+    (hv : v ∈ (idealPowerMultiple I n M).toSubmodule.obj (op W.val)) :
+    ∃ s, ((idealPowerTensorMulAmbient I n M).val.app (op W.val)).hom s = v := by
   have : (SheafOfModules.unit X.ringCatSheaf).IsQuasicoherent :=
     Stacks.AlgebraicGeometry.CoherentOfFiniteType.isQuasicoherent_unit
   rw [Stacks.AlgebraicGeometry.IdealPowerComparison.obj_idealPowerMultiple I n M W] at hv
   refine Submodule.smul_induction_on hv (fun r hr m _ => ?_) ?_
   · have hr' : r ∈ (idealPowerMultiple I n (SheafOfModules.unit X.ringCatSheaf)).toSubmodule.obj
-        (op W.1) := by
+        (op W.val) := by
       refine le_idealPowerMultiple_obj I n (SheafOfModules.unit X.ringCatSheaf) W ?_
-      have h1 : r • (1 : Γ(X, W.1)) ∈ I.ideal W ^ n • (⊤ : Submodule Γ(X, W.1) Γ(X, W.1)) :=
+      have h1 : r • (1 : Γ(X, W.val)) ∈ I.ideal W ^ n • (⊤ : Submodule Γ(X, W.val) Γ(X, W.val)) :=
         Submodule.smul_mem_smul hr Submodule.mem_top
-      have h2 : r • (1 : Γ(X, W.1)) = r := mul_one r
+      have h2 : r • (1 : Γ(X, W.val)) = r := mul_one r
       rw [h2] at h1
       exact h1
-    let a : (idealPowerSheaf I n).val.obj (op W.1) := ⟨r, hr'⟩
-    exact ⟨toTensorSheafSection X.toRingedSpace M (idealPowerSheaf I n) (op W.1)
-      (m ⊗ₜ[X.presheaf.obj (op W.1)] a),
-      idealPowerTensorMulAmbient_app_toTensorSheafSection I n M W.1 m a⟩
+    let a : (idealPowerSheaf I n).val.obj (op W.val) := ⟨r, hr'⟩
+    exact ⟨toTensorSheafSection X.toRingedSpace M (idealPowerSheaf I n) (op W.val)
+      (m ⊗ₜ[X.presheaf.obj (op W.val)] a),
+      idealPowerTensorMulAmbient_app_toTensorSheafSection I n M W.val m a⟩
   · rintro x y ⟨s, hs⟩ ⟨t, ht⟩
     exact ⟨s + t, (map_add _ s t).trans (congrArg₂ (· + ·) hs ht)⟩
 
@@ -455,7 +455,7 @@ public theorem isIso_idealPowerTensorMul_of_flat (G : (Spec R).Modules) [G.IsQua
     rw [← hkey, ← hkey]
     exact congrArg L3 h
   · obtain ⟨s, hs⟩ := exists_idealPowerTensorMulAmbient_app_eq J n G
-      ⟨⊤, isAffineOpen_top (Spec R)⟩ (L3 y) y.2
+      ⟨⊤, isAffineOpen_top (Spec R)⟩ (L3 y) y.property
     obtain ⟨x, rfl⟩ := hL1.2 s
     exact ⟨x, hL3 ((gammaMap_idealPowerTensorMul_ι J n G (L1 x)).trans hs)⟩
 
@@ -610,7 +610,7 @@ private lemma isIso_tildeIdealPowerHom (hinj : Function.Injective g.hom)
     refine ⟨fun a a' haa => hinj (htop.1 ?_), fun y => ?_⟩
     · rw [← hcomp, ← hcomp]
       exact congrArg _ haa
-    · obtain ⟨b, hb, hby⟩ := exists_topSec_eq J k _ y.2
+    · obtain ⟨b, hb, hby⟩ := exists_topSec_eq J k _ y.property
       rw [← hrange] at hb
       obtain ⟨a, rfl⟩ := hb
       exact ⟨a, injective_gammaMap_ι J k ((hcomp a).trans hby)⟩

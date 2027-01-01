@@ -24,6 +24,13 @@ the first assertion of Stacks 0FPV, for an invertible object.
 * [Stacks Project, Tag 0FPY](https://stacks.math.columbia.edu/tag/0FPY)
 -/
 
+attribute [local instance] AlgebraicGeometry.RingedSite.InvertibleDerived.hasSheafify_over'
+attribute [local instance] AlgebraicGeometry.RingedSite.InvertibleDerived.ovFPreservesFiniteColimits
+attribute [local instance] AlgebraicGeometry.RingedSite.InvertibleDerived.ovFPreservesFiniteLimits
+attribute [local instance] AlgebraicGeometry.RingedSite.InvertibleDerived.ovF_additive
+attribute [local instance]
+  AlgebraicGeometry.RingedSite.InvertibleDerived.wEqualsLocallyBijective_over'
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory AlgebraicGeometry
@@ -135,7 +142,7 @@ theorem isPseudoCoherentFrom_sub_one
     (restrictTensorIsoUnit V M N e) m _ hEP (DerivedCategory.Q.map β ≫ eR.hom) (fun i hi => ?_) ?_
   · refine isIso_homologyFunctor_map_Q_map_comp β eR i ?_
     rw [HomologicalComplex.homologyMap_comp]
-    have := StacksDraft.StupidTruncation.isIso_homologyMap_ιStupidTruncGE P' m i hi
+    have := P'.isIso_homologyMap_ιStupidTrunc_embeddingUpIntGE m i hi
     have := hiso' i hi
     infer_instance
   · refine epi_homologyFunctor_map_Q_map_comp β eR m ?_

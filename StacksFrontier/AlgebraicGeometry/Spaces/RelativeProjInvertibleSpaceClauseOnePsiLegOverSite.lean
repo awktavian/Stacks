@@ -43,13 +43,15 @@ equation over `B₁` gives the same equation over `B₂ = B₁`, for heterogeneo
 theorem eq_compIso_inv_comp_map_of_site_heq {B₁ B₂ : BigFppfSite.{u}} (hB : B₁ = B₂)
     {S₁ S₂ : Scheme.{u}} (hSS : S₁ = S₂) {hS₁ : B₁.Contains S₁} {hS₂ : B₂.Contains S₂}
     {U₁ X₁ Y₁ : AlgebraicSpaces B₁ S₁ hS₁} {ι₁ : U₁ ⟶ X₁} {f₁ : X₁ ⟶ Y₁}
-    {M₁ : Modules.{u, u} B₁ S₁ hS₁ Y₁.1 Y₁.2} {Lx₁ : Modules.{u, u} B₁ S₁ hS₁ X₁.1 X₁.2}
+    {M₁ : Modules.{u, u} B₁ S₁ hS₁ Y₁.obj Y₁.property}
+    {Lx₁ : Modules.{u, u} B₁ S₁ hS₁ X₁.obj X₁.property}
     {ψd₁ : (modulePullback B₁ S₁ hS₁ f₁).obj M₁ ⟶ Lx₁}
     {b₁ : (modulePullback B₁ S₁ hS₁ (ι₁ ≫ f₁)).obj M₁ ⟶ (modulePullback B₁ S₁ hS₁ ι₁).obj Lx₁}
     (h : b₁ = ((modulePullbackCompIso B₁ S₁ hS₁ ι₁ f₁).app M₁).inv ≫
       (modulePullback B₁ S₁ hS₁ ι₁).map ψd₁)
     {U₂ X₂ Y₂ : AlgebraicSpaces B₂ S₂ hS₂} {ι₂ : U₂ ⟶ X₂} {f₂ : X₂ ⟶ Y₂}
-    {M₂ : Modules.{u, u} B₂ S₂ hS₂ Y₂.1 Y₂.2} {Lx₂ : Modules.{u, u} B₂ S₂ hS₂ X₂.1 X₂.2}
+    {M₂ : Modules.{u, u} B₂ S₂ hS₂ Y₂.obj Y₂.property}
+    {Lx₂ : Modules.{u, u} B₂ S₂ hS₂ X₂.obj X₂.property}
     {ψd₂ : (modulePullback B₂ S₂ hS₂ f₂).obj M₂ ⟶ Lx₂}
     {b₂ : (modulePullback B₂ S₂ hS₂ (ι₂ ≫ f₂)).obj M₂ ⟶ (modulePullback B₂ S₂ hS₂ ι₂).obj Lx₂}
     (hU : HEq U₁ U₂) (hX : HEq X₁ X₂) (hY : HEq Y₁ Y₂) (hι : HEq ι₁ ι₂) (hf : HEq f₁ f₂)
@@ -89,8 +91,6 @@ variable {s : RelativeProjSituation.{u, m}}
   (w : yoneda.obj W ⟶ (locusSpaceOfUnitalHom s f L ψ).obj) (d : ℕ)
 
 
-set_option maxHeartbeats 0 in
--- The nine `HEq.rfl` leaves are checked by unfolding the site of `s.shrink` to that of `s`.
 /-- **The `ψ` leg of clause (1) is the composite of its two factors, over the site of `s`**:
 `…InvertibleTwistingRestriction.clauseOnePsiLeg` is the inverse comparison of Stacks 03LU for
 `ι : U(ψ) ⟶ X` and `f`, followed by `ι^*ψ_d`, both over `s.site s.base s.containsBase`.  This is

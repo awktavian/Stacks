@@ -291,7 +291,7 @@ private theorem exists_finite_coversTop_isNoetherianAffineChart_generates
     SmallEtale.exists_finite_affine_etale_ofArrows_le B S hS F hUcaff
       (coversTop_isNoetherianAffineChart_generates B S hS F hF M hM Uc)
   choose jj qq using fun i => (Sieve.mem_ofObjects_iff _ (φ i)).1 (hzmem i)
-  refine ⟨r, fun i => (jj i).1, ?_, fun i => (jj i).2⟩
+  refine ⟨r, fun i => (jj i).val, ?_, fun i => (jj i).property⟩
   intro X
   refine (smallEtaleRingedSite B S hS F hF).J.transitive (hcovU X) _ ?_
   intro Z h hh

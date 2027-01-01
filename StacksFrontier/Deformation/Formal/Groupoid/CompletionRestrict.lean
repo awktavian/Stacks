@@ -156,10 +156,10 @@ public noncomputable def completionRestrictIso
         let r := B.identity A x
         let y : G.Evaluation A := ηU.app A x
         have hrs : B.source.app A r = x := by
-          have h := (B.evaluationArrowEquiv A x x (𝟙 x)).2.1
+          have h := (B.evaluationArrowEquiv A x x (𝟙 x)).property.1
           simpa [r, GroupoidInFunctors.evaluationArrowEquiv_id] using h
         have hrt : B.target.app A r = x := by
-          have h := (B.evaluationArrowEquiv A x x (𝟙 x)).2.2
+          have h := (B.evaluationArrowEquiv A x x (𝟙 x)).property.2
           simpa [r, GroupoidInFunctors.evaluationArrowEquiv_id] using h
         have hrr : B.source.app A r = B.target.app A r := hrs.trans hrt.symm
         have hys : G.source.app A (ηR.app A r) = y := by
@@ -183,9 +183,9 @@ public noncomputable def completionRestrictIso
           simpa [Category.id_comp] using hα
         calc
           ηR.app A (B.identity A x) = ηR.app A r := rfl
-          _ = (G.evaluationArrowEquiv A y y α).1 := by simp [α, eG]
-          _ = (G.evaluationArrowEquiv A y y (𝟙 y)).1 :=
-            congrArg (fun q => (G.evaluationArrowEquiv A y y q).1) hαid
+          _ = (G.evaluationArrowEquiv A y y α).val := by simp [α, eG]
+          _ = (G.evaluationArrowEquiv A y y (𝟙 y)).val :=
+            congrArg (fun q => (G.evaluationArrowEquiv A y y q).val) hαid
           _ = G.identity A y := by
             simp [GroupoidInFunctors.evaluationArrowEquiv_id]
       map_comp := hcomp

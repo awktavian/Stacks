@@ -95,7 +95,7 @@ public theorem coefficientVecEquiv_mulVec (M : Matrix (Fin r) (Fin r) O)
   have hw : (b.repr (coefficientVecEquiv b r w j) : Fin d → R) =
       fun l => w (finProdFinEquiv (j, l)) :=
     b.equivFun.apply_symm_apply _
-  show _ = b.repr (M i j * coefficientVecEquiv b r w j) k
+  change _ = b.repr (M i j * coefficientVecEquiv b r w j) k
   rw [← Algebra.leftMulMatrix_mulVec_repr, hw]
   simp only [Matrix.mulVec, dotProduct, coefficientMatrixRingHom_apply]
 
@@ -133,41 +133,42 @@ end Algebra
 
 /-! ### The `O`-sheaf of an `O`-linear representation -/
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1] (x : GeometricPoint X.1)
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj] (x : GeometricPoint X.obj)
   {ℓ : ℕ} [Fact ℓ.Prime] {r : ℕ}
   [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B f).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.1 S.property)
-      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.1 X.property)
+  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.obj X.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [IsNoetherian X.1]
+  [IsNoetherian X.obj]
   {O : Type} [CommRing O] [Algebra ℤ_[ℓ] O] {d : ℕ} (b : Module.Basis (Fin d) ℤ_[ℓ] O)
-  (ρ : EtaleFundamentalGroup X.1 x →* GL (Fin r) O)
+  (ρ : EtaleFundamentalGroup X.obj x →* GL (Fin r) O)
 
 /-- The `ℤ_ℓ`-representation `π₁(X, x̄) → GL_{rd}(ℤ_ℓ)` underlying an `O`-linear representation
 `ρ : π₁(X, x̄) → GL_r(O)`: restriction of scalars along the basis `b`. -/
-public def restrictScalarsRepresentation : EtaleFundamentalGroup X.1 x →* GL (Fin (r * d)) ℤ_[ℓ] :=
+public def restrictScalarsRepresentation : EtaleFundamentalGroup X.obj x →* GL (Fin
+    (r * d)) ℤ_[ℓ] :=
   (Units.map (coefficientMatrixRingHom b r).toMonoidHom).comp ρ
 
 omit [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B f).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.1 S.property)
-      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.1 X.property)
+  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.obj X.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [AlgebraicGeometry.IsNoetherian X.1] in
+  [AlgebraicGeometry.IsNoetherian X.obj] in
 /-- The matrix of `restrictScalarsRepresentation B X x b ρ g` is the restriction of scalars of
 the matrix of `ρ g`. -/
-public theorem restrictScalarsRepresentation_val (g : EtaleFundamentalGroup X.1 x) :
+public theorem restrictScalarsRepresentation_val (g : EtaleFundamentalGroup X.obj x) :
     (restrictScalarsRepresentation B X x b ρ g).val = coefficientMatrixRingHom b r (ρ g).val :=
   rfl
 
@@ -180,7 +181,7 @@ public def coefficientRepresentationSheaf : LAdicSheaf.CoefficientSheaf B X ℓ 
     (coefficientScalarRingHom b r) fun o g => coefficientScalarRingHom_commute b r o (ρ g).val
 
 /-- The stalk of `ℱ_ρ` at `s̄` is `O^r`, along a path `t` from `s̄` to `x̄`, as `ℤ_ℓ`-modules. -/
-public def coefficientRepresentationSheafStalkEquiv {s : GeometricPoint X.1}
+public def coefficientRepresentationSheafStalkEquiv {s : GeometricPoint X.obj}
     (t : finiteEtaleFiberFunctor s ≅ finiteEtaleFiberFunctor x) :
     LAdicSheaf.stalk B X ℓ (coefficientRepresentationSheaf B X x b ρ hρ).toLAdicSheaf s ≃ₗ[ℤ_[ℓ]]
       (Fin r → O) :=
@@ -188,7 +189,7 @@ public def coefficientRepresentationSheafStalkEquiv {s : GeometricPoint X.1}
     t).stalkEquiv.trans (coefficientVecEquiv b r)
 
 /-- The identification of the stalk of `ℱ_ρ` with `O^r` commutes with the action of `O`. -/
-public theorem coefficientRepresentationSheafStalkEquiv_smul {s : GeometricPoint X.1}
+public theorem coefficientRepresentationSheafStalkEquiv_smul {s : GeometricPoint X.obj}
     (t : finiteEtaleFiberFunctor s ≅ finiteEtaleFiberFunctor x) (o : O)
     (v : LAdicSheaf.stalk B X ℓ (coefficientRepresentationSheaf B X x b ρ hρ).toLAdicSheaf s) :
     coefficientRepresentationSheafStalkEquiv B X x b ρ hρ t (o • v) =
@@ -198,7 +199,7 @@ public theorem coefficientRepresentationSheafStalkEquiv_smul {s : GeometricPoint
   exact (congrArg (coefficientVecEquiv b r) h).trans (coefficientVecEquiv_scalar b r o _)
 
 /-- **The stalks of `ℱ_ρ` are free of rank `r` over `O`**, along a path `t` from `s̄` to `x̄`. -/
-public def coefficientRepresentationSheafStalkLinearEquiv {s : GeometricPoint X.1}
+public def coefficientRepresentationSheafStalkLinearEquiv {s : GeometricPoint X.obj}
     (t : finiteEtaleFiberFunctor s ≅ finiteEtaleFiberFunctor x) :
     LAdicSheaf.stalk B X ℓ (coefficientRepresentationSheaf B X x b ρ hρ).toLAdicSheaf s ≃ₗ[O]
       (Fin r → O) :=
@@ -208,9 +209,9 @@ public def coefficientRepresentationSheafStalkLinearEquiv {s : GeometricPoint X.
 /-- **An endomorphism `a` of the geometric point `s̄` acts on the stalk of `ℱ_ρ` by `ρ(g)`**, `g`
 the transport along `t` of the automorphism `σ` of the fibre functor given by precomposition with
 `a`. -/
-public theorem coefficientRepresentationSheafStalkLinearEquiv_stalkEnd {s : GeometricPoint X.1}
+public theorem coefficientRepresentationSheafStalkLinearEquiv_stalkEnd {s : GeometricPoint X.obj}
     (t : finiteEtaleFiberFunctor s ≅ finiteEtaleFiberFunctor x) (a : GeometricPoint.Hom s s)
-    (σ : EtaleFundamentalGroup X.1 s) (hσ : σ.hom = finiteEtaleFiberMap a)
+    (σ : EtaleFundamentalGroup X.obj s) (hσ : σ.asIso.hom = finiteEtaleFiberMap a)
     (v : LAdicSheaf.stalk B X ℓ (coefficientRepresentationSheaf B X x b ρ hρ).toLAdicSheaf s) :
     coefficientRepresentationSheafStalkLinearEquiv B X x b ρ hρ t
         ((coefficientRepresentationSheaf B X x b ρ hρ).stalkEnd a v) =
@@ -220,9 +221,9 @@ public theorem coefficientRepresentationSheafStalkLinearEquiv_stalkEnd {s : Geom
   exact (congrArg (coefficientVecEquiv b r) h).trans (coefficientVecEquiv_mulVec b r _ _)
 
 /-- Conjugated by the trivialisation of the stalk, the action of `a` is the matrix `ρ(g)`. -/
-public theorem conj_coefficientRepresentationSheaf_stalkEnd {s : GeometricPoint X.1}
+public theorem conj_coefficientRepresentationSheaf_stalkEnd {s : GeometricPoint X.obj}
     (t : finiteEtaleFiberFunctor s ≅ finiteEtaleFiberFunctor x) (a : GeometricPoint.Hom s s)
-    (σ : EtaleFundamentalGroup X.1 s) (hσ : σ.hom = finiteEtaleFiberMap a) :
+    (σ : EtaleFundamentalGroup X.obj s) (hσ : σ.asIso.hom = finiteEtaleFiberMap a) :
     (coefficientRepresentationSheafStalkLinearEquiv B X x b ρ hρ t).conj
         ((coefficientRepresentationSheaf B X x b ρ hρ).stalkEnd a) =
       Matrix.toLin' (ρ (etaleFundamentalGroupMulEquiv t σ)).val := by
@@ -232,9 +233,9 @@ public theorem conj_coefficientRepresentationSheaf_stalkEnd {s : GeometricPoint 
 
 /-- **The `O`-trace of an endomorphism of the geometric point on the stalk of `ℱ_ρ` is
 `tr ρ(g)`.** -/
-public theorem trace_coefficientRepresentationSheaf_stalkEnd {s : GeometricPoint X.1}
+public theorem trace_coefficientRepresentationSheaf_stalkEnd {s : GeometricPoint X.obj}
     (t : finiteEtaleFiberFunctor s ≅ finiteEtaleFiberFunctor x) (a : GeometricPoint.Hom s s)
-    (σ : EtaleFundamentalGroup X.1 s) (hσ : σ.hom = finiteEtaleFiberMap a) :
+    (σ : EtaleFundamentalGroup X.obj s) (hσ : σ.asIso.hom = finiteEtaleFiberMap a) :
     LinearMap.trace O _ ((coefficientRepresentationSheaf B X x b ρ hρ).stalkEnd a) =
       (ρ (etaleFundamentalGroupMulEquiv t σ)).val.trace := by
   rw [← LinearMap.trace_conj' _ (coefficientRepresentationSheafStalkLinearEquiv B X x b ρ hρ t),
@@ -254,7 +255,7 @@ public def characterTwist (ρ : G →* GL n O) (χ : G →* Oˣ) : G →* GL n O
   map_mul' g h := by
     ext : 1
     simp only [map_mul, Units.val_mul, Units.coe_map, RingHom.toMonoidHom_eq_coe,
-      MonoidHom.coe_coe]
+      MonoidHom.coe_ofClass]
     simp only [Matrix.mul_assoc]
     congr 1
     rw [← Matrix.mul_assoc, ← Matrix.mul_assoc,
@@ -263,7 +264,7 @@ public def characterTwist (ρ : G →* GL n O) (χ : G →* Oˣ) : G →* GL n O
 /-- The matrix of `characterTwist ρ χ g` is `χ(g) • ρ(g)`. -/
 public theorem characterTwist_val (ρ : G →* GL n O) (χ : G →* Oˣ) (g : G) :
     (characterTwist ρ χ g).val = (χ g : O) • (ρ g).val := by
-  show (ρ g).val * Matrix.scalar n (χ g : O) = _
+  change (ρ g).val * Matrix.scalar n (χ g : O) = _
   rw [← scalar_mul_comm, Matrix.smul_eq_diagonal_mul]
   rfl
 
@@ -274,14 +275,14 @@ public theorem trace_characterTwist (ρ : G →* GL n O) (χ : G →* Oˣ) (g : 
 
 end Twist
 
-variable (χ : EtaleFundamentalGroup X.1 x →* Oˣ)
+variable (χ : EtaleFundamentalGroup X.obj x →* Oˣ)
   (hρχ : Continuous (restrictScalarsRepresentation B X x b (characterTwist ρ χ)))
 
 /-- **The trace on the twist `ℱ_ρ ⊗ ℱ_χ`**: an endomorphism of the geometric point acts on the
 stalk of the sheaf of `characterTwist ρ χ` with `O`-trace `χ(g) tr ρ(g)`. -/
-public theorem trace_characterTwist_stalkEnd {s : GeometricPoint X.1}
+public theorem trace_characterTwist_stalkEnd {s : GeometricPoint X.obj}
     (t : finiteEtaleFiberFunctor s ≅ finiteEtaleFiberFunctor x) (a : GeometricPoint.Hom s s)
-    (σ : EtaleFundamentalGroup X.1 s) (hσ : σ.hom = finiteEtaleFiberMap a) :
+    (σ : EtaleFundamentalGroup X.obj s) (hσ : σ.asIso.hom = finiteEtaleFiberMap a) :
     LinearMap.trace O _
         ((coefficientRepresentationSheaf B X x b (characterTwist ρ χ) hρχ).stalkEnd a) =
       (χ (etaleFundamentalGroupMulEquiv t σ) : O) *

@@ -109,7 +109,7 @@ theorem lift_comp_scaling {L : Type u} [CommRing L] (f : K →+* L) (c : L) (a :
   rw [hlift, hlift, scaling, projectiveSpaceMatrixToAut_hom_eq, Category.assoc,
     Iso.inv_hom_id_assoc, ← Category.assoc]
   congr 1
-  rw [ProjPoint.point_congr _ _ hX _ ((matrixSubstGradedHom K 1 _).2 (X_mem _ 1)) _ _
+  rw [ProjPoint.point_congr _ _ hX _ ((matrixSubstGradedHom K 1 _).map_mem (X_mem _ 1)) _ _
       (by rw [← hX]; simp), ProjPoint.point_comp_map]
   exact ProjPoint.point_congr_ringHom _ hring _ _ _ _ _
 

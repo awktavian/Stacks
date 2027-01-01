@@ -38,7 +38,7 @@ variable {X : Type*} [TopologicalSpace X] [QuasiSober X] [T0Space X]
 /-- The coheight of an irreducible closed subset of `X` is the coheight of its generic point for
 the specialization order. -/
 lemma coheight_irreducibleCloseds_eq (T : IrreducibleCloseds X) :
-    coheight T = @coheight X (specializationPreorder X) T.2.genericPoint := by
+    coheight T = @coheight X (specializationPreorder X) T.isIrreducible'.genericPoint := by
   let : PartialOrder X := specializationOrder X
   exact (coheight_orderIso (irreducibleSetEquivPoints (α := X)) T).symm
 
@@ -57,18 +57,18 @@ theorem topologicalKrullDim_le_of_le_coheight (S : Set X) (hS : IsClosed S) {d j
     topologicalKrullDim S ≤ ((d - j : ℕ) : WithBot ℕ∞) := by
   -- the inclusion of irreducible closed subsets of `S` into those of `X`
   let φ : IrreducibleCloseds S → IrreducibleCloseds X := fun T =>
-    ⟨Subtype.val '' (T : Set S), T.2.image _ continuous_subtype_val.continuousOn,
-      hS.isClosedEmbedding_subtypeVal.isClosedMap _ T.3⟩
+    ⟨Subtype.val '' (T : Set S), T.isIrreducible'.image _ continuous_subtypeVal.continuousOn,
+      hS.isClosedEmbedding_subtypeVal.isClosedMap _ T.isClosed'⟩
   have hφ : StrictMono φ := fun _ _ h => Subtype.val_injective.image_strictMono h
   have hsub : ∀ T : IrreducibleCloseds S, ((φ T : Set X)) ⊆ S := by
     rintro T _ ⟨y, -, rfl⟩
-    exact y.2
+    exact y.property
   unfold topologicalKrullDim
   rw [krullDim_eq_iSup_height]
   refine iSup_le fun T => ?_
   have h2 : (j : ℕ∞) ≤ coheight (φ T) := by
     rw [coheight_irreducibleCloseds_eq]
-    exact hj _ (hsub T ((φ T).2.isGenericPoint_genericPoint (φ T).3).mem)
+    exact hj _ (hsub T ((φ T).isIrreducible'.isGenericPoint_genericPoint (φ T).isClosed').mem)
   have h3 : ((height (φ T) + coheight (φ T) : ℕ∞) : WithBot ℕ∞) ≤ d := by
     refine le_trans ?_ hX
     have hne : Nonempty (IrreducibleCloseds X) := ⟨φ T⟩
@@ -80,7 +80,7 @@ theorem topologicalKrullDim_le_of_le_coheight (S : Set X) (hS : IsClosed S) {d j
   have hfin : height T ≠ ⊤ := by
     intro h
     rw [h, top_add] at h4
-    exact ENat.coe_ne_top d (top_le_iff.mp h4)
+    exact ENat.natCast_ne_top d (top_le_iff.mp h4)
   obtain ⟨m, hm⟩ := ENat.ne_top_iff_exists.mp hfin
   rw [← hm] at h4 ⊢
   have h5 : m + j ≤ d := by exact_mod_cast h4

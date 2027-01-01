@@ -125,7 +125,7 @@ theorem hasPropertyOnSomeSmoothDiagram_of_comp_of_representableTarget
     isRelativelySmooth_id B S hS (isRepresentableByAlgebraicSpace_fibredCategory B S hS V₀ hV₀)
   have hideq : Functor.IsEquivalence
       (CatFiberedInGroupoids.homFunctor (𝟙 (fibredCategory B S hS V₀))) := by
-    show Functor.IsEquivalence (𝟭 _)
+    change Functor.IsEquivalence (𝟭 _)
     infer_instance
   have hidsu := isSurjectiveOnObjects_of_isEquivalence B S hS
     (𝟙 (fibredCategory B S hS V₀)) hideq
@@ -138,7 +138,7 @@ theorem hasPropertyOnSomeSmoothDiagram_of_comp_of_representableTarget
     exists_smoothDiagram_of_hasPropertyOnEverySmoothDiagram.{u, w} B S hS ⊤ h𝒳 h𝒴 f V₁ hV₁ b
       hbsm hbsu (fun _ _ _ _ _ _ _ _ _ _ _ => trivial)
   obtain ⟨κ⟩ := nonempty_twoIso_associatedMap_comp B S hS U V₁ V₀ hTopF hTopG
-  set ηout : (associatedMap B S hS (hTopF ≫ hTopG)).1 ≫ (𝟙 (fibredCategory B S hS V₀)) ≅
+  set ηout : (associatedMap B S hS (hTopF ≫ hTopG)).val ≫ (𝟙 (fibredCategory B S hS V₀)) ≅
       a ≫ (f ≫ g) :=
     Bicategory.rightUnitor _ ≪≫ κ ≪≫
       Bicategory.whiskerLeftIso _ (Bicategory.rightUnitor _).symm ≪≫

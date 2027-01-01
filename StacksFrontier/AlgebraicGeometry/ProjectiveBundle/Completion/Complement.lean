@@ -120,16 +120,16 @@ private theorem mem_range_iff_of_isPullback {A B C D : Scheme.{u}} {fst : A ⟶ 
 /-- Over the chart of an affine open `U`, a point lies in the image of `j` exactly when it lies in
 `D₊(T)`. -/
 theorem chart_mem_range_toCompletion_iff (U : X.affineOpens)
-    (z : AlgebraicGeometry.Proj ((completionAlgebra E).grading U.1)) :
-    ((relativeProj (completionAlgebra E)).chart U.1 U.2).base z ∈
+    (z : AlgebraicGeometry.Proj ((completionAlgebra E).grading U.val)) :
+    ((relativeProj (completionAlgebra E)).chart U.val U.property).base z ∈
         Set.range (toCompletion E).base ↔
-      z ∈ Proj.basicOpen ((completionAlgebra E).grading U.1) (infinitySection E U.1) := by
+      z ∈ Proj.basicOpen ((completionAlgebra E).grading U.val) (infinitySection E U.val) := by
   have hpb := isPullback_toCompletion E U
   have hrange : Set.range (chartAway E U).base =
-      (Proj.basicOpen ((completionAlgebra E).grading U.1) (infinitySection E U.1) :
-        Set (AlgebraicGeometry.Proj ((completionAlgebra E).grading U.1))) :=
-    congrArg (fun W : (AlgebraicGeometry.Proj ((completionAlgebra E).grading U.1)).Opens =>
-      (W : Set (AlgebraicGeometry.Proj ((completionAlgebra E).grading U.1))))
+      (Proj.basicOpen ((completionAlgebra E).grading U.val) (infinitySection E U.val) :
+        Set (AlgebraicGeometry.Proj ((completionAlgebra E).grading U.val))) :=
+    congrArg (fun W : (AlgebraicGeometry.Proj ((completionAlgebra E).grading U.val)).Opens =>
+      (W : Set (AlgebraicGeometry.Proj ((completionAlgebra E).grading U.val))))
       ((Scheme.Hom.opensRange_comp_of_isIso _ _).trans (Proj.opensRange_awayι _ _ _ _))
   exact (mem_range_iff_of_isPullback hpb z).trans (Set.ext_iff.1 hrange z)
 

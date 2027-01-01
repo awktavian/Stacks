@@ -220,9 +220,9 @@ public theorem subsingleton_modulesStalk_of_epi_of_range_le_maximalIdeal_smul
       rw [Functor.map_comp]; rfl
     rw [← hw, hcomp]
     exact hle himg
-  have hbot := Submodule.eq_bot_of_le_smul_of_le_jacobson_bot
+  have hbot := Submodule.eq_bot_of_le_smul_of_le_jacobson
     (IsLocalRing.maximalIdeal (X.presheaf.stalk x)) ⊤ hfin.fg_top htop
-    (by rw [IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top])
+    (IsLocalRing.ringJacobson_eq_maximalIdeal _).ge
   exact subsingleton_of_forall_eq 0 fun a => (Submodule.eq_bot_iff _).mp hbot a trivial
 
 /-! ### Global generation as surjectivity of the map from the free module on all sections -/
@@ -362,7 +362,7 @@ public theorem epi_globalSectionsHom_of_forall_isClosed {ω F : S.X.Modules}
   obtain ⟨x, hx, hxcl⟩ := Stacks.SerreAffinenessCriterion.exists_isClosed_singleton_mem
     (isClosed_supp (cokernel (globalSectionsHom F))
       (isFiniteType_of_epi (cokernel.π (globalSectionsHom F)) hFft))
-    (Set.nonempty_iff_ne_empty.mpr hne)
+    (Set.ne_empty_iff_nonempty.mp hne)
   have hsub := (hsec x hxcl).subsingleton_modulesStalk_cokernel hωq hFq hFft hdual hH2 hone
     hnosub hd
   obtain ⟨a, ha⟩ := hx
@@ -387,7 +387,7 @@ its Cohen--Macaulayness is `hnosub`. -/
 @[stacks 0B5H "k algebraically closed; hsec carries Tag 0B58's section and the count of \
 global sections of the twisted quotient, duality is hdual/hone/hH2, Nakayama is proved"]
 public theorem nonempty_generatingSections_tensorSheaf (ω L : S.X.Modules)
-    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 L] (hωq : ω.IsQuasicoherent)
+    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property L] (hωq : ω.IsQuasicoherent)
     (hdual : S.FirstCohomologyDuality ω) (hH2 : S.SecondCohomologyVanishing)
     (hone : Module.finrank S.k (cohomologyOverField S.k S.f ω 1) = 1)
     (hFq : ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨S.X.presheaf,

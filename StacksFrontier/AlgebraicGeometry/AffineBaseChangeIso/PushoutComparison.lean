@@ -120,7 +120,7 @@ theorem isIso_of_isPushout {pb : A ⟶ B} {qa : A ⟶ A'} {qb : B ⟶ B'} {pb' :
     (htri : ∀ x : M, e.hom (σ (u x)) = v x) : IsIso σ := by
   algebraize [pb.hom, qa.hom, qb.hom, pb'.hom, qb.hom.comp pb.hom]
   have hsc : IsScalarTower (A : Type u) (A' : Type u) (B' : Type u) :=
-    .of_algebraMap_eq' <| congr($(hsq.1.1).hom)
+    .of_algebraMap_eq' <| congr($(hsq.toCommSq.w).hom)
   have hpo : Algebra.IsPushout (A : Type u) (B : Type u) (A' : Type u) (B' : Type u) :=
     CommRingCat.isPushout_iff_isPushout.mp hsq
   let iAM : Module (A : Type u) (M : Type u) := Module.compHom _ pb.hom
@@ -139,7 +139,7 @@ theorem isIso_of_isPushout {pb : A ⟶ B} {qa : A ⟶ A'} {qb : B ⟶ B'} {pb' :
   have t5 : IsScalarTower (A' : Type u) (B' : Type u) (N' : Type u) :=
     .of_algebraMap_smul fun _ _ => rfl
   have t6 : IsScalarTower (A : Type u) (A' : Type u) (N' : Type u) :=
-    .of_algebraMap_smul fun r x => congrArg (· • x) (congr($(hsq.1.1).hom r)).symm
+    .of_algebraMap_smul fun r x => congrArg (· • x) (congr($(hsq.toCommSq.w).hom r)).symm
   let u' : (M : Type u) →ₗ[(A : Type u)] (P : Type u) := u.hom
   let v' : (M : Type u) →ₗ[(B : Type u)] (N' : Type u) := v.hom
   let σ' : (P : Type u) →ₗ[(A' : Type u)] (N' : Type u) := (σ ≫ e.hom).hom

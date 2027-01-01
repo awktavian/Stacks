@@ -54,6 +54,10 @@ this file covers only twisted Frobenius endomorphisms, whose fixed points are co
 multiplicity, and the trace on `Pic[ℓⁿ]`.
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory AlgebraicGeometry Polynomial
@@ -69,17 +73,18 @@ variable {Ω : Type u} [Field Ω] [IsAlgClosed Ω] {C : Scheme.{u}} (g : C ⟶ S
 theorem natCard_fixedSections_eq_natCard_fixedClosedPoints (φ : C ⟶ C) (w : φ ≫ g = g) :
     Nat.card (fixedSections g φ) = Nat.card {x : C | IsClosed ({x} : Set C) ∧ φ.base x = x} := by
   refine Nat.card_congr
-    { toFun := fun y => ⟨y.1.base (IsLocalRing.closedPoint Ω),
-        (pointEquivClosedPoint g ⟨y.1, y.2.1⟩).2, by
-          show (y.1 ≫ φ).base (IsLocalRing.closedPoint Ω) = _
-          rw [y.2.2]⟩
-      invFun := fun x => ⟨pointOfClosedPoint g x.1 x.2.1, pointOfClosedPoint_comp g x.1 x.2.1,
+    { toFun := fun y => ⟨y.val.base (IsLocalRing.closedPoint Ω),
+        (pointEquivClosedPoint g ⟨y.val, y.property.1⟩).property, by
+          change (y.val ≫ φ).base (IsLocalRing.closedPoint Ω) = _
+          rw [y.property.2]⟩
+      invFun := fun x => ⟨pointOfClosedPoint g x.val x.property.1,
+        pointOfClosedPoint_comp g x.val x.property.1,
         ext_of_apply_closedPoint_eq g (by rw [Category.assoc, w, pointOfClosedPoint_comp])
-          (pointOfClosedPoint_comp g x.1 x.2.1) (by
-            have h := pointOfClosedPoint_apply g x.1 x.2.1 (IsLocalRing.closedPoint Ω)
-            exact (congrArg φ.base h).trans (x.2.2.trans h.symm))⟩
+          (pointOfClosedPoint_comp g x.val x.property.1) (by
+            have h := pointOfClosedPoint_apply g x.val x.property.1 (IsLocalRing.closedPoint Ω)
+            exact (congrArg φ.base h).trans (x.property.2.trans h.symm))⟩
       left_inv := fun y => Subtype.ext (ext_of_apply_closedPoint_eq g
-        (pointOfClosedPoint_comp _ _ _) y.2.1 (pointOfClosedPoint_apply _ _ _ _))
+        (pointOfClosedPoint_comp _ _ _) y.property.1 (pointOfClosedPoint_apply _ _ _ _))
       right_inv := fun x => Subtype.ext (pointOfClosedPoint_apply g _ _ _) }
 
 /-- If `φ ≫ Ψ = F^f` for an automorphism `Ψ` of `C` and `F` the absolute Frobenius, the
@@ -104,14 +109,15 @@ theorem natCard_fixedSections_eq_natCard_fixedClosedPoints_of_comp_eq_absoluteFr
 of `A`: torsion elements have degree `0`. -/
 def torsionByKerAddEquiv {A : Type*} [AddCommGroup A] (d : A →+ ℤ) {m : ℤ} (hm : m ≠ 0) :
     Submodule.torsionBy ℤ d.ker m ≃+ Submodule.torsionBy ℤ A m where
-  toFun x := ⟨x.1.1, (Submodule.mem_torsionBy_iff _ _).mpr
-    (congrArg Subtype.val ((Submodule.mem_torsionBy_iff _ _).mp x.2))⟩
-  invFun y := ⟨⟨y.1, by
-      have h : m • d y.1 = 0 := by
-        rw [← map_zsmul, (Submodule.mem_torsionBy_iff _ _).mp y.2, map_zero]
+  toFun x := ⟨x.val.val, (Submodule.mem_torsionBy_iff _ _).mpr
+    (congrArg Subtype.val ((Submodule.mem_torsionBy_iff _ _).mp x.property))⟩
+  invFun y := ⟨⟨y.val, by
+      have h : m • d y.val = 0 := by
+        rw [← map_zsmul, (Submodule.mem_torsionBy_iff _ _).mp y.property, map_zero]
       rw [AddMonoidHom.mem_ker]
       exact (smul_eq_zero.mp h).resolve_left hm⟩,
-    (Submodule.mem_torsionBy_iff _ _).mpr (Subtype.ext ((Submodule.mem_torsionBy_iff _ _).mp y.2))⟩
+    (Submodule.mem_torsionBy_iff _ _).mpr
+        (Subtype.ext ((Submodule.mem_torsionBy_iff _ _).mp y.property))⟩
   left_inv x := rfl
   right_inv y := rfl
   map_add' a b := rfl
@@ -128,19 +134,21 @@ theorem natCard_ker_one_sub_pow_eq {A : Type*} [AddCommGroup A] (d : A →+ ℤ)
       aeval (Stacks.Picard.asEnd u) ((1 : ℤ[X]) - Polynomial.X ^ m) x = x - u^[m] x := by
     intro x
     rw [map_sub, map_one, map_pow, aeval_X]
-    show x - ((Stacks.Picard.asEnd u) ^ m) x = _
+    change x - ((Stacks.Picard.asEnd u) ^ m) x = _
     rw [AddMonoid.End.coe_pow]
     rfl
   refine Nat.card_congr
-    { toFun := fun x => ⟨x.1.1, x.1.2, by
-        have h : aeval (Stacks.Picard.asEnd u) ((1 : ℤ[X]) - Polynomial.X ^ m) x.1 = 0 := x.2
+    { toFun := fun x => ⟨x.val.val, x.val.property, by
+        have h : aeval (Stacks.Picard.asEnd u) ((1 : ℤ[X]) - Polynomial.X ^ m) x.val = 0 :=
+          x.property
         rw [hev, sub_eq_zero] at h
         rw [← hit]
         exact congrArg Subtype.val h.symm⟩
-      invFun := fun c => ⟨⟨c.1, c.2.1⟩, by
-        show aeval (Stacks.Picard.asEnd u) ((1 : ℤ[X]) - Polynomial.X ^ m) ⟨c.1, c.2.1⟩ = 0
+      invFun := fun c => ⟨⟨c.val, c.property.1⟩, by
+        change aeval (Stacks.Picard.asEnd u) ((1 : ℤ[X]) - Polynomial.X ^ m)
+          ⟨c.val, c.property.1⟩ = 0
         rw [hev, sub_eq_zero]
-        exact Subtype.ext ((hit m _).trans c.2.2).symm⟩
+        exact Subtype.ext ((hit m _).trans c.property.2).symm⟩
       left_inv := fun x => rfl
       right_inv := fun c => rfl }
 
@@ -148,7 +156,7 @@ theorem natCard_ker_one_sub_pow_eq {A : Type*} [AddCommGroup A] (d : A →+ ℤ)
 theorem not_dvd_coeff_zero_one_sub_X_pow {p : ℕ} (hp : p.Prime) {m : ℕ} (hm : 0 < m) :
     ¬ (p : ℤ) ∣ ((1 : ℤ[X]) - Polynomial.X ^ m).coeff 0 := by
   intro hdvd
-  rw [coeff_sub, coeff_one_zero, coeff_X_pow, ite_eq_right hm.ne, sub_zero] at hdvd
+  rw [coeff_sub, AddMonoidAlgebra.coeff_one_zero, coeff_X_pow, ite_eq_right hm.ne, sub_zero] at hdvd
   exact hp.not_dvd_one (Int.natCast_dvd_natCast.mp (by simpa using hdvd))
 
 /-- A monic `χ ∈ ℚ[X]` of even degree with `0 ≤ normForm χ X` has `0 ≤ χ(0)`. -/
@@ -172,7 +180,7 @@ theorem coeff_zero_mul_coeff_eq_of_toZModPow {ℓ : ℕ} [Fact ℓ.Prime] {F : �
     (j : ℕ) (hj : j ≤ d) :
     χ.coeff 0 * χ.coeff j = (q : ℚ) ^ (d - j) * χ.coeff (d - j) := by
   have hcoe : ∀ k, PadicInt.Coe.ringHom (F.coeff k) = algebraMap ℚ ℚ_[ℓ] (χ.coeff k) := fun k => by
-    simpa only [coeff_map] using congrArg (fun P => Polynomial.coeff P k) hFχ
+    simpa only [coeff_map] using congrArg (fun P : ℚ_[ℓ][X] => P.coeff k) hFχ
   have hF : F.coeff 0 * F.coeff j = (q : ℤ_[ℓ]) ^ (d - j) * F.coeff (d - j) := by
     refine PadicInt.ext_of_toZModPow.mp fun N => ?_
     rcases Nat.eq_zero_or_pos N with rfl | hN
@@ -197,7 +205,7 @@ theorem torsionByRestrict_schemePullbackClassHom_comp_eq_smul {S : Scheme.{u}} (
         (Stacks.Picard.schemePullbackClassHom b) m x) =
       (p ^ f) • x := by
   apply Subtype.ext
-  show Stacks.Picard.schemePullbackClass a (Stacks.Picard.schemePullbackClass b x.1) = _
+  change Stacks.Picard.schemePullbackClass a (Stacks.Picard.schemePullbackClass b x.val) = _
   rw [Stacks.Picard.schemePullbackClass_comp, hab,
     Stacks.Picard.schemePullbackClass_absoluteFrobeniusPow_eq_zsmul, Submodule.coe_smul_of_tower,
     ← natCast_zsmul, Nat.cast_pow]
@@ -294,7 +302,7 @@ theorem weilTraceInput : WeilTraceInput := by
       (iterateFrobeniusEquiv Ω p f) hΨs
   let u : deg.ker →+ deg.ker := (Pσ.comp deg.ker.subtype).codRestrict deg.ker fun c => by
     rw [AddMonoidHom.mem_ker, AddMonoidHom.comp_apply, hdegΨ]
-    exact c.2
+    exact c.property
   obtain ⟨χ, hmon, hχdeg, hnf, hker, htors⟩ :=
     Stacks.Zeta.exists_normForm_natCard_ker_twistedFrobenius p g hdim f hf Ψ.hom hΨs u
       (fun c => rfl)
@@ -332,7 +340,7 @@ theorem weilTraceInput : WeilTraceInput := by
       Ψ.hom (iterateFrobenius Ω p f) q hΨs (fun x => rfl) 1
       (fun L => by simpa only [one_mul] using hdegΨ L) N
     refine ⟨e, he, fun a b => ?_⟩
-    show e (Stacks.Picard.torsionByRestrict Pσ _ a) (Stacks.Picard.torsionByRestrict Pσ _ b) = _
+    change e (Stacks.Picard.torsionByRestrict Pσ _ a) (Stacks.Picard.torsionByRestrict Pσ _ b) = _
     rw [heσ, zsmul_eq_mul]
     push_cast
     ring
@@ -360,7 +368,7 @@ theorem weilTraceInput : WeilTraceInput := by
   set h : ℕ → ℕ := fun m => Nat.card {c : Stacks.Picard.ofScheme C // deg c = 0 ∧ Pσ^[m] c = c}
   have hnorm : ∀ m, 0 < m → (h m : ℚ) = Stacks.Polynomial.normForm χ (1 - Polynomial.X ^ m) := by
     intro m hm
-    show ((Nat.card {c : Stacks.Picard.ofScheme C // deg c = 0 ∧ Pσ^[m] c = c} : ℕ) : ℚ) = _
+    change ((Nat.card {c : Stacks.Picard.ofScheme C // deg c = 0 ∧ Pσ^[m] c = c} : ℕ) : ℚ) = _
     rw [← natCard_ker_one_sub_pow_eq deg Pσ u (fun c => rfl) m]
     exact hker _ (not_dvd_coeff_zero_one_sub_X_pow hpp hm)
   have hh0 : ∀ m, 0 < m → h m ≠ 0 := by

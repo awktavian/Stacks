@@ -138,7 +138,7 @@ private theorem isReduced_of_away_cover {B : Type*} [CommRing B] (s : Finset B)
     (hred a ha).eq_zero _ (hx.map (algebraMap B (Localization.Away a)))
   obtain ⟨m, hm⟩ := (IsLocalization.map_eq_zero_iff (Submonoid.powers a)
     (Localization.Away a) x).mp hloc
-  obtain ⟨n, hn⟩ := (Submonoid.mem_powers_iff (m : B) a).mp m.2
+  obtain ⟨n, hn⟩ := (Submonoid.mem_powers_iff (m : B) a).mp m.property
   have hm' : a ^ n * x = 0 := by rw [hn]; exact hm
   have hu : IsUnit (algebraMap B (Localization.AtPrime J) a) :=
     IsLocalization.map_units (Localization.AtPrime J) (⟨a, haJ⟩ : J.primeCompl)
@@ -162,7 +162,7 @@ theorem reducedFibers_propertyIsLocal :
     have hmap : g.comp (algebraMap R R') = (algebraMap S S').comp f := by
       simp [g, IsLocalization.Away.map]
     have : IsScalarTower R R' S' := IsScalarTower.of_algebraMap_eq' hmap.symm
-    show ∀ (q : Ideal R') [q.IsPrime], IsReduced (q.Fiber S')
+    change ∀ (q : Ideal R') [q.IsPrime], IsReduced (q.Fiber S')
     intro q _
     have he : q.Fiber S' ≃+* (q.comap (algebraMap R R')).Fiber S :=
       fiberAwayEquiv (R := R) (S := S) (R' := R') (S' := S') r q
@@ -180,13 +180,13 @@ theorem reducedFibers_propertyIsLocal :
     have : IsScalarTower R Rf Aa := IsScalarTower.of_algebraMap_eq' rfl
     have : IsScalarTower Rf A Aa := IsScalarTower.of_algebraMap_eq' rfl
     have : IsScalarTower R A Aa := IsScalarTower.of_algebraMap_eq' rfl
-    show ∀ (p : Ideal R) [p.IsPrime], IsReduced (p.Fiber Aa)
+    change ∀ (p : Ideal R) [p.IsPrime], IsReduced (p.Fiber Aa)
     intro p hp
     let : Algebra Aa (p.Fiber Aa) := Algebra.TensorProduct.rightAlgebra
     have : IsScalarTower R Aa (p.Fiber Aa) := by
       apply IsScalarTower.of_algebraMap_eq'
       ext x
-      show algebraMap R p.ResidueField x ⊗ₜ[R] (1 : Aa) =
+      change algebraMap R p.ResidueField x ⊗ₜ[R] (1 : Aa) =
         (1 : p.ResidueField) ⊗ₜ[R] algebraMap R Aa x
       rw [Algebra.algebraMap_eq_smul_one, Algebra.algebraMap_eq_smul_one,
         TensorProduct.smul_tmul]

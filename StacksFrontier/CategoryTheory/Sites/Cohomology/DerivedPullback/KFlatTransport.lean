@@ -56,7 +56,7 @@ universe u
 
 namespace Stacks.Sheaves.DerivedPullback.KFlatTransport
 
-variable {Y : RingedTopos.{u, u, u}}
+variable {Y : RingedSite.{u, u, u}}
   [Y.J.HasSheafCompose (forget RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget AddCommGrpCat.{u})]
@@ -94,7 +94,7 @@ theorem isKFlat_of_iso
     Stacks.Cohomology.DerivedPullbackPushforwardAdjunction.IsKFlat (Y := Y) N :=
   ⟨CochainComplex.KFlatBifunctor.KFlat.of_iso _ hM.1 e, isFlat_X_of_iso e hM.2⟩
 
-variable {Z : RingedTopos.{u, u, u}}
+variable {Z : RingedSite.{u, u, u}}
   [Z.J.HasSheafCompose (forget RingCat.{u})]
   [Z.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Z.J.HasSheafCompose (forget AddCommGrpCat.{u})]

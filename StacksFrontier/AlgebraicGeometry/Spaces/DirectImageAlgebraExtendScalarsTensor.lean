@@ -84,6 +84,9 @@ The three isomorphisms compose on the nose: the target of the chain is syntactic
 * [Stacks Project, Tag 07U8](https://stacks.math.columbia.edu/tag/07U8)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Sheaf
@@ -103,12 +106,12 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 commute.**  `𝒜` is the inverse image of the structure sheaf of `Y` along the direct image of
 sheaves of sets, and the inverse image of a sheaf of commutative rings has commutative
 sections. -/
-theorem mul_comm_structureRingSheafDirectImage (V : (SmallEtale B S hS X.1)ᵒᵖ)
+theorem mul_comm_structureRingSheafDirectImage (V : (SmallEtale B S hS X.obj)ᵒᵖ)
     (a b : (structureRingSheafDirectImage B S hS f).obj.obj V) : a * b = b * a :=
-  (inverseImageSectionsCommRing (SmallEtale.topology B S hS X.1)
+  (inverseImageSectionsCommRing (SmallEtale.topology B S hS X.obj)
     (smallEtaleDirectImage B S hS f)
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)
-    (commRingSheaf_mul_comm (structureSheaf B S hS Y.1 Y.2)) V).mul_comm a b
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)
+    (commRingSheaf_mul_comm (structureSheaf B S hS Y.obj Y.property)) V).mul_comm a b
 
 /-- **Extension of scalars along `f♯ : 𝒪_X ⟶ 𝒜`, read back as a functor to `𝒪_X`-modules, is the
 tensor product by `𝒜`.**
@@ -121,17 +124,17 @@ Three steps carry the comparison, and none of them computes a sheafification: re
 scalars commutes with sheafification; the objectwise extension of scalars read back over `𝒪_X`
 is the objectwise tensor product with `𝒜`; and raising the universe of the sections of that
 tensor product by a universe they already lie in changes nothing. -/
-def restrictScalarsExtendScalarsIsoTensorModule (F : Modules.{u, u} B S hS X.1 X.2) :
+def restrictScalarsExtendScalarsIsoTensorModule (F : Modules.{u, u} B S hS X.obj X.property) :
     (directImageAlgebraRestrictScalars B S hS f).obj
         ((directImageAlgebraExtendScalars B S hS f).obj F) ≅
-      tensorModule B S hS X.1 X.2
+      tensorModule B S hS X.obj X.property
         ((directImageAlgebraRestrictScalars B S hS f).obj
           (SheafOfModules.unit (structureRingSheafDirectImage B S hS f))) F :=
   AlgebraicGeometry.SheafOfModules.restrictScalarsSheafificationIso.{u, u, u, u + 1}
       (structureSharp B S hS f) _ ≪≫
     (PresheafOfModules.sheafification.{u}
       (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X.1 X.2).O).obj)).mapIso
+        (smallEtaleRingedSite B S hS X.obj X.property).O).obj)).mapIso
       ((Stacks.NoncommChangeOfRings.Presheaf.tensorObjIsoRestrictExtend
           (structureSharp B S hS f).hom
           (mul_comm_structureRingSheafDirectImage B S hS f) F.val).symm ≪≫
@@ -149,7 +152,7 @@ theorem extendScalarsPreservesQuasicoherence (hf : IsAffineHom B S hS f.hom) :
     ExtendScalarsPreservesQuasicoherence B S hS f := fun F hF =>
   (SheafOfModules.isQuasicoherentOnSite _).prop_of_iso
     (restrictScalarsExtendScalarsIsoTensorModule B S hS f F).symm
-    (isQuasicoherentOnSite_tensorModule_schemeUniverse B S hS X.1 X.2 _ F
+    (isQuasicoherentOnSite_tensorModule_schemeUniverse B S hS X.obj X.property _ F
       (isQuasicoherentOnSite_restrictScalars_structureRingSheafDirectImage B S hS f hf) hF)
 
 /-- **The quasi-inverse of Stacks 08AI preserves quasi-coherence**, for an affine morphism of

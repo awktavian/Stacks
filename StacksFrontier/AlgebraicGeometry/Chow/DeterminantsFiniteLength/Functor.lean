@@ -62,7 +62,7 @@ public lemma moduleLength_eq_of_equiv {R : Type u} {M N : Type v}
     [CommRing R] [IsLocalRing R] [AddCommGroup M] [Module R M]
     [AddCommGroup N] [Module R N] (e : M ≃ₗ[R] N) :
     moduleLength R M = moduleLength R N := by
-  show (Module.length R M).toNat = (Module.length R N).toNat
+  change (Module.length R M).toNat = (Module.length R N).toNat
   exact congrArg ENat.toNat e.length_eq
 
 /-- The image under an isomorphism of the span of the entries preceding an index is the span
@@ -108,8 +108,8 @@ public def admissibleSequenceMap {R : Type u} {M N : Type v}
     [AddCommGroup N] [Module R N] (E : M ≃ₗ[R] N)
     (h : moduleLength R M = moduleLength R N)
     (e : AdmissibleSequence R M) : AdmissibleSequence R N :=
-  ⟨fun j => E (e.1 (Fin.cast h.symm j)),
-    admissibleSequence_map_equiv E h e.1 e.2⟩
+  ⟨fun j => E (e.val (Fin.cast h.symm j)),
+    admissibleSequence_map_equiv E h e.val e.property⟩
 
 /-- The bijection of admissible sequences induced by an isomorphism of modules. -/
 public def admissibleSequenceEquiv {R : Type u} {M N : Type v}
@@ -122,12 +122,12 @@ public def admissibleSequenceEquiv {R : Type u} {M N : Type v}
   left_inv e := by
     apply Subtype.ext
     funext i
-    change E.symm (E (e.1 (Fin.cast h.symm (Fin.cast h i)))) = e.1 i
+    change E.symm (E (e.val (Fin.cast h.symm (Fin.cast h i)))) = e.val i
     simp
   right_inv e := by
     apply Subtype.ext
     funext i
-    change E (E.symm (e.1 (Fin.cast h (Fin.cast h.symm i)))) = e.1 i
+    change E (E.symm (e.val (Fin.cast h (Fin.cast h.symm i)))) = e.val i
     simp
 
 /-- Transporting a sequence with one entry updated is the transported sequence with the
@@ -191,48 +191,48 @@ public lemma determinantRelation_map {R : Type u} {M N : Type v}
   cases hz with
   | dependent e a ha =>
       let ea := admissibleSequenceMap E h e
-      have ha' : ea.1 (Fin.cast h a) ∈
-          spanBefore (R := R) ea.1 (Fin.cast h a) := by
-        exact map_mem_spanBefore_of_equiv E h e.1 a ha
+      have ha' : ea.val (Fin.cast h a) ∈
+          spanBefore (R := R) ea.val (Fin.cast h a) := by
+        exact map_mem_spanBefore_of_equiv E h e.val a ha
       have hs : determinantFreeEquiv E h (Finsupp.single e 1) = Finsupp.single ea 1 := by
         simpa [ea] using determinantFreeEquiv_single E h e (1 : IsLocalRing.ResidueField R)
       rw [hs]
       exact DeterminantRelation.dependent ea (Fin.cast h a) ha'
   | unitChange e a unit replacement x ha hx hreplacement =>
       let ea := admissibleSequenceMap E h e
-      have hseqRaw := mapSequence_update E h e.1 a replacement
+      have hseqRaw := mapSequence_update E h e.val a replacement
       have hreplacement' : IsAdmissibleSequence (R := R)
-          (Function.update ea.1 (Fin.cast h a) (E replacement)) :=
+          (Function.update ea.val (Fin.cast h a) (E replacement)) :=
         hseqRaw ▸ admissibleSequence_map_equiv E h
-          (Function.update e.1 a replacement) hreplacement
+          (Function.update e.val a replacement) hreplacement
       let replacementSeq : AdmissibleSequence R N :=
-        ⟨Function.update ea.1 (Fin.cast h a) (E replacement), hreplacement'⟩
+        ⟨Function.update ea.val (Fin.cast h a) (E replacement), hreplacement'⟩
       have hseq : admissibleSequenceMap E h
-          ⟨Function.update e.1 a replacement, hreplacement⟩ = replacementSeq :=
-        Subtype.ext (mapSequence_update E h e.1 a replacement)
-      have ha' : ea.1 (Fin.cast h a) = (unit : R) • E replacement + E x := by
-        show E (e.1 a) = (unit : R) • E replacement + E x
+          ⟨Function.update e.val a replacement, hreplacement⟩ = replacementSeq :=
+        Subtype.ext (mapSequence_update E h e.val a replacement)
+      have ha' : ea.val (Fin.cast h a) = (unit : R) • E replacement + E x := by
+        change E (e.val a) = (unit : R) • E replacement + E x
         simpa [ea, map_add, map_smul] using congrArg E ha
-      have hx' : E x ∈ spanBefore (R := R) ea.1 (Fin.cast h a) :=
-        map_mem_spanBefore_of_equiv E h e.1 a hx
+      have hx' : E x ∈ spanBefore (R := R) ea.val (Fin.cast h a) :=
+        map_mem_spanBefore_of_equiv E h e.val a hx
       have hs : determinantFreeEquiv E h
           (Finsupp.single e 1 - IsLocalRing.residue R unit •
-            Finsupp.single ⟨Function.update e.1 a replacement, hreplacement⟩ 1) =
+            Finsupp.single ⟨Function.update e.val a replacement, hreplacement⟩ 1) =
           Finsupp.single ea 1 - IsLocalRing.residue R unit • Finsupp.single replacementSeq 1 := by
         rw [map_sub, map_smul,
           determinantFreeEquiv_single E h e (1 : IsLocalRing.ResidueField R),
           determinantFreeEquiv_single E h
-            ⟨Function.update e.1 a replacement, hreplacement⟩ (1 : IsLocalRing.ResidueField R),
+            ⟨Function.update e.val a replacement, hreplacement⟩ (1 : IsLocalRing.ResidueField R),
           hseq]
       rw [hs]
       exact DeterminantRelation.unitChange ea (Fin.cast h a) unit
-        (E replacement) (E x) ha' hx' replacementSeq.2
+        (E replacement) (E x) ha' hx' replacementSeq.property
   | swap e a b hba ha hswap =>
       let ea := admissibleSequenceMap E h e
       let a' := Fin.cast h a
       let b' := Fin.cast h b
       let sourceSwap : Fin (moduleLength R M) → M :=
-        Function.update (Function.update e.1 b (e.1 a)) a (e.1 b)
+        Function.update (Function.update e.val b (e.val a)) a (e.val b)
       have hab : a ≠ b := by
         intro hab
         subst b
@@ -240,12 +240,12 @@ public lemma determinantRelation_map {R : Type u} {M N : Type v}
       have ha'b' : a' ≠ b' := fun hab' => hab ((Fin.castOrderIso h).injective hab')
       have hswapRaw : (fun j : Fin (moduleLength R N) =>
           E (sourceSwap (Fin.cast h.symm j))) =
-          Function.update (Function.update ea.1 b' (ea.1 a')) a' (ea.1 b') := by
+          Function.update (Function.update ea.val b' (ea.val a')) a' (ea.val b') := by
         funext j
-        show E (sourceSwap (Fin.cast h.symm j)) =
+        change E (sourceSwap (Fin.cast h.symm j)) =
           (Function.update (Function.update
-            (fun k => E (e.1 (Fin.cast h.symm k))) b' (E (e.1 a)))
-            a' (E (e.1 b))) j
+            (fun k => E (e.val (Fin.cast h.symm k))) b' (E (e.val a)))
+            a' (E (e.val b))) j
         by_cases hja : j = a'
         · subst j
           simp [sourceSwap, a', b']
@@ -262,31 +262,31 @@ public lemma determinantRelation_map {R : Type u} {M N : Type v}
               simpa using congrArg (Fin.cast h) hh
             simp [sourceSwap, a', b', hja, hjb, hja', hjb']
       have hswapProp : IsAdmissibleSequence (R := R)
-          (Function.update (Function.update ea.1 b' (ea.1 a')) a' (ea.1 b')) :=
+          (Function.update (Function.update ea.val b' (ea.val a')) a' (ea.val b')) :=
         hswapRaw ▸ admissibleSequence_map_equiv E h sourceSwap hswap
       let eswap : AdmissibleSequence R N :=
-        ⟨Function.update (Function.update ea.1 b' (ea.1 a')) a' (ea.1 b'), hswapProp⟩
+        ⟨Function.update (Function.update ea.val b' (ea.val a')) a' (ea.val b'), hswapProp⟩
       have hswapSeq : admissibleSequenceMap E h ⟨sourceSwap, hswap⟩ = eswap :=
         Subtype.ext hswapRaw
       have hba' : b'.val + 1 = a'.val := by
         simpa [a', b'] using hba
       have ha' : ∀ r, r ∈ IsLocalRing.maximalIdeal R →
-          r • ea.1 a' ∈ spanBefore (R := R) ea.1 b' := by
+          r • ea.val a' ∈ spanBefore (R := R) ea.val b' := by
         intro r hr
-        have hmap := map_mem_spanBefore_of_equiv E h e.1 b (ha r hr)
+        have hmap := map_mem_spanBefore_of_equiv E h e.val b (ha r hr)
         rw [map_smul] at hmap
         exact hmap
       have hs : determinantFreeEquiv E h
           (Finsupp.single e 1 + Finsupp.single
-            ⟨Function.update (Function.update e.1 b (e.1 a)) a (e.1 b), hswap⟩ 1) =
+            ⟨Function.update (Function.update e.val b (e.val a)) a (e.val b), hswap⟩ 1) =
           Finsupp.single ea 1 + Finsupp.single eswap 1 := by
         rw [map_add,
           determinantFreeEquiv_single E h e (1 : IsLocalRing.ResidueField R),
           determinantFreeEquiv_single E h
-            ⟨Function.update (Function.update e.1 b (e.1 a)) a (e.1 b), hswap⟩
+            ⟨Function.update (Function.update e.val b (e.val a)) a (e.val b), hswap⟩
             (1 : IsLocalRing.ResidueField R), hswapSeq]
       rw [hs]
-      exact DeterminantRelation.swap ea a' b' hba' ha' eswap.2
+      exact DeterminantRelation.swap ea a' b' hba' ha' eswap.property
 
 /-- `determinantFreeEquiv` carries the subspace generated by the admissible relations onto
 the subspace generated by the admissible relations. -/
@@ -451,13 +451,13 @@ public structure DeterminantFunctor (R : Type u) [CommRing R] [IsLocalRing R] wh
   map_admissible {M N : FiniteLengthModuleIso.{u, v} R} (f : M ⟶ N)
       (e : AdmissibleSequence R M.of.obj) :
     IsAdmissibleSequence (R := R)
-      (fun i ↦ f.iso.hom.hom.hom (e.1 (Fin.cast (map_length f).symm i)))
+      (fun i ↦ f.iso.hom.hom.hom (e.val (Fin.cast (map_length f).symm i)))
   /-- On symbols, the induced equivalence applies the module isomorphism entrywise. -/
   map_symbol {M N : FiniteLengthModuleIso.{u, v} R} (f : M ⟶ N)
       (e : AdmissibleSequence R M.of.obj) :
     mapLinearEquiv f (symbol e) =
       symbol
-        ⟨fun i ↦ f.iso.hom.hom.hom (e.1 (Fin.cast (map_length f).symm i)),
+        ⟨fun i ↦ f.iso.hom.hom.hom (e.val (Fin.cast (map_length f).symm i)),
           map_admissible f e⟩
   /-- Under the object identifications, `mapLinearEquiv` is the morphism supplied by the
   functor. -/
@@ -525,12 +525,12 @@ public noncomputable def determinantFunctor (R : Type u) [CommRing R] [IsLocalRi
   let mapAdmissible := fun {M N : FiniteLengthModuleIso.{u, v} R} (f : M ⟶ N)
       (e : AdmissibleSequence R M.of.obj) =>
     admissibleSequence_map_equiv (underlyingLinearEquiv f)
-      (moduleLength_eq_of_equiv (underlyingLinearEquiv f)) e.1 e.2
+      (moduleLength_eq_of_equiv (underlyingLinearEquiv f)) e.val e.property
   let mapSymbol : ∀ {M N : FiniteLengthModuleIso.{u, v} R} (f : M ⟶ N)
       (e : AdmissibleSequence R M.of.obj),
       mapEquiv f (symbol e) =
         symbol ⟨
-          (fun i => f.iso.hom.hom.hom (e.1 (Fin.cast (mapLength f).symm i))),
+          (fun i => f.iso.hom.hom.hom (e.val (Fin.cast (mapLength f).symm i))),
           mapAdmissible f e⟩ := by
     intro M N f e
     exact determinantEquiv_symbol (underlyingLinearEquiv f)

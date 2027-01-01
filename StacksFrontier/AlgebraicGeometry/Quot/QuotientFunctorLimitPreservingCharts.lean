@@ -44,13 +44,15 @@ limit preserving as soon as the functors of finitely presented quotients of the 
 * [Stacks Project, Tag 03H6](https://stacks.math.columbia.edu/tag/03H6)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
 universe u
 
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 5000] Abelian.has_kernels Abelian.has_cokernels
 attribute [local instance 6000] IsIso.epi_of_iso IsIso.mono_of_iso
 
@@ -151,11 +153,11 @@ def finitePresentationQuotientsToMember {W : AlgebraicSpaces B S hS} (a : W ⟶ 
     (ha : IsFlat B S hS a.hom) :
     D.finitePresentationQuotientsFunctor ⟶
       (D.sourceRestricted a).finitePresentationQuotientsFunctor where
-  app T := ↾fun K ↦ ⟨D.restrictQuotientToMember a T.unop K.1,
-    D.restrictQuotientToMember_mem_finitePresentationQuotients a ha T.unop K.2⟩
+  app T := ↾fun K ↦ ⟨D.restrictQuotientToMember a T.unop K.val,
+    D.restrictQuotientToMember_mem_finitePresentationQuotients a ha T.unop K.property⟩
   naturality T T' m := by
     ext K
-    exact Subtype.ext (D.restrictQuotientToMember_quotientPullback a m.unop K.1)
+    exact Subtype.ext (D.restrictQuotientToMember_quotientPullback a m.unop K.val)
 
 /-- **The two other arrows of Stacks 08IV for `Q^{fp}`, as morphisms of functors**: restriction
 of finitely presented quotients along a flat morphism `b : W' ⟶ W` of members. -/
@@ -163,19 +165,19 @@ def finitePresentationQuotientsBetweenMembers {W W' : AlgebraicSpaces B S hS} {a
     {a' : W' ⟶ D.X} (b : W' ⟶ W) (hb : b ≫ a = a') (hbf : IsFlat B S hS b.hom) :
     (D.sourceRestricted a).finitePresentationQuotientsFunctor ⟶
       (D.sourceRestricted a').finitePresentationQuotientsFunctor where
-  app T := ↾fun K ↦ ⟨D.restrictQuotientBetweenMembers b hb T.unop K.1,
+  app T := ↾fun K ↦ ⟨D.restrictQuotientBetweenMembers b hb T.unop K.val,
     D.restrictQuotientBetweenMembers_mem_finitePresentationQuotients_of_isFlat b hb hbf
-      T.unop K.2⟩
+      T.unop K.property⟩
   naturality T T' m := by
     ext K
-    exact Subtype.ext (D.restrictQuotientBetweenMembers_quotientPullback b hb m.unop K.1)
+    exact Subtype.ext (D.restrictQuotientBetweenMembers_quotientPullback b hb m.unop K.val)
 
 /-- The restriction of a finitely presented quotient to a member, read on subobjects. -/
 theorem finitePresentationQuotientsToMember_app_val {W : AlgebraicSpaces B S hS} (a : W ⟶ D.X)
     (ha : IsFlat B S hS a.hom) (T : (SchemesOver D.Y)ᵒᵖ)
     (K : D.finitePresentationQuotientsFunctor.obj T) :
-    ((D.finitePresentationQuotientsToMember a ha).app T K).1 =
-      D.restrictQuotientToMember a T.unop K.1 :=
+    ((D.finitePresentationQuotientsToMember a ha).app T K).val =
+      D.restrictQuotientToMember a T.unop K.val :=
   rfl
 
 /-- The restriction of a finitely presented quotient along a morphism of members, read on
@@ -184,8 +186,8 @@ theorem finitePresentationQuotientsBetweenMembers_app_val {W W' : AlgebraicSpace
     {a : W ⟶ D.X} {a' : W' ⟶ D.X} (b : W' ⟶ W) (hb : b ≫ a = a') (hbf : IsFlat B S hS b.hom)
     (T : (SchemesOver D.Y)ᵒᵖ)
     (K : (D.sourceRestricted a).finitePresentationQuotientsFunctor.obj T) :
-    ((D.finitePresentationQuotientsBetweenMembers b hb hbf).app T K).1 =
-      D.restrictQuotientBetweenMembers b hb T.unop K.1 := by
+    ((D.finitePresentationQuotientsBetweenMembers b hb hbf).app T K).val =
+      D.restrictQuotientBetweenMembers b hb T.unop K.val := by
   dsimp only [finitePresentationQuotientsBetweenMembers]
   rfl
 
@@ -266,18 +268,18 @@ theorem limitPreserving_finitePresentationQuotientsFunctor_of_charts
     (D.finitePresentationQuotientsBetweenMembers (b ≫ fiberFst a a) rfl h₁f)
     (D.finitePresentationQuotientsBetweenMembers (b ≫ fiberSnd a a) hcomm h₂f) ?_ ?_ ?_ hU hV
   · intro T x y hxy
-    exact Subtype.ext (hinj T.unop x.1 y.1 x.2 y.2 (congrArg Subtype.val hxy))
+    exact Subtype.ext (hinj T.unop x.val y.val x.property y.property (congrArg Subtype.val hxy))
   · intro T x
     apply Subtype.ext
     rw [finitePresentationQuotientsBetweenMembers_app_val,
       finitePresentationQuotientsBetweenMembers_app_val,
       finitePresentationQuotientsToMember_app_val]
-    exact heq T.unop x.1 x.2
+    exact heq T.unop x.val x.property
   · intro T q hq
     have hq' := congrArg Subtype.val hq
     rw [finitePresentationQuotientsBetweenMembers_app_val,
       finitePresentationQuotientsBetweenMembers_app_val] at hq'
-    obtain ⟨K, hK, hKq⟩ := hsurj T.unop q.1 q.2 hq'
+    obtain ⟨K, hK, hKq⟩ := hsurj T.unop q.val q.property hq'
     exact ⟨⟨K, hK⟩, Subtype.ext hKq⟩
 
 end QuotientSituation

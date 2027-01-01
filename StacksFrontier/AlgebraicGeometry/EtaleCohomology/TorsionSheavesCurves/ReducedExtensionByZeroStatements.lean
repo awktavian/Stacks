@@ -44,6 +44,10 @@ is therefore not used; the statement keeps it because the source does.
 * [Stacks Project, Tag 0A5B](https://stacks.math.columbia.edu/tag/0A5B)
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
+
 @[expose] public section
 
 open CategoryTheory AlgebraicGeometry

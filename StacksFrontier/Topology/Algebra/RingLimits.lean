@@ -36,7 +36,7 @@ variable {J : Type u} [SmallCategory J]
 /-- The subring of *sections* of a diagram of topological rings: those families `(xⱼ)` in the
 product of the underlying rings that are compatible with every arrow of the diagram. -/
 def limitSubring (F : J ⥤ TopCommRingCat.{u}) : Subring ((j : J) → (F.obj j).α) where
-  carrier := { x | ∀ ⦃j k : J⦄ (f : j ⟶ k), (F.map f).1 (x j) = x k }
+  carrier := { x | ∀ ⦃j k : J⦄ (f : j ⟶ k), (F.map f).val (x j) = x k }
   mul_mem' := by intro a b ha hb j k f; simp [Pi.mul_apply, map_mul, ha f, hb f]
   one_mem' := by intro j k f; simp [map_one]
   add_mem' := by intro a b ha hb j k f; simp [Pi.add_apply, map_add, ha f, hb f]
@@ -50,7 +50,7 @@ def limitCone (F : J ⥤ TopCommRingCat.{u}) : Cone F where
   π :=
     { app := fun j =>
         ⟨(Pi.evalRingHom (fun j => (F.obj j).α) j).comp (limitSubring F).subtype,
-         (continuous_apply j).comp continuous_subtype_val⟩
+         (continuous_apply j).comp continuous_subtypeVal⟩
       naturality := by
         intro j k f
         simp only [Functor.const_obj_map]
@@ -63,22 +63,22 @@ its own legs, which is a section by naturality, is a ring homomorphism component
 continuous into the subspace topology because each leg is. -/
 def limitConeIsLimit (F : J ⥤ TopCommRingCat.{u}) : IsLimit (limitCone F) where
   lift s :=
-    ⟨{ toFun := fun x => ⟨fun j => (s.π.app j).1 x, fun j k f => by
+    ⟨{ toFun := fun x => ⟨fun j => (s.π.app j).val x, fun j k f => by
           have h' : s.π.app j ≫ F.map f = s.π.app k := by
             have h := s.π.naturality f; rw [← h]; simp
-          exact congr_arg (fun g => g.1 x) h'⟩
-       map_one' := by apply Subtype.ext; funext j; exact map_one (s.π.app j).1
-       map_mul' := fun a b => by apply Subtype.ext; funext j; exact map_mul (s.π.app j).1 a b
-       map_zero' := by apply Subtype.ext; funext j; exact map_zero (s.π.app j).1
-       map_add' := fun a b => by apply Subtype.ext; funext j; exact map_add (s.π.app j).1 a b },
-     by apply continuous_induced_rng.mpr; apply continuous_pi; intro j; exact (s.π.app j).2⟩
+          exact congr_arg (fun g => g.val x) h'⟩
+       map_one' := by apply Subtype.ext; funext j; exact map_one (s.π.app j).val
+       map_mul' := fun a b => by apply Subtype.ext; funext j; exact map_mul (s.π.app j).val a b
+       map_zero' := by apply Subtype.ext; funext j; exact map_zero (s.π.app j).val
+       map_add' := fun a b => by apply Subtype.ext; funext j; exact map_add (s.π.app j).val a b },
+     by apply continuous_induced_rng.mpr; apply continuous_pi; intro j; exact (s.π.app j).property⟩
   fac := by intro s j; ext x; rfl
   uniq := by
     intro s m hm
     ext x
     apply Subtype.ext
     funext j
-    exact congr_arg (fun g => g.1 x) (hm j)
+    exact congr_arg (fun g => g.val x) (hm j)
 
 /-- **Stacks 0B23.** The category of topological rings has all small limits. -/
 @[stacks 0B23 "existence of limits"]

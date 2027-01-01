@@ -115,7 +115,7 @@ public theorem thickeningRestriction_formalNeighborhoodProjection (n : ℕ)
     (a : formalNeighborhoodRing D) :
     thickeningRestriction D n (formalNeighborhoodProjection D (n + 1) a) =
       formalNeighborhoodProjection D n a :=
-  a.2 n
+  a.property n
 
 /-- Restriction followed by projection to the `(n + 2)`-nd thickening is projection to the
 `(n + 1)`-st. -/

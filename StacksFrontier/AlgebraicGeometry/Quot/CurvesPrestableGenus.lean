@@ -67,8 +67,8 @@ theorem isPrestableGenusCurveFamily_iff (g : ℕ) (X : CurveFamily B hZ) :
     IsPrestableGenusCurveFamily B hZ g X ↔
       IsPrestableCurveFamily B hZ X ∧
         RingedSite.IsFiniteLocallyFreeOfRank
-          (Space.smallEtaleRingedSite B integerBase hZ (schemeSpace X.base).1
-            (schemeSpace X.base).2)
+          (Space.smallEtaleRingedSite B integerBase hZ (schemeSpace X.base).obj
+            (schemeSpace X.base).property)
           (X.firstDirectImage B hZ) g :=
   ⟨fun h => ⟨h.1, h.2.2⟩, fun h => ⟨h.1, isH01CurveFamily_of_isPrestableCurveFamily h.1, h.2⟩⟩
 
@@ -92,8 +92,8 @@ variable
       IsH01CurveFamily B hZ (curveFamilyOverFieldOfProper B hZ p k hW hproper hdim) →
       RingedSite.IsFiniteLocallyFreeOfRank
         (Space.smallEtaleRingedSite B integerBase hZ
-          (schemeSpace (curveFamilyOverFieldOfProper B hZ p k hW hproper hdim).base).1
-          (schemeSpace (curveFamilyOverFieldOfProper B hZ p k hW hproper hdim).base).2)
+          (schemeSpace (curveFamilyOverFieldOfProper B hZ p k hW hproper hdim).base).obj
+          (schemeSpace (curveFamilyOverFieldOfProper B hZ p k hW hproper hdim).base).property)
         ((curveFamilyOverFieldOfProper B hZ p k hW hproper hdim).firstDirectImage B hZ)
         (genus ((BigFppfOver.toScheme B integerBase hZ).map p ≫ eqToHom hW)))
 

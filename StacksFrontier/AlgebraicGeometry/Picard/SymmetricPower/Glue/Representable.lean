@@ -64,13 +64,13 @@ theorem isRepresentable_hilbPresheaf_of_affineOpens
     (hX : ∀ (s : S) (x : Fin d → X.left), (∀ i, X.hom (x i) = s) →
       ∃ U : X.left.Opens, IsAffineOpen U ∧ ∀ i, x i ∈ U) :
     (hilbPresheaf X d).IsRepresentable := by
-  have rep : ∀ U : X.left.affineOpens, (hilbPresheaf (openOver X U.1) d).IsRepresentable :=
+  have rep : ∀ U : X.left.affineOpens, (hilbPresheaf (openOver X U.val) d).IsRepresentable :=
     fun U => by
-      have : IsAffine (openOver X U.1).left := U.2
+      have : IsAffine (openOver X U.val).left := U.property
       exact isRepresentable_hilbPresheaf_of_isAffine _ d
   let χ : ∀ U : X.left.affineOpens,
-      yoneda.obj (hilbPresheaf (openOver X U.1) d).reprX ⟶ hilbPresheaf X d :=
-    fun U => (hilbPresheaf (openOver X U.1) d).reprW.hom ≫ pushMap (openInclusion X U.1) d
+      yoneda.obj (hilbPresheaf (openOver X U.val) d).reprX ⟶ hilbPresheaf X d :=
+    fun U => (hilbPresheaf (openOver X U.val) d).reprW.hom ≫ pushMap (openInclusion X U.val) d
   have hχ : ∀ U, IsOpenSubfunctorHom (χ U) := fun U =>
     (IsOpenSubfunctorHom.of_isIso _).comp (isOpenSubfunctor_pushMap _ d)
   refine isRepresentable_of_isOpenSubfunctor (isSheaf_hilbPresheaf X d) χ hχ ?_
@@ -87,19 +87,19 @@ theorem isRepresentable_hilbPresheaf_of_affineOpens
   have hin : InImage (χ U') ((hilbPresheaf X d).map g.op ⟨s, W⟩) := by
     have h1 : InImage (pushMap (openInclusion X U) d)
         ((hilbPresheaf X d).map g.op ⟨s, W⟩) := by
-      show InImage (pushMap (openInclusion X U) d)
+      change InImage (pushMap (openInclusion X U) d)
         (⟨g ≫ s, W'⟩ : (hilbPresheaf X d).obj (op (Spec (T.residueField t))))
       rw [inImage_pushMap_iff]
-      show ∀ z, _ ∈ (U.ι).opensRange
+      change ∀ z, _ ∈ (U.ι).opensRange
       rw [Scheme.Opens.opensRange_ι]
       exact hsupp
     obtain ⟨q, hq⟩ := h1
     obtain ⟨c, hc⟩ := ((isIso_iff_bijective
-      ((hilbPresheaf (openOver X U'.1) d).reprW.hom.app (op (Spec (T.residueField t))))).mp
+      ((hilbPresheaf (openOver X U'.val) d).reprW.hom.app (op (Spec (T.residueField t))))).mp
         inferInstance).2 q
     refine ⟨c, ?_⟩
-    show (pushMap (openInclusion X U) d).app _
-      ((hilbPresheaf (openOver X U'.1) d).reprW.hom.app _ c) = _
+    change (pushMap (openInclusion X U) d).app _
+      ((hilbPresheaf (openOver X U'.val) d).reprW.hom.app _ c) = _
     rw [hc]
     exact hq
   have := (hV _ g).mp hin

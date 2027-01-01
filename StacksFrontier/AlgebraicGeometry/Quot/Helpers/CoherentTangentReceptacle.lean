@@ -39,14 +39,13 @@ of Stacks 08W8. No declaration here carries a `@[stacks]` attribute.
   value at `k` is finite dimensional.
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
 universe w u
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace AlgebraicGeometry.Space
 
@@ -98,7 +97,7 @@ variable {k : Type u} [Field k] (ek : k ≃+* D.baseRing x)
 /-- **The coefficient functor `V ↦ 𝒢 ⊗ p^*Ṽ`** on finite dimensional `k`-vector spaces, in the
 category of modules on `X_T`. -/
 abbrev tangentCoefficientFunctor :
-    FGModuleCat.{u} k ⥤ Modules.{u, u} B S hS (D.space x.T).1 (D.space x.T).2 :=
+    FGModuleCat.{u} k ⥤ Modules.{u, u} B S hS (D.space x.T).obj (D.space x.T).property :=
   ObjectProperty.ι _ ⋙ D.extCoefficientFunctor x ek
 
 /-- The coefficient functor on finite dimensional vector spaces is additive. -/
@@ -109,14 +108,15 @@ theorem tangentCoefficientFunctor_additive : (D.tangentCoefficientFunctor x ek).
 
 section Abelian
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 /-- `tangentCoefficientFunctor_additive`, for the preadditive structure of the abelian
 category of modules. -/
-instance tangentCoefficientFunctor_additive' : (D.tangentCoefficientFunctor x ek).Additive :=
+theorem tangentCoefficientFunctor_additive' : (D.tangentCoefficientFunctor x ek).Additive :=
   tangentCoefficientFunctor_additive D x ek
 
-variable [HasExt.{w} (Modules.{u, u} B S hS (D.space x.T).1 (D.space x.T).2)]
+attribute [local instance]
+  AlgebraicGeometry.Space.CoherentSituation.tangentCoefficientFunctor_additive'
+
+variable [HasExt.{w} (Modules.{u, u} B S hS (D.space x.T).obj (D.space x.T).property)]
 
 /-- **The receptacle `V ↦ Ext¹(𝒢, 𝒢 ⊗ p^*Ṽ)`**, an additive `k`-linear functor on finite
 dimensional `k`-vector spaces, the scalar `c` acting by composition with the map of
@@ -125,7 +125,7 @@ abbrev tangentExtFunctor : FGModuleCat.{u} k ⥤ ModuleCat.{w} k :=
   Abelian.Ext.postcompFunctor (R := k) (D.objectModule x) (D.tangentCoefficientFunctor x ek) 1
 
 omit [IsAffine ((BigFppfOver.toScheme B S hS).obj x.T.left)]
-  [HasExt.{w} (Modules.{u, u} B S hS (D.space x.T).1 (D.space x.T).2)] in
+  [HasExt.{w} (Modules.{u, u} B S hS (D.space x.T).obj (D.space x.T).property)] in
 /-- An `A`-module of rank one, read over the ring of global functions through `e`, is finite. -/
 theorem moduleFinite_baseModule_self :
     Module.Finite (D.baseRing x) (D.baseModule x e (ModuleCat.of A A)) := by
@@ -159,7 +159,7 @@ theorem _root_.ModuleCat.restrictScalarsEquivalenceOfRingEquiv_symm_map_smul_id 
     (ModuleCat.restrictScalarsEquivalenceOfRingEquiv e.symm).functor.map (a • 𝟙 M) =
       e a • 𝟙 _ := by
   refine ModuleCat.hom_ext (LinearMap.ext fun z ↦ ?_)
-  show a • (show M from z) = e.symm (e a) • (show M from z)
+  change a • (show M from z) = e.symm (e a) • (show M from z)
   rw [RingEquiv.symm_apply_apply]
 
 variable [IsNoetherianRing Γ((BigFppfOver.toScheme B S hS).obj x.T.left, ⊤)]
@@ -223,7 +223,7 @@ theorem tangentExtShiftedHomEquiv_smul (L : DerivedCategory (ModuleCat.{u} (D.ba
           (D.extGroupEquiv x ek (ModuleCat.of k k) ((1 : ℕ) : ℤ) c)) := by
     rw [← ShiftedHom.comp_mk₀_singleFunctor_map_smul_id, ← hg', hΞnat, AddEquiv.apply_symm_apply,
       extGroupMap_apply, AddEquiv.apply_symm_apply]
-  show (Ξ (D.baseModule x ek (ModuleCat.of k k)) ((1 : ℕ) : ℤ)).symm
+  change (Ξ (D.baseModule x ek (ModuleCat.of k k)) ((1 : ℕ) : ℤ)).symm
       (D.extGroupEquiv x ek (ModuleCat.of k k) ((1 : ℕ) : ℤ)
         ((D.extGroupAbelianExtEquiv x ek (ModuleCat.of k k) 1).symm
           (m.comp (Abelian.Ext.mk₀ (D.extCoefficientModuleMap x ek

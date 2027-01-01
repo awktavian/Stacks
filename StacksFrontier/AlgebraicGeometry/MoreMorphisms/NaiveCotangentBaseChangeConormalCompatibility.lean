@@ -144,7 +144,7 @@ theorem conormalDifferential_conormalSheafBridge_inv_unit (V : Opens i.coborderR
   have h1 := conormalSheafBridge_inv_unit i V s
   have h2 := congr($(conormalComparison_comp_conormalDifferential i p).val.app (op V)
     ((Stacks.Conormal.DefiningIdealBridge.idealSheafBridge i).inv.val.app (op V) s))
-  have h3 : ((Stacks.Conormal.DefiningIdealBridge.idealSheafBridge i).inv.val.app (op V) s).1 =
+  have h3 : ((Stacks.Conormal.DefiningIdealBridge.idealSheafBridge i).inv.val.app (op V) s).val =
       Stacks.Conormal.idealSection i.liftCoborder V s :=
     congr($(Stacks.Conormal.DefiningIdealBridge.idealSheafBridge_inv_comp_ι i).val.app (op V) s)
   refine Eq.trans (congrArg ((conormalDifferential i p).val.app (op (i.liftCoborder ⁻¹ᵁ V))) h1) ?_
@@ -217,7 +217,7 @@ theorem conormalDifferential_canonicalConormalQuotientMap (A : X.Opens)
     (Stacks.Conormal.germ_idealSection_mem_ker_stalkMap i z A hz y)
   obtain ⟨V, hzV, s, hgerm⟩ := exists_germ_eq_of_mem_ker i.liftCoborder z _ hw
   let s' := (Stacks.Conormal.DefiningIdealBridge.idealSheafBridge i).hom.val.app (op V) s
-  have hs' : Stacks.Conormal.idealSection i.liftCoborder V s' = s.1 :=
+  have hs' : Stacks.Conormal.idealSection i.liftCoborder V s' = s.val :=
     Stacks.Conormal.DefiningIdealBridge.idealSection_idealSheafBridge_hom i V s
   have hq : TopCat.Presheaf.germ (C := Ab.{u}) (Stacks.Conormal.conormalSheaf i).val.presheaf
         (i ⁻¹ᵁ A) z hz ((canonicalConormalQuotientMap i).val.app (op A) y) =
@@ -259,13 +259,14 @@ theorem exists_eq_germ_canonicalConormalQuotientMap {Z X : Scheme.{u}} (f : Z �
         (f ⁻¹ᵁ A) z hA ((canonicalConormalQuotientMap f).val.app (op A) y) := by
   obtain ⟨w, hw⟩ := Ideal.toCotangent_surjective (RingHom.ker (f.liftCoborder.stalkMap z).hom)
     (Stacks.Conormal.conormalSheafStalkEquivCotangent f z m)
-  have hc : (Stacks.Conormal.coborderStalkEquiv f z).inv.hom w.1 ∈
+  have hc : (Stacks.Conormal.coborderStalkEquiv f z).inv.hom w.val ∈
       RingHom.ker (f.stalkMap z).hom := by
     rw [RingHom.mem_ker, ← Stacks.Conormal.stalkMap_coborderStalkEquiv f z,
-      Iso.inv_hom_id_apply (Stacks.Conormal.coborderStalkEquiv f z) w.1]
-    exact w.2
+      Iso.inv_hom_id_apply (Stacks.Conormal.coborderStalkEquiv f z) w.val]
+    exact w.property
   obtain ⟨A, hA, sj, hsj⟩ := exists_germ_eq_of_mem_ker f z _ hc
-  obtain ⟨y, hyeq⟩ := exists_idealSheaf_section_of_app_eq_zero f.toLRSHom.toShHom A sj.1 sj.2
+  obtain ⟨y, hyeq⟩ :=
+    exists_idealSheaf_section_of_app_eq_zero f.toLRSHom.toShHom A sj.val sj.property
   refine ⟨A, hA, y, (Stacks.Conormal.conormalSheafStalkEquivCotangent f z).injective ?_⟩
   refine Eq.trans hw.symm (Eq.trans ?_
     (Stacks.Conormal.germ_canonicalConormalQuotientMap f z A hA y).symm)
@@ -273,7 +274,7 @@ theorem exists_eq_germ_canonicalConormalQuotientMap {Z X : Scheme.{u}} (f : Z �
   refine Eq.symm (Eq.trans (congrArg (fun c => (Stacks.Conormal.coborderStalkEquiv f z).hom.hom
     ((X.presheaf.germ A (f.base z) hA) c)) hyeq) ?_)
   exact (congrArg (fun c => (Stacks.Conormal.coborderStalkEquiv f z).hom.hom c) hsj).trans
-    (Iso.inv_hom_id_apply (Stacks.Conormal.coborderStalkEquiv f z) w.1)
+    (Iso.inv_hom_id_apply (Stacks.Conormal.coborderStalkEquiv f z) w.val)
 
 /-- Maps out of the conormal sheaf are determined by the germs of their values on canonical
 classes. -/
@@ -379,7 +380,7 @@ theorem pullbackSquareMap_unit_unit {M : X.Modules} {N : X'.Modules}
       (eqToHom (congrArg (fun φ : Z' ⟶ X => φ ⁻¹ᵁ U) hcomm.symm)).op x)) s3) ?_
   refine Eq.trans (PresheafOfModules.naturality_apply ((Scheme.Modules.pullback i').map φ).val
     (eqToHom (congrArg (fun φ : Z' ⟶ X => φ ⁻¹ᵁ U) hcomm.symm) ≫ homOfLE (by
-      show (i' ≫ k) ⁻¹ᵁ U ≤ i' ⁻¹ᵁ (k ⁻¹ᵁ U); exact le_rfl)).op _) ?_
+      change (i' ≫ k) ⁻¹ᵁ U ≤ i' ⁻¹ᵁ (k ⁻¹ᵁ U); exact le_rfl)).op _) ?_
   refine Eq.trans (congrArg _ s5) ?_
   exact congrArg (fun ι : f ⁻¹ᵁ (i ⁻¹ᵁ U) ⟶ i' ⁻¹ᵁ (k ⁻¹ᵁ U) =>
       ((Scheme.Modules.pullback i').obj N).presheaf.map ι.op
@@ -427,13 +428,13 @@ theorem immersionConormalSheafMap_comp_conormalDifferential :
   -- the section of the ideal sheaf of `i'` lying over `k^♯ y`
   have h0 : (structureSheafModuleHom i'.toLRSHom.toShHom).val.app (op (k ⁻¹ᵁ A))
       ((k.app A).hom (Stacks.Conormal.idealSection i A y)) = 0 := by
-    show ((i' ≫ k).app A).hom (Stacks.Conormal.idealSection i A y) = 0
+    change ((i' ≫ k).app A).hom (Stacks.Conormal.idealSection i A y) = 0
     rw [hcomm, Scheme.Hom.comp_app]
     have hy0 := Stacks.Conormal.AffineCotangent.Sections.app_idealSheaf_section_eq_zero i A y
     exact (congrArg (f.app (i ⁻¹ᵁ A)).hom hy0).trans (map_zero _)
   obtain ⟨E, hE⟩ := exists_idealSheaf_section_of_app_eq_zero i'.toLRSHom.toShHom (k ⁻¹ᵁ A) _ h0
   have hC : f ⁻¹ᵁ (i ⁻¹ᵁ A) ≤ i' ⁻¹ᵁ (k ⁻¹ᵁ A) := by
-    show (f ≫ i) ⁻¹ᵁ A ≤ (i' ≫ k) ⁻¹ᵁ A
+    change (f ≫ i) ⁻¹ᵁ A ≤ (i' ≫ k) ⁻¹ᵁ A
     rw [hcomm]
   let h' : (Stacks.Conormal.conormalSheaf i' : Z'.Modules) ⟶ _ :=
     (Stacks.Conormal.DefiningIdealBridge.conormalSheafBridge i').inv ≫ conormalDifferential i' p'

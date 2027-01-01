@@ -41,9 +41,10 @@ namespace AlgebraicGeometry.Space
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- **A morphism identified with the inclusion of a thickening subspace is a thickening.** -/
-theorem isThickeningHom_of_hom_eq_comp_ι {X X' : AlgebraicSpaces B S hS} (Z : Subfunctor X'.1)
-    (hZ : IsThickening B S hS X' Z) (i : X ⟶ X') (eZ : X.1 ⟶ Z.toFunctor) [IsIso eZ]
+theorem isThickeningHom_of_hom_eq_comp_ι {X X' : AlgebraicSpaces B S hS} (Z : Subfunctor X'.obj)
+    (hZ : IsThickening B S hS X' Z) (i : X ⟶ X') (eZ : X.obj ⟶ Z.toFunctor) [IsIso eZ]
     (hi : i.hom = eZ ≫ Z.ι) : IsThickeningHom B S hS i := by
+  have : Mono eZ := IsIso.mono_of_iso eZ
   have : Mono i.hom := hi ▸ mono_comp _ _
   rw [isThickeningHom_iff_of_mono]
   have hr : Subfunctor.range i.hom = Z := by
@@ -82,7 +83,7 @@ theorem isThickeningHom_towerInclusion (n : ℕ) :
     Space.IsThickeningHom B S hS (towerInclusion ξ n) := by
   have : IsIso (towerFibreIso ξ hsurj hsq e he n).hom.hom :=
     (ObjectProperty.isIso_hom_iff _).2 inferInstance
-  exact Space.isThickeningHom_of_hom_eq_comp_ι (towerFibre ξ hsurj hsq e he n).1
+  exact Space.isThickeningHom_of_hom_eq_comp_ι (towerFibre ξ hsurj hsq e he n).val
     (Space.IsNthOrderThickening.isThickening B S hS
       (isFirstOrderThickening_towerFibre ξ hsurj hsq e he n))
     (towerInclusion ξ n) (towerFibreIso ξ hsurj hsq e he n).hom.hom
@@ -107,10 +108,10 @@ theorem exists_towerRealizationHom (n : ℕ) :
     ∃ g : towerSpace ξ n ⟶ Rz.ambient,
       towerInclusion ξ n ≫ g = Rz.immersion ∧ g ≫ Rz.toBase = towerLimitStructureMap ξ c n ∧
       haveI : IsAffine ((BigFppfOver.toScheme B S hS).obj c.pt) := IsAffine.of_isIso eLimit.hom
-      ∀ (V : Space.SmallEtale B S hS (towerSpace ξ n).1)
+      ∀ (V : Space.SmallEtale B S hS (towerSpace ξ n).obj)
         [IsAffine ((BigFppfOver.toScheme B S hS).obj
-          ((Space.SmallEtale.toOver B S hS (towerSpace ξ n).1).obj V))],
-        V.1.hom ≫ g.hom = yoneda.map (Space.thickeningChartSiteHom B S hS
+          ((Space.SmallEtale.toOver B S hS (towerSpace ξ n).obj).obj V))],
+        V.obj.hom ≫ g.hom = yoneda.map (Space.thickeningChartSiteHom B S hS
             (isThickeningHom_towerInclusion ξ hsurj hsq e he n) Rz.isThickeningHom_immersion
             (towerRealizationRingMap ξ hsurj hsq e he cR hcR c eLimit hc κ Rz n)
             (towerLimitStructureMap ξ c n).hom Rz.toBase.hom
@@ -122,7 +123,7 @@ theorem exists_towerRealizationHom (n : ℕ) :
               (inverseImageStructureSheafMap_comp_towerRealizationRingMap ξ hsurj hsq e he cR hcR
                 c eLimit hc κ Rz n)) V) ≫
           ((Space.thickeningChartTransfer B S hS (isThickeningHom_towerInclusion ξ hsurj hsq e he n)
-            Rz.isThickeningHom_immersion).obj V).1.hom := by
+            Rz.isThickeningHom_immersion).obj V).obj.hom := by
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj c.pt) := IsAffine.of_isIso eLimit.hom
   have hi₁ := isThickeningHom_towerInclusion ξ hsurj hsq e he n
   have hi₂ := Rz.isThickeningHom_immersion

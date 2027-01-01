@@ -47,49 +47,39 @@ determine the comparison of its left factor.
   of `Coh_{X/Y}` to the *test schemes over `Y`* is fibred in groupoids.  This is the whole
   content; the assertion of the source follows by composing with the projection of the test
   schemes to the schemes of the site.
-* `AlgebraicGeometry.Space.coherentProjection_isFiberedInGroupoids`: **Stacks 08W5**, the
-  projection of `Coh_{X/Y}` to the schemes of the big fppf site is fibred in groupoids.
+* `AlgebraicGeometry.Space.coherentProjection_isFiberedInGroupoids`: the projection of
+  `Coh_{X/Y}` to the schemes of the big fppf site is fibred in groupoids, for a value of
+  `AlgebraicGeometry.Space.ModulePullbackStability`.  Stacks 08W5 itself, with no such
+  hypothesis, is `AlgebraicGeometry.Space.CoherentSituation.projection_isFiberedInGroupoids` of
+  `StacksFrontier/AlgebraicGeometry/Quot/CoherentStackCanonical.lean`.
 
 ## Implementation notes
 
-**The category of Stacks 08KB is taken as a hypothesis, as it is where it is introduced.**
-Stacks 08KB names `Coh_{X/Y}` a category by designation and verifies nothing, so
+**The category of Stacks 08KB is a parameter.**  The specification
+`AlgebraicGeometry.Space.CoherentCategoryData` of
 `StacksFrontier/AlgebraicGeometry/Quot/CoherentStack.lean` records the category structure together
 with its projection and the identification of its hom-sets, identities, composition and
-projection as the *specification* `AlgebraicGeometry.Space.CoherentCategoryData`, and constructs
-no value of it.  A statement about the functor `p` of Stacks 08W5 is therefore a statement about
-`AlgebraicGeometry.Space.CoherentCategoryData.projection`, for a value of that specification
-supplied as a hypothesis, over the coherence data
-`AlgebraicGeometry.Space.ModulePushforwardCoherence` of Stacks 03LU that the identities and the
-composition of `Coh_{X/Y}` already need.  Because the specification pins the hom-sets,
-identities, composition and projection, this is a statement about the functor of the source and
-not about some other functor on the same objects.
+projection with those of the source.  The statements here are about
+`AlgebraicGeometry.Space.CoherentCategoryData.projection` for a value of that specification;
+because the specification pins the hom-sets, identities, composition and projection, they are
+statements about the functor of the source and not about some other functor on the same objects.
+A value is constructed as `AlgebraicGeometry.Space.CoherentSituation.categoryData` of
+`StacksFrontier/AlgebraicGeometry/Quot/CoherentStackCategory.lean`.
 
-**The three base-change assertions of the lifting half are hypotheses, and they are the one
-place where this file falls short of the source.**  `AlgebraicGeometry.Space.CoherentObject`
-asks of its module that it be quasi-coherent, of finite presentation, flat over the test scheme
-and of proper support, and the lifting half of Stacks 08W5 needs each of those to be inherited
-by an inverse image.  The source cites Stacks 03DO clause (7) for finite presentation (whence
-quasi-coherence), Stacks 05VW for flatness and Stacks 0CZJ for proper support.  None of the
-three is available in this development:
-
-* Stacks 03DO clause (7) is proved here for a morphism of *ringed topoi* as
-  `Stacks.Sheaves.FinitePresentation.isFinitePresentation_pullbackModules`, but for Mathlib's
-  `SheafOfModules.IsFinitePresentation`, and the modules of Stacks 08KB carry
-  `SheafOfModules.IsFinitePresentationOnSite`; the two notions are not identified here.
-* Stacks 05VW would have to be proved for `AlgebraicGeometry.Space.IsFlatOver`, which is the
-  chartwise condition of Stacks 05VU on *every* commuting square of étale scheme charts, and a
-  chart of the base change does not factor through a chart of the original space.
-* Stacks 0CZJ would have to compare the support of an inverse image with the inverse image of
-  the support, and the support of Stacks 04KA is defined by geometric stalks, for which this
-  development has no computation along a morphism of algebraic spaces that is not étale.  Its
-  geometric half is available: `AlgebraicGeometry.Space.isProperOver_preimage` is Stacks 0CZF.
-
-They are therefore carried as the single hypothesis
-`AlgebraicGeometry.Space.ModulePullbackStability`, each of its three fields being the assertion
-of its tag at the generality of the source.  This is the same device as the one by which
-`StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleModulePushforwardCoherence.lean` carries
-Stacks 03LU, and no tag attribute sits on it.
+**The three base-change assertions of the lifting half are a parameter here.**
+`AlgebraicGeometry.Space.CoherentObject` asks of its module that it be quasi-coherent, of finite
+presentation, flat over the test scheme and of proper support, and the lifting half of
+Stacks 08W5 needs each of those to be inherited by an inverse image.  The source cites
+Stacks 03DO clause (7) for finite presentation (whence quasi-coherence), Stacks 05VW for flatness
+and Stacks 0CZJ for proper support.  This file takes the three as the single structure
+`AlgebraicGeometry.Space.ModulePullbackStability`, whose flatness field is Stacks 05VW for a
+quasi-coherent module.  All three are proved, with the flatness assertion for a module of finite
+presentation (the generality the objects of `Coh_{X/Y}` need), as
+`AlgebraicGeometry.Space.modulePullbackStabilityOfFinitePresentation` of
+`StacksFrontier/AlgebraicGeometry/Quot/CoherentStackFinitePresentationStability.lean`, and
+`StacksFrontier/AlgebraicGeometry/Quot/CoherentStackFiberedUnconditional.lean` rebuilds the
+statements of this file on that structure, so that Stacks 08W5 is proved with no hypothesis as
+`AlgebraicGeometry.Space.CoherentSituation.projection_isFiberedInGroupoids`.
 
 **The statement of the source is over the schemes of the site, and so is the one below.**  The
 functor `p` of Stacks 08W5 lands in `(Sch/S)_fppf`, whereas
@@ -165,7 +155,7 @@ instance isIso_fibreCompLeftInv {C₀ : Type*} {C₁ : Type*} {C₂ : Type*} [Ca
     [Category* C₁] [Category* C₂] {La : C₁ ⥤ C₀} {Lb : C₂ ⥤ C₁} {Lab : C₂ ⥤ C₀}
     (τ : Lab ≅ Lb ⋙ La) {M : C₀} {M' : C₁} {M'' : C₂} (b : Lb.obj M'' ⟶ M') [IsIso b]
     (c : Lab.obj M'' ⟶ M) [IsIso c] : IsIso (fibreCompLeftInv τ b c) := by
-  show IsIso (La.map (_root_.CategoryTheory.inv b) ≫ τ.inv.app M'' ≫ c)
+  change IsIso (La.map (_root_.CategoryTheory.inv b) ≫ τ.inv.app M'' ≫ c)
   infer_instance
 
 /-- **The recovered left factor does compose to the given morphism.** -/
@@ -208,37 +198,39 @@ half of Stacks 08W5 cites: finite presentation is inherited by an inverse image 
 clause (7)), flatness over the target is inherited in a cartesian square (Stacks 05VW), and so is
 properness of the support over the target (Stacks 0CZJ).
 
-Each field is the assertion of its tag at the generality of the source.  None of the three is
-available in this development; see the implementation notes of the file. -/
+Each field is the assertion of its tag at the generality of the source.  The finite-presentation
+and proper-support fields, and the flatness field for a module of finite presentation, are proved
+as `AlgebraicGeometry.Space.modulePullbackStabilityOfFinitePresentation`; see the implementation
+notes of the file. -/
 structure ModulePullbackStability (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     where
   /-- **Stacks 03DO, clause (7).**  The inverse image of a module of finite presentation along a
   morphism of algebraic spaces is of finite presentation. -/
   finitePresentation : ∀ {X Y : AlgebraicSpaces B S hS} (g : X ⟶ Y)
-    (F : Modules.{u, u} B S hS Y.1 Y.2), F.IsFinitePresentationOnSite →
+    (F : Modules.{u, u} B S hS Y.obj Y.property), F.IsFinitePresentationOnSite →
       ((modulePullback B S hS g).obj F).IsFinitePresentationOnSite
   /-- **Stacks 05VW.**  In a cartesian square of algebraic spaces, the inverse image of a
   quasi-coherent module flat over the target is flat over the new target. -/
   flat : ∀ {X Y X' Y' : AlgebraicSpaces B S hS} {g' : X' ⟶ X} {f' : X' ⟶ Y'} {f : X ⟶ Y}
-    {g : Y' ⟶ Y}, IsPullback g' f' f g → ∀ F : Modules.{u, u} B S hS X.1 X.2,
-      F.IsQuasicoherentOnSite → IsFlatOver B S hS X.2 f.hom F →
-      IsFlatOver B S hS X'.2 f'.hom ((modulePullback B S hS g').obj F)
+    {g : Y' ⟶ Y}, IsPullback g' f' f g → ∀ F : Modules.{u, u} B S hS X.obj X.property,
+      F.IsQuasicoherentOnSite → IsFlatOver B S hS X.property f.hom F →
+      IsFlatOver B S hS X'.property f'.hom ((modulePullback B S hS g').obj F)
   /-- **Stacks 0CZJ.**  In a cartesian square of algebraic spaces whose right vertical morphism
   is locally of finite type, the support of the inverse image of a quasi-coherent module of
   finite type whose support is proper over the target is closed and proper over the new
   target. -/
   properSupport : ∀ {X Y X' Y' : AlgebraicSpaces B S hS} {g' : X' ⟶ X} {f' : X' ⟶ Y'}
     {f : X ⟶ Y} {g : Y' ⟶ Y} (sq : IsPullback g' f' f g)
-    (hf : IsLocallyOfFiniteType B S hS f.hom) (F : Modules.{u, u} B S hS X.1 X.2),
+    (hf : IsLocallyOfFiniteType B S hS f.hom) (F : Modules.{u, u} B S hS X.obj X.property),
       F.IsQuasicoherentOnSite → F.IsFiniteTypeOnSite →
-      ∀ hU : IsClosed (supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F)),
-      IsProperOver B S hS X.2 Y.2 f.hom hf
-          (supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F)) hU →
-      ∃ hU' : IsClosed (supportOfSheaf B S hS X'.1
+      ∀ hU : IsClosed (supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F)),
+      IsProperOver B S hS X.property Y.property f.hom hf
+          (supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F)) hU →
+      ∃ hU' : IsClosed (supportOfSheaf B S hS X'.obj
           ((SheafOfModules.toSheaf _).obj ((modulePullback B S hS g').obj F))),
-        IsProperOver B S hS X'.2 Y'.2 f'.hom
+        IsProperOver B S hS X'.property Y'.property f'.hom
           ((isLocallyOfFiniteType_isStableUnderBaseChange B S hS).of_isPullback sq hf)
-          (supportOfSheaf B S hS X'.1
+          (supportOfSheaf B S hS X'.obj
             ((SheafOfModules.toSheaf _).obj ((modulePullback B S hS g').obj F))) hU'
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -304,13 +296,6 @@ namespace CoherentHom
 
 variable {D : CoherentSituation B S hS} {A A' A'' : CoherentObject D}
 
-/-- Two equal morphisms of `Coh_{X/Y}` have the same comparison of modules, heterogeneously:
-the type of the comparison depends on the base map, so this is the form in which the comparison
-of modules may be projected out of an equality of morphisms. -/
-private theorem heq_fibre {m n : CoherentHom A A'} (e : m = n) : HEq m.fibre n.fibre := by
-  subst e
-  rfl
-
 /-- Morphisms of `Coh_{X/Y}` with the same base map and equal comparisons of modules are equal. -/
 private theorem mk_eq_mk {b : A.T ⟶ A'.T}
     {f g : (modulePullback B S hS (D.relativeMap b)).obj A'.F ⟶ A.F} {hf : IsIso f}
@@ -329,7 +314,8 @@ private theorem comp_cancel_right (Φ : CoherentHom A' A'') {m n : CoherentHom A
   subst hb
   have := Φ.isIso_fibre
   have h : (CoherentHom.comp (⟨mb, mf, mi⟩ : CoherentHom A A') Φ).fibre =
-      (CoherentHom.comp (⟨mb, nf, ni⟩ : CoherentHom A A') Φ).fibre := eq_of_heq (heq_fibre e)
+      (CoherentHom.comp (⟨mb, nf, ni⟩ : CoherentHom A A') Φ).fibre :=
+    (Arrow.mk_inj _ _).mp (congrArg (fun k : CoherentHom A A'' => Arrow.mk k.fibre) e)
   dsimp only [CoherentHom.comp] at h
   exact mk_eq_mk (Functor.fibreComp_left_injective (D.compComparison mb Φ.base) Φ.fibre h)
 
@@ -409,7 +395,7 @@ theorem coherentProjection_isFiberedInGroupoids_schemesOver
     cd.projection.IsFiberedInGroupoids := by
   let _ : Category.{u + 1} (CoherentObject D) := cd.category
   have key : ∀ {A A' : CoherentObject D} (m : A ⟶ A'),
-      ((Equiv.cast (cd.hom_type A A')) m).base =
+      (cd.homEquiv m).base =
         eqToHom (cd.projection_obj A).symm ≫ cd.projection.map m ≫
           eqToHom (cd.projection_obj A') := by
     intro A A' m
@@ -419,14 +405,14 @@ theorem coherentProjection_isFiberedInGroupoids_schemesOver
   · intro V U f x hx
     refine ⟨CoherentSituation.pullbackObject hst x
         (f ≫ eqToHom (hx.symm.trans (cd.projection_obj x))),
-      (Equiv.cast (cd.hom_type _ _)).symm (CoherentSituation.pullbackHom hst x
+      cd.homEquiv.symm (CoherentSituation.pullbackHom hst x
         (f ≫ eqToHom (hx.symm.trans (cd.projection_obj x)))),
       IsHomLift.of_fac' cd.projection f _ (cd.projection_obj _) hx ?_⟩
     rw [cd.projection_map, Equiv.apply_symm_apply, CoherentSituation.pullbackHom_base]
     simp
   · intro x y z φ ψ f hf
-    obtain ⟨Φ, hΦ⟩ : ∃ m, (Equiv.cast (cd.hom_type y x)) φ = m := ⟨_, rfl⟩
-    obtain ⟨Ψ, hΨ⟩ : ∃ m, (Equiv.cast (cd.hom_type z x)) ψ = m := ⟨_, rfl⟩
+    obtain ⟨Φ, hΦ⟩ : ∃ m, cd.homEquiv φ = m := ⟨_, rfl⟩
+    obtain ⟨Ψ, hΨ⟩ : ∃ m, cd.homEquiv ψ = m := ⟨_, rfl⟩
     obtain ⟨β, hβ⟩ : ∃ b : z.T ⟶ y.T,
         eqToHom (cd.projection_obj z).symm ≫ f ≫ eqToHom (cd.projection_obj y) = b :=
       ⟨_, rfl⟩
@@ -436,15 +422,15 @@ theorem coherentProjection_isFiberedInGroupoids_schemesOver
     obtain ⟨Ψb, Ψf, Ψi⟩ := Ψ
     change β ≫ Φ.base = Ψb at hbase
     subst hbase
-    refine ⟨(Equiv.cast (cd.hom_type z y)).symm
+    refine ⟨(cd.homEquiv (A := z) (A' := y)).symm
       (CoherentSituation.fillIn Φ β Ψf), ⟨?_, ?_⟩, ?_⟩
     · rw [cd.projection_map, Equiv.apply_symm_apply, CoherentSituation.fillIn_base, ← hβ]
       simp
-    · refine (Equiv.cast (cd.hom_type z x)).injective ?_
+    · refine (cd.homEquiv (A := z) (A' := x)).injective ?_
       rw [cd.composition, Equiv.apply_symm_apply, hΦ, hΨ]
       exact CoherentSituation.fillIn_comp Φ β Ψf Ψi
     · intro χ hχ
-      refine (Equiv.cast (cd.hom_type z y)).injective ?_
+      refine (cd.homEquiv (A := z) (A' := y)).injective ?_
       rw [Equiv.apply_symm_apply]
       refine CoherentSituation.eq_fillIn Φ β Ψf Ψi ?_ ?_
       · rw [key χ, hχ.1, hβ]
@@ -454,9 +440,9 @@ theorem coherentProjection_isFiberedInGroupoids_schemesOver
 
 /-! ### Stacks 08W5 -/
 
-/-- **Stacks 08W5.**  In the situation of Stacks 08KB the projection
-`p : Coh_{X/Y} ⟶ (Sch/S)_fppf`, which sends an object `(T, g, F)` to its test scheme `T`, is
-fibred in groupoids.
+/-- In the situation of Stacks 08KB the projection `p : Coh_{X/Y} ⟶ (Sch/S)_fppf`, which sends
+an object `(T, g, F)` to its test scheme `T`, is fibred in groupoids, for a value `hst` of
+`AlgebraicGeometry.Space.ModulePullbackStability`.
 
 The projection of `Coh_{X/Y}` to the test schemes over `Y` is fibred in groupoids by
 `AlgebraicGeometry.Space.coherentProjection_isFiberedInGroupoids_schemesOver`, the projection of
@@ -464,14 +450,11 @@ the test schemes over `Y` to the schemes of the site is fibred in groupoids by
 `CategoryTheory.Functor.IsFiberedInGroupoids.costructuredArrow_proj`, and Stacks 09WW composes
 the two.
 
-**This carrier is conditional, and so asserts less than the tag.** Stacks 08W5 is
-unconditional; the `hst : ModulePullbackStability B S hS` hypothesis stands in for three cited
-results that the library does not yet carry — 05VW (flatness under base change), 0CZJ (proper
-support under base change) and clause (7) of 03DO (finite presentation of a pullback) — each
-stated in that structure at the generality of its own source page. The attribute is qualified
-accordingly, and no unqualified 08W5 claim is made here. Discharging those three fields turns
-this into the tag itself with no change to the statement below. -/
-@[stacks 08W5 "conditional on the three cited base-change stability results 05VW, 0CZJ and 03DO(7)"]
+Stacks 08W5 itself is proved with no such hypothesis as
+`AlgebraicGeometry.Space.CoherentSituation.projection_isFiberedInGroupoids`, through
+`AlgebraicGeometry.Space.coherentProjection_isFiberedInGroupoids'` and the proved
+`AlgebraicGeometry.Space.modulePullbackStabilityOfFinitePresentation`; this variant is kept for
+the consumers that carry `hst`. -/
 theorem coherentProjection_isFiberedInGroupoids
     (hc : ModulePushforwardCoherence B S hS) (hst : ModulePullbackStability B S hS)
     {D : CoherentSituation B S hS} (cd : CoherentCategoryData hc D) :

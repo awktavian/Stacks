@@ -96,7 +96,7 @@ theorem image_pullbackSwapMor_le_fst {V' : Y.Opens} (W : (pullback a b).Opens)
     (hW₂ : W ≤ pullback.snd a b ⁻¹ᵁ V') :
     pullbackSwapMor a b ''ᵁ W ≤ pullback.fst b a ⁻¹ᵁ V' := by
   refine Set.image_subset_iff.2 ?_
-  show W ≤ (pullbackSwapMor a b ≫ pullback.fst b a) ⁻¹ᵁ V'
+  change W ≤ (pullbackSwapMor a b ≫ pullback.fst b a) ⁻¹ᵁ V'
   rw [pullback.lift_fst]
   exact hW₂
 
@@ -106,7 +106,7 @@ theorem image_pullbackSwapMor_le_snd {U' : X.Opens} (W : (pullback a b).Opens)
     (hW₁ : W ≤ pullback.fst a b ⁻¹ᵁ U') :
     pullbackSwapMor a b ''ᵁ W ≤ pullback.snd b a ⁻¹ᵁ U' := by
   refine Set.image_subset_iff.2 ?_
-  show W ≤ (pullbackSwapMor a b ≫ pullback.snd b a) ⁻¹ᵁ U'
+  change W ≤ (pullbackSwapMor a b ≫ pullback.snd b a) ⁻¹ᵁ U'
   rw [pullback.lift_snd]
   exact hW₁
 
@@ -249,22 +249,22 @@ theorem boxOpRight_apply (W : (pullback a b).Opens)
               (((Scheme.Modules.restrictFunctorIsoPullback (pullbackSwapMor a b)).app
                 (externalTensorProduct b a G F)).inv) W
               (Scheme.Modules.Hom.app (externalTensorProductSwapIso a b F G).hom W x)))) := by
-  show Scheme.Modules.Hom.app (externalTensorProductSwapIso a b F G').inv W
+  change Scheme.Modules.Hom.app (externalTensorProductSwapIso a b F G').inv W
       ((globalDiffOpEquivRestrictPullback (pullbackSwapMor a b) (pullback.fst b a ≫ b)
         (externalTensorProduct b a G F) (externalTensorProduct b a G' F) l
       (globalDiffOpEquivOfIso (pullbackSwapMor a b) (pullback.fst b a ≫ b)
           (externalTensorProduct b a G F) (externalTensorProduct b a G' F) l
         ⟨boxOpLeft b a G G' F l E hE,
-          isGlobalDiffOpOfOrder_boxOpLeft_base b a G G' F l E hE⟩)).1 (op W)
+          isGlobalDiffOpOfOrder_boxOpLeft_base b a G G' F l E hE⟩)).val (op W)
         (Scheme.Modules.Hom.app (externalTensorProductSwapIso a b F G).hom W x)) = _
   congr 1
-  show Scheme.Modules.Hom.app
+  change Scheme.Modules.Hom.app
           (((Scheme.Modules.restrictFunctorIsoPullback (pullbackSwapMor a b)).app
             (externalTensorProduct b a G' F)).hom) W
           ((globalDiffOpEquivOfIso (pullbackSwapMor a b) (pullback.fst b a ≫ b)
               (externalTensorProduct b a G F) (externalTensorProduct b a G' F) l
             ⟨boxOpLeft b a G G' F l E hE,
-              isGlobalDiffOpOfOrder_boxOpLeft_base b a G G' F l E hE⟩).1 (op W) _) = _
+              isGlobalDiffOpOfOrder_boxOpLeft_base b a G G' F l E hE⟩).val (op W) _) = _
   congr 1
   exact congrArg (fun (f : _ →+ _) => f _) (globalDiffOpEquivOfIso_coe_apply _ _ _ _ _ _ W)
 
@@ -301,8 +301,8 @@ theorem globalDiffOpEquivOfIso_coe_congr {Z Z' T : Scheme.{u}} (e : Z ⟶ Z') [I
       DiffOp.IsGlobalDiffOpOfOrder p.relativeStructureSheafMap k D})
     (D' : {D : DiffOp.GlobalOp M M' //
       DiffOp.IsGlobalDiffOpOfOrder p.relativeStructureSheafMap l D})
-    (h : D.1 = D'.1) :
-    (globalDiffOpEquivOfIso e p M M' k D).1 = (globalDiffOpEquivOfIso e p M M' l D').1 := by
+    (h : D.val = D'.val) :
+    (globalDiffOpEquivOfIso e p M M' k D).val = (globalDiffOpEquivOfIso e p M M' l D').val := by
   funext V
   refine (globalDiffOpEquivOfIso_coe_apply e p M M' k D V.unop).trans ?_
   rw [h]
@@ -337,20 +337,20 @@ variable {X Y S : Scheme.{u}} {a : X ⟶ S} {b : Y ⟶ S}
 for any order bound of `E`. -/
 theorem boxHomRight_coe (F : FiniteOrderDifferentialOperatorCategory a)
     {G G' : FiniteOrderDifferentialOperatorCategory b} (E : G ⟶ G') {l : ℕ}
-    (hE : DiffOp.IsGlobalDiffOpOfOrder b.relativeStructureSheafMap l E.1) :
-    (boxHomRight F E).1 = boxOpRight a b F.module G.module G'.module l E.1 hE :=
-  boxOpRight_eq_of_order a b F.module G.module G'.module E.1 E.2.choose_spec hE
+    (hE : DiffOp.IsGlobalDiffOpOfOrder b.relativeStructureSheafMap l E.val) :
+    (boxHomRight F E).val = boxOpRight a b F.module G.module G'.module l E.val hE :=
+  boxOpRight_eq_of_order a b F.module G.module G'.module E.val E.property.choose_spec hE
 
 /-- **`1 ⊠ E` on the section attached to a pair of local sections.** -/
 theorem boxHomRight_externalTensorSection (F : FiniteOrderDifferentialOperatorCategory a)
     {G G' : FiniteOrderDifferentialOperatorCategory b} (E : G ⟶ G') {U' : X.Opens} {V' : Y.Opens}
     (s : Γ(F.module, U')) (t : Γ(G.module, V')) (W : (pullback a b).Opens)
     (hW₁ : W ≤ pullback.fst a b ⁻¹ᵁ U') (hW₂ : W ≤ pullback.snd a b ⁻¹ᵁ V') :
-    (boxHomRight F E).1 (op W)
+    (boxHomRight F E).val (op W)
         (externalTensorSection a b F.module G.module s t W hW₁ hW₂) =
-      externalTensorSection a b F.module G'.module s (E.1 (op V') t) W hW₁ hW₂ :=
-  boxOpRight_externalTensorSection a b F.module G.module G'.module E.2.choose E.1
-    E.2.choose_spec s t W hW₁ hW₂
+      externalTensorSection a b F.module G'.module s (E.val (op V') t) W hW₁ hW₂ :=
+  boxOpRight_externalTensorSection a b F.module G.module G'.module E.property.choose E.val
+    E.property.choose_spec s t W hW₁ hW₂
 
 end FiniteOrderDifferentialOperatorCategory
 

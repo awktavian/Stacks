@@ -71,21 +71,21 @@ theorem properCyclePushforward_apply_eq_cycleDegree (sX : X ⟶ D.space) (hX : D
     (hpt : Subsingleton (points D.site D.base D.base_mem Y))
     (hδ : ∀ y : points D.site D.base D.base_mem Y, D.deltaValue sY y = 0)
     (W : IntegralClosedSubspace D.site D.base D.base_mem Y) (α : CycleGroup D sX 0) :
-    (properCyclePushforward D sX hX sY hY hbase hp.2.1.2 0 α).1 W =
+    (properCyclePushforward D sX hX sY hY hbase hp.2.1.2 0 α).val W =
       cycleDegree D sX hX sY hY hbase hp W α := by
   rw [cycleDegree_eq_finsum D sX hX sY hY hbase hp hpt hδ W α]
-  show ∑ᶠ Z, α.1 Z * properCycleMult D sX hX sY hY p Z W = _
+  change ∑ᶠ Z, α.val Z * properCycleMult D sX hX sY hY p Z W = _
   refine finsum_congr fun Z => ?_
-  by_cases hZ : α.1 Z = 0
+  by_cases hZ : α.val Z = 0
   · rw [hZ, zero_mul, zero_mul]
   · have himg : IntegralClosedSubspace.closureImage D.site D.base D.base_mem hY.1
         (D.isDecentSpace_of_isGood sY hY) p Z = W :=
       IntegralClosedSubspace.eq_of_subsingleton_points D.site D.base D.base_mem hY.1 hpt _ _
     have hdim : deltaDimension D sY (IntegralClosedSubspace.closureImage D.site D.base
         D.base_mem hY.1 (D.isDecentSpace_of_isGood sY hY) p Z) = deltaDimension D sX Z := by
-      rw [α.2.2 Z hZ]
+      rw [α.property.2 Z hZ]
       exact hδ _
-    rw [properCycleMult, if_pos himg, properCycleDegree, if_pos hdim]
+    rw [properCycleMult, ite_eq_left himg, properCycleDegree, ite_eq_left hdim]
     rfl
 
 /-- Let `p : X ⟶ Y` be a proper morphism of good algebraic spaces over the base,
@@ -132,7 +132,7 @@ theorem chowGroupZeroDegree_chowClass_eq_finsum (sX : X ⟶ D.space) (hX : D.IsG
     (hδ : ∀ y : points D.site D.base D.base_mem Y, D.deltaValue sY y = 0)
     (W : IntegralClosedSubspace D.site D.base D.base_mem Y) (α : CycleGroup D sX 0) :
     chowGroupZeroDegree.{v} D sX hX sY hY hbase hp hpt hδ W (chowClass.{v} D sX hX 0 α) =
-      ∑ᶠ Z : IntegralClosedSubspace D.site D.base D.base_mem X, α.1 Z *
+      ∑ᶠ Z : IntegralClosedSubspace D.site D.base D.base_mem X, α.val Z *
         (cycleResidueDegree D sX hX sY hY p
           (Z.ambientGenericPoint D.site D.base D.base_mem) : ℤ) := by
   rw [chowGroupZeroDegree_chowClass, cycleDegree_eq_finsum D sX hX sY hY hbase hp hpt hδ W α]

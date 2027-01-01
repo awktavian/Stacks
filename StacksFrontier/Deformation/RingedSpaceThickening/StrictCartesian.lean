@@ -91,11 +91,11 @@ theorem isPullback_of_isStrict (D : MorphismOfThickenings.{u}) (hs : D.IsStrict)
     IsPullback D.i D.f D.f' D.t := by
   have hmi : Mono D.i := mono_of_isThickening D.i D.i_isThickening
   have hmt : Mono D.t := mono_of_isThickening D.t D.t_isThickening
-  have hepi : Epi D.idealMap.1 := hs
+  have hepi : Epi D.idealMap.val := hs
   refine IsPullback.mk' D.comm (fun _ _ _ hi _ => (cancel_mono D.i).mp hi) fun Z g h hw => ?_
   have hk : kernel.ι (SheafOfModules.unitToPushforwardObjUnit (structureSheafHom D.i)) ≫
       SheafOfModules.unitToPushforwardObjUnit (structureSheafHom g) = 0 := by
-    rw [← cancel_epi D.idealMap.1, comp_zero, ← Category.assoc, D.idealMap.2]
+    rw [← cancel_epi D.idealMap.val, comp_zero, ← Category.assoc, D.idealMap.property]
     exact ambientIdealMap_comp_comorphism_eq_zero D g h hw
   obtain ⟨l, hl⟩ :=
     exists_factorization_of_comp_idealι_eq_zero D.i g D.i_isThickening hk

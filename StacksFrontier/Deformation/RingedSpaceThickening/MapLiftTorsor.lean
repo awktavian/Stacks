@@ -67,7 +67,6 @@ namespace AlgebraicGeometry.RingedSpaceThickening
 variable {X X' : RingedSpace.{u, u}} (i : X ⟶ X')
 
 attribute [local instance_reducible] Stacks.SheafOfModules.Tensor.ringSheaf
-attribute [local instance_reducible] AlgebraicGeometry.SheafedSpace.sheaf
 
 /-- **Across a first-order thickening the ideal multiple `ℐ𝒢'` is a module on the reduced
 space**: the unit of `i^* ⊣ i_*` at the image of the ideal action is invertible. The ideal acts
@@ -83,7 +82,7 @@ theorem isIso_unit_app_idealMultiple (hi : IsFirstOrderThickening i)
     (closedQuotientOfIsThickening i hi.1).faithful_modulePushforward
   exact ((modulePullbackPushforwardAdjunction i).isIso_unit_app_iff_mem_essImage).2
     (essImage_of_idealAction_eq_zero i hi.1 _
-      (idealAction_eq_zero_of_iso i (idealMultipleIso i hi.1 G').1.symm
+      (idealAction_eq_zero_of_iso i (idealMultipleIso i hi.1 G').val.symm
         (idealAction_infinitesimalPart_eq_zero i hi G')))
 
 /-- **`Hom_{𝒪_X}(ℱ, ℐ𝒢') = Hom_{𝒪_{X'}}(ℱ', ℐ𝒢')`.** Across a first-order thickening, the
@@ -127,19 +126,19 @@ private theorem exists_addTorsor_mapLift_of_addEquiv (hi : IsFirstOrderThickenin
     (e : A ≃+ (F' ⟶ Abelian.image (idealAction i G'))) :
     ∃ t : AddTorsor A (MapLift i F' G' φ),
       ∀ (δ : A) (φ' : MapLift i F' G' φ),
-        (t.vadd δ φ').1 = φ'.1 + e δ ≫ Abelian.image.ι (idealAction i G') := by
+        (t.vadd δ φ').val = φ'.val + e δ ≫ Abelian.image.ι (idealAction i G') := by
   have := modulePushforward_isRightAdjoint i
   have : (modulePushforward i).Additive := Functor.additive_of_preserves_binary_products _
   have : (modulePullback i).Additive :=
     (modulePullbackPushforwardAdjunction i).left_adjoint_additive
   let adj := modulePullbackPushforwardAdjunction i
-  let E := (idealMultipleIso i hi.1 G').1
+  let E := (idealMultipleIso i hi.1 G').val
   let k : A →+ (F' ⟶ G') := (Preadditive.compHom.flip (Abelian.image.ι (idealAction i G'))).comp
     e.toAddMonoidHom
   have hk : Function.Injective k := fun a b hab =>
     e.injective ((cancel_mono (Abelian.image.ι (idealAction i G'))).mp hab)
   have hEinv : E.inv ≫ Abelian.image.ι (idealAction i G') = kernel.ι (adj.unit.app G') :=
-    E.inv_comp_eq.2 (idealMultipleIso i hi.1 G').2.symm
+    E.inv_comp_eq.2 (idealMultipleIso i hi.1 G').property.symm
   have hker (g : F' ⟶ G') : (modulePullback i).map g = 0 ↔ g ≫ adj.unit.app G' = 0 := by
     rw [← (adj.homEquiv_unit _ _ _).trans (adj.unit_naturality g)]
     exact (adj.homAddEquiv F' ((modulePullback i).obj G')).map_eq_zero_iff.symm
@@ -155,7 +154,7 @@ private theorem exists_addTorsor_mapLift_of_addEquiv (hi : IsFirstOrderThickenin
       exact (Category.assoc _ _ _).trans
         ((e a ≫= image_ι_comp_moduleReductionMap i hi.1 G').trans comp_zero)
   exact (Deformation.ToposThickening.addTorsor_fiber_of_exact k (modulePullback i).mapAddHom
-    hk hex φ (hne.elim fun p => ⟨⟨p.1, p.2⟩⟩)).elim fun t ht => ⟨t, ht⟩
+    hk hex φ (hne.elim fun p => ⟨⟨p.val, p.property⟩⟩)).elim fun t ht => ⟨t, ht⟩
 
 /-- **Stacks Project, Tag 08LH.** Let `i : X ⟶ X'` be a first-order thickening of ringed spaces
 with ideal `ℐ`, let `ℱ'` and `𝒢'` be `𝒪_{X'}`-modules, `ℱ = i^* ℱ'`, `𝒢 = i^* 𝒢'`, and let
@@ -175,8 +174,8 @@ theorem exists_addTorsor_mapLift (hi : IsFirstOrderThickening i)
       ∀ (δ : (modulePullback i).obj F' ⟶
           (modulePullback i).obj (Abelian.image (idealAction i G')))
         (φ' : MapLift i F' G' φ),
-        (t.vadd δ φ').1 =
-          φ'.1 + idealMultipleHomEquiv i hi F' G' δ ≫ Abelian.image.ι (idealAction i G') :=
+        (t.vadd δ φ').val =
+          φ'.val + idealMultipleHomEquiv i hi F' G' δ ≫ Abelian.image.ι (idealAction i G') :=
   exists_addTorsor_mapLift_of_addEquiv i hi F' G' φ hne (idealMultipleHomEquiv i hi F' G')
 
 end AlgebraicGeometry.RingedSpaceThickening

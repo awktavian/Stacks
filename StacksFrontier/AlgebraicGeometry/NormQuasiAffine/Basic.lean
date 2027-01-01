@@ -94,7 +94,7 @@ public theorem isQuasiAffine_of_isFiniteLocallyFreeOfRank (f : X ⟶ Y) (d : ℕ
   have : IsFinite f :=
     ((Stacks.Morphisms.isFiniteLocallyFree_iff_isFinite_flat_locallyOfFinitePresentation f).mp
       (Stacks.Morphisms.IsFiniteLocallyFreeOfRank.isFiniteLocallyFree f d)).1
-  isQuasiAffine_of_morphismNorm f hd (finiteLocallyFreeNormOfRank f d hd).1
+  isQuasiAffine_of_morphismNorm f hd (finiteLocallyFreeNormOfRank f d hd).val
 
 end Stacks.Divisors
 

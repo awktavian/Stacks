@@ -132,7 +132,7 @@ section Naturality
 /-- The comparison of an inverse image with an iterated inverse image along a factorization is
 natural in the module. -/
 theorem pullbackComparison_naturality {A P T : AlgebraicSpaces B S hS} (w : T ⟶ P) (p : P ⟶ A)
-    (x : T ⟶ A) (hx : w ≫ p = x) {M N : Modules.{u, u} B S hS A.1 A.2} (a : M ⟶ N) :
+    (x : T ⟶ A) (hx : w ≫ p = x) {M N : Modules.{u, u} B S hS A.obj A.property} (a : M ⟶ N) :
     (modulePullback B S hS x).map a ≫ (pullbackComparison B S hS w p x hx N).hom =
       (pullbackComparison B S hS w p x hx M).hom ≫
         (modulePullback B S hS w).map ((modulePullback B S hS p).map a) := by
@@ -143,7 +143,8 @@ theorem pullbackComparison_naturality {A P T : AlgebraicSpaces B S hS} (w : T �
 /-- The inverse of the comparison of an inverse image with an iterated inverse image along a
 factorization is natural in the module. -/
 theorem pullbackComparison_inv_naturality {A P T : AlgebraicSpaces B S hS} (w : T ⟶ P)
-    (p : P ⟶ A) (x : T ⟶ A) (hx : w ≫ p = x) {M N : Modules.{u, u} B S hS A.1 A.2} (a : M ⟶ N) :
+    (p : P ⟶ A) (x : T ⟶ A) (hx : w ≫ p =
+        x) {M N : Modules.{u, u} B S hS A.obj A.property} (a : M ⟶ N) :
     (modulePullback B S hS w).map ((modulePullback B S hS p).map a) ≫
         (pullbackComparison B S hS w p x hx N).inv =
       (pullbackComparison B S hS w p x hx M).inv ≫ (modulePullback B S hS x).map a := by

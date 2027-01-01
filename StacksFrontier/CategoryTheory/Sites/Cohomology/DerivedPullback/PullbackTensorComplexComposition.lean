@@ -62,8 +62,8 @@ private lemma summand_chase {C : Type*} [Category C]
   rw [reassoc_of% hnat, reassoc_of% hg, reassoc_of% hf, hm, hι, hδ]
   simp only [Category.assoc]
 
-variable {X : RingedTopos.{v₁, u₁, w}} {Y : RingedTopos.{v₂, u₂, w}}
-  {Z : RingedTopos.{v₃, u₃, w}}
+variable {X : RingedSite.{u₁, v₁, w}} {Y : RingedSite.{u₂, v₂, w}}
+  {Z : RingedSite.{u₃, v₃, w}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Z.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -147,7 +147,7 @@ namespace Stacks.Cohomology.DerivedPullbackOfToposHom
 
 universe u c c' c''
 
-variable {X : RingedTopos.{u, c, u}} {Y : RingedTopos.{u, c', u}} {Z : RingedTopos.{u, c'', u}}
+variable {X : RingedSite.{c, u, u}} {Y : RingedSite.{c', u, u}} {Z : RingedSite.{c'', u, u}}
   [X.J.HasSheafCompose (forget RingCat.{u})] [Y.J.HasSheafCompose (forget RingCat.{u})]
   [Z.J.HasSheafCompose (forget RingCat.{u})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]

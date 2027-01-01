@@ -105,7 +105,7 @@ theorem isRelativeNormalization_normalizationInQcqs_etaleBaseChange
     (h₁ : f'P ≫ i = j ≫ toNormalizationInQcqs f hfqc hfqs) (h₂ : f'P ≫ νP = fW) :
     IsRelativeNormalization B S hS fW.hom νP.hom f'P.hom ∧
       ∃ (hWqc : IsQuasiCompact B S hS fW.hom) (hWqs : IsQuasiSeparated B S hS fW.hom),
-        ∃! e : (normalizationInQcqs B S hS fW hWqc hWqs).1 ≅ P.1,
+        ∃! e : (normalizationInQcqs B S hS fW hWqc hWqs).obj ≅ P.obj,
           (toNormalizationInQcqs fW hWqc hWqs).hom ≫ e.hom = f'P.hom ∧
             e.hom ≫ νP.hom = (normalizationInQcqsHom B S hS fW hWqc hWqs).hom := by
   have hout : IsPullback j (f'P ≫ νP) (toNormalizationInQcqs f hfqc hfqs ≫
@@ -124,14 +124,14 @@ theorem isRelativeNormalization_normalizationInQcqs_etaleBaseChange
   have hWqc : IsQuasiCompact B S hS fW.hom := isQuasiCompact_of_isPullback B S hS hYp hfqc
   have hWqs : IsQuasiSeparated B S hS fW.hom := isQuasiSeparated_of_isPullback B S hS hYp hfqs
   exact ⟨hrel, hWqc, hWqs,
-    existsUnique_iso_normalizationInQcqs_of_isRelativeNormalization fW hWqc hWqs P.2 hrel⟩
+    existsUnique_iso_normalizationInQcqs_of_isRelativeNormalization fW hWqc hWqs P.property hrel⟩
 
 include hfqc hfqs in
 /-- A morphism of the site representing, through isomorphisms, a quasi-compact and
 quasi-separated morphism of algebraic spaces is quasi-compact and quasi-separated as a morphism
 of schemes. -/
 theorem quasiCompact_quasiSeparated_toScheme_map_of_iso {X₀ Y₀ : BigFppfOver B S hS}
-    (eX : X.1 ≅ yoneda.obj X₀) (eY : Y.1 ≅ yoneda.obj Y₀) (f₀ : Y₀ ⟶ X₀)
+    (eX : X.obj ≅ yoneda.obj X₀) (eY : Y.obj ≅ yoneda.obj Y₀) (f₀ : Y₀ ⟶ X₀)
     (hf₀ : yoneda.map f₀ = eY.inv ≫ f.hom ≫ eX.hom) :
     QuasiCompact ((BigFppfOver.toScheme B S hS).map f₀) ∧
       QuasiSeparated ((BigFppfOver.toScheme B S hS).map f₀) := by
@@ -156,9 +156,9 @@ isomorphism `X' ≅ N₀` compatible with both factorizations. -/
 @[stacks 0ABP "part (2): for X and Y representable, X' is representable and canonically
   isomorphic to the normalization of the scheme X in the scheme Y of 035E"]
 theorem isRepresentable_normalizationInQcqs_and_iso_normalization {X₀ Y₀ : BigFppfOver B S hS}
-    (eX : X.1 ≅ yoneda.obj X₀) (eY : Y.1 ≅ yoneda.obj Y₀) (f₀ : Y₀ ⟶ X₀)
+    (eX : X.obj ≅ yoneda.obj X₀) (eY : Y.obj ≅ yoneda.obj Y₀) (f₀ : Y₀ ⟶ X₀)
     (hf₀ : yoneda.map f₀ = eY.inv ≫ f.hom ≫ eX.hom) :
-    (normalizationInQcqs B S hS f hfqc hfqs).1.IsRepresentable ∧
+    (normalizationInQcqs B S hS f hfqc hfqs).obj.IsRepresentable ∧
       ∃ (_ : QuasiCompact ((BigFppfOver.toScheme B S hS).map f₀))
         (_ : QuasiSeparated ((BigFppfOver.toScheme B S hS).map f₀))
         (N₀ : BigFppfOver B S hS) (t : Y₀ ⟶ N₀) (ν₀ : N₀ ⟶ X₀)
@@ -168,23 +168,23 @@ theorem isRepresentable_normalizationInQcqs_and_iso_normalization {X₀ Y₀ : B
             ((BigFppfOver.toScheme B S hS).map f₀).toNormalization ∧
           e.hom ≫ ((BigFppfOver.toScheme B S hS).map f₀).fromNormalization =
             (BigFppfOver.toScheme B S hS).map ν₀ ∧
-          ∃! φ : (normalizationInQcqs B S hS f hfqc hfqs).1 ≅ yoneda.obj N₀,
+          ∃! φ : (normalizationInQcqs B S hS f hfqc hfqs).obj ≅ yoneda.obj N₀,
             (toNormalizationInQcqs f hfqc hfqs).hom ≫ φ.hom = eY.hom ≫ yoneda.map t ∧
               φ.hom ≫ yoneda.map ν₀ = (normalizationInQcqsHom B S hS f hfqc hfqs).hom ≫ eX.hom := by
   obtain ⟨hqc₀, hqs₀⟩ := quasiCompact_quasiSeparated_toScheme_map_of_iso f hfqc hfqs eX eY f₀ hf₀
   have hrel := isRelativeNormalization_normalizationInQcqs f hfqc hfqs
   obtain ⟨N₀, t, ν₀, e, φ, hφ1, hφ2, ht, hν⟩ :=
     hrel.exists_iso_normalization_of_representable
-      (normalizationInQcqs B S hS f hfqc hfqs).2 eX eY f₀ hf₀
+      (normalizationInQcqs B S hS f hfqc hfqs).property eX eY f₀ hf₀
   refine ⟨Functor.IsRepresentable.mk' φ.symm, hqc₀, hqs₀, N₀, t, ν₀, e, ht, hν, φ, ⟨hφ1, hφ2⟩, ?_⟩
   rintro ψ ⟨hψ1, hψ2⟩
   -- both `φ` and `ψ` are isomorphisms between relative normalizations of `yoneda.map f₀`
   have hN := isRelativeNormalization_yoneda_map_of_normalization B S hS f₀ t ν₀ e ht hν
   have h' := hrel.ofIso eY eX
   rw [← hf₀] at h'
-  obtain ⟨χ, -, hχu⟩ := h'.existsUnique_iso hN (normalizationInQcqs B S hS f hfqc hfqs).2
+  obtain ⟨χ, -, hχu⟩ := h'.existsUnique_iso hN (normalizationInQcqs B S hS f hfqc hfqs).property
     (isAlgebraicSpace_yoneda B S hS N₀)
-  have key : ∀ θ : (normalizationInQcqs B S hS f hfqc hfqs).1 ≅ yoneda.obj N₀,
+  have key : ∀ θ : (normalizationInQcqs B S hS f hfqc hfqs).obj ≅ yoneda.obj N₀,
       (toNormalizationInQcqs f hfqc hfqs).hom ≫ θ.hom = eY.hom ≫ yoneda.map t →
       θ.hom ≫ yoneda.map ν₀ = (normalizationInQcqsHom B S hS f hfqc hfqs).hom ≫ eX.hom →
       θ = χ := fun θ h1 h2 => hχu θ ⟨by rw [Category.assoc, h1, Iso.inv_hom_id_assoc], h2⟩

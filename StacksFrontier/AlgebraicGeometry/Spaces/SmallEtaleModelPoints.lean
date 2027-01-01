@@ -89,32 +89,32 @@ variable (X : AlgebraicSpaces B S hS)
 
 /-- **The point of the model of the small étale site of `X` attached to a geometric point**: the
 image of the point of `X_et` along the comparison `X_et ⥤ model`. -/
-abbrev modelSitePoint (x : GeometricPoint B S hS X.1) :
-    (smallEtaleModelTopology B S hS X.1).Point.{u} :=
-  (etaleSitePoint B S hS X.1 x X.2).map (smallEtaleModelEquiv B S hS X).functor
-    (smallEtaleModelTopology B S hS X.1)
+abbrev modelSitePoint (x : GeometricPoint B S hS X.obj) :
+    (smallEtaleModelTopology B S hS X.obj).Point.{u} :=
+  (etaleSitePoint B S hS X.obj x X.property).map (smallEtaleModelEquiv B S hS X).functor
+    (smallEtaleModelTopology B S hS X.obj)
 
 /-- **The geometric points of `X` are a conservative family of points of the model of its small
 étale site.** -/
 theorem isConservativeFamilyOfPoints_modelSitePoint :
     (ObjectProperty.ofObj (modelSitePoint B S hS X)).IsConservativeFamilyOfPoints :=
   Stacks.SitePointMap.isConservativeFamilyOfPoints_map (smallEtaleModelEquiv B S hS X)
-    (fun x => etaleSitePoint B S hS X.1 x X.2)
-    (isConservativeFamilyOfPoints_etaleSitePoint B S hS X.1 X.2)
+    (fun x => etaleSitePoint B S hS X.obj x X.property)
+    (isConservativeFamilyOfPoints_etaleSitePoint B S hS X.obj X.property)
 
 /-- The stalk at the point of a geometric point of the restriction to the model of a sheaf of
 commutative rings on `X_et` is its stalk on `X_et`. -/
-def modelRestrictionFiberRingIso (x : GeometricPoint B S hS X.1) :
+def modelRestrictionFiberRingIso (x : GeometricPoint B S hS X.obj) :
     (smallEtaleModelEquiv B S hS X).inverse.sheafPushforwardContinuous CommRingCat.{u}
-        (smallEtaleModelTopology B S hS X.1) (SmallEtale.topology B S hS X.1) ⋙
+        (smallEtaleModelTopology B S hS X.obj) (SmallEtale.topology B S hS X.obj) ⋙
       (modelSitePoint B S hS X x).sheafFiber (A := CommRingCat.{u}) ≅
-      (etaleSitePoint B S hS X.1 x X.2).sheafFiber (A := CommRingCat.{u}) :=
-  Functor.isoWhiskerLeft _ ((etaleSitePoint B S hS X.1 x X.2).sheafFiberMapIso
-      (smallEtaleModelEquiv B S hS X).functor (smallEtaleModelTopology B S hS X.1)
+      (etaleSitePoint B S hS X.obj x X.property).sheafFiber (A := CommRingCat.{u}) :=
+  Functor.isoWhiskerLeft _ ((etaleSitePoint B S hS X.obj x X.property).sheafFiberMapIso
+      (smallEtaleModelEquiv B S hS X).functor (smallEtaleModelTopology B S hS X.obj)
       CommRingCat.{u}) ≪≫
     (Functor.associator _ _ _).symm ≪≫
-    Functor.isoWhiskerRight (Equivalence.sheafCongr (SmallEtale.topology B S hS X.1)
-      (smallEtaleModelTopology B S hS X.1) (smallEtaleModelEquiv B S hS X)
+    Functor.isoWhiskerRight (Equivalence.sheafCongr (SmallEtale.topology B S hS X.obj)
+      (smallEtaleModelTopology B S hS X.obj) (smallEtaleModelEquiv B S hS X)
         CommRingCat.{u}).unitIso.symm _ ≪≫
     Functor.leftUnitor _
 
@@ -134,20 +134,20 @@ def modelInverseImageRingIso :
       Stacks.Sheaves.ToposPushforward.inverseImageCommRingFunctor.{u, u, u, u + 1, u, u + 1}
           (smallEtaleRingedToposHom B S hS f).toToposHom ⋙
         (smallEtaleModelEquiv B S hS X).inverse.sheafPushforwardContinuous CommRingCat.{u}
-          (smallEtaleModelTopology B S hS X.1) (SmallEtale.topology B S hS X.1) :=
+          (smallEtaleModelTopology B S hS X.obj) (SmallEtale.topology B S hS X.obj) :=
   Deformation.ToposThickening.RingedToposExtensionProblem.siteTransportInverseImageIso
     (X := smallEtaleRingedTopos B S hS X) (B := smallEtaleRingedTopos B S hS Y)
-    (smallEtaleModelTopology B S hS X.1) (smallEtaleModelEquiv B S hS X)
+    (smallEtaleModelTopology B S hS X.obj) (smallEtaleModelEquiv B S hS X)
     (smallEtaleRingedToposHom B S hS f).toToposHom
 
 /-- **Stacks 04K2 on the model.** The stalk at the point of a geometric point `x̄` of `X` of the
 inverse image of a sheaf of commutative rings `R` on `Y_et`, along the transported morphism of
 `f : X ⟶ Y` from the model of `X_et`, is the stalk of `R` at `f ∘ x̄`, naturally in `R`. -/
-def modelInverseImageFiberRingIso (x : GeometricPoint B S hS X.1) :
+def modelInverseImageFiberRingIso (x : GeometricPoint B S hS X.obj) :
     Stacks.Sheaves.ToposPushforward.inverseImageCommRingFunctor.{u, u, u, u, u, u + 1}
         (modelRingedToposHom f).toToposHom ⋙
         (modelSitePoint B S hS X x).sheafFiber (A := CommRingCat.{u}) ≅
-      (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2).sheafFiber
+      (etaleSitePoint B S hS Y.obj (geometricPointMap f.hom x) Y.property).sheafFiber
         (A := CommRingCat.{u}) :=
   Functor.isoWhiskerRight (modelInverseImageRingIso f) _ ≪≫
     Functor.associator _ _ _ ≪≫

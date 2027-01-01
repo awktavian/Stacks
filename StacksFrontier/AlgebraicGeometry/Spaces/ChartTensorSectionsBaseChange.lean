@@ -36,6 +36,10 @@ These are the chart statements of [Stacks, Tag 0CX9], over variable spaces.
 * `AlgebraicGeometry.Space.surjective_and_ker_homology_derivedSections_map_of_isIso`: (b).
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -44,9 +48,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance] HasDerivedCategory.standard
 
 attribute [local instance] hasRightDerivedFunctor_chartSections
@@ -59,15 +60,15 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   (h₀ : X₀ ⟶ ⟨yoneda.obj T₀, isAlgebraicSpace_yoneda B S hS T₀⟩)
   (g₀ : T₀ ⟶ T) (i₀ : X₀ ⟶ X) (w₀ : i₀ ≫ h = h₀ ≫ representedSpaceMap B S hS g₀)
   (hi₀ : IsAffineHom B S hS i₀.hom)
-  (F : Modules.{u, u} B S hS X₀.1 X₀.2) (hF : F.IsQuasicoherentOnSite)
+  (F : Modules.{u, u} B S hS X₀.obj X₀.property) (hF : F.IsQuasicoherentOnSite)
   (hFqc : ((modulePushforward B S hS i₀).obj F).IsQuasicoherentOnSite)
-  (Uc : SmallEtale B S hS X.1)
-  [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj Uc))]
-  (g : (SmallEtale.toOver B S hS X.1).obj Uc ⟶ T)
+  (Uc : SmallEtale B S hS X.obj)
+  [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj Uc))]
+  (g : (SmallEtale.toOver B S hS X.obj).obj Uc ⟶ T)
   (wg : representedChartToSpace X Uc ≫ h = representedSpaceMap B S hS g)
   (j₀ : U₀ ⟶ X₀)
-  (i' : U₀ ⟶ ⟨yoneda.obj ((SmallEtale.toOver B S hS X.1).obj Uc),
-    isAlgebraicSpace_yoneda B S hS ((SmallEtale.toOver B S hS X.1).obj Uc)⟩)
+  (i' : U₀ ⟶ ⟨yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj Uc),
+    isAlgebraicSpace_yoneda B S hS ((SmallEtale.toOver B S hS X.obj).obj Uc)⟩)
   (sq : IsPullback i' j₀ (representedChartToSpace X Uc) i₀)
   (hjqc : IsQuasiCompact B S hS (representedChartToSpace X Uc).hom)
   (hjqs : IsQuasiSeparated B S hS (representedChartToSpace X Uc).hom)
@@ -91,7 +92,8 @@ theorem isZero_homology_extendScalars_derivedSections_of_isIso
         ((ModuleCat.restrictScalars
           (representedAffineCommRingCatHom B S hS g).hom).mapDerivedCategory.obj
           ((Stacks.Cohomology.HypercohomologyEdge.HomologyComparison.derivedSections
-            (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) Uc).obj
+            (Stacks.SheafOfModules.Tensor.ringSheaf
+                (smallEtaleRingedSite B S hS X.obj X.property).O) Uc).obj
               K)))) := by
   have hG := StacksDraft.isZero_homology_restrictScalars
     (representedAffineCommRingCatHom B S hS g).hom _ i
@@ -123,24 +125,28 @@ theorem surjective_and_ker_homology_derivedSections_map_of_isIso
     (hg₀ : Function.Surjective (representedAffineCommRingCatHom B S hS g₀).hom)
     (hle : ∀ i > 0, IsZero ((DerivedCategory.homologyFunctor _ i).obj
       ((Stacks.Cohomology.HypercohomologyEdge.HomologyComparison.derivedSections
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) Uc).obj
+        (Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS X.obj X.property).O) Uc).obj
           K))) :
     Function.Surjective ((DerivedCategory.homologyFunctor _ 0).map
         ((Stacks.Cohomology.HypercohomologyEdge.HomologyComparison.derivedSections
-          (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) Uc).map
+          (Stacks.SheafOfModules.Tensor.ringSheaf
+              (smallEtaleRingedSite B S hS X.obj X.property).O) Uc).map
             φ)) ∧
       LinearMap.ker ((ModuleCat.restrictScalars (representedAffineCommRingCatHom B S hS g).hom).map
         ((DerivedCategory.homologyFunctor
-          (ModuleCat.{u} ((structurePresheaf B S hS X.1).obj (op Uc))) 0).map
+          (ModuleCat.{u} ((structurePresheaf B S hS X.obj).obj (op Uc))) 0).map
           ((Stacks.Cohomology.HypercohomologyEdge.HomologyComparison.derivedSections
-            (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) Uc).map
+            (Stacks.SheafOfModules.Tensor.ringSheaf
+                (smallEtaleRingedSite B S hS X.obj X.property).O) Uc).map
               φ))).hom =
         RingHom.ker (representedAffineCommRingCatHom B S hS g₀).hom • ⊤ := by
   let ρ := (representedAffineCommRingCatHom B S hS g).hom
   let g₀' := (representedAffineCommRingCatHom B S hS g₀).hom
   let α := chartDerivedSectionsPushforwardIso X Uc h g wg
   let x := (Stacks.Cohomology.HypercohomologyEdge.HomologyComparison.derivedSections
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) Uc).map φ
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)
+        Uc).map φ
   let ψU := @asIso _ _ _ _ _ hψ
   let cU := @asIso _ _ _ _ _ hc
   let adj := RingTheory.TorIndependence.totalDerivedExtensionScalarsAdjunction g₀'
@@ -178,7 +184,7 @@ theorem surjective_and_ker_homology_derivedSections_map_of_isIso
     _ h₁.1 h₁.2
   exact ModuleCat.surjective_and_ker_eq_of_comm
     ((ModuleCat.restrictScalars ρ).map ((DerivedCategory.homologyFunctor
-      (ModuleCat.{u} ((structurePresheaf B S hS X.1).obj (op Uc))) 0).map x))
+      (ModuleCat.{u} ((structurePresheaf B S hS X.obj).obj (op Uc))) 0).map x))
     ((DerivedCategory.homologyFunctor _ 0).map
       ((ModuleCat.restrictScalars ρ).mapDerivedCategory.map x))
     (((ModuleCat.restrictScalars ρ).mapDerivedCategoryHomologyIso 0).app _).symm

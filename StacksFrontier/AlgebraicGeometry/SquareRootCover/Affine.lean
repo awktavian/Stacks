@@ -63,7 +63,7 @@ theorem surjective_specMap_of_exists_isPrime_comap_eq {R T : CommRingCat.{u}} (�
     (h : ∀ 𝔮 : Ideal R, 𝔮.IsPrime → ∃ Q : Ideal T, Q.IsPrime ∧ Q.comap φ.hom = 𝔮) :
     Surjective (Spec.map φ) := by
   refine ⟨fun 𝔮 => ?_⟩
-  obtain ⟨Q, hQ, hQe⟩ := h 𝔮.asIdeal 𝔮.2
+  obtain ⟨Q, hQ, hQe⟩ := h 𝔮.asIdeal 𝔮.isPrime
   exact ⟨⟨Q, hQ⟩, PrimeSpectrum.ext hQe⟩
 
 variable {R : CommRingCat.{u}}
@@ -89,7 +89,7 @@ theorem isSquare_germ_specMap_cover (a b : R) (Ω : (Spec R).Opens) (u : Γ(Spec
       ((Spec.map (coverSpecHom a b)).app Ω u)) := by
   subst hp
   have : ((Spec.map (coverSpecHom a b)).base p).asIdeal.IsPrime :=
-    (PrimeSpectrum.comap (coverSpecHom a b).hom p).2
+    (PrimeSpectrum.comap (coverSpecHom a b).hom p).isPrime
   have h1 := isSquare_localRingHom a b _ hb hu p.asIdeal rfl
   have h2 := h1.map (Spec.stalkIso (CommRingCat.of (Cover a b)) p).inv.hom
   have hstalk := Scheme.localRingHom_comp_stalkIso_apply (coverSpecHom a b) p

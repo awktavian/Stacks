@@ -36,6 +36,8 @@ for a function `w` on `P`, and the pullback of `c` times `w` is the value of `σ
 * [Stacks Project, Section 0EQU](https://stacks.math.columbia.edu/tag/0EQU)
 * [Stacks Project, Tag 0ENC](https://stacks.math.columbia.edu/tag/0ENC)
 -/
+
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_commRingCat
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite TensorProduct
@@ -61,23 +63,24 @@ variable (L : Modules.{u, u} B S hS X hX) (hL : IsInvertibleModule (B := B) ⟨X
       (L.val.map g.op).hom (e W₁ k) = e W₂ (g ≫ k))
     (hfree : ∀ (W₁ : SmallEtale B S hS X) (k : W₁ ⟶ V),
       Function.Bijective fun r : chartRing B S hS X hX W₁ ↦ r • e W₁ k)
-    (P : SmallEtale B S hS (Z.genericFieldSpace B S hS hX hdec).1)
+    (P : SmallEtale B S hS (Z.genericFieldSpace B S hS hX hdec).obj)
     (g : (SmallEtale.toOver B S hS _).obj P ⟶
       (SmallEtale.toOver B S hS Z.subspace.toFunctor).obj (Z.baseChangeChart B S hS hX V))
-    (hg : P.1.hom ≫ (Z.genericFieldMorphism B S hS hX hdec).hom =
-      yoneda.map g ≫ (Z.baseChangeChart B S hS hX V).1.hom)
+    (hg : P.obj.hom ≫ (Z.genericFieldMorphism B S hS hX hdec).hom =
+      yoneda.map g ≫ (Z.baseChangeChart B S hS hX V).obj.hom)
 
 /-- The square `(P, W')` over `ρ_Z` for an étale chart `P` of `Spec κ(u)` with a morphism `g` to
 the base-change chart `W' = V ×_X Z` over `ρ_Z`. -/
 abbrev PrimeDivisor.genericFieldChartDiagram :
-    ChartDiagram B S hS (Z.genericFieldSpace B S hS hX hdec).1 Z.subspace.toFunctor
+    ChartDiagram B S hS (Z.genericFieldSpace B S hS hX hdec).obj Z.subspace.toFunctor
       (Z.genericFieldMorphism B S hS hX hdec).hom :=
   ⟨P, Z.baseChangeChart B S hS hX V, g, hg⟩
 
 /-- **The ratio `w` of the inverse image of `e|_Z` to the image of `s_ξ`** on an étale chart `P`
 of `Spec κ(u)` over the base-change chart `W' = V ×_X Z`. -/
 def PrimeDivisor.genericFieldChartRatio :
-    chartRing B S hS (Z.genericFieldSpace B S hS hX hdec).1 (Z.genericFieldSpace B S hS hX hdec).2
+    chartRing B S hS (Z.genericFieldSpace B S hS hX hdec).obj (Z.genericFieldSpace B S hS hX
+        hdec).property
       P :=
   (Equiv.ofBijective _ (Z.bijective_smul_genericFieldGenerator B S hS hX hdec L hL
     P
@@ -114,15 +117,15 @@ theorem PrimeDivisor.chartMeromorphicPullbackHom_mul_genericFieldChartRatio
         (Z.pullbacksMeromorphicSections_genericFieldMorphism B S hS hX hdec)
         (Z.genericFieldChartDiagram B S hS hX hdec V P g hg)
         (Z.baseChangeChartSectionCoefficient B S hS hX L hL V e hcompat hfree σ) *
-      algebraMap (chartRing B S hS (Z.genericFieldSpace B S hS hX hdec).1
-          (Z.genericFieldSpace B S hS hX hdec).2
+      algebraMap (chartRing B S hS (Z.genericFieldSpace B S hS hX hdec).obj
+          (Z.genericFieldSpace B S hS hX hdec).property
           P)
-        ((meromorphicChartSheaf B S hS (Z.genericFieldSpace B S hS hX hdec).1
-          (Z.genericFieldSpace B S hS hX hdec).2).obj.obj
+        ((meromorphicChartSheaf B S hS (Z.genericFieldSpace B S hS hX hdec).obj
+          (Z.genericFieldSpace B S hS hX hdec).property).obj.obj
           (op P))
         (Z.genericFieldChartRatio B S hS hX hdec L hL V e P g hg) =
-      ((meromorphicChartSheaf B S hS (Z.genericFieldSpace B S hS hX hdec).1
-          (Z.genericFieldSpace B S hS hX hdec).2).obj.map
+      ((meromorphicChartSheaf B S hS (Z.genericFieldSpace B S hS hX hdec).obj
+          (Z.genericFieldSpace B S hS hX hdec).property).obj.map
         (chartToIdEtaleChart B S hS
           P).op).hom
         (Z.genericFieldMeromorphicEquiv B S hS hX hdec
@@ -137,7 +140,7 @@ theorem PrimeDivisor.chartMeromorphicPullbackHom_mul_genericFieldChartRatio
       (Z.baseChangeChartGenerator_compat B S hS hX L V e hcompat)
       (Z.bijective_smul_baseChangeChartGenerator B S hS hX L hL V e hcompat hfree) σ)
   have h2 := eval_eq_toMeromorphicSectionSheaf_tmul_restrict B S hS
-    (Z.genericFieldSpace B S hS hX hdec).1 (Z.genericFieldSpace B S hS hX hdec).2
+    (Z.genericFieldSpace B S hS hX hdec).obj (Z.genericFieldSpace B S hS hX hdec).property
     ((modulePullback B S hS (Z.genericFieldMorphism B S hS hX hdec)).obj
       (Z.restrictModule B S hS hX L))
     (pullbackMeromorphicSection B S hS (Z.genericFieldMorphism B S hS hX hdec)
@@ -151,8 +154,8 @@ theorem PrimeDivisor.chartMeromorphicPullbackHom_mul_genericFieldChartRatio
   refine (mul_comm _ _).trans ((Z.bijective_genericFieldTmul B S hS hX hdec L hL _
     (chartToIdEtaleChart B S hS _)).1 (Eq.trans ?_ h2))
   refine Eq.trans ?_ h1.symm
-  refine congrArg (toMeromorphicSectionSheaf B S hS (Z.genericFieldSpace B S hS hX hdec).1
-    (Z.genericFieldSpace B S hS hX hdec).2
+  refine congrArg (toMeromorphicSectionSheaf B S hS (Z.genericFieldSpace B S hS hX hdec).obj
+    (Z.genericFieldSpace B S hS hX hdec).property
     ((modulePullback B S hS (Z.genericFieldMorphism B S hS hX hdec)).obj
       (Z.restrictModule B S hS hX L))
     P) ?_
@@ -161,12 +164,12 @@ theorem PrimeDivisor.chartMeromorphicPullbackHom_mul_genericFieldChartRatio
     (Z.pullbacksMeromorphicSections_genericFieldMorphism B S hS hX hdec)
     (Z.genericFieldChartDiagram B S hS hX hdec V P g hg) _ _).symm
   refine Eq.trans (meromorphicSectionModule_tmul_smul B S hS
-    (Z.genericFieldSpace B S hS hX hdec).1 (Z.genericFieldSpace B S hS hX hdec).2
+    (Z.genericFieldSpace B S hS hX hdec).obj (Z.genericFieldSpace B S hS hX hdec).property
     ((modulePullback B S hS (Z.genericFieldMorphism B S hS hX hdec)).obj
       (Z.restrictModule B S hS hX L))
     P _ _ _).symm ?_
-  exact congrArg (fun z ↦ _ ⊗ₜ[chartRing B S hS (Z.genericFieldSpace B S hS hX hdec).1
-      (Z.genericFieldSpace B S hS hX hdec).2
+  exact congrArg (fun z ↦ _ ⊗ₜ[chartRing B S hS (Z.genericFieldSpace B S hS hX hdec).obj
+      (Z.genericFieldSpace B S hS hX hdec).property
       P] z)
     (Z.modulePullbackChartFMap_baseChangeChartGenerator_eq_genericFieldChartRatio_smul
       B S hS hX hdec L hL V e P g hg).symm
@@ -177,7 +180,7 @@ times the pullback of `c₂`, as regular functions. -/
 theorem PrimeDivisor.chartDiagramRestrict_mul_genericFieldChartRatio
     (σ : MeromorphicSection.{u, u} B S hS Z.subspace.toFunctor Z.closed.1
       (Z.restrictModule B S hS hX L))
-    (c₁ c₂ : (structurePresheaf B S hS (Z.space B S hS).1).obj
+    (c₁ c₂ : (structurePresheaf B S hS (Z.space B S hS).obj).obj
       (op (Z.baseChangeChart B S hS hX V)))
     (hc : Z.baseChangeChartSectionCoefficient B S hS hX L hL V e hcompat hfree σ *
         chartToMeromorphic (X := Z.space B S hS) (Z.baseChangeChart B S hS hX V) c₂ =
@@ -185,10 +188,10 @@ theorem PrimeDivisor.chartDiagramRestrict_mul_genericFieldChartRatio
     chartDiagramRestrict B S hS (Z.genericFieldMorphism B S hS hX hdec)
         (Z.genericFieldChartDiagram B S hS hX hdec V P g hg) c₁ *
       Z.genericFieldChartRatio B S hS hX hdec L hL V e P g hg =
-      (show chartRing B S hS (Z.genericFieldSpace B S hS hX hdec).1
-          (Z.genericFieldSpace B S hS hX hdec).2
+      (show chartRing B S hS (Z.genericFieldSpace B S hS hX hdec).obj
+          (Z.genericFieldSpace B S hS hX hdec).property
           P from
-        ((structurePresheaf B S hS (Z.genericFieldSpace B S hS hX hdec).1).map
+        ((structurePresheaf B S hS (Z.genericFieldSpace B S hS hX hdec).obj).map
           (chartToIdEtaleChart B S hS
             P).op).hom
           ((Scheme.ΓSpecIso (CommRingCat.of (Z.genericResidueField B S hS hX hdec))).inv.hom
@@ -206,8 +209,8 @@ theorem PrimeDivisor.chartDiagramRestrict_mul_genericFieldChartRatio
       P)
     ((Scheme.ΓSpecIso (CommRingCat.of (Z.genericResidueField B S hS hX hdec))).inv.hom
       (Z.genericFieldValue B S hS hX hdec L hL σ))
-  apply injective_toMeromorphicFunctionSheaf B S hS (Z.genericFieldSpace B S hS hX hdec).1
-    (Z.genericFieldSpace B S hS hX hdec).2
+  apply injective_toMeromorphicFunctionSheaf B S hS (Z.genericFieldSpace B S hS hX hdec).obj
+    (Z.genericFieldSpace B S hS hX hdec).property
     P
   refine (map_mul _ _ _).trans (Eq.trans ?_ (map_mul _ _ _).symm)
   have h1 := (hpb c₁).symm

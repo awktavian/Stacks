@@ -93,12 +93,13 @@ theorem exists_algebraizationData_of_isExistenceNeighbourhood
     {K : spaceDerivedCategory D.B D.S D.containsLimitBase D.X.left}
     {π : ∀ n : ℕ, K ⟶ D.derivedSystem.obj (op n)}
     (hπ : ∀ n : ℕ, π (n + 1) ≫ D.derivedSystem.map (homOfLE (Nat.le_succ n)).op = π n)
-    {W : Subfunctor D.X.left.1} {hW : IsOpenSubspace D.B D.S D.containsLimitBase W}
+    {W : Subfunctor D.X.left.obj} {hW : IsOpenSubspace D.B D.S D.containsLimitBase W}
     (hN : D.IsExistenceNeighbourhood K π W hW) :
     ∃ (H : Modules.{u, u} D.toInverseSystemExistenceSituation.B
         (limitBase D.toInverseSystemExistenceSituation.system)
         D.toInverseSystemExistenceSituation.containsLimitBase
-        D.toInverseSystemExistenceSituation.X.left.1 D.toInverseSystemExistenceSituation.X.left.2)
+        D.toInverseSystemExistenceSituation.X.left.obj
+            D.toInverseSystemExistenceSituation.X.left.property)
       (W' : AlgebraicSpaces D.toInverseSystemExistenceSituation.B
         (limitBase D.toInverseSystemExistenceSituation.system)
         D.toInverseSystemExistenceSituation.containsLimitBase)
@@ -112,7 +113,7 @@ theorem exists_algebraizationData_of_isExistenceNeighbourhood
         (spaceAt D.toInverseSystemExistenceSituation.system D.toInverseSystemExistenceSituation.B
           D.toInverseSystemExistenceSituation.containsLimitBase
           D.toInverseSystemExistenceSituation.containsBaseAt
-          D.toInverseSystemExistenceSituation.X 0).1
+          D.toInverseSystemExistenceSituation.X 0).obj
         (spaceProjection D.toInverseSystemExistenceSituation.system
           D.toInverseSystemExistenceSituation.B
           D.toInverseSystemExistenceSituation.containsLimitBase
@@ -120,7 +121,7 @@ theorem exists_algebraizationData_of_isExistenceNeighbourhood
           D.toInverseSystemExistenceSituation.X 0).hom) ⊆
         Set.range (pointsMap D.toInverseSystemExistenceSituation.B
           (limitBase D.toInverseSystemExistenceSituation.system)
-          D.toInverseSystemExistenceSituation.containsLimitBase W'.1 j.hom) ∧
+          D.toInverseSystemExistenceSituation.containsLimitBase W'.obj j.hom) ∧
       ((modulePullback D.toInverseSystemExistenceSituation.B
         (limitBase D.toInverseSystemExistenceSituation.system)
         D.toInverseSystemExistenceSituation.containsLimitBase j).obj H).IsFinitePresentationOnSite ∧

@@ -150,7 +150,7 @@ What the name supplies is the *type*: a bare `pushforwardModules` of this morphi
 `SheafOfModules (Stacks.Sheaves.RingedToposModules.structureRingSheaf (smallEtaleRingedTopos …))`,
 whereas every inverse image here is typed at `AlgebraicGeometry.Space.Modules`. -/
 noncomputable def toposModulePushforward (f : X ⟶ Y) :
-    Modules.{u, u} B S hS X.1 X.2 ⥤ Modules.{u, u} B S hS Y.1 Y.2 :=
+    Modules.{u, u} B S hS X.obj X.property ⥤ Modules.{u, u} B S hS Y.obj Y.property :=
   pushforwardModules (X := smallEtaleRingedTopos B S hS X)
     (Y := smallEtaleRingedTopos B S hS Y)
     (smallEtaleRingedToposHom B S hS f).toRingedToposModulesHom
@@ -168,12 +168,14 @@ theorem toposModulePushforward_eq (f : X ⟶ Y) :
 algebraic spaces at the ringed-topoi spelling is additive.  This is
 `Stacks.Sheaves.RingedToposModules.additive_pushforwardModules`, restated because instance search
 does not unfold `AlgebraicGeometry.Space.toposModulePushforward`. -/
-instance additive_toposModulePushforward (f : X ⟶ Y) : (toposModulePushforward f).Additive :=
+theorem additive_toposModulePushforward (f : X ⟶ Y) : (toposModulePushforward f).Additive :=
   Stacks.Sheaves.RingedToposModules.additive_pushforwardModules
     (X := smallEtaleRingedTopos B S hS X) (Y := smallEtaleRingedTopos B S hS Y)
     (smallEtaleRingedToposHom B S hS f).toRingedToposModulesHom
 
 end DirectImage
+
+attribute [local instance] AlgebraicGeometry.Space.additive_toposModulePushforward
 
 section Square
 

@@ -26,6 +26,12 @@ morphism preserves K-injective complexes.
 * [Stacks Project, Tag 03DJ](https://stacks.math.columbia.edu/tag/03DJ)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.etaleModuleLowerShriek_additive
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_etaleModuleLowerShriek
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -43,7 +49,7 @@ attribute [local instance] etaleModulePullback_additive
 K-injective complex of `𝒪_Y`-modules to a K-injective complex of `𝒪_X`-modules. -/
 theorem isKInjective_etaleModulePullback_of_isEtale
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
-    (I : CochainComplex (Modules.{u, u} B S hS Y.1 Y.2) ℤ) (hI : I.IsKInjective) :
+    (I : CochainComplex (Modules.{u, u} B S hS Y.obj Y.property) ℤ) (hI : I.IsKInjective) :
     CochainComplex.IsKInjective
       (((etaleModulePullback.{u, u} B S hS f hf).mapHomologicalComplex
         (ComplexShape.up ℤ)).obj I) :=
@@ -60,18 +66,18 @@ where `Rf`, `Rf'`, `Ri` and `Rg` are any right derived functors of the direct im
 @[stacks 08GE]
 def derivedModulePushforwardEtaleRestrictIsoOfIsEtale (sq : IsPullback i f' f g)
     (hg : IsEtale B S hS g.hom)
-    [HasDerivedCategory.{u + 1} (Modules.{u, u} B S hS X.1 X.2)]
-    [HasDerivedCategory.{u + 1} (Modules.{u, u} B S hS Y.1 Y.2)]
-    [HasDerivedCategory.{u + 1} (Modules.{u, u} B S hS X'.1 X'.2)]
-    [HasDerivedCategory.{u + 1} (Modules.{u, u} B S hS Y'.1 Y'.2)]
-    (Rf : DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤
-      DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2))
-    (Rf' : DerivedCategory (Modules.{u, u} B S hS X'.1 X'.2) ⥤
-      DerivedCategory (Modules.{u, u} B S hS Y'.1 Y'.2))
-    (Ri : DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤
-      DerivedCategory (Modules.{u, u} B S hS X'.1 X'.2))
-    (Rg : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2) ⥤
-      DerivedCategory (Modules.{u, u} B S hS Y'.1 Y'.2))
+    [HasDerivedCategory.{u + 1} (Modules.{u, u} B S hS X.obj X.property)]
+    [HasDerivedCategory.{u + 1} (Modules.{u, u} B S hS Y.obj Y.property)]
+    [HasDerivedCategory.{u + 1} (Modules.{u, u} B S hS X'.obj X'.property)]
+    [HasDerivedCategory.{u + 1} (Modules.{u, u} B S hS Y'.obj Y'.property)]
+    (Rf : DerivedCategory (Modules.{u, u} B S hS X.obj X.property) ⥤
+      DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property))
+    (Rf' : DerivedCategory (Modules.{u, u} B S hS X'.obj X'.property) ⥤
+      DerivedCategory (Modules.{u, u} B S hS Y'.obj Y'.property))
+    (Ri : DerivedCategory (Modules.{u, u} B S hS X.obj X.property) ⥤
+      DerivedCategory (Modules.{u, u} B S hS X'.obj X'.property))
+    (Rg : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property) ⥤
+      DerivedCategory (Modules.{u, u} B S hS Y'.obj Y'.property))
     (αf : (modulePushforward B S hS f).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
       DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ Rf)
     (αf' : (modulePushforward B S hS f').mapHomotopyCategory (ComplexShape.up ℤ) ⋙
@@ -82,13 +88,13 @@ def derivedModulePushforwardEtaleRestrictIsoOfIsEtale (sq : IsPullback i f' f g)
     (αg : (etaleModulePullback.{u, u} B S hS g hg).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
       DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ Rg)
     [Rf.IsRightDerivedFunctor αf
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ))]
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.obj X.property) (ComplexShape.up ℤ))]
     [Rf'.IsRightDerivedFunctor αf'
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X'.1 X'.2) (ComplexShape.up ℤ))]
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X'.obj X'.property) (ComplexShape.up ℤ))]
     [Ri.IsRightDerivedFunctor αi
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ))]
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.obj X.property) (ComplexShape.up ℤ))]
     [Rg.IsRightDerivedFunctor αg
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.1 Y.2) (ComplexShape.up ℤ))] :
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.obj Y.property) (ComplexShape.up ℤ))] :
     Rf ⋙ Rg ≅ Ri ⋙ Rf' :=
   derivedModulePushforwardEtaleRestrictIso B S hS sq hg
     (etaleModuleLowerShriekAdjunction B S hS i

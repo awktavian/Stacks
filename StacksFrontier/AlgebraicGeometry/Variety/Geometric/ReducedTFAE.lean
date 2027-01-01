@@ -54,29 +54,30 @@ of the corresponding tensor product of rings. -/
 private theorem reduced_pullback_affine_iff
     (k : Type u) [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k))
     (L : Type u) [Field L] [Algebra k L] (U : X.affineOpens) :
-    letI : Algebra k Γ(X, U.1) :=
-      ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.1 (by simp)).hom.toAlgebra
-    _root_.IsReduced (L ⊗[k] Γ(X, U.1)) ↔
-      IsReduced (pullback (U.1.ι ≫ f)
+    letI : Algebra k Γ(X, U.val) :=
+      ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.val (by simp)).hom.toAlgebra
+    _root_.IsReduced (L ⊗[k] Γ(X, U.val)) ↔
+      IsReduced (pullback (U.val.ι ≫ f)
         (Spec.map (CommRingCat.ofHom (algebraMap k L)))) := by
-  let : Algebra k Γ(X, U.1) :=
-    ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.1 (by simp)).hom.toAlgebra
-  let A := Γ(X, U.1)
+  let : Algebra k Γ(X, U.val) :=
+    ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.val (by simp)).hom.toAlgebra
+  let A := Γ(X, U.val)
   let s := Spec.map (CommRingCat.ofHom (algebraMap k A))
   let g := Spec.map (CommRingCat.ofHom (algebraMap k L))
-  let fU := U.1.ι ≫ f
-  have hspec : s = U.2.fromSpec ≫ f := by
+  let fU := U.val.ι ≫ f
+  have hspec : s = U.property.fromSpec ≫ f := by
     change Spec.map ((Scheme.ΓSpecIso (.of k)).inv ≫
-      f.appLE ⊤ U.1 (by simp)) = U.2.fromSpec ≫ f
-    rw [← IsAffineOpen.SpecMap_appLE_fromSpec f (isAffineOpen_top _) U.2 (by simp), Spec.map_comp,
+      f.appLE ⊤ U.val (by simp)) = U.property.fromSpec ≫ f
+    rw [← IsAffineOpen.SpecMap_appLE_fromSpec f (isAffineOpen_top _) U.property (by simp),
+        Spec.map_comp,
       IsAffineOpen.fromSpec_top]
     congr 1
     rw [← cancel_mono (Spec (.of k)).toSpecΓ]
     simp
-  have hcomp : U.2.isoSpec.inv ≫ fU = s := by
-    rw [U.2.isoSpec_inv_ι_assoc, hspec]
+  have hcomp : U.property.isoSpec.inv ≫ fU = s := by
+    rw [U.property.isoSpec_inv_ι_assoc, hspec]
   let m : pullback s g ⟶ pullback fU g :=
-    pullback.map s g fU g U.2.isoSpec.inv (𝟙 _) (𝟙 _) hcomp.symm (by simp)
+    pullback.map s g fU g U.property.isoSpec.inv (𝟙 _) (𝟙 _) hcomp.symm (by simp)
   have : IsIso m := by
     dsimp [m]
     apply pullback.map_isIso
@@ -99,16 +100,16 @@ private theorem reduced_baseChange_iff_affine_sections
     (k : Type u) [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k))
     (L : Type u) [Field L] [Algebra k L] :
     IsReduced (pullback f (Spec.map (CommRingCat.ofHom (algebraMap k L)))) ↔
-      ∀ U : X.affineOpens, letI : Algebra k Γ(X, U.1) :=
-        ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.1 (by simp)).hom.toAlgebra
-        _root_.IsReduced (L ⊗[k] Γ(X, U.1)) := by
+      ∀ U : X.affineOpens, letI : Algebra k Γ(X, U.val) :=
+        ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.val (by simp)).hom.toAlgebra
+        _root_.IsReduced (L ⊗[k] Γ(X, U.val)) := by
   let g := Spec.map (CommRingCat.ofHom (algebraMap k L))
   let 𝒰 : X.OpenCover := X.openCoverOfIsOpenCover
     (fun U : X.affineOpens => U)
     X.isBasis_affineOpens.isOpenCover
   let 𝒱 := Scheme.Pullback.openCoverOfLeft 𝒰 f g
   rw [IsReduced.iff_of_openCover (pullback f g) 𝒱]
-  have he (U : X.affineOpens) : pullback (U.1.ι ≫ f) g ≅ 𝒱.X U := by
+  have he (U : X.affineOpens) : pullback (U.val.ι ≫ f) g ≅ 𝒱.X U := by
     dsimp [𝒱, Scheme.Pullback.openCoverOfLeft]
     exact pullback.congrHom rfl (by simp)
   exact ⟨fun h U => (reduced_pullback_affine_iff k f L U).mpr
@@ -141,55 +142,55 @@ public theorem geometricallyReduced_tfae
         isReducedAfterBaseChange (AdjoinPthRoots k),
         isReducedAfterBaseChange kperf,
         isReducedAfterBaseChange K,
-        ∀ U : X.affineOpens, geometricallyReducedSections U.1 ] := by
+        ∀ U : X.affineOpens, geometricallyReducedSections U.val ] := by
   classical
   tfae_have 1 ↔ 2 := by
     rw [GeometricallyReduced.eq_geometrically,
       geometrically_iff_of_commRing_of_isClosedUnderIsomorphisms]
   tfae_have 2 → 7 := by
     intro h U
-    let : Algebra k Γ(X, U.1) :=
-      ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.1 (by simp)).hom.toAlgebra
+    let : Algebra k Γ(X, U.val) :=
+      ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.val (by simp)).hom.toAlgebra
     have hbase : ∀ (L : Type u) [Field L] [Algebra k L],
-        _root_.IsReduced (TensorProduct k L Γ(X, U.1)) := by
+        _root_.IsReduced (TensorProduct k L Γ(X, U.val)) := by
       intro L _ _
       exact (reduced_baseChange_iff_affine_sections k f L).mp (h L) U
-    exact ((Algebra.isGeometricallyReduced_tfae k p Γ(X, U.1) kperf K).out 5 6).mp hbase
+    exact ((Algebra.isGeometricallyReduced_tfae k p Γ(X, U.val) kperf K).out 5 6).mp hbase
   tfae_have 7 → 2 := by
     intro h L _ _
     refine (reduced_baseChange_iff_affine_sections k f L).mpr fun U => ?_
-    let : Algebra k Γ(X, U.1) :=
-      ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.1 (by simp)).hom.toAlgebra
+    let : Algebra k Γ(X, U.val) :=
+      ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.val (by simp)).hom.toAlgebra
     have hAll : ∀ (L' : Type u) [Field L'] [Algebra k L'],
-        _root_.IsReduced (TensorProduct k L' Γ(X, U.1)) :=
-      ((Algebra.isGeometricallyReduced_tfae k p Γ(X, U.1) kperf K).out 6 5).mp (h U)
+        _root_.IsReduced (TensorProduct k L' Γ(X, U.val)) :=
+      ((Algebra.isGeometricallyReduced_tfae k p Γ(X, U.val) kperf K).out 6 5).mp (h U)
     exact hAll L
   tfae_have 3 → 7 := by
     intro h U
-    let : Algebra k Γ(X, U.1) :=
-      ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.1 (by simp)).hom.toAlgebra
+    let : Algebra k Γ(X, U.val) :=
+      ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.val (by simp)).hom.toAlgebra
     have hPI : ∀ (L : Type u) [Field L] [Algebra k L] [FiniteDimensional k L]
-        [IsPurelyInseparable k L], _root_.IsReduced (TensorProduct k L Γ(X, U.1)) := by
+        [IsPurelyInseparable k L], _root_.IsReduced (TensorProduct k L Γ(X, U.val)) := by
       intro L _ _ _ _
       exact (reduced_baseChange_iff_affine_sections k f L).mp (h L) U
-    exact ((Algebra.isGeometricallyReduced_tfae k p Γ(X, U.1) kperf K).out 1 6).mp hPI
+    exact ((Algebra.isGeometricallyReduced_tfae k p Γ(X, U.val) kperf K).out 1 6).mp hPI
   tfae_have 2 → 3 := fun h L _ _ _ _ => h L
   tfae_have 4 → 7 := fun h U =>
-    let : Algebra k Γ(X, U.1) :=
-      ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.1 (by simp)).hom.toAlgebra
-    ((Algebra.isGeometricallyReduced_tfae k p Γ(X, U.1) kperf K).out 2 6).mp
+    let : Algebra k Γ(X, U.val) :=
+      ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.val (by simp)).hom.toAlgebra
+    ((Algebra.isGeometricallyReduced_tfae k p Γ(X, U.val) kperf K).out 2 6).mp
       ((reduced_baseChange_iff_affine_sections k f _).mp h U)
   tfae_have 2 → 4 := fun h => h _
   tfae_have 5 → 7 := fun h U =>
-    let : Algebra k Γ(X, U.1) :=
-      ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.1 (by simp)).hom.toAlgebra
-    ((Algebra.isGeometricallyReduced_tfae k p Γ(X, U.1) kperf K).out 3 6).mp
+    let : Algebra k Γ(X, U.val) :=
+      ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.val (by simp)).hom.toAlgebra
+    ((Algebra.isGeometricallyReduced_tfae k p Γ(X, U.val) kperf K).out 3 6).mp
       ((reduced_baseChange_iff_affine_sections k f _).mp h U)
   tfae_have 2 → 5 := fun h => h kperf
   tfae_have 6 → 7 := fun h U =>
-    let : Algebra k Γ(X, U.1) :=
-      ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.1 (by simp)).hom.toAlgebra
-    ((Algebra.isGeometricallyReduced_tfae k p Γ(X, U.1) kperf K).out 4 6).mp
+    let : Algebra k Γ(X, U.val) :=
+      ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.val (by simp)).hom.toAlgebra
+    ((Algebra.isGeometricallyReduced_tfae k p Γ(X, U.val) kperf K).out 4 6).mp
       ((reduced_baseChange_iff_affine_sections k f _).mp h U)
   tfae_have 2 → 6 := fun h => h K
   tfae_finish

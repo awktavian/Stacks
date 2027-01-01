@@ -95,9 +95,8 @@ open AlgebraicGeometry CategoryTheory HomogeneousIdeal HomogeneousLocalization
 
 namespace Stacks.AlgebraicGeometry.TwistChartLocality
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
+attribute [local implicit_reducible] AlgebraicGeometry.Proj
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local instance_reducible] ProjectiveSpectrum.top
 attribute [local instance] MvPolynomial.gradedAlgebra
 
 universe u
@@ -128,17 +127,17 @@ public theorem isIso_of_isIso_pullback_awayι (ψ : 𝒜 →+*ᵍ ℬ)
         (ψ.map_mem hf) Nat.one_pos)).map φ)) :
     IsIso φ := by
   refine Scheme.Modules.isIso_of_isIso_pullback_ι
-    (fun g : {g : A // g ∈ 𝒜 1} => (AlgebraicGeometry.Proj.awayι ℬ (ψ g.1)
-      (ψ.map_mem g.2) Nat.one_pos).opensRange) ?_ φ ?_
+    (fun g : {g : A // g ∈ 𝒜 1} => (AlgebraicGeometry.Proj.awayι ℬ (ψ g.val)
+      (ψ.map_mem g.property) Nat.one_pos).opensRange) ?_ φ ?_
   · refine eq_top_iff.mpr fun y _ => ?_
     obtain ⟨f, hf, hfy⟩ := exists_mem_degreeOne_notMem 𝒜 ℬ ψ hone y
     refine TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨f, hf⟩, ?_⟩
     rw [AlgebraicGeometry.Proj.opensRange_awayι]
     exact (AlgebraicGeometry.Proj.mem_basicOpen ℬ _ _).mpr hfy
   · intro g
-    have h1 := h g.1 g.2
-    rw [← Scheme.Hom.isoOpensRange_hom_ι (AlgebraicGeometry.Proj.awayι ℬ (ψ g.1)
-      (ψ.map_mem g.2) Nat.one_pos)] at h1
+    have h1 := h g.val g.property
+    rw [← Scheme.Hom.isoOpensRange_hom_ι (AlgebraicGeometry.Proj.awayι ℬ (ψ g.val)
+      (ψ.map_mem g.property) Nat.one_pos)] at h1
     exact (Scheme.Modules.isIso_pullback_map_iff_of_isIso _ _).mp
       ((Scheme.Modules.isIso_pullback_comp_map_iff _ _ _).mp h1)
 

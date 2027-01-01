@@ -56,7 +56,6 @@ universe u
 
 open Stacks.BasisRestriction
 
-attribute [local instance_reducible] TopCat.Sheaf
 
 variable {X : TopCat.{u}}
 

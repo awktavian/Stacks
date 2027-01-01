@@ -65,7 +65,7 @@ theorem isIso_derivedBaseChangeComp_specMap_tilde_tensor (M N : CochainComplex (
         (((Stacks.SheafOfModules.Tensor.tensorComplex (specCommRingSheaf A)).obj
           (tildeComplexMod M)).obj (tildeComplexMod N)))) :=
   (Stacks.Cohomology.BaseChangeCover.isIso_bc_derivedPullbackNatTrans_iff_of_iso _ _ _ _ _
-    (affineTensorComplexIso A M N).1).1
+    (affineTensorComplexIso A M N).val).1
     (isIso_derivedBaseChangeComp_specMap_tilde h (M ⊗ N)
       (CochainComplex.kFlat_restrictScalars_tensorObj a.hom hM hN))
 

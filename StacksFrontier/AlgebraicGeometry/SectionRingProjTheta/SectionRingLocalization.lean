@@ -5,7 +5,8 @@ public import StacksFrontier.AlgebraicGeometry.SectionRingProjTheta.SectionRingM
 /-!
 # The graded localizations of the two section rings agree
 
-`StacksFrontier/AlgebraicGeometry/SectionRingProjTheta/SectionRingMultiplicative.lean` identifies two
+`StacksFrontier/AlgebraicGeometry/SectionRingProjTheta/SectionRingMultiplicative.lean` identifies
+two
 realisations of Stacks Tag 01CV's graded ring `Γ_*(X, L)` as graded rings:
 `Stacks.SectionRingProjTheta.sectionGradedRingHom` goes from
 `Stacks.AmpleFiniteAvoidance.grading M`, the family `Proj` is taken of, to
@@ -176,9 +177,9 @@ theorem homogeneousAwayEquiv_mk (x : Stacks.GradedSections.sectionRing M)
       (Submonoid.powers x)) :
     homogeneousAwayEquiv M x (HomogeneousLocalization.mk c) =
       HomogeneousLocalization.mk
-        ⟨c.1, ⟨_, GradedRingHom.map_mem (sectionGradedRingHom M) c.2.2⟩,
-          ⟨_, GradedRingHom.map_mem (sectionGradedRingHom M) c.3.2⟩,
-          powers_le_comap_sectionGradedRingHom M x c.4⟩ :=
+        ⟨c.deg, ⟨_, GradedRingHom.map_mem (sectionGradedRingHom M) c.num.property⟩,
+          ⟨_, GradedRingHom.map_mem (sectionGradedRingHom M) c.den.property⟩,
+          powers_le_comap_sectionGradedRingHom M x c.den_mem⟩ :=
   HomogeneousLocalization.map_mk _ _ c
 
 /-- **The ordinary localizations of the two section rings agree**, at the powers of `x`. -/

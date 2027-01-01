@@ -69,14 +69,14 @@ theorem exists_stage_range_subset_of_isLimit {J : Type u} [Category.{u} J] [IsCo
   obtain ⟨s, hs⟩ := exists_mem_of_isClosed_of_nonempty' F
     ((LocallyNoetherianOver.toScheme B S hS).mapCone κ) hκ (j := k₀)
     (fun k _ => (B.inclusion.map (D.obj k).obj.hom).base ⁻¹' (O : Set S)ᶜ)
-    (fun k _ => O.2.isClosed_compl.preimage (B.inclusion.map (D.obj k).obj.hom).continuous)
+    (fun k _ => O.is_open'.isClosed_compl.preimage (B.inclusion.map (D.obj k).obj.hom).continuous)
     (fun k f => by
       obtain ⟨_, ⟨y, rfl⟩, hy⟩ := Set.not_subset.mp (H k f)
       exact ⟨y, hy⟩)
     (fun k _ => by
       have : CompactSpace (F.obj k) := inferInstance
       exact IsClosed.isCompact (X := F.obj k)
-        (O.2.isClosed_compl.preimage (B.inclusion.map (D.obj k).obj.hom).continuous))
+        (O.is_open'.isClosed_compl.preimage (B.inclusion.map (D.obj k).obj.hom).continuous))
     (fun k k' f _ x hx => by
       simp only [Set.mem_preimage] at hx ⊢
       rwa [← hw (D.map f), Scheme.Hom.comp_apply] at hx)
@@ -115,7 +115,7 @@ variable (O : S.Opens) [IsAffine (O : Scheme.{u})]
   {Bt : Type u} [CommRing Bt] [TopologicalSpace Bt] {DB : FormalSpace.QuotientSystem B S hS Bt}
   (ρ : Γ((O : Scheme.{u}), ⊤) →+* Bt)
   (hρ : ∀ J : { J : Ideal Bt // TopologicalRing.IsWeakIdealOfDefinition J },
-    DB.overS J = Spec.map (CommRingCat.ofHom ((Ideal.Quotient.mk J.1).comp ρ)) ≫
+    DB.overS J = Spec.map (CommRingCat.ofHom ((Ideal.Quotient.mk J.val).comp ρ)) ≫
       (O : Scheme.{u}).isoSpec.inv ≫ O.ι)
   {V : BigFppfOver B S hS} [IsAffine ((BigFppfOver.toScheme B S hS).obj V)]
   [IsNoetherianRing Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)]
@@ -131,19 +131,19 @@ theorem overS_of_comp_eq (φ : Bt →+* AdicCompletion I Γ((BigFppfOver.toSchem
     (J : { J : Ideal Bt // TopologicalRing.IsWeakIdealOfDefinition J })
     (K : { K : Ideal (AdicCompletion I Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)) //
       TopologicalRing.IsWeakIdealOfDefinition K })
-    (h : J.1 ≤ Ideal.comap φ K.1) :
-    Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.1 φ h)) ≫ DB.overS J =
+    (h : J.val ≤ Ideal.comap φ K.val) :
+    Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.val φ h)) ≫ DB.overS J =
       (completionQuotientSystem V I).overS K := by
-  show _ = Spec.map (CommRingCat.ofHom ((Ideal.Quotient.mk K.1).comp
+  change _ = Spec.map (CommRingCat.ofHom ((Ideal.Quotient.mk K.val).comp
     (algebraMap _ (AdicCompletion I Γ((BigFppfOver.toScheme B S hS).obj V, ⊤))))) ≫
       ((BigFppfOver.toScheme B S hS).obj V).isoSpec.inv ≫ V.hom.hom
   rw [hρ J, spec_map_comp_isoSpec_inv_comp_eq f hf, ← Spec.map_comp_assoc]
   congr 2
   ext r
-  show Ideal.quotientMap K.1 φ h (Ideal.Quotient.mk J.1 (ρ r)) =
-    Ideal.Quotient.mk K.1 (algebraMap _ _ (f.appTop.hom r))
+  change Ideal.quotientMap K.val φ h (Ideal.Quotient.mk J.val (ρ r)) =
+    Ideal.Quotient.mk K.val (algebraMap _ _ (f.appTop.hom r))
   rw [Ideal.quotientMap_mk]
-  exact congrArg (Ideal.Quotient.mk K.1) (RingHom.congr_fun hφ r)
+  exact congrArg (Ideal.Quotient.mk K.val) (RingHom.congr_fun hφ r)
 
 /-- **A continuous `R`-linear ring map `B → A^∧` is a continuous map over `S`**, when the stages
 of `B` lie over `O` through `ρ : R → B` and `V` lies over `O` through `f` (the over-`S` input of
@@ -190,12 +190,12 @@ theorem toRingHom_comp_eq_of_isOver [IsTopologicalRing Bt] [IsLinearTopology Bt 
     let K : { K : Ideal Ah // TopologicalRing.IsWeakIdealOfDefinition K } :=
       ⟨L ^ (n + 1), TopologicalRing.isWeakIdealOfDefinition_pow_of_isAdic hIadic n⟩
     let J : { J : Ideal Bt // TopologicalRing.IsWeakIdealOfDefinition J } :=
-      ⟨J₀ ⊓ Ideal.comap φ.toRingHom K.1, by
+      ⟨J₀ ⊓ Ideal.comap φ.toRingHom K.val, by
         refine ⟨?_, fun x hx => hJ₀.2 x (Ideal.mem_inf.mp hx).1⟩
-        show IsOpen ((J₀ : Set Bt) ∩ φ.toRingHom ⁻¹' (K.1 : Set Ah))
-        exact hJ₀.1.inter (K.2.1.preimage φ.continuous)⟩
+        change IsOpen ((J₀ : Set Bt) ∩ φ.toRingHom ⁻¹' (K.val : Set Ah))
+        exact hJ₀.1.inter (K.property.1.preimage φ.continuous)⟩
     have h1 := φ.overS J K inf_le_right
-    change _ = Spec.map (CommRingCat.ofHom ((Ideal.Quotient.mk K.1).comp (algebraMap _ Ah))) ≫
+    change _ = Spec.map (CommRingCat.ofHom ((Ideal.Quotient.mk K.val).comp (algebraMap _ Ah))) ≫
       ((BigFppfOver.toScheme B S hS).obj V).isoSpec.inv ≫ V.hom.hom at h1
     rw [hρ J, spec_map_comp_isoSpec_inv_comp_eq f hf, ← Spec.map_comp_assoc,
       cancel_mono] at h1

@@ -81,7 +81,7 @@ The affine open `U` is absorbed first, with no opens to preserve; the members of
 affine cover are absorbed one at a time afterwards, each step preserving the values already
 achieved, and finite generation then spreads from that cover to every affine open. -/
 theorem exists_isFiniteType_le_forall_mem [CompactSpace Y] [QuasiSeparatedSpace Y]
-    (K : Y.IdealSheafData) (U : Y.affineOpens) (s : Finset Γ(Y, U.1))
+    (K : Y.IdealSheafData) (U : Y.affineOpens) (s : Finset Γ(Y, U.val))
     (hs : ∀ x ∈ s, x ∈ K.ideal U) :
     ∃ J : Y.IdealSheafData, J.IsFiniteType ∧ J ≤ K ∧ ∀ x ∈ s, x ∈ J.ideal U := by
   classical
@@ -91,14 +91,14 @@ theorem exists_isFiniteType_le_forall_mem [CompactSpace Y] [QuasiSeparatedSpace 
   obtain ⟨J, hJK, hJs, -, hJL⟩ := Stacks.IdealSheafFiniteType.exists_le_fg_of_list K U s
     σ.toList J₀ hJ₀K hJ₀s hJ₀fg
   exact ⟨J, Stacks.IdealSheafFiniteType.fg_ideal_of_fg_cover J
-    (fun i : σ ↦ (i.1 : Y.affineOpens)) hσ.iSup_eq_top
-    (fun i ↦ hJL _ (Finset.mem_toList.2 i.2)), hJK, hJs⟩
+    (fun i : σ ↦ (i.val : Y.affineOpens)) hσ.iSup_eq_top
+    (fun i ↦ hJL _ (Finset.mem_toList.2 i.property)), hJK, hJs⟩
 
 /-- **The capture lemma for a single section.** On a quasi-compact and quasi-separated scheme a
 section of a quasi-coherent sheaf of ideals `K` over an affine open already lies in a finite
 type sheaf of ideals below `K`. -/
 theorem exists_isFiniteType_le_mem [CompactSpace Y] [QuasiSeparatedSpace Y]
-    (K : Y.IdealSheafData) (U : Y.affineOpens) (x : Γ(Y, U.1)) (hx : x ∈ K.ideal U) :
+    (K : Y.IdealSheafData) (U : Y.affineOpens) (x : Γ(Y, U.val)) (hx : x ∈ K.ideal U) :
     ∃ J : Y.IdealSheafData, J.IsFiniteType ∧ J ≤ K ∧ x ∈ J.ideal U := by
   classical
   obtain ⟨J, hJft, hJK, hJs⟩ := exists_isFiniteType_le_forall_mem K U {x}
@@ -118,11 +118,12 @@ quasi-compact and quasi-separated scheme a quasi-coherent sheaf of ideals is the
 the finite type sheaves of ideals below it; by `directedOn_isFiniteType_le` that supremum is
 directed, so it is a directed union. -/
 theorem iSup_isFiniteType_eq [CompactSpace Y] [QuasiSeparatedSpace Y] (K : Y.IdealSheafData) :
-    (⨆ J : {J : Y.IdealSheafData // J.IsFiniteType ∧ J ≤ K}, J.1) = K := by
-  refine le_antisymm (iSup_le fun J ↦ J.2.2) ?_
+    (⨆ J : {J : Y.IdealSheafData // J.IsFiniteType ∧ J ≤ K}, J.val) = K := by
+  refine le_antisymm (iSup_le fun J ↦ J.property.2) ?_
   refine (isSupOfFinitePresentation_of_qcqs K).ge.trans (iSup_le fun J ↦ ?_)
   exact le_iSup_of_le
-    ⟨J.1, (finitePresentation_subschemeι_iff_isFiniteType J.1).mp J.2.1, J.2.2⟩ le_rfl
+    ⟨J.val, (finitePresentation_subschemeι_iff_isFiniteType J.val).mp J.property.1,
+        J.property.2⟩ le_rfl
 
 end Stacks.FiniteTypeIdealSheaf
 

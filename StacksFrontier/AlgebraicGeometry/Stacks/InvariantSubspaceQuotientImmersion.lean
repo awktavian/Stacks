@@ -190,7 +190,7 @@ theorem representingMap_associatedMap_restrict
         (fibredCategory C S hS G.objects.obj) Z.toFunctor G.objects.obj
         (StacksRepresentableCFG.EquivalenceOver.refl _)
         (StacksRepresentableCFG.EquivalenceOver.refl _)
-        (associatedMap C S hS (G.restrict (subspaceInclusion G Z hZ)).hom.objectsMap.hom).1 =
+        (associatedMap C S hS (G.restrict (subspaceInclusion G Z hZ)).hom.objectsMap.hom).val =
       Z.ι :=
   (representingMap_associatedMap C S hS _ _ _).trans
     ((G.restrict (subspaceInclusion G Z hZ)).mapObjects_eq.trans (Category.id_comp _))
@@ -221,7 +221,7 @@ theorem hasRelativeProperty_quotientStackMapHom_restrict
     P _ _ hf (functorialitySquareFibred R.hom).swap
     (isTwoFibreProduct_swap_functorialitySquareFibred_restrict G Z hZ hinv)
     (isRepresentableByAlgebraicSpaces_liftedSpaceStackMap R.hom.objectsMap.hom) _ _
-    (associatedMap C S hS R.hom.objectsMap.hom).1
+    (associatedMap C S hS R.hom.objectsMap.hom).val
     (isRepresentableByAlgebraicSpaces_associatedMap R.hom.objectsMap.hom)
     (liftedFibredCategoryDown R.groupoid.objects) (liftedFibredCategoryDown G.objects)
     (isEquivalence_liftedFibredCategoryDown _) (isEquivalence_liftedFibredCategoryDown _)

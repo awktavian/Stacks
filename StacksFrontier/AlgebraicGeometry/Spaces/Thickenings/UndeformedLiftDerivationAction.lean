@@ -119,9 +119,9 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  {X W V : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
-  (hZ : IsFirstOrderThickening B S hS X Z.1)
-  (a : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶ W) (b : W ⟶ V)
+  {X W V : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
+  (hZ : IsFirstOrderThickening B S hS X Z.val)
+  (a : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶ W) (b : W ⟶ V)
 
 /-! ### The existence clause, read at an arbitrary restriction -/
 
@@ -166,12 +166,13 @@ and both lie over `V`, which is exactly the data
 `AlgebraicGeometry.Space.undeformedLiftDiff` consumes. -/
 def undeformedLiftsDiff (c c' : UndeformedLifts B S hS Z a b β) :
     UndeformedLiftDerivations B S hS Z a b :=
-  undeformedLiftDiff B S hS Z hZ a b c.1 c'.1 c.2.1 c'.2.1 (c.2.2.trans c'.2.2.symm)
+  undeformedLiftDiff B S hS Z hZ a b c.val c'.val c.property.1 c'.property.1 (c.property.2.trans
+      c'.property.2.symm)
 
 /-- **A lift does not differ from itself.** -/
 theorem undeformedLiftsDiff_self (c : UndeformedLifts B S hS Z a b β) :
     undeformedLiftsDiff B S hS Z hZ a b β c c = 0 :=
-  undeformedLiftDiff_self B S hS Z hZ a b c.1 c.2.1
+  undeformedLiftDiff_self B S hS Z hZ a b c.val c.property.1
 
 /-- **The differences along a chain of three lifts add up**, the cocycle identity. -/
 theorem undeformedLiftsDiff_add_undeformedLiftsDiff
@@ -187,7 +188,7 @@ theorem undeformedLiftsDiff_injective (c : UndeformedLifts B S hS Z a b β) :
     Function.Injective (undeformedLiftsDiff B S hS Z hZ a b β c) := by
   intro c₁ c₂ heq
   exact Subtype.ext (undeformedLiftDiff_injective B S hS Z hZ a b _ _ _ _ _ _ _ _
-    (c₁.2.2.trans c₂.2.2.symm) heq)
+    (c₁.property.2.trans c₂.property.2.symm) heq)
 
 /-- **Every `𝒪_Z`-linear map is the difference from a given lift of some lift**, the existence
 half of [Stacks Project, Tag 04D0] for an undeformed target. -/
@@ -196,8 +197,8 @@ theorem exists_undeformedLiftsDiff_eq (c : UndeformedLifts B S hS Z a b β)
     ∃ c' : UndeformedLifts B S hS Z a b β,
       undeformedLiftsDiff B S hS Z hZ a b β c c' = θ := by
   obtain ⟨c', h', hb, hθ⟩ :=
-    exists_undeformedLiftDiff_eq_of_restriction_eq B S hS Z hZ a b c.1 c.2.1 θ
-  exact ⟨⟨c', h', hb.symm.trans c.2.2⟩, hθ⟩
+    exists_undeformedLiftDiff_eq_of_restriction_eq B S hS Z hZ a b c.val c.property.1 θ
+  exact ⟨⟨c', h', hb.symm.trans c.property.2⟩, hθ⟩
 
 /-- **The difference from a fixed lift is a bijection onto the acting group**, which is
 [Stacks Project, Tag 04D0] for an undeformed target read as simple transitivity. -/

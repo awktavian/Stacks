@@ -85,7 +85,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   (hA : ∀ n, (A.piece n).IsQuasicoherentOnSite)
   {Q U : BigFppfOver B S hS}
   (a : (⟨yoneda.obj Q, isAlgebraicSpace_yoneda B S hS Q⟩ : AlgebraicSpaces B S hS) ⟶ Pa)
-  (q : Q ⟶ U) (x : yoneda.obj U ⟶ X.1)
+  (q : Q ⟶ U) (x : yoneda.obj U ⟶ X.obj)
   (ha : CategoryStruct.comp (obj := AlgebraicSpaces B S hS) a p =
     CategoryStruct.comp (obj := AlgebraicSpaces B S hS) (representedSpaceMap B S hS q)
       (pointHom x))
@@ -117,7 +117,7 @@ def pointChainPullbackIso (n : ℤ) :
       (zariskiReadingQcoh U ((etalePointAlgebra A U x).piece n)
         (isQuasicoherentOnSite_etalePointAlgebra_piece A hA x n))
 
-variable {Q' V : BigFppfOver B S hS} (q' : Q' ⟶ V) (x' : yoneda.obj V ⟶ X.1)
+variable {Q' V : BigFppfOver B S hS} (q' : Q' ⟶ V) (x' : yoneda.obj V ⟶ X.obj)
 
 /-- **The square of `AlgebraicGeometry.Space.pointChainPullbackIso` along a morphism `y` of the
 site lying over `k`**: for `y ≫ q = q' ≫ k` with `k ≫ x = x'`, the identification along `a`,
@@ -341,7 +341,8 @@ end PointChain
 /-- **The identification along a square `c'' ≫ h = Y ≫ c` is natural**. -/
 theorem pullbackSquareHom_naturality {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
     {U'' U X'' X : AlgebraicSpaces B S hS} (c'' : U'' ⟶ X'') (c : U ⟶ X) (h : X'' ⟶ X)
-    (Y : U'' ⟶ U) (hY : c'' ≫ h = Y ≫ c) {M N : Modules.{u, u} B S hS X.1 X.2} (φ : M ⟶ N) :
+    (Y : U'' ⟶ U) (hY : c'' ≫ h = Y ≫
+        c) {M N : Modules.{u, u} B S hS X.obj X.property} (φ : M ⟶ N) :
     (modulePullback B S hS c'').map ((modulePullback B S hS h).map φ) ≫
         pullbackSquareHom c'' c h Y hY N =
       pullbackSquareHom c'' c h Y hY M ≫
@@ -360,7 +361,7 @@ atlas of a presentation). -/
 theorem modulePullback_map_map_eq_of_mk {B : BigFppfSite.{u}} {S : Scheme.{u}}
     {hS : B.Contains S} {U'' X'' X : AlgebraicSpaces B S hS}
     (c'' : U'' ⟶ (⟨X''.obj, X''.property⟩ : AlgebraicSpaces B S hS)) (h : X'' ⟶ X)
-    {M N : Modules.{u, u} B S hS X.1 X.2} (φ : M ⟶ N) :
+    {M N : Modules.{u, u} B S hS X.obj X.property} (φ : M ⟶ N) :
     (modulePullback B S hS c'').map ((modulePullback B S hS h).map φ) =
       (modulePullback B S hS c'').map ((modulePullback B S hS
         (X := (⟨X''.obj, X''.property⟩ : AlgebraicSpaces B S hS)) h).map φ) := by
@@ -373,7 +374,8 @@ theorem modulePullback_map_map_eq_of_mk {B : BigFppfSite.{u}} {S : Scheme.{u}}
 comparison along `a` read through `a = b`. -/
 theorem pullbackTransport_comp_modulePullbackCompIso_hom_app_of_eq {B : BigFppfSite.{u}}
     {S : Scheme.{u}} {hS : B.Contains S} {T Y X : AlgebraicSpaces B S hS} (π : Y ⟶ X)
-    {a b : T ⟶ Y} (h : a = b) {Q : T ⟶ X} (hb : b ≫ π = Q) (M : Modules.{u, u} B S hS X.1 X.2) :
+    {a b : T ⟶ Y} (h : a = b) {Q : T ⟶ X} (hb : b ≫ π =
+        Q) (M : Modules.{u, u} B S hS X.obj X.property) :
     pullbackTransport ((modulePullback B S hS π).obj M) h ≫
         (modulePullbackCompIso B S hS b π).hom.app M ≫ pullbackTransport M hb =
       (modulePullbackCompIso B S hS a π).hom.app M ≫
@@ -475,8 +477,8 @@ variable (s : RelativeProjSituation.{u, m})
 section BaseChangeChain
 
 variable {X' : AlgebraicSpaces s.site s.base s.containsBase} (g : X' ⟶ s.space)
-  {W V : BigFppfOver s.site s.base s.containsBase} {w : yoneda.obj W ⟶ s.space.1}
-  {v : yoneda.obj V ⟶ X'.1} (k : V ⟶ W) (hv : yoneda.map k ≫ w = v ≫ g.hom)
+  {W V : BigFppfOver s.site s.base s.containsBase} {w : yoneda.obj W ⟶ s.space.obj}
+  {v : yoneda.obj V ⟶ X'.obj} (k : V ⟶ W) (hv : yoneda.map k ≫ w = v ≫ g.hom)
   (y : (s.pullback g).relativeProjPoints.fibre V v ⟶ s.relativeProjPoints.fibre W w)
   (hy : (s.pullback g).relativeProjPoints.LiesOverAlong s.relativeProjPoints
     (s.relativeProjBaseChangeHom g) y k)
@@ -962,7 +964,7 @@ end BaseChangeChain
 
 section PointPsi
 
-variable (T : BigFppfOver s.site s.base s.containsBase) (f : yoneda.obj T ⟶ s.space.1)
+variable (T : BigFppfOver s.site s.base s.containsBase) (f : yoneda.obj T ⟶ s.space.obj)
 
 /-- The base change `T ×_X P ⟶ P` followed by `π` is the structure morphism of `T ×_X P` followed
 by the point `f`. -/
@@ -1021,7 +1023,7 @@ end PointPsi
 section PointPsiCompat
 
 variable (Px : Presentation s.site s.base s.containsBase s.space.obj s.space.property)
-  (T : BigFppfOver s.site s.base s.containsBase) (f : yoneda.obj T ⟶ s.space.1)
+  (T : BigFppfOver s.site s.base s.containsBase) (f : yoneda.obj T ⟶ s.space.obj)
 
 
 /-- The identification on the atlas of `T ×_X P` of the inverse image of `𝒪_P(n)`, as a

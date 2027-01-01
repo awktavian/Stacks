@@ -232,9 +232,9 @@ private lemma locallySurjective_map_of_coveringOver {X : C} (J : Pretopology C)
   constructor
   intro Y s
   obtain ⟨j, g, rfl⟩ := exists_formalEvalι_eq T (Opposite.op Y) s
-  let Uj : {i : U.I // f.f i = j} → C := fun i ↦ (U.obj i.1).left
+  let Uj : {i : U.I // f.f i = j} → C := fun i ↦ (U.obj i.val).left
   let aj : (i : {i : U.I // f.f i = j}) → Uj i ⟶ (T.obj j).left :=
-    fun i ↦ (f.φ i.1).left ≫ eqToHom (congrArg (fun k ↦ (T.obj k).left) i.2)
+    fun i ↦ (f.φ i.val).left ≫ eqToHom (congrArg (fun k ↦ (T.obj k).left) i.property)
   let S := Sieve.ofArrows Uj aj
   have hS : S ∈ J.toGrothendieck (T.obj j).left := by
     rw [Pretopology.mem_toGrothendieck]
@@ -244,19 +244,19 @@ private lemma locallySurjective_map_of_coveringOver {X : C} (J : Pretopology C)
   intro Z h hh
   rw [Sieve.pullback_apply] at hh
   obtain ⟨i, k, hk⟩ := (Sieve.mem_ofArrows_iff Uj aj _).mp hh
-  refine ⟨(SectionsOver.formalEvalι U i.1).app (Opposite.op Z) (ULift.up.{max u w, v} k), ?_⟩
+  refine ⟨(SectionsOver.formalEvalι U i.val).app (Opposite.op Z) (ULift.up.{max u w, v} k), ?_⟩
   apply (associatedSectionEquiv T (Opposite.op Z)).injective
   rw [formalEval_map_app_equiv]
   rw [associatedSectionEquiv_map_restrict, formalEvalι_app_equiv T (Opposite.op Y) j g]
   apply Sigma.ext
-  · exact i.2
-  · let hobj := congrArg (fun a => (T.obj a).left) i.2
-    have hk' : h ≫ g = k ≫ (f.φ i.1).left ≫ eqToHom hobj := by
+  · exact i.property
+  · let hobj := congrArg (fun a => (T.obj a).left) i.property
+    have hk' : h ≫ g = k ≫ (f.φ i.val).left ≫ eqToHom hobj := by
       simpa [aj, Uj, Category.assoc] using hk
-    have hval : ((k ≫ (f.φ i.1).left) ≫ eqToHom hobj) ≍ h ≫ g := by
+    have hval : ((k ≫ (f.φ i.val).left) ≫ eqToHom hobj) ≍ h ≫ g := by
       rw [Category.assoc, hk'.symm]
     exact ulift_heq ((CategoryTheory.comp_eqToHom_heq
-      (k ≫ (f.φ i.1).left) hobj).symm.trans hval)
+      (k ≫ (f.φ i.val).left) hobj).symm.trans hval)
 
 private lemma locallySurjective_comp_of_pointwiseSurjective_right
     {F G H : Cᵒᵖ ⥤ Type (max u v w)}
@@ -413,7 +413,7 @@ private theorem matchingShape_isConnected (n m : ℕ) (hn : 1 ≤ n) :
         simp only [Fin.le_def] at *
         by_cases ha : a.val = 0 <;> by_cases hb : b.val = 0
         all_goals simp [ha, hb]
-        all_goals omega⟩
+        omega⟩
   have toVertex (q : matchingShape n m) :
       q ⟶ matchingVertexObj n m (q.hom.unop ⟨0, by omega⟩) := StructuredArrow.homMk
     (ObjectProperty.homMk (SimplexCategory.const (SimplexCategory.mk 0)

@@ -63,28 +63,28 @@ private noncomputable def biprodCokernelIsColimit
     (fun {W} g eqg =>
       biprod.desc
         (CokernelCofork.IsColimit.desc' c₁ (biprod.inl ≫ g)
-          (by rw [← biprod.inl_map_assoc f₁ f₂, eqg, comp_zero])).1
+          (by rw [← biprod.inl_map_assoc f₁ f₂, eqg, comp_zero])).val
         (CokernelCofork.IsColimit.desc' c₂ (biprod.inr ≫ g)
-          (by rw [← biprod.inr_map_assoc f₁ f₂, eqg, comp_zero])).1)
+          (by rw [← biprod.inr_map_assoc f₁ f₂, eqg, comp_zero])).val)
     ?_ ?_
   · intro W g eqg
     apply biprod.hom_ext'
     · rw [biprod.inl_map_assoc, biprod.inl_desc]
-      exact (CokernelCofork.IsColimit.desc' c₁ (biprod.inl ≫ g) _).2
+      exact (CokernelCofork.IsColimit.desc' c₁ (biprod.inl ≫ g) _).property
     · rw [biprod.inr_map_assoc, biprod.inr_desc]
-      exact (CokernelCofork.IsColimit.desc' c₂ (biprod.inr ≫ g) _).2
+      exact (CokernelCofork.IsColimit.desc' c₂ (biprod.inr ≫ g) _).property
   · intro W g eqg m hm
     apply biprod.hom_ext'
     · rw [biprod.inl_desc]
       refine Cofork.IsColimit.hom_ext c₁ ?_
       have key : p₁ ≫ biprod.inl ≫ m = biprod.inl ≫ g := by
         rw [← biprod.inl_map_assoc p₁ p₂, hm]
-      exact key.trans (CokernelCofork.IsColimit.desc' c₁ (biprod.inl ≫ g) _).2.symm
+      exact key.trans (CokernelCofork.IsColimit.desc' c₁ (biprod.inl ≫ g) _).property.symm
     · rw [biprod.inr_desc]
       refine Cofork.IsColimit.hom_ext c₂ ?_
       have key : p₂ ≫ biprod.inr ≫ m = biprod.inr ≫ g := by
         rw [← biprod.inr_map_assoc p₁ p₂, hm]
-      exact key.trans (CokernelCofork.IsColimit.desc' c₂ (biprod.inr ≫ g) _).2.symm
+      exact key.trans (CokernelCofork.IsColimit.desc' c₂ (biprod.inr ≫ g) _).property.symm
 
 /-- Replacing the middle object of a cokernel presentation by an isomorphic one again gives a
 cokernel presentation. -/
@@ -161,7 +161,7 @@ private noncomputable def presentationRestrict
   have PU : ((M.over W).over U).Presentation := P.quasicoherentData.presentation U
   letI e := SheafOfModules.pushforwardPushforwardEquivalence (Over.iteratedSliceEquiv U)
       (S := (𝒪.over W).over U) (R := 𝒪.over U.left) (𝟙 _) (𝟙 _)
-      (by ext : 2; exact 𝒪.1.map_id _) (by ext : 2; exact 𝒪.1.map_id _)
+      (by ext : 2; exact 𝒪.obj.map_id _) (by ext : 2; exact 𝒪.obj.map_id _)
   exact (PU.map e.inverse (.refl _)).ofIsIso
     (e.fullyFaithfulFunctor.preimageIso
       (by exact e.counitIso.app ((M.over W).over U))).hom

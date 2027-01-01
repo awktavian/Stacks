@@ -23,9 +23,9 @@ parts (2) and (4) describe:
 
 ## Main definitions
 
-* `AlgebraicGeometry.RingedTopos.localizationModulePullbackIso`: pullback of sheaves of modules
+* `AlgebraicGeometry.RingedSite.localizationModulePullbackIso`: pullback of sheaves of modules
   along the localization morphism is restriction to the site of elements.
-* `AlgebraicGeometry.RingedTopos.extensionByZeroModules_adjunction`: the lower shriek on
+* `AlgebraicGeometry.RingedSite.extensionByZeroModules_adjunction`: the lower shriek on
   modules is left adjoint to that pullback.
 
 ## Implementation notes
@@ -49,8 +49,8 @@ there rather than repeated.
 
 What has to be supplied for the site of elements is the identification of the structure map with
 the restriction comparison at the level of sheaves of *rings*,
-`ringFsharpInverseImage_localizationMorphism`. It is the library's
-`AlgebraicGeometry.RingedTopos.localization_fSharp_inverseImage`, which gives it for sheaves of
+`ringFsharpInverseImage_sheafLocalizationMorphism`. It is the library's
+`AlgebraicGeometry.RingedSite.localization_fSharp_inverseImage`, which gives it for sheaves of
 commutative rings, carried along `forget₂ CommRingCat RingCat`; the two restriction comparisons
 agree on the nose by
 `Stacks.Sheaves.ToposPullback.forgetCommRingSheaf_map_restrictionCommRingIso_hom`, so no
@@ -84,21 +84,31 @@ open Stacks.Sheaves.RingedToposModules
 
 universe u
 
-namespace AlgebraicGeometry.RingedTopos
+namespace AlgebraicGeometry.RingedSite
 
-variable (X : RingedTopos.{u, u, u}) (F : X.Topos)
+variable (X : RingedSite.{u, u, u}) (F : X.Topos)
 
 /-- Presheaves of abelian groups on the site of elements of `F` admit sheafification: the site
 lives in the universe of its own objects and morphisms, so
-`Stacks.Cohomology.SiteModules.site_hasSheafify_addCommGrp` applies. -/
-noncomputable instance elementTopologyHasSheafify :
+`Stacks.Cohomology.SiteModules.site_hasSheafify_addCommGrp` applies.
+
+Not an instance: instance search finds this through Mathlib's plus construction
+(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover` and
+the generic `WEqualsLocallyBijective` instance), so that the abelian structures built on it have one
+elaborated form; use it by name only where a term is wanted. -/
+theorem elementTopologyHasSheafify :
     HasSheafify (elementTopology X F) AddCommGrpCat.{u} :=
   Stacks.Cohomology.SiteModules.site_hasSheafify_addCommGrp.{u, u, u}
     (J := elementTopology X F)
 
 /-- Sheafification on the site of elements of `F` inverts exactly the locally bijective maps of
-presheaves of abelian groups. -/
-noncomputable instance elementTopologyWEqualsLocallyBijective :
+presheaves of abelian groups.
+
+Not an instance: instance search finds this through Mathlib's plus construction
+(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover` and
+the generic `WEqualsLocallyBijective` instance), so that the abelian structures built on it have one
+elaborated form; use it by name only where a term is wanted. -/
+theorem elementTopologyWEqualsLocallyBijective :
     (elementTopology X F).WEqualsLocallyBijective AddCommGrpCat.{u} :=
   Stacks.Cohomology.SiteModules.site_wEqualsLocallyBijective_addCommGrp.{u, u, u}
     (J := elementTopology X F)
@@ -119,8 +129,8 @@ noncomputable instance elementSheafModulePushforwardIsRightAdjoint :
 /-- The structure map of the localization, in inverse-image form and at the level of sheaves of
 rings, is the comparison of the inverse image of the ring sheaf of `X` with its restriction to
 the site of elements. -/
-theorem ringFsharpInverseImage_localizationMorphism :
-    (localizationMorphism X F).ringFsharpInverseImage =
+theorem ringFsharpInverseImage_sheafLocalizationMorphism :
+    (sheafLocalizationMorphism X F).ringFsharpInverseImage =
       (restrictionRingIso (elementTopology X F) X.J (elementProjection X F)
         (Stacks.SheafOfModules.Tensor.ringSheaf X.O)).hom :=
   congrArg ((sheafCompose (elementTopology X F)
@@ -131,10 +141,10 @@ along the localization morphism — the inverse image of Stacks 03D2 followed by
 scalars along the structure map — is restriction to the site of elements of `F`. -/
 @[stacks 04IE "part (2): inverse image on modules"]
 noncomputable def localizationModulePullbackIso :
-    (localizationMorphism X F).toRingedToposModulesHom.pullbackModules ≅
+    (sheafLocalizationMorphism X F).toRingedToposModulesHom.pullbackModules ≅
       SheafOfModules.pushforward (F := elementProjection X F)
         (J := elementTopology X F) (K := X.J) (elementModuleRingHom X F) :=
-  let f := (localizationMorphism X F).toRingedToposModulesHom
+  let f := (sheafLocalizationMorphism X F).toRingedToposModulesHom
   let k := (restrictionRingIso (elementTopology X F) X.J (elementProjection X F)
     (Stacks.SheafOfModules.Tensor.ringSheaf X.O)).hom
   let Q := restrictionModules (elementTopology X F) X.J (elementProjection X F)
@@ -148,7 +158,7 @@ noncomputable def localizationModulePullbackIso :
         (Stacks.SheafOfModules.Tensor.ringSheaf (localizedRingedTopos X F).O).property)) = R :=
     congrArg SheafOfModules.restrictScalars
       ((commRingSheafMap_fSharpCommRing f).trans
-        (ringFsharpInverseImage_localizationMorphism X F))
+        (ringFsharpInverseImage_sheafLocalizationMorphism X F))
   let adj : E ⊣ R :=
     Adjunction.ofNatIsoRight
       (extendRestrictScalarsAdjunction (elementTopology X F) (fSharpCommRing f)
@@ -171,11 +181,11 @@ noncomputable def extensionByZeroModules_adjunction :
     SheafOfModules.pullback.{u}
       (F := elementProjection X F) (J := elementTopology X F) (K := X.J)
       (elementModuleRingHom X F) ⊣
-      (localizationMorphism X F).toRingedToposModulesHom.pullbackModules :=
+      (sheafLocalizationMorphism X F).toRingedToposModulesHom.pullbackModules :=
   (SheafOfModules.pullbackPushforwardAdjunction
     (elementModuleRingHom X F)).ofNatIsoRight (localizationModulePullbackIso X F).symm
 
-end AlgebraicGeometry.RingedTopos
+end AlgebraicGeometry.RingedSite
 
 add_to_stacks 04IE "part (2): restriction of modules" SheafOfModules.pushforward
 add_to_sga "4 IV 11.2.2" "more general" SheafOfModules.pushforward

@@ -145,7 +145,7 @@ theorem isRelativelySmooth_of_baseChange
     (hg : ∀ (U : BigFppfOver B S hS) (y : 𝒴.val.p.Fiber U),
       ∃ R ∈ BigFppfOver.topology B S hS U,
         ∀ ⦃V : BigFppfOver B S hS⦄ ⦃k : V ⟶ U⦄, R.arrows k →
-          ∃ z : 𝒵.val.obj, ∃ φ : (CatFiberedInGroupoids.homFunctor g).obj z ⟶ y.1,
+          ∃ z : 𝒵.val.obj, ∃ φ : (CatFiberedInGroupoids.homFunctor g).obj z ⟶ y.val,
             𝒴.val.p.IsHomLift k φ)
     (hP : IsRelativelySmooth B S hS D.fst) :
     IsRelativelySmooth B S hS f := by

@@ -138,8 +138,7 @@ private theorem bijective_liftBaseChange_of_addEquiv {R A P Q : Type*} [CommRing
     (he : ∀ a x, e (a ⊗ₜ x) = a • φ x) : Function.Bijective (LinearMap.liftBaseChange A φ) := by
   have hfun : (⇑(LinearMap.liftBaseChange A φ) : TensorProduct R A P → Q) = ⇑e := by
     refine funext fun z => ?_
-    induction z using TensorProduct.induction_on with
-    | zero => rw [map_zero, map_zero]
+    induction z using TensorProduct.inductionOn with
     | tmul a x => rw [LinearMap.liftBaseChange_tmul, he]
     | add z w hz hw => rw [map_add, map_add, hz, hw]
   rw [hfun]
@@ -206,9 +205,9 @@ variable (B S hS)
 /-- The inclusion of a closed subspace of an algebraic space, as a morphism of algebraic
 spaces. -/
 noncomputable abbrev subspaceInclusion (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.1) :
-    (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶ X :=
-  ObjectProperty.homMk Z.1.ι
+    (Z : ClosedSubspaces B S hS X.obj) :
+    (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶ X :=
+  ObjectProperty.homMk Z.val.ι
 
 /-- **Stacks 03G2, part (4), as a fibre product over the chart.** For a representable morphism
 `f : X ⟶ Y` of algebraic spaces and a morphism `k : V ⟶ W` of étale charts of `Y`, the square
@@ -219,15 +218,15 @@ The square is obtained from the two representability squares of `W` and of `V` b
 one for `W` on the right; the comparison morphism is the lift which
 `AlgebraicGeometry.Space.smallBaseChange` uses on morphisms. -/
 theorem representablePullback_isPullback {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) {V W : SmallEtale B S hS Y.1} (k : V ⟶ W) :
+    (hf : yoneda.relativelyRepresentable f.hom) {V W : SmallEtale B S hS Y.obj} (k : V ⟶ W) :
     IsPullback
-      (yoneda.map (hf.lift (hf.fst V.1.hom) (hf.snd V.1.hom ≫ k.hom.left)
+      (yoneda.map (hf.lift (hf.fst V.obj.hom) (hf.snd V.obj.hom ≫ k.hom.left)
         (representablePullback_lift_cond B S hS f hf k)))
-      (yoneda.map (hf.snd V.1.hom)) (yoneda.map (hf.snd W.1.hom)) (yoneda.map k.hom.left) := by
-  refine IsPullback.of_right (h₁₂ := hf.fst W.1.hom) (h₂₂ := W.1.hom) ?_ ?_
-    (hf.isPullback W.1.hom)
+      (yoneda.map (hf.snd V.obj.hom)) (yoneda.map (hf.snd W.obj.hom)) (yoneda.map k.hom.left) := by
+  refine IsPullback.of_right (h₁₂ := hf.fst W.obj.hom) (h₂₂ := W.obj.hom) ?_ ?_
+    (hf.isPullback W.obj.hom)
   · rw [hf.lift_fst, CostructuredArrow.w k.hom]
-    exact hf.isPullback V.1.hom
+    exact hf.isPullback V.obj.hom
   · rw [← yoneda.map_comp, ← yoneda.map_comp]
     exact congrArg yoneda.map (hf.lift_snd _ _ _)
 
@@ -240,15 +239,15 @@ This is Mathlib's `AlgebraicGeometry.isPushout_appTop_of_isPullback`, the statem
 turns a fibre product of affine schemes into a tensor product of rings, applied to the fibre
 product square after passage to schemes. -/
 theorem isPushout_appTop_representablePullback {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) {V W : SmallEtale B S hS Y.1} (k : V ⟶ W)
-    (hXW : IsAffine ((BigFppfOver.toScheme B S hS).obj (hf.pullback W.1.hom)))
-    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V.1.left))
-    (hW : IsAffine ((BigFppfOver.toScheme B S hS).obj W.1.left)) :
-    IsPushout ((BigFppfOver.toScheme B S hS).map (hf.snd W.1.hom)).appTop
+    (hf : yoneda.relativelyRepresentable f.hom) {V W : SmallEtale B S hS Y.obj} (k : V ⟶ W)
+    (hXW : IsAffine ((BigFppfOver.toScheme B S hS).obj (hf.pullback W.obj.hom)))
+    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V.obj.left))
+    (hW : IsAffine ((BigFppfOver.toScheme B S hS).obj W.obj.left)) :
+    IsPushout ((BigFppfOver.toScheme B S hS).map (hf.snd W.obj.hom)).appTop
       ((BigFppfOver.toScheme B S hS).map k.hom.left).appTop
-      ((BigFppfOver.toScheme B S hS).map (hf.lift (hf.fst V.1.hom)
-        (hf.snd V.1.hom ≫ k.hom.left) (representablePullback_lift_cond B S hS f hf k))).appTop
-      ((BigFppfOver.toScheme B S hS).map (hf.snd V.1.hom)).appTop :=
+      ((BigFppfOver.toScheme B S hS).map (hf.lift (hf.fst V.obj.hom)
+        (hf.snd V.obj.hom ≫ k.hom.left) (representablePullback_lift_cond B S hS f hf k))).appTop
+      ((BigFppfOver.toScheme B S hS).map (hf.snd V.obj.hom)).appTop :=
   isPushout_appTop_of_isPullback
     ((IsPullback.of_map_of_faithful yoneda
       (representablePullback_isPullback B S hS f hf k)).map (BigFppfOver.toScheme B S hS))
@@ -256,12 +255,12 @@ theorem isPushout_appTop_representablePullback {X Y : AlgebraicSpaces B S hS} (f
 /-- The base change of a closed subspace to an affine étale chart is an affine scheme: its
 projection to the chart is a closed immersion. -/
 theorem isAffine_representablePullback {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) (W : SmallEtale B S hS Y.1)
+    (hf : yoneda.relativelyRepresentable f.hom) (W : SmallEtale B S hS Y.obj)
     (hci : _root_.AlgebraicGeometry.IsClosedImmersion
-      ((BigFppfOver.toScheme B S hS).map (hf.snd W.1.hom)))
-    (hW : IsAffine ((BigFppfOver.toScheme B S hS).obj W.1.left)) :
-    IsAffine ((BigFppfOver.toScheme B S hS).obj (hf.pullback W.1.hom)) :=
-  isAffine_of_isAffineHom ((BigFppfOver.toScheme B S hS).map (hf.snd W.1.hom))
+      ((BigFppfOver.toScheme B S hS).map (hf.snd W.obj.hom)))
+    (hW : IsAffine ((BigFppfOver.toScheme B S hS).obj W.obj.left)) :
+    IsAffine ((BigFppfOver.toScheme B S hS).obj (hf.pullback W.obj.hom)) :=
+  isAffine_of_isAffineHom ((BigFppfOver.toScheme B S hS).map (hf.snd W.obj.hom))
 
 /-! ### A chartwise kernel ideal sheaf is cartesian where the rings form a pushout -/
 
@@ -315,21 +314,18 @@ theorem bijective_sectionsBaseChange_kerSubmodule_of_isPushout
       (∀ a : chartRing B S hS F hF W, a ∈ N.obj (op W) ↔ algebraMap _ T a = 0) →
       Function.Exact ((N.ι.val.app (op W)).hom) (Algebra.linearMap (chartRing B S hS F hF W) T) :=
     fun W T _ _ hN b =>
-      ⟨fun hb => ⟨⟨b, (hN b).2 hb⟩, rfl⟩, by rintro ⟨a, rfl⟩; exact (hN _).1 a.2⟩
+      ⟨fun hb => ⟨⟨b, (hN b).2 hb⟩, rfl⟩, by rintro ⟨a, rfl⟩; exact (hN _).1 a.property⟩
   have hsqG : ∀ z : TensorProduct (chartRing B S hS F hF U) (chartRing B S hS F hF V)
       (chartRing B S hS F hF U), φV (cG z) =
         LinearMap.liftBaseChange (chartRing B S hS F hF V)
           (IsScalarTower.toAlgHom (chartRing B S hS F hF U) P Q).toLinearMap
           (LinearMap.lTensor (chartRing B S hS F hF V) φU z) := by
     intro z
-    induction z using TensorProduct.induction_on with
-    | zero =>
-        simp only [map_zero]
-        exact (congrArg φV (map_zero cG)).trans (map_zero φV)
+    induction z using TensorProduct.inductionOn with
     | tmul b x =>
         have hx : q (pU x) = pV (chartRestrict (hF := hF) f x) := RingHom.congr_fun hsq x
         rw [LinearMap.lTensor_tmul, LinearMap.liftBaseChange_tmul, Algebra.smul_def]
-        show pV (b * chartRestrict (hF := hF) f x) = pV b * q (pU x)
+        change pV (b * chartRestrict (hF := hF) f x) = pV b * q (pU x)
         rw [hx]
         exact map_mul pV b _
     | add z w hz hw =>
@@ -355,46 +351,46 @@ The defining ideal of `Z` at a chart `U` is the kernel of `Γ(U) ⟶ Γ(Z ×_X U
 affine and their rings of global functions form a pushout square, so
 `AlgebraicGeometry.Space.bijective_sectionsBaseChange_kerSubmodule_of_isPushout` applies. -/
 theorem bijective_sectionsBaseChange_definingIdealSheaf (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.1) {U V : SmallEtale B S hS X.1} (f : V ⟶ U)
-    (hU : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj U))
-    (hV : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj V)) :
+    (Z : ClosedSubspaces B S hS X.obj) {U V : SmallEtale B S hS X.obj} (f : V ⟶ U)
+    (hU : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj U))
+    (hV : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj V)) :
     Function.Bijective (sectionsBaseChange
       (definingIdealSheaf B S hS X Z).toSheafOfModules f) := by
-  have hUaff : IsAffine ((BigFppfOver.toScheme B S hS).obj U.1.left) := hU
-  have hVaff : IsAffine ((BigFppfOver.toScheme B S hS).obj V.1.left) := hV
+  have hUaff : IsAffine ((BigFppfOver.toScheme B S hS).obj U.obj.left) := hU
+  have hVaff : IsAffine ((BigFppfOver.toScheme B S hS).obj V.obj.left) := hV
   have hZUaff : IsAffine
-      ((BigFppfOver.toScheme B S hS).obj (Z.2.2.rep.pullback U.1.hom)) :=
-    isAffine_representablePullback B S hS (subspaceInclusion B S hS X Z) Z.2.2.rep U
-      (Z.2.2.property_snd U.1.hom) hUaff
-  have hmem : ∀ (W : SmallEtale B S hS X.1) (a : chartRing B S hS X.1 X.2 W), a ∈
+      ((BigFppfOver.toScheme B S hS).obj (Z.property.2.rep.pullback U.obj.hom)) :=
+    isAffine_representablePullback B S hS (subspaceInclusion B S hS X Z) Z.property.2.rep U
+      (Z.property.2.property_snd U.obj.hom) hUaff
+  have hmem : ∀ (W : SmallEtale B S hS X.obj) (a : chartRing B S hS X.obj X.property W), a ∈
       (definingIdealSheaf B S hS X Z).obj (op W) ↔ _ := fun W a =>
     (Iff.of_eq (congrArg (fun I => a ∈ I) (definingIdealAt_eq_ker B S hS X Z W))).trans
       RingHom.mem_ker
   refine bijective_sectionsBaseChange_kerSubmodule_of_isPushout _ f
-    (((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd U.1.hom)).appTop.hom)
-    (((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd V.1.hom)).appTop.hom)
-    (((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.lift (Z.2.2.rep.fst V.1.hom)
-      (Z.2.2.rep.snd V.1.hom ≫ f.hom.left)
+    (((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd U.obj.hom)).appTop.hom)
+    (((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd V.obj.hom)).appTop.hom)
+    (((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.lift (Z.property.2.rep.fst V.obj.hom)
+      (Z.property.2.rep.snd V.obj.hom ≫ f.hom.left)
       (representablePullback_lift_cond B S hS
-        (subspaceInclusion B S hS X Z) Z.2.2.rep f))).appTop.hom)
+        (subspaceInclusion B S hS X Z) Z.property.2.rep f))).appTop.hom)
     ?_ ?_ ?_ (flat_chartRestrict_of_isAffine f hU hV) ?_
-  · have hcomm : ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd U.1.hom)).appTop ≫
-          ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.lift (Z.2.2.rep.fst V.1.hom)
-            (Z.2.2.rep.snd V.1.hom ≫ f.hom.left)
+  · have hcomm : ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd U.obj.hom)).appTop ≫
+          ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.lift (Z.property.2.rep.fst V.obj.hom)
+            (Z.property.2.rep.snd V.obj.hom ≫ f.hom.left)
             (representablePullback_lift_cond B S hS
-              (subspaceInclusion B S hS X Z) Z.2.2.rep f))).appTop =
+              (subspaceInclusion B S hS X Z) Z.property.2.rep f))).appTop =
         ((BigFppfOver.toScheme B S hS).map f.hom.left).appTop ≫
-          ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd V.1.hom)).appTop := by
-      have h := congrArg (fun m : Z.2.2.rep.pullback V.1.hom ⟶ U.1.left =>
-          ((BigFppfOver.toScheme B S hS).map m).appTop) (Z.2.2.rep.lift_snd _ _
+          ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd V.obj.hom)).appTop := by
+      have h := congrArg (fun m : Z.property.2.rep.pullback V.obj.hom ⟶ U.obj.left =>
+          ((BigFppfOver.toScheme B S hS).map m).appTop) (Z.property.2.rep.lift_snd _ _
         (representablePullback_lift_cond B S hS
-          (subspaceInclusion B S hS X Z) Z.2.2.rep f))
+          (subspaceInclusion B S hS X Z) Z.property.2.rep f))
       simpa only [Functor.map_comp, Scheme.Hom.comp_appTop] using h
     exact RingHom.ext fun x => ConcreteCategory.congr_hom hcomm x
   · exact hmem U
   · exact hmem V
   · exact (isPushout_appTop_representablePullback B S hS
-      (subspaceInclusion B S hS X Z) Z.2.2.rep f hZUaff hVaff hUaff).flip
+      (subspaceInclusion B S hS X Z) Z.property.2.rep f hZUaff hVaff hUaff).flip
 
 /-- **The defining ideal sheaf of a closed subspace is cartesian on affine charts.**  This is the
 base change criterion of Stacks 03DX(2) for `𝓘_Z`, and it is unconditional: it needs no
@@ -402,7 +398,7 @@ comparison between quasi-coherence on the small étale site and quasi-coherence 
 the computation of `𝓘_Z` as a kernel of global functions, flatness of the restriction maps
 between affine charts, and the fibre product of affine schemes. -/
 theorem definingIdealSheaf_isCartesianOnAffineCharts (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.1) :
+    (Z : ClosedSubspaces B S hS X.obj) :
     IsCartesianOnAffineCharts (definingIdealSheaf B S hS X Z).toSheafOfModules :=
   fun _ _ hU hV f => bijective_sectionsBaseChange_definingIdealSheaf B S hS X Z f hU hV
 

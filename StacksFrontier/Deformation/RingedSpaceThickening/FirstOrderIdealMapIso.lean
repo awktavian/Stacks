@@ -83,11 +83,11 @@ variable (D : MorphismOfThickenings.{u})
 the factorisation through the ideal of `i` of the composite `(f')^* 𝒥 ⟶ (f')^* 𝒪_{S'} ⟶ 𝒪_{X'}`;
 the inclusion of the ideal is a monomorphism. -/
 theorem idealMap_eq_idealSheafMap :
-    D.idealMap.1 = Stacks.ClosedImmersion.idealSheafMap D.comm := by
+    D.idealMap.val = Stacks.ClosedImmersion.idealSheafMap D.comm := by
   have := mono_idealSheafι D.i
   rw [← cancel_mono (Stacks.ClosedImmersion.idealSheafι D.i),
     Stacks.ClosedImmersion.idealSheafMap_comp_ι]
-  exact D.idealMap.2
+  exact D.idealMap.property
 
 /-- **The first-order ideal map, followed by the quotient map `ℐ ⟶ i_* i^* ℐ`, is the
 pushed-forward conormal map**, up to an automorphism of `f^* t^* 𝒥`: precisely, it is the
@@ -99,7 +99,7 @@ left-hand side is the canonical ideal map followed by the quotient map, which by
 unit of `i^* ⊣ i_*` is the unit followed by `i_* i^*` of the ideal map. -/
 theorem firstOrderIdealMap_comp_unit (hi : IsFirstOrderThickening D.i)
     (ht : IsFirstOrderThickening D.t) :
-    (D.firstOrderIdealMap hi ht).1 ≫
+    (D.firstOrderIdealMap hi ht).val ≫
         (modulePullbackPushforwardAdjunction D.i).unit.app D.idealI =
       (modulePushforward D.i).map
         ((D.reducedPullbackComparison.inv ≫
@@ -107,7 +107,7 @@ theorem firstOrderIdealMap_comp_unit (hi : IsFirstOrderThickening D.i)
           Stacks.ClosedImmersion.conormalSheafMap D.comm) := by
   have : Epi (D.firstOrderSurjection hi ht) := D.firstOrderSurjection_epi hi ht
   rw [← cancel_epi (D.firstOrderSurjection hi ht), ← Category.assoc,
-    (D.firstOrderIdealMap hi ht).2.1, idealMap_eq_idealSheafMap,
+    (D.firstOrderIdealMap hi ht).property.1, idealMap_eq_idealSheafMap,
     ← (modulePullbackPushforwardAdjunction D.i).unit_naturality]
   simp only [firstOrderSurjection, Stacks.ClosedImmersion.conormalSheafMap,
     Category.assoc, ← Functor.map_comp, Iso.inv_hom_id_assoc, Iso.hom_inv_id_assoc]
@@ -118,9 +118,9 @@ invertible for a first order thickening, is the pushforward of an invertible map
 theorem isIso_firstOrderIdealMap_of_isIso (hi : IsFirstOrderThickening D.i)
     (ht : IsFirstOrderThickening D.t)
     [IsIso (Stacks.ClosedImmersion.conormalSheafMap D.comm)] :
-    IsIso (D.firstOrderIdealMap hi ht).1 := by
+    IsIso (D.firstOrderIdealMap hi ht).val := by
   have := isIso_unit_app_idealSheaf D.i hi
-  have h : IsIso ((D.firstOrderIdealMap hi ht).1 ≫
+  have h : IsIso ((D.firstOrderIdealMap hi ht).val ≫
       (modulePullbackPushforwardAdjunction D.i).unit.app D.idealI) := by
     rw [firstOrderIdealMap_comp_unit]
     infer_instance
@@ -132,7 +132,7 @@ By `firstOrderIdealMap_comp_unit`, the pushforward along `i` of the conormal map
 an isomorphism, is a composite of isomorphisms; the pushforward along a thickening is fully
 faithful, so it reflects isomorphisms. -/
 theorem isIso_conormalSheafMap_of_isIso (hi : IsFirstOrderThickening D.i)
-    (ht : IsFirstOrderThickening D.t) [IsIso (D.firstOrderIdealMap hi ht).1] :
+    (ht : IsFirstOrderThickening D.t) [IsIso (D.firstOrderIdealMap hi ht).val] :
     IsIso (Stacks.ClosedImmersion.conormalSheafMap D.comm) := by
   have := isIso_unit_app_idealSheaf D.i hi
   have : (modulePushforward D.i).Full :=
@@ -176,14 +176,14 @@ the pushforward of `c`, and the compatibility equation of Stacks 08U7 then holds
 construction. -/
 noncomputable def DeformationSolution.ofIsIso {X' : RingedSpace.{u, u}} (i : X ⟶ X')
     (f' : X' ⟶ S') (hi : IsFirstOrderThickening i) (comm : i ≫ f' = f ≫ t)
-    [hD : IsIso ((thickeningSquare ht i f' hi comm).firstOrderIdealMap hi ht).1] [IsIso c] :
+    [hD : IsIso ((thickeningSquare ht i f' hi comm).firstOrderIdealMap hi ht).val] [IsIso c] :
     DeformationSolution t ht f G c where
   X' := X'
   i := i
   f' := f'
   i_firstOrder := hi
   comm := comm
-  kernelIso := (asIso ((thickeningSquare ht i f' hi comm).firstOrderIdealMap hi ht).1).symm ≪≫
+  kernelIso := (asIso ((thickeningSquare ht i f' hi comm).firstOrderIdealMap hi ht).val).symm ≪≫
     (modulePushforward i).mapIso (asIso c)
   compatibility := by
     intro D
@@ -310,13 +310,13 @@ theorem firstOrderSurjection_comp_idealInclusion (Q : DeformationSolution t ht f
         (modulePushforward Q.i).map c ≫ Q.idealInclusion =
       Q.square.ambientIdealMap := by
   let D := Q.square
-  let g := (D.firstOrderIdealMap Q.i_firstOrder ht).1
+  let g := (D.firstOrderIdealMap Q.i_firstOrder ht).val
   have hc : g ≫ Q.kernelIso.hom = (modulePushforward Q.i).map c := Q.compatibility
   have hc' : (modulePushforward Q.i).map c ≫ Q.kernelIso.inv = g := by
     rw [← hc, Category.assoc, Iso.hom_inv_id, Category.comp_id]
-  have h1 : D.firstOrderSurjection Q.i_firstOrder ht ≫ g = D.idealMap.1 :=
-    (D.firstOrderIdealMap Q.i_firstOrder ht).2.1
-  have h2 : D.idealMap.1 ≫ kernel.ι Q.structureMap = D.ambientIdealMap := D.idealMap.2
+  have h1 : D.firstOrderSurjection Q.i_firstOrder ht ≫ g = D.idealMap.val :=
+    (D.firstOrderIdealMap Q.i_firstOrder ht).property.1
+  have h2 : D.idealMap.val ≫ kernel.ι Q.structureMap = D.ambientIdealMap := D.idealMap.property
   have e1 : (modulePushforward Q.i).map c ≫ (Q.kernelIso.inv ≫ kernel.ι Q.structureMap) =
       g ≫ kernel.ι Q.structureMap :=
     (Category.assoc _ _ _).symm.trans (congrArg (· ≫ kernel.ι Q.structureMap) hc')
@@ -388,10 +388,10 @@ compatibility equation of Stacks 08U7 it is `i_* c` followed by the inverse of t
 identification of the ideal with `𝒢`. -/
 theorem DeformationSolution.isIso_firstOrderIdealMap [IsIso c]
     (Q : DeformationSolution t ht f G c) :
-    IsIso (Q.square.firstOrderIdealMap Q.i_firstOrder ht).1 := by
-  have hc : (Q.square.firstOrderIdealMap Q.i_firstOrder ht).1 ≫ Q.kernelIso.hom =
+    IsIso (Q.square.firstOrderIdealMap Q.i_firstOrder ht).val := by
+  have hc : (Q.square.firstOrderIdealMap Q.i_firstOrder ht).val ≫ Q.kernelIso.hom =
       (modulePushforward Q.i).map c := Q.compatibility
-  have : IsIso ((Q.square.firstOrderIdealMap Q.i_firstOrder ht).1 ≫ Q.kernelIso.hom) := by
+  have : IsIso ((Q.square.firstOrderIdealMap Q.i_firstOrder ht).val ≫ Q.kernelIso.hom) := by
     rw [hc]
     infer_instance
   exact IsIso.of_isIso_comp_right _ Q.kernelIso.hom
@@ -478,12 +478,13 @@ Stacks 08KZ, the restriction of `(f')^♯` to the pulled-back ideal. -/
 theorem firstOrderSurjection_comp_firstOrderIdealMap_comp {X' : RingedSpace.{u, u}} (i : X ⟶ X')
     (f' : X' ⟶ S') (hi : IsFirstOrderThickening i) (comm : i ≫ f' = f ≫ t) :
     (thickeningSquare ht i f' hi comm).firstOrderSurjection hi ht ≫
-        ((thickeningSquare ht i f' hi comm).firstOrderIdealMap hi ht).1 ≫
+        ((thickeningSquare ht i f' hi comm).firstOrderIdealMap hi ht).val ≫
           Stacks.ClosedImmersion.idealSheafι i =
       (thickeningSquare ht i f' hi comm).ambientIdealMap :=
   (Category.assoc _ _ _).symm.trans
-    ((congrArg (· ≫ _) ((thickeningSquare ht i f' hi comm).firstOrderIdealMap hi ht).2.1).trans
-      (thickeningSquare ht i f' hi comm).idealMap.2)
+    ((congrArg (· ≫ _)
+        ((thickeningSquare ht i f' hi comm).firstOrderIdealMap hi ht).property.1).trans
+      (thickeningSquare ht i f' hi comm).idealMap.property)
 
 /-- **The first-order ideal map is invariant under isomorphism of thickenings**: if `h` is an
 isomorphism under `X` and over `S'` and the first-order ideal map of the source is invertible, so
@@ -493,11 +494,11 @@ theorem isIso_firstOrderIdealMap_of_iso {X'₁ X'₂ : RingedSpace.{u, u}} (i₁
     (i₂ : X ⟶ X'₂) (f'₂ : X'₂ ⟶ S') (hi₂ : IsFirstOrderThickening i₂)
     (comm₂ : i₂ ≫ f'₂ = f ≫ t) (h : X'₁ ⟶ X'₂) [IsIso h] (th : i₁ ≫ h = i₂)
     (bh : h ≫ f'₂ = f'₁)
-    [IsIso ((thickeningSquare ht i₁ f'₁ hi₁ comm₁).firstOrderIdealMap hi₁ ht).1] :
-    IsIso ((thickeningSquare ht i₂ f'₂ hi₂ comm₂).firstOrderIdealMap hi₂ ht).1 := by
+    [IsIso ((thickeningSquare ht i₁ f'₁ hi₁ comm₁).firstOrderIdealMap hi₁ ht).val] :
+    IsIso ((thickeningSquare ht i₂ f'₂ hi₂ comm₂).firstOrderIdealMap hi₂ ht).val := by
   subst th bh
-  set F₁ := ((thickeningSquare ht i₁ (h ≫ f'₂) hi₁ comm₁).firstOrderIdealMap hi₁ ht).1
-  set F₂ := ((thickeningSquare ht (i₁ ≫ h) f'₂ hi₂ comm₂).firstOrderIdealMap hi₂ ht).1
+  set F₁ := ((thickeningSquare ht i₁ (h ≫ f'₂) hi₁ comm₁).firstOrderIdealMap hi₁ ht).val
+  set F₂ := ((thickeningSquare ht (i₁ ≫ h) f'₂ hi₂ comm₂).firstOrderIdealMap hi₂ ht).val
   have nat := comp_structureSheafModuleHom_eq_of_ambient (ht := ht) i₁ hi₁ f'₂ h comm₁ hi₂ comm₂
     (F₁ ≫ Stacks.ClosedImmersion.idealSheafι i₁)
     (firstOrderSurjection_comp_firstOrderIdealMap_comp (ht := ht) i₁ (h ≫ f'₂) hi₁ comm₁)

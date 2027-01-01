@@ -83,9 +83,8 @@ open Stacks.ProjectiveChart TopologicalSpace Opposite
 open AlgebraicGeometry.ProjectiveSpectrum.Proj
 
 attribute [local instance] MvPolynomial.gradedAlgebra
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
+attribute [local implicit_reducible]
   Stacks.SheafOfModules.TensorSheafification.structureSheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable (R : Type u) [CommRing R] (n : ℕ)
 
@@ -94,7 +93,7 @@ def constFun (r : R)
     {W : Opens (ProjectiveSpectrum.top (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R))}
     (x : W) :
     HomogeneousLocalization.AtPrime (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R)
-      x.1.asHomogeneousIdeal.toIdeal :=
+      x.val.asHomogeneousIdeal.toIdeal :=
   HomogeneousLocalization.mk ⟨0, ⟨MvPolynomial.C r, C_mem_degree_zero R n r⟩, 1, one_mem _⟩
 
 /-- The constant fractions are multiplicative in the constant. -/
@@ -123,8 +122,8 @@ theorem constFun_mem (r : R)
     (W : Opens (ProjectiveSpectrum.top (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R))) :
     (ProjectiveSpectrum.StructureSheaf.isLocallyFraction
         (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R)).pred (constFun R n r (W := W)) :=
-  fun x => ⟨W, x.2, 𝟙 _, 0, ⟨MvPolynomial.C r, C_mem_degree_zero R n r⟩, 1,
-    fun y => Submonoid.one_mem y.1.asHomogeneousIdeal.toIdeal.primeCompl, fun _ => rfl⟩
+  fun x => ⟨W, x.property, 𝟙 _, 0, ⟨MvPolynomial.C r, C_mem_degree_zero R n r⟩, 1,
+    fun y => Submonoid.one_mem y.val.asHomogeneousIdeal.toIdeal.primeCompl, fun _ => rfl⟩
 
 /-- The constant section `C r / 1` of the structure sheaf of projective `n`-space on an open. -/
 def constSection (r : R)
@@ -236,9 +235,8 @@ open Stacks.SheafOfModules.TensorStalkRingedSpace
 open AlgebraicGeometry.ProjectiveSpectrum.Proj
 
 attribute [local instance] MvPolynomial.gradedAlgebra
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
+attribute [local implicit_reducible]
   Stacks.SheafOfModules.TensorSheafification.structureSheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable (R : Type u) [CommRing R] (n : ℕ) [IsDomain R] [UniqueFactorizationMonoid R]
   (L : (AlgebraicGeometry.Proj
@@ -273,11 +271,11 @@ theorem chartTransition_self (i : Fin (n + 1)) : chartTransition R n L i i = 1 :
 /-- **The transition units compose at the generic point.** This is the cocycle identity of
 Tag 0BXJ on the triple overlap `D₊(TᵢTⱼT_k)`, evaluated at the zero ideal. -/
 theorem chartTransition_comp_apply (i j k : Fin (n + 1)) :
-    (chartTransition R n L i j).val.1
+    (chartTransition R n L i j).val.val
         ⟨zeroPoint R n, ⟨zeroPoint_mem_basicOpen R n i, zeroPoint_mem_basicOpen R n j⟩⟩ *
-      (chartTransition R n L j k).val.1
+      (chartTransition R n L j k).val.val
         ⟨zeroPoint R n, ⟨zeroPoint_mem_basicOpen R n j, zeroPoint_mem_basicOpen R n k⟩⟩ =
-      (chartTransition R n L i k).val.1
+      (chartTransition R n L i k).val.val
         ⟨zeroPoint R n, ⟨zeroPoint_mem_basicOpen R n i, zeroPoint_mem_basicOpen R n k⟩⟩ := by
   have hVi : Proj.basicOpen (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R)
         (MvPolynomial.X i) ⊓
@@ -306,7 +304,7 @@ theorem chartTransition_comp_apply (i j k : Fin (n + 1)) :
     generatorRatioUnit_restrict_inf L hVi hVk (chartGenerator R L i) (chartGenerator R L k)]
     at hcomp
   exact congrArg
-    (fun z => z.val.1 ⟨zeroPoint R n, ⟨⟨zeroPoint_mem_basicOpen R n i,
+    (fun z => z.val.val ⟨zeroPoint R n, ⟨⟨zeroPoint_mem_basicOpen R n i,
       zeroPoint_mem_basicOpen R n j⟩, zeroPoint_mem_basicOpen R n k⟩⟩) hcomp
 
 /-- **Every transition unit is a constant times an integer power of the ratio `Tᵢ / Tⱼ`.** The
@@ -320,7 +318,7 @@ theorem exists_chartTransition_eq {i j : Fin (n + 1)} (hij : i ≠ j) :
   obtain ⟨r, hr, hra⟩ := exists_eq_sectionsChartEquiv_C_of_isUnit R n i a.isUnit
   refine ⟨e, hr.unit, hea.trans (congrArg (fun z => z * overlapRatioUnit R e i j) ?_)⟩
   refine Units.ext (Subtype.ext (funext fun x => ?_))
-  show a.val.1 ⟨x.1, x.2.1⟩ = constFun R n ((hr.unit : Rˣ) : R) x
+  change a.val.val ⟨x.val, x.property.1⟩ = constFun R n ((hr.unit : Rˣ) : R) x
   rw [hra, hr.unit_spec]
   exact sectionsChartEquiv_C_apply R n i r _
 
@@ -346,7 +344,7 @@ theorem eq_of_C_mul_X_pow_two {i j : Fin (n + 1)} (hij : i ≠ j) {p₁ q₁ p�
     (h : (C r * (X i ^ p₁ * X j ^ q₁) : MvPolynomial (Fin (n + 1)) R) =
       C t * (X i ^ p₂ * X j ^ q₂)) :
     p₁ = p₂ ∧ q₁ = q₂ ∧ r = t := by
-  simp only [X_pow_eq_monomial, ← monomial_zero', monomial_mul_monomial, one_mul, mul_one,
+  simp only [X_pow_eq_monomial, ← monomial_zero', monomial_mul_monomial, mul_one,
     zero_add, monomial_eq_monomial_iff] at h
   rcases h with ⟨he, hrt⟩ | ⟨h0, -⟩
   · refine ⟨?_, ?_, hrt⟩
@@ -363,7 +361,7 @@ theorem eq_of_C_mul_X_pow_three {i j k : Fin (n + 1)} (hij : i ≠ j) (hjk : j �
     (h : (C r * (X i ^ p₁ * X j ^ q₁ * X k ^ s₁) : MvPolynomial (Fin (n + 1)) R) =
       C t * (X i ^ p₂ * X j ^ q₂ * X k ^ s₂)) :
     p₁ = p₂ ∧ q₁ = q₂ ∧ s₁ = s₂ ∧ r = t := by
-  simp only [X_pow_eq_monomial, ← monomial_zero', monomial_mul_monomial, one_mul, mul_one,
+  simp only [X_pow_eq_monomial, ← monomial_zero', monomial_mul_monomial, mul_one,
     zero_add, monomial_eq_monomial_iff] at h
   rcases h with ⟨he, hrt⟩ | ⟨h0, -⟩
   · refine ⟨?_, ?_, ?_, hrt⟩
@@ -386,9 +384,8 @@ open Stacks.SheafOfModules.TensorStalkRingedSpace
 open AlgebraicGeometry.ProjectiveSpectrum.Proj
 
 attribute [local instance] MvPolynomial.gradedAlgebra
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
+attribute [local implicit_reducible]
   Stacks.SheafOfModules.TensorSheafification.structureSheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable (R : Type u) [CommRing R] (n : ℕ) [IsDomain R] [UniqueFactorizationMonoid R]
   (L : (AlgebraicGeometry.Proj
@@ -398,12 +395,13 @@ variable (R : Type u) [CommRing R] (n : ℕ) [IsDomain R] [UniqueFactorizationMo
     (structureSheafRing (AlgebraicGeometry.Proj
       (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R)).toRingedSpace).property L]
 
+omit [IsDomain R] [UniqueFactorizationMonoid R] in
 /-- The value at a point of a constant times the transition unit of a twist. -/
 theorem overlapConstUnit_mul_overlapRatioUnit_apply (r : Rˣ) (e : ℤ) (i j : Fin (n + 1))
     (x : ↥(Proj.basicOpen (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R)
         (MvPolynomial.X i) ⊓
       Proj.basicOpen (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R) (MvPolynomial.X j))) :
-    (overlapConstUnit R n r i j * overlapRatioUnit R e i j).val.1 x =
+    (overlapConstUnit R n r i j * overlapRatioUnit R e i j).val.val x =
       constFun R n (r : R) x * ratioFun R e i j inf_le_left inf_le_right x :=
   rfl
 
@@ -433,8 +431,8 @@ private theorem monomial_eq_of_chartTransition {i j k : Fin (n + 1)} {a b c : �
     Localization.r_iff_exists] at hval
   obtain ⟨d, hd⟩ := hval
   have hd0 : (d : MvPolynomial (Fin (n + 1)) R) ≠ 0 := fun h0 =>
-    d.2 (by rw [h0]; exact Ideal.zero_mem _)
-  simp only [Submonoid.coe_mul, SetLike.GradeZero.coe_one, one_mul, mul_one] at hd
+    d.property (by rw [h0]; exact Ideal.zero_mem _)
+  simp only [Submonoid.coe_mul, SetLike.GradeZero.coe_one, one_mul] at hd
   exact mul_left_cancel₀ hd0 (by simp only [map_mul, pow_add]; linear_combination hd)
 
 /-- **The exponents of two opposite transitions agree and their constants are inverse.** -/
@@ -497,12 +495,12 @@ theorem exists_normalizing_data (hn : 0 < n) :
       · exact ((htrip i j 0 hij hj0 hi0).1).trans (hE0 j hj0)
   have hS : S i j = (if i = 0 then 1 else S i 0) * (if j = 0 then 1 else S j 0)⁻¹ := by
     rcases eq_or_ne j 0 with rfl | hj0
-    · rw [if_pos rfl, if_neg hij, inv_one, mul_one]
-    · rw [if_neg hj0]
+    · rw [ite_eq_left rfl, ite_eq_right hij, inv_one, mul_one]
+    · rw [ite_eq_right hj0]
       rcases eq_or_ne i 0 with rfl | hi0
-      · rw [if_pos rfl, one_mul, eq_inv_iff_mul_eq_one]
+      · rw [ite_eq_left rfl, one_mul, eq_inv_iff_mul_eq_one]
         exact (hpair 0 j hij).2
-      · rw [if_neg hi0, eq_mul_inv_iff_mul_eq]
+      · rw [ite_eq_right hi0, eq_mul_inv_iff_mul_eq]
         exact (htrip i j 0 hij hj0 hi0).2.2
   rw [hES i j hij, hE, hS]
 
@@ -517,9 +515,8 @@ open Stacks.SheafOfModules.TensorStalkRingedSpace
 open AlgebraicGeometry.ProjectiveSpectrum.Proj
 
 attribute [local instance] MvPolynomial.gradedAlgebra
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
+attribute [local implicit_reducible]
   Stacks.SheafOfModules.TensorSheafification.structureSheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable (R : Type u) [CommRing R] (n : ℕ)
 
@@ -603,9 +600,8 @@ open Stacks.SheafOfModules.TensorStalkRingedSpace
 open AlgebraicGeometry.ProjectiveSpectrum.Proj
 
 attribute [local instance] MvPolynomial.gradedAlgebra
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
+attribute [local implicit_reducible]
   Stacks.SheafOfModules.TensorSheafification.structureSheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable (R : Type u) [CommRing R] [IsDomain R] [UniqueFactorizationMonoid R]
 

@@ -74,9 +74,6 @@ open AlgebraicGeometry CategoryTheory
 open AlgebraicGeometry.ProjectiveSpectrum.Proj
 
 attribute [local instance] MvPolynomial.gradedAlgebra
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-  Stacks.SheafOfModules.TensorSheafification.structureSheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 namespace Stacks.ProjectiveLine
 
@@ -180,7 +177,7 @@ def complementRestrictHom : (AlgebraicGeometry.Proj (grading k)).picardGroup →
 theorem complementRestrictHom_twistPicardHom (m : ℤ) :
     complementRestrictHom f (Stacks.PicardUFD.twistPicardHom k 1 m) =
       complementTwistClass f m := by
-  show complementTwistHom f ((Stacks.PicardUFD.twistPicardAddEquiv k 1 Nat.one_pos).symm
+  change complementTwistHom f ((Stacks.PicardUFD.twistPicardAddEquiv k 1 Nat.one_pos).symm
     (Stacks.PicardUFD.twistPicardHom k 1 m)) = _
   rw [← Stacks.PicardUFD.twistPicardAddEquiv_apply k 1 Nat.one_pos m, AddEquiv.symm_apply_apply]
   rfl
@@ -215,7 +212,7 @@ theorem nsmul_degree_eq_zero {d : ℕ} (hf : f ∈ grading k d)
     (c : (Proj.basicOpen (grading k) f).toScheme.picardGroup) : d • c = 0 := by
   obtain ⟨m, rfl⟩ := surjective_complementTwistClass f c
   have h2 : d • complementTwistClass f m = complementTwistClass f (m * d) := by
-    show d • complementTwistHom f m = complementTwistHom f (m * d)
+    change d • complementTwistHom f m = complementTwistHom f (m * d)
     rw [← map_nsmul]
     congr 1
     ring
@@ -292,7 +289,7 @@ theorem dvd_of_complementTwistClass_natCast_eq_zero {d m : ℕ} {f : MvPolynomia
     have hhne : hh ≠ 0 := by
       rintro rfl
       exact mul_ne_zero (pow_ne_zero m
-        (MvPolynomial.X_prime (R := k) (i := (0 : Fin 2))).irreducible.ne_zero)
+        (MvPolynomial.prime_X (R := k) (i := (0 : Fin 2))).irreducible.ne_zero)
         (pow_ne_zero N0 hirr.ne_zero) (zero_dvd_iff.mp hN0)
     have hhhom : hh.IsHomogeneous (n * d + m) := by
       rwa [show (((n * d : ℕ) : ℤ) + (m : ℤ)) = ((n * d + m : ℕ) : ℤ) by push_cast; ring,

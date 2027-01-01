@@ -147,20 +147,20 @@ public theorem restr_transport (p : ℕ) (V : X'.Opens)
     {s : CechCochains.OrdIndex (I := Fin c) p}
     {t : CechCochains.OrdIndex (I := Fin c) (p + 1)}
     (hst : CechCochains.inter
-        (fun i => V ⊓ X'.basicOpen (g.appTop (f i))) t.1 ≤
-      CechCochains.inter (fun i => V ⊓ X'.basicOpen (g.appTop (f i))) s.1)
-    (hst' : CechCochains.inter (fun i => (g ''ᵁ V) ⊓ X.basicOpen (f i)) t.1 ≤
-      CechCochains.inter (fun i => (g ''ᵁ V) ⊓ X.basicOpen (f i)) s.1)
-    (y : Γ(F, CechCochains.inter (fun i => (g ''ᵁ V) ⊓ X.basicOpen (f i)) s.1)) :
+        (fun i => V ⊓ X'.basicOpen (g.appTop (f i))) t.val ≤
+      CechCochains.inter (fun i => V ⊓ X'.basicOpen (g.appTop (f i))) s.val)
+    (hst' : CechCochains.inter (fun i => (g ''ᵁ V) ⊓ X.basicOpen (f i)) t.val ≤
+      CechCochains.inter (fun i => (g ''ᵁ V) ⊓ X.basicOpen (f i)) s.val)
+    (y : Γ(F, CechCochains.inter (fun i => (g ''ᵁ V) ⊓ X.basicOpen (f i)) s.val)) :
     CechCochains.restr
         (Scheme.Modules.presheaf ((Scheme.Modules.restrictFunctor g).obj F)) hst
         (F.presheaf.map (eqToHom (inter_image f g V p s)).op y) =
       F.presheaf.map (eqToHom (inter_image f g V (p + 1) t)).op
         (CechCochains.restr (Scheme.Modules.presheaf F) hst' y) := by
   have himg : g ''ᵁ (CechCochains.inter
-        (fun i => V ⊓ X'.basicOpen (g.appTop (f i))) t.1) ≤
+        (fun i => V ⊓ X'.basicOpen (g.appTop (f i))) t.val) ≤
       g ''ᵁ (CechCochains.inter
-        (fun i => V ⊓ X'.basicOpen (g.appTop (f i))) s.1) := by
+        (fun i => V ⊓ X'.basicOpen (g.appTop (f i))) s.val) := by
     rw [inter_image, inter_image]
     exact hst'
   refine Eq.trans (restr_eq ((Scheme.Modules.restrictFunctor g).obj F) hst _) ?_
@@ -192,9 +192,9 @@ public theorem ordD_transport (p : ℕ) (V : X'.Opens)
   refine Eq.trans ?_ (map_zsmul_apply F (eqToHom (inter_image f g V (p + 1) t)) _ _).symm
   refine zsmul_congr F _ ?_
   let s : CechCochains.OrdIndex (I := Fin c) p :=
-    ⟨t.1 ∘ j.succAbove, CechCochains.strictMono_omit t.2 j⟩
-  have h := CechCochains.inter_le_omit (fun i => V ⊓ X'.basicOpen (g.appTop (f i))) t.1 j
-  have h' := CechCochains.inter_le_omit (fun i => (g ''ᵁ V) ⊓ X.basicOpen (f i)) t.1 j
+    ⟨t.val ∘ j.succAbove, CechCochains.strictMono_omit t.property j⟩
+  have h := CechCochains.inter_le_omit (fun i => V ⊓ X'.basicOpen (g.appTop (f i))) t.val j
+  have h' := CechCochains.inter_le_omit (fun i => (g ''ᵁ V) ⊓ X.basicOpen (f i)) t.val j
   exact (restr_congr _ h (hcc s)).trans (restr_transport f g p V (s := s) (t := t) h h' (cc s))
 
 /-- **The augmentation of the restricted complex is the restriction map.** -/
@@ -203,10 +203,10 @@ public theorem restrictSectionsIso_differential_zero (V : X'.Opens)
     restrictSectionsIso f g D 0 V (((restrictComplex f g D).d 0 1).app V x) s =
       (Scheme.Modules.presheaf ((Scheme.Modules.restrictFunctor g).obj F)).map
         (homOfLE (show CechCochains.inter
-            (fun i => V ⊓ X'.basicOpen (g.appTop (f i))) s.1 ≤ V from
+            (fun i => V ⊓ X'.basicOpen (g.appTop (f i))) s.val ≤ V from
           (iInf_le _ (0 : Fin 1)).trans inf_le_left)).op
         ((restrictZeroIso f g D).hom.app V x) := by
-  have h0 : CechCochains.inter (fun i => V ⊓ X'.basicOpen (g.appTop (f i))) s.1 ≤ V :=
+  have h0 : CechCochains.inter (fun i => V ⊓ X'.basicOpen (g.appTop (f i))) s.val ≤ V :=
     (iInf_le _ (0 : Fin 1)).trans inf_le_left
   refine Eq.trans (restrictSectionsIso_eq f g D 0 V _ s) ?_
   refine Eq.trans (map_congr F (eqToHom (inter_image f g V 0 s))

@@ -60,7 +60,7 @@ theorem exists_finite_affineOpen_cover (X : Scheme.{u}) [CompactSpace X] :
   obtain ⟨s, hs, hu⟩ :=
     AlgebraicGeometry.isCompact_and_isOpen_iff_finite_and_eq_biUnion_affineOpens
       (X := X) (U := (Set.univ : Set X)) |>.mp ⟨isCompact_univ, isOpen_univ⟩
-  refine ⟨{U : X.affineOpens // U ∈ s}, hs.to_subtype, fun a ↦ a.1.1, fun a ↦ a.1.2,
+  refine ⟨{U : X.affineOpens // U ∈ s}, hs.to_subtype, fun a ↦ a.val.val, fun a ↦ a.val.property,
     fun x ↦ ?_⟩
   obtain ⟨U, hU, hxU⟩ := Set.mem_iUnion₂.mp (hu ▸ Set.mem_univ x)
   exact ⟨⟨U, hU⟩, hxU⟩

@@ -61,7 +61,7 @@ public def isLimitOpensInfPullbackCone {U V W : S.Opens} (f : U ⟶ W) (g : V �
 /-- The intersection of two open subschemes is their fibre product in the small étale site. -/
 public def isLimitMapOpensInfPullbackCone {U V W : S.Opens} (f : U ⟶ W) (g : V ⟶ W) :
     IsLimit ((opensToEtale S).mapCone (opensInfPullbackCone f g)) := by
-  refine (PullbackCone.isLimitMapConeEquiv (opensInfPullbackCone f g) (opensToEtale S)).2 ?_
+  refine (PullbackCone.isLimitMapConeEquiv (opensInfPullbackCone f g) (opensToEtale S)).invFun ?_
   refine PullbackCone.IsLimit.mk _ (fun s => homToOpensToEtale s.pt (U ⊓ V) ?_)
     (fun _ => Subsingleton.elim _ _) (fun _ => Subsingleton.elim _ _)
     (fun _ _ _ _ => Subsingleton.elim _ _)

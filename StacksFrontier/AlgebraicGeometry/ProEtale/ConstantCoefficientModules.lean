@@ -43,6 +43,8 @@ functor `Stacks.ConstantRingModules.sheafificationFunctor`, so that it is sheafi
 nose. The slice compatibility is `Stacks.ConstantRingModules.sheafificationFunctorOverIso`.
 -/
 
+attribute [local instance] AlgebraicGeometry.ProEtale.constantCoefficientRingMap_isLocallyInjective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite

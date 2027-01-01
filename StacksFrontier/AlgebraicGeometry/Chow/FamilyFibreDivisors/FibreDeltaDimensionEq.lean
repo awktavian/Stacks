@@ -105,7 +105,7 @@ theorem schemeDeltaDimension_infinityFiber_eq_add_neg_one [IsIntegral W.subschem
 delta-dimension `k`.** -/
 theorem schemeDeltaDimension_zeroFiber_eq [IsIntegral W.subscheme] {k : ℤ}
     (hDim : ∀ ξ : genericPoints W.subscheme,
-      relativeDimension C.dimensionFunction (familyBase f W) ξ.1 = k + 1)
+      relativeDimension C.dimensionFunction (familyBase f W) ξ.val = k + 1)
     (h₀ : ¬ Set.range W.subschemeι ⊆ Set.range (zeroSection f))
     (hne : Nonempty (zeroFiber f W).subscheme) :
     schemeDeltaDimension C ((zeroFiber f W).subschemeι ≫ f) = (k : EInt) := by
@@ -121,7 +121,7 @@ theorem schemeDeltaDimension_zeroFiber_eq [IsIntegral W.subscheme] {k : ℤ}
 of delta-dimension `k`.** -/
 theorem schemeDeltaDimension_infinityFiber_eq [IsIntegral W.subscheme] {k : ℤ}
     (hDim : ∀ ξ : genericPoints W.subscheme,
-      relativeDimension C.dimensionFunction (familyBase f W) ξ.1 = k + 1)
+      relativeDimension C.dimensionFunction (familyBase f W) ξ.val = k + 1)
     (hInf : ¬ Set.range W.subschemeι ⊆ Set.range (infinitySection f))
     (hne : Nonempty (infinityFiber f W).subscheme) :
     schemeDeltaDimension C ((infinityFiber f W).subschemeι ≫ f) = (k : EInt) := by
@@ -138,13 +138,13 @@ private theorem relativeDimension_genericPoints_eq_of_schemeDeltaDimension_famil
     [IsIntegral W.subscheme] {k : ℤ}
     (h : schemeDeltaDimension C (familyBase f W) + (-1 : ℤ) = (k : EInt)) :
     ∀ ξ : genericPoints W.subscheme,
-      relativeDimension C.dimensionFunction (familyBase f W) ξ.1 = k + 1 := by
+      relativeDimension C.dimensionFunction (familyBase f W) ξ.val = k + 1 := by
   rintro ⟨x, hx⟩
   rw [genericPoints_eq_singleton, Set.mem_singleton_iff] at hx
   subst hx
   rw [schemeDeltaDimension_eq_genericPoint C (familyBase f W), ← coe_add_coe_eq_coe_add] at h
   have h2 := WithBotTop.coe_injective h
-  show relativeDimension C.dimensionFunction (familyBase f W) (genericPoint W.subscheme) = k + 1
+  change relativeDimension C.dimensionFunction (familyBase f W) (genericPoint W.subscheme) = k + 1
   omega
 
 /-- **A zero fibre of delta-dimension `k` forces relative dimension `k + 1`.** For an integral
@@ -155,7 +155,7 @@ theorem relativeDimension_genericPoints_eq_of_schemeDeltaDimension_zeroFiber_eq
     (h₀ : ¬ Set.range W.subschemeι ⊆ Set.range (zeroSection f))
     (hk : schemeDeltaDimension C ((zeroFiber f W).subschemeι ≫ f) = (k : EInt)) :
     ∀ ξ : genericPoints W.subscheme,
-      relativeDimension C.dimensionFunction (familyBase f W) ξ.1 = k + 1 := by
+      relativeDimension C.dimensionFunction (familyBase f W) ξ.val = k + 1 := by
   have hne : Nonempty (irreducibleComponents (zeroDivisor f W).subscheme) := by
     refine nonempty_irreducibleComponents_of_schemeDeltaDimension_ne_bot C
       ((zeroDivisor f W).subschemeι ≫ familyBase f W) ?_
@@ -172,7 +172,7 @@ theorem relativeDimension_genericPoints_eq_of_schemeDeltaDimension_infinityFiber
     (hInf : ¬ Set.range W.subschemeι ⊆ Set.range (infinitySection f))
     (hk : schemeDeltaDimension C ((infinityFiber f W).subschemeι ≫ f) = (k : EInt)) :
     ∀ ξ : genericPoints W.subscheme,
-      relativeDimension C.dimensionFunction (familyBase f W) ξ.1 = k + 1 := by
+      relativeDimension C.dimensionFunction (familyBase f W) ξ.val = k + 1 := by
   have hne : Nonempty (irreducibleComponents (infinityDivisor f W).subscheme) := by
     refine nonempty_irreducibleComponents_of_schemeDeltaDimension_ne_bot C
       ((infinityDivisor f W).subschemeι ≫ familyBase f W) ?_

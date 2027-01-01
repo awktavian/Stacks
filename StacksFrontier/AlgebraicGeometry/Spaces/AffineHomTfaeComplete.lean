@@ -216,12 +216,12 @@ theorem isAffineHom_of_zariskiCover_isAffineHom
     fun y _ => Set.mem_iUnion.2 (exists_mem_range_snd_of_zariskiCover B S hS hU g y)
   have hσcov : ∀ y : (BigFppfOver.toScheme B S hS).obj
       ((BigAffineFppf.inclusion B S hS).obj Z), ∃ i : {i // i ∈ σ},
-      y ∈ Set.range ((BigFppfOver.toScheme B S hS).map ((hU.1 i.1).2.rep.snd g)) := by
+      y ∈ Set.range ((BigFppfOver.toScheme B S hS).map ((hU.1 i.val).2.rep.snd g)) := by
     intro y
     obtain ⟨i, hi, hy⟩ := Set.mem_iUnion₂.1 (hσ (Set.mem_univ y))
     exact ⟨⟨i, hi⟩, hy⟩
   have hcontains : ∀ (Z' : Scheme.{u}) (k : ∀ i : {i // i ∈ σ},
-      (BigFppfOver.toScheme B S hS).obj (W i.1) ⟶ Z'),
+      (BigFppfOver.toScheme B S hS).obj (W i.val) ⟶ Z'),
       (∀ i, _root_.AlgebraicGeometry.IsOpenImmersion (k i)) →
       (∀ z : Z', ∃ i, z ∈ Set.range (k i)) → B.Contains Z' := by
     intro Z' k hk hkcov
@@ -230,14 +230,14 @@ theorem isAffineHom_of_zariskiCover_isAffineHom
     · have := hk
       exact B.contains_of_openCover
         (lt_of_lt_of_le (Cardinal.lt_aleph0_of_finite _) B.aleph0_lt_cutoff_cof.le)
-        k hkcov fun i => (W i.1).left.property
+        k hkcov fun i => (W i.val).left.property
   obtain ⟨Y₀, e, P, hP, hQP⟩ := exists_representing_over_of_openCover B S hS
     isZariskiLocalAtTarget_isAffineHom
     (BigFppfOver.isSheaf_pullback_yoneda_obj f g hX.isSheaf hY.isSheaf)
     (Limits.pullback.snd f g)
-    (V := fun i : {i // i ∈ σ} => (hU.1 i.1).2.rep.pullback g) (W := fun i => W i.1)
-    (u := fun i => (hU.1 i.1).2.rep.snd g) (p := fun i => p i.1) (q := fun i => q i.1)
-    (fun i => hu i.1) hσcov (fun i => hpb i.1) (fun i => hQp i.1) hcontains
+    (V := fun i : {i // i ∈ σ} => (hU.1 i.val).2.rep.pullback g) (W := fun i => W i.val)
+    (u := fun i => (hU.1 i.val).2.rep.snd g) (p := fun i => p i.val) (q := fun i => q i.val)
+    (fun i => hu i.val) hσcov (fun i => hpb i.val) (fun i => hQp i.val) hcontains
   have := hQP
   exact ⟨⟨Y₀, isAffine_of_isAffineHom ((BigFppfOver.toScheme B S hS).map P)⟩,
     e.inv ≫ Limits.pullback.fst f g, P,

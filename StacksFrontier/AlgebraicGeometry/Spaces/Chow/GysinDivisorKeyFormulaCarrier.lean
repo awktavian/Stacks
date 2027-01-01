@@ -95,7 +95,7 @@ theorem isRationallyEquivalentToZeroWithinCanonical_keyFormula_tensorUnit
           (canonicalDivisorCycleAt D sX hX hint
             (𝟙_ (Modules.{u, u} D.site D.base D.base_mem X hX.1))
             (isInvertibleModule_tensorUnit hX) τ hτ hn))
-      (subspacePointSet D.site D.base D.base_mem X (vanishingLocus D sX hX L σ).1) := by
+      (subspacePointSet D.site D.base D.base_mem X (vanishingLocus D sX hX L σ).val) := by
   have hsr := isRegularMeromorphicSection_of_ne_zero_of_isGood D sX hX hint L hL
     (globalSectionMeromorphic_ne_zero_of_isInvertibleSheaf D sX hX L hL hσ)
   have hcov : ∀ W : PrimeDivisor D.site D.base D.base_mem X,
@@ -122,10 +122,10 @@ theorem isRationallyEquivalentToZeroWithinCanonical_keyFormula_tensorUnit
     (globalSectionMeromorphic D.site D.base D.base_mem hX.1 L σ) _
     (𝟙_ (Modules.{u, u} D.site D.base D.base_mem X hX.1)) (isInvertibleModule_tensorUnit hX) τ
     hτ hn Subtype.val hfin _ _ Subtype.val_injective hcov
-    (fun i => (i.1).subspace ≤ (vanishingLocus D sX hX L σ).1)
+    (fun i => (i.val).subspace ≤ (vanishingLocus D sX hX L σ).val)
     (fun i hi => canonicalGenericRatio_globalSectionMeromorphic_sectionGeneratorUnit D sX hX hint
-      L hL σ i.1 hi)
-    (subspacePointSet D.site D.base D.base_mem X (vanishingLocus D sX hX L σ).1)
+      L hL σ i.val hi)
+    (subspacePointSet D.site D.base D.base_mem X (vanishingLocus D sX hX L σ).val)
     fun _ hi => subspacePointSet_mono_of_le D hi
 
 include hint hσ in
@@ -141,7 +141,7 @@ theorem isRationallyEquivalentToZeroWithinCanonical_firstChernCapCycleMap_genera
     IsRationallyEquivalentToZeroWithinCanonical.{u + 1} D sX hX k
       (firstChernCapCycleMap D sX hX k
         (generatorChernRule D sX hX hint L hL hn (sectionGeneratorUnit D sX hX hint L hL σ)) d)
-      (subspacePointSet D.site D.base D.base_mem X (vanishingLocus D sX hX L σ).1) := by
+      (subspacePointSet D.site D.base D.base_mem X (vanishingLocus D sX hX L σ).val) := by
   obtain ⟨g, hg, hcoe⟩ := hd
   rw [show d = canonicalPrincipalDivisorCycleAt D sX hX hint hg.unit hn from Subtype.ext hcoe]
   obtain ⟨τ₁, τ₂, hτ₁, hτ₂, heq⟩ :=

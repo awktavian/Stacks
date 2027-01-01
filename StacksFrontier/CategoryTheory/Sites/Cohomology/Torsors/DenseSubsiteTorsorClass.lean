@@ -57,15 +57,15 @@ on `D` restricts along `G` to a torsor under the restriction of `H`: its section
 the sections of `P` over `G U`. -/
 def AbelianTorsor.restrict {H : Sheaf K AddCommGrpCat.{t}} (P : AbelianTorsor H) :
     AbelianTorsor ((G.sheafPushforwardContinuous AddCommGrpCat.{t} J K).obj H) :=
-  ⟨{ presheaf := G.op ⋙ P.1.presheaf
-     isSheaf := G.op_comp_isSheaf_of_isSheaf J K P.1.presheaf P.1.isSheaf
-     act := fun U g s => P.1.act (G.op.obj U) g s
-     one_act := fun U s => P.1.one_act (G.op.obj U) s
-     mul_act := fun U g h s => P.1.mul_act (G.op.obj U) g h s
-     naturality := fun f g s => P.1.naturality (G.op.map f) g s
-     simplyTransitive := fun U h s t => P.1.simplyTransitive (G.op.obj U) h s t },
+  ⟨{ presheaf := G.op ⋙ P.val.presheaf
+     isSheaf := G.op_comp_isSheaf_of_isSheaf J K P.val.presheaf P.val.isSheaf
+     act := fun U g s => P.val.act (G.op.obj U) g s
+     one_act := fun U s => P.val.one_act (G.op.obj U) s
+     mul_act := fun U g h s => P.val.mul_act (G.op.obj U) g h s
+     naturality := fun f g s => P.val.naturality (G.op.map f) g s
+     simplyTransitive := fun U h s t => P.val.simplyTransitive (G.op.obj U) h s t },
     fun U => by
-      obtain ⟨S, hS, hne⟩ := P.2 (G.obj U)
+      obtain ⟨S, hS, hne⟩ := P.property (G.obj U)
       exact ⟨S.functorPullback G, G.cover_lift J K hS, fun V f hf => hne hf⟩⟩
 
 end Stacks.Cohomology.Torsors

@@ -105,7 +105,7 @@ public theorem eq_zero_of_isZero_piece_one_of_generated (hgen : IsGeneratedInDeg
   have htop : (⊤ : Subalgebra (A.grading U 0) (A.sectionRing U)) ≤ ⊥ := hgen U hU ▸ hbot
   obtain ⟨r, hr⟩ :=
     Algebra.mem_bot.1 (htop (Algebra.mem_top (x := DirectSum.of (A.sectionPieces U) n x)))
-  obtain ⟨z, hz⟩ := AddMonoidHom.mem_range.1 r.2
+  obtain ⟨z, hz⟩ := AddMonoidHom.mem_range.1 r.property
   have key : (DirectSum.of (A.sectionPieces U) 0) z = (DirectSum.of (A.sectionPieces U) n) x :=
     hz.trans hr
   have hcomp := DFunLike.congr_fun key n

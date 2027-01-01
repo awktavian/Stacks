@@ -347,7 +347,7 @@ theorem isPerfect_of_forall_isPerfect_mapDerivedCategory
   -- The objects `v_i W` over which a local model of `K_i` exists cover the final object.
   have hcov : X.J.CoversTop
       (fun p : Σ i, {W : (Y i).C // (Y i).HasStrictlyPerfectQuasiIso (K i) W} =>
-        (v p.1).obj p.2.1) := by
+        (v p.1).obj p.2.val) := by
     intro U
     apply X.J.transitive (hTop U)
     rintro V g ⟨⟨i, W⟩, ⟨k⟩⟩

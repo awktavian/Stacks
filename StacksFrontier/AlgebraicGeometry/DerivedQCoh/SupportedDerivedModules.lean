@@ -118,7 +118,7 @@ private def stalkDerivedRestrictIso (U : X.Opens) (n : ℤ) (E : DerivedCategory
         (((DerivedCategory.homologyFunctor U.toScheme.Modules n).obj
           ((Scheme.Modules.restrictFunctor U.ι).mapDerivedCategory.obj E)).val.presheaf) y ≅
       TopCat.Presheaf.stalk (X := X)
-        (((DerivedCategory.homologyFunctor X.Modules n).obj E).val.presheaf) y.1 :=
+        (((DerivedCategory.homologyFunctor X.Modules n).obj E).val.presheaf) y.val :=
   (TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} y).mapIso
       ((toAb (resRing U X.ringCatSheaf)).mapIso
         (((Scheme.Modules.restrictFunctor U.ι).mapDerivedCategoryHomologyIso n).app E ≪≫
@@ -133,7 +133,7 @@ theorem cohomologySupportedOn_derivedRestrict (U : X.Opens) (T : Set X)
     (E : DerivedCategory X.Modules) (hE : CohomologySupportedOn X.ringCatSheaf T E) :
     CohomologySupportedOn U.toScheme.ringCatSheaf (Subtype.val ⁻¹' T)
       ((Scheme.Modules.restrictFunctor U.ι).mapDerivedCategory.obj E) :=
-  fun n y hy => (hE n y.1 hy).of_iso (stalkDerivedRestrictIso U n E y)
+  fun n y hy => (hE n y.val hy).of_iso (stalkDerivedRestrictIso U n E y)
 
 /-- **Cohomological support is local on the base.** If a family of opens covers `X` and the
 restriction of `E` to each member is supported on the preimage of `T`, then `E` is supported on
@@ -230,11 +230,12 @@ private theorem isZero_derivedRestrict_of_supported (T : Set X) (V : X.Opens)
     IsZero ((Scheme.Modules.restrictFunctor V.ι).mapDerivedCategory.obj E) := by
   refine isZero_derived_of_homology_isZero _ fun n => ?_
   exact isZero_sheafOfModules_of_stalk_isZero (resRing V X.ringCatSheaf) _
-    fun y => cohomologySupportedOn_derivedRestrict V T E hE n y (hV y.2)
+    fun y => cohomologySupportedOn_derivedRestrict V T E hE n y (hV y.property)
 
 /-- **An object whose cohomology is supported on `T` restricts to zero on an open subscheme
 disjoint from `T`.** -/
-public alias isZero_derivedRestrict_of_cohomologySupportedOn_of_subset_compl := isZero_derivedRestrict_of_supported
+public alias isZero_derivedRestrict_of_cohomologySupportedOn_of_subset_compl :=
+  isZero_derivedRestrict_of_supported
 
 /-- **An object restricting to zero on an open subscheme is supported on its complement.** -/
 public theorem cohomologySupportedOn_compl_opens_of_isZero_derivedRestrict (U : X.Opens)

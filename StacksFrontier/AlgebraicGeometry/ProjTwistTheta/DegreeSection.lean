@@ -85,9 +85,8 @@ open Stacks.AlgebraicGeometry.ProjTwistSections Stacks.AlgebraicGeometry.ProjTwi
 
 namespace Stacks.AlgebraicGeometry.ProjTwistTheta
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
+attribute [local implicit_reducible] AlgebraicGeometry.Proj
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 universe u w w'
 
@@ -105,7 +104,7 @@ public theorem twistPushforwardMap_degreeSection_val (ψ : 𝒜 →+*ᵍ ℬ) (n
     (z : ↑((mapDomain 𝒜 ℬ ψ).ι ''ᵁ
       (mapHom 𝒜 ℬ ψ ⁻¹ᵁ (⊤ : (AlgebraicGeometry.Proj 𝒜).Opens)))) :
     (((twistPushforwardMap 𝒜 ℬ ψ (n : ℤ)).val.app (.op ⊤)).hom'
-        (degreeSection 𝒜 n a)).1 z =
+        (degreeSection 𝒜 n a)).val z =
       LocalizedModule.mk ((ψ a : B)) 1 := by
   have hone : (ψ (1 : A)) = 1 := map_one ψ
   have hs : (1 : A) ∉ (basePoint 𝒜 ℬ ψ (liftPt 𝒜 ℬ ψ z)).asHomogeneousIdeal.toIdeal :=
@@ -136,9 +135,9 @@ public theorem restrictUnit_degreeSection_val (ψ : 𝒜 →+*ᵍ ℬ) (n : ℕ)
       (mapHom 𝒜 ℬ ψ ⁻¹ᵁ (⊤ : (AlgebraicGeometry.Proj 𝒜).Opens)))) :
     ((((Scheme.Modules.restrictAdjunction (mapDomain 𝒜 ℬ ψ).ι).unit.app
           (twistingSheaf ℬ (n : ℤ))).val.app (.op ⊤)).hom'
-        (degreeSection ℬ n b)).1 z =
+        (degreeSection ℬ n b)).val z =
       LocalizedModule.mk ((b : B)) 1 :=
-  degreeSection_apply ℬ n b ⟨z.1, trivial⟩
+  degreeSection_apply ℬ n b ⟨z.val, trivial⟩
 
 /-- The adjoint form of the comparison map on the `n`-th twist carries the global section of
 `O(n)` on `Proj A` attached to a homogeneous element `a` of degree `n` to the restriction, to
@@ -150,10 +149,10 @@ public theorem twistPushforwardMap_degreeSection (ψ : 𝒜 →+*ᵍ ℬ) (n : �
     ((twistPushforwardMap 𝒜 ℬ ψ (n : ℤ)).val.app (.op ⊤)).hom' (degreeSection 𝒜 n a) =
       (((Scheme.Modules.restrictAdjunction (mapDomain 𝒜 ℬ ψ).ι).unit.app
           (twistingSheaf ℬ (n : ℤ))).val.app (.op ⊤)).hom'
-        (degreeSection ℬ n ⟨ψ a, ψ.map_mem a.2⟩) :=
+        (degreeSection ℬ n ⟨ψ a, ψ.map_mem a.property⟩) :=
   Subtype.ext (funext fun z =>
     (twistPushforwardMap_degreeSection_val 𝒜 ℬ ψ n a z).trans
-      (restrictUnit_degreeSection_val 𝒜 ℬ ψ n ⟨ψ a, ψ.map_mem a.2⟩ z).symm)
+      (restrictUnit_degreeSection_val 𝒜 ℬ ψ n ⟨ψ a, ψ.map_mem a.property⟩ z).symm)
 
 /-! ### The two adjunction coherences -/
 
@@ -229,7 +228,7 @@ public theorem twistMap_degreeSection (ψ : 𝒜 →+*ᵍ ℬ) (n : ℕ) (a : �
           (degreeSection 𝒜 n a)) =
     ((Scheme.Modules.pullbackPushforwardAdjunction (mapDomain 𝒜 ℬ ψ).ι).unit.app
       (twistingSheaf ℬ (n : ℤ))).val.app (.op ⊤)
-        (degreeSection ℬ n ⟨ψ a, ψ.map_mem a.2⟩) := by
+        (degreeSection ℬ n ⟨ψ a, ψ.map_mem a.property⟩) := by
   refine Eq.trans (hom_app_top_congr (unit_comp_map_twistMap 𝒜 ℬ ψ (n : ℤ)) _) ?_
   refine Eq.trans (congrArg
     (((Scheme.Modules.restrictFunctorIsoPullback (mapDomain 𝒜 ℬ ψ).ι).hom.app

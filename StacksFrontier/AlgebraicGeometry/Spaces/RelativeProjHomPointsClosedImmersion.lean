@@ -139,14 +139,14 @@ the representing objects of Stacks 084B (2), over `T`.  Here `r_ψ` is the every
 morphism `AlgebraicGeometry.Space.RelativeProjHomPoints.totalHom` of the case `U(ψ) = Q`. -/
 def totalHomFibreMap : dQ.fibre T f ⟶ dP.fibre T f :=
   (dP.pointEquivOver T f (dQ.fibreHom T f)
-    ⟨dQ.fibreToSpace T f ≫ hψ.totalHom htop, hψ.fibreToSpace_comp_totalHom_comp htop T f⟩).1
+    ⟨dQ.fibreToSpace T f ≫ hψ.totalHom htop, hψ.fibreToSpace_comp_totalHom_comp htop T f⟩).val
 
 /-- The fibre of `r_ψ` is a morphism over `T`. -/
 @[reassoc]
 theorem totalHomFibreMap_comp_fibreHom :
     hψ.totalHomFibreMap htop T f ≫ dP.fibreHom T f = dQ.fibreHom T f :=
   (dP.pointEquivOver T f (dQ.fibreHom T f)
-    ⟨dQ.fibreToSpace T f ≫ hψ.totalHom htop, hψ.fibreToSpace_comp_totalHom_comp htop T f⟩).2
+    ⟨dQ.fibreToSpace T f ≫ hψ.totalHom htop, hψ.fibreToSpace_comp_totalHom_comp htop T f⟩).property
 
 /-- The fibre square of `r_ψ` commutes. -/
 @[reassoc]

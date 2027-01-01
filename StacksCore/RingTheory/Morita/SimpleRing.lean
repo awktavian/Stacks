@@ -5,22 +5,23 @@ public import Mathlib.CategoryTheory.Adjunction.Limits
 public import Mathlib.LinearAlgebra.Basis.VectorSpace
 public import Mathlib.RingTheory.Morita.Matrix
 public import Mathlib.RingTheory.SimpleModule.WedderburnArtin
+public import Mathlib.RingTheory.SimpleRing.DivisionRing
 public import StacksCore.LinearAlgebra.Dimension.Finite
-public import Mathlib.CategoryTheory.Limits.Preserves.Basic
-public import StacksCore.RingTheory.SimpleRing.DivisionRing
 
 /-!
 ## Simple modules over simple rings
 
 ## Main results
 
-* `linearEquiv_of_isSimpleModule_over_simple_ring`: any two simple modules over an Artinian
-  simple ring are isomorphic.
 * `directSum_simple_module_over_simple_ring`: any module over an Artinian simple ring is
   isomorphic to a direct sum of copies of a simple module.
 * `linearEquiv_iff_finrank_eq_over_simple_ring`: two finite modules over a finite simple algebra
   `A` over a field `k` are isomorphic as `A`-modules if and only if they have the same dimension
   over `k`.
+
+That any two simple modules over an Artinian simple ring are isomorphic (the uniqueness in
+Stacks 074E (1)) is Mathlib's `IsSimpleRing.nonempty_linearEquiv_of_isSimpleModule`; the tag is
+registered on it in `StacksCore.RingTheory.SimpleModule.WedderburnArtin`.
 -/
 
 @[expose] public section
@@ -34,22 +35,6 @@ section simple
 variable (k : Type u) (A : Type v) [Field k] [Ring A] [Algebra k A]
     [IsSimpleRing A] [Module.Finite k A]
 
-@[stacks 074E "(1)"]
-lemma linearEquiv_of_isSimpleModule_over_simple_ring [IsArtinianRing A] (M N : Type w)
-    [AddCommGroup M] [AddCommGroup N] [Module A M] [Module A N] [IsSimpleModule A M]
-    [IsSimpleModule A N] : Nonempty (M ≃ₗ[A] N) := by
-  obtain ⟨n, hn, D, _, ⟨iso₁⟩⟩ := IsSimpleRing.exists_ringEquiv_matrix_divisionRing A
-  let e₂ : ModuleCat A ≌ ModuleCat D :=
-    (ModuleCat.restrictScalarsEquivalenceOfRingEquiv iso₁.symm).trans <|
-    ModuleCat.matrixEquivalence D 0|>.symm
-  have := IsSimpleModule.functor A D e₂ (ModuleCat.of A M)
-  have := IsSimpleModule.functor A D e₂ (ModuleCat.of A N)
-  have iso₂ := division_ring_exists_unique_isSimpleModule D
-    (e₂.functor.obj (ModuleCat.of A M))|>.some.trans (division_ring_exists_unique_isSimpleModule D
-    (e₂.functor.obj (ModuleCat.of A N))|>.some.symm)
-  exact ⟨e₂.unitIso.app _ ≪≫ (e₂.inverse.mapIso <| iso₂.toModuleIso) ≪≫
-    (e₂.unitIso.app _).symm|>.toLinearEquiv⟩
-
 @[stacks 074E "(2)"]
 lemma directSum_simple_module_over_simple_ring [IsArtinianRing A] (M : Type v) [AddCommGroup M]
     [Module A M] : ∃ (S : Type v) (_ : AddCommGroup S) (_ : Module A S) (_ : IsSimpleModule A S)
@@ -61,7 +46,7 @@ lemma directSum_simple_module_over_simple_ring [IsArtinianRing A] (M : Type v) [
     ModuleCat.restrictScalarsEquivalenceOfRingEquiv iso₁.symm
   let e := e₂.trans e₁.symm
   let S := e.inverse.obj (ModuleCat.of D D)
-  have : IsSimpleModule A S := IsSimpleModule.functor _ _ e.symm (ModuleCat.of D D)
+  have : IsSimpleModule A S := IsSimpleModule.obj_of_isEquivalence e.inverse (ModuleCat.of D D)
   obtain ⟨b, hb⟩ : Module.Free D (e.functor.obj (ModuleCat.of A M)) := inferInstance
   refine ⟨S, inferInstance, inferInstance, inferInstance, b, ⟨?_⟩⟩
   let iso₄ : ModuleCat.of A (b →₀ e.inverse.obj (ModuleCat.of D D)) ≅
@@ -88,7 +73,7 @@ lemma directSum_simple_module_over_simple_algebra' (A : Type v) [Ring A] [IsArti
     (S : Type v) [AddCommGroup S] [Module A S] [IsSimpleModule A S] :
     ∃ (ι : Type v), Nonempty (M ≃ₗ[A] (ι →₀ S)) := by
   obtain ⟨T, _, _, _, ι, ⟨iso⟩⟩ := directSum_simple_module_over_simple_ring A M
-  obtain ⟨iso'⟩ := linearEquiv_of_isSimpleModule_over_simple_ring A S T
+  obtain ⟨iso'⟩ := IsSimpleRing.nonempty_linearEquiv_of_isSimpleModule A S T
   exact ⟨ι, ⟨iso ≪≫ₗ Finsupp.mapRange.linearEquiv iso'.symm⟩⟩
 
 /-- If a finite `k`-module `P` is `A`-isomorphic to `ι →₀ S` with `ι` nonempty and `S` nontrivial,

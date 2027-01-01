@@ -51,38 +51,38 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 uniformly in the open: there is an object `T` of the site with
 `#(f_* 𝒪_Y)(openChart V O) ≤ 2 ^ T.size` for every Zariski open `O` of `chartScheme V`. -/
 theorem exists_contains_mk_sections_pushforwardAlgebra_openChart_le
-    {X : AlgebraicSpaces B S hS} (Z : Over X) (V : SmallEtale B S hS X.1) :
+    {X : AlgebraicSpaces B S hS} (Z : Over X) (V : SmallEtale B S hS X.obj) :
     ∃ T : Scheme.{u}, B.Contains T ∧ ∀ O : (chartScheme V).Opens,
       #(ToType ((pushforwardAlgebra B S hS Z).right.obj.obj
-        (op (openChart B S hS X.1 V O)))) ≤ 2 ^ T.size := by
+        (op (openChart B S hS X.obj V O)))) ≤ 2 ^ T.size := by
   obtain ⟨W, hW⟩ :=
     exists_openChart_isCovering_chartBaseChange_openChart B S hS Z.hom V
-  refine ⟨chartScheme W, SmallEtale.contains_chartScheme B S hS Z.left.1 W, fun O => ?_⟩
+  refine ⟨chartScheme W, SmallEtale.contains_chartScheme B S hS Z.left.obj W, fun O => ?_⟩
   obtain ⟨Q, gO, hgO⟩ := hW O
   obtain ⟨W', a, b, ⟨e⟩⟩ := exists_smallEtaleDirectImageChartEqualizerEquiv_of_presentation
-    B S hS Z.hom ((sheafCompose (SmallEtale.topology B S hS Z.left.1)
+    B S hS Z.hom ((sheafCompose (SmallEtale.topology B S hS Z.left.obj)
       (CategoryTheory.forget RingCat.{u})).obj (structureRingSheaf B S hS Z.left))
-    (openChart B S hS X.1 V O) gO hgO
+    (openChart B S hS X.obj V O) gO hgO
   refine ((Cardinal.mk_congr e).trans_le
     (Cardinal.mk_le_of_injective Subtype.val_injective)).trans ?_
   refine (mk_sections_structureRingSheaf_le_two_pow_size B S hS Z.left
-    (openChart B S hS Z.left.1 W Q)).trans ?_
+    (openChart B S hS Z.left.obj W Q)).trans ?_
   exact Cardinal.power_le_power_left two_ne_zero (Scheme.size_coe_opens_le (chartScheme W) Q)
 
 /-- The sections of the integral closure of `𝒪_X` in a direct-image algebra over the Zariski
 opens of a chart are bounded uniformly in the open: there is an object `T` of the site with
 `#𝒪'(openChart V O) ≤ 2 ^ T.size` for every Zariski open `O` of `chartScheme V`. -/
 theorem exists_contains_mk_sections_integralClosureSheaf_openChart_le
-    {X : AlgebraicSpaces B S hS} (Z : Over X) (V : SmallEtale B S hS X.1) :
+    {X : AlgebraicSpaces B S hS} (Z : Over X) (V : SmallEtale B S hS X.obj) :
     ∃ T : Scheme.{u}, B.Contains T ∧ ∀ O : (chartScheme V).Opens,
       #(ToType ((AlgebraSheaf.integralClosureSheaf
           (pushforwardAlgebra B S hS Z)).right.obj.obj
-        (op (openChart B S hS X.1 V O)))) ≤ 2 ^ T.size := by
+        (op (openChart B S hS X.obj V O)))) ≤ 2 ^ T.size := by
   obtain ⟨T, hT, hbound⟩ :=
     exists_contains_mk_sections_pushforwardAlgebra_openChart_le B S hS Z V
   exact ⟨T, hT, fun O => (Cardinal.mk_le_of_injective
     (AlgebraSheaf.integralClosureInclusion_app_injective (pushforwardAlgebra B S hS Z)
-      (op (openChart B S hS X.1 V O)))).trans (hbound O)⟩
+      (op (openChart B S hS X.obj V O)))).trans (hbound O)⟩
 
 /-- For a quasi-compact, quasi-separated morphism `f : Y ⟶ X` of algebraic spaces, the relative
 spectrum of the integral closure `𝒪'` of `𝒪_X` in `f_* 𝒪_Y` over a chart of `X` is an object of
@@ -90,7 +90,7 @@ the site. -/
 theorem contains_chartRelativeSpec_integralClosureSheaf_pushforwardAlgebra
     {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
-    (V : SmallEtale B S hS X.1) :
+    (V : SmallEtale B S hS X.obj) :
     B.Contains (chartRelativeSpec B S hS X
       (AlgebraSheaf.integralClosureSheaf (pushforwardAlgebra B S hS (Over.mk f)))
       (AlgebraSheaf.isQuasicoherent_integralClosureSheaf _
@@ -98,7 +98,7 @@ theorem contains_chartRelativeSpec_integralClosureSheaf_pushforwardAlgebra
   obtain ⟨T, hT, hbound⟩ :=
     exists_contains_mk_sections_integralClosureSheaf_openChart_le B S hS (Over.mk f) V
   refine contains_chartRelativeSpec_of_lt_cutoff B S hS X _ _ V
-    (max_lt (SmallEtale.contains_chartScheme B S hS X.1 V) (B.cutoff_isStrongPrelimit hT))
+    (max_lt (SmallEtale.contains_chartScheme B S hS X.obj V) (B.cutoff_isStrongPrelimit hT))
     (le_max_left _ _) fun O => (hbound (O : (chartScheme V).Opens)).trans (le_max_right _ _)
 
 end AlgebraicGeometry.Space

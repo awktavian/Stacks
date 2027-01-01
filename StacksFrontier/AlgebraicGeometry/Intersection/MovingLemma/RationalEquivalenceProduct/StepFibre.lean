@@ -63,35 +63,35 @@ theorem torFormulaCycleIntersectionProduct_mem_ratCycles_of_support (n r s : ℕ
     (hn : topologicalKrullDim X = (n : WithBot ℕ∞)) {ι : Type*} [Fintype ι]
     (W : ι → (projectiveLineProduct p).IdealSheafData) [∀ i, IsIntegral (W i).subscheme]
     (hDim : ∀ i, ∀ ξ : genericPoints (W i).subscheme,
-      relativeDimension (fieldChowSituation k).dimensionFunction (familyBase p (W i)) ξ.1 = r + 1)
+      relativeDimension (fieldChowSituation k).dimensionFunction (familyBase p (W i)) ξ.val = r + 1)
     (h₀ : ∀ i, ¬ Set.range (W i).subschemeι ⊆ Set.range (zeroSection p))
     (hInf : ∀ i, ¬ Set.range (W i).subschemeι ⊆ Set.range (infinitySection p))
     (c : ι → ℤ) (F : Set X)
     (hF : ∀ A ∈ fibreComponentSets k p W,
       topologicalKrullDim ↥(F ∩ A) + (n : WithBot ℕ∞) ≤ ((s + r : ℕ) : WithBot ℕ∞))
     (γ : CycleGroup (fieldChowSituation k) p (s : ℤ))
-    (hγ : ∀ t, γ.1 t ≠ 0 → closure ({t} : Set X) ⊆ F) :
+    (hγ : ∀ t, γ.val t ≠ 0 → closure ({t} : Set X) ⊆ F) :
     haveI : IsLocallyNoetherian X := isLocallyNoetherian_of_isRegular hX
     torFormulaCycleIntersectionProduct (fieldChowSituation k) p hX ((r : ℤ) + s - n)
         (∑ i, c i • ((cycleAssociatedToClosedSubscheme (fieldChowSituation k) p
-            (zeroFiber p (W i)).subschemeι r).1 -
+            (zeroFiber p (W i)).subschemeι r).val -
           (cycleAssociatedToClosedSubscheme (fieldChowSituation k) p
-            (infinityFiber p (W i)).subschemeι r).1)) γ.1 ∈
+            (infinityFiber p (W i)).subschemeι r).val)) γ.val ∈
       ratCycles (fieldChowSituation k) p ((r : ℤ) + s - n) := by
   classical
   have : IsLocallyNoetherian X := isLocallyNoetherian_of_isRegular hX
   have : CompactSpace X := QuasiCompact.compactSpace_of_compactSpace p
-  have hfin := finite_support_of_compactSpace γ.1
+  have hfin := finite_support_of_compactSpace γ.val
   rw [AlgebraicCycle.eq_sum_zsmul_single hfin]
   change cycleIntersectionProductRightHom (torFormulaSubvarietyProductTotal (fieldChowSituation k)
     p hX ((r : ℤ) + s - n)) _ _ ∈ _
   rw [map_sum]
   refine AddSubgroup.sum_mem _ fun t ht => ?_
-  have ht' : γ.1 t ≠ 0 := hfin.mem_toFinset.mp ht
+  have ht' : γ.val t ≠ 0 := hfin.mem_toFinset.mp ht
   rw [map_zsmul]
   refine AddSubgroup.zsmul_mem _ ?_ _
   have hrel : relativeDimension (fieldChowSituation k).dimensionFunction p t = s :=
-    (mem_cyclesOfDimension_iff_forall_point (fieldChowSituation k) p s γ.1).mp γ.2 t ht'
+    (mem_cyclesOfDimension_iff_forall_point (fieldChowSituation k) p s γ.val).mp γ.property t ht'
   have hz : topologicalKrullDim (closure ({t} : Set X)) = (s : WithBot ℕ∞) := by
     rw [topologicalKrullDim_closure_eq_toNat_relativeDimension k p t, hrel, Int.toNat_natCast]
   exact torFormulaCycleIntersectionProduct_sum_mem_ratCycles hX n r s hn W hDim h₀ hInf c t hz
@@ -107,18 +107,18 @@ theorem torFormulaCycleIntersectionProduct_zeroFiber_mem_ratCycles (n r s : ℕ)
     (hn : topologicalKrullDim X = (n : WithBot ℕ∞)) {ι : Type*} [Fintype ι]
     (W : ι → (projectiveLineProduct p).IdealSheafData) [∀ i, IsIntegral (W i).subscheme]
     (hDim : ∀ i, ∀ ξ : genericPoints (W i).subscheme,
-      relativeDimension (fieldChowSituation k).dimensionFunction (familyBase p (W i)) ξ.1 = r + 1)
+      relativeDimension (fieldChowSituation k).dimensionFunction (familyBase p (W i)) ξ.val = r + 1)
     (h₀ : ∀ i, ¬ Set.range (W i).subschemeι ⊆ Set.range (zeroSection p))
     (hInf : ∀ i, ¬ Set.range (W i).subschemeι ⊆ Set.range (infinitySection p))
     (c : ι → ℤ)
     (E : (projectiveLineProduct p).IdealSheafData) [IsIntegral E.subscheme]
     (hDimE : ∀ ξ : genericPoints E.subscheme,
-      relativeDimension (fieldChowSituation k).dimensionFunction (familyBase p E) ξ.1 = s + 1)
+      relativeDimension (fieldChowSituation k).dimensionFunction (familyBase p E) ξ.val = s + 1)
     (h₀E : ¬ Set.range E.subschemeι ⊆ Set.range (zeroSection p))
     (ha : ∀ x : X, (∑ i, c i • ((cycleAssociatedToClosedSubscheme (fieldChowSituation k) p
-            (zeroFiber p (W i)).subschemeι r).1 -
+            (zeroFiber p (W i)).subschemeι r).val -
           (cycleAssociatedToClosedSubscheme (fieldChowSituation k) p
-            (infinityFiber p (W i)).subschemeι r).1)) x ≠ 0 →
+            (infinityFiber p (W i)).subschemeι r).val)) x ≠ 0 →
       topologicalKrullDim ↥(closure ({x} : Set X) ∩ ((zeroFiber p E).support : Set X)) +
         (n : WithBot ℕ∞) ≤ ((r + s : ℕ) : WithBot ℕ∞))
     (hb : ∀ A ∈ fibreComponentSets k p W,
@@ -127,11 +127,11 @@ theorem torFormulaCycleIntersectionProduct_zeroFiber_mem_ratCycles (n r s : ℕ)
     haveI : IsLocallyNoetherian X := isLocallyNoetherian_of_isRegular hX
     torFormulaCycleIntersectionProduct (fieldChowSituation k) p hX ((r : ℤ) + s - n)
         (∑ i, c i • ((cycleAssociatedToClosedSubscheme (fieldChowSituation k) p
-            (zeroFiber p (W i)).subschemeι r).1 -
+            (zeroFiber p (W i)).subschemeι r).val -
           (cycleAssociatedToClosedSubscheme (fieldChowSituation k) p
-            (infinityFiber p (W i)).subschemeι r).1))
+            (infinityFiber p (W i)).subschemeι r).val))
         (cycleAssociatedToClosedSubscheme (fieldChowSituation k) p
-          (zeroFiber p E).subschemeι s).1 ∈
+          (zeroFiber p E).subschemeι s).val ∈
       ratCycles (fieldChowSituation k) p ((r : ℤ) + s - n) := by
   classical
   have : IsLocallyNoetherian X := isLocallyNoetherian_of_isRegular hX
@@ -151,19 +151,19 @@ theorem torFormulaCycleIntersectionProduct_zeroFiber_mem_ratCycles (n r s : ℕ)
   -- the difference of the two fibres, by Tag 0B60 at each point of the support of `α`
   have hdiff : torFormulaCycleIntersectionProduct (fieldChowSituation k) p hX ((r : ℤ) + s - n)
       (∑ i, c i • ((cycleAssociatedToClosedSubscheme (fieldChowSituation k) p
-            (zeroFiber p (W i)).subschemeι r).1 -
+            (zeroFiber p (W i)).subschemeι r).val -
           (cycleAssociatedToClosedSubscheme (fieldChowSituation k) p
-            (infinityFiber p (W i)).subschemeι r).1))
+            (infinityFiber p (W i)).subschemeι r).val))
       ((cycleAssociatedToClosedSubscheme (fieldChowSituation k) p
-          (zeroFiber p E).subschemeι s).1 -
+          (zeroFiber p E).subschemeι s).val -
         (cycleAssociatedToClosedSubscheme (fieldChowSituation k) p
-          (infinityFiber p E).subschemeι s).1) ∈
+          (infinityFiber p E).subschemeι s).val) ∈
       ratCycles (fieldChowSituation k) p ((r : ℤ) + s - n) := by
     have hfin := finite_support_of_compactSpace (∑ i, c i •
       ((cycleAssociatedToClosedSubscheme (fieldChowSituation k) p
-            (zeroFiber p (W i)).subschemeι r).1 -
+            (zeroFiber p (W i)).subschemeι r).val -
           (cycleAssociatedToClosedSubscheme (fieldChowSituation k) p
-            (infinityFiber p (W i)).subschemeι r).1))
+            (infinityFiber p (W i)).subschemeι r).val))
     change cycleIntersectionProductLeftHom (torFormulaSubvarietyProductTotal (fieldChowSituation k)
       p hX ((r : ℤ) + s - n)) _ _ ∈ _
     rw [AlgebraicCycle.eq_sum_zsmul_single hfin, map_sum]
@@ -187,13 +187,13 @@ theorem torFormulaCycleIntersectionProduct_zeroFiber_mem_ratCycles (n r s : ℕ)
     rw [torFormulaCycleIntersectionProduct_comm]
     exact h
   have hsplit : (cycleAssociatedToClosedSubscheme (fieldChowSituation k) p
-      (zeroFiber p E).subschemeι s).1 =
+      (zeroFiber p E).subschemeι s).val =
       ((cycleAssociatedToClosedSubscheme (fieldChowSituation k) p
-          (zeroFiber p E).subschemeι s).1 -
+          (zeroFiber p E).subschemeι s).val -
         (cycleAssociatedToClosedSubscheme (fieldChowSituation k) p
-          (infinityFiber p E).subschemeι s).1) +
+          (infinityFiber p E).subschemeι s).val) +
       (cycleAssociatedToClosedSubscheme (fieldChowSituation k) p
-          (infinityFiber p E).subschemeι s).1 := (sub_add_cancel _ _).symm
+          (infinityFiber p E).subschemeι s).val := (sub_add_cancel _ _).symm
   rw [hsplit]
   change cycleIntersectionProductRightHom (torFormulaSubvarietyProductTotal (fieldChowSituation k)
     p hX ((r : ℤ) + s - n)) _ (_ + _) ∈ _

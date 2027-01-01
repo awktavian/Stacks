@@ -183,7 +183,7 @@ theorem etaleModuleDirectImageCompGlobalSections_hom_app_comp_ΓRes {X Z : Schem
     (isTerminalSmallEtaleBaseChangeObj g (isTerminalOfIsIsoHom (Scheme.Etale.mk (𝟙 Z))))
   have cL : (etaleModuleDirectImageCompGlobalSections.{u, 0} R g).hom.app F ≫ ΓX.hom.app F =
       ΓZ.hom.app ((etaleModuleDirectImage.{u, 0} R g).obj F) := by
-    show (ΓZ.hom.app ((etaleModuleDirectImage.{u, 0} R g).obj F) ≫ 𝟙 _ ≫ ΓX.inv.app F) ≫
+    change (ΓZ.hom.app ((etaleModuleDirectImage.{u, 0} R g).obj F) ≫ 𝟙 _ ≫ ΓX.inv.app F) ≫
       ΓX.hom.app F = _
     exact (Category.assoc _ _ _).trans ((congrArg _ ((Category.assoc _ _ _).trans
       ((Category.id_comp _).trans (Iso.inv_hom_id_app ΓX F)))).trans (Category.comp_id _))
@@ -497,7 +497,7 @@ def fieldStageDirectImageHom (l : FExt k K) :
     (smallEtaleBaseChange i.left).obj ((fieldStageSystem Yb K).obj (op l)) ⟶
       (fieldStageSystem Y K).obj (op l) :=
   MorphismProperty.Over.homMk
-    (pullback.lift (pullback.fst _ i.left ≫ pullback.fst (spectrumMap k l.1) Yb.hom)
+    (pullback.lift (pullback.fst _ i.left ≫ pullback.fst (spectrumMap k l.val) Yb.hom)
       (pullback.snd _ i.left) (by
         have chain : ∀ {A B C D E F : Scheme.{u}} {f₁ : A ⟶ B} {f₂ : B ⟶ C} {s : C ⟶ D}
             {w : B ⟶ E} {y : E ⟶ D} {s₁ : A ⟶ F} {ι : F ⟶ E} {yh : F ⟶ D},
@@ -513,11 +513,11 @@ def fieldStageDirectImageInv (l : FExt k K) :
       (smallEtaleBaseChange i.left).obj ((fieldStageSystem Yb K).obj (op l)) :=
   MorphismProperty.Over.homMk
     (pullback.lift
-      (pullback.lift (pullback.fst (spectrumMap k l.1) Y.hom)
-        (pullback.snd (spectrumMap k l.1) Y.hom ≫ i.left)
+      (pullback.lift (pullback.fst (spectrumMap k l.val) Y.hom)
+        (pullback.snd (spectrumMap k l.val) Y.hom ≫ i.left)
         (pullback.condition.trans ((Category.assoc _ _ _).trans
           (congrArg (_ ≫ ·) (Over.w i))).symm))
-      (pullback.snd (spectrumMap k l.1) Y.hom) (pullback.lift_snd _ _ _))
+      (pullback.snd (spectrumMap k l.val) Y.hom) (pullback.lift_snd _ _ _))
     (pullback.lift_snd _ _ _) trivial
 
 /-- `Ȳ_E ×_Ȳ Y ⟶ Y_E ⟶ Ȳ_E ×_Ȳ Y` is the identity. -/

@@ -207,7 +207,7 @@ theorem acyclic_rowComplex_constantSheaf_of_smul_eq_zero (𝔟 : Ideal R)
       (ModuleCat.of R (R ⧸ (𝔟 ^ 1 • ⊤ : Submodule R R))))).Acyclic)
     (M : ModuleCat.{w} R) (hM : ∀ r ∈ 𝔟, ∀ x : M, r • x = 0) :
     (rowComplex (curriedTensor _) K ((constantSheaf J (ModuleCat.{w} R)).obj M)).Acyclic := by
-  have hM' : Module.IsTorsionBySet R M 𝔟 := fun x a => hM a a.2 x
+  have hM' : Module.IsTorsionBySet R M 𝔟 := fun x a => hM a a.property x
   let := hM'.module
   exact acyclic_rowComplex_constantSheaf_of_iso (restrictScalarsQuotientModuleIso 𝔟 M hM')
     (acyclic_rowComplex_restrictScalars (Ideal.Quotient.mk 𝔟) hK

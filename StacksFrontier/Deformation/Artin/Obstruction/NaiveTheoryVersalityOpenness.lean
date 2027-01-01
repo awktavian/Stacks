@@ -182,12 +182,12 @@ public theorem isOpenVersality_of_naiveObstructionTheory [IsLocallyNoetherian S]
     (hx : (p ⋙ Over.post B.inclusion).obj x = U) (u₀ : U.left)
     (hu₀ : IsFiniteTypePoint u₀)
     (hversal : IsVersalAt U (p ⋙ Over.post B.inclusion) u₀ x hx) :
-    ∃ V : U.left.Opens, u₀ ∈ V.1 ∧
-      ∀ u ∈ V.1, IsFiniteTypePoint u →
+    ∃ V : U.left.Opens, u₀ ∈ V.carrier ∧
+      ∀ u ∈ V.carrier, IsFiniteTypePoint u →
         IsVersalAt U (p ⋙ Over.post B.inclusion) u x hx := by
   subst hx
   have : LocallyOfFiniteType (B.inclusion.map (p.obj x).hom) := hUft
-  obtain ⟨D, w₀, hw₀, hw₀c⟩ := exists_chartedData B S hS p x (p.obj x).left.2 u₀ hu₀
+  obtain ⟨D, w₀, hw₀, hw₀c⟩ := exists_chartedData B S hS p x (p.obj x).left.property u₀ hu₀
   obtain ⟨obj, ρ, hρ⟩ := exists_restrictedLift B S hS p x D.mem D.immersion hp
   let P : ChartedObject B S hS p D.chart :=
     restrictedChartedObject B S hS p x D.mem D.immersion D.mapsIntoAffineOpen D.chart
@@ -233,8 +233,8 @@ example (hq : (p ⋙ Over.post B.inclusion).IsFiberedInGroupoids) :
         ∀ (x : X) (hx : (p ⋙ Over.post B.inclusion).obj x = U) (u₀ : U.left),
           IsFiniteTypePoint u₀ →
           IsVersalAt U (p ⋙ Over.post B.inclusion) u₀ x hx →
-          ∃ V : U.left.Opens, u₀ ∈ V.1 ∧
-            ∀ u ∈ V.1, IsFiniteTypePoint u →
+          ∃ V : U.left.Opens, u₀ ∈ V.carrier ∧
+            ∀ u ∈ V.carrier, IsFiniteTypePoint u →
               IsVersalAt U (p ⋙ Over.post B.inclusion) u x hx :=
   rfl
 

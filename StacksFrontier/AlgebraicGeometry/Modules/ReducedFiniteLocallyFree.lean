@@ -57,11 +57,11 @@ private lemma stalkMap_germ_appIso_inv {X Y : Scheme.{u}} (f : X ⟶ Y)
     f.stalkMap x (Y.presheaf.germ (f ''ᵁ U) (f x) (by simpa) ((f.appIso U).inv r)) =
       X.presheaf.germ U x hx r := by
   rw [Scheme.Hom.germ_stalkMap_apply]
-  show (X.presheaf.germ _ x _).hom ((f.app (f ''ᵁ U)).hom ((f.appIso U).inv.hom r)) = _
+  change (X.presheaf.germ _ x _).hom ((f.app (f ''ᵁ U)).hom ((f.appIso U).inv.hom r)) = _
   have hcomp := congrArg (fun g : Γ(X, U) ⟶ Γ(X, f ⁻¹ᵁ f ''ᵁ U) => g.hom r)
     (Scheme.Hom.appIso_inv_app f U)
   dsimp only [CommRingCat.hom_comp, RingHom.comp_apply] at hcomp
-  show (X.presheaf.germ _ x _).hom _ = _
+  change (X.presheaf.germ _ x _).hom _ = _
   rw [hcomp]
   simpa using X.presheaf.germ_res_apply (eqToHom (f.preimage_image_eq U)) x
     (by simpa using hx) r
@@ -95,7 +95,7 @@ private lemma restrictStalk_smul {X Y : Scheme.{u}} (f : X ⟶ Y)
     PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier F.val (f x)
   let e : (F.restrict f).presheaf.stalk x →+ F.presheaf.stalk (f x) :=
     ((Scheme.Modules.restrictStalkNatIso f x).hom.app F).hom
-  show ∀ r m, e (r • m) = (inv (f.stalkMap x)).hom r • e m
+  change ∀ r m, e (r • m) = (inv (f.stalkMap x)).hom r • e m
   intro r m
   obtain ⟨V, hxV, a', b, rfl, rfl⟩ := exists_germ_eq_pair (F.restrict f) x r m
   have hsmul : (F.restrict f).presheaf.germ V x hxV (a' • b) =
@@ -155,7 +155,7 @@ private lemma finrank_tensorProduct_congr
     __ := fieldEquiv.toAddEquiv.toAddMonoidHom
     map_smul' := by
       intro scalar element
-      show fieldEquiv (scalar • element) = ringEquiv scalar • fieldEquiv element
+      change fieldEquiv (scalar • element) = ringEquiv scalar • fieldEquiv element
       simp only [Algebra.smul_def, map_mul, commutes] }
   let fieldLinearEquiv : LinearEquiv (↑ringEquiv : R →+* S)
       (σ' := (↑ringEquiv.symm : S →+* R)) K L :=
@@ -163,8 +163,7 @@ private lemma finrank_tensorProduct_congr
   let tensorEquiv := TensorProduct.congr fieldLinearEquiv moduleEquiv
   have semilinear (scalar : K) (element : K ⊗[R] M) :
       tensorEquiv (scalar • element) = fieldEquiv scalar • tensorEquiv element := by
-    induction element using TensorProduct.induction_on with
-    | zero => simp
+    induction element using TensorProduct.inductionOn with
     | tmul left right =>
       simp only [TensorProduct.smul_tmul']
       exact congrArg (fun element : L => element ⊗ₜ[S] moduleEquiv right)
@@ -303,7 +302,7 @@ private theorem fiberRank_tilde_eq_finrank {R : CommRingCat.{u}} (M : ModuleCat 
   let eCancel : K ⊗[A] (A ⊗[(↑R)] ↑M) ≃ₗ[K] K ⊗[(↑R)] ↑M :=
     TensorProduct.AlgebraTensorModule.cancelBaseChange (↑R) A K K (↑M)
   let e : K ⊗[(↑R)] ↑M ≃ₗ[K] K ⊗[A] N := eCancel.symm.trans eCongr
-  show Module.finrank K (K ⊗[A] N) = Module.finrank K (K ⊗[(↑R)] ↑M)
+  change Module.finrank K (K ⊗[A] N) = Module.finrank K (K ⊗[(↑R)] ↑M)
   exact e.finrank_eq.symm
 
 private theorem finrank_residueField_change {R : CommRingCat.{u}} (M : ModuleCat R)
@@ -346,14 +345,13 @@ private theorem finrank_residueField_change {R : CommRingCat.{u}} (M : ModuleCat
   have hc : ∀ (r : K0) (m : K0 ⊗[(↑R)] ↑M),
       j (r • m) = e r • j m := by
     intro r m
-    refine TensorProduct.induction_on m ?_ ?_ ?_
-    · simp
-    · intro a b
+    induction m using TensorProduct.inductionOn with
+    | tmul a b =>
       rw [TensorProduct.smul_tmul']
       simp only [j, TensorProduct.AlgebraTensorModule.congr_tmul, LinearEquiv.refl_apply]
       rw [TensorProduct.smul_tmul']
       simp [eR', eR, LinearEquiv.ofBijective_apply, map_mul]
-    · intro x y hx hy
+    | add x y hx hy =>
       simp only [smul_add, j.map_add, hx, hy]
   have hrank : Module.rank K0 (K0 ⊗[(↑R)] ↑M) =
       Module.rank K1 (K1 ⊗[(↑R)] ↑M) :=

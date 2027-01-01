@@ -48,8 +48,8 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (X : AlgebraicSpaces B S hS) (A : AlgebraSheaf.{u, u} B S hS X.1 X.2)
-    (hA : A.IsQuasicoherent) {V₁ V₂ : SmallEtale B S hS X.1} (h : V₁ ⟶ V₂)
+    (X : AlgebraicSpaces B S hS) (A : AlgebraSheaf.{u, u} B S hS X.obj X.property)
+    (hA : A.IsQuasicoherent) {V₁ V₂ : SmallEtale B S hS X.obj} (h : V₁ ⟶ V₂)
     {T : Scheme.{u}} (g : T ⟶ chartScheme V₁)
     (φ : chartSchemeAlgebra B S hS X A V₁ ⟶ Stacks.AffineAlgebraEquivalence.pushforwardAlgebra g)
 
@@ -171,8 +171,8 @@ theorem chartRelativeSpecLift_comp_chartRelativeSpecChartMap :
 section Naturality
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (X : AlgebraicSpaces B S hS) {A C : AlgebraSheaf.{u, u} B S hS X.1 X.2} (α : A ⟶ C)
-    {V₁ V₂ : SmallEtale B S hS X.1} (h : V₁ ⟶ V₂) {T : Scheme.{u}} (g : T ⟶ chartScheme V₁)
+    (X : AlgebraicSpaces B S hS) {A C : AlgebraSheaf.{u, u} B S hS X.obj X.property} (α : A ⟶ C)
+    {V₁ V₂ : SmallEtale B S hS X.obj} (h : V₁ ⟶ V₂) {T : Scheme.{u}} (g : T ⟶ chartScheme V₁)
     (φ : chartSchemeAlgebra B S hS X C V₁ ⟶ Stacks.AffineAlgebraEquivalence.pushforwardAlgebra g)
 
 /-- The chart change of an algebra map is natural in the algebra sheaf: for a morphism `α : A ⟶ C`

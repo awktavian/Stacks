@@ -38,14 +38,22 @@ condition (2) of Stacks 08IL implies that `E` has Tor amplitude in `[a, b]`.
 * [Stacks Project, Tag 08EA](https://stacks.math.columbia.edu/tag/08EA)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.faithful_representedAffineAssociated
+attribute [local instance]
+  AlgebraicGeometry.Space.isEquivalence_representedAffineDerivedAssociatedQcoh
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteColimits_representedAffineAssociated
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_representedAffineAssociated
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
 
 universe u
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 -- `SheafOfModules.hasBinBiprod`, universe-polymorphic in the module universe, gives a second
 -- route to the biproducts of sheaves of modules, and the derived tensor product of the small étale
@@ -56,8 +64,6 @@ attribute [-instance] SheafOfModules.hasBinBiprod
 namespace AlgebraicGeometry.Space
 
 attribute [local instance 10000] HasDerivedCategory.standard
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance] Stacks.hasSheafCompose_forget₂_commRingCat
 

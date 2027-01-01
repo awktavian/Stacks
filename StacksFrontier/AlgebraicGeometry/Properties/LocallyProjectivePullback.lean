@@ -70,10 +70,10 @@ theorem pullback_isLocallyProjective {X Y : Scheme.{u}} (f : X ⟶ Y) (G : Y.Mod
       f.toLRSHom.toShHom G (show G.IsQuasicoherent from inferInstance)
   refine isLocallyProjective_of_pullback_fpqc _ hFqc
     (I := {p : X.Opens × Y.Opens // IsAffineOpen p.1 ∧ IsAffineOpen p.2 ∧ p.1 ≤ f ⁻¹ᵁ p.2})
-    (fun i => Spec Γ(X, i.1.1)) (fun i => i.2.1.fromSpec) ?_ ?_
+    (fun i => Spec Γ(X, i.val.1)) (fun i => i.property.1.fromSpec) ?_ ?_
   · refine Scheme.zariskiPrecoverage_le_fpqcPrecoverage _ ?_
     rw [Scheme.ofArrows_mem_precoverage_iff]
-    refine ⟨fun x => ?_, fun i => i.2.1.isOpenImmersion_fromSpec⟩
+    refine ⟨fun x => ?_, fun i => i.property.1.isOpenImmersion_fromSpec⟩
     obtain ⟨_, ⟨W, hW, rfl⟩, hxW, -⟩ := Y.isBasis_affineOpens.exists_subset_of_mem_open
       (a := f x) (TopologicalSpace.Opens.mem_top _) (TopologicalSpace.Opens.isOpen ⊤)
     obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVW⟩ := X.isBasis_affineOpens.exists_subset_of_mem_open

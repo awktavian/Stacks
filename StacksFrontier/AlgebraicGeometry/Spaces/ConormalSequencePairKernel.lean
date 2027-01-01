@@ -75,17 +75,17 @@ end Sharp
 
 section Pushforward
 
-variable {X X' : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
+variable {X X' : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
 
 /-- **The direct image along `g` is fully faithful** when `Z ⊆ X` is a thickening and `i ≫ g` is a
 closed immersion: `i_*` is an equivalence of small étale topoi, `(i ≫ g)_*` is fully faithful
 by Stacks 04E5, part (1), and `(i ≫ g)_* ≅ i_* ⋙ g_*`. -/
 noncomputable def fullyFaithfulSmallEtalePushforwardOfThickening
-    (hZ : IsThickening B S hS X Z.1) (g : X ⟶ X')
+    (hZ : IsThickening B S hS X Z.val) (g : X ⟶ X')
     (hg : IsClosedImmersion B S hS (subspaceInclusion B S hS X Z ≫ g).hom) :
     (smallToposMorphismTypeU B S hS g).pushforward.FullyFaithful := by
   have hA := fullyFaithfulSmallEtalePushforwardOfIsClosedImmersion B S hS
-    (subspaceInclusion B S hS X Z) Z.2.2
+    (subspaceInclusion B S hS X Z) Z.property.2
   haveI := hA.full
   haveI := hA.faithful
   haveI := essSurj_smallEtalePushforward_of_isThickening B S hS Z hZ
@@ -111,7 +111,7 @@ variable {X X' : AlgebraicSpaces B S hS}
 adjunction `g^{-1} ⊣ g_*` is injective on sections. -/
 theorem injective_app_ringCounit_of_fullyFaithful (g : X ⟶ X')
     (hg : (smallToposMorphismTypeU B S hS g).pushforward.FullyFaithful)
-    (T : Sheaf (SmallEtale.topology B S hS X.1) RingCat.{u}) (U : (SmallEtale B S hS X.1)ᵒᵖ) :
+    (T : Sheaf (SmallEtale.topology B S hS X.obj) RingCat.{u}) (U : (SmallEtale B S hS X.obj)ᵒᵖ) :
     Function.Injective
       ((Stacks.Sheaves.ToposPushforward.ringCounit (smallToposMorphismTypeU B S hS g) T).hom.app
         U) :=
@@ -125,10 +125,10 @@ end Counit
 
 section Pair
 
-variable {X X' : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
-  (W : ClosedSubspaces B S hS X'.1) (g : X ⟶ X')
-  (f : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-    (⟨W.1.toFunctor, W.2.1⟩ : AlgebraicSpaces B S hS))
+variable {X X' : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
+  (W : ClosedSubspaces B S hS X'.obj) (g : X ⟶ X')
+  (f : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+    (⟨W.val.toFunctor, W.property.1⟩ : AlgebraicSpaces B S hS))
 
 /-- The structure map of `g` followed by the direct image along `g` of the structure map of the
 inclusion of `Z`: the morphism `𝒪_{X'} ⟶ g_*i_*𝒪_Z` of sheaves of rings. -/
@@ -150,7 +150,7 @@ private theorem app_comp_eq_zero_iff {C : Type*} [Category C] {J : GrothendieckT
     {R R' R'' : Sheaf J RingCat.{u}} (a : R ⟶ R') (b : R' ⟶ R'') (r : R'' ⟶ R')
     (hb : b ≫ r = 𝟙 R') (U : Cᵒᵖ) (x : R.obj.obj U) :
     ((a ≫ b).hom.app U).hom x = 0 ↔ (a.hom.app U).hom x = 0 := by
-  show (b.hom.app U).hom ((a.hom.app U).hom x) = 0 ↔ _
+  change (b.hom.app U).hom ((a.hom.app U).hom x) = 0 ↔ _
   constructor
   · intro h
     exact injective_app_of_comp_eq_id b r hb U (h.trans (map_zero _).symm)
@@ -167,7 +167,7 @@ private theorem map_comp_comp_inv_comp_map_eq_id {C D : Type*} [Category C] [Cat
 isomorphism of `Z` onto `W`. -/
 theorem structureSharpThroughSubspace_app_eq_zero_iff [IsIso f]
     (hsq : subspaceInclusion B S hS X Z ≫ g = f ≫ subspaceInclusion B S hS X' W)
-    (V : (SmallEtale B S hS X'.1)ᵒᵖ) (c : ToType ((structureRingSheaf B S hS X').obj.obj V)) :
+    (V : (SmallEtale B S hS X'.obj)ᵒᵖ) (c : ToType ((structureRingSheaf B S hS X').obj.obj V)) :
     ((structureSharpThroughSubspace B S hS Z g).hom.app V).hom c = 0 ↔
         c ∈ definingIdealAt B S hS X' W V := by
   have h1 := app_comp_eq_zero_iff (structureSharpThroughSubspace B S hS Z g)
@@ -176,8 +176,8 @@ theorem structureSharpThroughSubspace_app_eq_zero_iff [IsIso f]
     (pushforwardRingSheafCompHom_comp_inv B S hS _ g _) V c
   rw [structureSharpThroughSubspace_comp_pushforwardRingSheafCompHom] at h1
   obtain ⟨r, hr⟩ := exists_structureSharp_comp_eq_id B S hS
-    (X := ⟨Z.1.toFunctor, Z.2.1⟩) (Y := ⟨W.1.toFunctor, W.2.1⟩) f
-  have key : ∀ k : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶ X',
+    (X := ⟨Z.val.toFunctor, Z.property.1⟩) (Y := ⟨W.val.toFunctor, W.property.1⟩) f
+  have key : ∀ k : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶ X',
       k = f ≫ subspaceInclusion B S hS X' W →
       (((structureSharp B S hS k).hom.app V).hom c = 0 ↔
         ((structureSharp B S hS (subspaceInclusion B S hS X' W)).hom.app V).hom c = 0) := by
@@ -197,7 +197,8 @@ theorem isClosedImmersion_subspaceInclusion_comp [IsIso f]
     (hsq : subspaceInclusion B S hS X Z ≫ g = f ≫ subspaceInclusion B S hS X' W) :
     IsClosedImmersion B S hS (subspaceInclusion B S hS X Z ≫ g).hom := by
   rw [hsq]
-  exact isClosedImmersion_comp B S hS f.hom W.1.ι (isClosedImmersion_of_isIso B S hS f.hom) W.2.2
+  exact isClosedImmersion_comp B S hS f.hom W.val.ι (isClosedImmersion_of_isIso B S hS
+      f.hom) W.property.2
 
 /-- The inverse-image form of `g^♯` followed by `i^♯ : 𝒪_X ⟶ i_*𝒪_Z` is the inverse image of
 `AlgebraicGeometry.Space.structureSharpThroughSubspace` followed by the counit of
@@ -216,23 +217,23 @@ theorem structureSharpRingInverseImage_comp_structureSharp :
 
 /-- **A section of `g^{-1}𝒪_{X'}` whose image under `g^♯` lies in the defining ideal of `Z` comes
 from a section of `g^{-1}𝓙`**, with `𝓙` the defining ideal of `W`. -/
-theorem exists_inverseImage_definingIdealSheaf_eq_of_mem (hZ : IsThickening B S hS X Z.1)
+theorem exists_inverseImage_definingIdealSheaf_eq_of_mem (hZ : IsThickening B S hS X Z.val)
     [IsIso f] (hsq : subspaceInclusion B S hS X Z ≫ g = f ≫ subspaceInclusion B S hS X' W)
-    (U : (SmallEtale B S hS X.1)ᵒᵖ) (c : (structureRingSheafInverseImage B S hS g).obj.obj U)
+    (U : (SmallEtale B S hS X.obj)ᵒᵖ) (c : (structureRingSheafInverseImage B S hS g).obj.obj U)
     (hc : ((structureSharpRingInverseImage B S hS g).hom.app U).hom c ∈
       definingIdealAt B S hS X Z U) :
-    ∃ m : (Sheaf.sectionsFunctor (SmallEtale.topology B S hS X.1) U).obj
+    ∃ m : (Sheaf.sectionsFunctor (SmallEtale.topology B S hS X.obj) U).obj
         ((smallToposMorphismTypeU B S hS g).inverseImage.obj
           (Sheaf.moduleSheaf.{u, u, u + 1} (structureRingSheaf B S hS X')
             (definingIdealSheaf B S hS X' W).toSheafOfModules)),
-      (Sheaf.sectionsFunctor (SmallEtale.topology B S hS X.1) U).map
+      (Sheaf.sectionsFunctor (SmallEtale.topology B S hS X.obj) U).map
         ((smallToposMorphismTypeU B S hS g).inverseImage.map
           (Stacks.Sheaves.ToposPullback.submoduleInclSheafSets
             (definingIdealSheaf B S hS X' W))) m = c := by
   have hff := fullyFaithfulSmallEtalePushforwardOfThickening B S hS Z hZ g
     (isClosedImmersion_subspaceInclusion_comp B S hS Z W g f hsq)
   refine (Stacks.Sheaves.ToposPullback.existsUnique_sections_of_isPullback
-    (J := SmallEtale.topology B S hS X.1) (smallToposMorphismTypeU B S hS g).inverseImage
+    (J := SmallEtale.topology B S hS X.obj) (smallToposMorphismTypeU B S hS g).inverseImage
     (structureSharpThroughSubspace B S hS Z g)
     (Stacks.Sheaves.ToposPullback.submoduleInclSheafSets (definingIdealSheaf B S hS X' W))
     (Stacks.Sheaves.ToposPullback.isPullback_submoduleInclSheafSets
@@ -299,7 +300,7 @@ theorem isLocallySurjective_structureSharpThroughSubspace [IsIso f]
     (pushforwardRingSheafCompHom_comp_inv B S hS (subspaceInclusion B S hS X Z) g _)
 
 /-- `g^{-1}𝒪_{X'} ⟶ 𝒪_X ⟶ i_*𝒪_Z` is locally surjective. -/
-theorem isLocallySurjective_structureSharpRingInverseImage_comp (hZ : IsThickening B S hS X Z.1)
+theorem isLocallySurjective_structureSharpRingInverseImage_comp (hZ : IsThickening B S hS X Z.val)
     [IsIso f] (hsq : subspaceInclusion B S hS X Z ≫ g = f ≫ subspaceInclusion B S hS X' W) :
     Sheaf.IsLocallySurjective (structureSharpRingInverseImage B S hS g ≫
       structureSharp B S hS (subspaceInclusion B S hS X Z)) := by
@@ -312,32 +313,32 @@ theorem isLocallySurjective_structureSharpRingInverseImage_comp (hZ : IsThickeni
       (smallToposMorphismTypeU B S hS g)).map (structureSharpThroughSubspace B S hS Z g)) := by
     have := Stacks.Sheaves.ToposPullback.isLocallySurjective_inverseImage_map
       (smallToposMorphismTypeU B S hS g)
-      ((sheafCompose (SmallEtale.topology B S hS X'.1) (forget RingCat.{u})).map
+      ((sheafCompose (SmallEtale.topology B S hS X'.obj) (forget RingCat.{u})).map
         (structureSharpThroughSubspace B S hS Z g))
-    exact ⟨fun {_} y ↦ Presheaf.imageSieve_mem (SmallEtale.topology B S hS X.1)
+    exact ⟨fun {_} y ↦ Presheaf.imageSieve_mem (SmallEtale.topology B S hS X.obj)
       ((smallToposMorphismTypeU B S hS g).inverseImage.map
-        ((sheafCompose (SmallEtale.topology B S hS X'.1) (forget RingCat.{u})).map
+        ((sheafCompose (SmallEtale.topology B S hS X'.obj) (forget RingCat.{u})).map
           (structureSharpThroughSubspace B S hS Z g))).hom y⟩
   have hC : Sheaf.IsLocallySurjective ((Stacks.Sheaves.ToposPushforward.ringImageAdjunction
       (smallToposMorphismTypeU B S hS g)).counit.app
         ((Stacks.Sheaves.ToposPushforward.pushforwardRingFunctor (smallToposMorphismTypeU B S hS
           (subspaceInclusion B S hS X Z))).obj
-              (structureRingSheaf B S hS ⟨Z.1.toFunctor, Z.2.1⟩))) :=
+              (structureRingSheaf B S hS ⟨Z.val.toFunctor, Z.property.1⟩))) :=
     isLocallySurjective_of_surjective _ fun U ↦
-      ((Sheaf.sectionsFunctor (SmallEtale.topology B S hS X.1) U).mapIso
+      ((Sheaf.sectionsFunctor (SmallEtale.topology B S hS X.obj) U).mapIso
         ((asIso (smallToposMorphismTypeU B S hS g).adj.counit).app
           (Sheaf.ringSheaf.{u, u, u + 1} ((Stacks.Sheaves.ToposPushforward.pushforwardRingFunctor
             (smallToposMorphismTypeU B S hS (subspaceInclusion B S hS X Z))).obj
-              (structureRingSheaf B S hS ⟨Z.1.toFunctor, Z.2.1⟩))))).toEquiv.surjective
+              (structureRingSheaf B S hS ⟨Z.val.toFunctor, Z.property.1⟩))))).toEquiv.surjective
   rw [structureSharpRingInverseImage_comp_structureSharp]
   exact @Sheaf.isLocallySurjective_comp _ _ _ _ _ _ _ _ _ _ _ _ _ _ hL hC
 
 /-- **Every section of `𝒪_X` is locally `g^♯(c)` plus a section of the defining ideal of
 `Z`.** -/
-theorem exists_sub_mem_definingIdealAt (hZ : IsThickening B S hS X Z.1)
+theorem exists_sub_mem_definingIdealAt (hZ : IsThickening B S hS X Z.val)
     [IsIso f] (hsq : subspaceInclusion B S hS X Z ≫ g = f ≫ subspaceInclusion B S hS X' W)
-    (U : (SmallEtale B S hS X.1)ᵒᵖ) (x : ToType ((structureRingSheaf B S hS X).obj.obj U)) :
-    ∃ T ∈ SmallEtale.topology B S hS X.1 U.unop, ∀ (V : SmallEtale B S hS X.1)
+    (U : (SmallEtale B S hS X.obj)ᵒᵖ) (x : ToType ((structureRingSheaf B S hS X).obj.obj U)) :
+    ∃ T ∈ SmallEtale.topology B S hS X.obj U.unop, ∀ (V : SmallEtale B S hS X.obj)
       (h : V ⟶ U.unop), T h → ∃ c : (structureRingSheafInverseImage B S hS g).obj.obj (op V),
         ((structureRingSheaf B S hS X).obj.map h.op).hom x -
           ((structureSharpRingInverseImage B S hS g).hom.app (op V)).hom c ∈
@@ -358,16 +359,16 @@ end Pair
 
 section IdealMap
 
-variable {X X' : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
-  (W : ClosedSubspaces B S hS X'.1) (g : X ⟶ X')
-  (f : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-    (⟨W.1.toFunctor, W.2.1⟩ : AlgebraicSpaces B S hS))
+variable {X X' : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
+  (W : ClosedSubspaces B S hS X'.obj) (g : X ⟶ X')
+  (f : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+    (⟨W.val.toFunctor, W.property.1⟩ : AlgebraicSpaces B S hS))
   (hsq : subspaceInclusion B S hS X Z ≫ g = f ≫ subspaceInclusion B S hS X' W)
 
 /-- The section of `g_*𝓘` attached to a section `s` of `𝓙` by the chartwise map of defining ideal
 sheaves, read in `g_*𝒪_X`, is `g^♯(s)`. -/
 theorem map_submoduleInclSheafSets_moduleFMapSection_idealSheafFMap
-    (V : SmallEtale B S hS X'.1)
+    (V : SmallEtale B S hS X'.obj)
     (s : (definingIdealSheaf B S hS X' W).toSheafOfModules.val.obj (op V)) :
     ((smallEtaleDirectImage B S hS g).map
         (Stacks.Sheaves.ToposPullback.submoduleInclSheafSets
@@ -375,14 +376,14 @@ theorem map_submoduleInclSheafSets_moduleFMapSection_idealSheafFMap
         (moduleFMapSection B S hS g (definingIdealSheaf B S hS X Z).toSheafOfModules
           (definingIdealSheaf B S hS X' W).toSheafOfModules
               (idealSheafFMap B S hS Z W g f hsq) V s) =
-      ((structureSharp B S hS g).hom.app (op V)).hom s.1 := by
+      ((structureSharp B S hS g).hom.app (op V)).hom s.val := by
   refine moduleChartProjection_ext B S hS g V (structureSetSheaf B S hS X) (fun j ↦ ?_)
   refine Eq.trans (NatTrans.naturality_apply (moduleChartProjection B S hS g V j)
     (Stacks.Sheaves.ToposPullback.submoduleInclSheafSets (definingIdealSheaf B S hS X Z)) _) ?_
   refine Eq.trans (congrArg (fun x ↦ ((Sheaf.sectionsFunctor _ j.right).map
     (Stacks.Sheaves.ToposPullback.submoduleInclSheafSets (definingIdealSheaf B S hS X Z))) x)
     (moduleChartProjection_app_moduleFMapSection B S hS g _ _ _ V j s)) ?_
-  exact (moduleChartProjection_app_structureSharp B S hS g V j s.1).symm
+  exact (moduleChartProjection_app_structureSharp B S hS g V j s.val).symm
 
 /-- The transpose of `AlgebraicGeometry.Space.idealSheafMap` along `g^* ⊣ g_*` is the morphism
 built from the chartwise map `AlgebraicGeometry.Space.idealSheafFMap`. -/
@@ -410,10 +411,10 @@ theorem moduleSheafFunctor_map_homEquiv_idealSheafMap_comp :
 transpose of the direct-image form. -/
 theorem homEquiv_structureSharpRingInverseImage_set :
     (smallToposMorphismTypeU B S hS g).adj.homEquiv _ _
-        ((sheafCompose (SmallEtale.topology B S hS X.1) (forget RingCat.{u})).map
+        ((sheafCompose (SmallEtale.topology B S hS X.obj) (forget RingCat.{u})).map
           (structureSharpRingInverseImage B S hS g)) =
       structureSharpSet B S hS g := by
-  have h : (sheafCompose (SmallEtale.topology B S hS X.1) (forget RingCat.{u})).map
+  have h : (sheafCompose (SmallEtale.topology B S hS X.obj) (forget RingCat.{u})).map
       (structureSharpRingInverseImage B S hS g) = structureSharpInverseImageSet B S hS g :=
     Sheaf.hom_ext_sections fun V x ↦ structureSharpRingInverseImage_app B S hS g V x
   rw [h]
@@ -438,7 +439,7 @@ the site of `X`. -/
 theorem inverseImage_map_submoduleInclSheafSets_comp_structureSharpRingInverseImage :
     (smallToposMorphismTypeU B S hS g).inverseImage.map
         (Stacks.Sheaves.ToposPullback.submoduleInclSheafSets (definingIdealSheaf B S hS X' W)) ≫
-      (sheafCompose (SmallEtale.topology B S hS X.1) (forget RingCat.{u})).map
+      (sheafCompose (SmallEtale.topology B S hS X.obj) (forget RingCat.{u})).map
         (structureSharpRingInverseImage B S hS g) =
     inverseImageDefiningIdealToPullback B S hS W g ≫
       (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS X)).map
@@ -474,10 +475,10 @@ end IdealMap
 
 section Vanishing
 
-variable {X X' : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
-  (W : ClosedSubspaces B S hS X'.1) (g : X ⟶ X')
-  (f : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-    (⟨W.1.toFunctor, W.2.1⟩ : AlgebraicSpaces B S hS))
+variable {X X' : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
+  (W : ClosedSubspaces B S hS X'.obj) (g : X ⟶ X')
+  (f : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+    (⟨W.val.toFunctor, W.property.1⟩ : AlgebraicSpaces B S hS))
 
 /-- **A morphism out of the defining ideal of `Z` killed by the image of `g^*𝓘_W` kills every
 section `g^♯(c)` lying in the defining ideal of `Z`.**  Here `Z ⊆ X` is a thickening, `g`
@@ -485,11 +486,12 @@ restricts to an isomorphism `f` of `Z` onto the closed subspace `W` of `X'`, and
 section of `g^{-1}𝒪_{X'}`.  This is the sheaf form of the ring-level statement that for
 `A → B` with `A/J ≅ B/I`, an element of `A` whose image lies in `I` lies in `J`. -/
 theorem app_structureSharpRingInverseImage_eq_zero_of_idealSheafMap_comp_eq_zero
-    (hZ : IsThickening B S hS X Z.1) [IsIso f]
+    (hZ : IsThickening B S hS X Z.val) [IsIso f]
     (hsq : subspaceInclusion B S hS X Z ≫ g = f ≫ subspaceInclusion B S hS X' W)
-    {N : Modules.{u, u} B S hS X.1 X.2} (κ : (definingIdealSheaf B S hS X Z).toSheafOfModules ⟶ N)
+    {N : Modules.{u, u} B S hS X.obj X.property} (κ : (definingIdealSheaf B S hS X
+        Z).toSheafOfModules ⟶ N)
     (hκ : idealSheafMap B S hS Z W g f hsq ≫ κ = 0)
-    (U : (SmallEtale B S hS X.1)ᵒᵖ) (c : (structureRingSheafInverseImage B S hS g).obj.obj U)
+    (U : (SmallEtale B S hS X.obj)ᵒᵖ) (c : (structureRingSheafInverseImage B S hS g).obj.obj U)
     (hc : ((structureSharpRingInverseImage B S hS g).hom.app U).hom c ∈
       definingIdealAt B S hS X Z U) :
     (κ.val.app U).hom ⟨_, hc⟩ = 0 := by

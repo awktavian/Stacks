@@ -174,18 +174,19 @@ is the product of its images under the projections, and it is a weak ideal of de
 when each of those images is one; the identification is an order isomorphism. -/
 def weakIdealOfDefinitionIndexPiOrderIso [Finite ι] :
     WeakIdealOfDefinitionIndex (∀ i, A i) ≃o ∀ i, WeakIdealOfDefinitionIndex (A i) where
-  toFun J i := ⟨J.1.map (Pi.evalRingHom A i), isWeakIdealOfDefinition_map_evalRingHom' J.2 i⟩
-  invFun I := ⟨Ideal.pi fun i ↦ (I i).1,
-    isWeakIdealOfDefinition_pi_of_topologicalSpace _ fun i ↦ (I i).2⟩
-  left_inv J := Subtype.ext (Ideal.piOrderIso.symm_apply_apply J.1)
+  toFun J i := ⟨J.val.map (Pi.evalRingHom A i),
+      isWeakIdealOfDefinition_map_evalRingHom' J.property i⟩
+  invFun I := ⟨Ideal.pi fun i ↦ (I i).val,
+    isWeakIdealOfDefinition_pi_of_topologicalSpace _ fun i ↦ (I i).property⟩
+  left_inv J := Subtype.ext (Ideal.piOrderIso.symm_apply_apply J.val)
   right_inv I := funext fun i ↦ Subtype.ext (Ideal.map_evalRingHom_pi i)
   map_rel_iff' {a b} := by
     refine ⟨fun h ↦ ?_, fun h i ↦ Ideal.map_mono h⟩
-    have hle : (Ideal.pi fun i ↦ a.1.map (Pi.evalRingHom A i)) ≤
-        Ideal.pi fun i ↦ b.1.map (Pi.evalRingHom A i) :=
+    have hle : (Ideal.pi fun i ↦ a.val.map (Pi.evalRingHom A i)) ≤
+        Ideal.pi fun i ↦ b.val.map (Pi.evalRingHom A i) :=
       Ideal.pi_le_pi_iff.mpr fun i ↦ h i
-    exact (Ideal.piOrderIso.symm_apply_apply a.1).ge.trans
-      (hle.trans (Ideal.piOrderIso.symm_apply_apply b.1).le)
+    exact (Ideal.piOrderIso.symm_apply_apply a.val).ge.trans
+      (hle.trans (Ideal.piOrderIso.symm_apply_apply b.val).le)
 
 omit [∀ i, TopologicalSpace (A i)] in
 /-- The identification of the quotient of a product of rings by a product of ideals with the

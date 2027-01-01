@@ -171,23 +171,23 @@ theorem isIso_cechToDerivedSections_app
     (K : CochainComplex.Plus (SheafOfModules.{u} O))
     (hac : ∀ (q : ℤ) (r : ℕ) (s : Fin (r + 1) → I) (m : ℕ), 0 < m →
       IsZero (((SheafOfModules.evaluation.{u} O (op (⨅ k, Ui (s k)))).rightDerived m).obj
-        (K.1.X q))) :
+        (K.obj.X q))) :
     IsIso (((Stacks.Cech.Linear.cechToDerivedSections X O U).map Ui hU).app K) := by
   set L := (Stacks.Cech.injectiveResolutionFunctor X O).obj K
   set η := (Stacks.Cech.injectiveResolutionUnit X O).app K
   have hqi : QuasiIso η.hom := Stacks.Cech.injectiveResolution_quasiIso X O K
-  have hLinj : ∀ q : ℤ, Injective (L.1.X q) := fun q => by
+  have hLinj : ∀ q : ℤ, Injective (L.obj.X q) := fun q => by
     change Injective ((InjectiveObject.ι (SheafOfModules.{u} O)).obj _)
     infer_instance
-  obtain ⟨a, ha⟩ := (CochainComplex.plus_iff _ K.1).mp K.2
-  obtain ⟨b, hb⟩ := (CochainComplex.plus_iff _ L.1).mp L.2
+  obtain ⟨a, ha⟩ := (CochainComplex.plus_iff _ K.obj).mp K.property
+  obtain ⟨b, hb⟩ := (CochainComplex.plus_iff _ L.obj).mp L.property
   have hcech : IsIso ((Stacks.Cech.Linear.totalCechDerivedFunctor X O U Ui hU).map η) := by
     change IsIso (DerivedCategory.Q.map
       ((Stacks.Cech.Linear.totalCechComplexFunctor X O U Ui hU).map η.hom))
     exact (DerivedCategory.isIso_Q_map_iff_quasiIso _ _).2
       (quasiIso_totalCechComplexFunctor_map X O U Ui hU η.hom (min a b)
-        (K.1.isStrictlyGE_of_ge _ a (min_le_left a b))
-        (L.1.isStrictlyGE_of_ge _ b (min_le_right a b)) hLinj hac)
+        (K.obj.isStrictlyGE_of_ge _ a (min_le_left a b))
+        (L.obj.isStrictlyGE_of_ge _ b (min_le_right a b)) hLinj hac)
   have hunit : IsIso ((Stacks.Cech.Linear.sectionsToDerivedNat X O U).app L) :=
     Stacks.Cech.Linear.isIso_sectionsToDerived_of_rightAcyclic X O U L fun n =>
       haveI := hLinj n; Functor.rightAcyclic_of_injective _ _

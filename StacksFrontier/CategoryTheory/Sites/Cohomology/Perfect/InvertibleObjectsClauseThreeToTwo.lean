@@ -228,7 +228,7 @@ a single section over the corner rings. -/
 def factorGenSieve (n : ℤ) (U : X.C) : Sieve U where
   arrows W _ := ∃ t : (K.homology n).val.obj (op W), ∀ ⦃W' : X.C⦄ (g' : W' ⟶ W),
     Function.Bijective fun c : (goodIdempotents hK).Corner n (op W') =>
-      ringSec c.1 • ((K.homology n).val.map g'.op t : (K.homology n).val.obj (op W'))
+      ringSec c.val • ((K.homology n).val.map g'.op t : (K.homology n).val.obj (op W'))
   downward_closed := fun ⟨t, ht⟩ g => ⟨(K.homology n).val.map g.op t, fun W' g' => by
     have := ht (g' ≫ g)
     simp only [map_comp_apply (K.homology n) g g' t] at this
@@ -249,7 +249,7 @@ theorem factorGenSieve_mem (n : ℤ) (U : X.C) : factorGenSieve hK n U ∈ X.J U
     have hW'' : ((goodIdempotents hK).e d).val (op W'') = 1 := by
       rw [goodIdempotents_val hK d (hd.map (g' ≫ g)), ite_eq_left rfl]
     have hval : Function.Bijective fun c : (goodIdempotents hK).Corner d (op W'') =>
-        (c.1 : (X.O.obj.obj (op W'') : Type u)) :=
+        (c.val : (X.O.obj.obj (op W'') : Type u)) :=
       ⟨Subtype.val_injective, fun r => ⟨⟨r,
         (Stacks.Cohomology.InvertibleDerived.mem_corner_iff_of_comm
         ((goodIdempotents hK).idem d (op W''))).mpr (by
@@ -272,11 +272,11 @@ theorem isInvertibleModule_factorModule (n : ℤ) :
       (LocallyFiniteIdempotents.factorModule
         (actsAsOne_homology (actsOnHomology_glueIdempotents (splittingSieve_mem hK)) n)) := by
   let P : X.C → Prop := fun W => factorGenSieve hK n W (𝟙 W)
-  have hcov : X.J.CoversTop (fun i : {W : X.C // P W} => i.1) := fun U =>
+  have hcov : X.J.CoversTop (fun i : {W : X.C // P W} => i.val) := fun U =>
     X.J.superset_covering (fun W _ hf => ⟨⟨W, hf⟩, ⟨𝟙 W⟩⟩) (factorGenSieve_mem hK n U)
   exact Stacks.SheafOfModules.isInvertible_of_dualBasisOne _ _ hcov fun i =>
-    Stacks.SheafOfModules.DualBasisOne.ofSmulBijective i.1 i.2.choose fun V =>
-      i.2.choose_spec V.unop.hom
+    Stacks.SheafOfModules.DualBasisOne.ofSmulBijective i.val i.property.choose fun V =>
+      i.property.choose_spec V.unop.hom
 
 end Invertible
 

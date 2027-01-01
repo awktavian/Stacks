@@ -258,7 +258,7 @@ structure BoundedLCSubcategory (S₀ : Set LocallyQuasiCompactHausdorff.{u}) whe
   bounded_representative :
     ∀ {X Y : LocallyQuasiCompactHausdorff.{u}}, lcSize X < cutoff →
       lcSize Y ≤ Cardinal.stacksBound (lcSize X) →
-        ∃ Z : LCSizeCutoff cutoff, Nonempty (Y ≅ Z.1)
+        ∃ Z : LCSizeCutoff cutoff, Nonempty (Y ≅ Z.obj)
 
 /-- **Stacks 09X2, the bounded-subcategory clause.** Any prescribed small set of Hausdorff,
 locally quasi-compact spaces is contained in a bounded full subcategory of `LC` which is

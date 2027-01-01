@@ -109,12 +109,12 @@ structure DGFunctor.CommShiftBIso (F : DGFunctor A B) (SA : ShiftAxiomBIso A)
       ⟨B.id ((SB.shiftFunctor n).obj (F.obj x)), B.d_id _⟩
   /-- The comparison is natural: `F(f[n])` followed by it is it followed by `F(f)[n]`. -/
   map : ∀ (n : ℤ) {x y : A.Obj} {k : ℤ} (f : A.Hom x y k),
-    B.comp (zero_add k) (hom n y).1 (F.map ((SA.shiftFunctor n).map f)) =
-      B.comp (add_zero k) ((SB.shiftFunctor n).map (F.map f)) (hom n x).1
+    B.comp (zero_add k) (hom n y).val (F.map ((SA.shiftFunctor n).map f)) =
+      B.comp (add_zero k) ((SB.shiftFunctor n).map (F.map f)) (hom n x).val
   /-- The comparison carries the image of the identification of axiom (B) of `A` to the
   identification of axiom (B) of `B`. -/
   toShift : ∀ (n : ℤ) (x y : A.Obj) (k : ℤ) (f : A.Hom x y (k + n)),
-    B.comp (zero_add k) (hom n y).1 (F.map (SA.toShift n x y k f)) =
+    B.comp (zero_add k) (hom n y).val (F.map (SA.toShift n x y k f)) =
       SB.toShift n (F.obj x) (F.obj y) k (F.map f)
 
 namespace DGFunctor.CommShiftBIso
@@ -142,7 +142,7 @@ def onKIso (hF : F.CommShiftBIso SA SB) (n : ℤ) :
   NatIso.ofComponents (hF.kIsoApp n) (by
     intro x y f
     induction f using Quotient.inductionOn with
-    | _ f => exact congrArg (Quotient.mk _) (Subtype.ext (hF.map n f.1)))
+    | _ f => exact congrArg (Quotient.mk _) (Subtype.ext (hF.map n f.val)))
 
 /-- The component of `onKIso` at an object is the homotopy class of the comparison cocycle. -/
 theorem onKIso_hom_app (hF : F.CommShiftBIso SA SB) (n : ℤ) (x : A.K) :
@@ -397,18 +397,18 @@ their targets and sources become equal after composing with the identity cocycle
 `hb` and `hc`. -/
 theorem comp_eqCocycle_eq {b₁ b₂ c₁ c₂ : B.Obj} (hb : b₁ = b₂) (hc : c₁ = c₂)
     {k : ℤ} (f : B.Hom c₁ b₁ k) (g : B.Hom c₂ b₂ k) (hfg : HEq f g) :
-    B.comp (zero_add k) (eqCocycle hb).1 f = B.comp (add_zero k) g (eqCocycle hc).1 := by
+    B.comp (zero_add k) (eqCocycle hb).val f = B.comp (add_zero k) g (eqCocycle hc).val := by
   subst hb
   subst hc
   obtain rfl : f = g := eq_of_heq hfg
-  rw [show (eqCocycle (rfl : b₁ = b₁)).1 = B.id b₁ from rfl,
-    show (eqCocycle (rfl : c₁ = c₁)).1 = B.id c₁ from rfl, B.id_comp, B.comp_id]
+  rw [show (eqCocycle (rfl : b₁ = b₁)).val = B.id b₁ from rfl,
+    show (eqCocycle (rfl : c₁ = c₁)).val = B.id c₁ from rfl, B.id_comp, B.comp_id]
 
 /-- A homogeneous morphism heterogeneously equal to `g` along an equality `hb` of targets
 becomes `g` after composing with the identity cocycle read along `hb`. -/
 theorem comp_eqCocycle_eq_of_heq {b₁ b₂ c : B.Obj} (hb : b₁ = b₂) {k : ℤ}
     (f : B.Hom c b₁ k) (g : B.Hom c b₂ k) (hfg : HEq f g) :
-    B.comp (zero_add k) (eqCocycle hb).1 f = g := by
+    B.comp (zero_add k) (eqCocycle hb).val f = g := by
   rw [comp_eqCocycle_eq hb rfl f g hfg]
   exact B.comp_id g
 

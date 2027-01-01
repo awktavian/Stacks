@@ -150,14 +150,14 @@ theorem properChowPushforward_firstChernComponentClass (C : ChowSituation.{u})
     (Scheme.Modules.pullback W'.subschemeι).obj ((Scheme.Modules.pullback f).obj L) with hQdef
   set R : W'.subscheme.Modules := (Scheme.Modules.pullback π).obj M with hRdef
   have hMinv : AlgebraicGeometry.SheafOfModules.IsInvertible W.subscheme.presheaf
-      W.subscheme.ringCatSheaf.2 M := isInvertible_presheaf_modulePullback L W.subschemeι
+      W.subscheme.ringCatSheaf.property M := isInvertible_presheaf_modulePullback L W.subschemeι
   have hMinv' : AlgebraicGeometry.SheafOfModules.IsInvertible W.subscheme.sheaf.obj
       W.subscheme.ringCatSheaf.property M := hMinv
   have hQinv : AlgebraicGeometry.SheafOfModules.IsInvertible W'.subscheme.presheaf
-      W'.subscheme.ringCatSheaf.2 Q :=
+      W'.subscheme.ringCatSheaf.property Q :=
     isInvertible_presheaf_modulePullback ((Scheme.Modules.pullback f).obj L) W'.subschemeι
   have hRinv : AlgebraicGeometry.SheafOfModules.IsInvertible W'.subscheme.presheaf
-      W'.subscheme.ringCatSheaf.2 R := isInvertible_presheaf_modulePullback M π
+      W'.subscheme.ringCatSheaf.property R := isInvertible_presheaf_modulePullback M π
   have hMtriv := isTrivializedNear_of_isInvertible (L := M)
   have hQtriv := isTrivializedNear_of_isInvertible (L := Q)
   have hRtriv := isTrivializedNear_of_isInvertible (L := R)

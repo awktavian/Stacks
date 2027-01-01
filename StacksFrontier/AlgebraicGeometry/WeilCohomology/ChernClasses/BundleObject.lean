@@ -179,7 +179,7 @@ def twist (B : BundleObject S X E r) : (S.obj B.bundle).Modules :=
 pullback. -/
 theorem twist_isInvertible (B : BundleObject S X E r) :
     AlgebraicGeometry.SheafOfModules.IsInvertible (S.obj B.bundle).presheaf
-      (S.obj B.bundle).ringCatSheaf.2 B.twist :=
+      (S.obj B.bundle).ringCatSheaf.property B.twist :=
   have := B.isFiniteLocallyFree
   (Stacks.InvertiblePullback.stacksIsInvertible_iff_algebraicGeometryIsInvertible _ _ _).mp
     (@Stacks.Modules.isInvertible_pullback _ _ B.iso.hom _

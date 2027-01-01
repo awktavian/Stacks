@@ -93,12 +93,12 @@ This does **not** identify the map with the one induced by the base-changed morp
 theorem cartesianProjectionAppTop_comp_pushforwardRingMap_app
     {X : AlgebraicSpaces B S hS} {Y Z : Over X} (f : Y ⟶ Z)
     (hY : yoneda.relativelyRepresentable Y.hom.hom)
-    (hZ : yoneda.relativelyRepresentable Z.hom.hom) (V : SmallEtale B S hS X.1) :
-    ((BigFppfOver.toScheme B S hS).map (hZ.snd V.1.hom)).appTop ≫
+    (hZ : yoneda.relativelyRepresentable Z.hom.hom) (V : SmallEtale B S hS X.obj) :
+    ((BigFppfOver.toScheme B S hS).map (hZ.snd V.obj.hom)).appTop ≫
         (pushforwardAlgebraSectionsIso B S hS Z hZ V).inv ≫
         (pushforwardRingMap B S hS f).hom.app (op V) ≫
         (pushforwardAlgebraSectionsIso B S hS Y hY V).hom =
-      ((BigFppfOver.toScheme B S hS).map (hY.snd V.1.hom)).appTop := by
+      ((BigFppfOver.toScheme B S hS).map (hY.snd V.obj.hom)).appTop := by
   have key : (smallEtaleRingedToposHom B S hS Z.hom).fSharp.hom.app (op V) ≫
       (pushforwardRingMap B S hS f).hom.app (op V) =
       (smallEtaleRingedToposHom B S hS Y.hom).fSharp.hom.app (op V) :=

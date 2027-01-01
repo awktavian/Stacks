@@ -6,7 +6,7 @@ public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedPullback.Der
 
 This module generalizes the section `Localization` of
 `StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedPullback.DerivedPullbackTensorComparison`
-from a ringed topos `Y : RingedTopos.{u, u, u}` to a ringed topos `Y : RingedTopos.{v, u, w}`
+from a ringed topos `Y : RingedSite.{u, u, u}` to a ringed topos `Y : RingedSite.{u, v, w}`
 whose site lives in universes `u`, `v` independent of the universe `w` of its sheaves of rings and
 modules, as for the small étale site of an algebraic space. The proofs are those of the base
 module.
@@ -44,7 +44,7 @@ pullback, pushforward, tensor product and internal Hom on ringed sites and topoi
 on it, so the statements here must be too. -/
 attribute [local instance] HasDerivedCategory.standard
 
-variable (Y : RingedTopos.{v, u, w})
+variable (Y : RingedSite.{u, v, w})
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [HasSheafify Y.J AddCommGrpCat.{w}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
 
@@ -66,9 +66,9 @@ complex receives a quasi-isomorphism from such a complex, by Stacks 06YS, so the
 the class into the homotopy category is a localized equivalence.
 
 Generalizes `Stacks.Sheaves.DerivedPullback.flatKFlatModelsQ_isLocalization` to a ringed topos
-`RingedTopos.{v, u, w}` with independent universes, in place of `RingedTopos.{u, u, u}`. -/
+`RingedSite.{u, v, w}` with independent universes, in place of `RingedSite.{u, u, u}`. -/
 theorem flatKFlatModelsQ_isLocalization
-    (Y : RingedTopos.{v, u, w}) [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
+    (Y : RingedSite.{u, v, w}) [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
     [HasSheafify Y.J AddCommGrpCat.{w}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w}] :
     (flatKFlatModelsQ Y).IsLocalization (flatKFlatModelsW Y) := by
   have hres : (LeftDerivedByResolutions.inclusionLocalizerMorphism
@@ -96,9 +96,9 @@ abbrev flatKFlatModelPairsQ :
 /-- Pairs of quasi-isomorphisms between K-flat complexes with flat terms.
 
 Generalizes `Stacks.Sheaves.DerivedPullback.flatKFlatModelPairsW` to a ringed topos
-`RingedTopos.{v, u, w}` with independent universes, in place of `RingedTopos.{u, u, u}`. -/
+`RingedSite.{u, v, w}` with independent universes, in place of `RingedSite.{u, u, u}`. -/
 abbrev flatKFlatModelPairsW
-    (Y : RingedTopos.{v, u, w}) [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
+    (Y : RingedSite.{u, v, w}) [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
     [HasSheafify Y.J AddCommGrpCat.{w}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w}] :
     MorphismProperty ((IsKFlat (Y := Y)).FullSubcategory ×
       (IsKFlat (Y := Y)).FullSubcategory) :=
@@ -107,9 +107,9 @@ abbrev flatKFlatModelPairsW
 /-- **Pairs of K-flat complexes with flat terms localize to pairs of objects of `D(O')`.**
 
 Generalizes `Stacks.Sheaves.DerivedPullback.flatKFlatModelPairsQ_isLocalization` to a ringed topos
-`RingedTopos.{v, u, w}` with independent universes, in place of `RingedTopos.{u, u, u}`. -/
+`RingedSite.{u, v, w}` with independent universes, in place of `RingedSite.{u, u, u}`. -/
 theorem flatKFlatModelPairsQ_isLocalization
-    (Y : RingedTopos.{v, u, w}) [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
+    (Y : RingedSite.{u, v, w}) [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
     [HasSheafify Y.J AddCommGrpCat.{w}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w}] :
     (flatKFlatModelPairsQ Y).IsLocalization (flatKFlatModelPairsW Y) := by
   have := flatKFlatModelsQ_isLocalization Y
@@ -130,9 +130,9 @@ def flatKFlatModelPairsIso
 the pair of models.
 
 Generalizes `Stacks.Sheaves.DerivedPullback.flatKFlatModelPairsIso_naturality` to a ringed topos
-`RingedTopos.{v, u, w}` with independent universes, in place of `RingedTopos.{u, u, u}`. -/
+`RingedSite.{u, v, w}` with independent universes, in place of `RingedSite.{u, u, u}`. -/
 lemma flatKFlatModelPairsIso_naturality
-    (Y : RingedTopos.{v, u, w}) [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
+    (Y : RingedSite.{u, v, w}) [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
     [HasSheafify Y.J AddCommGrpCat.{w}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
     {P R : (IsKFlat (Y := Y)).FullSubcategory × (IsKFlat (Y := Y)).FullSubcategory}
     (g : P ⟶ R) :

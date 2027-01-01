@@ -263,9 +263,11 @@ def adicQuotientSliceTowerNatTrans :
       (adicQuotientSliceNaturalityRight I ℱ V n).symm
 
 /-- Each component of `Stacks.Algebraization.adicQuotientSliceTowerNatTrans` is an isomorphism. -/
-instance isIso_adicQuotientSliceTowerNatTrans_app (n : ℕᵒᵖ) :
+theorem isIso_adicQuotientSliceTowerNatTrans_app (n : ℕᵒᵖ) :
     IsIso ((adicQuotientSliceTowerNatTrans I ℱ V).app n) :=
   inferInstanceAs (IsIso (adicQuotientSliceIso I ℱ V n.unop).hom)
+
+attribute [local instance] Stacks.Algebraization.isIso_adicQuotientSliceTowerNatTrans_app
 
 /-- **The restriction of the scheme's adic quotient tower to the slice over `V` is the slice's
 own adic quotient tower**, naturally in the index. -/

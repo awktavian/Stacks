@@ -57,7 +57,7 @@ def functionFieldIntegralComponentEquiv (x : X) :
     (integralComponentAt x).subscheme.functionField ≃+*
       IsLocalRing.ResidueField (X.presheaf.stalk x) :=
   letI := isIntegral_integralComponentAt x
-  ((rationalFunctionsEquivFunctionField (integralComponentAt x).subscheme).1.symm.trans
+  ((rationalFunctionsEquivFunctionField (integralComponentAt x).subscheme).val.symm.trans
     (rationalFunctionsIntegralComponentEquiv x))
 
 /-- **A unit of the function field of `Z_ξ` is a unit of `κ(ξ)`**, and conversely: the

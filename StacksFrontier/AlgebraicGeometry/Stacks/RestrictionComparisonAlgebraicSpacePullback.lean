@@ -68,7 +68,7 @@ theorem inheritedEtaleStructureHom_app (X : 𝒳) :
     (inheritedEtaleStructureHom B S hS r r' hr hr' K hK).hom.app (op X) =
       (BigFppfOver.structureSheaf B S hS).obj.map
         (eqToHom (Functor.congr_obj hK.comp_eq X)).op := by
-  show (BigFppfOver.structureSheaf B S hS).obj.map ((eqToHom hK.comp_eq).app X).op = _
+  change (BigFppfOver.structureSheaf B S hS).obj.map ((eqToHom hK.comp_eq).app X).op = _
   rw [eqToHom_app]
 
 /-- **The inverse image of modules on the inherited étale sites along a 1-morphism `K`**:
@@ -92,7 +92,7 @@ theorem inheritedEtalePullback_map_val_app {ℱ ℱ' : inheritedEtaleModules.{u}
 variable {U : AlgebraicSpaces B S hS} {𝒰 : Type v''} [Category.{w''} 𝒰]
   (p : 𝒰 ⥤ BigFppfOver B S hS) (hp : p.IsFiberedInGroupoids)
   (eU : StacksRepresentableCFG.EquivalenceOver p
-    (presheafOfCategories (U.1 ⋙ typeToCat)).p)
+    (presheafOfCategories (U.obj ⋙ typeToCat)).p)
   (f : 𝒰 ⥤ 𝒳) (hf : p.IsFibredOneMorphism r f) (hfK : p.IsFibredOneMorphism r' (f ⋙ K))
 
 /-- Ring maps of `f^*(K^*-)|_{U_étale}` and of `(f ⋙ K)^*-|_{U_étale}` agree. -/
@@ -102,22 +102,22 @@ theorem etaleChartStructureHom_comp_inheritedEtaleStructureHom :
     letI := etaleChartToFibred_isContinuous B S hS p r' hp eU (f ⋙ K) hfK
     (etaleChartStructureHom B S hS p r hp hr eU f hf ≫
         ((etaleChartToFibred B S hS p eU f).sheafPushforwardContinuous RingCat.{u}
-          (SmallEtale.topology B S hS U.1)
+          (SmallEtale.topology B S hS U.obj)
           (BigFppfOver.associatedTopology B S hS r .etale)).map
           (inheritedEtaleStructureHom B S hS r r' hr hr' K hK) :
         structureRingSheaf B S hS U ⟶
           ((etaleChartToFibred B S hS p eU (f ⋙ K)).sheafPushforwardContinuous RingCat.{u}
-            (SmallEtale.topology B S hS U.1)
+            (SmallEtale.topology B S hS U.obj)
             (BigFppfOver.associatedTopology B S hS r' .etale)).obj
             (FibredSite.ringStructureSheafCore B S hS r' hr' .etale)) =
       etaleChartStructureHom B S hS p r' hp hr' eU (f ⋙ K) hfK := by
   refine Sheaf.hom_ext (NatTrans.ext (funext fun W ↦ RingCat.hom_ext (RingHom.ext fun ρ ↦ ?_)))
-  show (inheritedEtaleStructureHom B S hS r r' hr hr' K hK).hom.app
+  change (inheritedEtaleStructureHom B S hS r r' hr hr' K hK).hom.app
       (op ((etaleChartToFibred B S hS p eU f).obj W.unop))
       ((etaleChartStructureHom B S hS p r hp hr eU f hf).hom.app W ρ) =
     (etaleChartStructureHom B S hS p r' hp hr' eU (f ⋙ K) hfK).hom.app W ρ
   rw [inheritedEtaleStructureHom_app, etaleChartStructureHom_app, etaleChartStructureHom_app]
-  show ((BigFppfOver.structureSheaf B S hS).obj.map _ ≫
+  change ((BigFppfOver.structureSheaf B S hS).obj.map _ ≫
     (BigFppfOver.structureSheaf B S hS).obj.map _) ρ = _
   rw [← Functor.map_comp, ← op_comp, eqToHom_trans]
   rfl
@@ -137,12 +137,12 @@ def etaleRestrictedModuleInverseImagePullbackIso (ℱ : inheritedEtaleModules.{u
         hfK)).app ℱ
 
 theorem etaleRestrictedModuleInverseImagePullbackIso_hom_val_app
-    (ℱ : inheritedEtaleModules.{u} B S hS r' hr') (W : (SmallEtale B S hS U.1)ᵒᵖ) (x) :
+    (ℱ : inheritedEtaleModules.{u} B S hS r' hr') (W : (SmallEtale B S hS U.obj)ᵒᵖ) (x) :
     (etaleRestrictedModuleInverseImagePullbackIso B S hS r r' hr hr' K hK p hp eU f hf hfK
       ℱ).hom.val.app W x = x := rfl
 
 theorem etaleRestrictedModuleInverseImagePullbackIso_inv_val_app
-    (ℱ : inheritedEtaleModules.{u} B S hS r' hr') (W : (SmallEtale B S hS U.1)ᵒᵖ) (x) :
+    (ℱ : inheritedEtaleModules.{u} B S hS r' hr') (W : (SmallEtale B S hS U.obj)ᵒᵖ) (x) :
     (etaleRestrictedModuleInverseImagePullbackIso B S hS r r' hr hr' K hK p hp eU f hf hfK
       ℱ).inv.val.app W x = x := rfl
 
@@ -151,15 +151,15 @@ theorem etaleRestrictedModuleInverseImagePullbackIso_inv_val_app
 variable {V : AlgebraicSpaces B S hS} {𝒱 : Type v'''} [Category.{w'''} 𝒱]
   (q : 𝒱 ⥤ BigFppfOver B S hS) (hq : q.IsFiberedInGroupoids)
   (eV : StacksRepresentableCFG.EquivalenceOver q
-    (presheafOfCategories (V.1 ⋙ typeToCat)).p)
+    (presheafOfCategories (V.obj ⋙ typeToCat)).p)
   (a : 𝒰 ⥤ 𝒱) (g : 𝒱 ⥤ 𝒳) (hg : q.IsFibredOneMorphism r g)
   (hgK : q.IsFibredOneMorphism r' (g ⋙ K))
   (φ : a ⋙ g ≅ f) (aSpace : U ⟶ V)
-  (ha : schemeChartFunctor B S hS U.1 p eU ⋙ a ≅
-    CostructuredArrow.map aSpace.hom ⋙ schemeChartFunctor B S hS V.1 q eV)
+  (ha : schemeChartFunctor B S hS U.obj p eU ⋙ a ≅
+    CostructuredArrow.map aSpace.hom ⋙ schemeChartFunctor B S hS V.obj q eV)
   (hφ : ∀ X : 𝒰, r.IsHomLift (𝟙 (r.obj (f.obj X))) (φ.inv.app X))
-  (hab : ∀ Z : CostructuredArrow yoneda U.1,
-    q.IsHomLift (𝟙 (q.obj (a.obj ((schemeChartFunctor B S hS U.1 p eU).obj Z))))
+  (hab : ∀ Z : CostructuredArrow yoneda U.obj,
+    q.IsHomLift (𝟙 (q.obj (a.obj ((schemeChartFunctor B S hS U.obj p eU).obj Z))))
       (ha.hom.app Z))
 
 /-- The triangle `φ : a ⋙ g ≅ f` whiskered by `K`: `a ⋙ (g ⋙ K) ≅ f ⋙ K`. -/
@@ -181,7 +181,7 @@ theorem isHomLift_whiskerTriangleIso_inv_app (X : 𝒰) :
 
 /-- The comparison morphism of the whiskered triangle is the image under `K` of the comparison
 morphism of the triangle. -/
-theorem comparisonMorphism_whiskerTriangleIso (d : ChartDiagram B S hS U.1 V.1 aSpace.hom) :
+theorem comparisonMorphism_whiskerTriangleIso (d : ChartDiagram B S hS U.obj V.obj aSpace.hom) :
     comparisonMorphism B S hS p q eU eV a (f ⋙ K) (g ⋙ K) (whiskerTriangleIso K f a g φ) aSpace
         ha d =
       K.map (comparisonMorphism B S hS p q eU eV a f g φ aSpace ha d) := by
@@ -211,7 +211,7 @@ theorem comparisonAlgebraicSpacesModules_inheritedEtalePullback
     comparisonAlgebraicSpacesModules_adjoint, comparisonAlgebraicSpacesModules_adjoint]
   refine (modulePushforwardHomEquiv B S hS aSpace _ _).injective ?_
   refine ModuleFMap.ext B S hS (funext fun d ↦ funext fun s ↦ ?_)
-  show (modulePushforwardHomFMap B S hS aSpace _ _ (_ ≫ _)).app d s =
+  change (modulePushforwardHomFMap B S hS aSpace _ _ (_ ≫ _)).app d s =
     (modulePushforwardHomFMap B S hS aSpace _ _ (_ ≫ _)).app d s
   rw [modulePushforwardHomFMap_comp_map, modulePushforwardHomFMap_precomp]
   unfold moduleComparisonPushforwardHom

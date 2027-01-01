@@ -79,7 +79,7 @@ public theorem exists_coversTop_isStrictlyPerfect_of_isPseudoCoherentComplexFrom
     rintro Z g ⟨V, c, f, hf, rfl⟩
     exact ⟨⟨W, V, f, hf⟩, ⟨c⟩⟩
   · intro k
-    exact hP k.1 k.2.2.1 k.2.2.2
+    exact hP k.1 k.2.2.val k.2.2.property
 
 end AlgebraicGeometry.RingedSite
 

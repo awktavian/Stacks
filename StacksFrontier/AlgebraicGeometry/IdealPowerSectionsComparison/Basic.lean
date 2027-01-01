@@ -108,19 +108,20 @@ public lemma colimit_ι_eq_zero_of_canonicalMapToSections_eq_zero (hI : I.FG) (n
   obtain ⟨s, hs⟩ := hI
   have hmem : ∀ f ∈ s, f ∈ I := fun f hf ↦ hs ▸ Ideal.subset_span hf
   have hker : ∀ f : {x // x ∈ s}, ∃ k : ℕ,
-      f.1 ^ k • φ ⟨f.1 ^ n, Ideal.pow_mem_pow (hmem f.1 f.2) n⟩ = 0 := by
+      f.val ^ k • φ ⟨f.val ^ n, Ideal.pow_mem_pow (hmem f.val f.property) n⟩ = 0 := by
     intro f
     refine exists_pow_smul_eq_zero_of_basicOpenFraction_eq_zero A M (n := n) ?_
-    rw [← canonicalMapToSections_restrict_ι A I M n φ f.1 (hmem f.1 f.2), hx]
+    rw [← canonicalMapToSections_restrict_ι A I M n φ f.val (hmem f.val f.property), hx]
     exact map_zero _
   choose k hk using hker
   set K := Finset.univ.sup k
-  have hpow : ∀ (f : {x // x ∈ s}) (hp : f.1 ^ (n + K) ∈ I ^ n),
-      φ ⟨f.1 ^ (n + K), hp⟩ = 0 := by
+  have hpow : ∀ (f : {x // x ∈ s}) (hp : f.val ^ (n + K) ∈ I ^ n),
+      φ ⟨f.val ^ (n + K), hp⟩ = 0 := by
     intro f hp
     have hle : k f ≤ K := Finset.le_sup (Finset.mem_univ f)
-    have hval : (⟨f.1 ^ (n + K), hp⟩ : ↑(I ^ n)) =
-        f.1 ^ (K - k f) • (f.1 ^ k f • ⟨f.1 ^ n, Ideal.pow_mem_pow (hmem f.1 f.2) n⟩) := by
+    have hval : (⟨f.val ^ (n + K), hp⟩ : ↑(I ^ n)) =
+        f.val ^ (K - k f) • (f.val ^ k f •
+            ⟨f.val ^ n, Ideal.pow_mem_pow (hmem f.val f.property) n⟩) := by
       refine Subtype.ext ?_
       rw [SetLike.val_smul, SetLike.val_smul, smul_eq_mul, smul_eq_mul, ← mul_assoc,
         ← pow_add, ← pow_add, Nat.sub_add_cancel hle, add_comm K n]
@@ -141,7 +142,7 @@ public lemma colimit_ι_eq_zero_of_canonicalMapToSections_eq_zero (hI : I.FG) (n
     exact apply_eq_zero_of_mem_span A I M φ _ hJle
       (fun b hb hb' ↦ by
         obtain ⟨f, hf, rfl⟩ := hb
-        exact hpow ⟨f, hf⟩ hb') (hIN a.2) _
+        exact hpow ⟨f, hf⟩ hb') (hIN a.property) _
   have hw : colimit.ι (idealPowersHom A I M) (N + n)
       ((idealPowersHom A I M).map (homOfLE hnN) φ) =
         colimit.ι (idealPowersHom A I M) n φ :=
@@ -165,7 +166,6 @@ public lemma eq_zero_of_canonicalMapToSections_eq_zero (hI : I.FG)
 
 /-- For a finitely generated ideal `I` the canonical map
 `colim_n Hom_A(I ^ n, M) → Γ(Spec(A) \ V(I), M̃)` is injective. -/
-@[stacks 01PM "injectivity"]
 public theorem canonicalMapToSections_injective (hI : I.FG) :
     Function.Injective (canonicalMapToSections A I M) := by
   intro x y hxy

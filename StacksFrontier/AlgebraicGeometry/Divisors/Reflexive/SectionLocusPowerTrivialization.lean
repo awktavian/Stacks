@@ -2,6 +2,7 @@ module
 
 public import StacksFrontier.AlgebraicGeometry.Divisors.Reflexive.ReflexivePowerSystem
 public import StacksFrontier.AlgebraicGeometry.Divisors.Reflexive.SectionLocusGenericPoint
+public import Mathlib.CategoryTheory.Functor.OfSequence
 import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.TensorPowerCoherence
 import StacksFrontier.Topology.Sheaves.OpenImmersion.ModuleExtensionByZero
 
@@ -132,7 +133,7 @@ theorem isIso_mulSectionHom {Z : RingedSpace.{u, u}}
     {A B : SheafOfModules.{u} (structureSheafRing Z)}
     (σ : 𝟙_ (SheafOfModules.{u} (structureSheafRing Z)) ⟶ A) [IsIso σ] :
     IsIso (mulSectionHom Z σ (G := B)) := by
-  show IsIso ((λ_ B).inv ≫ (σ ▷ B))
+  change IsIso ((λ_ B).inv ≫ (σ ▷ B))
   infer_instance
 
 /-- **Every transition of the tensor-power system of a trivializing section is invertible.**  In
@@ -166,7 +167,7 @@ theorem isIso_restrict_unitHom_sectionIsomorphismOpen :
     (sectionIsomorphismOpen X F s).toScheme.ringCatSheaf _ fun y => ?_
   exact (NatIso.isIso_map_iff
     (Scheme.Modules.restrictStalkNatIso (sectionIsomorphismOpen X F s).ι y)
-    (F.unitHomEquiv.symm s)).mpr y.2
+    (F.unitHomEquiv.symm s)).mpr y.property
 
 /-- **The trivialization `𝒪_U ≅ ℱ|_U`**: the identification `𝒪_X|_U ≅ 𝒪_U` followed by the
 restriction of the morphism determined by `s`, which

@@ -73,17 +73,13 @@ theorem generate_presentedAffinePresieve_mem
   exact SheafOfModules.HasGlobalPresentation.overMap.{u + 1, u + 1, u + 1} F (g₂ ≫ z₁) (hpres i)
 
 /-- The functor of `a_X`, read through the morphism of ringed topoi, is continuous. -/
-instance fppfToSpacesEtale_isContinuous :
+theorem fppfToSpacesEtale_isContinuous :
     (fppfToSpacesEtaleRingedSiteHom T X).toRingedToposSiteHom.u.IsContinuous
       (Space.SpacesEtale.topology T.schemeSite S T.scheme_mem X)
       (BigFppfSpaceOver.topology T X) :=
   (fppfToSpacesEtaleRingedSiteHom T X).toRingedToposSiteHom.isContinuous
 
-/-- The direct image along `a_X` of sheaves of modules is additive. -/
-instance fppfToSpacesEtale_pushforward_additive :
-    (SheafOfModules.pushforward.{u + 1}
-      (fppfToSpacesEtaleRingedSiteHom T X).toRingedToposSiteHom.fSharpRing).Additive where
-  map_add := by intros; rfl
+attribute [local instance] AlgebraicGeometry.BigFppfSpaceSite.fppfToSpacesEtale_isContinuous
 
 /-- The direct image along `a_X` of sheaves of modules is additive. -/
 instance fppfToSpacesEtale_pushforwardTopos_additive :
@@ -160,16 +156,12 @@ theorem generate_epsilonPresentedAffinePresieve_mem
     · exact (Over.w (z₂ ≫ h')).trans (Category.comp_id _).symm
 
 /-- The functor of `ε_X`, read through the morphism of ringed topoi, is continuous. -/
-instance fppfToBigEtaleRingedHom_isContinuous :
+theorem fppfToBigEtaleRingedHom_isContinuous :
     (fppfToBigEtaleRingedHom T E h X).toRingedToposSiteHom.u.IsContinuous
       (E.bigEtaleTopology (etaleSpace T E h X)) (BigFppfSpaceOver.topology T X) :=
   (fppfToBigEtaleRingedHom T E h X).toRingedToposSiteHom.isContinuous
 
-/-- The direct image along `ε_X` of sheaves of modules is additive. -/
-instance fppfToBigEtaleRingedHom_pushforward_additive :
-    (SheafOfModules.pushforward.{u + 1}
-      (fppfToBigEtaleRingedHom T E h X).toRingedToposSiteHom.fSharpRing).Additive where
-  map_add := by intros; rfl
+attribute [local instance] AlgebraicGeometry.BigFppfSpaceSite.fppfToBigEtaleRingedHom_isContinuous
 
 /-- The direct image along `ε_X` of sheaves of modules is additive. -/
 instance fppfToBigEtaleRingedHom_pushforwardTopos_additive :

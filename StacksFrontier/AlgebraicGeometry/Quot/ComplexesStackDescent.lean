@@ -50,11 +50,15 @@ the glued complex with the gluing isomorphisms is the structure
 is consumed with.
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe u
 
@@ -171,7 +175,7 @@ theorem descentDatum_isEffective_of_compatible {𝒞 : Type*} {𝒮 : Type*} [Ca
         (𝔇.xrij i j).isHomLift_hom rfl]
     exact (Category.id_comp _).trans (Category.comp_id _).symm
   · have hφlift : p.IsHomLift (pr₂ i j) (𝔇.φ i j ≫ (𝔇.xrji i j).hom) := by
-      have h1 : p.IsHomLift (𝟙 (Vij i j)) (𝔇.φ i j) := (fibreHomMk (𝔇.φ_fibreHom i j)).2
+      have h1 : p.IsHomLift (𝟙 (Vij i j)) (𝔇.φ i j) := (fibreHomMk (𝔇.φ_fibreHom i j)).property
       have h2 : p.IsHomLift (pr₂ i j) ((𝔇.xrji i j).hom) := (𝔇.xrji i j).isHomLift_hom
       exact isHomLift_of_eq (n := 𝟙 (Vij i j) ≫ pr₂ i j) inferInstance (by simp)
     unfold IsRestrictionOf
@@ -195,11 +199,11 @@ theorem exists_comp_eq_of_compatible (Y : AlgebraicSpaces B S hS) {U : BigFppfOv
       (schemeSpaceFunctor B S hS).map gi ≫ y i = (schemeSpaceFunctor B S hS).map gj ≫ y j) :
     ∃ g : (schemeSpaceFunctor B S hS).obj U ⟶ Y,
       ∀ i, (schemeSpaceFunctor B S hS).map (b i) ≫ g = y i := by
-  have hsh : (Presieve.ofArrows W b).IsSheafFor Y.1 :=
+  have hsh : (Presieve.ofArrows W b).IsSheafFor Y.obj :=
     (Presieve.isSheafFor_iff_generate _).mpr
-      (((isSheaf_iff_isSheaf_of_type _ _).mp Y.2.isSheaf) _ hcov)
-  let y' : ∀ i, yoneda.obj (W i) ⟶ Y.1 := fun i => (y i).hom
-  have hcompat : Presieve.Arrows.Compatible Y.1 b (fun i => yonedaEquiv (y' i)) := by
+      (((isSheaf_iff_isSheaf_of_type _ _).mp Y.property.isSheaf) _ hcov)
+  let y' : ∀ i, yoneda.obj (W i) ⟶ Y.obj := fun i => (y i).hom
+  have hcompat : Presieve.Arrows.Compatible Y.obj b (fun i => yonedaEquiv (y' i)) := by
     intro i j Z gi gj h
     simp only [map_yonedaEquiv]
     have := congrArg
@@ -238,7 +242,8 @@ attribute [local instance] inverseImageRingedSite_hasDerivedCategory
 /-- A complex on `X_T` has quasi-coherent cohomology sheaves: it lies in `D_QCoh(O_{X_T})`. -/
 def HasQuasicoherentCohomology (T : SchemesOver D.Y) (E : derivedModules B S hS (D.space T)) :
     Prop :=
-  ∀ n : ℤ, ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS (D.space T).1 (D.space T).2)
+  ∀ n : ℤ, ((DerivedCategory.homologyFunctor
+      (Modules.{u, u} B S hS (D.space T).obj (D.space T).property)
     n).obj E).IsQuasicoherentOnSite
 
 /-- **Stacks 0DLD(b) at `V = T`.** Every object `(T, E)` of `Complexes_{X/B}` has no negative
@@ -298,9 +303,9 @@ theorem hasNoNegativeFibreExt_of_iso {T : SchemesOver D.Y}
 /-- Relative perfectness is invariant under isomorphism. -/
 theorem isRelativelyPerfect_of_iso {T : SchemesOver D.Y} {E E' : derivedModules B S hS (D.space T)}
     (e : E ≅ E') (hE' : D.IsRelativelyPerfect T E') : D.IsRelativelyPerfect T E :=
-  let : ∀ U : (smallEtaleRingedSite B S hS (D.space T).1 (D.space T).2).C,
+  let : ∀ U : (smallEtaleRingedSite B S hS (D.space T).obj (D.space T).property).C,
       HasDerivedCategory (SheafOfModules ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS (D.space T).1 (D.space T).2).O).over U)) :=
+        (smallEtaleRingedSite B S hS (D.space T).obj (D.space T).property).O).over U)) :=
     fun _ => HasDerivedCategory.standard _
   (isClosedUnderIsomorphisms_isPerfectRelativeToCanonical B S hS (D.projection T)
     (D.projection_isFlat T) (D.projection_isLocallyOfFinitePresentation T)).of_iso e.symm hE'

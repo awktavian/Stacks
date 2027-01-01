@@ -82,7 +82,7 @@ theorem IsRationallyEquivalentToZeroWithinCanonical.uliftIndex
   refine ⟨ULift.{w} J, fun j => W j.down, hfin, fun j => c j.down, fun j => hsub j.down,
     fun j => hdim j.down, fun j => hprin j.down, Subtype.ext (funext fun Z => ?_)⟩
   exact (finsum_comp_equiv (Equiv.ulift.{w} (α := J))
-    (f := fun j => (integralClosedSubspacePushforward D sX hX (W j) k (c j)).1 Z)).symm
+    (f := fun j => (integralClosedSubspacePushforward D sX hX (W j) k (c j)).val Z)).symm
 
 /-- A rational equivalence to zero presented by a family indexed in the universe `v` is one
 presented by a family indexed in `max v w`. -/
@@ -138,7 +138,7 @@ theorem isRationallyEquivalentToZeroCanonical_flatPullbackMap_of_summand (m n : 
   rw [flatPullbackMap_cycleFamilySum_apply D sX hX sY hY f hbase r hflat hr W hWfin m n hmn c T]
   exact (finsum_comp_equiv (Equiv.ulift.{w} (α := J))
     (f := fun j => (flatPullbackMap D sX hX sY hY f hbase r hflat hr m n hmn
-      (integralClosedSubspacePushforward D sY hY (W j) m (c j))).1 T)).symm
+      (integralClosedSubspacePushforward D sY hY (W j) m (c j))).val T)).symm
 
 end Reassembly
 
@@ -270,7 +270,7 @@ theorem IsPrincipalDivisorCycleOfGood.exists_eq_rationalFunctionPrincipalDivisor
 /-- A cycle read in an equal degree. -/
 def cycleOfDegreeEq {Y : (BigFppfOver D.site D.base D.base_mem)ᵒᵖ ⥤ Type u}
     {sY : Y ⟶ D.space} {k k' : ℤ} (h : k = k') (c : CycleGroup D sY k) : CycleGroup D sY k' :=
-  ⟨c.1, h ▸ c.2⟩
+  ⟨c.val, h ▸ c.property⟩
 
 /-- The cycle `cycleOfDegreeEq D h c` has the same coefficients as `c`. -/
 @[simp]
@@ -287,8 +287,8 @@ theorem integralClosedSubspacePushforward_cycleOfDegreeEq
     (hX : D.IsGood sX) (W : IntegralClosedSubspace D.site D.base D.base_mem X) {k k' : ℤ}
     (h : k = k') (c : CycleGroup D (W.subspace.ι ≫ sX) k)
     (Z : IntegralClosedSubspace D.site D.base D.base_mem X) :
-    (integralClosedSubspacePushforward D sX hX W k' (cycleOfDegreeEq D h c)).1 Z =
-      (integralClosedSubspacePushforward D sX hX W k c).1 Z := by
+    (integralClosedSubspacePushforward D sX hX W k' (cycleOfDegreeEq D h c)).val Z =
+      (integralClosedSubspacePushforward D sX hX W k c).val Z := by
   subst h
   rfl
 
@@ -300,10 +300,10 @@ include hX in
 subspaces, form a locally finite family. -/
 theorem locallyFinite_irreducibleComponentSubspace :
     LocallyFinite fun W : IrreducibleComponentSubspace D.site D.base D.base_mem hX.1 =>
-      subspacePointSet D.site D.base D.base_mem X W.1.subspace := by
+      subspacePointSet D.site D.base D.base_mem X W.val.subspace := by
   let e : IrreducibleComponentSubspace D.site D.base D.base_mem hX.1 →
       irreducibleComponents (points D.site D.base D.base_mem X) := fun W =>
-    ⟨subspacePointSet D.site D.base D.base_mem X W.1.subspace, W.2.2.2⟩
+    ⟨subspacePointSet D.site D.base D.base_mem X W.val.subspace, W.property.2.2⟩
   have he : Function.Injective e := fun W W' h => Subtype.ext
     (injective_integralClosedSubspaceSupport D.site D.base D.base_mem hX.1
       (IrreducibleCloseds.ext (congrArg Subtype.val h)))
@@ -316,18 +316,18 @@ family of irreducible components with summands `a_W · c_W`. -/
 theorem isRationallyEquivalentToZeroCanonical_of_eq_finsum_components (n : ℤ)
     (a : IrreducibleComponentSubspace D.site D.base D.base_mem hX.1 → ℤ)
     (hdim : ∀ W : IrreducibleComponentSubspace D.site D.base D.base_mem hX.1,
-      deltaDimension D sX W.1 = n + 1)
+      deltaDimension D sX W.val = n + 1)
     (c : ∀ W : IrreducibleComponentSubspace D.site D.base D.base_mem hX.1,
-      CycleGroup D (W.1.subspace.ι ≫ sX) n)
+      CycleGroup D (W.val.subspace.ι ≫ sX) n)
     (hprin : ∀ W : IrreducibleComponentSubspace D.site D.base D.base_mem hX.1,
-      IsPrincipalDivisorCycleOfGood D (W.1.subspace.ι ≫ sX)
-        (isGood_integralClosedSubspace D sX hX W.1) W.1.isIntegralSpace n (c W))
+      IsPrincipalDivisorCycleOfGood D (W.val.subspace.ι ≫ sX)
+        (isGood_integralClosedSubspace D sX hX W.val) W.val.isIntegralSpace n (c W))
     {β : CycleGroup D sX n}
     (hβ : ∀ Z : IntegralClosedSubspace D.site D.base D.base_mem X,
-      β.1 Z = ∑ᶠ W : IrreducibleComponentSubspace D.site D.base D.base_mem hX.1,
-        a W * (integralClosedSubspacePushforward D sX hX W.1 n (c W)).1 Z) :
+      β.val Z = ∑ᶠ W : IrreducibleComponentSubspace D.site D.base D.base_mem hX.1,
+        a W * (integralClosedSubspacePushforward D sX hX W.val n (c W)).val Z) :
     IsRationallyEquivalentToZeroCanonical.{u + 1} D sX hX n β := by
-  refine ⟨IrreducibleComponentSubspace D.site D.base D.base_mem hX.1, fun W => W.1,
+  refine ⟨IrreducibleComponentSubspace D.site D.base D.base_mem hX.1, fun W => W.val,
     locallyFinite_irreducibleComponentSubspace D sX hX, fun W => a W • c W, hdim,
     fun W => isPrincipalDivisorCycleOfGood_zsmul D _ _ _ n (hprin W) (a W),
     Subtype.ext (funext fun Z => ?_)⟩
@@ -360,22 +360,22 @@ theorem isRationallyEquivalentToZeroCanonical_flatPullbackMap_of_eq_finsum_compo
     (g : (rationalFunctions D.site D.base D.base_mem hY.1)ˣ)
     (a : IrreducibleComponentSubspace D.site D.base D.base_mem hX.1 → ℤ)
     (hW : ∀ W : IrreducibleComponentSubspace D.site D.base D.base_mem hX.1,
-      deltaDimensionClosed D (W.1.subspace.ι ≫ sX) (isGood_integralClosedSubspace D sX hX W.1)
+      deltaDimensionClosed D (W.val.subspace.ι ≫ sX) (isGood_integralClosedSubspace D sX hX W.val)
         Set.univ isClosed_univ = ((k + r : ℤ) : EInt))
     (h : ∀ W : IrreducibleComponentSubspace D.site D.base D.base_mem hX.1,
-      (rationalFunctions D.site D.base D.base_mem (isGood_integralClosedSubspace D sX hX W.1).1)ˣ)
+      (rationalFunctions D.site D.base D.base_mem (isGood_integralClosedSubspace D sX hX W.val).1)ˣ)
     (hkr : k - 1 + (r : ℤ) = k + r - 1)
     (heq : ∀ Z : IntegralClosedSubspace D.site D.base D.base_mem X,
       (flatPullbackMap D sX hX sY hY f hbase r hflat hr (k - 1) (k + r - 1) hkr
-          (rationalFunctionPrincipalDivisorCycle D sY hY hintY hk g)).1 Z =
+          (rationalFunctionPrincipalDivisorCycle D sY hY hintY hk g)).val Z =
         ∑ᶠ W : IrreducibleComponentSubspace D.site D.base D.base_mem hX.1,
-          a W * (properCyclePushforward D (W.1.subspace.ι ≫ sX)
-            (isGood_integralClosedSubspace D sX hX W.1) sX hX (f := W.1.subspace.ι) rfl
+          a W * (properCyclePushforward D (W.val.subspace.ι ≫ sX)
+            (isGood_integralClosedSubspace D sX hX W.val) sX hX (f := W.val.subspace.ι) rfl
             (isQuasiCompact_of_isClosedImmersion' D.site D.base D.base_mem
-              W.1.isClosedSubspace.2) (k + r - 1)
-            (rationalFunctionPrincipalDivisorCycle D (W.1.subspace.ι ≫ sX)
-              (isGood_integralClosedSubspace D sX hX W.1) W.1.isIntegralSpace (hW W)
-              (h W))).1 Z)
+              W.val.isClosedSubspace.2) (k + r - 1)
+            (rationalFunctionPrincipalDivisorCycle D (W.val.subspace.ι ≫ sX)
+              (isGood_integralClosedSubspace D sX hX W.val) W.val.isIntegralSpace (hW W)
+              (h W))).val Z)
     (m n : ℤ) (hmn : m + (r : ℤ) = n) (hkm : k = m + 1) (d : CycleGroup D sY m)
     (hd : (d : IntegralClosedSubspace D.site D.base D.base_mem Y → ℤ) =
       rationalFunctionPrincipalDivisorCycle D sY hY hintY hk g) :
@@ -385,18 +385,18 @@ theorem isRationallyEquivalentToZeroCanonical_flatPullbackMap_of_eq_finsum_compo
   refine isRationallyEquivalentToZeroCanonical_of_eq_finsum_components D sX hX n a
     (fun W => ?_)
     (fun W => cycleOfDegreeEq D hdeg
-      (rationalFunctionPrincipalDivisorCycle D (W.1.subspace.ι ≫ sX)
-        (isGood_integralClosedSubspace D sX hX W.1) W.1.isIntegralSpace (hW W) (h W)))
+      (rationalFunctionPrincipalDivisorCycle D (W.val.subspace.ι ≫ sX)
+        (isGood_integralClosedSubspace D sX hX W.val) W.val.isIntegralSpace (hW W) (h W)))
     (fun W => IsPrincipalDivisorCycleOfGood.of_coe_eq D
       (isPrincipalDivisorCycleOfGood_rationalFunctionPrincipalDivisorCycle D
-        (W.1.subspace.ι ≫ sX) (isGood_integralClosedSubspace D sX hX W.1) W.1.isIntegralSpace
+        (W.val.subspace.ι ≫ sX) (isGood_integralClosedSubspace D sX hX W.val) W.val.isIntegralSpace
         (hW W) (h W)) rfl) (fun Z => ?_)
-  · have h1 := (deltaDimensionClosed_univ_integralClosedSubspace D sX hX W.1).symm.trans (hW W)
-    have h2 : deltaDimension D sX W.1 = k + r := WithBotTop.coe_injective h1
+  · have h1 := (deltaDimensionClosed_univ_integralClosedSubspace D sX hX W.val).symm.trans (hW W)
+    have h2 : deltaDimension D sX W.val = k + r := WithBotTop.coe_injective h1
     omega
-  · have hL : (flatPullbackMap D sX hX sY hY f hbase r hflat hr m n hmn d).1 Z =
+  · have hL : (flatPullbackMap D sX hX sY hY f hbase r hflat hr m n hmn d).val Z =
         (flatPullbackMap D sX hX sY hY f hbase r hflat hr (k - 1) (k + r - 1) hkr
-          (rationalFunctionPrincipalDivisorCycle D sY hY hintY hk g)).1 Z := by
+          (rationalFunctionPrincipalDivisorCycle D sY hY hintY hk g)).val Z := by
       rw [flatPullbackMap_apply, flatPullbackMap_apply, hd]
     rw [hL, heq Z]
     refine finsum_congr fun W => ?_
@@ -437,7 +437,7 @@ theorem isRationallyEquivalentToZeroCanonical_flatPullbackMap (m n : ℤ) (hmn :
     ((V.subspace.preimage f).ι ≫ sX) hV'good (V.subspace.ι ≫ sY)
     (isGood_integralClosedSubspace D sY hY V) (V.subspace.fromPreimage f)
     (fromPreimage_comp_ι_comp D sX sY f hbase V) r hpr.1 hpr.2 V.isIntegralSpace hk g
-    (fun W => spaceMultiplicity D (V.subspace.preimage f).toFunctor hV'good.1 W.1)
+    (fun W => spaceMultiplicity D (V.subspace.preimage f).toFunctor hV'good.1 W.val)
     (fun W => W.deltaDimensionClosed_univ_of_isFlat D ((V.subspace.preimage f).ι ≫ sX) hV'good
       (V.subspace.ι ≫ sY) (isGood_integralClosedSubspace D sY hY V)
       (V.subspace.fromPreimage f) (fromPreimage_comp_ι_comp D sX sY f hbase V) r hpr.2 hpr.1

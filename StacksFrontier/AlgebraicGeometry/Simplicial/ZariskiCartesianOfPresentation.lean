@@ -247,11 +247,14 @@ public noncomputable def componentModuleTransitionNatTrans (φ : n ⟶ m) :
 
 /-- **The component functor preserves colimits.** It is restriction along the inclusion of a
 simplicial degree, which is continuous and cocontinuous by Stacks 09W0. -/
-public noncomputable instance componentModule_preservesColimitsOfSize (k : SimplexCategoryᵒᵖ) :
+public theorem componentModule_preservesColimitsOfSize (k : SimplexCategoryᵒᵖ) :
     Limits.PreservesColimitsOfSize.{u, u} (componentModule X k) :=
   Stacks.SheafOfModules.pushforward_preservesColimits
     (J := Opens.grothendieckTopology ((zariskiSpace X).obj k)) (K := zariskiTopology X)
     (levelFunctor (zariskiSpace X) k) (componentStructureHom X k)
+
+attribute [local instance]
+  AlgebraicGeometry.SimplicialScheme.componentModule_preservesColimitsOfSize
 
 /-- **A module with a global presentation on the total Zariski site is cartesian.** The
 transition of Stacks 09WF is a natural transformation between two functors that preserve

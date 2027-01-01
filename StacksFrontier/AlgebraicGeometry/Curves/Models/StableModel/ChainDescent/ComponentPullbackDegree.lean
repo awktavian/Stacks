@@ -41,7 +41,7 @@ theorem exists_pos_mul_invertibleCurveDegree_reducedComponent_pullback (k : Type
     (g : reducedComponent X ζ ⟶ reducedComponent Y ζ₁)
     (hg : g ≫ reducedComponentι Y ζ₁ = reducedComponentι X ζ ≫ c)
     (hnc : ¬ ∃ y : reducedComponent Y ζ₁, ∀ x : reducedComponent X ζ, g.base x = y)
-    (L : Y.Modules) [SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L] :
+    (L : Y.Modules) [SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property L] :
     ∃ d : ℤ, 0 < d ∧
       @invertibleCurveDegree k _ (reducedComponent X ζ) (reducedComponentι X ζ ≫ fX)
           (isProper_reducedComponentι_comp k fX ζ)

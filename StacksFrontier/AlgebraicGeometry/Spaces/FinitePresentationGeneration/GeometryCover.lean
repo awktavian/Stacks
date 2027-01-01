@@ -46,43 +46,44 @@ algebraic spaces, an étale chart `T` of `W` and a point `x` of the scheme of `T
 `W` is in the image of `g`, some chart `T' ⟶ T` hitting `x` admits a morphism to the
 postcomposition of a chart of `Z`. -/
 theorem exists_hom_smallEtalePostcomp_of_mem_range {W Z : AlgebraicSpaces B S hS} (g : Z ⟶ W)
-    (hg : IsEtale B S hS g.hom) (T : SmallEtale B S hS W.1)
-    (x : (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W.1).obj T))
-    (hx : pointsMap B S hS _ T.1.hom ((pointsEquivScheme B S hS T.1.left).symm x) ∈
-      Set.range (pointsMap B S hS Z.1 g.hom)) :
-    ∃ (T' : SmallEtale B S hS W.1) (k : T' ⟶ T) (T'' : SmallEtale B S hS Z.1),
+    (hg : IsEtale B S hS g.hom) (T : SmallEtale B S hS W.obj)
+    (x : (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W.obj).obj T))
+    (hx : pointsMap B S hS _ T.obj.hom ((pointsEquivScheme B S hS T.obj.left).symm x) ∈
+      Set.range (pointsMap B S hS Z.obj g.hom)) :
+    ∃ (T' : SmallEtale B S hS W.obj) (k : T' ⟶ T) (T'' : SmallEtale B S hS Z.obj),
       Nonempty (T' ⟶ (smallEtalePostcomp B S hS g hg).obj T'') ∧
       x ∈ Set.range ((BigFppfOver.toScheme B S hS).map
-        ((SmallEtale.toOver B S hS W.1).map k)) := by
+        ((SmallEtale.toOver B S hS W.obj).map k)) := by
   set c := sumAtlasChart B S hS Z
-  have hc : IsSurjective B S hS c.1.hom := sumAtlasChart_isSurjective B S hS Z
+  have hc : IsSurjective B S hS c.obj.hom := sumAtlasChart_isSurjective B S hS Z
   set P := (smallEtalePostcomp B S hS g hg).obj c
-  have hrep : yoneda.relativelyRepresentable P.1.hom := P.property.rep
-  set q : hrep.pullback T.1.hom ⟶ T.1.left := hrep.snd T.1.hom
-  set p : hrep.pullback T.1.hom ⟶ P.1.left := hrep.fst' T.1.hom with hp
-  have hw : yoneda.map p ≫ P.1.hom = yoneda.map q ≫ T.1.hom := by
+  have hrep : yoneda.relativelyRepresentable P.obj.hom := P.property.rep
+  set q : hrep.pullback T.obj.hom ⟶ T.obj.left := hrep.snd T.obj.hom
+  set p : hrep.pullback T.obj.hom ⟶ P.obj.left := hrep.fst' T.obj.hom with hp
+  have hw : yoneda.map p ≫ P.obj.hom = yoneda.map q ≫ T.obj.hom := by
     rw [hp, Functor.relativelyRepresentable.map_fst']
-    exact hrep.w T.1.hom
+    exact hrep.w T.obj.hom
   have hqEtale : Etale ((BigFppfOver.toScheme B S hS).map q) :=
-    P.property.property T.1.hom (hrep.fst T.1.hom) (hrep.snd T.1.hom) (hrep.isPullback T.1.hom)
-  let Vc : SmallEtale B S hS W.1 :=
-    ⟨CostructuredArrow.mk (yoneda.map q ≫ T.1.hom),
-      etale_comp_of_scheme B S hS q T.1.hom hqEtale T.property⟩
+    P.property.property T.obj.hom (hrep.fst T.obj.hom) (hrep.snd T.obj.hom) (hrep.isPullback
+        T.obj.hom)
+  let Vc : SmallEtale B S hS W.obj :=
+    ⟨CostructuredArrow.mk (yoneda.map q ≫ T.obj.hom),
+      etale_comp_of_scheme B S hS q T.obj.hom hqEtale T.property⟩
   refine ⟨Vc, ObjectProperty.homMk (CostructuredArrow.homMk q rfl), c,
     ⟨ObjectProperty.homMk (CostructuredArrow.homMk p hw)⟩, ?_⟩
-  set t := (pointsEquivScheme B S hS T.1.left).symm x
+  set t := (pointsEquivScheme B S hS T.obj.left).symm x
   obtain ⟨z, hz⟩ := hx
   obtain ⟨a, ha⟩ := hc z
-  have hat : pointsMap B S hS _ P.1.hom a = pointsMap B S hS _ T.1.hom t := by
-    show pointsMap B S hS _ (c.1.hom ≫ g.hom) a = _
+  have hat : pointsMap B S hS _ P.obj.hom a = pointsMap B S hS _ T.obj.hom t := by
+    change pointsMap B S hS _ (c.obj.hom ≫ g.hom) a = _
     rw [pointsMap_comp_apply, ha, hz]
-  obtain ⟨w, -, hw2⟩ := exists_points_of_isPullback B S hS (hrep.isPullback T.1.hom) a t hat
+  obtain ⟨w, -, hw2⟩ := exists_points_of_isPullback B S hS (hrep.isPullback T.obj.hom) a t hat
   refine ⟨pointsToScheme B S hS _ w, ?_⟩
   have h1 := pointsToScheme_pointsMap_yoneda B S hS q w
   rw [hw2] at h1
-  show (BigFppfOver.toScheme B S hS).map q (pointsToScheme B S hS _ w) = x
+  change (BigFppfOver.toScheme B S hS).map q (pointsToScheme B S hS _ w) = x
   rw [← h1]
-  exact (pointsEquivScheme B S hS T.1.left).apply_symm_apply x
+  exact (pointsEquivScheme B S hS T.obj.left).apply_symm_apply x
 
 /-- **The points of an elementary distinguished square.**  Every point of the ambient space
 lies on the open subspace or in the image of the étale member: a point outside the open

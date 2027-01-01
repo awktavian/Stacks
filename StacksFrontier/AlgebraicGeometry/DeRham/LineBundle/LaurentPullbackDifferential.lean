@@ -221,7 +221,7 @@ theorem span_range_universalDSections_eq_top_of_isAffineOpen {U : X.Opens}
     rw [← Submodule.restrictScalars_localized' Γ(X, X.basicOpen (r : Γ(X, U))),
       Submodule.localized'_eq_span]
   rw [key, Submodule.restrictScalars_mem]
-  obtain ⟨V, hV, hVle⟩ := r.2
+  obtain ⟨V, hV, hVle⟩ := r.property
   have himg : (restrictₗ (relativeDifferentials f) (X.basicOpen_le (r : Γ(X, U))) ''
         (P : Set Γ(relativeDifferentials f, U))) =
       (relativeDifferentials f).presheaf.map (homOfLE (X.basicOpen_le (r : Γ(X, U)))).op ''
@@ -297,21 +297,22 @@ one.** The combination is found on `X`, where
 `AlgebraicGeometry.Scheme.Hom.span_image_range_universalDSections_eq_top` supplies it, and pushed
 along the adjoint, which is a morphism of sheaves and so commutes with the restrictions. -/
 theorem Situation.laurentPushDifferential_mem_span (U W : D.X.affineOpens)
-    (hWU : W.1 ≤ U.1) (r : Γ(D.X, W.1)) :
-    Scheme.Modules.sectionsLinearMap D.laurentDifferentialsPushHom W.1
-        (Scheme.Hom.universalDSections D.f W.1 r) ∈
-      Submodule.span Γ(D.X, W.1)
+    (hWU : W.val ≤ U.val) (r : Γ(D.X, W.val)) :
+    Scheme.Modules.sectionsLinearMap D.laurentDifferentialsPushHom W.val
+        (Scheme.Hom.universalDSections D.f W.val r) ∈
+      Submodule.span Γ(D.X, W.val)
         (((Scheme.Modules.pushforward D.laurentSpectrumToBase).obj
             (Scheme.Hom.relativeDifferentials D.laurentToBase)).presheaf.map (homOfLE hWU).op ''
-          Set.range (fun a : Γ(D.X, U.1) =>
-            Scheme.Modules.sectionsLinearMap D.laurentDifferentialsPushHom U.1
-              (Scheme.Hom.universalDSections D.f U.1 a))) := by
-  have hmem : Scheme.Hom.universalDSections D.f W.1 r ∈ Submodule.span Γ(D.X, W.1)
+          Set.range (fun a : Γ(D.X, U.val) =>
+            Scheme.Modules.sectionsLinearMap D.laurentDifferentialsPushHom U.val
+              (Scheme.Hom.universalDSections D.f U.val a))) := by
+  have hmem : Scheme.Hom.universalDSections D.f W.val r ∈ Submodule.span Γ(D.X, W.val)
       ((Scheme.Hom.relativeDifferentials D.f).presheaf.map (homOfLE hWU).op ''
-        Set.range (Scheme.Hom.universalDSections D.f U.1)) := by
-    rw [Scheme.Hom.span_image_range_universalDSections_eq_top D.f U.2 W.2 hWU]
+        Set.range (Scheme.Hom.universalDSections D.f U.val)) := by
+    rw [Scheme.Hom.span_image_range_universalDSections_eq_top D.f U.property W.property hWU]
     trivial
-  refine (Submodule.map_span_le (Scheme.Modules.sectionsLinearMap D.laurentDifferentialsPushHom W.1)
+  refine (Submodule.map_span_le
+      (Scheme.Modules.sectionsLinearMap D.laurentDifferentialsPushHom W.val)
     _ _).mpr ?_ (Submodule.mem_map_of_mem hmem)
   rintro - ⟨y, ⟨a, rfl⟩, rfl⟩
   refine Submodule.subset_span ⟨_, ⟨a, rfl⟩, ?_⟩
@@ -329,20 +330,20 @@ def Situation.gradedAmbient (p : ℕ) : D.X.Modules := D.laurentFormsPushforward
 of `Situation.gradedAmbient`. This is the generating family a compatible family of submodules
 would be spanned by. -/
 def Situation.homogeneousSet (p : ℕ) (n : ℤ) (U : D.X.affineOpens) :
-    Set Γ(D.gradedAmbient p, U.1) := {ω | D.IsHomogeneousLaurentForm U p n ω}
+    Set Γ(D.gradedAmbient p, U.val) := {ω | D.IsHomogeneousLaurentForm U p n ω}
 
 /-- **The restriction map of the re-seated pushforward is the inverse-image restriction of the
 forms**, on the nose. This is what makes `Situation.isHomogeneousLaurentForm_map`, which is
 stated at the forms' own spelling, usable about `Situation.gradedAmbient` with no bridging. -/
-theorem Situation.gradedAmbient_presheaf_map (p : ℕ) {U W : D.X.affineOpens} (hWU : W.1 ≤ U.1)
-    (ω : Γ(D.gradedAmbient p, U.1)) :
+theorem Situation.gradedAmbient_presheaf_map (p : ℕ) {U W : D.X.affineOpens} (hWU : W.val ≤ U.val)
+    (ω : Γ(D.gradedAmbient p, U.val)) :
     (D.gradedAmbient p).presheaf.map (homOfLE hWU).op ω =
       (D.laurentFormsAlgebra.piece (p : ℤ)).val.map (D.laurentPreimageHom hWU).op ω :=
   rfl
 
 /-- **Restrictions of homogeneous forms of degree `n` are homogeneous of degree `n`.** -/
 theorem Situation.homogeneousSet_image_subset (p : ℕ) (n : ℤ) {U W : D.X.affineOpens}
-    (hWU : W.1 ≤ U.1) :
+    (hWU : W.val ≤ U.val) :
     (D.gradedAmbient p).presheaf.map (homOfLE hWU).op '' D.homogeneousSet p n U ⊆
       D.homogeneousSet p n W := by
   rintro ω ⟨η, hη, rfl⟩
@@ -352,10 +353,10 @@ theorem Situation.homogeneousSet_image_subset (p : ℕ) (n : ℤ) {U W : D.X.aff
 restrictions of the homogeneous forms over the bigger affine open is contained in the span of the
 homogeneous forms over the smaller one. -/
 theorem Situation.span_homogeneousSet_image_le (p : ℕ) (n : ℤ) {U W : D.X.affineOpens}
-    (hWU : W.1 ≤ U.1) :
-    Submodule.span Γ(D.X, W.1)
+    (hWU : W.val ≤ U.val) :
+    Submodule.span Γ(D.X, W.val)
         ((D.gradedAmbient p).presheaf.map (homOfLE hWU).op '' D.homogeneousSet p n U) ≤
-      Submodule.span Γ(D.X, W.1) (D.homogeneousSet p n W) :=
+      Submodule.span Γ(D.X, W.val) (D.homogeneousSet p n W) :=
   Submodule.span_mono (D.homogeneousSet_image_subset p n hWU)
 
 /-! ### The pulled-back differential as a one-form -/
@@ -391,21 +392,21 @@ bigger one**, as a one-form on `L^⋆`. This is
 `Situation.laurentPushDifferential_mem_span` carried along the pushed-forward degree-one
 generator of the exterior algebra, which is `Γ(X, W)`-linear and commutes with restriction. -/
 theorem Situation.laurentDifferential_pullback_mem_span (U W : D.X.affineOpens)
-    (hWU : W.1 ≤ U.1) (r : Γ(D.X, W.1)) :
-    (D.laurentDifferential (D.laurentSpectrumToBase ⁻¹ᵁ W.1)
-        (D.laurentPullbackFunction W.1 r) : Γ(D.gradedAmbient 1, W.1)) ∈
-      Submodule.span Γ(D.X, W.1)
+    (hWU : W.val ≤ U.val) (r : Γ(D.X, W.val)) :
+    (D.laurentDifferential (D.laurentSpectrumToBase ⁻¹ᵁ W.val)
+        (D.laurentPullbackFunction W.val r) : Γ(D.gradedAmbient 1, W.val)) ∈
+      Submodule.span Γ(D.X, W.val)
         ((D.gradedAmbient 1).presheaf.map (homOfLE hWU).op ''
-          Set.range fun a : Γ(D.X, U.1) =>
-            (D.laurentDifferential (D.laurentSpectrumToBase ⁻¹ᵁ U.1)
-              (D.laurentPullbackFunction U.1 a) : Γ(D.gradedAmbient 1, U.1))) := by
-  rw [← D.laurentGeneratorPush_pushHom W.1 r]
-  refine (Submodule.map_span_le (Scheme.Modules.sectionsLinearMap D.laurentGeneratorPush W.1)
+          Set.range fun a : Γ(D.X, U.val) =>
+            (D.laurentDifferential (D.laurentSpectrumToBase ⁻¹ᵁ U.val)
+              (D.laurentPullbackFunction U.val a) : Γ(D.gradedAmbient 1, U.val))) := by
+  rw [← D.laurentGeneratorPush_pushHom W.val r]
+  refine (Submodule.map_span_le (Scheme.Modules.sectionsLinearMap D.laurentGeneratorPush W.val)
     _ _).mpr ?_ (Submodule.mem_map_of_mem (D.laurentPushDifferential_mem_span U W hWU r))
   rintro - ⟨y, ⟨a, rfl⟩, rfl⟩
   refine Submodule.subset_span ⟨_, ⟨a, rfl⟩, ?_⟩
   exact (congrArg ((D.gradedAmbient 1).presheaf.map (homOfLE hWU).op)
-      (D.laurentGeneratorPush_pushHom U.1 a)).symm.trans
+      (D.laurentGeneratorPush_pushHom U.val a)).symm.trans
     (PresheafOfModules.naturality_apply D.laurentGeneratorPush.val (homOfLE hWU).op _).symm
 
 end Stacks.LineBundle

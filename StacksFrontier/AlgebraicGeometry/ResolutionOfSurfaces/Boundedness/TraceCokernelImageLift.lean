@@ -85,8 +85,9 @@ rather than at `Γ(X, ω_X)` — those being the same module, by the isomorphism
 
 The theorem
 `isReductionToRationalSingularitiesPossible_of_smul_traceCokernel_eq_zero` (in the namespace
-`Stacks.ResolutionOfSurfaces`) of `Boundedness/TraceCokernelReduction.lean` carries [Stacks, Tag
-0B4S] as well, with the duality of the source's proof supplied as a *parameter*: its hypothesis
+`Stacks.ResolutionOfSurfaces`) of `Boundedness/TraceCokernelReduction.lean` is the argument of
+[Stacks, Tag 0B4S] with the duality of the source's proof supplied as a *parameter*, and does not
+carry the tag: its hypothesis
 `D` is a `Stacks.ResolutionOfSurfaces.TraceCokernelDuality`, whose fields are the dualizing
 modules `ω_X`, their trace maps `Γ(X, ω_X) ⟶ ω_A`, and the presentation of the Matlis dual of
 `H¹(X, 𝒪_X)` as a quotient of the cokernel of the trace. The statement below takes none of that:
@@ -180,7 +181,7 @@ theorem dualizingModule_eq_homologyFunctor_negTwo_obj {A : Type u} [CommRing A]
   rw [hdim, show ((2 : WithBot ℕ∞)) = (((2 : ℕ) : ℕ∞) : WithBot ℕ∞) by norm_num] at hcast
   have h2 : localRingDimension A = 2 := Nat.cast_inj.mp (WithBot.coe_inj.mp hcast)
   have h3 : -(localRingDimension A : ℤ) = (-2 : ℤ) := by omega
-  show (DerivedCategory.homologyFunctor (ModuleCat.{u} A)
+  change (DerivedCategory.homologyFunctor (ModuleCat.{u} A)
       (-(localRingDimension A : ℤ))).obj K =
     (DerivedCategory.homologyFunctor (ModuleCat.{u} A) (-2)).obj K
   rw [h3]
@@ -310,7 +311,7 @@ theorem isReductionToRationalSingularitiesPossible_of_exists_comp_baseTrace_eq
               ((properRightAdjoint f).obj ((derivedTilde (CommRingCat.of A)).obj ωA)).obj,
           s ≫ baseTrace f ωA = q ≫ (d • 𝟙 ωA)) :
     IsReductionToRationalSingularitiesPossible A := by
-  have : IsNoetherianRing A := ‹IsNagataRing A›.1
+  have : IsNoetherianRing A := ‹IsNagataRing A›.isNoetherianRing
   refine isReductionToRationalSingularitiesPossible_of_factorisation A hdim ωA hωA d hd ?_
   intro X _ f hf u hu q
   have : IsProper f := hf.isProper

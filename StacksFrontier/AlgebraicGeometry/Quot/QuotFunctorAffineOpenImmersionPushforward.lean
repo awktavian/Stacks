@@ -213,7 +213,7 @@ theorem quotFamilyOverPushforward_subobject
     (x : QuotFamilyOver D.sourceSituation T) :
     (D.quotFamilyOverPushforward h I T x).subobject =
       (((D.quotFunctorMap h I).app (Opposite.op (CostructuredArrow.mk x.toBase)))
-        ⟨x.subobject, x.mem⟩).1 :=
+        ⟨x.subobject, x.mem⟩).val :=
   rfl
 
 /-- Taking the direct image of a quotient commutes with base change along a morphism of schemes
@@ -343,7 +343,7 @@ theorem mem_range_quotModelMap_iff (h : SchemeTargetAffinePushforwardQuasicohere
 def SupportedInSource (h : SchemeTargetAffinePushforwardQuasicoherent B S hS)
     (T : SchemesOver D.base) (K : Subobject ((D.targetSituation h).baseChangeModule T)) : Prop :=
   (D.targetSituation h).support T ((D.targetSituation h).quotientModule T K) ⊆
-    Set.range (pointsMap B S hS (D.sourceSituation.space T).1 (D.baseChangeOfMap T).hom)
+    Set.range (pointsMap B S hS (D.sourceSituation.space T).obj (D.baseChangeOfMap T).hom)
 
 /-- The support condition on a quotient over a scheme of the site, read over the test scheme the
 quotient lies over. -/

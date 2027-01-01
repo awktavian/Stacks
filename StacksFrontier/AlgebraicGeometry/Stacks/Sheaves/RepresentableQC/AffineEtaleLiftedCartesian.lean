@@ -25,6 +25,14 @@ universe. This file identifies the subcategory of the derived category of sheave
   subcategory is equivalent to `D_QCoh(𝒪_F)`.**
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_of_univLE
+
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_of_univLE
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -65,24 +73,13 @@ noncomputable abbrev affineEtaleLiftedToScheme :
   haveI := essentiallySmall_lift.{m, u} (AffineEtale B S hS F)
   (equivSmallModel.{max u m} (AffineEtale B S hS F)).inverse ⋙ AffineEtale.toScheme B S hS F
 
-/-- The lifted affine étale site has fibre products, the affine étale site having them. -/
-instance affineEtaleLiftedSite_hasPullbacks :
-    HasPullbacks (affineEtaleLiftedSite.{u, m} B S hS F hF).C :=
-  haveI := essentiallySmall_lift.{m, u} (AffineEtale B S hS F)
-  Adjunction.hasLimitsOfShape_of_equivalence
-    (equivSmallModel.{max u m} (AffineEtale B S hS F)).inverse
-
-/-- The scheme functor of the lifted affine étale site preserves fibre products. -/
-instance affineEtaleLiftedToScheme_preservesPullbacks :
-    PreservesLimitsOfShape WalkingCospan (affineEtaleLiftedToScheme.{u, m} B S hS F hF) :=
-  haveI := essentiallySmall_lift.{m, u} (AffineEtale B S hS F)
-  comp_preservesLimitsOfShape _ _
-
 /-- The schemes underlying the objects of the lifted affine étale site are affine. -/
-instance isAffine_affineEtaleLiftedToScheme
+theorem isAffine_affineEtaleLiftedToScheme
     (y : (affineEtaleLiftedSite.{u, m} B S hS F hF).C) :
     IsAffine ((affineEtaleLiftedToScheme.{u, m} B S hS F hF).obj y) :=
   AffineEtale.isAffine_toScheme B S hS F _
+
+attribute [local instance] AlgebraicGeometry.Space.isAffine_affineEtaleLiftedToScheme
 
 /-- **The lifted affine étale site is flatly cofinal for its scheme functor**: flat cofinality of
 the affine étale site, transported along its small model. -/

@@ -29,7 +29,7 @@ theorem exists_mem_pow_smul_top_of_forall_affineOpens [IsNoetherianRing A] [IsPr
     (I : Ideal A) :
     letI := (baseRingHom A g).toAlgebra
     ∃ c : ℕ, ∀ n : ℕ, c ≤ n → ∀ y : Γ(Y, ⊤),
-      (∀ U : Y.affineOpens, Y.presheaf.map (homOfLE le_top : U.1 ⟶ ⊤).op y ∈
+      (∀ U : Y.affineOpens, Y.presheaf.map (homOfLE le_top : U.val ⟶ ⊤).op y ∈
         (baseIdealSheaf A I g).ideal U ^ n) →
       y ∈ I ^ (n - c) • (⊤ : Submodule A Γ(Y, ⊤)) := by
   let := (baseRingHom A g).toAlgebra
@@ -45,16 +45,16 @@ theorem exists_mem_pow_smul_top_of_forall_affineOpens [IsNoetherianRing A] [IsPr
     refine Stacks.AlgebraicGeometry.PushforwardIdealSubsheaf.mem_of_forall_affineOpens P y
       fun W hW => ?_
     have h₁ : G.presheaf.map (homOfLE hW).op y =
-        (Y.presheaf.map (homOfLE le_top : W.1 ⟶ ⊤).op y) •
-          (show Γ(G, W.1) from (1 : Γ(Y, W.1))) :=
-      (mul_one (Y.presheaf.map (homOfLE le_top : W.1 ⟶ ⊤).op y)).symm
+        (Y.presheaf.map (homOfLE le_top : W.val ⟶ ⊤).op y) •
+          (show Γ(G, W.val) from (1 : Γ(Y, W.val))) :=
+      (mul_one (Y.presheaf.map (homOfLE le_top : W.val ⟶ ⊤).op y)).symm
     rw [idealPowerMultiple_toSubmodule_obj_affine, h₁]
     exact Submodule.smul_mem_smul (hy W) Submodule.mem_top
   let e := moduleGlobalSectionsRightDerivedZeroIso Y
   let y' : (AlgebraicGeometry.moduleGlobalSections Y).obj G := y
   let x : ((AlgebraicGeometry.moduleGlobalSections Y).rightDerived 0).obj G := (e.app G).inv y'
   have hex : (e.app G).hom.hom x = y' := by
-    show ((e.app G).inv ≫ (e.app G).hom).hom y' = y'
+    change ((e.app G).inv ≫ (e.app G).hom).hom y' = y'
     rw [Iso.inv_hom_id]
     rfl
   have hx : (((AlgebraicGeometry.moduleGlobalSections Y).rightDerived 0).map
@@ -63,7 +63,7 @@ theorem exists_mem_pow_smul_top_of_forall_affineOpens [IsNoetherianRing A] [IsPr
     rw [map_zero]
     have hnat := congrArg (fun φ => φ.hom x) (e.hom.naturality (cokernel.π (C := Y.Modules) P.ι))
     refine hnat.trans ?_
-    show ((AlgebraicGeometry.moduleGlobalSections Y).map (cokernel.π (C := Y.Modules) P.ι)).hom
+    change ((AlgebraicGeometry.moduleGlobalSections Y).map (cokernel.π (C := Y.Modules) P.ι)).hom
       ((e.app G).hom.hom x) = 0
     rw [hex]
     exact (cokernel_π_app_eq_zero_iff G P ⊤ y).2 hmem

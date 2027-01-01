@@ -61,7 +61,7 @@ namespace AlgebraicGeometry.Space
 
 variable (k : Type u) [Field k] (B : BigFppfSite.{u}) (hk : B.Contains (Spec (.of k)))
     (X : AlgebraicSpaces B (Spec (.of k)) hk) {r : ℕ}
-    (f : X.1 ⟶ yoneda.obj (baseObject k B hk)) (hf : IsProper B (Spec (.of k)) hk f)
+    (f : X.obj ⟶ yoneda.obj (baseObject k B hk)) (hf : IsProper B (Spec (.of k)) hk f)
 
 /-- **Stacks 0DN4.**  Let `k` be a field, `X` a proper algebraic space over `k`, `F` a coherent
 `𝒪_X`-module and `L₁, …, L_r` invertible `𝒪_X`-modules.  For every closed subspace `i : Z ⟶ X`
@@ -74,12 +74,12 @@ scheme-theoretic support of `F` is
 is the smallest such Z (Stacks 07U0), and the bound at it is \
 hasTwistedEulerPolynomialOfDegreeLE_coherentSchemeTheoreticSupport", sga "6 X 2.3.1" "more general"]
 theorem isTwistedEulerNumericalPolynomial_of_isCoherent
-    (F : Modules.{u, u} B (Spec (.of k)) hk X.1 X.2)
-    (hF : IsCoherent B (Spec (.of k)) hk X.1 X.2 F)
-    (L : Fin r → Modules.{u, u} B (Spec (.of k)) hk X.1 X.2)
-    [∀ j, Stacks.SheafOfModules.IsInvertible (structurePresheaf B (Spec (.of k)) hk X.1)
+    (F : Modules.{u, u} B (Spec (.of k)) hk X.obj X.property)
+    (hF : IsCoherent B (Spec (.of k)) hk X.obj X.property F)
+    (L : Fin r → Modules.{u, u} B (Spec (.of k)) hk X.obj X.property)
+    [∀ j, Stacks.SheafOfModules.IsInvertible (structurePresheaf B (Spec (.of k)) hk X.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B (Spec (.of k)) hk X.1 X.2).O)).property (L j)] :
+        (smallEtaleRingedSite B (Spec (.of k)) hk X.obj X.property).O)).property (L j)] :
     @IsTwistedEulerNumericalPolynomial.{u, w} k _ B hk X r f hf F L _
       (isCoherent_twistedModuleUlift_of_isProper.{u, w} k B hk X f hf L F hF) :=
   isTwistedEulerNumericalPolynomial_of_witness
@@ -99,19 +99,20 @@ scheme-theoretic support of `F`.  It is numerical, its values being integers
 07UG), and `AlgebraicGeometry.Space.isTwistedEulerNumericalPolynomial_of_isCoherent` applies. -/
 @[stacks 0DN4]
 theorem hasTwistedEulerPolynomialOfDegreeLE_coherentSchemeTheoreticSupport
-    (F : Modules.{u, u} B (Spec (.of k)) hk X.1 X.2) [hF : IsCoherent B (Spec (.of k)) hk X.1 X.2 F]
-    (L : Fin r → Modules.{u, u} B (Spec (.of k)) hk X.1 X.2)
-    [∀ j, Stacks.SheafOfModules.IsInvertible (structurePresheaf B (Spec (.of k)) hk X.1)
+    (F : Modules.{u, u} B (Spec (.of k)) hk X.obj X.property) [hF : IsCoherent B (Spec (.of k)) hk
+        X.obj X.property F]
+    (L : Fin r → Modules.{u, u} B (Spec (.of k)) hk X.obj X.property)
+    [∀ j, Stacks.SheafOfModules.IsInvertible (structurePresheaf B (Spec (.of k)) hk X.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B (Spec (.of k)) hk X.1 X.2).O)).property (L j)] :
+        (smallEtaleRingedSite B (Spec (.of k)) hk X.obj X.property).O)).property (L j)] :
     @HasTwistedEulerPolynomialOfDegreeLE.{u, w} k _ B hk X r f hf F L _
       (isCoherent_twistedModuleUlift_of_isProper.{u, w} k B hk X f hf L F hF)
       (dimension B (Spec (.of k)) hk
         (closedSubspaceToSpace B (Spec (.of k)) hk X
-          (coherentSchemeTheoreticSupport B (Spec (.of k)) hk X F)).1
+          (coherentSchemeTheoreticSupport B (Spec (.of k)) hk X F)).obj
         (closedSubspaceToSpace B (Spec (.of k)) hk X
-          (coherentSchemeTheoreticSupport B (Spec (.of k)) hk X F)).2) := by
-  have hXN := hasEtaleLocalProperty_isLocallyNoetherian_of_isProper k B hk X.1 X.2 f hf
+          (coherentSchemeTheoreticSupport B (Spec (.of k)) hk X F)).property) := by
+  have hXN := hasEtaleLocalProperty_isLocallyNoetherian_of_isProper k B hk X.obj X.property f hf
   have : SheafOfModules.IsCoherentOnSite F := hF.toIsCoherentOnSite
   have hft := isFiniteTypeOnSite_of_isCoherentOnSite B (Spec (.of k)) hk X F
   obtain ⟨hZ, G, hGqc, ⟨e⟩⟩ := exists_module_on_schemeTheoreticSupport B (Spec (.of k)) hk X F
@@ -120,7 +121,7 @@ theorem hasTwistedEulerPolynomialOfDegreeLE_coherentSchemeTheoreticSupport
   have hG := isCoherent_module_on_coherentSchemeTheoreticSupport B (Spec (.of k)) hk X hXN F G
     hGqc e
   exact isTwistedEulerNumericalPolynomial_of_isCoherent k B hk X f hf F hF L
-    _ _ (coherentSchemeTheoreticSupport B (Spec (.of k)) hk X F).2.2 G hG e.symm
+    _ _ (coherentSchemeTheoreticSupport B (Spec (.of k)) hk X F).property.2 G hG e.symm
 
 end AlgebraicGeometry.Space
 

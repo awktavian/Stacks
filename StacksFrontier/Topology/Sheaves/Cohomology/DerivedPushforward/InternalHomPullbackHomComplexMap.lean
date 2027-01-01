@@ -38,10 +38,8 @@ at `AlgebraicGeometry.RingedSite.sheafHomComplexBifunctor` and
 `AlgebraicGeometry.RingedSite.curryHomEquivPair` on both sides, and the monoidality comparison it
 is fed is the Tag 01CD comparison `pullbackTensorComplexNatIso` unchanged — the total tensor
 complex `Stacks.Cohomology.DerivedPullbackTensor.totalComplexPair` that the latter is stated at
-being, by definition, `Functor.uncurry.obj (… .map₂HomologicalComplexReg …)`: the
-`Functor.uncurry.obj (… .map₂HomologicalComplex …)` that `curryHomEquivPair` is stated at, with the
-regular-hinted copies `HomologicalComplex.mapBifunctorReg` and
-`HomologicalComplex.mapBifunctorMapReg` as objects and morphisms.
+being, by definition, the very `Functor.uncurry.obj (… .map₂HomologicalComplex …)` that
+`curryHomEquivPair` is stated at.
 
 ## Main definitions
 
@@ -122,9 +120,10 @@ universe u
 -- module category they name is `SheafOfModules (Stacks.SheafOfModules.Tensor.ringSheaf Rc)`,
 -- while the statements here name the same category as `…KFlatDerivedPullback.Modules Z`, through
 -- `Z.sheaf`.  `instance_reducible` gives both, being the stronger of the two settings;
--- `structureSheafRing` carries it globally already.
+-- `structureSheafRing` carries it globally already.  Mathlib now marks the two bridging
+-- definitions, `sheafCompose` and `SheafedSpace.sheaf`, `@[implicit_reducible]` itself, so only
+-- `modulePullback` is listed.
 attribute [local instance_reducible] StacksDraft.KFlat.modulePullback
-  CategoryTheory.sheafCompose AlgebraicGeometry.SheafedSpace.sheaf
 
 -- The three instances of the total tensor complex on a ringed space — the additivity of
 -- `⊗_{𝒪_Z}` in each variable and the existence of the total complexes — are the ones
@@ -250,7 +249,7 @@ theorem curryHomEquivPair_naturality_source
         AlgebraicGeometry.RingedSite.curryHomEquivPair
           (AlgebraicGeometry.RingedSpace.ringedSite Z) A' B C ψ := by
   rw [CategoryTheory.uncurry_map_mkHom_id
-    ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} (Z).sheaf).map₂HomologicalComplexReg
+    ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} (Z).sheaf).map₂HomologicalComplex
       (ComplexShape.up ℤ) (ComplexShape.up ℤ) (ComplexShape.up ℤ)) φ B]
   exact AlgebraicGeometry.RingedSite.curryHomEquiv_naturality_source
     (AlgebraicGeometry.RingedSpace.ringedSite Z) φ B C ψ

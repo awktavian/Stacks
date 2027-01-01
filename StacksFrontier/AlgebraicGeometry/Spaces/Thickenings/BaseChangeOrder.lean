@@ -91,9 +91,9 @@ family of arrows into an étale chart `U` generates a covering sieve and the `(n
 the defining ideal of a closed subspace vanishes on each member of the family, then it vanishes
 on `U`. -/
 theorem definingIdealAt_pow_eq_bot_of_ofArrows (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.1) (n : ℕ) (U : SmallEtale B S hS X.1)
-    {I : Type u} (W : I → SmallEtale B S hS X.1) (a : ∀ i, W i ⟶ U)
-    (hcov : Sieve.ofArrows W a ∈ SmallEtale.topology B S hS X.1 U)
+    (Z : ClosedSubspaces B S hS X.obj) (n : ℕ) (U : SmallEtale B S hS X.obj)
+    {I : Type u} (W : I → SmallEtale B S hS X.obj) (a : ∀ i, W i ⟶ U)
+    (hcov : Sieve.ofArrows W a ∈ SmallEtale.topology B S hS X.obj U)
     (h : ∀ i, definingIdealAt B S hS X Z (op (W i)) ^ (n + 1) = ⊥) :
     definingIdealAt B S hS X Z (op U) ^ (n + 1) = ⊥ := by
   refine le_bot_iff.1 fun x hx => Ideal.mem_bot.2 ?_
@@ -128,20 +128,21 @@ its `(n+1)`st power is the extension of the `(n+1)`st power and vanishes; the af
 diagrams are cofinal by Stacks 03G2, and the vanishing descends from a covering family. -/
 @[stacks 09ZX "base change of an nth-order thickening"]
 theorem isNthOrderThickening_preimage {n : ℕ} {Y' X' : AlgebraicSpaces B S hS}
-    (Y : Subfunctor Y'.1) (f : X' ⟶ Y') (hY : IsNthOrderThickening B S hS n Y' Y) :
+    (Y : Subfunctor Y'.obj) (f : X' ⟶ Y') (hY : IsNthOrderThickening B S hS n Y' Y) :
     IsNthOrderThickening B S hS n X' (Y.preimage f.hom) := by
   refine ⟨isThickening_preimage B S hS Y f hY.1, fun U => ?_⟩
   obtain ⟨J, W, a, d, hdU, hWaff, hVaff, hcov⟩ :=
     exists_affine_chartDiagram_ofArrows B S hS f U
   refine definingIdealAt_pow_eq_bot_of_ofArrows B S hS X' _ n U W a hcov fun i => ?_
-  have hVa : IsAffine ((BigFppfOver.toScheme B S hS).obj (d i).V.1.left) := hVaff i
-  have hUa : IsAffine ((BigFppfOver.toScheme B S hS).obj (d i).U.1.left) := by
+  have hVa : IsAffine ((BigFppfOver.toScheme B S hS).obj (d i).V.obj.left) := hVaff i
+  have hUa : IsAffine ((BigFppfOver.toScheme B S hS).obj (d i).U.obj.left) := by
     rw [hdU i]; exact hWaff i
   have hkey := definingIdealAt_preimage_eq_map B S hS f ⟨Y, hY.1.1⟩ (d i).V (d i).U
     (d i).g (d i).comm.symm
   rw [← hdU i, show (⟨Y.preimage f.hom, isThickening_preimage B S hS Y f hY.1 |>.1⟩ :
-      ClosedSubspaces B S hS X'.1) =
-    ⟨Y.preimage f.hom, isClosedSubspace_preimage B S hS f.hom Y Y'.2 X'.2 hY.1.1⟩ from rfl,
+      ClosedSubspaces B S hS X'.obj) =
+    ⟨Y.preimage f.hom,
+      isClosedSubspace_preimage B S hS f.hom Y Y'.property X'.property hY.1.1⟩ from rfl,
     hkey]
   exact map_pow_eq_bot ((BigFppfOver.toScheme B S hS).map (d i).g).appTop.hom (hY.2 (d i).V)
 
@@ -150,7 +151,7 @@ of algebraic spaces is a first-order thickening: the case `n = 1` of
 `AlgebraicGeometry.Space.isNthOrderThickening_preimage`. -/
 @[stacks 09ZX "base change of a first-order thickening"]
 theorem isFirstOrderThickening_preimage {Y' X' : AlgebraicSpaces B S hS}
-    (Y : Subfunctor Y'.1) (f : X' ⟶ Y') (hY : IsFirstOrderThickening B S hS Y' Y) :
+    (Y : Subfunctor Y'.obj) (f : X' ⟶ Y') (hY : IsFirstOrderThickening B S hS Y' Y) :
     IsFirstOrderThickening B S hS X' (Y.preimage f.hom) :=
   isNthOrderThickening_preimage B S hS Y f hY
 
@@ -158,7 +159,7 @@ theorem isFirstOrderThickening_preimage {Y' X' : AlgebraicSpaces B S hS}
 of algebraic spaces is a finite-order thickening, with the same bound on the order. -/
 @[stacks 09ZX "base change of a finite-order thickening"]
 theorem isFiniteOrderThickening_preimage {Y' X' : AlgebraicSpaces B S hS}
-    (Y : Subfunctor Y'.1) (f : X' ⟶ Y') (hY : IsFiniteOrderThickening B S hS Y' Y) :
+    (Y : Subfunctor Y'.obj) (f : X' ⟶ Y') (hY : IsFiniteOrderThickening B S hS Y' Y) :
     IsFiniteOrderThickening B S hS X' (Y.preimage f.hom) :=
   ⟨hY.choose, isNthOrderThickening_preimage B S hS Y f hY.choose_spec⟩
 

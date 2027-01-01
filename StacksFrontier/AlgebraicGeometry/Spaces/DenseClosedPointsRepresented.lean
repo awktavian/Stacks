@@ -86,8 +86,8 @@ theorem dense_setOf_isClosed_singleton_notMem
   have himg : IsClosed (E '' Z) := E.isClosed_image.2 hZ
   obtain ⟨p₀, hp₀⟩ := hZ'
   have hne : ∃ x, x ∉ E '' Z := ⟨E p₀, fun hx ↦ hp₀ (E.injective.mem_set_image.1 hx)⟩
-  exact ((dense_closedPoints_diff himg hne).preimage E.isOpenMap).mono fun p hp ↦
-    ⟨(mem_closedPoints_pointsHomeomorph_iff B K hK U e p).1 hp.1, fun hpz ↦ hp.2 ⟨p, hpz, rfl⟩⟩
+  refine ((dense_closedPoints_diff himg hne).preimage E.isOpenMap).mono fun p hp ↦ ?_
+  exact ⟨(mem_closedPoints_pointsHomeomorph_iff B K hK U e p).1 hp.1, fun hpz ↦ hp.2 ⟨p, hpz, rfl⟩⟩
 
 include e in
 /-- A closed point of the point space of a presheaf represented by an object of the site locally
@@ -131,8 +131,8 @@ theorem dense_setOf_exists_rationalPoint_notMem
           BigFppfOver B (Spec (CommRingCat.of K)) hK) ⟶ X,
         p ∈ Set.range (pointsMap B (Spec (CommRingCat.of K)) hK _ ξ) ∧
           Set.range (pointsMap B (Spec (CommRingCat.of K)) hK _ ξ) ⊆ {p}) ∧ p ∉ Z} := by
-  exact (dense_setOf_isClosed_singleton_notMem B K hK U e hft hirr hZ hZ').mono fun p hp ↦
-    ⟨exists_rationalPoint_range_pointsMap_eq_singleton B K hK U e hft p hp.1, hp.2⟩
+  refine (dense_setOf_isClosed_singleton_notMem B K hK U e hft hirr hZ hZ').mono fun p hp ↦ ?_
+  exact ⟨exists_rationalPoint_range_pointsMap_eq_singleton B K hK U e hft p hp.1, hp.2⟩
 
 end Represented
 

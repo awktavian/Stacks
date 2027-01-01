@@ -116,7 +116,7 @@ variable (C : ChowSituation.{u}) {X : Scheme.{u}} (f : X ⟶ C.S) [LocallyOfFini
 base is `k + 1`: the components occurring in `[Z]_{k+1}`, indexed by their generic points. -/
 abbrev componentPoints : Type u :=
   {η : genericPoints Z.subscheme //
-    relativeDimension C.dimensionFunction (familyBase f Z) η.1 = k + 1}
+    relativeDimension C.dimensionFunction (familyBase f Z) η.val = k + 1}
 
 /-- The index type of the family of components of `Z` the proof of Stacks Tag 02S5 uses: a
 generic point of an irreducible component of `Z` whose relative dimension over the base is
@@ -126,21 +126,21 @@ generic point of an irreducible component of `Z` whose relative dimension over t
 A component of multiplicity zero indexes an empty `Fin 0` and so contributes no member, which is
 right: such a component does not occur in `[Z]_{k+1}`. -/
 abbrev componentIndex : Type u :=
-  Σ η : componentPoints C f k Z, Fin (componentMultiplicity Z.subschemeι η.1).toNat
+  Σ η : componentPoints C f k Z, Fin (componentMultiplicity Z.subschemeι η.val).toNat
 
 /-- The family of components of `Z` the proof of Stacks Tag 02S5 uses: at the index `η` it is the
 reduced induced structure on the closure of `η`, an integral closed subscheme of
 `X ×_S 𝐏¹_S`. -/
 def componentFamily (j : componentIndex C f k Z) :
     (projectiveLineProduct f).IdealSheafData :=
-  integralComponentAt (Z.subschemeι j.1.1.1)
+  integralComponentAt (Z.subschemeι j.1.val.val)
 
 omit [LocallyOfFiniteType f] in
 /-- The support of a member of the family of components is the closure of the point indexing
 it. -/
 theorem coe_support_componentFamily (j : componentIndex C f k Z) :
     ((componentFamily C f k Z j).support : Set (projectiveLineProduct f)) =
-      closure {Z.subschemeι j.1.1.1} :=
+      closure {Z.subschemeι j.1.val.val} :=
   coe_support_integralComponentAt _
 
 omit [LocallyOfFiniteType f] in
@@ -155,11 +155,11 @@ omit [LocallyOfFiniteType f] in
 point to the point indexing it. -/
 theorem subschemeι_componentFamily_eq (j : componentIndex C f k Z)
     (ξ : genericPoints (componentFamily C f k Z j).subscheme) :
-    (componentFamily C f k Z j).subschemeι ξ.1 = Z.subschemeι j.1.1.1 := by
+    (componentFamily C f k Z j).subschemeι ξ.val = Z.subschemeι j.1.val.val := by
   have := isIntegral_componentFamily C f k Z j
-  rw [show ξ.1 = genericPoint (componentFamily C f k Z j).subscheme by
-    simpa [genericPoints_eq_singleton] using ξ.2]
-  exact genericPointOf_integralComponentAt (Z.subschemeι j.1.1.1)
+  rw [show ξ.val = genericPoint (componentFamily C f k Z j).subscheme by
+    simpa [genericPoints_eq_singleton] using ξ.property]
+  exact genericPointOf_integralComponentAt (Z.subschemeι j.1.val.val)
 
 omit [LocallyOfFiniteType f] in
 /-- **Condition (2) of the decomposition.** Every member of the family of components has
@@ -168,26 +168,26 @@ only generic point maps to the point indexing it, where the relative dimension o
 `k + 1`. -/
 theorem relativeDimension_componentFamily (j : componentIndex C f k Z)
     (ξ : genericPoints (componentFamily C f k Z j).subscheme) :
-    relativeDimension C.dimensionFunction (familyBase f (componentFamily C f k Z j)) ξ.1
+    relativeDimension C.dimensionFunction (familyBase f (componentFamily C f k Z j)) ξ.val
       = k + 1 := by
-  show relativeDimension C.dimensionFunction
+  change relativeDimension C.dimensionFunction
     ((componentFamily C f k Z j).subschemeι ≫
-      pullback.fst f (relativeProjectiveLine C.S ↘ C.S) ≫ f) ξ.1 = k + 1
+      pullback.fst f (relativeProjectiveLine C.S ↘ C.S) ≫ f) ξ.val = k + 1
   have h : relativeDimension C.dimensionFunction
-      (Z.subschemeι ≫ pullback.fst f (relativeProjectiveLine C.S ↘ C.S) ≫ f) j.1.1.1
-        = k + 1 := j.1.2
+      (Z.subschemeι ≫ pullback.fst f (relativeProjectiveLine C.S ↘ C.S) ≫ f) j.1.val.val
+        = k + 1 := j.1.property
   rw [relativeDimension_comp_closedImmersion C.dimensionFunction
     (componentFamily C f k Z j).subschemeι
-    (pullback.fst f (relativeProjectiveLine C.S ↘ C.S) ≫ f) ξ.1,
+    (pullback.fst f (relativeProjectiveLine C.S ↘ C.S) ≫ f) ξ.val,
     subschemeι_componentFamily_eq C f k Z j ξ]
   rwa [relativeDimension_comp_closedImmersion C.dimensionFunction Z.subschemeι
-    (pullback.fst f (relativeProjectiveLine C.S ↘ C.S) ≫ f) j.1.1.1] at h
+    (pullback.fst f (relativeProjectiveLine C.S ↘ C.S) ≫ f) j.1.val.val] at h
 
 omit [LocallyOfFiniteType f] in
 /-- The point indexing a member of the family of components lies in the range of the canonical
 closed immersion of that member. -/
 theorem mem_range_subschemeι_componentFamily (j : componentIndex C f k Z) :
-    Z.subschemeι j.1.1.1 ∈ Set.range (componentFamily C f k Z j).subschemeι := by
+    Z.subschemeι j.1.val.val ∈ Set.range (componentFamily C f k Z j).subschemeι := by
   rw [Scheme.IdealSheafData.range_subschemeι, coe_support_componentFamily C f k Z j]
   exact subset_closure rfl
 
@@ -246,10 +246,10 @@ private theorem not_range_componentFamily_subset_range_of_comp_fst
   obtain ⟨x, hx⟩ := hsub (mem_range_subschemeι_componentFamily C f k Z j)
   have hmem : g x ∈ (Z.support : Set (projectiveLineProduct f)) := by
     rw [← Scheme.IdealSheafData.range_subschemeι]
-    exact ⟨j.1.1.1, hx.symm⟩
+    exact ⟨j.1.val.val, hx.symm⟩
   have hle := relativeDimension_le_of_mem_support_comap C f k g Z h hmem
-  have heq := relativeDimension_familyBase_eq_of_comp_fst C f Z g hg j.1.1.1 x hx.symm
-  have hdim := j.1.2
+  have heq := relativeDimension_familyBase_eq_of_comp_fst C f Z g hg j.1.val.val x hx.symm
+  have hdim := j.1.property
   omega
 
 /-- **Condition (3) of the decomposition, at the zero section.** No member of the family of
@@ -281,27 +281,27 @@ locally finite family on a locally Noetherian scheme (Stacks Tag 02QW), and the 
 components is injective because `TopologicalSpace.genericPoints.component` is. -/
 theorem locallyFinite_closure_componentPoints :
     LocallyFinite fun η : componentPoints C f k Z =>
-      (closure {Z.subschemeι η.1.1} : Set (projectiveLineProduct f)) := by
+      (closure {Z.subschemeι η.val.val} : Set (projectiveLineProduct f)) := by
   have _ : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
   have _ : IsLocallyNoetherian (projectiveLineProduct f) :=
     LocallyOfFiniteType.isLocallyNoetherian
       (pullback.fst f (relativeProjectiveLine C.S ↘ C.S))
   have hinj : Function.Injective
-      fun η : componentPoints C f k Z => genericPoints.component η.1 := fun a b hab =>
+      fun η : componentPoints C f k Z => genericPoints.component η.val := fun a b hab =>
     Subtype.ext (genericPoints.component_injective hab)
   have hcomp := (locallyFinite_irreducibleComponents_image Z.subschemeι).comp_injective hinj
   have heq : (fun η : componentPoints C f k Z =>
-        (closure {Z.subschemeι η.1.1} : Set (projectiveLineProduct f))) =
+        (closure {Z.subschemeι η.val.val} : Set (projectiveLineProduct f))) =
       (fun V : irreducibleComponents Z.subscheme =>
           ⇑Z.subschemeι '' (V : Set Z.subscheme)) ∘
-        fun η : componentPoints C f k Z => genericPoints.component η.1 := by
+        fun η : componentPoints C f k Z => genericPoints.component η.val := by
     funext η
-    calc (closure {Z.subschemeι η.1.1} : Set (projectiveLineProduct f))
-        = ⇑Z.subschemeι '' closure {η.1.1} := by
+    calc (closure {Z.subschemeι η.val.val} : Set (projectiveLineProduct f))
+        = ⇑Z.subschemeι '' closure {η.val.val} := by
           rw [← Set.image_singleton, Z.subschemeι.isClosedEmbedding.closure_image_eq]
       _ = ⇑Z.subschemeι ''
-            ((genericPoints.component η.1 : irreducibleComponents Z.subscheme) :
-              Set Z.subscheme) := by rw [genericPoints.isGenericPoint η.1]
+            ((genericPoints.component η.val : irreducibleComponents Z.subscheme) :
+              Set Z.subscheme) := by rw [genericPoints.isGenericPoint η.val]
   rw [heq]
   exact hcomp
 
@@ -320,11 +320,12 @@ theorem locallyFinite_support_componentFamily :
   have hj' : (((componentFamily C f k Z j).support : Set (projectiveLineProduct f)) ∩ U).Nonempty :=
     hj
   refine Set.mem_iUnion₂.mpr ⟨j.1, ?_, j.2, rfl⟩
-  show (closure {Z.subschemeι j.1.1.1} ∩ U).Nonempty
+  change (closure {Z.subschemeι j.1.val.val} ∩ U).Nonempty
   rwa [← coe_support_componentFamily C f k Z j]
 
 /-! ### Pointwise dimension bounds for a single component -/
 
+omit [LocallyOfFiniteType f] in
 /-- The support of the integral closed subscheme attached to a point of the support of `Z` is
 contained in the support of `Z`. -/
 theorem coe_support_integralComponentAt_subset
@@ -332,7 +333,7 @@ theorem coe_support_integralComponentAt_subset
     ((integralComponentAt η).support : Set (projectiveLineProduct f)) ⊆
       (Z.support : Set (projectiveLineProduct f)) := by
   rw [coe_support_integralComponentAt]
-  exact Z.support.2.closure_subset_iff.mpr (Set.singleton_subset_iff.mpr hη)
+  exact Z.support.isClosed'.closure_subset_iff.mpr (Set.singleton_subset_iff.mpr hη)
 
 /-- The inverse image along `g` of the integral closed subscheme attached to a point of the
 support of `Z` inherits the delta-dimension bound on the inverse image of `Z`: its points are
@@ -391,7 +392,7 @@ theorem finsum_sigma_fin_eq_finsum_mul {ι : Type u} {n : ι → ℕ} (c : ι �
   rw [finsum_eq_sum_of_support_subset _ hsub, Finset.sum_sigma,
     finsum_eq_sum_of_support_subset _ hc.coe_toFinset.ge]
   refine Finset.sum_congr rfl fun i _ => ?_
-  show ∑ _s : Fin (n i), c i = (n i : ℤ) * c i
+  change ∑ _s : Fin (n i), c i = (n i : ℤ) * c i
   rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
 
 /-! ### The local identity, in integers -/
@@ -476,19 +477,19 @@ support specializing to the image of `η` comes from a point `w` of `Z` with `w 
 of `w` then contains the irreducible component `closure {η}`, hence equals it by maximality, and
 `w = η` because a scheme is a T0 space. -/
 theorem mem_componentGenericPointsThrough_subschemeι (η : genericPoints Z.subscheme)
-    {ξ : projectiveLineProduct f} (hspec : Z.subschemeι η.1 ⤳ ξ) :
-    Z.subschemeι η.1 ∈ componentGenericPointsThrough Z ξ := by
+    {ξ : projectiveLineProduct f} (hspec : Z.subschemeι η.val ⤳ ξ) :
+    Z.subschemeι η.val ∈ componentGenericPointsThrough Z ξ := by
   refine ⟨?_, hspec, fun η' hη' hη'η => ?_⟩
   · rw [← Scheme.IdealSheafData.range_subschemeι]
-    exact ⟨η.1, rfl⟩
+    exact ⟨η.val, rfl⟩
   · rw [← Scheme.IdealSheafData.range_subschemeι] at hη'
     obtain ⟨w, rfl⟩ := hη'
-    have hw : w ⤳ η.1 :=
+    have hw : w ⤳ η.val :=
       (Z.subschemeι.isClosedEmbedding.isEmbedding.isInducing.specializes_iff).mp hη'η
-    have hsub : closure ({η.1} : Set Z.subscheme) ⊆ closure {w} :=
+    have hsub : closure ({η.val} : Set Z.subscheme) ⊆ closure {w} :=
       closure_minimal (Set.singleton_subset_iff.mpr hw.mem_closure) isClosed_closure
-    have hback : w ∈ closure ({η.1} : Set Z.subscheme) :=
-      η.2.2 isIrreducible_singleton.closure hsub (subset_closure rfl)
+    have hback : w ∈ closure ({η.val} : Set Z.subscheme) :=
+      η.property.2 isIrreducible_singleton.closure hsub (subset_closure rfl)
     exact congrArg _ (hw.antisymm (specializes_iff_mem_closure.mpr hback)).eq
 
 omit [LocallyOfFiniteType f] in
@@ -497,7 +498,7 @@ an irreducible component of `Z`: it is a maximal point of the support, so the ir
 subsets of `Z` containing the point it comes from are carried into its closure. -/
 theorem exists_genericPoints_subschemeι_eq_of_mem_componentGenericPointsThrough
     {ξ η : projectiveLineProduct f} (hη : η ∈ componentGenericPointsThrough Z ξ) :
-    ∃ w : genericPoints Z.subscheme, Z.subschemeι w.1 = η := by
+    ∃ w : genericPoints Z.subscheme, Z.subschemeι w.val = η := by
   obtain ⟨w, hw⟩ : ∃ w : Z.subscheme, Z.subschemeι w = η := by
     rw [← Set.mem_range, Z.range_subschemeι]
     exact hη.1
@@ -573,7 +574,7 @@ private theorem exists_genericPoints_comap_eq (g : X ⟶ projectiveLineProduct f
     (hW : schemeDeltaDimension C ((W.comap g).subschemeι ≫ f) ≤ (k : EInt)) {x : X}
     (hx : relativeDimension C.dimensionFunction f x = k)
     (hxW : g x ∈ (W.support : Set (projectiveLineProduct f))) :
-    ∃ ζ : genericPoints (W.comap g).subscheme, (W.comap g).subschemeι ζ.1 = x := by
+    ∃ ζ : genericPoints (W.comap g).subscheme, (W.comap g).subschemeι ζ.val = x := by
   have hxmem : x ∈ ((W.comap g).support : Set X) := by rwa [coe_support_comap]
   rw [← Scheme.IdealSheafData.range_subschemeι] at hxmem
   obtain ⟨y, hy⟩ := hxmem
@@ -590,7 +591,7 @@ private theorem cycle_comap_apply_eq_length (g : X ⟶ projectiveLineProduct f)
     (hW : schemeDeltaDimension C ((W.comap g).subschemeι ≫ f) ≤ (k : EInt))
     {x : X} (hx : relativeDimension C.dimensionFunction f x = k)
     (hxW : g x ∈ (W.support : Set (projectiveLineProduct f))) :
-    (cycleAssociatedToClosedSubscheme C f (W.comap g).subschemeι k).1 x =
+    (cycleAssociatedToClosedSubscheme C f (W.comap g).subschemeι k).val x =
       ((Module.length ((projectiveLineProduct f).presheaf.stalk (g x))
         ((projectiveLineProduct f).presheaf.stalk (g x) ⧸
           (RingHom.ker (g.stalkMap x).hom ⊔ IdealSheafData.stalk W (g x)))).toNat : ℤ) := by
@@ -602,7 +603,7 @@ not in the support of `W`. -/
 private theorem cycle_comap_apply_eq_zero (g : X ⟶ projectiveLineProduct f)
     (W : (projectiveLineProduct f).IdealSheafData) {x : X}
     (hx : g x ∉ (W.support : Set (projectiveLineProduct f))) :
-    (cycleAssociatedToClosedSubscheme C f (W.comap g).subschemeι k).1 x = 0 := by
+    (cycleAssociatedToClosedSubscheme C f (W.comap g).subschemeι k).val x = 0 := by
   refine cycleAssociatedToClosedSubscheme_apply_eq_zero_of_notMem_range C f _ k ?_
   rw [Scheme.IdealSheafData.range_subschemeι, coe_support_comap]
   exact hx
@@ -611,7 +612,7 @@ private theorem cycle_comap_apply_eq_zero (g : X ⟶ projectiveLineProduct f)
 the support of `W`. -/
 private theorem mem_support_of_cycle_comap_apply_ne_zero (g : X ⟶ projectiveLineProduct f)
     (W : (projectiveLineProduct f).IdealSheafData) {x : X}
-    (hne : (cycleAssociatedToClosedSubscheme C f (W.comap g).subschemeι k).1 x ≠ 0) :
+    (hne : (cycleAssociatedToClosedSubscheme C f (W.comap g).subschemeι k).val x ≠ 0) :
     g x ∈ (W.support : Set (projectiveLineProduct f)) :=
   not_not.mp fun h => hne (cycle_comap_apply_eq_zero C f k g W h)
 
@@ -627,7 +628,7 @@ theorem cycleAssociatedToZeroFiber_apply_eq_length
     (hW : schemeDeltaDimension C ((zeroFiber f W).subschemeι ≫ f) ≤ (k : EInt))
     {x : X} (hx : relativeDimension C.dimensionFunction f x = k)
     (hxW : zeroSection f x ∈ (W.support : Set (projectiveLineProduct f))) :
-    (cycleAssociatedToClosedSubscheme C f (zeroFiber f W).subschemeι k).1 x =
+    (cycleAssociatedToClosedSubscheme C f (zeroFiber f W).subschemeι k).val x =
       ((Module.length ((projectiveLineProduct f).presheaf.stalk (zeroSection f x))
         ((projectiveLineProduct f).presheaf.stalk (zeroSection f x) ⧸
           (RingHom.ker ((zeroSection f).stalkMap x).hom ⊔
@@ -642,7 +643,7 @@ theorem cycleAssociatedToInfinityFiber_apply_eq_length
     (hW : schemeDeltaDimension C ((infinityFiber f W).subschemeι ≫ f) ≤ (k : EInt))
     {x : X} (hx : relativeDimension C.dimensionFunction f x = k)
     (hxW : infinitySection f x ∈ (W.support : Set (projectiveLineProduct f))) :
-    (cycleAssociatedToClosedSubscheme C f (infinityFiber f W).subschemeι k).1 x =
+    (cycleAssociatedToClosedSubscheme C f (infinityFiber f W).subschemeι k).val x =
       ((Module.length ((projectiveLineProduct f).presheaf.stalk (infinitySection f x))
         ((projectiveLineProduct f).presheaf.stalk (infinitySection f x) ⧸
           (RingHom.ker ((infinitySection f).stalkMap x).hom ⊔
@@ -670,7 +671,7 @@ private theorem length_quotient_ker_sup_eq_cycle_comap (g : X ⟶ projectiveLine
           (RingHom.ker (g.stalkMap x).hom ⊔ q.asIdeal))).toNat : ℤ) =
       (cycleAssociatedToClosedSubscheme C f
         ((integralComponentAt ((projectiveLineProduct f).fromSpecStalk (g x) q)).comap g).subschemeι
-          k).1 x := by
+          k).val x := by
   have hηZ := (le_iff_fromSpecStalk_mem_support Z (g x) q).mp hq
   have hspec : (projectiveLineProduct f).fromSpecStalk (g x) q ⤳ g x := by
     have hr : (projectiveLineProduct f).fromSpecStalk (g x) q ∈
@@ -705,7 +706,7 @@ theorem length_quotient_ker_sup_eq_cycleAssociatedToZeroFiber
           (RingHom.ker ((zeroSection f).stalkMap x).hom ⊔ q.asIdeal))).toNat : ℤ) =
       (cycleAssociatedToClosedSubscheme C f
         (zeroFiber f (integralComponentAt
-          ((projectiveLineProduct f).fromSpecStalk (zeroSection f x) q))).subschemeι k).1 x :=
+          ((projectiveLineProduct f).fromSpecStalk (zeroSection f x) q))).subschemeι k).val x :=
   length_quotient_ker_sup_eq_cycle_comap C f k Z _ h₀ hx q hq
 
 /-- The infinity-section twin: the colength of the kernel of the stalk map of the infinity
@@ -722,7 +723,7 @@ theorem length_quotient_ker_sup_eq_cycleAssociatedToInfinityFiber
       (cycleAssociatedToClosedSubscheme C f
         (infinityFiber f (integralComponentAt
           ((projectiveLineProduct f).fromSpecStalk (infinitySection f x) q))).subschemeι
-            k).1 x :=
+            k).val x :=
   length_quotient_ker_sup_eq_cycle_comap C f k Z _ hInf hx q hq
 
 /-! ### The fibre coefficient of `Z` as an integer sum over the minimal primes -/
@@ -745,7 +746,7 @@ private theorem cycle_comap_apply_eq_finsum_minimalPrimes (g : X ⟶ projectiveL
         relativeDimension C.dimensionFunction (familyBase f Z) ζ < k))
     {x : X} (hx : relativeDimension C.dimensionFunction f x = k)
     (hxZ : g x ∈ (Z.support : Set (projectiveLineProduct f))) :
-    (cycleAssociatedToClosedSubscheme C f (Z.comap g).subschemeι k).1 x =
+    (cycleAssociatedToClosedSubscheme C f (Z.comap g).subschemeι k).val x =
       ∑ᶠ q ∈ {q : PrimeSpectrum ((projectiveLineProduct f).presheaf.stalk (g x)) |
           q.asIdeal ∈ (IdealSheafData.stalk Z (g x)).minimalPrimes},
         ((Module.length ((projectiveLineProduct f).presheaf.stalk (g x))
@@ -760,8 +761,8 @@ private theorem cycle_comap_apply_eq_finsum_minimalPrimes (g : X ⟶ projectiveL
     LocallyOfFiniteType.isLocallyNoetherian
       (pullback.fst f (relativeProjectiveLine C.S ↘ C.S))
   obtain ⟨ζ, rfl⟩ := exists_genericPoints_comap_eq C f k g Z h hx hxZ
-  obtain ⟨w, hw⟩ := hex ζ.1
-  have hrange := hsec ((Z.comap g).subschemeι ζ.1)
+  obtain ⟨w, hw⟩ := hex ζ.val
+  have hrange := hsec ((Z.comap g).subschemeι ζ.val)
   rw [← hw] at hrange
   have hwdim : relativeDimension C.dimensionFunction (familyBase f Z) w = k :=
     (relativeDimension_familyBase_eq_of_comp_fst C f Z g hg w _ hw).trans hx
@@ -772,12 +773,12 @@ private theorem cycle_comap_apply_eq_finsum_minimalPrimes (g : X ⟶ projectiveL
   have hdim := ringKrullDim_quotient_idealStalk_eq_one C f Z k hZ hwdim hrange (hAssociated w)
   rw [hw] at hdim
   have hJI : ringKrullDim ((projectiveLineProduct f).presheaf.stalk
-        (g ((Z.comap g).subschemeι ζ.1)) ⧸
-      (RingHom.ker (g.stalkMap ((Z.comap g).subschemeι ζ.1)).hom ⊔
-        IdealSheafData.stalk Z (g ((Z.comap g).subschemeι ζ.1)))) =
-      ringKrullDim ((Z.comap g).subscheme.presheaf.stalk ζ.1) :=
-    (ringKrullDim_quotient_stalk_comap_eq g Z ((Z.comap g).subschemeι ζ.1)).trans
-      (ringKrullDim_quotient_idealStalk_eq (Z.comap g) ζ.1)
+        (g ((Z.comap g).subschemeι ζ.val)) ⧸
+      (RingHom.ker (g.stalkMap ((Z.comap g).subschemeι ζ.val)).hom ⊔
+        IdealSheafData.stalk Z (g ((Z.comap g).subschemeι ζ.val)))) =
+      ringKrullDim ((Z.comap g).subscheme.presheaf.stalk ζ.val) :=
+    (ringKrullDim_quotient_stalk_comap_eq g Z ((Z.comap g).subschemeι ζ.val)).trans
+      (ringKrullDim_quotient_idealStalk_eq (Z.comap g) ζ.val)
   rw [ringKrullDim_stalk_eq_zero_of_mem_genericPoints ζ] at hJI
   rw [cycleAssociatedToComap_apply_eq_length C f g Z k ζ hx,
     length_quotient_sup_eq_sum_minimalPrimes_of_isPrincipal _ _ (hspan _) hI hdim hJI.le]
@@ -804,7 +805,7 @@ theorem cycleAssociatedToZeroFiber_apply_eq_finsum_minimalPrimes
         relativeDimension C.dimensionFunction (familyBase f Z) ζ < k))
     {x : X} (hx : relativeDimension C.dimensionFunction f x = k)
     (hxZ : zeroSection f x ∈ (Z.support : Set (projectiveLineProduct f))) :
-    (cycleAssociatedToClosedSubscheme C f (zeroFiber f Z).subschemeι k).1 x =
+    (cycleAssociatedToClosedSubscheme C f (zeroFiber f Z).subschemeι k).val x =
       ∑ᶠ q ∈ {q : PrimeSpectrum ((projectiveLineProduct f).presheaf.stalk (zeroSection f x)) |
           q.asIdeal ∈ (IdealSheafData.stalk Z (zeroSection f x)).minimalPrimes},
         ((Module.length ((projectiveLineProduct f).presheaf.stalk (zeroSection f x))
@@ -831,7 +832,7 @@ theorem cycleAssociatedToInfinityFiber_apply_eq_finsum_minimalPrimes
         relativeDimension C.dimensionFunction (familyBase f Z) ζ < k))
     {x : X} (hx : relativeDimension C.dimensionFunction f x = k)
     (hxZ : infinitySection f x ∈ (Z.support : Set (projectiveLineProduct f))) :
-    (cycleAssociatedToClosedSubscheme C f (infinityFiber f Z).subschemeι k).1 x =
+    (cycleAssociatedToClosedSubscheme C f (infinityFiber f Z).subschemeι k).val x =
       ∑ᶠ q ∈ {q : PrimeSpectrum
             ((projectiveLineProduct f).presheaf.stalk (infinitySection f x)) |
           q.asIdeal ∈ (IdealSheafData.stalk Z (infinitySection f x)).minimalPrimes},
@@ -877,11 +878,11 @@ ideal sheaf of `Z` at its generic point. -/
 theorem componentMultiplicity_eq_toNat_length_quotient_idealStalk
     (η : genericPoints Z.subscheme) :
     componentMultiplicity Z.subschemeι η =
-      ((Module.length ((projectiveLineProduct f).presheaf.stalk (Z.subschemeι η.1))
-        ((projectiveLineProduct f).presheaf.stalk (Z.subschemeι η.1) ⧸
-          IdealSheafData.stalk Z (Z.subschemeι η.1))).toNat : ℤ) := by
+      ((Module.length ((projectiveLineProduct f).presheaf.stalk (Z.subschemeι η.val))
+        ((projectiveLineProduct f).presheaf.stalk (Z.subschemeι η.val) ⧸
+          IdealSheafData.stalk Z (Z.subschemeι η.val))).toNat : ℤ) := by
   rw [componentMultiplicity_eq_length_stalk,
-    Stacks.Blowup.Colength.length_idealStalk_quotient_eq_subschemeStalk Z η.1]
+    Stacks.Blowup.Colength.length_idealStalk_quotient_eq_subschemeStalk Z η.val]
 
 /-! ### The components of `Z` through a point of a distinguished section have dimension `k + 1` -/
 
@@ -899,22 +900,22 @@ private theorem relativeDimension_of_mem_componentGenericPointsThrough_comp_fst
         relativeDimension C.dimensionFunction (familyBase f Z) ζ < k))
     {x : X} (hx : relativeDimension C.dimensionFunction f x = k)
     {η : projectiveLineProduct f} (hη : η ∈ componentGenericPointsThrough Z (g x))
-    (w : genericPoints Z.subscheme) (hw : Z.subschemeι w.1 = η) :
-    relativeDimension C.dimensionFunction (familyBase f Z) w.1 = k + 1 := by
+    (w : genericPoints Z.subscheme) (hw : Z.subschemeι w.val = η) :
+    relativeDimension C.dimensionFunction (familyBase f Z) w.val = k + 1 := by
   have _ : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
   have _ : IsLocallyNoetherian Z.subscheme :=
     LocallyOfFiniteType.isLocallyNoetherian (familyBase f Z)
-  have hne : Z.subschemeι w.1 ≠ g x := by
+  have hne : Z.subschemeι w.val ≠ g x := by
     intro heq
-    have hmem : w.1 ∈ Stacks.Divisors.schemeAssociatedPoints Z.subscheme :=
-      mem_schemeAssociatedPoints_of_isGenericPoint_irreducibleComponent Z.subscheme w.2
+    have hmem : w.val ∈ Stacks.Divisors.schemeAssociatedPoints Z.subscheme :=
+      mem_schemeAssociatedPoints_of_isGenericPoint_irreducibleComponent Z.subscheme w.property
         isGenericPoint_closure
-    exact notMem_schemeAssociatedPoints_of_relativeDimension_eq C f Z k w.1
+    exact notMem_schemeAssociatedPoints_of_relativeDimension_eq C f Z k w.val
       (by rw [heq]; exact hsec x)
-      ((relativeDimension_familyBase_eq_of_comp_fst C f Z g hg w.1 x heq).trans hx)
-      (hAssociated w.1) hmem
+      ((relativeDimension_familyBase_eq_of_comp_fst C f Z g hg w.val x heq).trans hx)
+      (hAssociated w.val) hmem
   exact relativeDimension_eq_succ_of_specializes C f k Z hZ
-    ((relativeDimension_apply_of_comp_fst C f g hg x).trans hx) w.1 (by rw [hw]; exact hη.2.1) hne
+    ((relativeDimension_apply_of_comp_fst C f g hg x).trans hx) w.val (by rw [hw]; exact hη.2.1) hne
 
 /-- A component generic point of `Z` through a point `(x, 0)` of the zero section with `x` of
 relative dimension `k` has relative dimension `k + 1` over the base.
@@ -933,8 +934,8 @@ theorem relativeDimension_of_mem_componentGenericPointsThrough_zeroSection
     {x : X} (hx : relativeDimension C.dimensionFunction f x = k)
     {η : projectiveLineProduct f}
     (hη : η ∈ componentGenericPointsThrough Z (zeroSection f x))
-    (w : genericPoints Z.subscheme) (hw : Z.subschemeι w.1 = η) :
-    relativeDimension C.dimensionFunction (familyBase f Z) w.1 = k + 1 :=
+    (w : genericPoints Z.subscheme) (hw : Z.subschemeι w.val = η) :
+    relativeDimension C.dimensionFunction (familyBase f Z) w.val = k + 1 :=
   relativeDimension_of_mem_componentGenericPointsThrough_comp_fst C f k Z _
     (zeroSection_comp_fst f) (fun _ => Or.inl ⟨_, rfl⟩) hZ hAssociated hx hη w hw
 
@@ -950,8 +951,8 @@ theorem relativeDimension_of_mem_componentGenericPointsThrough_infinitySection
     {x : X} (hx : relativeDimension C.dimensionFunction f x = k)
     {η : projectiveLineProduct f}
     (hη : η ∈ componentGenericPointsThrough Z (infinitySection f x))
-    (w : genericPoints Z.subscheme) (hw : Z.subschemeι w.1 = η) :
-    relativeDimension C.dimensionFunction (familyBase f Z) w.1 = k + 1 :=
+    (w : genericPoints Z.subscheme) (hw : Z.subschemeι w.val = η) :
+    relativeDimension C.dimensionFunction (familyBase f Z) w.val = k + 1 :=
   relativeDimension_of_mem_componentGenericPointsThrough_comp_fst C f k Z _
     (infinitySection_comp_fst f) (fun _ => Or.inr ⟨_, rfl⟩) hZ hAssociated hx hη w hw
 
@@ -970,7 +971,7 @@ private def componentSummand (g : X ⟶ projectiveLineProduct f) (x : X)
   ((Module.length ((projectiveLineProduct f).presheaf.stalk p)
       ((projectiveLineProduct f).presheaf.stalk p ⧸ IdealSheafData.stalk Z p)).toNat : ℤ) *
     (cycleAssociatedToClosedSubscheme C f
-      ((integralComponentAt p).comap g).subschemeι k).1 x
+      ((integralComponentAt p).comap g).subschemeι k).val x
 
 /-- The claim in the proof of Stacks Tag 02S5 along a section `g` of the projection: the common
 proof of the zero- and infinity-section statements below. -/
@@ -989,63 +990,63 @@ private theorem cycle_comap_apply_eq_finsum_componentFamily (g : X ⟶ projectiv
           Z.subschemeι ζ ∉ Set.range (infinitySection f)) ∨
         relativeDimension C.dimensionFunction (familyBase f Z) ζ < k))
     {x : X} (hx : relativeDimension C.dimensionFunction f x = k) :
-    (cycleAssociatedToClosedSubscheme C f (Z.comap g).subschemeι k).1 x =
+    (cycleAssociatedToClosedSubscheme C f (Z.comap g).subschemeι k).val x =
       ∑ᶠ j : componentIndex C f k Z,
         (cycleAssociatedToClosedSubscheme C f
-          ((componentFamily C f k Z j).comap g).subschemeι k).1 x := by
+          ((componentFamily C f k Z j).comap g).subschemeι k).val x := by
   classical
   have hmemZ : ∀ η : componentPoints C f k Z,
-      Z.subschemeι η.1.1 ∈ (Z.support : Set (projectiveLineProduct f)) := by
+      Z.subschemeι η.val.val ∈ (Z.support : Set (projectiveLineProduct f)) := by
     intro η
     rw [← Scheme.IdealSheafData.range_subschemeι]
-    exact ⟨η.1.1, rfl⟩
+    exact ⟨η.val.val, rfl⟩
   have hV : ∀ η : componentPoints C f k Z,
       (cycleAssociatedToClosedSubscheme C f
-        ((integralComponentAt (Z.subschemeι η.1.1)).comap g).subschemeι k).1 x ≠ 0 →
-      g x ∈ (closure {Z.subschemeι η.1.1} : Set (projectiveLineProduct f)) := fun η hne => by
+        ((integralComponentAt (Z.subschemeι η.val.val)).comap g).subschemeι k).val x ≠ 0 →
+      g x ∈ (closure {Z.subschemeι η.val.val} : Set (projectiveLineProduct f)) := fun η hne => by
     have h2 := mem_support_of_cycle_comap_apply_ne_zero C f k g _ hne
     rwa [coe_support_integralComponentAt] at h2
   by_cases hxZ : g x ∈ (Z.support : Set (projectiveLineProduct f))
   · have hcc : (Function.support fun η : componentPoints C f k Z =>
-        ((componentMultiplicity Z.subschemeι η.1).toNat : ℤ) *
+        ((componentMultiplicity Z.subschemeι η.val).toNat : ℤ) *
           (cycleAssociatedToClosedSubscheme C f
-            ((integralComponentAt (Z.subschemeι η.1.1)).comap g).subschemeι k).1 x).Finite :=
+            ((integralComponentAt (Z.subschemeι η.val.val)).comap g).subschemeι k).val x).Finite :=
       ((locallyFinite_closure_componentPoints C f k Z).point_finite (g x)).subset
         fun η hη => hV η (right_ne_zero_of_mul hη)
     have hmul : ∀ η : componentPoints C f k Z,
-        ((componentMultiplicity Z.subschemeι η.1).toNat : ℤ) *
+        ((componentMultiplicity Z.subschemeι η.val).toNat : ℤ) *
           (cycleAssociatedToClosedSubscheme C f
-            ((integralComponentAt (Z.subschemeι η.1.1)).comap g).subschemeι k).1 x =
-        componentSummand C f k Z g x (Z.subschemeι η.1.1) := by
+            ((integralComponentAt (Z.subschemeι η.val.val)).comap g).subschemeι k).val x =
+        componentSummand C f k Z g x (Z.subschemeι η.val.val) := by
       intro η
       rw [componentSummand,
-        componentMultiplicity_eq_toNat_length_quotient_idealStalk C f Z η.1, Int.toNat_natCast]
+        componentMultiplicity_eq_toNat_length_quotient_idealStalk C f Z η.val, Int.toNat_natCast]
     have hsigma : (∑ᶠ j : componentIndex C f k Z,
           (cycleAssociatedToClosedSubscheme C f
-            ((componentFamily C f k Z j).comap g).subschemeι k).1 x) =
-        ∑ᶠ η : componentPoints C f k Z, componentSummand C f k Z g x (Z.subschemeι η.1.1) :=
+            ((componentFamily C f k Z j).comap g).subschemeι k).val x) =
+        ∑ᶠ η : componentPoints C f k Z, componentSummand C f k Z g x (Z.subschemeι η.val.val) :=
       (finsum_sigma_fin_eq_finsum_mul _ hcc).trans (finsum_congr hmul)
     have hGsupp : ∀ η ∈ Function.support fun η : componentPoints C f k Z =>
-        componentSummand C f k Z g x (Z.subschemeι η.1.1),
-        Z.subschemeι η.1.1 ∈ componentGenericPointsThrough Z (g x) := by
+        componentSummand C f k Z g x (Z.subschemeι η.val.val),
+        Z.subschemeι η.val.val ∈ componentGenericPointsThrough Z (g x) := by
       intro η hη
-      refine mem_componentGenericPointsThrough_subschemeι C f Z η.1
+      refine mem_componentGenericPointsThrough_subschemeι C f Z η.val
         (specializes_iff_mem_closure.mpr (hV η ?_))
-      have hη' : componentSummand C f k Z g x (Z.subschemeι η.1.1) ≠ 0 := hη
+      have hη' : componentSummand C f k Z g x (Z.subschemeι η.val.val) ≠ 0 := hη
       rw [← hmul η] at hη'
       exact right_ne_zero_of_mul hη'
     have hstep₀ : (∑ᶠ η : componentPoints C f k Z,
-          componentSummand C f k Z g x (Z.subschemeι η.1.1)) =
+          componentSummand C f k Z g x (Z.subschemeι η.val.val)) =
         ∑ᶠ η ∈ {η : componentPoints C f k Z |
-            Z.subschemeι η.1.1 ∈ componentGenericPointsThrough Z (g x)},
-          componentSummand C f k Z g x (Z.subschemeι η.1.1) := by
+            Z.subschemeι η.val.val ∈ componentGenericPointsThrough Z (g x)},
+          componentSummand C f k Z g x (Z.subschemeι η.val.val) := by
       rw [← finsum_mem_univ fun η : componentPoints C f k Z =>
-        componentSummand C f k Z g x (Z.subschemeι η.1.1)]
+        componentSummand C f k Z g x (Z.subschemeι η.val.val)]
       exact finsum_mem_inter_support_eq' _ Set.univ _
         fun η hη => ⟨fun _ => hGsupp η hη, fun _ => trivial⟩
-    have hbij₂ : Set.BijOn (fun η : componentPoints C f k Z => Z.subschemeι η.1.1)
+    have hbij₂ : Set.BijOn (fun η : componentPoints C f k Z => Z.subschemeι η.val.val)
         {η : componentPoints C f k Z |
-          Z.subschemeι η.1.1 ∈ componentGenericPointsThrough Z (g x)}
+          Z.subschemeι η.val.val ∈ componentGenericPointsThrough Z (g x)}
         (componentGenericPointsThrough Z (g x)) := by
       refine ⟨fun η hη => hη, fun a _ b _ hab =>
         Subtype.ext (Subtype.ext (Z.subschemeι.isClosedEmbedding.injective hab)), fun p hp => ?_⟩
@@ -1053,14 +1054,14 @@ private theorem cycle_comap_apply_eq_finsum_componentFamily (g : X ⟶ projectiv
         exists_genericPoints_subschemeι_eq_of_mem_componentGenericPointsThrough C f Z hp
       refine ⟨⟨w, relativeDimension_of_mem_componentGenericPointsThrough_comp_fst C f k Z g hg
         hsec hZ hAssociated hx hp w hw⟩, ?_, hw⟩
-      change Z.subschemeι w.1 ∈ componentGenericPointsThrough Z (g x)
+      change Z.subschemeι w.val ∈ componentGenericPointsThrough Z (g x)
       rw [hw]
       exact hp
     have hstep₂ : (∑ᶠ η ∈ {η : componentPoints C f k Z |
-          Z.subschemeι η.1.1 ∈ componentGenericPointsThrough Z (g x)},
-          componentSummand C f k Z g x (Z.subschemeι η.1.1)) =
+          Z.subschemeι η.val.val ∈ componentGenericPointsThrough Z (g x)},
+          componentSummand C f k Z g x (Z.subschemeι η.val.val)) =
         ∑ᶠ p ∈ componentGenericPointsThrough Z (g x), componentSummand C f k Z g x p :=
-      finsum_mem_eq_of_bijOn (fun η : componentPoints C f k Z => Z.subschemeι η.1.1) hbij₂
+      finsum_mem_eq_of_bijOn (fun η : componentPoints C f k Z => Z.subschemeι η.val.val) hbij₂
         fun η _ => rfl
     have hval₁ : ∀ q ∈ {q : PrimeSpectrum
           ((projectiveLineProduct f).presheaf.stalk (g x)) |
@@ -1109,10 +1110,10 @@ theorem cycleAssociatedToZeroFiber_apply_eq_finsum_componentFamily
           Z.subschemeι ζ ∉ Set.range (infinitySection f)) ∨
         relativeDimension C.dimensionFunction (familyBase f Z) ζ < k))
     {x : X} (hx : relativeDimension C.dimensionFunction f x = k) :
-    (cycleAssociatedToClosedSubscheme C f (zeroFiber f Z).subschemeι k).1 x =
+    (cycleAssociatedToClosedSubscheme C f (zeroFiber f Z).subschemeι k).val x =
       ∑ᶠ j : componentIndex C f k Z,
         (cycleAssociatedToClosedSubscheme C f
-          (zeroFiber f (componentFamily C f k Z j)).subschemeι k).1 x :=
+          (zeroFiber f (componentFamily C f k Z j)).subschemeι k).val x :=
   cycle_comap_apply_eq_finsum_componentFamily C f k Z _ (zeroSection_comp_fst f)
     (exists_span_eq_ker_stalkMap_zeroSection f) (exists_subschemeι_eq_zeroSection f Z)
     (fun _ => Or.inl ⟨_, rfl⟩) hZ h₀ hAssociated hx
@@ -1130,10 +1131,10 @@ theorem cycleAssociatedToInfinityFiber_apply_eq_finsum_componentFamily
           Z.subschemeι ζ ∉ Set.range (infinitySection f)) ∨
         relativeDimension C.dimensionFunction (familyBase f Z) ζ < k))
     {x : X} (hx : relativeDimension C.dimensionFunction f x = k) :
-    (cycleAssociatedToClosedSubscheme C f (infinityFiber f Z).subschemeι k).1 x =
+    (cycleAssociatedToClosedSubscheme C f (infinityFiber f Z).subschemeι k).val x =
       ∑ᶠ j : componentIndex C f k Z,
         (cycleAssociatedToClosedSubscheme C f
-          (infinityFiber f (componentFamily C f k Z j)).subschemeι k).1 x :=
+          (infinityFiber f (componentFamily C f k Z j)).subschemeι k).val x :=
   cycle_comap_apply_eq_finsum_componentFamily C f k Z _ (infinitySection_comp_fst f)
     (exists_span_eq_ker_stalkMap_infinitySection f) (exists_subschemeι_eq_infinitySection f Z)
     (fun _ => Or.inr ⟨_, rfl⟩) hZ hInf hAssociated hx
@@ -1147,7 +1148,7 @@ private theorem hasFiniteSupport_cycle_comap_componentFamily (g : X ⟶ projecti
     (x : X) :
     Function.HasFiniteSupport fun j : componentIndex C f k Z =>
       (cycleAssociatedToClosedSubscheme C f
-        ((componentFamily C f k Z j).comap g).subschemeι k).1 x :=
+        ((componentFamily C f k Z j).comap g).subschemeι k).val x :=
   ((locallyFinite_support_componentFamily C f k Z).point_finite (g x)).subset fun _ hj =>
     mem_support_of_cycle_comap_apply_ne_zero C f k g _ hj
 
@@ -1157,7 +1158,7 @@ that member, and the family is locally finite. -/
 theorem hasFiniteSupport_cycleAssociatedToZeroFiber_componentFamily (x : X) :
     Function.HasFiniteSupport fun j : componentIndex C f k Z =>
       (cycleAssociatedToClosedSubscheme C f
-        (zeroFiber f (componentFamily C f k Z j)).subschemeι k).1 x :=
+        (zeroFiber f (componentFamily C f k Z j)).subschemeι k).val x :=
   hasFiniteSupport_cycle_comap_componentFamily C f k Z _ x
 
 /-- At every point of `X` the infinity-fibre coefficients of the family of components have finite
@@ -1165,7 +1166,7 @@ support. -/
 theorem hasFiniteSupport_cycleAssociatedToInfinityFiber_componentFamily (x : X) :
     Function.HasFiniteSupport fun j : componentIndex C f k Z =>
       (cycleAssociatedToClosedSubscheme C f
-        (infinityFiber f (componentFamily C f k Z j)).subschemeι k).1 x :=
+        (infinityFiber f (componentFamily C f k Z j)).subschemeι k).val x :=
   hasFiniteSupport_cycle_comap_componentFamily C f k Z _ x
 
 /-- **The claim in the proof of Stacks Tag 02S5.** For every closed subscheme `Z ⊆ X ×_S 𝐏¹_S`
@@ -1229,7 +1230,7 @@ This is what makes `Stacks.Chow.componentIndex` and the statements about
 `Fin 0` and drops out of the family, which is right, since it does not occur in `[Z]_{k+1}`. -/
 theorem nonempty_componentIndex_of_isIntegral (hZ : IsIntegral Z.subscheme)
     (hdim : ∀ ξ : genericPoints Z.subscheme,
-      relativeDimension C.dimensionFunction (familyBase f Z) ξ.1 = k + 1) :
+      relativeDimension C.dimensionFunction (familyBase f Z) ξ.val = k + 1) :
     Nonempty (componentIndex C f k Z) := by
   have hg := genericPoint_mem_genericPoints Z.subscheme
   refine ⟨⟨⟨⟨genericPoint Z.subscheme, hg⟩, hdim _⟩, ⟨0, ?_⟩⟩⟩
@@ -1243,9 +1244,9 @@ omit [LocallyOfFiniteType f] in
 theorem componentFamily_eq_of_isIntegral (hZ : IsIntegral Z.subscheme)
     (j : componentIndex C f k Z) : componentFamily C f k Z j = Z := by
   rw [componentFamily]
-  have h : Z.subschemeι j.1.1.1 = genericPointOf Z hZ := by
-    rw [show j.1.1.1 = genericPoint Z.subscheme by
-      simpa [genericPoints_eq_singleton] using j.1.1.2]
+  have h : Z.subschemeι j.1.val.val = genericPointOf Z hZ := by
+    rw [show j.1.val.val = genericPoint Z.subscheme by
+      simpa [genericPoints_eq_singleton] using j.1.val.property]
     rfl
   rw [h]
   exact integralComponentAt_genericPointOf Z hZ

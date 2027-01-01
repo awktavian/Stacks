@@ -54,13 +54,13 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : Algebra
 
 section ChartModuleMap
 
-variable {E E' : Modules.{u, u} B S hS X.1 X.2}
+variable {E E' : Modules.{u, u} B S hS X.obj X.property}
 
 /-- The reading `ℰ|_V ⟶ ℰ'|_V` on the scheme of an étale chart `V` of a morphism of
 `𝒪_X`-modules. -/
-abbrev chartModuleMap (u : E ⟶ E') (V : SmallEtale B S hS X.1) :
+abbrev chartModuleMap (u : E ⟶ E') (V : SmallEtale B S hS X.obj) :
     chartBundleModule E V ⟶ chartBundleModule E' V :=
-  schemeReadingMap (T := (SmallEtale.toOver B S hS X.1).obj V) (chartToSpace B S hS X V) u
+  schemeReadingMap (T := (SmallEtale.toOver B S hS X.obj).obj V) (chartToSpace B S hS X V) u
 
 /-- The reading on the scheme of `T` of a split epimorphism is an epimorphism: each of the three
 functors the reading is composed of carries a split epimorphism to a split epimorphism. -/
@@ -74,26 +74,26 @@ theorem epi_schemeReadingMap_of_comp_eq_id {T : BigFppfOver B S hS}
 
 /-- The reading of a split epimorphism on a chart is an epimorphism. -/
 theorem epi_chartModuleMap (u : E ⟶ E') (σ : E' ⟶ E) (hσ : σ ≫ u = 𝟙 E')
-    (V : SmallEtale B S hS X.1) : Epi (chartModuleMap u V) :=
-  epi_schemeReadingMap_of_comp_eq_id (T := (SmallEtale.toOver B S hS X.1).obj V)
+    (V : SmallEtale B S hS X.obj) : Epi (chartModuleMap u V) :=
+  epi_schemeReadingMap_of_comp_eq_id (T := (SmallEtale.toOver B S hS X.obj).obj V)
     (chartToSpace B S hS X V) u σ hσ
 
 end ChartModuleMap
 
-variable (E E' : Modules.{u, u} B S hS X.1 X.2) [hE : E.IsQuasicoherentOnSite]
+variable (E E' : Modules.{u, u} B S hS X.obj X.property) [hE : E.IsQuasicoherentOnSite]
   [hE' : E'.IsQuasicoherentOnSite] (u : E ⟶ E') (σ : E' ⟶ E) (hσ : σ ≫ u = 𝟙 E')
 
 /-- The readings of `u` on two charts are intertwined by the identifications of the chart
 modules, in the form `Stacks.RelativeProj.projectiveBundleMapOfEpi_comp_projectiveBundleBaseChange`
 consumes. -/
-theorem chartModuleMap_comp_chartBundleModuleIso_hom {V V' : SmallEtale B S hS X.1}
+theorem chartModuleMap_comp_chartBundleModuleIso_hom {V V' : SmallEtale B S hS X.obj}
     (h : V' ⟶ V) :
     chartModuleMap u V' ≫ (chartBundleModuleIso E' h).hom =
       (chartBundleModuleIso E h).hom ≫
         (Scheme.Modules.pullback (chartSchemeMapOfSite h)).map (chartModuleMap u V) := by
-  have nat := schemeReadingPullbackIso_hom_naturality ((SmallEtale.toOver B S hS X.1).map h)
+  have nat := schemeReadingPullbackIso_hom_naturality ((SmallEtale.toOver B S hS X.obj).map h)
     (representedSpaceMap_toOver_map_comp_chartToSpace h) hE hE' u
-  show chartModuleMap u V' ≫ (schemeReadingPullbackIso E' hE' _ _).inv =
+  change chartModuleMap u V' ≫ (schemeReadingPullbackIso E' hE' _ _).inv =
     (schemeReadingPullbackIso E hE _ _).inv ≫ _
   rw [Iso.comp_inv_eq, Category.assoc, nat, Iso.inv_hom_id_assoc]
 
@@ -212,7 +212,7 @@ theorem projectiveBundleChart_app_mem_range_iff {b : BigFppfOver B S hS}
     refine ⟨(projectiveBundleChart E' hfree').app (Opposite.op b) w', ?_⟩
     have h := congrArg (fun k => k.app (Opposite.op b) w')
       (projectiveBundleChart_comp_projectiveBundleMapOfSplitEpi E E' u σ hσ hfree hfree')
-    simp only [FunctorToTypes.comp, yoneda_map_app] at h
+    simp only [NatTrans.comp_app_apply, yoneda_map_app] at h
     exact h.trans (congrArg (fun t => (projectiveBundleChart E hfree).app (Opposite.op b) t) hw')
 
 end AlgebraicGeometry.Space

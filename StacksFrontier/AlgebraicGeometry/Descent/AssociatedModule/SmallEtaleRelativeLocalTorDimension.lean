@@ -204,7 +204,7 @@ section Derived
 variable
   [hd : HasDerivedCategory.{d} (RingedSite.Modules.{u, u, u} (Scheme.Hom.inverseImageRingedSite f))]
   [he : HasDerivedCategory.{e}
-    (RingedSite.Modules.{u + 1, u, u} (relativeRingedTopos B X hX f).toRingedSite)]
+    (RingedSite.Modules.{u + 1, u, u} (relativeRingedTopos B X hX f))]
 
 /-! ### Tor amplitude on a slice, read at the points of `X` -/
 
@@ -265,25 +265,25 @@ end ZariskiSlices
 section EtaleSlices
 
 variable
-  [∀ W : (relativeRingedTopos B X hX f).toRingedSite.C,
-    HasSheafify ((relativeRingedTopos B X hX f).toRingedSite.J.over W) AddCommGrpCat.{u}]
-  [∀ W : (relativeRingedTopos B X hX f).toRingedSite.C,
-    ((relativeRingedTopos B X hX f).toRingedSite.J.over W).WEqualsLocallyBijective
+  [∀ W : (relativeRingedTopos B X hX f).C,
+    HasSheafify ((relativeRingedTopos B X hX f).J.over W) AddCommGrpCat.{u}]
+  [∀ W : (relativeRingedTopos B X hX f).C,
+    ((relativeRingedTopos B X hX f).J.over W).WEqualsLocallyBijective
       AddCommGrpCat.{u}]
-  [∀ W : (relativeRingedTopos B X hX f).toRingedSite.C, HasDerivedCategory.{e}
-    (RingedSite.Modules.{u + 1, u, u} ((relativeRingedTopos B X hX f).toRingedSite.over W))]
-  [∀ W : (relativeRingedTopos B X hX f).toRingedSite.C,
+  [∀ W : (relativeRingedTopos B X hX f).C, HasDerivedCategory.{e}
+    (RingedSite.Modules.{u + 1, u, u} ((relativeRingedTopos B X hX f).over W))]
+  [∀ W : (relativeRingedTopos B X hX f).C,
     (Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-      ((relativeRingedTopos B X hX f).toRingedSite.over W).O).Additive]
-  [∀ (W : (relativeRingedTopos B X hX f).toRingedSite.C) M,
+      ((relativeRingedTopos B X hX f).over W).O).Additive]
+  [∀ (W : (relativeRingedTopos B X hX f).C) M,
     ((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-      ((relativeRingedTopos B X hX f).toRingedSite.over W).O).obj M).Additive]
-  [∀ (W : (relativeRingedTopos B X hX f).toRingedSite.C) (K L : CochainComplex
+      ((relativeRingedTopos B X hX f).over W).O).obj M).Additive]
+  [∀ (W : (relativeRingedTopos B X hX f).C) (K L : CochainComplex
       (RingedSite.Modules.{u + 1, u, u}
-        ((relativeRingedTopos B X hX f).toRingedSite.over W)) ℤ),
+        ((relativeRingedTopos B X hX f).over W)) ℤ),
     HomologicalComplex.HasMapBifunctor K L
       (Stacks.SheafOfModules.Tensor.sheafTensor
-        ((relativeRingedTopos B X hX f).toRingedSite.over W).O) (ComplexShape.up ℤ)]
+        ((relativeRingedTopos B X hX f).over W).O) (ComplexShape.up ℤ)]
 
 /-- **Tor amplitude of `ε^*E` on an object of the small étale site, read at the points of `X`.**
 The restriction of `ε^*E` to an object `W` of the small étale site of `X` has Tor amplitude in
@@ -292,14 +292,14 @@ every point `x` of `X` whose geometric point lifts to `W`: Stacks 0DJJ on the sl
 are the localizations of the geometric points of `X` lifting to `W`, Stacks 04H2, and the
 comparison of the stalks of `ε^*E` with those of `E`. -/
 theorem hasTorAmplitude_derivedRestriction_relativeRingedTopos_iff
-    (W : (relativeRingedTopos B X hX f).toRingedSite.C)
+    (W : (relativeRingedTopos B X hX f).C)
     (TW : Stacks.SheafOfModules.DerivedTensorProduct.{u + 1, u, u, e}
-      ((relativeRingedTopos B X hX f).toRingedSite.over W))
+      ((relativeRingedTopos B X hX f).over W))
     (E : RingedSite.DerivedModules.{u, u, u, d} (Scheme.Hom.inverseImageRingedSite f))
     (a b : ℤ) :
     HasTorAmplitude TW
         ((RingedSite.derivedRestriction.{u + 1, u, u, e}
-          (relativeRingedTopos B X hX f).toRingedSite W).obj
+          (relativeRingedTopos B X hX f) W).obj
           ((relativeDerivedAssociatedModule B X hX f).obj E)) a b ↔
       ∀ x : X, (relativeEtalePoint B X hX x).fiber.obj W →
         letI : HasDerivedCategory.{d} (SheafOfModules.{u}
@@ -317,7 +317,7 @@ theorem hasTorAmplitude_derivedRestriction_relativeRingedTopos_iff
     GrothendieckTopology.WEqualsLocallyBijective.ofEssentiallySmall _
   let : HasSheafify ((topology B X hX).over W) (Type u) := hasSheafifyEssentiallySmallSite _ _
   refine (hasTorAmplitude_derivedRestriction_iff_forall_fiber
-    (relativeRingedTopos B X hX f).toRingedSite
+    (relativeRingedTopos B X hX f)
     (isConservativeFamilyOfPoints_geometricSitePoints B X hX) TW
     ((relativeDerivedAssociatedModule B X hX f).obj E) a b).trans ⟨fun h x p => ?_, ?_⟩
   · exact (hasTorAmplitudeCanonical_derivedModuleFiber_relativeDerivedAssociatedModule_iff
@@ -351,13 +351,13 @@ section Zariski
 
 variable
   [(Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-    (relativeRingedTopos B X hX f).toRingedSite.O).Additive]
+    (relativeRingedTopos B X hX f).O).Additive]
   [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-    (relativeRingedTopos B X hX f).toRingedSite.O).obj M).Additive]
+    (relativeRingedTopos B X hX f).O).obj M).Additive]
   [∀ (K L : CochainComplex
-      (RingedSite.Modules.{u + 1, u, u} (relativeRingedTopos B X hX f).toRingedSite) ℤ),
+      (RingedSite.Modules.{u + 1, u, u} (relativeRingedTopos B X hX f)) ℤ),
     HomologicalComplex.HasMapBifunctor K L
-      (Stacks.SheafOfModules.Tensor.sheafTensor (relativeRingedTopos B X hX f).toRingedSite.O)
+      (Stacks.SheafOfModules.Tensor.sheafTensor (relativeRingedTopos B X hX f).O)
       (ComplexShape.up ℤ)]
   [∀ U : (Scheme.Hom.inverseImageRingedSite f).C,
     HasSheafify ((Scheme.Hom.inverseImageRingedSite f).J.over U) AddCommGrpCat.{u}]
@@ -379,7 +379,7 @@ variable
 
 variable
   (T' : Stacks.SheafOfModules.DerivedTensorProduct.{u + 1, u, u, e}
-    (relativeRingedTopos B X hX f).toRingedSite)
+    (relativeRingedTopos B X hX f))
 
 include T in
 /-- **Tor amplitude read off from the étale side restricts to every open.**  If `ε^*E` has Tor
@@ -419,25 +419,25 @@ end Zariski
 section Etale
 
 variable
-  [∀ W : (relativeRingedTopos B X hX f).toRingedSite.C,
-    HasSheafify ((relativeRingedTopos B X hX f).toRingedSite.J.over W) AddCommGrpCat.{u}]
-  [∀ W : (relativeRingedTopos B X hX f).toRingedSite.C,
-    ((relativeRingedTopos B X hX f).toRingedSite.J.over W).WEqualsLocallyBijective
+  [∀ W : (relativeRingedTopos B X hX f).C,
+    HasSheafify ((relativeRingedTopos B X hX f).J.over W) AddCommGrpCat.{u}]
+  [∀ W : (relativeRingedTopos B X hX f).C,
+    ((relativeRingedTopos B X hX f).J.over W).WEqualsLocallyBijective
       AddCommGrpCat.{u}]
-  [∀ W : (relativeRingedTopos B X hX f).toRingedSite.C, HasDerivedCategory.{e}
-    (RingedSite.Modules.{u + 1, u, u} ((relativeRingedTopos B X hX f).toRingedSite.over W))]
-  [∀ W : (relativeRingedTopos B X hX f).toRingedSite.C,
+  [∀ W : (relativeRingedTopos B X hX f).C, HasDerivedCategory.{e}
+    (RingedSite.Modules.{u + 1, u, u} ((relativeRingedTopos B X hX f).over W))]
+  [∀ W : (relativeRingedTopos B X hX f).C,
     (Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-      ((relativeRingedTopos B X hX f).toRingedSite.over W).O).Additive]
-  [∀ (W : (relativeRingedTopos B X hX f).toRingedSite.C) M,
+      ((relativeRingedTopos B X hX f).over W).O).Additive]
+  [∀ (W : (relativeRingedTopos B X hX f).C) M,
     ((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-      ((relativeRingedTopos B X hX f).toRingedSite.over W).O).obj M).Additive]
-  [∀ (W : (relativeRingedTopos B X hX f).toRingedSite.C) (K L : CochainComplex
+      ((relativeRingedTopos B X hX f).over W).O).obj M).Additive]
+  [∀ (W : (relativeRingedTopos B X hX f).C) (K L : CochainComplex
       (RingedSite.Modules.{u + 1, u, u}
-        ((relativeRingedTopos B X hX f).toRingedSite.over W)) ℤ),
+        ((relativeRingedTopos B X hX f).over W)) ℤ),
     HomologicalComplex.HasMapBifunctor K L
       (Stacks.SheafOfModules.Tensor.sheafTensor
-        ((relativeRingedTopos B X hX f).toRingedSite.over W).O) (ComplexShape.up ℤ)]
+        ((relativeRingedTopos B X hX f).over W).O) (ComplexShape.up ℤ)]
 
 /-- **Tor amplitude transported to a slice of the small étale site.**  If `E` has Tor amplitude
 in `[a, b]`, then the restriction of `ε^*E` to the small étale site of `X` localized at an object
@@ -447,13 +447,13 @@ The stalks of `E` have Tor amplitude in `[a, b]` by Stacks 0DJJ (1), and those a
 `(ε^*E)|_W` by `hasTorAmplitude_derivedRestriction_relativeRingedTopos_iff`. -/
 theorem hasTorAmplitude_derivedRestriction_relativeDerivedAssociatedModule
     (E : RingedSite.DerivedModules.{u, u, u, d} (Scheme.Hom.inverseImageRingedSite f))
-    (W : (relativeRingedTopos B X hX f).toRingedSite.C)
+    (W : (relativeRingedTopos B X hX f).C)
     (TW : Stacks.SheafOfModules.DerivedTensorProduct.{u + 1, u, u, e}
-      ((relativeRingedTopos B X hX f).toRingedSite.over W))
+      ((relativeRingedTopos B X hX f).over W))
     (a b : ℤ) (hamp : HasTorAmplitude T E a b) :
     HasTorAmplitude TW
       ((RingedSite.derivedRestriction.{u + 1, u, u, e}
-        (relativeRingedTopos B X hX f).toRingedSite W).obj
+        (relativeRingedTopos B X hX f) W).obj
         ((relativeDerivedAssociatedModule B X hX f).obj E)) a b :=
   (hasTorAmplitude_derivedRestriction_relativeRingedTopos_iff B X hX f W TW E a b).2
     fun _ _ => hasTorAmplitudeCanonical_derivedModuleFiber T E a b hamp _
@@ -484,25 +484,25 @@ variable
     HomologicalComplex.HasMapBifunctor K L
       (Stacks.SheafOfModules.Tensor.sheafTensor
         ((Scheme.Hom.inverseImageRingedSite f).over U).O) (ComplexShape.up ℤ)]
-  [∀ W : (relativeRingedTopos B X hX f).toRingedSite.C,
-    HasSheafify ((relativeRingedTopos B X hX f).toRingedSite.J.over W) AddCommGrpCat.{u}]
-  [∀ W : (relativeRingedTopos B X hX f).toRingedSite.C,
-    ((relativeRingedTopos B X hX f).toRingedSite.J.over W).WEqualsLocallyBijective
+  [∀ W : (relativeRingedTopos B X hX f).C,
+    HasSheafify ((relativeRingedTopos B X hX f).J.over W) AddCommGrpCat.{u}]
+  [∀ W : (relativeRingedTopos B X hX f).C,
+    ((relativeRingedTopos B X hX f).J.over W).WEqualsLocallyBijective
       AddCommGrpCat.{u}]
-  [∀ W : (relativeRingedTopos B X hX f).toRingedSite.C, HasDerivedCategory.{e}
-    (RingedSite.Modules.{u + 1, u, u} ((relativeRingedTopos B X hX f).toRingedSite.over W))]
-  [∀ W : (relativeRingedTopos B X hX f).toRingedSite.C,
+  [∀ W : (relativeRingedTopos B X hX f).C, HasDerivedCategory.{e}
+    (RingedSite.Modules.{u + 1, u, u} ((relativeRingedTopos B X hX f).over W))]
+  [∀ W : (relativeRingedTopos B X hX f).C,
     (Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-      ((relativeRingedTopos B X hX f).toRingedSite.over W).O).Additive]
-  [∀ (W : (relativeRingedTopos B X hX f).toRingedSite.C) M,
+      ((relativeRingedTopos B X hX f).over W).O).Additive]
+  [∀ (W : (relativeRingedTopos B X hX f).C) M,
     ((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-      ((relativeRingedTopos B X hX f).toRingedSite.over W).O).obj M).Additive]
-  [∀ (W : (relativeRingedTopos B X hX f).toRingedSite.C) (K L : CochainComplex
+      ((relativeRingedTopos B X hX f).over W).O).obj M).Additive]
+  [∀ (W : (relativeRingedTopos B X hX f).C) (K L : CochainComplex
       (RingedSite.Modules.{u + 1, u, u}
-        ((relativeRingedTopos B X hX f).toRingedSite.over W)) ℤ),
+        ((relativeRingedTopos B X hX f).over W)) ℤ),
     HomologicalComplex.HasMapBifunctor K L
       (Stacks.SheafOfModules.Tensor.sheafTensor
-        ((relativeRingedTopos B X hX f).toRingedSite.over W).O) (ComplexShape.up ℤ)]
+        ((relativeRingedTopos B X hX f).over W).O) (ComplexShape.up ℤ)]
 
 /-- **Stacks 0DK7, part (2).**  Let `f : X ⟶ Y` be a morphism of schemes and let `E` be an object
 of `D(f⁻¹𝒪_Y)`.  Then `E` locally has finite Tor dimension if and only if `ε^*E` locally has
@@ -524,9 +524,9 @@ theorem locallyHasFiniteTorDimension_relativeDerivedAssociatedModule
     (TU : ∀ U : (Scheme.Hom.inverseImageRingedSite f).C,
       Stacks.SheafOfModules.DerivedTensorProduct.{u, u, u, d}
         ((Scheme.Hom.inverseImageRingedSite f).over U))
-    (TW : ∀ W : (relativeRingedTopos B X hX f).toRingedSite.C,
+    (TW : ∀ W : (relativeRingedTopos B X hX f).C,
       Stacks.SheafOfModules.DerivedTensorProduct.{u + 1, u, u, e}
-        ((relativeRingedTopos B X hX f).toRingedSite.over W))
+        ((relativeRingedTopos B X hX f).over W))
     (E : RingedSite.DerivedModules.{u, u, u, d} (Scheme.Hom.inverseImageRingedSite f)) :
     LocallyHasFiniteTorDimension TU E ↔
       LocallyHasFiniteTorDimension TW ((relativeDerivedAssociatedModule B X hX f).obj E) := by
@@ -566,8 +566,8 @@ theorem locallyHasFiniteTorDimension_relativeDerivedAssociatedModule
         (GeometricPoint.ofPoint X z).hom w (hw.trans (GeometricPoint.ofPoint_liesOver X z).symm)
       exact (hasTorAmplitude_derivedRestriction_relativeRingedTopos_iff B X hX f W' (TW W') E a
         b).1 hab z ⟨l, hl⟩
-    · have hp' : p'.1 ≫ φ = (GeometricPoint.ofPoint X y).hom := p'.2
-      exact ⟨p'.1 default, (Scheme.Hom.comp_apply p'.1 φ _).symm.trans
+    · have hp' : p'.val ≫ φ = (GeometricPoint.ofPoint X y).hom := p'.property
+      exact ⟨p'.val default, (Scheme.Hom.comp_apply p'.val φ _).symm.trans
         ((congrArg (fun k => k default) hp').trans (GeometricPoint.ofPoint_liesOver X y))⟩
 
 end Local

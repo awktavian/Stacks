@@ -335,7 +335,7 @@ variable {X : Type v} [Category.{w} X] {p : X ⥤ BigFppfOver B S hS} {c : Affin
 `S`. -/
 public theorem ChartedObject.overScheme_eq (P : ChartedObject B S hS p c) :
     (p ⋙ Over.post B.inclusion).obj P.point = Over.mk P.obj.alg.toScheme :=
-  congrArg ((Over.post B.inclusion).obj) P.obj.obj.2
+  congrArg ((Over.post B.inclusion).obj) P.obj.obj.property
 
 variable (hp : p.IsFiberedInGroupoids) (hRS : SatisfiesRSStar B S hS p hp)
   (P : ChartedObject B S hS p c)
@@ -381,7 +381,7 @@ public structure NaiveObstructionAt where
   tangentMap_canonicalElement :
     tangentMap (differentialsSiteModule c.ring P.ring B hΩ)
         (canonicalDeformationElement c.ring P.ring B S hS P.obj.alg.toScheme P.obj.alg.mem
-          p P.point P.obj.obj.2 hp hRS hΩ c.immersion P.factorization).element =
+          p P.point P.obj.obj.property hp hRS hΩ c.immersion P.factorization).element =
       ShiftedHom.mk₀ (0 : ℤ) rfl (ξ ≫ naiveCotangentToDifferentials c.ring P.ring)
 
 /-- **The versality criterion of Stacks 07YM**, as a hypothesis. Granted assumptions (1) and (2)

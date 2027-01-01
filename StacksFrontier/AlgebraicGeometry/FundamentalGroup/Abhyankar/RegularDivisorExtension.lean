@@ -61,11 +61,11 @@ theorem isRegularLocalRing_stalk_of_isEffectiveCartierDivisor_of_stalk {X : Sche
     IsRegularLocalRing (X.presheaf.stalk x) := by
   obtain ⟨V, hxV, g, hg, hgen⟩ :=
     (Stacks.CartierAffineLocalConverse.isEffectiveCartierDivisor_iff_nonZeroDivisor D).mp hD x
-  let germ := X.presheaf.germ V.1 x hxV
+  let germ := X.presheaf.germ V.val x hxV
   have hstalk : IdealSheafData.stalk D x = Ideal.span {germ.hom g} := by
     rw [IdealSheafData.stalk_eq_map_germ D x V hxV, hgen, Ideal.map_span, Set.image_singleton]
   have hg' : germ.hom g ∈ nonZeroDivisors (X.presheaf.stalk x) :=
-    Stacks.Divisors.germ_mem_nonZeroDivisors V.2 (isRegular_iff_mem_nonZeroDivisors.mpr hg) x
+    Stacks.Divisors.germ_mem_nonZeroDivisors V.property (isRegular_iff_mem_nonZeroDivisors.mpr hg) x
       hxV
   let z := IdealSheafData.subschemePoint D x hx
   let σ : (X.presheaf.stalk x ⧸ Ideal.span {germ.hom g}) ≃+* D.subscheme.presheaf.stalk z :=

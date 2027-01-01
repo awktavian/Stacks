@@ -26,6 +26,11 @@ reduction theorem applies, and the lift does not change cohomology.
 tagged statements are in `TorsionSheavesCurves/CurveCohomologyTheorem.lean`.
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.hasSheafify_smallEtaleTopology
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry

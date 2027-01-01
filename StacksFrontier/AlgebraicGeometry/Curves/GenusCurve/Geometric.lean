@@ -71,7 +71,7 @@ Its closed subscheme is `C` equipped with its reduced induced structure. -/
 public abbrev irreducibleComponentIdeal {X : Scheme.{u}} (C : irreducibleComponents X) :
     X.IdealSheafData :=
   Scheme.IdealSheafData.vanishingIdeal
-    (⟨C.1, isClosed_of_mem_irreducibleComponents C.1 C.2⟩ : Closeds X)
+    (⟨C.val, isClosed_of_mem_irreducibleComponents C.val C.property⟩ : Closeds X)
 
 /-- The geometric genus `g_geom(X/k)` of a proper scheme `X` over a field `k`: the sum, over the
 irreducible components of dimension one of the base change of `X` to an algebraic closure of

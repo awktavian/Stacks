@@ -311,14 +311,14 @@ lemma segmentTriangle_distinguished_three_mul (T : Triangle C) (hT : T ∈ distT
     (Triangle.isoMk _ _ (eqToIso hA) (eqToIso hB) (eqToIso hC) ?_ ?_ ?_)
   · dsimp [segmentTriangle]
     rw [triangleMap_mod_zero' T (3 * n) n rfl hA hB]
-    simp [Triangle.shiftFunctor]
+    simp
   · dsimp [segmentTriangle]
     rw [triangleMap_mod_one' T (3 * n + 1) n rfl hB hB']
-    simp [Triangle.shiftFunctor]
+    simp
   · dsimp [segmentTriangle]
     rw [triangleMap_mod_two' T (3 * n + 2) n rfl hC hD',
       triangleObjectShiftIso_hom_mod_zero T (3 * n) n rfl hA hD]
-    simp [Triangle.shiftFunctor, eqToHom_map]
+    simp [eqToHom_map]
 
 /-- **Stacks 0H8B.** Three consecutive steps of the three-periodic sequence of a distinguished
 triangle form a distinguished triangle. -/

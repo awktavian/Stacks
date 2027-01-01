@@ -25,7 +25,7 @@ namespace CategoryTheory.Adjunction
 
 variable {C : Type*} [Category C] {D : Type*} [Category D] {L : C ⥤ D} {R : D ⥤ C}
   (adj : L ⊣ R) (P : ObjectProperty D) (Q : ObjectProperty C) [P.ι.IsRightAdjoint]
-  (hR : ∀ M : P.FullSubcategory, Q (R.obj M.1))
+  (hR : ∀ M : P.FullSubcategory, Q (R.obj M.obj))
 
 /-- If `L ⊣ R`, the full subcategory `P` of `D` is reflective, and `R` carries `P` into `Q`, then
 `L` followed by the reflector onto `P` is left adjoint to `R : P ⥤ Q`. -/

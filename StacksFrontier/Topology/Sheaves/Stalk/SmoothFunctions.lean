@@ -56,7 +56,7 @@ The sheaf condition for `C^∞_{ℝ^n}`, and its `ℝ`-vector space structure, a
 @[expose] public section
 
 
-open Topology Filter TopologicalSpace CategoryTheory Opposite
+open Topology Filter TopologicalSpace CategoryTheory Opposite ContDiff
 open CategoryTheory.Limits
 
 /-- Euclidean space `ℝ^n` (as a metric / topological space). -/
@@ -68,7 +68,7 @@ structure SmoothFun (n : ℕ) (U : Set (RealN n)) where
   /-- The underlying real-valued function on `ℝ^n`. -/
   toFun : RealN n → ℝ
   /-- The function `toFun` is `C^∞` on `U`. -/
-  smooth : ContDiffOn ℝ ⊤ toFun U
+  smooth : ContDiffOn ℝ ∞ toFun U
 
 /-- Two `SmoothFun n U` are equivalent if they agree pointwise on `U`. -/
 def SmoothFun.eqOnU (n : ℕ) (U : Set (RealN n)) (f g : SmoothFun n U) : Prop :=
@@ -115,7 +115,7 @@ a `C^∞` function on some open neighbourhood of `x`. This is the Stacks notion 
 a "germ of a `C^∞`-function at `x`". -/
 def IsSmoothGerm (n : ℕ) (x : RealN n) (g : Filter.Germ (𝓝 x) ℝ) : Prop :=
   ∃ U : Set (RealN n), IsOpen U ∧ x ∈ U ∧ ∃ f : RealN n → ℝ,
-    ContDiffOn ℝ ⊤ f U ∧ g = (f : Filter.Germ (𝓝 x) ℝ)
+    ContDiffOn ℝ ∞ f U ∧ g = (f : Filter.Germ (𝓝 x) ℝ)
 
 /-- The type of smooth germs at `x`. -/
 def SmoothGerm (n : ℕ) (x : RealN n) : Type :=
@@ -159,13 +159,13 @@ noncomputable def smoothGermCocone (n : ℕ) (x : RealN n) :
   pt := SmoothGerm n x
   ι :=
     { app := fun U =>
-        ↾(sectionToSmoothGerm n x (U.unop.1 : Set (RealN n))
-            U.unop.1.is_open' U.unop.2)
+        ↾(sectionToSmoothGerm n x (U.unop.val : Set (RealN n))
+            U.unop.val.is_open' U.unop.property)
       naturality := by
         intro U V f
         ext s
-        exact sectionToSmoothGerm_restrict n x U.unop.1.is_open' V.unop.1.is_open'
-          ((OpenNhds.inclusion (X := TopCat.of (RealN n)) x).map f.unop).le V.unop.2 s }
+        exact sectionToSmoothGerm_restrict n x U.unop.val.is_open' V.unop.val.is_open'
+          ((OpenNhds.inclusion (X := TopCat.of (RealN n)) x).map f.unop).le V.unop.property s }
 
 /-- The forward map (as a categorical morphism in `Type`) from the stalk of the
 smooth presheaf at `x` to the type of smooth germs at `x`. -/
@@ -295,7 +295,7 @@ contains `x` and on which `f` is `C^∞`. -/
 theorem isSmoothGerm_iff (n : ℕ) (x : RealN n) (g : Filter.Germ (𝓝 x) ℝ) :
     IsSmoothGerm n x g ↔
       ∃ f : RealN n → ℝ, ∃ s : Set (RealN n), x ∈ interior s ∧
-        ContDiffOn ℝ ⊤ f s ∧ g = (f : Filter.Germ (𝓝 x) ℝ) := by
+        ContDiffOn ℝ ∞ f s ∧ g = (f : Filter.Germ (𝓝 x) ℝ) := by
   constructor
   · rintro ⟨U, hU, hxU, f, hf, hg⟩
     exact ⟨f, U, by rwa [hU.interior_eq], hf, hg⟩

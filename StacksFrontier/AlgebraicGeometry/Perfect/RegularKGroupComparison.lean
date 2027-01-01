@@ -47,6 +47,10 @@ here is the one cutting out the category whose Grothendieck group is `K'₀(X)`.
 * [Stacks Project, Tag 0FCS](https://stacks.math.columbia.edu/tag/0FCS)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory StrictlyPerfect
@@ -104,17 +108,16 @@ theorem exists_addEquiv_K0_coherentKZero_of_isRegular (X : Scheme.{u}) [IsNoethe
       (fun K : DerivedCategory (SheafOfModules.{u} X.ringCatSheaf) =>
         Stacks.Cohomology.PerfectComplexes.IsPerfect (X := X.toRingedSpace) K) :=
     Stacks.Perfect.BoundedLocallyFreeComplexes.perfectDerivedProperty_isTriangulated X
-  obtain ⟨e, h₁, h₂⟩ := DerivedCategory.exists_addEquiv_K0_of_isWeakSerreClass
+  refine (DerivedCategory.exists_addEquiv_K0_of_isWeakSerreClass
     (Stacks.SheafOfModules.coherentModules X.ringCatSheaf)
-    (isPerfect_eq_boundedCoherent_of_isRegular X hX)
-  refine ⟨e.symm, h₁, fun F K hK => ?_, fun φ hφ => ?_⟩
-  · exact e.symm_apply_eq.2 (h₂ F K hK).symm
-  · have h : φ.comp e.toAddMonoidHom = AddMonoidHom.id _ := KZero.hom_ext fun F => by
-      obtain ⟨K, ⟨iso⟩⟩ := h₁ F
-      exact (congrArg φ (h₂ F K iso)).trans (hφ F K iso)
-    refine AddMonoidHom.ext fun y => ?_
-    obtain ⟨x, rfl⟩ := e.surjective y
-    exact (DFunLike.congr_fun h x).trans (e.symm_apply_apply x).symm
+    (isPerfect_eq_boundedCoherent_of_isRegular X hX)).elim fun e he => ?_
+  refine ⟨e.symm, he.1, fun F K hK => ?_, fun φ hφ => ?_⟩
+  · exact e.symm_apply_eq.2 (he.2 F K hK).symm
+  · have h : φ.comp e.toAddMonoidHom = AddMonoidHom.id _ := KZero.hom_ext fun F =>
+      (he.1 F).elim fun K hK => hK.elim fun iso =>
+        (congrArg φ (he.2 F K iso)).trans (hφ F K iso)
+    exact AddMonoidHom.ext fun y =>
+      (congrArg φ (e.apply_symm_apply y).symm).trans (DFunLike.congr_fun h (e.symm y))
 
 end AlgebraicGeometry
 

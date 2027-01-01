@@ -1,6 +1,6 @@
 module
 
-public import StacksFrontier.AlgebraicGeometry.Chow.FirstChernClass.PrimeDivisor
+public import StacksFrontier.AlgebraicGeometry.Divisors.WeilDivisorClass.GenericPoint
 public import StacksFrontier.AlgebraicGeometry.Chow.MeromorphicOrder.Stalk
 public import StacksFrontier.AlgebraicGeometry.Chow.Vocabulary.PrincipalCycle
 
@@ -50,9 +50,6 @@ point.
   vanishing does not depend on the chosen basis: this is the well-definedness of Stacks 02SF.
 * `Stacks.Divisors.orderOfVanishing_eq` — the characterization of `ord_{Z, L}(s)` by any
   coordinate.
-* `Stacks.Divisors.mem_weilDivisor_of_forall_exists_open` — a coefficient family on prime
-  divisors is a Weil divisor as soon as every point has an open neighbourhood meeting only
-  finitely many of the relevant generic points.
 * `Stacks.Divisors.locallyFinite_orderOfVanishing_ne_zero` — the prime divisors along which `s`
   has nonzero order form a locally finite collection (Stacks 02SG, second collection).
 * `Stacks.Divisors.orderOfVanishing_smul` and
@@ -162,8 +159,6 @@ theorem ord_eq_ord_of_isCoordinateAt {x : X} (hL : IsTrivializedNear L x)
     {s : L.presheaf.stalk (genericPoint X)} {a a' : X.functionField}
     (ha : IsCoordinateAt L x s a) (ha' : IsCoordinateAt L x s a') :
     X.ord a x = X.ord a' x := by
-  by_cases! hx : coheight x ≠ 1
-  · simp [hx]
   obtain ⟨m, hm, hsa⟩ := ha
   obtain ⟨m', hm', hsa'⟩ := ha'
   obtain ⟨u, hu, hmu⟩ := exists_isUnit_smul_eq hm hm'
@@ -179,7 +174,7 @@ theorem ord_eq_ord_of_isCoordinateAt {x : X} (hL : IsTrivializedNear L x)
   rw [key, X.ord_mul ha'0 (by
       simpa using (map_ne_zero_iff _
         (IsFractionRing.injective (X.presheaf.stalk x) X.functionField)).mpr hu.ne_zero),
-    Scheme.ord_algebraMap_of_isUnit hx hu, add_zero]
+    Scheme.ord_algebraMap_eq_zero_of_isUnit hu, add_zero]
 
 end Coordinate
 
@@ -265,64 +260,6 @@ end OrderOfVanishing
 /-! ### Local finiteness and the Weil divisor -/
 
 section WeilDivisor
-
-/-- A coefficient family on the prime divisors of `X` is a Weil divisor as soon as every point
-has an **open** neighbourhood containing only finitely many generic points of prime divisors
-with nonzero coefficient. -/
-theorem mem_weilDivisor_of_forall_exists_open {D : PrimeDivisor X → ℤ}
-    (h : ∀ x : X, ∃ U : Set X, IsOpen U ∧ x ∈ U ∧
-      {Z : PrimeDivisor X | Z.genericPoint ∈ U ∧ D Z ≠ 0}.Finite) :
-    D ∈ WeilDivisor X := by
-  intro x
-  obtain ⟨U, hUopen, hxU, hfin⟩ := h x
-  refine ⟨U, hUopen.mem_nhds hxU, hfin.subset fun Z hZ ↦ ?_⟩
-  simp only [Set.mem_ofPred_eq] at hZ
-  have hD : D Z ≠ 0 := by
-    by_contra hD
-    rw [ite_eq_left hD] at hZ
-    exact hZ.ne_empty (Set.empty_inter U)
-  rw [ite_eq_right hD] at hZ
-  obtain ⟨y, hyZ, hyU⟩ := hZ
-  rw [Z.support_eq_closure] at hyZ
-  exact ⟨(specializes_iff_mem_closure.mpr hyZ).mem_open hUopen hyU, hD⟩
-
-/-
-`AlgebraicGeometry.mem_weilDivisor_of_forall_exists_open`
-(`StacksFrontier/AlgebraicGeometry/Divisors/WeilDivisorClass/GenericPoint.lean`) is identical to
-the theorem above in docstring, statement and proof, and is NOT a duplicate of it.
-`PrimeDivisor` and `WeilDivisor` are written unqualified in both files and resolve to different
-constants. Asking the elaborator:
-
-  Stacks.Divisors.mem_weilDivisor_of_forall_exists_open :
-    ∀ {X} {D : Stacks.Divisors.PrimeDivisor X → ℤ},
-      (∀ x, ∃ U, IsOpen U ∧ x ∈ U ∧ {Z | Z.genericPoint ∈ U ∧ D Z ≠ 0}.Finite) →
-        D ∈ Stacks.Divisors.WeilDivisor X
-  AlgebraicGeometry.mem_weilDivisor_of_forall_exists_open :
-    ∀ {X} {D : AlgebraicGeometry.PrimeDivisor X → ℤ},
-      (∀ x, ∃ U, IsOpen U ∧ x ∈ U ∧ {Z | Z.genericPoint ∈ U ∧ D Z ≠ 0}.Finite) →
-        D ∈ AlgebraicGeometry.WeilDivisor X
-
-Merging the two would leave one copy's consumers holding a lemma about the other's divisors.
-
-THE FORK UNDERNEATH. The scheme-level prime-divisor development exists three times, under
-three DISTINCT fully-qualified names — so there is no name collision between them, only
-duplicated mathematics:
-
-  Stacks.Divisors.PrimeDivisor
-      StacksFrontier/AlgebraicGeometry/Chow/FirstChernClass/PrimeDivisor.lean
-  AlgebraicGeometry.PrimeDivisor
-      StacksFrontier/AlgebraicGeometry/Divisors/PrimeDivisor.lean
-  StacksDraft.AlgebraicGeometry.Divisors.PrimeDivisorWeilGroup.PrimeDivisor
-      StacksFrontier/AlgebraicGeometry/Divisors/PrimeDivisorWeilGroup.lean
-
-The third's namespace carries a stray `StacksDraft.` prefix, which is itself worth fixing by
-whoever owns that file. A fourth, `AlgebraicGeometry.Space.PrimeDivisor`
-(`StacksFrontier/AlgebraicGeometry/Spaces/WeilDivisor.lean`), is the
-algebraic-space notion over `B S hS X` and is not part of the fork.
-
-Collapsing the three is Stacks tag 0BE2 and is the prerequisite for merging the lemma pair
-above.
--/
 
 variable [IsIntegral X] [IsLocallyNoetherian X] {L : X.Modules}
 

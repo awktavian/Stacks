@@ -85,13 +85,14 @@ namespace AlgebraicGeometry
 
 section Local
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1] {Y : Scheme.{u}} (g : Y ⟶ X.1)
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace
+    X.obj] {Y : Scheme.{u}} (g : Y ⟶ X.obj)
   (y : GeometricPoint Y) (Λ : Type) [Ring Λ] [Finite Λ]
 
 /-- **The morphism to the pulled back representing cover classifying a section of `g⁻¹ℱ_ρ`**:
 the unique `t : U ⟶ Y ×_X V` along which the pulled back tautological section restricts to `a`. -/
 def pullbackRepresentationCoverHom
-    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 (y.map g)))
+    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj (y.map g)))
     {U : Y.Etale}
     (a : ((etaleModuleInverseImage.{u, 0} Λ g).obj
       ((representationSheaf B X (y.map g) Λ).obj ρ)).obj.obj (op U)) :
@@ -102,7 +103,7 @@ def pullbackRepresentationCoverHom
 
 /-- The defining property of `AlgebraicGeometry.pullbackRepresentationCoverHom`. -/
 theorem pullbackRepresentationCoverHom_eq_iff
-    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 (y.map g)))
+    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj (y.map g)))
     {U : Y.Etale}
     (a : ((etaleModuleInverseImage.{u, 0} Λ g).obj
       ((representationSheaf B X (y.map g) Λ).obj ρ)).obj.obj (op U))
@@ -118,7 +119,7 @@ theorem pullbackRepresentationCoverHom_eq_iff
 /-- A section is the restriction of the pulled back tautological section along its classifying
 morphism. -/
 theorem map_pullbackRepresentationCoverHom
-    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 (y.map g)))
+    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj (y.map g)))
     {U : Y.Etale}
     (a : ((etaleModuleInverseImage.{u, 0} Λ g).obj
       ((representationSheaf B X (y.map g) Λ).obj ρ)).obj.obj (op U)) :
@@ -130,7 +131,7 @@ theorem map_pullbackRepresentationCoverHom
 
 /-- The classifying morphism of a restricted section is the composite. -/
 theorem pullbackRepresentationCoverHom_map
-    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 (y.map g)))
+    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj (y.map g)))
     {U U' : Y.Etale} (t : U' ⟶ U)
     (a : ((etaleModuleInverseImage.{u, 0} Λ g).obj
       ((representationSheaf B X (y.map g) Λ).obj ρ)).obj.obj (op U)) :
@@ -144,7 +145,7 @@ theorem pullbackRepresentationCoverHom_map
 
 /-- The classifying morphism of the pulled back tautological section is the identity. -/
 theorem pullbackRepresentationCoverHom_moduleUnitSection
-    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 (y.map g))) :
+    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj (y.map g))) :
     pullbackRepresentationCoverHom B X g y Λ ρ
         (moduleUnitSection Λ g _ (representationTautologicalSection B X _ Λ ρ)) = 𝟙 _ := by
   refine (pullbackRepresentationCoverHom_eq_iff B X g y Λ ρ _ _).2 ?_
@@ -154,7 +155,7 @@ theorem pullbackRepresentationCoverHom_moduleUnitSection
 /-- The point of the geometric fibre of `V` at `x = g(y)` given by a morphism `t : U ⟶ Y ×_X V`
 and a point `ū` of `U` over `y`. -/
 def pullbackRepresentationFibrePoint
-    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 (y.map g)))
+    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj (y.map g)))
     {U : Y.Etale} (t : U ⟶ (Stacks.EtaleCohomology.smallEtaleBaseChange g).obj
       (representationCover B X (y.map g) Λ ρ))
     (ū : y.source ⟶ U.left) (hū : ū ≫ U.hom = y.hom) :
@@ -168,7 +169,7 @@ def pullbackRepresentationFibrePoint
 geometric fibre of the representing cover at `x` given by the classifying morphism of `a` at `ū`
 (`AlgebraicGeometry.representationFibreEquiv`). -/
 def pullbackRepresentationEval
-    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 (y.map g)))
+    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj (y.map g)))
     {U : Y.Etale} (ū : y.source ⟶ U.left) (hū : ū ≫ U.hom = y.hom)
     (a : ((etaleModuleInverseImage.{u, 0} Λ g).obj
       ((representationSheaf B X (y.map g) Λ).obj ρ)).obj.obj (op U)) :
@@ -179,7 +180,7 @@ def pullbackRepresentationEval
 
 /-- The definition of `AlgebraicGeometry.pullbackRepresentationEval`, as an equation. -/
 theorem pullbackRepresentationEval_def
-    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 (y.map g)))
+    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj (y.map g)))
     {U : Y.Etale} (ū : y.source ⟶ U.left) (hū : ū ≫ U.hom = y.hom)
     (a : ((etaleModuleInverseImage.{u, 0} Λ g).obj
       ((representationSheaf B X (y.map g) Λ).obj ρ)).obj.obj (op U)) :
@@ -190,7 +191,7 @@ theorem pullbackRepresentationEval_def
 
 /-- The value only depends on the point, not on the proof that it lies over `y`. -/
 theorem pullbackRepresentationEval_congr
-    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 (y.map g)))
+    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj (y.map g)))
     {U : Y.Etale} {ū ū' : y.source ⟶ U.left} (hū : ū ≫ U.hom = y.hom) (hū' : ū' ≫ U.hom = y.hom)
     (h : ū = ū')
     (a : ((etaleModuleInverseImage.{u, 0} Λ g).obj
@@ -203,7 +204,7 @@ theorem pullbackRepresentationEval_congr
 /-- **The value is compatible with restriction**: the value of `t^* a` at `ū'` is the value of `a`
 at `t ∘ ū'`. -/
 theorem pullbackRepresentationEval_map
-    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 (y.map g)))
+    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj (y.map g)))
     {U U' : Y.Etale} (t : U' ⟶ U) (ū' : y.source ⟶ U'.left) (hū' : ū' ≫ U'.hom = y.hom)
     (hū : (ū' ≫ t.left) ≫ U.hom = y.hom)
     (a : ((etaleModuleInverseImage.{u, 0} Λ g).obj
@@ -225,7 +226,7 @@ theorem pullbackRepresentationEval_map
 /-- **The value is natural in `ρ`**: the value of the image of `a` under `g⁻¹ℱ_φ` is `φ` of the
 value of `a`. -/
 theorem pullbackRepresentationEval_naturality
-    {ρ ρ' : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 (y.map g))}
+    {ρ ρ' : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj (y.map g))}
     (φ : ρ ⟶ ρ') {U : Y.Etale} (ū : y.source ⟶ U.left) (hū : ū ≫ U.hom = y.hom)
     (a : ((etaleModuleInverseImage.{u, 0} Λ g).obj
       ((representationSheaf B X (y.map g) Λ).obj ρ)).obj.obj (op U)) :
@@ -234,7 +235,8 @@ theorem pullbackRepresentationEval_naturality
           ((representationSheaf B X (y.map g) Λ).map φ)).hom.app (op U) a) =
       φ.hom.hom.hom.hom.hom (pullbackRepresentationEval B X g y Λ ρ ū hū a) := by
   set t := pullbackRepresentationCoverHom B X g y Λ ρ a
-  let Vφ := (SmallEtale.toEtaleSite B X.1 X.2).map ((representationCoverSmall B X _ Λ).map φ).hom
+  let Vφ := (SmallEtale.toEtaleSite B X.obj X.property).map
+    ((representationCoverSmall B X _ Λ).map φ).hom
   let G := (etaleModuleInverseImage.{u, 0} Λ g).map ((representationSheaf B X (y.map g) Λ).map φ)
   have hcov : pullbackRepresentationCoverHom B X g y Λ ρ' (G.hom.app (op U) a) =
       t ≫ (Stacks.EtaleCohomology.smallEtaleBaseChange g).map Vφ := by
@@ -265,15 +267,15 @@ theorem pullbackRepresentationEval_naturality
 /-- **The value is additive**: sections of `g⁻¹ℱ_ρ` over `U` form an additive functor of `ρ`, and
 the value is natural in `ρ` (`CategoryTheory.Functor.map_add_of_naturality`). -/
 theorem pullbackRepresentationEval_add
-    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 (y.map g)))
+    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj (y.map g)))
     {U : Y.Etale} (ū : y.source ⟶ U.left) (hū : ū ≫ U.hom = y.hom)
     (a b : ((etaleModuleInverseImage.{u, 0} Λ g).obj
       ((representationSheaf B X (y.map g) Λ).obj ρ)).obj.obj (op U)) :
     pullbackRepresentationEval B X g y Λ ρ ū hū (a + b) =
       pullbackRepresentationEval B X g y Λ ρ ū hū a +
         pullbackRepresentationEval B X g y Λ ρ ū hū b := by
-  have : (finiteTypeContinuousModuleι Λ (EtaleFundamentalGroup X.1 (y.map g)) ⋙
-      continuousModuleToModuleCat Λ (EtaleFundamentalGroup X.1 (y.map g))).Additive :=
+  have : (finiteTypeContinuousModuleι Λ (EtaleFundamentalGroup X.obj (y.map g)) ⋙
+      continuousModuleToModuleCat Λ (EtaleFundamentalGroup X.obj (y.map g))).Additive :=
     ⟨fun {_ _ _ _} => rfl⟩
   exact Functor.map_add_of_naturality
     (representationSheaf B X (y.map g) Λ ⋙ etaleModuleInverseImage.{u, 0} Λ g ⋙
@@ -285,16 +287,16 @@ theorem pullbackRepresentationEval_add
 /-- **The point of `Y ×_X V` over `y` given by `m ∈ M`**: `y` together with the point of the
 geometric fibre of `V` at `x` that is `m` (`AlgebraicGeometry.representationFibreEquiv`). -/
 def pullbackRepresentationFibreLift
-    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 (y.map g)))
+    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj (y.map g)))
     (m : ρ.obj.obj.obj.V) :
     y.source ⟶ ((Stacks.EtaleCohomology.smallEtaleBaseChange g).obj
       (representationCover B X (y.map g) Λ ρ)).left :=
-  pullback.lift ((representationFibreEquiv B X (y.map g) Λ ρ).symm m).1 y.hom
-    ((representationFibreEquiv B X (y.map g) Λ ρ).symm m).2
+  pullback.lift ((representationFibreEquiv B X (y.map g) Λ ρ).symm m).val y.hom
+    ((representationFibreEquiv B X (y.map g) Λ ρ).symm m).property
 
 /-- The point `pullbackRepresentationFibreLift` lies over `y`. -/
 theorem pullbackRepresentationFibreLift_hom
-    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 (y.map g)))
+    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj (y.map g)))
     (m : ρ.obj.obj.obj.V) :
     pullbackRepresentationFibreLift B X g y Λ ρ m ≫
       ((Stacks.EtaleCohomology.smallEtaleBaseChange g).obj
@@ -303,7 +305,7 @@ theorem pullbackRepresentationFibreLift_hom
 
 /-- The value of the pulled back tautological section at the point given by `m` is `m`. -/
 theorem pullbackRepresentationEval_moduleUnitSection
-    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 (y.map g)))
+    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj (y.map g)))
     (m : ρ.obj.obj.obj.V) :
     pullbackRepresentationEval B X g y Λ ρ (pullbackRepresentationFibreLift B X g y Λ ρ m)
         (pullbackRepresentationFibreLift_hom B X g y Λ ρ m)
@@ -327,7 +329,7 @@ theorem pullbackRepresentationEval_moduleUnitSection
 /-- The point given by the value of a section at `ū` is `ū` followed by its classifying
 morphism. -/
 theorem pullbackRepresentationFibreLift_eval
-    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 (y.map g)))
+    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj (y.map g)))
     {U : Y.Etale} (ū : y.source ⟶ U.left) (hū : ū ≫ U.hom = y.hom)
     (a : ((etaleModuleInverseImage.{u, 0} Λ g).obj
       ((representationSheaf B X (y.map g) Λ).obj ρ)).obj.obj (op U)) :
@@ -347,15 +349,17 @@ end Local
 
 section Hom
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1] {Y : Scheme.{u}} (g : Y ⟶ X.1)
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace
+    X.obj] {Y : Scheme.{u}} (g : Y ⟶ X.obj)
   (y : GeometricPoint Y) (Λ : Type) [Ring Λ] [Finite Λ] (n : ℕ) [NeZero n] [Algebra (ZMod n) Λ]
-  (W : FiniteTypeContinuousModule.{0, u + 1, u + 1} (ZMod n) (EtaleFundamentalGroup X.1 (y.map g)))
+  (W : FiniteTypeContinuousModule.{0, u + 1, u + 1} (ZMod n)
+      (EtaleFundamentalGroup X.obj (y.map g)))
 
 /-- **The map `M → W` of a morphism `φ : res_ψ(g⁻¹ℱ_ρ) ⟶ g⁻¹ℱ_W`**: `m` goes to the value at the
 point of `Y ×_X V` given by `m` of `φ(u(ε))`, the image under `φ` of the pulled back tautological
 section of `ℱ_ρ`. -/
 def pullbackRepresentationHomFun
-    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 (y.map g)))
+    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj (y.map g)))
     (φ : (etaleModuleRestrictScalars (algebraMap (ZMod n) Λ) Y).obj
         ((etaleModuleInverseImage.{u, 0} Λ g).obj ((representationSheaf B X (y.map g) Λ).obj ρ)) ⟶
       (etaleModuleInverseImage.{u, 0} (ZMod n) g).obj
@@ -369,7 +373,7 @@ def pullbackRepresentationHomFun
 
 /-- The definition of `AlgebraicGeometry.pullbackRepresentationHomFun`, as an equation. -/
 theorem pullbackRepresentationHomFun_def
-    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 (y.map g)))
+    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj (y.map g)))
     (φ : (etaleModuleRestrictScalars (algebraMap (ZMod n) Λ) Y).obj
         ((etaleModuleInverseImage.{u, 0} Λ g).obj ((representationSheaf B X (y.map g) Λ).obj ρ)) ⟶
       (etaleModuleInverseImage.{u, 0} (ZMod n) g).obj
@@ -385,7 +389,7 @@ theorem pullbackRepresentationHomFun_def
 /-- **The map `M → W` computes `φ` on every section**: the value of `φ(a)` at `ū` is the image of
 the value of `a` at `ū`. -/
 theorem pullbackRepresentationHomFun_eval
-    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 (y.map g)))
+    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj (y.map g)))
     (φ : (etaleModuleRestrictScalars (algebraMap (ZMod n) Λ) Y).obj
         ((etaleModuleInverseImage.{u, 0} Λ g).obj ((representationSheaf B X (y.map g) Λ).obj ρ)) ⟶
       (etaleModuleInverseImage.{u, 0} (ZMod n) g).obj
@@ -418,7 +422,7 @@ theorem pullbackRepresentationHomFun_eval
 tautological sections on `(Y ×_X V) ×_Y (Y ×_X V)` at the point `(m, m')`, and values are
 additive. -/
 theorem pullbackRepresentationHomFun_add
-    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 (y.map g)))
+    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj (y.map g)))
     (φ : (etaleModuleRestrictScalars (algebraMap (ZMod n) Λ) Y).obj
         ((etaleModuleInverseImage.{u, 0} Λ g).obj ((representationSheaf B X (y.map g) Λ).obj ρ)) ⟶
       (etaleModuleInverseImage.{u, 0} (ZMod n) g).obj
@@ -455,7 +459,7 @@ theorem pullbackRepresentationHomFun_add
 
 /-- **The map `M → W` is additive in `φ`.** -/
 theorem pullbackRepresentationHomFun_add_left
-    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 (y.map g)))
+    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj (y.map g)))
     (φ φ' : (etaleModuleRestrictScalars (algebraMap (ZMod n) Λ) Y).obj
         ((etaleModuleInverseImage.{u, 0} Λ g).obj ((representationSheaf B X (y.map g) Λ).obj ρ)) ⟶
       (etaleModuleInverseImage.{u, 0} (ZMod n) g).obj
@@ -476,8 +480,8 @@ theorem pullbackRepresentationHomFun_add_left
 of `Y`. -/
 def pullbackRepresentationCoverFiniteEtaleHom {R R' : Type} [Ring R] [Finite R] [Ring R']
     [Finite R']
-    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} R (EtaleFundamentalGroup X.1 (y.map g)))
-    (σ : FiniteTypeContinuousModule.{0, u + 1, u + 1} R' (EtaleFundamentalGroup X.1 (y.map g)))
+    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} R (EtaleFundamentalGroup X.obj (y.map g)))
+    (σ : FiniteTypeContinuousModule.{0, u + 1, u + 1} R' (EtaleFundamentalGroup X.obj (y.map g)))
     (t : (Stacks.EtaleCohomology.smallEtaleBaseChange g).obj
       (representationCover B X (y.map g) R ρ) ⟶
       (Stacks.EtaleCohomology.smallEtaleBaseChange g).obj
@@ -490,8 +494,8 @@ def pullbackRepresentationCoverFiniteEtaleHom {R R' : Type} [Ring R] [Finite R] 
 of `t`. -/
 theorem pullbackRepresentationCoverFiniteEtaleHom_left {R R' : Type} [Ring R] [Finite R] [Ring R']
     [Finite R']
-    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} R (EtaleFundamentalGroup X.1 (y.map g)))
-    (σ : FiniteTypeContinuousModule.{0, u + 1, u + 1} R' (EtaleFundamentalGroup X.1 (y.map g)))
+    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} R (EtaleFundamentalGroup X.obj (y.map g)))
+    (σ : FiniteTypeContinuousModule.{0, u + 1, u + 1} R' (EtaleFundamentalGroup X.obj (y.map g)))
     (t : (Stacks.EtaleCohomology.smallEtaleBaseChange g).obj
       (representationCover B X (y.map g) R ρ) ⟶
       (Stacks.EtaleCohomology.smallEtaleBaseChange g).obj
@@ -502,8 +506,8 @@ theorem pullbackRepresentationCoverFiniteEtaleHom_left {R R' : Type} [Ring R] [F
 /-- `pullbackRepresentationCoverFiniteEtaleHom` is injective. -/
 theorem pullbackRepresentationCoverFiniteEtaleHom_injective {R R' : Type} [Ring R] [Finite R]
     [Ring R'] [Finite R']
-    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} R (EtaleFundamentalGroup X.1 (y.map g)))
-    (σ : FiniteTypeContinuousModule.{0, u + 1, u + 1} R' (EtaleFundamentalGroup X.1 (y.map g))) :
+    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} R (EtaleFundamentalGroup X.obj (y.map g)))
+    (σ : FiniteTypeContinuousModule.{0, u + 1, u + 1} R' (EtaleFundamentalGroup X.obj (y.map g))) :
     Function.Injective (pullbackRepresentationCoverFiniteEtaleHom B X g y ρ σ) := fun t t' h =>
   MorphismProperty.Over.Hom.ext
     ((pullbackRepresentationCoverFiniteEtaleHom_left B X g y ρ σ t).symm.trans
@@ -516,8 +520,8 @@ covers**, read through the fibre projections
 (`AlgebraicGeometry.finiteEtaleFiberProjectionEquiv`). -/
 theorem pullbackRepresentationFibrePoint_eq_fiber {R R' : Type} [Ring R] [Finite R] [Ring R']
     [Finite R']
-    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} R (EtaleFundamentalGroup X.1 (y.map g)))
-    (σ : FiniteTypeContinuousModule.{0, u + 1, u + 1} R' (EtaleFundamentalGroup X.1 (y.map g)))
+    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} R (EtaleFundamentalGroup X.obj (y.map g)))
+    (σ : FiniteTypeContinuousModule.{0, u + 1, u + 1} R' (EtaleFundamentalGroup X.obj (y.map g)))
     (t : (Stacks.EtaleCohomology.smallEtaleBaseChange g).obj
       (representationCover B X (y.map g) R ρ) ⟶
       (Stacks.EtaleCohomology.smallEtaleBaseChange g).obj (representationCover B X (y.map g) R' σ))
@@ -536,7 +540,7 @@ theorem pullbackRepresentationFibrePoint_eq_fiber {R R' : Type} [Ring R] [Finite
 /-- **`φ` is determined by `φ(u(ε))`**: on a section `a` over `U` it is the restriction of
 `φ(u(ε))` along the classifying morphism of `a`. -/
 theorem pullbackRepresentationHom_app_eq
-    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 (y.map g)))
+    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj (y.map g)))
     (φ : (etaleModuleRestrictScalars (algebraMap (ZMod n) Λ) Y).obj
         ((etaleModuleInverseImage.{u, 0} Λ g).obj ((representationSheaf B X (y.map g) Λ).obj ρ)) ⟶
       (etaleModuleInverseImage.{u, 0} (ZMod n) g).obj
@@ -554,9 +558,9 @@ theorem pullbackRepresentationHom_app_eq
   exact ConcreteCategory.congr_hom
     (φ.hom.naturality (pullbackRepresentationCoverHom B X g y Λ ρ a).op) _
 
-omit [ConnectedSpace X.1] in
+omit [ConnectedSpace X.obj] in
 /-- A fibre projection followed by its inverse is the identity. -/
-theorem finiteEtaleFiberProjectionEquiv_symm_projection (V : FiniteEtaleOver X.1)
+theorem finiteEtaleFiberProjectionEquiv_symm_projection (V : FiniteEtaleOver X.obj)
     (z : finiteEtaleFiber y ((finiteEtaleBaseChange g).obj V)) :
     (finiteEtaleFiberProjectionEquiv g y V).symm (finiteEtaleFiberProjection g y V z) = z :=
   (finiteEtaleFiberProjectionEquiv g y V).symm_apply_apply z
@@ -564,7 +568,7 @@ theorem finiteEtaleFiberProjectionEquiv_symm_projection (V : FiniteEtaleOver X.1
 /-- **The map `M → W` is natural in `ρ`**: for `v : ρ ⟶ ρ'`, the map of `res_ψ(g⁻¹ℱ_v) ≫ φ'` is
 the map of `φ'` precomposed with `v`. -/
 theorem pullbackRepresentationHomFun_naturality
-    {ρ ρ' : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 (y.map g))}
+    {ρ ρ' : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj (y.map g))}
     (v : ρ ⟶ ρ')
     (φ' : (etaleModuleRestrictScalars (algebraMap (ZMod n) Λ) Y).obj
         ((etaleModuleInverseImage.{u, 0} Λ g).obj ((representationSheaf B X (y.map g) Λ).obj ρ')) ⟶
@@ -594,10 +598,10 @@ variable [ConnectedSpace Y]
 conjugation action (`Stacks.GroupCohomology.homDualFunctor`), `π₁(Y, y)` acting through
 `π₁(Y, y) → π₁(X, x)`; contravariant in `ρ`, to `Λᵐᵒᵖ`-modules. -/
 abbrev pullbackRepresentationHomInvariants :
-    (FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 (y.map g)))ᵒᵖ ⥤
+    (FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj (y.map g)))ᵒᵖ ⥤
       ModuleCat.{u + 1} Λᵐᵒᵖ :=
   homDualFunctor Λ ((Stacks.ContinuousCohomology.continuousModuleForget (ZMod n)
-      (EtaleFundamentalGroup X.1 (y.map g))).obj W.obj) ⋙
+      (EtaleFundamentalGroup X.obj (y.map g))).obj W.obj) ⋙
     finiteTypeContinuousModuleRes Λᵐᵒᵖ (etaleFundamentalGroupMap g y) ⋙
     finiteTypeContinuousModuleInvariants Λᵐᵒᵖ (EtaleFundamentalGroup Y y)
 
@@ -606,7 +610,7 @@ omit [Algebra (ZMod n) Λ] in
 equivariant**: `π₁(Y, y)` acts on both fibres by monodromy, compatibly with the fibre projections
 to the fibres at `x`, on which it acts through `π₁(Y, y) → π₁(X, x)` (Tag 0BND (3)). -/
 theorem pullbackRepresentationFibreMap_smul
-    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 (y.map g)))
+    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj (y.map g)))
     (t : (Stacks.EtaleCohomology.smallEtaleBaseChange g).obj
       (representationCover B X (y.map g) Λ ρ) ⟶
       (Stacks.EtaleCohomology.smallEtaleBaseChange g).obj
@@ -626,7 +630,7 @@ theorem pullbackRepresentationFibreMap_smul
   have h1 : (representationFibreEquiv B X (y.map g) Λ ρ).symm
       (finiteTypeContinuousModuleRepresentation Λ _ ρ (etaleFundamentalGroupMap g y γ) m) =
       finiteEtaleFiberProjection g y _
-        ((γ.app ((finiteEtaleBaseChange g).obj
+        ((γ.asIso.app ((finiteEtaleBaseChange g).obj
           (representationFiniteEtaleCover B X (y.map g) Λ ρ))).hom
           ((finiteEtaleFiberProjectionEquiv g y _).symm
             ((representationFibreEquiv B X (y.map g) Λ ρ).symm m))) := by
@@ -635,17 +639,17 @@ theorem pullbackRepresentationFibreMap_smul
       (etaleFundamentalGroupMap g y γ) _).symm
     rw [Equiv.apply_symm_apply]
   have hnat := ConcreteCategory.congr_hom
-    (γ.hom.naturality (pullbackRepresentationCoverFiniteEtaleHom B X g y ρ W t))
+    (γ.asIso.hom.naturality (pullbackRepresentationCoverFiniteEtaleHom B X g y ρ W t))
     ((finiteEtaleFiberProjectionEquiv g y _).symm
       ((representationFibreEquiv B X (y.map g) Λ ρ).symm m))
   rw [h1, finiteEtaleFiberProjectionEquiv_symm_projection]
   have hnat' : (finiteEtaleFiberFunctor y).map
       (pullbackRepresentationCoverFiniteEtaleHom B X g y ρ W t)
-      ((γ.app ((finiteEtaleBaseChange g).obj
+      ((γ.asIso.app ((finiteEtaleBaseChange g).obj
         (representationFiniteEtaleCover B X (y.map g) Λ ρ))).hom
         ((finiteEtaleFiberProjectionEquiv g y _).symm
           ((representationFibreEquiv B X (y.map g) Λ ρ).symm m))) =
-      (γ.app ((finiteEtaleBaseChange g).obj
+      (γ.asIso.app ((finiteEtaleBaseChange g).obj
           (representationFiniteEtaleCover B X (y.map g) (ZMod n) W))).hom
         ((finiteEtaleFiberFunctor y).map (pullbackRepresentationCoverFiniteEtaleHom B X g y ρ W t)
           ((finiteEtaleFiberProjectionEquiv g y _).symm
@@ -668,7 +672,7 @@ omit [Algebra (ZMod n) Λ] in
 fibres at `y`**, read in `M` and `W`: the fibre functor of the connected scheme `Y` is faithful
 (Tag 0BN0). -/
 theorem pullbackRepresentationCoverHom_ext_fibre
-    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 (y.map g)))
+    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj (y.map g)))
     (t t' : (Stacks.EtaleCohomology.smallEtaleBaseChange g).obj
       (representationCover B X (y.map g) Λ ρ) ⟶
       (Stacks.EtaleCohomology.smallEtaleBaseChange g).obj
@@ -702,7 +706,7 @@ theorem pullbackRepresentationCoverHom_ext_fibre
 `π₁(Y, y) → π₁(X, x)`: the morphism of finite étale covers classifying `φ(u(ε))` commutes with
 the monodromy on the geometric fibres at `y`. -/
 theorem pullbackRepresentationHomFun_map_smul
-    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 (y.map g)))
+    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj (y.map g)))
     (φ : (etaleModuleRestrictScalars (algebraMap (ZMod n) Λ) Y).obj
         ((etaleModuleInverseImage.{u, 0} Λ g).obj ((representationSheaf B X (y.map g) Λ).obj ρ)) ⟶
       (etaleModuleInverseImage.{u, 0} (ZMod n) g).obj
@@ -721,7 +725,7 @@ theorem pullbackRepresentationHomFun_map_smul
 morphism of finite étale covers classifying `φ(u(ε))` on geometric fibres at `y`, the fibre functor
 of the connected scheme `Y` is faithful (Tag 0BN0), and `φ` is determined by `φ(u(ε))`. -/
 theorem pullbackRepresentationHomFun_injective
-    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 (y.map g))) :
+    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj (y.map g))) :
     Function.Injective (pullbackRepresentationHomFun B X g y Λ n W ρ) := by
   intro φ φ' h
   have hττ := pullbackRepresentationCoverHom_ext_fibre B X g y Λ n W ρ
@@ -753,10 +757,11 @@ theorem pullbackRepresentationHomFun_injective
     pullbackRepresentationHom_app_eq B X g y Λ n W ρ φ' a]
   exact congrArg _ hc
 
+set_option maxRecDepth 8000 in
 /-- **The map `M → W` of `φ` lies in `Hom_{π₁(Y)}(M, W)`**: it is additive and invariant under the
 conjugation action of `π₁(Y, y)` on `Hom_ℤ(M, W)` (`Stacks.GroupCohomology.homDualFunctor`). -/
 theorem pullbackRepresentationHomFun_mem
-    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 (y.map g)))
+    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj (y.map g)))
     (φ : (etaleModuleRestrictScalars (algebraMap (ZMod n) Λ) Y).obj
         ((etaleModuleInverseImage.{u, 0} Λ g).obj ((representationSheaf B X (y.map g) Λ).obj ρ)) ⟶
       (etaleModuleInverseImage.{u, 0} (ZMod n) g).obj
@@ -766,7 +771,7 @@ theorem pullbackRepresentationHomFun_mem
       finiteTypeContinuousModuleInvariantsSubmodule Λᵐᵒᵖ (EtaleFundamentalGroup Y y)
         ((finiteTypeContinuousModuleRes Λᵐᵒᵖ (etaleFundamentalGroupMap g y)).obj
           ((homDualFunctor Λ ((Stacks.ContinuousCohomology.continuousModuleForget (ZMod n)
-            (EtaleFundamentalGroup X.1 (y.map g))).obj W.obj)).obj (op ρ))) := by
+            (EtaleFundamentalGroup X.obj (y.map g))).obj W.obj)).obj (op ρ))) := by
   intro γ
   refine AddMonoidHom.ext fun m => ?_
   have h := pullbackRepresentationHomFun_map_smul B X g y Λ n W ρ φ γ⁻¹ m
@@ -775,26 +780,26 @@ theorem pullbackRepresentationHomFun_mem
       (pullbackRepresentationHomFun B X g y Λ n W ρ φ
         (finiteTypeContinuousModuleRepresentation Λ _ ρ (etaleFundamentalGroupMap g y γ)⁻¹ m)) =
     pullbackRepresentationHomFun B X g y Λ n W ρ φ m
-  rw [h, ← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+  rw [h, ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
 
 /-- The additive map `M → W` underlying an element of `Hom_{π₁(Y)}(M, W)`. -/
 def pullbackRepresentationHomInvariantsToHom
-    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 (y.map g)))
+    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj (y.map g)))
     (b : (pullbackRepresentationHomInvariants B X g y Λ n W).obj (op ρ)) :
     ρ.obj.obj.obj.V →+ W.obj.obj.obj.V :=
-  b.1
+  b.val
 
 omit [Algebra (ZMod n) Λ] in
 /-- Elements of `Hom_{π₁(Y)}(M, W)` are determined by their additive maps. -/
 theorem pullbackRepresentationHomInvariantsToHom_injective
-    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 (y.map g))) :
+    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj (y.map g))) :
     Function.Injective (pullbackRepresentationHomInvariantsToHom B X g y Λ n W ρ) :=
   fun _ _ h => Subtype.ext h
 
 /-- **`φ ↦ (m ↦ φ at m)`, `Hom(res_ψ(g⁻¹ℱ_ρ), g⁻¹ℱ_W) → Hom_{π₁(Y)}(M, W)`**, as an additive
 map (`AlgebraicGeometry.pullbackRepresentationHomFun`). -/
 def pullbackRepresentationHomToInvariants
-    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 (y.map g))) :
+    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj (y.map g))) :
     ((etaleModuleRestrictScalars (algebraMap (ZMod n) Λ) Y).obj
         ((etaleModuleInverseImage.{u, 0} Λ g).obj ((representationSheaf B X (y.map g) Λ).obj ρ)) ⟶
       (etaleModuleInverseImage.{u, 0} (ZMod n) g).obj
@@ -808,7 +813,7 @@ def pullbackRepresentationHomToInvariants
 
 /-- The invariant additive map of `φ` sends `m` to `pullbackRepresentationHomFun φ m`. -/
 theorem pullbackRepresentationHomToInvariants_apply
-    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 (y.map g)))
+    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj (y.map g)))
     (φ : (etaleModuleRestrictScalars (algebraMap (ZMod n) Λ) Y).obj
         ((etaleModuleInverseImage.{u, 0} Λ g).obj ((representationSheaf B X (y.map g) Λ).obj ρ)) ⟶
       (etaleModuleInverseImage.{u, 0} (ZMod n) g).obj
@@ -820,14 +825,14 @@ theorem pullbackRepresentationHomToInvariants_apply
 
 /-- `pullbackRepresentationHomToInvariants` is injective. -/
 theorem pullbackRepresentationHomToInvariants_injective
-    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 (y.map g))) :
+    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj (y.map g))) :
     Function.Injective (pullbackRepresentationHomToInvariants B X g y Λ n W ρ) := fun _ _ h =>
   pullbackRepresentationHomFun_injective B X g y Λ n W ρ (funext fun m =>
     congrArg (fun z => pullbackRepresentationHomInvariantsToHom B X g y Λ n W ρ z m) h)
 
 /-- **The additive map to `Hom_{π₁(Y)}(M, W)` is natural in `ρ`.** -/
 theorem pullbackRepresentationHomToInvariants_naturality
-    {ρ ρ' : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 (y.map g))}
+    {ρ ρ' : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj (y.map g))}
     (v : ρ ⟶ ρ') (φ' : (etaleModuleRestrictScalars (algebraMap (ZMod n) Λ) Y).obj
         ((etaleModuleInverseImage.{u, 0} Λ g).obj ((representationSheaf B X (y.map g) Λ).obj ρ')) ⟶
       (etaleModuleInverseImage.{u, 0} (ZMod n) g).obj
@@ -845,11 +850,12 @@ end Hom
 
 section Count
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1] (Y : Scheme.{u})
-  (hY : B.Contains Y) [ConnectedSpace Y] (g : Y ⟶ X.1) (y : GeometricPoint Y) (Λ : Type) [Ring Λ]
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj] (Y : Scheme.{u})
+  (hY : B.Contains Y) [ConnectedSpace Y] (g : Y ⟶ X.obj) (y : GeometricPoint Y) (Λ : Type) [Ring Λ]
   [Finite Λ]
   (n : ℕ) [NeZero n] [Algebra (ZMod n) Λ]
-  (W : FiniteTypeContinuousModule.{0, u + 1, u + 1} (ZMod n) (EtaleFundamentalGroup X.1 (y.map g)))
+  (W : FiniteTypeContinuousModule.{0, u + 1, u + 1} (ZMod n)
+      (EtaleFundamentalGroup X.obj (y.map g)))
 
 include hY in
 /-- **`Hom(res_ψ(g⁻¹ℱ_ρ), g⁻¹ℱ_W)` has as many elements as `Hom_{π₁(Y)}(M, W)`.** Through the
@@ -860,7 +866,7 @@ section of `SheafHom_{ℤ/n}(ℱ_{ρ|}, ℱ_{W|}) = ℱ_{Hom_ℤ(M, W)}`
 invariants `N^{π₁(Y)}` (`AlgebraicGeometry.representationSheafGlobalSectionsIso`).
 Only the cardinality is used, so the choice made in Tag 0DV6 does not matter. -/
 theorem nat_card_pullbackRepresentationHom
-    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 (y.map g))) :
+    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj (y.map g))) :
     Nat.card ((etaleModuleRestrictScalars (algebraMap (ZMod n) Λ) Y).obj
         ((etaleModuleInverseImage.{u, 0} Λ g).obj
           ((representationSheaf B X (y.map g) Λ).obj ρ)) ⟶
@@ -869,9 +875,9 @@ theorem nat_card_pullbackRepresentationHom
     Nat.card (finiteTypeContinuousModuleInvariantsSubmodule Λᵐᵒᵖ (EtaleFundamentalGroup Y y)
         ((finiteTypeContinuousModuleRes Λᵐᵒᵖ (etaleFundamentalGroupMap g y)).obj
           ((homDualFunctor Λ ((Stacks.ContinuousCohomology.continuousModuleForget (ZMod n)
-            (EtaleFundamentalGroup X.1 (y.map g))).obj W.obj)).obj (op ρ)))) := by
+            (EtaleFundamentalGroup X.obj (y.map g))).obj W.obj)).obj (op ρ)))) := by
   let Y' : B.Scheme := ⟨Y, hY⟩
-  have : ConnectedSpace Y'.1 := ‹ConnectedSpace Y›
+  have : ConnectedSpace Y'.obj := ‹ConnectedSpace Y›
   let g' : Y' ⟶ X := ObjectProperty.homMk g
   let σ := (finiteTypeContinuousModuleRes Λ (etaleFundamentalGroupMap g y)).obj ρ
   let τ := (finiteTypeContinuousModuleRes (ZMod n) (etaleFundamentalGroupMap g y)).obj W
@@ -899,21 +905,21 @@ theorem nat_card_pullbackRepresentationHom
       (finiteTypeContinuousModuleInvariantsSubmodule Λᵐᵒᵖ (EtaleFundamentalGroup Y y)
         ((finiteTypeContinuousModuleRes Λᵐᵒᵖ (etaleFundamentalGroupMap g y)).obj
           ((homDualFunctor Λ ((Stacks.ContinuousCohomology.continuousModuleForget (ZMod n)
-            (EtaleFundamentalGroup X.1 (y.map g))).obj W.obj)).obj (op ρ)))) :=
+            (EtaleFundamentalGroup X.obj (y.map g))).obj W.obj)).obj (op ρ)))) :=
     Equiv.subtypeEquivRight fun h => by
       refine forall_congr' fun γ => ?_
-      have hγ : ConcreteCategory.hom (N.obj.obj.obj.ρ γ) h =
+      have hγ : ConcreteCategory.hom (N.obj.obj.obj.ρ γ).asHom h =
           ConcreteCategory.hom
             (((finiteTypeContinuousModuleRes Λᵐᵒᵖ (etaleFundamentalGroupMap g y)).obj
               ((homDualFunctor Λ ((Stacks.ContinuousCohomology.continuousModuleForget (ZMod n)
-                (EtaleFundamentalGroup X.1 (y.map g))).obj W.obj)).obj (op ρ))).obj.obj.obj.ρ
-              γ) h := by
+                (EtaleFundamentalGroup X.obj (y.map g))).obj W.obj)).obj (op ρ))).obj.obj.obj.ρ
+              γ).asHom h := by
         refine AddMonoidHom.ext fun m => ?_
         let h' : ρ.obj.obj.obj.V →+ W.obj.obj.obj.V := h
-        change (W.obj.obj.obj.ρ (etaleFundamentalGroupMap g y γ)).hom
-            (h' ((ρ.obj.obj.obj.ρ (etaleFundamentalGroupMap g y γ⁻¹)).hom m)) =
-          (W.obj.obj.obj.ρ (etaleFundamentalGroupMap g y γ)).hom
-            (h' ((ρ.obj.obj.obj.ρ (etaleFundamentalGroupMap g y γ)⁻¹).hom m))
+        change (W.obj.obj.obj.ρ (etaleFundamentalGroupMap g y γ)).asHom.hom
+            (h' ((ρ.obj.obj.obj.ρ (etaleFundamentalGroupMap g y γ⁻¹)).asHom.hom m)) =
+          (W.obj.obj.obj.ρ (etaleFundamentalGroupMap g y γ)).asHom.hom
+            (h' ((ρ.obj.obj.obj.ρ (etaleFundamentalGroupMap g y γ)⁻¹).asHom.hom m))
         rw [map_inv]
       rw [hγ]
       exact Iff.rfl
@@ -921,7 +927,7 @@ theorem nat_card_pullbackRepresentationHom
 
 /-- `Hom_{π₁(Y)}(M, W)` is finite. -/
 instance finite_pullbackRepresentationHomInvariants_obj
-    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 (y.map g))) :
+    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj (y.map g))) :
     Finite ((pullbackRepresentationHomInvariants B X g y Λ n W).obj (op ρ)) :=
   haveI : Module.Finite Λ ρ.obj.obj.obj.V := ρ.property
   haveI : Finite ρ.obj.obj.obj.V := Module.finite_of_finite Λ
@@ -937,14 +943,14 @@ include hY in
 same finite number of elements (`AlgebraicGeometry.nat_card_pullbackRepresentationHom`, which uses
 the existence-only isomorphisms of Tag 0DV6, inside this proof only). -/
 theorem bijective_pullbackRepresentationHomToInvariants
-    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 (y.map g))) :
+    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj (y.map g))) :
     Function.Bijective (pullbackRepresentationHomToInvariants B X g y Λ n W ρ) :=
   (pullbackRepresentationHomToInvariants_injective B X g y Λ n W ρ).bijective_of_nat_card_le
     (nat_card_pullbackRepresentationHom B X Y hY g y Λ n W ρ).ge
 
 /-- The morphisms `res_ψ(g⁻¹ℱ_ρ) ⟶ g⁻¹ℱ_W` form a finite set. -/
 instance finite_pullbackRepresentationHom
-    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 (y.map g))) :
+    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj (y.map g))) :
     Finite ((etaleModuleRestrictScalars (algebraMap (ZMod n) Λ) Y).obj
         ((etaleModuleInverseImage.{u, 0} Λ g).obj
           ((representationSheaf B X (y.map g) Λ).obj ρ)) ⟶
@@ -962,7 +968,7 @@ that it is bijective, by counting
 (`AlgebraicGeometry.bijective_pullbackRepresentationHomToInvariants`). It is natural in `ρ`
 (`AlgebraicGeometry.pullbackRepresentationHomEquiv_naturality`). -/
 def pullbackRepresentationHomEquiv
-    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 (y.map g))) :
+    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj (y.map g))) :
     ((etaleModuleRestrictScalars (algebraMap (ZMod n) Λ) Y).obj
         ((etaleModuleInverseImage.{u, 0} Λ g).obj
           ((representationSheaf B X (y.map g) Λ).obj ρ)) ⟶
@@ -974,7 +980,7 @@ def pullbackRepresentationHomEquiv
 
 /-- `Φ_ρ(φ)` is the map `M → W` that `φ` induces at `y`. -/
 theorem pullbackRepresentationHomEquiv_apply
-    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 (y.map g)))
+    (ρ : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj (y.map g)))
     (φ : (etaleModuleRestrictScalars (algebraMap (ZMod n) Λ) Y).obj
         ((etaleModuleInverseImage.{u, 0} Λ g).obj
           ((representationSheaf B X (y.map g) Λ).obj ρ)) ⟶
@@ -988,7 +994,7 @@ theorem pullbackRepresentationHomEquiv_apply
 /-- **`Φ_ρ` is natural in `ρ`**: precomposition with `res_ψ(g⁻¹ℱ_v)` corresponds to precomposition
 with `v`. -/
 theorem pullbackRepresentationHomEquiv_naturality
-    {ρ ρ' : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 (y.map g))}
+    {ρ ρ' : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj (y.map g))}
     (v : ρ ⟶ ρ') (φ' : (etaleModuleRestrictScalars (algebraMap (ZMod n) Λ) Y).obj
         ((etaleModuleInverseImage.{u, 0} Λ g).obj
           ((representationSheaf B X (y.map g) Λ).obj ρ')) ⟶
@@ -1060,7 +1066,6 @@ theorem ΓRes_globalSectionsRestrictScalarsAddHom (G : EtaleModules.{u, 0} Λ Y)
       (Sheaf.Γ Y.smallEtaleTopology (ModuleCat.{u + 1} R)).map φ ≫ G'.ΓRes (op T) = _
     rw [Sheaf.ΓRes_naturality φ (op T), ← Category.assoc,
       etaleModuleGlobalSectionsRestrictScalars_hom_ΓRes]
-    rfl
   have h := ConcreteCategory.congr_hom hfin z
   rw [globalSectionsRestrictScalarsAddHom_apply]
   simp only [ModuleCat.hom_comp] at h
@@ -1070,18 +1075,18 @@ end GlobalSections
 
 section Geometric
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.1 ⟶ Spec (.of k))
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k))
   [IsCurve k f] [Smooth f] [GeometricallyConnected f] (kbar : Type u) [Field kbar]
   [Algebra k kbar] [IsAlgClosed kbar] [Algebra.IsAlgebraic k kbar]
   (Λ : Type) [Ring Λ] [Fintype Λ]
   (y : GeometricPoint (fieldBaseChange (Over.mk f) kbar))
 
-omit [IsAlgClosed kbar] in
+omit [IsAlgClosed kbar] [Smooth f] [GeometricallyConnected f] in
 /-- **The evaluation at `η̄` of a global section of `pr⁻¹ℱ_ρ` on `X_k̄` is its value at `η̄` over
 the final object** (`AlgebraicGeometry.pullbackRepresentationEval`). -/
 theorem geometricGlobalSectionsEval_eq_pullbackRepresentationEval
     (ρ : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom)))
     (z : letI := connectedSpace_of_isCurve B X f
@@ -1121,17 +1126,17 @@ theorem geometricGlobalSectionsEval_eq_pullbackRepresentationEval
 
 variable (n : ℕ) [NeZero n] [Algebra (ZMod n) Λ]
 
-omit [IsAlgClosed kbar] in
+omit [IsAlgClosed kbar] [Smooth f] in
 /-- **`Φ_ρ` on global sections**: for `φ : res_ψ(pr⁻¹ℱ_ρ) ⟶ pr⁻¹ℱ_W` on `X_k̄`, `Φ_ρ(φ)` carries
 the evaluation at `η̄` of a global section `z` to the evaluation at `η̄` of `Γ(φ)(z)`
 (`Stacks.EtaleCohomology.globalSectionsRestrictScalarsAddHom`). -/
 theorem pullbackRepresentationHomEquiv_geometricGlobalSectionsEval
     (ρ : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom)))
     (W : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} (ZMod n) (EtaleFundamentalGroup X.1
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} (ZMod n) (EtaleFundamentalGroup X.obj
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom)))
     (φ : letI := connectedSpace_of_isCurve B X f
@@ -1181,15 +1186,16 @@ theorem pullbackRepresentationHomEquiv_geometricGlobalSectionsEval
     (Category.comp_id _)) (ΓRes_globalSectionsRestrictScalarsAddHom (algebraMap (ZMod n) Λ) _ _ _ φ
       (Scheme.Etale.mk (𝟙 (fieldBaseChange (Over.mk f) kbar))) z).symm
 
+omit [IsAlgClosed kbar] [Smooth f] in
 /-- **`Φ_ρ` for geometrically trivial `ρ` and `W`**: `Φ_ρ(φ)(m) = ev_W(Γ(φ)(ev_ρ⁻¹ m))`, where
 `ev : Γ(X_k̄, pr⁻¹ℱ_ρ) ≃ M` is `AlgebraicGeometry.geometricGlobalSectionsTrivialEquivPullback`. -/
 theorem pullbackRepresentationHomEquiv_apply_of_trivial
     (ρ : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom)))
     (W : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} (ZMod n) (EtaleFundamentalGroup X.1
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} (ZMod n) (EtaleFundamentalGroup X.obj
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom)))
     (hρ : letI := connectedSpace_of_isCurve B X f
@@ -1251,7 +1257,7 @@ end Geometric
 
 section Cyclotomic
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.1 ⟶ Spec (.of k))
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k))
   [IsCurve k f] [Smooth f] [GeometricallyConnected f] (kbar : Type u) [Field kbar]
   [Algebra k kbar] [IsAlgClosed kbar] [Algebra.IsAlgebraic k kbar] [Algebra.IsSeparable k kbar]
   (Λ : Type) [Ring Λ] [Fintype Λ] [Algebra (ZMod (Fintype.card Λ)) Λ]
@@ -1261,7 +1267,7 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.1 �
 `ψ : ℤ/n → Λ`, with target `AlgebraicGeometry.geometricCyclotomicDualInvariants`:
 `AlgebraicGeometry.pullbackRepresentationHomEquiv` for `W = μ_n(k̄)`. -/
 def geometricCyclotomicDualHomEquiv (ρ : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))) :
     letI := connectedSpace_of_isCurve B X f
@@ -1289,10 +1295,11 @@ def geometricCyclotomicDualHomEquiv (ρ : letI := connectedSpace_of_isCurve B X 
       (Fintype.card Λ)
     (cyclotomicContinuousModule B X f kbar y (Fintype.card Λ)) ρ
 
+omit [Smooth f] in
 /-- `AlgebraicGeometry.geometricCyclotomicDualHomEquiv` is
 `AlgebraicGeometry.pullbackRepresentationHomEquiv`. -/
 theorem geometricCyclotomicDualHomEquiv_eq (ρ : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom)))
     (φ : letI := connectedSpace_of_isCurve B X f
@@ -1320,10 +1327,11 @@ theorem geometricCyclotomicDualHomEquiv_eq (ρ : letI := connectedSpace_of_isCur
         (cyclotomicContinuousModule B X f kbar y (Fintype.card Λ)) ρ φ :=
   rfl
 
+omit [Smooth f] in
 /-- **`Φ_ρ` with values in `Hom_{π₁(X_k̄)}(M, μ_n)` is natural in `ρ`.** -/
 theorem geometricCyclotomicDualHomEquiv_naturality
     {ρ ρ' : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))} (v : ρ ⟶ ρ')
     (φ' : letI := connectedSpace_of_isCurve B X f

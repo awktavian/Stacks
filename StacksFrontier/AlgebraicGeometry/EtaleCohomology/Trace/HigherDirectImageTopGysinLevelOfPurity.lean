@@ -86,36 +86,36 @@ variable (B : BigEtaleSite.{u}) (ℓ : ℕ) [Fact ℓ.Prime]
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.1 S.property)
-      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.1 T.property)
+  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 
 /-- **A morphism of ℓ-adic sheaves which is an epimorphism on the level `n`, read on Mathlib's
 small étale site, is surjective on the level-`n` stalks.** -/
-theorem LAdicSheaf.surjective_finiteLevelStalkMap_of_epi {X : B.Scheme} [IsNoetherian X.1]
+theorem LAdicSheaf.surjective_finiteLevelStalkMap_of_epi {X : B.Scheme} [IsNoetherian X.obj]
     {F G : LAdicSheaf.{u, u + 1} B X ℓ} (φ : F ⟶ G) (n : ℕ)
-    (h : Epi ((SmallEtale.sheafEquiv B X.1 X.property (ModuleCat.{u + 1} ℤ_[ℓ])).functor.map
+    (h : Epi ((SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} ℤ_[ℓ])).functor.map
       (LAdicSheaf.padicLevelMap φ n)))
-    (s : GeometricPoint X.1) : Function.Surjective (finiteLevelStalkMap φ s n).hom := by
+    (s : GeometricPoint X.obj) : Function.Surjective (finiteLevelStalkMap φ s n).hom := by
   have h1 : Epi (LAdicSheaf.padicLevelMap φ n) :=
-    (SmallEtale.sheafEquiv B X.1 X.property (ModuleCat.{u + 1} ℤ_[ℓ])).functor.epi_of_epi_map h
+    (SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} ℤ_[ℓ])).functor.epi_of_epi_map h
   have h2 : Epi (φ.app n) := by
     constructor
     intro Y a b hab
-    let Φ := sheafCompose (SmallEtale.topology B X.1 X.property)
+    let Φ := sheafCompose (SmallEtale.topology B X.obj X.property)
       (ModuleCat.restrictScalars.{u + 1, 0, 0} (PadicInt.toZModPow (p := ℓ) (n + 1)))
     have hΦ : Φ.map a = Φ.map b := by
       refine h1.left_cancellation _ _ ?_
-      show Φ.map (φ.app n) ≫ Φ.map a = Φ.map (φ.app n) ≫ Φ.map b
+      change Φ.map (φ.app n) ≫ Φ.map a = Φ.map (φ.app n) ≫ Φ.map b
       rw [← Φ.map_comp, ← Φ.map_comp, hab]
     apply Sheaf.hom_ext
     ext U x
     exact (congrArg (fun t => (t.hom.app U).hom x) hΦ :)
-  have h3 : Epi ((geometricPointSitePoint B X.1 X.property s).sheafFiber.map (φ.app n)) :=
+  have h3 : Epi ((geometricPointSitePoint B X.obj X.property s).sheafFiber.map (φ.app n)) :=
     inferInstance
   exact (ModuleCat.epi_iff_surjective _).1 h3
 
@@ -124,7 +124,7 @@ maps `π_*(tw Z (i⁻¹ G'))ₙ ⟶ R² g_! G'ₙ` (`Stacks.EtaleCohomology.lowe
 the stable images and gives a morphism into `R² g_! G`, surjective on the finite-level stalks once
 the Gysin maps are epimorphisms (`Stacks.EtaleCohomology.LowerShriekPurityComplexVanishing`). -/
 theorem LAdicSheaf.higherDirectImageTopGysinLevelInput_of_purity
-    (tw : ∀ (X : B.Scheme) [IsNoetherian X.1], LAdicSheaf.{u, u + 1} B X ℓ →
+    (tw : ∀ (X : B.Scheme) [IsNoetherian X.obj], LAdicSheaf.{u, u + 1} B X ℓ →
       LAdicSheaf.{u, u + 1} B X ℓ) (hPur : RelativeCurvePurityInput B ℓ tw)
     (hVan : LowerShriekPurityComplexVanishing.{u} ℓ) :
     LAdicSheaf.HigherDirectImageTopGysinLevelInput B ℓ tw := by
@@ -148,9 +148,9 @@ theorem LAdicSheaf.higherDirectImageTopGysinLevelInput_of_purity
   have : Etale (B.inclusion.map (i ≫ g)) := by
     rw [hπ]
     infer_instance
-  have : CompactSpace (B.inclusion.obj V) := (inferInstance : CompactSpace V.1)
+  have : CompactSpace (B.inclusion.obj V) := (inferInstance : CompactSpace V.obj)
   have : IsLocallyNoetherian (B.inclusion.obj V) :=
-    (inferInstance : IsNoetherian V.1).toIsLocallyNoetherian
+    (inferInstance : IsNoetherian V.obj).toIsLocallyNoetherian
   have : QuasiSeparatedSpace (B.inclusion.obj V) := IsLocallyNoetherian.quasiSeparatedSpace
   let G' := LAdicSheaf.flatModel B ℓ G
   have hG' : G'.IsLisse := LAdicSheaf.isLisse_flatModel B ℓ G hG
@@ -161,15 +161,15 @@ theorem LAdicSheaf.higherDirectImageTopGysinLevelInput_of_purity
   have hj : Set.range j.base = (Set.range (B.inclusion.map i).base)ᶜ := by
     rw [Scheme.Opens.range_ι, hZ, Scheme.zeroLocus_singleton, compl_compl]
   obtain ⟨eP1⟩ := hPur.2 k hℓk U V Z W₀ fV g i f hZ j hj G' hG'
-  have hS := fun m : ℕ => hPur.1 k (ℓ ^ (m + 1)) (hℓN m) U.1 V.1 Z.1 W₀ fV (B.inclusion.map g)
+  have hS := fun m : ℕ => hPur.1 k (ℓ ^ (m + 1)) (hℓN m) U.obj V.obj Z.obj W₀ fV (B.inclusion.map g)
     (B.inclusion.map i) f hZ j hj
   let TG := LAdicSheaf.padicTower B U ℓ G'
   let TM := LAdicSheaf.padicTower B Z ℓ M
-  let eL : ∀ m : ℕ, (etaleModuleRestrictScalars (PadicInt.toZModPow (p := ℓ) (m + 1)) U.1).obj
+  let eL : ∀ m : ℕ, (etaleModuleRestrictScalars (PadicInt.toZModPow (p := ℓ) (m + 1)) U.obj).obj
       (LAdicSheaf.etaleLevel B U ℓ G' m) ≅ TG.obj (op m) := fun m =>
-    (sheafEquivRestrictScalarsIso B U.1 U.property (PadicInt.toZModPow (p := ℓ) (m + 1))).app
+    (sheafEquivRestrictScalarsIso B U.obj U.property (PadicInt.toZModPow (p := ℓ) (m + 1))).app
       (G'.level m)
-  have hlcc : ∀ m : ℕ, lccModules U.1 (ℓ ^ (m + 1)) (LAdicSheaf.etaleLevel B U ℓ G' m) :=
+  have hlcc : ∀ m : ℕ, lccModules U.obj (ℓ ^ (m + 1)) (LAdicSheaf.etaleLevel B U ℓ G' m) :=
     fun m => (SmallEtale.isFiniteTypeLocallyConstant_sheafEquiv_functor_iff B U _ _).2
       (LAdicSheaf.isFiniteTypeLocallyConstant_level_of_isLisse G' hG' m)
   have hunit : ∀ a : ℕᵒᵖ,
@@ -179,7 +179,7 @@ theorem LAdicSheaf.higherDirectImageTopGysinLevelInput_of_purity
       ((hS m).1 _ (hlcc m))
     have hn := (etaleModuleRestrictionDirectImageAdj.{u, 0} ℤ_[ℓ] j).unit.naturality (eL m).hom
     have : IsIso ((etaleModuleRestrictionDirectImageAdj.{u, 0} ℤ_[ℓ] j).unit.app
-        ((etaleModuleRestrictScalars (PadicInt.toZModPow (p := ℓ) (m + 1)) U.1).obj
+        ((etaleModuleRestrictScalars (PadicInt.toZModPow (p := ℓ) (m + 1)) U.obj).obj
           (LAdicSheaf.etaleLevel B U ℓ G' m))) := h0
     exact IsIso.of_isIso_fac_left hn
   have h2 : ∀ (m q : ℕ), 2 ≤ q →
@@ -192,12 +192,13 @@ theorem LAdicSheaf.higherDirectImageTopGysinLevelInput_of_purity
   have hX : ∀ m : ℕ, IsZero ((DerivedCategory.Plus.homologyFunctor _ 2).obj
       ((derivedLowerShriek.{u, 0} (B.inclusion.map g) jg ℤ_[ℓ]).obj
         ((purityComplex ℤ_[ℓ] j).obj (TG.obj (op m))))) := fun m =>
-    IsZero.of_iso (hVan k hℓk U.1 V.1 Z.1 W₀ fV (B.inclusion.map g) jg (B.inclusion.map i) f hZ
+    IsZero.of_iso (hVan k hℓk U.obj V.obj Z.obj W₀ fV (B.inclusion.map g) jg
+        (B.inclusion.map i) f hZ
         hfib j hj m _ (hlcc m))
       ((DerivedCategory.Plus.homologyFunctor _ 2).mapIso
         ((derivedLowerShriek.{u, 0} (B.inclusion.map g) jg ℤ_[ℓ]).mapIso
           ((purityComplex ℤ_[ℓ] j).mapIso (eL m)))).symm
-  have hTM : ∀ a : ℕᵒᵖ, torsionEtaleModules ℤ_[ℓ] Z.1 (TM.obj a) := fun a =>
+  have hTM : ∀ a : ℕᵒᵖ, torsionEtaleModules ℤ_[ℓ] Z.obj (TM.obj a) := fun a =>
     ⟨ℓ ^ (a.unop + 1), pow_pos (Fact.out : ℓ.Prime).pos _,
       LAdicSheaf.padicTower_annihilated B Z ℓ M a.unop⟩
   let α₀ := lowerShriekGysinFamily ℤ_[ℓ] (B.inclusion.map i) j (B.inclusion.map g) jg TG TM eP1

@@ -75,7 +75,9 @@ Sheafification is no longer a hypothesis. The two intermediate schemes `X ×_k \
 `X ×_k \bar{k'}` are built inside the proof, so an instance for them could not be named in the
 statement; it is now supplied uniformly by
 `AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology`, which holds for every scheme and
-every coefficient universe of the form `max (u + 1) v`. Consequently
+every coefficient universe of the form `max (u + 1) v`. That theorem is not an instance (Mathlib's
+plus construction does not reach this coefficient universe), so the statements and proofs below
+name it. Consequently
 `etaleCohomologyBaseChangeMap_bijective_of_isSepClosed_of` has exactly one non-instance
 hypothesis left, namely `ProperBaseChangeOverAlgClosed`.
 
@@ -85,6 +87,9 @@ hypothesis left, namely `ProperBaseChangeOverAlgClosed`.
 * [Stacks Project, Tag 03SI](https://stacks.math.columbia.edu/tag/03SI)
 * [Stacks Project, Tag 0A5E](https://stacks.math.columbia.edu/tag/0A5E)
 -/
+
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
 
 @[expose] public noncomputable section
 
@@ -117,9 +122,11 @@ restriction map on étale cohomology, in any `HasExt` universe. -/
 theorem properBaseChangeOverAlgClosed_iff
     (k k' : Type u) [Field k] [Field k'] [Algebra k k']
     {X : Scheme.{u}} (f : X ⟶ Spec (.of k))
-    [HasExt.{w} (Sheaf (smallEtaleTopology X) AddCommGrpCat.{max (u + 1) v})]
-    [HasExt.{w} (Sheaf (smallEtaleTopology (scalarExtension k k' f))
-      AddCommGrpCat.{max (u + 1) v})]
+    [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X;
+      HasExt.{w} (Sheaf (smallEtaleTopology X) AddCommGrpCat.{max (u + 1) v})]
+    [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} (scalarExtension k k' f);
+      HasExt.{w} (Sheaf (smallEtaleTopology (scalarExtension k k' f))
+        AddCommGrpCat.{max (u + 1) v})]
     (F : Sheaf (smallEtaleTopology X) AddCommGrpCat.{max (u + 1) v}) (q : ℕ) :
     IsBijectiveOnExt (etaleAbelianInverseImage.{u, v} (scalarExtensionFst k k' f))
         ((constantSheaf (smallEtaleTopology X) AddCommGrpCat.{max (u + 1) v}).obj
@@ -154,14 +161,17 @@ theorem etaleCohomologyBaseChangeMap_bijective_of_isSepClosed_of
     [IsSepClosed k] [IsSepClosed k'] {X : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) [IsProper f]
     (hdim : topologicalKrullDim X ≤ 1)
-    [HasExt.{w} (Sheaf (smallEtaleTopology X) AddCommGrpCat.{max (u + 1) v})]
-    [HasExt.{w} (Sheaf (smallEtaleTopology (scalarExtension k k' f))
-      AddCommGrpCat.{max (u + 1) v})]
+    [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X;
+      HasExt.{w} (Sheaf (smallEtaleTopology X) AddCommGrpCat.{max (u + 1) v})]
+    [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} (scalarExtension k k' f);
+      HasExt.{w} (Sheaf (smallEtaleTopology (scalarExtension k k' f))
+        AddCommGrpCat.{max (u + 1) v})]
     (F : Sheaf (smallEtaleTopology X) AddCommGrpCat.{max (u + 1) v})
     (hF : Stacks.Torsion.torsionSheafProperty.{max (u + 1) v} (smallEtaleTopology X) F)
     (q : ℕ) :
     Function.Bijective
-      (etaleCohomologyRestrictionMap.{u, v, w} (scalarExtensionFst k k' f) F q) := by
+      (etaleCohomologyRestrictionMap.{u, v, w} (scalarExtensionFst k k' f) F q) :=
+  by
   let K := AlgebraicClosure k
   let L := AlgebraicClosure k'
   let a : K →ₐ[k] L := IsAlgClosed.lift

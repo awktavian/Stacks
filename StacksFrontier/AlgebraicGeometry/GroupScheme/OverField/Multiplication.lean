@@ -86,7 +86,7 @@ lemma isOpen_image_mul_of_open {k : Type u} [Field k]
     (U : G.left.Opens) :
     IsOpen (Set.image (lift (fst T G ≫ ψ) (snd T G) ≫ μ[G]).left.base
       ((snd T G).left.base ⁻¹' (U : Set G.left))) :=
-  isOpenMap_translate T G ψ _ (U.2.preimage (snd T G).left.continuous)
+  isOpenMap_translate T G ψ _ (U.is_open'.preimage (snd T G).left.continuous)
 
 end AlgebraicGeometry
 

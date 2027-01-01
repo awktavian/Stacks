@@ -191,7 +191,7 @@ def addEquiv (h : IsFinTorsionBasis m a) : (Fin N → ZMod m) ≃+ G[m] :=
       rw [coe_toTorsionBy_intCast, ZeroMemClass.coe_zero] at this
       funext i
       exact (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).2 ((h.sum_eq_zero_iff d).1 this i)
-    · obtain ⟨d, hd⟩ := h.exists_sum_eq x (torsionBy.nsmul_iff.1 x.2)
+    · obtain ⟨d, hd⟩ := h.exists_sum_eq x (torsionBy.nsmul_iff.1 x.property)
       exact ⟨fun i => (d i : ZMod m), Subtype.ext (by rw [coe_toTorsionBy_intCast, hd])⟩
 
 end IsFinTorsionBasis

@@ -125,7 +125,7 @@ on the nose, so this is `Equiv.symm_apply_apply` for that bijection.  It is stat
 `CategoryTheory.Adjunction.homEquiv`, which appears nowhere in these files. -/
 theorem restriction_map_unitIso_hom_comp_counitIso (X : AlgebraicSpaces B S hS)
     (Q : Sheaf (SpacesEtale.topology B S hS X) (Type u))
-    (Q' : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
+    (Q' : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
     (psi : (smallEtaleComparisonRestriction B S hS X).obj Q ⟶ Q') :
     (smallEtaleComparisonRestriction B S hS X).map
           ((smallEtaleComparisonRestriction B S hS X).asEquivalence.unitIso.hom.app Q ≫
@@ -154,7 +154,7 @@ cartesian projection, by
 `AlgebraicGeometry.Space.spacesEtalePostcompSheafAdjunction_unit_app`, which is where `ν` enters.
 -/
 theorem counitIso_hom_app_restrictionAdjunction_unit (h : U ⟶ V) (hh : IsEtale B S hS h.hom)
-    (P : Sheaf (SmallEtale.topology B S hS V.1) (Type u)) (W : SmallEtale B S hS V.1)
+    (P : Sheaf (SmallEtale.topology B S hS V.obj) (Type u)) (W : SmallEtale B S hS V.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS h W)) (comparisonFunctor B S hS U).op)
     (x : P.obj.obj (op W))
     (nu : (smallEtalePostcomp B S hS h hh).obj j.right.unop ⟶ W)
@@ -227,14 +227,14 @@ cartesian projection, and the counit of the adjunction of sites *is* that projec
 (`AlgebraicGeometry.Space.toSpaces_map_spacesEtalePostcompBaseChangeAdjunction_counit`).
 Spaces-étale postcomposition leaves the underlying algebraic spaces and morphisms unchanged. -/
 theorem toOver_map_eq_chartBaseChangeMap (h : U ⟶ V) (hh : IsEtale B S hS h.hom)
-    (W : SmallEtale B S hS V.1)
+    (W : SmallEtale B S hS V.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS h W)) (comparisonFunctor B S hS U).op)
     (nu : (smallEtalePostcomp B S hS h hh).obj j.right.unop ⟶ W)
     (hnu : (comparisonFunctor B S hS V).map nu =
       (spacesEtalePostcomp B S hS h hh).map j.hom.unop ≫
         (spacesEtalePostcompBaseChangeAdjunction B S hS h hh).counit.app
           ((comparisonFunctor B S hS V).obj W)) :
-    (SmallEtale.toOver B S hS V.1).map nu = chartBaseChangeMap B S hS h W j := by
+    (SmallEtale.toOver B S hS V.obj).map nu = chartBaseChangeMap B S hS h W j := by
   have key : (SpacesEtale.toSpaces B S hS V).map
         ((spacesEtalePostcomp B S hS h hh).map j.hom.unop ≫
           (spacesEtalePostcompBaseChangeAdjunction B S hS h hh).counit.app

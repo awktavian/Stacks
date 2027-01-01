@@ -119,12 +119,12 @@ theorem exists_range_map_eq_range_limitπ (hML : IsMittagLefflerCategorical H) (
   have tcomp : ∀ {i j l : ℕ} (hij : i ≤ j) (hjl : j ≤ l) (z : H.obj (op l)),
       t hij (t hjl z) = t (hij.trans hjl) z := by
     intro i j l hij hjl z
-    show (H.map (homOfLE hjl).op ≫ H.map (homOfLE hij).op).hom z = _
+    change (H.map (homOfLE hjl).op ≫ H.map (homOfLE hij).op).hom z = _
     rw [← H.map_comp]
     rfl
   have tid : ∀ {i : ℕ} (h : i ≤ i) (z : H.obj (op i)), t h z = z := by
     intro i h z
-    show (H.map (𝟙 _)).hom z = z
+    change (H.map (𝟙 _)).hom z = z
     rw [H.map_id]
     rfl
   have hlift : ∀ (i : ℕ) (s : H.obj (op i)), s ∈ Set.range (t (hc i)) →
@@ -145,17 +145,19 @@ theorem exists_range_map_eq_range_limitπ (hML : IsMittagLefflerCategorical H) (
       exact ⟨y, rfl⟩
     let a : (j : ℕ) → {s : H.obj (op (m + j)) // s ∈ Set.range (t (hc (m + j)))} :=
       fun j => Nat.rec ⟨t ((hc m).trans hkk') y, hx⟩
-        (fun j s => ⟨(hlift (m + j) s.1 s.2).choose, (hlift (m + j) s.1 s.2).choose_spec.1⟩) j
-    have hstep : ∀ j : ℕ, t (Nat.le_succ (m + j)) (a (j + 1)).1 = (a j).1 := fun j =>
-      (hlift (m + j) (a j).1 (a j).2).choose_spec.2
+        (fun j s =>
+            ⟨(hlift (m + j) s.val s.property).choose,
+            (hlift (m + j) s.val s.property).choose_spec.1⟩) j
+    have hstep : ∀ j : ℕ, t (Nat.le_succ (m + j)) (a (j + 1)).val = (a j).val := fun j =>
+      (hlift (m + j) (a j).val (a j).property).choose_spec.2
     have hchain : ∀ (j j' : ℕ) (h : j ≤ j'),
-        t (Nat.add_le_add_left h m) (a j').1 = (a j).1 := by
+        t (Nat.add_le_add_left h m) (a j').val = (a j).val := by
       intro j j' h
       induction j', h using Nat.le_induction with
       | base => exact tid _ _
       | succ j' hj ih =>
         rw [← ih, ← hstep j', tcomp]
-    let f : (i : ℕ) → H.obj (op i) := fun i => t (Nat.le_add_left i m) (a i).1
+    let f : (i : ℕ) → H.obj (op i) := fun i => t (Nat.le_add_left i m) (a i).val
     have hf : ∀ (i j : ℕ) (h : i ≤ j), t h (f j) = f i := by
       intro i j h
       simp only [f]
@@ -179,7 +181,7 @@ theorem exists_range_map_eq_range_limitπ (hML : IsMittagLefflerCategorical H) (
     have h1 := congrArg (fun g => g.hom (1 : A)) (limit.lift_π cone (op m))
     simp only [ModuleCat.hom_comp, LinearMap.coe_comp, Function.comp_apply] at h1
     refine h1.trans ?_
-    show LinearMap.toSpanSingleton A _ (f m) 1 = _
+    change LinearMap.toSpanSingleton A _ (f m) 1 = _
     rw [LinearMap.toSpanSingleton_apply, one_smul]
     exact hchain 0 m (Nat.zero_le m)
   · rintro x ⟨z, rfl⟩
@@ -225,18 +227,19 @@ theorem ker_limitπ_antitone {a b : ℕ} (hab : a ≤ b) :
 
 /-- **Uniform indices for finitely many Mittag-Leffler systems with `J`-adic limit topology.**
 Only the first two conditions of `IsStableAdicSystem` are used. -/
-theorem exists_uniform_indices_of_isMittagLeffler {ι : Type*} [Fintype ι] (A' : ι → Type u)
+theorem exists_uniform_indices_of_isMittagLeffler {ι : Type*} [Finite ι] (A' : ι → Type u)
     [∀ i, CommRing (A' i)] (J : ∀ i, Ideal (A' i)) (H' : ∀ i, ℕᵒᵖ ⥤ ModuleCat.{u} (A' i))
     (hML : ∀ i, IsMittagLefflerCategorical (H' i))
     (hker : ∀ i, ∀ n : ℕ, ∃ a : ℕ, LinearMap.ker (limit.π (H' i) (op a)).hom ≤
       J i ^ (n + 1) • (⊤ : Submodule (A' i) (limit (H' i) : ModuleCat.{u} (A' i)))) :
-    ∃ (m k : ℕ → ℕ) (hm : Monotone m) (hk : Monotone k) (hmk : ∀ n, m n ≤ k n),
+    ∃ (m k : ℕ → ℕ), Monotone m ∧ Monotone k ∧ ∃ hmk : ∀ n, m n ≤ k n,
       (∀ n, n ≤ m n) ∧
       (∀ i n, LinearMap.range ((H' i).map (homOfLE (hmk n)).op).hom =
         LinearMap.range (limit.π (H' i) (op (m n))).hom) ∧
       (∀ i n, LinearMap.ker (limit.π (H' i) (op (m n))).hom ≤
         J i ^ (n + 1) • (⊤ : Submodule (A' i) (limit (H' i) : ModuleCat.{u} (A' i)))) := by
   classical
+  have := Fintype.ofFinite ι
   choose a ha using hker
   choose b hb hbstab using fun i => exists_range_map_eq_range_limitπ (H' i) (hML i)
   let m : ℕ → ℕ := fun n => n + ∑ j ∈ Finset.range (n + 1), ∑ i, a i j
@@ -267,10 +270,10 @@ theorem exists_uniform_indices_of_isMittagLeffler {ι : Type*} [Fintype ι] (A' 
     fun i n => (ker_limitπ_antitone (H' i) (ham i n)).trans (ha i n)⟩
 
 /-- **Uniform indices for finitely many stable adic systems.** -/
-theorem exists_uniform_indices {ι : Type*} [Fintype ι] (A' : ι → Type u) [∀ i, CommRing (A' i)]
+theorem exists_uniform_indices {ι : Type*} [Finite ι] (A' : ι → Type u) [∀ i, CommRing (A' i)]
     (J : ∀ i, Ideal (A' i)) (H' : ∀ i, ℕᵒᵖ ⥤ ModuleCat.{u} (A' i))
     (h : ∀ i, IsStableAdicSystem (H' i) (J i)) :
-    ∃ (m k : ℕ → ℕ) (hm : Monotone m) (hk : Monotone k) (hmk : ∀ n, m n ≤ k n),
+    ∃ (m k : ℕ → ℕ), Monotone m ∧ Monotone k ∧ ∃ hmk : ∀ n, m n ≤ k n,
       (∀ n, n ≤ m n) ∧
       (∀ i n, LinearMap.range ((H' i).map (homOfLE (hmk n)).op).hom =
         LinearMap.range (limit.π (H' i) (op (m n))).hom) ∧
@@ -352,23 +355,23 @@ of an affine open cover.** -/
 theorem isIso_of_bijective_app_of_affineCover {ι : Type*} (T : ι → X.affineOpens)
     (hT : ⨆ i, (T i : X.Opens) = ⊤) {M N : X.Modules} [M.IsQuasicoherent] [N.IsQuasicoherent]
     (φ : M ⟶ N) (h : ∀ i, Function.Bijective (φ.app (T i : X.Opens))) : IsIso φ := by
-  let f : ∀ i, Spec Γ(X, (T i : X.Opens)) ⟶ X := fun i => (T i).2.fromSpec
-  have hf : ∀ i, IsOpenImmersion (f i) := fun i => (T i).2.isOpenImmersion_fromSpec
+  let f : ∀ i, Spec Γ(X, (T i : X.Opens)) ⟶ X := fun i => (T i).property.fromSpec
+  have hf : ∀ i, IsOpenImmersion (f i) := fun i => (T i).property.isOpenImmersion_fromSpec
   have hr : ⨆ i, (f i).opensRange = ⊤ :=
-    (iSup_congr fun i => (T i).2.opensRange_fromSpec).trans hT
+    (iSup_congr fun i => (T i).property.opensRange_fromSpec).trans hT
   have hiso : ∀ i, IsIso ((Scheme.Modules.restrictFunctor (f i)).map φ) := by
     intro i
     have := Scheme.Modules.isQuasicoherent_restrictFunctor (f i) M
     have := Scheme.Modules.isQuasicoherent_restrictFunctor (f i) N
     refine isIso_of_bijective_evaluation_top _ ?_
-    have hc : (Stacks.Algebraization.affineSectionsEquiv N (T i : X.Opens) (T i).2) ∘
+    have hc : (Stacks.Algebraization.affineSectionsEquiv N (T i : X.Opens) (T i).property) ∘
         ((SheafOfModules.evaluation (Spec Γ(X, (T i : X.Opens))).ringCatSheaf (op ⊤)).map
           ((Scheme.Modules.restrictFunctor (f i)).map φ)).hom =
         φ.app (T i : X.Opens) ∘
-          (Stacks.Algebraization.affineSectionsEquiv M (T i : X.Opens) (T i).2) :=
-      funext (Stacks.Algebraization.affineSectionsEquiv_naturality φ (T i : X.Opens) (T i).2)
+          (Stacks.Algebraization.affineSectionsEquiv M (T i : X.Opens) (T i).property) :=
+      funext (Stacks.Algebraization.affineSectionsEquiv_naturality φ (T i : X.Opens) (T i).property)
     have hb := (h i).comp
-      (Stacks.Algebraization.affineSectionsEquiv M (T i : X.Opens) (T i).2).bijective
+      (Stacks.Algebraization.affineSectionsEquiv M (T i : X.Opens) (T i).property).bijective
     rw [← hc] at hb
     exact (Function.Bijective.of_comp_iff' (LinearEquiv.bijective _) _).mp hb
   have hext : ∀ {P Q : X.Modules} {a b : P ⟶ Q},
@@ -404,7 +407,7 @@ theorem app_idealPowerQuotient_π_eq_zero_iff (I : X.IdealSheafData) (r : ℕ) (
     (cokernel.π (C := X.Modules) (Stacks.Algebraization.idealPowerMultiple I r M).ι).app V x = 0 ↔
       x ∈ I.ideal V ^ r • (⊤ : Submodule Γ(X, V) Γ(M, V)) := by
   rw [← Stacks.Algebraization.idealPowerMultiple_toSubmodule_obj_affine I r M V]
-  exact Stacks.Algebraization.cokernel_π_app_eq_zero_iff M _ V.1 x
+  exact Stacks.Algebraization.cokernel_π_app_eq_zero_iff M _ V.val x
 
 /-- Over an affine open, the image of a morphism of quasi-coherent modules has the range of the
 morphism as its sections. -/
@@ -619,9 +622,9 @@ theorem isCoherentAdicSystem_stableImageQuotientSystem [IsLocallyNoetherian X]
     IsCoherentAdicSystem I (stableImageQuotientSystem I P m k hm hk hmk) := by
   refine ⟨fun n => ?_, fun n => idealPowerMultiple_stableImageQuotient I P m k hmk n,
     fun n => ?_⟩
-  · show _root_.SheafOfModules.IsCoherent.{u} (stableImageQuotient I P m k hmk n)
+  · change _root_.SheafOfModules.IsCoherent.{u} (stableImageQuotient I P m k hmk n)
     refine isCoherent_of_exists_affineOpenCover_isFiniteTildeOn _
-        ⟨ι, fun i => (T i : X.Opens), IsOpenCover.mk hT, fun i => ⟨(T i).2, ?_⟩⟩
+        ⟨ι, fun i => (T i : X.Opens), IsOpenCover.mk hT, fun i => ⟨(T i).property, ?_⟩⟩
     exact isFiniteTildeOn_of_moduleFinite_sections _ (T i)
         (finite_app_stableImageQuotient I P m k hmk (T i) (N i) (hN i) (hfin i) n)
   · have hiso : IsIso (stableImageQuotientDesc I P m k hm hk hmk n) :=
@@ -836,11 +839,11 @@ theorem exists_coherentAdicSystem_restrict_iso [IsNoetherian X]
   obtain ⟨s, hs, hsU⟩ := (isCompact_iff_finite_and_eq_biUnion_affineOpens
     (U := (⊤ : X.Opens))).mp (by simpa using isCompact_univ (X := X))
   have : Finite s := hs.to_subtype
-  refine exists_coherentAdicSystem_restrict_iso_of_affineCover I P (fun i : s => i.1)
-    (by rw [hsU, iSup_subtype']) (fun i => (hP i.1).1) (fun i => (hP i.1).2.1) fun i j => ?_
-  have : Module.Finite Γ(X, (i.1 : X.Opens)) ((P ⋙ affineSectionFunctor i.1).obj (op j)) :=
-    (hP i.1).2.2 j
-  have : IsNoetherianRing Γ(X, (i.1 : X.Opens)) := IsLocallyNoetherian.component_noetherian i.1
+  refine exists_coherentAdicSystem_restrict_iso_of_affineCover I P (fun i : s => i.val)
+    (by rw [hsU, iSup_subtype']) (fun i => (hP i.val).1) (fun i => (hP i.val).2.1) fun i j => ?_
+  have : Module.Finite Γ(X, (i.val : X.Opens)) ((P ⋙ affineSectionFunctor i.val).obj (op j)) :=
+    (hP i.val).2.2 j
+  have : IsNoetherianRing Γ(X, (i.val : X.Opens)) := IsLocallyNoetherian.component_noetherian i.val
   exact Module.Finite.iff_fg.mpr (IsNoetherian.noetherian _)
 
 end Construction

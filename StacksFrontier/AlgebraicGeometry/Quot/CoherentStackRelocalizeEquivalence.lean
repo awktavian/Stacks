@@ -72,11 +72,11 @@ theorem relocalizeModulePullbackIso_symm_triangle {X Y Z : AlgebraicSpaces B W h
       relocalizeHomSE B W S hW hS h χ) :
     (relocalizeModulePullbackIsoSE B W S hW hS h χ hχ).symm ≪≫
         Functor.isoWhiskerRight (modulePullbackTriangle B W hW hk)
-          (relocalizeModulesEquivalenceSE B W S hW hS h X.2
-            (relocalizeSpaceSE B W S hW hS h X).2).functor =
+          (relocalizeModulesEquivalenceSE B W S hW hS h X.property
+            (relocalizeSpaceSE B W S hW hS h X).property).functor =
       Functor.isoWhiskerLeft
-          (relocalizeModulesEquivalenceSE B W S hW hS h Z.2
-            (relocalizeSpaceSE B W S hW hS h Z).2).functor
+          (relocalizeModulesEquivalenceSE B W S hW hS h Z.property
+            (relocalizeSpaceSE B W S hW hS h Z).property).functor
           (modulePullbackTriangle B S hS hk') ≪≫
         Functor.isoWhiskerRight (relocalizeModulePullbackIsoSE B W S hW hS h ψ hψ).symm
           (modulePullback B S hS (relocalizeHomSE B W S hW hS h φ)) ≪≫
@@ -239,8 +239,8 @@ omit h D in
 theorem idComparison_app_heq {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
     {D' : CoherentSituation B S hS} (hc : ModulePushforwardCoherence B S hS)
     {T T' : SchemesOver D'.Y} (e : T = T')
-    {M : Modules.{u, u} B S hS (D'.space T).1 (D'.space T).2}
-    {M' : Modules.{u, u} B S hS (D'.space T').1 (D'.space T').2} (hM : HEq M M') :
+    {M : Modules.{u, u} B S hS (D'.space T).obj (D'.space T).property}
+    {M' : Modules.{u, u} B S hS (D'.space T').obj (D'.space T').property} (hM : HEq M M') :
     HEq ((D'.idComparison hc T).hom.app M) ((D'.idComparison hc T').hom.app M') := by
   subst e
   cases eq_of_heq hM
@@ -303,15 +303,15 @@ over `Λ_h Y` lies over `W`, because the structure morphisms to `W` are read off
 theorem exists_relocalizeTestMap_eq {T T' : SchemesOver D.Y}
     (g : D.relocalizeTest h T ⟶ D.relocalizeTest h T') :
     ∃ b : T ⟶ T', D.relocalizeTestMap h b = g := by
-  let V : CostructuredArrow yoneda D.Y.1 := CostructuredArrow.mk (D.testChart T)
-  let V' : CostructuredArrow yoneda D.Y.1 := CostructuredArrow.mk (D.testChart T')
+  let V : CostructuredArrow yoneda D.Y.obj := CostructuredArrow.mk (D.testChart T)
+  let V' : CostructuredArrow yoneda D.Y.obj := CostructuredArrow.mk (D.testChart T')
   have hw : yoneda.map g.left ≫ relocalizeChart B W S hW hS h (D.testChart T') =
       relocalizeChart B W S hW hS h (D.testChart T) :=
     congrArg (fun k => k.hom) (CostructuredArrow.w g)
-  let g' : (relocalizeChartsFunctor B W S hW hS h D.Y.1).obj V ⟶
-      (relocalizeChartsFunctor B W S hW hS h D.Y.1).obj V' :=
+  let g' : (relocalizeChartsFunctor B W S hW hS h D.Y.obj).obj V ⟶
+      (relocalizeChartsFunctor B W S hW hS h D.Y.obj).obj V' :=
     CostructuredArrow.homMk g.left hw
-  obtain ⟨k, hk⟩ := (relocalizeChartsFunctor B W S hW hS h D.Y.1).map_surjective g'
+  obtain ⟨k, hk⟩ := (relocalizeChartsFunctor B W S hW hS h D.Y.obj).map_surjective g'
   refine ⟨CostructuredArrow.homMk k.left (ObjectProperty.hom_ext _ (CostructuredArrow.w k)), ?_⟩
   have e := congrArg CommaMorphism.left hk
   exact CostructuredArrow.hom_ext _ _ e
@@ -413,7 +413,7 @@ def relativeMapIso {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- The chart of `Λ_h Y` underlying a test scheme over `Λ_h Y`. -/
 abbrev relocalizedChart (T' : SchemesOver (D.relocalize h).Y) :
-    CostructuredArrow yoneda ((OverShriek.relocalizePresheafFunctor h).obj D.Y.1) :=
+    CostructuredArrow yoneda ((OverShriek.relocalizePresheafFunctor h).obj D.Y.obj) :=
   CostructuredArrow.mk T'.hom.hom
 
 /-- **The test scheme over `Y` whose extension is a given test scheme over `Λ_h Y`.** -/
@@ -468,14 +468,14 @@ abbrev descendSpaceIso :
 
 /-- The module of `y`, moved to `(Λ_h X)_{Λ_h T}`. -/
 abbrev descendModule₁ :
-    Modules.{u, u} B S hS ((D.relocalize h).space (D.relocalizeTest h (D.descendTest h y.T))).1
-      ((D.relocalize h).space (D.relocalizeTest h (D.descendTest h y.T))).2 :=
+    Modules.{u, u} B S hS ((D.relocalize h).space (D.relocalizeTest h (D.descendTest h y.T))).obj
+      ((D.relocalize h).space (D.relocalizeTest h (D.descendTest h y.T))).property :=
   (modulePullback B S hS (D.descendSpaceIso h y).inv).obj y.F
 
 /-- The module of `y`, moved to `Λ_h (X_T)`. -/
 abbrev descendModule₂ :
-    Modules.{u, u} B S hS (relocalizeSpaceSE B W S hW hS h (D.space (D.descendTest h y.T))).1
-      (relocalizeSpaceSE B W S hW hS h (D.space (D.descendTest h y.T))).2 :=
+    Modules.{u, u} B S hS (relocalizeSpaceSE B W S hW hS h (D.space (D.descendTest h y.T))).obj
+      (relocalizeSpaceSE B W S hW hS h (D.space (D.descendTest h y.T))).property :=
   (modulePullback B S hS (D.relocalizeSpaceIso h (D.descendTest h y.T)).hom).obj
     (D.descendModule₁ h y)
 
@@ -513,7 +513,7 @@ theorem isFinitePresentationOnSite_descendModule₂ :
 /-- The module `AlgebraicGeometry.Space.CoherentSituation.descendModule₂` is flat over the
 extension of the descended test scheme. -/
 theorem isFlatOver_descendModule₂ :
-    IsFlatOver B S hS (relocalizeSpaceSE B W S hW hS h (D.space (D.descendTest h y.T))).2
+    IsFlatOver B S hS (relocalizeSpaceSE B W S hW hS h (D.space (D.descendTest h y.T))).property
       (relocalizeHomSE B W S hW hS h (D.projection (D.descendTest h y.T))).hom
       (D.descendModule₂ h y) :=
   (modulePullbackStabilityOfFinitePresentation B S hS).flat
@@ -533,8 +533,8 @@ def descendObject : CoherentObject D where
       (D.isFinitePresentationOnSite_descendModule₂ h y)
     inferInstance
   flat := isFlatOver_relocalizeModulesEquivalence_inverseSE B W S hW hS h
-    (D.projection (D.descendTest h y.T)).hom (D.space (D.descendTest h y.T)).2
-    (relocalizeSpaceSE B W S hW hS h (D.space (D.descendTest h y.T))).2 _
+    (D.projection (D.descendTest h y.T)).hom (D.space (D.descendTest h y.T)).property
+    (relocalizeSpaceSE B W S hW hS h (D.space (D.descendTest h y.T))).property _
     (D.isFlatOver_descendModule₂ h y)
   properSupport := by
     obtain ⟨hp, hU, hproper⟩ := y.properSupport
@@ -551,12 +551,12 @@ def descendObject : CoherentObject D where
     have hp₀ : IsLocallyOfFiniteType B W hW (D.projection (D.descendTest h y.T)).hom :=
       (isLocallyOfFiniteType_relocalize_iff B W hW S hS h _).1 hp₂
     obtain ⟨hU₃, hproper₃⟩ := (hasProperSupport_relocalizeModulesEquivalence_inverse_iffSE B W S hW
-      hS h (D.space (D.descendTest h y.T)).2
-      ((schemeSpaceFunctor B W hW).obj (D.descendTest h y.T).left).2
+      hS h (D.space (D.descendTest h y.T)).property
+      ((schemeSpaceFunctor B W hW).obj (D.descendTest h y.T).left).property
       (D.projection (D.descendTest h y.T)).hom
-      (relocalizeSpaceSE B W S hW hS h (D.space (D.descendTest h y.T))).2
+      (relocalizeSpaceSE B W S hW hS h (D.space (D.descendTest h y.T))).property
       (relocalizeSpaceSE B W S hW hS h
-        ((schemeSpaceFunctor B W hW).obj (D.descendTest h y.T).left)).2 hp₀
+        ((schemeSpaceFunctor B W hW).obj (D.descendTest h y.T).left)).property hp₀
       (D.descendModule₂ h y)).2 ⟨hU₂, hproper₂⟩
     exact ⟨hp₀, hU₃, hproper₃⟩
 

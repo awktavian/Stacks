@@ -35,17 +35,16 @@ open CategoryTheory CategoryTheory.Limits Opposite
 
 universe u
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) {Y : AlgebraicSpaces B S hS}
     (J : (SheafOfModules.unit.{u}
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))).Submodule)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS Y.obj Y.property).O))).Submodule)
     (hJ : IsCartesianOnAffineCharts J.toSheafOfModules)
-    (V : SmallEtale B S hS Y.1) [hV : IsAffine (chartScheme V)]
+    (V : SmallEtale B S hS Y.obj) [hV : IsAffine (chartScheme V)]
     [hVN : IsNoetherianRing Γ(chartScheme V, ⊤)]
-    (G : CoherentAdicSystems B S hS Y.1 Y.2 J)
+    (G : CoherentAdicSystems B S hS Y.obj Y.property J)
 
 /-- A module all of whose elements are killed by an ideal power has vanishing ideal-power
 multiple. -/
@@ -61,28 +60,30 @@ adic system on the chart's scheme.** -/
 def chartTildeSystem :
     Stacks.Coherent.CoherentAdicSystems
       (Scheme.IdealSheafData.ofIdealTop (chartSectionsIdeal B S hS Y J V)) := by
-  refine ⟨chartSectionsSystem B S hS Y.1 Y.2 G.obj V ⋙ Stacks.Coherent.affineTilde (chartScheme V),
+  refine ⟨chartSectionsSystem B S hS Y.obj Y.property G.obj V ⋙ Stacks.Coherent.affineTilde
+      (chartScheme V),
     fun n => ?_, fun n => ?_, fun n => ?_⟩
   · exact @Stacks.Coherent.affineTilde_coherent (chartScheme V) hV hVN
-      ((chartSectionsSystem B S hS Y.1 Y.2 G.obj V).obj (op n))
-      (moduleFinite_chartSectionsSystem_obj B S hS Y.1 Y.2 J G.property hV n)
+      ((chartSectionsSystem B S hS Y.obj Y.property G.obj V).obj (op n))
+      (moduleFinite_chartSectionsSystem_obj B S hS Y.obj Y.property J G.property hV n)
   · have := Stacks.Coherent.affineTilde_quasicoherent (chartScheme V)
-      ((chartSectionsSystem B S hS Y.1 Y.2 G.obj V).obj (op n))
+      ((chartSectionsSystem B S hS Y.obj Y.property G.obj V).obj (op n))
     refine @Stacks.Coherent.affine_idealPowerMultiple_eq_bot (chartScheme V) hV _ _
       ((Stacks.Coherent.affineTilde (chartScheme V)).obj
-        ((chartSectionsSystem B S hS Y.1 Y.2 G.obj V).obj (op n))) this ?_
+        ((chartSectionsSystem B S hS Y.obj Y.property G.obj V).obj (op n))) this ?_
     refine @Stacks.Coherent.affineTilde_power_annihilates (chartScheme V) hV
       (chartSectionsIdeal B S hS Y J V) (n + 1)
-      ((chartSectionsSystem B S hS Y.1 Y.2 G.obj V).obj (op n)) ?_
-    have hann := (idealPowerMultiple_eq_bot_iff B S hS Y.1 Y.2 J (n + 1) (G.obj.obj (op n))).mp
-      (G.property.2.1 n) V
+      ((chartSectionsSystem B S hS Y.obj Y.property G.obj V).obj (op n)) ?_
+    have hann :=
+      (idealPowerMultiple_eq_bot_iff B S hS Y.obj Y.property J (n + 1) (G.obj.obj (op n))).mp
+        (G.property.2.1 n) V
     exact ModuleCat.pow_smul_top_eq_bot_of_forall (R := Γ(chartScheme V, ⊤))
-      ((chartSectionsSystem B S hS Y.1 Y.2 G.obj V).obj (op n)) _ _ hann
+      ((chartSectionsSystem B S hS Y.obj Y.property G.obj V).obj (op n)) _ _ hann
   · obtain ⟨e, he⟩ := Stacks.Coherent.affineTildeQuotientIso (chartScheme V)
       (chartSectionsIdeal B S hS Y J V) (n + 1)
-      ((chartSectionsSystem B S hS Y.1 Y.2 G.obj V).map (homOfLE (Nat.le_succ n)).op)
-      (surjective_chartSectionsSystem_map B S hS Y.1 Y.2 J G.property hV n)
-      (ker_chartSectionsSystem_map_eq_pow_smul B S hS Y.1 Y.2 J G.property hJ hV n)
+      ((chartSectionsSystem B S hS Y.obj Y.property G.obj V).map (homOfLE (Nat.le_succ n)).op)
+      (surjective_chartSectionsSystem_map B S hS Y.obj Y.property J G.property hV n)
+      (ker_chartSectionsSystem_map_eq_pow_smul B S hS Y.obj Y.property J G.property hJ hV n)
     exact ⟨e, he⟩
 
 /-- **The adjoint of a morphism of inverse systems along an adjunction**, levelwise. -/
@@ -136,43 +137,48 @@ theorem _root_.CategoryTheory.Adjunction.unit_comp_map_homEquiv_symm {C D : Type
 section SchemeData
 
 variable {X : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : yoneda.relativelyRepresentable f.hom)
-    (hIcart : IsCartesianOnAffineCharts (hF := X.2)
+    (hIcart : IsCartesianOnAffineCharts (hF := X.property)
       (pullbackIdealSubsheaf B S hS f hf J).toSheafOfModules)
-    [hXloc : Fact (HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} => IsLocallyNoetherian V))]
+    [hXloc : Fact
+        (HasEtaleLocalProperty B S hS X.obj (fun V : Scheme.{u} => IsLocallyNoetherian V))]
     (hIq : (pullbackIdealSubsheaf B S hS f hf J).toSheafOfModules.IsQuasicoherentOnSite)
     [hWN : IsLocallyNoetherian (chartScheme ((smallBaseChange B S hS f hf).obj V))]
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : IsCoherent B S hS X.1 X.2 F)
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : IsCoherent B S hS X.obj X.property F)
     [hVN : IsLocallyNoetherian (chartScheme V)]
     [hgp : _root_.AlgebraicGeometry.IsProper (chartBaseChangeMorphism B S hS f hf V)]
-    [hYloc : Fact (HasEtaleLocalProperty B S hS Y.1 (fun V : Scheme.{u} => IsLocallyNoetherian V))]
+    [hYloc : Fact
+        (HasEtaleLocalProperty B S hS Y.obj (fun V : Scheme.{u} => IsLocallyNoetherian V))]
     (hJq : J.toSheafOfModules.IsQuasicoherentOnSite)
-    (hFF : IsCoherent B S hS Y.1 Y.2 ((baseChangeDirectImage B S hS f hf).obj F))
+    (hFF : IsCoherent B S hS Y.obj Y.property ((baseChangeDirectImage B S hS f hf).obj F))
 
 include hJ hV in
 /-- **The scheme-side map `α`**: the transpose along `affineTilde` of the sections over `V` of a
 morphism `α : (𝓖_n) ⟶ (f_*𝓕)^∧`, read through the base tower isomorphism. -/
-def chartTildeMap (α : G ⟶ (completionFunctor B S hS Y.1 Y.2 J hJq).obj ⟨_, hFF⟩) :
+def chartTildeMap (α : G ⟶ (completionFunctor B S hS Y.obj Y.property J hJq).obj ⟨_, hFF⟩) :
     chartTildeSystem B S hS J hJ V G ⟶
       (Stacks.Algebraization.completionFunctor (chartScheme V)
         (Scheme.IdealSheafData.ofIdealTop (chartSectionsIdeal B S hS Y J V))).obj
         (chartDirectImageCoherent B S hS f hf V F hF) :=
   ObjectProperty.homMk ((affineTildeChartGlobalSectionsAdjunction B S hS V).transposeSystem
     (Functor.whiskerRight α.hom (SheafOfModules.evaluation
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O) (op V)) ≫
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)
+          (op V)) ≫
       (completionDirectImageTowerIso B S hS f hf J hJ V F hF hJq hFF).hom))
 
 variable (β : G.obj ⋙ modulePullback B S hS f ≅
-      ((completionFunctor B S hS X.1 X.2 (pullbackIdealSubsheaf B S hS f hf J) hIq).obj
+      ((completionFunctor B S hS X.obj X.property (pullbackIdealSubsheaf B S hS f hf J) hIq).obj
         ⟨F, hF⟩).obj)
 
 /-- The sections over `V` of the maps `γ_n`, read in the global sections of the completion of the
 chart restriction. -/
 def chartGammaTower :
-    chartSectionsSystem B S hS Y.1 Y.2 G.obj V ⟶ chartCompletionTower B S hS f hf J V F hF :=
+    chartSectionsSystem B S hS Y.obj Y.property G.obj V ⟶
+      chartCompletionTower B S hS f hf J V F hF :=
   Functor.whiskerRight (directImageChartComparison B S hS f hf (pullbackIdealSubsheaf B S hS f hf J)
       hIq G.obj ⟨F, hF⟩ β)
     (SheafOfModules.evaluation
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O) (op V)) ≫
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)
+          (op V)) ≫
     (directImageCompletionTowerIso B S hS f hf J hJ hIcart hIq V F hF).hom
 
 include hJ hV in

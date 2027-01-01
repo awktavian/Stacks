@@ -88,11 +88,25 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
+/-- Pullbacks in presheaves on the big fppf site over `S` (instance search times out without
+this shortcut). -/
+local instance (priority := high) hasPullback_presheaf_RestrictionOfScalarsSectionSpaceBridge
+    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
+/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out without
+this shortcut). -/
+local instance hasPullbacks_presheaf_RestrictionOfScalarsSectionSpaceBridge
+    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
 section Bridge
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (U : BigFppfOver B S hS)
-  (Z₀ : BigFppfOver B U.left.1 U.left.2)
-  (W₀ : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u) (w₀ : W₀ ⟶ yoneda.obj Z₀)
+  (Z₀ : BigFppfOver B U.left.obj U.left.property)
+  (W₀ : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u) (w₀ : W₀ ⟶ yoneda.obj Z₀)
 
 /-- `Z_U`, the object of the big fppf site of `S` underlying an object `Z₀` of the big fppf site
 of the scheme underlying `U`. -/
@@ -118,13 +132,13 @@ noncomputable def relocalizedTotalHom :
 theorem relocalizedTotalHom_app_left {T : BigFppfOver B S hS}
     (x : ((OverShriek.relocalizePresheafFunctor U.hom).obj W₀).obj (op T)) :
     ((relocalizedTotalHom B S hS U Z₀ W₀ w₀).app (op T) x).left =
-      (w₀.app (op (Over.mk x.1.1)) x.1.2).left := rfl
+      (w₀.app (op (Over.mk x.val.1)) x.val.2).left := rfl
 
 /-! ### The fibre product of a test object with `Z_U` over `U` -/
 
 /-- `V_τ = T ×_U Z_U`, read as an object of the big fppf site of the scheme underlying `U`. -/
 noncomputable abbrev fibreObj {T : BigFppfOver B S hS} (τ : T ⟶ U) :
-    BigFppfOver B U.left.1 U.left.2 :=
+    BigFppfOver B U.left.obj U.left.property :=
   Over.mk (pullback.snd τ.left Z₀.hom ≫ Z₀.hom)
 
 /-- `V_τ`, read as an object of the big fppf site of `S`. -/
@@ -212,22 +226,22 @@ noncomputable def fibreProdIso {T : BigFppfOver B S hS} (τ : T ⟶ U) :
 
 /-- The section of `W₀` over `V_τ` determined by a section of `W₀ ⟶ Z₀` over `(T, τ)`. -/
 noncomputable def fibreSection {T : BigFppfOver B S hS} (τ : T ⟶ U)
-    (σ : SectionsOver B U.left.1 U.left.2 Z₀ (Over.mk τ.left) W₀ w₀) :
+    (σ : SectionsOver B U.left.obj U.left.property Z₀ (Over.mk τ.left) W₀ w₀) :
     W₀.obj (op (fibreObj B S hS U Z₀ τ)) :=
-  yonedaEquiv ((fibreProdIso B S hS U Z₀ τ).hom ≫ σ.1)
+  yonedaEquiv ((fibreProdIso B S hS U Z₀ τ).hom ≫ σ.val)
 
 /-- The section `fibreSection τ σ` of `W₀` lies over the second projection `V_τ ⟶ Z₀`. -/
 theorem fibreSection_spec {T : BigFppfOver B S hS} (τ : T ⟶ U)
-    (σ : SectionsOver B U.left.1 U.left.2 Z₀ (Over.mk τ.left) W₀ w₀) :
+    (σ : SectionsOver B U.left.obj U.left.property Z₀ (Over.mk τ.left) W₀ w₀) :
     w₀.app (op (fibreObj B S hS U Z₀ τ)) (fibreSection B S hS U Z₀ W₀ w₀ τ σ) =
       fibreSnd B S hS U Z₀ τ :=
-  (yonedaEquiv_comp ((fibreProdIso B S hS U Z₀ τ).hom ≫ σ.1) w₀).symm.trans (by
-    rw [Category.assoc, σ.2, fibreProdIso_hom_snd, yonedaEquiv_yoneda_map])
+  (yonedaEquiv_comp ((fibreProdIso B S hS U Z₀ τ).hom ≫ σ.val) w₀).symm.trans (by
+    rw [Category.assoc, σ.property, fibreProdIso_hom_snd, yonedaEquiv_yoneda_map])
 
 /-- **A section of `W₀ ⟶ Z₀` over `(T, τ)` is a section of `W₀` over the fibre product `V_τ`
 lying over the second projection.** -/
 noncomputable def fibreSectionsEquiv {T : BigFppfOver B S hS} (τ : T ⟶ U) :
-    SectionsOver B U.left.1 U.left.2 Z₀ (Over.mk τ.left) W₀ w₀ ≃
+    SectionsOver B U.left.obj U.left.property Z₀ (Over.mk τ.left) W₀ w₀ ≃
       {t : W₀.obj (op (fibreObj B S hS U Z₀ τ)) //
         w₀.app (op (fibreObj B S hS U Z₀ τ)) t = fibreSnd B S hS U Z₀ τ} :=
   Equiv.ofBijective
@@ -235,13 +249,13 @@ noncomputable def fibreSectionsEquiv {T : BigFppfOver B S hS} (τ : T ⟶ U) :
     (by
       constructor
       · intro σ₁ σ₂ h
-        have h1 : (fibreProdIso B S hS U Z₀ τ).hom ≫ σ₁.1 =
-            (fibreProdIso B S hS U Z₀ τ).hom ≫ σ₂.1 :=
+        have h1 : (fibreProdIso B S hS U Z₀ τ).hom ≫ σ₁.val =
+            (fibreProdIso B S hS U Z₀ τ).hom ≫ σ₂.val :=
           yonedaEquiv.injective (congrArg Subtype.val h)
-        exact Subtype.ext ((cancel_epi (fibreProdIso B S hS U Z₀ τ).hom).1 h1)
+        exact Subtype.ext ((Iso.cancel_iso_hom_left (fibreProdIso B S hS U Z₀ τ) _ _).1 h1)
       · rintro ⟨t, ht⟩
         refine ⟨⟨(fibreProdIso B S hS U Z₀ τ).inv ≫ yonedaEquiv.symm t, ?_⟩, ?_⟩
-        · refine (cancel_epi (fibreProdIso B S hS U Z₀ τ).hom).1 ?_
+        · refine (Iso.cancel_iso_hom_left (fibreProdIso B S hS U Z₀ τ) _ _).1 ?_
           rw [fibreProdIso_hom_snd, Category.assoc, Iso.hom_inv_id_assoc]
           refine yonedaEquiv.injective ?_
           rw [yonedaEquiv_comp, yonedaEquiv_yoneda_map, Equiv.apply_symm_apply, ht]
@@ -252,8 +266,8 @@ noncomputable def fibreSectionsEquiv {T : BigFppfOver B S hS} (τ : T ⟶ U) :
 
 /-- The section of `W₀` underlying `fibreSectionsEquiv τ σ` is `fibreSection τ σ`. -/
 theorem fibreSectionsEquiv_apply {T : BigFppfOver B S hS} (τ : T ⟶ U)
-    (σ : SectionsOver B U.left.1 U.left.2 Z₀ (Over.mk τ.left) W₀ w₀) :
-    (fibreSectionsEquiv B S hS U Z₀ W₀ w₀ τ σ).1 = fibreSection B S hS U Z₀ W₀ w₀ τ σ := rfl
+    (σ : SectionsOver B U.left.obj U.left.property Z₀ (Over.mk τ.left) W₀ w₀) :
+    (fibreSectionsEquiv B S hS U Z₀ W₀ w₀ τ σ).val = fibreSection B S hS U Z₀ W₀ w₀ τ σ := rfl
 
 /-- The morphism `h_{V_τ} ⟶ Λ W₀` named by a section of `W₀` over `V_τ`. -/
 noncomputable def fibreLift {T : BigFppfOver B S hS} (τ : T ⟶ U)
@@ -283,7 +297,7 @@ theorem fibreLift_comp {T : BigFppfOver B S hS} (τ : T ⟶ U)
   rw [yonedaEquiv_comp, yonedaEquiv_yoneda_map, yonedaEquiv_fibreLift]
   refine Over.OverMorphism.ext ?_
   rw [relocalizedTotalHom_app_left, fibreProj₂_left]
-  show (w₀.app (op (fibreObj B S hS U Z₀ τ)) t).left = _
+  change (w₀.app (op (fibreObj B S hS U Z₀ τ)) t).left = _
   rw [ht, fibreSnd_left]
 
 /-- **A section of `Λ W₀ ⟶ h_{Z_U}` over `V_τ` is a section of `W₀ ⟶ Z₀` over `V_τ`.** -/
@@ -295,16 +309,17 @@ noncomputable def fibreLiftEquiv {T : BigFppfOver B S hS} (τ : T ⟶ U) :
         m ≫ relocalizedTotalHom B S hS U Z₀ W₀ w₀ =
           yoneda.map (fibreProj₂ B S hS U Z₀ τ)} :=
   Equiv.ofBijective
-    (fun t => ⟨fibreLift B S hS U Z₀ W₀ τ t.1, fibreLift_comp B S hS U Z₀ W₀ w₀ τ t.1 t.2⟩)
+    (fun t =>
+        ⟨fibreLift B S hS U Z₀ W₀ τ t.val, fibreLift_comp B S hS U Z₀ W₀ w₀ τ t.val t.property⟩)
     (by
       constructor
       · intro t₁ t₂ h
         refine Subtype.ext ?_
         have h2 := congrArg yonedaEquiv (congrArg Subtype.val h)
         rw [yonedaEquiv_fibreLift, yonedaEquiv_fibreLift] at h2
-        have h3 : (⟨(fibreObj B S hS U Z₀ τ).hom, t₁.1⟩ :
+        have h3 : (⟨(fibreObj B S hS U Z₀ τ).hom, t₁.val⟩ :
               Σ χ : (fibreObj B S hS U Z₀ τ).left ⟶ U.left, W₀.obj (op (Over.mk χ))) =
-            ⟨(fibreObj B S hS U Z₀ τ).hom, t₂.1⟩ := Subtype.ext_iff.1 h2
+            ⟨(fibreObj B S hS U Z₀ τ).hom, t₂.val⟩ := Subtype.ext_iff.1 h2
         simpa using h3
       · rintro ⟨m, hm⟩
         obtain ⟨⟨⟨χ, t⟩, hχ⟩, hp⟩ :
@@ -327,7 +342,7 @@ noncomputable def fibreLiftEquiv {T : BigFppfOver B S hS} (τ : T ⟶ U) :
 theorem fibreLiftEquiv_apply {T : BigFppfOver B S hS} (τ : T ⟶ U)
     (t : {t : W₀.obj (op (fibreObj B S hS U Z₀ τ)) //
         w₀.app (op (fibreObj B S hS U Z₀ τ)) t = fibreSnd B S hS U Z₀ τ}) :
-    (fibreLiftEquiv B S hS U Z₀ W₀ w₀ τ t).1 = fibreLift B S hS U Z₀ W₀ τ t.1 := rfl
+    (fibreLiftEquiv B S hS U Z₀ W₀ w₀ τ t).val = fibreLift B S hS U Z₀ W₀ τ t.val := rfl
 
 /-- Distinct sections of `W₀` over `V_τ` give distinct morphisms `h_{V_τ} ⟶ Λ W₀`. -/
 theorem fibreLift_injective {T : BigFppfOver B S hS} (τ : T ⟶ U) :
@@ -344,9 +359,9 @@ theorem fibreLift_injective {T : BigFppfOver B S hS} (τ : T ⟶ U) :
 theorem fibreSection_injective {T : BigFppfOver B S hS} (τ : T ⟶ U) :
     Function.Injective (fibreSection B S hS U Z₀ W₀ w₀ τ) := by
   intro σ₁ σ₂ h
-  have h1 : (fibreProdIso B S hS U Z₀ τ).hom ≫ σ₁.1 =
-      (fibreProdIso B S hS U Z₀ τ).hom ≫ σ₂.1 := yonedaEquiv.injective h
-  exact Subtype.ext ((cancel_epi (fibreProdIso B S hS U Z₀ τ).hom).1 h1)
+  have h1 : (fibreProdIso B S hS U Z₀ τ).hom ≫ σ₁.val =
+      (fibreProdIso B S hS U Z₀ τ).hom ≫ σ₂.val := yonedaEquiv.injective h
+  exact Subtype.ext ((Iso.cancel_iso_hom_left (fibreProdIso B S hS U Z₀ τ) _ _).1 h1)
 
 /-! ### Functoriality of the fibre product -/
 
@@ -432,21 +447,21 @@ theorem fibreProdIso_naturality {T T' : BigFppfOver B S hS} (k : T' ⟶ T) (τ :
 /-- The section of `W₀` over `V_{k ≫ τ}` attached to the restriction of `σ` along `k` is the
 restriction along `fibreMap k τ` of the section over `V_τ` attached to `σ`. -/
 theorem fibreSection_restrict {T T' : BigFppfOver B S hS} (k : T' ⟶ T) (τ : T ⟶ U)
-    (σ : SectionsOver B U.left.1 U.left.2 Z₀ (Over.mk τ.left) W₀ w₀) :
+    (σ : SectionsOver B U.left.obj U.left.property Z₀ (Over.mk τ.left) W₀ w₀) :
     fibreSection B S hS U Z₀ W₀ w₀ (k ≫ τ)
         (SectionsOver.restrict (Over.homMk k.left rfl :
           Over.mk (k ≫ τ).left ⟶ Over.mk τ.left) σ) =
       W₀.map (fibreMap B S hS U Z₀ k τ).op (fibreSection B S hS U Z₀ W₀ w₀ τ σ) := by
   rw [show fibreSection B S hS U Z₀ W₀ w₀ τ σ =
-      yonedaEquiv ((fibreProdIso B S hS U Z₀ τ).hom ≫ σ.1) from rfl, yonedaEquiv_naturality]
-  show yonedaEquiv ((fibreProdIso B S hS U Z₀ (k ≫ τ)).hom ≫
+      yonedaEquiv ((fibreProdIso B S hS U Z₀ τ).hom ≫ σ.val) from rfl, yonedaEquiv_naturality]
+  change yonedaEquiv ((fibreProdIso B S hS U Z₀ (k ≫ τ)).hom ≫
     (prod.map (yoneda.map (Over.homMk k.left rfl :
-      Over.mk (k ≫ τ).left ⟶ Over.mk τ.left)) (𝟙 (yoneda.obj Z₀)) ≫ σ.1)) = _
+      Over.mk (k ≫ τ).left ⟶ Over.mk τ.left)) (𝟙 (yoneda.obj Z₀)) ≫ σ.val)) = _
   rw [← Category.assoc, fibreProdIso_naturality, Category.assoc]
 
 /-! ### The restriction of scalars of the relocalized data -/
 
-variable (hW₀ : IsAlgebraicSpace B U.left.1 U.left.2 W₀)
+variable (hW₀ : IsAlgebraicSpace B U.left.obj U.left.property W₀)
 
 /-- `Z_U` as an algebraic space over `S`. -/
 abbrev relocalizedBaseSpace : AlgebraicSpaces B S hS :=
@@ -473,16 +488,16 @@ noncomputable abbrev relocalizedTotalSpaceHom :
 
 /-- The second component of the pair determined by a test morphism and a section. -/
 noncomputable def relocalizedLift {T : BigFppfOver B S hS} (τ : T ⟶ U)
-    (s : (sectionSpace B U.left.1 U.left.2 Z₀ W₀ w₀).obj (op (Over.mk τ.left))) :
+    (s : (sectionSpace B U.left.obj U.left.property Z₀ W₀ w₀).obj (op (Over.mk τ.left))) :
     pullback (yoneda.map τ) (yoneda.map (relocalizedBaseHom B S hS U Z₀)) ⟶
       (OverShriek.relocalizePresheafFunctor U.hom).obj W₀ :=
   (isPullback_fibre B S hS U Z₀ τ).isoPullback.inv ≫
     fibreLift B S hS U Z₀ W₀ τ (fibreSection B S hS U Z₀ W₀ w₀ τ
-      (sectionSpaceEquiv B U.left.1 U.left.2 Z₀ (Over.mk τ.left) W₀ w₀ s))
+      (sectionSpaceEquiv B U.left.obj U.left.property Z₀ (Over.mk τ.left) W₀ w₀ s))
 
 /-- `relocalizedLift τ s` lies over the second projection `T ×_U Z_U ⟶ h_{Z_U}`. -/
 theorem relocalizedLift_comp {T : BigFppfOver B S hS} (τ : T ⟶ U)
-    (s : (sectionSpace B U.left.1 U.left.2 Z₀ W₀ w₀).obj (op (Over.mk τ.left))) :
+    (s : (sectionSpace B U.left.obj U.left.property Z₀ W₀ w₀).obj (op (Over.mk τ.left))) :
     relocalizedLift B S hS U Z₀ W₀ w₀ τ s ≫ relocalizedTotalHom B S hS U Z₀ W₀ w₀ =
       pullback.snd (yoneda.map τ) (yoneda.map (relocalizedBaseHom B S hS U Z₀)) := by
   rw [relocalizedLift, Category.assoc, fibreLift_comp B S hS U Z₀ W₀ w₀ τ _
@@ -492,7 +507,7 @@ theorem relocalizedLift_comp {T : BigFppfOver B S hS} (τ : T ⟶ U)
 /-- **The pair of Stacks 05Y9 determined by a test morphism `τ : T ⟶ U` and a section of the
 space of sections of `w₀` over `(T, τ)`.** -/
 noncomputable def relocalizedPairOf {T : BigFppfOver B S hS} (τ : T ⟶ U)
-    (s : (sectionSpace B U.left.1 U.left.2 Z₀ W₀ w₀).obj (op (Over.mk τ.left))) :
+    (s : (sectionSpace B U.left.obj U.left.property Z₀ W₀ w₀).obj (op (Over.mk τ.left))) :
     RestrictionPair B S hS (relocalizedTotalSpaceHom B S hS U Z₀ W₀ w₀ hW₀)
       (relocalizedBaseSpaceHom B S hS U Z₀) (yoneda.obj T) :=
   ⟨yoneda.map τ, relocalizedLift B S hS U Z₀ W₀ w₀ τ s,
@@ -500,32 +515,32 @@ noncomputable def relocalizedPairOf {T : BigFppfOver B S hS} (τ : T ⟶ U)
 
 /-- The base of `relocalizedPairOf τ s` is `h_τ : h_T ⟶ h_U`. -/
 @[simp] theorem relocalizedPairOf_base {T : BigFppfOver B S hS} (τ : T ⟶ U)
-    (s : (sectionSpace B U.left.1 U.left.2 Z₀ W₀ w₀).obj (op (Over.mk τ.left))) :
+    (s : (sectionSpace B U.left.obj U.left.property Z₀ W₀ w₀).obj (op (Over.mk τ.left))) :
     (relocalizedPairOf B S hS U Z₀ W₀ w₀ hW₀ τ s).base = yoneda.map τ := rfl
 
 /-- The lift of `relocalizedPairOf τ s` is `relocalizedLift τ s`. -/
 @[simp] theorem relocalizedPairOf_lift {T : BigFppfOver B S hS} (τ : T ⟶ U)
-    (s : (sectionSpace B U.left.1 U.left.2 Z₀ W₀ w₀).obj (op (Over.mk τ.left))) :
+    (s : (sectionSpace B U.left.obj U.left.property Z₀ W₀ w₀).obj (op (Over.mk τ.left))) :
     (relocalizedPairOf B S hS U Z₀ W₀ w₀ hW₀ τ s).lift =
       relocalizedLift B S hS U Z₀ W₀ w₀ τ s := rfl
 
 /-- **The family of pairs is compatible with base change.** -/
 theorem relocalizedPairOf_restrict {T T' : BigFppfOver B S hS} (k : T' ⟶ T) (τ : T ⟶ U)
-    (s : (sectionSpace B U.left.1 U.left.2 Z₀ W₀ w₀).obj (op (Over.mk τ.left))) :
+    (s : (sectionSpace B U.left.obj U.left.property Z₀ W₀ w₀).obj (op (Over.mk τ.left))) :
     relocalizedPairOf B S hS U Z₀ W₀ w₀ hW₀ (k ≫ τ)
-        ((sectionSpace B U.left.1 U.left.2 Z₀ W₀ w₀).map
+        ((sectionSpace B U.left.obj U.left.property Z₀ W₀ w₀).map
           (Over.homMk k.left rfl : Over.mk (k ≫ τ).left ⟶ Over.mk τ.left).op s) =
       RestrictionPair.restrict (yoneda.map k)
         (relocalizedPairOf B S hS U Z₀ W₀ w₀ hW₀ τ s) := by
   have hbase : yoneda.map (k ≫ τ) = yoneda.map k ≫ yoneda.map τ := yoneda.map_comp k τ
   have hA : fibreLift B S hS U Z₀ W₀ (k ≫ τ)
         (fibreSection B S hS U Z₀ W₀ w₀ (k ≫ τ)
-          (sectionSpaceEquiv B U.left.1 U.left.2 Z₀ (Over.mk (k ≫ τ).left) W₀ w₀
-            ((sectionSpace B U.left.1 U.left.2 Z₀ W₀ w₀).map
+          (sectionSpaceEquiv B U.left.obj U.left.property Z₀ (Over.mk (k ≫ τ).left) W₀ w₀
+            ((sectionSpace B U.left.obj U.left.property Z₀ W₀ w₀).map
               (Over.homMk k.left rfl : Over.mk (k ≫ τ).left ⟶ Over.mk τ.left).op s))) =
       yoneda.map (fibreMapOver B S hS U Z₀ k τ) ≫
         fibreLift B S hS U Z₀ W₀ τ (fibreSection B S hS U Z₀ W₀ w₀ τ
-          (sectionSpaceEquiv B U.left.1 U.left.2 Z₀ (Over.mk τ.left) W₀ w₀ s)) := by
+          (sectionSpaceEquiv B U.left.obj U.left.property Z₀ (Over.mk τ.left) W₀ w₀ s)) := by
     rw [sectionSpaceEquiv_restrict, fibreSection_restrict]
     refine yonedaEquiv.injective ?_
     rw [yonedaEquiv_fibreLift, ← yonedaEquiv_naturality, yonedaEquiv_fibreLift]
@@ -553,7 +568,7 @@ theorem relocalizedPairOf_restrict {T T' : BigFppfOver B S hS} (k : T' ⟶ T) (�
         Category.comp_id, pullback.congrHom_hom_snd, IsPullback.isoPullback_hom_snd,
         ← yoneda.map_comp, fibreMapOver_comp_fibreProj₂]
   have key : relocalizedLift B S hS U Z₀ W₀ w₀ (k ≫ τ)
-        ((sectionSpace B U.left.1 U.left.2 Z₀ W₀ w₀).map
+        ((sectionSpace B U.left.obj U.left.property Z₀ W₀ w₀).map
           (Over.homMk k.left rfl : Over.mk (k ≫ τ).left ⟶ Over.mk τ.left).op s) =
       φ ≫ relocalizedLift B S hS U Z₀ W₀ w₀ τ s := by
     rw [relocalizedLift, relocalizedLift, Iso.inv_comp_eq, hA, ← hμ]
@@ -564,23 +579,23 @@ theorem relocalizedPairOf_restrict {T T' : BigFppfOver B S hS} (k : T' ⟶ T) (�
 /-- The family of pairs attached to the sections of the relocalized space of sections. -/
 noncomputable def relocalizedPair (T : (BigFppfOver B S hS)ᵒᵖ)
     (v : ((OverShriek.relocalizePresheafFunctor U.hom).obj
-      (sectionSpace B U.left.1 U.left.2 Z₀ W₀ w₀)).obj T) :
+      (sectionSpace B U.left.obj U.left.property Z₀ W₀ w₀)).obj T) :
     RestrictionPair B S hS (relocalizedTotalSpaceHom B S hS U Z₀ W₀ w₀ hW₀)
       (relocalizedBaseSpaceHom B S hS U Z₀) (yoneda.obj T.unop) :=
-  relocalizedPairOf B S hS U Z₀ W₀ w₀ hW₀ (Over.homMk v.1.1 v.2 : T.unop ⟶ U) v.1.2
+  relocalizedPairOf B S hS U Z₀ W₀ w₀ hW₀ (Over.homMk v.val.1 v.property : T.unop ⟶ U) v.val.2
 
 /-- The family `relocalizedPair` is compatible with restriction along morphisms of test
 objects. -/
 theorem relocalizedPair_restrict {T T' : (BigFppfOver B S hS)ᵒᵖ} (f : T ⟶ T')
     (v : ((OverShriek.relocalizePresheafFunctor U.hom).obj
-      (sectionSpace B U.left.1 U.left.2 Z₀ W₀ w₀)).obj T) :
+      (sectionSpace B U.left.obj U.left.property Z₀ W₀ w₀)).obj T) :
     relocalizedPair B S hS U Z₀ W₀ w₀ hW₀ T'
         (((OverShriek.relocalizePresheafFunctor U.hom).obj
-          (sectionSpace B U.left.1 U.left.2 Z₀ W₀ w₀)).map f v) =
+          (sectionSpace B U.left.obj U.left.property Z₀ W₀ w₀)).map f v) =
       RestrictionPair.restrict (yoneda.map f.unop)
         (relocalizedPair B S hS U Z₀ W₀ w₀ hW₀ T v) :=
   relocalizedPairOf_restrict B S hS U Z₀ W₀ w₀ hW₀ f.unop
-    (Over.homMk v.1.1 v.2 : T.unop ⟶ U) v.1.2
+    (Over.homMk v.val.1 v.property : T.unop ⟶ U) v.val.2
 
 /-- **The pairs attached to the sections of the relocalized space of sections are exactly the
 pairs of Stacks 05Y9.** -/
@@ -600,18 +615,18 @@ theorem bijective_relocalizedPair (T : (BigFppfOver B S hS)ᵒᵖ) :
     have hl' : (isPullback_fibre B S hS U Z₀ (Over.homMk ψ₁ h₁ : T.unop ⟶ U)).isoPullback.inv ≫
           fibreLift B S hS U Z₀ W₀ (Over.homMk ψ₁ h₁ : T.unop ⟶ U)
             (fibreSection B S hS U Z₀ W₀ w₀ (Over.homMk ψ₁ h₁ : T.unop ⟶ U)
-              (sectionSpaceEquiv B U.left.1 U.left.2 Z₀ (Over.mk ψ₁) W₀ w₀ s₁)) =
+              (sectionSpaceEquiv B U.left.obj U.left.property Z₀ (Over.mk ψ₁) W₀ w₀ s₁)) =
         (isPullback_fibre B S hS U Z₀ (Over.homMk ψ₁ h₁ : T.unop ⟶ U)).isoPullback.inv ≫
           fibreLift B S hS U Z₀ W₀ (Over.homMk ψ₁ h₁ : T.unop ⟶ U)
             (fibreSection B S hS U Z₀ W₀ w₀ (Over.homMk ψ₁ h₁ : T.unop ⟶ U)
-              (sectionSpaceEquiv B U.left.1 U.left.2 Z₀ (Over.mk ψ₁) W₀ w₀ s₂)) :=
+              (sectionSpaceEquiv B U.left.obj U.left.property Z₀ (Over.mk ψ₁) W₀ w₀ s₂)) :=
       (RestrictionPair.lift_eq_of_eq h).trans (by rw [hid]; exact Category.id_comp _)
     exact Subtype.ext (congrArg (Sigma.mk ψ₁)
-      ((sectionSpaceEquiv B U.left.1 U.left.2 Z₀ (Over.mk ψ₁) W₀ w₀).injective
+      ((sectionSpaceEquiv B U.left.obj U.left.property Z₀ (Over.mk ψ₁) W₀ w₀).injective
         (fibreSection_injective B S hS U Z₀ W₀ w₀ _
           (fibreLift_injective B S hS U Z₀ W₀ _
-            ((cancel_epi (isPullback_fibre B S hS U Z₀
-              (Over.homMk ψ₁ h₁ : T.unop ⟶ U)).isoPullback.inv).1 hl')))))
+            ((Iso.cancel_iso_inv_left (isPullback_fibre B S hS U Z₀
+              (Over.homMk ψ₁ h₁ : T.unop ⟶ U)).isoPullback _ _).1 hl')))))
   · intro p
     have hb : yoneda.map (yoneda.preimage p.base) = p.base := yoneda.map_preimage p.base
     have hover : p.lift ≫ relocalizedTotalHom B S hS U Z₀ W₀ w₀ =
@@ -631,23 +646,23 @@ theorem bijective_relocalizedPair (T : (BigFppfOver B S hS)ᵒᵖ) :
       rw [Category.assoc, hlr,
         (isPullback_fibre B S hS U Z₀ (yoneda.preimage p.base)).isoPullback_hom_snd]
     refine ⟨⟨⟨(yoneda.preimage p.base).left,
-      (sectionSpaceEquiv B U.left.1 U.left.2 Z₀
+      (sectionSpaceEquiv B U.left.obj U.left.property Z₀
           (Over.mk (yoneda.preimage p.base).left) W₀ w₀).symm
         ((fibreSectionsEquiv B S hS U Z₀ W₀ w₀ (yoneda.preimage p.base)).symm
           ((fibreLiftEquiv B S hS U Z₀ W₀ w₀ (yoneda.preimage p.base)).symm ⟨_, hm⟩))⟩,
       Over.w (yoneda.preimage p.base)⟩, ?_⟩
     refine RestrictionPair.ext_of_base_eq hb ?_
-    show relocalizedLift B S hS U Z₀ W₀ w₀ (yoneda.preimage p.base) _ = _
+    change relocalizedLift B S hS U Z₀ W₀ w₀ (yoneda.preimage p.base) _ = _
     rw [relocalizedLift, Equiv.apply_symm_apply,
       show fibreSection B S hS U Z₀ W₀ w₀ (yoneda.preimage p.base)
             ((fibreSectionsEquiv B S hS U Z₀ W₀ w₀ (yoneda.preimage p.base)).symm
               ((fibreLiftEquiv B S hS U Z₀ W₀ w₀ (yoneda.preimage p.base)).symm ⟨_, hm⟩)) =
-          ((fibreLiftEquiv B S hS U Z₀ W₀ w₀ (yoneda.preimage p.base)).symm ⟨_, hm⟩).1 from
+          ((fibreLiftEquiv B S hS U Z₀ W₀ w₀ (yoneda.preimage p.base)).symm ⟨_, hm⟩).val from
         congrArg Subtype.val
           (Equiv.apply_symm_apply (fibreSectionsEquiv B S hS U Z₀ W₀ w₀
             (yoneda.preimage p.base)) _),
       show fibreLift B S hS U Z₀ W₀ (yoneda.preimage p.base)
-            ((fibreLiftEquiv B S hS U Z₀ W₀ w₀ (yoneda.preimage p.base)).symm ⟨_, hm⟩).1 =
+            ((fibreLiftEquiv B S hS U Z₀ W₀ w₀ (yoneda.preimage p.base)).symm ⟨_, hm⟩).val =
           (isPullback_fibre B S hS U Z₀ (yoneda.preimage p.base)).isoPullback.hom ≫
             (pullback.congrHom hb (rfl : yoneda.map (relocalizedBaseHom B S hS U Z₀) =
               yoneda.map (relocalizedBaseHom B S hS U Z₀))).hom ≫ p.lift from
@@ -663,7 +678,7 @@ theorem bijective_relocalizedPair (T : (BigFppfOver B S hS)ᵒᵖ) :
 pair of Stacks 05Y9, hence a point of the restriction of scalars of the relocalized data. -/
 noncomputable def relocalizeSectionSpaceHom :
     (OverShriek.relocalizePresheafFunctor U.hom).obj
-        (sectionSpace B U.left.1 U.left.2 Z₀ W₀ w₀) ⟶
+        (sectionSpace B U.left.obj U.left.property Z₀ W₀ w₀) ⟶
       (restrictionOfScalars B S hS (relocalizedTotalSpaceHom B S hS U Z₀ W₀ w₀ hW₀)
         (relocalizedBaseSpaceHom B S hS U Z₀)).presheaf :=
   restrictionOfScalarsOfPairs
@@ -676,7 +691,7 @@ noncomputable def relocalizeSectionSpaceHom :
 `relocalizedPair T v`. -/
 theorem pairEquiv_relocalizeSectionSpaceHom (T : (BigFppfOver B S hS)ᵒᵖ)
     (v : ((OverShriek.relocalizePresheafFunctor U.hom).obj
-      (sectionSpace B U.left.1 U.left.2 Z₀ W₀ w₀)).obj T) :
+      (sectionSpace B U.left.obj U.left.property Z₀ W₀ w₀)).obj T) :
     (restrictionOfScalars B S hS (relocalizedTotalSpaceHom B S hS U Z₀ W₀ w₀ hW₀)
           (relocalizedBaseSpaceHom B S hS U Z₀)).pairEquiv T.unop
         ((relocalizeSectionSpaceHom B S hS U Z₀ W₀ w₀ hW₀).app T v) =
@@ -701,7 +716,7 @@ relocalization along the structural morphism of `U` of the space of sections of 
 formed on the big fppf site of the scheme underlying `U`. -/
 noncomputable def relocalizeSectionSpaceIso :
     (OverShriek.relocalizePresheafFunctor U.hom).obj
-        (sectionSpace B U.left.1 U.left.2 Z₀ W₀ w₀) ≅
+        (sectionSpace B U.left.obj U.left.property Z₀ W₀ w₀) ≅
       (restrictionOfScalars B S hS (relocalizedTotalSpaceHom B S hS U Z₀ W₀ w₀ hW₀)
         (relocalizedBaseSpaceHom B S hS U Z₀)).presheaf :=
   asIso (relocalizeSectionSpaceHom B S hS U Z₀ W₀ w₀ hW₀)
@@ -710,16 +725,16 @@ noncomputable def relocalizeSectionSpaceIso :
 sections over `T`. -/
 theorem projection_relocalizeSectionSpaceHom (T : BigFppfOver B S hS)
     (v : ((OverShriek.relocalizePresheafFunctor U.hom).obj
-      (sectionSpace B U.left.1 U.left.2 Z₀ W₀ w₀)).obj (op T)) :
+      (sectionSpace B U.left.obj U.left.property Z₀ W₀ w₀)).obj (op T)) :
     (restrictionOfScalars B S hS (relocalizedTotalSpaceHom B S hS U Z₀ W₀ w₀ hW₀)
           (relocalizedBaseSpaceHom B S hS U Z₀)).projection.app (op T)
         ((relocalizeSectionSpaceHom B S hS U Z₀ W₀ w₀ hW₀).app (op T) v) =
       (OverShriek.relocalizeToYoneda U.hom
-        (sectionSpace B U.left.1 U.left.2 Z₀ W₀ w₀)).app (op T) v := by
+        (sectionSpace B U.left.obj U.left.property Z₀ W₀ w₀)).app (op T) v := by
   rw [(restrictionOfScalars B S hS (relocalizedTotalSpaceHom B S hS U Z₀ W₀ w₀ hW₀)
       (relocalizedBaseSpaceHom B S hS U Z₀)).projection_pairEquiv T _,
     pairEquiv_relocalizeSectionSpaceHom]
-  show yonedaEquiv (yoneda.map (Over.homMk v.1.1 v.2 : T ⟶ U)) = _
+  change yonedaEquiv (yoneda.map (Over.homMk v.val.1 v.property : T ⟶ U)) = _
   rw [yonedaEquiv_yoneda_map]
   rfl
 
@@ -729,7 +744,7 @@ theorem relocalizeSectionSpaceHom_comp_projection :
     relocalizeSectionSpaceHom B S hS U Z₀ W₀ w₀ hW₀ ≫
         (restrictionOfScalars B S hS (relocalizedTotalSpaceHom B S hS U Z₀ W₀ w₀ hW₀)
           (relocalizedBaseSpaceHom B S hS U Z₀)).projection =
-      OverShriek.relocalizeToYoneda U.hom (sectionSpace B U.left.1 U.left.2 Z₀ W₀ w₀) :=
+      OverShriek.relocalizeToYoneda U.hom (sectionSpace B U.left.obj U.left.property Z₀ W₀ w₀) :=
   NatTrans.ext (funext fun T => ConcreteCategory.hom_ext _ _ fun v =>
     projection_relocalizeSectionSpaceHom B S hS U Z₀ W₀ w₀ hW₀ T.unop v)
 
@@ -737,8 +752,8 @@ theorem relocalizeSectionSpaceHom_comp_projection :
 algebraic space over `U.left.1`, then the restriction of scalars of the relocalized data is an
 algebraic space over `S`. -/
 theorem isAlgebraicSpace_restrictionOfScalars_relocalize
-    (hss : IsAlgebraicSpace B U.left.1 U.left.2
-      (sectionSpace B U.left.1 U.left.2 Z₀ W₀ w₀)) :
+    (hss : IsAlgebraicSpace B U.left.obj U.left.property
+      (sectionSpace B U.left.obj U.left.property Z₀ W₀ w₀)) :
     IsAlgebraicSpace B S hS
       (restrictionOfScalars B S hS (relocalizedTotalSpaceHom B S hS U Z₀ W₀ w₀ hW₀)
         (relocalizedBaseSpaceHom B S hS U Z₀)).presheaf :=
@@ -750,16 +765,16 @@ theorem isAlgebraicSpace_restrictionOfScalars_relocalize
 of `w₀` is an algebraic space étale over `U.left.1`, then the projection of the restriction of
 scalars of the relocalized data to `h_U` is étale. -/
 theorem isEtale_projection_restrictionOfScalars_relocalize
-    (hss : IsAlgebraicSpace B U.left.1 U.left.2
-      (sectionSpace B U.left.1 U.left.2 Z₀ W₀ w₀))
-    (hsset : IsEtale B U.left.1 U.left.2
-      (terminal.from (sectionSpace B U.left.1 U.left.2 Z₀ W₀ w₀))) :
+    (hss : IsAlgebraicSpace B U.left.obj U.left.property
+      (sectionSpace B U.left.obj U.left.property Z₀ W₀ w₀))
+    (hsset : IsEtale B U.left.obj U.left.property
+      (terminal.from (sectionSpace B U.left.obj U.left.property Z₀ W₀ w₀))) :
     IsEtale B S hS
       (restrictionOfScalars B S hS (relocalizedTotalSpaceHom B S hS U Z₀ W₀ w₀ hW₀)
         (relocalizedBaseSpaceHom B S hS U Z₀)).projection := by
   have h1 : IsEtale B S hS
-      (OverShriek.relocalizeToYoneda U.hom (sectionSpace B U.left.1 U.left.2 Z₀ W₀ w₀)) :=
-    isEtale_relocalizeToYoneda B U.left.1 S U.left.2 hS U.hom hss hsset
+      (OverShriek.relocalizeToYoneda U.hom (sectionSpace B U.left.obj U.left.property Z₀ W₀ w₀)) :=
+    isEtale_relocalizeToYoneda B U.left.obj S U.left.property hS U.hom hss hsset
   rw [← relocalizeSectionSpaceHom_comp_projection B S hS U Z₀ W₀ w₀ hW₀] at h1
   exact IsEtale.of_iso_comp (relocalizeSectionSpaceIso B S hS U Z₀ W₀ w₀ hW₀) h1
 

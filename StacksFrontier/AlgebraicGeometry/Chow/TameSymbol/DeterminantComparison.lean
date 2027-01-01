@@ -53,7 +53,7 @@ fraction field it is `length_A(A / aA)`, which is the exponent of a uniformizer 
 theorem ordInt_regularFractionUnit (a : nonZeroDivisors A) :
     ordInt A ((regularFractionUnit (Q := K) a : Kˣ) : K)
         (regularFractionUnit (Q := K) a).ne_zero = (dvrOrd a : ℤ) :=
-  ordInt_algebraMap_eq_ord A (a : A) (mem_nonZeroDivisors_iff_ne_zero.mp a.2) _
+  ordInt_algebraMap_eq_ord A (a : A) (mem_nonZeroDivisors_iff_ne_zero.mp a.property) _
 
 /-- The image of a uniformizer in the fraction field is nonzero. -/
 theorem algebraMap_ne_zero_of_irreducible {ϖ : A} (hϖ : Irreducible ϖ) :
@@ -143,7 +143,7 @@ theorem dvrTameSymbol_eq_tameSymbol (hdim : ringKrullDim A = 1) {ϖ : A}
     apply Additive.ofMul.injective
     simp only [ofMul_mul, ofMul_inv]
     abel
-  show _ = T.toFun f g
+  change _ = T.toFun f g
   rw [expand, hval a c, hval a d, hval b c, hval b d, dvrTameSymbol,
     (dvrRegularTameSymbol hϖ).extend_eq K a b c d hf hg]
 

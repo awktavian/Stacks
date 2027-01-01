@@ -147,19 +147,19 @@ private noncomputable def pairGroupoid {S : Scheme.{u}} (U : Over S) :
   target_comp := by simp
   left_identity := by
     intros
-    apply prod.hom_ext <;> simp [pullback.lift_fst_assoc, pullback.lift_snd_assoc]
+    apply prod.hom_ext <;> simp
   right_identity := by
     intros
-    apply prod.hom_ext <;> simp [pullback.lift_fst_assoc, pullback.lift_snd_assoc]
+    apply prod.hom_ext <;> simp
   left_inverse := by
     intros
-    apply prod.hom_ext <;> simp [pullback.lift_fst_assoc, pullback.lift_snd_assoc]
+    apply prod.hom_ext <;> simp
   right_inverse := by
     intros
-    apply prod.hom_ext <;> simp [pullback.lift_fst_assoc, pullback.lift_snd_assoc]
+    apply prod.hom_ext <;> simp
   assoc := by
     intros
-    apply prod.hom_ext <;> simp [pullback.lift_fst_assoc, pullback.lift_snd_assoc]
+    apply prod.hom_ext <;> simp
 
 /-- The relation of a groupoid over a field has closed image as soon as that image is
 locally closed. -/
@@ -181,8 +181,7 @@ private theorem isClosed_range_groupoid_relation
         intros
         dsimp only [pairGroupoid, GroupoidScheme.compose]
         apply prod.hom_ext <;>
-          simp [G.target_comp, G.source_comp, pullback.lift_fst_assoc,
-            pullback.lift_snd_assoc] }
+          simp [G.target_comp, G.source_comp] }
   exact isClosed_range_mapArrows_of_isLocallyClosed (k := k) F rfl hfield rfl h
 
 /-- An immersed equivalence relation on the spectrum of a field is a closed immersion. -/
@@ -217,13 +216,13 @@ private theorem isOpenImmersion_of_mono_to_coproduct_fields
     IsOpenImmersion f := by
   obtain ⟨J, e, he⟩ := exists_iso_coproduct_spec_of_mono k f
   have : IsOpenImmersion (Sigma.desc
-      (fun j : J ↦ Sigma.ι (fun i ↦ Spec (.of (k i))) j.1)) := by
+      (fun j : J ↦ Sigma.ι (fun i ↦ Spec (.of (k i))) j.val)) := by
     apply isOpenImmersion_sigmaDesc
     intro i j hij
     change Disjoint _ _
     rw [Set.disjoint_left]
     rintro z ⟨a, rfl⟩ ⟨b, hab⟩
-    have heq := (sigmaι_eq_iff (fun i ↦ Spec (.of (k i))) j.1 i.1 b a).mp hab
+    have heq := (sigmaι_eq_iff (fun i ↦ Spec (.of (k i))) j.val i.val b a).mp hab
     exact hij (Subtype.ext (congrArg Sigma.fst heq).symm)
   rw [← he]
   infer_instance
@@ -468,9 +467,9 @@ private theorem finite_etale_field_of_immersed_relation
     let b : Spec (.of (L ⊗[k] M)) ⟶ R :=
       pullback.lift (b₁ ≫ d i) (b₂ ≫ d l) (by simpa only [Category.assoc] using hb) ≫ c
     have hbs : b ≫ s = b₁ ≫ d i ≫ a := by
-      simp [b, Category.assoc, hcs, pullback.lift_fst_assoc]
+      simp [b, Category.assoc, hcs]
     have hbt : b ≫ t = b₂ ≫ d l ≫ a := by
-      simp [b, Category.assoc, hct, pullback.lift_snd_assoc]
+      simp [b, Category.assoc, hct]
     have hbj : b ≫ j = Spec.map
         (CommRingCat.ofHom (Space.Decent.residuePairMap A k p i l)) := by
       apply (cancel_mono (tensorProductIsoProd A A).hom).mp
@@ -561,6 +560,24 @@ namespace Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 attribute [local instance] AlgebraicGeometry.preservesPullbacks_bigFppfOverToScheme
+
+/-- Discrete limits of presheaves on the big fppf site (instance search times out without
+this shortcut). -/
+private instance (priority := high) hasLimitsOfShape_discrete_presheaf_locallySeparated
+    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (J : Type) :
+    HasLimitsOfShape (Discrete J) ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+private instance hasPullbacks_presheaf_locallySeparated
+    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+private instance (priority := high) hasPullback_presheaf_locallySeparated
+    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
 
 section Site
 
@@ -722,7 +739,7 @@ private theorem exists_monomorphic_chart_representative
   have : _root_.AlgebraicGeometry.IsAffineHom (T.fromSpecResidueField z) :=
     ⟨fun _ _ => IsAffineOpen.of_subsingleton (fun _ _ _ _ => Subsingleton.elim _ _)⟩
   have hK : B.Contains (Spec (T.residueField z)) :=
-    (Scheme.size_le_of_mono_quasiCompact (T.fromSpecResidueField z)).trans_lt U.left.2
+    (Scheme.size_le_of_mono_quasiCompact (T.fromSpecResidueField z)).trans_lt U.left.property
   let kobj := B.obj hK
   let i : kobj ⟶ U.left := B.inclusion.preimage (T.fromSpecResidueField z)
   let q : FieldValuedPoint B S hS (yoneda.obj U) :=

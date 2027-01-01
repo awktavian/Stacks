@@ -148,7 +148,7 @@ variable {S : SimplicialSiteSituation.{u}} {D : Cat.{u, u}} {K : GrothendieckTop
 being small there. -/
 local instance hasWeakSheafifyTotalAugmentationCartesian :
     HasWeakSheafify S.totalTopology AddCommGrpCat.{u} :=
-  (GrothendieckTopology.hasSheafify_addCommGrpCat.{u, u, u} S.totalTopology).1
+  (GrothendieckTopology.hasSheafify_addCommGrpCat.{u, u, u} S.totalTopology).isRightAdjoint
 
 /-- On the total site at the site universe, the maps inverted by sheafification of abelian
 sheaves are exactly the locally bijective ones. -/

@@ -52,7 +52,6 @@ universe u
 
 namespace Stacks.AlgebraicGeometry.ReflexiveModules
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 variable {X : Scheme.{u}} {M L : X.Modules}
 

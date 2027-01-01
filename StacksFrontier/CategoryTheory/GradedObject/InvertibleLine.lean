@@ -90,7 +90,7 @@ def concentratedDecomposition (n : ℤ) : Decomposition (concentratedGrading (R 
     · subst hp
       simp only [toConcentrated, LinearMap.coe_comp, Function.comp_apply, DirectSum.lof_eq_of]
       congr 1
-    · obtain rfl : z = 0 := Subtype.ext (eq_zero_of_mem_concentratedGrading M hp z.2)
+    · obtain rfl : z = 0 := Subtype.ext (eq_zero_of_mem_concentratedGrading M hp z.property)
       simp
 
 end Concentrated
@@ -102,8 +102,8 @@ variable {R : Type w} [CommRing R]
 /-- The graded module concentrated in degree `n` has no nonzero element in degree `p ≠ n`. -/
 theorem subsingleton_concentratedGrading (M : Type w) [AddCommGroup M] [Module R M] {n p : ℤ}
     (h : p ≠ n) : Subsingleton (concentratedGrading (R := R) M n p) :=
-  ⟨fun x y ↦ Subtype.ext ((eq_zero_of_mem_concentratedGrading M h x.2).trans
-    (eq_zero_of_mem_concentratedGrading M h y.2).symm)⟩
+  ⟨fun x y ↦ Subtype.ext ((eq_zero_of_mem_concentratedGrading M h x.property).trans
+    (eq_zero_of_mem_concentratedGrading M h y.property).symm)⟩
 
 /-- **A graded module zero outside degree `n` is `Vⁿ` concentrated in degree `n`.** -/
 def isoGradedModuleConcentrated (V : GradedObject ℤ (ModuleCat.{w} R)) (n : ℤ)

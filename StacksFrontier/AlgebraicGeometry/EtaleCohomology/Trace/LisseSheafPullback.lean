@@ -38,8 +38,8 @@ attribute [local instance] discreteForget₂AddCommGrpCat
 
 namespace Stacks.EtaleCohomology
 
-variable (B : BigEtaleSite.{u}) {X Y : B.Scheme} [ConnectedSpace X.1] [ConnectedSpace Y.1]
-  (f : Y ⟶ X) (y : GeometricPoint Y.1) (Λ : Type) [CommRing Λ] [Finite Λ]
+variable (B : BigEtaleSite.{u}) {X Y : B.Scheme} [ConnectedSpace X.obj] [ConnectedSpace Y.obj]
+  (f : Y ⟶ X) (y : GeometricPoint Y.obj) (Λ : Type) [CommRing Λ] [Finite Λ]
 
 /-- The inverse image on Mathlib's small étale site, used by Tag 0DV6, is isomorphic to
 `etaleModuleInverseImage`: both are left adjoint to the direct image. -/
@@ -50,7 +50,8 @@ def etaleSiteSheafPullbackModuleIso :
 
 /-- **Tag 0DV6 for lisse sheaves**: `f⁻¹ ℱ_P ≅ ℱ_{P|_{π₁(Y, ȳ)}}`. -/
 theorem nonempty_etaleModuleInverseImage_lisseEtaleSheaf_iso
-    (P : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 (y.map f.hom))) :
+    (P : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ
+        (EtaleFundamentalGroup X.obj (y.map f.hom))) :
     Nonempty ((etaleModuleInverseImage.{u, 0} Λ f.hom).obj
         ((lisseEtaleSheaf B X (y.map f.hom) Λ).obj P) ≅
       (lisseEtaleSheaf B Y y Λ).obj

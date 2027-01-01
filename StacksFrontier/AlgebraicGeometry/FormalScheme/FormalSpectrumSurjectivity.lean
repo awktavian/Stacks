@@ -98,10 +98,10 @@ traces on the open primes of the basic opens of `Spec A`, which form a basis the
 theorem isBasis_spfBasicOpen : Opens.IsBasis (Set.range (spfBasicOpen A)) := by
   rw [Opens.isBasis_iff_nbhd]
   intro U x hx
-  obtain ⟨W, hWopen, hWU⟩ := isOpen_induced_iff.1 U.2
+  obtain ⟨W, hWopen, hWU⟩ := isOpen_induced_iff.1 U.is_open'
   obtain ⟨s, ⟨f, rfl⟩, hxs, hsW⟩ :=
     PrimeSpectrum.isTopologicalBasis_basic_opens.exists_subset_of_mem_open
-      (show x.1 ∈ W from hWU.symm.subset hx) hWopen
+      (show x.val ∈ W from hWU.symm.subset hx) hWopen
   exact ⟨spfBasicOpen A f, ⟨f, rfl⟩, hxs, fun y hy => hWU.subset (hsW hy)⟩
 
 /-! ### The residue of a section over a basic open -/
@@ -116,7 +116,7 @@ point of this name is to spell its target as the ring of sections of `𝒪_I`, w
 noncomputable def spfAwayResidueOn (I : SpfIndex A P) (f : A) :
     ((spfPresheafOn A P).obj (op (spfBasicOpen A f))).α →+*
       (spfComponentOn A I).obj (op (spfBasicOpen A f)) :=
-  ((spfProjectionOn A I).app (op (spfBasicOpen A f))).1
+  ((spfProjectionOn A I).app (op (spfBasicOpen A f))).val
 
 /-- The residue of a section of `𝒪_{Spf A}` over the basic open `D(f) ∩ Spf A` in the sections of
 the term `𝒪_I` of the inverse system there: the projection of `𝒪_{Spf A} = lim 𝒪_λ` onto `𝒪_I`,
@@ -135,22 +135,22 @@ The ideals-of-definition case of `spfAwayResidueOn`. -/
 /-- The residue over a basic open is the projection of `𝒪_{Spf A}` onto the term `𝒪_I`. -/
 theorem spfAwayResidueOn_apply (I : SpfIndex A P) (f : A)
     (s : ((spfPresheafOn A P).obj (op (spfBasicOpen A f))).α) :
-    spfAwayResidueOn A I f s = ((spfProjectionOn A I).app (op (spfBasicOpen A f))).1 s := rfl
+    spfAwayResidueOn A I f s = ((spfProjectionOn A I).app (op (spfBasicOpen A f))).val s := rfl
 
 /-- The residue over a basic open is the projection of `𝒪_{Spf A}` onto the term `𝒪_I`.
 
 The ideals-of-definition case of `spfAwayResidueOn_apply`. -/
 theorem spfAwayResidue_apply (I : IdealsOfDefinition A) (f : A)
     (s : ((spfPresheaf A).obj (op (spfBasicOpen A f))).α) :
-    spfAwayResidue A I f s = ((spfProjection A I).app (op (spfBasicOpen A f))).1 s :=
+    spfAwayResidue A I f s = ((spfProjection A I).app (op (spfBasicOpen A f))).val s :=
   spfAwayResidueOn_apply (A := A) (P := IsIdealOfDefinition) (I := I) (f := f) (s := s)
 
 /-- A morphism of functors into `TopCommRingCat` commutes with the maps of the functors,
 elementwise. -/
 private theorem app_map_apply {C : Type*} [Category C] {F G : C ⥤ TopCommRingCat.{u}} (d : F ⟶ G)
     {X Y : C} (i : X ⟶ Y) (t : (F.obj X).α) :
-    (d.app Y).1 ((F.map i).1 t) = (G.map i).1 ((d.app X).1 t) :=
-  congrArg (fun k : F.obj X ⟶ G.obj Y => k.1 t) (d.naturality i)
+    (d.app Y).val ((F.map i).val t) = (G.map i).val ((d.app X).val t) :=
+  congrArg (fun k : F.obj X ⟶ G.obj Y => k.val t) (d.naturality i)
 
 /-- The residue over `D(f) ∩ Spf A` of the restriction of the global section attached to `c : A`
 is the image of `c` in `A/I` read into `(A/I)_f`.
@@ -160,19 +160,19 @@ onto the term `𝒪_I` is the component `A → A/I ≅ Γ(Spec (A/I), 𝒪)`, an
 coming from `A/I` to a smaller open leaves it coming from `A/I`. -/
 theorem spfAwayResidueOn_restrict_spfGammaHomOn (I : SpfIndex A P) (f c : A) :
     spfAwayResidueOn A I f
-        (((spfPresheafOn A P).map (homOfLE (le_top : spfBasicOpen A f ≤ ⊤)).op).1
-          ((spfGammaHomOn A P).1 c))
-      = algebraMap (A ⧸ I.1) ((spfComponentOn A I).obj (op (spfBasicOpen A f)))
-          (Ideal.Quotient.mk I.1 c) := by
+        (((spfPresheafOn A P).map (homOfLE (le_top : spfBasicOpen A f ≤ ⊤)).op).val
+          ((spfGammaHomOn A P).val c))
+      = algebraMap (A ⧸ I.val) ((spfComponentOn A I).obj (op (spfBasicOpen A f)))
+          (Ideal.Quotient.mk I.val c) := by
   have hnat := app_map_apply (spfProjectionOn A I) (homOfLE (le_top : spfBasicOpen A f ≤ ⊤)).op
-    ((spfGammaHomOn A P).1 c)
-  have hcomp : ((spfProjectionOn A I).app (op ⊤)).1 ((spfGammaHomOn A P).1 c)
+    ((spfGammaHomOn A P).val c)
+  have hcomp : ((spfProjectionOn A I).app (op ⊤)).val ((spfGammaHomOn A P).val c)
       = (spfGammaComponentHomOn A I).hom c :=
     congrArg
-      (fun k : TopCommRingCat.of A ⟶ (pseudoDiscrete (spfComponentOn A I)).obj (op ⊤) => k.1 c)
+      (fun k : TopCommRingCat.of A ⟶ (pseudoDiscrete (spfComponentOn A I)).obj (op ⊤) => k.val c)
       (spfGammaHomOn_comp_spfProjection_app_top A I)
   refine hnat.trans ((congrArg ((pseudoDiscrete (spfComponentOn A I)).map
-    (homOfLE (le_top : spfBasicOpen A f ≤ ⊤)).op).1 hcomp).trans ?_)
+    (homOfLE (le_top : spfBasicOpen A f ≤ ⊤)).op).val hcomp).trans ?_)
   rfl
 
 /-- The residue over `D(f) ∩ Spf A` of the restriction of the global section attached to `c : A`
@@ -185,10 +185,10 @@ coming from `A/I` to a smaller open leaves it coming from `A/I`.
 The ideals-of-definition case of `spfAwayResidueOn_restrict_spfGammaHomOn`. -/
 theorem spfAwayResidue_restrict_spfGammaHom (I : IdealsOfDefinition A) (f c : A) :
     spfAwayResidue A I f
-        (((spfPresheaf A).map (homOfLE (le_top : spfBasicOpen A f ≤ ⊤)).op).1
-          ((spfGammaHom A).1 c))
-      = algebraMap (A ⧸ I.1) ((spfComponent A I).obj (op (spfBasicOpen A f)))
-          (Ideal.Quotient.mk I.1 c) :=
+        (((spfPresheaf A).map (homOfLE (le_top : spfBasicOpen A f ≤ ⊤)).op).val
+          ((spfGammaHom A).val c))
+      = algebraMap (A ⧸ I.val) ((spfComponent A I).obj (op (spfBasicOpen A f)))
+          (Ideal.Quotient.mk I.val c) :=
   spfAwayResidueOn_restrict_spfGammaHomOn (A := A) (P := IsIdealOfDefinition) (I := I) (f := f)
     (c := c)
 
@@ -197,15 +197,15 @@ invertible: its residue in each term `𝒪_I` of the inverse system is the image
 localization `(A/I)_f`, which is a unit there, and a section of a limit of topological rings
 whose components are all units is a unit. -/
 theorem isUnit_restrict_spfGammaHomOn_self (f : A) :
-    IsUnit (((spfPresheafOn A P).map (homOfLE (le_top : spfBasicOpen A f ≤ ⊤)).op).1
-      ((spfGammaHomOn A P).1 f)) := by
+    IsUnit (((spfPresheafOn A P).map (homOfLE (le_top : spfBasicOpen A f ≤ ⊤)).op).val
+      ((spfGammaHomOn A P).val f)) := by
   refine TopCommRingCat.isUnit_of_isLimit
     (spfObjIsLimitOn A P (spfBasicOpen A f)) _ fun I => ?_
   have hunit : IsUnit (spfAwayResidueOn A I f
-      (((spfPresheafOn A P).map (homOfLE (le_top : spfBasicOpen A f ≤ ⊤)).op).1
-        ((spfGammaHomOn A P).1 f))) := by
+      (((spfPresheafOn A P).map (homOfLE (le_top : spfBasicOpen A f ≤ ⊤)).op).val
+        ((spfGammaHomOn A P).val f))) := by
     rw [spfAwayResidueOn_restrict_spfGammaHomOn A I f f]
-    exact IsLocalization.map_units _ ⟨Ideal.Quotient.mk I.1 f, Submonoid.mem_powers _⟩
+    exact IsLocalization.map_units _ ⟨Ideal.Quotient.mk I.val f, Submonoid.mem_powers _⟩
   exact hunit
 
 /-- The restriction to `D(f) ∩ Spf A` of the global section of `𝒪_{Spf A}` attached to `f` is
@@ -215,8 +215,8 @@ whose components are all units is a unit.
 
 The ideals-of-definition case of `isUnit_restrict_spfGammaHomOn_self`. -/
 theorem isUnit_restrict_spfGammaHom_self (f : A) :
-    IsUnit (((spfPresheaf A).map (homOfLE (le_top : spfBasicOpen A f ≤ ⊤)).op).1
-      ((spfGammaHom A).1 f)) :=
+    IsUnit (((spfPresheaf A).map (homOfLE (le_top : spfBasicOpen A f ≤ ⊤)).op).val
+      ((spfGammaHom A).val f)) :=
   isUnit_restrict_spfGammaHomOn_self (A := A) (P := IsIdealOfDefinition) (f := f)
 
 /-! ### Sections over a basic open are generated by the global sections -/
@@ -238,8 +238,8 @@ theorem spfPresheafOn_spfBasicOpen_hom_ext {T : TopCommRingCat.{u}} [DiscreteTop
     (I₀ : SpfIndex A P) (a : A)
     {u v : (spfPresheafOn A P).obj (op (spfBasicOpen A a)) ⟶ T}
     (h : ∀ t : ((spfPresheafOn A P).obj (op ⊤)).α,
-      u.1 (((spfPresheafOn A P).map (homOfLE (le_top : spfBasicOpen A a ≤ ⊤)).op).1 t)
-        = v.1 (((spfPresheafOn A P).map (homOfLE (le_top : spfBasicOpen A a ≤ ⊤)).op).1 t)) :
+      u.val (((spfPresheafOn A P).map (homOfLE (le_top : spfBasicOpen A a ≤ ⊤)).op).val t)
+        = v.val (((spfPresheafOn A P).map (homOfLE (le_top : spfBasicOpen A a ≤ ⊤)).op).val t)) :
     u = v := by
   classical
   obtain ⟨I, hker⟩ := exists_spfIndex_forall_app_eq_zero A I₀
@@ -248,24 +248,24 @@ theorem spfPresheafOn_spfBasicOpen_hom_ext {T : TopCommRingCat.{u}} [DiscreteTop
       (isWeaklyPreAdmissible_of_spfIndex A I₀) a)
     (fun _ => T) (fun i => cond i u v)
   refine Subtype.ext (RingHom.ext fun s => ?_)
-  obtain ⟨p, hp⟩ := IsLocalization.surj (M := Submonoid.powers (Ideal.Quotient.mk I.1 a))
+  obtain ⟨p, hp⟩ := IsLocalization.surj (M := Submonoid.powers (Ideal.Quotient.mk I.val a))
     (spfAwayResidueOn A I a s)
-  obtain ⟨n, hn⟩ := p.2.2
-  obtain ⟨x, hx⟩ := Ideal.Quotient.mk_surjective (I := I.1) p.1
-  set ea := ((spfPresheafOn A P).map (homOfLE (le_top : spfBasicOpen A a ≤ ⊤)).op).1
-    ((spfGammaHomOn A P).1 a) with hea
-  set ex := ((spfPresheafOn A P).map (homOfLE (le_top : spfBasicOpen A a ≤ ⊤)).op).1
-    ((spfGammaHomOn A P).1 x) with hex
+  obtain ⟨n, hn⟩ := p.2.property
+  obtain ⟨x, hx⟩ := Ideal.Quotient.mk_surjective (I := I.val) p.1
+  set ea := ((spfPresheafOn A P).map (homOfLE (le_top : spfBasicOpen A a ≤ ⊤)).op).val
+    ((spfGammaHomOn A P).val a) with hea
+  set ex := ((spfPresheafOn A P).map (homOfLE (le_top : spfBasicOpen A a ≤ ⊤)).op).val
+    ((spfGammaHomOn A P).val x) with hex
   have hzero : spfAwayResidueOn A I a (ea ^ n * s - ex) = 0 := by
     rw [map_sub, map_mul, map_pow, hea, hex, spfAwayResidueOn_restrict_spfGammaHomOn A I a a,
       spfAwayResidueOn_restrict_spfGammaHomOn A I a x, hx, ← map_pow,
-      show (Ideal.Quotient.mk I.1 a) ^ n = (p.2 : A ⧸ I.1) from hn, mul_comm, hp, sub_self]
+      show (Ideal.Quotient.mk I.val a) ^ n = (p.2 : A ⧸ I.val) from hn, mul_comm, hp, sub_self]
   have hu := hker true _ hzero
   have hv := hker false _ hzero
   simp only [Bool.cond_true, Bool.cond_false, map_sub, map_mul, map_pow, sub_eq_zero] at hu hv
-  have hua : u.1 ea = v.1 ea := h ((spfGammaHomOn A P).1 a)
-  have hux : u.1 ex = v.1 ex := h ((spfGammaHomOn A P).1 x)
-  have hunit : IsUnit (u.1 ea) := RingHom.isUnit_map _ (isUnit_restrict_spfGammaHomOn_self A a)
+  have hua : u.val ea = v.val ea := h ((spfGammaHomOn A P).val a)
+  have hux : u.val ex = v.val ex := h ((spfGammaHomOn A P).val x)
+  have hunit : IsUnit (u.val ea) := RingHom.isUnit_map _ (isUnit_restrict_spfGammaHomOn_self A a)
   refine (hunit.pow n).mul_left_cancel ?_
   rw [hu, hux, ← hv, hua]
 
@@ -288,8 +288,8 @@ theorem spfPresheaf_spfBasicOpen_hom_ext {T : TopCommRingCat.{u}} [DiscreteTopol
     (hA : IsPreAdmissible A) (a : A)
     {u v : (spfPresheaf A).obj (op (spfBasicOpen A a)) ⟶ T}
     (h : ∀ t : ((spfPresheaf A).obj (op ⊤)).α,
-      u.1 (((spfPresheaf A).map (homOfLE (le_top : spfBasicOpen A a ≤ ⊤)).op).1 t)
-        = v.1 (((spfPresheaf A).map (homOfLE (le_top : spfBasicOpen A a ≤ ⊤)).op).1 t)) :
+      u.val (((spfPresheaf A).map (homOfLE (le_top : spfBasicOpen A a ≤ ⊤)).op).val t)
+        = v.val (((spfPresheaf A).map (homOfLE (le_top : spfBasicOpen A a ≤ ⊤)).op).val t)) :
     u = v :=
   spfPresheafOn_spfBasicOpen_hom_ext (A := A) (P := IsIdealOfDefinition) (T := T)
     (I₀ := preAdmissibleSpfIndex A hA) (a := a) (u := u) (v := v) (h := h)
@@ -328,10 +328,10 @@ theorem spfPresheaf_pushforward_hom_ext (hA : IsPreAdmissible A) (hB : IsPreAdmi
       (op ((Opens.map b).obj (spfBasicOpen A a)))).α :=
     isPseudoDiscrete_pseudoDiscrete (spfComponentOn B J) _ (hb a)
   refine spfPresheafOn_spfBasicOpen_hom_ext A ⟨hA.choose, hA.choose_spec⟩ a fun t => ?_
-  show ((spfProjectionOn B J).app (op ((Opens.map b).obj (spfBasicOpen A a)))).1
-      ((c.app (op (spfBasicOpen A a))).1 _)
-    = ((spfProjectionOn B J).app (op ((Opens.map b).obj (spfBasicOpen A a)))).1
-      ((c'.app (op (spfBasicOpen A a))).1 _)
+  change ((spfProjectionOn B J).app (op ((Opens.map b).obj (spfBasicOpen A a)))).val
+      ((c.app (op (spfBasicOpen A a))).val _)
+    = ((spfProjectionOn B J).app (op ((Opens.map b).obj (spfBasicOpen A a)))).val
+      ((c'.app (op (spfBasicOpen A a))).val _)
   rw [app_map_apply c, app_map_apply c', hΓ]
 
 omit [IsTopologicalRing A] [IsTopologicalRing B] in

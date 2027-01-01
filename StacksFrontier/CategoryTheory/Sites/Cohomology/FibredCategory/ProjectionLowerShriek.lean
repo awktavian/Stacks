@@ -77,6 +77,9 @@ sheafification; `abelianLowerShriekIsoConstruction` compares the two.
 * [Stacks Project, Tag 06NW](https://stacks.math.columbia.edu/tag/06NW)
 -/
 
+attribute [local instance] Stacks.Sites.FibredCategory.FibredCategorySituation.isCocontinuous
+attribute [local instance] Stacks.Sites.FibredCategory.FibredCategorySituation.isContinuous
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -91,25 +94,29 @@ variable (s : FibredCategorySituation.{uD, vD, uC, vC, w})
 
 /-- Abelian sheaves for the inherited topology on the total category can be sheafified in the
 universe in which the morphism of topoi `π` is formed. -/
-instance hasSheafifyTopology :
+theorem hasSheafifyTopology :
     HasSheafify s.topology AddCommGrpCat.{max w uD vD uC vC} :=
   hasSheafify_addCommGrpCat.{uC, vC, max w uD vD uC vC} s.topology
 
+attribute [local instance] Stacks.Sites.FibredCategory.FibredCategorySituation.hasSheafifyTopology
+
 /-- Abelian sheaves on the base site can be sheafified in the universe in which the morphism of
 topoi `π` is formed. -/
-instance hasSheafifyBaseTopology :
+theorem hasSheafifyBaseTopology :
     HasSheafify s.base.J AddCommGrpCat.{max w uD vD uC vC} :=
   hasSheafify_addCommGrpCat.{uD, vD, max w uD vD uC vC} s.base.J
 
+attribute [local instance]
+  Stacks.Sites.FibredCategory.FibredCategorySituation.hasSheafifyBaseTopology
+
 /-- Abelian sheaves on the base site form a Grothendieck abelian category. -/
-instance isGrothendieckAbelian_baseSheaves :
+theorem isGrothendieckAbelian_baseSheaves :
     IsGrothendieckAbelian.{max w uD vD uC vC}
       (Sheaf s.base.J AddCommGrpCat.{max w uD vD uC vC}) :=
   isGrothendieckAbelian_sheaf_addCommGrpCat.{uD, vD, max w uD vD uC vC} s.base.J
 
-/-- The total category is small in the universe of the sections. -/
-instance small_C : Small.{max w uD vD uC vC} s.C :=
-  small_max.{max w uD vD vC, uC} _
+attribute [local instance]
+  Stacks.Sites.FibredCategory.FibredCategorySituation.isGrothendieckAbelian_baseSheaves
 
 /-- `π⁻¹ : Ab(D) ⥤ Ab(C)`, the inverse image of abelian sheaves along the morphism of topoi
 induced by the projection: restriction along `p`, which is a sheaf for the inherited topology
@@ -120,8 +127,11 @@ abbrev abelianInverseImage :
   s.p.sheafPushforwardContinuous AddCommGrpCat.{max w uD vD uC vC} s.topology s.base.J
 
 /-- The inverse image of abelian sheaves along `π` admits a left adjoint `π_!`. -/
-instance abelianInverseImage_isRightAdjoint : s.abelianInverseImage.IsRightAdjoint :=
+theorem abelianInverseImage_isRightAdjoint : s.abelianInverseImage.IsRightAdjoint :=
   inferInstance
+
+attribute [local instance]
+  Stacks.Sites.FibredCategory.FibredCategorySituation.abelianInverseImage_isRightAdjoint
 
 /-- `π_! : Ab(C) ⥤ Ab(D)`, the lower-shriek functor on abelian sheaves for the projection of the
 fibred category: the chosen left adjoint of `π⁻¹`. -/
@@ -135,15 +145,18 @@ abbrev abelianLowerShriekAdjunction : s.abelianLowerShriek ⊣ s.abelianInverseI
   s.p.sheafAdjunctionContinuous AddCommGrpCat.{max w uD vD uC vC} s.topology s.base.J
 
 /-- `π_!` is additive. -/
-instance abelianLowerShriek_additive : s.abelianLowerShriek.Additive :=
+theorem abelianLowerShriek_additive : s.abelianLowerShriek.Additive :=
   Stacks.Cohomology.DerivedLowerShriek.additive_abelianLowerShriek.{max w uD vD uC,
     vC, uC, vD, uD} s.topology s.base.J s.p
 
 /-- `π_!` preserves finite colimits. -/
-instance abelianLowerShriek_preservesFiniteColimits :
+theorem abelianLowerShriek_preservesFiniteColimits :
     PreservesFiniteColimits s.abelianLowerShriek :=
   Stacks.Cohomology.DerivedLowerShriek.preservesFiniteColimits_abelianLowerShriek.{max w uD vD uC,
     vC, uC, vD, uD} s.topology s.base.J s.p
+
+attribute [local instance]
+  Stacks.Sites.FibredCategory.FibredCategorySituation.abelianLowerShriek_preservesFiniteColimits
 
 /-- The chosen left adjoint `π_!` agrees with the left Kan extension along `p.op` followed by
 sheafification, the functor whose value at an abelian sheaf is the sheaf associated to the

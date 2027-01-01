@@ -90,7 +90,7 @@ noncomputable def envelopeAlgebraMapHom {f : A →+* B} {J : Ideal B} {hJ : A.id
     (hf : f' = (algebraMap B B').comp f) (hJJ : J.map (algebraMap B B') ≤ J') :
     DividedPowers.DPMorphism D.object.dividedPowers D'.object.dividedPowers :=
   (envelopePairMap D D' (DividedPowers.DPMorphism.id A.dividedPowers) (algebraMap B B') hJJ
-    (by rw [hf]; rfl)).1
+    (by rw [hf]; rfl)).val
 
 /-- The morphism of envelopes along `B → B'` restricts to `B → B'` on the image of `B`. -/
 theorem envelopeAlgebraMapHom_algebraMap {f : A →+* B} {J : Ideal B}
@@ -157,7 +157,7 @@ theorem isLocalization_away_envelopeAlgebraMapHom (r : B) [IsLocalization.Away r
   obtain ⟨e, he⟩ := exists_envelope_tensor_equiv_of_flat D D' hf hJJ
   let e' : (D.object ⊗[B] B') ≃ₐ[D.object] D'.object :=
     AlgEquiv.ofRingEquiv (f := e) (fun x => by
-      show e (x ⊗ₜ[B] 1) = _
+      change e (x ⊗ₜ[B] 1) = _
       rw [he, map_one, mul_one]
       rfl)
   exact IsLocalization.isLocalization_of_algEquiv (Submonoid.powers (algebraMap B D.object r)) e'
@@ -185,18 +185,18 @@ theorem bijective_structureMap_envelope_self
   let r := ((D.homEquiv A (DividedPowers.DPMorphism.id A.dividedPowers)).symm
     ⟨IdealPair.Hom.ofRingHom (RingHom.id A) (by rw [Ideal.map_id]),
       IdealPair.Hom.ext_toRingHom _ _ rfl⟩)
-  have hr (z : A) : r.1.toRingHom (D.structureMap.toRingHom z) = z :=
-    congrArg (fun q => q.toRingHom z) r.2
-  have hsr (y : D.object) : D.structureMap.toRingHom (r.1.toRingHom y) = y := by
+  have hr (z : A) : r.val.toRingHom (D.structureMap.toRingHom z) = z :=
+    congrArg (fun q => q.toRingHom z) r.property
+  have hsr (y : D.object) : D.structureMap.toRingHom (r.val.toRingHom y) = y := by
     have halg : D.algebraMap.toRingHom = D.structureMap.toRingHom := by
       simpa using D.algebraMap_comp
-    have hz (z : A) : D.structureMap.toRingHom (r.1.toRingHom (D.structureMap.toRingHom z)) =
+    have hz (z : A) : D.structureMap.toRingHom (r.val.toRingHom (D.structureMap.toRingHom z)) =
         D.structureMap.toRingHom z := by rw [hr]
-    have h := envelopeHom_ext D D.object (D.structureMap.comp r.1)
+    have h := envelopeHom_ext D D.object (D.structureMap.comp r.val)
       (DividedPowers.DPMorphism.id D.object.dividedPowers)
       (DividedPowers.DPMorphism.ext (funext hz)) (by rw [halg]; exact RingHom.ext hz)
     exact congrArg (fun q => q.toRingHom y) h
-  exact Function.bijective_iff_has_inverse.mpr ⟨r.1.toRingHom, hr, hsr⟩
+  exact Function.bijective_iff_has_inverse.mpr ⟨r.val.toRingHom, hr, hsr⟩
 
 end Coordinates
 

@@ -28,6 +28,14 @@ Stacks 0DIQ, 07W3 and 0DL7 as hypotheses.
 * [Stacks Project, Tag 0DLM](https://stacks.math.columbia.edu/tag/0DLM)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Deformation.Artin Deformation.ComplexLift
@@ -59,8 +67,6 @@ attribute [local instance] AlgebraicGeometry.Space.inverseImageRingedSite_hasWea
 
 attribute [local instance] complexesCategory
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 /-- **Stacks 0CXU for `Complexes_{X/S}`, at terminal `Y`, the case the source uses.** For `Λ` of
 finite type over `ℤ` and Situation 0DLE over `S = Spec Λ` with `Y` final, `Complexes_{X/Y}`
 satisfies openness of versality: an object over a scheme `U` locally of finite type over `S` which
@@ -88,12 +94,12 @@ theorem openVersality_complexes_of_isTerminal
       {level : ℕ → SchemesOver D.Y} {transition : ∀ n, level n ⟶ level (n + 1)}
       (L : D.SpecLimitTower level transition)
       (K : ∀ n, derivedModules B _ hΛ (D.space (level n))),
-      (∀ n, (smallEtaleRingedSite B _ hΛ (D.space (level n)).1
-        (D.space (level n)).2).IsPseudoCoherent (K n)) →
+      (∀ n, (smallEtaleRingedSite B _ hΛ (D.space (level n)).obj
+        (D.space (level n)).property).IsPseudoCoherent (K n)) →
       ∀ (φ : ∀ n, ((smallEtaleDerivedPullbackData B _ hΛ).pull
         (D.relativeMap (transition n))).obj (K (n + 1)) ⟶ K n), (∀ n, IsIso (φ n)) →
       ∃ (E : derivedModules B _ hΛ (D.space L.T)),
-        (smallEtaleRingedSite B _ hΛ (D.space L.T).1 (D.space L.T).2).IsPseudoCoherent E ∧
+        (smallEtaleRingedSite B _ hΛ (D.space L.T).obj (D.space L.T).property).IsPseudoCoherent E ∧
         ∃ ψ : ∀ n, ((smallEtaleDerivedPullbackData B _ hΛ).pull
           (D.relativeMap (L.toLimit n))).obj E ⟶ K n, (∀ n, IsIso (ψ n)) ∧
           ∀ n, Functor.fibreComp (D.compComparison (transition n) (L.toLimit (n + 1))) (φ n)
@@ -138,8 +144,8 @@ theorem openVersality_complexes_of_isTerminal
       ∀ (y : ComplexesObject D) (hy : (complexesFunctor D ⋙ Over.post B.inclusion).obj y = U)
         (u : U.left), _root_.AlgebraicGeometry.IsFiniteTypePoint u →
         Deformation.Artin.IsVersalAt U (complexesFunctor D ⋙ Over.post B.inclusion) u y hy →
-        ∃ V : U.left.Opens, u ∈ V.1 ∧
-          ∀ u' : U.left, u' ∈ V.1 → _root_.AlgebraicGeometry.IsFiniteTypePoint u' →
+        ∃ V : U.left.Opens, u ∈ V.carrier ∧
+          ∀ u' : U.left, u' ∈ V.carrier → _root_.AlgebraicGeometry.IsFiniteTypePoint u' →
             Deformation.Artin.IsVersalAt U (complexesFunctor D ⋙ Over.post B.inclusion) u' y
               hy := by
   intro Λ _ _ hΛ D hY

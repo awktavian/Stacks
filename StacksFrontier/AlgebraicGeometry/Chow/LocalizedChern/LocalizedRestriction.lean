@@ -412,7 +412,7 @@ theorem range_compl_pullbackSnd_subset :
     exact hy
   rintro _ ⟨x, rfl⟩
   rw [Scheme.Opens.range_ι]
-  exact fun hz => x.2 (key _ hz)
+  exact fun hz => x.property (key _ hz)
 
 /-- **Condition (2) of Situation 0GUJ is stable under base change**: if `E|_{X ∖ Z}` is zero,
 resp. finite locally free of rank `< p` in degree `0`, then so is `(Lf^*E)|_{X' ∖ Z'}` for
@@ -448,7 +448,7 @@ abbrev pullback : LocalizedChernData.{u} where
   i := Limits.pullback.snd D.i f
   E := (derivedPullback f.toLRSHom.toShHom).obj D.E
   p := D.p
-  perfect := RingedSpace.KFlatDerivedPullback.isPerfect_derivedPullback _ _ D.perfect
+  perfect := RingedSpace.KFlatDerivedPullback.isPerfect_derivedPullback.{u} _ _ D.perfect
   restriction := D.restriction_pullback f
 
 variable {D f}
@@ -520,7 +520,7 @@ abbrev pullback : LocalizedSituation.{u} where
   i := Limits.pullback.snd S.i f
   E := (derivedPullback f.toLRSHom.toShHom).obj S.E
   p := S.p
-  perfect := RingedSpace.KFlatDerivedPullback.isPerfect_derivedPullback _ _ S.perfect
+  perfect := RingedSpace.KFlatDerivedPullback.isPerfect_derivedPullback.{u} _ _ S.perfect
   restriction := S.restriction_pullback f
   finiteness := S.finiteness_pullback f
 

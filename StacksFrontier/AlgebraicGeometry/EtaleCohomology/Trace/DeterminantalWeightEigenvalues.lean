@@ -98,7 +98,7 @@ theorem norm_det_restrict_of_le_absEigenPart {ι : K →+* ℂ} {z : Module.End 
       exact (Polynomial.mem_roots (LinearMap.charpoly_monic f).ne_zero).mp hμ
     obtain ⟨w, hw⟩ := hev.exists_hasEigenvector
     exact norm_eq_of_hasEigenvector_mem_absEigenPart (hasEigenvector_coe_of_restrict hw)
-      (hWr w.2)
+      (hWr w.property)
   have hcard : Multiset.card f.charpoly.roots = Module.finrank K W := by
     rw [Polynomial.splits_iff_card_roots.mp hsplit, LinearMap.charpoly_natDegree]
   rw [det_eq_prod_roots_charpoly_of_splits hsplit, map_multiset_prod]
@@ -180,7 +180,7 @@ theorem exists_forall_hasEigenvalue_norm_eq (ι : K →+* ℂ) (S : Set (Module.
     set X := Y ⊓ absEigenPart ι z r'
     have hX : ∀ s ∈ S, X ≤ X.comap s := fun s hs x hx =>
       ⟨hY s hs hx.1, absEigenPart_le_comap (hzS s hs) r' hx.2⟩
-    have hyX : (y : V) ∈ X := ⟨y.2, mem_absEigenPart_of_hasEigenvector hyV⟩
+    have hyX : (y : V) ∈ X := ⟨y.property, mem_absEigenPart_of_hasEigenvector hyV⟩
     have hXne : X ≠ ⊥ := fun h => hyV.2 (by rw [h] at hyX; exact (Submodule.mem_bot K).mp hyX)
     set X' := X.map ((γ⁻¹ : (Module.End K V)ˣ) : Module.End K V)
     have hX' : ∀ s ∈ S, X' ≤ X'.comap s := hnormal γ⁻¹ (inv_mem hγ) X hX
@@ -188,8 +188,8 @@ theorem exists_forall_hasEigenvalue_norm_eq (ι : K →+* ℂ) (S : Set (Module.
       rintro _ ⟨x, hx, rfl⟩
       obtain ⟨w, hw, rfl⟩ := hx.1
       change ((γ⁻¹ : (Module.End K V)ˣ) : Module.End K V) ((γ : Module.End K V) w) ∈ W₀
-      rw [← Module.End.mul_apply, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-        Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+        one_apply_eq_self]
       exact hw
     have hcomp : (γ : Module.End K V) ∘ₗ ((γ⁻¹ : (Module.End K V)ˣ) : Module.End K V) =
         LinearMap.id := by
@@ -201,7 +201,7 @@ theorem exists_forall_hasEigenvalue_norm_eq (ι : K →+* ℂ) (S : Set (Module.
       rw [← hXX]
       have hinj : Function.Injective (γ : Module.End K V) := fun a b hab => by
         have := congrArg ((γ⁻¹ : (Module.End K V)ˣ) : Module.End K V) hab
-        simpa [← Module.End.mul_apply, ← Units.val_mul] using this
+        simpa [← mul_apply_eq_comp, ← Units.val_mul] using this
       exact LinearEquiv.finrank_eq (Submodule.equivMapOfInjective _ hinj X')
     have e1 := hconj γ hγ X' hX' (hnormal γ hγ X' hX')
     rw [norm_det_restrict_congr ι U hXX _ (hX U hUS), hnorm X hX r' inf_le_right,

@@ -81,10 +81,10 @@ namespace WeakIdealColimitPresentation
 corresponding stage of the presentation does, and the two are isomorphic. -/
 theorem contains_quotient (P : WeakIdealColimitPresentation B S hS A X)
     (J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I }) :
-    B.Contains (Spec (.of (A ⧸ J.1))) := by
+    B.Contains (Spec (.of (A ⧸ J.val))) := by
   have h : ((BigAffineFppf.toScheme B S hS).obj
       (P.diagram.obj (OrderDual.toDual J))).size < B.cutoff :=
-    (P.diagram.obj (OrderDual.toDual J)).1.left.property
+    (P.diagram.obj (OrderDual.toDual J)).obj.left.property
   rwa [Scheme.size_congr (P.quotientIso (OrderDual.toDual J))] at h
 
 /-- The structure morphism of a quotient spectrum over `S`: the one its stage in the
@@ -92,9 +92,9 @@ presentation carries, read through the identification of the stage with the quot
 spectrum. -/
 def overS (P : WeakIdealColimitPresentation B S hS A X)
     (J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I }) :
-    Spec (.of (A ⧸ J.1)) ⟶ S :=
+    Spec (.of (A ⧸ J.val)) ⟶ S :=
   (P.quotientIso (OrderDual.toDual J)).inv ≫
-    B.inclusion.map (P.diagram.obj (OrderDual.toDual J)).1.hom
+    B.inclusion.map (P.diagram.obj (OrderDual.toDual J)).obj.hom
 
 /-- **The quotient system of a weak-ideal colimit presentation.** A presentation of a sheaf by
 the quotients of `A` by its weak ideals of definition contains exactly the datum needed to form
@@ -107,11 +107,11 @@ def quotientSystem' (P : WeakIdealColimitPresentation B S hS A X) :
   compatible J L h := by
     let f : (OrderDual.toDual L : WeakIdeals A) ⟶ OrderDual.toDual J := homOfLE h
     have hover : (BigAffineFppf.toScheme B S hS).map (P.diagram.map f) ≫
-          B.inclusion.map (P.diagram.obj (OrderDual.toDual J)).1.hom =
-        B.inclusion.map (P.diagram.obj (OrderDual.toDual L)).1.hom :=
-      (B.inclusion.map_comp (P.diagram.map f).1.left
-          (P.diagram.obj (OrderDual.toDual J)).1.hom).symm.trans
-        (congrArg B.inclusion.map (Over.w (P.diagram.map f).1))
+          B.inclusion.map (P.diagram.obj (OrderDual.toDual J)).obj.hom =
+        B.inclusion.map (P.diagram.obj (OrderDual.toDual L)).obj.hom :=
+      (B.inclusion.map_comp (P.diagram.map f).hom.left
+          (P.diagram.obj (OrderDual.toDual J)).obj.hom).symm.trans
+        (congrArg B.inclusion.map (Over.w (P.diagram.map f).hom))
     refine (cancel_epi (P.quotientIso (OrderDual.toDual L)).hom).mp ?_
     calc (P.quotientIso (OrderDual.toDual L)).hom ≫
             Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h)) ≫ P.overS J
@@ -122,11 +122,11 @@ def quotientSystem' (P : WeakIdealColimitPresentation B S hS A X) :
             (P.quotientIso (OrderDual.toDual J)).hom) ≫ P.overS J :=
           congrArg (· ≫ P.overS J) (P.quotientIso_natural f).symm
       _ = (BigAffineFppf.toScheme B S hS).map (P.diagram.map f) ≫
-            B.inclusion.map (P.diagram.obj (OrderDual.toDual J)).1.hom :=
+            B.inclusion.map (P.diagram.obj (OrderDual.toDual J)).obj.hom :=
           (Category.assoc _ _ _).trans
             (congrArg (((BigAffineFppf.toScheme B S hS).map (P.diagram.map f)) ≫ ·)
               (Iso.hom_inv_id_assoc (P.quotientIso (OrderDual.toDual J)) _))
-      _ = B.inclusion.map (P.diagram.obj (OrderDual.toDual L)).1.hom := hover
+      _ = B.inclusion.map (P.diagram.obj (OrderDual.toDual L)).obj.hom := hover
       _ = (P.quotientIso (OrderDual.toDual L)).hom ≫ P.overS L :=
           (Iso.hom_inv_id_assoc (P.quotientIso (OrderDual.toDual L)) _).symm
 
@@ -139,7 +139,7 @@ def diagramIso' (P : WeakIdealColimitPresentation B S hS A X) :
       (ObjectProperty.isoMk _ (P.quotientIso J).symm) (by
         apply ObjectProperty.hom_ext
         change (P.quotientIso J).inv ≫
-          B.inclusion.map (P.diagram.obj J).1.hom = P.overS (OrderDual.ofDual J)
+          B.inclusion.map (P.diagram.obj J).obj.hom = P.overS (OrderDual.ofDual J)
         rfl)))
     (fun {J K} f ↦ by
       apply ObjectProperty.hom_ext

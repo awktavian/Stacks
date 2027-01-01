@@ -91,8 +91,8 @@ Z.sheaf)` against `Stacks.DerivedTensor.ResolutionByExtensionsByZero.instAbelian
 `CategoryTheory.DerivedCategory` takes that instance as an argument.  A goal naming both is
 therefore not type-correct at `implicit` transparency, which is what `rw` checks, so the site's own
 name is the one that keeps the instance arguments agreeing syntactically.  This is the discipline
-recorded in the implementation notes of
-`StacksFrontier/Topology/Sheaves/Cohomology/DerivedPushforward/InternalHomPullbackInvertibility.lean`;
+recorded in the implementation notes of the module
+`StacksFrontier.Topology.Sheaves.Cohomology.DerivedPushforward.InternalHomPullbackInvertibility`;
 no reducibility attribute is put on `Stacks.SheafOfModules.Tensor.ringSheaf`.
 
 *Why the proofs below are `conv`-scoped and term-shaped rather than one `rw` list.*  One crossing
@@ -146,8 +146,6 @@ attribute [local instance] HasDerivedCategory.standard
 -- `StacksFrontier.Topology.Sheaves.Cohomology.DerivedPushforward.InternalHomPullbackInvertibility`.
 -- Not a spelling bridge: every statement below writes the bijection of [Stacks, Tag 08DI] at the
 -- ringed site's own name, which is what makes its instance arguments agree syntactically.
-attribute [local implicit_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf
 
 section OneSpace
 

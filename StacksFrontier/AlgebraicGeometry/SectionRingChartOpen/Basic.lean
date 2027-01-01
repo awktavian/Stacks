@@ -194,13 +194,13 @@ public noncomputable def chartHomOn (hd : 0 < d) (hV : V ≤ nvOpen L a) :
 /-- **At `V = X_a` the chart over an open is the chart morphism
 `Stacks.SectionRingChartMap.chartHom`.** -/
 public theorem chartHomOn_self (hd : 0 < d) :
-    (chartHomOn L a hd (le_refl (nvOpen L a))).1 = Stacks.SectionRingChartMap.chartHom L a hd :=
+    (chartHomOn L a hd (le_refl (nvOpen L a))).val = Stacks.SectionRingChartMap.chartHom L a hd :=
   rfl
 
 /-- **The chart over `V` factors through `Spec` of the degree-zero localization at `a`.** This is
 the shape in which Mathlib's knowledge of `AlgebraicGeometry.Proj.awayι` applies to it. -/
 public theorem chartHomOn_val (hd : 0 < d) (hV : V ≤ nvOpen L a) :
-    (chartHomOn L a hd hV).1
+    (chartHomOn L a hd hV).val
       = V.toSpecΓ ≫ Spec.map (CommRingCat.ofHom (Stacks.SectionRingChartMap.chartRingMap L a hV))
           ≫ Proj.awayι (grading L) (DirectSum.of (powSections L) d a)
             (Stacks.ExternalGrading.of_mem_summand d a) hd := by
@@ -212,7 +212,7 @@ public theorem chartHomOn_val (hd : 0 < d) (hV : V ≤ nvOpen L a) :
 chart over `V'`; this is `Stacks.SectionRingChartOpen.map_chartRingMap` read geometrically. -/
 public theorem homOfLE_chartHomOn (hd : 0 < d) (hV : V ≤ nvOpen L a) (hV' : V' ≤ nvOpen L a)
     (hle : V' ≤ V) :
-    X.homOfLE hle ≫ (chartHomOn L a hd hV).1 = (chartHomOn L a hd hV').1 := by
+    X.homOfLE hle ≫ (chartHomOn L a hd hV).val = (chartHomOn L a hd hV').val := by
   have hring : CommRingCat.ofHom (Stacks.SectionRingChartMap.chartRingMap L a hV) ≫
       X.presheaf.map (homOfLE hle).op
         = CommRingCat.ofHom (Stacks.SectionRingChartMap.chartRingMap L a hV') :=
@@ -270,7 +270,7 @@ public theorem exists_numerator (hd : 0 < d) {e : ℕ} (b : powSections L e) :
 omit [Stacks.Ample.IsInvertibleModule X L] in
 /-- An open inside another has the whole of its own subscheme as the preimage of the larger. -/
 private theorem ι_preimage_eq_top {W U : X.Opens} (h : W ≤ U) : W.ι ⁻¹ᵁ U = ⊤ :=
-  eq_top_iff.mpr fun x _ ↦ h x.2
+  eq_top_iff.mpr fun x _ ↦ h x.property
 
 /-- **Clause (1) of Stacks Tag 01PZ for a single chart.** The chart over an open `V ≤ X_a` pulls
 the basic open `D₊(b)` of `Proj Γ_*(X, L)`, for `b` homogeneous of any positive degree, back to
@@ -283,7 +283,7 @@ chart ring map there, and `Stacks.SectionExtension.nonvanishingOpen_inf_eq_basic
 resulting basic open of a ratio back into a nonvanishing open. -/
 public theorem chartHomOn_preimage_projBasicOpen (hd : 0 < d) (hV : V ≤ nvOpen L a) {e : ℕ}
     (b : powSections L e) (he : 0 < e) :
-    (chartHomOn L a hd hV).1 ⁻¹ᵁ Proj.basicOpen (grading L) (DirectSum.of (powSections L) e b)
+    (chartHomOn L a hd hV).val ⁻¹ᵁ Proj.basicOpen (grading L) (DirectSum.of (powSections L) e b)
       = V.ι ⁻¹ᵁ nvOpen L b := by
   obtain ⟨s, hs, hnv⟩ := exists_numerator L a hd b
   have hgen := Stacks.SectionRingChartMap.le_nvOpen_powSec L a hV (e + 1) (Nat.le_add_left 1 e)

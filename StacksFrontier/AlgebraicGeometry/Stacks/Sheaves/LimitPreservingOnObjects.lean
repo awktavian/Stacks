@@ -72,14 +72,14 @@ def IsLimitPreservingOnObjects
     IsLimit ((BigAffineFppf.toScheme B S hS).mapCone c) →
     ∀ (i : I) (y : 𝒴.val.p.Fiber ((BigAffineFppf.inclusion B S hS).obj (D.obj i)))
       (x : 𝒳.val.p.Fiber ((BigAffineFppf.inclusion B S hS).obj c.pt))
-      (γ : (CatFiberedInGroupoids.homFunctor p).obj x.1 ⟶ y.1),
+      (γ : (CatFiberedInGroupoids.homFunctor p).obj x.val ⟶ y.val),
       𝒴.val.p.IsStronglyCartesian
         ((BigAffineFppf.inclusion B S hS).map (c.π.app i)) γ →
       ∃ (i' : I) (j : i' ⟶ i)
         (x' : 𝒳.val.p.Fiber ((BigAffineFppf.inclusion B S hS).obj (D.obj i')))
         (xU : 𝒳.val.p.Fiber ((BigAffineFppf.inclusion B S hS).obj c.pt))
-        (δ : xU.1 ⟶ x'.1) (β : xU.1 ⟶ x.1)
-        (γ' : (CatFiberedInGroupoids.homFunctor p).obj x'.1 ⟶ y.1),
+        (δ : xU.val ⟶ x'.val) (β : xU.val ⟶ x.val)
+        (γ' : (CatFiberedInGroupoids.homFunctor p).obj x'.val ⟶ y.val),
         𝒳.val.p.IsStronglyCartesian
           ((BigAffineFppf.inclusion B S hS).map (c.π.app i')) δ ∧
         𝒳.val.p.IsHomLift
@@ -93,8 +93,8 @@ def IsLimitPreservingOnObjects
 an object. -/
 private theorem proj_homFunctor_obj {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
     {𝒳 𝒴 : CatFiberedInGroupoids (BigFppfOver B S hS)} (p : 𝒳 ⟶ 𝒴) {U : BigFppfOver B S hS}
-    (x : 𝒳.val.p.Fiber U) : 𝒴.val.p.obj ((CatFiberedInGroupoids.homFunctor p).obj x.1) = U :=
-  (Functor.congr_obj (CatFiberedInGroupoids.homFunctor_comp_p p) x.1).trans x.2
+    (x : 𝒳.val.p.Fiber U) : 𝒴.val.p.obj ((CatFiberedInGroupoids.homFunctor p).obj x.val) = U :=
+  (Functor.congr_obj (CatFiberedInGroupoids.homFunctor_comp_p p) x.val).trans x.property
 
 section BaseChange
 
@@ -138,11 +138,11 @@ theorem isLimitPreservingOnObjects_baseChange
   let inc := BigAffineFppf.inclusion B S hS
   let T := TwoFibreProductOver.structureFunctor 𝒳.val.p 𝒵.val.p 𝒴.val.p Fp Gq
   let fi := inc.map (c.π.app i)
-  let W0 := W.1
+  let W0 := W.val
   have hW : W0.base = c.pt.obj := W.property
   let x0 : 𝒳.val.p.Fiber c.pt.obj := ⟨W0.x, W0.hx.trans hW⟩
   let y0 : 𝒴.val.p.Fiber (D.obj i).obj := ⟨_, proj_homFunctor_obj q zi⟩
-  let gamma : Fp.obj x0.1 ⟶ y0.1 := W0.iso.hom ≫ Gq.map δ
+  let gamma : Fp.obj x0.val ⟶ y0.val := W0.iso.hom ≫ Gq.map δ
   have hδY : 𝒴.val.p.IsStronglyCartesian fi (Gq.map δ) :=
     CatFiberedInGroupoids.isStronglyCartesian_map q fi δ
   have hα : 𝒴.val.p.IsHomLift (𝟙 c.pt.obj) W0.iso.hom := by
@@ -162,15 +162,15 @@ theorem isLimitPreservingOnObjects_baseChange
   have hfactor : fi = f' ≫ gj := (congrArg inc.map (c.w j).symm).trans (inc.map_comp _ _)
   have hδxInc : 𝒳.val.p.IsStronglyCartesian f' δx := hδx
   have hgamma'Inc : 𝒴.val.p.IsStronglyCartesian gj gamma' := hgamma'
-  let z' := Functor.IsPreFibered.pullbackObj zi.2 gj
+  let z' := Functor.IsPreFibered.pullbackObj zi.property gj
   have hz' : 𝒵.val.p.obj z' = (D.obj i').obj :=
-    Functor.IsPreFibered.pullbackObj_proj zi.2 gj
-  let ζ : z' ⟶ zi.1 := Functor.IsPreFibered.pullbackMap zi.2 gj
+    Functor.IsPreFibered.pullbackObj_proj zi.property gj
+  let ζ : z' ⟶ zi.val := Functor.IsPreFibered.pullbackMap zi.property gj
   have hζ : 𝒵.val.p.IsStronglyCartesian gj ζ := inferInstance
   have hGζ : 𝒴.val.p.IsStronglyCartesian gj (Gq.map ζ) :=
     CatFiberedInGroupoids.isStronglyCartesian_map q gj ζ
   have hbaseIso : gj = (Iso.refl ((D.obj i').obj)).hom ≫ gj := by simp
-  let theta : Fp.obj x'.1 ≅ Gq.obj z' :=
+  let theta : Fp.obj x'.val ≅ Gq.obj z' :=
     Functor.IsStronglyCartesian.domainIsoOfBaseIso 𝒴.val.p hbaseIso (Gq.map ζ) gamma'
   have hthetaHom : theta.hom =
       Functor.IsStronglyCartesian.map 𝒴.val.p gj (Gq.map ζ) hbaseIso gamma' := rfl
@@ -182,15 +182,15 @@ theorem isLimitPreservingOnObjects_baseChange
       gj (Gq.map ζ) hbaseIso gamma'
   let W' : TwoFibreProductOver 𝒳.val.p 𝒵.val.p 𝒴.val.p Fp Gq :=
     { base := (D.obj i').obj
-      x := x'.1
+      x := x'.val
       y := z'
-      hx := x'.2
+      hx := x'.property
       hy := hz'
       iso := theta
       vertical := hthetaVert }
   let W'fib : (twoFibreProduct B S hS 𝒳 𝒴 𝒵 p q).val.p.Fiber
       ((BigAffineFppf.inclusion B S hS).obj (D.obj i')) := ⟨W', rfl⟩
-  let αU : Fp.obj xU.1 ≅ Gq.obj W0.y :=
+  let αU : Fp.obj xU.val ≅ Gq.obj W0.y :=
     { hom := Fp.map β ≫ W0.iso.hom
       inv := W0.iso.inv ≫ Fp.map (inv β)
       hom_inv_id := by simp
@@ -202,9 +202,9 @@ theorem isLimitPreservingOnObjects_baseChange
       (Fp.map β) (𝟙 c.pt.obj) W0.iso.hom
   let WU : TwoFibreProductOver 𝒳.val.p 𝒵.val.p 𝒴.val.p Fp Gq :=
     { base := c.pt.obj
-      x := xU.1
+      x := xU.val
       y := W0.y
-      hx := xU.2
+      hx := xU.property
       hy := W0.hy.trans hW
       iso := αU
       vertical := hαU }
@@ -254,17 +254,17 @@ theorem isLimitPreservingOnObjects_baseChange
       hb := IsHomLift.of_commsq 𝒵.val.p (eqToHom hW.symm) (𝟙 W0.y)
           (W0.hy.trans hW) W0.hy (by simp)
       w := by
-        show Fp.map β ≫ W0.iso.hom = (Fp.map β ≫ W0.iso.hom) ≫ Gq.map (𝟙 W0.y)
+        change Fp.map β ≫ W0.iso.hom = (Fp.map β ≫ W0.iso.hom) ≫ Gq.map (𝟙 W0.y)
         rw [Gq.map_id, Category.comp_id] }
   have hβtotLift : (twoFibreProduct B S hS 𝒳 𝒴 𝒵 p q).val.p.IsHomLift
       (𝟙 ((BigAffineFppf.inclusion B S hS).obj c.pt)) βtot := by
-    show T.IsHomLift (𝟙 c.pt.obj) βtot
+    change T.IsHomLift (𝟙 c.pt.obj) βtot
     apply IsHomLift.of_commsq T (𝟙 c.pt.obj) βtot rfl hW
-    show eqToHom hW.symm ≫ eqToHom hW = eqToHom rfl ≫ 𝟙 c.pt.obj
+    change eqToHom hW.symm ≫ eqToHom hW = eqToHom rfl ≫ 𝟙 c.pt.obj
     simp
   have hβtotIso : IsIso βtot := TwoFibreProductOver.isIso_of_components βtot
   have hδtotLift : T.IsHomLift f' δtot := by
-    show T.IsHomLift (T.map δtot) δtot
+    change T.IsHomLift (T.map δtot) δtot
     exact inferInstance
   have hδtotSC : T.IsStronglyCartesian f' δtot :=
     TwoFibreProductOver.isStronglyCartesian_of_components
@@ -275,7 +275,7 @@ theorem isLimitPreservingOnObjects_baseChange
       f' δtot hδtotLift hδxInc hzmapSC
   refine ⟨i', j, W'fib, WUfib, δtot, βtot, ζ, hδtotSC, hβtotLift, hβtotIso, ?_, ?_⟩
   · exact hζ
-  · show zmap ≫ ζ = (𝟙 W0.y) ≫ δ
+  · change zmap ≫ ζ = (𝟙 W0.y) ≫ δ
     exact hzmapfac.trans (Category.id_comp δ).symm
 
 end BaseChange
@@ -297,7 +297,7 @@ theorem isLimitPreservingOnObjects_comp
     ⟨i₁, j₁, y₁, yU, δq, βq, γq, hδq, hβq, hβqIso, hγq, hcommq⟩
   let U := (BigAffineFppf.inclusion B S hS).obj c.pt
   have : 𝒴.val.p.IsHomLift (𝟙 U) βq := hβq
-  let eβ : yU.1 ≅ (CatFiberedInGroupoids.homFunctor p).obj x.1 := asIso βq
+  let eβ : yU.val ≅ (CatFiberedInGroupoids.homFunctor p).obj x.val := asIso βq
   have : 𝒴.val.p.IsHomLift (𝟙 U) eβ.inv := IsHomLift.lift_id_inv_isIso 𝒴.val.p U βq
   have hcart : 𝒴.val.p.IsStronglyCartesian
       ((BigAffineFppf.inclusion B S hS).map (c.π.app i₁)) (eβ.inv ≫ δq) := by
@@ -320,7 +320,7 @@ theorem isLimitPreservingOnObjects_comp
       ((CatFiberedInGroupoids.homFunctor q).map γp ≫ γq))
   refine ⟨i₂, j₂ ≫ j₁, x₂, xU, δp, βp,
     (CatFiberedInGroupoids.homFunctor q).map γp ≫ γq, hδp, hβp, hβpIso, hγout, ?_⟩
-  show (CatFiberedInGroupoids.homFunctor q).map
+  change (CatFiberedInGroupoids.homFunctor q).map
       ((CatFiberedInGroupoids.homFunctor p).map δp) ≫
         ((CatFiberedInGroupoids.homFunctor q).map γp ≫ γq) =
       (CatFiberedInGroupoids.homFunctor q).map

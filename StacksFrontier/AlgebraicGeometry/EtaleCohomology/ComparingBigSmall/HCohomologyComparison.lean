@@ -72,7 +72,7 @@ public def hDerivedSmallEtaleUnit (X : (hAssociatedBigEtaleSite B).Scheme)
       (Sheaf (SmallEtale.topology (hAssociatedBigEtaleSite B) X.obj X.property) Ab.{u + 1})) :=
   derivedSmallEtaleFineUnit (hAssociatedBigEtaleSite B) B.precoverage
     (BigHSite.etalePrecoverage_le_precoverage B)
-    (fun X F => (smallEtaleInverseImage_isSheaf_h_and_isIso_unit B X.1 X.2 F).1)
+    (fun X F => (smallEtaleInverseImage_isSheaf_h_and_isIso_unit B X.obj X.property F).1)
     (BigHSite.properDirectImageComparison B) (BigHSite.exists_properRefinement B) X K
 
 /-- Let `X` be a scheme, an object of a big h site `B`. For `K` in `D⁺(X_étale)` with torsion
@@ -90,7 +90,7 @@ public theorem isIso_hDerivedSmallEtaleUnit (X : (hAssociatedBigEtaleSite B).Sch
     IsIso (hDerivedSmallEtaleUnit B X K) :=
   isIso_derivedSmallEtaleFineUnit (hAssociatedBigEtaleSite B) B.precoverage
     (BigHSite.etalePrecoverage_le_precoverage B)
-    (fun X F => (smallEtaleInverseImage_isSheaf_h_and_isIso_unit B X.1 X.2 F).1)
+    (fun X F => (smallEtaleInverseImage_isSheaf_h_and_isIso_unit B X.obj X.property F).1)
     (BigHSite.properDirectImageComparison B) (BigHSite.exists_properRefinement B) X K hK
 
 end AlgebraicGeometry

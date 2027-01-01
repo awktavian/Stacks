@@ -238,7 +238,7 @@ variable {B₀ : Type*} [CommRing B₀] [Algebra Λ B₀] [Algebra B₀ B] [Alge
   [IsScalarTower Λ B₀ B] [IsScalarTower Λ B₀ L] [IsScalarTower B₀ B L]
   [SMulCommClass Λ' B₀ L] [SMulCommClass Λ B₀ B]
 
-omit [IsScalarTower Λ A L] [SMulCommClass Λ' A L] in
+omit [IsScalarTower Λ A L] [SMulCommClass Λ' A L] [SMulCommClass Λ' B L] in
 /-- The two routes `Ω[A⁄Λ] → Ω[B⁄Λ] → Ω[L⁄Λ']` and `Ω[A⁄Λ] → Ω[K⁄Λ'] → Ω[L⁄Λ']` agree: both are
 the map induced by the square `Λ → Λ'`, `A → L`. -/
 private theorem map_map_eq_map_map (α : Ω[A⁄Λ]) :
@@ -252,7 +252,7 @@ private theorem map_map_eq_map_map (α : Ω[A⁄Λ]) :
     ← IsScalarTower.algebraMap_apply A B L, ← IsScalarTower.algebraMap_apply A K L]
 
 omit [Algebra Λ L] [Algebra A L] [IsScalarTower Λ Λ' L] [IsScalarTower Λ A L]
-  [IsScalarTower A K L] [SMulCommClass Λ' A L] in
+  [IsScalarTower A K L] [SMulCommClass Λ' A L] [SMulCommClass Λ' A K] in
 /-- The trace of [Stacks, Tag 0AX5] carries `η₁ ∧ ⋯ ∧ η_t ∧ xⁱ d x`, for forms `ηⱼ` pulled back
 from `A`, into the image of `⋀ⁱ Ω_{A/Λ}`. -/
 private theorem higherTrace_snoc_pow_mem_range (hp : p.Prime) [CharP Λ' p] {a : A}
@@ -318,7 +318,7 @@ theorem higherTrace_mem_range_mapExteriorPowerTower (hp : p.Prime) [CharP Λ' p]
         (algebraMap B L b) • exteriorPower.ιMulti L (t + 1)
           (fun j => map Λ' Λ' K L (map Λ Λ' A K (η j))) := by
       rw [hbasefun η, algebraMap_smul]
-    show T _ ∈ _
+    change T _ ∈ _
     rw [hsmul, hT, higherTrace_smul_baseForm]
     exact Submodule.zero_mem _
   · -- a wedge with `d x` appended: expand the scalar in the powers of `x`
@@ -337,12 +337,13 @@ theorem higherTrace_mem_range_mapExteriorPowerTower (hp : p.Prime) [CharP Λ' p]
       rw [hbasefun η, hξ, ← algebraMap_smul L b, hbL, Finset.sum_smul]
       refine Finset.sum_congr rfl fun i _ => ?_
       rw [mul_smul, exterior_snoc_smul]
-    show T _ ∈ _
+    change T _ ∈ _
     rw [hsnoc, map_sum]
     refine Submodule.sum_mem _ fun i _ => ?_
     rw [IsScalarTower.algebraMap_apply A K L (c i), algebraMap_smul, map_smul, hxL]
     exact Submodule.smul_mem _ _ (higherTrace_snoc_pow_mem_range hp e η i)
 
+omit [SMulCommClass Λ' B L] in
 /-- The two routes `Ω[B₀⁄Λ] → Ω[B⁄Λ] → Ω[L⁄Λ']` and `Ω[B₀⁄Λ] → Ω[L⁄Λ']` agree. -/
 private theorem map_map_eq_map_tower (α : Ω[B₀⁄Λ]) :
     map Λ Λ' B L (map Λ Λ B₀ B α) = map Λ Λ' B₀ L α := by

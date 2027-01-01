@@ -122,29 +122,30 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (ℓ : ℕ)
 variable [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
   ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-    (SmallEtale.topology B S.1 S.property)
-    (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-  HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+    (SmallEtale.topology B S.obj S.property)
+    (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+  HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 variable [∀ n : ℕ, HasWeakSheafify
-  (SmallEtale.topology B X.1 X.property)
+  (SmallEtale.topology B X.obj X.property)
   (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-variable [IsNoetherian X.1] [Fact ℓ.Prime]
+variable [IsNoetherian X.obj] [Fact ℓ.Prime]
 
 /-- The level `Fₙ` of an ℓ-adic sheaf, read on Mathlib's small étale site. -/
 abbrev LAdicSheaf.etaleLevel (F : LAdicSheaf B X ℓ) (n : ℕ) :
-    EtaleModules.{u, 0} (ZMod (ℓ ^ (n + 1))) X.1 :=
-  (SmallEtale.sheafEquiv B X.1 X.property (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))).functor.obj
+    EtaleModules.{u, 0} (ZMod (ℓ ^ (n + 1))) X.obj :=
+  (SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))).functor.obj
     (F.level n)
 
 /-- The transition `Fₙ₊₁ ⟶ Fₙ` of an ℓ-adic sheaf, read on Mathlib's small étale site. -/
 def LAdicSheaf.etaleTransition (F : LAdicSheaf B X ℓ) (n : ℕ) :
     LAdicSheaf.etaleLevel B X ℓ F (n + 1) ⟶
-      (etaleModuleRestrictScalars (levelCast ℓ n) X.1).obj (LAdicSheaf.etaleLevel B X ℓ F n) :=
-  (SmallEtale.sheafEquiv B X.1 X.property (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1 + 1))))).functor.map
+      (etaleModuleRestrictScalars (levelCast ℓ n) X.obj).obj (LAdicSheaf.etaleLevel B X ℓ F n) :=
+  (SmallEtale.sheafEquiv B X.obj X.property
+      (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1 + 1))))).functor.map
       (F.transition n) ≫
-    (sheafEquivRestrictScalarsIso B X.1 X.property (levelCast ℓ n)).inv.app (F.level n)
+    (sheafEquivRestrictScalarsIso B X.obj X.property (levelCast ℓ n)).inv.app (F.level n)
 
 /-- An additive functor preserves the vanishing of `(m • 𝟙) ≫ g`. -/
 private theorem map_nsmul_id_comp_map_eq_zero {C D : Type*} [Category* C] [Category* D]
@@ -156,7 +157,7 @@ private theorem map_nsmul_id_comp_map_eq_zero {C D : Type*} [Category* C] [Categ
 theorem LAdicSheaf.etaleTransition_condition (F : LAdicSheaf B X ℓ) (n : ℕ) :
     ((ℓ ^ (n + 1)) • 𝟙 (LAdicSheaf.etaleLevel B X ℓ F (n + 1))) ≫
       LAdicSheaf.etaleTransition B X ℓ F n = 0 := by
-  let e := SmallEtale.sheafEquiv B X.1 X.property (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1 + 1))))
+  let e := SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1 + 1))))
   have : e.functor.Additive := Functor.additive_of_preserves_binary_products _
   rw [LAdicSheaf.etaleTransition, ← Category.assoc,
     map_nsmul_id_comp_map_eq_zero e.functor _ _ (transition_condition F n), zero_comp]
@@ -165,7 +166,7 @@ theorem LAdicSheaf.etaleTransition_condition (F : LAdicSheaf B X ℓ) (n : ℕ) 
 def LAdicSheaf.etaleTransitionIsCokernel (F : LAdicSheaf B X ℓ) (n : ℕ) :
     IsColimit (CokernelCofork.ofπ (LAdicSheaf.etaleTransition B X ℓ F n)
       (LAdicSheaf.etaleTransition_condition B X ℓ F n)) := by
-  let e := SmallEtale.sheafEquiv B X.1 X.property (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1 + 1))))
+  let e := SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1 + 1))))
   have : e.functor.Additive := Functor.additive_of_preserves_binary_products _
   have h₁ := isColimitCoforkMapOfIsColimit' e.functor (transition_condition F n)
     (transition_isCokernel F n)
@@ -173,23 +174,24 @@ def LAdicSheaf.etaleTransitionIsCokernel (F : LAdicSheaf B X ℓ) (n : ℕ) :
       (ℓ ^ (n + 1)) • 𝟙 (LAdicSheaf.etaleLevel B X ℓ F (n + 1)) := by
     rw [e.functor.map_nsmul, e.functor.map_id]
   exact isColimitCokernelCoforkCompIso _ (isColimitCokernelCoforkOfEq hf _ h₁)
-    (e := (sheafEquivRestrictScalarsIso B X.1 X.property (levelCast ℓ n)).inv.app (F.level n))
+    (e := (sheafEquivRestrictScalarsIso B X.obj X.property (levelCast ℓ n)).inv.app (F.level n))
     inferInstance
 
 /-- The level `Fₙ`, as a bounded below complex concentrated in degree `0`. -/
 abbrev LAdicSheaf.levelComplex (F : LAdicSheaf B X ℓ) (n : ℕ) :
-    CochainComplex.Plus (EtaleModules.{u, 0} (ZMod (ℓ ^ (n + 1))) X.1) :=
+    CochainComplex.Plus (EtaleModules.{u, 0} (ZMod (ℓ ^ (n + 1))) X.obj) :=
   ⟨(CochainComplex.singleFunctor _ 0).obj (LAdicSheaf.etaleLevel B X ℓ F n),
     CochainComplex.plus_singleFunctor_obj _⟩
 
 /-- The transition of an ℓ-adic sheaf, on the complexes concentrated in degree `0`. -/
 def LAdicSheaf.levelComplexTransition (F : LAdicSheaf B X ℓ) (n : ℕ) :
     LAdicSheaf.levelComplex B X ℓ F (n + 1) ⟶
-      (etaleModuleRestrictScalars (levelCast ℓ n) X.1).mapCochainComplexPlus.obj
+      (etaleModuleRestrictScalars (levelCast ℓ n) X.obj).mapCochainComplexPlus.obj
         (LAdicSheaf.levelComplex B X ℓ F n) :=
   ObjectProperty.homMk ((CochainComplex.singleFunctor _ 0).map
       (LAdicSheaf.etaleTransition B X ℓ F n) ≫
-    (HomologicalComplex.singleMapHomologicalComplex (etaleModuleRestrictScalars (levelCast ℓ n) X.1)
+    (HomologicalComplex.singleMapHomologicalComplex
+        (etaleModuleRestrictScalars (levelCast ℓ n) X.obj)
       (ComplexShape.up ℤ) 0).inv.app (LAdicSheaf.etaleLevel B X ℓ F n))
 
 /-- In each degree, multiplication by `ℓⁿ⁺¹` on the level complex of `Fₙ₊₁` composed with the
@@ -197,7 +199,7 @@ transition to the level complex of `Fₙ` is zero. -/
 theorem LAdicSheaf.levelComplexTransition_condition (F : LAdicSheaf B X ℓ) (n : ℕ) (i : ℤ) :
     ((ℓ ^ (n + 1)) • 𝟙 ((LAdicSheaf.levelComplex B X ℓ F (n + 1)).obj.X i)) ≫
       (LAdicSheaf.levelComplexTransition B X ℓ F n).hom.f i = 0 := by
-  let sg := HomologicalComplex.single (EtaleModules.{u, 0} (ZMod (ℓ ^ (n + 1 + 1))) X.1)
+  let sg := HomologicalComplex.single (EtaleModules.{u, 0} (ZMod (ℓ ^ (n + 1 + 1))) X.obj)
     (ComplexShape.up ℤ) 0
   have h₁ := map_nsmul_id_comp_map_eq_zero sg (ℓ ^ (n + 1)) (LAdicSheaf.etaleTransition B X ℓ F n)
     (LAdicSheaf.etaleTransition_condition B X ℓ F n)
@@ -212,8 +214,8 @@ def LAdicSheaf.levelComplexTransitionIsCokernel (F : LAdicSheaf B X ℓ) (n : �
       (LAdicSheaf.levelComplexTransition_condition B X ℓ F n i)) := by
   by_cases hi : i = 0
   · subst hi
-    let rX := etaleModuleRestrictScalars (levelCast ℓ n) X.1
-    let sg := HomologicalComplex.single (EtaleModules.{u, 0} (ZMod (ℓ ^ (n + 1 + 1))) X.1)
+    let rX := etaleModuleRestrictScalars (levelCast ℓ n) X.obj
+    let sg := HomologicalComplex.single (EtaleModules.{u, 0} (ZMod (ℓ ^ (n + 1 + 1))) X.obj)
       (ComplexShape.up ℤ) 0
     let e₁ := HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0
       (LAdicSheaf.etaleLevel B X ℓ F (n + 1))
@@ -229,12 +231,13 @@ def LAdicSheaf.levelComplexTransitionIsCokernel (F : LAdicSheaf B X ℓ) (n : �
       (nsmul_id_comp e₁.hom _) (conj_cokernel_condition ((ℓ ^ (n + 1)) • 𝟙 _) _
         (LAdicSheaf.etaleTransition_condition B X ℓ F n) e₁ e₂ _ (nsmul_id_comp e₁.hom _))
     have h₁ := isColimitCokernelCoforkOfEqπ
-      (HomologicalComplex.single_map_f_self (V := EtaleModules.{u, 0} (ZMod (ℓ ^ (n + 1 + 1))) X.1)
+      (HomologicalComplex.single_map_f_self
+          (V := EtaleModules.{u, 0} (ZMod (ℓ ^ (n + 1 + 1))) X.obj)
         (c := ComplexShape.up ℤ) 0 (LAdicSheaf.etaleTransition B X ℓ F n)).symm _ hc
     exact isColimitCokernelCoforkCompIso _ h₁ hι₀
   · exact isColimitCokernelCoforkOfIsZero
       (HomologicalComplex.isZero_single_obj_X (ComplexShape.up ℤ) 0 _ i hi)
-      ((etaleModuleRestrictScalars (levelCast ℓ n) X.1).map_isZero
+      ((etaleModuleRestrictScalars (levelCast ℓ n) X.obj).map_isZero
         (HomologicalComplex.isZero_single_obj_X (ComplexShape.up ℤ) 0 _ i hi)) _ _ _
 
 /-- If `t` intertwines `fa` with `fb` and `θ` intertwines `fb'` with `fb`, then `t ≫ θ.inv`
@@ -246,7 +249,7 @@ theorem tower_endo_aux {C : Type*} [Category* C] {A B B' : C} (fa : A ⟶ A) (t 
     rw [Iso.comp_inv_eq, Category.assoc, h₂, Iso.inv_hom_id_assoc]
   rw [← Category.assoc, ← h₁, Category.assoc, h₃, Category.assoc]
 
-variable {k : Type u} [Field k] [Fintype k] (f : X.1 ⟶ Spec (.of k))
+variable {k : Type u} [Field k] [Fintype k] (f : X.obj ⟶ Spec (.of k))
   (j : CompactificationOf (Over.mk f)) (kbar : Type u) [Field kbar] [Algebra k kbar]
   (p q : ℕ) [Fact p.Prime] [CharP k p] (hcard : Fintype.card k = p ^ q)
 

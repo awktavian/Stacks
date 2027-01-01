@@ -136,7 +136,7 @@ the base through `D' → Y' → X → B`. -/
 theorem isGood_vanishingLocus_comp {X Y' : D.Ambient} (sX : X ⟶ D.space) (g : Y' ⟶ X)
     (hY' : D.IsGood (g ≫ sX)) (L : Modules.{u, u} D.site D.base D.base_mem Y' hY'.1)
     (σ : L.sections) :
-    D.IsGood (((vanishingLocus D (g ≫ sX) hY' L σ).1.ι ≫ g) ≫ sX) := by
+    D.IsGood (((vanishingLocus D (g ≫ sX) hY' L σ).val.ι ≫ g) ≫ sX) := by
   rw [Category.assoc]
   exact isGood_vanishingLocus D (g ≫ sX) hY' L σ
 
@@ -199,7 +199,7 @@ structure ChowCohomologyClass (hX : D.IsGood sX) (p : ℤ) where
     (L : Modules.{u, u} D.site D.base D.base_mem Y' hY'.1) (σ : L.sections)
     (hL : IsInvertibleSheaf D (g ≫ sX) hY' L) (k l : ℤ) (hkl : l + p = k)
     (x : chowGroupCanonical.{u + 1} D (g ≫ sX) hY' (k + 1)),
-    cap ((vanishingLocus D (g ≫ sX) hY' L σ).1.ι ≫ g) (isGood_vanishingLocus_comp D sX g hY' L σ)
+    cap ((vanishingLocus D (g ≫ sX) hY' L σ).val.ι ≫ g) (isGood_vanishingLocus_comp D sX g hY' L σ)
         k l hkl (sectionGysinChowGroupMap D (g ≫ sX) hY' L σ hL k x) =
       sectionGysinChowGroupMap D (g ≫ sX) hY' L σ hL l (cap g hY' (k + 1) (l + 1) (by omega) x)
 

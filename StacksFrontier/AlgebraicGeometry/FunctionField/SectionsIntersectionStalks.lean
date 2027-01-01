@@ -68,21 +68,21 @@ open. -/
 @[ega "I 8.2.1" "partial", ega "I 8.2.6" "partial"]
 theorem exists_germToFunctionField_eq_of_forall_mem_range (X : Scheme.{u}) [IsIntegral X]
     (V : X.Opens) [Nonempty V] (z : X.functionField)
-    (hz : ∀ x : V, ∃ a : X.presheaf.stalk x.1,
-      algebraMap (X.presheaf.stalk x.1) X.functionField a = z) :
+    (hz : ∀ x : V, ∃ a : X.presheaf.stalk x.val,
+      algebraMap (X.presheaf.stalk x.val) X.functionField a = z) :
     ∃ a : Γ(X, V), X.germToFunctionField V a = z := by
   classical
   have hgmem : ∀ W : X.Opens, Nonempty W → genericPoint X ∈ W := fun W h =>
     ((genericPoint_spec X).mem_open_set_iff W.isOpen).mpr (by simpa using h)
   choose a ha using hz
   choose U hxU s hs using fun x : V => X.presheaf.exists_germ_eq (a x)
-  have hxW : ∀ x : V, x.1 ∈ U x ⊓ V := fun x => ⟨hxU x, x.2⟩
+  have hxW : ∀ x : V, x.val ∈ U x ⊓ V := fun x => ⟨hxU x, x.property⟩
   have hgW : ∀ x : V, genericPoint X ∈ (U x ⊓ V : X.Opens) :=
-    fun x => hgmem _ ⟨⟨x.1, hxW x⟩⟩
+    fun x => hgmem _ ⟨⟨x.val, hxW x⟩⟩
   have hfield : ∀ x : V, X.presheaf.germ (U x ⊓ V) (genericPoint X) (hgW x)
       (X.presheaf.map (homOfLE (inf_le_left : U x ⊓ V ≤ U x)).op (s x)) = z := by
     intro x
-    let : Nonempty (U x) := ⟨⟨x.1, hxU x⟩⟩
+    let : Nonempty (U x) := ⟨⟨x.val, hxU x⟩⟩
     rw [X.presheaf.germ_res_apply (homOfLE (inf_le_left : U x ⊓ V ≤ U x)) (genericPoint X)
       (hgW x) (s x), ← ha x, ← hs x]
     exact (X.algebraMap_germ_eq_germToFunctionField (hxU x) (s x)).symm
@@ -113,10 +113,11 @@ the function field of an integral scheme. -/
 theorem range_germToFunctionField_eq_iInter (X : Scheme.{u}) [IsIntegral X] (V : X.Opens)
     [Nonempty V] :
     Set.range (X.germToFunctionField V) =
-      ⋂ x : V, Set.range (algebraMap (X.presheaf.stalk x.1) X.functionField) := by
+      ⋂ x : V, Set.range (algebraMap (X.presheaf.stalk x.val) X.functionField) := by
   refine le_antisymm (fun z hz => Set.mem_iInter.mpr fun x => ?_) (fun z hz => ?_)
   · obtain ⟨a, rfl⟩ := hz
-    exact ⟨X.presheaf.germ V x.1 x.2 a, X.algebraMap_germ_eq_germToFunctionField x.2 a⟩
+    exact ⟨X.presheaf.germ V x.val x.property a,
+        X.algebraMap_germ_eq_germToFunctionField x.property a⟩
   · exact exists_germToFunctionField_eq_of_forall_mem_range X V z
       fun x => Set.mem_iInter.mp hz x
 

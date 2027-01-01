@@ -317,22 +317,24 @@ theorem closedSubspaceCycle_apply_eq_finsum (sX : X ⟶ D.space) (hX : D.IsGood 
     (Y : Subfunctor X) (hY : IsClosedSubspace D.site D.base D.base_mem Y) (k : ℤ)
     (hdim : deltaDimensionSubspace D sX hX Y hY ≤ (k : EInt))
     (Z : IntegralClosedSubspace D.site D.base D.base_mem X) :
-    (closedSubspaceCycle D sX hX Y hY k hdim).1 Z =
+    (closedSubspaceCycle D sX hX Y hY k hdim).val Z =
       ∑ᶠ W : topComponentSubspaces D sX hX Y hY k,
-        closedSubspaceMultiplicity D Y hY W.1 *
-          (integralCycle D sX k (closedSubspaceComponentImage D sX hX Y hY W.1) W.2).1 Z := by
+        closedSubspaceMultiplicity D Y hY W.val *
+          (integralCycle D sX k (closedSubspaceComponentImage D sX hX Y hY W.val)
+              W.property).val Z := by
   classical
   set γ := canonicalGeometricPoint D.site D.base D.base_mem Y.toFunctor
   have hinj := IntegralClosedSubspace.injective_pushforward D.site D.base D.base_mem hX.1 hY.1
     (D.isDecentSpace_of_isGood sX hX) hY.2
   have hzero : ∀ W' : topComponentSubspaces D sX hX Y hY k,
-      closedSubspaceComponentImage D sX hX Y hY W'.1 ≠ Z →
-      closedSubspaceMultiplicity D Y hY W'.1 *
-        (integralCycle D sX k (closedSubspaceComponentImage D sX hX Y hY W'.1) W'.2).1 Z = 0 :=
+      closedSubspaceComponentImage D sX hX Y hY W'.val ≠ Z →
+      closedSubspaceMultiplicity D Y hY W'.val *
+        (integralCycle D sX k (closedSubspaceComponentImage D sX hX Y hY W'.val)
+            W'.property).val Z = 0 :=
     fun W' hne => by simp [integralCycle_coe, integralCycleCoeff, Ne.symm hne]
   rw [closedSubspaceCycle_coe]
   by_cases hex : ∃ W : topComponentSubspaces D sX hX Y hY k,
-      closedSubspaceComponentImage D sX hX Y hY W.1 = Z
+      closedSubspaceComponentImage D sX hX Y hY W.val = Z
   · obtain ⟨⟨W, hk⟩, rfl⟩ := hex
     rw [finsum_eq_single _ (⟨W, hk⟩ : topComponentSubspaces D sX hX Y hY k) ?_]
     · rw [integralCycle_coe, integralCycleCoeff_self, mul_one]
@@ -356,10 +358,11 @@ components is infinite; see the implementation notes. -/
 theorem closedSubspaceCycle_coe_eq_finsum (sX : X ⟶ D.space) (hX : D.IsGood sX)
     (Y : Subfunctor X) (hY : IsClosedSubspace D.site D.base D.base_mem Y) (k : ℤ)
     (hdim : deltaDimensionSubspace D sX hX Y hY ≤ (k : EInt)) :
-    (closedSubspaceCycle D sX hX Y hY k hdim).1 =
+    (closedSubspaceCycle D sX hX Y hY k hdim).val =
       fun Z => ∑ᶠ W : topComponentSubspaces D sX hX Y hY k,
-        closedSubspaceMultiplicity D Y hY W.1 *
-          (integralCycle D sX k (closedSubspaceComponentImage D sX hX Y hY W.1) W.2).1 Z :=
+        closedSubspaceMultiplicity D Y hY W.val *
+          (integralCycle D sX k (closedSubspaceComponentImage D sX hX Y hY W.val)
+              W.property).val Z :=
   funext fun Z => closedSubspaceCycle_apply_eq_finsum D sX hX Y hY k hdim Z
 
 end AlgebraicGeometry.Space

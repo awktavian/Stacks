@@ -106,13 +106,14 @@ theorem exists_comp_eq_pullback_snd_of_isoSpf (X : FormalScheme.{u}) {T T' : Sch
     rintro _ ⟨q, rfl⟩
     have h₁ : p.base (a.base q) = W.ι.base (b.base q) :=
       congrArg (fun m : pullback p W.ι ⟶ T => m.base q) hab
-    exact ⟨⟨f.hom.toHom.base (a.base q), hW _ (h₁ ▸ (b.base q).2 : p.base (a.base q) ∈ W)⟩, rfl⟩
+    exact ⟨⟨f.hom.toHom.base (a.base q),
+        hW _ (h₁ ▸ (b.base q).property : p.base (a.base q) ∈ W)⟩, rfl⟩
   set ι₀ : spfFormalScheme A hA ⟶ X := ObjectProperty.homMk (χ.inv ≫ X.obj.ofRestrict U)
   set pt : schemeToFormalScheme.obj (pullback p W.ι) ⟶ spfFormalScheme A hA :=
     ObjectProperty.homMk (liftToRestrict U (schemeToFormalScheme.map a ≫ f).hom hrange ≫ χ.hom)
   have hptι : pt ≫ ι₀ = schemeToFormalScheme.map a ≫ f := by
     refine InducedCategory.hom_ext ?_
-    show (liftToRestrict U (schemeToFormalScheme.map a ≫ f).hom hrange ≫ χ.hom)
+    change (liftToRestrict U (schemeToFormalScheme.map a ≫ f).hom hrange ≫ χ.hom)
         ≫ (χ.inv ≫ X.obj.ofRestrict U) = (schemeToFormalScheme.map a ≫ f).hom
     rw [Category.assoc, Iso.hom_inv_id_assoc]
     exact liftToRestrict_comp_ofRestrict U _ hrange
@@ -159,7 +160,7 @@ theorem exists_comp_eq_of_opensCover_of_flat (X : FormalScheme.{u}) {T T' : Sche
     intro z₁ z₂ Z g₁ g₂ hg
     have hcond : pullback.fst p (g₁ ≫ (V z₁).ι) ≫ p
         = pullback.snd p (g₁ ≫ (V z₁).ι) ≫ (g₁ ≫ (V z₁).ι) := pullback.condition
-    show schemeToFormalScheme.map g₁ ≫ s z₁ = schemeToFormalScheme.map g₂ ≫ s z₂
+    change schemeToFormalScheme.map g₁ ≫ s z₁ = schemeToFormalScheme.map g₂ ≫ s z₂
     refine formalSchemeHom_ext_of_flat_of_jointlySurjective
       (V := fun _ : Unit => pullback p (g₁ ≫ (V z₁).ι))
       (fun _ => pullback.snd p (g₁ ≫ (V z₁).ι)) (fun _ => inferInstance)

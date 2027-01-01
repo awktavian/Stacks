@@ -104,7 +104,7 @@ theorem left_coprod_inr {S : Scheme.{u}} (X Y : Over S) (P : MorphismProperty Sc
   have : IsIso (coprodComparison (Over.forget S) X Y) :=
     (PreservesColimitPair.iso (Over.forget S) X Y).isIso_hom
   haveI := hP
-  of_comp_isIso_eq (coprodComparison_inr (Over.forget S)) h
+  of_comp_isIso_eq (inr_coprodComparison (Over.forget S) X Y) h
 
 namespace AffineLineInvolution
 
@@ -162,7 +162,7 @@ theorem not_isClosedImmersion_puncturedAffineLineOpen_ι :
   have hdense : Dense ((U : (affineLine k).left.Opens) : Set (affineLine k).left) := by
     rw [dense_iff_inter_open]
     intro V hV hVne
-    have hint := (IrreducibleSpace.isIrreducible_univ (affineLine k).left).2 V U hV U.2
+    have hint := (IrreducibleSpace.isIrreducible_univ (affineLine k).left).2 V U hV U.is_open'
       (by simpa using hVne) (by simpa using hne)
     simpa using hint
   have htop : U = ⊤ := by
@@ -188,7 +188,7 @@ theorem inr_comp_involutionRelation :
     (coprod.inr : puncturedAffineLine k ⟶ relationScheme k) ≫ involutionRelation k
       = puncturedAffineLineInclusion k ≫ negGraph k := by
   refine prod.hom_ext ?_ ?_ <;>
-    simp [involutionRelation, negGraph, coprod.inr_desc]
+    simp [involutionRelation, negGraph]
 
 /-- The graph of negation is a split monomorphism, retracted by the first projection; so its
 underlying morphism of schemes is a monomorphism. -/

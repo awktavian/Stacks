@@ -114,7 +114,7 @@ Noetherian, so the ideal cut out on an affine open is an ideal of a Noetherian r
 finitely generated. This is the hypothesis of
 `AlgebraicGeometry.isRelativelyAmple_blowUpTwist`. -/
 theorem isFiniteType_centre [IsNoetherianRing A] : (centre A).IsFiniteType := fun U =>
-  have : IsNoetherianRing Γ(Spec (.of A), U.1) :=
+  have : IsNoetherianRing Γ(Spec (.of A), U.val) :=
     IsLocallyNoetherian.component_noetherian U
   Ideal.fg_of_isNoetherianRing _
 

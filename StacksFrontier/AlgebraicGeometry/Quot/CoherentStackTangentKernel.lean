@@ -61,8 +61,8 @@ abbrev cohQ : CoherentObject D ⥤ Over S :=
   coherentSiteProjection D.categoryData ⋙ Over.post B.inclusion
 
 /-- The projection of `S_Y` to the schemes over `S`. -/
-abbrev baseQ : (Stack.fibredCategory B S hS D.Y.1).val.obj ⥤ Over S :=
-  (Stack.fibredCategory B S hS D.Y.1).val.p ⋙ Over.post B.inclusion
+abbrev baseQ : (Stack.fibredCategory B S hS D.Y.obj).val.obj ⥤ Over S :=
+  (Stack.fibredCategory B S hS D.Y.obj).val.p ⋙ Over.post B.inclusion
 
 /-- Forgetting the module and then projecting `S_Y` to the schemes over `S` is the projection of
 `Coh_{X/Y}`. -/
@@ -156,7 +156,7 @@ theorem baseDef_fiber_eq {a b : DeformationObject iΛ D.baseQ (D.toBaseElements.
       (D.baseQ_obj_toBaseElements iΛ x₀ hx₀)}
     (m : DeformationMorphism iΛ D.baseQ (D.toBaseElements.obj x₀)
       (D.baseQ_obj_toBaseElements iΛ x₀ hx₀) a b) :
-    b.point.fiber.as = D.Y.1.map m.arrow.base.op a.point.fiber.as :=
+    b.point.fiber.as = D.Y.obj.map m.arrow.base.op a.point.fiber.as :=
   Discrete.eq_of_hom m.arrow.fiber
 
 /-- The spectrum of the ring map underlying an `eqToHom` of `𝒞_Λ` is an `eqToHom`. -/
@@ -216,17 +216,17 @@ variable (M : FGModuleCat.{u} k)
 theorem toScheme_fiberPoint
     (x : (BasedCategory.ofFunctor (D.cohDef iΛ x₀ hx₀).projection).p.Fiber
       ((squareZeroExtensionArtinian.{u, u, u} Λ k).obj M)) :
-    (BigFppfOver.toScheme B S hS).obj x.1.point.T.left =
+    (BigFppfOver.toScheme B S hS).obj x.val.point.T.left =
       Spec (CommRingCat.of (TrivSqZeroExt k M)) :=
-  (D.toScheme_deformationPoint iΛ x₀ hx₀ x.1).trans
-    (congrArg (fun A : ArtinianLocalAlgCat.{u, u, u} Λ k => Spec (CommRingCat.of A)) x.2)
+  (D.toScheme_deformationPoint iΛ x₀ hx₀ x.val).trans
+    (congrArg (fun A : ArtinianLocalAlgCat.{u, u, u} Λ k => Spec (CommRingCat.of A)) x.property)
 
 /-- A deformation over `k[M]` has a *trivial base* when its test scheme maps to that of `x₀` by
 a morphism over `Y` whose underlying morphism of schemes is the spectrum of `k ⟶ k[M]`. -/
 def HasTrivialBase
     (x : (BasedCategory.ofFunctor (D.cohDef iΛ x₀ hx₀).projection).p.Fiber
       ((squareZeroExtensionArtinian.{u, u, u} Λ k).obj M)) : Prop :=
-  ∃ π : x.1.point.T ⟶ x₀.T, (BigFppfOver.toScheme B S hS).map π.left =
+  ∃ π : x.val.point.T ⟶ x₀.T, (BigFppfOver.toScheme B S hS).map π.left =
     eqToHom (D.toScheme_fiberPoint iΛ x₀ hx₀ M x) ≫
       Spec.map (CommRingCat.ofHom (algebraMap k (TrivSqZeroExt k M))) ≫
         eqToHom (D.toScheme_basePoint (k := k) iΛ x₀ hx₀).symm
@@ -242,17 +242,17 @@ theorem hasTrivialBase_of_iso
         ((squareZeroExtensionArtinian.{u, u, u} Λ k).obj M)).obj z)
     (hz : D.HasTrivialBase iΛ x₀ hx₀ M z) : D.HasTrivialBase iΛ x₀ hx₀ M x := by
   obtain ⟨πz, hπz⟩ := hz
-  let f := e.inv.1
+  let f := e.inv.val
   have : (D.baseDef iΛ x₀ hx₀).projection.IsHomLift
-      (𝟙 ((squareZeroExtensionArtinian.{u, u, u} Λ k).obj M)) f := e.inv.2
+      (𝟙 ((squareZeroExtensionArtinian.{u, u, u} Λ k).obj M)) f := e.inv.property
   let m := (D.baseDef iΛ x₀ hx₀).morphisms _ _ f
   have hring := ringHom_eq_eqToHom_of_isHomLift iΛ
     (A := (squareZeroExtensionArtinian.{u, u, u} Λ k).obj M) f
-  let u : x.1.point.T.left ⟶ z.1.point.T.left := m.arrow.base
+  let u : x.val.point.T.left ⟶ z.val.point.T.left := m.arrow.base
   have hfib := D.baseDef_fiber_eq iΛ x₀ hx₀ m
-  have hw : yoneda.map u ≫ z.1.point.T.hom.hom = x.1.point.T.hom.hom :=
+  have hw : yoneda.map u ≫ z.val.point.T.hom.hom = x.val.point.T.hom.hom :=
     yonedaEquiv.injective ((yonedaEquiv_naturality _ _).symm.trans hfib.symm)
-  let πx : x.1.point.T ⟶ x₀.T :=
+  let πx : x.val.point.T ⟶ x₀.T :=
     CostructuredArrow.homMk u (ObjectProperty.hom_ext _ hw) ≫ πz
   refine ⟨πx, ?_⟩
   have hu : (BigFppfOver.toScheme B S hS).map u = _ :=
@@ -357,26 +357,27 @@ theorem squareZeroCrossUnder_hom_congr {A A' : ArtinianLocalAlgCat.{u, u, u} Λ 
 theorem hasTrivialBase_pushforward
     (xb : (BasedCategory.ofFunctor (D.cohDef iΛ x₀ hx₀).projection).p.Fiber
       (Deformation.residueFieldObject.{u, u, u} Λ k))
-    (P : ChosenPushforwardsAt (BasedCategory.ofFunctor (D.cohDef iΛ x₀ hx₀).projection).p xb.1) :
+    (P : ChosenPushforwardsAt (BasedCategory.ofFunctor (D.cohDef iΛ x₀ hx₀).projection).p xb.val) :
     D.HasTrivialBase iΛ x₀ hx₀ M
       (P.obj (squareZeroCrossUnder.{u, u, u}
-        ((BasedCategory.ofFunctor (D.cohDef iΛ x₀ hx₀).projection).p.obj xb.1) M)) := by
+        ((BasedCategory.ofFunctor (D.cohDef iΛ x₀ hx₀).projection).p.obj xb.val) M)) := by
   let c := squareZeroCrossUnder.{u, u, u}
-    ((BasedCategory.ofFunctor (D.cohDef iΛ x₀ hx₀).projection).p.obj xb.1) M
+    ((BasedCategory.ofFunctor (D.cohDef iΛ x₀ hx₀).projection).p.obj xb.val) M
   let f := P.inclusion c
   have : (D.cohDef iΛ x₀ hx₀).projection.IsHomLift c.hom f :=
     (P.inclusion_cocartesian c).toIsHomLift
   have h := @IsHomLift.fac' _ _ _ _ (D.cohDef iΛ x₀ hx₀).projection _ _ _ _ c.hom f _
-  have hxb : xb.1.algebra = Deformation.residueFieldObject.{u, u, u} Λ k := xb.2
-  exact D.hasTrivialBase'_of_morphism iΛ x₀ hx₀ M ((D.cohDef iΛ x₀ hx₀).objects xb.1)
-    ((D.cohDef iΛ x₀ hx₀).objects (P.obj c).1) hxb (P.obj c).2
+  have hxb : xb.val.algebra = Deformation.residueFieldObject.{u, u, u} Λ k := xb.property
+  exact D.hasTrivialBase'_of_morphism iΛ x₀ hx₀ M ((D.cohDef iΛ x₀ hx₀).objects xb.val)
+    ((D.cohDef iΛ x₀ hx₀).objects (P.obj c).val) hxb (P.obj c).property
     ((D.cohDef iΛ x₀ hx₀).morphisms _ _ f) (by
       refine h.trans ?_
       have hc := squareZeroCrossUnder_hom_congr (Λ := Λ) M hxb
-      have e : ∀ (h₁ : xb.1.algebra = xb.1.algebra) (h₂ : c.right = (P.obj c).1.algebra),
+      have e : ∀ (h₁ : xb.val.algebra = xb.val.algebra) (h₂ : c.right = (P.obj c).val.algebra),
           eqToHom h₁ ≫ c.hom ≫ eqToHom h₂ =
             eqToHom hxb ≫ (squareZeroCrossUnder.{u, u, u}
-              (Deformation.residueFieldObject.{u, u, u} Λ k) M).hom ≫ eqToHom (P.obj c).2.symm := by
+              (Deformation.residueFieldObject.{u, u, u} Λ k) M).hom ≫
+                eqToHom (P.obj c).property.symm := by
         intro h₁ h₂
         exact ((congrArg (· ≫ c.hom ≫ eqToHom h₂) (eqToHom_refl _ h₁)).trans
           (Category.id_comp _)).trans ((congrArg (· ≫ eqToHom h₂) hc).trans
@@ -395,9 +396,9 @@ theorem hasTrivialBase_of_tangentMapAt_eq_zero
     D.HasTrivialBase iΛ x₀ hx₀ M x := by
   obtain ⟨E⟩ := h𝓕.predeformation.specialFiber
   let xb := E.inverse.obj ⟨PUnit.unit⟩
-  let P := Deformation.chosenPushforwardsAtOfCofiberedInGroupoids h𝓕.predeformation.cofibered xb.1
+  let P := Deformation.chosenPushforwardsAtOfCofiberedInGroupoids h𝓕.predeformation.cofibered xb.val
   have h0 := tangentClassAt_pushforward_eq_zero.{u, u, u}
-    (BasedCategory.ofFunctor (D.cohDef iΛ x₀ hx₀).projection) h𝓕 xb.1 P M
+    (BasedCategory.ofFunctor (D.cohDef iΛ x₀ hx₀).projection) h𝓕 xb.val P M
   have hz := D.hasTrivialBase_pushforward iΛ x₀ hx₀ M xb P
   have hcl := (tangentMapAt_tangentClassAt.{u, u, u} h𝓕 h𝓖 (D.cohToBase iΛ x₀ hx₀) M x).symm.trans
     (hx.trans ((map_zero (tangentMapAt.{u, u, u} h𝓕 h𝓖 (D.cohToBase iΛ x₀ hx₀) M)).symm.trans

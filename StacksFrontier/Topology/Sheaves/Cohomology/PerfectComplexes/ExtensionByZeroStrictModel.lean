@@ -99,6 +99,10 @@ the restriction of that module to the slice over `V`.
   stalkwise.
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits TopologicalSpace StrictlyPerfect
@@ -234,7 +238,8 @@ theorem exists_strictlyPerfect_jShriek_model (x : X) (F : X.Modules) [F.IsCohere
   have hsuppE :
       Stacks.Cohomology.PushforwardRestriction.CohomologySupportedOn (structureSheaf X.sheaf)
         ({x} : Set X.carrier) (DerivedCategory.Q.obj E₀) :=
-    Stacks.Cohomology.PushforwardRestriction.cohomologySupportedOn_of_iso _ _ e₀.symm
+    Stacks.Cohomology.PushforwardRestriction.cohomologySupportedOn_of_iso
+      (structureSheaf X.sheaf) ({x} : Set X.carrier) e₀.symm
       (Stacks.Cohomology.RestrictionSupport.cohomologySupportedOn_singleFunctor_obj
         (structureSheaf X.sheaf) ({x} : Set X.carrier) 0 F hFst)
   have hstalkE₀ : ∀ (n : ℤ) (y : X.carrier), y ∉ U i₀ →

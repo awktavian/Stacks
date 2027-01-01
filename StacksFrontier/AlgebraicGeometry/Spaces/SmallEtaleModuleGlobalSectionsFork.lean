@@ -125,8 +125,8 @@ for `P` is then transported along that isomorphism by
 `CategoryTheory.Functor.sectionsEquivOfIso` on the left and
 `CategoryTheory.Functor.equalizerSubtypeEquivOfIso` on the right. -/
 noncomputable def smallEtaleSectionsEquivEqualizer
-    (G : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
-    {U R : SmallEtale B S hS X.1} (hU : IsSurjective B S hS U.1.hom) {t s : R ⟶ U}
+    (G : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
+    {U R : SmallEtale B S hS X.obj} (hU : IsSurjective B S hS U.obj.hom) {t s : R ⟶ U}
     (hR : IsPullback ((comparisonFunctor B S hS X).map t) ((comparisonFunctor B S hS X).map s)
       ((SpacesEtale.isTerminal_idObj B S hS X).from ((comparisonFunctor B S hS X).obj U))
       ((SpacesEtale.isTerminal_idObj B S hS X).from ((comparisonFunctor B S hS X).obj U))) :
@@ -134,7 +134,7 @@ noncomputable def smallEtaleSectionsEquivEqualizer
       {y : G.obj.obj (op U) // G.obj.map t.op y = G.obj.map s.op y} :=
   let P := (smallEtaleComparisonRestriction B S hS X).asEquivalence.inverse.obj G
   let e : (comparisonFunctor B S hS X).op ⋙ P.obj ≅ G.obj :=
-    (sheafToPresheaf (SmallEtale.topology B S hS X.1) (Type u)).mapIso
+    (sheafToPresheaf (SmallEtale.topology B S hS X.obj) (Type u)).mapIso
       ((smallEtaleComparisonRestriction B S hS X).asEquivalence.counitIso.app G)
   ((Functor.sectionsEquivOfIso e).symm.trans
       (sectionsComparisonEquivEqualizer B S hS P.obj P.property hU hR)).trans
@@ -150,22 +150,25 @@ This is the module-level reading of the equalizer presentation used in the final
 proof of Stacks 07SI, in the shape
 `AlgebraicGeometry.Space.LimitSituation.isSectionsColimit_of_equalizerPresentation` consumes
 it. -/
-noncomputable def moduleSectionsEquivEqualizer (M : Modules.{u, u} B S hS X.1 X.2)
-    {U R : SmallEtale B S hS X.1} (hU : IsSurjective B S hS U.1.hom) {t s : R ⟶ U}
+noncomputable def moduleSectionsEquivEqualizer (M : Modules.{u, u} B S hS X.obj X.property)
+    {U R : SmallEtale B S hS X.obj} (hU : IsSurjective B S hS U.obj.hom) {t s : R ⟶ U}
     (hR : IsPullback ((comparisonFunctor B S hS X).map t) ((comparisonFunctor B S hS X).map s)
       ((SpacesEtale.isTerminal_idObj B S hS X).from ((comparisonFunctor B S hS X).obj U))
       ((SpacesEtale.isTerminal_idObj B S hS X).from ((comparisonFunctor B S hS X).obj U))) :
     (Sheaf.moduleSheaf.{u, u, u + 1}
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
+        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))
         M).obj.sections ≃
       {y : (Sheaf.moduleSheaf.{u, u, u + 1}
-          ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
+          ((Stacks.SheafOfModules.Tensor.ringSheaf
+              (smallEtaleRingedSite B S hS X.obj X.property).O))
           M).obj.obj (op U) //
         (Sheaf.moduleSheaf.{u, u, u + 1}
-            ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
+            ((Stacks.SheafOfModules.Tensor.ringSheaf
+                (smallEtaleRingedSite B S hS X.obj X.property).O))
             M).obj.map t.op y =
           (Sheaf.moduleSheaf.{u, u, u + 1}
-            ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
+            ((Stacks.SheafOfModules.Tensor.ringSheaf
+                (smallEtaleRingedSite B S hS X.obj X.property).O))
             M).obj.map s.op y} :=
   smallEtaleSectionsEquivEqualizer B S hS _ hU hR
 

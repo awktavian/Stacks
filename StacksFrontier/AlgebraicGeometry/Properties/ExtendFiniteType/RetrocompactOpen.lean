@@ -75,14 +75,14 @@ theorem isCompact_iff_exists_finset_affineOpens (U : X.Opens) :
     simp
   · rintro ⟨s, rfl⟩
     rw [coe_eq_biUnion_of_eq_sup rfl]
-    exact s.finite_toSet.isCompact_biUnion fun W _ => W.2.isCompact
+    exact s.finite_toSet.isCompact_biUnion fun W _ => W.property.isCompact
 
 /-- **A subset of a scheme is retrocompact exactly when its intersection with every affine open
 is quasi-compact.** -/
 @[stacks 07ZL, ega "IV 1.8.1" "retrocompact criterion"]
 theorem isRetrocompact_iff_forall_affineOpens (E : Set X) :
     IsRetrocompact E ↔ ∀ W : X.affineOpens, IsCompact (E ∩ (W : Set X)) := by
-  refine ⟨fun hE W => hE W.2.isCompact (W : X.Opens).2, fun hE V hVc hVo => ?_⟩
+  refine ⟨fun hE W => hE W.property.isCompact (W : X.Opens).is_open', fun hE V hVc hVo => ?_⟩
   obtain ⟨s, hs⟩ := (isCompact_iff_exists_finset_affineOpens ⟨V, hVo⟩).mp hVc
   rw [show V = _ from coe_eq_biUnion_of_eq_sup hs, Set.inter_iUnion₂]
   exact s.finite_toSet.isCompact_biUnion fun W _ => hE W
@@ -100,15 +100,15 @@ theorem isCompact_compl_support_inter (I : X.IdealSheafData)
     constructor
     · rintro ⟨hx, hxW⟩
       rw [SetLike.mem_coe, I.mem_support_iff_of_mem (U := W) hxW, ← ht,
-        X.zeroLocus_span (U := W.1) (t : Set Γ(X, W.1)), Scheme.mem_zeroLocus_iff] at hx
+        X.zeroLocus_span (U := W.val) (t : Set Γ(X, W.val)), Scheme.mem_zeroLocus_iff] at hx
       simpa using hx
     · rintro ⟨f, hf, hxf⟩
       refine ⟨?_, X.basicOpen_le f hxf⟩
       rw [SetLike.mem_coe, I.mem_support_iff_of_mem (U := W) (X.basicOpen_le f hxf), ← ht,
-        X.zeroLocus_span (U := W.1) (t : Set Γ(X, W.1)), Scheme.mem_zeroLocus_iff]
+        X.zeroLocus_span (U := W.val) (t : Set Γ(X, W.val)), Scheme.mem_zeroLocus_iff]
       exact fun h => (h f hf) hxf
   rw [key]
-  exact t.finite_toSet.isCompact_biUnion fun f _ => (W.2.basicOpen f).isCompact
+  exact t.finite_toSet.isCompact_biUnion fun f _ => (W.property.basicOpen f).isCompact
 
 /-- **An open subscheme of a quasi-compact scheme whose complement is the vanishing locus of a
 finite type quasi-coherent sheaf of ideals is quasi-compact.** -/

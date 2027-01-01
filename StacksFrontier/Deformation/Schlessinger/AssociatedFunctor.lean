@@ -70,7 +70,7 @@ private theorem fiber_rep_exact
     (φ : BasedFunctor 𝓕 𝓖)
     (hφ : IsIsomorphismClasses φ)
     (y : 𝓖.obj) (A : ArtinianLocalAlgCat.{u, max v w, w} Λ k) (hy : 𝓖.p.obj y = A) :
-    ∃ x : Functor.Fiber 𝓕.p A, φ.obj x.1 = y := by
+    ∃ x : Functor.Fiber 𝓕.p A, φ.obj x.val = y := by
   have : (fiberFunctor φ A).EssSurj := hφ.fiber_essSurj A
   obtain ⟨x, ⟨i⟩⟩ :=
     Functor.EssSurj.mem_essImage (fiberFunctor φ A) ⟨y, hy⟩
@@ -275,23 +275,23 @@ private theorem exists_source_square_of_isIsomorphismClasses
     ∃ (xF : Functor.Fiber 𝓕.p (𝓖.p.obj x))
       (xεF : Functor.Fiber 𝓕.p (𝓖.p.obj xε))
       (x₀F : Functor.Fiber 𝓕.p (𝓖.p.obj x₀))
-      (hx : φ.obj xF.1 = x) (hε : φ.obj xεF.1 = xε) (h₀ : φ.obj x₀F.1 = x₀)
-      (D : xF.1 ⟶ x₀F.1) (E : xεF.1 ⟶ x₀F.1),
+      (hx : φ.obj xF.val = x) (hε : φ.obj xεF.val = xε) (h₀ : φ.obj x₀F.val = x₀)
+      (D : xF.val ⟶ x₀F.val) (E : xεF.val ⟶ x₀F.val),
       φ.toFunctor.map D = eqToHom hx ≫ d ≫ eqToHom h₀.symm ∧
       φ.toFunctor.map E = eqToHom hε ≫ e ≫ eqToHom h₀.symm ∧
       IsDualNumberProjection (𝓕.p.map E) ∧
-      IsPullback (gε ≫ eqToHom xεF.2.symm) (g ≫ eqToHom xF.2.symm)
+      IsPullback (gε ≫ eqToHom xεF.property.symm) (g ≫ eqToHom xF.property.symm)
         (𝓕.p.map E) (𝓕.p.map D) := by
   obtain ⟨xF, hx⟩ := fiber_rep_exact φ hφ x _ rfl
   obtain ⟨xεF, hε⟩ := fiber_rep_exact φ hφ xε _ rfl
   obtain ⟨x₀F, h₀⟩ := fiber_rep_exact φ hφ x₀ _ rfl
-  obtain ⟨D, hD, hDbase⟩ := exists_preimage_with_base φ hφ.full hx h₀ xF.2 x₀F.2 d
-  obtain ⟨E, hE, hEbase⟩ := exists_preimage_with_base φ hφ.full hε h₀ xεF.2 x₀F.2 e
+  obtain ⟨D, hD, hDbase⟩ := exists_preimage_with_base φ hφ.full hx h₀ xF.property x₀F.property d
+  obtain ⟨E, hE, hEbase⟩ := exists_preimage_with_base φ hφ.full hε h₀ xεF.property x₀F.property e
   refine ⟨xF, xεF, x₀F, hx, hε, h₀, D, E, hD, hE, ?_, ?_⟩
   · rw [hEbase]
-    exact isDualNumberProjection_eqToHom xεF.2 x₀F.2.symm (𝓖.p.map e) hdual
-  · apply hpb.of_iso (Iso.refl Aε) (eqToIso xεF.2.symm)
-      (eqToIso xF.2.symm) (eqToIso x₀F.2.symm)
+    exact isDualNumberProjection_eqToHom xεF.property x₀F.property.symm (𝓖.p.map e) hdual
+  · apply hpb.of_iso (Iso.refl Aε) (eqToIso xεF.property.symm)
+      (eqToIso xF.property.symm) (eqToIso x₀F.property.symm)
       <;> simp [hEbase, hDbase]
 
 /-- A functor of isomorphism classes of a source satisfying (S2) has
@@ -309,8 +309,8 @@ private theorem completion_of_isIsomorphismClasses
     Nonempty (PullbackCompletion 𝓖.p d e g gε) := by
   obtain ⟨xF, xεF, x₀F, hx, hε, h₀, D, E, hD, hE, hdual', hpb'⟩ :=
     exists_source_square_of_isIsomorphismClasses hφ d e hdual g gε hpb
-  let g₁ : Aε ⟶ 𝓕.p.obj xF.1 := g ≫ eqToHom xF.2.symm
-  let gε₁ : Aε ⟶ 𝓕.p.obj xεF.1 := gε ≫ eqToHom xεF.2.symm
+  let g₁ : Aε ⟶ 𝓕.p.obj xF.val := g ≫ eqToHom xF.property.symm
+  let gε₁ : Aε ⟶ 𝓕.p.obj xεF.val := gε ≫ eqToHom xεF.property.symm
   obtain ⟨P⟩ := hS2.completion D E hdual' g₁ gε₁ hpb'
   refine ⟨{
     apex := φ.obj P.apex
@@ -353,44 +353,45 @@ private theorem exists_sourceCompletion_of_isIsomorphismClasses
     {g : Aε ⟶ 𝓖.p.obj x} {gε : Aε ⟶ 𝓖.p.obj xε}
     {xF : Functor.Fiber 𝓕.p (𝓖.p.obj x)} {xεF : Functor.Fiber 𝓕.p (𝓖.p.obj xε)}
     {x₀F : Functor.Fiber 𝓕.p (𝓖.p.obj x₀)}
-    (hx : φ.obj xF.1 = x) (hε : φ.obj xεF.1 = xε)
-    {D : xF.1 ⟶ x₀F.1} {E : xεF.1 ⟶ x₀F.1}
+    (hx : φ.obj xF.val = x) (hε : φ.obj xεF.val = xε)
+    {D : xF.val ⟶ x₀F.val} {E : xεF.val ⟶ x₀F.val}
     (hdual' : IsDualNumberProjection (𝓕.p.map E))
-    (hpb' : IsPullback (gε ≫ eqToHom xεF.2.symm) (g ≫ eqToHom xF.2.symm)
+    (hpb' : IsPullback (gε ≫ eqToHom xεF.property.symm) (g ≫ eqToHom xF.property.symm)
       (𝓕.p.map E) (𝓕.p.map D))
     (R : PullbackCompletion 𝓖.p d e g gε) :
-    ∃ S : PullbackCompletion 𝓕.p D E (g ≫ eqToHom xF.2.symm) (gε ≫ eqToHom xεF.2.symm),
+    ∃ S : PullbackCompletion 𝓕.p D E (g ≫ eqToHom xF.property.symm) (gε ≫
+        eqToHom xεF.property.symm),
       φ.obj S.apex = R.apex := by
   obtain ⟨i₀, -⟩ := hdual
-  let u : 𝓕.p.obj x₀F.1 ≅ residueFieldObject Λ k :=
-    eqToIso x₀F.2 ≪≫ algEquivToResidueFieldIso (𝓖.p.obj x₀) i₀
+  let u : 𝓕.p.obj x₀F.val ≅ residueFieldObject Λ k :=
+    eqToIso x₀F.property ≪≫ algEquivToResidueFieldIso (𝓖.p.obj x₀) i₀
   obtain ⟨RF, hREq⟩ := fiber_rep_exact φ hφ R.apex Aε R.apex_eq
-  have lift : ∀ {y : 𝓖.obj} (yF : Functor.Fiber 𝓕.p (𝓖.p.obj y)) (hy : φ.obj yF.1 = y)
+  have lift : ∀ {y : 𝓖.obj} (yF : Functor.Fiber 𝓕.p (𝓖.p.obj y)) (hy : φ.obj yF.val = y)
       (t : R.apex ⟶ y) (s : Aε ⟶ 𝓖.p.obj y) (ht : 𝓖.p.map t = eqToHom R.apex_eq ≫ s),
-      ∃ f : RF.1 ⟶ yF.1, 𝓕.p.map f = eqToHom RF.2 ≫ s ≫ eqToHom yF.2.symm := by
+      ∃ f : RF.val ⟶ yF.val, 𝓕.p.map f = eqToHom RF.property ≫ s ≫ eqToHom yF.property.symm := by
     intro y yF hy t s ht
     obtain ⟨f, -, hf⟩ :=
-      exists_preimage_with_base φ hφ.full hREq hy (RF.2.trans R.apex_eq.symm) yF.2 t
+      exists_preimage_with_base φ hφ.full hREq hy (RF.property.trans R.apex_eq.symm) yF.property t
     exact ⟨f, by simpa [ht] using hf⟩
-  let g₁ : Aε ⟶ 𝓕.p.obj xF.1 := g ≫ eqToHom xF.2.symm
-  let gε₁ : Aε ⟶ 𝓕.p.obj xεF.1 := gε ≫ eqToHom xεF.2.symm
-  obtain ⟨RFirst, hRFirstBase'⟩ : ∃ f : RF.1 ⟶ xF.1, 𝓕.p.map f = eqToHom RF.2 ≫ g₁ :=
+  let g₁ : Aε ⟶ 𝓕.p.obj xF.val := g ≫ eqToHom xF.property.symm
+  let gε₁ : Aε ⟶ 𝓕.p.obj xεF.val := gε ≫ eqToHom xεF.property.symm
+  obtain ⟨RFirst, hRFirstBase'⟩ : ∃ f : RF.val ⟶ xF.val, 𝓕.p.map f = eqToHom RF.property ≫ g₁ :=
     lift xF hx R.toFirst g R.map_toFirst
-  obtain ⟨RSecond, hRSecondBase'⟩ : ∃ f : RF.1 ⟶ xεF.1, 𝓕.p.map f = eqToHom RF.2 ≫ gε₁ :=
+  obtain ⟨RSecond, hRSecondBase'⟩ : ∃ f : RF.val ⟶ xεF.val, 𝓕.p.map f = eqToHom RF.property ≫ gε₁ :=
     lift xεF hε R.toSecond gε R.map_toSecond
   have hRBaseComp : 𝓕.p.map (RSecond ≫ E) = 𝓕.p.map (RFirst ≫ D) := by
     calc
-      𝓕.p.map (RSecond ≫ E) = eqToHom RF.2 ≫ (gε₁ ≫ 𝓕.p.map E) := by
+      𝓕.p.map (RSecond ≫ E) = eqToHom RF.property ≫ (gε₁ ≫ 𝓕.p.map E) := by
         simp [Functor.map_comp, hRSecondBase', Category.assoc]
-      _ = eqToHom RF.2 ≫ (g₁ ≫ 𝓕.p.map D) := by rw [hpb'.w]
+      _ = eqToHom RF.property ≫ (g₁ ≫ 𝓕.p.map D) := by rw [hpb'.w]
       _ = 𝓕.p.map (RFirst ≫ D) := by simp [Functor.map_comp, hRFirstBase', Category.assoc]
   obtain ⟨aR, haRbase, haRcomp⟩ :=
     cofibered_verticalAut_adjust h𝓕 (RSecond ≫ E) (RFirst ≫ D) hRBaseComp
   obtain ⟨bR, hbRbase, hbRcomp⟩ :=
     liftVerticalAutomorphism_of_specialFiber 𝓕.p h𝓕 hSpecial E hdual' u aR haRbase
   refine ⟨{
-    apex := RF.1
-    apex_eq := RF.2
+    apex := RF.val
+    apex_eq := RF.property
     toFirst := RFirst
     toSecond := RSecond ≫ bR.hom
     comm := by rw [Category.assoc, hbRcomp, ← Category.assoc, haRcomp]
@@ -461,12 +462,12 @@ public theorem schlessingerConditionS2_of_isIsomorphismClasses
             (𝓕.p.map b.hom = 𝟙 (𝓕.p.obj xε)) ∧
               (b.hom ≫ e = e ≫ a.hom))) :
     SchlessingerConditionS2
-      (CategoryOfElements.π (isomorphismClasses 𝓕 h𝓕)) := by
+      (Functor.Elements.π (isomorphismClasses 𝓕 h𝓕)) := by
   classical
   let data := isomorphismClassesData 𝓕 h𝓕
-  have : (BasedCategory.ofFunctor (CategoryOfElements.π data.classes)).p.Faithful :=
-    inferInstanceAs (CategoryOfElements.π data.classes).Faithful
-  show SchlessingerConditionS2 (BasedCategory.ofFunctor (CategoryOfElements.π data.classes)).p
+  have : (BasedCategory.ofFunctor (Functor.Elements.π data.classes)).p.Faithful :=
+    inferInstanceAs (Functor.Elements.π data.classes).Faithful
+  change SchlessingerConditionS2 (BasedCategory.ofFunctor (Functor.Elements.π data.classes)).p
   exact ⟨completion_of_isIsomorphismClasses data.quotient hS2,
     comparison_of_isIsomorphismClasses data.quotient h𝓕 hS2 hSpecial⟩
 

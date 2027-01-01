@@ -42,9 +42,9 @@ variable {i : I} {U₀ : BigAffineFppf B S hS}
   {V : AlgebraicSpaces B S hS} (u : schemeSpace (C.siteDiagram.obj m) ⟶ V)
   (π : schemeSpace L.cone.pt ⟶ V)
   (hπ : schemeSpaceMap (coneLeg B S hS C.siteDiagram L.cone m) ≫ u = π)
-  {P : Modules.{u, u} B S hS (limitSpace B S hS D hL).1
-    (limitSpace B S hS D hL).2}
-  {G : Modules.{u, u} B S hS V.1 V.2}
+  {P : Modules.{u, u} B S hS (limitSpace B S hS D hL).obj
+    (limitSpace B S hS D hL).property}
+  {G : Modules.{u, u} B S hS V.obj V.property}
   (η : (modulePullback B S hS (chartLimitMap B S hS D hL C L)).obj P ≅
     (modulePullback B S hS π).obj G)
   (ψ : (modulePullback B S hS (stageChartPairFst B S hS D hD C m ≫ u)).obj G ⟶
@@ -97,13 +97,20 @@ theorem exists_lift_chartLimit {T : AlgebraicSpaces B S hS}
     ObjectProperty.hom_ext _ ((L.isPullback_stage m).lift_fst _ _ _),
     ObjectProperty.hom_ext _ ((L.isPullback_stage m).lift_snd _ _ _)⟩
 
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance (priority := high) hasPullback_presheaf_FinitePresentationModuleEssSurjCocycle
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 section Triple
 
 /-- The triple product `U_m ×_{X_m} U_m ×_{X_m} U_m` of the chart of a stage. -/
 noncomputable abbrev chartTriple : AlgebraicSpaces B S hS :=
   ⟨pullback (stageChartPairSnd B S hS D hD C m).hom (stageChartPairFst B S hS D hD C m).hom,
-    isAlgebraicSpace_pullback B S hS _ _ (stageChartPair B S hS D hD C m).2
-      (stageChartPair B S hS D hD C m).2 (schemeSpace (C.siteDiagram.obj m)).2⟩
+    isAlgebraicSpace_pullback B S hS _ _ (stageChartPair B S hS D hD C m).property
+      (stageChartPair B S hS D hD C m).property (schemeSpace (C.siteDiagram.obj m)).property⟩
 
 /-- The projection of the triple product to the first two factors. -/
 noncomputable def tripleFst : chartTriple B S hS D hD C m ⟶ stageChartPair B S hS D hD C m :=
@@ -191,6 +198,7 @@ theorem triple_π₃_stage : (tripleSnd B S hS D hD C m ≫ stageChartPairSnd B 
     ← triple_condition B S hS D hD C m, Category.assoc, ← chartPair_condition B S hS D hD C m]
   rfl
 
+omit [IsCofiltered I] in
 /-- A point of a stage of the system of base changes of the triple product. -/
 theorem exists_lift_stageTriple (k : Over m.left) {T : AlgebraicSpaces B S hS}
     (τ : T ⟶ stageAlgebraicSpace B S hS D hD k.left) (w : T ⟶ chartTriple B S hS D hD C m)
@@ -204,6 +212,7 @@ theorem exists_lift_stageTriple (k : Over m.left) {T : AlgebraicSpaces B S hS}
   ⟨ObjectProperty.homMk (pullback.lift τ.hom w.hom (congrArg (fun z => z.hom) h)),
     ObjectProperty.hom_ext _ (pullback.lift_snd _ _ _)⟩
 
+omit [IsCofiltered I] in
 /-- A point of a stage of the system of base changes of the chart. -/
 theorem exists_lift_stageChart (k : Over m.left) {T : AlgebraicSpaces B S hS}
     (τ : T ⟶ stageAlgebraicSpace B S hS D hD k.left) (x : T ⟶ schemeSpace (C.siteDiagram.obj m))
@@ -293,6 +302,7 @@ theorem moduleHomRestrict₂_pairMorphism_comp₂ {T T' : AlgebraicSpaces B S hS
       (moduleHomRestrict₂_pairMorphism_comp B S hS D hD C m u ψ s y z hyz))
 
 include hψ in
+omit [IsCofiltered I] in
 /-- **The cocycle condition at the limit of a system of base changes.**  For three morphisms
 `x, y, z : R ⟶ U_m` over the stage, the cocycle condition of the pair morphisms holds after
 inverse image to the base change `X ×_{X_m} R` of the limit. -/
@@ -321,6 +331,7 @@ theorem pairMorphism_cocycle_limitBaseChange {R : AlgebraicSpaces B S hS}
         (moduleHomRestrict₂_pairMorphism_comp B S hS D hD C m u ψ _ x z _).symm))
 
 include hψ in
+omit [IsCofiltered I] in
 /-- **The diagonal condition at the limit of a system of base changes.** -/
 theorem pairMorphism_diag_limitBaseChange {R : AlgebraicSpaces B S hS}
     (r : R ⟶ stageAlgebraicSpace B S hS D hD m.left) (x : R ⟶ schemeSpace (C.siteDiagram.obj m))
@@ -339,6 +350,7 @@ theorem pairMorphism_diag_limitBaseChange {R : AlgebraicSpaces B S hS}
         n₁ _ hn₁ hn₁ _ _ hn₁' hn₁' _ _ _ _ _).trans
         ((twistedComparison_self _ _ _ _ _ _ _ _).trans (moduleHomRestrict₂_id _ _ _ _).symm)))
 
+omit [IsCofiltered I] in
 /-- An equation of morphisms on `R` which holds after inverse image to a stage of the system of
 base changes holds after restriction to every space mapping to that stage. -/
 theorem moduleHomRestrict₂_eq_of_stage {R T : AlgebraicSpaces B S hS}
@@ -367,7 +379,7 @@ theorem exists_stage_cocycle
       (stageChartPairFst B S hS D hD C m) (stageChartPairSnd B S hS D hD C m)
       (schemeSpaceMap (coneLeg B S hS C.siteDiagram L.cone m)) u hπ ψ)
     (hG : G.IsFinitePresentationOnSite) {R : AlgebraicSpaces B S hS}
-    (hRqc : IsQuasiCompactSpace B S hS R.1)
+    (hRqc : IsQuasiCompactSpace B S hS R.obj)
     (r : R ⟶ stageAlgebraicSpace B S hS D hD m.left) (x y z : R ⟶ schemeSpace (C.siteDiagram.obj m))
     (hx : x ≫ chartStageMap B S hS D hD U₀ f₀ C m = r)
     (hy : y ≫ chartStageMap B S hS D hD U₀ f₀ C m = r)
@@ -409,7 +421,7 @@ theorem exists_stage_diag
       (stageChartPairFst B S hS D hD C m) (stageChartPairSnd B S hS D hD C m)
       (schemeSpaceMap (coneLeg B S hS C.siteDiagram L.cone m)) u hπ ψ)
     (hG : G.IsFinitePresentationOnSite) {R : AlgebraicSpaces B S hS}
-    (hRqc : IsQuasiCompactSpace B S hS R.1)
+    (hRqc : IsQuasiCompactSpace B S hS R.obj)
     (r : R ⟶ stageAlgebraicSpace B S hS D hD m.left) (x : R ⟶ schemeSpace (C.siteDiagram.obj m))
     (hx : x ≫ chartStageMap B S hS D hD U₀ f₀ C m = r) :
     ∃ j : Over m.left, ∀ {T : AlgebraicSpaces B S hS}

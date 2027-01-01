@@ -143,9 +143,9 @@ it. -/
 theorem prop_fibreStructure_iff (Pr : MorphismProperty (AlgebraicSpaces B S hS)) [Pr.RespectsIso]
     {V : BigFppfOver B S hS} (x : (finiteTypeSpacesProjection B S hS).Fiber V) :
     Pr (ObjectProperty.homMk (fibreStructure x) :
-        x.1.obj.left ⟶ schemeSpace V) ↔
-      Pr (ObjectProperty.homMk x.1.obj.hom :
-        x.1.obj.left ⟶ schemeSpace x.1.obj.right) := by
+        x.val.obj.left ⟶ schemeSpace V) ↔
+      Pr (ObjectProperty.homMk x.val.obj.hom :
+        x.val.obj.left ⟶ schemeSpace x.val.obj.right) := by
   obtain ⟨x, rfl⟩ := x
   rw [fibreStructure_mk]
 
@@ -161,7 +161,7 @@ theorem prop_of_pullbackFiber (Pr : MorphismProperty (AlgebraicSpaces B S hS))
     (hx : ∀ i, Pr (ObjectProperty.homMk (fibreStructure (Functor.pullbackFiber _ x (fᵢ i))) :
       _ ⟶ schemeSpace (Uᵢ i))) :
     Pr (ObjectProperty.homMk (fibreStructure x) :
-      x.1.obj.left ⟶ schemeSpace U) := by
+      x.val.obj.left ⟶ schemeSpace U) := by
   classical
   let R := Sieve.generate (Presieve.ofArrows Uᵢ fᵢ)
   let K := {g : Functor.SieveDescentDatum.ArrowIndex R //
@@ -169,42 +169,45 @@ theorem prop_of_pullbackFiber (Pr : MorphismProperty (AlgebraicSpaces B S hS))
     LocallyOfFinitePresentation
       ((BigFppfOver.toScheme B S hS).map (Functor.SieveDescentDatum.arrowHom R g))}
   have hsurj : ∀ y : (BigFppfOver.toScheme B S hS).obj U, ∃ (k : K)
-      (z : (BigFppfOver.toScheme B S hS).obj (Functor.SieveDescentDatum.arrowSrc R k.1)),
-        (BigFppfOver.toScheme B S hS).map (Functor.SieveDescentDatum.arrowHom R k.1) z = y := by
+      (z : (BigFppfOver.toScheme B S hS).obj (Functor.SieveDescentDatum.arrowSrc R k.val)),
+        (BigFppfOver.toScheme B S hS).map (Functor.SieveDescentDatum.arrowHom R k.val) z = y := by
     intro y
     obtain ⟨c, q, hq, hfl, hlfp, z, hz⟩ := BigFppfOver.exists_mem_of_mem_topology B S hS hcov y
     exact ⟨⟨R.arrows.categoryMk q hq, hfl, hlfp⟩, z, hz⟩
   have hcovK := Space.ofArrows_yoneda_mem_fppfPrecoverage.{u, u + 1} B S hS
-    (fun k : K ↦ Functor.SieveDescentDatum.arrowSrc R k.1)
-    (fun k ↦ Functor.SieveDescentDatum.arrowHom R k.1) (fun k ↦ k.2.1) (fun k ↦ k.2.2) hsurj
+    (fun k : K ↦ Functor.SieveDescentDatum.arrowSrc R k.val)
+    (fun k ↦ Functor.SieveDescentDatum.arrowHom R k.val) (fun k ↦ k.property.1) (fun k ↦
+        k.property.2) hsurj
   refine (MorphismProperty.IsLocalAtTarget.iff_of_forall_pullbackSnd (P := Pr)
     (K := Space.Topology.fppf.precoverage.{u, u + 1} B S hS) hcovK).2 ?_
   intro T q _ hq
   obtain ⟨k⟩ := hq
-  obtain ⟨Y, h, f', hf', hcomp⟩ := k.1.property
+  obtain ⟨Y, h, f', hf', hcomp⟩ := k.val.property
   obtain ⟨i⟩ := hf'
   let E₁ := Functor.pullbackFiber _ x (fᵢ i)
   let E₂ := Functor.pullbackFiber _ E₁ h
   have sq := (isPullback_pullbackMap E₁ h).paste_horiz (isPullback_pullbackMap x (fᵢ i))
   rw [← yoneda.map_comp, hcomp] at sq
   have hsqA : IsPullback
-      (ObjectProperty.homMk ((toPresheaf B S hS).map (Functor.IsPreFibered.pullbackMap E₁.2 h) ≫
-        (toPresheaf B S hS).map (Functor.IsPreFibered.pullbackMap x.2 (fᵢ i))) :
-        E₂.1.obj.left ⟶ x.1.obj.left)
+      (ObjectProperty.homMk
+          ((toPresheaf B S hS).map (Functor.IsPreFibered.pullbackMap E₁.property h) ≫
+        (toPresheaf B S hS).map (Functor.IsPreFibered.pullbackMap x.property (fᵢ i))) :
+        E₂.val.obj.left ⟶ x.val.obj.left)
       (ObjectProperty.homMk (fibreStructure E₂) :
-        _ ⟶ ⟨yoneda.obj (Functor.SieveDescentDatum.arrowSrc R k.1),
+        _ ⟶ ⟨yoneda.obj (Functor.SieveDescentDatum.arrowSrc R k.val),
           isAlgebraicSpace_yoneda B S hS _⟩)
       (ObjectProperty.homMk (fibreStructure x) :
-        x.1.obj.left ⟶ ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩)
-      (ObjectProperty.homMk (yoneda.map (Functor.SieveDescentDatum.arrowHom R k.1)) :
-        (⟨yoneda.obj (Functor.SieveDescentDatum.arrowSrc R k.1),
+        x.val.obj.left ⟶ ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩)
+      (ObjectProperty.homMk (yoneda.map (Functor.SieveDescentDatum.arrowHom R k.val)) :
+        (⟨yoneda.obj (Functor.SieveDescentDatum.arrowSrc R k.val),
             isAlgebraicSpace_yoneda B S hS _⟩ : AlgebraicSpaces B S hS) ⟶ _) :=
     IsPullback.of_map_of_faithful (ObjectProperty.ι _) sq
   have hsq₂ : IsPullback
-      (ObjectProperty.homMk ((toPresheaf B S hS).map (Functor.IsPreFibered.pullbackMap E₁.2 h)) :
-        E₂.1.obj.left ⟶ E₁.1.obj.left)
+      (ObjectProperty.homMk
+          ((toPresheaf B S hS).map (Functor.IsPreFibered.pullbackMap E₁.property h)) :
+        E₂.val.obj.left ⟶ E₁.val.obj.left)
       (ObjectProperty.homMk (fibreStructure E₂) :
-        _ ⟶ ⟨yoneda.obj (Functor.SieveDescentDatum.arrowSrc R k.1),
+        _ ⟶ ⟨yoneda.obj (Functor.SieveDescentDatum.arrowSrc R k.val),
           isAlgebraicSpace_yoneda B S hS _⟩)
       (ObjectProperty.homMk (fibreStructure E₁) :
         _ ⟶ ⟨yoneda.obj (Uᵢ i), isAlgebraicSpace_yoneda B S hS _⟩)
@@ -265,8 +268,8 @@ theorem locallyClosed_isProperFlatFiniteTypeSpace :
       (∀ Y : FiniteTypeSpaces B S hS, isProperFlatFiniteTypeSpace B S hS Y →
         Pr (ObjectProperty.homMk Y.obj.hom :
           Y.obj.left ⟶ schemeSpace Y.obj.right)) →
-      Pr (ObjectProperty.homMk x.1.obj.hom :
-        x.1.obj.left ⟶ schemeSpace x.1.obj.right) := by
+      Pr (ObjectProperty.homMk x.val.obj.hom :
+        x.val.obj.left ⟶ schemeSpace x.val.obj.right) := by
     intro Pr _ _ hPr
     rw [← prop_fibreStructure_iff Pr x]
     refine prop_of_pullbackFiber Pr inferInstance Uᵢ fᵢ hcov x fun i ↦ ?_

@@ -40,6 +40,8 @@ discharges them.
 * [Stacks Project, Tag 0DLK](https://stacks.math.columbia.edu/tag/0DLK)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits CategoryTheory.Functor
@@ -86,7 +88,7 @@ Then `p : Complexes_{X/Y} ⥤ (Sch/S)_fppf` is limit preserving (Stacks 07XL):
 Stacks 0DKW and Stacks 0DLC (1) discharged. -/
 @[stacks 0DLJ]
 theorem isLimitPreserving_complexes
-    (hY : IsLocallyOfFinitePresentation B S hS (terminal.from D.Y.1)) :
+    (hY : IsLocallyOfFinitePresentation B S hS (terminal.from D.Y.obj)) :
     Deformation.Artin.IsLimitPreserving.{u, u, u, u + 1, u + 1} B S hS
       (CatFiberedInGroupoids.mk (complexesBasedCategory D)
         (complexesFunctor_isFiberedInGroupoids D)) :=

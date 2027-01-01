@@ -179,7 +179,7 @@ public noncomputable def conormalToCotangentApp (n : SimplexCategoryᵒᵖ) :
 public theorem conormalToCotangentApp_mk (n : SimplexCategoryᵒᵖ)
     (y : (resolutionExtension A B h n).ker) :
     conormalToCotangentApp A B h n (Algebra.Extension.Cotangent.mk y) =
-      cotangentTermDifferential A B n y.1 := rfl
+      cotangentTermDifferential A B n y.val := rfl
 
 /-- The map from the simplicial conormal module to the cotangent simplicial module. -/
 public noncomputable def conormalToCotangent :
@@ -194,7 +194,7 @@ public noncomputable def conormalToCotangent :
         (Algebra.Extension.Cotangent.map (resolutionExtensionHom A B h f)
           (Algebra.Extension.Cotangent.mk y)) =
       cotangentMap A B f (conormalToCotangentApp A B h i (Algebra.Extension.Cotangent.mk y))
-    exact (cotangentMap_D A B f y.1).symm
+    exact (cotangentMap_D A B f y.val).symm
 
 /-! ### The presentation of `B` by `A` itself -/
 
@@ -333,7 +333,7 @@ public noncomputable def conormalShortComplex :
           (Algebra.Extension.H1Cotangent.map (surjectionToResolution A B h n)
             ((surjectionH1CotangentEquiv A B h).symm x))) = 0
     exact ((Algebra.Extension.H1Cotangent.map (surjectionToResolution A B h n))
-      ((surjectionH1CotangentEquiv A B h).symm x)).2)
+      ((surjectionH1CotangentEquiv A B h).symm x)).property)
 
 /-- The inclusion of `I/I²` in the conormal module is injective in each simplicial degree. -/
 public theorem mono_conormalKernelInclusion_app (n : SimplexCategoryᵒᵖ) :
@@ -359,7 +359,7 @@ public theorem range_conormalKernelInclusion_app (n : SimplexCategoryᵒᵖ)
   exact ⟨surjectionH1CotangentEquiv A B h y, by
     change ((Algebra.Extension.H1Cotangent.map (surjectionToResolution A B h n))
       ((surjectionH1CotangentEquiv A B h).symm
-        (surjectionH1CotangentEquiv A B h y))).1 = x
+        (surjectionH1CotangentEquiv A B h y))).val = x
     rw [LinearEquiv.symm_apply_apply]
     exact congrArg Subtype.val hy⟩
 
@@ -475,7 +475,7 @@ public theorem conormalSimplicialModule_map_mk {i j : SimplexCategoryᵒᵖ} (f 
 public theorem conormalSimplicialModule_delta_mk (n : ℕ) (i : Fin (n + 2))
     (y : (resolutionExtension A B h (op ⦋n + 1⦌)).ker)
     (z : (resolutionExtension A B h (op ⦋n⦌)).ker)
-    (hz : z.1 = (standardResolution A B).left.δ i y.1) :
+    (hz : z.val = (standardResolution A B).left.δ i y.val) :
     (conormalSimplicialModule A B h).δ i (Algebra.Extension.Cotangent.mk y) =
       Algebra.Extension.Cotangent.mk z :=
   conormalSimplicialModule_map_mk A B h (SimplexCategory.δ i).op y z hz
@@ -511,9 +511,9 @@ public theorem delta_varOne_sub (p : (standardResolution A B).left.obj (op ⦋0�
 /-- The alternating sum of the two faces, computed on conormal classes. -/
 public theorem conormalDelta_sub_mk (w : (resolutionExtension A B h (op ⦋0 + 1⦌)).ker)
     (z₀ z₁ z : (resolutionExtension A B h (op ⦋0⦌)).ker)
-    (h₀ : z₀.1 = (standardResolution A B).left.δ (0 : Fin 2) w.1)
-    (h₁ : z₁.1 = (standardResolution A B).left.δ (1 : Fin 2) w.1)
-    (hz : z.1 = z₀.1 - z₁.1) :
+    (h₀ : z₀.val = (standardResolution A B).left.δ (0 : Fin 2) w.val)
+    (h₁ : z₁.val = (standardResolution A B).left.δ (1 : Fin 2) w.val)
+    (hz : z.val = z₀.val - z₁.val) :
     (conormalSimplicialModule A B h).δ (0 : Fin 2) (Algebra.Extension.Cotangent.mk w) -
         (conormalSimplicialModule A B h).δ (1 : Fin 2) (Algebra.Extension.Cotangent.mk w) =
       Algebra.Extension.Cotangent.mk z := by
@@ -525,10 +525,10 @@ public theorem conormalDelta_sub_mk (w : (resolutionExtension A B h (op ⦋0 + 1
 /-- The alternating sum of the three faces, computed on conormal classes. -/
 public theorem conormalDelta_alt_mk (w : (resolutionExtension A B h (op ⦋1 + 1⦌)).ker)
     (z₀ z₁ z₂ z : (resolutionExtension A B h (op ⦋1⦌)).ker)
-    (h₀ : z₀.1 = (standardResolution A B).left.δ (0 : Fin 3) w.1)
-    (h₁ : z₁.1 = (standardResolution A B).left.δ (1 : Fin 3) w.1)
-    (h₂ : z₂.1 = (standardResolution A B).left.δ (2 : Fin 3) w.1)
-    (hz : z.1 = z₀.1 - z₁.1 + z₂.1) :
+    (h₀ : z₀.val = (standardResolution A B).left.δ (0 : Fin 3) w.val)
+    (h₁ : z₁.val = (standardResolution A B).left.δ (1 : Fin 3) w.val)
+    (h₂ : z₂.val = (standardResolution A B).left.δ (2 : Fin 3) w.val)
+    (hz : z.val = z₀.val - z₁.val + z₂.val) :
     (conormalSimplicialModule A B h).δ (0 : Fin 3) (Algebra.Extension.Cotangent.mk w) -
         (conormalSimplicialModule A B h).δ (1 : Fin 3) (Algebra.Extension.Cotangent.mk w) +
         (conormalSimplicialModule A B h).δ (2 : Fin 3) (Algebra.Extension.Cotangent.mk w) =
@@ -572,14 +572,14 @@ public theorem surjective_conormalMooreComplex_d_one_zero :
   rw [conormalMooreComplex_d_one_zero]
   intro c
   obtain ⟨y, hy⟩ := Algebra.Extension.Cotangent.mk_surjective c
-  have hw := varOne_sub_mem_augmentationIdeal A B y.1 y.2
-  refine ⟨Algebra.Extension.Cotangent.mk ⟨standardResolutionVarOne A B y.1 -
+  have hw := varOne_sub_mem_augmentationIdeal A B y.val y.property
+  refine ⟨Algebra.Extension.Cotangent.mk ⟨standardResolutionVarOne A B y.val -
     standardResolutionVarOne A B 0, hw⟩, ?_⟩
   rw [← hy]
   exact conormalDelta_sub_mk A B h ⟨_, hw⟩
     ⟨_, delta_mem_augmentationIdeal A B 0 (0 : Fin 2) _ hw⟩
     ⟨_, delta_mem_augmentationIdeal A B 0 (1 : Fin 2) _ hw⟩ y rfl rfl
-    (delta_varOne_sub A B y.1 y.2).symm
+    (delta_varOne_sub A B y.val y.property).symm
 
 /-- The degree-zero homology of the Moore complex of the simplicial conormal module vanishes. -/
 public theorem isZero_conormalMooreComplex_homology_zero :
@@ -627,8 +627,8 @@ public theorem exact_conormalDelta (c : (conormalSimplicialModule A B h).obj (op
         (conormalSimplicialModule A B h).δ (1 : Fin 3) +
         (conormalSimplicialModule A B h).δ (2 : Fin 3)) c' = c := by
   obtain ⟨w, rfl⟩ := Algebra.Extension.Cotangent.mk_surjective c
-  set p : (standardResolution A B).left.obj (op ⦋1⦌) := w.1 with hp
-  have hpker : p ∈ augmentationIdeal A B (op ⦋1⦌) := w.2
+  set p : (standardResolution A B).left.obj (op ⦋1⦌) := w.val with hp
+  have hpker : p ∈ augmentationIdeal A B (op ⦋1⦌) := w.property
   have hd₀ := delta_mem_augmentationIdeal A B 0 (0 : Fin 2) p hpker
   have hd₁ := delta_mem_augmentationIdeal A B 0 (1 : Fin 2) p hpker
   have hc1 : Algebra.Extension.Cotangent.mk (P := resolutionExtension A B h (op ⦋0⦌))

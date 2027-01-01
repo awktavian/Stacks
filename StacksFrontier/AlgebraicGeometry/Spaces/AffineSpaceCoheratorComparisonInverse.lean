@@ -24,6 +24,12 @@ coherator `RQ_X : D(𝒪_X) ⥤ D(QCoh(𝒪_X))` of Stacks 08GZ, restricted to t
 * [Stacks Project, Tag 08F1](https://stacks.math.columbia.edu/tag/08F1)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.derivedCoherator_isRightDerivedFunctor
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -42,7 +48,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- **Stacks 08H0 (3).**  On an affine algebraic space the derived coherator `RQ_X`, restricted
 to the complexes of `𝒪_X`-modules with quasi-coherent cohomology, is naturally isomorphic to the
 inverse of the comparison functor `i_X : D(QCoh(𝒪_X)) ⥤ D_QCoh(𝒪_X)` of Stacks 08F1. -/
-@[stacks 08H0 "part (3)"]
+@[stacks 08H0 "part (3): for affine X, RQ_X restricted to D_QCoh(O_X) is naturally isomorphic \
+to the inverse of the comparison equivalence D(QCoh(O_X)) → D_QCoh(O_X) of 08F1"]
 def derivedCoheratorIsoComparisonInv_of_isAffineSpace (hAffine : IsAffineSpace B S hS F) :
     letI := isEquivalence_quasicoherentDerivedComparison_of_isAffineSpace B S hS F hF hAffine
     (DerivedCategoryB.derivedCategoryB

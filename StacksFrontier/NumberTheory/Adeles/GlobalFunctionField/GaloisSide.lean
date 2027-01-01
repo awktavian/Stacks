@@ -70,7 +70,7 @@ variable {X : Scheme.{u}} [IsIntegral X]
 /-- The point `x` of an integral scheme `X` is the *centre* of the place `v` of its function
 field `K`: the image of the local ring `𝒪_{X,x}` in `K` is the valuation ring of `v`. -/
 public def IsCentreOf (v : Place X.functionField) (x : X) : Prop :=
-  ∀ g : X.functionField, g ∈ v.1 ↔ ∃ a : X.presheaf.stalk x, algebraMap _ X.functionField a = g
+  ∀ g : X.functionField, g ∈ v.val ↔ ∃ a : X.presheaf.stalk x, algebraMap _ X.functionField a = g
 
 variable [ConnectedSpace X]
 
@@ -82,8 +82,8 @@ arithmetic Frobenius `a ↦ a ^ #κ(x)` of `Gal(κ(x)^alg / κ(x)) = π₁(Spec 
 conjugacy class (`Stacks.Adeles.GlobalFunctionField.IsGeometricFrobeniusAt.isConj`). -/
 public def IsGeometricFrobeniusAt (base : GeometricPoint X) (v : Place X.functionField)
     (F : EtaleFundamentalGroup X base) : Prop :=
-  ∃ x : closedPoints X, IsCentreOf v x.1 ∧ ∃ (_ : Finite (X.residueField x.1))
-    (t : finiteEtaleFiberFunctor (Stacks.Frobenius.geometricPointAt X x.1) ≅
+  ∃ x : closedPoints X, IsCentreOf v x.val ∧ ∃ (_ : Finite (X.residueField x.val))
+    (t : finiteEtaleFiberFunctor (Stacks.Frobenius.geometricPointAt X x.val) ≅
       finiteEtaleFiberFunctor base),
       (Stacks.EtaleCohomology.frobeniusDataOfPath base x t).element⁻¹ = F
 
@@ -92,7 +92,7 @@ public def IsGeometricFrobeniusAt (base : GeometricPoint X) (v : Place X.functio
 public theorem IsGeometricFrobeniusAt.inv_mem_frobeniusElements {base : GeometricPoint X}
     {v : Place X.functionField} {F : EtaleFundamentalGroup X base}
     (hF : IsGeometricFrobeniusAt base v F) :
-    ∃ x : closedPoints X, IsCentreOf v x.1 ∧ F⁻¹ ∈ frobeniusElements base {x} := by
+    ∃ x : closedPoints X, IsCentreOf v x.val ∧ F⁻¹ ∈ frobeniusElements base {x} := by
   obtain ⟨x, hx, _, t, rfl⟩ := hF
   exact ⟨x, hx, x, Set.mem_singleton x, _, (inv_inv _).symm⟩
 
@@ -158,18 +158,18 @@ variable [IsCurve k f] [Smooth f] [IsProper f]
 
 /-- **Every place of `K` is centred at a closed point of `X`.** -/
 public theorem exists_isCentreOf (v : Place X.functionField) :
-    ∃ x : closedPoints X, IsCentreOf v x.1 := by
+    ∃ x : closedPoints X, IsCentreOf v x.val := by
   obtain ⟨P, hP⟩ := Stacks.BombieriStepanov.exists_curvePlace_mem_iff f
     (fun x hx => Stacks.BombieriStepanov.isDiscreteValuationRing_stalk_of_coheight_eq_one f x hx)
-    v.1 (fun c => fieldToStalk_mem_valuationSubring f v.1 c) v.2
-  exact ⟨⟨P.1, Stacks.EtaleCohomology.isClosed_singleton_of_coheight_eq_one f P.2⟩, hP⟩
+    v.val (fun c => fieldToStalk_mem_valuationSubring f v.val c) v.property
+  exact ⟨⟨P.val, Stacks.EtaleCohomology.isClosed_singleton_of_coheight_eq_one f P.property⟩, hP⟩
 
 omit [Finite k] [IsProper f] in
 /-- **A place of `K` is centred at only one closed point of `X`.** -/
 public theorem eq_of_isCentreOf {v : Place X.functionField} {x y : closedPoints X}
-    (hx : IsCentreOf v x.1) (hy : IsCentreOf v y.1) : x = y := by
-  have := IsCurve.isDiscreteValuationRing_stalk_of_isClosed k f x.2
-  have := IsCurve.isDiscreteValuationRing_stalk_of_isClosed k f y.2
+    (hx : IsCentreOf v x.val) (hy : IsCentreOf v y.val) : x = y := by
+  have := IsCurve.isDiscreteValuationRing_stalk_of_isClosed k f x.property
+  have := IsCurve.isDiscreteValuationRing_stalk_of_isClosed k f y.property
   exact Subtype.ext (Stacks.BombieriStepanov.eq_of_forall_algebraMap_iff f fun g =>
     (hx g).symm.trans (hy g))
 
@@ -178,7 +178,7 @@ public theorem exists_isGeometricFrobeniusAt [ConnectedSpace X] (base : Geometri
     (v : Place X.functionField) : ∃ F : EtaleFundamentalGroup X base,
       IsGeometricFrobeniusAt base v F := by
   obtain ⟨x, hx⟩ := exists_isCentreOf f v
-  have := Stacks.EtaleCohomology.finite_residueField f x.1 x.2
+  have := Stacks.EtaleCohomology.finite_residueField f x.val x.property
   exact ⟨_, x, hx, inferInstance,
     (nonempty_finiteEtaleFiberFunctorIso_of_connectedSpace X _ base).some, rfl⟩
 
@@ -192,7 +192,7 @@ public theorem IsGeometricFrobeniusAt.isConj [ConnectedSpace X] {base : Geometri
   obtain ⟨x, hx, _, t, rfl⟩ := hF
   obtain ⟨x', hx', _, t', rfl⟩ := hF'
   obtain rfl := eq_of_isCentreOf f hx hx'
-  let g : EtaleFundamentalGroup X base := t.symm ≪≫ t'
+  let g : EtaleFundamentalGroup X base := Aut.of (t.symm ≪≫ t')
   have hg : (Stacks.EtaleCohomology.frobeniusDataOfPath base x t').element =
       g * (Stacks.EtaleCohomology.frobeniusDataOfPath base x t).element * g⁻¹ := by
     rw [← FrobeniusData.element_path_trans]

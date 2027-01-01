@@ -6,6 +6,7 @@ public import StacksFrontier.AlgebraicGeometry.FundamentalGroup.FiniteEtalePrope
 public import StacksFrontier.AlgebraicGeometry.FundamentalGroup.PurityLocalCase.GlobalSectionsCriterion
 public import StacksFrontier.AlgebraicGeometry.Properties.NormalCoproduct
 import StacksFrontier.RingTheory.Depth.RingEquiv
+import Mathlib.RingTheory.IntegralClosure.GoingDown
 
 /-!
 # Finite etale covers of the punctured spectrum of a normal local ring
@@ -66,9 +67,9 @@ private lemma normalSpec_of_normalRing
   apply (isNormal_iff_stalk_normal (Spec (.of A))).mpr
   intro x
   let p := x.asIdeal
-  obtain ⟨hd, hi⟩ := @hA p x.2
+  obtain ⟨hd, hi⟩ := @hA p x.isPrime
   let e := (Spec.stalkIso (.of A) x).commRingCatIsoToRingEquiv
-  let : p.IsPrime := x.2
+  let : p.IsPrime := x.isPrime
   have : IsDomain (Localization.AtPrime p) := hd
   have : IsDomain ((Spec (.of A)).presheaf.stalk x) := e.isDomain_iff.mpr hd
   refine ⟨inferInstance, ?_⟩
@@ -118,7 +119,8 @@ private lemma affineNormalizationIsoSpec_comp_fromNormalization
   have he : r ≫ f.fromNormalization =
       Spec.map (CommRingCat.ofHom (algebraMap Γ(Y, ⊤) C)) ≫ Y.isoSpec.inv := by
     rw [f.ι_fromNormalization U,
-      show U.2.fromSpec = Y.isoSpec.inv by simpa [U] using IsAffineOpen.fromSpec_top (X := Y)]
+      show U.property.fromSpec =
+          Y.isoSpec.inv by simpa [U] using IsAffineOpen.fromSpec_top (X := Y)]
     rfl
   change (asIso r).inv ≫
       Spec.map (CommRingCat.ofHom (algebraMap Γ(Y, ⊤) C)) ≫ Y.isoSpec.inv =
@@ -228,7 +230,7 @@ private lemma compl_range_sigmaι {ι : Type u} (Y : ι → Scheme.{u}) (i : ι)
 private lemma isOpen_compl_range_sigmaι {ι : Type u} (Y : ι → Scheme.{u}) (i : ι) :
     IsOpen (Set.range (Sigma.ι Y i).base)ᶜ := by
   rw [compl_range_sigmaι]
-  exact isOpen_iUnion fun j ↦ isOpen_iUnion fun _ ↦ (Sigma.ι Y j).opensRange.2
+  exact isOpen_iUnion fun j ↦ isOpen_iUnion fun _ ↦ (Sigma.ι Y j).opensRange.is_open'
 
 private lemma finiteEtaleOver_component_map
     {U : Scheme.{u}} (V : FiniteEtaleOver U)
@@ -273,7 +275,7 @@ private lemma sigma_sections_bijective {ι : Type u} (B : ι → Scheme.{u}) :
     exact (sigmaOpenCover B).iSup_opensRange
   let G : TopCat.Sheaf CommRingCat T.toTopCat := T.sheaf
   have hcompat (sf : ∀ i, Γ(T, O i)) :
-      TopCat.Presheaf.IsCompatible G.1 O sf := by
+      TopCat.Presheaf.IsCompatible G.obj O sf := by
     intro i j
     by_cases hij : i = j
     · subst j
@@ -524,7 +526,7 @@ private lemma finiteNormalTorsionFree_closed_stalk_depth_ge_two
     (PrimeSpectrum.isClosed_singleton_iff_isMaximal y).mp hy
   let m := IsLocalRing.maximalIdeal A
   have hmmax : (y.asIdeal.comap (algebraMap A B)).IsMaximal :=
-    Ideal.isMaximal_comap_of_isIntegral_of_isMaximal y.asIdeal
+    Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := A) y.asIdeal
   have hunder : y.asIdeal.comap (algebraMap A B) = m := IsLocalRing.eq_maximalIdeal hmmax
   have : y.asIdeal.LiesOver m := ⟨hunder.symm⟩
   have : Algebra.HasGoingDown A B := hasGoingDown_of_torsionFree A B

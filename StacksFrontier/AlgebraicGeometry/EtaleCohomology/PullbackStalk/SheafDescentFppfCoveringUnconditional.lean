@@ -63,7 +63,7 @@ of morphisms `f i : X i ⟶ Y` of a big étale site. For a one-member family thi
 of [Stacks, Tag 0GEY], `AlgebraicGeometry.smallEtaleSheafDescentFunctorGeneral`. -/
 public noncomputable def smallEtaleSheafFamilyDescentFunctorGeneral (B : BigEtaleSite.{u})
     {I : Type t} {X : I → B.Scheme} {Y : B.Scheme} (f : ∀ i, X i ⟶ Y) :
-    Sheaf (SmallEtale.topology B Y.1 Y.property) (Type (u + 1)) ⥤
+    Sheaf (SmallEtale.topology B Y.obj Y.property) (Type (u + 1)) ⥤
       (smallEtaleSheafPullbackSystemGeneral B).pseudofunctor.DescentData f :=
   (eqToHom ((smallEtaleSheafPullbackSystemGeneral B).fiber Y).symm).toFunctor ⋙
     (smallEtaleSheafPullbackSystemGeneral B).pseudofunctor.toDescentData f

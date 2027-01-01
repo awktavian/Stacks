@@ -111,9 +111,10 @@ theorem exists_isAdmissibleBlowup_isFlatOver_strictTransformSheaf_of_etaleCover
       obtain ⟨i, y, hy⟩ := hcoverX x
       exact Set.mem_iUnion.mpr ⟨i, y, hy⟩
   refine exists_isAdmissibleBlowup_isFlatOver_strictTransformSheaf f F U hU
-    (ι := {i : ι // i ∈ c}) (fun i ↦ Sᵢ i.1) (fun i ↦ Xᵢ i.1) (fun i ↦ e i.1) (fun i ↦ j i.1)
-    (fun i ↦ fᵢ i.1) (fun i ↦ Iᵢ i.1) (fun i ↦ he i.1) (fun i ↦ hj i.1) ?_
-    (fun i ↦ hcomm i.1) (fun i ↦ hadm i.1) fun i ↦ hflat i.1
+    (ι := {i : ι // i ∈ c}) (fun i ↦ Sᵢ i.val) (fun i ↦ Xᵢ i.val) (fun i ↦
+        e i.val) (fun i ↦ j i.val)
+    (fun i ↦ fᵢ i.val) (fun i ↦ Iᵢ i.val) (fun i ↦ he i.val) (fun i ↦ hj i.val) ?_
+    (fun i ↦ hcomm i.val) (fun i ↦ hadm i.val) fun i ↦ hflat i.val
   intro x
   obtain ⟨i, hi, y, hy⟩ := Set.mem_iUnion₂.mp (hc (Set.mem_univ x))
   exact ⟨⟨i, hi⟩, y, hy⟩

@@ -47,12 +47,12 @@ variable (B : BigEtaleSite.{u}) (ℓ : ℕ) [Fact ℓ.Prime]
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.1 S.property)
-      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.1 T.property)
+  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 
 /-- **The pairing of the levels of `ℱ_ρ` and `ℱ_{ρ₀^∨}`, perfect on the geometric fibres over
@@ -65,8 +65,8 @@ field. (On the site of Stacks 021B this pairing is
 `Stacks.EtaleCohomology.bijective_representationLevelStalkBilinear`.) -/
 def LAdicSheaf.RepresentationLevelPairingInput : Prop :=
   ∀ (k : Type u) [Field k] (kbar : Type u) [Field kbar] [Algebra k kbar] (X : B.Scheme)
-    [IsNoetherian X.1] [ConnectedSpace X.1] (f : X.1 ⟶ Spec (.of k)) [IsProper f]
-    (x : GeometricPoint X.1) {r : ℕ} (ρ : EtaleFundamentalGroup X.1 x →* GL (Fin r) ℚ_[ℓ])
+    [IsNoetherian X.obj] [ConnectedSpace X.obj] (f : X.obj ⟶ Spec (.of k)) [IsProper f]
+    (x : GeometricPoint X.obj) {r : ℕ} (ρ : EtaleFundamentalGroup X.obj x →* GL (Fin r) ℚ_[ℓ])
     (hρ : Continuous ρ),
     ∃ μ : ∀ n, (etaleModuleExtensionByZero.{u, 0} (ZMod (ℓ ^ (n + 1)))
         (CompactificationOf.ofProper f).immersion).obj (LAdicSheaf.etaleLevel B X ℓ
@@ -75,7 +75,7 @@ def LAdicSheaf.RepresentationLevelPairingInput : Prop :=
         (CompactificationOf.ofProper f).immersion).obj (LAdicSheaf.etaleLevel B X ℓ
           (LAdicSheaf.representationDualSheaf B X x ρ hρ) n) ⟶
       Stacks.Cohomology.GlobalSections.constantModuleSheaf (ZMod (ℓ ^ (n + 1)))
-        X.1.smallEtaleTopology,
+        X.obj.smallEtaleTopology,
       ∀ (n : ℕ) (Ω : Type u) [Field Ω] [IsSepClosed Ω]
         (s : Spec (.of Ω) ⟶ fieldBaseChange (Over.mk f) kbar),
         Function.Bijective (TensorProduct.curry (Functor.LaxMonoidal.μ
@@ -110,7 +110,7 @@ theorem LAdicSheaf.representationDualPairingInput_of_levelPairingInput
   have : IsAlgClosed kbar := IsAlgClosure.isAlgClosed k
   have : CharP kbar p := charP_of_injective_algebraMap (algebraMap k kbar).injective p
   have : Algebra.IsAlgebraic k kbar := IsAlgClosure.isAlgebraic
-  have := compactSpace_etaleFundamentalGroup X.1 x
+  have := compactSpace_etaleFundamentalGroup X.obj x
   refine ⟨LAdicSheaf.representationDualSheaf B X x ρ hρ, μ, fun n => ?_,
     LAdicSheaf.powExact_etaleLevel_representationDualSheaf B X x ρ hρ, fun n => ?_, fun n => ?_,
     fun n Ω _ _ s => ?_, hμ, LAdicSheaf.representationDualSheaf_isLisse B X x ρ hρ,

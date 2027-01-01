@@ -51,8 +51,8 @@ rather than as named lemmas. No public form of either exists, but
 `degreeZeroRingToGlobalSections_eq_toSpecZero` (`:179`) -- so naming them here would add a second
 declaration of each. They cannot be reused instead, being private, and that file's whole private
 germ layer duplicates the public `TautologicalSectionLinear`: importing it here makes the public
-`degreeSection_add` shadow the private one and breaks its proofs. That file carries complete Tag 0B1T
-proofs, and its private layer is left as it is.
+`degreeSection_add` shadow the private one and breaks its proofs. That file carries complete Tag
+0B1T proofs, and its private layer is left as it is.
 
 ## References
 
@@ -77,7 +77,6 @@ section Constants
 
 variable (k : Type u) [Field k]
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 /-- **The constant function `r` on a scheme over `Spec k`**: the image of `r` under the map on
 global functions induced by a structure morphism to `Spec k`. It is spelled in the ring of
@@ -131,8 +130,6 @@ section Slot
 variable (k M : Type u) [Field k] [AddCommGroup M] [Module k M]
 
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local instance_reducible] ProjectiveSpectrum.top
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 /-- **The constants on `𝐏(M)` are the global functions named by the degree-zero part of the
 symmetric algebra**: the function `r / 1` of
@@ -140,11 +137,11 @@ symmetric algebra**: the function `r / 1` of
 structure morphism. -/
 public theorem scalarGlobalFunction_eq_scalarTop (r : k) :
     scalarGlobalFunction k M r = scalarTop k (projectiveSpaceOfModuleToSpec k M) r := by
-  show degreeZeroRingToGlobalSections (symmetricGrading k M) (scalarUnit k M r) = _
+  change degreeZeroRingToGlobalSections (symmetricGrading k M) (scalarUnit k M r) = _
   have hval : ∀ (z : symmetricGrading k M 0)
       (x : ProjectiveSpectrum.top (symmetricGrading k M)),
       HomogeneousLocalization.val
-          ((degreeZeroRingToGlobalSections (symmetricGrading k M) z).1 ⟨x, trivial⟩) =
+          ((degreeZeroRingToGlobalSections (symmetricGrading k M) z).val ⟨x, trivial⟩) =
         algebraMap (SymmetricAlgebra k M)
           (Localization x.asHomogeneousIdeal.toIdeal.primeCompl)
           (z : SymmetricAlgebra k M) := by
@@ -152,17 +149,17 @@ public theorem scalarGlobalFunction_eq_scalarTop (r : k) :
     rw [← Proj.stalkIso'_germ (symmetricGrading k M) ⊤ x trivial
         (degreeZeroRingToGlobalSections (symmetricGrading k M) z),
       degreeZeroRingToGlobalSections_stalk]
-    show Localization.mk z.1 (1 : x.asHomogeneousIdeal.toIdeal.primeCompl) = _
-    exact Localization.mk_algebraMap (A := SymmetricAlgebra k M) z.1
+    change Localization.mk z.val (1 : x.asHomogeneousIdeal.toIdeal.primeCompl) = _
+    exact Localization.mk_algebraMap (A := SymmetricAlgebra k M) z.val
   have htoSpec : ∀ z : symmetricGrading k M 0,
       degreeZeroRingToGlobalSections (symmetricGrading k M) z =
         (Proj.toSpecZero (symmetricGrading k M)).appTop.hom
           ((Scheme.ΓSpecIso (CommRingCat.of (symmetricGrading k M 0))).inv.hom z) := by
     intro z
     refine Subtype.ext (funext fun x => HomogeneousLocalization.val_injective _ ?_)
-    rw [hval z x.1]
+    rw [hval z x.val]
     exact (Stacks.AlgebraicGeometry.ProjEulerSequence.toSpecZero_appTop_val
-      (symmetricGrading k M) z x.1).symm
+      (symmetricGrading k M) z x.val).symm
   rw [htoSpec]
   have e : ((Scheme.ΓSpecIso (CommRingCat.of k)).inv ≫
         (projectiveSpaceOfModuleToSpec k M).appTop) =
@@ -178,7 +175,7 @@ public theorem scalarGlobalFunction_eq_scalarTop (r : k) :
   have hs : scalarUnit k M r = algebraMap k (symmetricGrading k M 0) r := by
     refine Subtype.ext ?_
     rw [SetLike.GradeZero.coe_algebraMap]
-    show r • (1 : SymmetricAlgebra k M) = algebraMap k (SymmetricAlgebra k M) r
+    change r • (1 : SymmetricAlgebra k M) = algebraMap k (SymmetricAlgebra k M) r
     rw [Algebra.smul_def, mul_one]
   rw [hs]
   exact hval.symm
@@ -215,7 +212,6 @@ variable (k M₁ M₂ M₃ : Type u) [Field k]
   (p₂ : T ⟶ projectiveSpaceOfModule k M₂) (p₃ : T ⟶ projectiveSpaceOfModule k M₃)
 
 attribute [local instance] isInvertible_tautologicalModule
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 /-- **The invertible module `𝒪(1,1,1) = p₁^* 𝒪(1) ⊗ p₂^* 𝒪(1) ⊗ p₃^* 𝒪(1)`** on a scheme
 carrying three morphisms to the projective spaces of three possibly different modules. It is
@@ -394,7 +390,6 @@ variable (k M₁ M₂ M₃ : Type u) [Field k]
   (p₂ : T ⟶ projectiveSpaceOfModule k M₂) (p₃ : T ⟶ projectiveSpaceOfModule k M₃)
 
 attribute [local instance] isInvertible_tautologicalModule
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 /-- `𝒪(1,1,1)` retyped as a sheaf of modules over the structure sheaf of `T` read as a ringed
 space, which is the spelling whose stalks carry their module structure by instance search. -/
@@ -512,7 +507,6 @@ variable (k M₁ M₂ M₃ : Type u) [Field k]
   (e₃ : p₃.base t = linearFunctionalPoint k M₃ f₃ hf₃)
 
 attribute [local instance] isInvertible_tautologicalModule
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 /-- The germ avoids `𝔪ₜ · 𝒪(1,1,1)ₜ` exactly when each of the three degree-one forms avoids the
 homogeneous prime of the corresponding projection of `t`. -/

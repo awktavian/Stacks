@@ -95,12 +95,12 @@ public def permRep : Representation B (Equiv.Perm (Fin k)) (⨂[B]^k M) where
   map_one' := by
     ext x
     simp only [LinearMap.compMultilinearMap_apply, LinearEquiv.coe_coe,
-      PiTensorProduct.reindex_tprod, Module.End.one_apply]
+      PiTensorProduct.reindex_tprod, one_apply_eq_self]
     rfl
   map_mul' σ τ := by
     ext x
     simp only [LinearMap.compMultilinearMap_apply, LinearEquiv.coe_coe,
-      PiTensorProduct.reindex_tprod, Module.End.mul_apply]
+      PiTensorProduct.reindex_tprod, mul_apply_eq_comp]
     rfl
 
 /-- The permutation action on a pure tensor: `σ` sends `⨂ i, x i` to `⨂ i, x (σ⁻¹ i)`. -/
@@ -313,7 +313,7 @@ public theorem exists_equiv_exteriorPower (h2 : IsUnit (2 : B)) :
 section Integers
 
 private def modTwoMultilinear :
-    MultilinearMap ℤ (fun _ : Fin 2 => ℤ) (ZMod 2) :=
+    (Fin 2 → ℤ) →ₘₗ[ℤ] ZMod 2 :=
   (MultilinearMap.mkPiAlgebra ℤ (Fin 2) (ZMod 2)).compLinearMap
     fun _ => (Int.castRingHom (ZMod 2)).toAddMonoidHom.toIntLinearMap
 

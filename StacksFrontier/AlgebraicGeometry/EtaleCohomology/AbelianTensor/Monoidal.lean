@@ -95,7 +95,10 @@ instance preservesColimits_tensorRight_addCommGrpCat (A : AddCommGrpCat.{w}) :
 monoidal** for the tensor product over `ℤ`: the site has enough points at the coefficient
 universe, and the tensor product of abelian groups commutes with filtered colimits. -/
 theorem isMonoidal_W_smallEtale :
-    (X.smallEtaleTopology.W (A := AddCommGrpCat.{max (u + 1) v})).IsMonoidal := by
+    haveI := AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+    (X.smallEtaleTopology.W (A := AddCommGrpCat.{max (u + 1) v})).IsMonoidal :=
+  haveI := AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+  by
   have : GrothendieckTopology.HasEnoughPoints.{max (u + 1) v} X.smallEtaleTopology :=
     Scheme.hasEnoughPoints_smallEtaleTopology X
   obtain ⟨P, _, hP⟩ :=
@@ -109,7 +112,9 @@ This is Mathlib's `CategoryTheory.Sheaf.monoidalCategory` for the tensor product
 groups `AddCommGrpCat.monoidalCategory`. -/
 @[instance_reducible]
 noncomputable def etaleAbelianMonoidalCategory :
+    haveI := AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
     MonoidalCategory (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) :=
+  haveI := AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
   letI := isMonoidal_W_smallEtale.{u, v} X
   Sheaf.monoidalCategory X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}
 

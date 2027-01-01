@@ -132,13 +132,13 @@ theorem exists_generating_family_over_of_isAmple (hL : IsAmple X L) {S : Scheme.
   choose m a V hm hVaff haff hmem hle using exists_pos_affine_nvOpen_le_preimage L hL f
   obtain ⟨F, hF⟩ := isCompact_univ.elim_finite_subcover
     (fun y : X => (nvOpen (tensorPowModule X L (m y : ℤ)) (a y) : Set X))
-    (fun y => (nvOpen (tensorPowModule X L (m y : ℤ)) (a y)).2)
+    (fun y => (nvOpen (tensorPowModule X L (m y : ℤ)) (a y)).is_open')
     fun x _ => Set.mem_iUnion.mpr ⟨x, hmem x⟩
   choose b hb using fun y : X =>
     Stacks.AmpleFiniteAvoidance.exists_powSections_nvLocus_eq L (m y) (a y)
   obtain ⟨N, b', hN, hb'⟩ :=
     Stacks.FinGenFromCover.exists_common_degree_family L (ι := {y : X // y ∈ F})
-      (fun i => m i.1) (fun i => hm i.1) fun i => b i.1
+      (fun i => m i.val) (fun i => hm i.val) fun i => b i.val
   choose t ht using fun i : {y : X // y ∈ F} =>
     Stacks.FinGenFromCover.exists_global_nonvanishingLocus_eq L N (b' i)
   set eqv := F.equivFin
@@ -150,8 +150,8 @@ theorem exists_generating_family_over_of_isAmple (hL : IsAmple X L) {S : Scheme.
     refine TopologicalSpace.Opens.ext ?_
     rw [Stacks.NonvanishingOpen.coe_nonvanishingOpen, nonvanishingLocus_zero]
     rfl
-  have hcs : ∀ j, nvCover s j.castSucc = nvOpen (tensorPowModule X L (m (eqv.symm j).1 : ℤ))
-      (a (eqv.symm j).1) := fun j => by
+  have hcs : ∀ j, nvCover s j.castSucc = nvOpen (tensorPowModule X L (m (eqv.symm j).val : ℤ))
+      (a (eqv.symm j).val) := fun j => by
     rw [hs, nvCover, Fin.lastCases_castSucc]
     refine TopologicalSpace.Opens.ext ?_
     rw [Stacks.NonvanishingOpen.coe_nonvanishingOpen,

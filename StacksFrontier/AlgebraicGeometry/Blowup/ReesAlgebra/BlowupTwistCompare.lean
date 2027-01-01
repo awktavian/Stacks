@@ -98,15 +98,15 @@ variable {X : Scheme.{u}} (I : X.IdealSheafData)
 
 /-- An affine open of the base, as an object of the small affine Zariski site. -/
 public abbrev siteOf (W : X.affineOpens) : X.AffineZariskiSite :=
-  ⟨W.1, show IsAffineOpen W.1 from W.2⟩
+  ⟨W.val, show IsAffineOpen W.val from W.property⟩
 
 /-- Mathlib's hypothesis for `AlgebraicGeometry.Proj.map` holds for the graded comparison of the
 two spellings of the Rees algebra's sections: it is an isomorphism, with two-sided inverse
 `Stacks.Blowup.reesChartGradedInv`. -/
 public theorem irrelevant_le_map_reesChartGradedHom (W : X.affineOpens) :
     HomogeneousIdeal.irrelevant
-          ((AlgebraicGeometry.reesSituation I).sectionRingGrading W.1)
-      ≤ (HomogeneousIdeal.irrelevant ((reesSheafGradedAlgebra I).grading W.1)).map
+          ((AlgebraicGeometry.reesSituation I).sectionRingGrading W.val)
+      ≤ (HomogeneousIdeal.irrelevant ((reesSheafGradedAlgebra I).grading W.val)).map
           (reesChartGradedHom I (siteOf W)) := by
   refine (HomogeneousIdeal.irrelevant_le _).2 fun n hn x hx => ?_
   rw [← reesChartGradedHom_inv_apply I (siteOf W) x]
@@ -133,7 +133,7 @@ public theorem projMap_reesChartGradedHom_comp_inv (W : X.affineOpens) :
         ≫ AlgebraicGeometry.Proj.map (reesChartGradedInv I (siteOf W))
           (irrelevant_le_map_reesChartGradedInv I (siteOf W))
       = 𝟙 (AlgebraicGeometry.Proj
-          ((AlgebraicGeometry.reesSituation I).sectionRingGrading W.1)) := by
+          ((AlgebraicGeometry.reesSituation I).sectionRingGrading W.val)) := by
   have h := (reesChartProjIso I (siteOf W)).inv_hom_id
   rw [reesChartProjIso_inv, reesChartProjIso_hom] at h
   exact h
@@ -151,13 +151,13 @@ public theorem relativeProjChart_comp_reesProjBlowUpIso_inv (W : X.affineOpens) 
       = AlgebraicGeometry.Proj.map (reesChartGradedHom I (siteOf W))
             (irrelevant_le_map_reesChartGradedHom I W)
         ≫ (Stacks.AlgebraicGeometry.RelativeProj.relativeProj
-            (reesSheafGradedAlgebra I)).chart W.1 W.2 := by
+            (reesSheafGradedAlgebra I)).chart W.val W.property := by
   have key : Stacks.RelativeProj.Situation.relativeProjChart
         (AlgebraicGeometry.reesSituation I) W
       = (AlgebraicGeometry.Proj.map (reesChartGradedHom I (siteOf W))
             (irrelevant_le_map_reesChartGradedHom I W)
           ≫ (Stacks.AlgebraicGeometry.RelativeProj.relativeProj
-              (reesSheafGradedAlgebra I)).chart W.1 W.2)
+              (reesSheafGradedAlgebra I)).chart W.val W.property)
         ≫ (reesProjBlowUpIso I).hom := by
     refine Eq.trans (Category.id_comp _).symm ?_
     refine Eq.trans (eq_whisker (projMap_reesChartGradedHom_comp_inv I W).symm _) ?_

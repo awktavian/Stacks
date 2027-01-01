@@ -174,7 +174,7 @@ private lemma triangEnvelope_mono {ι : Type v} (E : ι → D) {s t : Finset ι}
   subst hZ
   exact prop_coproduct_of_isTriangulated
     (ObjectProperty.singleton (∐ fun i : t ↦ E i)).triangEnvelope
-    fun j : s ↦ triangEnvelope_sigma_apply E t (hst j.2)
+    fun j : s ↦ triangEnvelope_sigma_apply E t (hst j.property)
 
 omit [Preadditive D] [HasZeroObject D] [∀ n : ℤ, (shiftFunctor D n).Additive]
   [Pretriangulated D] [IsTriangulated D] in
@@ -197,7 +197,7 @@ omit [IsTriangulated D] in
 private lemma exists_fac_sigma_of_isCompactObject {J : Type v} (G : J → D)
     {C : D} (hC : IsCompactObject.{v} C) (ψ : C ⟶ ∐ G) :
     ∃ (t : Finset J) (b : C ⟶ ∐ fun j : t ↦ G j),
-      b ≫ Limits.Sigma.desc (fun j : t ↦ Limits.Sigma.ι G j.1) = ψ := by
+      b ≫ Limits.Sigma.desc (fun j : t ↦ Limits.Sigma.ι G j.val) = ψ := by
   classical
   obtain ⟨-, hsurj⟩ := hC.bijective_toAddMonoid_rightComp_sigmaι G
   obtain ⟨d, hd⟩ := hsurj ψ
@@ -207,7 +207,7 @@ private lemma exists_fac_sigma_of_isCompactObject {J : Type v} (G : J → D)
     rw [map_sum]
     exact Finset.sum_congr rfl fun j _ ↦ DirectSum.toAddMonoid_of _ _ _
   refine ⟨DFinsupp.support d, ∑ j ∈ (DFinsupp.support d).attach,
-    d j.1 ≫ Limits.Sigma.ι (fun j : (DFinsupp.support d) ↦ G j.1) j, ?_⟩
+    d j.val ≫ Limits.Sigma.ι (fun j : (DFinsupp.support d) ↦ G j.val) j, ?_⟩
   rw [key, Preadditive.sum_comp]
   conv_rhs => rw [← Finset.sum_attach (DFinsupp.support d) fun j ↦ d j ≫ Limits.Sigma.ι G j]
   exact Finset.sum_congr rfl fun j _ ↦ by simp
@@ -227,14 +227,14 @@ private lemma exists_fac_triangEnvelope_of_prop {ι : Type v} (E : ι → D)
   obtain ⟨J, f, m, ⟨eW⟩⟩ := exists_iso_sigma E hW
   obtain ⟨t, b, hb⟩ := exists_fac_sigma_of_isCompactObject _ hC (ψ ≫ eW.hom)
   refine ⟨t.image f, ∐ fun j : t ↦ (E (f j))⟦m j⟧, ?_, ?_, b,
-    Limits.Sigma.desc (fun j : t ↦ Limits.Sigma.ι (fun j ↦ (E (f j))⟦m j⟧) j.1) ≫ eW.inv, ?_⟩
+    Limits.Sigma.desc (fun j : t ↦ Limits.Sigma.ι (fun j ↦ (E (f j))⟦m j⟧) j.val) ≫ eW.inv, ?_⟩
   · exact prop_coproduct_of_isTriangulated (IsCompactObject.{v} (C := D))
-      fun j : t ↦ ObjectProperty.le_shift (IsCompactObject.{v} (C := D)) (m j.1) _ inferInstance
+      fun j : t ↦ ObjectProperty.le_shift (IsCompactObject.{v} (C := D)) (m j.val) _ inferInstance
   · exact prop_coproduct_of_isTriangulated
       (ObjectProperty.singleton (∐ fun i : (t.image f) ↦ E i)).triangEnvelope
       fun j : t ↦ ObjectProperty.le_shift
-        (ObjectProperty.singleton (∐ fun i : (t.image f) ↦ E i)).triangEnvelope (m j.1) _
-        (triangEnvelope_sigma_apply E _ (Finset.mem_image_of_mem f j.2))
+        (ObjectProperty.singleton (∐ fun i : (t.image f) ↦ E i)).triangEnvelope (m j.val) _
+        (triangEnvelope_sigma_apply E _ (Finset.mem_image_of_mem f j.property))
   · rw [← Category.assoc, hb, Category.assoc, eW.hom_inv_id, Category.comp_id]
 
 /-- The shifted form of `exists_fac_triangEnvelope_of_prop`: a morphism `C ⟶ Y⟦1⟧` out of a
@@ -603,7 +603,7 @@ zero object, the empty direct sum, belong to it. -/
 private lemma triangEnvelope_sigma_of_nonempty {ι : Type v} [Nonempty ι] (E : ι → D)
     (s : Finset ι) : (ObjectProperty.ofObj E).triangEnvelope (∐ fun i : s ↦ E i) := by
   exact Pretriangulated.prop_coproduct_of_isTriangulated (ObjectProperty.ofObj E).triangEnvelope
-    fun i : s ↦ le_triangEnvelope _ _ (ObjectProperty.ofObj_apply E i.1)
+    fun i : s ↦ le_triangEnvelope _ _ (ObjectProperty.ofObj_apply E i.val)
 
 /-- **[Stacks, Tag 09SR], (2) ⇒ (1), for a family of generators.** If a nonempty family
 `E : ι → D` of compact objects, indexed by the universe of the direct sums, generates `D`, then

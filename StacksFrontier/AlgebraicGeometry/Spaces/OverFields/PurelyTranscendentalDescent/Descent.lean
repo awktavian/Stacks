@@ -273,10 +273,12 @@ theorem isRepresentable_of_isRepresentable_purelyTranscendental_baseChange
   have hAspec := AlgebraicGeometry.Space.contains_spec_subalgebra k K B hK (A : Subalgebra k K)
   cases finite_or_infinite k with
   | inr hkInfinite =>
-    exact PurelyTranscendentalDescent.isRepresentable_of_fg_baseChange_of_infinite k K B hk A.1 A.2
+    exact PurelyTranscendentalDescent.isRepresentable_of_fg_baseChange_of_infinite k K B hk A.val
+      A.property
       hAspec (U i).toFunctor hA
   | inl hkFinite =>
-    exact PurelyTranscendentalDescent.isRepresentable_of_fg_baseChange_of_finite k K B hk A.1 A.2
+    exact PurelyTranscendentalDescent.isRepresentable_of_fg_baseChange_of_finite k K B hk A.val
+      A.property
       hAspec (U i).toFunctor hUi (hqc i) hUi_qs' hA
 
 end Space

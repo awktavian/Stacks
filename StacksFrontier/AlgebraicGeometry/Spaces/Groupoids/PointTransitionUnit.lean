@@ -55,7 +55,7 @@ end Shapes
 
 /-- Twisted transitions along equal arrows agree. -/
 theorem transitionTwist_congr {U V W : AlgebraicSpaces C S hS}
-    (F : Modules.{u, u} C S hS U.1 U.2) {a b : V ⟶ U}
+    (F : Modules.{u, u} C S hS U.obj U.property) {a b : V ⟶ U}
     (α : (modulePullback C S hS a).obj F ⟶ (modulePullback C S hS b).obj F)
     {x y : W ⟶ U} {r r' : W ⟶ V} (hr : r = r') (hx : r ≫ b = x) (hy : r ≫ a = y)
     (hx' : r' ≫ b = x) (hy' : r' ≫ a = y) :
@@ -66,7 +66,7 @@ theorem transitionTwist_congr {U V W : AlgebraicSpaces C S hS}
 /-- **A transition read along an arrow factoring through a unit is a transport**, for any
 transition satisfying the unit law at that unit. -/
 theorem transitionTwist_comp_of_unit {U V W Y : AlgebraicSpaces C S hS}
-    (F : Modules.{u, u} C S hS U.1 U.2) {a b : V ⟶ U}
+    (F : Modules.{u, u} C S hS U.obj U.property) {a b : V ⟶ U}
     (α : (modulePullback C S hS a).obj F ⟶ (modulePullback C S hS b).obj F)
     (e : Y ⟶ V) (h₀ : e ≫ a = e ≫ b)
     (hunit : transitionReindex C S hS F α e = pullbackTransport F h₀)

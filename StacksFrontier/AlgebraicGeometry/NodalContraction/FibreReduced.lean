@@ -81,7 +81,7 @@ private theorem surjective_algebraMap_spec_residueField (k : Type u) [Field k]
 
 /-- Separability of the residue field extension at a point of a scheme over a field `k`, stated
 over the residue field of the image point of `Spec k`, implies separability over `k` itself. -/
-private theorem isSeparableExtension_residueField_of_isSeparable (k : Type u) [Field k]
+private theorem isTranscendentalSeparable_residueField_of_isSeparable (k : Type u) [Field k]
     {X : Scheme.{u}} (f : X ⟶ Spec (CommRingCat.of k)) (x : X)
     (h : letI : Algebra ((Spec (CommRingCat.of k)).residueField (f.base x)) (X.residueField x) :=
           (f.residueFieldMap x).hom.toAlgebra
@@ -89,7 +89,7 @@ private theorem isSeparableExtension_residueField_of_isSeparable (k : Type u) [F
           (X.residueField x)) :
     letI : Algebra k (X.residueField x) :=
       ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop ≫ X.Γevaluation x).hom.toAlgebra
-    Algebra.IsSeparableExtension k (X.residueField x) := by
+    Algebra.IsTranscendentalSeparable k (X.residueField x) := by
   let : Algebra k ((Spec (CommRingCat.of k)).residueField (f.base x)) :=
     ((Scheme.ΓSpecIso (.of k)).inv ≫ (Spec (.of k)).Γevaluation (f.base x)).hom.toAlgebra
   let : Algebra k (X.residueField x) :=
@@ -100,14 +100,15 @@ private theorem isSeparableExtension_residueField_of_isSeparable (k : Type u) [F
       (X.residueField x) := residueField_isScalarTower k f x
   let : Algebra.IsSeparable ((Spec (CommRingCat.of k)).residueField (f.base x))
       (X.residueField x) := h
-  have : Algebra.IsSeparableExtension k k := Algebra.IsSeparableExtension.of_isSeparable k k
-  have : Algebra.IsSeparableExtension k
+  have : Algebra.IsTranscendentalSeparable k k :=
+    Algebra.IsTranscendentalSeparable.of_isSeparable k k
+  have : Algebra.IsTranscendentalSeparable k
       ((Spec (CommRingCat.of k)).residueField (f.base x)) :=
-    Algebra.IsSeparableExtension.of_algEquiv
+    Algebra.IsTranscendentalSeparable.of_algEquiv
       (AlgEquiv.ofBijective (Algebra.ofId k ((Spec (CommRingCat.of k)).residueField (f.base x)))
         ⟨(algebraMap k ((Spec (CommRingCat.of k)).residueField (f.base x))).injective,
           surjective_algebraMap_spec_residueField k (f.base x)⟩)
-  exact Algebra.IsSeparableExtension.trans_of_isSeparable k
+  exact Algebra.IsTranscendentalSeparable.trans_of_isSeparable k
     ((Spec (CommRingCat.of k)).residueField (f.base x)) (X.residueField x)
 
 /-- **Condition (2) of Tag 0C4E gives at-worst-nodal singularities.** A locally algebraic scheme
@@ -128,7 +129,8 @@ private theorem hasAtWorstNodalSingularities_of_lci_of_unramified (k : Type u) [
   · exact Or.inl hsm
   · refine Or.inr (((Stacks.Curves.isNode_tfae_of_isClosed k X hdim x hx).out 5 1).mp ?_)
     refine ⟨?_, hdepth, hfit⟩
-    exact isSeparableExtension_residueField_of_isSeparable k (X ↘ Spec (CommRingCat.of k)) x hsep
+    exact
+      isTranscendentalSeparable_residueField_of_isSeparable k (X ↘ Spec (CommRingCat.of k)) x hsep
 
 /-- **Condition (2) of Tag 0C4E gives geometric reducedness.** A locally algebraic scheme over a
 field, equidimensional of dimension one, which is a local complete intersection over that field

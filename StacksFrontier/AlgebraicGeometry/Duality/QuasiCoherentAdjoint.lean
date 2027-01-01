@@ -173,7 +173,7 @@ instance hasColimitsOfShape_discrete_quasiCoherentDerivedCategory (J : Type u) :
 /-- `D_QCoh(𝒪_{Spec R})` has all direct sums indexed by the scheme universe. -/
 theorem hasCoproducts_quasiCoherentDerivedCategory_of_isAffine :
     HasCoproducts.{u} (quasiCoherentDerivedCategory (Spec R)) :=
-  fun J => hasColimitsOfShape_discrete_quasiCoherentDerivedCategory R J
+  ⟨fun J => hasColimitsOfShape_discrete_quasiCoherentDerivedCategory R J⟩
 
 /-! ### The twisted inverse image over an affine base -/
 
@@ -225,7 +225,7 @@ theorem isQuasicoherent_homology_derivedPushforward_of_affine
     ((DerivedCategory.homologyFunctor (Spec R).Modules i).obj
       ((derivedPushforward f).obj K.obj)).IsQuasicoherent :=
   AlgebraicGeometry.AnyModel.isQuasicoherent_homologyFunctor_derivedPushforward_of_isAffineHom
-    f K.obj K.2 i
+    f K.obj K.property i
 
 /-- **The restriction of `Rf_*` to `D_QCoh` for a morphism of affine schemes**, with no
 quasi-coherence hypothesis supplied: it is discharged by

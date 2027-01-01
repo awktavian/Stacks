@@ -126,7 +126,7 @@ theorem exact_kernel_ι_val_app {M N : SheafOfModules.{m} R} (b : M ⟶ N) (X : 
   have hcomp : e.hom ≫ ModuleCat.ofHom (E.map b).hom.ker.subtype = E.map (kernel.ι b) := by
     rw [he, Iso.trans_hom, Category.assoc, ModuleCat.kernelIsoKer_hom_ker_subtype,
       PreservesKernel.iso_hom, kernelComparison_comp_ι]
-  have hval : ∀ y : (kernel b).val.obj X, ((e.hom y).1 : M.val.obj X) =
+  have hval : ∀ y : (kernel b).val.obj X, ((e.hom y).val : M.val.obj X) =
       (kernel.ι b).val.app X y :=
     fun y => congrFun (congrArg (fun g => (ConcreteCategory.hom g : _ → _)) hcomp) y
   have hbij : Function.Bijective (ConcreteCategory.hom e.hom) :=
@@ -137,7 +137,7 @@ theorem exact_kernel_ι_val_app {M N : SheafOfModules.{m} R} (b : M ⟶ N) (X : 
     exact ⟨y, (hval y).symm.trans (congrArg Subtype.val hy)⟩
   · rintro ⟨y, rfl⟩
     rw [← hval y]
-    exact (e.hom y).2
+    exact (e.hom y).property
 
 end SheafOfModules
 

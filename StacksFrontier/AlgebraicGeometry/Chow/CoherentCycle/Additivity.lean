@@ -61,9 +61,9 @@ theorem cycleAssociatedToCoherentSheaf_add (C : ChowSituation.{u}) (f : X ⟶ C.
   apply Subtype.ext
   apply Function.locallyFinsuppWithin.ext
   intro x
-  change (cycleAssociatedToCoherentSheaf C f E.X₂ k hk₂).1 x =
-    (cycleAssociatedToCoherentSheaf C f E.X₁ k hk₁).1 x +
-      (cycleAssociatedToCoherentSheaf C f E.X₃ k hk₃).1 x
+  change (cycleAssociatedToCoherentSheaf C f E.X₂ k hk₂).val x =
+    (cycleAssociatedToCoherentSheaf C f E.X₁ k hk₁).val x +
+      (cycleAssociatedToCoherentSheaf C f E.X₃ k hk₃).val x
   by_cases hδ : relativeDimension C.dimensionFunction f x = k
   · simp only [cycleAssociatedToCoherentSheaf_apply_of_relativeDimension_eq _ _ _ _ _ hδ]
     obtain ⟨α, β, hinj, hex, hsurj⟩ :

@@ -35,6 +35,9 @@ which is 2-compatible with a pair of morphisms of algebraic spaces
 * [Stacks Project, Tag 04KL](https://stacks.math.columbia.edu/tag/04KL)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.isEquivalence_inverse_pushforward
+attribute [local instance] AlgebraicGeometry.Space.isIso_inverse_fSharp
+
 @[expose] public noncomputable section
 
 open CategoryTheory

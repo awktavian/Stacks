@@ -410,7 +410,7 @@ lemma stalkMap_germ_toScheme (U : S.Opens) (t : U.toScheme) (ht : U.ι.base t �
     ∃ r : Γ(U.toScheme, (⊤ : U.toScheme.Opens)),
       U.ι.stalkMap t (S.presheaf.germ U (U.ι.base t) ht r₀) =
         U.toScheme.presheaf.germ ⊤ t trivial r := by
-  have hle : (⊤ : U.toScheme.Opens) ≤ U.ι ⁻¹ᵁ U := fun x _ => x.2
+  have hle : (⊤ : U.toScheme.Opens) ≤ U.ι ⁻¹ᵁ U := fun x _ => x.property
   refine ⟨U.toScheme.presheaf.map (homOfLE hle).op (U.ι.app U r₀), ?_⟩
   rw [U.toScheme.presheaf.germ_res_apply (homOfLE hle) t trivial,
     Scheme.Hom.germ_stalkMap_apply U.ι U t ht r₀]

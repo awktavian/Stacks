@@ -62,10 +62,10 @@ public theorem isRelativelyFormallySmooth_of_isRelativelySmooth
     {𝒳 𝒴 : CatFiberedInGroupoids.{u, v, u + 1, w} (BigFppfOver B S hS)} (p : 𝒳 ⟶ 𝒴)
     (hsmooth : Stack.IsRelativelySmooth B S hS p)
     (hrep : ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj)
+      (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj)
       (_hy : y ⋙ 𝒴.val.p = Over.map U.hom)
-      (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-      (_hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+      (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+      (_hF : IsAlgebraicSpace B U.left.obj U.left.property F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒴.val.p y
           (CatFiberedInGroupoids.homFunctor p))
@@ -81,7 +81,7 @@ public theorem isRelativelyFormallySmooth_of_isRelativelySmooth
   refine (Stack.prop_algebraicSpaceMap_iff B S hS (Space.formallySmoothProperty B S hS)
     U F hF).mpr ?_
   exact (Space.isLocallyOfFinitePresentation_and_formallySmooth_of_isSmooth
-    (isAlgebraicSpace_viewOver B U.left.1 S U.left.2 hS U.hom F hF)
+    (isAlgebraicSpace_viewOver B U.left.obj S U.left.property hS U.hom F hF)
     (isAlgebraicSpace_yoneda B S hS U) (hrep U y hy F hF hE)
     ((Stack.prop_algebraicSpaceMap_iff B S hS (Space.smoothMorphismProperty B S hS)
       U F hF).mp (hP U y hy F hF hE))).2
@@ -90,7 +90,7 @@ public theorem isRelativelyFormallySmooth_of_isRelativelySmooth
 the big fppf site of `U` is relatively representable, then `Λ_U F` is itself representable. -/
 public theorem isRepresentable_of_relativelyRepresentable_relocalizeToYoneda
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (U : BigFppfOver B S hS)
-    (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
+    (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
     (hF : yoneda.relativelyRepresentable (OverShriek.relocalizeToYoneda U.hom F)) :
     ((OverShriek.relocalizePresheafFunctor U.hom).obj F).IsRepresentable :=
   Functor.isRepresentable_of_relativelyRepresentable_of_target_isRepresentable _ hF
@@ -111,10 +111,10 @@ public theorem isSmoothOnPredeformationCategories_of_isRelativelySmooth_of_repre
     {𝒳 𝒴 : CatFiberedInGroupoids.{u, v, u + 1, w} (BigFppfOver B S hS)} (p : 𝒳 ⟶ 𝒴)
     (hsmooth : Stack.IsRelativelySmooth B S hS p)
     (hrep : ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj)
+      (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj)
       (_hy : y ⋙ 𝒴.val.p = Over.map U.hom)
-      (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-      (_hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+      (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+      (_hF : IsAlgebraicSpace B U.left.obj U.left.property F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒴.val.p y
           (CatFiberedInGroupoids.homFunctor p))

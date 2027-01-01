@@ -43,8 +43,8 @@ attribute [local instance] HasDerivedCategory.standard
 
 section Finite
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] [Fintype k]
-  (f : X.1 ⟶ Spec (.of k)) [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k]
+  (f : X.obj ⟶ Spec (.of k)) [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
   (j : CompactificationOf (Over.mk f)) (kbar : Type u) [Field kbar] [Algebra k kbar]
   [IsAlgClosed kbar]
 
@@ -52,7 +52,8 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] [Fintype k
 dimension at most one, separated of finite type over a finite field: [Stacks, Tag 0GKR] for the
 restriction of `G` to `X_k̄`. -/
 theorem finite_compactSupportSheafCohomology_of_isConstructible
-    (hdim : topologicalKrullDim X.1 ≤ 1) (m : ℕ) [NeZero m] (G : EtaleModules.{u, 0} (ZMod m) X.1)
+    (hdim : topologicalKrullDim X.obj ≤
+        1) (m : ℕ) [NeZero m] (G : EtaleModules.{u, 0} (ZMod m) X.obj)
     (hG : IsBigSiteConstructibleEtaleModule B X (ZMod m) G) (i : ℤ) :
     Finite ((compactSupportSheafCohomology (ZMod m) f j kbar i).obj G) := by
   have : CompactSpace X.obj := QuasiCompact.compactSpace_of_compactSpace f

@@ -66,7 +66,7 @@ variable (X : Scheme.{u})
 
 /-- The union of those basic opens of global sections of `X` which are affine. -/
 def affineLocus : X.Opens :=
-  ⨆ r : {r : Γ(X, ⊤) // IsAffineOpen (X.basicOpen r)}, X.basicOpen r.1
+  ⨆ r : {r : Γ(X, ⊤) // IsAffineOpen (X.basicOpen r)}, X.basicOpen r.val
 
 variable {X} in
 /-- A point lies in `Stacks.SerreAffinenessCriterion.affineLocus X` exactly when some affine basic
@@ -76,7 +76,7 @@ theorem mem_affineLocus_iff {x : X} :
       ∃ r : Γ(X, ⊤), IsAffineOpen (X.basicOpen r) ∧ x ∈ X.basicOpen r := by
   refine ⟨fun hx ↦ ?_, fun ⟨r, hr, hx⟩ ↦ Opens.mem_iSup.mpr ⟨⟨r, hr⟩, hx⟩⟩
   obtain ⟨r, hr⟩ := Opens.mem_iSup.mp hx
-  exact ⟨r.1, r.2, hr⟩
+  exact ⟨r.val, r.property, hr⟩
 
 /-- **The closed points of a quasi-compact scheme detect the affine basic opens.** If every closed
 point of `X` lies in an affine basic open of a global section, then every point of `X` does.
@@ -91,7 +91,7 @@ theorem exists_isAffineOpen_basicOpen_mem [CompactSpace X]
   rw [← mem_affineLocus_iff]
   by_contra hx
   obtain ⟨y, hy, hycl⟩ :=
-    exists_isClosed_singleton_mem (isClosed_compl_iff.mpr (affineLocus X).2) ⟨x, hx⟩
+    exists_isClosed_singleton_mem (isClosed_compl_iff.mpr (affineLocus X).is_open') ⟨x, hx⟩
   exact hy (mem_affineLocus_iff.mpr (H y hycl))
 
 end Stacks.SerreAffinenessCriterion

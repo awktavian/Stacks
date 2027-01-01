@@ -122,7 +122,7 @@ theorem isZero_continuousGroupCohomology_of_fourTerm_rat
     (hG : Stacks.Chapter05.Tag_0BR1.IsProfiniteTop G)
     {S₁ S₂ : ShortComplex (ContinuousGModule.{u, max u v} G)}
     (hS₁ : S₁.ShortExact) (hS₂ : S₂.ShortExact) (e : S₁.X₃ ≅ S₂.X₁)
-    [Module ℚ S₂.X₂.1.1.V]
+    [Module ℚ S₂.X₂.obj.obj.V]
     (h₁ : ∀ q : ℕ, 2 ≤ q → IsZero (continuousGroupCohomology.{u, v} G q S₁.X₁))
     (h₃ : ∀ q : ℕ, 2 ≤ q → IsZero (continuousGroupCohomology.{u, v} G q S₂.X₃))
     (q : ℕ) (hq : 3 ≤ q) :

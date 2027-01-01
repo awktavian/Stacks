@@ -47,11 +47,11 @@ diagram.**  If `i : U' ⟶ U` and `j : V' ⟶ V` are maps of charts compatible w
 diagrams `d'` and `d` over `f`, then restricting along `i` after the chart section map of `d` is
 the chart section map of `d'` after restricting along `j`. -/
 theorem chartPullbackSectionMap_naturality {Y Z : AlgebraicSpaces B S hS} (f : Y ⟶ Z)
-    (M : Modules.{u, u} B S hS Z.1 Z.2) (N : Modules.{u, u} B S hS Y.1 Y.2)
-    (ψ : (modulePullback B S hS f).obj M ⟶ N) (d d' : ChartDiagram B S hS Y.1 Z.1 f.hom)
+    (M : Modules.{u, u} B S hS Z.obj Z.property) (N : Modules.{u, u} B S hS Y.obj Y.property)
+    (ψ : (modulePullback B S hS f).obj M ⟶ N) (d d' : ChartDiagram B S hS Y.obj Z.obj f.hom)
     (i : d'.U ⟶ d.U) (j : d'.V ⟶ d.V)
-    (hcond : (SmallEtale.toOver B S hS Y.1).map i ≫ d.g =
-      d'.g ≫ (SmallEtale.toOver B S hS Z.1).map j)
+    (hcond : (SmallEtale.toOver B S hS Y.obj).map i ≫ d.g =
+      d'.g ≫ (SmallEtale.toOver B S hS Z.obj).map j)
     (y : M.val.obj (op d.V)) :
     N.val.map i.op (chartPullbackSectionMap B S hS f M N ψ d y)
       = chartPullbackSectionMap B S hS f M N ψ d' (M.val.map j.op y) := by
@@ -99,7 +99,7 @@ theorem chartLimitCoverRestriction_chartLimitInclusion (hX : IsAlgebraicSpace B 
         (A.chartLimitInclusion (A.chartSystem U₀ f₀) hf₀ F₀ (A.chartLimitBridge U₀ f₀ hI) hX i y)
       = A.chartLimitInclusion (A.chartSystem W₀ g₀) hg₀ F₀ (A.chartLimitBridge W₀ g₀ hI) hX i
           (A.chartStageCoverRestriction F₀ hf₀ hg₀ hτ i y) :=
-  chartPullbackSectionMap_naturality (A.projection hX i.1) (A.stageModule F₀ i)
+  chartPullbackSectionMap_naturality (A.projection hX i.val) (A.stageModule F₀ i)
     (A.limitModule F₀ hX) (A.stageProjectionComparison F₀ hX i)
     (A.limitChartDiagram (A.chartSystem U₀ f₀) hf₀ (A.chartLimitBridge U₀ f₀ hI) hX i)
     (A.limitChartDiagram (A.chartSystem W₀ g₀) hg₀ (A.chartLimitBridge W₀ g₀ hI) hX i)
@@ -122,12 +122,13 @@ theorem isSectionsColimit_of_coverChartColimits
       yoneda.obj ((BigAffineFppf.inclusion B S hS).obj U₀)}
     (ht : t ≫ f₀ = g₀) (hv : v ≫ f₀ = g₀) (hX : IsAlgebraicSpace B S hS X)
     (hI : #A.I < B.cutoff.ord.cof) (hsurj : IsSurjective B S hS f₀)
-    (hglue : ∀ (i : A.Stages) (N : Modules.{u, u} B S hS (A.stage i.1).obj (A.stage i.1).property)
-      (x : (moduleSetSheaf B S hS (A.stage i.1) N).obj.obj
+    (hglue : ∀ (i : A.Stages)
+        (N : Modules.{u, u} B S hS (A.stage i.val).obj (A.stage i.val).property)
+      (x : (moduleSetSheaf B S hS (A.stage i.val) N).obj.obj
         (op (A.stagesEtaleChart (A.chartSystem U₀ f₀) hf₀ i))),
-      (moduleSetSheaf B S hS (A.stage i.1) N).obj.map
+      (moduleSetSheaf B S hS (A.stage i.val) N).obj.map
           (A.stagesEtaleChartMap (A.chartSystem U₀ f₀) hf₀ (A.chartSystem W₀ g₀) hg₀ ht i).op x =
-        (moduleSetSheaf B S hS (A.stage i.1) N).obj.map
+        (moduleSetSheaf B S hS (A.stage i.val) N).obj.map
           (A.stagesEtaleChartMap (A.chartSystem U₀ f₀) hf₀ (A.chartSystem W₀ g₀) hg₀ hv i).op x →
       ∃ σ : N.sections, σ.val (op (A.stagesEtaleChart (A.chartSystem U₀ f₀) hf₀ i)) = x)
     (hglueX : ∀ (N : Modules.{u, u} B S hS (A.limitSpace hX).obj (A.limitSpace hX).property)

@@ -125,6 +125,9 @@ to that decency condition is wanted as well.
 * [Stacks Project, Tag 03MX](https://stacks.math.columbia.edu/tag/03MX)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.CohomologyVanishingSituation.instCommRingGlobalFunctions
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -207,7 +210,7 @@ def specGlobalFunctionsGamma :
 Stacks 05Z1 attaches to the canonical identification of the regular functions on `Spec A` with
 the global functions `A` of `X`. -/
 def toSpecGlobalFunctions : X ⟶ schemeSpace (specGlobalFunctions B S hS X M hterminal) :=
-  (morphismToAffineEquiv B S hS X (specGlobalFunctions B S hS X M hterminal) hterminal).1.symm
+  (morphismToAffineEquiv B S hS X (specGlobalFunctions B S hS X M hterminal) hterminal).val.symm
     (specGlobalFunctionsGamma B S hS X M hterminal)
 
 /-- **The canonical morphism acts on functions by the canonical identification.** Pullback of
@@ -218,7 +221,7 @@ lemma pullbackToGlobalFunctions_toSpecGlobalFunctions :
         (toSpecGlobalFunctions B S hS X M hterminal) =
       specGlobalFunctionsGamma B S hS X M hterminal :=
   (morphismToAffineEquiv B S hS X (specGlobalFunctions B S hS X M hterminal)
-    hterminal).1.apply_symm_apply _
+    hterminal).val.apply_symm_apply _
 
 /-- **The canonical morphism is the unique one acting on functions by the canonical
 identification.** This, with
@@ -230,7 +233,7 @@ lemma eq_toSpecGlobalFunctions
       specGlobalFunctionsGamma B S hS X M hterminal) :
     f = toSpecGlobalFunctions B S hS X M hterminal :=
   (morphismToAffineEquiv B S hS X (specGlobalFunctions B S hS X M hterminal)
-      hterminal).1.injective
+      hterminal).val.injective
     (hf.trans (pullbackToGlobalFunctions_toSpecGlobalFunctions B S hS X M hterminal).symm)
 
 /-- **The chart formula for the canonical morphism.** The global function attached to
@@ -239,12 +242,12 @@ lemma eq_toSpecGlobalFunctions
 lemma toSpecGlobalFunctions_chart (V : SmallEtale B S hS X.obj)
     (s : Γ((BigFppfOver.toScheme B S hS).obj
       (specGlobalFunctions B S hS X M hterminal), ⊤)) :
-    (specGlobalFunctionsGamma B S hS X M hterminal s).1 (op V) =
+    (specGlobalFunctionsGamma B S hS X M hterminal s).val (op V) =
       (Scheme.Γ.map (op ((BigFppfOver.toScheme B S hS).map (yoneda.preimage
-        (V.1.hom ≫ (toSpecGlobalFunctions B S hS X M hterminal).hom))))).hom s := by
+        (V.obj.hom ≫ (toSpecGlobalFunctions B S hS X M hterminal).hom))))).hom s := by
   rw [← pullbackToGlobalFunctions_toSpecGlobalFunctions B S hS X M hterminal]
   exact (morphismToAffineEquiv B S hS X (specGlobalFunctions B S hS X M hterminal)
-    hterminal).2 (toSpecGlobalFunctions B S hS X M hterminal) V s
+    hterminal).property (toSpecGlobalFunctions B S hS X M hterminal) V s
 
 /-! ### The morphism `p : X → Spec(A)` of Situation 07UY -/
 

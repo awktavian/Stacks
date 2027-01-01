@@ -100,8 +100,8 @@ theorem natCast_length_quotient_span_eq_finsum_components_mul
     (hc : ∀ (i : ι) (q : PrimeSpectrum A),
       q.asIdeal ∈ (I i).minimalPrimes ↔ ∃ h : q.asIdeal ∈ minimalPrimes A, c ⟨q, h⟩ = i)
     (m : ι → ℤ)
-    (hm : ∀ q, ((Module.length (Localization.AtPrime q.1.asIdeal)
-      (Localization.AtPrime q.1.asIdeal)).toNat : ℤ) = m (c q)) :
+    (hm : ∀ q, ((Module.length (Localization.AtPrime q.val.asIdeal)
+      (Localization.AtPrime q.val.asIdeal)).toNat : ℤ) = m (c q)) :
     ((Ring.ord A a).toNat : ℤ) =
       ∑ᶠ i : ι, m i * ((Ring.ord (A ⧸ I i) (Ideal.Quotient.mk (I i) a)).toNat : ℤ) := by
   classical
@@ -130,7 +130,7 @@ theorem natCast_length_quotient_span_eq_finsum_components_mul
     rw [length_quotient_span_sup_eq_ord_quotient]
   have hcomp : ∀ i : ι, ((Module.length A (A ⧸ (Ideal.span {a} ⊔ I i))).toNat : ℤ) =
       ∑ q : {q : {q : PrimeSpectrum A // q.asIdeal ∈ minimalPrimes A} // c q = i},
-        ((Module.length A (A ⧸ (Ideal.span {a} ⊔ q.1.1.asIdeal))).toNat : ℤ) := by
+        ((Module.length A (A ⧸ (Ideal.span {a} ⊔ q.val.val.asIdeal))).toNat : ℤ) := by
     intro i
     have hfinI : Module.length A (A ⧸ (Ideal.span {a} ⊔ I i)) ≠ ⊤ :=
       ne_top_of_le_ne_top hfinite (Module.length_le_of_surjective
@@ -143,25 +143,25 @@ theorem natCast_length_quotient_span_eq_finsum_components_mul
       (hItop i) (hred i) (hregI i) (hdimI i) hfinI, ← finsum_eq_sum_of_fintype]
     refine (finsum_eq_of_bijective
       (fun q : {q : {q : PrimeSpectrum A // q.asIdeal ∈ minimalPrimes A} // c q = i} =>
-        (⟨q.1.1, (hc i q.1.1).mpr ⟨q.1.2, q.2⟩⟩ :
+        (⟨q.val.val, (hc i q.val.val).mpr ⟨q.val.property, q.property⟩⟩ :
           {q : PrimeSpectrum A // q.asIdeal ∈ (I i).minimalPrimes}))
       ⟨fun q q' h => Subtype.ext (Subtype.ext (by simpa [Subtype.ext_iff] using h)),
         fun q => ?_⟩
       fun q => rfl).symm
-    obtain ⟨h, hci⟩ := (hc i q.1).mp q.2
-    exact ⟨⟨⟨q.1, h⟩, hci⟩, rfl⟩
+    obtain ⟨h, hci⟩ := (hc i q.val).mp q.property
+    exact ⟨⟨⟨q.val, h⟩, hci⟩, rfl⟩
   rw [show ((Ring.ord A a).toNat : ℤ) = ((Module.length A (A ⧸ Ideal.span {a})).toNat : ℤ) from
       rfl,
     natCast_length_quotient_span_eq_sum_minimalPrimes a ha hdim hfinite,
     finsum_eq_sum_of_fintype, finsum_eq_sum_of_fintype,
     ← Fintype.sum_fiberwise c (fun q : {q : PrimeSpectrum A // q.asIdeal ∈ minimalPrimes A} =>
-      ((Module.length (Localization.AtPrime q.1.asIdeal)
-          (Localization.AtPrime q.1.asIdeal)).toNat : ℤ) *
-        ((Module.length A (A ⧸ (Ideal.span {a} ⊔ q.1.asIdeal))).toNat : ℤ))]
+      ((Module.length (Localization.AtPrime q.val.asIdeal)
+          (Localization.AtPrime q.val.asIdeal)).toNat : ℤ) *
+        ((Module.length A (A ⧸ (Ideal.span {a} ⊔ q.val.asIdeal))).toNat : ℤ))]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [hord i, hcomp i, Finset.mul_sum]
   refine Finset.sum_congr rfl fun q _ => ?_
-  rw [hm q.1, q.2]
+  rw [hm q.val, q.property]
 
 /-- **Additivity of the order of vanishing of a fraction over the irreducible components.** In
 the situation of `AlgebraicGeometry.natCast_length_quotient_span_eq_finsum_components_mul`, for
@@ -184,8 +184,8 @@ theorem natCast_ord_sub_eq_finsum_components_mul
     (hc : ∀ (i : ι) (q : PrimeSpectrum A),
       q.asIdeal ∈ (I i).minimalPrimes ↔ ∃ h : q.asIdeal ∈ minimalPrimes A, c ⟨q, h⟩ = i)
     (m : ι → ℤ)
-    (hm : ∀ q, ((Module.length (Localization.AtPrime q.1.asIdeal)
-      (Localization.AtPrime q.1.asIdeal)).toNat : ℤ) = m (c q)) :
+    (hm : ∀ q, ((Module.length (Localization.AtPrime q.val.asIdeal)
+      (Localization.AtPrime q.val.asIdeal)).toNat : ℤ) = m (c q)) :
     ((Ring.ord A a).toNat : ℤ) - ((Ring.ord A b).toNat : ℤ) =
       ∑ᶠ i : ι, m i * (((Ring.ord (A ⧸ I i) (Ideal.Quotient.mk (I i) a)).toNat : ℤ) -
         ((Ring.ord (A ⧸ I i) (Ideal.Quotient.mk (I i) b)).toNat : ℤ)) := by

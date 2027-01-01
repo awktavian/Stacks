@@ -329,7 +329,8 @@ then so does the restriction along `j` of any right derived direct image of `E` 
 
 The two restriction functors are supplied as functors `RW` and `RV` identified with the abstract
 pullbacks, so that the caller may use whichever spelling of restriction it has. -/
-alias isZero_derivedRestrict_derivedPushforward_of_isPullback := isZero_derivedRestrict_derivedPushforward
+alias isZero_derivedRestrict_derivedPushforward_of_isPullback :=
+  isZero_derivedRestrict_derivedPushforward
 
 /-! ### Closed support and derived direct image from an open -/
 
@@ -362,27 +363,27 @@ theorem cohomologySupportedOn_derivedPushforward_of_isClosed (X : RingedSpace.{u
         (ComplexShape.up ℤ)))
     (E : DerivedCategory (SheafOfModules.{u} (resRing U (structureSheafRing X))))
     (hE : CohomologySupportedOn (resRing U (structureSheafRing X))
-      ((fun x : Usp U ↦ x.1) ⁻¹' T) E) :
+      ((fun x : Usp U ↦ x.val) ⁻¹' T) E) :
     CohomologySupportedOn (structureSheafRing X) T (Rj.obj E) := by
   have := hjPush
-  have hS : IsClosed ((fun x : Usp U ↦ x.1) ⁻¹' T) := hT.preimage continuous_subtype_val
+  have hS : IsClosed ((fun x : Usp U ↦ x.val) ⁻¹' T) := hT.preimage continuous_subtypeVal
   obtain ⟨hVa, hVl, hVc⟩ :=
     jStar_additive_and_exact (structureSheafRing X) ⟨Tᶜ, hT.isOpen_compl⟩
   obtain ⟨hWa, hWl, hWc⟩ := jStar_additive_and_exact (resRing U (structureSheafRing X))
-    ⟨((fun x : Usp U ↦ x.1) ⁻¹' T)ᶜ, hS.isOpen_compl⟩
+    ⟨((fun x : Usp U ↦ x.val) ⁻¹' T)ᶜ, hS.isOpen_compl⟩
   obtain ⟨g, hsq⟩ := exists_isPullback_of_preimage X U ⟨Tᶜ, hT.isOpen_compl⟩
-    ⟨((fun x : Usp U ↦ x.1) ⁻¹' T)ᶜ, hS.isOpen_compl⟩ (fun z => Iff.rfl)
+    ⟨((fun x : Usp U ↦ x.val) ⁻¹' T)ᶜ, hS.isOpen_compl⟩ (fun z => Iff.rfl)
   have hzero : IsZero ((jStar ⟨Tᶜ, hT.isOpen_compl⟩ (structureSheafRing X)).mapDerivedCategory.obj
       (Rj.obj E)) :=
     isZero_derivedRestrict_derivedPushforward (X.ofRestrict U.isOpenEmbedding) _ _ g hsq
       (jStar ⟨Tᶜ, hT.isOpen_compl⟩ (structureSheafRing X))
       (modulePullbackRestrictIso X ⟨Tᶜ, hT.isOpen_compl⟩) hVa hVl hVc
-      (jStar ⟨((fun x : Usp U ↦ x.1) ⁻¹' T)ᶜ, hS.isOpen_compl⟩ (resRing U (structureSheafRing X)))
+      (jStar ⟨((fun x : Usp U ↦ x.val) ⁻¹' T)ᶜ, hS.isOpen_compl⟩ (resRing U (structureSheafRing X)))
       (modulePullbackRestrictIso (X.restrict U.isOpenEmbedding)
-        ⟨((fun x : Usp U ↦ x.1) ⁻¹' T)ᶜ, hS.isOpen_compl⟩) hWa hWl hWc
+        ⟨((fun x : Usp U ↦ x.val) ⁻¹' T)ᶜ, hS.isOpen_compl⟩) hWa hWl hWc
       Rj αj hRj E
       (isZero_derived_restrict_compl_of_supported (resRing U (structureSheafRing X))
-        ((fun x : Usp U ↦ x.1) ⁻¹' T) hS E hE)
+        ((fun x : Usp U ↦ x.val) ⁻¹' T) hS E hE)
   refine cohomologySupportedOn_mono (structureSheafRing X) (fun x hx => ?_)
     (cohomologySupportedOn_compl_of_isZero_restrict (structureSheafRing X) ⟨Tᶜ, hT.isOpen_compl⟩
       (Rj.obj E) hzero)

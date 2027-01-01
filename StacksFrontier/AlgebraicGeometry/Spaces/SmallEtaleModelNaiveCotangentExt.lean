@@ -53,6 +53,9 @@ universe lift are fully faithful exact functors preserving injective objects
 * [Stacks Project, Tag 08TW](https://stacks.math.columbia.edu/tag/08TW)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasSheafify_smallEtaleRingedTopos
+attribute [local instance] AlgebraicGeometry.Space.wEqualsLocallyBijective_smallEtaleRingedTopos
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -68,13 +71,13 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : Algebra
 /-- The comparison `G : model ⥤ X_étale` read from the model, continuous. -/
 instance smallEtaleModelEquiv_symm_functor_isContinuous :
     (smallEtaleModelEquiv B S hS X).symm.functor.IsContinuous
-      (smallEtaleModelTopology B S hS X.1) (SmallEtale.topology B S hS X.1) :=
+      (smallEtaleModelTopology B S hS X.obj) (SmallEtale.topology B S hS X.obj) :=
   inferInstanceAs ((smallEtaleModelEquiv B S hS X).inverse.IsContinuous _ _)
 
 /-- The comparison `X_étale ⥤ model`, continuous. -/
 instance smallEtaleModelEquiv_symm_inverse_isContinuous :
     (smallEtaleModelEquiv B S hS X).symm.inverse.IsContinuous
-      (SmallEtale.topology B S hS X.1) (smallEtaleModelTopology B S hS X.1) :=
+      (SmallEtale.topology B S hS X.obj) (smallEtaleModelTopology B S hS X.obj) :=
   inferInstanceAs ((smallEtaleModelEquiv B S hS X).functor.IsContinuous _ _)
 
 /-- **The equivalence of topoi between the model and `X_étale`**, as a morphism of topoi
@@ -82,23 +85,23 @@ instance smallEtaleModelEquiv_symm_inverse_isContinuous :
 `G = (smallEtaleModelEquiv X).inverse` and whose direct image is restriction along the other
 comparison. -/
 def smallEtaleModelToposHom :
-    MorphismOfTopoi (Sheaf (smallEtaleModelTopology B S hS X.1) (Type u))
-      (Sheaf (SmallEtale.topology B S hS X.1) (Type u)) where
+    MorphismOfTopoi (Sheaf (smallEtaleModelTopology B S hS X.obj) (Type u))
+      (Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) where
   pushforward := (smallEtaleModelEquiv B S hS X).functor.sheafPushforwardContinuous (Type u)
-    (SmallEtale.topology B S hS X.1) (smallEtaleModelTopology B S hS X.1)
+    (SmallEtale.topology B S hS X.obj) (smallEtaleModelTopology B S hS X.obj)
   inverseImage := (smallEtaleModelEquiv B S hS X).inverse.sheafPushforwardContinuous (Type u)
-    (smallEtaleModelTopology B S hS X.1) (SmallEtale.topology B S hS X.1)
-  adj := (Equivalence.sheafCongr (SmallEtale.topology B S hS X.1)
-    (smallEtaleModelTopology B S hS X.1) (smallEtaleModelEquiv B S hS X) (Type u)).toAdjunction
+    (smallEtaleModelTopology B S hS X.obj) (SmallEtale.topology B S hS X.obj)
+  adj := (Equivalence.sheafCongr (SmallEtale.topology B S hS X.obj)
+    (smallEtaleModelTopology B S hS X.obj) (smallEtaleModelEquiv B S hS X) (Type u)).toAdjunction
   preservesFiniteLimits := inferInstance
 
-variable {B S hS X} {A O : Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u}} (b : A ⟶ O)
+variable {B S hS X} {A O : Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u}} (b : A ⟶ O)
 
 /-- Restriction of sheaves of `𝒪`-modules to the model, with sections in `Type t`. -/
-abbrev smallEtaleModelModuleRestrictionAt (O : Sheaf (SmallEtale.topology B S hS X.1)
+abbrev smallEtaleModelModuleRestrictionAt (O : Sheaf (SmallEtale.topology B S hS X.obj)
     CommRingCat.{u}) :=
   Stacks.Sites.Conormal.ringSheafModuleRestrictionAnyUniverse.{u, u, u, u + 1, u, t}
-    (smallEtaleModelTopology B S hS X.1) (SmallEtale.topology B S hS X.1)
+    (smallEtaleModelTopology B S hS X.obj) (SmallEtale.topology B S hS X.obj)
     (smallEtaleModelEquiv B S hS X).inverse O
 
 /-- Restriction of sheaves of modules to the model is an equivalence, at any universe of
@@ -115,32 +118,32 @@ def smallEtaleModelNaiveCotangentComplexIso :
     ((smallEtaleModelModuleRestrictionAt.{u + 1} O).mapHomologicalComplex
         (ComplexShape.up ℤ)).obj
         (Stacks.SheafOfModules.naiveCotangentComplex.{u, u + 1, u, u}
-          (SmallEtale.topology B S hS X.1) A O b) ≅
+          (SmallEtale.topology B S hS X.obj) A O b) ≅
       ((Stacks.SheafOfModules.moduleULift.{u + 1, u} (Stacks.SheafOfModules.Tensor.ringSheaf
           (((smallEtaleModelEquiv B S hS X).inverse.sheafPushforwardContinuous CommRingCat.{u}
-            (smallEtaleModelTopology B S hS X.1) (SmallEtale.topology B S hS X.1)).obj
+            (smallEtaleModelTopology B S hS X.obj) (SmallEtale.topology B S hS X.obj)).obj
               O))).mapHomologicalComplex
         (ComplexShape.up ℤ)).obj
         (Stacks.SheafOfModules.naiveCotangentComplex.{u, u, u, u}
-          (smallEtaleModelTopology B S hS X.1)
+          (smallEtaleModelTopology B S hS X.obj)
           (((smallEtaleModelEquiv B S hS X).inverse.sheafPushforwardContinuous CommRingCat.{u}
-            (smallEtaleModelTopology B S hS X.1) (SmallEtale.topology B S hS X.1)).obj A)
+            (smallEtaleModelTopology B S hS X.obj) (SmallEtale.topology B S hS X.obj)).obj A)
           (((smallEtaleModelEquiv B S hS X).inverse.sheafPushforwardContinuous CommRingCat.{u}
-            (smallEtaleModelTopology B S hS X.1) (SmallEtale.topology B S hS X.1)).obj O)
+            (smallEtaleModelTopology B S hS X.obj) (SmallEtale.topology B S hS X.obj)).obj O)
           (((smallEtaleModelEquiv B S hS X).inverse.sheafPushforwardContinuous CommRingCat.{u}
-            (smallEtaleModelTopology B S hS X.1) (SmallEtale.topology B S hS X.1)).map b)) :=
+            (smallEtaleModelTopology B S hS X.obj) (SmallEtale.topology B S hS X.obj)).map b)) :=
   Stacks.SheafOfModules.restrictionNaiveCotangentComplexIsoAnyUniverse.{u, u, u, u + 1, u, u}
-      (smallEtaleModelTopology B S hS X.1) (SmallEtale.topology B S hS X.1)
+      (smallEtaleModelTopology B S hS X.obj) (SmallEtale.topology B S hS X.obj)
       (smallEtaleModelEquiv B S hS X).inverse (smallEtaleModelToposHom B S hS X) (Iso.refl _)
       A O b ≪≫
     (Stacks.SheafOfModules.naiveCotangentComplexModuleULiftIso.{u + 1, u, u, u, u}
-      (smallEtaleModelTopology B S hS X.1) _ _ _).symm
+      (smallEtaleModelTopology B S hS X.obj) _ _ _).symm
 
 /-- The restriction `G^s𝒪` to the model of a sheaf of commutative rings on `X_étale`. -/
-abbrev smallEtaleModelRingRestriction (O : Sheaf (SmallEtale.topology B S hS X.1)
-    CommRingCat.{u}) : Sheaf (smallEtaleModelTopology B S hS X.1) CommRingCat.{u} :=
+abbrev smallEtaleModelRingRestriction (O : Sheaf (SmallEtale.topology B S hS X.obj)
+    CommRingCat.{u}) : Sheaf (smallEtaleModelTopology B S hS X.obj) CommRingCat.{u} :=
   ((smallEtaleModelEquiv B S hS X).inverse.sheafPushforwardContinuous
-    CommRingCat.{u} (smallEtaleModelTopology B S hS X.1) (SmallEtale.topology B S hS X.1)).obj O
+    CommRingCat.{u} (smallEtaleModelTopology B S hS X.obj) (SmallEtale.topology B S hS X.obj)).obj O
 
 /-- Restricting the universe lift of a sheaf of `𝒪`-modules to the model is lifting its
 restriction. -/
@@ -164,13 +167,13 @@ local instance (priority := high) abelianLargeModules :
 /-- Sheafification of abelian presheaves on the model with sections in `Type (u + 1)`, named so
 that instance search does not meet the universe constraints of competing instances. -/
 local instance (priority := high) hasSheafifyLargeModel :
-    HasSheafify (smallEtaleModelTopology B S hS X.1) AddCommGrpCat.{u + 1} :=
+    HasSheafify (smallEtaleModelTopology B S hS X.obj) AddCommGrpCat.{u + 1} :=
   AlgebraicGeometry.SheafOfModules.siteHasSheafify
 
 /-- Local bijectivity detects the isomorphisms of abelian sheaves on the model with sections in
 `Type (u + 1)`. -/
 local instance (priority := high) wEqualsLocallyBijectiveLargeModel :
-    (smallEtaleModelTopology B S hS X.1).WEqualsLocallyBijective AddCommGrpCat.{u + 1} :=
+    (smallEtaleModelTopology B S hS X.obj).WEqualsLocallyBijective AddCommGrpCat.{u + 1} :=
   AlgebraicGeometry.SheafOfModules.siteWEqualsLocallyBijective
 
 /-- The abelian structure of the sheaves of modules on the model with sections in
@@ -193,17 +196,17 @@ def smallEtaleModelNaiveCotangentExtAddEquiv
     (M : _root_.SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf O)) (n : ℤ) :
     DerivedCategory.Ext
         (DerivedCategory.Q.obj (Stacks.SheafOfModules.naiveCotangentComplex.{u, u + 1, u, u}
-          (SmallEtale.topology B S hS X.1) A O b))
+          (SmallEtale.topology B S hS X.obj) A O b))
         ((DerivedCategory.singleFunctor _ 0).obj ((Stacks.SheafOfModules.moduleULift.{u + 1, u}
           (Stacks.SheafOfModules.Tensor.ringSheaf O)).obj M)) n ≃+
       DerivedCategory.Ext
         (DerivedCategory.Q.obj (Stacks.SheafOfModules.naiveCotangentComplex.{u, u, u, u}
-          (smallEtaleModelTopology B S hS X.1)
+          (smallEtaleModelTopology B S hS X.obj)
           (((smallEtaleModelEquiv B S hS X).inverse.sheafPushforwardContinuous CommRingCat.{u}
-            (smallEtaleModelTopology B S hS X.1) (SmallEtale.topology B S hS X.1)).obj A)
+            (smallEtaleModelTopology B S hS X.obj) (SmallEtale.topology B S hS X.obj)).obj A)
           (smallEtaleModelRingRestriction O)
           (((smallEtaleModelEquiv B S hS X).inverse.sheafPushforwardContinuous CommRingCat.{u}
-            (smallEtaleModelTopology B S hS X.1) (SmallEtale.topology B S hS X.1)).map b)))
+            (smallEtaleModelTopology B S hS X.obj) (SmallEtale.topology B S hS X.obj)).map b)))
         ((DerivedCategory.singleFunctor _ 0).obj
           ((smallEtaleModelModuleRestrictionAt.{u} O).obj M)) n := by
   letI := HasDerivedCategory.standard

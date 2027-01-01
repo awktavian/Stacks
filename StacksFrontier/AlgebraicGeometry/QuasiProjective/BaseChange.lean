@@ -79,8 +79,9 @@ public theorem of_isPullback {X S X' S' : Scheme.{u}} {p : X' ⟶ X} {f' : X' �
     {g : S' ⟶ S} (hsq : IsPullback p f' f g) (hf : IsQuasiProjective f) :
     IsQuasiProjective f' := by
   obtain ⟨L, hL, hLA⟩ := hf.exists_isRelativelyAmple
-  have hLi : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L := hL
-  have hLp : AlgebraicGeometry.SheafOfModules.IsInvertible X'.presheaf X'.ringCatSheaf.2
+  have hLi :
+      AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L := hL
+  have hLp : AlgebraicGeometry.SheafOfModules.IsInvertible X'.presheaf X'.ringCatSheaf.property
       ((Scheme.Modules.pullback p).obj L) :=
     Stacks.RingedSpace.algebraicGeometryIsInvertible_modulePullback p.toLRSHom.toShHom L
   refine ⟨⟨MorphismProperty.of_isPullback (P := @LocallyOfFiniteType) hsq hf.locallyOfFiniteType,

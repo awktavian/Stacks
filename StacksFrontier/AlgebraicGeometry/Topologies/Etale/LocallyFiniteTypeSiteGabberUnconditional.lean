@@ -9,7 +9,8 @@ public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.CohomologicalDime
 
 The Zariski–Riemann proof of Travaux de Gabber, Exposé XVIII-A, Corollary 1.2 (the last remark of
 §2 there) is complete: germ death in the limit of the proper models
-(`AlgebraicGeometry.Scheme.ZariskiRiemann.centerLimitGermDeath`) gives germ death at valuation rings, at the centres of small rank and
+(`AlgebraicGeometry.Scheme.ZariskiRiemann.centerLimitGermDeath`) gives germ death at valuation
+rings, at the centres of small rank and
 pointwise on the proper models, and with the cofilteredness of the refinements, the stalk
 cocycle and the Leray step, Corollary 1.2 (`FractionFieldVanishingBound n` for every `n`). This
 file draws the consequences: Theorem 1.1 of the exposé, the vanishing above `d_V` of Stacks 0DC6,
@@ -40,8 +41,6 @@ open CategoryTheory AlgebraicGeometry
 open Stacks.Cohomology.CohomologicalDescent
 
 universe u
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 namespace AlgebraicGeometry.Scheme.ZariskiRiemann
 
@@ -109,7 +108,7 @@ theorem localSerre (Λ : Type u) [CommRing Λ] [Finite Λ]
         (∀ V hV, ∃ d : ℕ, b.degreeBound V hV = d ∧
           ((liftedEquiv S).inverse.obj V).obj.hom.etaleCohomologyBound = d) ∧
         ∀ V hV (𝒰 : PreZeroHypercover.{u + 1} V),
-          (b.coverings V hV).cov 𝒰 ↔ IsQuasiCompactEtaleCovering 𝒰 :=
+          𝒰 ∈ (b.coverings V hV).cov ↔ IsQuasiCompactEtaleCovering 𝒰 :=
   localSerre_of_gabberVanishing Λ hS (gabberVanishing hS hn)
 
 end AlgebraicGeometry.Scheme.LocallyFiniteTypeEtale

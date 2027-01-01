@@ -62,7 +62,7 @@ The hypothesis is *not* spelled as the two `UnivLE.{u, w}`, `UnivLE.{v, w}` that
 `Stacks.SheafOfModules.Small.isGrothendieckAbelian_sheafOfModules` asks for, although that
 instance is the usual way to meet it and does so with no extra work wherever the two hold. The
 reason is that `UnivLE` is a strictly narrower route: the small étale ringed topos of an
-algebraic space is `AlgebraicGeometry.RingedTopos.{u, u + 1, u}` — site objects in `Type (u + 1)`
+algebraic space is `AlgebraicGeometry.RingedSite.{u + 1, u, u}` — site objects in `Type (u + 1)`
 while sections live in `Type u` — so it asks the unsynthesizable `UnivLE.{u + 1, u}`, and yet its
 modules *are* Grothendieck abelian at `u`, by essential smallness of the small étale site
 (`AlgebraicGeometry.Space.isGrothendieckAbelian_modules`). Taking the conclusion of the instance
@@ -225,7 +225,7 @@ universe w w' v u v' u'
 
 open AlgebraicGeometry.RingedToposHom
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]

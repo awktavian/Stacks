@@ -65,11 +65,11 @@ private theorem isFinite_iff_of_arrow_iso {A B A' B' : Scheme.{u}} {f : A ⟶ B}
 /-- The sections of `f_*𝒪_X` over an affine étale chart of `Y` form a finite module for a finite
 locally free `f : X ⟶ Y`. -/
 theorem moduleFinite_sections_pushforwardStructureModule (f : X ⟶ Y)
-    (hflf : IsFiniteLocallyFree B S hS f) (V : SmallEtale B S hS Y.1)
+    (hflf : IsFiniteLocallyFree B S hS f) (V : SmallEtale B S hS Y.obj)
     (hV : IsAffine (chartScheme V)) :
-    Module.Finite (chartRing B S hS Y.1 Y.2 V)
+    Module.Finite (chartRing B S hS Y.obj Y.property V)
       ((pushforwardStructureModule B S hS f).val.obj (op V)) :=
-  moduleFinite_sections_of_isFiniteType B S hS Y.1 Y.2
+  moduleFinite_sections_of_isFiniteType B S hS Y.obj Y.property
     (isCartesianOnAffineCharts_pushforwardStructureModule B S hS f hflf.1)
     (isFiniteType_of_isFiniteLocallyFreeOnSite _ hflf.2) hV
 
@@ -77,10 +77,10 @@ theorem moduleFinite_sections_pushforwardStructureModule (f : X ⟶ Y)
 chart form a finite module over the functions on the chart. -/
 theorem finite_appTop_chartSchemeBaseChangeProjection (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom) (hflf : IsFiniteLocallyFree B S hS f)
-    (V : SmallEtale B S hS Y.1) (hV : IsAffine (chartScheme V)) :
+    (V : SmallEtale B S hS Y.obj) (hV : IsAffine (chartScheme V)) :
     RingHom.Finite (chartSchemeBaseChangeProjection B S hS f hf V).appTop.hom := by
   have := moduleFinite_sections_pushforwardStructureModule B S hS f hflf V hV
-  have hfin : Module.Finite (chartRing B S hS Y.1 Y.2 V)
+  have hfin : Module.Finite (chartRing B S hS Y.obj Y.property V)
       ((chartBaseChangeStructureModule B S hS f hf).val.obj (op V)) :=
     Module.Finite.equiv (pushforwardStructureModuleChartLinearEquiv B S hS f hf V)
   let := ((chartSchemeBaseChangeProjection B S hS f hf V).appTop).hom.toAlgebra
@@ -90,7 +90,7 @@ theorem finite_appTop_chartSchemeBaseChangeProjection (f : X ⟶ Y)
 chart is a finite morphism of schemes. -/
 theorem isFinite_chartSchemeBaseChangeProjection_of_isAffine (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom) (hflf : IsFiniteLocallyFree B S hS f)
-    (V : SmallEtale B S hS Y.1) (hV : IsAffine (chartScheme V)) :
+    (V : SmallEtale B S hS Y.obj) (hV : IsAffine (chartScheme V)) :
     _root_.AlgebraicGeometry.IsFinite (chartSchemeBaseChangeProjection B S hS f hf V) := by
   have : IsAffine (chartScheme ((smallBaseChange B S hS f hf).obj V)) :=
     isAffine_smallBaseChange_obj B S hS f hf hflf.1 V hV
@@ -105,28 +105,28 @@ theorem isFinite_chartSchemeBaseChangeProjection_of_isAffine (f : X ⟶ Y)
 chart is a finite morphism of schemes. -/
 theorem isFinite_chartSchemeBaseChangeProjection (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom) (hflf : IsFiniteLocallyFree B S hS f)
-    (V : SmallEtale B S hS Y.1) :
+    (V : SmallEtale B S hS Y.obj) :
     _root_.AlgebraicGeometry.IsFinite (chartSchemeBaseChangeProjection B S hS f hf V) := by
   have _hzar := isZariskiLocalAtTarget_isFinite.{u}
   refine IsZariskiLocalAtTarget.of_iSup_eq_top
     (fun O : (chartScheme V).affineOpens => (O : (chartScheme V).Opens))
     (iSup_affineOpens_eq_top (chartScheme V)) fun O => ?_
-  have hOaff : IsAffine (chartScheme (openChart B S hS Y.1 V (O : (chartScheme V).Opens))) :=
+  have hOaff : IsAffine (chartScheme (openChart B S hS Y.obj V (O : (chartScheme V).Opens))) :=
     inferInstanceAs (IsAffine ((O : (chartScheme V).Opens) : Scheme.{u}))
   have heq : (BigFppfOver.toScheme B S hS).map
-      (openChartInclusion B S hS Y.1 V (O : (chartScheme V).Opens)).hom.left =
+      (openChartInclusion B S hS Y.obj V (O : (chartScheme V).Opens)).hom.left =
       (O : (chartScheme V).Opens).ι :=
-    toScheme_map_toOver_map_openChartInclusion B S hS Y.1 V (O : (chartScheme V).Opens)
+    toScheme_map_toOver_map_openChartInclusion B S hS Y.obj V (O : (chartScheme V).Opens)
   have hsmall : IsPullback
       ((BigFppfOver.toScheme B S hS).map
         ((smallBaseChange B S hS f hf).map
-          (openChartInclusion B S hS Y.1 V (O : (chartScheme V).Opens))).hom.left)
+          (openChartInclusion B S hS Y.obj V (O : (chartScheme V).Opens))).hom.left)
       (chartSchemeBaseChangeProjection B S hS f hf
-        (openChart B S hS Y.1 V (O : (chartScheme V).Opens)))
+        (openChart B S hS Y.obj V (O : (chartScheme V).Opens)))
       (chartSchemeBaseChangeProjection B S hS f hf V)
       (O : (chartScheme V).Opens).ι :=
     heq ▸ isPullback_smallBaseChange_map B S hS f hf
-      (openChartInclusion B S hS Y.1 V (O : (chartScheme V).Opens))
+      (openChartInclusion B S hS Y.obj V (O : (chartScheme V).Opens))
   have hrestr := (isPullback_morphismRestrict
     (chartSchemeBaseChangeProjection B S hS f hf V) (O : (chartScheme V).Opens)).flip
   refine (isFinite_iff_of_arrow_iso
@@ -150,7 +150,8 @@ theorem presheaf_isFinite_of_isFiniteLocallyFree (f : X ⟶ Y)
   exact (presheaf_iff_of_etaleChart_surjectiveOnPoints B S hS
       isZariskiLocalAtTarget_isFinite.{u}
       (fun p hp hZ => isAffine_of_isFinite p hp hZ)
-      (isEffectiveDescentAlongSurjectiveEtale_isFinite B S hS) X.2 Y.2 hf V.2 hVsurj).2
+      (isEffectiveDescentAlongSurjectiveEtale_isFinite B S hS) X.property Y.property hf V.property
+          hVsurj).2
     (isFinite_chartSchemeBaseChangeProjection B S hS f hf hflf V)
 
 /-- A finite locally free morphism of algebraic spaces is finite. -/

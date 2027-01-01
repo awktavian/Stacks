@@ -115,14 +115,15 @@ namespace CurveFamily
 
 section Ample
 
-variable (F : CurveFamily B hZ) {L : Space.Modules.{u, u} B integerBase hZ F.total.1 F.total.2}
+variable (F : CurveFamily B
+    hZ) {L : Space.Modules.{u, u} B integerBase hZ F.total.obj F.total.property}
   (hL : Space.IsRelativelyAmple B integerBase hZ F.toBase L)
 
 include hL in
 /-- The total space of a family of curves carrying a relatively ample module is representable
 (Stacks 0D32). -/
-theorem isRepresentable_total_of_isRelativelyAmple : F.total.1.IsRepresentable := by
-  have : (schemeSpace F.base).1.IsRepresentable :=
+theorem isRepresentable_total_of_isRelativelyAmple : F.total.obj.IsRepresentable := by
+  have : (schemeSpace F.base).obj.IsRepresentable :=
     inferInstanceAs (yoneda.obj F.base).IsRepresentable
   exact hL.isRepresentable
 
@@ -130,13 +131,13 @@ theorem isRepresentable_total_of_isRelativelyAmple : F.total.1.IsRepresentable :
 relatively ample module. -/
 def ampleTotalScheme : B.Schemes :=
   haveI := F.isRepresentable_total_of_isRelativelyAmple hL
-  F.total.1.reprX.left
+  F.total.obj.reprX.left
 
 /-- The representing isomorphism of the total space. -/
 def ampleTotalIso :
-    yoneda.obj ((schemeOverIntegers B).obj (F.ampleTotalScheme hL)) ≅ F.total.1 :=
+    yoneda.obj ((schemeOverIntegers B).obj (F.ampleTotalScheme hL)) ≅ F.total.obj :=
   haveI := F.isRepresentable_total_of_isRelativelyAmple hL
-  yoneda.mapIso (schemeOverIntegersLeftIso F.total.1.reprX) ≪≫ F.total.1.reprW
+  yoneda.mapIso (schemeOverIntegersLeftIso F.total.obj.reprX) ≪≫ F.total.obj.reprW
 
 /-- The structure morphism of the representing scheme. -/
 def ampleStructureMap :
@@ -261,12 +262,13 @@ isomorphic to `L F` (`hcompat`), then stable families carry a polarization compa
 morphisms. -/
 def stableCurvesPolarizationOfModules
     (L : ∀ F : CurveFamily B hZ, IsStableCurveFamily B hZ F →
-      Space.Modules.{u, u} B integerBase hZ F.total.1 F.total.2)
+      Space.Modules.{u, u} B integerBase hZ F.total.obj F.total.property)
     (hinv : ∀ (F : CurveFamily B hZ) (hF : IsStableCurveFamily B hZ F),
       Stacks.SheafOfModules.IsInvertible
-        (Space.structurePresheaf B integerBase hZ F.total.1)
+        (Space.structurePresheaf B integerBase hZ F.total.obj)
         ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (Space.smallEtaleRingedSite B integerBase hZ F.total.1 F.total.2).O)).property (L F hF))
+          (Space.smallEtaleRingedSite B integerBase hZ F.total.obj F.total.property).O)).property
+              (L F hF))
     (hamp : ∀ F hF, Space.IsRelativelyAmple B integerBase hZ F.toBase (L F hF))
     (hcompat : ∀ {F G : CurveFamily B hZ} (hF : IsStableCurveFamily B hZ F)
       (hG : IsStableCurveFamily B hZ G) (φ : F ⟶ G),
@@ -335,12 +337,13 @@ theorem isSeparated_moduliStableCurvesOfGenus_of_modules
     (hlim : Deformation.Artin.IsLimitPreserving.{u, u, u, u + 1, u + 1} B integerBase hZ
       (curvesFiberedCategory B hZ))
     (L : ∀ F : CurveFamily B hZ, IsStableCurveFamily B hZ F →
-      Space.Modules.{u, u} B integerBase hZ F.total.1 F.total.2)
+      Space.Modules.{u, u} B integerBase hZ F.total.obj F.total.property)
     (hinv : ∀ (F : CurveFamily B hZ) (hF : IsStableCurveFamily B hZ F),
       Stacks.SheafOfModules.IsInvertible
-        (Space.structurePresheaf B integerBase hZ F.total.1)
+        (Space.structurePresheaf B integerBase hZ F.total.obj)
         ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (Space.smallEtaleRingedSite B integerBase hZ F.total.1 F.total.2).O)).property (L F hF))
+          (Space.smallEtaleRingedSite B integerBase hZ F.total.obj F.total.property).O)).property
+              (L F hF))
     (hamp : ∀ F hF, Space.IsRelativelyAmple B integerBase hZ F.toBase (L F hF))
     (hcompat : ∀ {F G : CurveFamily B hZ} (hF : IsStableCurveFamily B hZ F)
       (hG : IsStableCurveFamily B hZ G) (φ : F ⟶ G),

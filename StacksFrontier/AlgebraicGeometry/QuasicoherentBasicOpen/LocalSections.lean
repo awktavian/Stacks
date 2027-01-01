@@ -141,7 +141,7 @@ theorem mem_of_locally_pow_smul_restrict_mem (F : X.Modules) [F.IsQuasicoherent]
       isLocalizedModule_restrict_basicOpen F hU g ρ fun _ => rfl
     have hρ : ρ (g ^ N • t) = ρ c := hres
     obtain ⟨d, hd⟩ := (IsLocalizedModule.eq_iff_exists (S := Submonoid.powers g) ρ).mp hρ
-    obtain ⟨k, hk⟩ := d.2
+    obtain ⟨k, hk⟩ := d.property
     refine ⟨k + N, ?_⟩
     have hgk : (g : Γ(X, U)) ^ k = (d : Γ(X, U)) := hk
     have h2 : (g : Γ(X, U)) ^ k • (g ^ N • t) = (g : Γ(X, U)) ^ k • c := by
@@ -200,7 +200,7 @@ def basicOpenSaturation (F : X.Modules) {U : X.Opens} (hU : IsAffineOpen U)
     have : IsLocalization (Submonoid.powers g) Γ(X, X.basicOpen g) :=
       hU.isLocalization_basicOpen g
     obtain ⟨⟨a, s⟩, hr⟩ := IsLocalization.surj (Submonoid.powers g) r
-    obtain ⟨M, hM₀⟩ := s.2
+    obtain ⟨M, hM₀⟩ := s.property
     have hM : (g : Γ(X, U)) ^ M = (s : Γ(X, U)) := hM₀
     refine ⟨M + N, a • c, C.smul_mem _ hc, ?_⟩
     have hcalc : (algebraMap Γ(X, U) Γ(X, X.basicOpen g)) g ^ (M + N) * r =

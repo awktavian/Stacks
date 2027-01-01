@@ -276,8 +276,8 @@ public theorem exists_pointBlowupChain_chainTransform_isRegular {X : Scheme.{u}}
     exact topologicalKrullDim_eq_of_pointBlowupChain hYdim t
   · obtain ⟨U, hxU, hU⟩ := hVreg (e.inv x)
     let : IsRegularRing Γ(V, U) := hU
-    refine ⟨⟨e.inv ⁻¹ᵁ U.1, U.2.preimage e.inv⟩, hxU, ?_⟩
-    exact IsRegularRing.of_ringEquiv (asIso (e.inv.app U.1)).commRingCatIsoToRingEquiv
+    refine ⟨⟨e.inv ⁻¹ᵁ U.val, U.property.preimage e.inv⟩, hxU, ?_⟩
+    exact IsRegularRing.of_ringEquiv (asIso (e.inv.app U.val)).commRingCatIsoToRingEquiv
 
 end AlgebraicGeometry
 

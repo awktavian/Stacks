@@ -70,7 +70,7 @@ def coeffPushoutData (P : AlgebraSquareZeroExtension g G₁) (ν : G₁ ⟶ G₂
     rw [P.ideal.app_map]
     exact congrArg (fun k => k.hom (P.ideal.app U y)) (ν.val.naturality i)
   smul_eq_zero U y m := by
-    have h0 : presentationScalar P.reduction U (y : ↥(P.sheaf.obj.obj U)) = 0 := y.2
+    have h0 : presentationScalar P.reduction U (y : ↥(P.sheaf.obj.obj U)) = 0 := y.property
     have key : ∀ n : ↥(G₂.val.obj U),
         presentationScalar P.reduction U (y : ↥(P.sheaf.obj.obj U)) • n = 0 := by
       intro n
@@ -113,7 +113,7 @@ theorem pushCoeff_ideal_pushCoeffInl (V : (Opens X.carrier)ᵒᵖ)
     (y : ↥(kernelIdeal P.reduction.hom V)) :
     (pushCoeff P ν).ideal.app V ⟨(pushCoeffInl P ν).hom.app V y,
         kernelIdeal_le_comap P.reduction.hom (pushCoeff P ν).reduction.hom
-          (pushCoeffInl P ν).hom (hom_of_comp_eq (pushCoeffInl_comp_reduction P ν)) V y.2⟩ =
+          (pushCoeffInl P ν).hom (hom_of_comp_eq (pushCoeffInl_comp_reduction P ν)) V y.property⟩ =
       ν.val.app V (P.ideal.app V y) :=
   idealRestriction_app_eq_of_val.{u} P.reduction G₂ (coeffPushoutData P ν) V _ _
     (pushoutInl_app_kernel.{u} P.reduction (restrictAlong.{u} P.reduction G₂)
@@ -127,7 +127,7 @@ theorem pushCoeff_ideal_app_eq (U : (Opens X.carrier)ᵒᵖ)
         ((pushCoeff P ν).ideal.app U y) := by
   have := P.reduction_surjective
   obtain ⟨n, hn⟩ := (pushoutProj_app_eq_zero_iff.{u} P.reduction
-    (restrictAlong.{u} P.reduction G₂) (coeffPushoutData P ν) U y.1).1 y.2
+    (restrictAlong.{u} P.reduction G₂) (coeffPushoutData P ν) U y.val).1 y.property
   have h : (pushCoeff P ν).ideal.app U y = n :=
     idealRestriction_app_eq_of_val.{u} P.reduction G₂ (coeffPushoutData P ν) U y n hn.symm
   rw [h]

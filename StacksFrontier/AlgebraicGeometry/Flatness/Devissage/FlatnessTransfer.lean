@@ -124,7 +124,7 @@ theorem iff_restrict {W X S : Scheme.{u}} (j : W ⟶ X) [IsOpenImmersion j] (f :
   · rintro ⟨U, hxU, hU⟩
     exact ⟨j ⁻¹ᵁ U, hxU, fun y hy => (isFlatOverAt_restrict_iff j f F y).2 (hU (j y) hy)⟩
   · rintro ⟨V, hwV, hV⟩
-    refine ⟨⟨j '' (V : Set W), j.isOpenMap (V : Set W) V.2⟩, ⟨w, hwV, rfl⟩, ?_⟩
+    refine ⟨⟨j '' (V : Set W), j.isOpenMap (V : Set W) V.is_open'⟩, ⟨w, hwV, rfl⟩, ?_⟩
     rintro y ⟨z, hz, rfl⟩
     exact (isFlatOverAt_restrict_iff j f F z).mp (hV z hz)
 
@@ -134,7 +134,7 @@ theorem iff_exists_isFlatOver_restrict {X S : Scheme.{u}} (f : X ⟶ S) (F : X.M
       IsFlatOver (U.ι ≫ f).toLRSHom.toShHom (F.restrict U.ι) := by
   constructor
   · rintro ⟨U, hxU, hU⟩
-    exact ⟨U, hxU, fun w => (isFlatOverAt_restrict_iff U.ι f F w).2 (hU (U.ι w) w.2)⟩
+    exact ⟨U, hxU, fun w => (isFlatOverAt_restrict_iff U.ι f F w).2 (hU (U.ι w) w.property)⟩
   · rintro ⟨U, hxU, hU⟩
     exact ⟨U, hxU, fun y hy => (isFlatOverAt_restrict_iff U.ι f F ⟨y, hy⟩).mp (hU ⟨y, hy⟩)⟩
 
@@ -150,7 +150,7 @@ theorem iff_etale_pullback {X Y S : Scheme.{u}} (e : Y ⟶ X) [Etale e] (f : X �
     exact ⟨e ⁻¹ᵁ U, show e y ∈ U from hey ▸ hxU,
       fun z hz => (isFlatOverAt_iff_pullback_isFlatOverAt e f F z).mp (hU (e z) hz)⟩
   · rintro ⟨U, hyU, hU⟩
-    refine ⟨⟨e '' (U : Set Y), e.isOpenMap (U : Set Y) U.2⟩, ⟨y, hyU, hey⟩, ?_⟩
+    refine ⟨⟨e '' (U : Set Y), e.isOpenMap (U : Set Y) U.is_open'⟩, ⟨y, hyU, hey⟩, ?_⟩
     rintro z ⟨w, hw, rfl⟩
     exact (isFlatOverAt_iff_pullback_isFlatOverAt e f F w).mpr (hU w hw)
 
@@ -184,8 +184,8 @@ theorem iff_pushforward_of_finite {X Y S : Scheme.{u}} (f : X ⟶ Y) [IsFinite f
     obtain ⟨V, hyV, hpre⟩ := exists_open_preimage_le f x y hxy hfiber U hxU
     exact ⟨V, hyV, (key V).mpr fun w =>
       (isFlatOverAt_restrict_iff (f ⁻¹ᵁ V).ι (f ≫ q) F w).2
-        ((isFlatOverAt_restrict_iff U.ι (f ≫ q) F ⟨(f ⁻¹ᵁ V).ι w, hpre w.2⟩).mp
-          (hU ⟨(f ⁻¹ᵁ V).ι w, hpre w.2⟩))⟩
+        ((isFlatOverAt_restrict_iff U.ι (f ≫ q) F ⟨(f ⁻¹ᵁ V).ι w, hpre w.property⟩).mp
+          (hU ⟨(f ⁻¹ᵁ V).ι w, hpre w.property⟩))⟩
   · rintro ⟨V, hyV, hV⟩
     exact ⟨f ⁻¹ᵁ V, show f x ∈ V from hxy ▸ hyV, (key V).mp hV⟩
 

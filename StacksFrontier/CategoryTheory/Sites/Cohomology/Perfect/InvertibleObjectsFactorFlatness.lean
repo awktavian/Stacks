@@ -95,7 +95,7 @@ such an object, so the `Sieve.ofObjects` of the family contains it. -/
 theorem coversTop_summand (D : ProductDecomposition X) (n : ℤ)
     (L : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf (D.factor n)))
     (hL : Stacks.SheafOfModules.Tensor.IsInvertibleModule (D.factor n) L) :
-    X.J.CoversTop (fun W : D.summandObject n L => W.1) := by
+    X.J.CoversTop (fun W : D.summandObject n L => W.val) := by
   intro U
   refine X.J.superset_covering ?_ (summandSieve_mem D n L hL U)
   exact fun W g hg => ⟨⟨W, hg⟩, ⟨𝟙 W⟩⟩
@@ -117,7 +117,7 @@ theorem isFlat_toOMod_of_isInvertibleModule (D : ProductDecomposition X) (n : �
     AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := X.O)
       ((D.toOMod n).obj H) :=
   Stacks.SheafOfModules.isFlat_of_coversTop (D.coversTop_summand n H hH) _ fun W =>
-    Stacks.SheafOfModules.isFlat_of_isDirectSummandOfFiniteFree (Y := X.over W.1) _ W.2
+    Stacks.SheafOfModules.isFlat_of_isDirectSummandOfFiniteFree (Y := X.over W.val) _ W.property
 
 end AlgebraicGeometry.RingedSite.InvertibleDerived.ProductDecomposition
 

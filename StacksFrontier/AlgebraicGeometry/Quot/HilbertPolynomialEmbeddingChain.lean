@@ -36,8 +36,6 @@ Hilbert space of `ℙⁿ_T` of the proof of Stacks 0DPR.
 
 open CategoryTheory CategoryTheory.Limits
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 universe u
 
 namespace AlgebraicGeometry.Space
@@ -90,15 +88,17 @@ the composite of the induced morphisms of models carries `Hilb^{P, M}_{X/A}` int
 `Hilb^{P(d ·), 𝒪}_{P/A}`. -/
 theorem familyEquiv_hilbertModelMapOfClosed_comp_mem (MX : HilbertPresheafModel bX)
     (MV : HilbertPresheafModel bV) (MP : HilbertPresheafModel bP)
-    (O : Modules.{u, u} B S hS P.1 P.2)
-    [hO : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS P.1)
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS P.1 P.2).O)).property O]
-    (M : Modules.{u, u} B S hS X.1 X.2)
-    [hM : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).property M]
+    (O : Modules.{u, u} B S hS P.obj P.property)
+    [hO : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS P.obj)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS P.obj P.property).O)).property O]
+    (M : Modules.{u, u} B S hS X.obj X.property)
+    [hM : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O)).property M]
     (d : ℤ)
     (eM : (modulePullback B S hS π₁).obj ((modulePullback B S hS π₂).obj O) ≅
-      invertibleTensorPower B S hS X.1 X.2 M d)
+      invertibleTensorPower B S hS X.obj X.property M d)
     (Pol : ℤ → ℤ) {T : BigFppfOver B S hS} (w : MX.presheaf.obj (Opposite.op T))
     (hw : MX.familyEquiv T w ∈ (hilbertPolynomialSubfunctor bX hfX M Pol).obj (Opposite.op T)) :
     MP.familyEquiv T ((hilbertModelMapOfClosed hπ₁ hclosed MX MV ≫
@@ -113,10 +113,10 @@ theorem familyEquiv_hilbertModelMapOfClosed_comp_mem (MX : HilbertPresheafModel 
     ((modulePullback B S hS π₂).obj O) _ ?_
   intro t n
   let : Stacks.SheafOfModules.IsInvertible
-      (structurePresheaf B S hS (structureSheafQuotSituation bX hfX).toCoherentSituation.X.1)
+      (structurePresheaf B S hS (structureSheafQuotSituation bX hfX).toCoherentSituation.X.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-        (structureSheafQuotSituation bX hfX).toCoherentSituation.X.1
-        (structureSheafQuotSituation bX hfX).toCoherentSituation.X.2).O)).property M := hM
+        (structureSheafQuotSituation bX hfX).toCoherentSituation.X.obj
+        (structureSheafQuotSituation bX hfX).toCoherentSituation.X.property).O)).property M := hM
   have h1 : Pol (d * n) = CoherentObject.twistedEuler M
       (hilbertCohObject bX hfX (MX.familyEquiv T w)) t (d * n) := hw t (d * n)
   have h2 := @CoherentObject.twistedEuler_invertibleTensorPower B S hS
@@ -124,7 +124,7 @@ theorem familyEquiv_hilbertModelMapOfClosed_comp_mem (MX : HilbertPresheafModel 
     (hilbertCohObject bX hfX (MX.familyEquiv T w)) t d n
   have h3 := @CoherentObject.twistedEuler_congr B S hS
     (structureSheafQuotSituation bX hfX).toCoherentSituation _ _
-    (isInvertible_invertibleTensorPower B S hS X.1 X.2 M d) h₁ eM.symm
+    (isInvertible_invertibleTensorPower B S hS X.obj X.property M d) h₁ eM.symm
     (hilbertCohObject bX hfX (MX.familyEquiv T w)) t n
   exact h1.trans (h2.symm.trans h3)
 
@@ -136,20 +136,21 @@ section TwistIso
 inverse `p⁻¹` and `ρ^* 𝒦 ≅ (p'^* M)^{⊗ d}` on `h_U`, then `(p⁻¹ ≫ ρ)^* 𝒦 ≅ M^{⊗ d}` on `X`. -/
 def modulePullbackCompIsoInvertibleTensorPower {X U P : AlgebraicSpaces B S hS}
     (pinv : X ⟶ U) (p' : U ⟶ X) (h : pinv ≫ p' = 𝟙 X) (ρ : U ⟶ P)
-    (K : Modules.{u, u} B S hS P.1 P.2) (M : Modules.{u, u} B S hS X.1 X.2)
-    [hM : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).property M]
+    (K : Modules.{u, u} B S hS P.obj P.property) (M : Modules.{u, u} B S hS X.obj X.property)
+    [hM : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O)).property M]
     (d : ℤ)
     (eρ : (modulePullback B S hS ρ).obj K ≅
       haveI := stacksIsInvertible_modulePullback_obj B S hS p' M
-      invertibleTensorPower B S hS U.1 U.2 ((modulePullback B S hS p').obj M) d) :
-    (modulePullback B S hS (pinv ≫ ρ)).obj K ≅ invertibleTensorPower B S hS X.1 X.2 M d :=
+      invertibleTensorPower B S hS U.obj U.property ((modulePullback B S hS p').obj M) d) :
+    (modulePullback B S hS (pinv ≫ ρ)).obj K ≅ invertibleTensorPower B S hS X.obj X.property M d :=
   haveI := stacksIsInvertible_modulePullback_obj B S hS p' M
   haveI h₂ := stacksIsInvertible_modulePullback_obj B S hS pinv ((modulePullback B S hS p').obj M)
   ((modulePullbackCompIso B S hS pinv ρ).app K).symm ≪≫
     (modulePullback B S hS pinv).mapIso eρ ≪≫
     modulePullbackInvertibleTensorPowerIso B S hS pinv ((modulePullback B S hS p').obj M) d ≪≫
-    invertibleTensorPowerCongr B S hS X.1 X.2 (hL := h₂) (hL' := hM)
+    invertibleTensorPowerCongr B S hS X.obj X.property (hL := h₂) (hL' := hM)
       (((modulePullbackCompIso B S hS pinv p').app M : (modulePullback B S hS pinv).obj
         ((modulePullback B S hS p').obj M) ≅ _) ≪≫
         eqToIso (congrArg (fun k => (modulePullback B S hS k).obj M) h) ≪≫

@@ -106,12 +106,12 @@ leaves the sections of the unit module alone and only reads them over the smalle
 theorem smallBaseChangeModulePushforward_unit (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom) :
     (smallBaseChangeModulePushforward.{u} B S hS f hf).obj
-        (SheafOfModules.unit (smallEtaleRingSheaf B S hS X.1 X.2)) =
+        (SheafOfModules.unit (smallEtaleRingSheaf B S hS X.obj X.property)) =
       (SheafOfModules.restrictScalars.{u} (smallBaseChangeSharp B S hS f hf)).obj
         (SheafOfModules.unit
           (((smallBaseChange B S hS f hf).sheafPushforwardContinuous RingCat.{u}
-            (SmallEtale.topology B S hS Y.1) (SmallEtale.topology B S hS X.1)).obj
-              (smallEtaleRingSheaf B S hS X.1 X.2))) :=
+            (SmallEtale.topology B S hS Y.obj) (SmallEtale.topology B S hS X.obj)).obj
+              (smallEtaleRingSheaf B S hS X.obj X.property))) :=
   rfl
 
 /-- Restriction of scalars along the structure map `f♯` of Stacks 03G8 and then along the
@@ -126,16 +126,16 @@ theorem restrictScalars_chartProjectionSharpDirectImage_unit (f : X ⟶ Y)
             (chartProjectionSharpDirectImage B S hS f hf)).obj
           (SheafOfModules.unit
             (((smallBaseChange B S hS f hf).sheafPushforwardContinuous RingCat.{u}
-              (SmallEtale.topology B S hS Y.1) (SmallEtale.topology B S hS X.1)).obj
-                (smallEtaleRingSheaf B S hS X.1 X.2)))) =
+              (SmallEtale.topology B S hS Y.obj) (SmallEtale.topology B S hS X.obj)).obj
+                (smallEtaleRingSheaf B S hS X.obj X.property)))) =
       (smallBaseChangeModulePushforward.{u} B S hS f hf).obj
-        (SheafOfModules.unit (smallEtaleRingSheaf B S hS X.1 X.2)) :=
+        (SheafOfModules.unit (smallEtaleRingSheaf B S hS X.obj X.property)) :=
   (congrArg
     (fun φ ↦ (SheafOfModules.restrictScalars.{u} φ).obj
       (SheafOfModules.unit
         (((smallBaseChange B S hS f hf).sheafPushforwardContinuous RingCat.{u}
-          (SmallEtale.topology B S hS Y.1) (SmallEtale.topology B S hS X.1)).obj
-            (smallEtaleRingSheaf B S hS X.1 X.2))))
+          (SmallEtale.topology B S hS Y.obj) (SmallEtale.topology B S hS X.obj)).obj
+            (smallEtaleRingSheaf B S hS X.obj X.property))))
     (structureSharp_comp_chartProjectionSharpDirectImage' B S hS f hf)).trans
       (smallBaseChangeModulePushforward_unit B S hS f hf).symm
 
@@ -154,7 +154,7 @@ def pushforwardStructureModuleIsoSmallBaseChange (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom) :
     pushforwardStructureModule B S hS f ≅
       (smallBaseChangeModulePushforward.{u} B S hS f hf).obj
-        (SheafOfModules.unit (smallEtaleRingSheaf B S hS X.1 X.2)) :=
+        (SheafOfModules.unit (smallEtaleRingSheaf B S hS X.obj X.property)) :=
   (SheafOfModules.restrictScalars.{u} (structureSharp B S hS f)).mapIso
       (Stacks.SheafOfModules.ChangeOfRings.unitRestrictScalarsIsoOfIsoAnySite
         (asIso (chartProjectionSharpDirectImage B S hS f hf))) ≪≫

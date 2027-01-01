@@ -42,12 +42,12 @@ theorem exists_isOpenImmersion_of_isIso_stalkMap {X S : Scheme.{u}} (f : X ⟶ S
   obtain ⟨_, ⟨V, hV, rfl⟩, hfxV, -⟩ :=
     S.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (f x)) isOpen_univ
   obtain ⟨_, ⟨U, hU, rfl⟩, hxU, hUV⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open hfxV (V.2.preimage f.continuous)
+    X.isBasis_affineOpens.exists_subset_of_mem_open hfxV (V.is_open'.preimage f.continuous)
   have hfp := f.finitePresentation_appLE hV hU hUV
   algebraize [(f.appLE V U hUV).hom]
   have hpq : (hV.primeIdealOf ⟨f x, hUV hxU⟩).asIdeal =
       (hU.primeIdealOf ⟨x, hxU⟩).asIdeal.comap (algebraMap Γ(S, V) Γ(X, U)) :=
-    congr($(IsAffineOpen.comap_primeIdealOf_appLE V hV U hU hUV hxU).1).symm
+    congr($(IsAffineOpen.comap_primeIdealOf_appLE V hV U hU hUV hxU).asIdeal).symm
   have := IsScalarTower.of_algebraMap_eq
     (R := Γ(S, V)) (S := Γ(X, U))
     (A := Localization.AtPrime (hU.primeIdealOf ⟨x, hxU⟩).asIdeal) fun _ ↦ rfl

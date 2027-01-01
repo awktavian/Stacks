@@ -118,10 +118,10 @@ lemma height_le_topologicalKrullDim {T : Type*} [TopologicalSpace T]
     (Order.height Z : WithBot ℕ∞) ≤ topologicalKrullDim (Z : Set T) := by
   let e : Set.Iic Z ↪o IrreducibleCloseds (Z : Set T) :=
     OrderEmbedding.ofMapLEIff
-      (fun W ↦ ⟨Subtype.val ⁻¹' (W.1 : Set T),
-        isIrreducible_preimage_subtypeVal W.1.isIrreducible W.2,
-        W.1.isClosed.preimage continuous_subtype_val⟩)
-      fun A B ↦ ⟨fun h x hx ↦ h (show (⟨x, A.2 hx⟩ : (Z : Set T)) ∈ _ from hx),
+      (fun W ↦ ⟨Subtype.val ⁻¹' (W.val : Set T),
+        isIrreducible_preimage_subtypeVal W.val.isIrreducible W.property,
+        W.val.isClosed.preimage continuous_subtypeVal⟩)
+      fun A B ↦ ⟨fun h x hx ↦ h (show (⟨x, A.property hx⟩ : (Z : Set T)) ∈ _ from hx),
         fun h _ hx ↦ h hx⟩
   rw [Order.height_eq_krullDim_Iic]
   exact Order.krullDim_le_of_strictMono e e.strictMono
@@ -156,7 +156,7 @@ the generic points. -/
 private lemma topologicalKrullDim_eq_iSup_genericPoints
     (T : Type*) [TopologicalSpace T] [QuasiSober T] :
     topologicalKrullDim T =
-      ⨆ x : genericPoints T, topologicalKrullDim (closure ({x.1} : Set T)) := by
+      ⨆ x : genericPoints T, topologicalKrullDim (closure ({x.val} : Set T)) := by
   apply le_antisymm
   · rw [topologicalKrullDim, Order.krullDim_eq_iSup_height]
     refine iSup_le fun Z ↦ ?_
@@ -191,7 +191,7 @@ lemma topologicalKrullDim_closure_singleton_eq_trdeg
   have hy : IsGenericPoint y (Set.univ : Set I.subscheme) :=
     isGenericPoint_iff_specializes.mpr fun z ↦ iff_of_true
       (Topology.IsInducing.subtypeVal.specializes_iff.mp
-        (show x ⤳ z.1 from specializes_iff_mem_closure.mpr z.2)) (Set.mem_univ z)
+        (show x ⤳ z.val from specializes_iff_mem_closure.mpr z.property)) (Set.mem_univ z)
   have h := topologicalKrullDim_eq_trdeg_residueField k I.subscheme (I.subschemeι ≫ f) y hy
   rwa [← trdeg_residueField_of_surjectiveOnStalks k f I.subschemeι y] at h
 
@@ -204,11 +204,11 @@ theorem topologicalKrullDim_eq_iSup_trdeg_residueField
     [LocallyOfFiniteType f] :
     topologicalKrullDim X =
       ⨆ x : genericPoints X,
-        letI : Algebra k (X.residueField x.1) :=
-          ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop ≫ X.Γevaluation x.1).hom.toAlgebra
-        (Cardinal.toENat (Algebra.trdeg k (X.residueField x.1)) : WithBot ℕ∞) :=
+        letI : Algebra k (X.residueField x.val) :=
+          ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop ≫ X.Γevaluation x.val).hom.toAlgebra
+        (Cardinal.toENat (Algebra.trdeg k (X.residueField x.val)) : WithBot ℕ∞) :=
   (topologicalKrullDim_eq_iSup_genericPoints X).trans
-    (iSup_congr fun x ↦ topologicalKrullDim_closure_singleton_eq_trdeg k X f x.1)
+    (iSup_congr fun x ↦ topologicalKrullDim_closure_singleton_eq_trdeg k X f x.val)
 
 end AlgebraicGeometry
 

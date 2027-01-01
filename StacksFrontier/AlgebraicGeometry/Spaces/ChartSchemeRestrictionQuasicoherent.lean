@@ -126,20 +126,20 @@ readings of that chart agree by
 Naturality is checked after the passage to schemes, where both squares read
 `Scheme.homOfLE` against an identity: a morphism of étale charts is determined by its underlying
 morphism of schemes. -/
-def openChartFunctorIso (A : SmallEtale B S hS X.1) :
-    openChartFunctor B S hS X.1 A ≅ chartComparisonFunctor B S hS X A :=
+def openChartFunctorIso (A : SmallEtale B S hS X.obj) :
+    openChartFunctor B S hS X.obj A ≅ chartComparisonFunctor B S hS X A :=
   NatIso.ofComponents
     (fun V => eqToIso (openChart_eq_chartLocalization_opensObj B S hS X A V).symm)
     (fun {V' V} i => by
       apply hom_ext_of_toScheme_map_eq
       rw [Functor.map_comp, Functor.map_comp, Functor.map_comp, Functor.map_comp]
-      change (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.1).map
-            (openChartHomOfLE B S hS X.1 A i.le)) ≫
-          (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.1).map
+      change (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.obj).map
+            (openChartHomOfLE B S hS X.obj A i.le)) ≫
+          (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.obj).map
             (eqToHom (openChart_eq_chartLocalization_opensObj B S hS X A V).symm)) =
-        (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.1).map
+        (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.obj).map
             (eqToHom (openChart_eq_chartLocalization_opensObj B S hS X A V').symm)) ≫
-          (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.1).map
+          (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.obj).map
             (openChartOfComparisonHom B S hS X A i.le))
       rw [toScheme_map_toOver_map_eqToHom B S hS
           (openChart_eq_chartLocalization_opensObj B S hS X A V).symm rfl,
@@ -152,9 +152,9 @@ def openChartFunctorIso (A : SmallEtale B S hS X.1) :
 /-- **The index functor of the chart restriction is continuous**, from the small Zariski site of
 the chart scheme to the small étale site of `X`: it is isomorphic to the composite comparison
 functor, which is. -/
-theorem isContinuous_openChartFunctor (A : SmallEtale B S hS X.1) :
-    (openChartFunctor B S hS X.1 A).IsContinuous
-      (Opens.grothendieckTopology ↥(chartScheme A)) (SmallEtale.topology B S hS X.1) :=
+theorem isContinuous_openChartFunctor (A : SmallEtale B S hS X.obj) :
+    (openChartFunctor B S hS X.obj A).IsContinuous
+      (Opens.grothendieckTopology ↥(chartScheme A)) (SmallEtale.topology B S hS X.obj) :=
   Functor.isContinuous_of_iso (openChartFunctorIso B S hS X A).symm _ _
 
 /-! ### The chart restriction as a direct image -/
@@ -166,13 +166,13 @@ functor.**  The chart restriction is a direct image along
 one of the factors of `AlgebraicGeometry.Space.chartComparisonRingMap` are identities over a
 Zariski open. -/
 def restrictToChartSchemeIsoChartComparison (M : SheafOfModules.{u} (structureRingSheaf B S hS X))
-    (A : SmallEtale B S hS X.1) :
-    restrictToChartScheme B S hS X.1 X.2 M A ≅
+    (A : SmallEtale B S hS X.obj) :
+    restrictToChartScheme B S hS X.obj X.property M A ≅
       (SheafOfModules.pushforward.{u} (chartComparisonRingMap B S hS X A)).obj M := by
   haveI := isContinuous_openChartFunctor B S hS X A
-  refine restrictToChartSchemeIsoPushforward B S hS X.2 A M ≪≫
+  refine restrictToChartSchemeIsoPushforward B S hS X.property A M ≪≫
     ((SheafOfModules.pushforwardCongr₂ (chartComparisonRingMap B S hS X A)
-      (ψ := chartSchemeRestrictionSheafHom B S hS X.2 A)
+      (ψ := chartSchemeRestrictionSheafHom B S hS X.property A)
       (openChartFunctorIso B S hS X A) ?_).app M).symm
   apply Sheaf.hom_ext
   refine NatTrans.ext (funext fun O => ?_)
@@ -212,7 +212,7 @@ def restrictToChartSchemeIsoChartComparison (M : SheafOfModules.{u} (structureRi
     exact Category.id_comp _
   have hX3 : ((Functor.sheafPushforwardContinuousNatTrans (openChartFunctorIso B S hS X A).hom
           RingCat.{u} (Opens.grothendieckTopology ↥(chartScheme A))
-          (SmallEtale.topology B S hS X.1)).app (structureRingSheaf B S hS X)).hom.app O
+          (SmallEtale.topology B S hS X.obj)).app (structureRingSheaf B S hS X)).hom.app O
       = 𝟙 _ := by
     change (structureRingSheaf B S hS X).obj.map
       (eqToHom (openChart_eq_chartLocalization_opensObj B S hS X A O.unop).symm).op = 𝟙 _
@@ -227,8 +227,8 @@ the small Zariski site of the chart scheme, of its reading on the small étale s
 scheme.** -/
 def restrictToChartSchemeIsoRestrictModule
     (M : SheafOfModules.{u} (structureRingSheaf B S hS X)) (hM : M.IsQuasicoherentOnSite)
-    (A : SmallEtale B S hS X.1) :
-    restrictToChartScheme B S hS X.1 X.2 M A ≅
+    (A : SmallEtale B S hS X.obj) :
+    restrictToChartScheme B S hS X.obj X.property M A ≅
       (_root_.AlgebraicGeometry.SmallEtale.restrictModule (associatedBigEtaleSite B)
         (chartScheme A) (chartFppfObject B S hS X A).left.property).obj
           (chartSchemeEtaleModule B S hS X M hM A) :=
@@ -245,8 +245,8 @@ chart scheme of a module which is quasi-coherent on the small étale site of tha
 restriction preserves quasi-coherence by Descent, Proposition 03DX. -/
 theorem isQuasicoherent_restrictToChartScheme
     (M : SheafOfModules.{u} (structureRingSheaf B S hS X)) (hM : M.IsQuasicoherentOnSite)
-    (A : SmallEtale B S hS X.1) :
-    (restrictToChartScheme B S hS X.1 X.2 M A).IsQuasicoherent :=
+    (A : SmallEtale B S hS X.obj) :
+    (restrictToChartScheme B S hS X.obj X.property M A).IsQuasicoherent :=
   (SheafOfModules.isQuasicoherent (chartScheme A).ringCatSheaf).prop_of_iso
     (restrictToChartSchemeIsoRestrictModule B S hS X M hM A).symm
     (_root_.AlgebraicGeometry.SmallEtale.isQuasicoherent_restrictModule
@@ -261,7 +261,7 @@ Stacks 03LU along the structure morphism of the chart: along an étale morphism 
 is étale restriction, Stacks 03LW, and étale restriction along the structure morphism of a chart
 *is* the restriction to the chart. -/
 def chartModuleRestrictionIsoChartSmallEtaleRestriction
-    (M : SheafOfModules.{u} (structureRingSheaf B S hS X)) (A : SmallEtale B S hS X.1) :
+    (M : SheafOfModules.{u} (structureRingSheaf B S hS X)) (A : SmallEtale B S hS X.obj) :
     (chartModuleRestriction B S hS X A).obj M ≅ chartSmallEtaleRestriction B S hS X M A :=
   (modulePullbackIsoEtaleModulePullback B S hS (chartToSpace B S hS X A)
     (isEtale_chartToSpace B S hS X A)).app M
@@ -272,7 +272,7 @@ through the identification of the restriction to a chart with the inverse image 
 structure morphism of the chart. -/
 def chartSmallEtaleRestrictionPullbackIso
     (M : SheafOfModules.{u} (structureRingSheaf B S hS X))
-    {A' A : SmallEtale B S hS X.1} (g : A' ⟶ A) :
+    {A' A : SmallEtale B S hS X.obj} (g : A' ⟶ A) :
     (modulePullback B S hS (chartMap B S hS X g)).obj (chartSmallEtaleRestriction B S hS X M A) ≅
       chartSmallEtaleRestriction B S hS X M A' :=
   (chartModuleInverseImage B S hS X g).mapIso
@@ -285,8 +285,8 @@ chart of the algebraic space represented by the chart's own object of the big fp
 the reading of `M` on the small étale site of that represented space. -/
 def restrictToChartSchemeIsoIdEtaleChart
     (M : SheafOfModules.{u} (structureRingSheaf B S hS X)) (hM : M.IsQuasicoherentOnSite)
-    (A : SmallEtale B S hS X.1) :
-    restrictToChartScheme B S hS X.1 X.2 M A ≅
+    (A : SmallEtale B S hS X.obj) :
+    restrictToChartScheme B S hS X.obj X.property M A ≅
       restrictToChartScheme B S hS (yoneda.obj (chartFppfObject B S hS X A))
         (AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS (chartFppfObject B S hS X A))
         (chartSmallEtaleRestriction B S hS X M A)
@@ -305,12 +305,12 @@ space, where the base-change statement is
 inverse image of the restriction of `M` to `A` is its restriction to `A'` by Stacks 03LY. -/
 theorem nonempty_pullback_restrictToChartScheme
     (M : SheafOfModules.{u} (structureRingSheaf B S hS X)) (hM : M.IsQuasicoherentOnSite)
-    {A' A : SmallEtale B S hS X.1} (g : A' ⟶ A) :
+    {A' A : SmallEtale B S hS X.obj} (g : A' ⟶ A) :
     Nonempty ((Scheme.Modules.pullback (chartSchemeMap g)).obj
-        (restrictToChartScheme B S hS X.1 X.2 M A) ≅
-      restrictToChartScheme B S hS X.1 X.2 M A') := by
+        (restrictToChartScheme B S hS X.obj X.property M A) ≅
+      restrictToChartScheme B S hS X.obj X.property M A') := by
   obtain ⟨e⟩ := nonempty_restrictToChartScheme_baseChange_of_isQuasicoherent
-    ((SmallEtale.toOver B S hS X.1).map g) (chartSmallEtaleRestriction B S hS X M A)
+    ((SmallEtale.toOver B S hS X.obj).map g) (chartSmallEtaleRestriction B S hS X M A)
     (isQuasicoherentOnSite_chartSmallEtaleRestriction B S hS X M hM A)
   refine ⟨(Scheme.Modules.pullback (chartSchemeMap g)).mapIso
       (restrictToChartSchemeIsoIdEtaleChart B S hS X M hM A) ≪≫ e.symm ≪≫ ?_ ≪≫

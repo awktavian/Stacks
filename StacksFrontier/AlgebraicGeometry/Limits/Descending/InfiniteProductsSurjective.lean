@@ -124,13 +124,13 @@ theorem surjective_product_hom {I : Type u} (S : Scheme.{u})
     isLimitOfPreserves (Over.forget K) (finiteSubproductsConeIsLimit (fun i => Over.mk (g i)))
   have stage_surjective (J : (Finset (Discrete I))ᵒᵖ) : Surjective (D.obj J).hom := by
     simpa [D, liftToFinsetObj] using
-      finite_over_product_surjective (fun x : J.unop => Over.mk (g x.1.as))
-        (fun x => hsurj x.1.as)
+      finite_over_product_surjective (fun x : J.unop => Over.mk (g x.val.as))
+        (fun x => hsurj x.val.as)
   have stage_affine (J : (Finset (Discrete I))ᵒᵖ) : IsAffine (D'.obj J) := by
     have : IsAffineHom (D.obj J).hom := by
       simpa [D, liftToFinsetObj] using
-        isAffineHom_over_finiteProduct (fun x : J.unop => Over.mk (g x.1.as))
-          (fun x => haff x.1.as)
+        isAffineHom_over_finiteProduct (fun x : J.unop => Over.mk (g x.val.as))
+          (fun x => haff x.val.as)
     exact isAffine_of_isAffineHom (D.obj J).hom
   have hne (J : (Finset (Discrete I))ᵒᵖ) : Nonempty (D'.obj J) := by
     have : Surjective (D.obj J).hom := stage_surjective J

@@ -141,11 +141,11 @@ structure sheaf of the stage, nothing is composed here. -/
 noncomputable def stageModuleSectionsEquivChartEqualizer (hsurj : IsSurjective B S hS f₀)
     (hτ : τ ≫ f₀ = g₀) (hυ : υ ≫ f₀ = g₀) (hpb : IsPullback τ υ f₀ f₀) (i : A.Stages) :
     A.stageSections F₀ i ≃
-      {y : (moduleSetSheaf B S hS (A.stage i.1) (A.stageModule F₀ i)).obj.obj
+      {y : (moduleSetSheaf B S hS (A.stage i.val) (A.stageModule F₀ i)).obj.obj
             (op (A.stagesEtaleChart C hf₀ i)) //
-        (moduleSetSheaf B S hS (A.stage i.1) (A.stageModule F₀ i)).obj.map
+        (moduleSetSheaf B S hS (A.stage i.val) (A.stageModule F₀ i)).obj.map
             (A.stagesEtaleChartMap C hf₀ E hg₀ hτ i).op y
-          = (moduleSetSheaf B S hS (A.stage i.1) (A.stageModule F₀ i)).obj.map
+          = (moduleSetSheaf B S hS (A.stage i.val) (A.stageModule F₀ i)).obj.map
             (A.stagesEtaleChartMap C hf₀ E hg₀ hυ i).op y} :=
   moduleSectionsEquivEqualizer B S hS (A.stageModule F₀ i)
     (A.isSurjective_stagesEtaleChart C hf₀ hsurj i)
@@ -160,7 +160,7 @@ This is `AlgebraicGeometry.Space.moduleSectionsEquivEqualizer_apply_val` at the 
 theorem stageModuleSectionsEquivChartEqualizer_apply_val (hsurj : IsSurjective B S hS f₀)
     (hτ : τ ≫ f₀ = g₀) (hυ : υ ≫ f₀ = g₀) (hpb : IsPullback τ υ f₀ f₀) (i : A.Stages)
     (σ : A.stageSections F₀ i) :
-    (A.stageModuleSectionsEquivChartEqualizer C E hf₀ hg₀ F₀ hsurj hτ hυ hpb i σ).1
+    (A.stageModuleSectionsEquivChartEqualizer C E hf₀ hg₀ F₀ hsurj hτ hυ hpb i σ).val
       = σ.val (op (A.stagesEtaleChart C hf₀ i)) :=
   moduleSectionsEquivEqualizer_apply_val B S hS (A.stageModule F₀ i) _ _ σ
 
@@ -206,7 +206,7 @@ This is `AlgebraicGeometry.Space.moduleSectionsEquivEqualizer_apply_val` at the 
 theorem limitModuleSectionsEquivChartEqualizer_apply_val (hX : IsAlgebraicSpace B S hS X)
     (hsurj : IsSurjective B S hS f₀) (hτ : τ ≫ f₀ = g₀) (hυ : υ ≫ f₀ = g₀)
     (hpb : IsPullback τ υ f₀ f₀) (σ : A.limitSections F₀ hX) :
-    (A.limitModuleSectionsEquivChartEqualizer C LC E LE hf₀ hg₀ F₀ hX hsurj hτ hυ hpb σ).1
+    (A.limitModuleSectionsEquivChartEqualizer C LC E LE hf₀ hg₀ F₀ hX hsurj hτ hυ hpb σ).val
       = σ.val (op (A.limitEtaleChart C LC hf₀)) :=
   moduleSectionsEquivEqualizer_apply_val B S hS (A.limitModule F₀ hX) _ _ σ
 
@@ -238,12 +238,12 @@ hypothesis `e` only for `ℱ₀ = 𝒪_{X₀}`. -/
 noncomputable def chartModuleEqualizerPresentation (hsurj : IsSurjective B S hS f₀)
     (hpb : IsPullback t (yoneda.map s) f₀ f₀) (i : A.Stages) :
     A.stageSections F₀ i ≃
-      {y : (moduleSetSheaf B S hS (A.stage i.1) (A.stageModule F₀ i)).obj.obj
+      {y : (moduleSetSheaf B S hS (A.stage i.val) (A.stageModule F₀ i)).obj.obj
             (op (A.stagesEtaleChart (A.chartSystem U₀ f₀) hf₀ i)) //
-        (moduleSetSheaf B S hS (A.stage i.1) (A.stageModule F₀ i)).obj.map
+        (moduleSetSheaf B S hS (A.stage i.val) (A.stageModule F₀ i)).obj.map
             (A.stagesEtaleChartMap (A.chartSystem U₀ f₀) hf₀ (A.chartSystem R₀ (t ≫ f₀))
               (isEtaleChart_comp_of_isPullback hf₀ hpb) rfl i).op y
-          = (moduleSetSheaf B S hS (A.stage i.1) (A.stageModule F₀ i)).obj.map
+          = (moduleSetSheaf B S hS (A.stage i.val) (A.stageModule F₀ i)).obj.map
             (A.stagesEtaleChartMap (A.chartSystem U₀ f₀) hf₀ (A.chartSystem R₀ (t ≫ f₀))
               (isEtaleChart_comp_of_isPullback hf₀ hpb) hpb.w.symm i).op y} :=
   A.stageModuleSectionsEquivChartEqualizer (A.chartSystem U₀ f₀) (A.chartSystem R₀ (t ≫ f₀))
@@ -252,7 +252,7 @@ noncomputable def chartModuleEqualizerPresentation (hsurj : IsSurjective B S hS 
 /-- **The stagewise presentation at the chart system is evaluation at the chart.** -/
 theorem chartModuleEqualizerPresentation_apply_val (hsurj : IsSurjective B S hS f₀)
     (hpb : IsPullback t (yoneda.map s) f₀ f₀) (i : A.Stages) (σ : A.stageSections F₀ i) :
-    (A.chartModuleEqualizerPresentation F₀ hf₀ hsurj hpb i σ).1
+    (A.chartModuleEqualizerPresentation F₀ hf₀ hsurj hpb i σ).val
       = σ.val (op (A.stagesEtaleChart (A.chartSystem U₀ f₀) hf₀ i)) :=
   A.stageModuleSectionsEquivChartEqualizer_apply_val _ _ hf₀ _ F₀ hsurj rfl hpb.w.symm hpb i σ
 
@@ -288,7 +288,7 @@ noncomputable def chartLimitModuleEqualizerPresentation (hX : IsAlgebraicSpace B
 theorem chartLimitModuleEqualizerPresentation_apply_val (hX : IsAlgebraicSpace B S hS X)
     (hI : #A.I < B.cutoff.ord.cof) (hsurj : IsSurjective B S hS f₀)
     (hpb : IsPullback t (yoneda.map s) f₀ f₀) (σ : A.limitSections F₀ hX) :
-    (A.chartLimitModuleEqualizerPresentation F₀ hf₀ hX hI hsurj hpb σ).1
+    (A.chartLimitModuleEqualizerPresentation F₀ hf₀ hX hI hsurj hpb σ).val
       = σ.val (op (A.limitEtaleChart (A.chartSystem U₀ f₀)
           (A.chartLimitBridge U₀ f₀ hI) hf₀)) :=
   A.limitModuleSectionsEquivChartEqualizer_apply_val _ _ _ _ hf₀ _ F₀ hX hsurj rfl

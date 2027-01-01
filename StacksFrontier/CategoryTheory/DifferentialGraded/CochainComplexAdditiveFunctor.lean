@@ -103,10 +103,10 @@ theorem additiveFunctorDG_map {A C : CochainComplex B ℤ} {n : ℤ}
 
 private theorem additiveFunctorDG_onComp_obj_eq
     (A : (dgCategory B).Comp) :
-    (complexesCategoryEquivalence B').1.functor.obj
+    (complexesCategoryEquivalence B').val.functor.obj
         ((additiveFunctorDG F).onComp.obj A) =
       (F.mapHomologicalComplex (.up ℤ)).obj
-        ((complexesCategoryEquivalence B).1.functor.obj A) := by
+        ((complexesCategoryEquivalence B).val.functor.obj A) := by
   rw [(complexesCategoryEquivalence B').property.1,
     (complexesCategoryEquivalence B).property.1]
   rfl
@@ -115,18 +115,18 @@ private theorem additiveFunctorDG_onComp_obj_eq
 cochain complexes, through the canonical comparisons. -/
 @[stacks 09LB "induced functor on complexes"]
 theorem additiveFunctorDG_onComp :
-    (additiveFunctorDG F).onComp ⋙ (complexesCategoryEquivalence B').1.functor =
-      (complexesCategoryEquivalence B).1.functor ⋙ F.mapHomologicalComplex (.up ℤ) := by
+    (additiveFunctorDG F).onComp ⋙ (complexesCategoryEquivalence B').val.functor =
+      (complexesCategoryEquivalence B).val.functor ⋙ F.mapHomologicalComplex (.up ℤ) := by
   apply CategoryTheory.Functor.ext
     (fun A => additiveFunctorDG_onComp_obj_eq F A) (fun A C f => ?_)
   simp only [Functor.comp_map]
   apply HomologicalComplex.hom_ext
   intro i
   have hX' : ∀ A : (dgCategory B').Comp,
-      ((complexesCategoryEquivalence B').1.functor.obj A).X i = A.X i := fun A =>
+      ((complexesCategoryEquivalence B').val.functor.obj A).X i = A.X i := fun A =>
     congrArg (fun K : CochainComplex B' ℤ => K.X i) ((complexesCategoryEquivalence B').property.1 A)
   have hX : ∀ A : (dgCategory B).Comp,
-      ((complexesCategoryEquivalence B).1.functor.obj A).X i = A.X i := fun A =>
+      ((complexesCategoryEquivalence B).val.functor.obj A).X i = A.X i := fun A =>
     congrArg (fun K : CochainComplex B ℤ => K.X i) ((complexesCategoryEquivalence B).property.1 A)
   have hLA := hX' ((additiveFunctorDG F).onComp.obj A)
   have hLC := hX' ((additiveFunctorDG F).onComp.obj C)
@@ -140,13 +140,13 @@ theorem additiveFunctorDG_onComp :
   have hR' := (CategoryTheory.conj_eqToHom_iff_heq _ _ hRA hRC).2 hR
   rw [hL']
   have hO : ∀ A : (dgCategory B).Comp,
-      ((complexesCategoryEquivalence B').1.functor.obj ((additiveFunctorDG F).onComp.obj A)).X i =
+      ((complexesCategoryEquivalence B').val.functor.obj ((additiveFunctorDG F).onComp.obj A)).X i =
         ((F.mapHomologicalComplex (.up ℤ)).obj
-          ((complexesCategoryEquivalence B).1.functor.obj A)).X i := fun A =>
+          ((complexesCategoryEquivalence B).val.functor.obj A)).X i := fun A =>
     congrArg (fun K : CochainComplex B' ℤ => K.X i) (additiveFunctorDG_onComp_obj_eq F A)
   simp only [HomologicalComplex.comp_f, HomologicalComplex.eqToHom_f]
-  change eqToHom hLA ≫ F.map (f.1.v i i (add_zero i)) ≫ eqToHom hLC.symm =
-    eqToHom (hO A) ≫ F.map (((complexesCategoryEquivalence B).1.functor.map f).f i) ≫
+  change eqToHom hLA ≫ F.map (f.val.v i i (add_zero i)) ≫ eqToHom hLC.symm =
+    eqToHom (hO A) ≫ F.map (((complexesCategoryEquivalence B).val.functor.map f).f i) ≫
       eqToHom (hO C).symm
   rw [hR']
   have he : ∀ A, hO A = (hX' _).trans (congrArg F.obj (hX A).symm) := fun _ => Subsingleton.elim _ _

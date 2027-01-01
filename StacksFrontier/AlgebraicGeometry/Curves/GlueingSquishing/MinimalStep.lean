@@ -551,7 +551,7 @@ theorem pointOfStalkHom_mem_preimage_of_mem {X' X : Scheme.{u}} (f : X' ⟶ X) [
     {U : X.Opens} (hU : IsAffineOpen U) {x : X} (hx : x ∈ U) {T : CommRingCat.{u}}
     (χ : (f.base _* X'.presheaf).stalk x ⟶ T) {W : X.Opens} (hxW : x ∈ W) (t : Spec T) :
     (pointOfStalkHom f hU hx χ).base t ∈ f ⁻¹ᵁ W :=
-  (pointOfStalkHom_specializes f hU hx χ t).mem_open W.2 hxW
+  (pointOfStalkHom_specializes f hU hx χ t).mem_open W.is_open' hxW
 
 /-- **The germ identity over an arbitrary open.** The affine open `U` only enters through the
 stalk at `x`, so the computation of
@@ -637,7 +637,7 @@ theorem isOver_of_comp_eq {k : Type u} [Field k] {X' X : Scheme.{u}} [X'.Over (S
     [X.Over (Spec (.of k))] {f : X' ⟶ X} (hf : f.IsOver (Spec (.of k)))
     {x : Spec (.of k) ⟶ X} (hx : x.IsOver (Spec (.of k)))
     {a : Spec (.of k) ⟶ X'} (ha : a ≫ f = x) : a.IsOver (Spec (.of k)) := by
-  rw [Scheme.Hom.isOver_iff, ← hf.1, ← Category.assoc, ha, hx.1]
+  rw [Scheme.Hom.isOver_iff, ← hf.comp_over, ← Category.assoc, ha, hx.comp_over]
 
 /-- A dual-number-valued point of `X'` contracted to a rational point of `X` is defined over
 `k`: this is the clause `θ ≫ (X' ↘ Spec k) = dualNumberToBase k` of
@@ -648,7 +648,7 @@ theorem comp_structureMorphism_of_comp_eq {k : Type u} [Field k] {X' X : Scheme.
     {θ : Spec (.of (DualNumber k)) ⟶ X'} (hθ : θ ≫ f = dualNumberToBase k ≫ x) :
     θ ≫ (X' ↘ Spec (.of k)) = dualNumberToBase k := by
   have hself : (Spec (.of k) ↘ Spec (.of k)) = 𝟙 (Spec (.of k)) := rfl
-  rw [← hf.1, ← Category.assoc, hθ, Category.assoc, hx.1, hself, Category.comp_id]
+  rw [← hf.comp_over, ← Category.assoc, hθ, Category.assoc, hx.comp_over, hself, Category.comp_id]
 
 /-- **A `k`-algebra map out of the fibre evaluates germs at the point.** Pulled back to the
 stalk `B`, a `k`-algebra map `B ⧸ m_A B ⟶ T` composed with `𝒪_{X, x} ⟶ B` is the evaluation at

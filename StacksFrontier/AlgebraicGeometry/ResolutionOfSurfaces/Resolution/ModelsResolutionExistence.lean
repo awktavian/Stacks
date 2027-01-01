@@ -125,20 +125,20 @@ private theorem topologicalKrullDim_le_two_of_isModel {C X : Scheme.{u}}
     change topologicalKrullDim (PrimeSpectrum R) = 1
     rw [PrimeSpectrum.topologicalKrullDim_eq_ringKrullDim,
       IsDiscreteValuationRing.ringKrullDim_eq_one]
-  have hsup : (((⨆ ξ : genericPoints X, residueFieldTranscendenceDegree p ξ.1 : ℕ∞)) :
+  have hsup : (((⨆ ξ : genericPoints X, residueFieldTranscendenceDegree p ξ.val : ℕ∞)) :
       WithBot ℕ∞) ≤ 1 := by
-    have : (⨆ ξ : genericPoints X, residueFieldTranscendenceDegree p ξ.1) ≤ 1 := by
+    have : (⨆ ξ : genericPoints X, residueFieldTranscendenceDegree p ξ.val) ≤ 1 := by
       refine iSup_le fun ξ => ?_
-      have hξ : ξ.1 = genericPoint X := by
-        change ξ.1 ∈ ({genericPoint X} : Set X)
+      have hξ : ξ.val = genericPoint X := by
+        change ξ.val ∈ ({genericPoint X} : Set X)
         rw [← genericPoints_eq_singleton]
-        exact ξ.2
+        exact ξ.property
       rw [hξ]
       exact_mod_cast residueFieldTranscendenceDegree_genericPoint_le_one c p eX
     exact_mod_cast this
   calc topologicalKrullDim X
       ≤ topologicalKrullDim (Spec (.of R)) +
-        (((⨆ ξ : genericPoints X, residueFieldTranscendenceDegree p ξ.1 : ℕ∞)) :
+        (((⨆ ξ : genericPoints X, residueFieldTranscendenceDegree p ξ.val : ℕ∞)) :
           WithBot ℕ∞) := topologicalKrullDim_le_add_iSup_residueFieldTrdeg p
     _ ≤ 1 + 1 := add_le_add hR.le hsup
     _ = 2 := by norm_num

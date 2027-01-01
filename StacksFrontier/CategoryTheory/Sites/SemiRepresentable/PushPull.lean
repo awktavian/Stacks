@@ -3,6 +3,8 @@ module
 public import Mathlib.CategoryTheory.Limits.FormalCoproducts.Basic
 public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.CategoryTheory.Sites.Glueing.HomSheafLocalization
+-- Imported for the priority it gives Mathlib's `hasColimitsEssentiallySmallSite`.
+public import StacksFrontier.CategoryTheory.Sites.AbelianSheafificationExistence
 
 /-!
 # Push-pull along the localization at a semi-representable object
@@ -232,7 +234,7 @@ lemma coproductOfProductsIso_ι_hom {I : Type u}
         (PreservesCoproduct.iso (prod.functor.obj X) G).symm.hom ≫
         (productFunctorSwap X (∐ G)).hom = _
   simp only [← Category.assoc, Sigma.ι_mapIso_hom]
-  simp only [Category.assoc, Iso.symm_hom, PreservesCoproduct.inv_hom,
+  simp only [Category.assoc, Iso.symm_hom, PreservesCoproduct.iso_inv,
     ι_comp_sigmaComparison]
   apply Limits.prod.hom_ext <;> simp [productFunctorSwap, prod.functor]
 

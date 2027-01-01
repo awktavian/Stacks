@@ -71,13 +71,13 @@ variable {x x' : p.Fiber U}
 is a lift of `g` with target `x'`. -/
 lemma isHomLift_pullbackMap_comp_fiberInclusion (α : x ⟶ x') (g : Over U) :
     p.IsHomLift g.hom
-      (IsPreFibered.pullbackMap x.2 g.hom ≫ Fiber.fiberInclusion.map α) := by
+      (IsPreFibered.pullbackMap x.property g.hom ≫ Fiber.fiberInclusion.map α) := by
   infer_instance
 
 /-- The chosen cartesian lift at an object of a fibre is strongly cartesian, in a fibred
 category in groupoids. -/
 private lemma isStronglyCartesian_pullbackMap (hp : p.IsFiberedInGroupoids) (y : p.Fiber U)
-    (g : Over U) : p.IsStronglyCartesian g.hom (IsPreFibered.pullbackMap y.2 g.hom) :=
+    (g : Over U) : p.IsStronglyCartesian g.hom (IsPreFibered.pullbackMap y.property g.hom) :=
   hp.isStronglyCartesian_homLift _ _
 
 /-- In a fibred category in groupoids, the chosen cartesian lift at `x` followed by a morphism
@@ -85,7 +85,7 @@ private lemma isStronglyCartesian_pullbackMap (hp : p.IsFiberedInGroupoids) (y :
 private lemma isStronglyCartesian_pullbackMap_comp_fiberInclusion (hp : p.IsFiberedInGroupoids)
     (α : x ⟶ x') (g : Over U) :
     p.IsStronglyCartesian g.hom
-      (IsPreFibered.pullbackMap x.2 g.hom ≫ Fiber.fiberInclusion.map α) :=
+      (IsPreFibered.pullbackMap x.property g.hom ≫ Fiber.fiberInclusion.map α) :=
   have := isHomLift_pullbackMap_comp_fiberInclusion p α g
   hp.isStronglyCartesian_homLift _ _
 
@@ -93,25 +93,25 @@ private lemma isStronglyCartesian_pullbackMap_comp_fiberInclusion (hp : p.IsFibe
 domains of a cartesian lift of `g` with target `x'`: the chosen lift at `x'`, and the chosen lift
 at `x` followed by the given isomorphism. -/
 noncomputable def pullbackFiberIsoOfIso (hp : p.IsFiberedInGroupoids) (α : x ≅ x') (g : Over U) :
-    (pullbackFiber p x g.hom).1 ≅ (pullbackFiber p x' g.hom).1 :=
+    (pullbackFiber p x g.hom).val ≅ (pullbackFiber p x' g.hom).val :=
   have := isHomLift_pullbackMap_comp_fiberInclusion p α.hom g
-  have _h1 : p.IsStronglyCartesian g.hom (IsPreFibered.pullbackMap x'.2 g.hom) :=
+  have _h1 : p.IsStronglyCartesian g.hom (IsPreFibered.pullbackMap x'.property g.hom) :=
     hp.isStronglyCartesian_homLift _ _
   have _h2 : p.IsStronglyCartesian g.hom
-      (IsPreFibered.pullbackMap x.2 g.hom ≫ Fiber.fiberInclusion.map α.hom) :=
+      (IsPreFibered.pullbackMap x.property g.hom ≫ Fiber.fiberInclusion.map α.hom) :=
     hp.isStronglyCartesian_homLift _ _
-  IsCartesian.domainUniqueUpToIso p g.hom (IsPreFibered.pullbackMap x'.2 g.hom)
-    (IsPreFibered.pullbackMap x.2 g.hom ≫ Fiber.fiberInclusion.map α.hom)
+  IsCartesian.domainUniqueUpToIso p g.hom (IsPreFibered.pullbackMap x'.property g.hom)
+    (IsPreFibered.pullbackMap x.property g.hom ≫ Fiber.fiberInclusion.map α.hom)
 
 /-- The defining factorisation of the comparison: following it with the chosen lift at `x'` is
 the chosen lift at `x` followed by the given isomorphism. -/
 lemma pullbackFiberIsoOfIso_fac (hp : p.IsFiberedInGroupoids) (α : x ≅ x') (g : Over U) :
-    (pullbackFiberIsoOfIso p hp α g).hom ≫ IsPreFibered.pullbackMap x'.2 g.hom =
-      IsPreFibered.pullbackMap x.2 g.hom ≫ Fiber.fiberInclusion.map α.hom :=
+    (pullbackFiberIsoOfIso p hp α g).hom ≫ IsPreFibered.pullbackMap x'.property g.hom =
+      IsPreFibered.pullbackMap x.property g.hom ≫ Fiber.fiberInclusion.map α.hom :=
   have _h1 := isStronglyCartesian_pullbackMap p hp x' g
   have _h2 := isStronglyCartesian_pullbackMap_comp_fiberInclusion p hp α.hom g
-  IsCartesian.fac p g.hom (IsPreFibered.pullbackMap x'.2 g.hom)
-    (IsPreFibered.pullbackMap x.2 g.hom ≫ Fiber.fiberInclusion.map α.hom)
+  IsCartesian.fac p g.hom (IsPreFibered.pullbackMap x'.property g.hom)
+    (IsPreFibered.pullbackMap x.property g.hom ≫ Fiber.fiberInclusion.map α.hom)
 
 /-- The comparison is vertical. -/
 lemma isHomLift_pullbackFiberIsoOfIso (hp : p.IsFiberedInGroupoids) (α : x ≅ x') (g : Over U) :
@@ -119,8 +119,8 @@ lemma isHomLift_pullbackFiberIsoOfIso (hp : p.IsFiberedInGroupoids) (α : x ≅ 
   have _h1 := isStronglyCartesian_pullbackMap p hp x' g
   have _h2 := isStronglyCartesian_pullbackMap_comp_fiberInclusion p hp α.hom g
   IsCartesian.domainUniqueUpToIso_inv_isHomLift p g.hom
-    (IsPreFibered.pullbackMap x'.2 g.hom)
-    (IsPreFibered.pullbackMap x.2 g.hom ≫ Fiber.fiberInclusion.map α.hom)
+    (IsPreFibered.pullbackMap x'.property g.hom)
+    (IsPreFibered.pullbackMap x.property g.hom ≫ Fiber.fiberInclusion.map α.hom)
 
 /-- The inverse of the comparison is vertical. -/
 lemma isHomLift_pullbackFiberIsoOfIso_inv (hp : p.IsFiberedInGroupoids) (α : x ≅ x')
@@ -138,7 +138,7 @@ noncomputable def pullbackSliceFunctorNatIso (hp : p.IsFiberedInGroupoids) (α :
     change pullbackFiberMap p x h ≫ (pullbackFiberIsoOfIso p hp α g₂).hom =
       (pullbackFiberIsoOfIso p hp α g₁).hom ≫ pullbackFiberMap p x' h
     have := isHomLift_pullbackMap_comp_fiberInclusion p α.hom g₂
-    have _h1 : p.IsStronglyCartesian g₂.hom (IsPreFibered.pullbackMap x'.2 g₂.hom) :=
+    have _h1 : p.IsStronglyCartesian g₂.hom (IsPreFibered.pullbackMap x'.property g₂.hom) :=
       hp.isStronglyCartesian_homLift _ _
     have hl : p.IsHomLift h.left
         (pullbackFiberMap p x h ≫ (pullbackFiberIsoOfIso p hp α g₂).hom) := by
@@ -152,7 +152,7 @@ noncomputable def pullbackSliceFunctorNatIso (hp : p.IsFiberedInGroupoids) (α :
       have h0 : p.IsHomLift (𝟙 g₁.left ≫ h.left)
           ((pullbackFiberIsoOfIso p hp α g₁).hom ≫ pullbackFiberMap p x' h) := inferInstance
       rwa [Category.id_comp] at h0
-    refine IsStronglyCartesian.ext p g₂.hom (IsPreFibered.pullbackMap x'.2 g₂.hom) h.left ?_
+    refine IsStronglyCartesian.ext p g₂.hom (IsPreFibered.pullbackMap x'.property g₂.hom) h.left ?_
     rw [Category.assoc, pullbackFiberIsoOfIso_fac, ← Category.assoc, pullbackFiberMap_fac,
       Category.assoc, pullbackFiberMap_fac]
     exact (pullbackFiberIsoOfIso_fac p hp α g₁).symm)

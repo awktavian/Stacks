@@ -21,6 +21,15 @@ of the tower defining the complex `L` of Stacks 08JR (B)). For a cartesian squar
 * `AlgebraicGeometry.Space.towerStageBaseChangeExt`.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePullback_additive
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -28,10 +37,6 @@ open CategoryTheory CategoryTheory.Limits Opposite
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 attribute [local instance] HasDerivedCategory.standard
 
@@ -48,15 +53,17 @@ theorem bijective_comp_smallEtaleDerivedModulePullback_shiftedHom_single (g : Y'
     {P L : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y))}
     (c : P ⟶ L) (s : ℤ)
     (hc : ∀ j : ℤ, s < j → IsIso ((DerivedCategory.homologyFunctor _ j).map c))
-    (F : Modules.{u, u} B S hS Y'.1 Y'.2) (i : ℤ) (hi : i + s + 2 ≤ 0) :
+    (F : Modules.{u, u} B S hS Y'.obj Y'.property) (i : ℤ) (hi : i + s + 2 ≤ 0) :
     Function.Bijective (fun e : asModulesObj Y' ((smallEtaleDerivedModulePullback B S hS g).obj L) ⟶
-        ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y'.1 Y'.2) 0).obj F)⟦i⟧ =>
+        ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y'.obj Y'.property) 0).obj F)⟦i⟧ =>
       (show asModulesObj Y' ((smallEtaleDerivedModulePullback B S hS g).obj P) ⟶
           asModulesObj Y' ((smallEtaleDerivedModulePullback B S hS g).obj L) from
         (smallEtaleDerivedModulePullback B S hS g).map c) ≫ e) := by
   have : (show DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y'))
-      from (DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y'.1 Y'.2) 0).obj F).IsGE 0 :=
-    (inferInstance : ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y'.1 Y'.2) 0).obj
+      from (DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y'.obj Y'.property) 0).obj
+          F).IsGE 0 :=
+    (inferInstance : ((DerivedCategory.singleFunctor
+        (Modules.{u, u} B S hS Y'.obj Y'.property) 0).obj
       F).IsGE 0)
   exact bijective_comp_smallEtaleDerivedModulePullback_shiftedHom g c s hc _ 0 i hi
 
@@ -67,11 +74,11 @@ isomorphism on `Hʲ` for `j > s` and `Lₙ ≅ K^∨` with `K = Rf_*(P^∨ ⊗^L
 def towerStageBaseChangeExt (sq : IsPullback g' f' f g)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
     (P : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (hP : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) P)
+    (hP : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) P)
     (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
     (hGb : ∃ b : ℤ, ∀ i, b < i → IsZero (G.X i)) (hq : ∀ n, (G.X n).IsQuasicoherentOnSite)
-    (hfl : ∀ n, IsFlatOver B S hS X.2 f.hom (G.X n))
-    (hK : RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.1 Y.2)
+    (hfl : ∀ n, IsFlatOver B S hS X.property f.hom (G.X n))
+    (hK : RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.obj Y.property)
       ((smallEtaleDerivedModulePushforward B S hS f).obj
         (((smallEtaleDerivedTensor B S hS X).obj (smallEtaleDerivedDual B S hS X P)).obj
           (DerivedCategory.Q.obj G))))
@@ -81,23 +88,23 @@ def towerStageBaseChangeExt (sq : IsPullback g' f' f g)
     (eL : Ln ≅ smallEtaleDerivedDual B S hS Y ((smallEtaleDerivedModulePushforward B S hS f).obj
         (((smallEtaleDerivedTensor B S hS X).obj (smallEtaleDerivedDual B S hS X P)).obj
           (DerivedCategory.Q.obj G))))
-    (F' : Modules.{u, u} B S hS Y'.1 Y'.2) (hF' : F'.IsQuasicoherentOnSite) (i : ℤ)
+    (F' : Modules.{u, u} B S hS Y'.obj Y'.property) (hF' : F'.IsQuasicoherentOnSite) (i : ℤ)
     (hi : i + s + 2 ≤ 0) :
     (asModulesObj Y' ((smallEtaleDerivedModulePullback B S hS g).obj L) ⟶
-        ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y'.1 Y'.2) 0).obj F')⟦i⟧) ≃+
+        ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y'.obj Y'.property) 0).obj F')⟦i⟧) ≃+
       (asModulesObj X' ((smallEtaleDerivedModulePullback B S hS g').obj P) ⟶
         asModulesObj X' (((smallEtaleDerivedTensor B S hS X').obj (DerivedCategory.Q.obj
           (((modulePullback B S hS g').mapHomologicalComplex (ComplexShape.up ℤ)).obj G))).obj
             ((smallEtaleDerivedModulePullback B S hS f').obj
-              (((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y'.1 Y'.2) 0).obj
+              (((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y'.obj Y'.property) 0).obj
                 F')⟦i⟧)))) :=
   (AddEquiv.ofBijective (Preadditive.leftComp
-      (C := DerivedCategory (Modules.{u, u} B S hS Y'.1 Y'.2)) _
+      (C := DerivedCategory (Modules.{u, u} B S hS Y'.obj Y'.property)) _
       (show asModulesObj Y' ((smallEtaleDerivedModulePullback B S hS g).obj Ln) ⟶
           asModulesObj Y' ((smallEtaleDerivedModulePullback B S hS g).obj L) from
         (smallEtaleDerivedModulePullback B S hS g).map ι))
     (bijective_comp_smallEtaleDerivedModulePullback_shiftedHom_single g ι s hι F' i hi)).trans
-  <| (homAddEquivOfIsoSource (C := DerivedCategory (Modules.{u, u} B S hS Y'.1 Y'.2))
+  <| (homAddEquivOfIsoSource (C := DerivedCategory (Modules.{u, u} B S hS Y'.obj Y'.property))
     (show asModulesObj Y' ((smallEtaleDerivedModulePullback B S hS g).obj Ln) ≅
         asModulesObj Y' ((smallEtaleDerivedModulePullback B S hS g).obj
           (smallEtaleDerivedDual B S hS Y ((smallEtaleDerivedModulePushforward B S hS f).obj
@@ -105,18 +112,18 @@ def towerStageBaseChangeExt (sq : IsPullback g' f' f g)
               (DerivedCategory.Q.obj G))))) from
       (smallEtaleDerivedModulePullback B S hS g).mapIso eL) _).trans
   <| dualPushforwardBaseChangeHomAddEquiv sq hfqc hfqs P hP G hGb hq hfl hK _
-    (qcohDerived_shift _ i (derivedCategoryB_singleFunctor_obj B S hS Y'.1 Y'.2 F' hF'))
+    (qcohDerived_shift _ i (derivedCategoryB_singleFunctor_obj B S hS Y'.obj Y'.property F' hF'))
 
 attribute [local irreducible] dualPushforwardBaseChangeHomNatIso in
 /-- **`towerStageBaseChangeExt` is natural in the quasi-coherent coefficient `ℱ'`.** -/
 theorem towerStageBaseChangeExt_naturality (sq : IsPullback g' f' f g)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
     (P : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (hP : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) P)
+    (hP : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) P)
     (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
     (hGb : ∃ b : ℤ, ∀ i, b < i → IsZero (G.X i)) (hq : ∀ n, (G.X n).IsQuasicoherentOnSite)
-    (hfl : ∀ n, IsFlatOver B S hS X.2 f.hom (G.X n))
-    (hK : RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.1 Y.2)
+    (hfl : ∀ n, IsFlatOver B S hS X.property f.hom (G.X n))
+    (hK : RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.obj Y.property)
       ((smallEtaleDerivedModulePushforward B S hS f).obj
         (((smallEtaleDerivedTensor B S hS X).obj (smallEtaleDerivedDual B S hS X P)).obj
           (DerivedCategory.Q.obj G))))
@@ -126,40 +133,44 @@ theorem towerStageBaseChangeExt_naturality (sq : IsPullback g' f' f g)
     (eL : Ln ≅ smallEtaleDerivedDual B S hS Y ((smallEtaleDerivedModulePushforward B S hS f).obj
         (((smallEtaleDerivedTensor B S hS X).obj (smallEtaleDerivedDual B S hS X P)).obj
           (DerivedCategory.Q.obj G))))
-    {F' F'' : Modules.{u, u} B S hS Y'.1 Y'.2} (hF' : F'.IsQuasicoherentOnSite)
+    {F' F'' : Modules.{u, u} B S hS Y'.obj Y'.property} (hF' : F'.IsQuasicoherentOnSite)
     (hF'' : F''.IsQuasicoherentOnSite) (q : F' ⟶ F'') (i : ℤ) (hi : i + s + 2 ≤ 0)
     (e : asModulesObj Y' ((smallEtaleDerivedModulePullback B S hS g).obj L) ⟶
-        ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y'.1 Y'.2) 0).obj F')⟦i⟧) :
+        ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y'.obj Y'.property) 0).obj F')⟦i⟧) :
     towerStageBaseChangeExt sq hfqc hfqs P hP G hGb hq hfl hK Ln L ι s hι eL F'' hF'' i hi
-        (e ≫ ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y'.1 Y'.2) 0).map q)⟦i⟧') =
+        (e ≫ ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y'.obj Y'.property) 0).map
+            q)⟦i⟧') =
       towerStageBaseChangeExt sq hfqc hfqs P hP G hGb hq hfl hK Ln L ι s hι eL F' hF' i hi e ≫
         (show asModulesObj X' (((smallEtaleDerivedTensor B S hS X').obj (DerivedCategory.Q.obj
             (((modulePullback B S hS g').mapHomologicalComplex (ComplexShape.up ℤ)).obj G))).obj
               ((smallEtaleDerivedModulePullback B S hS f').obj
-                (((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y'.1 Y'.2) 0).obj
+                (((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y'.obj Y'.property) 0).obj
                   F')⟦i⟧))) ⟶
             asModulesObj X' (((smallEtaleDerivedTensor B S hS X').obj (DerivedCategory.Q.obj
             (((modulePullback B S hS g').mapHomologicalComplex (ComplexShape.up ℤ)).obj G))).obj
               ((smallEtaleDerivedModulePullback B S hS f').obj
-                (((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y'.1 Y'.2) 0).obj
+                (((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y'.obj Y'.property) 0).obj
                   F'')⟦i⟧))) from
           ((smallEtaleDerivedTensor B S hS X').obj (DerivedCategory.Q.obj
             (((modulePullback B S hS g').mapHomologicalComplex (ComplexShape.up ℤ)).obj G))).map
               ((smallEtaleDerivedModulePullback B S hS f').map
-                ((shiftFunctor (DerivedCategory (Modules.{u, u} B S hS Y'.1 Y'.2)) i).map
-                  ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y'.1 Y'.2) 0).map
+                ((shiftFunctor (DerivedCategory (Modules.{u, u} B S hS Y'.obj Y'.property)) i).map
+                  ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y'.obj Y'.property) 0).map
                     q)))) := by
-  let φ := ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y'.1 Y'.2) 0).map q)⟦i⟧'
+  let φ := ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y'.obj Y'.property) 0).map q)⟦i⟧'
   let N : (qcohDerivedSheafOfModules Y').FullSubcategory :=
-    ⟨_, qcohDerived_shift _ i (derivedCategoryB_singleFunctor_obj B S hS Y'.1 Y'.2 F' hF')⟩
+    ⟨_, qcohDerived_shift _ i (derivedCategoryB_singleFunctor_obj B S hS Y'.obj Y'.property F' hF')⟩
   let N' : (qcohDerivedSheafOfModules Y').FullSubcategory :=
-    ⟨_, qcohDerived_shift _ i (derivedCategoryB_singleFunctor_obj B S hS Y'.1 Y'.2 F'' hF'')⟩
+    ⟨_, qcohDerived_shift _ i
+        (derivedCategoryB_singleFunctor_obj B S hS Y'.obj Y'.property F'' hF'')⟩
   let qN : N ⟶ N' := ObjectProperty.homMk φ
   have h := dualPushforwardBaseChangeHomNatIso_naturality sq hfqc hfqs P hP G hGb hq hfl hK qN
     ((smallEtaleDerivedModulePullback B S hS g).map eL.inv ≫
       (smallEtaleDerivedModulePullback B S hS g).map ι ≫ e)
   have e1 : towerStageBaseChangeExt sq hfqc hfqs P hP G hGb hq hfl hK Ln L ι s hι eL F'' hF''
-      i hi (e ≫ ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y'.1 Y'.2) 0).map q)⟦i⟧') =
+      i hi (e ≫
+          ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y'.obj Y'.property) 0).map
+          q)⟦i⟧') =
       ((dualPushforwardBaseChangeHomNatIso sq hfqc hfqs P hP G hGb hq hfl hK).hom.app N').hom
         ((smallEtaleDerivedModulePullback B S hS g).map eL.inv ≫
           (smallEtaleDerivedModulePullback B S hS g).map ι ≫ e ≫ qN.hom) :=

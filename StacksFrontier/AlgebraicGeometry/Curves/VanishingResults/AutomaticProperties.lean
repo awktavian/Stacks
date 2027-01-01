@@ -84,7 +84,7 @@ private theorem connectedSpace_of_globalSections_no_idempotents
   let V : X.Opens := ⟨Uᶜ, hU.isClosed.isOpen_compl⟩
   let W : Bool → X.Opens := fun b => if b then V else Uo
   have hcover : (⊤ : X.Opens) ≤ iSup W := by
-    rw [SetLike.le_def]
+    rw [IsConcreteLE.le_iff]
     intro x hx
     by_cases hxU : x ∈ U
     · exact TopologicalSpace.Opens.mem_iSup.mpr ⟨false, by simpa [W, Uo] using hxU⟩
@@ -166,7 +166,7 @@ private theorem topologicalKrullDim_le_zero_of_nowhereDense_closed
     change closure (incl '' (B : Set S)) ⊆ S
     apply closure_minimal _ hSclosed
     rintro x ⟨y, hy, rfl⟩
-    exact y.2
+    exact y.property
   have hmBcomp : (mB : Set X) ∈ irreducibleComponents X := by
     rw [irreducibleComponents]
     refine ⟨mB.isIrreducible, ?_⟩
@@ -239,7 +239,7 @@ private noncomputable def subtypeHomeomorphOfEqUniv {X : Type u}
       invFun := fun x => ⟨x, hmem x⟩
       left_inv := fun x => Subtype.ext rfl
       right_inv := fun _ => rfl }
-  refine Homeomorph.mk e continuous_subtype_val ?_
+  refine Homeomorph.mk e continuous_subtypeVal ?_
   change Continuous (fun x : X => e.symm x)
   exact continuous_id.subtype_mk hmem
 
@@ -278,9 +278,9 @@ private theorem subobject_support_dim_le_zero_of_nowhereDense
     exact hSnd
   have hCdim : topologicalKrullDim (closure S) ≤ 0 :=
     topologicalKrullDim_le_zero_of_nowhereDense_closed X hX isClosed_closure hCnd
-  let inc : ↥S → ↥(closure S) := fun x => ⟨x.1, subset_closure x.2⟩
+  let inc : ↥S → ↥(closure S) := fun x => ⟨x.val, subset_closure x.property⟩
   have hcomp : Topology.IsInducing (Subtype.val ∘ inc) := by
-    change Topology.IsInducing (fun x : ↥S => x.1)
+    change Topology.IsInducing (fun x : ↥S => x.val)
     exact Topology.IsInducing.subtypeVal
   have hinc : Topology.IsInducing inc :=
     (Topology.IsInducing.of_comp_iff

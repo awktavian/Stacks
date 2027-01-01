@@ -128,8 +128,8 @@ theorem exists_simplyTransitive_addAction_infinitesimalAutomorphismGroup
     {xε : (schemeDeformationCategoryProjection (Λ := Λ) (k := k) X).Fiber Aε}
     (g : residueFieldObject.{u, u, u} Λ k ⟶ Aε) (e : Aε ⟶ residueFieldObject.{u, u, u} Λ k)
     (hpair : IsCanonicalDualNumberPair g e)
-    (coordinate : xε.1.base ≃ₐ[Λ] DualNumber k)
-    (i : x₀.1 ⟶ xε.1)
+    (coordinate : xε.val.base ≃ₐ[Λ] DualNumber k)
+    (i : x₀.val ⟶ xε.val)
     (hi : (schemeDeformationCategoryProjection (Λ := Λ) (k := k) X).IsHomLift g i) :
     ∃ act : schemeMorphismDerivations (Λ := Λ) (k := k) (𝟙 X.left) X.hom →
         infinitesimalAutomorphismGroup hp g e hpair i hi →
@@ -138,20 +138,20 @@ theorem exists_simplyTransitive_addAction_infinitesimalAutomorphismGroup
         (∀ θ η c, act (θ + η) c = act θ (act η c)) ∧
         ∀ c₀ c₁, ∃! θ, act θ c₀ = c₁ := by
   obtain ⟨act, hzero, hadd, htrans⟩ :=
-    exists_simplyTransitive_addAction_deformationSelfMaps xε.1 coordinate
+    exists_simplyTransitive_addAction_deformationSelfMaps xε.val coordinate
   set E := infinitesimalAutomorphismGroupEquivLiftsOverBaseTop hp g e hpair i hi with hE
   refine ⟨fun θ a => E.symm (act θ (E a)), ?_, ?_, ?_⟩
   · intro a
-    show E.symm (act 0 (E a)) = a
+    change E.symm (act 0 (E a)) = a
     rw [hzero, E.symm_apply_apply]
   · intro θ η a
-    show E.symm (act (θ + η) (E a)) = E.symm (act θ (E (E.symm (act η (E a)))))
+    change E.symm (act (θ + η) (E a)) = E.symm (act θ (E (E.symm (act η (E a)))))
     rw [hadd, E.apply_symm_apply]
   · intro a b
-    show ∃! θ, E.symm (act θ (E a)) = b
+    change ∃! θ, E.symm (act θ (E a)) = b
     obtain ⟨θ, hθ, huniq⟩ := htrans (E a) (E b)
     refine ⟨θ, ?_, ?_⟩
-    · show E.symm (act θ (E a)) = b
+    · change E.symm (act θ (E a)) = b
       rw [hθ, E.symm_apply_apply]
     · intro ψ hψ
       have hψ' : E.symm (act ψ (E a)) = b := hψ

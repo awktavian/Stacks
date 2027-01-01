@@ -59,7 +59,7 @@ def iteratedFirstChernCapCycle :
 theorem iteratedFirstChernCapCycle_zero (L : Fin 0 → Modules.{u, u} D.site D.base D.base_mem X hX.1)
     (hL : ∀ j, IsInvertibleModule (⟨X, hX.1⟩ : AlgebraicSpaces D.site D.base D.base_mem) (L j))
     (k : ℤ) (α : CycleGroup D sX (k + (0 : ℕ))) :
-    (iteratedFirstChernCapCycle D sX hX 0 L hL k α).1 = α.1 :=
+    (iteratedFirstChernCapCycle D sX hX 0 L hL k α).val = α.val :=
   rfl
 
 /-- The iterated cap product with `ℒ₁, …, ℒ_{d+1}` is the cap with `ℒ_{d+1}` at the canonical

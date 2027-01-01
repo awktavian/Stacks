@@ -253,9 +253,9 @@ theorem flatFunctor_isSheafFor_iff (D : FlatnessSituation.{u} B S hS)
       (by
         intro _ _ _ _ _ _ _ _ _ _
         exact Subtype.ext rfl)
-    exact t.2
+    exact t.property
   · intro hd x _
-    refine ⟨⟨PUnit.unit, hd fun _ _ hg => (x _ hg).2⟩, ?_, ?_⟩
+    refine ⟨⟨PUnit.unit, hd fun _ _ hg => (x _ hg).property⟩, ?_, ?_⟩
     · intro _ _ _
       exact Subtype.ext rfl
     · intro _ _
@@ -294,9 +294,9 @@ private theorem isFlatOverAtGeometricPoint_baseChangeModule_of_mem_range
     (D : FlatnessSituation.{u} B S hS) {T T' : SchemesOver D.Y} (g : T' ⟶ T)
     (hg : IsFlat B S hS ((schemeSpaceFunctor B S hS).map g.left).hom)
     (hT' : D.IsFlatAfterBaseChange T')
-    (x : GeometricPoint B S hS (baseChangeSpace D.f T).1)
+    (x : GeometricPoint B S hS (baseChangeSpace D.f T).obj)
     (hx : x.image ∈ Set.range
-      (pointsMap B S hS (baseChangeSpace D.f T').1 (baseChangeMap D.f g).hom)) :
+      (pointsMap B S hS (baseChangeSpace D.f T').obj (baseChangeMap D.f g).hom)) :
     IsFlatOverAtGeometricPoint B S hS (baseChangeInclusion D.f T) (D.baseChangeModule T) x := by
   have hqcT : (D.baseChangeModule T).IsQuasicoherentOnSite :=
     isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS
@@ -306,11 +306,11 @@ private theorem isFlatOverAtGeometricPoint_baseChangeModule_of_mem_range
     isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS
       (baseChangeMap D.f g) (D.baseChangeModule T) hqcT
   obtain ⟨q, hq⟩ := hx
-  obtain ⟨x', hx'⟩ := exists_geometricRepresentative B S hS (baseChangeSpace D.f T').1 q
-  have hpull : IsFlatOver B S hS (baseChangeSpace D.f T').2
+  obtain ⟨x', hx'⟩ := exists_geometricRepresentative B S hS (baseChangeSpace D.f T').obj q
+  have hpull : IsFlatOver B S hS (baseChangeSpace D.f T').property
       (baseChangeInclusion D.f T').hom
       ((modulePullback B S hS (baseChangeMap D.f g)).obj (D.baseChangeModule T)) :=
-    IsFlatOver.of_iso B S hS (baseChangeSpace D.f T').2
+    IsFlatOver.of_iso B S hS (baseChangeSpace D.f T').property
       ((modulePullbackTriangle B S hS (baseChangeMap_comp_projection D.f g)).app D.F) hT'
   have hat := isFlatOverAtGeometricPoint_of_modulePullback B S hS
     (isPullback_baseChangeMap D.f g) (D.baseChangeModule T) x'
@@ -338,7 +338,7 @@ applies. -/
 theorem isFlatAfterBaseChange_of_jointlySurjective (D : FlatnessSituation.{u} B S hS)
     {I : Type v} {T : SchemesOver D.Y} (T' : I → SchemesOver D.Y) (k : ∀ i, T' i ⟶ T)
     (hflat : ∀ i, IsFlat B S hS ((schemeSpaceFunctor B S hS).map (k i).left).hom)
-    (hjs : IsJointlySurjective B S hS (fun i ↦ (schemeSpace (T' i).left).1)
+    (hjs : IsJointlySurjective B S hS (fun i ↦ (schemeSpace (T' i).left).obj)
       fun i ↦ ((schemeSpaceFunctor B S hS).map (k i).left).hom)
     (hall : ∀ i, D.IsFlatAfterBaseChange (T' i)) :
     D.IsFlatAfterBaseChange T := by
@@ -348,7 +348,7 @@ theorem isFlatAfterBaseChange_of_jointlySurjective (D : FlatnessSituation.{u} B 
   refine (isFlatOver_iff_forall_isFlatOverAtGeometricPoint B S hS
     (baseChangeInclusion D.f T) (D.baseChangeModule T)).mpr fun x ↦ ?_
   obtain ⟨i, t, ht⟩ := (isJointlySurjective_iff B S hS _ _).mp hjs
-    (pointsMap B S hS (baseChangeSpace D.f T).1 (baseChangeInclusion D.f T).hom x.image)
+    (pointsMap B S hS (baseChangeSpace D.f T).obj (baseChangeInclusion D.f T).hom x.image)
   obtain ⟨w, -, hw⟩ := exists_point_of_isPullback B S hS
     (isPullback_baseChangeMap D.f (k i)).flip t x.image ht
   exact D.isFlatOverAtGeometricPoint_baseChangeModule_of_mem_range (k i) (hflat i) (hall i) x
@@ -473,11 +473,11 @@ theorem flatFunctor_limitPreserving_iff (D : FlatnessSituation.{u} B S hS) :
   · intro H I _ _ E c hlim haff hpt hflat
     obtain ⟨j, x, -⟩ := Types.jointly_surjective_of_isColimit
       (H I E c hlim haff hpt).some (⟨PUnit.unit, hflat⟩ : D.flatFunctor.obj (Opposite.op c.pt))
-    exact ⟨j.unop, x.2⟩
+    exact ⟨j.unop, x.property⟩
   · intro H I _ _ E c hlim haff hpt
     refine nonempty_isColimit_of_subsingleton _ (fun j => ?_) (fun y => ?_)
     · exact flatFunctor_obj_subsingleton D (E.op.obj j)
-    · obtain ⟨i, hi⟩ := H I E c hlim haff hpt y.2
+    · obtain ⟨i, hi⟩ := H I E c hlim haff hpt y.property
       exact ⟨Opposite.op i, ⟨PUnit.unit, hi⟩, Subtype.ext rfl⟩
 
 end FlatnessSituation

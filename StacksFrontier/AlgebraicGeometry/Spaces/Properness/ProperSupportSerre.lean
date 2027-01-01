@@ -99,6 +99,19 @@ of `T.X₃` by
 * [Stacks Project, Tag 02MP](https://stacks.math.columbia.edu/tag/02MP)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_ι_coherentModules
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.instIsCoherentCoherentModulesObj
+attribute [local instance] AlgebraicGeometry.Space.isCoherent_containsZero
+attribute [local instance] AlgebraicGeometry.Space.isCoherent_isClosedUnderCokernels
+attribute [local instance] AlgebraicGeometry.Space.isCoherent_isClosedUnderFiniteCoproducts
+attribute [local instance] AlgebraicGeometry.Space.isCoherent_isClosedUnderFiniteProducts
+attribute [local instance] AlgebraicGeometry.Space.isCoherent_isClosedUnderKernels
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite

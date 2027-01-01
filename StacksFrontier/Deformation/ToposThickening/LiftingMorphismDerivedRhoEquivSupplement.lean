@@ -38,7 +38,7 @@ stated in the same context as the base file, with the same derived-category mode
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 
 universe u v' u' w'
 
@@ -70,7 +70,7 @@ private lemma comp_map_add_comp_aux {𝒞 𝒟 : Type*} [Category 𝒞] [Categor
       p₁ ≫ p₂ ≫ p₃ ≫ p₄ ≫ F.map e ≫ q₁ ≫ q₂ + p₁ ≫ p₂ ≫ p₃ ≫ p₄ ≫ F.map e' ≫ q₁ ≫ q₂ := by
   simp
 
-variable {X Y : RingedTopos.{u, u, u}}
+variable {X Y : RingedSite.{u, u, u}}
   [Y.J.HasSheafCompose (forget RingCat.{u})]
   [X.J.HasSheafCompose (forget RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -87,7 +87,7 @@ open Deformation.ToposThickening.RingedToposExtensionProblem (ofTrivialBase)
 open Deformation.ToposThickening.InverseImageExtension (baseIso restrictedIdeal pushoutSolution
   pullbackSolution)
 
-variable {B : RingedTopos.{v', u', w'}} [B.J.HasSheafCompose (forget RingCat.{w'})]
+variable {B : RingedSite.{u', v', w'}} [B.J.HasSheafCompose (forget RingCat.{w'})]
   [B.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
   [Y.J.HasSheafCompose (forget CommRingCat.{u})]
   [HasWeakSheafify Y.J CommRingCat.{u}] [HasWeakSheafify X.J CommRingCat.{u}]

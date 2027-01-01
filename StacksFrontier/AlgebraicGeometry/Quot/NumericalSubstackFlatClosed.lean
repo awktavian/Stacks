@@ -82,6 +82,11 @@ perfectness of `K_i = Rf_{T,*}(E_{i,T} ⊗^𝐋 𝓕)` and the base change prope
 * [Stacks Project, Tag 08W5](https://stacks.math.columbia.edu/tag/08W5)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits

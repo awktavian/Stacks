@@ -124,6 +124,10 @@ fail to elaborate.  The abelian structure actually used is Mathlib's, at the pin
 * [Stacks Project, Tag 0DII](https://stacks.math.columbia.edu/tag/0DII)
 -/
 
+attribute [local instance] AlgebraicGeometry.SmallEtale.hasDerivedCategory_smallEtaleRingedSite
+attribute [local instance] AlgebraicGeometry.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -131,8 +135,6 @@ open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 universe u d d'
 
 namespace AlgebraicGeometry
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 /-! ### Two model-independent steps -/
 

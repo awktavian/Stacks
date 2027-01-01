@@ -111,7 +111,7 @@ theorem exists_finite_affine_cover_of_quasiCompact {W' W : Scheme.{u}} (q : W' �
   have hrange : ∀ s (l : Fin (m s)), Set.range ((V s l).ι ≫ q) ⊆ Set.range (κ s) := by
     intro s l x hx
     obtain ⟨y, rfl⟩ := hx
-    have hy : (V s l).ι y ∈ (q ⁻¹ᵁ (κ s).opensRange : W'.Opens) := hVle s l y.2
+    have hy : (V s l).ι y ∈ (q ⁻¹ᵁ (κ s).opensRange : W'.Opens) := hVle s l y.property
     rw [Scheme.Hom.comp_apply]
     exact hy
   obtain ⟨N, ⟨e⟩⟩ := Finite.exists_equiv_fin (Σ s : S, Fin (m s))

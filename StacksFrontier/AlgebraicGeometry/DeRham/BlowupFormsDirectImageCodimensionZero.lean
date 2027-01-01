@@ -56,7 +56,7 @@ theorem isEmpty_blowUp_bot' (X : Scheme.{u}) :
     IsEmpty (AlgebraicGeometry.blowUp (⊥ : X.IdealSheafData)) := by
   refine ⟨fun x => ?_⟩
   obtain ⟨U, a, z, -⟩ := exists_mem_range_blowUpAffineChart (⊥ : X.IdealSheafData) x
-  have ha : (a : X.presheaf.obj (.op U.1)) = 0 := (Submodule.mem_bot _).1 a.2
+  have ha : (a : X.presheaf.obj (.op U.val)) = 0 := (Submodule.mem_bot _).1 a.property
   exact (isEmpty_spec_blowUpAffineChartRing_of_eq_zero _ U a ha).elim z
 
 /-- **The blowup in the zero ideal is empty**, for the glued construction `Stacks.Blowup.blowUp`;

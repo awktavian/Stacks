@@ -76,7 +76,7 @@ theorem ordTotalFracInt_map_of_flat
   have hmap : IsLocalization.map Q' (algebraMap A A')
       (nonZeroDivisors_le_comap_of_flat (A := A) (A' := A')) (f : Q) =
       IsLocalization.mk' Q' (algebraMap A A' a)
-        (⟨algebraMap A A' b, Ring.map_mem_nonZeroDivisors_of_flatHom hflat b.2⟩ :
+        (⟨algebraMap A A' b, Ring.map_mem_nonZeroDivisors_of_flatHom hflat b.property⟩ :
           nonZeroDivisors A') := by
     rw [← hab, IsLocalization.map_mk']
   rw [Ring.ordTotalFracInt_congr A' _ (hmap ▸ f.isUnit.map _) hmap,

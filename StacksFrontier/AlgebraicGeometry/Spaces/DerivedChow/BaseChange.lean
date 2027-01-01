@@ -41,8 +41,8 @@ variable {B : BigFppfSite.{u}} {T S : Scheme.{u}} {hT : B.Contains T} {hS : B.Co
 
 /-- The restriction `R Y` of an algebraic space `Y` over `S` to `T`. -/
 abbrev relocalizeRestrictSpace (Y : AlgebraicSpaces B S hS) : AlgebraicSpaces B T hT :=
-  ⟨(OverShriek.relocalizeRestrict g).obj Y.1,
-    isAlgebraicSpace_relocalizeRestrict B T S hT hS g Y.1 Y.2⟩
+  ⟨(OverShriek.relocalizeRestrict g).obj Y.obj,
+    isAlgebraicSpace_relocalizeRestrict B T S hT hS g Y.obj Y.property⟩
 
 /-- The restriction `R f` of a morphism of algebraic spaces over `S` to `T`. -/
 abbrev restrictHom {Y Z : AlgebraicSpaces B S hS} (f : Y ⟶ Z) :
@@ -82,8 +82,8 @@ theorem isEtale_restrictHom {Y Z : AlgebraicSpaces B S hS} (f : Y ⟶ Z)
   (isEtale_relocalizeHom_iff B hT hS g (restrictHom g f)).1
     (isEtale_of_isPullback_of_isAlgebraicSpace B S hS
       (isPullback_relocalize_relocalizeRestrict_map B S hS f.hom hT g).flip
-      (relocalizeSpace B hT hS g (relocalizeRestrictSpace g Y)).2
-      (relocalizeSpace B hT hS g (relocalizeRestrictSpace g Z)).2 Y.2 Z.2 hf)
+      (relocalizeSpace B hT hS g (relocalizeRestrictSpace g Y)).property
+      (relocalizeSpace B hT hS g (relocalizeRestrictSpace g Z)).property Y.property Z.property hf)
 
 /-- Projective `n`-space over `T` lies in the site when projective `n`-space over `S` does. -/
 theorem contains_projectiveSpaceOver_of_hom (g' : B.obj hT ⟶ B.obj hS) (n : ℕ)
@@ -123,9 +123,9 @@ def isTerminalRestrictYonedaBase :
 /-- **`X ×_T ℙⁿ_T ≅ R(X₀ ×_S ℙⁿ_S)`** for an isomorphism `X ≅ R X₀`, compatibly with the two
 projections. -/
 def restrictProductIso {X₀ : AlgebraicSpaces B S hS} {X : AlgebraicSpaces B T hT}
-    (eX : X.1 ≅ (OverShriek.relocalizeRestrict g).obj X₀.1) (n : ℕ)
+    (eX : X.obj ≅ (OverShriek.relocalizeRestrict g).obj X₀.obj) (n : ℕ)
     (hP : B.Contains (projectiveSpaceOver n S)) (hPT : B.Contains (projectiveSpaceOver n T)) :
-    (product B T hT X n hPT).1 ≅ (relocalizeRestrictSpace g (product B S hS X₀ n hP)).1 :=
+    (product B T hT X n hPT).obj ≅ (relocalizeRestrictSpace g (product B S hS X₀ n hP)).obj :=
   IsPullback.isoIsPullback _ _ (IsPullback.of_hasPullback _ _)
     (IsPullback.of_iso ((IsPullback.of_hasPullback (toBase B S hS X₀).hom
         (yoneda.map (projectiveSpaceSiteObjToBase B S hS n hP))).map
@@ -142,7 +142,7 @@ def restrictProductIso {X₀ : AlgebraicSpaces B S hS} {X : AlgebraicSpaces B T 
 /-- `restrictProductIso` is compatible with the projections to `X` and `R X₀`. -/
 @[reassoc (attr := simp)]
 theorem restrictProductIso_hom_fst {X₀ : AlgebraicSpaces B S hS} {X : AlgebraicSpaces B T hT}
-    (eX : X.1 ≅ (OverShriek.relocalizeRestrict g).obj X₀.1) (n : ℕ)
+    (eX : X.obj ≅ (OverShriek.relocalizeRestrict g).obj X₀.obj) (n : ℕ)
     (hP : B.Contains (projectiveSpaceOver n S)) (hPT : B.Contains (projectiveSpaceOver n T)) :
     (restrictProductIso g eX n hP hPT).hom ≫
         (OverShriek.relocalizeRestrict g).map (productFst X₀ n hP).hom =
@@ -152,7 +152,7 @@ theorem restrictProductIso_hom_fst {X₀ : AlgebraicSpaces B S hS} {X : Algebrai
 /-- `restrictProductIso` is compatible with the projections to `ℙⁿ_T` and `R(ℙⁿ_S)`. -/
 @[reassoc (attr := simp)]
 theorem restrictProductIso_hom_snd {X₀ : AlgebraicSpaces B S hS} {X : AlgebraicSpaces B T hT}
-    (eX : X.1 ≅ (OverShriek.relocalizeRestrict g).obj X₀.1) (n : ℕ)
+    (eX : X.obj ≅ (OverShriek.relocalizeRestrict g).obj X₀.obj) (n : ℕ)
     (hP : B.Contains (projectiveSpaceOver n S)) (hPT : B.Contains (projectiveSpaceOver n T)) :
     (restrictProductIso g eX n hP hPT).hom ≫
         (OverShriek.relocalizeRestrict g).map (productSnd X₀ n hP).hom =
@@ -162,7 +162,7 @@ theorem restrictProductIso_hom_snd {X₀ : AlgebraicSpaces B S hS} {X : Algebrai
 /-- The inverse of `restrictProductIso` is compatible with the projections to `R X₀` and `X`. -/
 @[reassoc (attr := simp)]
 theorem restrictProductIso_inv_fst {X₀ : AlgebraicSpaces B S hS} {X : AlgebraicSpaces B T hT}
-    (eX : X.1 ≅ (OverShriek.relocalizeRestrict g).obj X₀.1) (n : ℕ)
+    (eX : X.obj ≅ (OverShriek.relocalizeRestrict g).obj X₀.obj) (n : ℕ)
     (hP : B.Contains (projectiveSpaceOver n S)) (hPT : B.Contains (projectiveSpaceOver n T)) :
     (restrictProductIso g eX n hP hPT).inv ≫ (productFst X n hPT).hom =
       (OverShriek.relocalizeRestrict g).map (productFst X₀ n hP).hom ≫ eX.inv :=
@@ -172,7 +172,7 @@ theorem restrictProductIso_inv_fst {X₀ : AlgebraicSpaces B S hS} {X : Algebrai
 `ℙⁿ_T`. -/
 @[reassoc (attr := simp)]
 theorem restrictProductIso_inv_snd {X₀ : AlgebraicSpaces B S hS} {X : AlgebraicSpaces B T hT}
-    (eX : X.1 ≅ (OverShriek.relocalizeRestrict g).obj X₀.1) (n : ℕ)
+    (eX : X.obj ≅ (OverShriek.relocalizeRestrict g).obj X₀.obj) (n : ℕ)
     (hP : B.Contains (projectiveSpaceOver n S)) (hPT : B.Contains (projectiveSpaceOver n T)) :
     (restrictProductIso g eX n hP hPT).inv ≫ (productSnd X n hPT).hom =
       (OverShriek.relocalizeRestrict g).map (productSnd X₀ n hP).hom ≫
@@ -180,23 +180,23 @@ theorem restrictProductIso_inv_snd {X₀ : AlgebraicSpaces B S hS} {X : Algebrai
   IsPullback.isoIsPullback_inv_snd _ _ _ _
 
 /-- An isomorphism of the underlying presheaves is an isomorphism of algebraic spaces. -/
-instance isIso_homMk_hom {A C : AlgebraicSpaces B T hT} (e : A.1 ≅ C.1) :
+instance isIso_homMk_hom {A C : AlgebraicSpaces B T hT} (e : A.obj ≅ C.obj) :
     IsIso (ObjectProperty.homMk e.hom : A ⟶ C) :=
   ⟨⟨ObjectProperty.homMk e.inv, ObjectProperty.hom_ext _ e.hom_inv_id,
     ObjectProperty.hom_ext _ e.inv_hom_id⟩⟩
 
 /-- An isomorphism of the underlying presheaves is an isomorphism of algebraic spaces. -/
-instance isIso_homMk_inv {A C : AlgebraicSpaces B T hT} (e : A.1 ≅ C.1) :
+instance isIso_homMk_inv {A C : AlgebraicSpaces B T hT} (e : A.obj ≅ C.obj) :
     IsIso (ObjectProperty.homMk e.inv : C ⟶ A) :=
   isIso_homMk_hom e.symm
 
 /-- The underlying morphism of presheaves of `ObjectProperty.homMk e.hom` is an isomorphism. -/
-instance isIso_homMk_hom_hom {A C : AlgebraicSpaces B T hT} (e : A.1 ≅ C.1) :
+instance isIso_homMk_hom_hom {A C : AlgebraicSpaces B T hT} (e : A.obj ≅ C.obj) :
     IsIso (ObjectProperty.homMk e.hom : A ⟶ C).hom :=
   inferInstanceAs (IsIso e.hom)
 
 /-- The underlying morphism of presheaves of `ObjectProperty.homMk e.inv` is an isomorphism. -/
-instance isIso_homMk_inv_hom {A C : AlgebraicSpaces B T hT} (e : A.1 ≅ C.1) :
+instance isIso_homMk_inv_hom {A C : AlgebraicSpaces B T hT} (e : A.obj ≅ C.obj) :
     IsIso (ObjectProperty.homMk e.inv : C ⟶ A).hom :=
   inferInstanceAs (IsIso e.inv)
 

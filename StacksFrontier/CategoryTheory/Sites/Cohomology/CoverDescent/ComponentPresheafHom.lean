@@ -37,7 +37,7 @@ variable {𝒳 : Type u₁} [Category.{v₁} 𝒳] {𝒵 : Type u₂} [Category.
 def componentPresheafDesc (F : 𝒳ᵒᵖ ⥤ Type (max u₂ v₁)) (s : (z.op ⋙ F).sections) :
     componentPresheaf z ⟶ F where
   app y := ↾fun c => Quotient.lift (fun x : StructuredArrow y.unop z =>
-      F.map x.hom.op (s.1 (op x.right)))
+      F.map x.hom.op (s.val (op x.right)))
     (fun x x' (h : Zigzag x x') => by
       induction h with
       | refl => rfl
@@ -46,15 +46,15 @@ def componentPresheafDesc (F : 𝒳ᵒᵖ ⥤ Type (max u₂ v₁)) (s : (z.op �
         rcases hzag with ⟨⟨m⟩⟩ | ⟨⟨m⟩⟩
         · rw [← StructuredArrow.w m, op_comp, Functor.map_comp_apply]
           congr 1
-          exact (s.2 m.right.op).symm
+          exact (s.property m.right.op).symm
         · rw [← StructuredArrow.w m, op_comp, Functor.map_comp_apply]
           congr 1
-          exact s.2 m.right.op) c
+          exact s.property m.right.op) c
   naturality {y y'} g := TypeCat.homEquiv.injective (funext fun c => by
     induction c using Quotient.inductionOn with
     | h x =>
-      change F.map (g.unop ≫ x.hom).op (s.1 (op x.right)) =
-        F.map g (F.map x.hom.op (s.1 (op x.right)))
+      change F.map (g.unop ≫ x.hom).op (s.val (op x.right)) =
+        F.map g (F.map x.hom.op (s.val (op x.right)))
       rw [op_comp, Functor.map_comp_apply]
       rfl)
 
@@ -62,7 +62,7 @@ def componentPresheafDesc (F : 𝒳ᵒᵖ ⥤ Type (max u₂ v₁)) (s : (z.op �
 restriction along `φ` of the section of `s` at `ζ`. -/
 lemma componentPresheafDesc_app_mk (F : 𝒳ᵒᵖ ⥤ Type (max u₂ v₁)) (s : (z.op ⋙ F).sections)
     {y : 𝒳} {ζ : 𝒵} (φ : y ⟶ z.obj ζ) :
-    (componentPresheafDesc z F s).app (op y) (componentMk z φ) = F.map φ.op (s.1 (op ζ)) :=
+    (componentPresheafDesc z F s).app (op y) (componentMk z φ) = F.map φ.op (s.val (op ζ)) :=
   rfl
 
 /-- The compatible family of sections over the image of `z` attached to a morphism
@@ -101,8 +101,8 @@ def componentPresheafHomEquiv (F : 𝒳ᵒᵖ ⥤ Type (max u₂ v₁)) :
 `α : F ⟶ G` acts on the compatible family of sections sectionwise. -/
 lemma componentPresheafHomEquiv_naturality {F G : 𝒳ᵒᵖ ⥤ Type (max u₂ v₁)}
     (η : componentPresheaf z ⟶ F) (α : F ⟶ G) (ζ : 𝒵ᵒᵖ) :
-    (componentPresheafHomEquiv z G (η ≫ α)).1 ζ =
-      α.app _ ((componentPresheafHomEquiv z F η).1 ζ) :=
+    (componentPresheafHomEquiv z G (η ≫ α)).val ζ =
+      α.app _ ((componentPresheafHomEquiv z F η).val ζ) :=
   rfl
 
 end Stacks.Sites.CoverDescent

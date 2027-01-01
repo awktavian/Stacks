@@ -32,6 +32,12 @@ Then `E` is represented by a K-flat complex `K` of flat `𝒪_X`-modules with `K
 * [Stacks Project, Tag 0G7E](https://stacks.math.columbia.edu/tag/0G7E)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.pullbackModules_smallEtale_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -125,7 +131,7 @@ private theorem smallEtaleModuleKFlat_truncGE {X : AlgebraicSpaces B S hS}
 `D(𝒪_X)` of Tor amplitude in `[a, ∞]` is represented by a K-flat complex of flat `𝒪_X`-modules
 vanishing in every degree below `a`. -/
 theorem exists_kFlat_isStrictlyGE_of_hasTorAmplitudeGE {X : AlgebraicSpaces B S hS}
-    (T : DerivedTensorProduct (smallEtaleRingedSite B S hS X.1 X.2))
+    (T : DerivedTensorProduct (smallEtaleRingedSite B S hS X.obj X.property))
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))) (a : ℤ)
     (hE : DerivedTensorProduct.HasTorAmplitudeGE T E a) :
     ∃ K : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ,
@@ -239,7 +245,7 @@ end KFlatModel
 amplitude.** If `E` has Tor amplitude in `[a, ∞]`, then `H^j(Lf^*E) = 0` for every morphism
 `f` of algebraic spaces and every `j < a`. -/
 theorem isZero_pullbackHomology_of_hasTorAmplitudeGE
-    (T : DerivedTensorProduct (smallEtaleRingedSite B S hS X.1 X.2))
+    (T : DerivedTensorProduct (smallEtaleRingedSite B S hS X.obj X.property))
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))) (a : ℤ)
     (hE : DerivedTensorProduct.HasTorAmplitudeGE T E a) (f : Y ⟶ X) (j : ℤ) (hj : j < a) :
     IsZero (pullbackHomology E j f) := by

@@ -26,6 +26,10 @@ change being filtered).
   `(ℓᴺ f⁻¹G)₀ ≅ f⁻¹ (ℓᴺ G)₀`.
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Abelian
@@ -40,12 +44,12 @@ variable {B : BigEtaleSite.{u}} {ℓ : ℕ}
 variable [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
   ((smallEtaleBaseChange B f).sheafPushforwardContinuous
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-    (SmallEtale.topology B S.1 S.property)
-    (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-  HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+    (SmallEtale.topology B S.obj S.property)
+    (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+  HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-variable [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.1 T.property)
+variable [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
   (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 
 attribute [local instance] underlyingLevelFunctor_additive
@@ -88,7 +92,7 @@ def abelianImageIsoOfFac {C : Type*} [Category* C] [Abelian C] {A B I : C} (g : 
   haveI : StrongEpi e := strongEpi_of_epi e
   Abelian.imageIsoImage g ≪≫ (image.isoStrongEpiMono e m h).symm
 
-variable [IsNoetherian X.1] [IsNoetherian Y.1]
+variable [IsNoetherian X.obj] [IsNoetherian Y.obj]
 
 /-- **`(ℓᴺ f⁻¹G)₀ ≅ f⁻¹ (ℓᴺ G)₀`.** On underlying abelian sheaves both sides are the image of
 multiplication by `ℓᴺ` on `f⁻¹ G_N`: inverse image commutes with forgetting the module structure,

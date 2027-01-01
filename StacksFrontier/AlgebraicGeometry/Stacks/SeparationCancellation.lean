@@ -220,11 +220,11 @@ theorem prop_relativeDiagonal_cancel
       P (a ≫ b) → Q b → P a)
     (f : 𝒳 ⟶ 𝒴) (g : 𝒴 ⟶ 𝒵)
     (hPfg : ∀ (U : BigFppfOver B S hS)
-      (z : BigFppfOver B U.left.1 U.left.2 ⥤
+      (z : BigFppfOver B U.left.obj U.left.property ⥤
         (twoFibreProduct B S hS (f ≫ g) (f ≫ g)).val.val.obj)
       (_hz : z ⋙ (twoFibreProduct B S hS (f ≫ g) (f ≫ g)).val.val.p = Over.map U.hom)
-      (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+      (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.val.p
             (twoFibreProduct B S hS (f ≫ g) (f ≫ g)).val.val.p z
@@ -233,13 +233,13 @@ theorem prop_relativeDiagonal_cancel
                 𝒵.val (f ≫ g).hom)))
           (presheafOfCategories (F ⋙ typeToCat)).p) →
         P (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)))
+          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩)))
     (hQi : ∀ (U : BigFppfOver B S hS)
-      (z : BigFppfOver B U.left.1 U.left.2 ⥤
+      (z : BigFppfOver B U.left.obj U.left.property ⥤
         (twoFibreProduct B S hS (f ≫ g) (f ≫ g)).val.val.obj)
       (_hz : z ⋙ (twoFibreProduct B S hS (f ≫ g) (f ≫ g)).val.val.p = Over.map U.hom)
-      (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+      (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom)
             (twoFibreProduct B S hS f f).val.val.p
@@ -247,12 +247,12 @@ theorem prop_relativeDiagonal_cancel
             (CatFiberedInGroupoids.homFunctor (mapBase B S hS f f g).hom))
           (presheafOfCategories (F ⋙ typeToCat)).p) →
         Q (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩))) :
+          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩))) :
     ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤ (twoFibreProduct B S hS f f).val.val.obj)
+      (y : BigFppfOver B U.left.obj U.left.property ⥤ (twoFibreProduct B S hS f f).val.val.obj)
       (_hy : y ⋙ (twoFibreProduct B S hS f f).val.val.p = Over.map U.hom)
-      (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+      (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.val.p
             (twoFibreProduct B S hS f f).val.val.p y
@@ -261,7 +261,8 @@ theorem prop_relativeDiagonal_cancel
                 𝒴.val f.hom)))
           (presheafOfCategories (F ⋙ typeToCat)).p) →
         P (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)) := by
+          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
+              ⟨F, hF⟩)) := by
   have hfac : _root_.AlgebraicGeometry.Stack.relativeDiagonal.{u, u, u + 1} B S hS 𝒳.val 𝒵.val
         (f ≫ g).hom =
       (AlgebraicStacks.relativeDiagonal B S hS f).hom ≫ (mapBase B S hS f f g).hom := by

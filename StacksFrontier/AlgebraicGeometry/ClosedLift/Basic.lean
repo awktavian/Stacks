@@ -150,9 +150,9 @@ Invertibility appears as an ordinary argument rather than an instance binder, fo
 given in the module docstring. -/
 def LiftsInvertibleModules {X Z : Scheme.{u}} (i : Z ⟶ X) : Prop :=
   ∀ L : SheafOfModules.{u} (structureSheafRing Z.toRingedSpace),
-    _root_.AlgebraicGeometry.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.2 L →
+    _root_.AlgebraicGeometry.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property L →
       ∃ M : SheafOfModules.{u} (structureSheafRing X.toRingedSpace),
-        _root_.AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 M ∧
+        _root_.AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property M ∧
           Nonempty ((modulePullback i.toLRSHom.toShHom).obj M ≅ L)
 
 /-! ### Tag 0B8L at this spelling -/
@@ -167,8 +167,9 @@ explicitly; the explicitness is what makes it usable here, since instance search
 `AlgebraicGeometry.Scheme.ringCatSheaf`. -/
 theorem isInvertible_modulePullback {X Z : Scheme.{u}} (i : Z ⟶ X)
     (M : SheafOfModules.{u} (structureSheafRing X.toRingedSpace))
-    (hM : _root_.AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 M) :
-    _root_.AlgebraicGeometry.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.2
+    (hM : _root_.AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf
+        X.ringCatSheaf.property M) :
+    _root_.AlgebraicGeometry.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property
       ((modulePullback i.toLRSHom.toShHom).obj M) :=
   @Stacks.InvertiblePullback.isInvertible_pullback' _ _ i.toLRSHom.toShHom M hM
 
@@ -176,9 +177,9 @@ theorem isInvertible_modulePullback {X Z : Scheme.{u}} (i : Z ⟶ X)
 09NY is stated in. This is `AlgebraicGeometry.SheafOfModules.isInvertible_unit` with both
 arguments explicit. -/
 theorem isInvertible_unit (X : Scheme.{u}) :
-    _root_.AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
+    _root_.AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
       (SheafOfModules.unit (structureSheafRing X.toRingedSpace)) :=
-  _root_.AlgebraicGeometry.SheafOfModules.isInvertible_unit X.presheaf X.ringCatSheaf.2
+  _root_.AlgebraicGeometry.SheafOfModules.isInvertible_unit X.presheaf X.ringCatSheaf.property
 
 /-! ### Tag 09NY for a trivial module -/
 
@@ -190,7 +191,7 @@ theorem exists_modulePullback_iso_of_isTrivial {X Z : Scheme.{u}} (i : Z ⟶ X)
     (L : SheafOfModules.{u} (structureSheafRing Z.toRingedSpace))
     (e : L ≅ SheafOfModules.unit (structureSheafRing Z.toRingedSpace)) :
     ∃ M : SheafOfModules.{u} (structureSheafRing X.toRingedSpace),
-      _root_.AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 M ∧
+      _root_.AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property M ∧
         Nonempty ((modulePullback i.toLRSHom.toShHom).obj M ≅ L) :=
   ⟨SheafOfModules.unit (structureSheafRing X.toRingedSpace), isInvertible_unit X,
     ⟨RingedSpaceModuleAdjunction.modulePullbackObjUnitIso i.toLRSHom.toShHom ≪≫ e.symm⟩⟩

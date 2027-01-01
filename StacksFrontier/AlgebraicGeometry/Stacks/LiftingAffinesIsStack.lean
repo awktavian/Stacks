@@ -120,13 +120,13 @@ theorem isStack_proj :
       fun τ => ((hsz τ).trans (le_max_left _ _)).trans hle
     obtain ⟨VN, cN, ⟨hVN⟩⟩ := BigFppfOver.exists_isColimit_cofan_of_size_sigma_lt B S hS nN
       ((schemeSize_coproduct_le _ _ hℵ hK hsizeN).trans_lt hμ)
-    have hbase : ∀ τ, Space.IsAffineSpace B S hS (famObj D τ).1.base.obj.left.obj := by
+    have hbase : ∀ τ, Space.IsAffineSpace B S hS (famObj D τ).val.base.obj.left.obj := by
       intro τ
-      have e : (famObj D τ).1.base = N τ := (famObj D τ).2
+      have e : (famObj D τ).val.base = N τ := (famObj D τ).property
       rw [e]
       exact ⟨nN τ, hA τ, ⟨(iN τ).symm⟩⟩
     choose nA iA hnA using fun τ =>
-      exists_ambient_representative (famObj D τ).1 (hbase τ) Y₀ b hb hbs
+      exists_ambient_representative (famObj D τ).val (hbase τ) Y₀ b hb hbs
     have hsizeA : ∀ τ, ((BigFppfOver.toScheme B S hS).obj (nA τ)).size ≤
         (2 : Cardinal.{u}) ^ (2 : Cardinal.{u}) ^ κ :=
       fun τ => (hnA τ).trans (power_le_power_left two_ne_zero

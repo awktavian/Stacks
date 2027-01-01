@@ -403,7 +403,7 @@ theorem exists_frobeniusStageHomMap_eq [CompactSpace X] [QuasiSeparatedSpace X]
     ∃ (k : ℕ) (f : (frobeniusPullbackIter X p hX (n + k)).obj E ⟶
       (frobeniusPullbackIter X p hX (n + k)).obj G),
       frobeniusStageHomMap X p hX n (n + k) f = w := by
-  obtain ⟨N, hN, f, hf⟩ := exists_frobeniusStageModuleHomMap_eq X p hX n E.obj E.2 G.obj
+  obtain ⟨N, hN, f, hf⟩ := exists_frobeniusStageModuleHomMap_eq X p hX n E.obj E.property G.obj
     (hcolim n G.obj) w.hom n
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hN
   refine ⟨k, ObjectProperty.homMk
@@ -439,7 +439,7 @@ theorem agree_of_frobeniusStageHomMap_eq [CompactSpace X] [QuasiSeparatedSpace X
     (frobeniusStageHomMap_hom X p hX n (n + k) f).symm.trans
       ((congrArg (fun q ↦ q.hom) hfg).trans (frobeniusStageHomMap_hom X p hX n (n + l) g))
   obtain ⟨m, m', hmm, hheq⟩ := exists_heq_endoRaise_of_frobeniusStageModuleHomMap_eq X p hX n
-    E.obj E.2 G.obj (hcolim n G.obj) (n + k) (n + l)
+    E.obj E.property G.obj (hcolim n G.obj) (n + k) (n + l)
     (frobeniusPullbackIterHom X p hX (n + k) f)
     (frobeniusPullbackIterHom X p hX (n + l) g) hmod
   refine EndoColim.HomRep.agree_of_heq m m' (by omega) ?_

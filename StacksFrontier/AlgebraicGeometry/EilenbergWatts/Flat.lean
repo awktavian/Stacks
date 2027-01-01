@@ -60,7 +60,7 @@ abbrev FGSub (M : ModuleCat.{u} R) := {N : Submodule R M // N.FG}
 
 /-- The finitely generated submodules of a module are directed: two of them lie in their sum. -/
 instance (M : ModuleCat.{u} R) : IsDirectedOrder (FGSub M) where
-  directed A B := ⟨⟨A.1 ⊔ B.1, A.2.sup B.2⟩, le_sup_left, le_sup_right⟩
+  directed A B := ⟨⟨A.val ⊔ B.val, A.property.sup B.property⟩, le_sup_left, le_sup_right⟩
 
 /-- A module has a finitely generated submodule, namely `⊥`. -/
 instance (M : ModuleCat.{u} R) : Nonempty (FGSub M) := ⟨⟨⊥, Submodule.fg_bot⟩⟩
@@ -71,25 +71,25 @@ instance (M : ModuleCat.{u} R) : IsFiltered (FGSub M) := isFiltered_of_directed_
 /-- The diagram of the finitely generated submodules of `M`, with the inclusions as transition
 maps. -/
 def fgDiagram (M : ModuleCat.{u} R) : FGSub M ⥤ ModuleCat.{u} R where
-  obj N := ModuleCat.of R N.1
+  obj N := ModuleCat.of R N.val
   map h := ModuleCat.ofHom (Submodule.inclusion (leOfHom h))
 
 /-- The cocone on `fgDiagram M` given by the inclusions of the finitely generated submodules. -/
 def fgCocone (M : ModuleCat.{u} R) : Cocone (fgDiagram M) where
   pt := M
-  ι := { app := fun N => ModuleCat.ofHom N.1.subtype
+  ι := { app := fun N => ModuleCat.ofHom N.val.subtype
          naturality _ _ _ := rfl }
 
 /-- The value of a cocone leg on an element does not depend on the finitely generated submodule
 containing it at which the leg is taken. -/
 theorem fgCocone_app_apply_eq {M : ModuleCat.{u} R} (t : Cocone (fgDiagram M)) (B C : FGSub M)
-    (x : M) (hB : x ∈ B.1) (hC : x ∈ C.1) :
+    (x : M) (hB : x ∈ B.val) (hC : x ∈ C.val) :
     (t.ι.app B).hom ⟨x, hB⟩ = (t.ι.app C).hom ⟨x, hC⟩ := by
-  have key : ∀ (P Q : FGSub M) (h : P ≤ Q) (y : M) (hP : y ∈ P.1),
+  have key : ∀ (P Q : FGSub M) (h : P ≤ Q) (y : M) (hP : y ∈ P.val),
       (t.ι.app P).hom ⟨y, hP⟩ = (t.ι.app Q).hom ⟨y, h hP⟩ := fun P Q h y hP =>
-    (congrArg (fun φ => φ.hom (⟨y, hP⟩ : P.1)) (t.w (homOfLE h))).symm
-  rw [key B ⟨B.1 ⊔ C.1, B.2.sup C.2⟩ le_sup_left x hB,
-    key C ⟨B.1 ⊔ C.1, B.2.sup C.2⟩ le_sup_right x hC]
+    (congrArg (fun φ => φ.hom (⟨y, hP⟩ : P.val)) (t.w (homOfLE h))).symm
+  rw [key B ⟨B.val ⊔ C.val, B.property.sup C.property⟩ le_sup_left x hB,
+    key C ⟨B.val ⊔ C.val, B.property.sup C.property⟩ le_sup_right x hC]
 
 /-- The map out of `M` induced by a cocone on its finitely generated submodules: an element is
 sent to the value of the leg at the submodule it generates. -/
@@ -107,19 +107,19 @@ def fgDesc {M : ModuleCat.{u} R} (t : Cocone (fgDiagram M)) : M ⟶ t.pt :=
           (Submodule.fg_span_singleton x).sup (Submodule.fg_span_singleton y)⟩
         rw [fgCocone_app_apply_eq t _ C (x + y) _ (add_mem hx hy),
           fgCocone_app_apply_eq t _ C x _ hx, fgCocone_app_apply_eq t _ C y _ hy]
-        exact map_add (t.ι.app C).hom (⟨x, hx⟩ : C.1) ⟨y, hy⟩
+        exact map_add (t.ι.app C).hom (⟨x, hx⟩ : C.val) ⟨y, hy⟩
       map_smul' := fun r x => by
         have hx : x ∈ R ∙ x := Submodule.mem_span_singleton_self x
         let C : FGSub M := ⟨R ∙ x, Submodule.fg_span_singleton x⟩
         rw [fgCocone_app_apply_eq t _ C (r • x) _ (Submodule.smul_mem _ r hx)]
-        exact map_smul (t.ι.app C).hom r (⟨x, hx⟩ : C.1) }
+        exact map_smul (t.ι.app C).hom r (⟨x, hx⟩ : C.val) }
 
 /-- **A module is the filtered colimit of its finitely generated submodules.** -/
 def fgCoconeIsColimit (M : ModuleCat.{u} R) : IsColimit (fgCocone M) where
   desc t := fgDesc t
   fac t N := by
     ext x
-    exact fgCocone_app_apply_eq t _ N x.1 _ x.2
+    exact fgCocone_app_apply_eq t _ N x.val _ x.property
   uniq _ _ hm := by
     ext x
     exact congrArg (fun φ => φ.hom (⟨x, Submodule.mem_span_singleton_self x⟩ : R ∙ x))
@@ -155,8 +155,8 @@ theorem isIso_wattsMap_of_flat (M : ModuleCat.{u} R) [Module.Flat R M]
   have : Module.IsTorsionFree R M :=
     Submodule.isTorsionFree_iff_torsion_eq_bot.mpr Module.Flat.torsion_eq_bot
   refine isIso_app_of_isColimit (wattsNatTrans F) (fgCoconeIsColimit M) (fun P => ?_)
-  have : Module.Finite R P.1 := Module.Finite.iff_fg.mpr P.2
-  exact isIso_wattsMap_of_finite_isTorsionFree F (ModuleCat.of R P.1)
+  have : Module.Finite R P.val := Module.Finite.iff_fg.mpr P.property
+  exact isIso_wattsMap_of_finite_isTorsionFree F (ModuleCat.of R P.val)
 
 end Flat
 

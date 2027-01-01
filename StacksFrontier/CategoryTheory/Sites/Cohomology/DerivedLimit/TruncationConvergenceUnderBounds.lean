@@ -59,9 +59,9 @@ attribute [local instance] HasDerivedCategory.standard
 by members of `B`. -/
 private theorem exists_covering_in_set_hom {C : Type u} [Category.{u} C]
     {J : GrothendieckTopology C} {B : Set C}
-    (hB : ∀ U : C, ∃ 𝒰 : PreZeroHypercover.{u} U, 𝒰.sieve₀ ∈ J U ∧ ∀ i, B (𝒰.X i))
+    (hB : ∀ U : C, ∃ 𝒰 : PreZeroHypercover.{u} U, 𝒰.sieve₀ ∈ J U ∧ ∀ i, 𝒰.X i ∈ B)
     {V : C} {𝒰 : PreZeroHypercover.{u} V} (h𝒰 : 𝒰.sieve₀ ∈ J V) :
-    ∃ 𝒱 : PreZeroHypercover.{u} V, (𝒱.sieve₀ ∈ J V ∧ ∀ i, B (𝒱.X i)) ∧ Nonempty (𝒱.Hom 𝒰) := by
+    ∃ 𝒱 : PreZeroHypercover.{u} V, (𝒱.sieve₀ ∈ J V ∧ ∀ i, 𝒱.X i ∈ B) ∧ Nonempty (𝒱.Hom 𝒰) := by
   choose F hF using fun i : 𝒰.I₀ => hB (𝒰.X i)
   refine ⟨𝒰.bind F, ⟨?_, ?_⟩, ⟨?_⟩⟩
   · have hbind : Sieve.generate
@@ -92,8 +92,8 @@ theorem isIso_to_isDerivedLimit_truncGETower_of_degreeBound
     (E : DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf S.O)))
     (degreeBound : ℤ → ℤ) (B : Set S.C)
     (basisCover : ∀ U : S.C, ∃ 𝒰 : PreZeroHypercover.{u} U,
-      𝒰.sieve₀ ∈ S.J U ∧ ∀ i, B (𝒰.X i))
-    (vanishing : ∀ (V : S.C), B V → ∀ (p : ℕ) (m : ℤ),
+      𝒰.sieve₀ ∈ S.J U ∧ ∀ i, 𝒰.X i ∈ B)
+    (vanishing : ∀ (V : S.C), V ∈ B → ∀ (p : ℕ) (m : ℤ),
       degreeBound m < (p : ℤ) →
         IsZero (moduleCohomology (Stacks.SheafOfModules.Tensor.ringSheaf S.O) V p
           ((DerivedCategory.homologyFunctor
@@ -135,7 +135,7 @@ theorem isIso_to_isDerivedLimit_truncGETower_of_degreeBound
   rcases hL with ⟨δ, hL⟩
   exact isIso_to_isDerivedLimit_truncationGETower
     (Stacks.SheafOfModules.Tensor.ringSheaf S.O) E B basisCover (fun _ _ => degreeBound)
-    (fun V _ => {𝒰 | 𝒰.sieve₀ ∈ S.J V ∧ ∀ i, B (𝒰.X i)})
+    (fun V _ => {𝒰 | 𝒰.sieve₀ ∈ S.J V ∧ ∀ i, 𝒰.X i ∈ B})
     (by intro V hV 𝒰 h𝒰; exact h𝒰.1)
     (fun _ _ _ h𝒰 => exists_covering_in_set_hom basisCover h𝒰)
     (by intro V hV 𝒰 h𝒰 i p m hm; exact vanishing _ (h𝒰.2 i) p m hm)
@@ -219,8 +219,8 @@ theorem isIso_to_isDerivedLimit_truncGETower_of_cohomology_vanishing
     (E : DerivedCategory (SheafOfModules.{u} O))
     (d : ℤ) (hd : 0 ≤ d) (B : Set C)
     (hB : ∀ U : C, ∃ 𝒰 : PreZeroHypercover.{u} U,
-      𝒰.sieve₀ ∈ J U ∧ ∀ i, B (𝒰.X i))
-    (hvan : ∀ (V : C), B V → ∀ (p : ℕ), d < (p : ℤ) → ∀ (q : ℤ), q < 0 →
+      𝒰.sieve₀ ∈ J U ∧ ∀ i, 𝒰.X i ∈ B)
+    (hvan : ∀ (V : C), V ∈ B → ∀ (p : ℕ), d < (p : ℤ) → ∀ (q : ℤ), q < 0 →
       IsZero (moduleCohomology O V p
         ((DerivedCategory.homologyFunctor (SheafOfModules.{u} O) q).obj E)))
     (L : DerivedCategory (SheafOfModules.{u} O))
@@ -250,7 +250,7 @@ theorem isIso_to_isDerivedLimit_truncGETower_of_cohomology_vanishing
   rcases hL with ⟨δ, hL⟩
   exact isIso_to_isDerivedLimit_truncationGETower
     O E B hB (fun _ _ m => d + max 0 m)
-    (fun V _ => {𝒰 | 𝒰.sieve₀ ∈ J V ∧ ∀ i, B (𝒰.X i)})
+    (fun V _ => {𝒰 | 𝒰.sieve₀ ∈ J V ∧ ∀ i, 𝒰.X i ∈ B})
     (by intro V hV 𝒰 h𝒰; exact h𝒰.1)
     (fun _ _ _ h𝒰 => exists_covering_in_set_hom hB h𝒰)
     (by intro V hV 𝒰 h𝒰 i p m hm; exact hvan _ (h𝒰.2 i) p (by omega) _ (by omega))

@@ -55,22 +55,22 @@ theorem realization_evaluation_faithful
   intro x y m n hmn
   apply (RG.evaluationArrowEquiv T x y).injective
   apply Subtype.ext
-  set a := (RG.evaluationArrowEquiv T x y m).1
-  set b := (RG.evaluationArrowEquiv T x y n).1
-  have hm := congrArg (fun k => (RH.evaluationArrowEquiv T _ _ k).1) hmn
+  set a := (RG.evaluationArrowEquiv T x y m).val
+  set b := (RG.evaluationArrowEquiv T x y n).val
+  have hm := congrArg (fun k => (RH.evaluationArrowEquiv T _ _ k).val) hmn
   simp only [Deformation.GroupoidInFunctors.Hom.evaluation_map_arrow] at hm
   have esrc : ∀ c : RG.arrows.obj T, eA c ≫ G.source = eO (RG.source.app T c) := fun c =>
     (yonedaSchemePointEquiv_map C hS hRG hUG G.source T c).symm
   have etgt : ∀ c : RG.arrows.obj T, eA c ≫ G.target = eO (RG.target.app T c) := fun c =>
     (yonedaSchemePointEquiv_map C hS hRG hUG G.target T c).symm
   let mk : (x ⟶ y) → G.EvaluationHom (eO x) (eO y) := fun k =>
-    ⟨eA (RG.evaluationArrowEquiv T x y k).1,
-      (esrc _).trans (congrArg eO (RG.evaluationArrowEquiv T x y k).2.1),
-      (etgt _).trans (congrArg eO (RG.evaluationArrowEquiv T x y k).2.2)⟩
+    ⟨eA (RG.evaluationArrowEquiv T x y k).val,
+      (esrc _).trans (congrArg eO (RG.evaluationArrowEquiv T x y k).property.1),
+      (etgt _).trans (congrArg eO (RG.evaluationArrowEquiv T x y k).property.2)⟩
   have himg : (φ.evaluation ((siteToOver C hS).obj T.unop)).map (X := eO x) (Y := eO y) (mk m) =
       (φ.evaluation ((siteToOver C hS).obj T.unop)).map (X := eO x) (Y := eO y) (mk n) := by
     apply EvaluationHom.ext
-    show eA a ≫ φ.mapArrows = eA b ≫ φ.mapArrows
+    change eA a ≫ φ.mapArrows = eA b ≫ φ.mapArrows
     rw [← yonedaSchemePointEquiv_map C hS hRG hRH φ.mapArrows T a,
       ← yonedaSchemePointEquiv_map C hS hRG hRH φ.mapArrows T b]
     exact congrArg (yonedaSchemePointEquiv C hS hRH T) hm
@@ -91,11 +91,11 @@ theorem realization_evaluation_full
   let eAH := yonedaSchemePointEquiv C hS hRH T
   constructor
   intro x y m'
-  set a' := (RH.evaluationArrowEquiv T _ _ m').1 with ha'
+  set a' := (RH.evaluationArrowEquiv T _ _ m').val with ha'
   have hsa' : RH.source.app T a' = ψ.toGroupoidHom.mapObjects.app T x :=
-    (RH.evaluationArrowEquiv T _ _ m').2.1
+    (RH.evaluationArrowEquiv T _ _ m').property.1
   have hta' : RH.target.app T a' = ψ.toGroupoidHom.mapObjects.app T y :=
-    (RH.evaluationArrowEquiv T _ _ m').2.2
+    (RH.evaluationArrowEquiv T _ _ m').property.2
   have hobj : ∀ z, eOH (ψ.toGroupoidHom.mapObjects.app T z) = eO z ≫ φ.mapObjects := fun z =>
     yonedaSchemePointEquiv_map C hS hUG hUH φ.mapObjects T z
   let m₀ : H.EvaluationHom (eO x ≫ φ.mapObjects) (eO y ≫ φ.mapObjects) :=

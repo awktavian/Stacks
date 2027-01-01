@@ -61,6 +61,10 @@ All names are in the namespace `AlgebraicGeometry.BigEtaleSpaceSite`.
 * [Stacks Project, Tag 0DFX](https://stacks.math.columbia.edu/tag/0DFX)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -268,17 +272,16 @@ instance wEqualsLocallyBijective_commRingCat_spacesEtale (Y : T.Spaces) :
   inferInstance
 
 /-- Sheafification of abelian presheaves on the spaces-étale site inverts exactly the locally
-bijective maps. -/
-instance wEqualsLocallyBijective_addCommGrpCat_spacesEtale (Y : T.Spaces) :
+bijective maps.
+
+Not an instance: instance search finds this through Mathlib's plus construction
+(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover` and
+the generic `WEqualsLocallyBijective` instance), so that the abelian structures built on it have one
+elaborated form; use it by name only where a term is wanted. -/
+theorem wEqualsLocallyBijective_addCommGrpCat_spacesEtale (Y : T.Spaces) :
     (Space.SpacesEtale.topology T.fppfSite S T.fppf_mem Y).WEqualsLocallyBijective
       AddCommGrpCat.{u + 1} :=
   inferInstance
-
-/-- Sheaves of `ℤ/nℤ`-modules on the spaces-étale site form an abelian category. -/
-instance abelian_zmodModules_spacesEtale (Y : T.Spaces) (n : ℕ) :
-    Abelian (SheafOfModules.{u + 1}
-      (zmodRingSheaf.{u + 1} (Space.SpacesEtale.topology T.fppfSite S T.fppf_mem Y) n)) :=
-  Stacks.Cohomology.SiteModules.moduleSheavesAbelian.{u + 1, u + 1, u + 1, 0} _
 
 /-- Sheaves of `ℤ/nℤ`-modules on the spaces-étale site have enough injectives. -/
 instance enoughInjectives_zmodModules_spacesEtale (Y : T.Spaces) (n : ℕ) :
@@ -452,7 +455,7 @@ theorem isIso_spacesEtaleDerivedBaseChange_app_smallEtalePushforward_toSheaf
   have sqfh : IsPullback (pullback.fst h g') (pullback.snd h g' ≫ f') (h ≫ f) g :=
     sqh.paste_vert sq
   have hhf : Space.IsProper T.fppfSite S T.fppf_mem (h ≫ f).hom :=
-    Space.isProper_comp T.fppfSite S T.fppf_mem Z.2 Y.2 X.2 h.hom f.hom hh hf
+    Space.isProper_comp T.fppfSite S T.fppf_mem Z.property Y.property X.property h.hom f.hom hh hf
   have := isIso_spacesEtaleAbelianBaseChange T h g' _ _ sqh
     (Space.isIso_spacesToposBaseChangeSquare_of_isProper_of_properBaseChange T.fppfSite S T.fppf_mem
       h0A3U h hh g' _ _ sqh)
@@ -540,7 +543,10 @@ theorem exists_mono_smallEtalePushforward_toSheaf_injective {Y : T.Spaces}
   have := mono_smallEtaleAbelianAdjunction_unit_app_of_isSurjective T h hs A
   have : PreservesLimitsOfSize.{0, 0} (smallEtalePushforward T h) :=
     (smallEtaleAbelianAdjunction T h).rightAdjoint_preservesLimits
-  infer_instance
+  have hc : PreservesLimit (cospan i₀ i₀) (smallEtalePushforward T h) :=
+    (PreservesLimitsOfSize.preservesLimitsOfShape (J := WalkingCospan)).preservesLimit
+  have : Mono ((smallEtalePushforward T h).map i₀) := preserves_mono_of_preservesLimit _ i₀
+  exact mono_comp _ _
 
 /-- **The base change map of `f` is invertible at every sheaf killed by a positive integer `n`**,
 given a proper surjection `h : h_Z ⟶ Y` for which cohomology commutes with base change, as it
@@ -780,11 +786,12 @@ theorem cohomologyCommutesWithBaseChange_of_isProper_toAffine
     (hf : Space.IsProper T.fppfSite S T.fppf_mem f.hom) :
     CohomologyCommutesWithBaseChange T f := by
   obtain ⟨Z, ρ, hρp, hρs⟩ := Space.exists_properSurjective_schemeCover_of_isProper_toAffine
-    T.fppfSite S T.fppf_mem V hV Y.2 f.hom hf
+    T.fppfSite S T.fppf_mem V hV Y.property f.hom hf
   let h : Space.yonedaSpace T.fppfSite S T.fppf_mem Z ⟶ Y := ObjectProperty.homMk ρ
   have hhf : Space.IsProper T.fppfSite S T.fppf_mem (h ≫ f).hom :=
-    Space.isProper_comp T.fppfSite S T.fppf_mem (Space.yonedaSpace T.fppfSite S T.fppf_mem Z).2
-      Y.2 (Space.yonedaSpace T.fppfSite S T.fppf_mem V).2 h.hom f.hom hρp hf
+    Space.isProper_comp T.fppfSite S T.fppf_mem (Space.yonedaSpace T.fppfSite S T.fppf_mem
+        Z).property
+      Y.property (Space.yonedaSpace T.fppfSite S T.fppf_mem V).property h.hom f.hom hρp hf
   have hch := cohomologyCommutesWithBaseChange_of_yonedaSpace T h0A3U hrep h hρp
   have hchf := cohomologyCommutesWithBaseChange_of_yonedaSpace T h0A3U hrep (h ≫ f) hhf
   intro X' Y' g g' f' sq F hF

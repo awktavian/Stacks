@@ -89,9 +89,9 @@ local instance (priority := high) hasColimitsOfShape_discrete_presheafOfModules 
   PresheafOfModules.hasColimitsOfShape R.obj (Discrete K)
 
 local instance (priority := high) hasCoproducts_sheafOfModules :
-    HasCoproducts.{w} (SheafOfModules.{w} R) := fun K =>
+    HasCoproducts.{w} (SheafOfModules.{w} R) := ⟨fun K =>
   SheafOfModules.instHasColimitsOfShapeOfPresheafOfModulesObjFunctorOppositeRingCatIsSheaf R
-    (Discrete K)
+    (Discrete K)⟩
 
 /-- `j_{U!} O_U`. -/
 abbrev extensionByZeroUnit (U : C) : SheafOfModules.{w} R :=

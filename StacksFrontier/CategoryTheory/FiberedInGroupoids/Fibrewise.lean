@@ -172,7 +172,7 @@ private theorem full_forall_fiber_of_full (p : S ⥤ C) (p' : S' ⥤ C) (G : S �
   intro a b t
   obtain ⟨s, hs⟩ := G.map_surjective (Fiber.fiberInclusion.map t)
   have : p.IsHomLift (𝟙 U) s := by
-    refine IsHomLift.of_fac' p (𝟙 U) s a.2 b.2 ?_
+    refine IsHomLift.of_fac' p (𝟙 U) s a.property b.property ?_
     rw [map_eq_of_comp_eq p p' G hG s, hs,
       IsHomLift.fac' p' (𝟙 U) (Fiber.fiberInclusion.map t)]
     simp

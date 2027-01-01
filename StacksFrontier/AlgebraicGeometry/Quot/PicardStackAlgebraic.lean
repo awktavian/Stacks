@@ -49,6 +49,9 @@ both.
 * [Stacks Project, Tag 09DS](https://stacks.math.columbia.edu/tag/09DS)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory
@@ -61,9 +64,10 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- The `𝒪`-module homomorphisms between two modules on an algebraic space form a `u`-small
 type: the small étale site is essentially small. -/
-theorem small_modules_hom (X : AlgebraicSpaces B S hS) (M N : Modules.{u, u} B S hS X.1 X.2) :
+theorem small_modules_hom (X : AlgebraicSpaces B S hS) (M N : Modules.{u, u} B S hS X.obj
+    X.property) :
     Small.{u} (M ⟶ N) :=
-  (isGrothendieckAbelian_modules B S hS X.1 X.2).locallySmall.hom_small M N
+  (isGrothendieckAbelian_modules B S hS X.obj X.property).locallySmall.hom_small M N
 
 /-- A type injecting into a sigma type of small types over a small base is small. -/
 private theorem small_of_injective_sigma {α T : Type*} {G : T → Type*} [Small.{u} T]

@@ -22,6 +22,12 @@ the image of an étale `V ⟶ X`, i.e. `(U, V ⟶ X)` is an elementary distingui
   `Z`, restriction to `V` is an isomorphism on morphisms out of the structure sheaf.
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.isGrothendieckAbelian_smallEtaleRingedToposModules
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -31,8 +37,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance] etaleModulePullback_additive preservesFiniteLimits_etaleModulePullback
   preservesFiniteColimits_etaleModulePullback
@@ -42,17 +46,17 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 section Square
 
 variable {W : AlgebraicSpaces B S hS} {Ve : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.1} {fV : Ve ⟶ W.1}
-  (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
+  {Uo : Subfunctor W.obj} {fV : Ve ⟶ W.obj}
+  (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
 
 include hsq in
 /-- If `A` is supported on the complement `Z` of the open member `U` of the square, then so is
 `A ⊗^L N` for every `N`: on `U` the restriction of `A ⊗^L N` is `A|_U ⊗^L N|_U`, which vanishes
 with `A|_U`. -/
 theorem cohomologySupportedOn_smallEtaleDerivedTensor_of_left
-    (A N : DerivedCategory (Modules.{u, u} B S hS W.1 W.2))
-    (hA : CohomologySupportedOn B S hS W.1 W.2 (edsComplementPoints B S hS Uo) A) :
-    CohomologySupportedOn B S hS W.1 W.2 (edsComplementPoints B S hS Uo)
+    (A N : DerivedCategory (Modules.{u, u} B S hS W.obj W.property))
+    (hA : CohomologySupportedOn B S hS W.obj W.property (edsComplementPoints B S hS Uo) A) :
+    CohomologySupportedOn B S hS W.obj W.property (edsComplementPoints B S hS Uo)
       (((smallEtaleDerivedTensor B S hS W).obj A).obj N) := by
   let j := edsOpenHom B S hS hsq
   have hj := isEtale_edsOpenHom B S hS hsq
@@ -78,7 +82,7 @@ theorem cohomologySupportedOn_smallEtaleDerivedTensor_of_left
   by_contra hxZ
   obtain ⟨y, rfl⟩ : x ∈ Set.range (pointsMap B S hS Uo.toFunctor Uo.ι) := not_not.mp hxZ
   have hH : IsZero ((etaleModulePullback.{u, u} B S hS j hj).obj
-      ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS W.1 W.2) i).obj
+      ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS W.obj W.property) i).obj
         (((smallEtaleDerivedTensor B S hS W).obj A).obj N))) :=
     (Functor.map_isZero (DerivedCategory.homologyFunctor _ i) hB).of_iso
       (((etaleModulePullback.{u, u} B S hS j hj).mapDerivedCategoryHomologyIso i).app _).symm
@@ -89,7 +93,7 @@ theorem cohomologySupportedOn_smallEtaleDerivedTensor_of_left
 /-- Étale restriction preserves `D_QCoh`. -/
 theorem qcohDerived_etaleModulePullback_mapDerivedCategory {V : AlgebraicSpaces B S hS}
     (g : V ⟶ W) (hg : IsEtale B S hS g.hom)
-    (A : DerivedCategory (Modules.{u, u} B S hS W.1 W.2)) (hA : QcohDerived B S hS W A) :
+    (A : DerivedCategory (Modules.{u, u} B S hS W.obj W.property)) (hA : QcohDerived B S hS W A) :
     QcohDerived B S hS V ((etaleModulePullback.{u, u} B S hS g hg).mapDerivedCategory.obj A) :=
   fun n => SheafOfModules.IsQuasicoherentOnSite.of_iso
     (((etaleModulePullback.{u, u} B S hS g hg).mapDerivedCategoryHomologyIso n).app A).symm
@@ -99,8 +103,8 @@ theorem qcohDerived_etaleModulePullback_mapDerivedCategory {V : AlgebraicSpaces 
 supported on the complement of the open member**, read through `Lj^* ≅ j^*` and `Lj^*𝒪 ≅ 𝒪`:
 `Hom(𝒪_W, E) ⟶ Hom(𝒪_V, Lj^*E)`, `g ↦ (Lj^*𝒪 ≅ 𝒪)⁻¹ ≫ Lj^* g`. -/
 theorem bijective_unitHom_smallEtaleDerivedModulePullback_edsEtaleHom
-    (E : DerivedCategory (Modules.{u, u} B S hS W.1 W.2))
-    (hE : CohomologySupportedOn B S hS W.1 W.2 (edsComplementPoints B S hS Uo) E) :
+    (E : DerivedCategory (Modules.{u, u} B S hS W.obj W.property))
+    (hE : CohomologySupportedOn B S hS W.obj W.property (edsComplementPoints B S hS Uo) E) :
     Function.Bijective (fun g : structureDerived W ⟶ E =>
       (smallEtaleDerivedPullbackUnitIso B S hS (edsEtaleHom B S hS hsq)).inv ≫
         (smallEtaleDerivedModulePullback B S hS (edsEtaleHom B S hS hsq)).map g) := by
@@ -215,7 +219,7 @@ theorem isIso_unitHomProjectionFormulaEdsEtale_app
 /-- If `A` is supported on the complement of the open member of the square, then restriction
 `Hom(𝒪_W, A ⊗^L Lf^*M) ⟶ Hom(𝒪_V, Lj^*A ⊗^L L(j ≫ f)^*M)` is an isomorphism for every `M`. -/
 theorem isIso_unitHomRestrictProjectionEdsEtale_app
-    (hA : CohomologySupportedOn B S hS W.1 W.2 (edsComplementPoints B S hS Uo) A)
+    (hA : CohomologySupportedOn B S hS W.obj W.property (edsComplementPoints B S hS Uo) A)
     (M : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y))) :
     IsIso ((unitHomRestrictProjectionEdsEtale B S hS hsq f A).app M) := by
   have : IsIso ((Functor.whiskerLeft (smallEtaleDerivedModulePullback B S hS f ⋙

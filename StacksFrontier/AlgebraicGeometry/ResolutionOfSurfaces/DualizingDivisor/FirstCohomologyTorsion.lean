@@ -56,8 +56,8 @@ theorem topologicalKrullDim_fiber_le_zero (hdim : ringKrullDim A = 2) {X : Schem
   let U : (Spec (.of A)).Opens := V.puncturedSpectrumOpen
   have : IsIso (f ∣_ U) := V.isIso_morphismRestrict_puncturedSpectrumOpen
   have hmem : ∀ a : f ⁻¹' {y}, (a : X) ∈ f ⁻¹ᵁ U := fun a => by
-    show f a ∈ ({IsLocalRing.closedPoint A}ᶜ : Set (Spec (.of A)))
-    rw [show f a = y from a.2]
+    change f a ∈ ({IsLocalRing.closedPoint A}ᶜ : Set (Spec (.of A)))
+    rw [show f a = y from a.property]
     exact hy
   have : Subsingleton (f ⁻¹' {y}) := by
     refine ⟨fun a b => Subtype.ext ?_⟩
@@ -65,7 +65,7 @@ theorem topologicalKrullDim_fiber_le_zero (hdim : ringKrullDim A = 2) {X : Schem
     let b' : (f ⁻¹ᵁ U).toScheme := ⟨b, hmem b⟩
     have h : a' = b' := (f ∣_ U).isOpenEmbedding.injective (Subtype.ext (by
       rw [morphismRestrict_base_coe, morphismRestrict_base_coe]
-      exact (show f a = y from a.2).trans (show f b = y from b.2).symm))
+      exact (show f a = y from a.property).trans (show f b = y from b.property).symm))
     exact congrArg (fun z : f ⁻¹ᵁ U => (z : X)) h
   have : Subsingleton (f.fiber y) := (f.fiberHomeo y).injective.subsingleton
   simpa using topologicalKrullDim_zero_of_discreteTopology (f.fiber y)
@@ -115,7 +115,7 @@ theorem exists_smul_eq_zero_sections_rightDerivedPlus (hdim : ringKrullDim A = 2
   obtain ⟨c, hc⟩ := IsLocalizedModule.exists_of_eq
     (S := (hU.primeIdealOf ⟨y, hyU⟩).asIdeal.primeCompl) hgerm
   refine ⟨(Scheme.ΓSpecIso (.of A)).hom c, ?_, ?_⟩
-  · have hcp : (c : Γ(Spec (.of A), ⊤)) ∉ (hU.primeIdealOf ⟨y, hyU⟩).asIdeal := c.2
+  · have hcp : (c : Γ(Spec (.of A), ⊤)) ∉ (hU.primeIdealOf ⟨y, hyU⟩).asIdeal := c.property
     rwa [← mem_basicOpen_iff_notMem_primeIdealOf hU, basicOpen_eq_of_affine'] at hcp
   · rw [Iso.hom_inv_id_apply]
     rwa [smul_zero] at hc

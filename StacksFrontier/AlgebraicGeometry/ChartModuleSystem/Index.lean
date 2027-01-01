@@ -88,20 +88,20 @@ namespace Scheme.AffineChartIndex
 noncomputable def affineOpens (X : Scheme.{u}) : X.AffineChartIndex where
   ι := X.affineOpens
   V := id
-  Refines V' V := X.IsBasicOpenOf V.1 V'.1
+  Refines V' V := X.IsBasicOpenOf V.val V'.val
   exists_eq_basicOpen h := h
-  refines_refl V := IsBasicOpenOf.refl V.1
-  refines_trans {_ _ c} h' h := IsBasicOpenOf.trans c.2 h h'
+  refines_refl V := IsBasicOpenOf.refl V.val
+  refines_trans {_ _ c} h' h := IsBasicOpenOf.trans c.property h h'
   exists_mem x := by
     obtain ⟨V, hV, hxV, -⟩ := Opens.isBasis_iff_nbhd.mp (isBasis_affineOpens X) (Opens.mem_top x)
     exact ⟨⟨V, hV⟩, hxV⟩
   exists_refines_le {V} _ hy _ hyW := by
-    obtain ⟨W', hW', hyW', hW'W⟩ := IsBasicOpenOf.exists_mem_le V.2 hy hyW
-    exact ⟨⟨W', hW'.isAffineOpen V.2⟩, hW', hyW', hW'W⟩
+    obtain ⟨W', hW', hyW', hW'W⟩ := IsBasicOpenOf.exists_mem_le V.property hy hyW
+    exact ⟨⟨W', hW'.isAffineOpen V.property⟩, hW', hyW', hW'W⟩
   exists_refines_refines {V₁ V₂} _ hy₁ hy₂ := by
     obtain ⟨W', h₁, h₂, hyW', -⟩ :=
-      IsBasicOpenOf.exists_common V₁.2 V₂.2 hy₁ hy₂ (Opens.mem_top _)
-    exact ⟨⟨W', h₁.isAffineOpen V₁.2⟩, h₁, h₂, hyW'⟩
+      IsBasicOpenOf.exists_common V₁.property V₂.property hy₁ hy₂ (Opens.mem_top _)
+    exact ⟨⟨W', h₁.isAffineOpen V₁.property⟩, h₁, h₂, hyW'⟩
 
 variable {Y : Scheme.{u}} (f : Y ⟶ X)
 
@@ -109,13 +109,14 @@ variable {Y : Scheme.{u}} (f : Y ⟶ X)
 affine opens `U ⊆ X` and `V ⊆ Y` with `V ≤ f⁻¹ U`; its open is `V`, and a pair refines another
 when both of its components are basic opens of the other's. -/
 noncomputable def ofHom : Y.AffineChartIndex where
-  ι := {p : X.affineOpens × Y.affineOpens // p.2.1 ≤ f ⁻¹ᵁ p.1.1}
-  V p := p.1.2
-  Refines p' p := X.IsBasicOpenOf p.1.1.1 p'.1.1.1 ∧ Y.IsBasicOpenOf p.1.2.1 p'.1.2.1
+  ι := {p : X.affineOpens × Y.affineOpens // p.2.val ≤ f ⁻¹ᵁ p.1.val}
+  V p := p.val.2
+  Refines p' p := X.IsBasicOpenOf p.val.1.val p'.val.1.val ∧
+      Y.IsBasicOpenOf p.val.2.val p'.val.2.val
   exists_eq_basicOpen h := h.2
   refines_refl p := ⟨IsBasicOpenOf.refl _, IsBasicOpenOf.refl _⟩
   refines_trans {_ _ p} h' h :=
-    ⟨IsBasicOpenOf.trans p.1.1.2 h.1 h'.1, IsBasicOpenOf.trans p.1.2.2 h.2 h'.2⟩
+    ⟨IsBasicOpenOf.trans p.val.1.property h.1 h'.1, IsBasicOpenOf.trans p.val.2.property h.2 h'.2⟩
   exists_mem y := by
     obtain ⟨U, hU, hyU, -⟩ :=
       Opens.isBasis_iff_nbhd.mp (isBasis_affineOpens X) (Opens.mem_top (f y))
@@ -123,15 +124,18 @@ noncomputable def ofHom : Y.AffineChartIndex where
       Opens.isBasis_iff_nbhd.mp (isBasis_affineOpens Y) (show y ∈ f ⁻¹ᵁ U from hyU)
     exact ⟨⟨(⟨U, hU⟩, ⟨V, hV⟩), hVU⟩, hyV⟩
   exists_refines_le {p} _ hy _ hyW := by
-    obtain ⟨W', hW', hyW', hW'W⟩ := IsBasicOpenOf.exists_mem_le p.1.2.2 hy hyW
-    exact ⟨⟨(p.1.1, ⟨W', hW'.isAffineOpen p.1.2.2⟩), hW'.le.trans p.2⟩,
+    obtain ⟨W', hW', hyW', hW'W⟩ := IsBasicOpenOf.exists_mem_le p.val.2.property hy hyW
+    exact ⟨⟨(p.val.1, ⟨W', hW'.isAffineOpen p.val.2.property⟩), hW'.le.trans p.property⟩,
       ⟨IsBasicOpenOf.refl _, hW'⟩, hyW', hW'W⟩
   exists_refines_refines {p₁ p₂} y hy₁ hy₂ := by
-    obtain ⟨U', hU'₁, hU'₂, hyU', -⟩ := IsBasicOpenOf.exists_common p₁.1.1.2 p₂.1.1.2
-      (p₁.2 hy₁) (p₂.2 hy₂) (Opens.mem_top (f y))
-    obtain ⟨V', hV'₁, hV'₂, hyV', hV'U'⟩ := IsBasicOpenOf.exists_common p₁.1.2.2 p₂.1.2.2
+    obtain ⟨U', hU'₁, hU'₂, hyU', -⟩ :=
+        IsBasicOpenOf.exists_common p₁.val.1.property p₂.val.1.property
+      (p₁.property hy₁) (p₂.property hy₂) (Opens.mem_top (f y))
+    obtain ⟨V', hV'₁, hV'₂, hyV', hV'U'⟩ :=
+        IsBasicOpenOf.exists_common p₁.val.2.property p₂.val.2.property
       hy₁ hy₂ (show y ∈ f ⁻¹ᵁ U' from hyU')
-    exact ⟨⟨(⟨U', hU'₁.isAffineOpen p₁.1.1.2⟩, ⟨V', hV'₁.isAffineOpen p₁.1.2.2⟩), hV'U'⟩,
+    exact ⟨⟨(⟨U', hU'₁.isAffineOpen p₁.val.1.property⟩,
+        ⟨V', hV'₁.isAffineOpen p₁.val.2.property⟩), hV'U'⟩,
       ⟨hU'₁, hV'₁⟩, ⟨hU'₂, hV'₂⟩, hyV'⟩
 
 end Scheme.AffineChartIndex

@@ -70,12 +70,12 @@ def FamilyFibreDifferencesRationallyEquivalentToZero : Prop :=
   ∀ {J : Type u} (W : J → (projectiveLineProduct f).IdealSheafData),
     (∀ j, IsIntegral (W j).subscheme) →
     (∀ j, ∀ ξ : genericPoints (W j).subscheme,
-      relativeDimension C.dimensionFunction (familyBase f (W j)) ξ.1 = k + 1) →
+      relativeDimension C.dimensionFunction (familyBase f (W j)) ξ.val = k + 1) →
     (∀ j, ¬ Set.range (W j).subschemeι ⊆ Set.range (zeroSection f)) →
     (∀ j, ¬ Set.range (W j).subschemeι ⊆ Set.range (infinitySection f)) →
     LocallyFinite (fun j ↦ ((W j).support : Set (projectiveLineProduct f))) →
     ∃ α : CycleGroup C f k, IsRationallyEquivalentToZero C f k α ∧
-      ∀ x : X, α.1 x = familyFibreDifferenceCoefficient C f k W x
+      ∀ x : X, α.val x = familyFibreDifferenceCoefficient C f k W x
 
 /-- The claim in the proof of Stacks Tag 02S5: the difference of the cycles of the two fibres of
 `Z` is, coefficientwise, the difference of the cycles of the two fibres of a locally finite
@@ -85,13 +85,13 @@ def FibreCycleComponentDecomposition (Z : (projectiveLineProduct f).IdealSheafDa
   ∃ (J : Type u) (W : J → (projectiveLineProduct f).IdealSheafData),
     (∀ j, IsIntegral (W j).subscheme) ∧
     (∀ j, ∀ ξ : genericPoints (W j).subscheme,
-      relativeDimension C.dimensionFunction (familyBase f (W j)) ξ.1 = k + 1) ∧
+      relativeDimension C.dimensionFunction (familyBase f (W j)) ξ.val = k + 1) ∧
     (∀ j, ¬ Set.range (W j).subschemeι ⊆ Set.range (zeroSection f)) ∧
     (∀ j, ¬ Set.range (W j).subschemeι ⊆ Set.range (infinitySection f)) ∧
     LocallyFinite (fun j ↦ ((W j).support : Set (projectiveLineProduct f))) ∧
     ∀ x : X,
-      (cycleAssociatedToClosedSubscheme C f (zeroFiber f Z).subschemeι k).1 x -
-          (cycleAssociatedToClosedSubscheme C f (infinityFiber f Z).subschemeι k).1 x =
+      (cycleAssociatedToClosedSubscheme C f (zeroFiber f Z).subschemeι k).val x -
+          (cycleAssociatedToClosedSubscheme C f (infinityFiber f Z).subschemeι k).val x =
         familyFibreDifferenceCoefficient C f k W x
 
 /-- The claim in the proof of Stacks Tag 02S5, as an implication from that tag's hypotheses: for
@@ -118,7 +118,7 @@ contained in neither distinguished section decomposes over the one-member family
 theorem fibreCycleComponentDecomposition_of_isIntegral
     (Z : (projectiveLineProduct f).IdealSheafData) (hZ : IsIntegral Z.subscheme)
     (hDim : ∀ ξ : genericPoints Z.subscheme,
-      relativeDimension C.dimensionFunction (familyBase f Z) ξ.1 = k + 1)
+      relativeDimension C.dimensionFunction (familyBase f Z) ξ.val = k + 1)
     (h₀ : ¬ Set.range Z.subschemeι ⊆ Set.range (zeroSection f))
     (hInf : ¬ Set.range Z.subschemeι ⊆ Set.range (infinitySection f)) :
     FibreCycleComponentDecomposition C f k Z := by
@@ -131,8 +131,8 @@ different from `k`. -/
 private theorem fibre_cycles_sub_apply_eq_zero_of_relativeDimension_ne
     (Z : (projectiveLineProduct f).IdealSheafData) {x : X}
     (hx : relativeDimension C.dimensionFunction f x ≠ k) :
-    (cycleAssociatedToClosedSubscheme C f (zeroFiber f Z).subschemeι k).1 x -
-      (cycleAssociatedToClosedSubscheme C f (infinityFiber f Z).subschemeι k).1 x = 0 := by
+    (cycleAssociatedToClosedSubscheme C f (zeroFiber f Z).subschemeι k).val x -
+      (cycleAssociatedToClosedSubscheme C f (infinityFiber f Z).subschemeι k).val x = 0 := by
   rw [cycleAssociatedToClosedSubscheme_apply_eq_zero_of_relativeDimension_ne C f
       (zeroFiber f Z).subschemeι k hx,
     cycleAssociatedToClosedSubscheme_apply_eq_zero_of_relativeDimension_ne C f
@@ -145,13 +145,13 @@ theorem fibreCycleComponentDecomposition_of_apply_of_relativeDimension_eq
     {J : Type u} (W : J → (projectiveLineProduct f).IdealSheafData)
     (hInt : ∀ j, IsIntegral (W j).subscheme)
     (hDim : ∀ j, ∀ ξ : genericPoints (W j).subscheme,
-      relativeDimension C.dimensionFunction (familyBase f (W j)) ξ.1 = k + 1)
+      relativeDimension C.dimensionFunction (familyBase f (W j)) ξ.val = k + 1)
     (h₀ : ∀ j, ¬ Set.range (W j).subschemeι ⊆ Set.range (zeroSection f))
     (hInf : ∀ j, ¬ Set.range (W j).subschemeι ⊆ Set.range (infinitySection f))
     (hLoc : LocallyFinite (fun j ↦ ((W j).support : Set (projectiveLineProduct f))))
     (hpt : ∀ x : X, relativeDimension C.dimensionFunction f x = k →
-      (cycleAssociatedToClosedSubscheme C f (zeroFiber f Z).subschemeι k).1 x -
-          (cycleAssociatedToClosedSubscheme C f (infinityFiber f Z).subschemeι k).1 x =
+      (cycleAssociatedToClosedSubscheme C f (zeroFiber f Z).subschemeι k).val x -
+          (cycleAssociatedToClosedSubscheme C f (infinityFiber f Z).subschemeι k).val x =
         familyFibreDifferenceCoefficient C f k W x) :
     FibreCycleComponentDecomposition C f k Z := by
   refine ⟨J, W, hInt, hDim, h₀, hInf, hLoc, fun x ↦ ?_⟩
@@ -188,7 +188,7 @@ are rationally equivalent. -/
 theorem cycleAssociatedToFibres_rationallyEquivalent_of_isIntegral
     (Z : (projectiveLineProduct f).IdealSheafData) (hZ : IsIntegral Z.subscheme)
     (hDim : ∀ ξ : genericPoints Z.subscheme,
-      relativeDimension C.dimensionFunction (familyBase f Z) ξ.1 = k + 1)
+      relativeDimension C.dimensionFunction (familyBase f Z) ξ.val = k + 1)
     (h₀ : ¬ Set.range Z.subschemeι ⊆ Set.range (zeroSection f))
     (hInf : ¬ Set.range Z.subschemeι ⊆ Set.range (infinitySection f))
     (h02S4 : FamilyFibreDifferencesRationallyEquivalentToZero C f k) :

@@ -154,9 +154,9 @@ specialized to the containment locus, not a reduction of it; see the module docs
 theorem mem_nhds_relativeAssassinContainmentLocus_of_specializes_subset
     {X : AlgebraicSpaces B S hS} (V : BigFppfOver B S hS)
     (f : X ⟶ schemeSpace V) (hf : IsFinitePresentation B S hS f.hom)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite)
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : F.IsQuasicoherentOnSite)
     (hFfp : SheafOfModules.IsFinitePresentationOnSite F)
-    (U : Subfunctor X.1) (hU : IsOpenSubspace B S hS U)
+    (U : Subfunctor X.obj) (hU : IsOpenSubspace B S hS U)
     (hUqc : IsQuasiCompact B S hS (U.ι ≫ f.hom))
     (v : (BigFppfOver.toScheme B S hS).obj V)
     (hspec : {v' : (BigFppfOver.toScheme B S hS).obj V | v' ⤳ v} ⊆
@@ -176,9 +176,9 @@ of the dévissage's shrinking step are the same statement. -/
 theorem mem_nhds_relativeAssassinContainmentLocus_iff_specializes_subset
     {X : AlgebraicSpaces B S hS} (V : BigFppfOver B S hS)
     (f : X ⟶ schemeSpace V) (hf : IsFinitePresentation B S hS f.hom)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite)
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : F.IsQuasicoherentOnSite)
     (hFfp : SheafOfModules.IsFinitePresentationOnSite F)
-    (U : Subfunctor X.1) (hU : IsOpenSubspace B S hS U)
+    (U : Subfunctor X.obj) (hU : IsOpenSubspace B S hS U)
     (hUqc : IsQuasiCompact B S hS (U.ι ≫ f.hom))
     (v : (BigFppfOver.toScheme B S hS).obj V) :
     relativeAssassinContainmentLocus B S hS V f F
@@ -199,9 +199,9 @@ condition. The same remark applies: `hspec` is equivalent to the conclusion. -/
 theorem exists_isOpen_forall_relativeWeaklyAssociatedPoints_mem_of_specializes_subset
     {X : AlgebraicSpaces B S hS} (V : BigFppfOver B S hS)
     (f : X ⟶ schemeSpace V) (hf : IsFinitePresentation B S hS f.hom)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite)
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : F.IsQuasicoherentOnSite)
     (hFfp : SheafOfModules.IsFinitePresentationOnSite F)
-    (U : Subfunctor X.1) (hU : IsOpenSubspace B S hS U)
+    (U : Subfunctor X.obj) (hU : IsOpenSubspace B S hS U)
     (hUqc : IsQuasiCompact B S hS (U.ι ≫ f.hom))
     (v : (BigFppfOver.toScheme B S hS).obj V)
     (hspec : {v' : (BigFppfOver.toScheme B S hS).obj V | v' ⤳ v} ⊆
@@ -209,7 +209,7 @@ theorem exists_isOpen_forall_relativeWeaklyAssociatedPoints_mem_of_specializes_s
         (Set.range (pointsMap B S hS U.toFunctor U.ι))) :
     ∃ W : Set ((BigFppfOver.toScheme B S hS).obj V), IsOpen W ∧ v ∈ W ∧
       ∀ w ∈ W, ∀ x ∈ relativeWeaklyAssociatedPoints B S hS f F,
-        schemeSpacePointToScheme B S hS V (pointsMap B S hS X.1 f.hom x) = w →
+        schemeSpacePointToScheme B S hS V (pointsMap B S hS X.obj f.hom x) = w →
           x ∈ Set.range (pointsMap B S hS U.toFunctor U.ι) := by
   obtain ⟨W, hWsub, hWopen, hvW⟩ := mem_nhds_iff.1
     (mem_nhds_relativeAssassinContainmentLocus_of_specializes_subset B S hS V f hf F hF hFfp
@@ -230,12 +230,12 @@ namespace, which is a containment of images in `|X|`. -/
 theorem image_pointsMap_subset_range_of_subset_range_of_isPullback
     {X XZ X'Z U' : AlgebraicSpaces B S hS} {pZ : XZ ⟶ X} {u : U' ⟶ X}
     {gZ : X'Z ⟶ XZ} {rZ : X'Z ⟶ U'}
-    (sq' : IsPullback gZ.hom rZ.hom pZ.hom u.hom) (E : Set (points B S hS XZ.1))
-    (hE : E ⊆ Set.range (pointsMap B S hS X'Z.1 gZ.hom)) :
-    pointsMap B S hS XZ.1 pZ.hom '' E ⊆ Set.range (pointsMap B S hS U'.1 u.hom) := by
+    (sq' : IsPullback gZ.hom rZ.hom pZ.hom u.hom) (E : Set (points B S hS XZ.obj))
+    (hE : E ⊆ Set.range (pointsMap B S hS X'Z.obj gZ.hom)) :
+    pointsMap B S hS XZ.obj pZ.hom '' E ⊆ Set.range (pointsMap B S hS U'.obj u.hom) := by
   rintro _ ⟨ξ, hξ, rfl⟩
   obtain ⟨w, rfl⟩ := hE hξ
-  exact ⟨pointsMap B S hS X'Z.1 rZ.hom w, (pointsMap_apply_comm B S hS sq'.w w).symm⟩
+  exact ⟨pointsMap B S hS X'Z.obj rZ.hom w, (pointsMap_apply_comm B S hS sq'.w w).symm⟩
 
 /-- **The shrinking step of the dévissage, with the containment assumed over
 `Spec 𝒪_{V, v}`.** In the situation of Stacks 0CVV, suppose that on the base change of `X` along
@@ -270,16 +270,16 @@ must come from instead. -/
 theorem mem_nhds_relativeAssassinContainmentLocus_of_specStalkBaseChange_image_subset
     {X : AlgebraicSpaces B S hS} (V : BigFppfOver B S hS)
     (f : X ⟶ schemeSpace V) (hf : IsFinitePresentation B S hS f.hom)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite)
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : F.IsQuasicoherentOnSite)
     (hFfp : SheafOfModules.IsFinitePresentationOnSite F)
-    (U : Subfunctor X.1) (hU : IsOpenSubspace B S hS U)
+    (U : Subfunctor X.obj) (hU : IsOpenSubspace B S hS U)
     (hUqc : IsQuasiCompact B S hS (U.ι ≫ f.hom))
     (v : (BigFppfOver.toScheme B S hS).obj V)
     {XZ : AlgebraicSpaces B S hS} {pZ : XZ ⟶ X}
     {qZ : XZ ⟶ schemeSpace (BigFppfOver.specStalk B S hS V v)}
     (sq : IsPullback pZ.hom qZ.hom f.hom
       (schemeSpaceMap (BigFppfOver.specStalkTo B S hS V v)).hom)
-    (hcapture : pointsMap B S hS XZ.1 pZ.hom ''
+    (hcapture : pointsMap B S hS XZ.obj pZ.hom ''
         relativeWeaklyAssociatedPoints B S hS qZ ((modulePullback B S hS pZ).obj F) ⊆
       Set.range (pointsMap B S hS U.toFunctor U.ι)) :
     relativeAssassinContainmentLocus B S hS V f F
@@ -290,9 +290,9 @@ theorem mem_nhds_relativeAssassinContainmentLocus_of_specStalkBaseChange_image_s
   -- A point specializing to `v` lies in the image of `Spec 𝒪_{V, v} ⟶ V`.
   obtain ⟨t, ht⟩ := BigFppfOver.exists_pointsMap_specStalkTo_eq B S hS V v hv'
   -- The chosen point of `Spec 𝒪_{V, v}` lies over the image of `x`.
-  have hty : pointsMap B S hS (schemeSpace (BigFppfOver.specStalk B S hS V v)).1
+  have hty : pointsMap B S hS (schemeSpace (BigFppfOver.specStalk B S hS V v)).obj
         (schemeSpaceMap (BigFppfOver.specStalkTo B S hS V v)).hom t =
-      pointsMap B S hS X.1 f.hom x :=
+      pointsMap B S hS X.obj f.hom x :=
     injective_pointsToScheme B S hS V (ht.trans hxv'.symm)
   -- Part (2) of Stacks 0CV2 lifts `x` to the relative weak assassin of the base change.
   obtain ⟨ξ, hξ, hξp, -⟩ :=
@@ -315,15 +315,15 @@ this makes the base-change containment **equivalent** to the conclusion — see
 `mem_nhds_relativeAssassinContainmentLocus_iff_specStalkBaseChange_image_subset` below. -/
 theorem specStalkBaseChange_image_subset_of_mem_nhds
     {X : AlgebraicSpaces B S hS} (V : BigFppfOver B S hS)
-    (f : X ⟶ schemeSpace V) (F : Modules.{u, u} B S hS X.1 X.2)
-    (U : Subfunctor X.1) (v : (BigFppfOver.toScheme B S hS).obj V)
+    (f : X ⟶ schemeSpace V) (F : Modules.{u, u} B S hS X.obj X.property)
+    (U : Subfunctor X.obj) (v : (BigFppfOver.toScheme B S hS).obj V)
     {XZ : AlgebraicSpaces B S hS} {pZ : XZ ⟶ X}
     {qZ : XZ ⟶ schemeSpace (BigFppfOver.specStalk B S hS V v)}
     (sq : IsPullback pZ.hom qZ.hom f.hom
       (schemeSpaceMap (BigFppfOver.specStalkTo B S hS V v)).hom)
     (hnhds : relativeAssassinContainmentLocus B S hS V f F
       (Set.range (pointsMap B S hS U.toFunctor U.ι)) ∈ 𝓝 v) :
-    pointsMap B S hS XZ.1 pZ.hom ''
+    pointsMap B S hS XZ.obj pZ.hom ''
         relativeWeaklyAssociatedPoints B S hS qZ ((modulePullback B S hS pZ).obj F) ⊆
       Set.range (pointsMap B S hS U.toFunctor U.ι) := by
   rintro _ ⟨ξ, hξ, rfl⟩
@@ -332,7 +332,7 @@ theorem specStalkBaseChange_image_subset_of_mem_nhds
   -- Hence it specializes to `v`, so the neighbourhood contains it.
   refine specializes_subset_of_mem_nhds hnhds
     (show schemeSpacePointToScheme B S hS V
-        (pointsMap B S hS X.1 f.hom (pointsMap B S hS XZ.1 pZ.hom ξ)) ⤳ v from ?_)
+        (pointsMap B S hS X.obj f.hom (pointsMap B S hS XZ.obj pZ.hom ξ)) ⤳ v from ?_)
     _ (isRelativeWeaklyAssociatedPoint_of_baseChange B S hS sq F hξ) rfl
   rw [himg]
   exact BigFppfOver.specializes_pointsToScheme_pointsMap_specStalkTo B S hS V v _
@@ -358,9 +358,9 @@ containment of the fibre over the closed point — none of which is a containmen
 theorem mem_nhds_relativeAssassinContainmentLocus_iff_specStalkBaseChange_image_subset
     {X : AlgebraicSpaces B S hS} (V : BigFppfOver B S hS)
     (f : X ⟶ schemeSpace V) (hf : IsFinitePresentation B S hS f.hom)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite)
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : F.IsQuasicoherentOnSite)
     (hFfp : SheafOfModules.IsFinitePresentationOnSite F)
-    (U : Subfunctor X.1) (hU : IsOpenSubspace B S hS U)
+    (U : Subfunctor X.obj) (hU : IsOpenSubspace B S hS U)
     (hUqc : IsQuasiCompact B S hS (U.ι ≫ f.hom))
     (v : (BigFppfOver.toScheme B S hS).obj V)
     {XZ : AlgebraicSpaces B S hS} {pZ : XZ ⟶ X}
@@ -369,7 +369,7 @@ theorem mem_nhds_relativeAssassinContainmentLocus_iff_specStalkBaseChange_image_
       (schemeSpaceMap (BigFppfOver.specStalkTo B S hS V v)).hom) :
     relativeAssassinContainmentLocus B S hS V f F
         (Set.range (pointsMap B S hS U.toFunctor U.ι)) ∈ 𝓝 v ↔
-      pointsMap B S hS XZ.1 pZ.hom ''
+      pointsMap B S hS XZ.obj pZ.hom ''
           relativeWeaklyAssociatedPoints B S hS qZ ((modulePullback B S hS pZ).obj F) ⊆
         Set.range (pointsMap B S hS U.toFunctor U.ι) :=
   ⟨specStalkBaseChange_image_subset_of_mem_nhds B S hS V f F U v sq,

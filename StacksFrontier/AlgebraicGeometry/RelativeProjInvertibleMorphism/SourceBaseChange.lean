@@ -210,7 +210,7 @@ theorem mem_coveringOpen_iff_exists_epi (x : X) :
   refine ⟨fun hx => ?_, fun ⟨V, k, hk, hx, h⟩ => (clauseTwo ψ hk V).1 hx⟩
   obtain ⟨p, hp⟩ := (toGradedPowerMap ψ).exists_mem_openOfPositiveSection_of_mem_coveringOpen hx
   exact ⟨_, p.deg + 1, Nat.succ_pos _, hp, epi_pullback_app_of_preimage_eq_top ψ _ p
-    (top_unique fun y _ => y.2)⟩
+    (top_unique fun y _ => y.property)⟩
 
 /-- **`U(q^*ψ) = q^{-1}(U(ψ))`.** -/
 theorem coveringOpen_pullback :
@@ -417,8 +417,8 @@ theorem exists_powIso_affineDatum (V : S.Opens) (n : ℕ) :
         = ((toGradedPowerMap (ψ.pullback q)).affineDatum V).toFun n a := by
   have hc : partMap q V ≫ (f ⁻¹ᵁ V).ι = ((q ≫ f) ⁻¹ᵁ V).ι ≫ q := Scheme.Hom.resLE_comp_ι _ _
   have h₁ : ⊤ ≤ (partMap q V ≫ (f ⁻¹ᵁ V).ι) ⁻¹ᵁ (f ⁻¹ᵁ V) := by
-    rw [hc]; exact fun x _ => x.2
-  have h₂ : ⊤ ≤ (((q ≫ f) ⁻¹ᵁ V).ι ≫ q) ⁻¹ᵁ (f ⁻¹ᵁ V) := fun x _ => x.2
+    rw [hc]; exact fun x _ => x.property
+  have h₂ : ⊤ ≤ (((q ≫ f) ⁻¹ᵁ V).ι ≫ q) ⁻¹ᵁ (f ⁻¹ᵁ V) := fun x _ => x.property
   obtain ⟨E, hE⟩ := exists_iso_unitReading (natTensorPow L n : X.Modules) hc
     (pullRestrictTransport L (f ⁻¹ᵁ V) (partMap q V) n)
     (restrictPullTransport q L (f ⁻¹ᵁ V) n) (f ⁻¹ᵁ V) h₁ h₂
@@ -453,24 +453,24 @@ theorem coveringOpenPullback_globalMorphism :
       = (toGradedPowerMap (ψ.pullback q)).globalMorphism (relativeProj A) := by
   refine (toGradedPowerMap (ψ.pullback q)).eq_globalMorphism_of_clauseThree (relativeProj A)
     fun V => ?_
-  have hΦ := fun n => (exists_powIso_affineDatum ψ q V.1 n).choose_spec
+  have hΦ := fun n => (exists_powIso_affineDatum ψ q V.val n).choose_spec
   have hcov := ProjChartFullGraded.GradedSections.coveringOpen_eq_of_powIso
-    (((toGradedPowerMap ψ).affineDatum V.1).pullback (partMap q V.1))
-    ((toGradedPowerMap (ψ.pullback q)).affineDatum V.1)
-    (fun n => (exists_powIso_affineDatum ψ q V.1 n).choose) hΦ
+    (((toGradedPowerMap ψ).affineDatum V.val).pullback (partMap q V.val))
+    ((toGradedPowerMap (ψ.pullback q)).affineDatum V.val)
+    (fun n => (exists_powIso_affineDatum ψ q V.val n).choose) hΦ
   have hgl := ProjChartFullGraded.GradedSections.homOfLE_glued_eq_of_powIso
-    (((toGradedPowerMap ψ).affineDatum V.1).pullback (partMap q V.1))
-    ((toGradedPowerMap (ψ.pullback q)).affineDatum V.1)
-    (fun n => (exists_powIso_affineDatum ψ q V.1 n).choose) hΦ
-  have hres := ProjChartGradedPullback.resLE_glued (partMap q V.1) _
-    ((toGradedPowerMap ψ).affineDatum V.1)
-    (((toGradedPowerMap ψ).affineDatum V.1).pullback (partMap q V.1)) (fun _ _ => rfl)
-  have hle := ProjChartGradedPullback.coveringOpen_le_preimage (partMap q V.1) _
-    ((toGradedPowerMap ψ).affineDatum V.1)
-    (((toGradedPowerMap ψ).affineDatum V.1).pullback (partMap q V.1)) (fun _ _ => rfl)
+    (((toGradedPowerMap ψ).affineDatum V.val).pullback (partMap q V.val))
+    ((toGradedPowerMap (ψ.pullback q)).affineDatum V.val)
+    (fun n => (exists_powIso_affineDatum ψ q V.val n).choose) hΦ
+  have hres := ProjChartGradedPullback.resLE_glued (partMap q V.val) _
+    ((toGradedPowerMap ψ).affineDatum V.val)
+    (((toGradedPowerMap ψ).affineDatum V.val).pullback (partMap q V.val)) (fun _ _ => rfl)
+  have hle := ProjChartGradedPullback.coveringOpen_le_preimage (partMap q V.val) _
+    ((toGradedPowerMap ψ).affineDatum V.val)
+    (((toGradedPowerMap ψ).affineDatum V.val).pullback (partMap q V.val)) (fun _ _ => rfl)
   have hinc : (toGradedPowerMap (ψ.pullback q)).affineDatumInclusion V ≫ coveringOpenPullback ψ q
-      = ((q ≫ f) ⁻¹ᵁ V.1).toScheme.homOfLE (le_of_eq hcov)
-        ≫ (partMap q V.1).resLE _ _ hle
+      = ((q ≫ f) ⁻¹ᵁ V.val).toScheme.homOfLE (le_of_eq hcov)
+        ≫ (partMap q V.val).resLE _ _ hle
         ≫ (toGradedPowerMap ψ).affineDatumInclusion V := by
     rw [← cancel_mono (toGradedPowerMap ψ).coveringOpen.ι]
     simp only [Category.assoc, coveringOpenPullback_ι,
@@ -478,21 +478,21 @@ theorem coveringOpenPullback_globalMorphism :
     rw [reassoc_of% (toGradedPowerMap (ψ.pullback q)).affineDatumInclusion_ι V,
       Scheme.Hom.resLE_comp_ι_assoc, Scheme.homOfLE_ι_assoc]
     exact congrArg (fun g => _ ≫ g) (Scheme.Hom.resLE_comp_ι q (le_rfl :
-      (q ≫ f) ⁻¹ᵁ V.1 ≤ q ⁻¹ᵁ (f ⁻¹ᵁ V.1))).symm
+      (q ≫ f) ⁻¹ᵁ V.val ≤ q ⁻¹ᵁ (f ⁻¹ᵁ V.val))).symm
   calc (toGradedPowerMap (ψ.pullback q)).affineDatumInclusion V ≫ coveringOpenPullback ψ q ≫
         (toGradedPowerMap ψ).globalMorphism (relativeProj A)
-      = (((q ≫ f) ⁻¹ᵁ V.1).toScheme.homOfLE (le_of_eq hcov)
-        ≫ (partMap q V.1).resLE _ _ hle)
+      = (((q ≫ f) ⁻¹ᵁ V.val).toScheme.homOfLE (le_of_eq hcov)
+        ≫ (partMap q V.val).resLE _ _ hle)
         ≫ (toGradedPowerMap ψ).affineDatumInclusion V
         ≫ (toGradedPowerMap ψ).globalMorphism (relativeProj A) := by
         rw [← Category.assoc, hinc]; simp only [Category.assoc]
-    _ = (((q ≫ f) ⁻¹ᵁ V.1).toScheme.homOfLE (le_of_eq hcov)
-        ≫ ((partMap q V.1).resLE _ _ hle ≫ ((toGradedPowerMap ψ).affineDatum V.1).glued))
-        ≫ (relativeProj A).chart V.1 V.2 := by
+    _ = (((q ≫ f) ⁻¹ᵁ V.val).toScheme.homOfLE (le_of_eq hcov)
+        ≫ ((partMap q V.val).resLE _ _ hle ≫ ((toGradedPowerMap ψ).affineDatum V.val).glued))
+        ≫ (relativeProj A).chart V.val V.property := by
         rw [(toGradedPowerMap ψ).affineDatumInclusion_globalMorphism (relativeProj A) V]
         simp only [Category.assoc]
-    _ = ((toGradedPowerMap (ψ.pullback q)).affineDatum V.1).glued
-          ≫ (relativeProj A).chart V.1 V.2 := by rw [hres, hgl]
+    _ = ((toGradedPowerMap (ψ.pullback q)).affineDatum V.val).glued
+          ≫ (relativeProj A).chart V.val V.property := by rw [hres, hgl]
 
 /-- **Clause (2) of [Stacks, Tag 01O9] for an arbitrary morphism of schemes `q : W ⟶ X`.**  If
 `(q^*ψ)_k : (f ∘ q)^*𝒜_k ⟶ (q^*ℒ)^{⊗ k}` is surjective for some `k ≥ 1`, then `q` lands in

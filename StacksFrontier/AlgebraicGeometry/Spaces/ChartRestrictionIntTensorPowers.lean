@@ -99,12 +99,12 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : Algebra
 /-- **The restriction to an étale chart of an isomorphism of `𝒪_X`-modules.**  Restriction to
 the scheme of a chart is the functor `AlgebraicGeometry.Space.restrictToChartSchemeFunctor`, by
 `AlgebraicGeometry.Space.restrictToChart_eq_restrictToChartScheme`. -/
-noncomputable def chartRestrictionSchemeModuleMapIso (A : SmallEtale B S hS X.1)
-    {F G : Modules.{u, u} B S hS X.1 X.2} (e : F ≅ G) :
+noncomputable def chartRestrictionSchemeModuleMapIso (A : SmallEtale B S hS X.obj)
+    {F G : Modules.{u, u} B S hS X.obj X.property} (e : F ≅ G) :
     chartRestrictionSchemeModule B S hS X F A ≅ chartRestrictionSchemeModule B S hS X G A :=
-  eqToIso (restrictToChart_eq_restrictToChartScheme B S hS X.2 F A) ≪≫
-    (restrictToChartSchemeFunctor B S hS X.1 X.2 A).mapIso e ≪≫
-    eqToIso (restrictToChart_eq_restrictToChartScheme B S hS X.2 G A).symm
+  eqToIso (restrictToChart_eq_restrictToChartScheme B S hS X.property F A) ≪≫
+    (restrictToChartSchemeFunctor B S hS X.obj X.property A).mapIso e ≪≫
+    eqToIso (restrictToChart_eq_restrictToChartScheme B S hS X.property G A).symm
 
 section Monoidality
 
@@ -115,43 +115,47 @@ tensor product of the restrictions**, with both tensor products written in the
 `Stacks.SheafOfModules.Tensor.sheafTensor` spelling, which needs no monoidal instance to state.
 This is `AlgebraicGeometry.Space.restrictToChartTensorIso` with its source read through
 `AlgebraicGeometry.Space.modulesTensorObjIso`. -/
-noncomputable def chartRestrictionSchemeModuleSheafTensorIso (A : SmallEtale B S hS X.1)
-    (F G : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite] [G.IsQuasicoherentOnSite] :
+noncomputable def chartRestrictionSchemeModuleSheafTensorIso (A : SmallEtale B S hS X.obj)
+    (F G : Modules.{u, u} B S hS X.obj
+        X.property) [F.IsQuasicoherentOnSite] [G.IsQuasicoherentOnSite] :
     chartRestrictionSchemeModule B S hS X
         (((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-          (structureSheaf B S hS X.1 X.2)).obj F).obj G) A ≅
+          (structureSheaf B S hS X.obj X.property)).obj F).obj G) A ≅
       ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
         ⟨(chartScheme A).toRingedSpace.presheaf, (chartScheme A).toRingedSpace.IsSheaf⟩).obj
           (chartRestrictionSchemeModule B S hS X F A)).obj
           (chartRestrictionSchemeModule B S hS X G A) :=
   chartRestrictionSchemeModuleMapIso B S hS X A
-      (modulesTensorObjIso B S hS X.1 X.2 F G).symm ≪≫
+      (modulesTensorObjIso B S hS X.obj X.property F G).symm ≪≫
     restrictToChartTensorIso B S hS X A F G
 
 end Monoidality
 
 section IntegerPowers
 
-variable (L : Modules.{u, u} B S hS X.1 X.2) [IsInvertibleModule X L]
+variable (L : Modules.{u, u} B S hS X.obj X.property) [IsInvertibleModule X L]
 
 /-- **The integer tensor powers of an invertible `𝒪_X`-module on an algebraic space**, Stacks
 01CU at the structure sheaf of the small étale site of `X`. -/
-noncomputable abbrev intTensorPowModule (k : ℤ) : Modules.{u, u} B S hS X.1 X.2 :=
-  AlgebraicGeometry.SheafOfModules.tensorPow (structureSheaf B S hS X.1 X.2).obj
-    (structureRingPresheaf_isSheaf B S hS X.1 X.2) L k
+noncomputable abbrev intTensorPowModule (k : ℤ) : Modules.{u, u} B S hS X.obj X.property :=
+  AlgebraicGeometry.SheafOfModules.tensorPow (structureSheaf B S hS X.obj X.property).obj
+    (structureRingPresheaf_isSheaf B S hS X.obj X.property) L k
 
 /-- **Every integer tensor power of an invertible `𝒪_X`-module is quasi-coherent**, the negative
 ones included. -/
-instance isQuasicoherentOnSite_intTensorPowModule (k : ℤ) :
+theorem isQuasicoherentOnSite_intTensorPowModule (k : ℤ) :
     (intTensorPowModule B S hS X L k).IsQuasicoherentOnSite :=
   isQuasicoherentOnSite_of_isInvertible B S hS X _
     (AlgebraicGeometry.SheafOfModules.isInvertible_tensorPow
-      (structureSheaf B S hS X.1 X.2).obj (structureRingPresheaf_isSheaf B S hS X.1 X.2) L k)
+      (structureSheaf B S hS X.obj X.property).obj
+          (structureRingPresheaf_isSheaf B S hS X.obj X.property) L k)
+
+attribute [local instance] AlgebraicGeometry.Space.isQuasicoherentOnSite_intTensorPowModule
 
 /-- **The addition law for the restrictions of the integer tensor powers**: the tensor product of
 the restrictions of `L^{⊗ a}` and `L^{⊗ b}` is the restriction of `L^{⊗ (a + b)}`.  Monoidality of
 the restriction composed with the addition law of Stacks 01CU on `X`. -/
-noncomputable def chartRestrictionSchemeModuleIntTensorPowAddIso (A : SmallEtale B S hS X.1)
+noncomputable def chartRestrictionSchemeModuleIntTensorPowAddIso (A : SmallEtale B S hS X.obj)
     (a b : ℤ) :
     ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
         ⟨(chartScheme A).toRingedSpace.presheaf, (chartScheme A).toRingedSpace.IsSheaf⟩).obj
@@ -162,23 +166,25 @@ noncomputable def chartRestrictionSchemeModuleIntTensorPowAddIso (A : SmallEtale
       (intTensorPowModule B S hS X L b)).symm ≪≫
     chartRestrictionSchemeModuleMapIso B S hS X A
       (AlgebraicGeometry.SheafOfModules.tensorPowAddIsoSheaf
-        (structureSheaf B S hS X.1 X.2).obj (structureRingPresheaf_isSheaf B S hS X.1 X.2) L a b)
+        (structureSheaf B S hS X.obj X.property).obj
+            (structureRingPresheaf_isSheaf B S hS X.obj X.property) L a b)
 
 /-- **The restriction of the zeroth tensor power is the structure sheaf of the chart's scheme.**
 -/
-noncomputable def chartRestrictionSchemeModuleIntTensorPowZeroIso (A : SmallEtale B S hS X.1) :
+noncomputable def chartRestrictionSchemeModuleIntTensorPowZeroIso (A : SmallEtale B S hS X.obj) :
     chartRestrictionSchemeModule B S hS X (intTensorPowModule B S hS X L 0) A ≅
       SheafOfModules.unit (chartScheme A).ringCatSheaf :=
   chartRestrictionSchemeModuleMapIso B S hS X A
-      (AlgebraicGeometry.SheafOfModules.tensorPowZeroIso (structureSheaf B S hS X.1 X.2).obj
-        (structureRingPresheaf_isSheaf B S hS X.1 X.2) L) ≪≫
-    eqToIso (restrictToChart_eq_restrictToChartScheme B S hS X.2 _ A) ≪≫
-    restrictToChartSchemeUnitIso B S hS X.1 X.2 A
+      (AlgebraicGeometry.SheafOfModules.tensorPowZeroIso
+          (structureSheaf B S hS X.obj X.property).obj
+        (structureRingPresheaf_isSheaf B S hS X.obj X.property) L) ≪≫
+    eqToIso (restrictToChart_eq_restrictToChartScheme B S hS X.property _ A) ≪≫
+    restrictToChartSchemeUnitIso B S hS X.obj X.property A
 
 /-- **The pairing of the restrictions of two tensor powers of opposite exponents**:
 `(L^{⊗ a})|_V ⊗ (L^{⊗ b})|_V ≅ 𝒪_V` when `a + b = 0`.  This is the restriction of the pairing
 `L^{⊗ a} ⊗ L^{⊗ b} ≅ 𝒪_X` of Stacks 01CU on `X`. -/
-noncomputable def chartRestrictionSchemeModuleIntTensorPowPairingIso (A : SmallEtale B S hS X.1)
+noncomputable def chartRestrictionSchemeModuleIntTensorPowPairingIso (A : SmallEtale B S hS X.obj)
     (a b : ℤ) (hab : a + b = 0) :
     ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
         ⟨(chartScheme A).toRingedSpace.presheaf, (chartScheme A).toRingedSpace.IsSheaf⟩).obj
@@ -192,7 +198,7 @@ noncomputable def chartRestrictionSchemeModuleIntTensorPowPairingIso (A : SmallE
 
 /-- **The restriction to an étale chart of an invertible `𝒪_X`-module is invertible**, in the
 sense of Stacks 01CS. -/
-instance isInvertibleModule_chartRestrictionSchemeModule (A : SmallEtale B S hS X.1) :
+instance isInvertibleModule_chartRestrictionSchemeModule (A : SmallEtale B S hS X.obj) :
     Stacks.Ample.IsInvertibleModule (chartScheme A)
       (chartRestrictionSchemeModule B S hS X L A) := by
   let _ : MonoidalCategory ((chartScheme A).Modules) :=
@@ -210,8 +216,8 @@ instance isInvertibleModule_chartRestrictionSchemeModule (A : SmallEtale B S hS 
   let e : chartRestrictionSchemeModule B S hS X (intTensorPowModule B S hS X L 1) A ≅
       chartRestrictionSchemeModule B S hS X L A :=
     chartRestrictionSchemeModuleMapIso B S hS X A
-      (AlgebraicGeometry.SheafOfModules.tensorPowOneIso (structureSheaf B S hS X.1 X.2).obj
-        (structureRingPresheaf_isSheaf B S hS X.1 X.2) L)
+      (AlgebraicGeometry.SheafOfModules.tensorPowOneIso (structureSheaf B S hS X.obj X.property).obj
+        (structureRingPresheaf_isSheaf B S hS X.obj X.property) L)
   let h : MonoidalCategory.HasInverse (chartRestrictionSchemeModule B S hS X L A) :=
     { inv := chartRestrictionSchemeModule B S hS X (intTensorPowModule B S hS X L (-1)) A
       isoLeft := whiskerRightIso e.symm _ ≪≫ tI _ _ ≪≫
@@ -226,13 +232,13 @@ instance isInvertibleModule_chartRestrictionSchemeModule (A : SmallEtale B S hS 
 
 /-- **The restriction of the first tensor power is the restriction of `L`,** read as the first
 tensor power of the restriction. -/
-noncomputable def chartRestrictionSchemeModuleIntTensorPowOneIso (A : SmallEtale B S hS X.1) :
+noncomputable def chartRestrictionSchemeModuleIntTensorPowOneIso (A : SmallEtale B S hS X.obj) :
     chartRestrictionSchemeModule B S hS X (intTensorPowModule B S hS X L 1) A ≅
       Stacks.Ample.tensorPowModule (chartScheme A)
         (chartRestrictionSchemeModule B S hS X L A) 1 :=
   chartRestrictionSchemeModuleMapIso B S hS X A
-      (AlgebraicGeometry.SheafOfModules.tensorPowOneIso (structureSheaf B S hS X.1 X.2).obj
-        (structureRingPresheaf_isSheaf B S hS X.1 X.2) L) ≪≫
+      (AlgebraicGeometry.SheafOfModules.tensorPowOneIso (structureSheaf B S hS X.obj X.property).obj
+        (structureRingPresheaf_isSheaf B S hS X.obj X.property) L) ≪≫
     (Stacks.Ample.tensorPowModuleOneIso (chartScheme A)
       (chartRestrictionSchemeModule B S hS X L A)).symm
 
@@ -240,7 +246,7 @@ noncomputable def chartRestrictionSchemeModuleIntTensorPowOneIso (A : SmallEtale
 `n`-th tensor power of the restriction**, for a natural number `n`.  Induction on `n` out of the
 addition law `AlgebraicGeometry.Space.chartRestrictionSchemeModuleIntTensorPowAddIso` on the
 chart and `Stacks.Ample.tensorPowModuleAddIso` on the chart's scheme. -/
-noncomputable def chartRestrictionSchemeModuleIntTensorPowIsoOfNat (A : SmallEtale B S hS X.1) :
+noncomputable def chartRestrictionSchemeModuleIntTensorPowIsoOfNat (A : SmallEtale B S hS X.obj) :
     ∀ n : ℕ, chartRestrictionSchemeModule B S hS X (intTensorPowModule B S hS X L (n : ℤ)) A ≅
       Stacks.Ample.tensorPowModule (chartScheme A)
         (chartRestrictionSchemeModule B S hS X L A) (n : ℤ)
@@ -272,7 +278,7 @@ are both tensor inverses of `(L|_V)^{⊗ -k}`: the first because the restriction
 pairings `L^{⊗ k} ⊗ L^{⊗ -k} ≅ 𝒪_X` of Stacks 01CU to pairings on the chart, and `(L^{⊗ -k})|_V`
 is `(L|_V)^{⊗ -k}` by the nonnegative case; the second by Stacks 01CU on the chart's scheme.
 Tensor inverses are unique up to isomorphism. -/
-noncomputable def chartRestrictionSchemeModuleIntTensorPowIsoOfNeg (A : SmallEtale B S hS X.1)
+noncomputable def chartRestrictionSchemeModuleIntTensorPowIsoOfNeg (A : SmallEtale B S hS X.obj)
     (k : ℤ) (m : ℕ) (hm : -k = (m : ℤ)) :
     chartRestrictionSchemeModule B S hS X (intTensorPowModule B S hS X L k) A ≅
       Stacks.Ample.tensorPowModule (chartScheme A)
@@ -332,7 +338,7 @@ noncomputable def chartRestrictionSchemeModuleIntTensorPowIsoOfNeg (A : SmallEta
 of `AlgebraicGeometry.Space.chartRestrictionSchemeModuleNatTensorPowIso`; in nonnegative degree
 it is an induction on the exponent, and in negative degree it is the uniqueness of tensor
 inverses. -/
-noncomputable def chartRestrictionSchemeModuleIntTensorPowIso (A : SmallEtale B S hS X.1) :
+noncomputable def chartRestrictionSchemeModuleIntTensorPowIso (A : SmallEtale B S hS X.obj) :
     ∀ k : ℤ, chartRestrictionSchemeModule B S hS X (intTensorPowModule B S hS X L k) A ≅
       Stacks.Ample.tensorPowModule (chartScheme A)
         (chartRestrictionSchemeModule B S hS X L A) k
@@ -343,11 +349,12 @@ noncomputable def chartRestrictionSchemeModuleIntTensorPowIso (A : SmallEtale B 
 /-- **The restriction to an étale chart of a twist `ℱ ⊗ L^{⊗ k}` of a quasi-coherent module, for
 every integer `k`**, is the corresponding twist of the restriction of `ℱ` by the `k`-th power of
 `L|_V`. -/
-noncomputable def chartRestrictionSchemeModuleTensorIntTensorPowIso (A : SmallEtale B S hS X.1)
-    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite] (k : ℤ) :
+noncomputable def chartRestrictionSchemeModuleTensorIntTensorPowIso (A : SmallEtale B S hS X.obj)
+    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite] (k : ℤ) :
     chartRestrictionSchemeModule B S hS X
         (((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-          (structureSheaf B S hS X.1 X.2)).obj F).obj (intTensorPowModule B S hS X L k)) A ≅
+          (structureSheaf B S hS X.obj X.property)).obj F).obj
+              (intTensorPowModule B S hS X L k)) A ≅
       ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
         ⟨(chartScheme A).toRingedSpace.presheaf, (chartScheme A).toRingedSpace.IsSheaf⟩).obj
           (chartRestrictionSchemeModule B S hS X F A)).obj

@@ -82,25 +82,27 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- **`M` is free of rank `n` on the étale chart `V`**: the restriction of `M` to the slice of the
 small étale site at `V` is a coproduct of `n` copies of the structure sheaf of that slice. -/
-def IsFreeOfRankOn (M : Modules.{u, u} B S hS Y.1 Y.2)
-    (V : (smallEtaleRingedSite B S hS Y.1 Y.2).C) (n : ℕ) : Prop :=
+def IsFreeOfRankOn (M : Modules.{u, u} B S hS Y.obj Y.property)
+    (V : (smallEtaleRingedSite B S hS Y.obj Y.property).C) (n : ℕ) : Prop :=
   ∃ ι : ∀ _ : Fin n, SheafOfModules.unit
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O).over V) ⟶
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS Y.obj Y.property).O).over V) ⟶
         M.over V,
     Nonempty (IsColimit (Cofan.mk (M.over V) ι))
 
 /-- **The rank locus of `n`**: the points of `|Y|` in the image of an étale chart on which `M` is
 free of rank `n`. -/
-def rankLocus (M : Modules.{u, u} B S hS Y.1 Y.2) (n : ℕ) : Set (points B S hS Y.1) :=
-  ⋃ V ∈ {V : SmallEtale B S hS Y.1 | IsFreeOfRankOn M V n},
-    Set.range (pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS Y.1).obj V)) V.1.hom)
+def rankLocus (M : Modules.{u, u} B S hS Y.obj Y.property) (n : ℕ) : Set (points B S hS Y.obj) :=
+  ⋃ V ∈ {V : SmallEtale B S hS Y.obj | IsFreeOfRankOn M V n},
+    Set.range (pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS Y.obj).obj V)) V.obj.hom)
 
 /-- A point `y` of `|Y|` lies in the rank locus of `n` exactly when it is the image of a point of
 an étale chart `V` on which `M` is free of rank `n`. -/
-theorem mem_rankLocus_iff (M : Modules.{u, u} B S hS Y.1 Y.2) (n : ℕ) (y : points B S hS Y.1) :
-    y ∈ rankLocus M n ↔ ∃ (V : SmallEtale B S hS Y.1) (v : chartScheme V),
-      IsFreeOfRankOn M V n ∧ chartSchemeToPoints B S hS Y.1 V v = y := by
-  simp only [rankLocus, Set.mem_iUnion, Set.mem_setOf_eq, exists_prop]
+theorem mem_rankLocus_iff (M : Modules.{u, u} B S hS Y.obj Y.property) (n : ℕ) (y : points B S
+    hS Y.obj) :
+    y ∈ rankLocus M n ↔ ∃ (V : SmallEtale B S hS Y.obj) (v : chartScheme V),
+      IsFreeOfRankOn M V n ∧ chartSchemeToPoints B S hS Y.obj V v = y := by
+  simp only [rankLocus, Set.mem_iUnion, Set.mem_ofPred_eq, exists_prop]
   constructor
   · rintro ⟨V, hV, hy⟩
     obtain ⟨v, hv⟩ := exists_chartSchemeToPoints_eq_of_mem_range B S hS V hy
@@ -110,20 +112,21 @@ theorem mem_rankLocus_iff (M : Modules.{u, u} B S hS Y.1 Y.2) (n : ℕ) (y : poi
 
 /-- **The rank loci are open**: each is a union of images of étale charts, which are open by
 Stacks 03IR. -/
-theorem isOpen_rankLocus (M : Modules.{u, u} B S hS Y.1 Y.2) (n : ℕ) : IsOpen (rankLocus M n) :=
+theorem isOpen_rankLocus (M : Modules.{u, u} B S hS Y.obj
+    Y.property) (n : ℕ) : IsOpen (rankLocus M n) :=
   isOpen_biUnion fun V _ =>
-    isOpen_range_pointsMap_of_isEtale B S hS V.1.hom
-      (isAlgebraicSpace_yoneda B S hS _) Y.2 (isEtale_hom_of_isEtaleChart B S hS V.2)
+    isOpen_range_pointsMap_of_isEtale B S hS V.obj.hom
+      (isAlgebraicSpace_yoneda B S hS _) Y.property (isEtale_hom_of_isEtaleChart B S hS V.property)
 
 /-- Over a chart lying over one on which `M` is free of rank `n`, the sections of `M` are free of
 rank `n` over the ring of sections of the structure sheaf. -/
-theorem IsFreeOfRankOn.nonempty_basis {M : Modules.{u, u} B S hS Y.1 Y.2}
-    {V : SmallEtale B S hS Y.1} {n : ℕ} (h : IsFreeOfRankOn M V n) {W : SmallEtale B S hS Y.1}
+theorem IsFreeOfRankOn.nonempty_basis {M : Modules.{u, u} B S hS Y.obj Y.property}
+    {V : SmallEtale B S hS Y.obj} {n : ℕ} (h : IsFreeOfRankOn M V n) {W : SmallEtale B S hS Y.obj}
     (m : W ⟶ V) :
-    Nonempty (Module.Basis (Fin n) (chartRing B S hS Y.1 Y.2 W) (M.val.obj (op W))) := by
+    Nonempty (Module.Basis (Fin n) (chartRing B S hS Y.obj Y.property W) (M.val.obj (op W))) := by
   obtain ⟨ι, ⟨hι⟩⟩ := h
   exact RingedSite.nonempty_basis_sections_of_isColimitCofanUnit
-    (smallEtaleRingedSite B S hS Y.1 Y.2) M n V ι hι m
+    (smallEtaleRingedSite B S hS Y.obj Y.property) M n V ι hι m
 
 /-- The ring of sections of the structure sheaf over a chart with a point is nonzero. -/
 theorem nontrivial_chartRing_of_point {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
@@ -144,14 +147,14 @@ theorem eq_of_basis_of_basis {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 one point of `|Y|`, have a common refinement through a point over both
 (`AlgebraicGeometry.Space.exists_affine_common_chart_point`); over it the sections of `M` are free
 of both ranks. -/
-theorem eq_of_mem_rankLocus_of_mem_rankLocus {M : Modules.{u, u} B S hS Y.1 Y.2} {n m : ℕ}
-    {y : points B S hS Y.1} (hn : y ∈ rankLocus M n) (hm : y ∈ rankLocus M m) : n = m := by
+theorem eq_of_mem_rankLocus_of_mem_rankLocus {M : Modules.{u, u} B S hS Y.obj Y.property} {n m : ℕ}
+    {y : points B S hS Y.obj} (hn : y ∈ rankLocus M n) (hm : y ∈ rankLocus M m) : n = m := by
   obtain ⟨U, u, hU, rfl⟩ := (mem_rankLocus_iff M n y).mp hn
   obtain ⟨V, v, hV, hv⟩ := (mem_rankLocus_iff M m _).mp hm
   obtain ⟨W, a, b, w, -, -, -⟩ := exists_affine_common_chart_point B S hS U V u v hv.symm
   obtain ⟨β⟩ := hU.nonempty_basis a
   obtain ⟨β'⟩ := hV.nonempty_basis b
-  exact eq_of_basis_of_basis Y.2 W w β β'
+  exact eq_of_basis_of_basis Y.property W w β β'
 
 /-- A point of a chart lies, as a point of the space, under a point of one of the charts of a
 covering family. -/
@@ -169,8 +172,8 @@ private theorem exists_chartSchemeToPoints_eq_of_ofArrows
     (chartSchemeToPoints_map B S hS _ (h ≫ g i) z').symm
 
 /-- **The rank loci of a finite locally free module cover `|Y|`.** -/
-theorem exists_mem_rankLocus {M : Modules.{u, u} B S hS Y.1 Y.2}
-    (hM : SheafOfModules.IsFiniteLocallyFreeOnSite M) (y : points B S hS Y.1) :
+theorem exists_mem_rankLocus {M : Modules.{u, u} B S hS Y.obj Y.property}
+    (hM : SheafOfModules.IsFiniteLocallyFreeOnSite M) (y : points B S hS Y.obj) :
     ∃ n : ℕ, y ∈ rankLocus M n := by
   obtain ⟨U, u, rfl⟩ := exists_chartSchemeToPoints_eq B S hS Y y
   obtain ⟨I, V, g, hcov, hfree⟩ :=
@@ -182,9 +185,9 @@ theorem exists_mem_rankLocus {M : Modules.{u, u} B S hS Y.1 Y.2}
 /-- A diagram of étale charts over `f` carries the point of `|X|` determined by a point of its
 chart of `X` to the point of `|Y|` determined by the image of that point in its chart of `Y`. -/
 theorem pointsMap_chartSchemeToPoints_of_chartDiagram (f : X ⟶ Y)
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom) (x : chartScheme d.U) :
-    pointsMap B S hS X.1 f.hom (chartSchemeToPoints B S hS X.1 d.U x) =
-      chartSchemeToPoints B S hS Y.1 d.V ((BigFppfOver.toScheme B S hS).map d.g x) := by
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom) (x : chartScheme d.U) :
+    pointsMap B S hS X.obj f.hom (chartSchemeToPoints B S hS X.obj d.U x) =
+      chartSchemeToPoints B S hS Y.obj d.V ((BigFppfOver.toScheme B S hS).map d.g x) := by
   rw [pointsMap_chartSchemeToPoints, d.comm, pointsMap_comp, Function.comp_apply,
     pointsMap_yoneda_map_class_canonicalSiteFieldPoint, chartSchemeToPoints_eq_pointsMap]
 
@@ -195,31 +198,31 @@ An affine chart diagram over `f` through the point, whose chart of `Y` lies over
 is free, is supplied by `AlgebraicGeometry.Space.exists_hasAffineChartDiagramWith_onRange`; over
 it the sections of `f^*M` are the base change of those of `M`. -/
 private theorem exists_affine_chart_basis_modulePullback (f : X ⟶ Y)
-    {M : Modules.{u, u} B S hS Y.1 Y.2} (hM : SheafOfModules.IsFiniteLocallyFreeOnSite M)
-    (U : SmallEtale B S hS X.1) (z : chartScheme U) :
-    ∃ (W : SmallEtale B S hS X.1) (a : W ⟶ U) (z' : chartScheme W) (m : ℕ),
-      IsAffine ((BigFppfOver.toScheme B S hS).obj W.1.left) ∧
-      (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.1).map a) z' = z ∧
-      Nonempty (Module.Basis (Fin m) (chartRing B S hS X.1 X.2 W)
+    {M : Modules.{u, u} B S hS Y.obj Y.property} (hM : SheafOfModules.IsFiniteLocallyFreeOnSite M)
+    (U : SmallEtale B S hS X.obj) (z : chartScheme U) :
+    ∃ (W : SmallEtale B S hS X.obj) (a : W ⟶ U) (z' : chartScheme W) (m : ℕ),
+      IsAffine ((BigFppfOver.toScheme B S hS).obj W.obj.left) ∧
+      (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.obj).map a) z' = z ∧
+      Nonempty (Module.Basis (Fin m) (chartRing B S hS X.obj X.property W)
         (((modulePullback B S hS f).obj M).val.obj (op W))) ∧
-      pointsMap B S hS X.1 f.hom (chartSchemeToPoints B S hS X.1 W z') ∈ rankLocus M m := by
+      pointsMap B S hS X.obj f.hom (chartSchemeToPoints B S hS X.obj W z') ∈ rankLocus M m := by
   have := SheafOfModules.isFinitePresentationOnSite_of_isFiniteLocallyFreeOnSite hM
-  let P : SmallEtale B S hS Y.1 → Prop := fun V =>
-    ∃ (A : SmallEtale B S hS Y.1) (_ : V ⟶ A) (m : ℕ), IsFreeOfRankOn M A m
-  have hPhom : ∀ {V V' : SmallEtale B S hS Y.1}, (V' ⟶ V) → P V → P V' := by
+  let P : SmallEtale B S hS Y.obj → Prop := fun V =>
+    ∃ (A : SmallEtale B S hS Y.obj) (_ : V ⟶ A) (m : ℕ), IsFreeOfRankOn M A m
+  have hPhom : ∀ {V V' : SmallEtale B S hS Y.obj}, (V' ⟶ V) → P V → P V' := by
     rintro V V' a ⟨A, c, m, hA⟩
     exact ⟨A, a ≫ c, m, hA⟩
-  have hPcov : ∀ y : points B S hS Y.1, y ∈ Set.range (pointsMap B S hS X.1 f.hom) →
-      ∃ V : SmallEtale B S hS Y.1, P V ∧
+  have hPcov : ∀ y : points B S hS Y.obj, y ∈ Set.range (pointsMap B S hS X.obj f.hom) →
+      ∃ V : SmallEtale B S hS Y.obj, P V ∧
         y ∈ Set.range (pointsMap B S hS
-          (yoneda.obj ((SmallEtale.toOver B S hS Y.1).obj V)) V.1.hom) := by
+          (yoneda.obj ((SmallEtale.toOver B S hS Y.obj).obj V)) V.obj.hom) := by
     intro y _
     obtain ⟨m, hm⟩ := exists_mem_rankLocus hM y
     obtain ⟨V, v, hV, rfl⟩ := (mem_rankLocus_iff M m y).mp hm
     exact ⟨V, ⟨V, 𝟙 V, m, hV⟩, chartSchemeToPoints_mem_range B S hS V v⟩
   obtain ⟨W, a, ⟨hWaff, V, q, hq, hVaff, A, c, m, hA⟩, z', hz'⟩ :=
     exists_hasAffineChartDiagramWith_onRange B S hS P f hPhom hPcov U z
-  let d : ChartDiagram B S hS X.1 Y.1 f.hom :=
+  let d : ChartDiagram B S hS X.obj Y.obj f.hom :=
     { U := W
       V := V
       g := q
@@ -228,20 +231,21 @@ private theorem exists_affine_chart_basis_modulePullback (f : X ⟶ Y)
     inferInstance d hWaff hVaff
   let := chartDiagramAlgebra B S hS f d
   obtain ⟨βV⟩ := hA.nonempty_basis c
-  refine ⟨W, a, z', m, hWaff, hz', ⟨(βV.baseChange (chartRing B S hS X.1 X.2 W)).map e⟩, ?_⟩
+  refine ⟨W, a, z', m, hWaff, hz',
+      ⟨(βV.baseChange (chartRing B S hS X.obj X.property W)).map e⟩, ?_⟩
   rw [pointsMap_chartSchemeToPoints_of_chartDiagram f d z']
-  exact (mem_rankLocus_iff M m _).mpr ⟨A, _, hA, chartSchemeToPoints_map B S hS Y.1 c _⟩
+  exact (mem_rankLocus_iff M m _).mpr ⟨A, _, hA, chartSchemeToPoints_map B S hS Y.obj c _⟩
 
 /-- **The rank of `f^*M` at a point is the rank of `M` at its image.** If `f^*M` is free of rank
 `k` on an étale chart `Z` of `X`, then every point of `Z` maps into the rank locus of `k` of `M`. -/
 theorem mem_rankLocus_of_isFreeOfRankOn_modulePullback (f : X ⟶ Y)
-    {M : Modules.{u, u} B S hS Y.1 Y.2} (hM : SheafOfModules.IsFiniteLocallyFreeOnSite M)
-    {Z : SmallEtale B S hS X.1} {k : ℕ}
+    {M : Modules.{u, u} B S hS Y.obj Y.property} (hM : SheafOfModules.IsFiniteLocallyFreeOnSite M)
+    {Z : SmallEtale B S hS X.obj} {k : ℕ}
     (hZ : IsFreeOfRankOn ((modulePullback B S hS f).obj M) Z k) (z : chartScheme Z) :
-    pointsMap B S hS X.1 f.hom (chartSchemeToPoints B S hS X.1 Z z) ∈ rankLocus M k := by
+    pointsMap B S hS X.obj f.hom (chartSchemeToPoints B S hS X.obj Z z) ∈ rankLocus M k := by
   obtain ⟨W, a, z', m, -, hz', ⟨β⟩, hmem⟩ := exists_affine_chart_basis_modulePullback f hM Z z
   obtain ⟨βW⟩ := hZ.nonempty_basis a
-  obtain rfl : k = m := eq_of_basis_of_basis X.2 W z' βW β
+  obtain rfl : k = m := eq_of_basis_of_basis X.property W z' βW β
   rwa [← hz', chartSchemeToPoints_map]
 
 /-- **The rank of a pullback of a finite locally free module, read on points.** For a finite
@@ -255,11 +259,11 @@ So the rank of a finite locally free module is a locally constant function on `|
 `AlgebraicGeometry.Space.exists_mem_rankLocus`) whose formation commutes with arbitrary base
 change. -/
 theorem isFiniteLocallyFreeOfRank_modulePullback_iff (f : X ⟶ Y)
-    {M : Modules.{u, u} B S hS Y.1 Y.2} (hM : SheafOfModules.IsFiniteLocallyFreeOnSite M)
+    {M : Modules.{u, u} B S hS Y.obj Y.property} (hM : SheafOfModules.IsFiniteLocallyFreeOnSite M)
     (n : ℕ) :
-    RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.1 X.2)
+    RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.obj X.property)
         ((modulePullback B S hS f).obj M) n ↔
-      Set.range (pointsMap B S hS X.1 f.hom) ⊆ rankLocus M n := by
+      Set.range (pointsMap B S hS X.obj f.hom) ⊆ rankLocus M n := by
   have := SheafOfModules.isFinitePresentationOnSite_of_isFiniteLocallyFreeOnSite hM
   constructor
   · rintro h _ ⟨x, rfl⟩
@@ -271,9 +275,10 @@ theorem isFiniteLocallyFreeOfRank_modulePullback_iff (f : X ⟶ Y)
   · intro h
     have hN : ((modulePullback B S hS f).obj M).IsQuasicoherentOnSite :=
       isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS f M inferInstance
-    refine isFiniteLocallyFreeOfRank_of_freeRankPresieve B S hS X.1 X.2 _
-      (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.1 X.2 _ hN) n fun U => ?_
-    refine smallEtale_sieve_of_pointwise_covering B S hS X.1 U _ fun z => ?_
+    refine isFiniteLocallyFreeOfRank_of_freeRankPresieve B S hS X.obj X.property _
+      (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.obj X.property _
+          hN) n fun U => ?_
+    refine smallEtale_sieve_of_pointwise_covering B S hS X.obj U _ fun z => ?_
     obtain ⟨W, a, z', m, hWaff, hz', ⟨β⟩, hmem⟩ :=
       exists_affine_chart_basis_modulePullback f hM U z
     obtain rfl : m = n := eq_of_mem_rankLocus_of_mem_rankLocus hmem (h ⟨_, rfl⟩)
@@ -281,9 +286,10 @@ theorem isFiniteLocallyFreeOfRank_modulePullback_iff (f : X ⟶ Y)
       Category.id_comp _⟩, z', hz'⟩
 
 /-- **A module of rank `r` has every point in its rank locus of `r`.** -/
-theorem mem_rankLocus_of_isFiniteLocallyFreeOfRank {M : Modules.{u, u} B S hS Y.1 Y.2} {r : ℕ}
-    (h : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS Y.1 Y.2) M r)
-    (y : points B S hS Y.1) : y ∈ rankLocus M r := by
+theorem mem_rankLocus_of_isFiniteLocallyFreeOfRank {M : Modules.{u, u} B S hS Y.obj Y.property}
+    {r : ℕ}
+    (h : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS Y.obj Y.property) M r)
+    (y : points B S hS Y.obj) : y ∈ rankLocus M r := by
   obtain ⟨U, u, rfl⟩ := exists_chartSchemeToPoints_eq B S hS Y y
   obtain ⟨I, V, g, hcov, hfree⟩ := h U
   obtain ⟨i, v, hv⟩ := exists_chartSchemeToPoints_eq_of_ofArrows hcov u
@@ -292,10 +298,10 @@ theorem mem_rankLocus_of_isFiniteLocallyFreeOfRank {M : Modules.{u, u} B S hS Y.
 /-- **The rank of a finite locally free module on a nonempty algebraic space is unique.** -/
 @[sga "6 I 6.10" "special case"]
 theorem eq_of_isFiniteLocallyFreeOfRank_of_isFiniteLocallyFreeOfRank
-    {M : Modules.{u, u} B S hS Y.1 Y.2} {r r' : ℕ}
-    (h : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS Y.1 Y.2) M r)
-    (h' : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS Y.1 Y.2) M r')
-    (y : points B S hS Y.1) : r = r' :=
+    {M : Modules.{u, u} B S hS Y.obj Y.property} {r r' : ℕ}
+    (h : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS Y.obj Y.property) M r)
+    (h' : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS Y.obj Y.property) M r')
+    (y : points B S hS Y.obj) : r = r' :=
   eq_of_mem_rankLocus_of_mem_rankLocus (mem_rankLocus_of_isFiniteLocallyFreeOfRank h y)
     (mem_rankLocus_of_isFiniteLocallyFreeOfRank h' y)
 

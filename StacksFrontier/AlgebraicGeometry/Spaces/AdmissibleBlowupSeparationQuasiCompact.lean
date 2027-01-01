@@ -72,15 +72,15 @@ The whole of `V`, a finitely presented closed subspace of `V`, has no points ove
 it extends to such a `Z` with `Z ∩ V = V` by
 `AlgebraicGeometry.Space.exists_closedSubspace_extension_disjoint`. -/
 theorem exists_closedSubspace_disjoint_superset (hZ : B.Contains (⊤_ Scheme.{u}))
-    {X : AlgebraicSpaces B S hS} (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
-    (U V : Subfunctor X.1) (hU : IsOpenSubspace B S hS U) (hV : IsOpenSubspace B S hS V)
+    {X : AlgebraicSpaces B S hS} (hXqc : IsQuasiCompactSpace B S hS X.obj)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
+    (U V : Subfunctor X.obj) (hU : IsOpenSubspace B S hS U) (hV : IsOpenSubspace B S hS V)
     (hUqc : IsQuasiCompactSpace B S hS U.toFunctor)
     (hVqc : IsQuasiCompactSpace B S hS V.toFunctor)
-    (hUV : Disjoint (subspacePointSet B S hS X.1 U) (subspacePointSet B S hS X.1 V)) :
-    ∃ Z : Subfunctor X.1, IsClosedSubspace B S hS Z ∧ IsFinitePresentation B S hS Z.ι ∧
-      Disjoint (subspacePointSet B S hS X.1 U) (subspacePointSet B S hS X.1 Z) ∧
-        subspacePointSet B S hS X.1 V ⊆ subspacePointSet B S hS X.1 Z := by
+    (hUV : Disjoint (subspacePointSet B S hS X.obj U) (subspacePointSet B S hS X.obj V)) :
+    ∃ Z : Subfunctor X.obj, IsClosedSubspace B S hS Z ∧ IsFinitePresentation B S hS Z.ι ∧
+      Disjoint (subspacePointSet B S hS X.obj U) (subspacePointSet B S hS X.obj Z) ∧
+        subspacePointSet B S hS X.obj V ⊆ subspacePointSet B S hS X.obj Z := by
   have hVtop : IsClosedSubspace B S hS (⊤ : Subfunctor V.toFunctor) :=
     ⟨hV.1.of_iso (asIso (Subfunctor.ι (⊤ : Subfunctor V.toFunctor))).symm,
       isClosedImmersion_of_isIso B S hS _⟩
@@ -116,39 +116,41 @@ quasi-compact open complement of `Z₁`; the blowup in `Z₁ ∩ Z₂` is then t
 @[stacks 086F]
 theorem exists_isAdmissibleBlowup_disjoint_openSubspace_decomposition'
     (hZ : B.Contains (⊤_ Scheme.{u})) {X : AlgebraicSpaces B S hS}
-    (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
-    (U V : OpenSubspaces B S hS X.1)
-    (hUqc : IsQuasiCompactSpace B S hS U.1.toFunctor)
-    (hVqc : IsQuasiCompactSpace B S hS V.1.toFunctor)
-    (hUV : Disjoint (subspacePointSet B S hS X.1 U.1) (subspacePointSet B S hS X.1 V.1)) :
-    ∃ (X' : AlgebraicSpaces B S hS) (b : X' ⟶ X) (X'₁ X'₂ : OpenSubspaces B S hS X'.1),
+    (hXqc : IsQuasiCompactSpace B S hS X.obj)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
+    (U V : OpenSubspaces B S hS X.obj)
+    (hUqc : IsQuasiCompactSpace B S hS U.val.toFunctor)
+    (hVqc : IsQuasiCompactSpace B S hS V.val.toFunctor)
+    (hUV : Disjoint (subspacePointSet B S hS X.obj U.val) (subspacePointSet B S hS X.obj V.val)) :
+    ∃ (X' : AlgebraicSpaces B S hS) (b : X' ⟶ X) (X'₁ X'₂ : OpenSubspaces B S hS X'.obj),
       IsAdmissibleBlowup B S hS (openSubspaceUnion B S hS X U V) b ∧
-        IsClosedSubspace B S hS X'₁.1 ∧ IsClosedSubspace B S hS X'₂.1 ∧
-          Disjoint (subspacePointSet B S hS X'.1 X'₁.1)
-            (subspacePointSet B S hS X'.1 X'₂.1) ∧
-            subspacePointSet B S hS X'.1 X'₁.1 ∪ subspacePointSet B S hS X'.1 X'₂.1
+        IsClosedSubspace B S hS X'₁.val ∧ IsClosedSubspace B S hS X'₂.val ∧
+          Disjoint (subspacePointSet B S hS X'.obj X'₁.val)
+            (subspacePointSet B S hS X'.obj X'₂.val) ∧
+            subspacePointSet B S hS X'.obj X'₁.val ∪ subspacePointSet B S hS X'.obj X'₂.val
                 = Set.univ ∧
-              (X'₁.1 ⊔ X'₂.1).sheafify (BigFppfOver.topology B S hS) = ⊤ ∧
-                X'₁.1 ⊓ X'₂.1
-                    = (⊥ : Subfunctor X'.1).sheafify (BigFppfOver.topology B S hS) ∧
-                  U.1.preimage b.hom ≤ X'₁.1 ∧ V.1.preimage b.hom ≤ X'₂.1 := by
+              (X'₁.val ⊔ X'₂.val).sheafify (BigFppfOver.topology B S hS) = ⊤ ∧
+                X'₁.val ⊓ X'₂.val
+                    = (⊥ : Subfunctor X'.obj).sheafify (BigFppfOver.topology B S hS) ∧
+                  U.val.preimage b.hom ≤ X'₁.val ∧ V.val.preimage b.hom ≤ X'₂.val := by
   obtain ⟨Z₁, hZ₁c, hZ₁fp, hZ₁U, hZ₁V⟩ :=
-    exists_closedSubspace_disjoint_superset hZ hXqc hXqs U.1 V.1 U.2 V.2 hUqc hVqc hUV
-  have hO₁ := isOpenSubspace_openComplement B S hS X.2 Z₁ hZ₁c
-  have hO₁qc := isQuasiCompactSpace_openComplement_of_isFinitePresentation X.2 hXqc Z₁ hZ₁c hZ₁fp
-  have hO₁pts : subspacePointSet B S hS X.1 (openComplement B S hS Z₁) =
-      (subspacePointSet B S hS X.1 Z₁)ᶜ :=
+    exists_closedSubspace_disjoint_superset hZ hXqc hXqs U.val V.val U.property V.property hUqc
+      hVqc hUV
+  have hO₁ := isOpenSubspace_openComplement B S hS X.property Z₁ hZ₁c
+  have hO₁qc :=
+    isQuasiCompactSpace_openComplement_of_isFinitePresentation X.property hXqc Z₁ hZ₁c hZ₁fp
+  have hO₁pts : subspacePointSet B S hS X.obj (openComplement B S hS Z₁) =
+      (subspacePointSet B S hS X.obj Z₁)ᶜ :=
     range_pointsMap_ι_openComplement B S hS Z₁
-  have hVO₁ : Disjoint (subspacePointSet B S hS X.1 V.1)
-      (subspacePointSet B S hS X.1 (openComplement B S hS Z₁)) := by
+  have hVO₁ : Disjoint (subspacePointSet B S hS X.obj V.val)
+      (subspacePointSet B S hS X.obj (openComplement B S hS Z₁)) := by
     rw [hO₁pts]
     exact Set.disjoint_compl_right_iff_subset.2 hZ₁V
   obtain ⟨Z₂, hZ₂c, hZ₂fp, hZ₂V, hZ₂O₁⟩ := exists_closedSubspace_disjoint_superset hZ hXqc hXqs
-    V.1 (openComplement B S hS Z₁) V.2 hO₁ hVqc hO₁qc hVO₁
+    V.val (openComplement B S hS Z₁) V.property hO₁ hVqc hO₁qc hVO₁
   refine exists_isAdmissibleBlowup_disjoint_openSubspace_decomposition_of_closedSubspaces U V
     ⟨Z₁, hZ₁c⟩ ⟨Z₂, hZ₂c⟩ hZ₁fp hZ₂fp (Set.eq_univ_of_forall fun x => ?_) hZ₁U hZ₂V
-  by_cases hx : x ∈ subspacePointSet B S hS X.1 Z₁
+  by_cases hx : x ∈ subspacePointSet B S hS X.obj Z₁
   · exact Or.inl hx
   · exact Or.inr (hZ₂O₁ (by rw [hO₁pts]; exact hx))
 

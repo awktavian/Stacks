@@ -21,6 +21,10 @@ as `R¹g_*𝒪_T` is finite locally free of rank `r` on the small Zariski site o
 * `AlgebraicGeometry.CurveFamily.hasGenus_curveFamilyOfFiberDimensionLE`.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits

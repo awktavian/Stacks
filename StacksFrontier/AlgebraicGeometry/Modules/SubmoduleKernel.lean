@@ -193,7 +193,7 @@ public lemma eq_zero_of_ιModules_app_eq_zero (N : _root_.SheafOfModules.Submodu
 /-- The inclusion of a submodule sheaf carries a section into the submodule of sections. -/
 public lemma mem_of_ιModules_app (N : _root_.SheafOfModules.Submodule M) (W : X.Opens)
     (s : Γ(N.asModules, W)) : (N.ιModules).app W s ∈ N.toSubmodule.obj (op W) :=
-  s.2
+  s.property
 
 /-- The zero morphism out of a submodule sheaf, with its source ascribed at `X.Modules`.
 

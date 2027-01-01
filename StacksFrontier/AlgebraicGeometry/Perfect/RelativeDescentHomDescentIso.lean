@@ -118,7 +118,7 @@ variable {L L' : DerivedCategory (SheafOfModules.{u} (structureSheafRing D.X₀.
 
 /-- **The transition maps of the system of derived morphism sets are natural in the second
 argument.** -/
-theorem homTransition_comp_map (ε : L ⟶ L') {i j : D.LaterIndex} (h : i.1 ≤ j.1)
+theorem homTransition_comp_map (ε : L ⟶ L') {i j : D.LaterIndex} (h : i.val ≤ j.val)
     (φ : (derivedPullback (D.toFixedStage i).toLRSHom.toShHom).obj K₀ ⟶
       (derivedPullback (D.toFixedStage i).toLRSHom.toShHom).obj L) :
     D.homTransition K₀ L' h

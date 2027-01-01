@@ -114,7 +114,7 @@ a denominator `ψ : B' ⟶ Z` equal to `(e ≫ i) ≫ j` with `e : B' ⟶ B` an 
 def cokernelEpiCompIsoImageInQuotient {B' : C} (e : B' ⟶ B) [Epi e] (i : B ⟶ A) (j : A ⟶ Z)
     [Mono j] (ψ : B' ⟶ Z) (hij : (e ≫ i) ≫ j = ψ) (Q : Subobject (cokernel ψ))
     (hQ : imageSubobject (j ≫ cokernel.π ψ) = Q) : cokernel i ≅ (Q : C) :=
-  (cokernelEpiComp e i).symm ≪≫ cokernelIsoImageInQuotient' (e ≫ i) j ψ hij ≪≫
+  (cokernelEpiComp i e).symm ≪≫ cokernelIsoImageInQuotient' (e ≫ i) j ψ hij ≪≫
     Subobject.isoOfEq _ Q hQ
 
 /-- The isomorphism `Stacks.GradedPieceImage.cokernelEpiCompIsoImageInQuotient` carries the

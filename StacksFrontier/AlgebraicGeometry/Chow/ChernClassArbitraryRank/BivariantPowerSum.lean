@@ -122,9 +122,8 @@ instance isFiniteLocallyFree_tensorObj {X : Scheme.{u}} (E₁ E₂ : X.Modules)
     [h₂ : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u} E₂] :
     AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u}
       (Scheme.Modules.tensorObj E₁ E₂) :=
-  ⟨(@AlgebraicGeometry.isFiniteLocallyFree_tensorObj X E₁ E₂
-      ⟨h₁.exists_isFiniteLocallyFreeData⟩
-      ⟨h₂.exists_isFiniteLocallyFreeData⟩).exists_isFiniteLocallyFreeData⟩
+  AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.mk.{u, u, u}
+    (@AlgebraicGeometry.isFiniteLocallyFree_tensorObj X E₁ E₂ h₁ h₂).exists_isFiniteLocallyFreeData
 
 /-! ### The cap-operator power sum as Newton's recursion -/
 
@@ -331,7 +330,7 @@ theorem modulePowerSumArbitraryRank_eq_modulePowerSum (r : ℕ)
   · have hb : ((rankLocus E r' : X.Opens) : Set X) = ∅ := by
       rw [rankLocus_eq_bot_of_ne E r r' hne]; rfl
     have : IsEmpty (rankLocus E r').toScheme :=
-      ⟨fun y ↦ (Set.eq_empty_iff_forall_notMem.1 hb) y.1 y.2⟩
+      ⟨fun y ↦ (Set.eq_empty_iff_forall_notMem.1 hb) y.val y.property⟩
     exact (TotalChowClass.subsingleton_of_isEmpty _).elim _ _
 
 end ArbitraryRank

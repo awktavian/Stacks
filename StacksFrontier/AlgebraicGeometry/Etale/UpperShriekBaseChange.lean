@@ -95,6 +95,7 @@ public abbrev abPushforward {S T : B.Scheme} (q : T ⟶ S) :
 sites. -/
 public def abPullbackAdjunction {S T : B.Scheme} (q : T ⟶ S) :
     abPullback.{u, v} B q ⊣ abPushforward.{u, v} B q :=
+  haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B T.obj T.property
   (smallEtaleBaseChange B q).sheafAdjunctionContinuous AddCommGrpCat.{max (u + 1) v}
     (SmallEtale.topology B S.obj S.property) (SmallEtale.topology B T.obj T.property)
 

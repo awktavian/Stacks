@@ -132,7 +132,7 @@ theorem isRepresentableByAlgebraicSpace_twoFibreProduct
         unitIso := Iso.refl _
         counitIso := Iso.refl _
         unit_vertical := fun _ => IsHomLift.id rfl
-        counit_vertical := fun _ => IsHomLift.id rfl } 𝒵.2
+        counit_vertical := fun _ => IsHomLift.id rfl } 𝒵.property
   let 𝒵' : CatFiberedInGroupoids.{u, max (max u v₁) v₂, u + 1,
       max (max (max (u + 1) w₁) w₂) v} (BigFppfOver B S hS) := ⟨𝒵base, h𝒵fib⟩
   let up : 𝒵.val ⥤ᵇ 𝒵'.val := { toFunctor := e.functor, w := hfunctor }

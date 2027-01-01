@@ -82,19 +82,20 @@ criteria
 and `Stacks.SheafOfModules.isIso_pushforwardTensorMap_of_isConservativeFamilyOfPoints`. -/
 theorem exists_bijective_pushforwardFiberMap_of_isFinite (π : X ⟶ Y)
     (hπ : IsFinite B S hS π.hom) :
-    ∀ Ψ : (SmallEtale.topology B S hS Y.1).Point.{u},
-      ObjectProperty.ofObj (fun y : GeometricPoint B S hS Y.1 => etaleSitePoint B S hS Y.1 y Y.2)
+    ∀ Ψ : (SmallEtale.topology B S hS Y.obj).Point.{u},
+      ObjectProperty.ofObj (fun y : GeometricPoint B S hS Y.obj =>
+          etaleSitePoint B S hS Y.obj y Y.property)
         Ψ →
-      ∃ (ι : Type u) (_ : Finite ι) (Φ : ι → (SmallEtale.topology B S hS X.1).Point.{u})
+      ∃ (ι : Type u) (_ : Finite ι) (Φ : ι → (SmallEtale.topology B S hS X.obj).Point.{u})
         (e : ∀ i, Ψ.sheafFiber (A := Type u) ≅
           (smallToposMorphismTypeU B S hS π).inverseImage ⋙ (Φ i).sheafFiber (A := Type u)),
-        ∀ M : Sheaf (SmallEtale.topology B S hS X.1) (Type u), Function.Bijective
+        ∀ M : Sheaf (SmallEtale.topology B S hS X.obj) (Type u), Function.Bijective
           (fun z i => ((smallToposMorphismTypeU B S hS π).pushforwardFiberMap (Φ i) Ψ (e i)).app
             M z) := by
-  have hrep := ((isFinite_iff_representable B S hS π.hom X.2 Y.2).1 hπ).1
+  have hrep := ((isFinite_iff_representable B S hS π.hom X.property Y.property).1 hπ).1
   rintro _ ⟨y⟩
   exact ⟨GeometricLifts B S hS π y, finite_geometricLifts B S hS π hπ y,
-    fun v => etaleSitePoint B S hS X.1 (geometricLiftPoint B S hS π y v) X.2,
+    fun v => etaleSitePoint B S hS X.obj (geometricLiftPoint B S hS π y v) X.property,
     fun v => stalkInverseImageIsoOfLift B S hS π hrep y v,
     fun M => bijective_pushforwardFiberMap_of_isFinite B S hS π hrep hπ y M⟩
 
@@ -106,8 +107,8 @@ sheaf of `ℬ`-modules `𝓖` the canonical map `𝓖 ⊗_ℬ f_*𝓕 ⟶ f_*(f^
 isomorphism. -/
 @[stacks 0DK4]
 theorem isIso_tensorPushforwardMap_of_isFinite (π : X ⟶ Y) (hπ : IsFinite B S hS π.hom)
-    {𝒜 : Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u}}
-    {ℬ : Sheaf (SmallEtale.topology B S hS Y.1) CommRingCat.{u}}
+    {𝒜 : Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u}}
+    {ℬ : Sheaf (SmallEtale.topology B S hS Y.obj) CommRingCat.{u}}
     (φ : ℬ ⟶ (pushforwardCommRingFunctor.{u, u, u, u + 1, u, u + 1}
       (smallToposMorphismTypeU B S hS π)).obj 𝒜)
     (𝓕 : SheafOfModules.{u}
@@ -117,7 +118,7 @@ theorem isIso_tensorPushforwardMap_of_isFinite (π : X ⟶ Y) (hπ : IsFinite B 
     IsIso (tensorPushforwardMap B S hS π φ 𝓖 𝓕) :=
   Stacks.SheafOfModules.isIso_pushforwardTensorMap_of_isConservativeFamilyOfPoints
     (smallEtaleRingedToposHomOfSharp B S hS π φ)
-    (isConservativeFamilyOfPoints_etaleSitePoint B S hS Y.1 Y.2)
+    (isConservativeFamilyOfPoints_etaleSitePoint B S hS Y.obj Y.property)
     (exists_bijective_pushforwardFiberMap_of_isFinite B S hS π hπ) 𝓖 𝓕
 
 /-- **Stacks 0A4K for modules over a finite morphism**: for `π : X ⟶ Y` finite, `𝒜` a sheaf of
@@ -129,8 +130,8 @@ On the stalk at a geometric point `y` of `Y`, `f_*` is the finite product of the
 at the geometric points of `X` over `y` (Stacks 0DK3), and stalks commute with colimits. -/
 theorem preservesColimitsOfSize_pushforwardModules_of_isFinite (π : X ⟶ Y)
     (hπ : IsFinite B S hS π.hom)
-    {𝒜 : Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u}}
-    {ℬ : Sheaf (SmallEtale.topology B S hS Y.1) CommRingCat.{u}}
+    {𝒜 : Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u}}
+    {ℬ : Sheaf (SmallEtale.topology B S hS Y.obj) CommRingCat.{u}}
     (φ : ℬ ⟶ (pushforwardCommRingFunctor.{u, u, u, u + 1, u, u + 1}
       (smallToposMorphismTypeU B S hS π)).obj 𝒜) :
     PreservesColimitsOfSize.{0, 0}
@@ -140,7 +141,7 @@ theorem preservesColimitsOfSize_pushforwardModules_of_isFinite (π : X ⟶ Y)
   have :=
     Stacks.SheafOfModules.preservesColimitsOfSize_pushforwardModules_of_isConservativeFamilyOfPoints
       (ringedToposHomOfSharp B S hS π φ).toModulesHom
-      (isConservativeFamilyOfPoints_etaleSitePoint B S hS Y.1 Y.2)
+      (isConservativeFamilyOfPoints_etaleSitePoint B S hS Y.obj Y.property)
       (exists_bijective_pushforwardFiberMap_of_isFinite B S hS π hπ)
   preservesColimits_of_natIso (ringedToposHomOfSharp B S hS π φ).toModulesPushforwardIso
 

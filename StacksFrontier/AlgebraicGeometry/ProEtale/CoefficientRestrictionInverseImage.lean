@@ -64,6 +64,12 @@ copies of `\underline{Λ}^∧`.
 * [Stacks Project, Tag 09C3](https://stacks.math.columbia.edu/tag/09C3)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.ProEtale.completedConstantCoefficientSheafFunctor_additive
+attribute [local instance] AlgebraicGeometry.ProEtale.constantCoefficientRingMap_isLocallyInjective
+attribute [local instance]
+  AlgebraicGeometry.ProEtale.moduleSheafOverConstantCoefficientsFunctor_additive
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -134,7 +140,7 @@ instance isIso_modulePresheafOverConstantCoefficientsRestrictionUnit
   have hP : Presheaf.IsSheaf (Scheme.ProEt.topology X)
       ((modulePresheafOverConstantCoefficientsFunctor.{u, r, w} X Λ).obj P).presheaf :=
     ((sheafCompose _ (forget₂ (ModuleCat.{max (u + 1) r w} Λ) AddCommGrpCat.{max (u + 1) r w})).obj
-      P).cond
+      P).property
   have : IsIso (toSheafify (Scheme.ProEt.topology X)
       ((modulePresheafOverConstantCoefficientsFunctor.{u, r, w} X Λ).obj P).presheaf) :=
     isIso_toSheafify _ hP
@@ -165,13 +171,16 @@ def moduleSheafOverConstantCoefficientsRestrictionHom
 
 /-- The comparison `(P|_U)^♯ ⟶ j^*(P^♯)` is invertible: it is the sheafification of an
 isomorphism followed by the invertible counit of sheafification. -/
-instance isIso_moduleSheafOverConstantCoefficientsRestrictionHom
+theorem isIso_moduleSheafOverConstantCoefficientsRestrictionHom
     (P : Sheaf (Scheme.ProEt.topology X) (ModuleCat.{max (u + 1) r w} Λ)) :
     IsIso (moduleSheafOverConstantCoefficientsRestrictionHom.{u, r, w} j Λ P) := by
   unfold moduleSheafOverConstantCoefficientsRestrictionHom
   rw [Adjunction.homEquiv_counit]
   refine @IsIso.comp_isIso _ _ _ _ _ _ _ (Functor.map_isIso _ _) ?_
   infer_instance
+
+attribute [local instance]
+  AlgebraicGeometry.ProEtale.isIso_moduleSheafOverConstantCoefficientsRestrictionHom
 
 /-- **Reading a sheaf of `Λ`-modules over `\underline{Λ}` commutes with restriction along `j`.**
 Restricting a sheaf of `Λ`-modules along composition with a weakly étale `j` and then reading it

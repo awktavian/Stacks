@@ -68,15 +68,15 @@ functors it uses supplied by Stacks 08K6. -/
 theorem isAffineFinitePresentationAlgebraicSpaceOver_isomFunctor_coherentEqualizer
     {U : BigFppfOver B S hS} (x x' : (coherentSiteProjection D.categoryData).Fiber U) :
     IsAffineFinitePresentationAlgebraicSpaceOver
-      ((schemeSpaceFunctor B S hS).obj (coherentEqualizer D x.1 x'.1 x.2 x'.2))
-      (coherentEqualizerHomSituation D x.1 x'.1 x.2 x'.2
+      ((schemeSpaceFunctor B S hS).obj (coherentEqualizer D x.val x'.val x.property x'.property))
+      (coherentEqualizerHomSituation D x.val x'.val x.property x'.property
         (modulePullbackStabilityOfFinitePresentation B S hS)).isomFunctor := by
   let hst := modulePullbackStabilityOfFinitePresentation B S hS
-  let A := coherentEqualizerObjectFst D x.1 x'.1 x.2 x'.2 hst
-  let A' := coherentEqualizerObjectSnd D x.1 x'.1 x.2 x'.2 hst
+  let A := coherentEqualizerObjectFst D x.val x'.val x.property x'.property hst
+  let A' := coherentEqualizerObjectSnd D x.val x'.val x.property x'.property hst
   obtain ⟨_, hU, hP⟩ := A.properSupport
   obtain ⟨_, hU', hP'⟩ := A'.properSupport
-  exact (coherentEqualizerHomSituation D x.1 x'.1 x.2 x'.2 hst)
+  exact (coherentEqualizerHomSituation D x.val x'.val x.property x'.property hst)
     |>.isAffineFinitePresentationAlgebraicSpaceOver_isomFunctor_of_finitePresentation
       (D.isFinitePresentation_projection _) A.finitePresentation A'.finitePresentation A.flat
       A'.flat ⟨hU, hP⟩ ⟨hU', hP'⟩ fun s' hfp' hF' hG' hflat' hsupp' =>
@@ -96,41 +96,45 @@ of the two modules, represented by an algebraic space `H` affine and of finite p
 theorem exists_isAlgebraicSpace_isomPresheaf_affineFinitePresentation
     {U : BigFppfOver B S hS} (x x' : (coherentSiteProjection D.categoryData).Fiber U)
     (hpt : coherentFiberPoint D x = coherentFiberPoint D x') :
-    ∃ (G : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-      (hG : IsAlgebraicSpace B U.left.1 U.left.2 G),
+    ∃ (G : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+      (hG : IsAlgebraicSpace B U.left.obj U.left.property G),
       Nonempty (G ⋙ uliftFunctor.{u + 1, u} ≅
         ((Over.iteratedSliceBackward U).op ⋙
           (coherentSiteProjection D.categoryData).isomPresheaf x x') ⋙ uliftFunctor.{u, u + 1}) ∧
       affineFinitePresentation B S hS (algebraicSpaceMap B S hS U
-        ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨G, hG⟩)) := by
+        ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨G, hG⟩)) := by
   obtain ⟨H, p, hpA, hpF, ⟨θ⟩⟩ :=
     D.isAffineFinitePresentationAlgebraicSpaceOver_isomFunctor_coherentEqualizer x x'
-  let ι := coherentEqualizerMap D x.1 x'.1 x.2 x'.2
-  have : Mono (show (coherentEqualizerTestScheme D x.1 x'.1 x.2 x'.2).left ⟶ U from ι) :=
-    mono_coherentEqualizerMap D x.1 x'.1 x.2 x'.2
-  let tA := coherentEqualizerToFst D x.1 x'.1 x.2 x'.2
-  let tA' := coherentEqualizerToSnd D x.1 x'.1 x.2 x'.2
+  let ι := coherentEqualizerMap D x.val x'.val x.property x'.property
+  have : Mono (show (coherentEqualizerTestScheme D x.val x'.val x.property x'.property).left ⟶ U
+      from ι) :=
+    mono_coherentEqualizerMap D x.val x'.val x.property x'.property
+  let tA := coherentEqualizerToFst D x.val x'.val x.property x'.property
+  let tA' := coherentEqualizerToSnd D x.val x'.val x.property x'.property
   have hfac : ∀ (g : Over U), (schemeSpaceFunctor B S hS).map g.hom ≫ coherentFiberPoint D x =
       (schemeSpaceFunctor B S hS).map g.hom ≫ coherentFiberPoint D x' →
-        ∃ κ' : g.left ⟶ (coherentEqualizerTestScheme D x.1 x'.1 x.2 x'.2).left, κ' ≫ ι = g.hom :=
-    fun g hg => exists_factor_pointEqualizer D.Y (coherentObjectPoint x.1 x.2).hom
-      (coherentObjectPoint x'.1 x'.2).hom g.hom (congrArg InducedCategory.Hom.hom hg)
+        ∃ κ' : g.left ⟶ (coherentEqualizerTestScheme D x.val x'.val x.property
+            x'.property).left, κ' ≫ ι = g.hom :=
+    fun g hg => exists_factor_pointEqualizer D.Y (coherentObjectPoint x.val x.property).hom
+      (coherentObjectPoint x'.val x'.property).hom g.hom (congrArg InducedCategory.Hom.hom hg)
   obtain ⟨κ, hκ⟩ := hfac (Over.mk (𝟙 U)) (by rw [hpt])
-  have : Mono ι := mono_coherentEqualizerMap D x.1 x'.1 x.2 x'.2
+  have : Mono ι := mono_coherentEqualizerMap D x.val x'.val x.property x'.property
   have : IsSplitEpi ι := IsSplitEpi.mk' ⟨κ, hκ⟩
   have : IsIso ι := isIso_of_mono_of_isSplitEpi ι
   have : IsIso ((schemeSpaceFunctor B S hS).map ι) := Functor.map_isIso _ ι
   let G := (Over.iteratedSliceBackward U).op ⋙
-    pointPresheaf (T := coherentEqualizerTestScheme D x.1 x'.1 x.2 x'.2) ι p
+    pointPresheaf (T := coherentEqualizerTestScheme D x.val x'.val x.property x'.property) ι p
   let q : H ⟶ schemeSpace U := p ≫ (schemeSpaceFunctor B S hS).map ι
   have hq : affineFinitePresentation B S hS q :=
     MorphismProperty.RespectsIso.postcomp (affineFinitePresentation B S hS)
       ((schemeSpaceFunctor B S hS).map ι) p ⟨hpA, hpF⟩
   refine ⟨G,
-    isAlgebraicSpace_pointPresheaf (T := coherentEqualizerTestScheme D x.1 x'.1 x.2 x'.2) ι p,
+    isAlgebraicSpace_pointPresheaf
+        (T := coherentEqualizerTestScheme D x.val x'.val x.property x'.property) ι p,
     ⟨?_⟩, ?_⟩
   · exact Functor.isoWhiskerLeft (Over.iteratedSliceBackward U).op
-      (pointPresheafIso (T := coherentEqualizerTestScheme D x.1 x'.1 x.2 x'.2) x x' ι tA rfl
+      (pointPresheafIso (T := coherentEqualizerTestScheme D x.val x'.val x.property x'.property) x
+          x' ι tA rfl
         tA' p θ rfl hfac ≪≫
         Functor.isoWhiskerRight ((Functor.morPresheafIsoHomOver
           (coherentSiteProjection D.categoryData) x x').symm ≪≫
@@ -138,10 +142,10 @@ theorem exists_isAlgebraicSpace_isomPresheaf_affineFinitePresentation
             (cohIsFibered D) D.isFiberedInGroupoids_siteProjection _ x x').symm)
           uliftFunctor.{u, u + 1})
   · rw [Stack.prop_algebraicSpaceMap_iff B S hS (affineFinitePresentation B S hS)]
-    let e : (OverShriek.relocalizePresheafFunctor U.hom).obj G ≅ H.1 :=
-      relocalizeSpaceOverSmallerBaseIso B U.left.1 S U.left.2 hS U.hom H q.hom
+    let e : (OverShriek.relocalizePresheafFunctor U.hom).obj G ≅ H.obj :=
+      relocalizeSpaceOverSmallerBaseIso B U.left.obj S U.left.property hS U.hom H q.hom
     have he : e.hom ≫ q.hom = OverShriek.relocalizeToYoneda U.hom G :=
-      relocalizeSpaceOverSmallerBaseIso_hom_comp B U.left.1 S U.left.2 hS U.hom H q.hom
+      relocalizeSpaceOverSmallerBaseIso_hom_comp B U.left.obj S U.left.property hS U.hom H q.hom
     refine ((affineFinitePresentation B S hS).arrow_mk_iso_iff ?_).2 hq
     refine Arrow.isoMk (ObjectProperty.isoMk _ e) (Iso.refl _) ?_
     exact ObjectProperty.hom_ext _ (he.trans (Category.comp_id _).symm)
@@ -150,15 +154,15 @@ theorem exists_isAlgebraicSpace_isomPresheaf_affineFinitePresentation
 identity of `U` have the same morphism `U ⟶ B`. -/
 theorem coherentFiberPoint_eq_of_isHomLift {U : BigFppfOver B S hS}
     (x x' : (coherentSiteProjection D.categoryData).Fiber U)
-    (φ : (coherentToBase D.categoryData).obj x.1 ⟶ (coherentToBase D.categoryData).obj x'.1)
+    (φ : (coherentToBase D.categoryData).obj x.val ⟶ (coherentToBase D.categoryData).obj x'.val)
     (hφ : (baseBasedCategory D.Y).p.IsHomLift (𝟙 U) φ) :
     coherentFiberPoint D x = coherentFiberPoint D x' := by
   have hfac := IsHomLift.fac' (baseBasedCategory D.Y).p (𝟙 U) φ
-  have hw : (schemeSpaceFunctor B S hS).map φ.down.left ≫ x'.1.T.hom = x.1.T.hom :=
+  have hw : (schemeSpaceFunctor B S hS).map φ.down.left ≫ x'.val.T.hom = x.val.T.hom :=
     CostructuredArrow.w φ.down
   change φ.down.left = _ at hfac
-  show (schemeSpaceFunctor B S hS).map (eqToHom x.2.symm) ≫ x.1.T.hom =
-    (schemeSpaceFunctor B S hS).map (eqToHom x'.2.symm) ≫ x'.1.T.hom
+  change (schemeSpaceFunctor B S hS).map (eqToHom x.property.symm) ≫ x.val.T.hom =
+    (schemeSpaceFunctor B S hS).map (eqToHom x'.property.symm) ≫ x'.val.T.hom
   rw [← hw, hfac]
   simp only [Category.id_comp, eqToHom_trans]
   exact ((schemeSpaceFunctor B S hS).map_comp_assoc _ _ _).symm.trans
@@ -177,14 +181,14 @@ theorem coherentRelativeDiagonal_affine_finitePresentation :
         (Stack.relativeDiagonalBasedFunctor B S hS (coherentCFG D) (baseCFG D.Y)
           (coherentToBase D.categoryData)),
       ∀ (U : BigFppfOver B S hS)
-        (y : BigFppfOver B U.left.1 U.left.2 ⥤
+        (y : BigFppfOver B U.left.obj U.left.property ⥤
           (Stack.twoFibreProduct B S hS (baseCFG D.Y) (coherentCFG D) (coherentCFG D)
             (coherentToBase D.categoryData) (coherentToBase D.categoryData)).val.obj)
         (_hy : y ⋙ (Stack.twoFibreProduct B S hS (baseCFG D.Y) (coherentCFG D) (coherentCFG D)
             (coherentToBase D.categoryData) (coherentToBase D.categoryData)).val.p =
           Over.map U.hom)
-        (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-        (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+        (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+        (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom) (coherentCFG D).val.p
             (Stack.twoFibreProduct B S hS (baseCFG D.Y) (coherentCFG D) (coherentCFG D)
@@ -193,9 +197,11 @@ theorem coherentRelativeDiagonal_affine_finitePresentation :
               (coherentToBase D.categoryData)).toFunctor)
           (presheafOfCategories (F ⋙ typeToCat)).p) →
         IsAffineHom B S hS (algebraicSpaceMap B S hS U
-            ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)).hom ∧
+            ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
+                ⟨F, hF⟩)).hom ∧
           IsFinitePresentation B S hS (algebraicSpaceMap B S hS U
-            ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)).hom :=
+            ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
+                ⟨F, hF⟩)).hom :=
   coherentRelativeDiagonal_affine_finitePresentation_of_isom D (baseCFG D.Y).isFiberedInGroupoids
     fun _ x x' ⟨φ, hφ⟩ =>
       D.exists_isAlgebraicSpace_isomPresheaf_affineFinitePresentation x x'

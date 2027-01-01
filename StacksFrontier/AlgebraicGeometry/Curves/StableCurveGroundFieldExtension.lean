@@ -101,10 +101,10 @@ theorem hasGenusTwoNoRationalTailNoRationalBridge_iff_of_isPullback_algebraMap
   have : IsProper (X' ↘ Spec (.of K)) := inferInstanceAs (IsProper f')
   have : ConnectedSpace X := connectedSpace_of_isIso_globalSections k f
   have : ConnectedSpace X' := connectedSpace_of_isIso_globalSections K f'
-  have hω : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
+  have hω : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
       (Stacks.Duality.dualizingSheafOverField f) :=
     isInvertible_dualizingSheafOverField_of_hasAtWorstNodalSingularities k X hdim hnodal
-  have hω' : SheafOfModules.IsInvertible X'.presheaf X'.ringCatSheaf.2
+  have hω' : SheafOfModules.IsInvertible X'.presheaf X'.ringCatSheaf.property
       (Stacks.Duality.dualizingSheafOverField f') :=
     isInvertible_dualizingSheafOverField_of_hasAtWorstNodalSingularities K X' hdim' hnodal'
   -- `ω_{X'} ≅ (g')^* ω_X`, Stacks 0E32
@@ -145,7 +145,7 @@ theorem hasGenusTwoNoRationalTailNoRationalBridge_iff_of_isPullback
       HasGenusTwoNoRationalTailNoRationalBridge L f' := by
   let : Algebra K L := (Spec.preimage ι).hom.toAlgebra
   have hι : Spec.map (CommRingCat.ofHom (algebraMap K L)) = ι := by
-    show Spec.map (CommRingCat.ofHom (Spec.preimage ι).hom) = ι
+    change Spec.map (CommRingCat.ofHom (Spec.preimage ι).hom) = ι
     rw [CommRingCat.ofHom_hom, Spec.map_preimage]
   have h' : IsPullback g' f' f (Spec.map (CommRingCat.ofHom (algebraMap K L))) := by
     rwa [hι]

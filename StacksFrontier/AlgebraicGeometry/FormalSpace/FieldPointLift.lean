@@ -98,7 +98,8 @@ theorem exists_finite_extension_lift_of_isLocallySurjective_sigmaDesc {I : Type 
     ((Scheme.ΓSpecIso (.of k)).inv ≫ g.appTop ≫ X.Γevaluation t).hom.toAlgebra
   have hspec : Spec.map (CommRingCat.ofHom (algebraMap k (X.residueField t))) =
       X.fromSpecResidueField t ≫ g := SpecMap_algebraMap_residueField g t
-  have hl : B.Contains (Spec (.of (X.residueField t))) := B.residueField_spec_contains (E.X j).2 t
+  have hl : B.Contains (Spec (.of (X.residueField t))) := B.residueField_spec_contains (E.X
+      j).property t
   let Vj : BigFppfOver B S hS := Over.mk (E.f j ≫ T₀.hom)
   let fj : Vj ⟶ T₀ := Over.homMk (E.f j) rfl
   obtain ⟨i, w, hw⟩ := hRmem fj ((Sieve.overEquiv_iff _ _).1 (hle _ _ (E.presieve₀_f j)))

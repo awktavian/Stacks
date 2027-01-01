@@ -283,7 +283,7 @@ theorem isContinuous_inheritedTopology_of_isFibered
     exact generate_mem_iff_map_generate p R
       (fun {_} q hq => hR.1 q hq) (g ≫ f)
   rw [hEq]
-  exact isSheafFor_functorPullback_of_isFibered p B G.obj (G.2.isSheafFor B hB)
+  exact isSheafFor_functorPullback_of_isFibered p B G.obj (G.property.isSheafFor B hB)
 
 /-- **Stacks 06NW, cocontinuity half, for the projection of a fibred category.** The projection
 `p : C ⥤ D` of a fibred category is a cocontinuous functor from the topology `C` inherits from
@@ -340,12 +340,16 @@ variable (s : FibredCategorySituation.{uD, vD, uC, vC, w})
 abbrev topology : GrothendieckTopology s.C := s.p.inheritedTopology s.base.J
 
 /-- The projection `p : C ⥤ D` is continuous for the inherited topology on `C`. -/
-instance isContinuous : s.p.IsContinuous s.topology s.base.J :=
+theorem isContinuous : s.p.IsContinuous s.topology s.base.J :=
   isContinuous_inheritedTopology_of_isFibered s.p s.base.J
 
+attribute [local instance] Stacks.Sites.FibredCategory.FibredCategorySituation.isContinuous
+
 /-- The projection `p : C ⥤ D` is cocontinuous for the inherited topology on `C`. -/
-instance isCocontinuous : s.p.IsCocontinuous s.topology s.base.J :=
+theorem isCocontinuous : s.p.IsCocontinuous s.topology s.base.J :=
   isCocontinuous_inheritedTopology_of_isFibered s.p s.base.J
+
+attribute [local instance] Stacks.Sites.FibredCategory.FibredCategorySituation.isCocontinuous
 
 /-- The morphism of topoi induced by the projection, together with the identification of each of
 its components with the canonical one. -/
@@ -436,7 +440,7 @@ noncomputable def liftedBaseSheaf :
 
 /-- The base ringed site, viewed as a ringed topos in the universe in which `π` is formed. -/
 noncomputable abbrev baseRingedTopos :
-    AlgebraicGeometry.RingedTopos.{vD, uD, max w uD vD uC vC} where
+    AlgebraicGeometry.RingedSite.{uD, vD, max w uD vD uC vC} where
   C := s.base.C
   J := s.base.J
   O := s.liftedBaseSheaf

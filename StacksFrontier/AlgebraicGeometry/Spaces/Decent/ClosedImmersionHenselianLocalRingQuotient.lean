@@ -67,12 +67,12 @@ the stalk at `V.point`, is surjective. -/
 private theorem surjective_stalkCongr_comp_stalkMap_rep_snd
     {X X' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {hX : IsAlgebraicSpace B S hS X} {f : X' ⟶ X}
     (hf : IsClosedImmersion B S hS f) {x : points B S hS X}
-    (V : ElementaryEtaleNeighborhood B S hS X hX x) (w : (hf.rep.pullback V.toSpace).left.1)
-    (hpw : (hf.rep.snd V.toSpace).left.1 w = V.point) :
-    Function.Surjective ((V.scheme.left.1.presheaf.stalkCongr (.of_eq hpw.symm)).hom ≫
-      (hf.rep.snd V.toSpace).left.1.stalkMap w).hom := by
+    (V : ElementaryEtaleNeighborhood B S hS X hX x) (w : (hf.rep.pullback V.toSpace).left.obj)
+    (hpw : (hf.rep.snd V.toSpace).left.hom w = V.point) :
+    Function.Surjective ((V.scheme.left.obj.presheaf.stalkCongr (.of_eq hpw.symm)).hom ≫
+      (hf.rep.snd V.toSpace).left.hom.stalkMap w).hom := by
   have hb : Function.Bijective
-      ((V.scheme.left.1.presheaf.stalkCongr (Inseparable.of_eq hpw.symm)).hom : _ ⟶ _).hom :=
+      ((V.scheme.left.obj.presheaf.stalkCongr (Inseparable.of_eq hpw.symm)).hom : _ ⟶ _).hom :=
     ConcreteCategory.bijective_of_isIso _
   rw [CommRingCat.hom_comp]
   exact (surjective_stalkMap_rep_snd B S hS hf V w).comp hb.2
@@ -94,43 +94,43 @@ theorem exists_ringEquiv_henselianLocalRing_quotient_stalkToHenselianLocalRing
     {ξ : points B S hS X'} {x : points B S hS X}
     (V : ElementaryEtaleNeighborhood B S hS X hX x)
     (U : ElementaryEtaleNeighborhood B S hS X' hX' ξ) (j : U.scheme ⟶ V.scheme)
-    (hj : j.left.1 U.point = V.point)
-    (hsurj : Function.Surjective ((V.scheme.left.1.presheaf.stalkCongr (.of_eq hj.symm)).hom ≫
-      j.left.1.stalkMap U.point).hom) :
+    (hj : j.left.hom U.point = V.point)
+    (hsurj : Function.Surjective ((V.scheme.left.obj.presheaf.stalkCongr (.of_eq hj.symm)).hom ≫
+      j.left.hom.stalkMap U.point).hom) :
     ∃ e : ((henselianLocalRing B S hS X hX x hXd : Type (u + 1)) ⧸
-          (RingHom.ker ((V.scheme.left.1.presheaf.stalkCongr (.of_eq hj.symm)).hom ≫
-            j.left.1.stalkMap U.point).hom).map
+          (RingHom.ker ((V.scheme.left.obj.presheaf.stalkCongr (.of_eq hj.symm)).hom ≫
+            j.left.hom.stalkMap U.point).hom).map
             (stalkToHenselianLocalRing B S hS X hX x hXd V)) ≃+*
         (henselianLocalRing B S hS X' hX' ξ hX'd : Type (u + 1)),
-      ∀ a : V.scheme.left.1.presheaf.stalk V.point,
+      ∀ a : V.scheme.left.obj.presheaf.stalk V.point,
         e (Ideal.Quotient.mk _ (stalkToHenselianLocalRing B S hS X hX x hXd V a)) =
           stalkToHenselianLocalRing B S hS X' hX' ξ hX'd U
-            (((V.scheme.left.1.presheaf.stalkCongr (.of_eq hj.symm)).hom ≫
-              j.left.1.stalkMap U.point).hom a) := by
+            (((V.scheme.left.obj.presheaf.stalkCongr (.of_eq hj.symm)).hom ≫
+              j.left.hom.stalkMap U.point).hom a) := by
   let : IsLocalRing (henselianLocalRing B S hS X hX x hXd : Type (u + 1)) :=
     henselianLocalRing_isLocalRing B S hS X hX x hXd
   let : IsLocalRing (henselianLocalRing B S hS X' hX' ξ hX'd : Type (u + 1)) :=
     henselianLocalRing_isLocalRing B S hS X' hX' ξ hX'd
-  let : Algebra (V.scheme.left.1.presheaf.stalk V.point)
+  let : Algebra (V.scheme.left.obj.presheaf.stalk V.point)
       (henselianLocalRing B S hS X hX x hXd : Type (u + 1)) :=
     stalkAlgebra B S hS X hX x hXd V
-  let : Algebra (U.scheme.left.1.presheaf.stalk U.point)
+  let : Algebra (U.scheme.left.obj.presheaf.stalk U.point)
       (henselianLocalRing B S hS X' hX' ξ hX'd : Type (u + 1)) :=
     stalkAlgebra B S hS X' hX' ξ hX'd U
-  let : IsHenselization (V.scheme.left.1.presheaf.stalk V.point)
-      (ResidueField (V.scheme.left.1.presheaf.stalk V.point))
+  let : IsHenselization (V.scheme.left.obj.presheaf.stalk V.point)
+      (ResidueField (V.scheme.left.obj.presheaf.stalk V.point))
       (henselianLocalRing B S hS X hX x hXd : Type (u + 1)) :=
     henselianLocalRing_isHenselization B S hS X hX x hXd V
-  let : IsHenselization (U.scheme.left.1.presheaf.stalk U.point)
-      (ResidueField (U.scheme.left.1.presheaf.stalk U.point))
+  let : IsHenselization (U.scheme.left.obj.presheaf.stalk U.point)
+      (ResidueField (U.scheme.left.obj.presheaf.stalk U.point))
       (henselianLocalRing B S hS X' hX' ξ hX'd : Type (u + 1)) :=
     henselianLocalRing_isHenselization B S hS X' hX' ξ hX'd U
-  let : Algebra (V.scheme.left.1.presheaf.stalk V.point)
-      (U.scheme.left.1.presheaf.stalk U.point) :=
-    ((V.scheme.left.1.presheaf.stalkCongr (.of_eq hj.symm)).hom ≫
-      j.left.1.stalkMap U.point).hom.toAlgebra
+  let : Algebra (V.scheme.left.obj.presheaf.stalk V.point)
+      (U.scheme.left.obj.presheaf.stalk U.point) :=
+    ((V.scheme.left.obj.presheaf.stalkCongr (.of_eq hj.symm)).hom ≫
+      j.left.hom.stalkMap U.point).hom.toAlgebra
   exact IsHenselization.exists_ringEquiv_quotient_algebraMap_of_isHenselization
-    (R := V.scheme.left.1.presheaf.stalk V.point) hsurj
+    (R := V.scheme.left.obj.presheaf.stalk V.point) hsurj
     (henselianLocalRing B S hS X' hX' ξ hX'd : Type (u + 1))
 
 /-- **A surjective stalk map of elementary étale charts presents one henselian local ring as a
@@ -147,12 +147,12 @@ theorem ringEquiv_henselianLocalRing_quotient_of_surjective_stalkMap
     {ξ : points B S hS X'} {x : points B S hS X}
     (V : ElementaryEtaleNeighborhood B S hS X hX x)
     (U : ElementaryEtaleNeighborhood B S hS X' hX' ξ) (j : U.scheme ⟶ V.scheme)
-    (hj : j.left.1 U.point = V.point)
-    (hsurj : Function.Surjective ((V.scheme.left.1.presheaf.stalkCongr (.of_eq hj.symm)).hom ≫
-      j.left.1.stalkMap U.point).hom) :
+    (hj : j.left.hom U.point = V.point)
+    (hsurj : Function.Surjective ((V.scheme.left.obj.presheaf.stalkCongr (.of_eq hj.symm)).hom ≫
+      j.left.hom.stalkMap U.point).hom) :
     Nonempty (((henselianLocalRing B S hS X hX x hXd : Type (u + 1)) ⧸
-          (RingHom.ker ((V.scheme.left.1.presheaf.stalkCongr (.of_eq hj.symm)).hom ≫
-            j.left.1.stalkMap U.point).hom).map
+          (RingHom.ker ((V.scheme.left.obj.presheaf.stalkCongr (.of_eq hj.symm)).hom ≫
+            j.left.hom.stalkMap U.point).hom).map
             (stalkToHenselianLocalRing B S hS X hX x hXd V)) ≃+*
       (henselianLocalRing B S hS X' hX' ξ hX'd : Type (u + 1))) :=
   let ⟨e, _⟩ := exists_ringEquiv_henselianLocalRing_quotient_stalkToHenselianLocalRing B S hS hX
@@ -172,14 +172,14 @@ theorem ringEquiv_henselianLocalRing_quotient_ker_stalkMap_rep_snd
     (hX' : IsAlgebraicSpace B S hS X') (hX'd : IsDecentSpace B S hS X')
     {f : X' ⟶ X} (hf : IsClosedImmersion B S hS f) {ξ : points B S hS X'}
     {x : points B S hS X} (V : ElementaryEtaleNeighborhood B S hS X hX x)
-    (w : (hf.rep.pullback V.toSpace).left.1)
+    (w : (hf.rep.pullback V.toSpace).left.obj)
     (hw : pointsMap B S hS (yoneda.obj (hf.rep.pullback V.toSpace)) (hf.rep.fst V.toSpace)
       (presheafPoint B S hS (hf.rep.pullback V.toSpace) w
         (B.residueField_spec_contains (hf.rep.pullback V.toSpace).left.property w)) = ξ)
-    (hpw : (hf.rep.snd V.toSpace).left.1 w = V.point) :
+    (hpw : (hf.rep.snd V.toSpace).left.hom w = V.point) :
     Nonempty (((henselianLocalRing B S hS X hX x hXd : Type (u + 1)) ⧸
-          (RingHom.ker ((V.scheme.left.1.presheaf.stalkCongr (.of_eq hpw.symm)).hom ≫
-            (hf.rep.snd V.toSpace).left.1.stalkMap w).hom).map
+          (RingHom.ker ((V.scheme.left.obj.presheaf.stalkCongr (.of_eq hpw.symm)).hom ≫
+            (hf.rep.snd V.toSpace).left.hom.stalkMap w).hom).map
             (stalkToHenselianLocalRing B S hS X hX x hXd V)) ≃+*
       (henselianLocalRing B S hS X' hX' ξ hX'd : Type (u + 1))) :=
   ringEquiv_henselianLocalRing_quotient_of_surjective_stalkMap B S hS hX hXd hX' hX'd V
@@ -198,22 +198,22 @@ theorem exists_ringEquiv_henselianLocalRing_quotient_stalkToHenselianLocalRing_r
     (hX' : IsAlgebraicSpace B S hS X') (hX'd : IsDecentSpace B S hS X')
     {f : X' ⟶ X} (hf : IsClosedImmersion B S hS f) {ξ : points B S hS X'}
     {x : points B S hS X} (V : ElementaryEtaleNeighborhood B S hS X hX x)
-    (w : (hf.rep.pullback V.toSpace).left.1)
+    (w : (hf.rep.pullback V.toSpace).left.obj)
     (hw : pointsMap B S hS (yoneda.obj (hf.rep.pullback V.toSpace)) (hf.rep.fst V.toSpace)
       (presheafPoint B S hS (hf.rep.pullback V.toSpace) w
         (B.residueField_spec_contains (hf.rep.pullback V.toSpace).left.property w)) = ξ)
-    (hpw : (hf.rep.snd V.toSpace).left.1 w = V.point) :
+    (hpw : (hf.rep.snd V.toSpace).left.hom w = V.point) :
     ∃ e : ((henselianLocalRing B S hS X hX x hXd : Type (u + 1)) ⧸
-          (RingHom.ker ((V.scheme.left.1.presheaf.stalkCongr (.of_eq hpw.symm)).hom ≫
-            (hf.rep.snd V.toSpace).left.1.stalkMap w).hom).map
+          (RingHom.ker ((V.scheme.left.obj.presheaf.stalkCongr (.of_eq hpw.symm)).hom ≫
+            (hf.rep.snd V.toSpace).left.hom.stalkMap w).hom).map
             (stalkToHenselianLocalRing B S hS X hX x hXd V)) ≃+*
         (henselianLocalRing B S hS X' hX' ξ hX'd : Type (u + 1)),
-      ∀ a : V.scheme.left.1.presheaf.stalk V.point,
+      ∀ a : V.scheme.left.obj.presheaf.stalk V.point,
         e (Ideal.Quotient.mk _ (stalkToHenselianLocalRing B S hS X hX x hXd V a)) =
           stalkToHenselianLocalRing B S hS X' hX' ξ hX'd
             (closedImmersionBaseChangeNeighborhood B S hS hX' hf V w hw hpw)
-            (((V.scheme.left.1.presheaf.stalkCongr (.of_eq hpw.symm)).hom ≫
-              (hf.rep.snd V.toSpace).left.1.stalkMap w).hom a) :=
+            (((V.scheme.left.obj.presheaf.stalkCongr (.of_eq hpw.symm)).hom ≫
+              (hf.rep.snd V.toSpace).left.hom.stalkMap w).hom a) :=
   exists_ringEquiv_henselianLocalRing_quotient_stalkToHenselianLocalRing B S hS hX hXd hX' hX'd V
     (closedImmersionBaseChangeNeighborhood B S hS hX' hf V w hw hpw) (hf.rep.snd V.toSpace) hpw
     (surjective_stalkCongr_comp_stalkMap_rep_snd B S hS hf V w hpw)
@@ -236,14 +236,14 @@ theorem exists_ringEquiv_henselianLocalRing_quotient_of_isClosedImmersion
     (f : X' ⟶ X) (hf : IsClosedImmersion B S hS f) (ξ : points B S hS X')
     (V : ElementaryEtaleNeighborhood B S hS X hX (pointsMap B S hS X' f ξ)) :
     ∃ (U : ElementaryEtaleNeighborhood B S hS X' hX' ξ) (j : U.scheme ⟶ V.scheme)
-      (hj : j.left.1 U.point = V.point),
+      (hj : j.left.hom U.point = V.point),
       yoneda.map j ≫ V.toSpace = U.toSpace ≫ f ∧
-        Function.Surjective ((V.scheme.left.1.presheaf.stalkCongr (.of_eq hj.symm)).hom ≫
-          j.left.1.stalkMap U.point).hom ∧
+        Function.Surjective ((V.scheme.left.obj.presheaf.stalkCongr (.of_eq hj.symm)).hom ≫
+          j.left.hom.stalkMap U.point).hom ∧
         Nonempty (((henselianLocalRing B S hS X hX (pointsMap B S hS X' f ξ) hXd :
               Type (u + 1)) ⧸
-            (RingHom.ker ((V.scheme.left.1.presheaf.stalkCongr (.of_eq hj.symm)).hom ≫
-              j.left.1.stalkMap U.point).hom).map
+            (RingHom.ker ((V.scheme.left.obj.presheaf.stalkCongr (.of_eq hj.symm)).hom ≫
+              j.left.hom.stalkMap U.point).hom).map
               (stalkToHenselianLocalRing B S hS X hX (pointsMap B S hS X' f ξ) hXd V)) ≃+*
           (henselianLocalRing B S hS X' hX' ξ hX'd : Type (u + 1))) := by
   obtain ⟨w, hw, hpw⟩ := exists_point_closedImmersionBaseChangeNeighborhood B S hS hX hX' hX'd

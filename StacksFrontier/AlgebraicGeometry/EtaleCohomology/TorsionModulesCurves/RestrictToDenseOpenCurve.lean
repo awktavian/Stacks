@@ -120,7 +120,14 @@ theorem openClosedModuleShortComplex_shortExact (Λ : Type r) [CommRing Λ]
 field, `X` a separated scheme of finite type over `k` of dimension at most one, `ℱ` a
 constructible sheaf of `Λ`-modules on `X_étale`, and `j : X' ⟶ X` the inclusion of a dense open
 subscheme. Then `H^q_étale(X, ℱ)` is a finite `Λ`-module if and only if
-`H^q_étale(X, j_!j^{-1}ℱ)` is a finite `Λ`-module. -/
+`H^q_étale(X, j_!j^{-1}ℱ)` is a finite `Λ`-module.
+
+"Separated of finite type over `k`" is `IsSeparated p`, `LocallyOfFiniteType p` and
+`QuasiCompact p` for the structure morphism `p`, "of dimension at most one" is
+`topologicalKrullDim X ≤ 1`, and constructibility is `IsConstructibleEtaleSiteModuleSheaf`
+(Tag 03RW, read on the small étale site). The proof discharges the localization sequence
+(`openClosedModuleShortComplex_shortExact`) and the cohomology of the closed part, and applies
+`module_finite_cohomology_iff_extensionByZero`. -/
 @[stacks 0GJE]
 theorem module_finite_cohomology_iff_extensionByZero_of_dense
     (B : BigEtaleSite.{u}) (Λ : Type r) [CommRing Λ] [IsNoetherianRing Λ]
@@ -139,8 +146,9 @@ theorem module_finite_cohomology_iff_extensionByZero_of_dense
   obtain ⟨hfin, hclosed, hres⟩ :=
     finite_compl_and_residueField_eq_of_dense_isOpenImmersion p hdim j hdense
   set T : Set X.obj := (Set.range j.base)ᶜ with hTdef
-  have hcl : ∀ z : T, IsClosed ({z.1} : Set X.obj) := fun z ↦ hclosed z.1 z.2
-  have e : ∀ z : T, X.obj.residueField z.1 ≅ CommRingCat.of k := fun z ↦ (hres z.1 z.2).some
+  have hcl : ∀ z : T, IsClosed ({z.val} : Set X.obj) := fun z ↦ hclosed z.val z.property
+  have e : ∀ z : T, X.obj.residueField z.val ≅ CommRingCat.of k := fun z ↦ (hres z.val
+      z.property).some
   set i := pointsSchemeHom k T e with hi
   have : IsClosedImmersion i := isClosedImmersion_pointsSchemeHom k T e hfin hcl
   have hij : Set.range j.base = (Set.range i.base)ᶜ := by

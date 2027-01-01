@@ -133,7 +133,7 @@ the comparison equivalences of Stacks 03G1: that is what
 `AlgebraicGeometry.Space.smallEtaleDirectImage` is, so this holds by `Eq.refl`.  It is stated
 because every step of the descent below rewrites with it. -/
 theorem smallEtaleDirectImage_map_eq (h : U ⟶ V)
-    {P Q : Sheaf (SmallEtale.topology B S hS U.1) (Type u)} (z : P ⟶ Q) :
+    {P Q : Sheaf (SmallEtale.topology B S hS U.obj) (Type u)} (z : P ⟶ Q) :
     (smallEtaleDirectImage B S hS h).map z =
       (smallEtaleComparisonRestriction B S hS V).map
         ((spacesSetBaseChange B S hS h).map
@@ -146,7 +146,7 @@ comparison equivalence at `V`, the spaces-étale unit, the direct image of the c
 `U`, and the direct image of the restriction of the counit at `V` — in that order, and by
 `Eq.refl`. -/
 theorem smallEtaleSetRestrictionAdjunction_unit_app_eq (h : U ⟶ V)
-    (hh : IsEtale B S hS h.hom) (P : Sheaf (SmallEtale.topology B S hS V.1) (Type u)) :
+    (hh : IsEtale B S hS h.hom) (P : Sheaf (SmallEtale.topology B S hS V.obj) (Type u)) :
     (smallEtaleSetRestrictionAdjunction B S hS h hh).unit.app P =
       (smallEtaleComparisonRestriction B S hS V).asEquivalence.counitIso.inv.app P ≫
         (smallEtaleComparisonRestriction B S hS V).asEquivalence.functor.map
@@ -172,7 +172,7 @@ composition.**  `AlgebraicGeometry.Space.smallEtaleDirectImageCompIso` is
 inverse unit of the comparison equivalence at the intermediate space; so the component at a
 sheaf is the comparison functor applied to one spaces-étale arrow. -/
 theorem smallEtaleDirectImageCompIso_hom_app (h : U ⟶ V) (g : V ⟶ W)
-    (P : Sheaf (SmallEtale.topology B S hS U.1) (Type u)) :
+    (P : Sheaf (SmallEtale.topology B S hS U.obj) (Type u)) :
     (smallEtaleDirectImageCompIso B S hS h g).hom.app P =
       (smallEtaleComparisonRestriction B S hS W).map
         ((spacesSetBaseChange B S hS g).map
@@ -215,7 +215,7 @@ private theorem comp_inv_map_map
 
 /-- `CategoryTheory.Equivalence.unit_app_inverse` for the comparison equivalence of
 Stacks 03G1. -/
-private theorem comp_inv_map_counitInv (P : Sheaf (SmallEtale.topology B S hS A.1) (Type u)) :
+private theorem comp_inv_map_counitInv (P : Sheaf (SmallEtale.topology B S hS A.obj) (Type u)) :
     (smallEtaleComparisonRestriction B S hS A).asEquivalence.inverse.map
         ((smallEtaleComparisonRestriction B S hS A).asEquivalence.counitIso.inv.app P) =
       (smallEtaleComparisonRestriction B S hS A).asEquivalence.unitIso.hom.app
@@ -287,7 +287,7 @@ restriction functors.  It holds by `Eq.refl`, and it is what makes
 `AlgebraicGeometry.Space.smallEtaleSetRestrictionConjMate_counit` available for the extension
 isomorphism. -/
 theorem spacesEtaleExtensionRestrictionIso_app_hom
-    (P : Sheaf (SmallEtale.topology B S hS V.1) (Type u)) :
+    (P : Sheaf (SmallEtale.topology B S hS V.obj) (Type u)) :
     ((spacesEtaleExtensionRestrictionIso B S hS h hh).app P).hom =
       smallEtaleSetRestrictionConjMate B S hS h hh P := rfl
 
@@ -298,7 +298,7 @@ and following it with the counit at `P|_U` is the restriction to `U` of the coun
 It is `AlgebraicGeometry.Space.smallEtaleSetRestrictionConjMate_counit` with the isomorphism
 moved across. -/
 theorem comparison_map_extensionRestrictionIso_inv_comp_counit
-    (P : Sheaf (SmallEtale.topology B S hS V.1) (Type u)) :
+    (P : Sheaf (SmallEtale.topology B S hS V.obj) (Type u)) :
     (smallEtaleComparisonRestriction B S hS U).map
           ((spacesEtaleExtensionRestrictionIso B S hS h hh).app P).inv ≫
         (smallEtaleComparisonRestriction B S hS U).asEquivalence.counitIso.hom.app
@@ -325,7 +325,7 @@ section Factorization
 
 variable {X U R Y : AlgebraicSpaces B S hS} (τ : U ⟶ X) (hτ : IsEtale B S hS τ.hom)
     (θ : R ⟶ U) (hθ' : IsEtale B S hS θ.hom) (hc : IsEtale B S hS (θ ≫ τ).hom)
-    (G : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
+    (G : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
 
 /-- **The arrow `(G^{ext})|_R` attached to a factorization.**  For étale `τ : U ⟶ X` and
 `θ : R ⟶ U`, the spaces-étale arrow that the unit of étale restriction at `θ` contributes to the
@@ -425,7 +425,7 @@ section Descend
 
 variable {X U R Y : AlgebraicSpaces B S hS} (τ : U ⟶ X) (hτ : IsEtale B S hS τ.hom)
     (θ : R ⟶ U) (hθ' : IsEtale B S hS θ.hom) (hc : IsEtale B S hS (θ ≫ τ).hom)
-    (G : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
+    (G : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
 
 /-- **The spaces-étale arrow underlying the unit of the factorization.**  For étale `τ : U ⟶ X`
 and `θ : R ⟶ U` and a sheaf of sets `G` on the small étale site of `X`, it is the spaces-étale
@@ -517,7 +517,7 @@ section Arrow
 
 variable {X U R Y : AlgebraicSpaces B S hS} (τ : U ⟶ X) (hτ : IsEtale B S hS τ.hom)
     (θ : R ⟶ U) (hθ' : IsEtale B S hS θ.hom) (hc : IsEtale B S hS (θ ≫ τ).hom)
-    (G : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
+    (G : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
 
 /-- `AlgebraicGeometry.Space.restrictionUnitArrow` at the factorization `θ ≫ τ` of `θ ≫ τ`
 itself, with the substitution carried out: the direct image along `τ` of the unit at `θ`,
@@ -603,7 +603,7 @@ variable {U V W : AlgebraicSpaces B S hS}
 spaces-étale side: `AlgebraicGeometry.Space.smallEtaleDirectImageCompIso_hom_app` through
 `AlgebraicGeometry.Space.iso_inv_eq_map_inv`. -/
 theorem smallEtaleDirectImageCompIso_inv_app (h : U ⟶ V) (g : V ⟶ W)
-    (P : Sheaf (SmallEtale.topology B S hS U.1) (Type u)) :
+    (P : Sheaf (SmallEtale.topology B S hS U.obj) (Type u)) :
     (smallEtaleDirectImageCompIso B S hS h g).inv.app P =
       (smallEtaleComparisonRestriction B S hS W).map
         ((spacesBaseChange_pushforward_compTypeU B S hS h g).inv.app
@@ -630,7 +630,7 @@ section Canonical
 
 variable {X U R Y : AlgebraicSpaces B S hS} (τ : U ⟶ X) (hτ : IsEtale B S hS τ.hom)
     (θ : R ⟶ U) (hθ' : IsEtale B S hS θ.hom) (hc : IsEtale B S hS (θ ≫ τ).hom)
-    (f : X ⟶ Y) (G : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
+    (f : X ⟶ Y) (G : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
 
 /-- **The spaces-étale arrow underlying
 `AlgebraicGeometry.Space.chartDirectImageParallelArrow`.**  The base change along `f` of
@@ -823,7 +823,7 @@ section Assemble
 
 variable {X U R Y : AlgebraicSpaces B S hS} (τ : U ⟶ X) (hτ : IsEtale B S hS τ.hom)
     (θ : R ⟶ U) (hθ' : IsEtale B S hS θ.hom) (hc : IsEtale B S hS (θ ≫ τ).hom)
-    (f : X ⟶ Y) (G : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
+    (f : X ⟶ Y) (G : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
 
 /-- **The middle of the canonical parallel arrow, read on the extension of `G`.**  What is left
 of `AlgebraicGeometry.Space.chartParallelSpacesArrow` once the two extension comparisons are
@@ -884,7 +884,7 @@ theorem coreParallelArrow_eq :
     coreParallelArrow B S hS τ hτ θ hθ' hc f G =
       parallelSectionsArrow B S hS τ hτ θ hc f G := by
   refine Sheaf.hom_ext_sections (fun V x ↦ ?_)
-  show ((smallEtaleComparisonRestriction B S hS X).asEquivalence.inverse.obj G).obj.map
+  change ((smallEtaleComparisonRestriction B S hS X).asEquivalence.inverse.obj G).obj.map
         (Quiver.Hom.op ((spacesEtalePostcomp B S hS (θ ≫ τ) hc).map
             ((spacesBaseChange_comp B S hS (θ ≫ τ) f).inv.app V.unop)))
       (((smallEtaleComparisonRestriction B S hS X).asEquivalence.inverse.obj G).obj.map
@@ -927,7 +927,7 @@ section Move
 
 variable {X U R Y : AlgebraicSpaces B S hS} (τ : U ⟶ X) (hτ : IsEtale B S hS τ.hom)
     (θ : R ⟶ U) (hθ' : IsEtale B S hS θ.hom) (hc : IsEtale B S hS (θ ≫ τ).hom)
-    (f : X ⟶ Y) (G : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
+    (f : X ⟶ Y) (G : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
 
 /-- Replace a prefix of a composite of three morphisms. -/
 private theorem comp_comp_congr {C : Type*} [Category C] {A₀ B₀ B₁ D₀ E₀ : C}
@@ -946,7 +946,7 @@ theorem factorizationUnitArrow_eq :
             ((smallEtaleComparisonRestriction B S hS X).asEquivalence.inverse.obj G))) ≫
         (spacesSetBaseChange B S hS θ).map
           ((spacesEtaleExtensionRestrictionIso B S hS (θ ≫ τ) hc).app G).inv := by
-  show ((spacesEtalePostcompSheafAdjunction B S hS (Type u) θ hθ').unit.app
+  change ((spacesEtalePostcompSheafAdjunction B S hS (Type u) θ hθ').unit.app
         ((smallEtaleComparisonRestriction B S hS U).asEquivalence.inverse.obj
           ((smallEtaleSetRestriction B S hS τ hτ).obj G))) ≫
       (spacesSetBaseChange B S hS θ).map
@@ -981,7 +981,7 @@ theorem factorizationSpacesArrow_eq :
               ((smallEtaleComparisonRestriction B S hS X).asEquivalence.inverse.obj G)))) ≫
         (spacesSetBaseChange B S hS (θ ≫ τ)).map
           ((spacesEtaleExtensionRestrictionIso B S hS (θ ≫ τ) hc).app G).inv := by
-  show (spacesSetBaseChange B S hS τ).map (factorizationUnitArrow B S hS τ hτ θ hθ' hc G) ≫
+  change (spacesSetBaseChange B S hS τ).map (factorizationUnitArrow B S hS τ hτ θ hθ' hc G) ≫
       ((spacesBaseChange_pushforward_compTypeU B S hS θ τ).hom.app
         ((smallEtaleComparisonRestriction B S hS R).asEquivalence.inverse.obj
           ((smallEtaleSetRestriction B S hS (θ ≫ τ) hc).obj G))) = _
@@ -1023,7 +1023,7 @@ theorem chartParallelSpacesArrow_eq :
         coreParallelArrow B S hS τ hτ θ hθ' hc f G ≫
         (spacesSetBaseChange B S hS ((θ ≫ τ) ≫ f)).map
           ((spacesEtaleExtensionRestrictionIso B S hS (θ ≫ τ) hc).app G).inv := by
-  show ((spacesBaseChange_pushforward_compTypeU B S hS τ f).inv.app
+  change ((spacesBaseChange_pushforward_compTypeU B S hS τ f).inv.app
         ((smallEtaleComparisonRestriction B S hS U).asEquivalence.inverse.obj
           ((smallEtaleSetRestriction B S hS τ hτ).obj G))) ≫
       (spacesSetBaseChange B S hS f).map (factorizationSpacesArrow B S hS τ hτ θ hθ' hc G) ≫
@@ -1106,7 +1106,7 @@ section Main
 
 variable {X U R Y : AlgebraicSpaces B S hS} (τ : U ⟶ X) (hτ : IsEtale B S hS τ.hom)
     (θ : R ⟶ U) (hθ' : IsEtale B S hS θ.hom) (f : X ⟶ Y)
-    (G : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
+    (G : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
 
 /-- **The geometric and the canonical parallel arrow of Stacks 03M8 agree**, for the
 factorization `θ ≫ τ` of `θ ≫ τ` itself.  See

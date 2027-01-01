@@ -3,6 +3,7 @@ module
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Generators
 public import Mathlib.AlgebraicGeometry.Modules.Sheaf
 public import Mathlib.AlgebraicGeometry.Noetherian
+public import Mathlib.AlgebraicGeometry.Properties
 public import Mathlib.Topology.KrullDimension
 public import Mathlib.Topology.NoetherianSpace
 public import StacksFrontier.AlgebraicGeometry.Cohomology.GlobalGeneration.Stalks
@@ -59,30 +60,30 @@ theorem discrete_of_noetherian_topologicalKrullDim_le_zero
   classical
   obtain ⟨T, hTfin, hTclosed, hTirr, hTcover⟩ :=
     NoetherianSpace.exists_finite_set_isClosed_irreducible isClosed_univ (α := Y)
-  have hsub (s : T) : Subsingleton s.1 := by
-    obtain ⟨x, hx⟩ := (hTirr s.1 s.2).nonempty
+  have hsub (s : T) : Subsingleton s.val := by
+    obtain ⟨x, hx⟩ := (hTirr s.val s.property).nonempty
     refine ⟨fun y z ↦ ?_⟩
     have hle : (⟨closure {x}, isIrreducible_singleton.closure, isClosed_closure⟩ :
-      IrreducibleCloseds Y) ≤ ⟨s.1, hTirr s.1 s.2, hTclosed s.1 s.2⟩ := by
-      show closure {x} ⊆ s.1
-      exact closure_minimal (Set.singleton_subset_iff.mpr hx) (hTclosed s.1 s.2)
+      IrreducibleCloseds Y) ≤ ⟨s.val, hTirr s.val s.property, hTclosed s.val s.property⟩ := by
+      change closure {x} ⊆ s.val
+      exact closure_minimal (Set.singleton_subset_iff.mpr hx) (hTclosed s.val s.property)
     have hdim' : Order.krullDim (IrreducibleCloseds Y) ≤ 0 := hY
     have hmax := (Order.krullDim_nonpos_iff_forall_isMax.mp hdim')
       (⟨closure {x}, isIrreducible_singleton.closure, isClosed_closure⟩ :
         IrreducibleCloseds Y)
-    have heq : closure {x} = s.1 := by
-      have hle' : (⟨s.1, hTirr s.1 s.2, hTclosed s.1 s.2⟩ :
+    have heq : closure {x} = s.val := by
+      have hle' : (⟨s.val, hTirr s.val s.property, hTclosed s.val s.property⟩ :
           IrreducibleCloseds Y) ≤ ⟨closure {x}, isIrreducible_singleton.closure,
             isClosed_closure⟩ := hmax hle
       exact Set.Subset.antisymm hle hle'
-    have hx_eq (w : s.1) : x = w :=
+    have hx_eq (w : s.val) : x = w :=
       Stacks.Topology.Dimension.eq_of_specializes_of_topologicalKrullDim_le_zero hY
-        (specializes_iff_mem_closure.mpr (by rw [heq]; exact w.2))
+        (specializes_iff_mem_closure.mpr (by rw [heq]; exact w.property))
     exact Subtype.ext ((hx_eq y).symm.trans (hx_eq z))
   have : Finite T := hTfin.to_subtype
-  let T' : Type u := Σ s : T, s.1
-  have (s : T) : Subsingleton s.1 := hsub s
-  have (s : T) : Finite s.1 := inferInstance
+  let T' : Type u := Σ s : T, s.val
+  have (s : T) : Subsingleton s.val := hsub s
+  have (s : T) : Finite s.val := inferInstance
   have : Finite T' := inferInstance
   have hsurj : Function.Surjective (fun p : T' ↦ (p.2 : Y)) := by
     intro y
@@ -96,8 +97,8 @@ theorem discrete_of_noetherian_topologicalKrullDim_le_zero
 private def subtypeInterHomeomorph {Y : Type u} [TopologicalSpace Y]
     (S U : Set Y) : {x : S // (x : Y) ∈ U} ≃ₜ {x : U // (x : Y) ∈ S} where
   toEquiv := {
-    toFun := fun x ↦ ⟨⟨x.1.1, x.2⟩, x.1.2⟩
-    invFun := fun x ↦ ⟨⟨x.1.1, x.2⟩, x.1.2⟩
+    toFun := fun x ↦ ⟨⟨x.val.val, x.property⟩, x.val.property⟩
+    invFun := fun x ↦ ⟨⟨x.val.val, x.property⟩, x.val.property⟩
     left_inv := by intro x; cases x; rfl
     right_inv := by intro x; cases x; rfl }
   continuous_toFun := by fun_prop
@@ -110,19 +111,19 @@ theorem exists_open_neighborhood_meets_support_singleton
     {X : Scheme.{u}} [IsLocallyNoetherian X] (F : X.Modules) [F.IsCoherent]
     (hF : topologicalKrullDim (SheafOfModules.supp F) ≤ 0)
     (x : ↥(SheafOfModules.supp F)) :
-    ∃ U : X.Opens, (x.1 : X) ∈ U ∧
-      ∀ y : X, y ∈ U → y ∈ SheafOfModules.supp F → y = x.1 := by
+    ∃ U : X.Opens, (x.val : X) ∈ U ∧
+      ∀ y : X, y ∈ U → y ∈ SheafOfModules.supp F → y = x.val := by
   classical
   let S := SheafOfModules.supp F
   let : F.IsFiniteType := SheafOfModules.IsCoherent.isFiniteType
   have hSclosed : IsClosed S := SheafOfModules.isClosed_supp F
   obtain ⟨U, hUaff, hxU, -⟩ :=
-    exists_isAffineOpen_mem_and_subset (X := X) (x := x.1) (U := ⊤) (by simp)
-  let V : Type u := {y : S // (y.1 : X) ∈ U}
-  let W : Type u := {y : U // (y.1 : X) ∈ S}
+    exists_isAffineOpen_mem_and_subset (X := X) (x := x.val) (U := ⊤) (by simp)
+  let V : Type u := {y : S // (y.val : X) ∈ U}
+  let W : Type u := {y : U // (y.val : X) ∈ S}
   let e := subtypeInterHomeomorph S (U : Set X)
-  have hWclosed : IsClosed {y : U | (y.1 : X) ∈ S} :=
-    hSclosed.preimage continuous_subtype_val
+  have hWclosed : IsClosed {y : U | (y.val : X) ∈ S} :=
+    hSclosed.preimage continuous_subtypeVal
   let : IsNoetherianRing Γ(X, U) :=
     IsLocallyNoetherian.component_noetherian ⟨U, hUaff⟩
   let : NoetherianSpace U := noetherianSpace_of_isAffineOpen U hUaff
@@ -131,22 +132,22 @@ theorem exists_open_neighborhood_meets_support_singleton
       hWclosed.isClosedEmbedding_subtypeVal.isInducing
   let : NoetherianSpace V := (noetherianSpace_iff_of_homeomorph e).2 inferInstance
   have hVdim : topologicalKrullDim V ≤ 0 :=
-    (Topology.IsInducing.subtypeVal.topologicalKrullDim_le).trans hF
+    (Topology.IsEmbedding.subtypeVal.isInducing.topologicalKrullDim_le).trans hF
   let : DiscreteTopology V := discrete_of_noetherian_topologicalKrullDim_le_zero hVdim
   let v : V := ⟨x, hxU⟩
-  have hVopen : IsOpen {y : S | (y.1 : X) ∈ U} := U.2.preimage continuous_subtype_val
+  have hVopen : IsOpen {y : S | (y.val : X) ∈ U} := U.is_open'.preimage continuous_subtypeVal
   have hsingle : IsOpen ({v} : Set V) := isOpen_discrete _
   have hsingleS : IsOpen ({x} : Set S) := by
-    have himage : IsOpen ((fun y : V ↦ (y.1 : S)) '' ({v} : Set V)) :=
+    have himage : IsOpen ((fun y : V ↦ (y.val : S)) '' ({v} : Set V)) :=
       hVopen.isOpenEmbedding_subtypeVal.isOpenMap _ hsingle
     simpa [v] using himage
   obtain ⟨O, hOopen, hOpre⟩ := (isOpen_induced_iff.mp hsingleS)
   refine ⟨⟨O, hOopen⟩, ?_, ?_⟩
-  · show (x : S) ∈ (fun y : S ↦ (y.1 : X)) ⁻¹' O
+  · change (x : S) ∈ (fun y : S ↦ (y.val : X)) ⁻¹' O
     rw [hOpre]
     exact Set.mem_singleton _
   · intro y hy hyS
-    have hy' : (⟨y, hyS⟩ : S) ∈ (fun z : S ↦ (z.1 : X)) ⁻¹' O := hy
+    have hy' : (⟨y, hyS⟩ : S) ∈ (fun z : S ↦ (z.val : X)) ⁻¹' O := hy
     have heq : (⟨y, hyS⟩ : S) = x := by simpa [hOpre] using hy'
     exact congrArg Subtype.val heq
 
@@ -188,7 +189,7 @@ public noncomputable def sectionOfGlobalValue
 public lemma sectionOfGlobalValue_eval_top
     {X : Scheme.{u}} (F : X.Modules) (s : Γ(F, ⊤)) :
     (sectionOfGlobalValue F s).eval (Opposite.op ⊤) = s := by
-  show F.presheaf.map (homOfLE (show ⊤ ≤ ⊤ from le_rfl)).op s = s
+  change F.presheaf.map (homOfLE (show ⊤ ≤ ⊤ from le_rfl)).op s = s
   simp
 
 private lemma exists_global_section_with_stalk_value
@@ -287,7 +288,7 @@ public theorem nonempty_generatingSections_of_support_dim_le_zero
   have hi :
       ConcreteCategory.hom (TopCat.Presheaf.Γgerm F.val.presheaf x)
         ((s i).eval (Opposite.op ⊤)) = a := by
-    show ConcreteCategory.hom (F.presheaf.Γgerm x) ((s i).eval (Opposite.op ⊤)) = a
+    change ConcreteCategory.hom (F.presheaf.Γgerm x) ((s i).eval (Opposite.op ⊤)) = a
     simpa [i] using hs i
   have hmem :
       ConcreteCategory.hom (TopCat.Presheaf.Γgerm F.val.presheaf x)

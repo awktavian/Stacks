@@ -133,8 +133,8 @@ theorem exact_map_pushforward_of_prop [HasSheafify J' AddCommGrpCat.{m}]
     [J'.WEqualsLocallyBijective AddCommGrpCat.{m}]
     [EnoughInjectives (_root_.SheafOfModules.{m} R)]
     (hA : WeakSerre.IsWeakSerre A) (B : Set C)
-    (hB : ∀ U : C, ∃ 𝒰 : PreZeroHypercover.{max u v} U, 𝒰.sieve₀ ∈ J' U ∧ ∀ i, B (𝒰.X i))
-    (hvan : ∀ U : C, B U → ∀ p : ℕ, 0 < p → ∀ F : _root_.SheafOfModules.{m} R, A F →
+    (hB : ∀ U : C, ∃ 𝒰 : PreZeroHypercover.{max u v} U, 𝒰.sieve₀ ∈ J' U ∧ ∀ i, 𝒰.X i ∈ B)
+    (hvan : ∀ U : C, U ∈ B → ∀ p : ℕ, 0 < p → ∀ F : _root_.SheafOfModules.{m} R, A F →
       IsZero (Stacks.Cohomology.moduleCohomology R U p F))
     (S : ShortComplex (_root_.SheafOfModules.{m} R)) (hS : S.Exact)
     (h₁ : A S.X₁) (h₂ : A S.X₂) :
@@ -189,8 +189,8 @@ Assumptions 2 and 3 enter through
 @[stacks 07A8 "first conclusion: the image of `A` is a weak Serre subcategory of
 `Mod(𝒪_τ')`"]
 theorem isWeakSerre_imageOfLE_of_univLE (hA : WeakSerre.IsWeakSerre A) (B : Set C)
-    (hB : ∀ U : C, ∃ 𝒰 : PreZeroHypercover.{max u v} U, 𝒰.sieve₀ ∈ J' U ∧ ∀ i, B (𝒰.X i))
-    (hvan : ∀ U : C, B U → ∀ p : ℕ, 0 < p → ∀ F : _root_.SheafOfModules.{m} R, A F →
+    (hB : ∀ U : C, ∃ 𝒰 : PreZeroHypercover.{max u v} U, 𝒰.sieve₀ ∈ J' U ∧ ∀ i, 𝒰.X i ∈ B)
+    (hvan : ∀ U : C, U ∈ B → ∀ p : ℕ, 0 < p → ∀ F : _root_.SheafOfModules.{m} R, A F →
       IsZero (Stacks.Cohomology.moduleCohomology R U p F)) :
     WeakSerre.IsWeakSerre (imageOfLE.{u, v, r, m} h R A) :=
   isWeakSerre_imageOfLE h R A hA B hB hvan fun hB hvan S hS h₁ h₂ _ ↦
@@ -202,8 +202,8 @@ phrased as `CategoryTheory.ObjectProperty.IsWeakSerreClass`, the form in which t
 category results consume it. -/
 @[stacks 07A8 "first conclusion, in the closure form of Stacks 0754"]
 theorem isWeakSerreClass_imageOfLE_of_univLE (hA : WeakSerre.IsWeakSerre A) (B : Set C)
-    (hB : ∀ U : C, ∃ 𝒰 : PreZeroHypercover.{max u v} U, 𝒰.sieve₀ ∈ J' U ∧ ∀ i, B (𝒰.X i))
-    (hvan : ∀ U : C, B U → ∀ p : ℕ, 0 < p → ∀ F : _root_.SheafOfModules.{m} R, A F →
+    (hB : ∀ U : C, ∃ 𝒰 : PreZeroHypercover.{max u v} U, 𝒰.sieve₀ ∈ J' U ∧ ∀ i, 𝒰.X i ∈ B)
+    (hvan : ∀ U : C, U ∈ B → ∀ p : ℕ, 0 < p → ∀ F : _root_.SheafOfModules.{m} R, A F →
       IsZero (Stacks.Cohomology.moduleCohomology R U p F)) :
     (imageOfLE.{u, v, r, m} h R A).IsWeakSerreClass :=
   WeakSerre.isWeakSerreClass_of_isWeakSerre _ (isWeakSerre_imageOfLE_of_univLE h R A hA B hB hvan)

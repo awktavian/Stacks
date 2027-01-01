@@ -280,7 +280,7 @@ theorem pow_le_annihilator_ker_of_forall_mapQ_pow (I K : Ideal A) [IsHausdorff I
   change f • (x : M) = 0
   refine IsHausdorff.haus (I := I) ‹_› _ fun n => ?_
   have hx : φ x ∈ I ^ (n + 1) • (⊤ : Submodule A N) := by
-    rw [LinearMap.mem_ker.mp x.2]
+    rw [LinearMap.mem_ker.mp x.property]
     exact zero_mem _
   exact SModEq.mono (Submodule.pow_smul_top_le I M (Nat.le_succ n))
     (SModEq.zero.mpr (smul_mem_smul_top_of_mem_annihilator_ker_mapQ _ φ (h n hf) hx))

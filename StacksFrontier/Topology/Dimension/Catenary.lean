@@ -86,7 +86,7 @@ closed subset `Y'`, defined as the supremum (in `ℕ∞`) of the lengths of chai
 @[ega "0 14.2.1" "special case"]
 noncomputable def topCodim (Y Y' : IrreducibleCloseds X) : ℕ∞ :=
   ⨆ p : { p : LTSeries (IrreducibleCloseds X) // p.head = Y ∧ p.last = Y' },
-    (p.1.length : ℕ∞)
+    (p.val.length : ℕ∞)
 
 /-- An `LTSeries` of irreducible closed subsets is a *maximal chain* from `Y`
 to `Y'` if it starts at `Y`, ends at `Y'`, and every consecutive pair is a
@@ -124,7 +124,7 @@ theorem length_le_topCodim (Y Y' : IrreducibleCloseds X)
     (p.length : ℕ∞) ≤ topCodim Y Y' :=
   le_iSup
     (f := fun q : { q : LTSeries (IrreducibleCloseds X) //
-                      q.head = Y ∧ q.last = Y' } => (q.1.length : ℕ∞))
+                      q.head = Y ∧ q.last = Y' } => (q.val.length : ℕ∞))
     ⟨p, hp1, hp2⟩
 
 /-- `topCodim Y Y'` is bounded by `n` exactly when every chain from `Y` to `Y'` is. -/

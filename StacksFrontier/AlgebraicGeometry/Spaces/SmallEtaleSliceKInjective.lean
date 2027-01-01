@@ -105,26 +105,15 @@ has; these are its instance at one site, with the hypotheses discharged.
 * [Stacks Project, Tag 079P](https://stacks.math.columbia.edu/tag/079P)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasBinaryProducts
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
-
--- `Stacks.Cohomology.SiteModules.moduleSheavesAbelian` is removed as an instance for this file,
--- for the reason recorded in the implementation notes of
--- `StacksFrontier/AlgebraicGeometry/Spaces/ChartPseudoCoherentTransport.lean`: it answers
--- `Abelian (SheafOfModules …)` with the module universe left as the join of the universes of the
--- site, the rings and a free one, and a search reaching it first ends in a universe constraint
--- with no solution rather than in a recoverable failure.
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
--- `Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck` is removed for the same reason, one
--- class up: it answers `IsGrothendieckAbelian (SheafOfModules …)` with the module universe fixed
--- to the join `max u v r w` of the universes of the site, the rings and a free one.  The size
--- parameter of the `IsGrothendieckAbelian` binders of
--- `Stacks.Cohomology.LerayUnbounded.ComputesSecond` is a metavariable at the statement below, so
--- a search reaching this instance first ends in `u + 1 =?= max (u + 1) ?w`, a universe
--- constraint with no solution, rather than in a recoverable failure.
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace AlgebraicGeometry.Space
 
@@ -195,11 +184,13 @@ that `Stacks.Cohomology.LerayUnbounded.ComputesSecond` carries on its middle cat
 one the implementation notes of
 `StacksFrontier/AlgebraicGeometry/Descent/AssociatedModule/SmallEtaleDerivedSectionsOverObject.lean`
 record as unavailable at independent site universes in general. -/
-public instance isGrothendieckAbelian_smallEtaleRingedSite_over :
+public theorem isGrothendieckAbelian_smallEtaleRingedSite_over :
     IsGrothendieckAbelian.{u}
       (SheafOfModules.{u}
         (Stacks.SheafOfModules.Tensor.ringSheaf ((smallEtaleRingedSite B S hS F hF).over U).O)) :=
   SheafOfModules.isGrothendieckAbelian_of_essentiallySmall _
+
+attribute [local instance] AlgebraicGeometry.Space.isGrothendieckAbelian_smallEtaleRingedSite_over
 
 /-- The previous instance at the other spelling of the localized sheaf of rings.
 
@@ -216,11 +207,13 @@ Like its companion this is a global instance: it can fire only at a goal mention
 `Prop` so it cannot diamond, and it takes no instance argument of its own class so it cannot
 loop — the same reasons recorded for
 `AlgebraicGeometry.smallEtaleRingedSite_isGrothendieckAbelian`. -/
-public instance isGrothendieckAbelian_ringSheaf_over :
+public theorem isGrothendieckAbelian_ringSheaf_over :
     IsGrothendieckAbelian.{u}
       (SheafOfModules.{u}
         ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O).over U)) :=
   isGrothendieckAbelian_smallEtaleRingedSite_over B S hS F hF U
+
+attribute [local instance] AlgebraicGeometry.Space.isGrothendieckAbelian_ringSheaf_over
 
 /-! ### Stacks 08FI at the small étale site of an algebraic space -/
 

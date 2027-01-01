@@ -96,9 +96,8 @@ open Stacks.AlgebraicGeometry.PullbackUnit
 
 namespace Stacks.AlgebraicGeometry.ProjTwistCompTwistMap
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
+attribute [local implicit_reducible] AlgebraicGeometry.Proj
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 universe u w w' w''
 
@@ -203,12 +202,12 @@ public theorem twist_eq_map_eqToHom (n : ℤ) {T T' : (AlgebraicGeometry.Proj �
     (h : T = T') (a : (twistingSheaf ℛ n).val.obj (op T))
     (b : (twistingSheaf ℛ n).val.obj (op T'))
     (hab : ∀ (z : ProjectiveSpectrum ℛ) (hz : z ∈ T') (hz' : z ∈ T),
-      a.1 ⟨z, hz'⟩ = b.1 ⟨z, hz⟩) :
+      a.val ⟨z, hz'⟩ = b.val ⟨z, hz⟩) :
     (twistingSheaf ℛ n).val.map (eqToHom (congrArg op h)) a = b := by
   subst h
   refine Eq.trans
     (map_eqToHom_rfl (W := AlgebraicGeometry.Proj ℛ) (twistingSheaf ℛ n) T rfl a) ?_
-  exact Subtype.ext (funext fun z => hab z.1 z.2 z.2)
+  exact Subtype.ext (funext fun z => hab z.val z.property z.property)
 
 end One
 
@@ -226,7 +225,7 @@ preimage of the ideal of that point. -/
 private theorem basePoint_liftPt_asHomogeneousIdeal (ψ : 𝒜 →+*ᵍ ℬ)
     {V : (mapDomain 𝒜 ℬ ψ).toScheme.Opens} (z : ↑((mapDomain 𝒜 ℬ ψ).ι ''ᵁ V)) :
     (basePoint 𝒜 ℬ ψ (liftPt 𝒜 ℬ ψ z)).asHomogeneousIdeal =
-      (z.1 : ProjectiveSpectrum ℬ).asHomogeneousIdeal.comap ψ :=
+      (z.val : ProjectiveSpectrum ℬ).asHomogeneousIdeal.comap ψ :=
   (basePoint_asHomogeneousIdeal 𝒜 ℬ ψ (liftPt 𝒜 ℬ ψ z)).trans
     (congrArg (fun pt : ProjectiveSpectrum ℬ => pt.asHomogeneousIdeal.comap ψ)
       ((ambientPoint_val 𝒜 ℬ ψ (liftPt 𝒜 ℬ ψ z)).trans (liftPt_val 𝒜 ℬ ψ z)))
@@ -249,8 +248,8 @@ public theorem twistSection_val_of (ψ : 𝒜 →+*ᵍ ℬ) (n : ℤ)
     (x : ProjectiveSpectrum 𝒜) (hx : x ∈ T)
     (hxb : basePoint 𝒜 ℬ ψ (liftPt 𝒜 ℬ ψ z) = x)
     (hxy : x.asHomogeneousIdeal =
-      (z.1 : ProjectiveSpectrum ℬ).asHomogeneousIdeal.comap ψ) :
-    (twistSection 𝒜 ℬ ψ n T a).1 z = fibreMap 𝒜 ℬ ψ x z.1 hxy (a.1 ⟨x, hx⟩) := by
+      (z.val : ProjectiveSpectrum ℬ).asHomogeneousIdeal.comap ψ) :
+    (twistSection 𝒜 ℬ ψ n T a).val z = fibreMap 𝒜 ℬ ψ x z.val hxy (a.val ⟨x, hx⟩) := by
   subst hxb
   exact twistSection_val 𝒜 ℬ ψ n T a z
 
@@ -295,9 +294,9 @@ public theorem twistSection_comp_val (φ : 𝒜 →+*ᵍ ℬ) (ψ : ℬ →+*ᵍ
     (h₁ : z ∈ (mapDomain 𝒜 𝒞 (ψ.comp φ)).ι ''ᵁ (mapHom 𝒜 𝒞 (ψ.comp φ) ⁻¹ᵁ T))
     (h₃ : z ∈ (mapDomain ℬ 𝒞 ψ).ι ''ᵁ (mapHom ℬ 𝒞 ψ ⁻¹ᵁ
       ((mapDomain 𝒜 ℬ φ).ι ''ᵁ (mapHom 𝒜 ℬ φ ⁻¹ᵁ T)))) :
-    (twistSection 𝒜 𝒞 (ψ.comp φ) n T s).1 ⟨z, h₁⟩ =
+    (twistSection 𝒜 𝒞 (ψ.comp φ) n T s).val ⟨z, h₁⟩ =
       (twistSection ℬ 𝒞 ψ n ((mapDomain 𝒜 ℬ φ).ι ''ᵁ (mapHom 𝒜 ℬ φ ⁻¹ᵁ T))
-        (twistSection 𝒜 ℬ φ n T s)).1 ⟨z, h₃⟩ := by
+        (twistSection 𝒜 ℬ φ n T s)).val ⟨z, h₃⟩ := by
   let z₁ : ↑((mapDomain 𝒜 𝒞 (ψ.comp φ)).ι ''ᵁ (mapHom 𝒜 𝒞 (ψ.comp φ) ⁻¹ᵁ T)) := ⟨z, h₁⟩
   let z₃ : ↑((mapDomain ℬ 𝒞 ψ).ι ''ᵁ (mapHom ℬ 𝒞 ψ ⁻¹ᵁ
     ((mapDomain 𝒜 ℬ φ).ι ''ᵁ (mapHom 𝒜 ℬ φ ⁻¹ᵁ T)))) := ⟨z, h₃⟩

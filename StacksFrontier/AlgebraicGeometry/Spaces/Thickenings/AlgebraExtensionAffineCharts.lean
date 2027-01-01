@@ -64,9 +64,9 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 `f⁻¹𝒪_Y`-algebras of `𝒪_X` by a quasi-coherent `𝒪_X`-module is a square-zero extension of the
 structure sheaf of `X` relative to `f`. -/
 def SquareZeroExtension.ofAlgebraExtension (f : X ⟶ Y)
-    {M : SheafOfModules.{u} ((sheafCompose (SmallEtale.topology B S hS X.1)
+    {M : SheafOfModules.{u} ((sheafCompose (SmallEtale.topology B S hS X.obj)
       (forget₂ CommRingCat.{u} RingCat.{u})).obj (smallEtaleRingedTopos B S hS X).O)}
-    (P : Deformation.AlgebraExtension (J := SmallEtale.topology B S hS X.1)
+    (P : Deformation.AlgebraExtension (J := SmallEtale.topology B S hS X.obj)
       (structureSharpInverseImage B S hS f) M) (hM : M.IsQuasicoherentOnSite) :
     SquareZeroExtension B S hS f where
   A := P.extension
@@ -88,11 +88,11 @@ def SquareZeroExtension.ofAlgebraExtension (f : X ⟶ Y)
 `AlgebraicGeometry.Space.SquareZeroExtension.ofAlgebraExtension`, whose kernel has vanishing
 first Čech cohomology on the finite affine coverings of an affine chart (Stacks 03F8). -/
 theorem surjective_reduction_app_of_isQuasicoherentOnSite (f : X ⟶ Y)
-    {M : SheafOfModules.{u} ((sheafCompose (SmallEtale.topology B S hS X.1)
+    {M : SheafOfModules.{u} ((sheafCompose (SmallEtale.topology B S hS X.obj)
       (forget₂ CommRingCat.{u} RingCat.{u})).obj (smallEtaleRingedTopos B S hS X).O)}
-    (P : Deformation.AlgebraExtension (J := SmallEtale.topology B S hS X.1)
+    (P : Deformation.AlgebraExtension (J := SmallEtale.topology B S hS X.obj)
       (structureSharpInverseImage B S hS f) M) (hM : M.IsQuasicoherentOnSite)
-    (W : SmallEtale B S hS X.1) (hW : IsAffineChart B S hS X.1 W) :
+    (W : SmallEtale B S hS X.obj) (hW : IsAffineChart B S hS X.obj W) :
     Function.Surjective (P.reduction.hom.app (op W)) :=
   (SquareZeroExtension.ofAlgebraExtension f P hM).surjective_π_app_of_isAffineChart W hW
 
@@ -102,34 +102,34 @@ ideals it induces is locally surjective, hence an epimorphism of quasi-coherent 
 surjective over an affine chart (Stacks 03DW); the reduction of the source is surjective over an
 affine chart; and the five lemma on sections concludes. -/
 theorem surjective_extensionHom_app_of_isQuasicoherentOnSite (f : X ⟶ Y)
-    {A' : Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u}}
+    {A' : Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u}}
     {a' : A' ⟶ (smallEtaleRingedTopos B S hS X).O}
-    {M N : SheafOfModules.{u} ((sheafCompose (SmallEtale.topology B S hS X.1)
+    {M N : SheafOfModules.{u} ((sheafCompose (SmallEtale.topology B S hS X.obj)
       (forget₂ CommRingCat.{u} RingCat.{u})).obj (smallEtaleRingedTopos B S hS X).O)}
-    (P : Deformation.AlgebraExtension (J := SmallEtale.topology B S hS X.1)
+    (P : Deformation.AlgebraExtension (J := SmallEtale.topology B S hS X.obj)
       (structureSharpInverseImage B S hS f) M)
-    (Q : Deformation.AlgebraExtension (J := SmallEtale.topology B S hS X.1) a' N)
+    (Q : Deformation.AlgebraExtension (J := SmallEtale.topology B S hS X.obj) a' N)
     (hM : M.IsQuasicoherentOnSite) (hN : N.IsQuasicoherentOnSite)
     (h : P.extension ⟶ Q.extension) (hh : h ≫ Q.reduction = P.reduction)
-    (hs : Presheaf.IsLocallySurjective (SmallEtale.topology B S hS X.1) h.hom)
-    (W : SmallEtale B S hS X.1) (hW : IsAffineChart B S hS X.1 W) :
+    (hs : Presheaf.IsLocallySurjective (SmallEtale.topology B S hS X.obj) h.hom)
+    (W : SmallEtale B S hS X.obj) (hW : IsAffineChart B S hS X.obj W) :
     Function.Surjective (h.hom.app (op W)) :=
   Deformation.AlgebraExtension.surjective_hom_app_of_surjective P Q h hh
     (surjective_reduction_app_of_isQuasicoherentOnSite f P hM W hW)
-    (surjective_val_app_of_epi_of_isQuasicoherentOnSite (hF := X.2) _
+    (surjective_val_app_of_epi_of_isQuasicoherentOnSite (hF := X.property) _
       (Deformation.AlgebraExtension.epi_inducedKernelMap P Q h hh hs) hM hN W hW)
 
 /-- **Surjectivity over affine charts is local surjectivity.** A morphism of sheaves of
 commutative rings on the small étale site of `X` which is surjective on the sections over every
 affine étale chart is locally surjective: the affine charts cover every chart. -/
 theorem isLocallySurjective_of_surjective_app_isAffineChart
-    {F G : Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u}} (φ : F ⟶ G)
-    (hφ : ∀ W : SmallEtale B S hS X.1, IsAffineChart B S hS X.1 W →
+    {F G : Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u}} (φ : F ⟶ G)
+    (hφ : ∀ W : SmallEtale B S hS X.obj, IsAffineChart B S hS X.obj W →
       Function.Surjective (φ.hom.app (op W))) :
-    Presheaf.IsLocallySurjective (SmallEtale.topology B S hS X.1) φ.hom where
+    Presheaf.IsLocallySurjective (SmallEtale.topology B S hS X.obj) φ.hom where
   imageSieve_mem {U} s := by
-    obtain ⟨I, Ui, f, hcov, haff⟩ := hasEnoughObjects_isAffineChart B S hS X.1 U
-    refine (SmallEtale.topology B S hS X.1).superset_covering ?_ hcov
+    obtain ⟨I, Ui, f, hcov, haff⟩ := hasEnoughObjects_isAffineChart B S hS X.obj U
+    refine (SmallEtale.topology B S hS X.obj).superset_covering ?_ hcov
     rintro V g ⟨W, k, _, ⟨i⟩, rfl⟩
     obtain ⟨t, ht⟩ := hφ (Ui i) (haff i) (G.obj.map (f i).op s)
     exact (Presheaf.imageSieve φ.hom s).downward_closed ⟨t, ht⟩ k

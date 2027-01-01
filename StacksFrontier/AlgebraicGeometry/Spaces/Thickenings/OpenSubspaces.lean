@@ -93,7 +93,7 @@ alias preimage_openSubspaceOfPoints := preimage_openSubspaceOfPoints'
 
 /-! ### Open subspaces of a thickening -/
 
-variable {X : AlgebraicSpaces B S hS} {G : Subfunctor X.1}
+variable {X : AlgebraicSpaces B S hS} {G : Subfunctor X.obj}
 
 /-- The inclusion of a thickening of an algebraic space over `S` is a homeomorphism on the
 point spaces of Stacks 03BU: it is a closed immersion, hence an immersion, hence an embedding
@@ -101,7 +101,7 @@ on points by Stacks 0ABJ, and it is surjective on points by the definition of a 
 theorem isHomeomorph_pointsMap_ι_of_isThickening (hG : IsThickening B S hS X G) :
     IsHomeomorph (pointsMap B S hS G.toFunctor G.ι) :=
   isHomeomorph_iff_isEmbedding_surjective.mpr
-    ⟨isEmbedding_pointsMap_of_isImmersion B S hS X.2 G.ι
+    ⟨isEmbedding_pointsMap_of_isImmersion B S hS X.property G.ι
       (isImmersion_of_isClosedImmersion B S hS hG.1.2), hG.2⟩
 
 /-- **Stacks 05ZP.** Let `G ⊂ X` be a thickening of algebraic spaces over `S`. Every open
@@ -117,22 +117,22 @@ of the thickening, which is a homeomorphism on point spaces. -/
 theorem existsUnique_isOpenSubspace_preimage_eq_of_isThickening
     (hG : IsThickening B S hS X G) (U : Subfunctor G.toFunctor)
     (hU : IsOpenSubspace B S hS U) :
-    ∃! U' : Subfunctor X.1, IsOpenSubspace B S hS U' ∧ U'.preimage G.ι = U := by
+    ∃! U' : Subfunctor X.obj, IsOpenSubspace B S hS U' ∧ U'.preimage G.ι = U := by
   have hhom := isHomeomorph_pointsMap_ι_of_isThickening B S hS hG
   have hWopen : IsOpen (Set.range (pointsMap B S hS U.toFunctor U.ι)) :=
     isOpen_range_pointsMap_of_isOpenImmersion B S hS U.ι hU.2
   have hUeq : U = openSubspaceOfPoints B S hS G.toFunctor
       (Set.range (pointsMap B S hS U.toFunctor U.ι)) :=
     eq_openSubspaceOfPoints_range_pointsMap B S hS hG.1.1 U hU
-  refine ⟨openSubspaceOfPoints B S hS X.1 (pointsMap B S hS G.toFunctor G.ι ''
+  refine ⟨openSubspaceOfPoints B S hS X.obj (pointsMap B S hS G.toFunctor G.ι ''
       Set.range (pointsMap B S hS U.toFunctor U.ι)),
-    ⟨isOpenSubspace_openSubspaceOfPoints B S hS X.2 _ (hhom.isOpenMap _ hWopen), ?_⟩, ?_⟩
+    ⟨isOpenSubspace_openSubspaceOfPoints B S hS X.property _ (hhom.isOpenMap _ hWopen), ?_⟩, ?_⟩
   · rw [preimage_openSubspaceOfPoints, Set.preimage_image_eq _ hhom.injective]
     exact hUeq.symm
   · rintro V ⟨hV, hVU⟩
-    have hVeq : V = openSubspaceOfPoints B S hS X.1
+    have hVeq : V = openSubspaceOfPoints B S hS X.obj
         (Set.range (pointsMap B S hS V.toFunctor V.ι)) :=
-      eq_openSubspaceOfPoints_range_pointsMap B S hS X.2 V hV
+      eq_openSubspaceOfPoints_range_pointsMap B S hS X.property V hV
     have hpre : openSubspaceOfPoints B S hS G.toFunctor
         (pointsMap B S hS G.toFunctor G.ι ⁻¹'
           Set.range (pointsMap B S hS V.toFunctor V.ι)) = U := by
@@ -160,7 +160,7 @@ of subfunctors. -/
 theorem exists_isOpenSubspace_isPullback_ι_of_isThickening
     (hG : IsThickening B S hS X G) (U : Subfunctor G.toFunctor)
     (hU : IsOpenSubspace B S hS U) :
-    ∃ U' : Subfunctor X.1, IsOpenSubspace B S hS U' ∧
+    ∃ U' : Subfunctor X.obj, IsOpenSubspace B S hS U' ∧
       ∃ a : U.toFunctor ⟶ U'.toFunctor, IsPullback a U.ι U'.ι G.ι := by
   obtain ⟨U', ⟨hU', hUeq⟩, -⟩ :=
     existsUnique_isOpenSubspace_preimage_eq_of_isThickening B S hS hG U hU

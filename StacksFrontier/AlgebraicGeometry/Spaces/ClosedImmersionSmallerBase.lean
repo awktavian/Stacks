@@ -153,9 +153,9 @@ theorem isClosedImmersion_spacesOverSmallerBaseFunctor_iff
     (u : B.obj hW ⟶ B.obj hS') (hg : h ≫ g = u)
     (F : (BigFppfOver B W hW)ᵒᵖ ⥤ Type u) (hF : IsAlgebraicSpace B W hW F) :
     IsClosedImmersion B S' hS'
-        (((spacesOverSmallerBaseFunctor B W S' hW hS' u).obj ⟨F, hF⟩).1.hom) ↔
+        (((spacesOverSmallerBaseFunctor B W S' hW hS' u).obj ⟨F, hF⟩).obj.hom) ↔
       IsClosedImmersion B S hS
-        (((spacesOverSmallerBaseFunctor B W S hW hS h).obj ⟨F, hF⟩).1.hom) := by
+        (((spacesOverSmallerBaseFunctor B W S hW hS h).obj ⟨F, hF⟩).obj.hom) := by
   subst hg
   have _ := isClosedImmersion_respectsIso B S hS
   have _ := isClosedImmersion_respectsIso B S' hS'

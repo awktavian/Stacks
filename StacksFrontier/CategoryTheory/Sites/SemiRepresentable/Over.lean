@@ -258,8 +258,10 @@ lemma componentwiseLocalization_hasCoverPullbacks
   let W : Over X := (Over.map (K.obj i).hom).obj U
   let g' : W ⟶ 𝒱.1 := g
   have hPullbacks : (Sieve.generate 𝒱.2.presieve₀).arrows.HasPullbacks g' :=
-    Precoverage.hasPullbacks_of_mem _ (by
-      rwa [GrothendieckTopology.mem_toCoverage_iff, Sieve.generate_sieve])
+    Precoverage.hasPullbacks_of_mem (J := (J.over X).toCoverage.toPrecoverage) _
+      ((GrothendieckTopology.mem_toCoverage_iff _).2 (by
+        rw [Sieve.generate_sieve]
+        exact (GrothendieckTopology.mem_toCoverage_iff _).1 h𝒱))
   have hpb (a : 𝒱.2.I₀) : HasPullback (𝒱.2.f a) g' :=
     hPullbacks.hasPullback (Sieve.le_generate 𝒱.2.presieve₀ _ _ (𝒱.2.presieve₀_f a))
   let Q (a : 𝒱.2.I₀) : Over X := pullback (𝒱.2.f a) g'

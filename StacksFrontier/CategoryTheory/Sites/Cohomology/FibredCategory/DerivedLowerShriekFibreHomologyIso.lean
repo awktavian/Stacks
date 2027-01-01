@@ -122,6 +122,10 @@ categories.
 * [Stacks Project, Tag 010U](https://stacks.math.columbia.edu/tag/010U)
 -/
 
+attribute [local instance]
+  Stacks.Sites.FibredCategory.FibredCategorySituation.hasSheafifyBaseTopology
+attribute [local instance] Stacks.Sites.FibredCategory.FibredCategorySituation.hasSheafifyTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits

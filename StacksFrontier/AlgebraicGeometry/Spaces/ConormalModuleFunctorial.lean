@@ -123,10 +123,10 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {X X' : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
-    (Z' : ClosedSubspaces B S hS X'.1) (g : X ⟶ X')
-    (f : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS))
+    {X X' : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
+    (Z' : ClosedSubspaces B S hS X'.obj) (g : X ⟶ X')
+    (f : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS))
 
 /-! ### The map of defining ideal sheaves induced by a commutative square -/
 
@@ -142,23 +142,23 @@ chartwise through `AlgebraicGeometry.Space.definingIdealAt_le_ker_of_comp_eq`, a
 point of `Z` given by the base change of the chart of `X` along the inclusion of `Z`. -/
 theorem mem_definingIdealAt_chartDiagramPullback
     (hsq : subspaceInclusion B S hS X Z ≫ g = f ≫ subspaceInclusion B S hS X' Z')
-    (d : ChartDiagram B S hS X.1 X'.1 g.hom)
+    (d : ChartDiagram B S hS X.obj X'.obj g.hom)
     (s : ToType ((structureRingSheaf B S hS X').obj.obj (op d.V)))
     (hs : s ∈ definingIdealAt B S hS X' Z' (op d.V)) :
     chartDiagramPullback B S hS g d s ∈ definingIdealAt B S hS X Z (op d.U) := by
-  have hy : yoneda.map (Z.2.2.rep.snd d.U.1.hom ≫ d.g) ≫ d.V.1.hom =
-      Z.2.2.rep.fst d.U.1.hom ≫ (subspaceInclusion B S hS X Z ≫ g).hom := by
-    rw [Functor.map_comp, Category.assoc, ← d.comm, ← Category.assoc, ← Z.2.2.rep.w,
+  have hy : yoneda.map (Z.property.2.rep.snd d.U.obj.hom ≫ d.g) ≫ d.V.obj.hom =
+      Z.property.2.rep.fst d.U.obj.hom ≫ (subspaceInclusion B S hS X Z ≫ g).hom := by
+    rw [Functor.map_comp, Category.assoc, ← d.comm, ← Category.assoc, ← Z.property.2.rep.w,
       Category.assoc, ObjectProperty.FullSubcategory.comp_hom]
     rfl
   have key := definingIdealAt_le_ker_of_comp_eq B S hS X'
-    (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) Z'
+    (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) Z'
     (subspaceInclusion B S hS X Z ≫ g) f hsq.symm d.V
-    (Z.2.2.rep.snd d.U.1.hom ≫ d.g) (Z.2.2.rep.fst d.U.1.hom) hy hs
+    (Z.property.2.rep.snd d.U.obj.hom ≫ d.g) (Z.property.2.rep.fst d.U.obj.hom) hy hs
   have hsplit : Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
-        (Z.2.2.rep.snd d.U.1.hom ≫ d.g)).op =
+        (Z.property.2.rep.snd d.U.obj.hom ≫ d.g)).op =
       Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map d.g).op ≫
-        Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd d.U.1.hom)).op := by
+        Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd d.U.obj.hom)).op := by
     rw [Functor.map_comp, op_comp, Functor.map_comp]
   have hker := RingHom.mem_ker.mp key
   rw [hsplit] at hker
@@ -177,20 +177,20 @@ noncomputable def idealSheafFMap
     (hsq : subspaceInclusion B S hS X Z ≫ g = f ≫ subspaceInclusion B S hS X' Z') :
     ModuleFMap B S hS g (definingIdealSheaf B S hS X Z).toSheafOfModules
       (definingIdealSheaf B S hS X' Z').toSheafOfModules where
-  app d s := ⟨chartDiagramPullback B S hS g d s.1,
-    mem_definingIdealAt_chartDiagramPullback B S hS Z Z' g f hsq d s.1 s.2⟩
+  app d s := ⟨chartDiagramPullback B S hS g d s.val,
+    mem_definingIdealAt_chartDiagramPullback B S hS Z Z' g f hsq d s.val s.property⟩
   naturality d d' i j hij s := by
     have hcomm : Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
-          ((SmallEtale.toOver B S hS X'.1).map j)).op ≫
+          ((SmallEtale.toOver B S hS X'.obj).map j)).op ≫
           Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map d'.g).op =
         Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map d.g).op ≫
           Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
-            ((SmallEtale.toOver B S hS X.1).map i)).op := by
+            ((SmallEtale.toOver B S hS X.obj).map i)).op := by
       rw [← Functor.map_comp, ← Functor.map_comp, ← op_comp, ← op_comp, ← Functor.map_comp,
         ← Functor.map_comp, hij]
-    exact Subtype.ext (ConcreteCategory.congr_hom hcomm s.1)
-  map_add d s t := Subtype.ext (map_add (chartDiagramPullback B S hS g d).hom s.1 t.1)
-  map_smul d r s := Subtype.ext (map_mul (chartDiagramPullback B S hS g d).hom r s.1)
+    exact Subtype.ext (ConcreteCategory.congr_hom hcomm s.val)
+  map_add d s t := Subtype.ext (map_add (chartDiagramPullback B S hS g d).hom s.val t.val)
+  map_smul d r s := Subtype.ext (map_mul (chartDiagramPullback B S hS g d).hom r s.val)
 
 /-- **The map of defining ideal sheaves induced by a commutative square**, `g^*𝓘' ⟶ 𝓘`: the
 transpose along the Stacks 03D7 adjunction `g^* ⊣ g_*` of the transpose along the chartwise
@@ -211,10 +211,10 @@ noncomputable def idealSheafMap
 of étale scheme charts it is pullback of regular functions along the vertical morphism. -/
 theorem idealSheafFMap_app_coe
     (hsq : subspaceInclusion B S hS X Z ≫ g = f ≫ subspaceInclusion B S hS X' Z')
-    (d : ChartDiagram B S hS X.1 X'.1 g.hom)
+    (d : ChartDiagram B S hS X.obj X'.obj g.hom)
     (s : (definingIdealSheaf B S hS X' Z').toSheafOfModules.val.obj (op d.V)) :
-    ((idealSheafFMap B S hS Z Z' g f hsq).app d s).1 =
-      chartDiagramPullback B S hS g d s.1 :=
+    ((idealSheafFMap B S hS Z Z' g f hsq).app d s).val =
+      chartDiagramPullback B S hS g d s.val :=
   rfl
 
 /-- **The characterising property of `AlgebraicGeometry.Space.idealSheafMap`.**  Transposing it
@@ -249,7 +249,7 @@ noncomputable def conormalPullbackCompIso
       modulePullback B S hS g ⋙ modulePullback B S hS (subspaceInclusion B S hS X Z) :=
   modulePullbackCompIso B S hS f (subspaceInclusion B S hS X' Z') ≪≫
     eqToIso (congrArg
-      (fun h : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶ X' =>
+      (fun h : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶ X' =>
         modulePullback B S hS h) hsq.symm) ≪≫
     (modulePullbackCompIso B S hS (subspaceInclusion B S hS X Z) g).symm
 

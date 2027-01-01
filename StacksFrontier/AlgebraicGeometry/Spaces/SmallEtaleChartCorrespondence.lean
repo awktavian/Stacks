@@ -82,23 +82,23 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- A commutative diagram of étale scheme charts over `f` is determined by its two charts and
 its vertical morphism of schemes; the commutativity proof is not part of the datum. -/
-theorem chartDiagram_mk_eq {U : SmallEtale B S hS X.1} {V : SmallEtale B S hS Y.1}
-    {g g' : (SmallEtale.toOver B S hS X.1).obj U ⟶ (SmallEtale.toOver B S hS Y.1).obj V}
-    {hc : U.1.hom ≫ f.hom = yoneda.map g ≫ V.1.hom}
-    {hc' : U.1.hom ≫ f.hom = yoneda.map g' ≫ V.1.hom} (hg : g = g') :
-    (⟨U, V, g, hc⟩ : ChartDiagram B S hS X.1 Y.1 f.hom) = ⟨U, V, g', hc'⟩ := by
+theorem chartDiagram_mk_eq {U : SmallEtale B S hS X.obj} {V : SmallEtale B S hS Y.obj}
+    {g g' : (SmallEtale.toOver B S hS X.obj).obj U ⟶ (SmallEtale.toOver B S hS Y.obj).obj V}
+    {hc : U.obj.hom ≫ f.hom = yoneda.map g ≫ V.obj.hom}
+    {hc' : U.obj.hom ≫ f.hom = yoneda.map g' ≫ V.obj.hom} (hg : g = g') :
+    (⟨U, V, g, hc⟩ : ChartDiagram B S hS X.obj Y.obj f.hom) = ⟨U, V, g', hc'⟩ := by
   cases hg
   rfl
 
 /-- An `f`-map depends on the vertical morphism of each diagram of charts and not on the
 proof that the diagram commutes. -/
-theorem fMap_app_congr {P : (SmallEtale B S hS X.1)ᵒᵖ ⥤ Type (u + 1)}
-    {Q : (SmallEtale B S hS Y.1)ᵒᵖ ⥤ Type (u + 1)}
-    (ξ : FMap B S hS X.1 Y.1 f.hom P Q)
-    {U : SmallEtale B S hS X.1} {V : SmallEtale B S hS Y.1}
-    {g g' : (SmallEtale.toOver B S hS X.1).obj U ⟶ (SmallEtale.toOver B S hS Y.1).obj V}
-    {hc : U.1.hom ≫ f.hom = yoneda.map g ≫ V.1.hom}
-    {hc' : U.1.hom ≫ f.hom = yoneda.map g' ≫ V.1.hom}
+theorem fMap_app_congr {P : (SmallEtale B S hS X.obj)ᵒᵖ ⥤ Type (u + 1)}
+    {Q : (SmallEtale B S hS Y.obj)ᵒᵖ ⥤ Type (u + 1)}
+    (ξ : FMap B S hS X.obj Y.obj f.hom P Q)
+    {U : SmallEtale B S hS X.obj} {V : SmallEtale B S hS Y.obj}
+    {g g' : (SmallEtale.toOver B S hS X.obj).obj U ⟶ (SmallEtale.toOver B S hS Y.obj).obj V}
+    {hc : U.obj.hom ≫ f.hom = yoneda.map g ≫ V.obj.hom}
+    {hc' : U.obj.hom ≫ f.hom = yoneda.map g' ≫ V.obj.hom}
     (hg : g = g') (s : Q.obj (op V)) :
     ξ.app ⟨U, V, g, hc⟩ s = ξ.app ⟨U, V, g', hc'⟩ s := by
   cases hg
@@ -106,17 +106,17 @@ theorem fMap_app_congr {P : (SmallEtale B S hS X.1)ᵒᵖ ⥤ Type (u + 1)}
 
 /-- An arrow from an étale scheme chart of `X` into the cartesian base change `X ×_Y V`
 makes a commutative square with the structure morphisms of the two charts and `f`. -/
-theorem chartBaseChangeMap_comm (U : SmallEtale B S hS X.1) (V : SmallEtale B S hS Y.1)
+theorem chartBaseChangeMap_comm (U : SmallEtale B S hS X.obj) (V : SmallEtale B S hS Y.obj)
     (h : (comparisonFunctor B S hS X).obj U ⟶ chartBaseChange B S hS f V) :
-    U.1.hom ≫ f.hom =
-      yoneda.map (chartBaseChangeMap B S hS f V (StructuredArrow.mk h.op)) ≫ V.1.hom := by
-  have hw : (SpacesEtale.toSpaces B S hS X).map h ≫ (chartBaseChange B S hS f V).1.hom =
-      ((comparisonFunctor B S hS X).obj U).1.hom := Over.w h.hom
-  have key : ((comparisonFunctor B S hS X).obj U).1.hom ≫ f =
+    U.obj.hom ≫ f.hom =
+      yoneda.map (chartBaseChangeMap B S hS f V (StructuredArrow.mk h.op)) ≫ V.obj.hom := by
+  have hw : (SpacesEtale.toSpaces B S hS X).map h ≫ (chartBaseChange B S hS f V).obj.hom =
+      ((comparisonFunctor B S hS X).obj U).obj.hom := Over.w h.hom
+  have key : ((comparisonFunctor B S hS X).obj U).obj.hom ≫ f =
       ((SpacesEtale.toSpaces B S hS X).map h ≫
         (spacesBaseChange B S hS f).projection.app
           ((comparisonFunctor B S hS Y).obj V)) ≫
-        ((comparisonFunctor B S hS Y).obj V).1.hom := by
+        ((comparisonFunctor B S hS Y).obj V).obj.hom := by
     rw [Category.assoc, ((spacesBaseChange B S hS f).isPullback
       ((comparisonFunctor B S hS Y).obj V)).w, ← hw, Category.assoc]
   rw [yoneda_map_chartBaseChangeMap]
@@ -126,10 +126,10 @@ theorem chartBaseChangeMap_comm (U : SmallEtale B S hS X.1) (V : SmallEtale B S 
 source into the cartesian base change `X ×_Y V` of a chart `V` of the target: its vertical
 morphism of schemes is `AlgebraicGeometry.Space.chartBaseChangeMap`, the Yoneda preimage of
 the composite of the arrow with the cartesian projection. -/
-noncomputable def chartDiagramOfBaseChangeArrow (U : SmallEtale B S hS X.1)
-    (V : SmallEtale B S hS Y.1)
+noncomputable def chartDiagramOfBaseChangeArrow (U : SmallEtale B S hS X.obj)
+    (V : SmallEtale B S hS Y.obj)
     (h : (comparisonFunctor B S hS X).obj U ⟶ chartBaseChange B S hS f V) :
-    ChartDiagram B S hS X.1 Y.1 f.hom where
+    ChartDiagram B S hS X.obj Y.obj f.hom where
   U := U
   V := V
   g := chartBaseChangeMap B S hS f V (StructuredArrow.mk h.op)
@@ -137,8 +137,8 @@ noncomputable def chartDiagramOfBaseChangeArrow (U : SmallEtale B S hS X.1)
 
 /-- The vertical morphism of the diagram attached to an arrow into the cartesian base change
 has, as its Yoneda morphism, the composite of the arrow with the cartesian projection. -/
-theorem yoneda_map_chartDiagramOfBaseChangeArrow_g (U : SmallEtale B S hS X.1)
-    (V : SmallEtale B S hS Y.1)
+theorem yoneda_map_chartDiagramOfBaseChangeArrow_g (U : SmallEtale B S hS X.obj)
+    (V : SmallEtale B S hS Y.obj)
     (h : (comparisonFunctor B S hS X).obj U ⟶ chartBaseChange B S hS f V) :
     yoneda.map (chartDiagramOfBaseChangeArrow B S hS f U V h).g =
       ((SpacesEtale.toSpaces B S hS X).map h ≫
@@ -150,8 +150,8 @@ theorem yoneda_map_chartDiagramOfBaseChangeArrow_g (U : SmallEtale B S hS X.1)
 determined by the chartwise morphism it induces: it is a map into a fibre product whose two
 projections are the Yoneda morphism of that chartwise morphism and the structure morphism of
 the chart. -/
-theorem chartBaseChangeMap_injective {U : SmallEtale B S hS X.1}
-    {V : SmallEtale B S hS Y.1}
+theorem chartBaseChangeMap_injective {U : SmallEtale B S hS X.obj}
+    {V : SmallEtale B S hS Y.obj}
     {a b : (comparisonFunctor B S hS X).obj U ⟶ chartBaseChange B S hS f V}
     (hab : chartBaseChangeMap B S hS f V (StructuredArrow.mk a.op) =
       chartBaseChangeMap B S hS f V (StructuredArrow.mk b.op)) : a = b := by
@@ -167,30 +167,30 @@ theorem chartBaseChangeMap_injective {U : SmallEtale B S hS X.1}
 
 /-- The square expressing that the Yoneda morphism of the vertical morphism of a diagram of
 charts and the structure morphism of its source chart agree over `Y`. -/
-theorem baseChangeArrow_w (d : ChartDiagram B S hS X.1 Y.1 f.hom) :
+theorem baseChangeArrow_w (d : ChartDiagram B S hS X.obj Y.obj f.hom) :
     (ObjectProperty.homMk (yoneda.map d.g) :
         (SpacesEtale.toSpaces B S hS X).obj ((comparisonFunctor B S hS X).obj d.U) ⟶
           (SpacesEtale.toSpaces B S hS Y).obj ((comparisonFunctor B S hS Y).obj d.V)) ≫
-        ((comparisonFunctor B S hS Y).obj d.V).1.hom =
-      ((comparisonFunctor B S hS X).obj d.U).1.hom ≫ f := by
+        ((comparisonFunctor B S hS Y).obj d.V).obj.hom =
+      ((comparisonFunctor B S hS X).obj d.U).obj.hom ≫ f := by
   exact ObjectProperty.hom_ext _ d.comm.symm
 
 /-- The arrow into the cartesian base change `X ×_Y V` attached to a commutative diagram of
 étale scheme charts over `f`: the map into the fibre product given by the Yoneda morphism of
 the vertical morphism of schemes and the structure morphism of the source chart. -/
-noncomputable def baseChangeArrowOfChartDiagram (d : ChartDiagram B S hS X.1 Y.1 f.hom) :
+noncomputable def baseChangeArrowOfChartDiagram (d : ChartDiagram B S hS X.obj Y.obj f.hom) :
     (comparisonFunctor B S hS X).obj d.U ⟶ chartBaseChange B S hS f d.V :=
   ObjectProperty.homMk (Over.homMk
     (((spacesBaseChange B S hS f).isPullback
       ((comparisonFunctor B S hS Y).obj d.V)).lift
         (ObjectProperty.homMk (yoneda.map d.g))
-        ((comparisonFunctor B S hS X).obj d.U).1.hom (baseChangeArrow_w B S hS f d))
+        ((comparisonFunctor B S hS X).obj d.U).obj.hom (baseChangeArrow_w B S hS f d))
     (((spacesBaseChange B S hS f).isPullback
       ((comparisonFunctor B S hS Y).obj d.V)).lift_snd _ _ (baseChangeArrow_w B S hS f d)))
 
 /-- The arrow attached to a diagram of charts composed with the cartesian projection is the
 Yoneda morphism of the vertical morphism of the diagram. -/
-theorem yoneda_map_baseChangeArrowOfChartDiagram (d : ChartDiagram B S hS X.1 Y.1 f.hom) :
+theorem yoneda_map_baseChangeArrowOfChartDiagram (d : ChartDiagram B S hS X.obj Y.obj f.hom) :
     ((SpacesEtale.toSpaces B S hS X).map (baseChangeArrowOfChartDiagram B S hS f d) ≫
         (spacesBaseChange B S hS f).projection.app
           ((comparisonFunctor B S hS Y).obj d.V)).hom =
@@ -198,11 +198,11 @@ theorem yoneda_map_baseChangeArrowOfChartDiagram (d : ChartDiagram B S hS X.1 Y.
   congrArg (fun k ↦ k.hom) (((spacesBaseChange B S hS f).isPullback
     ((comparisonFunctor B S hS Y).obj d.V)).lift_fst
       (ObjectProperty.homMk (yoneda.map d.g))
-      ((comparisonFunctor B S hS X).obj d.U).1.hom (baseChangeArrow_w B S hS f d))
+      ((comparisonFunctor B S hS X).obj d.U).obj.hom (baseChangeArrow_w B S hS f d))
 
 /-- An arrow into the cartesian base change whose composite with the cartesian projection is
 the Yoneda morphism of a given diagram of charts induces that diagram. -/
-theorem chartDiagramOfBaseChangeArrow_g_eq (d : ChartDiagram B S hS X.1 Y.1 f.hom)
+theorem chartDiagramOfBaseChangeArrow_g_eq (d : ChartDiagram B S hS X.obj Y.obj f.hom)
     (h : (comparisonFunctor B S hS X).obj d.U ⟶ chartBaseChange B S hS f d.V)
     (hh : ((SpacesEtale.toSpaces B S hS X).map h ≫
         (spacesBaseChange B S hS f).projection.app
@@ -213,7 +213,7 @@ theorem chartDiagramOfBaseChangeArrow_g_eq (d : ChartDiagram B S hS X.1 Y.1 f.ho
 
 /-- An arrow into the cartesian base change whose composite with the cartesian projection is
 the Yoneda morphism of a given diagram of charts is attached to that diagram. -/
-theorem chartDiagramOfBaseChangeArrow_eq (d : ChartDiagram B S hS X.1 Y.1 f.hom)
+theorem chartDiagramOfBaseChangeArrow_eq (d : ChartDiagram B S hS X.obj Y.obj f.hom)
     (h : (comparisonFunctor B S hS X).obj d.U ⟶ chartBaseChange B S hS f d.V)
     (hh : ((SpacesEtale.toSpaces B S hS X).map h ≫
         (spacesBaseChange B S hS f).projection.app
@@ -223,7 +223,7 @@ theorem chartDiagramOfBaseChangeArrow_eq (d : ChartDiagram B S hS X.1 Y.1 f.hom)
 
 /-- The diagram attached to the arrow of a diagram has the same vertical morphism. -/
 theorem chartDiagramOfBaseChangeArrow_baseChangeArrow_g
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom) :
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom) :
     (chartDiagramOfBaseChangeArrow B S hS f d.U d.V
         (baseChangeArrowOfChartDiagram B S hS f d)).g = d.g :=
   chartDiagramOfBaseChangeArrow_g_eq B S hS f d _
@@ -232,7 +232,7 @@ theorem chartDiagramOfBaseChangeArrow_baseChangeArrow_g
 /-- The two constructions are mutually inverse: the diagram attached to the arrow of a
 diagram is that diagram. -/
 theorem chartDiagramOfBaseChangeArrow_baseChangeArrow
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom) :
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom) :
     chartDiagramOfBaseChangeArrow B S hS f d.U d.V
         (baseChangeArrowOfChartDiagram B S hS f d) = d :=
   chartDiagramOfBaseChangeArrow_eq B S hS f d _
@@ -240,8 +240,8 @@ theorem chartDiagramOfBaseChangeArrow_baseChangeArrow
 
 /-- The two constructions are mutually inverse: the arrow attached to the diagram of an arrow
 is that arrow. -/
-theorem baseChangeArrowOfChartDiagram_chartDiagram (U : SmallEtale B S hS X.1)
-    (V : SmallEtale B S hS Y.1)
+theorem baseChangeArrowOfChartDiagram_chartDiagram (U : SmallEtale B S hS X.obj)
+    (V : SmallEtale B S hS Y.obj)
     (h : (comparisonFunctor B S hS X).obj U ⟶ chartBaseChange B S hS f V) :
     baseChangeArrowOfChartDiagram B S hS f
         (chartDiagramOfBaseChangeArrow B S hS f U V h) = h :=
@@ -251,21 +251,21 @@ theorem baseChangeArrowOfChartDiagram_chartDiagram (U : SmallEtale B S hS X.1)
 
 /-- A square of arrows into cartesian base changes commutes exactly when the square of the
 diagrams of charts they induce commutes. -/
-theorem chartDiagram_square_iff {U U' : SmallEtale B S hS X.1}
-    {V V' : SmallEtale B S hS Y.1}
+theorem chartDiagram_square_iff {U U' : SmallEtale B S hS X.obj}
+    {V V' : SmallEtale B S hS Y.obj}
     (h : (comparisonFunctor B S hS X).obj U ⟶ chartBaseChange B S hS f V)
     (h' : (comparisonFunctor B S hS X).obj U' ⟶ chartBaseChange B S hS f V')
     (i : U' ⟶ U) (j : V' ⟶ V) :
     (comparisonFunctor B S hS X).map i ≫ h =
         h' ≫ (spacesBaseChange B S hS f).functor.map
           ((comparisonFunctor B S hS Y).map j) ↔
-      (SmallEtale.toOver B S hS X.1).map i ≫
+      (SmallEtale.toOver B S hS X.obj).map i ≫
           (chartDiagramOfBaseChangeArrow B S hS f U V h).g =
         (chartDiagramOfBaseChangeArrow B S hS f U' V' h').g ≫
-          (SmallEtale.toOver B S hS Y.1).map j := by
+          (SmallEtale.toOver B S hS Y.obj).map j := by
   have hi : chartBaseChangeMap B S hS f V
         (StructuredArrow.mk ((comparisonFunctor B S hS X).map i ≫ h).op) =
-      (SmallEtale.toOver B S hS X.1).map i ≫
+      (SmallEtale.toOver B S hS X.obj).map i ≫
         chartBaseChangeMap B S hS f V (StructuredArrow.mk h.op) :=
     chartBaseChangeMap_comp B S hS f V (j₁ := StructuredArrow.mk h.op)
       (j₂ := StructuredArrow.mk ((comparisonFunctor B S hS X).map i ≫ h).op)
@@ -274,7 +274,7 @@ theorem chartDiagram_square_iff {U U' : SmallEtale B S hS X.1}
         (StructuredArrow.mk (h' ≫ (spacesBaseChange B S hS f).functor.map
           ((comparisonFunctor B S hS Y).map j)).op) =
       chartBaseChangeMap B S hS f V' (StructuredArrow.mk h'.op) ≫
-        (SmallEtale.toOver B S hS Y.1).map j :=
+        (SmallEtale.toOver B S hS Y.obj).map j :=
     chartBaseChangeMap_map B S hS f j (StructuredArrow.mk h'.op)
   refine ⟨fun hc ↦ ?_, fun hc ↦ ?_⟩
   · have hi' := hi.symm
@@ -283,6 +283,14 @@ theorem chartDiagram_square_iff {U U' : SmallEtale B S hS X.1}
   · exact chartBaseChangeMap_injective B S hS f (hi.trans (hc.trans hj.symm))
 
 /-! ### Sections of a spaces-étale sheaf as a limit over the scheme charts -/
+
+/-- Right Kan extensions of presheaves of sets valued in `Type (u + 1)` exist along the
+comparison functor of Stacks 03G1; instance search no longer finds the pointwise limits through
+the `HasPointwiseRightKanExtension` abbreviation on its own. -/
+instance hasPointwiseRightKanExtension_comparisonFunctor_succ (X : AlgebraicSpaces B S hS)
+    (F : (SmallEtale B S hS X.obj)ᵒᵖ ⥤ Type (u + 1)) :
+    (comparisonFunctor B S hS X).op.HasPointwiseRightKanExtension F :=
+  fun _ ↦ inferInstance
 
 section Sections
 
@@ -301,22 +309,22 @@ its sections over the étale scheme charts mapping into `V`. -/
 noncomputable def comparisonSectionsIso (V : SpacesEtale B S hS Z) :
     H.obj.obj (op V) ≅ limit (chartSectionsDiagram B S hS Z H V) := by
   have hfull : ((comparisonFunctor B S hS Z).sheafPushforwardContinuous (Type (u + 1))
-      (SmallEtale.topology B S hS Z.1) (SpacesEtale.topology B S hS Z)).Full := inferInstance
+      (SmallEtale.topology B S hS Z.obj) (SpacesEtale.topology B S hS Z)).Full := inferInstance
   have hfaithful : ((comparisonFunctor B S hS Z).sheafPushforwardContinuous (Type (u + 1))
-      (SmallEtale.topology B S hS Z.1)
+      (SmallEtale.topology B S hS Z.obj)
       (SpacesEtale.topology B S hS Z)).Faithful := inferInstance
   have hunit : IsIso (((comparisonFunctor B S hS Z).sheafAdjunctionCocontinuous
-      (Type (u + 1)) (SmallEtale.topology B S hS Z.1)
+      (Type (u + 1)) (SmallEtale.topology B S hS Z.obj)
       (SpacesEtale.topology B S hS Z)).unit.app H) := inferInstance
   have hunit' : IsIso (((comparisonFunctor B S hS Z).op.ranAdjunction
       (Type (u + 1))).unit.app H.obj) := by
     rw [← (comparisonFunctor B S hS Z).sheafAdjunctionCocontinuous_unit_app_hom
-      (Type (u + 1)) (SmallEtale.topology B S hS Z.1)
+      (Type (u + 1)) (SmallEtale.topology B S hS Z.obj)
       (SpacesEtale.topology B S hS Z) H]
     exact Functor.map_isIso
       (sheafToPresheaf (SpacesEtale.topology B S hS Z) (Type (u + 1)))
       (((comparisonFunctor B S hS Z).sheafAdjunctionCocontinuous (Type (u + 1))
-        (SmallEtale.topology B S hS Z.1) (SpacesEtale.topology B S hS Z)).unit.app H)
+        (SmallEtale.topology B S hS Z.obj) (SpacesEtale.topology B S hS Z)).unit.app H)
   exact asIso ((((comparisonFunctor B S hS Z).op.ranAdjunction
       (Type (u + 1))).unit.app H.obj).app (op V)) ≪≫
     (comparisonFunctor B S hS Z).op.ranObjObjIsoLimit
@@ -360,7 +368,7 @@ theorem comparisonSectionsIso_restrict (V : SpacesEtale B S hS Z)
 their restrictions to étale scheme charts agree: the sections are a limit over the charts. -/
 theorem comparisonSections_ext (V : SpacesEtale B S hS Z)
     {s t : H.obj.obj (op V)}
-    (h : ∀ (U : SmallEtale B S hS Z.1)
+    (h : ∀ (U : SmallEtale B S hS Z.obj)
       (k : (comparisonFunctor B S hS Z).obj U ⟶ V),
       H.obj.map k.op s = H.obj.map k.op t) : s = t := by
   suffices he : (comparisonSectionsIso B S hS Z H V).hom s =
@@ -381,31 +389,31 @@ sites: the identification of the spaces-étale topos of an algebraic space with 
 topos. This is the forward functor of `AlgebraicGeometry.Space.smallEtaleToposEquiv`. -/
 noncomputable abbrev comparisonRestriction (Z : AlgebraicSpaces B S hS) :
     Sheaf (SpacesEtale.topology B S hS Z) (Type (u + 1)) ⥤
-      Sheaf (SmallEtale.topology B S hS Z.1) (Type (u + 1)) :=
+      Sheaf (SmallEtale.topology B S hS Z.obj) (Type (u + 1)) :=
   (comparisonFunctor B S hS Z).sheafPushforwardContinuous (Type (u + 1))
-    (SmallEtale.topology B S hS Z.1) (SpacesEtale.topology B S hS Z)
+    (SmallEtale.topology B S hS Z.obj) (SpacesEtale.topology B S hS Z)
 
 /-- The spaces-étale direct image along `f` followed by restriction to the étale scheme charts
 of `Y`. -/
 noncomputable abbrev spacesDirectImageRestriction :
     Sheaf (SpacesEtale.topology B S hS X) (Type (u + 1)) ⥤
-      Sheaf (SmallEtale.topology B S hS Y.1) (Type (u + 1)) :=
+      Sheaf (SmallEtale.topology B S hS Y.obj) (Type (u + 1)) :=
   (spacesBaseChange B S hS f).functor.sheafPushforwardContinuous (Type (u + 1))
       (SpacesEtale.topology B S hS Y) (SpacesEtale.topology B S hS X) ⋙
     comparisonRestriction B S hS Y
 
 section Descend
 
-variable (F : Sheaf (SmallEtale.topology B S hS X.1) (Type (u + 1)))
-  (G : (SmallEtale B S hS Y.1)ᵒᵖ ⥤ Type (u + 1))
+variable (F : Sheaf (SmallEtale.topology B S hS X.obj) (Type (u + 1)))
+  (G : (SmallEtale B S hS Y.obj)ᵒᵖ ⥤ Type (u + 1))
   (H : Sheaf (SpacesEtale.topology B S hS X) (Type (u + 1)))
   (i : F ≅ (comparisonRestriction B S hS X).obj H)
-  (ξ : FMap B S hS X.1 Y.1 f.hom F.obj G)
+  (ξ : FMap B S hS X.obj Y.obj f.hom F.obj G)
 
 /-- The cone on the diagram of sections over the étale scheme charts above `X ×_Y V` whose
 component at a chart is the `f`-map applied to the diagram of charts that chart determines.
 Its limit is the sections of the direct image over `V`. -/
-noncomputable def fMapDescendedSectionCone (V : SmallEtale B S hS Y.1) :
+noncomputable def fMapDescendedSectionCone (V : SmallEtale B S hS Y.obj) :
     Cone (chartSectionsDiagram B S hS X H (chartBaseChange B S hS f V)) where
   pt := G.obj (op V)
   π :=
@@ -450,7 +458,7 @@ noncomputable def fMapDescendedSectionCone (V : SmallEtale B S hS Y.1) :
 /-- The section of the spaces-étale sheaf over `X ×_Y V` attached by an `f`-map to a section
 over the étale scheme chart `V` of `Y`: the compatible family of the chartwise images, read
 through the limit description of the sections over `X ×_Y V`. -/
-noncomputable def fMapDescendedSection (V : SmallEtale B S hS Y.1) :
+noncomputable def fMapDescendedSection (V : SmallEtale B S hS Y.obj) :
     G.obj (op V) → H.obj.obj (op (chartBaseChange B S hS f V)) := fun s ↦
   (comparisonSectionsIso B S hS X H (chartBaseChange B S hS f V)).inv
     (limit.lift (chartSectionsDiagram B S hS X H (chartBaseChange B S hS f V))
@@ -458,7 +466,7 @@ noncomputable def fMapDescendedSection (V : SmallEtale B S hS Y.1) :
 
 /-- The descended section is, through the limit description of the sections over `X ×_Y V`,
 the compatible family of the chartwise images. -/
-theorem fMapDescendedSection_toLimit (V : SmallEtale B S hS Y.1) (s : G.obj (op V)) :
+theorem fMapDescendedSection_toLimit (V : SmallEtale B S hS Y.obj) (s : G.obj (op V)) :
     (comparisonSectionsIso B S hS X H (chartBaseChange B S hS f V)).hom
         (fMapDescendedSection B S hS f F G H i ξ V s) =
       limit.lift (chartSectionsDiagram B S hS X H (chartBaseChange B S hS f V))
@@ -467,8 +475,8 @@ theorem fMapDescendedSection_toLimit (V : SmallEtale B S hS Y.1) (s : G.obj (op 
 
 /-- The restriction of the descended section to an étale scheme chart `U` of `X` above
 `X ×_Y V` is the `f`-map applied to the diagram of charts that arrow determines. -/
-theorem descendedSection_restrict (U : SmallEtale B S hS X.1)
-    (V : SmallEtale B S hS Y.1)
+theorem descendedSection_restrict (U : SmallEtale B S hS X.obj)
+    (V : SmallEtale B S hS Y.obj)
     (k : (comparisonFunctor B S hS X).obj U ⟶ chartBaseChange B S hS f V)
     (s : G.obj (op V)) :
     H.obj.map k.op (fMapDescendedSection B S hS f F G H i ξ V s) =
@@ -492,7 +500,7 @@ theorem descendedSection_restrict (U : SmallEtale B S hS X.1)
 
 /-- The descended sections are compatible with étale restriction of the chart of `Y`: they
 are the components of a map of sheaves. -/
-theorem descendedSection_naturality {V V' : SmallEtale B S hS Y.1} (j : V' ⟶ V)
+theorem descendedSection_naturality {V V' : SmallEtale B S hS Y.obj} (j : V' ⟶ V)
     (s : G.obj (op V)) :
     fMapDescendedSection B S hS f F G H i ξ V' (G.map j.op s) =
       H.obj.map ((spacesBaseChange B S hS f).functor.map
@@ -541,11 +549,11 @@ end Descend
 
 section DescendSheaf
 
-variable (F : Sheaf (SmallEtale.topology B S hS X.1) (Type (u + 1)))
-  (G : Sheaf (SmallEtale.topology B S hS Y.1) (Type (u + 1)))
+variable (F : Sheaf (SmallEtale.topology B S hS X.obj) (Type (u + 1)))
+  (G : Sheaf (SmallEtale.topology B S hS Y.obj) (Type (u + 1)))
   (H : Sheaf (SpacesEtale.topology B S hS X) (Type (u + 1)))
   (i : F ≅ (comparisonRestriction B S hS X).obj H)
-  (ξ : FMap B S hS X.1 Y.1 f.hom F.obj G.obj)
+  (ξ : FMap B S hS X.obj Y.obj f.hom F.obj G.obj)
 
 /-- The map of sheaves attached to an `f`-map: on sections over an étale scheme chart `V`
 of `Y` it is `AlgebraicGeometry.Space.fMapDescendedSection`. -/
@@ -556,8 +564,8 @@ end DescendSheaf
 
 section Equiv
 
-variable (F : Sheaf (SmallEtale.topology B S hS X.1) (Type (u + 1)))
-  (G : Sheaf (SmallEtale.topology B S hS Y.1) (Type (u + 1)))
+variable (F : Sheaf (SmallEtale.topology B S hS X.obj) (Type (u + 1)))
+  (G : Sheaf (SmallEtale.topology B S hS Y.obj) (Type (u + 1)))
   (H : Sheaf (SpacesEtale.topology B S hS X) (Type (u + 1)))
   (i : F ≅ (comparisonRestriction B S hS X).obj H)
 
@@ -566,7 +574,7 @@ scheme charts it is restriction of the section of the direct image along the arr
 cartesian base change that the diagram determines. -/
 noncomputable def fMapOfPushforwardHom
     (ψ : G ⟶ (spacesDirectImageRestriction B S hS f).obj H) :
-    FMap B S hS X.1 Y.1 f.hom F.obj G.obj where
+    FMap B S hS X.obj Y.obj f.hom F.obj G.obj where
   app d s := i.inv.hom.app (op d.U)
     (H.obj.map (baseChangeArrowOfChartDiagram B S hS f d).op
       (ψ.hom.app (op d.V) s))
@@ -607,7 +615,7 @@ noncomputable def fMapOfPushforwardHom
 sheaf, the `f`-maps into it are the maps of sheaves into the direct image of that
 spaces-étale sheaf. -/
 noncomputable def descendedHomEquiv :
-    FMap B S hS X.1 Y.1 f.hom F.obj G.obj ≃
+    FMap B S hS X.obj Y.obj f.hom F.obj G.obj ≃
       (G ⟶ (spacesDirectImageRestriction B S hS f).obj H) where
   toFun := descendedHom B S hS f F G H i
   invFun := fMapOfPushforwardHom B S hS f F G H i
@@ -627,7 +635,7 @@ noncomputable def descendedHomEquiv :
       rw [hx]
       exact ConcreteCategory.congr_hom
         (NatTrans.congr_app (congrArg (fun k ↦ k.hom) i.hom_inv_id) (op d.U)) (ξ.app d s)
-    have hext : ∀ (a b : FMap B S hS X.1 Y.1 f.hom F.obj G.obj), a.app = b.app → a = b := by
+    have hext : ∀ (a b : FMap B S hS X.obj Y.obj f.hom F.obj G.obj), a.app = b.app → a = b := by
       intro a b
       cases a
       cases b
@@ -657,7 +665,7 @@ noncomputable def descendedHomEquiv :
 /-- The map of sheaves attached to an `f`-map does not depend on the chosen presentation of
 the source sheaf: a map of spaces-étale sheaves compatible with two presentations carries one
 descended map to the other. -/
-theorem descendedHom_map (ξ : FMap B S hS X.1 Y.1 f.hom F.obj G.obj)
+theorem descendedHom_map (ξ : FMap B S hS X.obj Y.obj f.hom F.obj G.obj)
     (H' : Sheaf (SpacesEtale.topology B S hS X) (Type (u + 1)))
     (i' : F ≅ (comparisonRestriction B S hS X).obj H')
     (α : H ⟶ H') (hα : (comparisonRestriction B S hS X).map α = i.inv ≫ i'.hom) :
@@ -670,7 +678,7 @@ theorem descendedHom_map (ξ : FMap B S hS X.1 Y.1 f.hom F.obj G.obj)
   funext s
   obtain ⟨V⟩ := V
   refine comparisonSections_ext B S hS X H' _ (fun U k ↦ ?_)
-  show H'.obj.map k.op
+  change H'.obj.map k.op
     (α.hom.app _ (fMapDescendedSection B S hS f F G.obj H i ξ V s)) =
       H'.obj.map k.op (fMapDescendedSection B S hS f F G.obj H' i' ξ V s)
   have hn := ConcreteCategory.congr_hom (α.hom.naturality k.op)
@@ -692,14 +700,14 @@ end Equiv
 
 section Main
 
-variable (F : Sheaf (SmallEtale.topology B S hS X.1) (Type (u + 1)))
-  (G : Sheaf (SmallEtale.topology B S hS Y.1) (Type (u + 1)))
+variable (F : Sheaf (SmallEtale.topology B S hS X.obj) (Type (u + 1)))
+  (G : Sheaf (SmallEtale.topology B S hS Y.obj) (Type (u + 1)))
 
 /-- A map on sections over every commutative pair of étale scheme charts over `f` is
 equivalently a map of sheaves into the small étale direct image. -/
 @[stacks 03G4 "parts (1) and (3)"]
 noncomputable def fMapEquivPushforwardHom :
-    FMap B S hS X.1 Y.1 f.hom F.obj G.obj ≃
+    FMap B S hS X.obj Y.obj f.hom F.obj G.obj ≃
       (G ⟶ (smallToposMorphism B S hS f).pushforward.obj F) :=
   (descendedHomEquiv B S hS f F G ((comparisonRestriction B S hS X).objPreimage F)
       ((comparisonRestriction B S hS X).objObjPreimageIso F).symm).trans
@@ -716,7 +724,7 @@ presentation `i` of the source sheaf, the descended map
 theorem fMapEquivPushforwardHom_comparison
     (H : Sheaf (SpacesEtale.topology B S hS X) (Type (u + 1)))
     (i : F ≅ (comparisonRestriction B S hS X).obj H)
-    (ξ : FMap B S hS X.1 Y.1 f.hom F.obj G.obj) :
+    (ξ : FMap B S hS X.obj Y.obj f.hom F.obj G.obj) :
     fMapEquivPushforwardHom B S hS f F G ξ ≫
         (smallToposMorphism B S hS f).pushforward.map i.hom ≫
         (smallToposMorphism_comparison B S hS f).hom.app H =
@@ -738,7 +746,7 @@ theorem fMapEquivPushforwardHom_comparison
           ((comparisonRestriction B S hS X).preimage
             (((comparisonRestriction B S hS X).objObjPreimageIso F).symm.inv ≫ i.hom)) :=
     (smallToposMorphism_comparison B S hS f).hom.naturality _
-  show (𝟙 G ≫ descendedHom B S hS f F G
+  change (𝟙 G ≫ descendedHom B S hS f F G
         ((comparisonRestriction B S hS X).objPreimage F)
         ((comparisonRestriction B S hS X).objObjPreimageIso F).symm ξ ≫
       ((smallToposMorphism_comparison B S hS f).inv.app
@@ -778,7 +786,7 @@ composite of `AlgebraicGeometry.Space.fMapEquivPushforwardHom` with the adjuncti
 the morphism of small étale topoi. -/
 @[stacks 03G4 "parts (2) and (3)"]
 noncomputable def fMapEquivInverseImageHom :
-    FMap B S hS X.1 Y.1 f.hom F.obj G.obj ≃
+    FMap B S hS X.obj Y.obj f.hom F.obj G.obj ≃
       ((smallToposMorphism B S hS f).inverseImage.obj G ⟶ F) :=
   (fMapEquivPushforwardHom B S hS f F G).trans
     ((smallToposMorphism B S hS f).adj.homEquiv G F).symm
@@ -794,11 +802,11 @@ is the Yoneda morphism of the vertical morphism of `d`. -/
 @[stacks 03G4 "canonical action on chart sections"]
 theorem fMapEquivPushforwardHom_chart
     (H : Sheaf (SpacesEtale.topology B S hS X) (Type (u + 1)))
-    (F : Sheaf (SmallEtale.topology B S hS X.1) (Type (u + 1)))
+    (F : Sheaf (SmallEtale.topology B S hS X.obj) (Type (u + 1)))
     (i : F ≅ (comparisonRestriction B S hS X).obj H)
-    (G : Sheaf (SmallEtale.topology B S hS Y.1) (Type (u + 1)))
-    (ξ : FMap B S hS X.1 Y.1 f.hom F.obj G.obj)
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom)
+    (G : Sheaf (SmallEtale.topology B S hS Y.obj) (Type (u + 1)))
+    (ξ : FMap B S hS X.obj Y.obj f.hom F.obj G.obj)
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom)
     (h : (comparisonFunctor B S hS X).obj d.U ⟶ chartBaseChange B S hS f d.V)
     (hh : ((SpacesEtale.toSpaces B S hS X).map h ≫
         (spacesBaseChange B S hS f).projection.app
@@ -808,18 +816,18 @@ theorem fMapEquivPushforwardHom_chart
       fMapEquivPushforwardHom B S hS f F G ξ ≫
         (smallToposMorphism B S hS f).pushforward.map i.hom ≫
         (smallToposMorphism_comparison B S hS f).hom.app H
-    (((sheafToPresheaf (SmallEtale.topology B S hS X.1)
+    (((sheafToPresheaf (SmallEtale.topology B S hS X.obj)
       (Type (u + 1))).map i.hom).app (op d.U)) (ξ.app d s) =
       H.obj.map h.op
-        (((sheafToPresheaf (SmallEtale.topology B S hS Y.1)
+        (((sheafToPresheaf (SmallEtale.topology B S hS Y.obj)
           (Type (u + 1))).map ψ).app (op d.V) s) := by
   dsimp only
-  show i.hom.hom.app (op d.U) (ξ.app d s) = H.obj.map h.op
+  change i.hom.hom.app (op d.U) (ξ.app d s) = H.obj.map h.op
     ((fMapEquivPushforwardHom B S hS f F G ξ ≫
       (smallToposMorphism B S hS f).pushforward.map i.hom ≫
       (smallToposMorphism_comparison B S hS f).hom.app H).hom.app (op d.V) s)
   rw [fMapEquivPushforwardHom_comparison]
-  show i.hom.hom.app (op d.U) (ξ.app d s) = H.obj.map h.op
+  change i.hom.hom.app (op d.U) (ξ.app d s) = H.obj.map h.op
     (fMapDescendedSection B S hS f F G.obj H i ξ d.V s)
   rw [descendedSection_restrict]
   congr 1

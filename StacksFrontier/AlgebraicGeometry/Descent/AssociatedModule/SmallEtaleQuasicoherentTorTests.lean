@@ -51,6 +51,12 @@ Stacks 08HF and Stacks 08EA are stated.
 * [Stacks Project, Tag 06YU](https://stacks.math.columbia.edu/tag/06YU)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance] AlgebraicGeometry.SmallEtale.hasLeftDerivedFunctor_toZariskiSmallModel
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace
@@ -135,28 +141,28 @@ detects the zero sheaf (Stacks 08H8,
 the scheme case Stacks 08EA then gives Tor amplitude of `E` in `[a, b]`, and Stacks 08HF carries
 it to `Lε^*E`. -/
 theorem hasTorAmplitude_derivedPullback_of_quasicoherent_tests [QuasiSeparatedSpace S]
-    (T' : DerivedTensorProduct (smallModelRingedTopos B S hS).toRingedSite)
-    (E : RingedSite.DerivedModules S.zariskiRingedTopos.toRingedSite) (a b : ℤ)
+    (T' : DerivedTensorProduct (smallModelRingedTopos B S hS))
+    (E : RingedSite.DerivedModules S.zariskiRingedTopos) (a b : ℤ)
     (hqc : ∀ n : ℤ, ((DerivedCategory.homologyFunctor
-      (RingedSite.Modules S.zariskiRingedTopos.toRingedSite) n).obj E).IsQuasicoherent)
-    (h : ∀ F : RingedSite.Modules S.zariskiRingedTopos.toRingedSite, F.IsQuasicoherent →
+      (RingedSite.Modules S.zariskiRingedTopos) n).obj E).IsQuasicoherent)
+    (h : ∀ F : RingedSite.Modules S.zariskiRingedTopos, F.IsQuasicoherent →
       ∀ i : ℤ, i ∉ Set.Icc a b →
         IsZero ((DerivedCategory.homologyFunctor
-            (RingedSite.Modules (smallModelRingedTopos B S hS).toRingedSite) i).obj
+            (RingedSite.Modules (smallModelRingedTopos B S hS)) i).obj
           ((T'.tensor.obj ((derivedPullback (toZariskiSmallModelHom B S hS)).obj E)).obj
             ((DerivedCategory.singleFunctor
-                (RingedSite.Modules (smallModelRingedTopos B S hS).toRingedSite) 0).obj
+                (RingedSite.Modules (smallModelRingedTopos B S hS)) 0).obj
               ((toZariskiSmallModelHom B S hS).pullbackTopos.obj F))))) :
     HasTorAmplitude T' ((derivedPullback (toZariskiSmallModelHom B S hS)).obj E) a b := by
-  let T : DerivedTensorProduct S.zariskiRingedTopos.toRingedSite :=
-    canonicalDerivedTensorProduct S.zariskiRingedTopos.toRingedSite
-  have h₀ : ∀ F : RingedSite.Modules S.zariskiRingedTopos.toRingedSite, F.IsQuasicoherent →
+  let T : DerivedTensorProduct S.zariskiRingedTopos :=
+    canonicalDerivedTensorProduct S.zariskiRingedTopos
+  have h₀ : ∀ F : RingedSite.Modules S.zariskiRingedTopos, F.IsQuasicoherent →
       ∀ i : ℤ, i ∉ Set.Icc a b →
         IsZero ((DerivedCategory.homologyFunctor
-            (RingedSite.Modules S.zariskiRingedTopos.toRingedSite) i).obj
+            (RingedSite.Modules S.zariskiRingedTopos) i).obj
           ((T.tensor.obj E).obj
             ((DerivedCategory.singleFunctor
-              (RingedSite.Modules S.zariskiRingedTopos.toRingedSite) 0).obj F))) :=
+              (RingedSite.Modules S.zariskiRingedTopos) 0).obj F))) :=
     fun F hF i hi => isZero_homology_tensor_single_of_derivedPullback
       (toZariskiSmallModelHom B S hS) (isMorphismOfSites_toZariskiSmallModelHom_u B S hS)
       (isZero_of_isZero_pullbackTopos_toZariskiSmallModelHom B S hS) T T' E F i (h F hF i hi)

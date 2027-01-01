@@ -110,7 +110,7 @@ public theorem isRelativelyAmple_of_isAmple [IsAffine S] [Subsingleton ↥S] (h 
   rcases Set.eq_empty_or_nonempty (V : Set ↥S) with hb | ⟨y, hy⟩
   · have hV0 : V = ⊥ := TopologicalSpace.Opens.ext hb
     subst hV0
-    have : IsEmpty ↥(f ⁻¹ᵁ (⊥ : S.Opens)).toScheme := ⟨fun x => x.2⟩
+    have : IsEmpty ↥(f ⁻¹ᵁ (⊥ : S.Opens)).toScheme := ⟨fun x => x.property⟩
     exact ⟨⟨by rw [Set.univ_eq_empty_iff.2 ‹IsEmpty _›]; exact isCompact_empty⟩,
       fun x => isEmptyElim x⟩
   · have hVt : V = ⊤ := TopologicalSpace.Opens.ext (Set.eq_univ_of_forall fun z => by

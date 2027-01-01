@@ -140,11 +140,11 @@ target of an arrow out of `x` with matrix `g` is `a(g, x)`, so it carries no inf
 noncomputable def actionArrowsEquiv (T : 𝒞.Schemesᵒᵖ) :
     (Σ x : ↥((actionPresheaf 𝒞 d).toFunctor.obj T),
         Σ y : ↥((actionPresheaf 𝒞 d).toFunctor.obj T), (x ⟶ y)) ≃
-      (UnitFixingMatrix Γ(T.unop.1, ⊤) d × (T.unop.1 ⟶ FiniteFreeAlgebra.scheme.{u} d)) :=
+      (UnitFixingMatrix Γ(T.unop.obj, ⊤) d × (T.unop.obj ⟶ FiniteFreeAlgebra.scheme.{u} d)) :=
   (Equiv.sigmaCongrRight fun x =>
       (Equiv.sigmaCongrRight fun y => (actionPresheaf 𝒞 d).arrowEquiv T x y).trans
-        (Equiv.sigmaFiberEquiv fun g : UnitFixingMatrix Γ(T.unop.1, ⊤) d =>
-          conjugationOnPoints conjugationPreservesAlgebraLaws T.unop.1 g x)).trans
+        (Equiv.sigmaFiberEquiv fun g : UnitFixingMatrix Γ(T.unop.obj, ⊤) d =>
+          conjugationOnPoints conjugationPreservesAlgebraLaws T.unop.obj g x)).trans
     ((Equiv.sigmaEquivProd _ _).trans (Equiv.prodComm _ _))
 
 /-- The unit-fixing matrix of an arrow of
@@ -154,7 +154,7 @@ noncomputable def siteActionMatrix (T : (BigFppfOver 𝒞 S hS)ᵒᵖ)
     (a : (siteActionGroupoid 𝒞 S hS d).arrows.obj T) :
     UnitFixingMatrix Γ(Space.siteScheme 𝒞 S hS T.unop, ⊤) d :=
   ((actionPresheaf 𝒞 d).arrowEquiv
-    ((BigFppfOver.forget 𝒞 S hS).op.obj T) a.1 a.2.1 a.2.2).1
+    ((BigFppfOver.forget 𝒞 S hS).op.obj T) a.1 a.2.1 a.2.2).val
 
 /-- The objects of `AlgebraicGeometry.FiniteFreeAlgebra.siteActionGroupoid` at `T` are the
 `T`-points of the scheme `X_S` of structure constants. -/
@@ -310,7 +310,7 @@ theorem conjugationOnPoints_siteActionMatrix (T : (BigFppfOver 𝒞 S hS)ᵒᵖ)
     conjugationOnPoints conjugationPreservesAlgebraLaws
         (Space.siteScheme 𝒞 S hS T.unop) (siteActionMatrix 𝒞 S hS d T a) a.1 = a.2.1 :=
   ((actionPresheaf 𝒞 d).arrowEquiv
-    ((BigFppfOver.forget 𝒞 S hS).op.obj T) a.1 a.2.1 a.2.2).2
+    ((BigFppfOver.forget 𝒞 S hS).op.obj T) a.1 a.2.1 a.2.2).property
 
 /-- **The matrix of a composite is the product of the matrices**, the second factor first: in the
 right-action convention of Stacks 05YP the matrix of the arrow that is traversed first comes

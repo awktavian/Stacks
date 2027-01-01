@@ -103,12 +103,12 @@ structure RelativeSpectrum where
   /-- The structure morphism to the base scheme. -/
   toBase : scheme ⟶ s.base
   /-- The chart from the affine spectrum over an affine open of the base. -/
-  chart (U : s.base.affineOpens) : Spec (AlgebraSheaf.sections s.algebra U.1) ⟶ scheme
+  chart (U : s.base.affineOpens) : Spec (AlgebraSheaf.sections s.algebra U.val) ⟶ scheme
   /-- Each chart exhibits its affine spectrum as the inverse image of the affine open. -/
   chart_isPullback (U : s.base.affineOpens) :
-    IsPullback (chart U) (specSectionsToOpen s U) toBase U.1.ι
+    IsPullback (chart U) (specSectionsToOpen s U) toBase U.val.ι
   /-- The charts are compatible with restriction of sections. -/
-  chart_naturality {U V : s.base.affineOpens} (h : U.1 ≤ V.1) :
+  chart_naturality {U V : s.base.affineOpens} (h : U.val ≤ V.val) :
     specSectionsMap s h ≫ chart V = chart U
 
 /-- **Stacks Project, Tag 01LP**, existence. The affine spectra of the sections of a
@@ -146,19 +146,19 @@ abbrev cover : X.scheme.OpenCover := s.base.directedAffineCover.pullback₁ X.to
 /-- The identification of the affine spectrum of the sections over an affine open `U` of the
 base with the inverse image of `U` in the relative spectrum. -/
 def chartIso (U : s.base.affineOpens) :
-    Spec (AlgebraSheaf.sections s.algebra U.1) ≅ pullback X.toBase U.1.ι :=
+    Spec (AlgebraSheaf.sections s.algebra U.val) ≅ pullback X.toBase U.val.ι :=
   (X.chart_isPullback U).isoPullback
 
 /-- Composing `chartIso` with the first projection gives the chart. -/
 @[simp]
 lemma chartIso_hom_fst (U : s.base.affineOpens) :
-    (X.chartIso U).hom ≫ pullback.fst X.toBase U.1.ι = X.chart U :=
+    (X.chartIso U).hom ≫ pullback.fst X.toBase U.val.ι = X.chart U :=
   (X.chart_isPullback U).isoPullback_hom_fst
 
 /-- Composing `chartIso` with the second projection gives `specSectionsToOpen`. -/
 @[simp]
 lemma chartIso_hom_snd (U : s.base.affineOpens) :
-    (X.chartIso U).hom ≫ pullback.snd X.toBase U.1.ι = specSectionsToOpen s U :=
+    (X.chartIso U).hom ≫ pullback.snd X.toBase U.val.ι = specSectionsToOpen s U :=
   (X.chart_isPullback U).isoPullback_hom_snd
 
 /-- Each chart is an open immersion, being a base change of the inclusion of an affine open
@@ -168,8 +168,8 @@ instance (U : s.base.affineOpens) : IsOpenImmersion (X.chart U) :=
 
 /-- Naturality of `Stacks.RelativeSpec.RelativeSpectrum.chartIso`: the inclusion of inverse
 images induced by `U ≤ V` corresponds to restriction of sections of the algebra. -/
-lemma chartIso_naturality {U V : s.base.affineOpens} (h : U.1 ≤ V.1) :
-    (X.chartIso U).hom ≫ pullback.map X.toBase U.1.ι X.toBase V.1.ι (𝟙 X.scheme)
+lemma chartIso_naturality {U V : s.base.affineOpens} (h : U.val ≤ V.val) :
+    (X.chartIso U).hom ≫ pullback.map X.toBase U.val.ι X.toBase V.val.ι (𝟙 X.scheme)
         (s.base.homOfLE h) (𝟙 s.base) (by simp) (by simp) =
       specSectionsMap s h ≫ (X.chartIso V).hom := by
   refine pullback.hom_ext ?_ ?_
@@ -177,22 +177,22 @@ lemma chartIso_naturality {U V : s.base.affineOpens} (h : U.1 ≤ V.1) :
     exact (X.chart_naturality h).symm
   · simp only [Category.assoc, pullback.lift_snd]
     rw [← Category.assoc, chartIso_hom_snd, chartIso_hom_snd]
-    exact (isPullback_specMap_restriction s U.1 V.1 U.2 V.2 h).w.symm
+    exact (isPullback_specMap_restriction s U.val V.val U.property V.property h).w.symm
 
 /-- Two morphisms out of a relative spectrum agree as soon as they agree after restriction to
 the inverse image of every affine open of the base. -/
 lemma pullbackFst_hom_ext {Z : Scheme.{u}} {f g : X.scheme ⟶ Z}
     (h : ∀ U : s.base.affineOpens,
-      pullback.fst X.toBase U.1.ι ≫ f = pullback.fst X.toBase U.1.ι ≫ g) : f = g :=
+      pullback.fst X.toBase U.val.ι ≫ f = pullback.fst X.toBase U.val.ι ≫ g) : f = g :=
   X.cover.hom_ext _ _ h
 
 /-- The compatibility condition that lets a family of morphisms out of the affine spectra be
 glued, transported to the inverse images of the affine opens. -/
 lemma map_comp_chartIso_inv_comp {Z : Scheme.{u}}
-    (g : ∀ U : s.base.affineOpens, Spec (AlgebraSheaf.sections s.algebra U.1) ⟶ Z)
-    (hg : ∀ {U V : s.base.affineOpens} (h : U.1 ≤ V.1), specSectionsMap s h ≫ g V = g U)
-    {U V : s.base.affineOpens} (h : U.1 ≤ V.1) :
-    pullback.map X.toBase U.1.ι X.toBase V.1.ι (𝟙 X.scheme) (s.base.homOfLE h) (𝟙 s.base)
+    (g : ∀ U : s.base.affineOpens, Spec (AlgebraSheaf.sections s.algebra U.val) ⟶ Z)
+    (hg : ∀ {U V : s.base.affineOpens} (h : U.val ≤ V.val), specSectionsMap s h ≫ g V = g U)
+    {U V : s.base.affineOpens} (h : U.val ≤ V.val) :
+    pullback.map X.toBase U.val.ι X.toBase V.val.ι (𝟙 X.scheme) (s.base.homOfLE h) (𝟙 s.base)
         (by simp) (by simp) ≫ (X.chartIso V).inv ≫ g V = (X.chartIso U).inv ≫ g U := by
   rw [← cancel_epi (X.chartIso U).hom, ← Category.assoc, X.chartIso_naturality h]
   simp only [Category.assoc, Iso.hom_inv_id_assoc]
@@ -201,8 +201,8 @@ lemma map_comp_chartIso_inv_comp {Z : Scheme.{u}}
 /-- A family of morphisms out of the affine spectra of the sections of the algebra, compatible
 with restriction of sections, glues to a single morphism out of the relative spectrum. -/
 def glueCharts {Z : Scheme.{u}}
-    (g : ∀ U : s.base.affineOpens, Spec (AlgebraSheaf.sections s.algebra U.1) ⟶ Z)
-    (hg : ∀ {U V : s.base.affineOpens} (h : U.1 ≤ V.1), specSectionsMap s h ≫ g V = g U) :
+    (g : ∀ U : s.base.affineOpens, Spec (AlgebraSheaf.sections s.algebra U.val) ⟶ Z)
+    (hg : ∀ {U V : s.base.affineOpens} (h : U.val ≤ V.val), specSectionsMap s h ≫ g V = g U) :
     X.scheme ⟶ Z :=
   X.cover.glueMorphismsOfLocallyDirected (fun U => (X.chartIso U).inv ≫ g U)
     fun f => X.map_comp_chartIso_inv_comp g hg (leOfHom f)
@@ -210,18 +210,18 @@ def glueCharts {Z : Scheme.{u}}
 /-- The glued morphism `glueCharts`, restricted to the inverse image of an affine open `U`, is the
 given morphism out of `Spec A(U)` transported along `chartIso`. -/
 lemma pullbackFst_comp_glueCharts {Z : Scheme.{u}}
-    (g : ∀ U : s.base.affineOpens, Spec (AlgebraSheaf.sections s.algebra U.1) ⟶ Z)
-    (hg : ∀ {U V : s.base.affineOpens} (h : U.1 ≤ V.1), specSectionsMap s h ≫ g V = g U)
+    (g : ∀ U : s.base.affineOpens, Spec (AlgebraSheaf.sections s.algebra U.val) ⟶ Z)
+    (hg : ∀ {U V : s.base.affineOpens} (h : U.val ≤ V.val), specSectionsMap s h ≫ g V = g U)
     (U : s.base.affineOpens) :
-    pullback.fst X.toBase U.1.ι ≫ X.glueCharts g hg = (X.chartIso U).inv ≫ g U :=
+    pullback.fst X.toBase U.val.ι ≫ X.glueCharts g hg = (X.chartIso U).inv ≫ g U :=
   X.cover.map_glueMorphismsOfLocallyDirected _
     (fun f => X.map_comp_chartIso_inv_comp g hg (leOfHom f)) U
 
 /-- The glued morphism `glueCharts` restricts on each chart to the given morphism. -/
 @[simp]
 lemma chart_glueCharts {Z : Scheme.{u}}
-    (g : ∀ U : s.base.affineOpens, Spec (AlgebraSheaf.sections s.algebra U.1) ⟶ Z)
-    (hg : ∀ {U V : s.base.affineOpens} (h : U.1 ≤ V.1), specSectionsMap s h ≫ g V = g U)
+    (g : ∀ U : s.base.affineOpens, Spec (AlgebraSheaf.sections s.algebra U.val) ⟶ Z)
+    (hg : ∀ {U V : s.base.affineOpens} (h : U.val ≤ V.val), specSectionsMap s h ≫ g V = g U)
     (U : s.base.affineOpens) : X.chart U ≫ X.glueCharts g hg = g U := by
   rw [← chartIso_hom_fst, Category.assoc, pullbackFst_comp_glueCharts, Iso.hom_inv_id_assoc]
 
@@ -235,7 +235,7 @@ lemma hom_ext {Z : Scheme.{u}} {f g : X.scheme ⟶ Z}
 /-- The structure morphism of a relative spectrum, read on the chart over an affine open `U`
 of the base. -/
 lemma chart_comp_toBase (U : s.base.affineOpens) :
-    X.chart U ≫ X.toBase = specSectionsToOpen s U ≫ U.1.ι :=
+    X.chart U ≫ X.toBase = specSectionsToOpen s U ≫ U.val.ι :=
   (X.chart_isPullback U).w
 
 variable (Y : RelativeSpectrum s)

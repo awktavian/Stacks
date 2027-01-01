@@ -166,7 +166,7 @@ theorem subsingleton_ext_of_isZero_stalk [NoetherianSpace X] (Z : Set X) (hZ : I
   let habX : Abelian (Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u}) := inferInstance
   let Zt : TopCat.{u} := TopCat.of Z
   let habZ : Abelian (Sheaf (Opens.grothendieckTopology Zt) AddCommGrpCat.{u}) := inferInstance
-  let i : Zt ⟶ X := TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩
+  let i : Zt ⟶ X := TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩
   have hi : Topology.IsClosedEmbedding i.hom := hZ.isClosedEmbedding_subtypeVal
   obtain ⟨E₀, ⟨e⟩⟩ :=
     (Stacks.ClosedImmersion.essImage_closedInclusionPushforward_iff_forall_stalk_isZero i hi

@@ -119,10 +119,10 @@ theorem standardCovers_mem_affineOpens {W : OpenCover ↥X} (hW : W ∈ standard
       ∀ (p : ℕ) (s : Fin (p + 1) → W.ι), (⨅ k, W.obj (s k)) ∈ X.affineOpens := by
   obtain ⟨hU, n, g, e, -, hobj⟩ := hW
   refine ⟨hU, fun i ↦ ?_, fun p s ↦ ?_⟩
-  · show IsAffineOpen (W.obj i)
+  · change IsAffineOpen (W.obj i)
     rw [hobj]
     exact hU.basicOpen _
-  · show IsAffineOpen (⨅ k, W.obj (s k))
+  · change IsAffineOpen (⨅ k, W.obj (s k))
     rw [hobj, ← Cech.basicOpen_tupleProd g fun k ↦ e (s k)]
     exact hU.basicOpen _
 
@@ -151,7 +151,7 @@ theorem exists_standardCover_refines (U : X.Opens) (hU : IsAffineOpen U)
     (Ideal.span_eq_top_iff_finite S).mp (hU.self_le_iSup_basicOpen_iff.mp hcover)
   -- Enumerate the finite generating set.
   set g : Fin t.card → Γ(X, U) := fun i ↦ (t.equivFin.symm i : Γ(X, U))
-  have hmem : ∀ i, g i ∈ t := fun i ↦ (t.equivFin.symm i).2
+  have hmem : ∀ i, g i ∈ t := fun i ↦ (t.equivFin.symm i).property
   have hrange : Set.range g = (t : Set Γ(X, U)) :=
     (EquivLike.range_comp (Subtype.val : t → Γ(X, U)) t.equivFin.symm).trans Subtype.range_coe
   have hgstd : PrimeSpectrum.IsStandardOpenCoverOfSpectrum g :=
@@ -177,7 +177,7 @@ theorem cechCohomologyIsZero_of_mem_standardCovers (F : X.Modules) [F.IsQuasicoh
     {W : OpenCover ↥X} (hW : W ∈ standardCovers X) (p : ℕ) (hp : 0 < p) :
     CechCohomologyIsZero.{u, u, u} X.ringCatSheaf F W p := by
   obtain ⟨hU, n, g, e, hgstd, hobj⟩ := hW
-  show IsZero (((cechComplexFunctor W.obj).obj
+  change IsZero (((cechComplexFunctor W.obj).obj
     ((SheafOfModules.toSheaf X.ringCatSheaf).obj F).obj).homology p)
   rw [hobj]
   exact CechReindex.isZero_homology_of_reindex (fun i : Fin n ↦ X.basicOpen (g i)) _ e p

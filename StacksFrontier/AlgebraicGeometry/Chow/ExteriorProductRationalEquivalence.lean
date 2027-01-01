@@ -106,7 +106,7 @@ private theorem comapSubschemeIsoOfKerLE_hom {Q W : Scheme.{u}} (I : Q.IdealShea
     (j : W ⟶ Q) [IsClosedImmersion j] (hI : j.ker ≤ I) :
     (comapSubschemeIsoOfKerLE I j hI).hom ≫ I.subschemeι = (I.comap j).subschemeι ≫ j := by
   have := isIso_pullback_snd_subschemeι_of_ker_le I j hI
-  show ((I.comapIso j).hom ≫ pullback.snd j I.subschemeι) ≫ I.subschemeι = _
+  change ((I.comapIso j).hom ≫ pullback.snd j I.subschemeι) ≫ I.subschemeι = _
   rw [Category.assoc, ← pullback.condition, ← Category.assoc,
     Scheme.IdealSheafData.comapIso_hom_fst]
 
@@ -116,15 +116,15 @@ inverse image `I.comap j`. -/
 private theorem exists_genericPoints_comap_of_ker_le {Q W : Scheme.{u}} (I : Q.IdealSheafData)
     (j : W ⟶ Q) [IsClosedImmersion j] (hI : j.ker ≤ I) (ζ : genericPoints I.subscheme) :
     ∃ ζ' : genericPoints (I.comap j).subscheme,
-      I.subschemeι.base ζ.1 = j.base ((I.comap j).subschemeι.base ζ'.1) := by
-  refine ⟨⟨(comapSubschemeIsoOfKerLE I j hI).inv.base ζ.1,
-    (genericPointsIso (comapSubschemeIsoOfKerLE I j hI).symm ζ).2⟩, ?_⟩
+      I.subschemeι.base ζ.val = j.base ((I.comap j).subschemeι.base ζ'.val) := by
+  refine ⟨⟨(comapSubschemeIsoOfKerLE I j hI).inv.base ζ.val,
+    (genericPointsIso (comapSubschemeIsoOfKerLE I j hI).symm ζ).property⟩, ?_⟩
   have hhom := congrArg (fun q : (I.comap j).subscheme ⟶ Q ↦
-    q ((comapSubschemeIsoOfKerLE I j hI).inv.base ζ.1))
+    q ((comapSubschemeIsoOfKerLE I j hI).inv.base ζ.val))
     (comapSubschemeIsoOfKerLE_hom I j hI)
   simp only [Scheme.Hom.comp_apply] at hhom
   have hinv : (comapSubschemeIsoOfKerLE I j hI).hom.base
-      ((comapSubschemeIsoOfKerLE I j hI).inv.base ζ.1) = ζ.1 := by
+      ((comapSubschemeIsoOfKerLE I j hI).inv.base ζ.val) = ζ.val := by
     simp
   rw [← hhom, hinv]
 
@@ -133,10 +133,11 @@ isomorphism are the generic points of the subscheme the ideal sheaf itself cuts 
 private theorem exists_genericPoints_comap_of_isIso {A B : Scheme.{u}} (ε : A ≅ B)
     (M : B.IdealSheafData) (ζ : genericPoints (M.comap ε.hom).subscheme) :
     ∃ ξ : genericPoints M.subscheme,
-      M.subschemeι.base ξ.1 = ε.hom.base ((M.comap ε.hom).subschemeι.base ζ.1) := by
-  refine ⟨⟨(comapSubschemeIsoOfIsIso ε.hom M).hom.base ζ.1,
-    (genericPointsIso (comapSubschemeIsoOfIsIso ε.hom M) ζ).2⟩, ?_⟩
-  simpa only [Scheme.Hom.comp_apply] using congrArg (fun q : (M.comap ε.hom).subscheme ⟶ B ↦ q ζ.1)
+      M.subschemeι.base ξ.val = ε.hom.base ((M.comap ε.hom).subschemeι.base ζ.val) := by
+  refine ⟨⟨(comapSubschemeIsoOfIsIso ε.hom M).hom.base ζ.val,
+    (genericPointsIso (comapSubschemeIsoOfIsIso ε.hom M) ζ).property⟩, ?_⟩
+  simpa only [Scheme.Hom.comp_apply] using congrArg
+      (fun q : (M.comap ε.hom).subscheme ⟶ B ↦ q ζ.val)
     (comapSubschemeIsoOfIsIso_hom_subschemeι ε.hom M)
 
 /-- The coefficient at a point `j w` of the closed subscheme cut out by an ideal sheaf `I`
@@ -314,7 +315,7 @@ private theorem fst_genericPoint_of_eq_comap {S X Y : Scheme.{u}} [Subsingleton 
     (pullback.fst f g).base
         (((Scheme.IdealSheafData.vanishingIdeal
             (Closeds.closure ({x} : Set X))).comap
-          (pullback.fst f g)).subschemeι.base (L.subschemeι.base ζ.1)) = x := by
+          (pullback.fst f g)).subschemeι.base (L.subschemeι.base ζ.val)) = x := by
   subst hL
   have hint : IsIntegral (Scheme.IdealSheafData.vanishingIdeal
       (Closeds.closure ({x} : Set X))).subscheme :=
@@ -328,7 +329,7 @@ private theorem fst_genericPoint_of_eq_comap {S X Y : Scheme.{u}} [Subsingleton 
     q ((((Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({y} : Set Y))).comap
         (pullback.snd ((Scheme.IdealSheafData.vanishingIdeal
           (Closeds.closure ({x} : Set X))).subschemeι ≫ f) g)).comap
-            (pointClosureFibreIso f g x).hom).subschemeι.base ζ.1))
+            (pointClosureFibreIso f g x).hom).subschemeι.base ζ.val))
     (pointClosureFibreIso_hom_fst f g x)
   simp only [Scheme.Hom.comp_apply] at hfst
   rw [← hfst, ← hξ,
@@ -433,7 +434,7 @@ private theorem locallyFinite_comap_pointClosure {S X Y : Scheme.{u}} (f : X ⟶
     ((hU.preimage (pullback.fst f g).continuous).mem_nhds hzU), ?_⟩
   have hpre : ((fun x : c.support ↦ (x : X)) ⁻¹' (t ∩ c.support)).Finite :=
     hfin.preimage (fun a _ b _ hab ↦ Subtype.ext hab)
-  have hfinU : {x : c.support | (x : X) ∈ U}.Finite := hpre.subset fun x hx ↦ ⟨hUt hx, x.2⟩
+  have hfinU : {x : c.support | (x : X) ∈ U}.Finite := hpre.subset fun x hx ↦ ⟨hUt hx, x.property⟩
   refine hfinU.subset ?_
   rintro x ⟨w, hw, hwU⟩
   exact (isGenericPoint_closure (x := (x : X))).mem_open_set_iff hU |>.2
@@ -452,13 +453,13 @@ private theorem exists_exteriorProductSummand (C : ChowSituation.{u}) [Subsingle
     [LocallyOfFiniteType g] (n m : ℤ) (hn : 0 ≤ n)
     (hfac : FlatPullbackFactorsThroughRationalEquivalenceOnPointClosureFibres C f g m)
     (α : CycleGroup C f n) {β : CycleGroup C g m} (hβ : β ∈ rationalEquivalences C g m)
-    (x : X) (hx : α.1 x ≠ 0) :
+    (x : X) (hx : α.val x ≠ 0) :
     ∃ a : CycleGroup C ((pointClosureFibre f g x).subschemeι ≫ (pullback.fst f g ≫ f)) (n + m),
       a ∈ rationalEquivalences C
           ((pointClosureFibre f g x).subschemeι ≫ (pullback.fst f g ≫ f)) (n + m) ∧
         ∀ z : (pullback f g : Scheme.{u}),
           (properPushforward C ((pointClosureFibre f g x).subschemeι ≫ (pullback.fst f g ≫ f))
-            (pullback.fst f g ≫ f) (pointClosureFibre f g x).subschemeι rfl (n + m) a).1 z =
+            (pullback.fst f g ≫ f) (pointClosureFibre f g x).subschemeι rfl (n + m) a).val z =
             if (pullback.fst f g).base z = x then exteriorProductCoeff C f g n m α β z else 0 := by
   classical
   have : Flat ((pointClosureFibre f g x).subschemeι ≫ pullback.snd f g) :=
@@ -471,12 +472,12 @@ private theorem exists_exteriorProductSummand (C : ChowSituation.{u}) [Subsingle
   have hrel : AlgebraicGeometry.RelativeDimension
       ((pointClosureFibre f g x).subschemeι ≫ pullback.snd f g) n.toNat :=
     relativeDimension_pointClosureFibreSnd C hδ f g n x
-      ((mem_cyclesOfDimension_iff_forall_point C f n α.1).1 α.2 x hx)
+      ((mem_cyclesOfDimension_iff_forall_point C f n α.val).1 α.property x hx)
   refine ⟨hdeg ▸ flatPullback C ((pointClosureFibre f g x).subschemeι ≫ (pullback.fst f g ≫ f)) g
     ((pointClosureFibre f g x).subschemeι ≫ pullback.snd f g) hbase n.toNat hrel m
-    (α.1 x • β), ?_, ?_⟩
+    (α.val x • β), ?_, ?_⟩
   · exact mem_rationalEquivalences_cast C _ hdeg
-      (hfac x n.toNat hrel _ ((rationalEquivalences C g m).zsmul_mem hβ (α.1 x)))
+      (hfac x n.toNat hrel _ ((rationalEquivalences C g m).zsmul_mem hβ (α.val x)))
   · intro z
     by_cases hz : z ∈ Set.range (pointClosureFibre f g x).subschemeι.base
     · obtain ⟨w, rfl⟩ := hz
@@ -485,9 +486,9 @@ private theorem exists_exteriorProductSummand (C : ChowSituation.{u}) [Subsingle
         (Scheme.Hom.comp_apply _ _ w).symm
       rw [properPushforward_apply_image_of_isClosedImmersion, val_cycleGroup_cast C _ hdeg,
         flatPullback_apply]
-      have hsmul : ((α.1 x • β : CycleGroup C g m)).1
+      have hsmul : ((α.val x • β : CycleGroup C g m)).val
           (((pointClosureFibre f g x).subschemeι ≫ pullback.snd f g).base w) =
-          α.1 x * β.1 (((pointClosureFibre f g x).subschemeι ≫ pullback.snd f g).base w) := by
+          α.val x * β.val (((pointClosureFibre f g x).subschemeι ≫ pullback.snd f g).base w) := by
         simp
       have hwt : flatPullbackWeight C
             ((pointClosureFibre f g x).subschemeι ≫ (pullback.fst f g ≫ f))
@@ -527,51 +528,52 @@ theorem exteriorProduct_mem_rationalEquivalences_right (C : ChowSituation.{u}) [
     exteriorProduct C f g n m α β ∈ rationalEquivalences C (pullback.fst f g ≫ f) (n + m) := by
   classical
   by_cases hn : 0 ≤ n
-  · have ha : ∀ x : α.1.support, ∃ a : CycleGroup C
-        ((pointClosureFibre f g x.1).subschemeι ≫ (pullback.fst f g ≫ f)) (n + m),
+  · have ha : ∀ x : α.val.support, ∃ a : CycleGroup C
+        ((pointClosureFibre f g x.val).subschemeι ≫ (pullback.fst f g ≫ f)) (n + m),
         a ∈ rationalEquivalences C
-            ((pointClosureFibre f g x.1).subschemeι ≫ (pullback.fst f g ≫ f)) (n + m) ∧
+            ((pointClosureFibre f g x.val).subschemeι ≫ (pullback.fst f g ≫ f)) (n + m) ∧
           ∀ z : (pullback f g : Scheme.{u}),
             (properPushforward C
-              ((pointClosureFibre f g x.1).subschemeι ≫ (pullback.fst f g ≫ f))
-              (pullback.fst f g ≫ f) (pointClosureFibre f g x.1).subschemeι rfl (n + m) a).1 z =
-              if (pullback.fst f g).base z = x.1 then exteriorProductCoeff C f g n m α β z
+              ((pointClosureFibre f g x.val).subschemeι ≫ (pullback.fst f g ≫ f))
+              (pullback.fst f g ≫ f) (pointClosureFibre f g x.val).subschemeι rfl (n + m) a).val z =
+              if (pullback.fst f g).base z = x.val then exteriorProductCoeff C f g n m α β z
               else 0 := fun x ↦
       exists_exteriorProductSummand C hδ f g n m hn
         (flatPullbackFactorsThroughRationalEquivalenceOnPointClosureFibres_holds C f g m)
-        α hβ x.1 x.2
+        α hβ x.val x.property
     choose a hamem hapush using ha
     have hsum : ∀ z : (pullback f g : Scheme.{u}),
-        (exteriorProduct C f g n m α β).1 z = ∑ᶠ x : α.1.support,
-          (properPushforward C ((pointClosureFibre f g x.1).subschemeι ≫ (pullback.fst f g ≫ f))
-            (pullback.fst f g ≫ f) (pointClosureFibre f g x.1).subschemeι rfl (n + m)
-            (a x)).1 z := by
+        (exteriorProduct C f g n m α β).val z = ∑ᶠ x : α.val.support,
+          (properPushforward C ((pointClosureFibre f g x.val).subschemeι ≫ (pullback.fst f g ≫ f))
+            (pullback.fst f g ≫ f) (pointClosureFibre f g x.val).subschemeι rfl (n + m)
+            (a x)).val z := by
       intro z
       simp_rw [hapush]
-      by_cases hz : α.1 ((pullback.fst f g).base z) = 0
-      · have hterm : ∀ x : α.1.support,
-            (if (pullback.fst f g).base z = x.1 then exteriorProductCoeff C f g n m α β z
+      by_cases hz : α.val ((pullback.fst f g).base z) = 0
+      · have hterm : ∀ x : α.val.support,
+            (if (pullback.fst f g).base z = x.val then exteriorProductCoeff C f g n m α β z
               else 0) = 0 := by
           intro x
-          by_cases hx : (pullback.fst f g).base z = x.1
+          by_cases hx : (pullback.fst f g).base z = x.val
           · rw [ite_eq_left hx, exteriorProductCoeff, hz, zero_mul, zero_mul]
           · rw [ite_eq_right hx]
         rw [finsum_eq_zero_of_forall_eq_zero hterm]
-        show exteriorProductCoeff C f g n m α β z = 0
+        change exteriorProductCoeff C f g n m α β z = 0
         rw [exteriorProductCoeff, hz, zero_mul, zero_mul]
-      · rw [finsum_eq_single _ (⟨(pullback.fst f g).base z, hz⟩ : α.1.support)]
+      · rw [finsum_eq_single _ (⟨(pullback.fst f g).base z, hz⟩ : α.val.support)]
         · rw [ite_eq_left rfl]
           rfl
         · intro x hx
           exact ite_eq_right fun hxx ↦ hx (Subtype.ext hxx.symm)
     exact rationallyEquivalentToZero_finsum_of_closedSupports C (pullback.fst f g ≫ f) (n + m)
-      (fun x : α.1.support ↦ pointClosureFibre f g x.1) (locallyFinite_comap_pointClosure f g α.1)
+      (fun x : α.val.support ↦ pointClosureFibre f g x.val)
+          (locallyFinite_comap_pointClosure f g α.val)
       a hamem hsum
   · have hα : α = 0 := by
       refine Subtype.ext (DFunLike.ext _ _ fun x ↦ ?_)
       by_contra hx
       refine hn ?_
-      have hdim := (mem_cyclesOfDimension_iff_forall_point C f n α.1).1 α.2 x
+      have hdim := (mem_cyclesOfDimension_iff_forall_point C f n α.val).1 α.property x
         fun h ↦ hx (by rw [h]; rfl)
       rw [← hdim]
       exact relativeDimension_nonneg C hδ f x

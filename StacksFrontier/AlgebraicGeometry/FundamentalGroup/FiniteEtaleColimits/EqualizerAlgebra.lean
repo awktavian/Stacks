@@ -228,7 +228,7 @@ lemma piRefineIdem_mul_sub_eq_zero (s : κ → ι × ι) (a : AlgHom.equalizer �
   classical
   cases nonempty_fintype ι
   have h0 : α (a : ι → T) j - β (a : ι → T) j = 0 := by
-    rw [(AlgHom.mem_equalizer α β _).mp a.2]; ring
+    rw [(AlgHom.mem_equalizer α β _).mp a.property]; ring
   have h2 : piRefineIdem α β s *
       ∑ p : ι × ι, piPairIdem α β j p * ((a : ι → T) p.1 - (a : ι → T) p.2) = 0 := by
     rw [← sub_apply_eq_sum_piPairIdem α β _ j, h0, mul_zero]
@@ -250,7 +250,7 @@ include he in
 lemma algebraMap_eq_one_of_isIdempotentElem : algebraMap T T' e = 1 := by
   have hu := IsLocalization.map_units (M := Submonoid.powers e) T' ⟨e, Submonoid.mem_powers e⟩
   refine hu.mul_left_cancel ?_
-  show algebraMap T T' e * algebraMap T T' e = algebraMap T T' e * 1
+  change algebraMap T T' e * algebraMap T T' e = algebraMap T T' e * 1
   rw [← map_mul, he.eq, mul_one]
 
 include he in
@@ -258,7 +258,7 @@ include he in
 lemma surjective_algebraMap_of_isIdempotentElem : Function.Surjective (algebraMap T T') := by
   intro z
   obtain ⟨⟨x, m⟩, h⟩ := IsLocalization.surj (Submonoid.powers e) z
-  obtain ⟨n, hn⟩ := m.2
+  obtain ⟨n, hn⟩ := m.property
   refine ⟨x, ?_⟩
   rw [← h, show ((m : T)) = e ^ n from hn.symm, map_pow,
     algebraMap_eq_one_of_isIdempotentElem he T', one_pow, mul_one]
@@ -270,7 +270,7 @@ lemma algebraMap_eq_zero_iff_of_isIdempotentElem (x : T) :
     algebraMap T T' x = 0 ↔ e * x = 0 := by
   rw [IsLocalization.map_eq_zero_iff (Submonoid.powers e)]
   refine ⟨fun ⟨m, hm⟩ ↦ ?_, fun h ↦ ⟨⟨e, Submonoid.mem_powers e⟩, h⟩⟩
-  obtain ⟨n, hn⟩ := m.2
+  obtain ⟨n, hn⟩ := m.property
   rw [show ((m : T)) = e ^ n from hn.symm] at hm
   rcases n with _ | n
   · rw [pow_zero, one_mul] at hm
@@ -378,7 +378,7 @@ lemma isLocalizationAway_pieceEqualizer :
       have hz : piRefineIdem α β s * (w (s j).1 - w (s j).2) = 0 := by
         refine (hzero _).mp ?_
         rw [map_sub, hw, hw, sub_eq_zero]
-        exact (mem_equalizer_piPrecompAlgHom T' _ _ _).mp z.2 j
+        exact (mem_equalizer_piPrecompAlgHom T' _ _ _).mp z.property j
       have hsum := sub_apply_eq_sum_piPairIdem α β (fun i ↦ piRefineIdem α β s * w i) j
       rw [Finset.sum_eq_single_of_mem (s j) (Finset.mem_univ _) (fun p _ hp ↦ by
         rw [show piPairIdem α β j p * (piRefineIdem α β s * w p.1 - piRefineIdem α β s * w p.2)
@@ -394,7 +394,7 @@ lemma isLocalizationAway_pieceEqualizer :
     rw [OneMemClass.coe_one, map_one, mul_one]
     refine Subtype.ext (funext fun i ↦ ?_)
     rw [halg]
-    show (z : ι → T') i = algebraMap T T' (piRefineIdem α β s * w i)
+    change (z : ι → T') i = algebraMap T T' (piRefineIdem α β s * w i)
     rw [map_mul, hone, one_mul, hw]
   · intro x y hxy
     refine ⟨⟨algebraMap T (AlgHom.equalizer α β) (piRefineIdem α β s), Submonoid.mem_powers _⟩, ?_⟩
@@ -404,7 +404,7 @@ lemma isLocalizationAway_pieceEqualizer :
       rwa [halg, halg] at h
     have h2 : piRefineIdem α β s * ((x : ι → T) i - (y : ι → T) i) = 0 :=
       (hzero _).mp (by rw [map_sub, h1, sub_self])
-    show ((algebraMap T (AlgHom.equalizer α β) (piRefineIdem α β s) : ι → T) i)
+    change ((algebraMap T (AlgHom.equalizer α β) (piRefineIdem α β s) : ι → T) i)
         * (x : ι → T) i
       = ((algebraMap T (AlgHom.equalizer α β) (piRefineIdem α β s) : ι → T) i) * (y : ι → T) i
     have h3 : ((algebraMap T (AlgHom.equalizer α β) (piRefineIdem α β s) : ι → T) i)
@@ -458,7 +458,7 @@ private lemma exists_piece_localization [DecidableEq ι] [Fintype κ] [Finite ι
         (pieceEqualizer (Localization.Away (r : T)) s) (algebraMap T (AlgHom.equalizer α β)) (r : T)
         = algebraMap (Localization.Away (r : T))
           (pieceEqualizer (Localization.Away (r : T)) s) := by
-  obtain ⟨s, hs⟩ := r.2
+  obtain ⟨s, hs⟩ := r.property
   let inst : Algebra (AlgHom.equalizer α β) (pieceEqualizer (Localization.Away (r : T)) s) :=
     (pieceMapCod (Localization.Away (r : T)) α β s hs.symm).toAlgebra
   have halg : ∀ (a : AlgHom.equalizer α β) (i : ι),
@@ -712,7 +712,7 @@ theorem etale_and_moduleFinite_equalizer (α β : B →ₐ[R] C) :
   refine hand (algebraMap R (AlgHom.equalizer α β)) (rankConstantAway R B C)
     (span_rankConstantAway_eq_top R B C) ?_
   intro r
-  obtain ⟨n, m, hn, hm⟩ := r.2
+  obtain ⟨n, m, hn, hm⟩ := r.property
   have hbase : Algebra.Etale (Localization.Away (r : R))
       (Localization.Away (r : R) ⊗[R] B) := Algebra.Etale.baseChange R B _
   have hbase' : Algebra.Etale (Localization.Away (r : R))
@@ -724,7 +724,7 @@ theorem etale_and_moduleFinite_equalizer (α β : B →ₐ[R] C) :
   obtain ⟨h1, h2⟩ := etale_and_moduleFinite_of_algEquiv E.symm
   have hloc : IsLocalization.Away (algebraMap R (AlgHom.equalizer α β) (r : R))
       (Localization.Away (r : R) ⊗[R] AlgHom.equalizer α β) := by
-    show IsLocalization (Submonoid.powers (algebraMap R (AlgHom.equalizer α β) (r : R))) _
+    change IsLocalization (Submonoid.powers (algebraMap R (AlgHom.equalizer α β) (r : R))) _
     rw [← Submonoid.map_powers (algebraMap R (AlgHom.equalizer α β)) (r : R)]
     infer_instance
   have hmap : IsLocalization.Away.map (Localization.Away (r : R))
@@ -735,7 +735,7 @@ theorem etale_and_moduleFinite_equalizer (α β : B →ₐ[R] C) :
     refine IsLocalization.ringHom_ext (Submonoid.powers (r : R)) ?_
     simp only [IsLocalization.Away.map, IsLocalization.map_comp]
     refine RingHom.ext fun t ↦ ?_
-    show (1 : Localization.Away (r : R)) ⊗ₜ[R] (algebraMap R (AlgHom.equalizer α β) t)
+    change (1 : Localization.Away (r : R)) ⊗ₜ[R] (algebraMap R (AlgHom.equalizer α β) t)
       = algebraMap R (Localization.Away (r : R)) t ⊗ₜ[R] 1
     rw [Algebra.algebraMap_eq_smul_one, Algebra.algebraMap_eq_smul_one, TensorProduct.smul_tmul]
   refine ⟨?_, ?_⟩

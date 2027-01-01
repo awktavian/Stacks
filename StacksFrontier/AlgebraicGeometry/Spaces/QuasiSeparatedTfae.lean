@@ -3,6 +3,7 @@ module
 public import Mathlib.AlgebraicGeometry.Morphisms.QuasiSeparated
 public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.AlgebraicGeometry.Spaces.SeparatedTfae
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # The local criterion for quasi-separatedness of a morphism of algebraic spaces
@@ -75,7 +76,7 @@ theorem quasiCompact_of_compactSpace_of_isAffine {W T : Scheme.{u}} (q : W ⟶ T
   rw [quasiCompact_iff_forall_isAffineOpen]
   intro U hU
   obtain ⟨s, hs, hUs⟩ := (isCompact_and_isOpen_iff_finite_and_eq_biUnion_basicOpen
-    (X := T) (U := (U : Set T))).1 ⟨hU.isCompact, U.2⟩
+    (X := T) (U := (U : Set T))).1 ⟨hU.isCompact, U.is_open'⟩
   have hpre : (q ⁻¹ᵁ U : Set W) = ⋃ i ∈ s, (W.basicOpen (q.appTop i) : Set W) := by
     simp only [Scheme.Hom.coe_preimage, hUs, Set.preimage_iUnion₂,
       ← Scheme.preimage_basicOpen_top]
@@ -372,7 +373,7 @@ theorem isQuasiSeparatedOver_iff_diagonalProp_quasiCompact_of_isTerminal
   have h'' : DiagonalProp B S hS (@AlgebraicGeometry.QuasiCompact.{u}) (terminal.from F) :=
     (MorphismProperty.cancel_right_of_respectsIso (quasiCompactProp B S hS).diagonal
       (terminal.from F) (terminalIsTerminal.uniqueUpToIso hH).hom).1 h'
-  show quasiCompactProp B S hS (diag F)
+  change quasiCompactProp B S hS (diag F)
   rw [hd]
   exact MorphismProperty.RespectsIso.postcomp (quasiCompactProp B S hS) _ _ h''
 
@@ -456,7 +457,7 @@ theorem diagonalProp_quasiCompact_relocalize {F G : (BigFppfOver B S hS)ᵒᵖ �
     DiagonalProp B S' hS' (@AlgebraicGeometry.QuasiCompact.{u})
       ((OverShriek.relocalizePresheafFunctor k).map p) := by
   have h1 := presheafQuasiCompact_relocalize B S hS hS' k (p := pullback.diagonal p) h
-  show quasiCompactProp B S' hS'
+  change quasiCompactProp B S' hS'
     (pullback.diagonal ((OverShriek.relocalizePresheafFunctor k).map p))
   rw [← OverShriek.relocalize_map_diagonal]
   exact MorphismProperty.RespectsIso.postcomp (quasiCompactProp B S' hS') _ _ h1

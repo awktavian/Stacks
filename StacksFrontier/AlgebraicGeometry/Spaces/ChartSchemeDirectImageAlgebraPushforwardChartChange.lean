@@ -123,7 +123,7 @@ namespace Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {Z X : AlgebraicSpaces B S hS} (p : Z ⟶ X)
-    (hp : yoneda.relativelyRepresentable p.hom) {V₁ V₂ : SmallEtale B S hS X.1} (h : V₁ ⟶ V₂)
+    (hp : yoneda.relativelyRepresentable p.hom) {V₁ V₂ : SmallEtale B S hS X.obj} (h : V₁ ⟶ V₂)
 
 /-! ### The square of the two cartesian projections -/
 
@@ -160,13 +160,13 @@ chart map of `V₁ ×_X Z ⟶ V₂ ×_X Z` to the preimage of a Zariski open of 
 preimage of its preimage, the shrinking of the open being
 `AlgebraicGeometry.Space.smallBaseChangeSchemeProjection_preimage_chart_le`. -/
 def smallBaseChangeChartOpenHom :
-    openChart B S hS Z.1 ((smallBaseChange B S hS p hp).obj V₁)
+    openChart B S hS Z.obj ((smallBaseChange B S hS p hp).obj V₁)
         (smallBaseChangeSchemeProjection B S hS p hp V₁ ⁻¹ᵁ (chartSchemeMap h ⁻¹ᵁ O)) ⟶
-      openChart B S hS Z.1 ((smallBaseChange B S hS p hp).obj V₂)
+      openChart B S hS Z.obj ((smallBaseChange B S hS p hp).obj V₂)
         (smallBaseChangeSchemeProjection B S hS p hp V₂ ⁻¹ᵁ O) :=
-  openChartHomOfLE B S hS Z.1 ((smallBaseChange B S hS p hp).obj V₁)
+  openChartHomOfLE B S hS Z.obj ((smallBaseChange B S hS p hp).obj V₁)
       (smallBaseChangeSchemeProjection_preimage_chart_le B S hS p hp h O) ≫
-    openChartRestrict B S hS Z.1 ((smallBaseChange B S hS p hp).map h)
+    openChartRestrict B S hS Z.obj ((smallBaseChange B S hS p hp).map h)
       (smallBaseChangeSchemeProjection B S hS p hp V₂ ⁻¹ᵁ O)
 
 /-- **The induced morphism of open charts is compatible with the cartesian projections.**
@@ -176,11 +176,11 @@ After cancelling the inclusion of the open this is `AlgebraicGeometry.morphismRe
 `AlgebraicGeometry.Space.chartSchemeMap_smallBaseChange_map_comp_projection`, exactly as in
 `AlgebraicGeometry.Space.openChartSmallBaseChangeHomOfLE_comp_projection`. -/
 theorem smallBaseChangeChartOpenHom_comp_projection :
-    (SmallEtale.toOver B S hS Z.1).map
+    (SmallEtale.toOver B S hS Z.obj).map
           (smallBaseChangeChartOpenHom B S hS p hp h O) ≫
         openChartSmallBaseChangeProjection B S hS p hp V₂ O =
       openChartSmallBaseChangeProjection B S hS p hp V₁ (chartSchemeMap h ⁻¹ᵁ O) ≫
-        (SmallEtale.toOver B S hS X.1).map (openChartRestrict B S hS X.1 h O) := by
+        (SmallEtale.toOver B S hS X.obj).map (openChartRestrict B S hS X.obj h O) := by
   refine Over.OverMorphism.ext (B.inclusion.map_injective ?_)
   change ((chartScheme ((smallBaseChange B S hS p hp).obj V₁)).homOfLE
           (smallBaseChangeSchemeProjection_preimage_chart_le B S hS p hp h O) ≫
@@ -204,18 +204,18 @@ same triangle together with
 because folding it into the proof of the naturality leaves the two spellings of a base-changed open
 chart to be identified against a metavariable, which exhausts the heartbeat budget. -/
 theorem smallBaseChangeChartOpenHom_leg :
-    (smallBaseChange B S hS p hp ⋙ SmallEtale.toOver B S hS Z.1).map
-          (openChartRestrict B S hS X.1 h O) ≫
+    (smallBaseChange B S hS p hp ⋙ SmallEtale.toOver B S hS Z.obj).map
+          (openChartRestrict B S hS X.obj h O) ≫
         (smallBaseChangeOpenChartLeftIso B S hS p hp V₂ O).hom ≫
           openChartSmallBaseChangeProjection B S hS p hp V₂ O =
       (smallBaseChangeOpenChartLeftIso B S hS p hp V₁ (chartSchemeMap h ⁻¹ᵁ O)).hom ≫
-        (SmallEtale.toOver B S hS Z.1).map (smallBaseChangeChartOpenHom B S hS p hp h O) ≫
+        (SmallEtale.toOver B S hS Z.obj).map (smallBaseChangeChartOpenHom B S hS p hp h O) ≫
           openChartSmallBaseChangeProjection B S hS p hp V₂ O := by
   rw [smallBaseChangeOpenChartLeftIso_hom_comp_projection,
     smallBaseChangeChartOpenHom_comp_projection, ← Category.assoc,
     smallBaseChangeOpenChartLeftIso_hom_comp_projection]
   exact (smallBaseChangeProjection B S hS p hp).naturality
-    (openChartRestrict B S hS X.1 h O)
+    (openChartRestrict B S hS X.obj h O)
 
 /-- **The interchange of chart base change with Zariski opens is natural in the chart.**
 
@@ -234,14 +234,14 @@ of charts of `Z` with the same source and target; after the projection to `openC
 This is the chart analogue of `AlgebraicGeometry.Space.smallBaseChangeOpenChartIso_naturality`,
 which is natural in the open. -/
 theorem smallBaseChangeOpenChartIso_chart_naturality :
-    (smallBaseChange B S hS p hp).map (openChartRestrict B S hS X.1 h O) ≫
+    (smallBaseChange B S hS p hp).map (openChartRestrict B S hS X.obj h O) ≫
         (smallBaseChangeOpenChartIso B S hS p hp V₂ O).hom =
       (smallBaseChangeOpenChartIso B S hS p hp V₁ (chartSchemeMap h ⁻¹ᵁ O)).hom ≫
         smallBaseChangeChartOpenHom B S hS p hp h O := by
   refine ObjectProperty.hom_ext _ (CostructuredArrow.hom_ext _ _ (yoneda.map_injective ?_))
   refine (isPullback_openChart_smallBaseChange B S hS p hp V₂ O).hom_ext ?_ ?_
   · exact (CostructuredArrow.w (((smallBaseChange B S hS p hp).map
-        (openChartRestrict B S hS X.1 h O) ≫
+        (openChartRestrict B S hS X.obj h O) ≫
         (smallBaseChangeOpenChartIso B S hS p hp V₂ O).hom).hom)).trans
       (CostructuredArrow.w
         (((smallBaseChangeOpenChartIso B S hS p hp V₁ (chartSchemeMap h ⁻¹ᵁ O)).hom ≫
@@ -278,7 +278,7 @@ def smallBaseChangeChartPushforwardMap :
 `AlgebraicGeometry.Space.smallBaseChangeChartOpenHom`, in the spelling the restriction comparison
 uses: the shrinking of the open followed by the restriction of the chart map. -/
 theorem structurePresheaf_map_smallBaseChangeChartOpenHom :
-    (structurePresheaf B S hS Z.1).map
+    (structurePresheaf B S hS Z.obj).map
         (smallBaseChangeChartOpenHom B S hS p hp h O).op =
       Scheme.Γ.map ((chartScheme ((smallBaseChange B S hS p hp).obj V₁)).homOfLE
           (smallBaseChangeSchemeProjection_preimage_chart_le B S hS p hp h O) ≫
@@ -297,7 +297,7 @@ theorem restrictFunctorΓ_inv_app_comp_smallBaseChangeChartOpenHom :
     (Scheme.restrictFunctorΓ
             (X := chartScheme ((smallBaseChange B S hS p hp).obj V₂))).inv.app
           (op (smallBaseChangeSchemeProjection B S hS p hp V₂ ⁻¹ᵁ O)) ≫
-        (structurePresheaf B S hS Z.1).map
+        (structurePresheaf B S hS Z.obj).map
           (smallBaseChangeChartOpenHom B S hS p hp h O).op =
       (smallBaseChangeChartPushforwardMap B S hS p hp h).right.hom.app (op O) ≫
         (Scheme.restrictFunctorΓ
@@ -334,13 +334,13 @@ private theorem comp_map_comp_eq {C D : Type*} [Category C] [Category D] (F : C 
 /-- The sections of the inverse of the comparison of sheaves of commutative rings over a Zariski
 open: the inverse interchange read through global regular functions, preceded by the restriction
 comparison. -/
-theorem chartBaseChangeAlgebraPushforwardRingIso_inv_app (V : SmallEtale B S hS X.1)
+theorem chartBaseChangeAlgebraPushforwardRingIso_inv_app (V : SmallEtale B S hS X.obj)
     (O' : (chartScheme V).Opens) :
     (chartBaseChangeAlgebraPushforwardRingIso B S hS p hp V).inv.hom.app (op O') =
       (Scheme.restrictFunctorΓ
             (X := chartScheme ((smallBaseChange B S hS p hp).obj V))).inv.app
           (op (smallBaseChangeSchemeProjection B S hS p hp V ⁻¹ᵁ O')) ≫
-        (structurePresheaf B S hS Z.1).map
+        (structurePresheaf B S hS Z.obj).map
           (smallBaseChangeOpenChartIso B S hS p hp V O').hom.op :=
   rfl
 
@@ -352,23 +352,23 @@ regular functions, followed by
 `AlgebraicGeometry.Space.restrictFunctorΓ_inv_app_comp_smallBaseChangeChartOpenHom`. -/
 theorem chartBaseChangeAlgebraPushforwardRingIso_inv_app_chart_naturality :
     (chartBaseChangeAlgebraPushforwardRingIso B S hS p hp V₂).inv.hom.app (op O) ≫
-        (structurePresheaf B S hS Z.1).map
-          ((smallBaseChange B S hS p hp).map (openChartRestrict B S hS X.1 h O)).op =
+        (structurePresheaf B S hS Z.obj).map
+          ((smallBaseChange B S hS p hp).map (openChartRestrict B S hS X.obj h O)).op =
       (smallBaseChangeChartPushforwardMap B S hS p hp h).right.hom.app (op O) ≫
         (chartBaseChangeAlgebraPushforwardRingIso B S hS p hp V₁).inv.hom.app
           (op (chartSchemeMap h ⁻¹ᵁ O)) := by
-  have key : (structurePresheaf B S hS Z.1).map
+  have key : (structurePresheaf B S hS Z.obj).map
           (smallBaseChangeOpenChartIso B S hS p hp V₂ O).hom.op ≫
-        (structurePresheaf B S hS Z.1).map
-          ((smallBaseChange B S hS p hp).map (openChartRestrict B S hS X.1 h O)).op =
-      (structurePresheaf B S hS Z.1).map
+        (structurePresheaf B S hS Z.obj).map
+          ((smallBaseChange B S hS p hp).map (openChartRestrict B S hS X.obj h O)).op =
+      (structurePresheaf B S hS Z.obj).map
           (smallBaseChangeChartOpenHom B S hS p hp h O).op ≫
-        (structurePresheaf B S hS Z.1).map
+        (structurePresheaf B S hS Z.obj).map
           (smallBaseChangeOpenChartIso B S hS p hp V₁ (chartSchemeMap h ⁻¹ᵁ O)).hom.op :=
-    ((structurePresheaf B S hS Z.1).map_comp _ _).symm.trans
-      ((congrArg (fun m => (structurePresheaf B S hS Z.1).map (Quiver.Hom.op m))
+    ((structurePresheaf B S hS Z.obj).map_comp _ _).symm.trans
+      ((congrArg (fun m => (structurePresheaf B S hS Z.obj).map (Quiver.Hom.op m))
           (smallBaseChangeOpenChartIso_chart_naturality B S hS p hp h O)).trans
-        ((structurePresheaf B S hS Z.1).map_comp _ _))
+        ((structurePresheaf B S hS Z.obj).map_comp _ _))
   rw [chartBaseChangeAlgebraPushforwardRingIso_inv_app,
     chartBaseChangeAlgebraPushforwardRingIso_inv_app]
   refine (Category.assoc _ _ _).trans ?_
@@ -376,7 +376,7 @@ theorem chartBaseChangeAlgebraPushforwardRingIso_inv_app_chart_naturality :
         (X := chartScheme ((smallBaseChange B S hS p hp).obj V₂))).inv.app
       (op (smallBaseChangeSchemeProjection B S hS p hp V₂ ⁻¹ᵁ O)) ≫ m) key).trans ?_
   refine (Category.assoc _ _ _).symm.trans ?_
-  refine (congrArg (fun m => m ≫ (structurePresheaf B S hS Z.1).map
+  refine (congrArg (fun m => m ≫ (structurePresheaf B S hS Z.obj).map
       (smallBaseChangeOpenChartIso B S hS p hp V₁ (chartSchemeMap h ⁻¹ᵁ O)).hom.op)
     (restrictFunctorΓ_inv_app_comp_smallBaseChangeChartOpenHom B S hS p hp h O)).trans ?_
   exact Category.assoc _ _ _
@@ -485,8 +485,8 @@ theorem chartSchemeAlgebraLiftMap_chartSchemeDirectImageAlgebraPushforwardIso :
 
 /-! ### The algebra map a graph carries -/
 
-variable (T : BigFppfOver B S hS) (t : T ⟶ (SmallEtale.toOver B S hS X.1).obj V₁)
-    (z : yoneda.obj T ⟶ Z.1) (hz : z ≫ p.hom = yoneda.map t ≫ V₁.obj.hom)
+variable (T : BigFppfOver B S hS) (t : T ⟶ (SmallEtale.toOver B S hS X.obj).obj V₁)
+    (z : yoneda.obj T ⟶ Z.obj) (hz : z ≫ p.hom = yoneda.map t ≫ V₁.obj.hom)
 
 /-- **The chart change of the algebra map a graph carries is the graph's direct-image map read over
 the larger chart.**

@@ -121,7 +121,7 @@ theorem exists_covering_conormalMapOfFac_eq [Presheaf.IsLocallySurjective J ψ] 
       ∃ d : (conormalPresheaf φ₁).obj (op Y),
         conormalMapOfFac φ₁ φ₂ ψ hψ (op Y) d = (conormalPresheaf φ₂).map g.op c := by
   obtain ⟨x, rfl⟩ := (kernelIdeal φ₂ (op X)).toCotangent_surjective c
-  obtain ⟨S, hS, hlift⟩ := exists_covering_kernelIdeal_lift J hψ (x : A₂.obj (op X)) x.2
+  obtain ⟨S, hS, hlift⟩ := exists_covering_kernelIdeal_lift J hψ (x : A₂.obj (op X)) x.property
   refine ⟨S, hS, fun Y g hg ↦ ?_⟩
   obtain ⟨y, hy, hy'⟩ := hlift Y g hg
   refine ⟨(kernelIdeal φ₁ (op Y)).toCotangent ⟨y, hy⟩, ?_⟩
@@ -138,7 +138,7 @@ theorem vanishingSieve_mem_of_conormalMapOfFac_eq_zero [Presheaf.IsLocallySurjec
     vanishingSieve (conormalPresheaf φ₁) c ∈ J X := by
   obtain ⟨z, rfl⟩ := (kernelIdeal φ₁ (op X)).toCotangent_surjective c
   have hmem : ψ.app (op X) (z : A₁.obj (op X)) ∈ kernelIdeal φ₂ (op X) :=
-    (app_apply_of_fac hψ (op X) _).trans z.2
+    (app_apply_of_fac hψ (op X) _).trans z.property
   have hz : ψ.app (op X) (z : A₁.obj (op X)) ∈ kernelIdeal φ₂ (op X) ^ 2 :=
     (Ideal.toCotangent_eq_zero _ ⟨_, hmem⟩).mp hc
   obtain ⟨S, hS, hlift⟩ := exists_covering_sq_lift J hψ _ hz
@@ -153,7 +153,7 @@ theorem vanishingSieve_mem_of_conormalMapOfFac_eq_zero [Presheaf.IsLocallySurjec
         ((kernelIdeal φ₁ (op X)).toCotangent z) =
       (kernelIdeal φ₁ (op Z)).toCotangent
         ⟨A₁.map k.op (A₁.map g.op (z : A₁.obj (op X))), map_kernel φ₁ k.op
-          (map_kernel φ₁ g.op z.2)⟩ := by
+          (map_kernel φ₁ g.op z.property)⟩ := by
     rw [op_comp]
     exact (conormalPresheaf φ₁).map_comp_apply g.op k.op _
   exact hcomp.trans ((Ideal.toCotangent_eq_zero _ _).mpr hzero)

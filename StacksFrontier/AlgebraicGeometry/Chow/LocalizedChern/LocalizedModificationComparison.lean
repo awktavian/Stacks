@@ -259,7 +259,7 @@ theorem chowPush_cap_gysinCapOfLift {V : Scheme.{u}} (g : V ⟶ X) [LocallyOfFin
     ← chowPush_comp C _ _ _ _ ψ _ c₀ _ (restrictionComparisonMap_comp_structure _ _ _ _ _ _ f)]
   · refine congrArg (chowPush C _ _ ψ _ (k - p)) ?_
     exact eInf.symm.trans ((congrArg (R.cap (pullback.fst π g) k) hJ').trans e₀)
-  all_goals rw [← Category.assoc, pullback.lift_fst]
+  rw [← Category.assoc, pullback.lift_fst]
 
 omit [LocallyOfFiniteType f] [IsProper b] [IsClosedImmersion z] in
 /-- The identification of `Stacks.Chow.modificationInfinityRestrictionIso` followed by the
@@ -564,6 +564,7 @@ theorem isModificationInfinityRestriction_modificationExtension_perfectChernClas
         (modificationProjection f b ≫ f) (t ≫ modificationInclusionAtInfinity f b) hQ p
           hrank)) := by
   let S₀ := modificationSituationOf C f b z p hperf (Or.inr hres) hfin
+  have h₀ : S₀.IsFiniteLocallyFreeOfRankLTOnComplement := h₀
   let S' := S₀.pullback (modificationInclusionAtInfinity f b)
   let S := S'.withLargerClosed (pullback.fst (modificationProjectionAtInfinity f b) z)
     (modificationInfinityRestrictionMap z) (modificationInfinityRestrictionMap_fst z)
@@ -602,6 +603,7 @@ theorem isModificationInfinityRestriction_modificationExtension_perfectPowerSumC
         (modificationProjection f b ≫ f) (t ≫ modificationInclusionAtInfinity f b) hQ p
           hzero)) := by
   let S₀ := modificationSituationOf C f b z p hperf (Or.inl hres) hfin
+  have h₀ : S₀.IsZeroOnComplement := h₀
   let S' := S₀.pullback (modificationInclusionAtInfinity f b)
   let S := S'.withLargerClosed (pullback.fst (modificationProjectionAtInfinity f b) z)
     (modificationInfinityRestrictionMap z) (modificationInfinityRestrictionMap_fst z)
@@ -700,17 +702,14 @@ theorem bivariantRestriction_modificationSituationOf_localizedChern
         (gysinSystemOfInvertible_isNaturalUnderBaseChangeIso S.base)
         ((S.modificationPullbackSituation b (Or.inr hresF)).localizedChern hSP) := by
   let S₀ := modificationSituationOf S.base S.a b S.i S.p hQp (Or.inr hres) hfin
+  have h₀ : S₀.IsFiniteLocallyFreeOfRankLTOnComplement := h₀
   let SP := S.modificationPullbackSituation b (Or.inr hresF)
   let S₂ := S₀.pullback (pullback.fst b (projectiveLineAffineChart S.a))
   have e : (derivedPullback (pullback.fst b (projectiveLineAffineChart S.a)).toLRSHom.toShHom).obj
-      ((derivedPullback (modificationProjection S.a b).toLRSHom.toShHom).obj S.E) ≅
-      (derivedPullback (pullback.fst b (projectiveLineAffineChart S.a)).toLRSHom.toShHom).obj Q :=
+      SP.E ≅ S₂.E :=
     (S.modificationChartIso b hF).symm
-  have hl := exists_lift_graphBlowupToBase_and_iso (modificationProjection S.a b ≫ S.a)
-    (pullback.fst b (projectiveLineAffineChart S.a))
-    ((derivedPullback (modificationProjection S.a b).toLRSHom.toShHom).obj S.E) SP.perfect
-    ((derivedPullback (pullback.fst b (projectiveLineAffineChart S.a)).toLRSHom.toShHom).obj Q)
-    S₂.perfect e
+  have hl := exists_lift_graphBlowupToBase_and_iso SP.a
+    (pullback.fst b (projectiveLineAffineChart S.a)) SP.E SP.perfect S₂.E S₂.perfect e
   obtain ⟨k, hk, ⟨eQ⟩⟩ := hl
   have h₁ := bivariantRestriction_graphChernClass_of_iso SP.base SP.a
     (pullback.fst b (projectiveLineAffineChart S.a)) SP.E SP.perfect S₂.E S₂.perfect SP.i k hk eQ
@@ -805,17 +804,14 @@ theorem bivariantRestriction_modificationSituationOf_localizedPowerSum (p : ℕ)
         (gysinSystemOfInvertible_isNaturalUnderBaseChangeIso S.base)
         ((S.modificationPullbackSituation b (Or.inl hresF)).localizedPowerSum hSP p) := by
   let S₀ := modificationSituationOf S.base S.a b S.i p hQp (Or.inl hres) hfin
+  have h₀ : S₀.IsZeroOnComplement := h₀
   let SP := S.modificationPullbackSituation b (Or.inl hresF)
   let S₂ := S₀.pullback (pullback.fst b (projectiveLineAffineChart S.a))
   have e : (derivedPullback (pullback.fst b (projectiveLineAffineChart S.a)).toLRSHom.toShHom).obj
-      ((derivedPullback (modificationProjection S.a b).toLRSHom.toShHom).obj S.E) ≅
-      (derivedPullback (pullback.fst b (projectiveLineAffineChart S.a)).toLRSHom.toShHom).obj Q :=
+      SP.E ≅ S₂.E :=
     (S.modificationChartIso b hF).symm
-  have hl := exists_lift_graphBlowupToBase_and_iso (modificationProjection S.a b ≫ S.a)
-    (pullback.fst b (projectiveLineAffineChart S.a))
-    ((derivedPullback (modificationProjection S.a b).toLRSHom.toShHom).obj S.E) SP.perfect
-    ((derivedPullback (pullback.fst b (projectiveLineAffineChart S.a)).toLRSHom.toShHom).obj Q)
-    S₂.perfect e
+  have hl := exists_lift_graphBlowupToBase_and_iso SP.a
+    (pullback.fst b (projectiveLineAffineChart S.a)) SP.E SP.perfect S₂.E S₂.perfect e
   obtain ⟨k, hk, ⟨eQ⟩⟩ := hl
   have h₁ := bivariantRestriction_graphPowerSumClass_of_iso SP.base SP.a
     (pullback.fst b (projectiveLineAffineChart S.a)) SP.E SP.perfect S₂.E S₂.perfect SP.i k hk eQ

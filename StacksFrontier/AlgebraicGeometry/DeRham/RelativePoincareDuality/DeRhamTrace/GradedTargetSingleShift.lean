@@ -20,6 +20,10 @@ derived direct image at `K = M[-n][2n]` is, after the identifications `M[-n][2n]
 * [Stacks, Tag 0G8K](https://stacks.math.columbia.edu/tag/0G8K)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -34,9 +38,8 @@ universe u
 
 namespace Stacks.Cohomology.DerivedAdjunctionOnRingedSpaces
 
-attribute [local implicit_reducible] TopCat.Sheaf StacksDraft.KFlat.modulePullback
-  StacksDraft.KFlat.modulePushforward CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local implicit_reducible] StacksDraft.KFlat.modulePullback
+  StacksDraft.KFlat.modulePushforward Stacks.SheafOfModules.Tensor.ringSheaf
 
 variable {X Y : AlgebraicGeometry.RingedSpace.{u, u}} (f : X ⟶ Y)
   [PreservesFiniteColimits (modulePushforward f)]
@@ -88,7 +91,7 @@ theorem pushforwardComparisonQ_singleShift (M : SheafOfModules.{u} (structureShe
       DerivedCategory.Q.map (((CochainComplex.singleFunctors _).shiftIso n (-n) 0 (by
           omega)).hom.app
         ((modulePushforward f).obj M)) := by
-    simp [DerivedCategory.singleFunctors]; rfl
+    simp [DerivedCategory.singleFunctors]
   have F6 : ((DerivedCategory.singleFunctors (SheafOfModules.{u} (structureSheafRing Y))).shiftIso
       (2 * n) (-n) n (by omega)).inv.app ((modulePushforward f).obj M) =
       DerivedCategory.Q.map (((CochainComplex.singleFunctors _).shiftIso (2 * n) (-n) n
@@ -96,7 +99,7 @@ theorem pushforwardComparisonQ_singleShift (M : SheafOfModules.{u} (structureShe
       (DerivedCategory.Q.commShiftIso (2 * n)).hom.app
         ((HomologicalComplex.single _ (ComplexShape.up ℤ) n).obj ((modulePushforward f).obj M)) :=
             by
-    simp [DerivedCategory.singleFunctors]; rfl
+    simp [DerivedCategory.singleFunctors]
   exact Stacks.GradedTargetChase.singleShift_chase (pushforwardComplex f) DerivedCategory.Q
       DerivedCategory.Q
     (derivedPushforward f) _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ F1 F2 F3

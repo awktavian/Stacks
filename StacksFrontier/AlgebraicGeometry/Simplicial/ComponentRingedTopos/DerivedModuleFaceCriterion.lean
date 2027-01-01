@@ -59,6 +59,17 @@ two inputs out of which `derivedComponentModuleTransition` is lifted:
 * [Stacks Project, Tag 09WF](https://stacks.math.columbia.edu/tag/09WF)
 -/
 
+attribute [local instance]
+  CategoryTheory.SimplicialSiteSituation.componentModulesRestriction_additive
+attribute [local instance]
+  CategoryTheory.SimplicialSiteSituation.componentModulesRestriction_preservesFiniteColimits
+attribute [local instance]
+  CategoryTheory.SimplicialSiteSituation.componentModulesRestriction_preservesFiniteLimits
+attribute [local instance]
+  CategoryTheory.SimplicialSiteSituation.hasLeftDerivedFunctor_transitionPullbackOnHomotopy
+attribute [local instance]
+  CategoryTheory.SimplicialSiteSituation.isLeftDerivedFunctor_derivedTransitionPullback
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
@@ -88,9 +99,12 @@ instance isIso_componentModuleTransition_id (n : SimplexCategory) :
 
 /-- The same, read between the modules of the total and the component ringed topoi, which is
 the reading `derivedComponentModuleTransition` is lifted from. -/
-instance isIso_componentModulesTransition_id (n : SimplexCategory) :
+theorem isIso_componentModulesTransition_id (n : SimplexCategory) :
     IsIso (S.componentModulesTransition O (𝟙 n)) :=
   S.isIso_componentModuleTransition_id O n
+
+attribute [local instance]
+  CategoryTheory.SimplicialSiteSituation.isIso_componentModulesTransition_id
 
 /-! ### Derived pullback along the transition of an identity simplex map -/
 
@@ -106,16 +120,12 @@ def transitionPullbackModulesIdToposIso (n : SimplexCategory) :
 
 /-- Pullback of sheaves of modules along the transition morphism of an identity simplex map
 preserves finite limits: it is isomorphic to the identity functor. -/
-instance preservesFiniteLimits_transitionPullbackModules_id (n : SimplexCategory) :
+theorem preservesFiniteLimits_transitionPullbackModules_id (n : SimplexCategory) :
     PreservesFiniteLimits (S.transitionRingedToposHom O (𝟙 n)).toModulesHom.pullbackModules :=
   preservesFiniteLimits_of_natIso (S.transitionPullbackModulesIdToposIso O n).symm
 
-/-- Pullback of sheaves of modules along the transition morphism of a simplex map preserves
-finite colimits, being a left adjoint. -/
-instance preservesFiniteColimits_transitionPullbackModules {m n : SimplexCategory} (φ : m ⟶ n) :
-    PreservesFiniteColimits (S.transitionRingedToposHom O φ).toModulesHom.pullbackModules :=
-  AlgebraicGeometry.RingedToposHom.pullbackModules_preservesFiniteColimits
-    (S.transitionRingedToposHom O φ)
+attribute [local instance]
+  CategoryTheory.SimplicialSiteSituation.preservesFiniteLimits_transitionPullbackModules_id
 
 /-- **Degreewise pullback along the transition of an identity simplex map inverts the
 quasi-isomorphisms.** It is isomorphic to the identity functor, hence exact, so after

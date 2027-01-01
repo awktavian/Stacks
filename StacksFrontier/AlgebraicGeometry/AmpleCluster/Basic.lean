@@ -97,21 +97,21 @@ theorem exists_affine_preimage_basicOpen_of_finite {X : Scheme.{u}} {R : CommRin
       Opens.ext (Set.eq_empty_iff_forall_notMem.mpr fun y hy =>
         (PrimeSpectrum.mem_basicOpen _ _).mp hy (Ideal.zero_mem _))
     exact ⟨0, hb ▸ isAffineOpen_bot X, Set.empty_subset _, hb ▸ bot_le⟩
-  have key : ∀ x : E, ∃ r : R, j x.1 ∈ PrimeSpectrum.basicOpen r ∧
+  have key : ∀ x : E, ∃ r : R, j x.val ∈ PrimeSpectrum.basicOpen r ∧
       PrimeSpectrum.basicOpen r ≤ j ''ᵁ W := by
     intro x
     obtain ⟨V, ⟨r, rfl⟩, hxV, hVle⟩ := Opens.isBasis_iff_nbhd.mp
       (PrimeSpectrum.isBasis_basic_opens (R := R))
-      (show j x.1 ∈ j ''ᵁ W from Set.mem_image_of_mem _ (hEW x.2))
+      (show j x.val ∈ j ''ᵁ W from Set.mem_image_of_mem _ (hEW x.property))
     exact ⟨r, hxV, hVle⟩
   choose r hr1 hr2 using key
   have : Fintype E := hE.fintype
-  set P : E → Ideal R := fun x => (j x.1).asIdeal with hP
+  set P : E → Ideal R := fun x => (j x.val).asIdeal with hP
   have hgen : ∀ x : E, r x ∈ Ideal.span (Set.range r) := fun x => Ideal.subset_span ⟨x, rfl⟩
   have hr1' : ∀ x : E, r x ∉ P x := fun x => (PrimeSpectrum.mem_basicOpen _ _).mp (hr1 x)
   obtain ⟨x₀, hx₀⟩ := hne
   have H := Ideal.subset_union_prime (I := Ideal.span (Set.range r)) (f := P)
-    (s := (Finset.univ : Finset E)) ⟨x₀, hx₀⟩ ⟨x₀, hx₀⟩ (fun i _ _ _ => (j i.1).isPrime)
+    (s := (Finset.univ : Finset E)) ⟨x₀, hx₀⟩ ⟨x₀, hx₀⟩ (fun i _ _ _ => (j i.val).isPrime)
   have havoid : ¬ ((Ideal.span (Set.range r) : Set R) ⊆
       ⋃ x ∈ ((Finset.univ : Finset E) : Set E), ((P x : Ideal R) : Set R)) := by
     intro h

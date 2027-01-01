@@ -18,7 +18,7 @@ morphisms `j_F` and `j_G`. Its inverse image is characterized by
 `(f')⁻¹(H ⟶ G) = (f⁻¹H ⟶ F)`, and `f'_* j_F⁻¹ = j_G⁻¹ f_*`.
 
 The two localizations are the ringed topoi on the sites of elements of `F` and of `G`
-(`AlgebraicGeometry.RingedTopos.localizedRingedTopos`), so `f'` is obtained by transporting the
+(`AlgebraicGeometry.RingedSite.localizedRingedTopos`), so `f'` is obtained by transporting the
 slice-topos morphism `Over.post f⁻¹` of Stacks 04H1 across the identification of each
 localization with its slice topos (Stacks 04IE). The structure map is the restriction
 `j_G⁻¹(f♯)` of the structure map of `f`, read through the ring-level form of the identity
@@ -70,7 +70,7 @@ for that sheaf.
 Two things make the transport across the identifications with the slice topoi cheap. The
 identification of the inverse image of the localization morphism with `toOver` is Stacks 04IE
 part (1), already available as
-`AlgebraicGeometry.RingedTopos.localizationInverseImageIso`; and transporting the commutative
+`AlgebraicGeometry.RingedSite.localizationInverseImageIso`; and transporting the commutative
 ring operations along an isomorphism of finite-product-preserving functors of sheaves of sets is
 `Stacks.Sheaves.ToposPullback.pullbackCommRingSheafFunctorIsoOfNatIso`, so the ring-level form of
 `f'_* j_F⁻¹ = j_G⁻¹ f_*` needs no computation beyond composing that with the two comparisons of
@@ -83,7 +83,7 @@ postponed past the point where the universe parameters are fixed, so the stateme
 `localizedPushforwardCommRingIso` supplies them explicitly. For the same reason its proof names
 the two topologies as the structure fields
 `(_.localizedRingedTopos _).J`, the spelling under which the localized topos is the source of
-the localization morphism, rather than as `AlgebraicGeometry.RingedTopos.elementTopology`.
+the localization morphism, rather than as `AlgebraicGeometry.RingedSite.elementTopology`.
 
 **What is not carried.** The source also asserts that `f'_* j_F^* = j_G^* f_*` on sheaves of
 modules. That is not proved here: it needs the module categories of the two localizations and
@@ -104,8 +104,8 @@ inverse-image square at the slice topoi. It is transported to the two localizati
 `inverseImageCompLocalizationIso_hom_app_comp_counit`, using the three componentwise
 descriptions `AlgebraicGeometry.RingedToposHom.inverseImageCompLocalizationIso_hom_app`,
 `.localizationCompPushforwardIso_inv_app` and `.localizedToposMorphism_adj_counit_app`, each
-exhibiting the comparison as 04H1's face conjugated by `RingedTopos.localizationInverseImageIso`
-and by the unit or counit of `RingedTopos.localizationEquivalence`, together with
+exhibiting the comparison as 04H1's face conjugated by `RingedSite.localizationInverseImageIso`
+and by the unit or counit of `RingedSite.localizationEquivalence`, together with
 `CategoryTheory.Equivalence.unitIso_hom_app_comp_inverse_map_functor_map` and
 `.functor_map_unitIso_hom_app_comp_counitIso`, which cancel those conjugations. What then turns
 it into the ringed-topoi statement is `localized_fSharp_forget`, which reads the structure map
@@ -124,7 +124,7 @@ names that object explicitly, and the two cancellations of an identity at the en
 Universes follow the localization: the morphisms of the sites and the sections of the
 structure sheaves lie in one universe `v`, and the objects of the two sites in universes `u` and
 `u'` of their own, the sites being essentially small for `v`. The localizations are then
-`RingedTopos.{v, max u v, v}` and `RingedTopos.{v, max u' v, v}`; this is what lets the small
+`RingedSite.{max u v, v, v}` and `RingedSite.{max u' v, v, v}`; this is what lets the small
 étale ringed topoi of algebraic spaces be localized.
 
 ## References
@@ -241,7 +241,7 @@ end CategoryTheory.Equivalence
 
 namespace AlgebraicGeometry.RingedToposHom
 
-variable {X : RingedTopos.{v, u, v}} {Y : RingedTopos.{v, u', v}} [EssentiallySmall.{v} X.C]
+variable {X : RingedSite.{u, v, v}} {Y : RingedSite.{u', v, v}} [EssentiallySmall.{v} X.C]
   [EssentiallySmall.{v} Y.C] (f : RingedToposHom X Y) (G : Y.Topos)
 
 /-- The **morphism of topoi underlying the localized morphism**: with `F = f⁻¹G`, the morphism
@@ -288,12 +288,12 @@ transported across the identifications of the localizations with their slice top
 @[stacks 04IF "commutativity of the square, on inverse images"]
 noncomputable def inverseImageCompLocalizationIso :
     f.toToposHom.inverseImage ⋙
-        (X.localizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage ≅
-      (Y.localizationMorphism G).toToposHom.inverseImage ⋙
+        (X.sheafLocalizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage ≅
+      (Y.sheafLocalizationMorphism G).toToposHom.inverseImage ⋙
         (localizedToposMorphism f G).inverseImage :=
   (Functor.rightUnitor _).symm ≪≫
     Functor.isoWhiskerLeft (f.toToposHom.inverseImage ⋙
-        (X.localizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage)
+        (X.sheafLocalizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage)
       (X.localizationEquivalence (f.toToposHom.inverseImage.obj G)).unitIso ≪≫
     Functor.isoWhiskerLeft f.toToposHom.inverseImage
       (Functor.isoWhiskerRight
@@ -313,9 +313,9 @@ through the identification of the inverse image of each localization morphism wi
 slice topoi. -/
 @[stacks 04IF "f'_* j_F^{-1} = j_G^{-1} f_*, on sheaves of sets"]
 noncomputable def localizationCompPushforwardIso :
-    (X.localizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage ⋙
+    (X.sheafLocalizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage ⋙
         (localizedToposMorphism f G).pushforward ≅
-      f.toToposHom.pushforward ⋙ (Y.localizationMorphism G).toToposHom.inverseImage :=
+      f.toToposHom.pushforward ⋙ (Y.sheafLocalizationMorphism G).toToposHom.inverseImage :=
   Functor.isoWhiskerRight
       (X.localizationInverseImageIso (f.toToposHom.inverseImage.obj G))
       ((f.toToposHom.over G).pushforward ⋙ (Y.localizationEquivalence G).inverse) ≪≫
@@ -325,7 +325,7 @@ noncomputable def localizationCompPushforwardIso :
       (Functor.isoWhiskerRight (Y.localizationInverseImageIso G).symm
         (Y.localizationEquivalence G).inverse) ≪≫
     Functor.isoWhiskerLeft (f.toToposHom.pushforward ⋙
-      (Y.localizationMorphism G).toToposHom.inverseImage)
+      (Y.sheafLocalizationMorphism G).toToposHom.inverseImage)
       (Y.localizationEquivalence G).unitIso.symm ≪≫
     Functor.rightUnitor _
 
@@ -337,21 +337,21 @@ sets, so this is the set-level identity `localizationCompPushforwardIso` transpo
 with the two comparisons of an iterated inverse image with the inverse image of the composite. -/
 noncomputable def localizedPushforwardCommRingIso :
     inverseImageCommRingFunctor.{v, v, v, max u v, v, u}
-          (X.localizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom ⋙
+          (X.sheafLocalizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom ⋙
         pushforwardCommRingFunctor.{v, v, v, max u v, v, max u' v}
           (localizedToposMorphism f G) ≅
       pushforwardCommRingFunctor.{v, v, v, u, v, u'} f.toToposHom ⋙
         inverseImageCommRingFunctor.{v, v, v, max u' v, v, u'}
-          (Y.localizationMorphism G).toToposHom :=
+          (Y.sheafLocalizationMorphism G).toToposHom :=
   let source := pullbackCommRingSheafFunctorComp
     (X.localizedRingedTopos (f.toToposHom.inverseImage.obj G)).J (Y.localizedRingedTopos G).J
-    (X.localizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage
+    (X.sheafLocalizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage
     (localizedToposMorphism f G).pushforward
   let transport := pullbackCommRingSheafFunctorIsoOfNatIso.{v, v, v, max u' v, v, u}
     (Y.localizedRingedTopos G).J
     (localizationCompPushforwardIso f G)
   let target := pullbackCommRingSheafFunctorComp Y.J (Y.localizedRingedTopos G).J
-    f.toToposHom.pushforward (Y.localizationMorphism G).toToposHom.inverseImage
+    f.toToposHom.pushforward (Y.sheafLocalizationMorphism G).toToposHom.inverseImage
   source ≪≫ transport ≪≫ target.symm
 
 /-- **Stacks 04IF.** The **localized morphism of ringed topoi**
@@ -368,7 +368,7 @@ noncomputable def localized :
   toToposHom := localizedToposMorphism f G
   fSharp :=
     (Y.localizationInverseImageCommRingIso G).inv ≫
-      (inverseImageCommRingFunctor (Y.localizationMorphism G).toToposHom).map f.fSharp ≫
+      (inverseImageCommRingFunctor (Y.sheafLocalizationMorphism G).toToposHom).map f.fSharp ≫
       (localizedPushforwardCommRingIso f G).inv.app X.O ≫
       (pushforwardCommRingFunctor (localizedToposMorphism f G)).map
         (X.localizationInverseImageCommRingIso (f.toToposHom.inverseImage.obj G)).hom
@@ -383,7 +383,7 @@ identifications of Stacks 04IE, read at a sheaf on the target. -/
 theorem inverseImageCompLocalizationIso_hom_app (A : Y.Topos) :
     (f.inverseImageCompLocalizationIso G).hom.app A =
       (X.localizationEquivalence (f.toToposHom.inverseImage.obj G)).unitIso.hom.app
-          ((X.localizationMorphism
+          ((X.sheafLocalizationMorphism
             (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage.obj
               (f.toToposHom.inverseImage.obj A)) ≫
         (X.localizationEquivalence (f.toToposHom.inverseImage.obj G)).inverse.map
@@ -402,7 +402,7 @@ theorem inverseImageCompLocalizationIso_hom_app (A : Y.Topos) :
 theorem localizationCompPushforwardIso_inv_app (K : X.Topos) :
     (localizationCompPushforwardIso f G).inv.app K =
       (Y.localizationEquivalence G).unitIso.hom.app
-          ((Y.localizationMorphism G).toToposHom.inverseImage.obj
+          ((Y.sheafLocalizationMorphism G).toToposHom.inverseImage.obj
             (f.toToposHom.pushforward.obj K)) ≫
         (Y.localizationEquivalence G).inverse.map
           ((Y.localizationInverseImageIso G).hom.app (f.toToposHom.pushforward.obj K) ≫
@@ -452,16 +452,16 @@ theorem inverseImageCompLocalizationIso_hom_app_comp_counit (K : X.Topos) :
         (localizedToposMorphism f G).inverseImage.map
             ((localizationCompPushforwardIso f G).inv.app K) ≫
           (localizedToposMorphism f G).adj.counit.app
-            ((X.localizationMorphism
+            ((X.sheafLocalizationMorphism
               (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage.obj K) =
-      (X.localizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage.map
+      (X.sheafLocalizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage.map
         (f.toToposHom.adj.counit.app K) := by
   have hmid : (Y.localizationEquivalence G).functor.map
           ((localizationCompPushforwardIso f G).inv.app K) ≫
         (Y.localizationEquivalence G).counitIso.hom.app
           ((f.toToposHom.over G).pushforward.obj
             ((X.localizationEquivalence (f.toToposHom.inverseImage.obj G)).functor.obj
-              ((X.localizationMorphism
+              ((X.sheafLocalizationMorphism
                 (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage.obj K))) =
       (Y.localizationInverseImageIso G).hom.app (f.toToposHom.pushforward.obj K) ≫
         (f.toToposHom.toOverCompPushforwardIso G).inv.app K ≫
@@ -492,7 +492,7 @@ theorem inverseImageCompLocalizationIso_hom_app_comp_counit (K : X.Topos) :
         ((Y.localizationEquivalence G).counitIso.hom.app
           ((f.toToposHom.over G).pushforward.obj
             ((X.localizationEquivalence (f.toToposHom.inverseImage.obj G)).functor.obj
-              ((X.localizationMorphism
+              ((X.sheafLocalizationMorphism
                 (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage.obj K)))) =
       (f.toToposHom.over G).inverseImage.map
         ((Y.localizationInverseImageIso G).hom.app (f.toToposHom.pushforward.obj K) ≫
@@ -522,7 +522,7 @@ theorem inverseImageCompLocalizationIso_hom_app_comp_counit (K : X.Topos) :
               (f.toToposHom.inverseImage.obj G)).inv.app K)) ≫
       (f.toToposHom.over G).adj.counit.app
         ((X.localizationEquivalence (f.toToposHom.inverseImage.obj G)).functor.obj
-          ((X.localizationMorphism
+          ((X.sheafLocalizationMorphism
             (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage.obj K)) =
       (f.toToposHom.over G).inverseImage.map
           ((f.toToposHom.toOverCompPushforwardIso G).inv.app K) ≫
@@ -531,7 +531,7 @@ theorem inverseImageCompLocalizationIso_hom_app_comp_counit (K : X.Topos) :
           (X.localizationInverseImageIso (f.toToposHom.inverseImage.obj G)).inv.app K :=
     (congrArg (fun z => z ≫ (f.toToposHom.over G).adj.counit.app
           ((X.localizationEquivalence (f.toToposHom.inverseImage.obj G)).functor.obj
-            ((X.localizationMorphism
+            ((X.sheafLocalizationMorphism
               (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage.obj K)))
         ((f.toToposHom.over G).inverseImage.map_comp _ _)).trans
       ((Category.assoc _ _ _).trans
@@ -543,7 +543,7 @@ theorem inverseImageCompLocalizationIso_hom_app_comp_counit (K : X.Topos) :
   refine Eq.trans (congrArg (fun z => _ ≫ z ≫ _) hL) ?_
   refine Eq.trans (congrArg (fun z => _ ≫ _ ≫ z)
     (localizedToposMorphism_adj_counit_app f G
-      ((X.localizationMorphism
+      ((X.sheafLocalizationMorphism
         (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage.obj K))) ?_
   simp only [Category.assoc]
   refine (X.localizationEquivalence
@@ -566,23 +566,13 @@ theorem inverseImageCompLocalizationIso_hom_app_comp_counit (K : X.Topos) :
 
 /-! ### The structure map of the localized morphism -/
 
-/-- Forgetting the ring operations, the identification of the inverse image of `O'` with the
-structure sheaf of the localization of `Y` at `G` is the identity: both are the restriction of
-the underlying sheaf of sets of `O'` to the site of elements of `G`. -/
-theorem localizationInverseImageCommRingIso_inv_forget :
-    (Y.localizedRingedTopos G).forgetRing.map (Y.localizationInverseImageCommRingIso G).inv =
-      𝟙 ((Y.localizationMorphism G).toToposHom.inverseImage.obj (Y.forgetRing.obj Y.O)) :=
-  restrictionCommRingIso_inv_forget.{v, v, max u' v, v, u'}
-    (AlgebraicGeometry.RingedTopos.elementTopology Y G) Y.J
-    (AlgebraicGeometry.RingedTopos.elementProjection Y G) Y.O
-
 omit [EssentiallySmall.{v} X.C] in
 /-- Forgetting the ring operations, the restriction `j_G⁻¹(f♯)` of the structure map of `f` is
 `j_G⁻¹` of the underlying map of sheaves of sets of `f♯`. -/
 theorem inverseImageCommRing_fSharp_forget :
     (Y.localizedRingedTopos G).forgetRing.map
-        ((inverseImageCommRingFunctor (Y.localizationMorphism G).toToposHom).map f.fSharp) =
-      (Y.localizationMorphism G).toToposHom.inverseImage.map (Y.forgetRing.map f.fSharp) :=
+        ((inverseImageCommRingFunctor (Y.sheafLocalizationMorphism G).toToposHom).map f.fSharp) =
+      (Y.sheafLocalizationMorphism G).toToposHom.inverseImage.map (Y.forgetRing.map f.fSharp) :=
   underlyingRingSheaf_map_pullbackCommRingSheafMap.{v, v, v, max u' v, v, u'}
     (Y.localizedRingedTopos G).J _ f.fSharp
 
@@ -594,16 +584,16 @@ theorem localizedPushforward_localizationInverseImageCommRingIso_forget :
         ((pushforwardCommRingFunctor (f.localizedToposMorphism G)).map
           (X.localizationInverseImageCommRingIso (f.toToposHom.inverseImage.obj G)).hom) =
       𝟙 ((f.localizedToposMorphism G).pushforward.obj
-        ((X.localizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage.obj
+        ((X.sheafLocalizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage.obj
           (X.forgetRing.obj X.O))) :=
   (underlyingRingSheaf_map_pullbackCommRingSheafMap.{v, v, v, max u' v, v, max u v}
       (Y.localizedRingedTopos G).J _
       (X.localizationInverseImageCommRingIso (f.toToposHom.inverseImage.obj G)).hom).trans
     ((congrArg (f.localizedToposMorphism G).pushforward.map
         (restrictionCommRingIso_hom_forget.{v, v, max u v, v, u}
-          (AlgebraicGeometry.RingedTopos.elementTopology X (f.toToposHom.inverseImage.obj G))
+          (AlgebraicGeometry.RingedSite.elementTopology X (f.toToposHom.inverseImage.obj G))
           X.J
-          (AlgebraicGeometry.RingedTopos.elementProjection X
+          (AlgebraicGeometry.RingedSite.elementProjection X
             (f.toToposHom.inverseImage.obj G)) X.O)).trans
       ((f.localizedToposMorphism G).pushforward.map_id _))
 
@@ -614,12 +604,12 @@ theorem commRingComp_pushforwardLocalization_forget :
     (Y.localizedRingedTopos G).forgetRing.map
         ((pullbackCommRingSheafFunctorComp Y.J (Y.localizedRingedTopos G).J
           f.toToposHom.pushforward
-          (Y.localizationMorphism G).toToposHom.inverseImage).hom.app X.O) =
-      𝟙 ((Y.localizationMorphism G).toToposHom.inverseImage.obj
+          (Y.sheafLocalizationMorphism G).toToposHom.inverseImage).hom.app X.O) =
+      𝟙 ((Y.sheafLocalizationMorphism G).toToposHom.inverseImage.obj
         (f.toToposHom.pushforward.obj (X.forgetRing.obj X.O))) :=
   forget_map_pullbackCommRingSheafComp_hom.{v, v, u, v, u', v, max u' v} Y.J
     (Y.localizedRingedTopos G).J f.toToposHom.pushforward
-    (Y.localizationMorphism G).toToposHom.inverseImage X.O
+    (Y.sheafLocalizationMorphism G).toToposHom.inverseImage X.O
 
 /-- Forgetting the ring operations, the transport of the ring operations along
 `localizationCompPushforwardIso` is that isomorphism itself. -/
@@ -644,25 +634,25 @@ theorem commRingComp_localizationPushforward_inv_forget :
         ((pullbackCommRingSheafFunctorComp
           (X.localizedRingedTopos (f.toToposHom.inverseImage.obj G)).J
           (Y.localizedRingedTopos G).J
-          (X.localizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage
+          (X.sheafLocalizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage
           (f.localizedToposMorphism G).pushforward).inv.app X.O) =
       𝟙 ((f.localizedToposMorphism G).pushforward.obj
-        ((X.localizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage.obj
+        ((X.sheafLocalizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage.obj
           (X.forgetRing.obj X.O))) :=
   congrArg Iso.inv
     (Iso.ext (α := (Y.localizedRingedTopos G).forgetRing.mapIso
         ((pullbackCommRingSheafFunctorComp
           (X.localizedRingedTopos (f.toToposHom.inverseImage.obj G)).J
           (Y.localizedRingedTopos G).J
-          (X.localizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage
+          (X.sheafLocalizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage
           (f.localizedToposMorphism G).pushforward).app X.O))
       (β := Iso.refl ((f.localizedToposMorphism G).pushforward.obj
-        ((X.localizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage.obj
+        ((X.sheafLocalizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage.obj
           (X.forgetRing.obj X.O))))
       (forget_map_pullbackCommRingSheafComp_hom.{v, v, u, v, max u v, v, max u' v}
         (X.localizedRingedTopos (f.toToposHom.inverseImage.obj G)).J
         (Y.localizedRingedTopos G).J
-        (X.localizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage
+        (X.sheafLocalizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage
         (f.localizedToposMorphism G).pushforward X.O))
 
 /-- Forgetting the ring operations, the ring-level form `localizedPushforwardCommRingIso` of
@@ -691,13 +681,13 @@ identities on underlying sheaves of sets, the restriction of `f♯` is `j_G⁻¹
 map of `f♯`, and the ring-level comparison of direct images is the set-level one. -/
 theorem localized_fSharp_forget :
     (Y.localizedRingedTopos G).forgetRing.map (f.localized G).fSharp =
-      (Y.localizationMorphism G).toToposHom.inverseImage.map (Y.forgetRing.map f.fSharp) ≫
+      (Y.sheafLocalizationMorphism G).toToposHom.inverseImage.map (Y.forgetRing.map f.fSharp) ≫
         (f.localizationCompPushforwardIso G).inv.app (X.forgetRing.obj X.O) := by
   refine Eq.trans (CategoryTheory.Functor.map_comp _ _ _) ?_
   refine Eq.trans (congrArg (fun z => _ ≫ z) (CategoryTheory.Functor.map_comp _ _ _)) ?_
   refine Eq.trans (congrArg (fun z => _ ≫ _ ≫ z) (CategoryTheory.Functor.map_comp _ _ _)) ?_
   refine Eq.trans (congrArg (fun z => z ≫ _ ≫ _ ≫ _)
-    (localizationInverseImageCommRingIso_inv_forget G)) ?_
+    (RingedSite.localizationInverseImageCommRingIso_inv_forget Y G)) ?_
   refine Eq.trans (congrArg (fun z => _ ≫ z ≫ _ ≫ _)
     (inverseImageCommRing_fSharp_forget f G)) ?_
   refine Eq.trans (congrArg (fun z => _ ≫ _ ≫ z ≫ _)
@@ -705,10 +695,10 @@ theorem localized_fSharp_forget :
   refine Eq.trans (congrArg (fun z => _ ≫ _ ≫ _ ≫ z)
     (localizedPushforward_localizationInverseImageCommRingIso_forget f G)) ?_
   refine Eq.trans (Category.id_comp
-    (X := (Y.localizationMorphism G).toToposHom.inverseImage.obj (Y.forgetRing.obj Y.O)) _) ?_
+    (X := (Y.sheafLocalizationMorphism G).toToposHom.inverseImage.obj (Y.forgetRing.obj Y.O)) _) ?_
   exact congrArg (fun z => _ ≫ z) (Category.comp_id
     (Y := (f.localizedToposMorphism G).pushforward.obj
-      ((X.localizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage.obj
+      ((X.sheafLocalizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage.obj
         (X.forgetRing.obj X.O))) _)
 
 /-- **Stacks 04IF**: the square of Stacks 04IF is a square of *ringed* topoi — the comparison of
@@ -731,7 +721,7 @@ theorem localized_fSharpInverseImage_forget :
     (f.inverseImageCompLocalizationIso G).hom.app (Y.forgetRing.obj Y.O) ≫
         (X.localizedRingedTopos (f.toToposHom.inverseImage.obj G)).forgetRing.map
           (f.localized G).fSharpInverseImage =
-      (X.localizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage.map
+      (X.sheafLocalizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage.map
         (X.forgetRing.map f.fSharpInverseImage) := by
   have hL : (X.localizedRingedTopos (f.toToposHom.inverseImage.obj G)).forgetRing.map
         (f.localized G).fSharpInverseImage =
@@ -759,10 +749,11 @@ theorem localized_fSharpInverseImage_forget :
   refine Eq.trans (Category.assoc _ _ _) ?_
   refine Eq.trans (congrArg (fun z => _ ≫ z) hkey) ?_
   refine Eq.trans
-    (((X.localizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage.map_comp
-      _ _).symm) ?_
+    (((X.sheafLocalizationMorphism
+      (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage.map_comp _ _).symm) ?_
   exact congrArg
-    (X.localizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage.map hR.symm
+    (X.sheafLocalizationMorphism
+      (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage.map hR.symm
 
 end AlgebraicGeometry.RingedToposHom
 

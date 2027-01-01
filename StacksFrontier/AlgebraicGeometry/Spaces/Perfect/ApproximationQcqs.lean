@@ -40,6 +40,11 @@ assumed to lie in the big fppf site.
 * [Stacks Project, Tag 073B](https://stacks.math.columbia.edu/tag/073B)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -49,8 +54,6 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 attribute [local instance 10000] HasDerivedCategory.standard smallEtaleRingedSite_hasSheafify
   smallEtaleRingedSite_wEqualsLocallyBijective smallEtaleRingedSite_hasSheafify_over
@@ -67,11 +70,11 @@ theorem approximationByPerfectComplexes_of_qcqs (hZ : B.Contains (⊤_ Scheme.{u
     (fun Y _ => ∀ hY : IsAlgebraicSpace B S hS Y,
       ApproximationByPerfectComplexes.{u, u} B S hS Y hY) ?_ ?_ hX
   · intro V hVaff hY
-    exact approximationByPerfectComplexes_of_isAffineSpace B S hS V.1.left.1 hY hVaff
+    exact approximationByPerfectComplexes_of_isAffineSpace B S hS V.obj.left.obj hY hVaff
   · intro W V U f _ hsq _ hWqs hUqc hVaff hPU _ _ hW
     have hUVqc : IsQuasiCompactSpace B S hS (U.preimage f).toFunctor :=
       isQuasiCompactSpace_of_iso B S hS (Subfunctor.isPullback_preimage f U).isoPullback.symm
-        (isQuasiCompactSpace_pullback B S hS hZ U.ι f hsq.isOpenSubspace.1 W.1.left.property
+        (isQuasiCompactSpace_pullback B S hS hZ U.ι f hsq.isOpenSubspace.1 W.obj.left.property
           hUqc hVaff.isQuasiCompactSpace hWqs)
     exact approximationByPerfectComplexes_of_isElementaryDistinguishedSquare B S hS hW U f hsq
       hUqc hVaff hUVqc (hPU hsq.isOpenSubspace.1)

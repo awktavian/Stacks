@@ -74,6 +74,8 @@ inherited from cocontinuity of `u` itself by Stacks 03EG.
 * [Stacks Project, Tag 08P9](https://stacks.math.columbia.edu/tag/08P9)
 -/
 
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.uCocontinuous
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Functor CategoryTheory.Limits
@@ -378,6 +380,8 @@ theorem isContinuous_overPost_u :
 
 end LocalizedOneMorphism
 
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.isContinuous_overPost_u
+
 /-- The localized source projection factors through the localized 1-morphism followed by the
 localized target projection, the comparison being induced by `u ⋙ p = p'`. -/
 def sourceSliceProjectionComp :
@@ -447,10 +451,10 @@ private def cartesianSectionFunctorComp
     have h : S.p.IsHomLift e.hom d.hom :=
       Functor.IsStronglyCartesian.domainUniqueUpToIso_inv_isHomLift S.p hb _ _
     simpa using (IsHomLift.fac' S.p e.hom d.hom)
-  let α (X : Over (S.p.obj (S.u.obj U'))) : (v ⋙ q).obj X ≅ t.obj X := (αdata X).1
+  let α (X : Over (S.p.obj (S.u.obj U'))) : (v ⋙ q).obj X ≅ t.obj X := (αdata X).val
   refine NatIso.ofComponents α (fun {X Y} f => ?_)
   have hα (Z : Over (S.p.obj (S.u.obj U'))) :
-      r.map (α Z).hom = bNat.hom.app Z := (αdata Z).2
+      r.map (α Z).hom = bNat.hom.app Z := (αdata Z).property
   have hr : r.map ((v ⋙ q).map f ≫ (α Y).hom) =
       r.map ((α X).hom ≫ t.map f) := by
     simp only [Functor.map_comp, hα]
@@ -487,6 +491,9 @@ theorem sourceSliceProjection_isContinuous :
     (sourceSliceProjection S U').IsContinuous
       (S.sourceTopology.over U') (S.base.J.over (S.p.obj (S.u.obj U'))) :=
   (sourceSliceSectionData S U' (p'_obj_eq S U')).continuous
+
+attribute [local instance]
+  Stacks.Sites.FibredCategory.MorphismSituation.sourceSliceProjection_isContinuous
 
 /-- The localized source projection is cocontinuous from the slice `C'/U'` to the slice of the
 base at `p(u(U'))`. -/

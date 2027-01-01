@@ -8,6 +8,7 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.CoproductInclusion
 public import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms
 public import StacksFrontier.AlgebraicGeometry.Spaces.Presentation.BigFppfSite
 public import StacksFrontier.AlgebraicGeometry.Spaces.RepresentabilityCriteria
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Algebraic spaces among presheaves with values in a larger universe

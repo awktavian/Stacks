@@ -80,8 +80,6 @@ universe u v
 
 attribute [local instance] pointTopology
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 namespace QuotientSituation
@@ -110,7 +108,7 @@ theorem mem_quotients_of_isFpqcCovering (K₀ : Subobject (D.baseChangeModule T)
   have hpb : ((modulePullback B S hS (D.relativeMap (g i))).obj
       (D.quotientModule T K₀)).IsQuasicoherentOnSite :=
     isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS _ _ hqc
-  have hflat : IsFlatOver B S hS (D.space (U i)).2 (D.projection (U i)).hom
+  have hflat : IsFlatOver B S hS (D.space (U i)).property (D.projection (U i)).hom
       ((modulePullback B S hS (D.relativeMap (g i))).obj (D.quotientModule T K₀)) :=
     IsFlatOver.of_iso B S hS _ (D.quotientPullbackCokernelIso (g i) K₀) (h i).2
   have e : D.relativeMap (g i) ≫ D.projection T =

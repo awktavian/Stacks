@@ -135,17 +135,17 @@ Restriction reindexes sections along postcomposition of charts with `j`, and pos
 initial on small étale neighbourhoods, so the comparison is the germ map. -/
 @[stacks 08GT "the stalks of an étale restriction"]
 def etaleModulePullbackStalkIso (j : U ⟶ X) (hj : IsEtale B S hS j.hom)
-    (y : GeometricPoint B S hS U.1) :
+    (y : GeometricPoint B S hS U.obj) :
     etaleModulePullback.{u, m} B S hS j hj ⋙
-        moduleUnderlyingPresheaf.{u, m} B S hS U.1 U.2 ⋙ stalkSetFunctor y ≅
-      moduleUnderlyingPresheaf.{u, m} B S hS X.1 X.2 ⋙
+        moduleUnderlyingPresheaf.{u, m} B S hS U.obj U.property ⋙ stalkSetFunctor y ≅
+      moduleUnderlyingPresheaf.{u, m} B S hS X.obj X.property ⋙
         stalkSetFunctor (geometricPointMap j.hom y) :=
   have := SmallEtaleNeighborhood.initial_postcomp B S hS j hj y
   NatIso.ofComponents
     (fun M => Equiv.toIso (Equiv.ofBijective
       ((SmallEtaleNeighborhood.postcomp B S hS j hj y).op.colimitTypePrecomp
         (SmallEtaleNeighborhood.sections (x := geometricPointMap j.hom y)
-          ((moduleUnderlyingPresheaf.{u, m} B S hS X.1 X.2).obj M)))
+          ((moduleUnderlyingPresheaf.{u, m} B S hS X.obj X.property).obj M)))
       (Functor.bijective_colimitTypePrecomp _ _)))
     (by
       intro M N f
@@ -158,13 +158,13 @@ def etaleModulePullbackStalkIso (j : U ⟶ X) (hj : IsEtale B S hS j.hom)
 composite chart of `X`. -/
 @[stacks 08GT "the étale restriction comparison on germs"]
 theorem etaleModulePullbackStalkIso_hom_app_moduleGerm (j : U ⟶ X)
-    (hj : IsEtale B S hS j.hom) (y : GeometricPoint B S hS U.1)
-    (M : Modules.{u, m} B S hS X.1 X.2) (W : SmallEtaleNeighborhood y)
+    (hj : IsEtale B S hS j.hom) (y : GeometricPoint B S hS U.obj)
+    (M : Modules.{u, m} B S hS X.obj X.property) (W : SmallEtaleNeighborhood y)
     (a : ((etaleModulePullback.{u, m} B S hS j hj).obj M).val.obj (Opposite.op W.chart)) :
     (etaleModulePullbackStalkIso.{u, m} B S hS j hj y).hom.app M
-        (moduleGerm.{u, m} B S hS U.1 U.2
+        (moduleGerm.{u, m} B S hS U.obj U.property
           ((etaleModulePullback.{u, m} B S hS j hj).obj M) W a) =
-      moduleGerm.{u, m} B S hS X.1 X.2 M
+      moduleGerm.{u, m} B S hS X.obj X.property M
         ((SmallEtaleNeighborhood.postcomp B S hS j hj y).obj W) a :=
   rfl
 
@@ -179,13 +179,13 @@ The pullback of modules is étale restriction by clause (2) of Stacks 03LV, and 
 étale restriction are `AlgebraicGeometry.Space.etaleModulePullbackStalkIso`. -/
 @[stacks 08GT]
 def modulePullbackStalkIso (j : U ⟶ X) (hj : IsEtale B S hS j.hom)
-    (y : GeometricPoint B S hS U.1) :
+    (y : GeometricPoint B S hS U.obj) :
     modulePullback B S hS j ⋙
-        moduleUnderlyingPresheaf.{u, u} B S hS U.1 U.2 ⋙ stalkSetFunctor y ≅
-      moduleUnderlyingPresheaf.{u, u} B S hS X.1 X.2 ⋙
+        moduleUnderlyingPresheaf.{u, u} B S hS U.obj U.property ⋙ stalkSetFunctor y ≅
+      moduleUnderlyingPresheaf.{u, u} B S hS X.obj X.property ⋙
         stalkSetFunctor (geometricPointMap j.hom y) :=
   Functor.isoWhiskerRight (modulePullbackIsoEtaleModulePullback B S hS j hj)
-      (moduleUnderlyingPresheaf.{u, u} B S hS U.1 U.2 ⋙ stalkSetFunctor y) ≪≫
+      (moduleUnderlyingPresheaf.{u, u} B S hS U.obj U.property ⋙ stalkSetFunctor y) ≪≫
     etaleModulePullbackStalkIso.{u, u} B S hS j hj y
 
 /-- **Stacks 08GT, canonicity.**  The comparison `(F|_U)_ū = F_x̄` sends the germ at `ū` of a
@@ -194,12 +194,12 @@ of Stacks 03LV of the pullback with étale restriction.  So it is the canonical 
 and not merely some natural isomorphism of the two stalk functors. -/
 @[stacks 08GT "the comparison on germs"]
 theorem modulePullbackStalkIso_hom_app_moduleGerm (j : U ⟶ X) (hj : IsEtale B S hS j.hom)
-    (y : GeometricPoint B S hS U.1) (M : Modules.{u, u} B S hS X.1 X.2)
+    (y : GeometricPoint B S hS U.obj) (M : Modules.{u, u} B S hS X.obj X.property)
     (W : SmallEtaleNeighborhood y)
     (a : ((modulePullback B S hS j).obj M).val.obj (Opposite.op W.chart)) :
     (modulePullbackStalkIso B S hS j hj y).hom.app M
-        (moduleGerm.{u, u} B S hS U.1 U.2 ((modulePullback B S hS j).obj M) W a) =
-      moduleGerm.{u, u} B S hS X.1 X.2 M
+        (moduleGerm.{u, u} B S hS U.obj U.property ((modulePullback B S hS j).obj M) W a) =
+      moduleGerm.{u, u} B S hS X.obj X.property M
         ((SmallEtaleNeighborhood.postcomp B S hS j hj y).obj W)
         (((modulePullbackIsoEtaleModulePullback B S hS j hj).hom.app M).val.app
           (Opposite.op W.chart) a) :=
@@ -210,12 +210,12 @@ comparison respects addition, the sum being taken in the sections of `j^*F` over
 on one side and in the sections of `F` over the composite chart of `X` on the other. -/
 @[stacks 08GT "additivity on germs"]
 theorem modulePullbackStalkIso_germ_add (j : U ⟶ X) (hj : IsEtale B S hS j.hom)
-    (y : GeometricPoint B S hS U.1) (M : Modules.{u, u} B S hS X.1 X.2)
+    (y : GeometricPoint B S hS U.obj) (M : Modules.{u, u} B S hS X.obj X.property)
     (W : SmallEtaleNeighborhood y)
     (a b : ((modulePullback B S hS j).obj M).val.obj (Opposite.op W.chart)) :
     (modulePullbackStalkIso B S hS j hj y).hom.app M
-        (moduleGerm.{u, u} B S hS U.1 U.2 ((modulePullback B S hS j).obj M) W (a + b)) =
-      moduleGerm.{u, u} B S hS X.1 X.2 M
+        (moduleGerm.{u, u} B S hS U.obj U.property ((modulePullback B S hS j).obj M) W (a + b)) =
+      moduleGerm.{u, u} B S hS X.obj X.property M
         ((SmallEtaleNeighborhood.postcomp B S hS j hj y).obj W)
         (((modulePullbackIsoEtaleModulePullback B S hS j hj).hom.app M).val.app
             (Opposite.op W.chart) a +
@@ -230,14 +230,15 @@ postcomposition leaves the underlying scheme of a chart, hence its regular funct
 unchanged. -/
 @[stacks 08GT "action on germs"]
 theorem modulePullbackStalkIso_germ_smul (j : U ⟶ X) (hj : IsEtale B S hS j.hom)
-    (y : GeometricPoint B S hS U.1) (M : Modules.{u, u} B S hS X.1 X.2)
+    (y : GeometricPoint B S hS U.obj) (M : Modules.{u, u} B S hS X.obj X.property)
     (W : SmallEtaleNeighborhood y)
-    (r : ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS U.1 U.2).O)).obj.obj
+    (r : ((Stacks.SheafOfModules.Tensor.ringSheaf
+        (smallEtaleRingedSite B S hS U.obj U.property).O)).obj.obj
       (Opposite.op W.chart))
     (a : ((modulePullback B S hS j).obj M).val.obj (Opposite.op W.chart)) :
     (modulePullbackStalkIso B S hS j hj y).hom.app M
-        (moduleGerm.{u, u} B S hS U.1 U.2 ((modulePullback B S hS j).obj M) W (r • a)) =
-      moduleGerm.{u, u} B S hS X.1 X.2 M
+        (moduleGerm.{u, u} B S hS U.obj U.property ((modulePullback B S hS j).obj M) W (r • a)) =
+      moduleGerm.{u, u} B S hS X.obj X.property M
         ((SmallEtaleNeighborhood.postcomp B S hS j hj y).obj W)
         (r • ((modulePullbackIsoEtaleModulePullback B S hS j hj).hom.app M).val.app
           (Opposite.op W.chart) a) :=

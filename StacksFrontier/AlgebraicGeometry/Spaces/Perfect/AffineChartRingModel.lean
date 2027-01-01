@@ -50,6 +50,14 @@ carries perfect objects to perfect objects.
 * [Stacks Project, Tag 08EB](https://stacks.math.columbia.edu/tag/08EB)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_representedAssociatedModule
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -58,8 +66,6 @@ open scoped IsMulCommutative
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
@@ -111,19 +117,29 @@ instance : PreservesFiniteColimits (chartTilde B S hS T) :=
 instance : PreservesColimitsOfSize.{u, u} (chartTilde B S hS T) :=
   inferInstanceAs (PreservesColimitsOfSize.{u, u} (tilde.functor _))
 
+omit [IsAffine ((BigFppfOver.toScheme B S hS).obj T)] in
 /-- The comparison `ε^*` is additive. -/
-instance : (chartAssociated B S hS T).Additive :=
+theorem additive_chartAssociated : (chartAssociated B S hS T).Additive :=
   inferInstanceAs (representedAssociatedModule B S hS T _).Additive
 
+attribute [local instance] AlgebraicGeometry.Space.additive_chartAssociated
+
+omit [IsAffine ((BigFppfOver.toScheme B S hS).obj T)] in
 /-- The comparison `ε^*` preserves finite limits. -/
-instance : PreservesFiniteLimits (chartAssociated B S hS T) :=
+theorem preservesFiniteLimits_chartAssociated : PreservesFiniteLimits (chartAssociated B S hS T) :=
   inferInstanceAs (PreservesFiniteLimits (SmallEtale.associatedModule (associatedBigEtaleSite B)
     ((BigFppfOver.toScheme B S hS).obj T) T.left.property ⋙ representedModulePushforward B S hS T))
 
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_chartAssociated
+
+omit [IsAffine ((BigFppfOver.toScheme B S hS).obj T)] in
 /-- The comparison `ε^*` preserves finite colimits. -/
-instance : PreservesFiniteColimits (chartAssociated B S hS T) :=
+theorem preservesFiniteColimits_chartAssociated :
+    PreservesFiniteColimits (chartAssociated B S hS T) :=
   inferInstanceAs (PreservesFiniteColimits (SmallEtale.associatedModule (associatedBigEtaleSite B)
     ((BigFppfOver.toScheme B S hS).obj T) T.left.property ⋙ representedModulePushforward B S hS T))
+
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteColimits_chartAssociated
 
 /-- The comparison `ε^*` preserves colimits. -/
 instance : PreservesColimitsOfSize.{u, u} (chartAssociated B S hS T) := by
@@ -150,24 +166,34 @@ def chartRingModel :
     chartAssociated B S hS T
 
 /-- The ring model functor `Φ` is additive. -/
-instance : (chartRingModel B S hS T).Additive := by
+theorem additive_chartRingModel : (chartRingModel B S hS T).Additive := by
   dsimp only [chartRingModel]
   infer_instance
+
+attribute [local instance] AlgebraicGeometry.Space.additive_chartRingModel
 
 /-- The ring model functor `Φ` preserves finite limits. -/
-instance : PreservesFiniteLimits (chartRingModel B S hS T) := by
+theorem preservesFiniteLimits_chartRingModel : PreservesFiniteLimits (chartRingModel B S hS T) := by
   dsimp only [chartRingModel]
   infer_instance
+
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_chartRingModel
 
 /-- The ring model functor `Φ` preserves finite colimits. -/
-instance : PreservesFiniteColimits (chartRingModel B S hS T) := by
+theorem preservesFiniteColimits_chartRingModel :
+    PreservesFiniteColimits (chartRingModel B S hS T) := by
   dsimp only [chartRingModel]
   infer_instance
 
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteColimits_chartRingModel
+
 /-- The ring model functor `Φ` preserves colimits. -/
-instance : PreservesColimitsOfSize.{u, u} (chartRingModel B S hS T) := by
+theorem preservesColimitsOfSize_chartRingModel :
+    PreservesColimitsOfSize.{u, u} (chartRingModel B S hS T) := by
   dsimp only [chartRingModel]
   infer_instance
+
+attribute [local instance] AlgebraicGeometry.Space.preservesColimitsOfSize_chartRingModel
 
 /-- `Φ(A) ≅ 𝒪`. -/
 def chartRingModelUnitIso :
@@ -221,6 +247,12 @@ def chartRingModelDerivedIso (M : DerivedCategory (ModuleCat.{u}
       ((Stacks.Cohomology.DerivedPullbackAlongIso.derivedPullbackIsoMapDerivedCategory
         (chartSpecIso B S hS T)).symm.app _)
 
+section ChartRingModelIso
+
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 /-- **Every object `K` of `D(𝒪_{h_T})` with quasi-coherent cohomology has a ring model**: there
 are an object `ω` of `D(T₀)` with quasi-coherent cohomology and an `M ∈ D(A)` such that
 `ε^*ω ≅ K`, the pullback of `ω` to `Spec A` is isomorphic to `M̃`, and `Φ(M) ≅ K`. -/
@@ -254,6 +286,8 @@ theorem exists_chartRingModel_iso
         (chartSpecIso B S hS T).hom).mapIso eM ≪≫
         (Stacks.Cohomology.DerivedPullbackAlongIso.derivedPullbackInvHomIso
           (chartSpecIso B S hS T)).app ω) ≪≫ eω
+
+end ChartRingModelIso
 
 /-- **The ring model functor carries perfect complexes to perfect objects.** -/
 theorem isPerfect_chartRingModel

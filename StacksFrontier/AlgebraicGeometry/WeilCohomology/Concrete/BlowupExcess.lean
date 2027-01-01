@@ -158,7 +158,7 @@ divisor (Tag 02OS). -/
 @[sga "6 VII 3.1" "partial"]
 theorem isInvertible_idealSheaf_exceptionalHom :
     Stacks.SheafOfModules.IsInvertible (blowupObj i).obj.left.presheaf
-      (blowupObj i).obj.left.ringCatSheaf.2
+      (blowupObj i).obj.left.ringCatSheaf.property
       (idealSheaf (exceptionalHom i).hom.left.toLRSHom.toShHom) := by
   have h := @Stacks.Divisors.Eta.isInvertible_idealSheaf _ _
     (isEffectiveCartierDivisor_exceptionalIdeal i)
@@ -171,10 +171,10 @@ theorem isInvertible_idealSheaf_exceptionalHom :
 /-- **`𝒞_{E/X'}` is invertible**: it is `j^*ℐ_E`. -/
 theorem isInvertible_exceptionalConormal :
     AlgebraicGeometry.SheafOfModules.IsInvertible (exceptionalObj i).obj.left.presheaf
-      (exceptionalObj i).obj.left.ringCatSheaf.2 (exceptionalConormal i) := by
+      (exceptionalObj i).obj.left.ringCatSheaf.property (exceptionalConormal i) := by
   have := isInvertible_idealSheaf_exceptionalHom i
   have : Stacks.SheafOfModules.IsInvertible (exceptionalObj i).obj.left.presheaf
-      (exceptionalObj i).obj.left.ringCatSheaf.2
+      (exceptionalObj i).obj.left.ringCatSheaf.property
       ((Scheme.Modules.pullback (exceptionalHom i).hom.left).obj
         (Stacks.ClosedImmersion.idealSheaf (exceptionalHom i).hom.left.toLRSHom.toShHom)) :=
     Stacks.ProjectiveBundleQuotients.isInvertible_pullback_obj _ _

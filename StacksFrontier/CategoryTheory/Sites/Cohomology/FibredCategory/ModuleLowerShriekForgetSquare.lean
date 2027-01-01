@@ -77,6 +77,28 @@ abelian sheaves (`Stacks.SheafOfModules.lowerShriekForgetIsoOfRestrictScalars`).
 * [Stacks Project, Tag 0798](https://stacks.math.columbia.edu/tag/0798)
 -/
 
+attribute [local instance]
+  Stacks.Sites.FibredCategory.MorphismSituation.abelianInverseImageTopos_isRightAdjoint
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.hasWeakSheafifySourceTopos
+attribute [local instance]
+  Stacks.Sites.FibredCategory.MorphismSituation.isContinuous_overPostProjection
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.isContinuous_overPost_u
+attribute [local instance]
+  Stacks.Sites.FibredCategory.MorphismSituation.isIso_gRinged_fSharpInverseImage
+attribute [local instance]
+  Stacks.Sites.FibredCategory.MorphismSituation.moduleDiagramInverseImage_isRightAdjoint
+attribute [local instance]
+  Stacks.Sites.FibredCategory.MorphismSituation.modulePushforward_isRightAdjoint
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.pContinuous
+attribute [local instance]
+  Stacks.Sites.FibredCategory.MorphismSituation.sourceSliceProjection_isContinuous
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.uCocontinuous
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.uContinuous
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.uContinuousTopos
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.uContinuousToposTopologies
+attribute [local instance]
+  Stacks.Sites.FibredCategory.MorphismSituation.wEqualsLocallyBijectiveSourceTopos
+
 @[expose] public noncomputable section
 
 open CategoryTheory

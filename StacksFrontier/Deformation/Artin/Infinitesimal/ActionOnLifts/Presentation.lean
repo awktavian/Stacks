@@ -84,8 +84,9 @@ argument, `Deformation.Artin.map_add_of_interchange`.
 ## File layout
 
 This is the first of three files, re-exported together by
-`StacksFrontier.Deformation.Artin.Infinitesimal.ActionOnLifts`. It contains the torsor presented by its
-difference map, deformation situations in the site, the lift classes, and the presentations
+`StacksFrontier.Deformation.Artin.Infinitesimal.ActionOnLifts`. It contains the torsor
+presented by its difference map, deformation situations in the site, the lift classes, and
+the presentations
 `Deformation.Artin.AffineDeformation` and `Deformation.Artin.BasedRing` up to
 `Deformation.Artin.BasedRing.pair_bijective`. The square-zero extensions, the difference map
 and the action of `T_x(I)` follow in
@@ -106,7 +107,6 @@ attribute [local implicit_reducible] Deformation.Artin.squareZeroRing
   CategoryTheory.Functor.Fiber
   CategoryTheory.Functor.Fiber.fiberInclusion
   CategoryTheory.Functor.ChoiceOfPullbacks.pullbackFunctor
-  CategoryTheory.Under.post
 
 universe u v w
 
@@ -204,7 +204,7 @@ public theorem isSiteModule_kernel {A' : Type u} [CommRing A']
     [Module A (RingHom.ker q)] : IsSiteModule A B (ModuleCat.of A (RingHom.ker q)) := by
   let : Module Aᵐᵒᵖ (RingHom.ker q) := oppositeModule A (ModuleCat.of A (RingHom.ker q))
   let : IsCentralScalar A (RingHom.ker q) := centralScalar A (ModuleCat.of A (RingHom.ker q))
-  show (Spec (.of (TrivSqZeroExt A (RingHom.ker q)))).size < B.cutoff
+  change (Spec (.of (TrivSqZeroExt A (RingHom.ker q)))).size < B.cutoff
   refine Scheme.size_Spec_lt_of_mk_le_max B.aleph0_lt_cutoff
     B.cutoff_isStrongPrelimit hA' ?_
   have hmk : Cardinal.mk (TrivSqZeroExt A (RingHom.ker q)) =
@@ -240,19 +240,19 @@ public theorem exists_squareZeroLiftEquivalenceOnBigFppfOver
           (Functor.IsoFiber (c.pullbackFunctor f) y ×
             Functor.IsoFiber (c.pullbackFunctor g) y),
         (∀ t,
-          ((E.functor.obj t).1).1.left = (c.pullbackFunctor i).obj t.1.left ∧
-          ((E.functor.obj t).2).1.left = (c.pullbackFunctor j).obj t.1.left) ∧
+          ((E.functor.obj t).1).obj.left = (c.pullbackFunctor i).obj t.obj.left ∧
+          ((E.functor.obj t).2).obj.left = (c.pullbackFunctor j).obj t.obj.left) ∧
         (∀ t t' (m : t ⟶ t'),
-          HEq ((E.functor.map m).1.1.left) ((c.pullbackFunctor i).map m.1.left) ∧
-          HEq ((E.functor.map m).2.1.left) ((c.pullbackFunctor j).map m.1.left)) ∧
+          HEq ((E.functor.map m).1.hom.left) ((c.pullbackFunctor i).map m.hom.left) ∧
+          HEq ((E.functor.map m).2.hom.left) ((c.pullbackFunctor j).map m.hom.left)) ∧
         (∀ t,
-          HEq ((E.functor.obj t).1).1.hom
-            (((c.pullbackFunctorCompIso f i).symm.app t.1.left).hom ≫ t.1.hom) ∧
-          HEq ((E.functor.obj t).2).1.hom
-            (((c.pullbackFunctorCompIso g j).symm.app t.1.left).hom ≫
-              eqToHom (congrArg (fun k => (c.pullbackFunctor k).obj t.1.left)
+          HEq ((E.functor.obj t).1).obj.hom
+            (((c.pullbackFunctorCompIso f i).symm.app t.obj.left).hom ≫ t.obj.hom) ∧
+          HEq ((E.functor.obj t).2).obj.hom
+            (((c.pullbackFunctorCompIso g j).symm.app t.obj.left).hom ≫
+              eqToHom (congrArg (fun k => (c.pullbackFunctor k).obj t.obj.left)
                 (show g ≫ j = f ≫ i from h.symm)) ≫
-              t.1.hom)) :=
+              t.obj.hom)) :=
   exists_squareZeroLiftEquivalence hp hRS ⟨U, hU⟩ ⟨V, hV⟩ ⟨W, hW⟩ ⟨Z, hZ⟩
     (ObjectProperty.homMk f) (ObjectProperty.homMk g) (ObjectProperty.homMk i)
     (ObjectProperty.homMk j) (ObjectProperty.hom_ext _ h) hpb hsurj hsq
@@ -262,7 +262,7 @@ private theorem specContainsOfCardinalBound
     (hQ : B.Contains (Spec (.of Q)))
     (hbound : Cardinal.mk R ≤ max Cardinal.aleph0 (Cardinal.mk Q)) :
     B.Contains (Spec (.of R)) := by
-  show (Spec (.of R)).size < B.cutoff
+  change (Spec (.of R)).size < B.cutoff
   exact Scheme.size_Spec_lt_of_mk_le_max (R := Q) B.aleph0_lt_cutoff
     B.cutoff_isStrongPrelimit hQ hbound
 
@@ -283,11 +283,11 @@ private theorem ringPullbackIsPullback
   · intro x y hxy
     have hfst' := hxy.1
     have hsnd' := hxy.2
-    have hfst : x.1.1 = y.1.1 := by
-      change x.1.1 = y.1.1 at hfst'
+    have hfst : x.val.1 = y.val.1 := by
+      change x.val.1 = y.val.1 at hfst'
       exact hfst'
-    have hsnd : x.1.2 = y.1.2 := by
-      change x.1.2 = y.1.2 at hsnd'
+    have hsnd : x.val.2 = y.val.2 := by
+      change x.val.2 = y.val.2 at hsnd'
       exact hsnd'
     apply Subtype.ext
     apply Prod.ext
@@ -346,23 +346,23 @@ public def IsGeometricDifference
       B.inclusion.map e.hom.left =
         Spec.map (CommRingCat.ofHom er.toRingHom) ∧
       (∀ y : q.pullback q,
-        (er y).1.1 = y.1.1 ∧
-        (er y).1.2 =
-          ((q y.1.1, kerDifference q y) :
+        (er y).val.1 = y.val.1 ∧
+        (er y).val.2 =
+          ((q y.val.1, kerDifference q y) :
             TrivSqZeroExt A (RingHom.ker q))) ∧
       ∃ (t₁ t₂ : (Under.post p).Fiber (Under.mk (eqToHom hx ≫ g)))
         (t : (Under.post p).Fiber
           (Under.mk (eqToHom hx ≫
             squareZeroArrow A B S hS toS hA M)))
         (v : X) (w : X)
-        (φ₁ : t₁.1.right ⟶ v) (φ₂ : t₂.1.right ⟶ v)
-        (ψ : t.1.right ⟶ w) (ε : w ⟶ v),
+        (φ₁ : t₁.val.right ⟶ v) (φ₂ : t₂.val.right ⟶ v)
+        (ψ : t.val.right ⟶ w) (ε : w ⟶ v),
         Quotient.mk _ t₁ = z₁ ∧ Quotient.mk _ t₂ = z₂ ∧
         Quotient.mk _ t = T.liftEquiv M a ∧
         p.IsStronglyCartesian r₂ φ₁ ∧ p.IsStronglyCartesian r₁ φ₂ ∧
         p.IsStronglyCartesian s ψ ∧ p.IsStronglyCartesian e.hom ε ∧
-        t₁.1.hom ≫ φ₁ = t₂.1.hom ≫ φ₂ ∧
-        t.1.hom ≫ ψ ≫ ε = t₁.1.hom ≫ φ₁
+        t₁.val.hom ≫ φ₁ = t₂.val.hom ≫ φ₂ ∧
+        t.val.hom ≫ ψ ≫ ε = t₁.val.hom ≫ φ₁
 
 /-- A tangent action on the classes of lifts to a square-zero thickening.
 The orbit map at each lift is a bijection. -/
@@ -477,7 +477,7 @@ private lemma map_comp {D E F : AffineDeformation A B S hS toS hA}
     (f : Hom D E) (g : Hom E F) (z : classes p x hx D) :
     map p x hx hp (g ≫ f) z = map p x hx hp g (map p x hx hp f z) := by
   let := underPost_isFibered p hp x
-  show (Under.post p).isoClassPresheaf.map ((underMap p x hx g) ≫
+  change (Under.post p).isoClassPresheaf.map ((underMap p x hx g) ≫
     (underMap p x hx f)).op z = _
   exact ConcreteCategory.congr_hom
     ((Under.post p).isoClassPresheaf.map_comp (underMap p x hx f).op
@@ -486,7 +486,7 @@ private lemma map_comp {D E F : AffineDeformation A B S hS toS hA}
 private lemma map_id (D : AffineDeformation A B S hS toS hA)
     (z : classes p x hx D) : map p x hx hp (𝟙 D.under) z = z := by
   let := underPost_isFibered p hp x
-  show (Under.post p).isoClassPresheaf.map (𝟙 _) z = z
+  change (Under.post p).isoClassPresheaf.map (𝟙 _) z = z
   simp
 
 private def mapEquiv {D E : AffineDeformation A B S hS toS hA}
@@ -501,13 +501,13 @@ private lemma map_eq_of_lift {D E : AffineDeformation A B S hS toS hA}
     (f : Hom D E)
     (d : (Under.post p).Fiber (Under.mk (eqToHom hx ≫ D.arrow)))
     (e : (Under.post p).Fiber (Under.mk (eqToHom hx ≫ E.arrow)))
-    (φ : e.1.right ⟶ d.1.right) (hφ : p.IsStronglyCartesian f.right φ)
-    (hw : e.1.hom ≫ φ = d.1.hom) :
+    (φ : e.val.right ⟶ d.val.right) (hφ : p.IsStronglyCartesian f.right φ)
+    (hw : e.val.hom ≫ φ = d.val.hom) :
     map p x hx hp f (Quotient.mk _ d) = Quotient.mk _ e := by
   let := underPost_isFibered p hp x
-  let ψ : e.1 ⟶ d.1 := Under.homMk φ hw
+  let ψ : e.val ⟶ d.val := Under.homMk φ hw
   have hψ : (Under.post p).IsHomLift (underMap p x hx f) ψ := by
-    refine IsHomLift.of_fac' _ _ _ e.2 d.2 ?_
+    refine IsHomLift.of_fac' _ _ _ e.property d.property ?_
     apply Under.UnderMorphism.ext
     have := hφ.toIsHomLift
     simpa [ψ, underMap, Under.post, Under.eqToHom_right] using
@@ -522,8 +522,8 @@ private lemma representative_map {D E : AffineDeformation A B S hS toS hA}
     (f : Hom D E)
     (d : (Under.post p).Fiber (Under.mk (eqToHom hx ≫ D.arrow))) :
     ∃ (e : (Under.post p).Fiber (Under.mk (eqToHom hx ≫ E.arrow)))
-      (φ : e.1.right ⟶ d.1.right),
-      p.IsStronglyCartesian f.right φ ∧ e.1.hom ≫ φ = d.1.hom ∧
+      (φ : e.val.right ⟶ d.val.right),
+      p.IsStronglyCartesian f.right φ ∧ e.val.hom ≫ φ = d.val.hom ∧
       map p x hx hp f (Quotient.mk _ d) = Quotient.mk _ e := by
   let := underPost_isFibered p hp x
   let c := Functor.chosenPullbacks (Under.post p : Under x ⥤ Under (p.obj x))
@@ -591,7 +591,7 @@ private lemma pair_bijective (hp : p.IsFiberedInGroupoids)
     intro t
     refine ⟨Functor.IsoFiber.ext (he₁ t).1 ?_, Functor.IsoFiber.ext (he₁ t).2 (he₃ t).2⟩
     refine (he₃ t).1.trans (heq_of_eq ?_)
-    show ((c.pullbackFunctorCompIso D.arrow i.right).symm.app t.obj.left).hom ≫
+    change ((c.pullbackFunctorCompIso D.arrow i.right).symm.app t.obj.left).hom ≫
         t.obj.hom =
       ((c.pullbackFunctorCompIso D.arrow i.right).symm.app t.obj.left).hom ≫
         𝟙 _ ≫ t.obj.hom
@@ -706,7 +706,7 @@ private lemma map_comp {R : AffineDeformation A B S hS toS hA} (hp : p.IsFibered
     {D E F : BasedRing A B S hS toS hA R}
     (g : RingMap E F) (f : RingMap D E) (z : classes p x hx D) :
     map p x hx hp (g.comp f) z = map p x hx hp g (map p x hx hp f z) := by
-  show AffineDeformation.map p x hx hp _ z = _
+  change AffineDeformation.map p x hx hp _ z = _
   rw [RingMap.toHom_comp, AffineDeformation.map_comp]
 
 private def original (R : AffineDeformation A B S hS toS hA) :

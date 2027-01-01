@@ -168,22 +168,22 @@ variable (M : Crystal D) (T : M.Family)
 /-- **The sections of the subsheaf cut out by a family over an affine open** are the span of the
 family there, by `Stacks.AlgebraicGeometry.GabberColimit.obj_sheafSubmodule`. -/
 theorem range_familySubmoduleHom_app (i : D.I) (W : (D.X i).affineOpens) :
-    Set.range ((M.familySubmoduleHom T hc i).app W.1)
-      = (Submodule.span Γ(D.X i, W.1) (T ⟨i, W⟩) : Set Γ(M.F i, W.1)) := by
+    Set.range ((M.familySubmoduleHom T hc i).app W.val)
+      = (Submodule.span Γ(D.X i, W.val) (T ⟨i, W⟩) : Set Γ(M.F i, W.val)) := by
   have : (M.F i).IsQuasicoherent := M.isQuasicoherent i
-  show Set.range
-    ((GabberColimit.submoduleHom (M.F i) (M.familySubmoduleSheaf T hc i)).app W.1) = _
+  change Set.range
+    ((GabberColimit.submoduleHom (M.F i) (M.familySubmoduleSheaf T hc i)).app W.val) = _
   refine Set.ext fun s => ?_
   rw [GabberColimit.mem_range_submoduleHom_app,
-    show (M.familySubmoduleSheaf T hc i).toSubmodule.obj (op W.1) = M.familySubmodule T i W from
+    show (M.familySubmoduleSheaf T hc i).toSubmodule.obj (op W.val) = M.familySubmodule T i W from
       GabberColimit.obj_sheafSubmodule (M.F i) (M.familySubmodule T i) (hc i) W]
   exact Iff.rfl
 
 /-- The sections over an affine open of the arrow of the subobject cut out by a family are the
 span of the family there. -/
 theorem range_familySubobject_arrow_app (i : D.I) (W : (D.X i).affineOpens) :
-    Set.range ((M.familySubobject T hc i).arrow.app W.1)
-      = (Submodule.span Γ(D.X i, W.1) (T ⟨i, W⟩) : Set Γ(M.F i, W.1)) := by
+    Set.range ((M.familySubobject T hc i).arrow.app W.val)
+      = (Submodule.span Γ(D.X i, W.val) (T ⟨i, W⟩) : Set Γ(M.F i, W.val)) := by
   rw [show M.familySubobject T hc i = Subobject.mk (M.familySubmoduleHom T hc i) from rfl,
     Subsheaf.range_mk_arrow_app]
   exact M.range_familySubmoduleHom_app T hc i W
@@ -203,10 +203,10 @@ scheme form a basis and the preimage of an open is open. -/
 theorem transport_familySubobject (M : Crystal D) [D.IsFlat] (T : M.Family)
     (hc : ∀ i, GabberColimit.IsCompatible (M.F i) (M.familySubmodule T i))
     (htrans : ∀ (φ : D.Φ) (U : (D.X (D.j φ).1).affineOpens)
-      (V : (D.X (D.j φ).2).affineOpens) (h : V.1 ≤ (D.f φ) ⁻¹ᵁ U.1),
-      Submodule.span Γ(D.X (D.j φ).2, V.1) (T ⟨(D.j φ).2, V⟩)
-        = Submodule.span Γ(D.X (D.j φ).2, V.1)
-          ((fun a => M.transitionSection φ U.1 V.1 h a) '' T ⟨(D.j φ).1, U⟩))
+      (V : (D.X (D.j φ).2).affineOpens) (h : V.val ≤ (D.f φ) ⁻¹ᵁ U.val),
+      Submodule.span Γ(D.X (D.j φ).2, V.val) (T ⟨(D.j φ).2, V⟩)
+        = Submodule.span Γ(D.X (D.j φ).2, V.val)
+          ((fun a => M.transitionSection φ U.val V.val h a) '' T ⟨(D.j φ).1, U⟩))
     (φ : D.Φ) :
     M.transport φ (M.familySubobject T hc (D.j φ).1) = M.familySubobject T hc (D.j φ).2 := by
   have : ((M.familySubobject T hc (D.j φ).1 : (D.X (D.j φ).1).Modules)).IsQuasicoherent :=
@@ -214,7 +214,7 @@ theorem transport_familySubobject (M : Crystal D) [D.IsFlat] (T : M.Family)
   rw [M.transport_eq_mk φ]
   refine Subsheaf.mk_eq_mk_of_local_range_eq _ (M.familySubmoduleHom T hc (D.j φ).2)
     (fun O => ∃ (V : (D.X (D.j φ).2).affineOpens) (U : (D.X (D.j φ).1).affineOpens),
-      V.1 = O ∧ V.1 ≤ (D.f φ) ⁻¹ᵁ U.1) ?_ ?_
+      V.val = O ∧ V.val ≤ (D.f φ) ⁻¹ᵁ U.val) ?_ ?_
   · intro O x hx
     obtain ⟨-, ⟨U, hUaff, rfl⟩, hxU, -⟩ :=
       (D.X (D.j φ).1).isBasis_affineOpens.exists_subset_of_mem_open
@@ -227,9 +227,10 @@ theorem transport_familySubobject (M : Crystal D) [D.IsFlat] (T : M.Family)
     exact ⟨V, hle.trans inf_le_left, hxV,
       ⟨V, hVaff⟩, ⟨U, hUaff⟩, rfl, hle.trans inf_le_right⟩
   · rintro O ⟨V, U, rfl, hVU⟩
-    rw [M.range_pullbackArrow_comp_app φ (M.familySubobject T hc (D.j φ).1).arrow U.2 V.2 hVU,
+    rw [M.range_pullbackArrow_comp_app φ (M.familySubobject T hc (D.j φ).1).arrow U.property
+        V.property hVU,
       M.range_familySubobject_arrow_app T hc (D.j φ).1 U,
-      M.span_image_transitionSection_span φ U.1 V.1 hVU (T ⟨(D.j φ).1, U⟩),
+      M.span_image_transitionSection_span φ U.val V.val hVU (T ⟨(D.j φ).1, U⟩),
       M.range_familySubmoduleHom_app T hc (D.j φ).2 V, htrans φ U V hVU]
 
 /-- **The submodule of a crystal cut out by a doubly-compatible family of sections.**  Its
@@ -239,10 +240,10 @@ quasi-coherent by `isQuasicoherent_familySubobject` and matched by the compariso
 def familySubcrystal (M : Crystal D) [D.IsFlat] (T : M.Family)
     (hc : ∀ i, GabberColimit.IsCompatible (M.F i) (M.familySubmodule T i))
     (htrans : ∀ (φ : D.Φ) (U : (D.X (D.j φ).1).affineOpens)
-      (V : (D.X (D.j φ).2).affineOpens) (h : V.1 ≤ (D.f φ) ⁻¹ᵁ U.1),
-      Submodule.span Γ(D.X (D.j φ).2, V.1) (T ⟨(D.j φ).2, V⟩)
-        = Submodule.span Γ(D.X (D.j φ).2, V.1)
-          ((fun a => M.transitionSection φ U.1 V.1 h a) '' T ⟨(D.j φ).1, U⟩)) :
+      (V : (D.X (D.j φ).2).affineOpens) (h : V.val ≤ (D.f φ) ⁻¹ᵁ U.val),
+      Submodule.span Γ(D.X (D.j φ).2, V.val) (T ⟨(D.j φ).2, V⟩)
+        = Submodule.span Γ(D.X (D.j φ).2, V.val)
+          ((fun a => M.transitionSection φ U.val V.val h a) '' T ⟨(D.j φ).1, U⟩)) :
     Subcrystal M where
   sub i := M.familySubobject T hc i
   isQuasicoherent i := M.isQuasicoherent_familySubobject T hc i
@@ -260,15 +261,15 @@ section by `mem_range_familySubobject_arrow_app`.
 This is the exhaustion hypothesis of
 `Stacks.AlgebraicGeometry.Crystals.isColimit_cardinalGeneratedSubcrystalCocone_of_exists_mem`. -/
 theorem exists_cardinalGeneratedSubcrystal_mem (M : Crystal D) [D.IsFlat] (i : D.I)
-    (U : (D.X i).affineOpens) (s : Γ(M.F i, U.1)) :
+    (U : (D.X i).affineOpens) (s : Γ(M.F i, U.val)) :
     ∃ N : CardinalGeneratedSubcrystal M (cardinalBound D),
-      s ∈ Set.range ((N.1.sub i).arrow.app U.1) := by
+      s ∈ Set.range ((N.val.sub i).arrow.app U.val) := by
   obtain ⟨T, hTb, hTres, hTtrans, hs⟩ :=
     M.exists_bounded_compatible_family_isLocallyIn (aleph0_le_cardinalBound D)
       (mk_Phi_le_cardinalBound D) (mk_affineOpens_le_cardinalBound D) i U s
   refine ⟨⟨M.familySubcrystal T (fun i' => M.isCompatible_familySubmodule T hTres i') hTtrans,
     fun i' => M.isCardinalGenerated_familySubobject T _ hTb i'⟩, ?_⟩
-  exact M.mem_range_familySubobject_arrow_app T _ i U.1 s hs
+  exact M.mem_range_familySubobject_arrow_app T _ i U.val s hs
 
 end Crystal
 

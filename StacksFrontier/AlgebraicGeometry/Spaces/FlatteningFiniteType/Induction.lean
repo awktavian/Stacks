@@ -101,17 +101,18 @@ theorem isFiniteType_and_isQuasiSeparated_of_isPullback
 /-- The strict transform of a morphism of finite type and quasi-separated is of finite type and
 quasi-separated over the blowup. -/
 theorem isFiniteType_and_isQuasiSeparated_strictTransformSpaceToBlowUp
-    {A A' X : AlgebraicSpaces B S hS} (f : X ⟶ A) (b : A' ⟶ A) (E : Subfunctor A'.1)
+    {A A' X : AlgebraicSpaces B S hS} (f : X ⟶ A) (b : A' ⟶ A) (E : Subfunctor A'.obj)
     (hft : IsFiniteType B S hS f.hom) (hqs : IsQuasiSeparated B S hS f.hom) :
     IsFiniteType B S hS (strictTransformSpaceToBlowUp B S hS f b E).hom ∧
       IsQuasiSeparated B S hS (strictTransformSpaceToBlowUp B S hS f b E).hom := by
   have hcl := strictTransformSubfunctor_isClosedSubspace B S hS f b E
-  have hP := (strictTransformPullback B S hS f b).2
+  have hP := (strictTransformPullback B S hS f b).property
   obtain ⟨hft', hqs'⟩ := isFiniteType_and_isQuasiSeparated_of_isPullback
-    (IsPullback.of_hasPullback f.hom b.hom).flip hP X.2 A.2 A'.2 hft hqs
-  exact ⟨⟨isLocallyOfFiniteType_comp B S hS hcl.1 hP A'.2 _ _
+    (IsPullback.of_hasPullback f.hom b.hom).flip hP X.property A.property A'.property hft hqs
+  exact ⟨⟨isLocallyOfFiniteType_comp B S hS hcl.1 hP A'.property _ _
       (isLocallyOfFiniteType_of_isClosedImmersion B S hS _ hcl.2) hft'.1,
-    isQuasiCompact_comp B S hS hP A'.2 _ _ (isQuasiCompact_of_isClosedImmersion' B S hS hcl.2)
+    isQuasiCompact_comp B S hS hP A'.property _ _
+        (isQuasiCompact_of_isClosedImmersion' B S hS hcl.2)
       hft'.2⟩,
     isQuasiSeparated_comp B S hS hcl.1 hP _ _ (isQuasiSeparated_of_isClosedImmersion B S hS hcl.2)
       hqs'⟩
@@ -121,13 +122,13 @@ presented `w : X ⟶ V` along any blowup `v' : V' ⟶ V` is the whole base chang
 part (1)), hence flat and locally of finite presentation over `V'`. -/
 theorem isFlat_strictTransformSpaceToBlowUp_of_isFlat {V V' X : AlgebraicSpaces B S hS}
     (w : X ⟶ V) (hw : IsFlat B S hS w.hom) (hwl : IsLocallyOfFinitePresentation B S hS w.hom)
-    {Z : ClosedSubspaces B S hS V.1} {v' : V' ⟶ V} (hv' : IsBlowupAlong B S hS Z v') :
-    IsFlat B S hS (strictTransformSpaceToBlowUp B S hS w v' (Z.1.preimage v'.hom)).hom ∧
+    {Z : ClosedSubspaces B S hS V.obj} {v' : V' ⟶ V} (hv' : IsBlowupAlong B S hS Z v') :
+    IsFlat B S hS (strictTransformSpaceToBlowUp B S hS w v' (Z.val.preimage v'.hom)).hom ∧
       IsLocallyOfFinitePresentation B S hS
-        (strictTransformSpaceToBlowUp B S hS w v' (Z.1.preimage v'.hom)).hom := by
+        (strictTransformSpaceToBlowUp B S hS w v' (Z.val.preimage v'.hom)).hom := by
   have hT := strictTransformSubfunctor_eq_top_of_isFlatAt_unconditional B S hS w v' Z hv'
     (fun x _ => (isFlat_iff_forall_isFlatAt B S hS w.hom).1 hw x)
-  have hP := (strictTransformPullback B S hS w v').2
+  have hP := (strictTransformPullback B S hS w v').property
   have key : ∀ T : Subfunctor (pullback w.hom v'.hom), T = ⊤ →
       IsFlat B S hS (T.ι ≫ pullback.snd w.hom v'.hom) ∧
         IsLocallyOfFinitePresentation B S hS (T.ι ≫ pullback.snd w.hom v'.hom) := by
@@ -135,55 +136,59 @@ theorem isFlat_strictTransformSpaceToBlowUp_of_isFlat {V V' X : AlgebraicSpaces 
     have hsq := (IsPullback.of_hasPullback w.hom v'.hom).flip
     have hT : IsAlgebraicSpace B S hS (⊤ : Subfunctor (pullback w.hom v'.hom)).toFunctor :=
       isAlgebraicSpace_of_iso B S hS (asIso (⊤ : Subfunctor (pullback w.hom v'.hom)).ι).symm
-        (isAlgebraicSpace_pullback B S hS w.hom v'.hom X.2 V'.2 V.2)
+        (isAlgebraicSpace_pullback B S hS w.hom v'.hom X.property V'.property V.property)
     have hι := isEtale_of_isIso B S hS (⊤ : Subfunctor (pullback w.hom v'.hom)).ι
-    exact isFlat_and_isLocallyOfFinitePresentation_comp_of_isEtale hT hP V'.2 hι
-      ⟨isFlat_of_isPullback_of_isAlgebraicSpace B S hS hsq X.2 V.2 hw,
-        isLocallyOfFinitePresentation_of_isPullback_of_isAlgebraicSpace hsq hP X.2 V.2 V'.2 hwl⟩
+    exact isFlat_and_isLocallyOfFinitePresentation_comp_of_isEtale hT hP V'.property hι
+      ⟨isFlat_of_isPullback_of_isAlgebraicSpace B S hS hsq X.property V.property hw,
+        isLocallyOfFinitePresentation_of_isPullback_of_isAlgebraicSpace hsq hP X.property V.property
+            V'.property hwl⟩
   exact key _ hT
 
 /-- **The flatness of a strict transform does not depend on the choice of the blowup**: if the
 strict transform of `f` along one blowup of `A` in `Z` is flat and locally of finite
 presentation, so is its strict transform along any other. -/
 theorem isFlat_strictTransformSpaceToBlowUp_of_isBlowupAlong {A A' A'' X : AlgebraicSpaces B S hS}
-    {Z : ClosedSubspaces B S hS A.1} {b : A' ⟶ A} {b' : A'' ⟶ A} (hb : IsBlowupAlong B S hS Z b)
+    {Z : ClosedSubspaces B S hS A.obj} {b : A' ⟶ A} {b' : A'' ⟶ A} (hb : IsBlowupAlong B S hS Z b)
     (hb' : IsBlowupAlong B S hS Z b') (f : X ⟶ A)
-    (h : IsFlat B S hS (strictTransformSpaceToBlowUp B S hS f b (Z.1.preimage b.hom)).hom ∧
+    (h : IsFlat B S hS (strictTransformSpaceToBlowUp B S hS f b (Z.val.preimage b.hom)).hom ∧
       IsLocallyOfFinitePresentation B S hS
-        (strictTransformSpaceToBlowUp B S hS f b (Z.1.preimage b.hom)).hom) :
-    IsFlat B S hS (strictTransformSpaceToBlowUp B S hS f b' (Z.1.preimage b'.hom)).hom ∧
+        (strictTransformSpaceToBlowUp B S hS f b (Z.val.preimage b.hom)).hom) :
+    IsFlat B S hS (strictTransformSpaceToBlowUp B S hS f b' (Z.val.preimage b'.hom)).hom ∧
       IsLocallyOfFinitePresentation B S hS
-        (strictTransformSpaceToBlowUp B S hS f b' (Z.1.preimage b'.hom)).hom := by
-  have hpre : preimageClosedSubspace (𝟙 A) Z = Z := Subtype.ext (Subfunctor.preimage_id Z.1)
+        (strictTransformSpaceToBlowUp B S hS f b' (Z.val.preimage b'.hom)).hom := by
+  have hpre : preimageClosedSubspace (𝟙 A) Z = Z := Subtype.ext (Subfunctor.preimage_id Z.val)
   obtain ⟨m, hm⟩ := (hb.existsUnique_lift b' hb'.isPullbackDefined).exists
   have hb'' : IsBlowupAlong B S hS (preimageClosedSubspace (𝟙 A) Z) b' := by rwa [hpre]
   have hex := exists_isPullback_strictTransformSpaceToBlowUp_of_isEtale hb f (v := 𝟙 A)
-    (isEtale_of_isIso B S hS (𝟙 A.1)) (u := 𝟙 X) (w := f) (isEtale_of_isIso B S hS (𝟙 X.1))
+    (isEtale_of_isIso B S hS (𝟙 A.obj)) (u := 𝟙 X) (w := f) (isEtale_of_isIso B S hS (𝟙 X.obj))
     IsPullback.of_id_fst hb'' m (by rw [Category.comp_id, hm])
   rw [hpre] at hex
   obtain ⟨a, -, hsq⟩ := hex
   exact ⟨isFlat_of_isPullback_of_isAlgebraicSpace B S hS hsq.flip
-      (strictTransformSpace B S hS f b (Z.1.preimage b.hom)).2 A'.2 h.1,
+      (strictTransformSpace B S hS f b (Z.val.preimage b.hom)).property A'.property h.1,
     isLocallyOfFinitePresentation_of_isPullback_of_isAlgebraicSpace hsq.flip
-      (strictTransformSpace B S hS f b' (Z.1.preimage b'.hom)).2
-      (strictTransformSpace B S hS f b (Z.1.preimage b.hom)).2 A'.2 A''.2 h.2⟩
+      (strictTransformSpace B S hS f b' (Z.val.preimage b'.hom)).property
+      (strictTransformSpace B S hS f b (Z.val.preimage b.hom)).property A'.property
+          A''.property h.2⟩
 
 /-- The inverse image of a finitely presented closed subspace is finitely presented. -/
 theorem isFinitePresentation_preimageClosedSubspace {X Y : AlgebraicSpaces B S hS} (v : Y ⟶ X)
-    (Z : ClosedSubspaces B S hS X.1) (hZ : IsFinitePresentation B S hS Z.1.ι) :
-    IsFinitePresentation B S hS (preimageClosedSubspace v Z).1.ι :=
-  isFinitePresentation_of_isPullback B S hS (preimageClosedSubspace v Z).2.1 Z.2.1 Y.2 X.2
-    (Subfunctor.isPullback_preimage v.hom Z.1) hZ
+    (Z : ClosedSubspaces B S hS X.obj) (hZ : IsFinitePresentation B S hS Z.val.ι) :
+    IsFinitePresentation B S hS (preimageClosedSubspace v Z).val.ι :=
+  isFinitePresentation_of_isPullback B S hS (preimageClosedSubspace v
+      Z).property.1 Z.property.1 Y.property X.property
+    (Subfunctor.isPullback_preimage v.hom Z.val) hZ
 
 /-- The inverse image of an open subspace, as an algebraic space with its inclusion. -/
-abbrev openPreimage {X Y : AlgebraicSpaces B S hS} (v : Y ⟶ X) (N : Subfunctor X.1)
+abbrev openPreimage {X Y : AlgebraicSpaces B S hS} (v : Y ⟶ X) (N : Subfunctor X.obj)
     (hN : IsOpenSubspace B S hS N) : AlgebraicSpaces B S hS :=
-  ⟨(N.preimage v.hom).toFunctor, (isOpenSubspace_preimage B S hS v.hom N X.2 Y.2 hN).1⟩
+  ⟨(N.preimage v.hom).toFunctor,
+      (isOpenSubspace_preimage B S hS v.hom N X.property Y.property hN).1⟩
 
 /-- **A blowup restricted over an open subspace**: for an open subspace `N ⊆ A` and a blowup
 `b : A' ⟶ A` in `Z`, the morphism `b⁻¹(N) ⟶ N` is the blowup of `N` in `N ∩ Z`. -/
-theorem isBlowupAlong_fromPreimage {A A' : AlgebraicSpaces B S hS} (N : Subfunctor A.1)
-    (hN : IsOpenSubspace B S hS N) {Z : ClosedSubspaces B S hS A.1} {b : A' ⟶ A}
+theorem isBlowupAlong_fromPreimage {A A' : AlgebraicSpaces B S hS} (N : Subfunctor A.obj)
+    (hN : IsOpenSubspace B S hS N) {Z : ClosedSubspaces B S hS A.obj} {b : A' ⟶ A}
     (hb : IsBlowupAlong B S hS Z b) :
     IsBlowupAlong B S hS
       (preimageClosedSubspace (ObjectProperty.homMk N.ι : (⟨N.toFunctor, hN.1⟩ :
@@ -205,20 +210,21 @@ transform of `f⁻¹(N) ⟶ N` along `b⁻¹(N) ⟶ N` is flat and locally of fi
 the strict transform of `X` along `b` is flat and locally of finite presentation over
 `b⁻¹(N)`. -/
 theorem flatOver_strictTransformSpaceToBlowUp_preimage {A A' X : AlgebraicSpaces B S hS}
-    (f : X ⟶ A) {Z : ClosedSubspaces B S hS A.1} {b : A' ⟶ A} (hb : IsBlowupAlong B S hS Z b)
-    (N : Subfunctor A.1) (hN : IsOpenSubspace B S hS N)
+    (f : X ⟶ A) {Z : ClosedSubspaces B S hS A.obj} {b : A' ⟶ A} (hb : IsBlowupAlong B S hS Z b)
+    (N : Subfunctor A.obj) (hN : IsOpenSubspace B S hS N)
     (h : IsFlat B S hS (strictTransformSpaceToBlowUp B S hS
         (ObjectProperty.homMk (N.fromPreimage f.hom) : openPreimage f N hN ⟶ ⟨N.toFunctor, hN.1⟩)
         (ObjectProperty.homMk (N.fromPreimage b.hom) : openPreimage b N hN ⟶ ⟨N.toFunctor, hN.1⟩)
         ((preimageClosedSubspace (ObjectProperty.homMk N.ι : (⟨N.toFunctor, hN.1⟩ :
-          AlgebraicSpaces B S hS) ⟶ A) Z).1.preimage (N.fromPreimage b.hom))).hom ∧
+          AlgebraicSpaces B S hS) ⟶ A) Z).val.preimage (N.fromPreimage b.hom))).hom ∧
       IsLocallyOfFinitePresentation B S hS (strictTransformSpaceToBlowUp B S hS
         (ObjectProperty.homMk (N.fromPreimage f.hom) : openPreimage f N hN ⟶ ⟨N.toFunctor, hN.1⟩)
         (ObjectProperty.homMk (N.fromPreimage b.hom) : openPreimage b N hN ⟶ ⟨N.toFunctor, hN.1⟩)
         ((preimageClosedSubspace (ObjectProperty.homMk N.ι : (⟨N.toFunctor, hN.1⟩ :
-          AlgebraicSpaces B S hS) ⟶ A) Z).1.preimage (N.fromPreimage b.hom))).hom) :
-    FlatOver (strictTransformSpaceToBlowUp B S hS f b (Z.1.preimage b.hom)) (N.preimage b.hom) := by
-  have hN' := isOpenSubspace_preimage B S hS b.hom N A.2 A'.2 hN
+          AlgebraicSpaces B S hS) ⟶ A) Z).val.preimage (N.fromPreimage b.hom))).hom) :
+    FlatOver (strictTransformSpaceToBlowUp B S hS f b (Z.val.preimage b.hom)) (N.preimage
+        b.hom) := by
+  have hN' := isOpenSubspace_preimage B S hS b.hom N A.property A'.property hN
   let NA : AlgebraicSpaces B S hS := ⟨N.toFunctor, hN.1⟩
   let v : NA ⟶ A := ObjectProperty.homMk N.ι
   let u : openPreimage f N hN ⟶ X := ObjectProperty.homMk (N.preimage f.hom).ι
@@ -227,20 +233,21 @@ theorem flatOver_strictTransformSpaceToBlowUp_preimage {A A' X : AlgebraicSpaces
   let m : openPreimage b N hN ⟶ A' := ObjectProperty.homMk (N.preimage b.hom).ι
   have hv : IsEtale B S hS v.hom := isEtale_of_isOpenImmersion B S hS hN.2
   have hu : IsEtale B S hS u.hom :=
-    isEtale_of_isOpenImmersion B S hS (isOpenSubspace_preimage B S hS f.hom N A.2 X.2 hN).2
+    isEtale_of_isOpenImmersion B S hS (isOpenSubspace_preimage B S hS f.hom N A.property
+        X.property hN).2
   have hU : IsPullback u.hom w.hom f.hom v.hom := (Subfunctor.isPullback_preimage f.hom N).flip
   have hm : m ≫ b = v' ≫ v := ObjectProperty.hom_ext _ (Subfunctor.fromPreimage_ι N b.hom).symm
   obtain ⟨a, -, hsq⟩ := exists_isPullback_strictTransformSpaceToBlowUp_of_isEtale hb f hv hu hU
     (isBlowupAlong_fromPreimage N hN hb) m hm
-  exact (flatOver_iff_of_isPullback hN' (strictTransformSpace B S hS w v' _).2 hsq).2 h
+  exact (flatOver_iff_of_isPullback hN' (strictTransformSpace B S hS w v' _).property hsq).2 h
 
 /-- **A flat chart over an open subspace needs no blowup**: if `f` is flat and locally of finite
 presentation over an open `N`, so is its strict transform along a blowup, over `b⁻¹(N)`. -/
 private theorem flatOver_strictTransformSpaceToBlowUp_preimage_of_flatOver
-    {A A' X : AlgebraicSpaces B S hS} (f : X ⟶ A) {Z : ClosedSubspaces B S hS A.1} {b : A' ⟶ A}
-    (hb : IsBlowupAlong B S hS Z b) {N : Subfunctor A.1} (hN : IsOpenSubspace B S hS N)
+    {A A' X : AlgebraicSpaces B S hS} (f : X ⟶ A) {Z : ClosedSubspaces B S hS A.obj} {b : A' ⟶ A}
+    (hb : IsBlowupAlong B S hS Z b) {N : Subfunctor A.obj} (hN : IsOpenSubspace B S hS N)
     (hfo : FlatOver f N) :
-    FlatOver (strictTransformSpaceToBlowUp B S hS f b (Z.1.preimage b.hom)) (N.preimage b.hom) :=
+    FlatOver (strictTransformSpaceToBlowUp B S hS f b (Z.val.preimage b.hom)) (N.preimage b.hom) :=
   flatOver_strictTransformSpaceToBlowUp_preimage f hb N hN
     (isFlat_strictTransformSpaceToBlowUp_of_isFlat _ hfo.1 hfo.2
       (isBlowupAlong_fromPreimage N hN hb))
@@ -253,11 +260,11 @@ quasi-separated which is flat and locally of finite presentation over `Ω`, ther
 `Ω`-admissible blowup of `Y₁` along which the strict transform of `X` is flat and locally of
 finite presentation. -/
 def FlattensOverBlowups (Y : AlgebraicSpaces B S hS) : Prop :=
-  ∀ ⦃Y₁ : AlgebraicSpaces B S hS⦄ (c : Y₁ ⟶ Y) (Zc : ClosedSubspaces B S hS Y.1),
-    IsFinitePresentation B S hS Zc.1.ι → IsBlowupAlong B S hS Zc c →
-    ∀ (Ω : OpenSubspaces B S hS Y₁.1), IsQuasiCompactSpace B S hS Ω.1.toFunctor →
+  ∀ ⦃Y₁ : AlgebraicSpaces B S hS⦄ (c : Y₁ ⟶ Y) (Zc : ClosedSubspaces B S hS Y.obj),
+    IsFinitePresentation B S hS Zc.val.ι → IsBlowupAlong B S hS Zc c →
+    ∀ (Ω : OpenSubspaces B S hS Y₁.obj), IsQuasiCompactSpace B S hS Ω.val.toFunctor →
     ∀ ⦃X : AlgebraicSpaces B S hS⦄ (f : X ⟶ Y₁), IsFiniteType B S hS f.hom →
-      IsQuasiSeparated B S hS f.hom → FlatOver f Ω.1 → FlattensByBlowup f Ω
+      IsQuasiSeparated B S hS f.hom → FlatOver f Ω.val → FlattensByBlowup f Ω
 
 /-- **Flattening over the open member.** Let `U ⊆ Y` be a quasi-compact open subspace of a
 quasi-compact and quasi-separated `Y` which flattens over its blowups, let `c : Y₁ ⟶ Y` be a blowup
@@ -267,29 +274,30 @@ type and quasi-separated, flat and locally of finite presentation over `Ω`. The
 finite presentation over `b₁⁻¹(c⁻¹U)` and over `b₁⁻¹Ω`. -/
 theorem exists_isBlowupAlong_flatOver_of_flattensOverBlowups_open
     (hZ : B.Contains (⊤_ Scheme.{u})) {Y Y₁ : AlgebraicSpaces B S hS}
-    (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
-    (U : Subfunctor Y.1) (hU : IsOpenSubspace B S hS U)
+    (hYqc : IsQuasiCompactSpace B S hS Y.obj) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.obj)
+    (U : Subfunctor Y.obj) (hU : IsOpenSubspace B S hS U)
     (hUqc : IsQuasiCompactSpace B S hS U.toFunctor)
     (hQU : FlattensOverBlowups (⟨U.toFunctor, hU.1⟩ : AlgebraicSpaces B S hS))
-    {c : Y₁ ⟶ Y} {Zc : ClosedSubspaces B S hS Y.1} (hZcfp : IsFinitePresentation B S hS Zc.1.ι)
-    (hc : IsBlowupAlong B S hS Zc c) (Ω : Subfunctor Y₁.1) (hΩ : IsOpenSubspace B S hS Ω)
+    {c : Y₁ ⟶ Y} {Zc : ClosedSubspaces B S hS Y.obj} (hZcfp : IsFinitePresentation B S hS Zc.val.ι)
+    (hc : IsBlowupAlong B S hS Zc c) (Ω : Subfunctor Y₁.obj) (hΩ : IsOpenSubspace B S hS Ω)
     (hΩqc : IsQuasiCompactSpace B S hS Ω.toFunctor) {X : AlgebraicSpaces B S hS}
     (f : X ⟶ Y₁) (hft : IsFiniteType B S hS f.hom) (hqs : IsQuasiSeparated B S hS f.hom)
     (hfo : FlatOver f Ω) :
-    ∃ (Y₂ : AlgebraicSpaces B S hS) (b₁ : Y₂ ⟶ Y₁) (Z₁ : ClosedSubspaces B S hS Y₁.1),
-      IsFinitePresentation B S hS Z₁.1.ι ∧
-        Disjoint (subspacePointSet B S hS Y₁.1 Ω) (subspacePointSet B S hS Y₁.1 Z₁.1) ∧
+    ∃ (Y₂ : AlgebraicSpaces B S hS) (b₁ : Y₂ ⟶ Y₁) (Z₁ : ClosedSubspaces B S hS Y₁.obj),
+      IsFinitePresentation B S hS Z₁.val.ι ∧
+        Disjoint (subspacePointSet B S hS Y₁.obj Ω) (subspacePointSet B S hS Y₁.obj Z₁.val) ∧
         IsBlowupAlong B S hS Z₁ b₁ ∧
-        FlatOver (strictTransformSpaceToBlowUp B S hS f b₁ (Z₁.1.preimage b₁.hom))
+        FlatOver (strictTransformSpaceToBlowUp B S hS f b₁ (Z₁.val.preimage b₁.hom))
           ((U.preimage c.hom).preimage b₁.hom) ∧
-        FlatOver (strictTransformSpaceToBlowUp B S hS f b₁ (Z₁.1.preimage b₁.hom))
+        FlatOver (strictTransformSpaceToBlowUp B S hS f b₁ (Z₁.val.preimage b₁.hom))
           (Ω.preimage b₁.hom) := by
   obtain ⟨hY₁qc, hY₁qs⟩ :=
     isQuasiCompactSpace_and_isAbsolutelyQuasiSeparated_of_isBlowupAlong hZ hYqc hYqs hZcfp hc
   set U₁ := U.preimage c.hom with hU₁def
-  have hU₁ : IsOpenSubspace B S hS U₁ := isOpenSubspace_preimage B S hS c.hom U Y.2 Y₁.2 hU
+  have hU₁ : IsOpenSubspace B S hS U₁ :=
+    isOpenSubspace_preimage B S hS c.hom U Y.property Y₁.property hU
   have hU₁qc : IsQuasiCompactSpace B S hS U₁.toFunctor :=
-    isQuasiCompactSpace_preimage_toFunctor B S hS hZ Y.2 hYqs Y₁.2 hY₁qc U hUqc c.hom
+    isQuasiCompactSpace_preimage_toFunctor B S hS hZ Y.property hYqs Y₁.property hY₁qc U hUqc c.hom
   let UA : AlgebraicSpaces B S hS := ⟨U.toFunctor, hU.1⟩
   let ιU : UA ⟶ Y := ObjectProperty.homMk U.ι
   let U₁A : AlgebraicSpaces B S hS := ⟨U₁.toFunctor, hU₁.1⟩
@@ -298,26 +306,26 @@ theorem exists_isBlowupAlong_flatOver_of_flattensOverBlowups_open
     isBlowupAlong_fromPreimage U hU hc
   have hZcUfp := isFinitePresentation_preimageClosedSubspace ιU Zc hZcfp
   have hΩU : IsOpenSubspace B S hS (Ω.preimage U₁.ι) :=
-    isOpenSubspace_preimage B S hS U₁.ι Ω Y₁.2 hU₁.1 hΩ
+    isOpenSubspace_preimage B S hS U₁.ι Ω Y₁.property hU₁.1 hΩ
   have hΩUqc : IsQuasiCompactSpace B S hS (Ω.preimage U₁.ι).toFunctor :=
-    isQuasiCompactSpace_preimage_toFunctor B S hS hZ Y₁.2 hY₁qs hU₁.1 hU₁qc Ω hΩqc U₁.ι
+    isQuasiCompactSpace_preimage_toFunctor B S hS hZ Y₁.property hY₁qs hU₁.1 hU₁qc Ω hΩqc U₁.ι
   let fU : openPreimage f U₁ hU₁ ⟶ U₁A := ObjectProperty.homMk (U₁.fromPreimage f.hom)
   let ιXU : openPreimage f U₁ hU₁ ⟶ X := ObjectProperty.homMk (U₁.preimage f.hom).ι
   let ιU₁ : U₁A ⟶ Y₁ := ObjectProperty.homMk U₁.ι
   have hsqXU : IsPullback ιXU.hom fU.hom f.hom ιU₁.hom :=
     (Subfunctor.isPullback_preimage f.hom U₁).flip
   obtain ⟨hftU, hqsU⟩ := isFiniteType_and_isQuasiSeparated_of_isPullback hsqXU.flip
-    (openPreimage f U₁ hU₁).2 X.2 Y₁.2 hU₁.1 hft hqs
+    (openPreimage f U₁ hU₁).property X.property Y₁.property hU₁.1 hft hqs
   have hfoU : FlatOver fU (Ω.preimage U₁.ι) := hfo.baseChange hΩ hsqXU
   obtain ⟨U₂, bU, ZA, hZAfp, hZAdisj, hbU, hstU⟩ :=
     hQU cU (preimageClosedSubspace ιU Zc) hZcUfp hcU ⟨Ω.preimage U₁.ι, hΩU⟩ hΩUqc fU hftU hqsU
       hfoU
   obtain ⟨Z₁, hZ₁c, hZ₁fp, hZ₁disj, hZ₁U⟩ := exists_closedSubspace_extension_disjoint hZ hY₁qc
-    hY₁qs Ω U₁ hΩ hU₁ hΩqc hU₁qc ZA.1 ZA.2 hZAfp hZAdisj
+    hY₁qs Ω U₁ hΩ hU₁ hΩqc hU₁qc ZA.val ZA.property hZAfp hZAdisj
   obtain ⟨Y₂, b₁, hb₁⟩ := exists_isBlowupAlong_of_isFinitePresentation (⟨Z₁, hZ₁c⟩ :
-    ClosedSubspaces B S hS Y₁.1) hZ₁fp
+    ClosedSubspaces B S hS Y₁.obj) hZ₁fp
   refine ⟨Y₂, b₁, ⟨Z₁, hZ₁c⟩, hZ₁fp, hZ₁disj, hb₁, ?_, ?_⟩
-  · have hpre : preimageClosedSubspace ιU₁ (⟨Z₁, hZ₁c⟩ : ClosedSubspaces B S hS Y₁.1) = ZA :=
+  · have hpre : preimageClosedSubspace ιU₁ (⟨Z₁, hZ₁c⟩ : ClosedSubspaces B S hS Y₁.obj) = ZA :=
       Subtype.ext hZ₁U
     have hb' := isBlowupAlong_fromPreimage U₁ hU₁ hb₁
     rw [hpre] at hb'
@@ -337,7 +345,7 @@ theorem mem_of_bot_mem_topology {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     ((isSheaf_iff_isSheaf_of_type _ _).1 hF.isSheaf)
     ((isSheaf_iff_isSheaf_of_type _ _).1 hG.isSheaf)
   refine hle _ ?_
-  show (⊥ : Subfunctor F).sieveOfSection x ∈ BigFppfOver.topology B S hS Y
+  change (⊥ : Subfunctor F).sieveOfSection x ∈ BigFppfOver.topology B S hS Y
   have : (⊥ : Subfunctor F).sieveOfSection x = ⊥ := le_antisymm (fun _ _ h => h) bot_le
   rwa [this]
 
@@ -360,42 +368,46 @@ type and quasi-separated, flat and locally of finite presentation over a quasi-c
 is flat and locally of finite presentation. -/
 theorem exists_isBlowupAlong_isFlat_of_isElementaryDistinguishedSquare
     (hZ : B.Contains (⊤_ Scheme.{u})) {Y₂ V₂ : AlgebraicSpaces B S hS}
-    (hY₂qs : IsAbsolutelyQuasiSeparated B S hS hZ Y₂.1)
-    (U₂ : Subfunctor Y₂.1) (φ₂ : V₂ ⟶ Y₂)
-    (hsq : IsElementaryDistinguishedSquare B S hS Y₂.2 U₂ φ₂.hom)
-    (hV₂qc : IsQuasiCompactSpace B S hS V₂.1)
-    (hV : ∀ (Ω : OpenSubspaces B S hS V₂.1), IsQuasiCompactSpace B S hS Ω.1.toFunctor →
+    (hY₂qs : IsAbsolutelyQuasiSeparated B S hS hZ Y₂.obj)
+    (U₂ : Subfunctor Y₂.obj) (φ₂ : V₂ ⟶ Y₂)
+    (hsq : IsElementaryDistinguishedSquare B S hS Y₂.property U₂ φ₂.hom)
+    (hV₂qc : IsQuasiCompactSpace B S hS V₂.obj)
+    (hV : ∀ (Ω : OpenSubspaces B S hS V₂.obj), IsQuasiCompactSpace B S hS Ω.val.toFunctor →
       ∀ ⦃X : AlgebraicSpaces B S hS⦄ (f : X ⟶ V₂), IsFiniteType B S hS f.hom →
-        IsQuasiSeparated B S hS f.hom → FlatOver f Ω.1 → FlattensByBlowup f Ω)
-    (N : Subfunctor Y₂.1) (hN : IsOpenSubspace B S hS N)
+        IsQuasiSeparated B S hS f.hom → FlatOver f Ω.val → FlattensByBlowup f Ω)
+    (N : Subfunctor Y₂.obj) (hN : IsOpenSubspace B S hS N)
     (hNqc : IsQuasiCompactSpace B S hS N.toFunctor) (hUN : U₂ ≤ N) {X₂ : AlgebraicSpaces B S hS}
     (g₂ : X₂ ⟶ Y₂) (hft : IsFiniteType B S hS g₂.hom) (hqs : IsQuasiSeparated B S hS g₂.hom)
     (hfo : FlatOver g₂ N) :
-    ∃ (Y₃ : AlgebraicSpaces B S hS) (b₂ : Y₃ ⟶ Y₂) (Z' : ClosedSubspaces B S hS Y₂.1),
-      IsFinitePresentation B S hS Z'.1.ι ∧
-        Disjoint (subspacePointSet B S hS Y₂.1 N) (subspacePointSet B S hS Y₂.1 Z'.1) ∧
+    ∃ (Y₃ : AlgebraicSpaces B S hS) (b₂ : Y₃ ⟶ Y₂) (Z' : ClosedSubspaces B S hS Y₂.obj),
+      IsFinitePresentation B S hS Z'.val.ι ∧
+        Disjoint (subspacePointSet B S hS Y₂.obj N) (subspacePointSet B S hS Y₂.obj Z'.val) ∧
         IsBlowupAlong B S hS Z' b₂ ∧
-        IsFlat B S hS (strictTransformSpaceToBlowUp B S hS g₂ b₂ (Z'.1.preimage b₂.hom)).hom ∧
+        IsFlat B S hS (strictTransformSpaceToBlowUp B S hS g₂ b₂ (Z'.val.preimage b₂.hom)).hom ∧
         IsLocallyOfFinitePresentation B S hS
-          (strictTransformSpaceToBlowUp B S hS g₂ b₂ (Z'.1.preimage b₂.hom)).hom := by
+          (strictTransformSpaceToBlowUp B S hS g₂ b₂ (Z'.val.preimage b₂.hom)).hom := by
   have hU₂ : IsOpenSubspace B S hS U₂ := hsq.isOpenSubspace
   have hφ₂ : IsEtale B S hS φ₂.hom := hsq.isEtale
   set ΩV := N.preimage φ₂.hom with hΩVdef
-  have hΩV : IsOpenSubspace B S hS ΩV := isOpenSubspace_preimage B S hS φ₂.hom N Y₂.2 V₂.2 hN
+  have hΩV : IsOpenSubspace B S hS ΩV :=
+    isOpenSubspace_preimage B S hS φ₂.hom N Y₂.property V₂.property hN
   have hΩVqc : IsQuasiCompactSpace B S hS ΩV.toFunctor :=
-    isQuasiCompactSpace_preimage_toFunctor B S hS hZ Y₂.2 hY₂qs V₂.2 hV₂qc N hNqc φ₂.hom
+    isQuasiCompactSpace_preimage_toFunctor B S hS hZ Y₂.property hY₂qs V₂.property hV₂qc N hNqc
+      φ₂.hom
   let XV : AlgebraicSpaces B S hS :=
-    ⟨pullback g₂.hom φ₂.hom, isAlgebraicSpace_pullback B S hS g₂.hom φ₂.hom X₂.2 V₂.2 Y₂.2⟩
+    ⟨pullback g₂.hom φ₂.hom,
+        isAlgebraicSpace_pullback B S hS g₂.hom φ₂.hom X₂.property V₂.property Y₂.property⟩
   let uV : XV ⟶ X₂ := ObjectProperty.homMk (pullback.fst g₂.hom φ₂.hom)
   let fV : XV ⟶ V₂ := ObjectProperty.homMk (pullback.snd g₂.hom φ₂.hom)
   have hsqV : IsPullback uV.hom fV.hom g₂.hom φ₂.hom := IsPullback.of_hasPullback g₂.hom φ₂.hom
-  obtain ⟨hftV, hqsV⟩ := isFiniteType_and_isQuasiSeparated_of_isPullback hsqV.flip XV.2 X₂.2
-    Y₂.2 V₂.2 hft hqs
+  obtain ⟨hftV, hqsV⟩ := isFiniteType_and_isQuasiSeparated_of_isPullback hsqV.flip XV.property
+    X₂.property
+    Y₂.property V₂.property hft hqs
   have hfoV : FlatOver fV ΩV := hfo.baseChange hN hsqV
   obtain ⟨V₃, bV, ZB, hZBfp, hZBdisj, hbV, hstV⟩ := hV ⟨ΩV, hΩV⟩ hΩVqc fV hftV hqsV hfoV
-  have hUΩ : subspacePointSet B S hS V₂.1 (U₂.preimage φ₂.hom) ⊆
-      subspacePointSet B S hS V₂.1 ΩV := by
-    show Set.range (pointsMap B S hS _ (U₂.preimage φ₂.hom).ι) ⊆
+  have hUΩ : subspacePointSet B S hS V₂.obj (U₂.preimage φ₂.hom) ⊆
+      subspacePointSet B S hS V₂.obj ΩV := by
+    change Set.range (pointsMap B S hS _ (U₂.preimage φ₂.hom).ι) ⊆
       Set.range (pointsMap B S hS _ (N.preimage φ₂.hom).ι)
     rw [range_pointsMap_preimage_ι, range_pointsMap_preimage_ι]
     refine Set.preimage_mono ?_
@@ -411,75 +423,80 @@ theorem exists_isBlowupAlong_isFlat_of_isElementaryDistinguishedSquare
       isQuasiCompact_of_isClosedImmersion' B S hS hT₀c.2,
       isQuasiSeparated_of_mono B S hS _ inferInstance⟩
   have hcompat : ∀ (Y : BigFppfOver B S hS) (a : U₂.toFunctor.obj (Opposite.op Y))
-      (v : V₂.1.obj (Opposite.op Y)), U₂.ι.app (Opposite.op Y) a = φ₂.hom.app (Opposite.op Y) v →
-      (a ∈ T₀.obj (Opposite.op Y) ↔ v ∈ ZB.1.obj (Opposite.op Y)) := by
+      (v : V₂.obj.obj (Opposite.op Y)), U₂.ι.app (Opposite.op Y) a = φ₂.hom.app (Opposite.op Y) v →
+      (a ∈ T₀.obj (Opposite.op Y) ↔ v ∈ ZB.val.obj (Opposite.op Y)) := by
     intro Y a v hav
-    refine ⟨fun ha => mem_of_bot_mem_topology V₂.2 ZB.2.1 v
+    refine ⟨fun ha => mem_of_bot_mem_topology V₂.property ZB.property.1 v
       (bot_mem_topology_of_mem_sheafify_bot ha), fun hv => ?_⟩
-    set K : Subfunctor ZB.1.toFunctor := (U₂.preimage φ₂.hom).preimage ZB.1.ι with hKdef
-    have hKo : IsOpenSubspace B S hS K := isOpenSubspace_preimage B S hS ZB.1.ι _ V₂.2 ZB.2.1
-      (isOpenSubspace_preimage B S hS φ₂.hom U₂ Y₂.2 V₂.2 hU₂)
+    set K : Subfunctor ZB.val.toFunctor := (U₂.preimage φ₂.hom).preimage ZB.val.ι with hKdef
+    have hKo : IsOpenSubspace B S hS K := isOpenSubspace_preimage B S hS ZB.val.ι _ V₂.property
+      ZB.property.1
+      (isOpenSubspace_preimage B S hS φ₂.hom U₂ Y₂.property V₂.property hU₂)
     have hKpts : Set.range (pointsMap B S hS K.toFunctor K.ι) = ∅ := by
       refine Set.eq_empty_iff_forall_notMem.2 ?_
       rintro _ ⟨k, rfl⟩
-      have h1 : pointsMap B S hS _ (K.ι ≫ ZB.1.ι) k ∈ subspacePointSet B S hS V₂.1 ZB.1 := by
+      have h1 : pointsMap B S hS _ (K.ι ≫ ZB.val.ι) k ∈ subspacePointSet B S hS V₂.obj ZB.val := by
         rw [pointsMap_comp_apply]; exact ⟨_, rfl⟩
-      have h2 : pointsMap B S hS _ (K.ι ≫ ZB.1.ι) k ∈
-          subspacePointSet B S hS V₂.1 (U₂.preimage φ₂.hom) := by
+      have h2 : pointsMap B S hS _ (K.ι ≫ ZB.val.ι) k ∈
+          subspacePointSet B S hS V₂.obj (U₂.preimage φ₂.hom) := by
         rw [← Subfunctor.fromPreimage_ι, pointsMap_comp_apply]; exact ⟨_, rfl⟩
       exact Set.disjoint_left.1 hZBdisj (hUΩ h2) h1
-    have hKeq := eq_sheafify_bot_of_range_pointsMap_ι_eq_empty B S hS ZB.1.toFunctor ZB.2.1
+    have hKeq := eq_sheafify_bot_of_range_pointsMap_ι_eq_empty B S hS ZB.val.toFunctor ZB.property.1
       hKo hKpts
-    have hvK : (⟨v, hv⟩ : ZB.1.toFunctor.obj (Opposite.op Y)) ∈ K.obj (Opposite.op Y) := by
-      show φ₂.hom.app (Opposite.op Y) v ∈ U₂.obj (Opposite.op Y)
+    have hvK : (⟨v, hv⟩ : ZB.val.toFunctor.obj (Opposite.op Y)) ∈ K.obj (Opposite.op Y) := by
+      change φ₂.hom.app (Opposite.op Y) v ∈ U₂.obj (Opposite.op Y)
       rw [← hav]
-      exact a.2
+      exact a.property
     rw [hKeq] at hvK
     exact mem_of_bot_mem_topology hU₂.1 hT₀c.1 a (bot_mem_topology_of_mem_sheafify_bot hvK)
-  set Z' := squareGlue B S hS U₂ φ₂.hom T₀ ZB.1 with hZ'def
-  have hZ'c : IsClosedSubspace B S hS Z' := isClosedSubspace_squareGlue Y₂.2 hsq hT₀c ZB.2 hcompat
+  set Z' := squareGlue B S hS U₂ φ₂.hom T₀ ZB.val with hZ'def
+  have hZ'c : IsClosedSubspace B S hS Z' :=
+    isClosedSubspace_squareGlue Y₂.property hsq hT₀c ZB.property hcompat
   have hZ'fp : IsFinitePresentation B S hS Z'.ι :=
-    isFinitePresentation_squareGlue Y₂.2 hsq hT₀c ZB.2 hcompat hT₀fp hZBfp
-  have hZ'V : Z'.preimage φ₂.hom = ZB.1 := preimage_squareGlue Y₂.2 hsq ZB.2 hcompat
-  have hZ'U : Z'.preimage U₂.ι = T₀ := preimage_ι_squareGlue Y₂.2 hsq ZB.2 hcompat
-  have hZ'disj : Disjoint (subspacePointSet B S hS Y₂.1 N) (subspacePointSet B S hS Y₂.1 Z') := by
+    isFinitePresentation_squareGlue Y₂.property hsq hT₀c ZB.property hcompat hT₀fp hZBfp
+  have hZ'V : Z'.preimage φ₂.hom = ZB.val := preimage_squareGlue Y₂.property hsq ZB.property hcompat
+  have hZ'U : Z'.preimage U₂.ι = T₀ := preimage_ι_squareGlue Y₂.property hsq ZB.property hcompat
+  have hZ'disj : Disjoint (subspacePointSet B S hS Y₂.obj N) (subspacePointSet B S hS Y₂.obj
+      Z') := by
     refine Set.disjoint_left.2 ?_
     rintro y hyN ⟨z, rfl⟩
-    rcases points_covered_by_open_or_etale B S hS Y₂.2 U₂ φ₂.hom hsq
+    rcases points_covered_by_open_or_etale B S hS Y₂.property U₂ φ₂.hom hsq
         (pointsMap B S hS _ Z'.ι z) with ⟨t, ht⟩ | ⟨v, hv⟩
     · have : t ∈ Set.range
           (pointsMap B S hS (Z'.preimage U₂.ι).toFunctor (Z'.preimage U₂.ι).ι) := by
         rw [range_pointsMap_preimage_ι, Set.mem_preimage, ht]; exact ⟨z, rfl⟩
       rwa [hZ'U, range_pointsMap_ι_sheafify_bot] at this
-    · have hvZ : v ∈ subspacePointSet B S hS V₂.1 ZB.1 := by
-        show v ∈ Set.range (pointsMap B S hS ZB.1.toFunctor ZB.1.ι)
+    · have hvZ : v ∈ subspacePointSet B S hS V₂.obj ZB.val := by
+        change v ∈ Set.range (pointsMap B S hS ZB.val.toFunctor ZB.val.ι)
         rw [← hZ'V, range_pointsMap_preimage_ι, Set.mem_preimage, hv]; exact ⟨z, rfl⟩
-      have hvN : v ∈ subspacePointSet B S hS V₂.1 ΩV := by
-        show v ∈ Set.range (pointsMap B S hS (N.preimage φ₂.hom).toFunctor _)
+      have hvN : v ∈ subspacePointSet B S hS V₂.obj ΩV := by
+        change v ∈ Set.range (pointsMap B S hS (N.preimage φ₂.hom).toFunctor _)
         rw [range_pointsMap_preimage_ι, Set.mem_preimage, hv]; exact hyN
       exact Set.disjoint_left.1 hZBdisj hvN hvZ
   obtain ⟨Y₃, b₂, hb₂⟩ := exists_isBlowupAlong_of_isFinitePresentation (⟨Z', hZ'c⟩ :
-    ClosedSubspaces B S hS Y₂.1) hZ'fp
+    ClosedSubspaces B S hS Y₂.obj) hZ'fp
   refine ⟨Y₃, b₂, ⟨Z', hZ'c⟩, hZ'fp, hZ'disj, hb₂, ?_⟩
-  have hsq₃ := isElementaryDistinguishedSquare_preimage B S hS Y₂.2 Y₃.2 U₂ φ₂.hom hsq b₂.hom
-  have hcov := isFppfCovering_elementaryDistinguishedSquare B S hS Y₃.2 _ _ hsq₃
+  have hsq₃ :=
+    isElementaryDistinguishedSquare_preimage B S hS Y₂.property Y₃.property U₂ φ₂.hom hsq b₂.hom
+  have hcov := isFppfCovering_elementaryDistinguishedSquare B S hS Y₃.property _ _ hsq₃
   refine isFlat_and_isLocallyOfFinitePresentation_of_boolCovering _ _ _ hcov ?_
   rintro (_ | _)
   · have hfoU := hfo.mono hN hU₂ hUN
     have hFO := flatOver_strictTransformSpaceToBlowUp_preimage_of_flatOver g₂ hb₂ hU₂ hfoU
-    have hP := (strictTransformSpace B S hS g₂ b₂ (Z'.preimage b₂.hom)).2
-    have hU₃ := isOpenSubspace_preimage B S hS b₂.hom U₂ Y₂.2 Y₃.2 hU₂
-    exact ⟨_, (isOpenSubspace_preimage B S hS _ (U₂.preimage b₂.hom) Y₃.2 hP hU₃).1, _, _,
+    have hP := (strictTransformSpace B S hS g₂ b₂ (Z'.preimage b₂.hom)).property
+    have hU₃ := isOpenSubspace_preimage B S hS b₂.hom U₂ Y₂.property Y₃.property hU₂
+    exact ⟨_, (isOpenSubspace_preimage B S hS _ (U₂.preimage b₂.hom) Y₃.property hP hU₃).1, _, _,
       (Subfunctor.isPullback_preimage _ (U₂.preimage b₂.hom)).flip, hFO⟩
   · let V₃' : AlgebraicSpaces B S hS :=
-      ⟨pullback φ₂.hom b₂.hom, isAlgebraicSpace_pullback B S hS φ₂.hom b₂.hom V₂.2 Y₃.2 Y₂.2⟩
+      ⟨pullback φ₂.hom b₂.hom,
+          isAlgebraicSpace_pullback B S hS φ₂.hom b₂.hom V₂.property Y₃.property Y₂.property⟩
     let v' : V₃' ⟶ V₂ := ObjectProperty.homMk (pullback.fst φ₂.hom b₂.hom)
     let m : V₃' ⟶ Y₃ := ObjectProperty.homMk (pullback.snd φ₂.hom b₂.hom)
     have hsqm : IsPullback v' m φ₂ b₂ :=
       isPullback_of_isPullback_hom (IsPullback.of_hasPullback φ₂.hom b₂.hom)
     have hv' := isBlowupAlong_preimage_of_isPullback_of_isFlat (isFlat_of_isEtale B S hS hφ₂)
       hb₂ hsqm
-    have hpre : preimageClosedSubspace φ₂ (⟨Z', hZ'c⟩ : ClosedSubspaces B S hS Y₂.1) = ZB :=
+    have hpre : preimageClosedSubspace φ₂ (⟨Z', hZ'c⟩ : ClosedSubspaces B S hS Y₂.obj) = ZB :=
       Subtype.ext hZ'V
     have hu : IsEtale B S hS uV.hom :=
       isEtale_of_isPullback B S hS fV uV φ₂ g₂ (isPullback_of_isPullback_hom hsqV.flip) hφ₂
@@ -487,7 +504,7 @@ theorem exists_isBlowupAlong_isFlat_of_isElementaryDistinguishedSquare
       hsqm.w.symm
     rw [hpre] at hv' hex
     obtain ⟨a, -, hsqa⟩ := hex
-    exact ⟨_, (strictTransformSpace B S hS fV v' _).2, a, _, hsqa,
+    exact ⟨_, (strictTransformSpace B S hS fV v' _).property, a, _, hsqa,
       isFlat_strictTransformSpaceToBlowUp_of_isBlowupAlong hbV hv' fV hstV⟩
 
 /-! ### Composite blowups, and the induction -/
@@ -497,42 +514,43 @@ transform of the strict transform is flat and locally of finite presentation ove
 blowup, so is the strict transform along the composite, for the composite centre of
 Stacks 0860. -/
 theorem isFlat_strictTransformSpaceToBlowUp_comp {A A' A'' X : AlgebraicSpaces B S hS}
-    (f : X ⟶ A) {b : A' ⟶ A} {c : A'' ⟶ A'} {Z : ClosedSubspaces B S hS A.1}
-    {Z' : ClosedSubspaces B S hS A'.1} {Y : ClosedSubspaces B S hS A.1}
+    (f : X ⟶ A) {b : A' ⟶ A} {c : A'' ⟶ A'} {Z : ClosedSubspaces B S hS A.obj}
+    {Z' : ClosedSubspaces B S hS A'.obj} {Y : ClosedSubspaces B S hS A.obj}
     (hb : IsBlowupAlong B S hS Z b) (hc : IsBlowupAlong B S hS Z' c)
     (hY : IsCompositeCentre B S hS b Z Z' Y) (hd : IsBlowupAlong B S hS Y (c ≫ b))
     (h : IsFlat B S hS (strictTransformSpaceToBlowUp B S hS
-        (strictTransformSpaceToBlowUp B S hS f b (Z.1.preimage b.hom)) c
-          (Z'.1.preimage c.hom)).hom ∧
+        (strictTransformSpaceToBlowUp B S hS f b (Z.val.preimage b.hom)) c
+          (Z'.val.preimage c.hom)).hom ∧
       IsLocallyOfFinitePresentation B S hS (strictTransformSpaceToBlowUp B S hS
-        (strictTransformSpaceToBlowUp B S hS f b (Z.1.preimage b.hom)) c
-          (Z'.1.preimage c.hom)).hom) :
-    IsFlat B S hS (strictTransformSpaceToBlowUp B S hS f (c ≫ b) (Y.1.preimage (c ≫ b).hom)).hom ∧
+        (strictTransformSpaceToBlowUp B S hS f b (Z.val.preimage b.hom)) c
+          (Z'.val.preimage c.hom)).hom) :
+    IsFlat B S hS (strictTransformSpaceToBlowUp B S hS f (c ≫ b) (Y.val.preimage (c ≫ b).hom)).hom ∧
       IsLocallyOfFinitePresentation B S hS
-        (strictTransformSpaceToBlowUp B S hS f (c ≫ b) (Y.1.preimage (c ≫ b).hom)).hom := by
+        (strictTransformSpaceToBlowUp B S hS f (c ≫ b) (Y.val.preimage (c ≫ b).hom)).hom := by
   obtain ⟨j, hj⟩ := exists_iteratedStrictTransformSpace_iso B S hS f b c Z Z' Y hb hc hY hd
   have he : j.inv ≫ strictTransformSpaceToBlowUp B S hS
-      (strictTransformSpaceToBlowUp B S hS f b (Z.1.preimage b.hom)) c (Z'.1.preimage c.hom) =
-      strictTransformSpaceToBlowUp B S hS f (c ≫ b) (Y.1.preimage (c ≫ b).hom) := by
+      (strictTransformSpaceToBlowUp B S hS f b (Z.val.preimage b.hom)) c (Z'.val.preimage c.hom) =
+      strictTransformSpaceToBlowUp B S hS f (c ≫ b) (Y.val.preimage (c ≫ b).hom) := by
     rw [Iso.inv_comp_eq]
-    show _ = j.hom ≫ (strictTransformSpaceι B S hS f (c ≫ b) (Y.1.preimage (c ≫ b).hom) ≫
+    change _ = j.hom ≫ (strictTransformSpaceι B S hS f (c ≫ b) (Y.val.preimage (c ≫ b).hom) ≫
       strictTransformPullbackToBlowUp B S hS f (c ≫ b))
     rw [← Category.assoc, hj, Category.assoc, iteratedStrictTransformSpaceMap_toBlowUp]
   rw [← he]
-  have hP := (strictTransformSpace B S hS f (c ≫ b) (Y.1.preimage (c ≫ b).hom)).2
+  have hP := (strictTransformSpace B S hS f (c ≫ b) (Y.val.preimage (c ≫ b).hom)).property
   have hP' := (strictTransformSpace B S hS
-    (strictTransformSpaceToBlowUp B S hS f b (Z.1.preimage b.hom)) c (Z'.1.preimage c.hom)).2
+    (strictTransformSpaceToBlowUp B S hS f b (Z.val.preimage b.hom)) c
+        (Z'.val.preimage c.hom)).property
   have hι := isEtale_of_isIso B S hS j.inv.hom
-  exact isFlat_and_isLocallyOfFinitePresentation_comp_of_isEtale hP hP' A''.2 hι h
+  exact isFlat_and_isLocallyOfFinitePresentation_comp_of_isEtale hP hP' A''.property hι h
 
 /-- **Flattening over the members of a square**: a quasi-compact and quasi-separated algebraic
 space `Y` with an elementary distinguished square `(U ⊆ Y, φ : V ⟶ Y)`, `U` quasi-compact and
 `V` affine, flattens over its blowups as soon as `U` and `V` do. -/
 theorem flattensOverBlowups_of_isElementaryDistinguishedSquare (hZ : B.Contains (⊤_ Scheme.{u}))
-    {Y V : AlgebraicSpaces B S hS} (hYqc : IsQuasiCompactSpace B S hS Y.1)
-    (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1) (U : Subfunctor Y.1) (φ : V ⟶ Y)
-    (hsq : IsElementaryDistinguishedSquare B S hS Y.2 U φ.hom)
-    (hUqc : IsQuasiCompactSpace B S hS U.toFunctor) (hVaff : IsAffineSpace B S hS V.1)
+    {Y V : AlgebraicSpaces B S hS} (hYqc : IsQuasiCompactSpace B S hS Y.obj)
+    (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.obj) (U : Subfunctor Y.obj) (φ : V ⟶ Y)
+    (hsq : IsElementaryDistinguishedSquare B S hS Y.property U φ.hom)
+    (hUqc : IsQuasiCompactSpace B S hS U.toFunctor) (hVaff : IsAffineSpace B S hS V.obj)
     (hQU : FlattensOverBlowups (⟨U.toFunctor, hsq.isOpenSubspace.1⟩ : AlgebraicSpaces B S hS))
     (hQV : FlattensOverBlowups V) : FlattensOverBlowups Y := by
   let : HasSheafify (BigFppfOver.topology B S hS) (Type u) :=
@@ -543,20 +561,22 @@ theorem flattensOverBlowups_of_isElementaryDistinguishedSquare (hZ : B.Contains 
     isQuasiCompactSpace_and_isAbsolutelyQuasiSeparated_of_isBlowupAlong hZ hYqc hYqs hZcfp hc
   obtain ⟨Y₂, b₁, Z₁, hZ₁fp, hZ₁disj, hb₁, hFOU, hFOΩ⟩ :=
     exists_isBlowupAlong_flatOver_of_flattensOverBlowups_open hZ hYqc hYqs U hU hUqc hQU hZcfp
-      hc Ω.1 Ω.2 hΩqc f hft hqs hfo
+      hc Ω.val Ω.property hΩqc f hft hqs hfo
   obtain ⟨hY₂qc, hY₂qs⟩ :=
     isQuasiCompactSpace_and_isAbsolutelyQuasiSeparated_of_isBlowupAlong hZ hY₁qc hY₁qs hZ₁fp hb₁
-  set g₂ := strictTransformSpaceToBlowUp B S hS f b₁ (Z₁.1.preimage b₁.hom) with hg₂
+  set g₂ := strictTransformSpaceToBlowUp B S hS f b₁ (Z₁.val.preimage b₁.hom) with hg₂
   obtain ⟨hft₂, hqs₂⟩ := isFiniteType_and_isQuasiSeparated_strictTransformSpaceToBlowUp f b₁
-    (Z₁.1.preimage b₁.hom) hft hqs
+    (Z₁.val.preimage b₁.hom) hft hqs
   obtain ⟨Zc₂, hZc₂fp, -, hbc⟩ :=
     exists_isCompositeCentre_isBlowupAlong_of_isQuasiCompactSpace hZ hYqc hYqs hc hZcfp hb₁ hZ₁fp
   set U₂ := (U.preimage c.hom).preimage b₁.hom with hU₂def
   have hU₂eq : U.preimage (b₁ ≫ c).hom = U₂ := Subfunctor.preimage_comp U b₁.hom c.hom
-  have hsq₂ := isElementaryDistinguishedSquare_preimage B S hS Y.2 Y₂.2 U φ.hom hsq (b₁ ≫ c).hom
+  have hsq₂ :=
+    isElementaryDistinguishedSquare_preimage B S hS Y.property Y₂.property U φ.hom hsq (b₁ ≫ c).hom
   rw [hU₂eq] at hsq₂
   let V₂ : AlgebraicSpaces B S hS :=
-    ⟨pullback φ.hom (b₁ ≫ c).hom, isAlgebraicSpace_pullback B S hS φ.hom (b₁ ≫ c).hom V.2 Y₂.2 Y.2⟩
+    ⟨pullback φ.hom (b₁ ≫ c).hom,
+        isAlgebraicSpace_pullback B S hS φ.hom (b₁ ≫ c).hom V.property Y₂.property Y.property⟩
   let φ₂ : V₂ ⟶ Y₂ := ObjectProperty.homMk (pullback.snd φ.hom (b₁ ≫ c).hom)
   let cV : V₂ ⟶ V := ObjectProperty.homMk (pullback.fst φ.hom (b₁ ≫ c).hom)
   have hsqV : IsPullback cV φ₂ φ (b₁ ≫ c) :=
@@ -564,21 +584,23 @@ theorem flattensOverBlowups_of_isElementaryDistinguishedSquare (hZ : B.Contains 
   have hcV : IsBlowupAlong B S hS (preimageClosedSubspace φ Zc₂) cV :=
     isBlowupAlong_preimage_of_isPullback_of_isFlat (isFlat_of_isEtale B S hS hsq.isEtale) hbc hsqV
   have hZcVfp := isFinitePresentation_preimageClosedSubspace φ Zc₂ hZc₂fp
-  have hV₂qc : IsQuasiCompactSpace B S hS V₂.1 :=
+  have hV₂qc : IsQuasiCompactSpace B S hS V₂.obj :=
     (isQuasiCompactSpace_and_isAbsolutelyQuasiSeparated_of_isBlowupAlong hZ
       hVaff.isQuasiCompactSpace (isAbsolutelyQuasiSeparated_of_isAffineSpace B S hS hZ hVaff)
       hZcVfp hcV).1
-  have hΩ₂ : IsOpenSubspace B S hS (Ω.1.preimage b₁.hom) :=
-    isOpenSubspace_preimage B S hS b₁.hom Ω.1 Y₁.2 Y₂.2 Ω.2
-  have hΩ₂qc : IsQuasiCompactSpace B S hS (Ω.1.preimage b₁.hom).toFunctor :=
-    isQuasiCompactSpace_preimage_toFunctor B S hS hZ Y₁.2 hY₁qs Y₂.2 hY₂qc Ω.1 hΩqc b₁.hom
+  have hΩ₂ : IsOpenSubspace B S hS (Ω.val.preimage b₁.hom) :=
+    isOpenSubspace_preimage B S hS b₁.hom Ω.val Y₁.property Y₂.property Ω.property
+  have hΩ₂qc : IsQuasiCompactSpace B S hS (Ω.val.preimage b₁.hom).toFunctor :=
+    isQuasiCompactSpace_preimage_toFunctor B S hS hZ Y₁.property hY₁qs Y₂.property hY₂qc Ω.val hΩqc
+      b₁.hom
   have hU₂ : IsOpenSubspace B S hS U₂ := hsq₂.isOpenSubspace
   have hU₂qc : IsQuasiCompactSpace B S hS U₂.toFunctor := by
     rw [← hU₂eq]
-    exact isQuasiCompactSpace_preimage_toFunctor B S hS hZ Y.2 hYqs Y₂.2 hY₂qc U hUqc _
-  obtain ⟨N, hN, hle₁, hle₂, hNpts⟩ := exists_openSubspace_range_eq_union B S hS Y₂.2 hΩ₂ hU₂
+    exact isQuasiCompactSpace_preimage_toFunctor B S hS hZ Y.property hYqs Y₂.property hY₂qc U
+      hUqc _
+  obtain ⟨N, hN, hle₁, hle₂, hNpts⟩ := exists_openSubspace_range_eq_union B S hS Y₂.property hΩ₂ hU₂
   have hNqc : IsQuasiCompactSpace B S hS N.toFunctor := by
-    refine isQuasiCompactSpace_of_isCompact_range B S hS Y₂.2 hN ?_
+    refine isQuasiCompactSpace_of_isCompact_range B S hS Y₂.property hN ?_
     rw [hNpts]
     exact (isCompact_range_of_isQuasiCompactSpace B S hS hΩ₂ hΩ₂qc).union
       (isCompact_range_of_isQuasiCompactSpace B S hS hU₂ hU₂qc)
@@ -593,15 +615,15 @@ theorem flattensOverBlowups_of_isElementaryDistinguishedSquare (hZ : B.Contains 
   refine ⟨Y₃, b₂ ≫ b₁, Y'', hY''fp, ?_, hbb,
     isFlat_strictTransformSpaceToBlowUp_comp f hb₁ hb₂ hY'' hbb hfl⟩
   refine Set.disjoint_left.2 fun x hxΩ hxY => ?_
-  change x ∈ Set.range (pointsMap B S hS Y''.1.toFunctor Y''.1.ι) at hxY
+  change x ∈ Set.range (pointsMap B S hS Y''.val.toFunctor Y''.val.ι) at hxY
   rw [hY''] at hxY
   rcases hxY with hx | ⟨z, hz, rfl⟩
   · exact Set.disjoint_left.1 hZ₁disj hxΩ hx
-  · have hzΩ : z ∈ subspacePointSet B S hS Y₂.1 (Ω.1.preimage b₁.hom) := by
-      show z ∈ Set.range (pointsMap B S hS _ (Ω.1.preimage b₁.hom).ι)
+  · have hzΩ : z ∈ subspacePointSet B S hS Y₂.obj (Ω.val.preimage b₁.hom) := by
+      change z ∈ Set.range (pointsMap B S hS _ (Ω.val.preimage b₁.hom).ι)
       rwa [range_pointsMap_preimage_ι]
-    have hzN : z ∈ subspacePointSet B S hS Y₂.1 N := by
-      show z ∈ Set.range (pointsMap B S hS N.toFunctor N.ι)
+    have hzN : z ∈ subspacePointSet B S hS Y₂.obj N := by
+      change z ∈ Set.range (pointsMap B S hS N.toFunctor N.ι)
       rw [hNpts]
       exact Or.inl hzΩ
     exact Set.disjoint_left.1 hZ'disj hzN hz
@@ -609,17 +631,17 @@ theorem flattensOverBlowups_of_isElementaryDistinguishedSquare (hZ : B.Contains 
 /-- **Every quasi-compact and quasi-separated algebraic space flattens over its blowups**, as
 soon as the affine ones do. -/
 theorem flattensOverBlowups_of_isQuasiCompactSpace (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hbase : ∀ V : AlgebraicSpaces B S hS, IsAffineSpace B S hS V.1 → FlattensOverBlowups V)
-    (Y : AlgebraicSpaces B S hS) (hYqc : IsQuasiCompactSpace B S hS Y.1)
-    (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1) : FlattensOverBlowups Y := by
+    (hbase : ∀ V : AlgebraicSpaces B S hS, IsAffineSpace B S hS V.obj → FlattensOverBlowups V)
+    (Y : AlgebraicSpaces B S hS) (hYqc : IsQuasiCompactSpace B S hS Y.obj)
+    (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.obj) : FlattensOverBlowups Y := by
   exact qcqs_induction_on_self B S hS hZ Y hYqc hYqs
     (fun W _ => ∀ hW : IsAlgebraicSpace B S hS W,
       FlattensOverBlowups (⟨W, hW⟩ : AlgebraicSpaces B S hS))
     (fun V hV hW => hbase ⟨_, hW⟩ hV)
     (fun W V U f _ hsq hWqc hWqs hUqc hVaff hPU hPV _ hW =>
-      flattensOverBlowups_of_isElementaryDistinguishedSquare hZ (Y := ⟨W.1.left.1, hW⟩)
-        (V := ⟨V.1.left.1, hsq.isAlgebraicSpace⟩) hWqc hWqs U (ObjectProperty.homMk f) hsq hUqc
-        hVaff (hPU hsq.isOpenSubspace.1) (hPV hsq.isAlgebraicSpace)) Y.2
+      flattensOverBlowups_of_isElementaryDistinguishedSquare hZ (Y := ⟨W.obj.left.obj, hW⟩)
+        (V := ⟨V.obj.left.obj, hsq.isAlgebraicSpace⟩) hWqc hWqs U (ObjectProperty.homMk f) hsq hUqc
+        hVaff (hPU hsq.isOpenSubspace.1) (hPV hsq.isAlgebraicSpace)) Y.property
 
 end AlgebraicGeometry.Space
 

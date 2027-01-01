@@ -184,7 +184,7 @@ theorem relativeBaseChangeRestriction_augmentation {U V : Cᵒᵖ} (k : U ⟶ V)
       max u v w} (sectionsRestrictionSquare J h k) n r
     have h₄ := CommAlgCat.canonicalBaseChangeMap_augmentation_apply
       (CommAlgCat.overBase (sectionsTowerHom J g h U)) n r
-    show ((CommAlgCat.relativeBaseChange (sectionsTowerHom J g h V)).hom.app n).hom.toRingHom
+    change ((CommAlgCat.relativeBaseChange (sectionsTowerHom J g h V)).hom.app n).hom.toRingHom
         ((relativeBaseChangeRestriction J g h k n).hom
           (CommAlgCat.canonicalBaseChangeMap _ _ n r)) =
       (D.obj.map k).hom (((CommAlgCat.relativeBaseChange (sectionsTowerHom J g h U)).hom.app
@@ -193,7 +193,7 @@ theorem relativeBaseChangeRestriction_augmentation {U V : Cᵒᵖ} (k : U ⟶ V)
     exact h₂.trans (h₃.trans (congrArg (D.obj.map k).hom h₄.symm))
   · refine CommRingCat.hom_ext (RingHom.ext fun b => ?_)
     have h₁ := relativeBaseChangeRestriction_algebraMap J g h k n b
-    show ((CommAlgCat.relativeBaseChange (sectionsTowerHom J g h V)).hom.app n).hom.toRingHom
+    change ((CommAlgCat.relativeBaseChange (sectionsTowerHom J g h V)).hom.app n).hom.toRingHom
         ((relativeBaseChangeRestriction J g h k n).hom (algebraMap _ _ b)) =
       (D.obj.map k).hom (((CommAlgCat.relativeBaseChange (sectionsTowerHom J g h U)).hom.app
         n).hom.toRingHom (algebraMap _ _ b))
@@ -215,7 +215,7 @@ theorem relativeBaseChangeRestriction_naturality {U V : Cᵒᵖ} (k : U ⟶ V)
           m).hom.toRingHom := by
   refine (CommAlgCat.relativeBaseChange_isPushout (sectionsTowerHom J g h U) i).hom_ext ?_ ?_
   · refine CommRingCat.hom_ext (RingHom.ext fun r => ?_)
-    show (relativeBaseChangeRestriction J g h k j).hom
+    change (relativeBaseChangeRestriction J g h k j).hom
         ((CommAlgCat.relativeBaseChange (sectionsTowerHom J g h U)).left.map m
           (CommAlgCat.canonicalBaseChangeMap _ _ i r)) =
       (CommAlgCat.relativeBaseChange (sectionsTowerHom J g h V)).left.map m
@@ -233,7 +233,7 @@ theorem relativeBaseChangeRestriction_naturality {U V : Cᵒᵖ} (k : U ⟶ V)
             (congrArg ((CommAlgCat.relativeBaseChange (sectionsTowerHom J g h V)).left.map m)
               (relativeBaseChangeRestriction_canonicalBaseChangeMap J g h k i r).symm))))
   · refine CommRingCat.hom_ext (RingHom.ext fun b => ?_)
-    show (relativeBaseChangeRestriction J g h k j).hom
+    change (relativeBaseChangeRestriction J g h k j).hom
         ((CommAlgCat.relativeBaseChange (sectionsTowerHom J g h U)).left.map m
           (algebraMap _ _ b)) =
       (CommAlgCat.relativeBaseChange (sectionsTowerHom J g h V)).left.map m
@@ -275,7 +275,7 @@ theorem relativeBaseChangeRestriction_comp {U V W : Cᵒᵖ} (k : U ⟶ V) (k' :
         _ _ n) r)
   · refine CommRingCat.hom_ext (RingHom.ext fun b => ?_)
     refine (relativeBaseChangeRestriction_algebraMap J g h (k ≫ k') n b).trans ?_
-    show _ = (relativeBaseChangeRestriction J g h k' n).hom
+    change _ = (relativeBaseChangeRestriction J g h k' n).hom
       ((relativeBaseChangeRestriction J g h k n).hom (algebraMap _ _ b))
     rw [relativeBaseChangeRestriction_algebraMap, relativeBaseChangeRestriction_algebraMap,
       B.obj.map_comp]
@@ -307,9 +307,9 @@ noncomputable def relativeBaseChangeCotangentRestriction {U V : Cᵒᵖ} (k : U 
 
 /-- The complex `Ω[P_•⁄R] ⊗ D` of an augmented simplicial algebra vanishes in positive
 degrees. -/
-theorem augmentedCotangentCochainComplex_isZero_pos {R : Type (max u v w)} [CommRing R]
-    {E : CommAlgCat.{max u v w} R} {P : SimplicialObject (CommAlgCat.{max u v w} R)}
-    (ε : P ⟶ (SimplicialObject.const (CommAlgCat.{max u v w} R)).obj E) (j : ℤ) (hj : 0 < j) :
+theorem augmentedCotangentCochainComplex_isZero_pos {R : Type u} [CommRing R]
+    {E : CommAlgCat.{u} R} {P : SimplicialObject (CommAlgCat.{u} R)}
+    (ε : P ⟶ (SimplicialObject.const (CommAlgCat.{u} R)).obj E) (j : ℤ) (hj : 0 < j) :
     IsZero ((CommAlgCat.augmentedCotangentCochainComplex ε).X j) := by
   apply HomologicalComplex.isZero_extend_X
   intro n
@@ -340,7 +340,7 @@ noncomputable def sectionwiseRelativeBaseChangeTerm (j : ℤ) :
   map k := (relativeBaseChangeCotangentRestriction J g h k).f j
   map_id U := by
     by_cases hj : 0 < j
-    · exact (augmentedCotangentCochainComplex_isZero_pos.{u, v, w}
+    · exact (augmentedCotangentCochainComplex_isZero_pos.{max u v w}
         (relativeBaseChangeAug J g h U) j hj).eq_of_src _ _
     · obtain ⟨n, rfl⟩ : ∃ n : ℕ, j = -(n : ℤ) := ⟨(-j).toNat, by lia⟩
       refine CommAlgCat.augmentedCotangent_hom_ext (relativeBaseChangeAug J g h U) n _ _
@@ -353,7 +353,7 @@ noncomputable def sectionwiseRelativeBaseChangeTerm (j : ℤ) :
           (ConcreteCategory.congr_hom (relativeBaseChangeRestriction_id J g h U (op ⦋n⦌)) p))
   map_comp {U V W} k k' := by
     by_cases hj : 0 < j
-    · exact (augmentedCotangentCochainComplex_isZero_pos.{u, v, w}
+    · exact (augmentedCotangentCochainComplex_isZero_pos.{max u v w}
         (relativeBaseChangeAug J g h U) j hj).eq_of_src _ _
     · obtain ⟨n, rfl⟩ : ∃ n : ℕ, j = -(n : ℤ) := ⟨(-j).toNat, by lia⟩
       refine CommAlgCat.augmentedCotangent_hom_ext (relativeBaseChangeAug J g h U) n _ _

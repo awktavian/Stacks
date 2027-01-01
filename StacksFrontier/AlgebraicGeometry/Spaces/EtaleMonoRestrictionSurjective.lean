@@ -28,6 +28,11 @@ an algebraic space.  Nothing here is registered.
 * [Stacks Project, Tag 03DJ](https://stacks.math.columbia.edu/tag/03DJ)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.etaleModuleLowerShriek_additive
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_etaleModuleLowerShriek
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -41,29 +46,30 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- A map of `𝒪_Y`-modules whose underlying map of abelian sheaves is a monomorphism on the
 stalk at a geometric point is a monomorphism on the module stalk there. -/
 theorem mono_geometricModuleStalk_map_of_mono_sheafFiber {Y : AlgebraicSpaces B S hS}
-    {M N : Modules.{u, u} B S hS Y.1 Y.2} (g : M ⟶ N) (x : GeometricPoint B S hS Y.1)
-    (h : Mono ((etaleSitePoint B S hS Y.1 x Y.2).sheafFiber.map
+    {M N : Modules.{u, u} B S hS Y.obj Y.property} (g : M ⟶ N) (x : GeometricPoint B S hS Y.obj)
+    (h : Mono ((etaleSitePoint B S hS Y.obj x Y.property).sheafFiber.map
       ((SheafOfModules.toSheaf (etaleRingSheaf B S hS Y)).map g))) :
-    Mono ((geometricModuleStalkFunctor B S hS Y.1 Y.2 (etaleRingSheaf B S hS Y) x).map g) := by
-  let e := Stacks.sheafModuleFiberCompForget₂ (etaleSitePoint B S hS Y.1 x Y.2)
+    Mono ((geometricModuleStalkFunctor B S hS Y.obj Y.property (etaleRingSheaf B S hS Y)
+        x).map g) := by
+  let e := Stacks.sheafModuleFiberCompForget₂ (etaleSitePoint B S hS Y.obj x Y.property)
     (etaleRingSheaf B S hS Y)
   have : IsIso (e.hom.app M) := Iso.isIso_hom (e.app M)
   have : Mono (e.hom.app M ≫ ((SheafOfModules.toSheaf (etaleRingSheaf B S hS Y)) ⋙
-      (etaleSitePoint B S hS Y.1 x Y.2).sheafFiber).map g) := mono_comp' inferInstance h
+      (etaleSitePoint B S hS Y.obj x Y.property).sheafFiber).map g) := mono_comp' inferInstance h
   rw [← e.hom.naturality g] at this
   exact Functor.mono_of_mono_map (forget₂ _ AddCommGrpCat.{u})
-    (mono_of_mono ((Stacks.sheafModuleFiber (etaleSitePoint B S hS Y.1 x Y.2)
+    (mono_of_mono ((Stacks.sheafModuleFiber (etaleSitePoint B S hS Y.obj x Y.property)
       (etaleRingSheaf B S hS Y) ⋙ forget₂ (ModuleCat.{u}
-        (((etaleSitePoint B S hS Y.1 x Y.2).presheafFiber (A := RingCat.{u})).obj
+        (((etaleSitePoint B S hS Y.obj x Y.property).presheafFiber (A := RingCat.{u})).obj
           (etaleRingSheaf B S hS Y).obj)) AddCommGrpCat.{u}).map g) (e.hom.app N))
 
 variable {X Y : AlgebraicSpaces B S hS} (r : X ⟶ Y) (hr : IsEtale B S hS r.hom)
 
 /-- **The counit of extension by zero along an étale monomorphism is a monomorphism.** -/
 theorem mono_etaleModuleLowerShriekAdjunction_counit_app [Mono r.hom]
-    (N : Modules.{u, u} B S hS Y.1 Y.2) :
+    (N : Modules.{u, u} B S hS Y.obj Y.property) :
     Mono ((etaleModuleLowerShriekAdjunction B S hS r hr).counit.app N) := by
-  refine mono_of_mono_geometricModuleStalk B S hS Y.1 Y.2 (etaleRingSheaf B S hS Y) _
+  refine mono_of_mono_geometricModuleStalk B S hS Y.obj Y.property (etaleRingSheaf B S hS Y) _
     fun x => mono_geometricModuleStalk_map_of_mono_sheafFiber B S hS _ x ?_
   have : Subsingleton (GeometricPointLift B S hS r.hom x) :=
     subsingleton_geometricPointLift_of_mono B S hS r.hom inferInstance x
@@ -81,7 +87,7 @@ module.**  A morphism `ψ : r^*M ⟶ r^*J` is, by adjunction, a morphism `r_!(r^
 extends along the monomorphism `r_!(r^*M) ⟶ M` since `J` is injective; the extension restricts
 to `ψ`. -/
 theorem etaleModulePullback_map_surjective_of_injective [Mono r.hom]
-    (M J : Modules.{u, u} B S hS Y.1 Y.2) [Injective J] :
+    (M J : Modules.{u, u} B S hS Y.obj Y.property) [Injective J] :
     Function.Surjective ((etaleModulePullback.{u, u} B S hS r hr).map : (M ⟶ J) → _) := by
   intro ψ
   let adj := etaleModuleLowerShriekAdjunction B S hS r hr
@@ -94,7 +100,8 @@ theorem etaleModulePullback_map_surjective_of_injective [Mono r.hom]
 
 /-- **Restriction along an étale morphism preserves injective modules**: its left adjoint,
 extension by zero, is exact. -/
-theorem injective_etaleModulePullback_obj (J : Modules.{u, u} B S hS Y.1 Y.2) [Injective J] :
+theorem injective_etaleModulePullback_obj (J : Modules.{u, u} B S hS Y.obj
+    Y.property) [Injective J] :
     Injective ((etaleModulePullback.{u, u} B S hS r hr).obj J) :=
   Injective.injective_of_adjoint (etaleModuleLowerShriekAdjunction B S hS r hr) J
 

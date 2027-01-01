@@ -80,25 +80,25 @@ def sectionsFunctor (U : Opens X) : TopCat.Sheaf C X ⥤ C :=
 /-- The functor of sections over `U` sends a sheaf `F` to `F(U)`. -/
 @[simp]
 theorem sectionsFunctor_obj (U : Opens X) (F : TopCat.Sheaf C X) :
-    (sectionsFunctor U).obj F = F.1.obj (op U) := rfl
+    (sectionsFunctor U).obj F = F.obj.obj (op U) := rfl
 
 /-- The functor of sections over `U` sends a morphism of sheaves to its component at `U`. -/
 @[simp]
 theorem sectionsFunctor_map (U : Opens X) {F G : TopCat.Sheaf C X} (f : F ⟶ G) :
-    (sectionsFunctor U).map f = f.1.app (op U) := rfl
+    (sectionsFunctor U).map f = f.hom.app (op U) := rfl
 
 /-- Restriction along an inclusion `V ⟶ U` of opens, as a natural transformation between the
 two functors of sections. -/
 def sectionsRestrict {U V : Opens X} (f : V ⟶ U) :
     (sectionsFunctor (C := C) U) ⟶ sectionsFunctor V where
-  app F := F.1.map f.op
-  naturality _ _ g := (g.1.naturality f.op).symm
+  app F := F.obj.map f.op
+  naturality _ _ g := (g.hom.naturality f.op).symm
 
 /-- The component of `sectionsRestrict f` at a sheaf `F` is the restriction map of `F` along
 `f`. -/
 @[simp]
 theorem sectionsRestrict_app {U V : Opens X} (f : V ⟶ U) (F : TopCat.Sheaf C X) :
-    (sectionsRestrict f).app F = F.1.map f.op := rfl
+    (sectionsRestrict f).app F = F.obj.map f.op := rfl
 
 variable {K : Type u'} [Category.{v'} K] {F : K ⥤ TopCat.Sheaf C X}
 
@@ -133,7 +133,7 @@ theorem descSections_naturality (c s : Cocone F) {U V : Opens X} (f : V ⟶ U)
 cocones of sections of `c` over the members of `B` are all colimiting. -/
 def descOnBasis (c s : Cocone F) {ι : Type*} (B : ι → Opens X)
     (h : ∀ i, IsColimit ((sectionsFunctor (B i)).mapCocone c)) :
-    (inducedFunctor B).op ⋙ c.pt.1 ⟶ (inducedFunctor B).op ⋙ s.pt.1 where
+    (inducedFunctor B).op ⋙ c.pt.obj ⟶ (inducedFunctor B).op ⋙ s.pt.obj where
   app i := descSections c (h i.unop) s
   naturality _ _ f := descSections_naturality c s ((inducedFunctor B).map f.unop) _ _
 
@@ -148,7 +148,7 @@ theorem descOnBasis_app (c s : Cocone F) {ι : Type*} (B : ι → Opens X)
 def descOfBasis (c s : Cocone F) {ι : Type*} {B : ι → Opens X}
     (hB : Opens.IsBasis (Set.range B))
     (h : ∀ i, IsColimit ((sectionsFunctor (B i)).mapCocone c)) : c.pt ⟶ s.pt :=
-  ⟨TopCat.Sheaf.restrictHomEquivHom c.pt.1 s.pt hB (descOnBasis c s B h)⟩
+  ⟨TopCat.Sheaf.restrictHomEquivHom c.pt.obj s.pt hB (descOnBasis c s B h)⟩
 
 /-- The sections over the basis member `B i` of `descOfBasis c s hB h` are
 `descSections c (h i) s`. -/
@@ -156,7 +156,7 @@ theorem descOfBasis_app (c s : Cocone F) {ι : Type*} {B : ι → Opens X}
     (hB : Opens.IsBasis (Set.range B))
     (h : ∀ i, IsColimit ((sectionsFunctor (B i)).mapCocone c)) (i : ι) :
     (sectionsFunctor (B i)).map (descOfBasis c s hB h) = descSections c (h i) s :=
-  TopCat.Sheaf.extend_hom_app c.pt.1 s.pt hB (descOnBasis c s B h) i
+  TopCat.Sheaf.extend_hom_app c.pt.obj s.pt hB (descOnBasis c s B h) i
 
 /-- **A cocone of sheaves is colimiting as soon as its cocones of sections over the members of a
 basis of the topology are colimiting.** -/
@@ -165,13 +165,13 @@ def isColimitOfBasis (c : Cocone F) {ι : Type*} {B : ι → Opens X}
     (h : ∀ i, IsColimit ((sectionsFunctor (B i)).mapCocone c)) : IsColimit c where
   desc s := descOfBasis c s hB h
   fac s k := by
-    refine Sheaf.hom_ext (TopCat.Sheaf.hom_ext (F.obj k).1 s.pt hB fun i => ?_)
+    refine Sheaf.hom_ext (TopCat.Sheaf.hom_ext (F.obj k).obj s.pt hB fun i => ?_)
     have : (sectionsFunctor (B i)).map (c.ι.app k ≫ descOfBasis c s hB h) =
         (sectionsFunctor (B i)).map (s.ι.app k) := by
       rw [Functor.map_comp, descOfBasis_app, map_descSections]
     exact this
   uniq s m hm := by
-    refine Sheaf.hom_ext (TopCat.Sheaf.hom_ext c.pt.1 s.pt hB fun i => ?_)
+    refine Sheaf.hom_ext (TopCat.Sheaf.hom_ext c.pt.obj s.pt hB fun i => ?_)
     have : (sectionsFunctor (B i)).map m = (sectionsFunctor (B i)).map (descOfBasis c s hB h) := by
       refine (h i).hom_ext fun k => ?_
       rw [Functor.mapCocone_ι_app, ← Functor.map_comp, hm k, descOfBasis_app, map_descSections]

@@ -123,7 +123,7 @@ public theorem eval_apply (U : OpenNormalSubgroup G) (x : CompletedGroupAlgebra 
 /-- The components of an element of `Λ[[G]]` are compatible. -/
 public theorem quotientAlgebraMap_eval {U V : OpenNormalSubgroup G} (h : U ≤ V)
     (x : CompletedGroupAlgebra Λ G) : quotientAlgebraMap Λ h (eval U x) = eval V x :=
-  x.2 h
+  x.property h
 
 /-- Two elements of `Λ[[G]]` with the same components are equal. -/
 public theorem ext {x y : CompletedGroupAlgebra Λ G} (h : ∀ U, eval U x = eval U y) : x = y :=

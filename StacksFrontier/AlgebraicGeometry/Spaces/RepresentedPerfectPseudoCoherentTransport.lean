@@ -38,6 +38,15 @@ modules on `T` carries perfect objects to perfect objects and reflects `m`-pseud
   `ε^*E₀` is `m`-pseudo-coherent then so is `E₀`.
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+attribute [local instance] AlgebraicGeometry.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -70,8 +79,6 @@ theorem representedStructureMap_symm_unit_whiskerRight :
         ((BigFppfOver.toScheme B S hS).obj U) U.left.property).obj := by
   ext : 2
   rfl
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 /-- The transport of modules from the small étale site of `T` to that of `h_U` is right exact,
 being the functor of an equivalence. -/

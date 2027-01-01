@@ -207,12 +207,12 @@ noncomputable def presentation (G : GroupoidInAlgebraicSpaces C S hS B)
           (quotientStackProjectionHom G) (quotientStackProjectionHom G)) hπ
       arrowStack := fibredCategory C S hS G.arrows.obj
       objectStack := fibredCategory C S hS G.objects.obj
-      leg := (associatedMap C S hS G.source.hom).1
+      leg := (associatedMap C S hS G.source.hom).val
       legRepresentable :=
         -- Stacks 02ZZ against Stacks 04SV, as in
         -- `AlgebraicGeometry.Stack.isRepresentableByAlgebraicSpaces_associatedMap`
         isRepresentableByAlgebraicSpaces_of_isRepresentableByAlgebraicSpace C S hS
-          (associatedMap C S hS G.source.hom).1
+          (associatedMap C S hS G.source.hom).val
           (isRepresentableByAlgebraicSpace_fibredCategory C S hS G.arrows.obj G.arrows.property)
           (isRepresentableByAlgebraicSpace_fibredCategory C S hS G.objects.obj
             G.objects.property)

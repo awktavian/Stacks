@@ -50,11 +50,19 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
+/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out
+without this shortcut). -/
+local instance (priority := high) hasPullback_presheaf_chartRelativeSpecQuotientAffine
+    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 section Chart
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (X : AlgebraicSpaces B S hS) (A : AlgebraSheaf.{u, u} B S hS X.1 X.2)
-    (hA : A.IsQuasicoherent) (V : SmallEtale B S hS X.1)
+    (X : AlgebraicSpaces B S hS) (A : AlgebraSheaf.{u, u} B S hS X.obj X.property)
+    (hA : A.IsQuasicoherent) (V : SmallEtale B S hS X.obj)
     (hV : B.Contains (chartRelativeSpec B S hS X A hA V))
 
 /-- **The morphism of the relative spectrum over a chart to the chart is an affine morphism of
@@ -74,10 +82,10 @@ end Chart
 section Quotient
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (X : AlgebraicSpaces B S hS) (A : AlgebraSheaf.{u, u} B S hS X.1 X.2)
-    (hA : A.IsQuasicoherent) {V' V₂ : SmallEtale B S hS X.1} (pr₁ pr₂ : V' ⟶ V₂)
-    (hsq : IsPullback (yoneda.map ((SmallEtale.toOver B S hS X.1).map pr₁))
-      (yoneda.map ((SmallEtale.toOver B S hS X.1).map pr₂)) V₂.obj.hom V₂.obj.hom)
+    (X : AlgebraicSpaces B S hS) (A : AlgebraSheaf.{u, u} B S hS X.obj X.property)
+    (hA : A.IsQuasicoherent) {V' V₂ : SmallEtale B S hS X.obj} (pr₁ pr₂ : V' ⟶ V₂)
+    (hsq : IsPullback (yoneda.map ((SmallEtale.toOver B S hS X.obj).map pr₁))
+      (yoneda.map ((SmallEtale.toOver B S hS X.obj).map pr₂)) V₂.obj.hom V₂.obj.hom)
     (hsurj : MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Surjective.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))
       V₂.obj.hom)
@@ -102,17 +110,17 @@ theorem isAffineHom_chartRelativeSpecQuotientHom :
     (chartRelativeSpecQuotient B S hS X A hA pr₁ pr₂ hsq hV' hV₂ hV'').property
     X.property).out 4 2
   refine htfae.mp
-    ⟨(SmallEtale.toOver B S hS X.1).obj V₂, V₂.obj.hom,
+    ⟨(SmallEtale.toOver B S hS X.obj).obj V₂, V₂.obj.hom,
       isSurjective_of_presheafSurjective B S hS V₂.obj.hom hsurj,
       isEtale_of_presheaf_etale B S hS V₂.property, ?_⟩
   -- Named so that the two instance arguments of `CategoryTheory.IsPullback.of_horiz_isIso`
   -- are available before its `CommSq` argument is elaborated.
-  have : IsIso (𝟙 (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj V₂))) := inferInstance
+  have : IsIso (𝟙 (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj V₂))) := inferInstance
   have hiso : IsPullback hsqr.isoPullback.inv
       (pullback.snd (chartRelativeSpecQuotientHom B S hS X A hA pr₁ pr₂ hsq hV' hV₂ hV'').hom
         V₂.obj.hom)
       (yoneda.map (chartRelativeSpecSiteToChart B S hS X A hA V₂ hV₂))
-      (𝟙 (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj V₂))) :=
+      (𝟙 (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj V₂))) :=
     IsPullback.of_horiz_isIso ⟨hsqr.isoPullback_inv_snd.trans (Category.comp_id _).symm⟩
   exact IsAffineHom.of_isPullback hiso
     (isAffineHom_yoneda_map_chartRelativeSpecSiteToChart B S hS X A hA V₂ hV₂)

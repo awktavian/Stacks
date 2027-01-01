@@ -78,18 +78,19 @@ ring map on affine charts.**  For affine opens `U ∋ x` of the source and `V` o
 `U ≤ f⁻¹ V`, the dimension at `x` of the scheme-theoretic fibre of `f` through `x` equals
 `dim_𝔮(Γ(X, U)/Γ(S, V))`, where `𝔮` is the prime of `Γ(X, U)` corresponding to `x`. -/
 public theorem fiberDimensionAt_eq_relativeDimensionAt
-    (U : X.affineOpens) (V : S.affineOpens) (hxU : x ∈ U.1) (hUV : U.1 ≤ f ⁻¹ᵁ V.1) :
+    (U : X.affineOpens) (V : S.affineOpens) (hxU : x ∈ U.val) (hUV : U.val ≤ f ⁻¹ᵁ V.val) :
     topologicalKrullDimAt (f.fiber (f x)) (f.asFiber x) =
-      (letI := (f.appLE V.1 U.1 hUV).hom.toAlgebra
-       Algebra.relativeDimensionAt Γ(S, V.1) (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal) := by
-  have _ : IsOpenImmersion U.2.fromSpec := U.2.isOpenImmersion_fromSpec
-  have _ : IsOpenImmersion V.2.fromSpec := V.2.isOpenImmersion_fromSpec
+      (letI := (f.appLE V.val U.val hUV).hom.toAlgebra
+       Algebra.relativeDimensionAt Γ(S, V.val) (U.property.primeIdealOf ⟨x, hxU⟩).asIdeal) := by
+  have _ : IsOpenImmersion U.property.fromSpec := U.property.isOpenImmersion_fromSpec
+  have _ : IsOpenImmersion V.property.fromSpec := V.property.isOpenImmersion_fromSpec
   have hopen := fiberDimensionAt_eq_of_open_square
-    U.2.fromSpec f (Spec.map (f.appLE V.1 U.1 hUV)) V.2.fromSpec
-    (IsAffineOpen.SpecMap_appLE_fromSpec f V.2 U.2 hUV).symm (U.2.primeIdealOf ⟨x, hxU⟩)
-  rw [U.2.fromSpec_primeIdealOf ⟨x, hxU⟩] at hopen
+    U.property.fromSpec f (Spec.map (f.appLE V.val U.val hUV)) V.property.fromSpec
+    (IsAffineOpen.SpecMap_appLE_fromSpec f V.property U.property hUV).symm (U.property.primeIdealOf
+        ⟨x, hxU⟩)
+  rw [U.property.fromSpec_primeIdealOf ⟨x, hxU⟩] at hopen
   exact hopen.symm.trans (fiberDimensionAt_specMap
-    (φ := CommRingCat.ofHom (f.appLE V.1 U.1 hUV).hom) (U.2.primeIdealOf ⟨x, hxU⟩))
+    (φ := CommRingCat.ofHom (f.appLE V.val U.val hUV).hom) (U.property.primeIdealOf ⟨x, hxU⟩))
 
 end Stacks.Tag01V9NumericalCriterion
 

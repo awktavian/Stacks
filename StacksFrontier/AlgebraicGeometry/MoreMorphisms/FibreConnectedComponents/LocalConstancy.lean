@@ -122,8 +122,8 @@ theorem numGeometricConnectedComponents_eq_derivedFiberBetti
       ((derivedPushforward f.toLRSHom.toShHom).obj
         ((DerivedCategory.singleFunctor X.Modules 0).obj
           (SheafOfModules.unit (structureSheafRing X.toRingedSpace)))) ≪≫
-    eqToIso (congrArg (fun k => (derivedPullback k).obj
-      ((derivedPushforward f.toLRSHom.toShHom).obj
+    eqToIso (congrArg (fun k : (Spec (CommRingCat.of K)).toRingedSpace ⟶ S.toRingedSpace =>
+      (derivedPullback k).obj ((derivedPushforward f.toLRSHom.toShHom).obj
         ((DerivedCategory.singleFunctor X.Modules 0).obj
           (SheafOfModules.unit (structureSheafRing X.toRingedSpace))))) hc) ≪≫ β
   have h₂ := ((moduleSpecΓFunctor (R := CommRingCat.of K)).mapIso
@@ -165,7 +165,7 @@ theorem isLocallyConstant_numGeometricConnectedComponents
   obtain ⟨hperf, -⟩ :=
     ProperFlatBaseChange.isPerfect_derivedPushforward_and_isIso_derivedBaseChangeMap_of_flat
       f ⟨inferInstance, inferInstance, inferInstance⟩ ‹_› ‹_› _ hE
-  have hpc := RingedSpace.IsPerfect.isPseudoCoherent hperf
+  have hpc := RingedSpace.IsPerfect.isPseudoCoherent (X := S.toRingedSpace) hperf
   have key := numGeometricConnectedComponents_eq_derivedFiberBetti f hpc
   have husc := DerivedFibreBetti.upperSemicontinuous_derivedFiberBetti S _ hpc 0
   have hlsc := lowerSemicontinuous_numGeometricConnectedComponents f

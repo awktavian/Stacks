@@ -95,7 +95,7 @@ theorem schemeDeltaDimension_integralComponentAt_of_relativeDimension_eq {k : �
 delta-dimension `k` has coefficient one at that point. -/
 theorem cycleAssociatedToClosedSubscheme_integralComponentAt_self {k : ℤ} (x : X)
     (hDim : schemeDeltaDimension C ((integralComponentAt x).subschemeι ≫ p) = (k : EInt)) :
-    (cycleAssociatedToClosedSubscheme C p (integralComponentAt x).subschemeι k).1 x = 1 := by
+    (cycleAssociatedToClosedSubscheme C p (integralComponentAt x).subschemeι k).val x = 1 := by
   have h := cycleAssociatedToClosedSubscheme_integral_apply C p (integralComponentAt x)
     (isIntegral_integralComponentAt x) hDim
   rwa [genericPointOf_integralComponentAt] at h
@@ -104,33 +104,33 @@ theorem cycleAssociatedToClosedSubscheme_integralComponentAt_self {k : ℤ} (x :
 every point other than `x`. -/
 theorem cycleAssociatedToClosedSubscheme_integralComponentAt_of_ne (k : ℤ) (x : X) {y : X}
     (hy : y ≠ x) :
-    (cycleAssociatedToClosedSubscheme C p (integralComponentAt x).subschemeι k).1 y = 0 :=
+    (cycleAssociatedToClosedSubscheme C p (integralComponentAt x).subschemeι k).val y = 0 :=
   cycleAssociatedToClosedSubscheme_integral_apply_of_ne C p (integralComponentAt x)
     (isIntegral_integralComponentAt x) k (by rwa [genericPointOf_integralComponentAt])
 
 variable {C p}
 
 /-- The points of `X` at which a cycle has a nonzero coefficient, as an index type. -/
-abbrev cycleSupportIndex {k : ℤ} (α : CycleGroup C p k) : Type u := {x : X // α.1 x ≠ 0}
+abbrev cycleSupportIndex {k : ℤ} (α : CycleGroup C p k) : Type u := {x : X // α.val x ≠ 0}
 
 /-- Every integral closed subscheme occurring in the canonical presentation of a `k`-cycle has
 delta-dimension `k`. -/
 theorem schemeDeltaDimension_cycleSupportIndex {k : ℤ} (α : CycleGroup C p k)
     (x : cycleSupportIndex α) :
-    schemeDeltaDimension C ((integralComponentAt x.1).subschemeι ≫ p) = (k : EInt) :=
-  schemeDeltaDimension_integralComponentAt_of_relativeDimension_eq C p x.1
-    ((mem_cyclesOfDimension_iff_forall_point C p k α.1).1 α.2 x.1 x.2)
+    schemeDeltaDimension C ((integralComponentAt x.val).subschemeι ≫ p) = (k : EInt) :=
+  schemeDeltaDimension_integralComponentAt_of_relativeDimension_eq C p x.val
+    ((mem_cyclesOfDimension_iff_forall_point C p k α.val).1 α.property x.val x.property)
 
 /-- The integral closed subschemes occurring in the canonical presentation of a cycle form a
 locally finite family. -/
 theorem locallyFinite_support_integralComponentAt {k : ℤ} (α : CycleGroup C p k) :
-    LocallyFinite fun x : cycleSupportIndex α ↦ ((integralComponentAt x.1).support : Set X) := by
+    LocallyFinite fun x : cycleSupportIndex α ↦ ((integralComponentAt x.val).support : Set X) := by
   intro y
-  obtain ⟨t, ht, hfin⟩ := α.1.locallyFiniteSupport y
+  obtain ⟨t, ht, hfin⟩ := α.val.locallyFiniteSupport y
   obtain ⟨U, hUt, hU, hyU⟩ := mem_nhds_iff.mp ht
   refine ⟨U, hU.mem_nhds hyU, ?_⟩
   have hmem : ∀ x : cycleSupportIndex α,
-      (((integralComponentAt x.1).support : Set X) ∩ U).Nonempty → x.1 ∈ U := by
+      (((integralComponentAt x.val).support : Set X) ∩ U).Nonempty → x.val ∈ U := by
     intro x hx
     obtain ⟨z, hz, hzU⟩ := hx
     rw [coe_support_integralComponentAt] at hz
@@ -140,54 +140,55 @@ theorem locallyFinite_support_integralComponentAt {k : ℤ} (α : CycleGroup C p
   refine Set.Finite.of_finite_image (hfin.subset ?_)
     (Set.injOn_of_injective Subtype.val_injective)
   rintro z ⟨x, hx, rfl⟩
-  exact ⟨hUt (hmem x hx), Function.mem_support.2 x.2⟩
+  exact ⟨hUt (hmem x hx), Function.mem_support.2 x.property⟩
 
 /-- **The canonical presentation of a cycle.** A `k`-cycle is the locally finite sum, over the
 points `x` carrying a nonzero coefficient, of the fundamental cycle of the integral closed
 subscheme attached to `x` — the reduced induced structure on the closure of `x` — weighted by
 that coefficient. -/
 theorem cycle_eq_finsum_primeCycles {k : ℤ} (α : CycleGroup C p k) (y : X) :
-    α.1 y = ∑ᶠ x : cycleSupportIndex α, α.1 x.1 *
-      (cycleAssociatedToClosedSubscheme C p (integralComponentAt x.1).subschemeι k).1 y := by
-  by_cases hy : α.1 y = 0
+    α.val y = ∑ᶠ x : cycleSupportIndex α, α.val x.val *
+      (cycleAssociatedToClosedSubscheme C p (integralComponentAt x.val).subschemeι k).val y := by
+  by_cases hy : α.val y = 0
   · rw [hy, eq_comm]
     refine finsum_eq_zero_of_forall_eq_zero fun x ↦ ?_
-    have hne : y ≠ x.1 := fun h ↦ x.2 (h ▸ hy)
-    rw [cycleAssociatedToClosedSubscheme_integralComponentAt_of_ne C p k x.1 hne, mul_zero]
+    have hne : y ≠ x.val := fun h ↦ x.property (h ▸ hy)
+    rw [cycleAssociatedToClosedSubscheme_integralComponentAt_of_ne C p k x.val hne, mul_zero]
   · rw [finsum_eq_single _ (⟨y, hy⟩ : cycleSupportIndex α) fun x hx ↦ ?_]
     · rw [cycleAssociatedToClosedSubscheme_integralComponentAt_self C p y
         (schemeDeltaDimension_cycleSupportIndex α ⟨y, hy⟩), mul_one]
-    · have hne : y ≠ x.1 := fun h ↦ hx (Subtype.ext h.symm)
-      rw [cycleAssociatedToClosedSubscheme_integralComponentAt_of_ne C p k x.1 hne, mul_zero]
+    · have hne : y ≠ x.val := fun h ↦ hx (Subtype.ext h.symm)
+      rw [cycleAssociatedToClosedSubscheme_integralComponentAt_of_ne C p k x.val hne, mul_zero]
 
 /-- **The canonical presentation of a cycle with finitely many components, as a finite sum in
 `Z_k(X)`.** A `k`-cycle with finitely many components is the finite sum, over the points carrying
 a nonzero coefficient, of the fundamental cycles of the integral closed subschemes attached to
 them, weighted by those coefficients. -/
 theorem cycle_eq_sum_zsmul_primeCycles {k : ℤ} (α : CycleGroup C p k)
-    (hα : (Function.support α.1).Finite) :
-    α = ∑ v ∈ hα.toFinset, α.1 v •
+    (hα : (Function.support α.val).Finite) :
+    α = ∑ v ∈ hα.toFinset, α.val v •
       cycleAssociatedToClosedSubscheme C p (integralComponentAt v).subschemeι k := by
   classical
   refine Subtype.ext (Function.locallyFinsuppWithin.ext fun y ↦ ?_)
-  have hterm : ∀ v ∈ hα.toFinset, α.1 v *
-      (cycleAssociatedToClosedSubscheme C p (integralComponentAt v).subschemeι k).1 y =
-      if y = v then α.1 v else 0 := by
+  have hterm : ∀ v ∈ hα.toFinset, α.val v *
+      (cycleAssociatedToClosedSubscheme C p (integralComponentAt v).subschemeι k).val y =
+      if y = v then α.val v else 0 := by
     intro v hv
     rcases eq_or_ne y v with rfl | hne
     · rw [cycleAssociatedToClosedSubscheme_integralComponentAt_self C p y
-        (schemeDeltaDimension_cycleSupportIndex α ⟨y, hα.mem_toFinset.1 hv⟩), mul_one, if_pos rfl]
+        (schemeDeltaDimension_cycleSupportIndex α ⟨y, hα.mem_toFinset.1 hv⟩), mul_one,
+        ite_eq_left rfl]
     · rw [cycleAssociatedToClosedSubscheme_integralComponentAt_of_ne C p k v hne, mul_zero,
-        if_neg hne]
-  have hcoe : (∑ v ∈ hα.toFinset, α.1 v •
-        cycleAssociatedToClosedSubscheme C p (integralComponentAt v).subschemeι k).1 y =
-      ∑ v ∈ hα.toFinset, α.1 v *
-        (cycleAssociatedToClosedSubscheme C p (integralComponentAt v).subschemeι k).1 y := by
+        ite_eq_right hne]
+  have hcoe : (∑ v ∈ hα.toFinset, α.val v •
+        cycleAssociatedToClosedSubscheme C p (integralComponentAt v).subschemeι k).val y =
+      ∑ v ∈ hα.toFinset, α.val v *
+        (cycleAssociatedToClosedSubscheme C p (integralComponentAt v).subschemeι k).val y := by
     simp [Function.locallyFinsuppWithin.coe_sum, Finset.sum_apply]
   rw [hcoe, Finset.sum_congr rfl hterm, Finset.sum_ite_eq]
   by_cases hy : y ∈ hα.toFinset
-  · rw [if_pos hy]
-  · rw [if_neg hy]
+  · rw [ite_eq_left hy]
+  · rw [ite_eq_right hy]
     exact Function.notMem_support.1 fun h ↦ hy (hα.mem_toFinset.2 h)
 
 end Presentation
@@ -199,17 +200,17 @@ variable (C : ChowSituation.{u}) {X : Scheme.{u}} (p : X ⟶ C.S) [LocallyOfFini
 /-- Each summand of the canonical presentation of a cycle is supported on the integral closed
 subscheme it is attached to. -/
 theorem support_zsmul_primeCycle_subset (β : CycleGroup C p m) (i : cycleSupportIndex β) :
-    Function.support (β.1 i.1 • cycleAssociatedToClosedSubscheme C p
-        (integralComponentAt i.1).subschemeι m).1 ⊆
-      ((integralComponentAt i.1).support : Set X) := by
+    Function.support (β.val i.val • cycleAssociatedToClosedSubscheme C p
+        (integralComponentAt i.val).subschemeι m).val ⊆
+      ((integralComponentAt i.val).support : Set X) := by
   intro y hy
-  have hy' : (β.1 i.1 • cycleAssociatedToClosedSubscheme C p
-      (integralComponentAt i.1).subschemeι m).1 y ≠ 0 := hy
-  have hne : y = i.1 := by
+  have hy' : (β.val i.val • cycleAssociatedToClosedSubscheme C p
+      (integralComponentAt i.val).subschemeι m).val y ≠ 0 := hy
+  have hne : y = i.val := by
     by_contra hne
     have hzero : (cycleAssociatedToClosedSubscheme C p
-        (integralComponentAt i.1).subschemeι m).1 y = 0 :=
-      cycleAssociatedToClosedSubscheme_integralComponentAt_of_ne C p m i.1 hne
+        (integralComponentAt i.val).subschemeι m).val y = 0 :=
+      cycleAssociatedToClosedSubscheme_integralComponentAt_of_ne C p m i.val hne
     exact hy' (by simp [hzero])
   rw [hne, coe_support_integralComponentAt]
   exact subset_closure (Set.mem_singleton _)
@@ -266,7 +267,7 @@ theorem gysinCycleMapComponent_of_not_le (W : X.IdealSheafData) (hW : IsIntegral
 theorem support_gysinCycleMapComponent_subset (W : X.IdealSheafData)
     (hW : IsIntegral W.subscheme)
     (hDim : schemeDeltaDimension C (W.subschemeι ≫ p) = ((k + 1 : ℤ) : EInt)) :
-    Function.support (gysinCycleMapComponent C p k L s W hW hDim).1 ⊆
+    Function.support (gysinCycleMapComponent C p k L s W hW hDim).val ⊆
       (Stacks.Divisors.zeroScheme X L s).subschemeι.base ⁻¹' (W.support : Set X) := by
   classical
   set D := Stacks.Divisors.zeroScheme X L s with hD
@@ -345,11 +346,11 @@ def IsGysinCycleMap
     (hDim : ∀ j, schemeDeltaDimension C ((W j).subschemeι ≫ p) = ((k + 1 : ℤ) : EInt))
     (_hLocal : LocallyFinite fun j ↦ ((W j).support : Set X))
     (n : J → ℤ) (α : CycleGroup C p (k + 1)),
-    (∀ x : X, α.1 x = ∑ᶠ j : J, n j *
-      (cycleAssociatedToClosedSubscheme C p (W j).subschemeι (k + 1)).1 x) →
+    (∀ x : X, α.val x = ∑ᶠ j : J, n j *
+      (cycleAssociatedToClosedSubscheme C p (W j).subschemeι (k + 1)).val x) →
     ∀ y : (Stacks.Divisors.zeroScheme X L s).subscheme,
-      (F α).1 y = ∑ᶠ j : J, n j *
-        (gysinCycleMapComponent C p k L s (W j) (hW j) (hDim j)).1 y
+      (F α).val y = ∑ᶠ j : J, n j *
+        (gysinCycleMapComponent C p k L s (W j) (hW j) (hDim j)).val y
 
 /-- The canonical map on cycles satisfies the locally finite component formula. -/
 @[stacks 0B6Z "the locally finite component formula"]
@@ -368,16 +369,16 @@ theorem eq_gysinCycleMap_of_isGysinCycleMap
     (hF : IsGysinCycleMap C p k L s F) :
     F = gysinCycleMap C p k L s htriv := by
   refine AddMonoidHom.ext fun α ↦ Subtype.ext (Function.locallyFinsuppWithin.ext fun y ↦ ?_)
-  rw [hF (fun x : cycleSupportIndex α ↦ integralComponentAt x.1)
-      (fun x ↦ isIntegral_integralComponentAt x.1)
+  rw [hF (fun x : cycleSupportIndex α ↦ integralComponentAt x.val)
+      (fun x ↦ isIntegral_integralComponentAt x.val)
       (fun x ↦ schemeDeltaDimension_cycleSupportIndex α x)
-      (locallyFinite_support_integralComponentAt α) (fun x ↦ α.1 x.1) α
+      (locallyFinite_support_integralComponentAt α) (fun x ↦ α.val x.val) α
       (cycle_eq_finsum_primeCycles α) y,
     isGysinCycleMap_gysinCycleMap C p k L s htriv
-      (fun x : cycleSupportIndex α ↦ integralComponentAt x.1)
-      (fun x ↦ isIntegral_integralComponentAt x.1)
+      (fun x : cycleSupportIndex α ↦ integralComponentAt x.val)
+      (fun x ↦ isIntegral_integralComponentAt x.val)
       (fun x ↦ schemeDeltaDimension_cycleSupportIndex α x)
-      (locallyFinite_support_integralComponentAt α) (fun x ↦ α.1 x.1) α
+      (locallyFinite_support_integralComponentAt α) (fun x ↦ α.val x.val) α
       (cycle_eq_finsum_primeCycles α) y]
 
 end Stacks.Chow

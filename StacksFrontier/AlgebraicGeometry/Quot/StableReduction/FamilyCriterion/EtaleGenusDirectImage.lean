@@ -50,11 +50,13 @@ preservation of finite limits of that direct image are passed explicitly for the
 * [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 
@@ -72,7 +74,7 @@ scheme underlying `U`, read on the small étale site of `yoneda.obj U` (Stacks 0
 def rightDerivedModulePushforwardSchemeSpaceMapStructureSheafModuleIso
     [QuasiCompact ((BigFppfOver.toScheme B S hS).map g)]
     [QuasiSeparated ((BigFppfOver.toScheme B S hS).map g)] (n : ℕ) :
-    haveI := hasInjectiveResolutions_modules B S hS (schemeSpace T).1 (schemeSpace T).2
+    haveI := hasInjectiveResolutions_modules B S hS (schemeSpace T).obj (schemeSpace T).property
     ((modulePushforward B S hS (schemeSpaceMap g)).rightDerived n).obj
         (structureSheafModule B S hS (schemeSpace T)) ≅
       representedSmallEtaleModule B S hS U

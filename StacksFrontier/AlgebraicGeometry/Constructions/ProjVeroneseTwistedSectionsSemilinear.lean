@@ -92,8 +92,6 @@ open Stacks.AlgebraicGeometry.ProjTwistedSections (homogeneousScalarTwistedSecti
 
 namespace Stacks.Veronese
 
-attribute [local instance_reducible] TopCat.Sheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 universe u w
 

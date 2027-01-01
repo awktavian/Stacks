@@ -222,8 +222,8 @@ theorem irrelevant_le_map :
   rw [HomogeneousIdeal.irrelevant_le]
   intro i hi x hx
   obtain ⟨a, ha⟩ := exceptionalGradedHom_gradedAddHom_surjective A f₁ f₂ i ⟨x, hx⟩
-  have hax : exceptionalGradedHom A f₁ f₂ a.1 = x := congrArg Subtype.val ha
-  exact hax ▸ Ideal.mem_map_of_mem _ (HomogeneousIdeal.mem_irrelevant_of_mem _ hi a.2)
+  have hax : exceptionalGradedHom A f₁ f₂ a.val = x := congrArg Subtype.val ha
+  exact hax ▸ Ideal.mem_map_of_mem _ (HomogeneousIdeal.mem_irrelevant_of_mem _ hi a.property)
 
 end Graded
 

@@ -141,7 +141,7 @@ theorem identityArrow_app_source (G : GroupoidInAlgebraicSpaces C S hS B)
     G.source.hom.app T ((identityArrow G).hom.app T x) = x := by
   let _ := G.toGroupoidInFunctors.evaluationGroupoid T
   have h := (G.toGroupoidInFunctors.evaluationArrowEquiv T
-    (show G.toGroupoidInFunctors.Evaluation T from x) x (𝟙 _)).2.1
+    (show G.toGroupoidInFunctors.Evaluation T from x) x (𝟙 _)).property.1
   rw [Deformation.GroupoidInFunctors.evaluationArrowEquiv_id] at h
   rwa [identityArrow_hom_app]
 
@@ -151,7 +151,7 @@ theorem identityArrow_app_target (G : GroupoidInAlgebraicSpaces C S hS B)
     G.target.hom.app T ((identityArrow G).hom.app T x) = x := by
   let _ := G.toGroupoidInFunctors.evaluationGroupoid T
   have h := (G.toGroupoidInFunctors.evaluationArrowEquiv T
-    (show G.toGroupoidInFunctors.Evaluation T from x) x (𝟙 _)).2.2
+    (show G.toGroupoidInFunctors.Evaluation T from x) x (𝟙 _)).property.2
   rw [Deformation.GroupoidInFunctors.evaluationArrowEquiv_id] at h
   rwa [identityArrow_hom_app]
 

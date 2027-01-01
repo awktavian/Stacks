@@ -46,8 +46,6 @@ invertible. This file proves that `f` is an isomorphism.
   `isIso_of_isIso_restrict_locally`: being an isomorphism is local on the base.
 * `Stacks.AlgebraicGeometry.ProjTwistMono.epi_restrictFunctor_map`: the restriction functor to
   an open subscheme preserves epimorphisms.
-* `Stacks.AlgebraicGeometry.ProjTwistMono.preimage_self_eq_top`: the preimage of an open under
-  its own inclusion is everything.
 
 ## References
 
@@ -65,8 +63,7 @@ namespace Stacks.AlgebraicGeometry.ProjTwistMono
 
 universe u
 
-attribute [local implicit_reducible] sheafCompose
-  Stacks.SheafOfModules.TensorSheafification.structureSheaf
+attribute [local implicit_reducible] Stacks.SheafOfModules.TensorSheafification.structureSheaf
 
 variable {X : Scheme.{u}}
 
@@ -157,23 +154,23 @@ theorem bijective_app_of_locally {M N : X.Modules} (f : M ⟶ N) (V : ↥X → X
       Function.Bijective (ConcreteCategory.hom (f.app W)))
     (U : X.Opens) : Function.Bijective (ConcreteCategory.hom (f.app U)) := by
   classical
-  let C : ↥U → X.Opens := fun i => V i.1 ⊓ U
-  have hle : ∀ i : ↥U, C i ≤ V i.1 := fun _ => inf_le_left
+  let C : ↥U → X.Opens := fun i => V i.val ⊓ U
+  have hle : ∀ i : ↥U, C i ≤ V i.val := fun _ => inf_le_left
   let iCU : ∀ i : ↥U, C i ⟶ U := fun _ => homOfLE inf_le_right
   have hcover : U ≤ iSup C := fun x hx => Opens.mem_iSup.mpr ⟨⟨x, hx⟩, ⟨hxV x, hx⟩⟩
   constructor
   · intro m m' hmm
     refine TopCat.Sheaf.eq_of_locally_eq' (⟨M.presheaf, M.isSheaf⟩ : TopCat.Sheaf Ab X) C U iCU
-      hcover m m' fun i => (hbij i.1 (C i) (hle i)).injective ?_
+      hcover m m' fun i => (hbij i.val (C i) (hle i)).injective ?_
     exact (PresheafOfModules.naturality_apply f.val (iCU i).op m).trans <|
       (congrArg (N.presheaf.map (iCU i).op) hmm).trans
         (PresheafOfModules.naturality_apply f.val (iCU i).op m').symm
   · intro t
     choose u hu using fun i : ↥U =>
-      (hbij i.1 (C i) (hle i)).surjective (N.presheaf.map (iCU i).op t)
+      (hbij i.val (C i) (hle i)).surjective (N.presheaf.map (iCU i).op t)
     have hcompat : TopCat.Presheaf.IsCompatible M.presheaf C u := by
       intro i j
-      refine (hbij i.1 (C i ⊓ C j) ((inf_le_left).trans (hle i))).injective ?_
+      refine (hbij i.val (C i ⊓ C j) ((inf_le_left).trans (hle i))).injective ?_
       exact
         (PresheafOfModules.naturality_apply f.val (Opens.infLELeft (C i) (C j)).op (u i)).trans <|
         (congrArg (N.presheaf.map (Opens.infLELeft (C i) (C j)).op) (hu i)).trans <|
@@ -233,15 +230,15 @@ theorem isIso_of_epi_of_trivializations {M N : X.Modules} (f : M ⟶ N) (hepi : 
 /-- **An epimorphism between invertible sheaves of modules on a scheme is an isomorphism.** -/
 @[sga "3 VIII 4.7" "partial"]
 theorem isIso_of_epi_of_isInvertible {M N : X.Modules} (f : M ⟶ N) (hepi : Epi f)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 M]
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 N] :
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property M]
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property N] :
     IsIso f := by
   obtain ⟨VM, hVM, tM⟩ :=
     Stacks.SheafRankOne.exists_cover_trivialization_of_isInvertible
-      (X := X.toRingedSpace) X.ringCatSheaf.2 M
+      (X := X.toRingedSpace) X.ringCatSheaf.property M
   obtain ⟨VN, hVN, tN⟩ :=
     Stacks.SheafRankOne.exists_cover_trivialization_of_isInvertible
-      (X := X.toRingedSpace) X.ringCatSheaf.2 N
+      (X := X.toRingedSpace) X.ringCatSheaf.property N
   refine isIso_of_epi_of_trivializations f hepi fun x => ?_
   obtain ⟨y, hy⟩ := Opens.mem_iSup.mp (hVM ▸ (Opens.mem_top x))
   obtain ⟨z, hz⟩ := Opens.mem_iSup.mp (hVN ▸ (Opens.mem_top x))
@@ -345,12 +342,6 @@ noncomputable def pullbackObjUnitIso {Y : Scheme.{u}} (f : X ⟶ Y) :
     ⟨_, ⟨Scheme.Modules.pullbackPushforwardAdjunction f⟩⟩
   @asIso _ _ _ _ (SheafOfModules.pullbackObjUnitToUnit f.toRingCatSheafHom)
     (SheafOfModules.instIsIsoPullbackObjUnitToUnitOfFinal f.toRingCatSheafHom)
-
-/-- The preimage of an open under its own inclusion is everything. -/
-theorem preimage_self_eq_top (V : X.Opens) : V.ι ⁻¹ᵁ V = ⊤ := by
-  refine top_le_iff.mp fun y _ => ?_
-  have hrange : V.ι.base y ∈ V.ι.opensRange := ⟨y, rfl⟩
-  rwa [Scheme.Opens.opensRange_ι] at hrange
 
 /-- **A pullback is the unit on an open where the morphism factors through a trivializing open.**
 

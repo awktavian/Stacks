@@ -44,10 +44,12 @@ Everything is first done for an arbitrary sheaf of differential graded algebras 
 * [Stacks Project, Section 0FU3](https://stacks.math.columbia.edu/tag/0FU3)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public section
 
-attribute [local instance_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf
 
 open CategoryTheory CategoryTheory.MonoidalCategory Opposite TopologicalSpace
 open Stacks.Cohomology.GlobalKunneth Stacks.Cohomology.DerivedGlobalCupProduct
@@ -99,18 +101,20 @@ theorem exists_derivedForgetShiftedHom_comp_eq (n : ℤ)
       (toDerivedCategoryIso b hb).inv := by
     rw [hx, ← derivedHomEquivHomotopyHomOfKInjective_symm_apply hKI hGI hb]
     exact (e.symm_apply_apply g').symm
-  have hhom : ((derivedForget A).mapIso (toDerivedCategoryIso b hb)).hom =
-      DerivedCategory.Q.map b.toHomologicalComplex :=
-    derivedForget_map_toDerivedCategory_map A _
+  have hhom : ((derivedForget A).mapIso (toDerivedCategoryIso (J := X.J) b hb)).hom =
+      DerivedCategory.Q.map b.toHomologicalComplex := by
+    rw [Functor.mapIso_hom]
+    exact derivedForget_map_toDerivedCategory_map A _
   have hF : (derivedForget A).map g' = DerivedCategory.Q.map x.toHomologicalComplex ≫
-      ((derivedForget A).mapIso (toDerivedCategoryIso b hb)).inv := by
-    rw [hg', Functor.map_comp, derivedForget_map_toDerivedCategory_map, homotopyForget_quotient_map]
+      ((derivedForget A).mapIso (toDerivedCategoryIso (J := X.J) b hb)).inv := by
+    rw [hg', Functor.map_comp, derivedForget_map_toDerivedCategory_map,
+      homotopyForget_quotient_map A]
     rfl
   unfold derivedForgetShiftedHom
   refine (roof_paste (C := DerivedCategory (_root_.SheafOfModules.{u}
     (Stacks.SheafOfModules.Tensor.ringSheaf X.O))) _ _ _ _ _ _
     (Iso.hom_inv_id_app (DerivedCategory.Q.commShiftIso n) (regularModule A).complex)).trans ?_
-  show (derivedForget A).map g' ≫ _ = _
+  change (derivedForget A).map g' ≫ _ = _
   rw [hF]
   exact (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) ((congrArg (_ ≫ ·) hhom.symm).trans
     (Iso.inv_hom_id _))).trans (Category.comp_id _))
@@ -715,7 +719,8 @@ variable {X : RingedSpace.{u, u}} {A : TopCat.Sheaf CommRingCat.{u} X.carrier} {
 `ξ ∈ H^n_{dR}(X/S)` sends `η ∈ H^m_{dR}(X/S)` to `ξ ∪ η ∈ H^{n + m}_{dR}(X/S)`: the map `ξ'`
 induces on `H^m(X, -)`, read through `H^m(X, Ω^•[n]) = H^{n + m}_{dR}(X/S)`, is left cup product
 with `ξ` (the cup product of Tag 0FM3). -/
-@[stacks 0FU7 "property (3): the morphism acts on cohomology by cup product with the class"]
+@[stacks 0FU7 "property (3): the morphism xi' sends eta in H^m_dR to the cup product xi cup eta in
+  H^{n+m}_dR, read through H^m(X, Omega^bullet[n]) = H^{n+m}_dR"]
 theorem deRhamCohomologyCup_eq_deRhamClassMorphism (n m : ℤ) (ξ : deRhamCohomology B D n)
     (η : deRhamCohomology B D m) :
     deRhamCohomologyCup B D n m ξ η =

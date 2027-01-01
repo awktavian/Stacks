@@ -88,9 +88,9 @@ Stacks 047C applies.  That identification **is available**, for a quasi-coherent
 Stacks 03M0 with Stacks 03LW, which assumes no square cartesian — and 05VW itself is proved,
 downstream of this file, in
 `StacksFrontier/AlgebraicGeometry/Spaces/FlatModuleBaseChange.lean`.  The canonical comparison
-`AlgebraicGeometry.Space.restrictToChartSchemePullbackComparison` is a different statement, between a chart restriction and the inverse image
-of another chart restriction; it is only a morphism, and is not an isomorphism for a general
-module.
+`AlgebraicGeometry.Space.restrictToChartSchemePullbackComparison` is a different statement, between
+a chart restriction and the inverse image of another chart restriction; it is only a morphism, and
+is not an isomorphism for a general module.
 
 ## References
 
@@ -148,14 +148,14 @@ chart of `X` meets every point of `|X|` already sees all of Stacks 05VV.
 This is the reduction performed by the proof of Stacks 05VW. -/
 theorem isFlatOver_of_isFlatOverOnChartDiagram_of_surjective
     {Xs Ys : AlgebraicSpaces B S hS} (f : Xs ⟶ Ys)
-    (F : Modules.{u, u} B S hS Xs.1 Xs.2) [F.IsQuasicoherentOnSite]
-    (d : ChartDiagram B S hS Xs.1 Ys.1 f.hom)
+    (F : Modules.{u, u} B S hS Xs.obj Xs.property) [F.IsQuasicoherentOnSite]
+    (d : ChartDiagram B S hS Xs.obj Ys.obj f.hom)
     (hd : Function.Surjective
       (pointsMap B S hS (yoneda.obj d.U.obj.left) d.U.obj.hom))
-    (h : IsFlatOverOnChartDiagram B S hS Xs.2 F d) (xbar : GeometricPoint B S hS Xs.1) :
+    (h : IsFlatOverOnChartDiagram B S hS Xs.property F d) (xbar : GeometricPoint B S hS Xs.obj) :
     IsFlatOverAtGeometricPoint B S hS f F xbar := by
   obtain ⟨y, hy⟩ := hd xbar.image
-  obtain ⟨q, hq, -⟩ := exists_chartLift_of_chartPoint B S hS Xs.2 xbar d.U _
+  obtain ⟨q, hq, -⟩ := exists_chartLift_of_chartPoint B S hS Xs.property xbar d.U _
     (chartPoint_pointsToScheme_of_eq B S hS d.U.obj.left d.U.obj.hom y hy)
   exact (isFlatOverAtOnChartDiagram_iff_isFlatOverAtGeometricPoint B S hS f F
     ⟨d.U, q, hq⟩ d.V d.g d.comm).1 (h _)
@@ -168,22 +168,22 @@ The right-hand condition mentions no chart, so this is also the independence of 
 condition from the charts — which for a general, not necessarily quasi-coherent, `𝒪_X`-module is
 false; see the implementation notes. -/
 theorem isFlatOver_iff_forall_isFlatOverAtGeometricPoint {Xs Ys : AlgebraicSpaces B S hS}
-    (f : Xs ⟶ Ys) (F : Modules.{u, u} B S hS Xs.1 Xs.2) [F.IsQuasicoherentOnSite] :
-    IsFlatOver B S hS Xs.2 f.hom F ↔
-      ∀ xbar : GeometricPoint B S hS Xs.1, IsFlatOverAtGeometricPoint B S hS f F xbar := by
+    (f : Xs ⟶ Ys) (F : Modules.{u, u} B S hS Xs.obj Xs.property) [F.IsQuasicoherentOnSite] :
+    IsFlatOver B S hS Xs.property f.hom F ↔
+      ∀ xbar : GeometricPoint B S hS Xs.obj, IsFlatOverAtGeometricPoint B S hS f F xbar := by
   constructor
   · intro hflat xbar
-    obtain ⟨V₀, b, hbSurjective, hbEtale⟩ := Ys.2.exists_atlas
+    obtain ⟨V₀, b, hbSurjective, hbEtale⟩ := Ys.property.exists_atlas
     obtain ⟨U₀, a, g, hcomm, haSurjective, haEtale⟩ :=
-      exists_surjective_etale_presentation_lift B S hS Xs.2 Ys.2 f.hom V₀ b
+      exists_surjective_etale_presentation_lift B S hS Xs.property Ys.property f.hom V₀ b
         hbSurjective hbEtale
     exact isFlatOver_of_isFlatOverOnChartDiagram_of_surjective B S hS f F
       { U := ⟨CostructuredArrow.mk a, haEtale⟩, V := ⟨CostructuredArrow.mk b, hbEtale⟩
         g := g, comm := hcomm }
-      ((surjective_iff_surjective_pointsMap B S hS Xs.1 Xs.2 U₀ a).mp haSurjective)
+      ((surjective_iff_surjective_pointsMap B S hS Xs.obj Xs.property U₀ a).mp haSurjective)
       (hflat _) xbar
   · intro h d u
-    obtain ⟨xbar, q, hq, rfl⟩ := exists_geometricPoint_chartLift B S hS Xs.2 d.U u
+    obtain ⟨xbar, q, hq, rfl⟩ := exists_geometricPoint_chartLift B S hS Xs.property d.U u
     exact (isFlatOverAtOnChartDiagram_iff_isFlatOverAtGeometricPoint B S hS f F
       ⟨d.U, q, hq⟩ d.V d.g d.comm).2 (h xbar)
 

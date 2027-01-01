@@ -48,16 +48,16 @@ theorem mono_sigmaFunctor_map {α : Type u} {K K' : α → AddCommGrpCat.{u}}
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
-  (x : GeometricPoint B S hS Y.1)
+  (x : GeometricPoint B S hS Y.obj)
 
 /-- If a morphism of abelian sheaves on `X` has monomorphic stalks at every lift of a geometric
 point `x` of `Y`, then the stalk at `x` of its extension by zero is a monomorphism. -/
 @[stacks 08GU "the stalk of an extension by zero of a monomorphism"]
 theorem mono_sheafFiber_extensionByZero_map
-    {G H : Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u}} (ψ : G ⟶ H)
+    {G H : Sheaf (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u}} (ψ : G ⟶ H)
     (hψ : ∀ t : GeometricPointLift B S hS f.hom x,
       Mono ((liftSitePoint B S hS f t).sheafFiber.map ψ)) :
-    Mono ((etaleSitePoint B S hS Y.1 x Y.2).sheafFiber.map
+    Mono ((etaleSitePoint B S hS Y.obj x Y.property).sheafFiber.map
       ((abelianEtaleExtensionByZero B S hS f hf).map ψ)) :=
   @mono_of_mono_fac _ _ _ _ _ _ _ _
     (mono_comp' (inferInstance : Mono (stalkExtensionByZeroIso B S hS f hf x G).hom)
@@ -84,8 +84,8 @@ instance abelianEtaleExtensionByZero_additive :
 instance preservesMonomorphisms_abelianEtaleExtensionByZero :
     (abelianEtaleExtensionByZero B S hS f hf).PreservesMonomorphisms where
   preserves {G H} ψ hψ := by
-    refine (((isConservativeFamilyOfPoints_etaleSitePoint B S hS Y.1
-      Y.2).jointlyReflectMonomorphisms AddCommGrpCat.{u}).mono_iff _).2 fun Φ => ?_
+    refine (((isConservativeFamilyOfPoints_etaleSitePoint B S hS Y.obj
+      Y.property).jointlyReflectMonomorphisms AddCommGrpCat.{u}).mono_iff _).2 fun Φ => ?_
     obtain ⟨Φ, hΦ⟩ := Φ
     obtain ⟨x, rfl⟩ := (ObjectProperty.ofObj_iff _ Φ).1 hΦ
     exact EtaleShriekStalk.mono_sheafFiber_extensionByZero_map B S hS f hf x ψ fun _ =>

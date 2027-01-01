@@ -50,7 +50,8 @@ agree and why no stalk ever has to be looked at.
 Going through stalks instead would work, by `AlgebraicGeometry.Flat.of_stalkMap`, but it would
 force a comparison of two `A`-algebra structures on one stalk — the one induced by
 `AlgebraicGeometry.Scheme.Hom.stalkMap` and `Stacks.BaseAdicFiltration.stalkAlgebra` — which is
-exactly what the module docstring of `StacksFrontier/AlgebraicGeometry/BaseAdicFiltration/Basic.lean`
+exactly what the module docstring of
+`StacksFrontier/AlgebraicGeometry/BaseAdicFiltration/Basic.lean`
 arranges for its consumers to avoid.
 
 The low-priority instance `AlgebraicGeometry.Flat` carries for a subsingleton integral target does
@@ -102,13 +103,13 @@ This is the converse of `Stacks.BaseAdicFiltration.flat_sections_of_flat`. Flatn
 affine-local at the source and the target `Spec A` is affine, so the affine opens of `V` suffice;
 see the implementation notes. -/
 theorem flat_of_flat_sections (g : V ⟶ Spec (CommRingCat.of A))
-    (h : ∀ W : V.affineOpens, letI := sectionsAlgebra g W.1; Module.Flat A Γ(V, W.1)) :
+    (h : ∀ W : V.affineOpens, letI := sectionsAlgebra g W.val; Module.Flat A Γ(V, W.val)) :
     AlgebraicGeometry.Flat g := by
   refine HasRingHomProperty.of_iSup_eq_top (P := @AlgebraicGeometry.Flat)
     (fun W : V.affineOpens => W) (iSup_affineOpens_eq_top V) fun W => ?_
-  let := sectionsAlgebra g W.1
-  have halg : RingHom.Flat (algebraMap A Γ(V, W.1)) := RingHom.flat_algebraMap_iff.mpr (h W)
-  rw [appLE_hom_eq_algebraMap_comp g W.1]
+  let := sectionsAlgebra g W.val
+  have halg : RingHom.Flat (algebraMap A Γ(V, W.val)) := RingHom.flat_algebraMap_iff.mpr (h W)
+  rw [appLE_hom_eq_algebraMap_comp g W.val]
   exact RingHom.Flat.comp
     (RingHom.Flat.of_bijective (ConcreteCategory.bijective_of_isIso _)) halg
 
@@ -117,7 +118,7 @@ directions are `Stacks.BaseAdicFiltration.flat_sections_of_flat` and
 `Stacks.BaseAdicFiltration.flat_of_flat_sections`. -/
 theorem flat_iff_flat_sections (g : V ⟶ Spec (CommRingCat.of A)) :
     AlgebraicGeometry.Flat g ↔
-      ∀ W : V.affineOpens, letI := sectionsAlgebra g W.1; Module.Flat A Γ(V, W.1) :=
+      ∀ W : V.affineOpens, letI := sectionsAlgebra g W.val; Module.Flat A Γ(V, W.val) :=
   ⟨fun _ W => flat_sections_of_flat g W, flat_of_flat_sections g⟩
 
 /-- **The flatness input over a square-zero base.** Let `A` be a local ring whose maximal ideal
@@ -131,13 +132,13 @@ constructed family, with no hypothesis on the reduction of the family and no req
 conormal comparison be surjective. -/
 theorem flat_of_injective_lsmul_sections [IsLocalRing A]
     (hm : IsLocalRing.maximalIdeal A ^ 2 = ⊥) (g : V ⟶ Spec (CommRingCat.of A))
-    (h : ∀ W : V.affineOpens, letI := sectionsAlgebra g W.1;
+    (h : ∀ W : V.affineOpens, letI := sectionsAlgebra g W.val;
       Function.Injective (TensorProduct.lift
-        ((LinearMap.lsmul A Γ(V, W.1)).comp (IsLocalRing.maximalIdeal A).subtype))) :
+        ((LinearMap.lsmul A Γ(V, W.val)).comp (IsLocalRing.maximalIdeal A).subtype))) :
     AlgebraicGeometry.Flat g :=
   flat_of_flat_sections g fun W =>
-    let := sectionsAlgebra g W.1
-    (Module.Flat.iff_injective_lsmul_maximalIdeal hm Γ(V, W.1)).mpr (h W)
+    let := sectionsAlgebra g W.val
+    (Module.Flat.iff_injective_lsmul_maximalIdeal hm Γ(V, W.val)).mpr (h W)
 
 /-- **The flatness input over an arbitrary Artinian local base.** Let `A` be a local ring whose
 maximal ideal is nilpotent — an Artinian local ring, for instance — and let
@@ -151,13 +152,13 @@ ideal to square to zero, so it applies at the top of the `𝔪`-adic tower of
 steps. -/
 theorem flat_of_isZero_Tor'_one_sections [IsLocalRing A]
     (hnil : IsNilpotent (IsLocalRing.maximalIdeal A)) (g : V ⟶ Spec (CommRingCat.of A))
-    (h : ∀ W : V.affineOpens, letI := sectionsAlgebra g W.1;
+    (h : ∀ W : V.affineOpens, letI := sectionsAlgebra g W.val;
       IsZero (((Tor' (ModuleCat.{u} A) 1).obj
-        (ModuleCat.of A (A ⧸ IsLocalRing.maximalIdeal A))).obj (ModuleCat.of A Γ(V, W.1)))) :
+        (ModuleCat.of A (A ⧸ IsLocalRing.maximalIdeal A))).obj (ModuleCat.of A Γ(V, W.val)))) :
     AlgebraicGeometry.Flat g :=
   flat_of_flat_sections g fun W =>
-    let := sectionsAlgebra g W.1
-    (Module.Flat.iff_isZero_Tor'_one_residueField_of_isNilpotent hnil Γ(V, W.1)).mpr (h W)
+    let := sectionsAlgebra g W.val
+    (Module.Flat.iff_isZero_Tor'_one_residueField_of_isNilpotent hnil Γ(V, W.val)).mpr (h W)
 
 end Stacks.BaseAdicFiltration
 

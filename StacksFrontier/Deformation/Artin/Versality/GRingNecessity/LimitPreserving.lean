@@ -90,7 +90,7 @@ theorem factorizationCategory_isLimitPreservingOnObjects [IsNoetherianRing Λ]
   have : ∀ j : I, QuasiSeparatedSpace (D'.obj j) := fun _ => inferInstance
   obtain ⟨g, hg⟩ : FactorsThroughPuncturedCoprod 𝔪 C
       (structureHom B hS ((affineIncl B hS).obj c.pt)) :=
-    xf.as.2
+    xf.as.property
   obtain ⟨i₀, g₀, -, hg₀⟩ := Scheme.exists_π_app_comp_eq_of_locallyOfFinitePresentation D' t
     (puncturedCoprodMap 𝔪 C) ((BigAffineFppf.toScheme B (Spec (.of Λ)) hS).mapCone c) hc g (by
       ext j

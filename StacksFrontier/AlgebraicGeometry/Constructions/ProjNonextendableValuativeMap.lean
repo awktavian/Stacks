@@ -322,25 +322,25 @@ private lemma target_algebraMap_fraction_injective (hm : positiveIdeal.IsPrime) 
   rw [IsScalarTower.algebraMap_eq fractionalExponentAlgebra A K]
   exact (IsFractionRing.injective A K).comp (IsLocalization.injective A hM)
 
-private lemma projective_variables_cover
-    [GradedRing (MvPolynomial.homogeneousSubmodule ℕ ℂ)] :
-    (⨆ i : ℕ, Proj.basicOpen (MvPolynomial.homogeneousSubmodule ℕ ℂ)
+private lemma projective_variables_cover {σ R : Type*} [CommRing R]
+    [GradedRing (MvPolynomial.homogeneousSubmodule σ R)] :
+    (⨆ i : σ, Proj.basicOpen (MvPolynomial.homogeneousSubmodule σ R)
       (MvPolynomial.X i)) = ⊤ := by
   classical
   apply Proj.iSup_basicOpen_eq_top'
-  · exact fun i => ⟨1, MvPolynomial.isHomogeneous_X ℂ i⟩
+  · exact fun i => ⟨1, MvPolynomial.isHomogeneous_X R i⟩
   · apply top_unique
     intro p hp
     clear hp
     change p ∈ Algebra.adjoin
-      (MvPolynomial.homogeneousSubmodule ℕ ℂ 0)
-      (Set.range (MvPolynomial.X : ℕ → MvPolynomial ℕ ℂ))
+      (MvPolynomial.homogeneousSubmodule σ R 0)
+      (Set.range (MvPolynomial.X : σ → MvPolynomial σ R))
     induction p using MvPolynomial.induction_on with
     | C r =>
-        let c : MvPolynomial.homogeneousSubmodule ℕ ℂ 0 := ⟨MvPolynomial.C r, by simp⟩
-        change (c : MvPolynomial ℕ ℂ) ∈ _
-        exact (Algebra.adjoin (MvPolynomial.homogeneousSubmodule ℕ ℂ 0)
-          (Set.range (MvPolynomial.X : ℕ → MvPolynomial ℕ ℂ))).algebraMap_mem c
+        let c : MvPolynomial.homogeneousSubmodule σ R 0 := ⟨MvPolynomial.C r, by simp⟩
+        change (c : MvPolynomial σ R) ∈ _
+        exact (Algebra.adjoin (MvPolynomial.homogeneousSubmodule σ R 0)
+          (Set.range (MvPolynomial.X : σ → MvPolynomial σ R))).algebraMap_mem c
     | add p q hp hq => exact (Algebra.adjoin _ _).add_mem hp hq
     | mul_X p i hp =>
         exact (Algebra.adjoin _ _).mul_mem hp (Algebra.subset_adjoin ⟨i, rfl⟩)

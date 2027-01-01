@@ -78,8 +78,8 @@ theorem hasResolutionProperty_limitAlgebraicSpace_iff
     (hqc : ∀ i, IsQuasiCompactSpace B S hS (D.obj i))
     (hqs : ∀ i, IsAbsolutelyQuasiSeparated B S hS hZ (D.obj i)) :
     HasResolutionProperty.{u, u} B S hS
-        (limitAlgebraicSpace B S hS D hSize hHomSize hD hAffine).1
-        (limitAlgebraicSpace B S hS D hSize hHomSize hD hAffine).2 ↔
+        (limitAlgebraicSpace B S hS D hSize hHomSize hD hAffine).obj
+        (limitAlgebraicSpace B S hS D hSize hHomSize hD hAffine).property ↔
       ∃ i, HasResolutionProperty.{u, u} B S hS (D.obj i) (hD i) := by
   refine ⟨fun hres => ?_, fun ⟨i, h⟩ =>
     hasResolutionProperty_limitAlgebraicSpace_of_stage B S hS hZ D hSize hHomSize hD hAffine i

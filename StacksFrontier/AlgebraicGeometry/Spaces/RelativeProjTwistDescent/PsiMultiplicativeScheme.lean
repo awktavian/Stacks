@@ -262,7 +262,7 @@ unit of `v^*𝒜` and by `ψ_0`
 (`AlgebraicGeometry.Space.RelativeProjSituation.psiChartSchemeHomOfAdjoint`), is the unit
 `𝒪 ⟶ 𝒪(0)` of the twists on `V ×_X P`. -/
 theorem pullbackUnitIso_inv_comp_psiChartSchemeHomOfAdjoint
-    (V : BigFppfOver s.site s.base s.containsBase) (v : yoneda.obj V ⟶ s.space.1) :
+    (V : BigFppfOver s.site s.base s.containsBase) (v : yoneda.obj V ⟶ s.space.obj) :
     type_of% (pullbackUnitIso_inv_comp_pullbackAdjointPsi (s.shrink.pointAlgebra V v)
       (s.toRelativeProj V v) (s.fibreToBase V v) (s.fibreToBase_eq V v)) :=
   pullbackUnitIso_inv_comp_pullbackAdjointPsi (s.shrink.pointAlgebra V v) (s.toRelativeProj V v)
@@ -272,7 +272,7 @@ theorem pullbackUnitIso_inv_comp_psiChartSchemeHomOfAdjoint
 with the tensor product of `ψ_i` and `ψ_j` spelled through the tensor product of sheaves of
 modules on the Zariski ringed site of the scheme of `V ×_X P`. -/
 theorem pullbackTensorIso_inv_comp_psiChartSchemeHomOfAdjoint_zariskiRingedSite
-    (V : BigFppfOver s.site s.base s.containsBase) (v : yoneda.obj V ⟶ s.space.1) (i j : ℕ) :
+    (V : BigFppfOver s.site s.base s.containsBase) (v : yoneda.obj V ⟶ s.space.obj) (i j : ℕ) :
     type_of% (pullbackTensorIso_inv_comp_pullbackAdjointPsi_zariskiRingedSite
       (s.shrink.pointAlgebra V v) (s.toRelativeProj V v) (s.fibreToBase V v)
       (s.fibreToBase_eq V v) i j) :=
@@ -282,7 +282,7 @@ theorem pullbackTensorIso_inv_comp_psiChartSchemeHomOfAdjoint_zariskiRingedSite
 /-- `AlgebraicGeometry.Space.RelativeProjSituation.psiChartSchemeHomOfAdjoint` is
 `AlgebraicGeometry.Space.pullbackAdjointPsi` at the point, by definition. -/
 theorem psiChartSchemeHomOfAdjoint_eq (V : BigFppfOver s.site s.base s.containsBase)
-    (v : yoneda.obj V ⟶ s.space.1) (n : ℕ) :
+    (v : yoneda.obj V ⟶ s.space.obj) (n : ℕ) :
     s.psiChartSchemeHomOfAdjoint V v n =
       pullbackAdjointPsi (s.shrink.pointAlgebra V v) (s.toRelativeProj V v) (s.fibreToBase V v)
         (s.fibreToBase_eq V v) n :=

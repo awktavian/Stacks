@@ -52,6 +52,11 @@ descended along the localization of the K-flat complexes at the quasi-isomorphis
 * [Stacks Project, Tag 01CU](https://stacks.math.columbia.edu/tag/01CU)
 -/
 
+attribute [local instance] AlgebraicGeometry.RingedSite.additive_smallModelModulesEquivalence
+attribute [local instance] AlgebraicGeometry.RingedSite.hasSheafify_denseRestrict
+attribute [local instance] AlgebraicGeometry.RingedSite.hasWeakSheafify_denseRestrict
+attribute [local instance] AlgebraicGeometry.RingedSite.wEqualsLocallyBijective_denseRestrict
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -96,7 +101,7 @@ theorem reindexModTensorComplexIso_hom_naturality_left {K K' : CochainComplex
   let := fun K L => CochainComplex.KFlatBifunctor.hasTotal_mapBicomplex_of_equivalence
     (Tensor.sheafTensor.{u₁, v₁, w} O)
     (Tensor.sheafTensor.{u₂, v₂, w} (reindexCommRingGeneral J' e O)) (reindexMod J' e O)
-    (TensorPower.whiskerTensorSheafIso (J' := J') O.val (Tensor.ringSheaf.{u₁, v₁, w} O).cond
+    (TensorPower.whiskerTensorSheafIso (J' := J') O.obj (Tensor.ringSheaf.{u₁, v₁, w} O).property
       e.functor)
     (fun f N => reindexTensorIso_naturality_left J' e O f N)
     (fun M {_ _} g => reindexTensorIso_naturality_right J' e O M g) K L
@@ -104,7 +109,7 @@ theorem reindexModTensorComplexIso_hom_naturality_left {K K' : CochainComplex
     (Tensor.sheafTensor.{u₁, v₁, w} O)
     (Tensor.sheafTensor.{u₂, v₂, w} (reindexCommRingGeneral J' e O))
     (reindexMod J' e O).functor (reindexMod J' e O).functor (reindexMod J' e O).functor
-    (TensorPower.whiskerTensorSheafIso (J' := J') O.val (Tensor.ringSheaf.{u₁, v₁, w} O).cond
+    (TensorPower.whiskerTensorSheafIso (J' := J') O.obj (Tensor.ringSheaf.{u₁, v₁, w} O).property
       e.functor)
     (fun f N => reindexTensorIso_naturality_left J' e O f N)
     (fun M {_ _} g => reindexTensorIso_naturality_right J' e O M g) f L
@@ -176,7 +181,7 @@ def smallModelKFlatTensorRightIso
         (Stacks.Cohomology.Torsors.Generators.smallModelRingedSite X)).FullSubcategory :=
     ObjectProperty.lift _ ((Stacks.SheafOfModules.kFlatComplexes X).ι ⋙ Φc) fun A =>
       Stacks.SheafOfModules.SiteEquivalenceDerivedTensor.kFlat_reindexMod_map (smallTopology X)
-        (equivSmallModel.{u} X.C).symm X.O A.obj A.2
+        (equivSmallModel.{u} X.C).symm X.O A.obj A.property
   let e3 : (Stacks.SheafOfModules.kFlatComplexes X).ι ⋙
         (Stacks.SheafOfModules.Tensor.tensorComplex X.O).flip.obj L ⋙ Φc ≅
       (Stacks.SheafOfModules.kFlatComplexes X).ι ⋙ Φc ⋙

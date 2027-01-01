@@ -136,7 +136,7 @@ def spacesDirectImageIdIso (X : AlgebraicSpaces B S hS) :
 invertible: restriction along the comparison functor is an equivalence and the Kan extension is
 its quasi-inverse. -/
 instance isIso_comparisonCounit_app (X : AlgebraicSpaces B S hS)
-    (F : Sheaf (SmallEtale.topology B S hS X.1) (Type u)) :
+    (F : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) :
     IsIso ((comparisonAdjunction B S hS X).counit.app F) := by
   rw [← restriction_map_ranIso_inv_comp_counitIso B S hS X F]
   exact IsIso.comp_isIso' (((smallEtaleComparisonRestriction B S hS X).mapIso
@@ -148,7 +148,7 @@ along it, is the identity functor on sheaves of sets on the small étale site: t
 the counit of the Kan-extension adjunction. -/
 def comparisonRanRestrictionIso (X : AlgebraicSpaces B S hS) :
     smallEtaleComparisonRan B S hS X ⋙ smallEtaleComparisonRestriction B S hS X ≅
-      𝟭 (Sheaf (SmallEtale.topology B S hS X.1) (Type u)) :=
+      𝟭 (Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) :=
   NatIso.ofComponents (fun F ↦ asIso ((comparisonAdjunction B S hS X).counit.app F))
     (fun φ ↦ (comparisonAdjunction B S hS X).counit.naturality φ)
 
@@ -156,7 +156,7 @@ def comparisonRanRestrictionIso (X : AlgebraicSpaces B S hS) :
 algebraic spaces is the identity functor. -/
 def smallEtaleDirectImageRanIdIso (X : AlgebraicSpaces B S hS) :
     smallEtaleDirectImageRan B S hS (𝟙 X) ≅
-      𝟭 (Sheaf (SmallEtale.topology B S hS X.1) (Type u)) :=
+      𝟭 (Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) :=
   Functor.isoWhiskerLeft (smallEtaleComparisonRan B S hS X)
       (Functor.isoWhiskerRight (spacesDirectImageIdIso B S hS X)
         (smallEtaleComparisonRestriction B S hS X)) ≪≫
@@ -166,7 +166,7 @@ def smallEtaleDirectImageRanIdIso (X : AlgebraicSpaces B S hS) :
 algebraic spaces is the identity functor.** -/
 def smallEtaleDirectImageIdIso (X : AlgebraicSpaces B S hS) :
     smallEtaleDirectImage B S hS (𝟙 X) ≅
-      𝟭 (Sheaf (SmallEtale.topology B S hS X.1) (Type u)) :=
+      𝟭 (Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) :=
   smallEtaleDirectImageRanIso B S hS (𝟙 X) ≪≫ smallEtaleDirectImageRanIdIso B S hS X
 
 /-- The identification of the Kan-extension form of the direct image along an identity with the
@@ -176,7 +176,7 @@ structured arrow given by the identity base-change comparison.
 This holds by definitional unfolding: both are the counit of the Kan-extension adjunction
 applied after restriction along that morphism. -/
 theorem smallEtaleDirectImageRanIdIso_hom_app_apply (X : AlgebraicSpaces B S hS)
-    (F : Sheaf (SmallEtale.topology B S hS X.1) (Type u)) (V : SmallEtale B S hS X.1)
+    (F : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) (V : SmallEtale B S hS X.obj)
     (a : ((smallEtaleDirectImageRan B S hS (𝟙 X)).obj F).obj.obj (op V)) :
     ((smallEtaleDirectImageRanIdIso B S hS X).hom.app F).hom.app (op V) a =
       (chartProjection B S hS (𝟙 X) V
@@ -216,11 +216,11 @@ theorem toSpaces_map_spacesBaseChange_id_inv_comp_projection (X : AlgebraicSpace
 /-- **The chart morphism of an identity is an identity.** For an étale scheme chart `V` of `X`,
 the morphism of schemes induced by the chart of `X` above `X ×_X V` given by the inverse of the
 identity base-change comparison at `V` is the identity of `V`. -/
-theorem chartBaseChangeMap_id (X : AlgebraicSpaces B S hS) (V : SmallEtale B S hS X.1) :
+theorem chartBaseChangeMap_id (X : AlgebraicSpaces B S hS) (V : SmallEtale B S hS X.obj) :
     chartBaseChangeMap B S hS (𝟙 X) V
         (StructuredArrow.mk ((spacesBaseChange_id B S hS X).inv.app
           ((comparisonFunctor B S hS X).obj V)).op) =
-      𝟙 ((SmallEtale.toOver B S hS X.1).obj V) := by
+      𝟙 ((SmallEtale.toOver B S hS X.obj).obj V) := by
   apply yoneda.map_injective
   rw [yoneda_map_chartBaseChangeMap]
   refine Eq.trans (congrArg (fun m ↦ m.hom)
@@ -229,7 +229,7 @@ theorem chartBaseChangeMap_id (X : AlgebraicSpaces B S hS) (V : SmallEtale B S h
   exact (CategoryTheory.Functor.map_id yoneda _).symm
 
 /-- Pullback of regular functions along the chart morphism of an identity does nothing. -/
-theorem chartPullback_id (X : AlgebraicSpaces B S hS) (V : SmallEtale B S hS X.1)
+theorem chartPullback_id (X : AlgebraicSpaces B S hS) (V : SmallEtale B S hS X.obj)
     (x : (structureSetSheaf B S hS X).obj.obj (op V)) :
     chartPullback B S hS (𝟙 X) V
         (StructuredArrow.mk ((spacesBaseChange_id B S hS X).inv.app
@@ -280,16 +280,16 @@ canonical identification of the two sheaves of rings; a morphism of sheaves of r
 underlying morphism of sheaves of sets is invertible is invertible. -/
 instance isIso_structureSharp_id (X : AlgebraicSpaces B S hS) :
     IsIso (structureSharp B S hS (𝟙 X)) := by
-  have h : IsIso ((sheafCompose (SmallEtale.topology B S hS X.1) (forget RingCat.{u})).map
+  have h : IsIso ((sheafCompose (SmallEtale.topology B S hS X.obj) (forget RingCat.{u})).map
       (structureSharp B S hS (𝟙 X))) := by
-    rw [show (sheafCompose (SmallEtale.topology B S hS X.1) (forget RingCat.{u})).map
+    rw [show (sheafCompose (SmallEtale.topology B S hS X.obj) (forget RingCat.{u})).map
         (structureSharp B S hS (𝟙 X)) =
         (smallEtaleDirectImageIdIso B S hS X).inv.app (structureSetSheaf B S hS X) from
       structureSharpSet_id B S hS X]
     exact ((smallEtaleDirectImageIdIso B S hS X).app
       (structureSetSheaf B S hS X)).isIso_inv
   exact isIso_of_reflects_iso (structureSharp B S hS (𝟙 X))
-    (sheafCompose (SmallEtale.topology B S hS X.1) (forget RingCat.{u}))
+    (sheafCompose (SmallEtale.topology B S hS X.obj) (forget RingCat.{u}))
 
 /-! ### The unit law -/
 
@@ -305,7 +305,7 @@ This is the datum that the `idIso` field of
 `AlgebraicGeometry.Space.ModulePushforwardCoherence` assumes. -/
 @[stacks 03LU "the unit law for the direct image"]
 def modulePushforwardIdIso (X : AlgebraicSpaces B S hS) :
-    modulePushforward B S hS (𝟙 X) ≅ 𝟭 (Modules.{u, u} B S hS X.1 X.2) :=
+    modulePushforward B S hS (𝟙 X) ≅ 𝟭 (Modules.{u, u} B S hS X.obj X.property) :=
   eqToIso (pushforwardModules_eq_modulePushforward B S hS (𝟙 X)).symm ≪≫
     (RingedToposHom.pushforwardModulesIsoId (smallEtaleRingedToposHom B S hS (𝟙 X))
       (smallEtaleDirectImageIdIso B S hS X).symm
@@ -321,22 +321,26 @@ identity functor is the identity functor. -/
 @[stacks 03LU
   "the unit law: the inverse image of modules along an identity is the identity functor"]
 def modulePullbackIdIso (X : AlgebraicSpaces B S hS) :
-    modulePullback B S hS (𝟙 X) ≅ 𝟭 (Modules.{u, u} B S hS X.1 X.2) :=
+    modulePullback B S hS (𝟙 X) ≅ 𝟭 (Modules.{u, u} B S hS X.obj X.property) :=
   Adjunction.leftAdjointIdIso (modulePullbackAdjunction B S hS (𝟙 X))
     (modulePushforwardIdIso B S hS X)
 
 /-- The inverse image of `𝒪`-modules along an identity morphism of algebraic spaces is an
 equivalence, being isomorphic to the identity functor. -/
-instance isEquivalence_modulePullback_id (X : AlgebraicSpaces B S hS) :
+theorem isEquivalence_modulePullback_id (X : AlgebraicSpaces B S hS) :
     (modulePullback B S hS (𝟙 X)).IsEquivalence :=
   Functor.isEquivalence_of_iso (modulePullbackIdIso B S hS X).symm
+
+attribute [local instance] AlgebraicGeometry.Space.isEquivalence_modulePullback_id
 
 /-- **The inverse image of `𝒪`-modules along an identity morphism of algebraic spaces reflects
 isomorphisms.** This is the form in which the unit law is used: a morphism of `𝒪_X`-modules
 whose inverse image along `𝟙 X` is invertible is itself invertible. -/
-instance reflectsIsomorphisms_modulePullback_id (X : AlgebraicSpaces B S hS) :
+theorem reflectsIsomorphisms_modulePullback_id (X : AlgebraicSpaces B S hS) :
     (modulePullback B S hS (𝟙 X)).ReflectsIsomorphisms :=
   inferInstance
+
+attribute [local instance] reflectsIsomorphisms_modulePullback_id
 
 end AlgebraicGeometry.Space
 

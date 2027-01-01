@@ -156,17 +156,18 @@ source of [Stacks, Tag 01NK]'s `θ` for the induced datum**, along a morphism `j
 with `j ≫ r' = r_{ℒ|_{f^{-1}(V)}, ψ'} ≫ i_V`: the pseudofunctoriality of the inverse image and the
 chart identification of the twists of [Stacks, Tag 01NR]. -/
 def sourceIso (P : GradedPowerMap A f) (t : Triple A P.L) (V : S.affineOpens)
-    (j : ((P.affineDatum V.1).coveringOpen).toScheme ⟶ t.1.toScheme)
-    (hj : j ≫ t.2.1 = (P.affineDatum V.1).glued ≫ (relativeProj A).chart V.1 V.2) (n : ℤ) :
+    (j : ((P.affineDatum V.val).coveringOpen).toScheme ⟶ t.1.toScheme)
+    (hj : j ≫ t.2.1 = (P.affineDatum V.val).glued ≫
+        (relativeProj A).chart V.val V.property) (n : ℤ) :
     (Scheme.Modules.pullback j).obj ((Scheme.Modules.pullback t.2.1).obj
         ((GluedTwistAlgebra.twistDataOfGradedAlgebra A).algebra.piece n))
-      ≅ (Scheme.Modules.pullback (P.affineDatum V.1).glued).obj
-          (Stacks.AlgebraicGeometry.ProjChartGradedTheta.twistM (A.grading V.1) n) :=
+      ≅ (Scheme.Modules.pullback (P.affineDatum V.val).glued).obj
+          (Stacks.AlgebraicGeometry.ProjChartGradedTheta.twistM (A.grading V.val) n) :=
   (Scheme.Modules.pullbackComp j t.2.1).app _
     ≪≫ (Scheme.Modules.pullbackCongr hj).app _
-    ≪≫ (Scheme.Modules.pullbackComp (P.affineDatum V.1).glued
-          ((relativeProj A).chart V.1 V.2)).symm.app _
-    ≪≫ (Scheme.Modules.pullback (P.affineDatum V.1).glued).mapIso
+    ≪≫ (Scheme.Modules.pullbackComp (P.affineDatum V.val).glued
+          ((relativeProj A).chart V.val V.property)).symm.app _
+    ≪≫ (Scheme.Modules.pullback (P.affineDatum V.val).glued).mapIso
           (Stacks.AlgebraicGeometry.Tag07ZGTwist.chartTwistIso A n V)
 
 /-- **The target of `θ'` over the piece of `U'` over an affine open `V` of the base, read as the
@@ -174,20 +175,20 @@ target of [Stacks, Tag 01NK]'s `θ` for the induced datum**, along a morphism `j
 over `X`: the pseudofunctoriality of the inverse image and the comparison of the integer tensor
 powers of [Stacks, Tag 01CU] with restriction to `f^{-1}(V)`. -/
 def targetIso (P : GradedPowerMap A f) (t : Triple A P.L) (V : S.affineOpens)
-    (j : ((P.affineDatum V.1).coveringOpen).toScheme ⟶ t.1.toScheme)
-    (hj : j ≫ t.1.ι = ((P.affineDatum V.1).coveringOpen).ι ≫ (f ⁻¹ᵁ V.1).ι) (n : ℤ) :
+    (j : ((P.affineDatum V.val).coveringOpen).toScheme ⟶ t.1.toScheme)
+    (hj : j ≫ t.1.ι = ((P.affineDatum V.val).coveringOpen).ι ≫ (f ⁻¹ᵁ V.val).ι) (n : ℤ) :
     (Scheme.Modules.pullback j).obj ((laurentOn P.L t.1).piece n)
-      ≅ (P.affineDatum V.1).laurentPiece n :=
+      ≅ (P.affineDatum V.val).laurentPiece n :=
   (Scheme.Modules.pullback j).mapIso
       ((Scheme.Modules.restrictFunctorIsoPullback t.1.ι).app (tensorPowerModule X P.L n))
     ≪≫ (Scheme.Modules.pullbackComp j t.1.ι).app _
     ≪≫ (Scheme.Modules.pullbackCongr hj).app _
-    ≪≫ (Scheme.Modules.pullbackComp ((P.affineDatum V.1).coveringOpen).ι
-          (f ⁻¹ᵁ V.1).ι).symm.app _
-    ≪≫ (Scheme.Modules.pullback ((P.affineDatum V.1).coveringOpen).ι).mapIso
-          (Stacks.AlgebraicGeometry.ProjChartIntPullbackMul.intPullIso (f ⁻¹ᵁ V.1).ι P.L n)
+    ≪≫ (Scheme.Modules.pullbackComp ((P.affineDatum V.val).coveringOpen).ι
+          (f ⁻¹ᵁ V.val).ι).symm.app _
+    ≪≫ (Scheme.Modules.pullback ((P.affineDatum V.val).coveringOpen).ι).mapIso
+          (Stacks.AlgebraicGeometry.ProjChartIntPullbackMul.intPullIso (f ⁻¹ᵁ V.val).ι P.L n)
     ≪≫ ((Scheme.Modules.restrictFunctorIsoPullback
-          ((P.affineDatum V.1).coveringOpen).ι).app _).symm
+          ((P.affineDatum V.val).coveringOpen).ι).app _).symm
 
 /-- **Property (3) of [Stacks, Tag 01O9]** for a triple `(U', r', θ')`, in full: for every affine
 open `V` of the base, the restriction of `(U', r', θ')` over `V` agrees via `i_V` with the triple
@@ -197,15 +198,15 @@ open `V` of the base, the restriction of `(U', r', θ')` over `V` agrees via `i_
 inverse image of `θ'` along `j` is [Stacks, Tag 01NK]'s `θ` in every degree `n ≥ 0`. -/
 def IsClauseThree (P : GradedPowerMap A f) (t : Triple A P.L) : Prop :=
   ∀ V : S.affineOpens,
-    (f ⁻¹ᵁ V.1).ι ''ᵁ (P.affineDatum V.1).coveringOpen = t.1 ⊓ f ⁻¹ᵁ V.1 ∧
-      ∀ (j : ((P.affineDatum V.1).coveringOpen).toScheme ⟶ t.1.toScheme)
-        (hjι : j ≫ t.1.ι = ((P.affineDatum V.1).coveringOpen).ι ≫ (f ⁻¹ᵁ V.1).ι),
-        ∃ hj : j ≫ t.2.1 = (P.affineDatum V.1).glued ≫ (relativeProj A).chart V.1 V.2,
+    (f ⁻¹ᵁ V.val).ι ''ᵁ (P.affineDatum V.val).coveringOpen = t.1 ⊓ f ⁻¹ᵁ V.val ∧
+      ∀ (j : ((P.affineDatum V.val).coveringOpen).toScheme ⟶ t.1.toScheme)
+        (hjι : j ≫ t.1.ι = ((P.affineDatum V.val).coveringOpen).ι ≫ (f ⁻¹ᵁ V.val).ι),
+        ∃ hj : j ≫ t.2.1 = (P.affineDatum V.val).glued ≫ (relativeProj A).chart V.val V.property,
           ∀ n : ℕ,
             (sourceIso P t V j hj n).inv ≫ (Scheme.Modules.pullback j).map (t.2.2.app n)
                 ≫ (targetIso P t V j hjι n).hom
-              = (Stacks.AlgebraicGeometry.ProjChartGradedThetaBuild.theta (A.grading V.1)
-                  (P.affineDatum V.1)).app n
+              = (Stacks.AlgebraicGeometry.ProjChartGradedThetaBuild.theta (A.grading V.val)
+                  (P.affineDatum V.val)).app n
 
 /-- A triple **has properties (1), (2) and (3)** of [Stacks, Tag 01O9] for `ψ`. -/
 def IsTriple (ψ : Twisting f (situationAlgebra A) 1 L) (t : Triple A L) : Prop :=

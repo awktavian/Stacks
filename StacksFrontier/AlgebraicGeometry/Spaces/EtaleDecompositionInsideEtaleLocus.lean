@@ -228,15 +228,15 @@ This is the étale neighbourhood that the proof of [Stacks, Tag 0GUZ] chooses be
 the surjectivity of its map; see the module documentation for what remains of that step. -/
 theorem exists_etale_decomposition_isIso_part_factorsThrough_chart
     (hZ : B.Contains (⊤_ Scheme.{u})) (X : AlgebraicSpaces B S hS)
-    (hqc : IsQuasiCompactSpace B S hS X.1)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hqc : IsQuasiCompactSpace B S hS X.obj)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
     (D : ResolutionPropertyDescentSituation B S hS hZ X hqc hqs)
     (v : points B S hS (yoneda.obj D.V)) :
-    ∃ (U : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (_ : IsAlgebraicSpace B S hS U) (g : U ⟶ X.1)
+    ∃ (U : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (_ : IsAlgebraicSpace B S hS U) (g : U ⟶ X.obj)
       (u : points B S hS U) (W WV : Subfunctor (pullback g D.π)),
       IsEtale B S hS g ∧
       pointsMap B S hS U g u =
-        pointsMap B S hS D.Y.1 D.π (pointsMap B S hS (yoneda.obj D.V) D.j v) ∧
+        pointsMap B S hS D.Y.obj D.π (pointsMap B S hS (yoneda.obj D.V) D.j v) ∧
       IsOpenSubspace B S hS W ∧
       IsClosedSubspace B S hS W ∧
       IsOpenSubspace B S hS WV ∧
@@ -251,8 +251,8 @@ theorem exists_etale_decomposition_isIso_part_factorsThrough_chart
         pointsMap B S hS WV.toFunctor (WV.ι ≫ pullback.snd g D.π) w =
           pointsMap B S hS (yoneda.obj D.V) D.j v :=
   exists_etale_decomposition_isIso_part_factorsThrough B S hS
-    (isAlgebraicSpace_yoneda B S hS D.V) D.Y.2 X.2 D.π
-    (isSeparated_of_isFinite B S hS D.π D.Y.2 X.2 D.isFinite_π)
+    (isAlgebraicSpace_yoneda B S hS D.V) D.Y.property X.property D.π
+    (isSeparated_of_isFinite B S hS D.π D.Y.property X.property D.isFinite_π)
     D.j D.isOpenImmersion_j (D.comp_eq ▸ D.isEtale_φ) v
 
 /-- **`ℐⁿ` restricts to the whole structure sheaf along an étale morphism factoring through the
@@ -275,11 +275,11 @@ structure sheaf, so `ℐⁿ` is the unit ideal on every chart of `Z` by
 `AlgebraicGeometry.Space.isIso_etaleModulePullback_map_idealSheaf_ι` asks for. -/
 theorem isIso_etaleModulePullback_map_idealSheafPow_ι_of_comp_eq_chart
     (hZ : B.Contains (⊤_ Scheme.{u})) (X : AlgebraicSpaces B S hS)
-    (hqc : IsQuasiCompactSpace B S hS X.1)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hqc : IsQuasiCompactSpace B S hS X.obj)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
     (D : ResolutionPropertyDescentSituation B S hS hZ X hqc hqs)
     {Z : AlgebraicSpaces B S hS} (c : Z ⟶ D.Y) (hc : IsEtale B S hS c.hom)
-    (t : Z.1 ⟶ yoneda.obj D.V) (ht : t ≫ D.j = c.hom) (n : ℕ) :
+    (t : Z.obj ⟶ yoneda.obj D.V) (ht : t ≫ D.j = c.hom) (n : ℕ) :
     IsIso ((etaleModulePullback.{u, u} B S hS c hc).map
       (SheafOfModules.idealSheafPow D.I n).ι) := by
   -- The unit locus of `ℐ` is the image of the chart, the condition of the situation being an
@@ -289,10 +289,10 @@ theorem isIso_etaleModulePullback_map_idealSheafPow_ι_of_comp_eq_chart
   have hunit : idealUnitLocus B S hS D.Y D.I =
       Set.range (pointsMap B S hS (yoneda.obj D.V) D.j) := by
     simpa using congrArg compl hcompl
-  have hrange : Set.range (pointsMap B S hS Z.1 c.hom) ⊆ idealUnitLocus B S hS D.Y D.I := by
+  have hrange : Set.range (pointsMap B S hS Z.obj c.hom) ⊆ idealUnitLocus B S hS D.Y D.I := by
     rw [hunit]
     rintro _ ⟨z, rfl⟩
-    exact ⟨pointsMap B S hS Z.1 t z, by rw [← pointsMap_comp_apply, ht]⟩
+    exact ⟨pointsMap B S hS Z.obj t z, by rw [← pointsMap_comp_apply, ht]⟩
   have hpow : idealUnitLocus B S hS D.Y D.I ⊆
       idealUnitLocus B S hS D.Y (SheafOfModules.idealSheafPow D.I n) := by
     cases n with

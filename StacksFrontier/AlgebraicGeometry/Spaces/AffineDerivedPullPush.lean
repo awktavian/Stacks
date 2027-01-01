@@ -34,15 +34,14 @@ map `E ⊗^L f_*𝒪_X ⟶ Rf_*Lf^*E` is an isomorphism.
 * [Stacks Project, Tag 08GE](https://stacks.math.columbia.edu/tag/08GE)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 open Stacks.Cohomology.DerivedPushforward (derivedPushforward)
 open scoped CategoryTheory.Prod
-
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 universe u
 
@@ -93,7 +92,7 @@ private lemma isIso_derivedPushforward_unit_map (f : X ⟶ Y)
 factor of `derivedPushforwardStructureTensorMap`, is an isomorphism for an affine morphism `f` to
 an affine algebraic space and `E` in `D_QCoh(𝒪_Y)`. -/
 theorem isIso_adjunctionTensorMapSnd_structureDerived_of_isAffineSpace (f : X ⟶ Y)
-    (hf : IsAffineHom B S hS f.hom) (hY : IsAffineSpace B S hS Y.1)
+    (hf : IsAffineHom B S hS f.hom) (hY : IsAffineSpace B S hS Y.obj)
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)))
     (hE : QcohDerived B S hS Y E) :
     IsIso (Stacks.ProjectionFormula.adjunctionTensorMapSnd
@@ -115,7 +114,7 @@ theorem isIso_adjunctionTensorMapSnd_structureDerived (f : X ⟶ Y) (hf : IsAffi
       (Functor.uncurry.obj (smallEtaleDerivedTensor B S hS X))
       (smallEtaleDerivedPullbackTensorIso f).hom E (structureDerived X)) := by
   refine isIso_of_isIso_smallEtaleDerivedModulePullback_chartToSpace B S hS
-    (SmallEtale.coversTop_affineCharts B S hS Y.1) _ fun ⟨A, hA⟩ => ?_
+    (SmallEtale.coversTop_affineCharts B S hS Y.obj) _ fun ⟨A, hA⟩ => ?_
   have sq := isPullback_chartBaseChangeInclusion B S hS f A
   have hj := isEtale_chartToSpace B S hS Y A
   have hrep := relativelyRepresentable_chartToSpace B S hS Y A

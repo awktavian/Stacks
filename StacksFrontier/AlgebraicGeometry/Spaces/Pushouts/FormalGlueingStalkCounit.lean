@@ -91,7 +91,7 @@ lie on `f⁻¹(Z)`, let `N₀` be an affine pointed chart of `X` at `x̄ = f(ȳ)
 locus of `g₁, …, g_r`, and let `U₀` be a pointed chart of `Y` at `ȳ` mapping to `N₀` over `f`.
 Then `𝒪_{Y,ȳ} ⊗_{𝒪_{X,x̄}} (N ×_Q P) → P` is bijective. -/
 theorem bijective_localPullbackGenericMap_of_chart (t : D.moduleGlueingData)
-    (y : GeometricPoint B S hS D.spaceY.1)
+    (y : GeometricPoint B S hS D.spaceY.obj)
     (hy : y.image ∈
       Set.range (pointsMap B S hS (D.Z.preimage D.f).toFunctor (D.Z.preimage D.f).ι))
     (N₀ : SmallEtaleNeighborhood (geometricPointMap D.f y))
@@ -110,14 +110,14 @@ theorem bijective_localPullbackGenericMap_of_chart (t : D.moduleGlueingData)
   have hr : t.obj.right.IsQuasicoherentOnSite := t.property.2.2
   let fx : Fin r → D.localRingX y := fun i =>
     etaleLocalRingGerm B S hS D.X (geometricPointMap D.f y) (op N₀) (g i)
-  let g' : Fin r → chartRing B S hS D.spaceY.1 D.spaceY.2 U₀.chart := fun i =>
+  let g' : Fin r → chartRing B S hS D.spaceY.obj D.spaceY.property U₀.chart := fun i =>
     ((BigFppfOver.toScheme B S hS).map m).appTop (g i)
   have hg' : chartPointsMap U₀.chart ⁻¹'
         Set.range (pointsMap B S hS (D.Z.preimage D.f).toFunctor (D.Z.preimage D.f).ι) =
       (chartScheme U₀.chart).zeroLocus (U := ⊤) (Set.range g') :=
     preimage_chartPointsMap_preimage_eq_zeroLocus D.f D.Z U₀.chart N₀.chart m hcomm g hg
   have hgerm : ∀ i, algebraMap (D.localRingX y) (D.localRingY y) (fx i) =
-      etaleLocalRingGerm B S hS D.spaceY.1 y (op U₀) (g' i) := fun i =>
+      etaleLocalRingGerm B S hS D.spaceY.obj y (op U₀) (g' i) := fun i =>
     etaleLocalRingMap_germ D.algebraicSpace_Y D.f U₀ N₀ m hcomm hpt (g i)
   have hflat : Module.Flat (D.localRingX y) (D.localRingY y) :=
     D.flat_etaleLocalRingMap_of_mem_preimage y hy
@@ -129,7 +129,7 @@ theorem bijective_localPullbackGenericMap_of_chart (t : D.moduleGlueingData)
       (d : M ⟶ N₀) (x : chartScheme M.chart), chartPointsMap M.chart x ∈
         Set.range (pointsMap B S hS D.U.toFunctor D.U.ι) →
       ∃ i, x ∈ (chartScheme M.chart).basicOpen
-        (chartRestrict (hF := D.spaceX.2) d.hom (g i)) := fun M d x hx =>
+        (chartRestrict (hF := D.spaceX.property) d.hom (g i)) := fun M d x hx =>
     exists_mem_basicOpen_chartRestrict_of_mem_openComplement D.Z d.hom g hg x hx
   have hN : FormalGlueing.CechSeparated fx (D.localN y t.obj) :=
     cechSeparated_geometricModuleStalk B S hS D.spaceX (geometricPointMap D.ambientMorphism.hom y)
@@ -149,13 +149,13 @@ theorem bijective_localPullbackGenericMap_of_chart (t : D.moduleGlueingData)
   have hcovY : ∀ (M : SmallEtaleNeighborhood y) (d : M ⟶ U₀) (x : chartScheme M.chart),
       chartPointsMap M.chart x ∈ Set.range (pointsMap B S hS D.V.toFunctor D.V.ι) →
       ∃ i, x ∈ (chartScheme M.chart).basicOpen
-        (chartRestrict (hF := D.spaceY.2) d.hom (g' i)) := by
+        (chartRestrict (hF := D.spaceY.property) d.hom (g' i)) := by
     intro M d x hx
     rw [D.V_eq_openComplement_preimage] at hx
     exact exists_mem_basicOpen_chartRestrict_of_mem_openComplement (D.Z.preimage D.f) d.hom g'
       hg' x hx
   have hQ' : FormalGlueing.CechSeparated
-      (fun i => etaleLocalRingGerm B S hS D.spaceY.1 y (op U₀) (g' i)) (D.localQ y t.obj) :=
+      (fun i => etaleLocalRingGerm B S hS D.spaceY.obj y (op U₀) (g' i)) (D.localQ y t.obj) :=
     cechSeparated_geometricModuleStalk B S hS D.spaceY y
       ((modulePushforward B S hS D.openImmersionOver).obj
         ((modulePullback B S hS D.openImmersionOver).obj t.obj.right)) U₀ g'
@@ -164,7 +164,7 @@ theorem bijective_localPullbackGenericMap_of_chart (t : D.moduleGlueingData)
         ((modulePullback B S hS D.openImmersionOver).obj t.obj.right) M.chart hM
         _ (hcovY M d) s hs)
   have hfun : (fun i => algebraMap (D.localRingX y) (D.localRingY y) (fx i)) =
-      fun i => etaleLocalRingGerm B S hS D.spaceY.1 y (op U₀) (g' i) := funext hgerm
+      fun i => etaleLocalRingGerm B S hS D.spaceY.obj y (op U₀) (g' i) := funext hgerm
   have hQ : FormalGlueing.CechSeparated
       (fun i => algebraMap (D.localRingX y) (D.localRingY y) (fx i)) (D.localQ y t.obj) := by
     rw [hfun]
@@ -181,7 +181,7 @@ theorem bijective_localPullbackGenericMap_of_chart (t : D.moduleGlueingData)
 `Y` lying on `f⁻¹(Z)`: for a glueing triple `t` of quasi-coherent modules, the canonical map
 `𝒪_{Y,ȳ} ⊗_{𝒪_{X,x̄}} ((j_*ℋ)_x̄ ×_{(j'_*𝒢|_V)_ȳ} 𝒢_ȳ) → 𝒢_ȳ` is bijective. -/
 theorem bijective_localPullbackGenericMap_of_mem (t : D.moduleGlueingData)
-    (y : GeometricPoint B S hS D.spaceY.1)
+    (y : GeometricPoint B S hS D.spaceY.obj)
     (hy : y.image ∈
       Set.range (pointsMap B S hS (D.Z.preimage D.f).toFunctor (D.Z.preimage D.f).ι)) :
     Function.Bijective (FormalGlueing.pullbackGenericMap.{u + 1, u + 1, 0} (D.localRingY y)

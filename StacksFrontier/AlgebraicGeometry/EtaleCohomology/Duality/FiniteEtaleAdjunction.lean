@@ -50,11 +50,11 @@ def etaleModuleDirectImageRestrictionAdjOfSmallEtale :
       etaleModuleRestriction.{u, v} Λ (B.inclusion.map U.obj.hom) := by
   letI : Etale (B.inclusion.map U.obj.hom) := U.property
   letI : (Scheme.Etale.smallEtaleCompose (B.inclusion.map U.obj.hom)).IsContinuous
-      U.obj.left.1.smallEtaleTopology X.smallEtaleTopology :=
+      U.obj.left.obj.smallEtaleTopology X.smallEtaleTopology :=
     Scheme.Etale.smallEtaleCompose_isContinuous _
   let A := ModuleCat.{max (u + 1) v} Λ
   let eX := (sheafEquiv B X hX A).symm
-  let eT := (sheafEquiv B U.obj.left.1 U.obj.left.property A).symm
+  let eT := (sheafEquiv B U.obj.left.obj U.obj.left.property A).symm
   let adjB := (moduleExtensionByZeroAdjunction B X hX U Λ).ofNatIsoLeft
     (moduleExtensionByZeroIsoPushforward B X hX U Λ)
   let adj := eT.toAdjunction.comp (adjB.comp eX.symm.toAdjunction)

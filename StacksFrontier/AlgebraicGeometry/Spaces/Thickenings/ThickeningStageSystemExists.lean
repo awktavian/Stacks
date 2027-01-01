@@ -102,8 +102,8 @@ the affine scheme `R = V ×_X V`, the chart ideal of `H_F` is `K_F = s♯⁻¹(t
 lies between `0` and `(F) ⊆ N`; `(F)` is nilpotent, being finitely generated and nil.  The
 `K_F` exhaust `N` because `s♯(N) · Γ(R) = t♯(N) · Γ(R)`. -/
 theorem nonempty_thickeningStageSystem (X : AlgebraicSpaces B S hS)
-    (G : ClosedSubspaces B S hS X.1) (hG : IsThickening B S hS X G.1)
-    (hGaff : IsAffineSpace B S hS G.1.toFunctor) :
+    (G : ClosedSubspaces B S hS X.obj) (hG : IsThickening B S hS X G.val)
+    (hGaff : IsAffineSpace B S hS G.val.toFunctor) :
     Nonempty (ThickeningStageSystem B S hS X G) := by
   classical
   set F := BigFppfOver.toScheme B S hS with hF
@@ -120,7 +120,7 @@ theorem nonempty_thickeningStageSystem (X : AlgebraicSpaces B S hS)
   have _ := hV
   have _ := hR
   set U := chartOfSurjectiveEtale B S hS X he
-  have _ : IsAffine (F.obj U.1.left) := hV
+  have _ : IsAffine (F.obj U.obj.left) := hV
   have htop : ∀ a : Ideal Γ(F.obj V, ⊤),
       (Scheme.IdealSheafData.ofIdealTop a).ideal ⟨⊤, isAffineOpen_top _⟩ = a := fun a =>
     Scheme.IdealSheafData.equivOfIsAffine.apply_symm_apply a
@@ -128,17 +128,17 @@ theorem nonempty_thickeningStageSystem (X : AlgebraicSpaces B S hS)
       Scheme.IdealSheafData.ofIdealTop a ≤ Scheme.IdealSheafData.ofIdealTop b := fun a b h =>
     (map_le_map_iff (Scheme.IdealSheafData.equivOfIsAffine (X := F.obj V)).symm).2 h
   -- The ideal `N` of `G` on the chart.
-  set N : Ideal Γ(F.obj V, ⊤) := RingHom.ker (F.map (G.2.2.rep.snd φ)).appTop.hom with hN
+  set N : Ideal Γ(F.obj V, ⊤) := RingHom.ker (F.map (G.property.2.rep.snd φ)).appTop.hom with hN
   have hGker : chartKer B S hS X G φ = Scheme.IdealSheafData.ofIdealTop N :=
     Scheme.ker_of_isAffine _
   -- `N` is nil.
   have hnil : N ≤ nilradical _ := by
     intro x hx
     have hsurjG : (MorphismProperty.inverseImage
-        (@Surjective.{u} : MorphismProperty Scheme.{u}) F).presheaf G.1.ι :=
-      (surjective_iff_pointsMap_surjective B S hS hG.1.1 X.property G.1.ι hG.1.2.rep).2 hG.2
-    have hsj : Surjective (F.map (G.2.2.rep.snd φ)) :=
-      hsurjG.property φ _ _ (G.2.2.rep.isPullback φ)
+        (@Surjective.{u} : MorphismProperty Scheme.{u}) F).presheaf G.val.ι :=
+      (surjective_iff_pointsMap_surjective B S hS hG.1.1 X.property G.val.ι hG.1.2.rep).2 hG.2
+    have hsj : Surjective (F.map (G.property.2.rep.snd φ)) :=
+      hsurjG.property φ _ _ (G.property.2.rep.isPullback φ)
     exact Scheme.isNilpotent_of_appTop_eq_zero_of_surjective _ hsj.surj hx
   -- `s♯(N) · Γ(R) = t♯(N) · Γ(R)`.
   have hkey : N.map (F.map s).appTop.hom = N.map (F.map t).appTop.hom := by
@@ -152,7 +152,7 @@ theorem nonempty_thickeningStageSystem (X : AlgebraicSpaces B S hS)
   set K : Ideal Γ(F.obj V, ⊤) → Ideal Γ(F.obj V, ⊤) := fun J =>
     (J.map (F.map t).appTop.hom).comap (F.map s).appTop.hom with hK
   have hstage : ∀ J, chartKer B S hS X
-      (schemeTheoreticImage B S hS (yoneda.map (ν J) ≫ φ) X.2) φ =
+      (schemeTheoreticImage B S hS (yoneda.map (ν J) ≫ φ) X.property) φ =
         Scheme.IdealSheafData.ofIdealTop (K J) := by
     intro J
     have _ := hνci J
@@ -163,21 +163,21 @@ theorem nonempty_thickeningStageSystem (X : AlgebraicSpaces B S hS)
   have hK_mono : Monotone K := fun J J' h => Ideal.comap_mono (Ideal.map_mono h)
   -- The index: finite subsets of `N`.
   let Ind := {T : Finset Γ(F.obj V, ⊤) // (↑T : Set Γ(F.obj V, ⊤)) ⊆ N}
-  have hdirI : IsDirected Ind (· ≤ ·) := ⟨fun a b => ⟨⟨a.1 ∪ b.1, by
-    rw [Finset.coe_union]; exact Set.union_subset a.2 b.2⟩,
+  have hdirI : IsDirected Ind (· ≤ ·) := ⟨fun a b => ⟨⟨a.val ∪ b.val, by
+    rw [Finset.coe_union]; exact Set.union_subset a.property b.property⟩,
     Finset.subset_union_left, Finset.subset_union_right⟩⟩
   have hneI : Nonempty Ind := ⟨⟨∅, by simp⟩⟩
-  let J : Ind → Ideal Γ(F.obj V, ⊤) := fun i => Ideal.span (↑i.1 : Set Γ(F.obj V, ⊤))
+  let J : Ind → Ideal Γ(F.obj V, ⊤) := fun i => Ideal.span (↑i.val : Set Γ(F.obj V, ⊤))
   have hJ_mono : Monotone J := fun i j h => Ideal.span_mono (Finset.coe_subset.2 h)
-  have hJ_le : ∀ i, J i ≤ N := fun i => Ideal.span_le.2 i.2
-  let stage : Ind → ClosedSubspaces B S hS X.1 := fun i =>
-    schemeTheoreticImage B S hS (yoneda.map (ν (J i)) ≫ φ) X.2
+  have hJ_le : ∀ i, J i ≤ N := fun i => Ideal.span_le.2 i.property
+  let stage : Ind → ClosedSubspaces B S hS X.obj := fun i =>
+    schemeTheoreticImage B S hS (yoneda.map (ν (J i)) ≫ φ) X.property
   have hchart : ∀ i, chartKer B S hS X (stage i) φ =
       Scheme.IdealSheafData.ofIdealTop (K (J i)) := fun i => hstage (J i)
-  have hle_of : ∀ Z W : ClosedSubspaces B S hS X.1,
-      chartKer B S hS X W φ ≤ chartKer B S hS X Z φ → Z.1 ≤ W.1 := fun Z W h =>
+  have hle_of : ∀ Z W : ClosedSubspaces B S hS X.obj,
+      chartKer B S hS X W φ ≤ chartKer B S hS X Z φ → Z.val ≤ W.val := fun Z W h =>
     le_of_etaleChartKer_le_of_chart B S hS X Z W U hs h
-  have hle : ∀ i, G.1 ≤ (stage i).1 := fun i =>
+  have hle : ∀ i, G.val ≤ (stage i).val := fun i =>
     hle_of _ _ (by
       rw [hchart, hGker]
       exact hofmono _ _ ((hK_le _).trans (hJ_le i)))
@@ -198,10 +198,10 @@ theorem nonempty_thickeningStageSystem (X : AlgebraicSpaces B S hS)
     rw [hchart, hchart]
     exact hofmono _ _ (hK_mono (hJ_mono hij))
   · intro i
-    obtain ⟨k, hk⟩ := (Ideal.FG.isNilpotent_iff_le_nilradical ⟨i.1, rfl⟩).2
+    obtain ⟨k, hk⟩ := (Ideal.FG.isNilpotent_iff_le_nilradical ⟨i.val, rfl⟩).2
       ((hJ_le i).trans hnil)
-    have hpts : Function.Surjective (pointsMap B S hS (stage i).1.toFunctor (stage i).1.ι) := by
-      have hfac : Subfunctor.homOfLe (hle i) ≫ (stage i).1.ι = G.1.ι :=
+    have hpts : Function.Surjective (pointsMap B S hS (stage i).val.toFunctor (stage i).val.ι) := by
+      have hfac : Subfunctor.homOfLe (hle i) ≫ (stage i).val.ι = G.val.ι :=
         Subfunctor.homOfLe_ι _
       have h := hG.2
       rw [← hfac, pointsMap_comp] at h
@@ -217,7 +217,7 @@ theorem nonempty_thickeningStageSystem (X : AlgebraicSpaces B S hS)
       rw [hKpow, ← Ideal.zero_eq_bot, map_zero, Scheme.IdealSheafData.zero_eq_bot]
     rw [map_pow] at h
     exact h
-  · show ⨆ i, chartKer B S hS X (stage i) φ = chartKer B S hS X G φ
+  · change ⨆ i, chartKer B S hS X (stage i) φ = chartKer B S hS X G φ
     rw [hGker]
     refine Scheme.IdealSheafData.ext_of_isAffine ?_
     rw [Scheme.IdealSheafData.ideal_iSup, iSup_apply]

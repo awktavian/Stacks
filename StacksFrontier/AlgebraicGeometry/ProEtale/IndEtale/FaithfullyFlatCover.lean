@@ -140,7 +140,7 @@ private theorem bijective_localRingHom_toLocalization {R : Type*} [CommRing R] (
     Function.Bijective (Localization.localRingHom p P (algebraMap R (Localization M)) hp) := by
   have hpc : p.primeCompl = (P.comap (algebraMap R (Localization M))).primeCompl := by
     ext x
-    show x ∉ p ↔ x ∉ P.comap (algebraMap R (Localization M))
+    change x ∉ p ↔ x ∉ P.comap (algebraMap R (Localization M))
     rw [hp]
   have : IsLocalization p.primeCompl (Localization.AtPrime P) := by
     rw [hpc]
@@ -224,9 +224,9 @@ private theorem bijective_localRingHom_atMaximal {C D : Type u} [CommRing C] [Co
   have hC : Algebra.WeaklyEtale C (Localization.AtPrime (m.comap (algebraMap C D))) :=
     Algebra.weaklyEtale_of_ind_etale
       (StacksDraft.indEtale_atPrime (m.comap (algebraMap C D)))
-  have hCDm : Algebra.WeaklyEtale C (Localization.AtPrime m) :=
-    weaklyEtale_comp C D (Localization.AtPrime m) hCD
-      (Algebra.weaklyEtale_of_ind_etale (StacksDraft.indEtale_atPrime m))
+  have : Algebra.WeaklyEtale D (Localization.AtPrime m) :=
+    Algebra.weaklyEtale_of_ind_etale (StacksDraft.indEtale_atPrime m)
+  have hCDm : Algebra.WeaklyEtale C (Localization.AtPrime m) := .trans C D _
   exact bijective_algebraMap_of_weaklyEtale_of_isLocalHom _ (Localization.AtPrime m)
     (weaklyEtale_of_comp C _ _ hC hCDm)
 
@@ -296,10 +296,11 @@ theorem exists_faithfullyFlat_indEtale_of_weaklyEtale (A B : Type u) [CommRing A
   obtain ⟨C, E, _, _, _, _, _, _, _, _, hffC, hindC, hffE, hindE, hmax, hsh⟩ :=
     h097X A B fun q _ => (isSeparable_and_isAlgebraic_residueField_of_weaklyEtale A B hAB
       (q.comap (algebraMap A B)) q rfl).2
+  have := Algebra.weaklyEtale_of_ind_etale hindE
   obtain ⟨D, _, _, _, _, hffD, hzED, hzCD⟩ := h097G C E
     (identifiesLocalRings_of_weaklyEtale_of_strictlyHenselian C E
       (weaklyEtale_of_comp A C E (Algebra.weaklyEtale_of_ind_etale hindC)
-        (weaklyEtale_comp A B E hAB (Algebra.weaklyEtale_of_ind_etale hindE))) hmax hsh)
+        (.trans A B E)) hmax hsh)
   let _ : Algebra B D := ((algebraMap E D).comp (algebraMap B E)).toAlgebra
   have _ : IsScalarTower B E D := IsScalarTower.of_algebraMap_eq' rfl
   let _ : Algebra A D := ((algebraMap B D).comp (algebraMap A B)).toAlgebra

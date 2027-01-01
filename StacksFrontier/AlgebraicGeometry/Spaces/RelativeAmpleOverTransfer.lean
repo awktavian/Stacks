@@ -40,7 +40,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- **Ampleness over a subfunctor is inherited by smaller subfunctors.** -/
 theorem IsRelativelyAmpleOver.mono {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y}
-    {L : Modules.{u, u} B S hS X.1 X.2} {W W' : Subfunctor Y.1}
+    {L : Modules.{u, u} B S hS X.obj X.property} {W W' : Subfunctor Y.obj}
     (h : IsRelativelyAmpleOver f L W) (hW : W' ≤ W) : IsRelativelyAmpleOver f L W' := by
   rintro X' Y' g p f' hsq ⟨l, hl⟩
   exact h g p f' hsq ⟨l ≫ Subfunctor.homOfLe hW, by rw [Category.assoc, Subfunctor.homOfLe_ι, hl]⟩
@@ -51,11 +51,12 @@ along a monomorphism `ι : Y' ⟶ Y` and the pullback of `L` to `X'` is ample ov
 `L` is ample over the image of `W` in `Y`. -/
 theorem isRelativelyAmpleOver_range_of_isPullback {X Y X' Y' : AlgebraicSpaces B S hS}
     {f : X ⟶ Y} {ι : Y' ⟶ Y} [Mono ι.hom] {p' : X' ⟶ X} {f' : X' ⟶ Y'}
-    (hsq' : IsPullback p' f' f ι) (L : Modules.{u, u} B S hS X.1 X.2) {W : Subfunctor Y'.1}
+    (hsq' : IsPullback p' f' f ι) (L : Modules.{u, u} B S hS X.obj
+        X.property) {W : Subfunctor Y'.obj}
     (h : IsRelativelyAmpleOver f' ((modulePullback B S hS p').obj L) W) :
     IsRelativelyAmpleOver f L (Subfunctor.range (W.ι ≫ ι.hom)) := by
   rintro X'' Y'' g p f'' hsq ⟨l, hl⟩
-  let l' : Y''.1 ⟶ W.toFunctor := l ≫ inv (Subfunctor.toRange (W.ι ≫ ι.hom))
+  let l' : Y''.obj ⟶ W.toFunctor := l ≫ inv (Subfunctor.toRange (W.ι ≫ ι.hom))
   have hl' : l' ≫ W.ι ≫ ι.hom = g.hom := by
     have hι : inv (Subfunctor.toRange (W.ι ≫ ι.hom)) ≫ W.ι ≫ ι.hom =
         (Subfunctor.range (W.ι ≫ ι.hom)).ι :=
@@ -104,7 +105,7 @@ theorem exists_mem_range_openSubHom_le {Y : BigFppfOver B S hS} {W : Subfunctor 
 base change along `openSub Y V ⟶ Y`.** -/
 theorem IsRelativelyAmpleOver.isRelativelyAmple_openSub {X : AlgebraicSpaces B S hS}
     {Y : BigFppfOver B S hS} {f : X ⟶ schemeSpace Y}
-    {L : Modules.{u, u} B S hS X.1 X.2} (V : ((BigFppfOver.toScheme B S hS).obj Y).Opens)
+    {L : Modules.{u, u} B S hS X.obj X.property} (V : ((BigFppfOver.toScheme B S hS).obj Y).Opens)
     (h : IsRelativelyAmpleOver f L (Subfunctor.range (yoneda.map (openSubHom Y V))))
     ⦃X₁ : AlgebraicSpaces B S hS⦄ (p₁ : X₁ ⟶ X)
     (f₁ : X₁ ⟶ schemeSpace (openSub Y V))

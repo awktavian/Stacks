@@ -91,7 +91,7 @@ theorem exists_pow_mul_mem_integralPreimage (r : A) [IsLocalization.Away r Af]
     ∃ (n : ℕ) (c : B), c ∈ integralPreimage A D ∧
       (d : Bf) * algebraMap A Bf r ^ n = algebraMap B Bf c := by
   obtain ⟨⟨b, y⟩, hy⟩ := IsLocalization.surj (Submonoid.powers (algebraMap A B r)) (d : Bf)
-  obtain ⟨m, hm⟩ := y.2
+  obtain ⟨m, hm⟩ := y.property
   have hym : (y : B) = algebraMap A B r ^ m := hm.symm
   have hy' : (d : Bf) * algebraMap A Bf r ^ m = algebraMap B Bf b := by
     rw [IsScalarTower.algebraMap_apply A B Bf, ← map_pow, ← hym]
@@ -101,12 +101,12 @@ theorem exists_pow_mul_mem_integralPreimage (r : A) [IsLocalization.Away r Af]
     exact D.algebraMap_mem _
   have hbD : algebraMap B Bf b ∈ D := by
     rw [← hy']
-    exact D.mul_mem d.2 (D.pow_mem hrD m)
+    exact D.mul_mem d.property (D.pow_mem hrD m)
   have hintBf : _root_.IsIntegral Af (algebraMap B Bf b) :=
     (‹Algebra.IsIntegral Af D›.isIntegral (⟨_, hbD⟩ : D)).map D.val
   obtain ⟨u, hu⟩ := IsIntegral.exists_multiple_integral_of_isLocalization
     (M := Submonoid.powers r) (Rₘ := Af) (algebraMap B Bf b) hintBf
-  obtain ⟨p, hp⟩ := u.2
+  obtain ⟨p, hp⟩ := u.property
   have hup : (u : A) = r ^ p := hp.symm
   have hu' : _root_.IsIntegral A (algebraMap B Bf (algebraMap A B r ^ p * b)) := by
     have hre : algebraMap B Bf (algebraMap A B r ^ p * b) = (u : A) • algebraMap B Bf b := by
@@ -149,7 +149,7 @@ theorem mul_mem_relativeWeakNormalization (r : A) [IsLocalization.Away r Af]
   have hC₁D : ∀ x ∈ Algebra.adjoin A s, algebraMap B Bf x ∈ D :=
     fun x hx => hCD x (hC₁C₀ hx)
   let jhom : Algebra.adjoin A s →+* D :=
-    { toFun := fun x => ⟨algebraMap B Bf (x : B), hC₁D _ x.2⟩
+    { toFun := fun x => ⟨algebraMap B Bf (x : B), hC₁D _ x.property⟩
       map_one' := Subtype.ext (by simp)
       map_mul' := fun x y => Subtype.ext (by simp)
       map_zero' := Subtype.ext (by simp)

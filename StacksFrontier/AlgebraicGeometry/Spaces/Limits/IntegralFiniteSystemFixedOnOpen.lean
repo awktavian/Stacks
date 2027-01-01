@@ -60,7 +60,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- **A point `x ∈ X(T)` lying over `y ∈ Y(T)`, as a morphism over `Y`** from `T` with the point
 `y` to `X` with `f`. -/
-def pointHomOver {T : BigFppfOver B S hS} (x : X.1.obj (op T)) (y : Y.1.obj (op T))
+def pointHomOver {T : BigFppfOver B S hS} (x : X.obj.obj (op T)) (y : Y.obj.obj (op T))
     (hx : f.hom.app (op T) x = y) : specPointOver B S hS T y ⟶ Over.mk f :=
   Over.homMk (ObjectProperty.homMk (yonedaEquiv.symm x)) (by
     refine ObjectProperty.hom_ext _ ?_
@@ -70,13 +70,13 @@ def pointHomOver {T : BigFppfOver B S hS} (x : X.1.obj (op T)) (y : Y.1.obj (op 
 /-- The underlying morphism `T ⟶ X` of the morphism over `Y` attached to a point `x ∈ X(T)` is
 the Yoneda morphism of `x`. -/
 @[simp]
-theorem pointHomOver_left_hom {T : BigFppfOver B S hS} (x : X.1.obj (op T)) (y : Y.1.obj (op T))
+theorem pointHomOver_left_hom {T : BigFppfOver B S hS} (x : X.obj.obj (op T)) (y : Y.obj.obj (op T))
     (hx : f.hom.app (op T) x = y) :
     (pointHomOver B S hS f x y hx).left.hom = yonedaEquiv.symm x :=
   rfl
 
 /-- Every morphism over `Y` from `T` with the point `y` to `X` is the morphism of a point. -/
-theorem eq_pointHomOver {T : BigFppfOver B S hS} {y : Y.1.obj (op T)}
+theorem eq_pointHomOver {T : BigFppfOver B S hS} {y : Y.obj.obj (op T)}
     (k : specPointOver B S hS T y ⟶ Over.mk f) :
     ∃ hx : f.hom.app (op T) (yonedaEquiv k.left.hom) = y,
       k = pointHomOver B S hS f (yonedaEquiv k.left.hom) y hx := by
@@ -91,14 +91,14 @@ theorem eq_pointHomOver {T : BigFppfOver B S hS} {y : Y.1.obj (op T)}
 
 /-- The point of the relative spectrum of `f_* 𝒪_X` attached to a point `x ∈ X(T)`: its image
 `f(x)` with the direct-image map of `x` as a morphism over `Y`. -/
-def toRelativeSpecPoint {T : BigFppfOver B S hS} (x : X.1.obj (op T)) :
+def toRelativeSpecPoint {T : BigFppfOver B S hS} (x : X.obj.obj (op T)) :
     RelativeSpecPoint B S hS (pushforwardAlgebra B S hS (Over.mk f)) T :=
   ⟨f.hom.app (op T) x, compPushforwardAlgebraMap B S hS (𝟙 _)
     (pointHomOver B S hS f x (f.hom.app (op T) x) rfl)⟩
 
 /-- The point attached to `x`, read with an arbitrary name `y` for `f(x)`. -/
-theorem toRelativeSpecPoint_eq {T : BigFppfOver B S hS} (x : X.1.obj (op T))
-    (y : Y.1.obj (op T)) (hx : f.hom.app (op T) x = y) :
+theorem toRelativeSpecPoint_eq {T : BigFppfOver B S hS} (x : X.obj.obj (op T))
+    (y : Y.obj.obj (op T)) (hx : f.hom.app (op T) x = y) :
     toRelativeSpecPoint B S hS f x =
       ⟨y, compPushforwardAlgebraMap B S hS (𝟙 _) (pointHomOver B S hS f x y hx)⟩ :=
   RelativeSpecPoint.mk_comp_eq B S hS (𝟙 _) hx _ _ rfl
@@ -106,10 +106,10 @@ theorem toRelativeSpecPoint_eq {T : BigFppfOver B S hS} (x : X.1.obj (op T))
 /-- The point of the relative spectrum attached to the restriction of `x` along `g : T' ⟶ T` is
 the restriction along `g` of the point attached to `x`. -/
 theorem toRelativeSpecPoint_map {T T' : BigFppfOver B S hS} (g : T' ⟶ T)
-    (x : X.1.obj (op T)) :
-    toRelativeSpecPoint B S hS f (X.1.map g.op x) =
+    (x : X.obj.obj (op T)) :
+    toRelativeSpecPoint B S hS f (X.obj.map g.op x) =
       (toRelativeSpecPoint B S hS f x).map B S hS g := by
-  show _ = (⟨Y.1.map g.op (f.hom.app (op T) x), compPushforwardAlgebraMap B S hS
+  change _ = (⟨Y.obj.map g.op (f.hom.app (op T) x), compPushforwardAlgebraMap B S hS
     (compPushforwardAlgebraMap B S hS (𝟙 _) (pointHomOver B S hS f x (f.hom.app (op T) x) rfl))
     (specPointOverMap B S hS g (f.hom.app (op T) x))⟩ :
       RelativeSpecPoint B S hS (pushforwardAlgebra B S hS (Over.mk f)) T')
@@ -117,13 +117,13 @@ theorem toRelativeSpecPoint_map {T T' : BigFppfOver B S hS} (g : T' ⟶ T)
   refine RelativeSpecPoint.mk_comp_eq B S hS (𝟙 _)
     (NatTrans.naturality_apply f.hom g.op x) _ _ ?_
   refine ObjectProperty.hom_ext _ ?_
-  show yonedaEquiv.symm (X.1.map g.op x) = yoneda.map g ≫ yonedaEquiv.symm x
+  change yonedaEquiv.symm (X.obj.map g.op x) = yoneda.map g ≫ yonedaEquiv.symm x
   rw [yonedaEquiv_symm_naturality_left]
 
 /-- **The morphism `X ⟶ \underline{Spec}_Y(f_* 𝒪_X)`** sending a point of `X` to its image in `Y`
 with its direct-image map. -/
 def toRelativeSpecPoints :
-    X.1 ⟶ relativeSpecPoints B S hS (pushforwardAlgebra B S hS (Over.mk f)) where
+    X.obj ⟶ relativeSpecPoints B S hS (pushforwardAlgebra B S hS (Over.mk f)) where
   app T := ↾fun x => (relativeSpecPointsEquiv B S hS _ T.unop).symm
     (toRelativeSpecPoint B S hS f x)
   naturality T T' g := by
@@ -131,7 +131,7 @@ def toRelativeSpecPoints :
     intro x
     apply (relativeSpecPointsEquiv B S hS _ T'.unop).injective
     change relativeSpecPointsEquiv B S hS _ T'.unop ((relativeSpecPointsEquiv B S hS _ T'.unop).symm
-        (toRelativeSpecPoint B S hS f (X.1.map g.unop.op x))) =
+        (toRelativeSpecPoint B S hS f (X.obj.map g.unop.op x))) =
       relativeSpecPointsEquiv B S hS _ T'.unop ((relativeSpecPoints B S hS _).map g.unop.op
         ((relativeSpecPointsEquiv B S hS _ T.unop).symm (toRelativeSpecPoint B S hS f x)))
     rw [relativeSpecPointsEquiv_map, Equiv.apply_symm_apply, Equiv.apply_symm_apply,
@@ -140,7 +140,7 @@ def toRelativeSpecPoints :
 /-- The morphism `AlgebraicGeometry.Space.toRelativeSpecPoints` sends a point `x ∈ X(T)` to the
 point of the relative spectrum attached to `x`. -/
 theorem relativeSpecPointsEquiv_toRelativeSpecPoints_app (T : BigFppfOver B S hS)
-    (x : X.1.obj (op T)) :
+    (x : X.obj.obj (op T)) :
     relativeSpecPointsEquiv B S hS _ T ((toRelativeSpecPoints B S hS f).app (op T) x) =
       toRelativeSpecPoint B S hS f x :=
   Equiv.apply_symm_apply _ _
@@ -150,7 +150,7 @@ theorem relativeSpecPointsEquiv_toRelativeSpecPoints_app (T : BigFppfOver B S hS
 theorem toRelativeSpecPoints_comp_π :
     toRelativeSpecPoints B S hS f ≫ relativeSpecPointsπ B S hS _ = f.hom := by
   refine NatTrans.ext (funext fun T => ConcreteCategory.hom_ext _ _ fun x => ?_)
-  show (relativeSpecPointsπ B S hS _).app T ((toRelativeSpecPoints B S hS f).app T x) =
+  change (relativeSpecPointsπ B S hS _).app T ((toRelativeSpecPoints B S hS f).app T x) =
     f.hom.app T x
   rw [relativeSpecPointsπ_app, relativeSpecPointsEquiv_toRelativeSpecPoints_app]
   rfl
@@ -214,6 +214,20 @@ theorem isIso_toRelativeSpecPoints (hf : IsAffineHom B S hS f.hom) :
 
 /-! ### The preimage of an open subspace -/
 
+/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out without
+this shortcut). -/
+local instance (priority := high) hasPullbacks_presheaf_IntegralFiniteSystemFixedOnOpen
+    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  CategoryTheory.Limits.functorCategoryHasLimitsOfShape
+
+/-- The pullback of two morphisms of presheaves on the big fppf site over `S`. -/
+local instance (priority := high) hasPullback_presheaf_IntegralFiniteSystemFixedOnOpen
+    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 section Preimage
 
 variable {B S hS} {Z₁ Z₂ Y' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
@@ -245,14 +259,14 @@ theorem isPullback_pullbackFst_comp_of_existsUnique (π₁ : Z₁ ⟶ Y') (π₂
   · change q.app T ((pullback.fst π₂ V.ι).app T x) = q.app T ((pullback.fst π₂ V.ι).app T y) at h₁
     have hmem : π₁.app T (q.app T ((pullback.fst π₂ V.ι).app T x)) ∈ V.obj T := by
       rw [hq', w']
-      exact ((pullback.snd π₂ V.ι).app T x).2
+      exact ((pullback.snd π₂ V.ι).app T x).property
     obtain ⟨z₂, -, hz₂⟩ := huniq T _ hmem
     exact inj x y ⟨(hz₂ _ rfl).trans (hz₂ _ h₁.symm).symm, h₂⟩
   · change π₁.app T z₁ = V.ι.app T v at h
-    obtain ⟨z₂, hz₂, -⟩ := huniq T z₁ (h ▸ v.2)
+    obtain ⟨z₂, hz₂, -⟩ := huniq T z₁ (h ▸ v.property)
     obtain ⟨x, hx₁, hx₂⟩ := ex z₂ v (by rw [← hq', hz₂, h])
     refine ⟨x, ?_, hx₂⟩
-    show q.app T ((pullback.fst π₂ V.ι).app T x) = z₁
+    change q.app T ((pullback.fst π₂ V.ι).app T x) = z₁
     rw [hx₁, hz₂]
 
 end Preimage
@@ -261,10 +275,10 @@ end Preimage
 
 section IsoOver
 
-variable {B S hS} {V : Subfunctor Y.1} (hV : IsOpenImmersion B S hS V.ι)
+variable {B S hS} {V : Subfunctor Y.obj} (hV : IsOpenImmersion B S hS V.ι)
 
 /-- A point `x ∈ Y(T)` lying in `V`, as a morphism `T ⟶ V`. -/
-theorem specPointOver_factors {T : BigFppfOver B S hS} {x : Y.1.obj (op T)}
+theorem specPointOver_factors {T : BigFppfOver B S hS} {x : Y.obj.obj (op T)}
     (hx : x ∈ V.obj (op T)) :
     (yonedaEquiv.symm (⟨x, hx⟩ : V.toFunctor.obj (op T)) : yoneda.obj T ⟶ V.toFunctor) ≫ V.ι =
       (specPointOver B S hS T x).hom.hom :=
@@ -273,7 +287,7 @@ theorem specPointOver_factors {T : BigFppfOver B S hS} {x : Y.1.obj (op T)}
 include hV in
 /-- **Precomposition with an isomorphism over `V` is a bijection on the points of the relative
 spectra lying over `V`.** -/
-theorem existsUnique_comap_of_isIsoOver {A₁ A₂ : AlgebraSheaf.{u, u} B S hS Y.1 Y.2}
+theorem existsUnique_comap_of_isIsoOver {A₁ A₂ : AlgebraSheaf.{u, u} B S hS Y.obj Y.property}
     {a : A₁ ⟶ A₂} (ha : AlgebraSheaf.IsIsoOver V a) {T : BigFppfOver B S hS}
     (p : RelativeSpecPoint B S hS A₁ T) (hp : p.pt ∈ V.obj (op T)) :
     ∃! p₂ : RelativeSpecPoint B S hS A₂ T, p₂.comap a = p := by
@@ -292,7 +306,8 @@ include hV in
 /-- **The relative spectra of two algebras which agree over `V` have the same preimage of `V`**:
 for `a : 𝒜₁ ⟶ 𝒜₂` an isomorphism over `V`, the square formed by
 `Spec(𝒜₂) ×_Y V ⟶ Spec(𝒜₂) ⟶ Spec(𝒜₁)` and the open immersion `V ⟶ Y` is cartesian. -/
-theorem isPullback_relativeSpecPointsMap_of_isIsoOver {A₁ A₂ : AlgebraSheaf.{u, u} B S hS Y.1 Y.2}
+theorem isPullback_relativeSpecPointsMap_of_isIsoOver
+    {A₁ A₂ : AlgebraSheaf.{u, u} B S hS Y.obj Y.property}
     {a : A₁ ⟶ A₂} (ha : AlgebraSheaf.IsIsoOver V a) :
     IsPullback (pullback.fst (relativeSpecPointsπ B S hS A₂) V.ι ≫ relativeSpecPointsMap B S hS a)
       (pullback.snd (relativeSpecPointsπ B S hS A₂) V.ι) (relativeSpecPointsπ B S hS A₁) V.ι := by
@@ -315,18 +330,19 @@ end IsoOver
 
 section Assembly
 
-variable {V : Subfunctor Y.1} (hV : IsOpenImmersion B S hS V.ι)
+variable {V : Subfunctor Y.obj} (hV : IsOpenImmersion B S hS V.ι)
 
 include hV in
 /-- **The points of `X` over `V` are the points of the relative spectrum of a stage**: for
 `a : 𝒜 ⟶ f_* 𝒪_X` an isomorphism over `V` and `f` affine, the composite
 `X ⟶ Spec(f_* 𝒪_X) ⟶ Spec(𝒜)` is bijective on the points lying over `V`. -/
 theorem existsUnique_toRelativeSpecPoints_comp_app (hf : IsAffineHom B S hS f.hom)
-    {A : AlgebraSheaf.{u, u} B S hS Y.1 Y.2} {a : A ⟶ pushforwardAlgebra B S hS (Over.mk f)}
+    {A : AlgebraSheaf.{u, u} B S hS Y.obj Y.property}
+    {a : A ⟶ pushforwardAlgebra B S hS (Over.mk f)}
     (ha : AlgebraSheaf.IsIsoOver V a) (T : BigFppfOver B S hS)
     (z : (relativeSpecPoints B S hS A).obj (op T))
     (hz : (relativeSpecPointsπ B S hS A).app (op T) z ∈ V.obj (op T)) :
-    ∃! x : X.1.obj (op T),
+    ∃! x : X.obj.obj (op T),
       (toRelativeSpecPoints B S hS f ≫ relativeSpecPointsMap B S hS a).app (op T) x = z := by
   have := isIso_toRelativeSpecPoints B S hS hf
   have hbij : Function.Bijective ((toRelativeSpecPoints B S hS f).app (op T)) :=
@@ -334,7 +350,7 @@ theorem existsUnique_toRelativeSpecPoints_comp_app (hf : IsAffineHom B S hS f.ho
   rw [relativeSpecPointsπ_app] at hz
   obtain ⟨p₂, hp₂, huniq⟩ := existsUnique_comap_of_isIsoOver hV ha _ hz
   obtain ⟨x, hx⟩ := hbij.2 ((relativeSpecPointsEquiv B S hS _ T).symm p₂)
-  have key : ∀ x' : X.1.obj (op T),
+  have key : ∀ x' : X.obj.obj (op T),
       (toRelativeSpecPoints B S hS f ≫ relativeSpecPointsMap B S hS a).app (op T) x' = z ↔
         relativeSpecPointsEquiv B S hS _ T ((toRelativeSpecPoints B S hS f).app (op T) x') =
           p₂ := by
@@ -343,7 +359,7 @@ theorem existsUnique_toRelativeSpecPoints_comp_app (hf : IsAffineHom B S hS f.ho
       rw [← relativeSpecPointsEquiv_relativeSpecPointsMap_app]
       exact congrArg _ h
     · apply (relativeSpecPointsEquiv B S hS A T).injective
-      show relativeSpecPointsEquiv B S hS A T ((relativeSpecPointsMap B S hS a).app (op T)
+      change relativeSpecPointsEquiv B S hS A T ((relativeSpecPointsMap B S hS a).app (op T)
         ((toRelativeSpecPoints B S hS f).app (op T) x')) = _
       rw [relativeSpecPointsEquiv_relativeSpecPointsMap_app, h, hp₂]
   refine ⟨x, (key x).2 (by rw [hx, Equiv.apply_symm_apply]), fun x' hx' => hbij.1 ?_⟩
@@ -353,12 +369,12 @@ theorem existsUnique_toRelativeSpecPoints_comp_app (hf : IsAffineHom B S hS f.ho
   exact (key x').1 hx'
 
 variable {J : Type*} [Category J] [IsConnected J]
-    {D : J ⥤ AlgebraSheaf.{u, u} B S hS Y.1 Y.2}
+    {D : J ⥤ AlgebraSheaf.{u, u} B S hS Y.obj Y.property}
     (ι : D ⟶ (Functor.const J).obj (pushforwardAlgebra B S hS (Over.mk f)))
 
 /-- The cone over the relative spectra of the stages with vertex `X`. -/
 def toRelativeSpecPointsCone : Cone (D.op ⋙ relativeSpecPointsFunctor B S hS Y) where
-  pt := X.1
+  pt := X.obj
   π :=
     { app := fun j => toRelativeSpecPoints B S hS f ≫ relativeSpecPointsMap B S hS (ι.app j.unop)
       naturality := fun j k φ => by
@@ -387,9 +403,9 @@ theorem isLimit_toRelativeSpecPointsCone_and_isPullback (hf : IsAffineHom B S hS
       relativeSpecPointsπ B S hS (D.obj j) = f.hom := fun j => by
     rw [Category.assoc, relativeSpecPointsMap_comp_π, toRelativeSpecPoints_comp_π]
   refine ⟨⟨(isLimitMapConeRelativeSpecPointsFunctor B S hS hι).ofIsoLimit
-    (Cones.ext (asIso (toRelativeSpecPoints B S hS f)).symm fun j => ?_)⟩, hcomp,
+    (Cone.ext (asIso (toRelativeSpecPoints B S hS f)).symm fun j => ?_)⟩, hcomp,
     fun j => ?_⟩
-  · show relativeSpecPointsMap B S hS (ι.app j.unop) =
+  · change relativeSpecPointsMap B S hS (ι.app j.unop) =
       inv (toRelativeSpecPoints B S hS f) ≫ toRelativeSpecPoints B S hS f ≫
         relativeSpecPointsMap B S hS (ι.app j.unop)
     rw [IsIso.inv_hom_id_assoc]

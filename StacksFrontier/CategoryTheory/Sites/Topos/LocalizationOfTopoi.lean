@@ -1,4 +1,5 @@
 module
+public import Mathlib.CategoryTheory.Comma.Presheaf.Basic
 public import Mathlib.CategoryTheory.Sites.CoverLifting
 public import Mathlib.CategoryTheory.Sites.InducedTopology
 public import Mathlib.Algebra.Order.Floor.Extended

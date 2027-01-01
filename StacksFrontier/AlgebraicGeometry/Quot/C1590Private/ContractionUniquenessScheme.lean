@@ -263,7 +263,7 @@ theorem exists_openImmersion_iso_of_fibre_of_isPullback {S : Scheme.{u}} {K : Ty
   have hres : ∀ {Y : Scheme.{u}} (fY : Y ⟶ S) {A : Scheme.{u}} (j : A ⟶ Y) (p : A ⟶ U'),
       IsPullback j p fY (U'.ι ≫ V₀.ι) → ∀ a, fY (j a) ∈ V₀ := fun fY A j p h a => by
     rw [← Scheme.Hom.comp_apply, h.w, Scheme.Hom.comp_apply]
-    exact ((p ≫ U'.ι) a).2
+    exact ((p ≫ U'.ι) a).property
   have hlift : ∀ {Y : Scheme.{u}} (fY : Y ⟶ S) {A : Scheme.{u}} (j : A ⟶ Y) (p : A ⟶ U')
       (h : IsPullback j p fY (U'.ι ≫ V₀.ι)),
       IsPullback (toPreimage fY V₀ j (hres fY j p h)) p (fY ∣_ V₀) U'.ι := fun fY A j p h => by

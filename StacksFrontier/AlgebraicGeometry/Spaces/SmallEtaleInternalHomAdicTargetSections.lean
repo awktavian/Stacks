@@ -49,6 +49,8 @@ comparison of Stacks 09BB is stated in.
 * [Stacks Project, Tag 09BB](https://stacks.math.columbia.edu/tag/09BB)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -60,7 +62,8 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (X : AlgebraicSpaces B S hS)
     (𝓘 : (SheafOfModules.unit
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))).Submodule)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O))).Submodule)
 
 /-- **The adic quotient `M / 𝓘 ^ k M` of a quasi-coherent module by a quasi-coherent sheaf of
 ideals is quasi-coherent.**
@@ -70,35 +73,35 @@ quotient by `AlgebraicGeometry.Space.isCartesianOnAffineCharts_idealPowerQuotien
 cartesianness on affine charts implies quasi-coherence.  No Noetherian or coherence hypothesis is
 used. -/
 theorem isQuasicoherentOnSite_idealPowerQuotient
-    (hI : 𝓘.toSheafOfModules.IsQuasicoherentOnSite) (M : Modules.{u, u} B S hS X.1 X.2)
+    (hI : 𝓘.toSheafOfModules.IsQuasicoherentOnSite) (M : Modules.{u, u} B S hS X.obj X.property)
     (hM : M.IsQuasicoherentOnSite) (k : ℕ) :
-    (idealPowerQuotient B S hS X.1 X.2 𝓘 k M).IsQuasicoherentOnSite :=
+    (idealPowerQuotient B S hS X.obj X.property 𝓘 k M).IsQuasicoherentOnSite :=
   isQuasicoherentOnSite_of_isCartesianOnAffineCharts _
-    (isCartesianOnAffineCharts_idealPowerQuotient B S hS X.1 X.2 𝓘
-      (isCartesianOnAffineCharts_of_isQuasicoherentOnSite.{u} B S hS X.1 X.2 _ hI) M
-      (isCartesianOnAffineCharts_of_isQuasicoherentOnSite.{u} B S hS X.1 X.2 M hM) k)
+    (isCartesianOnAffineCharts_idealPowerQuotient B S hS X.obj X.property 𝓘
+      (isCartesianOnAffineCharts_of_isQuasicoherentOnSite.{u} B S hS X.obj X.property _ hI) M
+      (isCartesianOnAffineCharts_of_isQuasicoherentOnSite.{u} B S hS X.obj X.property M hM) k)
 
 /-- **The sections of `M / 𝓘 ^ k M` over an affine étale chart are `M(V) / 𝓘(V) ^ k M(V)`.**
 
 The projection is surjective on the sections over an affine chart and its kernel there is
 `𝓘(V) ^ k · M(V)`, so the first isomorphism theorem identifies the two. -/
 def idealPowerQuotientChartSectionsLinearEquiv
-    (hI : 𝓘.toSheafOfModules.IsQuasicoherentOnSite) (M : Modules.{u, u} B S hS X.1 X.2)
-    (hM : M.IsQuasicoherentOnSite) (k : ℕ) {V : SmallEtale B S hS X.1}
+    (hI : 𝓘.toSheafOfModules.IsQuasicoherentOnSite) (M : Modules.{u, u} B S hS X.obj X.property)
+    (hM : M.IsQuasicoherentOnSite) (k : ℕ) {V : SmallEtale B S hS X.obj}
     (hV : IsAffine (chartScheme V)) :
-    (M.val.obj (op V) ⧸ chartSectionIdeal B S hS X.1 X.2 𝓘 V ^ k •
-          (⊤ : Submodule (chartRing B S hS X.1 X.2 V) (M.val.obj (op V))))
-        ≃ₗ[chartRing B S hS X.1 X.2 V]
-      (idealPowerQuotient B S hS X.1 X.2 𝓘 k M).val.obj (op V) :=
+    (M.val.obj (op V) ⧸ chartSectionIdeal B S hS X.obj X.property 𝓘 V ^ k •
+          (⊤ : Submodule (chartRing B S hS X.obj X.property V) (M.val.obj (op V))))
+        ≃ₗ[chartRing B S hS X.obj X.property V]
+      (idealPowerQuotient B S hS X.obj X.property 𝓘 k M).val.obj (op V) :=
   (Submodule.quotEquivOfEq _ _
-        (ker_val_app_idealPowerQuotient_π B S hS X.1 X.2 𝓘
-          (isCartesianOnAffineCharts_of_isQuasicoherentOnSite.{u} B S hS X.1 X.2 _ hI) M
-          (isCartesianOnAffineCharts_of_isQuasicoherentOnSite.{u} B S hS X.1 X.2 M hM)
+        (ker_val_app_idealPowerQuotient_π B S hS X.obj X.property 𝓘
+          (isCartesianOnAffineCharts_of_isQuasicoherentOnSite.{u} B S hS X.obj X.property _ hI) M
+          (isCartesianOnAffineCharts_of_isQuasicoherentOnSite.{u} B S hS X.obj X.property M hM)
           k hV)).symm.trans
     (LinearMap.quotKerEquivOfSurjective _
-      (surjective_val_app_idealPowerQuotient_π B S hS X.1 X.2 𝓘
-        (isCartesianOnAffineCharts_of_isQuasicoherentOnSite.{u} B S hS X.1 X.2 _ hI) M
-        (isCartesianOnAffineCharts_of_isQuasicoherentOnSite.{u} B S hS X.1 X.2 M hM) k hV))
+      (surjective_val_app_idealPowerQuotient_π B S hS X.obj X.property 𝓘
+        (isCartesianOnAffineCharts_of_isQuasicoherentOnSite.{u} B S hS X.obj X.property _ hI) M
+        (isCartesianOnAffineCharts_of_isQuasicoherentOnSite.{u} B S hS X.obj X.property M hM) k hV))
 
 /-- **The target of the adic comparison of Stacks 08B6, read over an affine étale chart:**
 
@@ -109,16 +112,16 @@ The affine-chart reading of a section of the internal Hom
 the sections of `N / 𝓘 ^ k N` over the chart, and those are the ordinary quotient by
 `AlgebraicGeometry.Space.idealPowerQuotientChartSectionsLinearEquiv`. -/
 def smallEtaleInternalHomAdicTargetChartEquiv
-    (hI : 𝓘.toSheafOfModules.IsQuasicoherentOnSite) (M N : Modules.{u, u} B S hS X.1 X.2)
+    (hI : 𝓘.toSheafOfModules.IsQuasicoherentOnSite) (M N : Modules.{u, u} B S hS X.obj X.property)
     (hM : M.IsQuasicoherentOnSite) (hN : N.IsQuasicoherentOnSite) (k : ℕ)
-    {V : SmallEtale B S hS X.1} (hV : IsAffine (chartScheme V)) :
-    (smallEtaleInternalHom B S hS X.1 X.2 M
-        (idealPowerQuotient B S hS X.1 X.2 𝓘 k N)).val.obj (op V) ≃
-      (M.val.obj (op V) →ₗ[chartRing B S hS X.1 X.2 V]
-        (N.val.obj (op V) ⧸ chartSectionIdeal B S hS X.1 X.2 𝓘 V ^ k •
-          (⊤ : Submodule (chartRing B S hS X.1 X.2 V) (N.val.obj (op V))))) :=
+    {V : SmallEtale B S hS X.obj} (hV : IsAffine (chartScheme V)) :
+    (smallEtaleInternalHom B S hS X.obj X.property M
+        (idealPowerQuotient B S hS X.obj X.property 𝓘 k N)).val.obj (op V) ≃
+      (M.val.obj (op V) →ₗ[chartRing B S hS X.obj X.property V]
+        (N.val.obj (op V) ⧸ chartSectionIdeal B S hS X.obj X.property 𝓘 V ^ k •
+          (⊤ : Submodule (chartRing B S hS X.obj X.property V) (N.val.obj (op V))))) :=
   (Equiv.ofBijective _ (bijective_smallEtaleInternalHomChartEvaluation B S hS X M
-      (idealPowerQuotient B S hS X.1 X.2 𝓘 k N) hM
+      (idealPowerQuotient B S hS X.obj X.property 𝓘 k N) hM
       (isQuasicoherentOnSite_idealPowerQuotient B S hS X 𝓘 hI N hN k) V hV)).trans
     { toFun := fun f =>
         (idealPowerQuotientChartSectionsLinearEquiv B S hS X 𝓘 hI N hN k hV).symm.toLinearMap ∘ₗ f

@@ -320,8 +320,8 @@ theorem shiftHom_comp_shiftInv (n : ℤ) (x : A.Obj) :
 
 /-- The comparison `shiftHom` is natural. -/
 theorem shiftHom_naturality (n : ℤ) {x y : A.Obj} {k : ℤ} (f : A.Hom x y k) :
-    B.comp (zero_add k) (F.shiftHom SA SB n y).1 (F.map ((SA.shiftFunctor n).map f)) =
-      B.comp (add_zero k) ((SB.shiftFunctor n).map (F.map f)) (F.shiftHom SA SB n x).1 := by
+    B.comp (zero_add k) (F.shiftHom SA SB n y).val (F.map ((SA.shiftFunctor n).map f)) =
+      B.comp (add_zero k) ((SB.shiftFunctor n).map (F.map f)) (F.shiftHom SA SB n x).val := by
   change B.comp _ (SB.toShift n _ _ 0 (F.map (SA.unit n y))) _ =
     B.comp _ _ (SB.toShift n _ _ 0 (F.map (SA.unit n x)))
   have e₁ := SB.toShiftAxiomBIso.toShift_comp_right n (F.map (SA.unit n y))
@@ -347,7 +347,7 @@ theorem shiftHom_naturality (n : ℤ) {x y : A.Obj} {k : ℤ} (f : A.Hom x y k) 
 
 /-- The comparison `shiftHom` carries the identification of axiom (B) of `A` to that of `B`. -/
 theorem shiftHom_toShift (n : ℤ) (x y : A.Obj) (k : ℤ) (f : A.Hom x y (k + n)) :
-    B.comp (zero_add k) (F.shiftHom SA SB n y).1 (F.map (SA.toShift n x y k f)) =
+    B.comp (zero_add k) (F.shiftHom SA SB n y).val (F.map (SA.toShift n x y k f)) =
       SB.toShift n (F.obj x) (F.obj y) k (F.map f) := by
   change B.comp _ (SB.toShift n _ _ 0 (F.map (SA.unit n y))) _ = _
   have e := SB.toShiftAxiomBIso.toShift_comp_right n (F.map (SA.unit n y))
@@ -401,7 +401,7 @@ variable {SA SB}
 
 /-- For coherent canonical morphisms, the comparison for the shift by `0` is the identity. -/
 theorem shiftHom_zero_heq (hA : SA.UnitCoherent) (hB : SB.UnitCoherent) (x : A.Obj) :
-    HEq (F.shiftHom SA SB 0 x).1 (B.id (F.obj x)) := by
+    HEq (F.shiftHom SA SB 0 x).val (B.id (F.obj x)) := by
   change HEq (SB.toShift 0 _ _ 0 (F.map (SA.unit 0 x))) _
   have h₁ : HEq (F.map (SA.unit 0 x)) (SB.unit 0 (F.obj x)) :=
     ((F.map_heq (SA.zero_obj x) rfl (by omega) (hA.zero x)).trans
@@ -414,9 +414,9 @@ theorem shiftHom_zero_heq (hA : SA.UnitCoherent) (hB : SB.UnitCoherent) (x : A.O
 /-- For coherent canonical morphisms, the comparison for `a + b` is the composite of the
 comparisons for `a` and for `b`. -/
 theorem shiftHom_add_heq (hA : SA.UnitCoherent) (hB : SB.UnitCoherent) (a b : ℤ) (x : A.Obj) :
-    HEq (F.shiftHom SA SB (a + b) x).1
-      (B.comp (show (0 : ℤ) + 0 = 0 from rfl) ((SB.shiftFunctor b).map (F.shiftHom SA SB a x).1)
-        (F.shiftHom SA SB b ((SA.shiftFunctor a).obj x)).1) := by
+    HEq (F.shiftHom SA SB (a + b) x).val
+      (B.comp (show (0 : ℤ) + 0 = 0 from rfl) ((SB.shiftFunctor b).map (F.shiftHom SA SB a x).val)
+        (F.shiftHom SA SB b ((SA.shiftFunctor a).obj x)).val) := by
   have hT : (SB.shiftFunctor (a + b)).obj (F.obj x) =
       (SB.shiftFunctor b).obj ((SB.shiftFunctor a).obj (F.obj x)) := by
     rw [add_comm a b]; exact SB.add_obj b a _
@@ -426,8 +426,8 @@ theorem shiftHom_add_heq (hA : SA.UnitCoherent) (hB : SB.UnitCoherent) (a b : �
   refine SB.heq_of_unit_comp_heq (a + b) hT _ _ hW _ (hB.add a b (F.obj x))
     (show (0 + (a + b)) + 0 = 0 + (a + b) by omega) ?_
   refine (SB.unit_comp_toShift (a + b) _ _).trans ?_
-  set sa := (F.shiftHom SA SB a x).1
-  set sb := (F.shiftHom SA SB b ((SA.shiftFunctor a).obj x)).1
+  set sa := (F.shiftHom SA SB a x).val
+  set sb := (F.shiftHom SA SB b ((SA.shiftFunctor a).obj x)).val
   have e₁ : HEq (B.comp (show (0 + b) + 0 = 0 + b by omega)
       (SB.unit b ((SB.shiftFunctor a).obj (F.obj x)))
       (B.comp (show (0 : ℤ) + 0 = 0 from rfl) ((SB.shiftFunctor b).map sa) sb))

@@ -74,7 +74,7 @@ Precisely: there are `m : 𝒱' ⟶ 𝔅'` exhibiting `𝒱' = 𝒱 ×_𝔅 𝔅
 exhibits `U ×_𝒱 𝒱' = (X ×_𝔅 𝔅') ×_X U`, and `U'` is the inverse image of `X'` along `can`. -/
 theorem exists_strictTransformSubfunctor_eq_preimage
     {Bl X Vv U B' V' : AlgebraicSpaces B S hS}
-    {Z : ClosedSubspaces B S hS Bl.1} {b : B' ⟶ Bl} (hb : IsBlowupAlong B S hS Z b)
+    {Z : ClosedSubspaces B S hS Bl.obj} {b : B' ⟶ Bl} (hb : IsBlowupAlong B S hS Z b)
     {f : X ⟶ Bl} {v : Vv ⟶ Bl} (hv : IsEtale B S hS v.hom)
     {u : U ⟶ X} (hu : IsEtale B S hS u.hom) {w : U ⟶ Vv} (hcomm : u ≫ f = w ≫ v)
     {v' : V' ⟶ Vv} (hv' : IsBlowupAlong B S hS (preimageClosedSubspace v Z) v') :
@@ -88,9 +88,9 @@ theorem exists_strictTransformSubfunctor_eq_preimage
         IsPullback can (strictTransformPullbackToSource B S hS w v')
           (strictTransformPullbackToSource B S hS f b) u ∧
         strictTransformSubfunctor B S hS w v'
-            (preimageClosedSubspace v' (preimageClosedSubspace v Z)).1 =
+            (preimageClosedSubspace v' (preimageClosedSubspace v Z)).val =
           (strictTransformSubfunctor B S hS f b
-            (preimageClosedSubspace b Z).1).preimage can.hom :=
+            (preimageClosedSubspace b Z).val).preimage can.hom :=
   exists_strictTransform_eq_preimage_of_isEtale B S hS hb hv hu hcomm hv'
     (strictTransform_exists_of_isEffectiveCartierDivisor B S hS f b
       (preimageClosedSubspace b Z) hb.isPullbackDefined)

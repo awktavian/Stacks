@@ -211,7 +211,7 @@ public theorem bijective_resF_inf_of_isIso_unit
       rwa [resF_resF H hle hge, resF_resF H hle hge, hid, hid] at h
     · intro ζ
       refine ⟨resF H hge ζ, ?_⟩
-      show resF H hle (resF H hge ζ) = ζ
+      change resF H hle (resF H hge ζ) = ζ
       rw [resF_resF H hge hle, hid]
   -- and the composite is restriction to `V ⊓ W`
   have hcomp : (fun ξ : Γ(H, W) => resF H (inf_le_right : V ⊓ W ≤ W) ξ) =
@@ -377,7 +377,7 @@ private theorem exists_germ_smul_eq
     exact h
   -- the cover of `V ⊓ W₂` by the basic opens of the generators
   set ι := {a : Γ(X, W₀) // a ∈ s} with hι
-  set U : ι → X.Opens := fun i => (V ⊓ W₂) ⊓ X.basicOpen i.1 with hU
+  set U : ι → X.Opens := fun i => (V ⊓ W₂) ⊓ X.basicOpen i.val with hU
   have hUW : ∀ i, U i ≤ V ⊓ W₂ := fun _ => inf_le_left
   have hUW₂ : ∀ i, U i ≤ W₂ := fun i => (hUW i).trans inf_le_right
   have hUW₀ : ∀ i, U i ≤ W₀ := fun i => (hUW₂ i).trans hW₂W₀
@@ -387,29 +387,29 @@ private theorem exists_germ_smul_eq
       hz.1 (hW₂W₀ hz.2)
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨a, has⟩, ⟨hz, hza⟩⟩
   -- each generator is invertible on its own basic open
-  have hgu : ∀ i : ι, IsUnit (X.presheaf.map (homOfLE (hUW₀ i)).op i.1) := by
+  have hgu : ∀ i : ι, IsUnit (X.presheaf.map (homOfLE (hUW₀ i)).op i.val) := by
     intro i
-    have hb : IsUnit (X.presheaf.map (homOfLE (X.basicOpen_le i.1)).op i.1) :=
-      RingedSpace.isUnit_res_basicOpen _ i.1
-    have hm := hb.map (X.presheaf.map (homOfLE (inf_le_right : U i ≤ X.basicOpen i.1)).op).hom
-    rwa [res_res W₀ (X.basicOpen i.1) (U i) (X.basicOpen_le i.1) inf_le_right i.1] at hm
+    have hb : IsUnit (X.presheaf.map (homOfLE (X.basicOpen_le i.val)).op i.val) :=
+      RingedSpace.isUnit_res_basicOpen _ i.val
+    have hm := hb.map (X.presheaf.map (homOfLE (inf_le_right : U i ≤ X.basicOpen i.val)).op).hom
+    rwa [res_res W₀ (X.basicOpen i.val) (U i) (X.basicOpen_le i.val) inf_le_right i.val] at hm
   -- divide the representative by the generator on its basic open
   have hdiv : ∀ i : ι, ∃ ζ : Γ(H, U i),
-      X.presheaf.map (homOfLE (hUW₀ i)).op i.1 • ζ = resF H (hUW₂ i) (resF H hW₂ (ξ i.1)) := by
+      X.presheaf.map (homOfLE (hUW₀ i)).op i.val • ζ = resF H (hUW₂ i) (resF H hW₂ (ξ i.val)) := by
     intro i
     obtain ⟨v, hv⟩ := hgu i
-    refine ⟨(↑v⁻¹ : Γ(X, U i)) • resF H (hUW₂ i) (resF H hW₂ (ξ i.1)), ?_⟩
+    refine ⟨(↑v⁻¹ : Γ(X, U i)) • resF H (hUW₂ i) (resF H hW₂ (ξ i.val)), ?_⟩
     rw [smul_smul, ← hv, Units.mul_inv, one_smul]
   choose ζ hζ using hdiv
   -- the germ of the defining equation of `ζ i`
   have hkey : ∀ (i : ι) (z : X) (hz : z ∈ U i),
-      X.presheaf.germ W₀ z (hUW₀ i hz) i.1 •
+      X.presheaf.germ W₀ z (hUW₀ i hz) i.val •
           TopCat.Presheaf.germ H.val.presheaf (U i) z hz (ζ i) =
-        TopCat.Presheaf.germ H.val.presheaf W₁ z (hW₂ (hUW₂ i hz)) (ξ i.1) := by
+        TopCat.Presheaf.germ H.val.presheaf W₁ z (hW₂ (hUW₂ i hz)) (ξ i.val) := by
     intro i z hz
     have h := congrArg (TopCat.Presheaf.germ H.val.presheaf (U i) z hz) (hζ i)
-    rw [germ_smul_res H (hUW₀ i) i.1 (ζ i) z hz, germ_resF H (hUW₂ i) _ z hz,
-      germ_resF H hW₂ (ξ i.1) z (hUW₂ i hz)] at h
+    rw [germ_smul_res H (hUW₀ i) i.val (ζ i) z hz, germ_resF H (hUW₂ i) _ z hz,
+      germ_resF H hW₂ (ξ i.val) z (hUW₂ i hz)] at h
     exact h
   -- the quotients agree on overlaps
   have hcompat : ∀ i j : ι, resF H (inf_le_left : U i ⊓ U j ≤ U i) (ζ i) =
@@ -419,8 +419,8 @@ private theorem exists_germ_smul_eq
     have hzi : z ∈ U i := hz.1
     have hzj : z ∈ U j := hz.2
     have hzW₀ : z ∈ W₀ := hUW₀ i hzi
-    have hui : IsUnit (X.presheaf.germ W₀ z hzW₀ i.1) := (X.mem_basicOpen i.1 z hzW₀).mp hzi.2
-    have huj : IsUnit (X.presheaf.germ W₀ z hzW₀ j.1) := (X.mem_basicOpen j.1 z hzW₀).mp hzj.2
+    have hui : IsUnit (X.presheaf.germ W₀ z hzW₀ i.val) := (X.mem_basicOpen i.val z hzW₀).mp hzi.2
+    have huj : IsUnit (X.presheaf.germ W₀ z hzW₀ j.val) := (X.mem_basicOpen j.val z hzW₀).mp hzj.2
     have e1 : TopCat.Presheaf.germ H.val.presheaf (U i ⊓ U j) z hz
           (resF H (inf_le_left : U i ⊓ U j ≤ U i) (ζ i)) =
         TopCat.Presheaf.germ H.val.presheaf (U i) z hzi (ζ i) :=
@@ -431,8 +431,8 @@ private theorem exists_germ_smul_eq
       germ_resF H (inf_le_right : U i ⊓ U j ≤ U j) (ζ j) z hz
     refine e1.trans (Eq.trans ?_ e2.symm)
     exact huj.smul_left_cancel.mp ((smul_eq_of_smul_eq_smul hui
-      (X.presheaf.germ W₀ z hzW₀ j.1) (hkey i z hzi)
-      (hrelg i.1 i.2 j.1 j.2 z (hUW₂ i hzi))).trans (hkey j z hzj).symm)
+      (X.presheaf.germ W₀ z hzW₀ j.val) (hkey i z hzi)
+      (hrelg i.val i.property j.val j.property z (hUW₂ i hzi))).trans (hkey j z hzj).symm)
   -- glue, then lift to `W₂`
   obtain ⟨ζ₀, hζ₀⟩ := exists_glue H (V ⊓ W₂) U hcover hUW ζ hcompat
   obtain ⟨η, hη⟩ := (bijective_resF_inf_of_isIso_unit V H hunit W₂).2 ζ₀
@@ -444,7 +444,7 @@ private theorem exists_germ_smul_eq
     refine section_ext_F H _ _ fun z hz => ?_
     have hzW₀ : z ∈ W₀ := hW₂W₀ hz.2
     obtain ⟨i, hzi⟩ := TopologicalSpace.Opens.mem_iSup.mp (hcover hz)
-    have hui : IsUnit (X.presheaf.germ W₀ z hzW₀ i.1) := (X.mem_basicOpen i.1 z hzW₀).mp hzi.2
+    have hui : IsUnit (X.presheaf.germ W₀ z hzW₀ i.val) := (X.mem_basicOpen i.val z hzW₀).mp hzi.2
     have f1 : TopCat.Presheaf.germ H.val.presheaf (V ⊓ W₂) z hz
           (resF H (inf_le_right : V ⊓ W₂ ≤ W₂)
             (X.presheaf.map (homOfLE hW₂W₀).op a • η)) =
@@ -470,7 +470,7 @@ private theorem exists_germ_smul_eq
       exact (t1.trans t2).symm
     rw [hζi]
     exact smul_eq_of_smul_eq_smul hui (X.presheaf.germ W₀ z hzW₀ a) (hkey i z hzi)
-      (hrelg a ha i.1 i.2 z hz.2).symm
+      (hrelg a ha i.val i.property z hz.2).symm
   have h := congrArg (TopCat.Presheaf.germ H.val.presheaf W₂ y hyW₂) hmain
   rw [germ_smul_res H hW₂W₀ a η y hyW₂, germ_resF H hW₂ (ξ a) y hyW₂] at h
   rw [h]

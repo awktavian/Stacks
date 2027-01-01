@@ -441,26 +441,26 @@ private theorem affineFlatAt_iff_fiberCohenMacaulay_of_dim
 /-- A locally quasi-finite morphism from an affine open to affine space over an affine open of the
 target is induced by a quasi-finite polynomial algebra homomorphism over the base. -/
 private theorem affineFactorizationAlgHom {X S : Scheme.{u}} (f : X ⟶ S)
-    (V : S.affineOpens) (U : X.affineOpens) (hUV : U.1 ≤ f ⁻¹ᵁ V.1)
-    (n : ℕ) (π : U.1.toScheme ⟶ AffineSpace (ULift.{u} (Fin n)) V.1.toScheme)
-    (hfactor : π ≫ (AffineSpace.over (ULift.{u} (Fin n)) V.1.toScheme).hom ≫ V.1.ι =
-      U.1.ι ≫ f)
+    (V : S.affineOpens) (U : X.affineOpens) (hUV : U.val ≤ f ⁻¹ᵁ V.val)
+    (n : ℕ) (π : U.val.toScheme ⟶ AffineSpace (ULift.{u} (Fin n)) V.val.toScheme)
+    (hfactor : π ≫ (AffineSpace.over (ULift.{u} (Fin n)) V.val.toScheme).hom ≫ V.val.ι =
+      U.val.ι ≫ f)
     (hLQF : LocallyQuasiFinite π) :
-    ∃ θ : MvPolynomial (ULift.{u} (Fin n)) Γ(S, V.1) →+* Γ(X, U.1),
-      (U.2.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom θ) =
-        π ≫ AffineSpace.map (ULift.{u} (Fin n)) V.2.isoSpec.hom ≫
-          (AffineSpace.SpecIso (ULift.{u} (Fin n)) Γ(S, V.1)).hom) ∧
-      θ.comp (MvPolynomial.C : Γ(S, V.1) →+* _) = (f.appLE V.1 U.1 hUV).hom ∧
+    ∃ θ : MvPolynomial (ULift.{u} (Fin n)) Γ(S, V.val) →+* Γ(X, U.val),
+      (U.property.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom θ) =
+        π ≫ AffineSpace.map (ULift.{u} (Fin n)) V.property.isoSpec.hom ≫
+          (AffineSpace.SpecIso (ULift.{u} (Fin n)) Γ(S, V.val)).hom) ∧
+      θ.comp (MvPolynomial.C : Γ(S, V.val) →+* _) = (f.appLE V.val U.val hUV).hom ∧
       θ.QuasiFinite := by
   classical
-  let R := Γ(S, V.1)
-  let A := Γ(X, U.1)
-  have hUaff : IsAffineOpen U.1 := U.2
-  have hVaff : IsAffineOpen V.1 := V.2
+  let R := Γ(S, V.val)
+  let A := Γ(X, U.val)
+  have hUaff : IsAffineOpen U.val := U.property
+  have hVaff : IsAffineOpen V.val := V.property
   let targetIso : Spec (.of (MvPolynomial (ULift.{u} (Fin n)) R)) ≅
-      AffineSpace (ULift.{u} (Fin n)) V.1.toScheme := by
+      AffineSpace (ULift.{u} (Fin n)) V.val.toScheme := by
     let mapIso : AffineSpace (ULift.{u} (Fin n)) (Spec R) ≅
-        AffineSpace (ULift.{u} (Fin n)) V.1.toScheme := {
+        AffineSpace (ULift.{u} (Fin n)) V.val.toScheme := {
       hom := AffineSpace.map (ULift.{u} (Fin n)) hVaff.isoSpec.inv
       inv := AffineSpace.map (ULift.{u} (Fin n)) hVaff.isoSpec.hom
       hom_inv_id := by
@@ -468,7 +468,7 @@ private theorem affineFactorizationAlgHom {X S : Scheme.{u}} (f : X ⟶ S)
         exact AffineSpace.map_id (S := Spec R)
       inv_hom_id := by
         rw [← AffineSpace.map_comp, hVaff.isoSpec.hom_inv_id]
-        exact AffineSpace.map_id (S := V.1.toScheme)
+        exact AffineSpace.map_id (S := V.val.toScheme)
     }
     exact (AffineSpace.SpecIso (ULift.{u} (Fin n)) R).symm ≪≫ mapIso
   let m : Spec (.of A) ⟶ Spec (.of (MvPolynomial (ULift.{u} (Fin n)) R)) :=
@@ -478,13 +478,13 @@ private theorem affineFactorizationAlgHom {X S : Scheme.{u}} (f : X ⟶ S)
   have hsource : hUaff.isoSpec.hom ≫ m = π ≫ targetIso.inv := by
     dsimp only [m]
     simp
-  let ρ := f.appLE V.1 U.1 hUV
+  let ρ := f.appLE V.val U.val hUV
   have htarget : targetIso.hom ≫
-      (AffineSpace.over (ULift.{u} (Fin n)) V.1.toScheme).hom ≫ V.1.ι =
-      Spec.map (CommRingCat.ofHom (MvPolynomial.C : R →+* _)) ≫ V.2.fromSpec := by
+      (AffineSpace.over (ULift.{u} (Fin n)) V.val.toScheme).hom ≫ V.val.ι =
+      Spec.map (CommRingCat.ofHom (MvPolynomial.C : R →+* _)) ≫ V.property.fromSpec := by
     change (AffineSpace.SpecIso (ULift.{u} (Fin n)) R).inv ≫
         (AffineSpace.map (ULift.{u} (Fin n)) hVaff.isoSpec.inv ≫
-          (AffineSpace (ULift.{u} (Fin n)) V.1.toScheme ↘ V.1.toScheme)) ≫ V.1.ι = _
+          (AffineSpace (ULift.{u} (Fin n)) V.val.toScheme ↘ V.val.toScheme)) ≫ V.val.ι = _
     simp only [Category.assoc, AffineSpace.map_over_assoc,
       AffineSpace.SpecIso_inv_over_assoc, hVaff.isoSpec_inv_ι]
   have hmaps : m ≫ Spec.map (CommRingCat.ofHom
@@ -503,21 +503,21 @@ private theorem affineFactorizationAlgHom {X S : Scheme.{u}} (f : X ⟶ S)
                 dsimp only [m]
                 simp [Category.assoc]
         _ = hUaff.isoSpec.inv ≫ π ≫
-            ((AffineSpace.over (ULift.{u} (Fin n)) V.1.toScheme).hom ≫ V.1.ι) := by
+            ((AffineSpace.over (ULift.{u} (Fin n)) V.val.toScheme).hom ≫ V.val.ι) := by
           rw [show targetIso.inv ≫ Spec.map (CommRingCat.ofHom
             (MvPolynomial.C : R →+* MvPolynomial (ULift.{u} (Fin n)) R)) ≫ hVaff.fromSpec =
-              (AffineSpace.over (ULift.{u} (Fin n)) V.1.toScheme).hom ≫ V.1.ι from by
+              (AffineSpace.over (ULift.{u} (Fin n)) V.val.toScheme).hom ≫ V.val.ι from by
             calc
               _ = targetIso.inv ≫ (targetIso.hom ≫
-                  (AffineSpace.over (ULift.{u} (Fin n)) V.1.toScheme).hom ≫ V.1.ι) := by
+                  (AffineSpace.over (ULift.{u} (Fin n)) V.val.toScheme).hom ≫ V.val.ι) := by
                     rw [← htarget]
               _ = _ := by simp]
         _ = hUaff.isoSpec.inv ≫ (π ≫
-              (AffineSpace.over (ULift.{u} (Fin n)) V.1.toScheme).hom ≫ V.1.ι) := by
+              (AffineSpace.over (ULift.{u} (Fin n)) V.val.toScheme).hom ≫ V.val.ι) := by
               simp
-        _ = hUaff.isoSpec.inv ≫ (U.1.ι ≫ f) := by rw [hfactor]
+        _ = hUaff.isoSpec.inv ≫ (U.val.ι ≫ f) := by rw [hfactor]
         _ = hUaff.fromSpec ≫ f := by
-              change (hUaff.isoSpec.inv ≫ U.1.ι) ≫ f = hUaff.fromSpec ≫ f
+              change (hUaff.isoSpec.inv ≫ U.val.ι) ≫ f = hUaff.fromSpec ≫ f
               rw [hUaff.isoSpec_inv_ι]
         _ = Spec.map ρ ≫ hVaff.fromSpec :=
               (IsAffineOpen.SpecMap_appLE_fromSpec f hVaff hUaff hUV).symm
@@ -537,7 +537,7 @@ private theorem affineFactorizationAlgHom {X S : Scheme.{u}} (f : X ⟶ S)
     exact congrArg CommRingCat.Hom.hom hCat
   have hqf : θ₀.QuasiFinite := by
     have hmQF : LocallyQuasiFinite m := by
-      let : LocallyQuasiFinite (U.2.isoSpec.inv) := inferInstance
+      let : LocallyQuasiFinite (U.property.isoSpec.inv) := inferInstance
       let : LocallyQuasiFinite π := hLQF
       let : LocallyQuasiFinite targetIso.inv := inferInstance
       dsimp [m]
@@ -550,7 +550,7 @@ private theorem affineFactorizationAlgHom {X S : Scheme.{u}} (f : X ⟶ S)
     hUaff.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom θ₀) =
         hUaff.isoSpec.hom ≫ m := by rw [hm]
     _ = π ≫ targetIso.inv := hsource
-    _ = π ≫ AffineSpace.map (ULift.{u} (Fin n)) V.2.isoSpec.hom ≫
+    _ = π ≫ AffineSpace.map (ULift.{u} (Fin n)) V.property.isoSpec.hom ≫
         (AffineSpace.SpecIso (ULift.{u} (Fin n)) R).hom := rfl
 
 /-- Flatness at a point is unchanged by composing with an open immersion on the source. -/
@@ -574,14 +574,14 @@ private theorem flatAt_precomp_openImmersion_iff {X Y Z : Scheme.{u}}
 /-- Flatness of a morphism at a point of an affine chart of the source is flatness of the induced
 morphism of spectra at the corresponding prime. -/
 private theorem flatAt_fromSpec_iff {X S : Scheme.{u}} (f : X ⟶ S)
-    (V : S.affineOpens) (U : X.affineOpens) (e : U.1 ≤ f ⁻¹ᵁ V.1)
-    (q : Spec Γ(X, U.1)) :
-    AlgebraicGeometry.IsFlatAt f.toLRSHom.toShHom (U.2.fromSpec q) ↔
-      AlgebraicGeometry.IsFlatAt (Spec.map (f.appLE V.1 U.1 e)).toLRSHom.toShHom q := by
-  let : IsOpenImmersion U.2.fromSpec := U.2.isOpenImmersion_fromSpec
-  let : IsOpenImmersion V.2.fromSpec := V.2.isOpenImmersion_fromSpec
-  rw [flatAt_precomp_openImmersion_iff U.2.fromSpec f q,
-    ← IsAffineOpen.SpecMap_appLE_fromSpec f V.2 U.2 e,
+    (V : S.affineOpens) (U : X.affineOpens) (e : U.val ≤ f ⁻¹ᵁ V.val)
+    (q : Spec Γ(X, U.val)) :
+    AlgebraicGeometry.IsFlatAt f.toLRSHom.toShHom (U.property.fromSpec q) ↔
+      AlgebraicGeometry.IsFlatAt (Spec.map (f.appLE V.val U.val e)).toLRSHom.toShHom q := by
+  let : IsOpenImmersion U.property.fromSpec := U.property.isOpenImmersion_fromSpec
+  let : IsOpenImmersion V.property.fromSpec := V.property.isOpenImmersion_fromSpec
+  rw [flatAt_precomp_openImmersion_iff U.property.fromSpec f q,
+    ← IsAffineOpen.SpecMap_appLE_fromSpec f V.property U.property e,
     ← flatAt_postcomp_openImmersion_iff]
 
 /-- The flat locus of a morphism locally of finite presentation is open. -/
@@ -606,15 +606,15 @@ private theorem isOpen_flatAt {X S : Scheme.{u}} (f : X ⟶ S)
     convert Module.isOpen_setOf_flat_localizedModule_atPrime
       (R := Γ(S, V₀)) (S := Γ(X, U₀)) (M := Γ(X, U₀)) using 1
   have hiff (q : PrimeSpectrum Γ(X, U₀)) :
-      AlgebraicGeometry.IsFlatAt f.toLRSHom.toShHom (U.2.fromSpec q) ↔ q ∈ P :=
+      AlgebraicGeometry.IsFlatAt f.toLRSHom.toShHom (U.property.fromSpec q) ↔ q ∈ P :=
     (flatAt_fromSpec_iff f V U hUV q).trans (flatAt_specMap_iff θ q)
-  let : IsOpenImmersion U.2.fromSpec := U.2.isOpenImmersion_fromSpec
-  refine ⟨U.2.fromSpec '' P, ?_, U.2.fromSpec.isOpenEmbedding.isOpenMap _ hP, ?_⟩
+  let : IsOpenImmersion U.property.fromSpec := U.property.isOpenImmersion_fromSpec
+  refine ⟨U.property.fromSpec '' P, ?_, U.property.fromSpec.isOpenEmbedding.isOpenMap _ hP, ?_⟩
   · rintro _ ⟨q, hq, rfl⟩
     exact (hiff q).mpr hq
-  · refine ⟨U.2.primeIdealOf ⟨x, hxU⟩, ?_, U.2.fromSpec_primeIdealOf ⟨x, hxU⟩⟩
+  · refine ⟨U.property.primeIdealOf ⟨x, hxU⟩, ?_, U.property.fromSpec_primeIdealOf ⟨x, hxU⟩⟩
     apply (hiff _).mp
-    rw [U.2.fromSpec_primeIdealOf]
+    rw [U.property.fromSpec_primeIdealOf]
     exact hx
 
 /-- A morphism locally of finite type whose composition with an open immersion is locally
@@ -658,40 +658,42 @@ private theorem affineSpace_map_isOpenImmersion (σ : Type u) {V S : Scheme.{u}}
 with the same condition for the induced morphism of spectra. -/
 private theorem fiberCM_iff_fromSpec {X S : Scheme.{u}} (f : X ⟶ S)
     [LocallyOfFiniteType f] (V : S.affineOpens) (U : X.affineOpens)
-    (e : U.1 ≤ f ⁻¹ᵁ V.1) (q : Spec Γ(X, U.1))
-    [IsLocallyNoetherian (f.fiber (f (U.2.fromSpec q)))]
-    [IsLocallyNoetherian ((Spec.map (f.appLE V.1 U.1 e)).fiber
-      (Spec.map (f.appLE V.1 U.1 e) q))] :
-    IsCohenMacaulayLocalRing ((f.fiber (f (U.2.fromSpec q))).presheaf.stalk
-      (f.asFiber (U.2.fromSpec q))) ↔
-    IsCohenMacaulayLocalRing (((Spec.map (f.appLE V.1 U.1 e)).fiber
-      (Spec.map (f.appLE V.1 U.1 e) q)).presheaf.stalk
-      ((Spec.map (f.appLE V.1 U.1 e)).asFiber q)) := by
-  let m := Spec.map (f.appLE V.1 U.1 e)
-  let : IsOpenImmersion U.2.fromSpec := U.2.isOpenImmersion_fromSpec
-  let : IsOpenImmersion V.2.fromSpec := V.2.isOpenImmersion_fromSpec
+    (e : U.val ≤ f ⁻¹ᵁ V.val) (q : Spec Γ(X, U.val))
+    [IsLocallyNoetherian (f.fiber (f (U.property.fromSpec q)))]
+    [IsLocallyNoetherian ((Spec.map (f.appLE V.val U.val e)).fiber
+      (Spec.map (f.appLE V.val U.val e) q))] :
+    IsCohenMacaulayLocalRing ((f.fiber (f (U.property.fromSpec q))).presheaf.stalk
+      (f.asFiber (U.property.fromSpec q))) ↔
+    IsCohenMacaulayLocalRing (((Spec.map (f.appLE V.val U.val e)).fiber
+      (Spec.map (f.appLE V.val U.val e) q)).presheaf.stalk
+      ((Spec.map (f.appLE V.val U.val e)).asFiber q)) := by
+  let m := Spec.map (f.appLE V.val U.val e)
+  let : IsOpenImmersion U.property.fromSpec := U.property.isOpenImmersion_fromSpec
+  let : IsOpenImmersion V.property.fromSpec := V.property.isOpenImmersion_fromSpec
   let : LocallyOfFiniteType m :=
     (HasRingHomProperty.Spec_iff (P := @LocallyOfFiniteType)).mpr
-      (f.finiteType_appLE V.2 U.2 e)
-  let (s : S) : IsLocallyNoetherian ((U.2.fromSpec ≫ f).fiber s) :=
+      (f.finiteType_appLE V.property U.property e)
+  let (s : S) : IsLocallyNoetherian ((U.property.fromSpec ≫ f).fiber s) :=
     isLocallyNoetherian_fiber_of_locallyOfFiniteType _ s
-  let (s : S) : IsLocallyNoetherian ((m ≫ V.2.fromSpec).fiber s) :=
+  let (s : S) : IsLocallyNoetherian ((m ≫ V.property.fromSpec).fiber s) :=
     isLocallyNoetherian_fiber_of_locallyOfFiniteType _ s
-  let : IsNoetherianRing (((U.2.fromSpec ≫ f).fiber (f (U.2.fromSpec q))).presheaf.stalk
-      ((U.2.fromSpec ≫ f).asFiber q)) := noetherianStalk_of_locallyNoetherian _ inferInstance
-  let : IsLocalRing (((U.2.fromSpec ≫ f).fiber (f (U.2.fromSpec q))).presheaf.stalk
-      ((U.2.fromSpec ≫ f).asFiber q)) := LocallyRingedSpace.isLocalRing _ _
-  let : IsNoetherianRing (((m ≫ V.2.fromSpec).fiber (V.2.fromSpec (m q))).presheaf.stalk
-      ((m ≫ V.2.fromSpec).asFiber q)) := noetherianStalk_of_locallyNoetherian _ inferInstance
-  let : IsLocalRing (((m ≫ V.2.fromSpec).fiber (V.2.fromSpec (m q))).presheaf.stalk
-      ((m ≫ V.2.fromSpec).asFiber q)) := LocallyRingedSpace.isLocalRing _ _
-  have hsource := localFiberCM_iff_sourceOpenImmersion U.2.fromSpec f q
+  let : IsNoetherianRing (((U.property.fromSpec ≫ f).fiber
+      (f (U.property.fromSpec q))).presheaf.stalk
+      ((U.property.fromSpec ≫ f).asFiber q)) := noetherianStalk_of_locallyNoetherian _ inferInstance
+  let : IsLocalRing (((U.property.fromSpec ≫ f).fiber (f (U.property.fromSpec q))).presheaf.stalk
+      ((U.property.fromSpec ≫ f).asFiber q)) := LocallyRingedSpace.isLocalRing _ _
+  let : IsNoetherianRing (((m ≫ V.property.fromSpec).fiber
+      (V.property.fromSpec (m q))).presheaf.stalk
+      ((m ≫ V.property.fromSpec).asFiber q)) := noetherianStalk_of_locallyNoetherian _ inferInstance
+  let : IsLocalRing (((m ≫ V.property.fromSpec).fiber (V.property.fromSpec (m q))).presheaf.stalk
+      ((m ≫ V.property.fromSpec).asFiber q)) := LocallyRingedSpace.isLocalRing _ _
+  have hsource := localFiberCM_iff_sourceOpenImmersion U.property.fromSpec f q
     inferInstance inferInstance
-  have htarget := localFiberCM_iff_openTarget V.2.fromSpec m (m q) q
+  have htarget := localFiberCM_iff_openTarget V.property.fromSpec m (m q) q
     inferInstance inferInstance
-  have hcomp : m ≫ V.2.fromSpec = U.2.fromSpec ≫ f :=
-    IsAffineOpen.SpecMap_appLE_fromSpec f V.2 U.2 e
-  exact hsource.trans ((fiberCM_congr (U.2.fromSpec ≫ f) (m ≫ V.2.fromSpec)
+  have hcomp : m ≫ V.property.fromSpec = U.property.fromSpec ≫ f :=
+    IsAffineOpen.SpecMap_appLE_fromSpec f V.property U.property e
+  exact hsource.trans ((fiberCM_congr (U.property.fromSpec ≫ f) (m ≫ V.property.fromSpec)
     hcomp.symm q).trans htarget.symm)
 
 /-- For a flat morphism locally of finite presentation, a quasi-finite factorization through
@@ -702,26 +704,26 @@ private theorem flatAt_affineFactorization_iff_fiberCM
     (x : X) (n : ℕ)
     (hn : topologicalKrullDimAt (f.fiber (f x)) (f.asFiber x) = (n : WithBot ℕ∞))
     (V : S.affineOpens) (U : X.affineOpens)
-    (hUV : U.1 ≤ f ⁻¹ᵁ V.1) (hx : x ∈ U.1)
-    (π : U.1.toScheme ⟶ AffineSpace (ULift.{u} (Fin n)) V.1.toScheme)
-    (_hfactor : π ≫ (AffineSpace.over (ULift.{u} (Fin n)) V.1.toScheme).hom ≫ V.1.ι =
-      U.1.ι ≫ f)
-    (θ : MvPolynomial (ULift.{u} (Fin n)) Γ(S, V.1) →+* Γ(X, U.1))
-    (hθ : U.2.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom θ) =
-      π ≫ AffineSpace.map (ULift.{u} (Fin n)) V.2.isoSpec.hom ≫
-        (AffineSpace.SpecIso (ULift.{u} (Fin n)) Γ(S, V.1)).hom)
-    (hbase : θ.comp (MvPolynomial.C : Γ(S, V.1) →+* _) =
-      (f.appLE V.1 U.1 hUV).hom)
+    (hUV : U.val ≤ f ⁻¹ᵁ V.val) (hx : x ∈ U.val)
+    (π : U.val.toScheme ⟶ AffineSpace (ULift.{u} (Fin n)) V.val.toScheme)
+    (_hfactor : π ≫ (AffineSpace.over (ULift.{u} (Fin n)) V.val.toScheme).hom ≫ V.val.ι =
+      U.val.ι ≫ f)
+    (θ : MvPolynomial (ULift.{u} (Fin n)) Γ(S, V.val) →+* Γ(X, U.val))
+    (hθ : U.property.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom θ) =
+      π ≫ AffineSpace.map (ULift.{u} (Fin n)) V.property.isoSpec.hom ≫
+        (AffineSpace.SpecIso (ULift.{u} (Fin n)) Γ(S, V.val)).hom)
+    (hbase : θ.comp (MvPolynomial.C : Γ(S, V.val) →+* _) =
+      (f.appLE V.val U.val hUV).hom)
     (hθqf : θ.QuasiFinite) [IsLocallyNoetherian (f.fiber (f x))] :
     AlgebraicGeometry.IsFlatAt π.toLRSHom.toShHom ⟨x, hx⟩ ↔
       IsCohenMacaulayLocalRing
         ((f.fiber (f x)).presheaf.stalk (f.asFiber x)) := by
   classical
-  let R := Γ(S, V.1)
-  let A := Γ(X, U.1)
+  let R := Γ(S, V.val)
+  let A := Γ(X, U.val)
   let σ := ULift.{u} (Fin n)
-  let ρ := f.appLE V.1 U.1 hUV
-  let q : Spec (.of A) := U.2.isoSpec.hom ⟨x, hx⟩
+  let ρ := f.appLE V.val U.val hUV
+  let q : Spec (.of A) := U.property.isoSpec.hom ⟨x, hx⟩
   let : Algebra R A := ρ.hom.toAlgebra
   let φ : MvPolynomial σ R →ₐ[R] A := {
     toRingHom := θ
@@ -730,10 +732,10 @@ private theorem flatAt_affineFactorization_iff_fiberCM
       exact hb
   }
   let : Algebra.FinitePresentation R A := by
-    exact f.finitePresentation_appLE V.2 U.2 hUV
+    exact f.finitePresentation_appLE V.property U.property hUV
   let : Algebra.FiniteType R A := by
     infer_instance
-  let : Module.Flat R A := f.flat_appLE V.2 U.2 hUV
+  let : Module.Flat R A := f.flat_appLE V.property U.property hUV
   let : Algebra (MvPolynomial σ R) A := φ.toRingHom.toAlgebra
   have hθQF : Algebra.QuasiFinite (MvPolynomial σ R) A :=
     RingHom.quasiFinite_algebraMap.mp hθqf
@@ -753,7 +755,8 @@ private theorem flatAt_affineFactorization_iff_fiberCM
   let : LocallyOfFiniteType
       (Spec.map (CommRingCat.ofHom (algebraMap R A))) := by
     apply (HasRingHomProperty.Spec_iff (P := @LocallyOfFiniteType)).2
-    exact RingHom.FiniteType.of_finitePresentation (f.finitePresentation_appLE V.2 U.2 hUV)
+    exact RingHom.FiniteType.of_finitePresentation (f.finitePresentation_appLE V.property
+        U.property hUV)
   let (s : Spec (.of R)) : IsLocallyNoetherian
       ((Spec.map (CommRingCat.ofHom (algebraMap R A))).fiber s) :=
     isLocallyNoetherian_fiber_of_locallyOfFiniteType _ s
@@ -765,30 +768,30 @@ private theorem flatAt_affineFactorization_iff_fiberCM
           ((Spec.map (CommRingCat.ofHom (algebraMap R A))) q)).presheaf.stalk
           ((Spec.map (CommRingCat.ofHom (algebraMap R A))).asFiber q)) := by
     simpa [φ, q, R, A, σ] using hcriterion
-  let mapIso : AffineSpace σ (Spec R) ≅ AffineSpace σ V.1.toScheme := {
-    hom := AffineSpace.map σ V.2.isoSpec.inv
-    inv := AffineSpace.map σ V.2.isoSpec.hom
-    hom_inv_id := by rw [← AffineSpace.map_comp, V.2.isoSpec.inv_hom_id, AffineSpace.map_id]
-    inv_hom_id := by rw [← AffineSpace.map_comp, V.2.isoSpec.hom_inv_id, AffineSpace.map_id]
+  let mapIso : AffineSpace σ (Spec R) ≅ AffineSpace σ V.val.toScheme := {
+    hom := AffineSpace.map σ V.property.isoSpec.inv
+    inv := AffineSpace.map σ V.property.isoSpec.hom
+    hom_inv_id := by rw [← AffineSpace.map_comp, V.property.isoSpec.inv_hom_id, AffineSpace.map_id]
+    inv_hom_id := by rw [← AffineSpace.map_comp, V.property.isoSpec.hom_inv_id, AffineSpace.map_id]
   }
-  let targetIso : Spec (.of (MvPolynomial σ R)) ≅ AffineSpace σ V.1.toScheme :=
+  let targetIso : Spec (.of (MvPolynomial σ R)) ≅ AffineSpace σ V.val.toScheme :=
     (AffineSpace.SpecIso σ R).symm ≪≫ mapIso
-  have hchartMap : U.2.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom θ) =
+  have hchartMap : U.property.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom θ) =
       π ≫ targetIso.inv := by
     simpa [targetIso, mapIso, R, σ, Category.assoc] using hθ
   have hflatπ : AlgebraicGeometry.IsFlatAt π.toLRSHom.toShHom ⟨x, hx⟩ ↔
       AlgebraicGeometry.IsFlatAt (Spec.map (CommRingCat.ofHom θ)).toLRSHom.toShHom q := by
-    have := flatAt_chartSpecMap_iff π θ U.2.isoSpec targetIso hchartMap ⟨x, hx⟩
+    have := flatAt_chartSpecMap_iff π θ U.property.isoSpec targetIso hchartMap ⟨x, hx⟩
     simpa [q] using this
-  have hqx : U.2.fromSpec q = x := U.2.fromSpec_primeIdealOf ⟨x, hx⟩
-  let : IsLocallyNoetherian (f.fiber (f (U.2.fromSpec q))) := by rw [hqx]; infer_instance
+  have hqx : U.property.fromSpec q = x := U.property.fromSpec_primeIdealOf ⟨x, hx⟩
+  let : IsLocallyNoetherian (f.fiber (f (U.property.fromSpec q))) := by rw [hqx]; infer_instance
   have hsourceCM := fiberCM_iff_fromSpec f V U hUV q
   have hfiberCM : IsCohenMacaulayLocalRing
       (((Spec.map (CommRingCat.ofHom (algebraMap R A))).fiber
         ((Spec.map (CommRingCat.ofHom (algebraMap R A))) q)).presheaf.stalk
         ((Spec.map (CommRingCat.ofHom (algebraMap R A))).asFiber q)) ↔
       IsCohenMacaulayLocalRing ((f.fiber (f x)).presheaf.stalk (f.asFiber x)) := by
-    have hpoint := fiberCM_congr_point f (U.2.fromSpec q) x hqx
+    have hpoint := fiberCM_congr_point f (U.property.fromSpec q) x hqx
     exact hsourceCM.symm.trans hpoint
   exact hflatπ.trans (hflatChart.trans hfiberCM)
 
@@ -819,21 +822,21 @@ private theorem flatAt_affineSpace_iff_fiberCM
       (show x ∈ (f ⁻¹ᵁ V₀ ⊓ g.quasiFiniteLocus) from ⟨hxV, hxQ⟩)
       (f ⁻¹ᵁ V₀ ⊓ g.quasiFiniteLocus).isOpen
   let U : X.affineOpens := ⟨U₀, hU₀⟩
-  have hUV : U.1 ≤ f ⁻¹ᵁ V.1 := hU.trans inf_le_left
-  have hUQ : U.1 ≤ g.quasiFiniteLocus := hU.trans inf_le_right
-  let j := AffineSpace.map (ULift.{u} (Fin n)) V.1.ι
+  have hUV : U.val ≤ f ⁻¹ᵁ V.val := hU.trans inf_le_left
+  have hUQ : U.val ≤ g.quasiFiniteLocus := hU.trans inf_le_right
+  let j := AffineSpace.map (ULift.{u} (Fin n)) V.val.ι
   let : IsOpenImmersion j := affineSpace_map_isOpenImmersion _ _
-  let b := f.resLE V.1 U.1 hUV
-  have hb : b ≫ V.1.ι = U.1.ι ≫ f := by simp [b]
-  let H := AffineSpace.isPullback_map (n := ULift.{u} (Fin n)) V.1.ι
-  have hw : (U.1.ι ≫ g) ≫ (AffineSpace (ULift.{u} (Fin n)) S ↘ S) = b ≫ V.1.ι := by
+  let b := f.resLE V.val U.val hUV
+  have hb : b ≫ V.val.ι = U.val.ι ≫ f := by simp [b]
+  let H := AffineSpace.isPullback_map (n := ULift.{u} (Fin n)) V.val.ι
+  have hw : (U.val.ι ≫ g) ≫ (AffineSpace (ULift.{u} (Fin n)) S ↘ S) = b ≫ V.val.ι := by
     rw [Category.assoc, hg, hb]
-  let π := H.lift (U.1.ι ≫ g) b hw
-  have hπj : π ≫ j = U.1.ι ≫ g := H.lift_fst _ _ _
-  have hπb : π ≫ (AffineSpace (ULift.{u} (Fin n)) V.1.toScheme ↘ V.1.toScheme) = b :=
+  let π := H.lift (U.val.ι ≫ g) b hw
+  have hπj : π ≫ j = U.val.ι ≫ g := H.lift_fst _ _ _
+  have hπb : π ≫ (AffineSpace (ULift.{u} (Fin n)) V.val.toScheme ↘ V.val.toScheme) = b :=
     H.lift_snd _ _ _
-  have hfac : π ≫ (AffineSpace (ULift.{u} (Fin n)) V.1.toScheme ↘ V.1.toScheme) ≫ V.1.ι =
-      U.1.ι ≫ f := by rw [← Category.assoc, hπb, hb]
+  have hfac : π ≫ (AffineSpace (ULift.{u} (Fin n)) V.val.toScheme ↘ V.val.toScheme) ≫ V.val.ι =
+      U.val.ι ≫ f := by rw [← Category.assoc, hπb, hb]
   let : LocallyOfFiniteType (π ≫ j) := by rw [hπj]; infer_instance
   let : LocallyOfFiniteType π := locallyOfFiniteType_of_comp π j
   let : LocallyQuasiFinite (π ≫ j) := by
@@ -842,7 +845,7 @@ private theorem flatAt_affineSpace_iff_fiberCM
     intro y
     refine ⟨finiteTypeAt_of_locallyOfFiniteType _ _, ?_⟩
     rw [Scheme.Hom.quasiFiniteAt_comp_iff_of_isOpenImmersion]
-    exact (Scheme.Hom.mem_quasiFiniteLocus).mp (hUQ y.2)
+    exact (Scheme.Hom.mem_quasiFiniteLocus).mp (hUQ y.property)
   let : LocallyQuasiFinite π := locallyQuasiFinite_of_postcomp_openImmersion π j
   obtain ⟨θ, hθ, hbase, hθqf⟩ :=
     affineFactorizationAlgHom f V U hUV n π hfac inferInstance
@@ -850,8 +853,8 @@ private theorem flatAt_affineSpace_iff_fiberCM
     π hfac θ hθ hbase hθqf
   have hflat : AlgebraicGeometry.IsFlatAt g.toLRSHom.toShHom x ↔
       AlgebraicGeometry.IsFlatAt π.toLRSHom.toShHom ⟨x, hxU⟩ := by
-    have h1 := flatAt_precomp_openImmersion_iff U.1.ι g ⟨x, hxU⟩
-    have h2 : AlgebraicGeometry.IsFlatAt (U.1.ι ≫ g).toLRSHom.toShHom ⟨x, hxU⟩ ↔
+    have h1 := flatAt_precomp_openImmersion_iff U.val.ι g ⟨x, hxU⟩
+    have h2 : AlgebraicGeometry.IsFlatAt (U.val.ι ≫ g).toLRSHom.toShHom ⟨x, hxU⟩ ↔
         AlgebraicGeometry.IsFlatAt (π ≫ j).toLRSHom.toShHom ⟨x, hxU⟩ := by rw [hπj]
     exact h1.trans (h2.trans (flatAt_postcomp_openImmersion_iff π j ⟨x, hxU⟩).symm)
   exact hflat.trans hcrit
@@ -885,16 +888,16 @@ public theorem isCohenMacaulayAt_tfae {X S : Scheme.{u}} (f : X ⟶ S)
     List.TFAE [
       Scheme.Hom.IsCohenMacaulayAt f
         (fun s => isLocallyNoetherian_fiber_of_locallyOfFinitePresentation f s) x,
-      ∃ (U : X.Opens) (hx : x ∈ U.1)
+      ∃ (U : X.Opens) (hx : x ∈ U.carrier)
           (g : U.toScheme ⟶ AffineSpace (ULift.{u} (Fin n)) S),
         (g ≫ (AffineSpace (ULift.{u} (Fin n)) S ↘ S) = U.ι ≫ f) ∧
         (LocallyOfFiniteType g ∧ LocallyQuasiFinite g) ∧
         AlgebraicGeometry.IsFlatAt g.toLRSHom.toShHom ⟨x, hx⟩,
-      ∃ (U : X.Opens) (_hx : x ∈ U.1)
+      ∃ (U : X.Opens) (_hx : x ∈ U.carrier)
           (g : U.toScheme ⟶ AffineSpace (ULift.{u} (Fin n)) S),
         (g ≫ (AffineSpace (ULift.{u} (Fin n)) S ↘ S) = U.ι ≫ f) ∧
         (LocallyOfFiniteType g ∧ LocallyQuasiFinite g) ∧ Flat g,
-      ∀ (U : X.Opens) (hx : x ∈ U.1)
+      ∀ (U : X.Opens) (hx : x ∈ U.carrier)
           (g : U.toScheme ⟶ AffineSpace (ULift.{u} (Fin n)) S),
         (g ≫ (AffineSpace (ULift.{u} (Fin n)) S ↘ S) = U.ι ≫ f) →
         (AlgebraicGeometry.quasiFiniteAt g ⟨x, hx⟩ →
@@ -906,7 +909,7 @@ public theorem isCohenMacaulayAt_tfae {X S : Scheme.{u}} (f : X ⟶ S)
   have hf : ∀ s : S, IsLocallyNoetherian (f.fiber s) := fun s =>
     isLocallyNoetherian_fiber_of_locallyOfFinitePresentation f s
   let (s : S) : IsLocallyNoetherian (f.fiber s) := hf s
-  have hcriterion (U : X.Opens) (hx : x ∈ U.1)
+  have hcriterion (U : X.Opens) (hx : x ∈ U.carrier)
       (g : U.toScheme ⟶ AffineSpace (ULift.{u} (Fin n)) S)
       (hg : g ≫ (AffineSpace (ULift.{u} (Fin n)) S ↘ S) = U.ι ≫ f)
       (hq : g.QuasiFiniteAt ⟨x, hx⟩) :
@@ -924,30 +927,30 @@ public theorem isCohenMacaulayAt_tfae {X S : Scheme.{u}} (f : X ⟶ S)
       LocallyRingedSpace.isLocalRing _ _
     have hcm := localFiberCM_iff_sourceOpenImmersion U.ι f xU (hf _) inferInstance
     exact (flatAt_affineSpace_iff_fiberCM fU xU n hdim g hg hq).trans hcm.symm
-  let buildMap : ∀ (V : S.affineOpens) (_ : f x ∈ V.1),
-      ∃ (U : X.affineOpens) (hxU : x ∈ U.1)
-        (hUV : U.1 ≤ f ⁻¹ᵁ V.1)
-        (π : U.1.toScheme ⟶ AffineSpace (ULift.{u} (Fin n)) V.1.toScheme),
-        (π ≫ (AffineSpace.over (ULift.{u} (Fin n)) V.1.toScheme).hom ≫ V.1.ι =
-          U.1.ι ≫ f) ∧
+  let buildMap : ∀ (V : S.affineOpens) (_ : f x ∈ V.val),
+      ∃ (U : X.affineOpens) (hxU : x ∈ U.val)
+        (hUV : U.val ≤ f ⁻¹ᵁ V.val)
+        (π : U.val.toScheme ⟶ AffineSpace (ULift.{u} (Fin n)) V.val.toScheme),
+        (π ≫ (AffineSpace.over (ULift.{u} (Fin n)) V.val.toScheme).hom ≫ V.val.ι =
+          U.val.ι ≫ f) ∧
         ((LocallyOfFiniteType π ∧ QuasiCompact π) ∧ LocallyQuasiFinite π) ∧
-        ∃ θ : MvPolynomial (ULift.{u} (Fin n)) Γ(S, V.1) →+* Γ(X, U.1),
-          (U.2.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom θ) =
-            π ≫ AffineSpace.map (ULift.{u} (Fin n)) V.2.isoSpec.hom ≫
-              (AffineSpace.SpecIso (ULift.{u} (Fin n)) Γ(S, V.1)).hom) ∧
-          θ.comp (MvPolynomial.C : Γ(S, V.1) →+* _) =
-            (f.appLE V.1 U.1 hUV).hom ∧ θ.QuasiFinite := by
+        ∃ θ : MvPolynomial (ULift.{u} (Fin n)) Γ(S, V.val) →+* Γ(X, U.val),
+          (U.property.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom θ) =
+            π ≫ AffineSpace.map (ULift.{u} (Fin n)) V.property.isoSpec.hom ≫
+              (AffineSpace.SpecIso (ULift.{u} (Fin n)) Γ(S, V.val)).hom) ∧
+          θ.comp (MvPolynomial.C : Γ(S, V.val) →+* _) =
+            (f.appLE V.val U.val hUV).hom ∧ θ.QuasiFinite := by
     intro V hxV
     obtain ⟨U, hxU, hUV, π, hfac, hprops⟩ :=
       AlgebraicGeometry.exists_affineOpen_quasiFinite_affineSpace_factorization f x V hxV n hn
     exact ⟨U, hxU, hUV, π, hfac, hprops,
       affineFactorizationAlgHom f V U hUV n π hfac hprops.2⟩
-  let chooseBase : ∃ (V : S.affineOpens), f x ∈ V.1 := by
+  let chooseBase : ∃ (V : S.affineOpens), f x ∈ V.val := by
     obtain ⟨_, ⟨V₀, hV₀, rfl⟩, hxV, -⟩ :=
       S.isBasis_affineOpens.exists_subset_of_mem_open
         (Set.mem_univ (f x)) isOpen_univ
     exact ⟨⟨V₀, hV₀⟩, hxV⟩
-  let construct : ∃ (U : X.Opens) (hx : x ∈ U.1)
+  let construct : ∃ (U : X.Opens) (hx : x ∈ U.carrier)
       (g : U.toScheme ⟶ AffineSpace (ULift.{u} (Fin n)) S),
       (g ≫ (AffineSpace (ULift.{u} (Fin n)) S ↘ S) = U.ι ≫ f) ∧
       (LocallyOfFiniteType g ∧ LocallyQuasiFinite g) ∧
@@ -955,24 +958,24 @@ public theorem isCohenMacaulayAt_tfae {X S : Scheme.{u}} (f : X ⟶ S)
         IsCohenMacaulayLocalRing ((f.fiber (f x)).presheaf.stalk (f.asFiber x))) := by
     obtain ⟨V, hxV⟩ := chooseBase
     obtain ⟨U, hxU, hUV, π, hfac, hprops, θ, hθ, hbase, hθqf⟩ := buildMap V hxV
-    let j : AffineSpace (ULift.{u} (Fin n)) V.1.toScheme ⟶
+    let j : AffineSpace (ULift.{u} (Fin n)) V.val.toScheme ⟶
         AffineSpace (ULift.{u} (Fin n)) S :=
-      AffineSpace.map (ULift.{u} (Fin n)) V.1.ι
+      AffineSpace.map (ULift.{u} (Fin n)) V.val.ι
     let : IsOpenImmersion j := affineSpace_map_isOpenImmersion _ _
-    let g : U.1.toScheme ⟶ AffineSpace (ULift.{u} (Fin n)) S := π ≫ j
-    have hfacS : g ≫ (AffineSpace (ULift.{u} (Fin n)) S ↘ S) = U.1.ι ≫ f := by
+    let g : U.val.toScheme ⟶ AffineSpace (ULift.{u} (Fin n)) S := π ≫ j
+    have hfacS : g ≫ (AffineSpace (ULift.{u} (Fin n)) S ↘ S) = U.val.ι ≫ f := by
       calc
         g ≫ (AffineSpace (ULift.{u} (Fin n)) S ↘ S) =
-            π ≫ (AffineSpace.over (ULift.{u} (Fin n)) V.1.toScheme).hom ≫ V.1.ι := by
+            π ≫ (AffineSpace.over (ULift.{u} (Fin n)) V.val.toScheme).hom ≫ V.val.ι := by
               dsimp [g, j]
               rw [Category.assoc, AffineSpace.map_over]
               rfl
-        _ = U.1.ι ≫ f := hfac
+        _ = U.val.ι ≫ f := hfac
     let : LocallyOfFiniteType π := hprops.1.1
     let : LocallyQuasiFinite π := hprops.2
     have hLFT : LocallyOfFiniteType g := by dsimp [g, j]; infer_instance
     have hLQF : LocallyQuasiFinite g := by dsimp [g, j]; infer_instance
-    exact ⟨U.1, hxU, g, hfacS, ⟨hLFT, hLQF⟩,
+    exact ⟨U.val, hxU, g, hfacS, ⟨hLFT, hLQF⟩,
       (flatAt_postcomp_openImmersion_iff π j ⟨x, hxU⟩).symm.trans
         (flatAt_affineFactorization_iff_fiberCM f x n hn V U hUV hxU
           π hfac θ hθ hbase hθqf)⟩
@@ -1006,7 +1009,7 @@ public theorem isCohenMacaulayAt_tfae {X S : Scheme.{u}} (f : X ⟶ S)
     have hflat' : Flat (W.ι ≫ g) := by
       apply (Flat.iff_flat_stalkMap _).mpr
       intro z
-      exact (flatAt_precomp_openImmersion_iff W.ι g z).mp z.2
+      exact (flatAt_precomp_openImmersion_iff W.ι g z).mp z.property
     let := hflat'
     have hfactor : g' ≫ (AffineSpace (ULift.{u} (Fin n)) S ↘ S) = U'.ι ≫ f := by
       dsimp [g']

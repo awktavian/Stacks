@@ -56,12 +56,12 @@ variable {X : Scheme.{u}}
 This is the converse of [Stacks, Tag 01PB]; it is the (5) ⇒ (2) half of [Stacks, Tag 01XZ]
 applied to the covering of `X` by all of its affine opens. -/
 theorem isFiniteType_of_finite_sections (G : X.Modules) [G.IsQuasicoherent]
-    (h : ∀ U : X.affineOpens, Module.Finite Γ(X, U.1) Γ(G, U.1)) : G.IsFiniteType :=
-  isFiniteType_of_cover_isFiniteTildeOn G (fun U : X.affineOpens ↦ U.1)
-    (iSup_affineOpens_eq_top X) (fun U ↦ U.2) fun U ↦
+    (h : ∀ U : X.affineOpens, Module.Finite Γ(X, U.val) Γ(G, U.val)) : G.IsFiniteType :=
+  isFiniteType_of_cover_isFiniteTildeOn G (fun U : X.affineOpens ↦ U.val)
+    (iSup_affineOpens_eq_top X) (fun U ↦ U.property) fun U ↦
       have := h U
-      isFiniteTildeOn_of_finite_specModule G U.1 U.2
-        (Module.Finite.equiv (specSectionsEquiv G U.2).symm)
+      isFiniteTildeOn_of_finite_specModule G U.val U.property
+        (Module.Finite.equiv (specSectionsEquiv G U.property).symm)
 
 /-- **A quasi-coherent submodule of a coherent module on a locally Noetherian scheme is
 coherent.** Coherence is tested on affine opens, where the ring of sections is Noetherian and the
@@ -74,12 +74,12 @@ theorem isCoherent_of_isQuasicoherent_submodule [IsLocallyNoetherian X] (F : X.M
   have hFqc : F.IsQuasicoherent := isQuasicoherent_of_isCoherent F
   have hFft : F.IsFiniteType := SheafOfModules.IsCoherent.isFiniteType
   have := hG
-  have hfin : ∀ U : X.affineOpens, Module.Finite Γ(X, U.1) Γ(G.toSheafOfModules, U.1) := by
+  have hfin : ∀ U : X.affineOpens, Module.Finite Γ(X, U.val) Γ(G.toSheafOfModules, U.val) := by
     intro U
-    have h1 : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
-    have h2 : Module.Finite Γ(X, U.1) Γ(F, U.1) := finite_sections F U.2
-    have h3 : Module.Finite Γ(X, U.1)
-        ↥(show Submodule Γ(X, U.1) Γ(F, U.1) from G.toSubmodule.obj (op U.1)) := inferInstance
+    have h1 : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
+    have h2 : Module.Finite Γ(X, U.val) Γ(F, U.val) := finite_sections F U.property
+    have h3 : Module.Finite Γ(X, U.val)
+        ↥(show Submodule Γ(X, U.val) Γ(F, U.val) from G.toSubmodule.obj (op U.val)) := inferInstance
     exact h3
   have := isFiniteType_of_finite_sections G.toSheafOfModules hfin
   exact Stacks.AlgebraicGeometry.CoherentKernel.isCoherent_of_isQuasicoherent_isFiniteType

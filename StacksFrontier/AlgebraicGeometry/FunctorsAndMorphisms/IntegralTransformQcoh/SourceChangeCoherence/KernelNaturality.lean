@@ -47,9 +47,8 @@ universe u
 
 namespace AlgebraicGeometry
 
-attribute [local implicit_reducible] TopCat.Sheaf
-  AlgebraicGeometry.Scheme.Modules CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf structureSheafRing
+attribute [local implicit_reducible] AlgebraicGeometry.Scheme.Modules
+  structureSheafRing
   Stacks.SheafOfModules.TensorSheafification.structureSheaf
   AlgebraicGeometry.Scheme.Modules.instCategory AlgebraicGeometry.Scheme.Modules.Hom
 
@@ -183,9 +182,9 @@ theorem tensorLeftIsoTensorRightScheme_naturality (P : Scheme.{u}) {K L : P.Modu
     (ψ : K ⟶ L) :
     (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} (P).toRingedSpace.sheaf).map ψ ≫
         ((Stacks.SheafOfModules.TensorPower.tensorLeftIsoTensorRight (P).presheaf
-          (P).ringCatSheaf.2 (L))).hom =
+          (P).ringCatSheaf.property (L))).hom =
       ((Stacks.SheafOfModules.TensorPower.tensorLeftIsoTensorRight (P).presheaf
-          (P).ringCatSheaf.2 (K))).hom ≫
+          (P).ringCatSheaf.property (K))).hom ≫
         (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
           (P.toRingedSpace).sheaf).flip.map ψ :=
   NatTrans.ext (funext fun moduleSheaf =>
@@ -200,9 +199,9 @@ theorem tensorLeftIsoTensorRightScheme_naturality_inv (P : Scheme.{u}) {K L : P.
     (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
         (P.toRingedSpace).sheaf).flip.map ψ ≫
         ((Stacks.SheafOfModules.TensorPower.tensorLeftIsoTensorRight (P).presheaf
-          (P).ringCatSheaf.2 (L))).inv =
+          (P).ringCatSheaf.property (L))).inv =
       ((Stacks.SheafOfModules.TensorPower.tensorLeftIsoTensorRight (P).presheaf
-          (P).ringCatSheaf.2 (K))).inv ≫
+          (P).ringCatSheaf.property (K))).inv ≫
         (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} (P).toRingedSpace.sheaf).map ψ :=
   square_inv _ _ _ _ (tensorLeftIsoTensorRightScheme_naturality P ψ)
 

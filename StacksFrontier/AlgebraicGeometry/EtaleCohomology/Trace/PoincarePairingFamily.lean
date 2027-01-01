@@ -53,9 +53,9 @@ local instance (priority := 3000) etaleModules_enoughInjectives_poincareFamily (
     [Ring Λ] (Y : Scheme.{u}) : EnoughInjectives (EtaleModules.{u, 0} Λ Y) :=
   etaleModules_enoughInjectives.{u, 0} Λ Y
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1]
-  (x : GeometricPoint X.1) (Λ : Type) [Ring Λ] [Finite Λ]
-  {k : Type u} [Field k] (f : X.1 ⟶ Spec (.of k)) [IsCurve k f] [Smooth f]
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj]
+  (x : GeometricPoint X.obj) (Λ : Type) [Ring Λ] [Finite Λ]
+  {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k)) [IsCurve k f] [Smooth f]
   [GeometricallyConnected f] (j : CompactificationOf (Over.mk f)) (kbar : Type u) [Field kbar]
   [Algebra k kbar] [IsAlgClosed kbar] [Algebra.IsSeparable k kbar]
   [CompactSpace (kbar ≃ₐ[k] kbar)]
@@ -64,7 +64,7 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1]
 injective resolution of `j_! ℱ_M` on the compactification, supported in degrees `≥ 0`. -/
 structure PoincareIndex where
   /-- The module. -/
-  M : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 x)
+  M : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj x)
   /-- The resolution of `j_! ℱ_M`. -/
   I : CochainComplex.InjectiveResolution
     ((CochainComplex.singleFunctor (EtaleModules.{u, 0} Λ (Over.mk j.toBase).left) 0).obj
@@ -98,7 +98,7 @@ lemma isZero_homology_galoisHomOpA_of_neg (i : PoincareIndex B X x Λ f j) (m : 
 
 /-- The resolution of `j_! ℱ_N` from a resolving complex, as a member of the family. -/
 def PoincareIndex.mk'
-    (N : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 x))
+    (N : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj x))
     (T : CochainComplex (EtaleModules.{u, 0} Λ (Over.mk j.toBase).left) ℤ) [T.IsStrictlyGE 0]
     [∀ q, Injective (T.X q)]
     (ι : (HomologicalComplex.single (EtaleModules.{u, 0} Λ (Over.mk j.toBase).left)
@@ -129,7 +129,7 @@ lemma poincarePairing_precomp (i i' : PoincareIndex B X x Λ f j)
   congrArg (t.f q).hom.hom.hom.hom
     (galoisHomOpPair_precomp (Over.mk j.toBase) kbar Kc φ n p q h a e)
 
-omit [ConnectedSpace X.1] [Finite Λ] [IsCurve k f] [Smooth f] [GeometricallyConnected f]
+omit [ConnectedSpace X.obj] [Finite Λ] [IsCurve k f] [Smooth f] [GeometricallyConnected f]
   [IsAlgClosed kbar] [CompactSpace (kbar ≃ₐ[k] kbar)] in
 /-- `Γ^Gal` carries a zero composite of complexes to a zero composite. -/
 lemma galoisHomOpA_map_comp_eq_zero
@@ -141,7 +141,7 @@ lemma galoisHomOpA_map_comp_eq_zero
         (ComplexShape.up ℤ)).map f₂ = 0 := by
   rw [← Functor.map_comp, w, Functor.map_zero]
 
-omit [ConnectedSpace X.1] [Finite Λ] [IsCurve k f] [Smooth f] [GeometricallyConnected f]
+omit [ConnectedSpace X.obj] [Finite Λ] [IsCurve k f] [Smooth f] [GeometricallyConnected f]
   [IsAlgClosed kbar] [CompactSpace (kbar ≃ₐ[k] kbar)] in
 /-- `Γ^Gal(ℋom^•(-, K))` carries a zero composite of complexes to a zero composite. -/
 lemma galoisHomOpE_map_comp_eq_zero
@@ -167,10 +167,10 @@ lemma exists_poincareCoeffacingEpi
     (hE : ∀ (i : PoincareIndex B X x Λ f j) (q : ℤ), (q < 0 ∨ 2 < q) →
       IsZero ((galoisHomOpE (Over.mk j.toBase) kbar i.I.cocomplex Kc).homology q))
     (hD : ∀ (n : ℕ), 1 ≤ n → n ≤ 2 →
-      ∀ N : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 x),
-      ∃ (N' : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 x))
+      ∀ N : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj x),
+      ∃ (N' : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj x))
         (π' : N' ⟶ N), Epi π' ∧
-      ∀ (M : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 x))
+      ∀ (M : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj x))
         (π : N ⟶ M)
         (IM : CochainComplex.InjectiveResolution
           ((CochainComplex.singleFunctor (EtaleModules.{u, 0} Λ (Over.mk j.toBase).left) 0).obj
@@ -189,7 +189,7 @@ lemma exists_poincareCoeffacingEpi
             (Stacks.AbelianInternalHom.homOpComplexPrecomp
               (M := etaleHomOpTarget (Over.mk j.toBase) Kc) φ)) (n : ℤ) = 0)
     (i : PoincareIndex B X x Λ f j) (m : ℤ) (hm : m < 2) :
-    ∃ (P : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 x))
+    ∃ (P : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj x))
       (π : P ⟶ i.M), Epi π ∧
       (∀ (IP : CochainComplex.InjectiveResolution
           ((CochainComplex.singleFunctor (EtaleModules.{u, 0} Λ (Over.mk j.toBase).left) 0).obj
@@ -230,6 +230,8 @@ lemma exists_poincareCoeffacingEpi
     · have h := hprop i.M c.π i.I IP φ hφ
       rwa [show ((n + 1 : ℕ) : ℤ) = 2 - m by omega] at h
 
+set_option maxHeartbeats 400000 in
+-- elaborating the injective-resolution hypotheses and the `Γ^Gal` short exact sequences
 omit [IsCurve k f] [Smooth f] [GeometricallyConnected f] [IsAlgClosed kbar]
   [CompactSpace (kbar ≃ₐ[k] kbar)] in
 /-- **The inductive step for the family**: a coeffacing epimorphism `π : P ⟶ M` gives members
@@ -238,7 +240,7 @@ omit [IsCurve k f] [Smooth f] [GeometricallyConnected f] [IsAlgClosed kbar]
 the map `Γ^Gal(I₂) → Γ^Gal(I)` being zero on `H^m` and the map
 `Γ^Gal(ℋom^•(I, K)) → Γ^Gal(ℋom^•(I₂, K))` zero on `H^{2-m}`. -/
 lemma poincarePairing_step (i : PoincareIndex B X x Λ f j) (m : ℤ)
-    (P : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 x))
+    (P : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj x))
     (π : P ⟶ i.M) (hπ : Epi π)
     (hA0 : (∀ (IP : CochainComplex.InjectiveResolution
           ((CochainComplex.singleFunctor (EtaleModules.{u, 0} Λ (Over.mk j.toBase).left) 0).obj
@@ -308,11 +310,14 @@ lemma poincarePairing_step (i : PoincareIndex B X x Λ f j) (m : ℤ)
       (Stacks.AbelianInternalHom.homOpComplexPrecomp
         (M := etaleHomOpTarget (Over.mk j.toBase) Kc) fh),
     galoisHomOpA_map_comp_eq_zero kbar fh gh w, galoisHomOpE_map_comp_eq_zero kbar Kc fh gh w,
-    hSE.1, hSE.2, poincarePairing_precomp kbar Kc t (PoincareIndex.mk' (j := j) P T₂ ι₂)
-      (PoincareIndex.mk' (j := j) (kernel π) T₁ ι₁) fh,
-    poincarePairing_precomp kbar Kc t i (PoincareIndex.mk' (j := j) P T₂ ι₂) gh,
-    @hA0 (PoincareIndex.mk' (j := j) P T₂ ι₂).I hge₂ gh hc₂,
-    hE0 (PoincareIndex.mk' (j := j) P T₂ ι₂).I gh hc₂⟩
+    ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · exact hSE.1
+  · exact hSE.2
+  · exact poincarePairing_precomp kbar Kc t (PoincareIndex.mk' (j := j) P T₂ ι₂)
+      (PoincareIndex.mk' (j := j) (kernel π) T₁ ι₁) fh
+  · exact poincarePairing_precomp kbar Kc t i (PoincareIndex.mk' (j := j) P T₂ ι₂) gh
+  · exact @hA0 (PoincareIndex.mk' (j := j) P T₂ ι₂).I hge₂ gh hc₂
+  · exact hE0 (PoincareIndex.mk' (j := j) P T₂ ι₂).I gh hc₂
 
 /-- **The Poincaré pairings of the family are quasi-isomorphisms**, given the base case in
 degree `2`, the vanishing of the cohomology of `Γ^Gal(ℋom^•(I, K))` outside `[0, 2]`, and
@@ -324,10 +329,10 @@ theorem quasiIso_poincarePairing
     (hE : ∀ (i : PoincareIndex B X x Λ f j) (q : ℤ), (q < 0 ∨ 2 < q) →
       IsZero ((galoisHomOpE (Over.mk j.toBase) kbar i.I.cocomplex Kc).homology q))
     (hD : ∀ (n : ℕ), 1 ≤ n → n ≤ 2 →
-      ∀ N : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 x),
-      ∃ (N' : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 x))
+      ∀ N : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj x),
+      ∃ (N' : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj x))
         (π' : N' ⟶ N), Epi π' ∧
-      ∀ (M : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 x))
+      ∀ (M : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj x))
         (π : N ⟶ M)
         (IM : CochainComplex.InjectiveResolution
           ((CochainComplex.singleFunctor (EtaleModules.{u, 0} Λ (Over.mk j.toBase).left) 0).obj

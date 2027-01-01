@@ -60,7 +60,7 @@ theorem exists_fieldValuedPoint_hom_curveFamilyOfScheme_of_mem_lciPlus_of_equiva
     (hE : E.functor ⋙ 𝒳.val.val.p = curvesProjectionOver B hZ)
     (x : Stack.AlgebraicStacks.points B integerBase hZ 𝒳)
     (hx : x ∈ (curvesOpenSubstackOfIsOpenCurvesLocus B hZ (isOpenCurvesLocus_lciPlus B hZ) 𝒳 E
-      hE).1.pointSet B integerBase hZ) :
+      hE).val.pointSet B integerBase hZ) :
     ∃ (k : Type u) (_ : Field k) (hk : B.Contains (Spec (.of k))) (X : Over (Spec (.of k)))
       (_ : IsProper X.hom) (hdim : topologicalKrullDim X.left ≤ 1),
       IsLocalCompleteIntersectionMorphism X.hom ∧ (X.hom.smoothLocus : Set X.left)ᶜ.Finite ∧

@@ -60,30 +60,30 @@ support over `Y` (`hproper`) as hypotheses. -/
 theorem isProperOver_supportOfSheaf_modulePullback {X' X Y' Y : AlgebraicSpaces B S hS}
     {g' : X' ⟶ X} {f' : X' ⟶ Y'} {f : X ⟶ Y} {g : Y' ⟶ Y}
     (sq : IsPullback g' f' f g) (hf : IsLocallyOfFiniteType B S hS f.hom)
-    (F : Modules.{u, u} B S hS X.1 X.2)
+    (F : Modules.{u, u} B S hS X.obj X.property)
     (_hqc : SheafOfModules.IsQuasicoherentOnSite F)
     (hft : SheafOfModules.IsFiniteTypeOnSite F)
     (hproper : IsProperOver B S hS X.property Y.property f.hom hf
-      (supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F))
-      (letI := hft; isClosed_supportOfSheaf_of_isFiniteTypeOnSite B S hS X.1 X.property F)) :
+      (supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F))
+      (letI := hft; isClosed_supportOfSheaf_of_isFiniteTypeOnSite B S hS X.obj X.property F)) :
     IsProperOver B S hS X'.property Y'.property f'.hom
       ((isLocallyOfFiniteType_isStableUnderBaseChange B S hS).of_isPullback sq hf)
-      (supportOfSheaf B S hS X'.1
+      (supportOfSheaf B S hS X'.obj
         ((SheafOfModules.toSheaf _).obj ((modulePullback B S hS g').obj F)))
       (isClosed_supportOfSheaf_modulePullback B S hS g' F hft) :=
   isProperOver_of_subset B S hS X'.property Y'.property f'.hom
     ((isLocallyOfFiniteType_isStableUnderBaseChange B S hS).of_isPullback sq hf)
-    (supportOfSheaf B S hS X'.1
+    (supportOfSheaf B S hS X'.obj
       ((SheafOfModules.toSheaf _).obj ((modulePullback B S hS g').obj F)))
-    (pointsMap B S hS X'.1 g'.hom ⁻¹'
-      supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F))
+    (pointsMap B S hS X'.obj g'.hom ⁻¹'
+      supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F))
     (isClosed_supportOfSheaf_modulePullback B S hS g' F hft)
     (isClosed_preimage_pointsMap B S hS X'.property X.property g'.hom
-      (let := hft; isClosed_supportOfSheaf_of_isFiniteTypeOnSite B S hS X.1 X.property F))
+      (let := hft; isClosed_supportOfSheaf_of_isFiniteTypeOnSite B S hS X.obj X.property F))
     (supportOfSheaf_modulePullback_subset B S hS g' F hft)
     (isProperOver_preimage B S hS sq hf
-      (supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F))
-      (let := hft; isClosed_supportOfSheaf_of_isFiniteTypeOnSite B S hS X.1 X.property F)
+      (supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F))
+      (let := hft; isClosed_supportOfSheaf_of_isFiniteTypeOnSite B S hS X.obj X.property F)
       hproper)
 
 end AlgebraicGeometry.Space

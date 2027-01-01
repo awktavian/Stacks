@@ -42,11 +42,23 @@ compactness passes to the third vertex of a distinguished triangle.
 * [Stacks Project, Tag 08GV](https://stacks.math.columbia.edu/tag/08GV)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.commShift_quasicoherentDerivedPushforward
+attribute [local instance]
+  AlgebraicGeometry.Space.derivedCategoryB_isQuasicoherentOnSite_isClosedUnderIsomorphisms
+attribute [local instance] AlgebraicGeometry.Space.etaleModuleLowerShriek_additive
+attribute [local instance] AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory
+attribute [local instance] AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedPushforward
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_etaleModuleLowerShriek
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Pretriangulated
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 
@@ -61,18 +73,18 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- Every perfect object of `D(𝒪_W)` is compact relative to `D_QCoh(𝒪_W)`. -/
 def PerfectIsQcohCompact (W : AlgebraicSpaces B S hS) : Prop :=
-  ∀ E : DerivedCategory (Modules.{u, u} B S hS W.1 W.2),
-    RingedSite.IsPerfect (smallEtaleRingedSite B S hS W.1 W.2) E → IsQcohCompact B S hS W E
+  ∀ E : DerivedCategory (Modules.{u, u} B S hS W.obj W.property),
+    RingedSite.IsPerfect (smallEtaleRingedSite B S hS W.obj W.property) E → IsQcohCompact B S hS W E
 
 /-- The restriction of a perfect object along an étale morphism, followed by extension by zero,
 is compact relative to `D_QCoh` as soon as perfect objects of the source are. -/
 theorem isQcohCompact_lowerShriek_restrict_of_isPerfect {Z W : AlgebraicSpaces B S hS}
     (j : Z ⟶ W) (hj : IsEtale B S hS j.hom) (hZ : PerfectIsQcohCompact Z)
-    (E : DerivedCategory (Modules.{u, u} B S hS W.1 W.2))
-    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS W.1 W.2) E) :
+    (E : DerivedCategory (Modules.{u, u} B S hS W.obj W.property))
+    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS W.obj W.property) E) :
     IsQcohCompact B S hS W ((etaleModulePullback.{u, u} B S hS j hj ⋙
       etaleModuleLowerShriek B S hS j hj).mapDerivedCategory.obj E) := by
-  have hres : RingedSite.IsPerfect (smallEtaleRingedSite B S hS Z.1 Z.2)
+  have hres : RingedSite.IsPerfect (smallEtaleRingedSite B S hS Z.obj Z.property)
       ((etaleModulePullback.{u, u} B S hS j hj).mapDerivedCategory.obj E) := by
     obtain ⟨K, hK, ⟨e⟩⟩ := isPerfect_smallEtaleDerivedModulePullback j E hE
     exact ⟨K, hK, ⟨e ≪≫ (smallEtaleDerivedModulePullbackIsoEtale B S hS j hj).app E⟩⟩
@@ -85,8 +97,8 @@ attribute [local instance] smallEtaleRingedSite_hasSheafify_addCommGrpCat
   smallEtaleRingedSite_wEqualsLocallyBijective_addCommGrpCat
 
 variable {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
-  (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
+  {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
+  (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
 
 include hsq in
 /-- **The Mayer–Vietoris step.** For an elementary distinguished square `(U ⊆ W, V → W)` with
@@ -127,7 +139,7 @@ theorem isCompactObject_obj_of_adjunction {D E : Type*} [Category D] [Preadditiv
 morphism of algebraic spaces. -/
 theorem isCompactObject_quasicoherentDerivedModulePullback {X Y : AlgebraicSpaces B S hS}
     (f : X ⟶ Y) (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
-    (E : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2) (hE : IsCompactObject.{u} E) :
+    (E : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property) (hE : IsCompactObject.{u} E) :
     IsCompactObject.{u} ((quasicoherentDerivedModulePullback f).obj E) := by
   have := fun I : Type u => preservesCoproducts_quasicoherentDerivedPushforward B S hS f hfqc hfqs I
   have : (quasicoherentDerivedModulePullback (B := B) (S := S) (hS := hS) f).Additive :=
@@ -190,9 +202,10 @@ end Affine
 
 /-- **Compact objects of `D_QCoh` of an affine algebraic space are perfect.** -/
 theorem isPerfect_of_isCompactObject_of_isAffineSpace (X : AlgebraicSpaces B S hS)
-    (hX : IsAffineSpace B S hS X.1) (E : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2)
+    (hX : IsAffineSpace B S hS X.obj) (E : QuasicoherentDerivedCategory.{u, u} B S hS X.obj
+        X.property)
     (hE : IsCompactObject.{u} E) :
-    (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect E.obj := by
+    (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect E.obj := by
   have hZ := B.contains_terminal
   obtain ⟨T₀, hT₀, ⟨i⟩⟩ := hX
   have := hT₀
@@ -200,12 +213,12 @@ theorem isPerfect_of_isCompactObject_of_isAffineSpace (X : AlgebraicSpaces B S h
   have hT : IsTerminal T := isTerminalChartOfIso T₀ i
   let p := chartToSpace B S hS X T
   have hpqc : IsQuasiCompact B S hS p.hom :=
-    isQuasiCompact_of_isQuasiCompactSpace B S hS hZ X.2
+    isQuasiCompact_of_isQuasiCompactSpace B S hS hZ X.property
       (isAbsolutelyQuasiSeparated_of_isAffineSpace B S hS hZ ⟨T₀, hT₀, ⟨i⟩⟩)
       (isQuasiCompactSpace_yoneda_obj B S hS
         (show CompactSpace ((BigFppfOver.toScheme B S hS).obj T₀) from inferInstance)) p.hom
   have hpqs : IsQuasiSeparated B S hS p.hom :=
-    isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ (chartSpace B S hS X T).2
+    isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ (chartSpace B S hS X T).property
       (isAbsolutelyQuasiSeparated_of_isAffineSpace B S hS hZ (isAffineSpace_yoneda B S hS T₀ hT₀))
       p.hom
   have hmodel : HasStrictlyPerfectModel B S hS
@@ -218,29 +231,29 @@ theorem isPerfect_of_isCompactObject_of_isAffineSpace (X : AlgebraicSpaces B S h
   have : Sieve.generate (fun _ _ => True : Presieve U) = ⊤ :=
     eq_top_iff.2 fun W f _ => ⟨W, 𝟙 W, f, trivial, Category.id_comp f⟩
   rw [this]
-  exact (SmallEtale.topology B S hS X.1).top_mem U
+  exact (SmallEtale.topology B S hS X.obj).top_mem U
 
 /-- **Stacks 09M8, compact implies perfect.** On a quasi-separated algebraic space a compact
 object of `D_QCoh` is perfect. -/
 theorem isPerfect_of_isCompactObject (X : AlgebraicSpaces B S hS)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1)
-    (E : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) (hE : IsCompactObject.{u} E) :
-    (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect E.obj := by
+    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.obj)
+    (E : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property) (hE : IsCompactObject.{u} E) :
+    (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect E.obj := by
   have hZ := B.contains_terminal
   refine isPerfect_of_hasStrictlyPerfectModel_chart E.obj fun U =>
-    ⟨fun W _ => IsAffineChart B S hS X.1 W, generate_isAffineChart_mem_topology B S hS X U,
+    ⟨fun W _ => IsAffineChart B S hS X.obj W, generate_isAffineChart_mem_topology B S hS X U,
       fun V g hV => ?_⟩
-  have : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj V)) := hV
+  have : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj V)) := hV
   let p := chartToSpace B S hS X V
   have hpqc : IsQuasiCompact B S hS p.hom :=
-    isQuasiCompact_of_isQuasiCompactSpace B S hS hZ X.2 hqs
+    isQuasiCompact_of_isQuasiCompactSpace B S hS hZ X.property hqs
       (isQuasiCompactSpace_yoneda_obj B S hS (show CompactSpace ((BigFppfOver.toScheme B S hS).obj
-        ((SmallEtale.toOver B S hS X.1).obj V)) from inferInstance)) p.hom
+        ((SmallEtale.toOver B S hS X.obj).obj V)) from inferInstance)) p.hom
   have hpqs : IsQuasiSeparated B S hS p.hom :=
-    isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ (chartSpace B S hS X V).2
+    isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ (chartSpace B S hS X V).property
       (isAbsolutelyQuasiSeparated_of_isAffineSpace B S hS hZ
         (isAffineSpace_chartSpace B S hS X V hV)) p.hom
-  exact hasStrictlyPerfectModel_of_isCompactObject_yoneda ((SmallEtale.toOver B S hS X.1).obj V)
+  exact hasStrictlyPerfectModel_of_isCompactObject_yoneda ((SmallEtale.toOver B S hS X.obj).obj V)
     ((quasicoherentDerivedModulePullback p).obj E)
     (isCompactObject_quasicoherentDerivedModulePullback p hpqc hpqs E hE)
 

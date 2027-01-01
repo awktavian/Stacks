@@ -29,8 +29,8 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.ModulePullbackSectionChart
 /-!
 # The Gysin cap along composites: axioms (1) and (2) of Stacks 0ERJ
 
-A part of `StacksFrontier.AlgebraicGeometry.Spaces.Chow.GysinBivariantClass`: the component cycles of
-the pulled-back section, the pulled-back triple along a composite, and the naturality of
+A part of `StacksFrontier.AlgebraicGeometry.Spaces.Chow.GysinBivariantClass`: the component cycles
+of the pulled-back section, the pulled-back triple along a composite, and the naturality of
 `AlgebraicGeometry.Space.gysinBivariantCap` for proper pushforward (Stacks 0ER5) and for flat
 pullback (Stacks 0ER6).
 -/
@@ -42,9 +42,6 @@ open CategoryTheory Opposite TensorProduct
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 attribute [local instance] chartMeromorphicAlgebra
 attribute [local instance] pointTopology
@@ -86,7 +83,7 @@ include hL in
 /-- `σ|_W` is a regular meromorphic section of `ℒ|_W` on an integral closed subspace `W ⊄ E`. -/
 private theorem isRegularMeromorphicSection_integralClosedSubspaceRestrictSection
     {W : IntegralClosedSubspace D.site D.base D.base_mem X}
-    (hWE : ¬ W.subspace ≤ (vanishingLocus D p hp L σ).1) :
+    (hWE : ¬ W.subspace ≤ (vanishingLocus D p hp L σ).val) :
     IsRegularMeromorphicSection.{u, u} D.site D.base D.base_mem W.subspace.toFunctor
       W.isClosedSubspace.1 (integralClosedSubspaceRestrict D p hp L W)
       (globalSectionMeromorphic D.site D.base D.base_mem _ _
@@ -108,7 +105,7 @@ that of an inverse image (`AlgebraicGeometry.Space.modulePullbackInvertible`). -
 private theorem restrictedSectionChernRule_of_not_le_eq
     (chern : FirstChernComponentCycleRule D p k)
     {W : IntegralClosedSubspace D.site D.base D.base_mem X} (hW : deltaDimension D p W = k + 1)
-    (hWE : ¬ W.subspace ≤ (vanishingLocus D p hp L σ).1)
+    (hWE : ¬ W.subspace ≤ (vanishingLocus D p hp L σ).val)
     (hLm : IsInvertibleModule (B := D.site) ⟨X, hp.1⟩ L)
     (hk : deltaDimensionClosed D (W.subspace.ι ≫ p) (isGood_integralClosedSubspace D p hp W)
       Set.univ isClosed_univ = ((k + 1 : ℤ) : EInt)) :
@@ -151,7 +148,7 @@ inverse images of sections to inverse images along composites. -/
 private theorem sectionsMap_modulePullbackCompIso_trans_hom
     {A B B' C : AlgebraicSpaces D.site D.base D.base_mem}
     (g : A ⟶ B) (f : B ⟶ C) (g' : A ⟶ B') (f' : B' ⟶ C) (hgf : g ≫ f = g' ≫ f')
-    (M : Modules.{u, u} D.site D.base D.base_mem C.1 C.2) (s : M.sections) :
+    (M : Modules.{u, u} D.site D.base D.base_mem C.obj C.property) (s : M.sections) :
     SheafOfModules.sectionsMap ((modulePullbackCompIso D.site D.base D.base_mem g f).app M ≪≫
         eqToIso (congrArg (fun k => (modulePullback D.site D.base D.base_mem k).obj M) hgf) ≪≫
           ((modulePullbackCompIso D.site D.base D.base_mem g' f').app M).symm).hom
@@ -171,7 +168,7 @@ images of sections to inverse images along composites. -/
 private theorem sectionsMap_modulePullbackCompIso_trans_comp_hom
     {A B C E : AlgebraicSpaces D.site D.base D.base_mem}
     (t : A ⟶ B) (a : B ⟶ C) (b : C ⟶ E) (c : B ⟶ E) (hc : (t ≫ a) ≫ b = t ≫ c)
-    (M : Modules.{u, u} D.site D.base D.base_mem E.1 E.2) (s : M.sections) :
+    (M : Modules.{u, u} D.site D.base D.base_mem E.obj E.property) (s : M.sections) :
     SheafOfModules.sectionsMap ((modulePullbackCompIso D.site D.base D.base_mem t a).app
         ((modulePullback D.site D.base D.base_mem b).obj M) ≪≫
         ((modulePullbackCompIso D.site D.base D.base_mem (t ≫ a) b).app M ≪≫
@@ -233,14 +230,17 @@ variable (D : BaseSpaceDimensionSituation.{u})
 `eqToHom` and then into the ambient space is pushing it from `A` into the ambient space. -/
 private theorem cycleGroupClosedPushforward_properCyclePushforward_eqToHom {Y : D.Ambient}
     (sY : Y ⟶ D.space) (hY : D.IsGood sY) {A B : ClosedSubspaces D.site D.base D.base_mem Y}
-    (hAB : A.1 = B.1) (hA : D.IsGood (A.1.ι ≫ sY)) (hB : D.IsGood (B.1.ι ≫ sY))
-    (hfB : eqToHom (congrArg Subfunctor.toFunctor hAB) ≫ B.1.ι ≫ sY = A.1.ι ≫ sY)
+    (hAB : A.val = B.val) (hA : D.IsGood (A.val.ι ≫ sY)) (hB : D.IsGood (B.val.ι ≫ sY))
+    (hfB : eqToHom (congrArg Subfunctor.toFunctor hAB) ≫ B.val.ι ≫ sY = A.val.ι ≫ sY)
     (hqc : IsQuasiCompact D.site D.base D.base_mem (eqToHom (congrArg Subfunctor.toFunctor hAB)))
-    (k : ℤ) (β : CycleGroup D (A.1.ι ≫ sY) k) :
-    cycleGroupClosedPushforward D hY.1 B.2.1 (D.isDecentSpace_of_isGood sY hY) B.2.2 sY hY.2.2
-        (B.1.ι ≫ sY) rfl k (properCyclePushforward D (A.1.ι ≫ sY) hA (B.1.ι ≫ sY) hB hfB hqc k β) =
-      cycleGroupClosedPushforward D hY.1 A.2.1 (D.isDecentSpace_of_isGood sY hY) A.2.2 sY hY.2.2
-        (A.1.ι ≫ sY) rfl k β := by
+    (k : ℤ) (β : CycleGroup D (A.val.ι ≫ sY) k) :
+    cycleGroupClosedPushforward D hY.1 B.property.1 (D.isDecentSpace_of_isGood sY
+        hY) B.property.2 sY hY.2.2
+        (B.val.ι ≫
+            sY) rfl k (properCyclePushforward D (A.val.ι ≫ sY) hA (B.val.ι ≫ sY) hB hfB hqc k β) =
+      cycleGroupClosedPushforward D hY.1 A.property.1 (D.isDecentSpace_of_isGood sY
+          hY) A.property.2 sY hY.2.2
+        (A.val.ι ≫ sY) rfl k β := by
   obtain ⟨A, hA'⟩ := A
   obtain ⟨B, hB'⟩ := B
   obtain rfl : A = B := hAB
@@ -412,8 +412,8 @@ include hL in
 /-- **`Z(h^*(g^*σ)) = Z((h ≫ g)^*σ)`**: both are the inverse image of `Z(σ)` along `h ≫ g`
 (`AlgebraicGeometry.Space.vanishingLocus_pullbackGlobalSection`, Stacks 0ER3). -/
 theorem vanishingLocus_pullbackGlobalSection_comp :
-    𝔼₁.1 =
-      (𝔼₂).1 := by
+    (𝔼₁).val =
+      (𝔼₂).val := by
   rw [vanishingLocus_pullbackGlobalSection D (g ≫ p) hY' _ _
       (isInvertibleSheaf_pullbackSheaf D p hp (g ≫ p) hY' (ObjectProperty.homMk g) L hL)
       ((h ≫ g) ≫ p) hY'' (ObjectProperty.homMk h),
@@ -431,11 +431,11 @@ private theorem restrictedSectionChernRule_pullbackSheaf_comp_of_not_le (k : ℤ
     (chern₁ chern₂ : FirstChernComponentCycleRule D ((h ≫ g) ≫ p) k)
     (T : IntegralClosedSubspace D.site D.base D.base_mem Y'')
     (hT : deltaDimension D ((h ≫ g) ≫ p) T = k + 1)
-    (hTE : ¬ T.subspace ≤ (𝔼₂).1) :
+    (hTE : ¬ T.subspace ≤ (𝔼₂).val) :
     restrictedSectionChernRule D ((h ≫ g) ≫ p) hY'' 𝕃₁ 𝕤₁ h𝕃₁ k chern₁ T hT =
       restrictedSectionChernRule D ((h ≫ g) ≫ p) hY'' 𝕃₂ 𝕤₂ h𝕃₂ k chern₂ T hT := by
   have hZ := vanishingLocus_pullbackGlobalSection_comp D p hp L σ hL g hY' h hY''
-  have hTE₁ : ¬ T.subspace ≤ 𝔼₁.1 := by
+  have hTE₁ : ¬ T.subspace ≤ (𝔼₁).val := by
     rwa [hZ]
   have hTg := isGood_integralClosedSubspace D ((h ≫ g) ≫ p) hY'' T
   have hk : deltaDimensionClosed D (T.subspace.ι ≫ (h ≫ g) ≫ p) hTg Set.univ isClosed_univ =
@@ -518,8 +518,8 @@ local notation "𝕖" => eqToHom (congrArg Subfunctor.toFunctor
 
 include hL in
 theorem vanishingLocus_pullbackGlobalSection_comp_hom_structure :
-    𝕖 ≫ (𝔼₂).1.ι ≫ (h ≫ g) ≫ p =
-      𝔼₁.1.ι ≫ (h ≫ g) ≫ p := by
+    𝕖 ≫ (𝔼₂).val.ι ≫ (h ≫ g) ≫ p =
+      (𝔼₁).val.ι ≫ (h ≫ g) ≫ p := by
   rw [← Category.assoc, eqToHom_comp_ι_of_eq D
     (vanishingLocus_pullbackGlobalSection_comp D p hp L σ hL g hY' h hY'')]
 
@@ -531,18 +531,18 @@ the vanishing locus and differ by principal divisors on it, and the rational equ
 (`isRationallyEquivalentToZeroWithinCanonical_preimage_of_closedPushforward`). -/
 theorem chowClassCanonical_gysinCycleMap_pullbackSheaf_comp (k : ℤ)
     (α : CycleGroup D ((h ≫ g) ≫ p) (k + 1)) :
-    chowClassCanonical.{u + 1} D ((𝔼₂).1.ι ≫
+    chowClassCanonical.{u + 1} D ((𝔼₂).val.ι ≫
         (h ≫ g) ≫ p) (isGood_vanishingLocus D _ hY'' _ _) k
-        (properCyclePushforward D (𝔼₁.1.ι ≫
+        (properCyclePushforward D ((𝔼₁).val.ι ≫
           (h ≫ g) ≫ p) (isGood_vanishingLocus D _ hY'' _ _)
-          ((𝔼₂).1.ι ≫ (h ≫ g) ≫ p)
+          ((𝔼₂).val.ι ≫ (h ≫ g) ≫ p)
           (isGood_vanishingLocus D _ hY'' _ _)
           (vanishingLocus_pullbackGlobalSection_comp_hom_structure D p hp L σ hL g hY' h hY'')
           (isProper_of_isIso D.site D.base D.base_mem 𝕖).2.1.2 k
           (gysinCycleMap D ((h ≫ g) ≫ p) 𝔼₁
             (isGood_vanishingLocus D _ hY'' _ _) k
             (sectionGysinRule D ((h ≫ g) ≫ p) hY'' 𝕃₁ 𝕤₁ k h𝕃₁) α)) =
-      chowClassCanonical.{u + 1} D ((𝔼₂).1.ι ≫
+      chowClassCanonical.{u + 1} D ((𝔼₂).val.ι ≫
         (h ≫ g) ≫ p) (isGood_vanishingLocus D _ hY'' _ _) k
         (gysinCycleMap D ((h ≫ g) ≫ p) (𝔼₂)
           (isGood_vanishingLocus D _ hY'' _ _) k
@@ -550,8 +550,8 @@ theorem chowClassCanonical_gysinCycleMap_pullbackSheaf_comp (k : ℤ)
   have hZ := vanishingLocus_pullbackGlobalSection_comp D p hp L σ hL g hY' h hY''
   rw [chowClassCanonical_eq_iff_rationallyEquivalentCanonical]
   refine (isRationallyEquivalentToZeroWithinCanonical_preimage_of_closedPushforward D
-    ((h ≫ g) ≫ p) hY'' (𝔼₂).1
-    (𝔼₂).2 k subset_rfl ?_
+    ((h ≫ g) ≫ p) hY'' (𝔼₂).val
+    (𝔼₂).property k subset_rfl ?_
     ).isRationallyEquivalentToZeroCanonical
   rw [map_sub, cycleGroupClosedPushforward_properCyclePushforward_eqToHom D _ hY'' hZ,
     sectionGysinRule, sectionGysinRule,
@@ -559,8 +559,8 @@ theorem chowClassCanonical_gysinCycleMap_pullbackSheaf_comp (k : ℤ)
     cycleClosedPushforward_gysinCycleMap_eq_firstChernCapCycleMap D _ hY'' 𝕃₂ 𝕤₂ h𝕃₂ k]
   refine isRationallyEquivalentToZeroWithinCanonical_firstChernCapCycleMap_sub D _ hY'' k _ _ α _
     fun T hT _ hne => ?_
-  by_cases hTE : T.subspace ≤ (𝔼₂).1
-  · have hTE₁ : T.subspace ≤ 𝔼₁.1 := hZ ▸ hTE
+  by_cases hTE : T.subspace ≤ (𝔼₂).val
+  · have hTE₁ : T.subspace ≤ (𝔼₁).val := hZ ▸ hTE
     rw [restrictedSectionChernRule_of_le D _ hY'' 𝕃₁ 𝕤₁ h𝕃₁ k
         (restrictedDivisorCycle D ((h ≫ g) ≫ p) hY'' 𝕃₁ k h𝕃₁) hT hTE₁,
       restrictedSectionChernRule_of_le D _ hY'' 𝕃₂ 𝕤₂ h𝕃₂ k
@@ -577,14 +577,15 @@ class of the Gysin cycle of `h^*(g^*ℒ, g^*σ)` is the pushforward of the one o
 `((h ≫ g)^*ℒ, (h ≫ g)^*σ)` along `Z((h ≫ g)^*σ) = Z(h^*(g^*σ))`. -/
 private theorem exists_chowClassCanonical_gysinCycleMap_pullbackSheaf_comp (k : ℤ)
     (α : CycleGroup D ((h ≫ g) ≫ p) (k + 1)) :
-    ∃ (e : (𝔼₂).1.toFunctor ⟶ 𝔼₁.1.toFunctor) (he : e ≫ 𝔼₁.1.ι = (𝔼₂).1.ι)
+    ∃ (e : (𝔼₂).val.toFunctor ⟶ (𝔼₁).val.toFunctor) (he : e ≫ (𝔼₁).val.ι = (𝔼₂).val.ι)
       (hep : IsProper D.site D.base D.base_mem e),
-      chowClassCanonical.{u + 1} D (𝔼₁.1.ι ≫ (h ≫ g) ≫ p) (isGood_vanishingLocus D _ hY'' _ _) k
+      chowClassCanonical.{u + 1} D ((𝔼₁).val.ι ≫ (h ≫ g) ≫ p) (isGood_vanishingLocus D _ hY'' _ _) k
           (gysinCycleMap D ((h ≫ g) ≫ p) 𝔼₁ (isGood_vanishingLocus D _ hY'' _ _) k
             (sectionGysinRule D ((h ≫ g) ≫ p) hY'' 𝕃₁ 𝕤₁ k h𝕃₁) α) =
-        chowClassCanonical.{u + 1} D (𝔼₁.1.ι ≫ (h ≫ g) ≫ p) (isGood_vanishingLocus D _ hY'' _ _) k
-          (properCyclePushforward D ((𝔼₂).1.ι ≫ (h ≫ g) ≫ p) (isGood_vanishingLocus D _ hY'' _ _)
-            (𝔼₁.1.ι ≫ (h ≫ g) ≫ p) (isGood_vanishingLocus D _ hY'' _ _)
+        chowClassCanonical.{u + 1} D ((𝔼₁).val.ι ≫ (h ≫ g) ≫ p)
+          (isGood_vanishingLocus D _ hY'' _ _) k
+          (properCyclePushforward D ((𝔼₂).val.ι ≫ (h ≫ g) ≫ p) (isGood_vanishingLocus D _ hY'' _ _)
+            ((𝔼₁).val.ι ≫ (h ≫ g) ≫ p) (isGood_vanishingLocus D _ hY'' _ _)
             (by rw [← Category.assoc, he]) hep.2.1.2 k
             (gysinCycleMap D ((h ≫ g) ≫ p) (𝔼₂) (isGood_vanishingLocus D _ hY'' _ _) k
               (sectionGysinRule D ((h ≫ g) ≫ p) hY'' 𝕃₂ 𝕤₂ k h𝕃₂) α)) := by
@@ -592,8 +593,8 @@ private theorem exists_chowClassCanonical_gysinCycleMap_pullbackSheaf_comp (k : 
   refine ⟨eqToHom (congrArg Subfunctor.toFunctor hZ.symm), eqToHom_comp_ι_of_eq D hZ.symm,
     isProper_of_isIso D.site D.base D.base_mem _, ?_⟩
   have h1 := congrArg (chowGroupCanonicalProperPushforward.{u + 1} D
-    ((𝔼₂).1.ι ≫ (h ≫ g) ≫ p) (isGood_vanishingLocus D _ hY'' _ _)
-    (𝔼₁.1.ι ≫ (h ≫ g) ≫ p) (isGood_vanishingLocus D _ hY'' _ _)
+    ((𝔼₂).val.ι ≫ (h ≫ g) ≫ p) (isGood_vanishingLocus D _ hY'' _ _)
+    ((𝔼₁).val.ι ≫ (h ≫ g) ≫ p) (isGood_vanishingLocus D _ hY'' _ _)
     (by rw [← Category.assoc, eqToHom_comp_ι_of_eq D hZ.symm])
     (isProper_of_isIso D.site D.base D.base_mem (eqToHom (congrArg Subfunctor.toFunctor hZ.symm)))
     k) (chowClassCanonical_gysinCycleMap_pullbackSheaf_comp D p hp L σ hL g hY' h hY'' k α)
@@ -630,19 +631,19 @@ direction: the class of the Gysin cycle of `h^*(g^*ℒ, g^*σ)` is the pushforwa
 `(c^*ℒ, c^*σ)` along the identification of the two vanishing loci (Stacks 0ER3). -/
 theorem exists_chowClassCanonical_gysinCycleMap_pullbackSheaf_comp_of_eq (k : ℤ)
     (hs₁ : g ≫ p = s₁) (hc : h ≫ g = c) (α : CycleGroup D (c ≫ p) (k + 1)) :
-    ∃ (e : (ℤc).1.toFunctor ⟶ (ℤh).1.toFunctor) (he : e ≫ (ℤh).1.ι = (ℤc).1.ι)
+    ∃ (e : (ℤc).val.toFunctor ⟶ (ℤh).val.toFunctor) (he : e ≫ (ℤh).val.ι = (ℤc).val.ι)
       (hep : IsProper D.site D.base D.base_mem e),
-      chowClassCanonical.{u + 1} D ((ℤh).1.ι ≫ c ≫ p)
+      chowClassCanonical.{u + 1} D ((ℤh).val.ι ≫ c ≫ p)
           (isGood_vanishingLocus D (c ≫ p) hYc _ _) k
           (gysinCycleMap D (c ≫ p) ℤh (isGood_vanishingLocus D (c ≫ p) hYc _ _) k
             (sectionGysinRule D (c ≫ p) hYc _ _ k
               (isInvertibleSheaf_pullbackSheaf D s₁ hY₁ (c ≫ p) hYc (ObjectProperty.homMk h) 𝕃s
                 (isInvertibleSheaf_pullbackSheaf D p hp s₁ hY₁ (ObjectProperty.homMk g) L hL)))
             α) =
-        chowClassCanonical.{u + 1} D ((ℤh).1.ι ≫ c ≫ p)
+        chowClassCanonical.{u + 1} D ((ℤh).val.ι ≫ c ≫ p)
           (isGood_vanishingLocus D (c ≫ p) hYc _ _) k
-          (properCyclePushforward D ((ℤc).1.ι ≫ c ≫ p) (isGood_vanishingLocus D (c ≫ p) hYc _ _)
-            ((ℤh).1.ι ≫ c ≫ p) (isGood_vanishingLocus D (c ≫ p) hYc _ _)
+          (properCyclePushforward D ((ℤc).val.ι ≫ c ≫ p) (isGood_vanishingLocus D (c ≫ p) hYc _ _)
+            ((ℤh).val.ι ≫ c ≫ p) (isGood_vanishingLocus D (c ≫ p) hYc _ _)
             (by rw [← Category.assoc, he]) hep.2.1.2 k
             (gysinCycleMap D (c ≫ p) ℤc (isGood_vanishingLocus D (c ≫ p) hYc _ _) k
               (sectionGysinRule D (c ≫ p) hYc _ _ k
@@ -661,13 +662,13 @@ include hL in
 Z(g^*σ)` over `h` and `h' : E ×_X Y'' ⟶ E ×_X Y'` over `h`, the two routes
 `Z(h^*g^*σ) ⟶ E ×_X Y'` agree: `pullback.snd` is a monomorphism. -/
 private theorem comp_gysinTestVanishingLocusIso_hom_eq
-    (h' : Limits.pullback 𝔼.1.ι (h ≫ g) ⟶ Limits.pullback 𝔼.1.ι g)
-    (hsq : h' ≫ Limits.pullback.snd 𝔼.1.ι g = Limits.pullback.snd 𝔼.1.ι (h ≫ g) ≫ h)
-    (ψ : 𝔼₁.1.toFunctor ⟶ (vanishingLocus D (g ≫ p) hY' 𝕃g 𝕤g).1.toFunctor)
-    (hψ : ψ ≫ (vanishingLocus D (g ≫ p) hY' 𝕃g 𝕤g).1.ι = 𝔼₁.1.ι ≫ h) :
+    (h' : Limits.pullback (𝔼).val.ι (h ≫ g) ⟶ Limits.pullback (𝔼).val.ι g)
+    (hsq : h' ≫ Limits.pullback.snd (𝔼).val.ι g = Limits.pullback.snd (𝔼).val.ι (h ≫ g) ≫ h)
+    (ψ : (𝔼₁).val.toFunctor ⟶ (vanishingLocus D (g ≫ p) hY' 𝕃g 𝕤g).val.toFunctor)
+    (hψ : ψ ≫ (vanishingLocus D (g ≫ p) hY' 𝕃g 𝕤g).val.ι = (𝔼₁).val.ι ≫ h) :
     ψ ≫ (gysinTestVanishingLocusIso D p hp L σ hL g hY').hom =
       𝕖 ≫ (gysinTestVanishingLocusIso D p hp L σ hL (h ≫ g) hY'').hom ≫ h' := by
-  rw [← cancel_mono (Limits.pullback.snd 𝔼.1.ι g), Category.assoc ψ,
+  rw [← cancel_mono (Limits.pullback.snd (𝔼).val.ι g), Category.assoc ψ,
     gysinTestVanishingLocusIso_hom_snd, hψ, Category.assoc (eqToHom _),
     Category.assoc (gysinTestVanishingLocusIso D p hp L σ hL (h ≫ g) hY'').hom, hsq,
     ← Category.assoc (gysinTestVanishingLocusIso D p hp L σ hL (h ≫ g) hY'').hom,
@@ -685,15 +686,15 @@ comparison of `h^*(g^*ℒ, g^*σ)` with `((h ≫ g)^*ℒ, (h ≫ g)^*σ)`
 (`AlgebraicGeometry.Space.chowClassCanonical_gysinCycleMap_pullbackSheaf_comp`) and the square
 `AlgebraicGeometry.Space.comp_gysinTestVanishingLocusIso_hom_eq`. -/
 theorem gysinBivariantCap_proper_naturality
-    (hX' : D.IsGood (Limits.pullback.fst 𝔼.1.ι g ≫ 𝔼.1.ι ≫ p))
-    (hX'' : D.IsGood (Limits.pullback.fst 𝔼.1.ι (h ≫ g) ≫ 𝔼.1.ι ≫ p))
+    (hX' : D.IsGood (Limits.pullback.fst (𝔼).val.ι g ≫ (𝔼).val.ι ≫ p))
+    (hX'' : D.IsGood (Limits.pullback.fst (𝔼).val.ι (h ≫ g) ≫ (𝔼).val.ι ≫ p))
     (hh : IsProper D.site D.base D.base_mem h)
-    (h' : Limits.pullback 𝔼.1.ι (h ≫ g) ⟶ Limits.pullback 𝔼.1.ι g)
-    (sq : IsPullback (Limits.pullback.snd 𝔼.1.ι (h ≫ g)) h' h (Limits.pullback.snd 𝔼.1.ι g))
-    (hfst : h' ≫ Limits.pullback.fst 𝔼.1.ι g = Limits.pullback.fst 𝔼.1.ι (h ≫ g))
+    (h' : Limits.pullback (𝔼).val.ι (h ≫ g) ⟶ Limits.pullback (𝔼).val.ι g)
+    (sq : IsPullback (Limits.pullback.snd (𝔼).val.ι (h ≫ g)) h' h (Limits.pullback.snd (𝔼).val.ι g))
+    (hfst : h' ≫ Limits.pullback.fst (𝔼).val.ι g = Limits.pullback.fst (𝔼).val.ι (h ≫ g))
     (hh' : IsProper D.site D.base D.base_mem h') (k : ℤ)
     (α : CycleGroup D ((h ≫ g) ≫ p) k) :
-    ∃ β : CycleGroup D (Limits.pullback.fst 𝔼.1.ι (h ≫ g) ≫ 𝔼.1.ι ≫ p) (k - 1),
+    ∃ β : CycleGroup D (Limits.pullback.fst (𝔼).val.ι (h ≫ g) ≫ (𝔼).val.ι ≫ p) (k - 1),
       gysinBivariantCap D p hp L σ hL (h ≫ g) hY'' hX'' k
           (chowClassCanonical.{u + 1} D ((h ≫ g) ≫ p) hY'' k α) =
         chowClassCanonical.{u + 1} D _ hX'' (k - 1) β ∧
@@ -702,8 +703,8 @@ theorem gysinBivariantCap_proper_naturality
             (properCyclePushforward D ((h ≫ g) ≫ p) hY'' (g ≫ p) hY'
               (Category.assoc h g p).symm hh.2.1.2 k α)) =
         chowClassCanonical.{u + 1} D _ hX' (k - 1)
-          (properCyclePushforward D (Limits.pullback.fst 𝔼.1.ι (h ≫ g) ≫ 𝔼.1.ι ≫ p) hX''
-            (Limits.pullback.fst 𝔼.1.ι g ≫ 𝔼.1.ι ≫ p) hX' (by rw [← Category.assoc, hfst])
+          (properCyclePushforward D (Limits.pullback.fst (𝔼).val.ι (h ≫ g) ≫ (𝔼).val.ι ≫ p) hX''
+            (Limits.pullback.fst (𝔼).val.ι g ≫ (𝔼).val.ι ≫ p) hX' (by rw [← Category.assoc, hfst])
             hh'.2.1.2 (k - 1) β) := by
   have hLg := isInvertibleSheaf_pullbackSheaf D p hp (g ≫ p) hY' (ObjectProperty.homMk g) L hL
   refine ⟨_, gysinBivariantCap_chowClassCanonical D p hp L σ hL (h ≫ g) hY'' hX'' k α, ?_⟩
@@ -739,17 +740,17 @@ comparison of `h^*(g^*ℒ, g^*σ)` with `((h ≫ g)^*ℒ, (h ≫ g)^*σ)`
 (`AlgebraicGeometry.Space.chowClassCanonical_gysinCycleMap_pullbackSheaf_comp`), the square
 `AlgebraicGeometry.Space.comp_gysinTestVanishingLocusIso_hom_eq` and Stacks 0EPD. -/
 theorem gysinBivariantCap_flat_naturality
-    (hX' : D.IsGood (Limits.pullback.fst 𝔼.1.ι g ≫ 𝔼.1.ι ≫ p))
-    (hX'' : D.IsGood (Limits.pullback.fst 𝔼.1.ι (h ≫ g) ≫ 𝔼.1.ι ≫ p))
+    (hX' : D.IsGood (Limits.pullback.fst (𝔼).val.ι g ≫ (𝔼).val.ι ≫ p))
+    (hX'' : D.IsGood (Limits.pullback.fst (𝔼).val.ι (h ≫ g) ≫ (𝔼).val.ι ≫ p))
     (hh : IsFlat D.site D.base D.base_mem h) (r : ℕ)
     (hr : HasRelativeDimension r D.site D.base D.base_mem h)
-    (h' : Limits.pullback 𝔼.1.ι (h ≫ g) ⟶ Limits.pullback 𝔼.1.ι g)
-    (sq : IsPullback (Limits.pullback.snd 𝔼.1.ι (h ≫ g)) h' h (Limits.pullback.snd 𝔼.1.ι g))
-    (hfst : h' ≫ Limits.pullback.fst 𝔼.1.ι g = Limits.pullback.fst 𝔼.1.ι (h ≫ g))
+    (h' : Limits.pullback (𝔼).val.ι (h ≫ g) ⟶ Limits.pullback (𝔼).val.ι g)
+    (sq : IsPullback (Limits.pullback.snd (𝔼).val.ι (h ≫ g)) h' h (Limits.pullback.snd (𝔼).val.ι g))
+    (hfst : h' ≫ Limits.pullback.fst (𝔼).val.ι g = Limits.pullback.fst (𝔼).val.ι (h ≫ g))
     (hh' : IsFlat D.site D.base D.base_mem h')
     (hr' : HasRelativeDimension r D.site D.base D.base_mem h') (k : ℤ)
     (α : CycleGroup D (g ≫ p) k) :
-    ∃ β : CycleGroup D (Limits.pullback.fst 𝔼.1.ι g ≫ 𝔼.1.ι ≫ p) (k - 1),
+    ∃ β : CycleGroup D (Limits.pullback.fst (𝔼).val.ι g ≫ (𝔼).val.ι ≫ p) (k - 1),
       gysinBivariantCap D p hp L σ hL g hY' hX' k
           (chowClassCanonical.{u + 1} D (g ≫ p) hY' k α) =
         chowClassCanonical.{u + 1} D _ hX' (k - 1) β ∧
@@ -758,8 +759,9 @@ theorem gysinBivariantCap_flat_naturality
             (flatPullbackMap D ((h ≫ g) ≫ p) hY'' (g ≫ p) hY' h (Category.assoc h g p).symm r hh
               hr k (k + (r : ℤ)) rfl α)) =
         chowClassCanonical.{u + 1} D _ hX'' (k + (r : ℤ) - 1)
-          (flatPullbackMap D (Limits.pullback.fst 𝔼.1.ι (h ≫ g) ≫ 𝔼.1.ι ≫ p) hX''
-            (Limits.pullback.fst 𝔼.1.ι g ≫ 𝔼.1.ι ≫ p) hX' h' (by rw [← Category.assoc, hfst]) r
+          (flatPullbackMap D (Limits.pullback.fst (𝔼).val.ι (h ≫ g) ≫ (𝔼).val.ι ≫ p) hX''
+            (Limits.pullback.fst (𝔼).val.ι g ≫ (𝔼).val.ι ≫ p) hX' h'
+            (by rw [← Category.assoc, hfst]) r
             hh' hr' (k - 1) (k + (r : ℤ) - 1) (by omega) β) := by
   have hLg := isInvertibleSheaf_pullbackSheaf D p hp (g ≫ p) hY' (ObjectProperty.homMk g) L hL
   refine ⟨_, gysinBivariantCap_chowClassCanonical D p hp L σ hL g hY' hX' k α, ?_⟩

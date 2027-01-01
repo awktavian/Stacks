@@ -115,7 +115,7 @@ public theorem exists_blockDiagonal'_conj_irreducible (X : A → Matrix (Fin m) 
     rfl
   have hint : DirectSum.IsInternal Y :=
     (DirectSum.isInternal_submodule_iff_iSupIndep_and_iSup_eq_top Y).mpr ⟨hind, hYsup⟩
-  have hYirr : ∀ i, IsIrreducibleUnder S (Y i) := fun i => hirr _ (e i).2
+  have hYirr : ∀ i, IsIrreducibleUnder S (Y i) := fun i => hirr _ (e i).property
   let ms : Fin r → ℕ := fun i => finrank K (Y i)
   let b : ∀ i, Basis (Fin (ms i)) K (Y i) := fun i => Module.finBasisOfFinrankEq K (Y i) rfl
   let cb : Basis (Σ i, Fin (ms i)) K (Fin m → K) := hint.collectedBasis b
@@ -175,7 +175,7 @@ public theorem exists_blockDiagonal'_conj_irreducible (X : A → Matrix (Fin m) 
     intro c _
     have hc' : (((b i).equivFun.symm c : Y i) : Fin m → K) ∈ W₂ := by
       rw [h]
-      exact ((b i).equivFun.symm c).2
+      exact ((b i).equivFun.symm c).property
     obtain ⟨_, ⟨c', hc', rfl⟩, hcc⟩ := hc'
     exact (b i).equivFun.symm.injective (Subtype.ext hcc) ▸ hc'
 

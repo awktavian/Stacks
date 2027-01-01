@@ -184,7 +184,7 @@ lemma range_comap_generalLinearTwoFirstRowHom :
       rw [← top_le_iff, ← span_firstRow_eq_top k, Ideal.span_le]
       rintro _ ⟨j, rfl⟩
       exact hmem j
-    exact p.2.ne_top htop
+    exact p.isPrime.ne_top htop
   · rw [← coe_basicOpen_X_sup k]
     simpa using Set.union_subset (coe_basicOpen_X_zero_subset_range k)
       (coe_basicOpen_X_one_subset_range k)

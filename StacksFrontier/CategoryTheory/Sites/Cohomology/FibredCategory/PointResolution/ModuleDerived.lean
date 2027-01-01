@@ -52,6 +52,17 @@ abelian version is
 * [Stacks Project, Tag 0794](https://stacks.math.columbia.edu/tag/0794)
 -/
 
+attribute [local instance]
+  Stacks.Sites.FibredCategory.FibredCategorySituation.hasSheafifyBaseTopology
+attribute [local instance] Stacks.Sites.FibredCategory.FibredCategorySituation.hasSheafifyTopology
+attribute [local instance] Stacks.Sites.FibredCategory.FibredCategorySituation.isContinuous
+attribute [local instance]
+  Stacks.Sites.FibredCategory.FibredCategorySituation.modulePointEvaluation_additive
+attribute [local instance]
+  Stacks.Sites.FibredCategory.FibredCategorySituation.wEqualsLocallyBijectiveBaseTopology
+attribute [local instance]
+  Stacks.Sites.FibredCategory.FibredCategorySituation.wEqualsLocallyBijectiveTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicTopology Simplicial
@@ -60,6 +71,8 @@ open Stacks.Cohomology.DerivedLowerShriek StacksDraft.TotalComplexQuasiIso
 universe uD vD uC vC w
 
 namespace Stacks.Sites.FibredCategory.FibredCategorySituation
+
+attribute [local instance] hasPointwiseLeftDerivedFunctor_lowerShriekOnHomotopy_anyUniverse
 
 variable (s : FibredCategorySituation.{uD, vD, uC, vC, w})
   (O : Sheaf s.base.J RingCat.{max w uD vD uC vC})
@@ -168,7 +181,7 @@ lemma isIso_derivedModuleLowerShriekComparison_app
       (IsSumOfExtensionByZeroUnits (inverseImageRing s.topology s.base.J s.p O))
       (fun _ _ => isSumOfExtensionByZeroUnits_biprod _)
       (exists_epi_isSumOfExtensionByZeroUnits _))
-  exact CategoryTheory.LeftDerivedByResolutions.isIso_app_of_derives _ _ h DerivedCategory.Qh _ _
+  exact h.isIso' _
     ⟨(HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj L,
       ⟨L, CochainComplex.isPCellular_of_isStrictlyLE _ L hL, ⟨Iso.refl _⟩⟩⟩
 
@@ -183,12 +196,18 @@ variable {s} {A : s.base.C ⥤ CosimplicialObject s.C}
       SimplicialObject.homotopyEquivalences (Type vC) f)
 
 /-- Sheafification of presheaves of `p⁻¹O`-modules is additive. -/
-instance totalSheafification_additive : (totalSheafification s O).Additive :=
+theorem totalSheafification_additive : (totalSheafification s O).Additive :=
   PresheafOfModules.additive_sheafification _
 
+attribute [local instance]
+  Stacks.Sites.FibredCategory.FibredCategorySituation.totalSheafification_additive
+
 /-- Sheafification of presheaves of `p⁻¹O`-modules is exact. -/
-instance totalSheafification_preservesHomology : (totalSheafification s O).PreservesHomology :=
+theorem totalSheafification_preservesHomology : (totalSheafification s O).PreservesHomology :=
   PresheafOfModules.preservesHomology_sheafification _
+
+attribute [local instance]
+  Stacks.Sites.FibredCategory.FibredCategorySituation.totalSheafification_preservesHomology
 
 /-- Restriction of sheaves of modules along the projection, followed by the underlying presheaf,
 is restriction of presheaves of modules of the underlying presheaf. -/

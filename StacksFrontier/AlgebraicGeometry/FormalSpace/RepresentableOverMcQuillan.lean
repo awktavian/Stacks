@@ -579,10 +579,10 @@ theorem surjective_sectionsToVectors (j : (ULift.{u + 1} (CountableSubset α))�
 theorem subsingleton_sections_vectorSystem [Uncountable α] :
     Subsingleton (vectorSystem α K).sections := by
   have hzero : ∀ x : (vectorSystem α K).sections, ∀ j,
-      (x.1 j : V (sparseSystem α) K j.unop.down) = 0 := fun x j =>
+      (x.val j : V (sparseSystem α) K j.unop.down) = 0 := fun x j =>
     finsupp_sparseEmbedding_eq_zero (α := α) (M := K)
-      (fun s => (x.1 (op (ULift.up s)) : V (sparseSystem α) K s)) (fun s t h => by
-        have := x.2 (homOfLE (show (ULift.up s : ULift.{u + 1} (CountableSubset α)) ≤
+      (fun s => (x.val (op (ULift.up s)) : V (sparseSystem α) K s)) (fun s t h => by
+        have := x.property (homOfLE (show (ULift.up s : ULift.{u + 1} (CountableSubset α)) ≤
           ULift.up t from h)).op
         rwa [vectorSystem_map_apply] at this) j.unop.down
   exact ⟨fun x y => Subtype.ext (funext fun j => (hzero x j).trans (hzero y j).symm)⟩

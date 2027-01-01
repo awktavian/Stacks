@@ -206,11 +206,11 @@ theorem conormalSequence_comp_zero (i : Z ⟶ Y) (j : Y ⟶ X) [IsImmersion i] [
     intro O s
     obtain ⟨V₀, hV₀⟩ := exists_preimage_eq j O
     let A := {C : ConormalChart i j // C.V ≤ V₀}
-    let B : A → Z.Opens := fun p => (i ≫ j) ⁻¹ᵁ p.1.V
-    have hOle : ∀ p : A, j ⁻¹ᵁ p.1.V ≤ O := by
+    let B : A → Z.Opens := fun p => (i ≫ j) ⁻¹ᵁ p.val.V
+    have hOle : ∀ p : A, j ⁻¹ᵁ p.val.V ≤ O := by
       intro p
       rw [← hV₀]
-      exact j.preimage_mono p.2
+      exact j.preimage_mono p.property
     have hBT : ∀ p : A, B p ≤ i ⁻¹ᵁ O := fun p => i.preimage_mono (hOle p)
     have hcover : i ⁻¹ᵁ O ≤ ⨆ p : A, B p := by
       intro z hz
@@ -222,15 +222,15 @@ theorem conormalSequence_comp_zero (i : Z ⟶ Y) (j : Y ⟶ X) [IsImmersion i] [
           (conormalSheaf i.liftCoborder.toLRSHom.toShHom).isSheaf⟩).eq_of_locally_eq'
       (U := B) (i ⁻¹ᵁ O) (fun p => homOfLE (hBT p)) hcover _ 0 (fun p => ?_)
     refine Eq.trans ?_ (map_zero _).symm
-    obtain ⟨y, hy⟩ : ∃ y, p.1.isoY.inv.hom y =
+    obtain ⟨y, hy⟩ : ∃ y, p.val.isoY.inv.hom y =
         (conormalSheaf j.liftCoborder.toLRSHom.toShHom).val.map (homOfLE (hOle p)).op s :=
-      ⟨p.1.isoY.hom.hom _, iso_inv_hom_apply p.1.isoY _⟩
-    obtain ⟨k, rfl⟩ := p.1.idealY.toCotangent_surjective y
+      ⟨p.val.isoY.hom.hom _, iso_inv_hom_apply p.val.isoY _⟩
+    obtain ⟨k, rfl⟩ := p.val.idealY.toCotangent_surjective y
     have hrightNat : (conormalSheaf i.liftCoborder.toLRSHom.toShHom).val.map (homOfLE (hBT p)).op
           ((conormalSequenceRightMap i j).val.app (op (i ⁻¹ᵁ O))
             (((modulePullbackPushforwardAdjunction i.toLRSHom.toShHom).homEquiv _ _
               (conormalLeftMap i j)).val.app (op O) s)) =
-        (conormalSequenceRightMap i j).val.app (op ((i ≫ j) ⁻¹ᵁ p.1.V))
+        (conormalSequenceRightMap i j).val.app (op ((i ≫ j) ⁻¹ᵁ p.val.V))
           ((conormalSheaf (i ≫ j).liftCoborder.toLRSHom.toShHom).val.map (homOfLE (hBT p)).op
             (((modulePullbackPushforwardAdjunction i.toLRSHom.toShHom).homEquiv _ _
               (conormalLeftMap i j)).val.app (op O) s)) :=
@@ -240,25 +240,27 @@ theorem conormalSequence_comp_zero (i : Z ⟶ Y) (j : Y ⟶ X) [IsImmersion i] [
           (((modulePullbackPushforwardAdjunction i.toLRSHom.toShHom).homEquiv _ _
             (conormalLeftMap i j)).val.app (op O) s) =
         ((modulePullbackPushforwardAdjunction i.toLRSHom.toShHom).homEquiv _ _
-            (conormalLeftMap i j)).val.app (op (j ⁻¹ᵁ p.1.V))
+            (conormalLeftMap i j)).val.app (op (j ⁻¹ᵁ p.val.V))
           ((conormalSheaf j.liftCoborder.toLRSHom.toShHom).val.map (homOfLE (hOle p)).op s) :=
       (val_app_naturality ((modulePullbackPushforwardAdjunction i.toLRSHom.toShHom).homEquiv _ _
         (conormalLeftMap i j)) (homOfLE (hOle p)) s).symm
-    have hvanish : (conormalSequenceRightMap i j).val.app (op ((i ≫ j) ⁻¹ᵁ p.1.V))
-          (p.1.isoZ.inv.hom (p.1.idealZ.toCotangent
-            ⟨(k : Γ(X, p.1.V)), p.1.idealY_le_idealZ k.2⟩)) = 0 := by
-      refine (p.1.rightMap_toCotangent ⟨(k : Γ(X, p.1.V)), p.1.idealY_le_idealZ k.2⟩).trans ?_
-      refine Eq.trans (congrArg p.1.isoZY.inv.hom ?_)
-        (affineConormalIsoCotangent_inv_zero i (j ⁻¹ᵁ p.1.V) p.1.hW p.1.idealZY p.1.eI p.1.heI)
+    have hvanish : (conormalSequenceRightMap i j).val.app (op ((i ≫ j) ⁻¹ᵁ p.val.V))
+          (p.val.isoZ.inv.hom (p.val.idealZ.toCotangent
+            ⟨(k : Γ(X, p.val.V)), p.val.idealY_le_idealZ k.property⟩)) = 0 := by
+      refine (p.val.rightMap_toCotangent
+          ⟨(k : Γ(X, p.val.V)), p.val.idealY_le_idealZ k.property⟩).trans ?_
+      refine Eq.trans (congrArg p.val.isoZY.inv.hom ?_)
+        (affineConormalIsoCotangent_inv_zero i (j ⁻¹ᵁ p.val.V) p.val.hW p.val.idealZY p.val.eI
+            p.val.heI)
       rw [Ideal.toCotangent_eq_zero]
-      show (j.app p.1.V).hom (k : Γ(X, p.1.V)) ∈ p.1.idealZY ^ 2
-      rw [RingHom.mem_ker.mp k.2]
+      change (j.app p.val.V).hom (k : Γ(X, p.val.V)) ∈ p.val.idealZY ^ 2
+      rw [RingHom.mem_ker.mp k.property]
       exact Submodule.zero_mem _
-    show (conormalSheaf i.liftCoborder.toLRSHom.toShHom).val.map (homOfLE (hBT p)).op
+    change (conormalSheaf i.liftCoborder.toLRSHom.toShHom).val.map (homOfLE (hBT p)).op
       ((conormalSequenceRightMap i j).val.app (op (i ⁻¹ᵁ O))
         (((modulePullbackPushforwardAdjunction i.toLRSHom.toShHom).homEquiv _ _
           (conormalLeftMap i j)).val.app (op O) s)) = 0
-    rw [hrightNat, hleftNat, ← hy, p.1.leftMap_toCotangent k]
+    rw [hrightNat, hleftNat, ← hy, p.val.leftMap_toCotangent k]
     exact hvanish
   have key : (modulePullbackPushforwardAdjunction i.toLRSHom.toShHom).homEquiv _ _
         (conormalLeftMap i j) ≫

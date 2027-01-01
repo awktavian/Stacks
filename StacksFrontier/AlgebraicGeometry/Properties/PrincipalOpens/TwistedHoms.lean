@@ -236,31 +236,31 @@ theorem exists_forall_moduleMulOver_app_eq_zero [CompactSpace X] {n : ℕ} (s : 
     (((Stacks.SheafOfModules.Tensor.sheafTensor
       ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩).obj
         (toRingedSpaceSheaf G)).obj Lpow[n * σ.sup ee])
-    (fun i : (σ : Set X) => W ⊓ V i.1) W (fun _ => inf_le_left) ?_ _ ?_
+    (fun i : (σ : Set X) => W ⊓ V i.val) W (fun _ => inf_le_left) ?_ _ ?_
   · intro z hzW
     obtain ⟨y, hyσ, hzy⟩ : ∃ y ∈ σ, z ∈ V y := by
       have h := hσ (Set.mem_univ z)
       simpa using h
     exact Opens.mem_iSup.2 ⟨⟨y, hyσ⟩, ⟨hzW, hzy⟩⟩
   · intro i
-    have h1 : W ⊓ V i.1 ≤ V i.1 := inf_le_right
-    have h2 : W ⊓ V i.1 ≤ W := inf_le_left
-    have hbump : ∀ (W' : X.Opens) (hW' : W' ≤ V i.1) (y : Γ(F, W')),
-        X.presheaf.map (homOfLE hW').op (aa i.1) ^ σ.sup ee • α.app W' y = 0 := by
+    have h1 : W ⊓ V i.val ≤ V i.val := inf_le_right
+    have h2 : W ⊓ V i.val ≤ W := inf_le_left
+    have hbump : ∀ (W' : X.Opens) (hW' : W' ≤ V i.val) (y : Γ(F, W')),
+        X.presheaf.map (homOfLE hW').op (aa i.val) ^ σ.sup ee • α.app W' y = 0 := by
       intro W' hW' y
-      have hle : ee i.1 ≤ σ.sup ee := Finset.le_sup i.2
-      rw [← Nat.sub_add_cancel hle, pow_add, mul_smul, hee i.1 W' hW' y, smul_zero]
+      have hle : ee i.val ≤ σ.sup ee := Finset.le_sup i.property
+      rw [← Nat.sub_add_cancel hle, pow_add, mul_smul, hee i.val W' hW' y, smul_zero]
     have hzero := moduleMulOver_app_eq_zero_of_generator L s F G α
-      (tensorPowerGenerator L (hVgen i.1).some n) (aa i.1) (haa i.1) (σ.sup ee) hbump
-      (W ⊓ V i.1) h1 (F.presheaf.map (homOfLE h2).op x)
+      (tensorPowerGenerator L (hVgen i.val).some n) (aa i.val) (haa i.val) (σ.sup ee) hbump
+      (W ⊓ V i.val) h1 (F.presheaf.map (homOfLE h2).op x)
     have hnat : (toRingedSpaceSheaf G).val.map (homOfLE h2).op (α.app W x)
-        = α.app (W ⊓ V i.1) (F.presheaf.map (homOfLE h2).op x) :=
+        = α.app (W ⊓ V i.val) (F.presheaf.map (homOfLE h2).op x) :=
       (app_naturality α h2 x).symm
     have hsec : Lpow[n * σ.sup ee].val.map (homOfLE h2).op
           ((sectionPow' L s (σ.sup ee)).eval (op W))
-        = (sectionPow' L s (σ.sup ee)).eval (op (W ⊓ V i.1)) :=
+        = (sectionPow' L s (σ.sup ee)).eval (op (W ⊓ V i.val)) :=
       PresheafOfModules.sections_property (sectionPow' L s (σ.sup ee)) (homOfLE h2).op
-    show (((Stacks.SheafOfModules.Tensor.sheafTensor
+    change (((Stacks.SheafOfModules.Tensor.sheafTensor
       ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩).obj
         (toRingedSpaceSheaf G)).obj Lpow[n * σ.sup ee]).val.map (homOfLE h2).op
       (moduleMulOver L (toRingedSpaceSheaf G) (n * σ.sup ee) W (α.app W x)
@@ -269,7 +269,7 @@ theorem exists_forall_moduleMulOver_app_eq_zero [CompactSpace X] {n : ℕ} (s : 
       (α.app W x) ((sectionPow' L s (σ.sup ee)).eval (op W))).trans ?_
     refine Eq.trans ?_ hzero
     exact congrArg₂ (fun u v => moduleMulOver L (toRingedSpaceSheaf G) (n * σ.sup ee)
-      (W ⊓ V i.1) u v) hnat hsec
+      (W ⊓ V i.val) u v) hnat hsec
 
 /-- A global section of `L`, read as a global section of the first tensor power `L^{⊗ 1}`. -/
 def sectionOfPowerOne (s : L.sections) : Lpow[1].sections :=

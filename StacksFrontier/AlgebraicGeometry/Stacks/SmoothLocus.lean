@@ -119,6 +119,17 @@ universe u w
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out without
+this shortcut). -/
+local instance hasPullbacks_presheaf_SmoothLocus :
+    Limits.HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+/-- Pullbacks of presheaves on the big fppf site over `S`, as a high-priority shortcut. -/
+local instance (priority := high) hasPullback_presheaf_SmoothLocus
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    Limits.HasLimit (Limits.cospan f g) :=
+  Limits.HasLimitsOfShape.has_limit _
+
 /-- An open substack `W` of `𝒳` is *the smooth locus* of a 1-morphism `f : 𝒳 ⟶ 𝒴` of algebraic
 stacks over `S` when the restriction of `f` to `W` is smooth and every open substack of `𝒳` with
 that property is contained in `W`.
@@ -495,14 +506,14 @@ theorem spacePointMap_pointsMap_associatedMap {F G : (BigFppfOver B S hS)ᵒᵖ 
     spacePointMap B S hS G (fibredCategory B S hS G) (BasedFunctor.id _)
         (Space.pointsMap B S hS F φ x) =
       pointsMap B S hS _ (fibredCategory B S hS F).property (fibredCategory B S hS G).property
-        (associatedMap B S hS φ).1.hom
+        (associatedMap B S hS φ).val.hom
         (spacePointMap B S hS F (fibredCategory B S hS F) (BasedFunctor.id _) x) := by
   induction x using Quot.inductionOn with
   | h p =>
-    show spacePointMap B S hS G _ _ ((Space.FieldValuedPoint.map B S hS F φ p).class B S hS G) =
+    change spacePointMap B S hS G _ _ ((Space.FieldValuedPoint.map B S hS F φ p).class B S hS G) =
       pointsMap B S hS _ _ _ _ (spacePointMap B S hS F _ _ (p.class B S hS F))
     rw [spacePointMap_class, spacePointMap_class, pointsMap_class]
-    have hobj : (associatedMap B S hS φ).1.hom.obj (spaceFieldValuedPoint B S hS F p).obj =
+    have hobj : (associatedMap B S hS φ).val.hom.obj (spaceFieldValuedPoint B S hS F p).obj =
         (spaceFieldValuedPoint B S hS G (Space.FieldValuedPoint.map B S hS F φ p)).obj :=
       associatedMap_obj B S hS φ _
     exact (class_eq_class_iff_hasCommonExtension B S hS _ _ _ _).2
@@ -595,7 +606,7 @@ theorem range_pointsMap_subset_maximalSmoothOpen {U V : (BigFppfOver B S hS)ᵒ�
   obtain ⟨i, hi⟩ := hgs
   refine ⟨spacePointMap B S hS N.toFunctor (fibredCategory B S hS N.toFunctor)
     (BasedFunctor.id _) (Space.pointsMap B S hS Im.toFunctor (Subfunctor.homOfLe hle) i), ?_⟩
-  show pointsMap B S hS _ _ _ (associatedMap B S hS N.ι).1.hom _ =
+  change pointsMap B S hS _ _ _ (associatedMap B S hS N.ι).val.hom _ =
     AlgebraicStacks.pointsMap B S hS ψ (AlgebraicStacks.pointsMap B S hS γ _)
   rw [← spacePointMap_pointsMap_associatedMap, ← Space.pointsMap_comp_apply,
     Subfunctor.homOfLe_ι, hi, spacePointMap_pointsMap_associatedMap,
@@ -1091,7 +1102,7 @@ theorem pointSet_subset_preimage_of_isSmoothLocus_baseChange
         maximalSmoothOpenInclusion.{u, w} B S hS hU hV h := by
     have h₁ : N''.ι ≫ pr = (Subfunctor.homOfLe hM ≫ N.fromPreimage pr) ≫ N.ι := by
       rw [Category.assoc, Subfunctor.fromPreimage_ι, ← Category.assoc, Subfunctor.homOfLe_ι]
-    have h₂ := congrArg (fun k => (associatedMap B S hS k).1) h₁
+    have h₂ := congrArg (fun k => (associatedMap B S hS k).val) h₁
     simp only [associatedMap_comp] at h₂
     exact congrArg Bicategory.InducedBicategory.mkHom h₂
   -- the two routes from the chart of `P.fst` to `𝒳`

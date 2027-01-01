@@ -238,11 +238,11 @@ to an arbitrary sheaf of commutative `𝒪_X`-algebras `B` is the same thing as 
 noncomputable def homEquivUnitTopHom :
     (A ⟶ B) ≃ { χ : A.sections ⊤ ⟶ B.sections ⊤ // A.unitTop ≫ χ = B.unitTop } where
   toFun φ := ⟨φ.right.hom.app (op ⊤), unitTop_comp_right_app_top φ⟩
-  invFun χ := algebraHom A B χ.2
+  invFun χ := algebraHom A B χ.property
   left_inv φ :=
     Under.UnderMorphism.ext (Sheaf.hom_ext (hom_ext_app_top A
       (algebraHom_right_app_top A B (unitTop_comp_right_app_top φ))))
-  right_inv χ := Subtype.ext (algebraHom_right_app_top A B χ.2)
+  right_inv χ := Subtype.ext (algebraHom_right_app_top A B χ.property)
 
 end
 

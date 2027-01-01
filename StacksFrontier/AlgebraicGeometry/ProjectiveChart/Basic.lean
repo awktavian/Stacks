@@ -90,14 +90,14 @@ theorem X_mem_degree_one {n : ℕ} (k : Fin (n + 1)) :
 /-- Degree-zero homogeneous polynomials are the constants. -/
 noncomputable def degreeZeroEquiv (n : ℕ) :
     (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R 0) ≃+* R where
-  toFun x := MvPolynomial.eval (fun _ => 0) x.1
+  toFun x := MvPolynomial.eval (fun _ => 0) x.val
   invFun z := ⟨MvPolynomial.C z,
     (MvPolynomial.mem_homogeneousSubmodule 0 (MvPolynomial.C z)).2
       (MvPolynomial.isHomogeneous_C (Fin (n + 1)) z)⟩
   left_inv x := by
     apply Subtype.ext
-    have hx : x.1.totalDegree = 0 :=
-      (MvPolynomial.totalDegree_zero_iff_isHomogeneous (Fin (n + 1))).2 x.2
+    have hx : x.val.totalDegree = 0 :=
+      (MvPolynomial.totalDegree_zero_iff_isHomogeneous (Fin (n + 1))).2 x.property
     rw [(MvPolynomial.totalDegree_eq_zero_iff_eq_C).mp hx]
     simp [MvPolynomial.constantCoeff_eq]
   right_inv z := by
@@ -109,14 +109,14 @@ noncomputable def degreeZeroEquiv (n : ℕ) :
 /-- `degreeZeroEquiv` evaluates a degree-zero polynomial at the origin. -/
 theorem degreeZeroEquiv_apply {n : ℕ}
     (x : MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R 0) :
-    degreeZeroEquiv R n x = MvPolynomial.eval (fun _ => 0) x.1 := rfl
+    degreeZeroEquiv R n x = MvPolynomial.eval (fun _ => 0) x.val := rfl
 
 /-- A degree-zero homogeneous polynomial is the constant `degreeZeroEquiv R n x`. -/
 theorem coe_eq_C_degreeZeroEquiv {n : ℕ}
     (x : MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R 0) :
     (x : MvPolynomial (Fin (n + 1)) R) = MvPolynomial.C (degreeZeroEquiv R n x) := by
-  have hx : x.1.totalDegree = 0 :=
-    (MvPolynomial.totalDegree_zero_iff_isHomogeneous (Fin (n + 1))).2 x.2
+  have hx : x.val.totalDegree = 0 :=
+    (MvPolynomial.totalDegree_zero_iff_isHomogeneous (Fin (n + 1))).2 x.property
   rw [(MvPolynomial.totalDegree_eq_zero_iff_eq_C).mp hx]
   simp [degreeZeroEquiv_apply, MvPolynomial.constantCoeff_eq]
 
@@ -214,7 +214,7 @@ theorem chartHom_surjective {n : ℕ} (i : Fin (n + 1)) :
     refine Finset.prod_congr rfl fun k _ => ?_
     rw [ratio_eq R i k]
     rcases finSuccEquiv' i k with _ | j <;> simp
-  show chartHom R i _ = _
+  change chartHom R i _ = _
   rw [hp]
   have hai' : ∑ k : Fin (n + 1), ai k = a := by simpa using hai
   apply HomogeneousLocalization.val_injective
@@ -236,22 +236,22 @@ theorem dehom_comp_chartHom {n : ℕ} (i : Fin (n + 1)) :
     (dehom R i).comp (chartHom R i).toRingHom = RingHom.id _ := by
   apply MvPolynomial.ringHom_ext
   · intro r
-    show dehom R i (chartHom R i (MvPolynomial.C r)) = MvPolynomial.C r
+    change dehom R i (chartHom R i (MvPolynomial.C r)) = MvPolynomial.C r
     rw [show (chartHom R i) (MvPolynomial.C r)
         = algebraMap (Deg0 R n) (ChartRing R n i) r from MvPolynomial.aeval_C _ _]
     dsimp only [dehom, RingHom.coe_comp, Function.comp_apply]
     rw [HomogeneousLocalization.algebraMap_eq]
-    show (IsLocalization.Away.lift (x := MvPolynomial.X i)
+    change (IsLocalization.Away.lift (x := MvPolynomial.X i)
       (g := dehomPolynomial R i) (dehomPolynomial_X_self R i))
-      (Localization.mk r.1 (1 : Submonoid.powers (MvPolynomial.X i)))
+      (Localization.mk r.val (1 : Submonoid.powers (MvPolynomial.X i)))
       = MvPolynomial.C r
     rw [Localization.mk_one_eq_algebraMap, IsLocalization.Away.lift_eq]
-    show dehomPolynomial R i r.1 = MvPolynomial.C r
+    change dehomPolynomial R i r.val = MvPolynomial.C r
     rw [coe_eq_C_degreeZeroEquiv R r]
     simp only [dehomPolynomial, MvPolynomial.eval₂Hom_C, RingHom.comp_apply,
       RingEquiv.symm_apply_apply, RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom]
   · intro j
-    show dehom R i (chartHom R i (MvPolynomial.X j)) = MvPolynomial.X j
+    change dehom R i (chartHom R i (MvPolynomial.X j)) = MvPolynomial.X j
     rw [show (chartHom R i) (MvPolynomial.X j) = ratio R i (i.succAbove j) from
       MvPolynomial.aeval_X _ _]
     simp [dehom, dehomPolynomial, ratio, HomogeneousLocalization.algebraMap_apply,

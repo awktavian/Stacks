@@ -99,16 +99,16 @@ theorem SmallEtale.mem_topology_iff_exists_mem_range
     refine (SmallEtale.topology B S hS F).superset_covering ?_
       (SmallEtale.ofArrows_mem_topology B S hS F
         (fun i : Σ V : SmallEtale B S hS F, {g : V ⟶ A // T.arrows g} ↦ i.1)
-        (fun i ↦ i.2.1) ?_)
+        (fun i ↦ i.2.val) ?_)
     · rw [Sieve.ofArrows, Sieve.generate_le_iff]
       rintro V g ⟨i⟩
-      exact i.2.2
+      exact i.2.property
     · rw [Scheme.ofArrows_mem_etalePrecoverage_iff]
-      refine ⟨fun x ↦ ?_, fun i ↦ etale_toScheme_toOver_map B S hS F i.2.1⟩
+      refine ⟨fun x ↦ ?_, fun i ↦ etale_toScheme_toOver_map B S hS F i.2.val⟩
       obtain ⟨V, g, hg, hx⟩ := hT x
       exact ⟨⟨V, ⟨g, hg⟩⟩, hx⟩
 
-variable {X : AlgebraicSpaces B S hS} {G : Subfunctor X.1}
+variable {X : AlgebraicSpaces B S hS} {G : Subfunctor X.obj}
 
 /-! ### The inclusion of a thickening, and base change of scheme charts along it -/
 
@@ -121,7 +121,7 @@ theorem isClosedImmersion_inclusion_of_isThickening (hG : IsThickening B S hS X 
 `AlgebraicGeometry.Space.smallBaseChange`, Stacks 03G2 part (4), at the inclusion of a
 thickening `G ⊂ X`, which is representable because it is a closed immersion. -/
 noncomputable abbrev thickeningChartBaseChange (hG : IsThickening B S hS X G) :
-    SmallEtale B S hS X.1 ⥤ SmallEtale B S hS (IsThickening.space B S hS hG).1 :=
+    SmallEtale B S hS X.obj ⥤ SmallEtale B S hS (IsThickening.space B S hS hG).obj :=
   smallBaseChange B S hS (IsThickening.inclusion B S hS hG)
     (isClosedImmersion_inclusion_of_isThickening B S hS hG).rep
 
@@ -139,20 +139,20 @@ theorem presheafSurjective_inclusion_of_isThickening (hG : IsThickening B S hS X
 `G ⊂ X` and an étale scheme chart `U` of `X`, the projection from the base change of `U` along
 the inclusion back to `U` is a surjective morphism of schemes. -/
 theorem surjective_projection_of_isThickening (hG : IsThickening B S hS X G)
-    (U : SmallEtale B S hS X.1) :
+    (U : SmallEtale B S hS X.obj) :
     AlgebraicGeometry.Surjective ((BigFppfOver.toScheme B S hS).map
-      ((isClosedImmersion_inclusion_of_isThickening B S hS hG).rep.snd U.1.hom)) :=
-  (presheafSurjective_inclusion_of_isThickening B S hS hG).property_snd U.1.hom
+      ((isClosedImmersion_inclusion_of_isThickening B S hS hG).rep.snd U.obj.hom)) :=
+  (presheafSurjective_inclusion_of_isThickening B S hS hG).property_snd U.obj.hom
 
 /-! ### Faithfulness of chart base change along a thickening -/
 
 /-- A morphism of étale charts commutes with the projections from the base changes along the
 inclusion of a thickening. -/
 private theorem thickeningChartBaseChange_map_snd (hG : IsThickening B S hS X G)
-    {V W : SmallEtale B S hS X.1} (k : V ⟶ W) :
+    {V W : SmallEtale B S hS X.obj} (k : V ⟶ W) :
     ((thickeningChartBaseChange B S hS hG).map k).hom.left ≫
-        (isClosedImmersion_inclusion_of_isThickening B S hS hG).rep.snd W.1.hom =
-      (isClosedImmersion_inclusion_of_isThickening B S hS hG).rep.snd V.1.hom ≫ k.hom.left :=
+        (isClosedImmersion_inclusion_of_isThickening B S hS hG).rep.snd W.obj.hom =
+      (isClosedImmersion_inclusion_of_isThickening B S hS hG).rep.snd V.obj.hom ≫ k.hom.left :=
   smallBaseChange_map_snd B S hS (IsThickening.inclusion B S hS hG)
     (isClosedImmersion_inclusion_of_isThickening B S hS hG).rep k
 
@@ -164,37 +164,37 @@ theorem thickeningChartBaseChange_faithful (hG : IsThickening B S hS X G) :
   map_injective {V W} k₁ k₂ e := by
     have hW := W.property.rep
     have hetale : AlgebraicGeometry.Etale ((BigFppfOver.toScheme B S hS).map
-        (hW.snd V.1.hom)) := W.property.property_snd V.1.hom
-    have hcond : ∀ k : V ⟶ W, yoneda.map k.hom.left ≫ W.1.hom =
-        yoneda.map (𝟙 V.1.left) ≫ V.1.hom := fun k ↦ by simp
+        (hW.snd V.obj.hom)) := W.property.property_snd V.obj.hom
+    have hcond : ∀ k : V ⟶ W, yoneda.map k.hom.left ≫ W.obj.hom =
+        yoneda.map (𝟙 V.obj.left) ≫ V.obj.hom := fun k ↦ by simp
     have hfst : ∀ k : V ⟶ W,
-        hW.lift' k.hom.left (𝟙 V.1.left) (hcond k) ≫ hW.fst' V.1.hom = k.hom.left :=
+        hW.lift' k.hom.left (𝟙 V.obj.left) (hcond k) ≫ hW.fst' V.obj.hom = k.hom.left :=
       fun k ↦ hW.lift'_fst _ _ _
     have hsnd : ∀ k : V ⟶ W,
-        hW.lift' k.hom.left (𝟙 V.1.left) (hcond k) ≫ hW.snd V.1.hom = 𝟙 V.1.left :=
+        hW.lift' k.hom.left (𝟙 V.obj.left) (hcond k) ≫ hW.snd V.obj.hom = 𝟙 V.obj.left :=
       fun k ↦ hW.lift'_snd _ _ _
-    have he : (isClosedImmersion_inclusion_of_isThickening B S hS hG).rep.snd V.1.hom ≫
+    have he : (isClosedImmersion_inclusion_of_isThickening B S hS hG).rep.snd V.obj.hom ≫
           k₁.hom.left =
-        (isClosedImmersion_inclusion_of_isThickening B S hS hG).rep.snd V.1.hom ≫
+        (isClosedImmersion_inclusion_of_isThickening B S hS hG).rep.snd V.obj.hom ≫
           k₂.hom.left := by
       rw [← thickeningChartBaseChange_map_snd B S hS hG k₁,
         ← thickeningChartBaseChange_map_snd B S hS hG k₂, e]
-    have hcomm : (isClosedImmersion_inclusion_of_isThickening B S hS hG).rep.snd V.1.hom ≫
-          hW.lift' k₁.hom.left (𝟙 V.1.left) (hcond k₁) =
-        (isClosedImmersion_inclusion_of_isThickening B S hS hG).rep.snd V.1.hom ≫
-          hW.lift' k₂.hom.left (𝟙 V.1.left) (hcond k₂) := by
+    have hcomm : (isClosedImmersion_inclusion_of_isThickening B S hS hG).rep.snd V.obj.hom ≫
+          hW.lift' k₁.hom.left (𝟙 V.obj.left) (hcond k₁) =
+        (isClosedImmersion_inclusion_of_isThickening B S hS hG).rep.snd V.obj.hom ≫
+          hW.lift' k₂.hom.left (𝟙 V.obj.left) (hcond k₂) := by
       refine hW.hom_ext' ?_ ?_
       · rw [Category.assoc, Category.assoc, hfst k₁, hfst k₂]
         exact he
       · rw [Category.assoc, Category.assoc, hsnd k₁, hsnd k₂]
-    have hsection : hW.lift' k₁.hom.left (𝟙 V.1.left) (hcond k₁) =
-        hW.lift' k₂.hom.left (𝟙 V.1.left) (hcond k₂) := by
+    have hsection : hW.lift' k₁.hom.left (𝟙 V.obj.left) (hcond k₁) =
+        hW.lift' k₂.hom.left (𝟙 V.obj.left) (hcond k₂) := by
       refine (BigFppfOver.toScheme B S hS).map_injective ?_
       refine Stacks.Etale.hom_ext_of_surjective
         ((BigFppfOver.toScheme B S hS).map
-          ((isClosedImmersion_inclusion_of_isThickening B S hS hG).rep.snd V.1.hom))
+          ((isClosedImmersion_inclusion_of_isThickening B S hS hG).rep.snd V.obj.hom))
         (surjective_projection_of_isThickening B S hS hG V).surj
-        ((BigFppfOver.toScheme B S hS).map (hW.snd V.1.hom)) _ _ ?_ ?_
+        ((BigFppfOver.toScheme B S hS).map (hW.snd V.obj.hom)) _ _ ?_ ?_
       · rw [← (BigFppfOver.toScheme B S hS).map_comp,
           ← (BigFppfOver.toScheme B S hS).map_comp, hsnd k₁, hsnd k₂]
       · rw [← (BigFppfOver.toScheme B S hS).map_comp,
@@ -202,7 +202,7 @@ theorem thickeningChartBaseChange_faithful (hG : IsThickening B S hS X G) :
         exact congrArg (fun t ↦ (BigFppfOver.toScheme B S hS).map t) hcomm
     refine ObjectProperty.hom_ext _ (CostructuredArrow.hom_ext _ _ ?_)
     rw [← hfst k₁, ← hfst k₂]
-    exact congrArg (fun t ↦ t ≫ hW.fst' V.1.hom) hsection
+    exact congrArg (fun t ↦ t ≫ hW.fst' V.obj.hom) hsection
 
 /-! ### The covering criterion -/
 
@@ -211,11 +211,11 @@ A sieve of an étale scheme chart `U` of `X` is covering for the small étale to
 exactly when the sieve it generates on the base change of `U` is covering for the small étale
 topology of the thickening `G ⊂ X`. -/
 theorem functorPushforward_mem_smallEtaleTopology_iff_of_isThickening
-    (hG : IsThickening B S hS X G) (U : SmallEtale B S hS X.1) (R : Sieve U) :
+    (hG : IsThickening B S hS X G) (U : SmallEtale B S hS X.obj) (R : Sieve U) :
     R.functorPushforward (thickeningChartBaseChange B S hS hG) ∈
-        SmallEtale.topology B S hS (IsThickening.space B S hS hG).1
+        SmallEtale.topology B S hS (IsThickening.space B S hS hG).obj
           ((thickeningChartBaseChange B S hS hG).obj U) ↔
-      R ∈ SmallEtale.topology B S hS X.1 U := by
+      R ∈ SmallEtale.topology B S hS X.obj U := by
   rw [SmallEtale.mem_topology_iff_exists_mem_range,
     SmallEtale.mem_topology_iff_exists_mem_range]
   constructor
@@ -223,15 +223,15 @@ theorem functorPushforward_mem_smallEtaleTopology_iff_of_isThickening
     obtain ⟨z, hz⟩ := (surjective_projection_of_isThickening B S hS hG U).surj u
     obtain ⟨W', m, ⟨V, g, k, hgR, hm⟩, w, hw⟩ := h z
     refine ⟨V, g, hgR, (BigFppfOver.toScheme B S hS).map (k.hom.left ≫
-      (isClosedImmersion_inclusion_of_isThickening B S hS hG).rep.snd V.1.hom) w, ?_⟩
+      (isClosedImmersion_inclusion_of_isThickening B S hS hG).rep.snd V.obj.hom) w, ?_⟩
     have hmleft : m.hom.left =
         k.hom.left ≫ ((thickeningChartBaseChange B S hS hG).map g).hom.left :=
       congrArg (fun t : W' ⟶ (thickeningChartBaseChange B S hS hG).obj U ↦ t.hom.left) hm
     have hmor : (k.hom.left ≫
-          (isClosedImmersion_inclusion_of_isThickening B S hS hG).rep.snd V.1.hom) ≫
+          (isClosedImmersion_inclusion_of_isThickening B S hS hG).rep.snd V.obj.hom) ≫
           g.hom.left =
         m.hom.left ≫
-          (isClosedImmersion_inclusion_of_isThickening B S hS hG).rep.snd U.1.hom := by
+          (isClosedImmersion_inclusion_of_isThickening B S hS hG).rep.snd U.obj.hom := by
       rw [hmleft]
       exact (Category.assoc _ _ _).trans
         ((congrArg (k.hom.left ≫ ·) (thickeningChartBaseChange_map_snd B S hS hG g).symm).trans
@@ -241,7 +241,7 @@ theorem functorPushforward_mem_smallEtaleTopology_iff_of_isThickening
     erw [Functor.map_comp, Scheme.Hom.comp_apply, hw, hz]
   · intro h z
     obtain ⟨V, g, hgR, v, hvz⟩ := h ((BigFppfOver.toScheme B S hS).map
-      ((isClosedImmersion_inclusion_of_isThickening B S hS hG).rep.snd U.1.hom) z)
+      ((isClosedImmersion_inclusion_of_isThickening B S hS hG).rep.snd U.obj.hom) z)
     obtain ⟨w, hw, -⟩ := Scheme.exists_preimage_of_isPullback
       (representablePullbackMap_isPullback_scheme B S hS (IsThickening.inclusion B S hS hG)
         (isClosedImmersion_inclusion_of_isThickening B S hS hG).rep g) z v hvz.symm
@@ -257,8 +257,8 @@ any thickening of it.** Base change of étale scheme charts along the inclusion 
 two small étale sites. -/
 theorem thickeningChartBaseChange_isDenseSubsite (hG : IsThickening B S hS X G) :
     (thickeningChartBaseChange B S hS hG).IsDenseSubsite
-      (SmallEtale.topology B S hS X.1)
-      (SmallEtale.topology B S hS (IsThickening.space B S hS hG).1) :=
+      (SmallEtale.topology B S hS X.obj)
+      (SmallEtale.topology B S hS (IsThickening.space B S hS hG).obj) :=
   let := smallBaseChange_isCoverDense_of_isClosedImmersion B S hS
     (IsThickening.inclusion B S hS hG)
     (isClosedImmersion_inclusion_of_isThickening B S hS hG)
@@ -273,8 +273,8 @@ theorem thickeningChartBaseChange_isDenseSubsite (hG : IsThickening B S hS X G) 
 a covering sieve of a base-changed chart pulls back to a covering sieve of the chart. -/
 instance thickeningChartBaseChange_isCocontinuous (hG : IsThickening B S hS X G) :
     (thickeningChartBaseChange B S hS hG).IsCocontinuous
-      (SmallEtale.topology B S hS X.1)
-      (SmallEtale.topology B S hS (IsThickening.space B S hS hG).1) :=
+      (SmallEtale.topology B S hS X.obj)
+      (SmallEtale.topology B S hS (IsThickening.space B S hS hG).obj) :=
   letI := thickeningChartBaseChange_isDenseSubsite B S hS hG
   inferInstance
 
@@ -283,11 +283,11 @@ instance thickeningChartBaseChange_isCocontinuous (hG : IsThickening B S hS X G)
 étale scheme charts: the equivalence of the comparison lemma for the dense subsite inclusion
 `AlgebraicGeometry.Space.thickeningChartBaseChange_isDenseSubsite`. -/
 noncomputable def smallEtaleSheafEquiv_of_isThickening (hG : IsThickening B S hS X G) :
-    Sheaf (SmallEtale.topology B S hS X.1) (Type (u + 1)) ≌
-      Sheaf (SmallEtale.topology B S hS (IsThickening.space B S hS hG).1) (Type (u + 1)) :=
+    Sheaf (SmallEtale.topology B S hS X.obj) (Type (u + 1)) ≌
+      Sheaf (SmallEtale.topology B S hS (IsThickening.space B S hS hG).obj) (Type (u + 1)) :=
   letI := thickeningChartBaseChange_isDenseSubsite B S hS hG
-  Functor.IsDenseSubsite.sheafEquiv (SmallEtale.topology B S hS X.1)
-    (SmallEtale.topology B S hS (IsThickening.space B S hS hG).1)
+  Functor.IsDenseSubsite.sheafEquiv (SmallEtale.topology B S hS X.obj)
+    (SmallEtale.topology B S hS (IsThickening.space B S hS hG).obj)
     (thickeningChartBaseChange B S hS hG) (Type (u + 1))
 
 /-- **The equivalence of the spaces-étale sheaf topoi of a thickening.** For a thickening
@@ -304,11 +304,11 @@ noncomputable def spacesEtaleSheafEquiv_of_isThickening (hG : IsThickening B S h
     Sheaf (SpacesEtale.topology B S hS X) (Type (u + 1)) ≌
       Sheaf (SpacesEtale.topology B S hS (IsThickening.space B S hS hG)) (Type (u + 1)) :=
   ((comparisonFunctor B S hS X).sheafPushforwardContinuous (Type (u + 1))
-        (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X)).asEquivalence.trans
+        (SmallEtale.topology B S hS X.obj) (SpacesEtale.topology B S hS X)).asEquivalence.trans
     ((smallEtaleSheafEquiv_of_isThickening B S hS hG).trans
       ((comparisonFunctor B S hS (IsThickening.space B S hS hG)).sheafPushforwardContinuous
           (Type (u + 1))
-          (SmallEtale.topology B S hS (IsThickening.space B S hS hG).1)
+          (SmallEtale.topology B S hS (IsThickening.space B S hS hG).obj)
           (SpacesEtale.topology B S hS
             (IsThickening.space B S hS hG))).asEquivalence.symm)
 

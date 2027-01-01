@@ -45,7 +45,6 @@ namespace AlgebraicGeometry.Space
 universe u
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance 2000] SheafOfModules.instAbelian
 attribute [local instance 3000] Abelian.toPreadditive
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -57,9 +56,9 @@ identifications of the faces of the cube (hypothesis `hc`), there is an object `
 with `F|_U ≅ A`, `F|_V ≅ B` and `Lp^* F ≅ E`. -/
 theorem exists_glue_derivedPullback_iso_of_eds
     {W W' : AlgebraicSpaces B S hS} {V V' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    {Uo : Subfunctor W.1} {Uo' : Subfunctor W'.1} {fV : V ⟶ W.1} {fV' : V' ⟶ W'.1}
-    (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
-    (hsq' : IsElementaryDistinguishedSquare B S hS W'.2 Uo' fV')
+    {Uo : Subfunctor W.obj} {Uo' : Subfunctor W'.obj} {fV : V ⟶ W.obj} {fV' : V' ⟶ W'.obj}
+    (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
+    (hsq' : IsElementaryDistinguishedSquare B S hS W'.property Uo' fV')
     (p : W' ⟶ W) (pU : edsOpen B S hS hsq' ⟶ edsOpen B S hS hsq)
     (pV : edsEtale B S hS hsq' ⟶ edsEtale B S hS hsq)
     (pP : edsInter B S hS hsq' ⟶ edsInter B S hS hsq)

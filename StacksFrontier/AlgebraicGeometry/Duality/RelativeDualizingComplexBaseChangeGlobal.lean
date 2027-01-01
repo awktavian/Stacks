@@ -159,7 +159,7 @@ theorem chartBaseChangeW_ι :
     chartBaseChangeW hpb D D' w hw (U := U) (V' := V') ≫ (restrictChart D hUV).ι =
       (restrictChartBaseChange D' (U := U) (V' := V')).ι ≫
         pullbackMapOfIsPullback (isPullback_chart hpb hUV hV'V) := by
-  show chartBaseChangeW hpb D D' w hw ≫ (D.restrict U.ι).ι ≫ (pullbackFactorIso _ _ _).hom =
+  change chartBaseChangeW hpb D D' w hw ≫ (D.restrict U.ι).ι ≫ (pullbackFactorIso _ _ _).hom =
     ((D'.restrict _).ι ≫ (pullbackFactorIso _ _ _).hom) ≫ _
   rw [restrictBaseChangeHom_ι_assoc, Category.assoc]
   congr 1
@@ -189,7 +189,7 @@ theorem isPostcompGenerator_chart (KU : DerivedCategory U.toScheme.Modules)
   have hKA := (hKU.reindex (f.resLE V U hUV) V.ι
     (Scheme.Hom.resLE_comp_ι f hUV).symm).isRelativeDualizingComplex_derivedSections
     (isAffineOpen_top U.toScheme) (isAffineOpen_top V.toScheme) le_top
-  have hqc := isQuasicoherentDerived_of_isPseudoCoherent U.toScheme KU hKU.1.1
+  have hqc := isQuasicoherentDerived_of_isPseudoCoherent U.toScheme KU hKU.isPerfectRelativeTo.1
   let e := (D.restrict U.ι).derivedPullbackProj_reindex_eq (f.resLE V U hUV) V.ι
     (Scheme.Hom.resLE_comp_ι f hUV).symm KU
   have hsq := isPullback_chart hpb (g' := g') (f' := f') hUV hV'V
@@ -223,11 +223,11 @@ theorem nonempty_diagonalExactSupport_chart (KU : DerivedCategory U.toScheme.Mod
   have hKA := (hKU.reindex (f.resLE V U hUV) V.ι
     (Scheme.Hom.resLE_comp_ι f hUV).symm).isRelativeDualizingComplex_derivedSections
     (isAffineOpen_top U.toScheme) (isAffineOpen_top V.toScheme) le_top
-  have hqc := isQuasicoherentDerived_of_isPseudoCoherent U.toScheme KU hKU.1.1
+  have hqc := isQuasicoherentDerived_of_isPseudoCoherent U.toScheme KU hKU.isPerfectRelativeTo.1
   have hpc' : RingedSpace.IsPseudoCoherent
       (X := (chartBaseChange (g' := g') (f' := f') (U := U) (V' := V')).toScheme.toRingedSpace)
       (baseChangeComplex (chartBaseChangeHom (g' := g') (f' := f') (U := U) (V' := V')) KU) :=
-    isPseudoCoherent_derivedPullback _ KU hKU.1.1
+    isPseudoCoherent_derivedPullback _ KU hKU.isPerfectRelativeTo.1
   have hqc' := isQuasicoherentDerived_of_isPseudoCoherent
     (chartBaseChange (g' := g') (f' := f') (U := U) (V' := V')).toScheme _ hpc'
   obtain ⟨e⟩ := nonempty_diagonalExactSupport_baseChange_iso

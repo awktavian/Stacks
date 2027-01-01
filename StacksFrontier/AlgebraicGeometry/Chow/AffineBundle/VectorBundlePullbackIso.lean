@@ -90,7 +90,7 @@ theorem flatPullbackChow_bijective_of_isIso (C : ChowSituation.{u}) {X Y : Schem
     rw [hrestrict]
     exact (chowGroupEquivOfIso C sY sX (inv f) hinv k).bijective
   have degree : ∀ (n : ℤ), k = n → ∀ (x : CycleGroup C sX k) (y : CycleGroup C sX n),
-      x.1 = y.1 → HEq (QuotientAddGroup.mk' (rationalEquivalences C sX k) x)
+      x.val = y.val → HEq (QuotientAddGroup.mk' (rationalEquivalences C sX k) x)
         (QuotientAddGroup.mk' (rationalEquivalences C sX n) y) := by
     intro n hn x y h
     cases hn

@@ -142,7 +142,8 @@ theorem isPullback_relativeMap {T T' : SchemesOver D.base} (h : T ⟶ T') :
 /-- `π_T` is locally quasi-finite. -/
 theorem isLocallyQuasiFinite_mapAt (T : SchemesOver D.base) :
     IsLocallyQuasiFinite B S hS (D.mapAt T).hom :=
-  IsLocallyQuasiFinite.of_isPullback B S hS (D.isPullback_mapAt T) D.X.2 D.Y.2 D.quasiFinite.1
+  IsLocallyQuasiFinite.of_isPullback B S hS (D.isPullback_mapAt
+      T) D.X.property D.Y.property D.quasiFinite.1
 
 /-- `Y_T ⟶ T` is separated. -/
 theorem isSeparated_targetProjection (T : SchemesOver D.base) :

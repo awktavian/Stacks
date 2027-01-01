@@ -68,7 +68,7 @@ hypothesis concludes the same thing without that antecedent, so it is obtained b
 it. In particular no part of the first half is needed here. -/
 public theorem hasIdealSheafH1VanishingOfAffinePower_of_forall_exists_isZero_h1_idealSheaf
     [IsProper f] {hdim : topologicalKrullDim X ≤ 1} {L : X.Modules}
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     (hvan : 0 < invertibleCurveDegree k f hdim L →
       ∀ {Z : Scheme.{u}} (i : Z ⟶ X), IsClosedImmersion i → ∃ n : ℕ, 1 ≤ n ∧
         IsZero (((moduleGlobalSections X).rightDerived 1).obj
@@ -92,7 +92,7 @@ holding the first half may use either statement, and the work the split statemen
 the bundled one is `AlgebraicGeometry.HasAffinePowerOfDegreePos`. -/
 public theorem forall_exists_isZero_h1_idealSheaf_iff_hasIdealSheafH1Vanishing [IsProper f]
     {hdim : topologicalKrullDim X ≤ 1} {L : X.Modules}
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     (h₁ : HasAffinePowerOfDegreePos k f hdim L) :
     (0 < invertibleCurveDegree k f hdim L →
       ∀ {Z : Scheme.{u}} (i : Z ⟶ X), IsClosedImmersion i → ∃ n : ℕ, 1 ≤ n ∧

@@ -50,6 +50,13 @@ The horizontality itself, for the cosimplicial base-change connections, is
 * [Stacks Project, Proposition 60.21.3, Tag 07LG](https://stacks.math.columbia.edu/tag/07LG)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+
 @[expose] public noncomputable section
 
 universe u v uA uI
@@ -215,7 +222,7 @@ theorem completedFormsDifferential_of_dpow (x : J) (n : ℕ) :
         completedFormsDifferential p A hJ (AdicCompletion.of (pAdicIdeal (A := B) p) B x) := by
   rw [completedFormsDifferential_of, completedFormsDifferential_of, ← map_smul]
   congr 1
-  show (exteriorPower.oneEquiv B (dividedPowerDifferentials (A := A) hJ)).symm
+  change (exteriorPower.oneEquiv B (dividedPowerDifferentials (A := A) hJ)).symm
       (dividedPowerDifferential (A := A) hJ (hJ.dpow (n + 1) x)) =
     hJ.dpow n x • (exteriorPower.oneEquiv B (dividedPowerDifferentials (A := A) hJ)).symm
       (dividedPowerDifferential (A := A) hJ x)
@@ -255,7 +262,9 @@ def completedFormsDPDerivation :
       (dividedPowerDifferentials (A := A) hJ)).symm
       ((dividedPowerDifferentialRelations (A := A) hJ).mkQ
         (KaehlerDifferential.D A B (algebraMap A B a)))) = 0
-    rw [Derivation.map_algebraMap, map_zero, map_zero, map_zero]
+    -- `LinearEquiv.map_zero`, not `map_zero`: instance search for the `ZeroHomClass` of
+    -- `Ω¹ ≃ₗ ⋀¹ Ω¹` wanders through the module structures of the exterior algebra and times out.
+    rw [Derivation.map_algebraMap, map_zero, LinearEquiv.map_zero, map_zero]
   map_dpow' n hn x hx := by
     obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_lt hn
     change completedFormsDifferential p A hJ

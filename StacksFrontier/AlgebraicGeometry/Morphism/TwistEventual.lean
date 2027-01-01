@@ -90,7 +90,9 @@ private theorem epi_restrictFunctor_map_of_epi_pullback_map {Y : Scheme.{u}} (f 
   have := h
   have e := Scheme.Modules.restrictFunctorIsoPullback f
   have h2 : Epi ((Scheme.Modules.restrictFunctor f).map φ ≫ e.hom.app N) := by
-    rw [e.hom.naturality φ]; infer_instance
+    rw [e.hom.naturality φ]
+    exact epi_comp' (inferInstance : Epi (e.app M).hom) h
+  have : IsIso (e.hom.app N) := (inferInstance : IsIso (e.app N).hom)
   exact (epi_comp_iff_of_isIso _ (e.hom.app N)).mp h2
 
 /-- **Surjectivity of a morphism of sheaves of modules is local on the scheme.** If every point of
@@ -162,7 +164,7 @@ private theorem relativeTwistChart_eq (n : ℤ) (U : S.affineOpens) :
     relativeTwistChart ψ n U =
       (chartSourceIso ψ n U).hom ≫
         (Scheme.Modules.pullback (chartDomainIso ψ U).inv).map
-          (twistMap (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1) n) ≫
+          (twistMap (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val) n) ≫
         (chartTargetIso ψ n U).inv :=
   rfl
 
@@ -183,7 +185,7 @@ sheaves of modules is local on the scheme, and over such a piece `θ_n` is the c
 that affine open conjugated by two isomorphisms. -/
 public theorem epi_relativeTwistMap_of_forall_chart (n : ℤ)
     (h : ∀ U : S.affineOpens,
-      Epi (twistMap (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1) n)) :
+      Epi (twistMap (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val) n)) :
     Epi (relativeTwistMap ψ n) := by
   refine epi_of_epi_pullback_locally (relativeTwistMap ψ n) fun x => ?_
   obtain ⟨U, hU⟩ := exists_mem_range_pieceIncl ψ x
@@ -197,7 +199,7 @@ public theorem epi_relativeTwistMap_of_forall_chart (n : ℤ)
 07ZG. -/
 public theorem isIso_relativeTwistMap_of_forall_chart (n : ℤ)
     (h : ∀ U : S.affineOpens,
-      IsIso (twistMap (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1) n)) :
+      IsIso (twistMap (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val) n)) :
     IsIso (relativeTwistMap ψ n) := by
   refine isIso_of_isIso_pullback_locally (relativeTwistMap ψ n) fun x => ?_
   obtain ⟨U, hU⟩ := exists_mem_range_pieceIncl ψ x
@@ -224,7 +226,7 @@ public theorem epi_relativeTwistMap_of_eventually_epi
     (hψ : ∀ᶠ d : ℕ in atTop, Epi (ψ.app (d : ℤ))) (n : ℤ) :
     Epi (relativeTwistMap ψ n) :=
   epi_relativeTwistMap_of_forall_chart ψ n fun U => by
-    have h := epi_chart_twistMap_of_eventually_epi ψ hψ U.2 n
+    have h := epi_chart_twistMap_of_eventually_epi ψ hψ U.property n
     rwa [projMapData_twistMap] at h
 
 /-- **Stacks Project, Tag 07ZJ.** *Assertion (3): the maps on twists are isomorphisms.*
@@ -238,7 +240,7 @@ public theorem isIso_relativeTwistMap_of_eventually_isIso
     (hψ : ∀ᶠ d : ℕ in atTop, IsIso (ψ.app (d : ℤ))) (n : ℤ) :
     IsIso (relativeTwistMap ψ n) :=
   isIso_relativeTwistMap_of_forall_chart ψ n fun U => by
-    have h := isIso_chart_twistMap_of_eventually_isIso ψ hψ U.1 n
+    have h := isIso_chart_twistMap_of_eventually_isIso ψ hψ U.val n
     rwa [projMapData_twistMap] at h
 
 /-- **Stacks Project, Tag 07ZK.** *Assertion (3): the maps on twists are isomorphisms.*
@@ -254,7 +256,7 @@ public theorem isIso_relativeTwistMap_of_generatedInDegreeOne
     (hgen : ∀ U : S.Opens, IsAffineOpen U → A.IsGeneratedInDegreeOneAt U) (n : ℤ) :
     IsIso (relativeTwistMap ψ n) :=
   isIso_relativeTwistMap_of_forall_chart ψ n fun U => by
-    have h := isIso_chart_twistMap_of_generatedInDegreeOne ψ hψ hgen U.2 n
+    have h := isIso_chart_twistMap_of_generatedInDegreeOne ψ hψ hgen U.property n
     rwa [projMapData_twistMap] at h
 
 end Stacks.AlgebraicGeometry.Tag07ZGTwist

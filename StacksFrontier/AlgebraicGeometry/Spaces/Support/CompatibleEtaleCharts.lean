@@ -54,7 +54,7 @@ theorem exists_compatible_etale_charts
     ∃ (U V U' V' : BigFppfOver B S hS)
       (p : U ⟶ V) (q : V' ⟶ V)
       (pU : U' ⟶ U) (pV' : U' ⟶ V')
-      (v : yoneda.obj V ⟶ Y.1)
+      (v : yoneda.obj V ⟶ Y.obj)
       (a : yoneda.obj U ⟶ pullback v f.hom)
       (b : yoneda.obj V' ⟶ pullback v g.hom)
       (c : yoneda.obj U' ⟶ pullback f.hom g.hom),
@@ -133,8 +133,8 @@ theorem exists_compatible_etale_charts
   have hBMap : yoneda.map pV' ≫ b ≫ pullback.fst v g.hom =
       yoneda.map pV' ≫ yoneda.map q := by
     simpa [Category.assoc] using congrArg (fun z => yoneda.map pV' ≫ z) hbq
-  let x : yoneda.obj U' ⟶ X.1 := yoneda.map pU ≫ a ≫ pullback.snd v f.hom
-  let y' : yoneda.obj U' ⟶ Y'.1 := yoneda.map pV' ≫ b ≫ pullback.snd v g.hom
+  let x : yoneda.obj U' ⟶ X.obj := yoneda.map pU ≫ a ≫ pullback.snd v f.hom
+  let y' : yoneda.obj U' ⟶ Y'.obj := yoneda.map pV' ≫ b ≫ pullback.snd v g.hom
   have hxy : x ≫ f.hom = y' ≫ g.hom := by
     calc
       x ≫ f.hom = yoneda.map pU ≫ a ≫ pullback.snd v f.hom ≫ f.hom := rfl
@@ -151,9 +151,9 @@ theorem exists_compatible_etale_charts
       _ = y' ≫ g.hom := rfl
   let c := pullback.lift x y' hxy
   have hCeqX : c ≫ pullback.fst f.hom g.hom = x := by
-    simpa [c] using pullback.lift_fst x y' hxy
+    simp [c]
   have hCeqY : c ≫ pullback.snd f.hom g.hom = y' := by
-    simpa [c] using pullback.lift_snd x y' hxy
+    simp [c]
   let d := b ≫ pullback.snd v g.hom
   let W := pullback (pullback.snd f.hom g.hom) d
   have hYonPB : IsPullback (yoneda.map pV') (yoneda.map pU) (yoneda.map q) (yoneda.map p) :=

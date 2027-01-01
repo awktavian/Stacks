@@ -57,29 +57,29 @@ variable {I : Type v} {X : AlgebraicSpaces B S hS} (Yi : I → AlgebraicSpaces B
 
 /-- An isomorphism of modules, read on sections over a chart: it undoes its inverse. -/
 theorem iso_val_app_inv_hom {A : AlgebraicSpaces B S hS}
-    {M N : Modules.{u, u} B S hS A.1 A.2} (e : M ≅ N) (U : SmallEtale B S hS A.1)
+    {M N : Modules.{u, u} B S hS A.obj A.property} (e : M ≅ N) (U : SmallEtale B S hS A.obj)
     (x : N.val.obj (.op U)) :
     e.hom.val.app (.op U) (e.inv.val.app (.op U) x) = x :=
   CategoryTheory.congr_fun (congrArg (fun t : N ⟶ N => t.val.app (.op U)) e.inv_hom_id) x
 
 /-- An isomorphism of modules, read on sections over a chart: its inverse undoes it. -/
 theorem iso_val_app_hom_inv {A : AlgebraicSpaces B S hS}
-    {M N : Modules.{u, u} B S hS A.1 A.2} (e : M ≅ N) (U : SmallEtale B S hS A.1)
+    {M N : Modules.{u, u} B S hS A.obj A.property} (e : M ≅ N) (U : SmallEtale B S hS A.obj)
     (x : M.val.obj (.op U)) :
     e.inv.val.app (.op U) (e.hom.val.app (.op U) x) = x :=
   CategoryTheory.congr_fun (congrArg (fun t : M ⟶ M => t.val.app (.op U)) e.hom_inv_id) x
 
 /-- Two morphisms of modules which agree on every chart are equal. -/
 theorem hom_ext_of_val_app {A : AlgebraicSpaces B S hS}
-    {M N : Modules.{u, u} B S hS A.1 A.2} {φ ψ : M ⟶ N}
-    (h : ∀ U : SmallEtale B S hS A.1, φ.val.app (.op U) = ψ.val.app (.op U)) : φ = ψ :=
+    {M N : Modules.{u, u} B S hS A.obj A.property} {φ ψ : M ⟶ N}
+    (h : ∀ U : SmallEtale B S hS A.obj, φ.val.app (.op U) = ψ.val.app (.op U)) : φ = ψ :=
   SheafOfModules.hom_ext (PresheafOfModules.hom_ext fun Uop => h Uop.unop)
 
 /-- The reading of sections of Stacks 03LW is injective: it has the two-sided inverse
 `AlgebraicGeometry.Space.QuasiCoherentDescent.etaleSectInv`. -/
 theorem etaleSect_injective {A C : AlgebraicSpaces B S hS} (g : A ⟶ C)
-    (hg : IsEtale B S hS g.hom) (M : Modules.{u, u} B S hS C.1 C.2)
-    (U : SmallEtale B S hS A.1)
+    (hg : IsEtale B S hS g.hom) (M : Modules.{u, u} B S hS C.obj C.property)
+    (U : SmallEtale B S hS A.obj)
     {m m' : ((modulePullback B S hS g).obj M).val.obj (.op U)}
     (h : etaleSect B S hS g hg M U m = etaleSect B S hS g hg M U m') : m = m' :=
   ((etaleSectInv_etaleSect B S hS g hg M U m).symm.trans
@@ -91,10 +91,10 @@ theorem etaleSect_injective {A C : AlgebraicSpaces B S hS} (g : A ⟶ C)
 /-- Restriction of sections along a morphism of charts whose underlying morphism of the big fppf
 site is an identity is the transport along an equality of those charts. -/
 theorem val_map_eq_eqToHom_of_hom_left_id {A : AlgebraicSpaces B S hS}
-    (N : Modules.{u, u} B S hS A.1 A.2) {U V : SmallEtale B S hS A.1} (E : U = V)
-    (k : V ⟶ U) (hk : HEq k.hom.left (𝟙 U.1.left)) (t : N.val.obj (.op U)) :
+    (N : Modules.{u, u} B S hS A.obj A.property) {U V : SmallEtale B S hS A.obj} (E : U = V)
+    (k : V ⟶ U) (hk : HEq k.hom.left (𝟙 U.obj.left)) (t : N.val.obj (.op U)) :
     N.val.map k.op t =
-      eqToHom (congrArg (fun W : SmallEtale B S hS A.1 => N.val.presheaf.obj (.op W)) E) t := by
+      eqToHom (congrArg (fun W : SmallEtale B S hS A.obj => N.val.presheaf.obj (.op W)) E) t := by
   subst E
   obtain rfl : k = 𝟙 U := ObjectProperty.hom_ext _ (CostructuredArrow.hom_ext _ _ (eq_of_heq hk))
   simp only [eqToHom_refl, op_id]
@@ -107,12 +107,12 @@ isomorphism of a module `G` with the inverse image of `M` obtained from an isomo
 the étale restriction of `M` with `G` through the comparison of Stacks 03LW, then reading a
 section of `G` carried by `θ₀` is applying the inverse of `τ₀` to it. -/
 theorem etaleSect_theta_val_app {A C : AlgebraicSpaces B S hS} (g : A ⟶ C)
-    (hg : IsEtale B S hS g.hom) (M : Modules.{u, u} B S hS C.1 C.2)
-    (G : Modules.{u, u} B S hS A.1 A.2)
+    (hg : IsEtale B S hS g.hom) (M : Modules.{u, u} B S hS C.obj C.property)
+    (G : Modules.{u, u} B S hS A.obj A.property)
     (τ₀ : (etaleModulePullback.{u, u} B S hS g hg).obj M ≅ G)
     (θ₀ : G ≅ (modulePullback B S hS g).obj M)
     (hθ₀ : θ₀.hom = τ₀.inv ≫ ((modulePullbackIsoEtaleModulePullback B S hS g hg).app M).inv)
-    (U : SmallEtale B S hS A.1) (s : G.val.obj (.op U)) :
+    (U : SmallEtale B S hS A.obj) (s : G.val.obj (.op U)) :
     etaleSect B S hS g hg M U (θ₀.hom.val.app (.op U) s) = τ₀.inv.val.app (.op U) s := by
   have h1 : θ₀.hom.val.app (.op U) s =
       ((modulePullbackIsoEtaleModulePullback B S hS g hg).inv.app M).val.app (.op U)
@@ -127,11 +127,11 @@ over a chart and then over the composite chart, is reading it over the chart and
 inverse of `τ₀`. -/
 theorem etaleSect_etaleSect_map_theta {A C P : AlgebraicSpaces B S hS} (b : P ⟶ A)
     (hb : IsEtale B S hS b.hom) (g : A ⟶ C) (hg : IsEtale B S hS g.hom)
-    (M : Modules.{u, u} B S hS C.1 C.2) (G : Modules.{u, u} B S hS A.1 A.2)
+    (M : Modules.{u, u} B S hS C.obj C.property) (G : Modules.{u, u} B S hS A.obj A.property)
     (τ₀ : (etaleModulePullback.{u, u} B S hS g hg).obj M ≅ G)
     (θ₀ : G ≅ (modulePullback B S hS g).obj M)
     (hθ₀ : θ₀.hom = τ₀.inv ≫ ((modulePullbackIsoEtaleModulePullback B S hS g hg).app M).inv)
-    (Z : SmallEtale B S hS P.1) (x : ((modulePullback B S hS b).obj G).val.obj (.op Z)) :
+    (Z : SmallEtale B S hS P.obj) (x : ((modulePullback B S hS b).obj G).val.obj (.op Z)) :
     etaleSect B S hS g hg M ((smallEtalePostcomp B S hS b hb).obj Z)
         (etaleSect B S hS b hb ((modulePullback B S hS g).obj M) Z
           (((modulePullback B S hS b).map θ₀.hom).val.app (.op Z) x)) =
@@ -149,12 +149,12 @@ canonical comparison of Stacks 04W5 and read over the chart of `X` induced by th
 projection, is the reading through `τ i` restricted along the connecting morphism
 `AlgebraicGeometry.Space.QuasiCoherentDescent.pairChartConnect` of the chart. -/
 theorem canonicalComparison_map_theta_reading
-    (D : DescentDatum B S hS Yi f) (M : Modules.{u, u} B S hS X.1 X.2)
+    (D : DescentDatum B S hS Yi f) (M : Modules.{u, u} B S hS X.obj X.property)
     (τ : ∀ i, (etaleModulePullback.{u, u} B S hS (f i) (hf i)).obj M ≅ D.F i)
     (θ : ∀ i, D.F i ≅ (modulePullback B S hS (f i)).obj M)
     (hθ : ∀ i, (θ i).hom = (τ i).inv ≫
       ((modulePullbackIsoEtaleModulePullback B S hS (f i) (hf i)).app M).inv)
-    (i j : I) (Z : SmallEtale B S hS (pair B S hS Yi f i j).1)
+    (i j : I) (Z : SmallEtale B S hS (pair B S hS Yi f i j).obj)
     (m : ((modulePullback B S hS (pairFst B S hS Yi f i j)).obj (D.F i)).val.obj (.op Z)) :
     etaleSect B S hS (f j) (hf j) M
         ((smallEtalePostcomp B S hS (pairSnd B S hS Yi f i j)
@@ -197,12 +197,12 @@ theorem canonicalComparison_map_theta_reading
 /-- The pairwise condition of the identification, read on sections over a chart of the pairwise
 fibre product. -/
 theorem transition_naturality_val_app_of_pairReading
-    (D : DescentDatum B S hS Yi f) (M : Modules.{u, u} B S hS X.1 X.2)
+    (D : DescentDatum B S hS Yi f) (M : Modules.{u, u} B S hS X.obj X.property)
     (τ : ∀ i, (etaleModulePullback.{u, u} B S hS (f i) (hf i)).obj M ≅ D.F i)
     (θ : ∀ i, D.F i ≅ (modulePullback B S hS (f i)).obj M)
     (hθ : ∀ i, (θ i).hom = (τ i).inv ≫
       ((modulePullbackIsoEtaleModulePullback B S hS (f i) (hf i)).app M).inv)
-    (hT : ∀ (i j : I) (Z : SmallEtale B S hS (pair B S hS Yi f i j).1)
+    (hT : ∀ (i j : I) (Z : SmallEtale B S hS (pair B S hS Yi f i j).obj)
         (σ : M.val.obj (.op ((smallEtalePostcomp B S hS (f i) (hf i)).obj
           ((smallEtalePostcomp B S hS (pairFst B S hS Yi f i j)
             (isEtale_pairFst B S hS Yi f hf i j)).obj Z)))),
@@ -218,7 +218,7 @@ theorem transition_naturality_val_app_of_pairReading
               ((τ i).hom.val.app
                 (.op ((smallEtalePostcomp B S hS (pairFst B S hS Yi f i j)
                   (isEtale_pairFst B S hS Yi f hf i j)).obj Z)) σ))))
-    (i j : I) (Z : SmallEtale B S hS (pair B S hS Yi f i j).1)
+    (i j : I) (Z : SmallEtale B S hS (pair B S hS Yi f i j).obj)
     (m : ((modulePullback B S hS (pairFst B S hS Yi f i j)).obj (D.F i)).val.obj (.op Z)) :
     (canonicalComparison (pairFst B S hS Yi f i j) (pairSnd B S hS Yi f i j) (f i) (f j)
           (pair_condition B S hS Yi f i j) M).hom.val.app (.op Z)
@@ -246,12 +246,12 @@ theorem transition_naturality_val_app_of_pairReading
 /-- The pairwise condition of the identification, read as an equality of maps of the sections
 over a chart of the pairwise fibre product. -/
 theorem transition_naturality_val_of_pairReading
-    (D : DescentDatum B S hS Yi f) (M : Modules.{u, u} B S hS X.1 X.2)
+    (D : DescentDatum B S hS Yi f) (M : Modules.{u, u} B S hS X.obj X.property)
     (τ : ∀ i, (etaleModulePullback.{u, u} B S hS (f i) (hf i)).obj M ≅ D.F i)
     (θ : ∀ i, D.F i ≅ (modulePullback B S hS (f i)).obj M)
     (hθ : ∀ i, (θ i).hom = (τ i).inv ≫
       ((modulePullbackIsoEtaleModulePullback B S hS (f i) (hf i)).app M).inv)
-    (hT : ∀ (i j : I) (Z : SmallEtale B S hS (pair B S hS Yi f i j).1)
+    (hT : ∀ (i j : I) (Z : SmallEtale B S hS (pair B S hS Yi f i j).obj)
         (σ : M.val.obj (.op ((smallEtalePostcomp B S hS (f i) (hf i)).obj
           ((smallEtalePostcomp B S hS (pairFst B S hS Yi f i j)
             (isEtale_pairFst B S hS Yi f hf i j)).obj Z)))),
@@ -267,7 +267,7 @@ theorem transition_naturality_val_of_pairReading
               ((τ i).hom.val.app
                 (.op ((smallEtalePostcomp B S hS (pairFst B S hS Yi f i j)
                   (isEtale_pairFst B S hS Yi f hf i j)).obj Z)) σ))))
-    (i j : I) (Z : SmallEtale B S hS (pair B S hS Yi f i j).1) :
+    (i j : I) (Z : SmallEtale B S hS (pair B S hS Yi f i j).obj) :
     ((modulePullback B S hS (pairFst B S hS Yi f i j)).map (θ i).hom ≫
           (canonicalComparison (pairFst B S hS Yi f i j) (pairSnd B S hS Yi f i j) (f i) (f j)
             (pair_condition B S hS Yi f i j) M).hom).val.app (.op Z) =
@@ -296,12 +296,12 @@ section of `M` along the connecting morphism
 reading it through `τ j` is reading it through `τ i` and transporting it by the pairwise
 isomorphism of `D`.  This is the equation that makes `θ` a morphism of descent data. -/
 theorem transition_naturality_of_pairReading
-    (D : DescentDatum B S hS Yi f) (M : Modules.{u, u} B S hS X.1 X.2)
+    (D : DescentDatum B S hS Yi f) (M : Modules.{u, u} B S hS X.obj X.property)
     (τ : ∀ i, (etaleModulePullback.{u, u} B S hS (f i) (hf i)).obj M ≅ D.F i)
     (θ : ∀ i, D.F i ≅ (modulePullback B S hS (f i)).obj M)
     (hθ : ∀ i, (θ i).hom = (τ i).inv ≫
       ((modulePullbackIsoEtaleModulePullback B S hS (f i) (hf i)).app M).inv)
-    (hT : ∀ (i j : I) (Z : SmallEtale B S hS (pair B S hS Yi f i j).1)
+    (hT : ∀ (i j : I) (Z : SmallEtale B S hS (pair B S hS Yi f i j).obj)
         (σ : M.val.obj (.op ((smallEtalePostcomp B S hS (f i) (hf i)).obj
           ((smallEtalePostcomp B S hS (pairFst B S hS Yi f i j)
             (isEtale_pairFst B S hS Yi f hf i j)).obj Z)))),

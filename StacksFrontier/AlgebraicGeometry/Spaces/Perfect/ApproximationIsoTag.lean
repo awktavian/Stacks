@@ -30,6 +30,13 @@ Each assertion is spelled exactly as the declaration proving it states it:
 * [Stacks Project, Tag 08HJ](https://stacks.math.columbia.edu/tag/08HJ)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -37,8 +44,6 @@ open CategoryTheory CategoryTheory.Limits
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 attribute [local instance 10000] HasDerivedCategory.standard smallEtaleRingedSite_hasSheafify
   smallEtaleRingedSite_wEqualsLocallyBijective smallEtaleRingedSite_hasSheafify_over
@@ -68,8 +73,8 @@ theorem approximationHolds_and_approximationByPerfectComplexes_of_isAffineSpace
               ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O))).obj
             ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS F hF) i).obj E.obj)) ⊆ Z) →
       ∀ (V : Fin r → {G : Subfunctor F // IsOpenSubspace B S hS G}),
-      (∀ k, IsAffineSpace B S hS (V k).1.toFunctor) →
-      ⋃ k, Set.range (pointsMap B S hS (V k).1.toFunctor (V k).1.ι) = Zᶜ →
+      (∀ k, IsAffineSpace B S hS (V k).val.toFunctor) →
+      ⋃ k, Set.range (pointsMap B S hS (V k).val.toFunctor (V k).val.ι) = Zᶜ →
       ApproximationHolds B S hS F hF Z E m) ∧
     ApproximationByPerfectComplexes.{u, u} B S hS F hF :=
   ⟨approximationHolds_of_isAffineSpace B S hS F hF hXa,

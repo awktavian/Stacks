@@ -107,7 +107,7 @@ public theorem ringKrullDim_stalk_eq_one_or_two {X : Scheme.{u}}
     refine genericPoint_notMem_supportSet
       (Scheme.IdealSheafData.vanishingIdeal (⟨{x}, hx⟩ : Closeds X))
       (vanishingIdeal_singleton_ne_bot hX.topologicalKrullDim_eq x hx) ?_
-    show genericPoint X ∈
+    change genericPoint X ∈
       ((Scheme.IdealSheafData.vanishingIdeal (⟨{x}, hx⟩ : Closeds X)).support : Set X)
     rw [Scheme.IdealSheafData.coe_support_vanishingIdeal]
     simpa using hxη.symm
@@ -229,7 +229,7 @@ public theorem birationalOver_blowUpToBase_of_isIntegral {S W : Scheme.{u}}
   have hUne : ((blowUpToBase M ⁻¹ᵁ V : (blowUp M).Opens) : Set (blowUp M)).Nonempty := by
     obtain ⟨v, hv⟩ := hVne
     obtain ⟨z, -⟩ := (asIso (blowUpToBase M ∣_ V)).hom.surjective ⟨v, hv⟩
-    exact ⟨z.1, z.2⟩
+    exact ⟨z.val, z.property⟩
   refine (birationalOver_iff_exists_nonempty_open_iso (blowUpToBase M ≫ sW) sW).mpr
     ⟨blowUpToBase M ⁻¹ᵁ V, V, hUne, hVne, asIso (blowUpToBase M ∣_ V), ?_⟩
   simp only [asIso_hom]
@@ -294,9 +294,9 @@ public theorem exists_factorsAsPointBlowups_of_birationalOver_of_dim_two
   have hYint := hY.isIntegral
   have hXnoetherian := hX.isNoetherian
   set pIso := hbirational.partialIso (X ↘ S) (Y ↘ S)
-  have hpmOver : pIso.toPartialMap.IsOver S := by
+  have hpmOver : pIso.toPartialMap.IsOver (X ↘ S) (Y ↘ S) := by
     refine ⟨?_⟩
-    show (pIso.iso.hom ≫ pIso.target.ι) ≫ (Y ↘ S) = pIso.source.ι ≫ (X ↘ S)
+    change (pIso.iso.hom ≫ pIso.target.ι) ≫ (Y ↘ S) = pIso.source.ι ≫ (X ↘ S)
     rw [Category.assoc]
     exact hbirational.partialIso_isOver (X ↘ S) (Y ↘ S)
   obtain ⟨Z, p, q, hchain, hqS, hagree⟩ :=

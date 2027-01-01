@@ -46,13 +46,15 @@ universe u v w
 namespace Stacks.EtaleCohomology
 
 variable {X : Scheme.{u}}
-  [HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+  [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X;
+    HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
 
 /-- Statement (2) of the list of Situation 0A52: the étale cohomology `H^q_étale(X, F)` vanishes
 for every `q > 1` if `X` is affine. -/
 @[stacks 0A54 "item (2) of 0A52: H^q(X, F) = 0 for q > 1 if X is affine"]
 def IsAffineVanishingAboveDegreeOne
     (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) : Prop :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
   IsAffine X → ∀ q : ℕ, 1 < q → Subsingleton (Sheaf.H.{w} F q)
 
 /-- Statement (2) of Situation 0A52 applied: on an affine scheme the étale cohomology of `F`
@@ -60,6 +62,7 @@ vanishes above degree one. -/
 theorem IsAffineVanishingAboveDegreeOne.subsingleton
     {F : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}}
     (h : IsAffineVanishingAboveDegreeOne.{u, v, w} F) [IsAffine X] {q : ℕ} (hq : 1 < q) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
     Subsingleton (Sheaf.H.{w} F q) :=
   h ‹IsAffine X› q hq
 
@@ -67,7 +70,8 @@ theorem IsAffineVanishingAboveDegreeOne.subsingleton
 `X`, gives statement (2) of Situation 0A52. -/
 theorem isAffineVanishingAboveDegreeOne_of_subsingleton
     (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})
-    (h : ∀ q : ℕ, 1 < q → Subsingleton (Sheaf.H.{w} F q)) :
+    (h : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+      ∀ q : ℕ, 1 < q → Subsingleton (Sheaf.H.{w} F q)) :
     IsAffineVanishingAboveDegreeOne.{u, v, w} F :=
   fun _ ↦ h
 

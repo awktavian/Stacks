@@ -107,7 +107,7 @@ private theorem exists_etale_disjoint_open_decomposition {X S : Scheme.{u}} (f :
     obtain ⟨i, z, hz⟩ := hjoint (e.hom.base x)
     exact ⟨W (φ (φ.symm i)), ⟨φ.symm i, rfl⟩, by rw [φ.apply_symm_apply, hpre]; exact ⟨z, hz⟩⟩
   · intro a b hab
-    show Disjoint (W (φ a)) (W (φ b))
+    change Disjoint (W (φ a)) (W (φ b))
     rw [disjoint_iff, hpre, hpre, ← Scheme.Hom.preimage_inf,
       disjoint_iff.mp (disjoint_opensRange_sigmaι (fun _ : ι ↦ U) (φ a) (φ b)
         (fun hc => hab (φ.injective hc))), Scheme.Hom.preimage_bot]
@@ -116,7 +116,7 @@ private theorem exists_etale_disjoint_open_decomposition {X S : Scheme.{u}} (f :
     have hsnd : (Sigma.ι (fun _ : ι ↦ U) (φ j) ≫ e.inv) ≫ pullback.snd f g = 𝟙 U := by
       rw [show pullback.snd f g = e.hom ≫ Sigma.desc fun _ : ι ↦ 𝟙 U from he.symm]
       simp
-    show IsIso ((W (φ j)).ι ≫ pullback.snd f g)
+    change IsIso ((W (φ j)).ι ≫ pullback.snd f g)
     rw [← @Scheme.Hom.isoOpensRange_inv_comp _ _ _ hoj, Category.assoc, hsnd, Category.comp_id]
     infer_instance
 
@@ -144,7 +144,7 @@ private theorem singleton_surjective_flat_lfp
     ∀ _ : PUnit.{u + 2}, Flat (B.inclusion.map (Over.mkIdTerminal.from V).left) ∧
       LocallyOfFinitePresentation (B.inclusion.map (Over.mkIdTerminal.from V).left) := by
   refine ⟨fun s => ?_, fun _ => ?_⟩
-  · obtain ⟨v, hv⟩ := (inferInstance : Surjective (B.inclusion.map V.hom)).1 s
+  · obtain ⟨v, hv⟩ := (inferInstance : Surjective (B.inclusion.map V.hom)).surj s
     exact ⟨PUnit.unit, v, by simpa only [Over.mkIdTerminal_from_left, Over.mk_left] using hv⟩
   · simpa only [Over.mkIdTerminal_from_left] using
       (show Flat (B.inclusion.map V.hom) ∧
@@ -172,7 +172,7 @@ private theorem schemeSpaceMap_isFlat
     {U V : AlgebraicGeometry.BigFppfOver B S hS} (g : U ⟶ V)
     (hg : Flat ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).map g)) :
     AlgebraicGeometry.Space.IsFlat B S hS (AlgebraicGeometry.schemeSpaceMap g).hom := by
-  show AlgebraicGeometry.Space.HoldsOnEveryEtaleChart B S hS (@Flat) (yoneda.map g)
+  change AlgebraicGeometry.Space.HoldsOnEveryEtaleChart B S hS (@Flat) (yoneda.map g)
   rw [AlgebraicGeometry.Space.holdsOnEveryEtaleChart_iff_representable
     B S hS (@Flat) AlgebraicGeometry.Flat.isEtaleLocalOnSourceAndTarget]
   let eU := yoneda.preimage (yoneda.obj U).reprW.hom
@@ -260,7 +260,7 @@ private theorem schemeFppfCover_isFpqcCovering
     let K := F.toPreZeroHypercover
     have hK := (Scheme.presieve₀_mem_precoverage_iff K).mp F.mem₀
     have hsize (i : K.I₀) : (K.X i).size < B.cutoff := by
-      show (pullback (G.map (E.f i)) GA).size < B.cutoff
+      change (pullback (G.map (E.f i)) GA).size < B.cutoff
       exact Scheme.size_pullback_lt _ _ (E.X i).left.property Aover.left.property
     have hpoints (x : (G.obj ((AlgebraicGeometry.BigAffineFppf.inclusion B S hS).obj A))) :
         ∃ i : K.I₀, ∃ y : K.X i, K.f i y = x := by
@@ -296,7 +296,7 @@ private theorem schemeFppfCover_isFpqcCovering
     have hcover : ∀ x, x ∈ Set.range (qmap x) := by
       intro x
       refine ⟨⟨y x, hmem x⟩, ?_⟩
-      show (K.f (i x)) ((W x).ι ⟨y x, hmem x⟩) = x
+      change (K.f (i x)) ((W x).ι ⟨y x, hmem x⟩) = x
       rw [Scheme.Opens.ι_apply]
       exact hy x
     obtain ⟨s, hs⟩ := isCompact_univ.elim_finite_subcover
@@ -313,11 +313,11 @@ private theorem schemeFppfCover_isFpqcCovering
     let pV (k : K.I₀) : P k ⟶ E.X k := by
       refine Over.homMk (f := ⟨pullback.fst (G.map (E.f k)) GA⟩) ?_
       apply B.inclusion.map_injective
-      show pullback.fst (G.map (E.f k)) GA ≫
+      change pullback.fst (G.map (E.f k)) GA ≫
           B.inclusion.map (Over.hom (E.X k)) =
         pullback.snd (G.map (E.f k)) GA ≫ B.inclusion.map (Over.hom Aover)
       rw [← (E.f k).w, ← g.w]
-      show pullback.fst (G.map (E.f k)) GA ≫ G.map (E.f k) ≫
+      change pullback.fst (G.map (E.f k)) GA ≫ G.map (E.f k) ≫
           B.inclusion.map (Over.hom V) =
         pullback.snd (G.map (E.f k)) GA ≫ G.map g ≫
           B.inclusion.map (Over.hom V)
@@ -325,9 +325,10 @@ private theorem schemeFppfCover_isFpqcCovering
       rfl
     let U : PreZeroHypercover.{u + 1} A := {
       I₀ := J
-      X := fun x => affineOpenOver B S hS (P (i x.down.1)) (W x.down.1) (hW x.down.1)
+      X := fun x => affineOpenOver B S hS (P (i x.down.val)) (W x.down.val) (hW x.down.val)
       f := fun x => ObjectProperty.homMk
-        (affineOpenOverMap B S hS (P (i x.down.1)) (W x.down.1) (hW x.down.1) ≫ pA (i x.down.1)) }
+        (affineOpenOverMap B S hS (P (i x.down.val)) (W x.down.val) (hW x.down.val) ≫
+            pA (i x.down.val)) }
     let : Fintype J₀ := Fintype.ofFinset s (by intro x; rfl)
     let : Fintype J := inferInstance
     refine ⟨U, ?_, ?_, ?_⟩
@@ -344,48 +345,48 @@ private theorem schemeFppfCover_isFpqcCovering
         rcases hxrange with ⟨y, hy⟩
         refine ⟨ULift.up ⟨x, hxS⟩, ?_⟩
         refine ⟨y, ?_⟩
-        show K.f (i x) ((W x).ι y) = z
+        change K.f (i x) ((W x).ι y) = z
         exact hy
       · intro x
-        show Flat (qmap x.down.1) ∧
-          LocallyOfFinitePresentation (qmap x.down.1)
-        exact ⟨hqFlat x.down.1, hqLfp x.down.1⟩
+        change Flat (qmap x.down.val) ∧
+          LocallyOfFinitePresentation (qmap x.down.val)
+        exact ⟨hqFlat x.down.val, hqLfp x.down.val⟩
     · intro x
-      refine ⟨i x.down.1, yoneda.map (affineOpenOverMap B S hS
-        (P (i x.down.1)) (W x.down.1) (hW x.down.1) ≫ pV (i x.down.1)), ?_⟩
-      have hpull : pV (i x.down.1) ≫ E.f (i x.down.1) =
-          pA (i x.down.1) ≫ g := by
+      refine ⟨i x.down.val, yoneda.map (affineOpenOverMap B S hS
+        (P (i x.down.val)) (W x.down.val) (hW x.down.val) ≫ pV (i x.down.val)), ?_⟩
+      have hpull : pV (i x.down.val) ≫ E.f (i x.down.val) =
+          pA (i x.down.val) ≫ g := by
         apply Over.OverMorphism.ext
         apply B.inclusion.map_injective
-        show pullback.fst (G.map (E.f (i x.down.1))) GA ≫
-            G.map (E.f (i x.down.1)) =
-          pullback.snd (G.map (E.f (i x.down.1))) GA ≫ G.map g
+        change pullback.fst (G.map (E.f (i x.down.val))) GA ≫
+            G.map (E.f (i x.down.val)) =
+          pullback.snd (G.map (E.f (i x.down.val))) GA ≫ G.map g
         exact pullback.condition
       have hh : yoneda.map g = h := by
         apply yonedaEquiv.injective
         rw [yonedaEquiv_yoneda_map]
-      let k : K.I₀ := i x.down.1
+      let k : K.I₀ := i x.down.val
       have hpull' : pV k ≫ E.f k = pA k ≫ g := by
         simpa [k, K, F, E₀] using hpull
       dsimp [AlgebraicGeometry.schemeSpaceMap, AlgebraicGeometry.schemeSpace, K, F, E₀,
         U, affineOpenOverMap, affineOpenOver] at ⊢
-      show yoneda.map
-          (affineOpenOverMap B S hS (P (i x.down.1)) (W x.down.1)
-            (hW x.down.1) ≫ pV (i x.down.1)) ≫
-            yoneda.map (E.f (i x.down.1)) =
+      change yoneda.map
+          (affineOpenOverMap B S hS (P (i x.down.val)) (W x.down.val)
+            (hW x.down.val) ≫ pV (i x.down.val)) ≫
+            yoneda.map (E.f (i x.down.val)) =
         yoneda.map
-          (affineOpenOverMap B S hS (P (i x.down.1)) (W x.down.1)
-            (hW x.down.1) ≫ pA (i x.down.1)) ≫ h
+          (affineOpenOverMap B S hS (P (i x.down.val)) (W x.down.val)
+            (hW x.down.val) ≫ pA (i x.down.val)) ≫ h
       rw [← Functor.map_comp, ← hh]
       conv_rhs => rw [← Functor.map_comp]
       have hcomp :
-          affineOpenOverMap B S hS (P k) (W x.down.1) (hW x.down.1) ≫
+          affineOpenOverMap B S hS (P k) (W x.down.val) (hW x.down.val) ≫
               pV k ≫ E.f k =
-            affineOpenOverMap B S hS (P k) (W x.down.1) (hW x.down.1) ≫
+            affineOpenOverMap B S hS (P k) (W x.down.val) (hW x.down.val) ≫
               pA k ≫ g := by
         simpa [Category.assoc] using congrArg
-          (fun t => affineOpenOverMap B S hS (P k) (W x.down.1)
-            (hW x.down.1) ≫ t) hpull'
+          (fun t => affineOpenOverMap B S hS (P k) (W x.down.val)
+            (hW x.down.val) ≫ t) hpull'
       exact congrArg (fun m => yoneda.map m) hcomp
 
 private theorem exists_base_cover_refining_sieve
@@ -423,7 +424,7 @@ private theorem exists_base_cover_refining_sieve
       refine ⟨EF, hEF, ?_⟩
       rw [Presieve.ofArrows_le_iff]
       rintro ⟨i, j⟩
-      show Q ((F i).f j ≫ E.f i)
+      change Q ((F i).f j ≫ E.f i)
       exact hFle i _ _ ⟨j⟩
 
 private theorem generate_mem_topology_of_isFppfCovering
@@ -496,7 +497,7 @@ private theorem singleton_cover_of_fppf
     (PreZeroHypercover.singleton.{u + 1} (Over.mkIdTerminal.from V)).sieve₀ ∈
       AlgebraicGeometry.BigFppfOver.topology B S hS (Over.mk (𝟙 (B.obj hS))) := by
   let E := PreZeroHypercover.singleton.{u + 1} (Over.mkIdTerminal.from V)
-  show Sieve.ofArrows E.X E.f ∈ _
+  change Sieve.ofArrows E.X E.f ∈ _
   exact ofArrows_mem_topology_of_fppf B S hS E.X E.f
     (singleton_surjective_flat_lfp B S hS V).1 (singleton_surjective_flat_lfp B S hS V).2
 
@@ -540,12 +541,12 @@ private theorem nsmul_torsorClass_eq_zero_of_sectionFamily
   apply NatTrans.ext
   funext U
   apply Stacks.Cohomology.Torsors.liftedInt_hom_ext
-  show S.g.hom.app U (r.app U ⟨1⟩) = _
+  change S.g.hom.app U (r.app U ⟨1⟩) = _
   rw [Stacks.Cohomology.Torsors.morphismOfSectionFamily_one]
-  show (Stacks.Cohomology.Torsors.torsorPushoutProjection H F).hom.app U (s U) = _
+  change (Stacks.Cohomology.Torsors.torsorPushoutProjection H F).hom.app U (s U) = _
   rw [hp U]
   let P := (Functor.const Cᵒᵖ).obj (AddCommGrpCat.of (ULift.{u} ℤ))
-  show n • ((adj.homEquiv P ((presheafToSheaf J AddCommGrpCat.{u}).obj P))
+  change n • ((adj.homEquiv P ((presheafToSheaf J AddCommGrpCat.{u}).obj P))
     (𝟙 _)).app U ⟨1⟩ =
       ((adj.homEquiv P ((presheafToSheaf J AddCommGrpCat.{u}).obj P))
         (n • 𝟙 _)).app U ⟨1⟩
@@ -557,11 +558,11 @@ private theorem nsmul_torsorClass_eq_zero_of_locally_permuted_sections
     [HasSheafify J AddCommGrpCat.{u}] [HasExt.{w} (Sheaf J AddCommGrpCat.{u})]
     (H : Sheaf J AddCommGrpCat.{u}) (F : Stacks.Cohomology.Torsors.AbelianTorsor H)
     {T : C} (hT : IsTerminal T) (R : J.Cover T) (n : ℕ)
-    (p : ∀ I : R.Arrow, Fin n → F.1.presheaf.obj (Opposite.op I.Y))
+    (p : ∀ I : R.Arrow, Fin n → F.val.presheaf.obj (Opposite.op I.Y))
     (hp : ∀ {I₁ I₂ : R.Arrow} (r : I₁.Relation I₂),
       ∃ R' : J.Cover r.Z, ∀ I : R'.Arrow, ∃ e : Fin n ≃ Fin n, ∀ i,
-        F.1.presheaf.map (I.f ≫ r.g₁).op (p I₁ i) =
-          F.1.presheaf.map (I.f ≫ r.g₂).op (p I₂ (e i))) :
+        F.val.presheaf.map (I.f ≫ r.g₁).op (p I₁ i) =
+          F.val.presheaf.map (I.f ≫ r.g₂).op (p I₂ (e i))) :
     n • Stacks.Cohomology.Torsors.torsorIsoClassesEquivH1 H (Quotient.mk _ F) = 0 := by
   classical
   let E := Stacks.Cohomology.Torsors.torsorPushoutMiddle H F
@@ -583,10 +584,10 @@ private theorem nsmul_torsorClass_eq_zero_of_locally_permuted_sections
     intro I
     simp only [Category.assoc, ← E.obj.map_comp]
     apply Stacks.Cohomology.Torsors.liftedInt_hom_ext
-    show E.obj.map (I.f ≫ r.g₁).op ((uliftZMultiplesHom _) (z I₁) ⟨1⟩) =
+    change E.obj.map (I.f ≫ r.g₁).op ((uliftZMultiplesHom _) (z I₁) ⟨1⟩) =
       E.obj.map (I.f ≫ r.g₂).op ((uliftZMultiplesHom _) (z I₂) ⟨1⟩)
     simp only [uliftZMultiplesHom_apply_apply]
-    show E.obj.map (I.f ≫ r.g₁).op ((1 : ℤ) • z I₁) =
+    change E.obj.map (I.f ≫ r.g₁).op ((1 : ℤ) • z I₁) =
       E.obj.map (I.f ≫ r.g₂).op ((1 : ℤ) • z I₂)
     rw [one_zsmul, one_zsmul]
     dsimp only [z]
@@ -594,7 +595,7 @@ private theorem nsmul_torsorClass_eq_zero_of_locally_permuted_sections
     obtain ⟨e, he⟩ := hp' I
     apply Fintype.sum_equiv e
     intro i
-    show (E.obj ⋙ forget AddCommGrpCat).map (I.f ≫ r.g₁).op (g.app _ (p I₁ i)) =
+    change (E.obj ⋙ forget AddCommGrpCat).map (I.f ≫ r.g₁).op (g.app _ (p I₁ i)) =
       (E.obj ⋙ forget AddCommGrpCat).map (I.f ≫ r.g₂).op (g.app _ (p I₂ (e i)))
     rw [← NatTrans.naturality_apply, ← NatTrans.naturality_apply, he i]
   let q := E.property.amalgamate R a @ha
@@ -607,10 +608,10 @@ private theorem nsmul_torsorClass_eq_zero_of_locally_permuted_sections
     rw [Preadditive.nsmul_comp, ← η.naturality]
     simp only [Functor.const_obj_map]
     apply Stacks.Cohomology.Torsors.liftedInt_hom_ext
-    show π.hom.app _ ((uliftZMultiplesHom _) (z I) ⟨1⟩) =
+    change π.hom.app _ ((uliftZMultiplesHom _) (z I) ⟨1⟩) =
       n • η.app (Opposite.op I.Y) ⟨1⟩
     simp only [uliftZMultiplesHom_apply_apply]
-    show π.hom.app _ ((1 : ℤ) • z I) = _
+    change π.hom.app _ ((1 : ℤ) • z I) = _
     rw [one_zsmul]
     dsimp only [z]
     rw [map_sum]
@@ -629,7 +630,7 @@ private theorem nsmul_torsorClass_eq_zero_of_locally_permuted_sections
       Quiver.Hom.unop_inj (hT.hom_ext _ _)]
   apply nsmul_torsorClass_eq_zero_of_sectionFamily H F n s hs
   intro U
-  show π.hom.app U (E.obj.map (hT.from U.unop).op (q ⟨1⟩)) = _
+  change π.hom.app U (E.obj.map (hT.from U.unop).op (q ⟨1⟩)) = _
   rw [NatTrans.naturality_apply]
   have hq1 := ConcreteCategory.congr_hom hq (⟨1⟩ : ULift.{u} ℤ)
   change π.hom.app (Opposite.op T) (q ⟨1⟩) =
@@ -643,50 +644,50 @@ private noncomputable def torsorProductIso
     {C : Type*} [Category C] {J : GrothendieckTopology C}
     [HasSheafify J AddCommGrpCat.{u}] [HasExt.{w} (Sheaf J AddCommGrpCat.{u})]
     (H : Sheaf J AddCommGrpCat.{u}) (F : Stacks.Cohomology.Torsors.AbelianTorsor H)
-    (U : C) (s : F.1.presheaf.obj (Opposite.op U)) :
+    (U : C) (s : F.val.presheaf.obj (Opposite.op U)) :
     yoneda.obj U ⨯ (H.obj ⋙ forget AddCommGrpCat) ≅
-      yoneda.obj U ⨯ F.1.presheaf := by
+      yoneda.obj U ⨯ F.val.presheaf := by
   let A := yoneda.obj U ⨯ (H.obj ⋙ forget AddCommGrpCat)
-  let P := yoneda.obj U ⨯ F.1.presheaf
-  let a : A ⟶ F.1.presheaf :=
-    { app := fun V => ↾fun t => F.1.act V
+  let P := yoneda.obj U ⨯ F.val.presheaf
+  let a : A ⟶ F.val.presheaf :=
+    { app := fun V => ↾fun t => F.val.act V
         (Multiplicative.ofAdd ((prod.snd : A ⟶ _).app V t))
-        (F.1.presheaf.map ((prod.fst : A ⟶ _).app V t).op s)
+        (F.val.presheaf.map ((prod.fst : A ⟶ _).app V t).op s)
       naturality := by
         intro V W f
         ext t
-        change F.1.act W
+        change F.val.act W
           (Multiplicative.ofAdd ((prod.snd : A ⟶ _).app W (A.map f t)))
-          (F.1.presheaf.map ((prod.fst : A ⟶ _).app W (A.map f t)).op s) =
-          F.1.presheaf.map f (F.1.act V
+          (F.val.presheaf.map ((prod.fst : A ⟶ _).app W (A.map f t)).op s) =
+          F.val.presheaf.map f (F.val.act V
             (Multiplicative.ofAdd ((prod.snd : A ⟶ _).app V t))
-            (F.1.presheaf.map ((prod.fst : A ⟶ _).app V t).op s))
-        refine Eq.trans ?_ (F.1.naturality f _ _).symm
+            (F.val.presheaf.map ((prod.fst : A ⟶ _).app V t).op s))
+        refine Eq.trans ?_ (F.val.naturality f _ _).symm
         rw [NatTrans.naturality_apply (prod.snd : A ⟶ _)]
         rw [NatTrans.naturality_apply (prod.fst : A ⟶ _)]
         congr 1
-        change F.1.presheaf.map
+        change F.val.presheaf.map
           (f.unop ≫ (prod.fst : A ⟶ _).app V t).op s = _
         rw [op_comp, Functor.map_comp, ConcreteCategory.comp_apply]
         rfl }
   let d : P ⟶ H.obj ⋙ forget AddCommGrpCat :=
     { app := fun V => ↾fun t => Stacks.Cohomology.Torsors.torsorDifference H F V
         ((prod.snd : P ⟶ _).app V t)
-        (F.1.presheaf.map ((prod.fst : P ⟶ _).app V t).op s)
+        (F.val.presheaf.map ((prod.fst : P ⟶ _).app V t).op s)
       naturality := by
         intro V W f
         ext t
         change Stacks.Cohomology.Torsors.torsorDifference H F W
           ((prod.snd : P ⟶ _).app W (P.map f t))
-          (F.1.presheaf.map ((prod.fst : P ⟶ _).app W (P.map f t)).op s) =
+          (F.val.presheaf.map ((prod.fst : P ⟶ _).app W (P.map f t)).op s) =
           H.obj.map f (Stacks.Cohomology.Torsors.torsorDifference H F V
             ((prod.snd : P ⟶ _).app V t)
-            (F.1.presheaf.map ((prod.fst : P ⟶ _).app V t).op s))
+            (F.val.presheaf.map ((prod.fst : P ⟶ _).app V t).op s))
         rw [Stacks.Cohomology.Torsors.torsorDifference_naturality H F]
         rw [NatTrans.naturality_apply (prod.snd : P ⟶ _)]
         rw [NatTrans.naturality_apply (prod.fst : P ⟶ _)]
         congr 1
-        change F.1.presheaf.map
+        change F.val.presheaf.map
           (f.unop ≫ (prod.fst : P ⟶ _).app V t).op s = _
         rw [op_comp, Functor.map_comp, ConcreteCategory.comp_apply]
         rfl }
@@ -697,7 +698,7 @@ private noncomputable def torsorProductIso
       ext V t
       change Stacks.Cohomology.Torsors.torsorDifference H F V
         ((prod.snd : P ⟶ _).app V ((prod.lift prod.fst a).app V t))
-        (F.1.presheaf.map
+        (F.val.presheaf.map
           ((prod.fst : P ⟶ _).app V ((prod.lift prod.fst a).app V t)).op s) = _
       have hfst := ConcreteCategory.congr_hom
         (NatTrans.congr_app (prod.lift_fst (prod.fst : A ⟶ _) a) V) t
@@ -711,9 +712,9 @@ private noncomputable def torsorProductIso
     · simp
     · simp only [Category.assoc, prod.lift_snd, Category.id_comp]
       ext V t
-      change F.1.act V
+      change F.val.act V
         (Multiplicative.ofAdd ((prod.snd : A ⟶ _).app V ((prod.lift prod.fst d).app V t)))
-        (F.1.presheaf.map
+        (F.val.presheaf.map
           ((prod.fst : A ⟶ _).app V ((prod.lift prod.fst d).app V t)).op s) = _
       have hfst := ConcreteCategory.congr_hom
         (NatTrans.congr_app (prod.lift_fst (prod.fst : P ⟶ _) d) V) t
@@ -735,21 +736,21 @@ private theorem isAlgebraicSpace_torsor
     (hG : AlgebraicGeometry.IsAlgebraicSpace B (Spec (.of k)) hk
       (G.obj ⋙ forget AddCommGrpCat))
     (F : Stacks.Cohomology.Torsors.AbelianTorsor G) :
-    AlgebraicGeometry.IsAlgebraicSpace B (Spec (.of k)) hk F.1.presheaf := by
+    AlgebraicGeometry.IsAlgebraicSpace B (Spec (.of k)) hk F.val.presheaf := by
   classical
   obtain ⟨V, ⟨v⟩, hvFlat, hvLfp, ⟨s⟩⟩ :=
-    exists_nonempty_fppf_torsor_section k B hk _ F.1 F.2
+    exists_nonempty_fppf_torsor_section k B hk _ F.val F.property
   have : Surjective (B.inclusion.map V.hom) :=
     ⟨fun x => ⟨v, @Subsingleton.elim (Spec (.of k)) inferInstance _ _⟩⟩
   let E := PreZeroHypercover.singleton.{u + 1} (Over.mkIdTerminal.from V)
   have hProd : AlgebraicGeometry.IsAlgebraicSpace B (Spec (.of k)) hk
-      (yoneda.obj V ⨯ F.1.presheaf) :=
+      (yoneda.obj V ⨯ F.val.presheaf) :=
     AlgebraicGeometry.Space.isAlgebraicSpace_of_iso B (Spec (.of k)) hk (torsorProductIso G F V s)
       (AlgebraicGeometry.isAlgebraicSpace_prod B (Spec (.of k)) hk
         (AlgebraicGeometry.isAlgebraicSpace_yoneda B (Spec (.of k)) hk V) hG)
   let Q : Sheaf (AlgebraicGeometry.BigFppfOver.topology B (Spec (.of k)) hk) (Type u) :=
-    ⟨yoneda.obj V ⨯ F.1.presheaf, hProd.isSheaf⟩
-  exact AlgebraicGeometry.isAlgebraicSpace_of_isCovering F.1.isSheaf E
+    ⟨yoneda.obj V ⨯ F.val.presheaf, hProd.isSheaf⟩
+  exact AlgebraicGeometry.isAlgebraicSpace_of_isCovering F.val.isSheaf E
     (isCovering_singleton_of_fppf B (Spec (.of k)) hk V) (fun _ => hProd)
     (G := Q) (fun _ => 𝟙 Q) (isColimit_cofan_unique Q) hProd
 
@@ -780,7 +781,7 @@ private theorem isSmooth_torsor
     (hSmooth : AlgebraicGeometry.Space.IsSmooth B (Spec (.of k)) hk
       (terminal.from (G.obj ⋙ forget AddCommGrpCat)))
     (F : Stacks.Cohomology.Torsors.AbelianTorsor G) :
-    AlgebraicGeometry.Space.IsSmooth B (Spec (.of k)) hk (terminal.from F.1.presheaf) := by
+    AlgebraicGeometry.Space.IsSmooth B (Spec (.of k)) hk (terminal.from F.val.presheaf) := by
   classical
   let C := AlgebraicGeometry.BigFppfOver B (Spec (.of k)) hk
   let T : C := Over.mk (𝟙 (B.obj hk))
@@ -805,7 +806,7 @@ private theorem isSmooth_torsor
       ht.hom_ext _ _
     rwa [Iso.symm_hom, heq] at hg'
   obtain ⟨V, ⟨v⟩, hvFlat, hvLfp, ⟨s⟩⟩ :=
-    exists_nonempty_fppf_torsor_section k B hk _ F.1 F.2
+    exists_nonempty_fppf_torsor_section k B hk _ F.val F.property
   have hvSurj : Surjective (B.inclusion.map V.hom) :=
     ⟨fun x => ⟨v, @Subsingleton.elim (Spec (.of k)) inferInstance _ _⟩⟩
   let Vsp := AlgebraicGeometry.schemeSpace V
@@ -846,7 +847,7 @@ private theorem isSmooth_torsor
   let e : PG ≅ PF := ObjectProperty.isoMk _ (torsorProductIso G F V s)
   have he : e.hom ≫ qF = qG := by
     apply ObjectProperty.hom_ext
-    show (torsorProductIso G F V s).hom ≫ prod.fst = prod.fst
+    change (torsorProductIso G F V s).hom ≫ prod.fst = prod.fst
     exact prod.lift_fst _ _
   have hqF : P qF := by
     apply (MorphismProperty.cancel_left_of_respectsIso P e.hom qF).mp
@@ -862,7 +863,7 @@ private theorem isSmooth_torsor
       MorphismProperty.RespectsIso.precomp P hpbF.isoPullback.inv qF hqF
     rwa [hpbF.isoPullback_inv_snd] at hh
   have hf' := isSmooth_comp_iso B (Spec (.of k)) hk f.hom eT hf
-  have heq : f.hom ≫ eT.hom = terminal.from F.1.presheaf := terminalIsTerminal.hom_ext _ _
+  have heq : f.hom ≫ eT.hom = terminal.from F.val.presheaf := terminalIsTerminal.hom_ext _ _
   rwa [heq] at hf'
 
 private theorem nonempty_points_of_section
@@ -915,16 +916,16 @@ private theorem exists_finite_separable_torsor_point
     (hSmooth : AlgebraicGeometry.Space.IsSmooth B (Spec (.of k)) hk
       (terminal.from (G.obj ⋙ forget AddCommGrpCat)))
     (F : Stacks.Cohomology.Torsors.AbelianTorsor G) :
-    ∃ (p : AlgebraicGeometry.Space.FieldValuedPoint B (Spec (.of k)) hk F.1.presheaf)
+    ∃ (p : AlgebraicGeometry.Space.FieldValuedPoint B (Spec (.of k)) hk F.val.presheaf)
       (a : Algebra k p.carrier),
       (letI : Algebra k p.carrier := a
        Module.Finite k p.carrier ∧ Algebra.IsSeparable k p.carrier) ∧
       p.toBase = Spec.map (CommRingCat.ofHom (algebraMap k p.carrier)) := by
   obtain ⟨V, ⟨v⟩, _, _, ⟨s⟩⟩ :=
-    exists_nonempty_fppf_torsor_section k B hk _ F.1 F.2
-  have : Nonempty (AlgebraicGeometry.Space.points B (Spec (.of k)) hk F.1.presheaf) :=
-    nonempty_points_of_section B (Spec (.of k)) hk F.1.presheaf V v s
-  exact exists_finite_separable_point_of_nonempty_smooth k B hk F.1.presheaf
+    exists_nonempty_fppf_torsor_section k B hk _ F.val F.property
+  have : Nonempty (AlgebraicGeometry.Space.points B (Spec (.of k)) hk F.val.presheaf) :=
+    nonempty_points_of_section B (Spec (.of k)) hk F.val.presheaf V v s
+  exact exists_finite_separable_point_of_nonempty_smooth k B hk F.val.presheaf
     (isAlgebraicSpace_torsor k B hk G hG F) _
     (isSmooth_comp_iso B (Spec (.of k)) hk _ (terminalYonedaIso B (Spec (.of k)) hk).symm
       (isSmooth_torsor k B hk G hG hSmooth F))
@@ -941,8 +942,8 @@ private theorem splitSection_comp {X Y : Scheme.{u}}
 private theorem splitSection_mem {X Y : Scheme.{u}}
     (q : X ⟶ Y) (U : X.Opens) [IsIso (U.ι ≫ q)] (y : Y) :
     splitSection q U y ∈ U := by
-  show U.ι ((inv (U.ι ≫ q)) y) ∈ U
-  exact ((inv (U.ι ≫ q)) y).2
+  change U.ι ((inv (U.ι ≫ q)) y) ∈ U
+  exact ((inv (U.ι ≫ q)) y).property
 
 private theorem restrict_eq_splitSection {X Y Z : Scheme.{u}}
     (q : X ⟶ Y) (U : X.Opens) [IsIso (U.ι ≫ q)]
@@ -984,7 +985,7 @@ private theorem locally_permuted_split_sections
   choose j hj using hj
   let W : Z.Opens := Finset.univ.inf (fun i => c i ⁻¹ᵁ U (j i))
   have hz : z ∈ W := by
-    show z ∈ (W : Set Z)
+    change z ∈ (W : Set Z)
     rw [show (W : Set Z) = Finset.univ.inf
       (fun i => ((c i ⁻¹ᵁ U (j i) : Z.Opens) : Set Z)) from
         TopologicalSpace.Opens.coe_finset_inf _ _]
@@ -1024,21 +1025,21 @@ private theorem nsmul_torsorClass_eq_zero_of_local_permutations
     (H : Sheaf J AddCommGrpCat.{u}) (F : Stacks.Cohomology.Torsors.AbelianTorsor H)
     {T V L : C} (hT : IsTerminal T) (R : J.Cover T)
     (l : ∀ I : R.Arrow, I.Y ⟶ V) (n : ℕ) (t : Fin n → (V ⟶ L))
-    (s : F.1.presheaf.obj (Opposite.op L))
+    (s : F.val.presheaf.obj (Opposite.op L))
     (hperm : ∀ {Z : C} (a b : Z ⟶ V), ∃ R' : J.Cover Z,
       ∀ I : R'.Arrow, ∃ e : Fin n ≃ Fin n, ∀ i,
         I.f ≫ a ≫ t i = I.f ≫ b ≫ t (e i)) :
     n • Stacks.Cohomology.Torsors.torsorIsoClassesEquivH1 H (Quotient.mk _ F) = 0 := by
   apply nsmul_torsorClass_eq_zero_of_locally_permuted_sections H F hT R n
-    (fun I i => F.1.presheaf.map (l I ≫ t i).op s)
+    (fun I i => F.val.presheaf.map (l I ≫ t i).op s)
   intro I₁ I₂ r
   obtain ⟨R', hR'⟩ := hperm (r.g₁ ≫ l I₁) (r.g₂ ≫ l I₂)
   refine ⟨R', ?_⟩
   intro I
   obtain ⟨e, he⟩ := hR' I
   refine ⟨e, fun i => ?_⟩
-  simp only [← ConcreteCategory.comp_apply, ← F.1.presheaf.map_comp, ← op_comp]
-  apply congrArg (fun f : I.Y ⟶ L => F.1.presheaf.map f.op s)
+  simp only [← ConcreteCategory.comp_apply, ← F.val.presheaf.map_comp, ← op_comp]
+  apply congrArg (fun f : I.Y ⟶ L => F.val.presheaf.map f.op s)
   simpa only [Category.assoc] using he i
 
 private theorem split_sections_locally_permuted_on_site
@@ -1080,7 +1081,7 @@ private theorem split_sections_locally_permuted_on_site
     · intro z
       exact ⟨ULift.up z, ⟨z, hz z⟩, rfl⟩
     · intro z
-      show Flat (W z.down).ι ∧ LocallyOfFinitePresentation (W z.down).ι
+      change Flat (W z.down).ι ∧ LocallyOfFinitePresentation (W z.down).ι
       exact ⟨inferInstance, inferInstance⟩
   refine ⟨⟨R₀, hR⟩, ?_⟩
   intro I
@@ -1090,7 +1091,7 @@ private theorem split_sections_locally_permuted_on_site
   have heq : q z.down ≫ a ≫ t i = q z.down ≫ b ≫ t (e z.down i) := by
     apply Over.OverMorphism.ext
     apply B.inclusion.map_injective
-    show B.inclusion.map ((q z.down).left ≫ a.left ≫ (t i).left) =
+    change B.inclusion.map ((q z.down).left ≫ a.left ≫ (t i).left) =
       B.inclusion.map ((q z.down).left ≫ b.left ≫ (t (e z.down i)).left)
     simp only [Functor.map_comp, ht]
     exact he z.down i
@@ -1178,7 +1179,7 @@ public theorem Space.fppfH1_isAddTorsion
     (ObjectProperty.homMk (O.ι ≫ splitSection (pullback.snd p.toBase N.toBase) (U i) ≫
       pullback.fst p.toBase N.toBase)) (by
         apply B.inclusion.map_injective
-        show (O.ι ≫ splitSection (pullback.snd p.toBase N.toBase) (U i) ≫
+        change (O.ι ≫ splitSection (pullback.snd p.toBase N.toBase) (U i) ≫
           pullback.fst p.toBase N.toBase) ≫ p.toBase = O.ι ≫ N.toBase
         rw [Category.assoc, Category.assoc, pullback.condition,
           ← Category.assoc (splitSection _ _) (pullback.snd _ _),

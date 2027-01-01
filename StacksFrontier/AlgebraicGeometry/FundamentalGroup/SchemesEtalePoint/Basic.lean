@@ -260,9 +260,9 @@ private noncomputable def specMapOverFieldToAlgHom
     {g : Spec (.of L) ⟶ Spec (.of E) //
       g ≫ Spec.map (CommRingCat.ofHom (algebraMap K E)) =
         Spec.map (CommRingCat.ofHom (algebraMap K L))} → (E →ₐ[K] L) := fun g => by
-  exact AlgHom.mk (Spec.homEquiv g.1).hom fun k =>
+  exact AlgHom.mk (Spec.homEquiv g.val).hom fun k =>
     congrArg (fun f : CommRingCat.of K ⟶ CommRingCat.of L => f k)
-      (comp_spec_homEquiv_algebraMap K L E g.1 g.2)
+      (comp_spec_homEquiv_algebraMap K L E g.val g.property)
 
 /-- An algebra homomorphism, read as a map of spectra of fields over the base. -/
 private noncomputable def specMapOverFieldOfAlgHom
@@ -305,8 +305,8 @@ subtypes. -/
 private def sigmaSubtypeDepEquiv
     {I : Type u} (A : I → Type u) (p : ∀ i, A i → Prop) :
     {x : Σ i, A i // p x.1 x.2} ≃ Σ i, {a : A i // p i a} where
-  toFun x := ⟨x.1.1, ⟨x.1.2, x.2⟩⟩
-  invFun x := ⟨⟨x.1, x.2.1⟩, x.2.2⟩
+  toFun x := ⟨x.val.1, ⟨x.val.2, x.property⟩⟩
+  invFun x := ⟨⟨x.1, x.2.val⟩, x.2.property⟩
   left_inv := by rintro ⟨⟨i, a⟩, h⟩; rfl
   right_inv := by rintro ⟨i, ⟨a, h⟩⟩; rfl
 
@@ -330,7 +330,7 @@ private noncomputable def overHomSigmaEquiv
       Over.mk f) ≃ {g : Spec (.of L) ⟶ U // g ≫ f =
         Spec.map (CommRingCat.ofHom (algebraMap K L))} := {
     toFun g := ⟨g.left, g.w⟩
-    invFun g := Over.homMk g.1 g.2
+    invFun g := Over.homMk g.val g.property
     left_inv g := by apply Over.OverMorphism.ext; rfl
     right_inv g := by apply Subtype.ext; rfl }
   let q : ∀ i, (Spec (.of L) ⟶ Y i) → Prop := fun i g =>
@@ -374,8 +374,8 @@ private theorem specMapOverFieldEquiv_precomp
       f ≫ Spec.map (CommRingCat.ofHom (algebraMap K E)) =
         Spec.map (CommRingCat.ofHom (algebraMap K L))}) :
     specMapOverFieldEquiv K L E
-        ⟨Spec.map (CommRingCat.ofHom σ.toAlgHom.toRingHom) ≫ g.1, by
-          rw [Category.assoc, g.2, spec_map_galois_comp_algebraMap]⟩ =
+        ⟨Spec.map (CommRingCat.ofHom σ.toAlgHom.toRingHom) ≫ g.val, by
+          rw [Category.assoc, g.property, spec_map_galois_comp_algebraMap]⟩ =
       σ.toAlgHom.comp (specMapOverFieldEquiv K L E g) := by
   apply AlgHom.ext
   intro x
@@ -727,7 +727,7 @@ private noncomputable def orbitEquivAlgHom
   classical
   let rep : MulAction.orbit (Gal(L/K)) x → Gal(L/K) := fun y =>
     Classical.choose (MulAction.mem_orbit_iff.mp y.property)
-  have hrep (y : MulAction.orbit (Gal(L/K)) x) : rep y • x = y.1 :=
+  have hrep (y : MulAction.orbit (Gal(L/K)) x) : rep y • x = y.val :=
     Classical.choose_spec (MulAction.mem_orbit_iff.mp y.property)
   let f : MulAction.orbit (Gal(L/K)) x → (E →ₐ[K] L) := fun y =>
     (rep y).toAlgHom.domRestrict E
@@ -743,7 +743,7 @@ private noncomputable def orbitEquivAlgHom
     rw [IntermediateField.mem_fixingSubgroup_iff] at hfix
     apply AlgHom.ext
     intro z
-    have hz := hfix (z : L) z.2
+    have hz := hfix (z : L) z.property
     have hz' := congrArg (fun w : L => σ w) hz
     change σ ((σ⁻¹ * τ) z) = σ z at hz'
     change σ (z : L) = τ (z : L)
@@ -789,12 +789,12 @@ private theorem orbitEquivAlgHom_smul
   classical
   let rep : MulAction.orbit (Gal(L/K)) x → Gal(L/K) := fun z =>
     Classical.choose (MulAction.mem_orbit_iff.mp z.property)
-  have hrep (z : MulAction.orbit (Gal(L/K)) x) : rep z • x = z.1 :=
+  have hrep (z : MulAction.orbit (Gal(L/K)) x) : rep z • x = z.val :=
     Classical.choose_spec (MulAction.mem_orbit_iff.mp z.property)
   have hact : rep (σ • y) • x = (σ * rep y) • x := by
     calc
-      rep (σ • y) • x = (σ • y).1 := hrep (σ • y)
-      _ = σ • y.1 := rfl
+      rep (σ • y) • x = (σ • y).val := hrep (σ • y)
+      _ = σ • y.val := rfl
       _ = σ • (rep y • x) := by rw [hrep y]
       _ = (σ * rep y) • x := smul_smul _ _ _
   have hres : (rep (σ • y)).toAlgHom.domRestrict E =
@@ -806,7 +806,7 @@ private theorem orbitEquivAlgHom_smul
       have := congrArg (fun a : α => (rep (σ • y))⁻¹ • a) hact
       simpa [smul_smul] using this.symm
     rw [IntermediateField.mem_fixingSubgroup_iff] at hst
-    have hz := hst (z : L) z.2
+    have hz := hst (z : L) z.property
     have hz' := congrArg (rep (σ • y)) hz
     change rep (σ • y) (((rep (σ • y))⁻¹ * (σ * rep y)) (z : L)) =
       rep (σ • y) (z : L) at hz'
@@ -1427,8 +1427,8 @@ public def homEquiv (X Y : ContinuousGSet.{u, v} G) :
   toFun f := ⟨ConcreteCategory.hom f.hom.hom.hom,
     fun g x => ConcreteCategory.congr_hom (f.hom.hom.comm g) x⟩
   invFun f := ObjectProperty.homMk (ObjectProperty.homMk
-    { hom := ↾f.1
-      comm := fun g => by ext x; exact f.2 g x })
+    { hom := ↾f.val
+      comm := fun g => by ext x; exact f.property g x })
   left_inv _ := rfl
   right_inv _ := rfl
 

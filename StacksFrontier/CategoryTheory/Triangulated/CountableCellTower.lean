@@ -270,12 +270,12 @@ private theorem nonempty_stepData {M : D} (s : Stage.{w} E M) (n : ℕ) (t : Cel
     s.countable.biprod ((hasCountableCells_of_countable_hom hEE t.1).shift t.2.1)
   have hinl : (biprod.inl : s.obj ⟶ X₁) ≫ u₁ = s.hom := biprod.inl_desc _ _
   have hinr : (biprod.inr : (E t.1)⟦t.2.1⟧ ⟶ X₁) ≫ u₁ = t.2.2 := biprod.inr_desc _ _
-  set J := ULift.{w} {j : Fin (4 ^ n) // (s.enum j.1).2.2 ≫ s.hom = 0}
+  set J := ULift.{w} {j : Fin (4 ^ n) // (s.enum j.val).2.2 ≫ s.hom = 0}
   obtain ⟨X₂, f₂, u₂, hc₂, hn₂, hf₂, hkill⟩ :=
     exists_comp_eq_forall_comp_eq_zero hEE hc₁ hn₁ u₁ (J := J)
-      (fun j => (s.enum j.down.1.1).1) (fun j => (s.enum j.down.1.1).2.1)
-      (fun j => (s.enum j.down.1.1).2.2 ≫ biprod.inl)
-      (fun j => by rw [Category.assoc, hinl]; exact j.down.2)
+      (fun j => (s.enum j.down.val.val).1) (fun j => (s.enum j.down.val.val).2.1)
+      (fun j => (s.enum j.down.val.val).2.2 ≫ biprod.inl)
+      (fun j => by rw [Category.assoc, hinl]; exact j.down.property)
   obtain ⟨g, hg⟩ := exists_surjective_cell hn₂
   refine ⟨{
     next :=

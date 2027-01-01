@@ -46,42 +46,47 @@ theorem isFlatOver_of_isFlatOver_adicFibres [IsNoetherianRing A] [IsLocalRing A]
     (hI : I ≤ maximalIdeal A) (X : AlgebraicSpaces B (Spec (.of A)) hA)
     (f : X ⟶ schemeSpace (baseObject A B hA))
     (hf : IsLocallyOfFinitePresentation B (Spec (.of A)) hA f.hom)
-    (F : Modules.{u, u} B (Spec (.of A)) hA X.1 X.2) [hF : IsCoherent B (Spec (.of A)) hA X.1 X.2 F]
-    (hflat : ∀ n : ℕ, IsFlatOver B (Spec (.of A)) hA (adicFibreSpaceOf A I B hA X f n).2
+    (F : Modules.{u, u} B (Spec (.of A)) hA X.obj X.property) [hF : IsCoherent B (Spec (.of A)) hA
+        X.obj X.property F]
+    (hflat : ∀ n : ℕ, IsFlatOver B (Spec (.of A)) hA (adicFibreSpaceOf A I B hA X f n).property
       (adicFibreProjection A I B hA X f n).hom
       ((modulePullback B (Spec (.of A)) hA (adicFibreInclusion A I B hA X f n)).obj F))
-    (hp : HasProperSupport B (Spec (.of A)) hA X.2 (schemeSpace (baseObject A B hA)).2 f.hom
+    (hp : HasProperSupport B (Spec (.of A)) hA X.property
+        (schemeSpace (baseObject A B hA)).property f.hom
       (isLocallyOfFiniteType_of_isLocallyOfFinitePresentation B (Spec (.of A)) hA hf)
       ((SheafOfModules.toSheaf _).obj F)) :
-    IsFlatOver B (Spec (.of A)) hA X.2 f.hom F := by
+    IsFlatOver B (Spec (.of A)) hA X.property f.hom F := by
   have hqc : F.IsQuasicoherentOnSite := hF.toIsQuasicoherentOnSite
   have hlft := isLocallyOfFiniteType_of_isLocallyOfFinitePresentation B (Spec (.of A)) hA hf
   obtain ⟨hopen, hsub⟩ := isOpen_flatLocus_and_preimage_subset_flatLocus A I B hA X f hf F hflat
-  suffices hall : ∀ x, x ∈ flatLocus B (Spec (.of A)) hA X.2 f.hom F by
+  suffices hall : ∀ x, x ∈ flatLocus B (Spec (.of A)) hA X.property f.hom F by
     exact (isFlatOver_iff_forall_isFlatOverAtGeometricPoint B (Spec (.of A)) hA f F).mpr fun xbar =>
       (mem_flatLocus_iff_isFlatOverAtGeometricPoint B (Spec (.of A)) hA f F xbar).1 (hall _)
   by_contra! hne
   obtain ⟨x₀, hx₀⟩ := hne
-  let C := (flatLocus B (Spec (.of A)) hA X.2 f.hom F)ᶜ
+  let C := (flatLocus B (Spec (.of A)) hA X.property f.hom F)ᶜ
   have hCcl : IsClosed C := hopen.isClosed_compl
   obtain ⟨hScl, hSp⟩ := hp
-  have hCsupp : C ⊆ supportOfSheaf B (Spec (.of A)) hA X.1 ((SheafOfModules.toSheaf _).obj F) := by
+  have hCsupp : C ⊆ supportOfSheaf B (Spec
+      (.of A)) hA X.obj ((SheafOfModules.toSheaf _).obj F) := by
     intro y hy
     by_contra hys
     apply hy
-    obtain ⟨ybar, rfl⟩ := exists_geometricRepresentative B (Spec (.of A)) hA X.1 y
+    obtain ⟨ybar, rfl⟩ := exists_geometricRepresentative B (Spec (.of A)) hA X.obj y
     exact (mem_flatLocus_iff_isFlatOverAtGeometricPoint B (Spec (.of A)) hA f F ybar).2
       (isFlatOverAtGeometricPoint_of_subsingleton_geometricModuleStalk B (Spec (.of A)) hA f F ybar
         (not_nontrivial_iff_subsingleton.mp fun hn => hys
           ((mem_supportOfSheaf_iff_nontrivial_geometricModuleStalk_of_liesOver
             B (Spec (.of A)) hA X F ybar _ rfl).2 hn)))
-  have hCp := isProperOver_of_subset B (Spec (.of A)) hA X.2 (schemeSpace (baseObject A B hA)).2
+  have hCp := isProperOver_of_subset B (Spec (.of A)) hA X.property (schemeSpace
+      (baseObject A B hA)).property
     f.hom hlft C _ hCcl hScl hCsupp hSp
-  have hid : IsLocallyOfFiniteType B (Spec (.of A)) hA (𝟙 (schemeSpace (baseObject A B hA)).1) :=
+  have hid : IsLocallyOfFiniteType B (Spec (.of A)) hA (𝟙 (schemeSpace (baseObject A B hA)).obj) :=
     isLocallyOfFiniteType_of_isClosedImmersion B (Spec (.of A)) hA _
       (isClosedImmersion_of_isIso B (Spec (.of A)) hA _)
-  have himg := isClosed_image_of_isProperOver B (Spec (.of A)) hA X.2
-    (schemeSpace (baseObject A B hA)).2 (schemeSpace (baseObject A B hA)).2 f.hom f.hom (𝟙 _)
+  have himg := isClosed_image_of_isProperOver B (Spec (.of A)) hA X.property
+    (schemeSpace (baseObject A B hA)).property (schemeSpace
+        (baseObject A B hA)).property f.hom f.hom (𝟙 _)
     (Category.comp_id _) hlft hid (isSeparated_of_isIso B (Spec (.of A)) hA _) C hCcl hCp
   have hZ := (schemePointsHomeomorph B (Spec (.of A)) hA (baseObject A B hA)).isClosedMap _ himg
   obtain ⟨_, ⟨c, hc, rfl⟩, hcc⟩ :=
@@ -92,7 +97,7 @@ theorem isFlatOver_of_isFlatOver_adicFibres [IsNoetherianRing A] [IsLocalRing A]
     exact fun a ha => hI (by simpa using ha)
   obtain ⟨w, hw⟩ := (bijective_pointsToScheme B (Spec (.of A)) hA
     (adicThickeningObject A I B hA (contains_adicThickening A I B hA) 0)).2 q
-  have hmem : pointsMap B (Spec (.of A)) hA X.1 f.hom c ∈ Set.range (pointsMap B (Spec (.of A)) hA
+  have hmem : pointsMap B (Spec (.of A)) hA X.obj f.hom c ∈ Set.range (pointsMap B (Spec (.of A)) hA
       (yoneda.obj (adicThickeningObject A I B hA (contains_adicThickening A I B hA) 0))
       (yoneda.map (adicThickeningMap A I B hA (contains_adicThickening A I B hA) 0))) := by
     refine ⟨w, (bijective_pointsToScheme B (Spec (.of A)) hA (baseObject A B hA)).1 ?_⟩

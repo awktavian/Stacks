@@ -56,13 +56,13 @@ elements of `Λ_a H`. -/
 abbrev relocalizeFactorOf
     (P : (presheafOfCategories ((OverShriek.relocalizePresheafFunctor a).obj H ⋙
       typeToCat)).obj) : P.base.left ⟶ A :=
-  P.fiber.as.1.1
+  P.fiber.as.val.1
 
 /-- The section of `H` carried by an object of the category of elements of `Λ_a H`. -/
 abbrev relocalizeSectionOf
     (P : (presheafOfCategories ((OverShriek.relocalizePresheafFunctor a).obj H ⋙
       typeToCat)).obj) : H.obj (op (Over.mk (relocalizeFactorOf a H P))) :=
-  P.fiber.as.1.2
+  P.fiber.as.val.2
 
 /-- A morphism of the category of elements of `Λ_a H` carries the factorization of its target
 back to the factorization of its source. -/
@@ -70,7 +70,7 @@ lemma relocalizeFactorOf_map
     {P Q : (presheafOfCategories ((OverShriek.relocalizePresheafFunctor a).obj H ⋙
       typeToCat)).obj} (u : P ⟶ Q) :
     u.base.left ≫ relocalizeFactorOf a H Q = relocalizeFactorOf a H P :=
-  (congrArg (fun p => p.1.1) (Discrete.eq_of_hom u.fiber)).symm
+  (congrArg (fun p => p.val.1) (Discrete.eq_of_hom u.fiber)).symm
 
 /-- A morphism of the category of elements of `Λ_a H` restricts the section of its target to the
 section of its source. -/

@@ -95,9 +95,9 @@ public theorem isConstructibleFiniteSheaf_sheafifiedUliftYoneda_of_qcqs
   classical
   obtain ⟨P, hP, hc, hstrata⟩ :=
     hasFiniteEtaleStratification B X U ‹_› ‹_› ⟨‹_›, ‹_›⟩
-  choose T i himm hrange hfin het using fun p : {S : Set X.obj // S ∈ P} => hstrata p.1 p.2
+  choose T i himm hrange hfin het using fun p : {S : Set X.obj // S ∈ P} => hstrata p.val p.property
   refine isConstructibleFiniteSheaf_of_constructible_immersion_cover B X _ T i himm
-    (fun p => (hrange p).symm ▸ hc p.1 p.2) ?_ ?_
+    (fun p => (hrange p).symm ▸ hc p.val p.property) ?_ ?_
   · ext x
     refine ⟨fun _ => ?_, fun _ => Set.mem_univ _⟩
     obtain ⟨S, ⟨hS, hx⟩, -⟩ := hP.1.2 x

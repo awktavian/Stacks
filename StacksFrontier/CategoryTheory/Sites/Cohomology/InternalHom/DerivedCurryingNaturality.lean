@@ -111,31 +111,6 @@ universe u
 
 attribute [local instance] HasDerivedCategory.standard
 
-/-- Splitting a morphism induced by a bifunctor on homological complexes into its two
-one-variable halves: the composite of the two is the morphism of total complexes induced in
-both variables at once. -/
-private lemma map₂HomologicalComplexReg_map_map
-    {C₁ C₂ D : Type*} [Category* C₁] [Category* C₂] [Category* D]
-    [HasZeroMorphisms C₁] [HasZeroMorphisms C₂] [Preadditive D]
-    (F : C₁ ⥤ C₂ ⥤ D) [F.PreservesZeroMorphisms]
-    [∀ A, (F.obj A).PreservesZeroMorphisms]
-    {I₁ I₂ J : Type*} (c₁ : ComplexShape I₁) (c₂ : ComplexShape I₂)
-    (c : ComplexShape J) [DecidableEq J] [TotalComplexShape c₁ c₂ c]
-    [∀ (K : HomologicalComplex C₁ c₁) (L : HomologicalComplex C₂ c₂),
-      HomologicalComplex.HasMapBifunctorReg K L F c]
-    {K K' : HomologicalComplex C₁ c₁} {L L' : HomologicalComplex C₂ c₂}
-    (k : K ⟶ K') (l : L ⟶ L') :
-    ((F.map₂HomologicalComplexReg c₁ c₂ c).map k).app L ≫
-        ((F.map₂HomologicalComplexReg c₁ c₂ c).obj K').map l =
-      HomologicalComplex.mapBifunctorMapReg k l F c := by
-  change HomologicalComplex.mapBifunctorMap k (𝟙 L) F c ≫
-    HomologicalComplex.mapBifunctorMap (𝟙 K') l F c = HomologicalComplex.mapBifunctorMap k l F c
-  dsimp only [HomologicalComplex.mapBifunctorMap]
-  rw [((F.mapBifunctorHomologicalComplex c₁ c₂).obj K').map_id,
-    (F.mapBifunctorHomologicalComplex c₁ c₂).map_id]
-  simp only [NatTrans.id_app, Category.id_comp, Category.comp_id,
-    HomologicalComplex₂.total.map_comp]
-
 /-! Transposing a naturality square across the inverses of its two vertical isomorphisms is
 `CategoryTheory.iso_inv_naturality`, imported. -/
 
@@ -419,7 +394,8 @@ private lemma representativeCurryingIso_natural
   congr 1
   rw [← CategoryTheory.Functor.map_comp, ← CategoryTheory.Functor.map_comp]
   congr 1
-  simpa only [Stacks.SheafOfModules.Tensor.tensorComplex, map₂HomologicalComplexReg_map_map] using
+  simpa only [Stacks.SheafOfModules.Tensor.tensorComplex,
+    HomologicalComplex.mapBifunctorMap_eq_map₂_comp] using
     sheafHomTensorCurryIso_natural X k l m
 
 /-- The models on which the derived currying isomorphism is constructed: an arbitrary complex,
@@ -434,14 +410,14 @@ abbrev homTensorModels :=
 
 /-- The triple of objects of `D(O)` represented by a model. -/
 abbrev modelObject (a : homTensorModels X) : derivedTriples X :=
-  modelTriple X a.1 a.2.1.1 a.2.2.1
+  modelTriple X a.1 a.2.1.val a.2.2.val
 
 /-- The derived currying isomorphism at a model. -/
 def modelCurrying (a : homTensorModels X) :
     (iteratedHomFunctor X).obj (modelObject X a) ≅
       (tensorHomFunctor X).obj (modelObject X a) :=
-  haveI := a.2.2.2
-  representativeCurryingIso X a.1 a.2.1.1 a.2.2.1 a.2.1.2
+  haveI := a.2.2.property
+  representativeCurryingIso X a.1 a.2.1.val a.2.2.val a.2.1.property
 
 /-- **Naturality of the derived currying isomorphism between models, for an arbitrary morphism
 of `D(O)`.** Each of the three components of the morphism is factored as a fraction through a
@@ -453,8 +429,8 @@ lemma model_currying_natural (a b : homTensorModels X)
     (f : modelObject X a ⟶ modelObject X b) :
     (iteratedHomFunctor X).map f ≫ (modelCurrying X b).hom =
       (modelCurrying X a).hom ≫ (tensorHomFunctor X).map f := by
-  have := a.2.2.2
-  have := b.2.2.2
+  have := a.2.2.property
+  have := b.2.2.property
   obtain ⟨K₀, sk, hsk, gk, hk⟩ := DerivedCategory.right_fac f.1.unop
   obtain ⟨L₀, sl, hsl, gl, hl⟩ := DerivedCategory.right_fac f.2.1.unop
   obtain ⟨I₀, gi, si, hsi, hi⟩ := DerivedCategory.left_fac f.2.2
@@ -476,13 +452,13 @@ lemma model_currying_natural (a b : homTensorModels X)
     · change f.2.2 ≫ DerivedCategory.Q.map (si ≫ (kInjectiveAugmentation X).app I₀) =
         DerivedCategory.Q.map (gi ≫ (kInjectiveAugmentation X).app I₀)
       simp only [hi, CategoryTheory.Functor.map_comp, Category.assoc, IsIso.inv_hom_id_assoc]
-  have nat : ∀ (c : homTensorModels X) (k : K₀ ⟶ c.1) (l : LF ⟶ c.2.1.1)
-      (m : c.2.2.1 ⟶ (kInjectiveResolution X).obj I₀),
+  have nat : ∀ (c : homTensorModels X) (k : K₀ ⟶ c.1) (l : LF ⟶ c.2.1.val)
+      (m : c.2.2.val ⟶ (kInjectiveResolution X).obj I₀),
       (iteratedHomFunctor X).map (modelMap X k l m) ≫
         (modelCurrying X (K₀, ⟨LF, hLF⟩, ⟨(kInjectiveResolution X).obj I₀, inferInstance⟩)).hom =
       (modelCurrying X c).hom ≫ (tensorHomFunctor X).map (modelMap X k l m) := fun c k l m => by
-    have := c.2.2.2
-    exact representativeCurryingIso_natural X c.2.1.2 hLF k l m
+    have := c.2.2.property
+    exact representativeCurryingIso_natural X c.2.1.property hLF k l m
   have hs := nat b sk (qL ≫ sl) (si ≫ (kInjectiveAugmentation X).app I₀)
   have ht := nat a gk (qL ≫ gl) (gi ≫ (kInjectiveAugmentation X).app I₀)
   apply (cancel_mono ((tensorHomFunctor X).map s)).1

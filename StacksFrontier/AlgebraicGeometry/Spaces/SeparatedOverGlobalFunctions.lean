@@ -84,6 +84,9 @@ morphisms inducing a surjection on global functions, the content of Stacks 07V4.
 * [Stacks Project, Tag 03H4](https://stacks.math.columbia.edu/tag/03H4)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.CohomologyVanishingSituation.instCommRingGlobalFunctions
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -127,7 +130,7 @@ over the affine scheme `Spec A`, hence separated, and separatedness does not dep
 over which `X` is viewed.  Here `Spec A` is the chosen presentation
 `AlgebraicGeometry.Space.CohomologyVanishingSituation.specA`. -/
 theorem isAbsolutelySeparated :
-    IsAbsolutelySeparated T.site T.base T.containsBase T.containsTerminal T.space.1 := by
+    IsAbsolutelySeparated T.site T.base T.containsBase T.containsTerminal T.space.obj := by
   let M := T.modelOverIntegers
   let V₀ := T.specA
   have : IsAffine ((BigFppfOver.toScheme T.site (⊤_ Scheme.{u}) T.containsTerminal).obj V₀) :=
@@ -137,7 +140,7 @@ theorem isAbsolutelySeparated :
     ((Scheme.ΓSpecIso M.ring).commRingCatIsoToRingEquiv.trans M.equiv).trans
       T.spaceOverIntegersGlobalFunctionsEquiv
   exact (isAbsolutelySeparated_viewOverIntegers_iff T.site T.base T.containsBase
-      T.containsTerminal T.space.1).1
+      T.containsTerminal T.space.obj).1
     (isAbsolutelySeparated_of_isSeparated_to_affine T.site (⊤_ Scheme.{u}) T.containsTerminal
       T.containsTerminal V₀ inferInstance (toSpecGlobalFunctionsOverIntegers T V₀ e₀).hom
       (isSeparated_toSpecGlobalFunctionsOverIntegers T V₀ e₀))

@@ -42,8 +42,8 @@ variable (B : BigEtaleSite.{u}) {X Y : B.Scheme} (f : Y ⟶ X)
 /-- The projection of the base change along `f` of an étale scheme over `X` onto that scheme,
 as a natural transformation of the two underlying-scheme functors. -/
 def smallEtaleToOverBaseChangeProj :
-    (smallEtaleBaseChange B f ⋙ smallEtaleToOver B Y) ⋙ Over.forget Y.1 ⟶
-      smallEtaleToOver B X ⋙ Over.forget X.1 where
+    (smallEtaleBaseChange B f ⋙ smallEtaleToOver B Y) ⋙ Over.forget Y.obj ⟶
+      smallEtaleToOver B X ⋙ Over.forget X.obj where
   app U := B.inclusion.map (pullback.fst U.obj.hom f)
   naturality U V g := by
     change B.inclusion.map ((Over.pullback f).map g.hom).left ≫
@@ -53,7 +53,7 @@ def smallEtaleToOverBaseChangeProj :
     exact congrArg B.inclusion.map (pullback.lift_fst _ _ _)
 
 /-- The base change along `f` of an étale scheme over `X` sits in a pullback square over `f`. -/
-theorem smallEtaleToOverBaseChangeIsPullback (U : SmallEtale B X.1 X.2) :
+theorem smallEtaleToOverBaseChangeIsPullback (U : SmallEtale B X.obj X.property) :
     IsPullback ((smallEtaleToOverBaseChangeProj B f).app U)
       ((smallEtaleBaseChange B f ⋙ smallEtaleToOver B Y).obj U).hom
       ((smallEtaleToOver B X).obj U).hom f.hom :=

@@ -56,29 +56,27 @@ universe u
 
 namespace Stacks.Divisors
 
-/-- **Stacks Project, Tag 0C4V.** An `S`-rational map from a Noetherian scheme to a scheme
-proper over `S` extends to an `S`-morphism after a proper modification which is unchanged over
-the rational map's domain. -/
+/-- **Stacks Project, Tag 0C4V.** An `S`-rational map from a Noetherian scheme `X` to a scheme
+`Y` proper over `S` (with structure morphisms `sX` and `sY`) extends to an `S`-morphism after a
+proper modification which is unchanged over the rational map's domain. -/
 @[stacks 0C4V]
 theorem exists_proper_modification_resolving_partialMap
-    {S X Y : Scheme.{u}} [X.Over S] [Y.Over S] [IsNoetherian X]
-    [IsProper (Y ↘ S)] (f : X.PartialMap Y) [f.IsOver S] :
+    {S X Y : Scheme.{u}} (sX : X ⟶ S) (sY : Y ⟶ S) [IsNoetherian X]
+    [IsProper sY] (f : X.PartialMap Y) [f.IsOver sX sY] :
     ∃ (X' : Scheme.{u}) (p : X' ⟶ X) (f' : X' ⟶ Y),
       IsProper p ∧
-        f' ≫ (Y ↘ S) = p ≫ (X ↘ S) ∧
+        f' ≫ sY = p ≫ sX ∧
         IsIso (pullback.snd p f.domain.ι) ∧
         pullback.fst p f.domain.ι ≫ f' = pullback.snd p f.domain.ι ≫ f.hom := by
-  have hcompat : f.hom ≫ (Y ↘ S) = f.domain.ι ≫ (X ↘ S) := by
-    simp [(Scheme.Hom.isOver_iff (f := f.hom) (S := S)).mp (inferInstance : f.hom.IsOver S)]
-  let q : f.domain.toScheme ⟶ pullback (Y ↘ S) (X ↘ S) := pullback.lift f.hom f.domain.ι hcompat
+  let q : f.domain.toScheme ⟶ pullback sY sX := pullback.lift f.hom f.domain.ι (f.over sX sY)
   let i := q.imageι
-  let p : q.image ⟶ X := i ≫ pullback.snd (Y ↘ S) (X ↘ S)
-  let f' : q.image ⟶ Y := i ≫ pullback.fst (Y ↘ S) (X ↘ S)
-  have hq : q ≫ pullback.snd (Y ↘ S) (X ↘ S) = f.domain.ι := pullback.lift_snd _ _ _
+  let p : q.image ⟶ X := i ≫ pullback.snd sY sX
+  let f' : q.image ⟶ Y := i ≫ pullback.fst sY sX
+  have hq : q ≫ pullback.snd sY sX = f.domain.ι := pullback.lift_snd _ _ _
   have hIso : IsIso (pullback.snd p f.domain.ι) := by
     simpa [p, i, Category.assoc] using
       (AlgebraicGeometry.isIso_pullback_snd_imageι_comp_of_section
-        (pullback.snd (Y ↘ S) (X ↘ S)) f.domain
+        (pullback.snd sY sX) f.domain
         (noetherianSpace_isRetrocompact X (f.domain : Set X)) q hq)
   refine ⟨q.image, p, f', by dsimp [p, i]; infer_instance, ?_, hIso, ?_⟩
   · dsimp [f', p]; simp only [Category.assoc, pullback.condition]

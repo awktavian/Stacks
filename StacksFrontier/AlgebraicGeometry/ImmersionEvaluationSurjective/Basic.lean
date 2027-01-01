@@ -256,10 +256,10 @@ theorem span_germ_ratio_sub_eq_maximalIdeal
     (hφ : SurjectiveOnStalks (toPolynomialModel s hs f))
     {x : X} {i : Fin (n + 1)} (hx : x ∈ nvCover s i)
     (c : {j : Fin (n + 1) // j ≠ i} → k)
-    (hc : ∀ j, (X.presheaf.germ (nvCover s i) x hx).hom (ratio s i j.1)
+    (hc : ∀ j, (X.presheaf.germ (nvCover s i) x hx).hom (ratio s i j.val)
         - baseGerm f x (c j) ∈ maximalIdeal (X.presheaf.stalk x)) :
     Ideal.span (Set.range fun j : {j : Fin (n + 1) // j ≠ i} =>
-        (X.presheaf.germ (nvCover s i) x hx).hom (ratio s i j.1) - baseGerm f x (c j)) =
+        (X.presheaf.germ (nvCover s i) x hx).hom (ratio s i j.val) - baseGerm f x (c j)) =
       maximalIdeal (X.presheaf.stalk x) := by
   have := hφ
   have e : nvCover s i ≤ toPolynomialModel s hs f ⁻¹ᵁ
@@ -290,7 +290,7 @@ theorem span_germ_ratio_sub_eq_maximalIdeal
   -- the chart identification: `Y_j - c_j` pulls back to `s_j/s_i - c_j`
   have hkey : ∀ j, (X.presheaf.germ (nvCover s i) x hx).hom
       ((toPolynomialModel s hs f).appLE _ (nvCover s i) e (cs (gen j))) =
-      (X.presheaf.germ (nvCover s i) x hx).hom (ratio s i j.1) - baseGerm f x (c j) := by
+      (X.presheaf.germ (nvCover s i) x hx).hom (ratio s i j.val) - baseGerm f x (c j) := by
     intro j
     have h1 : (toPolynomialModel s hs f).appLE _ (nvCover s i) e (cs (gen j)) =
         chartPullback s hs f i (gen j) := rfl
@@ -358,12 +358,12 @@ theorem exists_coeff_sub_sum_smul_germ_mem
       w - ∑ j, baseGerm f x (c j) • (L.presheaf.Γgerm x).hom (s j) ∈ maximalSqSmul L x := by
   obtain ⟨i, hi⟩ := exists_mem_nvCover_of_generatesStalks s hs x
   choose c₀ hc₀ using fun j : {j : Fin (n + 1) // j ≠ i} =>
-    hres ((X.presheaf.germ (nvCover s i) x hi).hom (ratio s i j.1))
+    hres ((X.presheaf.germ (nvCover s i) x hi).hom (ratio s i j.val))
   have hm := span_germ_ratio_sub_eq_maximalIdeal s hs f hφ hi c₀ hc₀
   obtain ⟨r, hr⟩ := (Stacks.SectionProduct.mem_nonvanishingLocus_iff_generates L (s i) x).1 hi w
   obtain ⟨a, d, had⟩ := IsLocalRing.exists_sub_sum_mem_sq (baseGerm f x) hres
     (fun j : {j : Fin (n + 1) // j ≠ i} =>
-      (X.presheaf.germ (nvCover s i) x hi).hom (ratio s i j.1) - baseGerm f x (c₀ j)) hm r
+      (X.presheaf.germ (nvCover s i) x hi).hom (ratio s i j.val) - baseGerm f x (c₀ j)) hm r
   classical
   refine ⟨fun t => if h : t = i then a - ∑ j : {j : Fin (n + 1) // j ≠ i}, d j * c₀ j
     else d ⟨t, h⟩, ?_⟩
@@ -372,27 +372,27 @@ theorem exists_coeff_sub_sum_smul_germ_mem
         (L.presheaf.Γgerm x).hom (s t) =
       (baseGerm f x a +
         ∑ j : {j : Fin (n + 1) // j ≠ i}, baseGerm f x (d j) *
-          ((X.presheaf.germ (nvCover s i) x hi).hom (ratio s i j.1) - baseGerm f x (c₀ j))) •
+          ((X.presheaf.germ (nvCover s i) x hi).hom (ratio s i j.val) - baseGerm f x (c₀ j))) •
         (L.presheaf.Γgerm x).hom (s i) := by
     have hterm : ∀ j : {j : Fin (n + 1) // j ≠ i},
-        baseGerm f x (if h : j.1 = i then a - ∑ j : {j : Fin (n + 1) // j ≠ i}, d j * c₀ j
-            else d ⟨j.1, h⟩) • (L.presheaf.Γgerm x).hom (s j.1) =
+        baseGerm f x (if h : j.val = i then a - ∑ j : {j : Fin (n + 1) // j ≠ i}, d j * c₀ j
+            else d ⟨j.val, h⟩) • (L.presheaf.Γgerm x).hom (s j.val) =
           (baseGerm f x (d j) *
-            (X.presheaf.germ (nvCover s i) x hi).hom (ratio s i j.1)) •
+            (X.presheaf.germ (nvCover s i) x hi).hom (ratio s i j.val)) •
             (L.presheaf.Γgerm x).hom (s i) := by
       intro j
-      rw [dite_eq_right j.2, ← germ_ratio_smul_Γgerm s i j.1 hi, smul_smul]
+      rw [dite_eq_right j.property, ← germ_ratio_smul_Γgerm s i j.val hi, smul_smul]
     have hi0 : (if h : i = i then a - ∑ j : {j : Fin (n + 1) // j ≠ i}, d j * c₀ j
         else d ⟨i, h⟩) = a - ∑ j : {j : Fin (n + 1) // j ≠ i}, d j * c₀ j := dite_eq_left rfl
     have hcoef : baseGerm f x (a - ∑ j : {j : Fin (n + 1) // j ≠ i}, d j * c₀ j) +
         ∑ j : {j : Fin (n + 1) // j ≠ i}, baseGerm f x (d j) *
-          (X.presheaf.germ (nvCover s i) x hi).hom (ratio s i j.1) =
+          (X.presheaf.germ (nvCover s i) x hi).hom (ratio s i j.val) =
         baseGerm f x a +
           ∑ j : {j : Fin (n + 1) // j ≠ i}, baseGerm f x (d j) *
-            ((X.presheaf.germ (nvCover s i) x hi).hom (ratio s i j.1) -
+            ((X.presheaf.germ (nvCover s i) x hi).hom (ratio s i j.val) -
               baseGerm f x (c₀ j)) := by
       rw [Finset.sum_congr rfl fun (j : {j : Fin (n + 1) // j ≠ i}) _ => mul_sub
-          (baseGerm f x (d j)) ((X.presheaf.germ (nvCover s i) x hi).hom (ratio s i j.1))
+          (baseGerm f x (d j)) ((X.presheaf.germ (nvCover s i) x hi).hom (ratio s i j.val))
           (baseGerm f x (c₀ j)),
         Finset.sum_sub_distrib, map_sub, map_sum,
         Finset.sum_congr rfl fun (j : {j : Fin (n + 1) // j ≠ i}) _ =>

@@ -185,18 +185,18 @@ theorem baseTopology_over_hasConservativeFamily (τ : SiteKind) (T : B.Schemes) 
     ((B.baseTopology τ).over T).HasConservativeFamily.{u + 1} := by
   cases τ with
   | zariski =>
-      exact (B.bigZariskiOver_topology_toBigZariskiSite T.1 T.2) ▸
-        bigZariski_hasConservativeFamily B.toBigZariskiSite T.1 T.2
+      exact (B.bigZariskiOver_topology_toBigZariskiSite T.obj T.property) ▸
+        bigZariski_hasConservativeFamily B.toBigZariskiSite T.obj T.property
   | etale =>
-      exact (B.bigEtaleOver_topology_toBigEtaleSite T.1 T.2) ▸
-        bigEtale_hasConservativeFamily B.toBigEtaleSite T.1 T.2
+      exact (B.bigEtaleOver_topology_toBigEtaleSite T.obj T.property) ▸
+        bigEtale_hasConservativeFamily B.toBigEtaleSite T.obj T.property
   | smooth =>
-      exact (B.bigSmoothOver_topology_toBigSmoothSite T.1 T.2) ▸
-        bigSmooth_hasConservativeFamily B.toBigSmoothSite T.1 T.2
+      exact (B.bigSmoothOver_topology_toBigSmoothSite T.obj T.property) ▸
+        bigSmooth_hasConservativeFamily B.toBigSmoothSite T.obj T.property
   | syntomic =>
-      exact (B.bigSyntomicOver_topology_toBigSyntomicSite T.1 T.2) ▸
-        bigSyntomic_hasConservativeFamily B.toBigSyntomicSite T.1 T.2
-  | fppf => exact bigFppf_hasConservativeFamily B T.1 T.2
+      exact (B.bigSyntomicOver_topology_toBigSyntomicSite T.obj T.property) ▸
+        bigSyntomic_hasConservativeFamily B.toBigSyntomicSite T.obj T.property
+  | fppf => exact bigFppf_hasConservativeFamily B T.obj T.property
 
 end BigFppfSite
 

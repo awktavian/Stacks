@@ -123,18 +123,11 @@ section TensorCongr
 def tensorLeftFunctorSchemeIsoOfIso (P : Scheme.{u}) {K K' : P.Modules} (e : K ≅ K') :
     ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u}
         ⟨P.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ (P.presheaf)
-          (forget₂ CommRingCat RingCat) (P.ringCatSheaf.2)⟩).obj (K)) ≅
+          (forget₂ CommRingCat RingCat) (P.ringCatSheaf.property)⟩).obj (K)) ≅
       ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u}
         ⟨P.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ (P.presheaf)
-          (forget₂ CommRingCat RingCat) (P.ringCatSheaf.2)⟩).obj (K')) := by
-  let : MonoidalCategory (PresheafOfModules.{u} P.ringCatSheaf.obj) := by
-    change MonoidalCategory (PresheafOfModules.{u}
-      (Stacks.SheafOfModules.TensorSheafification.structureRingPresheaf P.presheaf))
-    infer_instance
-  exact Functor.isoWhiskerLeft (SheafOfModules.forget _)
-    (Functor.isoWhiskerRight
-      ((MonoidalCategory.curriedTensor _).mapIso ((SheafOfModules.forget _).mapIso e))
-      (Stacks.SheafOfModules.TensorSheafification.sheafify P.presheaf P.ringCatSheaf.2))
+          (forget₂ CommRingCat RingCat) (P.ringCatSheaf.property)⟩).obj (K')) :=
+  (Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} _).mapIso e
 
 end TensorCongr
 
@@ -157,13 +150,14 @@ def integralTransformIntegrandSourceChangeIso (R : Type u) [CommRing R]
       (((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u}
         ⟨(pullback X.hom Y.hom).presheaf, Presheaf.isSheaf_of_isSheaf_comp _
           ((pullback X.hom Y.hom).presheaf) (forget₂ CommRingCat RingCat)
-          ((pullback X.hom Y.hom).ringCatSheaf.2)⟩).obj (K.obj))) ≪≫
+          ((pullback X.hom Y.hom).ringCatSheaf.property)⟩).obj (K.obj))) ≪≫
     Functor.isoWhiskerLeft
       ((SheafOfModules.isQuasicoherent X'.left.ringCatSheaf).ι ⋙
         Scheme.Modules.pullback (pullback.fst X'.hom Y.hom) ⋙
           Scheme.Modules.pushforward (sourceChangeMap R X X' Y f))
       ((Stacks.SheafOfModules.TensorPower.tensorLeftIsoTensorRight
-        ((pullback X.hom Y.hom)).presheaf ((pullback X.hom Y.hom)).ringCatSheaf.2 (K.obj))) ≪≫
+        ((pullback X.hom Y.hom)).presheaf ((pullback X.hom Y.hom)).ringCatSheaf.property
+            (K.obj))) ≪≫
     projectionFormulaSourceIsoOfFunctor (sourceChangeMap R X X' Y f) K.obj K.property
       ((SheafOfModules.isQuasicoherent X'.left.ringCatSheaf).ι ⋙
         Scheme.Modules.pullback (pullback.fst X'.hom Y.hom))
@@ -173,7 +167,7 @@ def integralTransformIntegrandSourceChangeIso (R : Type u) [CommRing R]
         ((SheafOfModules.isQuasicoherent X'.left.ringCatSheaf).ι ⋙
           Scheme.Modules.pullback (pullback.fst X'.hom Y.hom))
         ((Stacks.SheafOfModules.TensorPower.tensorLeftIsoTensorRight
-          ((pullback X'.hom Y.hom)).presheaf ((pullback X'.hom Y.hom)).ringCatSheaf.2
+          ((pullback X'.hom Y.hom)).presheaf ((pullback X'.hom Y.hom)).ringCatSheaf.property
           (((Scheme.Modules.pullback (sourceChangeMap R X X' Y f)).obj K.obj)))).symm)
       (Scheme.Modules.pushforward (sourceChangeMap R X X' Y f))
 
@@ -383,7 +377,7 @@ theorem opensRange_baseChangeOpenTargetMap (T Y : Over (Spec (.of R))) (U : T.le
     (baseChangeOpenTargetMap R T Y U).opensRange = pullback.fst T.hom Y.hom ⁻¹ᵁ U := by
   rw [opensRange_of_isPullback
     (isPullback_sourceChangeMap R T (openSubOver R T U) Y (openSubOverHom R T U))]
-  show pullback.fst T.hom Y.hom ⁻¹ᵁ U.ι.opensRange = _
+  change pullback.fst T.hom Y.hom ⁻¹ᵁ U.ι.opensRange = _
   rw [Scheme.Opens.opensRange_ι]
 
 /-- `(U ×_R X) ×_R Y` is the open subscheme `pr_{13}^{-1}(U ×_R Y)` of `(T ×_R X) ×_R Y`. -/
@@ -393,11 +387,11 @@ theorem opensRange_baseChangeOpenTripleMap (T X Y : Over (Spec (.of R))) (U : T.
   rw [opensRange_of_isPullback (isPullback_sourceChangeMap R (baseChangeSourceOver R T X)
       (baseChangeSourceOver R (openSubOver R T U) X) Y (baseChangeOpenSourceHom R T X U)),
     opensRange_baseChangeOpenTargetMap]
-  show pullback.fst (baseChangeSourceOver R T X).hom Y.hom ⁻¹ᵁ
+  change pullback.fst (baseChangeSourceOver R T X).hom Y.hom ⁻¹ᵁ
       (sourceChangeMap R T (openSubOver R T U) X (openSubOverHom R T U)).opensRange = _
   rw [opensRange_of_isPullback
     (isPullback_sourceChangeMap R T (openSubOver R T U) X (openSubOverHom R T U))]
-  show pullback.fst (baseChangeSourceOver R T X).hom Y.hom ⁻¹ᵁ
+  change pullback.fst (baseChangeSourceOver R T X).hom Y.hom ⁻¹ᵁ
       (pullback.fst T.hom X.hom ⁻¹ᵁ U.ι.opensRange) = _
   rw [Scheme.Opens.opensRange_ι, ← Scheme.Hom.comp_preimage, ← Scheme.Hom.comp_preimage,
     sourceChangeMap_comp_fst R T (baseChangeSourceOver R T X) Y (baseChangeSourceOverFst R T X)]

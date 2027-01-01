@@ -75,7 +75,7 @@ theorem isIso_derivedSheafHomothety_of_bijective_monoidal {X : Scheme.{u}} [Comp
 
 attribute [local implicit_reducible] structureSheafRing
   StrictlyPerfect.structureSheafOfRings StrictlyPerfect.structureModule
-  Stacks.SheafOfModules.Tensor.ringSheaf TopCat.Presheaf.IsSheaf TopCat.Sheaf
+  Stacks.SheafOfModules.Tensor.ringSheaf
 
 attribute [local instance] Stacks.Topology.SheafTensorAdditiveOnOpens.sheafTensorAdditive
   Stacks.Topology.SheafTensorAdditiveOnOpens.sheafTensorObjAdditive
@@ -92,6 +92,7 @@ def hasRightDualOfIsPerfect {Z : Scheme.{u}} (K : DerivedCategory Z.Modules)
 variable {X Y : Scheme.{u}} (f : X ⟶ Y) [CompactSpace Y] [QuasiSeparatedSpace Y] [IsProper f]
   [Flat f] [LocallyOfFinitePresentation f]
 
+omit [CompactSpace Y] [QuasiSeparatedSpace Y] in
 /-- For a perfect `E` on `X`, the derived pushforward `Rf_* E^∨` of its dual is perfect on `Y`. -/
 theorem isPerfect_derivedPushforward_dual (E : DerivedCategory X.Modules)
     (hE : Stacks.Cohomology.PerfectComplexes.IsPerfect (X := X.toRingedSpace) E) :
@@ -219,7 +220,10 @@ theorem isIso_derivedSheafHomothety_relativeDualizingComplex :
   have : QuasiSeparatedSpace X := quasiSeparatedSpace_of_quasiSeparated f
   have hRP := isRelativelyPerfect_relativeDualizingComplex f
   have hloc := AlgebraicGeometry.isLocallyBoundedBelow_of_isPerfectRelativeTo f
-    (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _) (fun _ => rfl) _ hRP
+    (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+      (RingedSpace.inverseImage Y.toRingedSpace f.base))
+    (Scheme.Hom.isGenuineRelativeTensorFamily_canonicalFamily f) _
+    ((Scheme.Hom.isPerfectRelativeTo_canonicalFamily_iff f _).mpr hRP)
   obtain ⟨N, hN⟩ := RingedSpace.exists_isGE_of_isLocallyBoundedBelow X.toRingedSpace _ hloc
   have hb : DerivedCategoryB.IsBoundedBelow (relativeDualizingComplex f).obj :=
     ⟨N, fun n hn => (DerivedCategory.isGE_iff _ N).1 hN n hn⟩

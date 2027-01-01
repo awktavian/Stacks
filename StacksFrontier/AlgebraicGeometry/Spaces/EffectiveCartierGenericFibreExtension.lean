@@ -68,7 +68,27 @@ open scoped TensorProduct nonZeroDivisors
 
 universe u v w
 
+namespace AlgebraicGeometry
+
+/-- Pullbacks of presheaves of types (instance search times out without this shortcut). -/
+abbrev hasLimit_cospan_presheaf_EffectiveCartierGenericFibreExtension
+    {C : Type v} [Category.{u} C] {X Y Z : Cᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  @HasLimitsOfShape.has_limit _ _ _ _
+    (@functorCategoryHasLimitsOfShape _ _ _ _ _ _ inferInstance) _
+
+/-- Small products of presheaves of types (instance search times out without this shortcut). -/
+abbrev hasLimitsOfShape_discrete_presheaf_EffectiveCartierGenericFibreExtension
+    {C : Type v} [Category.{u} C] (J : Type) :
+    HasLimitsOfShape (Discrete J) (Cᵒᵖ ⥤ Type u) :=
+  @functorCategoryHasLimitsOfShape _ _ _ _ _ _ inferInstance
+
+end AlgebraicGeometry
+
 namespace AlgebraicGeometry.GenericFibreExtension
+
+attribute [local instance high] hasLimit_cospan_presheaf_EffectiveCartierGenericFibreExtension
+  hasLimitsOfShape_discrete_presheaf_EffectiveCartierGenericFibreExtension
 
 attribute [local instance] MorphismProperty.IsStableUnderBaseChange.respectsIso
   MorphismProperty.relative_isStableUnderBaseChange
@@ -123,10 +143,10 @@ private def relocalizedYonedaRepresentableBy (T : Over V) :
       { toFun := fun g => ⟨⟨g.left ≫ T.hom, Over.homMk g.left rfl⟩, by
           change (g.left ≫ T.hom) ≫ c = W.hom
           simpa [Category.assoc] using g.w⟩
-        invFun := fun x => Over.homMk x.1.2.left (by
-          change x.1.2.left ≫ (T.hom ≫ c) = W.hom
+        invFun := fun x => Over.homMk x.val.2.left (by
+          change x.val.2.left ≫ (T.hom ≫ c) = W.hom
           rw [← Category.assoc]
-          exact (congrArg (fun t => t ≫ c) x.1.2.w).trans x.2)
+          exact (congrArg (fun t => t ≫ c) x.val.2.w).trans x.property)
         left_inv := fun g => by ext; rfl
         right_inv := by
           intro x
@@ -158,18 +178,19 @@ private theorem relocalize_factors {F : (Over V)ᵒᵖ ⥤ Type v}
       a = yoneda.map e.hom ≫ (relocalizedYonedaIso c T').hom ≫
         (OverShriek.relocalizePresheafFunctor c).map b := by
   let x := yonedaEquiv a
-  let T' : Over V := Over.mk x.1.1
+  let T' : Over V := Over.mk x.val.1
   let e : T ≅ (Over.map c).obj T' := Over.isoMk (Iso.refl _) (by
-    have hx := x.2
-    change x.1.1 ≫ c = T.hom at hx
+    have hx := x.property
+    change x.val.1 ≫ c = T.hom at hx
     simpa [T'] using hx)
-  refine ⟨T', e, yonedaEquiv.symm x.1.2, ?_⟩
+  refine ⟨T', e, yonedaEquiv.symm x.val.2, ?_⟩
   apply yonedaEquiv.injective
-  show x = _
+  change x = _
   apply Subtype.ext
   dsimp [yonedaEquiv, e, relocalizedYonedaIso, Functor.representableByEquiv,
     relocalizedYonedaRepresentableBy]
-  exact (OverShriek.sigmaMk_eq_self F x.1.2 _ (by change 𝟙 T.left ≫ 𝟙 T.left = 𝟙 T.left; simp)).symm
+  exact (OverShriek.sigmaMk_eq_self F x.val.2 _
+      (by change 𝟙 T.left ≫ 𝟙 T.left = 𝟙 T.left; simp)).symm
 
 private theorem relocalize_source_factors {F : (Over V)ᵒᵖ ⥤ Type v}
     {T : Over U}
@@ -199,12 +220,12 @@ private theorem presheaf_relocalize (P : MorphismProperty (Over U)) [P.RespectsI
       iR.symm (Iso.refl _) iT.symm (Iso.refl _)
     · simp [iR, t]
     · simp only [Iso.symm_hom, Functor.map_comp]
-      show L.map (yoneda.map s) ≫ iT.inv =
+      change L.map (yoneda.map s) ≫ iT.inv =
         iR.inv ≫ yoneda.map (J.map s) ≫ yoneda.map e.inv
       apply (cancel_epi iR.hom).mp
       simp only [iT, Iso.trans_inv, Functor.mapIso_inv,
         Iso.hom_inv_id_assoc]
-      show (relocalizedYonedaIso c R).hom ≫
+      change (relocalizedYonedaIso c R).hom ≫
         (OverShriek.relocalizePresheafFunctor c).map (yoneda.map s) ≫
         (relocalizedYonedaIso c T').inv ≫ yoneda.map e.inv = _
       rw [← reassoc_of% (relocalizedYonedaIso_naturality c s)]
@@ -233,7 +254,7 @@ private theorem isEtale_of_presheaf
 
 private def relocalizeToBase (F : (Over V)ᵒᵖ ⥤ Type v) :
     (OverShriek.relocalizePresheafFunctor c).obj F ⟶ yoneda.obj (Over.mk c) where
-  app W := ↾fun s => Over.homMk s.1.1 s.2
+  app W := ↾fun s => Over.homMk s.val.1 s.property
   naturality W W' f := by ext s; rfl
 
 private theorem relocalizeRestriction_isPullback (F : (Over U)ᵒᵖ ⥤ Type v)
@@ -263,7 +284,7 @@ private theorem relocalizeRestriction_isPullback (F : (Over U)ᵒᵖ ⥤ Type v)
     let e : W.unop ≅ Over.mk (y.left ≫ c) :=
       Over.isoMk (Iso.refl _) (by simpa using y.w)
     refine ⟨⟨⟨y.left, F.map e.inv.op x⟩, y.w⟩, ?_, ?_⟩
-    · show F.map e.hom.op (F.map e.inv.op x) = x
+    · change F.map e.hom.op (F.map e.inv.op x) = x
       simp [← Functor.map_comp_apply, ← op_comp]
     · apply Over.OverMorphism.ext
       rfl
@@ -294,7 +315,7 @@ private theorem relocalizeRestrict_range_ofRestricted [Mono c]
   · rintro ⟨⟨⟨ψ, y⟩, hψ⟩, hy⟩
     have he : ψ = W.unop.hom := (cancel_mono c).1 hψ
     subst ψ
-    have hval : (y.1 : F.obj ((Over.map c).op.obj W)) = x := by
+    have hval : (y.val : F.obj ((Over.map c).op.obj W)) = x := by
       change OverShriek.relocalizeDescend c D.ι rfl y = x at hy
       exact (OverShriek.relocalizeDescend_self c D.ι W.unop.hom y).symm.trans hy
     exact hval ▸ y.property
@@ -319,26 +340,26 @@ private theorem preimage_eq_range_of_isPullback
   · rintro ⟨y, rfl⟩
     have hw := congrArg (fun α => α.app W y) h.w
     change (t.app W y).val = f.app W (s.app W y) at hw
-    show f.app W (s.app W y) ∈ D.obj W
+    change f.app W (s.app W y) ∈ D.obj W
     exact hw ▸ (t.app W y).property
 
 private theorem exists_scheme_pullback
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (X : AlgebraicSpaces B S hS)
-    (D : Space.ClosedSubspaces B S hS X.1)
-    (U : BigFppfOver B S hS) (a : yoneda.obj U ⟶ X.1) :
+    (D : Space.ClosedSubspaces B S hS X.obj)
+    (U : BigFppfOver B S hS) (a : yoneda.obj U ⟶ X.obj) :
     ∃ (I : ((BigFppfOver.toScheme B S hS).obj U).IdealSheafData)
       (V : BigFppfOver B S hS) (j : V ⟶ U)
       (e : (BigFppfOver.toScheme B S hS).obj V ≅ I.subscheme),
       (BigFppfOver.toScheme B S hS).map j = e.hom ≫ I.subschemeι ∧
-      D.1.preimage a = Subfunctor.range (yoneda.map j) := by
+      D.val.preimage a = Subfunctor.range (yoneda.map j) := by
   let T := BigFppfOver.toScheme B S hS
-  let V := D.2.2.rep.pullback a
-  let j := D.2.2.rep.snd a
-  have : IsClosedImmersion (T.map j) := D.2.2.property_snd a
+  let V := D.property.2.rep.pullback a
+  let j := D.property.2.rep.snd a
+  have : IsClosedImmersion (T.map j) := D.property.2.property_snd a
   refine ⟨(T.map j).ker, V, j, asIso (T.map j).toImage, ?_, ?_⟩
   · exact (Scheme.Hom.toImage_imageι _).symm
-  · exact preimage_eq_range_of_isPullback D.1 a _ _ (D.2.2.rep.isPullback a)
+  · exact preimage_eq_range_of_isPullback D.val a _ _ (D.property.2.rep.isPullback a)
 
 /-- A factorization of maps of schemes in the chosen big site lifts uniquely
 to the over category. -/
@@ -461,7 +482,7 @@ private theorem preimage_relocalizeRestrict_eq_range_pullback
   let t := eU.inv.app W x
   have hbase : a.app ((Over.map g).op.obj W) t ∈ Z.obj ((Over.map g).op.obj W) ↔
       t ∈ (Subfunctor.range (yoneda.map j)).obj ((Over.map g).op.obj W) := by
-    show t ∈ (Z.preimage a).obj ((Over.map g).op.obj W) ↔ _
+    change t ∈ (Z.preimage a).obj ((Over.map g).op.obj W) ↔ _
     rw [hpre]
   have hnat := congrArg (fun φ => φ.app W)
     (relocalizeRestrictYonedaIso_naturality B S S' hS hS' g j)
@@ -492,7 +513,7 @@ private theorem preimage_relocalizeRestrict_eq_range_pullback
         _ = t := congrArg (eU.inv.app W) hy
     have hx : a.app ((Over.map g).op.obj W) t ∈ Z.obj ((Over.map g).op.obj W) :=
       hbase.mpr ⟨y', ht⟩
-    show (eU.inv ≫ R.map a).app W x ∈
+    change (eU.inv ≫ R.map a).app W x ∈
       (Subfunctor.range (R.map Z.ι)).obj W
     rw [mem_range_relocalizeRestrict_subfunctor B S S' hS hS' g Z W]
     exact hx
@@ -552,30 +573,30 @@ private theorem schemeTheoreticImage_restrict_eq
     (g : B.obj hS ⟶ B.obj hS') [Mono g]
     (X : AlgebraicSpaces B S' hS')
     (D : Space.ClosedSubspaces B S hS
-      ((OverShriek.relocalizeRestrict g).obj X.1))
+      ((OverShriek.relocalizeRestrict g).obj X.obj))
     (hj : Space.IsFlat B S' hS'
       (OverShriek.relocalizeOfRestricted g
-        (𝟙 ((OverShriek.relocalizeRestrict g).obj X.1))))
+        (𝟙 ((OverShriek.relocalizeRestrict g).obj X.obj))))
     (hi : Space.IsQuasiCompact B S' hS'
-      (OverShriek.relocalizeOfRestricted g D.1.ι)) :
+      (OverShriek.relocalizeOfRestricted g D.val.ι)) :
     Subfunctor.range ((OverShriek.relocalizeRestrict g).map
       (Space.schemeTheoreticImageSubfunctor B S' hS'
-        (OverShriek.relocalizeOfRestricted g D.1.ι)).ι) = D.1 := by
+        (OverShriek.relocalizeOfRestricted g D.val.ι)).ι) = D.val := by
   let L := OverShriek.relocalizePresheafFunctor g
   let R := OverShriek.relocalizeRestrict g
-  let XK := R.obj X.1
+  let XK := R.obj X.obj
   let j := OverShriek.relocalizeOfRestricted g (𝟙 XK)
-  let i := OverShriek.relocalizeOfRestricted g D.1.ι
-  have hjmono : Mono j := relocalizeCounit_mono g X.1
-  let d := L.map D.1.ι
+  let i := OverShriek.relocalizeOfRestricted g D.val.ι
+  have hjmono : Mono j := relocalizeCounit_mono g X.obj
+  let d := L.map D.val.ι
   have hdmono : Mono d := by
     have : PreservesLimitsOfShape WalkingCospan L := relocalize_preservesPullbacks g
-    exact Functor.map_mono L D.1.ι
-  have hfac : d ≫ j = i := relocalize_map_comp_counit g D.1.ι
+    exact Functor.map_mono L D.val.ι
+  have hfac : d ≫ j = i := relocalize_map_comp_counit g D.val.ι
   let hD := isAlgebraicSpace_viewOver B S S' hS hS' g
-    D.1.toFunctor D.2.1
+    D.val.toFunctor D.property.1
   let hXK := isAlgebraicSpace_viewOver B S S' hS hS' g XK
-    (isAlgebraicSpace_relocalizeRestrict B S S' hS hS' g X.1 X.2)
+    (isAlgebraicSpace_relocalizeRestrict B S S' hS hS' g X.obj X.property)
   let Z := Space.schemeTheoreticImageSubfunctor B S' hS' i
   have hdclosed : Space.IsClosedImmersion B S' hS' d := by
     let : (MorphismProperty.inverseImage (@IsClosedImmersion.{u})
@@ -583,7 +604,7 @@ private theorem schemeTheoreticImage_restrict_eq
       MorphismProperty.RespectsIso.inverseImage (@IsClosedImmersion.{u}) _
     exact presheaf_relocalize g
       (MorphismProperty.inverseImage (@IsClosedImmersion.{u})
-        (BigFppfOver.toScheme B S' hS')) D.1.ι D.2.2
+        (BigFppfOver.toScheme B S' hS')) D.val.ι D.property.2
   have hd : Space.IsClosedSubspace B S' hS' (Subfunctor.range d) :=
     isClosedSubspace_range B S' hS' hD d hdclosed
   have hpb : pullback.snd i j = pullback.fst i j ≫ d := by
@@ -592,29 +613,29 @@ private theorem schemeTheoreticImage_restrict_eq
   have hpre : Z.preimage j ≤ Subfunctor.range d := by
     rw [← Space.schemeTheoreticImageSubfunctor_pullback_snd_of_isFlat_of_isQuasiCompact'
       B S' hS' j i
-      hXK X.2 hD hj hi]
+      hXK X.property hD hj hi]
     apply Space.schemeTheoreticImageSubfunctor_le B S' hS' _ hd
     rw [hpb]
     exact Subfunctor.range_comp_le _ _
-  show Subfunctor.range (R.map Z.ι) = D.1
+  change Subfunctor.range (R.map Z.ι) = D.val
   ext W x
   constructor
   · rintro ⟨z, rfl⟩
     let a : (L.obj XK).obj ((Over.map g).op.obj W) :=
-      ⟨⟨W.unop.hom, z.1⟩, rfl⟩
-    have haeval : j.app ((Over.map g).op.obj W) a = z.1 :=
-      OverShriek.relocalizeDescend_self g (F := X.1) (𝟙 XK) W.unop.hom z.1
+      ⟨⟨W.unop.hom, z.val⟩, rfl⟩
+    have haeval : j.app ((Over.map g).op.obj W) a = z.val :=
+      OverShriek.relocalizeDescend_self g (F := X.obj) (𝟙 XK) W.unop.hom z.val
     have ha : a ∈ (Z.preimage j).obj ((Over.map g).op.obj W) := by
-      show j.app ((Over.map g).op.obj W) a ∈ Z.obj ((Over.map g).op.obj W)
+      change j.app ((Over.map g).op.obj W) a ∈ Z.obj ((Over.map g).op.obj W)
       rw [haeval]
-      exact z.2
+      exact z.property
     obtain ⟨y, hy⟩ := hpre _ ha
-    have hiy : (R.map i).app W y = z.1 := by
+    have hiy : (R.map i).app W y = z.val := by
       have h := congrArg (fun t => j.app ((Over.map g).op.obj W) t) hy
       change (d ≫ j).app ((Over.map g).op.obj W) y = _ at h
       rw [hfac] at h
       exact h.trans haeval
-    have hz : z.1 ∈ (Subfunctor.range (R.map i)).obj W := ⟨y, hiy⟩
+    have hz : z.val ∈ (Subfunctor.range (R.map i)).obj W := ⟨y, hiy⟩
     rwa [relocalizeRestrict_range_ofRestricted g] at hz
   · intro hx
     have hdi : x ∈ (Subfunctor.range (R.map i)).obj W := by
@@ -701,7 +722,7 @@ private theorem mono_spec_map_algebraMap {R K : Type u} [CommRing R] [IsDomain R
     Mono (Spec.map (CommRingCat.ofHom (algebraMap R K))) := by
   have : Epi (CommRingCat.ofHom (algebraMap R K)) :=
     IsLocalization.epi (nonZeroDivisors R) K
-  show Mono (Scheme.Spec.map (CommRingCat.ofHom (algebraMap R K)).op)
+  change Mono (Scheme.Spec.map (CommRingCat.ofHom (algebraMap R K)).op)
   exact Functor.map_mono Scheme.Spec _
 
 /-- The inclusion of the generic point of the spectrum of a domain is a monomorphism of the
@@ -717,7 +738,7 @@ private theorem specAlgebraMapHom_mono {R K : Type u} [CommRing R] [IsDomain R]
 private theorem flat_spec_map_algebraMap {R K : Type u} [CommRing R] [Field K] [Algebra R K]
     [IsFractionRing R K] : Flat (Spec.map (CommRingCat.ofHom (algebraMap R K))) := by
   apply Flat.SpecMap_iff.mpr
-  show (algebraMap R K).Flat
+  change (algebraMap R K).Flat
   exact RingHom.flat_algebraMap_iff.mpr (IsLocalization.flat K (nonZeroDivisors R))
 
 private theorem isFlat_relocalizeCounit
@@ -725,36 +746,36 @@ private theorem isFlat_relocalizeCounit
     (hS : B.Contains S) (hS' : B.Contains S')
     (g : B.obj hS ⟶ B.obj hS')
     (X : AlgebraicSpaces B S' hS')
-    (f : X.1 ⟶ yoneda.obj (Over.mk (𝟙 (B.obj hS'))))
+    (f : X.obj ⟶ yoneda.obj (Over.mk (𝟙 (B.obj hS'))))
     (hg : Flat (B.inclusion.map g)) :
     Space.IsFlat B S' hS'
       (OverShriek.relocalizeOfRestricted g
-        (𝟙 ((OverShriek.relocalizeRestrict g).obj X.1))) := by
-  have hj := presheaf_relocalizeCounit B S S' hS hS' g X.1 f (@Flat.{u}) hg
+        (𝟙 ((OverShriek.relocalizeRestrict g).obj X.obj))) := by
+  have hj := presheaf_relocalizeCounit B S S' hS hS' g X.obj f (@Flat.{u}) hg
   exact (Space.isFlat_iff_presheaf B S' hS'
     (isAlgebraicSpace_viewOver B S S' hS hS' g _
-      (isAlgebraicSpace_relocalizeRestrict B S S' hS hS' g X.1 X.2))
-    X.2 hj.rep).2 hj
+      (isAlgebraicSpace_relocalizeRestrict B S S' hS hS' g X.obj X.property))
+    X.property hj.rep).2 hj
 
 private theorem presheaf_relocalize_closedSubspace
     (B : BigFppfSite.{u}) (S S' : Scheme.{u})
     (hS : B.Contains S) (hS' : B.Contains S')
     (g : B.obj hS ⟶ B.obj hS')
     (X : AlgebraicSpaces B S' hS')
-    (f : X.1 ⟶ yoneda.obj (Over.mk (𝟙 (B.obj hS'))))
+    (f : X.obj ⟶ yoneda.obj (Over.mk (𝟙 (B.obj hS'))))
     (hg : QuasiCompact (B.inclusion.map g))
     (D : Space.ClosedSubspaces B S hS
-      ((OverShriek.relocalizeRestrict g).obj X.1)) :
+      ((OverShriek.relocalizeRestrict g).obj X.obj)) :
     (MorphismProperty.inverseImage (@QuasiCompact.{u})
       (BigFppfOver.toScheme B S' hS')).presheaf
-      (OverShriek.relocalizeOfRestricted g D.1.ι) := by
+      (OverShriek.relocalizeOfRestricted g D.val.ι) := by
   let L := OverShriek.relocalizePresheafFunctor g
   let j := OverShriek.relocalizeOfRestricted g
-    (𝟙 ((OverShriek.relocalizeRestrict g).obj X.1))
+    (𝟙 ((OverShriek.relocalizeRestrict g).obj X.obj))
   let Q := MorphismProperty.inverseImage (@QuasiCompact.{u})
     (BigFppfOver.toScheme B S' hS')
-  have hj : Q.presheaf j := presheaf_relocalizeCounit B S S' hS hS' g X.1 f _ hg
-  have hd : Q.presheaf (L.map D.1.ι) := by
+  have hj : Q.presheaf j := presheaf_relocalizeCounit B S S' hS hS' g X.obj f _ hg
+  have hd : Q.presheaf (L.map D.val.ι) := by
     let : MorphismProperty.RespectsIso (@QuasiCompact.{u} : MorphismProperty Scheme.{u}) :=
       @MorphismProperty.IsStableUnderBaseChange.respectsIso _ _ _
         quasiCompact_isStableUnderBaseChange
@@ -764,27 +785,27 @@ private theorem presheaf_relocalize_closedSubspace
       intro A C h hh
       have : IsClosedImmersion ((BigFppfOver.toScheme B S hS).map h) := hh
       exact (inferInstance : QuasiCompact ((BigFppfOver.toScheme B S hS).map h))
-    exact presheaf_relocalize g Q D.1.ι
-      (MorphismProperty.relative_monotone hmono _ D.2.2)
+    exact presheaf_relocalize g Q D.val.ι
+      (MorphismProperty.relative_monotone hmono _ D.property.2)
   have : Q.IsStableUnderComposition :=
     MorphismProperty.IsStableUnderComposition.inverseImage _
   have : Q.presheaf.IsStableUnderComposition := MorphismProperty.relative_isStableUnderComposition Q
   have hi := Q.presheaf.comp_mem _ _ hd hj
-  exact relocalize_map_comp_counit g D.1.ι ▸ hi
+  exact relocalize_map_comp_counit g D.val.ι ▸ hi
 
 private theorem isQuasiCompact_relocalize_closedSubspace
     (B : BigFppfSite.{u}) (S S' : Scheme.{u})
     (hS : B.Contains S) (hS' : B.Contains S')
     (g : B.obj hS ⟶ B.obj hS')
     (X : AlgebraicSpaces B S' hS')
-    (f : X.1 ⟶ yoneda.obj (Over.mk (𝟙 (B.obj hS'))))
+    (f : X.obj ⟶ yoneda.obj (Over.mk (𝟙 (B.obj hS'))))
     (hg : QuasiCompact (B.inclusion.map g))
     (D : Space.ClosedSubspaces B S hS
-      ((OverShriek.relocalizeRestrict g).obj X.1)) :
+      ((OverShriek.relocalizeRestrict g).obj X.obj)) :
     Space.IsQuasiCompact B S' hS'
-      (OverShriek.relocalizeOfRestricted g D.1.ι) :=
+      (OverShriek.relocalizeOfRestricted g D.val.ι) :=
   isQuasiCompact_of_presheaf B S' hS'
-    (isAlgebraicSpace_viewOver B S S' hS hS' g _ D.2.1) X.2 _
+    (isAlgebraicSpace_viewOver B S S' hS hS' g _ D.property.1) X.property _
     (presheaf_relocalize_closedSubspace B S S' hS hS' g X f hg D)
 
 private theorem etale_presheaf_id
@@ -801,9 +822,9 @@ private theorem etale_presheaf_id
 private theorem smooth_chart_structureMap
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (X : AlgebraicSpaces B S hS)
-    (f : X.1 ⟶ yoneda.obj (Over.mk (𝟙 (B.obj hS))))
+    (f : X.obj ⟶ yoneda.obj (Over.mk (𝟙 (B.obj hS))))
     (hf : Space.IsSmooth B S hS f)
-    (U : BigFppfOver B S hS) (a : yoneda.obj U ⟶ X.1)
+    (U : BigFppfOver B S hS) (a : yoneda.obj U ⟶ X.obj)
     (ha : (MorphismProperty.inverseImage (@Etale.{u})
       (BigFppfOver.toScheme B S hS)).presheaf a) :
     Smooth (B.inclusion.map U.hom) := by
@@ -942,38 +963,38 @@ theorem _root_.AlgebraicGeometry.Space.exists_isEffectiveCartierDivisor_genericF
     {K : Type u} [Field K] [Algebra R K] [IsFractionRing R K]
     (B : BigFppfSite.{u}) (hR : B.Contains (Spec (.of R))) (hK : B.Contains (Spec (.of K)))
     (X : AlgebraicSpaces B (Spec (.of R)) hR)
-    (hX : Space.IsSmooth B (Spec (.of R)) hR (Space.toBaseSiteMap B (Spec (.of R)) hR X.1))
+    (hX : Space.IsSmooth B (Spec (.of R)) hR (Space.toBaseSiteMap B (Spec (.of R)) hR X.obj))
     (D : Space.ClosedSubspaces B (Spec (.of K)) hK
-      ((OverShriek.relocalizeRestrict (Space.specAlgebraMapHom B R K hR hK)).obj X.1))
+      ((OverShriek.relocalizeRestrict (Space.specAlgebraMapHom B R K hR hK)).obj X.obj))
     (hD : Space.IsEffectiveCartierDivisor B (Spec (.of K)) hK
-      ⟨(OverShriek.relocalizeRestrict (Space.specAlgebraMapHom B R K hR hK)).obj X.1,
+      ⟨(OverShriek.relocalizeRestrict (Space.specAlgebraMapHom B R K hR hK)).obj X.obj,
         isAlgebraicSpace_relocalizeRestrict B (Spec (.of K)) (Spec (.of R)) hK hR
-          (Space.specAlgebraMapHom B R K hR hK) X.1 X.2⟩ D) :
-    ∃ D' : Space.ClosedSubspaces B (Spec (.of R)) hR X.1,
+          (Space.specAlgebraMapHom B R K hR hK) X.obj X.property⟩ D) :
+    ∃ D' : Space.ClosedSubspaces B (Spec (.of R)) hR X.obj,
       Space.IsEffectiveCartierDivisor B (Spec (.of R)) hR X D' ∧
-        OverShriek.relocalizeRestrictSubfunctor (Space.specAlgebraMapHom B R K hR hK) D'.1 =
-          D.1 := by
-  let f := Space.toBaseSiteMap B (Spec (.of R)) hR X.1
+        OverShriek.relocalizeRestrictSubfunctor (Space.specAlgebraMapHom B R K hR hK) D'.val =
+          D.val := by
+  let f := Space.toBaseSiteMap B (Spec (.of R)) hR X.obj
   let hf := hX
   let g := Space.specAlgebraMapHom B R K hR hK
   have hDalg : IsAlgebraicSpace B (Spec (.of K)) hK
-      D.1.toFunctor := D.2.1
+      D.val.toFunctor := D.property.1
   let hDalgR := isAlgebraicSpace_viewOver B
     (Spec (.of K)) (Spec (.of R)) hK hR g
-    D.1.toFunctor hDalg
-  let i : (OverShriek.relocalizePresheafFunctor g).obj D.1.toFunctor ⟶ X.1 :=
-    OverShriek.relocalizeOfRestricted g D.1.ι
-  let XK := (OverShriek.relocalizeRestrict g).obj X.1
-  let j : (OverShriek.relocalizePresheafFunctor g).obj XK ⟶ X.1 :=
+    D.val.toFunctor hDalg
+  let i : (OverShriek.relocalizePresheafFunctor g).obj D.val.toFunctor ⟶ X.obj :=
+    OverShriek.relocalizeOfRestricted g D.val.ι
+  let XK := (OverShriek.relocalizeRestrict g).obj X.obj
+  let j : (OverShriek.relocalizePresheafFunctor g).obj XK ⟶ X.obj :=
     OverShriek.relocalizeOfRestricted g (𝟙 XK)
-  have hi : (OverShriek.relocalizePresheafFunctor g).map D.1.ι ≫ j = i :=
-    relocalize_map_comp_counit g D.1.ι
-  let Z := Space.schemeTheoreticImage B (Spec (.of R)) hR i X.2
+  have hi : (OverShriek.relocalizePresheafFunctor g).map D.val.ι ≫ j = i :=
+    relocalize_map_comp_counit g D.val.ι
+  let Z := Space.schemeTheoreticImage B (Spec (.of R)) hR i X.property
   have hgQC : QuasiCompact (B.inclusion.map g) := by
-    show QuasiCompact (Spec.map (CommRingCat.ofHom (algebraMap R K)))
+    change QuasiCompact (Spec.map (CommRingCat.ofHom (algebraMap R K)))
     infer_instance
   have hDglobal :
-      Subfunctor.range ((OverShriek.relocalizeRestrict g).map Z.1.ι) = D.1 := by
+      Subfunctor.range ((OverShriek.relocalizeRestrict g).map Z.val.ι) = D.val := by
     have : Mono g := specAlgebraMapHom_mono B hR hK
     apply schemeTheoreticImage_restrict_eq B (Spec (.of K))
       (Spec (.of R)) hK hR g X D
@@ -992,18 +1013,18 @@ theorem _root_.AlgebraicGeometry.Space.exists_isEffectiveCartierDivisor_genericF
     have haFlat : Space.IsFlat B (Spec (.of R)) hR a :=
       isFlat_of_presheafEtale B (Spec (.of R)) hR
         (isAlgebraicSpace_yoneda B (Spec (.of R)) hR U)
-        X.2 a (by simpa using haEtale)
+        X.property a (by simpa using haEtale)
     have hiQC : Space.IsQuasiCompact B (Spec (.of R)) hR i :=
       isQuasiCompact_relocalize_closedSubspace B
         (Spec (.of K)) (Spec (.of R)) hK hR g X f hgQC D
     have hchartImageRange : Space.schemeTheoreticImageSubfunctor B (Spec (.of R)) hR
         (pullback.snd i a) = Subfunctor.range (yoneda.map jV) := by
       calc
-        _ = Z.1.preimage a :=
+        _ = Z.val.preimage a :=
           Space.schemeTheoreticImageSubfunctor_pullback_snd_of_isFlat_of_isQuasiCompact'
             B (Spec (.of R)) hR a i
             (isAlgebraicSpace_yoneda B (Spec (.of R)) hR U)
-            X.2 hDalgR haFlat hiQC
+            X.property hDalgR haFlat hiQC
         _ = Subfunctor.range (yoneda.map jV) := hpre
     let hiPres := presheaf_relocalize_closedSubspace B
       (Spec (.of K)) (Spec (.of R)) hK hR g X f hgQC D
@@ -1042,16 +1063,16 @@ theorem _root_.AlgebraicGeometry.Space.exists_isEffectiveCartierDivisor_genericF
     have hDlocal := Space.hasEffectiveCartierEtalePullbacks_of_isEffectiveCartier B
       (Spec (.of K)) hK
       ⟨XK, isAlgebraicSpace_relocalizeRestrict B
-        (Spec (.of K)) (Spec (.of R)) hK hR g X.1 X.2⟩ D hD
+        (Spec (.of K)) (Spec (.of R)) hK hR g X.obj X.property⟩ D hD
     obtain ⟨J, E, jE, eE, hJCartier, hjE, hpreE⟩ := hDlocal W aK haK
     let VK : BigFppfOver B (Spec (.of K)) hK :=
       (Over.pullback g).obj V
     let jVK : VK ⟶ W := (Over.pullback g).map jV
-    have hpreK : D.1.preimage aK = Subfunctor.range (yoneda.map jVK) := by
+    have hpreK : D.val.preimage aK = Subfunctor.range (yoneda.map jVK) := by
       rw [← hDglobal]
       exact preimage_relocalizeRestrict_eq_range_pullback B
         (Spec (.of K)) (Spec (.of R)) hK hR g
-        Z.1 U V a jV hpre
+        Z.val U V a jV hpre
     have hKrange : Subfunctor.range (yoneda.map jVK) =
         Subfunctor.range (yoneda.map jE) := hpreK.symm.trans hpreE
     have hKker :
@@ -1083,7 +1104,7 @@ theorem _root_.AlgebraicGeometry.Space.exists_isEffectiveCartierDivisor_genericF
     have hb : bS ≫ B.inclusion.map U.hom =
         B.inclusion.map ψ ≫
           Spec.map (CommRingCat.ofHom (algebraMap R K)) := by
-      show B.inclusion.map b.left ≫ B.inclusion.map U.hom =
+      change B.inclusion.map b.left ≫ B.inclusion.map U.hom =
         B.inclusion.map ψ ≫ B.inclusion.map g
       rw [← Functor.map_comp, ← Functor.map_comp, b.w, hψ]
     let t := H.lift bS (B.inclusion.map ψ) hb
@@ -1092,7 +1113,7 @@ theorem _root_.AlgebraicGeometry.Space.exists_isEffectiveCartierDivisor_genericF
     apply Stacks.Divisors.isEffectiveCartierDivisor_of_generic_kernel (B.inclusion.map U.hom)
       p q H bS t (H.lift_fst _ _ _) I hIker
     rwa [← hJcomap]
-  · rw [← Subfunctor.range_ι (OverShriek.relocalizeRestrictSubfunctor g Z.1),
+  · rw [← Subfunctor.range_ι (OverShriek.relocalizeRestrictSubfunctor g Z.val),
       OverShriek.ι_relocalizeRestrictSubfunctor]
     exact hDglobal
 
@@ -1106,6 +1127,9 @@ spaces over `S` whose bottom edge is the image of `Spec K ⟶ Spec R` in the big
 monomorphism of algebraic spaces over `S`, and no change of base is needed. -/
 
 namespace AlgebraicGeometry.Space
+
+attribute [local instance high] hasLimit_cospan_presheaf_EffectiveCartierGenericFibreExtension
+  hasLimitsOfShape_discrete_presheaf_EffectiveCartierGenericFibreExtension
 
 attribute [local instance] MorphismProperty.IsStableUnderBaseChange.respectsIso
   MorphismProperty.relative_isStableUnderBaseChange
@@ -1158,11 +1182,11 @@ theorem exists_isEffectiveCartierDivisor_preimage_eq_of_isPullback
     (πK : YK ⟶ (schemeSpaceFunctor B S hS).obj TK) (j : YK ⟶ Y)
     (sq : IsPullback j πK π ((schemeSpaceFunctor B S hS).map g))
     (hπ : IsSmooth B S hS π.hom)
-    (D : ClosedSubspaces B S hS YK.1) (hD : IsEffectiveCartierDivisor B S hS YK D) :
-    ∃ D' : ClosedSubspaces B S hS Y.1,
-      IsEffectiveCartierDivisor B S hS Y D' ∧ D'.1.preimage j.hom = D.1 := by
-  obtain ⟨πR, hπR⟩ : ∃ πR : Y.1 ⟶ yoneda.obj TR, π.hom = πR := ⟨π.hom, rfl⟩
-  obtain ⟨πKR, hπKR⟩ : ∃ πKR : YK.1 ⟶ yoneda.obj TK, πK.hom = πKR := ⟨πK.hom, rfl⟩
+    (D : ClosedSubspaces B S hS YK.obj) (hD : IsEffectiveCartierDivisor B S hS YK D) :
+    ∃ D' : ClosedSubspaces B S hS Y.obj,
+      IsEffectiveCartierDivisor B S hS Y D' ∧ D'.val.preimage j.hom = D.val := by
+  obtain ⟨πR, hπR⟩ : ∃ πR : Y.obj ⟶ yoneda.obj TR, π.hom = πR := ⟨π.hom, rfl⟩
+  obtain ⟨πKR, hπKR⟩ : ∃ πKR : YK.obj ⟶ yoneda.obj TK, πK.hom = πKR := ⟨πK.hom, rfl⟩
   have hsq : IsPullback j.hom πKR πR (yoneda.map g) := by
     subst hπR hπKR
     exact AlgebraicSpaces.isPullback_hom B S hS sq
@@ -1191,37 +1215,37 @@ theorem exists_isEffectiveCartierDivisor_preimage_eq_of_isPullback
       (BigFppfOver.toScheme B S hS)).presheaf j.hom :=
     presheaf_of_isPullback_yoneda_map B S hS _ hsq hgFlat
   have hjFlat : Space.IsFlat B S hS j.hom :=
-    (Space.isFlat_iff_presheaf B S hS YK.2 Y.2 hjF.rep).2 hjF
-  let i : D.1.toFunctor ⟶ Y.1 := D.1.ι ≫ j.hom
+    (Space.isFlat_iff_presheaf B S hS YK.property Y.property hjF.rep).2 hjF
+  let i : D.val.toFunctor ⟶ Y.obj := D.val.ι ≫ j.hom
   have hiPres : QC.presheaf i := by
     have hjQC : QC.presheaf j.hom := presheaf_of_isPullback_yoneda_map B S hS _ hsq hgQC
-    have hd : QC.presheaf D.1.ι := by
+    have hd : QC.presheaf D.val.ι := by
       have hmono : (MorphismProperty.inverseImage (@_root_.AlgebraicGeometry.IsClosedImmersion.{u})
           (BigFppfOver.toScheme B S hS)) ≤ QC := by
         intro A C h hh
         have : _root_.AlgebraicGeometry.IsClosedImmersion
             ((BigFppfOver.toScheme B S hS).map h) := hh
         exact (inferInstance : QuasiCompact ((BigFppfOver.toScheme B S hS).map h))
-      exact MorphismProperty.relative_monotone hmono _ D.2.2
+      exact MorphismProperty.relative_monotone hmono _ D.property.2
     have : QC.IsStableUnderComposition :=
       MorphismProperty.IsStableUnderComposition.inverseImage _
     have : QC.presheaf.IsStableUnderComposition :=
       MorphismProperty.relative_isStableUnderComposition QC
     exact QC.presheaf.comp_mem _ _ hd hjQC
   have hiQC : Space.IsQuasiCompact B S hS i :=
-    GenericFibreExtension.isQuasiCompact_of_presheaf B S hS D.2.1 Y.2 i hiPres
-  let Z := Space.schemeTheoreticImage B S hS i Y.2
-  have hDglobal : Z.1.preimage j.hom = D.1 := by
+    GenericFibreExtension.isQuasiCompact_of_presheaf B S hS D.property.1 Y.property i hiPres
+  let Z := Space.schemeTheoreticImage B S hS i Y.property
+  have hDglobal : Z.val.preimage j.hom = D.val := by
     apply le_antisymm
-    · show (Space.schemeTheoreticImageSubfunctor B S hS i).preimage j.hom ≤ D.1
+    · change (Space.schemeTheoreticImageSubfunctor B S hS i).preimage j.hom ≤ D.val
       rw [← Space.schemeTheoreticImageSubfunctor_pullback_snd_of_isFlat_of_isQuasiCompact'
-        B S hS j.hom i YK.2 Y.2 D.2.1 hjFlat hiQC]
-      apply Space.schemeTheoreticImageSubfunctor_le B S hS _ D.2
-      have hpb : pullback.snd i j.hom = pullback.fst i j.hom ≫ D.1.ι := by
+        B S hS j.hom i YK.property Y.property D.property.1 hjFlat hiQC]
+      apply Space.schemeTheoreticImageSubfunctor_le B S hS _ D.property
+      have hpb : pullback.snd i j.hom = pullback.fst i j.hom ≫ D.val.ι := by
         apply (cancel_mono j.hom).1
         rw [Category.assoc, ← pullback.condition]
       rw [hpb]
-      exact (Subfunctor.range_comp_le _ _).trans (Subfunctor.range_ι D.1).le
+      exact (Subfunctor.range_comp_le _ _).trans (Subfunctor.range_ι D.val).le
     · intro W x hx
       exact Space.range_le_schemeTheoreticImageSubfunctor B S hS i W ⟨⟨x, hx⟩, rfl⟩
   refine ⟨Z, ?_, hDglobal⟩
@@ -1237,14 +1261,15 @@ theorem exists_isEffectiveCartierDivisor_preimage_eq_of_isPullback
     hπR' U TR a (𝟙 _) u haEtale (GenericFibreExtension.etale_presheaf_id B S hS TR)
       (by rw [Category.comp_id, hu])
   have haFlat : Space.IsFlat B S hS a :=
-    GenericFibreExtension.isFlat_of_presheafEtale B S hS (isAlgebraicSpace_yoneda B S hS U) Y.2 a
+    GenericFibreExtension.isFlat_of_presheafEtale B S hS (isAlgebraicSpace_yoneda B S hS
+        U) Y.property a
       haEtale
   have hchartImageRange : Space.schemeTheoreticImageSubfunctor B S hS
       (pullback.snd i a) = Subfunctor.range (yoneda.map jV) := by
     calc
-      _ = Z.1.preimage a :=
+      _ = Z.val.preimage a :=
         Space.schemeTheoreticImageSubfunctor_pullback_snd_of_isFlat_of_isQuasiCompact'
-          B S hS a i (isAlgebraicSpace_yoneda B S hS U) Y.2 D.2.1 haFlat hiQC
+          B S hS a i (isAlgebraicSpace_yoneda B S hS U) Y.property D.property.1 haFlat hiQC
       _ = Subfunctor.range (yoneda.map jV) := hpre
   let T := hiPres.rep.pullback a
   let b : T ⟶ U := hiPres.rep.snd a
@@ -1257,19 +1282,19 @@ theorem exists_isEffectiveCartierDivisor_preimage_eq_of_isPullback
   let pr₁ : pullback u g ⟶ U := pullback.fst u g
   let pr₂ : pullback u g ⟶ TK := pullback.snd u g
   let tK : T ⟶ TK := Yoneda.fullyFaithful.preimage
-    (hiPres.rep.fst a ≫ D.1.ι ≫ πKR)
+    (hiPres.rep.fst a ≫ D.val.ι ≫ πKR)
   have htK : b ≫ u = tK ≫ g := by
     apply yoneda.map_injective
     rw [yoneda.map_comp, yoneda.map_comp, hu, Yoneda.fullyFaithful.map_preimage,
       ← Category.assoc, ← (hiPres.rep.isPullback a).w, Category.assoc, Category.assoc,
       Category.assoc]
-    exact congrArg (fun φ => hiPres.rep.fst a ≫ D.1.ι ≫ φ) hsq.w
+    exact congrArg (fun φ => hiPres.rep.fst a ≫ D.val.ι ≫ φ) hsq.w
   let t' : T ⟶ pullback u g := pullback.lift b tK htK
   have hW : IsPullback (yoneda.map pr₁) (yoneda.map pr₂) (yoneda.map u) (yoneda.map g) :=
     (IsPullback.of_hasPullback u g).map yoneda
   have hcomm : (yoneda.map pr₁ ≫ a) ≫ πR = yoneda.map pr₂ ≫ yoneda.map g := by
     rw [Category.assoc, ← hu, ← yoneda.map_comp, ← yoneda.map_comp, pullback.condition]
-  let aK : yoneda.obj (pullback u g) ⟶ YK.1 :=
+  let aK : yoneda.obj (pullback u g) ⟶ YK.obj :=
     hsq.lift (yoneda.map pr₁ ≫ a) (yoneda.map pr₂) hcomm
   have haKj : aK ≫ j.hom = yoneda.map pr₁ ≫ a := hsq.lift_fst _ _ _
   have haKπ : aK ≫ πKR = yoneda.map pr₂ := hsq.lift_snd _ _ _
@@ -1287,11 +1312,11 @@ theorem exists_isEffectiveCartierDivisor_preimage_eq_of_isPullback
   obtain ⟨J, E, jE, eE, hJCartier, hjE, hpreE⟩ :=
     Space.hasEffectiveCartierEtalePullbacks_of_isEffectiveCartier B S hS YK D hD _ aK haK
   let jVK : pullback jV pr₁ ⟶ pullback u g := pullback.snd jV pr₁
-  have hpreK : D.1.preimage aK = Subfunctor.range (yoneda.map jVK) := by
+  have hpreK : D.val.preimage aK = Subfunctor.range (yoneda.map jVK) := by
     rw [← preimage_range_yoneda_map_of_isPullback (IsPullback.of_hasPullback jV pr₁), ← hpre,
       ← hDglobal]
     ext W x
-    show j.hom.app W (aK.app W x) ∈ Z.1.obj W ↔ a.app W ((yoneda.map pr₁).app W x) ∈ Z.1.obj W
+    change j.hom.app W (aK.app W x) ∈ Z.val.obj W ↔ a.app W ((yoneda.map pr₁).app W x) ∈ Z.val.obj W
     rw [show j.hom.app W (aK.app W x) = a.app W ((yoneda.map pr₁).app W x) from
       congrArg (fun φ => φ.app W x) haKj]
   have hKker : ((BigFppfOver.toScheme B S hS).map jVK).ker =

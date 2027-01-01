@@ -29,7 +29,8 @@ Let `𝒳` be a decent algebraic stack over `S` whose inertia projection `I_𝒳
 * `AlgebraicGeometry.Stack.AlgebraicStacks.isDecent_of_isClosedSubstack` and
   `AlgebraicGeometry.Stack.AlgebraicStacks.isQuasiCompactMorphism_inertia_of_fullyFaithful`: a
   closed substack of a decent stack with quasi-compact inertia is again such.
-* `AlgebraicGeometry.Stack.AlgebraicStacks.stacksSober_points_of_isDecent`: **Stacks 0GW9**.
+* `AlgebraicGeometry.Stack.AlgebraicStacks.t0Space_and_quasiSober_points_of_isDecent`:
+  **Stacks 0GW9**.
 
 ## Implementation notes
 
@@ -75,9 +76,7 @@ theorem quasiSober_points_of_isDecent_of_isGerbe (𝒢 : AlgebraicStacks.{u, w} 
   let := Space.pointTopology B S hS F
   let := pointTopology B S hS 𝒴.val
   let := pointTopology B S hS 𝒢.val
-  let : QuasiSober (Space.points B S hS F) :=
-    (stacksSober_iff_t0_and_quasiSober.mp
-      (Space.stacksSober_points_of_isDecentSpace B S hS hF hFd)).2
+  let : QuasiSober (Space.points B S hS F) := Space.quasiSober_points_of_isDecentSpace B S hS hF hFd
   let : QuasiSober (AlgebraicStacks.points B S hS 𝒴) :=
     ((isHomeomorph_spacePointMap_representing B S hS F hF 𝒴.val e).homeomorph _).symm
       |>.isClosedEmbedding.quasiSober
@@ -137,13 +136,13 @@ theorem isQuasiCompactMorphism_inertia_of_fullyFaithful {𝒬 𝒳 : AlgebraicSt
 /-- **Stacks 0GW9.** Let `𝒳` be a decent algebraic stack over `S` such that the inertia projection
 `I_𝒳 ⟶ 𝒳` is quasi-compact. Then the space of points `|𝒳|` is sober. -/
 @[stacks 0GW9]
-theorem stacksSober_points_of_isDecent (𝒳 : AlgebraicStacks.{u, w} B S hS)
+theorem t0Space_and_quasiSober_points_of_isDecent (𝒳 : AlgebraicStacks.{u, w} B S hS)
     (hd : IsDecent B S hS 𝒳.val)
     (hqc : IsQuasiCompactMorphism.{u, w} B S hS (inertiaProjectionAlgebraicStacks B S hS 𝒳)) :
-    @StacksSober (AlgebraicStacks.points B S hS 𝒳) (pointTopology B S hS 𝒳.val) := by
+    @T0Space (AlgebraicStacks.points B S hS 𝒳) (pointTopology B S hS 𝒳.val) ∧
+      @QuasiSober (AlgebraicStacks.points B S hS 𝒳) (pointTopology B S hS 𝒳.val) := by
   let := pointTopology B S hS 𝒳.val
-  refine stacksSober_iff_t0_and_quasiSober.mpr
-    ⟨t0Space_points_of_isDecent B S hS 𝒳.val 𝒳.property hd, ⟨fun {T} hT hclosed => ?_⟩⟩
+  refine ⟨t0Space_points_of_isDecent B S hS 𝒳.val 𝒳.property hd, ⟨fun {T} hT hclosed => ?_⟩⟩
   obtain ⟨P, hP, hPT⟩ := exists_isClosedSubstack_isReducedStack_range_pointsMap_eq 𝒳 T hclosed
   obtain ⟨hA, -⟩ := hP.2
   obtain ⟨hrange, hred⟩ := hPT hA
@@ -184,7 +183,7 @@ theorem stacksSober_points_of_isDecent (𝒳 : AlgebraicStacks.{u, w} B S hS)
   refine ⟨AlgebraicStacks.pointsMap B S hS i (ψ η), ?_⟩
   have h1 := hη.image hψ.continuous
   rw [Set.image_univ, show closure (Set.range ψ) = Set.univ from hWdense.closure_eq] at h1
-  show closure {AlgebraicStacks.pointsMap B S hS i (ψ η)} = T
+  change closure {AlgebraicStacks.pointsMap B S hS i (ψ η)} = T
   rw [← hrange, ← Set.image_singleton, hφ.closure_image_eq, h1.def, Set.image_univ]
 
 end AlgebraicGeometry.Stack.AlgebraicStacks

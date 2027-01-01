@@ -187,7 +187,7 @@ lemma isLocalRing_structureSheafStalk_restrict
   let G : (OpenNhds (restrictPoint U x))ᵒᵖ ⥤ (OpenNhds (x : X))ᵒᵖ :=
     (U.isOpenEmbedding.functorNhds y).op
   have : G.Final := by
-    show ((U.isOpenEmbedding.functorNhds y).op).Final
+    change ((U.isOpenEmbedding.functorNhds y).op).Final
     infer_instance
   let cR : Cocone (F ⋙ (structureSheafULift Y).obj) := (colimit.cocone A).whisker G
   let hcR : IsColimit cR := (Functor.Final.isColimitWhiskerEquiv G _).symm
@@ -342,7 +342,7 @@ private lemma finite_free_stalk_homeomorph
     RingHomInvPair.of_ringEquiv_symm q
   let : Module.Finite cR.pt cM.pt := hM.1
   let : Module.Free cR.pt cM.pt := hM.2
-  show Module.Finite ↑(colimit (F ⋙ S.obj)) ↑(colimit (F ⋙ N.val.presheaf)) ∧
+  change Module.Finite ↑(colimit (F ⋙ S.obj)) ↑(colimit (F ⋙ N.val.presheaf)) ∧
     Module.Free ↑(colimit (F ⋙ S.obj)) ↑(colimit (F ⋙ N.val.presheaf))
   exact ⟨Module.Finite.of_surjective e.symm.toLinearMap e.symm.surjective,
     Module.Free.of_equiv e.symm⟩
@@ -544,7 +544,7 @@ private lemma finite_free_homology_of_opcycles
     have hfree := finite_free_sheafColimit_free (structureSheafULift X)
       (OpenNhds.inclusion x).op (ULift.{max u v} (Fin n))
     let : Module.Free R (T.obj (SheafOfModules.free (ULift.{max u v} (Fin n)))) := hfree.2
-    exact projective_of_retract (r.map T)
+    exact (r.map T).projective
   let j := (ComplexShape.up ℤ).next i
   have hj : j = i + 1 := (ComplexShape.up ℤ).next_eq' rfl
   have hprev : (ComplexShape.up ℤ).prev j = i :=
@@ -558,7 +558,7 @@ private lemma finite_free_homology_of_opcycles
   let r : Retract (P.homology i) (P.opcycles i) := r
   let : Module.Finite R (P.opcycles i) := (hCX i).1
   let : Projective (P.opcycles i) := (hCX i).2
-  let : Projective (P.homology i) := projective_of_retract r
+  let : Projective (P.homology i) := r.projective
   let : Module.Finite R (P.homology i) := Module.Finite.of_surjective r.r.hom
     (fun m => ⟨r.i m, ConcreteCategory.congr_hom r.retract m⟩)
   let : Module.Free R (P.homology i) := Module.free_of_flat_of_isLocalRing

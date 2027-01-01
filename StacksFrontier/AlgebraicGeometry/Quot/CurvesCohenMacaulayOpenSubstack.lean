@@ -172,9 +172,9 @@ theorem classifying_factors_cohenMacaulayCurvesOpenSubstack_iff
     (E : CurveFamily B hZ ≌ 𝒳.val.val.obj)
     (hE : E.functor ⋙ 𝒳.val.val.p = curvesProjectionOver B hZ)
     (F : CurveFamily B hZ) :
-    (∃ Y : (cohenMacaulayCurvesOpenSubstack B hZ 𝒳 E hE).1.property.FullSubcategory,
+    (∃ Y : (cohenMacaulayCurvesOpenSubstack B hZ 𝒳 E hE).val.property.FullSubcategory,
       Y.obj = E.functor.obj F) ↔ IsCohenMacaulayFamily B hZ F := by
-  have hchar := (cohenMacaulayCurvesOpenSubstack B hZ 𝒳 E hE).2 F
+  have hchar := (cohenMacaulayCurvesOpenSubstack B hZ 𝒳 E hE).property F
   exact ⟨fun ⟨Y, hY⟩ => hchar.mp (hY ▸ Y.property), fun hN => ⟨⟨_, hchar.mpr hN⟩, rfl⟩⟩
 
 /-! ### Schemes proper over a field -/
@@ -229,7 +229,7 @@ theorem classifying_factors_cohenMacaulayCurvesOpenSubstack_iff_of_field
     (hdim : topologicalKrullDim ((BigFppfOver.toScheme B integerBase hZ).obj T) ≤ 1)
     (k : Type u) [Field k]
     (hU : (BigFppfOver.toScheme B integerBase hZ).obj U = Spec (.of k)) :
-    (∃ Y : (cohenMacaulayCurvesOpenSubstack B hZ 𝒳 E hE).1.property.FullSubcategory,
+    (∃ Y : (cohenMacaulayCurvesOpenSubstack B hZ 𝒳 E hE).val.property.FullSubcategory,
         Y.obj = E.functor.obj
           (curveFamilyOfSchemeMorphism B hZ g hflat hproper hlfp hqc hsep hqsep hdim)) ↔
       IsCohenMacaulay ((BigFppfOver.toScheme B integerBase hZ).obj T) :=

@@ -4,7 +4,7 @@ public import StacksFrontier.Topology.Sheaves.Cohomology.Cech.ConcreteTotalKFlat
 public import StacksFrontier.AlgebraicGeometry.DeRham.KatzOdaCechFiltration
 public import StacksFrontier.AlgebraicGeometry.DeRham.ProperSmoothFormsPerfectBaseChange
 public import StacksFrontier.LinearAlgebra.ExteriorPower.VanishingOfSpan
-import all StacksFrontier.AlgebraicGeometry.Perfect.Coherator.KunnethTotalCech
+import StacksFrontier.AlgebraicGeometry.Perfect.Coherator.KunnethTotalCech
 
 /-!
 # The total Čech complex of the relative de Rham complex of a smooth morphism is K-flat
@@ -59,7 +59,7 @@ theorem exists_subsingleton_forms {V : X.Opens} (hV : IsAffineOpen V) :
     ext x
     refine ⟨?_, fun hx => ⟨s.equivFin ⟨x, hx⟩, by simp⟩⟩
     rintro ⟨i, rfl⟩
-    exact (s.equivFin.symm i).2
+    exact (s.equivFin.symm i).property
   have := exteriorPower.subsingleton_of_span_eq_top (R := Γ(X, V))
     (fun i : Fin s.card => (s.equivFin.symm i : CommRingCat.KaehlerDifferential (chartMap f V)))
     (by rwa [hrange]) ha

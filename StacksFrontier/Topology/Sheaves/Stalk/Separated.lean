@@ -63,8 +63,8 @@ family of its germs.
 -/
 @[ega "IV 21.9.1" "(21.9.1.1)"]
 noncomputable def toStalkProduct (U : Opens X) :
-    F.obj (Opposite.op U) → ∀ x : U, F.stalk x.1 :=
-  fun s x => F.germ U x.1 x.2 s
+    F.obj (Opposite.op U) → ∀ x : U, F.stalk x.val :=
+  fun s x => F.germ U x.val x.property s
 
 /--
 A presheaf of sets `F` on a topological space `X` is *separated* if for
@@ -87,7 +87,7 @@ theorem isSeparated'_iff :
     IsSeparated' F ↔
       ∀ (U : Opens X) (s t : F.obj (Opposite.op U)),
         (∀ x : X, ∀ h : x ∈ U, F.germ U x h s = F.germ U x h t) → s = t :=
-  ⟨fun hSep U _ _ hGerms => hSep U (funext fun x => hGerms x.1 x.2),
+  ⟨fun hSep U _ _ hGerms => hSep U (funext fun x => hGerms x.val x.property),
     fun h U s t hst => h U s t fun x hx => congr_fun hst ⟨x, hx⟩⟩
 
 end TopCat.Presheaf

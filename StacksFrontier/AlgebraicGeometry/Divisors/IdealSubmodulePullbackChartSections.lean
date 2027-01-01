@@ -99,10 +99,10 @@ This is `Stacks.ClosedSubscheme.exists_pullbackIdealMap_app_eq_iff_mem` with
 side.  It is the form a consumer at an affine chart uses: the right-hand side is the
 affine-local data of the inverse-image sheaf of ideals and nothing else. -/
 theorem exists_pullbackIdealMap_app_eq_iff_mem_ideal [AlgebraicGeometry.Flat q]
-    (V : X.affineOpens) (t : Γ(Scheme.unitModule X, V.1)) :
-    (∃ s, Scheme.Modules.Hom.app (pullbackIdealMap q I) V.1 s = t) ↔
+    (V : X.affineOpens) (t : Γ(Scheme.unitModule X, V.val)) :
+    (∃ s, Scheme.Modules.Hom.app (pullbackIdealMap q I) V.val s = t) ↔
       t ∈ (I.comap q).ideal V := by
-  rw [exists_pullbackIdealMap_app_eq_iff_mem q I V.1 t,
+  rw [exists_pullbackIdealMap_app_eq_iff_mem q I V.val t,
     AlgebraicGeometry.Scheme.IdealSheafData.unitSubmodule_obj_affine (I.comap q) V]
   exact Iff.rfl
 

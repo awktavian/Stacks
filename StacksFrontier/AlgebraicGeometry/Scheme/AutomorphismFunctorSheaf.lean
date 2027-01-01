@@ -121,7 +121,7 @@ open cover of `T`.** -/
 theorem aut_ext_of_openCover {ψ ψ' : (autFunctor X).obj (op T)}
     (h : ∀ i, (autFunctor X).map (coverOverι 𝒰 i).op ψ =
       (autFunctor X).map (coverOverι 𝒰 i).op ψ') : ψ = ψ' :=
-  Iso.ext (endo_ext_of_openCover X 𝒰 fun i ↦ congrArg Iso.hom (h i))
+  Aut.ext (Iso.ext (endo_ext_of_openCover X 𝒰 fun i ↦ congrArg (·.asIso.hom) (h i)))
 
 /-! ### Gluing -/
 
@@ -175,7 +175,7 @@ theorem baseChangeOpenCoverPairMap_fst (i j : 𝒰.I₀) :
     exact whisker_eq _ (pullbackLeftPullbackSndIso_hom_fst X.hom T.hom (𝒰.f i)).symm
   · rw [Category.assoc, baseChangeMap_snd, ← Category.assoc, baseChangeOpenCoverPairMap_snd',
       Category.assoc]
-    show pullback.lift _ _ _ ≫ pullback.fst (𝒰.f i) (𝒰.f j) = _
+    change pullback.lift _ _ _ ≫ pullback.fst (𝒰.f i) (𝒰.f j) = _
     rw [pullback.lift_fst]
     exact whisker_eq _ (pullbackLeftPullbackSndIso_hom_snd X.hom T.hom (𝒰.f i)).symm
 
@@ -190,7 +190,7 @@ theorem baseChangeOpenCoverPairMap_snd (i j : 𝒰.I₀) :
     exact whisker_eq _ (pullbackLeftPullbackSndIso_hom_fst X.hom T.hom (𝒰.f j)).symm
   · rw [Category.assoc, baseChangeMap_snd, ← Category.assoc, baseChangeOpenCoverPairMap_snd',
       Category.assoc]
-    show pullback.lift _ _ _ ≫ pullback.snd (𝒰.f i) (𝒰.f j) = _
+    change pullback.lift _ _ _ ≫ pullback.snd (𝒰.f i) (𝒰.f j) = _
     rw [pullback.lift_snd]
     exact whisker_eq _ (pullbackLeftPullbackSndIso_hom_snd X.hom T.hom (𝒰.f j)).symm
 
@@ -231,7 +231,7 @@ theorem endGlueFst_comp_hom :
   have h2 : pullback.fst X.hom (coverOverObj 𝒰 i).hom ≫ X.hom =
       pullback.snd X.hom (coverOverObj 𝒰 i).hom ≫ (coverOverObj 𝒰 i).hom := pullback.condition
   have hw : (φ i).left ≫ pullback.snd _ _ = pullback.snd _ _ := Over.w (φ i)
-  show pullback.fst (pullback.snd X.hom T.hom) (𝒰.f i) ≫ endGlueFst φ hφ ≫ X.hom =
+  change pullback.fst (pullback.snd X.hom T.hom) (𝒰.f i) ≫ endGlueFst φ hφ ≫ X.hom =
     pullback.fst (pullback.snd X.hom T.hom) (𝒰.f i) ≫ pullback.snd X.hom T.hom ≫ T.hom
   rw [baseChangeOpenCover_f_endGlueFst_assoc, h2, reassoc_of% hw]
   simp only [Over.mk_hom, pullbackLeftPullbackSndIso_hom_snd_assoc]
@@ -261,16 +261,16 @@ theorem exists_autFunctor_map_eq_of_openCover
     (hψ : ∀ i j, (autFunctor X).map (coverOverPairFst 𝒰 i j).op (ψ i) =
       (autFunctor X).map (coverOverPairSnd 𝒰 i j).op (ψ j)) :
     ∃ ψ₀ : (autFunctor X).obj (op T), ∀ i, (autFunctor X).map (coverOverι 𝒰 i).op ψ₀ = ψ i := by
-  have h₁ : ∀ i j, endBaseChange X (coverOverPairFst 𝒰 i j) (ψ i).hom =
-      endBaseChange X (coverOverPairSnd 𝒰 i j) (ψ j).hom := fun i j ↦
-    congrArg Iso.hom (hψ i j)
-  have h₂ : ∀ i j, endBaseChange X (coverOverPairFst 𝒰 i j) (ψ i).inv =
-      endBaseChange X (coverOverPairSnd 𝒰 i j) (ψ j).inv := fun i j ↦
-    congrArg Iso.inv (hψ i j)
-  refine ⟨⟨endGlue (fun i ↦ (ψ i).hom) h₁, endGlue (fun i ↦ (ψ i).inv) h₂, ?_, ?_⟩,
-    fun i ↦ Iso.ext (endBaseChange_endGlue _ h₁ i)⟩ <;>
+  have h₁ : ∀ i j, endBaseChange X (coverOverPairFst 𝒰 i j) (ψ i).asIso.hom =
+      endBaseChange X (coverOverPairSnd 𝒰 i j) (ψ j).asIso.hom := fun i j ↦
+    congrArg (·.asIso.hom) (hψ i j)
+  have h₂ : ∀ i j, endBaseChange X (coverOverPairFst 𝒰 i j) (ψ i).asIso.inv =
+      endBaseChange X (coverOverPairSnd 𝒰 i j) (ψ j).asIso.inv := fun i j ↦
+    congrArg (·.asIso.inv) (hψ i j)
+  refine ⟨.of ⟨endGlue (fun i ↦ (ψ i).asIso.hom) h₁, endGlue (fun i ↦ (ψ i).asIso.inv) h₂, ?_, ?_⟩,
+    fun i ↦ Aut.ext (Iso.ext (endBaseChange_endGlue _ h₁ i))⟩ <;>
   refine endo_ext_of_openCover X 𝒰 fun i ↦ ?_ <;>
   rw [endBaseChange_comp, endBaseChange_endGlue, endBaseChange_endGlue, endBaseChange_id] <;>
-  first | exact (ψ _).hom_inv_id | exact (ψ _).inv_hom_id
+  first | exact (ψ _).asIso.hom_inv_id | exact (ψ _).asIso.inv_hom_id
 
 end AlgebraicGeometry.Scheme

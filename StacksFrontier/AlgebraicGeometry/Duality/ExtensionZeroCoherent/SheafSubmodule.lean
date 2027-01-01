@@ -140,7 +140,7 @@ public lemma cancel_sheafSubmodule_ι {X : Scheme.{u}} {M : X.Modules}
 /-- A subsheaf which contains every section over every affine open is the whole sheaf. -/
 public lemma sheafSubmodule_eq_top_of_affine {X : Scheme.{u}} {M : X.Modules}
     (P : M.Submodule) (hP : ∀ U : X.affineOpens,
-      (⊤ : Submodule Γ(X, U) Γ(M, U)) ≤ P.toSubmodule.obj (op U.1)) : P = ⊤ := by
+      (⊤ : Submodule Γ(X, U) Γ(M, U)) ≤ P.toSubmodule.obj (op U.val)) : P = ⊤ := by
   apply le_antisymm le_top
   apply SheafOfModules.Submodule.le_iff.mpr
   apply PresheafOfModules.Submodule.le_iff.mpr
@@ -153,7 +153,7 @@ public lemma sheafSubmodule_eq_top_of_affine {X : Scheme.{u}} {M : X.Modules}
     have hcov : Sieve.generate R ∈ Opens.grothendieckTopology X U.unop := by
       intro x hx
       obtain ⟨_, ⟨A, hA, rfl⟩, hxA, hAU⟩ :=
-        X.isBasis_affineOpens.exists_subset_of_mem_open hx U.unop.2
+        X.isBasis_affineOpens.exists_subset_of_mem_open hx U.unop.is_open'
       exact ⟨(A : X.Opens), homOfLE hAU,
         ⟨(A : X.Opens), 𝟙 _, homOfLE hAU, ⟨⟨A, hA⟩, rfl, hAU⟩, by simp⟩, hxA⟩
     have hR : R ≤ (P.toSubmodule.toSubfunctor).sieveOfSection s := by

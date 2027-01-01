@@ -169,7 +169,7 @@ universe v₁ u₁ w₁ v₂ u₂ w₂
 
 section CommonRightAdjoint
 
-variable {A : RingedTopos.{v₁, u₁, w₁}} {B : RingedTopos.{v₂, u₂, w₁}}
+variable {A : RingedSite.{u₁, v₁, w₁}} {B : RingedSite.{u₂, v₂, w₁}}
   [A.J.HasSheafCompose (forget RingCat.{w₁})]
   [B.J.HasSheafCompose (forget RingCat.{w₁})]
   [A.J.HasSheafCompose (forget₂ CommRingCat.{w₁} RingCat.{w₁})]
@@ -212,8 +212,8 @@ section CompAdjunct
 
 universe v₃ u₃
 
-variable {A : RingedTopos.{v₁, u₁, w₁}} {B : RingedTopos.{v₂, u₂, w₁}}
-  {C : RingedTopos.{v₃, u₃, w₁}}
+variable {A : RingedSite.{u₁, v₁, w₁}} {B : RingedSite.{u₂, v₂, w₁}}
+  {C : RingedSite.{u₃, v₃, w₁}}
   [A.J.HasSheafCompose (forget RingCat.{w₁})]
   [B.J.HasSheafCompose (forget RingCat.{w₁})]
   [C.J.HasSheafCompose (forget RingCat.{w₁})]
@@ -547,10 +547,10 @@ comparison is a morphism over the two projections. -/
 theorem representedSmallEtaleBaseChangeComponent_inv_comp_snd
     (Z : SmallEtale B S hS (yoneda.obj V)) :
     (representedSmallEtaleBaseChangeComponent B S hS g hg Z).inv.hom.left ≫
-        (hg.snd Z.1.hom).left =
-      Limits.pullback.fst (yonedaEquiv Z.1.hom).left g.left := by
+        (hg.snd Z.obj.hom).left =
+      Limits.pullback.fst (yonedaEquiv Z.obj.hom).left g.left := by
   have h1 : (representedSmallEtaleBaseChangeComponent B S hS g hg Z).hom.hom.left ≫
-      Limits.pullback.fst (yonedaEquiv Z.1.hom).left g.left = (hg.snd Z.1.hom).left := by
+      Limits.pullback.fst (yonedaEquiv Z.obj.hom).left g.left = (hg.snd Z.obj.hom).left := by
     rw [representedSmallEtaleBaseChangeComponent_hom]
     exact (isPullback_representedChart_schemes B S hS g hg Z).isoIsPullback_hom_fst _ _ _
   have h2 : (representedSmallEtaleBaseChangeComponent B S hS g hg Z).inv.hom.left ≫
@@ -561,7 +561,7 @@ theorem representedSmallEtaleBaseChangeComponent_inv_comp_snd
       (fun m => (representedSmallEtaleBaseChangeComponent B S hS g hg Z).inv.hom.left ≫ m)
       h1.symm).trans
     ((Category.assoc _ _ _).symm.trans
-      ((congrArg (fun m => m ≫ Limits.pullback.fst (yonedaEquiv Z.1.hom).left g.left) h2).trans
+      ((congrArg (fun m => m ≫ Limits.pullback.fst (yonedaEquiv Z.obj.hom).left g.left) h2).trans
         (Category.id_comp _)))
 
 /-- **The structure-map equation of the naturality square, on the source of the equivalence.**
@@ -604,7 +604,7 @@ theorem transportSquare_structureMap :
     rw [B.inclusion.map_comp, op_comp, Scheme.Γ.map_comp]
     rfl
   exact (hGamma (representedSmallEtaleBaseChangeComponent B S hS g hg W.unop).inv.hom.left
-      (hg.snd W.unop.1.hom).left s).symm.trans
+      (hg.snd W.unop.obj.hom).left s).symm.trans
     (congrArg (fun m => (forget CommRingCat.{u}).map
         (Scheme.Γ.map (B.inclusion.map m).op) s)
       (representedSmallEtaleBaseChangeComponent_inv_comp_snd B S hS U V g hg W.unop))

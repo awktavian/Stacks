@@ -123,7 +123,7 @@ def situationChartTwistIso (s : Stacks.RelativeProj.Situation.{u}) (W : s.base.a
     (n : ℤ) :
     (Scheme.Modules.pullback (Stacks.RelativeProj.Situation.relativeProjChart s W)).obj
         (Stacks.RelativeProj.Situation.twistSheaf s n) ≅
-      twistingSheaf (s.sectionRingGrading W.1) n :=
+      twistingSheaf (s.sectionRingGrading W.val) n :=
   Stacks.RelativeProj.Situation.twistSheafPullbackChartIso s n W (𝟙 _) (Category.id_comp _).symm ≪≫
     (Scheme.Modules.pullbackId _).app _
 
@@ -148,7 +148,7 @@ def presentationChartTwistIso (U : X.AffineZariskiSite) :
     (Scheme.Modules.pullback (Stacks.RelativeProj.Situation.relativeProjChart (symSituation E)
         (siteAffineOpen U))).obj
       (Stacks.RelativeProj.Situation.twistSheaf (symSituation E) 1) :=
-  pullbackTwistOfChartFactor (projectiveBundleTwistData E hqc) U.toOpens U.2
+  pullbackTwistOfChartFactor (projectiveBundleTwistData E hqc) U.toOpens U.property
       (situationGradedHom E hqc U.toOpens)
       (Stacks.RelativeProj.irrelevant_le_map_of_comp_eq_id _ _ (presentation_hmn E hqc U))
       (hiso := isIso_twistMap_situationGradedHom E hqc U)
@@ -182,7 +182,7 @@ theorem isLocallyProjectiveTower_projectiveBundle (n : ℕ)
   have hsq' : IsPullback
       (Stacks.RelativeProj.Situation.relativeProjChart (symSituation E) (siteAffineOpen Uz) ≫
         (presentationIso E hqc).inv)
-      (Stacks.RelativeProj.Situation.projInclusionToOpen (symSituation E) Uz.toOpens Uz.2)
+      (Stacks.RelativeProj.Situation.projInclusionToOpen (symSituation E) Uz.toOpens Uz.property)
       (Stacks.Chow.bundleProj E) U.ι :=
     hsq.of_iso (Iso.refl _) (presentationIso E hqc).symm (Iso.refl _) (Iso.refl _)
       (by simp) (by simp) (by rw [Iso.refl_hom, Category.comp_id, Iso.symm_hom]; exact hbase.symm)

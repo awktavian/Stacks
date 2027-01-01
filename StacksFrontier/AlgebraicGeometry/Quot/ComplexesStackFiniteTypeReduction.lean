@@ -86,49 +86,49 @@ variable (B : BigFppfSite.{u}) {W S : Scheme.{u}} (hW : B.Contains W) (hS : B.Co
 /-- Properness of the structural morphism of the image of `F` under the forward functor of
 Stacks 04SG is properness of `F` over `W`. -/
 theorem isProper_spacesOverSmallerBaseFunctor_obj_hom_iff :
-    IsProper B S hS ((spacesOverSmallerBaseFunctor B W S hW hS h).obj F).1.hom ↔
-      IsProper B W hW (toYonedaId B W hW F.1) := by
+    IsProper B S hS ((spacesOverSmallerBaseFunctor B W S hW hS h).obj F).obj.hom ↔
+      IsProper B W hW (toYonedaId B W hW F.obj) := by
   rw [← isProper_isIso_comp_iff B S hS
     ((spacesOverSmallerBaseFunctorForgetIso B W S hW hS h).inv.app F) _,
     relocalizeToYoneda_eq B W S hW hS h F]
-  exact isProper_relocalizeToYoneda_iff B W S hW hS h F.1 F.2
+  exact isProper_relocalizeToYoneda_iff B W S hW hS h F.obj F.property
 
 /-- An every-étale-chart condition on the structural morphism of the image of `F` under the
 forward functor of Stacks 04SG is the same condition on `F` over `W`. -/
 theorem holdsOnEveryEtaleChart_spacesOverSmallerBaseFunctor_obj_hom_iff
     (P : MorphismProperty Scheme.{u}) :
-    HoldsOnEveryEtaleChart B S hS P ((spacesOverSmallerBaseFunctor B W S hW hS h).obj F).1.hom ↔
-      HoldsOnEveryEtaleChart B W hW P (toYonedaId B W hW F.1) := by
+    HoldsOnEveryEtaleChart B S hS P ((spacesOverSmallerBaseFunctor B W S hW hS h).obj F).obj.hom ↔
+      HoldsOnEveryEtaleChart B W hW P (toYonedaId B W hW F.obj) := by
   rw [← holdsOnEveryEtaleChart_iso_comp_iff B S hS P
     ((spacesOverSmallerBaseFunctorForgetIso B W S hW hS h).inv.app F) _,
     relocalizeToYoneda_eq B W S hW hS h F]
-  exact holdsOnEveryEtaleChart_relocalizeToYoneda_iff B W S hW hS h P F.1
+  exact holdsOnEveryEtaleChart_relocalizeToYoneda_iff B W S hW hS h P F.obj
 
 /-- Finite presentation of the structural morphism of the image of `F` under the forward functor
 of Stacks 04SG is finite presentation of `F` over `W`. -/
 theorem isFinitePresentation_spacesOverSmallerBaseFunctor_obj_hom_iff :
-    IsFinitePresentation B S hS ((spacesOverSmallerBaseFunctor B W S hW hS h).obj F).1.hom ↔
-      IsFinitePresentation B W hW (toYonedaId B W hW F.1) := by
+    IsFinitePresentation B S hS ((spacesOverSmallerBaseFunctor B W S hW hS h).obj F).obj.hom ↔
+      IsFinitePresentation B W hW (toYonedaId B W hW F.obj) := by
   refine and_congr
     (holdsOnEveryEtaleChart_spacesOverSmallerBaseFunctor_obj_hom_iff B hW hS h F _)
     (and_congr ?_ ?_)
   · rw [← isQuasiCompact_isIso_comp_iff B S hS
       ((spacesOverSmallerBaseFunctorForgetIso B W S hW hS h).inv.app F) _,
       relocalizeToYoneda_eq B W S hW hS h F]
-    exact isQuasiCompact_relocalizeToYoneda_iff B W S hW hS h F.1
+    exact isQuasiCompact_relocalizeToYoneda_iff B W S hW hS h F.obj
   · rw [← isQuasiSeparated_isIso_comp_iff B S hS
       ((spacesOverSmallerBaseFunctorForgetIso B W S hW hS h).inv.app F) _,
       relocalizeToYoneda_eq B W S hW hS h F]
-    exact isQuasiSeparated_relocalizeToYoneda_iff B W S hW hS h F.1
+    exact isQuasiSeparated_relocalizeToYoneda_iff B W S hW hS h F.obj
 
 /-- Properness, flatness and finite presentation of the structural morphism of the image of `F`
 under the forward functor of Stacks 04SG are the same conditions on `F` over `W`. -/
 private theorem isProper_isFlat_isFinitePresentation_spacesOverSmallerBaseFunctor_obj_hom_iff :
-    (IsProper B S hS ((spacesOverSmallerBaseFunctor B W S hW hS h).obj F).1.hom ∧
-      IsFlat B S hS ((spacesOverSmallerBaseFunctor B W S hW hS h).obj F).1.hom ∧
-      IsFinitePresentation B S hS ((spacesOverSmallerBaseFunctor B W S hW hS h).obj F).1.hom) ↔
-    (IsProper B W hW (toYonedaId B W hW F.1) ∧ IsFlat B W hW (toYonedaId B W hW F.1) ∧
-      IsFinitePresentation B W hW (toYonedaId B W hW F.1)) :=
+    (IsProper B S hS ((spacesOverSmallerBaseFunctor B W S hW hS h).obj F).obj.hom ∧
+      IsFlat B S hS ((spacesOverSmallerBaseFunctor B W S hW hS h).obj F).obj.hom ∧
+      IsFinitePresentation B S hS ((spacesOverSmallerBaseFunctor B W S hW hS h).obj F).obj.hom) ↔
+    (IsProper B W hW (toYonedaId B W hW F.obj) ∧ IsFlat B W hW (toYonedaId B W hW F.obj) ∧
+      IsFinitePresentation B W hW (toYonedaId B W hW F.obj)) :=
   and_congr (isProper_spacesOverSmallerBaseFunctor_obj_hom_iff B hW hS h F)
     (and_congr (holdsOnEveryEtaleChart_spacesOverSmallerBaseFunctor_obj_hom_iff B hW hS h F _)
       (isFinitePresentation_spacesOverSmallerBaseFunctor_obj_hom_iff B hW hS h F))
@@ -181,7 +181,7 @@ def ChangeOfBaseComparison (B : BigFppfSite.{u}) : Prop :=
   ∀ {T S : Scheme.{u}} (hT : B.Contains T) (hS : B.Contains S) (g : B.obj hT ⟶ B.obj hS)
     (D : ComplexesSituation B T hT), Nonempty (IsTerminal D.Y) →
     ∀ (D₁ : ComplexesSituation B S hS) (eY : D₁.Y.obj ≅ yoneda.obj (Over.mk g)),
-      Nonempty (((spacesOverSmallerBaseFunctor B T S hT hS g).obj D.X).1 ≅
+      Nonempty (((spacesOverSmallerBaseFunctor B T S hT hS g).obj D.X).obj ≅
         Over.mk (D₁.f.hom ≫ eY.hom)) →
       (Stack.IsAlgebraicStack.{u, z, u + 1, u + 1} B T hT (complexesBasedCategory D) ↔
         Stack.IsAlgebraicStack.{u, z, u + 1, u + 1} B S hS (complexesBasedCategory D₁))
@@ -194,7 +194,7 @@ variable {T S : Scheme.{u}} {hT : B.Contains T} {hS : B.Contains S} (g : B.obj h
 /-- The source of `D₁`, with its morphism to `T`, as an object of the category of Stacks 04SG of
 algebraic spaces over `S` with a morphism to `T`. -/
 abbrev overSmallerBaseSource : SpacesOverSmallerBase B T S hT hS g :=
-  ⟨Over.mk (D₁.f.hom ≫ eY.hom), D₁.X.2⟩
+  ⟨Over.mk (D₁.f.hom ≫ eY.hom), D₁.X.property⟩
 
 /-- The source of `D₁` read as an algebraic space over `T`, through the quasi-inverse of the
 equivalence of Stacks 04SG. -/
@@ -204,7 +204,7 @@ abbrev overSmallerBaseSpace : AlgebraicSpaces B T hT :=
 /-- The image of the source of `D₁`, read over `T`, under the forward functor of Stacks 04SG is
 the source of `D₁` with its morphism to `T` again: the counit of the equivalence. -/
 def overSmallerBaseCounitIso :
-    ((spacesOverSmallerBaseFunctor B T S hT hS g).obj (overSmallerBaseSpace g D₁ eY)).1 ≅
+    ((spacesOverSmallerBaseFunctor B T S hT hS g).obj (overSmallerBaseSpace g D₁ eY)).obj ≅
       Over.mk (D₁.f.hom ≫ eY.hom) :=
   (ObjectProperty.ι _).mapIso
     ((spacesOverSmallerBaseEquivalence B T S hT hS g).counitIso.app
@@ -218,7 +218,7 @@ theorem isProper_isFlat_isFinitePresentation_overSmallerBaseSpace :
   let c := overSmallerBaseCounitIso g D₁ eY
   have : IsIso c.hom.left := inferInstanceAs (IsIso ((Over.forget _).mapIso c).hom)
   have hc : c.hom.left ≫ (D₁.f.hom ≫ eY.hom) =
-      ((spacesOverSmallerBaseFunctor B T S hT hS g).obj (overSmallerBaseSpace g D₁ eY)).1.hom :=
+      ((spacesOverSmallerBaseFunctor B T S hT hS g).obj (overSmallerBaseSpace g D₁ eY)).obj.hom :=
     Over.w c.hom
   have h₁ : IsProper B S hS (c.hom.left ≫ (D₁.f.hom ≫ eY.hom)) ∧
       IsFlat B S hS (c.hom.left ≫ (D₁.f.hom ≫ eY.hom)) ∧
@@ -319,8 +319,8 @@ theorem isAlgebraicStack_of_finiteTypeModel
     (hΛ : B.Contains (Spec (CommRingCat.of Λ))) (gΛ : B.obj hΛ ⟶ B.obj hS)
     (φ : Over.mk gT ⟶ Over.mk gΛ)
     (D₁ : ComplexesSituation B S hS) (eY₁ : D₁.Y.obj ≅ yoneda.obj (Over.mk gΛ))
-    (π : ((spacesOverSmallerBaseFunctor B T S hT hS gT).obj D.X).1.left ⟶ D₁.X.obj)
-    (hsq : IsPullback π ((spacesOverSmallerBaseFunctor B T S hT hS gT).obj D.X).1.hom
+    (π : ((spacesOverSmallerBaseFunctor B T S hT hS gT).obj D.X).obj.left ⟶ D₁.X.obj)
+    (hsq : IsPullback π ((spacesOverSmallerBaseFunctor B T S hT hS gT).obj D.X).obj.hom
       D₁.f.hom (yoneda.map φ ≫ eY₁.inv)) :
     Stack.IsAlgebraicStack.{u, z, u + 1, u + 1} B T hT (complexesBasedCategory D) := by
   -- the finite type case, moved to `S`
@@ -426,13 +426,13 @@ theorem isAlgebraicStack_spec_of_finiteType_case
     rw [← comp_yonedaIsoOfIsTerminal_hom hDY D.f]
     exact (isProper_isFlat_isFinitePresentation_comp_isIso_iff B _ hA D.f.hom
       (yonedaIsoOfIsTerminal hDY).hom).2 ⟨D.proper, D.flat, D.finitePresentation⟩
-  have hp : IsProper B _ hZ P.1.hom ∧ IsFlat B _ hZ P.1.hom ∧
-      IsFinitePresentation B _ hZ P.1.hom :=
+  have hp : IsProper B _ hZ P.obj.hom ∧ IsFlat B _ hZ P.obj.hom ∧
+      IsFinitePresentation B _ hZ P.obj.hom :=
     (isProper_isFlat_isFinitePresentation_spacesOverSmallerBaseFunctor_obj_hom_iff
       B hA hZ gA D.X).2 hX
   -- Stacks 07SK, 08K0, 08K1: a finite type model over some `Spec Λ_s`
   obtain ⟨s, X₁, hX₁, f₁, hf₁, π, hsq⟩ :=
-    exists_adjoinRing_model B hZ A hA (fun D => h08K1 _ hZ D) hAsize P.2 P.1.hom hp
+    exists_adjoinRing_model B hZ A hA (fun D => h08K1 _ hZ D) hAsize P.property P.obj.hom hp
   let D₁ : ComplexesSituation B _ hZ :=
     { X := ⟨X₁, hX₁⟩
       Y := schemeSpace ((adjoinSiteDiagram B hZ A hA).obj (Opposite.op s))

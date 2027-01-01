@@ -120,11 +120,11 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- For a representable morphism the structure map, read through the base-changed chart, is
 pullback of regular functions along the cartesian projection `X ×_Y V ⟶ V` of schemes. -/
 theorem chartProjection_structureMapApp_chartBaseChangeArrow (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.1)
+    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.obj)
     (x : ToType ((structureRingSheaf B S hS Y).obj.obj (op V))) :
     (chartProjection B S hS f V (chartBaseChangeArrow B S hS f hf V)).app
         (structureSetSheaf B S hS X) (structureMapApp B S hS f V x) =
-      (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (hf.snd V.1.hom)).op).hom x := by
+      (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (hf.snd V.obj.hom)).op).hom x := by
   refine (chartProjection_structureMapApp B S hS f V
     (chartBaseChangeArrow B S hS f hf V) x).trans ?_
   rw [chartPullback, chartBaseChangeMap_chartBaseChangeArrow]
@@ -134,7 +134,7 @@ theorem chartProjection_structureMapApp_chartBaseChangeArrow (f : X ⟶ Y)
 the sections over the base-changed chart is bijective: the base-changed chart is initial among
 the charts of `X` above `X ×_Y V`, so the limit computing the sections is attained there. -/
 theorem bijective_chartProjection_chartBaseChangeArrow (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.1) :
+    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.obj) :
     Function.Bijective ((chartProjection B S hS f V (chartBaseChangeArrow B S hS f hf V)).app
       (structureSetSheaf B S hS X)) := by
   have h : IsIso (((Functor.RightExtension.mk _
@@ -157,7 +157,7 @@ restricting a section of the direct image along a morphism `m : V₂ ⟶ V₁` o
 projecting to the base-changed chart of `V₂` is projecting, at the level of `V₁`, to this
 arrow. -/
 abbrev chartBaseChangeArrowShift (f : X ⟶ Y) (hf : yoneda.relativelyRepresentable f.hom)
-    {V₁ V₂ : SmallEtale B S hS Y.1} (m : V₂ ⟶ V₁) :
+    {V₁ V₂ : SmallEtale B S hS Y.obj} (m : V₂ ⟶ V₁) :
     StructuredArrow (op (chartBaseChange B S hS f V₁)) (comparisonFunctor B S hS X).op :=
   StructuredArrow.mk (Y := op ((smallBaseChange B S hS f hf).obj V₂))
     (((spacesBaseChange B S hS f).functor.map ((comparisonFunctor B S hS Y).map m)).op ≫
@@ -167,7 +167,7 @@ abbrev chartBaseChangeArrowShift (f : X ⟶ Y) (hf : yoneda.relativelyRepresenta
 charts of `Y` by base change of `m` itself.  This is the naturality of the comparison square
 `AlgebraicGeometry.Space.smallBaseChange_comparison` of Stacks 03G2, part (4). -/
 def chartBaseChangeArrowShiftHom (f : X ⟶ Y) (hf : yoneda.relativelyRepresentable f.hom)
-    {V₁ V₂ : SmallEtale B S hS Y.1} (m : V₂ ⟶ V₁) :
+    {V₁ V₂ : SmallEtale B S hS Y.obj} (m : V₂ ⟶ V₁) :
     chartBaseChangeArrow B S hS f hf V₁ ⟶ chartBaseChangeArrowShift B S hS f hf m := by
   refine StructuredArrow.homMk ((smallBaseChange B S hS f hf).map m).op ?_
   exact Quiver.Hom.unop_inj ((smallBaseChange_comparison B S hS f hf).hom.naturality m)
@@ -179,17 +179,17 @@ base-changed chart `X ×_Y V`, assembled into a homomorphism of sheaves of rings
 chart base change. -/
 def chartProjectionSharp (f : X ⟶ Y) (hf : yoneda.relativelyRepresentable f.hom) :
     letI := isContinuous_smallBaseChange B S hS f hf
-    pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS Y.1)
+    pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS Y.obj)
         (smallEtaleDirectImageRan B S hS f) (structureRingSheaf B S hS X) ⟶
       ((smallBaseChange B S hS f hf).sheafPushforwardContinuous RingCat.{u}
-        (SmallEtale.topology B S hS Y.1) (SmallEtale.topology B S hS X.1)).obj
+        (SmallEtale.topology B S hS Y.obj) (SmallEtale.topology B S hS X.obj)).obj
         (structureRingSheaf B S hS X) :=
   letI := isContinuous_smallBaseChange B S hS f hf
   { hom :=
     { app := fun Z ↦
         letI := ringObjRing (structureRingSheaf B S hS X)
           (smallEtaleDirectImageRan B S hS f ⋙
-            sectionsFunctor (SmallEtale.topology B S hS Y.1) Z)
+            sectionsFunctor (SmallEtale.topology B S hS Y.obj) Z)
         RingCat.ofHom
           { toFun := (chartProjection B S hS f Z.unop
               (chartBaseChangeArrow B S hS f hf Z.unop)).app (structureSetSheaf B S hS X)
@@ -230,9 +230,9 @@ instance isIso_chartProjectionSharp (f : X ⟶ Y)
     rw [ConcreteCategory.isIso_iff_bijective]
     exact bijective_chartProjection_chartBaseChangeArrow B S hS f hf Z.unop
   have hpre : IsIso ((chartProjectionSharp B S hS f hf).hom) := NatIso.isIso_of_isIso_app _
-  have : IsIso ((sheafToPresheaf (SmallEtale.topology B S hS Y.1) RingCat.{u}).map
+  have : IsIso ((sheafToPresheaf (SmallEtale.topology B S hS Y.obj) RingCat.{u}).map
     (chartProjectionSharp B S hS f hf)) := hpre
-  exact isIso_of_reflects_iso _ (sheafToPresheaf (SmallEtale.topology B S hS Y.1) RingCat.{u})
+  exact isIso_of_reflects_iso _ (sheafToPresheaf (SmallEtale.topology B S hS Y.obj) RingCat.{u})
 
 /-! ### Pullback of functions along the cartesian projection -/
 
@@ -242,9 +242,9 @@ alias cartesianProjectionOver := AlgebraicGeometry.Space.smallBaseChangeProjecti
 
 /-- The cartesian projections, read on the underlying schemes. -/
 def cartesianProjection (f : X ⟶ Y) (hf : yoneda.relativelyRepresentable f.hom) :
-    (smallBaseChange B S hS f hf ⋙ SmallEtale.toOver B S hS X.1) ⋙
+    (smallBaseChange B S hS f hf ⋙ SmallEtale.toOver B S hS X.obj) ⋙
         BigFppfOver.toScheme B S hS ⟶
-      SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS :=
+      SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS :=
   Functor.whiskerRight (cartesianProjectionOver B S hS f hf) (BigFppfOver.toScheme B S hS)
 
 /-- **The structure map of Stacks 070R, part (2), for a representable morphism of algebraic
@@ -254,7 +254,7 @@ def cartesianProjectionSharp (f : X ⟶ Y) (hf : yoneda.relativelyRepresentable 
     letI := isContinuous_smallBaseChange B S hS f hf
     structureRingSheaf B S hS Y ⟶
       ((smallBaseChange B S hS f hf).sheafPushforwardContinuous RingCat.{u}
-        (SmallEtale.topology B S hS Y.1) (SmallEtale.topology B S hS X.1)).obj
+        (SmallEtale.topology B S hS Y.obj) (SmallEtale.topology B S hS X.obj)).obj
         (structureRingSheaf B S hS X) :=
   letI := isContinuous_smallBaseChange B S hS f hf
   ⟨Functor.whiskerRight
@@ -287,10 +287,10 @@ def chartProjectionSharpDirectImage (f : X ⟶ Y)
     letI := isContinuous_smallBaseChange B S hS f hf
     structureRingSheafDirectImage B S hS f ⟶
       ((smallBaseChange B S hS f hf).sheafPushforwardContinuous RingCat.{u}
-        (SmallEtale.topology B S hS Y.1) (SmallEtale.topology B S hS X.1)).obj
+        (SmallEtale.topology B S hS Y.obj) (SmallEtale.topology B S hS X.obj)).obj
         (structureRingSheaf B S hS X) :=
   letI := isContinuous_smallBaseChange B S hS f hf
-  pullbackRingSheafMapOfNatTrans (SmallEtale.topology B S hS Y.1)
+  pullbackRingSheafMapOfNatTrans (SmallEtale.topology B S hS Y.obj)
       (structureRingSheaf B S hS X) (smallEtaleDirectImageRanIso B S hS f).hom ≫
     chartProjectionSharp B S hS f hf
 
@@ -309,18 +309,18 @@ private theorem pullbackRingSheafMapOfNatTrans_hom_comp_inv.{w, w', v, v', t, t'
 
 /-- Passing between the two forms of the direct image and back is the identity. -/
 private theorem pullbackRingSheafMapOfNatTrans_ranIso_inv_hom (f : X ⟶ Y) :
-    pullbackRingSheafMapOfNatTrans (SmallEtale.topology B S hS Y.1)
+    pullbackRingSheafMapOfNatTrans (SmallEtale.topology B S hS Y.obj)
           (structureRingSheaf B S hS X) (smallEtaleDirectImageRanIso B S hS f).inv ≫
-        pullbackRingSheafMapOfNatTrans (SmallEtale.topology B S hS Y.1)
+        pullbackRingSheafMapOfNatTrans (SmallEtale.topology B S hS Y.obj)
           (structureRingSheaf B S hS X) (smallEtaleDirectImageRanIso B S hS f).hom =
       𝟙 _ :=
   pullbackRingSheafMapOfNatTrans_hom_comp_inv _ _ (smallEtaleDirectImageRanIso B S hS f).symm
 
 /-- Passing between the two forms of the direct image the other way round is the identity. -/
 private theorem pullbackRingSheafMapOfNatTrans_ranIso_hom_inv (f : X ⟶ Y) :
-    pullbackRingSheafMapOfNatTrans (SmallEtale.topology B S hS Y.1)
+    pullbackRingSheafMapOfNatTrans (SmallEtale.topology B S hS Y.obj)
           (structureRingSheaf B S hS X) (smallEtaleDirectImageRanIso B S hS f).hom ≫
-        pullbackRingSheafMapOfNatTrans (SmallEtale.topology B S hS Y.1)
+        pullbackRingSheafMapOfNatTrans (SmallEtale.topology B S hS Y.obj)
           (structureRingSheaf B S hS X) (smallEtaleDirectImageRanIso B S hS f).inv =
       𝟙 _ :=
   pullbackRingSheafMapOfNatTrans_hom_comp_inv _ _ (smallEtaleDirectImageRanIso B S hS f)
@@ -331,12 +331,12 @@ instance isIso_chartProjectionSharpDirectImage (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom) :
     IsIso (chartProjectionSharpDirectImage B S hS f hf) := by
   let := isContinuous_smallBaseChange B S hS f hf
-  have h1 : IsIso (pullbackRingSheafMapOfNatTrans (SmallEtale.topology B S hS Y.1)
+  have h1 : IsIso (pullbackRingSheafMapOfNatTrans (SmallEtale.topology B S hS Y.obj)
       (structureRingSheaf B S hS X) (smallEtaleDirectImageRanIso B S hS f).hom) :=
     ⟨⟨_, pullbackRingSheafMapOfNatTrans_ranIso_hom_inv B S hS f,
       pullbackRingSheafMapOfNatTrans_ranIso_inv_hom B S hS f⟩⟩
   have hd : chartProjectionSharpDirectImage B S hS f hf =
-      pullbackRingSheafMapOfNatTrans (SmallEtale.topology B S hS Y.1)
+      pullbackRingSheafMapOfNatTrans (SmallEtale.topology B S hS Y.obj)
           (structureRingSheaf B S hS X) (smallEtaleDirectImageRanIso B S hS f).hom ≫
         chartProjectionSharp B S hS f hf := rfl
   rw [hd]
@@ -356,14 +356,14 @@ theorem structureSharp_comp_chartProjectionSharpDirectImage (f : X ⟶ Y)
       cartesianProjectionSharp B S hS f hf := by
   let := isContinuous_smallBaseChange B S hS f hf
   have hdef : structureSharp B S hS f = structureSharpRan B S hS f ≫
-      pullbackRingSheafMapOfNatTrans (SmallEtale.topology B S hS Y.1)
+      pullbackRingSheafMapOfNatTrans (SmallEtale.topology B S hS Y.obj)
         (structureRingSheaf B S hS X) (smallEtaleDirectImageRanIso B S hS f).inv := rfl
   have hd : chartProjectionSharpDirectImage B S hS f hf =
-      pullbackRingSheafMapOfNatTrans (SmallEtale.topology B S hS Y.1)
+      pullbackRingSheafMapOfNatTrans (SmallEtale.topology B S hS Y.obj)
           (structureRingSheaf B S hS X) (smallEtaleDirectImageRanIso B S hS f).hom ≫
         chartProjectionSharp B S hS f hf := rfl
   rw [hdef, hd, Category.assoc, ← Category.assoc
-    (pullbackRingSheafMapOfNatTrans (SmallEtale.topology B S hS Y.1)
+    (pullbackRingSheafMapOfNatTrans (SmallEtale.topology B S hS Y.obj)
       (structureRingSheaf B S hS X) (smallEtaleDirectImageRanIso B S hS f).inv),
     pullbackRingSheafMapOfNatTrans_ranIso_inv_hom, Category.id_comp]
   exact structureSharpRan_comp_chartProjectionSharp B S hS f hf
@@ -376,7 +376,7 @@ def cartesianProjectionSharpCommRing (f : X ⟶ Y)
     letI := isContinuous_smallBaseChange B S hS f hf
     (smallEtaleRingedTopos B S hS Y).O ⟶
       ((smallBaseChange B S hS f hf).sheafPushforwardContinuous CommRingCat.{u}
-        (SmallEtale.topology B S hS Y.1) (SmallEtale.topology B S hS X.1)).obj
+        (SmallEtale.topology B S hS Y.obj) (SmallEtale.topology B S hS X.obj)).obj
         (smallEtaleRingedTopos B S hS X).O :=
   letI := isContinuous_smallBaseChange B S hS f hf
   ⟨Functor.whiskerRight (NatTrans.op (cartesianProjection B S hS f hf)) Scheme.Γ⟩
@@ -386,7 +386,7 @@ gives `AlgebraicGeometry.Space.cartesianProjectionSharp`. -/
 theorem sheafCompose_cartesianProjectionSharpCommRing (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom) :
     letI := isContinuous_smallBaseChange B S hS f hf
-    (sheafCompose (SmallEtale.topology B S hS Y.1)
+    (sheafCompose (SmallEtale.topology B S hS Y.obj)
           (forget₂ CommRingCat.{u} RingCat.{u})).map
         (cartesianProjectionSharpCommRing B S hS f hf) =
       cartesianProjectionSharp B S hS f hf := rfl
@@ -401,7 +401,7 @@ functions on `X ×_Y V`, is pullback of regular functions along the cartesian pr
 theorem fSharp_comp_chartProjectionSharpDirectImage (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom) :
     letI := isContinuous_smallBaseChange B S hS f hf
-    (sheafCompose (SmallEtale.topology B S hS Y.1)
+    (sheafCompose (SmallEtale.topology B S hS Y.obj)
             (forget₂ CommRingCat.{u} RingCat.{u})).map
           (smallEtaleRingedToposHom B S hS f).fSharp ≫
         chartProjectionSharpDirectImage B S hS f hf =
@@ -423,10 +423,10 @@ fibre products, the base-change projection of the small étale site of schemes. 
 theorem representedSmallEtaleBaseChangeComponent_hom_comp_fst
     (V : SmallEtale B S hS (yoneda.obj T)) :
     (representedSmallEtaleBaseChangeComponent B S hS g hg V).hom.hom.left ≫
-        pullback.fst (yonedaEquiv V.1.hom).left g.left = (hg.snd V.1.hom).left := by
+        pullback.fst (yonedaEquiv V.obj.hom).left g.left = (hg.snd V.obj.hom).left := by
   rw [representedSmallEtaleBaseChangeComponent_hom]
   exact (isPullback_representedChart_schemes B S hS g hg V).isoIsPullback_hom_fst _ _
-    (IsPullback.of_hasPullback (yonedaEquiv V.1.hom).left g.left)
+    (IsPullback.of_hasPullback (yonedaEquiv V.obj.hom).left g.left)
 
 /-- **Stacks 03G8, part (2).** For a morphism of schemes, `f♯` of the space construction *is*
 the structure-sheaf homomorphism of Stacks 070R: the small étale site of the representable

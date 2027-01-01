@@ -120,25 +120,25 @@ variable (C : BigFppfSite.{u}) (S : Scheme.{u}) (hS : C.Contains S)
 chart space is the algebraic space represented by the chart, so the datum of a section is already
 a morphism of presheaves; the category of algebraic spaces being a full subcategory, that is a
 morphism of algebraic spaces. -/
-def chartLiftHom (p : X' ⟶ Bb) (q : Y ⟶ Bb) {Z : Subfunctor X'.1} (a : Z.toFunctor ⟶ Y.1)
-    (U' : SmallEtale C S hS X'.1)
+def chartLiftHom (p : X' ⟶ Bb) (q : Y ⟶ Bb) {Z : Subfunctor X'.obj} (a : Z.toFunctor ⟶ Y.obj)
+    (U' : SmallEtale C S hS X'.obj)
     (β : (liftsSubfunctor C S hS p q a).toFunctor.obj (op U')) :
     chartSpace C S hS X' U' ⟶ Y :=
-  ObjectProperty.homMk (yonedaEquiv.symm β.1)
+  ObjectProperty.homMk (yonedaEquiv.symm β.val)
 
 /-- **A lift over a chart is a morphism over `Bb`.**  This is the first clause of
 `AlgebraicGeometry.Space.IsChartLift`. -/
-theorem chartLiftHom_comp (p : X' ⟶ Bb) (q : Y ⟶ Bb) {Z : Subfunctor X'.1}
-    (a : Z.toFunctor ⟶ Y.1) (U' : SmallEtale C S hS X'.1)
+theorem chartLiftHom_comp (p : X' ⟶ Bb) (q : Y ⟶ Bb) {Z : Subfunctor X'.obj}
+    (a : Z.toFunctor ⟶ Y.obj) (U' : SmallEtale C S hS X'.obj)
     (β : (liftsSubfunctor C S hS p q a).toFunctor.obj (op U')) :
     chartLiftHom C S hS p q a U' β ≫ q = chartToSpace C S hS X' U' ≫ p :=
-  ObjectProperty.hom_ext _ β.2.1
+  ObjectProperty.hom_ext _ β.property.1
 
 /-- **Two lifts over one chart have the same composite with `q`**, both being the structure
 morphism of the chart followed by `p`.  This is the hypothesis `a' ≫ q = b' ≫ q` of
 `AlgebraicGeometry.Space.liftPairGlobalSectionOfCompEq`. -/
-theorem chartLiftHom_comp_eq (p : X' ⟶ Bb) (q : Y ⟶ Bb) {Z : Subfunctor X'.1}
-    (a : Z.toFunctor ⟶ Y.1) (U' : SmallEtale C S hS X'.1)
+theorem chartLiftHom_comp_eq (p : X' ⟶ Bb) (q : Y ⟶ Bb) {Z : Subfunctor X'.obj}
+    (a : Z.toFunctor ⟶ Y.obj) (U' : SmallEtale C S hS X'.obj)
     (β γ : (liftsSubfunctor C S hS p q a).toFunctor.obj (op U')) :
     chartLiftHom C S hS p q a U' β ≫ q = chartLiftHom C S hS p q a U' γ ≫ q :=
   (chartLiftHom_comp C S hS p q a U' β).trans
@@ -150,33 +150,33 @@ theorem chartLiftHom_comp_eq (p : X' ⟶ Bb) (q : Y ⟶ Bb) {Z : Subfunctor X'.1
 Both restrict there to the restriction of `a`, by the second clause of
 `AlgebraicGeometry.Space.IsChartLift` in the form
 `AlgebraicGeometry.Space.isChartLift_iff_restrict`. -/
-theorem preimage_ι_comp_chartLiftHom_eq (p : X' ⟶ Bb) (q : Y ⟶ Bb) {Z : Subfunctor X'.1}
-    (a : Z.toFunctor ⟶ Y.1) (U' : SmallEtale C S hS X'.1)
+theorem preimage_ι_comp_chartLiftHom_eq (p : X' ⟶ Bb) (q : Y ⟶ Bb) {Z : Subfunctor X'.obj}
+    (a : Z.toFunctor ⟶ Y.obj) (U' : SmallEtale C S hS X'.obj)
     (β γ : (liftsSubfunctor C S hS p q a).toFunctor.obj (op U')) :
-    (Z.preimage U'.1.hom).ι ≫ (chartLiftHom C S hS p q a U' β).hom =
-      (Z.preimage U'.1.hom).ι ≫ (chartLiftHom C S hS p q a U' γ).hom :=
-  (((isChartLift_iff_restrict C S hS p q a U' _).mp β.2).2).trans
-    (((isChartLift_iff_restrict C S hS p q a U' _).mp γ.2).2).symm
+    (Z.preimage U'.obj.hom).ι ≫ (chartLiftHom C S hS p q a U' β).hom =
+      (Z.preimage U'.obj.hom).ι ≫ (chartLiftHom C S hS p q a U' γ).hom :=
+  (((isChartLift_iff_restrict C S hS p q a U' _).mp β.property).2).trans
+    (((isChartLift_iff_restrict C S hS p q a U' _).mp γ.property).2).symm
 
 /-- **The inclusion of the restricted thickening followed by a lift is the restriction of `a`.**
 So the acting sheaf of the restricted lifting problem is the acting sheaf of the original one,
 restricted — not a new morphism's. -/
-theorem inclusion_comp_chartLiftHom (p : X' ⟶ Bb) (q : Y ⟶ Bb) {Z : Subfunctor X'.1}
-    (a : Z.toFunctor ⟶ Y.1) (hG : IsThickening C S hS X' Z)
-    (U' : SmallEtale C S hS X'.1)
+theorem inclusion_comp_chartLiftHom (p : X' ⟶ Bb) (q : Y ⟶ Bb) {Z : Subfunctor X'.obj}
+    (a : Z.toFunctor ⟶ Y.obj) (hG : IsThickening C S hS X' Z)
+    (U' : SmallEtale C S hS X'.obj)
     (β : (liftsSubfunctor C S hS p q a).toFunctor.obj (op U')) :
     (IsThickening.inclusion C S hS
           (isThickening_preimage C S hS Z (chartToSpace C S hS X' U') hG) ≫
         chartLiftHom C S hS p q a U' β).hom =
       Z.fromPreimage (chartToSpace C S hS X' U').hom ≫ a :=
-  ((isChartLift_iff_restrict C S hS p q a U' _).mp β.2).2
+  ((isChartLift_iff_restrict C S hS p q a U' _).mp β.property).2
 
 /-- **Two lifts over one chart agree on the closed subspace of the restricted thickening.**  This
 is the hypothesis `i ≫ a' = i ≫ b'` of
 `AlgebraicGeometry.Space.liftPairGlobalSectionOfCompEq`, at the restricted thickening. -/
-theorem inclusion_comp_chartLiftHom_eq (p : X' ⟶ Bb) (q : Y ⟶ Bb) {Z : Subfunctor X'.1}
-    (a : Z.toFunctor ⟶ Y.1) (hG : IsThickening C S hS X' Z)
-    (U' : SmallEtale C S hS X'.1)
+theorem inclusion_comp_chartLiftHom_eq (p : X' ⟶ Bb) (q : Y ⟶ Bb) {Z : Subfunctor X'.obj}
+    (a : Z.toFunctor ⟶ Y.obj) (hG : IsThickening C S hS X' Z)
+    (U' : SmallEtale C S hS X'.obj)
     (β γ : (liftsSubfunctor C S hS p q a).toFunctor.obj (op U')) :
     IsThickening.inclusion C S hS
           (isThickening_preimage C S hS Z (chartToSpace C S hS X' U') hG) ≫
@@ -203,10 +203,10 @@ This is what a `AlgebraicGeometry.Space.LiftDifferenceFamily` is to take as its 
 what is still owed is the identification of the home of this section with the sections of
 `AlgebraicGeometry.Space.liftActionSheafTransport` over `U'`, for which see the module
 documentation. -/
-def chartLiftPairGlobalSection (p : X' ⟶ Bb) (q : Y ⟶ Bb) {Z : Subfunctor X'.1}
-    (a : Z.toFunctor ⟶ Y.1) (hG : IsThickening C S hS X' Z)
+def chartLiftPairGlobalSection (p : X' ⟶ Bb) (q : Y ⟶ Bb) {Z : Subfunctor X'.obj}
+    (a : Z.toFunctor ⟶ Y.obj) (hG : IsThickening C S hS X' Z)
     (hX : IsFirstOrderThickening C S hS X' Z)
-    (U' : SmallEtale C S hS X'.1)
+    (U' : SmallEtale C S hS X'.obj)
     (β γ : (liftsSubfunctor C S hS p q a).toFunctor.obj (op U')) :
     (liftActionSheaf C S hS
       ⟨Z.preimage (chartToSpace C S hS X' U').hom,

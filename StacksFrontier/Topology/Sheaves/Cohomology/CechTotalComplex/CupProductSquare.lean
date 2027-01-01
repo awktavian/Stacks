@@ -119,9 +119,6 @@ models of `RΓ(S, -)` need a genuine isomorphism between them.
 
 @[expose] public noncomputable section
 
-attribute [local instance_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf
-
 open CategoryTheory CategoryTheory.Limits ComplexShape Opposite TopologicalSpace
 open AlgebraicGeometry
 open Stacks.Cohomology.CechSheaf (abSheaf)
@@ -218,20 +215,20 @@ bounded below complex.**  This is the bottom right vertex of the diagram of [Sta
 the comparison of [Stacks, Tag 08BN] into it exists only for a bounded below complex. -/
 def tensorPlus (K M : CochainComplex.Plus (SheafOfModules.{u} (ringSheaf.{u, u, u} S.sheaf))) :
     CochainComplex.Plus (SheafOfModules.{u} (ringSheaf.{u, u, u} S.sheaf)) :=
-  ⟨HomologicalComplex.mapBifunctor K.1 M.1 (sheafTensor S.sheaf) (up ℤ), by
-    obtain ⟨a, ha⟩ := (CochainComplex.plus_iff _ K.1).mp K.2
-    obtain ⟨b, hb⟩ := (CochainComplex.plus_iff _ M.1).mp M.2
+  ⟨HomologicalComplex.mapBifunctor K.obj M.obj (sheafTensor S.sheaf) (up ℤ), by
+    obtain ⟨a, ha⟩ := (CochainComplex.plus_iff _ K.obj).mp K.property
+    obtain ⟨b, hb⟩ := (CochainComplex.plus_iff _ M.obj).mp M.property
     have := ha
     have := hb
-    exact ⟨a + b, isStrictlyGE_mapBifunctor_sheafTensor S K.1 M.1 a b⟩⟩
+    exact ⟨a + b, isStrictlyGE_mapBifunctor_sheafTensor S K.obj M.obj a b⟩⟩
 
 /-- The underlying cochain complex of `tensorPlus S K M` is the total tensor complex
 `Tot(K ⊗_{𝒪_S} M)` of the underlying complexes of `K` and `M`. -/
 @[simp]
 theorem tensorPlus_obj
     (K M : CochainComplex.Plus (SheafOfModules.{u} (ringSheaf.{u, u, u} S.sheaf))) :
-    (tensorPlus S K M).1 =
-      HomologicalComplex.mapBifunctor K.1 M.1 (sheafTensor S.sheaf) (up ℤ) :=
+    (tensorPlus S K M).obj =
+      HomologicalComplex.mapBifunctor K.obj M.obj (sheafTensor S.sheaf) (up ℤ) :=
   rfl
 
 /-! ### The comparison of Tag 08BN in the model the cup product is stated in -/
@@ -301,7 +298,7 @@ identification `Tot(Č^•(𝒰, 𝒦^•)) = RΓ(S, 𝒦^•)` that the proof o
 diagram to, in the form a consumer of that reduction needs it. -/
 theorem isIso_cechToBaseSections_app_of_isFlasque
     (K : CochainComplex.Plus (SheafOfModules.{u} (ringSheaf.{u, u, u} S.sheaf)))
-    (hfl : ∀ n : ℤ, (abSheaf (K.1.X n)).IsFlasque) :
+    (hfl : ∀ n : ℤ, (abSheaf (K.obj.X n)).IsFlasque) :
     IsIso ((cechToBaseSections S Ui hU).app K) :=
   isIso_comp_hom_app (derivedSectionsFunctorIsoBaseSections S) _
     (Stacks.Cech.Linear.isIso_totalCechToDerivedSections_app_of_isFlasque
@@ -312,7 +309,7 @@ invertible in `D(A)`**, in the model the global cup product is stated in: the ot
 identification the proof of [Stacks, Tag 0FKV] reduces its diagram to. -/
 theorem isIso_sectionsToBaseSections_app_of_isFlasque
     (K : CochainComplex.Plus (SheafOfModules.{u} (ringSheaf.{u, u, u} S.sheaf)))
-    (hfl : ∀ n : ℤ, (abSheaf (K.1.X n)).IsFlasque) :
+    (hfl : ∀ n : ℤ, (abSheaf (K.obj.X n)).IsFlasque) :
     IsIso ((sectionsToBaseSections S).app K) :=
   isIso_comp_hom_app (derivedSectionsFunctorIsoBaseSections S) _
     (Stacks.Cech.Linear.isIso_sectionsToDerived_of_isFlasque
@@ -333,14 +330,14 @@ requires both complexes to be K-flat, and `Tot(Č^•(𝒰, 𝒦^•))` over `A`
 arbitrary bounded below `𝒦^•`. -/
 def cechLeftLeg :
     (Functor.uncurry.obj (tensorBase S)).obj
-        (DerivedCategory.Q.obj ((totalCechComplexFunctorA S.sheaf ⊤ Ui hU).obj K.1),
-          DerivedCategory.Q.obj ((totalCechComplexFunctorA S.sheaf ⊤ Ui hU).obj M.1)) ⟶
-      (baseSections S).obj (DerivedCategory.Q.obj (tensorPlus S K M).1) :=
+        (DerivedCategory.Q.obj ((totalCechComplexFunctorA S.sheaf ⊤ Ui hU).obj K.obj),
+          DerivedCategory.Q.obj ((totalCechComplexFunctorA S.sheaf ⊤ Ui hU).obj M.obj)) ⟶
+      (baseSections S).obj (DerivedCategory.Q.obj (tensorPlus S K M).obj) :=
   canonicalDerivedToTensorComp (CoeffRing.{u} S.sheaf ⊤)
-      ((totalCechComplexFunctorA S.sheaf ⊤ Ui hU).obj K.1)
-      ((totalCechComplexFunctorA S.sheaf ⊤ Ui hU).obj M.1)
-      ((totalCechComplexFunctorA S.sheaf ⊤ Ui hU).obj (tensorPlus S K M).1)
-      (Stacks.Cech.SheafTensorPairing.cechCupProductSheafTensor S.sheaf ⊤ K.1 M.1 Ui hU) ≫
+      ((totalCechComplexFunctorA S.sheaf ⊤ Ui hU).obj K.obj)
+      ((totalCechComplexFunctorA S.sheaf ⊤ Ui hU).obj M.obj)
+      ((totalCechComplexFunctorA S.sheaf ⊤ Ui hU).obj (tensorPlus S K M).obj)
+      (Stacks.Cech.SheafTensorPairing.cechCupProductSheafTensor S.sheaf ⊤ K.obj M.obj Ui hU) ≫
     (cechToBaseSections S Ui hU).app (tensorPlus S K M)
 
 /-- **The right-hand leg of the square of [Stacks, Tag 0FKV]**: the comparison of
@@ -349,14 +346,14 @@ Section 0FKU at the canonical one-point comparison, and derived global sections 
 map `𝒦^• ⊗^𝐋_{𝒪_S} ℳ^• ⟶ Tot(𝒦^• ⊗_{𝒪_S} ℳ^•)` of [Stacks, Tag 06YU]. -/
 def cechRightLeg :
     (Functor.uncurry.obj (tensorBase S)).obj
-        (DerivedCategory.Q.obj ((totalCechComplexFunctorA S.sheaf ⊤ Ui hU).obj K.1),
-          DerivedCategory.Q.obj ((totalCechComplexFunctorA S.sheaf ⊤ Ui hU).obj M.1)) ⟶
-      (baseSections S).obj (DerivedCategory.Q.obj (tensorPlus S K M).1) :=
+        (DerivedCategory.Q.obj ((totalCechComplexFunctorA S.sheaf ⊤ Ui hU).obj K.obj),
+          DerivedCategory.Q.obj ((totalCechComplexFunctorA S.sheaf ⊤ Ui hU).obj M.obj)) ⟶
+      (baseSections S).obj (DerivedCategory.Q.obj (tensorPlus S K M).obj) :=
   (Functor.uncurry.obj (tensorBase S)).map
       ((cechToBaseSections S Ui hU).app K ×ₘ (cechToBaseSections S Ui hU).app M) ≫
     (globalCupProduct (canonicalOnePointComparison S)).app
-      (DerivedCategory.Q.obj K.1, DerivedCategory.Q.obj M.1) ≫
-    (baseSections S).map ((derivedToTensorNatTrans S).app (K.1, M.1))
+      (DerivedCategory.Q.obj K.obj, DerivedCategory.Q.obj M.obj) ≫
+    (baseSections S).map ((derivedToTensorNatTrans S).app (K.obj, M.obj))
 
 /-- **The assertion of [Stacks, Tag 0FKV]**: the two legs of the square are equal in `D(A)`.
 It holds for every pair of bounded below complexes, by
@@ -386,8 +383,8 @@ theorem sectionsToTotalCechDerived_comp_cechRightLeg :
       (Functor.uncurry.obj (tensorBase S)).map
           ((sectionsToBaseSections S).app K ×ₘ (sectionsToBaseSections S).app M) ≫
         (globalCupProduct (canonicalOnePointComparison S)).app
-          (DerivedCategory.Q.obj K.1, DerivedCategory.Q.obj M.1) ≫
-        (baseSections S).map ((derivedToTensorNatTrans S).app (K.1, M.1)) :=
+          (DerivedCategory.Q.obj K.obj, DerivedCategory.Q.obj M.obj) ≫
+        (baseSections S).map ((derivedToTensorNatTrans S).app (K.obj, M.obj)) :=
   map_prod_comp_of_eq (Functor.uncurry.obj (tensorBase S)) _ _ _ _ _ _ _
     (sectionsToTotalCechDerived_comp_cechToBaseSections S Ui hU K)
     (sectionsToTotalCechDerived_comp_cechToBaseSections S Ui hU M)

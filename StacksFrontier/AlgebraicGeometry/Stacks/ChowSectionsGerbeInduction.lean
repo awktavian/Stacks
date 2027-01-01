@@ -102,11 +102,11 @@ many quasi-compact opens `N` on which they are isomorphic cover `g⁻¹(V')`, an
 the two sections glue after an `N`-admissible blowup (`exists_glued_section_of_iso`), leaving `n`
 sections, to which the induction hypothesis applies. -/
 theorem hasSectionCovers_of_sections_of_isGerbeOver :
-    ∀ (n : ℕ) {Y' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    (hY' : IsAlgebraicSpace B S hS Y') (_ : Space.IsQuasiCompactSpace B S hS Y')
+    ∀ (n : ℕ) {Y' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u},
+    IsAlgebraicSpace B S hS Y' → ∀ (_ : Space.IsQuasiCompactSpace B S hS Y')
     (_ : Space.IsAbsolutelyQuasiSeparated B S hS B.contains_terminal Y') (p : Y' ⟶ Y)
-    (_ : Space.IsProper B S hS p) (V' U₀ : Subfunctor Y') (hV' : Space.IsOpenSubspace B S hS V')
-    (_ : Space.IsQuasiCompactSpace B S hS V'.toFunctor) (_ : V' ≤ V.preimage p)
+    (_ : Space.IsProper B S hS p) (V' U₀ : Subfunctor Y'), Space.IsOpenSubspace B S hS V' →
+    ∀ (_ : Space.IsQuasiCompactSpace B S hS V'.toFunctor) (_ : V' ≤ V.preimage p)
     (hU₀ : Space.IsOpenSubspace B S hS U₀)
     (_ : Space.IsQuasiCompactSpace B S hS U₀.toFunctor) (_ : U₀ ≤ W.preimage p) (_ : V' ≤ U₀)
     (x₀ : algebraicSpaceStack.{u, w} B S hS U₀.toFunctor hU₀.1 ⟶ 𝒳)
@@ -136,7 +136,7 @@ theorem hasSectionCovers_of_sections_of_isGerbeOver :
     refine HasSectionCovers.of_section hY' p hp x₀ ex₀ ?_
     rintro _ ⟨_, ⟨v, rfl⟩, rfl⟩
     refine ⟨Space.pointsMap B S hS _ (Subfunctor.homOfLe hVU₀) v, ?_⟩
-    show Space.pointsMap B S hS _ ((W.preimage p).ι ≫ p) _ = _
+    change Space.pointsMap B S hS _ ((W.preimage p).ι ≫ p) _ = _
     refine (Space.pointsMap_comp_apply B S hS _ _ _).symm.trans ?_
     refine Eq.trans ?_ (Space.pointsMap_comp_apply B S hS _ _ _)
     rw [← Category.assoc, Subfunctor.homOfLe_ι]
@@ -224,20 +224,22 @@ theorem hasSectionCovers_of_sections_of_isGerbeOver :
         exists_glued_section_of_iso f hf hY₂ hY₂qc hY₂qs (g ≫ p) N (U₀.preimage g)
           ((U 0).preimage g) hN hNqc (hpre hU₀) (hpreqc hU₀ hU₀qc) (hpre hU₁) (hpreqc hU₁ (hUqc 0))
           hNU₀ hNU₁ x₀₂ ⟨e₀₂⟩ (x₂ 0) (e₂ 0) φ
-      let := Space.pointTopology B S hS Y''.1
+      let := Space.pointTopology B S hS Y''.obj
       have hblp : Space.IsProper B S hS bl.hom := hbl.isProper
       obtain ⟨hY''qc, hY''qs⟩ :=
-        isQuasiCompactSpace_and_isAbsolutelyQuasiSeparated_of_isProper Y''.2 hY₂ hY₂qc hY₂qs hblp
+        isQuasiCompactSpace_and_isAbsolutelyQuasiSeparated_of_isProper Y''.property hY₂ hY₂qc
+          hY₂qs hblp
       have hp'' : Space.IsProper B S hS (bl.hom ≫ g ≫ p) :=
-        Space.isProper_comp B S hS Y''.2 hY₂ hY bl.hom (g ≫ p) hblp
+        Space.isProper_comp B S hS Y''.property hY₂ hY bl.hom (g ≫ p) hblp
           (Space.isProper_comp B S hS hY₂ hY' hY g p hgp hp)
       have hpre' : ∀ {O' : Subfunctor Y₂}, Space.IsOpenSubspace B S hS O' →
           Space.IsOpenSubspace B S hS (O'.preimage bl.hom) := fun hO' =>
-        Space.isOpenSubspace_preimage B S hS bl.hom _ hY₂ Y''.2 hO'
+        Space.isOpenSubspace_preimage B S hS bl.hom _ hY₂ Y''.property hO'
       have hpreqc' : ∀ {O' : Subfunctor Y₂} (hO' : Space.IsOpenSubspace B S hS O'),
           Space.IsQuasiCompactSpace B S hS O'.toFunctor →
           Space.IsQuasiCompactSpace B S hS (O'.preimage bl.hom).toFunctor := fun hO' hO'qc =>
-        Space.isQuasiCompactSpace_preimage_of_isQuasiCompact B S hS hY₂ Y''.2 bl.hom hblp.2.1.2 hO'
+        Space.isQuasiCompactSpace_preimage_of_isQuasiCompact B S hS hY₂ Y''.property bl.hom
+          hblp.2.1.2 hO'
           hO'qc
       have hV''Z : N.preimage bl.hom ≤ Z :=
         le_trans (show N.preimage bl.hom ≤ (U₀.preimage g).preimage bl.hom from
@@ -260,13 +262,13 @@ theorem hasSectionCovers_of_sections_of_isGerbeOver :
         rw [hZrange]
         exact Set.union_subset (hsub hU₀W) (hsub (hUW 0))
       have hZqc : Space.IsQuasiCompactSpace B S hS Z.toFunctor := by
-        refine Space.isQuasiCompactSpace_of_isCompact_range B S hS Y''.2 hZ ?_
+        refine Space.isQuasiCompactSpace_of_isCompact_range B S hS Y''.property hZ ?_
         rw [hZrange]
         exact (Space.isCompact_range_of_isQuasiCompactSpace B S hS (hpre' (hpre hU₀))
           (hpreqc' (hpre hU₀) (hpreqc hU₀ hU₀qc))).union
           (Space.isCompact_range_of_isQuasiCompactSpace B S hS (hpre' (hpre hU₁))
             (hpreqc' (hpre hU₁) (hpreqc hU₁ (hUqc 0))))
-      have h := ih Y''.2 hY''qc hY''qs (bl.hom ≫ g ≫ p) hp'' (N.preimage bl.hom) Z (hpre' hN)
+      have h := ih Y''.property hY''qc hY''qs (bl.hom ≫ g ≫ p) hp'' (N.preimage bl.hom) Z (hpre' hN)
         (hpreqc' hN hNqc) (fun T y hy => hV'V _ (hNV' _ hy)) hZ hZqc hZW hV''Z G ⟨eG⟩
         (fun i => ((U i.succ).preimage g).preimage bl.hom) (fun i => hpre' (hpre (hU i.succ)))
         (fun i => hpreqc' (hpre (hU i.succ)) (hpreqc (hU i.succ) (hUqc i.succ)))
@@ -274,13 +276,13 @@ theorem hasSectionCovers_of_sections_of_isGerbeOver :
         (fun i => algebraicSpaceStackMap.{u, w} B S hS (hpre' (hpre (hU i.succ))).1
           (hpre (hU i.succ)).1 (((U i.succ).preimage g).fromPreimage bl.hom) ≫ x₂ i.succ)
         (fun i => (e₂ i.succ).map fun e =>
-          pullbackSectionIso f hY₂ Y''.2 (g ≫ p) bl.hom (hpre (hU i.succ)) _ e) ?_
+          pullbackSectionIso f hY₂ Y''.property (g ≫ p) bl.hom (hpre (hU i.succ)) _ e) ?_
       · refine h.mono ?_
         rintro _ ⟨v, hv, rfl⟩
         obtain ⟨v', hv', rfl⟩ := Space.range_pointsMap_subset_image_of_isAdmissibleBlowup
           (X := ⟨Y₂, hY₂⟩) ⟨N, hN⟩ hbl hv
         exact ⟨v', hv', Space.pointsMap_comp_apply B S hS _ _ _⟩
-      · have back : ∀ {Z : Subfunctor Y'} {y : Space.points B S hS Y''.1},
+      · have back : ∀ {Z : Subfunctor Y'} {y : Space.points B S hS Y''.obj},
             Space.pointsMap B S hS _ (bl.hom ≫ g) y ∈
               Set.range (Space.pointsMap B S hS Z.toFunctor Z.ι) →
             y ∈ Set.range (Space.pointsMap B S hS ((Z.preimage g).preimage bl.hom).toFunctor
@@ -319,18 +321,20 @@ theorem hasSectionCovers_of_sections_of_isGerbeOver :
     have hK : IsCompact K :=
       Space.isCompact_range_of_isQuasiCompactSpace B S hS (hpre hV') (hpreqc hV' hV'qc)
     obtain ⟨t, ht⟩ := hK.elim_finite_subcover
-      (fun y : K => Set.range (Space.pointsMap B S hS (Nf y.1 y.2).toFunctor (Nf y.1 y.2).ι))
-      (fun y => Space.isOpen_range_pointsMap_of_isOpenImmersion B S hS _ (hNf y.1 y.2).2)
+      (fun y : K =>
+        Set.range (Space.pointsMap B S hS (Nf y.val y.property).toFunctor (Nf y.val y.property).ι))
+      (fun y => Space.isOpen_range_pointsMap_of_isOpenImmersion B S hS _ (hNf y.val y.property).2)
       (fun y hy => Set.mem_iUnion.2 ⟨⟨y, hy⟩, hyNf y hy⟩)
     refine (HasSectionCovers.biUnion (t : Set K) t.finite_toSet
       (fun y : K => Space.pointsMap B S hS Y₂ (g ≫ p) ''
-        Set.range (Space.pointsMap B S hS (Nf y.1 y.2).toFunctor (Nf y.1 y.2).ι))
-      (fun y _ => claim (Nf y.1 y.2) (hNf y.1 y.2) (hNfqc y.1 y.2) (jf y.1 y.2)
-        (hNfO y.1 y.2))).mono ?_
+        Set.range (Space.pointsMap B S hS (Nf y.val y.property).toFunctor (Nf y.val y.property).ι))
+      (fun y _ => claim (Nf y.val y.property) (hNf y.val y.property) (hNfqc y.val y.property)
+        (jf y.val y.property)
+        (hNfO y.val y.property))).mono ?_
     rintro _ ⟨v, hv, rfl⟩
     obtain ⟨y₀, hy₀⟩ := hgs v
     have hy₀K : y₀ ∈ K := by
-      show y₀ ∈ Set.range (Space.pointsMap B S hS (V'.preimage g).toFunctor (V'.preimage g).ι)
+      change y₀ ∈ Set.range (Space.pointsMap B S hS (V'.preimage g).toFunctor (V'.preimage g).ι)
       rw [Space.range_pointsMap_preimage_ι, Set.mem_preimage, hy₀]
       exact hv
     obtain ⟨k, hk, hk'⟩ := Set.mem_iUnion₂.1 (ht hy₀K)
@@ -351,11 +355,11 @@ is `hasSectionCovers_of_sections_of_isGerbeOver`, and by the `|V'| ∖ |U i|`, w
 points of `V'` on the reduced closed complement `Y_i` of `U i` (Stacks 03IQ), over which the
 other `n` sections cover the inverse image of `W`. -/
 theorem hasSectionCovers_of_sections_of_isGerbeOver_cover :
-    ∀ (n : ℕ) {Y' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    (hY' : IsAlgebraicSpace B S hS Y') (_ : Space.IsQuasiCompactSpace B S hS Y')
+    ∀ (n : ℕ) {Y' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u},
+    IsAlgebraicSpace B S hS Y' → ∀ (_ : Space.IsQuasiCompactSpace B S hS Y')
     (_ : Space.IsAbsolutelyQuasiSeparated B S hS B.contains_terminal Y') (p : Y' ⟶ Y)
-    (_ : Space.IsProper B S hS p) (V' : Subfunctor Y') (hV' : Space.IsOpenSubspace B S hS V')
-    (_ : Space.IsQuasiCompactSpace B S hS V'.toFunctor) (_ : V' ≤ V.preimage p)
+    (_ : Space.IsProper B S hS p) (V' : Subfunctor Y'), Space.IsOpenSubspace B S hS V' →
+    ∀ (_ : Space.IsQuasiCompactSpace B S hS V'.toFunctor) (_ : V' ≤ V.preimage p)
     (_ : V' ≤ W.preimage p)
     (U : Fin n → Subfunctor Y') (hU : ∀ i, Space.IsOpenSubspace B S hS (U i))
     (_ : ∀ i, Space.IsQuasiCompactSpace B S hS (U i).toFunctor) (_ : ∀ i, U i ≤ W.preimage p)

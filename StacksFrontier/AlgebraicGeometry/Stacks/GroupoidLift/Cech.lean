@@ -41,7 +41,7 @@ theorem card_tensorProduct_le (R M N : Type u) [CommSemiring R] [AddCommMonoid M
     Cardinal.mk (M ⊗[R] N) ≤ max Cardinal.aleph0 (Cardinal.mk (M × N)) :=
   (Cardinal.mk_le_of_surjective
     (AddCon.mk'_surjective (c := addConGen (TensorProduct.Eqv R M N)))).trans
-    (Cardinal.mk_list_le_max _)
+    ((Cardinal.mk_congr FreeAddMonoid.toListEquiv).trans_le (Cardinal.mk_list_le_max _))
 
 variable (A' : Type u) [CommRing A'] (C' : Type u) [CommRing C'] [Algebra A' C']
 

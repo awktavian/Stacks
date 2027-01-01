@@ -85,7 +85,7 @@ instance : IsImmersion (cutOutι I J) := by
 /-- The image of `V(I) ∩ D(J)` lies in `D(J)`. -/
 theorem range_cutOutι_subset : Set.range (cutOutι I J).base ⊆ X.idealBasicOpen J := by
   rintro _ ⟨x, rfl⟩
-  exact x.2
+  exact x.property
 
 /-- Over an affine `X`, a morphism `g` is a morphism into `V(I)` on the level of ideals iff `g`
 kills `I` on global sections. -/

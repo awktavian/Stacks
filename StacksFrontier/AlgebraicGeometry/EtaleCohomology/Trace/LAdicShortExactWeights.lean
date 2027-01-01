@@ -49,59 +49,60 @@ variable {B : BigEtaleSite.{u}} {X : B.Scheme} {ℓ : ℕ}
 variable [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
   ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-    (SmallEtale.topology B S.1 S.property)
-    (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-  HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+    (SmallEtale.topology B S.obj S.property)
+    (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+  HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 variable [∀ n : ℕ, HasWeakSheafify
-  (SmallEtale.topology B X.1 X.property)
+  (SmallEtale.topology B X.obj X.property)
   (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-variable [IsNoetherian X.1] [Fact ℓ.Prime]
+variable [IsNoetherian X.obj] [Fact ℓ.Prime]
 
-variable {k : Type u} [Field k] [Fintype k] (f : X.1 ⟶ Spec (.of k))
+variable {k : Type u} [Field k] [Fintype k] (f : X.obj ⟶ Spec (.of k))
   [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
   (j : CompactificationOf (Over.mk f)) (kbar : Type u) [Field kbar] [Algebra k kbar]
 
 omit [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
   ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-    (SmallEtale.topology B S.1 S.property)
-    (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+    (SmallEtale.topology B S.obj S.property)
+    (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.1 X.property)
+  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.obj X.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [AlgebraicGeometry.IsNoetherian X.1] [Fintype k] [LocallyOfFiniteType f] [QuasiCompact f]
+  [AlgebraicGeometry.IsNoetherian X.obj] [Fintype k] [LocallyOfFiniteType f] [QuasiCompact f]
   [IsSeparated f] in
 /-- **`Hⁱ_c(X_k̄, -)` is exact in the middle** on a short exact sequence of sheaves of
 `ℤ_ℓ`-modules on the small étale site of `X`. -/
 public theorem exact_geometricCompactSupportPadicCohomology_map [Finite k]
-    {S : ShortComplex (Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{u + 1} ℤ_[ℓ]))}
+    {S : ShortComplex (Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} ℤ_[ℓ]))}
     (hS : S.ShortExact) (i : ℤ) :
     Function.Exact ((geometricCompactSupportPadicCohomology B X ℓ f j kbar i).map S.f).hom
       ((geometricCompactSupportPadicCohomology B X ℓ f j kbar i).map S.g).hom := by
   have := Fintype.ofFinite k
-  have hS₁ := hS.map_of_exact (SmallEtale.sheafEquiv B X.1 X.property
+  have hS₁ := hS.map_of_exact (SmallEtale.sheafEquiv B X.obj X.property
     (ModuleCat.{u + 1} ℤ_[ℓ])).functor
-  have hS₂ := hS₁.map_of_exact (HomologicalComplex.single (EtaleModules.{u, 0} ℤ_[ℓ] X.1)
+  have hS₂ := hS₁.map_of_exact (HomologicalComplex.single (EtaleModules.{u, 0} ℤ_[ℓ] X.obj)
     (ComplexShape.up ℤ) 0)
-  have hge : ∀ T : Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{u + 1} ℤ_[ℓ]),
+  have hge : ∀ T : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} ℤ_[ℓ]),
       ∃ n, CochainComplex.IsStrictlyGE ((HomologicalComplex.single
-        (EtaleModules.{u, 0} ℤ_[ℓ] X.1) (ComplexShape.up ℤ) 0).obj
-          ((SmallEtale.sheafEquiv B X.1 X.property (ModuleCat.{u + 1} ℤ_[ℓ])).functor.obj T)) n :=
+        (EtaleModules.{u, 0} ℤ_[ℓ] X.obj) (ComplexShape.up ℤ) 0).obj
+          ((SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} ℤ_[ℓ])).functor.obj T)) n :=
     fun _ => ⟨0, inferInstance⟩
   exact exact_homology_compactSupportFrobeniusFunctor_map ℤ_[ℓ] f j kbar hS₂
     (hge S.X₁) (hge S.X₂) (hge S.X₃) i
 
 variable {f j kbar}
 
+omit [Fintype k] [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] in
 /-- **Exactness of `Hⁱ_c(X_k̄, - ⊗ ℚ_ℓ)` in the middle.**  For morphisms `φ : F₁ ⟶ F₂` and
 `ψ : F₂ ⟶ F₃` of ℓ-adic sheaves which form a short exact sequence at every finite level, and with
 every `Hⁱ_c(X_k̄, F₁,ₙ)` finite,
 `Hⁱ_c(X_k̄, F₁ ⊗ ℚ_ℓ) → Hⁱ_c(X_k̄, F₂ ⊗ ℚ_ℓ) → Hⁱ_c(X_k̄, F₃ ⊗ ℚ_ℓ)` is exact. -/
-public theorem LAdicSheaf.exact_rationalGeometricCompactlySupportedCohomologyMap
+public theorem LAdicSheaf.exact_rationalGeometricCompactlySupportedCohomologyMap [Finite k]
     {F₁ F₂ F₃ : LAdicSheaf B X ℓ} (φ : F₁ ⟶ F₂) (ψ : F₂ ⟶ F₃)
     (hw : ∀ n, LAdicSheaf.padicLevelMap φ n ≫ LAdicSheaf.padicLevelMap ψ n = 0)
     (hS : ∀ n, (ShortComplex.mk _ _ (hw n)).ShortExact) (i : ℤ)
@@ -118,6 +119,7 @@ public theorem LAdicSheaf.exact_rationalGeometricCompactlySupportedCohomologyMap
     (fun n => exact_geometricCompactSupportPadicCohomology_map f j kbar (hS n.unop) i)
     (fun n => hfin n.unop)
 
+omit [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] in
 /-- **Weights along a short exact sequence of ℓ-adic sheaves.**  For morphisms `φ : F₁ ⟶ F₂` and
 `ψ : F₂ ⟶ F₃` of ℓ-adic sheaves which form a short exact sequence at every finite level, with every
 `Hⁱ_c(X_k̄, F₁,ₙ)` finite: if the complex roots, read along `ι`, of the characteristic polynomials

@@ -26,6 +26,10 @@ every even degree `2n`, in the form `(a_i)_i ↦ ∑_i c₁^{dR}(𝒪_P(1))^i �
 * [Stacks Project, Tag 0FMT](https://stacks.math.columbia.edu/tag/0FMT)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
@@ -144,14 +148,21 @@ theorem bundleFormula_of_degreewise (X : (QCQSScheme B).FullSubcategory)
   refine bijective_bundleFormula_of_degreewise (QCQSScheme B).ι
     (QCQSScheme.bundleObject X E r hE).toBundleDatum.proj
     (QCQSScheme.bundleObject X E r hE).toBundleDatum.twistClass r fun n => ?_
-  show Function.Bijective (AlgebraicGeometry.SheafOfModules.degreewiseBundleFormula _ _ _ _
+  change Function.Bijective (AlgebraicGeometry.SheafOfModules.degreewiseBundleFormula _ _ _ _
     (deRhamPullbackSquare (Stacks.Chow.bundleProj E) (Stacks.Chow.bundleProj E ≫ X.obj.hom)
       X.obj.hom (𝟙 B) (Category.comp_id _).symm)
     (deRhamFirstChernClassPicard (Stacks.Chow.bundleProj E ≫ X.obj.hom)
       (QCQSScheme.bundleObject X E r hE).toBundleDatum.twistClass) (r + 1) n)
   rw [QCQSScheme.twistClass_bundleObject X E r hE]
-  exact (congrArg Function.Bijective
-    (funext (degreewiseBundleFormula_eq_sum_cup _ _ _ (r + 1) n))).mpr (h n)
+  refine (congrArg Function.Bijective
+    (funext (degreewiseBundleFormula_eq_sum_cup _ _ _ (r + 1) n))).mpr ?_
+  -- `h n` and the goal are the same terms up to the spelling of the base scheme
+  -- (`X.obj.left`, `((QCQSScheme B).ι ⋙ Over.forget B).obj X`, `(toScheme B).obj X`) and of the
+  -- instance `IsFiniteLocallyFree E`. `assumption` unifies the goal with the type of `h n`, in
+  -- that order, in seconds; `exact h n` unifies them the other way round too, which takes over
+  -- ten minutes.
+  have hn := h n
+  assumption
 
 end Stacks.DeRhamChern
 

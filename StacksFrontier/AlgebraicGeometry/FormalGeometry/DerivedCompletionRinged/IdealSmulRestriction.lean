@@ -62,6 +62,10 @@ equal, so a goal mentioning both is not type-correct at the transparency `rw` bu
 * [Stacks Project, Tag 03DI](https://stacks.math.columbia.edu/tag/03DI)
 -/
 
+attribute [local instance] AlgebraicGeometry.RingedSite.additive_restrictModulesToSlice
+attribute [local instance]
+  AlgebraicGeometry.RingedSite.preservesColimitsOfSize_restrictModulesToSlice
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite

@@ -42,6 +42,10 @@ pairing `(a, c) ↦ a ⊠ c` exhibits `Hom(K ⊠ M, K' ⊠ M')` as the tensor pr
 * [Stacks Project, Tag 0FLQ](https://stacks.math.columbia.edu/tag/0FLQ)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 -- This file uses the locally small derived-category models below, which are not
 -- global instances (see `StacksFrontier.Homology.DerivedCategory.LocallySmall`):
 -- `D(𝒪_X)` for a scheme.
@@ -156,12 +160,12 @@ variable {k : Type*} [CommRing k] {M N P V : Type*} [AddCommGroup M] [Module k M
 /-- **A pairing that becomes a `k`-linear equivalence out of `M ⊗_k N` after an injective
 additive map exhibits its target as the tensor product.** -/
 theorem isTensorPairing_of_injective (D : P →+ V) (hD : Function.Injective D)
-    (Θ : M ⊗[k] N ≃ₗ[k] V) (p : FreeAbelianGroup (M × N) →+ P)
-    (h : ∀ m n, D (p (FreeAbelianGroup.of (m, n))) = Θ (m ⊗ₜ[k] n)) :
+    (Θ : M ⊗[k] N ≃ₗ[k] V) (p : FreeAddCommGroup (M × N) →+ P)
+    (h : ∀ m n, D (p (FreeAddCommGroup.of (m, n))) = Θ (m ⊗ₜ[k] n)) :
     IsTensorPairing k M N p := by
   have hcomp : ∀ u, D (p u) = Θ (freeAbelianGroupToTensor k M N u) := by
     intro u
-    induction u using FreeAbelianGroup.induction_on with
+    induction u using FreeAddCommGroup.induction_on with
     | zero => simp
     | of mn => rw [h, freeAbelianGroupToTensor_of]
     | neg mn h => rw [map_neg, map_neg, h, map_neg, map_neg]
@@ -205,8 +209,8 @@ theorem isTensorPairing_of_degreeZeroKunneth
       (sheafHomObj (pullback f g).toRingedSpace
         (boxProd (pullback.fst f g).toLRSHom.toShHom (pullback.snd f g).toLRSHom.toShHom K M)
         (boxProd (pullback.fst f g).toLRSHom.toShHom (pullback.snd f g).toLRSHom.toShHom K' M')))
-    (hD : Function.Injective D) (pr : FreeAbelianGroup (M₁ × M₂) →+ P)
-    (h : ∀ a c, D (pr (FreeAbelianGroup.of (a, c))) =
+    (hD : Function.Injective D) (pr : FreeAddCommGroup (M₁ × M₂) →+ P)
+    (h : ∀ a c, D (pr (FreeAddCommGroup.of (a, c))) =
       (degreeZeroBoxSheafHomMap k f g K K' M M').hom
         ((degreeZeroKunnethMap k f g (sheafHomObj X.toRingedSpace K K')
           (sheafHomObj Y.toRingedSpace M M')).hom (σ₁ a ⊗ₜ σ₂ c))) :
@@ -298,7 +302,7 @@ theorem boxSheafHomMapTargetNaturality : BoxSheafHomMapTargetNaturality k X Y :=
   fun K K' M M' φ ψ =>
     Stacks.Cohomology.DerivedKunnethExt.boxSheafHomMap_naturality_target
       (pullback.fst X.hom Y.hom).toLRSHom.toShHom (pullback.snd X.hom Y.hom).toLRSHom.toShHom
-      K M φ ψ
+      K M (K'' := K') (M'' := M') φ ψ
 
 /-- **The unit case of the pure-tensor law**: the class of the identity of `K ⊠ M` is the image
 of `[𝟙_K] ⊗ [𝟙_M]`. -/
@@ -386,7 +390,8 @@ theorem transposeClassHom_injective (V : Over (Spec (.of k)))
     (N N' : DerivedCategory V.left.Modules)
     (v : structureSheafObj k V ⟶ structureSheafObj k V) [IsIso v] :
     Function.Injective (transposeClassHom k V N N' v) := fun a b hab =>
-  homTranspose_injective k V N N' ((cancel_epi v).1 ((degreeZeroClassAddEquiv k V _).injective hab))
+  homTranspose_injective k V N N' (a₁ := a) (a₂ := b)
+    ((cancel_epi v).1 ((degreeZeroClassAddEquiv k V _).injective hab))
 
 /-! ### The relaxed pure-tensor law: classes of transposes -/
 

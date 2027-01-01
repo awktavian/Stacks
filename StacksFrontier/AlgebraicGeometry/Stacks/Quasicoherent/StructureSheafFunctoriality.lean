@@ -90,7 +90,7 @@ noncomputable def associatedRingedTopos
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X : Type v} [Category.{w} X]
     (p : X ⥤ BigFppfOver B S hS) (hp : p.IsFiberedInGroupoids)
-    (τ : SiteKind) : RingedTopos.{w, v, u} where
+    (τ : SiteKind) : RingedSite.{v, w, u} where
   C := X
   J := BigFppfOver.associatedTopology B S hS p τ
   O := FibredSite.structureSheaf B S hS p hp τ

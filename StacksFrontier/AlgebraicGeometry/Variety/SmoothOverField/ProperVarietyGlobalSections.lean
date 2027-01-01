@@ -82,11 +82,11 @@ theorem isSeparable_globalSections_of_isProperVariety
   let : Field Γ(X, ⊤) := (isField_of_universallyClosed k f).toField
   let : Module.Finite k Γ(X, ⊤) := finite_globalSections_of_isProperVariety k f
   obtain ⟨x⟩ : Nonempty X := inferInstance
-  have : Algebra.IsSeparableExtension k Γ(X, ⊤) :=
-    ((Algebra.isSeparableExtension_tfae k Γ(X, ⊤) (ringExpChar k)).out 4 1).mp
+  have : Algebra.IsTranscendentalSeparable k Γ(X, ⊤) :=
+    ((Algebra.isTranscendentalSeparable_tfae k Γ(X, ⊤) (ringExpChar k)).out 4 1).mp
       (isGeometricallyReduced_globalSections_of_injective_germ k f x
         (X.presheaf.germ ⊤ x trivial).hom.injective)
-  exact isSeparable_of_isSeparableExtension k Γ(X, ⊤)
+  exact isSeparable_of_isTranscendentalSeparable k Γ(X, ⊤)
 
 /-- **Stacks Project, Tag 04L2, part (3).** For a geometrically irreducible proper variety over a
 field `k`, the field of global functions is purely inseparable over `k`. -/

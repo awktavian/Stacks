@@ -106,7 +106,7 @@ noncomputable def modulePushforwardCompNatIso (f : X ⟶ Y) (g : Y ⟶ Z) :
 image of sheaves of sets as their underlying sheaf, and the natural isomorphism above is the
 identity there, read in the geometric spelling of that sheaf. -/
 theorem moduleSheafFunctor_map_modulePushforwardCompNatIso_hom_app' (f : X ⟶ Y) (g : Y ⟶ Z)
-    (F : Modules.{u, u} B S hS X.1 X.2) :
+    (F : Modules.{u, u} B S hS X.obj X.property) :
     (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Z)).map
         ((modulePushforwardCompNatIso B S hS f g).hom.app F) =
       𝟙 ((smallToposMorphismTypeU B S hS g).pushforward.obj
@@ -165,7 +165,7 @@ inverse of `RingedToposHom.pushforwardModulesCompIso`, of
 `AlgebraicGeometry.Space.pushforwardModulesCompTransport` and of
 `AlgebraicGeometry.Space.pushforwardModulesIsoModulePushforward`. -/
 theorem modulePushforwardCompIso_hom_app_eq_natIso (f : X ⟶ Y) (g : Y ⟶ Z)
-    (F : Modules.{u, u} B S hS X.1 X.2) :
+    (F : Modules.{u, u} B S hS X.obj X.property) :
     (modulePushforwardCompIso B S hS f g).hom.app F =
       (modulePushforwardCompNatIso B S hS f g).hom.app F ≫
         ((RingedToposHom.pushforwardModulesCompIso (smallEtaleRingedToposHom B S hS f)
@@ -178,7 +178,7 @@ theorem modulePushforwardCompIso_hom_app_eq_natIso (f : X ⟶ Y) (g : Y ⟶ Z)
 /-- The last two factors of `AlgebraicGeometry.Space.modulePushforwardCompIso`, on underlying
 sheaves of sets: the geometric comparison, the fourth factor being the identity. -/
 private theorem moduleSheafFunctor_map_modulePushforwardCompIso_tail₂ (f : X ⟶ Y) (g : Y ⟶ Z)
-    (F : Modules.{u, u} B S hS X.1 X.2) :
+    (F : Modules.{u, u} B S hS X.obj X.property) :
     (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Z)).map
         ((pushforwardModulesCompTransport B S hS f g).hom.app F ≫
           (pushforwardModulesIsoModulePushforward B S hS (f ≫ g)).hom.app F) =
@@ -192,7 +192,7 @@ private theorem moduleSheafFunctor_map_modulePushforwardCompIso_tail₂ (f : X �
 /-- The last three factors of `AlgebraicGeometry.Space.modulePushforwardCompIso`, on underlying
 sheaves of sets. -/
 private theorem moduleSheafFunctor_map_modulePushforwardCompIso_tail₁ (f : X ⟶ Y) (g : Y ⟶ Z)
-    (F : Modules.{u, u} B S hS X.1 X.2) :
+    (F : Modules.{u, u} B S hS X.obj X.property) :
     (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Z)).map
         ((RingedToposHom.pushforwardModulesCompIso (smallEtaleRingedToposHom B S hS f)
             (smallEtaleRingedToposHom B S hS g)).inv.app F ≫
@@ -208,7 +208,7 @@ section of the iterated direct image of `F` over an object `V` of the small éta
 the comparison `f_* ∘ g_* ≅ (f ≫ g)_*` acts by the geometric comparison
 `AlgebraicGeometry.Space.smallToposMorphismTypeU_comp` of Stacks 03G2, part (3). -/
 theorem moduleSheafFunctor_map_modulePushforwardCompIso_hom_app_apply (f : X ⟶ Y) (g : Y ⟶ Z)
-    (F : Modules.{u, u} B S hS X.1 X.2) (V : (SmallEtale B S hS Z.1)ᵒᵖ)
+    (F : Modules.{u, u} B S hS X.obj X.property) (V : (SmallEtale B S hS Z.obj)ᵒᵖ)
     (s : ((Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Z)).obj
       ((modulePushforward B S hS f ⋙ modulePushforward B S hS g).obj F)).obj.obj V) :
     ((Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Z)).map

@@ -81,13 +81,13 @@ theorem fg_ker_ideal_of_finitePresentation {X Z : Scheme.{u}} (i : Z ⟶ X)
     [IsClosedImmersion i] (hfp : FinitePresentation i) (U : X.affineOpens) :
     (i.ker.ideal U).FG := by
   rw [i.ker_apply U]
-  have hsurj : Function.Surjective (i.app U.1).hom := i.app_surjective U.1 U.2
-  have : (i.app U.1).hom.FinitePresentation := by
+  have hsurj : Function.Surjective (i.app U.val).hom := i.app_surjective U.val U.property
+  have : (i.app U.val).hom.FinitePresentation := by
     rw [← Scheme.Hom.appLE_eq_app]
-    exact hfp.1.finitePresentation_appLE U.2 (U.2.preimage i) le_rfl
-  algebraize [(i.app U.1).hom]
+    exact hfp.1.finitePresentation_appLE U.property (U.property.preimage i) le_rfl
+  algebraize [(i.app U.val).hom]
   exact Algebra.FinitePresentation.ker_fG_of_surjective
-    (Algebra.ofId Γ(X, U.1) Γ(Z, i ⁻¹ᵁ U.1)) hsurj
+    (Algebra.ofId Γ(X, U.val) Γ(Z, i ⁻¹ᵁ U.val)) hsurj
 
 /-- The ideal sheaf cut out by a closed immersion of finite presentation is of finite type. -/
 theorem isFiniteType_ker_of_finitePresentation {X Z : Scheme.{u}} (i : Z ⟶ X)

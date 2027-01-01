@@ -66,6 +66,9 @@ this presentation of the small étale modules, so the monomorphism is taken from
 * [Stacks Project, Tag 03MB](https://stacks.math.columbia.edu/tag/03MB)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
@@ -75,14 +78,14 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.1)
+  (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.obj)
 
 /-- The direct image `i_*𝒪_Z` along the inclusion of a closed subspace, of the structure sheaf of
 the subspace regarded as a module over itself.  It is the pushforward to `X` of the piece
 `𝒞_{Z/X, 0} = 𝒪_Z` of the conormal algebra of `Z` in `X`. -/
-noncomputable abbrev pushforwardStructureSheaf : Modules.{u, u} B S hS X.1 X.2 :=
+noncomputable abbrev pushforwardStructureSheaf : Modules.{u, u} B S hS X.obj X.property :=
   (modulePushforward B S hS (subspaceInclusion B S hS X Z)).obj
-    (SheafOfModules.unit (structureRingSheaf B S hS ⟨Z.1.toFunctor, Z.2.1⟩))
+    (SheafOfModules.unit (structureRingSheaf B S hS ⟨Z.val.toFunctor, Z.property.1⟩))
 
 /-- The canonical map `𝒪_X ⟶ i_*𝒪_Z` of `𝒪_X`-modules along the inclusion of a closed subspace,
 given on sections over an object of the small étale site of `X` by the structure map of the
@@ -103,7 +106,7 @@ noncomputable def structureProjection :
 
 /-- The structure projection acts on sections as the structure map of the inclusion. -/
 @[simp]
-theorem structureProjection_val_app_apply (U : (SmallEtale B S hS X.1)ᵒᵖ)
+theorem structureProjection_val_app_apply (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (a : (structureRingSheaf B S hS X).obj.obj U) :
     (structureProjection B S hS X Z).val.app U a =
       (structureSharp B S hS (subspaceInclusion B S hS X Z)).hom.app U a :=
@@ -118,16 +121,17 @@ theorem ker_structureProjection :
 
 /-- **The structure projection is an epimorphism.** -/
 theorem epi_structureProjection : Epi (structureProjection B S hS X Z) := by
-  have h : Presheaf.IsLocallySurjective (SmallEtale.topology B S hS X.1)
+  have h : Presheaf.IsLocallySurjective (SmallEtale.topology B S hS X.obj)
       (structureSharp B S hS (subspaceInclusion B S hS X Z)).hom :=
-    isLocallySurjective_structureSharp B S hS (subspaceInclusion B S hS X Z) Z.2.2
+    isLocallySurjective_structureSharp B S hS (subspaceInclusion B S hS X Z) Z.property.2
   rw [Presheaf.isLocallySurjective_iff_whisker_forget] at h
   exact Stacks.SheafOfModules.EpiMono.epi_of_isLocallySurjective _
     ⟨fun {_} s ↦ h.imageSieve_mem s⟩
 
 /-- The sequence `𝓘 ⟶ 𝒪_X ⟶ i_*𝒪_Z`, with the defining ideal sheaf of the closed subspace in the
 left-hand spot. -/
-noncomputable def definingIdealShortComplex : ShortComplex (Modules.{u, u} B S hS X.1 X.2) :=
+noncomputable def definingIdealShortComplex : ShortComplex (Modules.{u, u} B S hS X.obj
+    X.property) :=
   ShortComplex.mk (definingIdealSheaf B S hS X Z).ι (structureProjection B S hS X Z)
     (SheafOfModules.Submodule.ker_ι_comp (structureProjection B S hS X Z))
 

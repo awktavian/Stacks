@@ -77,16 +77,16 @@ theorem modulePullbackTensorIso_inv_comp_map_comp_eq_of_site_heq {B₁ B₂ : Bi
     (hB : B₁ = B₂) {S₁ S₂ : Scheme.{u}} (hSS : S₁ = S₂) {hS₁ : B₁.Contains S₁}
     {hS₂ : B₂.Contains S₂}
     {Z₁ X₁ : AlgebraicSpaces B₁ S₁ hS₁} {h₁ : Z₁ ⟶ X₁}
-    {Ti₁ Tj₁ Tk₁ : Modules.{u, u} B₁ S₁ hS₁ X₁.1 X₁.2} {μ₁ : Ti₁ ⊗ Tj₁ ⟶ Tk₁}
-    {Gi₁ Gj₁ Gk₁ : Modules.{u, u} B₁ S₁ hS₁ Z₁.1 Z₁.2}
+    {Ti₁ Tj₁ Tk₁ : Modules.{u, u} B₁ S₁ hS₁ X₁.obj X₁.property} {μ₁ : Ti₁ ⊗ Tj₁ ⟶ Tk₁}
+    {Gi₁ Gj₁ Gk₁ : Modules.{u, u} B₁ S₁ hS₁ Z₁.obj Z₁.property}
     {ei₁ : (modulePullback B₁ S₁ hS₁ h₁).obj Ti₁ ⟶ Gi₁}
     {ej₁ : (modulePullback B₁ S₁ hS₁ h₁).obj Tj₁ ⟶ Gj₁}
     {ek₁ : (modulePullback B₁ S₁ hS₁ h₁).obj Tk₁ ⟶ Gk₁} {μG₁ : Gi₁ ⊗ Gj₁ ⟶ Gk₁}
     (H : ((modulePullbackTensorIso B₁ S₁ hS₁ h₁ Ti₁ Tj₁).inv ≫
         (modulePullback B₁ S₁ hS₁ h₁).map μ₁) ≫ ek₁ = (ei₁ ⊗ₘ ej₁) ≫ μG₁)
     {Z₂ X₂ : AlgebraicSpaces B₂ S₂ hS₂} (h₂ : Z₂ ⟶ X₂)
-    (Ti₂ Tj₂ Tk₂ : Modules.{u, u} B₂ S₂ hS₂ X₂.1 X₂.2) (μ₂ : Ti₂ ⊗ Tj₂ ⟶ Tk₂)
-    (Gi₂ Gj₂ Gk₂ : Modules.{u, u} B₂ S₂ hS₂ Z₂.1 Z₂.2)
+    (Ti₂ Tj₂ Tk₂ : Modules.{u, u} B₂ S₂ hS₂ X₂.obj X₂.property) (μ₂ : Ti₂ ⊗ Tj₂ ⟶ Tk₂)
+    (Gi₂ Gj₂ Gk₂ : Modules.{u, u} B₂ S₂ hS₂ Z₂.obj Z₂.property)
     (ei₂ : (modulePullback B₂ S₂ hS₂ h₂).obj Ti₂ ⟶ Gi₂)
     (ej₂ : (modulePullback B₂ S₂ hS₂ h₂).obj Tj₂ ⟶ Gj₂)
     (ek₂ : (modulePullback B₂ S₂ hS₂ h₂).obj Tk₂ ⟶ Gk₂) (μG₂ : Gi₂ ⊗ Gj₂ ⟶ Gk₂)

@@ -113,7 +113,7 @@ scheme is nonempty, that is exactly when `C_Z` meets `C_Y`. -/
 theorem specialFiberIntersectionMatrix_nonneg_and_eq_zero_iff
     {Z Y : irreducibleComponents S.specialFiber} (h : Z ≠ Y) :
     0 ≤ S.specialFiberIntersectionMatrix Z Y ∧
-      (S.specialFiberIntersectionMatrix Z Y = 0 ↔ (Z.1 : Set S.specialFiber) ∩ Y.1 = ∅) := by
+      (S.specialFiberIntersectionMatrix Z Y = 0 ↔ (Z.val : Set S.specialFiber) ∩ Y.val = ∅) := by
   have := S.isEffectiveCartierDivisor_specialFiberComponent Y
   have hDE := S.not_supportSet_specialFiberComponentIdeal_subset h
   have hmat := S.specialFiberIntersectionMatrix_eq_componentDegree Z Y
@@ -124,7 +124,7 @@ theorem specialFiberIntersectionMatrix_nonneg_and_eq_zero_iff
       (S.isProper_specialFiberComponentToSpec Z)
       (S.toRegularModelSituation.topologicalKrullDim_specialFiberComponent Z) hDE
   have hpos : 0 < S.specialFiberIntersectionMatrix Z Y ↔
-      ((Z.1 : Set S.specialFiber) ∩ Y.1).Nonempty := by
+      ((Z.val : Set S.specialFiber) ∩ Y.val).Nonempty := by
     rw [hmat, componentDegree_invertibleSheaf_pos_iff S.k (S.specialFiberComponentIdeal Z)
       (S.specialFiberComponentIdeal Y) (S.specialFiberComponentToSpec Z)
       (S.isProper_specialFiberComponentToSpec Z)
@@ -195,10 +195,10 @@ theorem not_forall_specialFiberIntersectionMatrix_eq_zero
     exact hI (Set.eq_univ_of_forall hall)
   obtain ⟨Z₀, hZ₀⟩ := hne
   have hclosed : ∀ J : Set (irreducibleComponents S.specialFiber),
-      IsClosed (⋃ Z ∈ J, (Z.1 : Set S.specialFiber)) := fun J =>
-    (Set.toFinite J).isClosed_biUnion fun Z _ => isClosed_of_mem_irreducibleComponents _ Z.2
-  have hdisj : Disjoint (⋃ Z ∈ I, (Z.1 : Set S.specialFiber))
-      (⋃ Y ∈ Iᶜ, (Y.1 : Set S.specialFiber)) := by
+      IsClosed (⋃ Z ∈ J, (Z.val : Set S.specialFiber)) := fun J =>
+    (Set.toFinite J).isClosed_biUnion fun Z _ => isClosed_of_mem_irreducibleComponents _ Z.property
+  have hdisj : Disjoint (⋃ Z ∈ I, (Z.val : Set S.specialFiber))
+      (⋃ Y ∈ Iᶜ, (Y.val : Set S.specialFiber)) := by
     rw [Set.disjoint_left]
     intro y hyU hyV
     obtain ⟨Z, hZ, hyZ⟩ := Set.mem_iUnion₂.1 hyU
@@ -206,8 +206,8 @@ theorem not_forall_specialFiberIntersectionMatrix_eq_zero
     have hZY : Z ≠ Y := fun e => hY (e ▸ hZ)
     have h0 := ((S.specialFiberIntersectionMatrix_nonneg_and_eq_zero_iff hZY).2).1 (h Z hZ Y hY)
     exact (Set.eq_empty_iff_forall_notMem.1 h0) y ⟨hyZ, hyY⟩
-  have hcover : (⋃ Z ∈ I, (Z.1 : Set S.specialFiber)) ∪
-      (⋃ Y ∈ Iᶜ, (Y.1 : Set S.specialFiber)) = Set.univ := by
+  have hcover : (⋃ Z ∈ I, (Z.val : Set S.specialFiber)) ∪
+      (⋃ Y ∈ Iᶜ, (Y.val : Set S.specialFiber)) = Set.univ := by
     refine Set.eq_univ_of_forall fun y => ?_
     obtain ⟨Z, hZ⟩ := S.exists_mem_specialFiberComponent y
     by_cases hZI : Z ∈ I
@@ -217,10 +217,10 @@ theorem not_forall_specialFiberIntersectionMatrix_eq_zero
     S.isConnected_univ_specialFiber.isPreconnected _ _ (hclosed I) (hclosed Iᶜ)
     hcover.symm.subset
     (by
-      obtain ⟨y, hy⟩ := Z₀.2.1.nonempty
+      obtain ⟨y, hy⟩ := Z₀.property.1.nonempty
       exact ⟨y, trivial, Set.mem_iUnion₂.2 ⟨Z₀, hZ₀, hy⟩⟩)
     (by
-      obtain ⟨y, hy⟩ := Y₀.2.1.nonempty
+      obtain ⟨y, hy⟩ := Y₀.property.1.nonempty
       exact ⟨y, trivial, Set.mem_iUnion₂.2 ⟨Y₀, hY₀, hy⟩⟩)
   exact Set.disjoint_left.1 hdisj hyU hyV
 

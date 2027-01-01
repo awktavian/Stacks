@@ -75,15 +75,15 @@ locus of the section. -/
 public theorem etaleGerm_final_eq_zero_iff (t : GeometricPoint S)
     (σ : F.obj.obj (op (SmallEtale.final B S hS))) :
     etaleGerm B S hS t F.obj (SmallEtale.final B S hS) (finalLift B S hS t) σ = 0 ↔
-      (finalLift B S hS t).1 default ∈
+      (finalLift B S hS t).val default ∈
         (zeroOpen B S hS F (SmallEtale.final B S hS) σ :
           Set ((SmallEtale.toScheme B S hS).obj (SmallEtale.final B S hS))) := by
   refine ⟨fun hgerm => ?_, fun hmem =>
     etaleGerm_eq_zero_of_notMem_supportSection B S hS t F _ (finalLift B S hS t) σ
       (by simpa only [supportSection, Set.mem_compl_iff, not_not] using hmem)⟩
   obtain ⟨W, j, q, hq, hzero⟩ := (etaleGerm_eq_zero_iff B S hS t F.obj _ _ σ).1 hgerm
-  refine (map_eq_zero_iff_range_subset_zeroOpen B S hS F _ σ W j).1 hzero ⟨q.1 default, ?_⟩
-  have hcomp : q.1 ≫ (SmallEtale.toScheme B S hS).map j = (finalLift B S hS t).1 :=
+  refine (map_eq_zero_iff_range_subset_zeroOpen B S hS F _ σ W j).1 hzero ⟨q.val default, ?_⟩
+  have hcomp : q.val ≫ (SmallEtale.toScheme B S hS).map j = (finalLift B S hS t).val :=
     congrArg Subtype.val hq
   simpa only [Scheme.Hom.comp_apply] using
     congrArg (fun k : t.source ⟶ (SmallEtale.toScheme B S hS).obj
@@ -119,11 +119,11 @@ public theorem isZero_etaleStalk_of_etaleGerm_one_eq_zero (t : GeometricPoint S)
     obtain ⟨W', q', b, rfl⟩ :=
       exists_etaleGerm_eq B S hS t (toAddCommGrp B S hS F).obj a
     obtain ⟨k, m, m', -⟩ := IsCofilteredOrEmpty.cone_objs
-      (C := (geometricPointFiber B S hS t).Elements) ⟨W, q⟩ ⟨W', q'⟩
-    have hk : (1 : F.obj.obj (op k.1)) = 0 := by
-      simpa using congrArg (fun z => (F.obj.map (m.1).op).hom z) hW
+      (C := (geometricPointFiber B S hS t).Elements) (.mk q) (.mk q')
+    have hk : (1 : F.obj.obj (op k.obj)) = 0 := by
+      simpa using congrArg (fun z => (F.obj.map (m.hom).op).hom z) hW
     exact (etaleGerm_eq_zero_iff B S hS t (toAddCommGrp B S hS F).obj _ _ b).2
-      ⟨k.1, m'.1, k.2, m'.2, eq_zero_of_zero_eq_one hk.symm _⟩
+      ⟨k.obj, m'.hom, k.val, m'.map_val, eq_zero_of_zero_eq_one hk.symm _⟩
   have : Subsingleton ↑(etaleStalk B S hS t (toAddCommGrp B S hS F).obj) :=
     ⟨fun g g' => by rw [hall g, hall g']⟩
   exact AddCommGrpCat.isZero_of_subsingleton _
@@ -153,7 +153,7 @@ public theorem supportSheaf_eq_supportSection_one :
     rw [isZero_etaleStalk_iff_etaleGerm_one_eq_zero,
       etaleGerm_final_eq_zero_iff B S hS (toAddCommGrp B S hS F) t
         (1 : F.obj.obj (op (SmallEtale.final B S hS))),
-      show (finalLift B S hS t).1 default = x from ht]
+      show (finalLift B S hS t).val default = x from ht]
     exact Iff.rfl
   exact ⟨fun ⟨t, ht, hnz⟩ => (key t ht).1 hnz, fun hx => ⟨GeometricPoint.ofPoint S x,
     GeometricPoint.ofPoint_liesOver S x, (key _ (GeometricPoint.ofPoint_liesOver S x)).2 hx⟩⟩

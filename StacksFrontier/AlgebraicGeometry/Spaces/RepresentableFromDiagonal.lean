@@ -6,6 +6,7 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.FinitePresentation
 public import StacksFrontier.AlgebraicGeometry.Spaces.Flat
 public import StacksFrontier.AlgebraicGeometry.Spaces.RepresentableByAlgebraicSpaces
 public import StacksFrontier.AlgebraicGeometry.Spaces.RepresentableProperty
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Representability by algebraic spaces read off the diagonal

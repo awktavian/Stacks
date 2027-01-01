@@ -178,9 +178,10 @@ theorem coveringSieveBody_affineFlatSource_of_representable
           (pointsToScheme B S hS A.reprX ⁻¹' (T : Set _)))).toFunctor.IsRepresentable := by
     intro T
     obtain ⟨b, i, kb, hi, hirange, hsqb⟩ :=
-      exists_isPullback_ι_openSubspaceOfPoints_image B S hS _ hg T.1.isOpen
+      exists_isPullback_ι_openSubspaceOfPoints_image B S hS _ hg T.val.isOpen
     exact H hFsheaf (pullback.snd f h) p ha hc hps hpf hpp _ _ sq₃ hρ _ b i kb hi
-      (hirange ▸ isCompact_preimage_image_pointsMap B S hS _ sqD hπ₁ T.1.isOpen T.2.isCompact)
+      (hirange ▸
+          isCompact_preimage_image_pointsMap B S hS _ sqD hπ₁ T.val.isOpen T.property.isCompact)
       hsqb
   obtain ⟨ι, hι, W, k, hk, hksurj⟩ := exists_zariskiCover_affineOpens_of_chart B S hS _ hg
     (surjective_pointsMap_of_isPullback_of_surjective B S hS sq₃ hps) hrepT

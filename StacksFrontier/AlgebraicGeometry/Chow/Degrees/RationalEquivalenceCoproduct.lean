@@ -74,8 +74,8 @@ theorem exists_properPushforward_eq_of_isClopenDecomposition {V : Scheme.{u}} (�
     (e : ∀ j, Z j ⟶ (O j : Scheme.{u})) [∀ j, IsIso (e j)]
     (he : ∀ j, e j ≫ (O j).ι ≫ π = ι j) (a : ∀ j, CycleGroup C (ι j ≫ sX) k)
     {α : CycleGroup C sX k}
-    (hα : ∀ x : X, α.1 x =
-      ∑ᶠ j : J, (properPushforward C (ι j ≫ sX) sX (ι j) rfl k (a j)).1 x) :
+    (hα : ∀ x : X, α.val x =
+      ∑ᶠ j : J, (properPushforward C (ι j ≫ sX) sX (ι j) rfl k (a j)).val x) :
     ∃ c : CycleGroup C (π ≫ sX) k,
       properPushforward C (π ≫ sX) sX π rfl k c = α ∧
         ∀ j, cycleGroupOpensRestrict C (π ≫ sX) (O j) k c =
@@ -90,21 +90,21 @@ theorem exists_properPushforward_eq_of_isClopenDecomposition {V : Scheme.{u}} (�
     congrFun ((cycleGroupClopenEquiv C (π ≫ sX) hO k).apply_symm_apply b) j
   refine ⟨c, ?_, hres⟩
   refine Subtype.ext (Function.locallyFinsuppWithin.ext fun x ↦ ?_)
-  have hsum : ∀ z : V, c.1 z = ∑ᶠ j : J,
-      (properPushforward C ((O j).ι ≫ π ≫ sX) (π ≫ sX) (O j).ι rfl k (b j)).1 z := fun z ↦ by
+  have hsum : ∀ z : V, c.val z = ∑ᶠ j : J,
+      (properPushforward C ((O j).ι ≫ π ≫ sX) (π ≫ sX) (O j).ι rfl k (b j)).val z := fun z ↦ by
     rw [cycle_eq_finsum_properPushforward_opensRestrict C (π ≫ sX) hO k c z]
     exact finsum_congr fun j ↦ by rw [hres j]
   have hsupp : ∀ j, Function.support
-      (properPushforward C ((O j).ι ≫ π ≫ sX) (π ≫ sX) (O j).ι rfl k (b j)).1 ⊆
+      (properPushforward C ((O j).ι ≫ π ≫ sX) (π ≫ sX) (O j).ι rfl k (b j)).val ⊆
         Set.range (O j).ι :=
     fun j ↦ support_properPushforward_subset C ((O j).ι ≫ π ≫ sX) (π ≫ sX) (O j).ι rfl k (b j)
-  have hpush : (properPushforward C (π ≫ sX) sX π rfl k c).1 x = ∑ᶠ j : J,
+  have hpush : (properPushforward C (π ≫ sX) sX π rfl k c).val x = ∑ᶠ j : J,
       (properPushforward C (π ≫ sX) sX π rfl k
-        (properPushforward C ((O j).ι ≫ π ≫ sX) (π ≫ sX) (O j).ι rfl k (b j))).1 x :=
+        (properPushforward C ((O j).ι ≫ π ≫ sX) (π ≫ sX) (O j).ι rfl k (b j))).val x :=
     algebraicCycle_map_finsum_apply π _ _ (fun j ↦ Set.range (O j).ι)
       hO.locallyFinite_range_ι
-      (fun j ↦ (properPushforward C ((O j).ι ≫ π ≫ sX) (π ≫ sX) (O j).ι rfl k (b j)).1)
-      hsupp c.1 hsum x
+      (fun j ↦ (properPushforward C ((O j).ι ≫ π ≫ sX) (π ≫ sX) (O j).ι rfl k (b j)).val)
+      hsupp c.val hsum x
   rw [hpush, hα x]
   refine finsum_congr fun j ↦ ?_
   rw [properPushforward_properPushforward C ((O j).ι ≫ π ≫ sX) (π ≫ sX) sX (O j).ι π rfl rfl k,
@@ -125,7 +125,7 @@ def subschemePrincipalDivisorCycle (C : ChowSituation.{u}) {X : Scheme.{u}} (p :
   letI : IsLocallyNoetherian V.subscheme :=
     LocallyOfFiniteType.isLocallyNoetherian (V.subschemeι ≫ p)
   ⟨principalCycle V.subscheme
-      ((rationalFunctionsEquivFunctionField V.subscheme).1 (g : rationalFunctions V.subscheme)),
+      ((rationalFunctionsEquivFunctionField V.subscheme).val (g : rationalFunctions V.subscheme)),
     by
       simpa only [add_sub_cancel_right] using
         principalCycle_mem_cyclesOfDimension C (V.subschemeι ≫ p) hDim _⟩
@@ -138,7 +138,7 @@ theorem properPushforward_subschemePrincipalDivisorCycle (C : ChowSituation.{u})
     (hDim : schemeDeltaDimension C (V.subschemeι ≫ p) = ((k + 1 : ℤ) : EInt))
     (g : (rationalFunctions V.subscheme)ˣ) :
     (properPushforward C (V.subschemeι ≫ p) p V.subschemeι rfl k
-        (subschemePrincipalDivisorCycle C p k V hV hDim g)).1 =
+        (subschemePrincipalDivisorCycle C p k V hV hDim g)).val =
       principalDivisorPushforward C p V hV g :=
   rfl
 
@@ -162,7 +162,7 @@ theorem exists_isFinite_properPushforward_eq_of_isRationallyEquivalentToZero (k 
         (Sigma.desc fun j ↦ (W j).subschemeι) = (W j).subschemeι := by
     intro j
     rw [← Category.assoc, Scheme.Hom.isoOpensRange_hom_ι]
-    exact Sigma.ι_desc _ j
+    exact Sigma.ι_comp_desc _ j
   obtain ⟨c, hc, -⟩ := exists_properPushforward_eq_of_isClopenDecomposition C sX
     (Sigma.desc fun j ↦ (W j).subschemeι) k
     (isClopenDecomposition_opensRange_sigmaι fun j ↦ (W j).subscheme)

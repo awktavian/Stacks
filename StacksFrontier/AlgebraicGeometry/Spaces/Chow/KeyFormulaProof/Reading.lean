@@ -104,10 +104,10 @@ variable (w : chartScheme V)
 point `q'` of `W' = W ×_X Z`: `A_𝔮 = 𝒪_{W, π q'}`, then the residue field isomorphism of the
 closed immersion `W' → W`. -/
 def PrimeDivisor.heightOneResidueFieldEquiv :
-    letI : 𝔮.1.IsPrime := 𝔮.2.1
-    ResidueField (Localization.AtPrime 𝔮.1) ≃+*
+    letI : 𝔮.val.IsPrime := 𝔮.property.1
+    ResidueField (Localization.AtPrime 𝔮.val) ≃+*
       (chartScheme (Z.baseChangeChart B S hS hX V)).residueField q' :=
-  letI : 𝔮.1.IsPrime := 𝔮.2.1
+  letI : 𝔮.val.IsPrime := 𝔮.property.1
   ((ResidueField.mapEquiv (Stacks.Chow.stalkLocalizationAtPrimeEquiv w 𝔮)).trans
     ((chartScheme V).residueFieldCongr hip).commRingCatIsoToRingEquiv).trans
     (Z.baseChangeChartResidueFieldEquiv B S hS hX V q')
@@ -120,15 +120,15 @@ theorem PrimeDivisor.heightOneResidueFieldEquiv_residue
       𝔮.IsPrime ∧ 𝔮.height = 1})
     (hip : Stacks.Chow.intermediatePointOfHeightOnePrime _ 𝔮 = Z.baseChangeChartProj B S hS hX V q')
     (h : q' ⤳ y) (a : (chartScheme V).presheaf.stalk (Z.baseChangeChartProj B S hS hX V y)) :
-    letI : 𝔮.1.IsPrime := 𝔮.2.1
+    letI : 𝔮.val.IsPrime := 𝔮.property.1
     Z.heightOneResidueFieldEquiv B S hS hX V _ 𝔮 q' hip
-        (residue (Localization.AtPrime 𝔮.1) (algebraMap _ (Localization.AtPrime 𝔮.1) a)) =
+        (residue (Localization.AtPrime 𝔮.val) (algebraMap _ (Localization.AtPrime 𝔮.val) a)) =
       Scheme.stalkToResidueFieldOfSpecializes h
         ((Z.baseChangeChartProj B S hS hX V).stalkMap y a) := by
-  let : 𝔮.1.IsPrime := 𝔮.2.1
+  let : 𝔮.val.IsPrime := 𝔮.property.1
   have h1 : ResidueField.mapEquiv (Stacks.Chow.stalkLocalizationAtPrimeEquiv
       (Z.baseChangeChartProj B S hS hX V y) 𝔮)
-      (residue (Localization.AtPrime 𝔮.1) (algebraMap _ (Localization.AtPrime 𝔮.1) a)) =
+      (residue (Localization.AtPrime 𝔮.val) (algebraMap _ (Localization.AtPrime 𝔮.val) a)) =
       (chartScheme V).residue _ ((chartScheme V).presheaf.stalkSpecializes
         (Stacks.Chow.specializes_intermediatePointOfHeightOnePrime _ 𝔮) a) := by
     rw [ResidueField.mapEquiv_apply, ResidueField.map_residue]
@@ -141,12 +141,13 @@ theorem PrimeDivisor.heightOneResidueFieldEquiv_residue
     ((chartScheme V).presheaf.stalkSpecializes hsp a)
   have h4 := Scheme.Hom.stalkSpecializes_stalkMap_apply (Z.baseChangeChartProj B S hS hX V) q' y h a
   have h5 : Z.heightOneResidueFieldEquiv B S hS hX V (Z.baseChangeChartProj B S hS hX V y) 𝔮 q' hip
-      (residue (Localization.AtPrime 𝔮.1) (algebraMap _ (Localization.AtPrime 𝔮.1) a)) =
+      (residue (Localization.AtPrime 𝔮.val) (algebraMap _ (Localization.AtPrime 𝔮.val) a)) =
       Z.baseChangeChartResidueFieldEquiv B S hS hX V q'
         (((chartScheme V).residueFieldCongr hip).hom
           (ResidueField.mapEquiv (Stacks.Chow.stalkLocalizationAtPrimeEquiv
             (Z.baseChangeChartProj B S hS hX V y) 𝔮)
-            (residue (Localization.AtPrime 𝔮.1) (algebraMap _ (Localization.AtPrime 𝔮.1) a)))) :=
+            (residue (Localization.AtPrime 𝔮.val)
+                (algebraMap _ (Localization.AtPrime 𝔮.val) a)))) :=
     rfl
   refine h5.trans ?_
   rw [h1, h2, h3, h4]
@@ -161,15 +162,15 @@ theorem PrimeDivisor.heightOneResidueFieldEquiv_comp_minimalPrimeResidueFieldEqu
       𝔮.IsPrime ∧ 𝔮.height = 1})
     (hip : Stacks.Chow.intermediatePointOfHeightOnePrime _ 𝔮 = Z.baseChangeChartProj B S hS hX V q')
     (h : q' ⤳ y) (hz : IsField ((chartScheme (Z.baseChangeChart B S hS hX V)).presheaf.stalk q'))
-    (hP : 𝔮.1 = (Scheme.primeOfSpecializes h).comap
+    (hP : 𝔮.val = (Scheme.primeOfSpecializes h).comap
       ((Z.baseChangeChartProj B S hS hX V).stalkMap y).hom) :
-    letI : 𝔮.1.IsPrime := 𝔮.2.1
+    letI : 𝔮.val.IsPrime := 𝔮.property.1
     (Z.heightOneResidueFieldEquiv B S hS hX V _ 𝔮 q' hip).toRingHom.comp
         (Ring.minimalPrimeResidueFieldEquiv ((Z.baseChangeChartProj B S hS hX V).stalkMap y).hom
           (Z.surjective_stalkMap_baseChangeChartProj B S hS hX V y)
-          (Scheme.primeOfSpecializes h) 𝔮.1 hP).toRingHom =
+          (Scheme.primeOfSpecializes h) 𝔮.val hP).toRingHom =
       (Scheme.fractionRingQuotientEquivResidueField h hz).toRingHom := by
-  let : 𝔮.1.IsPrime := 𝔮.2.1
+  let : 𝔮.val.IsPrime := 𝔮.property.1
   refine IsLocalization.ringHom_ext (_ ⧸ Scheme.primeOfSpecializes h)⁰
     (Ideal.Quotient.ringHom_ext (RingHom.ext fun o => ?_))
   obtain ⟨a, rfl⟩ := Z.surjective_stalkMap_baseChangeChartProj B S hS hX V y o
@@ -188,20 +189,20 @@ theorem PrimeDivisor.heightOneResidueFieldEquiv_minimalPrimeFractionMap
       𝔮.IsPrime ∧ 𝔮.height = 1})
     (hip : Stacks.Chow.intermediatePointOfHeightOnePrime _ 𝔮 = Z.baseChangeChartProj B S hS hX V q')
     (h : q' ⤳ y) (hz : IsField ((chartScheme (Z.baseChangeChart B S hS hX V)).presheaf.stalk q'))
-    (hP : 𝔮.1 = (Scheme.primeOfSpecializes h).comap
+    (hP : 𝔮.val = (Scheme.primeOfSpecializes h).comap
       ((Z.baseChangeChartProj B S hS hX V).stalkMap y).hom)
     (K : Type*) [CommRing K]
     [Algebra ((chartScheme (Z.baseChangeChart B S hS hX V)).presheaf.stalk y) K]
     [IsFractionRing ((chartScheme (Z.baseChangeChart B S hS hX V)).presheaf.stalk y) K] (F : K) :
-    letI : 𝔮.1.IsPrime := 𝔮.2.1
+    letI : 𝔮.val.IsPrime := 𝔮.property.1
     Z.heightOneResidueFieldEquiv B S hS hX V _ 𝔮 q' hip
         (Ring.minimalPrimeResidueFieldEquiv ((Z.baseChangeChartProj B S hS hX V).stalkMap y).hom
           (Z.surjective_stalkMap_baseChangeChartProj B S hS hX V y)
-          (Scheme.primeOfSpecializes h) 𝔮.1 hP
+          (Scheme.primeOfSpecializes h) 𝔮.val hP
           (Ring.minimalPrimeFractionMap (K := K)
             ⟨Scheme.primeOfSpecializes h, Scheme.primeOfSpecializes_mem_minimalPrimes h hz⟩ F)) =
       Scheme.totalFractionToResidueFieldOfSpecializes h hz K F := by
-  let : 𝔮.1.IsPrime := 𝔮.2.1
+  let : 𝔮.val.IsPrime := 𝔮.property.1
   refine (RingHom.congr_fun
     (Z.heightOneResidueFieldEquiv_comp_minimalPrimeResidueFieldEquiv B S hS hX V q' y 𝔮 hip h hz
       hP) _).trans ?_
@@ -214,13 +215,13 @@ theorem PrimeDivisor.intermediatePointOfHeightOnePrime_eq_baseChangeChartProj
     (p : PrimeSpectrum ((chartScheme (Z.baseChangeChart B S hS hX V)).presheaf.stalk y))
     (𝔮 : {𝔮 : Ideal ((chartScheme V).presheaf.stalk (Z.baseChangeChartProj B S hS hX V y)) //
       𝔮.IsPrime ∧ 𝔮.height = 1})
-    (h𝔮 : 𝔮.1 = p.asIdeal.comap ((Z.baseChangeChartProj B S hS hX V).stalkMap y).hom) :
+    (h𝔮 : 𝔮.val = p.asIdeal.comap ((Z.baseChangeChartProj B S hS hX V).stalkMap y).hom) :
     Stacks.Chow.intermediatePointOfHeightOnePrime _ 𝔮 =
       Z.baseChangeChartProj B S hS hX V
         ((chartScheme (Z.baseChangeChart B S hS hX V)).fromSpecStalk y p) := by
   refine Eq.trans ?_ (Scheme.Hom.apply_fromSpecStalk (Z.baseChangeChartProj B S hS hX V) y p).symm
   exact congrArg ((chartScheme V).fromSpecStalk (Z.baseChangeChartProj B S hS hX V y))
-    (PrimeSpectrum.ext h𝔮 : (⟨𝔮.1, 𝔮.2.1⟩ : PrimeSpectrum _) =
+    (PrimeSpectrum.ext h𝔮 : (⟨𝔮.val, 𝔮.property.1⟩ : PrimeSpectrum _) =
       PrimeSpectrum.comap ((Z.baseChangeChartProj B S hS hX V).stalkMap y).hom p)
 
 /-- **The order along a branch of `W'` at `y` is the order along the height-one prime of
@@ -236,29 +237,30 @@ theorem PrimeDivisor.minimalPrimeOrd_eq_heightOneOrd_baseChange
     (hdim : ringKrullDim ((chartScheme V).presheaf.stalk (Z.baseChangeChartProj B S hS hX V y)) = 2)
     (p : minimalPrimes ((chartScheme (Z.baseChangeChart B S hS hX V)).presheaf.stalk y))
     (hz : IsField ((chartScheme (Z.baseChangeChart B S hS hX V)).presheaf.stalk
-      ((chartScheme (Z.baseChangeChart B S hS hX V)).fromSpecStalk y ⟨p.1, p.2.1.1⟩)))
+      ((chartScheme (Z.baseChangeChart B S hS hX V)).fromSpecStalk y ⟨p.val, p.property.1.1⟩)))
     (𝔮 : {𝔮 : Ideal ((chartScheme V).presheaf.stalk (Z.baseChangeChartProj B S hS hX V y)) //
       𝔮.IsPrime ∧ 𝔮.height = 1})
-    (h𝔮 : 𝔮.1 = p.1.comap ((Z.baseChangeChartProj B S hS hX V).stalkMap y).hom)
+    (h𝔮 : 𝔮.val = p.val.comap ((Z.baseChangeChartProj B S hS hX V).stalkMap y).hom)
     (F : FractionRing ((chartScheme (Z.baseChangeChart B S hS hX V)).presheaf.stalk y))
     (hF : IsUnit F) :
     Ring.minimalPrimeOrd p F hF =
       Stacks.Chow.heightOneOrd hdim (Stacks.Chow.heightOnePrimeEquivIdeal.symm 𝔮)
         (hF.map (((Z.heightOneResidueFieldEquiv B S hS hX V _ 𝔮 _
           (Z.intermediatePointOfHeightOnePrime_eq_baseChangeChartProj B S hS hX V y
-            ⟨p.1, p.2.1.1⟩ 𝔮 h𝔮)).symm.toRingHom).comp
+            ⟨p.val, p.property.1.1⟩ 𝔮 h𝔮)).symm.toRingHom).comp
           (Scheme.totalFractionToResidueFieldOfSpecializes
-            (Stacks.Chow.specializes_fromSpecStalk y ⟨p.1, p.2.1.1⟩) hz
+            (Stacks.Chow.specializes_fromSpecStalk y ⟨p.val, p.property.1.1⟩) hz
             (FractionRing
               ((chartScheme (Z.baseChangeChart B S hS hX V)).presheaf.stalk y))))).unit := by
-  have h := Stacks.Chow.specializes_fromSpecStalk y ⟨p.1, p.2.1.1⟩
-  have hpp : Scheme.primeOfSpecializes h = p.1 := Scheme.primeOfSpecializes_fromSpecStalk y _
+  have h := Stacks.Chow.specializes_fromSpecStalk y ⟨p.val, p.property.1.1⟩
+  have hpp : Scheme.primeOfSpecializes h = p.val := Scheme.primeOfSpecializes_fromSpecStalk y _
   let p' : minimalPrimes ((chartScheme (Z.baseChangeChart B S hS hX V)).presheaf.stalk y) :=
     ⟨Scheme.primeOfSpecializes h, Scheme.primeOfSpecializes_mem_minimalPrimes h hz⟩
   have hp' : p = p' := Subtype.ext hpp.symm
-  have hP : (Stacks.Chow.heightOnePrimeEquivIdeal.symm 𝔮 : Stacks.Chow.HeightOnePrime _).1.asIdeal =
+  have hP : (Stacks.Chow.heightOnePrimeEquivIdeal.symm 𝔮 : Stacks.Chow.HeightOnePrime
+      _).val.asIdeal =
       (p' : Ideal _).comap ((Z.baseChangeChartProj B S hS hX V).stalkMap y).hom := by
-    change 𝔮.1 = _
+    change 𝔮.val = _
     rw [h𝔮]
     exact congrArg _ hpp.symm
   have e1 : Ring.minimalPrimeOrd p F hF = Ring.minimalPrimeOrd p' F hF :=
@@ -267,7 +269,7 @@ theorem PrimeDivisor.minimalPrimeOrd_eq_heightOneOrd_baseChange
     (Z.surjective_stalkMap_baseChangeChartProj B S hS hX V y) hdim p' _ hP F hF
   have e3 := Z.heightOneResidueFieldEquiv_minimalPrimeFractionMap B S hS hX V _ y 𝔮
     (Z.intermediatePointOfHeightOnePrime_eq_baseChangeChartProj B S hS hX V y
-      ⟨p.1, p.2.1.1⟩ 𝔮 h𝔮) h hz hP _ F
+      ⟨p.val, p.property.1.1⟩ 𝔮 h𝔮) h hz hP _ F
   refine e1.trans (e2.trans (congrArg _ (Units.ext ?_)))
   exact (RingEquiv.eq_symm_apply _).mpr e3
 
@@ -294,8 +296,8 @@ theorem chartResidueFieldToEtale_eq_of_eq {q₁ q₂ : chartScheme V} (h12 : q�
 
 /-- `κ(q') ≃ κ(π q')` undoes `κ(A_𝔮) ≃ κ(q')` up to the congruence `κ(q) = κ(π q')`. -/
 theorem PrimeDivisor.baseChangeChartResidueFieldEquiv_symm_heightOneResidueFieldEquiv
-    (x : letI : 𝔮.1.IsPrime := 𝔮.2.1; ResidueField (Localization.AtPrime 𝔮.1)) :
-    letI : 𝔮.1.IsPrime := 𝔮.2.1
+    (x : letI : 𝔮.val.IsPrime := 𝔮.property.1; ResidueField (Localization.AtPrime 𝔮.val)) :
+    letI : 𝔮.val.IsPrime := 𝔮.property.1
     (Z.baseChangeChartResidueFieldEquiv B S hS hX V q').symm
         (Z.heightOneResidueFieldEquiv B S hS hX V w 𝔮 q' hip x) =
       ((chartScheme V).residueFieldCongr hip).hom
@@ -305,15 +307,15 @@ theorem PrimeDivisor.baseChangeChartResidueFieldEquiv_symm_heightOneResidueField
 /-- At the point of `𝔮`, the residue map of the chart leg on `κ(A_𝔮) = κ(q)` is the residue map
 of `A_𝔮 → 𝒪_{X, x̄}`. -/
 theorem chartResidueFieldToEtale_mapEquiv_stalkLocalizationAtPrimeEquiv
-    (x : letI : 𝔮.1.IsPrime := 𝔮.2.1; ResidueField (Localization.AtPrime 𝔮.1)) :
-    letI : 𝔮.1.IsPrime := 𝔮.2.1
+    (x : letI : 𝔮.val.IsPrime := 𝔮.property.1; ResidueField (Localization.AtPrime 𝔮.val)) :
+    letI : 𝔮.val.IsPrime := 𝔮.property.1
     letI := isLocalRing_etaleLocalRing B S hS X hX (chartGeometricPointAt B S hS hX V
       (Stacks.Chow.intermediatePointOfHeightOnePrime w 𝔮))
     haveI := isLocalHom_heightOnePrimeToEtaleLocalRing B S hS hX V w 𝔮
     chartResidueFieldToEtale B S hS hX V (Stacks.Chow.intermediatePointOfHeightOnePrime w 𝔮)
         (ResidueField.mapEquiv (Stacks.Chow.stalkLocalizationAtPrimeEquiv w 𝔮) x) =
       ResidueField.map (heightOnePrimeToEtaleLocalRing B S hS hX V w 𝔮) x := by
-  let : 𝔮.1.IsPrime := 𝔮.2.1
+  let : 𝔮.val.IsPrime := 𝔮.property.1
   let := isLocalRing_etaleLocalRing B S hS X hX (chartGeometricPointAt B S hS hX V
     (Stacks.Chow.intermediatePointOfHeightOnePrime w 𝔮))
   have : IsLocalHom (chartStalkAtToEtaleLocalRing B S hS hX V
@@ -341,7 +343,7 @@ theorem PrimeDivisor.residueFieldMap_heightOnePrimeToEtaleLocalRing_eq
       Z.genericPoint B S hS X)
     (hq' : chartSchemeToPoints B S hS X V (Z.baseChangeChartProj B S hS hX V q') =
       Z.genericPoint B S hS X)
-    (x : letI : 𝔮.1.IsPrime := 𝔮.2.1; ResidueField (Localization.AtPrime 𝔮.1))
+    (x : letI : 𝔮.val.IsPrime := 𝔮.property.1; ResidueField (Localization.AtPrime 𝔮.val))
     (c : letI := henselianLocalRing_isLocalRing B S hS X hX (Z.genericPoint B S hS X) hdec
       ResidueField ↥(Z.genericHenselianLocalRing B S hS hX hdec))
     (h : chartResidueFieldToEtale B S hS hX V (Z.baseChangeChartProj B S hS hX V q')
@@ -349,7 +351,7 @@ theorem PrimeDivisor.residueFieldMap_heightOnePrimeToEtaleLocalRing_eq
           (Z.heightOneResidueFieldEquiv B S hS hX V w 𝔮 q' hip x)) =
       Z.henselianResidueFieldToEtale B S hS hX hdec
         (Z.liesOver_chartGeometricPointAt_baseChangeChartProj B S hS hX V q' hq') c) :
-    letI : 𝔮.1.IsPrime := 𝔮.2.1
+    letI : 𝔮.val.IsPrime := 𝔮.property.1
     letI := henselianLocalRing_isLocalRing B S hS X hX (Z.genericPoint B S hS X) hdec
     letI := isLocalRing_etaleLocalRing B S hS X hX (chartGeometricPointAt B S hS hX V
       (Stacks.Chow.intermediatePointOfHeightOnePrime w 𝔮))
@@ -359,7 +361,7 @@ theorem PrimeDivisor.residueFieldMap_heightOnePrimeToEtaleLocalRing_eq
     ResidueField.map (heightOnePrimeToEtaleLocalRing B S hS hX V w 𝔮) x =
       ResidueField.map (Z.henselianToEtaleLocalRing B S hS hX hdec
         ((chartGeometricPointAt_liesOver B S hS hX V _).trans hq)) c := by
-  let : 𝔮.1.IsPrime := 𝔮.2.1
+  let : 𝔮.val.IsPrime := 𝔮.property.1
   have h' : chartResidueFieldToEtale B S hS hX V (Z.baseChangeChartProj B S hS hX V q')
       (((chartScheme V).residueFieldCongr hip).hom
         (ResidueField.mapEquiv (Stacks.Chow.stalkLocalizationAtPrimeEquiv w 𝔮) x)) =
@@ -389,11 +391,11 @@ def PrimeDivisor.minimalPrimesEquivHeightOnePrimeOver
     minimalPrimes ((chartScheme (Z.baseChangeChart B S hS hX V)).presheaf.stalk y) ≃
       Z.HeightOnePrimeOver B S hS V (Z.baseChangeChartProj B S hS hX V y) :=
   (Z.minimalPrimesStalkBaseChangeChartEquiv B S hS hX V y).trans
-    { toFun := fun 𝔮 => ⟨⟨𝔮.1, 𝔮.2.1, by
-          have := 𝔮.2.1
-          exact Z.height_eq_one_of_fromSpecStalk_eq_genericPoint B S hS hX hdec V _ 𝔮.1
-            𝔮.2.2⟩, 𝔮.2.2⟩
-      invFun := fun P => ⟨P.1.1, P.1.2.1, P.2⟩
+    { toFun := fun 𝔮 => ⟨⟨𝔮.val, 𝔮.property.1, by
+          have := 𝔮.property.1
+          exact Z.height_eq_one_of_fromSpecStalk_eq_genericPoint B S hS hX hdec V _ 𝔮.val
+            𝔮.property.2⟩, 𝔮.property.2⟩
+      invFun := fun P => ⟨P.val.val, P.val.property.1, P.property⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }
 
@@ -401,8 +403,8 @@ def PrimeDivisor.minimalPrimesEquivHeightOnePrimeOver
 theorem PrimeDivisor.minimalPrimesEquivHeightOnePrimeOver_asIdeal
     (y : chartScheme (Z.baseChangeChart B S hS hX V))
     (p : minimalPrimes ((chartScheme (Z.baseChangeChart B S hS hX V)).presheaf.stalk y)) :
-    (Z.minimalPrimesEquivHeightOnePrimeOver B S hS hX V hdec y p).1.1 =
-      p.1.comap ((Z.baseChangeChartProj B S hS hX V).stalkMap y).hom :=
+    (Z.minimalPrimesEquivHeightOnePrimeOver B S hS hX V hdec y p).val.val =
+      p.val.comap ((Z.baseChangeChartProj B S hS hX V).stalkMap y).hom :=
   rfl
 
 include hdec in
@@ -411,12 +413,13 @@ theorem PrimeDivisor.chartSchemeToPoints_baseChangeChartProj_fromSpecStalk
     (y : chartScheme (Z.baseChangeChart B S hS hX V))
     (p : minimalPrimes ((chartScheme (Z.baseChangeChart B S hS hX V)).presheaf.stalk y)) :
     chartSchemeToPoints B S hS X V (Z.baseChangeChartProj B S hS hX V
-      ((chartScheme (Z.baseChangeChart B S hS hX V)).fromSpecStalk y ⟨p.1, p.2.1.1⟩)) =
+      ((chartScheme (Z.baseChangeChart B S hS hX V)).fromSpecStalk y ⟨p.val, p.property.1.1⟩)) =
       Z.genericPoint B S hS X :=
   (congrArg (chartSchemeToPoints B S hS X V)
-    (Z.intermediatePointOfHeightOnePrime_eq_baseChangeChartProj B S hS hX V y ⟨p.1, p.2.1.1⟩
-      (Z.minimalPrimesEquivHeightOnePrimeOver B S hS hX V hdec y p).1 rfl).symm).trans
-    (Z.minimalPrimesEquivHeightOnePrimeOver B S hS hX V hdec y p).2
+    (Z.intermediatePointOfHeightOnePrime_eq_baseChangeChartProj B S hS hX V y
+        ⟨p.val, p.property.1.1⟩
+      (Z.minimalPrimesEquivHeightOnePrimeOver B S hS hX V hdec y p).val rfl).symm).trans
+    (Z.minimalPrimesEquivHeightOnePrimeOver B S hS hX V hdec y p).property
 
 include hdec in
 /-- The local ring of `W'` at the generic point of a branch is a field. -/
@@ -424,7 +427,7 @@ theorem PrimeDivisor.isField_stalk_fromSpecStalk_minimalPrime
     (y : chartScheme (Z.baseChangeChart B S hS hX V))
     (p : minimalPrimes ((chartScheme (Z.baseChangeChart B S hS hX V)).presheaf.stalk y)) :
     IsField ((chartScheme (Z.baseChangeChart B S hS hX V)).presheaf.stalk
-      ((chartScheme (Z.baseChangeChart B S hS hX V)).fromSpecStalk y ⟨p.1, p.2.1.1⟩)) :=
+      ((chartScheme (Z.baseChangeChart B S hS hX V)).fromSpecStalk y ⟨p.val, p.property.1.1⟩)) :=
   Z.isField_stalk_baseChangeChart B S hS hX V _
     (Z.chartSchemeToPoints_baseChangeChartProj_fromSpecStalk B S hS hX V hdec y p)
 
@@ -434,13 +437,14 @@ def PrimeDivisor.branchReading (y : chartScheme (Z.baseChangeChart B S hS hX V))
     (p : minimalPrimes ((chartScheme (Z.baseChangeChart B S hS hX V)).presheaf.stalk y)) :
     FractionRing ((chartScheme (Z.baseChangeChart B S hS hX V)).presheaf.stalk y) →+*
       ResidueField (Localization.AtPrime (Stacks.Chow.heightOnePrimeEquivIdeal.symm
-        (Z.minimalPrimesEquivHeightOnePrimeOver B S hS hX V hdec y p).1).1.asIdeal) :=
+        (Z.minimalPrimesEquivHeightOnePrimeOver B S hS hX V hdec y p).val).val.asIdeal) :=
   ((Z.heightOneResidueFieldEquiv B S hS hX V _
-    (Z.minimalPrimesEquivHeightOnePrimeOver B S hS hX V hdec y p).1 _
-    (Z.intermediatePointOfHeightOnePrime_eq_baseChangeChartProj B S hS hX V y ⟨p.1, p.2.1.1⟩
+    (Z.minimalPrimesEquivHeightOnePrimeOver B S hS hX V hdec y p).val _
+    (Z.intermediatePointOfHeightOnePrime_eq_baseChangeChartProj B S hS hX V y
+        ⟨p.val, p.property.1.1⟩
       _ rfl)).symm.toRingHom).comp
     (Scheme.totalFractionToResidueFieldOfSpecializes
-      (Stacks.Chow.specializes_fromSpecStalk y ⟨p.1, p.2.1.1⟩)
+      (Stacks.Chow.specializes_fromSpecStalk y ⟨p.val, p.property.1.1⟩)
       (Z.isField_stalk_fromSpecStalk_minimalPrime B S hS hX V hdec y p)
       (FractionRing ((chartScheme (Z.baseChangeChart B S hS hX V)).presheaf.stalk y)))
 
@@ -457,11 +461,11 @@ theorem PrimeDivisor.minimalPrimeOrd_eq_heightOneOrd_branchReading
     (hF : IsUnit F) :
     Ring.minimalPrimeOrd p F hF =
       Stacks.Chow.heightOneOrd hdim (Stacks.Chow.heightOnePrimeEquivIdeal.symm
-          (Z.minimalPrimesEquivHeightOnePrimeOver B S hS hX V hdec y p).1)
+          (Z.minimalPrimesEquivHeightOnePrimeOver B S hS hX V hdec y p).val)
         (hF.map (Z.branchReading B S hS hX V hdec y p)).unit :=
   Z.minimalPrimeOrd_eq_heightOneOrd_baseChange B S hS hX V y hdim p
     (Z.isField_stalk_fromSpecStalk_minimalPrime B S hS hX V hdec y p)
-    (Z.minimalPrimesEquivHeightOnePrimeOver B S hS hX V hdec y p).1 rfl F hF
+    (Z.minimalPrimesEquivHeightOnePrimeOver B S hS hX V hdec y p).val rfl F hF
 
 end AlgebraicGeometry.Space
 

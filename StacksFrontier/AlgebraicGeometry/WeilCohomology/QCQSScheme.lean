@@ -72,12 +72,12 @@ abbrev toScheme (B : Scheme.{u}) : (QCQSScheme B).FullSubcategory ⥤ Scheme.{u}
 /-- An object of the category is quasi-compact; this is clause (1) of Section 45.12. -/
 instance compactSpace (X : (QCQSScheme B).FullSubcategory) :
     CompactSpace ((toScheme B).obj X) :=
-  X.2.1
+  X.property.1
 
 /-- An object of the category is quasi-separated. -/
 instance quasiSeparatedSpace (X : (QCQSScheme B).FullSubcategory) :
     QuasiSeparatedSpace ((toScheme B).obj X) :=
-  X.2.2
+  X.property.2
 
 /-- A quasi-compact and quasi-separated scheme over `B` from a scheme over `B`. -/
 abbrev mk {Y : Scheme.{u}} (f : Y ⟶ B) (hc : CompactSpace Y) (hs : QuasiSeparatedSpace Y) :

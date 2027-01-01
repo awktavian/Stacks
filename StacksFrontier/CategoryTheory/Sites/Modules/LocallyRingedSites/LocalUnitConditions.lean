@@ -10,8 +10,6 @@ import StacksCore.Tactic.EgaSgaAttribute
 
 @[expose] public section
 
-set_option backward.isDefEq.respectTransparency false
-
 /-
 # Problem Description (Stacks Tag 04ES)
 
@@ -80,11 +78,11 @@ universe v u
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
 
 /-- The ring of sections of the structure sheaf `O` over an object `U`. -/
-abbrev sections (O : Sheaf J CommRingCat.{v}) (U : C) : Type v := O.1.obj (op U)
+abbrev sections (O : Sheaf J CommRingCat.{v}) (U : C) : Type v := O.obj.obj (op U)
 
 /-- Restriction of a section `f ∈ O(U)` along a morphism `g : V ⟶ U`. -/
 abbrev restrict (O : Sheaf J CommRingCat.{v}) {U V : C} (g : V ⟶ U)
-    (f : sections O U) : sections O V := (O.1.map g.op) f
+    (f : sections O U) : sections O V := (O.obj.map g.op) f
 
 /-- Restriction is a ring homomorphism (it preserves `1`). -/
 example (O : Sheaf J CommRingCat.{v}) {U V : C} (g : V ⟶ U) :
@@ -169,7 +167,7 @@ theorem restrict_sub (O : Sheaf J CommRingCat.{v}) {U V : C} (g : V ⟶ U)
 /-- Restriction sends units to units. -/
 theorem isUnit_restrict (O : Sheaf J CommRingCat.{v}) {U V : C} (g : V ⟶ U)
     {f : sections O U} (h : IsUnit f) : IsUnit (restrict O g f) :=
-  h.map (O.1.map g.op).hom
+  h.map (O.obj.map g.op).hom
 
 /-- **Refinement / transitivity for `LocallyOnCovering`.**
 If there is a covering `S` of `U`, and on each member `g : V ⟶ U` of `S` the

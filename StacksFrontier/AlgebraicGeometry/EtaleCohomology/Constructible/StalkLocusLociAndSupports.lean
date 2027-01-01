@@ -41,7 +41,9 @@ universe r w₀
 weak sheafification and the direct image between small étale sites to be a right adjoint, for the
 predicate `IsConstructibleModuleSheaf` to be stated at all. Both are theorems at every coefficient
 universe containing the site, and are made instances for this section only. For abelian groups
-the two corresponding instances are found by instance search. -/
+the two corresponding theorems,
+`AlgebraicGeometry.SmallEtale.isRightAdjoint_smallEtalePushforward_addCommGrpCat` and
+`AlgebraicGeometry.SmallEtale.hasWeakSheafify_over_addCommGrpCat`, are named in the statement. -/
 attribute [local instance] SmallEtale.hasWeakSheafify_over_moduleCat
   SmallEtale.isRightAdjoint_smallEtalePushforward_moduleCat
 
@@ -67,6 +69,8 @@ part (2) is `isConstructible_supportSheaf` and part (3) is
 @[stacks 09YS "parts (1), (2) and (3), as the conjunction of the three constructibility claims"]
 public theorem isConstructible_etaleStalk_map_loci_and_supports (B : BigEtaleSite.{u})
     (X : B.Scheme) [CompactSpace X.obj] [QuasiSeparatedSpace X.obj] :
+    haveI := SmallEtale.isRightAdjoint_smallEtalePushforward_addCommGrpCat.{u, w} B
+    haveI := SmallEtale.hasWeakSheafify_over_addCommGrpCat.{u, w} B
     (∀ (F G : Sheaf (SmallEtale.topology B X.obj X.property) (Type (u + 1))) (φ : F ⟶ G),
         IsConstructibleSetSheaf B X F → IsConstructibleSetSheaf B X G →
         IsConstructible {x : X.obj | ∃ t : GeometricPoint X.obj, t.LiesOver x ∧
@@ -90,7 +94,10 @@ public theorem isConstructible_etaleStalk_map_loci_and_supports (B : BigEtaleSit
         (F : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{max (u + 1) r w} Λ)),
         IsConstructibleModuleSheaf B X Λ F →
           IsConstructible {x : X.obj | ∃ t : GeometricPoint X.obj, t.LiesOver x ∧
-            ¬ IsZero (etaleStalk B X.obj X.property t F.obj)} := by
+            ¬ IsZero (etaleStalk B X.obj X.property t F.obj)} :=
+  haveI := SmallEtale.isRightAdjoint_smallEtalePushforward_addCommGrpCat.{u, w} B
+  by
+  have := SmallEtale.hasWeakSheafify_over_addCommGrpCat.{u, w} B
   refine ⟨fun F G φ hF hG => ⟨isConstructible_setOf_surjective_etaleStalk_map B X φ hF hG,
     isConstructible_setOf_injective_etaleStalk_map B X φ hF hG,
     fun A₀ C₀ m₀ => isConstructible_setOf_etaleStalk_map_iso B m₀ X φ hF hG⟩, ?_, ?_⟩

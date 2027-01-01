@@ -40,7 +40,9 @@ completion `(A')^ = lim_{I ⊆ A w.i.d.} A' / IA'`:
   `T ×_{Spec (A / I)} Spec (A' / IA')` of the site, and its projection to `T` is of finite
   type.
 * `FormalSpace.isRepresentableByAlgebraicSpacesULift_formalSpectrumMap_completionOver`:
-  the second assertion in full — `Spf ((A')^) ⟶ Spf A` is representable by algebraic spaces.
+  `Spf ((A')^) ⟶ Spf A` is representable by algebraic spaces; the second assertion itself,
+  representability by schemes, is derived from it in
+  `StacksFrontier.AlgebraicGeometry.FormalSpace.CompletionFiniteTypeExampleUnconditional`.
 * `AlgebraicGeometry.FormalSpace.isFiniteType_formalSpectrumMap_completionOver`: the third
   assertion in full — `Spf ((A')^) ⟶ Spf A` is of finite type.
 
@@ -111,13 +113,13 @@ proof of containment. -/
 private theorem finiteType_quotientMap_canonicalMap
     (f : B →+* A) (hf : f.FiniteType) (J : WeakIdealOfDefinitionIndex B)
     (K : Ideal (CompletionOver f)) (hK : K = RingHom.ker (CompletionOver.projection f J))
-    (h : J.1 ≤ Ideal.comap (CompletionOver.canonicalMap f) K) :
+    (h : J.val ≤ Ideal.comap (CompletionOver.canonicalMap f) K) :
     (Ideal.quotientMap K (CompletionOver.canonicalMap f) h).FiniteType := by
   subst hK
-  have hext : J.1 ≤ Ideal.comap f (extendedIdeal f J) :=
+  have hext : J.val ≤ Ideal.comap f (extendedIdeal f J) :=
     Ideal.map_le_iff_le_comap.mp le_rfl
   have hq : (Ideal.quotientMap (extendedIdeal f J) f hext).FiniteType := by
-    refine RingHom.FiniteType.of_comp_finiteType (f := Ideal.Quotient.mk J.1) ?_
+    refine RingHom.FiniteType.of_comp_finiteType (f := Ideal.Quotient.mk J.val) ?_
     rw [Ideal.quotientMap_comp_mk hext]
     exact hf.comp_surjective Ideal.Quotient.mk_surjective
   set e := RingHom.quotientKerEquivOfSurjective (CompletionOver.projection_surjective f J)
@@ -209,7 +211,7 @@ theorem exists_isPullback_isFiniteTypeULift_formalSpectrumMap_of_factorsThroughS
   let F := Sheaf.sheafifiedYoneda (BigFppfOver.topology 𝔅 S hS)
   let _ : (BigFppfOver.topology 𝔅 S hS).Subcanonical := bigFppfOver_subcanonical 𝔅 S hS
   let _ : PreservesLimitsOfShape WalkingCospan F := by
-    show PreservesLimitsOfShape WalkingCospan
+    change PreservesLimitsOfShape WalkingCospan
       (uliftYoneda.{u + 1} (C := BigFppfOver 𝔅 S hS) ⋙
         presheafToSheaf (BigFppfOver.topology 𝔅 S hS) (Type (u + 1)))
     infer_instance
@@ -229,12 +231,12 @@ theorem exists_isPullback_isFiniteTypeULift_formalSpectrumMap_of_factorsThroughS
       ((BigFppfOver.toScheme 𝔅 S hS).map w) := by
     rw [hw]
     exact (show AlgebraicGeometry.LocallyOfFiniteType (Spec.map (CommRingCat.ofHom
-      (Ideal.quotientMap (Ideal.map φ.toRingHom I.1).closure φ.toRingHom hIK))) from
-      AlgebraicGeometry.HasRingHomProperty.Spec_iff.mpr (h.2 I.1 I.2))
+      (Ideal.quotientMap (Ideal.map φ.toRingHom I.val).closure φ.toRingHom hIK))) from
+      AlgebraicGeometry.HasRingHomProperty.Spec_iff.mpr (h.2 I.val I.property))
   have hwqc : AlgebraicGeometry.QuasiCompact ((BigFppfOver.toScheme 𝔅 S hS).map w) := by
     rw [hw]
     exact (show AlgebraicGeometry.QuasiCompact (Spec.map (CommRingCat.ofHom
-      (Ideal.quotientMap (Ideal.map φ.toRingHom I.1).closure φ.toRingHom hIK))) from
+      (Ideal.quotientMap (Ideal.map φ.toRingHom I.val).closure φ.toRingHom hIK))) from
       inferInstance)
   exact ⟨MorphismProperty.of_isPullback (hinner.map (BigFppfOver.toScheme 𝔅 S hS)) hwlft,
     MorphismProperty.of_isPullback (hinner.map (BigFppfOver.toScheme 𝔅 S hS)) hwqc⟩
@@ -360,10 +362,13 @@ private theorem compactPullbackRepresentable_formalSpectrumMap_completionOver
 topological ring over `S`, let `f : B →+* A` be a finite type ring map and let `g` present
 the canonical map `B ⟶ A^` to the relative completion as a morphism of quotient systems over
 `S`. Then `Spf A^ ⟶ Spf B` is representable by algebraic spaces, which is condition (1) of
-Stacks 0AN5 and the assertion Stacks 0AN6 makes about this morphism. -/
-@[stacks 0ANM "representability of `Spf ((A')^) → Spf A`: the morphism is representable by \
-algebraic spaces over `S`, with no restriction on the scheme-valued point of `Spf A` along \
-which the base change is taken"]
+Stacks 0AN5 and the assertion Stacks 0AN6 makes about this morphism.
+
+The source's "representable" means representable by schemes, condition (2) of Stacks 0AN5,
+which is stronger than this statement as written. The full assertion, with representability by
+schemes (by affine morphisms), is
+`isWeaklyAdmissible_and_relative_isAffineHom_and_isFiniteType_completionOver`,
+which carries the tag and is derived from this one. -/
 theorem isRepresentableByAlgebraicSpacesULift_formalSpectrumMap_completionOver
     (f : B →+* A) (hB : TopologicalRing.IsWeaklyAdmissible B) (hf : f.FiniteType)
     (D : QuotientSystem 𝔅 S hS B)
@@ -401,7 +406,7 @@ theorem isFiniteType_formalSpectrumMap_completionOver
   refine ⟨isRepresentableByAlgebraicSpacesULift_of_affine_pullback 𝔅 S hS
     (formalSpectrumMap hB g) hcpr, ?_⟩
   intro U ξ
-  show Space.IsFiniteTypeULift.{u + 1} 𝔅 S hS
+  change Space.IsFiniteTypeULift.{u + 1} 𝔅 S hS
     (pullback.fst ξ (formalSpectrumMap hB g).hom)
   refine ⟨isLocallyOfFiniteTypeULift_pullback_of_compact_pullback 𝔅 S hS
     (formalSpectrumMap hB g) hcpr U ξ, ?_⟩

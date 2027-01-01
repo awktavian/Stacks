@@ -75,9 +75,6 @@ the results of the `Stacks.Cech.CupProductSquare` section, read at `S.sheaf` for
 
 @[expose] public noncomputable section
 
-attribute [local instance_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf
-
 open CategoryTheory CategoryTheory.Limits ComplexShape Opposite TopologicalSpace
 open AlgebraicGeometry
 open Stacks.Cohomology.CechSheaf (coverObject)
@@ -322,18 +319,18 @@ object of the slice over `S`**: the identification
 followed by `sectionsToBaseSections`. -/
 def sectionsAtTerminalToBaseSections
     (T : CochainComplex.Plus (SheafOfModules.{u} (ringSheaf.{u, u, u} S.sheaf))) :
-    DerivedCategory.Q.obj (Stacks.Cech.SheafTensorPairing.sectionsAtTerminal S.sheaf ⊤ T.1) ⟶
-      (baseSections S).obj (DerivedCategory.Q.obj T.1) :=
+    DerivedCategory.Q.obj (Stacks.Cech.SheafTensorPairing.sectionsAtTerminal S.sheaf ⊤ T.obj) ⟶
+      (baseSections S).obj (DerivedCategory.Q.obj T.obj) :=
   DerivedCategory.Q.map ((NatIso.mapHomologicalComplex
       (Stacks.Cohomology.CechSheaf.sectionsTerminalFunctorIso.{u, u, u}
-        (R := ringSheaf.{u, u, u} S.sheaf) ⊤) (up ℤ)).app T.1).hom ≫
+        (R := ringSheaf.{u, u, u} S.sheaf) ⊤) (up ℤ)).app T.obj).hom ≫
     (sectionsToBaseSections S).app T
 
 /-- **The comparison of [Stacks, Tag 08BN] after the augmentation of [Stacks, Tag 07M9] is the
 unit**, in the spelling `augmentationA` of the augmentation. -/
 theorem augmentationA_comp_cechToBaseSectionsA
     (T : CochainComplex.Plus (SheafOfModules.{u} (ringSheaf.{u, u, u} S.sheaf))) :
-    DerivedCategory.Q.map (augmentationA S.sheaf ⊤ Ui hU T.1) ≫ cechToBaseSectionsA S Ui hU T =
+    DerivedCategory.Q.map (augmentationA S.sheaf ⊤ Ui hU T.obj) ≫ cechToBaseSectionsA S Ui hU T =
       sectionsAtTerminalToBaseSections S T :=
   cechAugmentationTotal_comp_cechToBaseSectionsA S Ui hU T
 
@@ -344,14 +341,14 @@ naive cup product of the sheaf-tensor pairing, and the unit `Γ(S, -) ⟶ RΓ(S,
 `Tot(𝒦^• ⊗_{𝒪_S} ℳ^•)`. -/
 theorem augmentation_comp_cechLeftLeg :
     (Functor.uncurry.obj (tensorBase S)).map
-          (DerivedCategory.Q.map (augmentationA S.sheaf ⊤ Ui hU K.1) ×ₘ
-            DerivedCategory.Q.map (augmentationA S.sheaf ⊤ Ui hU M.1)) ≫
+          (DerivedCategory.Q.map (augmentationA S.sheaf ⊤ Ui hU K.obj) ×ₘ
+            DerivedCategory.Q.map (augmentationA S.sheaf ⊤ Ui hU M.obj)) ≫
         cechLeftLeg S Ui hU K M =
       canonicalDerivedToTensorComp (CoeffRing.{u} S.sheaf ⊤) _ _ _
-          (naiveCupProductA S.sheaf ⊤ K.1 M.1) ≫
+          (naiveCupProductA S.sheaf ⊤ K.obj M.obj) ≫
         sectionsAtTerminalToBaseSections S (tensorPlus S K M) :=
   canonicalDerivedToTensorComp_paste (CoeffRing.{u} S.sheaf ⊤) _ _ _ _ _
-    (augmentationA_cechCupProductSheafTensor S.sheaf ⊤ K.1 M.1 Ui hU) _ _
+    (augmentationA_cechCupProductSheafTensor S.sheaf ⊤ K.obj M.obj Ui hU) _ _
     (augmentationA_comp_cechToBaseSectionsA S Ui hU (tensorPlus S K M))
 
 end Stacks.Cech.CupProductSquare

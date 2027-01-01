@@ -133,8 +133,6 @@ section Module
 variable (O : Sheaf J CommRingCat.{w}) [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [(J.over V).HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
 
-set_option maxHeartbeats 400000 in
--- the `Iso.refl` steps check stalks of restricted module sheaves against each other by defeq
 /-- The underlying additive comparison of `Stacks.sheafModuleFiberOverIso`: the stalk at
 `Φ.over q` of the restriction of `M` to the localized site is the stalk of `M` at `Φ`, as
 abelian groups. It is `presheafFiberOverIso` for the underlying presheaf of abelian groups. -/
@@ -225,13 +223,13 @@ lemma moduleStalkOverAddEquiv_smul (M : SheafOfModules.{w} (commRingSheafToRingS
       (g₁ : W ⟶ W₁) (g₂ : W ⟶ W₂),
       (Φ.over q).fiber.map g₁ y = y₁ ∧ (Φ.over q).fiber.map g₂ y = y₂ :=
     ⟨_, _, (IsCofiltered.minToLeft ((Φ.over q).fiber.elementsMk W₁ y₁)
-        ((Φ.over q).fiber.elementsMk W₂ y₂)).1,
+        ((Φ.over q).fiber.elementsMk W₂ y₂)).hom,
       (IsCofiltered.minToRight ((Φ.over q).fiber.elementsMk W₁ y₁)
-        ((Φ.over q).fiber.elementsMk W₂ y₂)).1,
+        ((Φ.over q).fiber.elementsMk W₂ y₂)).hom,
       (IsCofiltered.minToLeft ((Φ.over q).fiber.elementsMk W₁ y₁)
-        ((Φ.over q).fiber.elementsMk W₂ y₂)).2,
+        ((Φ.over q).fiber.elementsMk W₂ y₂)).map_val,
       (IsCofiltered.minToRight ((Φ.over q).fiber.elementsMk W₁ y₁)
-        ((Φ.over q).fiber.elementsMk W₂ y₂)).2⟩
+        ((Φ.over q).fiber.elementsMk W₂ y₂)).map_val⟩
   rw [← GrothendieckTopology.Point.toPresheafFiber_w_apply, toPresheafModuleFiber_w]
   refine (moduleStalkOverAddEquiv_toPresheafFiber_smul Φ q O M W y _ _).trans ?_
   congr 1

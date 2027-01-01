@@ -69,7 +69,7 @@ isomorphism.  This is `Stacks.SheafOfModules.isInvertible_unit` at the structure
 small étale site. -/
 theorem isInvertibleModule_unit (X : AlgebraicSpaces B S hS) :
     IsInvertibleModule X (SheafOfModules.unit
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)) :=
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)) :=
   Stacks.SheafOfModules.isInvertible_unit _ _
 
 /-- **Stacks 0GUU, the quasi-affine case.**  For `f : X ⟶ Y` a quasi-affine morphism of algebraic
@@ -85,9 +85,9 @@ This is the source's reduction: by Stacks 0GUQ the structure sheaf of `X` is `f`
 the tag's \"affine or quasi-affine\""]
 theorem hasResolutionProperty_source_of_isQuasiAffineHom (hZ : B.Contains (⊤_ Scheme.{u}))
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsQuasiAffineHom B S hS f.hom)
-    (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
-    (hYres : HasResolutionProperty.{u, u} B S hS Y.1 Y.2) :
-    HasResolutionProperty.{u, u} B S hS X.1 X.2 :=
+    (hYqc : IsQuasiCompactSpace B S hS Y.obj) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.obj)
+    (hYres : HasResolutionProperty.{u, u} B S hS Y.obj Y.property) :
+    HasResolutionProperty.{u, u} B S hS X.obj X.property :=
   hasResolutionProperty_source_of_isRelativelyAmple hZ f _ (isInvertibleModule_unit X)
     (isRelativelyAmple_unit_of_isQuasiAffineHom f hf) hYqc hYqs hYres
 
@@ -102,9 +102,9 @@ An affine morphism of algebraic spaces is quasi-affine
 are the tag's \"affine or quasi-affine\""]
 theorem hasResolutionProperty_source_of_isAffineHom (hZ : B.Contains (⊤_ Scheme.{u}))
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsAffineHom B S hS f.hom)
-    (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
-    (hYres : HasResolutionProperty.{u, u} B S hS Y.1 Y.2) :
-    HasResolutionProperty.{u, u} B S hS X.1 X.2 :=
+    (hYqc : IsQuasiCompactSpace B S hS Y.obj) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.obj)
+    (hYres : HasResolutionProperty.{u, u} B S hS Y.obj Y.property) :
+    HasResolutionProperty.{u, u} B S hS X.obj X.property :=
   hasResolutionProperty_source_of_isQuasiAffineHom hZ f (isQuasiAffineHom_of_isAffineHom hf)
     hYqc hYqs hYres
 

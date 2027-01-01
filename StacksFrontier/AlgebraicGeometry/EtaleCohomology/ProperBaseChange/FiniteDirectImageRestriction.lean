@@ -45,6 +45,14 @@ Situation 0A52 at once, and the statement carrying it is
 `Stacks.EtaleCohomology.curveCohomologyStatements_smallEtaleDirectImageAb`.
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Abelian
@@ -67,7 +75,7 @@ private lemma mapExtAddHom_comp_precomp {X X' Y : C} (φ : X ≅ X') (n : ℕ) :
       ((Ext.mk₀ (G.map φ.hom)).precomp (a := n) (b := n) (G.obj Y) (zero_add n)) ∘
         (G.mapExtAddHom X' Y n) := by
   funext e
-  show ((Ext.mk₀ φ.hom).comp e (zero_add n)).mapExactFunctor G =
+  change ((Ext.mk₀ φ.hom).comp e (zero_add n)).mapExactFunctor G =
     (Ext.mk₀ (G.map φ.hom)).comp (e.mapExactFunctor G) (zero_add n)
   rw [Ext.mapExactFunctor_comp, Ext.mapExactFunctor_mk₀]
 
@@ -97,8 +105,10 @@ end FirstArgument
 section Restriction
 
 variable {X Y : Scheme.{u}} (f : X ⟶ Y)
-  [HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
-  [HasExt.{w} (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+  [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X;
+    HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+  [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y;
+    HasExt.{w} (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
 
 /-- The restriction map on étale cohomology is injective exactly when the map the inverse image
 induces on `Ext` out of the constant sheaf `ℤ` is. -/
@@ -130,20 +140,34 @@ variable {X X' Y Y' : Scheme.{u}} (f : X ⟶ Y) (g : Y' ⟶ Y) (g' : X' ⟶ X) (
   [PreservesFiniteColimits (etaleAbelianDirectImage.{u, v} f)]
   [PreservesFiniteColimits (etaleAbelianDirectImage.{u, v} f')]
   [IsIso (etaleAbelianBaseChange.{u, v} f g g' f' h)]
-  [HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
-  [HasExt.{w} (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
-  [HasExt.{w} (Sheaf X'.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
-  [HasExt.{w} (Sheaf Y'.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+  [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X;
+    HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+  [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y;
+    HasExt.{w} (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+  [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X';
+    HasExt.{w} (Sheaf X'.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+  [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y';
+    HasExt.{w} (Sheaf Y'.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
 
 include f' h
 
+omit [PreservesFiniteColimits (etaleAbelianDirectImage.{u, v} f)]
+  [PreservesFiniteColimits (etaleAbelianDirectImage.{u, v} f')]
+  [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X;
+    HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+  [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y;
+    HasExt.{w} (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+  [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X';
+    HasExt.{w} (Sheaf X'.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+  [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y';
+    HasExt.{w} (Sheaf Y'.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})] in
 private lemma isIso_twoSquare :
     IsIso (Stacks.CategoryTheory.BaseChange.twoSquare
       (etaleAbelianInverseImageDirectImageAdj.{u, v} f)
       (etaleAbelianInverseImageDirectImageAdj.{u, v} f')
       (etaleAbelianInverseImageCompIso.{u, v} f' g).symm
       ((etaleAbelianInverseImageCompIso.{u, v} g' f).symm ≪≫
-        eqToIso (congrArg (fun k : X' ⟶ Y ↦ etaleAbelianInverseImage.{u, v} k) h))).natTrans :=
+        eqToIso (congrArg (fun k : X' ⟶ Y ↦ etaleAbelianInverseImage.{u, v} k) h))) :=
   inferInstanceAs (IsIso (etaleAbelianBaseChange.{u, v} f g g' f' h))
 
 /-- The constant sheaf `ℤ` on `Y`, at the coefficients of this file. -/
@@ -164,7 +188,8 @@ theorem etaleCohomologyRestrictionMap_injective_directImage_iff
     (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) (q : ℕ) :
     Function.Injective (etaleCohomologyRestrictionMap.{u, v, w} g
         ((etaleAbelianDirectImage.{u, v} f).obj F) q) ↔
-      Function.Injective (etaleCohomologyRestrictionMap.{u, v, w} g' F q) := by
+      Function.Injective (etaleCohomologyRestrictionMap.{u, v, w} g' F q) :=
+  by
   have := isIso_twoSquare.{u, v} f g g' f' h
   rw [etaleCohomologyRestrictionMap_injective_iff, etaleCohomologyRestrictionMap_injective_iff,
     ← mapExtAddHom_injective_iff_of_iso _ (constZIso.{u, v} f)]
@@ -180,7 +205,8 @@ theorem etaleCohomologyRestrictionMap_surjective_directImage_iff
     (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) (q : ℕ) :
     Function.Surjective (etaleCohomologyRestrictionMap.{u, v, w} g
         ((etaleAbelianDirectImage.{u, v} f).obj F) q) ↔
-      Function.Surjective (etaleCohomologyRestrictionMap.{u, v, w} g' F q) := by
+      Function.Surjective (etaleCohomologyRestrictionMap.{u, v, w} g' F q) :=
+  by
   have := isIso_twoSquare.{u, v} f g g' f' h
   rw [etaleCohomologyRestrictionMap_surjective_iff, etaleCohomologyRestrictionMap_surjective_iff,
     ← mapExtAddHom_surjective_iff_of_iso _ (constZIso.{u, v} f)]
@@ -213,6 +239,10 @@ variable {X X' Y Y' : Scheme.{u}} (f : X ⟶ Y) (g : Y' ⟶ Y) (g' : X' ⟶ X) (
 
 include f' sq
 
+omit [HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1})]
+  [HasExt.{w} (Sheaf Y.smallEtaleTopology AddCommGrpCat.{u + 1})]
+  [HasExt.{w} (Sheaf X'.smallEtaleTopology AddCommGrpCat.{u + 1})]
+  [HasExt.{w} (Sheaf Y'.smallEtaleTopology AddCommGrpCat.{u + 1})] in
 private lemma isFinite_snd : IsFinite f' :=
   MorphismProperty.IsStableUnderBaseChange.of_isPullback sq ‹IsFinite f›
 

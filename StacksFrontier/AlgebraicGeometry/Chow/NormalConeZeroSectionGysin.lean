@@ -59,12 +59,14 @@ variable (C : ChowSituation.{u}) {M : Scheme.{u}} (p : M ⟶ C.S) [LocallyOfFini
 /-- The coefficient at a point of the cycle of a closed subscheme only depends on the ideal on an
 affine neighbourhood of the point. -/
 theorem cycleAssociatedToClosedSubscheme_apply_eq_of_ideal_eq (I J : M.IdealSheafData)
-    (W : M.affineOpens) (h : I.ideal W = J.ideal W) (x : M) (hx : x ∈ W.1) :
-    (cycleAssociatedToClosedSubscheme C p I.subschemeι k).1 x =
-      (cycleAssociatedToClosedSubscheme C p J.subschemeι k).1 x := by
-  obtain ⟨x', rfl⟩ : x ∈ Set.range W.1.ι.base := by rw [Scheme.Opens.range_ι]; exact hx
-  rw [← cycleAssociatedToClosedSubscheme_comap_of_isOpenImmersion C p (W.1.ι ≫ p) W.1.ι rfl I k x',
-    ← cycleAssociatedToClosedSubscheme_comap_of_isOpenImmersion C p (W.1.ι ≫ p) W.1.ι rfl J k x',
+    (W : M.affineOpens) (h : I.ideal W = J.ideal W) (x : M) (hx : x ∈ W.val) :
+    (cycleAssociatedToClosedSubscheme C p I.subschemeι k).val x =
+      (cycleAssociatedToClosedSubscheme C p J.subschemeι k).val x := by
+  obtain ⟨x', rfl⟩ : x ∈ Set.range W.val.ι.base := by rw [Scheme.Opens.range_ι]; exact hx
+  rw [← cycleAssociatedToClosedSubscheme_comap_of_isOpenImmersion C p (W.val.ι ≫ p) W.val.ι
+      rfl I k x',
+    ← cycleAssociatedToClosedSubscheme_comap_of_isOpenImmersion C p (W.val.ι ≫ p) W.val.ι
+        rfl J k x',
     Stacks.Deformation.comap_ι_eq_of_ideal_eq W h]
 
 /-- The kernel of `K ∩ Z ⊆ Z ⊆ M` is `K` when `Z ⊆ K`. -/
@@ -83,11 +85,11 @@ theorem cycleAssociatedToClosedSubscheme_comap_subschemeι (Zb K : M.IdealSheafD
 /-- **The fundamental cycle of `Z` and the cycle of `K ∩ Z` agree off `A`** when `Z ⊆ K` and the
 ideals of `Z` and `K` agree near every point off `A`. -/
 theorem fundamentalCycle_apply_eq_of_local (Zb K A : M.IdealSheafData) (hZK : Zb ≤ K)
-    (hloc : ∀ x ∉ A.support, ∃ W : M.affineOpens, x ∈ W.1 ∧ K.ideal W = Zb.ideal W)
+    (hloc : ∀ x ∉ A.support, ∃ W : M.affineOpens, x ∈ W.val ∧ K.ideal W = Zb.ideal W)
     (y : Zb.subscheme) (hy : y ∉ Set.range (A.comap Zb.subschemeι).subschemeι.base) :
-    (fundamentalCycle C (Zb.subschemeι ≫ p) k).1 y =
+    (fundamentalCycle C (Zb.subschemeι ≫ p) k).val y =
       (cycleAssociatedToClosedSubscheme C (Zb.subschemeι ≫ p)
-        (K.comap Zb.subschemeι).subschemeι k).1 y := by
+        (K.comap Zb.subschemeι).subschemeι k).val y := by
   have hx : Zb.subschemeι y ∉ A.support := fun h ↦ hy (by
     rwa [Scheme.IdealSheafData.range_subschemeι, Scheme.IdealSheafData.support_comap])
   obtain ⟨W, hxW, hW⟩ := hloc _ hx
@@ -305,7 +307,7 @@ theorem schemeDeltaDimension_inner {n : ℤ} (hn : schemeDeltaDimension C sX = (
   rw [schemeDeltaDimension_congr C (show nestedInnerMap DY DZ hZY ≫ defBase C sX DZ =
     deformationSpaceToBase (idealZY DY DZ hZY) ≫ innerBase DY DZ hZY ≫
       DZ.subschemeι.coborderRange.ι ≫ sX by
-        show nestedInnerMap DY DZ hZY ≫ deformationSpaceToBase (idealZX DZ) ≫ _ = _
+        change nestedInnerMap DY DZ hZY ≫ deformationSpaceToBase (idealZX DZ) ≫ _ = _
         rw [← Category.assoc, nestedInnerMap_toBase, Category.assoc])]
   exact h2
 
@@ -339,10 +341,10 @@ theorem fundamentalCycle_apply_eq_innerIdeal (k : ℤ)
       (Scheme.unitModule (deformationSpace (idealZX DZ))) (bSection DY DZ hZY)
         (aSection DZ)).subschemeι.base) :
     (fundamentalCycle C ((Stacks.Divisors.zeroScheme _ (bModule DY DZ hZY)
-        (bSection DY DZ hZY)).subschemeι ≫ defBase C sX DZ) k).1 y =
+        (bSection DY DZ hZY)).subschemeι ≫ defBase C sX DZ) k).val y =
       (cycleAssociatedToClosedSubscheme C ((Stacks.Divisors.zeroScheme _ (bModule DY DZ hZY)
         (bSection DY DZ hZY)).subschemeι ≫ defBase C sX DZ)
-        (innerIdeal DY DZ hZY).subschemeι k).1 y := by
+        (innerIdeal DY DZ hZY).subschemeι k).val y := by
   rw [zeroSchemeInter_eq_comap] at hy
   refine fundamentalCycle_apply_eq_of_local C (defBase C sX DZ) k _ _ _
     (zeroScheme_bSection_le DY DZ hZY) (fun x hx => ?_) y hy

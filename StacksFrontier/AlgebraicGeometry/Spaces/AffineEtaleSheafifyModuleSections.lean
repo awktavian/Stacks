@@ -48,6 +48,10 @@ bijective morphisms by `AlgebraicGeometry.Space.moduleWEqualsLocallyBijective`.
 * [Stacks Project, Tag 0EN6](https://stacks.math.columbia.edu/tag/0EN6)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public section
 
 open CategoryTheory Opposite
@@ -68,9 +72,14 @@ theorem isIso_sheafificationUnit_app_affineEtale (hF : IsAlgebraicSpace B S hS F
     (hP : Presheaf.IsSheaf (AffineEtale.topology B S hS F)
       ((AffineEtale.inclusion B S hS F).op ⋙ P.presheaf))
     (U : AffineEtale B S hS F) :
+    haveI := moduleHasWeakSheafify.{u, z} B S hS F
+    haveI := moduleWEqualsLocallyBijective.{u, z} B S hS F
     IsIso (((PresheafOfModules.sheafificationAdjunction.{max (u + 1) z}
         (𝟙 R.obj)).unit.app P).app
-      (op ((AffineEtale.inclusion B S hS F).obj U))) := by
+      (op ((AffineEtale.inclusion B S hS F).obj U))) :=
+  haveI := moduleHasWeakSheafify.{u, z} B S hS F
+  haveI := moduleWEqualsLocallyBijective.{u, z} B S hS F
+  by
   obtain ⟨h₁, h₂⟩ := AffineEtale.inclusion_isSpecialCocontinuous B S hS F hF
   have : IsIso ((toSheafify (SmallEtale.topology B S hS F) P.presheaf).app
       (op ((AffineEtale.inclusion B S hS F).obj U))) :=
@@ -89,8 +98,12 @@ theorem isIso_sheafificationUnit_app_of_isAffine (hF : IsAlgebraicSpace B S hS F
     (hP : Presheaf.IsSheaf (AffineEtale.topology B S hS F)
       ((AffineEtale.inclusion B S hS F).op ⋙ P.presheaf))
     (U : SmallEtale B S hS F) (hU : IsAffine (smallEtaleScheme B S hS F U)) :
+    haveI := moduleHasWeakSheafify.{u, z} B S hS F
+    haveI := moduleWEqualsLocallyBijective.{u, z} B S hS F
     IsIso (((PresheafOfModules.sheafificationAdjunction.{max (u + 1) z}
       (𝟙 R.obj)).unit.app P).app (op U)) :=
+  haveI := moduleHasWeakSheafify.{u, z} B S hS F
+  haveI := moduleWEqualsLocallyBijective.{u, z} B S hS F
   isIso_sheafificationUnit_app_affineEtale.{u, z} B S hS F hF R P hP ⟨U, hU⟩
 
 /-- **Over an affine chart the sheaf of meromorphic sections of Stacks 0EN5 has exactly the

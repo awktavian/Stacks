@@ -27,6 +27,9 @@ applies.  Quasi-coherence is
 `AlgebraicGeometry.Space.isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite`.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public section
 
 open CategoryTheory
@@ -40,7 +43,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The inverse image of `𝒪`-modules along a morphism of algebraic spaces preserves
 quasi-coherence and finite presentation. -/
 theorem isQuasicoherentOnSite_and_isFinitePresentation_modulePullback
-    (Z W : AlgebraicSpaces B S hS) (g : Z ⟶ W) (N : Modules.{u, u} B S hS W.1 W.2) :
+    (Z W : AlgebraicSpaces B S hS) (g : Z ⟶ W) (N : Modules.{u, u} B S hS W.obj W.property) :
     (N.IsQuasicoherentOnSite → ((modulePullback B S hS g).obj N).IsQuasicoherentOnSite) ∧
       (N.IsFinitePresentation → ((modulePullback B S hS g).obj N).IsFinitePresentation) :=
   ⟨isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS g N,

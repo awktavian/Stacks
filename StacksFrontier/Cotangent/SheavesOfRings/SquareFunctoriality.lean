@@ -106,6 +106,10 @@ the square being over one site.
 * [Stacks Project, Tag 08SR](https://stacks.math.columbia.edu/tag/08SR)
 -/
 
+attribute [local instance high]
+  CategoryTheory.Sheaf.hasSheafifyAddCommGrpCat
+  CategoryTheory.Sheaf.wEqualsLocallyBijectiveAddCommGrpCat
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite Simplicial
@@ -1010,6 +1014,8 @@ noncomputable def squareCotangentComplexMap
     cotangentComplex.{u, v, w} J f ⟶
       ((squareRestrict.{u, v, w} J b).mapHomologicalComplex (ComplexShape.up ℤ)).obj
         (cotangentComplex.{u, v, w} J f') :=
+  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   HomologicalComplex.extendMap (squareCotangentMooreMap sq)
       (ComplexShape.embeddingUpIntLE 0) ≫
     (HomologicalComplex.mapHomologicalComplexExtendIso (squareRestrict.{u, v, w} J b)
@@ -1025,6 +1031,8 @@ lemma squareCotangentComplexMap_f (sq : ResolutionSquareMap.{u, v, w} J f f' a b
         squareCotangentTermMap sq (op ⦋n⦌) ≫
           (squareRestrict.{u, v, w} J b).map
             (cotangentComplex_degreeIso.{u, v, w} J f' n).inv := by
+  have := hasSheafifyAddCommGrpCat.{u, v, w} J
+  have := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   have h : (ComplexShape.embeddingUpIntLE (0 : ℤ)).f n = -(n : ℤ) := by simp
   simp only [squareCotangentComplexMap, cotangentComplex,
     HomologicalComplex.extendMap_mapHomologicalComplexExtendIso_f _ _ _ _ h,
@@ -1170,6 +1178,8 @@ noncomputable def squareCotangentComplexIsoOfSquare
     cotangentComplex.{u, v, w} J f ≅
       ((squareRestrict.{u, v, w} J b).mapHomologicalComplex (ComplexShape.up ℤ)).obj
         (cotangentComplex.{u, v, w} J f') :=
+  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   have := isIso_squareCotangentMooreMap sq h
   ((ComplexShape.embeddingUpIntLE (0 : ℤ)).extendFunctor
         (targetModules.{u, v, w} J B)).mapIso (asIso (squareCotangentMooreMap sq)) ≪≫

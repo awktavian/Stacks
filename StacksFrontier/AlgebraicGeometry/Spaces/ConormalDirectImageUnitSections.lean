@@ -40,8 +40,8 @@ universe ww ww' vv uu vv' uu'
 
 section RingedToposUnit
 
-variable {Xt : AlgebraicGeometry.RingedTopos.{vv, uu, ww}}
-  {Yt : AlgebraicGeometry.RingedTopos.{vv', uu', ww'}}
+variable {Xt : AlgebraicGeometry.RingedSite.{uu, vv, ww}}
+  {Yt : AlgebraicGeometry.RingedSite.{uu', vv', ww'}}
   [Xt.J.HasSheafCompose (CategoryTheory.forget₂ CommRingCat.{ww} RingCat.{ww})]
   [Yt.J.HasSheafCompose (CategoryTheory.forget₂ CommRingCat.{ww'} RingCat.{ww'})]
   [Xt.J.HasSheafCompose (CategoryTheory.forget RingCat.{ww})]
@@ -80,13 +80,13 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.1)
+  (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.obj)
 
 /-- **The transported and untransported units of Stacks 03D7 agree at the defining ideal
 sheaf**, on sections: the unit of `modulePullbackAdjunction` for `subspaceInclusion` and the unit
 of `pullbackAdjPushforwardModules` for `subspaceModulesHom` take the same value on a local section
 of the defining ideal sheaf. -/
-theorem modulePullbackAdjunction_unit_definingIdealSheaf_eq (U : (SmallEtale B S hS X.1)ᵒᵖ)
+theorem modulePullbackAdjunction_unit_definingIdealSheaf_eq (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (x : (definingIdealSheaf B S hS X Z).toSheafOfModules.val.obj U) :
     ((modulePullbackAdjunction B S hS (subspaceInclusion B S hS X Z)).unit.app
         (definingIdealSheaf B S hS X Z).toSheafOfModules).val.app U x =
@@ -98,7 +98,7 @@ theorem modulePullbackAdjunction_unit_definingIdealSheaf_eq (U : (SmallEtale B S
 /-- **The untransported unit of Stacks 03D7 at the defining ideal sheaf, in its two factors**:
 the unit of Stacks 03D3 followed by the direct image of the unit of Stacks 03CZ. -/
 theorem pullbackAdjPushforwardModules_unit_definingIdealSheaf_val_app
-    (U : (SmallEtale B S hS X.1)ᵒᵖ)
+    (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (x : (definingIdealSheaf B S hS X Z).toSheafOfModules.val.obj U) :
     ((pullbackAdjPushforwardModules (subspaceModulesHom B S hS X Z)).unit.app
         (definingIdealSheaf B S hS X Z).toSheafOfModules).val.app U x =
@@ -127,7 +127,7 @@ theorem pullbackAdjPushforwardModules_unit_definingIdealSheaf_val_app
 sections, `AlgebraicGeometry.Space.conormalDirectImageNu` is the direct image along
 `AlgebraicGeometry.Space.subspaceModulesHom` of the unit of `extendRestrictScalarsAdjunction` at
 the inverse image of the defining ideal sheaf. -/
-theorem conormalDirectImageNu_eq_directImageModules_map (U : (SmallEtale B S hS X.1)ᵒᵖ)
+theorem conormalDirectImageNu_eq_directImageModules_map (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (y : ToType ((directImageInverseImageIdeal B S hS X Z).val.obj U)) :
     conormalDirectImageNu B S hS X Z U y =
       (((directImageModules (subspaceModulesHom B S hS X Z).toToposHom
@@ -150,7 +150,7 @@ carries a local section `x` of the defining ideal sheaf `𝓘` of a closed subsp
 coefficient map `AlgebraicGeometry.Space.conormalDirectImageNu` of Stacks 02HP applied to the
 unit of Stacks 03D3 at `x`. -/
 theorem modulePullbackAdjunction_unit_definingIdealSheaf_val_app
-    (U : (SmallEtale B S hS X.1)ᵒᵖ)
+    (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (x : (definingIdealSheaf B S hS X Z).toSheafOfModules.val.obj U) :
     ((modulePullbackAdjunction B S hS (subspaceInclusion B S hS X Z)).unit.app
         (definingIdealSheaf B S hS X Z).toSheafOfModules).val.app U x =

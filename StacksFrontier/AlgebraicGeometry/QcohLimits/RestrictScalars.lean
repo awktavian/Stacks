@@ -194,7 +194,7 @@ theorem isQuasicoherent_of_isQuasicoherent_restrictScalars
     { I := S.affineOpens
       X := fun V ↦ (V : S.Opens)
       coversTop := (Opens.coversTop_iff _ _).mpr (IsOpenCover.mk (iSup_affineOpens_eq_top S))
-      presentation := fun V ↦ presentationOverAffine α hA G hG V.2 }
+      presentation := fun V ↦ presentationOverAffine α hA G hG V.property }
 
 /-- **Stacks Project, Tag 0H88.** Let `α : 𝒪_S ⟶ A` be a sheaf of rings on a scheme `S` which is
 quasi-coherent as an `𝒪_S`-module.  An `A`-module is quasi-coherent as an `𝒪_S`-module if and

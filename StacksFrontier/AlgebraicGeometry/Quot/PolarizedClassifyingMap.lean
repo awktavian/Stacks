@@ -75,7 +75,7 @@ category fibred in groupoids every lift is strongly cartesian
 (`CategoryTheory.Functor.IsFiberedInGroupoids.isStronglyCartesian_homLift`), so the two are
 isomorphic over the identity. -/
 theorem nonempty_hom_liftBased_obj (p : 𝒮 ⥤ C) (hp : p.IsFiberedInGroupoids) (U : C)
-    (x : p.Fiber U) (a : Over U) {w : 𝒮} (ψ : w ⟶ x.1) (hψ : p.IsHomLift a.hom ψ) :
+    (x : p.Fiber U) (a : Over U) {w : 𝒮} (ψ : w ⟶ x.val) (hψ : p.IsHomLift a.hom ψ) :
     Nonempty ((liftBased p hp U x).obj a ⟶ w) := by
   have := hψ
   have := hp.isStronglyCartesian_homLift a.hom ψ

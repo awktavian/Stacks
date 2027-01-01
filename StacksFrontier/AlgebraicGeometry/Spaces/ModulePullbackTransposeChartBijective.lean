@@ -44,33 +44,33 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Z : Algeb
 /-- The transpose `ψ♭ : i^* M ⟶ F` of `ψ : M ⟶ i_* F` sends the chart section of `s` to the
 chart projection of `ψ(s)`. -/
 theorem homEquiv_symm_val_app_modulePullbackChartSection (i : Z ⟶ X)
-    (M : Modules.{u, u} B S hS X.1 X.2) (F : Modules.{u, u} B S hS Z.1 Z.2)
-    (ψ : M ⟶ (modulePushforward B S hS i).obj F) (d : ChartDiagram B S hS Z.1 X.1 i.hom)
+    (M : Modules.{u, u} B S hS X.obj X.property) (F : Modules.{u, u} B S hS Z.obj Z.property)
+    (ψ : M ⟶ (modulePushforward B S hS i).obj F) (d : ChartDiagram B S hS Z.obj X.obj i.hom)
     (s : M.val.obj (op d.V)) :
     ((((modulePullbackAdjunction B S hS i).homEquiv M F).symm ψ).val.app (op d.U))
         (modulePullbackChartSection B S hS i M d s) =
       modulePushforwardCounitApp B S hS i F d (ψ.val.app (op d.V) s) := by
   rw [← modulePullbackUnitSection_eq_modulePullbackChartSection,
     ← modulePullbackHomFMap_app]
-  show modulePushforwardCounitApp B S hS i F d
+  change modulePushforwardCounitApp B S hS i F d
     ((((modulePullbackAdjunction B S hS i).homEquiv M F)
       (((modulePullbackAdjunction B S hS i).homEquiv M F).symm ψ)).val.app (op d.V) s) = _
   rw [Equiv.apply_symm_apply]
 
 /-- **Bijectivity of the transpose on a chart diagram over a surjection of rings.** -/
 theorem bijective_homEquiv_symm_val_app_of_surjective (i : Z ⟶ X)
-    (M : Modules.{u, u} B S hS X.1 X.2) (hM : M.IsQuasicoherentOnSite)
-    (F : Modules.{u, u} B S hS Z.1 Z.2) (ψ : M ⟶ (modulePushforward B S hS i).obj F)
-    (d : ChartDiagram B S hS Z.1 X.1 i.hom)
-    (haU : IsAffine ((SmallEtale.toOver B S hS Z.1 ⋙ BigFppfOver.toScheme B S hS).obj d.U))
-    (haV : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V))
+    (M : Modules.{u, u} B S hS X.obj X.property) (hM : M.IsQuasicoherentOnSite)
+    (F : Modules.{u, u} B S hS Z.obj Z.property) (ψ : M ⟶ (modulePushforward B S hS i).obj F)
+    (d : ChartDiagram B S hS Z.obj X.obj i.hom)
+    (haU : IsAffine ((SmallEtale.toOver B S hS Z.obj ⋙ BigFppfOver.toScheme B S hS).obj d.U))
+    (haV : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj d.V))
     (hκ : Function.Bijective (modulePushforwardCounitApp B S hS i F d))
     (hρ : Function.Surjective (chartDiagramRestrict B S hS i d))
-    (J : Ideal (chartRing B S hS X.1 X.2 d.V))
+    (J : Ideal (chartRing B S hS X.obj X.property d.V))
     (hJ : J ≤ RingHom.ker (chartDiagramRestrict B S hS i d))
     (hψs : Function.Surjective (ψ.val.app (op d.V)))
     (hψk : ∀ m, ψ.val.app (op d.V) m = 0 →
-      m ∈ J • (⊤ : Submodule (chartRing B S hS X.1 X.2 d.V) (M.val.obj (op d.V)))) :
+      m ∈ J • (⊤ : Submodule (chartRing B S hS X.obj X.property d.V) (M.val.obj (op d.V)))) :
     Function.Bijective
       ((((modulePullbackAdjunction B S hS i).homEquiv M F).symm ψ).val.app (op d.U)) := by
   let := chartDiagramAlgebra B S hS i d
@@ -78,12 +78,12 @@ theorem bijective_homEquiv_symm_val_app_of_surjective (i : Z ⟶ X)
   have hθ := bijective_modulePullbackChartBaseChange_of_isQuasicoherentOnSite B S hS i M hM d
     haU haV
   -- every element of `𝒪_Z(U) ⊗ M(V)` is some `1 ⊗ m`
-  have hone : ∀ z : TensorProduct (chartRing B S hS X.1 X.2 d.V) (chartRing B S hS Z.1 Z.2 d.U)
+  have hone : ∀ z : TensorProduct (chartRing B S hS X.obj X.property d.V) (chartRing B S hS Z.obj
+      Z.property d.U)
       (M.val.obj (op d.V)),
-      ∃ m, z = TensorProduct.tmul _ (1 : chartRing B S hS Z.1 Z.2 d.U) m := by
+      ∃ m, z = TensorProduct.tmul _ (1 : chartRing B S hS Z.obj Z.property d.U) m := by
     intro z
-    induction z using TensorProduct.induction_on with
-    | zero => exact ⟨0, (TensorProduct.tmul_zero _ _).symm⟩
+    induction z using TensorProduct.inductionOn with
     | tmul a s =>
       obtain ⟨r, rfl⟩ := hρ a
       refine ⟨r • s, ?_⟩
@@ -95,18 +95,19 @@ theorem bijective_homEquiv_symm_val_app_of_surjective (i : Z ⟶ X)
       obtain ⟨m', rfl⟩ := hy
       exact ⟨m + m', (TensorProduct.tmul_add _ _ _).symm⟩
   have hval : ∀ m, u.val.app (op d.U) (modulePullbackChartBaseChange B S hS i M d
-      (TensorProduct.tmul _ (1 : chartRing B S hS Z.1 Z.2 d.U) m)) =
+      (TensorProduct.tmul _ (1 : chartRing B S hS Z.obj Z.property d.U) m)) =
         modulePushforwardCounitApp B S hS i F d (ψ.val.app (op d.V) m) := by
     intro m
     rw [modulePullbackChartBaseChange_tmul, one_smul]
     exact homEquiv_symm_val_app_modulePullbackChartSection i M F ψ d m
-  have hzero : ∀ m ∈ J • (⊤ : Submodule (chartRing B S hS X.1 X.2 d.V) (M.val.obj (op d.V))),
-      TensorProduct.tmul (chartRing B S hS X.1 X.2 d.V)
-        (1 : chartRing B S hS Z.1 Z.2 d.U) m = 0 := by
+  have hzero : ∀ m ∈ J • (⊤ : Submodule (chartRing B S hS X.obj X.property d.V)
+      (M.val.obj (op d.V))),
+      TensorProduct.tmul (chartRing B S hS X.obj X.property d.V)
+        (1 : chartRing B S hS Z.obj Z.property d.U) m = 0 := by
     intro m hm
     refine Submodule.smul_induction_on hm (fun a ha n _ => ?_) (fun x y hx hy => ?_)
     · rw [← TensorProduct.smul_tmul, Algebra.smul_def, mul_one]
-      show TensorProduct.tmul _ (chartDiagramRestrict B S hS i d a) n = 0
+      change TensorProduct.tmul _ (chartDiagramRestrict B S hS i d a) n = 0
       rw [RingHom.mem_ker.1 (hJ ha), TensorProduct.zero_tmul]
     · rw [TensorProduct.tmul_add, hx, hy, add_zero]
   have hcomp : Function.Bijective

@@ -80,8 +80,8 @@ theorem associatedModule_pullback_compatible :
           SheafOfModules.pullback.{u} (SmallEtale.smallEtaleStructureMapRing B a))) ∧
     (∀ (B : BigZariskiSite.{u}) {S T : B.Schemes} (f : T ⟶ S),
       Nonempty (Scheme.Modules.pullback (SmallZariski.lcSchemeHom B f) ⋙
-          SmallZariski.associatedModule B T.1 T.property ≅
-        SmallZariski.associatedModule B S.1 S.property ⋙
+          SmallZariski.associatedModule B T.obj T.property ≅
+        SmallZariski.associatedModule B S.obj S.property ⋙
           SheafOfModules.pullback.{u} (SmallZariski.lcStructureMapRing B f))) :=
   ⟨fun B _ _ hX hY f τ => ⟨BigFppfOver.associatedModuleBasePullbackIso B hX hY f τ⟩,
     fun B _ _ a => ⟨SmallEtale.associatedModuleBaseChangeIso B a⟩,
@@ -114,17 +114,17 @@ theorem associatedModule_pushforward_compatible_of_qcqs :
     (∀ (B : BigZariskiSite.{u}) {S T : B.Schemes} (f : T ⟶ S)
         [QuasiCompact (SmallZariski.lcSchemeHom B f)]
         [QuasiSeparated (SmallZariski.lcSchemeHom B f)],
-      (∀ 𝓕 : (T.1).Modules, 𝓕.IsQuasicoherent →
+      (∀ 𝓕 : (T.obj).Modules, 𝓕.IsQuasicoherent →
         ((Scheme.Modules.pushforward (SmallZariski.lcSchemeHom B f)).obj 𝓕).IsQuasicoherent) ∧
-      (∀ 𝓖 : SheafOfModules.{u} (SmallZariski.structureSheaf B T.1 T.property),
+      (∀ 𝓖 : SheafOfModules.{u} (SmallZariski.structureSheaf B T.obj T.property),
         𝓖.IsQuasicoherentOnSite →
           ((SheafOfModules.pushforward.{u} (SmallZariski.lcStructureMapRing B f)).obj
             𝓖).IsQuasicoherentOnSite) ∧
-      (∀ 𝓕 : (T.1).Modules, 𝓕.IsQuasicoherent →
-        Nonempty ((SmallZariski.associatedModule B S.1 S.property).obj
+      (∀ 𝓕 : (T.obj).Modules, 𝓕.IsQuasicoherent →
+        Nonempty ((SmallZariski.associatedModule B S.obj S.property).obj
             ((Scheme.Modules.pushforward (SmallZariski.lcSchemeHom B f)).obj 𝓕) ≅
           (SheafOfModules.pushforward.{u} (SmallZariski.lcStructureMapRing B f)).obj
-            ((SmallZariski.associatedModule B T.1 T.property).obj 𝓕)))) :=
+            ((SmallZariski.associatedModule B T.obj T.property).obj 𝓕)))) :=
   ⟨fun B _ _ a _ _ =>
       ⟨fun 𝓕 _ => pushforward_isQuasicoherent _ 𝓕,
         fun 𝓖 h𝓖 => SmallEtale.isQuasicoherentOnSite_smallPushforward B a 𝓖 h𝓖,

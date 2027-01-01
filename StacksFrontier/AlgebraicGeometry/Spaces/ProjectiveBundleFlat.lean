@@ -53,13 +53,14 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
-  (E : Modules.{u, u} B S hS X.1 X.2) [hE : E.IsQuasicoherentOnSite] (n : ℕ)
-  (hr : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.1 X.2) E (n + 1))
+  (E : Modules.{u, u} B S hS X.obj X.property) [hE : E.IsQuasicoherentOnSite] (n : ℕ)
+  (hr : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.obj X.property)
+      E (n + 1))
 
 include hr
 
 /-- The chart restriction of a module of rank `n + 1` has rank `n + 1`. -/
-theorem isFiniteLocallyFreeOfRank_chartBundleModule (V : SmallEtale B S hS X.1) :
+theorem isFiniteLocallyFreeOfRank_chartBundleModule (V : SmallEtale B S hS X.obj) :
     AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u}
       (chartBundleModule E V) (n + 1) :=
   AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.of_iso.{u, u, u}
@@ -70,7 +71,7 @@ theorem isFiniteLocallyFreeOfRank_chartBundleModule (V : SmallEtale B S hS X.1) 
 The two presentations of the projective bundle of a quasi-coherent module agree over the base
 (`AlgebraicGeometry.projectiveBundlePresentationsAgree`), and over the second the two properties
 are Stacks 02TX. -/
-theorem flat_and_relativeDimension_chartBundleToChart (V : SmallEtale B S hS X.1) :
+theorem flat_and_relativeDimension_chartBundleToChart (V : SmallEtale B S hS X.obj) :
     Flat (chartBundleToChart E V) ∧
       ∃ _ : LocallyOfFiniteType (chartBundleToChart E V),
         RelativeDimension (chartBundleToChart E V) n := by
@@ -94,7 +95,7 @@ theorem flat_and_relativeDimension_chartBundleToChart (V : SmallEtale B S hS X.1
   exact RelativeDimension.comp_isOpenImmersion b.inv _ hrel
 
 /-- **Over a chart, the fibres of the chart bundle have local dimension `n` at every point.** -/
-theorem topologicalKrullDimAt_fiber_chartBundleToChart (V : SmallEtale B S hS X.1)
+theorem topologicalKrullDimAt_fiber_chartBundleToChart (V : SmallEtale B S hS X.obj)
     (u : chartBundle E V) :
     topologicalKrullDimAt ((chartBundleToChart E V).fiber (chartBundleToChart E V u))
         ((chartBundleToChart E V).asFiber u) = (n : WithBot ℕ∞) := by
@@ -102,7 +103,7 @@ theorem topologicalKrullDimAt_fiber_chartBundleToChart (V : SmallEtale B S hS X.
   set s := chartBundleToChart E V u
   obtain ⟨he, hd⟩ := hrel s ⟨(chartBundleToChart E V).asFiber u⟩
   have : LocallyOfFiniteType ((chartBundleToChart E V).fiberToSpecResidueField s) := by
-    show LocallyOfFiniteType
+    change LocallyOfFiniteType
       (Limits.pullback.snd (chartBundleToChart E V) ((chartScheme V).fromSpecResidueField s))
     infer_instance
   exact @topologicalKrullDimAt_eq_of_equidimensional _ _ _
@@ -122,7 +123,7 @@ flat.** -/
 theorem isFlat_projectiveBundleProj (hfree : SheafOfModules.IsFiniteLocallyFreeOnSite E) :
     IsFlat B S hS (projectiveBundleProj E hfree).hom := by
   refine (holdsOnEveryEtaleChart_iff_surjectiveChart B S hS _ isEtaleLocalOnSourceAndTarget_flat
-    (projectiveBundle E hfree).2 X.2 _).2 ?_
+    (projectiveBundle E hfree).property X.property _).2 ?_
   exact ⟨_, _, projectiveBundleChart E hfree,
     (presentationChart (projectiveBundlePresentation X)).obj.hom,
     (projectiveBundleChartFamily E hfree).siteToChart

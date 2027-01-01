@@ -42,7 +42,7 @@ instance isGE_twisted_of_isFinite :
 /-- For finite `f`, the sheaf `H⁰(a(𝒪_Y))` is quasi-coherent. -/
 instance isQuasicoherent_zeroTwisted_of_isFinite :
     (FiniteTrace.zeroTwisted f.left (derivedStructureSheaf Y.left)).IsQuasicoherent :=
-  ((FiniteTrace.twisted f.left).obj (derivedStructureSheaf Y.left)).2 0
+  ((FiniteTrace.twisted f.left).obj (derivedStructureSheaf Y.left)).property 0
 
 /-- The isomorphism `H⁰(𝒪_Y[0]) ≅ 𝒪_Y`. -/
 abbrev unitHomologyIso (Z : Scheme.{u}) :
@@ -135,28 +135,29 @@ variable [Flat f.left]
 `H⁰(f^!𝒪_Y)` dual to `T` is the trace element `τ_{X/Y}` of the relative dualizing module. -/
 theorem upperShriekDualSection_eq_relativeTraceSection (T : (Scheme.Modules.pushforward f.left).obj
       (SheafOfModules.unit X.left.ringCatSheaf) ⟶ SheafOfModules.unit Y.left.ringCatSheaf)
-    (hT : ∀ (U : Y.left.affineOpens) (b : Γ(X.left, f.left ⁻¹ᵁ U.1)),
-      letI : Algebra Γ(Y.left, U.1) Γ(X.left, f.left ⁻¹ᵁ U.1) :=
-        (f.left.appLE U.1 (f.left ⁻¹ᵁ U.1) le_rfl).hom.toAlgebra
-      letI : Module.Finite Γ(Y.left, U.1) Γ(X.left, f.left ⁻¹ᵁ U.1) := by
-        have h := f.left.finite_app U.1 U.2
+    (hT : ∀ (U : Y.left.affineOpens) (b : Γ(X.left, f.left ⁻¹ᵁ U.val)),
+      letI : Algebra Γ(Y.left, U.val) Γ(X.left, f.left ⁻¹ᵁ U.val) :=
+        (f.left.appLE U.val (f.left ⁻¹ᵁ U.val) le_rfl).hom.toAlgebra
+      letI : Module.Finite Γ(Y.left, U.val) Γ(X.left, f.left ⁻¹ᵁ U.val) := by
+        have h := f.left.finite_app U.val U.property
         rwa [Scheme.Hom.app_eq_appLE] at h
-      letI : IsNoetherianRing Γ(Y.left, U.1) := IsLocallyNoetherian.component_noetherian U
-      haveI : Module.Flat Γ(Y.left, U.1) Γ(X.left, f.left ⁻¹ᵁ U.1) :=
-        RingHom.flat_algebraMap_iff.mp (f.left.flat_appLE U.2 (U.2.preimage f.left) le_rfl)
-      haveI : Module.FinitePresentation Γ(Y.left, U.1) Γ(X.left, f.left ⁻¹ᵁ U.1) :=
+      letI : IsNoetherianRing Γ(Y.left, U.val) := IsLocallyNoetherian.component_noetherian U
+      haveI : Module.Flat Γ(Y.left, U.val) Γ(X.left, f.left ⁻¹ᵁ U.val) :=
+        RingHom.flat_algebraMap_iff.mp
+          (f.left.flat_appLE U.property (U.property.preimage f.left) le_rfl)
+      haveI : Module.FinitePresentation Γ(Y.left, U.val) Γ(X.left, f.left ⁻¹ᵁ U.val) :=
         Module.finitePresentation_of_finite _ _
-      haveI : Module.Projective Γ(Y.left, U.1) Γ(X.left, f.left ⁻¹ᵁ U.1) :=
+      haveI : Module.Projective Γ(Y.left, U.val) Γ(X.left, f.left ⁻¹ᵁ U.val) :=
         Module.Flat.projective_of_finitePresentation
-      T.app U.1 b = finiteProjectiveTrace Γ(Y.left, U.1) Γ(X.left, f.left ⁻¹ᵁ U.1)
-        (Algebra.lmul Γ(Y.left, U.1) Γ(X.left, f.left ⁻¹ᵁ U.1) b))
+      T.app U.val b = finiteProjectiveTrace Γ(Y.left, U.val) Γ(X.left, f.left ⁻¹ᵁ U.val)
+        (Algebra.lmul Γ(Y.left, U.val) Γ(X.left, f.left ⁻¹ᵁ U.val) b))
     (j : CompactificationOf (Over.mk f.left)) :
     upperShriekDualSection f T j =
       relativeTraceSection ((selfFiniteFactorization f).relativeDualizingModuleData j) := by
   let D := (selfFiniteFactorization f).relativeDualizingModuleData j
   refine TopCat.Sheaf.eq_of_locally_eq'
     (⟨D.sheaf.presheaf, D.sheaf.isSheaf⟩ : TopCat.Sheaf Ab (X.left : TopCat.{u}))
-    (fun U : Y.left.affineOpens => f.left ⁻¹ᵁ U.1) ⊤ (fun _ => homOfLE le_top) ?_ _ _
+    (fun U : Y.left.affineOpens => f.left ⁻¹ᵁ U.val) ⊤ (fun _ => homOfLE le_top) ?_ _ _
     fun U => ?_
   · intro x _
     have hx : f.left x ∈ (⨆ U : Y.left.affineOpens, (U : Y.left.Opens)) := by
@@ -164,38 +165,39 @@ theorem upperShriekDualSection_eq_relativeTraceSection (T : (Scheme.Modules.push
       trivial
     obtain ⟨U, hU⟩ := TopologicalSpace.Opens.mem_iSup.mp hx
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨U, hU⟩
-  let V : X.left.affineOpens := ⟨f.left ⁻¹ᵁ U.1, U.2.preimage f.left⟩
-  let : Algebra Γ(Y.left, U.1) Γ(X.left, V.1) := (f.left.appLE U.1 V.1 le_rfl).hom.toAlgebra
-  have : Module.Finite Γ(Y.left, U.1) Γ(X.left, V.1) := by
-    have h := f.left.finite_app U.1 U.2
+  let V : X.left.affineOpens := ⟨f.left ⁻¹ᵁ U.val, U.property.preimage f.left⟩
+  let : Algebra Γ(Y.left, U.val) Γ(X.left, V.val) := (f.left.appLE U.val V.val le_rfl).hom.toAlgebra
+  have : Module.Finite Γ(Y.left, U.val) Γ(X.left, V.val) := by
+    have h := f.left.finite_app U.val U.property
     rwa [Scheme.Hom.app_eq_appLE] at h
-  have : IsNoetherianRing Γ(Y.left, U.1) := IsLocallyNoetherian.component_noetherian U
-  have : IsNoetherianRing Γ(X.left, V.1) := IsLocallyNoetherian.component_noetherian V
-  have : Module.Flat Γ(Y.left, U.1) Γ(X.left, V.1) :=
-    RingHom.flat_algebraMap_iff.mp (f.left.flat_appLE U.2 V.2 le_rfl)
-  have : Algebra.QuasiFinite Γ(Y.left, U.1) Γ(X.left, V.1) :=
-    RingHom.quasiFinite_algebraMap.mp (LocallyQuasiFinite.quasiFinite_appLE U.2 V.2 le_rfl)
-  have : Module.FinitePresentation Γ(Y.left, U.1) Γ(X.left, V.1) :=
+  have : IsNoetherianRing Γ(Y.left, U.val) := IsLocallyNoetherian.component_noetherian U
+  have : IsNoetherianRing Γ(X.left, V.val) := IsLocallyNoetherian.component_noetherian V
+  have : Module.Flat Γ(Y.left, U.val) Γ(X.left, V.val) :=
+    RingHom.flat_algebraMap_iff.mp (f.left.flat_appLE U.property V.property le_rfl)
+  have : Algebra.QuasiFinite Γ(Y.left, U.val) Γ(X.left, V.val) :=
+    RingHom.quasiFinite_algebraMap.mp (LocallyQuasiFinite.quasiFinite_appLE U.property
+        V.property le_rfl)
+  have : Module.FinitePresentation Γ(Y.left, U.val) Γ(X.left, V.val) :=
     Module.finitePresentation_of_finite _ _
-  have : Module.Projective Γ(Y.left, U.1) Γ(X.left, V.1) :=
+  have : Module.Projective Γ(Y.left, U.val) Γ(X.left, V.val) :=
     Module.Flat.projective_of_finitePresentation
-  let SF := selfFactorization Γ(Y.left, U.1) Γ(X.left, V.1)
+  let SF := selfFactorization Γ(Y.left, U.val) Γ(X.left, V.val)
   refine (D.localEquiv U V le_rfl SF).injective ?_
   refine Eq.trans ?_ (localEquiv_relativeTraceSection D U V le_rfl SF).symm
   refine (congrArg (D.localEquiv U V le_rfl SF)
-    (upperShriekDualSection_restrict f T j U.1)).trans ?_
+    (upperShriekDualSection_restrict f T j U.val)).trans ?_
   refine (RelativeDualizingModuleData.ofFiniteTrace_localEquiv_selfFactorization _
     (finiteTrace (selfFiniteFactorization f)) (bijective_traceDual_finiteTrace _) _ U _).trans ?_
-  have hdual : traceDual f.left (finiteTrace (selfFiniteFactorization f)) U.1
+  have hdual : traceDual f.left (finiteTrace (selfFiniteFactorization f)) U.val
       ((finiteZeroTwisted (selfFiniteFactorization f)).presheaf.map
-        (homOfLE (le_top : f.left ⁻¹ᵁ U.1 ≤ ⊤)).op
+        (homOfLE (le_top : f.left ⁻¹ᵁ U.val ≤ ⊤)).op
         (Scheme.Modules.Hom.app (dualMorphism f T) ⊤ (FiniteTrace.unitOne ⊤))) =
-      (finiteProjectiveTrace Γ(Y.left, U.1) Γ(X.left, V.1)).comp
-        (Algebra.lmul Γ(Y.left, U.1) Γ(X.left, V.1)).toLinearMap :=
-    LinearMap.ext fun b => (traceDual_dualMorphism f T U.1 b).trans (hT U b)
+      (finiteProjectiveTrace Γ(Y.left, U.val) Γ(X.left, V.val)).comp
+        (Algebra.lmul Γ(Y.left, U.val) Γ(X.left, V.val)).toLinearMap :=
+    LinearMap.ext fun b => (traceDual_dualMorphism f T U.val b).trans (hT U b)
   rw [hdual]
   exact (isTraceElement_iff_eq_traceCandidate SF _).1
-    (isTraceElement_finiteFlatTraceElement Γ(Y.left, U.1) Γ(X.left, V.1))
+    (isTraceElement_finiteFlatTraceElement Γ(Y.left, U.val) Γ(X.left, V.val))
 
 /-- **Stacks Project, Tag 0BVI.** Let `f : X ⟶ Y` be a finite flat morphism of schemes separated
 and of finite type over a Noetherian scheme `S`, and `f^!` the upper shriek of Tag 0A9Y at any

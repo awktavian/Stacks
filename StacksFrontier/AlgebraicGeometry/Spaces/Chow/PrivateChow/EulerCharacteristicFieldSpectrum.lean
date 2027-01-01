@@ -23,6 +23,9 @@ through the structure morphism of the terminal chart `Spec k = Spec k`.
 * `AlgebraicGeometry.Space.twistedEulerMixedDifference_unit_baseObject`: `χ(Spec k, 𝒪) = 1`.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Stacks.Cohomology.SiteModules
@@ -30,8 +33,6 @@ open CategoryTheory CategoryTheory.Limits Opposite Stacks.Cohomology.SiteModules
 universe u w
 
 namespace AlgebraicGeometry.Space
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable (k : Type u) [Field k] (B : BigFppfSite.{u}) (hk : B.Contains (Spec (.of k)))
 
@@ -43,14 +44,14 @@ theorem bijective_baseRingHom_baseObject :
   let P : AlgebraicSpaces B (Spec (.of k)) hk :=
     ⟨yoneda.obj (baseObject k B hk),
       isAlgebraicSpace_yoneda B (Spec (.of k)) hk (baseObject k B hk)⟩
-  let V := etaleChartOfIso B (Spec (.of k)) hk (Iso.refl P.1)
-  have hV := isTerminalEtaleChartOfIso B (Spec (.of k)) hk (Iso.refl P.1)
+  let V := etaleChartOfIso B (Spec (.of k)) hk (Iso.refl P.obj)
+  have hV := isTerminalEtaleChartOfIso B (Spec (.of k)) hk (Iso.refl P.obj)
   have hev := bijective_globalSectionsChartEval_of_isTerminal B (Spec (.of k)) hk P hV
   have b1 : Function.Bijective (Scheme.ΓSpecIso (.of k)).inv :=
     ConcreteCategory.bijective_of_isIso _
   have b2 : Function.Bijective (Scheme.Γ.map
-      (B.inclusion.map ((SmallEtale.toOver B (Spec (.of k)) hk P.1).obj V).hom).op) :=
-    haveI : IsIso ((SmallEtale.toOver B (Spec (.of k)) hk P.1).obj V).hom :=
+      (B.inclusion.map ((SmallEtale.toOver B (Spec (.of k)) hk P.obj).obj V).hom).op) :=
+    haveI : IsIso ((SmallEtale.toOver B (Spec (.of k)) hk P.obj).obj V).hom :=
       inferInstanceAs (IsIso (𝟙 _))
     ConcreteCategory.bijective_of_isIso _
   exact (Function.Bijective.of_comp_iff' hev _).1 (b2.comp b1)
@@ -81,32 +82,34 @@ theorem twistedEulerMixedDifference_unit_baseObject
     (fun h => absurd (Finset.mem_univ _) h)]
   simp only [Finset.card_empty, Nat.sub_self, pow_zero, one_mul]
   rw [eulerCharacteristic_eq_finsum]
-  have := enoughInjectives_modules B (Spec (.of k)) hk P.1 P.2
-  set M := twistedModule B (Spec (.of k)) hk P.1 P.2 (SheafOfModules.unit
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B (Spec (.of k)) hk P.1 P.2).O))
+  have := enoughInjectives_modules B (Spec (.of k)) hk P.obj P.property
+  set M := twistedModule B (Spec (.of k)) hk P.obj P.property (SheafOfModules.unit
+    (Stacks.SheafOfModules.Tensor.ringSheaf
+        (smallEtaleRingedSite B (Spec (.of k)) hk P.obj P.property).O))
     L (fun j => if j ∈ (∅ : Finset (Fin 0)) then 1 else 0) with hM
-  have hfr : ∀ i, Module.finrank k (cohomologyOverBase.{u, w} k B hk P.1 P.2
-      (twistedModuleUlift.{u, w} B (Spec (.of k)) hk P.1 P.2 _ L
+  have hfr : ∀ i, Module.finrank k (cohomologyOverBase.{u, w} k B hk P.obj P.property
+      (twistedModuleUlift.{u, w} B (Spec (.of k)) hk P.obj P.property _ L
         (fun j => if j ∈ (∅ : Finset (Fin 0)) then 1 else 0)) i) =
-      Module.finrank k ((ModuleCat.restrictScalars (baseRingHom k B hk P.1 P.2)).obj
+      Module.finrank k ((ModuleCat.restrictScalars (baseRingHom k B hk P.obj P.property)).obj
         (((globalSectionsFunctor.{u + 1, u, u, u} (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B (Spec (.of k)) hk P.1 P.2).O)).rightDerived i).obj M)) :=
-    fun i => finrank_cohomologyOverBase_uliftForPresentation.{u, w} B k hk P.1 P.2 M i
+          (smallEtaleRingedSite B (Spec (.of k)) hk P.obj P.property).O)).rightDerived i).obj M)) :=
+    fun i => finrank_cohomologyOverBase_uliftForPresentation.{u, w} B k hk P.obj P.property M i
   rw [finsum_eq_single _ 0 ?_]
   · set R := Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B (Spec (.of k)) hk P.1 P.2).O with hR
-    have hTw : twistedModuleUlift.{u, w} B (Spec (.of k)) hk P.1 P.2 (SheafOfModules.unit R) L
+      (smallEtaleRingedSite B (Spec (.of k)) hk P.obj P.property).O with hR
+    have hTw : twistedModuleUlift.{u, w} B (Spec
+        (.of k)) hk P.obj P.property (SheafOfModules.unit R) L
         (fun j => if j ∈ (∅ : Finset (Fin 0)) then 1 else 0) =
         unitULift.{u + 1, u, u, max (u + 1) w} R := by
       unfold twistedModuleUlift twistedModule
       simp only [List.finRange_zero, List.foldl_nil]
       rfl
     rw [hTw]
-    let f := baseRingHom k B hk P.1 P.2
+    let f := baseRingHom k B hk P.obj P.property
     let e1 := cohomologyZeroUnitLinearEquiv.{u + 1, u, u, max (u + 1) w} R
     let N : ModuleCat.{u + 1} k :=
       (ModuleCat.restrictScalars f).obj (ModuleCat.of (GlobalSectionRing R) (GlobalSectionRing R))
-    let e2 : cohomologyOverBase.{u, w} k B hk P.1 P.2
+    let e2 : cohomologyOverBase.{u, w} k B hk P.obj P.property
         (unitULift.{u + 1, u, u, max (u + 1) w} R) 0 ≃ₗ[k] N :=
       { e1.toAddEquiv with map_smul' := fun a x => e1.map_smul (f a) x }
     let g : k →ₗ[k] N :=
@@ -120,14 +123,15 @@ theorem twistedEulerMixedDifference_unit_baseObject
     rw [hfr i]
     have hMq : M.IsQuasicoherentOnSite :=
       inferInstanceAs (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B (Spec (.of k)) hk P.1 P.2).O)).IsQuasicoherentOnSite
+        (smallEtaleRingedSite B (Spec (.of k)) hk P.obj P.property).O)).IsQuasicoherentOnSite
     have hz := isZero_rightDerived_globalSections_of_isAffineSpace B (Spec (.of k)) hk P
       (isAffineSpace_yoneda B (Spec (.of k)) hk (baseObject k B hk)
         (inferInstanceAs (IsAffine (Spec (.of k))))) M hMq i (Nat.pos_of_ne_zero hi)
     have hsub := ModuleCat.isZero_iff_subsingleton.1 hz
-    have : Subsingleton ((ModuleCat.restrictScalars (baseRingHom k B hk P.1 P.2)).obj
+    have : Subsingleton ((ModuleCat.restrictScalars (baseRingHom k B hk P.obj P.property)).obj
         (((globalSectionsFunctor.{u + 1, u, u, u} (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B (Spec (.of k)) hk P.1 P.2).O)).rightDerived i).obj M)) := hsub
+          (smallEtaleRingedSite B (Spec (.of k)) hk P.obj P.property).O)).rightDerived i).obj
+              M)) := hsub
     rw [Module.finrank_zero_of_subsingleton]
     simp
 

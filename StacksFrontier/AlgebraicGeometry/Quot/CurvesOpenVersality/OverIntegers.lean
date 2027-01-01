@@ -65,8 +65,13 @@ namespace CurvesVersality
 attribute [local instance] schemeCutoff_isClosedUnderIsomorphisms
 attribute [local instance] schemeCutoff_isClosedUnderPullbacks
 attribute [local instance] AlgebraicGeometry.BigFppfSite.hasPullbacks_schemes
+attribute [local instance high] hasPullback_presheaf_ProperFlatFamilies
+attribute [local instance] hasLimits_presheaf_ProperFlatFamilies
+  hasPullbacks_presheaf_ProperFlatFamilies
 
-private theorem properFlat_relativeDimensionLE_of_hom_over
+/-- The source of a morphism of finitely presented, flat and proper families has relative
+dimension at most one when its target does. -/
+theorem properFlat_relativeDimensionLE_of_hom_over
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : CartesianProperFlatSpaces B S hS} (f : X ⟶ Y)
     (hYdim : Space.HasRelativeDimensionLE 1 B S hS Y.obj.obj.hom) :
@@ -120,11 +125,11 @@ private theorem isVersalAt_properFlatCurve_of_curve
       (properFlatCurvesProjection B S hS) u₀ x hx) :
     Deformation.Artin.IsVersalAt U
       (cartesianProperFlatProjection B S hS ⋙ Over.post B.inclusion)
-      u₀ x.1 (by simpa [properFlatCurvesProjection] using hx) := by
+      u₀ x.obj (by simpa [properFlatCurvesProjection] using hx) := by
   let := Deformation.Artin.residueFieldAlgebra U u₀
   intro A C f hf y z hy hz i hi a ha
   have hyDim : Space.HasRelativeDimensionLE 1 B S hS y.obj.obj.hom :=
-    properFlat_relativeDimensionLE_of_hom_over B S hS a x.2
+    properFlat_relativeDimensionLE_of_hom_over B S hS a x.property
   let q := cartesianProperFlatProjection B S hS ⋙ Over.post B.inclusion
   have hybase : Nonempty (q.obj y).left := nonempty_left_of_eq_mk (R := A.carrier) hy
   have hzsub : Subsingleton (q.obj z).left := subsingleton_left_of_eq_mk (R := C.carrier) hz
@@ -385,7 +390,7 @@ private theorem isVersalAt_curve_of_properFlat
   apply AlgebraicGeometry.CurveFamily.Hom.ext
   · have hbase := congrArg (fun g : py ⟶ (curveToProperFlat B hZ).obj x =>
       g.hom.hom.right) hb
-    show (i.baseMap ≫ bc.baseMap) = a.baseMap
+    change (i.baseMap ≫ bc.baseMap) = a.baseMap
     have hbc : bc.baseMap = b.hom.hom.right := by
       cases properFlatAsCurve_curveToProperFlat_obj B hZ z
       cases properFlatAsCurve_curveToProperFlat_obj B hZ x
@@ -395,7 +400,7 @@ private theorem isVersalAt_curve_of_properFlat
     exact hbase
   · have htotal := congrArg (fun g : py ⟶ (curveToProperFlat B hZ).obj x =>
       g.hom.hom.left) hb
-    show (i.totalMap ≫ bc.totalMap) = a.totalMap
+    change (i.totalMap ≫ bc.totalMap) = a.totalMap
     have hbc : bc.totalMap = b.hom.hom.left := by
       cases properFlatAsCurve_curveToProperFlat_obj B hZ z
       cases properFlatAsCurve_curveToProperFlat_obj B hZ x
@@ -429,7 +434,7 @@ private theorem isVersalAt_properFlat_of_curve
   let ix := properFlatHomAsCurveHom B hZ hyDim hzDim i
   have hDimTarget : Space.HasRelativeDimensionLE 1 B integerBase hZ
       (((curveToProperFlat B hZ).obj x).obj.obj.hom) := by
-    show Space.HasRelativeDimensionLE 1 B integerBase hZ
+    change Space.HasRelativeDimensionLE 1 B integerBase hZ
       (curveToBase x)
     exact x.relativeDimensionLE
   let ax₀ := properFlatHomAsCurveHom B hZ hyDim hDimTarget a
@@ -551,10 +556,10 @@ private noncomputable def relocalizedYonedaRepresentableBy
       { toFun := fun g => ⟨⟨g.left ≫ T.hom, Over.homMk g.left rfl⟩, by
           change (g.left ≫ T.hom) ≫ c = W.hom
           simpa [Category.assoc] using g.w⟩
-        invFun := fun x => Over.homMk x.1.2.left (by
-          change x.1.2.left ≫ (T.hom ≫ c) = W.hom
+        invFun := fun x => Over.homMk x.val.2.left (by
+          change x.val.2.left ≫ (T.hom ≫ c) = W.hom
           rw [← Category.assoc]
-          exact (congrArg (fun t => t ≫ c) x.1.2.w).trans x.2)
+          exact (congrArg (fun t => t ≫ c) x.val.2.w).trans x.property)
         left_inv := fun g => by ext; rfl
         right_inv := by
           intro x
@@ -576,7 +581,7 @@ private noncomputable abbrev relocalizedChartBase
     {C : Type*} [Category.{u} C] {U V : C} (g : V ⟶ U)
     {F : (Over V)ᵒᵖ ⥤ Type u} {T : Over U}
     (f : yoneda.obj T ⟶ (OverShriek.relocalizePresheafFunctor g).obj F) : Over V :=
-  Over.mk (yonedaEquiv f).1.1
+  Over.mk (yonedaEquiv f).val.1
 
 private noncomputable def relocalizedChartIso
     {C : Type*} [Category.{u} C] {U V : C} (g : V ⟶ U)
@@ -584,16 +589,16 @@ private noncomputable def relocalizedChartIso
     (f : yoneda.obj T ⟶ (OverShriek.relocalizePresheafFunctor g).obj F) :
     (Over.map g).obj (relocalizedChartBase g f) ≅ T :=
   Over.isoMk (Iso.refl _) (by
-    change 𝟙 T.left ≫ T.hom = (yonedaEquiv f).1.1 ≫ g
+    change 𝟙 T.left ≫ T.hom = (yonedaEquiv f).val.1 ≫ g
     rw [Category.id_comp]
-    exact (yonedaEquiv f).2.symm)
+    exact (yonedaEquiv f).property.symm)
 
 private noncomputable def relocalizedChartMap
     {C : Type*} [Category.{u} C] {U V : C} (g : V ⟶ U)
     {F : (Over V)ᵒᵖ ⥤ Type u} {T : Over U}
     (f : yoneda.obj T ⟶ (OverShriek.relocalizePresheafFunctor g).obj F) :
     yoneda.obj (relocalizedChartBase g f) ⟶ F :=
-  yonedaEquiv.symm (yonedaEquiv f).1.2
+  yonedaEquiv.symm (yonedaEquiv f).val.2
 
 private theorem relocalizedChartMap_fac
     {C : Type*} [Category.{u} C] {U V : C} (g : V ⟶ U)
@@ -603,17 +608,17 @@ private theorem relocalizedChartMap_fac
       (relocalizedYonedaIso g (relocalizedChartBase g f)).hom ≫
         (OverShriek.relocalizePresheafFunctor g).map (relocalizedChartMap g f) = f := by
   apply yonedaEquiv.injective
-  show ((OverShriek.relocalizePresheafFunctor g).map
+  change ((OverShriek.relocalizePresheafFunctor g).map
     (relocalizedChartMap g f)).app (Opposite.op T)
       ((relocalizedYonedaIso g (relocalizedChartBase g f)).hom.app (Opposite.op T)
         (𝟙 T ≫ (relocalizedChartIso g f).inv)) = yonedaEquiv f
   rw [Category.id_comp]
   apply Subtype.ext
-  show (⟨_, F.map (Over.homMk (𝟙 T.left) rfl :
-      Over.mk ((𝟙 T.left) ≫ (yonedaEquiv f).1.1) ⟶
-        relocalizedChartBase g f).op (yonedaEquiv f).1.2⟩ :
-      Σ a, F.obj (Opposite.op (Over.mk a))) = (yonedaEquiv f).1
-  exact OverShriek.sigmaMk_eq_self F (yonedaEquiv f).1.2 _ rfl
+  change (⟨_, F.map (Over.homMk (𝟙 T.left) rfl :
+      Over.mk ((𝟙 T.left) ≫ (yonedaEquiv f).val.1) ⟶
+        relocalizedChartBase g f).op (yonedaEquiv f).val.2⟩ :
+      Σ a, F.obj (Opposite.op (Over.mk a))) = (yonedaEquiv f).val
+  exact OverShriek.sigmaMk_eq_self F (yonedaEquiv f).val.2 _ rfl
 
 private theorem relocalizedYonedaIso_naturality
     {C : Type*} [Category.{u} C] {U V : C} (c : V ⟶ U)
@@ -659,7 +664,7 @@ private theorem schemeSpaceOverLargerBaseIso_naturality
         ((smallerBaseEquivalenceData
           B S S' hS hS' g).1.functor.map (schemeSpaceMap_ f)).hom.left := by
   let d := smallerBaseEquivalenceData B S S' hS hS' g
-  show yoneda.map ((Over.map g).map f) ≫
+  change yoneda.map ((Over.map g).map f) ≫
       ((relocalizedYonedaIso g T').hom ≫ d.2.inv.app (schemeSpace_ T')) =
     ((relocalizedYonedaIso g T).hom ≫ d.2.inv.app (schemeSpace_ T)) ≫ _
   rw [← Category.assoc, relocalizedYonedaIso_naturality, Category.assoc,
@@ -692,7 +697,7 @@ private theorem schemeSpaceOverLargerBaseMap_left
   have hn := schemeSpaceOverLargerBaseIso_naturality B S S' hS hS' g f
   change yoneda.map ((Over.map g).map f) ≫ j.hom.hom.left =
     i.hom.hom.left ≫ (e.functor.map (schemeSpaceMap_ f)).hom.left at hn
-  show (i.hom.hom.left ≫
+  change (i.hom.hom.left ≫
     (e.functor.map (schemeSpaceMap_ f)).hom.left) ≫
       j.inv.hom.left = yoneda.map ((Over.map g).map f)
   have hj := congrArg (fun k => k.hom.left) j.hom_inv_id

@@ -187,6 +187,14 @@ def smallAbelianInverseImageULiftIso :
 
 section BigUniverse
 
+/- The coefficients of this section sit at `u + 1`, above the universe of the small model and of
+the spaces, where Mathlib's plus construction does not reach: sheafification and local
+bijectivity there are `Stacks.SheafOfModules.coefficientSheafification` and
+`Stacks.SheafOfModules.coefficientLocallyBijective`, installed as local instances in this section
+only (the rest of the file works at the universe `u`, where Mathlib's instances apply). -/
+attribute [local instance high] Stacks.SheafOfModules.coefficientSheafification
+  Stacks.SheafOfModules.coefficientLocallyBijective
+
 /-- Abelian sheaves on the space, with values in the universe above that of the space, have
 enough injectives. -/
 instance enoughInjectives_sheafOpens_succ :
@@ -200,14 +208,25 @@ instance enoughInjectives_qcSliceSheaf_succ :
   enoughInjectives_qcSliceSheaf.{u, w, 0} S X
 
 /-- Abelian presheaves on the space, with values in the universe above that of the space, can be
-sheafified. -/
-instance hasSheafify_opens_succ :
+sheafified.
+
+Not an instance: instance search takes sheafification from Mathlib's plus construction
+(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover`)
+where it applies, and it does not reach this coefficient universe here: above the universe of the
+site it needs the forgetful functor of `AddCommGrpCat` to preserve filtered colimits of a smaller
+size, which Mathlib does not provide. Use this theorem explicitly, with its universes written. -/
+theorem hasSheafify_opens_succ :
     HasSheafify (Opens.grothendieckTopology X.obj.obj) AddCommGrpCat.{u + 1} :=
   LocallyQuasiCompactZariskiSituation.hasSheafify_opens.{u, w, 0} S X
 
 /-- Abelian presheaves on `LC_qc/X`, with values in the universe above that of the spaces, can be
-sheafified. -/
-instance hasSheafify_qcTopology_over_succ :
+sheafified.
+
+Not an instance: instance search finds this through Mathlib's plus construction
+(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover` and
+the generic `WEqualsLocallyBijective` instance), so that the abelian structures built on it have one
+elaborated form; use it by name only where a term is wanted. -/
+theorem hasSheafify_qcTopology_over_succ :
     HasSheafify (S.qcSite.grothendieckTopology.over X) AddCommGrpCat.{u + 1} :=
   hasSheafify_qcTopology_over_abelian.{u, w, 0} S X
 
@@ -276,7 +295,7 @@ def smallAbelianInverseImageIsoLarge :
 terminal. -/
 def isTerminal_post_opensToSlice_top :
     IsTerminal ((Over.post (X := X) S.qcSite.smallEquivalence.functor).obj
-      ((S.opensToSlice X).1.obj ⊤)) :=
+      ((S.opensToSlice X).val.obj ⊤)) :=
   (opensToSlice_top_isTerminal S X).isTerminalObj _
 
 /-- Global sections on the localized small model are the sections of `LC_qc/X` over `⊤/X`, read
@@ -289,7 +308,7 @@ def smallGlobalSectionsIso :
     (NatIso.ofComponents (fun _ => Iso.refl _) (fun _ => rfl) :
       (sheafSections (S.qcSite.smallOverTopology X) AddCommGrpCat.{u + 1}).obj
           (op ((Over.post (X := X) S.qcSite.smallEquivalence.functor).obj
-            ((S.opensToSlice X).1.obj ⊤))) ≅
+            ((S.opensToSlice X).val.obj ⊤))) ≅
         (Over.post (X := X) S.qcSite.smallEquivalence.functor).sheafPushforwardContinuous
           AddCommGrpCat.{u + 1} (S.qcSite.grothendieckTopology.over X)
           (S.qcSite.smallOverTopology X) ⋙ qcGlobalSections.{u, w, 0} S X) ≪≫
@@ -331,8 +350,13 @@ attribute [local instance] enoughInjectives_sheafOpens_succ enoughInjectives_qcS
   isGrothendieckAbelian_sheafOpens_succ
 
 /-- Abelian presheaves on the space, with values in the universe of the space, can be
-sheafified. -/
-instance hasSheafify_opens_self :
+sheafified.
+
+Not an instance: instance search finds this through Mathlib's plus construction
+(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover` and
+the generic `WEqualsLocallyBijective` instance), so that the abelian structures built on it have one
+elaborated form; use it by name only where a term is wanted. -/
+theorem hasSheafify_opens_self :
     HasSheafify (Opens.grothendieckTopology X.obj.obj) AddCommGrpCat.{u} :=
   (Stacks.Topology.hasSheafify_opens X.obj.obj :
     HasSheafify (Opens.grothendieckTopology X.obj.obj) AddCommGrpCat.{u})
@@ -347,20 +371,30 @@ instance additive_sheafSections_top :
 objects. -/
 instance preservesInjectiveObjects_uliftSheafFunctor_smallOver :
     (uliftSheafFunctor.{u + 1, u} (S.qcSite.smallOverTopology X)).PreservesInjectiveObjects :=
+  haveI := Stacks.SheafOfModules.coefficientSheafification.{u, u, u + 1}
+    (S.qcSite.smallOverTopology X)
+  haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, u, u + 1}
+    (S.qcSite.smallOverTopology X)
   preservesInjectiveObjects_uliftSheafFunctor_of_hasSeparator.{u + 1, u + 1, u} _
 
 /-- Lifting the universe of abelian sheaves on the space preserves injective objects. -/
 instance preservesInjectiveObjects_uliftSheafFunctor_opens :
     (uliftSheafFunctor.{u + 1, u}
       (Opens.grothendieckTopology X.obj.obj)).PreservesInjectiveObjects :=
+  haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, u, u + 1}
+    (Opens.grothendieckTopology X.obj.obj)
   preservesInjectiveObjects_uliftSheafFunctor_of_hasSeparator.{u + 1, u + 1, u} _
 
 /-- Global sections on the localized small model commute with lifting the universe. -/
 def smallGlobalSectionsULiftIso :
+    haveI := Stacks.SheafOfModules.coefficientSheafification.{u, u, u + 1}
+      (S.qcSite.smallOverTopology X)
     Sheaf.Γ (S.qcSite.smallOverTopology X) AddCommGrpCat.{u} ⋙
         AddCommGrpCat.uliftFunctor.{u + 1, u} ≅
       uliftSheafFunctor.{u + 1, u} (S.qcSite.smallOverTopology X) ⋙
         Sheaf.Γ (S.qcSite.smallOverTopology X) AddCommGrpCat.{u + 1} :=
+  haveI := Stacks.SheafOfModules.coefficientSheafification.{u, u, u + 1}
+    (S.qcSite.smallOverTopology X)
   Functor.isoWhiskerRight (Sheaf.ΓNatIsoSheafSections _ _ Over.mkIdTerminal) _ ≪≫
     sheafSectionsULiftIso _ _ ≪≫
     Functor.isoWhiskerLeft _ (Sheaf.ΓNatIsoSheafSections _ _ Over.mkIdTerminal).symm
@@ -378,6 +412,12 @@ def smallQcCohomologyComparisonIso (n : ℕ) :
         (Sheaf.Γ (S.qcSite.smallOverTopology X) AddCommGrpCat.{u}).rightDerived n ≅
       ((sheafSections (Opens.grothendieckTopology X.obj.obj) AddCommGrpCat.{u}).obj
         (op ⊤)).rightDerived n :=
+  haveI := Stacks.SheafOfModules.coefficientSheafification.{u, u, u + 1}
+    (S.qcSite.smallOverTopology X)
+  haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, u, u + 1}
+    (S.qcSite.smallOverTopology X)
+  haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, u, u + 1}
+    (Opens.grothendieckTopology X.obj.obj)
   rightDerivedCompIsoOfULift.{u + 1, u}
     (uliftSheafFunctor.{u + 1, u} (Opens.grothendieckTopology X.obj.obj))
     (uliftSheafFunctor.{u + 1, u} (S.qcSite.smallOverTopology X))

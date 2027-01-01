@@ -195,14 +195,14 @@ def PrestableFibreReading : Prop :=
 def OpenAmpleLocus : Prop :=
   ∀ ⦃X Y : AlgebraicSpaces B integerBase hZ⦄ {f : X ⟶ Y},
     Space.IsProper B integerBase hZ f.hom →
-    ∀ {L : Space.Modules.{u, u} B integerBase hZ X.1 X.2},
-      Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B integerBase hZ X.1)
+    ∀ {L : Space.Modules.{u, u} B integerBase hZ X.obj X.property},
+      Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B integerBase hZ X.obj)
         ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (Space.smallEtaleRingedSite B integerBase hZ X.1 X.2).O)).property L →
-      ∃ W : Subfunctor Y.1, Space.IsOpenSubspace B integerBase hZ W ∧
+          (Space.smallEtaleRingedSite B integerBase hZ X.obj X.property).O)).property L →
+      ∃ W : Subfunctor Y.obj, Space.IsOpenSubspace B integerBase hZ W ∧
         ∀ ⦃X' Y' : AlgebraicSpaces B integerBase hZ⦄ (g : Y' ⟶ Y) (p : X' ⟶ X) (f' : X' ⟶ Y'),
           IsPullback p f' f g →
-            ((∃ l : Y'.1 ⟶ W.toFunctor, l ≫ W.ι = g.hom) ↔
+            ((∃ l : Y'.obj ⟶ W.toFunctor, l ≫ W.ι = g.hom) ↔
               Space.IsRelativelyAmple B integerBase hZ f'
                 ((Space.modulePullback B integerBase hZ p).obj L))
 
@@ -216,9 +216,10 @@ curves which restricts on every fibre to the dualizing sheaf. On a presentation 
 the dualizing sheaf `ω_V` is invertible and ample. -/
 theorem isRelativelyAmple_fibre_iff {X : CurveFamily B hZ}
     {ω : Space.Modules.{u, u} B integerBase hZ X.total.obj X.total.property}
-    (hωinv : Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B integerBase hZ X.total.1)
+    (hωinv : Stacks.SheafOfModules.IsInvertible
+        (Space.structurePresheaf B integerBase hZ X.total.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (Space.smallEtaleRingedSite B integerBase hZ X.total.1 X.total.2).O)).property ω)
+        (Space.smallEtaleRingedSite B integerBase hZ X.total.obj X.total.property).O)).property ω)
     (hω : IsDualizingOnFibres B hZ X ω)
     {s : (BigFppfOver.toScheme B integerBase hZ).obj X.base} {V : BigFppfOver B integerBase hZ}
     {v : V ⟶ residuePoint B hZ X s} {q : yoneda.obj V ⟶ X.total.obj}
@@ -258,10 +259,10 @@ theorem isRelativelyAmple_fibre_iff {X : CurveFamily B hZ}
     exact ⟨this, (Stacks.AmpleBridge.isAmple_iff_isAmple _ _).mp hst⟩
   · rintro ⟨hinv, hamp⟩
     have hL'inv : Stacks.SheafOfModules.IsInvertible
-        (Space.structurePresheaf B integerBase hZ (schemeSpace V).1)
+        (Space.structurePresheaf B integerBase hZ (schemeSpace V).obj)
         ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (Space.smallEtaleRingedSite B integerBase hZ (schemeSpace V).1
-            (schemeSpace V).2).O)).property L' :=
+          (Space.smallEtaleRingedSite B integerBase hZ (schemeSpace V).obj
+            (schemeSpace V).property).O)).property L' :=
       Stacks.SheafOfModules.isInvertible_pullbackModules_obj
         (f := Space.smallEtaleRingedToposModulesHom B integerBase hZ
           (ObjectProperty.homMk q : schemeSpace V ⟶ X.total)) (L := ω) (hL := hωinv)
@@ -304,9 +305,10 @@ theorem hasNoRationalTailNoRationalBridge_iff_exists_isRelativelyAmple_of
     (X : CurveFamily B hZ) (hX : IsPrestableCurveFamily B hZ X) (g : ℕ)
     (hgen : X.HasFibreGenus B hZ g) (hg : 2 ≤ g)
     (ω : Space.Modules.{u, u} B integerBase hZ X.total.obj X.total.property)
-    (hωinv : Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B integerBase hZ X.total.1)
+    (hωinv : Stacks.SheafOfModules.IsInvertible
+        (Space.structurePresheaf B integerBase hZ X.total.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (Space.smallEtaleRingedSite B integerBase hZ X.total.1 X.total.2).O)).property ω)
+        (Space.smallEtaleRingedSite B integerBase hZ X.total.obj X.total.property).O)).property ω)
     (hω : X.IsDualizingOnFibres B hZ ω)
     (s : (BigFppfOver.toScheme B integerBase hZ).obj X.base) :
     (∃ (V : BigFppfOver B integerBase hZ) (v : V ⟶ X.residuePoint B hZ s)
@@ -329,7 +331,7 @@ theorem hasNoRationalTailNoRationalBridge_iff_exists_isRelativelyAmple_of
       (HasNoRationalTailNoRationalBridge
           (((BigFppfOver.toScheme B integerBase hZ).obj X.base).residueField s)
           (X.fibreMap B hZ s v) ↔
-        ∃ l : (schemeSpace K).1 ⟶ W.toFunctor, l ≫ W.ι = (schemeSpaceMap r).hom) := by
+        ∃ l : (schemeSpace K).obj ⟶ W.toFunctor, l ≫ W.ι = (schemeSpaceMap r).hom) := by
     intro V v q h
     have := h.isProper
     let : ((BigFppfOver.toScheme B integerBase hZ).obj V).Over
@@ -359,7 +361,7 @@ theorem hasNoRationalTailNoRationalBridge_iff_exists_isRelativelyAmple_of
         hdim hnod hgV)
     exact and_congr_right fun _ => ⟨fun hb => hb inferInstance, fun hb _ => hb⟩
   have hmem : ∀ {T : BigFppfOver B integerBase hZ} (x : T ⟶ X.base),
-      (∃ l : (schemeSpace T).1 ⟶ W.toFunctor, l ≫ W.ι = (schemeSpaceMap x).hom) ↔
+      (∃ l : (schemeSpace T).obj ⟶ W.toFunctor, l ≫ W.ι = (schemeSpaceMap x).hom) ↔
         ∀ y, ((BigFppfOver.toScheme B integerBase hZ).map x) y ∈
           Space.opensOfOpenSubspace B integerBase hZ X.base W hW := by
     intro T x
@@ -391,7 +393,7 @@ theorem hasNoRationalTailNoRationalBridge_iff_exists_isRelativelyAmple_of
     have hsW : s ∈ Space.opensOfOpenSubspace B integerBase hZ X.base W hW := by
       have := hUW ⟨s, hsU⟩
       rwa [Space.toScheme_map_openSubHom] at this
-    have hrW : ∃ l : (schemeSpace K).1 ⟶ W.toFunctor, l ≫ W.ι = (schemeSpaceMap r).hom :=
+    have hrW : ∃ l : (schemeSpace K).obj ⟶ W.toFunctor, l ≫ W.ι = (schemeSpaceMap r).hom :=
       (hmem r).2 fun y => (hr y).symm ▸ hsW
     have sq₀ := AlgebraicSpaces.isPullback_fiberProduct B integerBase hZ X.toBase
       (schemeSpaceMap r)

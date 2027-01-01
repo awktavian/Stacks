@@ -64,8 +64,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 finite type whose pullback along a morphism of algebraic spaces surjective on points vanishes is
 zero: the support of the pullback is the inverse image of the support (Stacks 07TZ, part (3)). -/
 theorem isZero_of_isZero_modulePullback {X' X : AlgebraicSpaces B S hS} (g : X' ⟶ X)
-    (hg : Function.Surjective (pointsMap B S hS X'.1 g.hom))
-    (F : Modules.{u, u} B S hS X.1 X.2) (hqc : F.IsQuasicoherentOnSite)
+    (hg : Function.Surjective (pointsMap B S hS X'.obj g.hom))
+    (F : Modules.{u, u} B S hS X.obj X.property) (hqc : F.IsQuasicoherentOnSite)
     (hft : SheafOfModules.IsFiniteTypeOnSite F)
     (h : IsZero ((modulePullback B S hS g).obj F)) : IsZero F := by
   refine (supportOfSheaf_eq_empty_iff_isZero B S hS X F).1 ?_
@@ -84,10 +84,10 @@ is surjective with locally nilpotent kernel: it is the base change of `Spec Aₙ
 theorem surjective_pointsMap_transitionSpace (n : ℕ)
     (hs : Function.Surjective (F.map (homOfLE (Nat.le_succ n)).op).hom)
     (hn : (RingHom.ker (F.map (homOfLE (Nat.le_succ n)).op).hom).LocallyNilpotent) :
-    Function.Surjective (pointsMap B' (limitBase F) hS' (spaceAt F B' hS' hSn X n).1
+    Function.Surjective (pointsMap B' (limitBase F) hS' (spaceAt F B' hS' hSn X n).obj
       (transitionSpace F B' hS' hSn X n).hom) := by
   have hbase : Function.Surjective (pointsMap B' (limitBase F) hS'
-      (schemeSpace (baseObjectAt F B' hS' hSn n)).1 (baseSpaceTransition F B' hS' hSn n).hom) :=
+      (schemeSpace (baseObjectAt F B' hS' hSn n)).obj (baseSpaceTransition F B' hS' hSn n).hom) :=
     (surjective_iff_surjective_pointsMap B' (limitBase F) hS' _
       (isAlgebraicSpace_yoneda B' (limitBase F) hS' _) _ _).1
       ((presheaf_yoneda_map_iff B' (limitBase F) hS' inferInstance

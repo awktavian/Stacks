@@ -44,6 +44,10 @@ followed by `a`.
 * [Stacks Project, Tag 08CR](https://stacks.math.columbia.edu/tag/08CR)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits TopologicalSpace StrictlyPerfect
@@ -84,7 +88,7 @@ theorem nestedOpenOfLE_sup_nestedOpenOfLE_eq_top (W V : X.Opens) :
   apply Opens.ext
   apply Set.eq_univ_of_forall
   intro z
-  have hz := z.2
+  have hz := z.property
   simp only [Opens.coe_sup, Set.mem_union] at hz ⊢
   exact hz
 
@@ -115,7 +119,7 @@ theorem cohomologySupportedOn_derivedPullback_homOfLE {U' U : X.Opens} (h : U' �
       (Subtype.val ⁻¹' T) ((derivedRestrict (X.homOfLE h).toLRSHom.toShHom).obj A) := by
   refine cohomologySupportedOn_derivedPullback_of_preimage_iff
     (X.homOfLE h).toLRSHom.toShHom A hAT fun z => ?_
-  show Subtype.val ((X.homOfLE h).toLRSHom.toShHom.hom.base z) ∈ T ↔ Subtype.val z ∈ T
+  change Subtype.val ((X.homOfLE h).toLRSHom.toShHom.hom.base z) ∈ T ↔ Subtype.val z ∈ T
   rw [show Subtype.val ((X.homOfLE h).toLRSHom.toShHom.hom.base z) = Subtype.val z from
     congrArg (fun φ : X.toRingedSpace.restrict U'.isOpenEmbedding ⟶ X.toRingedSpace =>
       φ.hom.base z) (Stacks.NestedRestrictionOfLE.homOfLE_toShHom_comp_ofRestrict X h)]
@@ -137,7 +141,7 @@ theorem cohomologySupportedOn_derivedPullback_restrictNested {U W : X.Opens} (hU
       ((derivedPullback (restrictNestedIsoRestrict U W hUW).hom).obj A) := by
   refine cohomologySupportedOn_derivedPullback_of_preimage_iff
     (restrictNestedIsoRestrict U W hUW).hom A hAT fun z => ?_
-  show Subtype.val ((restrictNestedIsoRestrict U W hUW).hom.hom.base z) ∈ T ↔
+  change Subtype.val ((restrictNestedIsoRestrict U W hUW).hom.hom.base z) ∈ T ↔
     Subtype.val (Subtype.val z) ∈ T
   rw [restrictNestedIsoRestrict_base_val]
 
@@ -325,7 +329,7 @@ theorem exists_isPerfect_supported_hom_biprod_shift_of_sup_eq_top (U V : X.Opens
         (Subtype.val ⁻¹' T) F)
     (class_back_of_restrictNested X (U ⊓ V) V inf_le_right T)
     (affine_hyp_of_isAffine V.toScheme (Subtype.val ⁻¹' T)
-      (hT.preimage continuous_subtype_val) hTV (nestedOpenOfLE (U ⊓ V) V)
+      (hT.preimage continuous_subtypeVal) hTV (nestedOpenOfLE (U ⊓ V) V)
       (Stacks.NestedRestrictionOfLE.isCompact_nestedOpenOfLE (U ⊓ V) V inf_le_right hUVc)
       ((derivedRestrict (openInclusion X V)).obj E)
       (fun i => Stacks.Duality.isQuasicoherent_homology_derivedPullback_anyModel V.ι E hE i))

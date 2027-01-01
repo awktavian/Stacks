@@ -141,7 +141,7 @@ theorem commute_of_mem_traceRadical (hss : sSup {W : LieSubmodule K g V | IsAtom
   rintro _ ⟨W, hW, rfl⟩ w hw
   obtain ⟨c, hc⟩ := exists_forall_eq_smul_of_mem_traceRadical g hW a
   have hyw : y w ∈ W := W.lie_mem (x := ⟨y, hy⟩) hw
-  rw [LinearMap.mem_ker, LinearMap.sub_apply, Module.End.mul_apply, Module.End.mul_apply,
+  rw [LinearMap.mem_ker, LinearMap.sub_apply, mul_apply_eq_comp, mul_apply_eq_comp,
     hc _ hyw, hc _ hw, map_smul, sub_self]
 
 /-- A nilpotent element of the radical of the trace form is zero, when `V` is semisimple. -/
@@ -163,7 +163,7 @@ theorem eq_zero_of_mem_traceRadical_of_isNilpotent
     induction j with
     | zero => simp
     | succ j ih =>
-      rw [pow_succ', Module.End.mul_apply, ih, map_smul, hc _ hw₀, smul_smul, ← pow_succ]
+      rw [pow_succ', mul_apply_eq_comp, ih, map_smul, hc _ hw₀, smul_smul, ← pow_succ]
   have hc0 : c = 0 := by
     have := hpow k
     rw [hk, LinearMap.zero_apply, eq_comm, smul_eq_zero] at this
@@ -233,10 +233,10 @@ theorem exists_mem_centralizer_sub_mem_of_mem_normalizer
     rw [sub_mul, map_sub, this, sub_self]
   have hz₀g : ∀ y ∈ g, ⁅(z₀ : Module.End K V), y⁆ = 0 := fun y hy => by
     rw [LieRing.of_associative_ring_bracket, sub_eq_zero]
-    exact ((Subalgebra.mem_centralizer_iff K).mp z₀.2 y hy).symm
+    exact ((Subalgebra.mem_centralizer_iff K).mp z₀.property y hy).symm
   have hbnorm : ∀ y ∈ g, ⁅b, y⁆ ∈ g := fun y hy => by
     rw [sub_lie, sub_lie, hz₀g y hy, sub_zero]
-    exact g.sub_mem (hn y hy) (g.lie_mem a.2 hy)
+    exact g.sub_mem (hn y hy) (g.lie_mem a.property hy)
   have hbZ : b ∈ Z := by
     refine (Subalgebra.mem_centralizer_iff K).mpr fun x hx => ?_
     have hcR : (⟨⁅b, x⁆, hbnorm x hx⟩ : g) ∈ R := by
@@ -244,7 +244,7 @@ theorem exists_mem_centralizer_sub_mem_of_mem_normalizer
       change LinearMap.trace K V ((y : Module.End K V) * (b * x - x * b)) = 0
       rw [LinearMap.trace_mul_comm, sub_mul, map_sub, mul_assoc, mul_assoc,
         LinearMap.trace_mul_comm K x, mul_assoc, ← map_sub, ← mul_sub]
-      exact hbperp ⟨⁅x, (y : Module.End K V)⁆, g.lie_mem hx y.2⟩
+      exact hbperp ⟨⁅x, (y : Module.End K V)⁆, g.lie_mem hx y.property⟩
     set c : R := ⟨_, hcR⟩
     have hcx : Commute (ιR c) x := commute_of_mem_traceRadical hss c hx
     have hc : ιR c = b * x - x * b := rfl
@@ -257,11 +257,11 @@ theorem exists_mem_centralizer_sub_mem_of_mem_normalizer
     have h0 : ιR c = 0 := eq_zero_of_mem_traceRadical_of_isNilpotent hss c hnil
     rw [hc, sub_eq_zero] at h0
     exact h0.symm
-  refine ⟨z₀ + b, Z.add_mem z₀.2 hbZ, ?_⟩
+  refine ⟨z₀ + b, Z.add_mem z₀.property hbZ, ?_⟩
   have : n - ((z₀ : Module.End K V) + b) = a := by
     simp only [b]
     abel
   rw [this]
-  exact a.2
+  exact a.property
 
 end Stacks.EtaleCohomology

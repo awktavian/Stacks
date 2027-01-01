@@ -74,10 +74,10 @@ universe u w
 namespace AlgebraicGeometry.Space.CoherentSituation
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (D : CoherentSituation B S hS)
-  (L : Modules.{u, u} B S hS D.X.1 D.X.2)
-  [Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.1)
+  (L : Modules.{u, u} B S hS D.X.obj D.X.property)
+  [Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.obj)
     ((Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS D.X.1 D.X.2).O)).property L]
+      (smallEtaleRingedSite B S hS D.X.obj D.X.property).O)).property L]
   (P : ℤ → ℤ)
 
 /-- **The substack `Coh^{P, L}_{X/B}` of coherent sheaves with Hilbert polynomial `P`** with
@@ -156,7 +156,7 @@ closed, pairwise disjoint, cover `T`, and the locus of `P` cuts out `Coh^P_{X/B}
 theorem hilbertPolynomialLocus_decomposition (A : CoherentObject D) :
     (∀ P : ℤ → ℤ, IsClopen (A.hilbertPolynomialLocus L P)) ∧
       (⋃ P : {P : ℤ → ℤ // ∃ p : Polynomial ℚ, ∀ m : ℤ, p.eval (m : ℚ) = (P m : ℚ)},
-        A.hilbertPolynomialLocus L P.1) = Set.univ ∧
+        A.hilbertPolynomialLocus L P.val) = Set.univ ∧
       Pairwise (fun P Q : ℤ → ℤ =>
         Disjoint (A.hilbertPolynomialLocus L P) (A.hilbertPolynomialLocus L Q)) ∧
       ∀ (P : ℤ → ℤ) (A' : CoherentObject D) (φ : CoherentHom A' A),

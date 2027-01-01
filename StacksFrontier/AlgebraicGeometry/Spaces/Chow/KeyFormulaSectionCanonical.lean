@@ -147,7 +147,7 @@ theorem canonicalFirstChernCapCanonical_canonicalDivisorCycleAt
       fun i => (Zf i).toIntegralClosedSubspace D.site D.base D.base_mem :=
     (PrimeDivisor.injective_toIntegralClosedSubspace D.site D.base D.base_mem).comp hinj
   have hcover : ∀ W : IntegralClosedSubspace D.site D.base D.base_mem X,
-      (canonicalDivisorCycleAt D sX hX hint L hL s hs hn).1 W ≠ 0 →
+      (canonicalDivisorCycleAt D sX hX hint L hL s hs hn).val W ≠ 0 →
         ∃ i, (Zf i).toIntegralClosedSubspace D.site D.base D.base_mem = W := by
     intro W hW
     by_contra h
@@ -159,7 +159,7 @@ theorem canonicalFirstChernCapCanonical_canonicalDivisorCycleAt
     ← sub_eq_zero, ← map_sub, ← cycleFamilySum_sub]
   refine chowClassCanonical_cycleFamilySum_eq_zero.{v} D sX hX k
     (fun i => (Zf i).toIntegralClosedSubspace D.site D.base D.base_mem) hfin _ hdim fun i => ?_
-  have hα : (canonicalDivisorCycleAt D sX hX hint L hL s hs hn).1
+  have hα : (canonicalDivisorCycleAt D sX hX hint L hL s hs hn).val
       ((Zf i).toIntegralClosedSubspace D.site D.base D.base_mem) =
       (Zf i).ord D.site D.base D.base_mem hX.1 (isDecentSpace_of_isGood D sX hX)
         (f i : (Zf i).genericTotalFractionRing D.site D.base D.base_mem hX.1

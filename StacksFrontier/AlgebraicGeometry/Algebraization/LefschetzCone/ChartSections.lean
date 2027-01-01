@@ -65,6 +65,7 @@ abbrev restrictedTilde (M : GradedModuleCat.{u, u, u} (grading L)) : X.Modules :
 abbrev restrictedTildeFunctor : GradedModuleCat.{u, u, u} (grading L) ⥤ X.Modules :=
   associatedSchemeFunctor L ⋙ Scheme.Modules.restrictFunctor (projHomOfIsAmple L hL)
 
+omit [IsOpenImmersion (projHomOfIsAmple L hL)] in
 include hL in
 /-- **The chart ring map is injective** when the canonical morphism is an isomorphism: it is the
 ring map of the isomorphism on the sections over `D₊(a)`, preceded by the bijection
@@ -102,24 +103,24 @@ abbrev goodChartOf [IsIso (projHomOfIsAmple L hL)] {d : ℕ} (a : powSections L 
 
 /-- **The sections of `f^* M̃` over a chart `X_a` are `M₍a₎`.** -/
 def chartSections (M : GradedModuleCat.{u, u, u} (grading L)) (c : GoodChart L hL) :
-    Γ(restrictedTilde L hL M, nvOpen L c.1.val) ≃+
+    Γ(restrictedTilde L hL M, nvOpen L c.val.val) ≃+
       GradedModuleDegreeZeroLocalization (grading L) M.grade
-        (DirectSum.of (powSections L) c.1.deg c.1.val) :=
+        (DirectSum.of (powSections L) c.val.deg c.val.val) :=
   (ProjectiveSpectrum.Proj.imageSectionsIso (projHomOfIsAmple L hL)
-      ((associatedSchemeFunctor L).obj M) (nvOpen L c.1.val) _
+      ((associatedSchemeFunctor L).obj M) (nvOpen L c.val.val) _
       (image_nvOpen L hL c)).addCommGroupIsoToAddEquiv.trans
     (ProjectiveSpectrum.Proj.associatedModuleSheafStandardOpenEquiv (grading L) M.grade
-      (Stacks.ExternalGrading.of_mem_summand c.1.deg c.1.val) c.1.deg_pos).toAddEquiv
+      (Stacks.ExternalGrading.of_mem_summand c.val.deg c.val.val) c.val.deg_pos).toAddEquiv
 
 /-- `chartSections` sends a section over `X_a` to the image, under the identification of sections
 of `M̃` over `D₊(a)` with `M₍a₎`, of the corresponding section of `M̃` over `D₊(a)`. -/
 theorem chartSections_apply (M : GradedModuleCat.{u, u, u} (grading L)) (c : GoodChart L hL)
-    (x : Γ(restrictedTilde L hL M, nvOpen L c.1.val)) :
+    (x : Γ(restrictedTilde L hL M, nvOpen L c.val.val)) :
     chartSections L hL M c x =
       ProjectiveSpectrum.Proj.associatedModuleSheafStandardOpenEquiv (grading L) M.grade
-        (Stacks.ExternalGrading.of_mem_summand c.1.deg c.1.val) c.1.deg_pos
+        (Stacks.ExternalGrading.of_mem_summand c.val.deg c.val.val) c.val.deg_pos
         ((ProjectiveSpectrum.Proj.imageSectionsIso (projHomOfIsAmple L hL)
-          ((associatedSchemeFunctor L).obj M) (nvOpen L c.1.val) _
+          ((associatedSchemeFunctor L).obj M) (nvOpen L c.val.val) _
           (image_nvOpen L hL c)).hom x) := rfl
 
 
@@ -128,67 +129,68 @@ chart ring map sends to it. -/
 public theorem awayToSection_eq_of_chartRingMap [IsIso (projHomOfIsAmple L hL)]
     (c : GoodChart L hL)
     (y : HomogeneousLocalization.Away (grading L)
-      (DirectSum.of (powSections L) c.1.deg c.1.val)) :
-    Proj.awayToSection (grading L) (DirectSum.of (powSections L) c.1.deg c.1.val) y =
+      (DirectSum.of (powSections L) c.val.deg c.val.val)) :
+    Proj.awayToSection (grading L) (DirectSum.of (powSections L) c.val.deg c.val.val) y =
       (AlgebraicGeometry.Proj (grading L)).presheaf.map (eqToHom (image_nvOpen L hL c).symm).op
-        (((projHomOfIsAmple L hL).appIso (nvOpen L c.1.val)).inv
-          (Stacks.SectionRingChartMap.chartRingMap L c.1.val le_rfl y)) := by
+        (((projHomOfIsAmple L hL).appIso (nvOpen L c.val.val)).inv
+          (Stacks.SectionRingChartMap.chartRingMap L c.val.val le_rfl y)) := by
   obtain ⟨y', hy'⟩ := ProjectiveSpectrum.Proj.surjective_awayToSection (grading L)
-    (Stacks.ExternalGrading.of_mem_summand c.1.deg c.1.val) c.1.deg_pos
+    (Stacks.ExternalGrading.of_mem_summand c.val.deg c.val.val) c.val.deg_pos
     ((AlgebraicGeometry.Proj (grading L)).presheaf.map (eqToHom (image_nvOpen L hL c).symm).op
-      (((projHomOfIsAmple L hL).appIso (nvOpen L c.1.val)).inv
-        (Stacks.SectionRingChartMap.chartRingMap L c.1.val le_rfl y)))
+      (((projHomOfIsAmple L hL).appIso (nvOpen L c.val.val)).inv
+        (Stacks.SectionRingChartMap.chartRingMap L c.val.val le_rfl y)))
   have h4 := Stacks.SectionRingProjQuasicoherent.chartRingMap_eq_of_awayToSection L hL c _ y' hy'
-  have hyy : y' = y := injective_chartRingMap L hL c.1.val c.1.deg_pos h4
+  have hyy : y' = y := injective_chartRingMap L hL c.val.val c.val.deg_pos h4
   exact (congrArg (Proj.awayToSection (grading L)
-    (DirectSum.of (powSections L) c.1.deg c.1.val)) hyy.symm).trans hy'
+    (DirectSum.of (powSections L) c.val.deg c.val.val)) hyy.symm).trans hy'
 
 /-- **`chartSections` is semilinear along the chart ring map.** -/
 public theorem chartSections_smul [IsIso (projHomOfIsAmple L hL)]
     (M : GradedModuleCat.{u, u, u} (grading L)) (c : GoodChart L hL)
     (y : HomogeneousLocalization.Away (grading L)
-      (DirectSum.of (powSections L) c.1.deg c.1.val))
-    (x : Γ(restrictedTilde L hL M, nvOpen L c.1.val)) :
+      (DirectSum.of (powSections L) c.val.deg c.val.val))
+    (x : Γ(restrictedTilde L hL M, nvOpen L c.val.val)) :
     chartSections L hL M c
-        (Stacks.SectionRingChartMap.chartRingMap L c.1.val le_rfl y • x) =
+        (Stacks.SectionRingChartMap.chartRingMap L c.val.val le_rfl y • x) =
       y • chartSections L hL M c x := by
   have h1 := ProjectiveSpectrum.Proj.imageSectionsIso_smul (projHomOfIsAmple L hL)
-    ((associatedSchemeFunctor L).obj M) (nvOpen L c.1.val) _ (image_nvOpen L hL c)
-    (Stacks.SectionRingChartMap.chartRingMap L c.1.val le_rfl y) x
+    ((associatedSchemeFunctor L).obj M) (nvOpen L c.val.val) _ (image_nvOpen L hL c)
+    (Stacks.SectionRingChartMap.chartRingMap L c.val.val le_rfl y) x
   rw [← awayToSection_eq_of_chartRingMap L hL c y] at h1
   exact (chartSections_apply L hL M c _).trans ((congrArg _ h1).trans (map_smul _ y _))
 
 /-- **`chartSections` is natural in the graded module**: read in the ambient localization, the map
 induced by a degree-preserving `φ : M ⟶ N` on sections over `X_a` is the localization of `φ`. -/
 public theorem coe_chartSections_map {M N : GradedModuleCat.{u, u, u} (grading L)}
-    (φ : M ⟶ N) (c : GoodChart L hL) (x : Γ(restrictedTilde L hL M, nvOpen L c.1.val)) :
+    (φ : M ⟶ N) (c : GoodChart L hL) (x : Γ(restrictedTilde L hL M, nvOpen L c.val.val)) :
     (chartSections L hL N c (((restrictedTildeFunctor L hL).map φ).app _ x) :
-        LocalizedModule.Away (DirectSum.of (powSections L) c.1.deg c.1.val) N.carrier) =
-      LocalizedModule.map (Submonoid.powers (DirectSum.of (powSections L) c.1.deg c.1.val))
+        LocalizedModule.Away (DirectSum.of (powSections L) c.val.deg c.val.val) N.carrier) =
+      LocalizedModule.map (Submonoid.powers (DirectSum.of (powSections L) c.val.deg c.val.val))
         φ.toLinearMap (chartSections L hL M c x :
-          LocalizedModule.Away (DirectSum.of (powSections L) c.1.deg c.1.val) M.carrier) := by
+          LocalizedModule.Away (DirectSum.of (powSections L) c.val.deg c.val.val) M.carrier) := by
   have hnat : (ProjectiveSpectrum.Proj.imageSectionsIso (projHomOfIsAmple L hL)
-        ((associatedSchemeFunctor L).obj N) (nvOpen L c.1.val) _ (image_nvOpen L hL c)).hom
+        ((associatedSchemeFunctor L).obj N) (nvOpen L c.val.val) _ (image_nvOpen L hL c)).hom
         (((restrictedTildeFunctor L hL).map φ).app _ x) =
       ((associatedSchemeFunctor L).map φ).app _
         ((ProjectiveSpectrum.Proj.imageSectionsIso (projHomOfIsAmple L hL)
-          ((associatedSchemeFunctor L).obj M) (nvOpen L c.1.val) _
+          ((associatedSchemeFunctor L).obj M) (nvOpen L c.val.val) _
           (image_nvOpen L hL c)).hom x) := by
-    show ((associatedSchemeFunctor L).obj N).presheaf.map _
+    change ((associatedSchemeFunctor L).obj N).presheaf.map _
         (((associatedSchemeFunctor L).map φ).app _ x) =
       ((associatedSchemeFunctor L).map φ).app _
         (((associatedSchemeFunctor L).obj M).presheaf.map _ x)
     exact (ConcreteCategory.congr_hom
       (((associatedSchemeFunctor L).map φ).mapPresheaf.naturality _) x).symm
   have hstd := associatedModuleSheafMap_standardOpen (grading L) M.grade N.grade φ.toLinearMap
-    φ.map_grade (Stacks.ExternalGrading.of_mem_summand c.1.deg c.1.val) c.1.deg_pos
+    φ.map_grade (Stacks.ExternalGrading.of_mem_summand c.val.deg c.val.val) c.val.deg_pos
     ((ProjectiveSpectrum.Proj.imageSectionsIso (projHomOfIsAmple L hL)
-      ((associatedSchemeFunctor L).obj M) (nvOpen L c.1.val) _ (image_nvOpen L hL c)).hom x)
+      ((associatedSchemeFunctor L).obj M) (nvOpen L c.val.val) _ (image_nvOpen L hL c)).hom x)
   refine Eq.trans ?_ hstd
   exact congrArg (fun t => ((ProjectiveSpectrum.Proj.associatedModuleSheafStandardOpenEquiv
-    (grading L) N.grade (Stacks.ExternalGrading.of_mem_summand c.1.deg c.1.val) c.1.deg_pos t :
+    (grading L) N.grade (Stacks.ExternalGrading.of_mem_summand c.val.deg c.val.val)
+        c.val.deg_pos t :
       GradedModuleDegreeZeroLocalization (grading L) N.grade _) :
-        LocalizedModule.Away (DirectSum.of (powSections L) c.1.deg c.1.val) N.carrier)) hnat
+        LocalizedModule.Away (DirectSum.of (powSections L) c.val.deg c.val.val) N.carrier)) hnat
 
 /-! ### The same, indexed by the homogeneous element -/
 

@@ -112,7 +112,7 @@ theorem eq_affineLineOrigin_of_X_mem (y : Spec (.of (Polynomial k)))
   have hle : Ideal.span {(Polynomial.X : Polynomial k)} ≤ y.asIdeal := by
     rw [Ideal.span_le]
     simpa using hy
-  exact (hmax.eq_of_le y.2.ne_top hle).symm
+  exact (hmax.eq_of_le y.isPrime.ne_top hle).symm
 
 /-- Every point of the affine line over a field other than the generic point is cut out by a
 monic irreducible polynomial. -/
@@ -126,7 +126,7 @@ theorem exists_monic_irreducible_asIdeal_eq_span (y : Spec (.of (Polynomial k)))
     rw [h, Ideal.span_singleton_eq_bot.2 rfl] at hq
     exact hy hq
   obtain ⟨p, hpm, hpi, hpq⟩ := exists_monic_irreducible_associated
-    ((Ideal.span_singleton_prime hq0).mp (hq ▸ y.2)).irreducible
+    ((Ideal.span_singleton_prime hq0).mp (hq ▸ y.isPrime)).irreducible
   exact ⟨p, hpm, hpi, hq ▸ (Ideal.span_singleton_eq_span_singleton.2 hpq.symm)⟩
 
 open scoped Classical in

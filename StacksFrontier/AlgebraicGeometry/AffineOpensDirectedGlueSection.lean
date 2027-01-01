@@ -107,7 +107,7 @@ theorem chartSec_naturality (V : X.affineOpens) {O P : X.Opens} (hPO : P ≤ O)
   app_naturality (D.chartHom V) hPO x
 
 /-- **Reading a section of the glued module on a chart is injective.** -/
-theorem chartSec_injective (V : X.affineOpens) {O : X.Opens} (hO : O ≤ (V.1 : X.Opens))
+theorem chartSec_injective (V : X.affineOpens) {O : X.Opens} (hO : O ≤ (V.val : X.Opens))
     {a b : ToType (D.glued.val.obj (op O))} (h : D.chartSec V O a = D.chartSec V O b) : a = b :=
   (D.localAppFun_chartHomIso_inv_chartSec V hO a).symm.trans
     ((congrArg (fun z => localAppFun (D.chartHomIso V).inv O hO z) h).trans
@@ -116,14 +116,14 @@ theorem chartSec_injective (V : X.affineOpens) {O : X.Opens} (hO : O ≤ (V.1 : 
 /-- **The section of the glued module over an affine open that a section of the chart there
 defines.** It is the inverse of the transposed chart isomorphism, read on sections. -/
 def chartLift (V : X.affineOpens)
-    (t : ToType (openSections (chart X V) (D.mod V) (V.1 : X.Opens))) :
-    ToType (D.glued.val.obj (op (V.1 : X.Opens))) :=
-  localAppFun (D.chartHomIso V).inv (V.1 : X.Opens) le_rfl t
+    (t : ToType (openSections (chart X V) (D.mod V) (V.val : X.Opens))) :
+    ToType (D.glued.val.obj (op (V.val : X.Opens))) :=
+  localAppFun (D.chartHomIso V).inv (V.val : X.Opens) le_rfl t
 
 /-- The lift of a section of a chart reads on that chart as the section it came from. -/
 theorem chartSec_chartLift (V : X.affineOpens)
-    (t : ToType (openSections (chart X V) (D.mod V) (V.1 : X.Opens))) :
-    D.chartSec V (V.1 : X.Opens) (D.chartLift V t) = t :=
+    (t : ToType (openSections (chart X V) (D.mod V) (V.val : X.Opens))) :
+    D.chartSec V (V.val : X.Opens) (D.chartLift V t) = t :=
   D.chartSec_localAppFun_chartHomIso_inv V le_rfl t
 
 /-! ### The compatible family of lifts -/
@@ -134,11 +134,11 @@ variable {D}
 `V ≤ W` of affine opens, the comparison attached to that inclusion carries the member of the
 family at `V` to the restriction to `V` of the member at `W`. -/
 def IsMatched (s : ∀ V : X.affineOpens, ToType (openSections (chart X V) (D.mod V)
-    (V.1 : X.Opens))) : Prop :=
+    (V.val : X.Opens))) : Prop :=
   ∀ {V W : X.affineOpens} (h : V ≤ W),
-    localAppFun (D.comp h).hom (V.1 : X.Opens) le_rfl (s V) =
+    localAppFun (D.comp h).hom (V.val : X.Opens) le_rfl (s V) =
       ((Scheme.Modules.pushforward (chart X W)).obj (D.mod W)).val.map
-        (homOfLE (show (V.1 : X.Opens) ≤ (W.1 : X.Opens) from h)).op (s W)
+        (homOfLE (show (V.val : X.Opens) ≤ (W.val : X.Opens) from h)).op (s W)
 
 variable (D)
 
@@ -147,14 +147,14 @@ an open `P` inside an affine open `k` below `V`, the lift of the member of the f
 restricted to `P` and read on the chart of `k`, is the restriction to `P` of the member of the
 family at `k`. -/
 theorem chartSec_res_chartLift_of_le
-    {s : ∀ V : X.affineOpens, ToType (openSections (chart X V) (D.mod V) (V.1 : X.Opens))}
+    {s : ∀ V : X.affineOpens, ToType (openSections (chart X V) (D.mod V) (V.val : X.Opens))}
     (hs : IsMatched s) {k V : X.affineOpens} (h : k ≤ V) {P : X.Opens}
-    (hP : P ≤ (k.1 : X.Opens)) :
+    (hP : P ≤ (k.val : X.Opens)) :
     D.chartSec k P (D.glued.val.map
-          (homOfLE (hP.trans (show (k.1 : X.Opens) ≤ (V.1 : X.Opens) from h))).op
+          (homOfLE (hP.trans (show (k.val : X.Opens) ≤ (V.val : X.Opens) from h))).op
             (D.chartLift V (s V)))
       = ((Scheme.Modules.pushforward (chart X k)).obj (D.mod k)).val.map (homOfLE hP).op (s k) := by
-  have hPV : P ≤ (V.1 : X.Opens) := hP.trans h
+  have hPV : P ≤ (V.val : X.Opens) := hP.trans h
   refine localAppFun_hom_injective (D.comp h) hP ?_
   have e1 : localAppFun (D.comp h).hom P hP
         (D.chartSec k P (D.glued.val.map (homOfLE hPV).op (D.chartLift V (s V))))
@@ -175,37 +175,39 @@ theorem chartSec_res_chartLift_of_le
 /-- **The lifts of a matched family agree on the overlaps.** For affine opens `V` and `W`, the
 lifts of the members of the family at `V` and at `W` have the same restriction to `V ⊓ W`. -/
 theorem res_chartLift_eq
-    {s : ∀ V : X.affineOpens, ToType (openSections (chart X V) (D.mod V) (V.1 : X.Opens))}
+    {s : ∀ V : X.affineOpens, ToType (openSections (chart X V) (D.mod V) (V.val : X.Opens))}
     (hs : IsMatched s) (V W : X.affineOpens) :
     D.glued.val.map
-        (homOfLE (inf_le_left : (V.1 : X.Opens) ⊓ (W.1 : X.Opens) ≤ (V.1 : X.Opens))).op
+        (homOfLE (inf_le_left : (V.val : X.Opens) ⊓ (W.val : X.Opens) ≤ (V.val : X.Opens))).op
           (D.chartLift V (s V))
       = D.glued.val.map
-          (homOfLE (inf_le_right : (V.1 : X.Opens) ⊓ (W.1 : X.Opens) ≤ (W.1 : X.Opens))).op
+          (homOfLE (inf_le_right : (V.val : X.Opens) ⊓ (W.val : X.Opens) ≤ (W.val : X.Opens))).op
             (D.chartLift W (s W)) := by
-  refine D.glued.isSheaf.section_ext (U := op ((V.1 : X.Opens) ⊓ (W.1 : X.Opens))) ?_
+  refine D.glued.isSheaf.section_ext (U := op ((V.val : X.Opens) ⊓ (W.val : X.Opens))) ?_
   intro p hp
   have hpVW : p ∈ (chart X V).opensRange ⊓ (chart X W).opensRange := by
     rw [opensRange_chart, opensRange_chart]
     exact hp
   obtain ⟨k, hk⟩ := TopologicalSpace.Opens.mem_iSup.mp (locallyDirected V W hpVW)
-  have hpk : p ∈ (k.1.1 : X.Opens) := by
+  have hpk : p ∈ (k.val.val : X.Opens) := by
     have h' := hk
     rwa [opensRange_chart] at h'
-  refine ⟨((V.1 : X.Opens) ⊓ (W.1 : X.Opens)) ⊓ (k.1.1 : X.Opens), inf_le_left, ⟨hp, hpk⟩, ?_⟩
-  have hPk : ((V.1 : X.Opens) ⊓ (W.1 : X.Opens)) ⊓ (k.1.1 : X.Opens) ≤ (k.1.1 : X.Opens) :=
+  refine ⟨((V.val : X.Opens) ⊓ (W.val : X.Opens)) ⊓ (k.val.val : X.Opens), inf_le_left,
+      ⟨hp, hpk⟩, ?_⟩
+  have hPk : ((V.val : X.Opens) ⊓
+      (W.val : X.Opens)) ⊓ (k.val.val : X.Opens) ≤ (k.val.val : X.Opens) :=
     inf_le_right
   have eV := val_map_map D.glued
-    (inf_le_left : (V.1 : X.Opens) ⊓ (W.1 : X.Opens) ≤ (V.1 : X.Opens))
-    (inf_le_left : ((V.1 : X.Opens) ⊓ (W.1 : X.Opens)) ⊓ (k.1.1 : X.Opens)
-      ≤ (V.1 : X.Opens) ⊓ (W.1 : X.Opens)) (D.chartLift V (s V))
+    (inf_le_left : (V.val : X.Opens) ⊓ (W.val : X.Opens) ≤ (V.val : X.Opens))
+    (inf_le_left : ((V.val : X.Opens) ⊓ (W.val : X.Opens)) ⊓ (k.val.val : X.Opens)
+      ≤ (V.val : X.Opens) ⊓ (W.val : X.Opens)) (D.chartLift V (s V))
   have eW := val_map_map D.glued
-    (inf_le_right : (V.1 : X.Opens) ⊓ (W.1 : X.Opens) ≤ (W.1 : X.Opens))
-    (inf_le_left : ((V.1 : X.Opens) ⊓ (W.1 : X.Opens)) ⊓ (k.1.1 : X.Opens)
-      ≤ (V.1 : X.Opens) ⊓ (W.1 : X.Opens)) (D.chartLift W (s W))
-  have emid := D.chartSec_injective k.1 hPk
-    ((D.chartSec_res_chartLift_of_le hs k.2.1 hPk).trans
-      (D.chartSec_res_chartLift_of_le hs k.2.2 hPk).symm)
+    (inf_le_right : (V.val : X.Opens) ⊓ (W.val : X.Opens) ≤ (W.val : X.Opens))
+    (inf_le_left : ((V.val : X.Opens) ⊓ (W.val : X.Opens)) ⊓ (k.val.val : X.Opens)
+      ≤ (V.val : X.Opens) ⊓ (W.val : X.Opens)) (D.chartLift W (s W))
+  have emid := D.chartSec_injective k.val hPk
+    ((D.chartSec_res_chartLift_of_le hs k.property.1 hPk).trans
+      (D.chartSec_res_chartLift_of_le hs k.property.2 hPk).symm)
   exact eV.trans (emid.trans eW.symm)
 
 /-! ### The glued section -/
@@ -223,24 +225,24 @@ private theorem gluedPre_isSheaf : (D.gluedPre).toLocalPresheaf.IsSheaf :=
 of the glued module**: there is a section over `⊤` which reads on the chart of each affine open as
 the member of the family there. -/
 theorem exists_section (D : ChartComparison X)
-    (s : ∀ V : X.affineOpens, ToType (openSections (chart X V) (D.mod V) (V.1 : X.Opens)))
+    (s : ∀ V : X.affineOpens, ToType (openSections (chart X V) (D.mod V) (V.val : X.Opens)))
     (hs : ∀ {V W : X.affineOpens} (h : V ≤ W),
-      localAppFun (D.comp h).hom (V.1 : X.Opens) le_rfl (s V) =
+      localAppFun (D.comp h).hom (V.val : X.Opens) le_rfl (s V) =
         ((Scheme.Modules.pushforward (chart X W)).obj (D.mod W)).val.map
-          (homOfLE (show (V.1 : X.Opens) ≤ (W.1 : X.Opens) from h)).op (s W)) :
+          (homOfLE (show (V.val : X.Opens) ≤ (W.val : X.Opens) from h)).op (s W)) :
     ∃ t : ToType (D.glued.val.obj (op ⊤)),
       ∀ V : X.affineOpens,
-        D.chartSec V (V.1 : X.Opens) (D.glued.val.map (homOfLE le_top).op t) = s V := by
+        D.chartSec V (V.val : X.Opens) (D.glued.val.map (homOfLE le_top).op t) = s V := by
   have hmatched : IsMatched s := fun h => hs h
-  have hcov : (⊤ : X.Opens) ≤ ⨆ V : X.affineOpens, (V.1 : X.Opens) :=
+  have hcov : (⊤ : X.Opens) ≤ ⨆ V : X.affineOpens, (V.val : X.Opens) :=
     (AlgebraicGeometry.iSup_affineOpens_eq_top X).ge
   obtain ⟨t, ht⟩ : ∃ t : ToType (D.glued.val.obj (op ⊤)), ∀ V : X.affineOpens,
       D.glued.val.map (homOfLE le_top).op t = D.chartLift V (s V) :=
     ⟨D.gluedPre_isSheaf.glue (le_refl (⊤ : X.Opens))
-      (fun V : X.affineOpens => (V.1 : X.Opens)) (fun _ => le_top) hcov
+      (fun V : X.affineOpens => (V.val : X.Opens)) (fun _ => le_top) hcov
       (fun V => D.chartLift V (s V)) (fun V W => D.res_chartLift_eq hmatched V W),
       D.gluedPre_isSheaf.map_glue (le_refl (⊤ : X.Opens))
-      (fun V : X.affineOpens => (V.1 : X.Opens)) (fun _ => le_top) hcov
+      (fun V : X.affineOpens => (V.val : X.Opens)) (fun _ => le_top) hcov
       (fun V => D.chartLift V (s V)) (fun V W => D.res_chartLift_eq hmatched V W)⟩
   exact ⟨t, fun V => by rw [ht, D.chartSec_chartLift]⟩
 
@@ -248,13 +250,13 @@ theorem exists_section (D : ChartComparison X)
 every affine open are equal. -/
 theorem section_ext (D : ChartComparison X) {t t' : ToType (D.glued.val.obj (op ⊤))}
     (h : ∀ V : X.affineOpens,
-      D.chartSec V (V.1 : X.Opens) (D.glued.val.map (homOfLE le_top).op t)
-        = D.chartSec V (V.1 : X.Opens) (D.glued.val.map (homOfLE le_top).op t')) :
+      D.chartSec V (V.val : X.Opens) (D.glued.val.map (homOfLE le_top).op t)
+        = D.chartSec V (V.val : X.Opens) (D.glued.val.map (homOfLE le_top).op t')) :
     t = t' := by
   refine D.glued.isSheaf.section_ext (U := op (⊤ : X.Opens)) ?_
   intro p _
   obtain ⟨V, hpV⟩ := exists_mem_affineOpens p
-  exact ⟨(V.1 : X.Opens), le_top, hpV, D.chartSec_injective V le_rfl (h V)⟩
+  exact ⟨(V.val : X.Opens), le_top, hpV, D.chartSec_injective V le_rfl (h V)⟩
 
 end ChartComparison
 

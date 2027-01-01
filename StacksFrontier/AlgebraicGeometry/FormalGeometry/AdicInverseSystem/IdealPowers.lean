@@ -87,10 +87,10 @@ public lemma idealPowerMultiple_le_sheafSubmoduleComap {X : Scheme.{u}} (I : X.I
     (hq : idealPowerMultiple I n N ≤ Q) :
     idealPowerMultiple I n M ≤ AlgebraicGeometry.sheafSubmoduleComap f Q := by
   refine (idealPowerMultiple_le_iff I n M _).2 fun U => ?_
-  have hqU : I.ideal U ^ n • (⊤ : Submodule Γ(X, U) Γ(N, U)) ≤ Q.toSubmodule.obj (op U.1) :=
+  have hqU : I.ideal U ^ n • (⊤ : Submodule Γ(X, U) Γ(N, U)) ≤ Q.toSubmodule.obj (op U.val) :=
     (idealPowerMultiple_le_iff I n N Q).mp hq U
   exact (Submodule.smul_top_le_comap_smul_top (I.ideal U ^ n)
-    (ModuleCat.Hom.hom (f.val.app (op U.1)))).trans (Submodule.comap_mono hqU)
+    (ModuleCat.Hom.hom (f.val.app (op U.val)))).trans (Submodule.comap_mono hqU)
 
 /-- The zeroth ideal-power multiple of `M` is all of `M`. -/
 public lemma idealPowerMultiple_zero {X : Scheme.{u}} (I : X.IdealSheafData) (M : X.Modules) :
@@ -104,7 +104,7 @@ public lemma comp_sheafBot_ι_eq_zero {X : Scheme.{u}} {M T : X.Modules}
     g ≫ (⊥ : M.Submodule).ι = (0 : T ⟶ M) := by
   refine Scheme.Modules.hom_ext _ _ fun V => ?_
   ext x
-  have hx : ((g.app V).hom x).1 ∈ (⊥ : Submodule (X.ringCatSheaf.obj.obj (op V)) Γ(M, V)) :=
+  have hx : ((g.app V).hom x).val ∈ (⊥ : Submodule (X.ringCatSheaf.obj.obj (op V)) Γ(M, V)) :=
     (SetLike.ext_iff.mp (SheafOfModules.Submodule.bot_obj M (op V)) _).mp
       ((g.app V).hom x).property
   simp only [Scheme.Modules.Hom.zero_app]

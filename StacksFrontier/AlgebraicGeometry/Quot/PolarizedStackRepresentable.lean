@@ -75,14 +75,15 @@ variable {𝒞 : Type*} [Category 𝒞] {𝒳 : Type*} [Category 𝒳] {p : 𝒳
 `ε ε' : Z ⟶ V` with `ε ≫ f = ε' ≫ f`: the gluing isomorphism followed by the chosen cartesian
 lift of `ε'`. It lies over `ε'`. -/
 abbrev glueHom ⦃V Z : 𝒞⦄ ⦃f : V ⟶ U⦄ (hf : R f) (ε ε' : Z ⟶ V) (heq : ε ≫ f = ε' ≫ f) :
-    (pullbackFiber p (D.obj f hf) ε).1 ⟶ (D.obj f hf).1 :=
-  Fiber.fiberInclusion.map (D.iso hf hf ε ε' heq).hom ≫ IsPreFibered.pullbackMap (D.obj f hf).2 ε'
+    (pullbackFiber p (D.obj f hf) ε).val ⟶ (D.obj f hf).val :=
+  Fiber.fiberInclusion.map (D.iso hf hf ε ε' heq).hom ≫ IsPreFibered.pullbackMap (D.obj f
+      hf).property ε'
 
 /-- The gluing morphism at `ε` and `ε'` lies over `ε'`. -/
 instance ⦃V Z : 𝒞⦄ ⦃f : V ⟶ U⦄ (hf : R f) (ε ε' : Z ⟶ V) (heq : ε ≫ f = ε' ≫ f) :
     p.IsHomLift ε' (D.glueHom hf ε ε' heq) := by
   have : p.IsHomLift (𝟙 Z) (Fiber.fiberInclusion.map (D.iso hf hf ε ε' heq).hom) :=
-    (D.iso hf hf ε ε' heq).hom.2
+    (D.iso hf hf ε ε' heq).hom.property
   have h : p.IsHomLift (𝟙 Z ≫ ε') (D.glueHom hf ε ε' heq) := by
     unfold glueHom
     infer_instance
@@ -91,7 +92,7 @@ instance ⦃V Z : 𝒞⦄ ⦃f : V ⟶ U⦄ (hf : R f) (ε ε' : Z ⟶ V) (heq :
 /-- At two equal morphisms the gluing morphism is the chosen cartesian lift. -/
 theorem glueHom_of_eq ⦃V Z : 𝒞⦄ ⦃f : V ⟶ U⦄ (hf : R f) (ε ε' : Z ⟶ V) (h : ε = ε')
     (heq : ε ≫ f = ε' ≫ f) :
-    D.glueHom hf ε ε' heq = IsPreFibered.pullbackMap (D.obj f hf).2 ε := by
+    D.glueHom hf ε ε' heq = IsPreFibered.pullbackMap (D.obj f hf).property ε := by
   subst h
   rw [glueHom, D.iso_self hf ε heq]
   exact Category.id_comp _
@@ -113,16 +114,16 @@ theorem iso_hom_glueHom ⦃V Z : 𝒞⦄ ⦃f : V ⟶ U⦄ (hf : R f) (ε ε' ε
 /-- The restriction morphism `(γ ≫ ε)^* x ⟶ ε^* x` along `γ`, through the contraction of the
 iterated chosen pullbacks. It lies over `γ`. -/
 abbrev restrictHom ⦃V Z Z' : 𝒞⦄ ⦃f : V ⟶ U⦄ (hf : R f) (ε : Z ⟶ V) (γ : Z' ⟶ Z) :
-    (pullbackFiber p (D.obj f hf) (γ ≫ ε)).1 ⟶ (pullbackFiber p (D.obj f hf) ε).1 :=
+    (pullbackFiber p (D.obj f hf) (γ ≫ ε)).val ⟶ (pullbackFiber p (D.obj f hf) ε).val :=
   Fiber.fiberInclusion.map (pullbackFiberCompIso (D.obj f hf) ε γ).inv ≫
-    IsPreFibered.pullbackMap (pullbackFiber p (D.obj f hf) ε).2 γ
+    IsPreFibered.pullbackMap (pullbackFiber p (D.obj f hf) ε).property γ
 
 /-- The restriction morphism along `γ` lies over `γ`. -/
 instance ⦃V Z Z' : 𝒞⦄ ⦃f : V ⟶ U⦄ (hf : R f) (ε : Z ⟶ V) (γ : Z' ⟶ Z) :
     p.IsHomLift γ (D.restrictHom hf ε γ) := by
   have : p.IsHomLift (𝟙 Z')
       (Fiber.fiberInclusion.map (pullbackFiberCompIso (D.obj f hf) ε γ).inv) :=
-    (pullbackFiberCompIso (D.obj f hf) ε γ).inv.2
+    (pullbackFiberCompIso (D.obj f hf) ε γ).inv.property
   have h : p.IsHomLift (𝟙 Z' ≫ γ) (D.restrictHom hf ε γ) := by
     unfold restrictHom
     infer_instance
@@ -132,8 +133,8 @@ instance ⦃V Z Z' : 𝒞⦄ ⦃f : V ⟶ U⦄ (hf : R f) (ε : Z ⟶ V) (γ : Z
 cartesian lift of `γ ≫ ε`. -/
 theorem restrictHom_pullbackMap ⦃V Z Z' : 𝒞⦄ ⦃f : V ⟶ U⦄ (hf : R f) (ε : Z ⟶ V)
     (γ : Z' ⟶ Z) :
-    D.restrictHom hf ε γ ≫ IsPreFibered.pullbackMap (D.obj f hf).2 ε =
-      IsPreFibered.pullbackMap (D.obj f hf).2 (γ ≫ ε) := by
+    D.restrictHom hf ε γ ≫ IsPreFibered.pullbackMap (D.obj f hf).property ε =
+      IsPreFibered.pullbackMap (D.obj f hf).property (γ ≫ ε) := by
   rw [restrictHom, Category.assoc]
   exact pullbackFiberCompIso_inv_fac (D.obj f hf) ε γ
 
@@ -151,7 +152,7 @@ morphism. -/
 theorem iso_restrictHom_pullbackMap ⦃V Z Z' : 𝒞⦄ ⦃f : V ⟶ U⦄ (hf : R f) (ε₀ : Z' ⟶ V)
     (ε : Z ⟶ V) (γ : Z' ⟶ Z) (h : ε₀ ≫ f = (γ ≫ ε) ≫ f) :
     Fiber.fiberInclusion.map (D.iso hf hf ε₀ (γ ≫ ε) h).hom ≫ D.restrictHom hf ε γ ≫
-        IsPreFibered.pullbackMap (D.obj f hf).2 ε = D.glueHom hf ε₀ (γ ≫ ε) h := by
+        IsPreFibered.pullbackMap (D.obj f hf).property ε = D.glueHom hf ε₀ (γ ≫ ε) h := by
   rw [D.restrictHom_pullbackMap]
 
 /-- A gluing isomorphism followed by a restriction and a gluing morphism is a gluing
@@ -169,7 +170,7 @@ theorem isHomLift_iso_restrictHom ⦃V Z Z' : 𝒞⦄ ⦃f : V ⟶ U⦄ (hf : R 
     p.IsHomLift γ (Fiber.fiberInclusion.map (D.iso hf hf ε₀ (γ ≫ ε) h).hom ≫
       D.restrictHom hf ε γ) := by
   have : p.IsHomLift (𝟙 Z') (Fiber.fiberInclusion.map (D.iso hf hf ε₀ (γ ≫ ε) h).hom) :=
-    (D.iso hf hf ε₀ (γ ≫ ε) h).hom.2
+    (D.iso hf hf ε₀ (γ ≫ ε) h).hom.property
   have h' : p.IsHomLift (𝟙 Z' ≫ γ)
       (Fiber.fiberInclusion.map (D.iso hf hf ε₀ (γ ≫ ε) h).hom ≫ D.restrictHom hf ε γ) :=
     inferInstance
@@ -319,9 +320,9 @@ theorem toScheme_map_hom_right_of_isHomLift {V U : B.Schemes} {x : PolarizedFami
     (hY : (polarizedFamiliesProperFlatProjection B).obj Y = U) (f : V ⟶ U)
     (ζ : (forgetPolarization B).obj x ⟶ Y)
     [(polarizedFamiliesProperFlatProjection B).IsHomLift f ζ] :
-    (BigFppfOver.toScheme B integerBase B.contains_integerBase).map ζ.1.hom.right =
+    (BigFppfOver.toScheme B integerBase B.contains_integerBase).map ζ.hom.hom.right =
       B.inclusion.map (eqToHom hx) ≫ B.inclusion.map f ≫ B.inclusion.map (eqToHom hY.symm) := by
-  show B.inclusion.map ((polarizedFamiliesProperFlatProjection B).map ζ) = _
+  change B.inclusion.map ((polarizedFamiliesProperFlatProjection B).map ζ) = _
   rw [IsHomLift.fac' (polarizedFamiliesProperFlatProjection B) f ζ, Functor.map_comp,
     Functor.map_comp]
   rfl
@@ -333,7 +334,7 @@ theorem toScheme_map_hom_right_of_isHomLift' {V : B.Schemes} {x : PolarizedFamil
     (f : V ⟶ (polarizedFamiliesProperFlatProjection B).obj Y)
     (ζ : (forgetPolarization B).obj x ⟶ Y)
     [(polarizedFamiliesProperFlatProjection B).IsHomLift f ζ] :
-    (BigFppfOver.toScheme B integerBase B.contains_integerBase).map ζ.1.hom.right =
+    (BigFppfOver.toScheme B integerBase B.contains_integerBase).map ζ.hom.hom.right =
       B.inclusion.map (eqToHom hx) ≫ B.inclusion.map f := by
   rw [toScheme_map_hom_right_of_isHomLift hx rfl f ζ, eqToHom_refl,
     CategoryTheory.Functor.map_id, Category.comp_id]
@@ -373,13 +374,13 @@ theorem exists_factor_hom_right_of_isHomLift {Y : CartesianProperFlatSpaces B in
         Surjective ((BigFppfOver.toScheme B integerBase B.contains_integerBase).map q') ∧
         LocallyOfFinitePresentation
           ((BigFppfOver.toScheme B integerBase B.contains_integerBase).map q') ∧
-        q' ≫ w' = ζ.1.hom.right := by
+        q' ≫ w' = ζ.hom.hom.right := by
   have hmr := toScheme_map_hom_right_of_isHomLift' hx g ζ
   have := isIso_inclusion_map_eqToHom hx
   obtain ⟨a', w', hw'oi, hw'range, hw'univ⟩ := exists_restrict_bigFppfOver Y.obj.obj.right W
   have := hw'oi
   have hrange' : Set.range ((BigFppfOver.toScheme B integerBase B.contains_integerBase).map
-      ζ.1.hom.right) ⊆
+      ζ.hom.hom.right) ⊆
         (W : Set (B.inclusion.obj ((polarizedFamiliesProperFlatProjection B).obj Y))) := by
     rw [hmr, ← hrangeg]
     rintro _ ⟨z, rfl⟩
@@ -440,30 +441,30 @@ theorem isPullback_yoneda_totalMap_of_isPullback {x w : PolarizedFamily B} (m n 
     (ζ : (forgetPolarization B).obj x ⟶ Y)
     (hglue : (forgetPolarization B).map n ≫ ζ = (forgetPolarization B).map m ≫ ζ)
     (hsch : IsPullback n.totalMap (m.totalMap ≫ x.toBase)
-      (x.toBase ≫ (BigFppfOver.toScheme B integerBase B.contains_integerBase).map ζ.1.hom.right)
-      ((BigFppfOver.toScheme B integerBase B.contains_integerBase).map ζ.1.hom.right)) :
+      (x.toBase ≫ (BigFppfOver.toScheme B integerBase B.contains_integerBase).map ζ.hom.hom.right)
+      ((BigFppfOver.toScheme B integerBase B.contains_integerBase).map ζ.hom.hom.right)) :
     IsPullback (yoneda.map (PolarizedFamily.totalMapOverIntegers m))
-      (yoneda.map (PolarizedFamily.totalMapOverIntegers n)) ζ.1.hom.left.hom
-      ζ.1.hom.left.hom := by
+      (yoneda.map (PolarizedFamily.totalMapOverIntegers n)) ζ.hom.hom.left.hom
+      ζ.hom.hom.left.hom := by
   have sqg' := (isPullback_hom_of_isStronglyCartesian B integerBase B.contains_integerBase
-    ζ.1.hom ζ.2).flip
+    ζ.hom.hom ζ.property).flip
   have hsite : IsPullback (PolarizedFamily.totalMapOverIntegers n)
       (PolarizedFamily.totalMapOverIntegers m ≫ x.structureMapOverIntegers)
-      (x.structureMapOverIntegers ≫ ζ.1.hom.right) ζ.1.hom.right :=
+      (x.structureMapOverIntegers ≫ ζ.hom.hom.right) ζ.hom.hom.right :=
     IsPullback.of_map_of_faithful (BigFppfOver.toScheme B integerBase B.contains_integerBase) hsch
   have hY₁ : IsPullback (yoneda.map (PolarizedFamily.totalMapOverIntegers n))
       (yoneda.map (PolarizedFamily.totalMapOverIntegers m) ≫
         yoneda.map x.structureMapOverIntegers)
-      (ζ.1.hom.left.hom ≫ Y.obj.obj.hom) (yoneda.map ζ.1.hom.right) :=
+      (ζ.hom.hom.left.hom ≫ Y.obj.obj.hom) (yoneda.map ζ.hom.hom.right) :=
     IsPullback.of_iso (hsite.map yoneda) (Iso.refl _) (Iso.refl _) (Iso.refl _) (Iso.refl _)
       ((Category.comp_id _).trans (Category.id_comp _).symm)
       ((Category.comp_id _).trans ((Functor.map_comp _ _ _).trans (Category.id_comp _).symm))
       ((Category.comp_id _).trans ((Functor.map_comp _ _ _).trans
         (sqg'.w.symm.trans (Category.id_comp _).symm)))
       ((Category.comp_id _).trans (Category.id_comp _).symm)
-  have hcomm : yoneda.map (PolarizedFamily.totalMapOverIntegers m) ≫ ζ.1.hom.left.hom =
-      yoneda.map (PolarizedFamily.totalMapOverIntegers n) ≫ ζ.1.hom.left.hom :=
-    (congrArg (fun φ => φ.1.hom.left.hom) hglue).symm
+  have hcomm : yoneda.map (PolarizedFamily.totalMapOverIntegers m) ≫ ζ.hom.hom.left.hom =
+      yoneda.map (PolarizedFamily.totalMapOverIntegers n) ≫ ζ.hom.hom.left.hom :=
+    (congrArg (fun φ => φ.hom.hom.left.hom) hglue).symm
   exact (IsPullback.of_bot hY₁ hcomm.symm sqg').flip
 
 /-- **The points of the descended space coming from a chart lie in the schematic locus.** -/
@@ -478,14 +479,14 @@ theorem range_pointsMap_subset_schematicLocus_of_chart {x w : PolarizedFamily B}
     [(polarizedFamiliesProperFlatProjection B).IsHomLift g ζ]
     (hglue : (forgetPolarization B).map n ≫ ζ = (forgetPolarization B).map m ≫ ζ)
     (hsch : IsPullback n.totalMap (m.totalMap ≫ x.toBase)
-      (x.toBase ≫ (BigFppfOver.toScheme B integerBase B.contains_integerBase).map ζ.1.hom.right)
-      ((BigFppfOver.toScheme B integerBase B.contains_integerBase).map ζ.1.hom.right))
+      (x.toBase ≫ (BigFppfOver.toScheme B integerBase B.contains_integerBase).map ζ.hom.hom.right)
+      ((BigFppfOver.toScheme B integerBase B.contains_integerBase).map ζ.hom.hom.right))
     (hT : ∀ ξ : x.total, ∃ T : x.total.Opens, ξ ∈ T ∧ (T : Scheme.{u}).IsQuasiAffine ∧
       m.totalMap ⁻¹ᵁ T = n.totalMap ⁻¹ᵁ T) :
-    Set.range (Space.pointsMap B integerBase B.contains_integerBase _ ζ.1.hom.left.hom) ⊆
+    Set.range (Space.pointsMap B integerBase B.contains_integerBase _ ζ.hom.hom.left.hom) ⊆
       Set.range (Space.pointsMap B integerBase B.contains_integerBase
-        (Space.schematicLocus B integerBase B.contains_integerBase Y.obj.obj.left.1).toFunctor
-        (Space.schematicLocus B integerBase B.contains_integerBase Y.obj.obj.left.1).ι) := by
+        (Space.schematicLocus B integerBase B.contains_integerBase Y.obj.obj.left.obj).toFunctor
+        (Space.schematicLocus B integerBase B.contains_integerBase Y.obj.obj.left.obj).ι) := by
   obtain ⟨a', w', q', hw', ha', hc', hfl, hsu, hlfp, hq'⟩ :=
     exists_factor_hom_right_of_isHomLift hx W hrangeg ζ
   have := hw'
@@ -495,19 +496,19 @@ theorem range_pointsMap_subset_schematicLocus_of_chart {x w : PolarizedFamily B}
   have := hsu
   have := hlfp
   have sq := isPullback_yoneda_totalMap_of_isPullback m n ζ hglue hsch
-  have sqg : IsPullback ζ.1.hom.left.hom (yoneda.map x.structureMapOverIntegers) Y.obj.obj.hom
+  have sqg : IsPullback ζ.hom.hom.left.hom (yoneda.map x.structureMapOverIntegers) Y.obj.obj.hom
       (yoneda.map (q' ≫ w')) :=
-    (congrArg (fun k => IsPullback ζ.1.hom.left.hom (yoneda.map x.structureMapOverIntegers)
+    (congrArg (fun k => IsPullback ζ.hom.hom.left.hom (yoneda.map x.structureMapOverIntegers)
       Y.obj.obj.hom (yoneda.map k)) hq').mpr
       (isPullback_hom_of_isStronglyCartesian B integerBase B.contains_integerBase
-        ζ.1.hom ζ.2).flip
+        ζ.hom.hom ζ.property).flip
   rintro _ ⟨ξ', rfl⟩
   obtain ⟨T, hξT, hTqa, hT⟩ := hT (Space.pointsToScheme B integerBase B.contains_integerBase _ ξ')
   let T' : ((BigFppfOver.toScheme B integerBase B.contains_integerBase).obj
       ((schemeOverIntegers B).obj x.totalObj)).Opens := T
   have : (T' : Scheme.{u}).IsQuasiAffine := hTqa
   exact Space.image_pointsMap_subset_schematicLocus_of_isQuasiAffine B integerBase
-    B.contains_integerBase Y.obj.obj.left.2 Y.obj.obj.hom w' q' ζ.1.hom.left.hom
+    B.contains_integerBase Y.obj.obj.left.property Y.obj.obj.hom w' q' ζ.hom.hom.left.hom
     x.structureMapOverIntegers sqg (PolarizedFamily.totalMapOverIntegers m)
     (PolarizedFamily.totalMapOverIntegers n) sq T' hT ⟨ξ', hξT, rfl⟩
 
@@ -552,9 +553,9 @@ theorem isPullback_glueHom_totalMap {W : Scheme.{u}} (q : B.inclusion.obj c ⟶ 
     (w : W ⟶ B.inclusion.obj U) [Mono w] (hqw : q ≫ w = B.inclusion.map g) :
     IsPullback (𝓖).totalMap (𝓴₁) ((𝓹) ≫ q) q ∧
       (𝓜).totalMap ≫ (𝓹) ≫ q = (𝓖).totalMap ≫ (𝓹) ≫ q := by
-  have hM := PolarizedFamily.Hom.isPullback_of_isHomLift (𝔀₂).2 (D.obj g hg).2
+  have hM := PolarizedFamily.Hom.isPullback_of_isHomLift (𝔀₂).property (D.obj g hg).property
     (pullback.fst g g) (𝓜)
-  have hG := PolarizedFamily.Hom.isPullback_of_isHomLift (𝔀₂).2 (D.obj g hg).2
+  have hG := PolarizedFamily.Hom.isPullback_of_isHomLift (𝔀₂).property (D.obj g hg).property
     (pullback.snd g g) (𝓖)
   have hbase := isPullback_inclusion_map_pullback_of_comp_mono g g q q w hqw hqw
   refine ⟨hG.paste_vert hbase.flip, ?_⟩
@@ -565,19 +566,20 @@ theorem isPullback_glueHom_totalMap {W : Scheme.{u}} (q : B.inclusion.obj c ⟶ 
 /-- **The diagonal.** The total space over `c` maps to the total space over `c ×_U c`, splitting
 both morphisms to the total space over `c`. -/
 theorem exists_diagonal_glueHom_totalMap :
-    ∃ Δ : (D.obj g hg).1.total ⟶ (𝔀₂).1.total, Δ ≫ (𝓜).totalMap = 𝟙 _ ∧
+    ∃ Δ : (D.obj g hg).val.total ⟶ (𝔀₂).val.total, Δ ≫ (𝓜).totalMap = 𝟙 _ ∧
       Δ ≫ (𝓖).totalMap = 𝟙 _ := by
   let δ : c ⟶ pullback g g := pullback.lift (𝟙 c) (𝟙 c) rfl
   have hδ₁ : δ ≫ pullback.fst g g = 𝟙 c := pullback.lift_fst _ _ _
   have hδ₂ : δ ≫ pullback.snd g g = 𝟙 c := pullback.lift_snd _ _ _
   have hM' := PolarizedFamily.Hom.isPullback_of_isHomLift
-    (pullbackFiber (polarizedProjection B) (D.obj g hg) (δ ≫ pullback.fst g g)).2 (D.obj g hg).2
-    (δ ≫ pullback.fst g g) (IsPreFibered.pullbackMap (D.obj g hg).2 (δ ≫ pullback.fst g g))
+    (pullbackFiber (polarizedProjection B) (D.obj g hg) (δ ≫ pullback.fst g g)).property (D.obj g
+        hg).property
+    (δ ≫ pullback.fst g g) (IsPreFibered.pullbackMap (D.obj g hg).property (δ ≫ pullback.fst g g))
   have : IsIso (B.inclusion.map (δ ≫ pullback.fst g g)) := by
     rw [hδ₁, CategoryTheory.Functor.map_id]
     infer_instance
   have := hM'.isIso_fst_of_isIso
-  refine ⟨inv (IsPreFibered.pullbackMap (D.obj g hg).2 (δ ≫ pullback.fst g g)).totalMap ≫
+  refine ⟨inv (IsPreFibered.pullbackMap (D.obj g hg).property (δ ≫ pullback.fst g g)).totalMap ≫
     (D.restrictHom hg (pullback.fst g g) δ).totalMap, ?_, ?_⟩
   · simp only [Category.assoc, ← PolarizedFamily.comp_totalMap, D.restrictHom_pullbackMap,
       IsIso.inv_hom_id]
@@ -604,7 +606,7 @@ include hg in
 transfer of polarizations is read on. -/
 theorem exists_triple_glueHom {W : Scheme.{u}} (q : B.inclusion.obj c ⟶ W)
     (w : W ⟶ B.inclusion.obj U) [Mono w] (hqw : q ≫ w = B.inclusion.map g) :
-    ∃ (w₃ : PolarizedFamily B) (s₁₂ s₂₃ s₁₃ : w₃ ⟶ (𝔀₂).1) (T₁ T₂ T₃ : w₃ ⟶ (D.obj g hg).1)
+    ∃ (w₃ : PolarizedFamily B) (s₁₂ s₂₃ s₁₃ : w₃ ⟶ (𝔀₂).val) (T₁ T₂ T₃ : w₃ ⟶ (D.obj g hg).val)
       (k₃ : w₃.total ⟶ B.inclusion.obj c),
       s₁₂ ≫ (𝓜) = T₁ ∧ s₁₂ ≫ (𝓖) = T₂ ∧ s₂₃ ≫ (𝓜) = T₂ ∧ s₂₃ ≫ (𝓖) = T₃ ∧
         s₁₃ ≫ (𝓜) = T₁ ∧ s₁₃ ≫ (𝓖) = T₃ ∧
@@ -612,7 +614,7 @@ theorem exists_triple_glueHom {W : Scheme.{u}} (q : B.inclusion.obj c ⟶ W)
         s₁₂.totalMap ≫ (𝓴₁) = k₃ ∧ s₁₃.totalMap ≫ (𝓴₁) = k₃ := by
   have : PreservesLimitsOfShape WalkingCospan B.inclusion := inferInstance
   have hcond : pullback.fst g g ≫ g = pullback.snd g g ≫ g := pullback.condition
-  have hG := PolarizedFamily.Hom.isPullback_of_isHomLift (𝔀₂).2 (D.obj g hg).2
+  have hG := PolarizedFamily.Hom.isPullback_of_isHomLift (𝔀₂).property (D.obj g hg).property
     (pullback.snd g g) (𝓖)
   let π₂₃ := pullback.fst (pullback.snd g g ≫ g) g
   let e₁ := pullback.snd (pullback.snd g g ≫ g) g
@@ -642,7 +644,7 @@ theorem exists_triple_glueHom {W : Scheme.{u}} (q : B.inclusion.obj c ⟶ W)
   have hσ := fun (π : pullback (pullback.snd g g ≫ g) g ⟶ pullback g g)
       (h : e₁ ≫ g = (π ≫ pullback.fst g g) ≫ g) =>
     PolarizedFamily.Hom.isPullback_of_isHomLift
-      (pullbackFiber (polarizedProjection B) (D.obj g hg) e₁).2 (𝔀₂).2 π
+      (pullbackFiber (polarizedProjection B) (D.obj g hg) e₁).property (𝔀₂).property π
       (Fiber.fiberInclusion.map (D.iso hg hg e₁ (π ≫ pullback.fst g g) h).hom ≫
         D.restrictHom hg (pullback.fst g g) π)
       (hφ := D.isHomLift_iso_restrictHom hg e₁ (pullback.fst g g) π h)
@@ -667,33 +669,34 @@ cartesian lift along the first projection, and the gluing morphism of `D`). -/
 theorem exists_isQuasiAffine_preimage_eq_of_descentDatum [IsAffine (B.inclusion.obj c)]
     {W : Scheme.{u}} [IsAffine W] (q : B.inclusion.obj c ⟶ W) [Flat q]
     (w : W ⟶ B.inclusion.obj U) [Mono w] (hqw : q ≫ w = B.inclusion.map g)
-    (ξ : (D.obj g hg).1.total) :
-    ∃ T : (D.obj g hg).1.total.Opens, ξ ∈ T ∧ (T : Scheme.{u}).IsQuasiAffine ∧
+    (ξ : (D.obj g hg).val.total) :
+    ∃ T : (D.obj g hg).val.total.Opens, ξ ∈ T ∧ (T : Scheme.{u}).IsQuasiAffine ∧
       (𝓜).totalMap ⁻¹ᵁ T = (𝓖).totalMap ⁻¹ᵁ T := by
   classical
   obtain ⟨sq₂, hW⟩ := isPullback_glueHom_totalMap D hg q w hqw
   obtain ⟨Δ, hΔ₁, hΔ₂⟩ := exists_diagonal_glueHom_totalMap D hg
   obtain ⟨w₃, s₁₂, s₂₃, s₁₃, T₁, T₂, T₃, k₃, e₁, e₂, e₃, e₄, e₅, e₆, sq₃, hk₁₂, hk₁₃⟩ :=
     exists_triple_glueHom D hg q w hqw
-  have : Stacks.Ample.IsInvertibleModule (D.obj g hg).1.total (D.obj g hg).1.lineBundle :=
-    (D.obj g hg).1.invertible
-  have : IsAffine (B.inclusion.obj (D.obj g hg).1.base) := isAffine_inclusion_of_eq (D.obj g hg).2
-  have hL : Stacks.Ample.IsAmple (D.obj g hg).1.total (D.obj g hg).1.lineBundle :=
-    (Stacks.RelativeAmpleAffineBase.isRelativelyAmple_iff_isAmple (D.obj g hg).1.toBase
-      (D.obj g hg).1.lineBundle).1 (D.obj g hg).1.relativelyAmple
-  have := (D.obj g hg).1.proper
-  have : QuasiSeparatedSpace (D.obj g hg).1.total :=
-    quasiSeparatedSpace_of_quasiSeparated (D.obj g hg).1.toBase
+  have : Stacks.Ample.IsInvertibleModule (D.obj g hg).val.total (D.obj g hg).val.lineBundle :=
+    (D.obj g hg).val.invertible
+  have : IsAffine (B.inclusion.obj (D.obj g hg).val.base) := isAffine_inclusion_of_eq (D.obj g
+      hg).property
+  have hL : Stacks.Ample.IsAmple (D.obj g hg).val.total (D.obj g hg).val.lineBundle :=
+    (Stacks.RelativeAmpleAffineBase.isRelativelyAmple_iff_isAmple (D.obj g hg).val.toBase
+      (D.obj g hg).val.lineBundle).1 (D.obj g hg).val.relativelyAmple
+  have := (D.obj g hg).val.proper
+  have : QuasiSeparatedSpace (D.obj g hg).val.total :=
+    quasiSeparatedSpace_of_quasiSeparated (D.obj g hg).val.toBase
   have hbase := isPullback_inclusion_map_pullback_of_comp_mono g g q q w hqw hqw
   have : IsAffine (Limits.pullback q q) :=
     AlgebraicGeometry.Scheme.Pullback.isAffine_of_isAffine_isAffine_isAffine q q
   have : IsAffine (B.inclusion.obj (pullback g g)) := IsAffine.of_isIso hbase.isoPullback.hom
-  have : IsAffine (B.inclusion.obj (𝔀₂).1.base) := isAffine_inclusion_of_eq (𝔀₂).2
-  have := (𝔀₂).1.proper
-  have : CompactSpace (𝔀₂).1.total := QuasiCompact.compactSpace_of_compactSpace (𝔀₂).1.toBase
-  have : QuasiSeparatedSpace (𝔀₂).1.total :=
-    quasiSeparatedSpace_of_quasiSeparated (𝔀₂).1.toBase
-  exact PolarizedFamily.exists_isQuasiAffine_preimage_eq_preimage (w := (𝔀₂).1) (𝓜) (𝓖)
+  have : IsAffine (B.inclusion.obj (𝔀₂).val.base) := isAffine_inclusion_of_eq (𝔀₂).property
+  have := (𝔀₂).val.proper
+  have : CompactSpace (𝔀₂).val.total := QuasiCompact.compactSpace_of_compactSpace (𝔀₂).val.toBase
+  have : QuasiSeparatedSpace (𝔀₂).val.total :=
+    quasiSeparatedSpace_of_quasiSeparated (𝔀₂).val.toBase
+  exact PolarizedFamily.exists_isQuasiAffine_preimage_eq_preimage (w := (𝔀₂).val) (𝓜) (𝓖)
     s₁₂ s₂₃ s₁₃ T₁ T₂ T₃ e₁ e₂ e₃ e₄ e₅ e₆ q (𝓹) hL _ sq₂ hW Δ hΔ₁ hΔ₂ k₃ sq₃ hk₁₂ hk₁₃ ξ
 
 end Member
@@ -710,17 +713,17 @@ theorem mem_range_schematicLocus_of_descentDatum {U : B.Schemes}
     (Y : CartesianProperFlatSpaces B integerBase B.contains_integerBase)
     (hY : (polarizedFamiliesProperFlatProjection B).obj Y = U)
     (ζ : ∀ ⦃V : B.Schemes⦄ (f : V ⟶ U) (hf : Sieve.ofArrows E.X E.f f),
-      (forgetPolarization B).obj (D.obj f hf).1 ⟶ Y)
+      (forgetPolarization B).obj (D.obj f hf).val ⟶ Y)
     (hζ : ∀ ⦃V : B.Schemes⦄ (f : V ⟶ U) (hf : Sieve.ofArrows E.X E.f f),
       (polarizedFamiliesProperFlatProjection B).IsHomLift f (ζ f hf))
     (hglue : ∀ ⦃V Z : B.Schemes⦄ ⦃f : V ⟶ U⦄ (hf : Sieve.ofArrows E.X E.f f) (ε ε' : Z ⟶ V)
       (heq : ε ≫ f = ε' ≫ f),
       (forgetPolarization B).map (D.glueHom hf ε ε' heq) ≫ ζ f hf =
-        (forgetPolarization B).map (IsPreFibered.pullbackMap (D.obj f hf).2 ε) ≫ ζ f hf)
-    (pt : Space.points B integerBase B.contains_integerBase Y.obj.obj.left.1) :
+        (forgetPolarization B).map (IsPreFibered.pullbackMap (D.obj f hf).property ε) ≫ ζ f hf)
+    (pt : Space.points B integerBase B.contains_integerBase Y.obj.obj.left.obj) :
     pt ∈ Set.range (Space.pointsMap B integerBase B.contains_integerBase
-      (Space.schematicLocus B integerBase B.contains_integerBase Y.obj.obj.left.1).toFunctor
-      (Space.schematicLocus B integerBase B.contains_integerBase Y.obj.obj.left.1).ι) := by
+      (Space.schematicLocus B integerBase B.contains_integerBase Y.obj.obj.left.obj).toFunctor
+      (Space.schematicLocus B integerBase B.contains_integerBase Y.obj.obj.left.obj).ι) := by
   classical
   subst hY
   obtain ⟨u₁, hu₁⟩ : ∃ u₁, u₁ = Space.pointsToScheme B integerBase B.contains_integerBase
@@ -768,43 +771,45 @@ theorem mem_range_schematicLocus_of_descentDatum {U : B.Schemes}
   have : LocallyOfFinitePresentation (B.inclusion.map (ι ≫ E.f i)) := by
     rw [hincl]; infer_instance
   have := hζ (ι ≫ E.f i) hg
-  have hmr := toScheme_map_hom_right_of_isHomLift' (D.obj (ι ≫ E.f i) hg).2 (ι ≫ E.f i)
+  have hmr := toScheme_map_hom_right_of_isHomLift' (D.obj (ι ≫ E.f i) hg).property (ι ≫ E.f i)
     (ζ (ι ≫ E.f i) hg)
   have hvV' : v ∈ Set.range V.ι := by rw [Scheme.Opens.range_ι]; exact hvV
   obtain ⟨v₀, rfl⟩ := hvV'
   obtain ⟨b, hb⟩ := Space.surjective_pointsToScheme B integerBase B.contains_integerBase
-    ((forgetPolarization B).obj (D.obj (ι ≫ E.f i) hg).1).obj.obj.right
-    ((B.inclusion.map (eqToHom (D.obj (ι ≫ E.f i) hg).2.symm)) v₀)
+    ((forgetPolarization B).obj (D.obj (ι ≫ E.f i) hg).val).obj.obj.right
+    ((B.inclusion.map (eqToHom (D.obj (ι ≫ E.f i) hg).property.symm)) v₀)
   have hab : Space.pointsMap B integerBase B.contains_integerBase _ Y.obj.obj.hom pt =
       Space.pointsMap B integerBase B.contains_integerBase _
-        (yoneda.map (ζ (ι ≫ E.f i) hg).1.hom.right) b := by
+        (yoneda.map (ζ (ι ≫ E.f i) hg).hom.hom.right) b := by
     apply Space.injective_pointsToScheme B integerBase B.contains_integerBase
     refine hu₁.symm.trans (hv.symm.trans ?_)
     refine ((Scheme.Hom.comp_apply _ _ _).symm.trans (congrArg (fun φ => φ v₀) hincl.symm)).trans
       ?_
     refine ((congrArg (fun φ => φ ((B.inclusion.map
-      (eqToHom (D.obj (ι ≫ E.f i) hg).2.symm)) v₀)) hmr).trans ((Scheme.Hom.comp_apply _ _ _).trans
+      (eqToHom (D.obj (ι ≫ E.f i) hg).property.symm)) v₀)) hmr).trans
+          ((Scheme.Hom.comp_apply _ _ _).trans
         (congrArg _ (inclusion_map_eqToHom_apply_symm _ _)))).symm.trans ?_
     rw [← hb]
     exact (Space.pointsToScheme_pointsMap_yoneda B integerBase B.contains_integerBase _ _).symm
   obtain ⟨ξ', hξ', -⟩ := Space.exists_points_of_isPullback B integerBase B.contains_integerBase
     (isPullback_hom_of_isStronglyCartesian B integerBase B.contains_integerBase
-      (ζ (ι ≫ E.f i) hg).1.hom (ζ (ι ≫ E.f i) hg).2).flip pt b hab
+      (ζ (ι ≫ E.f i) hg).hom.hom (ζ (ι ≫ E.f i) hg).property).flip pt b hab
   have hM := PolarizedFamily.Hom.isPullback_of_isHomLift
     (pullbackFiber (polarizedProjection B) (D.obj (ι ≫ E.f i) hg)
-      (pullback.fst (ι ≫ E.f i) (ι ≫ E.f i))).2 (D.obj (ι ≫ E.f i) hg).2
+      (pullback.fst (ι ≫ E.f i) (ι ≫ E.f i))).property (D.obj (ι ≫ E.f i) hg).property
     (pullback.fst (ι ≫ E.f i) (ι ≫ E.f i))
-    (IsPreFibered.pullbackMap (D.obj (ι ≫ E.f i) hg).2 (pullback.fst (ι ≫ E.f i) (ι ≫ E.f i)))
+    (IsPreFibered.pullbackMap (D.obj (ι ≫ E.f i) hg).property
+        (pullback.fst (ι ≫ E.f i) (ι ≫ E.f i)))
   have hG := PolarizedFamily.Hom.isPullback_of_isHomLift
     (pullbackFiber (polarizedProjection B) (D.obj (ι ≫ E.f i) hg)
-      (pullback.fst (ι ≫ E.f i) (ι ≫ E.f i))).2 (D.obj (ι ≫ E.f i) hg).2
+      (pullback.fst (ι ≫ E.f i) (ι ≫ E.f i))).property (D.obj (ι ≫ E.f i) hg).property
     (pullback.snd (ι ≫ E.f i) (ι ≫ E.f i))
     (D.glueHom hg (pullback.fst (ι ≫ E.f i) (ι ≫ E.f i)) (pullback.snd (ι ≫ E.f i) (ι ≫ E.f i))
       pullback.condition)
   have hsch := isPullback_comp_of_isPullback_base _ _ _
-    (B.inclusion.mapIso (eqToIso (D.obj (ι ≫ E.f i) hg).2)) _ _ _ _ _ hmr hM.w hG
+    (B.inclusion.mapIso (eqToIso (D.obj (ι ≫ E.f i) hg).property)) _ _ _ _ _ hmr hM.w hG
     ((IsPullback.of_hasPullback (ι ≫ E.f i) (ι ≫ E.f i)).map B.inclusion)
-  exact range_pointsMap_subset_schematicLocus_of_chart _ _ (D.obj (ι ≫ E.f i) hg).2 W hrangeg
+  exact range_pointsMap_subset_schematicLocus_of_chart _ _ (D.obj (ι ≫ E.f i) hg).property W hrangeg
     (ζ (ι ≫ E.f i) hg) (hglue hg _ _ _) hsch
     (fun ξ => exists_isQuasiAffine_preimage_eq_of_descentDatum D hg q W.ι hqw ξ) ⟨ξ', hξ'⟩
 
@@ -827,21 +832,21 @@ theorem SieveDescentDatum.isEffective_polarized {U : B.Schemes}
       ⦃g : W ⟶ U⦄ (hg : Sieve.ofArrows E.X E.f g) (b : Z ⟶ V) (b' : Z ⟶ W)
       (h : b ≫ f = b' ≫ g), (forgetPolarization B).map
         (Fiber.fiberInclusion.map (D.iso hf hg b b' h).hom ≫
-          IsPreFibered.pullbackMap (D.obj g hg).2 b') ≫ ζ g hg =
-      (forgetPolarization B).map (IsPreFibered.pullbackMap (D.obj f hf).2 b) ≫ ζ f hf :=
+          IsPreFibered.pullbackMap (D.obj g hg).property b') ≫ ζ g hg =
+      (forgetPolarization B).map (IsPreFibered.pullbackMap (D.obj f hf).property b) ≫ ζ f hf :=
     fun _ _ _ _ hf _ hg b b' h =>
       Functor.SieveDescentDatum.map_comp_eq_of_mapF (forgetPolarization_isFibredOneMorphism B) D
         hf hg b b' h _ _ (hglue hf hg b b' h)
-  have hrep : y.1.obj.obj.left.1.IsRepresentable :=
+  have hrep : y.val.obj.obj.left.obj.IsRepresentable :=
     Space.isRepresentable_of_surjective_pointsMap_schematicLocus B integerBase
-      B.contains_integerBase y.1.obj.obj.left.2 fun pt =>
-        mem_range_schematicLocus_of_descentDatum E hE D y.1 y.2 ζ hζ
+      B.contains_integerBase y.val.obj.obj.left.property fun pt =>
+        mem_range_schematicLocus_of_descentDatum E hE D y.val y.property ζ hζ
           (fun _ _ _ hf ε ε' heq => hglue' hf hf ε ε' heq) pt
   have := hrep
   exact (PolarizedDescentScheme.ofRepresented y
     (fun i => ζ (E.f i) (Sieve.ofArrows_mk E.X E.f i)) (fun i => hζ _ _)
     (fun i j _ b b' h => hglue' (Sieve.ofArrows_mk E.X E.f i) (Sieve.ofArrows_mk E.X E.f j) b b' h)
-    y.1.obj.obj.left.1.reprW).isEffective
+    y.val.obj.obj.left.obj.reprW).isEffective
     (BigFppfSite.ofArrows_inclusion_mem_fpqcPrecoverage hE)
 
 variable (B)

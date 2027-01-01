@@ -30,6 +30,19 @@ namespace AlgebraicGeometry.Artin.ContractionSituation
 
 attribute [local instance] Space.pointTopology
 
+/-- Pullbacks of fppf sheaves on `BigFppfOver B S hS`: instance search for them times out under
+Lean v4.35.0. -/
+local instance (priority := high) hasPullbacks_sheaf_ContractionClosedImmersionLocal
+    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} :
+    HasPullbacks (FormalSpace.FppfSheaf B S hS) := by
+  infer_instance
+
+local instance (priority := high) hasLimit_cospan_sheaf_ContractionClosedImmersionLocal
+    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+    {X Y Z : FormalSpace.FppfSheaf B S hS} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 section Chart
@@ -48,7 +61,7 @@ theorem hasImageIn_zeroLocusPoints_of_pow (I : Ideal A) {V : BigFppfOver B S hS}
   intro x
   rw [← FormalSpace.toSpecΓ_comp_spec_chartRing v]
   intro a ha
-  show FormalSpace.chartRing v a ∈ (((BigFppfOver.toScheme B S hS).obj V).toSpecΓ x).asIdeal
+  change FormalSpace.chartRing v a ∈ (((BigFppfOver.toScheme B S hS).obj V).toSpecΓ x).asIdeal
   apply Ideal.IsPrime.mem_of_pow_mem inferInstance (n + 1)
   rw [← map_pow, hv _ (Ideal.pow_mem_pow ha _)]
   exact Ideal.zero_mem _
@@ -72,7 +85,7 @@ theorem nonempty_completionSheaf_of_pow (Z : Set (Space.points B S hS
   have hg : Space.HasImageIn B S hS G.toFunctor (Space.pointsMap B S hS _ G.ι ⁻¹' Z) V g := by
     rw [Space.hasImageIn_iff_range_subset]
     rintro _ ⟨p, rfl⟩
-    show Space.pointsMap B S hS _ G.ι (Space.pointsMap B S hS _ (yonedaEquiv.symm g) p) ∈ Z
+    change Space.pointsMap B S hS _ G.ι (Space.pointsMap B S hS _ (yonedaEquiv.symm g) p) ∈ Z
     rw [← Function.comp_apply (f := Space.pointsMap B S hS _ G.ι), ← Space.pointsMap_comp]
     have h1 : yonedaEquiv.symm g ≫ G.ι = yonedaEquiv.symm v ≫
         terminal.from (yoneda.obj (FormalSpace.affineOver B S hS hA f)) := terminal.hom_ext _ _
@@ -88,10 +101,10 @@ omit [IsNoetherianRing A] in
 theorem ker_chartRing_quotientToAffineOver (K : Ideal A) :
     RingHom.ker (FormalSpace.chartRing (Space.quotientToAffineOver B S hS f hA K)) = K := by
   ext a
-  show (Scheme.ΓSpecIso (CommRingCat.of A)).inv a ∈ RingHom.ker
+  change (Scheme.ΓSpecIso (CommRingCat.of A)).inv a ∈ RingHom.ker
       ((BigFppfOver.toScheme B S hS).map (Space.quotientToAffineOver B S hS f hA K)).appTop.hom ↔ _
   rw [Space.ker_appTop_quotientToAffineOver B S hS f hA K]
-  show (Scheme.ΓSpecIso (CommRingCat.of A)).hom ((Scheme.ΓSpecIso (CommRingCat.of A)).inv a)
+  change (Scheme.ΓSpecIso (CommRingCat.of A)).hom ((Scheme.ΓSpecIso (CommRingCat.of A)).inv a)
     ∈ K ↔ _
   rw [Iso.inv_hom_id_apply]
 
@@ -157,7 +170,7 @@ theorem exists_chartIdeal (c : ContractionSituation B S hS)
     have h := Space.toScheme_map_terminal_from B S hS V0
     have : Etale ((BigFppfOver.toScheme B S hS).map (terminal.from V0) ≫
         (Space.toSchemeTerminalIso B S hS).hom) := by
-      rw [h]; show Etale f; infer_instance
+      rw [h]; change Etale f; infer_instance
     exact (MorphismProperty.cancel_right_of_respectsIso (P := @Etale) _ _).1 this
   have h1 : Space.IsEtale B S hS (yoneda.map (terminal.from V0)) :=
     (Space.isEtale_iff_presheaf_of_yoneda B S hS _).2
@@ -210,8 +223,8 @@ theorem exists_chartIdeal (c : ContractionSituation B S hS)
     constructor
     · rintro ⟨y⟩
       have := subsingleton_terminal_obj (B := B) (S := S) (hS := hS) (Opposite.op V)
-      rw [Subsingleton.elim (q0.app _ v) y.1]
-      exact y.2
+      rw [Subsingleton.elim (q0.app _ v) y.val]
+      exact y.property
     · intro hv
       exact ⟨⟨_, hv⟩⟩
   -- a point of the chart is invertible on `I` exactly when it avoids `Z`
@@ -220,7 +233,8 @@ theorem exists_chartIdeal (c : ContractionSituation B S hS)
         q0.app _ v ∈ (Space.openSubspaceOfPoints B S hS _ Zᶜ).obj (Opposite.op V) := by
     intro V _ v
     rw [← FormalSpace.range_subset_compl_zeroLocusPoints_iff I v]
-    show _ ↔ Set.range (Space.pointsMap B S hS (yoneda.obj V) (yonedaEquiv.symm (q0.app _ v))) ⊆ Zᶜ
+    change _ ↔
+      Set.range (Space.pointsMap B S hS (yoneda.obj V) (yonedaEquiv.symm (q0.app _ v))) ⊆ Zᶜ
     have h1 : yonedaEquiv.symm (q0.app _ v) = yoneda.map v ≫ q0 := terminal.hom_ext _ _
     rw [h1, Space.pointsMap_comp, Set.range_comp, hIZ, Set.image_subset_iff, Set.preimage_compl]
   -- every ideal `K` is the kernel of an affine point, which kills any ideal contained in `K`
@@ -236,7 +250,7 @@ theorem exists_chartIdeal (c : ContractionSituation B S hS)
   let Q := fun n => FormalSpace.quotientStageToAffine B S hS hA f I D hD (st n)
   let Yq := Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)
   -- the kernel of the chart of `Y_{/Z}` is `J'' A^∧`
-  have hKYn : ∀ n : ℕ, (RingHom.ker φY.toRingHom ⊔ (st n).1).comap
+  have hKYn : ∀ n : ℕ, (RingHom.ker φY.toRingHom ⊔ (st n).val).comap
       (algebraMap A (AdicCompletion I A)) = J'' ⊔ I ^ (n + 1) := by
     intro n
     apply le_antisymm
@@ -252,14 +266,14 @@ theorem exists_chartIdeal (c : ContractionSituation B S hS)
           hom_ext_completionSheaf_terminal Z _ _⟩
       intro a ha
       obtain ⟨k, hk, j, hj, hkj⟩ := Submodule.mem_sup.1 (Ideal.mem_comap.1 ha)
-      have hmk : Ideal.Quotient.mk (st n).1 (algebraMap A (AdicCompletion I A) a) =
-          Ideal.Quotient.mk (st n).1 k := by
+      have hmk : Ideal.Quotient.mk (st n).val (algebraMap A (AdicCompletion I A) a) =
+          Ideal.Quotient.mk (st n).val k := by
         rw [← hkj, map_add, Ideal.Quotient.eq_zero_iff_mem.2 hj, add_zero]
       have := hlift k hk
       rwa [← hmk, hring, ← RingHom.mem_ker, hker] at this
     · -- a point over the stage killing the chart kernel of `Y_{/Z}` lies in `Y`
       refine sup_le ?_ ?_
-      · let K := (RingHom.ker φY.toRingHom ⊔ (st n).1).comap (algebraMap A (AdicCompletion I A))
+      · let K := (RingHom.ker φY.toRingHom ⊔ (st n).val).comap (algebraMap A (AdicCompletion I A))
         obtain ⟨T, _, t, hker, htI⟩ := hpt K (I ^ (n + 1)) fun a ha =>
           Ideal.mem_comap.2 (Ideal.mem_sup_right (Ideal.mem_map_of_mem _ ha))
         obtain ⟨t', ht', hring⟩ := FormalSpace.exists_stage_factor hA f I hI n t htI
@@ -267,8 +281,8 @@ theorem exists_chartIdeal (c : ContractionSituation B S hS)
           (Iso.refl _) hCYa (IsPullback.of_hasPullback _ _) eY φY hφY (st n) t').2 (by
             intro x hx
             obtain ⟨a, ha⟩ := Ideal.exists_sub_algebraMap_mem_map_pow I x (n + 1)
-            have hmk : Ideal.Quotient.mk (st n).1 x =
-                Ideal.Quotient.mk (st n).1 (algebraMap A (AdicCompletion I A) a) :=
+            have hmk : Ideal.Quotient.mk (st n).val x =
+                Ideal.Quotient.mk (st n).val (algebraMap A (AdicCompletion I A) a) :=
               Ideal.Quotient.eq.2 ha
             have haK : a ∈ K := by
               refine Ideal.mem_comap.2 ?_
@@ -282,8 +296,8 @@ theorem exists_chartIdeal (c : ContractionSituation B S hS)
         rwa [hker] at this
       · exact fun a ha => Ideal.mem_comap.2 (Ideal.mem_sup_right (Ideal.mem_map_of_mem _ ha))
   have hKY : RingHom.ker φY.toRingHom = J''.map (algebraMap A (AdicCompletion I A)) := by
-    have hsup : ∀ n : ℕ, RingHom.ker φY.toRingHom ⊔ (st n).1 =
-        J''.map (algebraMap A (AdicCompletion I A)) ⊔ (st n).1 := by
+    have hsup : ∀ n : ℕ, RingHom.ker φY.toRingHom ⊔ (st n).val =
+        J''.map (algebraMap A (AdicCompletion I A)) ⊔ (st n).val := by
       intro n
       apply le_antisymm
       · intro x hx
@@ -321,24 +335,24 @@ theorem exists_chartIdeal (c : ContractionSituation B S hS)
   have hθ : ∀ {V : BigFppfOver B S hS} (v : V ⟶ V0) (n : ℕ)
       (v' : V ⟶ (BigAffineFppf.inclusion B S hS).obj (D.stage (st n)))
       (hring : ∀ a : A, ((BigFppfOver.toScheme B S hS).map v').appTop
-          ((Scheme.ΓSpecIso (CommRingCat.of (AdicCompletion I A ⧸ (st n).1))).inv
-            (Ideal.Quotient.mk (st n).1 (algebraMap A (AdicCompletion I A) a))) =
+          ((Scheme.ΓSpecIso (CommRingCat.of (AdicCompletion I A ⧸ (st n).val))).inv
+            (Ideal.Quotient.mk (st n).val (algebraMap A (AdicCompletion I A) a))) =
           FormalSpace.chartRing v a),
       J ≤ RingHom.ker (FormalSpace.chartRing v) →
         ∀ x ∈ RingHom.ker φW.toRingHom, ((BigFppfOver.toScheme B S hS).map v').appTop
-          ((Scheme.ΓSpecIso (CommRingCat.of (AdicCompletion I A ⧸ (st n).1))).inv
-            (Ideal.Quotient.mk (st n).1 x)) = 0 := by
+          ((Scheme.ΓSpecIso (CommRingCat.of (AdicCompletion I A ⧸ (st n).val))).inv
+            (Ideal.Quotient.mk (st n).val x)) = 0 := by
     intro V v n v' hring hJ x hx
     let θ : AdicCompletion I A →+* Γ((BigFppfOver.toScheme B S hS).obj V, ⊤) :=
-      (((Scheme.ΓSpecIso (CommRingCat.of (AdicCompletion I A ⧸ (st n).1))).inv ≫
-        ((BigFppfOver.toScheme B S hS).map v').appTop).hom).comp (Ideal.Quotient.mk (st n).1)
+      (((Scheme.ΓSpecIso (CommRingCat.of (AdicCompletion I A ⧸ (st n).val))).inv ≫
+        ((BigFppfOver.toScheme B S hS).map v').appTop).hom).comp (Ideal.Quotient.mk (st n).val)
     have hJθ : J.map (algebraMap A (AdicCompletion I A)) ≤ RingHom.ker θ := by
       rw [Ideal.map_le_iff_le_comap]
       intro j hj
       rw [Ideal.mem_comap, RingHom.mem_ker]
-      show ((BigFppfOver.toScheme B S hS).map v').appTop
-        ((Scheme.ΓSpecIso (CommRingCat.of (AdicCompletion I A ⧸ (st n).1))).inv
-          (Ideal.Quotient.mk (st n).1 (algebraMap A (AdicCompletion I A) j))) = 0
+      change ((BigFppfOver.toScheme B S hS).map v').appTop
+        ((Scheme.ΓSpecIso (CommRingCat.of (AdicCompletion I A ⧸ (st n).val))).inv
+          (Ideal.Quotient.mk (st n).val (algebraMap A (AdicCompletion I A) j))) = 0
       rw [hring]
       exact RingHom.mem_ker.1 (hJ hj)
     rw [← hJK] at hx
@@ -368,7 +382,7 @@ theorem exists_chartIdeal (c : ContractionSituation B S hS)
       rw [← c.imageY_inf_compl hproper Z hZ hT' u hu] at this
       exact this.1
     have hJ'' := (hmemG' v).1 htY
-    have hIv : I.map (FormalSpace.chartRing v) = ⊤ := (hZt v).2 (htq ▸ (u.app _ x).2)
+    have hIv : I.map (FormalSpace.chartRing v) = ⊤ := (hZt v).2 (htq ▸ (u.app _ x).property)
     rw [← Ideal.map_eq_bot_iff_le_ker]
     have h0 : (I ^ (r + r) * J).map (FormalSpace.chartRing v) = ⊥ := by
       rw [Ideal.map_eq_bot_iff_le_ker]

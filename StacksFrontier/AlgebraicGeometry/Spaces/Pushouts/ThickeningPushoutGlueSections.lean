@@ -27,11 +27,6 @@ pieces flat over `Y` and `Z'`, into flatness of `G(W)` over `Γ(T)` (Stacks 07RW
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
--- The ambient-universe abelian structure on sheaves of modules would be selected ahead of
--- `SheafOfModules.instAbelian` for the `𝒪`-modules here, whose sections live in the universe of
--- the schemes.
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 universe u
 
 namespace AlgebraicGeometry.Space
@@ -46,12 +41,13 @@ variable {Z Z' Y Y' : BigFppfOver B S hS} {i : Z ⟶ Z'} {f : Z ⟶ Y} {g : Z' �
   {pU : U ⟶ (schemeSpaceFunctor B S hS).obj Z} {a : V ⟶ P} {b : U' ⟶ P} {c : U ⟶ V} {d : U ⟶ U'}
 
 variable (E : ThickeningPushoutSpaces i f g h p pV pU' pU a b c d)
-  (dT : ChartDiagram B S hS P.1 ((schemeSpaceFunctor B S hS).obj Y').1 p.hom)
+  (dT : ChartDiagram B S hS P.obj ((schemeSpaceFunctor B S hS).obj Y').obj p.hom)
 include E
 
 section Glue
 
-variable {A : Modules.{u, u} B S hS V.1 V.2} {B' : Modules.{u, u} B S hS U'.1 U'.2}
+variable {A : Modules.{u, u} B S hS V.obj V.property}
+    {B' : Modules.{u, u} B S hS U'.obj U'.property}
   (θ : (modulePullback B S hS d).obj B' ⟶ (modulePullback B S hS c).obj A)
   (φ : (modulePushforward B S hS a).obj A ⟶
     (modulePushforward B S hS (c ≫ a)).obj ((modulePullback B S hS c).obj A))
@@ -217,26 +213,26 @@ theorem isGlued
 section Affine
 
 variable
-    (hU : IsAffine ((SmallEtale.toOver B S hS P.1 ⋙ BigFppfOver.toScheme B S hS).obj dT.U))
-    (hV : IsAffine ((SmallEtale.toOver B S hS ((schemeSpaceFunctor B S hS).obj Y').1 ⋙
+    (hU : IsAffine ((SmallEtale.toOver B S hS P.obj ⋙ BigFppfOver.toScheme B S hS).obj dT.U))
+    (hV : IsAffine ((SmallEtale.toOver B S hS ((schemeSpaceFunctor B S hS).obj Y').obj ⋙
       BigFppfOver.toScheme B S hS).obj dT.V))
 
 include hU in
 /-- The chart `W_Y` of `V` is affine when `W` is. -/
 theorem isAffine_WY :
-    IsAffine ((SmallEtale.toOver B S hS V.1 ⋙ BigFppfOver.toScheme B S hS).obj (E.WY dT)) :=
+    IsAffine ((SmallEtale.toOver B S hS V.obj ⋙ BigFppfOver.toScheme B S hS).obj (E.WY dT)) :=
   isAffine_smallBaseChange_obj B S hS a E.rep_a E.isAffineHom_a dT.U hU
 
 include hU in
 /-- The chart `W_{Z'}` of `U'` is affine when `W` is. -/
 theorem isAffine_WZ' :
-    IsAffine ((SmallEtale.toOver B S hS U'.1 ⋙ BigFppfOver.toScheme B S hS).obj (E.WZ' dT)) :=
+    IsAffine ((SmallEtale.toOver B S hS U'.obj ⋙ BigFppfOver.toScheme B S hS).obj (E.WZ' dT)) :=
   isAffine_smallBaseChange_obj B S hS b E.rep_b E.isAffineHom_b dT.U hU
 
 include hU in
 /-- The chart `W_Z` of `U` is affine when `W` is. -/
 theorem isAffine_WZ :
-    IsAffine ((SmallEtale.toOver B S hS U.1 ⋙ BigFppfOver.toScheme B S hS).obj (E.WZ dT)) :=
+    IsAffine ((SmallEtale.toOver B S hS U.obj ⋙ BigFppfOver.toScheme B S hS).obj (E.WZ dT)) :=
   isAffine_smallBaseChange_obj B S hS c E.rep_c E.isAffineHom_c (E.WY dT) (E.isAffine_WY dT hU)
 
 include hU in
@@ -285,7 +281,7 @@ diagram `W ⟶ T` of `P` over `Y'`, the sections of the glued module over `W` ar
 `Γ(T)` when `A` is flat over `Y` and `B'` over `Z'`. -/
 theorem flat_glue_sections (hA : A.IsQuasicoherentOnSite) (hB : B'.IsQuasicoherentOnSite)
     (hθ : IsIso θ)
-    (hAf : IsFlatOver B S hS V.2 pV.hom A) (hBf : IsFlatOver B S hS U'.2 pU'.hom B')
+    (hAf : IsFlatOver B S hS V.property pV.hom A) (hBf : IsFlatOver B S hS U'.property pU'.hom B')
     (hφ : ∀ x, modulePushforwardCounitApp B S hS (c ≫ a) ((modulePullback B S hS c).obj A)
         (E.dWZW dT) (φ.val.app (op dT.U) x) =
       modulePullbackChartSection B S hS c A (E.dWZ dT)
@@ -294,11 +290,11 @@ theorem flat_glue_sections (hA : A.IsQuasicoherentOnSite) (hB : B'.IsQuasicohere
         (E.dWZW dT) (ψ.val.app (op dT.U) y) =
       θ.val.app (op (E.WZ dT)) (modulePullbackChartSection B S hS d B' (E.dWZZ' dT)
         (modulePushforwardCounitApp B S hS b B' (E.dWZ' dT) y))) :
-    @Module.Flat (chartRing B S hS ((schemeSpaceFunctor B S hS).obj Y').1
-        ((schemeSpaceFunctor B S hS).obj Y').2 dT.V) ((pullback φ ψ).val.obj (op dT.U)) _ _
+    @Module.Flat (chartRing B S hS ((schemeSpaceFunctor B S hS).obj Y').obj
+        ((schemeSpaceFunctor B S hS).obj Y').property dT.V) ((pullback φ ψ).val.obj (op dT.U)) _ _
       (Module.compHom _ (chartDiagramRestrict B S hS p dT)) := by
-  have hTY := isAffine_smallBaseChange_obj B S hS _ E.rep_h E.isAffineHom_sp_h dT.V hV
-  have hTZ' := isAffine_smallBaseChange_obj B S hS _ E.rep_g E.isAffineHom_sp_g dT.V hV
+  have hTY := isAffine_smallBaseChange_obj B S hS _ (rep_h (h := h)) E.isAffineHom_sp_h dT.V hV
+  have hTZ' := isAffine_smallBaseChange_obj B S hS _ (rep_g (g := g)) E.isAffineHom_sp_g dT.V hV
   exact (E.isRelativeSquare dT hU hV).flat_of_isGlued (E.isBaseChangeAlong_glueα dT hU hA)
     (E.isBaseChangeAlong_glueβ dT hU (θ := θ) hB hθ) (E.isGlued dT hφ hψ)
     (flat_sections_of_isFlatOver_chartDiagram B S hS pV A hA hAf (E.dWYT dT)

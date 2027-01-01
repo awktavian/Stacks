@@ -42,6 +42,12 @@ expensive: each candidate subterm is unfolded while matching.
 * [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.additive_smallEtaleRingedToposHom_pushforwardModules
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 -- This file uses the locally small derived-category models below, which are not
 -- global instances (see `StacksFrontier.Homology.DerivedCategory.LocallySmall`):
 -- `D(R)` for sheaves of modules on a small site.
@@ -176,9 +182,7 @@ namespace AlgebraicGeometry.Space
 universe u
 
 attribute [-instance] SheafOfModules.hasDerivedCategory
-  Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-attribute [local instance] HasDerivedCategory.standard SheafOfModules.instAbelian
+attribute [local instance] HasDerivedCategory.standard
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {X X₁ X₀ : AlgebraicSpaces B S hS}
@@ -189,7 +193,7 @@ morphisms `t : X₀ ⟶ X₁`, `i₁ : X₁ ⟶ X` and `i₀ = t ≫ i₁` of al
 `i₀`, is the map of `i₁` at `t_*F`, then `Ri₁,*` of the map of `t` at `F`, then the composition
 map `Ri₁,*Rt_* ⟶ Ri₀,*` conjugate to the inverse of `Li₁^* ⋙ Lt^* ≅ Li₀^*` (Stacks 0D6D). -/
 theorem modulePushforwardSingleToDerived_comp (t : X₀ ⟶ X₁) (i₁ : X₁ ⟶ X) (i₀ : X₀ ⟶ X)
-    (hi : t ≫ i₁ = i₀) (F : Modules.{u, u} B S hS X₀.1 X₀.2) :
+    (hi : t ≫ i₁ = i₀) (F : Modules.{u, u} B S hS X₀.obj X₀.property) :
     (DerivedCategory.singleFunctor _ 0).map
         ((modulePushforwardCompIso B S hS t i₁).app F ≪≫
           eqToIso (congrArg (fun φ => (modulePushforward B S hS φ).obj F) hi)).hom ≫
@@ -212,8 +216,8 @@ theorem modulePushforwardSingleToDerived_comp (t : X₀ ⟶ X₁) (i₁ : X₁ �
       (pushforwardModulesCompTransport B S hS t i₁) (pullbackModulesCompTransport B S hS t i₁)
       rfl
   have key := Stacks.DerivedFunctor.singleDerivedUnit_comp_of_eq.{u + 1, u + 1, u + 1, u + 1, u + 1,
-      u + 1, u + 1, u + 1, u + 1} (A := Modules.{u, u} B S hS X₀.1 X₀.2)
-    (B := Modules.{u, u} B S hS X₁.1 X₁.2) (C := Modules.{u, u} B S hS X.1 X.2)
+      u + 1, u + 1, u + 1, u + 1} (A := Modules.{u, u} B S hS X₀.obj X₀.property)
+    (B := Modules.{u, u} B S hS X₁.obj X₁.property) (C := Modules.{u, u} B S hS X.obj X.property)
     (hFa := modulePushforward_additive B S hS t) (hGa := modulePushforward_additive B S hS i₁)
     (hHa := modulePushforward_additive B S hS (t ≫ i₁))
     (hF'a := additive_smallEtaleRingedToposHom_pushforwardModules B S hS t)
@@ -236,7 +240,8 @@ theorem modulePushforwardSingleToDerived_comp (t : X₀ ⟶ X₁) (i₁ : X₁ �
     (mapHomotopyCategory_modulePushforward_comp_Qh_eq B S hS t)
     (mapHomotopyCategory_modulePushforward_comp_Qh_eq B S hS i₁)
     (mapHomotopyCategory_modulePushforward_comp_Qh_eq B S hS (t ≫ i₁)) rfl rfl rfl hU' F
-  have hσ : ∀ {Y₁ Y₂ : AlgebraicSpaces B S hS} (f : Y₁ ⟶ Y₂) (M : Modules.{u, u} B S hS Y₁.1 Y₁.2),
+  have hσ : ∀ {Y₁ Y₂ : AlgebraicSpaces B S hS} (f : Y₁ ⟶
+      Y₂) (M : Modules.{u, u} B S hS Y₁.obj Y₁.property),
       (modulePushforwardSingleToDerived B S hS f).app M =
         Stacks.DerivedFunctor.singleDerivedUnit (modulePushforward B S hS f)
           (derivedModulePushforward B S hS f) (derivedModulePushforwardUnit B S hS f) M :=

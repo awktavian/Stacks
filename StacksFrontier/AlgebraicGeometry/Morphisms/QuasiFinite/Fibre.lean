@@ -69,7 +69,7 @@ public theorem finite_setOf_mapsTo_and_quasiFiniteAt
 /-- Points of the fibre `f.fiber y` map to `y`. -/
 private lemma apply_fiberι {X Y : Scheme.{u}} (f : X ⟶ Y) (y : Y) (z : f.fiber y) :
     f (f.fiberι y z) = y :=
-  (f.fiberHomeo y z).2
+  (f.fiberHomeo y z).property
 
 /-- A point of the fibre over `f x` whose image is `x` is the canonical point `f.asFiber x`. -/
 private lemma eq_asFiber_of_fiberι_eq {X Y : Scheme.{u}} (f : X ⟶ Y) {x : X}
@@ -134,7 +134,7 @@ public theorem quasiFiniteAt_over_genericPoint_tfae {X Y : Scheme.{u}} (f : X �
       ⟨irreducibleComponent z, irreducibleComponent_mem_irreducibleComponents z⟩
     let ξ : f.fiber η := genericPoints.ofComponent C
     have hξgenX : f.fiberι η ξ ∈ genericPoints X :=
-      genericPoints_fiber_maps_to_genericPoints f η hη ξ (genericPoints.ofComponent C).2
+      genericPoints_fiber_maps_to_genericPoints f η hη ξ (genericPoints.ofComponent C).property
     have hmapξ : f (f.fiberι η ξ) = η := apply_fiberι f η ξ
     have ⟨hclosed, _⟩ :
         IsClosed ({f.asFiber (f.fiberι η ξ)} : Set (f.fiber (f (f.fiberι η ξ)))) ∧

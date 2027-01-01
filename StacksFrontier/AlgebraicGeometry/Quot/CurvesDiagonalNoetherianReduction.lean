@@ -77,12 +77,12 @@ theorem isQuasiCompact_relocalizeToYoneda_isomSpace_of_noetherian
     (hiso : ∀ (U : BigFppfOver B integerBase hZ) (y₁ y₂ : (curvesSmall B hZ).val.p.Fiber U),
       Nonempty (Arrow.mk (OverShriek.relocalizeToYoneda U.hom
             (Stack.isomSpace B integerBase hZ (curvesSmall B hZ) U y₁ y₂) ≫
-          yoneda.map (eqToHom y₁.2.symm)) ≅
+          yoneda.map (eqToHom y₁.property.symm)) ≅
         Arrow.mk (CurveFamily.isomFunctorProjection
-          (ShrinkHoms.fromShrinkHoms y₁.1 : CurveFamily B hZ)
-          (ShrinkHoms.fromShrinkHoms y₂.1 : CurveFamily B hZ)
-          ((ShrinkHoms.fromShrinkHoms y₂.1 : CurveFamily B hZ).toBase.hom ≫
-            yoneda.map (eqToHom (y₂.2.trans y₁.2.symm))))))
+          (ShrinkHoms.fromShrinkHoms y₁.val : CurveFamily B hZ)
+          (ShrinkHoms.fromShrinkHoms y₂.val : CurveFamily B hZ)
+          ((ShrinkHoms.fromShrinkHoms y₂.val : CurveFamily B hZ).toBase.hom ≫
+            yoneda.map (eqToHom (y₂.property.trans y₁.property.symm))))))
     (hN : ∀ (F' G' : CurveFamily B hZ) (hb' : G'.base = F'.base),
       IsAffine ((BigFppfOver.toScheme B integerBase hZ).obj F'.base) →
       IsNoetherian ((BigFppfOver.toScheme B integerBase hZ).obj F'.base) →
@@ -97,13 +97,13 @@ theorem isQuasiCompact_relocalizeToYoneda_isomSpace_of_noetherian
   obtain ⟨e⟩ := hiso U y₁ y₂
   have halg' := isAlgebraicSpace_of_iso B integerBase hZ (Arrow.leftFunc.mapIso e).symm halg
   have hqc := CurveFamily.isQuasiCompact_isomFunctorProjection_of_affine
-    (ShrinkHoms.fromShrinkHoms y₁.1 : CurveFamily B hZ)
-    (ShrinkHoms.fromShrinkHoms y₂.1 : CurveFamily B hZ) (y₂.2.trans y₁.2.symm) halg'
+    (ShrinkHoms.fromShrinkHoms y₁.val : CurveFamily B hZ)
+    (ShrinkHoms.fromShrinkHoms y₂.val : CurveFamily B hZ) (y₂.property.trans y₁.property.symm) halg'
     (fun F' G' hb' haff =>
       CurveFamily.isQuasiCompactSpace_isomFunctor_of_isLimitPreserving hlim hN F' G' hb' haff)
   have := isQuasiCompact_respectsIso B hZ
   exact (Space.isQuasiCompact_comp_isIso_iff B integerBase hZ _
-    (yoneda.map (eqToHom y₁.2.symm))).1 ((MorphismProperty.arrow_mk_iso_iff _ e).2 hqc)
+    (yoneda.map (eqToHom y₁.property.symm))).1 ((MorphismProperty.arrow_mk_iso_iff _ e).2 hqc)
 
 end curvesSmall
 
@@ -147,12 +147,12 @@ theorem isQuasiCompact_relativeDiagonal_curvesAlgebraicStack_of_noetherian
         (curvesSmall B hZ).isFiberedInGroupoids.isFibered
       Nonempty (Arrow.mk (OverShriek.relocalizeToYoneda U.hom
             (Stack.isomSpace B integerBase hZ (curvesSmall B hZ) U y₁ y₂) ≫
-          yoneda.map (eqToHom y₁.2.symm)) ≅
+          yoneda.map (eqToHom y₁.property.symm)) ≅
         Arrow.mk (CurveFamily.isomFunctorProjection
-          (ShrinkHoms.fromShrinkHoms y₁.1 : CurveFamily B hZ)
-          (ShrinkHoms.fromShrinkHoms y₂.1 : CurveFamily B hZ)
-          ((ShrinkHoms.fromShrinkHoms y₂.1 : CurveFamily B hZ).toBase.hom ≫
-            yoneda.map (eqToHom (y₂.2.trans y₁.2.symm))))))
+          (ShrinkHoms.fromShrinkHoms y₁.val : CurveFamily B hZ)
+          (ShrinkHoms.fromShrinkHoms y₂.val : CurveFamily B hZ)
+          ((ShrinkHoms.fromShrinkHoms y₂.val : CurveFamily B hZ).toBase.hom ≫
+            yoneda.map (eqToHom (y₂.property.trans y₁.property.symm))))))
     (hN : ∀ (F' G' : CurveFamily B hZ) (hb' : G'.base = F'.base),
       IsAffine ((BigFppfOver.toScheme B integerBase hZ).obj F'.base) →
       IsNoetherian ((BigFppfOver.toScheme B integerBase hZ).obj F'.base) →
@@ -171,7 +171,8 @@ theorem isQuasiCompact_relativeDiagonal_curvesAlgebraicStack_of_noetherian
   have halg := (Stack.prop_algebraicSpaceMap_relativeDiagonal_iff_isomSpace B integerBase hZ PA
     (Stack.structureMorphism B integerBase hZ (curvesAlgebraicStack B hZ h))
     (Stack.faithful_schemeStack_p.{u, w} B integerBase hZ) U y hy F hF hE).1
-    ((spacesOverSmallerBaseFunctor B U.left.1 integerBase U.left.2 hZ U.hom).obj ⟨F, hF⟩).property
+    ((spacesOverSmallerBaseFunctor B U.left.obj integerBase U.left.property hZ U.hom).obj
+        ⟨F, hF⟩).property
   exact (Stack.prop_algebraicSpaceMap_relativeDiagonal_iff_isomSpace B integerBase hZ
     (@Space.IsQuasiCompact B integerBase hZ)
     (Stack.structureMorphism B integerBase hZ (curvesAlgebraicStack B hZ h))
@@ -201,12 +202,12 @@ theorem
         (curvesSmall B hZ).isFiberedInGroupoids.isFibered
       Nonempty (Arrow.mk (OverShriek.relocalizeToYoneda U.hom
             (Stack.isomSpace B integerBase hZ (curvesSmall B hZ) U y₁ y₂) ≫
-          yoneda.map (eqToHom y₁.2.symm)) ≅
+          yoneda.map (eqToHom y₁.property.symm)) ≅
         Arrow.mk (CurveFamily.isomFunctorProjection
-          (ShrinkHoms.fromShrinkHoms y₁.1 : CurveFamily B hZ)
-          (ShrinkHoms.fromShrinkHoms y₂.1 : CurveFamily B hZ)
-          ((ShrinkHoms.fromShrinkHoms y₂.1 : CurveFamily B hZ).toBase.hom ≫
-            yoneda.map (eqToHom (y₂.2.trans y₁.2.symm))))))
+          (ShrinkHoms.fromShrinkHoms y₁.val : CurveFamily B hZ)
+          (ShrinkHoms.fromShrinkHoms y₂.val : CurveFamily B hZ)
+          ((ShrinkHoms.fromShrinkHoms y₂.val : CurveFamily B hZ).toBase.hom ≫
+            yoneda.map (eqToHom (y₂.property.trans y₁.property.symm))))))
     (hN : ∀ (F' G' : CurveFamily B hZ) (hb' : G'.base = F'.base),
       IsAffine ((BigFppfOver.toScheme B integerBase hZ).obj F'.base) →
       IsNoetherian ((BigFppfOver.toScheme B integerBase hZ).obj F'.base) →

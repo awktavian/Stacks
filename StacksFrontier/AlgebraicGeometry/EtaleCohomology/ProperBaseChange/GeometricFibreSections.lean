@@ -9,7 +9,7 @@ public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.SmallEtaleStalkBa
 import StacksCore.Tactic.EgaSgaAttribute
 
 /-!
-# Sections over a geometric fibre, and Stacks 0A3T over a strictly henselian local base
+# Sections over a geometric fibre, and the comparison map of Stacks 0A3T
 
 Let `f : X ⟶ S` be a morphism of schemes and `x : Spec Ω ⟶ S` a geometric point, `Ω` a
 separably closed field. The fibre of `f` at `x` is `X_x = X ×_S Spec Ω`, and a sheaf of sets `F`
@@ -27,9 +27,7 @@ global sections of a direct image are the global sections of the sheaf itself.
 The same initiality holds over the spectrum of a strictly henselian local ring `R`, for a
 geometric point above the closed point: an étale `Spec R`-scheme with a lift of that point has a
 section through the lift, and only one. So over such a base the stalk of a direct image is the
-set of global sections upstairs, and the chain of Tag 0A3T can be run: restriction to the closed
-fibre by [Stacks, Tag 0A3S], then extension of the separably closed residue field to `Ω` by
-[Stacks, Tag 0A3I].
+set of global sections upstairs.
 
 ## Main definitions
 
@@ -65,10 +63,10 @@ fibre by [Stacks, Tag 0A3S], then extension of the separably closed residue fiel
 * `Stacks.EtaleCohomology.pushforwardSheafFiberClosedPointIsoClosedFibreGamma` and
   `Stacks.EtaleCohomology.pushforwardSheafFiberClosedPointIsoGeometricFibreGamma` — for `f`
   proper over a strictly henselian local base, the stalk of `f_*F` at such a point is the set of
-  global sections over the closed fibre, respectively over the geometric fibre. Both carry the
-  hypothesis `hcompat` of [Stacks, Tag 0A3S].
-* `Stacks.EtaleCohomology.closedFibreBaseChange_fst_comp_closedFibreInclusion` — the scheme
-  whose sections the previous isomorphism computes is the geometric fibre:
+  global sections over the closed fibre, respectively over the geometric fibre, given the
+  hypothesis `hcompat` of the henselian-local form of [Stacks, Tag 0A3S].
+* `Stacks.EtaleCohomology.closedFibreBaseChange_fst_comp_closedFibreInclusion` — the base
+  change of the closed fibre along a residue field extension is the geometric fibre:
   `(X ×_{Spec R} Spec κ(R)) ×_{Spec κ(R)} Spec Ω` projects to `X` as `X ×_{Spec R} Spec Ω` does.
 * `Stacks.EtaleCohomology.properGeometricFibreComparison` — the comparison map of Tag 0A3T for
   an arbitrary base, and `isIso_properGeometricFibreComparison_of_isIso`, its bijectivity
@@ -76,38 +74,10 @@ fibre by [Stacks, Tag 0A3S], then extension of the separably closed residue fiel
 
 ## Implementation notes
 
-**No tag attribute for Tag 0A3T is attached, and its bijectivity over an arbitrary base is not
-asserted.** The proof of the tag is the composite of Tag 03Q9 for sheaves of sets, which
-identifies `(f_*F)_x` with the sections of `p⁻¹F` over `X ×_S Spec(O^{sh}_{S,x})`, with
-Tag 0A3S for the proper morphism `X ×_S Spec(O^{sh}_{S,x}) ⟶ Spec(O^{sh}_{S,x})` over the
-strictly henselian local base, and with Tag 0A3I for the extension of the separably closed
-residue field of that base to `Ω`. All three are run here, in
-`pushforwardSheafFiberClosedPointIsoGeometricFibreGamma`, *for a base that is already the
-spectrum of a strictly henselian local ring*: there Tag 03Q9 is the initiality above and needs
-nothing, Tag 0A3S is
-`isIso_globalSectionsComparison_closedFibre_of_henselianLocalRing` and contributes its
-hypothesis `hcompat`, and Tag 0A3I is
-`globalSectionsSmallEtaleInverseImageIso_of_isSepClosed`.
-
-Two inputs are therefore still owed for an arbitrary base.
-
-The first is Tag 03Q9 itself, for sheaves of sets: the reduction of an arbitrary base `S` to
-`Spec(O^{sh}_{S,x})`, which is what the restricted form proved here does *not* supply — over a
-strictly henselian local base the strict henselization is the base and the reduction is vacuous.
-In the source it rests on Tag 03Q6, that étale cohomology commutes with the limit of the affine
-étale neighbourhoods of the point, and through it on Tag 09YQ; neither is formalized. The
-geometry of that limit is available, as
-`AlgebraicGeometry.strictHenselizationConeIsLimit`, but the statement about sections is not.
-
-The second is the surjectivity half of Tag 09ZF, which Tag 0A3S consumes and which rests on
-Tag 09Z0 and Tag 09Z3; it is carried as `hcompat`, asking that every global section of
-`F|_{X₀}` admit a presenting family of sections of `F` over objects of the small étale site
-covering `X` which agree on the pairwise fibre products.
-
-The comparison map of the tag over an arbitrary base is `properGeometricFibreComparison`, and
-`isIso_properGeometricFibreComparison_of_isIso` reduces its bijectivity to the base change map
-`Stacks.EtaleCohomology.smallEtaleSetBaseChange` of the cartesian square defining `X_x` being an
-isomorphism, which is the assertion of Tag 0A3U at a geometric point.
+The bijectivity of `properGeometricFibreComparison` for `f` proper, **[Stacks, Tag 0A3T]**, is
+`Stacks.EtaleCohomology.isIso_properGeometricFibreComparison_of_isProper`, in the module
+`ProperPushforwardBaseChangeUnconditional` of this directory, which carries the tag; it goes
+through the reduction `isIso_properGeometricFibreComparison_of_isIso` of this file and Tag 0A3U.
 
 ## References
 
@@ -147,20 +117,21 @@ def pointSmallEtaleIdElement :
 `Spec Ω`-scheme is itself the unique morphism of neighbourhoods out of this one. -/
 def isInitialPointSmallEtaleIdElement :
     IsInitial (show (pointSmallEtale (𝟙 (Spec (.of Ω)))).fiber.Elements from
-      ⟨Scheme.Etale.mk (𝟙 (Spec (.of Ω))), pointSmallEtaleIdElement Ω⟩) := by
+      (Functor.Elements.mk (obj := Scheme.Etale.mk (𝟙 (Spec (.of Ω))))
+        (pointSmallEtaleIdElement Ω))) := by
   apply IsInitial.ofUniqueHom
     (fun U : (pointSmallEtale (𝟙 (Spec (.of Ω)))).fiber.Elements ↦
-      CategoryOfElements.homMk _ U
-      (MorphismProperty.Over.homMk U.2.left (CategoryTheory.Over.w U.2)) ?_)
+      Functor.Elements.homMk
+      (MorphismProperty.Over.homMk U.val.left (CategoryTheory.Over.w U.val)) ?_)
     (fun U morphism ↦ ?_)
   · apply CategoryTheory.Over.OverMorphism.ext
-    change (𝟙 (Spec (.of Ω))) ≫ U.2.left = U.2.left
+    change (𝟙 (Spec (.of Ω))) ≫ U.val.left = U.val.left
     exact Category.id_comp _
-  · apply CategoryOfElements.ext
+  · apply Functor.Elements.hom_ext
     apply MorphismProperty.Over.Hom.ext
-    have h : 𝟙 (Spec (.of Ω)) ≫ morphism.1.left = U.2.left :=
-      congrArg (fun b ↦ b.left) morphism.2
-    exact (Category.id_comp morphism.1.left).symm.trans h
+    have h : 𝟙 (Spec (.of Ω)) ≫ morphism.hom.left = U.val.left :=
+      congrArg (fun b ↦ b.left) morphism.map_val
+    exact (Category.id_comp morphism.hom.left).symm.trans h
 
 /-- The germ at the canonical point of `Spec Ω` of a section over the final object of the small
 étale site, as a natural transformation in the presheaf. -/
@@ -180,7 +151,8 @@ def presheafFiberIdIsoSections :
       (pointSmallEtale (𝟙 (Spec (.of Ω)))).presheafFiber := by
   letI : ∀ P, IsIso ((sectionsToPresheafFiberId.{u, v} Ω).app P) := fun P ↦
     ((pointSmallEtale (𝟙 (Spec (.of Ω)))).isColimitPresheafFiberCocone P).isIso_ι_app_of_isTerminal
-      (op ⟨Scheme.Etale.mk (𝟙 (Spec (.of Ω))), pointSmallEtaleIdElement Ω⟩)
+      (op (Functor.Elements.mk (obj := Scheme.Etale.mk (𝟙 (Spec (.of Ω))))
+        (pointSmallEtaleIdElement Ω)))
       (isInitialPointSmallEtaleIdElement Ω).op
   letI := NatIso.isIso_of_isIso_app (sectionsToPresheafFiberId.{u, v} Ω)
   exact asIso (sectionsToPresheafFiberId.{u, v} Ω)
@@ -250,8 +222,8 @@ the base change map of the cartesian square, read on global sections over `Spec 
 identification of the stalk at `x` with the global sections of the inverse image and of the
 global sections of a direct image with the global sections upstairs.
 
-Tag 0A3T asserts that this map is bijective when `f` is proper. That is not proved here; see the
-implementation notes. -/
+For `f` proper this map is bijective, [Stacks, Tag 0A3T]:
+`Stacks.EtaleCohomology.isIso_properGeometricFibreComparison_of_isProper`. -/
 @[sga "4 XII 5.2"]
 def properGeometricFibreComparison :
     (smallEtaleBaseChange f).sheafPushforwardContinuous (Type (max (u + 1) v))
@@ -311,7 +283,7 @@ theorem eq_of_etale_section_of_comp_eq {T : Scheme.{u}} (g : T ⟶ Spec (.of R))
       congrArg (fun k : Spec (.of Ω) ⟶ T ↦ k (default : Spec (.of Ω))) hcomp
   have hoi : IsOpenImmersion t' := isOpenImmersion_of_etale_section g t' ht'
   have hclosed : IsLocalRing.closedPoint R ∈ t ⁻¹ᵁ t'.opensRange := by
-    show t (IsLocalRing.closedPoint R) ∈ t'.opensRange
+    change t (IsLocalRing.closedPoint R) ∈ t'.opensRange
     rw [Scheme.Hom.mem_opensRange]
     exact ⟨IsLocalRing.closedPoint R, hpt.symm⟩
   have htop : t ⁻¹ᵁ t'.opensRange = ⊤ := IsLocalRing.closed_point_mem_iff.mp hclosed
@@ -344,27 +316,28 @@ that lift, and only one. -/
 @[ega "IV 18.5.11" "special case", sga "3 X 4.5" "special case"]
 def isInitialPointSmallEtaleClosedPointElement :
     IsInitial (show (pointSmallEtale x).fiber.Elements from
-      ⟨Scheme.Etale.mk (𝟙 (Spec (.of R))), pointSmallEtaleClosedPointElement x⟩) := by
+      (Functor.Elements.mk (obj := Scheme.Etale.mk (𝟙 (Spec (.of R))))
+        (pointSmallEtaleClosedPointElement x))) := by
   classical
   have hsec : ∀ U : (pointSmallEtale x).fiber.Elements,
-      ∃ t : Spec (.of R) ⟶ U.1.left,
-        t ≫ U.1.hom = 𝟙 (Spec (.of R)) ∧ x ≫ t = U.2.left := fun U ↦ by
-    let : Etale U.1.hom := U.1.prop
+      ∃ t : Spec (.of R) ⟶ U.obj.left,
+        t ≫ U.obj.hom = 𝟙 (Spec (.of R)) ∧ x ≫ t = U.val.left := fun U ↦ by
+    let : Etale U.obj.hom := U.obj.prop
     exact AlgebraicGeometry.exists_hom_of_strictlyHenselian
       ({ residueField := Ω, hom := x } : GeometricPoint (Spec (.of R)))
-      (𝟙 (Spec (.of R))) x (Category.comp_id x) hx U.1.hom U.2.left
-      (CategoryTheory.Over.w U.2)
-  refine IsInitial.ofUniqueHom (fun U ↦ CategoryOfElements.homMk _ U
+      (𝟙 (Spec (.of R))) x (Category.comp_id x) hx U.obj.hom U.val.left
+      (CategoryTheory.Over.w U.val)
+  refine IsInitial.ofUniqueHom (fun U ↦ Functor.Elements.homMk
     (MorphismProperty.Over.homMk (hsec U).choose (hsec U).choose_spec.1) ?_) (fun U m ↦ ?_)
   · apply CategoryTheory.Over.OverMorphism.ext
-    change x ≫ (hsec U).choose = U.2.left
+    change x ≫ (hsec U).choose = U.val.left
     exact (hsec U).choose_spec.2
-  · apply CategoryOfElements.ext
+  · apply Functor.Elements.hom_ext
     apply MorphismProperty.Over.Hom.ext
-    let : Etale U.1.hom := U.1.prop
-    have hw : m.1.left ≫ U.1.hom = 𝟙 (Spec (.of R)) := CategoryTheory.Over.w m.1.hom
-    have hpoint : x ≫ m.1.left = U.2.left := congrArg (fun b ↦ b.left) m.2
-    exact eq_of_etale_section_of_comp_eq U.1.hom x hx m.1.left (hsec U).choose hw
+    let : Etale U.obj.hom := U.obj.prop
+    have hw : m.hom.left ≫ U.obj.hom = 𝟙 (Spec (.of R)) := CategoryTheory.Over.w m.hom.hom
+    have hpoint : x ≫ m.hom.left = U.val.left := congrArg (fun b ↦ b.left) m.map_val
+    exact eq_of_etale_section_of_comp_eq U.obj.hom x hx m.hom.left (hsec U).choose hw
       (hsec U).choose_spec.1 (hpoint.trans (hsec U).choose_spec.2.symm)
 
 /-- The germ at the geometric point of a section over the final object of the small étale site
@@ -385,7 +358,8 @@ def presheafFiberClosedPointIsoSections :
       (pointSmallEtale x).presheafFiber := by
   letI : ∀ P, IsIso ((sectionsToPresheafFiberClosedPoint.{u, v} x).app P) := fun P ↦
     ((pointSmallEtale x).isColimitPresheafFiberCocone P).isIso_ι_app_of_isTerminal
-      (op ⟨Scheme.Etale.mk (𝟙 (Spec (.of R))), pointSmallEtaleClosedPointElement x⟩)
+      (op (Functor.Elements.mk (obj := Scheme.Etale.mk (𝟙 (Spec (.of R))))
+        (pointSmallEtaleClosedPointElement x)))
       (isInitialPointSmallEtaleClosedPointElement x hx).op
   letI := NatIso.isIso_of_isIso_app (sectionsToPresheafFiberClosedPoint.{u, v} x)
   exact asIso (sectionsToPresheafFiberClosedPoint.{u, v} x)
@@ -423,9 +397,10 @@ above the closed point, `(f_*F)_x = Γ(X₀, F|_{X₀})` with `X₀ = X ×_{Spec
 naturally in the sheaf of sets `F`.
 
 The first factor is Tag 03Q9 for sheaves of sets over a strictly henselian base, which is
-unconditional; the second is [Stacks, Tag 0A3S], whose surjectivity half is the carried
-hypothesis `hcompat` of
-`Stacks.EtaleCohomology.isIso_globalSectionsComparison_closedFibre_of_henselianLocalRing`. -/
+unconditional; the second is [Stacks, Tag 0A3S] in the form
+`Stacks.EtaleCohomology.isIso_globalSectionsComparison_closedFibre_of_henselianLocalRing`, which
+takes the hypothesis `hcompat`. Tag 0A3S itself is proved without it, as
+`Stacks.EtaleCohomology.isIso_globalSectionsComparison_closedFibre_of_isProper`. -/
 def pushforwardSheafFiberClosedPointIsoClosedFibreGamma [IsProper f]
     (hcompat : ∀ (F : Sheaf (Scheme.smallEtaleTopology X) (Type (max (u + 1) v)))
       (t : ((smallEtaleInverseImage.{u, v} (closedFibreInclusion R f)).obj F).obj.obj
@@ -482,15 +457,14 @@ extension of `κ(R)` and `x` a geometric point of `Spec R` above the closed poin
 `(f_*F)_x = Γ(X_Ω, F|_{X_Ω})` with `X_Ω = (X ×_{Spec R} Spec κ(R)) ×_{Spec κ(R)} Spec Ω`,
 naturally in the sheaf of sets `F`.
 
-This is the whole of the proof of [Stacks, Tag 0A3T] except for the reduction of a general base
-to the strict henselization, which is Tag 03Q9 and is absent: Tag 03Q9 over the already strictly
-henselian base is `pushforwardSheafFiberClosedPointIsoGamma`, Tag 0A3S is the hypothesis
-`hcompat`, and the extension of the separably closed residue field to `Ω` is [Stacks, Tag 0A3I].
-That the right-hand side is the geometric fibre of `f` at `x` is
-`closedFibreBaseChange_fst_comp_closedFibreInclusion`, for `x` the composite point. -/
-@[stacks 0A3T "conditional on the base being `Spec R` for a strictly henselian local ring `R`, \
-the reduction of a general base to the strict henselization being Tag 03Q9 for sheaves of sets, \
-which is absent; and carrying `hcompat`, the hypothesis of the library's Tag 0A3S"]
+This is the chain of the proof of [Stacks, Tag 0A3T] run over a strictly henselian local base:
+Tag 03Q9 there is `pushforwardSheafFiberClosedPointIsoGamma`, Tag 0A3S enters through
+`pushforwardSheafFiberClosedPointIsoClosedFibreGamma` with its hypothesis `hcompat`, and the
+extension of the separably closed residue field to `Ω` is [Stacks, Tag 0A3I]. That the
+right-hand side is the geometric fibre of `f` at `x` is
+`closedFibreBaseChange_fst_comp_closedFibreInclusion`, for `x` the composite point. Tag 0A3T
+itself, for an arbitrary base and with no hypothesis, is
+`Stacks.EtaleCohomology.isIso_properGeometricFibreComparison_of_isProper`. -/
 def pushforwardSheafFiberClosedPointIsoGeometricFibreGamma [IsProper f]
     (hcompat : ∀ (F : Sheaf (Scheme.smallEtaleTopology X) (Type (max (u + 1) v)))
       (t : ((smallEtaleInverseImage.{u, v} (closedFibreInclusion R f)).obj F).obj.obj

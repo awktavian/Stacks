@@ -138,7 +138,8 @@ theorem not_isUnit_natCast_padicIntegerRing : ¬IsUnit (ℓ : integralClosure �
   push_cast at h
   rw [spectralNorm_natCast_self] at h
   have h1 : spectralNorm ℚ_[ℓ] E' ((u⁻¹ : (integralClosure ℤ_[ℓ] E')ˣ) : E') ≤ 1 :=
-    (mem_padicIntegerRing_iff_spectralNorm_le_one ℓ _).1 (u⁻¹ : (integralClosure ℤ_[ℓ] E')ˣ).1.2
+    (mem_padicIntegerRing_iff_spectralNorm_le_one ℓ
+        _).1 (u⁻¹ : (integralClosure ℤ_[ℓ] E')ˣ).val.property
   have : (ℓ : ℝ)⁻¹ * spectralNorm ℚ_[ℓ] E' ((u⁻¹ : (integralClosure ℤ_[ℓ] E')ˣ) : E') < 1 :=
     lt_of_le_of_lt (mul_le_of_le_one_right (by positivity) h1) (inv_natCast_lt_one ℓ)
   exact absurd h this.ne
@@ -180,7 +181,7 @@ theorem natCast_mem_span_pow_padicIntegerRing_iff (k n : ℕ) :
     rw [spectralNorm_mul_eq, spectralNorm_natCast_pow, ← map_natCast (algebraMap ℚ_[ℓ] E') k,
       spectralNorm_extends] at h1
     have hy1 : spectralNorm ℚ_[ℓ] E' (y : E') ≤ 1 :=
-      (mem_padicIntegerRing_iff_spectralNorm_le_one ℓ _).1 y.2
+      (mem_padicIntegerRing_iff_spectralNorm_le_one ℓ _).1 y.property
     have hk : ‖((k : ℤ) : ℚ_[ℓ])‖ ≤ (ℓ : ℝ) ^ (-(n : ℤ)) := by
       rw [Int.cast_natCast, ← h1, zpow_neg, zpow_natCast, inv_pow]
       exact mul_le_of_le_one_left (by positivity) hy1

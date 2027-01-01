@@ -68,8 +68,9 @@ theorem hom_ext_of_pullback_affineDatumInclusion {M N : P.coveringOpen.toScheme.
     {φ ψ : M ⟶ N}
     (h : ∀ V : S.affineOpens, (Scheme.Modules.pullback (P.affineDatumInclusion V)).map φ =
       (Scheme.Modules.pullback (P.affineDatumInclusion V)).map ψ) : φ = ψ := by
-  refine hom_ext_of_pullback_cover (fun V : S.affineOpens => P.toBase ⁻¹ᵁ V.1) (fun x => ?_)
-    (fun V => (P.pieceIso V.1 V.2).inv) (fun V => P.affineDatumInclusion V) (fun V => rfl) h
+  refine hom_ext_of_pullback_cover (fun V : S.affineOpens => P.toBase ⁻¹ᵁ V.val) (fun x => ?_)
+    (fun V => (P.pieceIso V.val V.property).inv) (fun V =>
+        P.affineDatumInclusion V) (fun V => rfl) h
   obtain ⟨V, hV, hxV, -⟩ := exists_isAffineOpen_mem_and_subset (Opens.mem_top (P.toBase.base x))
   exact ⟨⟨V, hV⟩, hxV⟩
 

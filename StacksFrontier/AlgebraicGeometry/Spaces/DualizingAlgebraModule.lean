@@ -116,11 +116,6 @@ open CategoryTheory CategoryTheory.Limits Opposite
 
 universe u
 
-/- The global instances `Abelian (SheafOfModules.{max u v r w} O)` and its Grothendieck
-counterpart leave a stuck universe constraint against modules in the pinned universe `u`. -/
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
@@ -136,14 +131,14 @@ functor theorem: restriction of scalars preserves colimits, and its source — t
 category, the small étale site being essentially small at that universe. -/
 instance isLeftAdjoint_restrictScalars_structureSharp (π : Y ⟶ X) :
     (directImageAlgebraRestrictScalars B S hS π).IsLeftAdjoint := by
-  have hes : EssentiallySmall.{u} (SmallEtale B S hS X.1) := inferInstance
+  have hes : EssentiallySmall.{u} (SmallEtale B S hS X.obj) := inferInstance
   have hG := SheafOfModules.isGrothendieckAbelian_of_essentiallySmall
     (structureRingSheafDirectImage B S hS π)
   have := hG.locallySmall
   have hGX := SheafOfModules.isGrothendieckAbelian_of_essentiallySmall
     (structureRingSheaf B S hS X)
   have := hGX.locallySmall
-  have := locallySmall_modules_smallEtale B S hS X.1 X.2
+  have := locallySmall_modules_smallEtale B S hS X.obj X.property
   have hbig : PreservesColimitsOfSize.{u + 1, u}
       (directImageAlgebraRestrictScalars B S hS π) :=
     AlgebraicGeometry.SheafOfModules.restrictScalars_preservesColimits.{u, u, u, u + 1}
@@ -162,7 +157,7 @@ Stacks 0A6F characterise the internal Hom over the target ring sheaf; it is obta
 abstractly rather than sectionwise, for the universe reason recorded in the module
 documentation. -/
 def directImageAlgebraCoextendScalars (π : Y ⟶ X) :
-    Modules.{u, u} B S hS X.1 X.2 ⥤
+    Modules.{u, u} B S hS X.obj X.property ⥤
       SheafOfModules.{u} (structureRingSheafDirectImage B S hS π) :=
   (directImageAlgebraRestrictScalars B S hS π).rightAdjoint
 

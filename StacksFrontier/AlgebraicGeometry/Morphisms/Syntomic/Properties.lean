@@ -50,7 +50,7 @@ lemma locallyOfFinitePresentation {X S : Scheme.{u}} {f : X ⟶ S}
   intro x
   obtain ⟨U, hx, V, hUV, hsyn⟩ := (syntomicAt_iff f x).mp (hf x)
   refine ⟨V, U, hx, hUV, ?_⟩
-  let := (f.appLE V.1 U.1 hUV).hom.toAlgebra
+  let := (f.appLE V.val U.val hUV).hom.toAlgebra
   exact Algebra.Syntomic.finitePresentation
 
 /-- A syntomic morphism of schemes is flat. -/
@@ -62,7 +62,7 @@ lemma flat {X S : Scheme.{u}} {f : X ⟶ S} (hf : Syntomic f) : Flat f := by
   intro x
   obtain ⟨U, hx, V, hUV, hsyn⟩ := (syntomicAt_iff f x).mp (hf x)
   refine ⟨V, U, hx, hUV, ?_⟩
-  let := (f.appLE V.1 U.1 hUV).hom.toAlgebra
+  let := (f.appLE V.val U.val hUV).hom.toAlgebra
   exact hsyn.flat
 
 /-- A syntomic morphism of schemes is universally open. -/

@@ -109,7 +109,7 @@ sections**, restated with the projection written as
 `AlgebraicGeometry.Space.chartSetProj`.  This is
 `AlgebraicGeometry.Space.modulePushforwardChartIso_hom_app_val_app`. -/
 theorem modulePushforwardChartIso_hom_app_chartSetProj
-    (N : Modules.{u, u} B S hS X.1 X.2) (V : SmallEtale B S hS Y.1)
+    (N : Modules.{u, u} B S hS X.obj X.property) (V : SmallEtale B S hS Y.obj)
     (n : ((modulePushforward B S hS f).obj N).val.obj (op V)) :
     ((modulePushforwardChartIso B S hS f hrep).hom.app N).val.app (op V) n =
       chartSetProj B S hS f hrep (moduleSetSheaf B S hS X N) V n :=
@@ -126,8 +126,8 @@ This is the step the implementation notes of
 does not elaborate.  It is `Stacks.CategoryTheory.proj_congr` — an arbitrary projection applied
 to an equality of sections, with the equality first — at the chart projection; the set-level
 projection is what makes it elaborate, see the implementation notes. -/
-theorem chartSetProj_modulePullbackAdjunction_unit (M : Modules.{u, u} B S hS Y.1 Y.2)
-    (V : SmallEtale B S hS Y.1) (x : M.val.obj (op V)) :
+theorem chartSetProj_modulePullbackAdjunction_unit (M : Modules.{u, u} B S hS Y.obj Y.property)
+    (V : SmallEtale B S hS Y.obj) (x : M.val.obj (op V)) :
     chartSetProj B S hS f hrep
         (moduleSetSheaf B S hS X ((modulePullback B S hS f).obj M)) V
         (((modulePullbackAdjunction B S hS f).unit.app M).val.app (op V) x) =
@@ -144,7 +144,7 @@ theorem chartSetProj_modulePullbackAdjunction_unit (M : Modules.{u, u} B S hS Y.
 /-- The unit of Stacks 03D7 is the topos-level unit followed by the extension-of-scalars unit,
 on sections: the composite adjunction's unit, read at a chart. -/
 theorem chartSetProj_pullbackAdjPushforwardModules_unit
-    (M : Modules.{u, u} B S hS Y.1 Y.2) (V : SmallEtale B S hS Y.1)
+    (M : Modules.{u, u} B S hS Y.obj Y.property) (V : SmallEtale B S hS Y.obj)
     (x : M.val.obj (op V)) :
     chartSetProj B S hS f hrep
         (moduleSetSheaf B S hS X ((modulePullback B S hS f).obj M)) V
@@ -163,7 +163,7 @@ theorem chartSetProj_pullbackAdjPushforwardModules_unit
 
 /-- The extension-of-scalars unit moves out of the chart projection. -/
 theorem chartSetProj_extendScalarsFSharpAdjunction_unit
-    (M : Modules.{u, u} B S hS Y.1 Y.2) (V : SmallEtale B S hS Y.1)
+    (M : Modules.{u, u} B S hS Y.obj Y.property) (V : SmallEtale B S hS Y.obj)
     (x : M.val.obj (op V)) :
     chartSetProj B S hS f hrep
         (moduleSetSheaf B S hS X ((modulePullback B S hS f).obj M)) V
@@ -195,7 +195,7 @@ theorem chartSetProj_extendScalarsFSharpAdjunction_unit
 
 /-- The topos-level unit of modules is, on sections, the topos-level unit of sheaves of sets. -/
 theorem chartSetProj_inverseImageAdjDirectImageModules_unit
-    (M : Modules.{u, u} B S hS Y.1 Y.2) (V : SmallEtale B S hS Y.1)
+    (M : Modules.{u, u} B S hS Y.obj Y.property) (V : SmallEtale B S hS Y.obj)
     (x : M.val.obj (op V)) :
     chartSetProj B S hS f hrep
         ((smallToposMorphismTypeU B S hS f).inverseImage.obj (moduleSetSheaf B S hS Y M)) V
@@ -215,8 +215,8 @@ theorem chartSetProj_inverseImageAdjDirectImageModules_unit
 
 /-- **The chart projection of the unit of Stacks 03D7 is the extension-of-scalars unit applied to
 the chart projection of the topos-level unit of sheaves of sets.** -/
-theorem chartSetProj_modulePullbackAdjunction_unit_eq (M : Modules.{u, u} B S hS Y.1 Y.2)
-    (V : SmallEtale B S hS Y.1) (x : M.val.obj (op V)) :
+theorem chartSetProj_modulePullbackAdjunction_unit_eq (M : Modules.{u, u} B S hS Y.obj Y.property)
+    (V : SmallEtale B S hS Y.obj) (x : M.val.obj (op V)) :
     chartSetProj B S hS f hrep
         (moduleSetSheaf B S hS X ((modulePullback B S hS f).obj M)) V
         (((modulePullbackAdjunction B S hS f).unit.app M).val.app (op V) x) =
@@ -245,8 +245,8 @@ theorem chartSetProj_modulePullbackAdjunction_unit_eq (M : Modules.{u, u} B S hS
 restriction of sections along the cartesian projection.**  The comparison moves back inside the
 chart projection by naturality, where it turns the topos-level unit into the unit of étale
 restriction of sheaves of sets, whose chart projection is that restriction. -/
-theorem inverseImageIso_chartSetProj_adj_unit (M : Modules.{u, u} B S hS Y.1 Y.2)
-    (V : SmallEtale B S hS Y.1) (x : M.val.obj (op V)) :
+theorem inverseImageIso_chartSetProj_adj_unit (M : Modules.{u, u} B S hS Y.obj Y.property)
+    (V : SmallEtale B S hS Y.obj) (x : M.val.obj (op V)) :
     ((smallToposMorphismTypeU_inverseImageIso B S hS f hf).hom.app
           (moduleSetSheaf B S hS Y M)).hom.app
         (op ((smallBaseChange B S hS f hrep).obj V))
@@ -273,8 +273,8 @@ theorem inverseImageIso_chartSetProj_adj_unit (M : Modules.{u, u} B S hS Y.1 Y.2
 /-- The unit of Stacks 03LU is the unit of Stacks 03D7 followed by the direct image of the
 identification of Stacks 03LW: this is how
 `AlgebraicGeometry.Space.etaleModulePullbackAdjunction` is defined, read on a section. -/
-theorem etaleModulePullbackAdjunction_unit_val_app (M : Modules.{u, u} B S hS Y.1 Y.2)
-    (V : SmallEtale B S hS Y.1) (x : M.val.obj (op V)) :
+theorem etaleModulePullbackAdjunction_unit_val_app (M : Modules.{u, u} B S hS Y.obj Y.property)
+    (V : SmallEtale B S hS Y.obj) (x : M.val.obj (op V)) :
     ((etaleModulePullbackAdjunction B S hS f hf).unit.app M).val.app (op V) x =
       ((modulePushforward B S hS f).map
         ((modulePullbackIsoEtaleModulePullback B S hS f hf).hom.app M)).val.app (op V)
@@ -282,7 +282,7 @@ theorem etaleModulePullbackAdjunction_unit_val_app (M : Modules.{u, u} B S hS Y.
 
 /-- The identification of Stacks 03LW moves out of the chart projection. -/
 theorem chartSetProj_etaleModulePullbackAdjunction_unit_eq
-    (M : Modules.{u, u} B S hS Y.1 Y.2) (V : SmallEtale B S hS Y.1)
+    (M : Modules.{u, u} B S hS Y.obj Y.property) (V : SmallEtale B S hS Y.obj)
     (x : M.val.obj (op V)) :
     chartSetProj B S hS f hrep
         (moduleSetSheaf B S hS X ((etaleModulePullback.{u, u} B S hS f hf).obj M)) V
@@ -303,7 +303,7 @@ theorem chartSetProj_etaleModulePullbackAdjunction_unit_eq
 /-- The identification of Stacks 03LW applied to the chart projection of the unit of
 Stacks 03D7, which the previous step computes. -/
 theorem modulePullbackIso_chartSetProj_modulePullbackAdjunction_unit
-    (M : Modules.{u, u} B S hS Y.1 Y.2) (V : SmallEtale B S hS Y.1)
+    (M : Modules.{u, u} B S hS Y.obj Y.property) (V : SmallEtale B S hS Y.obj)
     (x : M.val.obj (op V)) :
     ((modulePullbackIsoEtaleModulePullback B S hS f hf).hom.app M).val.app
           (op ((smallBaseChange B S hS f hrep).obj V))
@@ -339,7 +339,7 @@ extension-of-scalars unit into the comparison of Stacks 03LQ
 that comparison turns the topos-level unit into the unit of étale restriction of sheaves of
 sets, whose chart projection is the restriction. -/
 theorem chartSetProj_etaleModulePullbackAdjunction_unit
-    (M : Modules.{u, u} B S hS Y.1 Y.2) (V : SmallEtale B S hS Y.1)
+    (M : Modules.{u, u} B S hS Y.obj Y.property) (V : SmallEtale B S hS Y.obj)
     (x : M.val.obj (op V)) :
     chartSetProj B S hS f hrep
         (moduleSetSheaf B S hS X ((etaleModulePullback.{u, u} B S hS f hf).obj M)) V
@@ -364,7 +364,7 @@ the unit of the base-change adjunction, at a module.  Both sides are computed on
 left by `AlgebraicGeometry.Space.chartSetProj_etaleModulePullbackAdjunction_unit`, the right by
 `AlgebraicGeometry.Space.etaleModulePullbackSmallBaseChangeAdjunction_unit_app_val_app`. -/
 theorem etaleModulePullbackAdjunction_unit_comp_chartIso
-    (M : Modules.{u, u} B S hS Y.1 Y.2) :
+    (M : Modules.{u, u} B S hS Y.obj Y.property) :
     (etaleModulePullbackAdjunction B S hS f hf).unit.app M ≫
         (modulePushforwardChartIso B S hS f hrep).hom.app
           ((etaleModulePullback.{u, u} B S hS f hf).obj M) =

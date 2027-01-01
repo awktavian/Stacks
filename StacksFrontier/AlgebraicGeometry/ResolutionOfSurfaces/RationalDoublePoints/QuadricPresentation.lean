@@ -93,7 +93,7 @@ public theorem aeval_mem_of_mem_homogeneousSubmodule {d : ℕ} {p : MvPolynomial
 polynomials of degree `d` to the degree-`d` part of the graded algebra. -/
 public def gradedPieceAeval (d : ℕ) : gradedPieceS k (n + 1) d →ₗ[k] 𝒮 d where
   toFun p := ⟨MvPolynomial.aeval x (p : MvPolynomial (Fin (n + 1)) k),
-    aeval_mem_of_mem_homogeneousSubmodule 𝒮 x hx p.2⟩
+    aeval_mem_of_mem_homogeneousSubmodule 𝒮 x hx p.property⟩
   map_add' a b := Subtype.ext (by simp)
   map_smul' c a := Subtype.ext (by simp)
 
@@ -154,7 +154,7 @@ public theorem hilbertFunction_ker_aeval
     refine le_antisymm (fun p hp => ?_) (fun p hp => ?_)
     · have h0 : MvPolynomial.aeval x (p : MvPolynomial (Fin (n + 1)) k) = 0 :=
         congrArg Subtype.val hp
-      exact Submodule.mem_inf.mpr ⟨h0, p.2⟩
+      exact Submodule.mem_inf.mpr ⟨h0, p.property⟩
     · have h0 : MvPolynomial.aeval x (p : MvPolynomial (Fin (n + 1)) k) = 0 :=
         (Submodule.mem_inf.mp hp).1
       exact Subtype.ext h0
@@ -178,7 +178,8 @@ public theorem adjoin_eq_top_of_surjective_gradedPieces
     have hdecomp := DirectSum.sum_support_decompose 𝒮 s
     rw [← hdecomp]
     refine Subalgebra.sum_mem _ fun e _ => ?_
-    obtain ⟨p, hp⟩ := hsurj e ⟨(DirectSum.decompose 𝒮 s e : S), (DirectSum.decompose 𝒮 s e).2⟩
+    obtain ⟨p, hp⟩ := hsurj e ⟨(DirectSum.decompose 𝒮 s e : S),
+        (DirectSum.decompose 𝒮 s e).property⟩
     exact ⟨(p : MvPolynomial (Fin (n + 1)) k), congrArg Subtype.val hp⟩
   rwa [← Algebra.adjoin_range_eq_range_aeval] at hrange
 

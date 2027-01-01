@@ -55,6 +55,11 @@ and induces a functor of unbounded derived categories.
 * [Stacks Project, Tag 04KH](https://stacks.math.columbia.edu/tag/04KH)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -73,8 +78,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 Only the structure sheaf differs from `AlgebraicGeometry.Space.smallEtaleRingedSite`: the
 underlying category and topology are its projections. -/
 abbrev inverseImageRingedSite (f : X ⟶ Y) : RingedSite.{u + 1, u, u} where
-  C := (smallEtaleRingedSite B S hS X.1 X.2).C
-  J := (smallEtaleRingedSite B S hS X.1 X.2).J
+  C := (smallEtaleRingedSite B S hS X.obj X.property).C
+  J := (smallEtaleRingedSite B S hS X.obj X.property).J
   O := (inverseImageCommRingFunctor (smallEtaleRingedToposHom B S hS f).toToposHom).obj
     (smallEtaleRingedTopos B S hS Y).O
 
@@ -86,25 +91,25 @@ inverse-image form of the structure map of
 @[implicit_reducible]
 def inverseImageStructureMap (f : X ⟶ Y) :
     (Stacks.SheafOfModules.Tensor.ringSheaf (inverseImageRingedSite B S hS f).O) ⟶
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) :=
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O) :=
   (smallEtaleRingedToposModulesHom B S hS f).fSharpInverseImage
 
 /-- **Restriction of scalars along `f⁻¹𝒪_Y ⟶ 𝒪_X`**, `Mod(𝒪_X) ⥤ Mod(f⁻¹𝒪_Y)`: an
 `𝒪_X`-module read as a module over the inverse image of the structure sheaf of the target. -/
 abbrev scalarRestriction (f : X ⟶ Y) :
-    Modules.{u, u} B S hS X.1 X.2 ⥤
+    Modules.{u, u} B S hS X.obj X.property ⥤
       RingedSite.Modules.{u + 1, u, u} (inverseImageRingedSite B S hS f) :=
   SheafOfModules.restrictScalars.{u} (inverseImageStructureMap B S hS f)
 
 variable (f : X ⟶ Y)
-    [HasDerivedCategory.{d} (Modules.{u, u} B S hS X.1 X.2)]
+    [HasDerivedCategory.{d} (Modules.{u, u} B S hS X.obj X.property)]
     [HasDerivedCategory.{e} (RingedSite.Modules.{u + 1, u, u} (inverseImageRingedSite B S hS f))]
 
 /-- **Restriction of scalars along `f⁻¹𝒪_Y ⟶ 𝒪_X` on derived categories**,
 `D(𝒪_X) ⥤ D(f⁻¹𝒪_Y)`. -/
 @[implicit_reducible]
 def derivedScalarRestriction :
-    DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤
+    DerivedCategory (Modules.{u, u} B S hS X.obj X.property) ⥤
       RingedSite.DerivedModules.{u + 1, u, u, e} (inverseImageRingedSite B S hS f) :=
   (scalarRestriction B S hS f).mapDerivedCategory
 
@@ -118,22 +123,27 @@ def derivedScalarRestrictionFactors :
   (scalarRestriction B S hS f).mapDerivedCategoryFactors
 
 /-- Derived restriction of scalars along `f⁻¹𝒪_Y ⟶ 𝒪_X` commutes with the shift. -/
-instance derivedScalarRestriction_commShift :
+@[instance_reducible]
+def derivedScalarRestriction_commShift :
     (derivedScalarRestriction B S hS f).CommShift ℤ := by
   dsimp only [derivedScalarRestriction]
   infer_instance
 
+attribute [local instance] AlgebraicGeometry.Space.derivedScalarRestriction_commShift
+
 /-- Derived restriction of scalars along `f⁻¹𝒪_Y ⟶ 𝒪_X` is triangulated. -/
-instance derivedScalarRestriction_isTriangulated :
+theorem derivedScalarRestriction_isTriangulated :
     (derivedScalarRestriction B S hS f).IsTriangulated := by
   dsimp only [derivedScalarRestriction]
   infer_instance
 
+attribute [local instance] AlgebraicGeometry.Space.derivedScalarRestriction_isTriangulated
+
 variable
-    [∀ U : (smallEtaleRingedSite B S hS X.1 X.2).C,
-      HasSheafify ((smallEtaleRingedSite B S hS X.1 X.2).J.over U) AddCommGrpCat.{u}]
-    [∀ U : (smallEtaleRingedSite B S hS X.1 X.2).C,
-      ((smallEtaleRingedSite B S hS X.1 X.2).J.over U).HasSheafCompose
+    [∀ U : (smallEtaleRingedSite B S hS X.obj X.property).C,
+      HasSheafify ((smallEtaleRingedSite B S hS X.obj X.property).J.over U) AddCommGrpCat.{u}]
+    [∀ U : (smallEtaleRingedSite B S hS X.obj X.property).C,
+      ((smallEtaleRingedSite B S hS X.obj X.property).J.over U).HasSheafCompose
         (forget₂ RingCat.{u} AddCommGrpCat.{u})]
 
 attribute [local instance] Stacks.hasSheafCompose_forget₂_commRingCat
@@ -182,8 +192,8 @@ abbrev IsPerfectRelativeTo
     (T : ∀ U : (inverseImageRingedSite B S hS f).C,
       Stacks.SheafOfModules.DerivedTensorProduct.{u + 1, u, u, e}
         ((inverseImageRingedSite B S hS f).over U))
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) : Prop :=
-  (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent E ∧
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) : Prop :=
+  (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherent E ∧
     Stacks.SheafOfModules.DerivedTensorProduct.LocallyHasFiniteTorDimension T
       ((derivedScalarRestriction B S hS f).obj E)
 

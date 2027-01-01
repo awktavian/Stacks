@@ -130,7 +130,7 @@ solutions of `P` over `𝒪'` upstairs be cut out by a limit fork `t` of the two
 the factorization is the comparison morphism. -/
 def inverseImageForkComparison : f.inverseImage.obj H ⟶ t.pt :=
   (Limits.Fork.IsLimit.lift' ht (inverseImageCoordinates f O α κ ι)
-    (inverseImageCoordinates_comp_evalSystemHom f O α κ ι c c₁ hc₁ c' hc' P hι)).1
+    (inverseImageCoordinates_comp_evalSystemHom f O α κ ι c c₁ hc₁ c' hc' P hι)).val
 
 include hc₁ hc' hι in
 /-- The comparison morphism carries the coordinates of `g⁻¹H` to the coordinates of the sheaf of
@@ -138,7 +138,7 @@ solutions upstairs. -/
 theorem inverseImageForkComparison_comp_ι :
     inverseImageForkComparison f O α κ ι c c₁ hc₁ c' hc' P ht hι ≫ Limits.Fork.ι t =
       inverseImageCoordinates f O α κ ι :=
-  (Limits.Fork.IsLimit.lift' ht _ _).2
+  (Limits.Fork.IsLimit.lift' ht _ _).property
 
 include hc₁ hc' hι in
 /-- **The comparison morphism is the only morphism carrying the coordinates to the

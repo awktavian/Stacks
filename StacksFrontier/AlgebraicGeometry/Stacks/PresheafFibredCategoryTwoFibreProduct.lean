@@ -97,14 +97,14 @@ theorem section_basedFunctorOfSections
 `a : F ⟶ G'` of presheaves applies `a` to each element named. -/
 theorem section_comp_associatedMap {F G' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (a : F ⟶ G')
     (f : 𝒳 ⟶ fibredCategory B S hS F) (x : 𝒳.val.obj) :
-    sectionOfBasedFunctor (f ≫ (associatedMap B S hS a).1).hom.toFunctor
-        (f ≫ (associatedMap B S hS a).1).hom.w x =
+    sectionOfBasedFunctor (f ≫ (associatedMap B S hS a).val).hom.toFunctor
+        (f ≫ (associatedMap B S hS a).val).hom.w x =
       a.app (op (𝒳.val.p.obj x)) (sectionOfBasedFunctor f.hom.toFunctor f.hom.w x) := by
-  have h1 : (f ≫ (associatedMap B S hS a).1).hom.obj x =
+  have h1 : (f ≫ (associatedMap B S hS a).val).hom.obj x =
       (⟨𝒳.val.p.obj x, Discrete.mk (a.app (op (𝒳.val.p.obj x))
         (sectionOfBasedFunctor f.hom.toFunctor f.hom.w x))⟩ :
         (fibredCategory B S hS G').val.obj) := by
-    show (associatedMap B S hS a).1.hom.obj (f.hom.obj x) = _
+    change (associatedMap B S hS a).val.hom.obj (f.hom.obj x) = _
     rw [associatedMap_obj, obj_eq_mk_section B S hS f x]
   exact (elementOf_congr _ rfl h1).trans (elementOf_mk G' _ _)
 
@@ -173,20 +173,20 @@ variable {F G H T : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 category attached to the apex presheaf, its two legs are the 1-morphisms attached to the two
 projections, and its filler is an `eqToIso`. -/
 def fibredCategorySquare (hcomm : p ≫ a = q ≫ b) :
-    Bicategory.TwoCommSq (associatedMap B S hS a).1 (associatedMap B S hS b).1 where
+    Bicategory.TwoCommSq (associatedMap B S hS a).val (associatedMap B S hS b).val where
   pt := fibredCategory B S hS T
-  fst := (associatedMap B S hS p).1
-  snd := (associatedMap B S hS q).1
+  fst := (associatedMap B S hS p).val
+  snd := (associatedMap B S hS q).val
   iso := eqToIso (by rw [← associatedMap_comp, ← associatedMap_comp, hcomm])
 
 /-- The square attached to a pullback square of presheaves is a 2-fibre product, that is, a
 terminal object of the category of 2-commutative squares over the attached cospan. -/
 noncomputable def isTwoFibreProduct_fibredCategorySquare (h : IsPullback p q a b) :
     Bicategory.IsTwoFibreProduct (fibredCategorySquare h.w) := by
-  have mk : ∀ P : Bicategory.TwoCommSq (associatedMap B S hS a).1 (associatedMap B S hS b).1,
+  have mk : ∀ P : Bicategory.TwoCommSq (associatedMap B S hS a).val (associatedMap B S hS b).val,
       Bicategory.TwoCommSq.PreHom P (fibredCategorySquare h.w) := by
     intro P
-    have hP : P.fst ≫ (associatedMap B S hS a).1 = P.snd ≫ (associatedMap B S hS b).1 :=
+    have hP : P.fst ≫ (associatedMap B S hS a).val = P.snd ≫ (associatedMap B S hS b).val :=
       hom_eq_of_hom₂ B S hS P.iso.hom
     have key : ∀ x : P.pt.val.obj,
         a.app (op (P.pt.val.p.obj x))
@@ -196,10 +196,10 @@ noncomputable def isTwoFibreProduct_fibredCategorySquare (h : IsPullback p q a b
       intro x
       rw [← section_comp_associatedMap a P.fst x, ← section_comp_associatedMap b P.snd x]
       exact sectionOfBasedFunctor_congr
-        (P.fst ≫ (associatedMap B S hS a).1).hom.toFunctor
-        (P.snd ≫ (associatedMap B S hS b).1).hom.toFunctor
-        (P.fst ≫ (associatedMap B S hS a).1).hom.w
-        (P.snd ≫ (associatedMap B S hS b).1).hom.w (by rw [hP])
+        (P.fst ≫ (associatedMap B S hS a).val).hom.toFunctor
+        (P.snd ≫ (associatedMap B S hS b).val).hom.toFunctor
+        (P.fst ≫ (associatedMap B S hS a).val).hom.w
+        (P.snd ≫ (associatedMap B S hS b).val).hom.w (by rw [hP])
     have hpT : ∀ x : P.pt.val.obj, p.app (op (P.pt.val.p.obj x))
         (pullbackElement h _ _ (key x)) =
           sectionOfBasedFunctor P.fst.hom.toFunctor P.fst.hom.w x := fun x =>
@@ -223,14 +223,14 @@ noncomputable def isTwoFibreProduct_fibredCategorySquare (h : IsPullback p q a b
       eqToIso ?_, eqToIso ?_, (subsingleton_hom₂ B S hS _ _).elim _ _⟩
     · refine hom_ext_of_section B S hS P.fst
         (basedFunctorOfSections (fun x => pullbackElement h _ _ (key x)) hsTmap ≫
-          (associatedMap B S hS p).1) fun x => ?_
+          (associatedMap B S hS p).val) fun x => ?_
       rw [section_comp_associatedMap p
         (basedFunctorOfSections (fun x => pullbackElement h _ _ (key x)) hsTmap) x,
         section_basedFunctorOfSections]
       exact (hpT x).symm
     · refine hom_ext_of_section B S hS P.snd
         (basedFunctorOfSections (fun x => pullbackElement h _ _ (key x)) hsTmap ≫
-          (associatedMap B S hS q).1) fun x => ?_
+          (associatedMap B S hS q).val) fun x => ?_
       rw [section_comp_associatedMap q
         (basedFunctorOfSections (fun x => pullbackElement h _ _ (key x)) hsTmap) x,
         section_basedFunctorOfSections]
@@ -239,25 +239,25 @@ noncomputable def isTwoFibreProduct_fibredCategorySquare (h : IsPullback p q a b
   induction A using Quotient.inductionOn with
   | h A =>
     refine (Quotient.sound ?_).symm
-    have h₁ : (mk P).hom ≫ (associatedMap B S hS p).1 = A.hom ≫ (associatedMap B S hS p).1 :=
+    have h₁ : (mk P).hom ≫ (associatedMap B S hS p).val = A.hom ≫ (associatedMap B S hS p).val :=
       (hom_eq_of_hom₂ B S hS (mk P).isoFst.hom).symm.trans (hom_eq_of_hom₂ B S hS A.isoFst.hom)
-    have h₂ : (mk P).hom ≫ (associatedMap B S hS q).1 = A.hom ≫ (associatedMap B S hS q).1 :=
+    have h₂ : (mk P).hom ≫ (associatedMap B S hS q).val = A.hom ≫ (associatedMap B S hS q).val :=
       (hom_eq_of_hom₂ B S hS (mk P).isoSnd.hom).symm.trans (hom_eq_of_hom₂ B S hS A.isoSnd.hom)
     have hhom : (mk P).hom = A.hom := by
       refine hom_ext_of_section B S hS _ _ fun x => ?_
       refine element_ext h ?_ ?_
       · rw [← section_comp_associatedMap p (mk P).hom x, ← section_comp_associatedMap p A.hom x]
         exact sectionOfBasedFunctor_congr
-          ((mk P).hom ≫ (associatedMap B S hS p).1).hom.toFunctor
-          (A.hom ≫ (associatedMap B S hS p).1).hom.toFunctor
-          ((mk P).hom ≫ (associatedMap B S hS p).1).hom.w
-          (A.hom ≫ (associatedMap B S hS p).1).hom.w (by rw [h₁])
+          ((mk P).hom ≫ (associatedMap B S hS p).val).hom.toFunctor
+          (A.hom ≫ (associatedMap B S hS p).val).hom.toFunctor
+          ((mk P).hom ≫ (associatedMap B S hS p).val).hom.w
+          (A.hom ≫ (associatedMap B S hS p).val).hom.w (by rw [h₁])
       · rw [← section_comp_associatedMap q (mk P).hom x, ← section_comp_associatedMap q A.hom x]
         exact sectionOfBasedFunctor_congr
-          ((mk P).hom ≫ (associatedMap B S hS q).1).hom.toFunctor
-          (A.hom ≫ (associatedMap B S hS q).1).hom.toFunctor
-          ((mk P).hom ≫ (associatedMap B S hS q).1).hom.w
-          (A.hom ≫ (associatedMap B S hS q).1).hom.w (by rw [h₂])
+          ((mk P).hom ≫ (associatedMap B S hS q).val).hom.toFunctor
+          (A.hom ≫ (associatedMap B S hS q).val).hom.toFunctor
+          ((mk P).hom ≫ (associatedMap B S hS q).val).hom.w
+          (A.hom ≫ (associatedMap B S hS q).val).hom.w (by rw [h₂])
     exact ⟨eqToIso hhom, (subsingleton_hom₂ B S hS _ _).elim _ _,
       (subsingleton_hom₂ B S hS _ _).elim _ _⟩
 

@@ -30,10 +30,11 @@ set `|X| ∖ |U|` is an effective Cartier divisor, so that `U = X ∖ D`.  This 
   the reduced induced closed subspace on the complement of a dense affine open subspace has
   point set that complement and is an effective Cartier divisor read on étale scheme charts,
   that is, it satisfies condition (2) of Stacks 083C.
-* `AlgebraicGeometry.Space.exists_isEffectiveCartierDivisor_compl_denseAffineOpen`:
-  **Stacks 0DML**, with its two scheme-level and chart-level inputs taken as hypotheses.
+* `AlgebraicGeometry.Space.exists_isEffectiveCartierDivisor_compl_denseAffineOpen`: the
+  deduction of the conclusion of Stacks 0DML from its scheme-level and chart-level inputs,
+  stated with those inputs as explicit arguments.
 * `AlgebraicGeometry.Space.exists_isEffectiveCartierDivisor_compl_denseAffineOpen'`:
-  **Stacks 0DML** with both of those inputs discharged.
+  **Stacks 0DML**, with both of those inputs supplied by the library.
 * `AlgebraicGeometry.Space.exists_denseAffineOpen_isEffectiveCartierDivisor_compl`: on a
   regular Noetherian separated algebraic space there *is* a dense affine open subspace, and
   its complement is an effective Cartier divisor.
@@ -221,12 +222,12 @@ induces is étale over the étale-locally reduced subspace, and its support is t
 chart lying over the closed set; a reduced closed subscheme with that support is the reduced
 induced one. -/
 theorem ker_rep_snd_reducedClosedSubspace_eq_atlasVanishingIdeal
-    (X : AlgebraicSpaces B S hS) (T : Set (points B S hS X.1)) (hT : _root_.IsClosed T)
-    (V : BigFppfOver B S hS) (g : yoneda.obj V ⟶ X.1)
+    (X : AlgebraicSpaces B S hS) (T : Set (points B S hS X.obj)) (hT : _root_.IsClosed T)
+    (V : BigFppfOver B S hS) (g : yoneda.obj V ⟶ X.obj)
     (hgE : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS))) g)
-    (hDc : IsClosedSubspace B S hS (reducedClosedSubspace B S hS X.1 X.2 T hT)) :
+    (hDc : IsClosedSubspace B S hS (reducedClosedSubspace B S hS X.obj X.property T hT)) :
     ((BigFppfOver.toScheme B S hS).map (hDc.2.rep.snd g)).ker =
       atlasVanishingIdeal B S hS g T hT := by
   have hstabe := MorphismProperty.relative_isStableUnderBaseChange (F := yoneda)
@@ -239,10 +240,10 @@ theorem ker_rep_snd_reducedClosedSubspace_eq_atlasVanishingIdeal
     MorphismProperty.of_isPullback (hDc.2.rep.isPullback g).flip hgE
   refine ker_eq_atlasVanishingIdeal_of_isReduced B S hS g T hT _ (hDc.2.property_snd g)
     (isReduced_of_hasEtaleLocalProperty_isReduced B S hS
-      (hasEtaleLocalProperty_isReduced_reducedClosedSubspace B S hS X.1 X.2 T hT) hfstE) ?_
-  rw [range_map_eq_atlasPointSet B S hS (reducedClosedSubspace B S hS X.1 X.2 T hT)
+      (hasEtaleLocalProperty_isReduced_reducedClosedSubspace B S hS X.obj X.property T hT) hfstE) ?_
+  rw [range_map_eq_atlasPointSet B S hS (reducedClosedSubspace B S hS X.obj X.property T hT)
       (hDc.2.rep.isPullback g),
-    range_pointsMap_ι_reducedClosedSubspace B S hS X.1 X.2 T hT]
+    range_pointsMap_ι_reducedClosedSubspace B S hS X.obj X.property T hT]
 
 /-! ### Stacks 0DML -/
 
@@ -256,55 +257,56 @@ the complement of a dense affine open of a Noetherian separated scheme with fact
 rings along that complement is an effective Cartier divisor. -/
 theorem exists_hasEffectiveCartierEtaleCover_reducedClosedSubspace_compl
     (X : AlgebraicSpaces B S hS)
-    (hsep : IsAbsolutelySeparated B S hS hZ X.1)
-    (hnoeth : IsNoetherian B S hS hZ X.1)
-    (hreg : HasEtaleLocalProperty B S hS X.1
+    (hsep : IsAbsolutelySeparated B S hS hZ X.obj)
+    (hnoeth : IsNoetherian B S hS hZ X.obj)
+    (hreg : HasEtaleLocalProperty B S hS X.obj
       (fun T : Scheme.{u} => _root_.AlgebraicGeometry.IsRegular T))
     (W : BigFppfOver B S hS) (hWaff : IsAffine ((BigFppfOver.toScheme B S hS).obj W))
-    (u : yoneda.obj W ⟶ X.1) (hu : IsOpenImmersion B S hS u)
+    (u : yoneda.obj W ⟶ X.obj) (hu : IsOpenImmersion B S hS u)
     (hudense : Dense (Set.range (pointsMap B S hS (yoneda.obj W) u)))
     (hBCW : ∀ Y : Scheme.{u}, _root_.AlgebraicGeometry.IsNoetherian Y → Scheme.IsSeparated Y →
       ∀ O : Y.Opens, IsAffineOpen O → Dense (O : Set Y) →
         (∀ y : Y, y ∉ O → UniqueFactorizationMonoid (Y.presheaf.stalk y)) →
           Stacks.Divisors.IsEffectiveCartierDivisor
-            (Scheme.IdealSheafData.vanishingIdeal ⟨(O : Set Y)ᶜ, O.2.isClosed_compl⟩)) :
-    ∃ D : ClosedSubspaces B S hS X.1,
-      Set.range (pointsMap B S hS D.1.toFunctor D.1.ι) =
+            (Scheme.IdealSheafData.vanishingIdeal ⟨(O : Set Y)ᶜ, O.is_open'.isClosed_compl⟩)) :
+    ∃ D : ClosedSubspaces B S hS X.obj,
+      Set.range (pointsMap B S hS D.val.toFunctor D.val.ι) =
           (Set.range (pointsMap B S hS (yoneda.obj W) u))ᶜ ∧
-        HasEtaleLocalProperty B S hS D.1.toFunctor (fun Y : Scheme.{u} => IsReduced Y) ∧
+        HasEtaleLocalProperty B S hS D.val.toFunctor (fun Y : Scheme.{u} => IsReduced Y) ∧
           HasEffectiveCartierEtaleCover B S hS X D := by
   classical
   have hRopen : _root_.IsOpen (Set.range (pointsMap B S hS (yoneda.obj W) u)) :=
     isOpen_range_pointsMap_of_isOpenImmersion B S hS u hu
   set R := Set.range (pointsMap B S hS (yoneda.obj W) u) with hRdef
   have hT : _root_.IsClosed Rᶜ := hRopen.isClosed_compl
-  refine ⟨⟨reducedClosedSubspace B S hS X.1 X.2 Rᶜ hT,
-      isClosedSubspace_reducedClosedSubspace B S hS X.1 X.2 Rᶜ hT⟩,
-    range_pointsMap_ι_reducedClosedSubspace B S hS X.1 X.2 Rᶜ hT,
-    hasEtaleLocalProperty_isReduced_reducedClosedSubspace B S hS X.1 X.2 Rᶜ hT, ?_⟩
+  refine ⟨⟨reducedClosedSubspace B S hS X.obj X.property Rᶜ hT,
+      isClosedSubspace_reducedClosedSubspace B S hS X.obj X.property Rᶜ hT⟩,
+    range_pointsMap_ι_reducedClosedSubspace B S hS X.obj X.property Rᶜ hT,
+    hasEtaleLocalProperty_isReduced_reducedClosedSubspace B S hS X.obj X.property Rᶜ hT, ?_⟩
   -- an affine surjective étale chart, which exists because `X` is quasi-compact
   obtain ⟨V, g, hVaff, hgsurj, hgEtale⟩ :=
-    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS X.1 X.2).mp hnoeth.1
+    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS X.obj
+        X.property).mp hnoeth.1
   have hgE : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS))) g := presheaf_etale_of_isEtale B S hS hgEtale
   refine ⟨V, g, hgEtale, isSurjective_of_presheafSurjective B S hS g hgsurj, ?_⟩
   rw [isSchemeEffectiveCartierPullback_iff,
     ker_rep_snd_reducedClosedSubspace_eq_atlasVanishingIdeal B S hS X Rᶜ hT V g hgE
-      (isClosedSubspace_reducedClosedSubspace B S hS X.1 X.2 Rᶜ hT)]
+      (isClosedSubspace_reducedClosedSubspace B S hS X.obj X.property Rᶜ hT)]
   -- the chart is a regular Noetherian affine, hence separated, scheme
   have _ : IsAffine ((BigFppfOver.toScheme B S hS).obj V) := hVaff
   have _ : IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj V) :=
-    (exists_atlas_iff_forall_etale B S hS X.1
-      (fun Y : Scheme.{u} => IsLocallyNoetherian Y) X.2).mp hnoeth.2.2 V g hgE
+    (exists_atlas_iff_forall_etale B S hS X.obj
+      (fun Y : Scheme.{u} => IsLocallyNoetherian Y) X.property).mp hnoeth.2.2 V g hgE
   have hVreg : _root_.AlgebraicGeometry.IsRegular ((BigFppfOver.toScheme B S hS).obj V) :=
-    (exists_atlas_iff_forall_etale B S hS X.1
-      (fun Y : Scheme.{u} => _root_.AlgebraicGeometry.IsRegular Y) X.2).mp hreg V g hgE
+    (exists_atlas_iff_forall_etale B S hS X.obj
+      (fun Y : Scheme.{u} => _root_.AlgebraicGeometry.IsRegular Y) X.property).mp hreg V g hgE
   have hVnoeth : _root_.AlgebraicGeometry.IsNoetherian
       ((BigFppfOver.toScheme B S hS).obj V) := by constructor
   have hVsep : Scheme.IsSeparated ((BigFppfOver.toScheme B S hS).obj V) := inferInstance
   -- the base change of the dense affine open to the chart is a dense affine open
-  have hint := (isAbsolutelySeparated_iff_hasAffineIntersections B S hS hZ X.1 X.2).mp hsep
+  have hint := (isAbsolutelySeparated_iff_hasAffineIntersections B S hS hZ X.obj X.property).mp hsep
   have hsq : IsPullback (yoneda.map (yoneda.preimage (hu.rep.fst g)))
       (yoneda.map (hu.rep.snd g)) u g := by
     rw [yoneda.map_preimage]
@@ -321,7 +323,7 @@ theorem exists_hasEffectiveCartierEtaleCover_reducedClosedSubspace_compl
       isAffineOpen_opensRange _, range_toScheme_map_eq_atlasPointSet B S hS hsq⟩
   have hOdense : Dense (O : Set ((BigFppfOver.toScheme B S hS).obj V)) := by
     rw [hOpt]
-    exact (hudense.preimage (isOpenMap_pointsMap_of_etale B S hS X.2 V g hgE)).preimage
+    exact (hudense.preimage (isOpenMap_pointsMap_of_etale B S hS X.property V g hgE)).preimage
       (schemePointsHomeomorph B S hS V).symm.isOpenMap
   -- the local rings of a regular scheme are factorial
   have hVstalk : IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj V) ∧
@@ -341,14 +343,14 @@ theorem exists_hasEffectiveCartierEtaleCover_reducedClosedSubspace_compl
       atlasPointSet B S hS g Rᶜ := by
     rw [atlasPointSet_compl, hOpt]
   have hVanish : Scheme.IdealSheafData.vanishingIdeal
-        (⟨(O : Set ((BigFppfOver.toScheme B S hS).obj V))ᶜ, O.2.isClosed_compl⟩ :
+        (⟨(O : Set ((BigFppfOver.toScheme B S hS).obj V))ᶜ, O.is_open'.isClosed_compl⟩ :
           Closeds ((BigFppfOver.toScheme B S hS).obj V)) =
       atlasVanishingIdeal B S hS g Rᶜ hT :=
     congrArg Scheme.IdealSheafData.vanishingIdeal (Closeds.ext hOcompl)
   rw [← hVanish]
   exact hBCW ((BigFppfOver.toScheme B S hS).obj V) hVnoeth hVsep O hOaff hOdense hUFD
 
-/-- **Stacks Project, Tag 0DML.** Let `S` be a scheme and let `X` be a regular Noetherian
+/-- **Stacks 0DML from its two inputs.** Let `S` be a scheme and let `X` be a regular Noetherian
 separated algebraic space over `S`.  Let `U ⊆ X` be a dense affine open subspace, presented by
 an open immersion `u : h_W ⟶ X` whose source has affine underlying scheme and whose set of
 points is dense.  Then there is an effective Cartier divisor `D ⊆ X` with `U = X ∖ D`: namely
@@ -356,30 +358,30 @@ the reduced induced closed subspace on the closed set `|X| ∖ |U|`.
 
 The hypothesis `hBCW` is Stacks 0BCW in the form its own proof gives, for the reduced induced
 closed subscheme on the complement of a dense affine open of a scheme, and `h083C` is the
-implication (2) ⟹ (1) of Stacks 083C; both are inputs this library does not have, and the
-conclusion of the chart-level statement
-`AlgebraicGeometry.Space.exists_hasEffectiveCartierEtaleCover_reducedClosedSubspace_compl`
-needs only the first of them. -/
-@[stacks 0DML]
+implication (2) ⟹ (1) of Stacks 083C.  Both are proved in the library, by
+`AlgebraicGeometry.isEffectiveCartierDivisor_vanishingIdeal_compl_denseAffineOpen` and
+`AlgebraicGeometry.Space.isEffectiveCartierDivisor_of_hasEffectiveCartierEtaleCover`, and
+`AlgebraicGeometry.Space.exists_isEffectiveCartierDivisor_compl_denseAffineOpen'` is the
+statement with them supplied. -/
 theorem exists_isEffectiveCartierDivisor_compl_denseAffineOpen
     (X : AlgebraicSpaces B S hS)
-    (hsep : IsAbsolutelySeparated B S hS hZ X.1)
-    (hnoeth : IsNoetherian B S hS hZ X.1)
-    (hreg : HasEtaleLocalProperty B S hS X.1
+    (hsep : IsAbsolutelySeparated B S hS hZ X.obj)
+    (hnoeth : IsNoetherian B S hS hZ X.obj)
+    (hreg : HasEtaleLocalProperty B S hS X.obj
       (fun T : Scheme.{u} => _root_.AlgebraicGeometry.IsRegular T))
     (W : BigFppfOver B S hS) (hWaff : IsAffine ((BigFppfOver.toScheme B S hS).obj W))
-    (u : yoneda.obj W ⟶ X.1) (hu : IsOpenImmersion B S hS u)
+    (u : yoneda.obj W ⟶ X.obj) (hu : IsOpenImmersion B S hS u)
     (hudense : Dense (Set.range (pointsMap B S hS (yoneda.obj W) u)))
     (hBCW : ∀ Y : Scheme.{u}, _root_.AlgebraicGeometry.IsNoetherian Y → Scheme.IsSeparated Y →
       ∀ O : Y.Opens, IsAffineOpen O → Dense (O : Set Y) →
         (∀ y : Y, y ∉ O → UniqueFactorizationMonoid (Y.presheaf.stalk y)) →
           Stacks.Divisors.IsEffectiveCartierDivisor
-            (Scheme.IdealSheafData.vanishingIdeal ⟨(O : Set Y)ᶜ, O.2.isClosed_compl⟩))
-    (h083C : ∀ D : ClosedSubspaces B S hS X.1,
+            (Scheme.IdealSheafData.vanishingIdeal ⟨(O : Set Y)ᶜ, O.is_open'.isClosed_compl⟩))
+    (h083C : ∀ D : ClosedSubspaces B S hS X.obj,
       HasEffectiveCartierEtaleCover B S hS X D → IsEffectiveCartierDivisor B S hS X D) :
-    ∃ D : ClosedSubspaces B S hS X.1,
+    ∃ D : ClosedSubspaces B S hS X.obj,
       IsEffectiveCartierDivisor B S hS X D ∧
-        Set.range (pointsMap B S hS D.1.toFunctor D.1.ι) =
+        Set.range (pointsMap B S hS D.val.toFunctor D.val.ι) =
           (Set.range (pointsMap B S hS (yoneda.obj W) u))ᶜ := by
   obtain ⟨D, hDpt, -, hDcover⟩ :=
     exists_hasEffectiveCartierEtaleCover_reducedClosedSubspace_compl B S hS hZ X hsep hnoeth
@@ -399,16 +401,16 @@ implication (2) ⟹ (1) of Stacks 083C by
 @[stacks 0DML]
 theorem exists_isEffectiveCartierDivisor_compl_denseAffineOpen'
     (X : AlgebraicSpaces B S hS)
-    (hsep : IsAbsolutelySeparated B S hS hZ X.1)
-    (hnoeth : IsNoetherian B S hS hZ X.1)
-    (hreg : HasEtaleLocalProperty B S hS X.1
+    (hsep : IsAbsolutelySeparated B S hS hZ X.obj)
+    (hnoeth : IsNoetherian B S hS hZ X.obj)
+    (hreg : HasEtaleLocalProperty B S hS X.obj
       (fun T : Scheme.{u} => _root_.AlgebraicGeometry.IsRegular T))
     (W : BigFppfOver B S hS) (hWaff : IsAffine ((BigFppfOver.toScheme B S hS).obj W))
-    (u : yoneda.obj W ⟶ X.1) (hu : IsOpenImmersion B S hS u)
+    (u : yoneda.obj W ⟶ X.obj) (hu : IsOpenImmersion B S hS u)
     (hudense : Dense (Set.range (pointsMap B S hS (yoneda.obj W) u))) :
-    ∃ D : ClosedSubspaces B S hS X.1,
+    ∃ D : ClosedSubspaces B S hS X.obj,
       IsEffectiveCartierDivisor B S hS X D ∧
-        Set.range (pointsMap B S hS D.1.toFunctor D.1.ι) =
+        Set.range (pointsMap B S hS D.val.toFunctor D.val.ι) =
           (Set.range (pointsMap B S hS (yoneda.obj W) u))ᶜ := by
   refine exists_isEffectiveCartierDivisor_compl_denseAffineOpen B S hS hZ X hsep hnoeth hreg
     W hWaff u hu hudense (fun Y hN hSep O hO hd hufd => ?_)
@@ -425,20 +427,20 @@ divisor.  This is the opening move of Stacks 0DMM, where the dense affine open i
 chosen so as to trivialize a given invertible module. -/
 theorem exists_denseAffineOpen_isEffectiveCartierDivisor_compl
     (X : AlgebraicSpaces B S hS)
-    (hsep : IsAbsolutelySeparated B S hS hZ X.1)
-    (hnoeth : IsNoetherian B S hS hZ X.1)
-    (hreg : HasEtaleLocalProperty B S hS X.1
+    (hsep : IsAbsolutelySeparated B S hS hZ X.obj)
+    (hnoeth : IsNoetherian B S hS hZ X.obj)
+    (hreg : HasEtaleLocalProperty B S hS X.obj
       (fun T : Scheme.{u} => _root_.AlgebraicGeometry.IsRegular T)) :
-    ∃ (W : BigFppfOver B S hS) (u : yoneda.obj W ⟶ X.1),
+    ∃ (W : BigFppfOver B S hS) (u : yoneda.obj W ⟶ X.obj),
       IsAffine ((BigFppfOver.toScheme B S hS).obj W) ∧
       IsOpenImmersion B S hS u ∧
       Dense (Set.range (pointsMap B S hS (yoneda.obj W) u)) ∧
-      ∃ D : ClosedSubspaces B S hS X.1,
+      ∃ D : ClosedSubspaces B S hS X.obj,
         IsEffectiveCartierDivisor B S hS X D ∧
-          Set.range (pointsMap B S hS D.1.toFunctor D.1.ι) =
+          Set.range (pointsMap B S hS D.val.toFunctor D.val.ι) =
             (Set.range (pointsMap B S hS (yoneda.obj W) u))ᶜ := by
   obtain ⟨W, u, hWaff, hu, hudense⟩ :=
-    exists_dense_affine_openImmersion_self B S hS hZ X.1 X.2 hnoeth
+    exists_dense_affine_openImmersion_self B S hS hZ X.obj X.property hnoeth
   exact ⟨W, u, hWaff, hu, hudense,
     exists_isEffectiveCartierDivisor_compl_denseAffineOpen' B S hS hZ X hsep hnoeth hreg
       W hWaff u hu hudense⟩

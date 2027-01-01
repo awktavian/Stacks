@@ -63,14 +63,14 @@ variable {X S : Scheme.{u}} (f : X ⟶ S) [Etale f] (s : GeometricPoint S)
 `X ×_S s̄` over the source `s̄` of the geometric point. -/
 def geometricFibreSection (p : {p : s.source ⟶ X // p ≫ f = s.hom}) :
     s.source ⟶ pullback f s.hom :=
-  pullback.lift p.1 (𝟙 s.source) (by simpa using p.2)
+  pullback.lift p.val (𝟙 s.source) (by simpa using p.property)
 
 omit [Etale f] in
 /-- The section of the geometric fibre attached to a lift `p` composes with the first projection
 `X ×_S s̄ ⟶ X` to `p`. -/
 @[simp]
 theorem geometricFibreSection_comp_fst (p : {p : s.source ⟶ X // p ≫ f = s.hom}) :
-    geometricFibreSection f s p ≫ pullback.fst f s.hom = p.1 :=
+    geometricFibreSection f s p ≫ pullback.fst f s.hom = p.val :=
   pullback.lift_fst _ _ _
 
 omit [Etale f] in

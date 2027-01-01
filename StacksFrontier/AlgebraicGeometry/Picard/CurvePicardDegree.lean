@@ -81,9 +81,9 @@ theorem picardDegreeFun_add (x y : ofScheme Z) :
     exact Stacks.SheafOfModules.picardClass_tensorSheaf _ _ _ _ hL hN hLN
   rw [key]
   refine (picardDegreeFun_picardClass f hdim _ hLN).trans ?_
-  have : SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.2 L := hL
-  have : SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.2 N := hN
-  have : SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.2
+  have : SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property L := hL
+  have : SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property N := hN
+  have : SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property
       ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨(Z.toRingedSpace).presheaf,
         (Z.toRingedSpace).IsSheaf⟩).obj (L)).obj (N))) := hLN
   exact invertibleCurveDegree_tensorSheaf_eq_add E f hdim L N
@@ -123,7 +123,7 @@ theorem exists_divisorPicardClass_eq_of_genus_le [IsCurve E f] (z : ofScheme Z)
   have hRR := finrank_cohomologyOverField_zero_sub_one_eq E f hdim M hM
   have hO := zero_lt_finrank_cohomologyOverField_zero_unit E f
   have hdeg : @invertibleCurveDegree E _ Z f _ hdim M hM = picardDegree f hdim z := rfl
-  have hpos : 0 < Module.finrank E (cohomologyOverField E f M 0) := by lia
+  have hpos : 0 < Module.finrank E (cohomologyOverField E f M 0) := by omega
   obtain ⟨s, hs⟩ := exists_section_of_finrank_pos E f M hpos
   have hne := nonempty_nonvanishingLocus_of_eval_top_ne_zero M s hs
   have heq : Stacks.NonvanishingTrivialize.nonvanishingLocus Z.toRingedSpace M s =

@@ -63,8 +63,7 @@ theorem _root_.CommRingCat.isPushout_of_tensorAddEquiv {R A B C : CommRingCat.{u
   let φ := Algebra.TensorProduct.productMap iA jB
   have hφ : ∀ x, φ x = e x := by
     intro x
-    induction x using TensorProduct.induction_on with
-    | zero => rw [map_zero, map_zero]
+    induction x using TensorProduct.inductionOn with
     | tmul a b =>
       rw [he]
       exact Algebra.TensorProduct.productMap_apply_tmul iA jB a b
@@ -127,87 +126,99 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Q Q' : AlgebraicSpaces B S hS}
 
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance hasPullbacks_presheaf_FormalGlueingSpacesAffineCaseGeometry :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+/-- Shortcut for limits of cospans of presheaves on the big fppf site. -/
+local instance (priority := high) hasPullback_presheaf_FormalGlueingSpacesAffineCaseGeometry
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-- **Over an affine étale chart `W` of `Q`, the base-changed chart `E = W ×_Q Q'` is the fibre
 product `T ×_X W`.**  The four schemes are affine and the square of their rings of global
 functions is a pushout, the tensor map being bijective by hypothesis; so the square of schemes
 is cartesian, and so is its image under the Yoneda embedding. -/
 theorem isPullback_baseChangeChart_of_bijective_tensor (q : Q ⟶ X) (g : Q' ⟶ Q)
-    (hg : IsAffineHom B S hS g.hom) (Z₀ : SmallEtale B S hS X.1) [IsIso Z₀.1.hom]
-    [IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj Z₀)]
+    (hg : IsAffineHom B S hS g.hom) (Z₀ : SmallEtale B S hS X.obj) [IsIso Z₀.obj.hom]
+    [IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj Z₀)]
     {T : BigFppfOver B S hS} [IsAffine ((BigFppfOver.toScheme B S hS).obj T)]
-    (τ : T ⟶ (SmallEtale.toOver B S hS X.1).obj Z₀) (a : Q' ⟶ schemeSpace T)
-    (ha : a.hom ≫ yoneda.map τ ≫ Z₀.1.hom = g.hom ≫ q.hom)
-    (hμ : ∀ (W : SmallEtale B S hS Q.1)
-      (_ : IsAffine ((SmallEtale.toOver B S hS Q.1 ⋙ BigFppfOver.toScheme B S hS).obj W)),
-      letI : Algebra (chartRing B S hS X.1 X.2 Z₀)
-          (chartRing B S hS Q.1 Q.2 W) :=
+    (τ : T ⟶ (SmallEtale.toOver B S hS X.obj).obj Z₀) (a : Q' ⟶ schemeSpace T)
+    (ha : a.hom ≫ yoneda.map τ ≫ Z₀.obj.hom = g.hom ≫ q.hom)
+    (hμ : ∀ (W : SmallEtale B S hS Q.obj)
+      (_ : IsAffine ((SmallEtale.toOver B S hS Q.obj ⋙ BigFppfOver.toScheme B S hS).obj W)),
+      letI : Algebra (chartRing B S hS X.obj X.property Z₀)
+          (chartRing B S hS Q.obj Q.property W) :=
         chartDiagramAlgebra B S hS q (isoChartDiagram B S hS q Z₀ W)
-      letI : Algebra (chartRing B S hS X.1 X.2 Z₀)
+      letI : Algebra (chartRing B S hS X.obj X.property Z₀)
           Γ((BigFppfOver.toScheme B S hS).obj T, ⊤) :=
         (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map τ).op).hom.toAlgebra
-      ∃ e : TensorProduct (chartRing B S hS X.1 X.2 Z₀)
-          (chartRing B S hS Q.1 Q.2 W) Γ((BigFppfOver.toScheme B S hS).obj T, ⊤) ≃+
-          chartRing B S hS Q'.1 Q'.2
+      ∃ e : TensorProduct (chartRing B S hS X.obj X.property Z₀)
+          (chartRing B S hS Q.obj Q.property W) Γ((BigFppfOver.toScheme B S hS).obj T, ⊤) ≃+
+          chartRing B S hS Q'.obj Q'.property
             ((smallBaseChange B S hS g (relativelyRepresentable_of_isAffineHom B S hS g hg)).obj W),
         ∀ w t, e (w ⊗ₜ t) =
-          (show (structureSheaf B S hS Q'.1 Q'.2).obj.obj
+          (show (structureSheaf B S hS Q'.obj Q'.property).obj.obj
               (op ((smallBaseChange B S hS g
                 (relativelyRepresentable_of_isAffineHom B S hS g hg)).obj W)) from
             chartDiagramRestrict B S hS g
               (smallBaseChangeDiagram g (relativelyRepresentable_of_isAffineHom B S hS g hg) W) w) *
-            (show (structureSheaf B S hS Q'.1 Q'.2).obj.obj
+            (show (structureSheaf B S hS Q'.obj Q'.property).obj.obj
                 (op ((smallBaseChange B S hS g
                   (relativelyRepresentable_of_isAffineHom B S hS g hg)).obj W)) from
-              (pullbackToGlobalFunctions B S hS Q' T a t).1
+              (pullbackToGlobalFunctions B S hS Q' T a t).val
                 (op ((smallBaseChange B S hS g
                   (relativelyRepresentable_of_isAffineHom B S hS g hg)).obj W))))
-    (W : SmallEtale B S hS Q.1)
-    (hW : IsAffine ((SmallEtale.toOver B S hS Q.1 ⋙ BigFppfOver.toScheme B S hS).obj W)) :
+    (W : SmallEtale B S hS Q.obj)
+    (hW : IsAffine ((SmallEtale.toOver B S hS Q.obj ⋙ BigFppfOver.toScheme B S hS).obj W)) :
     IsPullback (((smallBaseChange B S hS g
-        (relativelyRepresentable_of_isAffineHom B S hS g hg)).obj W).1.hom ≫ a.hom)
-      (yoneda.map ((relativelyRepresentable_of_isAffineHom B S hS g hg).snd W.1.hom))
-      (yoneda.map τ ≫ Z₀.1.hom) (W.1.hom ≫ q.hom) := by
+        (relativelyRepresentable_of_isAffineHom B S hS g hg)).obj W).obj.hom ≫ a.hom)
+      (yoneda.map ((relativelyRepresentable_of_isAffineHom B S hS g hg).snd W.obj.hom))
+      (yoneda.map τ ≫ Z₀.obj.hom) (W.obj.hom ≫ q.hom) := by
   let hrep := relativelyRepresentable_of_isAffineHom B S hS g hg
   let E := (smallBaseChange B S hS g hrep).obj W
   let F := BigFppfOver.toScheme B S hS
   let gW := (isoChartDiagram B S hS q Z₀ W).g
-  let sE := hrep.snd W.1.hom
-  let aE : (SmallEtale.toOver B S hS Q'.1).obj E ⟶ T := yoneda.preimage (E.1.hom ≫ a.hom)
-  have haE : yoneda.map aE = E.1.hom ≫ a.hom := Functor.map_preimage _ _
-  have hgW : yoneda.map gW ≫ Z₀.1.hom = W.1.hom ≫ q.hom :=
+  let sE := hrep.snd W.obj.hom
+  let aE : (SmallEtale.toOver B S hS Q'.obj).obj E ⟶ T := yoneda.preimage (E.obj.hom ≫ a.hom)
+  have haE : yoneda.map aE = E.obj.hom ≫ a.hom := Functor.map_preimage _ _
+  have hgW : yoneda.map gW ≫ Z₀.obj.hom = W.obj.hom ≫ q.hom :=
     (isoChartDiagram B S hS q Z₀ W).comm.symm
-  have hwE : E.1.hom ≫ g.hom = yoneda.map sE ≫ W.1.hom := hrep.w W.1.hom
+  have hwE : E.obj.hom ≫ g.hom = yoneda.map sE ≫ W.obj.hom := hrep.w W.obj.hom
   have hw : sE ≫ gW = aE ≫ τ := by
     apply yoneda.map_injective
-    rw [← cancel_mono Z₀.1.hom]
-    have h1 : yoneda.map (sE ≫ gW) ≫ Z₀.1.hom = E.1.hom ≫ g.hom ≫ q.hom := by
+    have : Mono Z₀.obj.hom := IsIso.mono_of_iso _
+    rw [← cancel_mono Z₀.obj.hom]
+    have h1 : yoneda.map (sE ≫ gW) ≫ Z₀.obj.hom = E.obj.hom ≫ g.hom ≫ q.hom := by
       rw [Functor.map_comp, Category.assoc, hgW, ← Category.assoc, ← hwE]
       exact Category.assoc _ _ _
-    have h2 : yoneda.map (aE ≫ τ) ≫ Z₀.1.hom = E.1.hom ≫ g.hom ≫ q.hom := by
+    have h2 : yoneda.map (aE ≫ τ) ≫ Z₀.obj.hom = E.obj.hom ≫ g.hom ≫ q.hom := by
       rw [Functor.map_comp, Category.assoc, haE]
-      exact (Category.assoc _ _ _).trans (congrArg (E.1.hom ≫ ·) ha)
+      exact (Category.assoc _ _ _).trans (congrArg (E.obj.hom ≫ ·) ha)
     exact h1.trans h2.symm
-  have : IsAffine (F.obj ((SmallEtale.toOver B S hS Q'.1).obj E)) :=
+  have : IsAffine (F.obj ((SmallEtale.toOver B S hS Q'.obj).obj E)) :=
     isAffine_smallBaseChange_obj B S hS g hrep hg W hW
-  have : IsAffine (F.obj ((SmallEtale.toOver B S hS Q.1).obj W)) := hW
-  have : IsAffine (F.obj ((SmallEtale.toOver B S hS X.1).obj Z₀)) :=
-    inferInstanceAs (IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ F).obj Z₀))
+  have : IsAffine (F.obj ((SmallEtale.toOver B S hS Q.obj).obj W)) := hW
+  have : IsAffine (F.obj ((SmallEtale.toOver B S hS X.obj).obj Z₀)) :=
+    inferInstanceAs (IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ F).obj Z₀))
   have hpush : IsPushout (F.map gW).appTop (F.map τ).appTop (F.map sE).appTop
       (F.map aE).appTop := by
     obtain ⟨e, he⟩ := hμ W hW
     exact CommRingCat.isPushout_of_tensorAddEquiv _ _ _ _
       (congrArg (fun k => (F.map k).appTop) hw) e he
   have : IsAffine (F.obj T) := ‹IsAffine ((BigFppfOver.toScheme B S hS).obj T)›
-  have : IsAffine (F.obj W.1.left) := hW
-  have : IsAffine (F.obj Z₀.1.left) :=
-    inferInstanceAs (IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ F).obj Z₀))
-  have : IsAffine (F.obj (hrep.pullback W.1.hom)) :=
+  have : IsAffine (F.obj W.obj.left) := hW
+  have : IsAffine (F.obj Z₀.obj.left) :=
+    inferInstanceAs (IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ F).obj Z₀))
+  have : IsAffine (F.obj (hrep.pullback W.obj.hom)) :=
     isAffine_smallBaseChange_obj B S hS g hrep hg W hW
   have hsq : IsPullback (F.map aE) (F.map sE) (F.map τ) (F.map gW) :=
     isPullback_of_isPushout_appTop hpush.flip
   have hy := (IsPullback.of_map_of_faithful F hsq).map yoneda
   rw [haE] at hy
-  exact hy.of_iso (Iso.refl _) (Iso.refl _) (Iso.refl _) (asIso Z₀.1.hom)
+  exact hy.of_iso (Iso.refl _) (Iso.refl _) (Iso.refl _) (asIso Z₀.obj.hom)
     ((Category.comp_id _).trans (Category.id_comp _).symm)
     ((Category.comp_id _).trans (Category.id_comp _).symm)
     (Category.id_comp _).symm (hgW.trans (Category.id_comp _).symm)
@@ -222,7 +233,7 @@ private theorem isIso_pullbackLift_of_isFpqcCovering {Y : AlgebraicSpaces B S hS
     (hcovW : IsFpqcCovering B S hS (fun p => (wι p).hom))
     (hloc : ∀ p, IsIso (pullback.snd (pullback.lift a.hom g.hom ha)
       (pullback.snd (wι p).hom (pullback.snd h.hom q.hom)))) :
-    IsIso (pullback.lift a.hom g.hom ha : Q'.1 ⟶ pullback h.hom q.hom) := by
+    IsIso (pullback.lift a.hom g.hom ha : Q'.obj ⟶ pullback h.hom q.hom) := by
   let P' := AlgebraicSpaces.fiberProduct B S hS h q
   let sndP : P' ⟶ Q := ObjectProperty.homMk (pullback.snd h.hom q.hom)
   let L : Q' ⟶ P' := ObjectProperty.homMk (pullback.lift a.hom g.hom ha)
@@ -256,38 +267,38 @@ private theorem isIso_pullbackLift_of_isFpqcCovering {Y : AlgebraicSpaces B S hS
 over every affine étale chart `W` of `Q` the map `Γ(W) ⊗_{Γ(Z₀)} Γ(T) ⟶ Γ(W ×_Q Q')`,
 `w ⊗ t ↦ w · a^*(t)`, is bijective, then `Q' ⟶ T ×_X Q` is an isomorphism. -/
 theorem isIso_pullbackLift_of_bijective_tensor (q : Q ⟶ X) (g : Q' ⟶ Q)
-    (hg : IsAffineHom B S hS g.hom) (Z₀ : SmallEtale B S hS X.1) [IsIso Z₀.1.hom]
-    [IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj Z₀)]
+    (hg : IsAffineHom B S hS g.hom) (Z₀ : SmallEtale B S hS X.obj) [IsIso Z₀.obj.hom]
+    [IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj Z₀)]
     {T : BigFppfOver B S hS} [IsAffine ((BigFppfOver.toScheme B S hS).obj T)]
-    (τ : T ⟶ (SmallEtale.toOver B S hS X.1).obj Z₀) (a : Q' ⟶ schemeSpace T)
-    (ha : a.hom ≫ yoneda.map τ ≫ Z₀.1.hom = g.hom ≫ q.hom)
-    (hμ : ∀ (W : SmallEtale B S hS Q.1)
-      (_ : IsAffine ((SmallEtale.toOver B S hS Q.1 ⋙ BigFppfOver.toScheme B S hS).obj W)),
-      letI : Algebra (chartRing B S hS X.1 X.2 Z₀)
-          (chartRing B S hS Q.1 Q.2 W) :=
+    (τ : T ⟶ (SmallEtale.toOver B S hS X.obj).obj Z₀) (a : Q' ⟶ schemeSpace T)
+    (ha : a.hom ≫ yoneda.map τ ≫ Z₀.obj.hom = g.hom ≫ q.hom)
+    (hμ : ∀ (W : SmallEtale B S hS Q.obj)
+      (_ : IsAffine ((SmallEtale.toOver B S hS Q.obj ⋙ BigFppfOver.toScheme B S hS).obj W)),
+      letI : Algebra (chartRing B S hS X.obj X.property Z₀)
+          (chartRing B S hS Q.obj Q.property W) :=
         chartDiagramAlgebra B S hS q (isoChartDiagram B S hS q Z₀ W)
-      letI : Algebra (chartRing B S hS X.1 X.2 Z₀)
+      letI : Algebra (chartRing B S hS X.obj X.property Z₀)
           Γ((BigFppfOver.toScheme B S hS).obj T, ⊤) :=
         (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map τ).op).hom.toAlgebra
-      ∃ e : TensorProduct (chartRing B S hS X.1 X.2 Z₀)
-          (chartRing B S hS Q.1 Q.2 W) Γ((BigFppfOver.toScheme B S hS).obj T, ⊤) ≃+
-          chartRing B S hS Q'.1 Q'.2
+      ∃ e : TensorProduct (chartRing B S hS X.obj X.property Z₀)
+          (chartRing B S hS Q.obj Q.property W) Γ((BigFppfOver.toScheme B S hS).obj T, ⊤) ≃+
+          chartRing B S hS Q'.obj Q'.property
             ((smallBaseChange B S hS g (relativelyRepresentable_of_isAffineHom B S hS g hg)).obj W),
         ∀ w t, e (w ⊗ₜ t) =
-          (show (structureSheaf B S hS Q'.1 Q'.2).obj.obj
+          (show (structureSheaf B S hS Q'.obj Q'.property).obj.obj
               (op ((smallBaseChange B S hS g
                 (relativelyRepresentable_of_isAffineHom B S hS g hg)).obj W)) from
             chartDiagramRestrict B S hS g
               (smallBaseChangeDiagram g (relativelyRepresentable_of_isAffineHom B S hS g hg) W) w) *
-            (show (structureSheaf B S hS Q'.1 Q'.2).obj.obj
+            (show (structureSheaf B S hS Q'.obj Q'.property).obj.obj
                 (op ((smallBaseChange B S hS g
                   (relativelyRepresentable_of_isAffineHom B S hS g hg)).obj W)) from
-              (pullbackToGlobalFunctions B S hS Q' T a t).1
+              (pullbackToGlobalFunctions B S hS Q' T a t).val
                 (op ((smallBaseChange B S hS g
                   (relativelyRepresentable_of_isAffineHom B S hS g hg)).obj W)))) :
-    IsIso (pullback.lift a.hom g.hom ha : Q'.1 ⟶ pullback (yoneda.map τ ≫ Z₀.1.hom) q.hom) := by
+    IsIso (pullback.lift a.hom g.hom ha : Q'.obj ⟶ pullback (yoneda.map τ ≫ Z₀.obj.hom) q.hom) := by
   let hrep := relativelyRepresentable_of_isAffineHom B S hS g hg
-  let h₀ : yoneda.obj T ⟶ X.1 := yoneda.map τ ≫ Z₀.1.hom
+  let h₀ : yoneda.obj T ⟶ X.obj := yoneda.map τ ≫ Z₀.obj.hom
   obtain ⟨U, f, hfs, hfe⟩ := Q.property.exists_atlas
   obtain ⟨I, V, π, hVaff, hVcov⟩ := exists_affine_isEtaleCovering_yoneda B S hS U
   have hcomp := isFppfCovering_comp B S hS PUnit.{u + 1} (fun _ => I) (fun _ => yoneda.obj U)
@@ -298,16 +309,16 @@ theorem isIso_pullbackLift_of_bijective_tensor (q : Q ⟶ X) (g : Q' ⟶ Q)
       (BigFppfOver.toScheme B S hS)) (π i) := fun i =>
     (presheaf_yoneda_map_etale_iff B S hS (π i)).1
       ((isEtale_iff_presheaf_of_yoneda B S hS _).1 (hVcov.etale i))
-  let Wc : (Σ _ : PUnit.{u + 1}, I) → SmallEtale B S hS Q.1 := fun p =>
+  let Wc : (Σ _ : PUnit.{u + 1}, I) → SmallEtale B S hS Q.obj := fun p =>
     chartFromEtaleHom B S hS Q (V p.2) (yoneda.map (π p.2) ≫ f)
       (chart_preimage_etale B S hS Q f hfe (π p.2) (hπ p.2))
   let wι : ∀ p : (Σ _ : PUnit.{u + 1}, I), representedAlgebraicSpace B S hS (V p.2) ⟶ Q :=
-    fun p => ObjectProperty.homMk (Wc p).1.hom
+    fun p => ObjectProperty.homMk (Wc p).obj.hom
   exact isIso_pullbackLift_of_isFpqcCovering B S hS (Y := schemeSpace T) (ObjectProperty.homMk h₀)
     q g a ha wι (isFpqcCovering_of_isFppfCovering B S hS _ _ hcomp) fun p =>
-    isIso_pullback_snd_lift_of_isPullback h₀ q.hom g.hom a.hom ha (Wc p).1.hom
-      ((smallBaseChange B S hS g hrep).obj (Wc p)).1.hom
-      (yoneda.map (hrep.snd (Wc p).1.hom)) (hrep.isPullback (Wc p).1.hom)
+    isIso_pullback_snd_lift_of_isPullback h₀ q.hom g.hom a.hom ha (Wc p).obj.hom
+      ((smallBaseChange B S hS g hrep).obj (Wc p)).obj.hom
+      (yoneda.map (hrep.snd (Wc p).obj.hom)) (hrep.isPullback (Wc p).obj.hom)
       (isPullback_baseChangeChart_of_bijective_tensor B S hS q g hg Z₀ τ a ha hμ (Wc p)
         (hVaff p.2))
 

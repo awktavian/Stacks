@@ -565,7 +565,7 @@ theorem closedCoverExtension_isNewtonPowerSums
     closedCoverExtension C sX i₁ i₂ (i₂ ≫ sX) rfl (P (q + 1) (q + 1)) hcover (hP (q + 1)) =
       ∑ j ∈ (Finset.range q).attach, ((-1 : ℤ) ^ (j : ℕ)) •
           Stacks.Chow.bivariantClassDegreeCongr C _ (i₂ ≫ sX) sX i₂ rfl
-            (newton_degree_eq (Finset.mem_range.mp j.2))
+            (newton_degree_eq (Finset.mem_range.mp j.property))
             (supportedMul C (i₂ ≫ sX) sX i₂ rfl
               (closedCoverExtension C sX i₁ i₂ (i₂ ≫ sX) rfl (c ((j : ℕ) + 1)) hcover
                 (hc _ (Nat.succ_pos _)))
@@ -580,9 +580,9 @@ theorem closedCoverExtension_isNewtonPowerSums
   have hterm : ∀ j : Finset.range q,
       (((-1 : ℤ) ^ (j : ℕ)) • (TotalChowClass.homComponent ((j : ℕ) + 1) c * P (q - j))) (q + 1) =
         ((-1 : ℤ) ^ (j : ℕ)) • Stacks.Chow.bivariantClassDegreeCongr C _ (i₂ ≫ sX) (i₂ ≫ sX)
-          (𝟙 X₂) (Category.id_comp _) (newton_degree_eq (Finset.mem_range.mp j.2))
+          (𝟙 X₂) (Category.id_comp _) (newton_degree_eq (Finset.mem_range.mp j.property))
           ((c ((j : ℕ) + 1)).mulId C (i₂ ≫ sX) (P (q - j) (q - j))) := fun j => by
-    have hj := Finset.mem_range.mp j.2
+    have hj := Finset.mem_range.mp j.property
     change ((-1 : ℤ) ^ (j : ℕ)) •
       (TotalChowClass.homComponent ((j : ℕ) + 1) c * P (q - j)) (q + 1) = _
     rw [TotalChowClass.homPart_mul_apply C (i₂ ≫ sX) c (P (q - j))
@@ -624,10 +624,10 @@ theorem closedCoverExtension_twist (hcover : Set.range i₁ ∪ Set.range i₂ =
     closedCoverExtension C sX i₁ i₂ (i₂ ≫ sX) rfl (a i) hcover hai =
       ∑ j ∈ (Finset.range i).attach, Ring.choose (r - i + (j : ℕ)) (j : ℕ) •
         Stacks.Chow.bivariantClassDegreeCongr C _ (i₂ ≫ sX) sX i₂ rfl
-          (twist_degree_eq (Finset.mem_range.mp j.2))
+          (twist_degree_eq (Finset.mem_range.mp j.property))
           (supportedRightComp C (i₂ ≫ sX) sX i₂ rfl
             (closedCoverExtension C sX i₁ i₂ (i₂ ≫ sX) rfl (c (i - j)) hcover
-              (hc _ (by have := Finset.mem_range.mp j.2; omega)))
+              (hc _ (by have := Finset.mem_range.mp j.property; omega)))
             ((x ^ (j : ℕ)) (j : ℕ))) := by
   refine (IsClosedCoverExtension.eq_closedCoverExtension hcover hai ?_).symm
   have hterm : ∀ j : Finset.range i,
@@ -635,12 +635,12 @@ theorem closedCoverExtension_twist (hcover : Set.range i₁ ∪ Set.range i₂ =
         (TotalChowClass.homComponent (i - j) c * TotalChowClass.res i₂ rfl x ^ (j : ℕ)) i) =
       Ring.choose (r - i + (j : ℕ)) (j : ℕ) •
         Stacks.Chow.bivariantClassDegreeCongr C _ (i₂ ≫ sX) (i₂ ≫ sX) (𝟙 X₂)
-          (Category.id_comp _) (twist_degree_eq (Finset.mem_range.mp j.2))
+          (Category.id_comp _) (twist_degree_eq (Finset.mem_range.mp j.property))
           ((c (i - j)).mulId C (i₂ ≫ sX)
             (chowCohomologyRestriction C (gysinSystemOfInvertible C) sX i₂ (j : ℕ)
               (gysinSystemOfInvertible_isNaturalUnderBaseChangeIso C) ((x ^ (j : ℕ)) (j : ℕ)))) :=
     fun j => by
-    have hj := Finset.mem_range.mp j.2
+    have hj := Finset.mem_range.mp j.property
     rw [TotalChowClass.homPart_mul_apply C (i₂ ≫ sX) c _ (by omega : i - j + (j : ℕ) = i),
       ← map_pow, TotalChowClass.res_rfl_apply]
   have hlast : Ring.choose (r - i + i) i •

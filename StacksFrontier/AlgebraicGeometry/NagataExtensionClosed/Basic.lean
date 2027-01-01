@@ -133,7 +133,7 @@ private theorem spec_map_fractionRing_genericPoint (A : Type u) [CommRing A] [Is
       (genericPoint (Spec (.of (FractionRing A)))) = genericPoint (Spec (.of A)) := by
   apply PrimeSpectrum.ext
   rw [genericPoint_eq_bot_of_affine (.of (FractionRing A)), genericPoint_eq_bot_of_affine (.of A)]
-  show Ideal.comap (algebraMap A (FractionRing A)) ⊥ = ⊥
+  change Ideal.comap (algebraMap A (FractionRing A)) ⊥ = ⊥
   ext x
   simp
 
@@ -179,7 +179,7 @@ theorem extension_closedPoint_mem
         _ = (i ≫ l).base.hom (genericPoint (Spec (.of K))) := rfl
         _ = (g ≫ a).base.hom (genericPoint (Spec (.of K))) :=
           congrArg (fun m : Spec (.of K) ⟶ X => m.base.hom (genericPoint (Spec (.of K)))) hgen
-    show l.base.hom (genericPoint (Spec (.of A))) ∈ Z
+    change l.base.hom (genericPoint (Spec (.of A))) ∈ Z
     rw [heq]
     exact hgenZ _
   exact ⟨l, hl, map_mem_closed_of_genericPoint_mem l Z hZ hηZ _⟩
@@ -240,7 +240,7 @@ theorem fractionRing_fromSpecStalk_apply
   have hz : z = genericPoint (Spec (.of (FractionRing (C.presheaf.stalk c)))) :=
     Subsingleton.elim _ _
   rw [hz]
-  show C.fromSpecStalk c _ = _
+  change C.fromSpecStalk c _ = _
   rw [← fromSpecStalk_genericPoint c]
   congr 1
   exact spec_map_fractionRing_genericPoint _
@@ -287,7 +287,7 @@ theorem image_mem_of_partialMap
   have hrange : Set.range (U.ι ≫ V.ι) ⊆ Set.range W.ι := by
     rw [Scheme.Opens.range_ι]
     rintro _ ⟨z, rfl⟩
-    exact hVW ⟨z.1.2, fun h ↦ z.2 (Subtype.ext h)⟩
+    exact hVW ⟨z.val.property, fun h ↦ z.property (Subtype.ext h)⟩
   let j : U.toScheme ⟶ W.toScheme := IsOpenImmersion.lift W.ι (U.ι ≫ V.ι) hrange
   have hj : j ≫ W.ι = U.ι ≫ V.ι := IsOpenImmersion.lift_fac _ _ _
   have hjaf : (j ≫ a) ≫ f = U.ι ≫ (V.ι ≫ q) := by
@@ -457,7 +457,7 @@ theorem finite_integralClosure_of_japanese
   let : Algebra (FractionRing R) K := e.toRingHom.toAlgebra
   let : Algebra (FractionRing R) L := ((algebraMap K L).comp e.toRingHom).toAlgebra
   have : IsScalarTower R (FractionRing R) L := IsScalarTower.of_algebraMap_eq fun a ↦ by
-    show algebraMap R L a = algebraMap K L (e (algebraMap R (FractionRing R) a))
+    change algebraMap R L a = algebraMap K L (e (algebraMap R (FractionRing R) a))
     rw [e.commutes, ← IsScalarTower.algebraMap_apply]
   have : IsScalarTower (FractionRing R) K L := IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
   have : Module.Finite (FractionRing R) K :=
@@ -503,9 +503,9 @@ theorem image_mem_of_finite_residue_extension
   have hqη : q (genericPoint (Spec (.of B))) = t := by
     apply PrimeSpectrum.ext
     rw [genericPoint_eq_bot_of_affine]
-    show RingHom.ker q₀ = t.asIdeal
+    change RingHom.ker q₀ = t.asIdeal
     ext r
-    show algebraMap A B (Ideal.Quotient.mk t.asIdeal r) = 0 ↔ r ∈ t.asIdeal
+    change algebraMap A B (Ideal.Quotient.mk t.asIdeal r) = 0 ↔ r ∈ t.asIdeal
     have hinj : Function.Injective (algebraMap A B) := by
       intro a b hab
       apply IsFractionRing.injective A k
@@ -523,9 +523,9 @@ theorem image_mem_of_finite_residue_extension
     rw [hφ, ← Spec.map_comp]
     apply congrArg Spec.map
     ext r
-    show algebraMap B K (algebraMap A B (Ideal.Quotient.mk t.asIdeal r)) = _
+    change algebraMap B K (algebraMap A B (Ideal.Quotient.mk t.asIdeal r)) = _
     rw [← IsScalarTower.algebraMap_apply]
-    show algebraMap k K (algebraMap A k (Ideal.Quotient.mk t.asIdeal r)) = _
+    change algebraMap k K (algebraMap A k (Ideal.Quotient.mk t.asIdeal r)) = _
     rw [Ideal.algebraMap_quotient_residueField_mk]
     rfl
   have h := image_mem_of_fractionRing f hY hext B K q c hc
@@ -579,16 +579,16 @@ theorem image_mem_of_covBy
     (RingHom.Finite.of_surjective _
       (Scheme.Spec.residueFieldIso R t).symm.commRingCatIsoToRingEquiv.surjective)
   refine image_mem_of_finite_residue_extension R f hY hext hR t y hy hcov K (v ≫ j) ?_ Z hZ ?_
-  · show (v ≫ j) ≫ f = Spec.map (CommRingCat.ofHom
+  · change (v ≫ j) ≫ f = Spec.map (CommRingCat.ofHom
       (β.hom.comp (algebraMap R t.asIdeal.ResidueField)))
-    show (v ≫ j) ≫ f = Spec.map (CommRingCat.ofHom
+    change (v ≫ j) ≫ f = Spec.map (CommRingCat.ofHom
       (algebraMap R t.asIdeal.ResidueField) ≫ β)
     simp only [Spec.map_comp, β, Category.assoc,
       Scheme.Spec.map_residueFieldIso_inv_eq_fromSpecResidueField]
     rw [show Spec.map α = v ≫ g from Spec.map_preimage _]
     simpa only [Category.assoc, j, g] using congrArg (fun k ↦ v ≫ k) (f.fiber_fac t)
   · intro w
-    show j (v w) ∈ Z
+    change j (v w) ∈ Z
     rw [Scheme.fromSpecResidueField_apply]
     exact hzZ
 
@@ -632,12 +632,12 @@ theorem exists_covBy_mem_of_mem_closure
     ⟨⟨x', hxU⟩, by change jj x' ∈ E; rw [hx']; exact hxE⟩
   obtain ⟨t, htE, htc⟩ := exists_closedPoint_mem_of_isConstructible hEU hne
   have hjm : jj m = y := Scheme.fromSpecStalk_closedPoint
-  have hty : jj t.1 ⤳ y :=
-    ((IsLocalRing.specializes_closedPoint t.1).map jj.continuous).trans (specializes_of_eq hjm)
-  have hne' : jj t.1 ≠ y := by
+  have hty : jj t.val ⤳ y :=
+    ((IsLocalRing.specializes_closedPoint t.val).map jj.continuous).trans (specializes_of_eq hjm)
+  have hne' : jj t.val ≠ y := by
     intro h
     exact hyE (h ▸ htE)
-  refine ⟨jj t.1, htE, ⟨⟨hty, ?_⟩, ?_⟩⟩
+  refine ⟨jj t.val, htE, ⟨⟨hty, ?_⟩, ?_⟩⟩
   · intro h
     exact hne' (hty.antisymm h).eq
   · intro z hyz hzt
@@ -651,7 +651,7 @@ theorem exists_covBy_mem_of_mem_closure
       Topology.IsInducing.subtypeVal.specializes_iff.mp
         (jj.isEmbedding.isInducing.specializes_iff.mp (hz'.symm ▸ hzt.le))
     have hzeq : (⟨z', hzU⟩ : U) = t := htc.stableUnderSpecialization htz rfl
-    have : z = jj t.1 := by rw [← hz', ← congrArg Subtype.val hzeq]
+    have : z = jj t.val := by rw [← hz', ← congrArg Subtype.val hzeq]
     exact hzt.ne this
 
 /-- The image of a closed set under a morphism is the image of its preimage along a base
@@ -707,19 +707,19 @@ theorem isClosedMap_of_extension_of_noetherianSpace
   change IsClosed ({x'} : Set U.toScheme) at hxc
   have hNU : IsNagataScheme U.toScheme := isNagataScheme_of_locallyOfFiniteType U.ι hNag
   obtain ⟨W, hxW, hW⟩ := hNU x'
-  let R := Γ(U.toScheme, W.1)
-  let a : Spec R ⟶ U.toScheme := W.2.fromSpec
+  let R := Γ(U.toScheme, W.val)
+  let a : Spec R ⟶ U.toScheme := W.property.fromSpec
   let g : Spec R ⟶ Y := a ≫ U.ι
-  have : IsOpenImmersion a := W.2.isOpenImmersion_fromSpec
+  have : IsOpenImmersion a := W.property.isOpenImmersion_fromSpec
   have : IsOpenImmersion g := by dsimp [g]; infer_instance
-  have hxrange : x' ∈ Set.range a := W.2.range_fromSpec.symm ▸ hxW
+  have hxrange : x' ∈ Set.range a := W.property.range_fromSpec.symm ▸ hxW
   obtain ⟨y, hy⟩ := hxrange
-  have hyg : g y = x.1 := congrArg U.ι hy
+  have hyg : g y = x.val := congrArg U.ι hy
   have hyclosed : IsClosed ({y} : Set (Spec R)) :=
     isClosed_singleton_of_injective a.continuous a.isOpenEmbedding.injective (hy ▸ hxc)
   have : IsNoetherianRing R := hW.isNoetherianRing
   have hyE : y ∉ g ⁻¹' E := by
-    show g y ∉ E
+    change g y ∉ E
     rw [hyg]
     exact hx.2
   have hycl : y ∈ closure (g ⁻¹' E) :=
@@ -745,8 +745,8 @@ theorem isClosedMap_of_extension
     (hY : Y ⟶ S) [LocallyOfFiniteType hY] [IsLocallyNoetherian Y]
     (hNag : IsNagataScheme Y)
     (hext : HasEssentiallyFiniteTypeValuativeExtension f hY) : IsClosedMap f := by
-  have hcover : IsOpenCover (fun U : Y.affineOpens ↦ U.1) := by
-    apply IsOpenCover.of_sets (fun U ↦ U.1.isOpen)
+  have hcover : IsOpenCover (fun U : Y.affineOpens ↦ U.val) := by
+    apply IsOpenCover.of_sets (fun U ↦ U.val.isOpen)
     ext y
     simp only [Set.mem_iUnion, Set.mem_univ, iff_true]
     obtain ⟨_, ⟨U, hU, rfl⟩, hyU, -⟩ :=
@@ -754,13 +754,13 @@ theorem isClosedMap_of_extension
     exact ⟨⟨U, hU⟩, hyU⟩
   apply hcover.isClosedMap_iff_restrictPreimage.mpr
   intro U
-  have : IsAffine U.1.toScheme := U.2
-  have : IsNoetherian U.1.toScheme := ⟨⟩
-  have h := isClosedMap_of_extension_of_noetherianSpace (f ∣_ U.1) (U.1.ι ≫ hY)
-    (isNagataScheme_of_locallyOfFiniteType U.1.ι hNag)
-    (extension_of_isPullback hY f hext (f ∣_ U.1) (f ⁻¹ᵁ U.1).ι U.1.ι
-      (isPullback_morphismRestrict f U.1))
-  change IsClosedMap (f ∣_ U.1).base at h
+  have : IsAffine U.val.toScheme := U.property
+  have : IsNoetherian U.val.toScheme := ⟨⟩
+  have h := isClosedMap_of_extension_of_noetherianSpace (f ∣_ U.val) (U.val.ι ≫ hY)
+    (isNagataScheme_of_locallyOfFiniteType U.val.ι hNag)
+    (extension_of_isPullback hY f hext (f ∣_ U.val) (f ⁻¹ᵁ U.val).ι U.val.ι
+      (isPullback_morphismRestrict f U.val))
+  change IsClosedMap (f ∣_ U.val).base at h
   rwa [morphismRestrict_base] at h
 
 /-- The named implication of the reduction module is true: over a Nagata base, the

@@ -86,7 +86,7 @@ def zmodTorsionRestrict (f : A →+ B) (n : ℕ) :
     AddSubgroup.torsionBy A (n : ℤ) →ₗ[ZMod n] AddSubgroup.torsionBy B (n : ℤ) :=
   AddMonoidHom.toZModLinearMap n
     { toFun := fun x => ⟨f (x : A), AddSubgroup.torsionBy.nsmul_iff.mpr (by
-        rw [← map_nsmul, AddSubgroup.torsionBy.nsmul_iff.mp x.2, map_zero])⟩
+        rw [← map_nsmul, AddSubgroup.torsionBy.nsmul_iff.mp x.property, map_zero])⟩
       map_zero' := Subtype.ext (map_zero f)
       map_add' := fun x y => Subtype.ext (map_add f (x : A) (y : A)) }
 
@@ -99,8 +99,8 @@ theorem zmodTorsionRestrict_coe (f : A →+ B) (n : ℕ) (x : AddSubgroup.torsio
 theorem injective_zmodTorsionRestrict (f : A →+ B) (n : ℕ)
     (hf : Set.InjOn f (zsmulTorsion A (n : ℤ))) :
     Function.Injective (zmodTorsionRestrict f n) := fun x y hxy =>
-  Subtype.ext (hf (mem_zsmulTorsion_of_mem_torsionBy x.2)
-    (mem_zsmulTorsion_of_mem_torsionBy y.2) (congrArg Subtype.val hxy))
+  Subtype.ext (hf (mem_zsmulTorsion_of_mem_torsionBy x.property)
+    (mem_zsmulTorsion_of_mem_torsionBy y.property) (congrArg Subtype.val hxy))
 
 /-- A homomorphism carrying the `n`-torsion onto the `n`-torsion restricts to a surjective map of
 `n`-torsion. -/
@@ -108,7 +108,7 @@ theorem surjective_zmodTorsionRestrict (f : A →+ B) (n : ℕ)
     (hf : Set.SurjOn f (zsmulTorsion A (n : ℤ)) (zsmulTorsion B (n : ℤ))) :
     Function.Surjective (zmodTorsionRestrict f n) := by
   intro y
-  obtain ⟨x, hx, hxy⟩ := hf (mem_zsmulTorsion_of_mem_torsionBy y.2)
+  obtain ⟨x, hx, hxy⟩ := hf (mem_zsmulTorsion_of_mem_torsionBy y.property)
   exact ⟨⟨x, mem_torsionBy_of_mem_zsmulTorsion hx⟩, Subtype.ext hxy⟩
 
 /-- A homomorphism bijective from the `n`-torsion onto the `n`-torsion restricts to a bijective

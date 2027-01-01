@@ -98,7 +98,7 @@ inductive HasInvertibleFiltration (X : Scheme.{u}) : X.Modules → ℕ → Prop
   | nil (E : X.Modules) (hE : IsZero E) : HasInvertibleFiltration X E 0
   | step {E F L : X.Modules} {r : ℕ} (f : F ⟶ E) (g : E ⟶ L) (w : f ≫ g = 0)
       (hS : (ShortComplex.mk f g w).ShortExact)
-      (hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L)
+      (hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L)
       (hE : SheafOfModules.IsFiniteLocallyFree.{u, u, u} (R := X.ringCatSheaf) E)
       (hF : HasInvertibleFiltration X F r) : HasInvertibleFiltration X E (r + 1)
 
@@ -129,10 +129,10 @@ private theorem section_eq_zero_of_locally_zero {X : Scheme.{u}} (M : X.Modules)
       (M.val.presheaf ⋙ forget AddCommGrpCat) :=
     (isSheaf_iff_isSheaf_of_type _ _).mp
       (GrothendieckTopology.HasSheafCompose.isSheaf _ M.isSheaf)
-  choose V hVU hxV hzero using fun x : U => hs x.1 x.2
+  choose V hVU hxV hzero using fun x : U => hs x.val x.property
   apply (hsheaf.isSheafFor (.ofArrows V fun x => homOfLE (hVU x)) ?_).isSeparatedFor.ext
   · rintro _ _ ⟨x⟩
-    show M.val.restrictₛₗ (homOfLE (hVU x)).op s =
+    change M.val.restrictₛₗ (homOfLE (hVU x)).op s =
       M.val.restrictₛₗ (homOfLE (hVU x)).op 0
     rw [hzero, map_zero]
   · intro x hx
@@ -167,7 +167,7 @@ theorem isZero_of_isFiniteLocallyFreeOfRank_zero {X : Scheme.{u}} (M : X.Modules
         (X.ringCatSheaf.over (q.X i))).obj (M.over (q.X i)))) :=
     Functor.map_isZero _ (Functor.map_isZero _ (hlocal i))
   have hsub : Subsingleton (Γ(M, U ⊓ q.X i)) := by
-    show Subsingleton (↑(((M.over (q.X i)).val.obj
+    change Subsingleton (↑(((M.over (q.X i)).val.obj
       (Opposite.op (Over.mk (homOfLE hVq))))))
     exact ModuleCat.subsingleton_of_isZero hzeroAt
   exact ⟨U ⊓ q.X i, inf_le_left, ⟨hx, hxi⟩, hsub.elim _ 0⟩
@@ -179,7 +179,8 @@ private theorem hasInvertibleFiltration_one {X : Scheme.{u}} (M : X.Modules)
     HasInvertibleFiltration X M 1 := by
   have hS : (ShortComplex.mk (0 : (0 : X.Modules) ⟶ M) (𝟙 M) (by simp)).ShortExact :=
     ShortComplex.ShortExact.mk'
-      ((ShortComplex.exact_iff_mono _ rfl).2 inferInstance) inferInstance inferInstance
+      ((ShortComplex.exact_iff_mono _ rfl).2 inferInstance)
+      ⟨fun _ _ _ => (isZero_zero _).eq_of_tgt _ _⟩ inferInstance
   exact HasInvertibleFiltration.step (0 : (0 : X.Modules) ⟶ M) (𝟙 M) (by simp) hS
     (@Stacks.InvertibleRankOneIff.isInvertible_of_isFiniteLocallyFreeOfRank_one
       X.toRingedSpace M hM) hM.isFiniteLocallyFree
@@ -206,8 +207,8 @@ theorem shortExact_map_pullback {X Y : Scheme.{u}} (f : X ⟶ Y) [Flat f]
 /-- The pullback of an invertible module is invertible, at the Tag 01CS spelling in which the
 filtrations above are stated. -/
 theorem isInvertible_pullback_obj {X Y : Scheme.{u}} (f : X ⟶ Y) (L : Y.Modules)
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L) :
-    AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
+    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property L) :
+    AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
       ((Scheme.Modules.pullback f).obj L) :=
   (Stacks.InvertiblePullback.stacksIsInvertible_iff_algebraicGeometryIsInvertible _ _ _).mp
     (@Stacks.Modules.isInvertible_pullback _ _ f L
@@ -282,7 +283,7 @@ theorem exists_injective_hasInvertibleFiltration (𝔄 : ChernSetup.{u, v, v₁,
   have : Fintype I := Fintype.ofFinite I
   generalize hn : ∑ i, r i = n
   induction n using Nat.strong_induction_on generalizing X E r with
-  | h n ih =>
+  | ind n ih =>
     by_cases hr : ∀ i, r i ≤ 1
     · refine ⟨X, 𝟙 X, ?_, ?_, fun i => ?_⟩
       · simpa using (inferInstance : Flat (𝟙 (S.obj X)))

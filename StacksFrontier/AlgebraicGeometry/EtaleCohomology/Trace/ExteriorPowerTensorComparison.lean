@@ -52,7 +52,7 @@ public def tensorIndexEquiv (r : ℕ) : (k : ℕ) → Fin (r ^ k) ≃ (Fin k →
 
 public theorem tensorIndexEquiv_succ_apply {r k : ℕ} (a : Fin (r ^ k)) (i : Fin r) :
     tensorIndexEquiv r (k + 1) (finProdFinEquiv (a, i)) = Fin.snoc (tensorIndexEquiv r k a) i := by
-  show (finProdFinEquiv.symm.trans (((tensorIndexEquiv r k).prodCongr (Equiv.refl (Fin r))).trans
+  change (finProdFinEquiv.symm.trans (((tensorIndexEquiv r k).prodCongr (Equiv.refl (Fin r))).trans
       ((Equiv.prodComm _ _).trans (Fin.snocEquiv fun _ => Fin r)))) (finProdFinEquiv (a, i)) = _
   rw [Equiv.trans_apply, Equiv.symm_apply_apply]
   rfl
@@ -69,7 +69,8 @@ public theorem kronPowMatrix_apply {r : ℕ} (A : Matrix (Fin r) (Fin r) R) (k :
     kronPowMatrix A k I J = ∏ t, A (tensorIndexEquiv r k I t) (tensorIndexEquiv r k J t) := by
   induction k with
   | zero =>
-    have hIJ : I = J := Fin.ext (by have := I.2; have := J.2; simp only [pow_zero] at *; omega)
+    have hIJ : I = J :=
+      Fin.ext (by have := I.isLt; have := J.isLt; simp only [pow_zero] at *; omega)
     subst hIJ
     simp [kronPowMatrix]
   | succ k ih =>
@@ -87,7 +88,7 @@ public theorem tensorPowerRepresentation_val {Γ : Type*} [Group Γ] {r : ℕ} (
   induction k with
   | zero => rfl
   | succ k ih =>
-    show (kroneckerRepresentation (tensorPowerRepresentation τ k) τ g).val = _
+    change (kroneckerRepresentation (tensorPowerRepresentation τ k) τ g).val = _
     rw [kroneckerRepresentation_val, ih]
     rfl
 
@@ -149,6 +150,7 @@ public theorem exteriorTensorMap_comp (A : Matrix (Fin r) (Fin r) R) :
     (fun t => A (tensorIndexEquiv r k J t) (tensorIndexEquiv r k I t))
     (fun t => (Pi.single (tensorIndexEquiv r k J t) (1 : R) : Fin r → R))
   rw [AlternatingMap.coe_multilinearMap] at hs
+  simp only [RingHom.id_apply] at hs
   rw [hs, kronPowMatrix_apply]
 
 /-- **`P A^{⊗ k} = (⋀ᵏ A) P`.** -/

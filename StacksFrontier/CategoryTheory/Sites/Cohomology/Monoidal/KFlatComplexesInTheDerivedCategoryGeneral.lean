@@ -75,7 +75,7 @@ def kFlatQuotientLaxBraided
     (kFlatQuotient R).LaxBraided where
   braided X Y :=
     (kFlatObjects (curriedTensor (Mod R))).ι.map_injective
-      (Functor.LaxBraided.braided (F := homQ R) X.1 Y.1)
+      (Functor.LaxBraided.braided (F := homQ R) X.obj Y.obj)
 
 attribute [local instance] kFlatQuotientLaxBraided
 

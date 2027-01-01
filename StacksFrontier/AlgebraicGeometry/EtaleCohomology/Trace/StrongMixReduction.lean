@@ -85,8 +85,8 @@ public theorem exists_mulVec_eq_smul_pow_eq_of_pow_mulVec_eq_smul {K : Type*} [F
     | succ k ih => rw [pow_succ', ← Matrix.mulVec_mulVec, ih, Matrix.mulVec_smul, hfη, smul_smul,
         ← pow_succ]
   have hη0 : (η : n → K) ≠ 0 := fun h0 => hη.2 (Subtype.ext h0)
-  refine ⟨η, hWZ η.2, hη0, μ, hfη, ?_⟩
-  have key : μ ^ F • (η : n → K) = c • (η : n → K) := by rw [← hpowη, hcW η η.2]
+  refine ⟨η, hWZ η.property, hη0, μ, hfη, ?_⟩
+  have key : μ ^ F • (η : n → K) = c • (η : n → K) := by rw [← hpowη, hcW η η.property]
   by_contra hne
   exact hη0 (smul_right_injective _ (sub_ne_zero.2 hne) (by
     change (μ ^ F - c) • (η : n → K) = (μ ^ F - c) • 0

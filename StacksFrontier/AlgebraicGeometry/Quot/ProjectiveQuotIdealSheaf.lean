@@ -143,7 +143,7 @@ theorem exists_isClosedImmersion_ker_eq_idealOfFamily (K : Subobject (freeModule
     (hK : (quotient K).IsFinitePresentation) :
     ∃ (Z : Scheme.{u}) (i : Z ⟶ projectiveSpaceOver n T), IsClosedImmersion i ∧
       ∀ U : (projectiveSpaceOver n T).affineOpens,
-        RingHom.ker (i.app U.1).hom = (idealOfFamily K).obj (op U.1) :=
+        RingHom.ker (i.app U.val).hom = (idealOfFamily K).obj (op U.val) :=
   @Stacks.Divisors.exists_isClosedImmersion_ker_eq _ (idealOfFamily K)
     (isQuasicoherent_idealOfFamily K hK)
 
@@ -152,7 +152,7 @@ theorem exists_isClosedImmersion_ker_eq_idealOfFamily_of_mem {K : Subobject (fre
     (hK : K ∈ families n 1 T) :
     ∃ (Z : Scheme.{u}) (i : Z ⟶ projectiveSpaceOver n T), IsClosedImmersion i ∧
       ∀ U : (projectiveSpaceOver n T).affineOpens,
-        RingHom.ker (i.app U.1).hom = (idealOfFamily K).obj (op U.1) :=
+        RingHom.ker (i.app U.val).hom = (idealOfFamily K).obj (op U.val) :=
   exists_isClosedImmersion_ker_eq_idealOfFamily K hK.1
 
 end AlgebraicGeometry.ProjectiveQuot

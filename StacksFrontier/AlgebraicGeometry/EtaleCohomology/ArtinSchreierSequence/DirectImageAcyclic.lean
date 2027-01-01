@@ -132,11 +132,11 @@ omit [HasExt.{w} (Sheaf Y.smallEtaleTopology AddCommGrpCat.{u + 1})] in
 /-- A commutative square of maps of types induces a commutative square of free abelian
 groups. -/
 theorem freeAbelianGroup_map_comm {α β γ δ : Type*} (f : α → β) (e₁ : α → γ) (e₂ : β → δ)
-    (f' : γ → δ) (h : ∀ a, e₂ (f a) = f' (e₁ a)) (x : FreeAbelianGroup α) :
-    FreeAbelianGroup.map e₂ (FreeAbelianGroup.map f x) =
-      FreeAbelianGroup.map f' (FreeAbelianGroup.map e₁ x) := by
-  rw [← FreeAbelianGroup.map_comp_apply, ← FreeAbelianGroup.map_comp_apply]
-  exact congrArg (fun φ => FreeAbelianGroup.map φ x) (funext h)
+    (f' : γ → δ) (h : ∀ a, e₂ (f a) = f' (e₁ a)) (x : FreeAddCommGroup α) :
+    FreeAddCommGroup.map e₂ (FreeAddCommGroup.map f x) =
+      FreeAddCommGroup.map f' (FreeAddCommGroup.map e₁ x) := by
+  rw [← FreeAddCommGroup.map_comp_apply, ← FreeAddCommGroup.map_comp_apply]
+  exact congrArg (fun φ => FreeAddCommGroup.map φ x) (funext h)
 
 /-- The free abelian presheaf on a representable presheaf, with its coefficients raised, is the
 free abelian presheaf at the larger coefficient universe. -/
@@ -144,9 +144,9 @@ def freePresheafUliftIso (W : Y.Etale) :
     (uliftYoneda.{u}.obj W ⋙ AddCommGrpCat.free) ⋙ AddCommGrpCat.uliftFunctor.{u + 1, u} ≅
       uliftYoneda.{u + 1}.obj W ⋙ AddCommGrpCat.free :=
   NatIso.ofComponents (fun V =>
-      (show ULift.{u + 1} (FreeAbelianGroup ((uliftYoneda.{u}.obj W).obj V)) ≃+
-          FreeAbelianGroup ((uliftYoneda.{u + 1}.obj W).obj V) from
-        AddEquiv.ulift.trans (FreeAbelianGroup.equivOfEquiv
+      (show ULift.{u + 1} (FreeAddCommGroup ((uliftYoneda.{u}.obj W).obj V)) ≃+
+          FreeAddCommGroup ((uliftYoneda.{u + 1}.obj W).obj V) from
+        AddEquiv.ulift.trans (FreeAddCommGroup.equivOfEquiv
           { toFun := fun x => ⟨x.down⟩, invFun := fun x => ⟨x.down⟩,
             left_inv := fun _ => rfl, right_inv := fun _ => rfl })).toAddCommGrpIso)
     (fun {V V'} h => by

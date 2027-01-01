@@ -258,12 +258,13 @@ public theorem exists_isOpen_isFiniteLocallyFree_of_forall_mem {Z : Scheme.{u}} 
       ∃ (U : Z.Opens) (_ : x ∈ U) (_ : U ≤ V) (ρ : Type u) (_ : Finite ρ),
         Nonempty (Scheme.Modules.restrict G U.ι ≅ SheafOfModules.free.{u} ρ) := by
   classical
-  refine ⟨⨆ y : S, (hfree y.1 y.2).choose, fun y hy => ?_, fun x hx => ?_⟩
+  refine ⟨⨆ y : S, (hfree y.val y.property).choose, fun y hy => ?_, fun x hx => ?_⟩
   · exact TopologicalSpace.Opens.mem_iSup.mpr
       ⟨⟨y, hy⟩, (hfree y hy).choose_spec.choose⟩
   · obtain ⟨y, hyx⟩ := TopologicalSpace.Opens.mem_iSup.mp hx
-    obtain ⟨_, ρ, hρ, e⟩ := (hfree y.1 y.2).choose_spec
-    exact ⟨(hfree y.1 y.2).choose, hyx, le_iSup (fun z : S => (hfree z.1 z.2).choose) y, ρ, hρ, e⟩
+    obtain ⟨_, ρ, hρ, e⟩ := (hfree y.val y.property).choose_spec
+    exact ⟨(hfree y.val y.property).choose, hyx,
+        le_iSup (fun z : S => (hfree z.val z.property).choose) y, ρ, hρ, e⟩
 
 /-- **Stacks Project, Tag 0EL6, the closing remark.** If the object `(𝓔ₙ)` is the completion of a
 coherent `𝒪_X`-module `𝓔`, then `𝓔` is finite locally free on an open neighbourhood of `Y`.

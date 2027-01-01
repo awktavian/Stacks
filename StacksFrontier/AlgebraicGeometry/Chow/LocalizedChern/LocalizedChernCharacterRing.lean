@@ -61,6 +61,10 @@ Its extension of scalars to `𝐐` is `Stacks.Chow.rationalSupportedIntersection
 * [Stacks Project, Tag 0FB7](https://stacks.math.columbia.edu/tag/0FB7)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -109,9 +113,10 @@ def rationalSupportedProductMul :
         (∀ p : ℕ, ℚ ⊗[ℤ] BivariantClass C (gysinSystemOfInvertible C) (i ≫ a) a i rfl p) :=
   LinearMap.mk₂ ℚ
     (fun x y n ↦ ∑ q ∈ (antidiagonal n).attach,
-      rationalBivariantClassDegreeCongr C _ _ _ _ rfl (by have := mem_antidiagonal.1 q.2; omega)
+      rationalBivariantClassDegreeCongr C _ _ _ _ rfl
+        (by have := mem_antidiagonal.1 q.property; omega)
         (rationalSupportedIntersectionMul C a i i (IsKernelPair.id_of_mono i) i
-          (Category.id_comp i) (x q.1.1) (y q.1.2)))
+          (Category.id_comp i) (x q.val.1) (y q.val.2)))
     (fun x x' y ↦ funext fun n ↦ by
       simp only [Pi.add_apply, map_add, LinearMap.add_apply, sum_add_distrib])
     (fun c x y ↦ funext fun n ↦ by
@@ -126,9 +131,10 @@ theorem rationalSupportedProductMul_apply
     (x y : ∀ p : ℕ, ℚ ⊗[ℤ] BivariantClass C (gysinSystemOfInvertible C) (i ≫ a) a i rfl p)
     (n : ℕ) :
     rationalSupportedProductMul C a i x y n = ∑ q ∈ (antidiagonal n).attach,
-      rationalBivariantClassDegreeCongr C _ _ _ _ rfl (by have := mem_antidiagonal.1 q.2; omega)
+      rationalBivariantClassDegreeCongr C _ _ _ _ rfl
+        (by have := mem_antidiagonal.1 q.property; omega)
         (rationalSupportedIntersectionMul C a i i (IsKernelPair.id_of_mono i) i
-          (Category.id_comp i) (x q.1.1) (y q.1.2)) :=
+          (Category.id_comp i) (x q.val.1) (y q.val.2)) :=
   rfl
 
 end Product
@@ -168,17 +174,17 @@ theorem supportedLocalizedPowerSum_derivedTensor (E F : supportedPerfectDerivedC
         (hasDefinedChernClasses_of_isCompact_irreducibleComponents C a hX _
           (((supportedPerfectTensor i).obj E).obj F).property.1)
         (supportedPerfectData_isZeroOnComplement C a _) n =
-      ∑ q ∈ (antidiagonal n).attach, (n.choose q.1.1 : ℤ) •
-        bivariantClassDegreeCongr C _ _ _ _ rfl (by have := mem_antidiagonal.1 q.2; omega)
+      ∑ q ∈ (antidiagonal n).attach, (n.choose q.val.1 : ℤ) •
+        bivariantClassDegreeCongr C _ _ _ _ rfl (by have := mem_antidiagonal.1 q.property; omega)
           (supportedIntersectionMul C a i i (IsKernelPair.id_of_mono i) i (Category.id_comp i)
             ((supportedPerfectData C a i E).localizedPowerSum
               (hasDefinedChernClasses_of_isCompact_irreducibleComponents C a hX E.obj
                 E.property.1)
-              (supportedPerfectData_isZeroOnComplement C a E) q.1.1)
+              (supportedPerfectData_isZeroOnComplement C a E) q.val.1)
             ((supportedPerfectData C a i F).localizedPowerSum
               (hasDefinedChernClasses_of_isCompact_irreducibleComponents C a hX F.obj
                 F.property.1)
-              (supportedPerfectData_isZeroOnComplement C a F) q.1.2)) := by
+              (supportedPerfectData_isZeroOnComplement C a F) q.val.2)) := by
   let G := ((supportedPerfectTensor i).obj E).obj F
   have hd : ∀ E : supportedPerfectDerivedCategory i, HasDefinedChernClasses E.obj := fun E ↦
     hasDefinedChernClasses_of_isCompact_irreducibleComponents C a hX E.obj E.property.1

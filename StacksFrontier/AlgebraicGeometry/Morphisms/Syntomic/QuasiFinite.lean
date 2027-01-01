@@ -203,14 +203,14 @@ source there are affine opens `y ∈ V ⊆ Y` and `U ⊆ X` with `f(V) ⊆ U`, a
 `h, f_1, …, f_n ∈ A[x_1, …, x_n]` with `A = Γ(X, U)`, such that
 `Γ(Y, V) = A[x_1, …, x_n, 1/h]/(f_1, …, f_n)`. -/
 def HasLocalSquarePresentation {Y X : Scheme.{u}} (f : Y ⟶ X) : Prop :=
-  ∀ y : Y, ∃ (V : Y.affineOpens) (U : X.affineOpens) (_ : y ∈ V.1)
-      (hVU : V.1 ≤ f ⁻¹ᵁ U.1),
-    letI : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U.1 V.1 hVU).hom.toAlgebra
-    ∃ (n : ℕ) (h : MvPolynomial (Fin n) Γ(X, U.1))
-      (g : Fin n → MvPolynomial (Fin n) Γ(X, U.1)),
-      Nonempty (Γ(Y, V.1) ≃ₐ[Γ(X, U.1)]
+  ∀ y : Y, ∃ (V : Y.affineOpens) (U : X.affineOpens) (_ : y ∈ V.val)
+      (hVU : V.val ≤ f ⁻¹ᵁ U.val),
+    letI : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U.val V.val hVU).hom.toAlgebra
+    ∃ (n : ℕ) (h : MvPolynomial (Fin n) Γ(X, U.val))
+      (g : Fin n → MvPolynomial (Fin n) Γ(X, U.val)),
+      Nonempty (Γ(Y, V.val) ≃ₐ[Γ(X, U.val)]
         (Localization.Away h ⧸ Ideal.span
-          (Set.range fun i ↦ algebraMap (MvPolynomial (Fin n) Γ(X, U.1))
+          (Set.range fun i ↦ algebraMap (MvPolynomial (Fin n) Γ(X, U.val))
             (Localization.Away h) (g i))))
 
 /-- The local presentation condition of part (5) of Stacks 0BWE: around every point `y` of the
@@ -218,10 +218,10 @@ source there are affine opens `y ∈ V ⊆ Y` and `U ⊆ X` with `f(V) ⊆ U` fo
 `Γ(X, U) → Γ(Y, V)` is a relative global complete intersection with as many relations as
 variables, `Γ(Y, V) = Γ(X, U)[x_1, …, x_n]/(f_1, …, f_n)`. -/
 def HasLocalSquareRelativeGlobalCompleteIntersection {Y X : Scheme.{u}} (f : Y ⟶ X) : Prop :=
-  ∀ y : Y, ∃ (V : Y.affineOpens) (U : X.affineOpens) (_ : y ∈ V.1)
-      (hVU : V.1 ≤ f ⁻¹ᵁ U.1),
-    letI : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U.1 V.1 hVU).hom.toAlgebra
-    ∃ (n : ℕ) (P : Algebra.Presentation Γ(X, U.1) Γ(Y, V.1) (Fin n) (Fin n)),
+  ∀ y : Y, ∃ (V : Y.affineOpens) (U : X.affineOpens) (_ : y ∈ V.val)
+      (hVU : V.val ≤ f ⁻¹ᵁ U.val),
+    letI : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U.val V.val hVU).hom.toAlgebra
+    ∃ (n : ℕ) (P : Algebra.Presentation Γ(X, U.val) Γ(Y, V.val) (Fin n) (Fin n)),
       P.IsRelativeGlobalCompleteIntersection
 
 /-! ### The individual implications -/
@@ -236,9 +236,9 @@ theorem isLocalCompleteIntersectionOverField_fiber_of_syntomic {Y X : Scheme.{u}
 
 /-- On affine opens, a locally quasi-finite morphism induces a quasi-finite algebra. -/
 theorem quasiFinite_appLE {Y X : Scheme.{u}} {f : Y ⟶ X} (hqf : LocallyQuasiFinite f)
-    (U : X.affineOpens) (V : Y.affineOpens) (hVU : V.1 ≤ f ⁻¹ᵁ U.1) :
-    letI : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U.1 V.1 hVU).hom.toAlgebra
-    Algebra.QuasiFinite Γ(X, U.1) Γ(Y, V.1) :=
+    (U : X.affineOpens) (V : Y.affineOpens) (hVU : V.val ≤ f ⁻¹ᵁ U.val) :
+    letI : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U.val V.val hVU).hom.toAlgebra
+    Algebra.QuasiFinite Γ(X, U.val) Γ(Y, V.val) :=
   (HasRingHomProperty.iff_appLE (P := @LocallyQuasiFinite)
     (Q := RingHom.QuasiFinite)).mp hqf U V hVU
 
@@ -250,32 +250,32 @@ theorem hasLocalSquareRelativeGlobalCompleteIntersection_of_locallyQuasiFinite_s
     HasLocalSquareRelativeGlobalCompleteIntersection f := by
   intro y
   obtain ⟨V₀, hyV₀, U, hVU, hsyn⟩ := hf y
-  let _ : Algebra Γ(X, U.1) Γ(Y, V₀.1) := (f.appLE U.1 V₀.1 hVU).hom.toAlgebra
-  have : Algebra.Syntomic Γ(X, U.1) Γ(Y, V₀.1) := hsyn
-  have : Algebra.QuasiFinite Γ(X, U.1) Γ(Y, V₀.1) := quasiFinite_appLE hqf U V₀ hVU
+  let _ : Algebra Γ(X, U.val) Γ(Y, V₀.val) := (f.appLE U.val V₀.val hVU).hom.toAlgebra
+  have : Algebra.Syntomic Γ(X, U.val) Γ(Y, V₀.val) := hsyn
+  have : Algebra.QuasiFinite Γ(X, U.val) Γ(Y, V₀.val) := quasiFinite_appLE hqf U V₀ hVU
   obtain ⟨r, hr, hrgci⟩ := Algebra.Syntomic.exists_notMem_isRelativeGlobalCompleteIntersection
-    (R := Γ(X, U.1)) (V₀.2.primeIdealOf ⟨y, hyV₀⟩).asIdeal
+    (R := Γ(X, U.val)) (V₀.property.primeIdealOf ⟨y, hyV₀⟩).asIdeal
   have hyr : y ∈ Y.basicOpen r := by
-    have h1 : V₀.2.primeIdealOf ⟨y, hyV₀⟩ ∈ V₀.2.fromSpec ⁻¹ᵁ Y.basicOpen r := by
-      rw [V₀.2.fromSpec_preimage_basicOpen r]
+    have h1 : V₀.property.primeIdealOf ⟨y, hyV₀⟩ ∈ V₀.property.fromSpec ⁻¹ᵁ Y.basicOpen r := by
+      rw [V₀.property.fromSpec_preimage_basicOpen r]
       exact (PrimeSpectrum.mem_basicOpen r _).mpr hr
-    have h2 : V₀.2.fromSpec (V₀.2.primeIdealOf ⟨y, hyV₀⟩) ∈ Y.basicOpen r := h1
-    rwa [V₀.2.fromSpec_primeIdealOf ⟨y, hyV₀⟩] at h2
-  have hle : Y.basicOpen r ≤ f ⁻¹ᵁ U.1 := (Y.basicOpen_le r).trans hVU
-  refine ⟨⟨Y.basicOpen r, V₀.2.basicOpen r⟩, U, hyr, hle, ?_⟩
-  let _ : Algebra Γ(X, U.1) Γ(Y, Y.basicOpen r) :=
-    (f.appLE U.1 (Y.basicOpen r) hle).hom.toAlgebra
-  have := V₀.2.isLocalization_basicOpen r
-  have : IsScalarTower Γ(X, U.1) Γ(Y, V₀.1) Γ(Y, Y.basicOpen r) :=
+    have h2 : V₀.property.fromSpec (V₀.property.primeIdealOf ⟨y, hyV₀⟩) ∈ Y.basicOpen r := h1
+    rwa [V₀.property.fromSpec_primeIdealOf ⟨y, hyV₀⟩] at h2
+  have hle : Y.basicOpen r ≤ f ⁻¹ᵁ U.val := (Y.basicOpen_le r).trans hVU
+  refine ⟨⟨Y.basicOpen r, V₀.property.basicOpen r⟩, U, hyr, hle, ?_⟩
+  let _ : Algebra Γ(X, U.val) Γ(Y, Y.basicOpen r) :=
+    (f.appLE U.val (Y.basicOpen r) hle).hom.toAlgebra
+  have := V₀.property.isLocalization_basicOpen r
+  have : IsScalarTower Γ(X, U.val) Γ(Y, V₀.val) Γ(Y, Y.basicOpen r) :=
     .of_algebraMap_eq fun x => by
       simp only [RingHom.algebraMap_toAlgebra, ← ConcreteCategory.comp_apply,
         Scheme.Hom.appLE_map]
-  have : Algebra.IsRelativeGlobalCompleteIntersection Γ(X, U.1) Γ(Y, Y.basicOpen r) :=
+  have : Algebra.IsRelativeGlobalCompleteIntersection Γ(X, U.val) Γ(Y, Y.basicOpen r) :=
     .of_algEquiv ((IsLocalization.algEquiv (Submonoid.powers r) (Localization.Away r)
-      Γ(Y, Y.basicOpen r)).restrictScalars Γ(X, U.1))
-  have : Algebra.QuasiFinite Γ(X, U.1) Γ(Y, Y.basicOpen r) :=
-    quasiFinite_appLE hqf U ⟨Y.basicOpen r, V₀.2.basicOpen r⟩ hle
-  exact Algebra.exists_square_presentation ((V₀.2.basicOpen r).primeIdealOf ⟨y, hyr⟩).asIdeal
+      Γ(Y, Y.basicOpen r)).restrictScalars Γ(X, U.val))
+  have : Algebra.QuasiFinite Γ(X, U.val) Γ(Y, Y.basicOpen r) :=
+    quasiFinite_appLE hqf U ⟨Y.basicOpen r, V₀.property.basicOpen r⟩ hle
+  exact Algebra.exists_square_presentation ((V₀.property.basicOpen r).primeIdealOf ⟨y, hyr⟩).asIdeal
 
 /-- A morphism of schemes with square relative global complete intersection presentations around
 every point of its source is locally quasi-finite. -/
@@ -288,7 +288,7 @@ theorem locallyQuasiFinite_of_hasLocalSquareRelativeGlobalCompleteIntersection
     (RingHom.QuasiFinite.stableUnderComposition.stableUnderCompositionWithLocalizationAway
       RingHom.QuasiFinite.holdsForLocalizationAway).left).2 fun y => ?_
   obtain ⟨V, U, hyV, hVU, hex⟩ := h y
-  let _ : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U.1 V.1 hVU).hom.toAlgebra
+  let _ : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U.val V.val hVU).hom.toAlgebra
   obtain ⟨n, P, hP⟩ := hex
   exact ⟨U, V, hyV, hVU, Algebra.QuasiFinite.of_square_presentation hP rfl⟩
 
@@ -300,9 +300,9 @@ theorem syntomic_of_hasLocalSquareRelativeGlobalCompleteIntersection {Y X : Sche
   intro y
   obtain ⟨V, U, hyV, hVU, hex⟩ := h y
   refine ⟨V, hyV, U, hVU, ?_⟩
-  let _ : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U.1 V.1 hVU).hom.toAlgebra
+  let _ : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U.val V.val hVU).hom.toAlgebra
   obtain ⟨n, P, hP⟩ := hex
-  have : Algebra.IsRelativeGlobalCompleteIntersection Γ(X, U.1) Γ(Y, V.1) := ⟨⟨n, n, P, hP⟩⟩
+  have : Algebra.IsRelativeGlobalCompleteIntersection Γ(X, U.val) Γ(Y, V.val) := ⟨⟨n, n, P, hP⟩⟩
   exact Algebra.Syntomic.of_isRelativeGlobalCompleteIntersection _ _
 
 /-- A morphism of schemes which is locally a square relative global complete intersection
@@ -314,7 +314,7 @@ theorem hasLocalSquarePresentation_of_hasLocalSquareRelativeGlobalCompleteInters
     HasLocalSquarePresentation f := by
   intro y
   obtain ⟨V, U, hyV, hVU, hex⟩ := h y
-  let _ : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U.1 V.1 hVU).hom.toAlgebra
+  let _ : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U.val V.val hVU).hom.toAlgebra
   obtain ⟨n, P, -⟩ := hex
   exact ⟨V, U, hyV, hVU, n, P.exists_localization_away_quotient_algEquiv⟩
 
@@ -328,8 +328,8 @@ theorem hasLocalSquareRelativeGlobalCompleteIntersection_of_hasLocalSquarePresen
     HasLocalSquareRelativeGlobalCompleteIntersection f := by
   intro y
   obtain ⟨V, U, hyV, hVU, hex⟩ := h y
-  let _ : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U.1 V.1 hVU).hom.toAlgebra
-  have : Algebra.QuasiFinite Γ(X, U.1) Γ(Y, V.1) := quasiFinite_appLE hqf U V hVU
+  let _ : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U.val V.val hVU).hom.toAlgebra
+  have : Algebra.QuasiFinite Γ(X, U.val) Γ(Y, V.val) := quasiFinite_appLE hqf U V hVU
   obtain ⟨n, hh, g, ⟨e⟩⟩ := hex
   exact ⟨V, U, hyV, hVU, Algebra.exists_square_presentation_of_away_quotient hh g e⟩
 

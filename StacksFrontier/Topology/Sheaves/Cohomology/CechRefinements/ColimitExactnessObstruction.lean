@@ -162,10 +162,10 @@ still has a member containing `x`, its chosen index is a member of `V` containin
 composites differ at it. -/
 theorem comp_ne_comp_of_forall_index_ne {X : Type u} [TopologicalSpace X]
     {U V : OpenCoverSet X} (f g : U ⟶ V) (x : X)
-    (hx : ∀ v : V.members, x ∈ (v.1 : Opens X) → f.index v ≠ g.index v)
+    (hx : ∀ v : V.members, x ∈ (v.val : Opens X) → f.index v ≠ g.index v)
     (W : OpenCoverSet X) (h : V ⟶ W) : f ≫ h ≠ g ≫ h := by
   intro he
-  have hxW : x ∈ (⨆ w : W.members, (w.1 : Opens X)) := by
+  have hxW : x ∈ (⨆ w : W.members, (w.val : Opens X)) := by
     rw [W.iSup_eq_top]; trivial
   obtain ⟨w, hw⟩ := Opens.mem_iSup.mp hxW
   refine hx (h.index w) (h.le_index w hw) ?_
@@ -239,16 +239,16 @@ theorem oA_ne_oB : oA ≠ oB := fun h ↦ by
   omega
 
 /-- The members of the refining covering, enumerated. -/
-theorem mem_fine (v : fine.members) : v.1 = oC ∨ v.1 = oD ∨ v.1 = oE := by
-  have := v.2
+theorem mem_fine (v : fine.members) : v.val = oC ∨ v.val = oD ∨ v.val = oE := by
+  have := v.property
   simpa [fine] using this
 
 open scoped Classical in
 /-- One refinement function: send a member to `oA` when it lies in `oA`, else to `oB`. -/
 def firstHom : coarse ⟶ fine where
-  index v := if v.1 ≤ oA then ⟨oA, by simp [coarse]⟩ else ⟨oB, by simp [coarse]⟩
+  index v := if v.val ≤ oA then ⟨oA, by simp [coarse]⟩ else ⟨oB, by simp [coarse]⟩
   le_index v := by
-    by_cases h : v.1 ≤ oA
+    by_cases h : v.val ≤ oA
     · simp [h]
     · rcases mem_fine v with hv | hv | hv
       · exact absurd (hv ▸ oC_le_oA) h
@@ -259,9 +259,9 @@ open scoped Classical in
 /-- The other refinement function: send a member to `oB` when it lies in `oB`, else to `oA`.
 It differs from `firstHom` exactly at `oE`, which lies in both. -/
 def secondHom : coarse ⟶ fine where
-  index v := if v.1 ≤ oB then ⟨oB, by simp [coarse]⟩ else ⟨oA, by simp [coarse]⟩
+  index v := if v.val ≤ oB then ⟨oB, by simp [coarse]⟩ else ⟨oA, by simp [coarse]⟩
   le_index v := by
-    by_cases h : v.1 ≤ oB
+    by_cases h : v.val ≤ oB
     · simp [h]
     · rcases mem_fine v with hv | hv | hv
       · simp only [ite_eq_right h]; exact hv ▸ oC_le_oA
@@ -271,9 +271,9 @@ def secondHom : coarse ⟶ fine where
 open scoped Classical in
 /-- The two refinement functions disagree at every member of the refining covering that
 contains `1`, there being only one such member. -/
-theorem index_ne (v : fine.members) (h1 : (1 : ℤ) ∈ (v.1 : Opens ℤ)) :
+theorem index_ne (v : fine.members) (h1 : (1 : ℤ) ∈ (v.val : Opens ℤ)) :
     firstHom.index v ≠ secondHom.index v := by
-  have hv : v.1 = oE := by
+  have hv : v.val = oE := by
     rcases mem_fine v with hv | hv | hv
     · simp [hv, oC] at h1
     · simp [hv, oD] at h1

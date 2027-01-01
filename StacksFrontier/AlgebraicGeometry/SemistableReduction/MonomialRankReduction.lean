@@ -161,7 +161,7 @@ private theorem exists_comp_eq_of_surjective (hφ : Function.Surjective φ) (v :
     ∃ c : ℕ → A, (fun j : Fin (n + 1) => φ (c (j : ℕ))) = v := by
   choose cf hcf using fun j : Fin (n + 1) => hφ (v j)
   refine ⟨fun j => if h : j < n + 1 then cf ⟨j, h⟩ else 0, funext fun j => ?_⟩
-  simpa [j.2] using hcf j
+  simpa [j.isLt] using hcf j
 
 /-- **The linear map evaluates to the value of `π` on the corresponding combination of
 monomials.** This is the one computation that ties the formal `k`-linear map to the filtration. -/
@@ -246,7 +246,7 @@ public theorem injective_monomialClassMap_iff (hzero : I 0 = ⊤)
       refine (hkerπ (hmem c)).1 ?_
       rw [← monomialClassMap_apply_eq I φ π hzero hmul hx hy hadd hsmul c, hcv, hv]
     funext j
-    have := hindep c hmemsucc (j : ℕ) (Nat.lt_succ_iff.1 j.2)
+    have := hindep c hmemsucc (j : ℕ) (Nat.lt_succ_iff.1 j.isLt)
     rw [← hcv]
     simpa [RingHom.mem_ker] using (hker ▸ this : c (j : ℕ) ∈ RingHom.ker φ)
 

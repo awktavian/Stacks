@@ -343,7 +343,8 @@ theorem depth_localizationAtBot_eq_zero (R : Type*) [CommRing R] [IsDomain R] :
     refine ⟨⟨LocalizedModule.mk 1 1, 0, fun heq => ?_⟩⟩
     obtain ⟨t, ht⟩ := (IsLocalizedModule.eq_zero_iff (⊥ : Ideal R).primeCompl
       (LocalizedModule.mkLinearMap (⊥ : Ideal R).primeCompl R)).mp heq
-    exact one_ne_zero ((smul_eq_zero.mp ht).resolve_left fun ht0 => t.2 (Ideal.mem_bot.mpr ht0))
+    exact one_ne_zero ((smul_eq_zero.mp ht).resolve_left fun ht0 =>
+        t.property (Ideal.mem_bot.mpr ht0))
   rw [maximalIdeal_localizationAtBot]
   exact Module.depth_bot_eq_zero _
 

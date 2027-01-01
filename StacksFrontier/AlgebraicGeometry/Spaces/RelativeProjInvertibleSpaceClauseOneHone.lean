@@ -59,7 +59,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : Algeb
       (smallEtaleRingedToposHom B S hS f)).obj A)
     (Stacks.SheafOfModules.TensorPower.laurentAlgebra (smallEtaleRingedTopos B S hS X).O.obj
       (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedTopos B S hS X).O).property L))
-  (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.1) (n : ℤ)
+  (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.obj) (n : ℤ)
 
 /-- The module attached to a composite of two morphisms of quasi-coherent modules, the second
 one the identification `pointLaurentReadingIso`, on underlying morphisms. -/

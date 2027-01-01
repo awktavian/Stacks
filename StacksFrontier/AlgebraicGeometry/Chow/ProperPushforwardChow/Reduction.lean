@@ -80,12 +80,12 @@ theorem algebraicCycle_map_finsum_apply {X Y : Scheme.{u}} (f : X ⟶ Y) [IsProp
   have ht : ∀ j ∉ hJ.toFinset, ∀ x : K, a j x = 0 := by
     intro j hj x
     by_contra hx
-    exact hj (hJ.mem_toFinset.mpr ⟨x, ha j hx, x.2⟩)
+    exact hj (hJ.mem_toFinset.mpr ⟨x, ha j hx, x.property⟩)
   have hsupp : ∀ j, Function.HasFiniteSupport fun x : K ↦ a j x * w x := by
     intro j
     refine (((a j).locallyFiniteSupport.finite_inter_support_of_isCompact
       hK).preimage Subtype.coe_injective.injOn).subset fun x hx ↦ ?_
-    exact ⟨x.2, (mul_ne_zero_iff.mp hx).1⟩
+    exact ⟨x.property, (mul_ne_zero_iff.mp hx).1⟩
   have hct : ∀ x : K, c x = ∑ j ∈ hJ.toFinset, a j x := by
     intro x
     rw [hc]
@@ -159,8 +159,8 @@ theorem properPushforwardFactorsThroughRationalEquivalence_of_killsPrincipalDivi
           principalDivisorPushforward C sY ((W j).map p) hT h with hP
   have hzero : ∀ j, ¬ P j → properPushforwardPrincipalDivisor C sX sY p (W j) (hW j) (g j) = 0 :=
     fun j hj ↦ (hrule (W j) (hW j) (hDim j) (g j)).resolve_right hj
-  choose hT hTDim h heq using fun j : {j // P j} ↦ j.2
-  refine ⟨{j // P j}, fun j ↦ (W j.1).map p, hT, hTDim, ?_, h, fun y ↦ ?_⟩
+  choose hT hTDim h heq using fun j : {j // P j} ↦ j.property
+  refine ⟨{j // P j}, fun j ↦ (W j.val).map p, hT, hTDim, ?_, h, fun y ↦ ?_⟩
   · -- local finiteness: Stacks 02R2 applied to the proper, hence quasi-compact, `p`
     have himg : LocallyFinite fun j : J ↦ closure (p.base '' ((W j).support : Set X)) :=
       locallyFinite_closure_image_of_isSpectralMap p.base p.isSpectralMap _ hLocal
@@ -171,11 +171,11 @@ theorem properPushforwardFactorsThroughRationalEquivalence_of_killsPrincipalDivi
       rfl
     exact (hsupp ▸ himg).comp_injective Subtype.val_injective
   · -- the coefficient identity
-    have hpush : (properPushforward C sX sY p hp k α).1 y =
+    have hpush : (properPushforward C sX sY p hp k α).val y =
         ∑ᶠ j : J, properPushforwardPrincipalDivisor C sX sY p (W j) (hW j) (g j) y := by
       refine algebraicCycle_map_finsum_apply p _ _ (fun j ↦ ((W j).support : Set X)) hLocal
         (fun j ↦ principalDivisorPushforward C sX (W j) (hW j) (g j))
-        (fun j ↦ support_principalDivisorPushforward_subset C sX (W j) (hW j) (g j)) α.1 ?_ y
+        (fun j ↦ support_principalDivisorPushforward_subset C sX (W j) (hW j) (g j)) α.val ?_ y
       exact fun x ↦ hg x
     rw [hpush]
     unfold principalDivisorFamilyCoefficient

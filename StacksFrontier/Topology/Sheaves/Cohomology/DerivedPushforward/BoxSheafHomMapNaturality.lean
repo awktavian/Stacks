@@ -51,7 +51,6 @@ namespace Stacks.Cohomology.DerivedKunnethExt
 
 attribute [local instance] HasDerivedCategory.standard
 
-attribute [local implicit_reducible] CategoryTheory.sheafCompose
 
 -- The derived internal hom is declared over the ring sheaf of the ringed site of opens while the
 -- objects here live over `Tensor.ringSheaf`, and `convert` closes the instance arguments of the

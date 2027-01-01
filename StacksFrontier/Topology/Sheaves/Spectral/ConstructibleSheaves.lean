@@ -79,7 +79,7 @@ variable {X : Type u} [TopologicalSpace X]
 noncomputable abbrev constantSheafPushforward (Z : Set X) (S : Type u) :
     TopCat.Sheaf (Type u) (TopCat.of X) :=
   (TopCat.Sheaf.pushforward (Type u)
-    (TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩ : TopCat.of Z ⟶ TopCat.of X)).obj
+    (TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩ : TopCat.of Z ⟶ TopCat.of X)).obj
       (constantSheafOnSpace (TopCat.of Z) (Type u) S)
 
 /-- The preimage of a closed subset of a finite space under a spectral map from a spectral
@@ -150,7 +150,7 @@ private theorem indexedPointMap_mono {I : Type v} [Fintype I]
   refine ⟨fun {H} a b hab =>
     eq_of_stalkMaps_eq G H a b (pointMap_reflects_stalks G H a b fun y => ?_)⟩
   obtain ⟨i, rfl⟩ := hpoints y
-  simpa only [indexedPointMap, Category.assoc, Pi.lift_π] using congrArg (fun q => q ≫ Pi.π
+  simpa only [indexedPointMap, Category.assoc, Pi.lift_comp_π] using congrArg (fun q => q ≫ Pi.π
     (fun i : I => skyscraperSheaf (X := TopCat.of Y) (points i) (G.presheaf.stalk (points i))) i)
     hab
 
@@ -163,7 +163,7 @@ theorem pullbackPreservesFiniteLimits {A B : TopCat.{u}} (f : A ⟶ B) :
     PreservesFiniteLimits (TopCat.Sheaf.pullback (Type u) f) := by
   let _ : PreservesFiniteLimits
       ((Opens.map f).op.lan : ((Opens B)ᵒᵖ ⥤ Type u) ⥤ (Opens A)ᵒᵖ ⥤ Type u) := inferInstance
-  show PreservesFiniteLimits ((Opens.map f).sheafPullback (Type u)
+  change PreservesFiniteLimits ((Opens.map f).sheafPullback (Type u)
     (Opens.grothendieckTopology B) (Opens.grothendieckTopology A))
   exact Functor.sheafPullbackConstruction.preservesFiniteLimits _ _ _ _
 
@@ -227,7 +227,7 @@ private noncomputable def pushforwardConstant_isTerminal_of_not_mem
   have heq : (Opens.map g).obj U = ⊥ := by
     apply Opens.ext
     ext z
-    exact ⟨fun hz => (hy ((specializes_iff_mem_closure.mpr (hg z)).mem_open U.2 hz)).elim,
+    exact ⟨fun hz => (hy ((specializes_iff_mem_closure.mpr (hg z)).mem_open U.is_open' hz)).elim,
       by simp⟩
   have ht : IsTerminal ((constantSheafOnSpace A (Type u) S).obj.obj (op (⊥ : Opens A))) :=
     Sheaf.isTerminalOfBotCover (constantSheafOnSpace A (Type u) S)
@@ -265,7 +265,7 @@ private noncomputable def skyscraperToConstantPushforwardPresheaf (S : Type u)
               (if y ∈ unop U then S else terminal (Type u)) ⟶ S) := by
         simp only [skyscraperPresheaf_map, hyV]
         refine eqToHom_trans ?_ ?_
-        all_goals simp [hyU, hyV]
+        simp [hyU, hyV]
       simp only [dite_eq_left hyU, dite_eq_left hyV, Category.assoc]
       calc
         _ = (eqToHom (ite_eq_left hyU) :
@@ -293,7 +293,7 @@ private theorem skyscraperToConstantPushforward_top (S : Type u)
     (hg : ∀ z : A, g z ∈ closure ({y} : Set B)) :
     (skyscraperToConstantPushforward g y S hg).hom.app (op ⊤) =
       eqToHom (by simp) ≫ constantSection g S (op ⊤) := by
-  show (skyscraperToConstantPushforwardPresheaf g y S hg).app (op ⊤) = _
+  change (skyscraperToConstantPushforwardPresheaf g y S hg).app (op ⊤) = _
   simp only [skyscraperToConstantPushforwardPresheaf, unop_op,
     dite_eq_left (show y ∈ (⊤ : Opens B) from trivial)]
   rfl
@@ -313,11 +313,11 @@ private noncomputable def pullbackSkyscraperToConstantPushforward (S : Type u)
     (hZ : ∀ z : Z, f z ∈ closure ({y} : Set B)) :
     (TopCat.Sheaf.pullback (Type u) f).obj (skyscraperSheaf (C := Type u) y S) ⟶
       (TopCat.Sheaf.pushforward (Type u)
-        (TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩ : TopCat.of Z ⟶ A)).obj
+        (TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩ : TopCat.of Z ⟶ A)).obj
         (constantSheafOnSpace (TopCat.of Z) (Type u) S) :=
   ((TopCat.Sheaf.pullbackPushforwardAdjunction (Type u) f).homEquiv _ _).symm
     (skyscraperToConstantPushforward
-      ((TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩ : TopCat.of Z ⟶ A) ≫ f) y S hZ)
+      ((TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩ : TopCat.of Z ⟶ A) ≫ f) y S hZ)
 
 /-- The transpose of `Stacks.skyscraperToConstantPushforward` recovers it after composing with
 the unit of the adjunction. -/
@@ -328,11 +328,11 @@ private theorem skyscraperToConstantPushforward_unit_comp (S : Type u)
       (TopCat.Sheaf.pushforward (Type u) f).map
         (pullbackSkyscraperToConstantPushforward f Z y S hZ) =
     skyscraperToConstantPushforward
-      ((TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩ : TopCat.of Z ⟶ A) ≫ f)
+      ((TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩ : TopCat.of Z ⟶ A) ≫ f)
       y S hZ := by
   let adj := TopCat.Sheaf.pullbackPushforwardAdjunction (Type u) f
   let j : TopCat.of Z ⟶ A :=
-    TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩
+    TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩
   let K := (TopCat.Sheaf.pushforward (Type u) j).obj
     (constantSheafOnSpace (TopCat.of Z) (Type u) S)
   let q : skyscraperSheaf (C := Type u) y S ⟶
@@ -350,7 +350,7 @@ private noncomputable def constantSheafPushforward_stalkIso_mem
     (A : TopCat.{u}) (Z : Set A) (S : Type u) (x : Z) :
     (constantSheafPushforward (X := A) Z S).presheaf.stalk (x : A) ≅ S := by
   let i : TopCat.of Z ⟶ A :=
-    TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩
+    TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩
   let C := constantSheafOnSpace (TopCat.of Z) (Type u) S
   let m : (constantSheafPushforward (X := A) Z S).presheaf.stalk (x : A) ⟶
       TopCat.Presheaf.stalk C.obj x :=
@@ -369,7 +369,7 @@ private theorem constantSheafPushforward_germ_top_surjective (A : TopCat.{u})
         ((CategoryTheory.toSheafify (Opens.grothendieckTopology (TopCat.of Z))
           (constantPresheafOnSpace (TopCat.of Z) (Type u) S)).app (op ⊤) s)) := by
   intro t
-  let j : TopCat.of Z ⟶ A := TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩
+  let j : TopCat.of Z ⟶ A := TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩
   let P := constantPresheafOnSpace (TopCat.of Z) (Type u) S
   let u := CategoryTheory.toSheafify (Opens.grothendieckTopology (TopCat.of Z)) P
   let e := constantSheafPushforward_stalkIso_mem A Z S x
@@ -397,7 +397,7 @@ private theorem pullbackSkyscraperToConstantPushforward_global_section (S : Type
       (CategoryTheory.toSheafify (Opens.grothendieckTopology (TopCat.of Z))
         (constantPresheafOnSpace (TopCat.of Z) (Type u) S)).app (op ⊤) s := by
   let g : TopCat.of Z ⟶ B :=
-    (TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩ : TopCat.of Z ⟶ A) ≫ f
+    (TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩ : TopCat.of Z ⟶ A) ≫ f
   let d : (skyscraperSheaf (C := Type u) y S).presheaf.obj (op ⊤) ⟶ S := eqToHom (by simp)
   let e : S ⟶ (skyscraperSheaf (C := Type u) y S).presheaf.obj (op ⊤) := eqToHom (by simp)
   have hedge : e ≫ d = 𝟙 S := by
@@ -418,7 +418,7 @@ private theorem pullbackSkyscraperToConstantPushforward_global_section (S : Type
     simpa [d] using skyscraperToConstantPushforward_top g y S hZ
   have hleft : (d ≫ constantSection g S (op ⊤)) (e s) =
       (constantSection g S (op ⊤)) s := by
-    show (e ≫ d ≫ constantSection g S (op ⊤)) s = _
+    change (e ≫ d ≫ constantSection g S (op ⊤)) s = _
     rw [← Category.assoc, hedge, Category.id_comp]
   have hconst : (constantSection g S (op ⊤)) s =
       (CategoryTheory.toSheafify (Opens.grothendieckTopology (TopCat.of Z))

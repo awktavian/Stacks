@@ -78,6 +78,10 @@ equations naming it, so that no comparison has to be transported along `Category
 * [Stacks Project, Tag 0A2A](https://stacks.math.columbia.edu/tag/0A2A)
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -156,7 +160,8 @@ private theorem underivedSquare_compDirectImage_natTrans
                     (etaleAbelianInverseImage.{u, v} e)).inv)) ≫
           Functor.whiskerRight
             (etaleAbelianInverseImageCompIso'.{u, v} f g gf hgf).inv
-            (etaleAbelianInverseImage.{u, v} e) := by
+            (etaleAbelianInverseImage.{u, v} e) :=
+  by
   have hIh := congrArg Iso.hom
     (etaleAbelianInverseImageCompIso'_assoc.{u, v} c g' f' P₁ hP₁g' q hq P hPq hPf')
   have hIIh := congrArg Iso.hom
@@ -212,7 +217,7 @@ private theorem underivedSquare_compDirectImage
             (underivedSquare.{u, v} f d e f' P₂ hP₂e hP₂f')).whiskerRight
           (etaleAbelianInverseImageCompIso'.{u, v} f' g' q hq).hom).whiskerLeft
         (etaleAbelianInverseImageCompIso'.{u, v} f g gf hgf).inv := by
-  refine TwoSquare.ext _ _ fun W => ?_
+  refine NatTrans.ext (funext fun W => ?_)
   exact NatTrans.congr_app
     (underivedSquare_compDirectImage_natTrans.{u, v} f g gf hgf c d g' e f' q hq P₁ hP₁d hP₁g'
       P₂ hP₂e hP₂f' P hPe hPq hPf' hPg) W
@@ -247,7 +252,8 @@ public theorem etaleAbelianBaseChange_compDirectImage_app
           (etaleAbelianDirectImage.{u, v} g').map
               ((etaleAbelianBaseChange.{u, v} f d e f' sq₂).app F) ≫
             (etaleAbelianDirectImageCompIso'.{u, v} f' g' q hq).hom.app
-              ((etaleAbelianInverseImage.{u, v} e).obj F) := by
+              ((etaleAbelianInverseImage.{u, v} e).obj F) :=
+  by
   have hPf' : (e ≫ gf : X' ⟶ Z) = f' ≫ d ≫ g := by
     rw [hgf, ← Category.assoc, sq₂, Category.assoc]
   have hPg : (e ≫ gf : X' ⟶ Z) = (e ≫ f) ≫ g := by rw [hgf, Category.assoc]
@@ -306,7 +312,8 @@ public theorem isIso_etaleAbelianBaseChange_of_compDirectImage
     (h₁ : IsIso ((etaleAbelianBaseChange.{u, v} g c d g' sq₁).app
       ((etaleAbelianDirectImage.{u, v} f).obj F)))
     (h₂ : IsIso ((etaleAbelianBaseChange.{u, v} f d e f' sq₂).app F)) :
-    IsIso ((etaleAbelianBaseChange.{u, v} gf c e q hyp).app F) := by
+    IsIso ((etaleAbelianBaseChange.{u, v} gf c e q hyp).app F) :=
+  by
   rw [etaleAbelianBaseChange_compDirectImage_app.{u, v} f g gf hgf c d g' e f' q hq
     sq₁ sq₂ hyp F]
   infer_instance

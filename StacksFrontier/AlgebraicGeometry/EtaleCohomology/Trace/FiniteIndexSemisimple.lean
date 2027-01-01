@@ -45,12 +45,12 @@ private theorem map_inv_mul_map (ρ : G →* Module.End L V) (g : G) : ρ g⁻¹
 /-- `ρ(g⁻¹) ∘ ρ(g) = 1`. -/
 theorem map_inv_apply_map_apply (ρ : G →* Module.End L V) (g : G) (v : V) :
     ρ g⁻¹ (ρ g v) = v := by
-  rw [← Module.End.mul_apply, map_inv_mul_map, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, map_inv_mul_map, one_apply_eq_self]
 
 /-- `ρ(g) ∘ ρ(g⁻¹) = 1`. -/
 theorem map_apply_map_inv_apply (ρ : G →* Module.End L V) (g : G) (v : V) :
     ρ g (ρ g⁻¹ v) = v := by
-  rw [← Module.End.mul_apply, map_mul_map_inv, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, map_mul_map_inv, one_apply_eq_self]
 
 /-- **Averaging over a normal subgroup of finite index** (characteristic `0`): if the restriction
 of `ρ` to a normal subgroup `N` of finite index is semisimple, every `G`-stable subspace has a
@@ -124,7 +124,7 @@ public theorem exists_isCompl_of_normal_finiteIndex [CharZero L] (ρ : G →* Mo
     intro x
     apply Subtype.ext
     change (Fintype.card (G ⧸ N) : L)⁻¹ • Q x = x
-    rw [hQw x x.2, ← Nat.cast_smul_eq_nsmul L, smul_smul, inv_mul_cancel₀ hcard, one_smul]
+    rw [hQw x x.property, ← Nat.cast_smul_eq_nsmul L, smul_smul, inv_mul_cancel₀ hcard, one_smul]
   refine ⟨LinearMap.ker P', LinearMap.isCompl_of_proj hP', fun g v hv => ?_⟩
   have hv' : P v = 0 := congrArg Subtype.val (LinearMap.mem_ker.mp hv)
   rw [Submodule.mem_comap, LinearMap.mem_ker]
@@ -133,7 +133,7 @@ public theorem exists_isCompl_of_normal_finiteIndex [CharZero L] (ρ : G →* Mo
   have hc : P (ρ g v) = ρ g (P v) := by
     change (Fintype.card (G ⧸ N) : L)⁻¹ • Q (ρ g v) =
       ρ g ((Fintype.card (G ⧸ N) : L)⁻¹ • Q v)
-    rw [map_smul, ← Module.End.mul_apply Q, ← hQcomm, Module.End.mul_apply]
+    rw [map_smul, ← mul_apply_eq_comp Q, ← hQcomm, mul_apply_eq_comp]
   rw [hc, hv', map_zero]
 
 end Averaging
@@ -163,7 +163,7 @@ public theorem exists_isCompl_comp_of_irreducible [CharZero L] (ρ : G →* GL �
   have hN'Γ : N' ≤ Γ := Subgroup.map_le_range ρu N
   have hnormal : ∀ γ ∈ Γ, ∀ n ∈ N', γ * n * γ⁻¹ ∈ N' := by
     rintro _ ⟨g, rfl⟩ _ ⟨n, hn, rfl⟩
-    exact ⟨g * n * g⁻¹, Subgroup.Normal.conj_mem inferInstance n hn g, by simp [map_mul, map_inv]⟩
+    exact ⟨g * n * g⁻¹, Subgroup.Normal.conj_mem n hn g, by simp [map_mul, map_inv]⟩
   have hss : ∀ W, IsStableUnder (Units.val '' (Γ : Set (Module.End L (ι → L))ˣ)) W →
       ∃ W', IsCompl W W' ∧ IsStableUnder (Units.val '' (Γ : Set (Module.End L (ι → L))ˣ)) W' := by
     intro W hW

@@ -118,8 +118,13 @@ def isTerminalSliceSmallEtaleFunctorObj :
 attribute [local instance high]
   Stacks.EtaleCohomology.ConstantTransport.hasExt_sheaf_smallEtaleTopology
 
-/-- Abelian presheaves on `(C/V)/U` admit sheafification for the localized topology. -/
-instance : HasSheafify (sliceTopology U) AddCommGrpCat.{u + 1} :=
+/-- Abelian presheaves on `(C/V)/U` admit sheafification for the localized topology.
+
+Not an instance: instance search finds this through Mathlib's plus construction
+(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover` and
+the generic `WEqualsLocallyBijective` instance), so that the abelian structures built on it have one
+elaborated form; use it by name only where a term is wanted. -/
+theorem hasSheafify_sliceTopology : HasSheafify (sliceTopology U) AddCommGrpCat.{u + 1} :=
   Stacks.Cohomology.SiteModules.site_hasSheafify_addCommGrp.{u + 1, u + 1, u + 1}
 
 /-- **Global cohomology on the iterated slice `(C/V)/U` vanishes when that of the restriction to

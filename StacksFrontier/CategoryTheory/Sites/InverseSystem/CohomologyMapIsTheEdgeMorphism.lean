@@ -64,8 +64,7 @@ Tags covered: none.
 open CategoryTheory CategoryTheory.Limits Opposite
 open Stacks.Cohomology.RightDerivedEdge
 
-attribute [local instance_reducible] HomologicalComplex.single HomologicalComplex.homologyFunctor
-  CategoryTheory.Functor.sheafPushforwardContinuous
+attribute [local instance_reducible] CategoryTheory.Functor.sheafPushforwardContinuous
 
 universe w s
 

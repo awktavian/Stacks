@@ -75,7 +75,7 @@ theorem module_finite_sections {V : X.Opens} (hV : IsAffineOpen V) (hwV : w ∈ 
       add_mem' := fun {a b} ha hb => (X.basicOpen_add_le a b).trans (sup_le ha hb)
       zero_mem' := by simp
       smul_mem' := fun c a ha => by
-        simp only [Set.mem_setOf_eq, smul_eq_mul, Scheme.basicOpen_mul]
+        simp only [Set.mem_ofPred_eq, smul_eq_mul, Scheme.basicOpen_mul]
         exact inf_le_right.trans ha }
   obtain ⟨t, ht⟩ := (IsNoetherian.noetherian J : J.FG)
   have htJ : ∀ r ∈ t, X.basicOpen r ≤ U := fun r hr => (ht ▸ Ideal.subset_span hr : r ∈ J)
@@ -106,7 +106,7 @@ theorem module_finite_sections {V : X.Opens} (hV : IsAffineOpen V) (hwV : w ∈ 
   exact Module.Finite.of_isLocalizedModule_away_of_isLocalizedModule_atPrime p t hmax
     (fun g => restrictₗ M (X.basicOpen_le (g : Γ(X, V))))
     (fun g => module_finite_sections_of_isFiniteType_restrict M (hV.basicOpen _)
-      (Tag01PFAffineExtend.isFiniteType_restrict_of_le M (htJ g.1 g.2) hU))
+      (Tag01PFAffineExtend.isFiniteType_restrict_of_le M (htJ g.val g.property) hU))
     (X.presheaf.stalk w) (germₗ M hwV) hfin
 
 include hU hw hfin in
@@ -116,11 +116,11 @@ theorem isFiniteType : M.IsFiniteType := by
   obtain ⟨V, hV, hwV, -⟩ :=
     (Opens.isBasis_iff_nbhd.1 X.isBasis_affineOpens) (show w ∈ (⊤ : X.Opens) from trivial)
   let ι := Option {Z : X.affineOpens // (Z : X.Opens) ≤ U}
-  let W : ι → X.Opens := fun i => i.elim V fun Z => Z.1.1
+  let W : ι → X.Opens := fun i => i.elim V fun Z => Z.val.val
   have hW : ∀ i, IsAffineOpen (W i) := fun i => by
     cases i with
     | none => exact hV
-    | some Z => exact Z.1.2
+    | some Z => exact Z.val.property
   refine CoherentTFAE.isFiniteType_of_cover_isFiniteTildeOn M W (IsOpenCover.mk ?_) hW
     fun i => FiniteDirectImageCoherent.isFiniteTildeOn_of_moduleFinite_sections M ⟨W i, hW i⟩ ?_
   · refine top_le_iff.1 fun x _ => ?_
@@ -131,8 +131,8 @@ theorem isFiniteType : M.IsFiniteType := by
   · cases i with
     | none => exact module_finite_sections M U hU w hw hfin hV hwV
     | some Z =>
-      exact module_finite_sections_of_isFiniteType_restrict M Z.1.2
-        (Tag01PFAffineExtend.isFiniteType_restrict_of_le M Z.2 hU)
+      exact module_finite_sections_of_isFiniteType_restrict M Z.val.property
+        (Tag01PFAffineExtend.isFiniteType_restrict_of_le M Z.property hU)
 
 include hU hw hfin in
 /-- **A quasi-coherent module of finite type off a point, with a finite stalk at the point, is

@@ -93,7 +93,8 @@ needed for the dévissage: any isomorphism of the two objects does, since only m
 Everything is at `CategoryTheory.HasDerivedCategory.standard`, the model of the pseudo-coherence
 development, and the local instance carries a high priority because the import closure also
 supplies the *global* locally small instances of
-`StacksFrontier/Homology/DerivedCategory/LocallySmall.lean`, which a default-priority local attribute
+`StacksFrontier/Homology/DerivedCategory/LocallySmall.lean`, which a default-priority local
+attribute
 would not beat.
 
 No transport between the two models is needed, and none is performed: all four inputs are
@@ -238,7 +239,7 @@ public theorem exists_restrictScalars_iso_of_smul_eq_bot
       map_smul' := by
         intro r x
         refine Quotient.inductionOn x fun y => ?_
-        show (RingHom.quotientKerEquivOfSurjective hf).symm (f r) •
+        change (RingHom.quotientKerEquivOfSurjective hf).symm (f r) •
           (Submodule.Quotient.mk y : N ⧸ (RingHom.ker f • (⊤ : Submodule R N))) = _
         have hr : (RingHom.quotientKerEquivOfSurjective hf).symm (f r) =
             Ideal.Quotient.mk (RingHom.ker f) r := by
@@ -271,7 +272,7 @@ public theorem prop_of_isNilpotent_of_smul_eq_bot
       let J : Submodule R N := I • ⊤
       let T : ShortComplex (ModuleCat.{u} R) :=
         ShortComplex.mk (ModuleCat.ofHom J.subtype) (ModuleCat.ofHom J.mkQ)
-          (by ext x; exact (Submodule.Quotient.mk_eq_zero J).2 x.2)
+          (by ext x; exact (Submodule.Quotient.mk_eq_zero J).2 x.property)
       have hT : T.ShortExact := ShortComplex.ShortExact.mk'
         (by
           rw [ShortComplex.moduleCat_exact_iff]
@@ -282,9 +283,9 @@ public theorem prop_of_isNilpotent_of_smul_eq_bot
       refine hext T hT (ih (ModuleCat.of R J) ?_) (hbase (ModuleCat.of R (N ⧸ J)) ?_)
       · refine le_antisymm (Submodule.smul_le.2 fun r hr x _ => ?_) bot_le
         rw [Submodule.mem_bot]
-        have hx : r • (x : N) ∈ I ^ (n + 1) • J := Submodule.smul_mem_smul hr x.2
+        have hx : r • (x : N) ∈ I ^ (n + 1) • J := Submodule.smul_mem_smul hr x.property
         have hJ : I ^ (n + 1) • J = ⊥ := by
-          show I ^ (n + 1) • (I • (⊤ : Submodule R N)) = ⊥
+          change I ^ (n + 1) • (I • (⊤ : Submodule R N)) = ⊥
           rw [← Submodule.mul_smul, ← pow_succ, hN]
         exact Submodule.coe_eq_zero.mp ((Submodule.mem_bot R).mp (hJ.le hx))
       · refine le_antisymm (Submodule.smul_le.2 fun r hr y _ => ?_) bot_le

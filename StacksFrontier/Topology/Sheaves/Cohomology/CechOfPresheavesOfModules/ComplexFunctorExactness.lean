@@ -7,6 +7,8 @@ public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
 public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.Basic
 public import Mathlib.CategoryTheory.Limits.Constructions.Over.Products
 public import Mathlib.CategoryTheory.Limits.ExactFunctor
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
+public import Mathlib.CategoryTheory.Limits.Preserves.FunctorCategory
 public import Mathlib.CategoryTheory.Sites.SheafCohomology.Cech
 public import Mathlib.CategoryTheory.Sites.Spaces
 public import Mathlib.Topology.Category.TopCat.Basic
@@ -117,17 +119,11 @@ private theorem moduleCat_hasExactLimitsOfShape_discrete
     have key := ConcreteCategory.congr_hom (limMap_π η j)
       ((Types.isLimitEquivSections hL).symm ⟨g, hsec⟩)
     rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply] at key
-    show ConcreteCategory.hom (limit.π G j) (ConcreteCategory.hom (limMap η) _)
+    change ConcreteCategory.hom (limit.π G j) (ConcreteCategory.hom (limMap η) _)
       = ConcreteCategory.hom (limit.π G j) y
     rw [key, hpa, hg j]
   exact hasExactLimitsOfShape_of_preservesEpi (J := Discrete J)
     (C := ModuleCat.{max j m} R)
-
-/-- `moduleCat_hasExactLimitsOfShape_discrete` in the universe shape used below, so
-that the Čech products are found to be exact by instance search. -/
-local instance {R : Type r} [Ring R] (J : Type w) :
-    HasExactLimitsOfShape (Discrete J) (ModuleCat.{max v w} R) :=
-  moduleCat_hasExactLimitsOfShape_discrete J
 
 /-- The value of `sectionsOverFunctor` at an object `Y` of `(Over U)ᵒᵖ`, written as a
 composite of an evaluation and a restriction of scalars. In this form both factors are

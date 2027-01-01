@@ -55,21 +55,19 @@ universe u
 
 /-- A sober space carrying a dimension function is catenary. -/
 private theorem isCatenarySpace_of_dimensionFunction {α : Type*} [TopologicalSpace α]
-    (hsob : StacksSober α) (d : TopologicalSpace.DimensionFunction α) :
+    [T0Space α] [QuasiSober α] (d : TopologicalSpace.DimensionFunction α) :
     IrreducibleClosedsCodim.IsCatenarySpace α :=
-  (isCatenarySpace_and_topCodim_eq_of_isDimensionFunction α hsob (d : α → ℤ)
+  (isCatenarySpace_and_topCodim_eq_of_isDimensionFunction α (d : α → ℤ)
     { strict_spec := fun {_ _} hxy hne ↦ d.strictAnti_specializes hxy hne
       immediate := fun {_ _} himm ↦ d.step_immediate himm }).1
 
 /-- An open subset of a sober space which carries a dimension function is catenary. -/
 private theorem isCatenarySpace_subtype_of_dimensionFunction {α : Type*} [TopologicalSpace α]
-    (hsob : StacksSober α) {W : Set α} (hW : IsOpen W)
+    [T0Space α] [QuasiSober α] {W : Set α} (hW : IsOpen W)
     (d : TopologicalSpace.DimensionFunction W) :
     IrreducibleClosedsCodim.IsCatenarySpace W := by
-  obtain ⟨_, _⟩ := stacksSober_iff_t0_and_quasiSober.mp hsob
   have : QuasiSober W := hW.isOpenEmbedding_subtypeVal.quasiSober
-  exact isCatenarySpace_of_dimensionFunction
-    (stacksSober_iff_t0_and_quasiSober.mpr ⟨inferInstance, inferInstance⟩) d
+  exact isCatenarySpace_of_dimensionFunction d
 
 /-- A space each of whose points has a catenary open neighbourhood is catenary (Stacks 02I2). -/
 private theorem isCatenarySpace_of_forall_exists_mem_isOpen {α : Type*} [TopologicalSpace α]
@@ -87,6 +85,13 @@ attribute [local instance] pointTopology
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+
+/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out without
+this shortcut). -/
+local instance (priority := high) hasPullback_presheaf_DecentCatenary
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
 
 /-- A morphism to an object of the site all of whose points lie over an open subobject factors
 through that subobject. -/
@@ -167,7 +172,8 @@ theorem isCatenary_of_dimensionFunction {T : BigFppfOver B S hS}
     IsCatenary B S hS X hX := by
   obtain ⟨d, -⟩ := inducedDimensionValue_isDimensionFunction B S hS hcat δ hX
     (hasFiniteChartFibersAtEveryPoint_of_isDecentSpace B S hS hdec) f hf
-  exact isCatenarySpace_of_dimensionFunction (stacksSober_points_of_isDecentSpace B S hS hX hdec) d
+  obtain ⟨_, _⟩ := t0Space_and_quasiSober_points_of_isDecentSpace B S hS hX hdec
+  exact isCatenarySpace_of_dimensionFunction d
 
 /-- **Stacks 0ED6.** A decent algebraic space over `S` which is locally of finite type over an
 object of the site whose scheme is locally Noetherian and universally catenary is catenary. -/
@@ -226,8 +232,8 @@ theorem isCatenary_of_isDecentSpace {T : BigFppfOver B S hS}
       (isDecentSpace_of_relativelyRepresentable B S hS hGopen.1 G.ι hGopen.2.rep hdec)) g
     (isLocallyOfFiniteType_of_comp B S hS hGopen.1 (isAlgebraicSpace_yoneda B S hS V)
       (isAlgebraicSpace_yoneda B S hS T) g (yoneda.map ιV) (hg ▸ hGlft))
-  refine isCatenarySpace_subtype_of_dimensionFunction
-    (stacksSober_points_of_isDecentSpace B S hS hX hdec) hWopen
+  obtain ⟨_, _⟩ := t0Space_and_quasiSober_points_of_isDecentSpace B S hS hX hdec
+  refine isCatenarySpace_subtype_of_dimensionFunction hWopen
     (d.comp (Homeomorph.isOpenEmbedding
       ((isEmbedding_pointsMap_of_isImmersion B S hS hX G.ι
         (isImmersion_of_isOpenImmersion B S hS hGopen.2)).toHomeomorph.trans

@@ -93,7 +93,7 @@ This is the only statement bridging the two coefficient categories for the inver
 and it is what lets a statement proved on one side be read on the other. -/
 theorem structureSharpRingInverseImage_eq_forget₂ (f : X ⟶ Y) :
     structureSharpRingInverseImage B S hS f =
-      (sheafCompose (SmallEtale.topology B S hS X.1)
+      (sheafCompose (SmallEtale.topology B S hS X.obj)
           (CategoryTheory.forget₂ CommRingCat.{u} RingCat.{u})).map
         (structureSharpInverseImage B S hS f) :=
   (fSharpInverseImage_eq_structureSharpRingInverseImage B S hS f).symm
@@ -101,7 +101,7 @@ theorem structureSharpRingInverseImage_eq_forget₂ (f : X ⟶ Y) :
 /-- **The two coefficient readings of the inverse-image form of the structure map have the same
 value on every section**, being the same morphism with commutativity forgotten. -/
 theorem structureSharpRingInverseImage_app (f : X ⟶ Y)
-    (V : (SmallEtale B S hS X.1)ᵒᵖ)
+    (V : (SmallEtale B S hS X.obj)ᵒᵖ)
     (x : ToType ((structureRingSheafInverseImage B S hS f).obj.obj V)) :
     (structureSharpRingInverseImage B S hS f).hom.app V x =
       (structureSharpInverseImageSet B S hS f).hom.app V x := by
@@ -130,18 +130,18 @@ theorem isLocallySurjective_structureSharpRingInverseImage (f : X ⟶ Y)
       Sieve.ext fun _ _ => exists_congr fun t =>
         Eq.congr_left (structureSharpRingInverseImage_app B S hS f _ t)
     rw [hsieve]
-    exact Presheaf.imageSieve_mem (SmallEtale.topology B S hS X.1)
+    exact Presheaf.imageSieve_mem (SmallEtale.topology B S hS X.obj)
       (structureSharpInverseImageSet B S hS f).hom y
 
 /-- **The quotient map `j^♯ : j^{-1}𝒪_X ⟶ 𝒪_Z` of the inclusion of a closed subspace is locally
 surjective**, as an instance: a closed subspace carries the closed immersion property of its
 inclusion, so there is nothing left to supply. -/
 instance isLocallySurjective_structureSharpRingInverseImage_subspaceInclusion
-    (Z : ClosedSubspaces B S hS X.1) :
+    (Z : ClosedSubspaces B S hS X.obj) :
     Sheaf.IsLocallySurjective
       (structureSharpRingInverseImage B S hS (subspaceInclusion B S hS X Z)) :=
   isLocallySurjective_structureSharpRingInverseImage B S hS
-    (subspaceInclusion B S hS X Z) Z.2.2
+    (subspaceInclusion B S hS X Z) Z.property.2
 
 /-! ### The inverse image of the structure map along a further morphism -/
 
@@ -152,7 +152,7 @@ its underlying map of sheaves of sets.**  This is
 `Stacks.Sheaves.ToposPullback.underlyingRingSheaf_map_pullbackCommRingSheafMap` at the structure
 map. -/
 theorem app_inverseImage_structureSharpInverseImage (g : Z' ⟶ X) (f : X ⟶ Y)
-    (V : (SmallEtale B S hS Z'.1)ᵒᵖ)
+    (V : (SmallEtale B S hS Z'.obj)ᵒᵖ)
     (x : ToType (((smallEtaleInverseImageRing B S hS g).obj
       (inverseImageStructureSheaf B S hS f)).obj.obj V)) :
     ((smallEtaleInverseImageRing B S hS g).map
@@ -160,7 +160,7 @@ theorem app_inverseImage_structureSharpInverseImage (g : Z' ⟶ X) (f : X ⟶ Y)
       ((smallToposMorphismTypeU B S hS g).inverseImage.map
           (structureSharpInverseImageSet B S hS f)).hom.app V x :=
   setSheafHom_congr_app_apply
-    (underlyingRingSheaf_map_pullbackCommRingSheafMap (SmallEtale.topology B S hS Z'.1)
+    (underlyingRingSheaf_map_pullbackCommRingSheafMap (SmallEtale.topology B S hS Z'.obj)
       (Φ := (smallToposMorphismTypeU B S hS g).inverseImage)
       (structureSharpInverseImage B S hS f)) V x
 
@@ -185,7 +185,7 @@ theorem isLocallySurjective_inverseImage_structureSharpInverseImage (g : Z' ⟶ 
       Sieve.ext fun _ _ => exists_congr fun t =>
         Eq.congr_left (app_inverseImage_structureSharpInverseImage B S hS g f _ t)
     rw [hsieve]
-    exact Presheaf.imageSieve_mem (SmallEtale.topology B S hS Z'.1)
+    exact Presheaf.imageSieve_mem (SmallEtale.topology B S hS Z'.obj)
       ((smallToposMorphismTypeU B S hS g).inverseImage.map
         (structureSharpInverseImageSet B S hS f)).hom y
 
@@ -193,7 +193,7 @@ theorem isLocallySurjective_inverseImage_structureSharpInverseImage (g : Z' ⟶ 
 on every section.**  Both are the inverse image of one and the same morphism of sheaves of sets,
 by `AlgebraicGeometry.Space.structureSharpRingInverseImage_eq_forget₂`. -/
 theorem app_inverseImage_structureSharpRingInverseImage (g : Z' ⟶ X) (f : X ⟶ Y)
-    (V : (SmallEtale B S hS Z'.1)ᵒᵖ)
+    (V : (SmallEtale B S hS Z'.obj)ᵒᵖ)
     (x : ToType (((smallEtaleInverseImageRing B S hS g).obj
       (inverseImageStructureSheaf B S hS f)).obj.obj V)) :
     ((inverseImageRingFunctor (smallToposMorphismTypeU B S hS g)).map
@@ -201,12 +201,12 @@ theorem app_inverseImage_structureSharpRingInverseImage (g : Z' ⟶ X) (f : X �
       ((smallEtaleInverseImageRing B S hS g).map
           (structureSharpInverseImage B S hS f)).hom.app V x :=
   ((setSheafHom_congr_app_apply
-      (ringSheafMap_pullbackRingSheafMap (SmallEtale.topology B S hS Z'.1)
+      (ringSheafMap_pullbackRingSheafMap (SmallEtale.topology B S hS Z'.obj)
         (smallToposMorphismTypeU B S hS g).inverseImage
         (structureSharpRingInverseImage B S hS f)) V x).trans
     (setSheafHom_congr_app_apply
       (congrArg (fun m => (smallToposMorphismTypeU B S hS g).inverseImage.map
-          ((sheafCompose (SmallEtale.topology B S hS X.1)
+          ((sheafCompose (SmallEtale.topology B S hS X.obj)
             (CategoryTheory.forget RingCat.{u})).map m))
         (structureSharpRingInverseImage_eq_forget₂ B S hS f)) V x)).trans
     (app_inverseImage_structureSharpInverseImage B S hS g f V x).symm

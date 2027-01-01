@@ -42,17 +42,17 @@ theorem isIso_normalizationDesc_specMap {A C B : CommRingCat.{u}} (ψ : A ⟶ C)
       rw [hnat, Iso.hom_inv_id_assoc]
     rw [this]; infer_instance
   let U : (Spec A).affineOpens := ⟨⊤, isAffineOpen_top _⟩
-  let : Algebra Γ(Spec A, U.1) Γ(Spec B, p ⁻¹ᵁ U.1) := (p.app U.1).hom.toAlgebra
-  let O := p.normalizationObjIso U.2
-  have hW : p.fromNormalization ⁻¹ᵁ U.1 = ⊤ := Scheme.Hom.preimage_top _
-  have hWle : p.fromNormalization ⁻¹ᵁ U.1 ≤ n ⁻¹ᵁ ⊤ := by simp
-  let ρ₀ := n.appLE ⊤ (p.fromNormalization ⁻¹ᵁ U.1) hWle
+  let : Algebra Γ(Spec A, U.val) Γ(Spec B, p ⁻¹ᵁ U.val) := (p.app U.val).hom.toAlgebra
+  let O := p.normalizationObjIso U.property
+  have hW : p.fromNormalization ⁻¹ᵁ U.val = ⊤ := Scheme.Hom.preimage_top _
+  have hWle : p.fromNormalization ⁻¹ᵁ U.val ≤ n ⁻¹ᵁ ⊤ := by simp
+  let ρ₀ := n.appLE ⊤ (p.fromNormalization ⁻¹ᵁ U.val) hWle
   let ρ := ρ₀ ≫ O.hom
   suffices h : IsIso ρ by
     have hρ₀ : IsIso ρ₀ := by
       rw [show ρ₀ = ρ ≫ O.inv by simp only [ρ, Category.assoc, Iso.hom_inv_id, Category.comp_id]]
       infer_instance
-    have hle' : n ⁻¹ᵁ ⊤ ≤ p.fromNormalization ⁻¹ᵁ U.1 := by rw [hW]; exact le_top
+    have hle' : n ⁻¹ᵁ ⊤ ≤ p.fromNormalization ⁻¹ᵁ U.val := by rw [hW]; exact le_top
     have hiso : IsIso (homOfLE hWle).op :=
       ⟨(homOfLE hle').op, Subsingleton.elim _ _, Subsingleton.elim _ _⟩
     have : IsIso (p.normalization.presheaf.map (homOfLE hWle).op) :=
@@ -61,19 +61,19 @@ theorem isIso_normalizationDesc_specMap {A C B : CommRingCat.{u}} (ψ : A ⟶ C)
     rw [hcomp] at hρ₀
     exact @IsIso.of_isIso_comp_right _ _ _ _ _ n.appTop _ this hρ₀
   have hval : ρ ≫
-      CommRingCat.ofHom (integralClosure Γ(Spec A, U.1) Γ(Spec B, p ⁻¹ᵁ U.1)).val.toRingHom =
-      (Spec.map χ).appLE ⊤ (p ⁻¹ᵁ U.1) (by simp) := by
+      CommRingCat.ofHom (integralClosure Γ(Spec A, U.val) Γ(Spec B, p ⁻¹ᵁ U.val)).val.toRingHom =
+      (Spec.map χ).appLE ⊤ (p ⁻¹ᵁ U.val) (by simp) := by
     simp only [ρ, ρ₀, Category.assoc]
-    rw [p.normalizationObjIso_hom_val U.2, Scheme.Hom.appLE_comp_appLE]
+    rw [p.normalizationObjIso_hom_val U.property, Scheme.Hom.appLE_comp_appLE]
     simp only [hn, Scheme.Hom.toNormalization_normalizationDesc]
-  have hχle : (Spec.map χ).appLE ⊤ (p ⁻¹ᵁ U.1) (by simp) =
+  have hχle : (Spec.map χ).appLE ⊤ (p ⁻¹ᵁ U.val) (by simp) =
       (Scheme.ΓSpecIso C).hom ≫ χ ≫ (Scheme.ΓSpecIso B).inv := by
-    show (Spec.map χ).appLE ⊤ ((Spec.map χ) ⁻¹ᵁ ⊤) le_rfl = _
+    change (Spec.map χ).appLE ⊤ ((Spec.map χ) ⁻¹ᵁ ⊤) le_rfl = _
     rw [Scheme.Hom.appLE_eq_app]
-    show (Spec.map χ).appTop = _
+    change (Spec.map χ).appTop = _
     rw [Scheme.ΓSpecIso_inv_naturality, Iso.hom_inv_id_assoc]
-  have hρ : ∀ c, ((ρ c : integralClosure Γ(Spec A, U.1) Γ(Spec B, p ⁻¹ᵁ U.1)) :
-      Γ(Spec B, p ⁻¹ᵁ U.1)) = (Scheme.ΓSpecIso B).inv (χ ((Scheme.ΓSpecIso C).hom c)) := by
+  have hρ : ∀ c, ((ρ c : integralClosure Γ(Spec A, U.val) Γ(Spec B, p ⁻¹ᵁ U.val)) :
+      Γ(Spec B, p ⁻¹ᵁ U.val)) = (Scheme.ΓSpecIso B).inv (χ ((Scheme.ΓSpecIso C).hom c)) := by
     intro c
     have := congrArg (fun g => g.hom c) (hval.trans hχle)
     simp only [CommRingCat.hom_comp, RingHom.comp_apply, CommRingCat.hom_ofHom] at this
@@ -81,21 +81,21 @@ theorem isIso_normalizationDesc_specMap {A C B : CommRingCat.{u}} (ψ : A ⟶ C)
   rw [ConcreteCategory.isIso_iff_bijective]
   refine ⟨fun c c' hcc => ?_, fun z => ?_⟩
   · have h1 := congrArg Subtype.val hcc
-    change ((ρ c : integralClosure Γ(Spec A, U.1) Γ(Spec B, p ⁻¹ᵁ U.1)) :
-      Γ(Spec B, p ⁻¹ᵁ U.1)) = ρ c' at h1
+    change ((ρ c : integralClosure Γ(Spec A, U.val) Γ(Spec B, p ⁻¹ᵁ U.val)) :
+      Γ(Spec B, p ⁻¹ᵁ U.val)) = ρ c' at h1
     rw [hρ, hρ] at h1
     exact (Scheme.ΓSpecIso C).commRingCatIsoToRingEquiv.injective
       (hχ ((Scheme.ΓSpecIso B).commRingCatIsoToRingEquiv.symm.injective h1))
   · let : Algebra A B := (ψ ≫ χ).hom.toAlgebra
-    have hint : _root_.IsIntegral A ((Scheme.ΓSpecIso B).hom (z : Γ(Spec B, p ⁻¹ᵁ U.1))) :=
-      @IsIntegral.map_of_comp_eq Γ(Spec A, U.1) Γ(Spec B, p ⁻¹ᵁ U.1) A B _ _ _ _
-        (p.app U.1).hom.toAlgebra (ψ ≫ χ).hom.toAlgebra (Scheme.ΓSpecIso A).hom.hom
+    have hint : _root_.IsIntegral A ((Scheme.ΓSpecIso B).hom (z : Γ(Spec B, p ⁻¹ᵁ U.val))) :=
+      @IsIntegral.map_of_comp_eq Γ(Spec A, U.val) Γ(Spec B, p ⁻¹ᵁ U.val) A B _ _ _ _
+        (p.app U.val).hom.toAlgebra (ψ ≫ χ).hom.toAlgebra (Scheme.ΓSpecIso A).hom.hom
         (Scheme.ΓSpecIso B).hom.hom
-        (congrArg CommRingCat.Hom.hom (Scheme.ΓSpecIso_naturality (ψ ≫ χ))).symm _ z.2
+        (congrArg CommRingCat.Hom.hom (Scheme.ΓSpecIso_naturality (ψ ≫ χ))).symm _ z.property
     obtain ⟨c, hc⟩ := hcl _ hint
     refine ⟨(Scheme.ΓSpecIso C).inv c, Subtype.ext ?_⟩
-    show ((ρ _ : integralClosure Γ(Spec A, U.1) Γ(Spec B, p ⁻¹ᵁ U.1)) :
-      Γ(Spec B, p ⁻¹ᵁ U.1)) = z
+    change ((ρ _ : integralClosure Γ(Spec A, U.val) Γ(Spec B, p ⁻¹ᵁ U.val)) :
+      Γ(Spec B, p ⁻¹ᵁ U.val)) = z
     rw [hρ, Iso.inv_hom_id_apply, hc]
     exact (Scheme.ΓSpecIso B).hom_inv_id_apply _
 

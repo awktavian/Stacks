@@ -51,8 +51,6 @@ section Pinned
 
 attribute [local instance] HasDerivedCategory.standard
 
-attribute [local implicit_reducible] CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf TopCat.Sheaf TopCat.Presheaf.IsSheaf
 
 -- `Tensor.ringSheaf` is opened at `instance_reducible`, the transparency at which the congruence
 -- `convert` builds compares the instance arguments of a coercion, as in
@@ -256,8 +254,7 @@ attribute [local instance] HasDerivedCategory.standard
 open Stacks.Cohomology.DerivedPullbackTensor in
 attribute [local instance] abelianModulesSheafTensor
 
-attribute [local implicit_reducible] structureSheafRing CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf TopCat.Sheaf TopCat.Presheaf.IsSheaf
+attribute [local implicit_reducible] structureSheafRing
 
 attribute [local instance_reducible] Stacks.SheafOfModules.Tensor.ringSheaf
 

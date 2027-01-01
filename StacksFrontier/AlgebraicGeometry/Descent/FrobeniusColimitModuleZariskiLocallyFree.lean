@@ -189,8 +189,8 @@ theorem isFiniteLocallyFree_of_frobeniusColimitPullback_of_openImmersion (X : Sc
         (IsOpenImmersion.isoOfRangeEq_hom_fac _ _ _) M (K m) e₁
     · exact ⟨⟨z, hm⟩, hz⟩
   refine Stacks.Modules.isFiniteLocallyFree_of_free_iso_family.{u, u, u}
-    (I := { W : X.Opens // P W }) (A := fun W => W.2.choose)
-    (fun W => W.2.choose_spec.1) (fun W => W.1) ?_ (fun W => W.2.choose_spec.2.some)
+    (I := { W : X.Opens // P W }) (A := fun W => W.property.choose)
+    (fun W => W.property.choose_spec.1) (fun W => W.val) ?_ (fun W => W.property.choose_spec.2.some)
   rw [Opens.coversTop_iff, IsOpenCover, eq_top_iff]
   intro x _
   simp only [Opens.mem_iSup]

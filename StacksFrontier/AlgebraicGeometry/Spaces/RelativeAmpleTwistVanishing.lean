@@ -41,6 +41,9 @@ site.
 * [Stacks Project, Tag 0B5T](https://stacks.math.columbia.edu/tag/0B5T)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Stacks.Cohomology.SiteModules
@@ -50,8 +53,6 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 /-- **Stacks 0D38.**  Let `R` be a Noetherian ring — here an affine object `V` of the site with
 `Γ(V, 𝒪_V) = R` Noetherian — let `X` be an algebraic space over `R` whose structure morphism
@@ -63,18 +64,19 @@ theorem isRelativelyAmple_iff_forall_isCoherent_exists_isZero_rightDerived
     (V : BigFppfOver B S hS) [IsAffine ((BigFppfOver.toScheme B S hS).obj V)]
     [IsNoetherianRing Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)]
     {X : AlgebraicSpaces B S hS} (f : X ⟶ schemeSpace V) (hf : IsProper B S hS f.hom)
-    (L : Modules.{u, u} B S hS X.1 X.2)
-    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).property L] :
-    have := enoughInjectives_modules B S hS X.1 X.2
+    (L : Modules.{u, u} B S hS X.obj X.property)
+    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O).property L] :
+    have := enoughInjectives_modules B S hS X.obj X.property
     IsRelativelyAmple B S hS f L ↔
-      ∀ F : Modules.{u, u} B S hS X.1 X.2, IsCoherent B S hS X.1 X.2 F →
+      ∀ F : Modules.{u, u} B S hS X.obj X.property, IsCoherent B S hS X.obj X.property F →
         ∃ n₀ : ℕ, ∀ n : ℕ, n₀ ≤ n → ∀ p : ℕ, 0 < p →
           IsZero (((globalSectionsFunctor.{u + 1, u, u, u}
             (Stacks.SheafOfModules.Tensor.ringSheaf
-              (smallEtaleRingedSite B S hS X.1 X.2).O)).rightDerived p).obj
-              (twistStep B S hS X.1 X.2 L n F)) := by
-  have := enoughInjectives_modules B S hS X.1 X.2
+              (smallEtaleRingedSite B S hS X.obj X.property).O)).rightDerived p).obj
+              (twistStep B S hS X.obj X.property L n F)) := by
+  have := enoughInjectives_modules B S hS X.obj X.property
   rw [isRelativelyAmple_iff_exists_isAmple_of_isAffine V f L hL]
   refine ⟨fun ⟨U, eX, _, hamp⟩ F hF =>
     exists_isZero_rightDerived_twistStep_of_isAmple V f hf L U eX hamp F hF, fun h => ?_⟩

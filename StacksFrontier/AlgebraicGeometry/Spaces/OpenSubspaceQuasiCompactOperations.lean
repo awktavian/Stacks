@@ -69,7 +69,7 @@ theorem exists_openSubspace_range_eq_union {X : (BigFppfOver B S hS)ᵒᵖ ⥤ T
   let e := openSubspacesOrderIso B S hS X hX
   let g : {G : Subfunctor X // IsOpenSubspace B S hS G} := e.symm (e ⟨G₁, hG₁⟩ ⊔ e ⟨G₂, hG₂⟩)
   have hge : e g = e ⟨G₁, hG₁⟩ ⊔ e ⟨G₂, hG₂⟩ := e.apply_symm_apply _
-  refine ⟨g.1, g.2, ?_, ?_, ?_⟩
+  refine ⟨g.val, g.property, ?_, ?_, ?_⟩
   · exact e.le_symm_apply (x := ⟨G₁, hG₁⟩) |>.2 le_sup_left
   · exact e.le_symm_apply (x := ⟨G₂, hG₂⟩) |>.2 le_sup_right
   · rw [← openSubspacesOrderIso_apply B S hS X hX g, hge]
@@ -84,7 +84,7 @@ theorem isQuasiCompactSpace_preimage_of_isQuasiCompact {X Y : (BigFppfOver B S h
     IsQuasiCompactSpace B S hS (G.preimage f).toFunctor := by
   have hopen : IsOpen (Set.range (pointsMap B S hS G.toFunctor G.ι)) := by
     rw [← openSubspacesOrderIso_apply B S hS X hX ⟨G, hG⟩]
-    exact (openSubspacesOrderIso B S hS X hX ⟨G, hG⟩).2
+    exact (openSubspacesOrderIso B S hS X hX ⟨G, hG⟩).is_open'
   refine isQuasiCompactSpace_of_isCompact_range B S hS hY
     (isOpenSubspace_preimage B S hS f G hX hY hG) ?_
   rw [range_pointsMap_preimage_ι]

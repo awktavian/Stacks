@@ -95,7 +95,7 @@ variable {X Y Z W : AlgebraicSpaces B S hS}
 site of an algebraic space: the cokernel has vanishing stalks, the stalks being right exact, so
 it is zero by conservativity of the stalks (Stacks 04K5). -/
 theorem epi_of_epi_smallEtaleAbelianStalk_map {P Q : abelianSheaves.{u + 1} B S hS X}
-    (φ : P ⟶ Q) (h : ∀ x : GeometricPoint B S hS X.1,
+    (φ : P ⟶ Q) (h : ∀ x : GeometricPoint B S hS X.obj,
       Epi ((smallEtaleAbelianStalk B S hS x).map φ)) :
     Epi φ := by
   have hz : IsZero (cokernel φ) := by
@@ -125,7 +125,7 @@ include hgi
 `g_*G` at `g(w̄)` is the stalk of `G` at `w̄`, naturally in the abelian sheaf `G`: the stalk of
 an inverse image is the stalk at the image point (Stacks 04K2 part (4)), and the counit
 `g^{-1}g_* ⟶ 𝟭` is invertible (Stacks 0AEH). -/
-def smallEtaleAbelianPushforwardStalkIsoOfIntegral (w : GeometricPoint B S hS W.1) :
+def smallEtaleAbelianPushforwardStalkIsoOfIntegral (w : GeometricPoint B S hS W.obj) :
     smallEtaleAbelianPushforward.{u + 1} B S hS g
         (relativelyRepresentable_of_isIntegralHom B S hS g hg) ⋙
         smallEtaleAbelianStalk B S hS (geometricPointMap g.hom w) ≅
@@ -159,7 +159,7 @@ theorem preservesFiniteColimits_smallEtaleAbelianPushforward_of_isIntegralHom :
     T hT).1, ?_⟩
   have : Epi T.g := hT.epi_g
   refine epi_of_epi_smallEtaleAbelianStalk_map B S hS _ fun z ↦ ?_
-  by_cases hz : z.image ∈ Set.range (pointsMap B S hS W.1 g.hom)
+  by_cases hz : z.image ∈ Set.range (pointsMap B S hS W.obj g.hom)
   · obtain ⟨w, rfl⟩ := exists_geometricPoint_map_eq_of_mem_range_of_isIntegralHom B S hS g hg z hz
     let e := smallEtaleAbelianPushforwardStalkIsoOfIntegral B S hS g hg hgi w
     have hmap : (smallEtaleAbelianStalk B S hS (geometricPointMap g.hom w)).map
@@ -187,9 +187,9 @@ cohomology sheaves, where it is Étale Cohomology 04CA part (2) for algebraic sp
 `AlgebraicGeometry.Space.isIso_unit_app_of_supportOfSheaf_subset`. -/
 theorem isIso_exactAdjunctionDerived_unit_app_of_supportOfSheaf_subset (i : Z ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom) (K : DerivedCategory (abelianSheaves.{u + 1} B S hS X))
-    (hK : ∀ n : ℤ, supportOfSheaf B S hS X.1
+    (hK : ∀ n : ℤ, supportOfSheaf B S hS X.obj
       ((DerivedCategory.homologyFunctor (abelianSheaves.{u + 1} B S hS X) n).obj K) ⊆
-        Set.range (pointsMap B S hS Z.1 i.hom)) :
+        Set.range (pointsMap B S hS Z.obj i.hom)) :
     letI := additive_smallEtaleAbelianInverseImage B S hS i hi.rep
     letI := preservesFiniteLimits_smallEtaleAbelianInverseImage B S hS i hi.rep
     letI := preservesFiniteColimits_smallEtaleAbelianInverseImage B S hS i hi.rep
@@ -211,7 +211,7 @@ theorem isIso_exactAdjunctionDerived_unit_app_of_supportOfSheaf_subset (i : Z �
         M.homology n :=
       ((DerivedCategory.homologyFunctor _ n).mapIso e).symm ≪≫
         (DerivedCategory.homologyFunctorFactors (abelianSheaves.{u + 1} B S hS X) n).app M
-    exact (supportOfSheaf_subset_of_isLocallySurjective B S hS X.1 X.property e'.hom).trans (hK n)
+    exact (supportOfSheaf_subset_of_isLocallySurjective B S hS X.obj X.property e'.hom).trans (hK n)
   exact ((exactAdjunctionDerived
     (smallEtaleAbelianInverseImageAdjunction B S hS i hi.rep)).unit.isIso_app_iff_of_iso e).mp hQ
 
@@ -259,9 +259,9 @@ variable [HasDerivedCategory.{w₁} (abelianSheaves.{u + 1} B S hS Y)]
 have support in the point set of `i' : f^{-1}Z ⟶ Y` (Stacks 08GF). -/
 abbrev supportedOnPullbackProperty (i' : W ⟶ Y) :
     ObjectProperty (DerivedCategory (abelianSheaves.{u + 1} B S hS Y)) :=
-  fun Q ↦ ∀ n : ℤ, supportOfSheaf B S hS Y.1
+  fun Q ↦ ∀ n : ℤ, supportOfSheaf B S hS Y.obj
     ((DerivedCategory.homologyFunctor (abelianSheaves.{u + 1} B S hS Y) n).obj Q) ⊆
-      Set.range (pointsMap B S hS W.1 i'.hom)
+      Set.range (pointsMap B S hS W.obj i'.hom)
 
 /-- **The comparison of Stacks 0AEQ as an isomorphism of functors on the supported
 complexes.** On the full subcategory of `D(Y_étale)` of complexes supported on `|f^{-1}Z|`, the
@@ -277,7 +277,7 @@ def stalkRightDerivedDirectImageIsoOnSupported (f : Y ⟶ X) (i : Z ⟶ X)
       DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RF)
     [RF.IsRightDerivedFunctor α
       (HomotopyCategory.quasiIso (abelianSheaves.{u + 1} B S hS Y) (ComplexShape.up ℤ))]
-    (y : GeometricPoint B S hS Y.1) :
+    (y : GeometricPoint B S hS Y.obj) :
     (supportedOnPullbackProperty B S hS i').ι ⋙ RF ⋙
         (smallEtaleAbelianStalk B S hS (geometricPointMap f.hom y)).mapDerivedCategory ≅
       (supportedOnPullbackProperty B S hS i').ι ⋙
@@ -342,9 +342,9 @@ def stalkRightDerivedDirectImageIsoOnSupported (f : Y ⟶ X) (i : Z ⟶ X)
     Functor.isoWhiskerLeft (P.ι ⋙ V.mapDerivedCategory)
       ((Functor.associator _ _ _).symm ≪≫
         Functor.isoWhiskerRight eL Sx.mapDerivedCategory ≪≫
-        Functor.mapDerivedCategoryCompIso (Iso.refl (H ⋙ Sx)) ≪≫
+        Functor.mapDerivedCategoryCompIsoOfCompIso (Iso.refl (H ⋙ Sx)) ≪≫
         Functor.mapDerivedCategoryCongr Φ ≪≫
-        (Functor.mapDerivedCategoryCompIso (Iso.refl (Pi' ⋙ Sy))).symm) ≪≫
+        (Functor.mapDerivedCategoryCompIsoOfCompIso (Iso.refl (Pi' ⋙ Sy))).symm) ≪≫
     (Functor.isoWhiskerRight η Sy.mapDerivedCategory).symm
 
 /-- **Stacks 0AEQ.** Let `f : Y ⟶ X` be a morphism of algebraic spaces over a scheme `S`, let
@@ -364,11 +364,11 @@ def stalkRightDerivedDirectImageIso (f : Y ⟶ X) (i : Z ⟶ X) (hi : IsClosedIm
       DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RF)
     [RF.IsRightDerivedFunctor α
       (HomotopyCategory.quasiIso (abelianSheaves.{u + 1} B S hS Y) (ComplexShape.up ℤ))]
-    (y : GeometricPoint B S hS Y.1)
+    (y : GeometricPoint B S hS Y.obj)
     (Q : DerivedCategory (abelianSheaves.{u + 1} B S hS Y))
-    (hQ : ∀ n : ℤ, supportOfSheaf B S hS Y.1
+    (hQ : ∀ n : ℤ, supportOfSheaf B S hS Y.obj
       ((DerivedCategory.homologyFunctor (abelianSheaves.{u + 1} B S hS Y) n).obj Q) ⊆
-        Set.range (pointsMap B S hS W.1 i'.hom)) :
+        Set.range (pointsMap B S hS W.obj i'.hom)) :
     (smallEtaleAbelianStalk B S hS (geometricPointMap f.hom y)).mapDerivedCategory.obj
         (RF.obj Q) ≅
       (smallEtaleAbelianStalk B S hS y).mapDerivedCategory.obj Q :=
@@ -388,14 +388,14 @@ theorem stalkRightDerivedDirectImageIso_naturality (f : Y ⟶ X) (i : Z ⟶ X)
       DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RF)
     [RF.IsRightDerivedFunctor α
       (HomotopyCategory.quasiIso (abelianSheaves.{u + 1} B S hS Y) (ComplexShape.up ℤ))]
-    (y : GeometricPoint B S hS Y.1)
+    (y : GeometricPoint B S hS Y.obj)
     {Q Q' : DerivedCategory (abelianSheaves.{u + 1} B S hS Y)}
-    (hQ : ∀ n : ℤ, supportOfSheaf B S hS Y.1
+    (hQ : ∀ n : ℤ, supportOfSheaf B S hS Y.obj
       ((DerivedCategory.homologyFunctor (abelianSheaves.{u + 1} B S hS Y) n).obj Q) ⊆
-        Set.range (pointsMap B S hS W.1 i'.hom))
-    (hQ' : ∀ n : ℤ, supportOfSheaf B S hS Y.1
+        Set.range (pointsMap B S hS W.obj i'.hom))
+    (hQ' : ∀ n : ℤ, supportOfSheaf B S hS Y.obj
       ((DerivedCategory.homologyFunctor (abelianSheaves.{u + 1} B S hS Y) n).obj Q') ⊆
-        Set.range (pointsMap B S hS W.1 i'.hom)) (g : Q ⟶ Q') :
+        Set.range (pointsMap B S hS W.obj i'.hom)) (g : Q ⟶ Q') :
     (smallEtaleAbelianStalk B S hS (geometricPointMap f.hom y)).mapDerivedCategory.map
         (RF.map g) ≫
         (stalkRightDerivedDirectImageIso B S hS f i hi i' f' sq hf'int hf'inj RF α y Q' hQ').hom =

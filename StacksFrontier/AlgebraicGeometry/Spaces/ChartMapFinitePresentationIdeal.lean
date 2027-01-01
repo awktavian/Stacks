@@ -125,8 +125,8 @@ of `u` over `Z₀` lies in `J · 𝒢(Z₀)`.
 
 The hypothesis is the vanishing of the base change of the map on sections to the test algebra. -/
 theorem exists_fg_ideal_mem_smul_top_chart
-    (hFft : SheafOfModules.IsFiniteTypeOnSite D.F) (Z₀ : SmallEtale B S hS D.X.1)
-    (hZ₀ : IsAffine ((SmallEtale.toOver B S hS D.X.1 ⋙ BigFppfOver.toScheme B S hS).obj Z₀))
+    (hFft : SheafOfModules.IsFiniteTypeOnSite D.F) (Z₀ : SmallEtale B S hS D.X.obj)
+    (hZ₀ : IsAffine ((SmallEtale.toOver B S hS D.X.obj ⋙ BigFppfOver.toScheme B S hS).obj Z₀))
     (R' : Type u) [CommRing R'] [Algebra Γ(S, ⊤) R'] :
     letI := chartBaseAlgebra B S hS D.X Z₀
     letI : Module Γ(S, ⊤) (D.F.val.obj (op Z₀) : Type u) :=
@@ -148,7 +148,7 @@ theorem exists_fg_ideal_mem_smul_top_chart
   have := isScalarTower_chartRing_sections B S hS D.X D.G Z₀
   have : Module.Flat Γ(S, ⊤) (D.G.val.obj (op Z₀) : Type u) :=
     flat_sections_G B S hS D Z₀ hZ₀
-  have : Module.Finite (chartRing B S hS D.X.1 D.X.2 Z₀)
+  have : Module.Finite (chartRing B S hS D.X.obj D.X.property Z₀)
       (D.F.val.obj (op Z₀) : Type u) :=
     module_finite_sections_of_isFiniteTypeOnSite D.F D.quasicoherent_F hFft Z₀ hZ₀
   intro hzero
@@ -164,9 +164,9 @@ kills it over every affine chart over that one.**
 This is `AlgebraicGeometry.Space.val_app_mem_smul_top_of_forall_mem_smul_top`, whose
 cartesian-ness hypothesis on the source module is supplied by quasi-coherence through
 Stacks 03DX(2). -/
-theorem val_app_mem_smul_top_of_hom {Z₀ V : SmallEtale B S hS D.X.1}
-    (hZ₀ : IsAffine ((SmallEtale.toOver B S hS D.X.1 ⋙ BigFppfOver.toScheme B S hS).obj Z₀))
-    (hV : IsAffine ((SmallEtale.toOver B S hS D.X.1 ⋙ BigFppfOver.toScheme B S hS).obj V))
+theorem val_app_mem_smul_top_of_hom {Z₀ V : SmallEtale B S hS D.X.obj}
+    (hZ₀ : IsAffine ((SmallEtale.toOver B S hS D.X.obj ⋙ BigFppfOver.toScheme B S hS).obj Z₀))
+    (hV : IsAffine ((SmallEtale.toOver B S hS D.X.obj ⋙ BigFppfOver.toScheme B S hS).obj V))
     (φ : V ⟶ Z₀) (J : Ideal Γ(S, ⊤)) :
     letI : Module Γ(S, ⊤) (D.G.val.obj (op Z₀) : Type u) :=
       Module.compHom _ (chartToBaseRingHom B S hS D.X Z₀)
@@ -177,7 +177,7 @@ theorem val_app_mem_smul_top_of_hom {Z₀ V : SmallEtale B S hS D.X.1}
       ∀ x : D.F.val.obj (op V), D.u.val.app (op V) x ∈
         J • (⊤ : Submodule Γ(S, ⊤) (D.G.val.obj (op V) : Type u)) :=
   val_app_mem_smul_top_of_forall_mem_smul_top B S hS D.X
-    (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS D.X.1 D.X.2 D.F
+    (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS D.X.obj D.X.property D.F
       D.quasicoherent_F) D.u hZ₀ hV φ J
 
 /-- **The geometric package of the finite-presentation clause of Stacks 083K.**
@@ -195,8 +195,8 @@ There is a finitely generated ideal `J` of the functions on the affine base such
 The hypothesis is the vanishing of the base change of the map on sections over `Z₀` to the ring
 of global functions on `T`. -/
 theorem exists_fg_ideal_specQuotient
-    (hFft : SheafOfModules.IsFiniteTypeOnSite D.F) (Z₀ : SmallEtale B S hS D.X.1)
-    (hZ₀ : IsAffine ((SmallEtale.toOver B S hS D.X.1 ⋙ BigFppfOver.toScheme B S hS).obj Z₀))
+    (hFft : SheafOfModules.IsFiniteTypeOnSite D.F) (Z₀ : SmallEtale B S hS D.X.obj)
+    (hZ₀ : IsAffine ((SmallEtale.toOver B S hS D.X.obj ⋙ BigFppfOver.toScheme B S hS).obj Z₀))
     (T : BigFppfOver B S hS) :
     letI := chartBaseAlgebra B S hS D.X Z₀
     letI := testSchemeBaseAlgebra B S hS T
@@ -241,16 +241,16 @@ zero on the functions of the chart of `X ×_S Z` by
 `AlgebraicGeometry.Space.modulePullback_map_val_app_eq_zero_of_forall_mem_smul_top_chart`
 concludes. -/
 theorem modulePullback_map_val_app_specQuotient_eq_zero (J : Ideal Γ(S, ⊤))
-    {Z₀ : SmallEtale B S hS D.X.1}
-    (hZ₀ : IsAffine ((SmallEtale.toOver B S hS D.X.1 ⋙ BigFppfOver.toScheme B S hS).obj Z₀))
+    {Z₀ : SmallEtale B S hS D.X.obj}
+    (hZ₀ : IsAffine ((SmallEtale.toOver B S hS D.X.obj ⋙ BigFppfOver.toScheme B S hS).obj Z₀))
     (d : ChartDiagram B S hS
-      ((D.toModuleMapSituation B S hS).baseChangeSpace (D.specQuotientTest B S hS J)).1
-      D.X.1 ((D.toModuleMapSituation B S hS).baseChangeProjection
+      ((D.toModuleMapSituation B S hS).baseChangeSpace (D.specQuotientTest B S hS J)).obj
+      D.X.obj ((D.toModuleMapSituation B S hS).baseChangeProjection
         (D.specQuotientTest B S hS J)).hom)
     (hU : IsAffine ((SmallEtale.toOver B S hS
       ((D.toModuleMapSituation B S hS).baseChangeSpace
-        (D.specQuotientTest B S hS J)).1 ⋙ BigFppfOver.toScheme B S hS).obj d.U))
-    (hV : IsAffine ((SmallEtale.toOver B S hS D.X.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V))
+        (D.specQuotientTest B S hS J)).obj ⋙ BigFppfOver.toScheme B S hS).obj d.U))
+    (hV : IsAffine ((SmallEtale.toOver B S hS D.X.obj ⋙ BigFppfOver.toScheme B S hS).obj d.V))
     (φ : d.V ⟶ Z₀) :
     letI : Module Γ(S, ⊤) (D.G.val.obj (op Z₀) : Type u) :=
       Module.compHom _ (chartToBaseRingHom B S hS D.X Z₀)
@@ -270,13 +270,13 @@ nonzero sections of `ℱ`.**  No ideal and no flatness enters: the map on sectio
 `X` is already zero, so its extension of scalars is. -/
 theorem modulePullback_map_val_app_specQuotient_eq_zero_of_subsingleton (J : Ideal Γ(S, ⊤))
     (d : ChartDiagram B S hS
-      ((D.toModuleMapSituation B S hS).baseChangeSpace (D.specQuotientTest B S hS J)).1
-      D.X.1 ((D.toModuleMapSituation B S hS).baseChangeProjection
+      ((D.toModuleMapSituation B S hS).baseChangeSpace (D.specQuotientTest B S hS J)).obj
+      D.X.obj ((D.toModuleMapSituation B S hS).baseChangeProjection
         (D.specQuotientTest B S hS J)).hom)
     (hU : IsAffine ((SmallEtale.toOver B S hS
       ((D.toModuleMapSituation B S hS).baseChangeSpace
-        (D.specQuotientTest B S hS J)).1 ⋙ BigFppfOver.toScheme B S hS).obj d.U))
-    (hV : IsAffine ((SmallEtale.toOver B S hS D.X.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V))
+        (D.specQuotientTest B S hS J)).obj ⋙ BigFppfOver.toScheme B S hS).obj d.U))
+    (hV : IsAffine ((SmallEtale.toOver B S hS D.X.obj ⋙ BigFppfOver.toScheme B S hS).obj d.V))
     (h : Subsingleton (D.F.val.obj (op d.V))) :
     ((modulePullback B S hS ((D.toModuleMapSituation B S hS).baseChangeProjection
         (D.specQuotientTest B S hS J))).map D.u).val.app (op d.U) = 0 :=

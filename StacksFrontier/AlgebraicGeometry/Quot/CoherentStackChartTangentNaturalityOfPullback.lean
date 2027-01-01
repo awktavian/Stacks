@@ -47,7 +47,6 @@ open Deformation.ToposThickening
 
 attribute [local instance 2000] CategoryTheory.instHasWeakSheafifyOfHasSheafify
 attribute [local instance 6000] IsIso.epi_of_iso IsIso.mono_of_iso
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 5000] Abelian.has_kernels Abelian.has_cokernels
 
 universe u
@@ -212,7 +211,8 @@ theorem tangentLiftDifferencePullback_of_pullback {M N : Deformation.Artin.SiteM
   with_reducible
     exact thickeningLiftDifference_pullback_thickeningTestSchemeMap hY hx hflat f hgen c
 
-variable (hRS : Deformation.Artin.SatisfiesRSStar B S hS (coherentCFG D).val.p (coherentCFG D).2)
+variable (hRS : Deformation.Artin.SatisfiesRSStar B S hS (coherentCFG D).val.p
+    (coherentCFG D).property)
 
 /-- **The tangent identification is natural along a map of modules**: the image of a tangent
 vector under `f : M ⟶ N` goes to its class in `Ext¹_{X_A}(ℱ, ℱ ⊗ f^*M̃)` followed by `f`, from
@@ -250,10 +250,10 @@ theorem chartTangentEquiv_map {M N : Deformation.Artin.SiteModule A B} (f : M �
         (thickeningLiftDifference h r hr hh hfl c).comp
           (Abelian.Ext.mk₀ (thickeningCoefficientMap g hg hh hh₂)) (add_zero 1))
     (t : (Deformation.Artin.tangentFunctor A B S hS toS hA (coherentCFG D).val.p x hx
-      (coherentCFG D).2 hRS).functor.obj M) :
+      (coherentCFG D).property hRS).functor.obj M) :
     chartTangentEquiv hY hx N hflat hRS
         ((Deformation.Artin.tangentFunctor A B S hS toS hA (coherentCFG D).val.p x hx
-          (coherentCFG D).2 hRS).functor.map f t) =
+          (coherentCFG D).property hRS).functor.map f t) =
       D.extGroupMap x (D.chartRingEquiv x hx) f.hom 1 (chartTangentEquiv hY hx M hflat hRS t) :=
   chartTangentEquiv_map_of_tangentLiftDifferencePullback hY hx hflat hRS f
     (tangentLiftDifferencePullback_of_pullback hY hx hflat f hgen) t

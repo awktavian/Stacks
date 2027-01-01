@@ -99,7 +99,7 @@ variable (τ : U ⟶ X) (hτ : IsEtale B S hS τ.hom)
 composite to `X`, which is the common structure morphism of their source. -/
 theorem etaleOver_lift_w {V W : SpacesEtale B S hS X} (x : W ⟶ etaleOverObj B S hS τ hτ)
     (y : W ⟶ V) :
-    y.hom.left ≫ V.1.hom = x.hom.left ≫ τ :=
+    y.hom.left ≫ V.obj.hom = x.hom.left ≫ τ :=
   (Over.w y.hom).trans (Over.w x.hom).symm
 
 variable {Z V : SpacesEtale B S hS X} (pU : Z ⟶ etaleOverObj B S hS τ hτ) (pV : Z ⟶ V)
@@ -107,7 +107,7 @@ variable {Z V : SpacesEtale B S hS X} (pU : Z ⟶ etaleOverObj B S hS τ hτ) (p
 /-- The lift of a pair of morphisms through two morphisms of the site whose underlying square
 over `τ` is cartesian: the lift of that square. -/
 noncomputable def isPullbackOverEtaleLift
-    (h : IsPullback pV.hom.left pU.hom.left V.1.hom τ) {W : SpacesEtale B S hS X}
+    (h : IsPullback pV.hom.left pU.hom.left V.obj.hom τ) {W : SpacesEtale B S hS X}
     (x : W ⟶ etaleOverObj B S hS τ hτ) (y : W ⟶ V) : W ⟶ Z :=
   ObjectProperty.homMk (Over.homMk
     (h.lift y.hom.left x.hom.left (etaleOver_lift_w B S hS τ hτ x y))
@@ -115,7 +115,7 @@ noncomputable def isPullbackOverEtaleLift
 
 /-- The lift `isPullbackOverEtaleLift` composed with the leg to `U` is the first given morphism. -/
 @[simp]
-theorem isPullbackOverEtaleLift_fst (h : IsPullback pV.hom.left pU.hom.left V.1.hom τ)
+theorem isPullbackOverEtaleLift_fst (h : IsPullback pV.hom.left pU.hom.left V.obj.hom τ)
     {W : SpacesEtale B S hS X} (x : W ⟶ etaleOverObj B S hS τ hτ) (y : W ⟶ V) :
     isPullbackOverEtaleLift B S hS τ hτ pU pV h x y ≫ pU = x :=
   ObjectProperty.hom_ext _ (Over.OverMorphism.ext (h.lift_snd _ _ _))
@@ -123,14 +123,14 @@ theorem isPullbackOverEtaleLift_fst (h : IsPullback pV.hom.left pU.hom.left V.1.
 /-- The lift `isPullbackOverEtaleLift` composed with the leg to `V` is the second given
 morphism. -/
 @[simp]
-theorem isPullbackOverEtaleLift_snd (h : IsPullback pV.hom.left pU.hom.left V.1.hom τ)
+theorem isPullbackOverEtaleLift_snd (h : IsPullback pV.hom.left pU.hom.left V.obj.hom τ)
     {W : SpacesEtale B S hS X} (x : W ⟶ etaleOverObj B S hS τ hτ) (y : W ⟶ V) :
     isPullbackOverEtaleLift B S hS τ hτ pU pV h x y ≫ pV = y :=
   ObjectProperty.hom_ext _ (Over.OverMorphism.ext (h.lift_fst _ _ _))
 
 /-- A morphism into the source of a cartesian square over `τ` is determined by its composites
 with the two legs. -/
-theorem isPullbackOverEtale_hom_ext (h : IsPullback pV.hom.left pU.hom.left V.1.hom τ)
+theorem isPullbackOverEtale_hom_ext (h : IsPullback pV.hom.left pU.hom.left V.obj.hom τ)
     {W : SpacesEtale B S hS X} {m m' : W ⟶ Z} (h₁ : m ≫ pU = m' ≫ pU)
     (h₂ : m ≫ pV = m' ≫ pV) :
     m = m' :=
@@ -155,7 +155,7 @@ No product API of the site is used: the universal property of the product is the
 property of the cartesian square, because a morphism of the site into `U` read as an object
 over `X` is exactly a factorization of the structure morphism through `τ`. -/
 noncomputable def isLimitBinaryFanOfIsPullbackOverEtale
-    (h : IsPullback pV.hom.left pU.hom.left V.1.hom τ) :
+    (h : IsPullback pV.hom.left pU.hom.left V.obj.hom τ) :
     IsLimit (BinaryFan.mk pU pV) :=
   BinaryFan.isLimitMk
     (fun s ↦ isPullbackOverEtaleLift B S hS τ hτ pU pV h s.fst s.snd)
@@ -171,7 +171,7 @@ spaces-étale site of `X` — for instance over the identity of `X`.
 
 This is the form the one-element sheaf condition of Stacks 03H7 consumes. -/
 theorem isPullback_isTerminal_of_isPullbackOverEtale
-    (h : IsPullback pV.hom.left pU.hom.left V.1.hom τ) {T : SpacesEtale B S hS X}
+    (h : IsPullback pV.hom.left pU.hom.left V.obj.hom τ) {T : SpacesEtale B S hS X}
     (hT : IsTerminal T) :
     IsPullback pU pV (hT.from (etaleOverObj B S hS τ hτ)) (hT.from V) :=
   IsPullback.of_is_product' (isLimitBinaryFanOfIsPullbackOverEtale B S hS τ hτ pU pV h) hT
@@ -186,7 +186,7 @@ variable (bc : SpacesBaseChange B S hS τ)
 base change, read as a triangle over `X`. -/
 noncomputable def postcompBaseChangeFst (V : SpacesEtale B S hS X) :
     (spacesEtalePostcomp B S hS τ hτ).obj (bc.functor.obj V) ⟶ etaleOverObj B S hS τ hτ :=
-  ObjectProperty.homMk (Over.homMk (bc.functor.obj V).1.hom rfl)
+  ObjectProperty.homMk (Over.homMk (bc.functor.obj V).obj.hom rfl)
 
 /-- The projection of the postcomposed base change of `V` to `V`: the cartesian projection of
 the base change, read as a triangle over `X`. -/
@@ -202,7 +202,7 @@ This is the one declaration that identifies the underlying algebraic space of
 postcomposition with `τ` changes neither it nor the two morphisms. -/
 theorem isPullback_postcompBaseChange (V : SpacesEtale B S hS X) :
     IsPullback (postcompBaseChangeSnd B S hS τ hτ bc V).hom.left
-      (postcompBaseChangeFst B S hS τ hτ bc V).hom.left V.1.hom τ :=
+      (postcompBaseChangeFst B S hS τ hτ bc V).hom.left V.obj.hom τ :=
   bc.isPullback V
 
 /-- **The product comparison of the proof of Stacks 03M8.**  Let `τ : U ⟶ X` be an étale

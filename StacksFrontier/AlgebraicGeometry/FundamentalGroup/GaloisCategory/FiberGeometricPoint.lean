@@ -55,7 +55,7 @@ cover.** Its residue field is that of the base point and its structure morphism 
 the fibre. -/
 def finiteEtaleFiberGeometricPoint (s : GeometricPoint S) (T : FiniteEtaleOver S)
     (y : (finiteEtaleFiberFunctor s).obj T) : GeometricPoint T.left :=
-  @GeometricPoint.mk T.left s.residueField s.field_residueField s.isAlgClosed_residueField y.1
+  @GeometricPoint.mk T.left s.residueField s.field_residueField s.isAlgClosed_residueField y.val
 
 /-- The geometric point of the cover attached to a point of the geometric fibre lies over the
 base point. -/
@@ -63,8 +63,8 @@ theorem map_finiteEtaleFiberGeometricPoint (s : GeometricPoint S) (T : FiniteEta
     (y : (finiteEtaleFiberFunctor s).obj T) :
     (finiteEtaleFiberGeometricPoint s T y).map T.hom = s := by
   change @GeometricPoint.mk S s.residueField s.field_residueField
-    s.isAlgClosed_residueField (y.1 ≫ T.hom) = s
-  rw [y.2]
+    s.isAlgClosed_residueField (y.val ≫ T.hom) = s
+  rw [y.property]
 
 /-- **A point of the geometric fibre of a finite étale cover comes from a geometric point of the
 cover.** There is a geometric point `t` of `T` lying over `s` whose associated point of the
@@ -76,7 +76,7 @@ theorem exists_geometricPoint_heq_finiteEtaleOverSourcePoint (s : GeometricPoint
   refine ⟨finiteEtaleFiberGeometricPoint s T y,
     map_finiteEtaleFiberGeometricPoint s T y, ?_⟩
   refine (Subtype.heq_iff_coe_eq fun _ ↦ ?_).2 rfl
-  exact ⟨fun h ↦ h.trans y.2, fun h ↦ h.trans y.2.symm⟩
+  exact ⟨fun h ↦ h.trans y.property, fun h ↦ h.trans y.property.symm⟩
 
 /-- **The monodromy of a finite étale cover stabilises the chosen point of its geometric fibre.**
 This is the inclusion of the image of `π₁(T, t) → π₁(S, t ∘ f)` in the stabiliser, which is one

@@ -85,16 +85,16 @@ theorem exists_affine_etale_family_lift_of_representable
     {𝒳 𝒴 : CatFiberedInGroupoids.{u, v, u + 1, w} (BigFppfOver B S hS)} (f : 𝒳 ⟶ 𝒴)
     (hf : IsRepresentableByAlgebraicSpaces B S hS f.hom)
     (hprop : ∀ (V : BigFppfOver B S hS)
-      (yv : BigFppfOver B V.left.1 V.left.2 ⥤ 𝒴.val.obj)
+      (yv : BigFppfOver B V.left.obj V.left.property ⥤ 𝒴.val.obj)
       (_hyv : yv ⋙ 𝒴.val.p = Over.map V.hom)
-      (F : (BigFppfOver B V.left.1 V.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B V.left.1 V.left.2 F),
+      (F : (BigFppfOver B V.left.obj V.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B V.left.obj V.left.property F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map V.hom) 𝒳.val.p 𝒴.val.p yv
           (CatFiberedInGroupoids.homFunctor f))
         (presheafOfCategories (F ⋙ typeToCat)).p) →
       (let h := (algebraicSpaceMap B S hS V
-        ((spacesOverSmallerBaseFunctor B V.left.1 S V.left.2 hS V.hom).obj ⟨F, hF⟩)).hom
+        ((spacesOverSmallerBaseFunctor B V.left.obj S V.left.property hS V.hom).obj ⟨F, hF⟩)).hom
        Space.IsSurjective B S hS h ∧ Space.IsSmooth B S hS h))
     (U : BigFppfOver B S hS) (y : 𝒴.val.p.Fiber U) :
     ∃ (I : Type (u + 1)) (W : I → BigFppfOver B S hS) (e : ∀ k, W k ⟶ U),
@@ -102,7 +102,7 @@ theorem exists_affine_etale_family_lift_of_representable
       (∀ k, IsAffine ((BigFppfOver.toScheme B S hS).obj (W k))) ∧
       (∀ x : (BigFppfOver.toScheme B S hS).obj U,
         ∃ k, x ∈ Set.range ((BigFppfOver.toScheme B S hS).map (e k))) ∧
-      ∀ k, ∃ (x : 𝒳.val.obj) (α : (CatFiberedInGroupoids.homFunctor f).obj x ⟶ y.1),
+      ∀ k, ∃ (x : 𝒳.val.obj) (α : (CatFiberedInGroupoids.homFunctor f).obj x ⟶ y.val),
         𝒴.val.p.IsHomLift (e k) α := by
   obtain ⟨T, m, hmsm, hmsurj, z, φ, hφ⟩ :=
     exists_scheme_lift_of_representable_isSurjective_isSmooth B S hS f hf hprop U y
@@ -123,7 +123,7 @@ theorem exists_affine_etale_family_lift_of_representable
       (Over.homMk m rfl : (Over.mk (m ≫ U.hom) : BigFppfOver B S hS) ⟶ U) φ
   obtain ⟨z', ρ, hρ⟩ := 𝒳.isFiberedInGroupoids.exists_lift b z hzbase
   refine ⟨z', (CatFiberedInGroupoids.homFunctor f).map ρ ≫ φ, ?_⟩
-  show 𝒴.val.p.IsHomLift
+  change 𝒴.val.p.IsHomLift
     (Over.homMk (e k) : (Over.mk (e k ≫ U.hom) : BigFppfOver B S hS) ⟶ U) _
   rw [← hb]
   have h₁ : 𝒴.val.p.IsHomLift b ((CatFiberedInGroupoids.homFunctor f).map ρ) :=

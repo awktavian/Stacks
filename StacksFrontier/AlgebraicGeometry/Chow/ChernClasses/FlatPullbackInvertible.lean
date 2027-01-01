@@ -149,8 +149,8 @@ coefficients. It is additive as `Stacks.Chow.properPushforwardHom`. -/
 private theorem coe_properPushforward_zsmul {Y Z : Scheme.{u}} (sY : Y ⟶ C.S)
     [LocallyOfFiniteType sY] (sZ : Z ⟶ C.S) [LocallyOfFiniteType sZ] (g : Y ⟶ Z) [IsProper g]
     (hg : g ≫ sZ = sY) (j : ℤ) (n : ℤ) (c : CycleGroup C sY j) (z : Z) :
-    (properPushforward C sY sZ g hg j (n • c)).1 z
-      = n * (properPushforward C sY sZ g hg j c).1 z := by
+    (properPushforward C sY sZ g hg j (n • c)).val z
+      = n * (properPushforward C sY sZ g hg j c).val z := by
   rw [← properPushforwardHom_apply, map_zsmul, properPushforwardHom_apply]
   rfl
 
@@ -159,7 +159,7 @@ integers, the coefficient at a fixed point is nonzero for only finitely many poi
 private theorem finite_support_mul_firstChernComponentCycleAt {Y : Scheme.{u}} (q : Y ⟶ C.S)
     [LocallyOfFiniteType q] (j : ℤ) (R : FirstChernComponentCycleRule C q j) (c : Y → ℤ)
     (hc : LocallyFiniteSupport c) (y : Y) :
-    (Function.support fun x : Y ↦ c x * (firstChernComponentCycleAt C q j R x).1 y).Finite := by
+    (Function.support fun x : Y ↦ c x * (firstChernComponentCycleAt C q j R x).val y).Finite := by
   refine (finite_support_inter_generalizations hc
     (isCompact_singleton (x := (𝟙 Y : Y ⟶ Y).base y))).subset fun x hx ↦ ?_
   replace hx : c x * (firstChernCapRule C q j R).toComponentRule.cycle x y ≠ 0 := hx
@@ -200,11 +200,11 @@ def FirstChernCapRationallyCompatibleWithFlatPullback : Prop :=
         ∀ y' : X',
           (∑ᶠ x' ∈ f.base ⁻¹' {x},
               flatPullbackWeight C (f ≫ p) f (k + 1 + (r : ℤ)) x' *
-                (firstChernComponentCycleAt C (f ≫ p) (k + (r : ℤ)) chern' x').1 y') -
+                (firstChernComponentCycleAt C (f ≫ p) (k + (r : ℤ)) chern' x').val y') -
             (flatPullback C (f ≫ p) p f rfl r hf k
-              (firstChernComponentCycleAt C p k chern x)).1 y' =
+              (firstChernComponentCycleAt C p k chern x)).val y' =
           (properPushforward C (((integralComponentAt x).comap f).subschemeι ≫ (f ≫ p)) (f ≫ p)
-            ((integralComponentAt x).comap f).subschemeι rfl (k + (r : ℤ)) a).1 y'
+            ((integralComponentAt x).comap f).subschemeι rfl (k + (r : ℤ)) a).val y'
 
 /-- The equality of cycles over each integral component implies the rational equivalence over it,
 by the zero rational equivalence. So the hypothesis of
@@ -234,51 +234,51 @@ theorem flatPullback_firstChernCapRule_rationallyEquivalent
         (hcast ▸ flatPullback C (f ≫ p) p f rfl r hf (k + 1) α))
       (flatPullback C (f ≫ p) p f rfl r hf k
         ((firstChernCapRule C p k chern).extendCycleGroup α)) := by
-  have hdim : ∀ i : ↥(Function.support (α.1 : X → ℤ)),
+  have hdim : ∀ i : ↥(Function.support (α.val : X → ℤ)),
       relativeDimension C.dimensionFunction p (i : X) = k + 1 := fun i ↦
-    (mem_cyclesOfDimension_iff_forall_point C p (k + 1) α.1).1 α.2 i i.2
-  choose a ha hval using fun i : ↥(Function.support (α.1 : X → ℤ)) ↦ hcomp (i : X) (hdim i)
+    (mem_cyclesOfDimension_iff_forall_point C p (k + 1) α.val).1 α.property i i.property
+  choose a ha hval using fun i : ↥(Function.support (α.val : X → ℤ)) ↦ hcomp (i : X) (hdim i)
   refine rationallyEquivalentToZero_finsum_of_closedSupports C (f ≫ p) (k + (r : ℤ))
-    (fun i : ↥(Function.support (α.1 : X → ℤ)) ↦ (integralComponentAt (i : X)).comap f) ?_
-    (fun i ↦ (α.1 (i : X)) • a i)
+    (fun i : ↥(Function.support (α.val : X → ℤ)) ↦ (integralComponentAt (i : X)).comap f) ?_
+    (fun i ↦ (α.val (i : X)) • a i)
     (fun i ↦ (rationalEquivalences C _ (k + (r : ℤ))).zsmul_mem (ha i) _) ?_
-  · refine ((locallyFinite_closure_support α.1.locallyFiniteSupport).preimage_continuous
+  · refine ((locallyFinite_closure_support α.val.locallyFiniteSupport).preimage_continuous
       f.continuous).subset fun i ↦ ?_
     rw [coe_support_integralComponentPreimage]
   · intro y'
     set β := flatPullback C (f ≫ p) p f rfl r hf (k + 1) α with hβ
     set R' := firstChernCapRule C (f ≫ p) (k + (r : ℤ)) chern' with hR'
     set R := firstChernCapRule C p k chern with hR
-    set G : X' → ℤ := fun x' ↦ β.1 x' *
-      (firstChernComponentCycleAt C (f ≫ p) (k + (r : ℤ)) chern' x').1 y' with hG
+    set G : X' → ℤ := fun x' ↦ β.val x' *
+      (firstChernComponentCycleAt C (f ≫ p) (k + (r : ℤ)) chern' x').val y' with hG
     -- only the components of the pulled-back cycle passing through `y'` contribute
     have hGfin : (Function.support G).Finite :=
-      finite_support_mul_firstChernComponentCycleAt C (f ≫ p) (k + (r : ℤ)) chern' β.1
-        β.1.locallyFiniteSupport y'
+      finite_support_mul_firstChernComponentCycleAt C (f ≫ p) (k + (r : ℤ)) chern' β.val
+        β.val.locallyFiniteSupport y'
     -- the left hand side, reindexed over the fibres of `f`
-    have hLHS : (R'.extendCycleGroup (hcast ▸ β)).1 y' =
+    have hLHS : (R'.extendCycleGroup (hcast ▸ β)).val y' =
         ∑ᶠ x : X, ∑ᶠ x' ∈ f.base ⁻¹' {x}, G x' := by
       rw [finsum_finsum_mem_fiber f.base G hGfin,
-        show (R'.extendCycleGroup (hcast ▸ β)).1 y' =
-          R'.toComponentRule.extendCoeff (hcast ▸ β : CycleGroup C (f ≫ p) _).1 y' from rfl,
+        show (R'.extendCycleGroup (hcast ▸ β)).val y' =
+          R'.toComponentRule.extendCoeff (hcast ▸ β : CycleGroup C (f ≫ p) _).val y' from rfl,
         val_cycleGroup_cast C (f ≫ p) hcast β]
       rfl
     -- the right hand side, as a locally finite sum over the points of `X`
-    have hRHS : (flatPullback C (f ≫ p) p f rfl r hf k (R.extendCycleGroup α)).1 y' =
-        ∑ᶠ x : X, α.1 x *
+    have hRHS : (flatPullback C (f ≫ p) p f rfl r hf k (R.extendCycleGroup α)).val y' =
+        ∑ᶠ x : X, α.val x *
           (flatPullback C (f ≫ p) p f rfl r hf k
-            (firstChernComponentCycleAt C p k chern x)).1 y' := by
+            (firstChernComponentCycleAt C p k chern x)).val y' := by
       rw [flatPullback_apply,
-        show (R.extendCycleGroup α).1 (f.base y') =
-          ∑ᶠ x : X, α.1 x * (firstChernComponentCycleAt C p k chern x).1 (f.base y') from rfl,
+        show (R.extendCycleGroup α).val (f.base y') =
+          ∑ᶠ x : X, α.val x * (firstChernComponentCycleAt C p k chern x).val (f.base y') from rfl,
         finsum_mul]
       exact finsum_congr fun x ↦ by rw [flatPullback_apply]; ring
     -- the coefficient at a point of the fibre over `x`
-    have hGval : ∀ (x : X) (x' : X'), f.base x' = x → G x' = α.1 x *
+    have hGval : ∀ (x : X) (x' : X'), f.base x' = x → G x' = α.val x *
         (flatPullbackWeight C (f ≫ p) f (k + 1 + (r : ℤ)) x' *
-          (firstChernComponentCycleAt C (f ≫ p) (k + (r : ℤ)) chern' x').1 y') := by
+          (firstChernComponentCycleAt C (f ≫ p) (k + (r : ℤ)) chern' x').val y') := by
       intro x x' hx'
-      have h1 : β.1 x' = α.1 x * flatPullbackWeight C (f ≫ p) f (k + 1 + (r : ℤ)) x' := by
+      have h1 : β.val x' = α.val x * flatPullbackWeight C (f ≫ p) f (k + 1 + (r : ℤ)) x' := by
         rw [hβ, flatPullback_apply, hx']
       simp only [hG]
       rw [h1, mul_assoc]
@@ -291,42 +291,42 @@ theorem flatPullback_firstChernCapRule_rationallyEquivalent
         by_contra hG0
         exact hcon ⟨x', hG0, hx'⟩)
     have hvfin : Function.HasFiniteSupport
-        (fun x : X ↦ α.1 x *
+        (fun x : X ↦ α.val x *
           (flatPullback C (f ≫ p) p f rfl r hf k
-            (firstChernComponentCycleAt C p k chern x)).1 y') := by
-      refine (finite_support_mul_firstChernComponentCycleAt C p k chern α.1
-        α.1.locallyFiniteSupport (f.base y')).subset fun x hx ↦ ?_
-      have hx0 : α.1 x * (flatPullback C (f ≫ p) p f rfl r hf k
-          (firstChernComponentCycleAt C p k chern x)).1 y' ≠ 0 := hx
+            (firstChernComponentCycleAt C p k chern x)).val y') := by
+      refine (finite_support_mul_firstChernComponentCycleAt C p k chern α.val
+        α.val.locallyFiniteSupport (f.base y')).subset fun x hx ↦ ?_
+      have hx0 : α.val x * (flatPullback C (f ≫ p) p f rfl r hf k
+          (firstChernComponentCycleAt C p k chern x)).val y' ≠ 0 := hx
       rw [flatPullback_apply, ← mul_assoc] at hx0
       exact left_ne_zero_of_mul hx0
     have hdiff : (R'.extendCycleGroup (hcast ▸ β) -
-          flatPullback C (f ≫ p) p f rfl r hf k (R.extendCycleGroup α)).1 y' =
+          flatPullback C (f ≫ p) p f rfl r hf k (R.extendCycleGroup α)).val y' =
         (∑ᶠ x : X, ∑ᶠ x' ∈ f.base ⁻¹' {x}, G x') -
-          ∑ᶠ x : X, α.1 x *
+          ∑ᶠ x : X, α.val x *
             (flatPullback C (f ≫ p) p f rfl r hf k
-              (firstChernComponentCycleAt C p k chern x)).1 y' := by
+              (firstChernComponentCycleAt C p k chern x)).val y' := by
       rw [← hLHS, ← hRHS]; rfl
     rw [hdiff, ← finsum_sub_distrib hufin hvfin, ← finsum_mem_univ,
-      finsum_mem_inter_support_eq' _ Set.univ (Function.support (α.1 : X → ℤ)) ?_,
-      ← finsum_set_coe_eq_finsum_mem (Function.support (α.1 : X → ℤ))]
+      finsum_mem_inter_support_eq' _ Set.univ (Function.support (α.val : X → ℤ)) ?_,
+      ← finsum_set_coe_eq_finsum_mem (Function.support (α.val : X → ℤ))]
     · refine finsum_congr fun i ↦ ?_
       have h1 : ∑ᶠ x' ∈ f.base ⁻¹' {(i : X)}, G x' =
-          α.1 (i : X) * ∑ᶠ x' ∈ f.base ⁻¹' {(i : X)},
+          α.val (i : X) * ∑ᶠ x' ∈ f.base ⁻¹' {(i : X)},
             flatPullbackWeight C (f ≫ p) f (k + 1 + (r : ℤ)) x' *
-              (firstChernComponentCycleAt C (f ≫ p) (k + (r : ℤ)) chern' x').1 y' := by
+              (firstChernComponentCycleAt C (f ≫ p) (k + (r : ℤ)) chern' x').val y' := by
         rw [mul_finsum_mem]
         exact finsum_mem_congr rfl fun x' hx' ↦ hGval (i : X) x' hx'
       rw [h1, ← mul_sub, hval i y', coe_properPushforward_zsmul]
     · intro x hx
       refine ⟨fun _ ↦ ?_, fun _ ↦ Set.mem_univ x⟩
       by_contra hcon
-      replace hcon : α.1 x = 0 := by
+      replace hcon : α.val x = 0 := by
         simpa only [Function.mem_support, not_not] using hcon
       refine hx ?_
       change (∑ᶠ x' ∈ f.base ⁻¹' {x}, G x') -
-        α.1 x * (flatPullback C (f ≫ p) p f rfl r hf k
-          (firstChernComponentCycleAt C p k chern x)).1 y' = 0
+        α.val x * (flatPullback C (f ≫ p) p f rfl r hf k
+          (firstChernComponentCycleAt C p k chern x)).val y' = 0
       rw [hcon, zero_mul, sub_zero]
       exact finsum_mem_eq_zero_of_forall_eq_zero fun x' hx' ↦ by
         rw [hGval x x' hx', hcon, zero_mul]

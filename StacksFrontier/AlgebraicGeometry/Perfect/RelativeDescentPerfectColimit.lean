@@ -82,15 +82,15 @@ variable {I : Type u} [Preorder I] [IsDirected I (· ≤ ·)] (D : RelativeDesce
 
 /-- The limit `X = S ×_{S₀} X₀` as the base change of the stage `Xᵢ` along `S ⟶ Sᵢ`. -/
 def limitIsoPullback (i : D.LaterIndex) :
-    pullback (D.structureMapAt i) (D.descent.limitCone.π.app (op i.1)) ≅ D.limitScheme :=
-  pullbackLeftPullbackSndIso D.X₀.hom (D.baseMap i) (D.descent.limitCone.π.app (op i.1)) ≪≫
-    pullback.congrHom rfl (D.descent.limitCone.w (homOfLE i.2).op)
+    pullback (D.structureMapAt i) (D.descent.limitCone.π.app (op i.val)) ≅ D.limitScheme :=
+  pullbackLeftPullbackSndIso D.X₀.hom (D.baseMap i) (D.descent.limitCone.π.app (op i.val)) ≪≫
+    pullback.congrHom rfl (D.descent.limitCone.w (homOfLE i.property).op)
 
 /-- Under `limitIsoPullback`, the structure morphism `X ⟶ S` of the limit is the second projection
 of the pullback. -/
 theorem limitIsoPullback_hom_structureMapLimit (i : D.LaterIndex) :
     (D.limitIsoPullback i).hom ≫ D.structureMapLimit =
-      pullback.snd (D.structureMapAt i) (D.descent.limitCone.π.app (op i.1)) := by
+      pullback.snd (D.structureMapAt i) (D.descent.limitCone.π.app (op i.val)) := by
   dsimp only [limitIsoPullback, Iso.trans_hom, pullback.congrHom, asIso_hom, structureMapLimit]
   rw [Category.assoc, pullback.lift_snd, Category.comp_id, pullbackLeftPullbackSndIso_hom_snd]
 
@@ -98,7 +98,7 @@ theorem limitIsoPullback_hom_structureMapLimit (i : D.LaterIndex) :
 the pullback. -/
 theorem limitIsoPullback_hom_projection (i : D.LaterIndex) :
     (D.limitIsoPullback i).hom ≫ D.projection i =
-      pullback.fst (D.structureMapAt i) (D.descent.limitCone.π.app (op i.1)) := by
+      pullback.fst (D.structureMapAt i) (D.descent.limitCone.π.app (op i.val)) := by
   dsimp only [limitIsoPullback, Iso.trans_hom, pullback.congrHom, asIso_hom, projection,
     structureMapAt]
   apply pullback.hom_ext
@@ -111,7 +111,7 @@ theorem limitIsoPullback_hom_projection (i : D.LaterIndex) :
 /-- The structure morphism of the limit, as the base change of that of `Xᵢ`. -/
 def structureMapLimitArrowIso (i : D.LaterIndex) :
     Scheme.Hom.ringedArrow
-        (pullback.snd (D.structureMapAt i) (D.descent.limitCone.π.app (op i.1))) ≅
+        (pullback.snd (D.structureMapAt i) (D.descent.limitCone.π.app (op i.val))) ≅
       Scheme.Hom.ringedArrow D.structureMapLimit :=
   Arrow.isoMk (Scheme.forgetToRingedSpace.mapIso (D.limitIsoPullback i)) (Iso.refl _)
     ((Scheme.forgetToRingedSpace.map_comp _ _).symm.trans
@@ -137,13 +137,13 @@ theorem isPerfectRelativeTo_projection (i : D.LaterIndex)
     D.finitePresentation.locallyOfFinitePresentation
   have : QuasiCompact D.X₀.hom := D.finitePresentation.quasiCompact
   have : CompactSpace
-      (pullback (D.structureMapAt i) (D.descent.limitCone.π.app (op i.1))).carrier := by
+      (pullback (D.structureMapAt i) (D.descent.limitCone.π.app (op i.val))).carrier := by
     have := D.compactSpace_limitScheme
     exact (D.limitIsoPullback i).hom.homeomorph.symm.compactSpace
   refine (Scheme.Hom.isPerfectRelativeTo_arrowIso_iff _ _ (D.structureMapLimitArrowIso i) _).1 ?_
   refine Scheme.Hom.isPerfectRelativeTo_canonical_of_iso _ ?_
     (Scheme.Hom.isPerfectRelativeTo_derivedPullback_pullbackFst (D.structureMapAt i)
-      (D.descent.limitCone.π.app (op i.1)) E hE)
+      (D.descent.limitCone.π.app (op i.val)) E hE)
   exact ((Stacks.DerivedPullback.schemeFactorIso (D.limitIsoPullback i).hom (D.projection i)
     _ (D.limitIsoPullback_hom_projection i)).app E).symm
 
@@ -158,11 +158,14 @@ theorem locallyHasFiniteTorDimension_resLE
     (h : RingedSpace.LocallyHasFiniteTorDimension
       (RingedSpace.inverseImage (D.descent.system.obj (op D.descent.base)).toRingedSpace
         D.X₀.hom.base)
-      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _)
+      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+        (RingedSpace.inverseImage (D.descent.system.obj (op D.descent.base)).toRingedSpace
+          D.X₀.hom.base))
       ((Scheme.Hom.derivedScalarRestriction D.X₀.hom).obj L₀)) :
     RingedSpace.LocallyHasFiniteTorDimension
       (RingedSpace.inverseImage W₀.toScheme.toRingedSpace (D.X₀.hom.resLE W₀ V₀ hVW).base)
-      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _)
+      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+        (RingedSpace.inverseImage W₀.toScheme.toRingedSpace (D.X₀.hom.resLE W₀ V₀ hVW).base))
       ((Scheme.Hom.derivedScalarRestriction (D.X₀.hom.resLE W₀ V₀ hVW)).obj
         ((derivedPullback V₀.ι.toLRSHom.toShHom).obj L₀)) := by
   have : CompactSpace V₀.toScheme := isCompact_iff_compactSpace.mp hV₀.isCompact
@@ -183,7 +186,9 @@ theorem homDescent_of_isPseudoCoherent
     (hL₀tor : RingedSpace.LocallyHasFiniteTorDimension
       (RingedSpace.inverseImage (D.descent.system.obj (op D.descent.base)).toRingedSpace
         D.X₀.hom.base)
-      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _)
+      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+        (RingedSpace.inverseImage (D.descent.system.obj (op D.descent.base)).toRingedSpace
+          D.X₀.hom.base))
       ((Scheme.Hom.derivedScalarRestriction D.X₀.hom).obj L₀)) :
     D.HomDescent K₀ L₀ :=
   D.homDescent_of_restrictHomDescent_shift_isAffineOpenOverAffine K₀ L₀
@@ -217,7 +222,7 @@ perfect objects, the comparison out of the colimit is fully faithful, and it is 
 surjective. -/
 @[stacks 0DI8]
 theorem isPerfectRelativeTo_colimit :
-    (∀ {i j : D.LaterIndex} (h : i.1 ≤ j.1)
+    (∀ {i j : D.LaterIndex} (h : i.val ≤ j.val)
         (E : DerivedCategory (OXMod.{u, u} (D.schemeAt i).toRingedSpace)),
         D.IsPerfectAt i E →
           D.IsPerfectAt j ((derivedPullback (D.transition h).toLRSHom.toShHom).obj E)) ∧

@@ -80,37 +80,37 @@ theorem exists_isPullback_chartFibre (hpB : p ≫ sY = sX)
       genericPoint D.site D.base D.base_mem hY.1 hintY)
     (hdim : deltaDimensionClosed D sX hX Set.univ isClosed_univ =
       deltaDimensionClosed D sY hY Set.univ isClosed_univ)
-    (hd : IsPullback d.U.1.hom (yoneda.map d.g) p d.V.1.hom) (w : chartScheme d.V)
+    (hd : IsPullback d.U.obj.hom (yoneda.map d.g) p d.V.obj.hom) (w : chartScheme d.V)
     (hw : chartSchemeToPoints D.site D.base D.base_mem Y d.V w =
       pointsMap D.site D.base D.base_mem X p (genericPoint D.site D.base D.base_mem hX.1 hintX)) :
     ∃ (g0 : (residueFieldRepresentative D.site D.base D.base_mem X hintX.2.1
-          (genericPoint D.site D.base D.base_mem hX.1 hintX)).1.siteObject
+          (genericPoint D.site D.base D.base_mem hX.1 hintX)).val.siteObject
           D.site D.base D.base_mem X ⟶
         (residueFieldRepresentative D.site D.base D.base_mem Y hintY.2.1
           (pointsMap D.site D.base D.base_mem X p
-            (genericPoint D.site D.base D.base_mem hX.1 hintX))).1.siteObject
+            (genericPoint D.site D.base D.base_mem hX.1 hintX))).val.siteObject
           D.site D.base D.base_mem Y)
       (f : (fibreChartFieldPoint D d w).siteObject D.site D.base D.base_mem _ ⟶
         (residueFieldRepresentative D.site D.base D.base_mem Y hintY.2.1
           (pointsMap D.site D.base D.base_mem X p
-            (genericPoint D.site D.base D.base_mem hX.1 hintX))).1.siteObject
+            (genericPoint D.site D.base D.base_mem hX.1 hintX))).val.siteObject
           D.site D.base D.base_mem Y)
       (r : chartGenericFibre D d w ⟶
         (residueFieldRepresentative D.site D.base D.base_mem X hintX.2.1
-          (genericPoint D.site D.base D.base_mem hX.1 hintX)).1.siteObject
+          (genericPoint D.site D.base D.base_mem hX.1 hintX)).val.siteObject
           D.site D.base D.base_mem X),
       yoneda.map g0 ≫ residueFieldMorphism D.site D.base D.base_mem Y hintY.2.1
           (pointsMap D.site D.base D.base_mem X p
             (genericPoint D.site D.base D.base_mem hX.1 hintX)) =
         residueFieldMorphism D.site D.base D.base_mem X hintX.2.1
           (genericPoint D.site D.base D.base_mem hX.1 hintX) ≫ p ∧
-      yoneda.map (fibreChartFieldPoint D d w).siteHom ≫ d.V.1.hom =
+      yoneda.map (fibreChartFieldPoint D d w).siteHom ≫ d.V.obj.hom =
         yoneda.map f ≫ residueFieldMorphism D.site D.base D.base_mem Y hintY.2.1
           (pointsMap D.site D.base D.base_mem X p
             (genericPoint D.site D.base D.base_mem hX.1 hintX)) ∧
       yoneda.map r ≫ residueFieldMorphism D.site D.base D.base_mem X hintX.2.1
           (genericPoint D.site D.base D.base_mem hX.1 hintX) =
-        yoneda.map (Limits.pullback.fst d.g (fibreChartFieldPoint D d w).siteHom) ≫ d.U.1.hom ∧
+        yoneda.map (Limits.pullback.fst d.g (fibreChartFieldPoint D d w).siteHom) ≫ d.U.obj.hom ∧
       IsPullback (yoneda.map r)
         (yoneda.map (Limits.pullback.snd d.g (fibreChartFieldPoint D d w).siteHom))
         (yoneda.map g0) (yoneda.map f) := by
@@ -123,20 +123,20 @@ theorem exists_isPullback_chartFibre (hpB : p ≫ sY = sX)
   -- the factorization of `Spec κ(w) ⟶ V ⟶ Y` through `Spec κ(p ξ_X)`
   have : Mono (yonedaEquiv.symm (residueFieldRepresentative D.site D.base D.base_mem Y hintY.2.1
       (pointsMap D.site D.base D.base_mem X p
-        (genericPoint D.site D.base D.base_mem hX.1 hintX))).1.value) :=
-    (residueFieldRepresentative D.site D.base D.base_mem Y hintY.2.1 _).2.2
+        (genericPoint D.site D.base D.base_mem hX.1 hintX))).val.value) :=
+    (residueFieldRepresentative D.site D.base D.base_mem Y hintY.2.1 _).property.2
   obtain ⟨f, hf, -⟩ := FieldValuedPoint.existsUnique_factor_of_class_eq_of_mono D.site D.base
     D.base_mem Y hY.1 (residueFieldRepresentative D.site D.base D.base_mem Y hintY.2.1
       (pointsMap D.site D.base D.base_mem X p
-        (genericPoint D.site D.base D.base_mem hX.1 hintX))).1
+        (genericPoint D.site D.base D.base_mem hX.1 hintX))).val
     (chartSchemeFieldValuedPoint D.site D.base D.base_mem Y d.V w)
-    ((residueFieldRepresentative D.site D.base D.base_mem Y hintY.2.1 _).2.1.trans hw.symm)
-  have hcomm : yoneda.map (fibreChartFieldPoint D d w).siteHom ≫ d.V.1.hom =
+    ((residueFieldRepresentative D.site D.base D.base_mem Y hintY.2.1 _).property.1.trans hw.symm)
+  have hcomm : yoneda.map (fibreChartFieldPoint D d w).siteHom ≫ d.V.obj.hom =
       yoneda.map f ≫ residueFieldMorphism D.site D.base D.base_mem Y hintY.2.1
         (pointsMap D.site D.base D.base_mem X p
           (genericPoint D.site D.base D.base_mem hX.1 hintX)) := by
     rw [← fieldMorphism_map_yoneda]
-    show _ = yoneda.map f ≫ yonedaEquiv.symm _
+    change _ = yoneda.map f ≫ yonedaEquiv.symm _
     rw [yonedaEquiv_symm_naturality_left, hf]
     rfl
   obtain ⟨a, ha1, -, ha⟩ := exists_isPullback_baseChange_of_isPullback hα hd hgf hcomm

@@ -129,7 +129,7 @@ sheaf of `f^{-1}𝒪_Y`-algebras, the map to `𝒪_X` is a surjection of such, a
 square zero and is quasi-coherent as an `𝒪_X`-module. -/
 structure SquareZeroExtension {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) where
   /-- The extension sheaf `𝒜`. -/
-  A : Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u}
+  A : Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u}
   /-- The surjection `𝒜 ⟶ 𝒪_X`. -/
   π : A ⟶ (smallEtaleRingedTopos B S hS X).O
   /-- Sections of the structure sheaf lift locally to the extension sheaf; this is what it means
@@ -141,26 +141,26 @@ structure SquareZeroExtension {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) where
   structure map `f^♯ : f^{-1}𝒪_Y ⟶ 𝒪_X` of [Stacks Project, Tag 03G8]. -/
   toBase_π : toBase ≫ π = (smallEtaleRingedToposHom B S hS f).fSharpInverseImage
   /-- The kernel `ℐ`, as an `𝒪_X`-module. -/
-  I : Modules.{u, u} B S hS X.1 X.2
+  I : Modules.{u, u} B S hS X.obj X.property
   /-- `ℐ` is quasi-coherent as an `𝒪_X`-module: condition (2) of the source. -/
   quasicoherent : I.IsQuasicoherentOnSite
   /-- The inclusion `ℐ ⟶ 𝒜`, on the sections over each object of the small étale site. -/
-  ι (U : (SmallEtale B S hS X.1)ᵒᵖ) : I.val.obj U →+ A.val.obj U
+  ι (U : (SmallEtale B S hS X.obj)ᵒᵖ) : I.val.obj U →+ A.obj.obj U
   /-- The inclusion commutes with restriction. -/
-  naturality {U V : (SmallEtale B S hS X.1)ᵒᵖ} (g : U ⟶ V) (x : I.val.obj U) :
-    ι V (I.val.map g x) = A.val.map g (ι U x)
+  naturality {U V : (SmallEtale B S hS X.obj)ᵒᵖ} (g : U ⟶ V) (x : I.val.obj U) :
+    ι V (I.val.map g x) = A.obj.map g (ι U x)
   /-- The inclusion lands in the kernel of `π`. -/
-  mem_kernel (U : (SmallEtale B S hS X.1)ᵒᵖ) (x : I.val.obj U) :
+  mem_kernel (U : (SmallEtale B S hS X.obj)ᵒᵖ) (x : I.val.obj U) :
     π.hom.app U (ι U x) = 0
   /-- Every section killed by `π` comes from a *unique* section of `ℐ`, so the image of the
   inclusion is exactly the kernel and the inclusion is injective. -/
-  exact_kernel (U : (SmallEtale B S hS X.1)ᵒᵖ) (a : A.val.obj U)
+  exact_kernel (U : (SmallEtale B S hS X.obj)ᵒᵖ) (a : A.obj.obj U)
       (ha : π.hom.app U a = 0) : ∃! x, ι U x = a
   /-- The action of `𝒜` on `ℐ` factors through `π`, which is what makes `ℐ` an `𝒪_X`-module. -/
-  smul_lift (U : (SmallEtale B S hS X.1)ᵒᵖ) (a : A.val.obj U) (x : I.val.obj U) :
-    ι U (((I.val.obj U).smul (π.hom.app U a)).hom x) = a * ι U x
+  smul_lift (U : (SmallEtale B S hS X.obj)ᵒᵖ) (a : A.obj.obj U) (x : I.val.obj U) :
+    ι U (((I.val.obj U).smul (π.hom.app U a)).asHom.hom x) = a * ι U x
   /-- `ℐ` is an ideal of square zero in `𝒜`: condition (1) of the source. -/
-  square_zero (U : (SmallEtale B S hS X.1)ᵒᵖ) (x y : I.val.obj U) :
+  square_zero (U : (SmallEtale B S hS X.obj)ᵒᵖ) (x y : I.val.obj U) :
     ι U x * ι U y = 0
 
 /-- The locally surjective quotient map of a square-zero extension is a categorical
@@ -174,8 +174,8 @@ theorem SquareZeroExtension.epi_π {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y}
 there.**  This is `mem_kernel` and `exact_kernel` read as a description of the ideal
 `ker(𝒜(U) ⟶ 𝒪_X(U))`. -/
 theorem SquareZeroExtension.mem_ker_iff {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y}
-    (E : SquareZeroExtension B S hS f) (U : (SmallEtale B S hS X.1)ᵒᵖ)
-    (a : E.A.val.obj U) :
+    (E : SquareZeroExtension B S hS f) (U : (SmallEtale B S hS X.obj)ᵒᵖ)
+    (a : E.A.obj.obj U) :
     a ∈ RingHom.ker (E.π.hom.app U).hom ↔ ∃ x, E.ι U x = a := by
   rw [RingHom.mem_ker]
   exact ⟨fun ha => (E.exact_kernel U a ha).exists, fun ⟨x, hx⟩ => hx ▸ E.mem_kernel U x⟩
@@ -184,7 +184,7 @@ theorem SquareZeroExtension.mem_ker_iff {X Y : AlgebraicSpaces B S hS} {f : X �
 ideal of `π` there, as a homomorphism of additive groups.  It is the field `ι` with its landing in
 the kernel, which is the field `mem_kernel`, recorded in the target. -/
 def SquareZeroExtension.idealToKer {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y}
-    (E : SquareZeroExtension B S hS f) (U : (SmallEtale B S hS X.1)ᵒᵖ) :
+    (E : SquareZeroExtension B S hS f) (U : (SmallEtale B S hS X.obj)ᵒᵖ) :
     E.I.val.obj U →+ RingHom.ker (E.π.hom.app U).hom where
   toFun x := ⟨E.ι U x, E.mem_kernel U x⟩
   map_zero' := Subtype.ext (map_zero (E.ι U))
@@ -193,14 +193,14 @@ def SquareZeroExtension.idealToKer {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y}
 /-- The section of `𝒜` underlying the image of a section of `ℐ` in the kernel ideal of `π` is its
 image under `ι`. -/
 theorem SquareZeroExtension.coe_idealToKer {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y}
-    (E : SquareZeroExtension B S hS f) (U : (SmallEtale B S hS X.1)ᵒᵖ) (x : E.I.val.obj U) :
-    ((SquareZeroExtension.idealToKer B S hS E U x : E.A.val.obj U)) = E.ι U x := rfl
+    (E : SquareZeroExtension B S hS f) (U : (SmallEtale B S hS X.obj)ᵒᵖ) (x : E.I.val.obj U) :
+    ((SquareZeroExtension.idealToKer B S hS E U x : E.A.obj.obj U)) = E.ι U x := rfl
 
 /-- **The sections of `ℐ` over an object of the small étale site are exactly the kernel ideal of
 `π` there.**  Injectivity is the uniqueness half of `exact_kernel` and surjectivity is its
 existence half, in the form `AlgebraicGeometry.Space.SquareZeroExtension.mem_ker_iff`. -/
 theorem SquareZeroExtension.bijective_idealToKer {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y}
-    (E : SquareZeroExtension B S hS f) (U : (SmallEtale B S hS X.1)ᵒᵖ) :
+    (E : SquareZeroExtension B S hS f) (U : (SmallEtale B S hS X.obj)ᵒᵖ) :
     Function.Bijective (SquareZeroExtension.idealToKer B S hS E U) :=
   ⟨fun _ y hxy => (E.exact_kernel U (E.ι U y) (E.mem_kernel U y)).unique
       (congrArg Subtype.val hxy) rfl,
@@ -218,27 +218,27 @@ different rings — `ℐ(U)` over `𝒪_X(U)` and the kernel over `𝒜(U)` — 
 `AlgebraicGeometry.Space.SquareZeroExtension.idealToKer_smul` is the compatibility that relates
 them. -/
 def SquareZeroExtension.idealAddEquivKer {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y}
-    (E : SquareZeroExtension B S hS f) (U : (SmallEtale B S hS X.1)ᵒᵖ) :
+    (E : SquareZeroExtension B S hS f) (U : (SmallEtale B S hS X.obj)ᵒᵖ) :
     E.I.val.obj U ≃+ RingHom.ker (E.π.hom.app U).hom :=
   AddEquiv.ofBijective _ (SquareZeroExtension.bijective_idealToKer B S hS E U)
 
 /-- **The identification of `ℐ` with the kernel ideal commutes with restriction.**  This is the
 field `naturality`, read in the kernel. -/
 theorem SquareZeroExtension.idealToKer_naturality {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y}
-    (E : SquareZeroExtension B S hS f) {U V : (SmallEtale B S hS X.1)ᵒᵖ} (m : U ⟶ V)
+    (E : SquareZeroExtension B S hS f) {U V : (SmallEtale B S hS X.obj)ᵒᵖ} (m : U ⟶ V)
     (x : E.I.val.obj U) :
-    ((SquareZeroExtension.idealToKer B S hS E V (E.I.val.map m x) : E.A.val.obj V)) =
-      E.A.val.map m (SquareZeroExtension.idealToKer B S hS E U x) :=
+    ((SquareZeroExtension.idealToKer B S hS E V (E.I.val.map m x) : E.A.obj.obj V)) =
+      E.A.obj.map m (SquareZeroExtension.idealToKer B S hS E U x) :=
   E.naturality m x
 
 /-- **The identification of `ℐ` with the kernel ideal carries the action of `𝒜` through `π`**: a
 section `a` of `𝒜` acts on the kernel ideal by multiplication, and on `ℐ` through `π a`.  This is
 the field `smul_lift`, read in the kernel. -/
 theorem SquareZeroExtension.idealToKer_smul {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y}
-    (E : SquareZeroExtension B S hS f) (U : (SmallEtale B S hS X.1)ᵒᵖ)
-    (a : E.A.val.obj U) (x : E.I.val.obj U) :
+    (E : SquareZeroExtension B S hS f) (U : (SmallEtale B S hS X.obj)ᵒᵖ)
+    (a : E.A.obj.obj U) (x : E.I.val.obj U) :
     SquareZeroExtension.idealToKer B S hS E U
-        (((E.I.val.obj U).smul (E.π.hom.app U a)).hom x) =
+        (((E.I.val.obj U).smul (E.π.hom.app U a)).asHom.hom x) =
       a • SquareZeroExtension.idealToKer B S hS E U x :=
   Subtype.ext (E.smul_lift U a x)
 
@@ -248,7 +248,7 @@ is the hypothesis `hI` of `Algebra.Etale.of_ker_sq_eq_bot_of_isBaseChange` for t
 construction: the sections of `𝒜` over a chart are a square-zero extension of the sections of
 `𝒪_X` there. -/
 theorem SquareZeroExtension.ker_pow_two_eq_bot {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y}
-    (E : SquareZeroExtension B S hS f) (U : (SmallEtale B S hS X.1)ᵒᵖ) :
+    (E : SquareZeroExtension B S hS f) (U : (SmallEtale B S hS X.obj)ᵒᵖ) :
     RingHom.ker (E.π.hom.app U).hom ^ 2 = ⊥ := by
   rw [pow_two, eq_bot_iff]
   refine Ideal.mul_le.mpr fun a ha b hb => ?_
@@ -268,7 +268,7 @@ first-order thickening, whose fields the conormal-module file
 supplies. -/
 theorem nonempty_squareZeroExtension {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) :
     Nonempty (SquareZeroExtension B S hS f) := by
-  obtain ⟨Z, hZ⟩ := HasZeroObject.zero (C := Modules.{u, u} B S hS X.1 X.2)
+  obtain ⟨Z, hZ⟩ := HasZeroObject.zero (C := Modules.{u, u} B S hS X.obj X.property)
   exact ⟨{
     A := (smallEtaleRingedTopos B S hS X).O
     π := 𝟙 _

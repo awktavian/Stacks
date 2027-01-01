@@ -385,16 +385,16 @@ def pushforwardRingTail6 :
     (spacesBaseChange B S hS f).functor.sheafPushforwardContinuous CommRingCat.{u}
           (SpacesEtale.topology B S hS Y) (SpacesEtale.topology B S hS X) ⋙
         pullbackCommRingSheafFunctor.{u, u, u, u + 1, u + 1, u + 1}
-          (SmallEtale.topology B S hS Y.1)
+          (SmallEtale.topology B S hS Y.obj)
           ((comparisonFunctor B S hS Y).sheafPushforwardContinuous (Type u)
-            (SmallEtale.topology B S hS Y.1) (SpacesEtale.topology B S hS Y)) ≅
+            (SmallEtale.topology B S hS Y.obj) (SpacesEtale.topology B S hS Y)) ≅
       (spacesBaseChange B S hS f).functor.sheafPushforwardContinuous CommRingCat.{u}
           (SpacesEtale.topology B S hS Y) (SpacesEtale.topology B S hS X) ⋙
         (comparisonFunctor B S hS Y).sheafPushforwardContinuous CommRingCat.{u}
-          (SmallEtale.topology B S hS Y.1) (SpacesEtale.topology B S hS Y) :=
+          (SmallEtale.topology B S hS Y.obj) (SpacesEtale.topology B S hS Y) :=
   Functor.isoWhiskerLeft _
     (restrictionCommRingNatIso.{u}
-      (SmallEtale.topology B S hS Y.1) (SpacesEtale.topology B S hS Y)
+      (SmallEtale.topology B S hS Y.obj) (SpacesEtale.topology B S hS Y)
       (comparisonFunctor B S hS Y))
 
 /-- The last two factors. -/
@@ -404,13 +404,13 @@ def pushforwardRingTail5 :
           ((spacesBaseChange B S hS f).functor.sheafPushforwardContinuous (Type u)
             (SpacesEtale.topology B S hS Y) (SpacesEtale.topology B S hS X)) ⋙
         pullbackCommRingSheafFunctor.{u, u, u, u + 1, u + 1, u + 1}
-          (SmallEtale.topology B S hS Y.1)
+          (SmallEtale.topology B S hS Y.obj)
           ((comparisonFunctor B S hS Y).sheafPushforwardContinuous (Type u)
-            (SmallEtale.topology B S hS Y.1) (SpacesEtale.topology B S hS Y)) ≅
+            (SmallEtale.topology B S hS Y.obj) (SpacesEtale.topology B S hS Y)) ≅
       (spacesBaseChange B S hS f).functor.sheafPushforwardContinuous CommRingCat.{u}
           (SpacesEtale.topology B S hS Y) (SpacesEtale.topology B S hS X) ⋙
         (comparisonFunctor B S hS Y).sheafPushforwardContinuous CommRingCat.{u}
-          (SmallEtale.topology B S hS Y.1) (SpacesEtale.topology B S hS Y) :=
+          (SmallEtale.topology B S hS Y.obj) (SpacesEtale.topology B S hS Y) :=
   Functor.isoWhiskerRight
       (restrictionCommRingNatIso.{u}
         (SpacesEtale.topology B S hS Y) (SpacesEtale.topology B S hS X)
@@ -420,34 +420,34 @@ def pushforwardRingTail5 :
 /-- The last three factors. -/
 def pushforwardRingTail4 :
     pullbackCommRingSheafFunctor.{u, u, u, u + 1, u + 1, u + 1}
-        (SmallEtale.topology B S hS Y.1)
+        (SmallEtale.topology B S hS Y.obj)
         ((spacesBaseChange B S hS f).functor.sheafPushforwardContinuous (Type u)
             (SpacesEtale.topology B S hS Y) (SpacesEtale.topology B S hS X) ⋙
           (comparisonFunctor B S hS Y).sheafPushforwardContinuous (Type u)
-            (SmallEtale.topology B S hS Y.1) (SpacesEtale.topology B S hS Y)) ≅
+            (SmallEtale.topology B S hS Y.obj) (SpacesEtale.topology B S hS Y)) ≅
       (spacesBaseChange B S hS f).functor.sheafPushforwardContinuous CommRingCat.{u}
           (SpacesEtale.topology B S hS Y) (SpacesEtale.topology B S hS X) ⋙
         (comparisonFunctor B S hS Y).sheafPushforwardContinuous CommRingCat.{u}
-          (SmallEtale.topology B S hS Y.1) (SpacesEtale.topology B S hS Y) :=
+          (SmallEtale.topology B S hS Y.obj) (SpacesEtale.topology B S hS Y) :=
   (pullbackCommRingSheafFunctorComp.{u}
-      (SpacesEtale.topology B S hS Y) (SmallEtale.topology B S hS Y.1)
+      (SpacesEtale.topology B S hS Y) (SmallEtale.topology B S hS Y.obj)
       ((spacesBaseChange B S hS f).functor.sheafPushforwardContinuous (Type u)
         (SpacesEtale.topology B S hS Y) (SpacesEtale.topology B S hS X))
       ((comparisonFunctor B S hS Y).sheafPushforwardContinuous (Type u)
-        (SmallEtale.topology B S hS Y.1) (SpacesEtale.topology B S hS Y))).symm ≪≫
+        (SmallEtale.topology B S hS Y.obj) (SpacesEtale.topology B S hS Y))).symm ≪≫
     pushforwardRingTail5 B S hS f
 
 /-- The last four factors; the first of them is the set-level comparison, transported. -/
 def pushforwardRingTail3 :
     pullbackCommRingSheafFunctor.{u, u, u, u + 1, u + 1, u + 1}
-        (SmallEtale.topology B S hS Y.1)
+        (SmallEtale.topology B S hS Y.obj)
         ((comparisonFunctor B S hS X).sheafPushforwardContinuous (Type u)
-            (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X) ⋙
+            (SmallEtale.topology B S hS X.obj) (SpacesEtale.topology B S hS X) ⋙
           (smallEtaleRingedToposHom B S hS f).toToposHom.pushforward) ≅
       (spacesBaseChange B S hS f).functor.sheafPushforwardContinuous CommRingCat.{u}
           (SpacesEtale.topology B S hS Y) (SpacesEtale.topology B S hS X) ⋙
         (comparisonFunctor B S hS Y).sheafPushforwardContinuous CommRingCat.{u}
-          (SmallEtale.topology B S hS Y.1) (SpacesEtale.topology B S hS Y) :=
+          (SmallEtale.topology B S hS Y.obj) (SpacesEtale.topology B S hS Y) :=
   pullbackCommRingSheafFunctorIsoOfNatIso.{u, u, u, u + 1, u + 1, u + 1} _
       (smallEtaleRingedToposHom_pushforward B S hS f) ≪≫
     pushforwardRingTail4 B S hS f
@@ -455,48 +455,48 @@ def pushforwardRingTail3 :
 /-- The last five factors. -/
 def pushforwardRingTail2 :
     pullbackCommRingSheafFunctor.{u, u, u, u + 1, u + 1, u + 1}
-          (SmallEtale.topology B S hS X.1)
+          (SmallEtale.topology B S hS X.obj)
           ((comparisonFunctor B S hS X).sheafPushforwardContinuous (Type u)
-            (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X)) ⋙
+            (SmallEtale.topology B S hS X.obj) (SpacesEtale.topology B S hS X)) ⋙
         (smallEtaleRingedToposHom B S hS f).toToposHom.pushforwardRing ≅
       (spacesBaseChange B S hS f).functor.sheafPushforwardContinuous CommRingCat.{u}
           (SpacesEtale.topology B S hS Y) (SpacesEtale.topology B S hS X) ⋙
         (comparisonFunctor B S hS Y).sheafPushforwardContinuous CommRingCat.{u}
-          (SmallEtale.topology B S hS Y.1) (SpacesEtale.topology B S hS Y) :=
+          (SmallEtale.topology B S hS Y.obj) (SpacesEtale.topology B S hS Y) :=
   pullbackCommRingSheafFunctorComp.{u}
-      (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Y.1)
+      (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS Y.obj)
       ((comparisonFunctor B S hS X).sheafPushforwardContinuous (Type u)
-        (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X))
+        (SmallEtale.topology B S hS X.obj) (SpacesEtale.topology B S hS X))
       (smallEtaleRingedToposHom B S hS f).toToposHom.pushforward ≪≫
     pushforwardRingTail3 B S hS f
 
 /-- On underlying sheaves of sets the last factor is the identity. -/
 theorem pushforwardRingTail6_forget
     (H : Sheaf (SpacesEtale.topology B S hS X) CommRingCat.{u}) :
-    (sheafCompose (SmallEtale.topology B S hS Y.1) (forget CommRingCat.{u})).map
+    (sheafCompose (SmallEtale.topology B S hS Y.obj) (forget CommRingCat.{u})).map
         ((pushforwardRingTail6 B S hS f).hom.app H) = 𝟙 _ :=
   underlyingRingSheaf_map_restrictionCommRingNatIso_hom.{u}
-    (SmallEtale.topology B S hS Y.1) (SpacesEtale.topology B S hS Y)
+    (SmallEtale.topology B S hS Y.obj) (SpacesEtale.topology B S hS Y)
     (comparisonFunctor B S hS Y) _
 
 /-- The fifth factor is the identity on underlying sheaves of sets: it is restriction along the
 comparison functor of `Y` of a comparison that is already the identity there. -/
 private theorem pushforwardRingFactor5_forget
     (H : Sheaf (SpacesEtale.topology B S hS X) CommRingCat.{u}) :
-    (sheafCompose (SmallEtale.topology B S hS Y.1) (forget CommRingCat.{u})).map
+    (sheafCompose (SmallEtale.topology B S hS Y.obj) (forget CommRingCat.{u})).map
         ((Functor.isoWhiskerRight
             (restrictionCommRingNatIso.{u} (SpacesEtale.topology B S hS Y)
               (SpacesEtale.topology B S hS X) (spacesBaseChange B S hS f).functor)
             (pullbackCommRingSheafFunctor.{u, u, u, u + 1, u + 1, u + 1}
-              (SmallEtale.topology B S hS Y.1)
+              (SmallEtale.topology B S hS Y.obj)
               ((comparisonFunctor B S hS Y).sheafPushforwardContinuous (Type u)
-                (SmallEtale.topology B S hS Y.1)
+                (SmallEtale.topology B S hS Y.obj)
                 (SpacesEtale.topology B S hS Y)))).hom.app H) = 𝟙 _ := by
-  change (sheafCompose (SmallEtale.topology B S hS Y.1) (forget CommRingCat.{u})).map
+  change (sheafCompose (SmallEtale.topology B S hS Y.obj) (forget CommRingCat.{u})).map
       (pullbackCommRingSheafMap.{u, u, u, u + 1, u + 1, u + 1}
-        (SmallEtale.topology B S hS Y.1)
+        (SmallEtale.topology B S hS Y.obj)
         ((comparisonFunctor B S hS Y).sheafPushforwardContinuous (Type u)
-          (SmallEtale.topology B S hS Y.1) (SpacesEtale.topology B S hS Y))
+          (SmallEtale.topology B S hS Y.obj) (SpacesEtale.topology B S hS Y))
         ((restrictionCommRingNatIso.{u} (SpacesEtale.topology B S hS Y)
           (SpacesEtale.topology B S hS X)
           (spacesBaseChange B S hS f).functor).hom.app H)) = 𝟙 _
@@ -508,44 +508,44 @@ private theorem pushforwardRingFactor5_forget
 comparison of iterated inverse images, and that comparison is the identity there. -/
 private theorem pushforwardRingFactor4_forget
     (H : Sheaf (SpacesEtale.topology B S hS X) CommRingCat.{u}) :
-    (sheafCompose (SmallEtale.topology B S hS Y.1) (forget CommRingCat.{u})).map
+    (sheafCompose (SmallEtale.topology B S hS Y.obj) (forget CommRingCat.{u})).map
         ((pullbackCommRingSheafFunctorComp.{u, u + 1, u + 1, u + 1, u + 1, u, u + 1}
-            (SpacesEtale.topology B S hS Y) (SmallEtale.topology B S hS Y.1)
+            (SpacesEtale.topology B S hS Y) (SmallEtale.topology B S hS Y.obj)
             ((spacesBaseChange B S hS f).functor.sheafPushforwardContinuous (Type u)
               (SpacesEtale.topology B S hS Y) (SpacesEtale.topology B S hS X))
             ((comparisonFunctor B S hS Y).sheafPushforwardContinuous (Type u)
-              (SmallEtale.topology B S hS Y.1)
+              (SmallEtale.topology B S hS Y.obj)
               (SpacesEtale.topology B S hS Y))).inv.app H) = 𝟙 _ := by
   rw [← Iso.app_inv, ← Functor.mapIso_inv]
   exact Iso.inv_ext ((Category.comp_id _).trans
     (forget_map_pullbackCommRingSheafComp_hom.{u, u + 1, u + 1, u + 1, u + 1, u, u + 1}
-      (SpacesEtale.topology B S hS Y) (SmallEtale.topology B S hS Y.1)
+      (SpacesEtale.topology B S hS Y) (SmallEtale.topology B S hS Y.obj)
       ((spacesBaseChange B S hS f).functor.sheafPushforwardContinuous (Type u)
         (SpacesEtale.topology B S hS Y) (SpacesEtale.topology B S hS X))
       ((comparisonFunctor B S hS Y).sheafPushforwardContinuous (Type u)
-        (SmallEtale.topology B S hS Y.1) (SpacesEtale.topology B S hS Y)) H))
+        (SmallEtale.topology B S hS Y.obj) (SpacesEtale.topology B S hS Y)) H))
 
 omit [(spacesBaseChange B S hS f).functor.IsContinuous
   (SpacesEtale.topology B S hS Y) (SpacesEtale.topology B S hS X)] in
 /-- The second factor is the identity on underlying sheaves of sets. -/
 private theorem pushforwardRingFactor2_forget
     (H : Sheaf (SpacesEtale.topology B S hS X) CommRingCat.{u}) :
-    (sheafCompose (SmallEtale.topology B S hS Y.1) (forget CommRingCat.{u})).map
+    (sheafCompose (SmallEtale.topology B S hS Y.obj) (forget CommRingCat.{u})).map
         ((pullbackCommRingSheafFunctorComp.{u, u + 1, u + 1, u, u + 1, u, u + 1}
-            (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Y.1)
+            (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS Y.obj)
             ((comparisonFunctor B S hS X).sheafPushforwardContinuous (Type u)
-              (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X))
+              (SmallEtale.topology B S hS X.obj) (SpacesEtale.topology B S hS X))
             (smallEtaleRingedToposHom B S hS f).toToposHom.pushforward).hom.app H) = 𝟙 _ :=
   forget_map_pullbackCommRingSheafComp_hom.{u, u + 1, u + 1, u, u + 1, u, u + 1}
-    (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Y.1)
+    (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS Y.obj)
     ((comparisonFunctor B S hS X).sheafPushforwardContinuous (Type u)
-      (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X))
+      (SmallEtale.topology B S hS X.obj) (SpacesEtale.topology B S hS X))
     (smallEtaleRingedToposHom B S hS f).toToposHom.pushforward H
 
 /-- On underlying sheaves of sets the last two factors are the identity. -/
 theorem pushforwardRingTail5_forget
     (H : Sheaf (SpacesEtale.topology B S hS X) CommRingCat.{u}) :
-    (sheafCompose (SmallEtale.topology B S hS Y.1) (forget CommRingCat.{u})).map
+    (sheafCompose (SmallEtale.topology B S hS Y.obj) (forget CommRingCat.{u})).map
         ((pushforwardRingTail5 B S hS f).hom.app H) = 𝟙 _ := by
   exact map_comp_eq_of_eq _ (pushforwardRingFactor5_forget B S hS f H)
     (pushforwardRingTail6_forget B S hS f H) (Category.comp_id _)
@@ -553,7 +553,7 @@ theorem pushforwardRingTail5_forget
 /-- On underlying sheaves of sets the last three factors are the identity. -/
 theorem pushforwardRingTail4_forget
     (H : Sheaf (SpacesEtale.topology B S hS X) CommRingCat.{u}) :
-    (sheafCompose (SmallEtale.topology B S hS Y.1) (forget CommRingCat.{u})).map
+    (sheafCompose (SmallEtale.topology B S hS Y.obj) (forget CommRingCat.{u})).map
         ((pushforwardRingTail4 B S hS f).hom.app H) = 𝟙 _ := by
   exact map_comp_eq_of_eq _ (pushforwardRingFactor4_forget B S hS f H)
     (pushforwardRingTail5_forget B S hS f H) (Category.comp_id _)
@@ -561,20 +561,20 @@ theorem pushforwardRingTail4_forget
 /-- On underlying sheaves of sets the last four factors are the set-level comparison. -/
 theorem pushforwardRingTail3_forget
     (H : Sheaf (SpacesEtale.topology B S hS X) CommRingCat.{u}) :
-    (sheafCompose (SmallEtale.topology B S hS Y.1) (forget CommRingCat.{u})).map
+    (sheafCompose (SmallEtale.topology B S hS Y.obj) (forget CommRingCat.{u})).map
         ((pushforwardRingTail3 B S hS f).hom.app H) =
       (smallEtaleRingedToposHom_pushforward B S hS f).hom.app
         (Stacks.underlyingRingSheaf (SpacesEtale.topology B S hS X) H) := by
   exact map_comp_eq_of_eq _
     (underlyingRingSheaf_map_pullbackCommRingSheafFunctorIsoOfNatIso_hom.{u, u, u, u + 1,
-      u + 1, u + 1} (SmallEtale.topology B S hS Y.1) H
+      u + 1, u + 1} (SmallEtale.topology B S hS Y.obj) H
       (smallEtaleRingedToposHom_pushforward B S hS f))
     (pushforwardRingTail4_forget B S hS f H) (Category.comp_id _)
 
 /-- On underlying sheaves of sets the last five factors are the set-level comparison. -/
 theorem pushforwardRingTail2_forget
     (H : Sheaf (SpacesEtale.topology B S hS X) CommRingCat.{u}) :
-    (sheafCompose (SmallEtale.topology B S hS Y.1) (forget CommRingCat.{u})).map
+    (sheafCompose (SmallEtale.topology B S hS Y.obj) (forget CommRingCat.{u})).map
         ((pushforwardRingTail2 B S hS f).hom.app H) =
       (smallEtaleRingedToposHom_pushforward B S hS f).hom.app
         (Stacks.underlyingRingSheaf (SpacesEtale.topology B S hS X) H) := by
@@ -593,21 +593,21 @@ and identifying it with either endpoint's set-level form exhausts the elaborator
 endpoints of the pair are one layer deep and reduce cheaply to the same sheaf of sets. -/
 def pushforwardRingTail1 :
     (comparisonFunctor B S hS X).sheafPushforwardContinuous CommRingCat.{u}
-          (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X) ⋙
+          (SmallEtale.topology B S hS X.obj) (SpacesEtale.topology B S hS X) ⋙
         (smallEtaleRingedToposHom B S hS f).toToposHom.pushforwardRing ≅
       pullbackCommRingSheafFunctor.{u, u, u, u + 1, u + 1, u + 1}
-        (SmallEtale.topology B S hS Y.1)
+        (SmallEtale.topology B S hS Y.obj)
         ((comparisonFunctor B S hS X).sheafPushforwardContinuous (Type u)
-            (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X) ⋙
+            (SmallEtale.topology B S hS X.obj) (SpacesEtale.topology B S hS X) ⋙
           (smallEtaleRingedToposHom B S hS f).toToposHom.pushforward) :=
   Functor.isoWhiskerRight
       (restrictionCommRingNatIso.{u}
-        (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X)
+        (SmallEtale.topology B S hS X.obj) (SpacesEtale.topology B S hS X)
         (comparisonFunctor B S hS X)).symm _ ≪≫
     pullbackCommRingSheafFunctorComp.{u}
-      (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Y.1)
+      (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS Y.obj)
       ((comparisonFunctor B S hS X).sheafPushforwardContinuous (Type u)
-        (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X))
+        (SmallEtale.topology B S hS X.obj) (SpacesEtale.topology B S hS X))
       (smallEtaleRingedToposHom B S hS f).toToposHom.pushforward
 
 /-- **Stacks 03G8 for sheaves of commutative rings.** Restriction to the small étale site
@@ -619,12 +619,12 @@ along: each of the four functors transports them from its set-level form. -/
 def smallEtaleRingedToposHom_pushforwardRing :
     letI := (spacesBaseChange_isMorphismOfSites B S hS f).isContinuous
     (comparisonFunctor B S hS X).sheafPushforwardContinuous CommRingCat.{u}
-        (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X) ⋙
+        (SmallEtale.topology B S hS X.obj) (SpacesEtale.topology B S hS X) ⋙
       (smallEtaleRingedToposHom B S hS f).toToposHom.pushforwardRing ≅
     (spacesBaseChange B S hS f).functor.sheafPushforwardContinuous CommRingCat.{u}
         (SpacesEtale.topology B S hS Y) (SpacesEtale.topology B S hS X) ⋙
       (comparisonFunctor B S hS Y).sheafPushforwardContinuous CommRingCat.{u}
-        (SmallEtale.topology B S hS Y.1) (SpacesEtale.topology B S hS Y) := by
+        (SmallEtale.topology B S hS Y.obj) (SpacesEtale.topology B S hS Y) := by
   letI := (spacesBaseChange_isMorphismOfSites B S hS f).isContinuous
   exact pushforwardRingTail1 B S hS f ≪≫ pushforwardRingTail3 B S hS f
 
@@ -637,26 +637,26 @@ definitionally equal, through `Stacks.Sheaves.ToposPullback.pullbackCommRingShea
 restriction, and asking the elaborator to identify them exhausts its budget. -/
 private theorem pushforwardRingFactor1_forget
     (H : Sheaf (SpacesEtale.topology B S hS X) CommRingCat.{u}) :
-    (sheafCompose (SmallEtale.topology B S hS Y.1) (forget CommRingCat.{u})).map
+    (sheafCompose (SmallEtale.topology B S hS Y.obj) (forget CommRingCat.{u})).map
         ((Functor.isoWhiskerRight
-            (restrictionCommRingNatIso.{u} (SmallEtale.topology B S hS X.1)
+            (restrictionCommRingNatIso.{u} (SmallEtale.topology B S hS X.obj)
               (SpacesEtale.topology B S hS X) (comparisonFunctor B S hS X)).symm
             (smallEtaleRingedToposHom B S hS f).toToposHom.pushforwardRing).hom.app H) =
       𝟙 ((smallEtaleRingedToposHom B S hS f).toToposHom.pushforward.obj
         (((comparisonFunctor B S hS X).sheafPushforwardContinuous (Type u)
-            (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X)).obj
+            (SmallEtale.topology B S hS X.obj) (SpacesEtale.topology B S hS X)).obj
           (Stacks.underlyingRingSheaf (SpacesEtale.topology B S hS X) H))) := by
-  have h1 : (sheafCompose (SmallEtale.topology B S hS X.1) (forget CommRingCat.{u})).map
-        ((restrictionCommRingNatIso.{u} (SmallEtale.topology B S hS X.1)
+  have h1 : (sheafCompose (SmallEtale.topology B S hS X.obj) (forget CommRingCat.{u})).map
+        ((restrictionCommRingNatIso.{u} (SmallEtale.topology B S hS X.obj)
           (SpacesEtale.topology B S hS X) (comparisonFunctor B S hS X)).inv.app H) =
       𝟙 (((comparisonFunctor B S hS X).sheafPushforwardContinuous (Type u)
-          (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X)).obj
+          (SmallEtale.topology B S hS X.obj) (SpacesEtale.topology B S hS X)).obj
         (Stacks.underlyingRingSheaf (SpacesEtale.topology B S hS X) H)) :=
-    restrictionCommRingIso_inv_forget.{u} (SmallEtale.topology B S hS X.1)
+    restrictionCommRingIso_inv_forget.{u} (SmallEtale.topology B S hS X.obj)
       (SpacesEtale.topology B S hS X) (comparisonFunctor B S hS X) H
-  change (sheafCompose (SmallEtale.topology B S hS Y.1) (forget CommRingCat.{u})).map
+  change (sheafCompose (SmallEtale.topology B S hS Y.obj) (forget CommRingCat.{u})).map
       ((smallEtaleRingedToposHom B S hS f).toToposHom.pushforwardRing.map
-        ((restrictionCommRingNatIso.{u} (SmallEtale.topology B S hS X.1)
+        ((restrictionCommRingNatIso.{u} (SmallEtale.topology B S hS X.obj)
           (SpacesEtale.topology B S hS X) (comparisonFunctor B S hS X)).inv.app H)) = _
   refine Eq.trans (MorphismOfTopoi.pushforwardRing_map_forget _ _) ?_
   rw [h1]
@@ -665,7 +665,7 @@ private theorem pushforwardRingFactor1_forget
 /-- On underlying sheaves of sets the first two factors, grouped, are the identity. -/
 theorem pushforwardRingTail1_forget
     (H : Sheaf (SpacesEtale.topology B S hS X) CommRingCat.{u}) :
-    (sheafCompose (SmallEtale.topology B S hS Y.1) (forget CommRingCat.{u})).map
+    (sheafCompose (SmallEtale.topology B S hS Y.obj) (forget CommRingCat.{u})).map
         ((pushforwardRingTail1 B S hS f).hom.app H) = 𝟙 _ := by
   exact map_comp_eq_of_eq _ (pushforwardRingFactor1_forget B S hS f H)
     (pushforwardRingFactor2_forget B S hS f H) (Category.comp_id _)
@@ -682,24 +682,24 @@ one. -/
 theorem smallEtaleRingedToposHom_pushforwardRing_forget
     (H : Sheaf (SpacesEtale.topology B S hS X) CommRingCat.{u}) :
     letI := (spacesBaseChange_isMorphismOfSites B S hS f).isContinuous
-    (sheafCompose (SmallEtale.topology B S hS Y.1) (forget CommRingCat.{u})).map
+    (sheafCompose (SmallEtale.topology B S hS Y.obj) (forget CommRingCat.{u})).map
         ((smallEtaleRingedToposHom_pushforwardRing B S hS f).hom.app H) =
       (smallEtaleRingedToposHom_pushforward B S hS f).hom.app
         (Stacks.underlyingRingSheaf (SpacesEtale.topology B S hS X) H) := by
   exact map_comp_eq_of_eq _ (pushforwardRingTail1_forget B S hS f H)
     (pushforwardRingTail3_forget B S hS f H) (Category.id_comp _)
 
-variable (x : GeometricPoint B S hS X.1)
+variable (x : GeometricPoint B S hS X.obj)
 
 /-- The small étale skyscraper at a geometric point is the restriction along the comparison
 functor of Stacks 03G1 of the spaces-étale skyscraper at the same point.  Nothing is to be
 proved: the fibre functor of `AlgebraicGeometry.Space.etaleSitePoint` is the spaces-étale fibre
 functor restricted along the comparison, so the two skyscrapers are the same functor. -/
 def chartSkyscraperRingIso :
-    (etaleSitePoint B S hS X.1 x X.2).skyscraperSheafFunctor (A := CommRingCat.{u}) ≅
+    (etaleSitePoint B S hS X.obj x X.property).skyscraperSheafFunctor (A := CommRingCat.{u}) ≅
       (spacesEtaleSitePoint x).skyscraperSheafFunctor ⋙
         (comparisonFunctor B S hS X).sheafPushforwardContinuous CommRingCat.{u}
-          (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X) :=
+          (SmallEtale.topology B S hS X.obj) (SpacesEtale.topology B S hS X) :=
   Iso.refl _
 
 /-- The direct image of sheaves of commutative rings along base change of algebraic spaces étale
@@ -739,9 +739,10 @@ def spacesBaseChangeSkyscraperRingIso :
 ringed topoi of Stacks 03G8 carries the small étale skyscraper at a geometric point `x` of the
 source to the small étale skyscraper at the image point. -/
 def smallEtaleSkyscraperRingIso :
-    (etaleSitePoint B S hS X.1 x X.2).skyscraperSheafFunctor (A := CommRingCat.{u}) ⋙
+    (etaleSitePoint B S hS X.obj x X.property).skyscraperSheafFunctor (A := CommRingCat.{u}) ⋙
         (smallEtaleRingedToposHom B S hS f).toToposHom.pushforwardRing ≅
-      (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2).skyscraperSheafFunctor := by
+      (etaleSitePoint B S hS Y.obj (geometricPointMap f.hom x)
+          Y.property).skyscraperSheafFunctor := by
   letI := (spacesBaseChange_isMorphismOfSites B S hS f).isContinuous
   exact Functor.isoWhiskerRight (chartSkyscraperRingIso B S hS x) _ ≪≫
     Functor.associator _ _ _ ≪≫
@@ -758,14 +759,15 @@ sheaf at the image point `f ∘ x`, naturally in the sheaf.
 It is the right-adjoint transpose of
 `AlgebraicGeometry.Space.smallEtaleSkyscraperRingIso`, so it is the canonical comparison. -/
 def smallEtaleInverseImageFiberRingIso :
-    (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2).sheafFiber
+    (etaleSitePoint B S hS Y.obj (geometricPointMap f.hom x) Y.property).sheafFiber
         (A := CommRingCat.{u}) ≅
       (smallEtaleRingedToposHom B S hS f).toToposHom.inverseImageRing ⋙
-        (etaleSitePoint B S hS X.1 x X.2).sheafFiber (A := CommRingCat.{u}) :=
+        (etaleSitePoint B S hS X.obj x X.property).sheafFiber (A := CommRingCat.{u}) :=
   (conjugateIsoEquiv
       ((smallEtaleRingedToposHom B S hS f).toToposHom.ringAdjunction.comp
-        (etaleSitePoint B S hS X.1 x X.2).skyscraperSheafAdjunction)
-      (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2).skyscraperSheafAdjunction).symm
+        (etaleSitePoint B S hS X.obj x X.property).skyscraperSheafAdjunction)
+      (etaleSitePoint B S hS Y.obj (geometricPointMap f.hom x)
+          Y.property).skyscraperSheafAdjunction).symm
     (smallEtaleSkyscraperRingIso B S hS f x)
 
 /-- **The base-change skyscraper comparison on sections.**  Over an algebraic space `V` étale

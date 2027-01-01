@@ -52,9 +52,9 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- **A finite-order thickening of an affine algebraic space is affine.** If `G ⊆ X` is a
 finite-order thickening of algebraic spaces over `S` and `G` is affine, then `X` is affine. -/
-theorem isAffineSpace_of_isFiniteOrderThickening {X : AlgebraicSpaces B S hS} {G : Subfunctor X.1}
+theorem isAffineSpace_of_isFiniteOrderThickening {X : AlgebraicSpaces B S hS} {G : Subfunctor X.obj}
     (hG : IsFiniteOrderThickening B S hS X G) (hGaff : IsAffineSpace B S hS G.toFunctor) :
-    IsAffineSpace B S hS X.1 := by
+    IsAffineSpace B S hS X.obj := by
   obtain ⟨TG, hTG, ⟨eG⟩⟩ := hGaff
   have hGt : IsThickening B S hS X G := hG.choose_spec.1
   obtain ⟨V, φ, hV, hφs, hφe⟩ :=

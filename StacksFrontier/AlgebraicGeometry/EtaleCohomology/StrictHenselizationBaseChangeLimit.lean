@@ -67,8 +67,8 @@ natural transformation from the neighbourhood diagram to the constant functor `S
 def etaleNeighborhoodStructureMaps :
     etaleNeighborhoodDiagram B S hS s ⟶
       (Functor.const (geometricPointFiber B S hS s).Elements).obj S where
-  app V := B.inclusion.map V.1.obj.hom
-  naturality _ _ h := by simpa using SmallEtale.toScheme_map_comp B S hS h.1
+  app V := B.inclusion.map V.obj.obj.hom
+  naturality _ _ h := by simpa using SmallEtale.toScheme_map_comp B S hS h.hom
 
 /-- The étale neighbourhoods of a geometric point `s` of `S`, as a diagram of schemes over `S`. -/
 abbrev etaleNeighborhoodOverDiagram :
@@ -103,7 +103,7 @@ abbrev etaleNeighborhoodBaseChangeDiagram :
 product `V ×_S X`. -/
 theorem etaleNeighborhoodBaseChangeDiagram_obj (V : (geometricPointFiber B S hS s).Elements) :
     (etaleNeighborhoodBaseChangeDiagram B S hS s f).obj V =
-      pullback (B.inclusion.map V.1.obj.hom) f :=
+      pullback (B.inclusion.map V.obj.obj.hom) f :=
   rfl
 
 /-- The base change `X ×_S Spec(𝒪^{sh}_{S,s})`, as a cone on the diagram of the base changes
@@ -127,7 +127,7 @@ neighbourhoods. -/
 theorem strictHenselizationBaseChangeCone_π_app_comp_fst
     (V : (geometricPointFiber B S hS s).Elements) :
     (strictHenselizationBaseChangeCone B S hS s f).π.app V ≫
-        pullback.fst (B.inclusion.map V.1.obj.hom) f =
+        pullback.fst (B.inclusion.map V.obj.obj.hom) f =
       pullback.fst (strictHenselizationToBase B S hS s) f ≫
         (strictHenselizationCone B S hS s).π.app V :=
   pullback.lift_fst _ _ _
@@ -138,7 +138,7 @@ theorem strictHenselizationBaseChangeCone_π_app_comp_fst
 theorem strictHenselizationBaseChangeCone_π_app_comp_snd
     (V : (geometricPointFiber B S hS s).Elements) :
     (strictHenselizationBaseChangeCone B S hS s f).π.app V ≫
-        pullback.snd (B.inclusion.map V.1.obj.hom) f =
+        pullback.snd (B.inclusion.map V.obj.obj.hom) f =
       pullback.snd (strictHenselizationToBase B S hS s) f :=
   pullback.lift_snd _ _ _
 

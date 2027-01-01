@@ -94,7 +94,7 @@ variable {X : Scheme.{u}} (I : X.IdealSheafData) (U : X.affineOpens) (a : I.idea
 
 /-- An affine open of the base, packaged as an object of the small affine Zariski site: the
 index of the charts of the relative `Proj` on the `SheafGradedAlgebra` substrate. -/
-public abbrev chartSite : X.AffineZariskiSite := ⟨U.1, show IsAffineOpen U.1 from U.2⟩
+public abbrev chartSite : X.AffineZariskiSite := ⟨U.val, show IsAffineOpen U.val from U.property⟩
 
 /-- Reading the site object `Stacks.Blowup.chartSite U` back as an affine open returns `U`. -/
 public theorem siteAffineOpen_chartSite : siteAffineOpen (chartSite U) = U := rfl
@@ -104,19 +104,19 @@ of the Rees algebra over `U`: the image of `AlgebraicGeometry.reesDegreeOne` und
 comparison of the two spellings of the Rees algebra's sections. -/
 public def reesSheafDegreeOne :
     ((reesSheafGradedAlgebra I).toGradedAlgebra).ring (chartSite U) :=
-  reesChartGradedInv I (chartSite U) (AlgebraicGeometry.reesDegreeOne I U a).1
+  reesChartGradedInv I (chartSite U) (AlgebraicGeometry.reesDegreeOne I U a).val
 
 /-- The degree-one element of the sheaf substrate is homogeneous of degree one. -/
 public theorem reesSheafDegreeOne_mem :
     reesSheafDegreeOne I U a ∈
       ((reesSheafGradedAlgebra I).toGradedAlgebra).grading (chartSite U) 1 :=
-  Graded.map_mem _ (AlgebraicGeometry.reesDegreeOne I U a).2
+  Graded.map_mem _ (AlgebraicGeometry.reesDegreeOne I U a).property
 
 /-- The graded comparison carries the degree-one element of the sheaf substrate back to
 `AlgebraicGeometry.reesDegreeOne`. -/
 public theorem reesChartGradedHom_reesSheafDegreeOne :
     reesChartGradedHom I (chartSite U) (reesSheafDegreeOne I U a) =
-      (AlgebraicGeometry.reesDegreeOne I U a).1 :=
+      (AlgebraicGeometry.reesDegreeOne I U a).val :=
   reesChartGradedHom_inv_apply I (chartSite U) _
 
 /-! ### The induced map of away-localizations is bijective -/
@@ -126,16 +126,16 @@ criteria of `StacksFrontier/AlgebraicGeometry/HomogeneousAwayMapCriteria/Basic.l
 discharged with the trivial witness, because the comparison has a two-sided inverse. -/
 public theorem bijective_awayMap_reesChartGradedInv :
     Function.Bijective (HomogeneousLocalization.Away.map (reesChartGradedInv I (chartSite U))
-      (AlgebraicGeometry.reesDegreeOne I U a).1) := by
+      (AlgebraicGeometry.reesDegreeOne I U a).val) := by
   constructor
   · refine (Stacks.AlgebraicGeometry.HomogeneousAwayMap.awayMap_injective_iff
-      (reesChartGradedInv I (chartSite U)) (AlgebraicGeometry.reesDegreeOne I U a).2).2 ?_
+      (reesChartGradedInv I (chartSite U)) (AlgebraicGeometry.reesDegreeOne I U a).property).2 ?_
     intro n x _ hx
     obtain rfl : x = 0 := by
       rw [← reesChartGradedHom_inv_apply I (chartSite U) x, hx, map_zero]
     exact ⟨0, mul_zero _⟩
   · refine (Stacks.AlgebraicGeometry.HomogeneousAwayMap.awayMap_surjective_iff
-      (reesChartGradedInv I (chartSite U)) (AlgebraicGeometry.reesDegreeOne I U a).2).2 ?_
+      (reesChartGradedInv I (chartSite U)) (AlgebraicGeometry.reesDegreeOne I U a).property).2 ?_
     intro n b hb
     exact ⟨0, reesChartGradedHom I (chartSite U) b,
       by simpa only [zero_add] using Graded.map_mem (reesChartGradedHom I (chartSite U)) hb,
@@ -156,10 +156,10 @@ public def chartAwayEquiv :
 by the graded comparison. -/
 public theorem chartAwayEquiv_awayMap
     (z : HomogeneousLocalization.Away
-      ((AlgebraicGeometry.reesSituation I).sectionRingGrading U.1)
-      (AlgebraicGeometry.reesDegreeOne I U a).1) :
+      ((AlgebraicGeometry.reesSituation I).sectionRingGrading U.val)
+      (AlgebraicGeometry.reesDegreeOne I U a).val) :
     chartAwayEquiv I U a (HomogeneousLocalization.Away.map
-        (reesChartGradedInv I (chartSite U)) (AlgebraicGeometry.reesDegreeOne I U a).1 z) =
+        (reesChartGradedInv I (chartSite U)) (AlgebraicGeometry.reesDegreeOne I U a).val z) =
       AlgebraicGeometry.reesToAffineBlowupEquiv I U a z :=
   congrArg (AlgebraicGeometry.reesToAffineBlowupEquiv I U a)
     ((RingEquiv.ofBijective _ (bijective_awayMap_reesChartGradedInv I U a)).symm_apply_apply z)
@@ -187,9 +187,9 @@ public theorem chart_eq_specMap_awayι :
       Spec.map (CommRingCat.ofHom
           (AlgebraicGeometry.reesToAffineBlowupEquiv I U a).toRingHom) ≫
         AlgebraicGeometry.Proj.awayι
-            ((AlgebraicGeometry.reesSituation I).sectionRingGrading U.1)
-            (AlgebraicGeometry.reesDegreeOne I U a).1
-            (AlgebraicGeometry.reesDegreeOne I U a).2 Nat.one_pos ≫
+            ((AlgebraicGeometry.reesSituation I).sectionRingGrading U.val)
+            (AlgebraicGeometry.reesDegreeOne I U a).val
+            (AlgebraicGeometry.reesDegreeOne I U a).property Nat.one_pos ≫
           Stacks.RelativeProj.Situation.relativeProjChart
             (AlgebraicGeometry.reesSituation I) U := by
   dsimp only [Stacks.BlowUpChartCover.chart,
@@ -206,11 +206,11 @@ public theorem awayChart_eq_specMap_awayι :
     awayChart I U a =
       Spec.map (CommRingCat.ofHom (HomogeneousLocalization.Away.map
           (reesChartGradedInv I (chartSite U))
-          (AlgebraicGeometry.reesDegreeOne I U a).1)) ≫
+          (AlgebraicGeometry.reesDegreeOne I U a).val)) ≫
         AlgebraicGeometry.Proj.awayι
-            ((AlgebraicGeometry.reesSituation I).sectionRingGrading U.1)
-            (AlgebraicGeometry.reesDegreeOne I U a).1
-            (AlgebraicGeometry.reesDegreeOne I U a).2 Nat.one_pos ≫
+            ((AlgebraicGeometry.reesSituation I).sectionRingGrading U.val)
+            (AlgebraicGeometry.reesDegreeOne I U a).val
+            (AlgebraicGeometry.reesDegreeOne I U a).property Nat.one_pos ≫
           Stacks.RelativeProj.Situation.relativeProjChart
             (AlgebraicGeometry.reesSituation I) U := by
   refine Eq.trans (congrArg (AlgebraicGeometry.Proj.awayι _ (reesSheafDegreeOne I U a)
@@ -220,7 +220,7 @@ public theorem awayChart_eq_specMap_awayι :
   congr 1
   exact AlgebraicGeometry.Proj.awayι_comp_map (reesChartGradedInv I (chartSite U))
     (irrelevant_le_map_reesChartGradedInv I (chartSite U)) Nat.one_pos _
-    (AlgebraicGeometry.reesDegreeOne I U a).2
+    (AlgebraicGeometry.reesDegreeOne I U a).property
 
 /-- **The standard affine blowup chart factors through the degree-one `Proj` chart of the
 relative `Proj` of the Rees algebra on the `SheafGradedAlgebra` substrate.** -/
@@ -229,7 +229,7 @@ public theorem specMap_chartAwayEquiv_awayChart :
       Stacks.BlowUpChartCover.chart I U a := by
   have key : CommRingCat.ofHom (HomogeneousLocalization.Away.map
           (reesChartGradedInv I (chartSite U))
-          (AlgebraicGeometry.reesDegreeOne I U a).1) ≫
+          (AlgebraicGeometry.reesDegreeOne I U a).val) ≫
         CommRingCat.ofHom (chartAwayEquiv I U a).toRingHom =
       CommRingCat.ofHom (AlgebraicGeometry.reesToAffineBlowupEquiv I U a).toRingHom :=
     CommRingCat.hom_ext (RingHom.ext (chartAwayEquiv_awayMap I U a))

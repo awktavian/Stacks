@@ -140,7 +140,7 @@ noncomputable def componentwiseNestedSheavesEquivalence
       (⟨K.I, fun i => (K.obj i).left⟩ : FormalCoproduct.{u} C)) (Type u) ≌
       ((i : K.I) → Sheaf ((J.over X).over (K.obj i)) (Type u)) :=
   (formalCoproductSliceSheavesEquivalence J
-      (⟨K.I, fun i => (K.obj i).left⟩ : FormalCoproduct.{u} C) (Type u)).1.trans
+      (⟨K.I, fun i => (K.obj i).left⟩ : FormalCoproduct.{u} C) (Type u)).val.trans
     (componentIteratedSliceEquivalence J X K)
 
 /-- Under the two identifications, restriction along `C / K ⥤ C / X` is the family of
@@ -168,12 +168,12 @@ noncomputable def componentwisePullbackToNested
   let e := k.iteratedSliceEquiv
   let Ei := iteratedSliceSheafEquivalence J X K i
   have : incl.IsContinuous (J.over (K₀.obj i)) J₀ := incl_isContinuous J K₀ i
-  let hD₀ := (D.2 i).some
+  let hD₀ := (D.property i).some
   let hD₀' := hD₀.trans
     ((incl.sheafPushforwardContinuousCompSheafToPresheafIso (Type u)
       (J.over (K₀.obj i)) J₀).symm)
   let hD := Functor.fullyFaithfulCancelRight
-    (F := D.1.functor ⋙ Pi.eval _ i)
+    (F := D.val.functor ⋙ Pi.eval _ i)
     (G := incl.sheafPushforwardContinuous (Type u) (J.over (K₀.obj i)) J₀)
     (sheafToPresheaf (J.over (K₀.obj i)) (Type u)) hD₀'
   let κ : incl ⋙ F ≅ m := by
@@ -210,16 +210,16 @@ noncomputable def componentwisePullbackToNested
           ((J.over X).over k) (J.over k.left) (J.over X)).trans
         (Functor.sheafPushforwardContinuousIso eκ (Type u)
           ((J.over X).over k) (J.over X))
-  change (G ⋙ D.1.functor ⋙ E.functor ⋙ Pi.eval _ i) ≅
+  change (G ⋙ D.val.functor ⋙ E.functor ⋙ Pi.eval _ i) ≅
     localizationPullback k (J.over X)
   calc
-    _ ≅ (G ⋙ D.1.functor) ⋙ (E.functor ⋙ Pi.eval _ i) :=
+    _ ≅ (G ⋙ D.val.functor) ⋙ (E.functor ⋙ Pi.eval _ i) :=
       Functor.associator _ _ _
-    _ ≅ (G ⋙ D.1.functor) ⋙ (Pi.eval _ i ⋙ Ei.functor) :=
+    _ ≅ (G ⋙ D.val.functor) ⋙ (Pi.eval _ i ⋙ Ei.functor) :=
       Functor.isoWhiskerLeft _ (Iso.refl _)
-    _ ≅ ((G ⋙ D.1.functor) ⋙ Pi.eval _ i) ⋙ Ei.functor :=
+    _ ≅ ((G ⋙ D.val.functor) ⋙ Pi.eval _ i) ⋙ Ei.functor :=
       (Functor.associator _ _ _).symm
-    _ ≅ (G ⋙ (D.1.functor ⋙ Pi.eval _ i)) ⋙ Ei.functor :=
+    _ ≅ (G ⋙ (D.val.functor ⋙ Pi.eval _ i)) ⋙ Ei.functor :=
       Functor.isoWhiskerRight (Functor.associator _ _ _) Ei.functor
     _ ≅ (G ⋙ incl.sheafPushforwardContinuous (Type u) (J.over k.left) J₀) ⋙
         Ei.functor :=

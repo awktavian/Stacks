@@ -156,7 +156,7 @@ theorem exists_isZero_rightDerivedPlus :
     ∃ I : Finset ℤ, ∀ (M : Y.Modules) [M.IsQuasicoherent] (q : ℤ), q ∉ I →
       IsZero (((sectionsOverBase g).rightDerivedPlus q).obj M) := by
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover
-    (fun U : Y.affineOpens => ((U : Y.Opens) : Set Y)) (fun U => (U : Y.Opens).2)
+    (fun U : Y.affineOpens => ((U : Y.Opens) : Set Y)) (fun U => (U : Y.Opens).is_open')
     (fun x _ => by
       obtain ⟨U, hU⟩ := TopologicalSpace.Opens.mem_iSup.mp
         (show x ∈ ⨆ U : Y.affineOpens, (U : Y.Opens) by
@@ -164,7 +164,7 @@ theorem exists_isZero_rightDerivedPlus :
           trivial)
       exact Set.mem_iUnion.mpr ⟨U, hU⟩)
   let U : Fin t.card → Y.Opens := fun i ↦ ((t.equivFin.symm i : t) : Y.affineOpens)
-  have hU : ∀ i, IsAffineOpen (U i) := fun i ↦ ((t.equivFin.symm i : t) : Y.affineOpens).2
+  have hU : ∀ i, IsAffineOpen (U i) := fun i ↦ ((t.equivFin.symm i : t) : Y.affineOpens).property
   have hcov : ⨆ i, U i = ⊤ := by
     refine top_unique fun x _ ↦ ?_
     obtain ⟨V, hVt, hxV⟩ := Set.mem_iUnion₂.mp (ht (Set.mem_univ x))

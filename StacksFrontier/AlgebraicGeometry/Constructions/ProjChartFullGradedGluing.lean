@@ -325,13 +325,13 @@ def coveringCover : ψ.coveringOpen.toScheme.OpenCover :=
 theorem pullback_chartToProj_eq (p q : (k : ℕ) × 𝒜 (k + 1)) :
     Limits.pullback.fst (T.homOfLE (ψ.nonvanishingOpenAt_le_coveringOpen p.1 p.2))
             (T.homOfLE (ψ.nonvanishingOpenAt_le_coveringOpen q.1 q.2))
-          ≫ ψ.chartToProj p.2.2 (le_refl (ψ.nonvanishingOpenAt (p.1 + 1) p.2))
+          ≫ ψ.chartToProj p.2.property (le_refl (ψ.nonvanishingOpenAt (p.1 + 1) p.2))
               (Nat.succ_pos p.1)
       = Limits.pullback.snd (T.homOfLE (ψ.nonvanishingOpenAt_le_coveringOpen p.1 p.2))
             (T.homOfLE (ψ.nonvanishingOpenAt_le_coveringOpen q.1 q.2))
-          ≫ ψ.chartToProj q.2.2 (le_refl (ψ.nonvanishingOpenAt (q.1 + 1) q.2))
+          ≫ ψ.chartToProj q.2.property (le_refl (ψ.nonvanishingOpenAt (q.1 + 1) q.2))
               (Nat.succ_pos q.1) := by
-  refine ψ.comp_chartToProj_eq p.2.2 q.2.2
+  refine ψ.comp_chartToProj_eq p.2.property q.2.property
     (le_refl (ψ.nonvanishingOpenAt (p.1 + 1) p.2))
     (le_refl (ψ.nonvanishingOpenAt (q.1 + 1) q.2)) (Nat.succ_pos p.1)
     (Nat.succ_pos q.1) (by omega) _ _ ?_
@@ -345,14 +345,14 @@ the cover of `U(ψ)` it is the chart of `f`, that is `Spec` of the dehomogenisat
 `A_{(f)} ⟶ Γ(T_{ψ(f)}, 𝒪_T)`, `a / f ^ n ↦ ψ(a) / ψ(f ^ n)`. -/
 def glued : ψ.coveringOpen.toScheme ⟶ Proj 𝒜 :=
   ψ.coveringCover.glueMorphisms
-    (fun p => ψ.chartToProj p.2.2 (le_refl (ψ.nonvanishingOpenAt (p.1 + 1) p.2))
+    (fun p => ψ.chartToProj p.2.property (le_refl (ψ.nonvanishingOpenAt (p.1 + 1) p.2))
       (Nat.succ_pos p.1))
     fun p q => ψ.pullback_chartToProj_eq p q
 
 /-- **`r_{L, ψ}` restricts on each member of the cover to the chart there.** -/
 theorem homOfLE_glued (p : (k : ℕ) × 𝒜 (k + 1)) :
     T.homOfLE (ψ.nonvanishingOpenAt_le_coveringOpen p.1 p.2) ≫ ψ.glued
-      = ψ.chartToProj p.2.2 (le_refl (ψ.nonvanishingOpenAt (p.1 + 1) p.2))
+      = ψ.chartToProj p.2.property (le_refl (ψ.nonvanishingOpenAt (p.1 + 1) p.2))
           (Nat.succ_pos p.1) :=
   Scheme.Cover.ι_glueMorphisms ψ.coveringCover _ _ p
 
@@ -447,7 +447,7 @@ theorem homOfLE_preimage_basicOpen_glued (he : 0 < e) (p : (k : ℕ) × 𝒜 (k 
           nonvanishingOpen T (natTensorPow L e) (ψ.toFun e ⟨f, hf⟩)) := by
   rw [← Scheme.Hom.comp_preimage, ← Scheme.Hom.comp_preimage,
     ψ.homOfLE_glued p, Scheme.homOfLE_ι,
-    ψ.chartToProj_preimage_basicOpen_eq_inf p.2.2
+    ψ.chartToProj_preimage_basicOpen_eq_inf p.2.property
       (le_refl (ψ.nonvanishingOpenAt (p.1 + 1) p.2)) (Nat.succ_pos p.1) hf he,
     Scheme.Hom.preimage_inf, Scheme.Opens.ι_preimage_self, inf_top_eq]
 
@@ -496,8 +496,8 @@ theorem eq_glued_of_homOfLE_eq {Φ : ψ.coveringOpen.toScheme ⟶ Proj 𝒜}
             (le_refl (nonvanishingOpen T (natTensorPow L e) (ψ.toFun e ⟨f, hf⟩))) he) :
     Φ = ψ.glued :=
   ψ.hom_ext_of_homOfLE_eq fun e g =>
-    (h (e + 1) (g : A) g.2 (Nat.succ_pos e)).trans
-      (ψ.homOfLE_glued_of_pos g.2 (Nat.succ_pos e)).symm
+    (h (e + 1) (g : A) g.property (Nat.succ_pos e)).trans
+      (ψ.homOfLE_glued_of_pos g.property (Nat.succ_pos e)).symm
 
 /-- **The uniqueness of `r_{L, ψ}` in the spelling of the source's argument.** A morphism
 `Φ : U(ψ) ⟶ Proj 𝒜` whose preimages of the standard opens are the `T_{ψ(f)}` — clause (1) — and
@@ -510,17 +510,17 @@ theorem eq_glued_of_appLE_eq {Φ : ψ.coveringOpen.toScheme ⟶ Proj 𝒜}
     (happ : ∀ (e : ℕ) (f : 𝒜 (e + 1)) (n : ℕ) (x : A) (hx : x ∈ 𝒜 (n • (e + 1))),
       Φ.appLE (AlgebraicGeometry.Proj.basicOpen 𝒜 (f : A))
           (ψ.coveringOpen.ι ⁻¹ᵁ ψ.nonvanishingOpenAt (e + 1) f) (hpre e f).ge
-          (AlgebraicGeometry.Proj.awayToSection 𝒜 (f : A) (Away.mk 𝒜 f.2 n x hx))
+          (AlgebraicGeometry.Proj.awayToSection 𝒜 (f : A) (Away.mk 𝒜 f.property n x hx))
         = ψ.glued.appLE (AlgebraicGeometry.Proj.basicOpen 𝒜 (f : A))
             (ψ.coveringOpen.ι ⁻¹ᵁ ψ.nonvanishingOpenAt (e + 1) f)
-            (ψ.preimage_basicOpen_glued f.2 (Nat.succ_pos e)).ge
-          (AlgebraicGeometry.Proj.awayToSection 𝒜 (f : A) (Away.mk 𝒜 f.2 n x hx))) :
+            (ψ.preimage_basicOpen_glued f.property (Nat.succ_pos e)).ge
+          (AlgebraicGeometry.Proj.awayToSection 𝒜 (f : A) (Away.mk 𝒜 f.property n x hx))) :
     Φ = ψ.glued :=
   eq_of_appLE_eq_on_away 𝒜 (a := fun p : (e : ℕ) × 𝒜 (e + 1) => (p.2 : A))
-    (d := fun p => p.1 + 1) (fun p => p.2.2) (fun p => Nat.succ_pos p.1)
+    (d := fun p => p.1 + 1) (fun p => p.2.property) (fun p => Nat.succ_pos p.1)
     (W := fun p => ψ.coveringOpen.ι ⁻¹ᵁ ψ.nonvanishingOpenAt (p.1 + 1) p.2)
     (fun p => hpre p.1 p.2)
-    (fun p => ψ.preimage_basicOpen_glued p.2.2 (Nat.succ_pos p.1))
+    (fun p => ψ.preimage_basicOpen_glued p.2.property (Nat.succ_pos p.1))
     ψ.iSup_preimage_nonvanishingOpenAt_eq_top
     fun p n x hx => happ p.1 p.2 n x hx
 

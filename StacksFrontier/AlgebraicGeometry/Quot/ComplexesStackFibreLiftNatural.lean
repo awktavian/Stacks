@@ -25,9 +25,11 @@ Nothing here is registered.
 * [Stacks Project, Tag 0DLL](https://stacks.math.columbia.edu/tag/0DLL)
 -/
 
-@[expose] public noncomputable section
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Deformation.Artin Deformation.ComplexLift
   Stacks.TensorByBaseModule
@@ -100,19 +102,22 @@ variable (T : SchemesOver D.Y) (b : x₀.T ⟶ T) (t : T ⟶ x₀.T)
 def fibreDataModuleEquivalence :
     SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
         (coefficientRing (fieldPointCoefficientMap D iΛ x₀ hx₀ hk) V)) ≌
-      Modules.{u, u} B S hS (D.space T).1 (D.space T).2 := by
+      Modules.{u, u} B S hS (D.space T).obj (D.space T).property := by
   let e := D.testSchemeModuleEquivalence hbt hb
       (fieldPoint_left_eq_algebraOver D iΛ x₀ hx₀ hk) hT hβ
   change SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf (fibreLiftRing (D := D)
     (iΛ := iΛ) (x₀ := x₀) (hx₀ := hx₀) (hk := hk) V)) ≌ _
-  change _ ≌ SheafOfModules.{u} (smallEtaleRingSheaf B S hS (D.space T).1 (D.space T).2)
+  change _ ≌ SheafOfModules.{u} (smallEtaleRingSheaf B S hS (D.space T).obj (D.space T).property)
   exact e
 
 /-- The module equivalence of a section with a retraction is additive. -/
-instance fibreDataModuleEquivalence_functor_additive :
+theorem fibreDataModuleEquivalence_functor_additive :
     (fibreDataModuleEquivalence (hx₀ := hx₀) T b t hbt hb hT hβ).functor.Additive :=
   D.testSchemeModuleEquivalence_functor_additive hbt hb
     (fieldPoint_left_eq_algebraOver D iΛ x₀ hx₀ hk) hT hβ
+
+attribute [local instance]
+  AlgebraicGeometry.Space.ComplexesSituation.fibreDataModuleEquivalence_functor_additive
 
 variable [hDer : HasDerivedCategory.{d} (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
     (coefficientRing (fieldPointCoefficientMap D iΛ x₀ hx₀ hk) V)))]
@@ -125,7 +130,7 @@ def fibreDataDerivedEquivalence :
         (coefficientRing (fieldPointCoefficientMap D iΛ x₀ hx₀ hk) V))) ≌
       derivedModules B S hS (D.space T) :=
   letI := HasDerivedCategory.standard
-    (Modules.{u, u} B S hS (D.space T).1 (D.space T).2)
+    (Modules.{u, u} B S hS (D.space T).obj (D.space T).property)
   @Stacks.DerivedQCoh.Equivalence.mapDerivedCategory _ _ _ _ _ _ _ _
     (fibreDataModuleEquivalence T b t hbt hb hT hβ)
     (fibreDataModuleEquivalence_functor_additive T b t hbt hb hT hβ)
@@ -153,6 +158,9 @@ def fibreDataDerivedPullbackIso
     (fibreDataDerivedExtensionOfScalars T b t hbt hb hT hβ)
 
 end Data
+
+attribute [local instance]
+  AlgebraicGeometry.Space.ComplexesSituation.fibreDataModuleEquivalence_functor_additive
 
 section Lift
 
@@ -207,7 +215,7 @@ variable [hDer : HasDerivedCategory.{d} (SheafOfModules.{u} (Stacks.SheafOfModul
 theorem fibreLiftDerivedLift_eq (y : FibreLift D iΛ x₀ hx₀ hk ((fgSiteModule B hk).obj V))
     (hK : DerivedCategory.TStructure.t.minus x₀.E) :
     fibreLiftDerivedLift y hK = fibreDataDerivedLift (x₀ := x₀) (hx₀ := hx₀) (hDer := hDer)
-      y.1.right.x y.1.hom.a
+      y.val.right.x y.val.hom.a
       (fibreLiftRetraction y) (fibreLiftSection_comp_retraction y)
       (isSquareZeroClosedImmersion_fibreLiftSection y) (fibreLiftScheme_left_eq y)
       (fibreLiftSection_conj y) hK :=
@@ -388,39 +396,39 @@ theorem fibreDataDerivedLift_isomorphic {A A' : ComplexesObject D} (m : x₀ ⟶
 /-- The retraction of the source of a morphism of lifts of `w₀` factors through its base map and
 the retraction of the target. -/
 theorem fibreLiftRetraction_eq_comp {M : SiteModule k B} {y y' : FibreLift D iΛ x₀ hx₀ hk M}
-    (φ : y.1 ⟶ y'.1) :
+    (φ : y.val ⟶ y'.val) :
     fibreLiftRetraction y = φ.right.a.base ≫ fibreLiftRetraction y' := by
-  have hw : φ.right.a.base ≫ y'.1.right.iso.hom.down =
-      y.1.right.iso.hom.down ≫
+  have hw : φ.right.a.base ≫ y'.val.right.iso.hom.down =
+      y.val.right.iso.hom.down ≫
         ((schemePointToBase D.Y x₀.T.left x₀.T.hom).map φ.right.b).down :=
     congrArg ULift.down φ.right.w
   have hb : ((schemePointToBase D.Y x₀.T.left x₀.T.hom).map φ.right.b).down ≫
-      CostructuredArrow.homMk (overMapHom x₀.T.left y'.1.right.y) rfl =
-        CostructuredArrow.homMk (overMapHom x₀.T.left y.1.right.y) rfl := by
+      CostructuredArrow.homMk (overMapHom x₀.T.left y'.val.right.y) rfl =
+        CostructuredArrow.homMk (overMapHom x₀.T.left y.val.right.y) rfl := by
     exact CostructuredArrow.hom_ext _ _ (Over.OverMorphism.ext (Over.w φ.right.b))
   unfold fibreLiftRetraction
-  exact ((congrArg (y.1.right.iso.hom.down ≫ ·) hb.symm).trans
+  exact ((congrArg (y.val.right.iso.hom.down ≫ ·) hb.symm).trans
     (Category.assoc _ _ _).symm).trans
-    ((congrArg (· ≫ CostructuredArrow.homMk (overMapHom x₀.T.left y'.1.right.y) rfl)
+    ((congrArg (· ≫ CostructuredArrow.homMk (overMapHom x₀.T.left y'.val.right.y) rfl)
       hw.symm).trans (Category.assoc _ _ _))
 
 /-- The base map of a morphism of lifts of `w₀` in the fibre over `k[M]` is an identity of test
 schemes, up to the equality of their underlying objects of the site. -/
 theorem fibreLift_hom_base_left {M : SiteModule k B} {y y' : FibreLift D iΛ x₀ hx₀ hk M}
     (φ : y ⟶ y') :
-    φ.1.right.a.base.left = eqToHom ((fibreLiftScheme_left_eq y).trans
+    φ.val.right.a.base.left = eqToHom ((fibreLiftScheme_left_eq y).trans
       (fibreLiftScheme_left_eq y').symm) := by
-  have h2 := φ.2
+  have h2 := φ.property
   have e1 := congrArg CommaMorphism.right (IsHomLift.fac' (Under.post
     (TwoFibreProductOver.structureFunctor (complexesFunctor D) (Over.map x₀.T.left.hom)
       (baseProj D.Y) (complexesToBaseObjects D) (schemePointToBase D.Y x₀.T.left x₀.T.hom)))
     (𝟙 (Under.mk (eqToHom (fibreBasePoint_eq_algebraOver D iΛ x₀ hx₀ hk) ≫
-      squareZeroArrow k B S hS (Spec.map (CommRingCat.ofHom (algebraMap Λ k)) ≫ iΛ) hk M))) φ.1)
+      squareZeroArrow k B S hS (Spec.map (CommRingCat.ofHom (algebraMap Λ k)) ≫ iΛ) hk M))) φ.val)
   simp only [Under.post_map, Under.eqToHom_right, TwoFibreProductOver.structureFunctor_map,
     Category.id_comp, eqToHom_trans] at e1
-  have h3 := φ.1.right.ha
-  have e4 := IsHomLift.fac' (complexesFunctor D) φ.1.right.hbase φ.1.right.a
-  show (complexesFunctor D).map φ.1.right.a = _
+  have h3 := φ.val.right.ha
+  have e4 := IsHomLift.fac' (complexesFunctor D) φ.val.right.hbase φ.val.right.a
+  change (complexesFunctor D).map φ.val.right.a = _
   exact e4.trans (eqToHom_comp_comp_eqToHom_of_eq _ _ _ _ _ e1)
 
 /-- **Stacks 0DLL, `c3 (a)`: naturality of the lift of `E₀` along morphisms of lifts of `w₀`.**
@@ -433,10 +441,10 @@ theorem fibreLiftDerivedLift_isomorphic
       (fibreLiftDerivedLift (hDer := hDer) y' hK) := by
   rw [fibreLiftDerivedLift_eq, fibreLiftDerivedLift_eq]
   exact fibreDataDerivedLift_isomorphic (x₀ := x₀) (hx₀ := hx₀) (hDer := hDer)
-    y.1.hom.a φ.1.right.a y'.1.hom.a
+    y.val.hom.a φ.val.right.a y'.val.hom.a
     ((TwoFibreProductOver.comp_a _ _).symm.trans
-      (congrArg TwoFibreProductOver.Hom.a (Under.w φ.1)))
-    (fibreLiftRetraction_eq_comp φ.1) _ (fibreLift_hom_base_left φ) _ _ _ _ _ _ _ _ hK
+      (congrArg TwoFibreProductOver.Hom.a (Under.w φ.val)))
+    (fibreLiftRetraction_eq_comp φ.val) _ (fibreLift_hom_base_left φ) _ _ _ _ _ _ _ _ hK
 
 /-- **The class of lifts of `E₀⟦m⟧` of a class of lifts of `w₀` is computed on any
 representative**: `AlgebraicGeometry.Space.ComplexesSituation.fibreLiftClass` of the class of `y`

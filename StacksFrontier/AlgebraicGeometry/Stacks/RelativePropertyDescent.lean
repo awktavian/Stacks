@@ -9,6 +9,7 @@ public import StacksFrontier.AlgebraicGeometry.Stacks.RelativePropertyComp
 public import StacksFrontier.AlgebraicGeometry.Topologies.Fppf.Precoverage
 public import StacksFrontier.CategoryTheory.FiberedInGroupoids.Representability.SlicePointIso
 public import StacksFrontier.CategoryTheory.TwoFibreProductOverRestrict
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Descent of a relative property along a locally essentially surjective 1-morphism (Stacks 045D)
@@ -132,7 +133,7 @@ theorem relativeProperty_of_baseChange
     (hg : ∀ (U : BigFppfOver B S hS) (y : 𝒴.val.p.Fiber U),
       ∃ R ∈ BigFppfOver.topology B S hS U,
         ∀ ⦃V : BigFppfOver B S hS⦄ ⦃k : V ⟶ U⦄, R.arrows k →
-          ∃ z : 𝒵.val.obj, ∃ φ : (CatFiberedInGroupoids.homFunctor g).obj z ⟶ y.1,
+          ∃ z : 𝒵.val.obj, ∃ φ : (CatFiberedInGroupoids.homFunctor g).obj z ⟶ y.val,
             𝒴.val.p.IsHomLift k φ)
     (hP : RelativeProperty B S hS P D.fst) :
     RelativeProperty B S hS P f := by
@@ -163,9 +164,10 @@ theorem relativeProperty_of_baseChange
     (P := P) (K := Space.Topology.fppf.precoverage.{u, u} B S hS) hcov).2 ?_
   intro T q hpb hq
   obtain ⟨x⟩ := hq
-  have hFx : IsAlgebraicSpace B (W (ι x)).1 (W (ι x)).2
+  have hFx : IsAlgebraicSpace B (W (ι x)).obj (W (ι x)).property
       ((relocalizeRestrict (m (ι x))).obj F) :=
-    isAlgebraicSpace_relocalizeRestrict B (W (ι x)).1 U.left.1 (W (ι x)).2 U.left.2
+    isAlgebraicSpace_relocalizeRestrict B (W (ι x)).obj U.left.obj (W
+        (ι x)).property U.left.property
       (m (ι x)) F hF
   have hΛF := Space.isAlgebraicSpace_relocalizePresheaf B S hS U F hF
   have hΛFx := Space.isAlgebraicSpace_relocalizePresheaf B S hS (V' x)
@@ -277,7 +279,7 @@ theorem hasRelativeProperty_of_baseChange
     (hg : ∀ (U : BigFppfOver B S hS) (y : 𝒴.val.p.Fiber U),
       ∃ R ∈ BigFppfOver.topology B S hS U,
         ∀ ⦃V : BigFppfOver B S hS⦄ ⦃k : V ⟶ U⦄, R.arrows k →
-          ∃ z : 𝒵.val.obj, ∃ φ : (CatFiberedInGroupoids.homFunctor g).obj z ⟶ y.1,
+          ∃ z : 𝒵.val.obj, ∃ φ : (CatFiberedInGroupoids.homFunctor g).obj z ⟶ y.val,
             𝒴.val.p.IsHomLift k φ)
     (hP : HasRelativeProperty B S hS P D.fst
       (isRepresentableByAlgebraicSpaces_baseChange.{u, v, w} B S hS 𝒳 𝒴 𝒵 f g D hD hf)) :

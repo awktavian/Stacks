@@ -71,42 +71,42 @@ theorem isFinitelyPresentedRelative_comp {X Y S : Scheme.{u}}
     (hM : IsFinitelyPresentedRelative f M) :
     IsFinitelyPresentedRelative (f ≫ g) M := by
   classical
-  refine ⟨S.affineOpens, fun V : S.affineOpens => V.1, iSup_affineOpens_eq_top S,
-    fun V => V.2, fun V => ?_⟩
-  let I := {p : Y.affineOpens × X.affineOpens // p.1.1 ≤ g ⁻¹ᵁ V.1 ∧ p.2.1 ≤ f ⁻¹ᵁ p.1.1}
-  let U : I → X.Opens := fun i => i.1.2.1
-  have hcover : (⨆ i, U i) = (f ≫ g) ⁻¹ᵁ V.1 := by
+  refine ⟨S.affineOpens, fun V : S.affineOpens => V.val, iSup_affineOpens_eq_top S,
+    fun V => V.property, fun V => ?_⟩
+  let I := {p : Y.affineOpens × X.affineOpens // p.1.val ≤ g ⁻¹ᵁ V.val ∧ p.2.val ≤ f ⁻¹ᵁ p.1.val}
+  let U : I → X.Opens := fun i => i.val.2.val
+  have hcover : (⨆ i, U i) = (f ≫ g) ⁻¹ᵁ V.val := by
     apply le_antisymm
     · rw [Scheme.Hom.comp_preimage]
-      exact iSup_le fun i => i.2.2.trans (f.preimage_mono i.2.1)
+      exact iSup_le fun i => i.property.2.trans (f.preimage_mono i.property.1)
     · intro x hx
       rw [Scheme.Hom.comp_preimage] at hx
       obtain ⟨_, ⟨W : Y.Opens, hW, rfl⟩, hyW, hWV⟩ :=
-        Y.isBasis_affineOpens.exists_subset_of_mem_open hx (g ⁻¹ᵁ V.1).2
+        Y.isBasis_affineOpens.exists_subset_of_mem_open hx (g ⁻¹ᵁ V.val).is_open'
       obtain ⟨_, ⟨U₀ : X.Opens, hU₀, rfl⟩, hxU, hUW⟩ :=
-        X.isBasis_affineOpens.exists_subset_of_mem_open hyW (f ⁻¹ᵁ W).2
+        X.isBasis_affineOpens.exists_subset_of_mem_open hyW (f ⁻¹ᵁ W).is_open'
       exact (le_iSup U (⟨(⟨W, hW⟩, ⟨U₀, hU₀⟩), hWV, hUW⟩ : I)) hxU
-  refine ⟨I, U, hcover, fun i => i.1.2.2, fun i => ?_⟩
-  let W : Y.affineOpens := i.1.1
-  let U₀ : X.affineOpens := i.1.2
-  have hWV : W.1 ≤ g ⁻¹ᵁ V.1 := i.2.1
-  have hUW : U₀.1 ≤ f ⁻¹ᵁ W.1 := i.2.2
-  have hUV : U₀.1 ≤ (f ≫ g) ⁻¹ᵁ V.1 := by
+  refine ⟨I, U, hcover, fun i => i.val.2.property, fun i => ?_⟩
+  let W : Y.affineOpens := i.val.1
+  let U₀ : X.affineOpens := i.val.2
+  have hWV : W.val ≤ g ⁻¹ᵁ V.val := i.property.1
+  have hUW : U₀.val ≤ f ⁻¹ᵁ W.val := i.property.2
+  have hUV : U₀.val ≤ (f ≫ g) ⁻¹ᵁ V.val := by
     rw [Scheme.Hom.comp_preimage]
     exact hUW.trans (f.preimage_mono hWV)
-  let : Algebra Γ(S, V.1) Γ(Y, W.1) := (g.appLE V.1 W.1 hWV).hom.toAlgebra
-  let : Algebra Γ(Y, W.1) Γ(X, U₀.1) := (f.appLE W.1 U₀.1 hUW).hom.toAlgebra
-  let : Algebra Γ(S, V.1) Γ(X, U₀.1) := ((f ≫ g).appLE V.1 U₀.1 hUV).hom.toAlgebra
-  have : IsScalarTower Γ(S, V.1) Γ(Y, W.1) Γ(X, U₀.1) :=
+  let : Algebra Γ(S, V.val) Γ(Y, W.val) := (g.appLE V.val W.val hWV).hom.toAlgebra
+  let : Algebra Γ(Y, W.val) Γ(X, U₀.val) := (f.appLE W.val U₀.val hUW).hom.toAlgebra
+  let : Algebra Γ(S, V.val) Γ(X, U₀.val) := ((f ≫ g).appLE V.val U₀.val hUV).hom.toAlgebra
+  have : IsScalarTower Γ(S, V.val) Γ(Y, W.val) Γ(X, U₀.val) :=
     .of_algebraMap_eq' (by simp only [RingHom.algebraMap_toAlgebra,
       ← CommRingCat.hom_comp, Scheme.Hom.appLE_comp_appLE])
-  let : Module Γ(Y, W.1) Γ(M, U₀.1) :=
-    Module.compHom Γ(M, U₀.1) (algebraMap Γ(Y, W.1) Γ(X, U₀.1))
-  have : IsScalarTower Γ(Y, W.1) Γ(X, U₀.1) Γ(M, U₀.1) := IsScalarTower.of_compHom _ _ _
-  have : Algebra.FinitePresentation Γ(S, V.1) Γ(Y, W.1) :=
-    g.finitePresentation_appLE V.2 W.2 hWV
+  let : Module Γ(Y, W.val) Γ(M, U₀.val) :=
+    Module.compHom Γ(M, U₀.val) (algebraMap Γ(Y, W.val) Γ(X, U₀.val))
+  have : IsScalarTower Γ(Y, W.val) Γ(X, U₀.val) Γ(M, U₀.val) := IsScalarTower.of_compHom _ _ _
+  have : Algebra.FinitePresentation Γ(S, V.val) Γ(Y, W.val) :=
+    g.finitePresentation_appLE V.property W.property hWV
   exact Module.finitePresentationRel_comp
-    ((isFinitelyPresentedRelative_iff_affine f M).mp hM U₀.1 U₀.2 W.1 W.2 hUW)
+    ((isFinitelyPresentedRelative_iff_affine f M).mp hM U₀.val U₀.property W.val W.property hUW)
 
 private theorem epi_app_of_isAffineOpen {X : Scheme.{u}} {M N : X.Modules}
     [M.IsQuasicoherent] [N.IsQuasicoherent] (φ : M ⟶ N) [Epi φ]
@@ -159,7 +159,7 @@ private theorem shortExact_sections_exact
     epi_app_of_isAffineOpen s.sequence.g U hU, ?_⟩
   · have : Mono (F.map s.sequence.f) := inferInstance
     exact (ModuleCat.mono_iff_injective _).mp inferInstance
-  · show LinearMap.range ((s.sequence.map F).f).hom =
+  · change LinearMap.range ((s.sequence.map F).f).hom =
       LinearMap.ker ((s.sequence.map F).g).hom
     simpa [F, Scheme.Modules.toPresheafOfModules] using hExactF.moduleCat_range_eq_ker
 
@@ -229,7 +229,7 @@ private theorem sectionProdMap_inv {X : Scheme.{u}} (M N : X.Modules) (U : X.Ope
 private theorem sectionProd_inv_map {X : Scheme.{u}} (M N : X.Modules) (U : X.Opens)
     (x : (Γ(M, U) : Type _) × Γ(N, U)) : sectionProdMap M N U (sectionProdInv M N U x) = x := by
   apply Prod.ext
-  · show (Limits.biprod.fst : M ⊞ N ⟶ M).app U
+  · change (Limits.biprod.fst : M ⊞ N ⟶ M).app U
       ((Limits.biprod.inl : M ⟶ M ⊞ N).app U x.1 +
        (Limits.biprod.inr : N ⟶ M ⊞ N).app U x.2) = x.1
     rw [map_add]
@@ -243,7 +243,7 @@ private theorem sectionProd_inv_map {X : Scheme.{u}} (M N : X.Modules) (U : X.Op
         (Limits.biprod.inr_fst (X := M) (Y := N))
     rw [h₁, h₂]
     simp
-  · show (Limits.biprod.snd : M ⊞ N ⟶ N).app U
+  · change (Limits.biprod.snd : M ⊞ N ⟶ N).app U
       ((Limits.biprod.inl : M ⟶ M ⊞ N).app U x.1 +
        (Limits.biprod.inr : N ⟶ M ⊞ N).app U x.2) = x.2
     rw [map_add]

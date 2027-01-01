@@ -290,8 +290,7 @@ namespace AlgebraicGeometry.Scheme.Hom.DiagonalOpen
 open Stacks.AffineAlgebraEquivalence Stacks.RelativeSpec.AlgebraSheaf
 
 attribute [local implicit_reducible] StacksDraft.KFlat.modulePullback structureSheafRing
-  Stacks.SheafOfModules.Tensor.ringSheaf CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf TopCat.Presheaf.IsSheaf TopCat.Sheaf
+  Stacks.SheafOfModules.Tensor.ringSheaf
 
 section
 
@@ -306,8 +305,8 @@ local instance sectionsCommRing' (U : (X.Opens)ᵒᵖ) :
 sheafification unit to `a * b`. -/
 theorem algebraSheaf_mul_unit_tmul (U : (X.Opens)ᵒᵖ) (a b : (moduleOfAlgebra A).val.obj U) :
     PresheafOfModules.Hom.app (mul A).val U
-      (PresheafOfModules.Hom.app ((PresheafOfModules.sheafificationAdjunction
-        (𝟙 X.ringCatSheaf.obj)).unit.app
+      (PresheafOfModules.Hom.app
+        ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction X.sheaf).unit.app
         (PresheafOfModules.tensorObj (moduleOfAlgebra A).val (moduleOfAlgebra A).val)) U
         (a ⊗ₜ b)) = a * b := by
   have h2 := (PresheafOfModules.hom_congr_apply' (sheafificationHomEquiv_mul A) U (a ⊗ₜ b)).trans
@@ -344,7 +343,7 @@ theorem preimage_comp_le_of_comm (U : W.Opens) : (Δ' ≫ g) ⁻¹ᵁ U ≤ j �
 theorem pushforwardModulePullMap_app (U : W.Opens) (x) :
     (pushforwardModulePullMap g j w).app U x = (j.appLE (Δ ⁻¹ᵁ U) ((Δ' ≫ g) ⁻¹ᵁ U)
         (preimage_comp_le_of_comm g j w U)) x := by
-  show ((pushforwardAlgebraPullMap g j w).right.hom.app (op U)) x = _
+  change ((pushforwardAlgebraPullMap g j w).right.hom.app (op U)) x = _
   rw [pushforwardAlgebraPullMap, pushforwardAlgebraMapAux_app Δ j _ w.symm U
       (preimage_comp_le_of_comm g j w U)]
   rfl
@@ -381,7 +380,7 @@ include w in
 /-- For a commutative square `Δ' ≫ g = j ≫ Δ`, `Δ'⁻¹(V) ≤ j⁻¹(Δ⁻¹(g(V)))`. -/
 theorem preimage_le_preimage_image_of_comm (V : W'.Opens) : Δ' ⁻¹ᵁ V ≤ j ⁻¹ᵁ Δ ⁻¹ᵁ (g ''ᵁ V) := by
   intro x hx
-  show Δ.base (j.base x) ∈ g ''ᵁ V
+  change Δ.base (j.base x) ∈ g ''ᵁ V
   rw [← Scheme.Hom.comp_apply, ← w, Scheme.Hom.comp_apply]
   exact ⟨_, hx, rfl⟩
 
@@ -465,7 +464,7 @@ theorem pullPushforwardModuleHom_mul :
   refine Eq.trans ?_ ((Adjunction.homEquiv_naturality_left _ (mul (pushforwardAlgebra Δ))
     (pullPushforwardModuleHom g j w)).trans (congrArg (fun φ => mul (pushforwardAlgebra Δ) ≫ φ)
         hψ)).symm
-  refine PresheafOfModules.sheafification_hom_ext
+  refine Stacks.SheafOfModules.Tensor.sheafification_hom_ext
     (PresheafOfModules.tensorObj_hom_ext fun U x y ↦ ?_)
   have h1 := Stacks.RingedSpace.comparisonTranspose_unit_tmul g.toLRSHom.toShHom
     (moduleOfAlgebra (pushforwardAlgebra Δ)) (moduleOfAlgebra (pushforwardAlgebra Δ)) U x y
@@ -496,9 +495,8 @@ theorem pullPushforwardModuleHom_mul :
     ((congrArg (PresheafOfModules.Hom.app (mul (pushforwardAlgebra Δ')).val
       (op (g ⁻¹ᵁ U.unop))) h2).trans
     ((congrArg (fun t => PresheafOfModules.Hom.app (mul (pushforwardAlgebra Δ')).val
-      (op (g ⁻¹ᵁ U.unop)) (PresheafOfModules.Hom.app ((PresheafOfModules.sheafificationAdjunction
-        (R := Stacks.SheafOfModules.Tensor.ringSheaf W'.toRingedSpace.sheaf)
-        (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf W'.toRingedSpace.sheaf).obj)).unit.app
+      (op (g ⁻¹ᵁ U.unop)) (PresheafOfModules.Hom.app
+        ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction W'.toRingedSpace.sheaf).unit.app
         (PresheafOfModules.tensorObj (O := W'.toRingedSpace.sheaf.obj)
           (moduleOfAlgebra (pushforwardAlgebra Δ')).val
           (moduleOfAlgebra (pushforwardAlgebra Δ')).val)) (op (g ⁻¹ᵁ U.unop)) t))
@@ -619,9 +617,11 @@ def diagonalPullComparison : (pull g).obj D.diagonalObject ⟶ (DerivedCategory.
     (single D.diagonalAlgebra)
 
 /-- Along an open immersion the derived pullback of `Δ_*𝒪_X` is its degreewise pullback. -/
-instance isIso_diagonalPullComparison : IsIso (diagonalPullComparison D D' g) :=
+theorem isIso_diagonalPullComparison : IsIso (diagonalPullComparison D D' g) :=
   Stacks.Cohomology.BaseChangeCover.isIso_derivedPullbackNatTrans_app_of_isOpenImmersion
     g.toLRSHom.toShHom (single D.diagonalAlgebra)
+
+attribute [local instance] AlgebraicGeometry.Scheme.Hom.DiagonalOpen.isIso_diagonalPullComparison
 
 /-- `g^*(Δ_*𝒪_X) ⟶ Δ'_*𝒪_{X'}` in `D(𝒪_{W'})`. -/
 def diagonalPullSingleMap : (DerivedCategory.Q.obj (diagonalPullSingle D D' g) : Std D'.W) ⟶
@@ -629,8 +629,10 @@ def diagonalPullSingleMap : (DerivedCategory.Q.obj (diagonalPullSingle D D' g) :
   DerivedCategory.Q.map (pullSingleIso g j hsq).hom
 
 /-- `diagonalPullSingleMap` is an isomorphism. -/
-instance isIso_diagonalPullSingleMap : IsIso (diagonalPullSingleMap D D' g j hsq) := by
+theorem isIso_diagonalPullSingleMap : IsIso (diagonalPullSingleMap D D' g j hsq) := by
   unfold diagonalPullSingleMap; infer_instance
+
+attribute [local instance] AlgebraicGeometry.Scheme.Hom.DiagonalOpen.isIso_diagonalPullSingleMap
 
 /-- **`Lg^*(Δ_*𝒪_X) ≅ Δ'_*𝒪_{X'}`.** -/
 def diagonalObjectPullIso : (pull g).obj D.diagonalObject ≅ D'.diagonalObject :=
@@ -846,6 +848,10 @@ theorem diagonalObjectPullIso_mul :
 
 end Derived
 
+attribute [local instance] AlgebraicGeometry.Scheme.Hom.DiagonalOpen.isIso_diagonalPullComparison
+
+attribute [local instance] AlgebraicGeometry.Scheme.Hom.DiagonalOpen.isIso_diagonalPullSingleMap
+
 section Restrict
 
 open Stacks.Duality.TwistedInverseImageDuality
@@ -886,6 +892,10 @@ def restrictXi (K : Std X) (ξ : (D.diagonalObject : Std D.W) ⟶ (pull D.proj).
 end Restrict
 
 end AlgebraicGeometry.Scheme.Hom.DiagonalOpen
+
+attribute [local instance] AlgebraicGeometry.Scheme.Hom.DiagonalOpen.isIso_diagonalPullComparison
+
+attribute [local instance] AlgebraicGeometry.Scheme.Hom.DiagonalOpen.isIso_diagonalPullSingleMap
 
 namespace AlgebraicGeometry.Scheme.Hom
 

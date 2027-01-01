@@ -66,7 +66,7 @@ open Stacks.Sheaves.RingedToposModules Stacks.Sheaves.ToposPullback
 the étale restriction `G|_{X'}` over a chart is sent to the unit of Tag 03CZ of the section of
 the inverse image `a⁻¹G` which the comparison of Stacks 03LQ carries to `x`. -/
 theorem modulePullbackIsoEtaleModulePullback_inv_app (a : X' ⟶ X) (ha : IsEtale B S hS a.hom)
-    (G : Modules.{u, u} B S hS X.1 X.2) (U : (SmallEtale B S hS X'.1)ᵒᵖ)
+    (G : Modules.{u, u} B S hS X.obj X.property) (U : (SmallEtale B S hS X'.obj)ᵒᵖ)
     (x : ((etaleModulePullback B S hS a ha).obj G).val.obj U) :
     ((modulePullbackIsoEtaleModulePullback B S hS a ha).inv.app G).val.app U x =
       ((extendScalarsFSharpAdjunction B S hS a).unit.app

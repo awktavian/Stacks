@@ -85,7 +85,7 @@ private lemma unramifiedAt_iff_formallyUnramified_stalkMap {X Y : Scheme.{u}} (f
       (R := Γ(Y, V)) (hU.primeIdealOf ⟨x, hxU⟩).asIdeal
     have hrle : X.basicOpen r ≤ f ⁻¹ᵁ V := (X.basicOpen_le r).trans hUV
     refine ⟨X.basicOpen r, hU.basicOpen r, ?_, V, hV, hrle, ?_⟩
-    · change (⟨x, hxU⟩ : U).1 ∈ X.basicOpen r
+    · change (⟨x, hxU⟩ : U).val ∈ X.basicOpen r
       rw [← hU.fromSpec_primeIdealOf ⟨x, hxU⟩]
       exact (hU.fromSpec_preimage_basicOpen r).ge hr
     · let _ : Algebra Γ(Y, V) Γ(X, X.basicOpen r) :=
@@ -125,7 +125,7 @@ theorem unramifiedAt_iff_of_isPullback {X' X Y' Y : Scheme.{u}}
   obtain ⟨V, hV, U, hU, hxU, hUV, hfxV⟩ := exists_isAffineOpen_le_preimage f (g' x')
   have hfx'V : f' x' ∈ g ⁻¹' (V : Set Y) := by rwa [Set.mem_preimage, hbase]
   obtain ⟨_, ⟨V', hV', rfl⟩, hfx'V', hV'V⟩ :=
-    Y'.isBasis_affineOpens.exists_subset_of_mem_open hfx'V (V.2.preimage g.continuous)
+    Y'.isBasis_affineOpens.exists_subset_of_mem_open hfx'V (V.is_open'.preimage g.continuous)
   have hU' : IsAffineOpen (g' ⁻¹ᵁ U ⊓ f' ⁻¹ᵁ V') :=
     IsAffineOpen.inf_preimage_of_isPullback sq hV hU hUV hV' hV'V rfl
   have hxU' : x' ∈ g' ⁻¹ᵁ U ⊓ f' ⁻¹ᵁ V' := ⟨hxU, hfx'V'⟩
@@ -155,7 +155,7 @@ theorem unramifiedAt_iff_of_isPullback {X' X Y' Y : Scheme.{u}}
   -- the primes of the chart, and their correspondence
   have _ : (hU'.primeIdealOf ⟨x', hxU'⟩).asIdeal.LiesOver
       (hU.primeIdealOf ⟨g' x', hxU⟩).asIdeal :=
-    ⟨congr($(IsAffineOpen.comap_primeIdealOf_appLE U hU _ hU' e₁ hxU').1).symm⟩
+    ⟨congr($(IsAffineOpen.comap_primeIdealOf_appLE U hU _ hU' e₁ hxU').asIdeal).symm⟩
   rw [unramifiedAt_iff_formallyUnramified_stalkMap f (g' x'),
     unramifiedAt_iff_formallyUnramified_stalkMap f' x',
     formallyUnramified_stalkMap_iff V hV U hU hUV hxU,

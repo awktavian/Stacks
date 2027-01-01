@@ -26,6 +26,16 @@ Continuation of `StacksFrontier/AlgebraicGeometry/Crystalline/BigSite/TrivialBas
   `...CechEnvelope.trivialCechDeRhamDoubleComplex` of the trivial thickenings of a cover.
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyBigAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyOpensAddCommGrpCat
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
@@ -98,8 +108,7 @@ def baseChangeCrossInv :
 /-- `baseChangeCross` is bijective. -/
 theorem bijective_baseChangeCross : Function.Bijective (baseChangeCross N h) := by
   refine Function.bijective_iff_has_inverse.2 ⟨baseChangeCrossInv N h, fun z ↦ ?_, fun z ↦ ?_⟩ <;>
-    induction z using TensorProduct.induction_on with
-    | zero => simp only [map_zero]
+    induction z using TensorProduct.inductionOn with
     | add x y hx hy => simp only [map_add, hx, hy]
     | tmul q m => rfl
 
@@ -147,8 +156,7 @@ theorem isBaseChange_restrict (hW : IsAffineOpen W) (hV : IsAffineOpen V) :
       (sectionsDPRing T ((openTrivialThickening T).obj W).obj : Type u)
   have hL : ∀ z, L z = crysBaseChange (restrictSheafOfModules N)
       ((openTrivialThickening T).map (homOfLE h)) (baseChangeCross N h z) := fun z ↦ by
-    induction z using TensorProduct.induction_on with
-    | zero => simp only [map_zero]
+    induction z using TensorProduct.inductionOn with
     | add x y hx hy => simp only [map_add, hx, hy]
     | tmul q m => rfl
   have hLb : Function.Bijective L := by
@@ -205,7 +213,7 @@ theorem isLocalizing_trivialColumnModule
       (sectionsDPRing T ((openTrivialThickening T).obj V).obj : Type u)
       (term N a ((openTrivialThickening T).obj (T.X.basicOpen g))) :=
     IsScalarTower.of_algebraMap_smul fun r x ↦ by
-      show ringMap hWV (sectionsHom T V r) • x =
+      change ringMap hWV (sectionsHom T V r) • x =
         sectionsHom T (T.X.basicOpen g) (T.X.presheaf.map (homOfLE hWV).op r) • x
       exact congrArg (fun c : (sectionsDPRing T ((openTrivialThickening T).obj
         (T.X.basicOpen g)).obj : Type u) ↦ c • x) (sectionsDPRingMap_sectionsHom hWV r)
@@ -357,22 +365,23 @@ theorem subsingleton_term_of_basicOpen {V : T.X.Opens} (hV : IsAffineOpen V)
     (hz z).trans (hz z').symm
   intro z
   choose f hxf hf using h
-  have hpow : ∀ x : V, ∃ n : ℕ, f x x.2 ^ n • z = 0 := by
+  have hpow : ∀ x : V, ∃ n : ℕ, f x x.property ^ n • z = 0 := by
     intro x
     let := Stacks.AlgebraicGeometry.AffineChartLocalization.presheafModuleOfLE
-      (trivialColumnModule N a) (T.X.basicOpen_le (f x x.2))
-    have hloc := isLocalizing_trivialColumnModule N a hN V hV (f x x.2) rfl
-      (T.X.basicOpen_le (f x x.2))
-    have : Subsingleton ((trivialColumnModule N a).obj (op (T.X.basicOpen (f x x.2)))) :=
-      hf x x.2
-    obtain ⟨⟨_, n, rfl⟩, hc⟩ := IsLocalizedModule.exists_of_eq (S := Submonoid.powers (f x x.2))
+      (trivialColumnModule N a) (T.X.basicOpen_le (f x x.property))
+    have hloc := isLocalizing_trivialColumnModule N a hN V hV (f x x.property) rfl
+      (T.X.basicOpen_le (f x x.property))
+    have : Subsingleton ((trivialColumnModule N a).obj (op (T.X.basicOpen (f x x.property)))) :=
+      hf x x.property
+    obtain ⟨⟨_, n, rfl⟩, hc⟩ := IsLocalizedModule.exists_of_eq (S :=
+        Submonoid.powers (f x x.property))
       (f := Stacks.AlgebraicGeometry.AffineChartLocalization.presheafRestrictₗ
-        (trivialColumnModule N a) (T.X.basicOpen_le (f x x.2)))
+        (trivialColumnModule N a) (T.X.basicOpen_le (f x x.property)))
       (x₁ := z) (x₂ := 0) (Subsingleton.elim _ _)
     exact ⟨n, hc.trans (smul_zero _)⟩
   choose n hn using hpow
   let I : Ideal Γ(T.X, V) := LinearMap.ker (LinearMap.toSpanSingleton Γ(T.X, V) _ z)
-  have hspan : Ideal.span (Set.range fun x : V ↦ f x x.2 ^ (n x + 1)) = ⊤ := by
+  have hspan : Ideal.span (Set.range fun x : V ↦ f x x.property ^ (n x + 1)) = ⊤ := by
     refine (hV.self_le_iSup_basicOpen_iff).1 fun x hx ↦ ?_
     refine TopologicalSpace.Opens.mem_iSup.2 ⟨⟨_, ⟨⟨x, hx⟩, rfl⟩⟩, ?_⟩
     rw [Scheme.basicOpen_pow _ _ (n ⟨x, hx⟩).succ_pos]
@@ -380,7 +389,7 @@ theorem subsingleton_term_of_basicOpen {V : T.X.Opens} (hV : IsAffineOpen V)
   have hI : I = ⊤ := by
     refine eq_top_iff.2 (hspan ▸ Ideal.span_le.2 ?_)
     rintro _ ⟨x, rfl⟩
-    show f x x.2 ^ (n x + 1) • z = 0
+    change f x x.property ^ (n x + 1) • z = 0
     rw [pow_succ', mul_smul, hn x, smul_zero]
   exact (one_smul _ z).symm.trans (hI ▸ Submodule.mem_top : (1 : Γ(T.X, V)) ∈ I)
 
@@ -399,20 +408,20 @@ theorem exists_isZero_trivialColumnPresheaf [IsAffine T.S.scheme] [CompactSpace 
     ∃ D : ℕ, ∀ a, D < a → ∀ V : AffineOpens T.X,
       IsZero ((trivialColumnPresheaf N a).obj (op V)) := by
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover
-    (fun W : T.X.affineOpens ↦ ((W : T.X.Opens) : Set T.X)) (fun W ↦ W.1.isOpen)
+    (fun W : T.X.affineOpens ↦ ((W : T.X.Opens) : Set T.X)) (fun W ↦ W.val.isOpen)
     fun x _ ↦ by
       obtain ⟨W, hW, hxW, -⟩ := (TopologicalSpace.Opens.isBasis_iff_nbhd.1 T.X.isBasis_affineOpens)
         (show x ∈ (⊤ : T.X.Opens) from trivial)
       exact Set.mem_iUnion.2 ⟨⟨W, hW⟩, hxW⟩
-  choose d hd using fun W : T.X.affineOpens ↦ exists_subsingleton_term N W.2
+  choose d hd using fun W : T.X.affineOpens ↦ exists_subsingleton_term N W.property
   refine ⟨t.sup d, fun a ha V ↦ ?_⟩
   have : Subsingleton (term N a ((openTrivialThickening T).obj V.obj)) := by
     refine subsingleton_term_of_basicOpen N a hN V.property fun x hxV ↦ ?_
     obtain ⟨W, hWt, hxW⟩ := Set.mem_iUnion₂.1 (ht (Set.mem_univ x))
-    obtain ⟨f, g, hfg, hxf⟩ := exists_basicOpen_le_affine_inter V.property W.2 x ⟨hxV, hxW⟩
+    obtain ⟨f, g, hfg, hxf⟩ := exists_basicOpen_le_affine_inter V.property W.property x ⟨hxV, hxW⟩
     refine ⟨f, hxf, ?_⟩
     rw [hfg]
-    exact subsingleton_term_basicOpen N a hN W.2 g (hd W a ((Finset.le_sup hWt).trans_lt ha))
+    exact subsingleton_term_basicOpen N a hN W.property g (hd W a ((Finset.le_sup hWt).trans_lt ha))
   have : Subsingleton ((trivialColumnPresheaf N a).obj (op V)) :=
     inferInstanceAs (Subsingleton (term N a ((openTrivialThickening T).obj V.obj)))
   exact ModuleCat.isZero_of_subsingleton _

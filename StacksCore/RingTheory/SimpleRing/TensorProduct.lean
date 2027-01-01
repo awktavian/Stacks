@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Algebra.Central.Basic
 public import Mathlib.LinearAlgebra.Basis.VectorSpace
+import Mathlib.LinearAlgebra.TensorProduct.Basis
 public import Mathlib.RingTheory.Flat.FaithfullyFlat.Basic
 public import Mathlib.RingTheory.SimpleRing.Congr
 public import StacksCore.RingTheory.TwoSidedIdeal.Operations
@@ -49,6 +50,8 @@ private lemma map_le_comap_bot {R S T F G : Type*} [Ring R] [Ring S] [Ring T] [F
   (map_le_iff_le_comap _ _).2 fun x hx ↦ by
     simp [mem_comap, h x hx]
 
+/-- Over a simple ring `A`, if `a₀ ⊗ b₀ + ∑ x ∈ s, a x ⊗ b x` lies in a two-sided ideal `I` of
+`A ⊗[K] B` with `a₀ ≠ 0`, then so does `1 ⊗ b₀ + ∑ x ∈ s, a' x ⊗ b x` for some `a'`. -/
 private lemma exists_one_tmul_add_sum_tmul_mem [IsSimpleRing A] {I : TwoSidedIdeal (A ⊗[K] B)}
     {a₀ : A} (ha₀ : a₀ ≠ 0) {b₀ : B} {ι : Type*} {s : Finset ι} {a : ι → A} {b : ι → B}
     (h : a₀ ⊗ₜ[K] b₀ + ∑ x ∈ s, a x ⊗ₜ[K] b x ∈ I) :
@@ -63,6 +66,8 @@ private lemma exists_one_tmul_add_sum_tmul_mem [IsSimpleRing A] {I : TwoSidedIde
   exact ⟨fun x ↦ ∑ i, xL i * a x * xR i, key ▸ sum_mem fun i _ ↦
     I.mul_mem_right _ _ (I.mul_mem_left _ _ h)⟩
 
+/-- If `1 ⊗ b₀ + ∑ x ∈ s, a x ⊗ b x` lies in a two-sided ideal `I` of `A ⊗[K] B`, then so does
+`∑ x ∈ s, (z * a x - a x * z) ⊗ b x` for every `z : A`. -/
 private lemma sum_commutator_tmul_mem {I : TwoSidedIdeal (A ⊗[K] B)} {b₀ : B} {ι : Type*}
     {s : Finset ι} {a : ι → A} {b : ι → B}
     (h : (1 : A) ⊗ₜ[K] b₀ + ∑ x ∈ s, a x ⊗ₜ[K] b x ∈ I) (z : A) :
@@ -72,6 +77,8 @@ private lemma sum_commutator_tmul_mem {I : TwoSidedIdeal (A ⊗[K] B)} {b₀ : B
   simp [mul_add, add_mul, Finset.mul_sum, Finset.sum_mul, tmul_mul_tmul,
     ← Finset.sum_sub_distrib, ← sub_tmul]
 
+/-- If a two-sided ideal `I` of `A ⊗[K] B` meets `1 ⊗ B` trivially and contains
+`1 ⊗ b₀ + ∑ x ∈ s, algebraMap K A (c x) ⊗ b x`, then `b₀ + ∑ x ∈ s, c x • b x = 0`. -/
 private lemma eq_zero_of_one_tmul_add_sum_algebraMap_tmul_mem {I : TwoSidedIdeal (A ⊗[K] B)}
     (hI : I.comap (includeRight : B →ₐ[K] A ⊗[K] B) = ⊥) {b₀ : B} {ι : Type*} {s : Finset ι}
     {c : ι → K} {b : ι → B}

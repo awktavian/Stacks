@@ -314,7 +314,7 @@ public lemma heq_reesMultiple_section {X : Scheme.{u}} (I : X.IdealSheafData)
     (F : SheafOfModules.{u} X.ringCatSheaf) {m k : ℤ} (hmk : m = k) {U : (Opens X)ᵒᵖ}
     (x : ((reesMultiple I m F).toSheafOfModules).val.obj U)
     (y : ((reesMultiple I k F).toSheafOfModules).val.obj U)
-    (hxy : x.1 = y.1) : HEq x y := by
+    (hxy : x.val = y.val) : HEq x y := by
   subst hmk
   exact heq_of_eq (Subtype.ext hxy)
 
@@ -326,17 +326,17 @@ public def reesMultipleSmul {X : Scheme.{u}} (I : X.IdealSheafData)
       (reesPiece I i).val.obj U →+
         ((reesMultiple I (n + i) F).toSheafOfModules).val.obj U where
   toFun x :=
-    { toFun r := ⟨reesPieceAmbient I i U.unop r • x.1,
-        reesPiece_smul_mem_reesMultiple I n i F U.unop r x.1 x.2⟩
+    { toFun r := ⟨reesPieceAmbient I i U.unop r • x.val,
+        reesPiece_smul_mem_reesMultiple I n i F U.unop r x.val x.property⟩
       map_zero' := by
         apply Subtype.ext
-        change reesPieceAmbient I i U.unop 0 • x.1 = 0
+        change reesPieceAmbient I i U.unop 0 • x.val = 0
         rw [reesPieceAmbient_zero, zero_smul]
       map_add' := by
         intro r r'
         apply Subtype.ext
-        change reesPieceAmbient I i U.unop (r + r') • x.1 =
-          reesPieceAmbient I i U.unop r • x.1 + reesPieceAmbient I i U.unop r' • x.1
+        change reesPieceAmbient I i U.unop (r + r') • x.val =
+          reesPieceAmbient I i U.unop r • x.val + reesPieceAmbient I i U.unop r' • x.val
         rw [reesPieceAmbient_add, add_smul] }
   map_zero' := by
     apply AddMonoidHom.ext
@@ -349,8 +349,8 @@ public def reesMultipleSmul {X : Scheme.{u}} (I : X.IdealSheafData)
     apply AddMonoidHom.ext
     intro r
     apply Subtype.ext
-    change reesPieceAmbient I i U.unop r • (x.1 + y.1) =
-      reesPieceAmbient I i U.unop r • x.1 + reesPieceAmbient I i U.unop r • y.1
+    change reesPieceAmbient I i U.unop r • (x.val + y.val) =
+      reesPieceAmbient I i U.unop r • x.val + reesPieceAmbient I i U.unop r • y.val
     rw [smul_add]
 
 /-- The action of the Rees algebra on the ideal-power multiples commutes with restriction. -/
@@ -364,7 +364,7 @@ public lemma reesMultipleSmul_restr {X : Scheme.{u}} (I : X.IdealSheafData)
         (Stacks.restr ((reesMultiple I n F).toSheafOfModules).val (homOfLE h).op x)
         (Stacks.restr (reesPiece I i).val (homOfLE h).op y) := by
   apply Subtype.ext
-  exact restr_reesPieceAmbient_smul I i F h y x.1
+  exact restr_reesPieceAmbient_smul I i F h y x.val
 
 /-- **The graded module `⨁_{n ≥ 0} ℐⁿF` over the Rees algebra `⨁_{n ≥ 0} ℐⁿ`.** -/
 public def reesGradedModule {X : Scheme.{u}} (I : X.IdealSheafData)
@@ -374,31 +374,31 @@ public def reesGradedModule {X : Scheme.{u}} (I : X.IdealSheafData)
   smul n i U := reesMultipleSmul I F n i U
   smul_smul_left n i U r x y := by
     apply Subtype.ext
-    change reesPieceAmbient I i U.unop y • (r • x.1) =
-      r • (reesPieceAmbient I i U.unop y • x.1)
-    exact smul_comm_reesPieceAmbient F r _ x.1
+    change reesPieceAmbient I i U.unop y • (r • x.val) =
+      r • (reesPieceAmbient I i U.unop y • x.val)
+    exact smul_comm_reesPieceAmbient F r _ x.val
   smul_smul_right n i U r x y := by
     apply Subtype.ext
     have hy := reesPieceAmbient_smul I i U.unop r y
-    change reesPieceAmbient I i U.unop (r • y) • x.1 =
-      r • (reesPieceAmbient I i U.unop y • x.1)
-    refine (congrArg (fun a : Γ(X, U.unop) => a • x.1) hy).trans ?_
-    exact (smul_smul (show Γ(X, U.unop) from r) (reesPieceAmbient I i U.unop y) x.1).symm
+    change reesPieceAmbient I i U.unop (r • y) • x.val =
+      r • (reesPieceAmbient I i U.unop y • x.val)
+    refine (congrArg (fun a : Γ(X, U.unop) => a • x.val) hy).trans ?_
+    exact (smul_smul (show Γ(X, U.unop) from r) (reesPieceAmbient I i U.unop y) x.val).symm
   smul_naturality n i {U V} f x y :=
     reesMultipleSmul_restr I F n i (U := U.unop) (V := V.unop) (leOfHom f.unop) x y
   smul_mul n i j U x y z := by
     refine heq_reesMultiple_section I F (add_assoc n i j) _ _ ?_
     have hyz := reesMultiplication_ambient I i j U.unop y z
-    change reesPieceAmbient I j U.unop z • (reesPieceAmbient I i U.unop y • x.1) =
-      reesPieceAmbient I (i + j) U.unop ((reesMultiplication I i j).app U y z) • x.1
-    refine (smul_smul _ _ x.1).trans ?_
-    refine (congrArg (fun a : Γ(X, U.unop) => a • x.1) (mul_comm _ _)).trans ?_
-    exact congrArg (fun a : Γ(X, U.unop) => a • x.1) hyz.symm
+    change reesPieceAmbient I j U.unop z • (reesPieceAmbient I i U.unop y • x.val) =
+      reesPieceAmbient I (i + j) U.unop ((reesMultiplication I i j).app U y z) • x.val
+    refine (smul_smul _ _ x.val).trans ?_
+    refine (congrArg (fun a : Γ(X, U.unop) => a • x.val) (mul_comm _ _)).trans ?_
+    exact congrArg (fun a : Γ(X, U.unop) => a • x.val) hyz.symm
   smul_one n U x := by
     refine heq_reesMultiple_section I F (add_zero n) _ _ ?_
     have h1 := reesUnit_ambient I U
-    change reesPieceAmbient I 0 U.unop ((reesUnit I).eval U) • x.1 = x.1
-    exact (congrArg (fun a : Γ(X, U.unop) => a • x.1) h1).trans (one_smul _ x.1)
+    change reesPieceAmbient I 0 U.unop ((reesUnit I).eval U) • x.val = x.val
+    exact (congrArg (fun a : Γ(X, U.unop) => a • x.val) h1).trans (one_smul _ x.val)
 
 /-- Multiplication by a global section of `ℐⁱ`, as a morphism of sheaves `ℐⁿF ⟶ ℐⁿ⁺ⁱF`. -/
 public def reesMultipleSmulHom {X : Scheme.{u}} (I : X.IdealSheafData)
@@ -418,17 +418,17 @@ public def reesMultipleSmulHom {X : Scheme.{u}} (I : X.IdealSheafData)
     (by
       intro U a x
       apply Subtype.ext
-      change reesPieceAmbient I i U.unop (r.eval U) • (a • x.1) =
-        a • (reesPieceAmbient I i U.unop (r.eval U) • x.1)
-      exact smul_comm_reesPieceAmbient F a _ x.1)⟩
+      change reesPieceAmbient I i U.unop (r.eval U) • (a • x.val) =
+        a • (reesPieceAmbient I i U.unop (r.eval U) • x.val)
+      exact smul_comm_reesPieceAmbient F a _ x.val)⟩
 
 /-- Multiplication by a global section of `ℐⁱ` is, on sections, multiplication by its image in
 `Γ(X, U)`. -/
 public lemma reesMultipleSmulHom_apply {X : Scheme.{u}} (I : X.IdealSheafData)
     (F : SheafOfModules.{u} X.ringCatSheaf) (n i : ℤ) (r : (reesPiece I i).val.sections)
     (U : (Opens X)ᵒᵖ) (x : ((reesMultiple I n F).toSheafOfModules).val.obj U) :
-    (((reesMultipleSmulHom I F n i r).val.app U) x).1 =
-      reesPieceAmbient I i U.unop (r.eval U) • x.1 :=
+    (((reesMultipleSmulHom I F n i r).val.app U) x).val =
+      reesPieceAmbient I i U.unop (r.eval U) • x.val :=
   rfl
 
 /-- `ℐᵐF ⊆ ℐⁿF` whenever `0 ≤ n ≤ m`. -/
@@ -438,7 +438,7 @@ public lemma reesMultiple_le_reesMultiple_of_le {X : Scheme.{u}} (I : X.IdealShe
   have hm : (0 : ℤ) ≤ m := hn.trans hnm
   refine (reesMultiple_le_iff I m F _).2 fun U r s x hx => ?_
   obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVU⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open hx U.2
+    X.isBasis_affineOpens.exists_subset_of_mem_open hx U.is_open'
   refine ⟨V, hVU, hxV, ?_⟩
   have hmemm : reesPieceAmbient I m V (Stacks.restr (reesPiece I m).val (homOfLE hVU).op r) ∈
       I.ideal ⟨V, hV⟩ ^ n.toNat :=

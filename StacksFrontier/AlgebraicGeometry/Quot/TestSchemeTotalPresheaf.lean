@@ -63,43 +63,43 @@ theorem _root_.CategoryTheory.FunctorToTypes.map_map_eq_self_of_comp_eq_id {C : 
 
 /-- The test scheme over `Y` that a section `y` of `Y` over a scheme `T` of the site is: `T`
 with the morphism to `Y` that the Yoneda lemma attaches to `y`. -/
-def pointTestScheme (T : BigFppfOver B S hS) (y : Y.1.obj (Opposite.op T)) : SchemesOver Y :=
+def pointTestScheme (T : BigFppfOver B S hS) (y : Y.obj.obj (Opposite.op T)) : SchemesOver Y :=
   CostructuredArrow.mk (Y := T)
     (ObjectProperty.homMk (yonedaEquiv.symm y) : (schemeSpaceFunctor B S hS).obj T ⟶ Y)
 
 /-- The section of `Y` that the test scheme of a section is, is that section. -/
 @[simp]
-theorem testPoint_pointTestScheme (T : BigFppfOver B S hS) (y : Y.1.obj (Opposite.op T)) :
+theorem testPoint_pointTestScheme (T : BigFppfOver B S hS) (y : Y.obj.obj (Opposite.op T)) :
     testPoint (pointTestScheme T y) = y :=
   yonedaEquiv.apply_symm_apply y
 
 /-- A morphism `g : T' ⟶ T` of the site, from the test scheme of a section `y'` of `Y` over
 `T'` to that of a section `y` over `T`, when `y'` is the restriction of `y` along `g`. -/
-def pointTestHom {T T' : BigFppfOver B S hS} (g : T' ⟶ T) {y : Y.1.obj (Opposite.op T)}
-    {y' : Y.1.obj (Opposite.op T')} (h : Y.1.map g.op y = y') :
+def pointTestHom {T T' : BigFppfOver B S hS} (g : T' ⟶ T) {y : Y.obj.obj (Opposite.op T)}
+    {y' : Y.obj.obj (Opposite.op T')} (h : Y.obj.map g.op y = y') :
     pointTestScheme T' y' ⟶ pointTestScheme T y :=
   CostructuredArrow.homMk g (by
     subst h
     refine ObjectProperty.hom_ext _ ?_
-    change yoneda.map g ≫ yonedaEquiv.symm y = yonedaEquiv.symm (Y.1.map g.op y)
+    change yoneda.map g ≫ yonedaEquiv.symm y = yonedaEquiv.symm (Y.obj.map g.op y)
     rw [yonedaEquiv_symm_map]
     rfl)
 
 /-- The underlying morphism of `AlgebraicGeometry.Space.pointTestHom`. -/
 @[simp]
-theorem pointTestHom_left {T T' : BigFppfOver B S hS} (g : T' ⟶ T) {y : Y.1.obj (Opposite.op T)}
-    {y' : Y.1.obj (Opposite.op T')} (h : Y.1.map g.op y = y') :
+theorem pointTestHom_left {T T' : BigFppfOver B S hS} (g : T' ⟶ T) {y : Y.obj.obj (Opposite.op T)}
+    {y' : Y.obj.obj (Opposite.op T')} (h : Y.obj.map g.op y = y') :
     (pointTestHom g h).left = g :=
   rfl
 
 /-- The identity of `T`, from the test scheme of a section `y` to that of an equal section. -/
-def pointTestSchemeHomOfEq (T : BigFppfOver B S hS) {y y' : Y.1.obj (Opposite.op T)}
+def pointTestSchemeHomOfEq (T : BigFppfOver B S hS) {y y' : Y.obj.obj (Opposite.op T)}
     (h : y = y') : pointTestScheme T y ⟶ pointTestScheme T y' :=
   pointTestHom (𝟙 T) (by rw [h, op_id, Functor.map_id_apply])
 
 /-- The underlying morphism of `AlgebraicGeometry.Space.pointTestSchemeHomOfEq`. -/
 @[simp]
-theorem pointTestSchemeHomOfEq_left (T : BigFppfOver B S hS) {y y' : Y.1.obj (Opposite.op T)}
+theorem pointTestSchemeHomOfEq_left (T : BigFppfOver B S hS) {y y' : Y.obj.obj (Opposite.op T)}
     (h : y = y') : (pointTestSchemeHomOfEq T h).left = 𝟙 T :=
   rfl
 
@@ -129,10 +129,11 @@ variable (R : (SchemesOver Y)ᵒᵖ ⥤ Type w)
 
 /-- Two elements of the total presheaf built from the same restriction agree. -/
 theorem totalPresheaf_mk_congr {T T' : BigFppfOver B S hS} (g : T' ⟶ T)
-    {y : Y.1.obj (Opposite.op T)} {y₁ y₂ : Y.1.obj (Opposite.op T')} (h₁ : Y.1.map g.op y = y₁)
-    (h₂ : Y.1.map g.op y = y₂) (r : R.obj (Opposite.op (pointTestScheme T y))) :
+    {y : Y.obj.obj (Opposite.op T)} {y₁ y₂ : Y.obj.obj (Opposite.op T')} (h₁ : Y.obj.map
+        g.op y = y₁)
+    (h₂ : Y.obj.map g.op y = y₂) (r : R.obj (Opposite.op (pointTestScheme T y))) :
     (⟨y₁, R.map (pointTestHom g h₁).op r⟩ :
-        Σ y' : Y.1.obj (Opposite.op T'), R.obj (Opposite.op (pointTestScheme T' y'))) =
+        Σ y' : Y.obj.obj (Opposite.op T'), R.obj (Opposite.op (pointTestScheme T' y'))) =
       ⟨y₂, R.map (pointTestHom g h₂).op r⟩ := by
   subst h₁
   subst h₂
@@ -142,8 +143,8 @@ theorem totalPresheaf_mk_congr {T T' : BigFppfOver B S hS} (g : T' ⟶ T)
 value at a scheme `T` of the site is the set of pairs of a section `y` of `Y` over `T` and an
 element of the value of the functor at the test scheme `(T, y)`. -/
 def totalPresheaf : (BigFppfOver B S hS)ᵒᵖ ⥤ Type (max u w) where
-  obj T := Σ y : Y.1.obj T, R.obj (Opposite.op (pointTestScheme T.unop y))
-  map {T T'} g := ↾fun x => ⟨Y.1.map g x.1, R.map (pointTestHom g.unop rfl).op x.2⟩
+  obj T := Σ y : Y.obj.obj T, R.obj (Opposite.op (pointTestScheme T.unop y))
+  map {T T'} g := ↾fun x => ⟨Y.obj.map g x.1, R.map (pointTestHom g.unop rfl).op x.2⟩
   map_id T := by
     refine ConcreteCategory.hom_ext _ _ fun x => ?_
     obtain ⟨y, r⟩ := x
@@ -155,7 +156,7 @@ def totalPresheaf : (BigFppfOver B S hS)ᵒᵖ ⥤ Type (max u w) where
   map_comp {T T' T''} g g' := by
     refine ConcreteCategory.hom_ext _ _ fun x => ?_
     obtain ⟨y, r⟩ := x
-    refine (totalPresheaf_mk_congr R (g ≫ g').unop (y := y) (y₂ := Y.1.map g' (Y.1.map g y)) rfl
+    refine (totalPresheaf_mk_congr R (g ≫ g').unop (y := y) (y₂ := Y.obj.map g' (Y.obj.map g y)) rfl
       (by simp) r).trans ?_
     refine Sigma.ext rfl (heq_of_eq ?_)
     have hc : pointTestHom g'.unop rfl ≫ pointTestHom g.unop rfl =
@@ -167,10 +168,10 @@ def totalPresheaf : (BigFppfOver B S hS)ᵒᵖ ⥤ Type (max u w) where
 /-- Two elements of the total presheaf restricted from the same element agree when their
 sections of `Y` agree and the two restriction morphisms have the same underlying morphism. -/
 theorem totalPresheaf_ext {T : BigFppfOver B S hS} {X : SchemesOver Y} (r : R.obj (Opposite.op X))
-    {y₁ y₂ : Y.1.obj (Opposite.op T)} (h : y₁ = y₂) (f₁ : pointTestScheme T y₁ ⟶ X)
+    {y₁ y₂ : Y.obj.obj (Opposite.op T)} (h : y₁ = y₂) (f₁ : pointTestScheme T y₁ ⟶ X)
     (f₂ : pointTestScheme T y₂ ⟶ X) (hf : f₁.left = f₂.left) :
     (⟨y₁, R.map f₁.op r⟩ :
-        Σ y' : Y.1.obj (Opposite.op T), R.obj (Opposite.op (pointTestScheme T y'))) =
+        Σ y' : Y.obj.obj (Opposite.op T), R.obj (Opposite.op (pointTestScheme T y'))) =
       ⟨y₂, R.map f₂.op r⟩ := by
   subst h
   rw [CostructuredArrow.hom_ext f₁ f₂ hf]
@@ -179,11 +180,11 @@ theorem totalPresheaf_ext {T : BigFppfOver B S hS} {X : SchemesOver Y} (r : R.ob
 sections of `Y` agree and the two composite restriction morphisms have the same underlying
 morphism. -/
 theorem totalPresheaf_ext₂ {T : BigFppfOver B S hS} {X X₁ X₂ : SchemesOver Y}
-    (r : R.obj (Opposite.op X)) {y₁ y₂ : Y.1.obj (Opposite.op T)} (h : y₁ = y₂)
+    (r : R.obj (Opposite.op X)) {y₁ y₂ : Y.obj.obj (Opposite.op T)} (h : y₁ = y₂)
     (f₁ : pointTestScheme T y₁ ⟶ X₁) (f₂ : X₁ ⟶ X) (f₃ : pointTestScheme T y₂ ⟶ X₂)
     (f₄ : X₂ ⟶ X) (hf : f₁.left ≫ f₂.left = f₃.left ≫ f₄.left) :
     (⟨y₁, R.map f₁.op (R.map f₂.op r)⟩ :
-        Σ y' : Y.1.obj (Opposite.op T), R.obj (Opposite.op (pointTestScheme T y'))) =
+        Σ y' : Y.obj.obj (Opposite.op T), R.obj (Opposite.op (pointTestScheme T y'))) =
       ⟨y₂, R.map f₃.op (R.map f₄.op r)⟩ := by
   subst h
   rw [← Functor.map_comp_apply, ← Functor.map_comp_apply, ← op_comp, ← op_comp,
@@ -192,7 +193,7 @@ theorem totalPresheaf_ext₂ {T : BigFppfOver B S hS} {X X₁ X₂ : SchemesOver
 /-- The action of the total presheaf on a morphism of the site. -/
 theorem totalPresheaf_map_apply {T T' : (BigFppfOver B S hS)ᵒᵖ} (g : T ⟶ T')
     (x : (totalPresheaf R).obj T) :
-    (totalPresheaf R).map g x = ⟨Y.1.map g x.1, R.map (pointTestHom g.unop rfl).op x.2⟩ :=
+    (totalPresheaf R).map g x = ⟨Y.obj.map g x.1, R.map (pointTestHom g.unop rfl).op x.2⟩ :=
   rfl
 
 /-- **A functor on the test schemes over `Y` is an fppf sheaf over `Y`**: the presheaf
@@ -258,7 +259,7 @@ section Projection
 variable (R : (SchemesOver Y)ᵒᵖ ⥤ Type u)
 
 /-- The projection of the total presheaf of a functor with values in `Type u` to `Y`. -/
-def totalProj : totalPresheaf R ⟶ Y.1 where
+def totalProj : totalPresheaf R ⟶ Y.obj where
   app _T := ↾fun x => x.1
   naturality _ _ _ := rfl
 
@@ -275,7 +276,7 @@ def spacePointsOverTotalProjIso (hR : IsAlgebraicSpace B S hS (totalPresheaf R))
     spacePointsOver (H := ⟨totalPresheaf R, hR⟩) (ObjectProperty.homMk (totalProj R)) ≅ R :=
   NatIso.ofComponents (fun T => Equiv.toIso
     { toFun := fun x => R.map ((pointTestSchemeIso T.unop).inv ≫
-        pointTestSchemeHomOfEq T.unop.left x.2.symm).op x.1.2
+        pointTestSchemeHomOfEq T.unop.left x.property.symm).op x.val.2
       invFun := fun r => ⟨⟨testPoint T.unop, R.map (pointTestSchemeIso T.unop).hom.op r⟩, rfl⟩
       left_inv := by
         rintro ⟨⟨y, r⟩, hy⟩
@@ -313,10 +314,10 @@ end Projection
 /-- An element of the total presheaf of the points of `H` over `Z` is determined by its section
 of `H`. -/
 theorem totalPresheafSpacePointsOver_ext {Z H : AlgebraicSpaces B S hS} (p : H ⟶ Z)
-    {T : (BigFppfOver B S hS)ᵒᵖ} (z : Z.1.obj T)
-    (h : H.1.obj (Opposite.op (pointTestScheme T.unop z).left))
+    {T : (BigFppfOver B S hS)ᵒᵖ} (z : Z.obj.obj T)
+    (h : H.obj.obj (Opposite.op (pointTestScheme T.unop z).left))
     (hh : p.hom.app _ h = testPoint (pointTestScheme T.unop z)) :
-    ∀ (z' : Z.1.obj T) (_ : p.hom.app T h = z')
+    ∀ (z' : Z.obj.obj T) (_ : p.hom.app T h = z')
       (hh' : p.hom.app _ h = testPoint (pointTestScheme T.unop z')),
       (⟨z', ⟨h, hh'⟩⟩ : (totalPresheaf (spacePointsOver p)).obj T) = ⟨z, ⟨h, hh⟩⟩ := by
   rintro z' rfl hh'
@@ -329,12 +330,12 @@ theorem totalPresheafSpacePointsOver_ext {Z H : AlgebraicSpaces B S hS} (p : H �
 /-- **The total presheaf of the points of an algebraic space over `Z` is that space**: an
 element of it is a section `z` of `Z` together with a section of `H` over `z`. -/
 def totalPresheafSpacePointsOverIso {Z H : AlgebraicSpaces B S hS} (p : H ⟶ Z) :
-    totalPresheaf (spacePointsOver p) ≅ H.1 where
-  hom := { app := fun T => ↾fun x => x.2.1, naturality := fun _ _ _ => rfl }
+    totalPresheaf (spacePointsOver p) ≅ H.obj where
+  hom := { app := fun T => ↾fun x => x.2.val, naturality := fun _ _ _ => rfl }
   inv := { app := fun T => ↾fun h => ⟨p.hom.app T h, ⟨h, (testPoint_pointTestScheme _ _).symm⟩⟩
            naturality := fun T T' g => by
              refine ConcreteCategory.hom_ext _ _ fun h => ?_
-             exact totalPresheafSpacePointsOver_ext p (Z.1.map g (p.hom.app T h)) (H.1.map g h)
+             exact totalPresheafSpacePointsOver_ext p (Z.obj.map g (p.hom.app T h)) (H.obj.map g h)
                ((NatTrans.naturality_apply p.hom g h).trans (testPoint_pointTestScheme _ _).symm)
                _ rfl _ }
   hom_inv_id := by
@@ -367,7 +368,7 @@ abbrev restrictTestScheme : (SchemesOver ((schemeSpaceFunctor B S hS).obj V.left
 /-- The test scheme over `Y` of the image in `Y` of a section of `V` is the test scheme of the
 section, regarded as a test scheme over `Y`. -/
 def pointTestSchemeMapIso (T : BigFppfOver B S hS)
-    (v : ((schemeSpaceFunctor B S hS).obj V.left).1.obj (Opposite.op T)) :
+    (v : ((schemeSpaceFunctor B S hS).obj V.left).obj.obj (Opposite.op T)) :
     pointTestScheme T (V.hom.hom.app _ v) ≅
       (CostructuredArrow.map (S := schemeSpaceFunctor B S hS) V.hom).obj (pointTestScheme T v) :=
   CostructuredArrow.isoMk (Iso.refl _) (by
@@ -380,7 +381,7 @@ def pointTestSchemeMapIso (T : BigFppfOver B S hS)
 /-- The underlying morphism of `AlgebraicGeometry.Space.pointTestSchemeMapIso`. -/
 @[simp]
 theorem pointTestSchemeMapIso_hom_left (T : BigFppfOver B S hS)
-    (v : ((schemeSpaceFunctor B S hS).obj V.left).1.obj (Opposite.op T)) :
+    (v : ((schemeSpaceFunctor B S hS).obj V.left).obj.obj (Opposite.op T)) :
     (pointTestSchemeMapIso V T v).hom.left = 𝟙 T :=
   rfl
 

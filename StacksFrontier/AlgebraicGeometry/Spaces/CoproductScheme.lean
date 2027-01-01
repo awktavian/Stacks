@@ -38,7 +38,7 @@ private noncomputable def otherSummandsSubfunctor
     (F : Sheaf (BigFppfOver.topology B S hS) (Type u))
     (ι : ∀ i, Fᵢ i ⟶ F) (i : I) :
     Subfunctor F.obj :=
-  ⨆ j : {j : I // j ≠ i}, Subfunctor.range (ι j.1).hom
+  ⨆ j : {j : I // j ≠ i}, Subfunctor.range (ι j.val).hom
 
 private noncomputable abbrev otherSummandsSheaf
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
@@ -74,7 +74,7 @@ private noncomputable def otherSummandMap
   let J := BigFppfOver.topology B S hS
   let K := otherSummandsSubfunctor B S hS I Fᵢ F ι i
   have r : Subfunctor.range (ι j).hom ≤ K :=
-    le_iSup (fun k : {k : I // k ≠ i} ↦ Subfunctor.range (ι k.1).hom) ⟨j, hji⟩
+    le_iSup (fun k : {k : I // k ≠ i} ↦ Subfunctor.range (ι k.val).hom) ⟨j, hji⟩
   exact ⟨Subfunctor.toRange (ι j).hom ≫ Subfunctor.homOfLe r ≫
     Subfunctor.homOfLe (K.le_sheafify J)⟩
 
@@ -122,9 +122,9 @@ private noncomputable def otherSummands_binary_isColimit
     apply Subfunctor.to_sheafify_lift_unique (G := K)
       ((isSheaf_iff_isSheaf_of_type J _).mp T.property)
     ext X x
-    change (d f h).hom.app X x.1 = h.hom.app X ((Subfunctor.homOfLe (K.le_sheafify J)).app X x)
+    change (d f h).hom.app X x.val = h.hom.app X ((Subfunctor.homOfLe (K.le_sheafify J)).app X x)
     obtain ⟨j, hj, y, hy⟩ := by
-      have hx : x.1 ∈ K.obj X := x.2
+      have hx : x.val ∈ K.obj X := x.property
       simpa [K, otherSummandsSubfunctor, Subfunctor.iSup_obj] using hx
     have hv := congrArg (fun k : Fᵢ j ⟶ T => k.hom.app X y) (fac_ne f h j hj)
     exact (congrArg _ hy.symm).trans (hv.trans (congrArg _ (Subtype.ext hy)))

@@ -122,17 +122,17 @@ def effectiveRelativeCyclesMap {T₁ T₂ : LocallyOfFiniteTypeOver S} (h : T₂
     ↥(effectiveRelativeCycles (pullback.snd f T₁.obj.hom) r) →
       ↥(effectiveRelativeCycles (pullback.snd f T₂.obj.hom) r) := fun α =>
   ⟨⟨baseChangeFamilyOfIsPullback (pullback.snd f T₁.obj.hom)
-      (isPullback_overBaseChange f h.hom) r α.1.1,
-    isRelativeCycle_baseChangeFamilyOfIsPullback _ _ r α.1.2⟩,
-    isEffectiveFamily_baseChangeFamilyOfIsPullback _ r _ α.2⟩
+      (isPullback_overBaseChange f h.hom) r α.val.val,
+    isRelativeCycle_baseChangeFamilyOfIsPullback _ _ r α.val.property⟩,
+    isEffectiveFamily_baseChangeFamilyOfIsPullback _ r _ α.property⟩
 
 /-- The underlying family of cycles of the image of `α` under `effectiveRelativeCyclesMap f r h`
 is the base change of the family of `α` through `Stacks.Chow.isPullback_overBaseChange`. -/
 theorem effectiveRelativeCyclesMap_coe {T₁ T₂ : LocallyOfFiniteTypeOver S} (h : T₂ ⟶ T₁)
     (α : ↥(effectiveRelativeCycles (pullback.snd f T₁.obj.hom) r)) :
-    (effectiveRelativeCyclesMap f r h α).1.1 =
+    (effectiveRelativeCyclesMap f r h α).val.val =
       baseChangeFamilyOfIsPullback (pullback.snd f T₁.obj.hom)
-        (isPullback_overBaseChange f h.hom) r α.1.1 :=
+        (isPullback_overBaseChange f h.hom) r α.val.val :=
   rfl
 
 /-- Base change along the identity is the identity. -/
@@ -141,10 +141,10 @@ theorem effectiveRelativeCyclesMap_id (T : LocallyOfFiniteTypeOver S) :
   funext α
   apply Subtype.ext
   apply Subtype.ext
-  change baseChangeFamilyOfIsPullback _ _ r α.1.1 = α.1.1
+  change baseChangeFamilyOfIsPullback _ _ r α.val.val = α.val.val
   rw [baseChangeFamilyOfIsPullback_congr _ _ (IsPullback.of_id_fst (f := pullback.snd f _))
     (by apply pullback.hom_ext <;> simp [overBaseChangeMap]) (by simp)]
-  exact baseChangeFamilyOfIsPullback_id _ _ r α.1.1
+  exact baseChangeFamilyOfIsPullback_id _ _ r α.val.val
 
 /-- Base change along a composite is the composite of the base changes (Tag 0H4P, part (1)). -/
 theorem effectiveRelativeCyclesMap_comp {T₁ T₂ T₃ : LocallyOfFiniteTypeOver S} (h₁ : T₂ ⟶ T₁)
@@ -153,7 +153,7 @@ theorem effectiveRelativeCyclesMap_comp {T₁ T₂ T₃ : LocallyOfFiniteTypeOve
       effectiveRelativeCyclesMap f r h₂ ∘ effectiveRelativeCyclesMap f r h₁ := by
   funext α
   exact Subtype.ext <| Subtype.ext
-    (baseChangeFamilyOfIsPullback_overBaseChange_comp f r h₂.hom h₁.hom α.1.1).symm
+    (baseChangeFamilyOfIsPullback_overBaseChange_comp f r h₂.hom h₁.hom α.val.val).symm
 
 /-- The contravariant functor `S' ↦ z^eff(X'/S', r)`, `X' = S' ×_S X`, on the category of
 schemes locally of finite type over `S`, the map attached to a morphism `S'' ⟶ S'` over `S` being
@@ -177,10 +177,10 @@ def effectiveRelativeCyclesFunctor : (LocallyOfFiniteTypeOver S)ᵒᵖ ⥤ Type 
 through `Stacks.Chow.isPullback_overBaseChange`. -/
 theorem effectiveRelativeCyclesFunctor_map_coe {T₁ T₂ : (LocallyOfFiniteTypeOver S)ᵒᵖ}
     (h : T₁ ⟶ T₂) (α : (effectiveRelativeCyclesFunctor f r).obj T₁) :
-    ((effectiveRelativeCyclesFunctor f r).map h α).1.1 =
+    ((effectiveRelativeCyclesFunctor f r).map h α).val.val =
       baseChangeFamilyOfIsPullback (pullback.snd f T₁.unop.obj.hom)
         (isPullback_overBaseChange f h.unop.hom) r
-          α.1.1 :=
+          α.val.val :=
   rfl
 
 end Stacks.Chow

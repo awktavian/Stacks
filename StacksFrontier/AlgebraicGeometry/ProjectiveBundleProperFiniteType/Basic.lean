@@ -155,12 +155,13 @@ in degree one together with
 theorem isProper_projectiveBundleToBase_of_isFiniteType [E.IsQuasicoherent] [E.IsFiniteType] :
     IsProper (projectiveBundleToBase X E) := by
   refine (symmetricSituationOfQuasicoherent X E).isProper_relativeProjToBase
-    (fun V : X.affineOpens => isIso_sectionRingZeroMap_symmetricSituationOfQuasicoherent X E V.1)
+    (fun V : X.affineOpens => isIso_sectionRingZeroMap_symmetricSituationOfQuasicoherent X E V.val)
     fun V : X.affineOpens => ?_
-  obtain ⟨g, hg⟩ := exists_finset_span_sectionPieces_one X E V.1
-    (AlgebraicGeometry.SheafOfModules.exists_finset_span_of_isFiniteType E V.1 V.2)
-  exact (symmetricSituationOfQuasicoherent X E).finiteType_sectionRing_of_adjoin_eq_top V.1
-    (adjoin_sectionRingGrading_one_eq_top_symmetricSituationOfQuasicoherent X E V.1 V.2) g hg
+  obtain ⟨g, hg⟩ := exists_finset_span_sectionPieces_one X E V.val
+    (AlgebraicGeometry.SheafOfModules.exists_finset_span_of_isFiniteType E V.val V.property)
+  exact (symmetricSituationOfQuasicoherent X E).finiteType_sectionRing_of_adjoin_eq_top V.val
+    (adjoin_sectionRingGrading_one_eq_top_symmetricSituationOfQuasicoherent X E V.val
+        V.property) g hg
 
 end Stacks.RelativeProj
 

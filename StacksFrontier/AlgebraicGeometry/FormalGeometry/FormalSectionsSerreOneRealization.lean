@@ -9,7 +9,7 @@ public import StacksFrontier.AlgebraicGeometry.FormalGeometry.FormalSectionsAsso
 public import
   StacksFrontier.AlgebraicGeometry.LocalCohomology.CodimensionOneObstruction.AssociatedPointTransfer
 public import
-  StacksFrontier.AlgebraicGeometry.LocalCohomology.PushforwardCoherence.FirstLocalCohomologyFiniteness
+StacksFrontier.AlgebraicGeometry.LocalCohomology.PushforwardCoherence.FirstLocalCohomologyFiniteness
 public import StacksFrontier.AlgebraicGeometry.ReflexiveOpenEquivalence.RestrictStalk
 public import StacksFrontier.Homology.DerivedComplete.NoetherianCompleteIdealPowers
 public import StacksFrontier.RingTheory.Dualizing.DimensionFunctionBounded
@@ -273,11 +273,11 @@ public def opensNearVanishingOfInterEq {A : Type u} [CommRing A] (I a J : Ideal 
   contains_vanishing x hxI := by
     rw [mem_opensOffVanishing]
     intro hxJ
-    have hx : x.1 ∈ PrimeSpectrum.zeroLocus (J : Set A) ∩
+    have hx : x.val ∈ PrimeSpectrum.zeroLocus (J : Set A) ∩
         PrimeSpectrum.zeroLocus (I : Set A) :=
       ⟨(PrimeSpectrum.mem_zeroLocus _ _).2 hxJ, (PrimeSpectrum.mem_zeroLocus _ _).2 hxI⟩
     rw [hV] at hx
-    exact x.2 hx.1
+    exact x.property hx.1
 
 /-! ### Condition (3)(a) of Stacks 0EIF in its ring-theoretic form -/
 
@@ -338,7 +338,7 @@ public theorem supportDim_le_zero_of_isSerreOneOffVanishing {A : Type u} [CommRi
   · exact (Topology.IsInducing.subtypeVal.comp Topology.IsInducing.subtypeVal).specializes_iff.mp
       ((PrimeSpectrum.le_iff_specializes ⟨q, hqprime⟩ p).mp hqp.le)
   · exact fun heq => hqp.ne (congrArg (fun w : (opensOffVanishing A I a).toScheme =>
-      (w.1.1 : PrimeSpectrum A).asIdeal) heq)
+      (w.val.val : PrimeSpectrum A).asIdeal) heq)
 
 /-! ### The first half of the source's proof, at the hypotheses of condition (3)(a) -/
 

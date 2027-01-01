@@ -46,9 +46,9 @@ public noncomputable def pullbackAppEquiv
 public theorem pullbackAppEquiv_fst
     {D : Type v} [Category.{w} D] {F G H : Dᵒᵖ ⥤ Type u}
     (f : F ⟶ H) (g : G ⟶ H) (T : Dᵒᵖ) (x : (pullback f g).obj T) :
-    (pullbackAppEquiv f g T x).1.1 = (pullback.fst f g).app T x := by
-  show ((Types.pullbackIsoPullback (f.app T) (g.app T)).hom
-    ((pullbackObjIso f g T).hom x)).1.1 = _
+    (pullbackAppEquiv f g T x).val.1 = (pullback.fst f g).app T x := by
+  change ((Types.pullbackIsoPullback (f.app T) (g.app T)).hom
+    ((pullbackObjIso f g T).hom x)).val.1 = _
   rw [Types.pullbackIsoPullback_hom_fst]
   exact congrArg (fun k => k x) (pullbackObjIso_hom_comp_fst f g T)
 
@@ -56,9 +56,9 @@ public theorem pullbackAppEquiv_fst
 public theorem pullbackAppEquiv_snd
     {D : Type v} [Category.{w} D] {F G H : Dᵒᵖ ⥤ Type u}
     (f : F ⟶ H) (g : G ⟶ H) (T : Dᵒᵖ) (x : (pullback f g).obj T) :
-    (pullbackAppEquiv f g T x).1.2 = (pullback.snd f g).app T x := by
-  show ((Types.pullbackIsoPullback (f.app T) (g.app T)).hom
-    ((pullbackObjIso f g T).hom x)).1.2 = _
+    (pullbackAppEquiv f g T x).val.2 = (pullback.snd f g).app T x := by
+  change ((Types.pullbackIsoPullback (f.app T) (g.app T)).hom
+    ((pullbackObjIso f g T).hom x)).val.2 = _
   rw [Types.pullbackIsoPullback_hom_snd]
   exact congrArg (fun k => k x) (pullbackObjIso_hom_comp_snd f g T)
 
@@ -196,19 +196,19 @@ private theorem functorGroupoid_comp_source_target
   let fa := eₐ.symm ⟨a, h, rfl⟩
   let fb := eᵦ.symm ⟨b, rfl, rfl⟩
   have hc := pd.comp_eq fb fa
-  have hs := (pd.arrowEquiv (K.source.app T b) (K.target.app T a) (fb ≫ fa)).2
-  have hfa : (pd.arrowEquiv (K.target.app T b) (K.target.app T a) fa).1 = a := by
-    show (eₐ (eₐ.symm ⟨a, h, rfl⟩)).1 = a
+  have hs := (pd.arrowEquiv (K.source.app T b) (K.target.app T a) (fb ≫ fa)).property
+  have hfa : (pd.arrowEquiv (K.target.app T b) (K.target.app T a) fa).val = a := by
+    change (eₐ (eₐ.symm ⟨a, h, rfl⟩)).val = a
     simp
-  have hfb : (pd.arrowEquiv (K.source.app T b) (K.target.app T b) fb).1 = b := by
-    show (eᵦ (eᵦ.symm ⟨b, rfl, rfl⟩)).1 = b
+  have hfb : (pd.arrowEquiv (K.source.app T b) (K.target.app T b) fb).val = b := by
+    change (eᵦ (eᵦ.symm ⟨b, rfl, rfl⟩)).val = b
     simp
   have hc' :
-      (pd.arrowEquiv (K.source.app T b) (K.target.app T a) (fb ≫ fa)).1 =
+      (pd.arrowEquiv (K.source.app T b) (K.target.app T a) (fb ≫ fa)).val =
         K.compose T a b h := by
     calc
-      _ = K.comp.app T ⟨((pd.arrowEquiv (K.target.app T b) (K.target.app T a) fa).1,
-          (pd.arrowEquiv (K.source.app T b) (K.target.app T b) fb).1), _⟩ := hc
+      _ = K.comp.app T ⟨((pd.arrowEquiv (K.target.app T b) (K.target.app T a) fa).val,
+          (pd.arrowEquiv (K.source.app T b) (K.target.app T b) fb).val), _⟩ := hc
       _ = K.compose T a b h := by
         unfold Deformation.GroupoidInFunctors.compose
         congr 1

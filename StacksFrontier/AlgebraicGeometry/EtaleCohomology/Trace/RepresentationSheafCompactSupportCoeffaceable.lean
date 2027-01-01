@@ -75,21 +75,21 @@ def rightDerivedOneConstantSheafAddEquiv (V : Scheme.{u}) (Λ Λ' : Type) [Ring 
     (constantModuleCohomologyAddEquivSheafH Λ' E' V 1).symm.trans
       ((Stacks.DerivedIndexing.rightDerivedIso _ 1).app _).toLinearEquiv.toAddEquiv.symm
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.1 ⟶ Spec (.of k))
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k))
   [IsCurve k f] [Smooth f] [GeometricallyConnected f] (kbar : Type u) [Field kbar]
   [Algebra k kbar] [IsAlgClosed kbar] [Algebra.IsAlgebraic k kbar] [IsAlgClosure k kbar]
   (Λ : Type) [Ring Λ] [Fintype Λ]
   (y : GeometricPoint (fieldBaseChange (Over.mk f) kbar)) (j : CompactificationOf (Over.mk f))
-  [ConnectedSpace X.1] [ConnectedSpace (fieldBaseChange (Over.mk f) kbar)] [CompactSpace X.1]
-  [QuasiSeparatedSpace X.1]
+  [ConnectedSpace X.obj] [ConnectedSpace (fieldBaseChange (Over.mk f) kbar)] [CompactSpace X.obj]
+  [QuasiSeparatedSpace X.obj]
 
-omit [IsAlgClosure k kbar] in
+omit [IsAlgClosure k kbar] [Fintype Λ] in
 /-- **`#H¹_c(X_k̄, ℱ_P) ≤ #H¹(X_k̄, ℱ_{P'})`, both finite**, for permutation modules `P = Q[Γ/H]`
 over `Λ` and `P' = Q'[Γ/H]` over a finite ring `Λ'`, `H` open normal, `#Λ` invertible in `k̄`,
 whenever `Q ≃ Q'` as groups. -/
 theorem finite_and_natCard_compactSupportRepresentationHomology_one_le_of_addEquiv
-    (hΛ : IsUnit (Nat.card Λ : kbar))
-    (H : OpenSubgroup (EtaleFundamentalGroup X.1 (y.map (fieldBaseChangeObjProj B X f kbar
+    [Finite Λ] (hΛ : IsUnit (Nat.card Λ : kbar))
+    (H : OpenSubgroup (EtaleFundamentalGroup X.obj (y.map (fieldBaseChangeObjProj B X f kbar
       (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))) [H.toSubgroup.Normal]
     (Q : ObjectProperty.FullSubcategory (ModuleCat.isFG.{u + 1} Λ))
     (Λ' : Type) [Ring Λ'] [Finite Λ']
@@ -134,12 +134,12 @@ theorem finite_and_natCard_compactSupportRepresentationHomology_one_le_of_addEqu
   rw [Nat.card_congr e1.toEquiv, Nat.card_congr e2'.toEquiv, ← Nat.card_congr c.toEquiv]
   exact hle
 
-omit [IsAlgClosure k kbar] in
+omit [IsAlgClosure k kbar] [Fintype Λ] in
 /-- **`#H¹_c(X_k̄, ℱ_P) ≤ #H¹(X_k̄, ℱ_P)`, both finite**, for a permutation module `P = N[Γ/H]`,
 `H` open normal, `#Λ` invertible in `k̄`. -/
 theorem finite_and_natCard_compactSupportRepresentationHomology_one_le
-    (hΛ : IsUnit (Nat.card Λ : kbar))
-    (H : OpenSubgroup (EtaleFundamentalGroup X.1 (y.map (fieldBaseChangeObjProj B X f kbar
+    [Finite Λ] (hΛ : IsUnit (Nat.card Λ : kbar))
+    (H : OpenSubgroup (EtaleFundamentalGroup X.obj (y.map (fieldBaseChangeObjProj B X f kbar
       (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))) [H.toSubgroup.Normal]
     (Q : ObjectProperty.FullSubcategory (ModuleCat.isFG.{u + 1} Λ)) :
     Finite (((compactSupportRepresentationHomology B X _ Λ f j kbar).functor 1).obj
@@ -163,7 +163,7 @@ theorem coeffacement_compactSupportRepresentationHomology_zero
     (hn : IsUnit ((Fintype.card Λ : ℕ) : kbar))
     (hcompOp : IsIso (geometricComparison B X Λᵐᵒᵖ f kbar
       (contains_fieldBaseChange_of_isCurve B X f kbar) y))
-    (M : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
+    (M : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
       (y.map (fieldBaseChangeObjProj B X f kbar
         (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))) :
     Nonempty ((compactSupportRepresentationHomology B X _ Λ f j kbar).Coeffacement M 0) := by
@@ -178,9 +178,9 @@ theorem coeffacement_compactSupportRepresentationHomology_zero
       (isInducing_geometricFundamentalGroupMap B X f kbar hK y)
   -- the open normal subgroup acting trivially and the permutation module
   obtain ⟨H₀, hH₀n, hH₀o, htriv⟩ :=
-    exists_isOpen_normal_subgroup_ρ_eq_one_finiteType Λ (EtaleFundamentalGroup X.1
+    exists_isOpen_normal_subgroup_ρ_eq_one_finiteType Λ (EtaleFundamentalGroup X.obj
       (y.map (fieldBaseChangeObjProj B X f kbar hK).hom)) M
-  let H : OpenSubgroup (EtaleFundamentalGroup X.1 (y.map (fieldBaseChangeObjProj B X f kbar
+  let H : OpenSubgroup (EtaleFundamentalGroup X.obj (y.map (fieldBaseChangeObjProj B X f kbar
     hK).hom)) := ⟨H₀, hH₀o⟩
   have : H.toSubgroup.Normal := hH₀n
   let Q : ObjectProperty.FullSubcategory (ModuleCat.isFG.{u + 1} Λ) := ⟨M.obj.obj.obj.V, M.property⟩
@@ -209,7 +209,7 @@ theorem coeffacement_compactSupportRepresentationHomology_zero
     DeltaFunctor.ElementwiseEffaceable.exists_mono_map_eq_zero_of_finite (F := E)
       ((finiteTypeContinuousModuleDual Λ _).obj (Opposite.op P)) 0
   have := hι
-  have : (finiteTypeContinuousModuleDualEquivalence Λ (EtaleFundamentalGroup X.1
+  have : (finiteTypeContinuousModuleDualEquivalence Λ (EtaleFundamentalGroup X.obj
       (y.map (fieldBaseChangeObjProj B X f kbar hK).hom))).functor.Additive :=
     finiteTypeContinuousModuleDual_additive Λ _
   let c := Stacks.CategoryHomology.HomologicalDeltaFunctor.coeffacementOfDual E
@@ -232,7 +232,7 @@ theorem coeffacement_compactSupportRepresentationHomology_zero
         (congrArg ModuleCat.Hom.hom ((restrictedHomologyZeroIso Λ φ).hom.naturality S.f)).symm).symm
     rw [h0, Stacks.CategoryHomology.HomologicalDeltaFunctor.natCard_ker_map_f_eq_of_map_g_eq_zero
       Hgh hS 0 c.map_π]
-    show Nat.card ((T.functor 1).obj P) ≤
+    change Nat.card ((T.functor 1).obj P) ≤
       Nat.card (CharacterModule ((E.functor 1).obj
         ((finiteTypeContinuousModuleDual Λ _).obj (Opposite.op P))))
     rw [CharacterModule.natCard_eq, Nat.card_congr eE.toLinearEquiv.toEquiv,

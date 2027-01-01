@@ -91,9 +91,9 @@ theorem deformationTangentClass_map (f : V ⟶ V')
       ψ = (baseRingTensorModule B S hS y₀.obj.obj.left (baseFieldHom B S hS (hy₀ := hy₀))).map
         ((forget₂ (FGModuleCat.{u} k) (ModuleCat.{u} k)).map f) →
       AlgebraExtension.extOneMap ((AlgebraExtension.moduleRes
-          (smallEtaleModelTopology B S hS y₀.obj.obj.left.1)
+          (smallEtaleModelTopology B S hS y₀.obj.obj.left.obj)
           (modelEquiv B S hS y₀.obj.obj.left).inverse
-          (structureSheaf B S hS y₀.obj.obj.left.1 y₀.obj.obj.left.2)).map ψ)
+          (structureSheaf B S hS y₀.obj.obj.left.obj y₀.obj.obj.left.property)).map ψ)
         (deformationTangentClass B S hS V x hx) =
       deformationTangentClass B S hS V x hx ≫
         (deformationClassFunctor B S hS Λ y₀ hy₀).map

@@ -132,7 +132,7 @@ private noncomputable def isLimit_mapped_pullback_of_lift
   have hb : IsPullback (p.map g₁) (p.map g₂)
       (p.map a₁.hom) (p.map a₂.hom) := by
     apply (IsPullback.of_isLimit hc).of_iso'
-      (eqToIso h₀) (eqToIso h₁) (eqToIso h₂) (eqToIso x.2)
+      (eqToIso h₀) (eqToIso h₁) (eqToIso h₂) (eqToIso x.property)
     · rw [CategoryTheory.IsHomLift.fac' p c.fst g₁]
       simp [Category.assoc]
     · rw [CategoryTheory.IsHomLift.fac' p c.snd g₂]

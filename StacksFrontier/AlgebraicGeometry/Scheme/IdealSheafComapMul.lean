@@ -98,8 +98,8 @@ private lemma ext_of_forall_le_preimage (f : Y ⟶ X) {A B : Y.IdealSheafData}
     (h : ∀ (U : X.affineOpens) (V : Y.affineOpens), (V : Y.Opens) ≤ f ⁻¹ᵁ (U : X.Opens) →
       A.ideal V = B.ideal V) : A = B := by
   refine Scheme.IdealSheafData.ext_of_iSup_eq_top (ι := {p : X.affineOpens × Y.affineOpens //
-    (p.2 : Y.Opens) ≤ f ⁻¹ᵁ (p.1 : X.Opens)}) (fun p => p.1.2)
-    (eq_top_iff.2 fun y _ => ?_) fun p => h _ _ p.2
+    (p.2 : Y.Opens) ≤ f ⁻¹ᵁ (p.1 : X.Opens)}) (fun p => p.val.2)
+    (eq_top_iff.2 fun y _ => ?_) fun p => h _ _ p.property
   obtain ⟨U, V, hVU, hyV⟩ := exists_affineOpens_le_preimage f y
   exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨(U, V), hVU⟩, hyV⟩
 

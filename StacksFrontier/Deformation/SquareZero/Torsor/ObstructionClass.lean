@@ -108,28 +108,28 @@ public lemma problemPresentationToB_factor :
 public noncomputable def reducedRelationOf
     (x : RingHom.ker (problemPresentationToB S)) :
     (Algebra.Generators.self S.A S.B).toExtension.ker :=
-  ⟨reduceCoefficients S x.1, by
+  ⟨reduceCoefficients S x.val, by
     apply RingHom.mem_ker.mpr
-    have h := DFunLike.congr_fun (problemPresentationToB_factor S) x.1
-    change problemReducedPresentationToB S (reduceCoefficients S x.1) =
-      problemPresentationToB S x.1 at h
-    change problemReducedPresentationToB S (reduceCoefficients S x.1) = 0
+    have h := DFunLike.congr_fun (problemPresentationToB_factor S) x.val
+    change problemReducedPresentationToB S (reduceCoefficients S x.val) =
+      problemPresentationToB S x.val at h
+    change problemReducedPresentationToB S (reduceCoefficients S x.val) = 0
     rw [h]
-    exact RingHom.mem_ker.mp x.2⟩
+    exact RingHom.mem_ker.mp x.property⟩
 
 /-- Every relation of `A[B] → B` lifts to a relation of `A'[B] → B`. -/
 public lemma exists_relationOf_lift
     (y : (Algebra.Generators.self S.A S.B).toExtension.ker) :
     ∃ x : RingHom.ker (problemPresentationToB S), reducedRelationOf S x = y := by
-  obtain ⟨p, hp⟩ := MvPolynomial.map_surjective (algebraMap S.A' S.A) S.surjective y.1
+  obtain ⟨p, hp⟩ := MvPolynomial.map_surjective (algebraMap S.A' S.A) S.surjective y.val
   refine ⟨⟨p, ?_⟩, Subtype.ext hp⟩
   apply RingHom.mem_ker.mpr
   have h := DFunLike.congr_fun (problemPresentationToB_factor S) p
   change problemReducedPresentationToB S (reduceCoefficients S p) =
     problemPresentationToB S p at h
   change problemPresentationToB S p = 0
-  rw [← h, show reduceCoefficients S p = y.1 from hp]
-  exact RingHom.mem_ker.mp y.2
+  rw [← h, show reduceCoefficients S p = y.val from hp]
+  exact RingHom.mem_ker.mp y.property
 
 end Presentation
 

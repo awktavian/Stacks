@@ -65,8 +65,7 @@ namespace Stacks.AlgebraicGeometry.ProjTwistedSections
 universe u w
 
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local instance_reducible] ProjectiveSpectrum.top
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
+attribute [local implicit_reducible] AlgebraicGeometry.Proj
   Stacks.SheafOfModules.TensorSheafification.structureSheaf
 
 variable {S : Type u} {σ : Type w} [CommRing S] [SetLike σ S] [AddSubgroupClass σ S]
@@ -80,7 +79,7 @@ private theorem map_mul_eq {A : Type u} [CommRing A] {P : Submonoid A} (a : A)
   rw [← Localization.mk_one_eq_algebraMap a]
   induction z using Localization.induction_on with
   | H y =>
-    show LocalizedModule.map P (LinearMap.mul A A a) (LocalizedModule.mk y.1 y.2) = _
+    change LocalizedModule.map P (LinearMap.mul A A a) (LocalizedModule.mk y.1 y.2) = _
     rw [LocalizedModule.map_mk, Localization.mk_mul]
     simp only [LinearMap.mul_apply', one_mul]
     rfl
@@ -92,7 +91,7 @@ of `c`. -/
 theorem twistScalarSheafMap_zero_eq_globalSmulCenter (m : ℤ) (a : 𝒮 0)
     (c : (projRingSheaf 𝒮).obj.obj (op ⊤))
     (hc : ∀ x : ProjectiveSpectrum.top 𝒮,
-      HomogeneousLocalization.val (c.1 ⟨x, trivial⟩) =
+      HomogeneousLocalization.val (c.val ⟨x, trivial⟩) =
         algebraMap S (Localization x.asHomogeneousIdeal.toIdeal.primeCompl) (a : S)) :
     twistScalarSheafMap 𝒮 0 m m (twistedDegree_zero m) a =
       (globalSmulCenter (AlgebraicGeometry.Proj 𝒮) c).app (twistingSheaf 𝒮 m) := by
@@ -102,11 +101,11 @@ theorem twistScalarSheafMap_zero_eq_globalSmulCenter (m : ℤ) (a : 𝒮 0)
   apply ModuleCat.hom_ext
   ext s
   refine Subtype.ext (funext fun x => ?_)
-  have key : LocalizedModule.map x.1.asHomogeneousIdeal.toIdeal.primeCompl
-        (LinearMap.mul S S (a : S)) (s.1 x) =
-      HomogeneousLocalization.val (c.1 ⟨x.1, trivial⟩) * s.1 x :=
-    (map_mul_eq (a : S) (s.1 x)).trans
-      (congrArg (fun z => z * s.1 x) (hc x.1).symm)
+  have key : LocalizedModule.map x.val.asHomogeneousIdeal.toIdeal.primeCompl
+        (LinearMap.mul S S (a : S)) (s.val x) =
+      HomogeneousLocalization.val (c.val ⟨x.val, trivial⟩) * s.val x :=
+    (map_mul_eq (a : S) (s.val x)).trans
+      (congrArg (fun z => z * s.val x) (hc x.val).symm)
   exact key
 
 variable (F : SheafOfModules.{u}
@@ -150,8 +149,9 @@ theorem tensorSheafMap_id_globalSmulCenter (m : ℤ) (c : (projRingSheaf 𝒮).o
     (congrArg (Stacks.SheafOfModules.TensorStalkRingedSpace.toTensorSheafSection
         (AlgebraicGeometry.Proj 𝒮).toRingedSpace F (twistingSheaf 𝒮 m) (op U))
       crossScalar).trans
-      (map_smul ((Stacks.SheafOfModules.TensorStalkRingedSpace.sheafifyUnit
-        (AlgebraicGeometry.Proj 𝒮).toRingedSpace
+      (map_smul (((Stacks.SheafOfModules.Tensor.sheafificationAdjunction
+        ⟨(AlgebraicGeometry.Proj 𝒮).toRingedSpace.presheaf,
+          (AlgebraicGeometry.Proj 𝒮).toRingedSpace.IsSheaf⟩).unit.app
         ((PresheafOfModules.tensorObj (O := ((AlgebraicGeometry.Proj 𝒮).toRingedSpace).presheaf)
           (F.val) ((twistingSheaf 𝒮 m).val)))).app (op U)).hom _ _)
   exact key
@@ -162,12 +162,12 @@ degree-zero `a`. Then the morphism `ℱ(m) ⟶ ℱ(m)` induced by `a` is the act
 theorem twistSheafScalarMap_zero_eq_globalSmulCenter (m : ℤ) (a : 𝒮 0)
     (c : (projRingSheaf 𝒮).obj.obj (op ⊤))
     (hc : ∀ x : ProjectiveSpectrum.top 𝒮,
-      HomogeneousLocalization.val (c.1 ⟨x, trivial⟩) =
+      HomogeneousLocalization.val (c.val ⟨x, trivial⟩) =
         algebraMap S (Localization x.asHomogeneousIdeal.toIdeal.primeCompl) (a : S)) :
     twistSheafScalarMap 𝒮 F 0 m m (twistedDegree_zero m) a =
       (globalSmulCenter (AlgebraicGeometry.Proj 𝒮) c).app (twistSheafOfModules 𝒮 F m) := by
   refine Eq.trans ?_ (tensorSheafMap_id_globalSmulCenter 𝒮 F m c)
-  show ((Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor
+  change ((Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor
       ⟨(((AlgebraicGeometry.Proj 𝒮).toRingedSpace)).presheaf,
         (((AlgebraicGeometry.Proj 𝒮).toRingedSpace)).IsSheaf⟩)).map
       (((𝟙 F), (twistScalarSheafMap 𝒮 0 m m (twistedDegree_zero m) a)) :
@@ -191,7 +191,7 @@ with `m`. -/
 theorem cast_homogeneousScalarTwistedSections_zero (m : ℤ) (a : 𝒮 0)
     (c : (projRingSheaf 𝒮).obj.obj (op ⊤))
     (hc : ∀ x : ProjectiveSpectrum.top 𝒮,
-      HomogeneousLocalization.val (c.1 ⟨x, trivial⟩) =
+      HomogeneousLocalization.val (c.val ⟨x, trivial⟩) =
         algebraMap S (Localization x.asHomogeneousIdeal.toIdeal.primeCompl) (a : S))
     (s : twistedSectionsComponent 𝒮 F m) :
     cast (congrArg (twistedSectionsComponent 𝒮 F) (twistedDegree_zero m))
@@ -207,8 +207,7 @@ namespace Stacks.ProjectiveSpace.Cohomology
 universe u
 
 attribute [local instance] MvPolynomial.gradedAlgebra
-attribute [local instance_reducible] ProjectiveSpectrum.top
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
+attribute [local implicit_reducible] AlgebraicGeometry.Proj
   Stacks.SheafOfModules.TensorSheafification.structureSheaf
 
 open Stacks.AlgebraicGeometry.ProjPolyChart (polyGrading)

@@ -224,8 +224,7 @@ theorem rationalChowMap_of_tmul (d : ℤ → ℤ)
 theorem rationalChowMap_zero (d : ℤ → ℤ) :
     rationalChowMap C sX sY d (fun _ => 0) = 0 :=
   DirectSum.linearMap_ext ℚ fun n => LinearMap.ext fun t => by
-    induction t using TensorProduct.induction_on with
-    | zero => simp only [map_zero]
+    induction t using TensorProduct.inductionOn with
     | tmul r α =>
       rw [LinearMap.comp_apply, rationalChowMap_lof, LinearMap.baseChange_tmul,
         AddMonoidHom.coe_toIntLinearMap, AddMonoidHom.zero_apply, TensorProduct.tmul_zero,
@@ -349,8 +348,7 @@ theorem lciGysinRationalComponent_comp_rationalChowCap (q p : ℤ)
         lciGysinRationalComponent C sX sY hf hlci h q := by
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian sX
   have : IsLocallyNoetherian Y := LocallyOfFiniteType.isLocallyNoetherian sY
-  induction y using TensorProduct.induction_on with
-  | zero => simp only [map_zero, LinearMap.comp_zero, LinearMap.zero_comp]
+  induction y using TensorProduct.inductionOn with
   | add y y' hy hy' =>
     rw [map_add, map_add, map_add, LinearMap.comp_add, LinearMap.add_comp, hy, hy']
   | tmul r c =>
@@ -455,8 +453,7 @@ theorem lciGysinRational_rationalChernCharacterCap [Finite (_root_.ConnectedComp
       rationalChernCharacterCap C sX
         ((VectorBundleKZero.pullback f).toIntLinearMap.baseChange ℚ x)
         (lciGysinRational C sX sY hf hlci h β) := by
-  induction x using TensorProduct.induction_on with
-  | zero => simp only [map_zero, LinearMap.zero_apply]
+  induction x using TensorProduct.inductionOn with
   | tmul r a =>
     rw [rationalChernCharacterCap_tmul, LinearMap.baseChange_tmul,
       AddMonoidHom.coe_toIntLinearMap, rationalChernCharacterCap_tmul, LinearMap.smul_apply,
@@ -510,8 +507,7 @@ theorem rationalProperChowPushforward_comp_rationalChowCap (p : ℤ)
                 ℚ) y) =
       rationalChowCap C (gysinSystemOfInvertible C) sY p y ∘ₗ
         rationalProperChowPushforward C sX sY hf := by
-  induction y using TensorProduct.induction_on with
-  | zero => simp only [map_zero, LinearMap.comp_zero, LinearMap.zero_comp]
+  induction y using TensorProduct.inductionOn with
   | add y y' hy hy' =>
     rw [map_add, map_add, map_add, LinearMap.comp_add, LinearMap.add_comp, hy, hy']
   | tmul r c =>
@@ -561,8 +557,7 @@ theorem rationalProperChowPushforward_rationalChernCharacterCap
     rationalProperChowPushforward C sX sY hf (rationalChernCharacterCap C sX
         ((VectorBundleKZero.pullback f).toIntLinearMap.baseChange ℚ x) γ) =
       rationalChernCharacterCap C sY x (rationalProperChowPushforward C sX sY hf γ) := by
-  induction x using TensorProduct.induction_on with
-  | zero => simp only [map_zero, LinearMap.zero_apply]
+  induction x using TensorProduct.inductionOn with
   | tmul r a =>
     rw [LinearMap.baseChange_tmul, AddMonoidHom.coe_toIntLinearMap,
       rationalChernCharacterCap_tmul, rationalChernCharacterCap_tmul, LinearMap.smul_apply,
@@ -599,21 +594,21 @@ theorem cycleGroupRestrict_fundamentalCycle (k : ℤ) :
     have h1 := cycleAssociatedToClosedSubscheme_apply C sX (𝟙 X) k ⟨v z, hvz⟩
       (by change relativeDimension C.dimensionFunction sX (v z) = k; rw [← hδ]; exact hz.2)
     have h2 := cycleAssociatedToClosedSubscheme_apply C sU (𝟙 U) k ⟨z, hz.1⟩ hz.2
-    change (cycleAssociatedToClosedSubscheme C sX (𝟙 X) k).1 (v z) =
-      (cycleAssociatedToClosedSubscheme C sU (𝟙 U) k).1 z
+    change (cycleAssociatedToClosedSubscheme C sX (𝟙 X) k).val (v z) =
+      (cycleAssociatedToClosedSubscheme C sU (𝟙 U) k).val z
     refine h1.trans (Eq.trans ?_ h2.symm)
     rw [componentMultiplicity_eq_length_stalk, componentMultiplicity_eq_length_stalk]
     exact congrArg (fun n : ℕ∞ => ((n.toNat : ℕ) : ℤ)) (Module.length_eq_of_ringEquiv
       (asIso (v.stalkMap z)).commRingCatIsoToRingEquiv)
-  · change (cycleAssociatedToClosedSubscheme C sX (𝟙 X) k).1 (v z) =
-      (cycleAssociatedToClosedSubscheme C sU (𝟙 U) k).1 z
+  · change (cycleAssociatedToClosedSubscheme C sX (𝟙 X) k).val (v z) =
+      (cycleAssociatedToClosedSubscheme C sU (𝟙 U) k).val z
     rw [cycleAssociatedToClosedSubscheme_apply_eq_zero C sX (𝟙 X) k (v z) ?_,
       cycleAssociatedToClosedSubscheme_apply_eq_zero C sU (𝟙 U) k z ?_]
     · rintro ⟨ξ, hξ, hd⟩
-      exact hz ⟨hξ ▸ ξ.2, hd⟩
+      exact hz ⟨hξ ▸ ξ.property, hd⟩
     · rintro ⟨ξ, hξ, hd⟩
-      have hξ' : ξ.1 = v z := hξ
-      refine hz ⟨v.isOpenEmbedding.mem_genericPoints_iff.1 (hξ' ▸ ξ.2), ?_⟩
+      have hξ' : ξ.val = v z := hξ
+      refine hz ⟨v.isOpenEmbedding.mem_genericPoints_iff.1 (hξ' ▸ ξ.property), ?_⟩
       rw [hδ]
       exact hd
 
@@ -631,7 +626,7 @@ vanishes in every degree `k ≠ n`. -/
 theorem fundamentalChowClass_eq_zero_of_deltaDimension_eq {T : Scheme.{u}} (sT : T ⟶ C.S)
     [LocallyOfFiniteType sT] {n k : ℤ}
     (hT : ∀ W : irreducibleComponents T, deltaDimension C sT
-      ⟨W, W.2.1, isClosed_of_mem_irreducibleComponents (W : Set T) W.2⟩ = n)
+      ⟨W, W.property.1, isClosed_of_mem_irreducibleComponents (W : Set T) W.property⟩ = n)
     (hk : k ≠ n) : fundamentalChowClass C sT k = 0 := by
   rw [fundamentalChowClass, fundamentalCycle_eq_zero_of_notMem_fundamentalClassDegrees C sT ?_,
     map_zero]
@@ -767,7 +762,7 @@ theorem chowGroupRestrict_lciGysinChow_fundamentalChowClass
       (chowGroupRestrict_congr C _ _ u₀ hu₀ (n - q) (w ≫ v') hw.symm _)) z
   rw [hR]
   have hT : ∀ W : irreducibleComponents (V : Scheme.{u}), deltaDimension C (V.ι ≫ sY)
-      ⟨W, W.2.1, isClosed_of_mem_irreducibleComponents (W : Set V) W.2⟩ = nb :=
+      ⟨W, W.property.1, isClosed_of_mem_irreducibleComponents (W : Set V) W.property⟩ = nb :=
     deltaDimension_connectedComponentOpens C sY hY b
   by_cases hn : n = nb
   swap

@@ -63,11 +63,13 @@ source's statement, for which `dim X_ȳ = d`.
 * [Stacks Project, Tag 08B1](https://stacks.math.columbia.edu/tag/08B1)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 
@@ -92,7 +94,7 @@ theorem CompletionIsoLimitOfQuotients.subsingleton {A : Type*} [CommRing A] [IsN
   have : Subsingleton (towerLimit Q U) :=
     ⟨fun a b => Subtype.ext (funext fun n => Subsingleton.elim _ _)⟩
   have : Subsingleton (AdicCompletion I M) := e.toEquiv.subsingleton
-  have := IsHausdorff.of_le_jacobson I M hI
+  have := IsHausdorff.of_le_jacobson I M (hI.trans_eq Ideal.jacobson_bot)
   exact (AdicCompletion.of_injective I M).subsingleton
 
 end Stacks.AdicTowerComparison
@@ -110,7 +112,7 @@ theorem IsLocalRing.subsingleton_primeSpectrum_quotient {R : Type*} [CommRing R]
       (PrimeSpectrum.comap (Ideal.Quotient.mk J) P).isPrime.ne_top ?_).symm
     refine hJ.trans ((Ideal.IsPrime.radical_le_iff
       (PrimeSpectrum.comap (Ideal.Quotient.mk J) P).isPrime).2 fun a ha => ?_)
-    show Ideal.Quotient.mk J a ∈ P.asIdeal
+    change Ideal.Quotient.mk J a ∈ P.asIdeal
     rw [Ideal.Quotient.eq_zero_iff_mem.2 ha]
     exact P.asIdeal.zero_mem
   exact ⟨fun P Q => PrimeSpectrum.comap_injective_of_surjective _ Ideal.Quotient.mk_surjective
@@ -138,30 +140,32 @@ applies. -/
 theorem isZero_rightDerived_globalSectionsFunctor_of_isPullback_of_subsingleton
     {X Y X' : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsProper B S hS f.hom)
     {T : BigFppfOver B S hS} (hTa : IsAffine ((BigFppfOver.toScheme B S hS).obj T))
-    (hT : Subsingleton ((BigFppfOver.toScheme B S hS).obj T)) (c : yoneda.obj T ⟶ Y.1)
-    (g' : X'.1 ⟶ X.1) (f' : X'.1 ⟶ yoneda.obj T) (sq : IsPullback g' f' f.hom c)
-    (t : points B S hS (yoneda.obj T)) (p : FieldValuedPoint B S hS Y.1)
-    (hp : pointsMap B S hS (yoneda.obj T) c t = p.class B S hS Y.1) (d : WithBot ℕ∞)
+    (hT : Subsingleton ((BigFppfOver.toScheme B S hS).obj T)) (c : yoneda.obj T ⟶ Y.obj)
+    (g' : X'.obj ⟶ X.obj) (f' : X'.obj ⟶ yoneda.obj T) (sq : IsPullback g' f' f.hom c)
+    (t : points B S hS (yoneda.obj T)) (p : FieldValuedPoint B S hS Y.obj)
+    (hp : pointsMap B S hS (yoneda.obj T) c t = p.class B S hS Y.obj) (d : WithBot ℕ∞)
     (hd : dimension B S hS (pullback (yonedaEquiv.symm p.value) f.hom)
       (isAlgebraicSpace_pullback B S hS (yonedaEquiv.symm p.value) f.hom
-        (isAlgebraicSpace_yoneda B S hS (p.siteObject B S hS Y.1)) X.2 Y.2) ≤ d)
-    (G : Modules.{u, u} B S hS X'.1 X'.2) (hG : G.IsQuasicoherentOnSite) (q : ℕ) (hq : d < q) :
+        (isAlgebraicSpace_yoneda B S hS (p.siteObject B S hS Y.obj)) X.property Y.property) ≤ d)
+    (G : Modules.{u, u} B S hS X'.obj
+        X'.property) (hG : G.IsQuasicoherentOnSite) (q : ℕ) (hq : d < q) :
     IsZero (((globalSectionsFunctor.{u + 1, u, u, u} (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS X'.1 X'.2).O)).rightDerived q).obj G) := by
+      (smallEtaleRingedSite B S hS X'.obj X'.property).O)).rightDerived q).obj G) := by
   have hTalg := isAlgebraicSpace_yoneda B S hS T
-  have hf' : IsProper B S hS f' := isProper_of_isPullback B S hS X'.2 X.2 hTalg Y.2 sq hf
-  have hqc : IsQuasiCompactSpace B S hS X'.1 :=
+  have hf' : IsProper B S hS f' :=
+    isProper_of_isPullback B S hS X'.property X.property hTalg Y.property sq hf
+  have hqc : IsQuasiCompactSpace B S hS X'.obj :=
     isQuasiCompactSpace_source_of_isQuasiCompact B S hS hTalg
       (isQuasiCompactSpace_yoneda_of_isAffine B S hS T hTa) hf'.2.1.2
-  have hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X'.1 :=
-    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal X'.2
+  have hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X'.obj :=
+    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal X'.property
       (isAbsolutelyQuasiSeparated_of_isQuasiSeparatedScheme B S hS (yoneda.obj T)
         B.contains_terminal ⟨T, inferInstance, ⟨Functor.RepresentableBy.yoneda T⟩⟩)
       (isQuasiSeparated_of_isSeparated B S hS hf'.1)
-  have hdim : dimension B S hS X'.1 X'.2 ≤ d := by
-    rwa [dimension_eq_of_iso B S hS X'.2
-        (isAlgebraicSpace_pullback B S hS f.hom c X.2 hTalg Y.2) sq.isoPullback,
-      dimension_pullback_eq_of_subsingleton B S hS f.hom X.2 Y.2 hf.2.1 hT c t p hp]
+  have hdim : dimension B S hS X'.obj X'.property ≤ d := by
+    rwa [dimension_eq_of_iso B S hS X'.property
+        (isAlgebraicSpace_pullback B S hS f.hom c X.property hTalg Y.property) sq.isoPullback,
+      dimension_pullback_eq_of_subsingleton B S hS f.hom X.property Y.property hf.2.1 hT c t p hp]
   exact isZero_rightDerived_globalSectionsFunctor_of_dimension_le B S hS X' hqc hqs d hdim G hG
     q hq
 
@@ -188,10 +192,10 @@ coherent `𝒪_X`-module.  Then `(Rᵖ f_* ℱ)_ȳ` is a finite module over the 
 quasi-coherent module of finite type is finite. -/
 theorem module_finite_moduleHigherPushforwardGeometricStalk {X Y : AlgebraicSpaces B S hS}
     (f : X ⟶ Y) (hf : IsProper B S hS f.hom)
-    (hY : HasEtaleLocalProperty B S hS Y.1 (fun V : Scheme.{u} ↦ IsLocallyNoetherian V))
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : IsCoherent B S hS X.1 X.2 F) (p : ℕ)
-    (y : GeometricPoint B S hS Y.1) :
-    Module.Finite (etaleLocalRing B S hS Y.1 y)
+    (hY : HasEtaleLocalProperty B S hS Y.obj (fun V : Scheme.{u} ↦ IsLocallyNoetherian V))
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : IsCoherent B S hS X.obj X.property F) (p : ℕ)
+    (y : GeometricPoint B S hS Y.obj) :
+    Module.Finite (etaleLocalRing B S hS Y.obj y)
       (moduleHigherPushforwardGeometricStalk B S hS f F p y) :=
   have hcoh := isCoherent_higherDirectImage_of_isProper B S hS f hf hY F hF p
   module_finite_geometricModuleStalk B S hS Y _ hcoh.toIsQuasicoherentOnSite
@@ -203,8 +207,8 @@ section InfinitesimalNeighbourhood
 
 open IsLocalRing
 
-variable {B S hS} {X Y : AlgebraicSpaces B S hS} (y : GeometricPoint B S hS Y.1)
-  (hY : HasEtaleLocalProperty B S hS Y.1 (fun V : Scheme.{u} ↦ IsLocallyNoetherian V))
+variable {B S hS} {X Y : AlgebraicSpaces B S hS} (y : GeometricPoint B S hS Y.obj)
+  (hY : HasEtaleLocalProperty B S hS Y.obj (fun V : Scheme.{u} ↦ IsLocallyNoetherian V))
 
 /-- The evaluation `Γ(Spec 𝒪_{Y, ȳ}, 𝒪) ⟶ κ(ȳ)` at the closed point. -/
 noncomputable abbrev etaleLocalRingSpecFunctionsEval :
@@ -245,7 +249,7 @@ theorem exists_pointsMap_idealQuotientSpec_eq_class
       pointsMap B S hS _ (schemeSpaceMap (idealQuotientSpecMap B S hS J) ≫
         schemeSpaceMap (etaleLocalRingSpecToChart (y := y) hY) ≫
         chartToSpace B S hS Y (affineEtaleNeighborhood Y y).chart).hom t =
-        y.val.class B S hS Y.1 := by
+        y.val.class B S hS Y.obj := by
   let U₀ := affineEtaleNeighborhood Y y
   let ψ : (_ ⧸ J) →+* y.val.carrier := Ideal.Quotient.lift J (etaleLocalRingSpecFunctionsEval y hY)
     fun a ha => etaleLocalRingSpecFunctionsEval_eq_zero y hY (hJ ha)
@@ -266,7 +270,7 @@ theorem exists_pointsMap_idealQuotientSpec_eq_class
         (show Γ(Spec (.of (etaleLocalRingModel Y y)), ⊤) from b))
     rw [CommRingCat.comp_apply, CommRingCat.comp_apply, Iso.hom_inv_id_apply] at h2
     rw [CommRingCat.comp_apply, CommRingCat.comp_apply] at h1
-    show (Spec.map (CommRingCat.ofHom ψ)).appTop _ =
+    change (Spec.map (CommRingCat.ofHom ψ)).appTop _ =
       (Spec.map (CommRingCat.ofHom (etaleLocalRingModelEval Y y))).appTop b
     rw [← h1, ← h2]
     rfl
@@ -282,14 +286,14 @@ theorem exists_pointsMap_idealQuotientSpec_eq_class
         (etaleLocalRingSpecObject (y := y) hY).hom.hom := rfl
   have e2 : (etaleLocalRingSpecObject (y := y) hY).hom.hom =
       (BigFppfOver.toScheme B S hS).map (etaleLocalRingSpecToChart (y := y) hY) ≫
-        ((SmallEtale.toOver B S hS Y.1).obj U₀.chart).hom.hom := rfl
+        ((SmallEtale.toOver B S hS Y.obj).obj U₀.chart).hom.hom := rfl
   have e3 : (BigFppfOver.toScheme B S hS).map U₀.point ≫
-      ((SmallEtale.toOver B S hS Y.1).obj U₀.chart).hom.hom =
-      (y.val.siteObject B S hS Y.1).hom.hom :=
+      ((SmallEtale.toOver B S hS Y.obj).obj U₀.chart).hom.hom =
+      (y.val.siteObject B S hS Y.obj).hom.hom :=
     congrArg (fun k => k.hom) (Over.w U₀.point)
-  let τ : y.val.siteObject B S hS Y.1 ⟶ idealQuotientSpecObject B S hS J :=
+  let τ : y.val.siteObject B S hS Y.obj ⟶ idealQuotientSpecObject B S hS J :=
     Over.homMk (ObjectProperty.homMk g) (ObjectProperty.hom_ext _ (by
-      show g ≫ (idealQuotientSpecObject B S hS J).hom.hom = _
+      change g ≫ (idealQuotientSpecObject B S hS J).hom.hom = _
       rw [e1, e2, ← Category.assoc, ← Category.assoc, hg]
       exact e3))
   have hτ : (τ ≫ idealQuotientSpecMap B S hS J) ≫ etaleLocalRingSpecToChart (y := y) hY =
@@ -298,15 +302,15 @@ theorem exists_pointsMap_idealQuotientSpec_eq_class
   have hv : (schemeSpaceMap (idealQuotientSpecMap B S hS J) ≫
       schemeSpaceMap (etaleLocalRingSpecToChart (y := y) hY) ≫
       chartToSpace B S hS Y (affineEtaleNeighborhood Y y).chart).hom.app
-        (Opposite.op (y.val.siteObject B S hS Y.1)) τ = y.val.value := by
-    show U₀.chart.obj.hom.app (Opposite.op (y.val.siteObject B S hS Y.1))
+        (Opposite.op (y.val.siteObject B S hS Y.obj)) τ = y.val.value := by
+    change U₀.chart.obj.hom.app (Opposite.op (y.val.siteObject B S hS Y.obj))
       ((τ ≫ idealQuotientSpecMap B S hS J) ≫ etaleLocalRingSpecToChart (y := y) hY) = _
     rw [hτ]
     exact U₀.point_comp
   exact ⟨FieldValuedPoint.class B S hS _
       { carrier := y.val.carrier, contained := y.val.contained, toBase := y.val.toBase,
         value := τ },
-    congrArg (FieldValuedPoint.class B S hS Y.1) (FieldValuedPoint.map_mk_eq
+    congrArg (FieldValuedPoint.class B S hS Y.obj) (FieldValuedPoint.map_mk_eq
       (G := (schemeSpace (idealQuotientSpecObject B S hS J)).obj)
       (schemeSpaceMap (idealQuotientSpecMap B S hS J) ≫
         schemeSpaceMap (etaleLocalRingSpecToChart (y := y) hY) ≫
@@ -332,8 +336,8 @@ theorem subsingleton_geometricInfinitesimalNeighbourhoodCohomology (hf : IsPrope
     (d : WithBot ℕ∞)
     (hd : dimension B S hS (pullback (yonedaEquiv.symm y.val.value) f.hom)
       (isAlgebraicSpace_pullback B S hS (yonedaEquiv.symm y.val.value) f.hom
-        (isAlgebraicSpace_yoneda B S hS (y.val.siteObject B S hS Y.1)) X.2 Y.2) ≤ d)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite) (p : ℕ) (hp : d < p)
+        (isAlgebraicSpace_yoneda B S hS (y.val.siteObject B S hS Y.obj)) X.property Y.property) ≤ d)
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : F.IsQuasicoherentOnSite) (p : ℕ) (hp : d < p)
     (n : ℕ) : Subsingleton (geometricInfinitesimalNeighbourhoodCohomology f y hY F p n) := by
   rcases n with _ | n
   · have h0 := geometricInfinitesimalNeighbourhoodCohomology_smul_eq_zero f y hY F hF p 0 1
@@ -374,15 +378,16 @@ module over a Noetherian local ring embeds in its completion. -/
 @[stacks 0A4T]
 theorem subsingleton_moduleHigherPushforwardGeometricStalk_of_dimension_le
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsProper B S hS f.hom)
-    (hY : HasEtaleLocalProperty B S hS Y.1 (fun V : Scheme.{u} ↦ IsLocallyNoetherian V))
-    (y : GeometricPoint B S hS Y.1) (d : WithBot ℕ∞)
+    (hY : HasEtaleLocalProperty B S hS Y.obj (fun V : Scheme.{u} ↦ IsLocallyNoetherian V))
+    (y : GeometricPoint B S hS Y.obj) (d : WithBot ℕ∞)
     (hd : dimension B S hS (pullback (yonedaEquiv.symm y.val.value) f.hom)
       (isAlgebraicSpace_pullback B S hS (yonedaEquiv.symm y.val.value) f.hom
-        (isAlgebraicSpace_yoneda B S hS (y.val.siteObject B S hS Y.1)) X.2 Y.2) ≤ d)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : IsCoherent B S hS X.1 X.2 F) (p : ℕ) (hp : d < p) :
+        (isAlgebraicSpace_yoneda B S hS (y.val.siteObject B S hS Y.obj)) X.property Y.property) ≤ d)
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : IsCoherent B S hS X.obj X.property
+        F) (p : ℕ) (hp : d < p) :
     Subsingleton (moduleHigherPushforwardGeometricStalk B S hS f F p y) := by
   have := isNoetherianRing_etaleLocalRingSpecFunctions y hY
-  have : Module.Finite (etaleLocalRing B S hS Y.1 y)
+  have : Module.Finite (etaleLocalRing B S hS Y.obj y)
       (geometricModuleStalk B S hS Y y (moduleHigherPushforward B S hS f F p)) :=
     module_finite_moduleHigherPushforwardGeometricStalk B S hS f hf hY F hF p y
   have : Module.Finite
@@ -407,13 +412,15 @@ discrete underlying space, has dimension at most `0`, and Stacks 0A4T applies. -
 @[stacks 0A4S]
 theorem subsingleton_moduleHigherPushforwardGeometricStalk_of_discreteTopology
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsProper B S hS f.hom)
-    (hY : HasEtaleLocalProperty B S hS Y.1 (fun V : Scheme.{u} ↦ IsLocallyNoetherian V))
-    (y : GeometricPoint B S hS Y.1)
+    (hY : HasEtaleLocalProperty B S hS Y.obj (fun V : Scheme.{u} ↦ IsLocallyNoetherian V))
+    (y : GeometricPoint B S hS Y.obj)
     (hdisc : DiscreteTopology (points B S hS (pullback (yonedaEquiv.symm y.val.value) f.hom)))
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : IsCoherent B S hS X.1 X.2 F) (p : ℕ) (hp : 0 < p) :
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : IsCoherent B S hS X.obj X.property
+        F) (p : ℕ) (hp : 0 < p) :
     Subsingleton (moduleHigherPushforwardGeometricStalk B S hS f F p y) :=
   subsingleton_moduleHigherPushforwardGeometricStalk_of_dimension_le B S hS f hf hY y 0
-    (dimension_pullback_le_zero_of_discreteTopology B S hS f.hom X.2 Y.2 hf.2.1.1 y.val hdisc) F hF
+    (dimension_pullback_le_zero_of_discreteTopology B S hS f.hom X.property Y.property hf.2.1.1
+        y.val hdisc) F hF
     p (by exact_mod_cast hp)
 
 end AlgebraicGeometry.Space

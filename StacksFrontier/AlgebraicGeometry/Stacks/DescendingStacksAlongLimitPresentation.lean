@@ -240,7 +240,7 @@ theorem exists_smoothGroupoid_overBase_of_affineSmoothChart (Y : AlgebraicSpaces
   let c' : (fibredCategory B S hS G₀.objects.obj).val ⥤ᵇ 𝒳.val.val :=
     BasedFunctor.comp (quotientStackProjection G₀) P.canonicalMap
   have α₀ : BasedFunctor.comp eUb c' ≅ BasedFunctor.comp a.hom.hom (BasedFunctor.id 𝒳.val.val) :=
-    BasedNatIso.mkNatIso P.extends_f.1 P.extends_f.2
+    BasedNatIso.mkNatIso P.extends_f.val P.extends_f.property
   let a'c : fibredCategory B S hS G₀.objects.obj ⟶ 𝒳.val := Bicategory.InducedBicategory.mkHom c'
   let a' : algebraicSpaceStack.{u, w} B S hS G₀.objects.obj G₀.objects.property ⟶
       𝒳 := Bicategory.InducedBicategory.mkHom a'c
@@ -285,9 +285,9 @@ theorem exists_smoothGroupoid_overBase_of_affineSmoothChart (Y : AlgebraicSpaces
     Space.isQuasiSeparated_of_isQuasiSeparatedOver B S hS
       (Space.isQuasiSeparatedOver_of_isAbsolutelyQuasiSeparated B S hS hZ hUalg hUqs) u.hom
   -- quasi-compactness and quasi-separatedness of the chart, read off its graph over `Y`
-  have hrepu : IsRepresentableByAlgebraicSpaces B S hS (associatedMap B S hS u.hom).1.hom :=
+  have hrepu : IsRepresentableByAlgebraicSpaces B S hS (associatedMap B S hS u.hom).val.hom :=
     isRepresentableByAlgebraicSpaces_associatedMap (X := G₀.objects) (Y := Y) u.hom
-  have α₁ : BasedFunctor.comp eUb (associatedMap B S hS u.hom).1.hom ≅
+  have α₁ : BasedFunctor.comp eUb (associatedMap B S hS u.hom).val.hom ≅
       BasedFunctor.comp (a ≫ f).hom.hom (BasedFunctor.id (fibredCategory B S hS Y.obj).val) :=
     eqToIso (congrArg (BasedFunctor.comp eUb) (restrictedMorphism_spec G₀ L).symm) ≪≫
       BasedCategory.isoWhiskerRight α₀ f.hom.hom
@@ -296,15 +296,15 @@ theorem exists_smoothGroupoid_overBase_of_affineSmoothChart (Y : AlgebraicSpaces
     Functor.isEquivalence_refl
   have hrepaf : IsRepresentableByAlgebraicSpaces B S hS (a ≫ f).hom.hom :=
     (isRepresentableByAlgebraicSpaces_iff_of_equivalences B S hS (a ≫ f).hom.hom
-      (associatedMap B S hS u.hom).1.hom eUb (BasedFunctor.id _) α₁).1 hrepu
+      (associatedMap B S hS u.hom).val.hom eUb (BasedFunctor.id _) α₁).1 hrepu
   have hPaf : ∀ (Q : MorphismProperty (AlgebraicSpaces B S hS)) [Q.IsStableUnderBaseChange]
       [Q.IsLocalAtTarget (Space.Topology.fppf.precoverage.{u, u} B S hS)],
       Q u → HasRelativeProperty.{u, u, u + 1, u} B S hS Q (a ≫ f).hom hrepaf := by
     intro Q _ _ hQ
     refine relativeProperty_of_equivalences B S hS Q (a ≫ f).hom.hom
-      (associatedMap B S hS u.hom).1.hom eUb (BasedFunctor.id _) α₁ ?_
+      (associatedMap B S hS u.hom).val.hom eUb (BasedFunctor.id _) α₁ ?_
     refine (hasRelativeProperty_iff_prop_representingMap.{u, u} B S hS Q
-      (associatedMap B S hS u.hom).1 hrepu G₀.objects.obj Y.obj hUalg Y.property
+      (associatedMap B S hS u.hom).val hrepu G₀.objects.obj Y.obj hUalg Y.property
       (StacksRepresentableCFG.EquivalenceOver.refl _)
       (StacksRepresentableCFG.EquivalenceOver.refl _)).2 ?_
     rw [representingMap_associatedMap]
@@ -338,7 +338,7 @@ theorem exists_smoothGroupoid_overBase_of_affineSmoothChart (Y : AlgebraicSpaces
       G₀.source.hom u.hom (Space.isLocallyOfFinitePresentation_of_isSmooth B S hS hssm) (hulfp hf)
   · exact Space.isLocallyOfFiniteType_comp B S hS G₀.arrows.property hUalg Y.property
       G₀.source.hom u.hom (Space.isLocallyOfFiniteType_of_isSmooth B S hS hssm) (hulft hf)
-  · show Eb.inverse.comp (quotientStackToBase G) ≅ f.hom.hom
+  · change Eb.inverse.comp (quotientStackToBase G) ≅ f.hom.hom
     rw [hL, show L = BasedFunctor.comp Eb.functor f.hom.hom from
       congrArg (fun F => BasedFunctor.comp F f.hom.hom) hc.symm]
     exact BasedCategory.isoWhiskerRight Eb.counitIso f.hom.hom

@@ -221,12 +221,12 @@ theorem isProper_chowCoverHom
   isProper_of_refinedValuativeCriterion B S hS
     (isAlgebraicSpace_yoneda B S hS V)
     (isAlgebraicSpace_yoneda B S hS (chowCoverObj B S hS X Wch c hc hsep Yo j n V e hj))
-    X.2 (yoneda.map (chowDenseIncl B S hS X Wch c hc hsep Yo j n V e hj i₀)) ψ
+    X.property (yoneda.map (chowDenseIncl B S hS X Wch c hc hsep Yo j n V e hj i₀)) ψ
     (isQuasiCompact_of_isHQuasiProjective_source B S hS _ ψ hXsep hqp)
     (isQuasiCompact_yoneda_map_of_compactSpace B S hS
       (chowDenseIncl B S hS X Wch c hc hsep Yo j n V e hj i₀) hVc hX'qs)
     (isQuasiSeparated_of_isHQuasiProjective_source B S hS _ ψ hqp)
-    (isLocallyOfFiniteType_of_isHQuasiProjective_source B S hS _ ψ X.2 hqp)
+    (isLocallyOfFiniteType_of_isHQuasiProjective_source B S hS _ ψ X.property hqp)
     (denseRange_pointsMap_chowDenseIncl B S hS X Wch c hc hsep Yo j n V e hj hVqc i₀)
     (fun q _ _ ↦ subsingleton_lift_of_isHQuasiProjective_source B S hS _ ψ hqp q)
     (fun q g hg ↦ exists_dominatingExtension_lift_chowCover B S hS X Wch c hc hsep hcs Yo j n V

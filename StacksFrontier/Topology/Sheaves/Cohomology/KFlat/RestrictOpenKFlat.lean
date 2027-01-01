@@ -215,24 +215,24 @@ scalars along a ring isomorphism preserves K-flatness
 theorem kFlat_moduleRestriction
     (K : CochainComplex
       (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf.{u, u, u} W.sheaf)) ℤ)
-    (hK : Stacks.SheafOfModules.KFlat.KFlat.{u, u, u} W.sheaf K) :
-    Stacks.SheafOfModules.KFlat.KFlat.{u, u, u} (restrictToOpen W U).sheaf
+    (hK : Stacks.SheafOfModules.KFlat.{u, u, u} W.sheaf K) :
+    Stacks.SheafOfModules.KFlat.{u, u, u} (restrictToOpen W U).sheaf
       (((moduleRestriction W U).mapHomologicalComplex (ComplexShape.up ℤ)).obj K) :=
   (Stacks.SheafOfModules.KFlatStalkCriterion.kFlat_iff_stalkwise (restrictToOpen W U).sheaf
     (((moduleRestriction W U).mapHomologicalComplex (ComplexShape.up ℤ)).obj K)).2 (by
       intro z
       have h := (Stacks.SheafOfModules.KFlatStalkCriterion.kFlat_iff_stalkwise
-        W.sheaf K).1 hK z.1
+        W.sheaf K).1 hK z.val
       have h2 := @AlgebraicGeometry.kFlat_restrictScalars_ringEquiv
         (ToType (TopCat.Presheaf.stalk (C := RingCat.{u})
-          (Stacks.SheafOfModules.Tensor.ringSheaf.{u, u, u} W.sheaf).obj z.1))
+          (Stacks.SheafOfModules.Tensor.ringSheaf.{u, u, u} W.sheaf).obj z.val))
         (ToType (TopCat.Presheaf.stalk (C := RingCat.{u})
           (Stacks.SheafOfModules.Tensor.ringSheaf.{u, u, u}
             (restrictToOpen W U).sheaf).obj z))
-        (AlgebraicGeometry.RingedSpace.commRing_stalk_tensorRingSheaf W z.1)
+        (AlgebraicGeometry.RingedSpace.commRing_stalk_tensorRingSheaf W z.val)
         (AlgebraicGeometry.RingedSpace.commRing_stalk_tensorRingSheaf (restrictToOpen W U) z)
-        (restrictStalkRingEquiv W U z.2) _ h
-      exact kFlat_of_iso (restrictStalkComplexIso W U z.2 K).symm h2)
+        (restrictStalkRingEquiv W U z.property) _ h
+      exact kFlat_of_iso (restrictStalkComplexIso W U z.property K).symm h2)
 
 end Stacks.Cohomology.RestrictOpenKFlat
 

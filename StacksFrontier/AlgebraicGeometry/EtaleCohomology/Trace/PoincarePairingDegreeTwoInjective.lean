@@ -108,10 +108,10 @@ theorem etaleModule_section_eq_zero_of_local {S : Scheme.{u}} {Λ : Type} [Ring 
     rw [ofArrows_mem_smallEtaleTopology_iff]
     exact Set.eq_univ_of_forall fun x => Set.mem_iUnion.2 ⟨x, hx x⟩
   have hsh := (isSheaf_iff_isSheaf_of_type _ _).1
-    ((sheafCompose (smallEtaleTopology S) (forget (ModuleCat.{u + 1} Λ))).obj F).cond
+    ((sheafCompose (smallEtaleTopology S) (forget (ModuleCat.{u + 1} Λ))).obj F).property
   refine (hsh.isSeparated _ hcov).ext fun W g hg => ?_
   obtain ⟨x, a, rfl⟩ := Sieve.ofArrows.exists hg
-  show F.obj.map (a ≫ f x).op y = F.obj.map (a ≫ f x).op 0
+  change F.obj.map (a ≫ f x).op y = F.obj.map (a ≫ f x).op 0
   rw [op_comp, Functor.map_comp, ConcreteCategory.comp_apply, hf x, map_zero, map_zero]
 
 end Local
@@ -134,7 +134,7 @@ lemma homOpComplexX_section_eq_zero {X : Scheme.{u}} (W : X.Etale) {Λ : Type} [
       ((homOpComplexπ X.smallEtaleTopology L M m x).hom.app (op W)).hom e = 0) :
     e = 0 := by
   let E := (sheafSections X.smallEtaleTopology (ModuleCat.{max (u + 1) u} Λᵐᵒᵖ)).obj (op W)
-  let f := fun x : HomOpIndex m => homOpSheaf X.smallEtaleTopology (L.X x.1.1) (M.X x.1.2)
+  let f := fun x : HomOpIndex m => homOpSheaf X.smallEtaleTopology (L.X x.val.1) (M.X x.val.2)
   have : PreservesLimit (Discrete.functor f) E :=
     preservesLimit_of_natIso _
       (sheafSectionsNatIsoEvaluation X.smallEtaleTopology (ModuleCat.{max (u + 1) u} Λᵐᵒᵖ)
@@ -148,7 +148,7 @@ lemma homOpComplexX_section_eq_zero {X : Scheme.{u}} (W : X.Etale) {Λ : Type} [
     have h1 := ModuleCat.piIsoPi_hom_ker_subtype_apply.{0, 0, max (u + 1) u}
       (fun x => E.obj (f x)) x ((piComparison E f) s)
     simp only at h1
-    show ((ModuleCat.piIsoPi.{0, 0, max (u + 1) u} (fun x => E.obj (f x))).hom
+    change ((ModuleCat.piIsoPi.{0, 0, max (u + 1) u} (fun x => E.obj (f x))).hom
       ((piComparison E f) s)) x = _
     rw [h1, ← ConcreteCategory.comp_apply, piComparison_comp_π]
   refine hb.1 (funext fun x => (key e x).trans ((h x).trans ?_))
@@ -298,7 +298,7 @@ lemma sectionPairingAct_precomp {G₁' : EtaleModules.{u, 0} Λ₁ Z} {G₂' : E
       (etaleModuleRestrictScalars (Int.castRingHom Λ₁) T).map
         ((etaleModuleInverseImage.{u, 0} Λ₁ p).map v₁) ≫ sectionPairingAct p b hr s := by
   refine sectionPairingAct_ext p fun U a => ?_
-  show (sectionPairingAct p b' hr (v₂.hom.app (op W) s)).hom.app _
+  change (sectionPairingAct p b' hr (v₂.hom.app (op W) s)).hom.app _
       (moduleUnitSection Λ₁ p G₁' a) =
     (sectionPairingAct p b hr s).hom.app _
       (((etaleModuleInverseImage.{u, 0} Λ₁ p).map v₁).hom.app _ (moduleUnitSection Λ₁ p G₁' a))
@@ -323,28 +323,28 @@ separably closed. -/
 theorem exists_comp_fieldStageProj_eq (i : FExt k K) {Ω : Type u} [Field Ω] [IsSepClosed Ω]
     (w : Spec (.of Ω) ⟶ ((fieldStageSystem Y K).obj (op i)).left) :
     ∃ t : Spec (.of Ω) ⟶ fieldBaseChange Y K, t ≫ fieldStageProj Y K (op i) = w := by
-  let a : Spec (.of Ω) ⟶ Spec (.of i.1) := w ≫ pullback.fst (spectrumMap k i.1) Y.hom
-  let φ : CommRingCat.of i.1 ⟶ CommRingCat.of Ω := Spec.preimage a
+  let a : Spec (.of Ω) ⟶ Spec (.of i.val) := w ≫ pullback.fst (spectrumMap k i.val) Y.hom
+  let φ : CommRingCat.of i.val ⟶ CommRingCat.of Ω := Spec.preimage a
   have ha : Spec.map φ = a := Spec.map_preimage a
-  let : Algebra i.1 Ω := φ.hom.toAlgebra
-  let ψ : K →ₐ[i.1] Ω := IsSepClosed.lift
-  have hψ : CommRingCat.ofHom (algebraMap i.1 K) ≫ CommRingCat.ofHom ψ.toRingHom = φ := by
+  let : Algebra i.val Ω := φ.hom.toAlgebra
+  let ψ : K →ₐ[i.val] Ω := IsSepClosed.lift
+  have hψ : CommRingCat.ofHom (algebraMap i.val K) ≫ CommRingCat.ofHom ψ.toRingHom = φ := by
     ext e
     exact ψ.commutes e
   have h₁ : CommRingCat.ofHom (algebraMap k K) ≫ CommRingCat.ofHom ψ.toRingHom =
-      CommRingCat.ofHom (algebraMap k i.1) ≫ φ := by
+      CommRingCat.ofHom (algebraMap k i.val) ≫ φ := by
     ext c
-    show ψ (algebraMap k K c) = φ (algebraMap k i.1 c)
-    rw [IsScalarTower.algebraMap_apply k i.1 K c]
+    change ψ (algebraMap k K c) = φ (algebraMap k i.val c)
+    rw [IsScalarTower.algebraMap_apply k i.val K c]
     exact ψ.commutes _
-  have hcond : (w ≫ pullback.snd (spectrumMap k i.1) Y.hom) ≫ Y.hom =
+  have hcond : (w ≫ pullback.snd (spectrumMap k i.val) Y.hom) ≫ Y.hom =
       Spec.map (CommRingCat.ofHom ψ.toRingHom) ≫ specAlgebraMap k K := by
     refine (Category.assoc _ _ _).trans ((congrArg (w ≫ ·) pullback.condition.symm).trans
       ((Category.assoc _ _ _).symm.trans ?_))
-    show a ≫ Spec.map (CommRingCat.ofHom (algebraMap k i.1)) =
+    change a ≫ Spec.map (CommRingCat.ofHom (algebraMap k i.val)) =
       Spec.map (CommRingCat.ofHom ψ.toRingHom) ≫ Spec.map (CommRingCat.ofHom (algebraMap k K))
     rw [← ha, ← Spec.map_comp, ← Spec.map_comp, h₁]
-  refine ⟨pullback.lift (w ≫ pullback.snd (spectrumMap k i.1) Y.hom)
+  refine ⟨pullback.lift (w ≫ pullback.snd (spectrumMap k i.val) Y.hom)
     (Spec.map (CommRingCat.ofHom ψ.toRingHom)) hcond, pullback.hom_ext ?_ ?_⟩
   · exact (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) (fieldStageProj_fst Y K (op i))).trans
       ((Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) (pullback.lift_snd _ _ _)).trans
@@ -417,11 +417,11 @@ theorem galoisGlobalSections_map_homOpComplexPrecomp_eq_zero
       rw [(hL' p hp).eq_of_src (ι.f p) 0, homOpMapLeft_zero, comp_zero] at hπ
       exact hπ
   apply ΓRes_etaleMkId_injective
-  show ((etaleModuleInverseImage.{u, 0} Λᵐᵒᵖ (fieldBaseChangeProj Y K)).obj _).ΓRes _
+  change ((etaleModuleInverseImage.{u, 0} Λᵐᵒᵖ (fieldBaseChangeProj Y K)).obj _).ΓRes _
       ((etaleModuleGlobalSections.{u, 0} Λᵐᵒᵖ (fieldBaseChange Y K)).map
         ((etaleModuleInverseImage.{u, 0} Λᵐᵒᵖ (fieldBaseChangeProj Y K)).map v) β) = _
   refine (ΓRes_map_eq_fieldStageSection _ Y K _ v hc).trans ?_
-  show fieldStageSection Λᵐᵒᵖ Y K _ l c' = _
+  change fieldStageSection Λᵐᵒᵖ Y K _ l c' = _
   rw [hc', fieldStageSection_zero]
   exact (map_zero _).symm
 
@@ -501,7 +501,7 @@ local instance neZero_fintypeCard_bc2Inj (Λ : Type) [Ring Λ] [Fintype Λ] :
     NeZero (Fintype.card Λ) :=
   ⟨Fintype.card_ne_zero⟩
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.1 ⟶ Spec (.of k))
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k))
   [IsCurve k f] [Smooth f] [GeometricallyConnected f] (kbar : Type u) [Field kbar]
   [Algebra k kbar] [IsAlgClosed kbar] [Algebra.IsAlgebraic k kbar] [Algebra.IsSeparable k kbar]
   [CompactSpace (kbar ≃ₐ[k] kbar)]
@@ -515,6 +515,7 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.1 �
             (cyclotomicContinuousModule B X f kbar y (Fintype.card Λ))))))
   [K₀.cocomplex.IsStrictlyGE 0]
 
+omit [Smooth f] [CompactSpace (kbar ≃ₐ[k] kbar)] in
 /-- **(BC2-inj)** A degree-zero cycle `z` of `Γ^Gal(ℋom^•_ℤ(I, res_ℤ K₀))` whose `θ_z`
 (`AlgebraicGeometry.poincareCocycleH0`) vanishes is a boundary. -/
 theorem homologyπ_eq_zero_of_poincareCocycleH0_eq_zero

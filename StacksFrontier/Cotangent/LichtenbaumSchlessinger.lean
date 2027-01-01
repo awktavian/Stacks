@@ -177,10 +177,10 @@ lemma relation_scalar_mem_trivialRelations (P : Algebra.Presentation A B X T)
     (s : T) (r : relations P) :
     (P.relation s) • r ∈ trivialRelations P := by
   classical
-  have hz : trivialCombination P s r.1 = (P.relation s) • r :=
-    Subtype.ext <| by simpa using LinearMap.congr_fun (trivialCombination_formula P s) r.1
+  have hz : trivialCombination P s r.val = (P.relation s) • r :=
+    Subtype.ext <| by simpa using LinearMap.congr_fun (trivialCombination_formula P s) r.val
   rw [← hz]
-  change r.1.sum (fun t c ↦ c • trivialRelationInRelations P s t) ∈ trivialRelations P
+  change r.val.sum (fun t c ↦ c • trivialRelationInRelations P s t) ∈ trivialRelations P
   exact Submodule.sum_mem _ fun t _ ↦
     Submodule.smul_mem _ _ (Submodule.subset_span ⟨(s, t), rfl⟩)
 
@@ -343,7 +343,7 @@ lemma baseTensor_relationDifferential_zero (P : Algebra.Presentation A B X T)
     (1 : B) ⊗ₜ[P.Ring] relationDifferential P (r : T →₀ P.Ring) = 0 := by
   have hsum : relationDifferential P (r : T →₀ P.Ring) +
       (r : T →₀ P.Ring).sum (fun s c ↦ P.relation s • D A P.Ring c) = 0 := by
-    simpa [r.2] using (derivation_relationMap P (r : T →₀ P.Ring)).symm
+    simpa [r.property] using (derivation_relationMap P (r : T →₀ P.Ring)).symm
   have hsumTensor : (1 : B) ⊗ₜ[P.Ring]
       (r : T →₀ P.Ring).sum (fun s c ↦ P.relation s • D A P.Ring c) = 0 := by
     rw [Finsupp.sum, _root_.TensorProduct.tmul_sum]

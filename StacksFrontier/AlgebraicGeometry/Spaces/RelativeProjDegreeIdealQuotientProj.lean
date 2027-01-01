@@ -111,13 +111,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-/- As in `StacksFrontier.AlgebraicGeometry.Spaces.RelativeProjClosedSubspaceSupport`: the abelian
-structure of the `𝒪_X`-modules at the universe of the schemes is Mathlib's
-`SheafOfModules.instAbelian`, and the two global instances below, at an enlarged module universe,
-would otherwise be selected first and block the elaboration of cokernels. -/
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-! ### Epimorphisms of quasi-coherent modules, read on a scheme point -/
@@ -127,18 +120,18 @@ over the affine opens**: if those are at most `c`, the global sections are at mo
 `max c (size Y) ^ size Y`, by the sheaf property for the cover by all affine opens. -/
 theorem _root_.AlgebraicGeometry.Scheme.Modules.mk_sections_top_le_of_forall_affineOpens
     {Y : Scheme.{u}} (P : Y.Modules) {c : Cardinal.{u}}
-    (hc : ∀ O : Y.affineOpens, #Γ(P, O.1) ≤ c) :
+    (hc : ∀ O : Y.affineOpens, #Γ(P, O.val) ≤ c) :
     #Γ(P, ⊤) ≤ max c Y.size ^ Y.size := by
   let F : TopCat.Sheaf AddCommGrpCat.{u} Y := ⟨P.presheaf, P.isSheaf⟩
   have hinj : Function.Injective
       (fun s : Γ(P, ⊤) => fun O : Y.affineOpens =>
-        P.presheaf.map (homOfLE (le_top : O.1 ≤ ⊤)).op s) := fun s t hst =>
-    TopCat.Sheaf.eq_of_locally_eq' F (fun O : Y.affineOpens => O.1) ⊤ (fun O => homOfLE le_top)
+        P.presheaf.map (homOfLE (le_top : O.val ≤ ⊤)).op s) := fun s t hst =>
+    TopCat.Sheaf.eq_of_locally_eq' F (fun O : Y.affineOpens => O.val) ⊤ (fun O => homOfLE le_top)
       (AlgebraicGeometry.iSup_affineOpens_eq_top Y).ge s t (congrFun hst)
   have hD : max c Y.size ≠ 0 :=
     ((aleph0_pos.trans_le Y.aleph0_le_size).trans_le (le_max_right _ _)).ne'
-  calc #Γ(P, ⊤) ≤ #(∀ O : Y.affineOpens, Γ(P, O.1)) := Cardinal.mk_le_of_injective hinj
-    _ = Cardinal.prod fun O : Y.affineOpens => #Γ(P, O.1) := Cardinal.mk_pi _
+  calc #Γ(P, ⊤) ≤ #(∀ O : Y.affineOpens, Γ(P, O.val)) := Cardinal.mk_le_of_injective hinj
+    _ = Cardinal.prod fun O : Y.affineOpens => #Γ(P, O.val) := Cardinal.mk_pi _
     _ ≤ Cardinal.prod fun _ : Y.affineOpens => max c Y.size :=
         Cardinal.prod_le_prod _ _ fun O => (hc O).trans (le_max_left _ _)
     _ = max c Y.size ^ #Y.affineOpens := by rw [Cardinal.prod_const, lift_id, lift_id]
@@ -152,7 +145,7 @@ theorem surjective_val_app_selfOpensFunctor_of_epi (T : BigFppfOver B S hS)
     {M N : Modules.{u, u} B S hS (yoneda.obj T) (isAlgebraicSpace_yoneda B S hS T)}
     (q : M ⟶ N) [Epi q] (hM : M.IsQuasicoherentOnSite) (hN : N.IsQuasicoherentOnSite)
     (O : (chartScheme (idEtaleChart B S hS T)).affineOpens) :
-    Function.Surjective (q.val.app (op ((selfOpensFunctor B S hS T).obj O.1))) := by
+    Function.Surjective (q.val.app (op ((selfOpensFunctor B S hS T).obj O.val))) := by
   refine surjective_val_app_of_epi_of_isQuasicoherentOnSite q inferInstance hM hN _ ?_
   rw [selfOpensFunctor_obj]
   exact isAffine_chartScheme_openChart B S hS (yoneda.obj T) (idEtaleChart B S hS T) O
@@ -178,21 +171,21 @@ section HomPointsEpi
 
 variable {X : AlgebraicSpaces B S hS}
   {𝒜₁ 𝒜₂ : SheafOfModules.GradedAlgebra.{u, u, u, u + 1} (structureRingSheaf B S hS X)}
-  (h₁c : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ) (a : (𝒜₁.piece i).val.obj U)
+  (h₁c : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ) (a : (𝒜₁.piece i).val.obj U)
     (b : (𝒜₁.piece j).val.obj U), HEq ((𝒜₁.mul i j).app U a b) ((𝒜₁.mul j i).app U b a))
   (h₁n : ∀ n : ℤ, n < 0 → Limits.IsZero (𝒜₁.piece n))
   (h₁q : ∀ n : ℤ, (𝒜₁.piece n).IsQuasicoherentOnSite)
-  (h₁k : ∀ (n : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ),
+  (h₁k : ∀ (n : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ),
     HasCardinalLT ↥((𝒜₁.piece n).val.obj U) B.cutoff)
-  (h₂c : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ) (a : (𝒜₂.piece i).val.obj U)
+  (h₂c : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ) (a : (𝒜₂.piece i).val.obj U)
     (b : (𝒜₂.piece j).val.obj U), HEq ((𝒜₂.mul i j).app U a b) ((𝒜₂.mul j i).app U b a))
   (h₂n : ∀ n : ℤ, n < 0 → Limits.IsZero (𝒜₂.piece n))
   (h₂q : ∀ n : ℤ, (𝒜₂.piece n).IsQuasicoherentOnSite)
-  (h₂k : ∀ (n : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ),
+  (h₂k : ∀ (n : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ),
     HasCardinalLT ↥((𝒜₂.piece n).val.obj U) B.cutoff)
   (ψ : SheafOfModules.GradedAlgebra.UnitalHom 𝒜₁ 𝒜₂)
-  (hsurj : ∀ (n : ℤ) (W : SmallEtale B S hS X.1),
-    IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj W) →
+  (hsurj : ∀ (n : ℤ) (W : SmallEtale B S hS X.obj),
+    IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj W) →
       Function.Surjective ((ψ.app n).val.app (op W)))
 
 local notation "𝔰₁" => RelativeProjSituation.mk B S hS X 𝒜₁ h₁c h₁n h₁q h₁k
@@ -202,12 +195,12 @@ include hsurj in
 /-- A map of graded algebras surjective on the sections over the affine étale charts stays so
 after re-presenting its sections in the universe of the schemes, and is then an epimorphism. -/
 theorem epi_shrinkMap_app_of_surjective (n : ℤ) :
-    @Epi (Modules.{u, u} B S hS X.1 X.2) _ _ _
+    @Epi (Modules.{u, u} B S hS X.obj X.property) _ _ _
       ((shrinkMap h₁c h₁n h₁q h₁k h₂c h₂n h₂q h₂k ψ).app n) := by
   refine epi_of_surjective_val_app_of_isAffine B S hS _ fun W hW y => ?_
   obtain ⟨z, hz⟩ := hsurj n W hW (SheafOfModules.GradedAlgebra.smallPieceEquiv 𝒜₂ n (op W) y)
   refine ⟨(SheafOfModules.GradedAlgebra.smallPieceEquiv 𝒜₁ n (op W)).symm z, ?_⟩
-  show (SheafOfModules.GradedAlgebra.smallPieceEquiv 𝒜₂ n (op W)).symm
+  change (SheafOfModules.GradedAlgebra.smallPieceEquiv 𝒜₂ n (op W)).symm
       ((ψ.app n).val.app (op W)
         (SheafOfModules.GradedAlgebra.smallPieceEquiv 𝒜₁ n (op W)
           ((SheafOfModules.GradedAlgebra.smallPieceEquiv 𝒜₁ n (op W)).symm z))) = y
@@ -219,12 +212,12 @@ include hsurj in
 charts restricts, at every scheme point of the base, to an epimorphism in every degree.**
 Pullback of modules is right exact, and the Zariski reading of an epimorphism of quasi-coherent
 modules on a represented algebraic space is an epimorphism. -/
-theorem epi_homPoints_hom_app_of_surjective (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X.1)
+theorem epi_homPoints_hom_app_of_surjective (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X.obj)
     (n : ℤ) :
     Epi (((homPoints h₁c h₁n h₁q h₁k h₂c h₂n h₂q h₂k ψ).hom T f).app n) := by
   rw [homPoints_hom]
   refine (epi_restrictHom_app_iff h₁c h₁n h₁q h₁k h₂c h₂n h₂q h₂k ψ T f n).2 ?_
-  show Epi ((SheafOfModules.pushforward.{u} (selfOpensStructureMap B S hS T)).map
+  change Epi ((SheafOfModules.pushforward.{u} (selfOpensStructureMap B S hS T)).map
     ((etalePullHom (pointHom f) (shrinkMap h₁c h₁n h₁q h₁k h₂c h₂n h₂q h₂k ψ).toHom).app n))
   have h2 : (etalePullHom (pointHom f) (shrinkMap h₁c h₁n h₁q h₁k h₂c h₂n h₂q h₂k ψ).toHom).app n =
       (modulePullback B S hS (pointHom f)).map
@@ -264,7 +257,7 @@ structure MulStableGradedSubmodule where
   piece (n : ℤ) : (s.algebra.piece n).Submodule
   /-- Multiplying a local section of the ideal by a homogeneous local section of the algebra
   stays in the ideal. -/
-  mul_mem (i j : ℤ) (U : (SmallEtale s.site s.base s.containsBase s.space.1)ᵒᵖ)
+  mul_mem (i j : ℤ) (U : (SmallEtale s.site s.base s.containsBase s.space.obj)ᵒᵖ)
     {x : (s.algebra.piece i).val.obj U} (hx : x ∈ (piece i).obj U)
     (b : (s.algebra.piece j).val.obj U) :
     (s.algebra.mul i j).app U x b ∈ (piece (i + j)).obj U
@@ -275,7 +268,7 @@ variable {s} (ℐ : s.MulStableGradedSubmodule)
 
 /-- Membership in a graded ideal transported along an equality of degrees. -/
 theorem mem_piece_congr {m n : ℤ} (h : m = n)
-    (U : (SmallEtale s.site s.base s.containsBase s.space.1)ᵒᵖ)
+    (U : (SmallEtale s.site s.base s.containsBase s.space.obj)ᵒᵖ)
     {x : (s.algebra.piece m).val.obj U} {y : (s.algebra.piece n).val.obj U} (hxy : HEq x y)
     (hx : x ∈ (ℐ.piece m).obj U) : y ∈ (ℐ.piece n).obj U := by
   subst h
@@ -283,7 +276,7 @@ theorem mem_piece_congr {m n : ℤ} (h : m = n)
   exact hx
 
 /-- **A graded ideal absorbs multiplication on the left too**, by commutativity of `𝒜`. -/
-theorem mul_mem_left (i j : ℤ) (U : (SmallEtale s.site s.base s.containsBase s.space.1)ᵒᵖ)
+theorem mul_mem_left (i j : ℤ) (U : (SmallEtale s.site s.base s.containsBase s.space.obj)ᵒᵖ)
     (a : (s.algebra.piece i).val.obj U) {x : (s.algebra.piece j).val.obj U}
     (hx : x ∈ (ℐ.piece j).obj U) :
     (s.algebra.mul i j).app U a x ∈ (ℐ.piece (i + j)).obj U :=
@@ -299,7 +292,7 @@ end MulStableGradedSubmodule
 section `f` of `ℱ ⊆ 𝒜_d` with a local section `a` of `𝒜_m`, for `d + m = n`. -/
 def IsGeneratedInDegree {d : ℤ} (ℱ : (s.algebra.piece d).Submodule) (n : ℤ)
     (N : (s.algebra.piece n).Submodule) : Prop :=
-  ∀ (m : ℤ), d + m = n → ∀ (U : (SmallEtale s.site s.base s.containsBase s.space.1)ᵒᵖ)
+  ∀ (m : ℤ), d + m = n → ∀ (U : (SmallEtale s.site s.base s.containsBase s.space.obj)ᵒᵖ)
     (f : (s.algebra.piece d).val.obj U), f ∈ ℱ.obj U → ∀ (a : (s.algebra.piece m).val.obj U)
       (x : (s.algebra.piece n).val.obj U), HEq x ((s.algebra.mul d m).app U f a) → x ∈ N.obj U
 
@@ -325,7 +318,7 @@ theorem isGeneratedInDegree_generatedByDegree {d : ℤ} (ℱ : (s.algebra.piece 
 /-- The product of a local section of `ℱ ⊆ 𝒜_d` with a local section of `𝒜_m` is a local section
 of `ℱ𝒜` in degree `d + m`. -/
 theorem mul_mem_generatedByDegree_of_mem {d : ℤ} (ℱ : (s.algebra.piece d).Submodule) (m : ℤ)
-    (U : (SmallEtale s.site s.base s.containsBase s.space.1)ᵒᵖ)
+    (U : (SmallEtale s.site s.base s.containsBase s.space.obj)ᵒᵖ)
     {f : (s.algebra.piece d).val.obj U} (hf : f ∈ ℱ.obj U) (a : (s.algebra.piece m).val.obj U) :
     (s.algebra.mul d m).app U f a ∈ (s.generatedByDegree ℱ (d + m)).obj U :=
   s.isGeneratedInDegree_generatedByDegree ℱ (d + m) m rfl U f hf a _ HEq.rfl
@@ -390,8 +383,8 @@ def mulStabilizer {d : ℤ} (ℱ : (s.algebra.piece d).Submodule) (i : ℤ) :
   isSheaf := by
     intro X x hx
     refine fun V g j b => (s.generatedByDegree ℱ (i + j)).isSheaf _ ?_
-    refine (SmallEtale.topology s.site s.base s.containsBase s.space.1).superset_covering ?_
-      ((SmallEtale.topology s.site s.base s.containsBase s.space.1).pullback_stable g.unop hx)
+    refine (SmallEtale.topology s.site s.base s.containsBase s.space.obj).superset_covering ?_
+      ((SmallEtale.topology s.site s.base s.containsBase s.space.obj).pullback_stable g.unop hx)
     intro W k hk
     have hk' : ∀ ⦃V'⦄ (g' : op W ⟶ V') (j' : ℤ) (b' : (s.algebra.piece j').val.obj V'),
         (s.algebra.mul i j').app V' ((s.algebra.piece i).val.map g'
@@ -417,7 +410,7 @@ def mulStabilizer {d : ℤ} (ℱ : (s.algebra.piece d).Submodule) (i : ℤ) :
 restriction of `x` and every homogeneous local section `b` of `𝒜_j` there, the product lies in
 `(ℱ𝒜)_{i+j}`. -/
 theorem mem_mulStabilizer_iff {d : ℤ} (ℱ : (s.algebra.piece d).Submodule) (i : ℤ)
-    {X : (SmallEtale s.site s.base s.containsBase s.space.1)ᵒᵖ}
+    {X : (SmallEtale s.site s.base s.containsBase s.space.obj)ᵒᵖ}
     (x : (s.algebra.piece i).val.obj X) :
     x ∈ (s.mulStabilizer ℱ i).obj X ↔ ∀ ⦃V⦄ (g : X ⟶ V) (j : ℤ)
       (b : (s.algebra.piece j).val.obj V),
@@ -442,14 +435,14 @@ theorem generatedByDegree_le_mulStabilizer {d : ℤ} (ℱ : (s.algebra.piece d).
 /-- **`ℱ𝒜` is an ideal**: the product of a local section of `(ℱ𝒜)_i` with a homogeneous local
 section of `𝒜` of degree `j` lies in `(ℱ𝒜)_{i+j}`. -/
 theorem mul_mem_generatedByDegree {d : ℤ} (ℱ : (s.algebra.piece d).Submodule) (i j : ℤ)
-    (U : (SmallEtale s.site s.base s.containsBase s.space.1)ᵒᵖ)
+    (U : (SmallEtale s.site s.base s.containsBase s.space.obj)ᵒᵖ)
     {x : (s.algebra.piece i).val.obj U} (hx : x ∈ (s.generatedByDegree ℱ i).obj U)
     (b : (s.algebra.piece j).val.obj U) :
     (s.algebra.mul i j).app U x b ∈ (s.generatedByDegree ℱ (i + j)).obj U := by
   have h := (s.mem_mulStabilizer_iff ℱ i x).1 (s.generatedByDegree_le_mulStabilizer ℱ i U hx)
     (𝟙 U) j b
   have hid : (s.algebra.piece i).val.map (𝟙 U) x = x := by
-    show (s.algebra.piece i).val.presheaf.map (𝟙 U) x = x
+    change (s.algebra.piece i).val.presheaf.map (𝟙 U) x = x
     rw [CategoryTheory.Functor.map_id]
     rfl
   rwa [hid] at h
@@ -469,14 +462,14 @@ variable (ℐ : s.MulStableGradedSubmodule)
 /-- The range of the inclusion of a submodule, over an object of the site, is the submodule. -/
 theorem range_submodule_ι_app {M : SheafOfModules.{u}
       (structureRingSheaf s.site s.base s.containsBase s.space)} (N : M.Submodule)
-    (U : (SmallEtale s.site s.base s.containsBase s.space.1)ᵒᵖ) :
+    (U : (SmallEtale s.site s.base s.containsBase s.space.obj)ᵒᵖ) :
     LinearMap.range (N.ι.val.app U).hom = N.obj U :=
   _root_.Submodule.range_subtype _
 
 /-- A local section of a submodule, read in the ambient module, lies in the submodule. -/
 theorem ι_app_mem {M : SheafOfModules.{u}
       (structureRingSheaf s.site s.base s.containsBase s.space)} (N : M.Submodule)
-    (U : (SmallEtale s.site s.base s.containsBase s.space.1)ᵒᵖ)
+    (U : (SmallEtale s.site s.base s.containsBase s.space.obj)ᵒᵖ)
     (x : N.toSheafOfModules.val.obj U) : N.ι.val.app U x ∈ N.obj U := by
   rw [← s.range_submodule_ι_app N U]
   exact ⟨x, rfl⟩
@@ -508,13 +501,14 @@ abbrev preQuotProj (n : ℤ) : (s.algebra.piece n).val ⟶ s.preQuotPiece ℐ n 
   ℐ.toIdeal.presheafMkQ n
 
 /-- The projection of `𝒜_n` onto the sectionwise quotient is surjective on sections. -/
-theorem preQuotProj_surjective (n : ℤ) (U : (SmallEtale s.site s.base s.containsBase s.space.1)ᵒᵖ) :
+theorem preQuotProj_surjective (n : ℤ) (U : (SmallEtale s.site s.base s.containsBase
+    s.space.obj)ᵒᵖ) :
     Function.Surjective ((s.preQuotProj ℐ n).app U) :=
   (ℐ.piece n).toSubmodule.mkQ_app_surjective U
 
 /-- A local section of `𝒜_n` dies in the sectionwise quotient exactly when it lies in `ℐ_n`. -/
 theorem preQuotProj_app_eq_zero_iff (n : ℤ)
-    (U : (SmallEtale s.site s.base s.containsBase s.space.1)ᵒᵖ)
+    (U : (SmallEtale s.site s.base s.containsBase s.space.obj)ᵒᵖ)
     (a : (s.algebra.piece n).val.obj U) :
     (s.preQuotProj ℐ n).app U a = 0 ↔ a ∈ (ℐ.piece n).obj U :=
   Submodule.Quotient.mk_eq_zero ((ℐ.piece n).toSubmodule.obj U) (x := a)
@@ -590,7 +584,7 @@ def quotientMkIsColimit (n : ℤ) :
       (ℐ.toIdeal.kerSubmodule_quotientMapApp n) (s.ι_comp_quotientMkApp ℐ n)).some
 
 /-- The degree-`n` component of the quotient homomorphism is an epimorphism. -/
-instance epi_quotientMkApp (n : ℤ) : Epi (s.quotientMkApp ℐ n) :=
+theorem epi_quotientMkApp (n : ℤ) : Epi (s.quotientMkApp ℐ n) :=
   ℐ.toIdeal.epi_quotientMapApp n
 
 /-- **The pieces of `𝒜/ℐ` are quasi-coherent** when those of `ℐ` are: each is a cokernel of a
@@ -602,8 +596,8 @@ theorem isQuasicoherent_quotientAlgebra_piece
       (structureRingSheaf s.site s.base s.containsBase s.space)).prop_of_iso
     (IsColimit.coconePointUniqueUpToIso (cokernelIsCokernel (ℐ.piece n).ι)
       (s.quotientMkIsColimit ℐ n))
-    (@isQuasicoherentOnSite_cokernel_unconditional s.site s.base s.containsBase s.space.1
-      s.space.2 _ _ (hℐ n) (s.isQuasicoherent n) (ℐ.piece n).ι)
+    (@isQuasicoherentOnSite_cokernel_unconditional s.site s.base s.containsBase s.space.obj
+      s.space.property _ _ (hℐ n) (s.isQuasicoherent n) (ℐ.piece n).ι)
 
 /-! ### Situation 0849 for the quotient -/
 
@@ -646,11 +640,12 @@ def quotientHomPoints :
 
 include hℐ in
 /-- The quotient homomorphism is surjective on the sections over every affine étale chart. -/
-theorem surjective_quotientMkApp_app (n : ℤ) (W : SmallEtale s.site s.base s.containsBase s.space.1)
-    (hW : IsAffine ((SmallEtale.toOver s.site s.base s.containsBase s.space.1 ⋙
+theorem surjective_quotientMkApp_app (n : ℤ) (W : SmallEtale s.site s.base s.containsBase
+    s.space.obj)
+    (hW : IsAffine ((SmallEtale.toOver s.site s.base s.containsBase s.space.obj ⋙
       BigFppfOver.toScheme s.site s.base s.containsBase).obj W)) :
     Function.Surjective ((s.quotientMkApp ℐ n).val.app (op W)) :=
-  surjective_val_app_of_epi_of_isQuasicoherentOnSite (F := s.space.1) (hF := s.space.2)
+  surjective_val_app_of_epi_of_isQuasicoherentOnSite (F := s.space.obj) (hF := s.space.property)
     (s.quotientMkApp ℐ n) (s.epi_quotientMkApp ℐ n) (s.isQuasicoherent n)
     (s.isQuasicoherent_quotientAlgebra_piece ℐ hℐ n) W hW
 
@@ -658,7 +653,7 @@ theorem surjective_quotientMkApp_app (n : ℤ) (W : SmallEtale s.site s.base s.c
 epimorphism in every degree**: pullback of modules is right exact, and the Zariski reading of an
 epimorphism of quasi-coherent modules on a represented algebraic space is an epimorphism. -/
 theorem epi_quotientHomPoints_hom_app (T : BigFppfOver s.site s.base s.containsBase)
-    (f : yoneda.obj T ⟶ s.space.1) (n : ℤ) :
+    (f : yoneda.obj T ⟶ s.space.obj) (n : ℤ) :
     Epi (((s.quotientHomPoints ℐ hℐ).hom T f).app n) := by
   rw [quotientHomPoints]
   exact epi_homPoints_hom_app_of_surjective s.mul_comm s.negative_isZero s.isQuasicoherent
@@ -669,7 +664,7 @@ theorem epi_quotientHomPoints_hom_app (T : BigFppfOver s.site s.base s.containsB
 /-- The restrictions of the quotient homomorphism are epimorphisms in all large degrees: the
 hypothesis of Stacks 085H. -/
 theorem eventually_epi_quotientHomPoints_hom_app (T : BigFppfOver s.site s.base s.containsBase)
-    (f : yoneda.obj T ⟶ s.space.1) :
+    (f : yoneda.obj T ⟶ s.space.obj) :
     ∀ᶠ d : ℕ in atTop, Epi (((s.quotientHomPoints ℐ hℐ).hom T f).app (d : ℤ)) :=
   Eventually.of_forall fun d => s.epi_quotientHomPoints_hom_app ℐ hℐ T f d
 
@@ -698,7 +693,7 @@ theorem isClosedImmersion_quotientProjHom :
 /-- The fibre of `Proj_X(𝒜/ℐ) ⟶ Proj_X(𝒜)` over a scheme point `f : T ⟶ X`: the morphism
 `T ×_X Proj_X(𝒜/ℐ) ⟶ T ×_X Proj_X(𝒜)` of the representing objects of Stacks 084B (2). -/
 def quotientFibreMap (T : BigFppfOver s.site s.base s.containsBase)
-    (f : yoneda.obj T ⟶ s.space.1) :
+    (f : yoneda.obj T ⟶ s.space.obj) :
     (s.quotient ℐ hℐ).relativeProjPoints.fibre T f ⟶ s.relativeProjPoints.fibre T f :=
   (s.quotientHomPoints ℐ hℐ).totalHomFibreMap
     ((s.quotientHomPoints ℐ hℐ).relativeMapSubfunctor_eq_top_of_eventually_epi
@@ -713,7 +708,7 @@ is the morphism `r` of Stacks 07ZG for the restriction `f^*𝒜 ⟶ f^*(𝒜/ℐ
 homomorphism, which is defined on all of `Proj_T(f^*(𝒜/ℐ))` and is a closed immersion
 (Stacks 07ZI). -/
 theorem isPullback_quotientFibreMap (T : BigFppfOver s.site s.base s.containsBase)
-    (f : yoneda.obj T ⟶ s.space.1) :
+    (f : yoneda.obj T ⟶ s.space.obj) :
     IsPullback ((s.quotient ℐ hℐ).relativeProjPoints.fibreToSpace T f)
         (yoneda.map (s.quotientFibreMap ℐ hℐ T f)) (s.quotientProjHom ℐ hℐ)
         (s.relativeProjPoints.fibreToSpace T f) ∧
@@ -743,7 +738,7 @@ theorem isPullback_quotientFibreMap (T : BigFppfOver s.site s.base s.containsBas
 point `f : T ⟶ X`** is the range of the closed immersion `Proj_T(f^*(𝒜/ℐ)) ⟶ Proj_T(f^*𝒜)` of the
 representing objects. -/
 theorem preimage_range_quotientProjHom (T : BigFppfOver s.site s.base s.containsBase)
-    (f : yoneda.obj T ⟶ s.space.1) :
+    (f : yoneda.obj T ⟶ s.space.obj) :
     (Subfunctor.range (s.quotientProjHom ℐ hℐ)).preimage (s.relativeProjPoints.fibreToSpace T f) =
       Subfunctor.range (yoneda.map (s.quotientFibreMap ℐ hℐ T f)) :=
   Subfunctor.preimage_range_of_isPullback (s.isPullback_quotientFibreMap ℐ hℐ T f).1
@@ -779,7 +774,7 @@ pullback of `Z` to the fibre `W ×_X Proj_X(𝒜) = Proj_W(w^*𝒜)` is the clos
 theorem range_eq_range_quotientProjHom_of_fibre {Z : (BigFppfOver s.site s.base s.containsBase)ᵒᵖ ⥤
       Type u} (i : Z ⟶ s.relativeProjFunctor) [Mono i]
     (hZ : Presheaf.IsSheaf (BigFppfOver.topology s.site s.base s.containsBase) Z)
-    {W : BigFppfOver s.site s.base s.containsBase} (w : yoneda.obj W ⟶ s.space.1)
+    {W : BigFppfOver s.site s.base s.containsBase} (w : yoneda.obj W ⟶ s.space.obj)
     (hwe : (MorphismProperty.inverseImage
       (@_root_.AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme s.site s.base s.containsBase)).presheaf w)

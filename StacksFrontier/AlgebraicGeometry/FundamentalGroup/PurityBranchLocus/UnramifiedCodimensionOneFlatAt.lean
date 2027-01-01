@@ -62,18 +62,18 @@ public theorem etaleAt_of_isFlatAt_of_unramifiedAt_codimensionOne
     EtaleAt f x := by
   classical
   obtain ⟨U, V, hxV, hVU, hft⟩ := hqf.1
-  have _ : IsAffine V.1.toScheme := V.2
-  have _ : IsAffine U.1.toScheme := U.2
-  have _ : LocallyOfFiniteType (f.resLE U.1 V.1 hVU) :=
+  have _ : IsAffine V.val.toScheme := V.property
+  have _ : IsAffine U.val.toScheme := U.property
+  have _ : LocallyOfFiniteType (f.resLE U.val V.val hVU) :=
     (HasRingHomProperty.iff_of_isAffine (P := @LocallyOfFiniteType)).2
       ((RingHom.finiteType_respectsIso.arrow_mk_iso_iff
-        (arrowResLEAppIso f U.1 V.1 hVU)).mpr hft)
-  set f₀ := f.resLE U.1 V.1 hVU with hf₀
-  set x₀ : V.1.toScheme := ⟨x, hxV⟩ with hx₀
+        (arrowResLEAppIso f U.val V.val hVU)).mpr hft)
+  set f₀ := f.resLE U.val V.val hVU with hf₀
+  set x₀ : V.val.toScheme := ⟨x, hxV⟩ with hx₀
   -- Replace the assertion by the corresponding one for the restriction to the affine opens.
-  refine etaleAt_of_etaleAt_comp V.1.ι f x₀ ?_
+  refine etaleAt_of_etaleAt_comp V.val.ι f x₀ ?_
   rw [← Scheme.Hom.resLE_comp_ι f hVU]
-  refine etaleAt_comp_of_etaleAt f₀ U.1.ι x₀ ?_
+  refine etaleAt_comp_of_etaleAt f₀ U.val.ι x₀ ?_
   -- The restriction is of finite presentation, so its flat locus is open; choose an affine open
   -- neighbourhood of the point inside it.
   have hflat₀ : (f₀.stalkMap x₀).hom.Flat :=
@@ -84,8 +84,8 @@ public theorem etaleAt_of_isFlatAt_of_unramifiedAt_codimensionOne
   refine etaleAt_of_etaleAt_comp W.ι f₀ x₁ ?_
   -- Dimensions of local rings are unchanged by the two open immersions.
   have hdimW : ∀ z : W.toScheme, ringKrullDim (W.toScheme.presheaf.stalk z) =
-      ringKrullDim (X.presheaf.stalk (V.1.ι (W.ι z))) := fun z =>
-    (ringKrullDim_stalk_eq_of_etale W.ι z).trans (ringKrullDim_stalk_eq_of_etale V.1.ι (W.ι z))
+      ringKrullDim (X.presheaf.stalk (V.val.ι (W.ι z))) := fun z =>
+    (ringKrullDim_stalk_eq_of_etale W.ι z).trans (ringKrullDim_stalk_eq_of_etale V.val.ι (W.ι z))
   refine etaleAt_of_flat_of_unramifiedAt_codimensionOne (W.ι ≫ f₀) x₁ ⟨?_, ?_⟩ ?_ ?_
   · exact finiteTypeAt_of_locallyOfFiniteType (W.ι ≫ f₀) x₁
   · refine Scheme.Hom.quasiFiniteAt_comp_iff_of_isOpenImmersion.mpr ?_
@@ -96,9 +96,9 @@ public theorem etaleAt_of_isFlatAt_of_unramifiedAt_codimensionOne
       ((ringKrullDim_stalk_eq_zero_iff_mem_genericPoints W.toScheme x₁).mpr hmem)
   · intro z hz hd
     refine (unramifiedAt_comp_ι_iff f₀ W z).mpr ?_
-    refine unramifiedAt_resLE_of_unramifiedAt f U.1 V.1 hVU (W.ι z) ?_
-    exact hunr (V.1.ι (W.ι z))
-      (V.1.ι.base.hom.map_specializes (W.ι.base.hom.map_specializes hz))
+    refine unramifiedAt_resLE_of_unramifiedAt f U.val V.val hVU (W.ι z) ?_
+    exact hunr (V.val.ι (W.ι z))
+      (V.val.ι.base.hom.map_specializes (W.ι.base.hom.map_specializes hz))
       ((hdimW z).symm.trans hd)
 
 end AlgebraicGeometry

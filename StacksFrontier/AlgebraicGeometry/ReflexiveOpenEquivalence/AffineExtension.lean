@@ -80,7 +80,7 @@ public theorem exists_isCoherent_extension_of_isAffine {X : Scheme.{u}} [IsAffin
     Stacks.SheafOfModules.isFiniteType_of_iso.{u} e.symm
   obtain ⟨A, hAq, hAft, hAiso⟩ :=
     FiniteTypeSubmodule.exists_finiteTypeQuasicoherentSubobject_isIso_restrict
-      H (NoetherianSpace.isCompact U.1) hft
+      H (NoetherianSpace.isCompact U.carrier) hft
   have := hAq
   have := hAft
   have := hAiso

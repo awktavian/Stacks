@@ -96,7 +96,7 @@ variable {X : Scheme.{u}}
 /-- The restriction of functions `Γ(X, W) ⟶ Γ(X, V)` attached to an inclusion `V ≤ W` of
 *affine* opens of `X`. This is the ring map the chart comparison is a base change along. -/
 abbrev affineRestriction (X : Scheme.{u}) {V W : X.affineOpens} (h : V ≤ W) :
-    Γ(X, (W.1 : X.Opens)) ⟶ Γ(X, (V.1 : X.Opens)) :=
+    Γ(X, (W.val : X.Opens)) ⟶ Γ(X, (V.val : X.Opens)) :=
   chartRestriction X (AffineOpensGlue.coe_le_coe h)
 
 /-- The determinant of `L` on the chart of an affine open `V` is the sheaf on `Spec Γ(X, V)`
@@ -109,7 +109,7 @@ This holds by unfolding `AlgebraicGeometry.DeterminantTwoTerm.specDet`,
 the spectra is `AlgebraicGeometry.pullbackTildeIso` read at this module. -/
 theorem chartDetSpec_eq_tilde (L : PerfectTwoTermAmplitude X) (V : X.affineOpens) :
     chartDetSpec L V =
-      tilde ((det Γ(X, (V.1 : X.Opens))).obj ⟨chartComplex L V⟩).of.obj :=
+      tilde ((det Γ(X, (V.val : X.Opens))).obj ⟨chartComplex L V⟩).of.obj :=
   rfl
 
 /-- **The determinant of an isomorphism of perfect two-term complexes**, as a linear equivalence
@@ -137,17 +137,18 @@ scalars of the chart complex of `W`; that complex is the chart complex of `V` by
 `AlgebraicGeometry.DeterminantTwoTerm.sourceComplexRestrictionIso`, and the determinant of that
 isomorphism finishes the comparison. -/
 def chartDetModuleIso (L : PerfectTwoTermAmplitude X) {V W : X.affineOpens} (h : V ≤ W) :
-    letI : Algebra Γ(X, (W.1 : X.Opens)) Γ(X, (V.1 : X.Opens)) :=
+    letI : Algebra Γ(X, (W.val : X.Opens)) Γ(X, (V.val : X.Opens)) :=
       (affineRestriction X h).hom.toAlgebra
-    Γ(X, (V.1 : X.Opens)) ⊗[Γ(X, (W.1 : X.Opens))]
-        ((det Γ(X, (W.1 : X.Opens))).obj ⟨chartComplex L W⟩).of.obj ≃ₗ[Γ(X, (V.1 : X.Opens))]
-      ((det Γ(X, (V.1 : X.Opens))).obj ⟨chartComplex L V⟩).of.obj :=
-  letI : Algebra Γ(X, (W.1 : X.Opens)) Γ(X, (V.1 : X.Opens)) :=
+    Γ(X, (V.val : X.Opens)) ⊗[Γ(X, (W.val : X.Opens))]
+        ((det Γ(X, (W.val : X.Opens))).obj ⟨chartComplex L W⟩).of.obj ≃ₗ[Γ(X, (V.val : X.Opens))]
+      ((det Γ(X, (V.val : X.Opens))).obj ⟨chartComplex L V⟩).of.obj :=
+  letI : Algebra Γ(X, (W.val : X.Opens)) Γ(X, (V.val : X.Opens)) :=
     (affineRestriction X h).hom.toAlgebra
-  haveI hflat : Module.Flat Γ(X, (W.1 : X.Opens)) Γ(X, (V.1 : X.Opens)) :=
-    V.2.moduleFlat_presheaf_map W.2 (AffineOpensGlue.coe_le_coe h)
+  haveI hflat : Module.Flat Γ(X, (W.val : X.Opens)) Γ(X, (V.val : X.Opens)) :=
+    V.property.moduleFlat_presheaf_map W.property (AffineOpensGlue.coe_le_coe h)
   detBaseChange (affineRestriction X h).hom hflat (chartComplex L W) ≪≫ₗ
-    detLinearEquivOfIso (sourceComplexRestrictionIso V.2 W.2 (AffineOpensGlue.coe_le_coe h) L).symm
+    detLinearEquivOfIso (sourceComplexRestrictionIso V.property W.property
+        (AffineOpensGlue.coe_le_coe h) L).symm
 
 /-! ### The comparison on the spectra -/
 
@@ -162,9 +163,9 @@ along `Spec ρ` into the sheaf associated with the extension of scalars of that 
 def chartDetSpecPullbackIso (L : PerfectTwoTermAmplitude X) {V W : X.affineOpens} (h : V ≤ W) :
     (Scheme.Modules.pullback (Spec.map (affineRestriction X h))).obj (chartDetSpec L W) ≅
       chartDetSpec L V :=
-  (pullbackTildeIso Γ(X, (W.1 : X.Opens)) Γ(X, (V.1 : X.Opens)) (affineRestriction X h)).app
-      ((det Γ(X, (W.1 : X.Opens))).obj ⟨chartComplex L W⟩).of.obj ≪≫
-    (tilde.functor Γ(X, (V.1 : X.Opens))).mapIso (chartDetModuleIso L h).toModuleIso
+  (pullbackTildeIso Γ(X, (W.val : X.Opens)) Γ(X, (V.val : X.Opens)) (affineRestriction X h)).app
+      ((det Γ(X, (W.val : X.Opens))).obj ⟨chartComplex L W⟩).of.obj ≪≫
+    (tilde.functor Γ(X, (V.val : X.Opens))).mapIso (chartDetModuleIso L h).toModuleIso
 
 /-! ### The comparison on the open subschemes -/
 
@@ -178,13 +179,14 @@ them into `V.ι` by `AlgebraicGeometry.IsAffineOpen.map_fromSpec` and
 `AlgebraicGeometry.IsAffineOpen.isoSpec_hom_fromSpec` on one side and by
 `AlgebraicGeometry.Scheme.homOfLE_ι` on the other. -/
 theorem isoSpec_hom_specMap_chartRestriction {V W : X.affineOpens} (h : V ≤ W) :
-    V.2.isoSpec.hom ≫ Spec.map (affineRestriction X h) =
-      X.homOfLE (AffineOpensGlue.coe_le_coe h) ≫ W.2.isoSpec.hom := by
-  have : IsOpenImmersion (IsAffineOpen.fromSpec W.2) :=
-    IsAffineOpen.isOpenImmersion_fromSpec W.2
-  rw [← cancel_mono W.2.fromSpec, Category.assoc, Category.assoc,
-    W.2.map_fromSpec V.2 (homOfLE (AffineOpensGlue.coe_le_coe h)).op, W.2.isoSpec_hom_fromSpec,
-    V.2.isoSpec_hom_fromSpec, Scheme.homOfLE_ι]
+    V.property.isoSpec.hom ≫ Spec.map (affineRestriction X h) =
+      X.homOfLE (AffineOpensGlue.coe_le_coe h) ≫ W.property.isoSpec.hom := by
+  have : IsOpenImmersion (IsAffineOpen.fromSpec W.property) :=
+    IsAffineOpen.isOpenImmersion_fromSpec W.property
+  rw [← cancel_mono W.property.fromSpec, Category.assoc, Category.assoc,
+    W.property.map_fromSpec V.property (homOfLE (AffineOpensGlue.coe_le_coe h)).op,
+        W.property.isoSpec_hom_fromSpec,
+    V.property.isoSpec_hom_fromSpec, Scheme.homOfLE_ι]
 
 /-- **The chart comparison of determinants, on the open subschemes.** For affine opens `V ≤ W`
 of `X`, the determinant of `L` on `V` is the restriction along `V ⟶ W` of the determinant of `L`
@@ -197,13 +199,13 @@ identifications `V ≅ Spec Γ(X, V)` and `W ≅ Spec Γ(X, W)`: the square
 def chartDetRestrictIso (L : PerfectTwoTermAmplitude X) {V W : X.affineOpens} (h : V ≤ W) :
     chartDet L V ≅
       Scheme.Modules.restrict (chartDet L W) (X.homOfLE (AffineOpensGlue.coe_le_coe h)) :=
-  (Scheme.Modules.pullback V.2.isoSpec.hom).mapIso (chartDetSpecPullbackIso L h).symm ≪≫
-    (Scheme.Modules.pullbackComp V.2.isoSpec.hom
+  (Scheme.Modules.pullback V.property.isoSpec.hom).mapIso (chartDetSpecPullbackIso L h).symm ≪≫
+    (Scheme.Modules.pullbackComp V.property.isoSpec.hom
         (Spec.map (affineRestriction X h))).app (chartDetSpec L W) ≪≫
     (Scheme.Modules.pullbackCongr
         (isoSpec_hom_specMap_chartRestriction h)).app (chartDetSpec L W) ≪≫
     ((Scheme.Modules.pullbackComp (X.homOfLE (AffineOpensGlue.coe_le_coe h))
-        W.2.isoSpec.hom).app (chartDetSpec L W)).symm ≪≫
+        W.property.isoSpec.hom).app (chartDetSpec L W)).symm ≪≫
     ((Scheme.Modules.restrictFunctorIsoPullback
         (X.homOfLE (AffineOpensGlue.coe_le_coe h))).app (chartDet L W)).symm
 
@@ -222,10 +224,10 @@ Both pushforwards are peeled off by
 def chartDetComp (L : PerfectTwoTermAmplitude X) {V W : X.affineOpens} (h : V ≤ W) :
     Scheme.Modules.restrict
         ((Scheme.Modules.pushforward (AffineOpensGlue.chart X V)).obj (chartDet L V))
-        (V.1 : X.Opens).ι ≅
+        (V.val : X.Opens).ι ≅
       Scheme.Modules.restrict
         ((Scheme.Modules.pushforward (AffineOpensGlue.chart X W)).obj (chartDet L W))
-        (V.1 : X.Opens).ι :=
+        (V.val : X.Opens).ι :=
   AffineOpensGlue.restrictPushforwardIso (chartDet L V) ≪≫ chartDetRestrictIso L h ≪≫
     (AffineOpensGlue.restrictPushforwardLeIso (AffineOpensGlue.coe_le_coe h) (chartDet L W)).symm
 

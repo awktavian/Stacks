@@ -114,7 +114,7 @@ public theorem localizedAwayEquiv_mk (f x : A) (s : Submonoid.powers f) :
     simp only [Algebra.linearMap_apply, ← Localization.mk_one_eq_algebraMap,
       Localization.mk_eq_mk_iff, Localization.r_iff_exists]
     exact ⟨1, by simp⟩
-  show (IsLocalizedModule.iso (Submonoid.powers f)
+  change (IsLocalizedModule.iso (Submonoid.powers f)
     (Algebra.linearMap A (Localization.Away f))) (LocalizedModule.mk x s) = _
   rw [← h, LinearEquiv.apply_symm_apply]
 
@@ -249,7 +249,7 @@ public def twistAwayEquiv {f : A} {d : ℕ} (hf : f ∈ 𝒜 d) (t : ℤ) :
     ⟨fun a b hab => Subtype.ext ((localizedAwayEquiv f).injective
         (congrArg Subtype.val hab)),
       fun b => by
-        obtain ⟨z, hz, hzb⟩ := exists_mem_of_mem_twistAway 𝒜 hf t b.2
+        obtain ⟨z, hz, hzb⟩ := exists_mem_of_mem_twistAway 𝒜 hf t b.property
         exact ⟨⟨z, hz⟩, Subtype.ext hzb⟩⟩
 
 /-- The isomorphism of the two models is the identity on fractions. -/

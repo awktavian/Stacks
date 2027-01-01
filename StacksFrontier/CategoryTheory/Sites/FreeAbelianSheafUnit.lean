@@ -19,7 +19,7 @@ sheaves:
   `U ℤ[U ℤ[G]]` (`Stacks.FreeAbelianSheaf.exists_unit_eq_of_unit_eq`).
 
 The first is the separatedness of `G` against the local injectivity of sheafification, together
-with injectivity of `FreeAbelianGroup.of`. For the second, a section `y` of `U ℤ[G]` is locally the
+with injectivity of `FreeAddCommGroup.of`. For the second, a section `y` of `U ℤ[G]` is locally the
 image of a formal combination `p` of sections of `G`; the hypothesis says that, after a further
 refinement, the generator `[y]` equals the image of `p` under `ℤ[η_G]`, so `y` is in the image of
 `η_G` there (`Stacks.FreeAbelianSheaf.mem_range_of_of_eq_map`); the local preimages are unique by
@@ -44,15 +44,15 @@ namespace Stacks.FreeAbelianSheaf
 
 /-- **A generator of a free abelian group in the image of a map of free abelian groups induced by
 a map of sets is the generator of an element of the image.** -/
-theorem mem_range_of_of_eq_map {α β : Type*} (φ : α → β) (a : β) (q : FreeAbelianGroup α)
-    (h : FreeAbelianGroup.of a = FreeAbelianGroup.map φ q) : a ∈ Set.range φ := by
+theorem mem_range_of_of_eq_map {α β : Type*} (φ : α → β) (a : β) (q : FreeAddCommGroup α)
+    (h : FreeAddCommGroup.of a = FreeAddCommGroup.map φ q) : a ∈ Set.range φ := by
   classical
   by_contra hna
-  let χ : FreeAbelianGroup β →+ ℤ := FreeAbelianGroup.lift fun b => if b = a then 1 else 0
-  have h₁ : χ (FreeAbelianGroup.of a) = 1 := by simp [χ]
-  have h₂ : ∀ q' : FreeAbelianGroup α, χ (FreeAbelianGroup.map φ q') = 0 := by
+  let χ : FreeAddCommGroup β →+ ℤ := FreeAddCommGroup.lift fun b => if b = a then 1 else 0
+  have h₁ : χ (FreeAddCommGroup.of a) = 1 := by simp [χ]
+  have h₂ : ∀ q' : FreeAddCommGroup α, χ (FreeAddCommGroup.map φ q') = 0 := by
     intro q'
-    induction q' using FreeAbelianGroup.induction_on with
+    induction q' using FreeAddCommGroup.induction_on with
     | zero => simp
     | of x =>
       have : φ x ≠ a := fun hx => hna ⟨x, hx⟩
@@ -67,10 +67,10 @@ theorem mem_range_of_of_eq_map {α β : Type*} (φ : α → β) (a : β) (q : Fr
 
 /-- `Stacks.FreeAbelianSheaf.mem_range_of_of_eq_map` after a further map of generators. -/
 theorem mem_range_of_map_of_eq_map_map {α β γ : Type*} (φ : α → β) (ψ : β → γ) (x : β)
-    (q : FreeAbelianGroup α)
-    (h : FreeAbelianGroup.map ψ (FreeAbelianGroup.of x) =
-      FreeAbelianGroup.map ψ (FreeAbelianGroup.map φ q)) : ψ x ∈ Set.range (ψ ∘ φ) := by
-  rw [FreeAbelianGroup.map_of_apply, ← FreeAbelianGroup.map_comp_apply] at h
+    (q : FreeAddCommGroup α)
+    (h : FreeAddCommGroup.map ψ (FreeAddCommGroup.of x) =
+      FreeAddCommGroup.map ψ (FreeAddCommGroup.map φ q)) : ψ x ∈ Set.range (ψ ∘ φ) := by
+  rw [FreeAddCommGroup.map_of_apply, ← FreeAddCommGroup.map_comp_apply] at h
   exact mem_range_of_of_eq_map _ _ _ h
 
 variable {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)
@@ -94,7 +94,7 @@ omit [J.PreservesSheafification (forget AddCommGrpCat.{max u v})] in
 /-- **The unit of the adjunction on sections is the generator**, followed by sheafification. -/
 theorem unit_app_apply (G : Sheaf J (Type (max u v))) (V : Cᵒᵖ) (x : G.obj.obj V) :
     ((freeSheafAdj J).unit.app G).hom.app V x =
-      (toSheafify J (G.obj ⋙ AddCommGrpCat.free)).app V (FreeAbelianGroup.of x) := by
+      (toSheafify J (G.obj ⋙ AddCommGrpCat.free)).app V (FreeAddCommGroup.of x) := by
   have h := Sheaf.adjunction_unit_app_hom J AddCommGrpCat.adj G
   exact (congrArg (fun φ => φ.app V x) h).trans rfl
 
@@ -104,12 +104,12 @@ theorem unit_injective (G : Sheaf J (Type (max u v))) (V : Cᵒᵖ) :
   intro x y hxy
   rw [unit_app_apply, unit_app_apply] at hxy
   have hS := Presheaf.equalizerSieve_mem J (toSheafify J (G.obj ⋙ AddCommGrpCat.free))
-    (FreeAbelianGroup.of x) (FreeAbelianGroup.of y) hxy
+    (FreeAddCommGroup.of x) (FreeAddCommGroup.of y) hxy
   have hsep := ((isSheaf_iff_isSheaf_of_type J G.obj).mp G.property).isSeparated _ hS
   refine hsep.ext fun Y f hf => ?_
-  have hf' : FreeAbelianGroup.map (G.obj.map f.op) (FreeAbelianGroup.of x) =
-      FreeAbelianGroup.map (G.obj.map f.op) (FreeAbelianGroup.of y) := hf
-  exact FreeAbelianGroup.of_injective (by simpa using hf')
+  have hf' : FreeAddCommGroup.map (G.obj.map f.op) (FreeAddCommGroup.of x) =
+      FreeAddCommGroup.map (G.obj.map f.op) (FreeAddCommGroup.of y) := hf
+  exact FreeAddCommGroup.of_injective (by simpa using hf')
 
 /-- **The equalizer property of the unit.** A section `y` of `U ℤ[G]` on which the two maps
 `η_{U ℤ[G]}` and `U ℤ[η_G]` agree is the image of a section of `G` under `η_G`. -/
@@ -155,15 +155,15 @@ theorem exists_unit_eq_of_unit_eq (G : Sheaf J (Type (max u v))) (V : C)
     have hmap : ((forgetSheaf J).map ((freeSheaf J).map η)).hom.app (op Y)
         ((toSheafify J P).app (op Y) p) =
         (toSheafify J (H.obj ⋙ AddCommGrpCat.free)).app (op Y)
-          (FreeAbelianGroup.map (η.hom.app (op Y)) p) := by
+          (FreeAddCommGroup.map (η.hom.app (op Y)) p) := by
       have hnat := toSheafify_naturality J (Functor.whiskerRight η.hom AddCommGrpCat.free)
       have h := ConcreteCategory.congr_hom (NatTrans.congr_app hnat (op Y)) p
       simp only [NatTrans.comp_app, ConcreteCategory.comp_apply] at h
       exact h.symm
     have hyf' : (toSheafify J (H.obj ⋙ AddCommGrpCat.free)).app (op Y)
-          (FreeAbelianGroup.of ((toSheafify J P).app (op Y) p)) =
+          (FreeAddCommGroup.of ((toSheafify J P).app (op Y) p)) =
         (toSheafify J (H.obj ⋙ AddCommGrpCat.free)).app (op Y)
-          (FreeAbelianGroup.map (η.hom.app (op Y)) p) := by
+          (FreeAddCommGroup.map (η.hom.app (op Y)) p) := by
       have e : H.obj.map f.op y = (toSheafify J P).app (op Y) p := hp.symm
       rw [e] at hyf
       exact hyf.trans hmap

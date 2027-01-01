@@ -94,7 +94,7 @@ public theorem exists_smallEtale_lift_of_etaleNeighborhood {x : S} (s : Geometri
     ∃ (V : SmallEtale B S hS) (p : (geometricPointFiber B S hS s).obj V)
       (j : (SmallEtale.toScheme B S hS).obj V ⟶ U.scheme),
       IsAffine ((SmallEtale.toScheme B S hS).obj V) ∧ IsOpenImmersion j ∧
-        B.inclusion.map V.obj.hom = j ≫ U.toBase ∧ (p.1 ≫ j) default = U.point := by
+        B.inclusion.map V.obj.hom = j ≫ U.toBase ∧ (p.val ≫ j) default = U.point := by
   obtain ⟨l, hl, hld⟩ := Scheme.exists_fac_of_etale_of_isSepClosed U.toBase s.hom U.point
     (U.map_point.trans hs.symm)
   obtain ⟨V, j, haffine, hjopen, hstruct, hy⟩ :=

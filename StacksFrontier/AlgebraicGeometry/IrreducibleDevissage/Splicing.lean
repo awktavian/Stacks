@@ -173,7 +173,7 @@ theorem hasDevissageWith_trans {Q : X.Modules → Prop}
     have hmm : Mono (f q ≫ e.hom) := mono_comp _ _
     -- the quotient of `F` by the preimage of `K q` is the top quotient
     have hiso : cokernel (pullback.snd (f q ≫ e.hom) (cokernel.π ι)) ≅ cokernel (f q) :=
-      (cokernelPullbackSndIso ι (f q ≫ e.hom)).trans (cokernelCompIsIso (f q) e.hom)
+      (cokernelPullbackSndIso ι (f q ≫ e.hom)).trans (cokernelCompIsIso e.hom (f q))
     have hjmono : Mono (pullback.snd (f q ≫ e.hom) (cokernel.π ι)) := inferInstance
     have hQj := hQ hiso.symm (hq q (by omega))
     have hcj := isCoherent_of_iso' hiso (hcoker q (by omega))

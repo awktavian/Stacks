@@ -40,14 +40,14 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     Set.range ⇑((BigFppfOver.toScheme B S hS).map h) ⊆ (U : Set P.left.obj))
 
 /-- The morphism `W ⟶ P` classifying the universal point of the subfunctor `G`. -/
-abbrev subfunctorHom : W ⟶ P := R.homEquiv.symm (RW.homEquiv (𝟙 W)).1
+abbrev subfunctorHom : W ⟶ P := R.homEquiv.symm (RW.homEquiv (𝟙 W)).val
 
 include hU in
 /-- The image of the morphism `W ⟶ P` classifying the universal point of `G` lies in `U`. -/
 theorem range_subfunctorHom_subset :
     Set.range ⇑((BigFppfOver.toScheme B S hS).map (subfunctorHom B S hS R G RW)) ⊆
       (U : Set P.left.obj) :=
-  (hU _).1 (by rw [Equiv.apply_symm_apply]; exact (RW.homEquiv (𝟙 W)).2)
+  (hU _).1 (by rw [Equiv.apply_symm_apply]; exact (RW.homEquiv (𝟙 W)).property)
 
 include hU in
 /-- The point of `F` over the open `U` given by the inclusion `U ⟶ P` lies in `G`. -/
@@ -72,7 +72,7 @@ theorem subfunctorOpenHom_comp :
 
 /-- The point of `G` classified by `U ⟶ W` is the point of `F` given by the inclusion `U ⟶ P`. -/
 theorem homEquiv_subfunctorOpenInv :
-    (RW.homEquiv (subfunctorOpenInv B S hS R G RW U hU)).1 =
+    (RW.homEquiv (subfunctorOpenInv B S hS R G RW U hU)).val =
       R.homEquiv (openSubHom B S hS P U) :=
   congrArg Subtype.val (Equiv.apply_symm_apply RW.homEquiv _)
 
@@ -88,7 +88,7 @@ def subfunctorOpenIso : W ≅ openSubObj B S hS P U where
     have h2 := R.homEquiv_comp (subfunctorOpenHom B S hS R G RW U hU) (openSubHom B S hS P U)
     rw [subfunctorOpenHom_comp, Equiv.apply_symm_apply] at h2
     refine h1.trans ?_
-    change F.map _ (RW.homEquiv (subfunctorOpenInv B S hS R G RW U hU)).1 = _
+    change F.map _ (RW.homEquiv (subfunctorOpenInv B S hS R G RW U hU)).val = _
     rw [homEquiv_subfunctorOpenInv, ← h2]
   inv_hom_id := by
     apply (AlgebraicGeometry.Space.mono_openSubHom B S hS P U).right_cancellation
@@ -138,20 +138,20 @@ def curveTranslateIso (g : (picardFunctor B hX hk f).obj (op (baseObj B hk))) :
     (curveTranslate B hX hk f σ hσ g).toFunctor ≅ (curveNormalized B hX hk f σ hσ).toFunctor :=
   NatIso.ofComponents
     (fun T => Equiv.toIso
-      { toFun := fun x => ⟨(translate B hX hk f g).hom.app T x.1, x.2⟩
-        invFun := fun y => ⟨(translate B hX hk f g).inv.app T y.1, by
-          change (translate B hX hk f g).hom.app T ((translate B hX hk f g).inv.app T y.1) ∈
+      { toFun := fun x => ⟨(translate B hX hk f g).hom.app T x.val, x.property⟩
+        invFun := fun y => ⟨(translate B hX hk f g).inv.app T y.val, by
+          change (translate B hX hk f g).hom.app T ((translate B hX hk f g).inv.app T y.val) ∈
             (curveNormalized B hX hk f σ hσ).obj T
           rw [Iso.inv_hom_id_app_apply]
-          exact y.2⟩
+          exact y.property⟩
         left_inv := fun x => Subtype.ext (Iso.hom_inv_id_app_apply _ _ _)
         right_inv := fun y => Subtype.ext (Iso.inv_hom_id_app_apply _ _ _) })
     (fun {T T'} φ => by
       ext x
       apply Subtype.ext
-      change (translate B hX hk f g).hom.app T' ((picardFunctor B hX hk f).map φ x.1) =
-        (picardFunctor B hX hk f).map φ ((translate B hX hk f g).hom.app T x.1)
-      exact NatTrans.naturality_apply (translate B hX hk f g).hom φ x.1)
+      change (translate B hX hk f g).hom.app T' ((picardFunctor B hX hk f).map φ x.val) =
+        (picardFunctor B hX hk f).map φ ((translate B hX hk f g).hom.app T x.val)
+      exact NatTrans.naturality_apply (translate B hX hk f g).hom φ x.val)
 
 variable (H : BigFppfOver B (Spec (.of k)) hk)
   (hH : Stacks.Hilbert.RepresentsHilbertFunctorOfRank (Over.mk (B.inclusion.map f))

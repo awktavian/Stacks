@@ -90,15 +90,15 @@ variable {C : Type u} [Category.{v} C] {X : C}
 @[simps]
 public def fibrePresheaf {G : Cᵒᵖ ⥤ Type v} (p : G ⟶ yoneda.obj X) : (Over X)ᵒᵖ ⥤ Type v where
   obj A := { s : G.obj (op A.unop.left) // p.app (op A.unop.left) s = A.unop.hom }
-  map {A B} h := ↾fun s => ⟨G.map h.unop.left.op s.1, by
-    rw [NatTrans.naturality_apply p, s.2]
+  map {A B} h := ↾fun s => ⟨G.map h.unop.left.op s.val, by
+    rw [NatTrans.naturality_apply p, s.property]
     exact Over.w h.unop⟩
   map_id A := by
     ext s
-    exact G.map_id_apply _ s.1
+    exact G.map_id_apply _ s.val
   map_comp f g := by
     ext s
-    exact G.map_comp_apply f.unop.left.op g.unop.left.op s.1
+    exact G.map_comp_apply f.unop.left.op g.unop.left.op s.val
 
 variable {G : Cᵒᵖ ⥤ Type v} (p : G ⟶ yoneda.obj X)
 
@@ -112,7 +112,7 @@ restriction of the underlying element. -/
 @[simp]
 public lemma fibrePresheaf_map_val {A B : (Over X)ᵒᵖ} (h : A ⟶ B)
     (s : (fibrePresheaf p).obj A) :
-    ((fibrePresheaf p).map h s).1 = G.map h.unop.left.op s.1 := rfl
+    ((fibrePresheaf p).map h s).val = G.map h.unop.left.op s.val := rfl
 
 /-- A morphism of the base lying in a sieve `R` of `T` gives a morphism of `CategoryTheory.Over X`
 lying in the sieve of `CategoryTheory.Over.mk f` attached to `R`. -/
@@ -132,8 +132,8 @@ public lemma fibre_family_val_homMk {T : C} {f : T ⟶ X} {R : Sieve T}
     (hu : u.Compatible) {A : Over X} (hA : A ⟶ Over.mk f)
     (hh : ((Sieve.overEquiv (Over.mk f)).symm R).arrows hA) :
     (u (Over.homMk hA.left rfl : Over.mk (hA.left ≫ f) ⟶ Over.mk f)
-        (overEquiv_symm_homMk f hA.left ((Sieve.overEquiv_symm_iff R hA).1 hh))).1 =
-      (u hA hh).1 := by
+        (overEquiv_symm_homMk f hA.left ((Sieve.overEquiv_symm_iff R hA).1 hh))).val =
+      (u hA hh).val := by
   have hk₂ : (𝟙 A.left) ≫ A.hom = hA.left ≫ f := by simpa using (Over.w hA).symm
   have hcmp := hu (𝟙 (Over.mk (hA.left ≫ f)))
     (Over.homMk (𝟙 A.left) hk₂ : Over.mk (hA.left ≫ f) ⟶ A)
@@ -156,7 +156,7 @@ public theorem isSheafFor_fibrePresheaf_iff {T : C} (R : Sieve T)
         ((Sieve.overEquiv (Over.mk f)).symm R).arrows := by
   refine ⟨fun hG f u hu => ?_, fun h x hx => ?_⟩
   · set x : Presieve.FamilyOfElements G R.arrows := fun _ g hg =>
-      (u (Over.homMk g rfl : Over.mk (g ≫ f) ⟶ Over.mk f) (overEquiv_symm_homMk f g hg)).1
+      (u (Over.homMk g rfl : Over.mk (g ≫ f) ⟶ Over.mk f) (overEquiv_symm_homMk f g hg)).val
     have hx : x.Compatible := by
       intro Y₁ Y₂ Z g₁ g₂ a₁ a₂ h₁ h₂ he
       have hk₂ : g₂ ≫ (a₂ ≫ f) = g₁ ≫ (a₁ ≫ f) := by
@@ -170,11 +170,11 @@ public theorem isSheafFor_fibrePresheaf_iff {T : C} (R : Sieve T)
     have hp : p.app (op T) t = f := by
       refine hR.isSeparatedFor.ext fun Y g hg => ?_
       exact (app_eq_comp_of_map_eq p g (ht g hg)).symm.trans
-        (u (Over.homMk g rfl : Over.mk (g ≫ f) ⟶ Over.mk f) (overEquiv_symm_homMk f g hg)).2
+        (u (Over.homMk g rfl : Over.mk (g ≫ f) ⟶ Over.mk f) (overEquiv_symm_homMk f g hg)).property
     refine ⟨⟨t, hp⟩, fun A hA hh => Subtype.ext ?_, fun t' ht' => Subtype.ext ?_⟩
     · refine (ht hA.left ((Sieve.overEquiv_symm_iff R hA).1 hh)).trans ?_
       exact fibre_family_val_homMk p hu hA hh
-    · refine htuniq t'.1 ?_
+    · refine htuniq t'.val ?_
       intro Y g hg
       exact congrArg Subtype.val (ht' (Over.homMk g rfl : Over.mk (g ≫ f) ⟶ Over.mk f)
         (overEquiv_symm_homMk f g hg))
@@ -193,7 +193,7 @@ public theorem isSheafFor_fibrePresheaf_iff {T : C} (R : Sieve T)
       intro A₁ A₂ B k₁ k₂ a₁ a₂ h₁ h₂ he
       exact Subtype.ext (hx k₁.left k₂.left _ _ (by simpa using congrArg Over.Hom.left he))
     obtain ⟨t, ht, htuniq⟩ := h f u hu
-    refine ⟨t.1, ?_, ?_⟩
+    refine ⟨t.val, ?_, ?_⟩
     · intro Y g hg
       exact congrArg Subtype.val (ht (Over.homMk g rfl : Over.mk (g ≫ f) ⟶ Over.mk f)
         (overEquiv_symm_homMk f g hg))
@@ -296,7 +296,7 @@ public lemma castP_rfl (P : (Over X)ᵒᵖ ⥤ Type v) {Y : C} {c : Y ⟶ X}
 `A`. -/
 public def fibreTotalEquiv (P : (Over X)ᵒᵖ ⥤ Type v) (A : Over X) :
     { s : (Σ f : A.left ⟶ X, P.obj (op (Over.mk f))) // s.1 = A.hom } ≃ P.obj (op A) where
-  toFun s := castP P s.2 s.1.2
+  toFun s := castP P s.property s.val.2
   invFun w := ⟨⟨A.hom, w⟩, rfl⟩
   left_inv := by
     intro s
@@ -311,13 +311,13 @@ public def fibrePresheafTotalIso (P : (Over X)ᵒᵖ ⥤ Type v) :
   NatIso.ofComponents (fun A => (fibreTotalEquiv P A.unop).toIso) (by
     intro A B h
     refine ConcreteCategory.hom_ext _ _ fun s => ?_
-    have hs : s.1.1 = A.unop.hom := s.2
-    change castP P (show h.unop.left ≫ s.1.1 = B.unop.hom by
+    have hs : s.val.1 = A.unop.hom := s.property
+    change castP P (show h.unop.left ≫ s.val.1 = B.unop.hom by
         rw [hs]; exact Over.w h.unop) (P.map (Over.homMk h.unop.left rfl :
-        Over.mk (h.unop.left ≫ s.1.1) ⟶ Over.mk s.1.1).op s.1.2) =
-      P.map h (castP P hs s.1.2)
+        Over.mk (h.unop.left ≫ s.val.1) ⟶ Over.mk s.val.1).op s.val.2) =
+      P.map h (castP P hs s.val.2)
     rw [castP_eq, castP_eq P hs, ← P.map_comp_apply, ← P.map_comp_apply]
-    refine congrArg (fun m : op (Over.mk s.1.1) ⟶ B => P.map m s.1.2) ?_
+    refine congrArg (fun m : op (Over.mk s.val.1) ⟶ B => P.map m s.val.2) ?_
     apply Quiver.Hom.unop_inj
     apply Over.OverMorphism.ext
     simp)

@@ -89,12 +89,12 @@ variable {X : Scheme.{u}}
 /-! ### The affine opens as a locally directed covering family -/
 
 /-- The chart morphism of an affine open of `X`: the inclusion of the open subscheme. -/
-abbrev chart (X : Scheme.{u}) (V : X.affineOpens) : ((V.1 : X.Opens) : Scheme.{u}) ⟶ X :=
-  (V.1 : X.Opens).ι
+abbrev chart (X : Scheme.{u}) (V : X.affineOpens) : ((V.val : X.Opens) : Scheme.{u}) ⟶ X :=
+  (V.val : X.Opens).ι
 
 /-- The range of the chart of an affine open is that affine open. -/
 theorem opensRange_chart (X : Scheme.{u}) (V : X.affineOpens) :
-    (chart X V).opensRange = (V.1 : X.Opens) :=
+    (chart X V).opensRange = (V.val : X.Opens) :=
   Scheme.Opens.opensRange_ι _
 
 /-- **The ranges of the charts are monotone in the inclusion of affine opens.** This is the
@@ -107,7 +107,7 @@ theorem opensRange_mono {V W : X.affineOpens} (h : V ≤ W) :
 
 /-- An open contained in the range of a chart is contained in the affine open itself. -/
 theorem le_of_le_opensRange_chart {V : X.affineOpens} {O : X.Opens}
-    (hO : O ≤ (chart X V).opensRange) : O ≤ (V.1 : X.Opens) := by
+    (hO : O ≤ (chart X V).opensRange) : O ≤ (V.val : X.Opens) := by
   rwa [opensRange_chart] at hO
 
 /-- **The affine opens are a locally directed covering family.** The intersection of two affine
@@ -116,20 +116,20 @@ the topology. This is the `locallyDirected` field of
 `Stacks.SheafOfModules.ModulesDirectedGlueData` for the family of affine opens. -/
 theorem locallyDirected (V W : X.affineOpens) :
     (chart X V).opensRange ⊓ (chart X W).opensRange ≤
-      ⨆ k : {k : X.affineOpens // k ≤ V ∧ k ≤ W}, (chart X k.1).opensRange := by
+      ⨆ k : {k : X.affineOpens // k ≤ V ∧ k ≤ W}, (chart X k.val).opensRange := by
   rw [opensRange_chart, opensRange_chart]
   intro x hx
   obtain ⟨_, ⟨U, hU, rfl⟩, hxU, hUle⟩ :=
     X.isBasis_affineOpens.exists_subset_of_mem_open
-      (show x ∈ ((V.1 : X.Opens) ⊓ (W.1 : X.Opens) : X.Opens) from hx)
-      ((V.1 : X.Opens) ⊓ (W.1 : X.Opens)).2
+      (show x ∈ ((V.val : X.Opens) ⊓ (W.val : X.Opens) : X.Opens) from hx)
+      ((V.val : X.Opens) ⊓ (W.val : X.Opens)).is_open'
   refine TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨⟨U, hU⟩, fun y hy => (hUle hy).1,
     fun y hy => (hUle hy).2⟩, ?_⟩
   simpa [opensRange_chart] using hxU
 
 /-- The affine opens of a scheme cover it. -/
 theorem isOpenCover_affineOpens (X : Scheme.{u}) :
-    IsOpenCover (fun V : X.affineOpens => (V.1 : X.Opens)) := by
+    IsOpenCover (fun V : X.affineOpens => (V.val : X.Opens)) := by
   unfold IsOpenCover
   simpa using AlgebraicGeometry.iSup_affineOpens_eq_top X
 
@@ -183,16 +183,17 @@ affine opens are a locally directed covering family by
 `AlgebraicGeometry.AffineOpensGlue.locallyDirected`. -/
 structure ChartComparison (X : Scheme.{u}) where
   /-- The sheaf of modules on an affine open. -/
-  mod : ∀ V : X.affineOpens, ((V.1 : X.Opens) : Scheme.{u}).Modules
+  mod : ∀ V : X.affineOpens, ((V.val : X.Opens) : Scheme.{u}).Modules
   /-- The comparison attached to an inclusion of affine opens. -/
   comp : ∀ {V W : X.affineOpens} (_h : V ≤ W),
     Scheme.Modules.restrict ((Scheme.Modules.pushforward (chart X V)).obj (mod V))
-        (V.1 : X.Opens).ι ≅
+        (V.val : X.Opens).ι ≅
       Scheme.Modules.restrict ((Scheme.Modules.pushforward (chart X W)).obj (mod W))
-        (V.1 : X.Opens).ι
+        (V.val : X.Opens).ι
   /-- The comparisons compose along a chain of two inclusions. -/
   comp_trans : ∀ {V V' W : X.affineOpens} (h : V ≤ V') (h' : V' ≤ W),
-    (comp h).hom ≫ restrictLocal (comp h').hom (show (V.1 : X.Opens) ≤ (V'.1 : X.Opens) from h) =
+    (comp h).hom ≫ restrictLocal (comp h').hom (show (V.val : X.Opens) ≤
+        (V'.val : X.Opens) from h) =
       (comp (h.trans h')).hom
 
 namespace ChartComparison
@@ -210,14 +211,14 @@ def toGlueData : ModulesDirectedGlueData X (chart X) where
   locallyDirected := locallyDirected
   trans {V W} h {O} hO := localAppEquiv (D.comp h) O (le_of_le_opensRange_chart hO)
   trans_map {V W} h {O O'} hO hO' t := by
-    have hOV : O ≤ (V.1 : X.Opens) := le_of_le_opensRange_chart hO
+    have hOV : O ≤ (V.val : X.Opens) := le_of_le_opensRange_chart hO
     exact (localAppFun_naturality (D.comp h).hom hOV (hO'.trans hOV) (homOfLE hO') t).symm
   trans_trans {V V' W} h h' {O} hO t := by
-    have hOV : O ≤ (V.1 : X.Opens) := le_of_le_opensRange_chart hO
+    have hOV : O ≤ (V.val : X.Opens) := le_of_le_opensRange_chart hO
     change localAppFun (D.comp h').hom O (hOV.trans h) (localAppFun (D.comp h).hom O hOV t)
         = localAppFun (D.comp (h.trans h')).hom O hOV t
     rw [localAppFun_restrictLocal_le (D.comp h').hom
-        (show (V.1 : X.Opens) ≤ (V'.1 : X.Opens) from h) hOV,
+        (show (V.val : X.Opens) ≤ (V'.val : X.Opens) from h) hOV,
       ← localAppFun_comp, D.comp_trans]
 
 /-- **The sheaf of modules on `X` glued from a chart comparison.** -/
@@ -233,14 +234,14 @@ Invertibility is local on `X`, and the restriction of the glued module to the ch
 open is the module it was glued from. -/
 theorem isInvertibleModule_glued
     (hinv : ∀ V : X.affineOpens,
-      Stacks.Ample.IsInvertibleModule ((V.1 : X.Opens) : Scheme.{u}) (D.mod V)) :
+      Stacks.Ample.IsInvertibleModule ((V.val : X.Opens) : Scheme.{u}) (D.mod V)) :
     Stacks.Ample.IsInvertibleModule X D.glued := by
   refine Stacks.SheafOfModules.IsInvertible.toAlgebraicGeometry _ _ _
     (Stacks.Modules.isInvertible_of_isInvertible_restrict_isOpenCover D.glued _
       (isOpenCover_affineOpens X) ?_)
   intro V
-  have : Stacks.SheafOfModules.IsInvertible (((V.1 : X.Opens) : Scheme.{u})).presheaf
-      (((V.1 : X.Opens) : Scheme.{u})).ringCatSheaf.2 (D.mod V) :=
+  have : Stacks.SheafOfModules.IsInvertible (((V.val : X.Opens) : Scheme.{u})).presheaf
+      (((V.val : X.Opens) : Scheme.{u})).ringCatSheaf.property (D.mod V) :=
     Stacks.SheafOfModules.IsInvertible.ofAlgebraicGeometry _ _ _ (hinv V)
   exact Stacks.SheafOfModules.isInvertible_of_iso _ _ (D.chartIso V).symm
 

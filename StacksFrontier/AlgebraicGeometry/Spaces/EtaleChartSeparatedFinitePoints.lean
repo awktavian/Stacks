@@ -5,6 +5,7 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.PointsAndCoverings.Relativ
 public import StacksFrontier.AlgebraicGeometry.Spaces.QuasiCompactComposition
 public import StacksFrontier.AlgebraicGeometry.Spaces.QuasiSeparatedAtlas
 public import StacksFrontier.AlgebraicGeometry.Spaces.QuasiSeparatedTfae
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Finitely many points have finite preimage in an affine étale chart

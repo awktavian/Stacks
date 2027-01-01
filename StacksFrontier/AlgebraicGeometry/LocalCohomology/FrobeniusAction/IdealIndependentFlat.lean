@@ -102,7 +102,7 @@ lemma isIdealIndependent_map_of_flat
     | tmul b x =>
         simpa [E, Algebra.smul_def, ← φ.algebraMap_toAlgebra, mul_comm] using
           Ideal.mul_mem_left _ b
-            (map_mem_span_range φ f (hf x.1 (LinearMap.mem_ker.mp x.property) i))
+            (map_mem_span_range φ f (hf x.val (LinearMap.mem_ker.mp x.property) i))
     | add u v hu hv =>
         simpa only [map_add, Finsupp.add_apply] using Ideal.add_mem _ hu hv
   simpa [hu, t] using hu_mem u

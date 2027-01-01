@@ -69,7 +69,7 @@ theorem localApp_thetaLoc_one (V : S.Opens) (hV : IsAffineOpen V) {e : ℕ} {g :
       AlgebraicGeometry.Proj.basicOpen (A.grading V) g))
     (G := fun k => ↑Γ(tensorPowerModule T P.L k,
       P.targetOpen V hV (AlgebraicGeometry.Proj.basicOpen (A.grading V) g)))
-    (fun k => localApp ((relativeProj A).chart V hV) (P.thetaLoc V hV k) rfl) (add_zero _)
+    (fun k => localApp ((relativeProj A).chart V hV) (P.thetaLoc V hV k) rfl) (Int.add_zero _)
     ((twD A).algebra.mul_one ((1 * e : ℕ) : ℤ) (op _) Pg)
   simp only at k₁
   have k₃ := P.localApp_thetaLoc_psiU V hV (1 * e) rfl hO (P.targetOpen_le V hV _)
@@ -89,23 +89,25 @@ theorem localApp_thetaLoc_one (V : S.Opens) (hV : IsAffineOpen V) {e : ℕ} {g :
 theorem thetaPush_one (O : (relativeProj A).scheme.Opens) :
     (P.thetaPush 0).app O ((twD A).algebra.one.eval (op O)) = P.oneK O := by
   let ι := {q : (m : S.affineOpens) × Stacks.AlgebraicGeometry.ProjChartGradedThetaBuild.Idx
-      (A.grading m.1) // (relativeProj A).chart q.1.1 q.1.2 ''ᵁ
-        AlgebraicGeometry.Proj.basicOpen (A.grading q.1.1) (q.2.1.2 : A.sectionRing q.1.1) ≤ O}
+      (A.grading m.val) // (relativeProj A).chart q.1.val q.1.property ''ᵁ
+        AlgebraicGeometry.Proj.basicOpen (A.grading q.1.val) (q.2.val.2 : A.sectionRing
+            q.1.val) ≤ O}
   let U : ι → (relativeProj A).scheme.Opens := fun q =>
-    (relativeProj A).chart q.1.1.1 q.1.1.2 ''ᵁ
-      AlgebraicGeometry.Proj.basicOpen (A.grading q.1.1.1) (q.1.2.1.2 : A.sectionRing q.1.1.1)
-  have hU : ∀ q, U q ≤ O := fun q => q.2
+    (relativeProj A).chart q.val.1.val q.val.1.property ''ᵁ
+      AlgebraicGeometry.Proj.basicOpen (A.grading q.val.1.val) (q.val.2.val.2 : A.sectionRing
+          q.val.1.val)
+  have hU : ∀ q, U q ≤ O := fun q => q.property
   have hcov : O ≤ ⨆ q, U q := by
     intro x hx
     have hx' := iSup_inf_preimage O hx
     obtain ⟨m, hxm⟩ := TopologicalSpace.Opens.mem_iSup.mp hx'
-    rw [← chart_image_preimage m.1 m.2 O] at hxm
+    rw [← chart_image_preimage m.val m.property O] at hxm
     obtain ⟨z, hz, rfl⟩ := hxm
     obtain ⟨d, g, hd, hg, hzg, hgO⟩ :=
-      Stacks.AlgebraicGeometry.ProjShared.exists_basicOpen_homogeneous_le (A.grading m.1) hz
+      Stacks.AlgebraicGeometry.ProjShared.exists_basicOpen_homogeneous_le (A.grading m.val) hz
     refine TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨⟨m, ⟨⟨d, ⟨g, hg⟩⟩, hd⟩⟩, ?_⟩, ⟨z, hzg, rfl⟩⟩
     refine (Scheme.Hom.image_mono _ hgO).trans ?_
-    rw [chart_image_preimage m.1 m.2 O]
+    rw [chart_image_preimage m.val m.property O]
     exact inf_le_left
   refine TopCat.Sheaf.eq_of_locally_eq_of_isSheafPresheaf (P.pushK 0).isSheaf U hU hcov
     fun q => ?_
@@ -114,9 +116,10 @@ theorem thetaPush_one (O : (relativeProj A).scheme.Opens) :
   have e2 : (Otw A 0).presheaf.map (homOfLE (hU q)).op ((twD A).algebra.one.eval (op O)) =
       (twD A).algebra.one.eval (op (U q)) :=
     PresheafOfModules.sections_property (twD A).algebra.one (homOfLE (hU q)).op
-  have e3 := P.thetaPush_app_eq_localApp q.1.1.1 q.1.1.2 0 (rfl : U q = U q)
+  have e3 := P.thetaPush_app_eq_localApp q.val.1.val q.val.1.property 0 (rfl : U q = U q)
     ((twD A).algebra.one.eval (op (U q)))
-  have e4 := P.localApp_thetaLoc_one q.1.1.1 q.1.1.2 q.1.2.1.2.2 q.1.2.2
+  have e4 :=
+    P.localApp_thetaLoc_one q.val.1.val q.val.1.property q.val.2.val.2.property q.val.2.property
   have e5 : (P.pushK 0).presheaf.map (homOfLE (hU q)).op (P.oneK O) = P.oneK (U q) :=
     PresheafOfModules.sections_property (Stacks.RingedSpace.pushforwardAlgebra
       (P.globalMorphism (relativeProj A)).toLRSHom.toShHom

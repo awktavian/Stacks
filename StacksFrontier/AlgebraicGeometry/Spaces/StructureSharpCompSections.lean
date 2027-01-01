@@ -75,7 +75,7 @@ morphisms, carrying the hypothesis that `p` is étale — which it needs only be
 left hand side through the clause `p^{-1}𝒪_X = 𝒪_U` of [Stacks Project, Tag 03LV]. For the
 factorization itself no such hypothesis is used. -/
 theorem app_structureSharpInverseImage_comp (p : U ⟶ X) (f : X ⟶ Y)
-    (A : (SmallEtale B S hS U.1)ᵒᵖ)
+    (A : (SmallEtale B S hS U.obj)ᵒᵖ)
     (s : ToType ((inverseImageStructureSheaf B S hS (p ≫ f)).obj.obj A)) :
     (structureSharpInverseImage B S hS (p ≫ f)).hom.app A s =
       (structureSharpInverseImage B S hS p).hom.app A

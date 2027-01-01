@@ -87,7 +87,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The maps on lifts of geometric points induced by base change compose, through the
 composition isomorphism of base changes of Stacks 03G2, part (2). -/
 theorem spacesBaseChangeFiberMap_comp_app (f : X ⟶ Y) (g : Y ⟶ Z)
-    (x : GeometricPoint B S hS X.1) (V : SpacesEtale B S hS Z)
+    (x : GeometricPoint B S hS X.obj) (V : SpacesEtale B S hS Z)
     (w : (spacesGeometricFiber x).obj ((spacesBaseChange B S hS (f ≫ g)).functor.obj V)) :
     (spacesBaseChangeFiberMap B S hS g (geometricPointMap f.hom x)).app V
         ((spacesBaseChangeFiberMap B S hS f x).app ((spacesBaseChange B S hS g).functor.obj V)
@@ -101,12 +101,12 @@ theorem spacesBaseChangeFiberMap_comp_app (f : X ⟶ Y) (g : Y ⟶ Z)
     exact (congrArg (fun m => m ≫ (spacesBaseChange B S hS (f ≫ g)).projection.app V)
       (congrArg (fun k => k.hom.left)
         ((spacesBaseChange_comp B S hS f g).inv_hom_id_app V))).trans (Category.id_comp _)
-  exact Subtype.ext (congrArg (fun k => k.hom.app (op x.val.siteObject) w.1) hkey)
+  exact Subtype.ext (congrArg (fun k => k.hom.app (op x.val.siteObject) w.val) hkey)
 
 /-- The base-change skyscraper comparisons of sheaves of sets compose, through the composition
 isomorphism of spaces-étale direct images. -/
 theorem spacesBaseChangeSkyscraperIso_comp (f : X ⟶ Y) (g : Y ⟶ Z)
-    (x : GeometricPoint B S hS X.1) (M : Type u) :
+    (x : GeometricPoint B S hS X.obj) (M : Type u) :
     ((spacesBaseChange B S hS g).functor.sheafPushforwardContinuous (Type u)
           (SpacesEtale.topology B S hS Z) (SpacesEtale.topology B S hS Y)).map
         ((spacesBaseChangeSkyscraperIso B S hS f x).hom.app M) ≫
@@ -148,24 +148,24 @@ theorem spacesBaseChangeSkyscraperIso_comp (f : X ⟶ Y) (g : Y ⟶ Z)
 
 /-- The small étale skyscraper comparison at a sheaf of sets is the direct-image comparison of
 Stacks 03G8 followed by the base-change skyscraper comparison. -/
-theorem smallEtaleSkyscraperIso_hom_app (f : X ⟶ Y) (x : GeometricPoint B S hS X.1)
+theorem smallEtaleSkyscraperIso_hom_app (f : X ⟶ Y) (x : GeometricPoint B S hS X.obj)
     (M : Type u) :
     (smallEtaleSkyscraperIso B S hS f x).hom.app M =
       (smallToposMorphismTypeU_comparison B S hS f).hom.app
           ((spacesEtaleSitePoint x).skyscraperSheafFunctor.obj M) ≫
         ((comparisonFunctor B S hS Y).sheafPushforwardContinuous (Type u)
-            (SmallEtale.topology B S hS Y.1) (SpacesEtale.topology B S hS Y)).map
+            (SmallEtale.topology B S hS Y.obj) (SpacesEtale.topology B S hS Y)).map
           ((spacesBaseChangeSkyscraperIso B S hS f x).hom.app M) := by
   have h0 : (smallEtaleSkyscraperIso B S hS f x).hom.app M =
       (smallEtaleRingedToposHom B S hS f).toToposHom.pushforward.map
-            (𝟙 (((etaleSitePoint B S hS X.1 x X.2).skyscraperSheafFunctor
+            (𝟙 (((etaleSitePoint B S hS X.obj x X.property).skyscraperSheafFunctor
               (A := Type u)).obj M)) ≫
           𝟙 _ ≫
           (smallEtaleRingedToposHom_pushforward B S hS f).hom.app
             ((spacesEtaleSitePoint x).skyscraperSheafFunctor.obj M) ≫
           𝟙 _ ≫
           ((comparisonFunctor B S hS Y).sheafPushforwardContinuous (Type u)
-              (SmallEtale.topology B S hS Y.1) (SpacesEtale.topology B S hS Y)).map
+              (SmallEtale.topology B S hS Y.obj) (SpacesEtale.topology B S hS Y)).map
             ((spacesBaseChangeSkyscraperIso B S hS f x).hom.app M) ≫ 𝟙 _ := rfl
   rw [h0, CategoryTheory.Functor.map_id, Category.id_comp, Category.id_comp,
     Category.id_comp, Category.comp_id]
@@ -183,16 +183,17 @@ private theorem skyscraperComp_chase {C : Type*} [Category C] {P Q R R' T U T₀
 
 /-- The component form of `AlgebraicGeometry.Space.smallEtaleSkyscraperIso_comp`. -/
 theorem smallEtaleSkyscraperIso_comp_hom_app (f : X ⟶ Y) (g : Y ⟶ Z)
-    (x : GeometricPoint B S hS X.1) (M : Type u) :
+    (x : GeometricPoint B S hS X.obj) (M : Type u) :
     (smallEtaleSkyscraperIso B S hS (f ≫ g) x).hom.app M =
       (smallToposMorphismTypeU_comp B S hS f g).inv.app
-          (((etaleSitePoint B S hS X.1 x X.2).skyscraperSheafFunctor (A := Type u)).obj M) ≫
+          (((etaleSitePoint B S hS X.obj x X.property).skyscraperSheafFunctor
+              (A := Type u)).obj M) ≫
         (smallEtaleRingedToposHom B S hS g).toToposHom.pushforward.map
           ((smallEtaleSkyscraperIso B S hS f x).hom.app M) ≫
         (smallEtaleSkyscraperIso B S hS g (geometricPointMap f.hom x)).hom.app M := by
   let H := (spacesEtaleSitePoint x).skyscraperSheafFunctor (A := Type u) |>.obj M
   let cZ := (comparisonFunctor B S hS Z).sheafPushforwardContinuous (Type u)
-    (SmallEtale.topology B S hS Z.1) (SpacesEtale.topology B S hS Z)
+    (SmallEtale.topology B S hS Z.obj) (SpacesEtale.topology B S hS Z)
   let gs := (smallToposMorphismTypeU B S hS g).pushforward
   have hab := (congrArg gs.map (smallEtaleSkyscraperIso_hom_app B S hS f x M)).trans
     (gs.map_comp _ _)
@@ -211,10 +212,10 @@ theorem smallEtaleSkyscraperIso_comp_hom_app (f : X ⟶ Y) (g : Y ⟶ Z)
 `f ≫ g` at `x` is the comparison for `f` at `x` followed by the comparison for `g` at `f ∘ x`,
 through the composition isomorphism of direct images of Stacks 03G2, part (3). -/
 theorem smallEtaleSkyscraperIso_comp (f : X ⟶ Y) (g : Y ⟶ Z)
-    (x : GeometricPoint B S hS X.1) :
+    (x : GeometricPoint B S hS X.obj) :
     smallEtaleSkyscraperIso B S hS (f ≫ g) x =
       Functor.isoWhiskerLeft
-          ((etaleSitePoint B S hS X.1 x X.2).skyscraperSheafFunctor (A := Type u))
+          ((etaleSitePoint B S hS X.obj x X.property).skyscraperSheafFunctor (A := Type u))
           (smallToposMorphismTypeU_comp B S hS f g).symm ≪≫
         (Functor.associator _ _ _).symm ≪≫
         Functor.isoWhiskerRight (smallEtaleSkyscraperIso B S hS f x)
@@ -239,25 +240,25 @@ noncomputable def smallEtaleInverseImageCompIso (f : X ⟶ Y) (g : Y ⟶ Z) :
 sets, the comparison `((f ≫ g)⁻¹ G)_x ≅ G_{g ∘ f ∘ x}` is the comparison for `g` at `f ∘ x`,
 followed by the comparison for `f` at `x`, followed by `(f ≫ g)⁻¹ ≅ g⁻¹ ⋙ f⁻¹`. -/
 theorem smallEtaleInverseImageFiberIso_comp (f : X ⟶ Y) (g : Y ⟶ Z)
-    (x : GeometricPoint B S hS X.1) :
+    (x : GeometricPoint B S hS X.obj) :
     smallEtaleInverseImageFiberIso B S hS (f ≫ g) x =
       smallEtaleInverseImageFiberIso B S hS g (geometricPointMap f.hom x) ≪≫
         Functor.isoWhiskerLeft (smallEtaleRingedToposHom B S hS g).toToposHom.inverseImage
           (smallEtaleInverseImageFiberIso B S hS f x) ≪≫
         (Functor.associator _ _ _).symm ≪≫
         Functor.isoWhiskerRight (smallEtaleInverseImageCompIso B S hS f g).symm
-          ((etaleSitePoint B S hS X.1 x X.2).sheafFiber (A := Type u)) :=
+          ((etaleSitePoint B S hS X.obj x X.property).sheafFiber (A := Type u)) :=
   conjugateIsoEquiv_symm_comp_of_eq _ _ _ _ _ _ _ _ _ _
     (smallEtaleSkyscraperIso_comp B S hS f g x)
 
 /-- The component form of `AlgebraicGeometry.Space.smallEtaleInverseImageFiberIso_comp`. -/
 theorem smallEtaleInverseImageFiberIso_comp_hom_app (f : X ⟶ Y) (g : Y ⟶ Z)
-    (x : GeometricPoint B S hS X.1) (F : Sheaf (SmallEtale.topology B S hS Z.1) (Type u)) :
+    (x : GeometricPoint B S hS X.obj) (F : Sheaf (SmallEtale.topology B S hS Z.obj) (Type u)) :
     (smallEtaleInverseImageFiberIso B S hS (f ≫ g) x).hom.app F =
       (smallEtaleInverseImageFiberIso B S hS g (geometricPointMap f.hom x)).hom.app F ≫
         (smallEtaleInverseImageFiberIso B S hS f x).hom.app
           ((smallEtaleRingedToposHom B S hS g).toToposHom.inverseImage.obj F) ≫
-        ((etaleSitePoint B S hS X.1 x X.2).sheafFiber (A := Type u)).map
+        ((etaleSitePoint B S hS X.obj x X.property).sheafFiber (A := Type u)).map
           ((smallEtaleInverseImageCompIso B S hS f g).inv.app F) :=
   (congrArg (fun e => e.hom.app F) (smallEtaleInverseImageFiberIso_comp B S hS f g x)).trans
     (congrArg (fun m => _ ≫ _ ≫ m) (Category.id_comp _))

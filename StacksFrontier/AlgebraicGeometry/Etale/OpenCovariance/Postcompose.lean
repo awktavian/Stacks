@@ -164,6 +164,7 @@ base change. -/
 public abbrev openRestriction :
     Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{max (u + 1) v} ⥤
       Sheaf (SmallEtale.topology B X'.obj X'.property) AddCommGrpCat.{max (u + 1) v} :=
+  haveI := hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X'.obj X'.property
   (smallEtaleBaseChange B j).sheafPullback AddCommGrpCat.{max (u + 1) v}
     (SmallEtale.topology B X.obj X.property)
     (SmallEtale.topology B X'.obj X'.property)
@@ -176,6 +177,7 @@ public def openRestrictionIso :
         (SmallEtale.topology B X'.obj X'.property)
         (SmallEtale.topology B X.obj X.property) ≅
       openRestriction.{u, v} B j :=
+  haveI := hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X'.obj X'.property
   Adjunction.leftAdjointUniq
     (Adjunction.sheafPushforwardContinuous (openPostcomposeAdjunction B j)
       (SmallEtale.topology B X'.obj X'.property)
@@ -188,6 +190,7 @@ public def openRestrictionIso :
 along the counit to the unit of the base-change adjunction. -/
 public theorem openRestrictionIso_unit_app
     (W : SmallEtale B X.obj X.property) (s : F.obj.obj (op W)) :
+    haveI := hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X'.obj X'.property
     ((openRestrictionIso.{u, v} B j).hom.app F).hom.app
         (op ((smallEtaleBaseChange B j).obj W))
         (F.obj.map ((openPostcomposeAdjunction B j).counit.app W).op s) =
@@ -195,6 +198,7 @@ public theorem openRestrictionIso_unit_app
         AddCommGrpCat.{max (u + 1) v}
         (SmallEtale.topology B X.obj X.property)
         (SmallEtale.topology B X'.obj X'.property)).unit.app F).hom.app (op W) s :=
+  haveI := hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X'.obj X'.property
   congrArg (fun η => η.hom.app (op W) s)
     (Adjunction.unit_leftAdjointUniq_hom_app
       (Adjunction.sheafPushforwardContinuous (openPostcomposeAdjunction B j)
@@ -263,7 +267,7 @@ public theorem openBaseChangeHom_comp (V : SmallEtale B Y.obj Y.property) :
   have hW : (baseChange B f V).obj = (Over.pullback f).obj V.obj :=
     smallEtaleBaseChange_obj_obj B f V
   cases hW
-  show B.inclusion.map
+  change B.inclusion.map
       (((SmallEtale.inclusion B X'.obj X'.property).map (e.inv.app V)).left ≫
         pullback.fst ((Over.pullback f).obj V.obj).hom j ≫
           pullback.fst V.obj.hom f) = _
@@ -325,7 +329,7 @@ public theorem openBaseChangeHom_range (V : SmallEtale B Y.obj Y.property) :
   have h := IsPullback.map B.inclusion
     (IsPullback.of_hasPullback (baseChange B f V).obj.hom j)
   rw [openBaseChangeHom, scheme_range_comp_iso]
-  show Set.range (B.inclusion.map (pullback.fst (baseChange B f V).obj.hom j)).base = _
+  change Set.range (B.inclusion.map (pullback.fst (baseChange B f V).obj.hom j)).base = _
   calc
     _ = Set.range (h.isoPullback.hom ≫ pullback.fst _ _).base :=
       congrArg (fun k => Set.range k.base) h.isoPullback_hom_fst.symm
@@ -370,7 +374,7 @@ public theorem openBaseChangeHom_image_preimage {V V' : SmallEtale B Y.obj Y.pro
     congrArg (fun k => k.base x) (openBaseChangeHom_naturality B j f g)
   have hi : Function.Injective φ := (openBaseChangeHom B j f V).isOpenEmbedding.injective
   have hr : b ⁻¹' Set.range φ = Set.range φ' := openBaseChangeHom_range_preimage B j f g
-  show φ' '' (a ⁻¹' E) = b ⁻¹' (φ '' E)
+  change φ' '' (a ⁻¹' E) = b ⁻¹' (φ '' E)
   ext x
   constructor
   · rintro ⟨y, hy, rfl⟩
@@ -380,7 +384,7 @@ public theorem openBaseChangeHom_image_preimage {V V' : SmallEtale B Y.obj Y.pro
     rw [hr] at hx
     obtain ⟨z, rfl⟩ := hx
     refine ⟨z, ?_, rfl⟩
-    show a z ∈ E
+    change a z ∈ E
     rwa [hi ((hc z).symm.trans he.symm)]
 
 end BaseChangeHom
@@ -393,7 +397,7 @@ variable (f : X ⟶ Y)
 finite over `V`. -/
 public theorem finiteSupport_image (V : SmallEtale B Y.obj Y.property)
     (E : FiniteSupport B (j ≫ f) V) :
-    ∃ D : FiniteSupport B f V, D.1 = (openBaseChangeHom B j f V).base '' E.1 := by
+    ∃ D : FiniteSupport B f V, D.val = (openBaseChangeHom B j f V).base '' E.val := by
   obtain ⟨Z, i, hi, hfin, hrange⟩ := E.property
   let φ := openBaseChangeHom B j f V
   have : IsImmersion i := hi
@@ -404,9 +408,9 @@ public theorem finiteSupport_image (V : SmallEtale B Y.obj Y.property)
       (congrArg (fun k => i ≫ k) (openBaseChangeHom_comp B j f V))
   have hfinite : IsFinite ((i ≫ φ) ≫ B.inclusion.map (pullback.fst V.obj.hom f)) := by
     rwa [hcomp]
-  have himage : Set.range (i ≫ φ).base = φ.base '' E.1 := by
+  have himage : Set.range (i ≫ φ).base = φ.base '' E.val := by
     rw [Scheme.Hom.comp_base, TopCat.coe_comp, Set.range_comp, hrange]
-  exact ⟨⟨φ.base '' E.1, Z, i ≫ φ, inferInstance, hfinite, himage⟩, rfl⟩
+  exact ⟨⟨φ.base '' E.val, Z, i ≫ φ, inferInstance, hfinite, himage⟩, rfl⟩
 
 /-- The image of a support finite over `V` under the induced open immersion, as a support
 finite over `V`. -/
@@ -417,14 +421,14 @@ public def imageFiniteSupport (V : SmallEtale B Y.obj Y.property)
 /-- The underlying subset of the image support is the image of the subset. -/
 public theorem imageFiniteSupport_coe (V : SmallEtale B Y.obj Y.property)
     (E : FiniteSupport B (j ≫ f) V) :
-    (imageFiniteSupport B j f V E).1 = (openBaseChangeHom B j f V).base '' E.1 :=
+    (imageFiniteSupport B j f V E).val = (openBaseChangeHom B j f V).base '' E.val :=
   Classical.choose_spec (finiteSupport_image B j f V E)
 
 /-- Taking the image support is monotone. -/
 public theorem imageFiniteSupport_mono (V : SmallEtale B Y.obj Y.property)
     {E E' : FiniteSupport B (j ≫ f) V} (h : E ≤ E') :
     imageFiniteSupport B j f V E ≤ imageFiniteSupport B j f V E' := by
-  show (imageFiniteSupport B j f V E).1 ⊆ (imageFiniteSupport B j f V E').1
+  change (imageFiniteSupport B j f V E).val ⊆ (imageFiniteSupport B j f V E').val
   rw [imageFiniteSupport_coe, imageFiniteSupport_coe]
   exact Set.image_mono h
 
@@ -432,14 +436,14 @@ public theorem imageFiniteSupport_mono (V : SmallEtale B Y.obj Y.property)
 support. -/
 public theorem openBaseChangeHom_supportOpen_preimage (V : SmallEtale B Y.obj Y.property)
     (E : FiniteSupport B (j ≫ f) V) (D : FiniteSupport B f V)
-    (hD : D.1 = (openBaseChangeHom B j f V).base '' E.1) :
+    (hD : D.val = (openBaseChangeHom B j f V).base '' E.val) :
     (openBaseChangeHom B j f V).base ⁻¹'
-        supportOpen B X.obj X.property (baseChange B f V) D.1
+        supportOpen B X.obj X.property (baseChange B f V) D.val
           (finiteSupport_isLocallyClosed B f V D) =
-      supportOpen B X'.obj X'.property (baseChange B (j ≫ f) V) E.1
+      supportOpen B X'.obj X'.property (baseChange B (j ≫ f) V) E.val
         (finiteSupport_isLocallyClosed B (j ≫ f) V E) := by
   let φ := openBaseChangeHom B j f V
-  show φ.base ⁻¹' coborder D.1 = coborder E.1
+  change φ.base ⁻¹' coborder D.val = coborder E.val
   rw [hD, ← φ.isOpenEmbedding.coborder_preimage,
     Set.preimage_image_eq _ φ.isOpenEmbedding.injective]
 
@@ -451,7 +455,7 @@ section SupportObject
 public abbrev openCovarianceSupportOpen {S T : B.Scheme} (g : S ⟶ T)
     (V : SmallEtale B T.obj T.property) (E : FiniteSupport B g V) :
     ((SmallEtale.toScheme B S.obj S.property).obj (baseChange B g V)).Opens :=
-  supportOpen B S.obj S.property (baseChange B g V) E.1
+  supportOpen B S.obj S.property (baseChange B g V) E.val
     (finiteSupport_isLocallyClosed B g V E)
 
 /-- The canonical open of `X_V` attached to a support finite over `V`, as an object of the
@@ -466,7 +470,7 @@ public abbrev finiteSupportTransitionOpenMap {S T : B.Scheme} (g : S ⟶ T)
     (V : SmallEtale B T.obj T.property) {E E' : FiniteSupport B g V} (h : E ⟶ E') :
     openCovarianceSupportObject B g V E' ⟶ openCovarianceSupportObject B g V E :=
   openObjectHomOfLE B S.obj S.property (baseChange B g V)
-    (supportOpen_antitone B S.obj S.property (baseChange B g V) E.1 E'.1
+    (supportOpen_antitone B S.obj S.property (baseChange B g V) E.val E'.val
       (finiteSupport_isLocallyClosed B g V E) (finiteSupport_isLocallyClosed B g V E')
       (leOfHom h) (finiteSupport_closedWithin B g V E E' (leOfHom h)))
 
@@ -478,7 +482,7 @@ public theorem finiteSupportDiagram_map_val {S T : B.Scheme} (g : S ⟶ T)
     (s : (finiteSupportDiagram B g F V).obj E) :
     ((finiteSupportDiagram B g F V).map h s).val =
       F.obj.map (finiteSupportTransitionOpenMap B g V h).op s.val :=
-  supportedSectionsMap_apply B S.obj S.property F (baseChange B g V) E.1 E'.1 _ _
+  supportedSectionsMap_apply B S.obj S.property F (baseChange B g V) E.val E'.val _ _
     (leOfHom h) (finiteSupport_closedWithin B g V E E' (leOfHom h)) s
 
 end SupportObject

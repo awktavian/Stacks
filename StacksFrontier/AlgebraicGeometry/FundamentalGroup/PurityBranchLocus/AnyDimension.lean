@@ -274,7 +274,7 @@ private lemma exists_apply_fromSpecStalk_eq_of_specializes_of_etale {W V' : Sche
     Stacks.PurityBranchLocus.exists_isPrime_liesOver_of_hasGoingDown hunder P.asIdeal
   have hmapQ : (Spec.map (r.stalkMap v)) Q = P := by
     refine PrimeSpectrum.ext ?_
-    show Ideal.comap (r.stalkMap v).hom Q.asIdeal = P.asIdeal
+    change Ideal.comap (r.stalkMap v).hom Q.asIdeal = P.asIdeal
     rw [← halgr]
     exact (hQover.over).symm
   exact ⟨Q, by rw [apply_fromSpecStalk_eq, hmapQ, hP]⟩
@@ -399,7 +399,7 @@ private lemma primesOver_eq_singleton_primeIdealOf_of_unique_preimage {W Bs : Sc
   have hunder : (hUa.primeIdealOf ⟨p y, hyVa⟩) = (hUa.primeIdealOf ⟨p v, hvUa⟩) := by
     rw [← hcomapv y hyVa, ← hcomapv v hvUa, hyJ]
     refine PrimeSpectrum.ext ?_
-    show Ideal.comap (p.appLE Ua (p ⁻¹ᵁ Ua) le_rfl).hom J = _
+    change Ideal.comap (p.appLE Ua (p ⁻¹ᵁ Ua) le_rfl).hom J = _
     rw [← halgTC, ← Ideal.under, ← (hJ.2).over, halgTC]
     exact (congrArg PrimeSpectrum.asIdeal (hcomapv v hvUa)).symm
   have hpy : p y = p v := by
@@ -495,7 +495,7 @@ private lemma isCohenMacaulayLocalRing_stalk_of_purityFiniteNormal
     IsScalarTower.of_algebraMap_eq fun _ => rfl
   have _ : IsScalarTower Γ(Bs, Ua) (Bs.presheaf.stalk (p v)) (W.presheaf.stalk v) :=
     IsScalarTower.of_algebraMap_eq fun y => by
-      show (W.presheaf.germ (p ⁻¹ᵁ Ua) v hvVa).hom ((p.appLE Ua (p ⁻¹ᵁ Ua) le_rfl).hom y) =
+      change (W.presheaf.germ (p ⁻¹ᵁ Ua) v hvVa).hom ((p.appLE Ua (p ⁻¹ᵁ Ua) le_rfl).hom y) =
         (p.stalkMap v).hom ((Bs.presheaf.germ Ua (p v) hbUa).hom y)
       rw [Scheme.Hom.appLE_eq_app, Scheme.Hom.germ_stalkMap_apply]
   have huniq : 𝔭.primesOver Γ(W, p ⁻¹ᵁ Ua) = {𝔮} :=
@@ -604,7 +604,8 @@ public theorem ringKrullDim_stalk_eq_of_specializes_of_quasiFiniteAt
   classical
   obtain ⟨x₁, rfl, _, hdimZ, hXZ, hqfZ⟩ :=
     exists_quasiFiniteAt_restrict_quasiFiniteLocus f x hX hqf
-  set x'₁ : (quasiFiniteLocus f).toScheme := ⟨x', hx'.mem_open (quasiFiniteLocus f).2 x₁.2⟩
+  set x'₁ : (quasiFiniteLocus f).toScheme := ⟨x',
+      hx'.mem_open (quasiFiniteLocus f).is_open' x₁.property⟩
   have hspec : x'₁ ⤳ x₁ :=
     ((quasiFiniteLocus f).ι.isEmbedding.isInducing).specializes_iff.mp hx'
   -- Make the morphism finite near the point and run the going-down step there.
@@ -706,7 +707,7 @@ public theorem etaleAt_of_quasiFiniteAt_of_unramifiedAt_codimensionOne
   obtain ⟨d, hd⟩ :=
     Stacks.ApproximationProperty.exists_natCast_eq_ringKrullDim (X.presheaf.stalk x)
   induction d using Nat.strong_induction_on generalizing X Y with
-  | h d ih =>
+  | ind d ih =>
     by_cases hle2 : ringKrullDim (X.presheaf.stalk x) ≤ 2
     · exact etaleAt_of_quasiFiniteAt_of_unramifiedAt_codimensionOne_of_dim_le_two f x hX hY
         hqf hdim hone hle2 hunr
@@ -722,7 +723,7 @@ public theorem etaleAt_of_quasiFiniteAt_of_unramifiedAt_codimensionOne
         rw [hd, he] at hh
         exact_mod_cast hh
       have hqf' : quasiFiniteAt f x' := (mem_quasiFiniteLocus_iff f x').mp
-        (hx'.mem_open (quasiFiniteLocus f).2 ((mem_quasiFiniteLocus_iff f x).mpr hqf))
+        (hx'.mem_open (quasiFiniteLocus f).is_open' ((mem_quasiFiniteLocus_iff f x).mpr hqf))
       exact ih e hlt f x' (isNormalRing_stalk_of_specializes hx' hX)
         (isRegularLocalRing_stalk_of_specializes (f.base.hom.map_specializes hx') hY) hqf'
         (ringKrullDim_stalk_eq_of_specializes_of_quasiFiniteAt f x hX hY hqf hdim x' hx')

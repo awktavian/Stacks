@@ -533,21 +533,21 @@ theorem exists_affine_finitePresentation_separation {Y Z : BigFppfOver B S hS}
   have := hZ'aff
   have := hbsch
   -- The open neighbourhood and the finitely presented approximation, as objects of the site.
-  have hVcont : B.Contains Vo.1.toScheme :=
-    Scheme.size_lt_of_isOpenImmersion Vo.1.ι Z.left.property
+  have hVcont : B.Contains Vo.val.toScheme :=
+    Scheme.size_lt_of_isOpenImmersion Vo.val.ι Z.left.property
   have hZ'cont : B.Contains Z'sch :=
     B.contains_of_locallyOfFinitePresentation bsch Y.left.property
-  set Vst : BigFppfOver B S hS := BigFppfOver.siteObjectOver B S hS Z hVcont Vo.1.ι with hVstdef
-  set jst : Vst ⟶ Z := BigFppfOver.siteMapOver B S hS Z hVcont Vo.1.ι with hjstdef
+  set Vst : BigFppfOver B S hS := BigFppfOver.siteObjectOver B S hS Z hVcont Vo.val.ι with hVstdef
+  set jst : Vst ⟶ Z := BigFppfOver.siteMapOver B S hS Z hVcont Vo.val.ι with hjstdef
   set Z'st : BigFppfOver B S hS := BigFppfOver.siteObjectOver B S hS Y hZ'cont bsch with hZ'stdef
   set bst : Z'st ⟶ Y := BigFppfOver.siteMapOver B S hS Y hZ'cont bsch with hbstdef
   have hjopen : AlgebraicGeometry.IsOpenImmersion ((BigFppfOver.toScheme B S hS).map jst) :=
-    (inferInstance : AlgebraicGeometry.IsOpenImmersion Vo.1.ι)
+    (inferInstance : AlgebraicGeometry.IsOpenImmersion Vo.val.ι)
   -- The morphism `V ⟶ Z'` of the site, and the commutativity of the square.
   have hgw : (BigFppfOver.toScheme B S hS).map g ≫ B.inclusion.map Y.hom =
       B.inclusion.map Z.hom :=
     (B.inclusion.map_comp g.left Y.hom).symm.trans (congrArg B.inclusion.map (Over.w g))
-  have hstr : asch ≫ bsch ≫ B.inclusion.map Y.hom = Vo.1.ι ≫ B.inclusion.map Z.hom := by
+  have hstr : asch ≫ bsch ≫ B.inclusion.map Y.hom = Vo.val.ι ≫ B.inclusion.map Z.hom := by
     rw [← hgw, ← Category.assoc, ← habsch, Category.assoc]
   set ast : Vst ⟶ Z'st :=
     Over.homMk (⟨asch⟩ : Vst.left ⟶ Z'st.left)

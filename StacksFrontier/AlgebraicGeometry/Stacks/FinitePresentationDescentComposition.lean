@@ -155,13 +155,13 @@ theorem representingMap_comp_eq_of_twoIso
     (eU : StacksRepresentableCFG.EquivalenceOver 𝒰.val.p
       (presheafOfCategories (T ⋙ typeToCat)).p)
     (k : 𝒰 ⟶ fibredCategory B S hS V) (l : 𝒰 ⟶ fibredCategory B S hS W) (h : V ⟶ W)
-    (ι : k ≫ (associatedMap B S hS h).1 ≅ l) :
+    (ι : k ≫ (associatedMap B S hS h).val ≅ l) :
     representingMap B S hS 𝒰 (fibredCategory B S hS V) T V eU
           (StacksRepresentableCFG.EquivalenceOver.refl _) k ≫ h =
       representingMap B S hS 𝒰 (fibredCategory B S hS W) T W eU
         (StacksRepresentableCFG.EquivalenceOver.refl _) l := by
   have e1 : representingMap B S hS 𝒰 (fibredCategory B S hS W) T W eU
-        (StacksRepresentableCFG.EquivalenceOver.refl _) (k ≫ (associatedMap B S hS h).1) =
+        (StacksRepresentableCFG.EquivalenceOver.refl _) (k ≫ (associatedMap B S hS h).val) =
       representingMap B S hS 𝒰 (fibredCategory B S hS V) T V eU
           (StacksRepresentableCFG.EquivalenceOver.refl _) k ≫ h := by
     rw [representingMap_comp (𝒜 := 𝒰) (ℬ := fibredCategory B S hS V)
@@ -191,7 +191,7 @@ theorem isLocallyOfFinitePresentation_of_representedChart
     (hW : IsAlgebraicSpace B S hS W) (h : V ⟶ W)
     (u : algebraicSpaceStack.{u, w} B S hS T hT ⟶ algebraicSpaceStack.{u, w} B S hS V hV)
     (v : algebraicSpaceStack.{u, w} B S hS T hT ⟶ algebraicSpaceStack.{u, w} B S hS W hW)
-    (hcomm : u ≫ (Bicategory.InducedBicategory.mkHom (associatedMap B S hS h).1 :
+    (hcomm : u ≫ (Bicategory.InducedBicategory.mkHom (associatedMap B S hS h).val :
         algebraicSpaceStack.{u, w} B S hS V hV ⟶ algebraicSpaceStack.{u, w} B S hS W hW) ≅ v)
     (husurj : IsSurjective B S hS u)
     (huflat : AlgebraicStacks.IsFlat B S hS u)
@@ -235,7 +235,7 @@ theorem isLocallyOfFinitePresentation_of_representedChart
       (𝒰 := (algebraicSpaceStack.{u, w} B S hS T hT).val) (T := T) (V := V) (W := W)
       (StacksRepresentableCFG.EquivalenceOver.refl _) u.hom v.hom h
       (Bicategory.InducedBicategory.isoHom
-        (f := u ≫ Bicategory.InducedBicategory.mkHom (associatedMap B S hS h).1) (g := v) hcomm)
+        (f := u ≫ Bicategory.InducedBicategory.mkHom (associatedMap B S hS h).val) (g := v) hcomm)
   have hpq : Space.IsLocallyOfFinitePresentation B S hS (p ≫ h) := by
     rw [hmap]; exact hqLfpSp
   exact Space.isLocallyOfFinitePresentation_of_comp_of_fppf B S hS
@@ -260,7 +260,7 @@ theorem isLocallyOfFinitePresentation_of_chart
     {𝒰 : AlgebraicStacks.{u, w} B S hS}
     (u : 𝒰 ⟶ algebraicSpaceStack.{u, w} B S hS V hV)
     (v : 𝒰 ⟶ algebraicSpaceStack.{u, w} B S hS W hW)
-    (hcomm : u ≫ (Bicategory.InducedBicategory.mkHom (associatedMap B S hS h).1 :
+    (hcomm : u ≫ (Bicategory.InducedBicategory.mkHom (associatedMap B S hS h).val :
         algebraicSpaceStack.{u, w} B S hS V hV ⟶ algebraicSpaceStack.{u, w} B S hS W hW) ≅ v)
     (husurj : IsSurjective B S hS u)
     (huflat : AlgebraicStacks.IsFlat B S hS u)
@@ -338,7 +338,7 @@ theorem isLocallyOfFinitePresentation_of_comp_of_fppf
     Stack.isTwoFibreProduct_twoFibreProductSquareAlgebraicStacks B S hS kSt E.fst
   let hSt : Stack.algebraicSpaceStack.{u, w} B S hS V hV ⟶
       Stack.algebraicSpaceStack.{u, w} B S hS W hW :=
-    Bicategory.InducedBicategory.mkHom (Stack.associatedMap B S hS h).1
+    Bicategory.InducedBicategory.mkHom (Stack.associatedMap B S hS h).val
   have hKst : hSt ≅ kSt ≫ D.fst :=
     Bicategory.InducedBicategory.isoMk (f := hSt) (g := kSt ≫ D.fst) k₀.isoFst
   refine Stack.isLocallyOfFinitePresentation_of_chart B S hS hV hW h R.fst

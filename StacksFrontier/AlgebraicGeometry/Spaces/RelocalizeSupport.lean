@@ -119,8 +119,8 @@ theorem GeometricPoint.map_homMk_eq_value_of_eq_relocalize (p : GeometricPoint B
       (op ((Over.map g).obj p.val.siteObject)))
     (hz : z = (p.relocalize B hT hS g).val.value) {V : BigFppfOver B T hT}
     (c : X.obj (op V)) (l : p.val.siteObject.left ⟶ V.left)
-    (h₁ : l ≫ V.hom = z.1.1) (h₂ : l ≫ V.hom = p.val.siteObject.hom)
-    (hc : X.map (Over.homMk l h₁ : Over.mk z.1.1 ⟶ V).op c = z.1.2) :
+    (h₁ : l ≫ V.hom = z.val.1) (h₂ : l ≫ V.hom = p.val.siteObject.hom)
+    (hc : X.map (Over.homMk l h₁ : Over.mk z.val.1 ⟶ V).op c = z.val.2) :
     X.map (Over.homMk l h₂ : p.val.siteObject ⟶ V).op c = p.val.value := by
   subst hz
   exact hc
@@ -132,7 +132,7 @@ def SmallEtaleNeighborhood.derelocalize {p : GeometricPoint B T hT X}
   chart := (SmallEtale.relocalize B hT hS g X hX).inverse.obj M.chart
   point := Over.homMk M.point.left ((OverShriek.chartFactor_comp g X (M.chartHom B hS)).trans
     (congrArg (fun z : ((OverShriek.relocalizePresheafFunctor g).obj X).obj
-        (op ((Over.map g).obj p.val.siteObject)) => z.1.1)
+        (op ((Over.map g).obj p.val.siteObject)) => z.val.1)
       (Equiv.apply_symm_apply yonedaEquiv _)))
   point_comp := GeometricPoint.map_homMk_eq_value_of_eq_relocalize B hT hS g p _
     (Equiv.apply_symm_apply yonedaEquiv _) _ _

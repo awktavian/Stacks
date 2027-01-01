@@ -118,7 +118,7 @@ isomorphism. -/
 theorem mem_essImage_pushforward_iff_isIso_unit
     [(smallToposMorphism B S hS f).pushforward.Full]
     [(smallToposMorphism B S hS f).pushforward.Faithful]
-    (F : Sheaf (SmallEtale.topology B S hS Y.1) (Type (u + 1))) :
+    (F : Sheaf (SmallEtale.topology B S hS Y.obj) (Type (u + 1))) :
     (smallToposMorphism B S hS f).pushforward.essImage F ↔
       IsIso ((smallToposMorphism B S hS f).adj.unit.app F) :=
   (Adjunction.isIso_unit_app_iff_mem_essImage _).symm

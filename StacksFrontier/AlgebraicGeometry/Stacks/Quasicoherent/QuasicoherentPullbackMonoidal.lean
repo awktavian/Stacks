@@ -39,6 +39,9 @@ transported along that identification, so the oplax tensorator of `g^*` is the c
 * [Stacks Project, Tag 0GQM](https://stacks.math.columbia.edu/tag/0GQM)
 -/
 
+attribute [local instance] AlgebraicGeometry.Stack.hasSheafify_associatedRingedTopos
+attribute [local instance] AlgebraicGeometry.Stack.wEqualsLocallyBijective_associatedRingedTopos
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory

@@ -54,15 +54,15 @@ public noncomputable def reductionFractionRingHom (A : Type*) [CommRing A] :
 
 /-- The product of the residue fields of the minimal primes of a commutative ring. -/
 public abbrev minimalPrimeResidueFieldProduct (A : Type*) [CommRing A] :=
-  ∀ p : minimalPrimes A, @Ideal.ResidueField A _ p.1 p.2.1.1
+  ∀ p : minimalPrimes A, @Ideal.ResidueField A _ p.val p.property.1.1
 
 /-- The canonical map from a ring to the product of the residue fields of its minimal
 primes. -/
 public noncomputable def minimalPrimeResidueFieldProductHom (A : Type*) [CommRing A] :
     A →+* minimalPrimeResidueFieldProduct A :=
   RingHom.pi fun p : minimalPrimes A ↦
-    letI : p.1.IsPrime := p.2.1.1
-    algebraMap A p.1.ResidueField
+    letI : p.val.IsPrime := p.property.1.1
+    algebraMap A p.val.ResidueField
 
 section Reduction
 
@@ -84,7 +84,7 @@ public theorem comap_minimalPrimeMapNilradical (p : minimalPrimes A) :
   rw [minimalPrimeMapNilradical,
     Ideal.comap_map_of_surjective _ Ideal.Quotient.mk_surjective,
     ← RingHom.ker_eq_comap_bot, Ideal.mk_ker]
-  exact sup_eq_left.mpr (nilradical_le_prime (H := p.2.1.1) (p : Ideal A))
+  exact sup_eq_left.mpr (nilradical_le_prime (H := p.property.1.1) (p : Ideal A))
 
 /-- The minimal primes of a ring are the contractions of the minimal primes of its
 reduction. -/
@@ -98,7 +98,7 @@ public theorem minimalPrimes_eq_comap_quotient_nilradical :
 public theorem minimalPrimeMapNilradical_mem (p : minimalPrimes A) :
     minimalPrimeMapNilradical A p ∈ minimalPrimes (A ⧸ nilradical A) := by
   obtain ⟨q, hq, hqp⟩ :=
-    (minimalPrimes_eq_comap_quotient_nilradical A).le p.2
+    (minimalPrimes_eq_comap_quotient_nilradical A).le p.property
   have : minimalPrimeMapNilradical A p = q := by
     rw [minimalPrimeMapNilradical, ← hqp,
       Ideal.map_comap_of_surjective _ Ideal.Quotient.mk_surjective]
@@ -137,7 +137,7 @@ public theorem bijective_residue_localizationNilradical (p : minimalPrimes A) :
       (minimalPrimeMapNilradical_mem A p)).toField
   refine ⟨?_, IsLocalRing.residue_surjective⟩
   rw [RingHom.injective_iff_ker_eq_bot]
-  show RingHom.ker (Ideal.Quotient.mk _) = ⊥
+  change RingHom.ker (Ideal.Quotient.mk _) = ⊥
   rw [Ideal.mk_ker]
   exact IsLocalRing.maximalIdeal_eq_bot
 
@@ -154,9 +154,9 @@ public noncomputable def residueRingEquivNilradical (p : minimalPrimes A) :
 reduction. -/
 public noncomputable def residueFieldRingEquivNilradical (p : minimalPrimes A) :
     letI : (minimalPrimeMapNilradical A p).IsPrime := (minimalPrimeMapNilradical_mem A p).1.1
-    (@Ideal.ResidueField A _ p.1 p.2.1.1) ≃+*
+    (@Ideal.ResidueField A _ p.val p.property.1.1) ≃+*
       (minimalPrimeMapNilradical A p).ResidueField :=
-  letI : (p : Ideal A).IsPrime := p.2.1.1
+  letI : (p : Ideal A).IsPrime := p.property.1.1
   letI : (minimalPrimeMapNilradical A p).IsPrime := (minimalPrimeMapNilradical_mem A p).1.1
   RingEquiv.ofBijective
     (Ideal.ResidueField.map (p : Ideal A) (minimalPrimeMapNilradical A p)
@@ -169,7 +169,7 @@ that minimal prime. -/
 public noncomputable def localizationNilradicalRingEquivResidueField (p : minimalPrimes A) :
     letI : (minimalPrimeMapNilradical A p).IsPrime := (minimalPrimeMapNilradical_mem A p).1.1
     Localization.AtPrime (minimalPrimeMapNilradical A p) ≃+*
-      @Ideal.ResidueField A _ p.1 p.2.1.1 :=
+      @Ideal.ResidueField A _ p.val p.property.1.1 :=
   letI : (minimalPrimeMapNilradical A p).IsPrime := (minimalPrimeMapNilradical_mem A p).1.1
   (residueRingEquivNilradical A p).trans (residueFieldRingEquivNilradical A p).symm
 
@@ -181,12 +181,12 @@ public theorem localizationNilradicalRingEquivResidueField_algebraMap (p : minim
     localizationNilradicalRingEquivResidueField A p
         (algebraMap (A ⧸ nilradical A) (Localization.AtPrime (minimalPrimeMapNilradical A p))
           (Ideal.Quotient.mk (nilradical A) a)) =
-      @algebraMap A (@Ideal.ResidueField A _ p.1 p.2.1.1) _ _ _ a := by
-  let : (p : Ideal A).IsPrime := p.2.1.1
+      @algebraMap A (@Ideal.ResidueField A _ p.val p.property.1.1) _ _ _ a := by
+  let : (p : Ideal A).IsPrime := p.property.1.1
   let : (minimalPrimeMapNilradical A p).IsPrime := (minimalPrimeMapNilradical_mem A p).1.1
-  show (residueFieldRingEquivNilradical A p).symm (residueRingEquivNilradical A p _) = _
+  change (residueFieldRingEquivNilradical A p).symm (residueRingEquivNilradical A p _) = _
   rw [RingEquiv.symm_apply_eq]
-  show IsLocalRing.residue (Localization.AtPrime (minimalPrimeMapNilradical A p))
+  change IsLocalRing.residue (Localization.AtPrime (minimalPrimeMapNilradical A p))
         (algebraMap (A ⧸ nilradical A) (Localization.AtPrime (minimalPrimeMapNilradical A p))
           (Ideal.Quotient.mk (nilradical A) a)) =
       Ideal.ResidueField.map (p : Ideal A) (minimalPrimeMapNilradical A p)

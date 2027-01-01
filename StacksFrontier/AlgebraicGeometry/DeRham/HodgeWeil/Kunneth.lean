@@ -89,21 +89,21 @@ variable {R : Type*} [Semiring R] {ι κ : Type*} [DecidableEq ι] [DecidableEq 
 /-- Regrouping a direct sum along the fibres of a map `d : ι ⟶ κ`:
 `⨁_{i} M i ≅ ⨁_{c} ⨁_{d i = c} M i`. -/
 def directSumFibreEquiv :
-    (DirectSum ι M) ≃ₗ[R] DirectSum κ fun c => DirectSum {i // d i = c} fun i => M i.1 :=
+    (DirectSum ι M) ≃ₗ[R] DirectSum κ fun c => DirectSum {i // d i = c} fun i => M i.val :=
   (DirectSum.lequivCongrLeft R (Equiv.sigmaFiberEquiv d).symm).trans
-    (DirectSum.sigmaLcurryEquiv R (δ := fun c (i : {i // d i = c}) => M i.1))
+    (DirectSum.sigmaLcurryEquiv R (δ := fun c (i : {i // d i = c}) => M i.val))
 
 /-- The regrouping along the fibres on a single summand. -/
 theorem directSumFibreEquiv_lof (i : ι) (x : M i) :
     directSumFibreEquiv (R := R) d (DirectSum.lof R ι M i x) =
       DirectSum.lof R κ _ (d i)
-        (DirectSum.lof R {j // d j = d i} (fun j => M j.1) ⟨i, rfl⟩ x) := by
-  change DirectSum.sigmaLcurryEquiv R (δ := fun c (i : {i // d i = c}) => M i.1)
+        (DirectSum.lof R {j // d j = d i} (fun j => M j.val) ⟨i, rfl⟩ x) := by
+  change DirectSum.sigmaLcurryEquiv R (δ := fun c (i : {i // d i = c}) => M i.val)
     (DirectSum.lequivCongrLeft R (Equiv.sigmaFiberEquiv d).symm (DirectSum.lof R ι M i x)) = _
-  refine (congrArg (DirectSum.sigmaLcurryEquiv R (δ := fun c (i : {i // d i = c}) => M i.1))
+  refine (congrArg (DirectSum.sigmaLcurryEquiv R (δ := fun c (i : {i // d i = c}) => M i.val))
     (DirectSum.lequivCongrLeft_lof R (e := (Equiv.sigmaFiberEquiv d).symm)
       (k := ⟨d i, ⟨i, rfl⟩⟩) rfl x x rfl)).trans ?_
-  exact DirectSum.sigmaCurry_of (δ := fun c (i : {i // d i = c}) => M i.1) ⟨d i, ⟨i, rfl⟩⟩ x
+  exact DirectSum.sigmaCurry_of (δ := fun c (i : {i // d i = c}) => M i.val) ⟨d i, ⟨i, rfl⟩⟩ x
 
 variable {d}
 
@@ -112,10 +112,10 @@ fibre.** Let `F : ⨁_{i} M i ⟶ ⨁_{c} N c` carry the summand `M i` into the 
 let `G c : ⨁_{d i = c} M i ⟶ N c` be its restriction to the fibre over `c`. Then `F` is bijective
 if and only if every `G c` is. -/
 theorem bijective_iff_forall_bijective_of_lof (F : DirectSum ι M →ₗ[R] DirectSum κ N)
-    (G : ∀ c, (DirectSum {i // d i = c} fun i => M i.1) →ₗ[R] N c)
+    (G : ∀ c, (DirectSum {i // d i = c} fun i => M i.val) →ₗ[R] N c)
     (hFG : ∀ (i : ι) (x : M i), F (DirectSum.lof R ι M i x) =
       DirectSum.lof R κ N (d i)
-        (G (d i) (DirectSum.lof R {j // d j = d i} (fun j => M j.1) ⟨i, rfl⟩ x))) :
+        (G (d i) (DirectSum.lof R {j // d j = d i} (fun j => M j.val) ⟨i, rfl⟩ x))) :
     Function.Bijective F ↔ ∀ c, Function.Bijective (G c) := by
   have hF : F = DirectSum.lmap G ∘ₗ (directSumFibreEquiv (R := R) d).toLinearMap := by
     refine DirectSum.linearMap_ext R fun i => LinearMap.ext fun x => ?_
@@ -209,7 +209,7 @@ def hodgeZeroZeroIncl (X : (SmoothProjectiveScheme k).FullSubcategory) :
     (hodgeCohomologyComponent (formsAlgebras X.obj.hom) 0 0 : Type u) →+ hodgeAlgebraOf X :=
   (DirectSum.of (hodgePiece (formsAlgebras X.obj.hom)) 0).comp
     (DirectSum.of (fun i : HodgeBidegreeInt 0 =>
-      (hodgeCohomologyComponent (formsAlgebras X.obj.hom) i.1.1 (i.1.2 : ℤ) : Type u))
+      (hodgeCohomologyComponent (formsAlgebras X.obj.hom) i.val.1 (i.val.2 : ℤ) : Type u))
       bidegreeZeroZero)
 
 /-- The inclusion of the summand of bidegree `(0, 0)` is injective. -/
@@ -217,7 +217,7 @@ theorem injective_hodgeZeroZeroIncl (X : (SmoothProjectiveScheme k).FullSubcateg
     Function.Injective (hodgeZeroZeroIncl X) :=
   (DirectSum.of_injective (β := hodgePiece (formsAlgebras X.obj.hom)) 0).comp
     (DirectSum.of_injective (β := fun i : HodgeBidegreeInt 0 =>
-      (hodgeCohomologyComponent (formsAlgebras X.obj.hom) i.1.1 (i.1.2 : ℤ) : Type u))
+      (hodgeCohomologyComponent (formsAlgebras X.obj.hom) i.val.1 (i.val.2 : ℤ) : Type u))
       bidegreeZeroZero)
 
 /-- **`H^*_{Hodge}(X/k) = H^0(X, Ω^0_{X/k})`** when the structure morphism of `X` is an
@@ -309,7 +309,7 @@ abbrev hodgeComponentOf (X : (SmoothProjectiveScheme k).FullSubcategory) (pq : �
 
 /-- The bidegrees of all total degrees are the pairs of natural numbers. -/
 def hodgeBidegreeSigmaEquiv : (Σ n : ℤ, HodgeBidegreeInt n) ≃ ℕ × ℕ where
-  toFun x := x.2.1
+  toFun x := x.2.val
   invFun pq := ⟨((pq.1 + pq.2 : ℕ) : ℤ), ⟨pq, rfl⟩⟩
   left_inv := by
     rintro ⟨n, ⟨pq, rfl⟩⟩
@@ -324,7 +324,8 @@ def hodgeBigradedEquivBase :
     hodgeAlgebraOf X ≃ₗ[hodgeBaseRing X.obj.hom] DirectSum (ℕ × ℕ) (hodgeComponentOf X) :=
   (DirectSum.sigmaLcurryEquiv (hodgeBaseRing X.obj.hom)
       (δ := fun n (i : HodgeBidegreeInt n) =>
-        (hodgeCohomologyComponent (formsAlgebras X.obj.hom) i.1.1 (i.1.2 : ℤ) : Type u))).symm.trans
+        (hodgeCohomologyComponent (formsAlgebras X.obj.hom) i.val.1 (i.val.2 : ℤ) :
+          Type u))).symm.trans
     (DirectSum.lequivCongrLeft (hodgeBaseRing X.obj.hom) hodgeBidegreeSigmaEquiv)
 
 /-- **`H^*_{Hodge}(X/k) = ⨁_{(p, q)} H^q(X, Ω^p_{X/k})`** as `k`-vector spaces. -/
@@ -334,32 +335,34 @@ def hodgeBigradedEquiv : hodgeAlgebraOf X ≃ₗ[k] DirectSum (ℕ × ℕ) (hodg
 
 /-- `hodgeBigradedEquiv` on a class of pure bidegree. -/
 theorem hodgeBigradedEquiv_of (n : ℤ) (i : HodgeBidegreeInt n)
-    (x : hodgeCohomologyComponent (formsAlgebras X.obj.hom) i.1.1 (i.1.2 : ℤ)) :
+    (x : hodgeCohomologyComponent (formsAlgebras X.obj.hom) i.val.1 (i.val.2 : ℤ)) :
     hodgeBigradedEquiv X (DirectSum.of (hodgePiece (formsAlgebras X.obj.hom)) n
         (DirectSum.of (fun j : HodgeBidegreeInt n =>
-          (hodgeCohomologyComponent (formsAlgebras X.obj.hom) j.1.1 (j.1.2 : ℤ) : Type u)) i x)) =
-      DirectSum.lof k (ℕ × ℕ) (hodgeComponentOf X) i.1 x := by
+          (hodgeCohomologyComponent (formsAlgebras X.obj.hom) j.val.1 (j.val.2 : ℤ) : Type u))
+            i x)) =
+      DirectSum.lof k (ℕ × ℕ) (hodgeComponentOf X) i.val x := by
   change DirectSum.lequivCongrLeft (hodgeBaseRing X.obj.hom) hodgeBidegreeSigmaEquiv
       ((DirectSum.sigmaLcurryEquiv (hodgeBaseRing X.obj.hom)
         (δ := fun n (i : HodgeBidegreeInt n) =>
-          (hodgeCohomologyComponent (formsAlgebras X.obj.hom) i.1.1 (i.1.2 : ℤ) : Type u))).symm
+          (hodgeCohomologyComponent (formsAlgebras X.obj.hom) i.val.1 (i.val.2 : ℤ) : Type u))).symm
         (DirectSum.of _ n (DirectSum.of _ i x))) = _
   have h1 : (DirectSum.sigmaLcurryEquiv (hodgeBaseRing X.obj.hom)
         (δ := fun n (i : HodgeBidegreeInt n) =>
-          (hodgeCohomologyComponent (formsAlgebras X.obj.hom) i.1.1 (i.1.2 : ℤ) : Type u))).symm
+          (hodgeCohomologyComponent (formsAlgebras X.obj.hom) i.val.1 (i.val.2 : ℤ) : Type u))).symm
         (DirectSum.of _ n (DirectSum.of _ i x)) =
       DirectSum.lof (hodgeBaseRing X.obj.hom) (Σ n : ℤ, HodgeBidegreeInt n)
-        (fun j => (hodgeCohomologyComponent (formsAlgebras X.obj.hom) j.2.1.1
-          (j.2.1.2 : ℤ) : Type u)) ⟨n, i⟩ x := by
+        (fun j => (hodgeCohomologyComponent (formsAlgebras X.obj.hom) j.2.val.1
+          (j.2.val.2 : ℤ) : Type u)) ⟨n, i⟩ x := by
     rw [LinearEquiv.symm_apply_eq]
     exact (DirectSum.sigmaCurry_of (δ := fun n (i : HodgeBidegreeInt n) =>
-      (hodgeCohomologyComponent (formsAlgebras X.obj.hom) i.1.1 (i.1.2 : ℤ) : Type u))
+      (hodgeCohomologyComponent (formsAlgebras X.obj.hom) i.val.1 (i.val.2 : ℤ) : Type u))
         ⟨n, i⟩ x).symm
   rw [h1]
   exact DirectSum.lequivCongrLeft_lof (hodgeBaseRing X.obj.hom)
     (M := fun j : Σ n : ℤ, HodgeBidegreeInt n =>
-      (hodgeCohomologyComponent (formsAlgebras X.obj.hom) j.2.1.1 (j.2.1.2 : ℤ) : Type u))
-    (e := hodgeBidegreeSigmaEquiv) (k := i.1) (hodgeBidegreeSigmaEquiv.symm_apply_apply ⟨n, i⟩).symm
+      (hodgeCohomologyComponent (formsAlgebras X.obj.hom) j.2.val.1 (j.2.val.2 : ℤ) : Type u))
+    (e := hodgeBidegreeSigmaEquiv) (k :=
+        i.val) (hodgeBidegreeSigmaEquiv.symm_apply_apply ⟨n, i⟩).symm
     x x (by exact cast_eq _ x)
 
 end Bigraded
@@ -390,14 +393,15 @@ theorem hodgeComponentPullback_apply (f : X ⟶ Y) (pq : ℕ × ℕ) (x : hodgeC
 
 /-- The pullback `f^*` on `H^*_{Hodge}` of a class of pure bidegree. -/
 theorem hodgePullbackOf_of_of (f : X ⟶ Y) (n : ℤ) (i : HodgeBidegreeInt n)
-    (x : hodgeCohomologyComponent (formsAlgebras Y.obj.hom) i.1.1 (i.1.2 : ℤ)) :
+    (x : hodgeCohomologyComponent (formsAlgebras Y.obj.hom) i.val.1 (i.val.2 : ℤ)) :
     hodgePullbackOf f (DirectSum.of (hodgePiece (formsAlgebras Y.obj.hom)) n
         (DirectSum.of (fun j : HodgeBidegreeInt n =>
-          (hodgeCohomologyComponent (formsAlgebras Y.obj.hom) j.1.1 (j.1.2 : ℤ) : Type u)) i x)) =
+          (hodgeCohomologyComponent (formsAlgebras Y.obj.hom) j.val.1 (j.val.2 : ℤ) : Type u))
+            i x)) =
       DirectSum.of (hodgePiece (formsAlgebras X.obj.hom)) n
         (DirectSum.of (fun j : HodgeBidegreeInt n =>
-          (hodgeCohomologyComponent (formsAlgebras X.obj.hom) j.1.1 (j.1.2 : ℤ) : Type u)) i
-          (hodgeComponentPullback f i.1 x)) := by
+          (hodgeCohomologyComponent (formsAlgebras X.obj.hom) j.val.1 (j.val.2 : ℤ) : Type u)) i
+          (hodgeComponentPullback f i.val x)) := by
   rw [hodgePullbackOf_of, hodgePiecePullback_of]
   rfl
 
@@ -466,10 +470,10 @@ variable (p : P ⟶ X) (q : P ⟶ Y)
 `ξ ⊗ ζ ↦ p^*ξ ∪ q^*ζ`. -/
 def hodgeKunnethBidegreeMap (rs : ℕ × ℕ) :
     (DirectSum {x : (ℕ × ℕ) × (ℕ × ℕ) // hodgeBidegreeAdd x = rs}
-      fun x => hodgeComponentOf X x.1.1 ⊗[k] hodgeComponentOf Y x.1.2) →ₗ[k]
+      fun x => hodgeComponentOf X x.val.1 ⊗[k] hodgeComponentOf Y x.val.2) →ₗ[k]
         hodgeComponentOf P rs :=
   DirectSum.toModule k _ _ fun x =>
-    hodgeComponentCast P x.2 ∘ₗ TensorProduct.lift (hodgeExternalCup p q x.1.1 x.1.2)
+    hodgeComponentCast P x.property ∘ₗ TensorProduct.lift (hodgeExternalCup p q x.val.1 x.val.2)
 
 /-- The Künneth map in bidegree `(a + c, b + d)` on a pure tensor of the summand of
 bidegrees `(a, b)` and `(c, d)` is the external cup product. -/
@@ -477,7 +481,7 @@ theorem hodgeKunnethBidegreeMap_lof_tmul (ab cd : ℕ × ℕ) (ξ : hodgeCompone
     (ζ : hodgeComponentOf Y cd) :
     hodgeKunnethBidegreeMap p q (hodgeBidegreeAdd (ab, cd))
         (DirectSum.lof k {x : (ℕ × ℕ) × (ℕ × ℕ) // hodgeBidegreeAdd x = hodgeBidegreeAdd (ab, cd)}
-          (fun x => hodgeComponentOf X x.1.1 ⊗[k] hodgeComponentOf Y x.1.2) ⟨(ab, cd), rfl⟩
+          (fun x => hodgeComponentOf X x.val.1 ⊗[k] hodgeComponentOf Y x.val.2) ⟨(ab, cd), rfl⟩
           (ξ ⊗ₜ ζ)) =
       hodgeExternalCup p q ab cd ξ ζ := by
   rw [hodgeKunnethBidegreeMap, DirectSum.toModule_lof]
@@ -491,22 +495,22 @@ abbrev hodgeKunnethMap : hodgeAlgebraOf X ⊗[k] hodgeAlgebraOf Y →ₗ[k] hodg
 
 /-- The Künneth map on classes of pure bidegree is the external cup product. -/
 theorem hodgeKunnethMap_of_tmul_of {n m : ℤ} (i : HodgeBidegreeInt n) (j : HodgeBidegreeInt m)
-    (ξ : hodgeCohomologyComponent (formsAlgebras X.obj.hom) i.1.1 (i.1.2 : ℤ))
-    (ζ : hodgeCohomologyComponent (formsAlgebras Y.obj.hom) j.1.1 (j.1.2 : ℤ)) :
+    (ξ : hodgeCohomologyComponent (formsAlgebras X.obj.hom) i.val.1 (i.val.2 : ℤ))
+    (ζ : hodgeCohomologyComponent (formsAlgebras Y.obj.hom) j.val.1 (j.val.2 : ℤ)) :
     hodgeKunnethMap p q
         (DirectSum.of (hodgePiece (formsAlgebras X.obj.hom)) n
             (DirectSum.of (fun l : HodgeBidegreeInt n =>
-              (hodgeCohomologyComponent (formsAlgebras X.obj.hom) l.1.1 (l.1.2 : ℤ) : Type u)) i
+              (hodgeCohomologyComponent (formsAlgebras X.obj.hom) l.val.1 (l.val.2 : ℤ) : Type u)) i
               ξ) ⊗ₜ
           DirectSum.of (hodgePiece (formsAlgebras Y.obj.hom)) m
             (DirectSum.of (fun l : HodgeBidegreeInt m =>
-              (hodgeCohomologyComponent (formsAlgebras Y.obj.hom) l.1.1 (l.1.2 : ℤ) : Type u)) j
+              (hodgeCohomologyComponent (formsAlgebras Y.obj.hom) l.val.1 (l.val.2 : ℤ) : Type u)) j
               ζ)) =
       DirectSum.of (hodgePiece (formsAlgebras P.obj.hom)) (n + m)
         (DirectSum.of (fun l : HodgeBidegreeInt (n + m) =>
-          (hodgeCohomologyComponent (formsAlgebras P.obj.hom) l.1.1 (l.1.2 : ℤ) : Type u))
-          ⟨(i.1.1 + j.1.1, i.1.2 + j.1.2), hodgeBidegreeInt_add i j⟩
-          (hodgeExternalCup p q i.1 j.1 ξ ζ)) := by
+          (hodgeCohomologyComponent (formsAlgebras P.obj.hom) l.val.1 (l.val.2 : ℤ) : Type u))
+          ⟨(i.val.1 + j.val.1, i.val.2 + j.val.2), hodgeBidegreeInt_add i j⟩
+          (hodgeExternalCup p q i.val j.val ξ ζ)) := by
   rw [TensorProduct.lift.tmul, LinearMap.compl₁₂_apply, LinearMap.mul_apply',
     AlgHom.toLinearMap_apply, AlgHom.toLinearMap_apply, hodgePullbackOf_of_of,
     hodgePullbackOf_of_of, hodgeAlgebra_of_mul_of, hodgePieceMul_of]
@@ -526,10 +530,22 @@ theorem hodgeBigradedEquiv_symm_lof (Z : (SmoothProjectiveScheme k).FullSubcateg
     (hodgeBigradedEquiv Z).symm (DirectSum.lof k (ℕ × ℕ) (hodgeComponentOf Z) ab x) =
       DirectSum.of (hodgePiece (formsAlgebras Z.obj.hom)) ((ab.1 + ab.2 : ℕ) : ℤ)
         (DirectSum.of (fun l : HodgeBidegreeInt ((ab.1 + ab.2 : ℕ) : ℤ) =>
-          (hodgeCohomologyComponent (formsAlgebras Z.obj.hom) l.1.1 (l.1.2 : ℤ) : Type u))
+          (hodgeCohomologyComponent (formsAlgebras Z.obj.hom) l.val.1 (l.val.2 : ℤ) : Type u))
           ⟨ab, rfl⟩ x) := by
   rw [LinearEquiv.symm_apply_eq]
   exact (hodgeBigradedEquiv_of Z _ ⟨ab, rfl⟩ x).symm
+
+/-- The inverse of `hodgeTensorBigradedEquiv` on a pure tensor of a single summand. -/
+theorem hodgeTensorBigradedEquiv_symm_lof_tmul (ab cd : ℕ × ℕ) (ξ : hodgeComponentOf X ab)
+    (ζ : hodgeComponentOf Y cd) :
+    (hodgeTensorBigradedEquiv X Y).symm
+        (DirectSum.lof k ((ℕ × ℕ) × (ℕ × ℕ))
+          (fun x => hodgeComponentOf X x.1 ⊗[k] hodgeComponentOf Y x.2) (ab, cd) (ξ ⊗ₜ ζ)) =
+      (hodgeBigradedEquiv X).symm (DirectSum.lof k (ℕ × ℕ) (hodgeComponentOf X) ab ξ) ⊗ₜ
+        (hodgeBigradedEquiv Y).symm (DirectSum.lof k (ℕ × ℕ) (hodgeComponentOf Y) cd ζ) := by
+  rw [LinearEquiv.symm_apply_eq, hodgeTensorBigradedEquiv, LinearEquiv.trans_apply,
+    TensorProduct.congr_tmul, LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply,
+    TensorProduct.directSum_lof_tmul_lof]
 
 /-- **The axiom (A5) for Hodge cohomology reduces to bidegrees**: the Künneth map
 `H^*_{Hodge}(X/k) ⊗_k H^*_{Hodge}(Y/k) ⟶ H^*_{Hodge}(P/k)`, `a ⊗ b ↦ p^*a ∪ q^*b`, is bijective
@@ -548,20 +564,11 @@ theorem bijective_hodgeKunnethMap_iff :
   rw [hF]
   refine bijective_iff_forall_bijective_of_lof (d := hodgeBidegreeAdd) F _ fun x t => ?_
   obtain ⟨ab, cd⟩ := x
-  induction t using TensorProduct.induction_on with
-  | zero => simp only [map_zero]
+  induction t using TensorProduct.inductionOn with
   | add t t' ht ht' => simp only [map_add, ht, ht']
   | tmul ξ ζ =>
     simp only [F, LinearMap.comp_apply, LinearEquiv.coe_coe]
-    rw [hodgeKunnethBidegreeMap_lof_tmul]
-    have hT : (hodgeTensorBigradedEquiv X Y).symm
-        (DirectSum.lof k ((ℕ × ℕ) × (ℕ × ℕ))
-          (fun x => hodgeComponentOf X x.1 ⊗[k] hodgeComponentOf Y x.2) (ab, cd) (ξ ⊗ₜ ζ)) =
-        (hodgeBigradedEquiv X).symm (DirectSum.lof k (ℕ × ℕ) (hodgeComponentOf X) ab ξ) ⊗ₜ
-          (hodgeBigradedEquiv Y).symm (DirectSum.lof k (ℕ × ℕ) (hodgeComponentOf Y) cd ζ) := by
-      rw [hodgeTensorBigradedEquiv, LinearEquiv.trans_symm, LinearEquiv.trans_apply,
-        TensorProduct.directSum_symm_lof_tmul, TensorProduct.congr_symm_tmul]
-    rw [hT]
+    rw [hodgeKunnethBidegreeMap_lof_tmul, hodgeTensorBigradedEquiv_symm_lof_tmul]
     exact (congrArg (fun t => hodgeBigradedEquiv P (hodgeKunnethMap p q t))
       (congrArg₂ (TensorProduct.tmul k) (hodgeBigradedEquiv_symm_lof X ab ξ)
         (hodgeBigradedEquiv_symm_lof Y cd ζ))).trans

@@ -160,11 +160,11 @@ variable (O : Sheaf J CommRingCat.{w}) (R₀ : CommRingCat.{w})
   (e : ∀ X : Cᵒᵖ, (Sheaf.sectionsFunctor J X).obj H ≃
     {b : Fin n → O.obj.obj X // MvPolynomial.IsSolution P (sec X).hom b})
   (he : ∀ {X X' : Cᵒᵖ} (g : X ⟶ X') (t : (Sheaf.sectionsFunctor J X).obj H) (i : Fin n),
-    (O.obj.map g).hom ((e X t).1 i) = (e X' (H.obj.map g t)).1 i)
+    (O.obj.map g).hom ((e X t).val i) = (e X' (H.obj.map g t)).val i)
 
 /-- The morphism `H ⟶ ∏ⁿ 𝒪` reading a section of `H` as the solution it names. -/
 def solutionCoordinates : H ⟶ ∏ᶜ fun _ : Fin n => Stacks.underlyingRingSheaf J O :=
-  coordinates O (fun X t i => (e X t).1 i) (fun {_ _} g t i => he g t i)
+  coordinates O (fun X t i => (e X t).val i) (fun {_ _} g t i => he g t i)
 
 omit [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [J.HasSheafCompose (forget RingCat.{w})] in
@@ -174,7 +174,7 @@ theorem sections_map_π_solutionCoordinates (X : Cᵒᵖ) (i : Fin n)
     (t : (Sheaf.sectionsFunctor.{w} J X).obj H) :
     (Sheaf.sectionsFunctor.{w} J X).map (Pi.π _ i)
         ((Sheaf.sectionsFunctor.{w} J X).map (solutionCoordinates O R₀ sec P e he) t) =
-      (e X t).1 i :=
+      (e X t).val i :=
   sections_map_π_coordinates O _ _ X i t
 
 omit [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] in
@@ -189,10 +189,10 @@ theorem solutionCoordinates_comp_evalSystemHom :
   have hfun : (fun i => (Sheaf.sectionsFunctor J X).map
         (solutionCoordinates O R₀ sec P e he ≫
           Pi.π (fun _ : Fin n => Stacks.underlyingRingSheaf J O) i) t) =
-      fun i => (e X t).1 i :=
+      fun i => (e X t).val i :=
     funext fun i => sections_map_coordinates_comp_π O _ _ X i t
   rw [globalSectionRingHom_comp_baseCoefficients, hfun]
-  exact (e X t).2
+  exact (e X t).property
 
 /-- **The equalizer presentation of a sheaf of solutions of a polynomial system over a base
 ring.**  Let `𝒪` be a sheaf of commutative rings whose sections are `R₀`-algebras compatibly with

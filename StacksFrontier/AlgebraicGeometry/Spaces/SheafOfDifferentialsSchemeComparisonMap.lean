@@ -111,7 +111,7 @@ supplies for its inverse.  It is what makes the identification canonical, and it
 compatibility available: it says nothing about the comparison map of a square, which is the
 content of `AlgebraicGeometry.Space.SchemeDifferentialsComparisonMapNaturality` below. -/
 theorem sheafOfDifferentialsRepresentedIso_hom_universalDerivation (ψ : U ⟶ V)
-    (T : (SmallEtale B S hS (schemeSpace U).1)ᵒᵖ)
+    (T : (SmallEtale B S hS (schemeSpace U).obj)ᵒᵖ)
     (x : (structureSetSheaf B S hS (schemeSpace U)).obj.obj T) :
     (sheafOfDifferentialsRepresentedIso B S hS ψ).hom.val.app T
         ((universalDerivation B S hS (schemeSpaceMap ψ)).d x) =

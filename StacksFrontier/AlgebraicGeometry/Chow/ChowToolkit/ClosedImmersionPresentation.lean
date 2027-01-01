@@ -130,8 +130,8 @@ theorem cycleAssociatedToClosedSubscheme_integralComponentAbove_apply (hj : j �
     (hmem : genericPointOf V hV ∈ Set.range j.base) {k : ℤ}
     (hDim : schemeDeltaDimension C (V.subschemeι ≫ sX) = (k : EInt)) (z : Z) :
     (cycleAssociatedToClosedSubscheme C sZ
-        (integralComponentAbove j V hV hmem).subschemeι k).1 z =
-      (cycleAssociatedToClosedSubscheme C sX V.subschemeι k).1 (j.base z) := by
+        (integralComponentAbove j V hV hmem).subschemeι k).val z =
+      (cycleAssociatedToClosedSubscheme C sX V.subschemeι k).val (j.base z) := by
   by_cases hz : z = genericPointAbove j V hV hmem
   · subst hz
     rw [base_genericPointAbove,
@@ -176,11 +176,11 @@ theorem cyclePullbackAlongClosedImmersion_apply_of_presentation (hj : j ≫ sX =
     (hDim : ∀ i, schemeDeltaDimension C ((V i).subschemeι ≫ sX) = (k : EInt))
     (hmem : ∀ i, genericPointOf (V i) (hV i) ∈ Set.range j.base) (n : J → ℤ)
     (α : CycleGroup C sX k)
-    (hα : ∀ x : X, α.1 x = ∑ᶠ i : J, n i *
-      (cycleAssociatedToClosedSubscheme C sX (V i).subschemeι k).1 x) (z : Z) :
-    (cyclePullbackAlongClosedImmersion C sZ sX j hj k α).1 z =
+    (hα : ∀ x : X, α.val x = ∑ᶠ i : J, n i *
+      (cycleAssociatedToClosedSubscheme C sX (V i).subschemeι k).val x) (z : Z) :
+    (cyclePullbackAlongClosedImmersion C sZ sX j hj k α).val z =
       ∑ᶠ i : J, n i * (cycleAssociatedToClosedSubscheme C sZ
-        (integralComponentAbove j (V i) (hV i) (hmem i)).subschemeι k).1 z := by
+        (integralComponentAbove j (V i) (hV i) (hmem i)).subschemeι k).val z := by
   rw [cyclePullbackAlongClosedImmersion_apply, hα (j.base z)]
   exact finsum_congr fun i ↦ congrArg (n i * ·)
     (cycleAssociatedToClosedSubscheme_integralComponentAbove_apply C sX sZ j hj (V i) (hV i)
@@ -201,14 +201,14 @@ theorem extendCycleGroup_cyclePullbackAlongClosedImmersion_apply_of_presentation
     (hmem : ∀ i, genericPointOf (V i) (hV i) ∈ Set.range j.base)
     (hLocal : LocallyFinite fun i ↦ ((V i).support : Set X)) (n : J → ℤ)
     (α : CycleGroup C sX (k + 1))
-    (hα : ∀ x : X, α.1 x = ∑ᶠ i : J, n i *
-      (cycleAssociatedToClosedSubscheme C sX (V i).subschemeι (k + 1)).1 x) (y : Y) :
+    (hα : ∀ x : X, α.val x = ∑ᶠ i : J, n i *
+      (cycleAssociatedToClosedSubscheme C sX (V i).subschemeι (k + 1)).val x) (y : Y) :
     (R.extendCycleGroup
-        (cyclePullbackAlongClosedImmersion C sZ sX j hj (k + 1) α)).1 y =
+        (cyclePullbackAlongClosedImmersion C sZ sX j hj (k + 1) α)).val y =
       ∑ᶠ i : J, n i * (R.cycle (integralComponentAbove j (V i) (hV i) (hmem i))
         (isIntegral_integralComponentAbove j (V i) (hV i) (hmem i))
         (schemeDeltaDimension_integralComponentAbove C sX sZ j hj (V i) (hV i)
-          (hmem i) (hDim i))).1 y :=
+          (hmem i) (hDim i))).val y :=
   R.extendCycleGroup_apply_of_presentation
     (fun i ↦ integralComponentAbove j (V i) (hV i) (hmem i))
     (fun i ↦ isIntegral_integralComponentAbove j (V i) (hV i) (hmem i))

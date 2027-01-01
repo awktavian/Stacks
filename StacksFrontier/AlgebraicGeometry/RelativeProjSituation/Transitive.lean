@@ -80,7 +80,6 @@ open Stacks.ProjTwistComparison
 
 universe u
 
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 namespace Stacks.RelativeProj.Situation
 
@@ -118,19 +117,19 @@ public theorem twistMap_gradedSectionRestriction_trans (U U' U'' : s.base.Opens)
       (irrelevant_le_map_gradedSectionRestriction s U U'' (hUU'.trans hU'U'') hU hU''))) :
     (sectionsMap (gradedSectionRestriction s U U'' (hUU'.trans hU'U''))
         (irrelevant_le_map_gradedSectionRestriction s U U'' (hUU'.trans hU'U'') hU hU'')
-        n V a).1 y
+        n V a).val y
       = (sectionsMap (gradedSectionRestriction s U U' hUU')
           (irrelevant_le_map_gradedSectionRestriction s U U' hUU' hU hU') n
           (V.comap (ProjectiveSpectrum.comap (gradedSectionRestriction s U' U'' hU'U'')
             (irrelevant_le_map_gradedSectionRestriction s U' U'' hU'U'' hU' hU'')))
           (sectionsMap (gradedSectionRestriction s U' U'' hU'U'')
-            (irrelevant_le_map_gradedSectionRestriction s U' U'' hU'U'' hU' hU'') n V a)).1
-          ⟨y.1, mem_comap_comap_of_eq_comp (gradedSectionRestriction s U' U'' hU'U'')
+            (irrelevant_le_map_gradedSectionRestriction s U' U'' hU'U'' hU' hU'') n V a)).val
+          ⟨y.val, mem_comap_comap_of_eq_comp (gradedSectionRestriction s U' U'' hU'U'')
             (irrelevant_le_map_gradedSectionRestriction s U' U'' hU'U'' hU' hU'')
             (gradedSectionRestriction s U U' hUU')
             (irrelevant_le_map_gradedSectionRestriction s U U' hUU' hU hU')
             (irrelevant_le_map_gradedSectionRestriction s U U'' (hUU'.trans hU'U'') hU hU'')
-            (gradedSectionRestriction_comp s U U' U'' hUU' hU'U'') y.2⟩ :=
+            (gradedSectionRestriction_comp s U U' U'' hUU' hU'U'') y.property⟩ :=
   sectionsMap_apply_eq_comp (gradedSectionRestriction s U' U'' hU'U'')
     (irrelevant_le_map_gradedSectionRestriction s U' U'' hU'U'' hU' hU'')
     (gradedSectionRestriction s U U' hUU')
@@ -167,19 +166,19 @@ public theorem projInclusionMap_and_twistMap_trans (U U' U'' : s.base.Opens) (hU
             (irrelevant_le_map_gradedSectionRestriction s U U'' (hUU'.trans hU'U'') hU hU''))),
         (sectionsMap (gradedSectionRestriction s U U'' (hUU'.trans hU'U''))
             (irrelevant_le_map_gradedSectionRestriction s U U'' (hUU'.trans hU'U'') hU hU'')
-            n V a).1 y
+            n V a).val y
           = (sectionsMap (gradedSectionRestriction s U U' hUU')
               (irrelevant_le_map_gradedSectionRestriction s U U' hUU' hU hU') n
               (V.comap (ProjectiveSpectrum.comap (gradedSectionRestriction s U' U'' hU'U'')
                 (irrelevant_le_map_gradedSectionRestriction s U' U'' hU'U'' hU' hU'')))
               (sectionsMap (gradedSectionRestriction s U' U'' hU'U'')
-                (irrelevant_le_map_gradedSectionRestriction s U' U'' hU'U'' hU' hU'') n V a)).1
-              ⟨y.1, mem_comap_comap_of_eq_comp (gradedSectionRestriction s U' U'' hU'U'')
+                (irrelevant_le_map_gradedSectionRestriction s U' U'' hU'U'' hU' hU'') n V a)).val
+              ⟨y.val, mem_comap_comap_of_eq_comp (gradedSectionRestriction s U' U'' hU'U'')
                 (irrelevant_le_map_gradedSectionRestriction s U' U'' hU'U'' hU' hU'')
                 (gradedSectionRestriction s U U' hUU')
                 (irrelevant_le_map_gradedSectionRestriction s U U' hUU' hU hU')
                 (irrelevant_le_map_gradedSectionRestriction s U U'' (hUU'.trans hU'U'') hU hU'')
-                (gradedSectionRestriction_comp s U U' U'' hUU' hU'U'') y.2⟩ :=
+                (gradedSectionRestriction_comp s U U' U'' hUU' hU'U'') y.property⟩ :=
   ⟨projInclusionMap_trans s U U' U'' hUU' hU'U'' hU hU' hU'',
     twistMap_gradedSectionRestriction_trans s U U' U'' hUU' hU'U'' hU hU' hU''⟩
 

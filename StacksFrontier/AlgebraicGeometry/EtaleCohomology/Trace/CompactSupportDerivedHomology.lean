@@ -28,7 +28,7 @@ attribute [local instance] HasDerivedCategory.standard
 
 namespace AlgebraicGeometry
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.1 ⟶ Spec (.of k))
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k))
   [IsCurve k f] [Smooth f] [GeometricallyConnected f] (K : Type u) [Field K] [Algebra k K]
   [IsAlgClosure k K] [Algebra.IsSeparable k K]
   (y : GeometricPoint (fieldBaseChange (Over.mk f) K)) (Λ : Type) [Ring Λ] [Finite Λ]
@@ -157,7 +157,7 @@ Forgetting the action it is the base's `galoisCompactSupportCohomology`, with
 `Stacks.EtaleCohomology.galoisForgetAction_app_comp_galoisCompactSupportForgetIso`). -/
 def geometricGaloisCompactSupportDerived :
     letI := connectedSpace_of_isCurve B X f
-    FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
+    FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
         (y.map (fieldBaseChangeObjProj B X f K
           (contains_fieldBaseChange_of_isCurve B X f K)).hom)) ⥤
       DerivedCategory (ModuleCat.{u + 1} (CompletedGroupAlgebra Λ (K ≃ₐ[k] K))) :=
@@ -173,10 +173,11 @@ def geometricGaloisCompactSupportDerived :
     DerivedCategory.Plus.ι ⋙
     (discreteToCompletedGroupAlgebra.{0, u, u + 1} Λ (K ≃ₐ[k] K)).mapDerivedCategory
 
+omit [Smooth f] [GeometricallyConnected f] in
 /-- The left-hand side at `ρ` is `RΓ^{Gal}_c(X_k̄, ℱ_ρ)`, by definition. -/
 theorem geometricGaloisCompactSupportDerived_obj
     (M : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
         (y.map (fieldBaseChangeObjProj B X f K
           (contains_fieldBaseChange_of_isCurve B X f K)).hom))) :
     letI := connectedSpace_of_isCurve B X f
@@ -197,7 +198,7 @@ the derived Poincaré duality, and the right-hand side of
 `AlgebraicGeometry.geometricDerivedHomologyTwistGaloisIso`. -/
 def geometricGaloisDualCohomology :
     letI := connectedSpace_of_isCurve B X f
-    FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
+    FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
         (y.map (fieldBaseChangeObjProj B X f K
           (contains_fieldBaseChange_of_isCurve B X f K)).hom)) ⥤
       DerivedCategory (ModuleCat.{u + 1} (CompletedGroupAlgebra Λ (K ≃ₐ[k] K))) :=

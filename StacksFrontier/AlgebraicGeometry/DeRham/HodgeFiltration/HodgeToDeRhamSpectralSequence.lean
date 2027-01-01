@@ -122,7 +122,6 @@ universe u
 namespace AlgebraicGeometry.SheafOfModules
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance] StacksDraft.StupidTruncation.mono_ιStupidTrunc
 
 variable {X : RingedSpace.{u, u}}
 variable {A : TopCat.Sheaf CommRingCat.{u} X.carrier} {φ : A ⟶ X.sheaf}
@@ -149,28 +148,12 @@ theorem deRhamStupidSubcomplex_antitone : Antitone (deRhamStupidSubcomplex B D) 
   exact Subobject.mk_le_mk_of_comm (stupidTruncGEMapLE (deRhamComplexInt B D) h)
     (stupidTruncGEMapLE_ι (deRhamComplexInt B D) h)
 
-/-- The inclusion of the brutal truncation `σ^{≥a}K^• ⟶ K^•` is an isomorphism when `K^•` is
-concentrated in degrees `≥ a`: in a degree `n ≥ a` it is the identification of the retained
-terms, and in a degree `n < a` both sides vanish. -/
-theorem isIso_ιStupidTrunc_of_isStrictlyGE {C : Type*} [Category* C] [Abelian C]
-    (K : CochainComplex C ℤ) (a : ℤ) [K.IsStrictlyGE a] :
-    IsIso (ιStupidTrunc K (embeddingUpIntGE a)) := by
-  have (n : ℤ) : IsIso ((ιStupidTrunc K (embeddingUpIntGE a)).f n) := by
-    by_cases hn : a ≤ n
-    · rw [ιStupidTruncGE_f K a n hn]
-      infer_instance
-    · exact IsZero.isIso
-        (CochainComplex.isZero_of_isStrictlyGE (K.stupidTrunc (embeddingUpIntGE a)) a n (by omega))
-        (CochainComplex.isZero_of_isStrictlyGE K a n (by omega)) _
-  exact HomologicalComplex.Hom.isIso_of_components _
-
 /-- The chain of brutal truncations starts at the de Rham complex itself:
 `Ω^•_{𝒪_X/A} = σ^{≥0}Ω^•_{𝒪_X/A}`, because the de Rham complex is concentrated in nonnegative
 degrees. -/
 @[stacks 0FM7 "the chain Ω^• = σ^{≥0}Ω^• ⊃ σ^{≥1}Ω^• ⊃ ⋯ starts at the de Rham complex itself:
 the equality Ω^•_{X/S} = σ^{≥0}Ω^•_{X/S} at the left end of the display"]
 theorem deRhamStupidSubcomplex_zero : deRhamStupidSubcomplex B D 0 = ⊤ :=
-  have := isIso_ιStupidTrunc_of_isStrictlyGE (deRhamComplexInt (X := X) B D) 0
   Subobject.mk_eq_top_of_isIso _
 
 /-! ### The graded pieces -/

@@ -56,7 +56,7 @@ theorem exists_isFiniteType_hom_lift {S : Scheme.{u}} [CompactSpace S] [QuasiSep
   obtain ⟨H, hH⟩ := IsFiltered.sup_objs_exists (Finset.univ.image G)
   have hle : ∀ k, G k ⟶ H := fun k =>
     (hH (Finset.mem_image_of_mem G (Finset.mem_univ k))).some
-  refine ⟨(H.obj : S.Modules), H.2.1, H.2.2, H.obj.arrow,
+  refine ⟨(H.obj : S.Modules), H.property.1, H.property.2, H.obj.arrow,
     fun k => (Subobject.ofLE _ _ (hle k).hom.le).app (V k) (t k), fun k => ?_⟩
   rw [← ht k, ← ConcreteCategory.comp_apply, ← Scheme.Modules.Hom.comp_app, Subobject.ofLE_arrow]
 

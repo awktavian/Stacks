@@ -60,8 +60,7 @@ theorem natCard_pow_eq_self : Nat.card {a : Ω // a ^ p ^ f = a} = p ^ f := by
     IsAlgClosed.splits _
   calc Nat.card {a : Ω // a ^ p ^ f = a} = Nat.card ((X ^ p ^ f - X : Ω[X]).rootSet Ω) := by
         refine Nat.card_congr (Equiv.subtypeEquivRight fun a => ?_)
-        rw [mem_rootSet_of_ne (FiniteField.X_pow_card_pow_sub_X_ne_zero Ω hf.ne'
-          hp.out.one_lt)]
+        rw [mem_rootSet_of_ne (X_pow_sub_X_ne_zero (Nat.one_lt_pow hf.ne' hp.out.one_lt))]
         simp [sub_eq_zero]
     _ = p ^ f := by rw [Nat.card_eq_fintype_card, card_rootSet_eq_natDegree hsep hsplit, hdeg]
 
@@ -394,12 +393,12 @@ theorem exists_fixed_rep (hT : Function.Injective T) {x : Projectivization Ω V}
   obtain ⟨a, ha⟩ : ∃ a : Ω, a • x.rep = T x.rep := by
     rwa [IsStablePoint, ← Projectivization.mk_rep x, Projectivization.map_mk,
       Projectivization.mk_eq_mk_iff'] at hx
-  have hTr : T x.rep ≠ 0 := fun h => x.rep_nonzero (hT (h.trans (map_zero T).symm))
+  have hTr : T x.rep ≠ 0 := fun h => x.rep_ne_zero (hT (h.trans (map_zero T).symm))
   have ha0 : a ≠ 0 := by rintro rfl; rw [zero_smul] at ha; exact hTr ha.symm
   have hq1 : 0 < p ^ f - 1 := Nat.sub_pos_of_lt (Nat.one_lt_pow hf.ne' hp.out.one_lt)
   obtain ⟨μ, hμ⟩ := IsAlgClosed.exists_pow_nat_eq a⁻¹ hq1
   have hμ0 : μ ≠ 0 := by rintro rfl; rw [zero_pow hq1.ne'] at hμ; exact inv_ne_zero ha0 hμ.symm
-  refine ⟨μ • x.rep, smul_ne_zero hμ0 x.rep_nonzero, ?_, ?_⟩
+  refine ⟨μ • x.rep, smul_ne_zero hμ0 x.rep_ne_zero, ?_, ?_⟩
   · rw [map_smul_pow, ← ha, smul_smul]
     congr 1
     have : μ ^ p ^ f = μ ^ (p ^ f - 1) * μ := by
@@ -426,7 +425,7 @@ theorem natCard_stable_mul (hT : Function.Injective T) :
       (p ^ f) ^ finrank Ω V - 1 := by
   classical
   choose r hr0 hr hrx using fun x : {x : Projectivization Ω V // IsStablePoint p f T hT x} =>
-    exists_fixed_rep p f hf T hT x.2
+    exists_fixed_rep p f hf T hT x.property
   -- nonzero fixed vectors are `a r(x)` for a unique stable `x` and `a ∈ 𝔽_q^×`
   have hstable : ∀ v : V, ∀ hv : v ≠ 0, T v = v →
       IsStablePoint p f T hT (Projectivization.mk Ω v hv) := fun v hv hTv => by
@@ -434,24 +433,26 @@ theorem natCard_stable_mul (hT : Function.Injective T) :
     congr 1
   let π : {v : V // T v = v ∧ v ≠ 0} →
       {x : Projectivization Ω V // IsStablePoint p f T hT x} :=
-    fun v => ⟨Projectivization.mk Ω v.1 v.2.2, hstable v.1 v.2.2 v.2.1⟩
+    fun v => ⟨Projectivization.mk Ω v.val v.property.2, hstable v.val v.property.2 v.property.1⟩
   have hfib : ∀ x : {x : Projectivization Ω V // IsStablePoint p f T hT x},
       {a : Ω // a ^ p ^ f = a ∧ a ≠ 0} ≃ {v : {v : V // T v = v ∧ v ≠ 0} // π v = x} :=
     fun x => Equiv.ofBijective
-    (fun a => ⟨⟨a.1 • r x, by rw [map_smul_pow, hr, a.2.1], smul_ne_zero a.2.2 (hr0 x)⟩,
+    (fun a => ⟨⟨a.val • r x, by rw [map_smul_pow, hr, a.property.1],
+        smul_ne_zero a.property.2 (hr0 x)⟩,
       Subtype.ext (by
-        change Projectivization.mk Ω (a.1 • r x) _ = x.1
+        change Projectivization.mk Ω (a.val • r x) _ = x.val
         rw [← hrx x, Projectivization.mk_eq_mk_iff']
-        exact ⟨a.1, rfl⟩)⟩)
+        exact ⟨a.val, rfl⟩)⟩)
     ⟨fun a b hab => Subtype.ext (smul_left_injective Ω (hr0 x)
-        (congrArg (fun v : {v : {v : V // T v = v ∧ v ≠ 0} // π v = x} => v.1.1) hab)),
+        (congrArg (fun v : {v : {v : V // T v = v ∧ v ≠ 0} // π v = x} => v.val.val) hab)),
     fun v => by
-      have hmk : Projectivization.mk Ω v.1.1 v.1.2.2 = Projectivization.mk Ω (r x) (hr0 x) := by
-        rw [hrx x]; exact congrArg Subtype.val v.2
+      have hmk : Projectivization.mk Ω v.val.val v.val.property.2 =
+          Projectivization.mk Ω (r x) (hr0 x) := by
+        rw [hrx x]; exact congrArg Subtype.val v.property
       obtain ⟨a, ha⟩ := (Projectivization.mk_eq_mk_iff' Ω _ _ _ _).1 hmk
-      have ha0 : a ≠ 0 := by rintro rfl; rw [zero_smul] at ha; exact v.1.2.2 ha.symm
+      have ha0 : a ≠ 0 := by rintro rfl; rw [zero_smul] at ha; exact v.val.property.2 ha.symm
       have haq : a ^ p ^ f = a := by
-        have h1 : T (a • r x) = a • r x := by rw [ha]; exact v.1.2.1
+        have h1 : T (a • r x) = a • r x := by rw [ha]; exact v.val.property.1
         rw [map_smul_pow, hr] at h1
         exact smul_left_injective Ω (hr0 x) h1
       exact ⟨⟨a, haq, ha0⟩, Subtype.ext (Subtype.ext ha)⟩⟩
@@ -475,7 +476,7 @@ theorem finite_stableSubmodules (hT : Function.Injective T) :
   classical
   have := finite_fixed p f hf T hT
   have hspan : ∀ W : Submodule Ω V, (∀ v ∈ W, T v ∈ W) →
-      W = Submodule.span Ω (Subtype.val '' {v : {v : V // T v = v} | v.1 ∈ W}) := by
+      W = Submodule.span Ω (Subtype.val '' {v : {v : V // T v = v} | v.val ∈ W}) := by
     intro W hW
     refine le_antisymm ?_ (Submodule.span_le.2 fun v ⟨w, hw, hwv⟩ => hwv ▸ hw)
     set TW : W →ₛₗ[iterateFrobenius Ω p f] W := T.restrict hW
@@ -488,7 +489,7 @@ theorem finite_stableSubmodules (hT : Function.Injective T) :
     rw [← Set.range_comp] at this
     refine Submodule.span_mono ?_ this
     rintro _ ⟨i, rfl⟩
-    exact ⟨⟨(b i).1, congrArg Subtype.val (hb i)⟩, (b i).2, rfl⟩
+    exact ⟨⟨(b i).val, congrArg Subtype.val (hb i)⟩, (b i).property, rfl⟩
   refine ((Set.toFinite (Set.univ : Set (Set {v : V // T v = v}))).image
     fun S => Submodule.span Ω (Subtype.val '' S)).subset fun W hW => ⟨_, trivial, (hspan W hW).symm⟩
 

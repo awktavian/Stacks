@@ -41,6 +41,9 @@ coherence.
 * [Stacks Project, Tag 01CU](https://stacks.math.columbia.edu/tag/01CU)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -50,135 +53,157 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (W S : Scheme.{u}) (hW : B.Contains W) (hS : B.Contains S)
-  (h : B.obj hW ⟶ B.obj hS) (Y : AlgebraicSpaces B S hS) (φ : Y.1 ⟶ yoneda.obj (Over.mk h))
+  (h : B.obj hW ⟶ B.obj hS) (Y : AlgebraicSpaces B S hS) (φ : Y.obj ⟶ yoneda.obj (Over.mk h))
 
 /-- The continuity of `AlgebraicGeometry.Space.smallerBaseSmallEtaleEquivalence`, at the spelling
 of the topologies as projections of the small étale ringed sites, which instance search does not
 unfold. -/
-instance smallerBaseSmallEtaleEquivalence_functor_isContinuous_ringedSite :
+theorem smallerBaseSmallEtaleEquivalence_functor_isContinuous_ringedSite :
     (smallerBaseSmallEtaleEquivalence B W S hW hS h Y φ).functor.IsContinuous
-      (smallEtaleRingedSite B W hW (spaceOverSmallerBase B W S hW hS h Y φ).1
-        (spaceOverSmallerBase B W S hW hS h Y φ).2).J
-      (smallEtaleRingedSite B S hS Y.1 Y.2).J :=
+      (smallEtaleRingedSite B W hW (spaceOverSmallerBase B W S hW hS h Y φ).obj
+        (spaceOverSmallerBase B W S hW hS h Y φ).property).J
+      (smallEtaleRingedSite B S hS Y.obj Y.property).J :=
   smallerBaseSmallEtaleEquivalence_functor_isContinuous B W S hW hS h Y φ
+
+attribute [local instance]
+  AlgebraicGeometry.Space.smallerBaseSmallEtaleEquivalence_functor_isContinuous_ringedSite
 
 /-- The continuity of the inverse of
 `AlgebraicGeometry.Space.smallerBaseSmallEtaleEquivalence`, at the spelling of the topologies as
 projections of the small étale ringed sites. -/
-instance smallerBaseSmallEtaleEquivalence_inverse_isContinuous_ringedSite :
+theorem smallerBaseSmallEtaleEquivalence_inverse_isContinuous_ringedSite :
     (smallerBaseSmallEtaleEquivalence B W S hW hS h Y φ).inverse.IsContinuous
-      (smallEtaleRingedSite B S hS Y.1 Y.2).J
-      (smallEtaleRingedSite B W hW (spaceOverSmallerBase B W S hW hS h Y φ).1
-        (spaceOverSmallerBase B W S hW hS h Y φ).2).J :=
+      (smallEtaleRingedSite B S hS Y.obj Y.property).J
+      (smallEtaleRingedSite B W hW (spaceOverSmallerBase B W S hW hS h Y φ).obj
+        (spaceOverSmallerBase B W S hW hS h Y φ).property).J :=
   smallerBaseSmallEtaleEquivalence_inverse_isContinuous B W S hW hS h Y φ
+
+attribute [local instance]
+  AlgebraicGeometry.Space.smallerBaseSmallEtaleEquivalence_inverse_isContinuous_ringedSite
 
 /-- `AlgebraicGeometry.Space.smallerBaseSmallEtaleEquivalence_functor_isContinuous` with the
 categories spelled through the small étale ringed sites, as the tensor-product and
 quasi-coherence API consumes it. -/
-instance smallerBaseSmallEtaleEquivalence_functor_isContinuous_ringedSite' :
+theorem smallerBaseSmallEtaleEquivalence_functor_isContinuous_ringedSite' :
     @Functor.IsContinuous
-      (smallEtaleRingedSite B W hW (spaceOverSmallerBase B W S hW hS h Y φ).1
-        (spaceOverSmallerBase B W S hW hS h Y φ).2).C
-      (smallEtaleRingedSite B W hW (spaceOverSmallerBase B W S hW hS h Y φ).1
-        (spaceOverSmallerBase B W S hW hS h Y φ).2).category
-      (smallEtaleRingedSite B S hS Y.1 Y.2).C (smallEtaleRingedSite B S hS Y.1 Y.2).category
+      (smallEtaleRingedSite B W hW (spaceOverSmallerBase B W S hW hS h Y φ).obj
+        (spaceOverSmallerBase B W S hW hS h Y φ).property).C
+      (smallEtaleRingedSite B W hW (spaceOverSmallerBase B W S hW hS h Y φ).obj
+        (spaceOverSmallerBase B W S hW hS h Y φ).property).category
+      (smallEtaleRingedSite B S hS Y.obj Y.property).C (smallEtaleRingedSite B S hS Y.obj
+          Y.property).category
       (smallerBaseSmallEtaleEquivalence B W S hW hS h Y φ).functor
-      (smallEtaleRingedSite B W hW (spaceOverSmallerBase B W S hW hS h Y φ).1
-        (spaceOverSmallerBase B W S hW hS h Y φ).2).J
-      (smallEtaleRingedSite B S hS Y.1 Y.2).J :=
+      (smallEtaleRingedSite B W hW (spaceOverSmallerBase B W S hW hS h Y φ).obj
+        (spaceOverSmallerBase B W S hW hS h Y φ).property).J
+      (smallEtaleRingedSite B S hS Y.obj Y.property).J :=
   smallerBaseSmallEtaleEquivalence_functor_isContinuous B W S hW hS h Y φ
+
+attribute [local instance]
+  AlgebraicGeometry.Space.smallerBaseSmallEtaleEquivalence_functor_isContinuous_ringedSite'
 
 /-- `AlgebraicGeometry.Space.smallerBaseSmallEtaleEquivalence_inverse_isContinuous` with the
 categories spelled through the small étale ringed sites. -/
-instance smallerBaseSmallEtaleEquivalence_inverse_isContinuous_ringedSite' :
+theorem smallerBaseSmallEtaleEquivalence_inverse_isContinuous_ringedSite' :
     @Functor.IsContinuous
-      (smallEtaleRingedSite B S hS Y.1 Y.2).C (smallEtaleRingedSite B S hS Y.1 Y.2).category
-      (smallEtaleRingedSite B W hW (spaceOverSmallerBase B W S hW hS h Y φ).1
-        (spaceOverSmallerBase B W S hW hS h Y φ).2).C
-      (smallEtaleRingedSite B W hW (spaceOverSmallerBase B W S hW hS h Y φ).1
-        (spaceOverSmallerBase B W S hW hS h Y φ).2).category
+      (smallEtaleRingedSite B S hS Y.obj Y.property).C (smallEtaleRingedSite B S hS Y.obj
+          Y.property).category
+      (smallEtaleRingedSite B W hW (spaceOverSmallerBase B W S hW hS h Y φ).obj
+        (spaceOverSmallerBase B W S hW hS h Y φ).property).C
+      (smallEtaleRingedSite B W hW (spaceOverSmallerBase B W S hW hS h Y φ).obj
+        (spaceOverSmallerBase B W S hW hS h Y φ).property).category
       (smallerBaseSmallEtaleEquivalence B W S hW hS h Y φ).inverse
-      (smallEtaleRingedSite B S hS Y.1 Y.2).J
-      (smallEtaleRingedSite B W hW (spaceOverSmallerBase B W S hW hS h Y φ).1
-        (spaceOverSmallerBase B W S hW hS h Y φ).2).J :=
+      (smallEtaleRingedSite B S hS Y.obj Y.property).J
+      (smallEtaleRingedSite B W hW (spaceOverSmallerBase B W S hW hS h Y φ).obj
+        (spaceOverSmallerBase B W S hW hS h Y φ).property).J :=
   smallerBaseSmallEtaleEquivalence_inverse_isContinuous B W S hW hS h Y φ
+
+attribute [local instance]
+  AlgebraicGeometry.Space.smallerBaseSmallEtaleEquivalence_inverse_isContinuous_ringedSite'
 
 /-- The equivalence of small étale sites of `Y'` and `Y` is cocontinuous, its inverse being
 continuous. -/
-instance smallerBaseSmallEtaleEquivalence_functor_isCocontinuous :
+theorem smallerBaseSmallEtaleEquivalence_functor_isCocontinuous :
     (smallerBaseSmallEtaleEquivalence B W S hW hS h Y φ).functor.IsCocontinuous
-      (smallEtaleRingedSite B W hW (spaceOverSmallerBase B W S hW hS h Y φ).1
-        (spaceOverSmallerBase B W S hW hS h Y φ).2).J
-      (smallEtaleRingedSite B S hS Y.1 Y.2).J :=
+      (smallEtaleRingedSite B W hW (spaceOverSmallerBase B W S hW hS h Y φ).obj
+        (spaceOverSmallerBase B W S hW hS h Y φ).property).J
+      (smallEtaleRingedSite B S hS Y.obj Y.property).J :=
   let adj := (smallerBaseSmallEtaleEquivalence B W S hW hS h Y φ).toAdjunction
   (adj.isCocontinuous_iff_coverPreserving _ _).2 (CoverPreserving.of_isContinuous _ _ _)
 
+attribute [local instance]
+  AlgebraicGeometry.Space.smallerBaseSmallEtaleEquivalence_functor_isCocontinuous
+
 /-- **The module equivalence of Stacks 04SG commutes with tensor products**:
 `(M ⊗ N)' ≅ M' ⊗ N'`. -/
-def smallerBaseModulesTensorIso (M N : Modules.{u, u} B S hS Y.1 Y.2) :
+def smallerBaseModulesTensorIso (M N : Modules.{u, u} B S hS Y.obj Y.property) :
     (smallerBaseModulesEquivalence.{u, u} B W S hW hS h Y φ).functor.obj
         (((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-          (smallEtaleRingedSite B S hS Y.1 Y.2).O).obj M).obj N) ≅
+          (smallEtaleRingedSite B S hS Y.obj Y.property).O).obj M).obj N) ≅
       ((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-        (smallEtaleRingedSite B W hW (spaceOverSmallerBase B W S hW hS h Y φ).1
-          (spaceOverSmallerBase B W S hW hS h Y φ).2).O).obj
+        (smallEtaleRingedSite B W hW (spaceOverSmallerBase B W S hW hS h Y φ).obj
+          (spaceOverSmallerBase B W S hW hS h Y φ).property).O).obj
           ((smallerBaseModulesEquivalence.{u, u} B W S hW hS h Y φ).functor.obj M)).obj
         ((smallerBaseModulesEquivalence.{u, u} B W S hW hS h Y φ).functor.obj N) :=
   letI : @Functor.IsCocontinuous
-      (smallEtaleRingedSite B W hW (spaceOverSmallerBase B W S hW hS h Y φ).1
-        (spaceOverSmallerBase B W S hW hS h Y φ).2).C
-      (smallEtaleRingedSite B W hW (spaceOverSmallerBase B W S hW hS h Y φ).1
-        (spaceOverSmallerBase B W S hW hS h Y φ).2).category
-      (smallEtaleRingedSite B S hS Y.1 Y.2).C (smallEtaleRingedSite B S hS Y.1 Y.2).category
+      (smallEtaleRingedSite B W hW (spaceOverSmallerBase B W S hW hS h Y φ).obj
+        (spaceOverSmallerBase B W S hW hS h Y φ).property).C
+      (smallEtaleRingedSite B W hW (spaceOverSmallerBase B W S hW hS h Y φ).obj
+        (spaceOverSmallerBase B W S hW hS h Y φ).property).category
+      (smallEtaleRingedSite B S hS Y.obj Y.property).C (smallEtaleRingedSite B S hS Y.obj
+          Y.property).category
       (smallerBaseSmallEtaleEquivalence B W S hW hS h Y φ).functor
-      (smallEtaleRingedSite B W hW (spaceOverSmallerBase B W S hW hS h Y φ).1
-        (spaceOverSmallerBase B W S hW hS h Y φ).2).J
-      (smallEtaleRingedSite B S hS Y.1 Y.2).J :=
+      (smallEtaleRingedSite B W hW (spaceOverSmallerBase B W S hW hS h Y φ).obj
+        (spaceOverSmallerBase B W S hW hS h Y φ).property).J
+      (smallEtaleRingedSite B S hS Y.obj Y.property).J :=
     smallerBaseSmallEtaleEquivalence_functor_isCocontinuous B W S hW hS h Y φ
   Stacks.SheafOfModules.TensorPower.whiskerTensorSheafIso
-    (J' := (smallEtaleRingedSite B W hW (spaceOverSmallerBase B W S hW hS h Y φ).1
-      (spaceOverSmallerBase B W S hW hS h Y φ).2).J)
-    (smallEtaleRingedSite B S hS Y.1 Y.2).O.obj
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O).property
+    (J' := (smallEtaleRingedSite B W hW (spaceOverSmallerBase B W S hW hS h Y φ).obj
+      (spaceOverSmallerBase B W S hW hS h Y φ).property).J)
+    (smallEtaleRingedSite B S hS Y.obj Y.property).O.obj
+    (Stacks.SheafOfModules.Tensor.ringSheaf
+        (smallEtaleRingedSite B S hS Y.obj Y.property).O).property
     (smallerBaseSmallEtaleEquivalence B W S hW hS h Y φ).functor M N
 
 /-- **The module equivalence of Stacks 04SG preserves invertibility**: a tensor inverse `N` of
 `L` gives the tensor inverse `N'` of `L'`, the equivalence commuting with tensor products and
 carrying the structure sheaf to the structure sheaf. -/
-theorem isInvertible_smallerBaseModules (L : Modules.{u, u} B S hS Y.1 Y.2)
-    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Y.1)
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)).property
+theorem isInvertible_smallerBaseModules (L : Modules.{u, u} B S hS Y.obj Y.property)
+    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Y.obj)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS Y.obj Y.property).O)).property
       L] :
     Stacks.SheafOfModules.IsInvertible
-      (structurePresheaf B W hW (spaceOverSmallerBase B W S hW hS h Y φ).1)
+      (structurePresheaf B W hW (spaceOverSmallerBase B W S hW hS h Y φ).obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B W hW (spaceOverSmallerBase B W S hW hS h Y φ).1
-          (spaceOverSmallerBase B W S hW hS h Y φ).2).O)).property
+        (smallEtaleRingedSite B W hW (spaceOverSmallerBase B W S hW hS h Y φ).obj
+          (spaceOverSmallerBase B W S hW hS h Y φ).property).O)).property
       ((smallerBaseModulesEquivalence.{u, u} B W S hW hS h Y φ).functor.obj L) := by
   obtain ⟨N, ⟨e⟩⟩ := (Stacks.SheafOfModules.isInvertible_iff_exists_tensor_iso_unit
-    (C := (smallEtaleRingedSite B S hS Y.1 Y.2).C) (J := (smallEtaleRingedSite B S hS Y.1 Y.2).J)
+    (C := (smallEtaleRingedSite B S hS Y.obj Y.property).C)
+        (J := (smallEtaleRingedSite B S hS Y.obj Y.property).J)
     L).mp hL
   exact (Stacks.SheafOfModules.isInvertible_iff_exists_tensor_iso_unit
-    (C := (smallEtaleRingedSite B W hW (spaceOverSmallerBase B W S hW hS h Y φ).1
-      (spaceOverSmallerBase B W S hW hS h Y φ).2).C)
-    (J := (smallEtaleRingedSite B W hW (spaceOverSmallerBase B W S hW hS h Y φ).1
-      (spaceOverSmallerBase B W S hW hS h Y φ).2).J)
-    (O := structurePresheaf B W hW (spaceOverSmallerBase B W S hW hS h Y φ).1) _).mpr
+    (C := (smallEtaleRingedSite B W hW (spaceOverSmallerBase B W S hW hS h Y φ).obj
+      (spaceOverSmallerBase B W S hW hS h Y φ).property).C)
+    (J := (smallEtaleRingedSite B W hW (spaceOverSmallerBase B W S hW hS h Y φ).obj
+      (spaceOverSmallerBase B W S hW hS h Y φ).property).J)
+    (O := structurePresheaf B W hW (spaceOverSmallerBase B W S hW hS h Y φ).obj) _).mpr
     ⟨(smallerBaseModulesEquivalence.{u, u} B W S hW hS h Y φ).functor.obj N,
       ⟨(smallerBaseModulesTensorIso B W S hW hS h Y φ L N).symm ≪≫
         (smallerBaseModulesEquivalence.{u, u} B W S hW hS h Y φ).functor.mapIso e⟩⟩
 
 /-- **The module equivalence of Stacks 04SG commutes with integer tensor powers**:
 `(L^{⊗ n})' ≅ (L')^{⊗ n}` for an invertible `L` and `n : ℤ`. -/
-def smallerBaseModulesTensorPowerIso (L : Modules.{u, u} B S hS Y.1 Y.2)
-    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Y.1)
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)).property
+def smallerBaseModulesTensorPowerIso (L : Modules.{u, u} B S hS Y.obj Y.property)
+    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Y.obj)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS Y.obj Y.property).O)).property
       L] (n : ℤ) :
     letI := isInvertible_smallerBaseModules B W S hW hS h Y φ L
     (smallerBaseModulesEquivalence.{u, u} B W S hW hS h Y φ).functor.obj
-        (invertibleTensorPower B S hS Y.1 Y.2 L n) ≅
-      invertibleTensorPower B W hW (spaceOverSmallerBase B W S hW hS h Y φ).1
-        (spaceOverSmallerBase B W S hW hS h Y φ).2
+        (invertibleTensorPower B S hS Y.obj Y.property L n) ≅
+      invertibleTensorPower B W hW (spaceOverSmallerBase B W S hW hS h Y φ).obj
+        (spaceOverSmallerBase B W S hW hS h Y φ).property
         ((smallerBaseModulesEquivalence.{u, u} B W S hW hS h Y φ).functor.obj L) n :=
   letI := isInvertible_smallerBaseModules B W S hW hS h Y φ L
   haveI := Stacks.SheafOfModules.isEquivalence_tensorRightFunctor_of_stacksIsInvertible _ _ L
@@ -191,37 +216,37 @@ def smallerBaseModulesTensorPowerIso (L : Modules.{u, u} B S hS Y.1 Y.2)
     (fun M => smallerBaseModulesTensorIso B W S hW hS h Y φ M L) (Iso.refl _) n
 
 /-- **The module equivalence of Stacks 04SG preserves quasi-coherence** (Stacks 03DM). -/
-theorem isQuasicoherentOnSite_smallerBaseModules (M : Modules.{u, u} B S hS Y.1 Y.2)
+theorem isQuasicoherentOnSite_smallerBaseModules (M : Modules.{u, u} B S hS Y.obj Y.property)
     (hM : M.IsQuasicoherentOnSite) :
     ((smallerBaseModulesEquivalence.{u, u} B W S hW hS h Y φ).functor.obj
       M).IsQuasicoherentOnSite :=
   @Stacks.SheafOfModules.isQuasicoherentOnSite_reindex _ _ _ _ _ _
     (smallerBaseSmallEtaleEquivalence B W S hW hS h Y φ) _
-    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))
+    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O))
     (Stacks.SheafOfModules.isDenseSubsite_inverse_of_isContinuous
-      (J := (smallEtaleRingedSite B S hS Y.1 Y.2).J)
-      (J' := (smallEtaleRingedSite B W hW (spaceOverSmallerBase B W S hW hS h Y φ).1
-        (spaceOverSmallerBase B W S hW hS h Y φ).2).J) _) M hM
+      (J := (smallEtaleRingedSite B S hS Y.obj Y.property).J)
+      (J' := (smallEtaleRingedSite B W hW (spaceOverSmallerBase B W S hW hS h Y φ).obj
+        (spaceOverSmallerBase B W S hW hS h Y φ).property).J) _) M hM
 
 /-- **The module equivalence of Stacks 04SG preserves finite type.** -/
-theorem isFiniteType_smallerBaseModules (M : Modules.{u, u} B S hS Y.1 Y.2)
-    (hM : PresheafOfModules.IsFiniteType (smallEtaleRingedSite B S hS Y.1 Y.2).J M.val) :
+theorem isFiniteType_smallerBaseModules (M : Modules.{u, u} B S hS Y.obj Y.property)
+    (hM : PresheafOfModules.IsFiniteType (smallEtaleRingedSite B S hS Y.obj Y.property).J M.val) :
     PresheafOfModules.IsFiniteType
-      (smallEtaleRingedSite B W hW (spaceOverSmallerBase B W S hW hS h Y φ).1
-        (spaceOverSmallerBase B W S hW hS h Y φ).2).J
+      (smallEtaleRingedSite B W hW (spaceOverSmallerBase B W S hW hS h Y φ).obj
+        (spaceOverSmallerBase B W S hW hS h Y φ).property).J
       ((smallerBaseModulesEquivalence.{u, u} B W S hW hS h Y φ).functor.obj M).val :=
   Stacks.SheafOfModules.isFiniteType_reindex (smallerBaseSmallEtaleEquivalence B W S hW hS h Y φ)
-    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)) M hM
+    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)) M hM
 
 /-- **The module equivalence of Stacks 04SG carries quasi-coherent modules of finite type to
 coherent modules** when `Y'` is locally Noetherian (Stacks 07UB). -/
 theorem isCoherent_smallerBaseModules
-    [Fact (HasEtaleLocalProperty B W hW (spaceOverSmallerBase B W S hW hS h Y φ).1
+    [Fact (HasEtaleLocalProperty B W hW (spaceOverSmallerBase B W S hW hS h Y φ).obj
       (fun V : Scheme.{u} => IsLocallyNoetherian V))]
-    (M : Modules.{u, u} B S hS Y.1 Y.2) (hM : M.IsQuasicoherentOnSite)
-    (hft : PresheafOfModules.IsFiniteType (smallEtaleRingedSite B S hS Y.1 Y.2).J M.val) :
-    IsCoherent B W hW (spaceOverSmallerBase B W S hW hS h Y φ).1
-      (spaceOverSmallerBase B W S hW hS h Y φ).2
+    (M : Modules.{u, u} B S hS Y.obj Y.property) (hM : M.IsQuasicoherentOnSite)
+    (hft : PresheafOfModules.IsFiniteType (smallEtaleRingedSite B S hS Y.obj Y.property).J M.val) :
+    IsCoherent B W hW (spaceOverSmallerBase B W S hW hS h Y φ).obj
+      (spaceOverSmallerBase B W S hW hS h Y φ).property
       ((smallerBaseModulesEquivalence.{u, u} B W S hW hS h Y φ).functor.obj M) :=
   (isCoherent_iff_isQuasicoherentOnSite_and_isFiniteType B W hW _ _ _).2
     ⟨isQuasicoherentOnSite_smallerBaseModules B W S hW hS h Y φ M hM,

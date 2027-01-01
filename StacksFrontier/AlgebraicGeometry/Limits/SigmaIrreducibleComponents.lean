@@ -108,9 +108,9 @@ theorem finite_irreducibleComponents_of_isCompact_sigma {ι : Type u} [Small.{u}
     fun x _ => Set.mem_iUnion.2 (hRcover x)
   refine finite_irreducibleComponents_of_isPreirreducible_cover (s := (t : Set ι))
     t.finite_toSet (V := fun i => Subtype.val ⁻¹' Set.range ⇑(Sigma.ι Y i).base)
-    (fun i => (hRopen i).preimage continuous_subtype_val)
+    (fun i => (hRopen i).preimage continuous_subtypeVal)
     (fun i => (hRpre i).preimage U.isOpen.isOpenEmbedding_subtypeVal) fun x => ?_
-  obtain ⟨i, hit, hxi⟩ := Set.mem_iUnion₂.1 (ht x.2)
+  obtain ⟨i, hit, hxi⟩ := Set.mem_iUnion₂.1 (ht x.property)
   exact ⟨i, hit, hxi⟩
 
 end AlgebraicGeometry

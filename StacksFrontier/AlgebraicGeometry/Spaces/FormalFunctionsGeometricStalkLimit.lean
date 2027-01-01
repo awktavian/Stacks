@@ -82,9 +82,6 @@ source's proof reads the limit.
 open CategoryTheory CategoryTheory.Limits IsLocalRing
 open Stacks.AdicTowerComparison Stacks.IntertwinedFiltration
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 universe u
 
 namespace Stacks.AdicTowerComparison
@@ -245,8 +242,8 @@ namespace AlgebraicGeometry.Space
 attribute [local instance] hasInjectiveResolutions_modules
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS}
-  (f : X ⟶ Y) (y : GeometricPoint B S hS Y.1)
-  (hY : HasEtaleLocalProperty B S hS Y.1 (fun V : Scheme.{u} ↦ IsLocallyNoetherian V))
+  (f : X ⟶ Y) (y : GeometricPoint B S hS Y.obj)
+  (hY : HasEtaleLocalProperty B S hS Y.obj (fun V : Scheme.{u} ↦ IsLocallyNoetherian V))
 
 /-! ### The ring of functions on `Spec 𝒪_{Y, ȳ}` -/
 
@@ -254,7 +251,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : Algeb
 `𝒪_{Y, ȳ}`. -/
 instance isLocalRing_etaleLocalRingSpecFunctions :
     IsLocalRing Γ((BigFppfOver.toScheme B S hS).obj (etaleLocalRingSpecObject (y := y) hY), ⊤) :=
-  have := isLocalRing_etaleLocalRing B S hS Y.1 Y.2 y
+  have := isLocalRing_etaleLocalRing B S hS Y.obj Y.property y
   have : Nontrivial Γ((BigFppfOver.toScheme B S hS).obj
       (etaleLocalRingSpecObject (y := y) hY), ⊤) :=
     (etaleLocalRingSpecFunctionsEquiv y hY).toEquiv.nontrivial
@@ -266,7 +263,7 @@ instance isLocalRing_etaleLocalRingSpecFunctions :
 theorem isNoetherianRing_etaleLocalRingSpecFunctions :
     IsNoetherianRing Γ((BigFppfOver.toScheme B S hS).obj
       (etaleLocalRingSpecObject (y := y) hY), ⊤) :=
-  have := isNoetherianRing_etaleLocalRing_of_isLocallyNoetherian B S hS Y.1 Y.2 hY y
+  have := isNoetherianRing_etaleLocalRing_of_isLocallyNoetherian B S hS Y.obj Y.property hY y
   isNoetherianRing_of_ringEquiv _ (etaleLocalRingSpecFunctionsEquiv y hY).symm
 
 /-! ### The base change `X' = Spec 𝒪_{Y, ȳ} ×_Y X` -/
@@ -284,15 +281,15 @@ a base change of `f`. -/
 theorem isProper_geometricChartProjection (hf : IsProper B S hS f.hom) :
     IsProper B S hS (geometricChartProjection f y).hom :=
   isProper_of_isPullback B S hS
-    (chartBaseChangeSpace B S hS f (affineEtaleNeighborhood Y y).chart).2
-    X.2 (isAlgebraicSpace_yoneda B S hS _) Y.2
+    (chartBaseChangeSpace B S hS f (affineEtaleNeighborhood Y y).chart).property
+    X.property (isAlgebraicSpace_yoneda B S hS _) Y.property
     (isPullback_chartBaseChangeProjection B S hS f (affineEtaleNeighborhood Y y).chart).flip hf
 
 /-- `X' ⟶ Spec 𝒪_{Y, ȳ}` is proper, as a base change of `f`. -/
 theorem isProper_geometricBaseChangeFst (hf : IsProper B S hS f.hom) :
     IsProper B S hS (geometricBaseChangeFst f y hY).hom :=
-  isProper_of_isPullback B S hS (geometricBaseChange f y hY).2
-    (chartBaseChangeSpace B S hS f (affineEtaleNeighborhood Y y).chart).2
+  isProper_of_isPullback B S hS (geometricBaseChange f y hY).property
+    (chartBaseChangeSpace B S hS f (affineEtaleNeighborhood Y y).chart).property
     (isAlgebraicSpace_yoneda B S hS _) (isAlgebraicSpace_yoneda B S hS _)
     (AlgebraicSpaces.isPullback_hom _ _ _ (IsPullback.of_hasPullback
       (schemeSpaceMap (etaleLocalRingSpecToChart (y := y) hY)) (geometricChartProjection f y))).flip
@@ -303,19 +300,19 @@ locally Noetherian étale local property, as a `Fact` for the pullback of cohere
 private theorem fact_hasEtaleLocalProperty_isLocallyNoetherian {Z : AlgebraicSpaces B S hS}
     {W : BigFppfOver B S hS} [IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj W)]
     (g : Z ⟶ schemeSpace W) (hg : IsLocallyOfFiniteType B S hS g.hom) :
-    Fact (HasEtaleLocalProperty B S hS Z.1 (fun T : Scheme.{u} ↦ IsLocallyNoetherian T)) :=
-  ⟨isLocallyNoetherian_of_isLocallyOfFiniteType B S hS Z.2 (isAlgebraicSpace_yoneda B S hS W)
+    Fact (HasEtaleLocalProperty B S hS Z.obj (fun T : Scheme.{u} ↦ IsLocallyNoetherian T)) :=
+  ⟨isLocallyNoetherian_of_isLocallyOfFiniteType B S hS Z.property (isAlgebraicSpace_yoneda B S hS W)
     g.hom hg (hasEtaleLocalProperty_of_representable B S hS _ _ _ (Iso.refl _) inferInstance)⟩
 
 /-- The pullback `F'` of a coherent module to `X' = Spec 𝒪_{Y, ȳ} ×_Y X` is coherent. -/
 theorem isCoherent_geometricBaseChangeModule (hf : IsProper B S hS f.hom)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : IsCoherent B S hS X.1 X.2 F) :
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : IsCoherent B S hS X.obj X.property F) :
     IsCoherent B S hS _ _ (geometricBaseChangeModule f y hY F) := by
   let V := (affineEtaleNeighborhood Y y).chart
   have : IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS Y.1).obj V)) := isLocallyNoetherian_chart B S hS hY V
+      ((SmallEtale.toOver B S hS Y.obj).obj V)) := isLocallyNoetherian_chart B S hS hY V
   have := fact_hasEtaleLocalProperty_isLocallyNoetherian
-    (W := (SmallEtale.toOver B S hS Y.1).obj V) (chartBaseChangeProjection B S hS f V)
+    (W := (SmallEtale.toOver B S hS Y.obj).obj V) (chartBaseChangeProjection B S hS f V)
     (isProper_geometricChartProjection y hf).2.1.1
   have hG : IsCoherent B S hS _ _ ((chartBaseChangeModulePullback B S hS f V).obj F) :=
     isCoherent_of_iso B S hS _
@@ -332,7 +329,7 @@ theorem isCoherent_geometricBaseChangeModule (hf : IsProper B S hS f.hom)
 
 /-- The pullback `F'` of a quasi-coherent module to `X' = Spec 𝒪_{Y, ȳ} ×_Y X` is
 quasi-coherent. -/
-theorem isQuasicoherentOnSite_geometricBaseChangeModule (F : Modules.{u, u} B S hS X.1 X.2)
+theorem isQuasicoherentOnSite_geometricBaseChangeModule (F : Modules.{u, u} B S hS X.obj X.property)
     (hF : F.IsQuasicoherentOnSite) :
     (geometricBaseChangeModule f y hY F).IsQuasicoherentOnSite :=
   isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS _ _
@@ -351,9 +348,10 @@ abbrev geometricInfinitesimalNeighbourhood (n : ℕ) : AlgebraicSpaces B S hS :=
     (etaleLocalRingSpecObject (y := y) hY), ⊤) ^ n) (geometricBaseChangeFst f y hY)
 
 /-- The pullback `F_n` of `F` to the infinitesimal neighbourhood `X_n`. -/
-abbrev geometricInfinitesimalNeighbourhoodModule (F : Modules.{u, u} B S hS X.1 X.2) (n : ℕ) :
-    Modules.{u, u} B S hS (geometricInfinitesimalNeighbourhood f y hY n).1
-      (geometricInfinitesimalNeighbourhood f y hY n).2 :=
+abbrev geometricInfinitesimalNeighbourhoodModule (F : Modules.{u, u} B S hS X.obj
+    X.property) (n : ℕ) :
+    Modules.{u, u} B S hS (geometricInfinitesimalNeighbourhood f y hY n).obj
+      (geometricInfinitesimalNeighbourhood f y hY n).property :=
   idealQuotientBaseChangeModule B S hS _ (geometricBaseChangeFst f y hY)
     (geometricBaseChangeModule f y hY F)
 
@@ -381,14 +379,15 @@ theorem isPullback_geometricInfinitesimalNeighbourhood (n : ℕ) :
 
 /-- `H ᵖ (X_n, F_n)`, as a module over `R = Γ(Spec 𝒪_{Y, ȳ}, 𝒪)` acting through
 `X_n ⟶ Spec (R / 𝔪 ⁿ)`. -/
-abbrev geometricInfinitesimalNeighbourhoodCohomology (F : Modules.{u, u} B S hS X.1 X.2) (p n : ℕ) :
+abbrev geometricInfinitesimalNeighbourhoodCohomology (F : Modules.{u, u} B S hS X.obj
+    X.property) (p n : ℕ) :
     ModuleCat.{u + 1} Γ((BigFppfOver.toScheme B S hS).obj
       (etaleLocalRingSpecObject (y := y) hY), ⊤) :=
   cohomologyRes (idealQuotientBaseChangeRingHom B S hS _ (geometricBaseChangeFst f y hY)) p
     (geometricInfinitesimalNeighbourhoodModule f y hY F n)
 
 /-- `H ᵖ (X', F' / 𝔪 ⁿ F') ≅ H ᵖ (X_n, F_n)`. -/
-def geometricInfinitesimalNeighbourhoodCohomologyEquiv (F : Modules.{u, u} B S hS X.1 X.2)
+def geometricInfinitesimalNeighbourhoodCohomologyEquiv (F : Modules.{u, u} B S hS X.obj X.property)
     (hF : F.IsQuasicoherentOnSite) (p n : ℕ) :
     C1573.cohomologyIdealQuotient
         (baseFunctionsToGlobalSections B S hS (geometricBaseChangeFst f y hY))
@@ -401,7 +400,7 @@ def geometricInfinitesimalNeighbourhoodCohomologyEquiv (F : Modules.{u, u} B S h
 
 /-- The transition map `H ᵖ (X_n, F_n) ⟶ H ᵖ (X_m, F_m)` for `m ≤ n`, induced by
 `F' / 𝔪 ⁿ F' ⟶ F' / 𝔪 ᵐ F'`. -/
-def geometricInfinitesimalNeighbourhoodTransition (F : Modules.{u, u} B S hS X.1 X.2)
+def geometricInfinitesimalNeighbourhoodTransition (F : Modules.{u, u} B S hS X.obj X.property)
     (hF : F.IsQuasicoherentOnSite) (p : ℕ) (m n : ℕ) (h : m ≤ n) :
     geometricInfinitesimalNeighbourhoodCohomology f y hY F p n →ₗ[Γ((BigFppfOver.toScheme
       B S hS).obj (etaleLocalRingSpecObject (y := y) hY), ⊤)]
@@ -412,7 +411,7 @@ def geometricInfinitesimalNeighbourhoodTransition (F : Modules.{u, u} B S hS X.1
 
 /-- The map `(R ᵖ f_* F)_ȳ ⟶ H ᵖ (X_n, F_n)`. -/
 def geometricInfinitesimalNeighbourhoodProj (hf : IsProper B S hS f.hom)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite) (p n : ℕ) :
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : F.IsQuasicoherentOnSite) (p n : ℕ) :
     (ModuleCat.restrictScalars (etaleLocalRingSpecFunctionsEquiv y hY).toRingHom).obj
       (geometricModuleStalk B S hS Y y (moduleHigherPushforward B S hS f F p)) →ₗ[Γ(
       (BigFppfOver.toScheme B S hS).obj (etaleLocalRingSpecObject (y := y) hY), ⊤)]
@@ -438,7 +437,8 @@ isomorphism
 of modules over `R = Γ(Spec 𝒪_{Y, ȳ}, 𝒪) ≅ 𝒪_{Y, ȳ}`, the completion being taken with respect
 to the maximal ideal. -/
 theorem completionIsoLimitOfQuotients_geometricStalk (hf : IsProper B S hS f.hom)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : IsCoherent B S hS X.1 X.2 F) (p : ℕ) :
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : IsCoherent B S hS X.obj X.property
+        F) (p : ℕ) :
     CompletionIsoLimitOfQuotients (maximalIdeal Γ((BigFppfOver.toScheme B S hS).obj
         (etaleLocalRingSpecObject (y := y) hY), ⊤))
       ((ModuleCat.restrictScalars (etaleLocalRingSpecFunctionsEquiv y hY).toRingHom).obj
@@ -460,7 +460,7 @@ theorem completionIsoLimitOfQuotients_geometricStalk (hf : IsProper B S hS f.hom
 
 /-- **`𝔪 ⁿ` kills `H ᵖ (X_n, F_n)`**, `X_n` living over `Spec (R / 𝔪 ⁿ)`. -/
 theorem geometricInfinitesimalNeighbourhoodCohomology_smul_eq_zero
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite) (p n : ℕ)
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : F.IsQuasicoherentOnSite) (p n : ℕ)
     (a : Γ((BigFppfOver.toScheme B S hS).obj (etaleLocalRingSpecObject (y := y) hY), ⊤))
     (ha : a ∈ maximalIdeal _ ^ n) (x : geometricInfinitesimalNeighbourhoodCohomology f y hY F p n) :
     a • x = 0 := by
@@ -485,9 +485,12 @@ as modules over `𝒪_{Y, ȳ} ^∧`: there is an isomorphism of modules over
 whose `n`-th component on the image of the stalk is the map `(R ᵖ f_* F)_ȳ ⟶ H ᵖ (X_n, F_n)`, and
 which is linear over the completion `R ^∧`, acting on `lim_n H ᵖ (X_n, F_n)` through
 `R ^∧ ⟶ R / 𝔪 ⁿ`. -/
-@[stacks 08B1]
+@[stacks 08B1 "Y locally Noetherian, f proper, F coherent: the restriction maps assemble into \
+an isomorphism (R^p f_* F)_ȳ^∧ ≅ lim_n H^p(X_n, F_n) of modules over the completion of 𝒪_{Y,ȳ}, \
+deduced from Tag 08AZ by flat base change to Spec 𝒪_{Y,ȳ}"]
 theorem completionIsoLimitOfQuotientsOverCompletion_geometricStalk (hf : IsProper B S hS f.hom)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : IsCoherent B S hS X.1 X.2 F) (p : ℕ) :
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : IsCoherent B S hS X.obj X.property
+        F) (p : ℕ) :
     CompletionIsoLimitOfQuotientsOverCompletion (maximalIdeal Γ((BigFppfOver.toScheme B S hS).obj
         (etaleLocalRingSpecObject (y := y) hY), ⊤))
       ((ModuleCat.restrictScalars (etaleLocalRingSpecFunctionsEquiv y hY).toRingHom).obj

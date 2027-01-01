@@ -90,24 +90,26 @@ section Restriction
 variable (X : AlgebraicSpaces B S hS)
 
 /-- An open subspace of an algebraic space, as an algebraic space over `S` in its own right. -/
-abbrev openSubspace (V : OpenSubspaces B S hS X.1) : AlgebraicSpaces B S hS :=
-  ⟨V.1.toFunctor, V.2.1⟩
+abbrev openSubspace (V : OpenSubspaces B S hS X.obj) : AlgebraicSpaces B S hS :=
+  ⟨V.val.toFunctor, V.property.1⟩
 
 /-- The open immersion of an open subspace into the ambient algebraic space. -/
-abbrev openSubspaceι (V : OpenSubspaces B S hS X.1) : openSubspace B S hS X V ⟶ X :=
-  ObjectProperty.homMk V.1.ι
+abbrev openSubspaceι (V : OpenSubspaces B S hS X.obj) : openSubspace B S hS X V ⟶ X :=
+  ObjectProperty.homMk V.val.ι
 
 /-- The intersection `U ∩ V` of two open subspaces of `X`, as an open subspace of `V`: the
 inverse image of `U` along the inclusion of `V`. -/
-abbrev openSubspaceRestrict (V U : OpenSubspaces B S hS X.1) :
-    OpenSubspaces B S hS (openSubspace B S hS X V).1 :=
-  ⟨U.1.preimage V.1.ι, isOpenSubspace_preimage B S hS V.1.ι U.1 X.2 V.2.1 U.2⟩
+abbrev openSubspaceRestrict (V U : OpenSubspaces B S hS X.obj) :
+    OpenSubspaces B S hS (openSubspace B S hS X V).obj :=
+  ⟨U.val.preimage V.val.ι,
+      isOpenSubspace_preimage B S hS V.val.ι U.val X.property V.property.1 U.property⟩
 
 /-- The scheme-theoretic intersection `Z ∩ V` of a closed subspace with an open subspace of `X`,
 as a closed subspace of `V`: the inverse image of `Z` along the inclusion of `V`. -/
-abbrev closedSubspaceRestrict (V : OpenSubspaces B S hS X.1)
-    (Z : ClosedSubspaces B S hS X.1) : ClosedSubspaces B S hS (openSubspace B S hS X V).1 :=
-  ⟨Z.1.preimage V.1.ι, isClosedSubspace_preimage B S hS V.1.ι Z.1 X.2 V.2.1 Z.2⟩
+abbrev closedSubspaceRestrict (V : OpenSubspaces B S hS X.obj)
+    (Z : ClosedSubspaces B S hS X.obj) : ClosedSubspaces B S hS (openSubspace B S hS X V).obj :=
+  ⟨Z.val.preimage V.val.ι,
+      isClosedSubspace_preimage B S hS V.val.ι Z.val X.property V.property.1 Z.property⟩
 
 end Restriction
 
@@ -116,7 +118,7 @@ variable {B S hS}
 /-- Being an effective Cartier divisor depends only on the underlying subfunctor of the closed
 subspace. -/
 theorem isEffectiveCartierDivisor_congr {X : AlgebraicSpaces B S hS}
-    {Z W : ClosedSubspaces B S hS X.1} (h : Z.1 = W.1)
+    {Z W : ClosedSubspaces B S hS X.obj} (h : Z.val = W.val)
     (hZ : IsEffectiveCartierDivisor B S hS X Z) : IsEffectiveCartierDivisor B S hS X W :=
   Subtype.ext h ▸ hZ
 
@@ -124,15 +126,15 @@ theorem isEffectiveCartierDivisor_congr {X : AlgebraicSpaces B S hS}
 subspace `V ⊆ X`, to a closed subspace disjoint from `U ∩ V`: the points of `Z ∩ V` and of
 `U ∩ V` are the inverse images of those of `Z` and of `U` under `|V| → |X|`. -/
 theorem disjoint_subspacePointSet_closedSubspaceRestrict {X : AlgebraicSpaces B S hS}
-    (U V : OpenSubspaces B S hS X.1) (Z : ClosedSubspaces B S hS X.1)
-    (h : Disjoint (subspacePointSet B S hS X.1 U.1)
-      (subspacePointSet B S hS X.1 Z.1)) :
-    Disjoint (subspacePointSet B S hS (openSubspace B S hS X V).1
-        (openSubspaceRestrict B S hS X V U).1)
-      (subspacePointSet B S hS (openSubspace B S hS X V).1
-        (closedSubspaceRestrict B S hS X V Z).1) := by
-  rw [show (openSubspaceRestrict B S hS X V U).1 = U.1.preimage V.1.ι from rfl,
-    show (closedSubspaceRestrict B S hS X V Z).1 = Z.1.preimage V.1.ι from rfl,
+    (U V : OpenSubspaces B S hS X.obj) (Z : ClosedSubspaces B S hS X.obj)
+    (h : Disjoint (subspacePointSet B S hS X.obj U.val)
+      (subspacePointSet B S hS X.obj Z.val)) :
+    Disjoint (subspacePointSet B S hS (openSubspace B S hS X V).obj
+        (openSubspaceRestrict B S hS X V U).val)
+      (subspacePointSet B S hS (openSubspace B S hS X V).obj
+        (closedSubspaceRestrict B S hS X V Z).val) := by
+  rw [show (openSubspaceRestrict B S hS X V U).val = U.val.preimage V.val.ι from rfl,
+    show (closedSubspaceRestrict B S hS X V Z).val = Z.val.preimage V.val.ι from rfl,
     subspacePointSet_preimage, subspacePointSet_preimage]
   exact h.preimage _
 
@@ -152,22 +154,23 @@ image of `Z`; terminality of `f` carries it to `X'` over `X`, and the cartesian 
 that uniquely to `P` over `Y`. -/
 theorem IsBlowupAlong.of_isPullback_of_isFlat {X X' Y P : AlgebraicSpaces B S hS}
     {g : Y ⟶ X} {f : X' ⟶ X} {p : P ⟶ Y} {q : P ⟶ X'} (hsq : IsPullback p q g f)
-    (hq : IsFlat B S hS q.hom) (Z : ClosedSubspaces B S hS X.1)
-    (ZY : ClosedSubspaces B S hS Y.1) (hZY : ZY.1 = Z.1.preimage g.hom)
+    (hq : IsFlat B S hS q.hom) (Z : ClosedSubspaces B S hS X.obj)
+    (ZY : ClosedSubspaces B S hS Y.obj) (hZY : ZY.val = Z.val.preimage g.hom)
     (hf : IsBlowupAlong B S hS Z f) : IsBlowupAlong B S hS ZY p := by
   obtain ⟨hfmem, ⟨tf⟩⟩ := hf
   have hfD : IsEffectiveCartierDivisor B S hS X'
-      ⟨Z.1.preimage f.hom, isClosedSubspace_preimage B S hS f.hom Z.1 X.2 X'.2 Z.2⟩ := hfmem
+      ⟨Z.val.preimage f.hom,
+          isClosedSubspace_preimage B S hS f.hom Z.val X.property X'.property Z.property⟩ := hfmem
   have hw : q.hom ≫ f.hom = p.hom ≫ g.hom :=
     congrArg (fun m : P ⟶ X => m.hom) hsq.w.symm
-  have hmemeq : (Z.1.preimage f.hom).preimage q.hom = ZY.1.preimage p.hom := by
+  have hmemeq : (Z.val.preimage f.hom).preimage q.hom = ZY.val.preimage p.hom := by
     rw [hZY, ← Subfunctor.preimage_comp, ← Subfunctor.preimage_comp, hw]
   have hmem : IsCartierOver B S hS ZY (Over.mk p) :=
     isEffectiveCartierDivisor_congr hmemeq
       (isPullbackDefined_of_isFlat B S hS q _ hfD hq)
   let hover (T : CartierOver B S hS ZY) : CartierOver B S hS Z :=
     ⟨Over.mk (T.obj.hom ≫ g), isEffectiveCartierDivisor_congr
-      (show ZY.1.preimage T.obj.hom.hom = Z.1.preimage (T.obj.hom.hom ≫ g.hom) by
+      (show ZY.val.preimage T.obj.hom.hom = Z.val.preimage (T.obj.hom.hom ≫ g.hom) by
         rw [hZY, Subfunctor.preimage_comp]) T.property⟩
   have key : ∀ T : CartierOver B S hS ZY, ∃ l : T.obj.left ⟶ P,
       l ≫ p = T.obj.hom ∧ ∀ l' : T.obj.left ⟶ P, l' ≫ p = T.obj.hom → l' = l := by
@@ -199,21 +202,21 @@ The inverse image `f⁻¹(V)` is an open subspace of `X'` and exhibits a cartesi
 @[stacks 086D "unconditional: the restriction over an open subspace `V` of the blowup of `X` in \
 `Z` is the blowup of `V` in `Z ∩ V`"]
 theorem IsBlowupAlong.exists_restrictionToOpen {X X' : AlgebraicSpaces B S hS} {f : X' ⟶ X}
-    (V : OpenSubspaces B S hS X.1) (Z : ClosedSubspaces B S hS X.1)
+    (V : OpenSubspaces B S hS X.obj) (Z : ClosedSubspaces B S hS X.obj)
     (hf : IsBlowupAlong B S hS Z f) :
     ∃ (P : AlgebraicSpaces B S hS) (p : P ⟶ openSubspace B S hS X V) (q : P ⟶ X'),
       IsPullback p q (openSubspaceι B S hS X V) f ∧
         IsBlowupAlong B S hS (closedSubspaceRestrict B S hS X V Z) p := by
-  have hW : IsOpenSubspace B S hS (V.1.preimage f.hom) :=
-    isOpenSubspace_preimage B S hS f.hom V.1 X.2 X'.2 V.2
+  have hW : IsOpenSubspace B S hS (V.val.preimage f.hom) :=
+    isOpenSubspace_preimage B S hS f.hom V.val X.property X'.property V.property
   have hsq : IsPullback
-      (ObjectProperty.homMk (V.1.fromPreimage f.hom) :
-        (⟨(V.1.preimage f.hom).toFunctor, hW.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (ObjectProperty.homMk (V.val.fromPreimage f.hom) :
+        (⟨(V.val.preimage f.hom).toFunctor, hW.1⟩ : AlgebraicSpaces B S hS) ⟶
           openSubspace B S hS X V)
-      (ObjectProperty.homMk (V.1.preimage f.hom).ι) (openSubspaceι B S hS X V) f :=
+      (ObjectProperty.homMk (V.val.preimage f.hom).ι) (openSubspaceι B S hS X V) f :=
     IsPullback.of_map_of_faithful
       (ObjectProperty.ι (fun T : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u => IsAlgebraicSpace B S hS T))
-      (Subfunctor.isPullback_preimage f.hom V.1)
+      (Subfunctor.isPullback_preimage f.hom V.val)
   exact ⟨_, _, _, hsq, IsBlowupAlong.of_isPullback_of_isFlat hsq
     (isFlat_of_isEtale B S hS (isEtale_of_isOpenImmersion B S hS hW.2)) Z _ rfl hf⟩
 

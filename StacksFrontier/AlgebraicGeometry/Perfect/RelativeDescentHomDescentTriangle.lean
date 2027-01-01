@@ -151,7 +151,7 @@ variable {K₀ K₀' :
 
 /-- **The transition maps of the system of derived morphism sets are natural in the first
 argument.** -/
-theorem homTransition_map_comp (a : K₀ ⟶ K₀') {i j : D.LaterIndex} (h : i.1 ≤ j.1)
+theorem homTransition_map_comp (a : K₀ ⟶ K₀') {i j : D.LaterIndex} (h : i.val ≤ j.val)
     (φ : (D.stagePullback i).obj K₀' ⟶ (D.stagePullback i).obj L₀) :
     D.homTransition K₀ L₀ h ((D.stagePullback i).map a ≫ φ) =
       (D.stagePullback j).map a ≫ D.homTransition K₀' L₀ h φ :=
@@ -174,7 +174,7 @@ section Additivity
 variable (K₀ L₀ : DerivedCategory (SheafOfModules.{u} (structureSheafRing D.X₀.left.toRingedSpace)))
 
 /-- The transition maps of the system of derived morphism sets are additive. -/
-theorem homTransition_add {i j : D.LaterIndex} (h : i.1 ≤ j.1)
+theorem homTransition_add {i j : D.LaterIndex} (h : i.val ≤ j.val)
     (φ ψ : (D.stagePullback i).obj K₀ ⟶ (D.stagePullback i).obj L₀) :
     D.homTransition K₀ L₀ h (φ + ψ) = D.homTransition K₀ L₀ h φ + D.homTransition K₀ L₀ h ψ :=
   Stacks.DerivedPullback.schemeFactorHom_add (D.transition h) (D.toFixedStage i)
@@ -188,7 +188,7 @@ theorem homComparison_add (i : D.LaterIndex)
     D.limitToFixedStage (D.projection_comp_toFixedStage i) K₀ L₀ φ ψ
 
 /-- The transition map of the system of derived morphism sets as a group homomorphism. -/
-def homTransitionAddHom {i j : D.LaterIndex} (h : i.1 ≤ j.1) :
+def homTransitionAddHom {i j : D.LaterIndex} (h : i.val ≤ j.val) :
     ((D.stagePullback i).obj K₀ ⟶ (D.stagePullback i).obj L₀) →+
       ((D.stagePullback j).obj K₀ ⟶ (D.stagePullback j).obj L₀) :=
   AddMonoidHom.mk' (D.homTransition K₀ L₀ h) (D.homTransition_add K₀ L₀ h)
@@ -200,7 +200,7 @@ def homComparisonAddHom (i : D.LaterIndex) :
   AddMonoidHom.mk' (D.homComparison K₀ L₀ i) (D.homComparison_add K₀ L₀ i)
 
 /-- The transition maps preserve differences. -/
-theorem homTransition_sub {i j : D.LaterIndex} (h : i.1 ≤ j.1)
+theorem homTransition_sub {i j : D.LaterIndex} (h : i.val ≤ j.val)
     (φ ψ : (D.stagePullback i).obj K₀ ⟶ (D.stagePullback i).obj L₀) :
     D.homTransition K₀ L₀ h (φ - ψ) = D.homTransition K₀ L₀ h φ - D.homTransition K₀ L₀ h ψ :=
   (D.homTransitionAddHom K₀ L₀ h).map_sub φ ψ
@@ -212,7 +212,7 @@ theorem homComparison_sub (i : D.LaterIndex)
   (D.homComparisonAddHom K₀ L₀ i).map_sub φ ψ
 
 /-- The transition maps preserve zero. -/
-theorem homTransition_zero {i j : D.LaterIndex} (h : i.1 ≤ j.1) :
+theorem homTransition_zero {i j : D.LaterIndex} (h : i.val ≤ j.val) :
     D.homTransition K₀ L₀ h 0 = 0 :=
   (D.homTransitionAddHom K₀ L₀ h).map_zero
 
@@ -224,7 +224,7 @@ end Additivity
 
 /-- Two stages have a common later stage. -/
 theorem exists_laterIndex_ge_ge (i j : D.LaterIndex) :
-    ∃ k : D.LaterIndex, i.1 ≤ k.1 ∧ j.1 ≤ k.1 := by
+    ∃ k : D.LaterIndex, i.val ≤ k.val ∧ j.val ≤ k.val := by
   have := D.isDirected_laterIndex
   exact directed_of (· ≤ ·) i j
 
@@ -245,7 +245,7 @@ theorem homComparison_map_comp_of_eq (a : X ⟶ Y) {i : D.LaterIndex}
   (D.homComparison_map_comp L₀ a i φ).trans (congrArg (fun x => (D.limitPullback).map a ≫ x) hφ)
 
 /-- The comparison of a transition image is the comparison of the original morphism. -/
-theorem homComparison_homTransition_of_eq {i j : D.LaterIndex} (h : i.1 ≤ j.1)
+theorem homComparison_homTransition_of_eq {i j : D.LaterIndex} (h : i.val ≤ j.val)
     {φ : (D.stagePullback i).obj X ⟶ (D.stagePullback i).obj L₀}
     {ψ : (D.limitPullback).obj X ⟶ (D.limitPullback).obj L₀}
     (hφ : D.homComparison X L₀ i φ = ψ) :
@@ -253,7 +253,7 @@ theorem homComparison_homTransition_of_eq {i j : D.LaterIndex} (h : i.1 ≤ j.1)
   (D.homComparison_homTransition X L₀ h φ).trans hφ
 
 /-- Equal transition images at a stage stay equal at every later stage. -/
-theorem homTransition_eq_of_le {i j k : D.LaterIndex} (hij : i.1 ≤ j.1) (hjk : j.1 ≤ k.1)
+theorem homTransition_eq_of_le {i j k : D.LaterIndex} (hij : i.val ≤ j.val) (hjk : j.val ≤ k.val)
     {φ φ' : (D.stagePullback i).obj X ⟶ (D.stagePullback i).obj L₀}
     (e : D.homTransition X L₀ hij φ = D.homTransition X L₀ hij φ') :
     D.homTransition X L₀ (hij.trans hjk) φ = D.homTransition X L₀ (hij.trans hjk) φ' :=
@@ -262,7 +262,7 @@ theorem homTransition_eq_of_le {i j k : D.LaterIndex} (hij : i.1 ≤ j.1) (hjk :
 
 /-- Equal transition images of two precomposites are precomposites of equal transition
 images. -/
-theorem homTransition_map_comp_of_eq (a : X ⟶ Y) {i j : D.LaterIndex} (h : i.1 ≤ j.1)
+theorem homTransition_map_comp_of_eq (a : X ⟶ Y) {i j : D.LaterIndex} (h : i.val ≤ j.val)
     {φ φ' : (D.stagePullback i).obj Y ⟶ (D.stagePullback i).obj L₀}
     (e : D.homTransition X L₀ h ((D.stagePullback i).map a ≫ φ) =
       D.homTransition X L₀ h ((D.stagePullback i).map a ≫ φ')) :
@@ -286,7 +286,7 @@ private theorem exists_map_comp_homTransition_eq_zero (hX : D.HomDescent X L₀)
     {i : D.LaterIndex} {φ : (D.stagePullback i).obj Y ⟶ (D.stagePullback i).obj L₀}
     {ψ : (D.limitPullback).obj Y ⟶ (D.limitPullback).obj L₀}
     (hφ : D.homComparison Y L₀ i φ = ψ) (hψ : (D.limitPullback).map a ≫ ψ = 0) :
-    ∃ (j : D.LaterIndex) (hij : i.1 ≤ j.1),
+    ∃ (j : D.LaterIndex) (hij : i.val ≤ j.val),
       (D.stagePullback j).map a ≫ D.homTransition Y L₀ hij φ = 0 := by
   obtain ⟨j, hij, hj⟩ := hX.2 i _ _ ((D.homComparison_map_comp_of_eq L₀ a hφ).trans
     (hψ.trans (D.homComparison_zero X L₀ i).symm))
@@ -391,7 +391,7 @@ theorem exists_homTransition_eq_of_distTriang (h₂ : D.HomDescent X₂ L₀)
     (h₂' : D.HomDescent (X₂⟦(1 : ℤ)⟧) L₀) (h₁' : D.HomDescent (X₁⟦(1 : ℤ)⟧) L₀)
     (i : D.LaterIndex) (φ φ' : (D.stagePullback i).obj X₃ ⟶ (D.stagePullback i).obj L₀)
     (hφ : D.homComparison X₃ L₀ i φ = D.homComparison X₃ L₀ i φ') :
-    ∃ (j : D.LaterIndex) (hj : i.1 ≤ j.1),
+    ∃ (j : D.LaterIndex) (hj : i.val ≤ j.val),
       D.homTransition X₃ L₀ hj φ = D.homTransition X₃ L₀ hj φ' := by
   have hhf : h ≫ f⟦(1 : ℤ)⟧' = 0 := comp_distTriang_mor_zero₃₁ _ hT
   have hδ : D.homComparison X₃ L₀ i (φ - φ') = 0 :=

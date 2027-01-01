@@ -85,9 +85,9 @@ variable (D : BaseSpaceDimensionSituation.{u})
 /-- The map `α ↦ i^*(c₁(𝒩) ∩ α)`, `Z_{k+2}(X) → Z_k(E)`, at the canonical choices, is the cycle
 map of the kernel `W ↦ i^*(c₁(𝒩|_W) ∩ [W])`, lying over the subspaces of `X` along `i : E → X`. -/
 theorem isCycleMapOfKernel_gysinCycleMap_comp_firstChernCapCycleMap :
-    IsCycleMapOfKernel D sX ((vanishingLocus D sX hX L s).1.ι ≫ sX)
-      (pointsMap D.site D.base D.base_mem (vanishingLocus D sX hX L s).1.toFunctor
-        (vanishingLocus D sX hX L s).1.ι)
+    IsCycleMapOfKernel D sX ((vanishingLocus D sX hX L s).val.ι ≫ sX)
+      (pointsMap D.site D.base D.base_mem (vanishingLocus D sX hX L s).val.toFunctor
+        (vanishingLocus D sX hX L s).val.ι)
       ((gysinCycleMap D sX (vanishingLocus D sX hX L s) (isGood_vanishingLocus D sX hX L s) k
           (canonicalGysinComponentRule D sX hX (vanishingLocus D sX hX L s)
             (isGood_vanishingLocus D sX hX L s) k (canonicalFirstChernRule D sX hX L hL k))).comp
@@ -103,10 +103,10 @@ theorem isCycleMapOfKernel_gysinCycleMap_comp_firstChernCapCycleMap :
 /-- The map `α ↦ c₁(i^*𝒩) ∩ i^*α`, `Z_{k+2}(X) → Z_k(E)`, at the canonical choices, is the cycle
 map of the kernel `W ↦ c₁(i^*𝒩) ∩ i^*[W]`, lying over the subspaces of `X` along `i : E → X`. -/
 theorem isCycleMapOfKernel_firstChernCapCycleMap_comp_gysinCycleMap :
-    IsCycleMapOfKernel D sX ((vanishingLocus D sX hX L s).1.ι ≫ sX)
-      (pointsMap D.site D.base D.base_mem (vanishingLocus D sX hX L s).1.toFunctor
-        (vanishingLocus D sX hX L s).1.ι)
-      ((firstChernCapCycleMap D ((vanishingLocus D sX hX L s).1.ι ≫ sX)
+    IsCycleMapOfKernel D sX ((vanishingLocus D sX hX L s).val.ι ≫ sX)
+      (pointsMap D.site D.base D.base_mem (vanishingLocus D sX hX L s).val.toFunctor
+        (vanishingLocus D sX hX L s).val.ι)
+      ((firstChernCapCycleMap D ((vanishingLocus D sX hX L s).val.ι ≫ sX)
           (isGood_vanishingLocus D sX hX L s) k
           (canonicalFirstChernRule D _ (isGood_vanishingLocus D sX hX L s)
             ((modulePullback D.site D.base D.base_mem
@@ -117,7 +117,7 @@ theorem isCycleMapOfKernel_firstChernCapCycleMap_comp_gysinCycleMap :
             (canonicalGysinComponentRule D sX hX (vanishingLocus D sX hX L s)
               (isGood_vanishingLocus D sX hX L s) (k + 1)
               (canonicalFirstChernRule D sX hX L hL (k + 1)))))
-      fun W => firstChernCapCycleMap D ((vanishingLocus D sX hX L s).1.ι ≫ sX)
+      fun W => firstChernCapCycleMap D ((vanishingLocus D sX hX L s).val.ι ≫ sX)
           (isGood_vanishingLocus D sX hX L s) k
           (canonicalFirstChernRule D _ (isGood_vanishingLocus D sX hX L s)
             ((modulePullback D.site D.base D.base_mem
@@ -144,25 +144,25 @@ is a locally finite sum `∑ (T_{W,j} → E)_* c_{W,j}` over integral closed sub
 sum of the `n_W c_{W,j}` over all pairs `(W, j)`. -/
 theorem gysinCycleMap_firstChernCapCycleMap_sub_eq_cycleFamilySum
     (α : CycleGroup D sX (k + 1 + 1))
-    {J : {W : IntegralClosedSubspace D.site D.base D.base_mem X // α.1 W ≠ 0} → Type v}
+    {J : {W : IntegralClosedSubspace D.site D.base D.base_mem X // α.val W ≠ 0} → Type v}
     (T : ∀ W, J W →
-      IntegralClosedSubspace D.site D.base D.base_mem (vanishingLocus D sX hX L s).1.toFunctor)
+      IntegralClosedSubspace D.site D.base D.base_mem (vanishingLocus D sX hX L s).val.toFunctor)
     (hT : ∀ W, LocallyFinite fun j : J W =>
-      subspacePointSet D.site D.base D.base_mem (vanishingLocus D sX hX L s).1.toFunctor
+      subspacePointSet D.site D.base D.base_mem (vanishingLocus D sX hX L s).val.toFunctor
         (T W j).subspace)
     (hTW : ∀ W j,
-      subspacePointSet D.site D.base D.base_mem (vanishingLocus D sX hX L s).1.toFunctor
+      subspacePointSet D.site D.base D.base_mem (vanishingLocus D sX hX L s).val.toFunctor
           (T W j).subspace ⊆
-        pointsMap D.site D.base D.base_mem (vanishingLocus D sX hX L s).1.toFunctor
-            (vanishingLocus D sX hX L s).1.ι ⁻¹'
-          subspacePointSet D.site D.base D.base_mem X W.1.subspace)
-    (e : ∀ W j, CycleGroup D ((T W j).subspace.ι ≫ (vanishingLocus D sX hX L s).1.ι ≫ sX) k)
+        pointsMap D.site D.base D.base_mem (vanishingLocus D sX hX L s).val.toFunctor
+            (vanishingLocus D sX hX L s).val.ι ⁻¹'
+          subspacePointSet D.site D.base D.base_mem X W.val.subspace)
+    (e : ∀ W j, CycleGroup D ((T W j).subspace.ι ≫ (vanishingLocus D sX hX L s).val.ι ≫ sX) k)
     (h : ∀ W, gysinCycleMap D sX (vanishingLocus D sX hX L s) (isGood_vanishingLocus D sX hX L s) k
           (canonicalGysinComponentRule D sX hX (vanishingLocus D sX hX L s)
             (isGood_vanishingLocus D sX hX L s) k (canonicalFirstChernRule D sX hX L hL k))
           (firstChernCapCycleMap D sX hX (k + 1) (canonicalFirstChernRule D sX hX N hN (k + 1))
-            (integralCycle D sX (k + 1 + 1) W.1 (α.2.2 W.1 W.2))) -
-        firstChernCapCycleMap D ((vanishingLocus D sX hX L s).1.ι ≫ sX)
+            (integralCycle D sX (k + 1 + 1) W.val (α.property.2 W.val W.property))) -
+        firstChernCapCycleMap D ((vanishingLocus D sX hX L s).val.ι ≫ sX)
           (isGood_vanishingLocus D sX hX L s) k
           (canonicalFirstChernRule D _ (isGood_vanishingLocus D sX hX L s)
             ((modulePullback D.site D.base D.base_mem
@@ -173,14 +173,14 @@ theorem gysinCycleMap_firstChernCapCycleMap_sub_eq_cycleFamilySum
             (canonicalGysinComponentRule D sX hX (vanishingLocus D sX hX L s)
               (isGood_vanishingLocus D sX hX L s) (k + 1)
               (canonicalFirstChernRule D sX hX L hL (k + 1)))
-            (integralCycle D sX (k + 1 + 1) W.1 (α.2.2 W.1 W.2))) =
+            (integralCycle D sX (k + 1 + 1) W.val (α.property.2 W.val W.property))) =
         cycleFamilySum D _ (isGood_vanishingLocus D sX hX L s) (T W) (hT W) k (e W)) :
     gysinCycleMap D sX (vanishingLocus D sX hX L s) (isGood_vanishingLocus D sX hX L s) k
           (canonicalGysinComponentRule D sX hX (vanishingLocus D sX hX L s)
             (isGood_vanishingLocus D sX hX L s) k (canonicalFirstChernRule D sX hX L hL k))
           (firstChernCapCycleMap D sX hX (k + 1) (canonicalFirstChernRule D sX hX N hN (k + 1))
             α) -
-        firstChernCapCycleMap D ((vanishingLocus D sX hX L s).1.ι ≫ sX)
+        firstChernCapCycleMap D ((vanishingLocus D sX hX L s).val.ι ≫ sX)
           (isGood_vanishingLocus D sX hX L s) k
           (canonicalFirstChernRule D _ (isGood_vanishingLocus D sX hX L s)
             ((modulePullback D.site D.base D.base_mem
@@ -195,16 +195,16 @@ theorem gysinCycleMap_firstChernCapCycleMap_sub_eq_cycleFamilySum
       cycleFamilySum D _ (isGood_vanishingLocus D sX hX L s)
         (fun p : Σ W, J W => T p.1 p.2)
         (locallyFinite_sigma_of_subset
-          ((α.2.1.comp_injective Subtype.val_injective).preimage_continuous
-            (continuous_pointsMap D.site D.base D.base_mem (vanishingLocus D sX hX L s).1.ι)
-              |>.subset fun W => by simp [W.2]) hT hTW) k
-        fun p => α.1 p.1.1 • e p.1 p.2 := by
+          ((α.property.1.comp_injective Subtype.val_injective).preimage_continuous
+            (continuous_pointsMap D.site D.base D.base_mem (vanishingLocus D sX hX L s).val.ι)
+              |>.subset fun W => by simp [W.property]) hT hTW) k
+        fun p => α.val p.1.val • e p.1 p.2 := by
   have hA := isCycleMapOfKernel_gysinCycleMap_comp_firstChernCapCycleMap D sX hX L hL s N hN k
   have hB := isCycleMapOfKernel_firstChernCapCycleMap_comp_gysinCycleMap D sX hX L hL s N hN k
   refine (hA.sub hB).eq_cycleFamilySum
-    (continuous_pointsMap D.site D.base D.base_mem (vanishingLocus D sX hX L s).1.ι)
+    (continuous_pointsMap D.site D.base D.base_mem (vanishingLocus D sX hX L s).val.ι)
     (isGood_vanishingLocus D sX hX L s) α T hT hTW e fun W => ?_
-  exact ((hA.sub hB).apply_integralCycle (α.2.2 W.1 W.2)).symm.trans (h W)
+  exact ((hA.sub hB).apply_integralCycle (α.property.2 W.val W.property)).symm.trans (h W)
 
 /-- **The reduction of Stacks 0ERB to a single integral closed subspace, for a class of
 presenting cycles.**  Let `P` be a property of cycles on the integral closed subspaces of `E`
@@ -216,20 +216,20 @@ property `P` on integral closed subspaces of `E` lying over `|W|`, then for ever
 cycles with property `P`. -/
 theorem exists_gysinCycleMap_firstChernCapCycleMap_sub_eq_cycleFamilySum
     (P : ∀ T : IntegralClosedSubspace D.site D.base D.base_mem
-        (vanishingLocus D sX hX L s).1.toFunctor,
-      CycleGroup D (T.subspace.ι ≫ (vanishingLocus D sX hX L s).1.ι ≫ sX) k → Prop)
+        (vanishingLocus D sX hX L s).val.toFunctor,
+      CycleGroup D (T.subspace.ι ≫ (vanishingLocus D sX hX L s).val.ι ≫ sX) k → Prop)
     (hP : ∀ T (n : ℤ) c, P T c → P T (n • c))
     (h : ∀ W (hW : deltaDimension D sX W = k + 1 + 1), ∃ (J : Type v)
       (T : J →
-        IntegralClosedSubspace D.site D.base D.base_mem (vanishingLocus D sX hX L s).1.toFunctor)
+        IntegralClosedSubspace D.site D.base D.base_mem (vanishingLocus D sX hX L s).val.toFunctor)
       (hT : LocallyFinite fun j : J =>
-        subspacePointSet D.site D.base D.base_mem (vanishingLocus D sX hX L s).1.toFunctor
+        subspacePointSet D.site D.base D.base_mem (vanishingLocus D sX hX L s).val.toFunctor
           (T j).subspace)
-      (e : ∀ j, CycleGroup D ((T j).subspace.ι ≫ (vanishingLocus D sX hX L s).1.ι ≫ sX) k),
-      (∀ j, subspacePointSet D.site D.base D.base_mem (vanishingLocus D sX hX L s).1.toFunctor
+      (e : ∀ j, CycleGroup D ((T j).subspace.ι ≫ (vanishingLocus D sX hX L s).val.ι ≫ sX) k),
+      (∀ j, subspacePointSet D.site D.base D.base_mem (vanishingLocus D sX hX L s).val.toFunctor
           (T j).subspace ⊆
-        pointsMap D.site D.base D.base_mem (vanishingLocus D sX hX L s).1.toFunctor
-            (vanishingLocus D sX hX L s).1.ι ⁻¹'
+        pointsMap D.site D.base D.base_mem (vanishingLocus D sX hX L s).val.toFunctor
+            (vanishingLocus D sX hX L s).val.ι ⁻¹'
           subspacePointSet D.site D.base D.base_mem X W.subspace) ∧
       (∀ j, P (T j) (e j)) ∧
       gysinCycleMap D sX (vanishingLocus D sX hX L s) (isGood_vanishingLocus D sX hX L s) k
@@ -237,7 +237,7 @@ theorem exists_gysinCycleMap_firstChernCapCycleMap_sub_eq_cycleFamilySum
             (isGood_vanishingLocus D sX hX L s) k (canonicalFirstChernRule D sX hX L hL k))
           (firstChernCapCycleMap D sX hX (k + 1) (canonicalFirstChernRule D sX hX N hN (k + 1))
             (integralCycle D sX (k + 1 + 1) W hW)) -
-        firstChernCapCycleMap D ((vanishingLocus D sX hX L s).1.ι ≫ sX)
+        firstChernCapCycleMap D ((vanishingLocus D sX hX L s).val.ι ≫ sX)
           (isGood_vanishingLocus D sX hX L s) k
           (canonicalFirstChernRule D _ (isGood_vanishingLocus D sX hX L s)
             ((modulePullback D.site D.base D.base_mem
@@ -253,18 +253,18 @@ theorem exists_gysinCycleMap_firstChernCapCycleMap_sub_eq_cycleFamilySum
     (α : CycleGroup D sX (k + 1 + 1)) :
     ∃ (J : Type (max (u + 1) v))
       (T : J →
-        IntegralClosedSubspace D.site D.base D.base_mem (vanishingLocus D sX hX L s).1.toFunctor)
+        IntegralClosedSubspace D.site D.base D.base_mem (vanishingLocus D sX hX L s).val.toFunctor)
       (hT : LocallyFinite fun j : J =>
-        subspacePointSet D.site D.base D.base_mem (vanishingLocus D sX hX L s).1.toFunctor
+        subspacePointSet D.site D.base D.base_mem (vanishingLocus D sX hX L s).val.toFunctor
           (T j).subspace)
-      (e : ∀ j, CycleGroup D ((T j).subspace.ι ≫ (vanishingLocus D sX hX L s).1.ι ≫ sX) k),
+      (e : ∀ j, CycleGroup D ((T j).subspace.ι ≫ (vanishingLocus D sX hX L s).val.ι ≫ sX) k),
       (∀ j, P (T j) (e j)) ∧
       gysinCycleMap D sX (vanishingLocus D sX hX L s) (isGood_vanishingLocus D sX hX L s) k
           (canonicalGysinComponentRule D sX hX (vanishingLocus D sX hX L s)
             (isGood_vanishingLocus D sX hX L s) k (canonicalFirstChernRule D sX hX L hL k))
           (firstChernCapCycleMap D sX hX (k + 1) (canonicalFirstChernRule D sX hX N hN (k + 1))
             α) -
-        firstChernCapCycleMap D ((vanishingLocus D sX hX L s).1.ι ≫ sX)
+        firstChernCapCycleMap D ((vanishingLocus D sX hX L s).val.ι ≫ sX)
           (isGood_vanishingLocus D sX hX L s) k
           (canonicalFirstChernRule D _ (isGood_vanishingLocus D sX hX L s)
             ((modulePullback D.site D.base D.base_mem
@@ -278,8 +278,8 @@ theorem exists_gysinCycleMap_firstChernCapCycleMap_sub_eq_cycleFamilySum
             α) =
         cycleFamilySum D _ (isGood_vanishingLocus D sX hX L s) T hT k e := by
   choose J T hT e hTW hPe heq using
-    fun W : {W : IntegralClosedSubspace D.site D.base D.base_mem X // α.1 W ≠ 0} =>
-      h W.1 (α.2.2 W.1 W.2)
+    fun W : {W : IntegralClosedSubspace D.site D.base D.base_mem X // α.val W ≠ 0} =>
+      h W.val (α.property.2 W.val W.property)
   exact ⟨_, _, _, _, fun p => hP _ _ _ (hPe p.1 p.2),
     gysinCycleMap_firstChernCapCycleMap_sub_eq_cycleFamilySum D sX hX L hL s N hN k α T hT hTW e
       heq⟩
@@ -297,7 +297,7 @@ theorem isRationallyEquivalentToZero_gysinCycleMap_firstChernCapCycleMap_sub
             (isGood_vanishingLocus D sX hX L s) k (canonicalFirstChernRule D sX hX L hL k))
           (firstChernCapCycleMap D sX hX (k + 1) (canonicalFirstChernRule D sX hX N hN (k + 1))
             (integralCycle D sX (k + 1 + 1) W hW)) -
-        firstChernCapCycleMap D ((vanishingLocus D sX hX L s).1.ι ≫ sX)
+        firstChernCapCycleMap D ((vanishingLocus D sX hX L s).val.ι ≫ sX)
           (isGood_vanishingLocus D sX hX L s) k
           (canonicalFirstChernRule D _ (isGood_vanishingLocus D sX hX L s)
             ((modulePullback D.site D.base D.base_mem
@@ -309,8 +309,8 @@ theorem isRationallyEquivalentToZero_gysinCycleMap_firstChernCapCycleMap_sub
               (isGood_vanishingLocus D sX hX L s) (k + 1)
               (canonicalFirstChernRule D sX hX L hL (k + 1)))
             (integralCycle D sX (k + 1 + 1) W hW)))
-        (pointsMap D.site D.base D.base_mem (vanishingLocus D sX hX L s).1.toFunctor
-            (vanishingLocus D sX hX L s).1.ι ⁻¹'
+        (pointsMap D.site D.base D.base_mem (vanishingLocus D sX hX L s).val.toFunctor
+            (vanishingLocus D sX hX L s).val.ι ⁻¹'
           subspacePointSet D.site D.base D.base_mem X W.subspace))
     (α : CycleGroup D sX (k + 1 + 1)) :
     IsRationallyEquivalentToZero.{max (u + 1) v} D _ (isGood_vanishingLocus D sX hX L s) k
@@ -319,7 +319,7 @@ theorem isRationallyEquivalentToZero_gysinCycleMap_firstChernCapCycleMap_sub
             (isGood_vanishingLocus D sX hX L s) k (canonicalFirstChernRule D sX hX L hL k))
           (firstChernCapCycleMap D sX hX (k + 1) (canonicalFirstChernRule D sX hX N hN (k + 1))
             α) -
-        firstChernCapCycleMap D ((vanishingLocus D sX hX L s).1.ι ≫ sX)
+        firstChernCapCycleMap D ((vanishingLocus D sX hX L s).val.ι ≫ sX)
           (isGood_vanishingLocus D sX hX L s) k
           (canonicalFirstChernRule D _ (isGood_vanishingLocus D sX hX L s)
             ((modulePullback D.site D.base D.base_mem
@@ -335,7 +335,7 @@ theorem isRationallyEquivalentToZero_gysinCycleMap_firstChernCapCycleMap_sub
   have hB := isCycleMapOfKernel_firstChernCapCycleMap_comp_gysinCycleMap D sX hX L hL s N hN k
   refine isRationallyEquivalentToZero_sub_of_isCycleMapOfKernel _
     (isGood_vanishingLocus D sX hX L s)
-    (continuous_pointsMap D.site D.base D.base_mem (vanishingLocus D sX hX L s).1.ι) hA
+    (continuous_pointsMap D.site D.base D.base_mem (vanishingLocus D sX hX L s).val.ι) hA
     hB (fun W => ?_) α
   by_cases hW : deltaDimension D sX W = k + 1 + 1
   · exact ((hA.sub hB).apply_integralCycle hW).symm ▸ h W hW

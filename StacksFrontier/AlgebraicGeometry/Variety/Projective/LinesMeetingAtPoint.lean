@@ -73,8 +73,8 @@ public theorem exists_isOpen_lines_inter_subset_singleton [IsAlgClosed k] [Finit
     rw [topologicalKrullDim_projectiveSpaceOfModule_of_finrank_eq hn, hj]
   have hdimA : topologicalKrullDim A ≤ topologicalKrullDim B := by
     refine Topology.IsInducing.topologicalKrullDim_le
-      (f := fun x : A => (⟨D.ι.base x.1, x.2⟩ : ↥B)) ?_
-    refine Topology.IsInducing.of_comp (by fun_prop) continuous_subtype_val ?_
+      (f := fun x : A => (⟨D.ι.base x.val, x.property⟩ : ↥B)) ?_
+    refine Topology.IsInducing.of_comp (by fun_prop) continuous_subtypeVal ?_
     exact D.ι.isOpenEmbedding.isInducing.comp Topology.IsInducing.subtypeVal
   have hdimS : topologicalKrullDim S ≤ (j : WithBot ℕ∞) :=
     ((topologicalKrullDim_closure_image_le k (projection k V Wp)
@@ -100,7 +100,7 @@ public theorem exists_isOpen_lines_inter_subset_singleton [IsAlgClosed k] [Finit
     rw [coe_mapDomain_subtype]
     intro hmem
     refine hg (LinearMap.ext fun w => ?_)
-    have hw := (mem_linearSubspace_iff k V Wp _).mp hmem w.2
+    have hw := (mem_linearSubspace_iff k V Wp _).mp hmem w.property
     rw [pointSubmodule_linearFunctionalPoint] at hw
     exact LinearMap.mem_ker.mp hw
   obtain ⟨y₀, hy₀⟩ : ∃ y₀ : D.toScheme,
@@ -109,12 +109,12 @@ public theorem exists_isOpen_lines_inter_subset_singleton [IsAlgClosed k] [Finit
   refine ⟨D.ι.base '' ((projection k V Wp).base ⁻¹' Sᶜ),
     D.ι.isOpenEmbedding.isOpenMap _ (isClosed_closure.isOpen_compl.preimage (by fun_prop)),
     ⟨_, y₀, ?_, rfl⟩, ?_⟩
-  · show projection k V Wp y₀ ∉ S
+  · change projection k V Wp y₀ ∉ S
     rw [projection_eq_linearFunctionalPoint k V Wp y₀ f hf hg hy₀]
     exact hgS
   rintro q ⟨y, hyS, rfl⟩ hyc
   have hymem : (y.val : projectiveSpaceOfModule k V) ∈
-      ((D : (projectiveSpaceOfModule k V).Opens) : Set (projectiveSpaceOfModule k V)) := y.2
+      ((D : (projectiveSpaceOfModule k V).Opens) : Set (projectiveSpaceOfModule k V)) := y.property
   rw [hDp] at hymem
   obtain ⟨f', hf', hfy⟩ := exists_eq_linearFunctionalPoint k V y.val hyc
   have hgne : f' ∘ₗ Wp.subtype ≠ 0 := by
@@ -139,13 +139,13 @@ public theorem exists_isOpen_lines_inter_subset_singleton [IsAlgClosed k] [Finit
     rwa [hDp]
   obtain ⟨w, hw⟩ : ∃ w : D.toScheme, (w.val : projectiveSpaceOfModule k V) = z := ⟨⟨z, hzD⟩, rfl⟩
   refine hyS (subset_closure ⟨w, by
-    show (w.val : projectiveSpaceOfModule k V) ∈ B
+    change (w.val : projectiveSpaceOfModule k V) ∈ B
     rwa [hw], ?_⟩)
   show projection k V Wp w = projection k V Wp y
   rw [hyproj]
   refine projection_eq_linearFunctionalPoint_of_mem k V Wp w _ hgne
     (lineSubmodule k V p y.val) (fun v hv => ?_) (by rwa [hw])
-  refine Submodule.mem_inf.mpr ⟨v.2, ?_⟩
+  refine Submodule.mem_inf.mpr ⟨v.property, ?_⟩
   rw [hfy, pointSubmodule_linearFunctionalPoint]
   exact LinearMap.mem_ker.mpr hv
 

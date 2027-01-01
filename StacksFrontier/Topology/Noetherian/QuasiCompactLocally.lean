@@ -29,4 +29,4 @@ theorem noetherianSpace_of_isLocallyNoetherianSpace (X : Type*) [TopologicalSpac
   refine t.finite_toSet.isCompact_biUnion fun x _ => ?_
   have := hUnoeth x
   rw [inter_comm, ← Subtype.image_preimage_coe (U x) V]
-  exact (NoetherianSpace.isCompact _).image continuous_subtype_val
+  exact (NoetherianSpace.isCompact _).image continuous_subtypeVal

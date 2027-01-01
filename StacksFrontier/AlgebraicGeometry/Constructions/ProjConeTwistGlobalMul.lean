@@ -65,9 +65,6 @@ namespace Stacks.AlgebraicGeometry.ProjConeTwist
 universe u
 
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-  PresheafOfModules.presheaf SheafOfModules.toSheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable {A : Type u} {σ : Type u} [CommRing A] [SetLike σ A] [AddSubgroupClass σ A]
   (𝒜 : ℕ → σ) [GradedRing 𝒜]
@@ -126,8 +123,8 @@ theorem coneTwistHom_mul_app (i j : ℕ) (U : Opens (ProjectiveSpectrum.top 𝒜
   refine Stacks.BasisRestriction.moduleSheafSection_ext_onBasis
     (Stacks.Morphisms.pushforwardStructureSheaf (pi 𝒜)) (positiveBasicOpen 𝒜)
     (isBasis_positiveBasicOpen 𝒜) _ _ fun p hle => ?_
-  have hd : 0 < Classical.choose p.2 := (Classical.choose_spec p.2).1
-  have hf : p.1 ∈ 𝒜 (Classical.choose p.2) := (Classical.choose_spec p.2).2
+  have hd : 0 < Classical.choose p.property := (Classical.choose_spec p.property).1
+  have hf : p.val ∈ 𝒜 (Classical.choose p.property) := (Classical.choose_spec p.property).2
   have hL := PresheafOfModules.naturality_apply (coneTwistHom 𝒜 (i + j)).val (homOfLE hle).op
     (natTwistMulSection 𝒜 i j (op U) a b)
   have hbil := (twistMul 𝒜 (i : ℤ) (j : ℤ)).naturality (homOfLE hle).op a b

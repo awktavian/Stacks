@@ -45,12 +45,15 @@ quasi-compact, then for `d ≫ 0` the support of `q_* ((𝒪_Z ⊗ ℒ^{⊗ d})^
 * [Stacks Project, Tag 071Z](https://stacks.math.columbia.edu/tag/071Z)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 open Stacks.Ample
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 
@@ -118,10 +121,10 @@ image.**  Let `f : X ⟶ Y` be a morphism of algebraic spaces, `N` an `𝒪_X`-m
 `g : f^* A ⟶ N` an epimorphism from the inverse image of an `𝒪_Y`-module.  Then
 `|f|(Supp N) ⊆ Supp(f_* N)`. -/
 theorem image_supportOfSheaf_subset_supportOfSheaf_modulePushforward_of_epi
-    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (N : Modules.{u, u} B S hS X.1 X.2)
-    (A : Modules.{u, u} B S hS Y.1 Y.2) (g : (modulePullback B S hS f).obj A ⟶ N) [Epi g] :
-    pointsMap B S hS X.1 f.hom '' supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj N) ⊆
-      supportOfSheaf B S hS Y.1
+    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (N : Modules.{u, u} B S hS X.obj X.property)
+    (A : Modules.{u, u} B S hS Y.obj Y.property) (g : (modulePullback B S hS f).obj A ⟶ N) [Epi g] :
+    pointsMap B S hS X.obj f.hom '' supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj N) ⊆
+      supportOfSheaf B S hS Y.obj
         ((SheafOfModules.toSheaf _).obj ((modulePushforward B S hS f).obj N)) := by
   let adj := modulePullbackAdjunction B S hS f
   have hfac : (modulePullback B S hS f).map (adj.homEquiv A N g) ≫ adj.counit.app N = g :=
@@ -187,22 +190,22 @@ is quasi-compact, there is `d₁` such that for every `d ≥ d₁` the support o
 theorem exists_range_subset_supportOfSheaf_twistPow
     (D : ProjectiveSpaceImmersion B S hS n hP ⟨yoneda.obj Z, isAlgebraicSpace_yoneda B S hS Z⟩ X)
     (k : Z ⟶ projectiveSpaceSiteObj B S hS n hP) (hk : (D.imm ≫ D.coord).hom = yoneda.map k)
-    (hX : IsQuasiCompactSpace B S hS X.1) :
+    (hX : IsQuasiCompactSpace B S hS X.obj) :
     ∃ d₁ : ℕ, ∀ d : ℕ, d₁ ≤ d →
       Set.range (pointsMap B S hS (yoneda.obj Z) D.hom.hom) ⊆
-        supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj
+        supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj
           ((modulePushforward B S hS D.hom).obj
             ((representedAssociatedModule B S hS Z (isAlgebraicSpace_yoneda B S hS Z)).obj
               (twistPow k d)))) := by
   let T := BigFppfOver.toScheme B S hS
   have hq := D.relativelyRepresentable_hom
   obtain ⟨U, f, hU, hsurj, het⟩ :=
-    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS X.1 X.2).1 hX
-  let V : SmallEtale B S hS X.1 := ⟨CostructuredArrow.mk f, isEtaleChart_of_isEtale B S hS f het⟩
-  have : IsAffine (T.obj V.1.left) := hU
+    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS X.obj X.property).1 hX
+  let V : SmallEtale B S hS X.obj := ⟨CostructuredArrow.mk f, isEtaleChart_of_isEtale B S hS f het⟩
+  have : IsAffine (T.obj V.obj.left) := hU
   obtain ⟨π, hπ, hproj, hample⟩ := exists_chart_isRelativelyAmple D k hk V
-  let ψ := hq.snd V.1.hom
-  let W := hq.pullback V.1.hom
+  let ψ := hq.snd V.obj.hom
+  let W := hq.pullback V.obj.hom
   let L' := (Scheme.Modules.pullback (T.map π)).obj (schemeTwist k)
   have hamp : IsAmple (T.obj W) L' :=
     (Stacks.PowerFamilyBridge.modulesIsAmple_iff_isAmple (T.obj W) L').1
@@ -224,10 +227,10 @@ theorem exists_range_subset_supportOfSheaf_twistPow
     refine IsPullback.of_map (ObjectProperty.ι _) (ObjectProperty.hom_ext _ ?_) ?_
     · change yoneda.map π ≫ D.hom.hom = yoneda.map ψ ≫ f
       rw [hπ]
-      exact hq.w V.1.hom
+      exact hq.w V.obj.hom
     · change IsPullback (yoneda.map π) (yoneda.map ψ) D.hom.hom f
       rw [hπ]
-      exact hq.isPullback V.1.hom
+      exact hq.isPullback V.obj.hom
   have hφ : IsEtale B S hS (representedSpaceMap B S hS π).hom :=
     isEtale_of_isPullback B S hS _ _ i D.hom sq.flip het
   let N := (representedAssociatedModule B S hS Z (isAlgebraicSpace_yoneda B S hS Z)).obj
@@ -256,7 +259,7 @@ theorem exists_range_subset_supportOfSheaf_twistPow
       (etaleModulePullback B S hS i het).mapIso
         ((modulePushforward B S hS D.hom).rightDerivedZeroIsoSelf.app N)
   rintro _ ⟨z, rfl⟩
-  obtain ⟨u, hu⟩ := (surjective_iff_surjective_pointsMap B S hS X.1 X.2 U f).1 hsurj
+  obtain ⟨u, hu⟩ := (surjective_iff_surjective_pointsMap B S hS X.obj X.property U f).1 hsurj
     (pointsMap B S hS (yoneda.obj Z) D.hom.hom z)
   obtain ⟨w, -, hwu⟩ := exists_point_of_isPullback B S hS sq z u hu.symm
   have hw : w ∈ supportOfSheaf B S hS (yoneda.obj W) ((SheafOfModules.toSheaf _).obj

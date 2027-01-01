@@ -112,7 +112,7 @@ theorem flatPullbackChow_surjective_of_isAffineSpaceBundle_of_isIntegral (C : Ch
   have hVne : ((V : Set Y)).Nonempty := ⟨genericPoint Y, hgen⟩
   -- the reduced induced structure on its complement
   set Z : Y.IdealSheafData :=
-    Scheme.IdealSheafData.vanishingIdeal ⟨((V : Set Y))ᶜ, V.2.isClosed_compl⟩ with hZdef
+    Scheme.IdealSheafData.vanishingIdeal ⟨((V : Set Y))ᶜ, V.is_open'.isClosed_compl⟩ with hZdef
   have hcomplement : Set.range Z.subschemeι.base = (Set.range V.ι.base)ᶜ := by
     rw [Scheme.IdealSheafData.range_subschemeι, hZdef,
       Scheme.IdealSheafData.coe_support_vanishingIdeal, Scheme.Opens.range_ι]

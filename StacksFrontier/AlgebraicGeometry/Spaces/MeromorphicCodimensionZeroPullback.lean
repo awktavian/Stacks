@@ -48,35 +48,35 @@ namespace AlgebraicGeometry.Space
 namespace CodimensionZeroPresentation
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
-    (P : CodimensionZeroPresentation B S hS X.1) {x : points B S hS X.1}
+    (P : CodimensionZeroPresentation B S hS X.obj) {x : points B S hS X.obj}
     (hx : localRingDimension B S hS x = 0)
 
 /-- **The diagram of étale charts `(U ×_X Spec(𝒪_{X, η}), U)` over `j_η`.** Its commuting square
 is the cartesian square defining the base-changed chart. -/
-noncomputable def genericPointChartDiagram (U : SmallEtale B S hS X.1) :
-    ChartDiagram B S hS (P.specStalkSpace hx).1 X.1 (P.genericMorphism hx X.2).hom where
+noncomputable def genericPointChartDiagram (U : SmallEtale B S hS X.obj) :
+    ChartDiagram B S hS (P.specStalkSpace hx).obj X.obj (P.genericMorphism hx X.property).hom where
   U := P.genericPointChart hx U
   V := U
   g := P.genericPointProjection hx U
-  comm := ((P.representable_genericMorphism hx).isPullback U.1.hom).w
+  comm := ((P.representable_genericMorphism hx).isPullback U.obj.hom).w
 
 /-- **The inverse image `j_η^*F`** of an `𝒪_X`-module at a point of codimension `0`. -/
-noncomputable def genericPointPullback (F : Modules.{u, u} B S hS X.1 X.2) :
-    Modules.{u, u} B S hS (P.specStalkSpace hx).1 (P.specStalkSpace hx).2 :=
-  (modulePullback B S hS (P.genericMorphism hx X.2)).obj F
+noncomputable def genericPointPullback (F : Modules.{u, u} B S hS X.obj X.property) :
+    Modules.{u, u} B S hS (P.specStalkSpace hx).obj (P.specStalkSpace hx).property :=
+  (modulePullback B S hS (P.genericMorphism hx X.property)).obj F
 
 /-- **The contribution `j_{η, *}j_η^*F` of a codimension-zero point to the meromorphic sections
 of `F`**, as an `𝒪_X`-module: the direct image along small-chart base change of the inverse
 image of `F`. -/
-noncomputable def genericPointSectionModule (F : Modules.{u, u} B S hS X.1 X.2) :
-    Modules.{u, u} B S hS X.1 X.2 :=
-  (smallBaseChangeModulePushforward B S hS (P.genericMorphism hx X.2)
+noncomputable def genericPointSectionModule (F : Modules.{u, u} B S hS X.obj X.property) :
+    Modules.{u, u} B S hS X.obj X.property :=
+  (smallBaseChangeModulePushforward B S hS (P.genericMorphism hx X.property)
     (P.representable_genericMorphism hx)).obj (P.genericPointPullback hx F)
 
 /-- **The sections of `j_{η, *}j_η^*F` over an étale chart `U` of `X` are the sections of `j_η^*F`
 over the base-changed chart `U ×_X Spec(𝒪_{X, η})`**, as types. -/
-theorem genericPointSectionModule_obj (F : Modules.{u, u} B S hS X.1 X.2)
-    (U : SmallEtale B S hS X.1) :
+theorem genericPointSectionModule_obj (F : Modules.{u, u} B S hS X.obj X.property)
+    (U : SmallEtale B S hS X.obj) :
     ((P.genericPointSectionModule hx F).val.obj (op U) : Type u) =
       ((P.genericPointPullback hx F).val.obj (op (P.genericPointChart hx U)) : Type u) :=
   rfl

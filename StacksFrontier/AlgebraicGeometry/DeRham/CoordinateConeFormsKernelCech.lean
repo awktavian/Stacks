@@ -122,39 +122,39 @@ abbrev coverOrder : ULift.{u} (Fin n) ≃o Fin n := ULift.orderIso
 
 /-- The first index of an ordered index `i` lies in its support. -/
 theorem mem_supp {p : ℕ} (i : OrdIndex (I := ULift.{u} (Fin n)) p) :
-    coverOrder (i.1 0) ∈ supp coverOrder i.1 :=
+    coverOrder (i.val 0) ∈ supp coverOrder i.val :=
   Finset.mem_image_of_mem _ (Finset.mem_univ 0)
 
 /-- The product of the variables `yₖ` over the support of an ordered index `i` is the product of
 the variables `y_{i k}`. -/
 theorem prod_supp {p : ℕ} (i : OrdIndex (I := ULift.{u} (Fin n)) p) :
-    (∏ k ∈ supp coverOrder i.1, yVar R m n k) =
-      ∏ k, (MvPolynomial.X (Sum.inr (i.1 k).down) : MvPolynomial (Fin m ⊕ Fin n) R) := by
-  rw [supp, Finset.prod_image (f := yVar R m n) (g := ⇑coverOrder ∘ i.1)
-    fun x _ y _ h => i.2.injective (coverOrder.injective h)]
+    (∏ k ∈ supp coverOrder i.val, yVar R m n k) =
+      ∏ k, (MvPolynomial.X (Sum.inr (i.val k).down) : MvPolynomial (Fin m ⊕ Fin n) R) := by
+  rw [supp, Finset.prod_image (f := yVar R m n) (g := ⇑coverOrder ∘ i.val)
+    fun x _ y _ h => i.property.injective (coverOrder.injective h)]
   rfl
 
 /-- **The chart of the cone over an intersection of the standard cover is the whole preimage of the
 intersection.** -/
 theorem chartOpen_eq_preimage_inter {p : ℕ} (i : OrdIndex (I := ULift.{u} (Fin n)) p) :
-    chartOpen (yGrading R m n) (∏ k ∈ supp coverOrder i.1, yVar R m n k) =
-      coneProjection R m n ⁻¹ᵁ inter (bundleCover R m n) i.1 := by
+    chartOpen (yGrading R m n) (∏ k ∈ supp coverOrder i.val, yVar R m n k) =
+      coneProjection R m n ⁻¹ᵁ inter (bundleCover R m n) i.val := by
   rw [prod_supp]
   refine (Stacks.AlgebraicGeometry.ProjAndSpecTruncation.pi_preimage_basicOpen
-    (𝒜 := yGrading R m n) _ (p + 1) (prod_mem_yGrading R m n i.1) (Nat.succ_pos p)).symm.trans ?_
-  exact congrArg (coneProjection R m n ⁻¹ᵁ ·) (iInf_bundleCover R m n i.1).symm
+    (𝒜 := yGrading R m n) _ (p + 1) (prod_mem_yGrading R m n i.val) (Nat.succ_pos p)).symm.trans ?_
+  exact congrArg (coneProjection R m n ⁻¹ᵁ ·) (iInf_bundleCover R m n i.val).symm
 
 /-- The chart of `∏_{k ∈ supp i} yₖ` is contained in the chart of the product over the support
 of the index obtained from `i` by omitting its `j`-th entry. -/
 theorem chartOpen_le_omit {p : ℕ} (i : OrdIndex (I := ULift.{u} (Fin n)) (p + 1))
     (j : Fin (p + 2)) :
-    chartOpen (yGrading R m n) (∏ k ∈ supp coverOrder i.1, yVar R m n k) ≤
+    chartOpen (yGrading R m n) (∏ k ∈ supp coverOrder i.val, yVar R m n k) ≤
       chartOpen (yGrading R m n)
-        (∏ k ∈ supp coverOrder (⟨i.1 ∘ j.succAbove, strictMono_omit i.2 j⟩ :
-          OrdIndex (I := ULift.{u} (Fin n)) p).1, yVar R m n k) := by
+        (∏ k ∈ supp coverOrder (⟨i.val ∘ j.succAbove, strictMono_omit i.property j⟩ :
+          OrdIndex (I := ULift.{u} (Fin n)) p).val, yVar R m n k) := by
   rw [chartOpen_eq_preimage_inter, chartOpen_eq_preimage_inter]
   exact leOfHom ((TopologicalSpace.Opens.map (coneProjection R m n).base).map
-    (homOfLE (inter_le_omit (bundleCover R m n) i.1 j)))
+    (homOfLE (inter_le_omit (bundleCover R m n) i.val j)))
 
 /-- **The coordinates of the ordered Čech cochains of `K`**: a section of `K` over
 `⋂_k D₊(y_{i k})` goes to the localized form of `Ω^a_{A/R}` it restricts to on the punctured
@@ -169,14 +169,14 @@ local notation "cechCoord[" R ", " m ", " n ", " a ", " i ", " hj ", " hV "]" =>
 section Coord
 
 variable {p : ℕ} (i : OrdIndex (I := ULift.{u} (Fin n)) p) {j : Fin n}
-  (hj : j ∈ supp coverOrder i.1)
-  (hV : chartOpen (yGrading R m n) (∏ k ∈ supp coverOrder i.1, yVar R m n k) =
-      coneProjection R m n ⁻¹ᵁ inter (bundleCover R m n) i.1)
+  (hj : j ∈ supp coverOrder i.val)
+  (hV : chartOpen (yGrading R m n) (∏ k ∈ supp coverOrder i.val, yVar R m n k) =
+      coneProjection R m n ⁻¹ᵁ inter (bundleCover R m n) i.val)
 
 /-- The coordinates `cechCoord` of the ordered Čech cochains of `K` are injective. -/
 theorem cechCoord_injective : Function.Injective cechCoord[R, m, n, a, i, hj, hV] :=
   Stacks.ConeKernelSections.comp_restrictedKernelHom_injective (coneProjection R m n)
-    (coneFormsRestriction R m n (a : ℤ)) (inter (bundleCover R m n) i.1) hV (formChartHom a hj)
+    (coneFormsRestriction R m n (a : ℤ)) (inter (bundleCover R m n) i.val) hV (formChartHom a hj)
     (formChart_injective a hj)
 
 /-- The coordinates `cechCoord` of a section of `K` lie in the positive-weight part. -/
@@ -184,18 +184,18 @@ theorem cechCoord_mem (x : ToType ((Stacks.Cohomology.CechSheaf.abSections
       (kernel ((Scheme.Modules.pushforward (coneProjection R m n)).map
         (coneFormsRestriction R m n (a : ℤ)))) :
       TopCat.Presheaf AddCommGrpCat (TopCat.of (coneBundle R m n))).obj
-        (op (inter (bundleCover R m n) i.1)))) :
-    cechCoord[R, m, n, a, i, hj, hV] x ∈ posPart R m n a (supp coverOrder i.1) :=
+        (op (inter (bundleCover R m n) i.val)))) :
+    cechCoord[R, m, n, a, i, hj, hV] x ∈ posPart R m n a (supp coverOrder i.val) :=
   formChart_kernel_mem a hj _ _ _
 
 /-- Every element of the positive-weight part is the coordinate `cechCoord` of a section of `K`. -/
-theorem cechCoord_surj (z : Cech.cechMod (yVar R m n) (Forms R m n a) (supp coverOrder i.1))
-    (hz : z ∈ posPart R m n a (supp coverOrder i.1)) :
+theorem cechCoord_surj (z : Cech.cechMod (yVar R m n) (Forms R m n a) (supp coverOrder i.val))
+    (hz : z ∈ posPart R m n a (supp coverOrder i.val)) :
     ∃ x : ToType ((Stacks.Cohomology.CechSheaf.abSections
       (kernel ((Scheme.Modules.pushforward (coneProjection R m n)).map
         (coneFormsRestriction R m n (a : ℤ)))) :
       TopCat.Presheaf AddCommGrpCat (TopCat.of (coneBundle R m n))).obj
-        (op (inter (bundleCover R m n) i.1))),
+        (op (inter (bundleCover R m n) i.val))),
       cechCoord[R, m, n, a, i, hj, hV] x = z := by
   have e := exists_formChart_kernel_eq a hj _ (eqToHom hV) hV z hz
   exact ⟨e.choose, e.choose_spec⟩
@@ -206,33 +206,33 @@ end Coord
 section along the omission of the `j`-th index is the image under `Cech.cechι` of its
 coordinate. -/
 theorem cechCoord_restr {p : ℕ} (i : OrdIndex (I := ULift.{u} (Fin n)) (p + 1)) (j : Fin (p + 2))
-    {j₁ j₂ : Fin n} (hj₁ : j₁ ∈ supp coverOrder i.1)
-    (hj₂ : j₂ ∈ supp coverOrder (⟨i.1 ∘ j.succAbove, strictMono_omit i.2 j⟩ :
-      OrdIndex (I := ULift.{u} (Fin n)) p).1)
+    {j₁ j₂ : Fin n} (hj₁ : j₁ ∈ supp coverOrder i.val)
+    (hj₂ : j₂ ∈ supp coverOrder (⟨i.val ∘ j.succAbove, strictMono_omit i.property j⟩ :
+      OrdIndex (I := ULift.{u} (Fin n)) p).val)
     (x : ToType ((Stacks.Cohomology.CechSheaf.abSections
       (kernel ((Scheme.Modules.pushforward (coneProjection R m n)).map
         (coneFormsRestriction R m n (a : ℤ)))) :
       TopCat.Presheaf AddCommGrpCat (TopCat.of (coneBundle R m n))).obj
-        (op (inter (bundleCover R m n) (i.1 ∘ j.succAbove))))) :
+        (op (inter (bundleCover R m n) (i.val ∘ j.succAbove))))) :
     cechCoord[R, m, n, a, i, hj₁, chartOpen_eq_preimage_inter i]
       (CechCochains.restr (Stacks.Cohomology.CechSheaf.abSections
         (kernel ((Scheme.Modules.pushforward (coneProjection R m n)).map
           (coneFormsRestriction R m n (a : ℤ)))) :
         TopCat.Presheaf AddCommGrpCat (TopCat.of (coneBundle R m n)))
-          (inter_le_omit (bundleCover R m n) i.1 j) x) =
-      Cech.cechι (yVar R m n) (Forms R m n a) (supp_omit_subset coverOrder i.1 j)
-        (cechCoord[R, m, n, a, (⟨i.1 ∘ j.succAbove, strictMono_omit i.2 j⟩ :
+          (inter_le_omit (bundleCover R m n) i.val j) x) =
+      Cech.cechι (yVar R m n) (Forms R m n a) (supp_omit_subset coverOrder i.val j)
+        (cechCoord[R, m, n, a, (⟨i.val ∘ j.succAbove, strictMono_omit i.property j⟩ :
           OrdIndex (I := ULift.{u} (Fin n)) p), hj₂,
-          chartOpen_eq_preimage_inter (⟨i.1 ∘ j.succAbove, strictMono_omit i.2 j⟩ :
+          chartOpen_eq_preimage_inter (⟨i.val ∘ j.succAbove, strictMono_omit i.property j⟩ :
             OrdIndex (I := ULift.{u} (Fin n)) p)] x) :=
   (congrArg (formChart a hj₁)
     (Stacks.ConeKernelSections.comp_restrictedKernelHom_restr (coneProjection R m n)
-      (coneFormsRestriction R m n (a : ℤ)) (inter_le_omit (bundleCover R m n) i.1 j)
-      (chartOpen_eq_preimage_inter (⟨i.1 ∘ j.succAbove, strictMono_omit i.2 j⟩ :
+      (coneFormsRestriction R m n (a : ℤ)) (inter_le_omit (bundleCover R m n) i.val j)
+      (chartOpen_eq_preimage_inter (⟨i.val ∘ j.succAbove, strictMono_omit i.property j⟩ :
         OrdIndex (I := ULift.{u} (Fin n)) p)) (chartOpen_eq_preimage_inter i)
       (chartOpen_le_omit i j)
       x)).trans
-    (formChart_restrict a (supp_omit_subset coverOrder i.1 j) hj₂ hj₁ (chartOpen_le_omit i j) _)
+    (formChart_restrict a (supp_omit_subset coverOrder i.val j) hj₂ hj₁ (chartOpen_le_omit i j) _)
 
 
 /-- **`K` is quasi-coherent**: the cone projection and the zero section are affine. -/
@@ -263,7 +263,7 @@ theorem isZero_rightDerived_coneFormsKernel (p : ℕ) (hp : 1 ≤ p) :
     (Ψ := fun p i => cechCoord[R, m, n, a, i, mem_supp i, chartOpen_eq_preimage_inter i])
     (fun s => posPart R m n a s)
     (fun p i j x => cechCoord_restr a i j (mem_supp i)
-      (mem_supp (⟨i.1 ∘ j.succAbove, strictMono_omit i.2 j⟩ :
+      (mem_supp (⟨i.val ∘ j.succAbove, strictMono_omit i.property j⟩ :
         OrdIndex (I := ULift.{u} (Fin n)) p)) x)
     (fun p i => cechCoord_injective a i (mem_supp i) _)
     (fun p i x => cechCoord_mem a i (mem_supp i) _ x)
@@ -315,7 +315,7 @@ theorem epi_pushforward_coneProjection_coneFormsRestriction :
   obtain ⟨i, hi⟩ := TopologicalSpace.Opens.mem_iSup.1 hxf'
   have hh : GradedRing.proj (yGrading R m n) i f₀ ∈ yGrading R m n i := by
     rw [GradedRing.proj_apply]
-    exact (DirectSum.decompose (yGrading R m n) f₀ i).2
+    exact (DirectSum.decompose (yGrading R m n) f₀ i).property
   have hproj : Proj.basicOpen (yGrading R m n) (GradedRing.proj (yGrading R m n) i f₀) ≤
       Proj.basicOpen (yGrading R m n) f₀ := by
     rw [Proj.basicOpen_eq_iSup_proj (yGrading R m n) f₀]
@@ -358,7 +358,7 @@ the zero section. -/
 @[stacks 0FUR "clause (3): Rb_*Ω^a_{L/S} ⟶ i_*Rp_*Ω^a_{P/S} is an isomorphism on cohomology \
 sheaves in every degree q ≥ 1, every a ≥ 0, every n ≥ 1, for the blowup L of X = Spec(A) along \
 Z = Spec(A₀) as in Section 50.16"]
-theorem isIso_homology_coneFormsDerivedComparison (hn : 1 ≤ n) (a q : ℕ) (hq : 1 ≤ q) :
+theorem isIso_homology_coneFormsDerivedComparison (a q : ℕ) (hq : 1 ≤ q) :
     IsIso ((DerivedCategory.homologyFunctor _ (q : ℤ)).map
       (coneFormsDerivedComparison R m n (a : ℤ))) :=
   have := epi_pushforward_coneProjection_coneFormsRestriction (R := R) (m := m) (n := n) a

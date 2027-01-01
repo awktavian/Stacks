@@ -109,7 +109,7 @@ variable (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (s : Geomet
 /-- The diagram of étale neighborhoods of a geometric point, sending a neighborhood to its
 underlying scheme. -/
 abbrev etaleNeighborhoodDiagram : (geometricPointFiber B S hS s).Elements ⥤ Scheme.{u} :=
-  CategoryOfElements.π (geometricPointFiber B S hS s) ⋙ SmallEtale.toScheme B S hS
+  Functor.Elements.π (geometricPointFiber B S hS s) ⋙ SmallEtale.toScheme B S hS
 
 /-- The diagram of rings of global functions on the étale neighborhoods of a geometric point.
 Its colimit is the étale local ring. -/
@@ -122,7 +122,8 @@ abbrev etaleNeighborhoodSections :
 /-- The base, with its identity structure morphism and the geometric point itself as the chosen
 lift, as an étale neighborhood of that point. -/
 def geometricPointBaseNeighborhood : (geometricPointFiber B S hS s).Elements :=
-  ⟨⟨Over.mk (𝟙 (B.obj S hS)), (inferInstance : Etale (𝟙 S))⟩, ⟨s.hom, by simp⟩⟩
+  Functor.elementsMk (geometricPointFiber B S hS s)
+    ⟨Over.mk (𝟙 (B.obj S hS)), (inferInstance : Etale (𝟙 S))⟩ ⟨s.hom, by simp⟩
 
 /-- The underlying scheme of the base neighborhood is the base. -/
 theorem etaleNeighborhoodDiagram_obj_geometricPointBaseNeighborhood :
@@ -134,11 +135,11 @@ neighborhoods to it is the structure morphism. -/
 def isTerminal_geometricPointBaseNeighborhood :
     IsTerminal (geometricPointBaseNeighborhood B S hS s) := by
   refine IsTerminal.ofUniqueHom (fun U => ⟨ObjectProperty.homMk
-    (Over.homMk U.1.obj.hom (Category.comp_id _)), Subtype.ext U.2.2⟩) (fun U f => ?_)
-  apply Subtype.ext
+    (Over.homMk U.obj.obj.hom (Category.comp_id _)), Subtype.ext U.val.property⟩) (fun U f => ?_)
+  apply Functor.Elements.hom_ext
   apply ObjectProperty.hom_ext
   apply Over.OverMorphism.ext
-  exact Over.w ((SmallEtale.inclusion B S hS).map f.1)
+  exact Over.w ((SmallEtale.inclusion B S hS).map f.hom)
 
 /-! ### A small cofinal family of affine neighborhoods -/
 
@@ -147,24 +148,25 @@ open of the neighborhood through which the point factors, and restrict the struc
 to it. -/
 theorem exists_affine_etaleNeighborhood (U : (geometricPointFiber B S hS s).Elements) :
     ∃ V : (geometricPointFiber B S hS s).Elements,
-      IsAffine ((SmallEtale.toScheme B S hS).obj V.1) ∧ Nonempty (V ⟶ U) := by
+      IsAffine ((SmallEtale.toScheme B S hS).obj V.obj) ∧ Nonempty (V ⟶ U) := by
   obtain ⟨R, j, hj, y, hy⟩ : ∃ (R : CommRingCat.{u})
-      (j : Spec R ⟶ (SmallEtale.toScheme B S hS).obj U.1)
-      (_ : IsOpenImmersion j) (y : s.source ⟶ Spec R), y ≫ j = U.2.1 := by
+      (j : Spec R ⟶ (SmallEtale.toScheme B S hS).obj U.obj)
+      (_ : IsOpenImmersion j) (y : s.source ⟶ Spec R), y ≫ j = U.val.val := by
     obtain ⟨R, j, _, hj, _⟩ := Scheme.exists_affine_mem_range_and_range_subset
-      (x := U.2.1.base (default : s.source)) (U := ⊤) (by simp)
-    refine ⟨R, j, inferInstance, _, IsOpenImmersion.lift_fac j U.2.1 ?_⟩
+      (x := U.val.val.base (default : s.source)) (U := ⊤) (by simp)
+    refine ⟨R, j, inferInstance, _, IsOpenImmersion.lift_fac j U.val.val ?_⟩
     rintro _ ⟨a, rfl⟩
     rwa [Subsingleton.elim a default]
   have hR : B.Contains (Spec R) :=
-    (Scheme.size_le_of_locallyOfFiniteType (j ≫ B.inclusion.map U.1.obj.hom)).trans_lt hS
+    (Scheme.size_le_of_locallyOfFiniteType (j ≫ B.inclusion.map U.obj.obj.hom)).trans_lt hS
   let V : SmallEtale B S hS :=
-    ⟨Over.mk (ObjectProperty.homMk (j ≫ B.inclusion.map U.1.obj.hom) :
-      B.obj (Spec R) hR ⟶ B.obj S hS), (inferInstance : Etale (j ≫ B.inclusion.map U.1.obj.hom))⟩
-  have hyS : y ≫ j ≫ B.inclusion.map U.1.obj.hom = s.hom := by
+    ⟨Over.mk (ObjectProperty.homMk (j ≫ B.inclusion.map U.obj.obj.hom) :
+      B.obj (Spec R) hR ⟶ B.obj S hS), (inferInstance : Etale (j ≫ B.inclusion.map U.obj.obj.hom))⟩
+  have hyS : y ≫ j ≫ B.inclusion.map U.obj.obj.hom = s.hom := by
     rw [← Category.assoc, hy]
-    exact U.2.2
-  refine ⟨⟨V, ⟨y, hyS⟩⟩, (inferInstance : IsAffine (Spec R)), ⟨⟨ObjectProperty.homMk
+    exact U.val.property
+  refine ⟨Functor.elementsMk (geometricPointFiber B S hS s) V ⟨y, hyS⟩,
+    (inferInstance : IsAffine (Spec R)), ⟨⟨ObjectProperty.homMk
     (Over.homMk (ObjectProperty.homMk j) ?_), Subtype.ext hy⟩⟩⟩
   apply ObjectProperty.hom_ext
   rfl
@@ -180,14 +182,14 @@ theorem exists_smallAffineEtaleNeighborhoodIndex :
   obtain ⟨T, hT, hTw⟩ := InitiallySmall.exists_small_weakly_initial_set.{u}
     (geometricPointFiber B S hS s).Elements
   have : Small.{u} T := hT
-  choose V hVa hVm using fun t : T => exists_affine_etaleNeighborhood B S hS s t.1
+  choose V hVa hVm using fun t : T => exists_affine_etaleNeighborhood B S hS s t.val
   let s₀ : Set (geometricPointFiber B S hS s).Elements := Set.range V
-  have haff : ∀ W ∈ s₀, IsAffine ((SmallEtale.toScheme B S hS).obj W.1) :=
+  have haff : ∀ W ∈ s₀, IsAffine ((SmallEtale.toScheme B S hS).obj W.obj) :=
     Set.forall_mem_range.2 hVa
   let e := equivSmallModel.{u} (ObjectProperty.FullSubcategory (· ∈ s₀))
   refine ⟨SmallModel.{u} (ObjectProperty.FullSubcategory (· ∈ s₀)), inferInstance,
     e.inverse ⋙ ObjectProperty.ι (· ∈ s₀), inferInstance, inferInstance, fun U => ?_,
-    fun a => haff _ (e.inverse.obj a).2⟩
+    fun a => haff _ (e.inverse.obj a).property⟩
   obtain ⟨t, ht, ⟨f⟩⟩ := hTw U
   exact ⟨e.functor.obj ⟨V ⟨t, ht⟩, Set.mem_range_self _⟩,
     ⟨(ObjectProperty.ι (· ∈ s₀)).map (e.unitIso.app _).inv ≫ (hVm ⟨t, ht⟩).some ≫ f⟩⟩
@@ -444,7 +446,7 @@ def strictHenselizationConeToBase : strictHenselization B S hS s ⟶ S :=
 
 /-- Every leg of the strict henselization cone lies over the base. -/
 theorem strictHenselizationCone_π_comp_hom (U : (geometricPointFiber B S hS s).Elements) :
-    (strictHenselizationCone B S hS s).π.app U ≫ B.inclusion.map U.1.obj.hom =
+    (strictHenselizationCone B S hS s).π.app U ≫ B.inclusion.map U.obj.obj.hom =
       strictHenselizationConeToBase B S hS s :=
   (strictHenselizationCone B S hS s).w
     ((isTerminal_geometricPointBaseNeighborhood B S hS s).from U)

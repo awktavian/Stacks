@@ -54,8 +54,8 @@ public theorem exists_weight_le_of_isRoot_coinvariantsFrobenius (p n : ℕ) [Fac
   classical
   obtain ⟨y0, -, hy0⟩ := (isClosed_univ (X := X)).exists_closed_singleton Set.univ_nonempty
   set y : closedPoints X := ⟨y0, hy0⟩
-  have hd : 0 < residueDegree f y.1 := residueDegree_pos f y.1 y.2
-  have := finite_residueField f y.1 y.2
+  have hd : 0 < residueDegree f y.val := residueDegree_pos f y.val y.property
+  have := finite_residueField f y.val y.property
   have hmem := AlgebraicGeometry.inv_pow_mul_geometricFrobeniusFamily_mem_ker p n hcard f x y φ hφ
   have hroot := isRoot_charpoly_pow_of_isRoot_coinvariantsFrobenius _ ι ρ φ hmem hz
   obtain ⟨w', hw', hn⟩ := hmix y _ hroot
@@ -76,27 +76,27 @@ variable (B : BigEtaleSite.{u}) (U : B.Scheme) (ℓ : ℕ)
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.1 S.property)
-      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B U.1 U.property)
+  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B U.obj U.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [IsNoetherian U.1] [Fact ℓ.Prime] [ConnectedSpace U.1] [CompactSpace U.1]
-  {k : Type u} [Field k] [Fintype k] (f : U.1 ⟶ Spec (.of k))
+  [IsNoetherian U.obj] [Fact ℓ.Prime] [ConnectedSpace U.obj] [CompactSpace U.obj]
+  {k : Type u} [Field k] [Fintype k] (f : U.obj ⟶ Spec (.of k))
   [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
   (j : CompactificationOf (Over.mk f)) (kbar : Type u) [Field kbar] [Algebra k kbar]
 
-omit [CompactSpace U.1] in
+omit [CompactSpace U.obj] [QuasiCompact f] [IsSeparated f] in
 /-- **The weights of `H²_c` of `ℱ_ρ` on a curve are `≤ w + 2`** for `ρ` pointwise `ι`-mixed of
 weights `≤ w`, given the identification of `H²_c(U_k̄, ℱ_ρ ⊗ ℚ_ℓ)` with the geometric coinvariants
 of `ρ` under which `π_U^*` is `q` times a geometric Frobenius lift `φ` (Weil II 3.2.3). -/
 public theorem exists_weight_le_two_of_isRoot_rationalGeometricCompactlySupportedFrobenius
-    (p n : ℕ) [Fact p.Prime] [CharP k p] (hcard : Fintype.card k = p ^ n) (x : GeometricPoint U.1)
-    {r : ℕ} (ρ : EtaleFundamentalGroup U.1 x →* GL (Fin r) ℚ_[ℓ]) (hρ : Continuous ρ)
+    (p n : ℕ) [Fact p.Prime] [CharP k p] (hcard : Fintype.card k = p ^ n) (x : GeometricPoint U.obj)
+    {r : ℕ} (ρ : EtaleFundamentalGroup U.obj x →* GL (Fin r) ℚ_[ℓ]) (hρ : Continuous ρ)
     (ι : ℚ_[ℓ] →+* ℂ) {w : ℤ} (hmix : IsPointwiseMixedOfWeightLE f x (p ^ n) ι w ρ)
-    (φ : EtaleFundamentalGroup U.1 x)
+    (φ : EtaleFundamentalGroup U.obj x)
     (hφ : etaleFundamentalGroupMap f x φ = (finiteFieldFrobenius p n hcard (x.map f))⁻¹)
     [FiniteDimensional ℚ_[ℓ] (LAdicSheaf.rationalGeometricCompactlySupportedCohomology B U ℓ f j
       kbar (LAdicSheaf.representationSheaf B U x ρ hρ) 2)]

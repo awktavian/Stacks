@@ -54,30 +54,30 @@ variable [IsFinite f] [Flat f] [LocallyOfFinitePresentation f]
 
 omit [Flat f] [LocallyOfFinitePresentation f] in
 /-- **The local trace maps commute with restriction** between framed affine opens `V ≤ U`. -/
-theorem localTrace_restrict (U V : X.affineOpens) (h : V.1 ≤ U.1) (hU : IsFramedOpen f U.1)
-    (hV : IsFramedOpen f V.1) (p : ℕ)
-    (η : ⋀[Γ(Y, f ⁻¹ᵁ U.1)]^p Ω[Γ(Y, f ⁻¹ᵁ U.1)⁄ℤ]) :
+theorem localTrace_restrict (U V : X.affineOpens) (h : V.val ≤ U.val) (hU : IsFramedOpen f U.val)
+    (hV : IsFramedOpen f V.val) (p : ℕ)
+    (η : ⋀[Γ(Y, f ⁻¹ᵁ U.val)]^p Ω[Γ(Y, f ⁻¹ᵁ U.val)⁄ℤ]) :
     letI := X.restrictAlgebra h
     letI := Y.restrictAlgebra (f.preimage_mono h)
-    localTrace f V.1 p (formsMap Γ(Y, f ⁻¹ᵁ U.1) Γ(Y, f ⁻¹ᵁ V.1) p η) =
-      formsMap Γ(X, U.1) Γ(X, V.1) p (localTrace f U.1 p η) := by
-  let : Algebra Γ(X, U.1) Γ(Y, f ⁻¹ᵁ U.1) := (f.app U.1).hom.toAlgebra
-  let : Algebra Γ(X, V.1) Γ(Y, f ⁻¹ᵁ V.1) := (f.app V.1).hom.toAlgebra
-  let : Algebra Γ(X, U.1) Γ(X, V.1) := X.restrictAlgebra h
-  let : Algebra Γ(Y, f ⁻¹ᵁ U.1) Γ(Y, f ⁻¹ᵁ V.1) := Y.restrictAlgebra (f.preimage_mono h)
-  let : Algebra Γ(X, U.1) Γ(Y, f ⁻¹ᵁ V.1) :=
-    (f.app U.1 ≫ Y.presheaf.map (homOfLE (f.preimage_mono h)).op).hom.toAlgebra
+    localTrace f V.val p (formsMap Γ(Y, f ⁻¹ᵁ U.val) Γ(Y, f ⁻¹ᵁ V.val) p η) =
+      formsMap Γ(X, U.val) Γ(X, V.val) p (localTrace f U.val p η) := by
+  let : Algebra Γ(X, U.val) Γ(Y, f ⁻¹ᵁ U.val) := (f.app U.val).hom.toAlgebra
+  let : Algebra Γ(X, V.val) Γ(Y, f ⁻¹ᵁ V.val) := (f.app V.val).hom.toAlgebra
+  let : Algebra Γ(X, U.val) Γ(X, V.val) := X.restrictAlgebra h
+  let : Algebra Γ(Y, f ⁻¹ᵁ U.val) Γ(Y, f ⁻¹ᵁ V.val) := Y.restrictAlgebra (f.preimage_mono h)
+  let : Algebra Γ(X, U.val) Γ(Y, f ⁻¹ᵁ V.val) :=
+    (f.app U.val ≫ Y.presheaf.map (homOfLE (f.preimage_mono h)).op).hom.toAlgebra
   have hsq := f.isPushout_app_restrict U V h
-  have : IsScalarTower Γ(X, U.1) Γ(X, V.1) Γ(Y, f ⁻¹ᵁ V.1) :=
+  have : IsScalarTower Γ(X, U.val) Γ(X, V.val) Γ(Y, f ⁻¹ᵁ V.val) :=
     IsScalarTower.of_algebraMap_eq fun x => by
-      change (f.app U.1 ≫ Y.presheaf.map (homOfLE (f.preimage_mono h)).op).hom x =
-        (X.presheaf.map (homOfLE h).op ≫ f.app V.1).hom x
+      change (f.app U.val ≫ Y.presheaf.map (homOfLE (f.preimage_mono h)).op).hom x =
+        (X.presheaf.map (homOfLE h).op ≫ f.app V.val).hom x
       rw [hsq.w]
-  have : IsScalarTower Γ(X, U.1) Γ(Y, f ⁻¹ᵁ U.1) Γ(Y, f ⁻¹ᵁ V.1) :=
+  have : IsScalarTower Γ(X, U.val) Γ(Y, f ⁻¹ᵁ U.val) Γ(Y, f ⁻¹ᵁ V.val) :=
     IsScalarTower.of_algebraMap_eq fun x => rfl
-  have : Algebra.IsPushout Γ(X, U.1) Γ(Y, f ⁻¹ᵁ U.1) Γ(X, V.1) Γ(Y, f ⁻¹ᵁ V.1) :=
+  have : Algebra.IsPushout Γ(X, U.val) Γ(Y, f ⁻¹ᵁ U.val) Γ(X, V.val) Γ(Y, f ⁻¹ᵁ V.val) :=
     (CommRingCat.isPushout_iff_isPushout.mp hsq.flip).symm
-  exact frameTrace_formsMap_of_isPushout Γ(X, V.1) Γ(Y, f ⁻¹ᵁ V.1)
+  exact frameTrace_formsMap_of_isPushout Γ(X, V.val) Γ(Y, f ⁻¹ᵁ V.val)
     (framed_or_subsingleton_of_isFramedOpen f hU) (framed_or_subsingleton_of_isFramedOpen f hV)
     p η
 

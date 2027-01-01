@@ -82,7 +82,7 @@ theorem exists_sectionsToCochain_eq_of_isSheaf (J : GrothendieckTopology C)
   obtain ⟨s, hs⟩ := (cechRestriction_bijective_of_isSheaf J F hF E hE).2
     ⟨cochainToFamily E F z, hm⟩
   refine ⟨s, ?_⟩
-  change familyToCochain E F (cechRestriction E F s).1 = z
+  change familyToCochain E F (cechRestriction E F s).val = z
   rw [hs, familyToCochain_cochainToFamily]
 
 /-- An element of a Čech cochain group given by a family of coordinates maps to the element with

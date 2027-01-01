@@ -138,13 +138,13 @@ definition: the isomorphism is a surjective homeomorphism, so it carries the ide
 set and its powers onto the powers. -/
 private theorem isIdealOfDefinition_map_of_iso {R S : TopCommRingCat.{u}} (e : R ≅ S)
     {I : Ideal R.α} (hI : TopologicalRing.IsIdealOfDefinition I) :
-    TopologicalRing.IsIdealOfDefinition (I.map e.hom.1) := by
+    TopologicalRing.IsIdealOfDefinition (I.map e.hom.val) := by
   let homeo := TopCat.homeoOfIso ((forget₂ TopCommRingCat TopCat).mapIso e)
-  have hsurj : Function.Surjective (e.hom.1 : R.α → S.α) := homeo.surjective
+  have hsurj : Function.Surjective (e.hom.val : R.α → S.α) := homeo.surjective
   refine ⟨?_, fun V hV => ?_⟩
   · rw [Ideal.map_eq_image_of_surjective _ hsurj]
     exact homeo.isOpenMap _ hI.1
-  · obtain ⟨n, hn⟩ := hI.2 _ (e.hom.2.tendsto' _ _ (map_zero e.hom.1) hV)
+  · obtain ⟨n, hn⟩ := hI.2 _ (e.hom.property.tendsto' _ _ (map_zero e.hom.val) hV)
     refine ⟨n, ?_⟩
     rw [← Ideal.map_pow, Ideal.map_eq_image_of_surjective _ hsurj]
     exact Set.image_subset_iff.mpr hn
@@ -161,7 +161,7 @@ theorem isPreAdmissible_of_isAffineFormalOpen {X : LTRS.{u}} {U : Opens X}
     spfGammaIso A.α hA ≪≫ PresheafedSpace.Γ.mapIso chart.op ≪≫
       X.presheaf.mapIso (eqToIso (congrArg op U.isOpenEmbedding_obj_top))
   obtain ⟨I, hI⟩ := hA.1
-  exact ⟨I.map sectionIso.hom.1, isIdealOfDefinition_map_of_iso sectionIso hI⟩
+  exact ⟨I.map sectionIso.hom.val, isIdealOfDefinition_map_of_iso sectionIso hI⟩
 
 end AlgebraicGeometry
 
@@ -232,9 +232,9 @@ topology induced by the projections. -/
 private theorem nhds_zero_eq_iInf_comap_of_isLimit {J : Type u} [Category.{u} J]
     {F : J ⥤ TopCommRingCat.{u}} {c : Cone F} (hc : IsLimit c) :
     nhds (0 : c.pt.α) =
-      ⨅ j, Filter.comap ((c.π.app j).1 : c.pt.α → (F.obj j).α) (nhds 0) := by
+      ⨅ j, Filter.comap ((c.π.app j).val : c.pt.α → (F.obj j).α) (nhds 0) := by
   have ht : (inferInstance : TopologicalSpace c.pt.α) =
-      ⨅ j, TopologicalSpace.induced ((c.π.app j).1 : c.pt.α → (F.obj j).α) inferInstance :=
+      ⨅ j, TopologicalSpace.induced ((c.π.app j).val : c.pt.α → (F.obj j).α) inferInstance :=
     TopCat.induced_of_isLimit ((forget₂ TopCommRingCat TopCat).mapCone c)
       (isLimitOfPreserves (forget₂ TopCommRingCat TopCat) hc)
   rw [congrArg (fun t : TopologicalSpace c.pt.α => @nhds _ t (0 : c.pt.α)) ht, nhds_iInf]
@@ -244,7 +244,7 @@ private theorem nhds_zero_eq_iInf_comap_of_isLimit {J : Type u} [Category.{u} J]
 intersections of the preimages of the neighbourhoods of zero in the sections over the members:
 the topology of the sections over the union is induced by the restrictions. -/
 private theorem nhds_zero_iSup_le {ι : Type u} (U : ι → Opens X) :
-    (⨅ i, Filter.comap ((X.presheaf.map (homOfLE (le_iSup U i)).op).1 :
+    (⨅ i, Filter.comap ((X.presheaf.map (homOfLE (le_iSup U i)).op).val :
         (X.presheaf.obj (op (iSup U))).α → (X.presheaf.obj (op (U i))).α) (nhds 0)) ≤
       nhds (0 : (X.presheaf.obj (op (iSup U))).α) := by
   obtain ⟨hc⟩ := X.IsSheaf.isSheafPairwiseIntersections U
@@ -257,19 +257,19 @@ private theorem nhds_zero_iSup_le {ι : Type u} (U : ι → Opens X) :
     | pair i i' =>
       have hfun : (fun x : (X.presheaf.obj (op (iSup U))).α =>
             (X.presheaf.map (homOfLE ((inf_le_left : U i ⊓ U i' ≤ U i).trans
-              (le_iSup U i))).op).1 x) =
-          (X.presheaf.map (homOfLE (inf_le_left : U i ⊓ U i' ≤ U i)).op).1 ∘
-            (X.presheaf.map (homOfLE (le_iSup U i)).op).1 := by
+              (le_iSup U i))).op).val x) =
+          (X.presheaf.map (homOfLE (inf_le_left : U i ⊓ U i' ≤ U i)).op).val ∘
+            (X.presheaf.map (homOfLE (le_iSup U i)).op).val := by
         funext x
-        show (X.presheaf.map _).1 x = ((X.presheaf.map _ ≫ X.presheaf.map _).1 x)
+        change (X.presheaf.map _).val x = ((X.presheaf.map _ ≫ X.presheaf.map _).val x)
         rw [← X.presheaf.map_comp]
         rfl
-      show (⨅ i, Filter.comap _ (nhds 0)) ≤
+      change (⨅ i, Filter.comap _ (nhds 0)) ≤
         Filter.comap (fun x => (X.presheaf.map (homOfLE ((inf_le_left : U i ⊓ U i' ≤ U i).trans
-          (le_iSup U i))).op).1 x) (nhds 0)
+          (le_iSup U i))).op).val x) (nhds 0)
       rw [hfun, ← Filter.comap_comap]
       refine (iInf_le _ i).trans (Filter.comap_mono (Filter.tendsto_iff_comap.mp ?_))
-      exact (X.presheaf.map (homOfLE (inf_le_left : U i ⊓ U i' ≤ U i)).op).2.tendsto'
+      exact (X.presheaf.map (homOfLE (inf_le_left : U i ⊓ U i' ≤ U i)).op).property.tendsto'
         0 0 (map_zero _)
 
 /-- The ideal of sections over a finite union of opens is an ideal of definition as soon as the
@@ -290,10 +290,10 @@ theorem isIdealOfDefinition_iSup (I : IdealSheaf X) {ι : Type u} [Finite ι]
     obtain ⟨m, hm⟩ := (Set.finite_range n).bddAbove
     exact ⟨m, fun i => hm (Set.mem_range_self i)⟩
   refine ⟨m, fun x hx => Set.mem_iInter.mpr fun i => hWt i ?_⟩
-  have hmaple : Ideal.map ((X.presheaf.map (homOfLE (le_iSup U i)).op).1)
+  have hmaple : Ideal.map ((X.presheaf.map (homOfLE (le_iSup U i)).op).val)
       (I.ideal (iSup U)) ≤ I.ideal (U i) :=
     Ideal.map_le_iff_le_comap.mpr fun s hs => I.map_mem (le_iSup U i) hs
-  have hpow : (X.presheaf.map (homOfLE (le_iSup U i)).op).1 x ∈ (I.ideal (U i)) ^ m :=
+  have hpow : (X.presheaf.map (homOfLE (le_iSup U i)).op).val x ∈ (I.ideal (U i)) ^ m :=
     pow_le_pow_left' hmaple m
       (by rw [← Ideal.map_pow]; exact Ideal.mem_map_of_mem _ hx)
   exact hn i (Ideal.pow_le_pow_right (hm i) hpow)
@@ -324,12 +324,9 @@ members contained in an open cover that open. Then an ideal sheaf is an ideal of
 ideals of definition.
 
 Checking the members of `𝒰` alone would not do, for the same reason as in the weak case
-(`IdealSheaf.isWeakIdealOfDefinitionOn_of_cover`). -/
-@[stacks 0AIW "it suffices to check the ideal-of-definition condition on an affine open \
-covering, CORRECTED: the condition is checked on the members of the class contained in a \
-covering member, not on the covering members themselves, which is false as the source states \
-it; the quasi-compactness `hcompact` and the refinement `hrefine` of the class of affine \
-formal opens are part of the statement"]
+(`IdealSheaf.isWeakIdealOfDefinitionOn_of_cover`). On a formal scheme à la EGA the hypotheses
+`hcompact` and `hrefine` hold, and the tagged form is
+`IdealSheaf.isIdealOfDefinitionOn_of_cover_of_isFormalScheme`. -/
 theorem isIdealOfDefinitionOn_of_cover (I : IdealSheaf X) (𝒜 : Opens X → Prop)
     (𝒰 : Set (Opens X)) (hcover : sSup 𝒰 = ⊤)
     (hcompact : ∀ U : Opens X, 𝒜 U → IsCompact (U : Set X))
@@ -348,11 +345,9 @@ end IdealSheaf
 
 /-- **Stacks 0AIW**, the locality of the fundamental-system condition: the neighbourhood-basis
 half is a condition on the individual opens of `𝒜`, so only the ideal-of-definition half has to
-be transported along the covering, by `IdealSheaf.isIdealOfDefinitionOn_of_cover`. -/
-@[stacks 0AIW "it suffices to check the fundamental-system condition on an affine open covering, \
-CORRECTED in the same way as the ideal-of-definition condition, and granting `hbasis`: the \
-neighbourhood-basis half is a condition on each individual affine formal open and there is \
-nothing about it to transport along a covering"]
+be transported along the covering, by `IdealSheaf.isIdealOfDefinitionOn_of_cover`. The tagged
+form on a formal scheme à la EGA, which checks both halves on the covering, is
+`isFundamentalSystemOfIdealsOfDefinitionOn_of_cover_of_isFormalScheme`. -/
 theorem isFundamentalSystemOfIdealsOfDefinitionOn_of_cover {X : LTRS.{u}}
     (𝒮 : Set (IdealSheaf X)) (𝒜 : Opens X → Prop)
     (𝒰 : Set (Opens X)) (hcover : sSup 𝒰 = ⊤)
@@ -400,12 +395,8 @@ admissibility of `𝒪_𝔛(𝔘)`. Let `𝒮` be a nonempty, sectionwise downwa
 system of *weak* ideals of definition over `𝒜`. Then there is a finite covering of `X` by members
 of `𝒜` and a member `I₀` of `𝒮` such that every member of `𝒮` below `I₀` has ideals of definition
 for its ideals of sections over the covering: an open ideal contained in an ideal of definition is
-an ideal of definition, and only the finitely many members of the covering have to be checked. -/
-@[stacks 0AIW "`ℐ_λ` is an ideal of definition for `λ` large, RESTRICTED to the finite affine \
-open covering that quasi-compactness produces, as in the source's own argument; the \
-sectionwise directedness `hdir` and nonemptiness `hne` of the system are the source's \
-directedness of the index set `Λ`, and `hadm` is the admissibility of the rings of sections \
-over the members of the class of affine formal opens"]
+an ideal of definition, and only the finitely many members of the covering have to be checked.
+The tagged form on a formal scheme à la EGA is `exists_isIdealOfDefinition_of_isFormalScheme`. -/
 theorem exists_isIdealOfDefinition_of_isFundamentalSystemOfWeakIdealsOfDefinitionOn
     {X : LTRS.{u}} [CompactSpace ↥X] (𝒮 : Set (IdealSheaf X)) (𝒜 : Opens X → Prop)
     (hne : 𝒮.Nonempty)
@@ -449,9 +440,11 @@ inputs of
 affine formal opens cover `X` because `X` is a formal scheme, and the ring of sections over one of
 them is pre-admissible by Stacks 0AHY. -/
 @[stacks 0AIW "`ℐ_λ` is an ideal of definition for `λ` large, on a quasi-compact formal scheme \
-à la EGA and RESTRICTED to the finite affine open covering that quasi-compactness produces, as \
-in the source's own argument; only the sectionwise directedness `hdir` and nonemptiness `hne` \
-of the system are carried, and they are the source's directedness of the index set `Λ`"]
+à la EGA, over the members of a finite affine open covering, which is what the source's argument \
+proves; `hdir` and `hne` are the source's directed index set `Λ`. Over every affine formal open \
+the step is false for arbitrary ideal sheaves (erratum in errata.md, \
+`not_forall_exists_isIdealOfDefinitionOn_of_isFundamentalSystemOfWeakIdealsOfDefinitionOn`) and \
+holds for systems cut out by their sections, `exists_forall_isIdealOfDefinitionOn_of_isCutOutOn`"]
 theorem exists_isIdealOfDefinition_of_isFormalScheme {X : LTRS.{u}} [CompactSpace ↥X]
     (hX : IsFormalScheme X) (𝒮 : Set (IdealSheaf X)) (hne : 𝒮.Nonempty)
     (hdir : ∀ I ∈ 𝒮, ∀ J ∈ 𝒮, ∃ K ∈ 𝒮, ∀ W : Opens X,
@@ -486,7 +479,7 @@ noncomputable def nilradicalIdealSheaf (Z : Scheme.{u}) [Subsingleton ↥Z] :
   map_mem := by
     intro U V hVU element hmem
     exact mem_nilradical.mpr
-      ((mem_nilradical.mp hmem).map ((schemeToLTRSObj Z).presheaf.map (homOfLE hVU).op).1)
+      ((mem_nilradical.mp hmem).map ((schemeToLTRSObj Z).presheaf.map (homOfLE hVU).op).val)
   mem_of_locally_mem := by
     intro U element hlocal
     by_cases hne : ∃ x, x ∈ U

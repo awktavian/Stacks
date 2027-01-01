@@ -84,7 +84,7 @@ theorem locallyOfFiniteType_of_isFiniteType_pushforwardAlgebra {W X : Scheme.{u}
     LocallyOfFiniteType g := by
   rw [HasRingHomProperty.iff_appLE (P := @LocallyOfFiniteType)]
   intro U V e
-  exact (finiteType_presheaf_map (U.2.preimage g) V.2 e).comp (h U.1 U.2)
+  exact (finiteType_presheaf_map (U.property.preimage g) V.property e).comp (h U.val U.property)
 
 /-- For an affine morphism `g` of schemes, the algebra sheaf `pushforwardAlgebra g` is of finite
 type if and only if `g` is locally of finite type. -/

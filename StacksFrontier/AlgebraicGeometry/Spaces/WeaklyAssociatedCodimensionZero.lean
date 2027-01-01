@@ -88,16 +88,16 @@ space there has Krull dimension zero, is weakly associated to that module. -/
 @[stacks 0CUL "the first assertion, that a codimension-zero point of the support is weakly \
 associated, stated for every module in place of a quasi-coherent one"]
 theorem isWeaklyAssociatedPoint_of_mem_supportOfSheaf_of_localRingDimension_eq_zero
-    (F : Modules.{u, m} B S hS X.1 X.2) (x : points B S hS X.1)
-    (hsupp : x ∈ supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F))
+    (F : Modules.{u, m} B S hS X.obj X.property) (x : points B S hS X.obj)
+    (hsupp : x ∈ supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F))
     (codim : localRingDimension B S hS x = 0) :
     IsWeaklyAssociatedPoint B S hS X F x := by
   obtain ⟨xbar, hxbar, hnt⟩ :=
     (mem_supportOfSheaf_iff_nontrivial_geometricModuleStalk B S hS X F x).mp hsupp
-  have := isLocalRing_etaleLocalRing B S hS X.1 X.2 xbar
-  have hkrull : ∀ y : GeometricPoint B S hS X.1, y.LiesOver x →
-      ringKrullDim (etaleLocalRing B S hS X.1 y) = ((0 : ℕ∞) : WithBot ℕ∞) :=
-    ((localRingDimension_eq_tfae X.2 x 0).out 1 3).mp codim
+  have := isLocalRing_etaleLocalRing B S hS X.obj X.property xbar
+  have hkrull : ∀ y : GeometricPoint B S hS X.obj, y.LiesOver x →
+      ringKrullDim (etaleLocalRing B S hS X.obj y) = ((0 : ℕ∞) : WithBot ℕ∞) :=
+    ((localRingDimension_eq_tfae X.property x 0).out 1 3).mp codim
   obtain ⟨t, ht⟩ := exists_ne (0 : geometricModuleStalk B S hS X xbar F)
   refine isWeaklyAssociatedPoint_of_forall_exists_pow_smul_eq_zero B S hS X F x xbar hxbar t ht
     fun a ha => (isNilpotent_of_mem_nonunits_of_ringKrullDim_eq_zero
@@ -110,30 +110,30 @@ direct image of `G`: the germ map `𝒪_{X, x̄} → 𝒪_{Z, z̄}` is surjectiv
 `𝒪_{X, x̄}` acts on the stalk `(i_*G)_{x̄} = G_{z̄}` through a nilpotent element. -/
 theorem isWeaklyAssociatedPoint_chartDirectImage_of_localRingDimension_eq_zero
     {Z : AlgebraicSpaces B S hS} (i : Z ⟶ X) (hi : IsClosedImmersion B S hS i.hom)
-    (G : Modules.{u, m} B S hS Z.1 Z.2) (x : points B S hS Z.1)
-    (hsupp : x ∈ supportOfSheaf B S hS Z.1 ((SheafOfModules.toSheaf _).obj G))
+    (G : Modules.{u, m} B S hS Z.obj Z.property) (x : points B S hS Z.obj)
+    (hsupp : x ∈ supportOfSheaf B S hS Z.obj ((SheafOfModules.toSheaf _).obj G))
     (codim : localRingDimension B S hS x = 0) :
     IsWeaklyAssociatedPoint B S hS X (chartDirectImage B S hS i hi G)
-      (pointsMap B S hS Z.1 i.hom x) := by
+      (pointsMap B S hS Z.obj i.hom x) := by
   obtain ⟨zbar, hzbar, hnt⟩ :=
     (mem_supportOfSheaf_iff_nontrivial_geometricModuleStalk B S hS Z G x).mp hsupp
-  have := isLocalRing_etaleLocalRing B S hS Z.1 Z.2 zbar
-  have := isLocalRing_etaleLocalRing B S hS X.1 X.2 (geometricPointMap i.hom zbar)
-  have hkrull : ∀ y : GeometricPoint B S hS Z.1, y.LiesOver x →
-      ringKrullDim (etaleLocalRing B S hS Z.1 y) = ((0 : ℕ∞) : WithBot ℕ∞) :=
-    ((localRingDimension_eq_tfae Z.2 x 0).out 1 3).mp codim
-  have hlh : IsLocalHom (etaleLocalRingMap Z.2 i.hom zbar) :=
+  have := isLocalRing_etaleLocalRing B S hS Z.obj Z.property zbar
+  have := isLocalRing_etaleLocalRing B S hS X.obj X.property (geometricPointMap i.hom zbar)
+  have hkrull : ∀ y : GeometricPoint B S hS Z.obj, y.LiesOver x →
+      ringKrullDim (etaleLocalRing B S hS Z.obj y) = ((0 : ℕ∞) : WithBot ℕ∞) :=
+    ((localRingDimension_eq_tfae Z.property x 0).out 1 3).mp codim
+  have hlh : IsLocalHom (etaleLocalRingMap Z.property i.hom zbar) :=
     IsLocalHom.of_surjective _
       (surjective_etaleLocalRingMap_of_isClosedImmersion B S hS i hi zbar)
   obtain ⟨t, ht⟩ := exists_ne (0 : geometricModuleStalk B S hS Z zbar G)
   obtain ⟨t₀, ht₀⟩ := surjective_geometricStalkPushforwardMap B S hS i hi zbar G t
   refine isWeaklyAssociatedPoint_of_forall_exists_pow_smul_eq_zero B S hS X
-    (chartDirectImage B S hS i hi G) (pointsMap B S hS Z.1 i.hom x)
-    (geometricPointMap i.hom zbar) (congrArg (pointsMap B S hS Z.1 i.hom) hzbar) t₀
+    (chartDirectImage B S hS i hi G) (pointsMap B S hS Z.obj i.hom x)
+    (geometricPointMap i.hom zbar) (congrArg (pointsMap B S hS Z.obj i.hom) hzbar) t₀
     (fun h => ht (by rw [← ht₀, h, map_zero])) fun a ha => ?_
   obtain ⟨n, hn⟩ := isNilpotent_of_mem_nonunits_of_ringKrullDim_eq_zero
     (by simpa using hkrull zbar hzbar)
-    (a := etaleLocalRingMap Z.2 i.hom zbar a) fun hu => ha (hlh.map_nonunit a hu)
+    (a := etaleLocalRingMap Z.property i.hom zbar a) fun hu => ha (hlh.map_nonunit a hu)
   refine ⟨n, injective_geometricStalkPushforwardMap B S hS i hi zbar G ?_⟩
   rw [map_zero, geometricStalkPushforwardMap_smul, map_pow, hn, zero_smul]
 
@@ -150,7 +150,7 @@ geometric point above it is nonzero, and the first assertion's argument applies 
 @[stacks 0CUL "the second assertion, for a codimension-zero point of the scheme theoretic \
 support of a quasi-coherent module of finite type"]
 theorem isWeaklyAssociatedPoint_of_localRingDimension_schemeTheoreticSupport_eq_zero
-    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite]
+    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite]
     [SheafOfModules.IsFiniteTypeOnSite F]
     (x : points B S hS (schemeTheoreticSupport B S hS X F).toFunctor)
     (codim : localRingDimension B S hS x = 0) :
@@ -168,7 +168,7 @@ theorem isWeaklyAssociatedPoint_of_localRingDimension_schemeTheoreticSupport_eq_
   have : (chartDirectImage B S hS i hZ.2 G).IsQuasicoherentOnSite :=
     SheafOfModules.IsQuasicoherentOnSite.of_iso e'.symm inferInstance
   obtain ⟨zbar, rfl⟩ := exists_geometricRepresentative B S hS _ x
-  have hx : (geometricPointMap i.hom zbar).image ∈ supportOfSheaf B S hS X.1
+  have hx : (geometricPointMap i.hom zbar).image ∈ supportOfSheaf B S hS X.obj
       ((SheafOfModules.toSheaf _).obj (chartDirectImage B S hS i hZ.2 G)) := by
     rw [supportOfSheaf_eq_of_iso B S hS X e',
       supportOfSheaf_eq_range_pointsMap_schemeTheoreticSupport B S hS X F inferInstance

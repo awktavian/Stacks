@@ -108,8 +108,8 @@ variable {X X' : Scheme.{u}}
 This is `Stacks.Modules.isInvertible_pullback` read across the two Tag 01CS classes by
 `Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry`. -/
 theorem isInvertible_pullbackObj_of_isInvertible (g : X' ⟶ X) (L : X.Modules)
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L) :
-    AlgebraicGeometry.SheafOfModules.IsInvertible X'.presheaf X'.ringCatSheaf.2
+    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L) :
+    AlgebraicGeometry.SheafOfModules.IsInvertible X'.presheaf X'.ringCatSheaf.property
       ((Scheme.Modules.pullback g).obj L) :=
   (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).mp
     (@Stacks.Modules.isInvertible_pullback _ _ g L
@@ -117,7 +117,7 @@ theorem isInvertible_pullbackObj_of_isInvertible (g : X' ⟶ X) (L : X.Modules)
 
 /-- **An invertible module sheaf is an invertible quotient of itself**, by the identity. -/
 def InvertibleQuotient.ofInvertible (X : Scheme.{u}) (L : X.Modules)
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L) :
+    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L) :
     InvertibleQuotient X L where
   L := L
   invertible := hL
@@ -126,12 +126,12 @@ def InvertibleQuotient.ofInvertible (X : Scheme.{u}) (L : X.Modules)
 
 /-- The invertible module of `InvertibleQuotient.ofInvertible X L hL` is `L`. -/
 @[simp] theorem InvertibleQuotient.ofInvertible_L (X : Scheme.{u}) (L : X.Modules)
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L) :
+    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L) :
     (InvertibleQuotient.ofInvertible X L hL).L = L := rfl
 
 /-- The quotient map of `InvertibleQuotient.ofInvertible X L hL` is the identity of `L`. -/
 @[simp] theorem InvertibleQuotient.ofInvertible_q (X : Scheme.{u}) (L : X.Modules)
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L) :
+    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L) :
     (InvertibleQuotient.ofInvertible X L hL).q = 𝟙 L := rfl
 
 /-- **Every scheme carries an invertible quotient, with no hypothesis**: the structure sheaf is
@@ -143,7 +143,7 @@ def unitInvertibleQuotient (X : Scheme.{u}) :
 /-- **An invertible quotient whose kernel is not the zero object**: the first projection
 `L ⊞ L ⟶ L`, a split epimorphism with kernel `L`. -/
 def biprodInvertibleQuotient (X : Scheme.{u}) (L : X.Modules)
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L) :
+    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L) :
     InvertibleQuotient X (L ⊞ L) where
   L := L
   invertible := hL
@@ -152,7 +152,7 @@ def biprodInvertibleQuotient (X : Scheme.{u}) (L : X.Modules)
 
 /-- The quotient map of `biprodInvertibleQuotient X L hL` is the first projection `L ⊞ L ⟶ L`. -/
 @[simp] theorem biprodInvertibleQuotient_q (X : Scheme.{u}) (L : X.Modules)
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L) :
+    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L) :
     (biprodInvertibleQuotient X L hL).q = (biprod.fst : L ⊞ L ⟶ L) := rfl
 
 /-- **The kernel of the biproduct quotient is `L`, not the zero object.** So the quotient-kernel
@@ -160,7 +160,7 @@ base-change comparison at this witness compares two copies of `g^*L` rather than
 objects, which is what the identity quotient of `Stacks.Divisors.InvertibleQuotient.ofInvertible`
 would give. -/
 def kernel_biprodInvertibleQuotient_iso (X : Scheme.{u}) (L : X.Modules)
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L) :
+    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L) :
     kernel (biprodInvertibleQuotient X L hL).q ≅ L :=
   kernelBiprodFstIso
 
@@ -218,9 +218,9 @@ def inverseQuotientBaseChange_baseChange (g : X' ⟶ X) (E : X.Modules)
     (Q : InvertibleQuotient X E) :
     (Scheme.Modules.pullback g).obj
         (letI := Q.invertible
-         Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2 Q.L (-1)) ≅
+         Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property Q.L (-1)) ≅
       (letI := (Q.baseChange g).invertible
-       Stacks.SheafOfModules.Invertible.tensorPower X'.presheaf X'.ringCatSheaf.2
+       Stacks.SheafOfModules.Invertible.tensorPower X'.presheaf X'.ringCatSheaf.property
          (Q.baseChange g).L (-1)) :=
   inverseQuotientBaseChange g E _ Q (Q.baseChange g) (Iso.refl _)
 

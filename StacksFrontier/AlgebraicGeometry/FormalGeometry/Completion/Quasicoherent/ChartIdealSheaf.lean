@@ -69,28 +69,29 @@ variable {Y : Scheme.{u}} (I : Y.IdealSheafData)
 through `V ≅ Spec Γ(Y, V)`, the ideal sheaf `ℐ(V) · 𝒪_V` of
 `Stacks.Cohomology.FormalFunctions.baseIdealSheaf` is the restriction of `ℐ` to `V`. -/
 public theorem baseIdealSheaf_isoSpec (V : Y.affineOpens) :
-    baseIdealSheaf ↥Γ(Y, V.1) (I.ideal V) V.2.isoSpec.hom = I.comap V.1.ι := by
-  have : IsAffine V.1.toScheme := V.2
-  have hT : IsAffineOpen (⊤ : V.1.toScheme.Opens) := isAffineOpen_top _
+    baseIdealSheaf ↥Γ(Y, V.val) (I.ideal V) V.property.isoSpec.hom = I.comap V.val.ι := by
+  have : IsAffine V.val.toScheme := V.property
+  have hT : IsAffineOpen (⊤ : V.val.toScheme.Opens) := isAffineOpen_top _
   refine Scheme.IdealSheafData.ext_of_isAffine ?_
-  rw [Stacks.IdealSheaf.ideal_comap_ι_top I V.2 hT]
-  have hid : V.1.toScheme.presheaf.map
-      (homOfLE (le_top (a := (⊤ : V.1.toScheme.Opens)))).op = CategoryTheory.CategoryStruct.id _ :=
-    (congrArg (fun φ : (⊤ : V.1.toScheme.Opens) ⟶ ⊤ =>
-      V.1.toScheme.presheaf.map φ.op)
+  rw [Stacks.IdealSheaf.ideal_comap_ι_top I V.property hT]
+  have hid : V.val.toScheme.presheaf.map
+      (homOfLE
+          (le_top (a := (⊤ : V.val.toScheme.Opens)))).op = CategoryTheory.CategoryStruct.id _ :=
+    (congrArg (fun φ : (⊤ : V.val.toScheme.Opens) ⟶ ⊤ =>
+      V.val.toScheme.presheaf.map φ.op)
         (Subsingleton.elim _ (CategoryTheory.CategoryStruct.id _))).trans
-      (V.1.toScheme.presheaf.map_id _)
-  have hmap : ((Scheme.ΓSpecIso (.of ↥Γ(Y, V.1))).inv ≫ V.2.isoSpec.hom.appTop) =
-      V.1.topIso.inv := by
-    rw [V.2.isoSpec_hom_appTop]
+      (V.val.toScheme.presheaf.map_id _)
+  have hmap : ((Scheme.ΓSpecIso (.of ↥Γ(Y, V.val))).inv ≫ V.property.isoSpec.hom.appTop) =
+      V.val.topIso.inv := by
+    rw [V.property.isoSpec_hom_appTop]
     exact Iso.inv_hom_id_assoc _ _
-  show Ideal.map (V.1.toScheme.presheaf.map
-      (homOfLE (le_top (a := (⊤ : V.1.toScheme.Opens)))).op).hom
-      (baseIdeal ↥Γ(Y, V.1) (I.ideal V) V.2.isoSpec.hom) = _
+  change Ideal.map (V.val.toScheme.presheaf.map
+      (homOfLE (le_top (a := (⊤ : V.val.toScheme.Opens)))).op).hom
+      (baseIdeal ↥Γ(Y, V.val) (I.ideal V) V.property.isoSpec.hom) = _
   rw [hid]
-  show Ideal.map (CategoryTheory.CategoryStruct.id
-      (V.1.toScheme.presheaf.obj (op (⊤ : V.1.toScheme.Opens)))).hom
-      (baseIdeal ↥Γ(Y, V.1) (I.ideal V) V.2.isoSpec.hom) = _
+  change Ideal.map (CategoryTheory.CategoryStruct.id
+      (V.val.toScheme.presheaf.obj (op (⊤ : V.val.toScheme.Opens)))).hom
+      (baseIdeal ↥Γ(Y, V.val) (I.ideal V) V.property.isoSpec.hom) = _
   rw [CommRingCat.hom_id, Ideal.map_id, baseIdeal, hmap]
 
 variable {X : Scheme.{u}} (f : X ⟶ Y) (F : X.Modules)
@@ -99,11 +100,11 @@ variable {X : Scheme.{u}} (f : X ⟶ Y) (F : X.Modules)
 `f⁻¹(V) ⟶ Spec Γ(Y, V)` is the restriction to `f⁻¹(V)` of the inverse image ideal sheaf
 `ℐ𝒪_X`. -/
 public theorem baseIdealSheaf_affineBaseChart (V : Y.affineOpens) :
-    baseIdealSheaf ↥Γ(Y, V.1) (I.ideal V) (affineBaseChart f V).hom =
-      (I.comap f).comap (f ⁻¹ᵁ V.1).ι := by
-  show baseIdealSheaf ↥Γ(Y, V.1) (I.ideal V) ((f ∣_ V.1) ≫ V.2.isoSpec.hom) = _
-  rw [← Stacks.PuncturedSpectrumPicard.baseIdealSheaf_comap ↥Γ(Y, V.1) (I.ideal V)
-    V.2.isoSpec.hom (f ∣_ V.1), baseIdealSheaf_isoSpec I V,
+    baseIdealSheaf ↥Γ(Y, V.val) (I.ideal V) (affineBaseChart f V).hom =
+      (I.comap f).comap (f ⁻¹ᵁ V.val).ι := by
+  change baseIdealSheaf ↥Γ(Y, V.val) (I.ideal V) ((f ∣_ V.val) ≫ V.property.isoSpec.hom) = _
+  rw [← Stacks.PuncturedSpectrumPicard.baseIdealSheaf_comap ↥Γ(Y, V.val) (I.ideal V)
+    V.property.isoSpec.hom (f ∣_ V.val), baseIdealSheaf_isoSpec I V,
     ← Scheme.IdealSheafData.comap_comp, ← Scheme.IdealSheafData.comap_comp,
     morphismRestrict_ι]
 
@@ -114,13 +115,14 @@ piece the restriction to `f⁻¹(V)` of `ℐⁿℱ`, which is the degree-`n` pie
 public theorem piece_reesFiltrationModule_affineBaseChart [F.IsQuasicoherent]
     (V : Y.affineOpens) (n : ℤ) :
     ((reesFiltrationModule (I.ideal V) (affineBaseChart f V)
-        (affineBaseChartModule f F V)).piece n : (f ⁻¹ᵁ V.1).toScheme.Modules) =
-      (Scheme.Modules.restrictFunctor (f ⁻¹ᵁ V.1).ι).obj (Stacks.Blowup.reesComapMod f I F n) := by
-  show ((Stacks.Blowup.reesMultiple
-      (baseIdealSheaf ↥Γ(Y, V.1) (I.ideal V) (affineBaseChart f V).hom) n
-      (affineBaseChartModule f F V)).toSheafOfModules : (f ⁻¹ᵁ V.1).toScheme.Modules) = _
+        (affineBaseChartModule f F V)).piece n : (f ⁻¹ᵁ V.val).toScheme.Modules) =
+      (Scheme.Modules.restrictFunctor (f ⁻¹ᵁ V.val).ι).obj (Stacks.Blowup.reesComapMod f I
+          F n) := by
+  change ((Stacks.Blowup.reesMultiple
+      (baseIdealSheaf ↥Γ(Y, V.val) (I.ideal V) (affineBaseChart f V).hom) n
+      (affineBaseChartModule f F V)).toSheafOfModules : (f ⁻¹ᵁ V.val).toScheme.Modules) = _
   rw [baseIdealSheaf_affineBaseChart I f V]
-  exact Stacks.Blowup.reesMultiple_restrictFunctor_eq (I.comap f) (f ⁻¹ᵁ V.1) F n
+  exact Stacks.Blowup.reesMultiple_restrictFunctor_eq (I.comap f) (f ⁻¹ᵁ V.val) F n
 
 /-- **[Stacks, Tag 02O8] on an affine chart of the base, at the chart's graded module.** For `Y`
 locally Noetherian, `f` proper and `ℱ` coherent, the graded module `⨁ₙ Hᵖ(f⁻¹(V), ℐⁿℱ)` is a
@@ -161,7 +163,7 @@ public theorem isCohomologyReesFiniteOfGradedModule_affineBaseChart [IsLocallyNo
       (affineBaseChartModule f F V))
     p inferInstance
     (Stacks.Blowup.isFiniteType_reesGradedModule_of_isCoherent
-      (baseIdealSheaf ↥Γ(Y, V.1) (I.ideal V) (affineBaseChart f V).hom)
+      (baseIdealSheaf ↥Γ(Y, V.val) (I.ideal V) (affineBaseChart f V).hom)
       (affineBaseChartModule f F V) inferInstance)
 
 end Stacks.Algebraization

@@ -647,11 +647,11 @@ theorem exists_isCanonicalSection_near
   let b : Φ.obj.fiber.Elements := Φ.obj.fiber.elementsMk W₀ w₀
   let ka := IsCofiltered.minToLeft a b
   let kb := IsCofiltered.minToRight a b
-  let W₁ : C := (IsCofiltered.min a b).1
-  let w₁ : Φ.obj.fiber.obj W₁ := (IsCofiltered.min a b).2
-  let t₁ : (G ⊗ F).obj.obj (op W₁) := ((G ⊗ F).obj.map kb.1.op).hom t₀
-  have ht₁ : germ Φ.obj w₁ (G ⊗ F) t₁ = c := by rwa [germ_map, kb.2]
-  let gj : Fin n → G.obj.obj (op W₁) := fun j => (G.obj.map ka.1.op).hom (constSection e (gen j))
+  let W₁ : C := (IsCofiltered.min a b).obj
+  let w₁ : Φ.obj.fiber.obj W₁ := (IsCofiltered.min a b).val
+  let t₁ : (G ⊗ F).obj.obj (op W₁) := ((G ⊗ F).obj.map kb.hom.op).hom t₀
+  have ht₁ : germ Φ.obj w₁ (G ⊗ F) t₁ = c := by rwa [germ_map, kb.map_val]
+  let gj : Fin n → G.obj.obj (op W₁) := fun j => (G.obj.map ka.hom.op).hom (constSection e (gen j))
   let κ : ∀ W : C, ((G ⊗ F) ⊗ G).obj.obj (op W) →ₗ[R] G.obj.obj (op W) :=
     fun W => ((contraction ev).hom.app (op W)).hom
   let σ : Fin n → G.obj.obj (op W₁) := fun j =>
@@ -663,12 +663,12 @@ theorem exists_isCanonicalSection_near
     rw [sub_eq_zero, ← germ_naturality, germ_tmulSection, ht₁]
     exact hc _
   obtain ⟨W₂, k, w₂, hw₂, h0⟩ := exists_map_eq_zero_of_germ_eq_zero Φ.obj w₁ σ hσ
-  refine ⟨W₂, k ≫ ka.1 ≫ f i, w₂, ?_, ((G ⊗ F).obj.map k.op).hom t₁, fun Ψ z g => ?_⟩
+  refine ⟨W₂, k ≫ ka.hom ≫ f i, w₂, ?_, ((G ⊗ F).obj.map k.op).hom t₁, fun Ψ z g => ?_⟩
   · simp only [Functor.map_comp, types_comp_apply, hw₂]
-    change Φ.obj.fiber.map (f i) (Φ.obj.fiber.map ka.1 w₁) = _
-    rw [ka.2]
+    change Φ.obj.fiber.map (f i) (Φ.obj.fiber.map ka.hom w₁) = _
+    rw [ka.map_val]
     simpa using hy₀
-  · let z₁ : Ψ.obj.fiber.obj (V i) := Ψ.obj.fiber.map (k ≫ ka.1) z
+  · let z₁ : Ψ.obj.fiber.obj (V i) := Ψ.obj.fiber.map (k ≫ ka.hom) z
     obtain ⟨m, rfl⟩ := exists_germ_constSection_eq e Ψ.obj z₁ g
     have key : (((moduleFiber R Ψ.obj).map (contraction ev)).hom ∘ₗ
         (μ (moduleFiber R Ψ.obj) (G ⊗ F) G).hom ∘ₗ
@@ -682,7 +682,7 @@ theorem exists_isCanonicalSection_near
       have h1 : germ Ψ.obj z₁ G (constSection e (gen j)) =
           germ Ψ.obj z G ((G.obj.map k.op).hom (gj j)) := by
         rw [germ_map, germ_map]
-        change germ _ (Ψ.obj.fiber.map (k ≫ ka.1) z) G _ = _
+        change germ _ (Ψ.obj.fiber.map (k ≫ ka.hom) z) G _ = _
         rw [Functor.map_comp]
         rfl
       have h2 : ((contraction ev).hom.app (op W₂)).hom

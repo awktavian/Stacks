@@ -53,7 +53,9 @@ ring of that counterexample is one whose formal spectrum is not an affine formal
   Remark 0AIS has cardinality below the cutoff of the site.
 * `AlgebraicGeometry.FormalSpace.isAffineFormalAlgebraicSpace_formalSpectrum_iff_hasLargeSite`.
 * `AlgebraicGeometry.FormalSpace.formalSpectrumMap_tfae_of_isAffineFormalAlgebraicSpace`:
-  **Stacks 0AN5**.
+  **Stacks 0AN5**. This is the one declaration registered under the tag; the one-directional
+  implications and the variants under other set-theoretic conditions on the site, which it is
+  assembled from or which it supersedes, are not registered.
 
 ## References
 
@@ -86,18 +88,18 @@ def stageToAffineLine (E : QuotientSystem B S hS C) (c : C)
     (K : { K : Ideal C // TopologicalRing.IsWeakIdealOfDefinition K }) :
     (BigAffineFppf.inclusion B S hS).obj (E.stage K) ⟶ Space.affineLineBigFppfOver B S hS :=
   Space.affineLineChartPoints B S hS _
-    ((Scheme.ΓSpecIso (CommRingCat.of (C ⧸ K.1))).inv.hom (Ideal.Quotient.mk K.1 c))
+    ((Scheme.ΓSpecIso (CommRingCat.of (C ⧸ K.val))).inv.hom (Ideal.Quotient.mk K.val c))
 
 /-- The functions `c` on the stages of `Spf C` are compatible with the transition morphisms. -/
 theorem transition_comp_stageToAffineLine (E : QuotientSystem B S hS C) (c : C)
-    {J L : { K : Ideal C // TopologicalRing.IsWeakIdealOfDefinition K }} (h : J.1 ≤ L.1) :
+    {J L : { K : Ideal C // TopologicalRing.IsWeakIdealOfDefinition K }} (h : J.val ≤ L.val) :
     (BigAffineFppf.inclusion B S hS).map (E.transition h) ≫ stageToAffineLine B S hS E c J =
       stageToAffineLine B S hS E c L := by
   refine (Space.affineLineChartPoints_natural B S hS _ _).symm.trans ?_
   refine congrArg (Space.affineLineChartPoints B S hS _) ?_
-  show ((Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h))).appTop).hom
-      ((Scheme.ΓSpecIso (CommRingCat.of (C ⧸ J.1))).inv.hom (Ideal.Quotient.mk J.1 c)) =
-    (Scheme.ΓSpecIso (CommRingCat.of (C ⧸ L.1))).inv.hom (Ideal.Quotient.mk L.1 c)
+  change ((Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h))).appTop).hom
+      ((Scheme.ΓSpecIso (CommRingCat.of (C ⧸ J.val))).inv.hom (Ideal.Quotient.mk J.val c)) =
+    (Scheme.ΓSpecIso (CommRingCat.of (C ⧸ L.val))).inv.hom (Ideal.Quotient.mk L.val c)
   rw [← CommRingCat.comp_apply, ← Scheme.ΓSpecIso_inv_naturality, CommRingCat.comp_apply]
   rfl
 
@@ -188,7 +190,7 @@ theorem mk_lt_cutoff_of_satisfiesSetTheoreticCondition_formalSpectrum
     intro c c' h
     apply formalSpectrumToAffineLine_injective B S hS hC E
     have h1 := J.uliftYonedaEquiv.injective
-      (ULift.ext _ _ ((Space.affineLineChartPoints B S hS U).symm.injective h))
+      (ULift.ext ((Space.affineLineChartPoints B S hS U).symm.injective h))
     simpa only [cancel_epi, cancel_mono] using h1
   calc #C ≤ #Γ((BigFppfOver.toScheme B S hS).obj U, ⊤) := mk_le_of_injective hF
     _ ≤ 2 ^ ((BigFppfOver.toScheme B S hS).obj U).size :=

@@ -79,35 +79,35 @@ of finite projective modules is perfect of Tor dimension at most one there.** It
 to `V`, placed in degree zero, is perfect of Tor amplitude in `[-1, 0]`. -/
 theorem isPerfect_and_hasTorAmplitude_restrict_of_shortExact_sections {Y : Scheme.{u}}
     (M : Y.Modules) [M.IsQuasicoherent] (V : Y.affineOpens)
-    (T : ShortComplex (ModuleCat.{u} Γ(Y, V.1))) (hT : T.ShortExact)
-    [Module.Finite Γ(Y, V.1) T.X₁] [Module.Projective Γ(Y, V.1) T.X₁]
-    [Module.Finite Γ(Y, V.1) T.X₂] [Module.Projective Γ(Y, V.1) T.X₂]
-    (e : T.X₃ ≅ ModuleCat.of Γ(Y, V.1) Γ(M, V.1)) :
-    IsPerfect.{u, u, u + 1} (X := V.1.toScheme.toRingedSpace)
-        ((Scheme.Modules.restrictFunctor V.1.ι).mapDerivedCategory.obj
+    (T : ShortComplex (ModuleCat.{u} Γ(Y, V.val))) (hT : T.ShortExact)
+    [Module.Finite Γ(Y, V.val) T.X₁] [Module.Projective Γ(Y, V.val) T.X₁]
+    [Module.Finite Γ(Y, V.val) T.X₂] [Module.Projective Γ(Y, V.val) T.X₂]
+    (e : T.X₃ ≅ ModuleCat.of Γ(Y, V.val) Γ(M, V.val)) :
+    IsPerfect.{u, u, u + 1} (X := V.val.toScheme.toRingedSpace)
+        ((Scheme.Modules.restrictFunctor V.val.ι).mapDerivedCategory.obj
           ((DerivedCategory.singleFunctor Y.Modules 0).obj M)) ∧
-      HasTorAmplitude V.1.toScheme.toRingedSpace
-        ((Scheme.Modules.restrictFunctor V.1.ι).mapDerivedCategory.obj
+      HasTorAmplitude V.val.toScheme.toRingedSpace
+        ((Scheme.Modules.restrictFunctor V.val.ι).mapDerivedCategory.obj
           ((DerivedCategory.singleFunctor Y.Modules 0).obj M)) (-1) 0 := by
-  let j := V.2.isoSpec.hom
-  let N := (tilde.functor Γ(Y, V.1)).obj T.X₃
+  let j := V.property.isoSpec.hom
+  let N := (tilde.functor Γ(Y, V.val)).obj T.X₃
   obtain ⟨hperf, htor⟩ := isPerfect_and_hasTorAmplitude_of_hasTwoTermFiniteLocallyFreeResolution N
     (hasTwoTermFiniteLocallyFreeResolution_tilde T hT)
-  let eM : (Scheme.Modules.restrictFunctor V.1.ι).obj M ≅
+  let eM : (Scheme.Modules.restrictFunctor V.val.ι).obj M ≅
       (Scheme.Modules.restrictFunctor j).obj N :=
-    restrictIsoSpecTilde M V.2 ≪≫
-      ((Scheme.Modules.restrictFunctorIsoPullback j).app (tilde (specModule M V.2))).symm ≪≫
+    restrictIsoSpecTilde M V.property ≪≫
+      ((Scheme.Modules.restrictFunctorIsoPullback j).app (tilde (specModule M V.property))).symm ≪≫
       (Scheme.Modules.restrictFunctor j).mapIso
-        ((tilde.functor Γ(Y, V.1)).mapIso (specModuleIsoSections M V ≪≫ e.symm))
-  let eK : (Scheme.Modules.restrictFunctor V.1.ι).mapDerivedCategory.obj
+        ((tilde.functor Γ(Y, V.val)).mapIso (specModuleIsoSections M V ≪≫ e.symm))
+  let eK : (Scheme.Modules.restrictFunctor V.val.ι).mapDerivedCategory.obj
         ((DerivedCategory.singleFunctor Y.Modules 0).obj M) ≅
       (Scheme.Modules.restrictFunctor j).mapDerivedCategory.obj
-        ((DerivedCategory.singleFunctor (Spec Γ(Y, V.1)).Modules 0).obj N) :=
-    ((Scheme.Modules.restrictFunctor V.1.ι).mapDerivedCategorySingleFunctor 0).app M ≪≫
-      (DerivedCategory.singleFunctor V.1.toScheme.Modules 0).mapIso eM ≪≫
+        ((DerivedCategory.singleFunctor (Spec Γ(Y, V.val)).Modules 0).obj N) :=
+    ((Scheme.Modules.restrictFunctor V.val.ι).mapDerivedCategorySingleFunctor 0).app M ≪≫
+      (DerivedCategory.singleFunctor V.val.toScheme.Modules 0).mapIso eM ≪≫
       (((Scheme.Modules.restrictFunctor j).mapDerivedCategorySingleFunctor 0).app N).symm
   refine ⟨Stacks.Cohomology.PerfectComplexTriangles.isPerfect_of_iso
-      (X := V.1.toScheme.toRingedSpace) eK.symm
+      (X := V.val.toScheme.toRingedSpace) eK.symm
       (ComplexAndDivisorSituation.isPerfect_restrictFunctor_mapDerivedCategory j hperf), ?_⟩
   refine Stacks.Cohomology.TorAmplitude.FlatOpcycles.hasTorAmplitude_of_iso.{u, u + 1} ?_ eK
   exact Stacks.Cohomology.TorAmplitude.FlatOpcycles.hasTorAmplitude_of_iso.{u, u + 1}
@@ -138,7 +138,7 @@ theorem isPerfect_and_hasTorAmplitude_modulePullback_fittingBlowUp {X : Scheme.{
       (blowUpToBase (fittingIdeal F (r : ℤ))).toLRSHom.toShHom F ‹_›
   have hGqc : ((Scheme.Modules.pullback
       (blowUpToBase (fittingIdeal F (r : ℤ)))).obj F).IsQuasicoherent :=
-    SheafOfModules.instIsQuasicoherentOfIsFinitePresentation _
+    SheafOfModules.instIsQuasicoherentOfIsFinitePresentation.{u, u, u} _
   refine isPerfect_and_hasTorAmplitude_of_forall_restrict _ (-1) 0 fun y => ?_
   obtain ⟨V, hV, hyV, g, hg, hspan, hpd, -, -, -, -⟩ :=
     exists_affineOpen_hasProjectiveDimensionLE_one_pullback_fittingBlowUp F U r hU hrank y

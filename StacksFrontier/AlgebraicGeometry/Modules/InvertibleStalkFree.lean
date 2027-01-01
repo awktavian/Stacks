@@ -140,7 +140,7 @@ read as a sheaf of commutative rings is written both `X.presheaf` with sheaf con
 `X.ringCatSheaf.2` and `X.sheaf.obj` with sheaf condition `X.ringCatSheaf.property`, and the two
 invertibility predicates are the same proposition. -/
 theorem isInvertible_presheaf_iff (L : X.Modules) :
-    AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L ↔
+    AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L ↔
       AlgebraicGeometry.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L :=
   Iff.rfl
 
@@ -148,7 +148,7 @@ theorem isInvertible_presheaf_iff (L : X.Modules) :
 of `x` carries a section of `L` whose germ at `x` is a basis of the free rank-one
 `𝒪_{X, x}`-module `L_x`. -/
 theorem exists_germ_isStalkBasis (L : X.Modules)
-    [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] (x : X) :
+    [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] (x : X) :
     ∃ (V : X.Opens) (hx : x ∈ V) (e : Γ(L, V)),
       IsStalkBasis L x (L.presheaf.germ V x hx e) := by
   obtain ⟨V, hx, e, he⟩ := isTrivializedNear_of_isInvertible L x
@@ -156,14 +156,14 @@ theorem exists_germ_isStalkBasis (L : X.Modules)
 
 /-- **The stalk of an invertible module is isomorphic to the local ring.** -/
 theorem nonempty_linearEquiv_stalk (L : X.Modules)
-    [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] (x : X) :
+    [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] (x : X) :
     Nonempty (L.presheaf.stalk x ≃ₗ[X.presheaf.stalk x] X.presheaf.stalk x) := by
   obtain ⟨_, _, _, he⟩ := exists_germ_isStalkBasis L x
   exact ⟨he.coord⟩
 
 /-- **The stalk of an invertible module is free**, of rank one. -/
 theorem free_stalk (L : X.Modules)
-    [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] (x : X) :
+    [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] (x : X) :
     Module.Free ↑(X.presheaf.stalk x) ↑(L.presheaf.stalk x) := by
   obtain ⟨_, _, _, he⟩ := exists_germ_isStalkBasis L x
   exact he.free
@@ -186,7 +186,7 @@ def tensorStalkRightEquiv (hm : IsStalkBasis L x m) :
 theorem tensorStalkRightEquiv_tensorStalkTmul' (hm : IsStalkBasis L x m)
     (n : F.presheaf.stalk x) (p : L.presheaf.stalk x) :
     tensorStalkRightEquiv F hm (tensorStalkTmul F L x n p) = hm.coord p • n := by
-  show (TensorProduct.rid ↑(X.presheaf.stalk x) ↑(F.presheaf.stalk x))
+  change (TensorProduct.rid ↑(X.presheaf.stalk x) ↑(F.presheaf.stalk x))
       (TensorProduct.congr (LinearEquiv.refl ↑(X.presheaf.stalk x) ↑(F.presheaf.stalk x))
         hm.coord (tensorStalkEquiv F L x (tensorStalkTmul F L x n p))) = _
   rw [tensorStalkEquiv_tensorStalkTmul, TensorProduct.congr_tmul, TensorProduct.rid_tmul]
@@ -219,7 +219,7 @@ def tensorStalkLeftEquiv (hm : IsStalkBasis L x m) :
 theorem tensorStalkLeftEquiv_tensorStalkTmul (hm : IsStalkBasis L x m)
     (n : F.presheaf.stalk x) :
     tensorStalkLeftEquiv F hm (tensorStalkTmul L F x m n) = n := by
-  show (TensorProduct.lid ↑(X.presheaf.stalk x) ↑(F.presheaf.stalk x))
+  change (TensorProduct.lid ↑(X.presheaf.stalk x) ↑(F.presheaf.stalk x))
       (TensorProduct.congr hm.coord
         (LinearEquiv.refl ↑(X.presheaf.stalk x) ↑(F.presheaf.stalk x))
         (tensorStalkEquiv L F x (tensorStalkTmul L F x m n))) = _
@@ -235,7 +235,7 @@ theorem tensorStalkLeftEquiv_symm_apply (hm : IsStalkBasis L x m) (n : F.preshea
 
 /-- **`(F ⊗ L)_x ≃ₗ F_x` for an invertible `L`.** -/
 theorem nonempty_tensorStalkRightEquiv (L : X.Modules)
-    [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] (x : X) :
+    [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] (x : X) :
     Nonempty ((Scheme.Modules.tensorObj F L).presheaf.stalk x ≃ₗ[X.presheaf.stalk x]
       F.presheaf.stalk x) := by
   obtain ⟨_, _, _, he⟩ := exists_germ_isStalkBasis L x
@@ -243,7 +243,7 @@ theorem nonempty_tensorStalkRightEquiv (L : X.Modules)
 
 /-- **`(L ⊗ F)_x ≃ₗ F_x` for an invertible `L`.** -/
 theorem nonempty_tensorStalkLeftEquiv (L : X.Modules)
-    [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] (x : X) :
+    [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] (x : X) :
     Nonempty ((Scheme.Modules.tensorObj L F).presheaf.stalk x ≃ₗ[X.presheaf.stalk x]
       F.presheaf.stalk x) := by
   obtain ⟨_, _, _, he⟩ := exists_germ_isStalkBasis L x

@@ -96,7 +96,8 @@ theorem exists_small_qc_family_of_derivedObjectSize_le (bc : BaseChangeData.{w} 
       (∀ i, derivedObjectSize.{w} O (E i).obj ≤ κ) ∧
         ∀ K : QC.{w} bc, derivedObjectSize.{w} O K.obj ≤ κ → ∃ i, Nonempty (E i ≅ K) := by
   obtain ⟨ι₀, E₀, hsize₀, hcov₀⟩ := exists_small_family_of_derivedObjectSize_le.{w} O κ
-  refine ⟨{i : ι₀ // IsQC.{w} bc (E₀ i)}, fun i => ⟨E₀ i.1, i.2⟩, fun i => hsize₀ i.1, ?_⟩
+  refine ⟨{i : ι₀ // IsQC.{w} bc (E₀ i)}, fun i => ⟨E₀ i.val, i.property⟩,
+      fun i => hsize₀ i.val, ?_⟩
   intro K hK
   obtain ⟨i, hi⟩ := hcov₀ K.obj hK
   exact ⟨⟨i, ObjectProperty.prop_of_iso (fun L => IsQC.{w} bc L) hi.some.symm K.property⟩,

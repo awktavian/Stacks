@@ -23,6 +23,10 @@ affine. By the third remark after Stacks 0E5X, the relative dualizing complex of
 * [Stacks Project, Tag 0E6Q](https://stacks.math.columbia.edu/tag/0E6Q)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -38,21 +42,21 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 right adjoint of `Rf_* : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_Y)` (Stacks 0E55). When `f` is moreover proper
 and flat, this is the relative dualizing complex `ω^•_{X/Y}` of Stacks 0E5X. -/
 def affineRelativeDualizingComplex {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (hfp : IsFinitePresentation B S hS f.hom) (hY : IsAffineSpace B S hS Y.1) :
-    QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2 :=
+    (hfp : IsFinitePresentation B S hS f.hom) (hY : IsAffineSpace B S hS Y.obj) :
+    QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property :=
   (quasicoherentDerivedRightAdjoint hZ f
     (isQuasiCompactSpace_of_isQuasiCompact_of_isAffineSpace B S hS f.hom hY hfp.2.1)
-    (isAbsolutelyQuasiSeparated_of_isQuasiSeparated_of_isAffineSpace B S hS hZ f.hom X.2 hY
+    (isAbsolutelyQuasiSeparated_of_isQuasiSeparated_of_isAffineSpace B S hS hZ f.hom X.property hY
       hfp.2.2)
     (isAbsolutelyQuasiSeparated_of_isAffineSpace B S hS hZ hY)).obj
-      (derivedStructureSheaf B S hS Y.1 Y.2)
+      (derivedStructureSheaf B S hS Y.obj Y.property)
 
 /-- The relative dualizing sheaf `ω_{X/Y} = H^{-1}(ω^•_{X/Y})` over an affine base, for
 `ω^•_{X/Y} = a(𝒪_Y)` (Stacks 0E6Q). -/
 def affineRelativeDualizingSheaf {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (hfp : IsFinitePresentation B S hS f.hom) (hY : IsAffineSpace B S hS Y.1) :
-    Modules.{u, u} B S hS X.1 X.2 :=
-  letI := HasDerivedCategory.standard (Modules.{u, u} B S hS X.1 X.2)
+    (hfp : IsFinitePresentation B S hS f.hom) (hY : IsAffineSpace B S hS Y.obj) :
+    Modules.{u, u} B S hS X.obj X.property :=
+  letI := HasDerivedCategory.standard (Modules.{u, u} B S hS X.obj X.property)
   (DerivedCategory.homologyFunctor _ (-1)).obj (affineRelativeDualizingComplex hZ f hfp hY).obj
 
 end AlgebraicGeometry.Space

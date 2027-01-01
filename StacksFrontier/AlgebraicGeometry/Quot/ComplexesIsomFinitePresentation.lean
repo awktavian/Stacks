@@ -52,11 +52,11 @@ Nothing here is registered.
 * [Stacks Project, Tag 0DLC](https://stacks.math.columbia.edu/tag/0DLC)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
@@ -89,24 +89,24 @@ as it contains its restrictions to the spectra of fields
 (`AlgebraicGeometry.Space.IsOpenSubspace.mem_of_forall_isFieldObject`), and such a restriction is
 a point of `Y` at which the negative extensions vanish, hence lies in `|W|`. -/
 theorem IsNegativeExtLocus.exists_lift_of_hasNoNegativeFibreExtOver {f : X ⟶ Y}
-    {K E : derivedModules B S hS X} {W : OpenSubspaces B S hS Y.1}
+    {K E : derivedModules B S hS X} {W : OpenSubspaces B S hS Y.obj}
     (hW : IsNegativeExtLocus f K E W) (T : SchemesOver Y) (hT : HasNoNegativeFibreExtOver f K E T) :
     ∃ t : (schemeSpaceFunctor B S hS).obj T.left ⟶ openSubspaceAsSpace B S hS W,
       t ≫ openSubspaceImmersion B S hS W = T.hom := by
-  have hmem : testPoint T ∈ W.1.obj (op T.left) := by
-    refine W.2.mem_of_forall_isFieldObject (testPoint T) (fun T₀ hT₀ t => ?_)
+  have hmem : testPoint T ∈ W.val.obj (op T.left) := by
+    refine W.property.mem_of_forall_isFieldObject (testPoint T) (fun T₀ hT₀ t => ?_)
     let T₁ : SchemesOver Y := CostructuredArrow.mk ((schemeSpaceFunctor B S hS).map t ≫ T.hom)
     let k : T₁ ⟶ T := CostructuredArrow.homMk t rfl
-    have e : Y.1.map t.op (testPoint T) = testPoint T₁ := testPoint_naturality k
+    have e : Y.obj.map t.op (testPoint T) = testPoint T₁ := testPoint_naturality k
     rw [e]
     exact (hW T₁ hT₀).2 (hT T₁ hT₀ k)
   refine ⟨ObjectProperty.homMk (yonedaEquiv.symm ⟨testPoint T, hmem⟩), ?_⟩
   apply ObjectProperty.hom_ext
   apply yonedaEquiv.injective
-  show yonedaEquiv (yonedaEquiv.symm
-    (⟨testPoint T, hmem⟩ : W.1.toFunctor.obj (op T.left)) ≫ W.1.ι) = testPoint T
+  change yonedaEquiv (yonedaEquiv.symm
+    (⟨testPoint T, hmem⟩ : W.val.toFunctor.obj (op T.left)) ≫ W.val.ι) = testPoint T
   rw [yonedaEquiv_comp]
-  exact congrArg (fun x => W.1.ι.app (op T.left) x) (yonedaEquiv.apply_symm_apply _)
+  exact congrArg (fun x => W.val.ι.app (op T.left) x) (yonedaEquiv.apply_symm_apply _)
 
 namespace ComplexesSituation
 
@@ -125,7 +125,7 @@ def NegativeExtLociQuasiCompact : Prop :=
   ∀ (T : SchemesOver D.Y) (E E' : derivedModules B S hS (D.space T)),
     D.IsRelativelyPerfect T E → D.HasNoNegativeFibreExt T E →
     D.IsRelativelyPerfect T E' → D.HasNoNegativeFibreExt T E' →
-    ∀ W : OpenSubspaces B S hS ((schemeSpaceFunctor B S hS).obj T.left).1,
+    ∀ W : OpenSubspaces B S hS ((schemeSpaceFunctor B S hS).obj T.left).obj,
       IsNegativeExtLocus (D.projection T) E E' W →
       IsQuasiCompact B S hS (openSubspaceImmersion B S hS W).hom
 
@@ -154,7 +154,7 @@ algebraic space affine and of finite presentation over `W`. -/
 theorem exists_negativeExtLocus_relativeDerivedHomFunctor {T : SchemesOver D.Y}
     (K L : derivedModules B S hS (D.space T)) (hK : D.IsRelativelyPerfect T K)
     (hL : D.IsRelativelyPerfect T L) :
-    ∃ W : OpenSubspaces B S hS ((schemeSpaceFunctor B S hS).obj T.left).1,
+    ∃ W : OpenSubspaces B S hS ((schemeSpaceFunctor B S hS).obj T.left).obj,
       IsNegativeExtLocus (D.projection T) K L W ∧
       IsOpenImmersion B S hS (openSubspaceImmersion B S hS W).hom ∧
       (∀ T', HasNoNegativeFibreExtOver (D.projection T) K L T' →
@@ -165,7 +165,7 @@ theorem exists_negativeExtLocus_relativeDerivedHomFunctor {T : SchemesOver D.Y}
           relativeDerivedHomFunctor (D.projection T) K L) := by
   obtain ⟨W, hW⟩ := existsNegativeExtLocus_proved B S hS (D.projection T) (projection_isProper T)
     (D.projection_isFlat T) (projection_isFinitePresentation T) K L hK.1 hL
-  exact ⟨W, hW, W.2.2, hW.exists_lift_of_hasNoNegativeFibreExtOver,
+  exact ⟨W, hW, W.property.2, hW.exists_lift_of_hasNoNegativeFibreExtOver,
     (relativeDerivedHomRepresentableOverLocus_proved B S hS (D.projection T)
       (projection_isProper T) (D.projection_isFlat T) (projection_isFinitePresentation T) K L hK.1
       hL W hW).of_iso

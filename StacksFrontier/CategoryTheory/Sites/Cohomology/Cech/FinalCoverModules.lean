@@ -59,12 +59,9 @@ namespace Stacks.CechSite.FinalCover
 /-- Modules in a universe `m` have products indexed by types in any universe `t ≤ m`. -/
 theorem hasProducts_moduleCat (A : Type uA) [Ring A] [UnivLE.{t, m}] :
     HasProducts.{t} (ModuleCat.{m} A) :=
-  fun _ ↦ (ModuleCat.hasLimitsOfSize.{t, t, m}).has_limits_of_shape _
+  ⟨fun _ ↦ (ModuleCat.hasLimitsOfSize.{t, t, m}).has_limits_of_shape _⟩
 
 attribute [local instance high] hasProducts_moduleCat
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesEnoughInjectives
 
 /-- Restriction of scalars preserves finite limits, whatever the universes of the two rings. -/
 theorem preservesFiniteLimits_restrictScalars {S S' : Type*} [Ring S] [Ring S'] (f : S →+* S') :
@@ -78,22 +75,23 @@ universes of the two rings: it does not change the underlying maps. -/
 theorem exact_map_restrictScalars {S S' : Type*} [Ring S] [Ring S'] (f : S →+* S')
     {T : ShortComplex (ModuleCat.{m} S')} (hT : T.Exact) :
     (T.map (ModuleCat.restrictScalars.{m} f)).Exact := by
-  rwa [ShortComplex.ShortExact.moduleCat_exact_iff_function_exact] at hT ⊢
+  rw [ShortComplex.ShortExact.moduleCat_exact_iff_function_exact] at hT ⊢
+  exact hT
 
 /-- Products of modules indexed by types in `w` are exact. -/
 theorem ab4StarOfSize_moduleCat (A : Type uA) [Ring A] :
-    AB4StarOfSize.{w} (ModuleCat.{max u v w} A) where
+    AB4StarOfSize.{w} (ModuleCat.{max u w} A) where
   ofShape K := by
-    have : AB4StarOfSize.{w} AddCommGrpCat.{max u v w} := AB4StarOfSize_shrink.{w, max u v} _
-    have : PreservesFiniteColimits (forget₂ (ModuleCat.{max u v w} A) AddCommGrpCat.{max u v w}) :=
+    have : AB4StarOfSize.{w} AddCommGrpCat.{max u w} := AB4StarOfSize_shrink.{w, u} _
+    have : PreservesFiniteColimits (forget₂ (ModuleCat.{max u w} A) AddCommGrpCat.{max u w}) :=
       ⟨fun _ _ _ ↦ inferInstance⟩
-    have : ReflectsFiniteColimits (forget₂ (ModuleCat.{max u v w} A) AddCommGrpCat.{max u v w}) :=
+    have : ReflectsFiniteColimits (forget₂ (ModuleCat.{max u w} A) AddCommGrpCat.{max u w}) :=
       {}
     have : PreservesLimitsOfSize.{w, w}
-        (forget₂ (ModuleCat.{max u v w} A) AddCommGrpCat.{max u v w}) :=
-      ModuleCat.forget₂AddCommGroup_preservesLimitsOfSize.{w, w, max u v w}
+        (forget₂ (ModuleCat.{max u w} A) AddCommGrpCat.{max u w}) :=
+      ModuleCat.forget₂AddCommGroup_preservesLimitsOfSize.{w, w, max u w}
     exact HasExactLimitsOfShape.domain_of_functor (Discrete K)
-      (forget₂ (ModuleCat.{max u v w} A) AddCommGrpCat.{max u v w})
+      (forget₂ (ModuleCat.{max u w} A) AddCommGrpCat.{max u w})
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} (R : Sheaf J RingCat.{r})
   {A : Type uA} [Ring A] (φ : A →+* GlobalSectionRing R)
@@ -115,7 +113,7 @@ theorem isRingCone_ringCone :
     Stacks.CategoryTheory.PresheafOfModules.IsRingCone (ringCone R φ) := by
   intro T T' f
   ext a
-  exact ((φ a).2 f).symm
+  exact ((φ a).property f).symm
 
 variable {ι : Type w} (D : ι → C)
 
@@ -157,7 +155,7 @@ lemma sectionsEval_apply (N : SheafOfModules.{max u v w} R) (V : C) (s : N.secti
 lemma sectionsEval_comp_map (N : SheafOfModules.{max u v w} R) {V W : C} (g : W ⟶ V) :
     sectionsEval R φ N V ≫ ((basePresheaf R φ).obj N).map g.op = sectionsEval R φ N W := by
   ext s
-  exact (s : N.sections).2 g.op
+  exact (s : N.sections).property g.op
 
 /-- Evaluation of global sections is natural in the sheaf of modules. -/
 @[reassoc (attr := simp)]
@@ -410,7 +408,7 @@ lemma exactAt_cechTerm_cochainComplex {N : SheafOfModules.{max u v w} R}
     exact exact_map_restrictScalars (ringCone R φ (op (inter D x))) hx
   have hfam : ((I.cochainComplex.sc q).map (cechEvalFamily R φ D n)).Exact :=
     CategoryTheory.ShortComplex.exact_of_app_discrete _ fun ⟨x⟩ ↦ hfactor x
-  have : AB4StarOfSize.{w} (ModuleCat.{max u v w} A) := ab4StarOfSize_moduleCat.{w, v, u} A
+  have : AB4StarOfSize.{w} (ModuleCat.{max u v w} A) := ab4StarOfSize_moduleCat.{w, max u v} A
   rw [HomologicalComplex.exactAt_iff]
   exact ShortComplex.exact_of_iso
     (ShortComplex.mapNatIso (I.cochainComplex.sc q) (cechTermFunctorIso R φ D n)).symm

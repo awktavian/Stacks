@@ -102,6 +102,17 @@ attribute [local instance] pointTopology
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+/-- Pullbacks of presheaves on `BigFppfOver B S hS`, given directly: instance search for them
+times out under Lean v4.35.0. -/
+local instance (priority := high) hasPullbacks_presheaf_UniversalHomeomorphismFpqcLocalAtTarget :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  Limits.functorCategoryHasLimitsOfShape
+
+local instance (priority := high) hasPullback_presheaf_UniversalHomeomorphismFpqcLocalAtTarget
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  (hasPullbacks_presheaf_UniversalHomeomorphismFpqcLocalAtTarget B S hS).has_limit _
+
 /-- Being a universal homeomorphism (**Stacks 05Z5**), as a property of morphisms in the
 category of algebraic spaces over `S`. This is the spelling at which locality on the base,
 Stacks 03YH, is stated. -/
@@ -126,8 +137,8 @@ theorem universalHomeomorphism_iff_isSurjective_and_universallyInjective_and_uni
   · intro h
     refine ⟨?_, fun Z hZ g => (h Z hZ g).injective, fun Z hZ g => (h Z hZ g).isOpenMap⟩
     have hs := (h Y hY (𝟙 Y)).surjective
-    have hcond : pullback.fst (𝟙 Y) f = pullback.snd (𝟙 Y) f ≫ f := by
-      simpa using pullback.condition (f := 𝟙 Y) (g := f)
+    have hcond : pullback.fst (𝟙 Y) f = pullback.snd (𝟙 Y) f ≫ f :=
+      (Category.comp_id _).symm.trans (pullback.condition (f := 𝟙 Y) (g := f))
     rw [hcond, pointsMap_comp] at hs
     exact hs.of_comp
   · rintro ⟨hsurj, hinj, hopen⟩
@@ -199,7 +210,7 @@ private theorem isLocalAtTarget_fpqc_universallyInjective :
     have hmem : Presieve.ofArrows W k ∈ (Topology.precoverage.{u, v} .fpqc B S hS) Z :=
       ⟨I, W, k, rfl, Z.property, fun i ↦ (W i).property,
         isFpqcCovering_pullback B S hS gi q hcover.2.2⟩
-    show surjectiveMorphismProperty B S hS d
+    change surjectiveMorphismProperty B S hS d
     refine MorphismProperty.IsLocalAtTarget.of_forall_pullbackSnd
       (K := Topology.precoverage.{u, v} .fpqc B S hS) hmem ?_
     rintro U g _ ⟨i⟩

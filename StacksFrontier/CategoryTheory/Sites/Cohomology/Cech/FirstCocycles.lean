@@ -287,12 +287,12 @@ public lemma productAddEquiv_mem_cocycles1_iff (x : (cechComplex E F).X 1) :
 /-- The degree-one cycles of the Čech complex are the Čech `1`-cocycles. -/
 public noncomputable def kerEquivCocycles1 :
     AddMonoidHom.ker ((cechComplex E F).d 1 2).hom ≃+ cocycles1 E F where
-  toFun x := ⟨productAddEquiv (cochainFactor E F 1) x.1,
-    (productAddEquiv_mem_cocycles1_iff E F x.1).2 (AddMonoidHom.mem_ker.1 x.2)⟩
-  invFun c := ⟨(productAddEquiv (cochainFactor E F 1)).symm c.1, by
+  toFun x := ⟨productAddEquiv (cochainFactor E F 1) x.val,
+    (productAddEquiv_mem_cocycles1_iff E F x.val).2 (AddMonoidHom.mem_ker.1 x.property)⟩
+  invFun c := ⟨(productAddEquiv (cochainFactor E F 1)).symm c.val, by
     refine AddMonoidHom.mem_ker.2 ((productAddEquiv_mem_cocycles1_iff E F _).1 ?_)
     rw [AddEquiv.apply_symm_apply]
-    exact c.2⟩
+    exact c.property⟩
   left_inv x := Subtype.ext ((productAddEquiv (cochainFactor E F 1)).symm_apply_apply _)
   right_inv c := Subtype.ext ((productAddEquiv (cochainFactor E F 1)).apply_symm_apply _)
   map_add' x y := Subtype.ext (map_add (productAddEquiv (cochainFactor E F 1)) _ _)

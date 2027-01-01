@@ -70,6 +70,16 @@ theorem exists_hom_baseMap_eq_of_comp {F F₁ F₂ : CurveFamily B hZ} (α : F�
       α δ f hf
   exact ⟨χ, hχ⟩
 
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance hasPullbacks_presheaf_CurveFamilyIsomQuasiCompact :
+    HasPullbacks ((BigFppfOver B integerBase hZ)ᵒᵖ ⥤ Type u) := inferInstance
+
+local instance (priority := high) hasPullback_presheaf_CurveFamilyIsomQuasiCompact
+    {X Y Z : (BigFppfOver B integerBase hZ)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-- **Stacks 0DSQ, the quasi-compactness of `Isom_U(Y, X)`, reduced to affine bases.** Let `F`
 and `G` be families of curves over a common base `U` with `Isom_U(F, G)` an algebraic space. If
 `Isom_T(F', G')` is a quasi-compact algebraic space for all families of curves `F'` and `G'` over
@@ -102,7 +112,8 @@ theorem isQuasiCompact_isomFunctorProjection_of_affine (F G : CurveFamily B hZ)
         yoneda.map (eqToHom h))
       (isomFunctorProjection F G (G.toBase.hom ≫ yoneda.map (eqToHom hb))) (yoneda.map g₀) :=
     hpb.of_iso (Iso.refl _) (Iso.refl _) (yoneda.mapIso (eqToIso h)) (Iso.refl _)
-      (by simp) (by simp) (by simp) (by simp [hφ]; rfl)
+      (by simp) (by simp) (by simp)
+      (by rw [hφ, Functor.map_comp, Iso.refl_hom]; erw [Category.comp_id])
   have haff : IsAffine ((BigFppfOver.toScheme B integerBase hZ).obj F'.base) := by
     rw [h]
     exact hZaff
@@ -163,15 +174,15 @@ theorem isQuasiCompactSpace_isomFunctor_of_isLimitPreserving
   let D' := D ⋙ BigAffineFppf.inclusion B integerBase hZ
   let c' := (BigAffineFppf.inclusion B integerBase hZ).mapCone c
   let p := (curvesFiberedCategory B hZ).val.p
-  let : p.IsFibered := (curvesFiberedCategory B hZ).2.isFibered
+  let : p.IsFibered := (curvesFiberedCategory B hZ).property.isFibered
   have hEq := hlim _ D c (isLimit_affineSiteStageCone B hZ F.base)
   have hdesc := Deformation.Artin.descentObj_of_essSurj p D' c'
   obtain ⟨i, xi, δ, hδ⟩ := hdesc ⟨F, rfl⟩
   obtain ⟨j, yj, ε, hε⟩ := hdesc ⟨G, hb⟩
   let k := IsCofiltered.min i j
   have hp := CurveDeformation.curvesProjectionOver_isFiberedInGroupoids (B := B) (hZ := hZ)
-  obtain ⟨xk, α, hα⟩ := hp.exists_lift (D'.map (IsCofiltered.minToLeft i j)) xi.1 xi.2
-  obtain ⟨yk, β, hβ⟩ := hp.exists_lift (D'.map (IsCofiltered.minToRight i j)) yj.1 yj.2
+  obtain ⟨xk, α, hα⟩ := hp.exists_lift (D'.map (IsCofiltered.minToLeft i j)) xi.val xi.property
+  obtain ⟨yk, β, hβ⟩ := hp.exists_lift (D'.map (IsCofiltered.minToRight i j)) yj.val yj.property
   obtain ⟨hxk, hxi, hα'⟩ := baseMap_eq_of_isHomLift α _ hα
   obtain ⟨hyk, hyj, hβ'⟩ := baseMap_eq_of_isHomLift β _ hβ
   obtain ⟨h₀, hxi', hδ'⟩ := baseMap_eq_of_isHomLift δ _ hδ

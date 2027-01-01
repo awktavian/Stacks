@@ -25,13 +25,15 @@ This is a form of clause (1) of Stacks 07V0.
 * [Stacks Project, Tag 07UY](https://stacks.math.columbia.edu/tag/07UY)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 
 open Stacks.Cohomology.SiteModules
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 noncomputable section
 
@@ -51,24 +53,25 @@ acyclic for the global sections on `X`, then `R¹(Γ(X, -) ∘ f_*)(𝓕') = 0`.
 theorem isZero_firstCohomology_of_isAffineHom' (T : CohomologyVanishingSituation.{u, m})
     {X' : AlgebraicSpaces T.site T.base T.containsBase} (f : X' ⟶ T.space)
     (hf : IsAffineHom T.site T.base T.containsBase f.hom)
-    (F : Modules.{u, u} T.site T.base T.containsBase X'.1 X'.2)
+    (F : Modules.{u, u} T.site T.base T.containsBase X'.obj X'.property)
     (hF : F.IsQuasicoherentOnSite)
     (h07UY : FirstCohomologyVanishingAtRingUniverse T.site T.base T.containsBase T.space)
     (h03DW : ∀ n, 0 < n → ChartwiseIsZeroHigherDirectImage T.site T.base T.containsBase f
       (relativelyRepresentable_of_isAffineHom T.site T.base T.containsBase f hf) F n)
     (h072Z : AcyclicPushforwardOfInjective T.site T.base T.containsBase f) :
-    have := hasInjectiveResolutions_modules T.site T.base T.containsBase X'.1 X'.2
-    have := enoughInjectives_modules T.site T.base T.containsBase T.space.1 T.space.2
+    have := hasInjectiveResolutions_modules T.site T.base T.containsBase X'.obj X'.property
+    have := enoughInjectives_modules T.site T.base T.containsBase T.space.obj T.space.property
     IsZero (((modulePushforward T.site T.base T.containsBase f ⋙
       globalSectionsFunctor.{u + 1, u, u, u} ((Stacks.SheafOfModules.Tensor.ringSheaf
         (smallEtaleRingedSite T.site T.base T.containsBase
-          T.space.1 T.space.2).O))).rightDerived 1).obj F) := by
-  have := hasInjectiveResolutions_modules T.site T.base T.containsBase X'.1 X'.2
-  have := enoughInjectives_modules T.site T.base T.containsBase T.space.1 T.space.2
+          T.space.obj T.space.property).O))).rightDerived 1).obj F) := by
+  have := hasInjectiveResolutions_modules T.site T.base T.containsBase X'.obj X'.property
+  have := enoughInjectives_modules T.site T.base T.containsBase T.space.obj T.space.property
   exact IsZero.of_iso
     (h07UY _ (isQuasicoherentOnSite_modulePushforward_of_isAffineHom_unconditional T.site T.base
       T.containsBase f hf F hF))
-    (cohomologyCollapseIsoOfIsAffineHom T.site T.base T.containsBase f hf F h03DW h072Z 1)
+    (cohomologyCollapseIsoOfIsAffineHomOfChartwise T.site T.base T.containsBase f hf F h03DW h072Z
+      1)
 
 end CohomologyVanishingSituation
 

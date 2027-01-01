@@ -31,7 +31,6 @@ attribute [local implicit_reducible] Deformation.Artin.squareZeroRing
   CategoryTheory.Functor.Fiber
   CategoryTheory.Functor.Fiber.fiberInclusion
   CategoryTheory.Functor.ChoiceOfPullbacks.pullbackFunctor
-  CategoryTheory.Under.post
 
 universe u v w
 
@@ -184,44 +183,44 @@ public def IsGeometricInfDifference
           (q.pullbackSnd ((TrivSqZeroExt.fstHom A A (RingHom.ker q)).toRingHom))) ∧
       B.inclusion.map e.hom.left = Spec.map (CommRingCat.ofHom er.toRingHom) ∧
       (∀ y : q.pullback q,
-        (er y).1.1 = y.1.1 ∧
-        (er y).1.2 =
-          ((q y.1.1, kerDifference q y) : TrivSqZeroExt A (RingHom.ker q))) ∧
-      ∃ (v w : X) (φ₁ φ₂ : x'.1.right ⟶ v)
-        (ψ : (trivialDeformation A B S hS toS hA p x hx hp M).1.right ⟶ w)
+        (er y).val.1 = y.val.1 ∧
+        (er y).val.2 =
+          ((q y.val.1, kerDifference q y) : TrivSqZeroExt A (RingHom.ker q))) ∧
+      ∃ (v w : X) (φ₁ φ₂ : x'.val.right ⟶ v)
+        (ψ : (trivialDeformation A B S hS toS hA p x hx hp M).val.right ⟶ w)
         (ε : w ⟶ v) (θ : v ⟶ v),
         p.IsStronglyCartesian r₂ φ₁ ∧ p.IsStronglyCartesian r₁ φ₂ ∧
         p.IsStronglyCartesian s ψ ∧ p.IsStronglyCartesian e.hom ε ∧
-        x'.1.hom ≫ φ₁ = x'.1.hom ≫ φ₂ ∧
-        (trivialDeformation A B S hS toS hA p x hx hp M).1.hom ≫ ψ ≫ ε =
-          x'.1.hom ≫ φ₁ ∧
+        x'.val.hom ≫ φ₁ = x'.val.hom ≫ φ₂ ∧
+        (trivialDeformation A B S hS toS hA p x hx hp M).val.hom ≫ ψ ≫ ε =
+          x'.val.hom ≫ φ₁ ∧
         p.IsHomLift (𝟙 (Over.mk toSP : BigFppfOver B S hS)) θ ∧
         φ₂ ≫ θ = φ₂ ∧
-        α.1.right ≫ φ₁ = φ₁ ≫ θ ∧
-        αI.1.right ≫ ψ ≫ ε = ψ ≫ ε ≫ θ
+        α.val.right ≫ φ₁ = φ₁ ≫ θ ∧
+        αI.val.right ≫ ψ ≫ ε = ψ ≫ ε ≫ θ
 
 include hp in
 /-- Restriction of infinitesimal automorphisms along an arrow of lifts which has an inverse
 up to the two identities is a bijection. -/
 private theorem end_restrict_bijective {U V : Under (p.obj x)}
     {a : (Under.post p).Fiber U} {b : (Under.post p).Fiber V}
-    {u : V ⟶ U} {u' : U ⟶ V} (κ : b.1 ⟶ a.1)
-    (hκ : (Under.post p).IsHomLift u κ) (κ' : a.1 ⟶ b.1)
+    {u : V ⟶ U} {u' : U ⟶ V} (κ : b.val ⟶ a.val)
+    (hκ : (Under.post p).IsHomLift u κ) (κ' : a.val ⟶ b.val)
     (hκ' : (Under.post p).IsHomLift u' κ')
-    (h1 : κ' ≫ κ = 𝟙 a.1) (h2 : κ ≫ κ' = 𝟙 b.1) :
+    (h1 : κ' ≫ κ = 𝟙 a.val) (h2 : κ ≫ κ' = 𝟙 b.val) :
     Function.Bijective (fun θ : a ⟶ a =>
       fiberEndRestrict (Under.post p) (underPost_isFiberedInGroupoids p hp x) κ hκ θ) := by
   have hq := underPost_isFiberedInGroupoids p hp x
   have key : ∀ {U V : Under (p.obj x)} {a : (Under.post p).Fiber U} {b : (Under.post p).Fiber V}
-      {u : V ⟶ U} {u' : U ⟶ V} (κ : b.1 ⟶ a.1) (hκ : (Under.post p).IsHomLift u κ)
-      (κ' : a.1 ⟶ b.1) (hκ' : (Under.post p).IsHomLift u' κ') (h : κ' ≫ κ = 𝟙 a.1)
+      {u : V ⟶ U} {u' : U ⟶ V} (κ : b.val ⟶ a.val) (hκ : (Under.post p).IsHomLift u κ)
+      (κ' : a.val ⟶ b.val) (hκ' : (Under.post p).IsHomLift u' κ') (h : κ' ≫ κ = 𝟙 a.val)
       (θ : a ⟶ a),
       fiberEndRestrict (Under.post p) hq κ' hκ' (fiberEndRestrict (Under.post p) hq κ hκ θ) =
         θ := by
     intro U V a b u u' κ hκ κ' hκ' h θ
     have hc : (Under.post p).IsHomLift (u' ≫ u) (κ' ≫ κ) := inferInstance
     rw [← fiberEndRestrict_comp (Under.post p) hq κ hκ κ' hκ' hc,
-      fiberEndRestrict_congr (Under.post p) hq (κ' ≫ κ) (𝟙 a.1) hc (IsHomLift.id a.2) h,
+      fiberEndRestrict_congr (Under.post p) hq (κ' ≫ κ) (𝟙 a.val) hc (IsHomLift.id a.property) h,
       fiberEndRestrict_id (Under.post p) hq θ]
   exact ⟨Function.LeftInverse.injective (key κ hκ κ' hκ' h1),
     Function.RightInverse.surjective (key κ' hκ' κ hκ h2)⟩
@@ -253,19 +252,19 @@ private theorem fiberSquareComparison_isEquivalence (hRS : SatisfiesRSStar B S h
     (ObjectProperty.homMk i.right) (ObjectProperty.homMk j.right)
     (ObjectProperty.hom_ext _ ((Under.w i).trans (Under.w j).symm))
     (by
-      show IsPullback ((BigFppfOver.toScheme B S hS).map i.right).appTop
+      change IsPullback ((BigFppfOver.toScheme B S hS).map i.right).appTop
         ((BigFppfOver.toScheme B S hS).map j.right).appTop
         ((BigFppfOver.toScheme B S hS).map D.arrow).appTop
         ((BigFppfOver.toScheme B S hS).map E.arrow).appTop
       rw [hf, hg]
       exact hpb)
     (by
-      show Function.Surjective
+      change Function.Surjective
         (((BigFppfOver.toScheme B S hS).map E.arrow).appTop.hom)
       rw [hg]
       exact specMap_appTop_surjective _ hsurj)
     (by
-      show RingHom.ker (((BigFppfOver.toScheme B S hS).map E.arrow).appTop.hom) ^ 2 = ⊥
+      change RingHom.ker (((BigFppfOver.toScheme B S hS).map E.arrow).appTop.hom) ^ 2 = ⊥
       rw [hg]
       exact specMap_appTop_ker_sq _ hsq)
 
@@ -284,8 +283,8 @@ private theorem end_pair_bijective (hRS : SatisfiesRSStar B S hS p hp)
     (a : (Under.post p).Fiber (Under.mk (eqToHom hx ≫ P.arrow)))
     {b₁ : (Under.post p).Fiber (Under.mk (eqToHom hx ≫ D.arrow))}
     {b₂ : (Under.post p).Fiber (Under.mk (eqToHom hx ≫ E.arrow))}
-    (φ₁ : b₁.1 ⟶ a.1) (hφ₁ : (Under.post p).IsHomLift (AffineDeformation.underMap p x hx i) φ₁)
-    (φ₂ : b₂.1 ⟶ a.1)
+    (φ₁ : b₁.val ⟶ a.val) (hφ₁ : (Under.post p).IsHomLift (AffineDeformation.underMap p x hx i) φ₁)
+    (φ₂ : b₂.val ⟶ a.val)
     (hφ₂ : (Under.post p).IsHomLift (AffineDeformation.underMap p x hx j) φ₂) :
     Function.Bijective (fun θ : a ⟶ a =>
       (fiberEndRestrict (Under.post p) (underPost_isFiberedInGroupoids p hp x) φ₁ hφ₁ θ,
@@ -305,9 +304,9 @@ private theorem end_pair_bijective (hRS : SatisfiesRSStar B S hS p hp)
 of base thickenings lies over that morphism. -/
 private theorem underPost_isHomLift_of_right {U V : Under (p.obj x)}
     {s : (Under.post p).Fiber U} {t : (Under.post p).Fiber V} (g : U ⟶ V)
-    (m : s.1 ⟶ t.1) (hm : p.IsHomLift g.right m.right) :
+    (m : s.val ⟶ t.val) (hm : p.IsHomLift g.right m.right) :
     (Under.post p).IsHomLift g m := by
-  refine IsHomLift.of_fac' (Under.post p) _ _ s.2 t.2 ?_
+  refine IsHomLift.of_fac' (Under.post p) _ _ s.property t.property ?_
   apply Under.UnderMorphism.ext
   simp only [Under.comp_right, Under.eqToHom_right, Under.post_map, Under.homMk_right]
   rw [IsHomLift.fac' p g.right m.right]
@@ -315,12 +314,12 @@ private theorem underPost_isHomLift_of_right {U V : Under (p.obj x)}
 /-- The structure arrow of a lift lies over the arrow of its deformation situation. -/
 private theorem lift_hom_isHomLift (D : AffineDeformation A B S hS toS hA)
     (a : (Under.post p).Fiber (Under.mk (eqToHom hx ≫ D.arrow))) :
-    p.IsHomLift D.arrow a.1.hom := by
-  have hy : p.obj a.1.right = D.siteOver := congrArg Under.right a.2
-  apply IsHomLift.of_fac p D.arrow a.1.hom hx hy
-  have hw := Under.w (eqToHom a.2)
+    p.IsHomLift D.arrow a.val.hom := by
+  have hy : p.obj a.val.right = D.siteOver := congrArg Under.right a.property
+  apply IsHomLift.of_fac p D.arrow a.val.hom hx hy
+  have hw := Under.w (eqToHom a.property)
   simp only [Under.eqToHom_right] at hw
-  change p.map a.1.hom ≫ eqToHom hy = eqToHom hx ≫ D.arrow at hw
+  change p.map a.val.hom ≫ eqToHom hy = eqToHom hx ≫ D.arrow at hw
   rw [hw]
   simp
 
@@ -332,8 +331,8 @@ private def liftBaseDeformation (D : AffineDeformation A B S hS toS hA) :
 /-- The structure arrow of a lift, as an arrow of lifts out of `x` itself. -/
 private def liftIdArrow (D : AffineDeformation A B S hS toS hA)
     (a : (Under.post p).Fiber (Under.mk (eqToHom hx ≫ D.arrow))) :
-    (liftId A B S hS toS hA p x hx).1 ⟶ a.1 :=
-  Under.homMk a.1.hom (Category.id_comp _)
+    (liftId A B S hS toS hA p x hx).val ⟶ a.val :=
+  Under.homMk a.val.hom (Category.id_comp _)
 
 private theorem liftIdArrow_isHomLift (D : AffineDeformation A B S hS toS hA)
     (a : (Under.post p).Fiber (Under.mk (eqToHom hx ≫ D.arrow))) :
@@ -354,7 +353,7 @@ private theorem underMap_baseMap (R : AffineDeformation A B S hS toS hA)
   apply Under.UnderMorphism.ext
   apply Over.OverMorphism.ext
   apply ObjectProperty.hom_ext
-  show Spec.map (CommRingCat.ofHom
+  change Spec.map (CommRingCat.ofHom
       ((TrivSqZeroExt.inlHom A (BasedRing.kernelSite R hq hsq).obj).comp R.aug)) =
     Spec.map (CommRingCat.ofHom
         (TrivSqZeroExt.inlHom A (BasedRing.kernelSite R hq hsq).obj)) ≫
@@ -394,14 +393,14 @@ private theorem exists_differenceMulEquiv (hRS : SatisfiesRSStar B S hS p hp)
     (hsurjE : Function.Surjective E.aug) (hsqE : RingHom.ker E.aug ^ 2 = ⊥)
     (x' : (Under.post p).Fiber (Under.mk (eqToHom hx ≫ D.toAffine.arrow)))
     (t : (Under.post p).Fiber (Under.mk (eqToHom hx ≫ E.toAffine.arrow)))
-    (ℓ : t.1 ⟶ x'.1)
+    (ℓ : t.val ⟶ x'.val)
     (hℓ : (Under.post p).IsHomLift
       (AffineDeformation.underMap p x hx ((j₂.comp dm).comp dg).toHom) ℓ) :
     ∃ Ψ : (x' ⟶ x') ≃ (t ⟶ t),
       (∀ α β : x' ⟶ x', Ψ (α ≫ β) = Ψ α ≫ Ψ β) ∧
       ∃ (v : (Under.post p).Fiber (Under.mk (eqToHom hx ≫ PP.toAffine.arrow)))
         (w : (Under.post p).Fiber (Under.mk (eqToHom hx ≫ QQ.toAffine.arrow)))
-        (φ₁ φ₂ : x'.1 ⟶ v.1) (ψ : t.1 ⟶ w.1) (ε : w.1 ⟶ v.1)
+        (φ₁ φ₂ : x'.val ⟶ v.val) (ψ : t.val ⟶ w.val) (ε : w.val ⟶ v.val)
         (_hφ₁ : (Under.post p).IsHomLift
           (AffineDeformation.underMap p x hx i₁.toHom) φ₁)
         (_hφ₂ : (Under.post p).IsHomLift
@@ -438,11 +437,11 @@ private theorem exists_differenceMulEquiv (hRS : SatisfiesRSStar B S hS p hp)
   have : (Under.post p).IsStronglyCartesian
       (AffineDeformation.underMap p x hx dg.toHom) κ := c'.isStronglyCartesian _ _
   have : (Under.post p).IsHomLift
-      (𝟙 (Under.mk (eqToHom hx ≫ D.toAffine.arrow))) (𝟙 x'.1) := IsHomLift.id x'.2
+      (𝟙 (Under.mk (eqToHom hx ≫ D.toAffine.arrow))) (𝟙 x'.val) := IsHomLift.id x'.property
   have h₁ := hinv _ _ hdg₁
   have h₂ := hinv _ _ hdg₂
-  let φ₁ := Functor.IsStronglyCartesian.map (Under.post p) _ κ h₁ (𝟙 x'.1)
-  let φ₂ := Functor.IsStronglyCartesian.map (Under.post p) _ κ h₂ (𝟙 x'.1)
+  let φ₁ := Functor.IsStronglyCartesian.map (Under.post p) _ κ h₁ (𝟙 x'.val)
+  let φ₂ := Functor.IsStronglyCartesian.map (Under.post p) _ κ h₂ (𝟙 x'.val)
   have hφ₁ : (Under.post p).IsHomLift
       (AffineDeformation.underMap p x hx i₁.toHom) φ₁ := inferInstance
   have hφ₂ : (Under.post p).IsHomLift
@@ -477,20 +476,20 @@ private theorem exists_differenceMulEquiv (hRS : SatisfiesRSStar B S hS p hp)
   have hψ₁fac : ψ₁ ≫ lam = φ₁ := Functor.IsStronglyCartesian.fac (Under.post p) _ lam h₄ φ₁
   -- the inverse of the transport
   have : (Under.post p).IsHomLift
-      (𝟙 (Under.mk (eqToHom hx ≫ PP.toAffine.arrow))) (𝟙 v.1) := IsHomLift.id v.2
+      (𝟙 (Under.mk (eqToHom hx ≫ PP.toAffine.arrow))) (𝟙 v.val) := IsHomLift.id v.property
   have : (Under.post p).IsHomLift
-      (𝟙 (Under.mk (eqToHom hx ≫ QQ.toAffine.arrow))) (𝟙 vQ.1) := IsHomLift.id vQ.2
+      (𝟙 (Under.mk (eqToHom hx ≫ QQ.toAffine.arrow))) (𝟙 vQ.val) := IsHomLift.id vQ.property
   have hinvc := BasedRing.RingMap.inverse_comp R dm eiso heiso
   have hcinv := BasedRing.RingMap.comp_inverse R dm eiso heiso
   have h₆ := hinv _ _ hinvc
-  let lam' := Functor.IsStronglyCartesian.map (Under.post p) _ lam h₆ (𝟙 v.1)
+  let lam' := Functor.IsStronglyCartesian.map (Under.post p) _ lam h₆ (𝟙 v.val)
   have hlam' : (Under.post p).IsHomLift
       (AffineDeformation.underMap p x hx (dm.inverse R eiso heiso).toHom) lam' :=
     inferInstance
-  have hlam'fac : lam' ≫ lam = 𝟙 v.1 :=
-    Functor.IsStronglyCartesian.fac (Under.post p) _ lam h₆ (𝟙 v.1)
+  have hlam'fac : lam' ≫ lam = 𝟙 v.val :=
+    Functor.IsStronglyCartesian.fac (Under.post p) _ lam h₆ (𝟙 v.val)
   have hu := (hinv _ _ hcinv).symm
-  have hlamfac' : lam ≫ lam' = 𝟙 vQ.1 := by
+  have hlamfac' : lam ≫ lam' = 𝟙 vQ.val := by
     have : (Under.post p).IsHomLift
         (𝟙 (Under.mk (eqToHom hx ≫ QQ.toAffine.arrow))) (lam ≫ lam') :=
       isHomLift_congr (Under.post p) hu (lam ≫ lam') inferInstance
@@ -499,7 +498,7 @@ private theorem exists_differenceMulEquiv (hRS : SatisfiesRSStar B S hS p hp)
     have e1 := Functor.IsStronglyCartesian.map_uniq (Under.post p) _ lam hfid lam
       (lam ≫ lam') (by rw [Category.assoc, hlam'fac, Category.comp_id])
     have e2 := Functor.IsStronglyCartesian.map_uniq (Under.post p) _ lam hfid lam
-      (𝟙 vQ.1) (Category.id_comp _)
+      (𝟙 vQ.val) (Category.id_comp _)
     exact e1.trans e2.symm
   -- the two (RS*) decompositions and the transport bijection
   have hbijP := end_pair_bijective A B S hS toS hA p x hx hp hRS D.toAffine D.toAffine
@@ -511,7 +510,7 @@ private theorem exists_differenceMulEquiv (hRS : SatisfiesRSStar B S hS p hp)
   let fQ := (Equiv.ofBijective _ hbijTr).trans (Equiv.ofBijective _ hbijQ)
   have hfst : ∀ θ : v ⟶ v, (eP θ).1 = (fQ θ).1 := by
     intro θ
-    show fiberEndRestrict (Under.post p) hqg φ₁ hφ₁ θ =
+    change fiberEndRestrict (Under.post p) hqg φ₁ hφ₁ θ =
       fiberEndRestrict (Under.post p) hqg ψ₁ hψ₁
         (fiberEndRestrict (Under.post p) hqg lam hlam θ)
     rw [← fiberEndRestrict_comp (Under.post p) hqg lam hlam ψ₁ hψ₁ inferInstance]
@@ -524,7 +523,7 @@ private theorem exists_differenceMulEquiv (hRS : SatisfiesRSStar B S hS p hp)
   have hfQmul : ∀ θ θ' : v ⟶ v,
       fQ (θ ≫ θ') = ((fQ θ).1 ≫ (fQ θ').1, (fQ θ).2 ≫ (fQ θ').2) := by
     intro θ θ'
-    show (fiberEndRestrict (Under.post p) hqg ψ₁ hψ₁
+    change (fiberEndRestrict (Under.post p) hqg ψ₁ hψ₁
         (fiberEndRestrict (Under.post p) hqg lam hlam (θ ≫ θ')),
       fiberEndRestrict (Under.post p) hqg ψ₂ hψ₂
         (fiberEndRestrict (Under.post p) hqg lam hlam (θ ≫ θ'))) = _
@@ -534,7 +533,7 @@ private theorem exists_differenceMulEquiv (hRS : SatisfiesRSStar B S hS p hp)
   refine ⟨equivFromPairCoordinates eP fQ hfst (𝟙 x'), ?_,
     v, vQ, φ₁, φ₂, ψ₂, lam, hφ₁, hφ₂, hψ₂, hlam, ?_⟩
   · intro α β
-    show (fQ (eP.symm (𝟙 x', α ≫ β))).2 =
+    change (fQ (eP.symm (𝟙 x', α ≫ β))).2 =
       (fQ (eP.symm (𝟙 x', α))).2 ≫ (fQ (eP.symm (𝟙 x', β))).2
     have hsym : eP.symm (𝟙 x', α ≫ β) = eP.symm (𝟙 x', α) ≫ eP.symm (𝟙 x', β) := by
       apply eP.injective
@@ -544,13 +543,13 @@ private theorem exists_differenceMulEquiv (hRS : SatisfiesRSStar B S hS p hp)
   · intro α
     refine ⟨eP.symm (𝟙 x', α), ?_, ?_, ?_⟩
     · have h1 : fiberEndRestrict (Under.post p) hqg φ₁ hφ₁ (eP.symm (𝟙 x', α)) = 𝟙 x' := by
-        show (eP (eP.symm (𝟙 x', α))).1 = 𝟙 x'
+        change (eP (eP.symm (𝟙 x', α))).1 = 𝟙 x'
         rw [eP.apply_symm_apply]
       have hf := fiberEndRestrict_fac (Under.post p) hqg φ₁ hφ₁ (eP.symm (𝟙 x', α))
       rw [h1, CategoryTheory.Functor.map_id, Category.id_comp] at hf
       exact hf.symm
     · have h2 : fiberEndRestrict (Under.post p) hqg φ₂ hφ₂ (eP.symm (𝟙 x', α)) = α := by
-        show (eP (eP.symm (𝟙 x', α))).2 = α
+        change (eP (eP.symm (𝟙 x', α))).2 = α
         rw [eP.apply_symm_apply]
       have hf := fiberEndRestrict_fac (Under.post p) hqg φ₂ hφ₂ (eP.symm (𝟙 x', α))
       rw [h2] at hf
@@ -634,7 +633,7 @@ private theorem exists_infDifferenceEquiv (hRS : SatisfiesRSStar B S hS p hp)
   intro α
   obtain ⟨θ, hw₁, hw₂, hw₃⟩ := hwit α
   have hcart : ∀ {U V : Under (p.obj x)} {a : (Under.post p).Fiber U}
-      {b : (Under.post p).Fiber V} (f : U ⟶ V) (φ : a.1 ⟶ b.1),
+      {b : (Under.post p).Fiber V} (f : U ⟶ V) (φ : a.val ⟶ b.val),
       (Under.post p).IsHomLift f φ → p.IsStronglyCartesian f.right φ.right := by
     intro U V a b f φ h
     have := underPost_isHomLift_right p f φ h
@@ -653,10 +652,10 @@ private theorem exists_infDifferenceEquiv (hRS : SatisfiesRSStar B S hS p hp)
       (BasedRing.differenceEquiv R hq hsq) rfl,
     BasedRing.differenceEquiv R hq hsq, rfl, rfl, rfl, rfl,
     (squareZeroDifferenceEquiv R.aug hq hsq).property,
-    v.1.right, w.1.right, φ₂.right, φ₁.right, ψ.right, ε.right, θ.1.right,
+    v.val.right, w.val.right, φ₂.right, φ₁.right, ψ.right, ε.right, θ.val.right,
     hcart _ _ hφ₂, hcart _ _ hφ₁, hcart _ _ hψ, hcart _ _ hε,
     (Under.w φ₂).trans (Under.w φ₁).symm, ?_,
-    underPost_isHomLift_right p (𝟙 _) θ.1 θ.2, ?_, ?_, ?_⟩
+    underPost_isHomLift_right p (𝟙 _) θ.val θ.property, ?_, ?_, ?_⟩
   · exact (Under.w (ψ ≫ ε)).trans (Under.w φ₂).symm
   · exact congrArg Under.Hom.right hw₁
   · exact congrArg Under.Hom.right hw₂

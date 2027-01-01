@@ -52,6 +52,12 @@ constructs them is imported by the one that discharges the statement for the 1-m
 * [Stacks Project, Tag 07AC](https://stacks.math.columbia.edu/tag/07AC)
 -/
 
+open Stacks.Sites.FibredCategory.MorphismSituation in
+attribute [local instance] hasPointwiseLeftDerivedFunctor_abelianLowerShriekOnHomotopy
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.hasSheafifyBaseTopology
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.hasSheafifySourceTopology
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.hasSheafifyTotalTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -68,19 +74,23 @@ attribute [local instance] HasDerivedCategory.standard
 
 /-- **Stacks 07AC for `π_!`**, existence with no hypothesis: the acyclicity statement for the
 target's projection is the one of its fibred category. -/
-instance hasPointwiseLeftDerivedFunctor_totalAbelianLowerShriekOnHomotopy :
+theorem hasPointwiseLeftDerivedFunctor_totalAbelianLowerShriekOnHomotopy :
     (S.totalAbelianLowerShriekOnHomotopy ⋙ DerivedCategory.Qh).HasPointwiseLeftDerivedFunctor
       (HomotopyCategory.quasiIso (Sheaf S.totalTopology AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂})
         (ComplexShape.up ℤ)) :=
   S.hasPointwiseLeftDerivedTotalAbelianLowerShriek (totalSituation S).abelianLowerShriekAcyclic
 
+attribute [local instance] hasPointwiseLeftDerivedFunctor_totalAbelianLowerShriekOnHomotopy
+
 /-- **Stacks 07AC for `π'_!`**, existence with no hypothesis: the acyclicity statement for the
 source's projection is the one of its fibred category. -/
-instance hasPointwiseLeftDerivedFunctor_sourceAbelianLowerShriekOnHomotopy :
+theorem hasPointwiseLeftDerivedFunctor_sourceAbelianLowerShriekOnHomotopy :
     (S.sourceAbelianLowerShriekOnHomotopy ⋙ DerivedCategory.Qh).HasPointwiseLeftDerivedFunctor
       (HomotopyCategory.quasiIso (Sheaf S.sourceTopology AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂})
         (ComplexShape.up ℤ)) :=
   S.hasPointwiseLeftDerivedSourceAbelianLowerShriek (sourceSituation S).abelianLowerShriekAcyclic
+
+attribute [local instance] hasPointwiseLeftDerivedFunctor_sourceAbelianLowerShriekOnHomotopy
 
 /-- **Stacks 08PD, the identification `Lπ'_! = Lπ_! ∘ Lg_!`**, for every situation of
 Stacks 08PA. The three derived lower-shriek functors are left adjoint to the three derived

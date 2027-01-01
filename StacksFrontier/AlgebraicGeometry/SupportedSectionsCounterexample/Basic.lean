@@ -369,7 +369,7 @@ theorem supportedSections_openSheaf_eq_zero (U : (Opens space.{u})ᵒᵖ)
     (t : (supportedSectionsSheaf closedSet.{u} (openSheaf R M)).1.val.obj U) : t = 0 := by
   have hsupp := (mem_supportedSectionsSheafι_range_iff closedSet.{u} (openSheaf R M) U
     ((supportedSectionsSheafι closedSet.{u} (openSheaf R M)).val.app U t)).mp ⟨t, rfl⟩
-  refine (supportedSectionsSheaf closedSet.{u} (openSheaf R M)).2.2.1 U ?_
+  refine (supportedSectionsSheaf closedSet.{u} (openSheaf R M)).2.property.1 U ?_
   rw [map_zero]
   exact openSections_eq_zero_of_suppSection R M (unop U) _ hsupp
 

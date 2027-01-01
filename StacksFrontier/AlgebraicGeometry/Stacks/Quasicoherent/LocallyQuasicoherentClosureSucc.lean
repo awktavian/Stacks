@@ -40,15 +40,15 @@ scheme below an object is exact, and on a small étale site quasi-coherence at s
 * [Stacks Project, Tag 0GNB](https://stacks.math.columbia.edu/tag/0GNB)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public section
 
--- The ambient-universe instances on sheaves of modules state their module universe as a `max`
--- pattern which the module universe `u + 1` below does not match syntactically.
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-  Stacks.Cohomology.SiteModules.moduleSheavesEnoughInjectives
-  Stacks.ModulesOnACategory.ChaoticComparison.sheafOfModules_isGrothendieckAbelian
-  Stacks.ModulesOnACategory.ChaoticComparison.sheafOfModules_hasDerivedCategory
+-- The ambient-universe instance `sheafOfModules_hasDerivedCategory` states its module universe as
+-- a `max` pattern which the module universe `u + 1` below does not match syntactically.
+attribute [-instance] Stacks.ModulesOnACategory.ChaoticComparison.sheafOfModules_hasDerivedCategory
 
 open CategoryTheory CategoryTheory.Limits
 
@@ -80,7 +80,7 @@ theorem isClosedUnderKernels_isLocallyQuasicoherent_succ :
     rintro _ ⟨f, k, hk, hF, hG⟩
     refine (isLocallyQuasicoherent_iff B E h S hS p hp _).2 fun x ↦ ?_
     let r := restrictSheafToSmallEtale.{u, u + 1, u, u + 1} B E h S hS p hp x
-    have := SmallEtale.isClosedUnderKernels_isQuasicoherentOnSite_succ E (p.obj x).left.1
+    have := SmallEtale.isClosedUnderKernels_isQuasicoherentOnSite_succ E (p.obj x).left.obj
       (contains_base B E h S hS p x)
     exact (SheafOfModules.isQuasicoherentOnSite _).prop_of_isLimit_kernelFork
       ((KernelFork.isLimitMapConeEquiv k r) (isLimitOfPreserves r hk))
@@ -96,7 +96,7 @@ theorem isClosedUnderCokernels_isLocallyQuasicoherent_succ_of_category :
     rintro _ ⟨f, k, hk, hF, hG⟩
     refine (isLocallyQuasicoherent_iff B E h S hS p hp _).2 fun x ↦ ?_
     let r := restrictSheafToSmallEtale.{u, u + 1, u, u + 1} B E h S hS p hp x
-    have := SmallEtale.isClosedUnderCokernels_isQuasicoherentOnSite_succ E (p.obj x).left.1
+    have := SmallEtale.isClosedUnderCokernels_isQuasicoherentOnSite_succ E (p.obj x).left.obj
       (contains_base B E h S hS p x)
     exact (SheafOfModules.isQuasicoherentOnSite _).prop_of_isColimit_cokernelCofork
       ((CokernelCofork.isColimitMapCoconeEquiv k r) (isColimitOfPreserves r hk))
@@ -117,7 +117,7 @@ theorem isLocallyQuasicoherent_X₂_of_shortExact_succ
   refine (isLocallyQuasicoherent_iff B E h S hS p hp _).2 fun x ↦ ?_
   let r := restrictSheafToSmallEtale.{u, u + 1, u, u + 1} B E h S hS p hp x
   have : r.PreservesZeroMorphisms := ⟨fun _ _ ↦ rfl⟩
-  exact SmallEtale.isQuasicoherentOnSite_X₂_of_shortExact_succ E (p.obj x).left.1
+  exact SmallEtale.isQuasicoherentOnSite_X₂_of_shortExact_succ E (p.obj x).left.obj
     (contains_base B E h S hS p x) (hSc.map_of_exact r)
     (isQuasicoherentOnSite_restrictSheafToSmallEtale_obj h₁ x)
     (isQuasicoherentOnSite_restrictSheafToSmallEtale_obj h₃ x)

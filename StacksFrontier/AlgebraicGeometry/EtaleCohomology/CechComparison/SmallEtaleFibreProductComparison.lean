@@ -39,19 +39,19 @@ iterated fibre products of the image covering are isomorphisms. -/
 public theorem smallEtaleStandardCoverings_isIso_cechProductMapOfFunctor :
     ∀ {U : S.Etale}
       (E : { E : PreZeroHypercover.{u} U // E.sieve₀ ∈ Scheme.smallEtaleTopology S U })
-      (hE : E ∈ smallEtaleStandardCoverings S U) (p : ℕ) (i : Fin (p + 1) → E.1.I₀),
-        letI : ∀ (q : ℕ) (j : Fin (q + 1) → E.1.I₀),
-          HasProduct (fun a ↦ Over.mk (E.1.f (j a))) :=
+      (hE : E ∈ smallEtaleStandardCoverings S U) (p : ℕ) (i : Fin (p + 1) → E.val.I₀),
+        letI : ∀ (q : ℕ) (j : Fin (q + 1) → E.val.I₀),
+          HasProduct (fun a ↦ Over.mk (E.val.f (j a))) :=
             smallEtaleStandardCoverings_hasProducts S E hE
-        letI : ∀ (q : ℕ) (j : Fin (q + 1) → (E.1.map (Scheme.Etale.forget S)).I₀),
-          HasProduct (fun a ↦ Over.mk ((E.1.map (Scheme.Etale.forget S)).f (j a))) :=
+        letI : ∀ (q : ℕ) (j : Fin (q + 1) → (E.val.map (Scheme.Etale.forget S)).I₀),
+          HasProduct (fun a ↦ Over.mk ((E.val.map (Scheme.Etale.forget S)).f (j a))) :=
             smallEtaleStandardCoverings_hasImageProducts S E hE
-        IsIso (Stacks.CechSite.cechProductMapOfFunctor (Scheme.Etale.forget S) E.1 p i) := by
+        IsIso (Stacks.CechSite.cechProductMapOfFunctor (Scheme.Etale.forget S) E.val p i) := by
   intro U E hE p i
-  let : PreservesLimit (Discrete.functor (fun a ↦ Over.mk (E.1.f (i a))))
+  let : PreservesLimit (Discrete.functor (fun a ↦ Over.mk (E.val.f (i a))))
       (Over.post (X := U) (Scheme.Etale.forget S)) :=
-    Stacks.Sites.preservesLimit_fibreProducts_overPost (Scheme.Etale.forget S) E.1
+    Stacks.Sites.preservesLimit_fibreProducts_overPost (Scheme.Etale.forget S) E.val
       (fun _ _ _ ↦ inferInstance) (fun _ _ _ ↦ inferInstance) p i
-  exact Stacks.CechSite.isIso_cechProductMapOfFunctor (Scheme.Etale.forget S) E.1 p i
+  exact Stacks.CechSite.isIso_cechProductMapOfFunctor (Scheme.Etale.forget S) E.val p i
 
 end AlgebraicGeometry

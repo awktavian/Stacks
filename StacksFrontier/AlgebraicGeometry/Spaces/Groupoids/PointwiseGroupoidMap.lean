@@ -68,13 +68,13 @@ theorem evaluationHom_naturality {I : Type u} [Category.{v} I]
   refine CategoryTheory.Functor.ext hObj fun x y m => ?_
   exact Deformation.hom_eq_transport ℋ b.as (hObj x) (hObj y) _ _ (by
     change (ℋ.evaluationArrowEquiv b.as _ _
-        ((f.evaluation b.as).map ((Deformation.evaluationMap 𝒢 g.as).map m))).1 =
+        ((f.evaluation b.as).map ((Deformation.evaluationMap 𝒢 g.as).map m))).val =
       (ℋ.evaluationArrowEquiv b.as _ _
-        ((Deformation.evaluationMap ℋ g.as).map ((f.evaluation a.as).map m))).1
+        ((Deformation.evaluationMap ℋ g.as).map ((f.evaluation a.as).map m))).val
     simp only [Deformation.GroupoidInFunctors.Hom.evaluation_map_arrow,
       Deformation.evaluationMap_map_arrow]
     exact f.mapArrows.naturality_apply g.as
-      (𝒢.evaluationArrowEquiv a.as x y m).1)
+      (𝒢.evaluationArrowEquiv a.as x y m).val)
 
 variable {𝒞 : Type u} [Category.{v} 𝒞]
 

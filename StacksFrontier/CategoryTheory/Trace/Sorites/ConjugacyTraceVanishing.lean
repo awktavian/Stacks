@@ -55,12 +55,12 @@ theorem sum_smul_eq_card_stabilizer_nsmul {G : Type u} [Group G] [Fintype G] {X 
         invFun := fun s => ⟨k₀ * s, ?_⟩
         left_inv := fun k => by ext; simp
         right_inv := fun s => by ext; simp }
-    · have hk := (Finset.mem_filter.1 k.2).2
-      have hk' : k.1 • b = k₀ • b := congrArg Subtype.val hk
+    · have hk := (Finset.mem_filter.1 k.property).2
+      have hk' : k.val • b = k₀ • b := congrArg Subtype.val hk
       rw [mem_stabilizer_iff, mul_smul, hk', inv_smul_smul]
     · refine Finset.mem_filter.2 ⟨Finset.mem_univ _, Subtype.ext ?_⟩
       change (k₀ * s) • b = k₀ • b
-      rw [mul_smul, mem_stabilizer_iff.1 s.2]
+      rw [mul_smul, mem_stabilizer_iff.1 s.property]
   rw [Finset.sum_congr rfl (fun k hk => by rw [(Finset.mem_filter.1 hk).2]), Finset.sum_const,
     hfib]
 

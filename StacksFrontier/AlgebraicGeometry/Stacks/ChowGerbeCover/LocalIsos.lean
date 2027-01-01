@@ -152,7 +152,7 @@ noncomputable def tautological (x₁ x₂ : algebraicSpaceStack.{u, w} B S hS Z 
       (algebraicSpaceStackMap.{u, w} B S hS hI hZ (isomSpaceOverSpaceProj B S hS Z hZ x₁ x₂) ≫ x₁)
       (algebraicSpaceStackMap.{u, w} B S hS hI hZ (isomSpaceOverSpaceProj B S hS Z hZ x₁ x₂) ≫
         x₂) :=
-  ⟨fun _ t => t.2.1, fun _ _ => rfl⟩
+  ⟨fun _ t => t.2.val, fun _ _ => rfl⟩
 
 /-- Families of isomorphisms between equal 1-morphisms. -/
 theorem nonempty_congr {x₁ x₂ x₁' x₂' : algebraicSpaceStack.{u, w} B S hS Z hZ ⟶ 𝒳}
@@ -280,9 +280,9 @@ theorem exists_finite_cover_isomFamily_pair
     exact (Subfunctor.toRange_ι (ι j)).symm
   have hOV : O ≤ V₁.preimage r := by
     rintro T _ ⟨a, rfl⟩
-    show ((ι j ≫ r).app T a) ∈ V₁.obj T
+    change ((ι j ≫ r).app T a) ∈ V₁.obj T
     rw [hιq j]
-    exact ((q j).app T a).2
+    exact ((q j).app T a).property
   refine ⟨O, hO, hOV, Space.mem_range_pointsMap_range_ι (ι j) hj, ?_⟩
   have hfac : e.inv ≫ q j = Subfunctor.homOfLe hOV ≫ V₁.fromPreimage r := by
     rw [← cancel_mono V₁.ι, Category.assoc, Category.assoc, ← hιq j, ← Category.assoc, he,

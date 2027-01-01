@@ -156,39 +156,37 @@ public theorem pieceSectionHom_smul (n : ℕ) (W : s.base.Opens) (W' : s'.base.O
 by the image of the irrelevant ideal of `𝒜(W)` under
 `Stacks.RelativeProj.Situation.gradedBaseChange`. -/
 public theorem irrelevant_le_gradedBaseChange (W : s.base.affineOpens) (W' : s'.base.affineOpens)
-    (h : W'.1 ≤ g ⁻¹ᵁ W.1) (hΦ : ∀ n : ℕ, IsIso (Φ.app (n : ℤ))) :
-    (s'.chartGrading W')₊ ≤ ((s.chartGrading W)₊).map (gradedBaseChange g Φ W.1 W'.1 h) := by
+    (h : W'.val ≤ g ⁻¹ᵁ W.val) (hΦ : ∀ n : ℕ, IsIso (Φ.app (n : ℤ))) :
+    (s'.chartGrading W')₊ ≤ ((s.chartGrading W)₊).map (gradedBaseChange g Φ W.val W'.val h) := by
   rw [HomogeneousIdeal.irrelevant_le]
   intro i hi x hx
-  obtain ⟨a, rfl⟩ : ∃ a, DirectSum.of (s'.sectionPieces W'.1) i a = x := hx
-  let aUV : Algebra ↥Γ(s.base, W.1) ↥Γ(s'.base, W'.1) := (g.appLE W.1 W'.1 h).hom.toAlgebra
-  let mUV : Module ↥Γ(s.base, W.1) ↥Γ(s'.pieceNat i, W'.1) :=
-    Module.compHom _ (g.appLE W.1 W'.1 h).hom
-  let tUV : IsScalarTower ↥Γ(s.base, W.1) ↥Γ(s'.base, W'.1) ↥Γ(s'.pieceNat i, W'.1) :=
-    ⟨fun x y z => mul_smul ((g.appLE W.1 W'.1 h).hom x) y z⟩
-  let rho : ↥Γ(s.pieceNat i, W.1) →ₗ[↥Γ(s.base, W.1)] ↥Γ(s'.pieceNat i, W'.1) :=
-    { toFun := fun b => pieceSectionHom g Φ i W.1 W'.1 h b
+  obtain ⟨a, rfl⟩ : ∃ a, DirectSum.of (s'.sectionPieces W'.val) i a = x := hx
+  let aUV : Algebra ↥Γ(s.base, W.val) ↥Γ(s'.base, W'.val) := (g.appLE W.val W'.val h).hom.toAlgebra
+  let mUV : Module ↥Γ(s.base, W.val) ↥Γ(s'.pieceNat i, W'.val) :=
+    Module.compHom _ (g.appLE W.val W'.val h).hom
+  let tUV : IsScalarTower ↥Γ(s.base, W.val) ↥Γ(s'.base, W'.val) ↥Γ(s'.pieceNat i, W'.val) :=
+    ⟨fun x y z => mul_smul ((g.appLE W.val W'.val h).hom x) y z⟩
+  let rho : ↥Γ(s.pieceNat i, W.val) →ₗ[↥Γ(s.base, W.val)] ↥Γ(s'.pieceNat i, W'.val) :=
+    { toFun := fun b => pieceSectionHom g Φ i W.val W'.val h b
       map_add' := fun b c => map_add _ _ _
-      map_smul' := fun r b => pieceSectionHom_smul g Φ i W.1 W'.1 h r b }
-  have hbc : IsBaseChange ↥Γ(s'.base, W'.1) rho :=
+      map_smul' := fun r b => pieceSectionHom_smul g Φ i W.val W'.val h r b }
+  have hbc : IsBaseChange ↥Γ(s'.base, W'.val) rho :=
     isBaseChange_pieceSectionHom g Φ i (isAffineOpen W) (isAffineOpen W') h (hΦ i)
       (fun _ => rfl) rho (fun _ => rfl)
-  refine hbc.inductionOn a
-    (fun b => DirectSum.of (s'.sectionPieces W'.1) i b ∈
-      (((s.chartGrading W)₊).map (gradedBaseChange g Φ W.1 W'.1 h)).toAddSubmonoid) ?_ ?_ ?_ ?_
-  · exact map_zero (DirectSum.of (s'.sectionPieces W'.1) i) ▸ zero_mem _
+  refine hbc.inductionOn a (motive := fun b => DirectSum.of (s'.sectionPieces W'.val) i b ∈
+      (((s.chartGrading W)₊).map (gradedBaseChange g Φ W.val W'.val h)).toAddSubmonoid) ?_ ?_ ?_
   · intro b
-    have hm : gradedBaseChange g Φ W.1 W'.1 h (DirectSum.of (s.sectionPieces W.1) i b)
-        = DirectSum.of (s'.sectionPieces W'.1) i (pieceSectionHom g Φ i W.1 W'.1 h b) :=
-      sectionRingBaseChange_of g Φ W.1 W'.1 h i b
-    show DirectSum.of (s'.sectionPieces W'.1) i (pieceSectionHom g Φ i W.1 W'.1 h b) ∈ _
+    have hm : gradedBaseChange g Φ W.val W'.val h (DirectSum.of (s.sectionPieces W.val) i b)
+        = DirectSum.of (s'.sectionPieces W'.val) i (pieceSectionHom g Φ i W.val W'.val h b) :=
+      sectionRingBaseChange_of g Φ W.val W'.val h i b
+    change DirectSum.of (s'.sectionPieces W'.val) i (pieceSectionHom g Φ i W.val W'.val h b) ∈ _
     rw [← hm]
     exact Ideal.mem_map_of_mem _ (HomogeneousIdeal.mem_irrelevant_of_mem _ hi ⟨b, rfl⟩)
   · intro r b ih
-    rw [s'.of_smul W'.1 i r b]
+    rw [s'.of_smul W'.val i r b]
     exact Ideal.mul_mem_right _ _ ih
   · intro b c hb hc
-    exact map_add (DirectSum.of (s'.sectionPieces W'.1) i) b c ▸ add_mem hb hc
+    exact map_add (DirectSum.of (s'.sectionPieces W'.val) i) b c ▸ add_mem hb hc
 
 end
 

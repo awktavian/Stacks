@@ -208,7 +208,7 @@ theorem triv_trivializationOfSection (u : Γ(M, ⊤)) {V : X.Opens}
 theorem basis_trivializationOfSection (u : Γ(M, ⊤)) {V : X.Opens}
     (hV : V ≤ Stacks.NonvanishingOpen.nonvanishingOpen X M u) :
     Stacks.NonvanishingOpen.basis (trivializationOfSection M u hV) = resTop M u V := by
-  show (trivEquiv M u ((𝟙 V).le.trans hV)).symm.symm 1 = resTop M u V
+  change (trivEquiv M u ((𝟙 V).le.trans hV)).symm.symm 1 = resTop M u V
   rw [LinearEquiv.symm_symm, trivEquiv_apply, one_smul]
 
 /-- **The ratio of a global section by the generator**, and the identity that defines it:
@@ -239,7 +239,7 @@ theorem exists_isAffineOpen_trivialization (x : X) :
       Nonempty (Stacks.SheafDescent.Trivialization X.presheaf M.val V) := by
   obtain ⟨V, hxV, ⟨t⟩⟩ := Stacks.SectionProduct.exists_trivialization_at M x
   obtain ⟨_, ⟨V', hV', rfl⟩, hxV', hVV'⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open hxV V.2
+    X.isBasis_affineOpens.exists_subset_of_mem_open hxV V.is_open'
   exact ⟨V', hxV', hV', ⟨t.comp (homOfLE hVV')⟩⟩
 
 section Powers

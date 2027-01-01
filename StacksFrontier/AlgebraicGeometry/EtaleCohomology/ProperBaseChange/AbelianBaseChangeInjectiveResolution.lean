@@ -25,6 +25,10 @@ instantiates this statement at a given universe rather than elaborating it there
 * `Stacks.EtaleCohomology.exists_resolution_quasiIso_etaleAbelianBaseChange`.
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits

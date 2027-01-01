@@ -44,11 +44,7 @@ morphism is left exact at section universe `u + 1`.
 
 @[expose] public section
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-  Stacks.Cohomology.SiteModules.moduleSheavesEnoughInjectives
-  Stacks.ModulesOnACategory.ChaoticComparison.sheafOfModules_isGrothendieckAbelian
-  Stacks.ModulesOnACategory.ChaoticComparison.sheafOfModules_hasDerivedCategory
+attribute [-instance] Stacks.ModulesOnACategory.ChaoticComparison.sheafOfModules_hasDerivedCategory
 
 open CategoryTheory CategoryTheory.Limits
 
@@ -125,7 +121,7 @@ target (`hker`), which always holds by
 `AlgebraicGeometry.Stack.preservesFiniteLimits_sheafifiedPullbackComparisonUnivLE_succ`. -/
 theorem isWeakSerreClass_locallyQuasicoherentFlatBaseChangeSheafRule_of_preservesKernel
     (hker : ∀ {x y : 𝒴} (φ : x ⟶ y), Flat (B.inclusion.map (q.map φ).left) →
-      ∀ {M N : SheafOfModules.{u + 1} (SmallEtale.structureSheaf E (q.obj y).left.1
+      ∀ {M N : SheafOfModules.{u + 1} (SmallEtale.structureSheaf E (q.obj y).left.obj
           (contains_base B E h S hS q y))} (f : M ⟶ N),
         M.IsQuasicoherentOnSite → N.IsQuasicoherentOnSite →
           PreservesLimit (parallelPair f 0)

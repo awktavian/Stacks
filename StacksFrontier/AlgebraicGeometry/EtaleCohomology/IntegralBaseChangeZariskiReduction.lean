@@ -58,8 +58,8 @@ abbrev zariskiIndex (g : Y' ⟶ Y) : Type u :=
 `Y'`.**  Every point of `Y'` lies in such a member: its image lies in some affine open `W` of
 `Y`, and the affine opens contained in the open set `g⁻¹(W)` cover it. -/
 lemma zariskiIndex_cover (g : Y' ⟶ Y) :
-    Presieve.ofArrows (fun i : zariskiIndex g ↦ ((i.2.1 : Y'.Opens)).toScheme)
-        (fun i ↦ ((i.2.1 : Y'.Opens)).ι) ∈ Scheme.etalePrecoverage Y' :=
+    Presieve.ofArrows (fun i : zariskiIndex g ↦ ((i.2.val : Y'.Opens)).toScheme)
+        (fun i ↦ ((i.2.val : Y'.Opens)).ι) ∈ Scheme.etalePrecoverage Y' :=
   mem_etalePrecoverage_of_isOpenImmersion _ fun x ↦ by
     obtain ⟨W, hW, hxW, -⟩ :=
       exists_isAffineOpen_mem_and_subset (X := Y) (x := g.base x) (U := ⊤) trivial
@@ -159,15 +159,15 @@ noncomputable def zariskiData (g' : X' ⟶ X) (f' : X' ⟶ Y') (f : X ⟶ Y) (g 
   g := f
   cartesian := sq.flip
   I := zariskiIndex g
-  U i := ((i.2.1 : Y'.Opens)).toScheme
-  u i := ((i.2.1 : Y'.Opens)).ι
+  U i := ((i.2.val : Y'.Opens)).toScheme
+  u i := ((i.2.val : Y'.Opens)).ι
   cover := zariskiIndex_cover g
   V i := ((i.1 : Y.Opens)).toScheme
   v i := ((i.1 : Y.Opens)).ι
   etale_v _ := inferInstance
-  f_i i := g.resLE _ _ i.2.2
-  factorization i := Scheme.Hom.resLE_comp_ι g i.2.2
-  Y_i i := pullback ((i.2.1 : Y'.Opens)).ι f'
+  f_i i := g.resLE _ _ i.2.property
+  factorization i := Scheme.Hom.resLE_comp_ι g i.2.property
+  Y_i i := pullback ((i.2.val : Y'.Opens)).ι f'
   h_i _ := pullback.fst _ _
   toY_i _ := pullback.snd _ _
   upper_cartesian _ := IsPullback.of_hasPullback _ _
@@ -175,7 +175,7 @@ noncomputable def zariskiData (g' : X' ⟶ X) (f' : X' ⟶ Y') (f : X ⟶ Y) (g 
   g_i _ := pullback.fst _ _
   toT_i _ := pullback.snd _ _
   lower_cartesian _ := IsPullback.of_hasPullback _ _
-  e_i i := localSquareDiag sq.flip (Scheme.Hom.resLE_comp_ι g i.2.2)
+  e_i i := localSquareDiag sq.flip (Scheme.Hom.resLE_comp_ι g i.2.property)
     (IsPullback.of_hasPullback _ _) (IsPullback.of_hasPullback _ _)
   e_i_compatible _ := localSquareDiag_comp_snd _ _ _ _
   local_cartesian _ := isPullback_localSquare _ _ _ _
@@ -204,7 +204,7 @@ private instance isAffine_zariskiData_V (i) : IsAffine ((zariskiData g' f' f g s
 /-- The upper left corner `U` of the `i`-th local square is affine, by choice of the
 covering. -/
 private instance isAffine_zariskiData_U (i) : IsAffine ((zariskiData g' f' f g sq F).U i) :=
-  inferInstanceAs (IsAffine ((i.2.1 : Y'.Opens)).toScheme)
+  inferInstanceAs (IsAffine ((i.2.val : Y'.Opens)).toScheme)
 
 /-- The lower right corner `W ×_Y X` of the `i`-th local square is affine: `f` is integral hence
 affine, and `W` is affine. -/
@@ -216,7 +216,7 @@ private instance isAffine_zariskiData_T_i [IsIntegralHom f] (i) :
 being a base change of `f`, hence affine, and `U` is affine. -/
 private instance isAffine_zariskiData_Y_i [IsIntegralHom f'] (i) :
     IsAffine ((zariskiData g' f' f g sq F).Y_i i) :=
-  inferInstanceAs (IsAffine (pullback ((i.2.1 : Y'.Opens)).ι f'))
+  inferInstanceAs (IsAffine (pullback ((i.2.val : Y'.Opens)).ι f'))
 
 end Local
 

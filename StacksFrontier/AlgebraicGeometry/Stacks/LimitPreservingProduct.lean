@@ -61,31 +61,31 @@ private theorem descentObj_id [IsCofiltered I] :
     Deformation.Artin.DescentObj (𝟭 𝒞) D c := by
   intro x
   obtain ⟨i⟩ : Nonempty I := IsCofiltered.nonempty
-  refine ⟨i, ⟨D.obj i, rfl⟩, eqToHom x.2 ≫ c.π.app i, ?_⟩
-  exact IsHomLift.of_fac' (𝟭 𝒞) _ _ x.2 rfl (by simp)
+  refine ⟨i, ⟨D.obj i, rfl⟩, eqToHom x.property ≫ c.π.app i, ?_⟩
+  exact IsHomLift.of_fac' (𝟭 𝒞) _ _ x.property rfl (by simp)
 
 /-- For the identity functor the identity of a stage object lies over the image of the identity
 of its index. -/
 private theorem isHomLift_id_map_id (i : I) (xi : (𝟭 𝒞).Fiber (D.obj i)) :
-    (𝟭 𝒞).IsHomLift (D.map (𝟙 i)) (𝟙 xi.1) :=
-  IsHomLift.of_fac' (𝟭 𝒞) _ _ xi.2 xi.2 (by simp)
+    (𝟭 𝒞).IsHomLift (D.map (𝟙 i)) (𝟙 xi.val) :=
+  IsHomLift.of_fac' (𝟭 𝒞) _ _ xi.property xi.property (by simp)
 
 /-- For the identity functor every vertical morphism between pullbacks of stage objects already
 comes from the stage itself. -/
 private theorem descentHom_id : Deformation.Artin.DescentHom (𝟭 𝒞) D c := by
   intro i xi yi x y δ ε hδ hε φ hφ
-  have hψ : (𝟭 𝒞).IsHomLift (𝟙 (D.obj i)) (eqToHom (xi.2.trans yi.2.symm)) :=
-    IsHomLift.of_fac' (𝟭 𝒞) _ _ xi.2 yi.2 (by simp)
-  refine ⟨i, 𝟙 i, xi, yi, 𝟙 xi.1, 𝟙 yi.1, δ, eqToHom (xi.2.trans yi.2.symm),
+  have hψ : (𝟭 𝒞).IsHomLift (𝟙 (D.obj i)) (eqToHom (xi.property.trans yi.property.symm)) :=
+    IsHomLift.of_fac' (𝟭 𝒞) _ _ xi.property yi.property (by simp)
+  refine ⟨i, 𝟙 i, xi, yi, 𝟙 xi.val, 𝟙 yi.val, δ, eqToHom (xi.property.trans yi.property.symm),
     (isHomLift_id_map_id D i xi), (isHomLift_id_map_id D i yi), hδ, hψ, Category.comp_id δ, ?_⟩
   refine eq_of_isHomLift_id (c.π.app i) _ _ ?_ ?_
   · have := hδ
     have := hψ
     have h : (𝟭 𝒞).IsHomLift (c.π.app i ≫ 𝟙 (D.obj i))
-        (δ ≫ eqToHom (xi.2.trans yi.2.symm) ≫ 𝟙 yi.1) := by
+        (δ ≫ eqToHom (xi.property.trans yi.property.symm) ≫ 𝟙 yi.val) := by
       simpa using
         (IsHomLift.comp_lift_id_right' (𝟭 𝒞) (c.π.app i) δ (D.obj i)
-          (eqToHom (xi.2.trans yi.2.symm)))
+          (eqToHom (xi.property.trans yi.property.symm)))
     simpa using h
   · have := hφ
     have := hε
@@ -95,7 +95,7 @@ private theorem descentHom_id : Deformation.Artin.DescentHom (𝟭 𝒞) D c := 
 cone are equal. -/
 private theorem descentEq_id : Deformation.Artin.DescentEq (𝟭 𝒞) D c := by
   intro i xi yi x δ hδ ψ ψ' hψ hψ' _
-  refine ⟨i, 𝟙 i, xi, 𝟙 xi.1, isHomLift_id_map_id D i xi, ?_⟩
+  refine ⟨i, 𝟙 i, xi, 𝟙 xi.val, isHomLift_id_map_id D i xi, ?_⟩
   rw [eq_of_isHomLift_id (𝟙 (D.obj i)) ψ ψ' hψ hψ']
 
 end Identity

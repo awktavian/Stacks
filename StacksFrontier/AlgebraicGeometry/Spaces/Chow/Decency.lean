@@ -26,7 +26,7 @@ theory of cycles.
   good algebraic space is quasi-separated.
 * `AlgebraicGeometry.Space.BaseSpaceDimensionSituation.isDecentSpace_of_isGood`: a good
   algebraic space is decent.
-* `AlgebraicGeometry.Space.BaseSpaceDimensionSituation.stacksSober_points_of_isGood`:
+* `AlgebraicGeometry.Space.BaseSpaceDimensionSituation.t0Space_and_quasiSober_points_of_isGood`:
   **Stacks 0EDU**, the point space of a good algebraic space is sober.
 
 ## Implementation notes
@@ -40,8 +40,8 @@ in the library, and `(γ)` is decency by
 `AlgebraicGeometry.Space.isDecentSpace_iff_hasFiniteChartAndRelationFibersAtEveryPoint`.
 
 Soberness in the sense of the Stacks Project — every irreducible closed subset has a *unique*
-generic point — is `TopologicalSpace.StacksSober`, which splits as `T0Space` together with
-`QuasiSober` by `TopologicalSpace.stacksSober_iff_t0_and_quasiSober`. Both factors are
+generic point — is `T0Space` together with `QuasiSober`, by `sober_iff_t0Space_and_quasiSober`.
+Both factors are
 available for a decent algebraic space, the first by Stacks 03K3 and the second by Stacks 03K6.
 
 ## References
@@ -101,14 +101,13 @@ is sober: every irreducible closed subset of it has a unique generic point.
 A good algebraic space is decent, and the point space of a decent algebraic space is
 Kolmogorov by Stacks 03K3 and quasi-sober by Stacks 03K6. -/
 @[stacks 0EDU]
-theorem BaseSpaceDimensionSituation.stacksSober_points_of_isGood (f : X ⟶ D.space)
+theorem BaseSpaceDimensionSituation.t0Space_and_quasiSober_points_of_isGood (f : X ⟶ D.space)
     (hgood : D.IsGood f) :
-    StacksSober (points D.site D.base D.base_mem X) :=
-  stacksSober_iff_t0_and_quasiSober.mpr
-    ⟨t0Space_points_of_isDecentSpace D.site D.base D.base_mem hgood.1
-        (D.isDecentSpace_of_isGood f hgood),
-      quasiSober_points_of_isDecentSpace D.site D.base D.base_mem hgood.1
-        (D.isDecentSpace_of_isGood f hgood)⟩
+    T0Space (points D.site D.base D.base_mem X) ∧ QuasiSober (points D.site D.base D.base_mem X) :=
+  ⟨t0Space_points_of_isDecentSpace D.site D.base D.base_mem hgood.1
+      (D.isDecentSpace_of_isGood f hgood),
+    quasiSober_points_of_isDecentSpace D.site D.base D.base_mem hgood.1
+      (D.isDecentSpace_of_isGood f hgood)⟩
 
 end AlgebraicGeometry.Space
 

@@ -63,10 +63,10 @@ variable {S : Scheme.{u}} [ConnectedSpace S] (z : GeometricPoint S)
 geometric fibre at `z` by precomposition, naturally in the cover: an element of `π₁(S, z)`. -/
 def GeometricPoint.sourceAutElement (α : z.source ≅ z.source) (hα : α.hom ≫ z.hom = z.hom) :
     EtaleFundamentalGroup S z :=
-  NatIso.ofComponents (fun V => Equiv.toIso
-    { toFun := fun q => ⟨α.hom ≫ q.1, by rw [Category.assoc, q.2, hα]⟩
-      invFun := fun q => ⟨α.inv ≫ q.1, by
-        rw [Category.assoc, q.2]
+  Aut.of <| NatIso.ofComponents (fun V => Equiv.toIso
+    { toFun := fun q => ⟨α.hom ≫ q.val, by rw [Category.assoc, q.property, hα]⟩
+      invFun := fun q => ⟨α.inv ≫ q.val, by
+        rw [Category.assoc, q.property]
         exact (Iso.inv_comp_eq α).2 hα.symm⟩
       left_inv := fun q => Subtype.ext (by simp)
       right_inv := fun q => Subtype.ext (by simp) })
@@ -77,7 +77,7 @@ def GeometricPoint.sourceAutElement (α : z.source ≅ z.source) (hα : α.hom �
 /-- The element given by an automorphism of the source acts by precomposition. -/
 theorem GeometricPoint.sourceAutElement_app_coe (α : z.source ≅ z.source)
     (hα : α.hom ≫ z.hom = z.hom) (V : FiniteEtaleOver S) (q : finiteEtaleFiber z V) :
-    (((z.sourceAutElement α hα).app V).hom q).1 = α.hom ≫ q.1 :=
+    (((z.sourceAutElement α hα).asIso.app V).hom q).val = α.hom ≫ q.val :=
   rfl
 
 end SourceAut
@@ -104,7 +104,7 @@ theorem absoluteFrobeniusPow_mul_comp_hom (hq : Fintype.card k = p ^ n)
       ((Scheme.ΓSpecIso (.of k)).inv ≫ V.hom.appTop).hom a := by
     rw [← map_pow, pow_mul, ← hq, FiniteField.pow_card_pow]
   refine ext_to_Spec ?_
-  show ((Scheme.ΓSpecIso (.of k)).inv ≫
+  change ((Scheme.ΓSpecIso (.of k)).inv ≫
       (absoluteFrobeniusPow V.left p (isInCharacteristic_of_over V) (n * d) ≫ V.hom).appTop :
         CommRingCat.of k ⟶ Γ(V.left, ⊤)) = (Scheme.ΓSpecIso (.of k)).inv ≫ V.hom.appTop
   rw [Scheme.Hom.comp_appTop, ← Category.assoc]
@@ -152,7 +152,7 @@ theorem frobeniusSourceIso_hom_comp (hq : Fintype.card k = p ^ n)
   rw [frobeniusSourceIso_hom, ← Spec.map_preimage z.hom, ← Spec.map_comp]
   congr 1
   ext a
-  show (Spec.preimage z.hom).hom a ^ p ^ n = (Spec.preimage z.hom).hom a
+  change (Spec.preimage z.hom).hom a ^ p ^ n = (Spec.preimage z.hom).hom a
   rw [← map_pow, ← hq, FiniteField.pow_card]
 
 /-- **The Frobenius of a finite field** `k` with `p ^ n` elements in `π₁(Spec k, z)`: it acts on
@@ -168,8 +168,8 @@ theorem finiteFieldFrobenius_pow_app_coe_specMap (hq : Fintype.card k = p ^ n)
     (z : GeometricPoint (Spec (.of k))) (d : ℕ) (V : FiniteEtaleOver (Spec (.of k)))
     (q : finiteEtaleFiber z V) :
     haveI := z.charP_residueField p
-    ((((finiteFieldFrobenius p n hq z) ^ d).app V).hom q).1 =
-      Spec.map (CommRingCat.ofHom (iterateFrobenius z.residueField p (n * d))) ≫ q.1 := by
+    ((((finiteFieldFrobenius p n hq z) ^ d).asIso.app V).hom q).val =
+      Spec.map (CommRingCat.ofHom (iterateFrobenius z.residueField p (n * d))) ≫ q.val := by
   have := z.charP_residueField p
   induction d generalizing q with
   | zero =>
@@ -177,10 +177,10 @@ theorem finiteFieldFrobenius_pow_app_coe_specMap (hq : Fintype.card k = p ^ n)
     rfl
   | succ d ih =>
     rw [pow_succ]
-    show ((((finiteFieldFrobenius p n hq z) ^ d).app V).hom
-      (((finiteFieldFrobenius p n hq z).app V).hom q)).1 = _
+    change ((((finiteFieldFrobenius p n hq z) ^ d).asIso.app V).hom
+      (((finiteFieldFrobenius p n hq z).asIso.app V).hom q)).val = _
     rw [ih]
-    show _ ≫ (frobeniusSourceIso p n z).hom ≫ q.1 = _
+    change _ ≫ (frobeniusSourceIso p n z).hom ≫ q.val = _
     rw [frobeniusSourceIso_hom, ← Category.assoc, ← Spec.map_comp, ← CommRingCat.ofHom_comp,
       ← iterateFrobenius_add, mul_add, mul_one, add_comm]
 
@@ -189,10 +189,10 @@ theorem finiteFieldFrobenius_pow_app_coe_specMap (hq : Fintype.card k = p ^ n)
 theorem finiteFieldFrobenius_pow_app_coe (hq : Fintype.card k = p ^ n)
     (z : GeometricPoint (Spec (.of k))) (d : ℕ) (V : FiniteEtaleOver (Spec (.of k)))
     (q : finiteEtaleFiber z V) :
-    ((((finiteFieldFrobenius p n hq z) ^ d).app V).hom q).1 =
-      q.1 ≫ (frobeniusCoverEnd p n hq V d).left := by
+    ((((finiteFieldFrobenius p n hq z) ^ d).asIso.app V).hom q).val =
+      q.val ≫ (frobeniusCoverEnd p n hq V d).left := by
   rw [finiteFieldFrobenius_pow_app_coe_specMap, specMap_iterateFrobenius_eq]
-  exact absoluteFrobeniusPow_naturality q.1 p _ _ _
+  exact absoluteFrobeniusPow_naturality q.val p _ _ _
 
 end FiniteField
 
@@ -203,16 +203,16 @@ section Degree
 variable {k : Type u} [Field k] [Fintype k] (p n : ℕ) [Fact p.Prime] [CharP k p]
   (hq : Fintype.card k = p ^ n)
   {X : Scheme.{u}} [ConnectedSpace X] (f : X ⟶ Spec (.of k)) (x : GeometricPoint X)
-  (y : closedPoints X) [Finite (X.residueField y.1)]
+  (y : closedPoints X) [Finite (X.residueField y.val)]
 
 omit [Fact (Nat.Prime p)] [CharP k p] [ConnectedSpace X] in
 /-- The residue field at a point of degree `d` over a field with `p ^ n` elements has
 `p ^ (n d)` elements. -/
 theorem natCard_residueField_eq (hq : Fintype.card k = p ^ n) :
-    Nat.card (X.residueField y.1) = p ^ (n * Stacks.EtaleCohomology.residueDegree f y.1) := by
-  let : Algebra k (X.residueField y.1) :=
-    (fieldToResidue f y.1).hom.toAlgebra
-  have : Module.Finite k (X.residueField y.1) := Module.Finite.of_finite
+    Nat.card (X.residueField y.val) = p ^ (n * Stacks.EtaleCohomology.residueDegree f y.val) := by
+  let : Algebra k (X.residueField y.val) :=
+    (fieldToResidue f y.val).hom.toAlgebra
+  have : Module.Finite k (X.residueField y.val) := Module.Finite.of_finite
   rw [Module.natCard_eq_pow_finrank (K := k), Nat.card_eq_fintype_card, hq, ← pow_mul]
   rfl
 
@@ -220,23 +220,23 @@ omit [ConnectedSpace X] in
 /-- The arithmetic Frobenius of `κ̄(y)` commutes with every lift of the geometric point above `y`
 to `V ×_k X`, up to the base change of the `n d`-fold absolute Frobenius of `V`. -/
 theorem specMap_residueGeometricFrobenius_symm_comp (V : FiniteEtaleOver (Spec (.of k)))
-    (g : Spec (.of (AlgebraicClosure (X.residueField y.1))) ⟶ pullback V.hom f)
-    (hg : g ≫ pullback.snd V.hom f = (Stacks.Frobenius.geometricPointAt X y.1).hom) :
+    (g : Spec (.of (AlgebraicClosure (X.residueField y.val))) ⟶ pullback V.hom f)
+    (hg : g ≫ pullback.snd V.hom f = (Stacks.Frobenius.geometricPointAt X y.val).hom) :
     Spec.map (CommRingCat.ofHom
-        (Stacks.Frobenius.residueGeometricFrobenius X y.1).symm.toAlgHom.toRingHom) ≫ g =
+        (Stacks.Frobenius.residueGeometricFrobenius X y.val).symm.toAlgHom.toRingHom) ≫ g =
       g ≫ ((finiteEtaleBaseChange f).map
-        (frobeniusCoverEnd p n hq V (Stacks.EtaleCohomology.residueDegree f y.1))).left := by
-  let d := Stacks.EtaleCohomology.residueDegree f y.1
-  let Ω := AlgebraicClosure (X.residueField y.1)
-  have : CharP (X.residueField y.1) p := charP_of_injective_ringHom
-    (fieldToResidue f y.1).hom.injective p
-  have : CharP Ω p := charP_of_injective_algebraMap' (X.residueField y.1) p
+        (frobeniusCoverEnd p n hq V (Stacks.EtaleCohomology.residueDegree f y.val))).left := by
+  let d := Stacks.EtaleCohomology.residueDegree f y.val
+  let Ω := AlgebraicClosure (X.residueField y.val)
+  have : CharP (X.residueField y.val) p := charP_of_injective_ringHom
+    (fieldToResidue f y.val).hom.injective p
+  have : CharP Ω p := charP_of_injective_algebraMap' (X.residueField y.val) p
   have hσ : Spec.map (CommRingCat.ofHom
-      (Stacks.Frobenius.residueGeometricFrobenius X y.1).symm.toAlgHom.toRingHom) =
+      (Stacks.Frobenius.residueGeometricFrobenius X y.val).symm.toAlgHom.toRingHom) =
       absoluteFrobeniusPow (Spec (.of Ω)) p
         (Stacks.Frobenius.isInCharacteristic_spec Ω p) (n * d) := by
     refine specMap_eq_absoluteFrobeniusPow _ p (n * d) _ fun a => ?_
-    show (Stacks.Frobenius.residueGeometricFrobenius X y.1).symm a = _
+    change (Stacks.Frobenius.residueGeometricFrobenius X y.val).symm a = _
     rw [Stacks.Frobenius.residueGeometricFrobenius_symm_apply,
       natCard_residueField_eq p n f y hq]
   let e : pullback V.hom f ⟶ pullback V.hom f :=
@@ -246,80 +246,80 @@ theorem specMap_residueGeometricFrobenius_symm_comp (V : FiniteEtaleOver (Spec (
     finiteEtaleBaseChange_map_left_fst f _
   have hsnd : e ≫ pullback.snd V.hom f = pullback.snd V.hom f :=
     MorphismProperty.Over.w ((finiteEtaleBaseChange f).map (frobeniusCoverEnd p n hq V d))
-  show _ ≫ g = g ≫ e
+  change _ ≫ g = g ≫ e
   refine pullback.hom_ext ?_ ?_
   · rw [Category.assoc, Category.assoc, hfst, hσ, ← Category.assoc g]
     exact absoluteFrobeniusPow_naturality (g ≫ pullback.fst V.hom f) p _ _ _
   · rw [Category.assoc, Category.assoc, hsnd, hg]
-    show _ ≫ Spec.map (CommRingCat.ofHom (algebraMap (X.residueField y.1) Ω)) ≫
-      X.fromSpecResidueField y.1 = Spec.map (CommRingCat.ofHom (algebraMap _ Ω)) ≫ _
+    change _ ≫ Spec.map (CommRingCat.ofHom (algebraMap (X.residueField y.val) Ω)) ≫
+      X.fromSpecResidueField y.val = Spec.map (CommRingCat.ofHom (algebraMap _ Ω)) ≫ _
     rw [← Category.assoc, ← Spec.map_comp, ← CommRingCat.ofHom_comp]
     congr 3
     exact RingHom.ext fun a =>
-      (Stacks.Frobenius.residueGeometricFrobenius X y.1).symm.commutes a
+      (Stacks.Frobenius.residueGeometricFrobenius X y.val).symm.commutes a
 
 /-- The arithmetic Frobenius element at `y` acts on the fibre of a base-changed cover `V ×_k X`
 at the geometric point above `y` as the base change of the `n d`-fold absolute Frobenius of `V`. -/
 theorem localElement_frobeniusDataOfPath_app_baseChange
-    (t : finiteEtaleFiberFunctor (Stacks.Frobenius.geometricPointAt X y.1) ≅
+    (t : finiteEtaleFiberFunctor (Stacks.Frobenius.geometricPointAt X y.val) ≅
       finiteEtaleFiberFunctor x)
     (V : FiniteEtaleOver (Spec (.of k)))
-    (s : finiteEtaleFiber (Stacks.Frobenius.geometricPointAt X y.1)
+    (s : finiteEtaleFiber (Stacks.Frobenius.geometricPointAt X y.val)
       ((finiteEtaleBaseChange f).obj V)) :
-    (((Stacks.EtaleCohomology.frobeniusDataOfPath x y t).localElement.app
+    (((Stacks.EtaleCohomology.frobeniusDataOfPath x y t).localElement.asIso.app
         ((finiteEtaleBaseChange f).obj V)).hom s) =
-      (finiteEtaleFiberFunctor (Stacks.Frobenius.geometricPointAt X y.1)).map
+      (finiteEtaleFiberFunctor (Stacks.Frobenius.geometricPointAt X y.val)).map
         ((finiteEtaleBaseChange f).map
-          (frobeniusCoverEnd p n hq V (Stacks.EtaleCohomology.residueDegree f y.1))) s := by
+          (frobeniusCoverEnd p n hq V (Stacks.EtaleCohomology.residueDegree f y.val))) s := by
   apply Subtype.ext
   rw [Stacks.EtaleCohomology.localElement_app_coe]
-  exact specMap_residueGeometricFrobenius_symm_comp p n hq f y V s.1 s.2
+  exact specMap_residueGeometricFrobenius_symm_comp p n hq f y V s.val s.property
 
 /-- **A Frobenius element at a closed point of degree `d` lies over `Φ ^ d`.** -/
 theorem etaleFundamentalGroupMap_element_frobeniusDataOfPath
-    (t : finiteEtaleFiberFunctor (Stacks.Frobenius.geometricPointAt X y.1) ≅
+    (t : finiteEtaleFiberFunctor (Stacks.Frobenius.geometricPointAt X y.val) ≅
       finiteEtaleFiberFunctor x) :
     etaleFundamentalGroupMap f x (Stacks.EtaleCohomology.frobeniusDataOfPath x y t).element =
-      finiteFieldFrobenius p n hq (x.map f) ^ Stacks.EtaleCohomology.residueDegree f y.1 := by
+      finiteFieldFrobenius p n hq (x.map f) ^ Stacks.EtaleCohomology.residueDegree f y.val := by
   set c := Stacks.EtaleCohomology.frobeniusDataOfPath x y t
-  set d := Stacks.EtaleCohomology.residueDegree f y.1
-  refine Iso.ext (NatTrans.ext (funext fun V => ?_))
+  set d := Stacks.EtaleCohomology.residueDegree f y.val
+  refine Aut.ext (Iso.ext (NatTrans.ext (funext fun V => ?_)))
   ext q
   apply Subtype.ext
-  show (((etaleFundamentalGroupMap f x c.element).app V).hom q).1 =
-    ((((finiteFieldFrobenius p n hq (x.map f)) ^ d).app V).hom q).1
+  change (((etaleFundamentalGroupMap f x c.element).asIso.app V).hom q).val =
+    ((((finiteFieldFrobenius p n hq (x.map f)) ^ d).asIso.app V).hom q).val
   rw [finiteFieldFrobenius_pow_app_coe]
   let w := (finiteEtaleFiberProjectionEquiv f x V).symm q
   let fe := (finiteEtaleBaseChange f).map (frobeniusCoverEnd p n hq V d)
-  have h1 : ((etaleFundamentalGroupMap f x c.element).app V).hom q =
-      finiteEtaleFiberProjection f x V ((c.element.app _).hom w) :=
+  have h1 : ((etaleFundamentalGroupMap f x c.element).asIso.app V).hom q =
+      finiteEtaleFiberProjection f x V ((c.element.asIso.app _).hom w) :=
     etaleFundamentalGroupMonoidHom_app_apply f x V c.element q
-  have h2 : (c.element.app ((finiteEtaleBaseChange f).obj V)).hom w =
-      t.hom.app _ ((c.localElement.app _).hom (t.inv.app _ w)) :=
+  have h2 : (c.element.asIso.app ((finiteEtaleBaseChange f).obj V)).hom w =
+      t.hom.app _ ((c.localElement.asIso.app _).hom (t.inv.app _ w)) :=
     Stacks.FundamentalGroup.conjAut_app_apply_inv t c.localElement _ w
-  have h3 : (c.localElement.app ((finiteEtaleBaseChange f).obj V)).hom (t.inv.app _ w) =
-      (finiteEtaleFiberFunctor (Stacks.Frobenius.geometricPointAt X y.1)).map fe
+  have h3 : (c.localElement.asIso.app ((finiteEtaleBaseChange f).obj V)).hom (t.inv.app _ w) =
+      (finiteEtaleFiberFunctor (Stacks.Frobenius.geometricPointAt X y.val)).map fe
         (t.inv.app _ w) :=
     localElement_frobeniusDataOfPath_app_baseChange p n hq f x y t V _
-  have h4 : t.hom.app _ ((finiteEtaleFiberFunctor (Stacks.Frobenius.geometricPointAt X y.1)).map
+  have h4 : t.hom.app _ ((finiteEtaleFiberFunctor (Stacks.Frobenius.geometricPointAt X y.val)).map
       fe (t.inv.app _ w)) = (finiteEtaleFiberFunctor x).map fe w := by
     rw [NatTrans.naturality_apply t.hom fe (t.inv.app _ w), Iso.inv_hom_id_app_apply]
   rw [h1, h2, h3, h4]
-  show (w.1 ≫ fe.left) ≫ pullback.fst V.hom f = q.1 ≫ _
-  calc (w.1 ≫ fe.left) ≫ pullback.fst V.hom f
-      = w.1 ≫ (fe.left ≫ pullback.fst V.hom f) := Category.assoc _ _ _
-    _ = w.1 ≫ (pullback.fst V.hom f ≫ (frobeniusCoverEnd p n hq V d).left) :=
-        congrArg (w.1 ≫ ·) (finiteEtaleBaseChange_map_left_fst f _)
-    _ = (w.1 ≫ pullback.fst V.hom f) ≫ (frobeniusCoverEnd p n hq V d).left :=
+  change (w.val ≫ fe.left) ≫ pullback.fst V.hom f = q.val ≫ _
+  calc (w.val ≫ fe.left) ≫ pullback.fst V.hom f
+      = w.val ≫ (fe.left ≫ pullback.fst V.hom f) := Category.assoc _ _ _
+    _ = w.val ≫ (pullback.fst V.hom f ≫ (frobeniusCoverEnd p n hq V d).left) :=
+        congrArg (w.val ≫ ·) (finiteEtaleBaseChange_map_left_fst f _)
+    _ = (w.val ≫ pullback.fst V.hom f) ≫ (frobeniusCoverEnd p n hq V d).left :=
         (Category.assoc _ _ _).symm
-    _ = q.1 ≫ (frobeniusCoverEnd p n hq V d).left :=
+    _ = q.val ≫ (frobeniusCoverEnd p n hq V d).left :=
         congrArg (· ≫ (frobeniusCoverEnd p n hq V d).left) (pullback.lift_fst _ _ _)
 
 /-- **The geometric Frobenius element at a closed point of degree `d` lies over `Φ ^ (-d)`.** -/
 theorem etaleFundamentalGroupMap_geometricFrobeniusFamily [LocallyOfFiniteType f] :
     etaleFundamentalGroupMap f x (Stacks.EtaleCohomology.geometricFrobeniusFamily f x y) =
       (finiteFieldFrobenius p n hq (x.map f) ^
-        Stacks.EtaleCohomology.residueDegree f y.1)⁻¹ := by
+        Stacks.EtaleCohomology.residueDegree f y.val)⁻¹ := by
   rw [Stacks.EtaleCohomology.geometricFrobeniusFamily, map_inv]
   exact congrArg _ (etaleFundamentalGroupMap_element_frobeniusDataOfPath p n hq f x y _)
 
@@ -329,11 +329,11 @@ degree `d` lies in `φ ^ d · ker(π₁(X, x) → π₁(Spec k))`. -/
 theorem inv_pow_mul_geometricFrobeniusFamily_mem_ker [LocallyOfFiniteType f]
     (φ : EtaleFundamentalGroup X x)
     (hφ : etaleFundamentalGroupMap f x φ = (finiteFieldFrobenius p n hq (x.map f))⁻¹) :
-    (φ ^ Stacks.EtaleCohomology.residueDegree f y.1)⁻¹ *
+    (φ ^ Stacks.EtaleCohomology.residueDegree f y.val)⁻¹ *
         Stacks.EtaleCohomology.geometricFrobeniusFamily f x y ∈
       (etaleFundamentalGroupMap f x).toMonoidHom.ker := by
   rw [MonoidHom.mem_ker, map_mul, map_inv, map_pow]
-  show (etaleFundamentalGroupMap f x φ ^ _)⁻¹ *
+  change (etaleFundamentalGroupMap f x φ ^ _)⁻¹ *
     etaleFundamentalGroupMap f x (Stacks.EtaleCohomology.geometricFrobeniusFamily f x y) = 1
   rw [etaleFundamentalGroupMap_geometricFrobeniusFamily p n hq f x y, hφ, inv_pow, inv_inv,
     mul_inv_cancel]

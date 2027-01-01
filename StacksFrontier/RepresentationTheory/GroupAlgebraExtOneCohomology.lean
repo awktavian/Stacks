@@ -301,9 +301,9 @@ theorem untwist_one : untwist c 1 = 0 := by
 theorem untwist_mul (γ δ : Γ) :
     untwist c (γ * δ) = (σ γ).comp (untwist c δ) + (untwist c γ).comp (ρ δ) := by
   have h := (groupCohomology.mem_cocycles₁_iff
-    (A := Rep.of (Representation.linHom ρ σ)) (c : Γ → (V →ₗ[k] W))).1 c.2 γ δ
+    (A := Rep.of (Representation.linHom ρ σ)) (c : Γ → (V →ₗ[k] W))).1 c.property γ δ
   refine LinearMap.ext fun v ↦ ?_
-  have hρ : ρ (γ * δ) v = ρ γ (ρ δ v) := by rw [map_mul, Module.End.mul_apply]
+  have hρ : ρ (γ * δ) v = ρ γ (ρ δ v) := by rw [map_mul, mul_apply_eq_comp]
   rw [untwist_apply, hρ, h]
   simp only [LinearMap.add_apply, LinearMap.comp_apply, untwist_apply,
     Representation.linHom_apply, Representation.inv_self_apply]
@@ -337,10 +337,10 @@ def twistedRep : Representation k Γ (W × V) where
     · change σ (γ * δ) p.1 + untwist c (γ * δ) p.2 =
         σ γ (σ δ p.1 + untwist c δ p.2) + untwist c γ (ρ δ p.2)
       rw [untwist_mul, map_mul]
-      simp only [Module.End.mul_apply, LinearMap.add_apply, LinearMap.comp_apply, map_add]
+      simp only [mul_apply_eq_comp, LinearMap.add_apply, LinearMap.comp_apply, map_add]
       abel
     · change ρ (γ * δ) p.2 = ρ γ (ρ δ p.2)
-      rw [map_mul, Module.End.mul_apply]
+      rw [map_mul, mul_apply_eq_comp]
 
 /-- `γ` acts on the extension by `(x, v) ↦ (σ(γ)x + c(γ)(ρ(γ)v), ρ(γ)v)`. -/
 @[simp]
@@ -383,7 +383,7 @@ theorem freeToTwisted_snd_eq_zero (x : relationModule b e) :
     ((twistedRep c).asModuleEquiv (freeToTwisted b e eV c (x : F))).2 = 0 := by
   have h : eV (((twistedRep c).asModuleEquiv (freeToTwisted b e eV c (x : F))).2) = 0 := by
     have := twistedToM_freeToTwisted b e eV heV c (x : F)
-    rw [show presentationMap b e (x : F) = 0 from x.2] at this
+    rw [show presentationMap b e (x : F) = 0 from x.property] at this
     exact this
   simpa using h
 

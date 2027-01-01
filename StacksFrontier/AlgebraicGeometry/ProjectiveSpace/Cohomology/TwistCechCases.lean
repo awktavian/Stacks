@@ -122,7 +122,7 @@ def topCochainMap (R : Type u) [CommRing R] (m : ℕ) (d : ℤ) :
     laurentCechCochains R (m + 1) d (m + 1) →ₗ[R]
       twistChart R (m + 1) d (Set.univ : Set (Fin (m + 1 + 1))) where
   toFun c := ⟨(c : LaurentCochain R (m + 1)) Finset.univ, by
-    have h := (mem_laurentCechCochains.1 c.2).1 Finset.univ
+    have h := (mem_laurentCechCochains.1 c.property).1 Finset.univ
     rwa [Finset.coe_univ] at h⟩
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
@@ -147,14 +147,15 @@ def topCochainEquiv (R : Type u) [CommRing R] (m : ℕ) (d : ℤ) :
     · rw [eq_univ_of_card_eq S hS]
       exact congrArg (fun y : twistChart R (m + 1) d (Set.univ : Set (Fin (m + 1 + 1))) =>
         (y : (Fin (m + 1 + 1) → ℤ) →₀ R)) h
-    · rw [(mem_laurentCechCochains.1 c₁.2).2 S hS, (mem_laurentCechCochains.1 c₂.2).2 S hS]
+    · rw [(mem_laurentCechCochains.1 c₁.property).2 S hS,
+        (mem_laurentCechCochains.1 c₂.property).2 S hS]
   · refine ⟨⟨fun S => if S = Finset.univ then (x : (Fin (m + 1 + 1) → ℤ) →₀ R) else 0,
       ⟨fun S => ?_, fun S hS => ?_⟩⟩, ?_⟩
     · change (if S = Finset.univ then (x : (Fin (m + 1 + 1) → ℤ) →₀ R) else 0)
         ∈ twistChart R (m + 1) d (S : Set (Fin (m + 1 + 1)))
       by_cases hS : S = Finset.univ
       · rw [ite_eq_left hS, hS, Finset.coe_univ]
-        exact x.2
+        exact x.property
       · rw [ite_eq_right hS]
         exact zero_mem _
     · change (if S = Finset.univ then (x : (Fin (m + 1 + 1) → ℤ) →₀ R) else 0) = 0
@@ -176,7 +177,7 @@ theorem topCochainEquiv_symm_apply_apply (m : ℕ)
     exact congrArg (fun y : twistChart R (m + 1) d (Set.univ : Set (Fin (m + 1 + 1))) =>
         (y : (Fin (m + 1 + 1) → ℤ) →₀ R))
       ((topCochainEquiv R m d).apply_symm_apply x)
-  · rw [(mem_laurentCechCochains.1 ((topCochainEquiv R m d).symm x).2).2 S hS,
+  · rw [(mem_laurentCechCochains.1 ((topCochainEquiv R m d).symm x).property).2 S hS,
       ite_eq_right fun hSu => hS (by rw [hSu, Finset.card_univ, Fintype.card_fin])]
 
 /-! ### The top-degree Čech cohomology -/

@@ -99,7 +99,7 @@ noncomputable def chart (U : X.affineOpens) : I.glueDataObj U ⟶ I.subscheme :=
 /-- The affine charts of a closed subscheme sit over the affine opens of `X`. -/
 @[reassoc (attr := simp)]
 theorem chart_subschemeι (U : X.affineOpens) :
-    chart I U ≫ I.subschemeι = I.glueDataObjι U ≫ U.1.ι :=
+    chart I U ≫ I.subschemeι = I.glueDataObjι U ≫ U.val.ι :=
   I.subschemeCover_map_subschemeι U
 
 /-- The affine charts of a closed subscheme are jointly epimorphic. -/
@@ -125,7 +125,7 @@ theorem glueDataObjMap_chart {U V : X.affineOpens} (h : U ≤ V) :
 
 /-- The affine opens of `X` are jointly epimorphic. -/
 theorem affine_hom_ext {T : Scheme.{u}} (u v : X ⟶ T)
-    (H : ∀ U : X.affineOpens, U.1.ι ≫ u = U.1.ι ≫ v) : u = v :=
+    (H : ∀ U : X.affineOpens, U.val.ι ≫ u = U.val.ι ≫ v) : u = v :=
   X.directedAffineCover.hom_ext u v H
 
 end Charts
@@ -137,7 +137,7 @@ variable (I I₁ I₂ : X.IdealSheafData)
 /-- The closed immersion `Spec (Γ(X, U) ⧸ I(U)) ⟶ U` becomes the `Spec` of the quotient map once
 `U` is identified with `Spec Γ(X, U)`. -/
 theorem glueDataObjι_isoSpec_hom (U : X.affineOpens) :
-    I.glueDataObjι U ≫ U.2.isoSpec.hom =
+    I.glueDataObjι U ≫ U.property.isoSpec.hom =
       Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (I.ideal U))) :=
   (Iso.eq_comp_inv _).mp rfl
 
@@ -155,7 +155,7 @@ theorem isPushout_glueDataObjι (U : X.affineOpens) (hb : I₁.ideal U ⊓ I₂.
       (glueDataObjHom (le_sup_right : I₂ ≤ I₁ ⊔ I₂) U)
       (I₁.glueDataObjι U) (I₂.glueDataObjι U) :=
   (isPushout_specMap_quotientMk (I₁.ideal U) (I₂.ideal U) hb).of_iso'
-    (Iso.refl _) (Iso.refl _) (Iso.refl _) U.2.isoSpec rfl rfl
+    (Iso.refl _) (Iso.refl _) (Iso.refl _) U.property.isoSpec rfl rfl
     ((Category.id_comp _).trans (glueDataObjι_isoSpec_hom I₁ U).symm)
     ((Category.id_comp _).trans (glueDataObjι_isoSpec_hom I₂ U).symm)
 
@@ -186,7 +186,7 @@ variable (I₁ I₂ : X.IdealSheafData) (h : I₁ ⊓ I₂ = ⊥) {T : Scheme.{u
 
 /-- The descent of a pair of compatible morphisms to an affine open of `X`, obtained from the
 affine-local pushout square. -/
-noncomputable def localDesc (U : X.affineOpens) : U.1.toScheme ⟶ T :=
+noncomputable def localDesc (U : X.affineOpens) : U.val.toScheme ⟶ T :=
   (isPushout_glueDataObjι I₁ I₂ U (ideal_inf_eq_bot I₁ I₂ h U)).desc
     (chart I₁ U ≫ a) (chart I₂ U ≫ b) <| by
       rw [← chart_inclusion_assoc, ← chart_inclusion_assoc, w]
@@ -222,7 +222,7 @@ noncomputable def globalDesc : X ⟶ T :=
 /-- The global descent restricts to the local descent on each affine open of `X`. -/
 @[reassoc (attr := simp)]
 theorem ι_globalDesc (U : X.affineOpens) :
-    U.1.ι ≫ globalDesc I₁ I₂ h a b w = localDesc I₁ I₂ h a b w U :=
+    U.val.ι ≫ globalDesc I₁ I₂ h a b w = localDesc I₁ I₂ h a b w U :=
   X.directedAffineCover.map_glueMorphismsOfLocallyDirected _ _ U
 
 /-- The global descent restricts to `a` on the first closed subscheme. -/

@@ -131,14 +131,14 @@ theorem supp_cokernel_subset_supp {A B : X.Modules} (f : A ⟶ B) :
 isomorphism.** -/
 theorem supp_cokernel_comp_isIso {A B C : X.Modules} (g : A ⟶ B) (j : B ⟶ C) [IsIso j] :
     SheafOfModules.supp (cokernel (g ≫ j)) = SheafOfModules.supp (cokernel g) :=
-  SheafOfModules.supp_eq_of_iso (cokernelCompIsIso g j)
+  SheafOfModules.supp_eq_of_iso (cokernelCompIsIso j g)
 
 /-- **The support of a cokernel does not change when the morphism is pre-composed with an
 isomorphism** -- more generally with an epimorphism, which is all
 `CategoryTheory.Limits.cokernelEpiComp` asks for. -/
 theorem supp_cokernel_epi_comp {A B C : X.Modules} (i : A ⟶ B) [Epi i] (g : B ⟶ C) :
     SheafOfModules.supp (cokernel (i ≫ g)) = SheafOfModules.supp (cokernel g) :=
-  SheafOfModules.supp_eq_of_iso (cokernelEpiComp i g)
+  SheafOfModules.supp_eq_of_iso (cokernelEpiComp g i)
 
 /-- The stalk map of a composite is the composite of the stalk maps. -/
 theorem stalkLinearMap_comp {A B C : X.Modules} (u : A ⟶ B) (v : B ⟶ C) (x : X)

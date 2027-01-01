@@ -158,7 +158,7 @@ theorem val_mk {W : X.Opens} (y : Γ(A.underlyingModule, W)) (hy : y ∈ eqSubri
 /-- The two maps `φ` and `ψ` agree on the underlying section of a section of the equalizer. -/
 theorem secMap_val_eq {W : X.Opens} (z : Γ((equalizerAlgebra φ ψ).underlyingModule, W)) :
     secMap φ (val φ ψ z) = secMap ψ (val φ ψ z) :=
-  (show ↥(eqSubring φ ψ (op W)) from z).2
+  (show ↥(eqSubring φ ψ (op W)) from z).property
 
 /-- A section of the equalizer is determined by its underlying section of `A`. -/
 theorem val_inj {W : X.Opens} {z₁ z₂ : Γ((equalizerAlgebra φ ψ).underlyingModule, W)}
@@ -413,8 +413,8 @@ theorem isFinite_and_etale_relativeSpecToBase_of_finiteEtale (p : Y ⟶ X) (q : 
   let := isQuasicoherent_pushforwardAlgebra p
   let := isQuasicoherent_pushforwardAlgebra q
   isFinite_and_etale_relativeSpecToBase_equalizerAlgebra φ' ψ'
-    (fun U ↦ etale_and_finite_app_pushforwardAlgebra p (U : X.Opens) U.2)
-    (fun U ↦ etale_and_finite_app_pushforwardAlgebra q (U : X.Opens) U.2)
+    (fun U ↦ etale_and_finite_app_pushforwardAlgebra p (U : X.Opens) U.property)
+    (fun U ↦ etale_and_finite_app_pushforwardAlgebra q (U : X.Opens) U.property)
 
 end FiniteEtaleCovers
 

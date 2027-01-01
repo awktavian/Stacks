@@ -54,21 +54,41 @@ quasi-isomorphism onto a bounded below complex with `f'_*`-acyclic terms. If the
 is invertible at `K`, then the morphism of complexes `g^{-1} f_* K ⟶ f'_* (g')^{-1} K ⟶ f'_* K'`
 is an isomorphism in the derived category, i.e. a quasi-isomorphism. -/
 theorem isIso_Q_map_etaleAbelianBaseChange_comp_of_quasiIso
-    (K : CochainComplex (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) ℤ)
-    (hK : CochainComplex.plus (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) K)
-    (hac : ∀ n : ℤ, (etaleAbelianDirectImage.{u, v} f).rightAcyclic (K.X n))
-    (K' : CochainComplex (Sheaf X'.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) ℤ)
-    (hK' : CochainComplex.plus (Sheaf X'.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) K')
-    (hac' : ∀ n : ℤ, (etaleAbelianDirectImage.{u, v} f').rightAcyclic (K'.X n))
-    (q : ((etaleAbelianInverseImage.{u, v} g').mapHomologicalComplex (ComplexShape.up ℤ)).obj K ⟶
-      K') [QuasiIso q]
-    (hbc : IsIso ((etaleAbelianDerivedBaseChange.{u, v} f g g' f' h).app
+    (K : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+      CochainComplex (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) ℤ)
+    (hK : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+      CochainComplex.plus (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) K)
+    (hac : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+      haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+      ∀ n : ℤ, (etaleAbelianDirectImage.{u, v} f).rightAcyclic (K.X n))
+    (K' : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X'
+      CochainComplex (Sheaf X'.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) ℤ)
+    (hK' : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X'
+      CochainComplex.plus (Sheaf X'.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) K')
+    (hac' : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X'
+      haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y'
+      ∀ n : ℤ, (etaleAbelianDirectImage.{u, v} f').rightAcyclic (K'.X n))
+    (q : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+      haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X'
+      ((etaleAbelianInverseImage.{u, v} g').mapHomologicalComplex (ComplexShape.up ℤ)).obj K ⟶
+      K')
+    [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X'; QuasiIso q]
+    (hbc : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+      IsIso ((etaleAbelianDerivedBaseChange.{u, v} f g g' f' h).app
       (DerivedCategory.Qh.obj ((HomotopyCategory.quotient
         (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) (ComplexShape.up ℤ)).obj K)))) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X'
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y'
     IsIso (DerivedCategory.Q.map
       ((NatTrans.mapHomologicalComplex (etaleAbelianBaseChange.{u, v} f g g' f' h)
           (ComplexShape.up ℤ)).app K ≫
         ((etaleAbelianDirectImage.{u, v} f').mapHomologicalComplex (ComplexShape.up ℤ)).map q)) :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X'
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y'
   Stacks.Cohomology.DerivedBaseChangeResolution.isIso_Q_map_comp_of_isIso_derivedBaseChange
     (etaleAbelianDirectImage.{u, v} f) (etaleAbelianInverseImage.{u, v} g)
     (etaleAbelianInverseImage.{u, v} g') (etaleAbelianDirectImage.{u, v} f')

@@ -62,6 +62,18 @@ connecting morphisms are those of the long exact homology sequence of that image
 * [Stacks Project, Tag 010T](https://stacks.math.columbia.edu/tag/010T)
 -/
 
+attribute [local instance]
+  Stacks.Sites.FibredCategory.FibredCategorySituation.abelianInverseImage_isRightAdjoint
+attribute [local instance]
+  Stacks.Sites.FibredCategory.FibredCategorySituation.abelianLowerShriek_additive
+attribute [local instance]
+  Stacks.Sites.FibredCategory.FibredCategorySituation.abelianLowerShriek_preservesFiniteColimits
+attribute [local instance]
+  Stacks.Sites.FibredCategory.FibredCategorySituation.hasSheafifyBaseTopology
+attribute [local instance] Stacks.Sites.FibredCategory.FibredCategorySituation.hasSheafifyTopology
+attribute [local instance] Stacks.Sites.FibredCategory.FibredCategorySituation.isCocontinuous
+attribute [local instance] Stacks.Sites.FibredCategory.FibredCategorySituation.isContinuous
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -161,11 +173,17 @@ variable [(s.abelianLowerShriekOnHomotopy ⋙ DerivedCategory.Qh).HasPointwiseLe
   (HomotopyCategory.quasiIso (Sheaf s.topology AddCommGrpCat.{max w uD vD uC vC})
     (ComplexShape.up ℤ))]
 
+omit [(s.abelianLowerShriekOnHomotopy ⋙ DerivedCategory.Qh).HasPointwiseLeftDerivedFunctor
+    (HomotopyCategory.quasiIso (Sheaf s.topology AddCommGrpCat.{max w uD vD uC vC})
+      (ComplexShape.up ℤ))] in
 /-- Derived restriction preserves boundedness below. -/
-instance isGE_derivedAbelianInverseImage_obj
+theorem isGE_derivedAbelianInverseImage_obj
     (Y : DerivedCategory (Sheaf s.base.J AddCommGrpCat.{max w uD vD uC vC})) (n : ℤ)
     [Y.IsGE n] : (s.derivedAbelianInverseImage.obj Y).IsGE n :=
   isGE_mapDerivedCategory_obj _ Y n
+
+attribute [local instance]
+  Stacks.Sites.FibredCategory.FibredCategorySituation.isGE_derivedAbelianInverseImage_obj
 
 /-- The commutation of `Lπ_!` with the shift, as the left adjoint of derived restriction. -/
 @[instance_reducible]

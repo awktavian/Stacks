@@ -130,7 +130,7 @@ noncomputable def diffOpEquivOverBase (M M' : (pullback a b).Modules)
     ((Equiv.subtypeEquivRight ?_).trans
       (AffineDiffOp.globalDiffOpEquiv (R := Γ(S, c.base))
         (Scheme.Modules.restrict M ((c.specIso hl hr).inv ≫ c.ι))
-        (Scheme.Modules.restrict M' ((c.specIso hl hr).inv ≫ c.ι)) k).1)
+        (Scheme.Modules.restrict M' ((c.specIso hl hr).inv ≫ c.ι)) k).val)
   rw [specIso_inv_ι_comp_fst_comp c hl hr]
   exact fun E ↦ isGlobalDiffOpOfOrder_comp_isOpenImmersion_iff _ c.fromSpecBase k E
 
@@ -142,10 +142,10 @@ theorem diffOpEquivOverBase_apply_coe_apply (M M' : (pullback a b).Modules)
       DiffOp.IsDiffOpOfOrder (pullback.fst a b ≫ a).relativeStructureSheafMap k D})
     (x : Γ(Scheme.Modules.restrict M ((c.specIso hl hr).inv ≫ c.ι), ⊤))
     (hV : ((c.specIso hl hr).inv ≫ c.ι) ''ᵁ ⊤ ≤ c.ι.opensRange) :
-    (diffOpEquivOverBase c hl hr M M' k D).1 x = D.1 (Over.mk (homOfLE hV)) x :=
+    (diffOpEquivOverBase c hl hr M M' k D).val x = D.val (Over.mk (homOfLE hV)) x :=
   ((AffineDiffOp.globalDiffOpEquiv
       (R := Γ(S, c.base)) (Scheme.Modules.restrict M ((c.specIso hl hr).inv ≫ c.ι))
-      (Scheme.Modules.restrict M' ((c.specIso hl hr).inv ≫ c.ι)) k).2 _ x).trans
+      (Scheme.Modules.restrict M' ((c.specIso hl hr).inv ≫ c.ι)) k).property _ x).trans
     (congrArg (fun z ↦ z x)
       (diffOpEquivGlobalDiffOpRestrictOfIso_coe_apply (c.specIso hl hr).inv c.ι
         (pullback.fst a b ≫ a) M M' k D ⊤ hV))
@@ -159,7 +159,7 @@ theorem rawOp_ext_of_chart_sections_overBase (M M' : (pullback a b).Modules)
     (D E : {D : DiffOp.RawOp M M' c.ι.opensRange //
       DiffOp.IsDiffOpOfOrder (pullback.fst a b ≫ a).relativeStructureSheafMap k D})
     (hV : ((c.specIso hl hr).inv ≫ c.ι) ''ᵁ ⊤ ≤ c.ι.opensRange)
-    (h : ∀ x, D.1 (Over.mk (homOfLE hV)) x = E.1 (Over.mk (homOfLE hV)) x) : D.1 = E.1 := by
+    (h : ∀ x, D.val (Over.mk (homOfLE hV)) x = E.val (Over.mk (homOfLE hV)) x) : D.val = E.val := by
   let _modA (N : (Spec (.of (Γ(X, c.left) ⊗[Γ(S, c.base)] Γ(Y, c.right)))).Modules) :
       Module (Γ(X, c.left) ⊗[Γ(S, c.base)] Γ(Y, c.right)) Γ(N, ⊤) :=
     Module.compHom _ (Scheme.ΓSpecIso

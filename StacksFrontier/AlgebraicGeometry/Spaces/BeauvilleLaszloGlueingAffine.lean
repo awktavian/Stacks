@@ -79,14 +79,14 @@ affine. -/
 theorem isAffineSpace_baseChange (B : BigFppfSite.{u}) (S T : Scheme.{u})
     (hS : B.Contains S) (hT : B.Contains T) (g : B.obj hS ⟶ B.obj hT)
     [IsAffine S] [IsAffine T] (Y : AlgebraicSpaces B T hT)
-    (hY : AlgebraicGeometry.Space.IsAffineSpace B T hT Y.1) :
-    AlgebraicGeometry.Space.IsAffineSpace B S hS ((baseChange B S T hS hT g).obj Y).1 :=
+    (hY : AlgebraicGeometry.Space.IsAffineSpace B T hT Y.obj) :
+    AlgebraicGeometry.Space.IsAffineSpace B S hS ((baseChange B S T hS hT g).obj Y).obj :=
   isAffineSpace_relocalizeRestrict B S T hS hT g hY
 
 /-- The property of an algebraic space over `X` that it is affine. -/
 abbrev affineSpaces (B : BigFppfSite.{u}) (X : Scheme.{u}) (hX : B.Contains X) :
     ObjectProperty (AlgebraicSpaces B X hX) :=
-  fun Y => AlgebraicGeometry.Space.IsAffineSpace B X hX Y.1
+  fun Y => AlgebraicGeometry.Space.IsAffineSpace B X hX Y.obj
 
 /-- The property of a cartesian gluing triple that its three components are affine. -/
 abbrev affineComponents (B : BigFppfSite.{u})
@@ -97,11 +97,11 @@ abbrev affineComponents (B : BigFppfSite.{u})
     ObjectProperty (GlueingData B U' U X' hU' hU hX' gU gX') :=
   fun Z =>
     AlgebraicGeometry.Space.IsAffineSpace B U hU
-        ((overU B U' U X' hU' hU hX' gU gX').obj Z).1 ∧
+        ((overU B U' U X' hU' hU hX' gU gX').obj Z).obj ∧
       AlgebraicGeometry.Space.IsAffineSpace B U' hU'
-          ((overU' B U' U X' hU' hU hX' gU gX').obj Z).1 ∧
+          ((overU' B U' U X' hU' hU hX' gU gX').obj Z).obj ∧
         AlgebraicGeometry.Space.IsAffineSpace B X' hX'
-          ((overX' B U' U X' hU' hU hX' gU gX').obj Z).1
+          ((overX' B U' U X' hU' hU hX' gU gX').obj Z).obj
 
 /-- **The gluing functor of Stacks 0F9N takes affine algebraic spaces to triples with affine
 components.** All four schemes of the square are assumed affine, as they are in the
@@ -119,7 +119,7 @@ theorem isAffineSpace_components
     (hcomm : gU ≫ jU = gX' ≫ jX')
     (G : GlueingFunctorSpec B U' U X' X hU' hU hX' hX gU gX' jU jX' hcomm)
     (Y : AlgebraicSpaces B X hX)
-    (hY : AlgebraicGeometry.Space.IsAffineSpace B X hX Y.1) :
+    (hY : AlgebraicGeometry.Space.IsAffineSpace B X hX Y.obj) :
     affineComponents B U' U X' hU' hU hX' gU gX' (G.functor.obj Y) := by
   refine ⟨?_, ?_, ?_⟩
   · exact (isAffineSpace_baseChange B U X hU hX jU Y hY).of_iso
@@ -146,7 +146,7 @@ noncomputable def affineRestriction
     (affineSpaces B X hX).FullSubcategory ⥤
       (affineComponents B U' U X' hU' hU hX' gU gX').FullSubcategory :=
   ObjectProperty.lift _ (ObjectProperty.ι _ ⋙ G.functor)
-    (fun Y => isAffineSpace_components B U' U X' X hU' hU hX' hX gU gX' jU jX' hcomm G Y.1
+    (fun Y => isAffineSpace_components B U' U X' X hU' hU hX' hX gU gX' jU jX' hcomm G Y.obj
       Y.property)
 
 end BeauvilleLaszlo.Space

@@ -114,7 +114,7 @@ theorem exists_isConstructibleEtaleModule_inverseImage (B : BigEtaleSite.{u}) (X
   let α := ψ ≫ kernel.ι φ
   have hex : (ShortComplex.mk (kernel.ι φ) φ (kernel.condition φ)).Exact :=
     ShortComplex.exact_of_f_is_kernel _ (kernelIsKernel φ)
-  let eF : cokernel α ≅ F := cokernelEpiComp ψ (kernel.ι φ) ≪≫
+  let eF : cokernel α ≅ F := cokernelEpiComp (kernel.ι φ) ψ ≪≫
     (IsColimit.coconePointUniqueUpToIso (colimit.isColimit _) (hex.gIsCokernel))
   -- the base changes of the affine étale schemes
   let jv : ∀ i, (V i).obj.left.obj ⟶ X.obj := fun i => B.inclusion.map (V i).obj.hom

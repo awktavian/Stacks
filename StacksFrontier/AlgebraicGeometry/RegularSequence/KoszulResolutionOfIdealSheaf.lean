@@ -126,17 +126,18 @@ at `x` of the sections regarded as global sections of `X|_U` to the germs at `x`
 sections, and Koszul-regularity transports along a ring isomorphism. -/
 theorem isKoszulRegular_germSequence_restrict (X : RingedSpace.{u}) (U : Opens X) {r : ℕ}
     (f : Fin r → X.presheaf.obj (op U)) (x : ↥(X.restrict U.isOpenEmbedding))
-    (h : Koszul.IsKoszulRegular (germFamily X U f x.1 x.2)) :
+    (h : Koszul.IsKoszulRegular (germFamily X U f x.val x.property)) :
     Koszul.IsKoszulRegular (germSequence (X.restrict U.isOpenEmbedding)
       (fun j => sectionOnRestriction X U (f j)) x) := by
   have key := Stacks.AlgebraicGeometry.isKoszulRegular_map_ringEquiv
-    (restrictStalkEquiv X U x.1 x.2).symm h
-  have heq : (fun k => (restrictStalkEquiv X U x.1 x.2).symm (germFamily X U f x.1 x.2 k)) =
+    (restrictStalkEquiv X U x.val x.property).symm h
+  have heq : (fun k =>
+      (restrictStalkEquiv X U x.val x.property).symm (germFamily X U f x.val x.property k)) =
       germSequence (X.restrict U.isOpenEmbedding)
         (fun j => sectionOnRestriction X U (f j)) x := by
     funext k
-    rw [← restrictStalkEquiv_germSequence X U f x.1 x.2 k]
-    exact (restrictStalkEquiv X U x.1 x.2).symm_apply_apply _
+    rw [← restrictStalkEquiv_germSequence X U f x.val x.property k]
+    exact (restrictStalkEquiv X U x.val x.property).symm_apply_apply _
   rwa [heq] at key
 
 end Stacks.AlgebraicGeometry.RegularIdealSheaf
@@ -156,7 +157,7 @@ theorem quasiIso_koszulAugmentation_restrict (X : RingedSpace.{u}) (U : Opens X)
       (fun j => sectionOnRestriction X U (f j)))) :=
   quasiIso_koszulAugmentation_koszulHomOfSections _ _ fun x =>
     isKoszulRegular_germSequence_restrict X U f x
-      ((isKoszulSequenceExactOn_iff_forall_germ_isKoszulRegular X U f).1 h x.1 x.2)
+      ((isKoszulSequenceExactOn_iff_forall_germ_isKoszulRegular X U f).1 h x.val x.property)
 
 end Stacks.RegularSequence
 

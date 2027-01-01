@@ -79,7 +79,7 @@ theorem action_eq_add_gamma
     (𝓕 : BasedCategory.{v₁, u₁} (ArtinianLocalAlgCat.{u, w, w} Λ k))
     (h𝓕 : IsPredeformationCategory 𝓕.p)
     (hS2 : SchlessingerConditionS2
-      (CategoryOfElements.π (isomorphismClasses 𝓕 h𝓕.cofibered)))
+      (Functor.Elements.π (isomorphismClasses 𝓕 h𝓕.cofibered)))
     (V : FGModuleCat.{w} k)
     (A₀ : ArtinianLocalAlgCat.{u, w, w} Λ k)
     (i₀ : A₀ ≃ₐ[Λ] k)
@@ -142,15 +142,16 @@ theorem action_eq_add_gamma
     exact TrivSqZeroExt.ext rfl (add_zero b₁)
   have hmerge {A B C : ArtinianLocalAlgCat.{u, w, w} Λ k} {F : A ⟶ B} {G : B ⟶ C} {H : A ⟶ C}
       (hH : F ≫ G = H) {x : 𝓕.p.Fiber A} {u u' : 𝓕.p.Fiber B} {y z : 𝓕.p.Fiber C}
-      (hu : toSkeleton u = toSkeleton u') (φ : x.1 ⟶ u.1) (φ' : u'.1 ⟶ y.1) (ψ : x.1 ⟶ z.1)
+      (hu : toSkeleton u = toSkeleton u') (φ : x.val ⟶ u.val) (φ' : u'.val ⟶
+          y.val) (ψ : x.val ⟶ z.val)
       [𝓕.p.IsHomLift F φ] [𝓕.p.IsHomLift G φ'] [𝓕.p.IsHomLift H ψ] :
       toSkeleton y = toSkeleton z := by
     obtain ⟨j⟩ := toSkeleton_eq_toSkeleton_iff.mp hu
-    have : 𝓕.p.IsHomLift (𝟙 B) j.hom.1 := j.hom.2
-    have hψ : 𝓕.p.IsHomLift H (φ ≫ j.hom.1 ≫ φ') := by
-      have hc : 𝓕.p.IsHomLift (F ≫ 𝟙 _ ≫ G) (φ ≫ j.hom.1 ≫ φ') := inferInstance
+    have : 𝓕.p.IsHomLift (𝟙 B) j.hom.val := j.hom.property
+    have hψ : 𝓕.p.IsHomLift H (φ ≫ j.hom.val ≫ φ') := by
+      have hc : 𝓕.p.IsHomLift (F ≫ 𝟙 _ ≫ G) (φ ≫ j.hom.val ≫ φ') := inferInstance
       rwa [Category.id_comp, hH] at hc
-    exact hcls ((map_classOf 𝓕 h𝓕.cofibered H x y (φ ≫ j.hom.1 ≫ φ')).symm.trans
+    exact hcls ((map_classOf 𝓕 h𝓕.cofibered H x y (φ ≫ j.hom.val ≫ φ')).symm.trans
       (map_classOf 𝓕 h𝓕.cofibered H x z ψ))
   have hbase : a.baseMap 0 ≫ a.twistMap D = a.baseMap D := by
     apply ArtinianLocalAlgCat.hom_ext
@@ -164,7 +165,7 @@ theorem action_eq_add_gamma
       (s : Skeleton (𝓕.p.Fiber ((squareZeroExtensionArtinian.{u, w, w} Λ k).obj V))) :
       a.action 0 s = s := by
     obtain ⟨x', y', φ', hx', hφ', hy'⟩ := a.action_pushforward 0 s
-    have := IsHomLift.of_fac' 𝓕.p _ φ' x'.2 y'.2 hφ'
+    have := IsHomLift.of_fac' 𝓕.p _ φ' x'.property y'.property hφ'
     rw [← hy', ← hx']
     refine hcls ((map_classOf 𝓕 h𝓕.cofibered (a.twistMap 0) x' y' φ').symm.trans ?_)
     rw [ha0]
@@ -173,9 +174,9 @@ theorem action_eq_add_gamma
     obtain ⟨y₀, φ₀, hφ₀, hy₀⟩ := a.gamma_pushforward 0
     obtain ⟨x', y', φ', hx', hφ', hy'⟩ := a.action_pushforward D (a.gamma 0)
     obtain ⟨yD, φD, hφD, hyD⟩ := a.gamma_pushforward D
-    have := IsHomLift.of_fac' 𝓕.p _ φ₀ hx₀ y₀.2 hφ₀
-    have := IsHomLift.of_fac' 𝓕.p _ φ' x'.2 y'.2 hφ'
-    have := IsHomLift.of_fac' 𝓕.p _ φD hx₀ yD.2 hφD
+    have := IsHomLift.of_fac' 𝓕.p _ φ₀ hx₀ y₀.property hφ₀
+    have := IsHomLift.of_fac' 𝓕.p _ φ' x'.property y'.property hφ'
+    have := IsHomLift.of_fac' 𝓕.p _ φD hx₀ yD.property hφD
     exact hy'.symm.trans ((hmerge hbase (x := ⟨x₀, hx₀⟩) (hy₀.trans hx'.symm) φ₀ φ' φD).trans hyD)
   have hcastcls (W : FGModuleCat.{w} k)
       (y : 𝓕.p.Fiber ((squareZeroExtensionArtinian.{u, w, w} Λ k).obj W)) :
@@ -194,7 +195,7 @@ theorem action_eq_add_gamma
         (congrArg (cast hc.symm) hy)
   have hmapsk {W W' : FGModuleCat.{w} k} (f : W ⟶ W')
       (y : 𝓕.p.Fiber ((squareZeroExtensionArtinian.{u, w, w} Λ k).obj W))
-      (y' : 𝓕.p.Fiber ((squareZeroExtensionArtinian.{u, w, w} Λ k).obj W')) (φ : y.1 ⟶ y'.1)
+      (y' : 𝓕.p.Fiber ((squareZeroExtensionArtinian.{u, w, w} Λ k).obj W')) (φ : y.val ⟶ y'.val)
       [𝓕.p.IsHomLift ((squareZeroExtensionArtinian.{u, w, w} Λ k).map f) φ] :
       (L.functor.map f).hom (cast (hW W) (toSkeleton y)) = cast (hW W') (toSkeleton y') := by
     rw [hcastcls W y, hcastcls W' y']
@@ -214,7 +215,7 @@ theorem action_eq_add_gamma
   obtain ⟨yX, rfl⟩ : ∃ y, toSkeleton y = x := ⟨_, toSkeleton_fromSkeleton_obj x⟩
   obtain ⟨yP, φP, hφP⟩ := exists_fiber_pushforward 𝓕.p h𝓕.cofibered yX
     ((squareZeroExtensionArtinian.{u, w, w} Λ k).map i₂)
-  have := IsHomLift.of_fac' 𝓕.p _ φP yX.2 yP.2 hφP
+  have := IsHomLift.of_fac' 𝓕.p _ φP yX.property yP.property hφP
   have hproj (f : P ⟶ V) : (L.functor.map f).hom (cast (hW P) (toSkeleton yP)) =
       (L.functor.map (i₂ ≫ f)).hom (cast (hW V) (toSkeleton yX)) := by
     rw [← hmapsk i₂ yX yP φP, Functor.map_comp]
@@ -266,10 +267,10 @@ theorem action_eq_add_gamma
       ((squareZeroExtensionArtinian.{u, w, w} Λ k).map f)
     obtain ⟨w₁, ψ₁, hψ₁⟩ := exists_fiber_pushforward 𝓕.p h𝓕.cofibered y₁
       ((squareZeroExtensionArtinian.{u, w, w} Λ k).map f)
-    have := IsHomLift.of_fac' 𝓕.p _ ψ₀ x₁.2 w₀.2 hψ₀
-    have := IsHomLift.of_fac' 𝓕.p _ ψ₁ y₁.2 w₁.2 hψ₁
-    have := IsHomLift.of_fac' 𝓕.p _ φ₁ x₁.2 y₁.2 hφ₁
-    have := IsHomLift.of_fac' 𝓕.p _ φ₂ x₂.2 y₂.2 hφ₂
+    have := IsHomLift.of_fac' 𝓕.p _ ψ₀ x₁.property w₀.property hψ₀
+    have := IsHomLift.of_fac' 𝓕.p _ ψ₁ y₁.property w₁.property hψ₁
+    have := IsHomLift.of_fac' 𝓕.p _ φ₁ x₁.property y₁.property hφ₁
+    have := IsHomLift.of_fac' 𝓕.p _ φ₂ x₂.property y₂.property hφ₂
     have hw₀ : toSkeleton w₀ = toSkeleton x₂ := by
       apply (Equiv.cast (hW V)).injective
       change cast (hW V) _ = cast (hW V) _

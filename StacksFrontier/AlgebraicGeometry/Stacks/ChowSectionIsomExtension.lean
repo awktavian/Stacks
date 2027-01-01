@@ -245,10 +245,10 @@ theorem exists_isAdmissibleBlowup_iso_of_iso (hf : IsSeparated B S hS f)
     ∃ (Y'' : AlgebraicSpaces B S hS) (b : Y'' ⟶ ⟨Y', hY'⟩),
       Space.IsAdmissibleBlowup B S hS ⟨V, hV⟩ b ∧
         Nonempty (algebraicSpaceStackMap.{u, w} B S hS
-            (Space.isOpenSubspace_preimage B S hS b.hom U hY' Y''.2 hU).1 hU.1
+            (Space.isOpenSubspace_preimage B S hS b.hom U hY' Y''.property hU).1 hU.1
             (U.fromPreimage b.hom) ≫ xa ≅
           algebraicSpaceStackMap.{u, w} B S hS
-            (Space.isOpenSubspace_preimage B S hS b.hom U hY' Y''.2 hU).1 hU.1
+            (Space.isOpenSubspace_preimage B S hS b.hom U hY' Y''.property hU).1 hU.1
             (U.fromPreimage b.hom) ≫ xb) := by
   have hUa := hU.1
   let sa : algebraicSpaceStack.{u, w} B S hS U.toFunctor hUa ⟶
@@ -264,8 +264,8 @@ theorem exists_isAdmissibleBlowup_iso_of_iso (hf : IsSeparated B S hS f)
   let r : I.obj ⟶ U.toFunctor := representingMap B S hS _ _ I.obj U.toFunctor
     (StacksRepresentableCFG.EquivalenceOver.refl _)
     (StacksRepresentableCFG.EquivalenceOver.refl _) a.hom
-  have hra : algebraicSpaceStackMap.{u, w} B S hS I.2 hUa r = a :=
-    algebraicSpaceStackMap_representingMap I.2 hUa a
+  have hra : algebraicSpaceStackMap.{u, w} B S hS I.property hUa r = a :=
+    algebraicSpaceStackMap_representingMap I.property hUa a
   have hab : a = b := eq_of_iso_algebraicSpaceStack hUa <|
     (ρ_ a).symm ≪≫ whiskerCompIso a (baseChangeSectionFst hY hUa (U.ι ≫ p) f xa ea) ≪≫
       whiskerRightIso γ _ ≪≫
@@ -276,7 +276,7 @@ theorem exists_isAdmissibleBlowup_iso_of_iso (hf : IsSeparated B S hS f)
       isProper_baseChange B S hS sb sa (⟨_, a, b, γ⟩ : TwoCommSq sa sb) hI
         (isProper_baseChangeSection hY hUa (U.ι ≫ p) f hf xb eb)
     rw [← hra] at ha
-    exact (isProper_algebraicSpaceStackMap_iff.{u, w} B S hS I.2 hUa r).1 ha
+    exact (isProper_algebraicSpaceStackMap_iff.{u, w} B S hS I.property hUa r).1 ha
   -- the section of `I ⟶ U` over `V`
   obtain ⟨θ⟩ := nonempty_iso_baseChangeSection_of_iso hY hUa (U.ι ≫ p) f hV.1
     (Subfunctor.homOfLe hVU) xa xb ea eb ψ
@@ -286,10 +286,10 @@ theorem exists_isAdmissibleBlowup_iso_of_iso (hf : IsSeparated B S hS f)
   let t : V.toFunctor ⟶ I.obj := representingMap B S hS _ _ V.toFunctor I.obj
     (StacksRepresentableCFG.EquivalenceOver.refl _)
     (StacksRepresentableCFG.EquivalenceOver.refl _) σ.hom
-  have htσ : algebraicSpaceStackMap.{u, w} B S hS hV.1 I.2 t = σ :=
-    algebraicSpaceStackMap_representingMap hV.1 I.2 σ
+  have htσ : algebraicSpaceStackMap.{u, w} B S hS hV.1 I.property t = σ :=
+    algebraicSpaceStackMap_representingMap hV.1 I.property σ
   have htr : t ≫ r = Subfunctor.homOfLe hVU := eq_of_algebraicSpaceStackMap_eq hV.1 hUa <| by
-    rw [← algebraicSpaceStackMap_comp B S hS hV.1 I.2 hUa t r, htσ, hra]
+    rw [← algebraicSpaceStackMap_comp B S hS hV.1 I.property hUa t r, htσ, hra]
     exact eq_of_iso_algebraicSpaceStack hUa (twoFibreProductPreHom hI C).isoFst.symm
   -- Stacks 0CPI
   obtain ⟨Y'', bl, hbl, s', hs', -⟩ :=
@@ -297,11 +297,11 @@ theorem exists_isAdmissibleBlowup_iso_of_iso (hf : IsSeparated B S hS f)
       (Y := ⟨Y', hY'⟩) hY'qc hY'qs ⟨V, hV⟩ ⟨U, hU⟩ hVU hVqc hUqc (ObjectProperty.homMk r) hrp t htr
   refine ⟨Y'', bl, hbl, ?_⟩
   -- the extended section is an isomorphism over `b⁻¹(U)`
-  have hU'a := (Space.isOpenSubspace_preimage B S hS bl.hom U hY' Y''.2 hU).1
+  have hU'a := (Space.isOpenSubspace_preimage B S hS bl.hom U hY' Y''.property hU).1
   let ι' := algebraicSpaceStackMap.{u, w} B S hS hU'a hUa (U.fromPreimage bl.hom)
-  let σ' := algebraicSpaceStackMap.{u, w} B S hS hU'a I.2 s'
+  let σ' := algebraicSpaceStackMap.{u, w} B S hS hU'a I.property s'
   have hσ'a : σ' ≫ a = ι' := by
-    rw [← hra, algebraicSpaceStackMap_comp B S hS hU'a I.2 hUa s' r]
+    rw [← hra, algebraicSpaceStackMap_comp B S hS hU'a I.property hUa s' r]
     exact congrArg _ hs'
   have hσ'b : σ' ≫ b = ι' := by rwa [← hab]
   exact nonempty_iso_of_iso_baseChangeSection hY hUa (U.ι ≫ p) f hU'a (U.fromPreimage bl.hom)

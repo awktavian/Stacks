@@ -130,13 +130,13 @@ private instance (M : ModuleCat.{v} A) : Nonempty (FGSubmoduleIndex A M) := ⟨�
 
 private instance (M : ModuleCat.{v} A) : IsDirected (FGSubmoduleIndex A M) (· ≤ ·) := by
   refine ⟨fun N N' => ?_⟩
-  have := N.2
-  have := N'.2
-  exact ⟨⟨N.1 ⊔ N'.1, inferInstance⟩, (le_sup_left : N.1 ≤ _), (le_sup_right : N'.1 ≤ _)⟩
+  have := N.property
+  have := N'.property
+  exact ⟨⟨N.val ⊔ N'.val, inferInstance⟩, (le_sup_left : N.val ≤ _), (le_sup_right : N'.val ≤ _)⟩
 
 private def fgSubmoduleDiagram (M : ModuleCat.{v} A) :
     FGSubmoduleIndex A M ⥤ ModuleCat.{v} A where
-  obj i := ModuleCat.of A i.1
+  obj i := ModuleCat.of A i.val
   map f := ModuleCat.ofHom (Submodule.inclusion f.down.down)
   map_id := by
     intro i
@@ -151,7 +151,7 @@ private def fgSubmoduleDiagram (M : ModuleCat.{v} A) :
     Cocone (fgSubmoduleDiagram A M) where
   pt := M
   ι := {
-    app := fun i ↦ ModuleCat.ofHom i.1.subtype
+    app := fun i ↦ ModuleCat.ofHom i.val.subtype
     naturality := by
       intro i j f
       ext x
@@ -159,7 +159,7 @@ private def fgSubmoduleDiagram (M : ModuleCat.{v} A) :
 
 @[reducible] private def fgSubmoduleObject (M : ModuleCat.{v} A) (i : FGSubmoduleIndex A M) :
     FGModuleCat.{v} A :=
-  ⟨(fgSubmoduleDiagram A M).obj i, i.2⟩
+  ⟨(fgSubmoduleDiagram A M).obj i, i.property⟩
 
 private lemma fgSubmoduleIndex_filtered (M : ModuleCat.{v} A) :
     IsFiltered (FGSubmoduleIndex A M) :=
@@ -171,11 +171,11 @@ private noncomputable def fgSubmoduleCocone_isColimit (M : ModuleCat.{v} A) :
   let ι := FGSubmoduleIndex A M
   letI : Preorder ι := inferInstance
   letI : DecidableEq ι := Classical.decEq _
-  let G : ι → Type v := fun N ↦ N.1
+  let G : ι → Type v := fun N ↦ N.val
   let f : (i j : ι) → i ≤ j → G i →ₗ[A] G j := fun i j h ↦ Submodule.inclusion h
   have : DirectedSystem G (fun i j h => f i j h) := by
     constructor <;> intros <;> rfl
-  let phi : (i : ι) → G i →ₗ[A] M := fun i ↦ i.1.subtype
+  let phi : (i : ι) → G i →ₗ[A] M := fun i ↦ i.val.subtype
   have hphi : ∀ i j (h : i ≤ j) (x : G i), phi j (f i j h x) = phi i x :=
     fun _ _ _ _ => rfl
   let g : Module.DirectLimit G f →ₗ[A] M :=
@@ -194,7 +194,7 @@ private noncomputable def fgSubmoduleCocone_isColimit (M : ModuleCat.{v} A) :
   have hι : ∀ i, pM.ι.app i = (fgSubmoduleCocone A M).ι.app i := by
     intro i
     change ModuleCat.ofHom (g.comp (Module.DirectLimit.of A ι G f i)) =
-      ModuleCat.ofHom i.1.subtype
+      ModuleCat.ofHom i.val.subtype
     apply ModuleCat.hom_ext
     ext x
     simp [g, phi, Module.DirectLimit.lift_of]
@@ -207,7 +207,7 @@ lemma ind_finiteModule (M : ModuleCat.{v} A) [IsNoetherianRing A] :
     { diag := fgSubmoduleDiagram A M
       ι := (fgSubmoduleCocone A M).ι
       isColimit := fgSubmoduleCocone_isColimit A M },
-    fun i => i.2⟩
+    fun i => i.property⟩
 
 private def fgSubmoduleTransportCocone
     (E₁ E₂ : ModuleCat.{v} A ⥤ ModuleCat.{v} B)
@@ -268,8 +268,8 @@ private lemma fgSubmoduleComparison_naturality
     E₁.map f ≫ fgSubmoduleComparison A B E₁ E₂ β N =
       fgSubmoduleComparison A B E₁ E₂ β M ≫ E₂.map f := by
   refine fgSubmoduleComparison_hom_ext A B E₁ fun i => ?_
-  have := i.2
-  let qlin : i.1 →ₗ[A] N := f.hom.comp i.1.subtype
+  have := i.property
+  let qlin : i.val →ₗ[A] N := f.hom.comp i.val.subtype
   let k : FGSubmoduleIndex A N := ⟨qlin.range, inferInstance⟩
   let q : (fgSubmoduleDiagram A M).obj i ⟶ (fgSubmoduleDiagram A N).obj k :=
     ModuleCat.ofHom qlin.rangeRestrict
@@ -410,7 +410,7 @@ private lemma fgSubmoduleComparison_whiskerLeft
   apply NatTrans.ext
   funext X
   let M := (forget₂ (FGModuleCat.{v} A) (ModuleCat.{v} A)).obj X
-  have : Module.Finite A M := X.2
+  have : Module.Finite A M := X.property
   let i : FGSubmoduleIndex A M := ⟨⊤, inferInstance⟩
   let g := (fgSubmoduleCocone A M).ι.app i
   have : IsIso g := by

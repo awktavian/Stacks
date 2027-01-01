@@ -149,7 +149,7 @@ theorem tensorRightInvertible_obj (Z : Scheme.{u}) (H A : Z.Modules) :
 section Invertible
 
 variable (Z : Scheme.{u}) (H : Z.Modules)
-  [h : Stacks.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.2 H]
+  [h : Stacks.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property H]
 
 /-- **Tensoring on the right by an invertible module is an equivalence**, [Stacks, Tag 01CS].
 This is `Stacks.SheafOfModules.TensorPower.isEquivalence_tensorRightFunctor` for
@@ -196,7 +196,7 @@ end Invertible
 section Zero
 
 variable {X Y : Scheme.{u}} (f : X ⟶ Y) (G : Y.Modules)
-  [hG : Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 G]
+  [hG : Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property G]
 
 /-- Invertibility of an `𝒪_Y`-module read at `Y.sheaf.obj` and
 `(Stacks.RingedSpace.structureRingSheaf Y).property`, the spelling the projection formula of
@@ -212,7 +212,7 @@ attribute [local instance] isInvertible_structureRingSheaf
 `AlgebraicGeometry.Scheme.Modules.pullback` spelling, which instance search does not unfold to
 reach `Stacks.InvertiblePullback.isInvertible_pullback_ringCatSheaf`. -/
 instance isInvertible_schemeModulesPullback :
-    Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
+    Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
       ((Scheme.Modules.pullback f).obj G) :=
   Stacks.InvertiblePullback.isInvertible_pullback_ringCatSheaf f G
 
@@ -259,7 +259,7 @@ end Zero
 section Higher
 
 variable {X Y : Scheme.{u}} (f : X ⟶ Y) (G : Y.Modules)
-  [Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 G]
+  [Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property G]
 
 /-- **The projection formula in `D⁺` for an invertible module**: for a morphism of
 schemes `f : X ⟶ Y` and an **invertible** `𝒪_Y`-module `𝒢`,
@@ -346,19 +346,20 @@ abbrev higherDirectImageFunctor {X Y : Scheme.{u}} (f : X ⟶ Y) (q : ℤ) :
 attribute [local instance] AlgebraicGeometry.SheafOfModules.isInvertible_pullback
 
 variable {X Y : Scheme.{u}} {r : ℕ} (f : X ⟶ Y) (L : Fin r → Y.Modules)
-  [∀ j, AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 (L j)]
+  [∀ j, AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property (L j)]
 
 /-- **[Stacks, Tag 01CU]**: every integer tensor power of an invertible module is invertible, at
 the `Stacks.SheafOfModules.IsInvertible` spelling the projection formula above asks for, from the
 `AlgebraicGeometry.SheafOfModules.IsInvertible` spelling `AlgebraicGeometry.twistedSheaf` asks
 for. -/
 instance isInvertible_tensorPowerOfFamily (j : Fin r) (d : ℤ) :
-    Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2
-      (Stacks.SheafOfModules.Invertible.tensorPower Y.presheaf Y.ringCatSheaf.2 (L j) d) :=
-  haveI : Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 (L j) :=
-    (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry Y.presheaf Y.ringCatSheaf.2
+    Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property
+      (Stacks.SheafOfModules.Invertible.tensorPower Y.presheaf Y.ringCatSheaf.property (L j) d) :=
+  haveI : Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property (L j) :=
+    (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry Y.presheaf Y.ringCatSheaf.property
       (L j)).mpr inferInstance
-  Stacks.SheafOfModules.TensorPower.isInvertible_tensorPower Y.presheaf Y.ringCatSheaf.2 (L j) d
+  Stacks.SheafOfModules.TensorPower.isInvertible_tensorPower Y.presheaf Y.ringCatSheaf.property
+    (L j) d
 
 /-- **The projection formula for the higher direct images, folded over a list of twisting
 indices**: `R^q f_*(ℳ ⊗ (f^*𝓛_{j_1})^{⊗ e_{j_1}} ⊗ ⋯) ≅ (R^q f_*ℳ) ⊗ 𝓛_{j_1}^{⊗ e_{j_1}} ⊗ ⋯`.
@@ -380,11 +381,11 @@ def higherDirectImageTwistListIso (q : ℤ) (e : Fin r → ℤ) :
       ih _ ≪≫
         twistListIso L e t
           ((higherDirectImageFunctor f q).mapIso
-              (Stacks.SheafOfModules.Invertible.tensorProductIso X.presheaf X.ringCatSheaf.2
+              (Stacks.SheafOfModules.Invertible.tensorProductIso X.presheaf X.ringCatSheaf.property
                 (Iso.refl M)
                 (Scheme.Modules.pullbackTensorPowerIntIso f (L j) (e j)).symm) ≪≫
             higherDirectImageProjectionFormulaIso f
-              (Stacks.SheafOfModules.Invertible.tensorPower Y.presheaf Y.ringCatSheaf.2
+              (Stacks.SheafOfModules.Invertible.tensorPower Y.presheaf Y.ringCatSheaf.property
                 (L j) (e j)) M q)
 
 /-- **The projection formula for higher direct images along an iterated twist**: for a

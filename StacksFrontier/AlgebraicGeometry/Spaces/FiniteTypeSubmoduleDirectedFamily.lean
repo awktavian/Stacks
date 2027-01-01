@@ -40,6 +40,9 @@ submodule into it.
 * [Stacks Project, Tag 090H](https://stacks.math.columbia.edu/tag/090H)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite Stacks.SheafOfModules
@@ -56,50 +59,50 @@ quasi-compact algebraic space, let `(N_i)` be a directed family of submodules of
 `M` such that every local section of `M` lies, along every arrow of some covering sieve, in some
 `N_i`.  Then every submodule of `M` of finite type is contained in one `N_i`. -/
 theorem exists_le_of_isFiniteType_of_isQuasiCompactSpace
-    (hUqc : IsQuasiCompactSpace B S hS U.1) {M : Modules.{u, u} B S hS U.1 U.2}
+    (hUqc : IsQuasiCompactSpace B S hS U.obj) {M : Modules.{u, u} B S hS U.obj U.property}
     {ι : Type*} [Nonempty ι] (N : ι → M.Submodule) (hN : Directed (· ≤ ·) N)
-    (hloc : ∀ (V : SmallEtale B S hS U.1) (x : M.val.obj (op V)),
-      ∃ T : Sieve V, T ∈ SmallEtale.topology B S hS U.1 V ∧
-        ∀ ⦃Y : SmallEtale B S hS U.1⦄ (f : Y ⟶ V), T f →
+    (hloc : ∀ (V : SmallEtale B S hS U.obj) (x : M.val.obj (op V)),
+      ∃ T : Sieve V, T ∈ SmallEtale.topology B S hS U.obj V ∧
+        ∀ ⦃Y : SmallEtale B S hS U.obj⦄ (f : Y ⟶ V), T f →
           ∃ i, M.val.map f.op x ∈ (N i).obj (op Y))
     (G : M.Submodule) (hG : G.toSheafOfModules.IsFiniteType) :
     ∃ i, G ≤ N i := by
   classical
-  set J := (smallEtaleRingedSite B S hS U.1 U.2).J
+  set J := (smallEtaleRingedSite B S hS U.obj U.property).J
   -- finite type, in the sectionwise form
-  have : ∀ X : (smallEtaleRingedSite B S hS U.1 U.2).C,
+  have : ∀ X : (smallEtaleRingedSite B S hS U.obj U.property).C,
       HasSheafify (J.over X) AddCommGrpCat.{u} := by
-    change ∀ X : SmallEtale B S hS U.1,
-      HasSheafify ((SmallEtale.topology B S hS U.1).over X) AddCommGrpCat.{u}
+    change ∀ X : SmallEtale B S hS U.obj,
+      HasSheafify ((SmallEtale.topology B S hS U.obj).over X) AddCommGrpCat.{u}
     infer_instance
   obtain ⟨I₀, W, hW, hgen⟩ :=
     (isFiniteTypeSections_of_isFiniteType (J := J) G.toSheafOfModules).exists_generators
   choose n s hs using hgen
   -- an affine étale chart covering the final object
   obtain ⟨U₀, φ, haff, hsurj, het⟩ :=
-    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS U.1 U.2).1 hUqc
-  have hchart : IsEtaleChart B S hS U.1 (CostructuredArrow.mk φ) := by
+    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS U.obj U.property).1 hUqc
+  have hchart : IsEtaleChart B S hS U.obj (CostructuredArrow.mk φ) := by
     have h := het U₀ (𝟙 (yoneda.obj U₀)) (presheaf_etale_id B S hS U₀)
     rwa [Category.id_comp] at h
-  set A : SmallEtale B S hS U.1 := ⟨CostructuredArrow.mk φ, hchart⟩
+  set A : SmallEtale B S hS U.obj := ⟨CostructuredArrow.mk φ, hchart⟩
   have hAaff : IsAffine
-      ((SmallEtale.toOver B S hS U.1 ⋙ BigFppfOver.toScheme B S hS).obj A) := haff
+      ((SmallEtale.toOver B S hS U.obj ⋙ BigFppfOver.toScheme B S hS).obj A) := haff
   have hAcov : J.CoversTop (fun _ : PUnit.{u + 2} => A) :=
-    SmallEtale.coversTop_of_isSurjective B S hS U.1 U.2 A
-      ((presheafSurjective_iff_isSurjective_yoneda B S hS U.1 U.2 U₀ φ).1 hsurj)
+    SmallEtale.coversTop_of_isSurjective B S hS U.obj U.property A
+      ((presheafSurjective_iff_isSurjective_yoneda B S hS U.obj U.property U₀ φ).1 hsurj)
   -- a finite affine family over `A`, each member over some `W b`
   obtain ⟨ι₁, hι₁, V, f₁, hVaff, hle₁, hcov₁⟩ :=
-    SmallEtale.exists_finite_affine_refinement B S hS U.1 A hAaff _ (hW A)
+    SmallEtale.exists_finite_affine_refinement B S hS U.obj A hAaff _ (hW A)
   choose b hb using fun t => (Sieve.mem_ofObjects_iff W (f₁ t)).1
     (hle₁ _ (Sieve.ofArrows_mk V f₁ t))
   set q : ∀ t, V t ⟶ W (b t) := fun t => (hb t).some
   -- the restricted generators, as sections of `M`
   let σ : ∀ t (j : Fin (n (b t))), M.val.obj (op (V t)) := fun t j =>
-    (G.toSheafOfModules.val.restrictₛₗ (q t).op (s (b t) j)).1
+    (G.toSheafOfModules.val.restrictₛₗ (q t).op (s (b t) j)).val
   have hσ (p : Σ t : ι₁, Fin (n (b t))) : ∃ i, σ p.1 p.2 ∈ (N i).obj (op (V p.1)) :=
     have ⟨T, hT, hTN⟩ := hloc (V p.1) (σ p.1 p.2)
     exists_mem_of_isQuasiCompactObject N hN
-      (isQuasiCompactObject_of_isAffine B S hS U.1 (V p.1) (hVaff p.1)) _ T hT hTN
+      (isQuasiCompactObject_of_isAffine B S hS U.obj (V p.1) (hVaff p.1)) _ T hT hTN
   choose i hi using hσ
   have := Fintype.ofFinite ι₁
   obtain ⟨i₀, hi₀⟩ := hN.finset_le (Finset.univ.image i)
@@ -123,7 +126,7 @@ theorem exists_le_of_isFiniteType_of_isQuasiCompactSpace
   obtain ⟨coef, hcoef⟩ := hlin Y'' a ha
   change M.val.map (a ≫ g).op x ∈ (N i₀).obj (op Y'')
   rw [op_comp, M.val.map_comp_apply]
-  change (G.toSheafOfModules.val.restrictₛₗ a.op (G.toSheafOfModules.val.map g.op x')).1 ∈ _
+  change (G.toSheafOfModules.val.restrictₛₗ a.op (G.toSheafOfModules.val.map g.op x')).val ∈ _
   rw [← congrArg Subtype.val hcoef]
   have hP : (∑ j, coef j • G.toSheafOfModules.val.restrictₛₗ (a ≫ h).op
       (G.toSheafOfModules.val.restrictₛₗ (q t).op (s (b t) j))) ∈

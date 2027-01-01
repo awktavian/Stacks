@@ -45,13 +45,14 @@ irreducible point set is the scheme-theoretic support of a coherent module with 
 * [Stacks Project, Tag 0732](https://stacks.math.columbia.edu/tag/0732)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open Stacks.SheafOfModules.Tensor (ringSheaf)
 open Stacks.Cohomology.SiteModules
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 noncomputable section
 
@@ -65,30 +66,31 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- **Finiteness of cohomology over the global functions of the target.**  For `f : X ⟶ Y` and
 an `𝒪_X`-module `F`: every cohomology module `H^n(X, F)`, read as a `Γ(Y, 𝒪_Y)`-module along the
 ring map of Stacks 0732, is finite. -/
-def HasFiniteGlobalCohomologyOver (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2) : Prop :=
-  have := hasInjectiveResolutions_modules B S hS X.1 X.2
+def HasFiniteGlobalCohomologyOver (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.obj X.property) : Prop :=
+  have := hasInjectiveResolutions_modules B S hS X.obj X.property
   ∀ n : ℕ, Module.Finite
-    (RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O).obj)
+    (RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O).obj)
     ((globalSectionsRestrictScalars B S hS f).obj
       (((globalSectionsFunctor.{u + 1, u, u, u}
-        (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).rightDerived n).obj F))
+        (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)).rightDerived n).obj F))
 
 /-- Over a Noetherian ring of global functions of the target, the middle term of an exact
 sequence of modules over the global functions of the source is finite over the target when its
 outer terms are. -/
 private theorem moduleFinite_restrictScalars_of_exact (f : X ⟶ Y)
     [IsNoetherianRing
-      (RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O).obj)]
+      (RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O).obj)]
     (E : ShortComplex (ModuleCat.{u + 1}
-      (RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).obj)))
+      (RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O).obj)))
     (hE : E.Exact)
     (h₁ : Module.Finite
-      (RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O).obj)
+      (RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O).obj)
       ((globalSectionsRestrictScalars B S hS f).obj E.X₁))
     (h₃ : Module.Finite
-      (RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O).obj)
+      (RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O).obj)
       ((globalSectionsRestrictScalars B S hS f).obj E.X₃)) :
-    Module.Finite (RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O).obj)
+    Module.Finite (RingCat.sectionsSubring
+        (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O).obj)
       ((globalSectionsRestrictScalars B S hS f).obj E.X₂) := by
   rw [ShortComplex.moduleCat_exact_iff] at hE
   exact StacksDraft.DerivedHomFiniteness.module_finite_of_exact
@@ -100,28 +102,30 @@ global functions of the target: for a short exact sequence `0 ⟶ F₁ ⟶ F₂ 
 coherent modules, if two of the `Fᵢ` have finite cohomology then so does the third. -/
 theorem hasFiniteGlobalCohomologyOver_twoOutOfThree (f : X ⟶ Y)
     [IsNoetherianRing
-      (RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O).obj)] :
+      (RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O).obj)] :
     TwoOutOfThreeCoherent B S hS X (HasFiniteGlobalCohomologyOver B S hS f) := by
-  have := hasInjectiveResolutions_modules B S hS X.1 X.2
-  have : EnoughInjectives (Modules.{u, u} B S hS X.1 X.2) :=
-    enoughInjectives_modules B S hS X.1 X.2
+  have := hasInjectiveResolutions_modules B S hS X.obj X.property
+  have : EnoughInjectives (Modules.{u, u} B S hS X.obj X.property) :=
+    enoughInjectives_modules B S hS X.obj X.property
   intro E hE _ _ _
   obtain ⟨delta, hmono, hwin⟩ :=
     Stacks.Cohomology.RightDerivedDelta.exists_delta_exact_composableArrows₅ hE
       (globalSectionsFunctor.{u + 1, u, u, u}
-        (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
+        (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))
   refine ⟨fun H₁ H₃ n ↦ ?_, fun H₂ H₃ n ↦ ?_, fun H₁ H₂ n ↦ ?_⟩
   · exact moduleFinite_restrictScalars_of_exact B S hS f _ ((hwin n).exact 0) (H₁ n) (H₃ n)
   · cases n with
     | zero =>
       have hm : Mono (((globalSectionsFunctor.{u + 1, u, u, u}
-          (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).rightDerived 0).map E.f) := hmono
+          (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)).rightDerived 0).map
+              E.f) := hmono
       have hinj := (ModuleCat.mono_iff_injective _).1 hm
       have := H₂ 0
       exact Module.Finite.of_injective
         ((globalSectionsRestrictScalars B S hS f).map
           (((globalSectionsFunctor.{u + 1, u, u, u}
-            (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).rightDerived 0).map E.f)).hom
+            (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)).rightDerived 0).map
+                E.f)).hom
         hinj
     | succ n =>
       exact moduleFinite_restrictScalars_of_exact B S hS f _ ((hwin n).exact 2) (H₃ n)
@@ -129,14 +133,15 @@ theorem hasFiniteGlobalCohomologyOver_twoOutOfThree (f : X ⟶ Y)
   · exact moduleFinite_restrictScalars_of_exact B S hS f _ ((hwin n).exact 1) (H₂ n) (H₁ (n + 1))
 
 /-- **A retract of a module with finite cohomology has finite cohomology.** -/
-theorem hasFiniteGlobalCohomologyOver_of_retract (f : X ⟶ Y) {F C : Modules.{u, u} B S hS X.1 X.2}
+theorem hasFiniteGlobalCohomologyOver_of_retract (f : X ⟶
+    Y) {F C : Modules.{u, u} B S hS X.obj X.property}
     (i : F ⟶ C) (p : C ⟶ F) (hip : i ≫ p = 𝟙 F) (hC : HasFiniteGlobalCohomologyOver B S hS f C) :
     HasFiniteGlobalCohomologyOver B S hS f F := by
-  have := hasInjectiveResolutions_modules B S hS X.1 X.2
+  have := hasInjectiveResolutions_modules B S hS X.obj X.property
   unfold HasFiniteGlobalCohomologyOver at hC ⊢
   intro _ n
   let H := (globalSectionsFunctor.{u + 1, u, u, u}
-    (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).rightDerived n ⋙
+    (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)).rightDerived n ⋙
       globalSectionsRestrictScalars B S hS f
   have hsplit : H.map i ≫ H.map p = 𝟙 _ := by rw [← H.map_comp, hip, H.map_id]
   have hsurj : Function.Surjective (H.map p).hom := fun x =>
@@ -154,20 +159,21 @@ theorem hasFiniteGlobalCohomologyOver_directSumDescent (f : X ⟶ Y) :
     (biproduct.ι_π_self _ _) hP
 
 /-- The zero module has finite cohomology over any base. -/
-theorem hasFiniteGlobalCohomologyOver_of_isZero (f : X ⟶ Y) (M : Modules.{u, u} B S hS X.1 X.2)
+theorem hasFiniteGlobalCohomologyOver_of_isZero (f : X ⟶
+    Y) (M : Modules.{u, u} B S hS X.obj X.property)
     (hM : IsZero M) : HasFiniteGlobalCohomologyOver B S hS f M := by
-  have := hasInjectiveResolutions_modules B S hS X.1 X.2
-  have := enoughInjectives_modules B S hS X.1 X.2
+  have := hasInjectiveResolutions_modules B S hS X.obj X.property
+  have := enoughInjectives_modules B S hS X.obj X.property
   unfold HasFiniteGlobalCohomologyOver
   intro _ n
   have := Stacks.DerivedLinear.rightDerived_additive (globalSectionsFunctor.{u + 1, u, u, u}
-    (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)) n
+    (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)) n
   have hz := ((globalSectionsRestrictScalars B S hS f).map_isZero
     (((globalSectionsFunctor.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).rightDerived n).map_isZero hM))
+      (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)).rightDerived n).map_isZero hM))
   have : Subsingleton ((globalSectionsRestrictScalars B S hS f).obj
       (((globalSectionsFunctor.{u + 1, u, u, u}
-        (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).rightDerived n).obj M)) :=
+        (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)).rightDerived n).obj M)) :=
     ModuleCat.subsingleton_of_isZero hz
   infer_instance
 
@@ -178,10 +184,10 @@ coherent `𝒪_X`-module whose cohomology is finite over `Γ(Y, 𝒪_Y)`.  Then 
 `𝒪_X`-module has cohomology finite over `Γ(Y, 𝒪_Y)`. -/
 theorem hasFiniteGlobalCohomologyOver_of_witness (f : X ⟶ Y)
     [IsNoetherianRing
-      (RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O).obj)]
-    (hZtop : B.Contains (⊤_ Scheme.{u})) (hX : IsNoetherian B S hS hZtop X.1)
+      (RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O).obj)]
+    (hZtop : B.Contains (⊤_ Scheme.{u})) (hX : IsNoetherian B S hS hZtop X.obj)
     (hwit : HasCoherentWitnessOnIntegralSubspaces B S hS X (HasFiniteGlobalCohomologyOver B S hS f))
-    (M : Modules.{u, u} B S hS X.1 X.2) (hM : IsCoherent B S hS X.1 X.2 M) :
+    (M : Modules.{u, u} B S hS X.obj X.property) (hM : IsCoherent B S hS X.obj X.property M) :
     HasFiniteGlobalCohomologyOver B S hS f M :=
   property_of_integralWitness_and_twoOutOfThree' B S hS hZtop X hX
     (fun N hN => hasIdealDevissage_of_isCoherent B S hS hZtop X hX N hN)

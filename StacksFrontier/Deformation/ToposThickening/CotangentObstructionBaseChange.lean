@@ -3,6 +3,7 @@ module
 public import Mathlib.Algebra.Homology.ShortComplex.PreservesHomology
 public import Mathlib.Algebra.Homology.ShortComplex.ShortExact
 public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.ExtendScalarsShortExactFree
+public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.FlatChangeOfRingsComparison
 public import StacksFrontier.AlgebraicGeometry.Scheme.NaiveCotangentImmersionDegreeZero
 public import StacksFrontier.Cotangent.SheavesOfRings.BaseChangedCotangentDerived
 public import StacksFrontier.Cotangent.SheavesOfRings.NaiveComparisonCanonical
@@ -36,6 +37,10 @@ sequence of the differential `L^{-1} ⟶ L⁰` short exact (Stacks 03EX), and
 * `CategoryTheory.ShortComplex.LeftHomologyData.isPreservedBy_of_shortExact`: a right exact
   functor keeping the kernel sequence of the second map short exact preserves the left homology.
 * `CategoryTheory.Sheaf.cotangentComplexHomologyNegOneIsoConormal`: `H^{-1}(L_{B/A}) = I/I²`.
+* `CategoryTheory.Sheaf.towerExtendScalarsIsoChangeOfRings`: extension of scalars along `h`, which
+  sheafifies with the sealed `Stacks.SheafOfModules.Tensor.sheafification`, is isomorphic to
+  `Stacks.FlatChangeOfRings.extendScalars h`, which sheafifies with Mathlib's
+  (`Stacks.Sheaves.RingedToposModules.extendScalarsIsoFlatExtendScalars`).
 * `CategoryTheory.Sheaf.extendScalarsCotangentHomologyNegOneIso`:
   `H^{-1}(L_{B/A} ⊗_B D) = H^{-1}(L_{B/A}) ⊗_B D`.
 * `CategoryTheory.Sheaf.isLE_Q_obj_baseChangedCotangentComplex`: `L_{B/A} ⊗_B D` lies in degrees
@@ -46,6 +51,10 @@ sequence of the differential `L^{-1} ⟶ L⁰` short exact (Stacks 03EX), and
 * [Stacks Project, Tag 03EX](https://stacks.math.columbia.edu/tag/03EX)
 * [Stacks Project, Tag 08SZ](https://stacks.math.columbia.edu/tag/08SZ)
 -/
+
+attribute [local instance high]
+  CategoryTheory.Sheaf.hasSheafifyAddCommGrpCat
+  CategoryTheory.Sheaf.wEqualsLocallyBijectiveAddCommGrpCat
 
 @[expose] public section
 
@@ -168,7 +177,11 @@ private theorem exactAt_zero_iff_epi_d_negOne {M : Type*} [Category* M] [Abelian
 
 /-- **`H⁰(L_{B/A}) = 0` for a locally surjective `A ⟶ B`**: it is `H⁰(NL_{B/A}) = Ω_{B/A}`. -/
 theorem isZero_cotangentComplex_homology_zero :
+    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     IsZero ((cotangentComplex.{u, v, w} J g).homology 0) := by
+  have := hasSheafifyAddCommGrpCat.{u, v, w} J
+  have := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   have := canonicalNaiveComparison_isIso_homologyMap J g 0 (by decide)
   exact (Stacks.NaiveCotangentDegreeZero.isZero_homology_zero_naiveCotangentComplex.{v, u,
     max u v w, u} J A B g).of_iso
@@ -177,8 +190,12 @@ theorem isZero_cotangentComplex_homology_zero :
 /-- **`H^{-1}(L_{B/A}) = I/I²`** for a locally surjective `A ⟶ B` with kernel `I`. -/
 noncomputable def cotangentComplexHomologyNegOneIsoConormal
     [J.WEqualsLocallyBijective CommRingCat.{max u v w}] :
+    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     (cotangentComplex.{u, v, w} J g).homology (-1) ≅
       Stacks.Sites.Conormal.conormalSheaf.{v, u, max u v w, u} J A B g :=
+  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   haveI := canonicalNaiveComparison_isIso_homologyMap J g (-1) le_rfl
   asIso (HomologicalComplex.homologyMap (canonicalNaiveComparison J g) (-1)) ≪≫
     Stacks.SheafOfModules.naiveCotangentHomologyNegOneIsoConormal.{v, u, max u v w, u} J A B g
@@ -186,6 +203,8 @@ noncomputable def cotangentComplexHomologyNegOneIsoConormal
 /-- The differential of `L_{B/A}` out of degree `-1` is an epimorphism for a locally surjective
 `A ⟶ B`, since `H⁰(L_{B/A}) = 0`. -/
 theorem epi_cotangentComplex_d_negOne_zero : Epi ((cotangentComplex.{u, v, w} J g).d (-1) 0) := by
+  have := hasSheafifyAddCommGrpCat.{u, v, w} J
+  have := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   exact (exactAt_zero_iff_epi_d_negOne _ (cotangentComplex_isZero_pos.{u, v, w} J g 1
     (by decide))).1 ((HomologicalComplex.exactAt_iff_isZero_homology _ _).2
       (isZero_cotangentComplex_homology_zero J g))
@@ -193,8 +212,12 @@ theorem epi_cotangentComplex_d_negOne_zero : Epi ((cotangentComplex.{u, v, w} J 
 /-- The kernel sequence `0 ⟶ Z^{-1} ⟶ L^{-1} ⟶ L⁰ ⟶ 0` of `L_{B/A}`, for a locally surjective
 `A ⟶ B`. -/
 theorem shortExact_cotangentComplex_kernelSequence :
+    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     (ShortComplex.mk (kernel.ι ((cotangentComplex.{u, v, w} J g).sc (-1)).g)
       ((cotangentComplex.{u, v, w} J g).sc (-1)).g (kernel.condition _)).ShortExact := by
+  have := hasSheafifyAddCommGrpCat.{u, v, w} J
+  have := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   have : Epi ((cotangentComplex.{u, v, w} J g).sc (-1)).g := by
     change Epi ((cotangentComplex.{u, v, w} J g).d (-1) ((ComplexShape.up ℤ).next (-1)))
     rw [CochainComplex.next]
@@ -204,32 +227,59 @@ theorem shortExact_cotangentComplex_kernelSequence :
 /-- The left homology data of `L_{B/A}` in degree `-1`. -/
 noncomputable abbrev cotangentNegOneData :
     ((cotangentComplex.{u, v, w} J g).sc (-1)).LeftHomologyData :=
+  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   ((cotangentComplex.{u, v, w} J g).sc (-1)).leftHomologyData
+
+/-- Extension of scalars along `h` in the spelling of the tower is isomorphic to
+`Stacks.FlatChangeOfRings.extendScalars h`, the form Stacks 03EX is proved for. Both are the
+sectionwise tensor product `U ↦ D(U) ⊗_{B(U)} G(U)` followed by sheafification, the first by the
+sealed `Stacks.SheafOfModules.Tensor.sheafification` and the second by Mathlib's: the isomorphism
+is the comparison `Stacks.Sheaves.RingedToposModules.extendScalarsIsoFlatExtendScalars` at `h`. -/
+noncomputable def towerExtendScalarsIsoChangeOfRings :
+    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
+    towerExtendScalars.{u, v, w} J h ≅ Stacks.FlatChangeOfRings.extendScalars.{v, u, max u v w} h :=
+  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
+  Stacks.Sheaves.RingedToposModules.extendScalarsIsoFlatExtendScalars h
 
 /-- Extension of scalars along `h` preserves the left homology of `L_{B/A}` in degree `-1`: it
 is right exact, and the kernel sequence of the differential stays short exact because its last
-term `L⁰` is flat (Stacks 03EX). -/
+term `L⁰` is flat (Stacks 03EX, read through `towerExtendScalarsIsoChangeOfRings`). -/
 instance isPreservedBy_cotangentNegOneData :
     (cotangentNegOneData.{u, v, w} J g).IsPreservedBy (towerExtendScalars.{u, v, w} J h) := by
+  have := hasSheafifyAddCommGrpCat.{u, v, w} J
+  have := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   have := (towerExtendRestrictAdjunction.{u, v, w} J h).leftAdjoint_preservesColimits
   refine ShortComplex.LeftHomologyData.isPreservedBy_of_shortExact _ _ ?_
-  exact Stacks.FlatChangeOfRings.shortExact_map_extendScalars h _
-    (shortExact_cotangentComplex_kernelSequence J g)
-    (isFlat_cotangentComplex_X' J g _)
+  exact (ShortComplex.shortExact_iff_of_iso
+    (ShortComplex.mapNatIso _ (towerExtendScalarsIsoChangeOfRings J h))).2
+      (Stacks.FlatChangeOfRings.shortExact_map_extendScalars h _
+        (shortExact_cotangentComplex_kernelSequence J g)
+        (isFlat_cotangentComplex_X' J g _))
 
 /-- **`H^{-1}(L_{B/A} ⊗_B D) = H^{-1}(L_{B/A}) ⊗_B D`** for a locally surjective `A ⟶ B` and any
 `h : B ⟶ D`, the degreewise base change being taken along `h`. -/
 noncomputable def extendScalarsCotangentHomologyNegOneIso :
+    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     (((cotangentComplex.{u, v, w} J g).sc (-1)).map (towerExtendScalars.{u, v, w} J h)).homology ≅
       (towerExtendScalars.{u, v, w} J h).obj ((cotangentComplex.{u, v, w} J g).sc (-1)).homology :=
+  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   ShortComplex.homologyMapIsoOfLeftHomologyData (towerExtendScalars.{u, v, w} J h)
     (cotangentNegOneData.{u, v, w} J g)
 
 /-- **`H⁰(L_{B/A} ⊗_B D) = 0`** for a locally surjective `A ⟶ B`: extension of scalars keeps the
 differential into degree `0` an epimorphism. -/
 theorem isZero_extendScalars_cotangentComplex_homology_zero :
+    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     IsZero ((((towerExtendScalars.{u, v, w} J h).mapHomologicalComplex (ComplexShape.up ℤ)).obj
       (cotangentComplex.{u, v, w} J g)).homology 0) := by
+  have := hasSheafifyAddCommGrpCat.{u, v, w} J
+  have := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   have := (towerExtendRestrictAdjunction.{u, v, w} J h).leftAdjoint_preservesColimits
   have := epi_cotangentComplex_d_negOne_zero J g
   rw [← HomologicalComplex.exactAt_iff_isZero_homology]
@@ -242,8 +292,15 @@ theorem isZero_extendScalars_cotangentComplex_homology_zero :
 /-- **The first vertex of the fundamental triangle of `A ⟶ B ⟶ D` lies in degrees `≤ -1`** when
 `A ⟶ B` is locally surjective: `L_{B/A} ⊗_B D` has no cohomology in degree `0` and no terms in
 positive degrees. -/
-theorem isLE_Q_obj_baseChangedCotangentComplex [HasDerivedCategory (targetModules.{u, v, w} J D)] :
+theorem isLE_Q_obj_baseChangedCotangentComplex
+    [haveI := hasSheafifyAddCommGrpCat.{u, v, w} J;
+      haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J;
+      HasDerivedCategory (targetModules.{u, v, w} J D)] :
+    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     (DerivedCategory.Q.obj (baseChangedCotangentComplex.{u, v, w} J g h)).IsLE (-1) := by
+  have := hasSheafifyAddCommGrpCat.{u, v, w} J
+  have := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   rw [DerivedCategory.isLE_Q_obj_iff, CochainComplex.isLE_iff]
   intro i hi
   rw [HomologicalComplex.exactAt_iff_isZero_homology]

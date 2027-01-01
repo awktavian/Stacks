@@ -97,7 +97,7 @@ theorem isCompact_inter_compact_open_of_isLocallyConstructible
   simpa only [Subtype.image_preimage_coe, Set.inter_comm] using
     (isCompact_of_isConstructible
       (hA.preimage_of_isOpenEmbedding hWopen.isOpenEmbedding_subtypeVal).isConstructible).image
-      continuous_subtype_val
+      continuous_subtypeVal
 
 /-- A space which embeds onto a connected subset of another space is connected. -/
 theorem connectedSpace_of_isEmbedding_range_connected

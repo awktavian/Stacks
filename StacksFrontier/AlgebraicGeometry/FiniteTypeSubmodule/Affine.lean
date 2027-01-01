@@ -67,15 +67,15 @@ theorem isFiniteType_restrict_of_le {X : Scheme.{u}} (M : X.Modules) {V W : X.Op
 /-- A quasi-compact open inside an affine open is covered by finitely many basic opens of that
 affine open, each contained in it. -/
 theorem exists_finite_basicOpen_cover {X : Scheme.{u}} {U : X.Opens} (hU : IsAffineOpen U)
-    {V : X.Opens} (hVU : V ≤ U) (hV : IsCompact V.1) :
+    {V : X.Opens} (hVU : V ≤ U) (hV : IsCompact V.carrier) :
     ∃ (ι : Type u) (_ : Finite ι) (a : ι → Γ(X, U)),
       (∀ i, X.basicOpen (a i) ≤ V) ∧ V ≤ ⨆ i, X.basicOpen (a i) := by
   classical
-  choose g hg1 hg2 using fun x : V => hU.exists_basicOpen_le x (hVU x.2)
-  obtain ⟨s, hs⟩ := hV.elim_finite_subcover (fun x : V => (X.basicOpen (g x)).1)
+  choose g hg1 hg2 using fun x : V => hU.exists_basicOpen_le x (hVU x.property)
+  obtain ⟨s, hs⟩ := hV.elim_finite_subcover (fun x : V => (X.basicOpen (g x)).carrier)
     (fun x => (X.basicOpen (g x)).isOpen)
     (fun x hx => Set.mem_iUnion.2 ⟨⟨x, hx⟩, hg2 ⟨x, hx⟩⟩)
-  refine ⟨{x : V // x ∈ s}, inferInstance, fun i => g i.1, fun i => hg1 i.1, ?_⟩
+  refine ⟨{x : V // x ∈ s}, inferInstance, fun i => g i.val, fun i => hg1 i.val, ?_⟩
   intro x hx
   obtain ⟨i, hi, hmem⟩ := Set.mem_iUnion₂.1 (hs hx)
   exact TopologicalSpace.Opens.mem_iSup.2 ⟨⟨i, hi⟩, hmem⟩
@@ -142,7 +142,7 @@ basic opens lie in `V` and cover it, together with a finitely generated submodul
 `Γ(M, U)` into which a power of each `a i` carries every section of `M` over `U`. -/
 theorem exists_finite_basicOpen_cover_and_fg_submodule
     {X : Scheme.{u}} (M : X.Modules) [M.IsQuasicoherent] {U : X.Opens} (hU : IsAffineOpen U)
-    {V : X.Opens} (hVU : V ≤ U) (hV : IsCompact V.1)
+    {V : X.Opens} (hVU : V ≤ U) (hV : IsCompact V.carrier)
     (hft : (M.restrict V.ι).IsFiniteType) :
     ∃ (ι : Type u) (_ : Finite ι) (a : ι → Γ(X, U)) (N' : Submodule Γ(X, U) Γ(M, U)),
       (∀ i, X.basicOpen (a i) ≤ V) ∧ (V ≤ ⨆ i, X.basicOpen (a i)) ∧ N'.FG ∧

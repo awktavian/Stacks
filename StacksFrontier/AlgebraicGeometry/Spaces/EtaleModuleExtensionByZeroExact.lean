@@ -44,7 +44,7 @@ theorem reflectsFiniteLimits_toSheaf_etaleRingSheaf (Z : AlgebraicSpaces B S hS)
 exact. -/
 @[stacks 03DJ "left exactness for modules along an étale morphism of algebraic spaces",
   sga "4 IV 11.3.1" "partial"]
-instance preservesFiniteLimits_etaleModuleLowerShriek :
+theorem preservesFiniteLimits_etaleModuleLowerShriek :
     PreservesFiniteLimits (etaleModuleLowerShriek B S hS f hf) :=
   have habelian : PreservesFiniteLimits
       (SheafOfModules.toSheaf (etaleRingSheaf B S hS X) ⋙
@@ -59,6 +59,8 @@ instance preservesFiniteLimits_etaleModuleLowerShriek :
     (etaleModuleLowerShriek B S hS f hf)
     (SheafOfModules.toSheaf (etaleRingSheaf B S hS Y)) hforget
     (reflectsFiniteLimits_toSheaf_etaleRingSheaf B S hS Y)
+
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_etaleModuleLowerShriek
 
 /-- Extension by zero of sheaves of modules along an étale morphism of algebraic spaces is
 exact. -/

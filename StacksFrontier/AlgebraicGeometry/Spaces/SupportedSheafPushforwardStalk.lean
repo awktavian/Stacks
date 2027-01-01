@@ -71,8 +71,8 @@ variable {X Y Z W : AlgebraicSpaces B S hS}
 `AlgebraicGeometry.Space.smallEtaleAbelianPushforwardStalkMap` is the identification of
 Stacks 04K2 part (4) followed by the geometric stalk of the counit `f^{-1}f_*F ⟶ F`. -/
 theorem smallEtaleAbelianPushforwardStalkMap_app (f : Y ⟶ X)
-    (hf : yoneda.relativelyRepresentable f.hom) (y : GeometricPoint B S hS Y.1)
-    (F : Sheaf (SmallEtale.topology B S hS Y.1) AddCommGrpCat.{u + 1}) :
+    (hf : yoneda.relativelyRepresentable f.hom) (y : GeometricPoint B S hS Y.obj)
+    (F : Sheaf (SmallEtale.topology B S hS Y.obj) AddCommGrpCat.{u + 1}) :
     (smallEtaleAbelianPushforwardStalkMap B S hS f hf y).app F =
       (smallEtaleAbelianInverseImageStalkIso B S hS f hf y).inv.app
           ((smallEtaleAbelianPushforward.{u + 1} B S hS f hf).obj F) ≫
@@ -104,9 +104,9 @@ theorem isIso_app_smallEtaleAbelianPushforwardStalkMap_of_support (f : Y ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom) (i' : W ⟶ Y)
     (hi' : IsClosedImmersion B S hS i'.hom) (f' : W ⟶ Z)
     (hf'int : IsIntegralHom B S hS f'.hom) (hf'inj : UniversallyInjective B S hS f'.hom)
-    (hsq : i' ≫ f = f' ≫ i) (w : GeometricPoint B S hS W.1)
-    (K : Sheaf (SmallEtale.topology B S hS Y.1) AddCommGrpCat.{u + 1})
-    (hK : supportOfSheaf B S hS Y.1 K ⊆ Set.range (pointsMap B S hS W.1 i'.hom)) :
+    (hsq : i' ≫ f = f' ≫ i) (w : GeometricPoint B S hS W.obj)
+    (K : Sheaf (SmallEtale.topology B S hS Y.obj) AddCommGrpCat.{u + 1})
+    (hK : supportOfSheaf B S hS Y.obj K ⊆ Set.range (pointsMap B S hS W.obj i'.hom)) :
     IsIso ((smallEtaleAbelianPushforwardStalkMap B S hS f hfr
       (geometricPointMap i'.hom w)).app K) := by
   have hf'r := relativelyRepresentable_of_isIntegralHom B S hS f' hf'int

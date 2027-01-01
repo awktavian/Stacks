@@ -85,8 +85,8 @@ theorem exists_epi_sigma_etaleModuleExtensionByZero_of_isConstructibleEtaleModul
   let B := BigEtaleSite.containing X
   have hX : B.Contains X := BigEtaleSite.contains_containing X
   let Xb : B.Scheme := B.obj X hX
-  have : CompactSpace Xb.1 := ‹CompactSpace X›
-  have : QuasiSeparatedSpace Xb.1 := ‹QuasiSeparatedSpace X›
+  have : CompactSpace Xb.obj := ‹CompactSpace X›
+  have : QuasiSeparatedSpace Xb.obj := ‹QuasiSeparatedSpace X›
   let A := ModuleCat.{u + 1} Λ
   let eX := SmallEtale.sheafEquiv B X hX A
   let G := (etaleModuleToBoundedSite Λ B hX).obj F
@@ -95,29 +95,29 @@ theorem exists_epi_sigma_etaleModuleExtensionByZero_of_isConstructibleEtaleModul
   obtain ⟨n, V, hV, f, hf⟩ :=
     exists_finite_epi_comp_sigma_moduleShriekConstant_affine B Xb Λ (𝟙 G) hG
   rw [Category.comp_id] at hf
-  refine ⟨n, fun i ↦ (V i).obj.left.1, fun i ↦ B.inclusion.map (V i).obj.hom,
+  refine ⟨n, fun i ↦ (V i).obj.left.obj, fun i ↦ B.inclusion.map (V i).obj.hom,
     fun i ↦ (V i).property, fun i ↦ hV i, ?_⟩
   have c : ∀ i, (etaleModuleExtensionByZero.{u, u + 1} Λ (B.inclusion.map (V i).obj.hom)).obj
-      ((constantSheaf (V i).obj.left.1.smallEtaleTopology A).obj (ModuleCat.of Λ Λ)) ≅
+      ((constantSheaf (V i).obj.left.obj.smallEtaleTopology A).obj (ModuleCat.of Λ Λ)) ≅
         eX.functor.obj (moduleShriekConstant.{u, u + 1, u + 1} B Xb Λ (V i)) := by
     intro i
     let := SmallEtale.hasSheafify_moduleCat.{u, u + 1, u + 1} B Xb Λ
     let := SmallEtale.hasSheafify_moduleCat.{u, u + 1, u + 1} B (V i).obj.left Λ
-    let eW := SmallEtale.sheafEquiv B (V i).obj.left.1 (V i).obj.left.property A
+    let eW := SmallEtale.sheafEquiv B (V i).obj.left.obj (V i).obj.left.property A
     let T := SmallEtale.sheafEquivExtensionByZeroIsoUnconditional B X hX (V i) A
       (etaleModuleExtensionByZeroAdj.{u, u + 1} Λ (B.inclusion.map (V i).obj.hom))
       (Functor.sheafPullbackConstruction.sheafAdjunctionContinuous
         (smallEtalePostcompose B X hX (V i)) A
-        (SmallEtale.topology B (V i).obj.left.1 (V i).obj.left.property)
+        (SmallEtale.topology B (V i).obj.left.obj (V i).obj.left.property)
         (SmallEtale.topology B X hX))
     let r := (Stacks.Cohomology.DenseSubsiteGlobal.constantSheafRestrictionIso
-      (SmallEtale.topology B (V i).obj.left.1 (V i).obj.left.property)
-      (V i).obj.left.1.smallEtaleTopology
-      (SmallEtale.toEtaleSite B (V i).obj.left.1 (V i).obj.left.property) A).app
+      (SmallEtale.topology B (V i).obj.left.obj (V i).obj.left.property)
+      (V i).obj.left.obj.smallEtaleTopology
+      (SmallEtale.toEtaleSite B (V i).obj.left.obj (V i).obj.left.property) A).app
         (ModuleCat.of Λ Λ)
-    let d : eW.functor.obj ((constantSheaf (SmallEtale.topology B (V i).obj.left.1
+    let d : eW.functor.obj ((constantSheaf (SmallEtale.topology B (V i).obj.left.obj
           (V i).obj.left.property) A).obj (ModuleCat.of Λ (ULift.{u + 1} Λ))) ≅
-        (constantSheaf (V i).obj.left.1.smallEtaleTopology A).obj (ModuleCat.of Λ Λ) :=
+        (constantSheaf (V i).obj.left.obj.smallEtaleTopology A).obj (ModuleCat.of Λ Λ) :=
       eW.functor.mapIso ((constantSheaf _ A).mapIso
           (ULift.moduleEquiv : ULift.{u + 1} Λ ≃ₗ[Λ] Λ).toModuleIso ≪≫ r.symm) ≪≫
         eW.counitIso.app _

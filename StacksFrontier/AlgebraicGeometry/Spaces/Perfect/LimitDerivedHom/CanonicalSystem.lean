@@ -76,6 +76,11 @@ unfolding `CategoryTheory.Functor.conjHom` at the derived pullbacks.
 * [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_modulePullback
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -157,10 +162,10 @@ comparisons the composition isomorphisms of the coherent pseudofunctor
 `AlgebraicGeometry.Space.smallEtaleDerivedPullbackData` at the factorisations
 `f_{ji} ≫ f_{i0} = f_{j0}` and `f_i ≫ f_{i0} = f_0`. -/
 def canonicalDerivedPullbackSystem : D.DerivedPullbackSystem where
-  stagePullback i := derivedModulePullbackCanonical B S hS (D.transition i.2)
+  stagePullback i := derivedModulePullbackCanonical B S hS (D.transition i.property)
   transPullback i j h :=
-    derivedModulePullbackCanonical B S hS (D.transition (show i.1 ≤ j.1 from h))
-  projPullback i := derivedModulePullbackCanonical B S hS (D.projection i.1)
+    derivedModulePullbackCanonical B S hS (D.transition (show i.val ≤ j.val from h))
+  projPullback i := derivedModulePullbackCanonical B S hS (D.projection i.val)
   limitPullback := derivedModulePullbackCanonical B S hS (D.projection D.base)
   transComp _ _ h := ((smallEtaleDerivedPullbackData B S hS).triangle
     (D.limitSystem.transition_toBase h)).symm
@@ -207,7 +212,7 @@ limit of `AlgebraicGeometry.Space.DescentSituation.canonicalDerivedPullbackSyste
 theorem isHomColimit_canonicalDerivedPullbackSystem_iff :
     IsHomColimit D.canonicalDerivedPullbackSystem E₀ K₀ ↔
       D.limitSystem.IsColim (smallEtaleDerivedPullbackData B S hS) E₀ K₀ := by
-  show Stacks.IsStagesColimit (homTransition D.canonicalDerivedPullbackSystem E₀ K₀)
+  change Stacks.IsStagesColimit (homTransition D.canonicalDerivedPullbackSystem E₀ K₀)
       (homProjection D.canonicalDerivedPullbackSystem E₀ K₀) ↔
     Stacks.IsStagesColimit (D.limitSystem.trans (smallEtaleDerivedPullbackData B S hS) E₀ K₀)
       (D.limitSystem.projHom (smallEtaleDerivedPullbackData B S hS) E₀ K₀)

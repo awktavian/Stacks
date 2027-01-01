@@ -243,7 +243,7 @@ public theorem injective_localizationProduct :
     simp only [map_sub, congrFun hab n, sub_self]
   obtain ⟨c, hc⟩ := (IsLocalization.eq_iff_exists
     (Submonoid.powers (z k n)) (Localization.Away (z k n))).mp hlocp'
-  obtain ⟨r, hr⟩ := (Submonoid.mem_powers_iff c.1 (z k n)).mp c.2
+  obtain ⟨r, hr⟩ := (Submonoid.mem_powers_iff c.val (z k n)).mp c.property
   rw [← hr] at hc
   have hpoly : MvPolynomial.X (Sum.inr n) ^ r * p ∈ relationIdeal k := by
     apply (Ideal.Quotient.eq_zero_iff_mem).mp
@@ -442,7 +442,7 @@ public theorem not_dense_openComplement :
     ¬ Dense (openComplement k : Set (exampleScheme k)) := by
   intro hdense
   obtain ⟨_, hmem, p, hp, rfl⟩ := ((surjective_xProjection k).denseRange.dense_image
-    (xProjection k).continuous hdense).inter_open_nonempty _ (PrimeSpectrum.basicOpen _).2
+    (xProjection k).continuous hdense).inter_open_nonempty _ (PrimeSpectrum.basicOpen _).is_open'
     ⟨_, bot_mem_basicOpen_X k⟩
   exact xProjection_openComplement_avoids_xOpen k p hp hmem
 

@@ -94,7 +94,7 @@ theorem exists_retraction_directImage_pullback_of_finiteEtale (Λ : Type v) [Com
       smallEtalePostcompose B U hU Ub ⊣ AlgebraicGeometry.smallEtaleBaseChange B Ub.obj.hom :=
     smallEtalePostcomposeBaseChangeAdjunction B Ub.obj.hom
   let adjB := adjSite.sheafPushforwardContinuous
-    (E := A) (SmallEtale.topology B Ub.obj.left.1 Ub.obj.left.property)
+    (E := A) (SmallEtale.topology B Ub.obj.left.obj Ub.obj.left.property)
     (SmallEtale.topology B U hU)
   let e₁ := (SmallEtale.toEtaleSitePushforwardBaseChangeIso B fB A).app
     ((smallEtalePullbackModuleCat Λ f).obj G)
@@ -161,7 +161,7 @@ right adjoint, and it is isomorphic to extension by zero (Stacks 03S7), a left a
 higher right derived functors vanish. -/
 @[sga "4½ Arcata 2.3.6" "special case"]
 theorem isZero_rightDerived_modulePushforward_of_finiteEtale
-    (𝒢 : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
+    (𝒢 : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
       (ModuleCat.{max (u + 1) v} Λ)) (q : ℕ) (hq : 0 < q) :
     haveI := modulePushforward_additive.{u, v} B Λ U.obj.hom
     IsZero (((modulePushforward.{u, v} B Λ U.obj.hom).rightDerived q).obj 𝒢) := by
@@ -191,7 +191,7 @@ theorem isRightAdjoint_modulePushforward_smallEtale :
       smallEtalePostcompose B X hX U ⊣ AlgebraicGeometry.smallEtaleBaseChange B U.obj.hom :=
     AlgebraicGeometry.smallEtalePostcomposeBaseChangeAdjunction B U.obj.hom
   ⟨_, ⟨adjSite.sheafPushforwardContinuous (E := ModuleCat.{max (u + 1) v} Λ)
-      (SmallEtale.topology B U.obj.left.1 U.obj.left.property) (SmallEtale.topology B X hX)⟩⟩
+      (SmallEtale.topology B U.obj.left.obj U.obj.left.property) (SmallEtale.topology B X hX)⟩⟩
 
 /-- **Stacks, Section 03SH: the méthode de la trace.** Let `f : Y ⟶ X` be a finite étale
 morphism of constant degree `d` and let `ℱ` be a sheaf of `Λ`-modules on `X_étale` on which

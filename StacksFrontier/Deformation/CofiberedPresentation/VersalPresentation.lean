@@ -63,7 +63,7 @@ public noncomputable def presentationOfIsVersal (p : F ⥤ ArtinianLocalAlgCat.{
     (chosenPushforwardsOfCofibered p hp.cofibered)).toBasedFunctor
   have hu₀ : Nonempty (U.obj (residueFieldObject.{u, w, w} Λ k)) :=
     ⟨(restrictedCoyoneda_isPredeformationFunctor.{u, w, w} ξ.base).some.default⟩
-  let y₀ : U.Elements := ⟨residueFieldObject.{u, w, w} Λ k, hu₀.some⟩
+  let y₀ : U.Elements := U.elementsMk (residueFieldObject.{u, w, w} Λ k) hu₀.some
   have h₀ : (fiberFunctor f (residueFieldObject.{u, w, w} Λ k)).EssSurj :=
     ⟨fun z => ⟨⟨y₀, rfl⟩, by
       obtain ⟨E⟩ := hp.specialFiber
@@ -71,11 +71,11 @@ public noncomputable def presentationOfIsVersal (p : F ⥤ ArtinianLocalAlgCat.{
         (E.unitIso.app z).symm⟩⟩⟩
   let G := presentationMorphism p U f.toFunctor f.w
     (presentationGroupoid p U f.toFunctor f.w hp.cofibered)
-  have : G.1.Full := presentationMorphism_full p U f.toFunctor f.w _ hp.cofibered
-  have : G.1.Faithful := presentationMorphism_faithful p U f.toFunctor f.w _
-  have : G.1.EssSurj := (presentationMorphism_isEquivalence_of_isSmooth_of_fiber_essSurj
+  have : G.val.Full := presentationMorphism_full p U f.toFunctor f.w _ hp.cofibered
+  have : G.val.Faithful := presentationMorphism_faithful p U f.toFunctor f.w _
+  have : G.val.EssSurj := (presentationMorphism_isEquivalence_of_isSmooth_of_fiber_essSurj
     p U f hp.cofibered (hξ _) h₀).essSurj
-  exact presentationOfQuotientEquivalence _ p _ G.2.1
+  exact presentationOfQuotientEquivalence _ p _ G.property.1
 
 /-- The objects of the groupoid of a versal formal object are prorepresented by its base. -/
 public noncomputable def versalGroupoidObjectsIso (p : F ⥤ ArtinianLocalAlgCat.{u, w, w} Λ k)

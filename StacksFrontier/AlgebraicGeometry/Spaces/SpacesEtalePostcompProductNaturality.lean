@@ -294,9 +294,9 @@ theorem postcompBaseChangeChartSectionsIso_naturality (P : (SpacesEtale B S hS X
 functor of Stacks 03G1, is the source of its own structure morphism read as an étale morphism:
 the two spellings `AlgebraicGeometry.Space.etaleOverObj` and
 `AlgebraicGeometry.Space.comparisonFunctor` of one object agree by `Eq.refl`. -/
-theorem etaleOverObj_comparisonFunctor_obj (W : SmallEtale B S hS X.1) :
-    etaleOverObj B S hS ((comparisonFunctor B S hS X).obj W).1.hom
-        ((comparisonFunctor B S hS X).obj W).2 =
+theorem etaleOverObj_comparisonFunctor_obj (W : SmallEtale B S hS X.obj) :
+    etaleOverObj B S hS ((comparisonFunctor B S hS X).obj W).obj.hom
+        ((comparisonFunctor B S hS X).obj W).property =
       (comparisonFunctor B S hS X).obj W := rfl
 
 /-- A morphism of étale scheme charts of `X`, read in the spaces-étale site by the comparison
@@ -308,10 +308,10 @@ So the two parallel arrows of Stacks 03M8, which the fork of
 `prod.functor.map ((comparisonFunctor X).map t)`, are the arrows
 `prod.functor.map (etaleOverMap …)` of
 `AlgebraicGeometry.Space.postcompBaseChangeCompOverMapNat_prodIso`. -/
-theorem etaleOverMap_comparisonFunctor_map {U' R' : SmallEtale B S hS X.1} (t : R' ⟶ U') :
-    etaleOverMap B S hS ((comparisonFunctor B S hS X).obj U').1.hom
-        ((comparisonFunctor B S hS X).obj U').2
-        ((comparisonFunctor B S hS X).obj R').2
+theorem etaleOverMap_comparisonFunctor_map {U' R' : SmallEtale B S hS X.obj} (t : R' ⟶ U') :
+    etaleOverMap B S hS ((comparisonFunctor B S hS X).obj U').obj.hom
+        ((comparisonFunctor B S hS X).obj U').property
+        ((comparisonFunctor B S hS X).obj R').property
         ((comparisonFunctor B S hS X).map t).hom.left
         (Over.w ((comparisonFunctor B S hS X).map t).hom) =
       (comparisonFunctor B S hS X).map t := rfl

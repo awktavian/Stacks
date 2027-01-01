@@ -95,8 +95,8 @@ by construction the localization of the chosen big fppf topology at that scheme,
 continuity of base change between localizations of one topology. -/
 public instance bigFppfPullback_isContinuous :
     (Over.pullback f).IsContinuous
-      (AlgebraicGeometry.BigFppfOver.topology B S.1 S.2)
-      (AlgebraicGeometry.BigFppfOver.topology B T.1 T.2) :=
+      (AlgebraicGeometry.BigFppfOver.topology B S.obj S.property)
+      (AlgebraicGeometry.BigFppfOver.topology B T.obj T.property) :=
   inferInstanceAs ((Over.pullback f).IsContinuous (B.topology.over S) (B.topology.over T))
 
 /-- **Stacks 021W.** The morphism of big fppf topoi induced by postcomposition along

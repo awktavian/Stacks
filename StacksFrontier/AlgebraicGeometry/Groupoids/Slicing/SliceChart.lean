@@ -73,17 +73,17 @@ The last two conditions say that `(t, s)` maps `B` into the open `A × A` of the
 the object scheme over the base. -/
 public theorem exists_affineOpens_of_isFiniteTypePoint {S : Scheme.{u}} (G : GroupoidScheme S)
     {u : G.objects.left} (hu : IsFiniteTypePoint u) :
-    ∃ (A : G.objects.left.affineOpens) (B : G.arrows.left.affineOpens) (huA : u ∈ A.1),
-      IsClosed ({⟨u, huA⟩} : Set (A.1 : Set G.objects.left)) ∧
-        G.identity.left u ∈ B.1 ∧
-        B.1 ≤ G.source.left ⁻¹ᵁ A.1 ∧ B.1 ≤ G.target.left ⁻¹ᵁ A.1 := by
+    ∃ (A : G.objects.left.affineOpens) (B : G.arrows.left.affineOpens) (huA : u ∈ A.val),
+      IsClosed ({⟨u, huA⟩} : Set (A.val : Set G.objects.left)) ∧
+        G.identity.left u ∈ B.val ∧
+        B.val ≤ G.source.left ⁻¹ᵁ A.val ∧ B.val ≤ G.target.left ⁻¹ᵁ A.val := by
   classical
   have hmem : u ∈ G.objects.left.finiteTypePoints := hu
   rw [G.objects.left.finiteTypePoints_eq_iUnion_affineOpens] at hmem
   obtain ⟨A, hA⟩ := Set.mem_iUnion.mp hmem
   obtain ⟨x, hxc, hxu⟩ := hA
-  have huA : u ∈ A.1 := hxu ▸ x.2
-  have hxeq : (⟨u, huA⟩ : (A.1 : Set G.objects.left)) = x := Subtype.ext hxu.symm
+  have huA : u ∈ A.val := hxu ▸ x.property
+  have hxeq : (⟨u, huA⟩ : (A.val : Set G.objects.left)) = x := Subtype.ext hxu.symm
   have hsrc : G.source.left (G.identity.left u) = u := by
     simpa using congrArg (fun f : G.objects.left ⟶ G.objects.left => f u)
       (identity_left_comp_source_left G)
@@ -92,7 +92,7 @@ public theorem exists_affineOpens_of_isFiniteTypePoint {S : Scheme.{u}} (G : Gro
       (identity_left_comp_target_left G)
   obtain ⟨W, hW, heW, hWV⟩ := exists_isAffineOpen_mem_and_subset
     (x := G.identity.left u)
-    (U := G.source.left ⁻¹ᵁ A.1 ⊓ G.target.left ⁻¹ᵁ A.1)
+    (U := G.source.left ⁻¹ᵁ A.val ⊓ G.target.left ⁻¹ᵁ A.val)
     ⟨by simpa [hsrc] using huA, by simpa [htgt] using huA⟩
   refine ⟨A, ⟨W, hW⟩, huA, ?_, heW, ?_, ?_⟩
   · rw [hxeq]
@@ -186,26 +186,26 @@ presentation, and `u` is in its image.
 These are the first three conclusions of the slicing lemma, for an arbitrary choice of `f`; the
 slicing lemma itself chooses `f` so that the fibre dimension drops by one. -/
 public theorem exists_slice_of_mem_primeIdealOf {S : Scheme.{u}} (G : GroupoidScheme S)
-    (A : G.objects.left.affineOpens) {u : G.objects.left} (huA : u ∈ A.1)
-    (f : Γ(G.objects.left, A.1))
-    (hf : f ∈ (A.2.primeIdealOf ⟨u, huA⟩ : PrimeSpectrum Γ(G.objects.left, A.1)).asIdeal) :
+    (A : G.objects.left.affineOpens) {u : G.objects.left} (huA : u ∈ A.val)
+    (f : Γ(G.objects.left, A.val))
+    (hf : f ∈ (A.property.primeIdealOf ⟨u, huA⟩ : PrimeSpectrum Γ(G.objects.left, A.val)).asIdeal) :
     ∃ (U' : Over S) (g : U' ⟶ G.objects) (u' : U'.left),
       IsAffine U'.left ∧ IsImmersion g.left ∧ LocallyOfFinitePresentation g.left ∧
         g.left u' = u := by
   classical
-  have hA : IsAffineOpen A.1 := A.2
-  let I : Ideal Γ(G.objects.left, A.1) := Ideal.span {f}
-  let q : Γ(G.objects.left, A.1) ⟶ CommRingCat.of (Γ(G.objects.left, A.1) ⧸ I) :=
+  have hA : IsAffineOpen A.val := A.property
+  let I : Ideal Γ(G.objects.left, A.val) := Ideal.span {f}
+  let q : Γ(G.objects.left, A.val) ⟶ CommRingCat.of (Γ(G.objects.left, A.val) ⧸ I) :=
     CommRingCat.ofHom (Ideal.Quotient.mk I)
-  let gL : Spec (CommRingCat.of (Γ(G.objects.left, A.1) ⧸ I)) ⟶ G.objects.left :=
+  let gL : Spec (CommRingCat.of (Γ(G.objects.left, A.val) ⧸ I)) ⟶ G.objects.left :=
     Spec.map q ≫ hA.fromSpec
   have : IsClosedImmersion (Spec.map q) := IsClosedImmersion.spec_of_quotient_mk I
   have himm : IsImmersion gL :=
     inferInstanceAs (IsImmersion (Spec.map q ≫ hA.fromSpec))
   have hfp : (q.hom).FinitePresentation := by
     have hfg : Ideal.FG I := Submodule.fg_span_singleton f
-    have : Algebra.FinitePresentation Γ(G.objects.left, A.1)
-        (Γ(G.objects.left, A.1) ⧸ I) := Algebra.FinitePresentation.quotient hfg
+    have : Algebra.FinitePresentation Γ(G.objects.left, A.val)
+        (Γ(G.objects.left, A.val) ⧸ I) := Algebra.FinitePresentation.quotient hfg
     exact RingHom.finitePresentation_algebraMap.mpr this
   have : LocallyOfFinitePresentation (Spec.map q) :=
     (LocallyOfFinitePresentation.SpecMap_iff q).mpr hfp
@@ -219,11 +219,11 @@ public theorem exists_slice_of_mem_primeIdealOf {S : Scheme.{u}} (G : GroupoidSc
       (by simpa [I, Ideal.mk_ker] using hz)
   obtain ⟨u', hu'⟩ := hmem
   refine ⟨Over.mk (gL ≫ G.objects.hom), Over.homMk gL, u',
-    inferInstanceAs (IsAffine (Spec (CommRingCat.of (Γ(G.objects.left, A.1) ⧸ I)))),
+    inferInstanceAs (IsAffine (Spec (CommRingCat.of (Γ(G.objects.left, A.val) ⧸ I)))),
     himm, hlfp, ?_⟩
   have hcomp : (Over.homMk gL : Over.mk (gL ≫ G.objects.hom) ⟶ G.objects).left u' =
       hA.fromSpec (Spec.map q u') := Scheme.Hom.comp_apply _ _ _
-  rw [hcomp, show (Spec.map q u' : Spec Γ(G.objects.left, A.1)) =
+  rw [hcomp, show (Spec.map q u' : Spec Γ(G.objects.left, A.val)) =
     hA.primeIdealOf ⟨u, huA⟩ from hu']
   exact hA.fromSpec_primeIdealOf ⟨u, huA⟩
 

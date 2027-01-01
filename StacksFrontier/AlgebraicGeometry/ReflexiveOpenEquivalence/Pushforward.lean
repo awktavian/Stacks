@@ -105,8 +105,8 @@ public theorem isCoherent_and_isReflexive_pushforward_of_isOpenImmersion {X Y : 
 subscheme are the local rings of the ambient scheme, and the depth of a local ring along its
 maximal ideal is a ring-isomorphism invariant. -/
 public theorem two_le_depth_stalk_restrict {X : Scheme.{u}} (V : X.Opens) (v : V.toScheme)
-    (h : (2 : ℕ∞) ≤ Module.depth (X.presheaf.stalk v.1)
-      (IsLocalRing.maximalIdeal (X.presheaf.stalk v.1)) (X.presheaf.stalk v.1)) :
+    (h : (2 : ℕ∞) ≤ Module.depth (X.presheaf.stalk v.val)
+      (IsLocalRing.maximalIdeal (X.presheaf.stalk v.val)) (X.presheaf.stalk v.val)) :
     (2 : ℕ∞) ≤ Module.depth (V.toScheme.presheaf.stalk v)
       (IsLocalRing.maximalIdeal (V.toScheme.presheaf.stalk v))
       (V.toScheme.presheaf.stalk v) := by
@@ -138,8 +138,8 @@ public theorem isCoherent_and_isReflexive_pushforward (X : Scheme.{u})
       (2 : ℕ∞) ≤ Module.depth (V.toScheme.presheaf.stalk v)
         (IsLocalRing.maximalIdeal (V.toScheme.presheaf.stalk v))
         (V.toScheme.presheaf.stalk v) := fun v hv =>
-    two_le_depth_stalk_restrict V v (hdepth v.1 fun hvU =>
-      hv ⟨⟨⟨v.1, hvU⟩, v.2⟩, Subtype.ext (morphismRestrict_base_coe U.ι V _)⟩)
+    two_le_depth_stalk_restrict V v (hdepth v.val fun hvU =>
+      hv ⟨⟨⟨v.val, hvU⟩, v.property⟩, Subtype.ext (morphismRestrict_base_coe U.ι V _)⟩)
   obtain ⟨hC, hR⟩ := isCoherent_and_isReflexive_pushforward_of_isOpenImmersion (U.ι ∣_ V) hd
     (G.restrict (U.ι ⁻¹ᵁ V).ι) (isCoherent_restrict_of_isOpenImmersion _ G hGcoh)
     (isReflexive_restrict_of_isOpenImmersion _ G hGcoh hGrefl)

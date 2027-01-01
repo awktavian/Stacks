@@ -135,8 +135,8 @@ This is the condition of Stacks 02ZW restricted to those scheme-valued points of
 abbrev FibresOverObjUniversalFamiliesAlgebraic {𝒵 : BasedCategory.{a₁, b₁} (BigFppfOver B S hS)}
     (h𝒯 : 𝒯.p.IsFiberedInGroupoids) (f : 𝒵 ⥤ᵇ 𝒯) : Prop :=
   ∀ X : 𝒯.obj,
-    ∃ A : (BigFppfOver B (𝒯.p.obj X).left.1 (𝒯.p.obj X).left.2)ᵒᵖ ⥤ Type u,
-      IsAlgebraicSpace B (𝒯.p.obj X).left.1 (𝒯.p.obj X).left.2 A ∧
+    ∃ A : (BigFppfOver B (𝒯.p.obj X).left.obj (𝒯.p.obj X).left.property)ᵒᵖ ⥤ Type u,
+      IsAlgebraicSpace B (𝒯.p.obj X).left.obj (𝒯.p.obj X).left.property A ∧
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map (𝒯.p.obj X).hom) 𝒵.p 𝒯.p
             (objUniversalFamily h𝒯 X) f.toFunctor)
@@ -153,10 +153,10 @@ theorem exists_isAlgebraicSpace_equivalenceOver_of_objTarget
     (h𝒵 : 𝒵.p.IsFiberedInGroupoids) (h𝒯 : 𝒯.p.IsFiberedInGroupoids)
     (hfam : FibresOverObjUniversalFamiliesAlgebraic h𝒯 f)
     (X : 𝒯.obj) (U : BigFppfOver B S hS) (hXU : 𝒯.p.obj X = U)
-    (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒯.obj) (hy : y ⋙ 𝒯.p = Over.map U.hom)
+    (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒯.obj) (hy : y ⋙ 𝒯.p = Over.map U.hom)
     (hpt : y.obj (Over.mk (𝟙 U.left)) = X) :
-    ∃ A : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u,
-      IsAlgebraicSpace B U.left.1 U.left.2 A ∧
+    ∃ A : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u,
+      IsAlgebraicSpace B U.left.obj U.left.property A ∧
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom) 𝒵.p 𝒯.p y f.toFunctor)
           (presheafOfCategories (A ⋙ typeToCat)).p) := by
@@ -190,7 +190,7 @@ theorem exists_isAlgebraicSpace_equivalenceOver_of_objTarget
     (objUniversalFamily h𝒯 X) hy (objUniversalFamily_comp h𝒯 X) h𝒯
     (Iso.trans (eqToIso hpt) (objUniversalFamilyTautIso h𝒯 X).symm) hθ
   -- the 2-fibre product over any point over the site is fibred in groupoids over the site
-  have hfib : ∀ (z : BigFppfOver B (𝒯.p.obj X).left.1 (𝒯.p.obj X).left.2 ⥤ 𝒯.obj)
+  have hfib : ∀ (z : BigFppfOver B (𝒯.p.obj X).left.obj (𝒯.p.obj X).left.property ⥤ 𝒯.obj)
       (hz : z ⋙ 𝒯.p = Over.map (𝒯.p.obj X).hom),
       (TwoFibreProductOver.fst (Over.map (𝒯.p.obj X).hom) 𝒵.p 𝒯.p z
         f.toFunctor).IsFiberedInGroupoids := fun z hz =>

@@ -162,7 +162,7 @@ theorem exists_surjective_sections (X : Scheme.{u}) (L : X.Modules)
 /-- The pair of closed sets the proof of [Stacks, Tag 0B5P] forms at a closed point `x` inside an
 open `V`: the complement `Z = X ∖ V` and `Z' = Z ∪ {x}`. -/
 noncomputable abbrev complClosed {X : Scheme.{u}} (V : X.Opens) : Closeds X :=
-  ⟨(V : Set X)ᶜ, V.2.isClosed_compl⟩
+  ⟨(V : Set X)ᶜ, V.is_open'.isClosed_compl⟩
 
 /-- `X ∖ V ⊆ (X ∖ V) ∪ {x}`. -/
 theorem complClosed_le_sup {X : Scheme.{u}} (V : X.Opens) {x : X}

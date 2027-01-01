@@ -417,11 +417,11 @@ lemma flat_stdCover_obj (N : SMod O) (n : SimplexCategoryᵒᵖ) :
   classical
   have e := Limits.PreservesCoproduct.iso (PresheafOfModules.evaluation (ringPresheaf O) n)
     (fun m : N.Elements => (PresheafOfModules.free (ringPresheaf O)).obj
-      (uliftYoneda.{u}.obj m.1.unop))
+      (uliftYoneda.{u}.obj m.obj.unop))
   have : Module.Flat ↥((ringPresheaf O).obj n)
       ↥(∐ fun m : N.Elements => (PresheafOfModules.evaluation (ringPresheaf O) n).obj
-        ((PresheafOfModules.free (ringPresheaf O)).obj (uliftYoneda.{u}.obj m.1.unop))) :=
-    flat_sigma _ (fun m => flat_free_obj (uliftYoneda.{u}.obj m.1.unop) n)
+        ((PresheafOfModules.free (ringPresheaf O)).obj (uliftYoneda.{u}.obj m.obj.unop))) :=
+    flat_sigma _ (fun m => flat_free_obj (uliftYoneda.{u}.obj m.obj.unop) n)
   exact Module.Flat.of_linearEquiv e.toLinearEquiv
 
 end Stacks.SimplicialModules

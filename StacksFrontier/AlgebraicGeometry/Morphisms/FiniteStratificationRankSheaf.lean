@@ -92,10 +92,10 @@ theorem finiteStratification_rank {S : Scheme.{u}} (G : GroupoidScheme S)
   have hq : IsFinite (pullback.snd G.source.left
       (W.ι ≫ (finiteStratification G (r - 1)).subschemeι)) :=
     MorphismProperty.of_isPullback (P := @IsFinite) (.of_hasPullback _ _) ‹IsFinite G.source.left›
-  have hmod : ∀ z : W.toScheme, ∃ V' : W.toScheme.affineOpens, z ∈ V'.1 ∧
-      Module.IsFiniteLocallyFreeOfRank Γ(W.toScheme, V'.1)
+  have hmod : ∀ z : W.toScheme, ∃ V' : W.toScheme.affineOpens, z ∈ V'.val ∧
+      Module.IsFiniteLocallyFreeOfRank Γ(W.toScheme, V'.val)
         Γ(pushforwardStructureSheaf (pullback.snd G.source.left
-          (W.ι ≫ (finiteStratification G (r - 1)).subschemeι)), V'.1) r := by
+          (W.ι ≫ (finiteStratification G (r - 1)).subschemeι)), V'.val) r := by
     intro z
     obtain ⟨V, V', hV', hzV'⟩ := exists_affineOpens_le_preimage
       (W.ι ≫ (finiteStratification G (r - 1)).subschemeι) z

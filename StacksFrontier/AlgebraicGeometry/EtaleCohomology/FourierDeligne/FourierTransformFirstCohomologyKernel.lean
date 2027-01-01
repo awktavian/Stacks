@@ -108,7 +108,7 @@ theorem exists_kernel_cokernel_iso_fourierTransform_homology_one (hψ : ∑ a : 
         (Φ.obj (S.obj ((DerivedCategory.Plus.homologyFunctor _ (1 + 1)).obj Y))) :=
     (DerivedCategory.Plus.homologyFunctor _ 0).mapIso (Φ.mapIso (S.mapIso eN))
   exact ⟨u ≫ iC.hom, ⟨iG 1 ≪≫ eK ≪≫ (kernelCompMono u iC.hom).symm⟩,
-    ⟨iG 2 ≪≫ eC ≪≫ (cokernelCompIsIso u iC.hom).symm⟩⟩
+    ⟨iG 2 ≪≫ eC ≪≫ (cokernelCompIsIso iC.hom u).symm⟩⟩
 
 /-- **`H¹(Φ(G[0]))` and `H²(Φ(G[0]))` are locally constant of finite type** when
 `F' = H²(Φ(Φ(F[0])))` and `H⁰(Φ(C[0]))` are, for `F` étale-locally free of finite rank,

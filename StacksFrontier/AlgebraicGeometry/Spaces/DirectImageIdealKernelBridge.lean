@@ -92,39 +92,46 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.1)
+  (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.obj)
 
 /-- The morphism of small étale topoi of the inclusion of a closed subspace. -/
 noncomputable abbrev subspaceToposHom :
     MorphismOfTopoi
-      (Sheaf (SmallEtale.topology B S hS (subspaceSpace B S hS Z).1) (Type u))
-      (Sheaf (SmallEtale.topology B S hS X.1) (Type u)) :=
+      (Sheaf (SmallEtale.topology B S hS (subspaceSpace B S hS Z).obj) (Type u))
+      (Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) :=
   (smallEtaleRingedToposHom B S hS (subspaceInclusion B S hS X Z)).toToposHom
 
+/-- The inverse image of `subspaceToposHom` preserves finite products (a local copy: instance
+search for it times out at the default budget). -/
+noncomputable local instance (priority := high)
+    preservesFiniteProducts_subspaceToposHom_directImageIdealKernelBridge :
+    PreservesFiniteProducts (subspaceToposHom B S hS X Z).inverseImage :=
+  inferInstance
+
 /-- The sections over `U` of the direct image along `i` of the inverse image along `i`. -/
-noncomputable abbrev directInverseSections (U : (SmallEtale B S hS X.1)ᵒᵖ)
-    (G : Sheaf (SmallEtale.topology B S hS X.1) (Type u)) : Type u :=
-  (Sheaf.sectionsFunctor (SmallEtale.topology B S hS X.1) U).obj
+noncomputable abbrev directInverseSections (U : (SmallEtale B S hS X.obj)ᵒᵖ)
+    (G : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) : Type u :=
+  (Sheaf.sectionsFunctor (SmallEtale.topology B S hS X.obj) U).obj
     ((subspaceToposHom B S hS X Z).pushforward.obj
       ((subspaceToposHom B S hS X Z).inverseImage.obj G))
 
 /-- The sections over `U` of `i_*i⁻¹` of a homomorphism of sheaves of rings on the small étale
 site of `X` out of the structure sheaf. -/
 noncomputable def ringDirectInverseSection
-    {Rt : Sheaf (SmallEtale.topology B S hS X.1) RingCat.{u}}
+    {Rt : Sheaf (SmallEtale.topology B S hS X.obj) RingCat.{u}}
     (t : structureRingSheaf B S hS X ⟶ Rt)
-    (U : (SmallEtale B S hS X.1)ᵒᵖ)
+    (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (z : ToType ((directImageInverseImageStructureSheaf B S hS
       (subspaceInclusion B S hS X Z)).obj.obj U)) :
     directInverseSections B S hS X Z U (Sheaf.ringSheaf Rt) :=
-  (Sheaf.sectionsFunctor (SmallEtale.topology B S hS X.1) U).map
+  (Sheaf.sectionsFunctor (SmallEtale.topology B S hS X.obj) U).map
     ((subspaceToposHom B S hS X Z).pushforward.map
       ((subspaceToposHom B S hS X Z).inverseImage.map
-        ((sheafCompose (SmallEtale.topology B S hS X.1) (forget RingCat.{u})).map t))) z
+        ((sheafCompose (SmallEtale.topology B S hS X.obj) (forget RingCat.{u})).map t))) z
 
 /-- The third map of the direct image of the inverse image of the sequence of Stacks 03MB, read
 on sections, is `i_*i⁻¹` of the `RingCat`-valued structure map. -/
-theorem directImageDefiningIdealComplex_g_val_app (U : (SmallEtale B S hS X.1)ᵒᵖ)
+theorem directImageDefiningIdealComplex_g_val_app (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (z : ToType ((directImageInverseImageStructureSheaf B S hS
       (subspaceInclusion B S hS X Z)).obj.obj U)) :
     ((directImageDefiningIdealComplex B S hS X Z).g.val.app U).hom z =
@@ -137,65 +144,65 @@ theorem pushforwardInverseImageCommRing_val_app
     (h : (smallEtaleRingedTopos B S hS X).O ⟶
       (pushforwardCommRingFunctor (subspaceToposHom B S hS X Z)).obj
         (smallEtaleRingedTopos B S hS (subspaceSpace B S hS Z)).O)
-    (U : (SmallEtale B S hS X.1)ᵒᵖ)
+    (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (z : ToType ((directImageInverseImageStructureSheaf B S hS
       (subspaceInclusion B S hS X Z)).obj.obj U)) :
     ((((pushforwardCommRingFunctor (subspaceToposHom B S hS X Z)).map
         ((inverseImageCommRingFunctor (subspaceToposHom B S hS X Z)).map h)).hom.app
       U).hom) z =
       ringDirectInverseSection B S hS X Z
-        ((sheafCompose (SmallEtale.topology B S hS X.1)
+        ((sheafCompose (SmallEtale.topology B S hS X.obj)
           (forget₂ CommRingCat.{u} RingCat.{u})).map h) U z := by
-  have key : (sheafCompose (SmallEtale.topology B S hS X.1) (forget RingCat.{u})).map
-        ((Stacks.forgetCommRingSheaf.{u, u + 1, u} (SmallEtale.topology B S hS X.1)).map
+  have key : (sheafCompose (SmallEtale.topology B S hS X.obj) (forget RingCat.{u})).map
+        ((Stacks.forgetCommRingSheaf.{u, u + 1, u} (SmallEtale.topology B S hS X.obj)).map
           ((pushforwardCommRingFunctor (subspaceToposHom B S hS X Z)).map
             ((inverseImageCommRingFunctor (subspaceToposHom B S hS X Z)).map h))) =
       (subspaceToposHom B S hS X Z).pushforward.map
         ((subspaceToposHom B S hS X Z).inverseImage.map
-          ((sheafCompose (SmallEtale.topology B S hS X.1) (forget RingCat.{u})).map
+          ((sheafCompose (SmallEtale.topology B S hS X.obj) (forget RingCat.{u})).map
             ((Stacks.forgetCommRingSheaf.{u, u + 1, u}
-              (SmallEtale.topology B S hS X.1)).map h))) := by
+              (SmallEtale.topology B S hS X.obj)).map h))) := by
     have e0 : (pushforwardCommRingFunctor (subspaceToposHom B S hS X Z)).map
           ((inverseImageCommRingFunctor (subspaceToposHom B S hS X Z)).map h) =
-        pullbackCommRingSheafMap (SmallEtale.topology B S hS X.1)
+        pullbackCommRingSheafMap (SmallEtale.topology B S hS X.obj)
           (subspaceToposHom B S hS X Z).pushforward
           (pullbackCommRingSheafMap
-            (SmallEtale.topology B S hS (subspaceSpace B S hS Z).1)
+            (SmallEtale.topology B S hS (subspaceSpace B S hS Z).obj)
             (subspaceToposHom B S hS X Z).inverseImage h) := rfl
     rw [e0]
     refine Eq.trans (congrArg
-      (sheafCompose (SmallEtale.topology B S hS X.1) (forget RingCat.{u})).map
+      (sheafCompose (SmallEtale.topology B S hS X.obj) (forget RingCat.{u})).map
       (Eq.trans
-        (forgetCommRingSheaf_map_pullbackCommRingSheafMap (SmallEtale.topology B S hS X.1)
+        (forgetCommRingSheaf_map_pullbackCommRingSheafMap (SmallEtale.topology B S hS X.obj)
           (subspaceToposHom B S hS X Z).pushforward
           (pullbackCommRingSheafMap
-            (SmallEtale.topology B S hS (subspaceSpace B S hS Z).1)
+            (SmallEtale.topology B S hS (subspaceSpace B S hS Z).obj)
             (subspaceToposHom B S hS X Z).inverseImage h))
-        (congrArg (pullbackRingSheafMap (SmallEtale.topology B S hS X.1)
+        (congrArg (pullbackRingSheafMap (SmallEtale.topology B S hS X.obj)
             (subspaceToposHom B S hS X Z).pushforward)
           (forgetCommRingSheaf_map_pullbackCommRingSheafMap
-            (SmallEtale.topology B S hS (subspaceSpace B S hS Z).1)
+            (SmallEtale.topology B S hS (subspaceSpace B S hS Z).obj)
             (subspaceToposHom B S hS X Z).inverseImage h)))) ?_
-    refine Eq.trans (ringSheafMap_pullbackRingSheafMap (SmallEtale.topology B S hS X.1)
+    refine Eq.trans (ringSheafMap_pullbackRingSheafMap (SmallEtale.topology B S hS X.obj)
       (subspaceToposHom B S hS X Z).pushforward
-      (pullbackRingSheafMap (SmallEtale.topology B S hS (subspaceSpace B S hS Z).1)
+      (pullbackRingSheafMap (SmallEtale.topology B S hS (subspaceSpace B S hS Z).obj)
         (subspaceToposHom B S hS X Z).inverseImage
         ((Stacks.forgetCommRingSheaf.{u, u + 1, u}
-          (SmallEtale.topology B S hS X.1)).map h))) ?_
+          (SmallEtale.topology B S hS X.obj)).map h))) ?_
     exact congrArg (subspaceToposHom B S hS X Z).pushforward.map
       (ringSheafMap_pullbackRingSheafMap
-        (SmallEtale.topology B S hS (subspaceSpace B S hS Z).1)
+        (SmallEtale.topology B S hS (subspaceSpace B S hS Z).obj)
         (subspaceToposHom B S hS X Z).inverseImage
-        ((Stacks.forgetCommRingSheaf.{u, u + 1, u} (SmallEtale.topology B S hS X.1)).map h))
+        ((Stacks.forgetCommRingSheaf.{u, u + 1, u} (SmallEtale.topology B S hS X.obj)).map h))
   exact congrArg
-    (fun m ↦ (Sheaf.sectionsFunctor (SmallEtale.topology B S hS X.1) U).map m z) key
+    (fun m ↦ (Sheaf.sectionsFunctor (SmallEtale.topology B S hS X.obj) U).map m z) key
 
 /-! ### The counit, and the inverse-image form of the structure map on sections -/
 
 /-- `i_*i⁻¹i_*𝒪_Z`, the third term of the direct image of the inverse image of the sequence of
 Stacks 03MB, as a sheaf of commutative rings. -/
 noncomputable abbrev directInverseDirectStructureSheaf :
-    Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u} :=
+    Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u} :=
   (pushforwardCommRingFunctor (subspaceToposHom B S hS X Z)).obj
     ((inverseImageCommRingFunctor (subspaceToposHom B S hS X Z)).obj
       ((pushforwardCommRingFunctor (subspaceToposHom B S hS X Z)).obj
@@ -207,7 +214,7 @@ noncomputable def directImageCommRingCounitIso :
       (pushforwardCommRingFunctor (subspaceToposHom B S hS X Z)).obj
         (smallEtaleRingedTopos B S hS (subspaceSpace B S hS Z)).O :=
   (pushforwardCommRingFunctor (subspaceToposHom B S hS X Z)).mapIso
-    (commRingCounitIso B S hS (subspaceInclusion B S hS X Z) Z.2.2
+    (commRingCounitIso B S hS (subspaceInclusion B S hS X Z) Z.property.2
       (smallEtaleRingedTopos B S hS (subspaceSpace B S hS Z)).O)
 
 /-- The isomorphism is the direct image of the counit. -/
@@ -218,7 +225,7 @@ theorem directImageCommRingCounitIso_hom :
           (smallEtaleRingedTopos B S hS (subspaceSpace B S hS Z)).O) := rfl
 
 /-- The direct image of the counit is injective on sections over every object. -/
-theorem injective_directImageCommRingCounitIso_hom_app (U : (SmallEtale B S hS X.1)ᵒᵖ)
+theorem injective_directImageCommRingCounitIso_hom_app (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (a b : ToType ((directInverseDirectStructureSheaf B S hS X Z).obj.obj U))
     (hab : ((directImageCommRingCounitIso B S hS X Z).hom.hom.app U).hom a =
       ((directImageCommRingCounitIso B S hS X Z).hom.hom.app U).hom b) : a = b := by
@@ -257,7 +264,7 @@ theorem directImageStructureSharpInverseImage_eq :
 /-- **The inverse-image form of the structure map, pushed forward, read on sections.**  It is
 the third map of `AlgebraicGeometry.Space.directImageDefiningIdealComplex` followed by the
 direct image of the counit. -/
-theorem directImageStructureSharpInverseImage_val_app (U : (SmallEtale B S hS X.1)ᵒᵖ)
+theorem directImageStructureSharpInverseImage_val_app (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (z : ToType ((directImageInverseImageStructureSheaf B S hS
       (subspaceInclusion B S hS X Z)).obj.obj U)) :
     ((directImageStructureSharpInverseImage B S hS
@@ -314,9 +321,9 @@ theorem directInverseUnitModule :
     (congrArg (pushforwardModuleFunctor (subspaceToposHom B S hS X Z)
         (inverseImageRingSheaf (subspaceToposHom B S hS X Z)
           (structureRingSheaf B S hS X))).obj
-      (pullbackModuleObj_unit (SmallEtale.topology B S hS (subspaceSpace B S hS Z).1)
+      (pullbackModuleObj_unit (SmallEtale.topology B S hS (subspaceSpace B S hS Z).obj)
         (subspaceToposHom B S hS X Z).inverseImage (structureRingSheaf B S hS X)))
-    (pullbackModuleObj_unit (SmallEtale.topology B S hS X.1)
+    (pullbackModuleObj_unit (SmallEtale.topology B S hS X.obj)
       (subspaceToposHom B S hS X Z).pushforward
       (inverseImageRingSheaf (subspaceToposHom B S hS X Z)
         (structureRingSheaf B S hS X)))
@@ -347,14 +354,14 @@ restriction. -/
 
 /-- **The inclusion `i_*i⁻¹𝓘 ⟶ i_*i⁻¹𝒪_X` on sections**, with values in the sections of
 `i_*i⁻¹𝒪_X` read as a sheaf of commutative rings. -/
-noncomputable def directImageInverseImageIdealIota (U : (SmallEtale B S hS X.1)ᵒᵖ)
+noncomputable def directImageInverseImageIdealIota (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (y : ToType ((directImageInverseImageIdeal B S hS X Z).val.obj U)) :
     ToType ((directImageInverseImageStructureSheaf B S hS
       (subspaceInclusion B S hS X Z)).obj.obj U) :=
   ((directImageInverseImageIdealι B S hS X Z).val.app U).hom y
 
 /-- The scalar action of a section of `i_*i⁻¹𝒪_X` on a section of `i_*i⁻¹𝓘`. -/
-noncomputable def directImageInverseImageIdealSmul (U : (SmallEtale B S hS X.1)ᵒᵖ)
+noncomputable def directImageInverseImageIdealSmul (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (a : ToType ((directImageInverseImageStructureSheaf B S hS
       (subspaceInclusion B S hS X Z)).obj.obj U))
     (y : ToType ((directImageInverseImageIdeal B S hS X Z).val.obj U)) :
@@ -366,20 +373,20 @@ noncomputable def directImageInverseImageIdealSmul (U : (SmallEtale B S hS X.1)�
 /-- The inclusion on sections is the first map of
 `AlgebraicGeometry.Space.directImageDefiningIdealComplex`: restriction of scalars changes
 neither the sections nor the map. -/
-theorem directImageInverseImageIdealIota_eq (U : (SmallEtale B S hS X.1)ᵒᵖ)
+theorem directImageInverseImageIdealIota_eq (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (y : ToType ((directImageDefiningIdealComplex B S hS X Z).X₁.val.obj U)) :
     directImageInverseImageIdealIota B S hS X Z U y =
       ((directImageDefiningIdealComplex B S hS X Z).f.val.app U).hom y := rfl
 
 /-- **The inclusion is injective on sections.** -/
-theorem injective_directImageInverseImageIdealIota (U : (SmallEtale B S hS X.1)ᵒᵖ)
+theorem injective_directImageInverseImageIdealIota (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (y z : ToType ((directImageInverseImageIdeal B S hS X Z).val.obj U))
     (hyz : directImageInverseImageIdealIota B S hS X Z U y =
       directImageInverseImageIdealIota B S hS X Z U z) : y = z :=
   injective_directImageDefiningIdeal_f_val_app B S hS X Z U hyz
 
 /-- **A section killed by the pushed-forward structure map comes from `i_*i⁻¹𝓘`.** -/
-theorem exists_directImageInverseImageIdealIota (U : (SmallEtale B S hS X.1)ᵒᵖ)
+theorem exists_directImageInverseImageIdealIota (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (x : ToType ((directImageInverseImageStructureSheaf B S hS
       (subspaceInclusion B S hS X Z)).obj.obj U))
     (hx : ((directImageStructureSharpInverseImage B S hS
@@ -396,7 +403,7 @@ theorem exists_directImageInverseImageIdealIota (U : (SmallEtale B S hS X.1)ᵒ�
   exact ⟨y, Eq.trans (directImageInverseImageIdealIota_eq B S hS X Z U y) hy⟩
 
 /-- **The pushed-forward structure map kills `i_*i⁻¹𝓘`.** -/
-theorem directImageInverseImageIdealIota_eq_zero (U : (SmallEtale B S hS X.1)ᵒᵖ)
+theorem directImageInverseImageIdealIota_eq_zero (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (y : ToType ((directImageInverseImageIdeal B S hS X Z).val.obj U)) :
     ((directImageStructureSharpInverseImage B S hS
         (subspaceInclusion B S hS X Z)).hom.app U).hom
@@ -416,7 +423,7 @@ theorem directImageInverseImageIdealIota_eq_zero (U : (SmallEtale B S hS X.1)ᵒ
   exact map_zero ((directImageCommRingCounitIso B S hS X Z).hom.hom.app U).hom
 
 /-- The inclusion on sections is additive. -/
-theorem directImageInverseImageIdealIota_add (U : (SmallEtale B S hS X.1)ᵒᵖ)
+theorem directImageInverseImageIdealIota_add (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (y z : ToType ((directImageInverseImageIdeal B S hS X Z).val.obj U)) :
     directImageInverseImageIdealIota B S hS X Z U (y + z) =
       directImageInverseImageIdealIota B S hS X Z U y +
@@ -425,7 +432,7 @@ theorem directImageInverseImageIdealIota_add (U : (SmallEtale B S hS X.1)ᵒᵖ)
 
 /-- **The inclusion on sections is semilinear**, the scalar action on the target being the
 multiplication of `i_*i⁻¹𝒪_X`. -/
-theorem directImageInverseImageIdealIota_smul (U : (SmallEtale B S hS X.1)ᵒᵖ)
+theorem directImageInverseImageIdealIota_smul (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (a : ToType ((directImageInverseImageStructureSheaf B S hS
       (subspaceInclusion B S hS X Z)).obj.obj U))
     (y : ToType ((directImageInverseImageIdeal B S hS X Z).val.obj U)) :
@@ -437,12 +444,12 @@ theorem directImageInverseImageIdealIota_smul (U : (SmallEtale B S hS X.1)ᵒᵖ
       (show ToType ((pushforwardRingSheaf (subspaceToposHom B S hS X Z)
         (inverseImageRingSheaf (subspaceToposHom B S hS X Z)
           (structureRingSheaf B S hS X))).obj.obj U) from a) y)
-    (pullbackModuleObj_unit_smul (SmallEtale.topology B S hS X.1)
+    (pullbackModuleObj_unit_smul (SmallEtale.topology B S hS X.obj)
       (subspaceToposHom B S hS X Z).pushforward
       (inverseImageRingSheaf (subspaceToposHom B S hS X Z) (structureRingSheaf B S hS X)) U _ _)
 
 /-- The inclusion on sections commutes with restriction. -/
-theorem directImageInverseImageIdealIota_map {U V : (SmallEtale B S hS X.1)ᵒᵖ} (f : U ⟶ V)
+theorem directImageInverseImageIdealIota_map {U V : (SmallEtale B S hS X.obj)ᵒᵖ} (f : U ⟶ V)
     (y : ToType ((directImageInverseImageIdeal B S hS X Z).val.obj U)) :
     directImageInverseImageIdealIota B S hS X Z V
         ((directImageInverseImageIdeal B S hS X Z).val.map f y) =

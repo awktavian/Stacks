@@ -53,7 +53,7 @@ the single 2-isomorphism of ringed topoi that a statement about commuting square
 topoi needs: `AlgebraicGeometry.RingedToposHom.TwoIso.ofInverseImageIso` turns the comparison
 of inverse images `AlgebraicGeometry.RingedSite.representableLocalizationInverseImageIso`,
 together with the compatibility of the structure maps
-`AlgebraicGeometry.RingedSite.representableLocalizationMorphism_compare`, into a 2-isomorphism
+`AlgebraicGeometry.RingedSite.representableSheafLocalizationMorphism_compare`, into a 2-isomorphism
 of the direct images. The two presentations of the localization morphism of a ringed site —
 `localizationRingedToposHom` of Stacks 04IY's file and `localizationCommRingedToposHom` of
 Stacks 04J3's file — are the same record, so the 2-isomorphism may be read at either.
@@ -63,7 +63,7 @@ and in inverse-image form, the structure map of a relocalization is the identity
 ringed site by
 `AlgebraicGeometry.RingedSite.forgetRing_relocalizationRingedToposHom_fSharpInverseImage`, of
 the ringed topos by
-`AlgebraicGeometry.RingedToposHom.forgetRing_relocalizationMorphism_fSharpInverseImage` — and
+`AlgebraicGeometry.RingedToposHom.forgetRing_sheafRelocalizationMorphism_fSharpInverseImage` — and
 the structure map of a composite is the restriction of the first factor's followed by the
 second factor's. That is the whole proof of
 `Hom.relocalized_fSharpInverseImage_forget`, and it is the reason Stacks 04J9's assertion about
@@ -78,12 +78,12 @@ lemmas and that statement.
   (`AlgebraicGeometry.RingedSite.representableRelocalizationInverseImageIso`) against the
   localization of `(Sh(C)/h_{u(V)}^#, O_{h_{u(V)}^#})` at the *object* `h_U^#/h_{u(V)}^#`,
   whereas Stacks 04J8 relocalizes along the *morphism of sheaves* `h_U^# ⟶ h_{u(V)}^#` using
-  Stacks 04J4's `AlgebraicGeometry.RingedTopos.relocalizationMorphism`. Identifying the two
+  Stacks 04J4's `AlgebraicGeometry.RingedSite.sheafRelocalizationMorphism`. Identifying the two
   presentations is the half of Stacks 04J4 that this repository does not carry: the inverse
   image of a relocalization along `a : H ⟶ K`, read through Stacks 04IE's identifications of
   the two localizations with their slice topoi, is base change along `a`, i.e. an isomorphism
-  `(RingedTopos.localizationEquivalence X K).functor ⋙ Over.pullback a ≅
-  (X.relocalizationMorphismOfTopoi a).inverseImage ⋙ (RingedTopos.localizationEquivalence X
+  `(RingedSite.localizationEquivalence X K).functor ⋙ Over.pullback a ≅
+  (X.relocalizationMorphismOfTopoi a).inverseImage ⋙ (RingedSite.localizationEquivalence X
   H).functor`. See the implementation notes of
   `StacksFrontier/Algebra/Category/ModuleCat/Sheaf/RelocalizationRingedTopos.lean`.
 * Stacks 04J5 and Stacks 04J7 are formalized as isomorphisms of inverse-image functors transported
@@ -203,14 +203,14 @@ end Stacks.CategoryTheory
 
 namespace AlgebraicGeometry.RingedToposHom
 
-attribute [local instance] AlgebraicGeometry.RingedTopos.isContinuous_elementPostcomp
-  AlgebraicGeometry.RingedTopos.isCocontinuous_elementPostcomp
+attribute [local instance] AlgebraicGeometry.RingedSite.isContinuous_elementPostcomp
+  AlgebraicGeometry.RingedSite.isCocontinuous_elementPostcomp
 
 attribute [local implicit_reducible] AlgebraicGeometry.RingedToposHom.comp MorphismOfTopoi.comp
 
 section Components
 
-variable {A B C : RingedTopos.{u, u, u}}
+variable {A B C : RingedSite.{u, u, u}}
   [A.J.HasSheafCompose (forget RingCat.{u})] [B.J.HasSheafCompose (forget RingCat.{u})]
   [C.J.HasSheafCompose (forget RingCat.{u})]
   [A.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -298,7 +298,7 @@ end Components
 
 section Associator
 
-variable {A B C D : RingedTopos.{u, u, u}}
+variable {A B C D : RingedSite.{u, u, u}}
   [A.J.HasSheafCompose (forget RingCat.{u})] [B.J.HasSheafCompose (forget RingCat.{u})]
   [C.J.HasSheafCompose (forget RingCat.{u})] [D.J.HasSheafCompose (forget RingCat.{u})]
   [A.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -352,7 +352,7 @@ end Associator
 
 section Pasting
 
-variable {P Q R P' Q' R' W Z : RingedTopos.{u, u, u}}
+variable {P Q R P' Q' R' W Z : RingedSite.{u, u, u}}
   [P.J.HasSheafCompose (forget RingCat.{u})] [Q.J.HasSheafCompose (forget RingCat.{u})]
   [R.J.HasSheafCompose (forget RingCat.{u})] [P'.J.HasSheafCompose (forget RingCat.{u})]
   [Q'.J.HasSheafCompose (forget RingCat.{u})] [R'.J.HasSheafCompose (forget RingCat.{u})]
@@ -460,38 +460,38 @@ restriction along the projection from the site of elements of `F` is restriction
 projection from the site of elements of `G` — and all three structure maps are identities on
 underlying sheaves of sets, so there is nothing left to check. -/
 @[stacks 04J4 "the relocalization triangle commutes as a triangle of ringed topoi"]
-noncomputable def toposRelocalizationTriangle (W : RingedTopos.{u, u, u}) {H K : W.Topos}
+noncomputable def toposRelocalizationTriangle (W : RingedSite.{u, u, u}) {H K : W.Topos}
     (a : H ⟶ K) :
     TwoIso (A := W.localizedRingedTopos H) (B := W)
-      (W.localizationMorphism H)
+      (W.sheafLocalizationMorphism H)
       (comp (X := W.localizedRingedTopos H) (Y := W.localizedRingedTopos K) (Z := W)
-        (W.localizationMorphism K) (W.relocalizationMorphism a)) :=
+        (W.sheafLocalizationMorphism K) (W.sheafRelocalizationMorphism a)) :=
   TwoIso.ofInverseImageIso (A := W.localizedRingedTopos H) (B := W)
-    (p := W.localizationMorphism H)
+    (p := W.sheafLocalizationMorphism H)
     (q := comp (X := W.localizedRingedTopos H) (Y := W.localizedRingedTopos K) (Z := W)
-      (W.localizationMorphism K) (W.relocalizationMorphism a))
+      (W.sheafLocalizationMorphism K) (W.sheafRelocalizationMorphism a))
     (Iso.refl _) (by
-      have hH := forgetRing_localizationMorphism_fSharpInverseImage W H
-      have hK := forgetRing_localizationMorphism_fSharpInverseImage W K
-      have ha := forgetRing_relocalizationMorphism_fSharpInverseImage W a
+      have hH := forgetRing_sheafLocalizationMorphism_fSharpInverseImage W H
+      have hK := forgetRing_sheafLocalizationMorphism_fSharpInverseImage W K
+      have ha := forgetRing_sheafRelocalizationMorphism_fSharpInverseImage W a
       have hq : (W.localizedRingedTopos H).forgetRing.map
           (comp (X := W.localizedRingedTopos H) (Y := W.localizedRingedTopos K) (Z := W)
-            (W.localizationMorphism K)
-            (W.relocalizationMorphism a)).fSharpInverseImage =
+            (W.sheafLocalizationMorphism K)
+            (W.sheafRelocalizationMorphism a)).fSharpInverseImage =
           𝟙 ((W.localizedRingedTopos H).forgetRing.obj (W.localizedRingedTopos H).O) :=
         (comp_fSharpInverseImage_forget
             (X := W.localizedRingedTopos H) (Y := W.localizedRingedTopos K) (Z := W)
-            (W.localizationMorphism K) (W.relocalizationMorphism a)).trans
-          ((congrArg (fun z ↦ (W.relocalizationMorphism a).toToposHom.inverseImage.map
+            (W.sheafLocalizationMorphism K) (W.sheafRelocalizationMorphism a)).trans
+          ((congrArg (fun z ↦ (W.sheafRelocalizationMorphism a).toToposHom.inverseImage.map
               ((W.localizedRingedTopos K).forgetRing.map
-                (W.localizationMorphism K).fSharpInverseImage) ≫ z) ha).trans
+                (W.sheafLocalizationMorphism K).fSharpInverseImage) ≫ z) ha).trans
             ((Category.comp_id _).trans
-              ((congrArg (fun z ↦ (W.relocalizationMorphism a).toToposHom.inverseImage.map z)
+              ((congrArg (fun z ↦ (W.sheafRelocalizationMorphism a).toToposHom.inverseImage.map z)
                   hK).trans
-                ((W.relocalizationMorphism a).toToposHom.inverseImage.map_id _))))
+                ((W.sheafRelocalizationMorphism a).toToposHom.inverseImage.map_id _))))
       exact (Category.id_comp _).trans (hH.trans hq.symm))
 
-variable {X Y : RingedTopos.{u, u, u}} (f : RingedToposHom X Y) {G : Y.Topos} {F : X.Topos}
+variable {X Y : RingedSite.{u, u, u}} (f : RingedToposHom X Y) {G : Y.Topos} {F : X.Topos}
   (s : F ⟶ f.toToposHom.inverseImage.obj G)
 
 /-- **Stacks 04IF**: the square of Stacks 04IF as a 2-isomorphism of ringed topoi.
@@ -505,29 +505,29 @@ noncomputable def localizedRingedToposSquare (G : Y.Topos) :
     TwoIso (A := X.localizedRingedTopos (f.toToposHom.inverseImage.obj G)) (B := Y)
       (comp (X := X.localizedRingedTopos (f.toToposHom.inverseImage.obj G))
         (Y := Y.localizedRingedTopos G) (Z := Y)
-        (Y.localizationMorphism G) (f.localized G))
+        (Y.sheafLocalizationMorphism G) (f.localized G))
       (comp (X := X.localizedRingedTopos (f.toToposHom.inverseImage.obj G)) (Y := X) (Z := Y)
-        f (X.localizationMorphism (f.toToposHom.inverseImage.obj G))) :=
+        f (X.sheafLocalizationMorphism (f.toToposHom.inverseImage.obj G))) :=
   TwoIso.ofInverseImageIso
     (A := X.localizedRingedTopos (f.toToposHom.inverseImage.obj G)) (B := Y)
     (p := comp (X := X.localizedRingedTopos (f.toToposHom.inverseImage.obj G))
-      (Y := Y.localizedRingedTopos G) (Z := Y) (Y.localizationMorphism G) (f.localized G))
+      (Y := Y.localizedRingedTopos G) (Z := Y) (Y.sheafLocalizationMorphism G) (f.localized G))
     (q := comp (X := X.localizedRingedTopos (f.toToposHom.inverseImage.obj G)) (Y := X) (Z := Y)
-      f (X.localizationMorphism (f.toToposHom.inverseImage.obj G)))
+      f (X.sheafLocalizationMorphism (f.toToposHom.inverseImage.obj G)))
     (f.inverseImageCompLocalizationIso G) (by
-      have hjG := forgetRing_localizationMorphism_fSharpInverseImage Y G
-      have hjGp := forgetRing_localizationMorphism_fSharpInverseImage X
+      have hjG := forgetRing_sheafLocalizationMorphism_fSharpInverseImage Y G
+      have hjGp := forgetRing_sheafLocalizationMorphism_fSharpInverseImage X
         (f.toToposHom.inverseImage.obj G)
       have hP : (X.localizedRingedTopos (f.toToposHom.inverseImage.obj G)).forgetRing.map
             (comp (X := X.localizedRingedTopos (f.toToposHom.inverseImage.obj G))
               (Y := Y.localizedRingedTopos G) (Z := Y)
-              (Y.localizationMorphism G) (f.localized G)).fSharpInverseImage =
+              (Y.sheafLocalizationMorphism G) (f.localized G)).fSharpInverseImage =
           (X.localizedRingedTopos (f.toToposHom.inverseImage.obj G)).forgetRing.map
             (f.localized G).fSharpInverseImage :=
         (comp_fSharpInverseImage_forget
             (X := X.localizedRingedTopos (f.toToposHom.inverseImage.obj G))
             (Y := Y.localizedRingedTopos G) (Z := Y)
-            (Y.localizationMorphism G) (f.localized G)).trans
+            (Y.sheafLocalizationMorphism G) (f.localized G)).trans
           ((congrArg (fun z ↦ z ≫ (X.localizedRingedTopos
               (f.toToposHom.inverseImage.obj G)).forgetRing.map
                 (f.localized G).fSharpInverseImage)
@@ -536,15 +536,15 @@ noncomputable def localizedRingedToposSquare (G : Y.Topos) :
       have hQ : (X.localizedRingedTopos (f.toToposHom.inverseImage.obj G)).forgetRing.map
             (comp (X := X.localizedRingedTopos (f.toToposHom.inverseImage.obj G)) (Y := X)
               (Z := Y) f
-              (X.localizationMorphism
+              (X.sheafLocalizationMorphism
                 (f.toToposHom.inverseImage.obj G))).fSharpInverseImage =
-          (X.localizationMorphism
+          (X.sheafLocalizationMorphism
               (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage.map
             (X.forgetRing.map f.fSharpInverseImage) :=
         (comp_fSharpInverseImage_forget
             (X := X.localizedRingedTopos (f.toToposHom.inverseImage.obj G)) (Y := X) (Z := Y)
-            f (X.localizationMorphism (f.toToposHom.inverseImage.obj G))).trans
-          ((congrArg (fun z ↦ (X.localizationMorphism
+            f (X.sheafLocalizationMorphism (f.toToposHom.inverseImage.obj G))).trans
+          ((congrArg (fun z ↦ (X.sheafLocalizationMorphism
               (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage.map
                 (X.forgetRing.map f.fSharpInverseImage) ≫ z) hjGp).trans
             (Category.comp_id _))
@@ -560,61 +560,61 @@ section Paste
 noncomputable def relocalizedPastedSquare :
     TwoIso (A := X.localizedRingedTopos F) (B := Y)
       (comp (X := X.localizedRingedTopos F) (Y := Y.localizedRingedTopos G) (Z := Y)
-        (Y.localizationMorphism G) (f.relocalized s))
+        (Y.sheafLocalizationMorphism G) (f.relocalized s))
       (comp (X := X.localizedRingedTopos F) (Y := X) (Z := Y) f
-        (X.localizationMorphism F)) :=
-  (TwoIso.associator (X.relocalizationMorphism s) (f.localized G)
-        (Y.localizationMorphism G)).trans
-    ((TwoIso.whiskerLeft (X.relocalizationMorphism s)
+        (X.sheafLocalizationMorphism F)) :=
+  (TwoIso.associator (X.sheafRelocalizationMorphism s) (f.localized G)
+        (Y.sheafLocalizationMorphism G)).trans
+    ((TwoIso.whiskerLeft (X.sheafRelocalizationMorphism s)
         (f.localizedRingedToposSquare G)).trans
-      ((TwoIso.associator (X.relocalizationMorphism s)
-          (X.localizationMorphism (f.toToposHom.inverseImage.obj G)) f).symm.trans
+      ((TwoIso.associator (X.sheafRelocalizationMorphism s)
+          (X.sheafLocalizationMorphism (f.toToposHom.inverseImage.obj G)) f).symm.trans
         ((toposRelocalizationTriangle X s).whiskerRight f).symm))
 
 /-- Step (i): the 04J8 square's transformation, spelled as a conjugate. -/
 theorem relocalizedRingedSquare_e_hom_eq :
     (f.relocalizedRingedSquare s).e.hom =
       conjugateEquiv
-        ((Y.localizationMorphism G).toToposHom.adj.comp
-          ((f.localized G).toToposHom.adj.comp (X.relocalizationMorphism s).toToposHom.adj))
-        (f.toToposHom.adj.comp (X.localizationMorphism F).toToposHom.adj)
+        ((Y.sheafLocalizationMorphism G).toToposHom.adj.comp
+          ((f.localized G).toToposHom.adj.comp (X.sheafRelocalizationMorphism s).toToposHom.adj))
+        (f.toToposHom.adj.comp (X.sheafLocalizationMorphism F).toToposHom.adj)
         ((Functor.associator f.toToposHom.inverseImage
-              (X.localizationMorphism
+              (X.sheafLocalizationMorphism
                 (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage
-              (X.relocalizationMorphism s).toToposHom.inverseImage).inv ≫
+              (X.sheafRelocalizationMorphism s).toToposHom.inverseImage).inv ≫
           Functor.whiskerRight (f.inverseImageCompLocalizationIso G).hom
-              (X.relocalizationMorphism s).toToposHom.inverseImage ≫
-            (Functor.associator (Y.localizationMorphism G).toToposHom.inverseImage
+              (X.sheafRelocalizationMorphism s).toToposHom.inverseImage ≫
+            (Functor.associator (Y.sheafLocalizationMorphism G).toToposHom.inverseImage
               (f.localized G).toToposHom.inverseImage
-              (X.relocalizationMorphism s).toToposHom.inverseImage).hom) :=
+              (X.sheafRelocalizationMorphism s).toToposHom.inverseImage).hom) :=
   rfl
 
 /-- Step (ii): the pasted square's transformation, spelled explicitly. -/
 theorem relocalizedPastedSquare_e_hom_eq :
     (f.relocalizedPastedSquare s).e.hom =
-      (Functor.associator (X.relocalizationMorphism s).toToposHom.pushforward
+      (Functor.associator (X.sheafRelocalizationMorphism s).toToposHom.pushforward
           (f.localized G).toToposHom.pushforward
-          (Y.localizationMorphism G).toToposHom.pushforward).hom ≫
-        Functor.whiskerLeft (X.relocalizationMorphism s).toToposHom.pushforward
+          (Y.sheafLocalizationMorphism G).toToposHom.pushforward).hom ≫
+        Functor.whiskerLeft (X.sheafRelocalizationMorphism s).toToposHom.pushforward
             (conjugateEquiv
-              ((Y.localizationMorphism G).toToposHom.adj.comp
+              ((Y.sheafLocalizationMorphism G).toToposHom.adj.comp
                 (f.localized G).toToposHom.adj)
               (f.toToposHom.adj.comp
-                (X.localizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.adj)
+                (X.sheafLocalizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.adj)
               (f.inverseImageCompLocalizationIso G).hom) ≫
-          ((Functor.associator (X.relocalizationMorphism s).toToposHom.pushforward
-              (X.localizationMorphism
+          ((Functor.associator (X.sheafRelocalizationMorphism s).toToposHom.pushforward
+              (X.sheafLocalizationMorphism
                 (f.toToposHom.inverseImage.obj G)).toToposHom.pushforward
               f.toToposHom.pushforward).inv ≫
             Functor.whiskerRight
               (conjugateEquiv
-                ((X.localizationMorphism
+                ((X.sheafLocalizationMorphism
                     (f.toToposHom.inverseImage.obj G)).toToposHom.adj.comp
-                  (X.relocalizationMorphism s).toToposHom.adj)
-                (X.localizationMorphism F).toToposHom.adj
-                (𝟙 ((X.localizationMorphism
+                  (X.sheafRelocalizationMorphism s).toToposHom.adj)
+                (X.sheafLocalizationMorphism F).toToposHom.adj
+                (𝟙 ((X.sheafLocalizationMorphism
                     (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage ⋙
-                  (X.relocalizationMorphism s).toToposHom.inverseImage)))
+                  (X.sheafRelocalizationMorphism s).toToposHom.inverseImage)))
               f.toToposHom.pushforward) :=
   rfl
 
@@ -622,40 +622,40 @@ theorem relocalizedPastedSquare_e_hom_eq :
 theorem conjugateEquiv_lastFactor :
     conjugateEquiv
         ((f.toToposHom.adj.comp
-            (X.localizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.adj).comp
-          (X.relocalizationMorphism s).toToposHom.adj)
-        (f.toToposHom.adj.comp (X.localizationMorphism F).toToposHom.adj)
+            (X.sheafLocalizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.adj).comp
+          (X.sheafRelocalizationMorphism s).toToposHom.adj)
+        (f.toToposHom.adj.comp (X.sheafLocalizationMorphism F).toToposHom.adj)
         (Functor.associator f.toToposHom.inverseImage
-          (X.localizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage
-          (X.relocalizationMorphism s).toToposHom.inverseImage).inv =
-      (Functor.associator (X.relocalizationMorphism s).toToposHom.pushforward
-          (X.localizationMorphism
+          (X.sheafLocalizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage
+          (X.sheafRelocalizationMorphism s).toToposHom.inverseImage).inv =
+      (Functor.associator (X.sheafRelocalizationMorphism s).toToposHom.pushforward
+          (X.sheafLocalizationMorphism
             (f.toToposHom.inverseImage.obj G)).toToposHom.pushforward
           f.toToposHom.pushforward).inv ≫
         Functor.whiskerRight
           (conjugateEquiv
-            ((X.localizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.adj.comp
-              (X.relocalizationMorphism s).toToposHom.adj)
-            (X.localizationMorphism F).toToposHom.adj
-            (𝟙 ((X.localizationMorphism
+            ((X.sheafLocalizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.adj.comp
+              (X.sheafRelocalizationMorphism s).toToposHom.adj)
+            (X.sheafLocalizationMorphism F).toToposHom.adj
+            (𝟙 ((X.sheafLocalizationMorphism
                 (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage ⋙
-              (X.relocalizationMorphism s).toToposHom.inverseImage)))
+              (X.sheafRelocalizationMorphism s).toToposHom.inverseImage)))
           f.toToposHom.pushforward :=
   Stacks.CategoryTheory.conjugateEquiv_assoc_inv_whisker f.toToposHom.adj
-    (X.localizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.adj
-    (X.relocalizationMorphism s).toToposHom.adj
-    (X.localizationMorphism F).toToposHom.adj _ _ (Category.id_comp _).symm
+    (X.sheafLocalizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.adj
+    (X.sheafRelocalizationMorphism s).toToposHom.adj
+    (X.sheafLocalizationMorphism F).toToposHom.adj _ _ (Category.id_comp _).symm
 
 /-- **The 04J8 square is the pasting of 04IF's square with the 04J4 triangle.** -/
 theorem relocalizedRingedSquare_eq_paste :
     (f.relocalizedRingedSquare s).e.hom = (f.relocalizedPastedSquare s).e.hom := by
   refine (relocalizedRingedSquare_e_hom_eq f s).trans
     (Eq.trans (Stacks.CategoryTheory.conjugateEquiv_comp₃_eq _
-      (((Y.localizationMorphism G).toToposHom.adj.comp
-        (f.localized G).toToposHom.adj).comp (X.relocalizationMorphism s).toToposHom.adj)
+      (((Y.sheafLocalizationMorphism G).toToposHom.adj.comp
+        (f.localized G).toToposHom.adj).comp (X.sheafRelocalizationMorphism s).toToposHom.adj)
       ((f.toToposHom.adj.comp
-        (X.localizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.adj).comp
-        (X.relocalizationMorphism s).toToposHom.adj) _ _ _ _
+        (X.sheafLocalizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.adj).comp
+        (X.sheafRelocalizationMorphism s).toToposHom.adj) _ _ _ _
       (conjugateEquiv_associator_hom _ _ _) (conjugateEquiv_whiskerRight _ _ _ _)
       (conjugateEquiv_lastFactor f s))
     (relocalizedPastedSquare_e_hom_eq f s).symm)
@@ -667,8 +667,8 @@ end AlgebraicGeometry.RingedToposHom
 
 namespace AlgebraicGeometry.RingedSite
 
-attribute [local instance] AlgebraicGeometry.RingedTopos.isContinuous_elementPostcomp
-  AlgebraicGeometry.RingedTopos.isCocontinuous_elementPostcomp
+attribute [local instance] AlgebraicGeometry.RingedSite.isContinuous_elementPostcomp
+  AlgebraicGeometry.RingedSite.isCocontinuous_elementPostcomp
   CategoryTheory.Functor.isContinuous_overPost_of_isContinuous
 
 section Localization
@@ -683,24 +683,24 @@ structure map of the other. -/
 noncomputable def localizationTwoIso :
     TwoIso (A := ringedTopos (X.over U)) (B := ringedTopos X)
       (AlgebraicGeometry.RingedToposHom.comp (X := ringedTopos (X.over U))
-        (Y := RingedTopos.localizedRingedTopos X.ringedTopos (representableSheaf X U))
+        (Y := RingedSite.localizedRingedTopos X.ringedTopos (representableSheaf X U))
         (Z := ringedTopos X)
-        (RingedTopos.localizationMorphism X.ringedTopos (representableSheaf X U))
+        (RingedSite.sheafLocalizationMorphism X.ringedTopos (representableSheaf X U))
         (representableLocalizationRingedMorphism X U))
       (X.localizationRingedToposHom U) :=
   TwoIso.ofInverseImageIso (A := ringedTopos (X.over U)) (B := ringedTopos X)
     (p := AlgebraicGeometry.RingedToposHom.comp (X := ringedTopos (X.over U))
-      (Y := RingedTopos.localizedRingedTopos X.ringedTopos (representableSheaf X U))
+      (Y := RingedSite.localizedRingedTopos X.ringedTopos (representableSheaf X U))
       (Z := ringedTopos X)
-      (RingedTopos.localizationMorphism X.ringedTopos (representableSheaf X U))
+      (RingedSite.sheafLocalizationMorphism X.ringedTopos (representableSheaf X U))
       (representableLocalizationRingedMorphism X U))
     (q := X.localizationCommRingedToposHom U)
     (representableLocalizationInverseImageIso X U).symm (by
       have h1 : (ringedTopos (X.over U)).forgetRing.map
           (AlgebraicGeometry.RingedToposHom.comp (X := ringedTopos (X.over U))
-            (Y := RingedTopos.localizedRingedTopos X.ringedTopos (representableSheaf X U))
+            (Y := RingedSite.localizedRingedTopos X.ringedTopos (representableSheaf X U))
             (Z := ringedTopos X)
-            (RingedTopos.localizationMorphism X.ringedTopos (representableSheaf X U))
+            (RingedSite.sheafLocalizationMorphism X.ringedTopos (representableSheaf X U))
             (representableLocalizationRingedMorphism X U)).fSharpInverseImage =
           (ringInverseImageComparisonApp X U).hom :=
         comp_representableLocalizationRingedMorphism_fSharpInverseImage_forget X U
@@ -723,14 +723,14 @@ inverse of Stacks 04D3's isomorphism `f^{-1}h_V^# ≅ h_{u(V)}^#` identifies `Sh
 localization at `f^{-1}h_V^#`. -/
 noncomputable def Hom.compareMid :
     AlgebraicGeometry.RingedToposHom (ringedTopos (X.over (f.u.obj V)))
-      (RingedTopos.localizedRingedTopos X.ringedTopos
+      (RingedSite.localizedRingedTopos X.ringedTopos
         (f.inverseImageRepresentableSheaf V)) :=
   AlgebraicGeometry.RingedToposHom.comp (X := ringedTopos (X.over (f.u.obj V)))
-    (Y := RingedTopos.localizedRingedTopos X.ringedTopos
+    (Y := RingedSite.localizedRingedTopos X.ringedTopos
       (representableSheaf X (f.u.obj V)))
-    (Z := RingedTopos.localizedRingedTopos X.ringedTopos
+    (Z := RingedSite.localizedRingedTopos X.ringedTopos
       (f.inverseImageRepresentableSheaf V))
-    (X.ringedTopos.relocalizationMorphism (f.inverseImageRepresentableSheafIso V).inv)
+    (X.ringedTopos.sheafRelocalizationMorphism (f.inverseImageRepresentableSheafIso V).inv)
     (representableLocalizationRingedMorphism X (f.u.obj V))
 
 /-- **The middle identification is compatible with the two localizations.** Localizing the ringed
@@ -740,16 +740,16 @@ Stacks 04D3's isomorphism reduces the claim to the identification of Stacks 04J3
 noncomputable def Hom.kapMid :
     TwoIso (A := ringedTopos (X.over (f.u.obj V))) (B := ringedTopos X)
       (AlgebraicGeometry.RingedToposHom.comp (X := ringedTopos (X.over (f.u.obj V)))
-        (Y := RingedTopos.localizedRingedTopos X.ringedTopos
+        (Y := RingedSite.localizedRingedTopos X.ringedTopos
           (f.inverseImageRepresentableSheaf V))
         (Z := ringedTopos X)
-        (RingedTopos.localizationMorphism X.ringedTopos
+        (RingedSite.sheafLocalizationMorphism X.ringedTopos
           (f.inverseImageRepresentableSheaf V))
         (f.compareMid V))
       (X.localizationRingedToposHom (f.u.obj V)) :=
   (TwoIso.associator (representableLocalizationRingedMorphism X (f.u.obj V))
-      (X.ringedTopos.relocalizationMorphism (f.inverseImageRepresentableSheafIso V).inv)
-      (RingedTopos.localizationMorphism X.ringedTopos
+      (X.ringedTopos.sheafRelocalizationMorphism (f.inverseImageRepresentableSheafIso V).inv)
+      (RingedSite.sheafLocalizationMorphism X.ringedTopos
         (f.inverseImageRepresentableSheaf V))).trans
     ((TwoIso.whiskerLeft (representableLocalizationRingedMorphism X (f.u.obj V))
         (AlgebraicGeometry.RingedToposHom.toposRelocalizationTriangle X.ringedTopos
@@ -769,19 +769,19 @@ variable {X Y : RingedSite.{u, u, u}} (f : RingedSite.Hom X Y) (V : Y.C)
 noncomputable def Hom.locSquareCompareSite :
     TwoIso (A := ringedTopos (X.over (f.u.obj V))) (B := ringedTopos Y)
       (AlgebraicGeometry.RingedToposHom.comp (X := ringedTopos (X.over (f.u.obj V)))
-        (Y := RingedTopos.localizedRingedTopos Y.ringedTopos (representableSheaf Y V))
+        (Y := RingedSite.localizedRingedTopos Y.ringedTopos (representableSheaf Y V))
         (Z := ringedTopos Y)
-        (RingedTopos.localizationMorphism Y.ringedTopos (representableSheaf Y V))
+        (RingedSite.sheafLocalizationMorphism Y.ringedTopos (representableSheaf Y V))
         (AlgebraicGeometry.RingedToposHom.comp (X := ringedTopos (X.over (f.u.obj V)))
           (Y := ringedTopos (Y.over V))
-          (Z := RingedTopos.localizedRingedTopos Y.ringedTopos (representableSheaf Y V))
+          (Z := RingedSite.localizedRingedTopos Y.ringedTopos (representableSheaf Y V))
           (representableLocalizationRingedMorphism Y V) (f.localizedRingedToposHom V)))
       (AlgebraicGeometry.RingedToposHom.comp (X := ringedTopos (X.over (f.u.obj V)))
         (Y := ringedTopos X) (Z := ringedTopos Y) f.ringedToposHom
         (X.localizationRingedToposHom (f.u.obj V))) :=
   (TwoIso.associator (f.localizedRingedToposHom V)
         (representableLocalizationRingedMorphism Y V)
-        (RingedTopos.localizationMorphism Y.ringedTopos (representableSheaf Y V))).trans
+        (RingedSite.sheafLocalizationMorphism Y.ringedTopos (representableSheaf Y V))).trans
     ((TwoIso.whiskerLeft (f.localizedRingedToposHom V)
       (localizationTwoIso Y V)).trans (f.localizedRingedSquare V))
 
@@ -791,38 +791,38 @@ Stacks 04J7 and followed by the identification of Stacks 04J3 at the middle corn
 right-hand side of the compatibility that Stacks 04J7 is used through. -/
 noncomputable def Hom.locSquareCompareTopos
     (locComparison : TwoIso (A := ringedTopos (X.over (f.u.obj V)))
-      (B := RingedTopos.localizedRingedTopos Y.ringedTopos (representableSheaf Y V))
+      (B := RingedSite.localizedRingedTopos Y.ringedTopos (representableSheaf Y V))
       (AlgebraicGeometry.RingedToposHom.comp (X := ringedTopos (X.over (f.u.obj V)))
         (Y := ringedTopos (Y.over V))
-        (Z := RingedTopos.localizedRingedTopos Y.ringedTopos (representableSheaf Y V))
+        (Z := RingedSite.localizedRingedTopos Y.ringedTopos (representableSheaf Y V))
         (representableLocalizationRingedMorphism Y V) (f.localizedRingedToposHom V))
       (AlgebraicGeometry.RingedToposHom.comp (X := ringedTopos (X.over (f.u.obj V)))
-        (Y := RingedTopos.localizedRingedTopos X.ringedTopos
+        (Y := RingedSite.localizedRingedTopos X.ringedTopos
           (f.inverseImageRepresentableSheaf V))
-        (Z := RingedTopos.localizedRingedTopos Y.ringedTopos (representableSheaf Y V))
+        (Z := RingedSite.localizedRingedTopos Y.ringedTopos (representableSheaf Y V))
         (f.ringedToposHom.localized (representableSheaf Y V)) (f.compareMid V))) :
     TwoIso (A := ringedTopos (X.over (f.u.obj V))) (B := ringedTopos Y)
       (AlgebraicGeometry.RingedToposHom.comp (X := ringedTopos (X.over (f.u.obj V)))
-        (Y := RingedTopos.localizedRingedTopos Y.ringedTopos (representableSheaf Y V))
+        (Y := RingedSite.localizedRingedTopos Y.ringedTopos (representableSheaf Y V))
         (Z := ringedTopos Y)
-        (RingedTopos.localizationMorphism Y.ringedTopos (representableSheaf Y V))
+        (RingedSite.sheafLocalizationMorphism Y.ringedTopos (representableSheaf Y V))
         (AlgebraicGeometry.RingedToposHom.comp (X := ringedTopos (X.over (f.u.obj V)))
           (Y := ringedTopos (Y.over V))
-          (Z := RingedTopos.localizedRingedTopos Y.ringedTopos (representableSheaf Y V))
+          (Z := RingedSite.localizedRingedTopos Y.ringedTopos (representableSheaf Y V))
           (representableLocalizationRingedMorphism Y V) (f.localizedRingedToposHom V)))
       (AlgebraicGeometry.RingedToposHom.comp (X := ringedTopos (X.over (f.u.obj V)))
         (Y := ringedTopos X) (Z := ringedTopos Y) f.ringedToposHom
         (X.localizationRingedToposHom (f.u.obj V))) :=
-  (locComparison.whiskerRight (RingedTopos.localizationMorphism Y.ringedTopos
+  (locComparison.whiskerRight (RingedSite.sheafLocalizationMorphism Y.ringedTopos
         (representableSheaf Y V))).trans
     ((TwoIso.associator (f.compareMid V)
         (f.ringedToposHom.localized (representableSheaf Y V))
-        (RingedTopos.localizationMorphism Y.ringedTopos (representableSheaf Y V))).trans
+        (RingedSite.sheafLocalizationMorphism Y.ringedTopos (representableSheaf Y V))).trans
       ((TwoIso.whiskerLeft (f.compareMid V)
           (f.ringedToposHom.localizedRingedToposSquare
             (representableSheaf Y V))).trans
         ((TwoIso.associator (f.compareMid V)
-            (RingedTopos.localizationMorphism X.ringedTopos
+            (RingedSite.sheafLocalizationMorphism X.ringedTopos
               (f.inverseImageRepresentableSheaf V))
             f.ringedToposHom).symm.trans
           ((f.kapMid V).whiskerRight f.ringedToposHom))))
@@ -874,10 +874,10 @@ theorem Hom.relocalized_fSharpInverseImage_forget :
       (X.relocalizationRingedToposHom c).toToposHom.inverseImage.map
         ((ringedTopos (X.over (f.u.obj V))).forgetRing.map
           (f.localizedRingedToposHom V).fSharpInverseImage) ∧
-    (RingedTopos.localizedRingedTopos X.ringedTopos (representableSheaf X U)).forgetRing.map
+    (RingedSite.localizedRingedTopos X.ringedTopos (representableSheaf X U)).forgetRing.map
         (f.ringedToposHom.relocalized (f.relocalizationSheafMap c)).fSharpInverseImage =
       (X.ringedTopos.relocalizationMorphismOfTopoi (f.relocalizationSheafMap c)).inverseImage.map
-        ((RingedTopos.localizedRingedTopos X.ringedTopos
+        ((RingedSite.localizedRingedTopos X.ringedTopos
             (f.ringedToposHom.toToposHom.inverseImage.obj
               (representableSheaf Y V))).forgetRing.map
           (f.ringedToposHom.localized (representableSheaf Y V)).fSharpInverseImage) := by
@@ -889,13 +889,13 @@ theorem Hom.relocalized_fSharpInverseImage_forget :
     rw [X.forgetRing_relocalizationRingedToposHom_fSharpInverseImage c]
     exact Category.comp_id _
   · refine (comp_fSharpInverseImage_forget
-      (X := RingedTopos.localizedRingedTopos X.ringedTopos (representableSheaf X U))
-      (Y := RingedTopos.localizedRingedTopos X.ringedTopos
+      (X := RingedSite.localizedRingedTopos X.ringedTopos (representableSheaf X U))
+      (Y := RingedSite.localizedRingedTopos X.ringedTopos
         (f.ringedToposHom.toToposHom.inverseImage.obj (representableSheaf Y V)))
-      (Z := RingedTopos.localizedRingedTopos Y.ringedTopos (representableSheaf Y V))
+      (Z := RingedSite.localizedRingedTopos Y.ringedTopos (representableSheaf Y V))
       (f.ringedToposHom.localized (representableSheaf Y V))
-      (X.ringedTopos.relocalizationMorphism (f.relocalizationSheafMap c))).trans ?_
-    exact (congrArg (_ ≫ ·) (forgetRing_relocalizationMorphism_fSharpInverseImage X.ringedTopos
+      (X.ringedTopos.sheafRelocalizationMorphism (f.relocalizationSheafMap c))).trans ?_
+    exact (congrArg (_ ≫ ·) (forgetRing_sheafRelocalizationMorphism_fSharpInverseImage X.ringedTopos
       (f.relocalizationSheafMap c))).trans (Category.comp_id _)
 
 /-- **The relocalization triangle of Stacks 04IY, read from the localization of the ringed topos
@@ -904,9 +904,9 @@ at `U`; it is the left-hand side of the compatibility that Stacks 04J5 is used t
 noncomputable def Hom.relocTriangleCompareSite :
     TwoIso (A := ringedTopos (X.over U)) (B := ringedTopos X)
       (AlgebraicGeometry.RingedToposHom.comp (X := ringedTopos (X.over U))
-        (Y := RingedTopos.localizedRingedTopos X.ringedTopos (representableSheaf X U))
+        (Y := RingedSite.localizedRingedTopos X.ringedTopos (representableSheaf X U))
         (Z := ringedTopos X)
-        (RingedTopos.localizationMorphism X.ringedTopos (representableSheaf X U))
+        (RingedSite.sheafLocalizationMorphism X.ringedTopos (representableSheaf X U))
         (representableLocalizationRingedMorphism X U))
       (AlgebraicGeometry.RingedToposHom.comp (X := ringedTopos (X.over U))
         (Y := ringedTopos (X.over (f.u.obj V))) (Z := ringedTopos X)
@@ -919,24 +919,24 @@ relocalizations.** This is the triangle of Stacks 04J4 followed by the compariso
 is the right-hand side of the compatibility that Stacks 04J5 is used through. -/
 noncomputable def Hom.relocTriangleCompareTopos
     (relocComparison : TwoIso (A := ringedTopos (X.over U))
-      (B := RingedTopos.localizedRingedTopos X.ringedTopos
+      (B := RingedSite.localizedRingedTopos X.ringedTopos
         (f.inverseImageRepresentableSheaf V))
       (AlgebraicGeometry.RingedToposHom.comp (X := ringedTopos (X.over U))
         (Y := ringedTopos (X.over (f.u.obj V)))
-        (Z := RingedTopos.localizedRingedTopos X.ringedTopos
+        (Z := RingedSite.localizedRingedTopos X.ringedTopos
           (f.inverseImageRepresentableSheaf V))
         (f.compareMid V) (X.relocalizationRingedToposHom c))
       (AlgebraicGeometry.RingedToposHom.comp (X := ringedTopos (X.over U))
-        (Y := RingedTopos.localizedRingedTopos X.ringedTopos (representableSheaf X U))
-        (Z := RingedTopos.localizedRingedTopos X.ringedTopos
+        (Y := RingedSite.localizedRingedTopos X.ringedTopos (representableSheaf X U))
+        (Z := RingedSite.localizedRingedTopos X.ringedTopos
           (f.inverseImageRepresentableSheaf V))
-        (X.ringedTopos.relocalizationMorphism (f.relocalizationSheafMap c))
+        (X.ringedTopos.sheafRelocalizationMorphism (f.relocalizationSheafMap c))
         (representableLocalizationRingedMorphism X U))) :
     TwoIso (A := ringedTopos (X.over U)) (B := ringedTopos X)
       (AlgebraicGeometry.RingedToposHom.comp (X := ringedTopos (X.over U))
-        (Y := RingedTopos.localizedRingedTopos X.ringedTopos (representableSheaf X U))
+        (Y := RingedSite.localizedRingedTopos X.ringedTopos (representableSheaf X U))
         (Z := ringedTopos X)
-        (RingedTopos.localizationMorphism X.ringedTopos (representableSheaf X U))
+        (RingedSite.sheafLocalizationMorphism X.ringedTopos (representableSheaf X U))
         (representableLocalizationRingedMorphism X U))
       (AlgebraicGeometry.RingedToposHom.comp (X := ringedTopos (X.over U))
         (Y := ringedTopos (X.over (f.u.obj V))) (Z := ringedTopos X)
@@ -945,14 +945,14 @@ noncomputable def Hom.relocTriangleCompareTopos
       (AlgebraicGeometry.RingedToposHom.toposRelocalizationTriangle X.ringedTopos
         (f.relocalizationSheafMap c))).trans
     ((TwoIso.associator (representableLocalizationRingedMorphism X U)
-        (X.ringedTopos.relocalizationMorphism (f.relocalizationSheafMap c))
-        (RingedTopos.localizationMorphism X.ringedTopos
+        (X.ringedTopos.sheafRelocalizationMorphism (f.relocalizationSheafMap c))
+        (RingedSite.sheafLocalizationMorphism X.ringedTopos
           (f.inverseImageRepresentableSheaf V))).symm.trans
       ((relocComparison.symm.whiskerRight
-          (RingedTopos.localizationMorphism X.ringedTopos
+          (RingedSite.sheafLocalizationMorphism X.ringedTopos
             (f.inverseImageRepresentableSheaf V))).trans
         ((TwoIso.associator (X.relocalizationRingedToposHom c) (f.compareMid V)
-            (RingedTopos.localizationMorphism X.ringedTopos
+            (RingedSite.sheafLocalizationMorphism X.ringedTopos
               (f.inverseImageRepresentableSheaf V))).trans
           (TwoIso.whiskerLeft (C := ringedTopos X)
             (X.relocalizationRingedToposHom c) (f.kapMid V)))))
@@ -963,14 +963,14 @@ conjugated by the identification of Stacks 04J3 at `U` and at `V`; Stacks 04J9 s
 the localization square of Stacks 04J1. -/
 noncomputable def Hom.relocalizedPastedComparisonSquare
     (β : TwoIso (A := ringedTopos (X.over U))
-      (B := RingedTopos.localizedRingedTopos Y.ringedTopos (representableSheaf Y V))
+      (B := RingedSite.localizedRingedTopos Y.ringedTopos (representableSheaf Y V))
       (AlgebraicGeometry.RingedToposHom.comp (X := ringedTopos (X.over U))
         (Y := ringedTopos (Y.over V))
-        (Z := RingedTopos.localizedRingedTopos Y.ringedTopos (representableSheaf Y V))
+        (Z := RingedSite.localizedRingedTopos Y.ringedTopos (representableSheaf Y V))
         (representableLocalizationRingedMorphism Y V) (f.relocalized c))
       (AlgebraicGeometry.RingedToposHom.comp (X := ringedTopos (X.over U))
-        (Y := RingedTopos.localizedRingedTopos X.ringedTopos (representableSheaf X U))
-        (Z := RingedTopos.localizedRingedTopos Y.ringedTopos (representableSheaf Y V))
+        (Y := RingedSite.localizedRingedTopos X.ringedTopos (representableSheaf X U))
+        (Z := RingedSite.localizedRingedTopos Y.ringedTopos (representableSheaf Y V))
         (f.ringedToposHom.relocalized (f.relocalizationSheafMap c))
         (representableLocalizationRingedMorphism X U))) :
     TwoIso (A := ringedTopos (X.over U)) (B := ringedTopos Y)
@@ -982,19 +982,19 @@ noncomputable def Hom.relocalizedPastedComparisonSquare
         (X.localizationRingedToposHom U)) :=
   (TwoIso.whiskerLeft (f.relocalized c) (localizationTwoIso Y V)).symm.trans
     ((TwoIso.associator (f.relocalized c) (representableLocalizationRingedMorphism Y V)
-        (RingedTopos.localizationMorphism Y.ringedTopos
+        (RingedSite.sheafLocalizationMorphism Y.ringedTopos
           (representableSheaf Y V))).symm.trans
-      ((β.whiskerRight (RingedTopos.localizationMorphism Y.ringedTopos
+      ((β.whiskerRight (RingedSite.sheafLocalizationMorphism Y.ringedTopos
           (representableSheaf Y V))).trans
         ((TwoIso.associator (representableLocalizationRingedMorphism X U)
             (f.ringedToposHom.relocalized (f.relocalizationSheafMap c))
-            (RingedTopos.localizationMorphism Y.ringedTopos
+            (RingedSite.sheafLocalizationMorphism Y.ringedTopos
               (representableSheaf Y V))).trans
           ((TwoIso.whiskerLeft (representableLocalizationRingedMorphism X U)
               (f.ringedToposHom.relocalizedRingedSquare
                 (f.relocalizationSheafMap c))).trans
             ((TwoIso.associator (representableLocalizationRingedMorphism X U)
-                (RingedTopos.localizationMorphism X.ringedTopos
+                (RingedSite.sheafLocalizationMorphism X.ringedTopos
                   (representableSheaf X U)) f.ringedToposHom).symm.trans
               ((localizationTwoIso X U).whiskerRight f.ringedToposHom))))))
 
@@ -1044,29 +1044,29 @@ is the coherence between them that makes the paste a 2-isomorphism of ringed top
 sheaf-morphism description of Stacks 04J5; neither is proved here. -/
 theorem Hom.exists_relocalizedComparison
     (relocComparison : TwoIso (A := ringedTopos (X.over U))
-      (B := RingedTopos.localizedRingedTopos X.ringedTopos
+      (B := RingedSite.localizedRingedTopos X.ringedTopos
         (f.inverseImageRepresentableSheaf V))
       (AlgebraicGeometry.RingedToposHom.comp (X := ringedTopos (X.over U))
         (Y := ringedTopos (X.over (f.u.obj V)))
-        (Z := RingedTopos.localizedRingedTopos X.ringedTopos
+        (Z := RingedSite.localizedRingedTopos X.ringedTopos
           (f.inverseImageRepresentableSheaf V))
         (f.compareMid V) (X.relocalizationRingedToposHom c))
       (AlgebraicGeometry.RingedToposHom.comp (X := ringedTopos (X.over U))
-        (Y := RingedTopos.localizedRingedTopos X.ringedTopos (representableSheaf X U))
-        (Z := RingedTopos.localizedRingedTopos X.ringedTopos
+        (Y := RingedSite.localizedRingedTopos X.ringedTopos (representableSheaf X U))
+        (Z := RingedSite.localizedRingedTopos X.ringedTopos
           (f.inverseImageRepresentableSheaf V))
-        (X.ringedTopos.relocalizationMorphism (f.relocalizationSheafMap c))
+        (X.ringedTopos.sheafRelocalizationMorphism (f.relocalizationSheafMap c))
         (representableLocalizationRingedMorphism X U)))
     (locComparison : TwoIso (A := ringedTopos (X.over (f.u.obj V)))
-      (B := RingedTopos.localizedRingedTopos Y.ringedTopos (representableSheaf Y V))
+      (B := RingedSite.localizedRingedTopos Y.ringedTopos (representableSheaf Y V))
       (AlgebraicGeometry.RingedToposHom.comp (X := ringedTopos (X.over (f.u.obj V)))
         (Y := ringedTopos (Y.over V))
-        (Z := RingedTopos.localizedRingedTopos Y.ringedTopos (representableSheaf Y V))
+        (Z := RingedSite.localizedRingedTopos Y.ringedTopos (representableSheaf Y V))
         (representableLocalizationRingedMorphism Y V) (f.localizedRingedToposHom V))
       (AlgebraicGeometry.RingedToposHom.comp (X := ringedTopos (X.over (f.u.obj V)))
-        (Y := RingedTopos.localizedRingedTopos X.ringedTopos
+        (Y := RingedSite.localizedRingedTopos X.ringedTopos
           (f.inverseImageRepresentableSheaf V))
-        (Z := RingedTopos.localizedRingedTopos Y.ringedTopos (representableSheaf Y V))
+        (Z := RingedSite.localizedRingedTopos Y.ringedTopos (representableSheaf Y V))
         (f.ringedToposHom.localized (representableSheaf Y V)) (f.compareMid V)))
     (hRelocTriangles :
       f.relocTriangleCompareSite c = f.relocTriangleCompareTopos c relocComparison)
@@ -1076,7 +1076,7 @@ theorem Hom.exists_relocalizedComparison
   AlgebraicGeometry.RingedToposHom.exists_pastedComparison
     (X.relocalizationRingedToposHom c)
     (f.localizedRingedToposHom V)
-    (X.ringedTopos.relocalizationMorphism (f.relocalizationSheafMap c))
+    (X.ringedTopos.sheafRelocalizationMorphism (f.relocalizationSheafMap c))
     (f.ringedToposHom.localized (representableSheaf Y V))
     (representableLocalizationRingedMorphism X U)
     (f.compareMid V)
@@ -1084,9 +1084,9 @@ theorem Hom.exists_relocalizedComparison
     (X.localizationRingedToposHom U)
     (X.localizationRingedToposHom (f.u.obj V))
     (Y.localizationRingedToposHom V)
-    (RingedTopos.localizationMorphism X.ringedTopos (representableSheaf X U))
-    (RingedTopos.localizationMorphism X.ringedTopos (f.inverseImageRepresentableSheaf V))
-    (RingedTopos.localizationMorphism Y.ringedTopos (representableSheaf Y V))
+    (RingedSite.sheafLocalizationMorphism X.ringedTopos (representableSheaf X U))
+    (RingedSite.sheafLocalizationMorphism X.ringedTopos (f.inverseImageRepresentableSheaf V))
+    (RingedSite.sheafLocalizationMorphism Y.ringedTopos (representableSheaf Y V))
     f.ringedToposHom
     (localizationTwoIso X U) (f.kapMid V) (localizationTwoIso Y V)
     (relocalizationTriangle X c)

@@ -33,11 +33,12 @@ kernel and cokernel clauses are
 * [Stacks Project, Tag 0754](https://stacks.math.columbia.edu/tag/0754)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 
@@ -50,8 +51,8 @@ space, at the universe of the schemes. -/
 theorem isClosedUnderExtensions_quasicoherentSheaves (X : AlgebraicSpaces B S hS) :
     (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X.1 X.2).O))).IsClosedUnderExtensions :=
-  isClosedUnderExtensions_quasicoherentSheaves_of_h03DW B S hS X.1 X.2
+        (smallEtaleRingedSite B S hS X.obj X.property).O))).IsClosedUnderExtensions :=
+  isClosedUnderExtensions_quasicoherentSheaves_of_h03DW B S hS X.obj X.property
     (fun q hq hk W hW =>
       surjective_val_app_of_epi_of_kernel_isCartesian_unconditional B S hS (X := X) q hq hk W hW)
 
@@ -61,11 +62,11 @@ the schemes. -/
 theorem isWeakSerreClass_quasicoherentSheaves (X : AlgebraicSpaces B S hS) :
     (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X.1 X.2).O))).IsWeakSerreClass :=
-  have := isClosedUnderKernels_quasicoherentSheaves_schemeUniverse B S hS X.1 X.2
-  have := isClosedUnderCokernels_quasicoherentSheaves B S hS X.1 X.2
+        (smallEtaleRingedSite B S hS X.obj X.property).O))).IsWeakSerreClass :=
+  have := isClosedUnderKernels_quasicoherentSheaves_schemeUniverse B S hS X.obj X.property
+  have := isClosedUnderCokernels_quasicoherentSheaves B S hS X.obj X.property
   have := isClosedUnderExtensions_quasicoherentSheaves B S hS X
-  quasicoherentSheaves_isWeakSerreClass B S hS X.1 X.2
+  quasicoherentSheaves_isWeakSerreClass B S hS X.obj X.property
 
 end AlgebraicGeometry.Space
 

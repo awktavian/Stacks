@@ -226,7 +226,7 @@ theorem surjective_base_of_hom_to_stageBaseTowerFormalObject
     have hdiff : fR.hom a - b ∈ maximalIdeal R ^ 2 :=
       (Ideal.Quotient.eq.mp ha)
     have hfa : fR.hom a ∈ maximalIdeal R := by
-      simpa using (maximalIdeal R).add_mem (Ideal.pow_le_self two_ne_zero hdiff) b.2
+      simpa using (maximalIdeal R).add_mem (Ideal.pow_le_self two_ne_zero hdiff) b.property
     refine ⟨(maximalIdeal η.base).toCotangent ⟨a, hmem ▸ hfa⟩, ?_⟩
     rw [Ideal.mapCotangent_toCotangent]
     exact (Ideal.toCotangent_eq (maximalIdeal R)).mpr hdiff

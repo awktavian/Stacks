@@ -89,22 +89,22 @@ private theorem isGenericPoint_componentOpen (R : IrreducibleComponentReduction 
   apply R.denseOpen.ι.isOpenEmbedding.isInducing.specializes_iff.mp
   apply (C.isGenericPoint i).specializes
   have hz : ((R.componentOpen i).ι z : R.denseOpen.toScheme) ∈
-      (R.componentOpen i : Set R.denseOpen.toScheme) := z.2
+      (R.componentOpen i : Set R.denseOpen.toScheme) := z.property
   rwa [R.componentOpen_carrier] at hz
 
 /-- A stalk equation for a morphism out of an iterated open subscheme, in the form produced by
 local extension, identifies its stalk map transported to the ambient scheme. -/
 private theorem heq_stalkMap_comp_stalkIso_of_comp_eq {X Y : Scheme.{u}} {U : X.Opens}
     {V : U.toScheme.Opens} {W : V.toScheme.Opens} (f : W.toScheme ⟶ Y) (x : W) {y : Y}
-    (φ : Y.presheaf.stalk y ⟶ X.presheaf.stalk x.1.1.1) (hfy : f x = y)
+    (φ : Y.presheaf.stalk y ⟶ X.presheaf.stalk x.val.val.val) (hfy : f x = y)
     (h : (W.stalkIso x).hom.hom.comp ((f.stalkMap x).hom.comp
         (eqToHom (congrArg (fun z ↦ Y.presheaf.stalk z) hfy).symm).hom) =
-      (V.stalkIso x.1).inv.hom.comp ((U.stalkIso x.1.1).inv.hom.comp φ.hom)) :
-    HEq (f.stalkMap x ≫ (W.stalkIso x).hom ≫ (V.stalkIso x.1).hom ≫ (U.stalkIso x.1.1).hom)
+      (V.stalkIso x.val).inv.hom.comp ((U.stalkIso x.val.val).inv.hom.comp φ.hom)) :
+    HEq (f.stalkMap x ≫ (W.stalkIso x).hom ≫ (V.stalkIso x.val).hom ≫ (U.stalkIso x.val.val).hom)
       φ := by
   subst hfy
   have h' : f.stalkMap x ≫ (W.stalkIso x).hom =
-      φ ≫ (U.stalkIso x.1.1).inv ≫ (V.stalkIso x.1).inv := by
+      φ ≫ (U.stalkIso x.val.val).inv ≫ (V.stalkIso x.val).inv := by
     apply CommRingCat.hom_ext
     simpa only [CommRingCat.hom_comp, RingHom.comp_assoc, eqToHom_refl, CommRingCat.hom_id,
       RingHom.comp_id] using h
@@ -120,9 +120,10 @@ private theorem exists_componentGenericPointMap_eq_of_partialMap
     (g : (R.componentOpen i).toScheme.PartialMap C.Y)
     (hg : g.hom ≫ C.toBaseTarget =
       g.domain.ι ≫ (R.componentOpen i).ι ≫ R.denseOpen.ι ≫ C.toBaseSource)
-    (x : g.domain) (hx : x.1.1.1 = C.genericPoint i) (hpoint : g.hom x = yi.point)
+    (x : g.domain) (hx : x.val.val.val = C.genericPoint i) (hpoint : g.hom x = yi.point)
     (hstalk : HEq (g.hom.stalkMap x ≫ (g.domain.stalkIso x).hom ≫
-      ((R.componentOpen i).stalkIso x.1).hom ≫ (R.denseOpen.stalkIso x.1.1).hom) yi.stalkMap) :
+      ((R.componentOpen i).stalkIso x.val).hom ≫ (R.denseOpen.stalkIso x.val.val).hom)
+          yi.stalkMap) :
     ∃ c, R.componentGenericPointMap i c = yi := by
   let c : ComponentRationalMapsOver C R.denseOpen (R.componentOpen i) :=
     ⟨g.toRationalMap, by

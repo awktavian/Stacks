@@ -63,58 +63,58 @@ variable (C : ChowSituation.{u}) {X W : Scheme.{u}} (sW : W ⟶ C.S) [LocallyOfF
 /-- The points of `X` at which `α ∩ [W]_{k+1}` has a nonzero coefficient: the generic points of
 the components of the cycle `α ∩ [W]`. -/
 abbrev capSupport : Type u :=
-  {x : X // (cap C sW q α (fundamentalCycle C sW (k + 1))).1 x ≠ 0}
+  {x : X // (cap C sW q α (fundamentalCycle C sW (k + 1))).val x ≠ 0}
 
 variable {C sW q r α k}
 
 /-- The fundamental cycle of an integral scheme is supported at its generic point. -/
 theorem fundamentalCycle_apply_eq_zero_of_ne {T : Scheme.{u}} (sT : T ⟶ C.S)
     [LocallyOfFiniteType sT] [IsIntegral T] (j : ℤ) {t : T} (ht : t ≠ genericPoint T) :
-    (fundamentalCycle C sT j).1 t = 0 := by
+    (fundamentalCycle C sT j).val t = 0 := by
   refine cycleAssociatedToClosedSubscheme_apply_eq_zero C sT (𝟙 T) j t ?_
   rintro ⟨ξ, hξ, -⟩
   refine ht ?_
   rw [← hξ]
   have hsingle : genericPoints T = {genericPoint T} := genericPoints_eq_singleton
   have hgen : (ξ : T) = genericPoint T := by
-    have h : (ξ : T) ∈ ({genericPoint T} : Set T) := hsingle ▸ ξ.2
+    have h : (ξ : T) ∈ ({genericPoint T} : Set T) := hsingle ▸ ξ.property
     exact h
   simpa using hgen
 
 /-- A point of `capSupport` lies over the generic point of `W`. -/
-theorem capSupport.base_eq (x : capSupport C sW q r α k) : q.base x.1 = genericPoint W := by
+theorem capSupport.base_eq (x : capSupport C sW q r α k) : q.base x.val = genericPoint W := by
   by_contra h
-  apply x.2
-  change capCoeff q α (fundamentalCycle C sW (k + 1)).1 x.1 = 0
+  apply x.property
+  change capCoeff q α (fundamentalCycle C sW (k + 1)).val x.val = 0
   rw [capCoeff, fundamentalCycle_apply_eq_zero_of_ne sW (k + 1) h, zero_mul]
 
 omit [IsIntegral W] in
 /-- A point of `capSupport` has relative dimension `r + k + 1`. -/
 theorem capSupport.relativeDimension_eq (x : capSupport C sW q r α k) :
-    relativeDimension C.dimensionFunction (q ≫ sW) x.1 = (r : ℤ) + k + 1 := by
+    relativeDimension C.dimensionFunction (q ≫ sW) x.val = (r : ℤ) + k + 1 := by
   have h := (mem_cyclesOfDimension_iff_forall_point C (q ≫ sW) _ _).1
-    (cap C sW q α (fundamentalCycle C sW (k + 1))).2 x.1 x.2
+    (cap C sW q α (fundamentalCycle C sW (k + 1))).property x.val x.property
   rw [h]
   ring
 
 omit [IsIntegral W] in
 /-- The closure of a point of `capSupport` has delta-dimension `r + k + 1`. -/
 theorem capSupport.schemeDeltaDimension_eq (x : capSupport C sW q r α k) :
-    schemeDeltaDimension C ((integralComponentAt x.1).subschemeι ≫ q ≫ sW) =
+    schemeDeltaDimension C ((integralComponentAt x.val).subschemeι ≫ q ≫ sW) =
       (((r : ℤ) + k + 1 : ℤ) : EInt) :=
-  schemeDeltaDimension_integralComponentAt_of_relativeDimension_eq C (q ≫ sW) x.1
+  schemeDeltaDimension_integralComponentAt_of_relativeDimension_eq C (q ≫ sW) x.val
     x.relativeDimension_eq
 
 /-- The morphism `Z_x ⟶ W` of a point of `capSupport` is dominant: it carries the generic point of
 `Z_x` to the generic point of `W`. -/
 theorem capSupport.isDominant (x : capSupport C sW q r α k) :
-    IsDominant ((integralComponentAt x.1).subschemeι ≫ q) := by
+    IsDominant ((integralComponentAt x.val).subschemeι ≫ q) := by
   refine ⟨?_⟩
-  have hη : genericPoint W ∈ Set.range ((integralComponentAt x.1).subschemeι ≫ q).base := by
-    refine ⟨genericPoint (integralComponentAt x.1).subscheme, ?_⟩
-    have hgen : (integralComponentAt x.1).subschemeι.base
-        (genericPoint (integralComponentAt x.1).subscheme) = x.1 := by
-      simpa [genericPointOf] using genericPointOf_integralComponentAt x.1
+  have hη : genericPoint W ∈ Set.range ((integralComponentAt x.val).subschemeι ≫ q).base := by
+    refine ⟨genericPoint (integralComponentAt x.val).subscheme, ?_⟩
+    have hgen : (integralComponentAt x.val).subschemeι.base
+        (genericPoint (integralComponentAt x.val).subscheme) = x.val := by
+      simpa [genericPointOf] using genericPointOf_integralComponentAt x.val
     rw [Scheme.Hom.comp_base, TopCat.comp_app, hgen, x.base_eq]
   rw [DenseRange, Dense]
   intro w
@@ -135,12 +135,12 @@ variable (C : ChowSituation.{u}) {X W : Scheme.{u}} (sW : W ⟶ C.S) [LocallyOfF
 `W` to the closure of a point of `capSupport`. -/
 def capComponentPrincipal (f : W.functionField) (x : capSupport C sW q r α k) :
     CycleGroup C (q ≫ sW) (((r : ℤ) + k + 1) - 1) :=
-  letI : IsDominant ((integralComponentAt x.1).subschemeι ≫ q) := x.isDominant
-  properPushforward C ((integralComponentAt x.1).subschemeι ≫ q ≫ sW) (q ≫ sW)
-    (integralComponentAt x.1).subschemeι rfl _
-    (principalDivisorCycle C ((integralComponentAt x.1).subschemeι ≫ q ≫ sW)
+  letI : IsDominant ((integralComponentAt x.val).subschemeι ≫ q) := x.isDominant
+  properPushforward C ((integralComponentAt x.val).subschemeι ≫ q ≫ sW) (q ≫ sW)
+    (integralComponentAt x.val).subschemeι rfl _
+    (principalDivisorCycle C ((integralComponentAt x.val).subschemeι ≫ q ≫ sW)
       x.schemeDeltaDimension_eq
-      (dominantFunctionFieldMap ((integralComponentAt x.1).subschemeι ≫ q) f))
+      (dominantFunctionFieldMap ((integralComponentAt x.val).subschemeι ≫ q) f))
 
 /-- The germ at the generic point of a pulled-back global function. -/
 theorem germToFunctionField_appTop {A B : Scheme.{u}} (f : A ⟶ B) [IsIntegral A] [IsIntegral B]
@@ -156,7 +156,7 @@ theorem germToFunctionField_appTop {A B : Scheme.{u}} (f : A ⟶ B) [IsIntegral 
 at the generic point. -/
 theorem fundamentalCycle_apply_genericPoint {T : Scheme.{u}} (sT : T ⟶ C.S)
     [LocallyOfFiniteType sT] [IsIntegral T] {j : ℤ} (hj : schemeDeltaDimension C sT = (j : EInt)) :
-    (fundamentalCycle C sT j).1 (genericPoint T) = 1 := by
+    (fundamentalCycle C sT j).val (genericPoint T) = 1 := by
   classical
   have hdim : relativeDimension C.dimensionFunction sT (genericPoint T) = j := by
     have h := schemeDeltaDimension_eq_genericPoint C sT
@@ -190,23 +190,23 @@ theorem gysinCycleMapPushforward_fundamentalCycle_apply
     letI : IsLocallyNoetherian W := LocallyOfFiniteType.isLocallyNoetherian sW
     haveI : Nonempty (⊤ : W.Opens) := ⟨⟨genericPoint W, trivial⟩⟩
     (gysinCycleMapPushforward C sW k (Scheme.unitModule W) a (isTrivial_pullback_unitModule _)
-        (fundamentalCycle C sW (k + 1))).1 v =
+        (fundamentalCycle C sW (k + 1))).val v =
       W.ord (W.germToFunctionField ⊤ a) v := by
   let : IsLocallyNoetherian W := LocallyOfFiniteType.isLocallyNoetherian sW
   have : Nonempty (⊤ : W.Opens) := ⟨⟨genericPoint W, trivial⟩⟩
   set D := Stacks.Divisors.zeroScheme W (Scheme.unitModule W) a with hD
-  have hgen : ∀ w : cycleSupportIndex (fundamentalCycle C sW (k + 1)), w.1 = genericPoint W :=
-    fun w ↦ by_contra fun h ↦ w.2 (fundamentalCycle_apply_eq_zero_of_ne sW (k + 1) h)
+  have hgen : ∀ w : cycleSupportIndex (fundamentalCycle C sW (k + 1)), w.val = genericPoint W :=
+    fun w ↦ by_contra fun h ↦ w.property (fundamentalCycle_apply_eq_zero_of_ne sW (k + 1) h)
   have hηD := genericPoint_notMem_support_zeroScheme_unitModule W a ha
   have hβ : ∀ w : cycleSupportIndex (fundamentalCycle C sW (k + 1)),
-      ¬ D ≤ integralComponentAt w.1 := fun w hle ↦ by
+      ¬ D ≤ integralComponentAt w.val := fun w hle ↦ by
     rw [le_integralComponentAt_iff_mem_support, hgen w] at hle
     exact hηD hle
   rw [gysinCycleMapPushforward_unitModule_apply C sW k a _ hβ v]
   set w₀ : cycleSupportIndex (fundamentalCycle C sW (k + 1)) :=
     ⟨genericPoint W, by rw [fundamentalCycle_apply_genericPoint C sW hk]; exact one_ne_zero⟩
   rw [finsum_eq_single _ w₀ fun w hw ↦ absurd (Subtype.ext (hgen w)) hw]
-  change (fundamentalCycle C sW (k + 1)).1 (genericPoint W) * _ = _
+  change (fundamentalCycle C sW (k + 1)).val (genericPoint W) * _ = _
   rw [fundamentalCycle_apply_genericPoint C sW hk, one_mul]
   have hiso : IsIso (integralComponentAt (genericPoint W)).subschemeι :=
     (Scheme.isIso_subschemeι_iff_eq_bot _).2
@@ -218,7 +218,7 @@ theorem gysinCycleMapPushforward_fundamentalCycle_apply
     (integralComponentAt (genericPoint W)).subschemeι rfl (k + 1 - 1)
     (principalDivisorCycle C ((integralComponentAt (genericPoint W)).subschemeι ≫ sW) _
       ((integralComponentAt (genericPoint W)).subscheme.germToFunctionField ⊤
-        ((integralComponentAt (genericPoint W)).subschemeι.appTop a)))).1 _ = _
+        ((integralComponentAt (genericPoint W)).subschemeι.appTop a)))).val _ = _
   rw [properPushforward_apply_image_of_isClosedImmersion, principalDivisorCycle_apply,
     germToFunctionField_appTop, ord_dominantFunctionFieldMap_of_isOpenImmersion]
 
@@ -231,9 +231,9 @@ theorem ord_mul_capCoeff_eq_finsum_of_global
     (hk : schemeDeltaDimension C sW = ((k + 1 : ℤ) : EInt)) (a : Γ(W, ⊤)) (ha : a ≠ 0) (y : X) :
     letI : IsLocallyNoetherian W := LocallyOfFiniteType.isLocallyNoetherian sW
     haveI : Nonempty (⊤ : W.Opens) := ⟨⟨genericPoint W, trivial⟩⟩
-    W.ord (W.germToFunctionField ⊤ a) (q.base y) * (α (q.base y)).1 (q.asFiber y) =
-      ∑ᶠ x : capSupport C sW q r α k, (cap C sW q α (fundamentalCycle C sW (k + 1))).1 x.1 *
-        (capComponentPrincipal C sW q r α (W.germToFunctionField ⊤ a) x).1 y := by
+    W.ord (W.germToFunctionField ⊤ a) (q.base y) * (α (q.base y)).val (q.asFiber y) =
+      ∑ᶠ x : capSupport C sW q r α k, (cap C sW q α (fundamentalCycle C sW (k + 1))).val x.val *
+        (capComponentPrincipal C sW q r α (W.germToFunctionField ⊤ a) x).val y := by
   let : IsLocallyNoetherian W := LocallyOfFiniteType.isLocallyNoetherian sW
   have : Nonempty (⊤ : W.Opens) := ⟨⟨genericPoint W, trivial⟩⟩
   set D := Stacks.Divisors.zeroScheme W (Scheme.unitModule W) a with hD
@@ -241,12 +241,12 @@ theorem ord_mul_capCoeff_eq_finsum_of_global
   have h := capCommutesWithGysin_of_isRelativeCycle C sW q r k (Scheme.unitModule W) a
     (isTrivial_pullback_unitModule _) (Scheme.unitModule X) (q.appTop a)
     (isTrivial_pullback_unitModule _) hzero α hα (fundamentalCycle C sW (k + 1))
-  have hy := congrArg (fun c : CycleGroup C (q ≫ sW) ((r : ℤ) + k) ↦ c.1 y) h
+  have hy := congrArg (fun c : CycleGroup C (q ≫ sW) ((r : ℤ) + k) ↦ c.val y) h
   simp only at hy
   have hL : (cap C sW q α (gysinCycleMapPushforward C sW k (Scheme.unitModule W) a
-      (isTrivial_pullback_unitModule _) (fundamentalCycle C sW (k + 1)))).1 y =
+      (isTrivial_pullback_unitModule _) (fundamentalCycle C sW (k + 1)))).val y =
       (gysinCycleMapPushforward C sW k (Scheme.unitModule W) a (isTrivial_pullback_unitModule _)
-        (fundamentalCycle C sW (k + 1))).1 (q.base y) * (α (q.base y)).1 (q.asFiber y) := rfl
+        (fundamentalCycle C sW (k + 1))).val (q.base y) * (α (q.base y)).val (q.asFiber y) := rfl
   rw [hL, gysinCycleMapPushforward_fundamentalCycle_apply C sW hk a ha] at hy
   rw [hy]
   have hηD := genericPoint_notMem_support_zeroScheme_unitModule W a ha
@@ -254,46 +254,40 @@ theorem ord_mul_capCoeff_eq_finsum_of_global
         (show (r : ℤ) + (k + 1) = (r : ℤ) + k + 1 by ring)
         (cap C sW q α (fundamentalCycle C sW (k + 1)))),
       ¬ Stacks.Divisors.zeroScheme X (Scheme.unitModule X) (q.appTop a) ≤
-        integralComponentAt x.1 := fun x hle ↦ by
+        integralComponentAt x.val := fun x hle ↦ by
     rw [le_integralComponentAt_iff_mem_support, hzero, Scheme.IdealSheafData.support_comap] at hle
-    have hx : q.base x.1 = genericPoint W :=
-      capSupport.base_eq (C := C) (sW := sW) (r := r) (α := α) (k := k) ⟨x.1, x.2⟩
+    have hx : q.base x.val = genericPoint W :=
+      capSupport.base_eq (C := C) (sW := sW) (r := r) (α := α) (k := k) ⟨x.val, x.property⟩
     exact hηD (hx ▸ hle)
   rw [gysinCycleMapPushforward_unitModule_apply C (q ≫ sW) ((r : ℤ) + k) (q.appTop a) _ hβ y]
   refine finsum_congr fun x ↦ ?_
   congr 1
-  let : IsDominant ((integralComponentAt x.1).subschemeι ≫ q) :=
-    capSupport.isDominant (C := C) (sW := sW) (r := r) (α := α) (k := k) ⟨x.1, x.2⟩
-  have : Nonempty (⊤ : (integralComponentAt x.1).subscheme.Opens) :=
+  let : IsDominant ((integralComponentAt x.val).subschemeι ≫ q) :=
+    capSupport.isDominant (C := C) (sW := sW) (r := r) (α := α) (k := k) ⟨x.val, x.property⟩
+  have : Nonempty (⊤ : (integralComponentAt x.val).subscheme.Opens) :=
     ⟨⟨genericPoint _, trivial⟩⟩
-  have hg := germToFunctionField_appTop ((integralComponentAt x.1).subschemeι ≫ q) a
+  have hg := germToFunctionField_appTop ((integralComponentAt x.val).subschemeι ≫ q) a
   rw [Scheme.Hom.comp_appTop] at hg
   simp only [capComponentPrincipal]
   rw [← hg]
   rfl
-
-/-- The order of vanishing of the inverse of a nonzero rational function. -/
-theorem ord_inv_of_ne_zero {T : Scheme.{u}} [IsIntegral T] [IsLocallyNoetherian T]
-    {f : T.functionField} (hf : f ≠ 0) (t : T) : T.ord f⁻¹ t = -T.ord f t := by
-  have h := congrArg (fun c : AlgebraicCycle T ℤ ↦ c t) (principalCycle_inv T hf)
-  simpa using h
 
 open Classical in
 variable {C sW q r α} in
 /-- The coefficient at `y` of `capComponentPrincipal` is an order of vanishing on `Z_x` when `y`
 lies on `Z_x`, and zero otherwise. -/
 theorem capComponentPrincipal_apply (f : W.functionField) (x : capSupport C sW q r α k) (y : X) :
-    letI : IsDominant ((integralComponentAt x.1).subschemeι ≫ q) := x.isDominant
-    haveI : IsLocallyNoetherian (integralComponentAt x.1).subscheme :=
-      LocallyOfFiniteType.isLocallyNoetherian ((integralComponentAt x.1).subschemeι ≫ q ≫ sW)
-    (capComponentPrincipal C sW q r α f x).1 y =
-      if h : y ∈ Set.range (integralComponentAt x.1).subschemeι.base then
-        (integralComponentAt x.1).subscheme.ord
-          (dominantFunctionFieldMap ((integralComponentAt x.1).subschemeι ≫ q) f) h.choose
+    letI : IsDominant ((integralComponentAt x.val).subschemeι ≫ q) := x.isDominant
+    haveI : IsLocallyNoetherian (integralComponentAt x.val).subscheme :=
+      LocallyOfFiniteType.isLocallyNoetherian ((integralComponentAt x.val).subschemeι ≫ q ≫ sW)
+    (capComponentPrincipal C sW q r α f x).val y =
+      if h : y ∈ Set.range (integralComponentAt x.val).subschemeι.base then
+        (integralComponentAt x.val).subscheme.ord
+          (dominantFunctionFieldMap ((integralComponentAt x.val).subschemeι ≫ q) f) h.choose
       else 0 := by
-  let : IsDominant ((integralComponentAt x.1).subschemeι ≫ q) := x.isDominant
-  have : IsLocallyNoetherian (integralComponentAt x.1).subscheme :=
-    LocallyOfFiniteType.isLocallyNoetherian ((integralComponentAt x.1).subschemeι ≫ q ≫ sW)
+  let : IsDominant ((integralComponentAt x.val).subschemeι ≫ q) := x.isDominant
+  have : IsLocallyNoetherian (integralComponentAt x.val).subscheme :=
+    LocallyOfFiniteType.isLocallyNoetherian ((integralComponentAt x.val).subschemeι ≫ q ≫ sW)
   split_ifs with h
   · conv_lhs => rw [← h.choose_spec]
     simp only [capComponentPrincipal]
@@ -305,28 +299,29 @@ variable {C sW q r α} in
 of `f * g` is the sum of those of `f` and of `g`. -/
 theorem capComponentPrincipal_mul {f g : W.functionField} (hf : f ≠ 0) (hg : g ≠ 0)
     (x : capSupport C sW q r α k) (y : X) :
-    (capComponentPrincipal C sW q r α (f * g) x).1 y =
-      (capComponentPrincipal C sW q r α f x).1 y + (capComponentPrincipal C sW q r α g x).1 y := by
-  have : IsLocallyNoetherian (integralComponentAt x.1).subscheme :=
-    LocallyOfFiniteType.isLocallyNoetherian ((integralComponentAt x.1).subschemeι ≫ q ≫ sW)
-  let : IsDominant ((integralComponentAt x.1).subschemeι ≫ q) := x.isDominant
+    (capComponentPrincipal C sW q r α (f * g) x).val y =
+      (capComponentPrincipal C sW q r α f x).val y + (capComponentPrincipal C sW q r α g
+          x).val y := by
+  have : IsLocallyNoetherian (integralComponentAt x.val).subscheme :=
+    LocallyOfFiniteType.isLocallyNoetherian ((integralComponentAt x.val).subschemeι ≫ q ≫ sW)
+  let : IsDominant ((integralComponentAt x.val).subschemeι ≫ q) := x.isDominant
   rw [capComponentPrincipal_apply, capComponentPrincipal_apply, capComponentPrincipal_apply]
   split_ifs
   · rw [map_mul, Scheme.ord_mul ((map_ne_zero _).2 hf) ((map_ne_zero _).2 hg)]
   · simp
 
 variable {C sW q r α} in
-/-- For a nonzero rational function `f`, the coefficient at `y` of `capComponentPrincipal` of
-`f⁻¹` is the negative of that of `f`. -/
-theorem capComponentPrincipal_inv {f : W.functionField} (hf : f ≠ 0)
-    (x : capSupport C sW q r α k) (y : X) :
-    (capComponentPrincipal C sW q r α f⁻¹ x).1 y = -(capComponentPrincipal C sW q r α f x).1 y := by
-  have : IsLocallyNoetherian (integralComponentAt x.1).subscheme :=
-    LocallyOfFiniteType.isLocallyNoetherian ((integralComponentAt x.1).subschemeι ≫ q ≫ sW)
-  let : IsDominant ((integralComponentAt x.1).subschemeι ≫ q) := x.isDominant
+/-- For a rational function `f`, the coefficient at `y` of `capComponentPrincipal` of `f⁻¹` is
+the negative of that of `f`. -/
+theorem capComponentPrincipal_inv (f : W.functionField) (x : capSupport C sW q r α k) (y : X) :
+    (capComponentPrincipal C sW q r α f⁻¹ x).val y = -(capComponentPrincipal C sW q r α f
+        x).val y := by
+  have : IsLocallyNoetherian (integralComponentAt x.val).subscheme :=
+    LocallyOfFiniteType.isLocallyNoetherian ((integralComponentAt x.val).subschemeι ≫ q ≫ sW)
+  let : IsDominant ((integralComponentAt x.val).subschemeι ≫ q) := x.isDominant
   rw [capComponentPrincipal_apply, capComponentPrincipal_apply]
   split_ifs
-  · rw [map_inv₀, ord_inv_of_ne_zero ((map_ne_zero _).2 hf)]
+  · rw [map_inv₀, Scheme.ord_inv]
   · simp
 
 variable {C sW q r α} in
@@ -334,17 +329,17 @@ variable {C sW q r α} in
 `capComponentPrincipal`. -/
 theorem finite_support_capComponentPrincipal (f : W.functionField) (y : X) :
     (Function.support fun x : capSupport C sW q r α k ↦
-      (cap C sW q α (fundamentalCycle C sW (k + 1))).1 x.1 *
-        (capComponentPrincipal C sW q r α f x).1 y).Finite := by
+      (cap C sW q α (fundamentalCycle C sW (k + 1))).val x.val *
+        (capComponentPrincipal C sW q r α f x).val y).Finite := by
   have hfin := finite_support_inter_generalizations
-    (cap C sW q α (fundamentalCycle C sW (k + 1))).1.locallyFiniteSupport
+    (cap C sW q α (fundamentalCycle C sW (k + 1))).val.locallyFiniteSupport
     (isCompact_singleton (x := y))
   refine (hfin.preimage Subtype.val_injective.injOn).subset ?_
   intro x hx
   have hne := right_ne_zero_of_mul hx
   rw [capComponentPrincipal_apply] at hne
   split_ifs at hne with h
-  · refine ⟨⟨y, rfl, ?_⟩, x.2⟩
+  · refine ⟨⟨y, rfl, ?_⟩, x.property⟩
     rw [Scheme.IdealSheafData.range_subschemeι, coe_support_integralComponentAt] at h
     exact h
   · exact absurd rfl hne
@@ -352,9 +347,9 @@ theorem finite_support_capComponentPrincipal (f : W.functionField) (y : X) :
 /-- The identity of Stacks 0H6E for a rational function `f`, read at `y`. -/
 def CapPrincipalIdentity (f : W.functionField) (y : X) : Prop :=
   letI : IsLocallyNoetherian W := LocallyOfFiniteType.isLocallyNoetherian sW
-  W.ord f (q.base y) * (α (q.base y)).1 (q.asFiber y) =
-    ∑ᶠ x : capSupport C sW q r α k, (cap C sW q α (fundamentalCycle C sW (k + 1))).1 x.1 *
-      (capComponentPrincipal C sW q r α f x).1 y
+  W.ord f (q.base y) * (α (q.base y)).val (q.asFiber y) =
+    ∑ᶠ x : capSupport C sW q r α k, (cap C sW q α (fundamentalCycle C sW (k + 1))).val x.val *
+      (capComponentPrincipal C sW q r α f x).val y
 
 variable {C sW q r α} in
 /-- If `CapPrincipalIdentity` holds at `y` for nonzero rational functions `f` and `g`, then it
@@ -371,16 +366,16 @@ theorem CapPrincipalIdentity.mul {f g : W.functionField} (hf : f ≠ 0) (hg : g 
   rw [capComponentPrincipal_mul hf hg, mul_add]
 
 variable {C sW q r α} in
-/-- If `CapPrincipalIdentity` holds at `y` for a nonzero rational function `f`, then it holds at
-`y` for `f⁻¹`. -/
-theorem CapPrincipalIdentity.inv {f : W.functionField} (hf : f ≠ 0) {y : X}
+/-- If `CapPrincipalIdentity` holds at `y` for a rational function `f`, then it holds at `y` for
+`f⁻¹`. -/
+theorem CapPrincipalIdentity.inv {f : W.functionField} {y : X}
     (h : CapPrincipalIdentity C sW q r α (k := k) f y) :
     CapPrincipalIdentity C sW q r α (k := k) f⁻¹ y := by
   let : IsLocallyNoetherian W := LocallyOfFiniteType.isLocallyNoetherian sW
   unfold CapPrincipalIdentity at h ⊢
-  rw [ord_inv_of_ne_zero hf, neg_mul, h, ← finsum_neg_distrib]
+  rw [Scheme.ord_inv, neg_mul, h, ← finsum_neg_distrib]
   refine finsum_congr fun x ↦ ?_
-  rw [capComponentPrincipal_inv hf, mul_neg]
+  rw [capComponentPrincipal_inv, mul_neg]
 
 /-- **Stacks 0H6E for a rational function on an affine base, read at a point.** -/
 theorem capPrincipalIdentity_of_isAffine [IsAffine W]
@@ -399,7 +394,7 @@ theorem capPrincipalIdentity_of_isAffine [IsAffine W]
     exact hf (by simp)
   rw [div_eq_mul_inv]
   refine CapPrincipalIdentity.mul (hgerm a ha0) (inv_ne_zero (hgerm b hb0)) ?_
-    (CapPrincipalIdentity.inv (hgerm b hb0) ?_)
+    (CapPrincipalIdentity.inv ?_)
   · exact ord_mul_capCoeff_eq_finsum_of_global C sW q r α hα hk a ha0 y
   · exact ord_mul_capCoeff_eq_finsum_of_global C sW q r α hα hk b hb0 y
 
@@ -427,7 +422,7 @@ theorem capPrincipalIdentity
   have hkV : schemeDeltaDimension C (V.ι ≫ sW) = ((k + 1 : ℤ) : EInt) := by
     rw [← schemeDeltaDimension_eq_of_isOpenImmersion C V.ι sW (V.ι ≫ sW) rfl, hk]
   let : IsLocallyNoetherian V.toScheme := isLocallyNoetherian_of_isOpenImmersion V.ι
-  set αU := (restrictedFamily q fU U.ι V.ι hsq r α).1 with hαU_def
+  set αU := (restrictedFamily q fU U.ι V.ι hsq r α).val with hαU_def
   have hαU : IsRelativeCycle fU r αU := isRelativeCycle_restrictedFamily q fU U.ι V.ι hsq r hα
   set fV := dominantFunctionFieldMap V.ι f with hfV_def
   have hfV : fV ≠ 0 := (map_ne_zero _).2 hf
@@ -458,42 +453,43 @@ theorem capPrincipalIdentity
       apply V.ι.isOpenEmbedding.injective
       rw [h, genericPoint_eq_of_isOpenImmersion V.ι]
   -- the left hand side
-  have hLHS : Scheme.ord f (q.base y) * (α (q.base y)).1 (q.asFiber y) =
-      (cap C sW q α (principalDivisorCycle C sW hk f)).1 y := rfl
-  have hLHS' : Scheme.ord fV (fU.base y') * (αU (fU.base y')).1 (fU.asFiber y') =
-      (cap C (V.ι ≫ sW) fU αU (principalDivisorCycle C (V.ι ≫ sW) hkV fV)).1 y' := rfl
-  have hcapy : (cap C sW q α (principalDivisorCycle C sW hk f)).1 y =
+  have hLHS : Scheme.ord f (q.base y) * (α (q.base y)).val (q.asFiber y) =
+      (cap C sW q α (principalDivisorCycle C sW hk f)).val y := rfl
+  have hLHS' : Scheme.ord fV (fU.base y') * (αU (fU.base y')).val (fU.asFiber y') =
+      (cap C (V.ι ≫ sW) fU αU (principalDivisorCycle C (V.ι ≫ sW) hkV fV)).val y' := rfl
+  have hcapy : (cap C sW q α (principalDivisorCycle C sW hk f)).val y =
       (cycleGroupRestrict C (q ≫ sW) (fU ≫ V.ι ≫ sW) U.ι
         (by rw [← Category.assoc, hsq, Category.assoc]) _
-        (cap C sW q α (principalDivisorCycle C sW hk f))).1 y' := rfl
+        (cap C sW q α (principalDivisorCycle C sW hk f))).val y' := rfl
   rw [hLHS, hcapy, hres, hdiv, ← hLHS', hA]
   -- the coefficients `m_x`
-  have hm : ∀ x' : U.toScheme, (cap C (V.ι ≫ sW) fU αU (fundamentalCycle C (V.ι ≫ sW) (k + 1))).1 x'
-      = (cap C sW q α (fundamentalCycle C sW (k + 1))).1 (U.ι.base x') := by
+  have hm : ∀ x' : U.toScheme, (cap C (V.ι ≫ sW) fU αU
+      (fundamentalCycle C (V.ι ≫ sW) (k + 1))).val x'
+      = (cap C sW q α (fundamentalCycle C sW (k + 1))).val (U.ι.base x') := by
     intro x'
     rw [← hfund, ← hres]
     rfl
   have hηV : genericPoint W ∈ V :=
     ((genericPoint_spec W).mem_open_set_iff V.isOpen).mpr (by simpa using ‹Nonempty V›)
-  have hmem : ∀ x : capSupport C sW q r α k, x.1 ∈ U := fun x ↦ by
-    change q.base x.1 ∈ V
+  have hmem : ∀ x : capSupport C sW q r α k, x.val ∈ U := fun x ↦ by
+    change q.base x.val ∈ V
     rw [capSupport.base_eq x]
     exact hηV
   let e : capSupport C (V.ι ≫ sW) fU r αU k ≃ capSupport C sW q r α k :=
-    { toFun := fun x' ↦ ⟨U.ι.base x'.1, fun h ↦ x'.2 ((hm x'.1).trans h)⟩
-      invFun := fun x ↦ ⟨⟨x.1, hmem x⟩, fun h ↦ x.2 ((hm ⟨x.1, hmem x⟩).symm.trans h)⟩
+    { toFun := fun x' ↦ ⟨U.ι.base x'.val, fun h ↦ x'.property ((hm x'.val).trans h)⟩
+      invFun := fun x ↦ ⟨⟨x.val, hmem x⟩, fun h ↦ x.property ((hm ⟨x.val, hmem x⟩).symm.trans h)⟩
       left_inv := fun x' ↦ rfl
       right_inv := fun x ↦ rfl }
   rw [← finsum_comp_equiv e]
   refine finsum_congr fun x' ↦ ?_
   rw [hm]
   congr 1
-  let : IsDominant ((integralComponentAt x'.1).subschemeι ≫ fU) := x'.isDominant
-  let : IsDominant ((integralComponentAt (e x').1).subschemeι ≫ q) := (e x').isDominant
+  let : IsDominant ((integralComponentAt x'.val).subschemeι ≫ fU) := x'.isDominant
+  let : IsDominant ((integralComponentAt (e x').val).subschemeι ≫ q) := (e x').isDominant
   exact properPushforward_principalDivisorCycle_apply_of_isOpenImmersion C (q ≫ sW)
     (fU ≫ V.ι ≫ sW) U.ι (by rw [← Category.assoc, hsq, Category.assoc])
-    (integralComponentAt (e x').1) (integralComponentAt x'.1)
-    (comap_integralComponentAt_of_isOpenImmersion U.ι x'.1).symm
+    (integralComponentAt (e x').val) (integralComponentAt x'.val)
+    (comap_integralComponentAt_of_isOpenImmersion U.ι x'.val).symm
     (e x').schemeDeltaDimension_eq x'.schemeDeltaDimension_eq _ _
     (fun μ _ _ hμ ↦ by
       have hcomp : ∀ {A B : Scheme.{u}} [IsIntegral A] [IsIntegral B] (g : A ⟶ B) (g' : B ⟶ W)
@@ -504,8 +500,8 @@ theorem capPrincipalIdentity
         rw [dominantFunctionFieldMap_comp]
         rfl
       rw [hfV_def, hcomp, hcomp]
-      have hmor : μ ≫ (integralComponentAt (e x').1).subschemeι ≫ q =
-          ((integralComponentAt x'.1).subschemeι ≫ fU) ≫ V.ι :=
+      have hmor : μ ≫ (integralComponentAt (e x').val).subschemeι ≫ q =
+          ((integralComponentAt x'.val).subschemeι ≫ fU) ≫ V.ι :=
         (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ q) hμ).trans
           ((Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) hsq).trans
             (Category.assoc _ _ _).symm)))
@@ -523,22 +519,22 @@ theorem chernComponentCycle_apply_of_isCoordinateAt (C : ChowSituation.{u}) {A :
     (hj : schemeDeltaDimension C sA = ((j + 1 : ℤ) : EInt)) {M : A.Modules}
     (hM : ∀ a : A, IsTrivializedNear M a) (t : M.presheaf.stalk (genericPoint A))
     {z : A} {b : A.functionField} (hb : IsCoordinateAt M z t b) :
-    (chernComponentCycle C sA hj hM t).1 z = A.ord b z := by
+    (chernComponentCycle C sA hj hM t).val z = A.ord b z := by
   by_cases hco : Order.coheight z = 1
-  · have hgen : (Stacks.Divisors.PrimeDivisor.ofCoheightOne z hco).genericPoint = z :=
-      Stacks.Divisors.PrimeDivisor.genericPoint_ofCoheightOne z hco
+  · have hgen : (AlgebraicGeometry.PrimeDivisor.ofCoheightOne z hco).genericPoint = z :=
+      AlgebraicGeometry.PrimeDivisor.genericPoint_ofCoheightOne z hco
     have h1 := chernComponentCycle_genericPoint C sA hj hM t
-      (Stacks.Divisors.PrimeDivisor.ofCoheightOne z hco)
+      (AlgebraicGeometry.PrimeDivisor.ofCoheightOne z hco)
     have hb' :
-        IsCoordinateAt M (Stacks.Divisors.PrimeDivisor.ofCoheightOne z hco).genericPoint t b := by
+        IsCoordinateAt M (AlgebraicGeometry.PrimeDivisor.ofCoheightOne z hco).genericPoint t b := by
       rw [hgen]; exact hb
     have h2 := orderOfVanishing_eq
-      (hM (Stacks.Divisors.PrimeDivisor.ofCoheightOne z hco).genericPoint) hb'
+      (hM (AlgebraicGeometry.PrimeDivisor.ofCoheightOne z hco).genericPoint) hb'
     rw [hgen] at h1 h2
     exact h1.trans h2
   · rw [Scheme.ord_eq_zero_of_coheight_neq_one hco b]
     exact chernComponentCycle_eq_zero C sA hj hM t z
-      fun Z hZ ↦ hco (hZ ▸ Stacks.Divisors.PrimeDivisor.coheight_genericPoint Z)
+      fun Z hZ ↦ hco (hZ ▸ AlgebraicGeometry.PrimeDivisor.coheight_genericPoint Z)
 
 /-! ### The identity -/
 
@@ -547,23 +543,23 @@ section Identity
 variable (C : ChowSituation.{u}) {X W : Scheme.{u}} (sW : W ⟶ C.S) [LocallyOfFiniteType sW]
   [IsIntegral W] (q : X ⟶ W) [LocallyOfFiniteType q] (r : ℕ) (α : FamilyOfCycles q r) {k : ℤ}
   (hk : schemeDeltaDimension C sW = ((k + 1 : ℤ) : EInt)) (M : W.Modules)
-  [AlgebraicGeometry.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.2 M]
+  [AlgebraicGeometry.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.property M]
 
 /-- The pushforward to `X` of the divisor of the pullback of `t` to the closure of a point of
 `capSupport`. -/
 def capComponentDivisor (t : M.presheaf.stalk (genericPoint W)) (x : capSupport C sW q r α k) :
     CycleGroup C (q ≫ sW) ((r : ℤ) + k) :=
   letI : IsLocallyNoetherian W := LocallyOfFiniteType.isLocallyNoetherian sW
-  letI : IsLocallyNoetherian (integralComponentAt x.1).subscheme :=
-    LocallyOfFiniteType.isLocallyNoetherian ((integralComponentAt x.1).subschemeι ≫ q ≫ sW)
-  letI : IsDominant ((integralComponentAt x.1).subschemeι ≫ q) := x.isDominant
-  properPushforward C ((integralComponentAt x.1).subschemeι ≫ q ≫ sW) (q ≫ sW)
-    (integralComponentAt x.1).subschemeι rfl ((r : ℤ) + k)
-    (chernComponentCycle C ((integralComponentAt x.1).subschemeι ≫ q ≫ sW)
+  letI : IsLocallyNoetherian (integralComponentAt x.val).subscheme :=
+    LocallyOfFiniteType.isLocallyNoetherian ((integralComponentAt x.val).subschemeι ≫ q ≫ sW)
+  letI : IsDominant ((integralComponentAt x.val).subschemeι ≫ q) := x.isDominant
+  properPushforward C ((integralComponentAt x.val).subschemeι ≫ q ≫ sW) (q ≫ sW)
+    (integralComponentAt x.val).subschemeι rfl ((r : ℤ) + k)
+    (chernComponentCycle C ((integralComponentAt x.val).subschemeι ≫ q ≫ sW)
       x.schemeDeltaDimension_eq
       (fun z ↦ (isTrivializedNear_of_isInvertible M
-        (((integralComponentAt x.1).subschemeι ≫ q).base z)).pullback)
-      (genericStalkPullback ((integralComponentAt x.1).subschemeι ≫ q) M t))
+        (((integralComponentAt x.val).subschemeι ≫ q).base z)).pullback)
+      (genericStalkPullback ((integralComponentAt x.val).subschemeι ≫ q) M t))
 
 /-- **The action of a relative cycle on the divisor of a meromorphic section.** For a relative
 `r`-cycle `α` on `X/W`, `W` integral of delta-dimension `k + 1`, an invertible `𝒪_W`-module `M`
@@ -576,30 +572,31 @@ theorem cap_chernComponentCycle_apply
       IsRelativeCycle q r α)
     (t : M.presheaf.stalk (genericPoint W)) (ht : t ≠ 0) (y : X) :
     letI : IsLocallyNoetherian W := LocallyOfFiniteType.isLocallyNoetherian sW
-    (cap C sW q α (chernComponentCycle C sW hk (isTrivializedNear_of_isInvertible M) t)).1 y =
+    (cap C sW q α (chernComponentCycle C sW hk (isTrivializedNear_of_isInvertible M) t)).val y =
       ∑ᶠ x : capSupport C sW q r α k,
-        (cap C sW q α (fundamentalCycle C sW (k + 1))).1 x.1 *
-          (capComponentDivisor C sW q r α M t x).1 y := by
+        (cap C sW q α (fundamentalCycle C sW (k + 1))).val x.val *
+          (capComponentDivisor C sW q r α M t x).val y := by
   let : IsLocallyNoetherian W := LocallyOfFiniteType.isLocallyNoetherian sW
   obtain ⟨b, hb⟩ := exists_isCoordinateAt (isTrivializedNear_of_isInvertible M (q.base y)) t
   have hb0 : b ≠ 0 := hb.ne_zero ht
   have hP := capPrincipalIdentity C sW q r α hα hk hb0 y
   unfold CapPrincipalIdentity at hP
-  have hL : (cap C sW q α (chernComponentCycle C sW hk (isTrivializedNear_of_isInvertible M) t)).1 y
-      = (chernComponentCycle C sW hk (isTrivializedNear_of_isInvertible M) t).1 (q.base y) *
-        (α (q.base y)).1 (q.asFiber y) := rfl
+  have hL : (cap C sW q α
+      (chernComponentCycle C sW hk (isTrivializedNear_of_isInvertible M) t)).val y
+      = (chernComponentCycle C sW hk (isTrivializedNear_of_isInvertible M) t).val (q.base y) *
+        (α (q.base y)).val (q.asFiber y) := rfl
   rw [hL, chernComponentCycle_apply_of_isCoordinateAt C sW hk _ t hb, hP]
   refine finsum_congr fun x ↦ ?_
   congr 1
-  let : IsDominant ((integralComponentAt x.1).subschemeι ≫ q) := x.isDominant
-  have : IsLocallyNoetherian (integralComponentAt x.1).subscheme :=
-    LocallyOfFiniteType.isLocallyNoetherian ((integralComponentAt x.1).subschemeι ≫ q ≫ sW)
-  by_cases hy : y ∈ Set.range (integralComponentAt x.1).subschemeι.base
+  let : IsDominant ((integralComponentAt x.val).subschemeι ≫ q) := x.isDominant
+  have : IsLocallyNoetherian (integralComponentAt x.val).subscheme :=
+    LocallyOfFiniteType.isLocallyNoetherian ((integralComponentAt x.val).subschemeι ≫ q ≫ sW)
+  by_cases hy : y ∈ Set.range (integralComponentAt x.val).subschemeι.base
   · obtain ⟨z, rfl⟩ := hy
     simp only [capComponentPrincipal, capComponentDivisor]
     rw [properPushforward_apply_image_of_isClosedImmersion,
       properPushforward_apply_image_of_isClosedImmersion, principalDivisorCycle_apply]
-    have hcoord : IsCoordinateAt M (((integralComponentAt x.1).subschemeι ≫ q).base z) t b := hb
+    have hcoord : IsCoordinateAt M (((integralComponentAt x.val).subschemeι ≫ q).base z) t b := hb
     exact (chernComponentCycle_apply_of_isCoordinateAt C _ x.schemeDeltaDimension_eq _ _
       hcoord.pullback).symm
   · simp only [capComponentPrincipal, capComponentDivisor]

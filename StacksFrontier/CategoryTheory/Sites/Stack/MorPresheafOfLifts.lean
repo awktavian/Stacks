@@ -59,7 +59,7 @@ structure CartesianLiftSystem (x : p.Fiber U) where
   /-- The source `x_f` of the lift along `f`. -/
   obj : Over U → 𝒳
   /-- The lift `x_f ⟶ x` along `f`. -/
-  hom : ∀ f : Over U, obj f ⟶ x.1
+  hom : ∀ f : Over U, obj f ⟶ x.val
   /-- The lift is strongly cartesian over `f`. -/
   isStronglyCartesian : ∀ f : Over U, p.IsStronglyCartesian f.hom (hom f)
   /-- The transition morphism `x_{f₁} ⟶ x_{f₂}` along a morphism of `𝒮/U`. -/
@@ -80,8 +80,8 @@ abbrev homOver (y : 𝒳) (f : Over U) : Type v₂ :=
   {φ : L.obj f ⟶ y // p.IsHomLift f.hom φ}
 
 /-- The comparison `x_f ⟶ f^* x` of the given lift with the chosen one, over the identity. -/
-noncomputable def toChosen (f : Over U) : L.obj f ⟶ (pullbackFiber p x f.hom).1 :=
-  IsStronglyCartesian.map p f.hom (IsPreFibered.pullbackMap x.2 f.hom)
+noncomputable def toChosen (f : Over U) : L.obj f ⟶ (pullbackFiber p x f.hom).val :=
+  IsStronglyCartesian.map p f.hom (IsPreFibered.pullbackMap x.property f.hom)
     (Category.id_comp f.hom).symm (L.hom f)
 
 /-- The comparison of the given lift with the chosen one lies over the identity. -/
@@ -92,13 +92,13 @@ instance toChosen_isHomLift (f : Over U) : p.IsHomLift (𝟙 f.left) (L.toChosen
 following it with the chosen lift along `f` is the given lift along `f`. -/
 @[reassoc (attr := simp)]
 lemma toChosen_fac (f : Over U) :
-    L.toChosen f ≫ IsPreFibered.pullbackMap x.2 f.hom = L.hom f :=
+    L.toChosen f ≫ IsPreFibered.pullbackMap x.property f.hom = L.hom f :=
   IsStronglyCartesian.fac p f.hom _ _ _
 
 /-- The comparison `f^* x ⟶ x_f` of the chosen lift with the given one, over the identity. -/
-noncomputable def ofChosen (f : Over U) : (pullbackFiber p x f.hom).1 ⟶ L.obj f :=
+noncomputable def ofChosen (f : Over U) : (pullbackFiber p x f.hom).val ⟶ L.obj f :=
   IsStronglyCartesian.map p f.hom (L.hom f) (Category.id_comp f.hom).symm
-    (IsPreFibered.pullbackMap x.2 f.hom)
+    (IsPreFibered.pullbackMap x.property f.hom)
 
 /-- The comparison of the chosen lift with the given one lies over the identity. -/
 instance ofChosen_isHomLift (f : Over U) : p.IsHomLift (𝟙 f.left) (L.ofChosen f) := by
@@ -108,7 +108,7 @@ instance ofChosen_isHomLift (f : Over U) : p.IsHomLift (𝟙 f.left) (L.ofChosen
 following it with the given lift along `f` is the chosen lift along `f`. -/
 @[reassoc (attr := simp)]
 lemma ofChosen_fac (f : Over U) :
-    L.ofChosen f ≫ L.hom f = IsPreFibered.pullbackMap x.2 f.hom :=
+    L.ofChosen f ≫ L.hom f = IsPreFibered.pullbackMap x.property f.hom :=
   IsStronglyCartesian.fac p f.hom _ _ _
 
 /-- The two comparisons are mutually inverse: `x_f ⟶ f^* x ⟶ x_f` is the identity. -/
@@ -121,9 +121,9 @@ lemma toChosen_ofChosen (f : Over U) : L.toChosen f ≫ L.ofChosen f = 𝟙 _ :=
 /-- The two comparisons are mutually inverse: `f^* x ⟶ x_f ⟶ f^* x` is the identity. -/
 @[reassoc (attr := simp)]
 lemma ofChosen_toChosen (f : Over U) : L.ofChosen f ≫ L.toChosen f = 𝟙 _ := by
-  have : p.IsHomLift (𝟙 f.left) (𝟙 (pullbackFiber p x f.hom).1) :=
-    IsHomLift.id (pullbackFiber p x f.hom).2
-  exact IsStronglyCartesian.ext p f.hom (IsPreFibered.pullbackMap x.2 f.hom) (𝟙 f.left)
+  have : p.IsHomLift (𝟙 f.left) (𝟙 (pullbackFiber p x f.hom).val) :=
+    IsHomLift.id (pullbackFiber p x f.hom).property
+  exact IsStronglyCartesian.ext p f.hom (IsPreFibered.pullbackMap x.property f.hom) (𝟙 f.left)
     (by simp)
 
 /-- The comparisons with the chosen lifts intertwine the transition morphisms with the restriction
@@ -131,50 +131,51 @@ maps of the chosen pullbacks. -/
 @[reassoc]
 lemma toChosen_pullbackFiberMap {f₁ f₂ : Over U} (h : f₁ ⟶ f₂) :
     L.toChosen f₁ ≫ pullbackFiberMap p x h = L.trans h ≫ L.toChosen f₂ := by
-  exact IsStronglyCartesian.ext p f₂.hom (IsPreFibered.pullbackMap x.2 f₂.hom) h.left
+  exact IsStronglyCartesian.ext p f₂.hom (IsPreFibered.pullbackMap x.property f₂.hom) h.left
     (by simp [L.trans_hom])
 
 variable (y : p.Fiber U)
 
 /-- The morphism `x_f ⟶ y` over `f` of a section `m : f^* x ⟶ f^* y` of `Mor(x, y)`. -/
 noncomputable def ofSection (f : Over U)
-    (m : pullbackFiber p x f.hom ⟶ pullbackFiber p y f.hom) : L.homOver y.1 f :=
-  ⟨L.toChosen f ≫ Fiber.fiberInclusion.map m ≫ IsPreFibered.pullbackMap y.2 f.hom, by
+    (m : pullbackFiber p x f.hom ⟶ pullbackFiber p y f.hom) : L.homOver y.val f :=
+  ⟨L.toChosen f ≫ Fiber.fiberInclusion.map m ≫ IsPreFibered.pullbackMap y.property f.hom, by
     simpa using (inferInstance : p.IsHomLift (𝟙 f.left ≫ 𝟙 f.left ≫ f.hom)
-      (L.toChosen f ≫ Fiber.fiberInclusion.map m ≫ IsPreFibered.pullbackMap y.2 f.hom))⟩
+      (L.toChosen f ≫ Fiber.fiberInclusion.map m ≫ IsPreFibered.pullbackMap y.property f.hom))⟩
 
 /-- The section of `Mor(x, y)` over `f` of a morphism `x_f ⟶ y` over `f`. -/
-noncomputable def toSection (f : Over U) (φ : L.homOver y.1 f) :
+noncomputable def toSection (f : Over U) (φ : L.homOver y.val f) :
     pullbackFiber p x f.hom ⟶ pullbackFiber p y f.hom :=
-  haveI := φ.2
-  ⟨L.ofChosen f ≫ IsStronglyCartesian.map p f.hom (IsPreFibered.pullbackMap y.2 f.hom)
-      (Category.id_comp f.hom).symm φ.1, by
+  haveI := φ.property
+  ⟨L.ofChosen f ≫ IsStronglyCartesian.map p f.hom (IsPreFibered.pullbackMap y.property f.hom)
+      (Category.id_comp f.hom).symm φ.val, by
     simpa using (inferInstance : p.IsHomLift (𝟙 f.left ≫ 𝟙 f.left)
-      (L.ofChosen f ≫ IsStronglyCartesian.map p f.hom (IsPreFibered.pullbackMap y.2 f.hom)
-        (Category.id_comp f.hom).symm φ.1))⟩
+      (L.ofChosen f ≫ IsStronglyCartesian.map p f.hom (IsPreFibered.pullbackMap y.property f.hom)
+        (Category.id_comp f.hom).symm φ.val))⟩
 
 /-- **The sections of `Mor(x, y)` over `f` are the morphisms `x_f ⟶ y` over `f`.** -/
 noncomputable def morPresheafEquiv (f : Over U) :
-    (pullbackFiber p x f.hom ⟶ pullbackFiber p y f.hom) ≃ L.homOver y.1 f where
+    (pullbackFiber p x f.hom ⟶ pullbackFiber p y f.hom) ≃ L.homOver y.val f where
   toFun m := L.ofSection y f m
   invFun φ := L.toSection y f φ
   left_inv m := by
     apply Fiber.hom_ext
-    change L.ofChosen f ≫ IsStronglyCartesian.map p f.hom (IsPreFibered.pullbackMap y.2 f.hom)
+    change L.ofChosen f ≫ IsStronglyCartesian.map p f.hom (IsPreFibered.pullbackMap
+        y.property f.hom)
       (Category.id_comp f.hom).symm (L.toChosen f ≫ Fiber.fiberInclusion.map m ≫
-        IsPreFibered.pullbackMap y.2 f.hom) = Fiber.fiberInclusion.map m
+        IsPreFibered.pullbackMap y.property f.hom) = Fiber.fiberInclusion.map m
     have : p.IsHomLift (𝟙 f.left) (L.toChosen f ≫ Fiber.fiberInclusion.map m) := by
       simpa using (inferInstance : p.IsHomLift (𝟙 f.left ≫ 𝟙 f.left)
         (L.toChosen f ≫ Fiber.fiberInclusion.map m))
-    rw [← IsStronglyCartesian.map_uniq p f.hom (IsPreFibered.pullbackMap y.2 f.hom)
+    rw [← IsStronglyCartesian.map_uniq p f.hom (IsPreFibered.pullbackMap y.property f.hom)
       (Category.id_comp f.hom).symm _ (L.toChosen f ≫ Fiber.fiberInclusion.map m)
       (Category.assoc _ _ _), L.ofChosen_toChosen_assoc]
   right_inv φ := by
-    have := φ.2
+    have := φ.property
     apply Subtype.ext
     change L.toChosen f ≫ (L.ofChosen f ≫ IsStronglyCartesian.map p f.hom
-      (IsPreFibered.pullbackMap y.2 f.hom) (Category.id_comp f.hom).symm φ.1) ≫
-        IsPreFibered.pullbackMap y.2 f.hom = φ.1
+      (IsPreFibered.pullbackMap y.property f.hom) (Category.id_comp f.hom).symm φ.val) ≫
+        IsPreFibered.pullbackMap y.property f.hom = φ.val
     simp
 
 /-- **Restriction of sections of `Mor(x, y)` is precomposition with the transition morphisms**:
@@ -182,11 +183,12 @@ the morphism `x_{f₁} ⟶ y` of the restriction along `h : f₁ ⟶ f₂` of a 
 transition morphism `x_{f₁} ⟶ x_{f₂}` followed by the morphism `x_{f₂} ⟶ y` of `m`. -/
 lemma morPresheafEquiv_morRestrict {f₁ f₂ : Over U} (h : f₁ ⟶ f₂)
     (m : pullbackFiber p x f₂.hom ⟶ pullbackFiber p y f₂.hom) :
-    (L.morPresheafEquiv y f₁ (morRestrict p x y h m)).1 =
-      L.trans h ≫ (L.morPresheafEquiv y f₂ m).1 := by
+    (L.morPresheafEquiv y f₁ (morRestrict p x y h m)).val =
+      L.trans h ≫ (L.morPresheafEquiv y f₂ m).val := by
   change L.toChosen f₁ ≫ Fiber.fiberInclusion.map (morRestrict p x y h m) ≫
-      IsPreFibered.pullbackMap y.2 f₁.hom =
-    L.trans h ≫ L.toChosen f₂ ≫ Fiber.fiberInclusion.map m ≫ IsPreFibered.pullbackMap y.2 f₂.hom
+      IsPreFibered.pullbackMap y.property f₁.hom =
+    L.trans h ≫ L.toChosen f₂ ≫ Fiber.fiberInclusion.map m ≫
+      IsPreFibered.pullbackMap y.property f₂.hom
   rw [morRestrict_fac, L.toChosen_pullbackFiberMap_assoc]
 
 /-- **`Mor(x, y)` computed from a system of cartesian lifts.**  A presheaf `Q` on `𝒮/U` whose
@@ -194,9 +196,9 @@ sections over `f` are identified with the morphisms `x_f ⟶ y` lying over `f`, 
 restriction along `h : f₁ ⟶ f₂` is precomposition with the transition morphism
 `x_{f₁} ⟶ x_{f₂}`, is isomorphic to `Mor(x, y)`. -/
 noncomputable def morPresheafIso (Q : (Over U)ᵒᵖ ⥤ Type v₂)
-    (e : ∀ f : Over U, Q.obj (op f) ≃ L.homOver y.1 f)
+    (e : ∀ f : Over U, Q.obj (op f) ≃ L.homOver y.val f)
     (he : ∀ {f₁ f₂ : Over U} (h : f₁ ⟶ f₂) (q : Q.obj (op f₂)),
-      (e f₁ (Q.map h.op q)).1 = L.trans h ≫ (e f₂ q).1) :
+      (e f₁ (Q.map h.op q)).val = L.trans h ≫ (e f₂ q).val) :
     Q ≅ morPresheaf p x y :=
   NatIso.ofComponents
     (fun f => Equiv.toIso ((e f.unop).trans (L.morPresheafEquiv y f.unop).symm))
@@ -219,7 +221,7 @@ noncomputable def isomPresheafIsoMorPresheafOfGroupoid [p.IsFibered]
     p.isomPresheaf x y ≅ morPresheaf p x y :=
   NatIso.ofComponents
     (fun f => Equiv.toIso
-      { toFun := fun m => m.1
+      { toFun := fun m => m.val
         invFun := fun m => ⟨m, (hg f.unop.left).all_isIso m⟩
         left_inv := fun _ => rfl
         right_inv := fun _ => rfl })

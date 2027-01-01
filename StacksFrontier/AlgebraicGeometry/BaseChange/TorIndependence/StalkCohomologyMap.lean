@@ -190,7 +190,7 @@ theorem baseChangeCohomologyMap_comp {X X' S S' : Scheme.{u}} (f : X ⟶ S) (g :
   let Th := CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u} hR
   let τ := (@derivedBaseChangeComparison.{u, u, u, u, u, w', w', w', w'}
     R A R' A' _ _ _ _ _ _ _ _ fR gR hR iR sq Tg.functor Th.functor Tg.comparison
-    Th.comparison Tg.isLeftDerived Th.isLeftDerived).2.1
+    Th.comparison Tg.isLeftDerived Th.isLeftDerived).2.val
   let αψ := τ.app ((derivedStalkFunctor (g' x')).obj K) ≫
     (ModuleCat.restrictScalars iR).mapDerivedCategory.map
       ((derivedPullbackStalkIso g' x').inv.app K ≫ (derivedStalkFunctor x').map (φ ≫ ψ))

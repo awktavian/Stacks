@@ -58,6 +58,16 @@ modules (Stacks 03D6, `F' ↦ 𝒪_{X/S} ⊗_{f_cris^{-1}𝒪_{X'/S'}} f_cris^{-
 * [Stacks Project, Tag 03D6](https://stacks.math.columbia.edu/tag/03D6)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyBigAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyOpensAddCommGrpCat
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
@@ -85,14 +95,8 @@ def bigCommStructureSheafULift : Sheaf (topology S) CommRingCat.{u + 1} :=
 
 /-- **The big crystalline topos `(X/S)_CRIS` as a ringed topos**: the big crystalline site with
 the structure sheaf `𝒪_{X/S}`, its sections raised to the universe `u + 1` of the topos. -/
-abbrev bigCrisRingedTopos : RingedTopos.{u, u + 1, u + 1} :=
+abbrev bigCrisRingedTopos : RingedSite.{u + 1, u, u + 1} :=
   ⟨Thickening S, topology S, bigCommStructureSheafULift S⟩
-
-/-- The sheaf condition for commutative rings on the big crystalline site is preserved by
-forgetting commutativity. -/
-instance : (bigCrisRingedTopos S).J.HasSheafCompose
-    (forget₂ CommRingCat.{u + 1} RingCat.{u + 1}) :=
-  Stacks.hasSheafCompose_forget₂_commRingCat.{u + 1} _
 
 /-- The sheaf of rings underlying the structure sheaf of `bigCrisRingedTopos` is
 `...SmallSite.bigStructureSheafULift`, on the nose. -/
@@ -256,19 +260,29 @@ theorem smallChangeBaseRingedHom_fSharpInverseImageRing_comp :
   rfl
 
 /-- The structure map of `smallChangeBaseRingedHom` is invertible in inverse-image form. -/
-instance : IsIso (smallChangeBaseRingedHom f g h).fSharpInverseImage :=
+theorem isIso_smallChangeBaseRingedHom_fSharpInverseImage :
+    IsIso (smallChangeBaseRingedHom f g h).fSharpInverseImage :=
   RingedToposHom.isIso_fSharpInverseImage_ofInverseImageIso (X := crisRingedTopos S)
     (Y := bigCrisRingedTopos S') _ _
 
+attribute [local instance]
+  Crystalline.GlobalCrystallineSituation.SmallSite.isIso_smallChangeBaseRingedHom_fSharpInverseImage
+
 /-- The structure map of `smallChangeBaseRingedHom` is invertible in inverse-image form, at the
 level of sheaves of rings. -/
-instance : IsIso (smallChangeBaseRingedHom f g h).fSharpInverseImageRing :=
+theorem isIso_smallChangeBaseRingedHom_fSharpInverseImageRing :
+    IsIso (smallChangeBaseRingedHom f g h).fSharpInverseImageRing :=
   RingedToposHom.isIso_fSharpInverseImageRing_of_hasSheafCompose_forgetCommRingCat
     (X := crisRingedTopos S) (Y := bigCrisRingedTopos S') _
 
+attribute [local instance] isIso_smallChangeBaseRingedHom_fSharpInverseImageRing
+
 /-- The same, at the spelling of the four-field morphism of ringed topoi. -/
-instance : IsIso (smallChangeBaseRingedHom f g h).toModulesHom.fSharpInverseImage :=
+theorem isIso_smallChangeBaseRingedHom_fSharpInverseImage_2 :
+    IsIso (smallChangeBaseRingedHom f g h).toModulesHom.fSharpInverseImage :=
   inferInstanceAs (IsIso (smallChangeBaseRingedHom f g h).fSharpInverseImageRing)
+
+attribute [local instance] isIso_smallChangeBaseRingedHom_fSharpInverseImage_2
 
 /-- The ring maps along which the pullback of `smallChangeBaseRingedHom` restricts scalars compose
 to the identity comparison `crisToBigStructureRingMap`. -/
@@ -328,6 +342,13 @@ def pullbackModulesSmallChangeBaseIso :
         ((Category.assoc _ _ _).trans (smallChangeBaseRingedHom_inv_comp f g h)))))))
 
 end UPiece
+
+attribute [local instance]
+  Crystalline.GlobalCrystallineSituation.SmallSite.isIso_smallChangeBaseRingedHom_fSharpInverseImage
+
+attribute [local instance] isIso_smallChangeBaseRingedHom_fSharpInverseImageRing
+
+attribute [local instance] isIso_smallChangeBaseRingedHom_fSharpInverseImage_2
 
 /-- **The pullback of modules along `f_CRIS ∘ i_X` is `...SmallSite.crisModulePullback`**, read
 through the module equivalences of `CRIS(X'/S')` and `Cris(X/S)`. -/

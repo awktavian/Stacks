@@ -69,7 +69,7 @@ theorem exists_factor_nilStage_of_isReduced (hA : IsWeaklyAdmissible A)
     refine (Scheme.exists_factor_iff_ker_appTop_le _ _).2 fun ξ hξ => ?_
     replace hξ := (mem_ker_specMap_quotient_appTop_iff _ ξ).1 hξ
     obtain ⟨n, hn⟩ := (IsTopologicallyNilpotent.mem_topologicalNilradical_iff.mp hξ
-      ).exists_pow_mem_of_mem_nhds (J.2.1.mem_nhds J.1.zero_mem)
+      ).exists_pow_mem_of_mem_nhds (J.property.1.mem_nhds J.val.zero_mem)
     have := hV
     have hnil : IsNilpotent
         (((BigFppfOver.toScheme B S hS).map g ≫ stageQuotientSpecMap D J).appTop ξ) := by

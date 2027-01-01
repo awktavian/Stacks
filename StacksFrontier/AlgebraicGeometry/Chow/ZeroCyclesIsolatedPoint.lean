@@ -198,9 +198,9 @@ theorem isReduced_opens_singleton_subscheme (a : I.subscheme)
   have hfield := I.isField_stalk_subscheme_of_stalk_eq_maximalIdeal a h
   have : ∀ z : U.toScheme, _root_.IsReduced ↑(U.toScheme.presheaf.stalk z) := by
     intro z
-    have hz : z.1 = a := hU z.1 z.2
-    let : Field ↑(I.subscheme.presheaf.stalk z.1) :=
-      (show IsField ↑(I.subscheme.presheaf.stalk z.1) by rwa [hz]).toField
+    have hz : z.val = a := hU z.val z.property
+    let : Field ↑(I.subscheme.presheaf.stalk z.val) :=
+      (show IsField ↑(I.subscheme.presheaf.stalk z.val) by rwa [hz]).toField
     exact isReduced_of_injective ((U.stalkIso z).hom.hom)
       (ConcreteCategory.bijective_of_isIso (U.stalkIso z).hom).1
   exact isReduced_of_isReduced_stalk U.toScheme
@@ -244,7 +244,7 @@ theorem exists_isOpenImmersion_pieces_of_stalk_eq_maximalIdeal [IsNoetherian X] 
     I.isReduced_opens_singleton_subscheme a h' U₁ fun z hz ↦ hz
   have hrange₁ : Set.range (U₁.ι ≫ I.subschemeι).base = ({x} : Set X) := by
     rw [himg]
-    show I.subschemeι.base '' ({a} : Set I.subscheme) = _
+    change I.subschemeι.base '' ({a} : Set I.subscheme) = _
     rw [Set.image_singleton, ha]
   have := hci U₁ hclopen.1
   have := hci U₂ hclopen.2.isClosed_compl
@@ -256,8 +256,8 @@ theorem exists_isOpenImmersion_pieces_of_stalk_eq_maximalIdeal [IsNoetherian X] 
     rw [Scheme.Hom.support_ker, hrange₁]
     simp
   · rw [himg]
-    show I.subschemeι.base '' ({a}ᶜ : Set I.subscheme) = _
-    rw [← Set.range_diff_image I.subschemeι.isClosedEmbedding.injective, Set.image_singleton, ha,
+    change I.subschemeι.base '' ({a}ᶜ : Set I.subscheme) = _
+    rw [← Set.range_sdiff_image I.subschemeι.isClosedEmbedding.injective, Set.image_singleton, ha,
       IdealSheafData.range_subschemeι]
   · rw [Scheme.Opens.range_ι, Scheme.Opens.range_ι]
     exact disjoint_compl_right

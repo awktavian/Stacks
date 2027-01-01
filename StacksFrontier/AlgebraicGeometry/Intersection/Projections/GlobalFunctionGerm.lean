@@ -74,7 +74,6 @@ universe u
 
 variable {T : Scheme.{u}}
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 /-- **A global function acts on a germ through its value at the point.** The hypothesis is that
 the germ of `P` differs from the germ of a reference function `ρ` by an element of the maximal

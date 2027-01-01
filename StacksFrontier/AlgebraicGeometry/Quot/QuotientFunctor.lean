@@ -79,6 +79,9 @@ This is the source's `(Sch/B)` and is the index category of Stacks 08KB and 0CZY
 * [Stacks Project, Tag 05VV](https://stacks.math.columbia.edu/tag/05VV)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -101,7 +104,7 @@ structure QuotientSituation (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Conta
   /-- The morphism itself. -/
   f : X ⟶ Y
   /-- The module on the source. -/
-  F : Modules.{u, u} B S hS X.1 X.2
+  F : Modules.{u, u} B S hS X.obj X.property
   /-- It is quasi-coherent (Stacks 03G9). -/
   quasicoherent : F.IsQuasicoherentOnSite
 
@@ -131,13 +134,13 @@ abbrev relativeMap {T T' : SchemesOver D.Y} (h : T ⟶ T') : D.space T ⟶ D.spa
 
 /-- The module `F_T`, the pullback of `F` along the projection `X_T ⟶ X`. -/
 abbrev baseChangeModule (T : SchemesOver D.Y) :
-    Modules.{u, u} B S hS (D.space T).1 (D.space T).2 :=
+    Modules.{u, u} B S hS (D.space T).obj (D.space T).property :=
   (modulePullback B S hS (D.sourceProjection T)).obj D.F
 
 /-- The quotient `F_T / K` of `F_T` by a submodule `K`, that is, the quotient whose kernel
 is `K`. -/
 abbrev quotientModule (T : SchemesOver D.Y) (K : Subobject (D.baseChangeModule T)) :
-    Modules.{u, u} B S hS (D.space T).1 (D.space T).2 :=
+    Modules.{u, u} B S hS (D.space T).obj (D.space T).property :=
   cokernel K.arrow
 
 /-- The projection `F_T ⟶ F_T / K` of `F_T` onto its quotient by `K`. -/
@@ -146,7 +149,7 @@ abbrev quotientProjection (T : SchemesOver D.Y) (K : Subobject (D.baseChangeModu
   cokernel.π K.arrow
 
 /-- The projection onto the quotient by a submodule is an epimorphism. -/
-instance epi_quotientProjection (T : SchemesOver D.Y) (K : Subobject (D.baseChangeModule T)) :
+theorem epi_quotientProjection (T : SchemesOver D.Y) (K : Subobject (D.baseChangeModule T)) :
     Epi (D.quotientProjection T K) :=
   coequalizer.π_epi
 
@@ -177,7 +180,7 @@ have the same kernel. -/
 @[stacks 082M "the set of quotients"]
 def quotients (T : SchemesOver D.Y) : Set (Subobject (D.baseChangeModule T)) :=
   {K | (D.quotientModule T K).IsQuasicoherentOnSite ∧
-    IsFlatOver B S hS (D.space T).2 (D.projection T).hom (D.quotientModule T K)}
+    IsFlatOver B S hS (D.space T).property (D.projection T).hom (D.quotientModule T K)}
 
 /-- **Stacks 082M.**  The subset `Q^{fp}_{F/X/Y}(T)` of `Q_{F/X/Y}(T)` consisting of those
 quotients `F_T ⟶ Q` for which `Q` is of finite presentation as an `𝒪_{X_T}`-module. -/

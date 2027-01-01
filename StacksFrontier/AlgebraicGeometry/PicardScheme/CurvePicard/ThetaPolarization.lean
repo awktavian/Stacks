@@ -36,6 +36,10 @@ nonempty open of `J`, so its difference set is `J(k)`: these are the hypotheses 
 * `Stacks.PicardFunctor.thetaDivisor`: `Θ = Fit₀ R¹pr_* θ`.
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite MonoidalCategory
@@ -263,6 +267,8 @@ theorem finrank_fibreCohomology_classOnX (w : picardAt B hX hk f (powerObj B hX 
   obtain ⟨e⟩ := Stacks.PicardCurve.nonempty_rep_schemePullbackClass_iso (fromCurve B hX hk f) w
   exact finrank_fibreCohomology_eq_of_isPullback _ _ _ _ _ (isPullback_fromCurve B hX hk f) _ e t n
 
+omit [GeometricallyIrreducible (B.inclusion.map f)]
+  [(picardFunctor B hX hk f).IsRepresentable] [IsAlgClosed k] in
 /-- **The point class pulled back to `X ×_k X` is the constant family `{c₀} × X`.** -/
 theorem picardMap_curveToPoint_pointP :
     picardMap B hX hk f (curveToPoint B hX hk f) (pointP B hX hk f σ hσ) =
@@ -519,12 +525,12 @@ theorem exists_not_mem_support {Y : Scheme.{u}} [IsIntegral Y] (D : Y.IdealSheaf
   obtain ⟨V, hy₀, g, hg, hgen⟩ :=
     (Stacks.CartierAffineLocalConverse.isEffectiveCartierDivisor_iff_nonZeroDivisor D).1
       inferInstance y₀
-  have : Nonempty V.1 := ⟨⟨y₀, hy₀⟩⟩
+  have : Nonempty V.val := ⟨⟨y₀, hy₀⟩⟩
   have hg0 : g ≠ 0 := nonZeroDivisors.ne_zero hg
   have hne : Y.basicOpen g ≠ ⊥ := fun h => hg0 ((basicOpen_eq_bot_iff g).1 h)
   obtain ⟨y, hy⟩ := (TopologicalSpace.Opens.ne_bot_iff_nonempty _).1 hne
   refine ⟨y, fun hmem => ?_⟩
-  have hyV : y ∈ V.1 := Y.basicOpen_le g hy
+  have hyV : y ∈ V.val := Y.basicOpen_le g hy
   have h := (Scheme.IdealSheafData.mem_support_iff_of_mem (U := V) hyV).1 hmem
   rw [hgen, Scheme.mem_zeroLocus_iff] at h
   exact h g (Ideal.mem_span_singleton_self g) hy

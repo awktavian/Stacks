@@ -2,7 +2,7 @@ module
 
 public import StacksFrontier.AlgebraicGeometry.Simplicial.SemiRepresentableTransitionRestriction
 public import
-    StacksFrontier.AlgebraicGeometry.Simplicial.ComponentRingedTopos.ModuleSumFormulaLegCaseBSections
+  StacksFrontier.AlgebraicGeometry.Simplicial.ComponentRingedTopos.ModuleSumFormulaLegCaseBSections
 public import StacksFrontier.AlgebraicGeometry.Simplicial.ComponentRingedTopos.DerivedCocycleSystem
 public import StacksFrontier.CategoryTheory.Sites.Cocontinuous.CocontinuousCompMate
 public import StacksFrontier.CategoryTheory.Adjunction.ConjugateOfUnitComm
@@ -60,6 +60,11 @@ unaffordable, while each commutation isomorphism is checked at one functor only.
 * [Stacks Project, Tag 09WE](https://stacks.math.columbia.edu/tag/09WE)
 * [Stacks Project, Tag 0D9W](https://stacks.math.columbia.edu/tag/0D9W)
 -/
+
+attribute [local instance]
+  CategoryTheory.SimplicialSemiRepresentable.transitionSiteFunctor_isCocontinuous
+attribute [local instance]
+  CategoryTheory.SimplicialSemiRepresentable.transitionSiteFunctor_isContinuous
 
 @[expose] public noncomputable section
 
@@ -209,11 +214,14 @@ theorem transitionSiteFunctor_comp {l m n : SimplexCategory} (ψ : l ⟶ m) (φ 
   (congrArg Cat.Hom.toFunctor ((simplicialSite X.J K).underlying.map_comp φ.op ψ.op)).symm
 
 /-- A composite of relocalization functors is cocontinuous. -/
-instance transitionSiteFunctor_comp_isCocontinuous {l m n : SimplexCategory} (ψ : l ⟶ m)
+theorem transitionSiteFunctor_comp_isCocontinuous {l m n : SimplexCategory} (ψ : l ⟶ m)
     (φ : m ⟶ n) :
     (transitionSiteFunctor X K φ ⋙ transitionSiteFunctor X K ψ).IsCocontinuous
       (componentRingedTopos X K n).J (componentRingedTopos X K l).J :=
   CategoryTheory.isCocontinuous_comp _ _ _ (componentRingedTopos X K m).J
+
+attribute [local instance]
+  CategoryTheory.SimplicialSemiRepresentable.transitionSiteFunctor_comp_isCocontinuous
 
 /-- On sheaves of sets, the compositor of restrictions attached to the compositor of direct
 images of Stacks 09WE is `CategoryTheory.Functor.sheafPushforwardContinuousComp'`. -/

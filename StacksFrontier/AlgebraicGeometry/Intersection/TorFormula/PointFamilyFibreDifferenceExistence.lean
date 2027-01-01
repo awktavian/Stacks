@@ -83,9 +83,9 @@ theorem ofSection_res {X : Scheme.{u}} [IsIntegral X] {U D : X.Opens} (h : D ≤
     ((genericPoint_spec X).mem_open_set_iff D.isOpen).mpr (by simpa using hD.nonempty)
   have hηU : genericPoint X ∈ U :=
     ((genericPoint_spec X).mem_open_set_iff U.isOpen).mpr (by simpa using hU.nonempty)
-  refine (rationalFunctionsEquivFunctionField X).1.injective ?_
-  rw [(rationalFunctionsEquivFunctionField X).2 ⟨D, hD⟩ _ hηD,
-    (rationalFunctionsEquivFunctionField X).2 ⟨U, hU⟩ s hηU]
+  refine (rationalFunctionsEquivFunctionField X).val.injective ?_
+  rw [(rationalFunctionsEquivFunctionField X).property ⟨D, hD⟩ _ hηD,
+    (rationalFunctionsEquivFunctionField X).property ⟨U, hU⟩ s hηU]
   exact X.presheaf.germ_res_apply (homOfLE h) (genericPoint X) hηD s
 
 /-- A global function on the base, read on a smaller open, is the restriction of the one read on
@@ -151,16 +151,16 @@ theorem principalDivisorPushforward_eq_zero_of_baseSectionOn_mul (C : ChowSituat
     intro c
     exact V.subscheme.presheaf.germ_res_apply (homOfLE (le_top : U ≤ ⊤))
       (genericPoint V.subscheme) hηU _
-  have hgg : (rationalFunctionsEquivFunctionField V.subscheme).1
+  have hgg : (rationalFunctionsEquivFunctionField V.subscheme).val
       (gg : rationalFunctions V.subscheme) =
       V.subscheme.germToFunctionField U (s : Γ(V.subscheme, U)) := by
     rw [← hs]
-    exact (rationalFunctionsEquivFunctionField V.subscheme).2 ⟨U, hU⟩
+    exact (rationalFunctionsEquivFunctionField V.subscheme).property ⟨U, hU⟩
       (s : Γ(V.subscheme, U)) hηU
-  have hane : (rationalFunctionsEquivFunctionField V.subscheme).1
+  have hane : (rationalFunctionsEquivFunctionField V.subscheme).val
       (gg : rationalFunctions V.subscheme) ≠ 0 :=
     rationalFunctionsEquivFunctionField_ne_zero V.subscheme gg
-  have hmul : (rationalFunctionsEquivFunctionField V.subscheme).1
+  have hmul : (rationalFunctionsEquivFunctionField V.subscheme).val
         (gg : rationalFunctions V.subscheme) *
       V.subscheme.germToFunctionField ⊤ ((V.subschemeι ≫ f).appTop t') =
       V.subscheme.germToFunctionField ⊤ ((V.subschemeι ≫ f).appTop t) := by
@@ -190,14 +190,14 @@ theorem exists_pointGraphFamilyMember_or_eq_zero (C : ChowSituation.{u}) {X : Sc
       ∃ W : (projectiveLineProduct f).IdealSheafData,
         IsIntegral W.subscheme ∧
         (∀ ξ : genericPoints W.subscheme,
-          relativeDimension C.dimensionFunction (familyBase f W) ξ.1 = k + 1) ∧
+          relativeDimension C.dimensionFunction (familyBase f W) ξ.val = k + 1) ∧
         ¬ Set.range W.subschemeι ⊆ Set.range (pointSection f t) ∧
         ¬ Set.range W.subschemeι ⊆ Set.range (pointSection f t') ∧
         ((W.support : Set (projectiveLineProduct f)) ⊆
           pullback.fst f (relativeProjectiveLine C.S ↘ C.S) ⁻¹' (V.support : Set X)) ∧
         (∀ x : X, principalDivisorPushforward C f V hV gg x =
-          (cycleAssociatedToClosedSubscheme C f (pointFiber f t W).subschemeι k).1 x -
-            (cycleAssociatedToClosedSubscheme C f (pointFiber f t' W).subschemeι k).1 x) := by
+          (cycleAssociatedToClosedSubscheme C f (pointFiber f t W).subschemeι k).val x -
+            (cycleAssociatedToClosedSubscheme C f (pointFiber f t' W).subschemeι k).val x) := by
   have hVint : IsIntegral V.subscheme := hV
   have : IsLocallyNoetherian V.subscheme :=
     LocallyOfFiniteType.isLocallyNoetherian (V.subschemeι ≫ f)
@@ -216,8 +216,8 @@ theorem exists_pointGraphFamilyMember_or_eq_zero (C : ChowSituation.{u}) {X : Sc
     have hs1 : (s : Γ(V.subscheme, U)) = 1 := (sub_eq_zero.mp h1).symm
     have hgg : gg = 1 := by
       refine Units.ext ?_
-      refine (rationalFunctionsEquivFunctionField V.subscheme).1.injective ?_
-      rw [← hs, hs1, (rationalFunctionsEquivFunctionField V.subscheme).2 ⟨U, hU⟩ 1 hηU,
+      refine (rationalFunctionsEquivFunctionField V.subscheme).val.injective ?_
+      rw [← hs, hs1, (rationalFunctionsEquivFunctionField V.subscheme).property ⟨U, hU⟩ 1 hηU,
         map_one, Units.val_one, map_one]
     intro x
     rw [hgg, principalDivisorPushforward_one]
@@ -307,7 +307,7 @@ theorem exists_pointGraphFamilyMember_or_eq_zero (C : ChowSituation.{u}) {X : Sc
 type. -/
 theorem finsum_subtype_eq_finsum_of_support_subset {ι : Type*} {M : Type*} [AddCommMonoid M]
     (F : ι → M) (S : Set ι) (h : ∀ i ∈ Function.support F, i ∈ S) :
-    ∑ᶠ i : ↥S, F i.1 = ∑ᶠ i : ι, F i := by
+    ∑ᶠ i : ↥S, F i.val = ∑ᶠ i : ι, F i := by
   rw [finsum_set_coe_eq_finsum_mem,
     finsum_mem_inter_support_eq' F S Set.univ (fun i hi ↦ by simp [h i hi]), finsum_mem_univ]
 
@@ -319,8 +319,8 @@ def pointFamilyFibreDifferenceCoefficient (C : ChowSituation.{u}) {X : Scheme.{u
     (f : X ⟶ C.S) [LocallyOfFiniteType f] (k : ℤ) (t t' : Γ(C.S, ⊤))
     {J : Type u} (W : J → (projectiveLineProduct f).IdealSheafData) (x : X) : ℤ :=
   ∑ᶠ j : J,
-    ((cycleAssociatedToClosedSubscheme C f (pointFiber f t (W j)).subschemeι k).1 x -
-      (cycleAssociatedToClosedSubscheme C f (pointFiber f t' (W j)).subschemeι k).1 x)
+    ((cycleAssociatedToClosedSubscheme C f (pointFiber f t (W j)).subschemeι k).val x -
+      (cycleAssociatedToClosedSubscheme C f (pointFiber f t' (W j)).subschemeι k).val x)
 
 /-- **Tag 02S4 part (4) at an arbitrary pair of points of the affine chart.** A `k`-cycle
 rationally equivalent to zero is the total fibre difference, at the pair `(t, t')`, of a locally
@@ -339,18 +339,18 @@ theorem exists_pointFamilyFibreDifferences (C : ChowSituation.{u}) {X : Scheme.{
     ∃ (J : Type u) (W : J → (projectiveLineProduct f).IdealSheafData)
       (_ : ∀ j, IsIntegral (W j).subscheme)
       (_ : ∀ j, ∀ ξ : genericPoints (W j).subscheme,
-        relativeDimension C.dimensionFunction (familyBase f (W j)) ξ.1 = k + 1),
+        relativeDimension C.dimensionFunction (familyBase f (W j)) ξ.val = k + 1),
       (∀ j, ¬ Set.range (W j).subschemeι ⊆ Set.range (pointSection f t)) ∧
       (∀ j, ¬ Set.range (W j).subschemeι ⊆ Set.range (pointSection f t')) ∧
       LocallyFinite (fun j ↦ ((W j).support : Set (projectiveLineProduct f))) ∧
-      (∀ x : X, α.1 x = pointFamilyFibreDifferenceCoefficient C f k t t' W x) := by
+      (∀ x : X, α.val x = pointFamilyFibreDifferenceCoefficient C f k t t' W x) := by
   classical
   obtain ⟨J, V, hV, hdim, hLocal, g, hg⟩ := hα
   have hstep := fun j ↦
     exists_pointGraphFamilyMember_or_eq_zero C f k (V j) (hV j) (hdim j) (g j) t t' hne hbase
   choose W hWint hWdim hWT hWT' hWsupp hWcoeff using fun j :
     ↥{j : J | ¬ ∀ x : X, principalDivisorPushforward C f (V j) (hV j) (g j) x = 0} ↦
-      (hstep j.1).resolve_left j.2
+      (hstep j.val).resolve_left j.property
   refine ⟨↥{j : J | ¬ ∀ x : X, principalDivisorPushforward C f (V j) (hV j) (g j) x = 0},
     W, hWint, hWdim, hWT, hWT', ?_, fun x ↦ ?_⟩
   · exact LocallyFinite.subset
@@ -359,9 +359,9 @@ theorem exists_pointFamilyFibreDifferences (C : ChowSituation.{u}) {X : Scheme.{
           Subtype.val_injective) hWsupp
   · have hWc : ∀ j :
         ↥{j : J | ¬ ∀ x : X, principalDivisorPushforward C f (V j) (hV j) (g j) x = 0},
-        (cycleAssociatedToClosedSubscheme C f (pointFiber f t (W j)).subschemeι k).1 x -
-            (cycleAssociatedToClosedSubscheme C f (pointFiber f t' (W j)).subschemeι k).1 x =
-          principalDivisorPushforward C f (V j.1) (hV j.1) (g j.1) x :=
+        (cycleAssociatedToClosedSubscheme C f (pointFiber f t (W j)).subschemeι k).val x -
+            (cycleAssociatedToClosedSubscheme C f (pointFiber f t' (W j)).subschemeι k).val x =
+          principalDivisorPushforward C f (V j.val) (hV j.val) (g j.val) x :=
       fun j ↦ (hWcoeff j x).symm
     have hmem : ∀ j ∈ Function.support
         (fun j : J ↦ principalDivisorPushforward C f (V j) (hV j) (g j) x),
@@ -413,7 +413,7 @@ def pointFibreDifferences (C : ChowSituation.{u}) {X : Scheme.{u}} (p : X ⟶ C.
   {γ | ∃ W : (projectiveLineProduct p).IdealSheafData,
     IsIntegral W.subscheme ∧
     (∀ ξ : genericPoints W.subscheme,
-      relativeDimension C.dimensionFunction (familyBase p W) ξ.1 = k + 1) ∧
+      relativeDimension C.dimensionFunction (familyBase p W) ξ.val = k + 1) ∧
     (¬ Set.range W.subschemeι ⊆ Set.range (pointSection p t)) ∧
     (¬ Set.range W.subschemeι ⊆ Set.range (pointSection p t')) ∧
     γ = cycleAssociatedToClosedSubscheme C p (pointFiber p t W).subschemeι k -
@@ -424,7 +424,7 @@ theorem sub_cycleAssociatedToPointFibres_mem_closure (C : ChowSituation.{u}) {X 
     (p : X ⟶ C.S) [LocallyOfFiniteType p] (k : ℤ) (t t' : Γ(C.S, ⊤))
     (W : (projectiveLineProduct p).IdealSheafData) (hW : IsIntegral W.subscheme)
     (hDim : ∀ ξ : genericPoints W.subscheme,
-      relativeDimension C.dimensionFunction (familyBase p W) ξ.1 = k + 1)
+      relativeDimension C.dimensionFunction (familyBase p W) ξ.val = k + 1)
     (hT : ¬ Set.range W.subschemeι ⊆ Set.range (pointSection p t))
     (hT' : ¬ Set.range W.subschemeι ⊆ Set.range (pointSection p t')) :
     cycleAssociatedToClosedSubscheme C p (pointFiber p t W).subschemeι k -
@@ -470,9 +470,9 @@ theorem rationalEquivalences_eq_closure_pointFibreDifferences (Kf : Type u) [Fie
       refine Subtype.ext (Function.locallyFinsuppWithin.ext fun x ↦ ?_)
       have hrhs : ((∑ j, γ j : CycleGroup C p k) : AlgebraicCycle X ℤ) x =
           ∑ j, ((cycleAssociatedToClosedSubscheme C p
-              (pointFiber p t (W j)).subschemeι k).1 x -
+              (pointFiber p t (W j)).subschemeι k).val x -
             (cycleAssociatedToClosedSubscheme C p
-              (pointFiber p t' (W j)).subschemeι k).1 x) := by
+              (pointFiber p t' (W j)).subschemeι k).val x) := by
         simp [hγdef]
       rw [hrhs, hCoeff x, pointFamilyFibreDifferenceCoefficient,
         finsum_eq_sum_of_support_subset _ (s := Finset.univ) (by intro j _; simp)]

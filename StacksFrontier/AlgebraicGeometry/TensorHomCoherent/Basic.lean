@@ -134,10 +134,12 @@ theorem stacksIsCoherent_sheafInternalHom_of_isCoherent {Y : Type u} [Topologica
 This is `isCoherent_sheafInternalHom_of_isCoherent` at the site of opens of `X` with its
 structure sheaf; the Noetherian condition is the source's and is not used. -/
 @[stacks 01Y2 "sheaf-hom, as the source states it: locally Noetherian scheme"]
-instance isCoherent_sheafHom (X : Scheme.{u}) [IsLocallyNoetherian X] (F G : X.Modules)
+theorem isCoherent_sheafHom (X : Scheme.{u}) [IsLocallyNoetherian X] (F G : X.Modules)
     [hF : _root_.SheafOfModules.IsCoherent F] [hG : _root_.SheafOfModules.IsCoherent G] :
     _root_.SheafOfModules.IsCoherent (sheafInternalHom (spaceRingedSite X.sheaf) F G) :=
   @isCoherent_sheafInternalHom_of_isCoherent _ _ X.sheaf F G hF hG
+
+attribute [local instance] Stacks.AlgebraicGeometry.TensorHomCoherent.isCoherent_sheafHom
 
 /-- **[Stacks, Tag 01Y2], the tensor-product clause.** Let `X` be a locally Noetherian scheme and
 let `ℱ`, `𝒢` be coherent `𝒪_X`-modules. Then `ℱ ⊗_{𝒪_X} 𝒢` is coherent.

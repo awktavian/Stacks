@@ -40,14 +40,21 @@ above and compact (half of Stacks 09MB), and for `i` small by the t-structure, `
 * [Stacks Project, Tag 09MC](https://stacks.math.columbia.edu/tag/09MC)
 -/
 
+attribute [local instance] AlgebraicGeometry.RingedSite.tensorWEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.isClosedUnderIsomorphisms_qcohDerived
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleModelModulesEquivalence_functor_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+attribute [local instance] Stacks.Sites.FibredCategory.hasSheafify_addCommGrpCat
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
 
@@ -61,30 +68,32 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- The equi-universe model of the small étale ringed site of `X`. -/
 abbrev modelSite (X : AlgebraicSpaces B S hS) : RingedSite.{u, u, u} :=
-  smallEtaleModelRingedSite B S hS X.1 X.2
-
-/-- The inverse of the equivalence of module categories with the model is additive. -/
-instance (X : AlgebraicSpaces B S hS) :
-    (smallEtaleModelModulesEquivalence B S hS X).inverse.Additive :=
-  Functor.additive_of_preserves_binary_products _
+  smallEtaleModelRingedSite B S hS X.obj X.property
 
 /-- The equivalence `D(𝒪_X) ≌ D(𝒪_Y)` with the model, with its source written as the derived
 category of `𝒪_X`-modules in which `D_QCoh(𝒪_X)` is stated. -/
 def modelEquivalence (X : AlgebraicSpaces B S hS) :
-    DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ≌
+    DerivedCategory (Modules.{u, u} B S hS X.obj X.property) ≌
       DerivedCategory
         (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf (modelSite X).O)) :=
   smallEtaleModelDerivedEquivalence B S hS X
 
 /-- The inverse of `modelEquivalence X` commutes with the shifts. -/
-instance (X : AlgebraicSpaces B S hS) : (modelEquivalence X).inverse.CommShift ℤ :=
+@[instance_reducible]
+def commShift_modelEquivalence
+    (X : AlgebraicSpaces B S hS) : (modelEquivalence X).inverse.CommShift ℤ :=
   (inferInstance :
     (smallEtaleModelModulesEquivalence B S hS X).inverse.mapDerivedCategory.CommShift ℤ)
 
+attribute [local instance] AlgebraicGeometry.Space.commShift_modelEquivalence
+
 /-- The inverse of `modelEquivalence X` is a triangulated functor. -/
-instance (X : AlgebraicSpaces B S hS) : (modelEquivalence X).inverse.IsTriangulated :=
+theorem isTriangulated_modelEquivalence
+    (X : AlgebraicSpaces B S hS) : (modelEquivalence X).inverse.IsTriangulated :=
   (inferInstance :
     (smallEtaleModelModulesEquivalence B S hS X).inverse.mapDerivedCategory.IsTriangulated)
+
+attribute [local instance] AlgebraicGeometry.Space.isTriangulated_modelEquivalence
 
 /-- The image of `D_QCoh(𝒪_X)` in `D(𝒪_Y)`: the objects whose image in `D(𝒪_X)` has
 quasi-coherent cohomology sheaves. -/
@@ -98,15 +107,20 @@ section
 variable (X : AlgebraicSpaces B S hS)
 
 /-- The image of `D_QCoh(𝒪_X)` in `D(𝒪_Y)` is a triangulated subcategory. -/
-instance : (modelQcohDerived X).IsTriangulated := by
+theorem isTriangulated_modelQcohDerived : (modelQcohDerived X).IsTriangulated := by
   have : (QcohDerived B S hS X).IsTriangulated :=
-    isTriangulated_quasicoherentDerivedCategory B S hS X.1 X.2
+    isTriangulated_quasicoherentDerivedCategory B S hS X.obj X.property
   exact inferInstanceAs
     (((QcohDerived B S hS X).inverseImage (modelEquivalence X).inverse).IsTriangulated)
 
+attribute [local instance] AlgebraicGeometry.Space.isTriangulated_modelQcohDerived
+
 /-- The image of `D_QCoh(𝒪_X)` in `D(𝒪_Y)` is closed under isomorphisms. -/
-instance : (modelQcohDerived X).IsClosedUnderIsomorphisms :=
+theorem isClosedUnderIsomorphisms_modelQcohDerived :
+    (modelQcohDerived X).IsClosedUnderIsomorphisms :=
   ⟨fun e h => (QcohDerived B S hS X).prop_of_iso ((modelEquivalence X).inverse.mapIso e) h⟩
+
+attribute [local instance] AlgebraicGeometry.Space.isClosedUnderIsomorphisms_modelQcohDerived
 
 /-- `D_QCoh(𝒪_X)`, read in the model, is closed under direct sums. -/
 theorem modelQcohDerived_prop_of_isColimit {ι : Type u}
@@ -120,9 +134,10 @@ theorem modelQcohDerived_prop_of_isColimit {ι : Type u}
 
 /-- `D_QCoh(𝒪_X)` is equivalent to its image in `D(𝒪_Y)`. -/
 def quasicoherentDerivedCategoryEquivModel :
-    QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2 ≌ (modelQcohDerived X).FullSubcategory := by
+    QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property ≌ (modelQcohDerived
+        X).FullSubcategory := by
   let e := modelEquivalence X
-  have hF : ∀ M : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2,
+  have hF : ∀ M : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property,
       modelQcohDerived X (((QcohDerived B S hS X).ι ⋙ e.functor).obj M) :=
     fun M => (QcohDerived B S hS X).prop_of_iso (e.unitIso.app M.obj) M.property
   haveI : ((QcohDerived B S hS X).ι ⋙ e.functor).Faithful := inferInstance
@@ -148,13 +163,13 @@ def modelLiftComplexIso (K : CochainComplex (RingedSite.ModO.{u, u, u, u} (model
 /-- **A K-injective perfect generator on the model.** There is a complex `K` on the
 equi-universe model whose lift is K-injective and which represents the image of a perfect object
 `P` generating `D_QCoh(𝒪_X)` (Stacks 09IY). -/
-theorem exists_kInjective_perfect_generator (hqc : IsQuasiCompactSpace B S hS X.1)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1) :
+theorem exists_kInjective_perfect_generator (hqc : IsQuasiCompactSpace B S hS X.obj)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.obj) :
     ∃ K : CochainComplex (RingedSite.ModO.{u, u, u, u} (modelSite X)) ℤ,
       (RingedSite.liftComplex.{u, u, u, u, u} (modelSite X) K).IsKInjective ∧
-      ∃ P : DerivedCategory (Modules.{u, u} B S hS X.1 X.2),
-        (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect P ∧
-        (∀ E : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2,
+      ∃ P : DerivedCategory (Modules.{u, u} B S hS X.obj X.property),
+        (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect P ∧
+        (∀ E : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property,
           IsZero E.obj ↔ ∀ n : ℤ, Subsingleton (P⟦n⟧ ⟶ E.obj)) ∧
         Nonempty ((modelEquivalence X).inverse.obj
           (DerivedCategory.Q.obj
@@ -181,10 +196,10 @@ theorem exists_kInjective_perfect_generator (hqc : IsQuasiCompactSpace B S hS X.
 /-- **Morphisms from a perfect object to its far shifts vanish**: for a perfect object `P` of
 `D_QCoh(𝒪_X)`, `Hom(P, P[i]) = 0` for `i ≪ 0` and for `i ≫ 0` (the latter is half of
 Stacks 09MB). -/
-theorem exists_hom_shift_eq_zero_of_isPerfect (hqc : IsQuasiCompactSpace B S hS X.1)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1)
-    (P : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (hP : (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect P) :
+theorem exists_hom_shift_eq_zero_of_isPerfect (hqc : IsQuasiCompactSpace B S hS X.obj)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.obj)
+    (P : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (hP : (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect P) :
     ∃ lo hi : ℤ, ∀ i : ℤ, (i < lo ∨ hi < i) → ∀ f : P ⟶ P⟦i⟧, f = 0 := by
   have hPq : QcohDerived B S hS X P := qcohDerived_of_isPerfect_derivedCategoryB X P hP
   obtain ⟨a, b, ha, hb⟩ := exists_isGE_isLE_of_isPerfect hqc P hP
@@ -212,11 +227,11 @@ private def shiftObjIsoOfCommShift {C D : Type*} [Category C] [Category D] [HasS
 variable {X} in
 /-- The image in the model of a perfect object, and its shifts, are compact relative to the image
 of `D_QCoh(𝒪_X)` (Stacks 09M8). -/
-theorem isRelativelyCompactShifts_model (hqc : IsQuasiCompactSpace B S hS X.1)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1)
+theorem isRelativelyCompactShifts_model (hqc : IsQuasiCompactSpace B S hS X.obj)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.obj)
     (K : CochainComplex (RingedSite.ModO.{u, u, u, u} (modelSite X)) ℤ)
-    (P : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (hP : (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect P)
+    (P : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (hP : (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect P)
     (eP : (modelEquivalence X).inverse.obj
       (DerivedCategory.Q.obj (RingedSite.liftComplex.{u, u, u, u, u} (modelSite X) K)) ≅ P) :
     RingedSite.IsRelativelyCompactShifts.{u, u, u, u, u} (modelSite X) K (modelQcohDerived X) := by
@@ -225,7 +240,7 @@ theorem isRelativelyCompactShifts_model (hqc : IsQuasiCompactSpace B S hS X.1)
   obtain ⟨A₀, n, e', hA₀⟩ := hA'
   rw [ObjectProperty.singleton_iff] at hA₀
   subst hA₀
-  have hperf : (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect (e.inverse.obj A') := by
+  have hperf : (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect (e.inverse.obj A') := by
     obtain ⟨E, hE, ⟨i⟩⟩ := RingedSite.isPerfect_shift_general _ hP n
     exact ⟨E, hE, ⟨i ≪≫ (e.inverse.mapIso e' ≪≫ shiftObjIsoOfCommShift e.inverse eP n).symm⟩⟩
   have hc := isQcohCompact_of_isPerfect X hqc hqs (e.inverse.obj A') hperf
@@ -238,8 +253,8 @@ variable {X} in
 `D_QCoh(𝒪_X)`. -/
 theorem isZero_of_modelQcohDerived
     (K : CochainComplex (RingedSite.ModO.{u, u, u, u} (modelSite X)) ℤ)
-    (P : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (hgen : ∀ E : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2,
+    (P : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (hgen : ∀ E : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property,
       IsZero E.obj ↔ ∀ n : ℤ, Subsingleton (P⟦n⟧ ⟶ E.obj))
     (eP : (modelEquivalence X).inverse.obj
       (DerivedCategory.Q.obj (RingedSite.liftComplex.{u, u, u, u, u} (modelSite X) K)) ≅ P)
@@ -262,11 +277,11 @@ theorem isZero_of_modelQcohDerived
 /-- **Stacks 09MC.** *Let `X` be a quasi-compact and quasi-separated algebraic space over `S`.
 Then there exists a differential graded algebra `(E, d)` with only a finite number of nonzero
 cohomology groups `H^i(E)` such that `D_QCoh(𝒪_X)` is equivalent to `D(E, d)`.* -/
-@[stacks 09MC]
-theorem exists_differentialGradedAlgebra_equivalence (hqc : IsQuasiCompactSpace B S hS X.1)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1) :
+@[stacks 09MC, stacks 09M9 "Theorem 09MC of the section"]
+theorem exists_differentialGradedAlgebra_equivalence (hqc : IsQuasiCompactSpace B S hS X.obj)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.obj) :
     ∃ E : DifferentialGradedAlgebra.{0, u} ℤ, {i : ℤ | Nontrivial (E.Cohomology i)}.Finite ∧
-      Nonempty (QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2 ≌
+      Nonempty (QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property ≌
         DifferentialGradedModule.derivedCategory.{0, u, u} E) := by
   obtain ⟨K, hKinj, P, hP, hgen, ⟨eP⟩⟩ := exists_kInjective_perfect_generator X hqc hqs
   have hK : modelQcohDerived X

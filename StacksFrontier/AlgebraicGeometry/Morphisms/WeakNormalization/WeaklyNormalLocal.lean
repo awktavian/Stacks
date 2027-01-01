@@ -91,7 +91,7 @@ private lemma isReduced_of_isOpenCover_sections {X : Scheme.{u}} {ι : Type*}
     (U : ι → X.Opens) (htop : (⨆ i, U i) = ⊤) (haff : ∀ i, IsAffineOpen (U i))
     (hred : ∀ i, _root_.IsReduced Γ(X, U i)) : IsReduced X := by
   have hi : ∀ i, IsReduced ((X.openCoverOfIsOpenCover U htop).X i) := fun i => by
-    show IsReduced (U i).toScheme
+    change IsReduced (U i).toScheme
     have := hred i
     have : IsReduced (Spec Γ(X, U i)) := inferInstance
     exact isReduced_of_isOpenImmersion (haff i).isoSpec.hom
@@ -151,7 +151,7 @@ private lemma isIso_affineWeakNormalizationToBase_iff
       Function.Bijective (algebraMap Γ(X, U)
         (relativeWeakNormalization Γ(X, U) Γ(Y, f ⁻¹ᵁ U))) := by
   let := (f.app U).hom.toAlgebra
-  show IsIso (Spec.map (CommRingCat.ofHom (algebraMap Γ(X, U)
+  change IsIso (Spec.map (CommRingCat.ofHom (algebraMap Γ(X, U)
       (relativeWeakNormalization Γ(X, U) Γ(Y, f ⁻¹ᵁ U)))) ≫ hU.isoSpec.inv) ↔ _
   rw [isIso_comp_right_iff]
   exact isIso_specMap_ofHom_iff _
@@ -272,32 +272,32 @@ theorem isIso_weakNormalization_restrict_iff {X : Scheme.{u}} [IsReduced X]
 theorem isReduced_of_isWeaklyNormal {X : Scheme.{u}}
     (hX : ∀ V : X.Opens, IsCompact (V : Set X) → (irreducibleComponents V).Finite)
     (hWN : Scheme.IsWeaklyNormal X hX) : IsReduced X :=
-  isReduced_of_isOpenCover_sections (fun U : X.affineOpens => U.1)
-    (iSup_affineOpens_eq_top X) (fun U => U.2) fun U =>
-      isReduced_sections_of_isIso_weakNormalization_restrict hX U.2
-        (IsZariskiLocalAtTarget.restrict (P := MorphismProperty.isomorphisms Scheme) hWN U.1)
+  isReduced_of_isOpenCover_sections (fun U : X.affineOpens => U.val)
+    (iSup_affineOpens_eq_top X) (fun U => U.property) fun U =>
+      isReduced_sections_of_isIso_weakNormalization_restrict hX U.property
+        (IsZariskiLocalAtTarget.restrict (P := MorphismProperty.isomorphisms Scheme) hWN U.val)
 
 /-- The ring of sections of a weakly normal scheme over an affine open is weakly normal. -/
 private lemma isWeaklyNormalRing_of_isWeaklyNormal {X : Scheme.{u}}
     (hX : ∀ V : X.Opens, IsCompact (V : Set X) → (irreducibleComponents V).Finite)
     (hWN : Scheme.IsWeaklyNormal X hX) (U : X.affineOpens) :
-    IsWeaklyNormalRing Γ(X, U.1) := by
+    IsWeaklyNormalRing Γ(X, U.val) := by
   have : IsReduced X := isReduced_of_isWeaklyNormal hX hWN
-  exact (isIso_weakNormalization_restrict_iff hX U.2).mp
-    (IsZariskiLocalAtTarget.restrict (P := MorphismProperty.isomorphisms Scheme) hWN U.1)
+  exact (isIso_weakNormalization_restrict_iff hX U.property).mp
+    (IsZariskiLocalAtTarget.restrict (P := MorphismProperty.isomorphisms Scheme) hWN U.val)
 
 /-- A scheme covered by affine opens with weakly normal rings of sections is weakly normal. -/
 private lemma isWeaklyNormal_of_affine_cover {X : Scheme.{u}}
     (hX : ∀ V : X.Opens, IsCompact (V : Set X) → (irreducibleComponents V).Finite)
-    {ι : Type*} (U : ι → X.affineOpens) (htop : (⨆ i, (U i).1) = ⊤)
-    (hring : ∀ i, IsWeaklyNormalRing Γ(X, (U i).1)) : Scheme.IsWeaklyNormal X hX := by
+    {ι : Type*} (U : ι → X.affineOpens) (htop : (⨆ i, (U i).val) = ⊤)
+    (hring : ∀ i, IsWeaklyNormalRing Γ(X, (U i).val)) : Scheme.IsWeaklyNormal X hX := by
   have : IsReduced X :=
-    isReduced_of_isOpenCover_sections (fun i => (U i).1) htop (fun i => (U i).2)
+    isReduced_of_isOpenCover_sections (fun i => (U i).val) htop (fun i => (U i).property)
       fun i => seminormalRing_isReduced (hring i).1
-  show MorphismProperty.isomorphisms Scheme (Scheme.weakNormalization X hX)
+  change MorphismProperty.isomorphisms Scheme (Scheme.weakNormalization X hX)
   rw [IsZariskiLocalAtTarget.iff_of_iSup_eq_top
-    (P := MorphismProperty.isomorphisms Scheme) (fun i => (U i).1) htop]
-  exact fun i => (isIso_weakNormalization_restrict_iff hX (U i).2).mpr (hring i)
+    (P := MorphismProperty.isomorphisms Scheme) (fun i => (U i).val) htop]
+  exact fun i => (isIso_weakNormalization_restrict_iff hX (U i).property).mpr (hring i)
 
 /-- **Stacks Project, Tag 0H3U.** Every open subscheme of a weakly normal scheme is weakly
 normal. -/
@@ -312,7 +312,7 @@ theorem isWeaklyNormal_open {X : Scheme.{u}}
   refine isWeaklyNormal_of_affine_cover _ (fun V : U.toScheme.affineOpens => V)
     (iSup_affineOpens_eq_top U.toScheme) fun V => ?_
   exact isWeaklyNormalRing_of_isWeaklyNormal hX hWN
-    ⟨U.ι ''ᵁ V.1, V.2.image_of_isOpenImmersion U.ι⟩
+    ⟨U.ι ''ᵁ V.val, V.property.image_of_isOpenImmersion U.ι⟩
 
 /-- **Stacks Project, Tag 0H3U.** For a scheme whose quasi-compact opens have finitely many
 irreducible components, weak normality is equivalent to the two ring conditions of Tag 0H3T on
@@ -323,9 +323,9 @@ theorem isWeaklyNormal_tfae (X : Scheme.{u})
     (hX : ∀ U : X.Opens, IsCompact (U : Set X) → (irreducibleComponents U).Finite) :
     List.TFAE [
       Scheme.IsWeaklyNormal X hX,
-      ∀ U : X.affineOpens, IsWeaklyNormalRing Γ(X, U.1),
+      ∀ U : X.affineOpens, IsWeaklyNormalRing Γ(X, U.val),
       ∃ (I : Type u) (U : I → X.affineOpens),
-        (⨆ i, (U i).1) = ⊤ ∧ ∀ i, IsWeaklyNormalRing Γ(X, (U i).1),
+        (⨆ i, (U i).val) = ⊤ ∧ ∀ i, IsWeaklyNormalRing Γ(X, (U i).val),
       ∃ (I : Type u) (U : I → X.Opens),
         (⨆ i, U i) = ⊤ ∧
           ∀ i, ∃ hUi : ∀ V : (U i).toScheme.Opens,
@@ -338,13 +338,13 @@ theorem isWeaklyNormal_tfae (X : Scheme.{u})
     rintro ⟨I, U, htop, hring⟩
     exact isWeaklyNormal_of_affine_cover hX U htop hring
   tfae_have 1 → 4 := fun hWN =>
-    ⟨X.affineOpens, fun U => U.1, iSup_affineOpens_eq_top X,
-      fun U => isWeaklyNormal_open hX hWN U.1⟩
+    ⟨X.affineOpens, fun U => U.val, iSup_affineOpens_eq_top X,
+      fun U => isWeaklyNormal_open hX hWN U.val⟩
   tfae_have 4 → 1 := by
     rintro ⟨I, U, htop, hWN⟩
     refine isWeaklyNormal_of_affine_cover hX
       (fun p : Σ i : I, (U i).toScheme.affineOpens =>
-        ⟨(U p.1).ι ''ᵁ p.2.1, p.2.2.image_of_isOpenImmersion (U p.1).ι⟩) ?_ ?_
+        ⟨(U p.1).ι ''ᵁ p.2.val, p.2.property.image_of_isOpenImmersion (U p.1).ι⟩) ?_ ?_
     · refine top_unique fun x _ => ?_
       have hx : x ∈ ⨆ i, U i := htop ▸ Set.mem_univ x
       obtain ⟨i, hi⟩ := Opens.mem_iSup.mp hx

@@ -60,30 +60,25 @@ end TracePow
 
 section SheafFamily
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1] (x : GeometricPoint X.1)
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj] (x : GeometricPoint X.obj)
   {ℓ : ℕ} [Fact ℓ.Prime] {r : ℕ}
   [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
     ((smallEtaleBaseChange B f).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.1 S.property)
-      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
-      (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.1 X.property)
-    (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [IsNoetherian X.1]
-  {k : Type u} [Field k] [Finite k] (f : X.1 ⟶ Spec (.of k)) [LocallyOfFiniteType f]
-  (ρ : EtaleFundamentalGroup X.1 x →* GL (Fin r) ℚ_[ℓ]) (hρ : Continuous ρ)
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [IsNoetherian X.obj]
+  {k : Type u} [Field k] [Finite k] (f : X.obj ⟶ Spec (.of k)) [LocallyOfFiniteType f]
+  (ρ : EtaleFundamentalGroup X.obj x →* GL (Fin r) ℚ_[ℓ]) (hρ : Continuous ρ)
 
 /-- **`Tr((π_y^*)^n | (ℱ_ρ)_ȳ) = Tr(ρ(F_y)^n)`** for the geometric Frobenius `π_y^*` on the
 rational stalk of the sheaf `ℱ_ρ` of a continuous representation at a closed point `y` and the
 geometric Frobenius element `F_y`. -/
-public theorem trace_rationalStalkFrobenius_representationSheaf_pow (y : closedPoints X.1)
+public theorem trace_rationalStalkFrobenius_representationSheaf_pow (y : closedPoints X.obj)
     (n : ℕ) :
     LinearMap.trace ℚ_[ℓ] _
-        (LAdicSheaf.rationalStalkFrobenius B X ℓ (LAdicSheaf.representationSheaf B X x ρ hρ) y.1
-          (finite_residueField f y.1 y.2) ^ n) =
+        (LAdicSheaf.rationalStalkFrobenius B X ℓ (LAdicSheaf.representationSheaf B X x ρ hρ) y.val
+          (finite_residueField f y.val y.property) ^ n) =
       ((ρ (geometricFrobeniusFamily f x y)).val ^ n).trace :=
   trace_pow_eq_of_charpoly_eq _ _
     (charpoly_rationalStalkFrobenius_representationSheaf_eq B X x f ρ hρ y) n

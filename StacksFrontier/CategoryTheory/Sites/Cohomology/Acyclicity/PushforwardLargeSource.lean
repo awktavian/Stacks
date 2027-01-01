@@ -186,7 +186,7 @@ end Tensor
 
 section Acyclicity
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
@@ -206,7 +206,7 @@ omit [X.J.HasSheafCompose (forget AddCommGrpCat.{w})]
 /-- `Ext` out of a sectionwise torsion-free abelian sheaf into the direct image of the abelian
 sheaf underlying an injective module vanishes in positive degree.
 
-The source ringed topos is ascribed `RingedTopos.{v, u, w}` in the statement: that is the whole
+The source ringed topos is ascribed `RingedSite.{u, v, w}` in the statement: that is the whole
 difference from `Stacks.Cohomology.ext_eq_zero_of_abelianPushforward` of
 `StacksFrontier/CategoryTheory/Sites/Cohomology/Acyclicity/PushforwardOfAnInjective.lean`, which
 reads the same but is stated for a source whose three universes are equal.  Writing the
@@ -220,7 +220,7 @@ inverse image, being exact, has produced another short exact sequence with torsi
 term, and `ext_eq_zero_of_isTorsionFree_largeSite` splits it. -/
 private lemma ext_eq_zero_of_abelianPushforward (T : Sheaf Y.J AddCommGrpCat.{w'})
     (hT : ∀ U, Module.IsTorsionFree ℤ (T.obj.obj U)) (n : ℕ)
-    (a : Ext.{x} T ((abelianPushforward (X : RingedTopos.{v, u, w}).J f.toToposHom).obj
+    (a : Ext.{x} T ((abelianPushforward (X : RingedSite.{u, v, w}).J f.toToposHom).obj
       ((SheafOfModules.toSheaf (ringSheaf X.O)).obj I)) (n + 1)) : a = 0 := by
   let adj := abelianInverseImageAdjPushforward X.J f.toToposHom
   refine ModuleSheafCohomology.ext_eq_zero_of_resolving
@@ -245,7 +245,7 @@ on the nose.  This is `Stacks.Cohomology.pushforwardModulesAbelianIso` with the 
 topos's object, morphism and section universes unrelated. -/
 def pushforwardModulesAbelianIsoLargeSource :
     pushforwardModules f ⋙ SheafOfModules.toSheaf (ringSheaf Y.O) ≅
-      SheafOfModules.toSheaf (ringSheaf (X : RingedTopos.{v, u, w}).O) ⋙
+      SheafOfModules.toSheaf (ringSheaf (X : RingedSite.{u, v, w}).O) ⋙
         abelianPushforward X.J f.toToposHom := by
   have : HasBinaryBiproducts (SheafOfModules.{w} (ringSheaf X.O)) :=
     HasBinaryBiproducts.of_hasBinaryProducts
@@ -285,7 +285,7 @@ end Acyclicity
 
 section SheafCohomology
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{w', u', w'}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', w', w'}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]

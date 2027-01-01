@@ -46,11 +46,16 @@ image** ([Stacks, Tag 03FD]): through the equivalence with sheaves of modules ov
 sheaf of rings `Λ̲`, its higher direct images vanish. -/
 theorem rightAcyclic_etaleAbelianDirectImage_etaleModuleForgetUniv_obj {X Y : Scheme.{u}}
     (f : X ⟶ Y) (I : EtaleModules.{u, r} Λ X) [Injective I] :
-    (etaleAbelianDirectImage.{u, r} f).rightAcyclic ((etaleModuleForgetAb.{u, r} Λ X).obj I) := by
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} Y
+    (etaleAbelianDirectImage.{u, r} f).rightAcyclic ((etaleModuleForgetAb.{u, r} Λ X).obj I) :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} Y
+  by
   refine (Stacks.Cohomology.rightAcyclic_iff_isZero_rightDerived _ _).2 fun p hp => ?_
   obtain ⟨q, rfl⟩ : ∃ q, p = q + 1 := ⟨p - 1, by omega⟩
   let E := etaleModuleSheafEquivalence.{u, r} Λ X
-  have : Injective (E.functor.obj I) := E.symm.toAdjunction.map_injective I inferInstance
+  have : Injective (E.functor.obj I) := (E.map_injective_iff I).2 inferInstance
   have h :=
     Stacks.Cohomology.InjectiveModuleSheafAcyclicity.isZero_higherDirectImage_toSheaf_succ.{r}
       Y.smallEtaleTopology X.smallEtaleTopology (smallEtaleBaseChange f)

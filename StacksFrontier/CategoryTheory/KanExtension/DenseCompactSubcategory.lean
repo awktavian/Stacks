@@ -40,10 +40,10 @@ theorem ColimitOfShape.final_toCostructuredArrow
   have : IsCardinalFiltered J ℵ₀ := (isCardinalFiltered_aleph0_iff J).2 ‹_›
   rw [Functor.final_iff_of_isFiltered]
   refine ⟨fun f ↦ ?_, fun {f j} g₁ g₂ ↦ ?_⟩
-  · have : IsFinitelyPresentable.{w} (P.ι.obj f.left) := hP _ f.left.2
+  · have : IsFinitelyPresentable.{w} (P.ι.obj f.left) := hP _ f.left.property
     obtain ⟨j, g, hg⟩ := IsFinitelyPresentable.exists_hom_of_isColimit p.isColimit f.hom
     exact ⟨j, ⟨CostructuredArrow.homMk (ObjectProperty.homMk g)⟩⟩
-  · have : IsFinitelyPresentable.{w} f.left.obj := hP _ f.left.2
+  · have : IsFinitelyPresentable.{w} f.left.obj := hP _ f.left.property
     obtain ⟨k, a, h⟩ := IsCardinalPresentable.exists_eq_of_isColimit' ℵ₀ p.isColimit
       g₁.left.hom g₂.left.hom ((CostructuredArrow.w g₁).trans (CostructuredArrow.w g₂).symm)
     exact ⟨k, a, by cat_disch⟩
@@ -78,7 +78,7 @@ colimit of the canonical diagram of `P`-objects over `X`. -/
 theorem isDense_ι : P.ι.IsDense := by
   refine ⟨fun X ↦ ?_⟩
   obtain ⟨J, _, _, p, _⟩ := exists_colimitOfShape_final P hP hgen X
-  exact ⟨(Functor.Final.isColimitWhiskerEquiv (F := p.toCostructuredArrow) _).1
+  exact ⟨(Functor.Final.isColimitWhiskerEquiv (F := p.toCostructuredArrow) _).toFun
     (IsColimit.ofIsoColimit p.isColimit (Cocone.ext (Iso.refl _)))⟩
 
 end CategoryTheory.ObjectProperty

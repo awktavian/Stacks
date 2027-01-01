@@ -301,7 +301,7 @@ lemma injective_secMap_inclusion_f (S : IdealPowerComplexSystem I F) (n : ℕ) (
 /-- The inclusion of `𝓘^n𝓕^•` into `𝓕^•` is a monomorphism in every degree. -/
 lemma mono_inclusion_f (S : IdealPowerComplexSystem I F) (n : ℕ) (i : ℤ) :
     Mono ((S.inclusion n).f i) :=
-  mono_of_injective_app_affine _ fun U => injective_secMap_inclusion_f I F S n i U.1
+  mono_of_injective_app_affine _ fun U => injective_secMap_inclusion_f I F S n i U.val
 
 /-- The image of `𝓘^n𝓕^p` in `𝓕^p` is the submodule `𝓘^n𝓕^p`. -/
 lemma imageSubmodule_inclusion_f (S : IdealPowerComplexSystem I F) (n : ℕ) :
@@ -592,7 +592,7 @@ lemma tauMap_comp_cohomologyToOriginal (S : IdealPowerComplexSystem I F)
 
 /-- The forward map of an isomorphism of modules on a scheme is a monomorphism. -/
 lemma mono_of_iso_hom_modules {M N : X.Modules} (e : M ≅ N) : Mono e.hom :=
-  mono_of_injective_app_affine _ fun U => injective_secMap_of_isIso _ (isIso_hom_of_iso e) U.1
+  mono_of_injective_app_affine _ fun U => injective_secMap_of_isIso _ (isIso_hom_of_iso e) U.val
 
 /-- An isomorphism of quasi-coherent modules identifies their ideal-power multiples. -/
 def idealPowerTransferIso (m : ℕ) {M N : X.Modules} (e : M ≅ N) (hM : M.IsQuasicoherent)

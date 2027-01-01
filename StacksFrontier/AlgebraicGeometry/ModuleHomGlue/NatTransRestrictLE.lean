@@ -138,12 +138,12 @@ public theorem ofRestrict_app_eq_of_restrictIsoOfLE {V₁ V₂ W : Y.Opens}
       (LocalNatTrans.ofRestrict V₂ Θ₂.hom).app A W h₂ := by
   have key : ∀ (V : Y.Opens) (hV : W ≤ V)
       (Θ : G ⋙ Scheme.Modules.restrictFunctor V.ι ≅ H ⋙ Scheme.Modules.restrictFunctor V.ι),
-      ModuleHomGlue.localApp W.ι ((restrictIsoOfLE hV Θ).hom.app A) (image_top_ι W) =
+      ModuleHomGlue.localApp W.ι ((restrictIsoOfLE hV Θ).hom.app A) W.ι_image_top =
         (LocalNatTrans.ofRestrict V Θ.hom).app A W hV := by
     intro V hV Θ
     rw [LocalNatTrans.ofRestrict_app, restrictIsoOfLE_hom_app]
-    exact ModuleHomGlue.localApp_restrictHomOfLE hV (Θ.hom.app A) (image_top_ι W)
-      (ModuleHomGlue.image_preimage_eq_self V.ι (hV.trans (image_top_ι V).ge))
+    exact ModuleHomGlue.localApp_restrictHomOfLE hV (Θ.hom.app A) W.ι_image_top
+      (ModuleHomGlue.image_preimage_eq_self V.ι (hV.trans V.ι_image_top.ge))
   rw [← key V₁ h₁ Θ₁, ← key V₂ h₂ Θ₂, h]
 
 end Stacks.AlgebraicGeometry.ModuleNatTransGlue

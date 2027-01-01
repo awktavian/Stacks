@@ -80,6 +80,15 @@ independence steps being inputs to the composition functoriality of `f_{cris, *}
 * [Stacks Project, Tag 07RT](https://stacks.math.columbia.edu/tag/07RT)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyBigAddCommGrpCat
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
@@ -109,7 +118,7 @@ private theorem mem_topology_of_affine_pieces (A : Thickening S) (U : S.X.Opens)
     T ∈ topology S A := by
   choose W V' hxW hV'V hWV using Thickening.exists_affine_neighbourhood_toX_of_mem A U hA
   set Wfam : ULift.{u + 1} A.thickening.target.scheme → A.thickening.target.scheme.Opens :=
-    fun i ↦ (W i.down).1 with hWfam
+    fun i ↦ (W i.down).val with hWfam
   have hcov : Thickening.IsZariskiCovering (A.restrictOpenCover Wfam) :=
     A.isZariskiCovering_restrictOpenCover Wfam fun x ↦ ⟨⟨x⟩, hxW x⟩
   apply (topology S).superset_covering _
@@ -118,11 +127,11 @@ private theorem mem_topology_of_affine_pieces (A : Thickening S) (U : S.X.Opens)
   intro C g hg
   cases hg with
   | mk i =>
-    have : IsAffine ((W i.down).1 : Scheme.{u}) := (W i.down).property
-    have : IsAffine ((V' i.down).1 : Scheme.{u}) := (V' i.down).property
+    have : IsAffine ((W i.down).val : Scheme.{u}) := (W i.down).property
+    have : IsAffine ((V' i.down).val : Scheme.{u}) := (V' i.down).property
     have : IsAffine (A.restrictOpen (Wfam i)).thickening.target.scheme :=
-      inferInstanceAs (IsAffine ((W i.down).1 : Scheme.{u}))
-    exact hT (Wfam i) (V' i.down).1 (hV'V i.down)
+      inferInstanceAs (IsAffine ((W i.down).val : Scheme.{u}))
+    exact hT (Wfam i) (V' i.down).val (hV'V i.down)
       (by
         rintro _ ⟨z, rfl⟩
         exact ⟨⟨_, hWV i.down z.property⟩, rfl⟩) inferInstance
@@ -347,6 +356,7 @@ theorem domination_unique
     (crystallinePushout_dividedPowerHom_ext S A V lift hlift hinl ?_)
   rw [rebased_immersion_naturality, rebased_immersion_naturality, hsource]
 
+omit hf in
 /-- **The pushout object maps to any object of `Cris(X/S)` under `A` whose open of `X` contains
 the chosen one.**  On thickened schemes the map is the lift of `V ↪ X` through the open immersion
 `U_B ⟶ X`; on ambient schemes it is the morphism out of the pushout whose legs are the ambient
@@ -497,10 +507,10 @@ theorem commonRefinementSieve_mem
   have hV₂ : Set.range V.ι.base ⊆ Set.range (((ι S).obj B₂).toX).base := by
     rintro _ ⟨z, rfl⟩
     exact (hVU z.property).2
-  obtain ⟨a₁, ha₁⟩ := exists_hom_of_range_le S S' fS fX hf (A.restrictOpen W) V
+  obtain ⟨a₁, ha₁⟩ := exists_hom_of_range_le S (A.restrictOpen W) V
     (IsOpenImmersion.lift V.ι (A.restrictOpen W).toX hrange) (IsOpenImmersion.lift_fac _ _ _) B₁
     (A.restrictOpenHom W ≫ m₁) hV₁
-  obtain ⟨a₂, ha₂⟩ := exists_hom_of_range_le S S' fS fX hf (A.restrictOpen W) V
+  obtain ⟨a₂, ha₂⟩ := exists_hom_of_range_le S (A.restrictOpen W) V
     (IsOpenImmersion.lift V.ι (A.restrictOpen W).toX hrange) (IsOpenImmersion.lift_fac _ _ _) B₂
     (A.restrictOpenHom W ≫ m₂) hV₂
   refine ⟨crystallinePushout S (A.restrictOpen W) V _ (IsOpenImmersion.lift_fac _ _ _),

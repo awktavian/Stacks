@@ -62,7 +62,7 @@ canonical map differently and needs neither the unit condition nor any hypothesi
 ## Implementation notes
 
 The sheaves of rings are `CommRingCat`-valued, which is the convention of
-`AlgebraicGeometry.RingedTopos` and the one under which `𝓕 ⊗_𝒜 f_*𝓖` is again a sheaf of
+`AlgebraicGeometry.RingedSite` and the one under which `𝓕 ⊗_𝒜 f_*𝓖` is again a sheaf of
 `𝒜`-modules. Their sections live in `Type u`, the universe of the structure rings of the small
 étale ringed topos of Stacks 03G8 and the universe at which the morphism of small étale topoi of
 Stacks 03G2, part (3) is available (`AlgebraicGeometry.Space.smallToposMorphismTypeU`); the whole
@@ -109,7 +109,8 @@ invertibility of its stalks — that reduction is
 `AlgebraicGeometry.Space.isIso_tensorPushforwardMap_of_isIso_geometricModuleStalk`.
 
 The identification of the stalk of a tensor product of sheaves of modules on a small étale site
-is available too, as `AlgebraicGeometry.Space.geometricModuleStalkTensorIso`. The `[Category.{u} C]` on
+is available too, as `AlgebraicGeometry.Space.geometricModuleStalkTensorIso`.
+The `[Category.{u} C]` on
 `Stacks.SheafOfModules.SitePointStalkSheafify.tensorSheafifyIso` was not an obstruction but
 only how that statement happens to be written: both of its inputs — part (3) of Stacks 04EQ
 (`Stacks.isIso_moduleFiberSheafificationComparison`) and the presheaf-level comparison
@@ -163,9 +164,9 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 of commutative rings on its small étale site. `smallEtaleRingedTopos` is the case of the
 structure sheaf; Stacks 04G0 needs the general one, its two sheaves of rings being arbitrary. -/
 noncomputable abbrev smallEtaleRingedToposOfRings (X : AlgebraicSpaces B S hS)
-    (𝒜 : Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u}) : RingedTopos.{u, u + 1, u} :=
-  { C := SmallEtale B S hS X.1
-    J := SmallEtale.topology B S hS X.1
+    (𝒜 : Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u}) : RingedSite.{u + 1, u, u} :=
+  { C := SmallEtale B S hS X.obj
+    J := SmallEtale.topology B S hS X.obj
     O := 𝒜 }
 
 variable {Z X : AlgebraicSpaces B S hS}
@@ -179,8 +180,8 @@ immersion. -/
 @[stacks 04G0 "the morphism of ringed topoi determined by `i`, `𝒜`, `ℬ` and `φ`",
   stacks 0DK4 "the morphism of ringed topoi determined by `π`, `𝒜`, `ℬ` and `φ`"]
 noncomputable def smallEtaleRingedToposHomOfSharp (i : Z ⟶ X)
-    {𝒜 : Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u}}
-    {ℬ : Sheaf (SmallEtale.topology B S hS Z.1) CommRingCat.{u}}
+    {𝒜 : Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u}}
+    {ℬ : Sheaf (SmallEtale.topology B S hS Z.obj) CommRingCat.{u}}
     (φ : 𝒜 ⟶ (pushforwardCommRingFunctor.{u, u, u, u + 1, u, u + 1}
       (smallToposMorphismTypeU B S hS i)).obj ℬ) :
     Stacks.Sheaves.RingedToposModules.RingedToposHom
@@ -199,12 +200,14 @@ adjoint transpose of the same comparison for the same datum with `i` finite. -/
 @[stacks 04G0 "the canonical map `𝓕 ⊗_𝒜 f_*𝓖 ⟶ f_*(f^*𝓕 ⊗_ℬ 𝓖)`",
   stacks 0DK4 "the canonical map `𝓖 ⊗_ℬ f_*𝓕 ⟶ f_*(f^*𝓖 ⊗_𝒜 𝓕)`"]
 noncomputable def tensorPushforwardMap (i : Z ⟶ X)
-    {𝒜 : Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u}}
-    {ℬ : Sheaf (SmallEtale.topology B S hS Z.1) CommRingCat.{u}}
+    {𝒜 : Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u}}
+    {ℬ : Sheaf (SmallEtale.topology B S hS Z.obj) CommRingCat.{u}}
     (φ : 𝒜 ⟶ (pushforwardCommRingFunctor.{u, u, u, u + 1, u, u + 1}
       (smallToposMorphismTypeU B S hS i)).obj ℬ)
-    (𝓕 : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedToposOfRings B S hS X 𝒜).O))
-    (𝓖 : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedToposOfRings B S hS Z ℬ).O)) :
+    (𝓕 : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
+      (smallEtaleRingedToposOfRings B S hS X 𝒜).O))
+    (𝓖 : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
+      (smallEtaleRingedToposOfRings B S hS Z ℬ).O)) :
     ((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u} 𝒜).obj 𝓕).obj
       ((pushforwardModules (smallEtaleRingedToposHomOfSharp B S hS i φ)).obj 𝓖) ⟶
       (pushforwardModules (smallEtaleRingedToposHomOfSharp B S hS i φ)).obj
@@ -217,12 +220,14 @@ canonical map is an isomorphism once the counit of `f^* ⊣ f_*` is invertible a
 is invertible at `𝓕 ⊗_𝒜 f_*𝓖`. -/
 @[stacks 04G0 "invertibility, given the counit at `𝓖` and the unit at `𝓕 ⊗_𝒜 f_*𝓖`"]
 theorem isIso_tensorPushforwardMap (i : Z ⟶ X)
-    {𝒜 : Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u}}
-    {ℬ : Sheaf (SmallEtale.topology B S hS Z.1) CommRingCat.{u}}
+    {𝒜 : Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u}}
+    {ℬ : Sheaf (SmallEtale.topology B S hS Z.obj) CommRingCat.{u}}
     (φ : 𝒜 ⟶ (pushforwardCommRingFunctor.{u, u, u, u + 1, u, u + 1}
       (smallToposMorphismTypeU B S hS i)).obj ℬ)
-    (𝓕 : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedToposOfRings B S hS X 𝒜).O))
-    (𝓖 : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedToposOfRings B S hS Z ℬ).O))
+    (𝓕 : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
+      (smallEtaleRingedToposOfRings B S hS X 𝒜).O))
+    (𝓖 : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
+      (smallEtaleRingedToposOfRings B S hS Z ℬ).O))
     (hε : IsIso ((pullbackAdjPushforwardModules
       (smallEtaleRingedToposHomOfSharp B S hS i φ)).counit.app 𝓖))
     (hη : IsIso ((pullbackAdjPushforwardModules
@@ -237,8 +242,8 @@ theorem isIso_tensorPushforwardMap (i : Z ⟶ X)
 its underlying morphism of topoi is that of Stacks 03G2, part (3) and its structure map is `φ`.
 `AlgebraicGeometry.Space.smallEtaleRingedToposHomOfSharp` is its four-field form. -/
 def ringedToposHomOfSharp (i : Z ⟶ X)
-    {𝒜 : Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u}}
-    {ℬ : Sheaf (SmallEtale.topology B S hS Z.1) CommRingCat.{u}}
+    {𝒜 : Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u}}
+    {ℬ : Sheaf (SmallEtale.topology B S hS Z.obj) CommRingCat.{u}}
     (φ : 𝒜 ⟶ (pushforwardCommRingFunctor.{u, u, u, u + 1, u, u + 1}
       (smallToposMorphismTypeU B S hS i)).obj ℬ) :
     _root_.AlgebraicGeometry.RingedToposHom (smallEtaleRingedToposOfRings B S hS Z ℬ)
@@ -255,8 +260,8 @@ The two inputs of `Stacks.SheafOfModules.fullyFaithfulPushforwardModulesOfIsEmbe
 hypothesis on `φ`. -/
 def fullyFaithfulPushforwardModulesOfSharp (i : Z ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom)
-    {𝒜 : Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u}}
-    {ℬ : Sheaf (SmallEtale.topology B S hS Z.1) CommRingCat.{u}}
+    {𝒜 : Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u}}
+    {ℬ : Sheaf (SmallEtale.topology B S hS Z.obj) CommRingCat.{u}}
     (φ : 𝒜 ⟶ (pushforwardCommRingFunctor.{u, u, u, u + 1, u, u + 1}
       (smallToposMorphismTypeU B S hS i)).obj ℬ)
     (hφ : Sheaf.IsLocallySurjective φ) :
@@ -275,12 +280,13 @@ faithful, so this is `fullyFaithfulPushforwardModulesOfSharp`. It is the argumen
 structure sheaves replaced by the arbitrary `𝒜` and `ℬ` that Stacks 04G0 quantifies over. -/
 theorem isIso_counit_of_isClosedImmersion (i : Z ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom)
-    {𝒜 : Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u}}
-    {ℬ : Sheaf (SmallEtale.topology B S hS Z.1) CommRingCat.{u}}
+    {𝒜 : Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u}}
+    {ℬ : Sheaf (SmallEtale.topology B S hS Z.obj) CommRingCat.{u}}
     (φ : 𝒜 ⟶ (pushforwardCommRingFunctor.{u, u, u, u + 1, u, u + 1}
       (smallToposMorphismTypeU B S hS i)).obj ℬ)
     (hφ : Sheaf.IsLocallySurjective φ)
-    (𝓖 : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedToposOfRings B S hS Z ℬ).O)) :
+    (𝓖 : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
+      (smallEtaleRingedToposOfRings B S hS Z ℬ).O)) :
     IsIso ((Stacks.Sheaves.RingedToposModules.pullbackAdjPushforwardModules
       (smallEtaleRingedToposHomOfSharp B S hS i φ)).counit.app 𝓖) :=
   have hff := fullyFaithfulPushforwardModulesOfSharp B S hS i hi φ hφ

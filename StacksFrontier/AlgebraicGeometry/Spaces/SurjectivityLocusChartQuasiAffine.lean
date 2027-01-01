@@ -70,7 +70,7 @@ theorem range_pullback_eq_of_forall_exists_factor_iff {X : (BigFppfOver B S hS)�
 /-- The structure sheaf of `U` is isomorphic to the module on `U` corresponding to the pullback of
 the unit module along a scheme point `w : h_U ⟶ Z`. -/
 def unitModuleIsoChartSchemeSource {Z : AlgebraicSpaces B S hS} {U : BigFppfOver B S hS}
-    (w : yoneda.obj U ⟶ Z.1) :
+    (w : yoneda.obj U ⟶ Z.obj) :
     Stacks.Ample.unitModule ((BigFppfOver.toScheme B S hS).obj U) ≅
       chartSchemeSource (𝓖 := SheafOfModules.unit _)
         (h𝓖 := SheafOfModules.isQuasicoherentOnSite_unit _) w :=
@@ -86,10 +86,11 @@ def unitModuleIsoChartSchemeSource {Z : AlgebraicSpaces B S hS} {U : BigFppfOver
 the base change of `𝓛` is invertible is invertible. -/
 theorem isInvertibleModule_chartSchemeTarget_natTensorPow {Z : AlgebraicSpaces B S hS}
     (L : SheafOfModules.{u} (Stacks.SheafOfModules.TensorSheafification.structureSheaf
-      (structureSheaf B S hS Z.1 Z.2).obj (structureRingPresheaf_isSheaf B S hS Z.1 Z.2)))
-    [AlgebraicGeometry.SheafOfModules.IsInvertible (structureSheaf B S hS Z.1 Z.2).obj
-      (structureRingPresheaf_isSheaf B S hS Z.1 Z.2) L]
-    {U : BigFppfOver B S hS} (w : yoneda.obj U ⟶ Z.1)
+      (structureSheaf B S hS Z.obj Z.property).obj
+          (structureRingPresheaf_isSheaf B S hS Z.obj Z.property)))
+    [AlgebraicGeometry.SheafOfModules.IsInvertible (structureSheaf B S hS Z.obj Z.property).obj
+      (structureRingPresheaf_isSheaf B S hS Z.obj Z.property) L]
+    {U : BigFppfOver B S hS} (w : yoneda.obj U ⟶ Z.obj)
     [AlgebraicGeometry.SheafOfModules.IsInvertible
       (structureSheaf B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U)).obj
       (structureRingPresheaf_isSheaf B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U))
@@ -99,7 +100,8 @@ theorem isInvertibleModule_chartSchemeTarget_natTensorPow {Z : AlgebraicSpaces B
     Stacks.Ample.IsInvertibleModule ((BigFppfOver.toScheme B S hS).obj U)
       (chartSchemeTarget (𝓕 := natTensorPow (C := SheafOfModules.{u}
       (Stacks.SheafOfModules.TensorSheafification.structureSheaf
-        (structureSheaf B S hS Z.1 Z.2).obj (structureRingPresheaf_isSheaf B S hS Z.1 Z.2))) L n)
+        (structureSheaf B S hS Z.obj Z.property).obj
+            (structureRingPresheaf_isSheaf B S hS Z.obj Z.property))) L n)
             (h𝓕 := isQuasicoherentOnSite_natTensorPow_of_isInvertible L n) w) := by
   have : Stacks.Ample.IsInvertibleModule ((BigFppfOver.toScheme B S hS).obj U)
       (natTensorPow (C := SheafOfModules.{u}
@@ -126,10 +128,11 @@ nonvanishing locus of a section of the `n`th tensor power of the ample base chan
 quasi-affine (`Stacks.AmpleQuasiAffineCover.isQuasiAffine_nonvanishingOpen_of_isAmple`). -/
 theorem range_eq_and_isQuasiAffine_pullback_surjectivityLocus {Z : AlgebraicSpaces B S hS}
     (L : SheafOfModules.{u} (Stacks.SheafOfModules.TensorSheafification.structureSheaf
-      (structureSheaf B S hS Z.1 Z.2).obj (structureRingPresheaf_isSheaf B S hS Z.1 Z.2)))
-    [AlgebraicGeometry.SheafOfModules.IsInvertible (structureSheaf B S hS Z.1 Z.2).obj
-      (structureRingPresheaf_isSheaf B S hS Z.1 Z.2) L]
-    {U : BigFppfOver B S hS} (w : yoneda.obj U ⟶ Z.1)
+      (structureSheaf B S hS Z.obj Z.property).obj
+          (structureRingPresheaf_isSheaf B S hS Z.obj Z.property)))
+    [AlgebraicGeometry.SheafOfModules.IsInvertible (structureSheaf B S hS Z.obj Z.property).obj
+      (structureRingPresheaf_isSheaf B S hS Z.obj Z.property) L]
+    {U : BigFppfOver B S hS} (w : yoneda.obj U ⟶ Z.obj)
     [AlgebraicGeometry.SheafOfModules.IsInvertible
       (structureSheaf B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U)).obj
       (structureRingPresheaf_isSheaf B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U))
@@ -140,12 +143,14 @@ theorem range_eq_and_isQuasiAffine_pullback_surjectivityLocus {Z : AlgebraicSpac
       (baseChangeModule B S hS L U w))
     {n : ℕ} (hn : 1 ≤ n) (σ : (natTensorPow (C := SheafOfModules.{u}
       (Stacks.SheafOfModules.TensorSheafification.structureSheaf
-        (structureSheaf B S hS Z.1 Z.2).obj (structureRingPresheaf_isSheaf B S hS Z.1 Z.2))) L
+        (structureSheaf B S hS Z.obj Z.property).obj
+            (structureRingPresheaf_isSheaf B S hS Z.obj Z.property))) L
             n).sections)
     (hV : IsOpenSubspace B S hS (surjectivityLocus (𝓖 := SheafOfModules.unit _)
       (𝓕 := natTensorPow (C := SheafOfModules.{u}
       (Stacks.SheafOfModules.TensorSheafification.structureSheaf
-        (structureSheaf B S hS Z.1 Z.2).obj (structureRingPresheaf_isSheaf B S hS Z.1 Z.2))) L n)
+        (structureSheaf B S hS Z.obj Z.property).obj
+            (structureRingPresheaf_isSheaf B S hS Z.obj Z.property))) L n)
             ((SheafOfModules.unitHomEquiv _).symm σ))) :
     Set.range ((BigFppfOver.toScheme B S hS).map (hV.2.rep.snd w)) =
         (_root_.SheafOfModules.supp (cokernel (chartPullbackSchemeMap
@@ -153,25 +158,29 @@ theorem range_eq_and_isQuasiAffine_pullback_surjectivityLocus {Z : AlgebraicSpac
           (h𝓕 := isQuasicoherentOnSite_natTensorPow_of_isInvertible L n)
           ((SheafOfModules.unitHomEquiv (natTensorPow (C := SheafOfModules.{u}
       (Stacks.SheafOfModules.TensorSheafification.structureSheaf
-        (structureSheaf B S hS Z.1 Z.2).obj (structureRingPresheaf_isSheaf B S hS Z.1 Z.2))) L
+        (structureSheaf B S hS Z.obj Z.property).obj
+            (structureRingPresheaf_isSheaf B S hS Z.obj Z.property))) L
             n)).symm σ) w)))ᶜ ∧
       Scheme.IsQuasiAffine ((BigFppfOver.toScheme B S hS).obj (hV.2.rep.pullback w)) := by
   have hFq := isQuasicoherentOnSite_natTensorPow_of_isInvertible L n
   have := isInvertibleModule_chartSchemeTarget_natTensorPow L w n
   have : (chartSchemeTarget (𝓕 := natTensorPow (C := SheafOfModules.{u}
       (Stacks.SheafOfModules.TensorSheafification.structureSheaf
-        (structureSheaf B S hS Z.1 Z.2).obj (structureRingPresheaf_isSheaf B S hS Z.1 Z.2))) L n)
+        (structureSheaf B S hS Z.obj Z.property).obj
+            (structureRingPresheaf_isSheaf B S hS Z.obj Z.property))) L n)
             (h𝓕 := hFq) w).IsFiniteType :=
     Stacks.AmpleEventualGeneration.isFiniteType_of_isInvertibleModule _
   let c := unitModuleIsoChartSchemeSource (Z := Z) w
   let φ := chartPullbackSchemeMap (h𝓖 := SheafOfModules.isQuasicoherentOnSite_unit _) (h𝓕 := hFq)
     ((SheafOfModules.unitHomEquiv (natTensorPow (C := SheafOfModules.{u}
       (Stacks.SheafOfModules.TensorSheafification.structureSheaf
-        (structureSheaf B S hS Z.1 Z.2).obj (structureRingPresheaf_isSheaf B S hS Z.1 Z.2))) L
+        (structureSheaf B S hS Z.obj Z.property).obj
+            (structureRingPresheaf_isSheaf B S hS Z.obj Z.property))) L
             n)).symm σ) w
   let θ' : (chartSchemeTarget (𝓕 := natTensorPow (C := SheafOfModules.{u}
       (Stacks.SheafOfModules.TensorSheafification.structureSheaf
-        (structureSheaf B S hS Z.1 Z.2).obj (structureRingPresheaf_isSheaf B S hS Z.1 Z.2))) L n)
+        (structureSheaf B S hS Z.obj Z.property).obj
+            (structureRingPresheaf_isSheaf B S hS Z.obj Z.property))) L n)
             (h𝓕 := hFq) w :
         ((BigFppfOver.toScheme B S hS).obj U).Modules) ≅
       Stacks.Ample.tensorPowModule ((BigFppfOver.toScheme B S hS).obj U)

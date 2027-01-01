@@ -71,17 +71,17 @@ theorem derivedCategoryBBounded_of_forall_restrict [CompactSpace X]
   have hcov : iSup U = ⊤ := eq_top_iff.2 fun x _ => Opens.mem_iSup.2 ⟨x, hxU x⟩
   obtain ⟨s, hs⟩ := isCompact_univ.elim_finite_subcover (fun x => (U x : Set X))
     (fun x => (U x).isOpen) (fun x _ => Set.mem_iUnion.2 ⟨x, hxU x⟩)
-  have hcovs : IsOpenCover (fun x : s => U x.1) := by
+  have hcovs : IsOpenCover (fun x : s => U x.val) := by
     refine IsOpenCover.mk (eq_top_iff.2 fun y _ => ?_)
     obtain ⟨x, hx, hy⟩ := Set.mem_iUnion₂.1 (hs (Set.mem_univ y))
     exact Opens.mem_iSup.2 ⟨⟨x, hx⟩, hy⟩
   choose a ha using fun x => (hU x).1.1
   choose b hb using fun x => (hU x).1.2
   have hz : ∀ i : ℤ, (∀ x : s, IsZero ((DerivedCategory.homologyFunctor _ i).obj
-      ((Scheme.Modules.restrictFunctor (U x.1).ι).mapDerivedCategory.obj K))) →
+      ((Scheme.Modules.restrictFunctor (U x.val).ι).mapDerivedCategory.obj K))) →
       IsZero ((DerivedCategory.homologyFunctor X.Modules i).obj K) := fun i hi =>
     Stacks.AlgebraicGeometry.Modules.isZero_of_isZero_restrictFunctor _ hcovs fun x =>
-      (hi x).of_iso ((restrictHomologyIso (U x.1).ι i).app K).symm
+      (hi x).of_iso ((restrictHomologyIso (U x.val).ι i).app K).symm
   have hcoh : ∀ i, ((DerivedCategory.homologyFunctor X.Modules i).obj K).IsCoherent := fun i =>
     AlgebraicGeometry.Modules.isCoherent_of_restrict _ U hcov fun x =>
       (Stacks.AlgebraicGeometry.ProperSupportCoherent.isCoherent_isWeakSerre
@@ -89,12 +89,12 @@ theorem derivedCategoryBBounded_of_forall_restrict [CompactSpace X]
         ((hU x).2 i)
   rcases s.eq_empty_or_nonempty with hs0 | hne
   · have h0 : ∀ i, IsZero ((DerivedCategory.homologyFunctor X.Modules i).obj K) := fun i =>
-      hz i fun x => absurd x.2 (by simp [hs0])
+      hz i fun x => absurd x.property (by simp [hs0])
     exact ⟨⟨⟨0, fun i _ => h0 i⟩, ⟨0, fun i _ => h0 i⟩⟩, hcoh⟩
-  refine ⟨⟨⟨s.inf' hne fun x => a x, fun i hi => hz i fun x => ha x.1 i ?_⟩,
-    ⟨s.sup' hne fun x => b x, fun i hi => hz i fun x => hb x.1 i ?_⟩⟩, hcoh⟩
-  · exact lt_of_lt_of_le hi (Finset.inf'_le _ x.2)
-  · exact lt_of_le_of_lt (Finset.le_sup' _ x.2) hi
+  refine ⟨⟨⟨s.inf' hne fun x => a x, fun i hi => hz i fun x => ha x.val i ?_⟩,
+    ⟨s.sup' hne fun x => b x, fun i hi => hz i fun x => hb x.val i ?_⟩⟩, hcoh⟩
+  · exact lt_of_lt_of_le hi (Finset.inf'_le _ x.property)
+  · exact lt_of_le_of_lt (Finset.le_sup' _ x.property) hi
 
 end Stacks.AlgebraicGeometry.BoundedCoherentLocal
 

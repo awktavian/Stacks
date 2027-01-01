@@ -43,6 +43,13 @@ image over affine bases, as the comparison map of **Stacks 073K**, part (2),
 * [Stacks Project, Tag 0736](https://stacks.math.columbia.edu/tag/0736)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_modulePushforward
+attribute [local instance] AlgebraicGeometry.Space.modulePullback_additive
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.modules_enoughInjectives
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -64,9 +71,9 @@ variable (D : BaseChangeDiagram B S hS)
 /-- The identifications of global sections of direct images (**Stacks 0732**) commute with the
 comparison of the direct images along the two sides of the square. -/
 theorem globalSectionsPushforwardIsoSite_squareComparison_hom
-    (N : Modules.{u, u} B S hS D.X'.1 D.X'.2) :
+    (N : Modules.{u, u} B S hS D.X'.obj D.X'.property) :
     (globalSectionsFunctor.{u + 1, u, u, u}
-        (ringSheaf (smallEtaleRingedSite B S hS D.Y.1 D.Y.2).O)).map
+        (ringSheaf (smallEtaleRingedSite B S hS D.Y.obj D.Y.property).O)).map
         ((modulePushforwardSquareComparisonIso D.f D.g D.f' D.g' D.isPullback.w).hom.app N) ≫
       (globalSectionsPushforwardIsoSite B S hS D.g).hom.app
         ((modulePushforward B S hS D.f').obj N) ≫
@@ -76,7 +83,7 @@ theorem globalSectionsPushforwardIsoSite_squareComparison_hom
       (globalSectionsRestrictScalars B S hS D.f).map
         ((globalSectionsPushforwardIsoSite B S hS D.g').hom.app N) ≫
       D.restrictScalarsSquareIso.hom.app ((globalSectionsFunctor.{u + 1, u, u, u}
-        (ringSheaf (smallEtaleRingedSite B S hS D.X'.1 D.X'.2).O)).obj N) := by
+        (ringSheaf (smallEtaleRingedSite B S hS D.X'.obj D.X'.property).O)).obj N) := by
   rw [modulePushforwardSquareComparisonIso_hom]
   exact ModuleCat.hom_ext (LinearMap.ext fun s ↦ by
     simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
@@ -86,10 +93,12 @@ theorem globalSectionsPushforwardIsoSite_squareComparison_hom
 of `g^* ⊣ g_*` at `f_*𝓚` followed by the base change map and `f'_*ψ`, and then reading the result
 on `X'` through **Stacks 0732**, is reading on `X` through **Stacks 0732** the unit of
 `(g')^* ⊣ g'_*` followed by `g'_*ψ`, and then reading the result on `X'`. -/
-theorem globalSectionsPushforwardIsoSite_square_component (K : Modules.{u, u} B S hS D.X.1 D.X.2)
-    {L : Modules.{u, u} B S hS D.X'.1 D.X'.2} (ψ : (modulePullback B S hS D.g').obj K ⟶ L) :
+theorem globalSectionsPushforwardIsoSite_square_component (K : Modules.{u, u} B S hS D.X.obj
+    D.X.property)
+    {L : Modules.{u, u} B S hS D.X'.obj D.X'.property} (ψ : (modulePullback B S hS
+        D.g').obj K ⟶ L) :
     (globalSectionsFunctor.{u + 1, u, u, u}
-        (ringSheaf (smallEtaleRingedSite B S hS D.Y.1 D.Y.2).O)).map
+        (ringSheaf (smallEtaleRingedSite B S hS D.Y.obj D.Y.property).O)).map
         ((modulePullbackAdjunction B S hS D.g).unit.app ((modulePushforward B S hS D.f).obj K) ≫
           (modulePushforward B S hS D.g).map
             ((Stacks.Cohomology.BaseChange.mate (modulePullbackAdjunction B S hS D.g)
@@ -104,12 +113,12 @@ theorem globalSectionsPushforwardIsoSite_square_component (K : Modules.{u, u} B 
     (globalSectionsPushforwardIsoSite B S hS D.f).hom.app K ≫
       (globalSectionsRestrictScalars B S hS D.f).map
         ((globalSectionsFunctor.{u + 1, u, u, u}
-            (ringSheaf (smallEtaleRingedSite B S hS D.X.1 D.X.2).O)).map
+            (ringSheaf (smallEtaleRingedSite B S hS D.X.obj D.X.property).O)).map
             ((modulePullbackAdjunction B S hS D.g').unit.app K ≫
             (modulePushforward B S hS D.g').map ψ) ≫
           (globalSectionsPushforwardIsoSite B S hS D.g').hom.app L) ≫
       D.restrictScalarsSquareIso.hom.app ((globalSectionsFunctor.{u + 1, u, u, u}
-        (ringSheaf (smallEtaleRingedSite B S hS D.X'.1 D.X'.2).O)).obj L) :=
+        (ringSheaf (smallEtaleRingedSite B S hS D.X'.obj D.X'.property).O)).obj L) :=
   Stacks.Cohomology.RightDerivedCoEdge.baseChange_square_component
     (modulePullbackAdjunction B S hS D.g) (modulePullbackAdjunction B S hS D.g')
     (modulePushforwardSquareComparisonIso D.f D.g D.f' D.g' D.isPullback.w)
@@ -198,7 +207,7 @@ theorem unitLift_f_zero :
   have hn :=
     (modulePullbackAdjunction B S hS D.g').unit.naturality ((injectiveResolution D.F).ι.f 0)
   simp only [Functor.id_map, Functor.comp_map] at hn
-  show (injectiveResolution D.F).ι.f 0 ≫
+  change (injectiveResolution D.F).ι.f 0 ≫
       (modulePullbackAdjunction B S hS D.g').unit.app ((injectiveResolution D.F).cocomplex.X 0) ≫
         (modulePushforward B S hS D.g').map ((D.resolutionComparison hg).f 0) = _
   rw [← Category.assoc, hn, Category.assoc, ← Functor.map_comp, D.resolutionComparison_f_zero hg]
@@ -215,14 +224,14 @@ variable (hg : IsFlat B S hS D.g.hom)
 
 /-- On the chosen injective resolutions, the pullback map on cohomology along `g'` is the map on
 cohomology induced by the lift `I ⟶ g'_*J` of the unit, read on global sections. -/
-theorem isoRightDerivedObj_inv_comp_cohomologyPullbackMap_g' (hY : IsAffineSpace B S hS D.Y.1)
-    (hY' : IsAffineSpace B S hS D.Y'.1) (n : ℕ) :
+theorem isoRightDerivedObj_inv_comp_cohomologyPullbackMap_g' (hY : IsAffineSpace B S hS D.Y.obj)
+    (hY' : IsAffineSpace B S hS D.Y'.obj) (n : ℕ) :
     ((injectiveResolution D.F).isoRightDerivedObj (globalSectionsFunctor.{u + 1, u, u, u}
-        (ringSheaf (smallEtaleRingedSite B S hS D.X.1 D.X.2).O)) n).inv ≫
+        (ringSheaf (smallEtaleRingedSite B S hS D.X.obj D.X.property).O)) n).inv ≫
         cohomologyPullbackMap B S hS D.g' (D.isAffineHom_g' hY hY') (D.isFlat_g' hg) D.F
           D.isQuasicoherent n =
       HomologicalComplex.homologyMap (((globalSectionsFunctor.{u + 1, u, u, u}
-          (ringSheaf (smallEtaleRingedSite B S hS D.X.1 D.X.2).O)).mapHomologicalComplex
+          (ringSheaf (smallEtaleRingedSite B S hS D.X.obj D.X.property).O)).mapHomologicalComplex
             (ComplexShape.up ℕ)).map (unitHomologicalComplex (modulePullbackAdjunction B S hS D.g')
               (injectiveResolution D.F).cocomplex ≫
             ((modulePushforward B S hS D.g').mapHomologicalComplex (ComplexShape.up ℕ)).map
@@ -231,12 +240,13 @@ theorem isoRightDerivedObj_inv_comp_cohomologyPullbackMap_g' (hY : IsAffineSpace
             (ComplexShape.up ℕ)).app (injectiveResolution D.pulledBack).cocomplex) n ≫
         homologyToMapHomology (globalSectionsRestrictScalars B S hS D.g')
           (((globalSectionsFunctor.{u + 1, u, u, u}
-            (ringSheaf (smallEtaleRingedSite B S hS D.X'.1 D.X'.2).O)).mapHomologicalComplex
+            (ringSheaf
+                (smallEtaleRingedSite B S hS D.X'.obj D.X'.property).O)).mapHomologicalComplex
               (ComplexShape.up ℕ)).obj (injectiveResolution D.pulledBack).cocomplex) n ≫
         (globalSectionsRestrictScalars B S hS D.g').map
           ((injectiveResolution D.pulledBack).isoRightDerivedObj
             (globalSectionsFunctor.{u + 1, u, u, u}
-              (ringSheaf (smallEtaleRingedSite B S hS D.X'.1 D.X'.2).O)) n).inv := by
+              (ringSheaf (smallEtaleRingedSite B S hS D.X'.obj D.X'.property).O)) n).inv := by
   refine (isoRightDerivedObj_inv_comp_cohomologyPullbackMap B S hS D.g' (D.isAffineHom_g' hY hY')
     (D.isFlat_g' hg) D.F D.isQuasicoherent (D.unitLift hg) (D.unitLift_f_zero hg) n).trans ?_
   refine (Category.assoc _ _ _).symm.trans ?_
@@ -255,36 +265,39 @@ attribute [local instance] hasInjectiveResolutions_modules enoughInjectives_modu
 /-- Over an affine base, the direct image of an injective module is acyclic for global
 sections. -/
 theorem acyclic_globalSections_pushforward_of_injective {Z W : AlgebraicSpaces B S hS} (k : Z ⟶ W)
-    (hW : IsAffineSpace B S hS W.1) (M : Modules.{u, u} B S hS Z.1 Z.2) (hM : Injective M) :
+    (hW : IsAffineSpace B S hS W.obj) (M : Modules.{u, u} B S hS Z.obj
+        Z.property) (hM : Injective M) :
     Stacks.RightDerivedComp.acyclic (globalSectionsFunctor.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS W.1 W.2).O)) ((modulePushforward B S hS k).obj M) :=
+      (ringSheaf (smallEtaleRingedSite B S hS W.obj W.property).O)) ((modulePushforward B S hS
+          k).obj M) :=
   acyclicPushforwardOfInjective_of_isAffineSpace B S hS k hW M hM
 
 /-- Over an affine base, the higher direct images of a quasi-coherent module along a quasi-compact
 quasi-separated morphism are acyclic for global sections. -/
 theorem acyclic_globalSections_rightDerived_pushforward {Z W : AlgebraicSpaces B S hS} (k : Z ⟶ W)
-    (hW : IsAffineSpace B S hS W.1) (hkqc : IsQuasiCompact B S hS k.hom)
-    (hkqs : IsQuasiSeparated B S hS k.hom) (M : Modules.{u, u} B S hS Z.1 Z.2)
+    (hW : IsAffineSpace B S hS W.obj) (hkqc : IsQuasiCompact B S hS k.hom)
+    (hkqs : IsQuasiSeparated B S hS k.hom) (M : Modules.{u, u} B S hS Z.obj Z.property)
     [M.IsQuasicoherentOnSite] (q : ℕ) :
     Stacks.RightDerivedComp.acyclic (globalSectionsFunctor.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS W.1 W.2).O))
+      (ringSheaf (smallEtaleRingedSite B S hS W.obj W.property).O))
       (((modulePushforward B S hS k).rightDerived q).obj M) :=
   acyclicHigherDirectImages_of_isAffineSpace_of_affineTarget B S hS k hW hkqc hkqs M q
 
 /-- Over an affine base, the comparison of global sections with the cohomology of the direct image
 of the chosen injective resolution of a quasi-coherent module is invertible. -/
 theorem isIso_homologyToMapHomology_globalSections_pushforward {Z W : AlgebraicSpaces B S hS}
-    (k : Z ⟶ W) (hW : IsAffineSpace B S hS W.1) (hkqc : IsQuasiCompact B S hS k.hom)
-    (hkqs : IsQuasiSeparated B S hS k.hom) (M : Modules.{u, u} B S hS Z.1 Z.2)
+    (k : Z ⟶ W) (hW : IsAffineSpace B S hS W.obj) (hkqc : IsQuasiCompact B S hS k.hom)
+    (hkqs : IsQuasiSeparated B S hS k.hom) (M : Modules.{u, u} B S hS Z.obj Z.property)
     [M.IsQuasicoherentOnSite] (n : ℕ) :
-    have := preservesFiniteLimits_globalSectionsFunctor_structureRingSheaf B S hS W.1 W.2
+    have := preservesFiniteLimits_globalSectionsFunctor_structureRingSheaf B S hS W.obj W.property
     IsIso (homologyToMapHomology (globalSectionsFunctor.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS W.1 W.2).O))
+      (ringSheaf (smallEtaleRingedSite B S hS W.obj W.property).O))
       (((modulePushforward B S hS k).mapHomologicalComplex (ComplexShape.up ℕ)).obj
         (injectiveResolution M).cocomplex) n) :=
-  have := preservesFiniteLimits_globalSectionsFunctor_structureRingSheaf B S hS W.1 W.2
+  have := preservesFiniteLimits_globalSectionsFunctor_structureRingSheaf B S hS W.obj W.property
   Stacks.Cohomology.RightDerivedCoEdge.isIso_homologyToMapHomology_of_acyclic
-    (globalSectionsFunctor.{u + 1, u, u, u} (ringSheaf (smallEtaleRingedSite B S hS W.1 W.2).O))
+    (globalSectionsFunctor.{u + 1, u, u, u}
+        (ringSheaf (smallEtaleRingedSite B S hS W.obj W.property).O))
     (((modulePushforward B S hS k).mapHomologicalComplex (ComplexShape.up ℕ)).obj
       (injectiveResolution M).cocomplex)
     (fun q ↦ acyclic_globalSections_pushforward_of_injective k hW
@@ -296,14 +309,14 @@ theorem isIso_homologyToMapHomology_globalSections_pushforward {Z W : AlgebraicS
 /-- A morphism of `𝒪_Y`-modules whose global sections are bijective is bijective on a terminal
 chart. -/
 theorem bijective_val_app_of_bijective_globalSections {Z : AlgebraicSpaces B S hS}
-    {M N : Modules.{u, u} B S hS Z.1 Z.2} (φ : M ⟶ N) {V : SmallEtale B S hS Z.1}
+    {M N : Modules.{u, u} B S hS Z.obj Z.property} (φ : M ⟶ N) {V : SmallEtale B S hS Z.obj}
     (hV : IsTerminal V)
     (h : Function.Bijective ((globalSectionsFunctor.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O)).map φ).hom) :
+      (ringSheaf (smallEtaleRingedSite B S hS Z.obj Z.property).O)).map φ).hom) :
     Function.Bijective (φ.val.app (Opposite.op V)).hom := by
   have e : (φ.val.app (Opposite.op V)).hom = (sectionsEvalAddEquiv N hV) ∘
       ((globalSectionsFunctor.{u + 1, u, u, u}
-        (ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O)).map φ).hom ∘
+        (ringSheaf (smallEtaleRingedSite B S hS Z.obj Z.property).O)).map φ).hom ∘
         (sectionsEvalAddEquiv M hV).symm := by
     funext x
     exact (congrArg (φ.val.app (Opposite.op V)).hom
@@ -319,8 +332,8 @@ comparison `(g')^*I ⟶ J` is an isomorphism on cohomology in every degree. -/
 theorem isIso_homologyMap_baseChange_affine (hZ : B.Contains (⊤_ Scheme.{u}))
     (hg : IsFlat B S hS D.g.hom) (hqc : IsQuasiCompact B S hS D.f.hom)
     (hqs : IsQuasiSeparated B S hS D.f.hom)
-    (V₀ : SmallEtale B S hS D.Y.1) [IsIso V₀.obj.hom] [IsAffine (chartScheme V₀)]
-    (V₀' : SmallEtale B S hS D.Y'.1) [IsIso V₀'.obj.hom] [IsAffine (chartScheme V₀')] (n : ℕ) :
+    (V₀ : SmallEtale B S hS D.Y.obj) [IsIso V₀.obj.hom] [IsAffine (chartScheme V₀)]
+    (V₀' : SmallEtale B S hS D.Y'.obj) [IsIso V₀'.obj.hom] [IsAffine (chartScheme V₀')] (n : ℕ) :
     IsIso (HomologicalComplex.homologyMap
       (Stacks.Cohomology.RightDerivedCoEdge.baseChangeComplexMap
         (modulePullbackAdjunction B S hS D.g) (modulePullbackAdjunction B S hS D.g')
@@ -334,10 +347,12 @@ theorem isIso_homologyMap_baseChange_affine (hZ : B.Contains (⊤_ Scheme.{u}))
   have := preservesFiniteLimits_modulePullback_of_isFlat_hom B S hS D.g hg
   have := preservesFiniteColimits_modulePullback_smallEtale B S hS D.g
   have := (modulePullbackAdjunction B S hS D.g).isRightAdjoint
-  have := preservesFiniteLimits_globalSectionsFunctor_structureRingSheaf B S hS D.Y.1 D.Y.2
-  have := preservesFiniteLimits_globalSectionsFunctor_structureRingSheaf B S hS D.Y'.1 D.Y'.2
-  have := preservesFiniteLimits_globalSectionsFunctor_structureRingSheaf B S hS D.X.1 D.X.2
-  have := preservesFiniteLimits_globalSectionsFunctor_structureRingSheaf B S hS D.X'.1 D.X'.2
+  have := preservesFiniteLimits_globalSectionsFunctor_structureRingSheaf B S hS D.Y.obj D.Y.property
+  have :=
+    preservesFiniteLimits_globalSectionsFunctor_structureRingSheaf B S hS D.Y'.obj D.Y'.property
+  have := preservesFiniteLimits_globalSectionsFunctor_structureRingSheaf B S hS D.X.obj D.X.property
+  have :=
+    preservesFiniteLimits_globalSectionsFunctor_structureRingSheaf B S hS D.X'.obj D.X'.property
   have hqF' := D.isQuasicoherentOnSite_pulledBack
   have hH : ((((modulePushforward B S hS D.f).mapHomologicalComplex (ComplexShape.up ℕ)).obj
       (injectiveResolution D.F).cocomplex).homology n).IsQuasicoherentOnSite :=
@@ -373,9 +388,9 @@ theorem isIso_homologyMap_baseChange_affine (hZ : B.Contains (⊤_ Scheme.{u}))
     D.restrictScalarsSquareIso D.globalSectionsPushforwardIsoSite_squareComparison_hom
     (injectiveResolution D.F).cocomplex (D.resolutionComparison hg) n
     ((injectiveResolution D.F).isoRightDerivedObj (globalSectionsFunctor.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS D.X.1 D.X.2).O)) n)
+      (ringSheaf (smallEtaleRingedSite B S hS D.X.obj D.X.property).O)) n)
     ((injectiveResolution D.pulledBack).isoRightDerivedObj (globalSectionsFunctor.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS D.X'.1 D.X'.2).O)) n)
+      (ringSheaf (smallEtaleRingedSite B S hS D.X'.obj D.X'.property).O)) n)
     (cohomologyPullbackMap B S hS D.g' (D.isAffineHom_g' hY hY') (D.isFlat_g' hg) D.F
       D.isQuasicoherent n)
     (D.isoRightDerivedObj_inv_comp_cohomologyPullbackMap_g' hg hY hY' n)

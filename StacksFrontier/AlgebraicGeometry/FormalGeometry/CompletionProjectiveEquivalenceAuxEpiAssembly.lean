@@ -95,27 +95,28 @@ public theorem exists_epi_degreePresentation_polyAlgebra (A : Type u) [CommRing 
   obtain ⟨J, hJ⟩ := exists_finset_epi_degreePresentationHom N hqc hft
   refine ⟨degreePresentation N J, degreePresentationHom N J, hJ, fun n => ?_, ?_, ?_⟩
   · refine isQuasicoherent_directSum_piece (degreeSummand N J) (fun k m => ?_) n
-    have := hqc k.down.1
+    have := hqc k.down.val
     have := Stacks.SymmetricFree.isQuasicoherent_symmetricAlgebraPiece (X := X) (I := ι)
-      (m + -k.down.1)
-    exact Stacks.AmpleFiniteSurjective.isQuasicoherent_tensorModules (N.piece k.down.1)
-      ((polyAlgebra X ι).piece (m + -k.down.1))
+      (m + -k.down.val)
+    exact freeGradedModuleOn_piece (N.piece k.down.val) k.down.val m ▸
+      Stacks.AmpleFiniteSurjective.isQuasicoherent_tensorModules (N.piece k.down.val)
+        ((polyAlgebra X ι).piece (m + -k.down.val))
   · refine isFiniteTypeOnAffine_directSum (degreeSummand N J) fun k => ?_
-    have := hqc k.down.1
-    exact isFiniteTypeOnAffine_freeGradedModuleOn (modPiece N k.down.1)
+    have := hqc k.down.val
+    exact isFiniteTypeOnAffine_freeGradedModuleOn (modPiece N k.down.val)
       (fun m => Stacks.SymmetricFree.isQuasicoherent_symmetricAlgebraPiece (X := X) (I := ι) m)
       (fun U => moduleFinite_piece
-        (Stacks.SymmetricFree.forall_moduleFinite_symmetricAlgebraPiece X ι) N hft U k.down.1)
-      k.down.1
+        (Stacks.SymmetricFree.forall_moduleFinite_symmetricAlgebraPiece X ι) N hft U k.down.val)
+      k.down.val
   · obtain ⟨d₁, hd₁⟩ := exists_isZero_Hgroup_piece_tensorPowModule_on_finset A f
       (Stacks.SymmetricFree.forall_moduleFinite_symmetricAlgebraPiece X ι) N hqc hft L hL J
     refine ⟨(d₁ : ℤ), fun d hd m hm n => ?_⟩
     obtain ⟨e, rfl⟩ : ∃ e : ℕ, d = (e : ℤ) := ⟨d.toNat, by omega⟩
     refine isZero_Hgroup_directSum_piece_tensorModules (degreeSummand N J)
       (tensorPowModule X L (e : ℤ)) m n fun k => ?_
-    exact isZero_Hgroup_freeGradedModuleOn_piece_tensorPowModule X (N.piece k.down.1) L
-      k.down.1 (fun m' => exists_free_polyAlgebra_piece X ι m') m (e : ℤ)
-      (hd₁ e (by omega) m hm k.down.1 k.down.2) n
+    exact isZero_Hgroup_freeGradedModuleOn_piece_tensorPowModule X (N.piece k.down.val) L
+      k.down.val (fun m' => exists_free_polyAlgebra_piece X ι m') m (e : ℤ)
+      (hd₁ e (by omega) m hm k.down.val k.down.property) n
 
 /-- **Part (2) of [Stacks, Tag 0897] for the associated graded algebra of `I · 𝒪_X`**, for a
 proper morphism to the spectrum of a Noetherian ring and an invertible `𝒪_X`-module — with no

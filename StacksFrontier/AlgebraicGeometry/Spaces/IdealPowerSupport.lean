@@ -213,17 +213,14 @@ theorem chartIdeal_le_map_chartRestrict
       (chartSectionIdeal B S hS F hF I W).subtype (sectionsBaseChange I.toSheafOfModules g t) ∈
         Ideal.map (chartRestrict (hF := hF) g) (chartSectionIdeal B S hS F hF I U) := by
     intro t
-    induction t using TensorProduct.induction_on with
-    | zero =>
-      simp only [map_zero]
-      exact Ideal.zero_mem _
+    induction t using TensorProduct.inductionOn with
     | tmul b y =>
       have hb : (chartSectionIdeal B S hS F hF I W).subtype
             (sectionsBaseChange I.toSheafOfModules g
               (TensorProduct.tmul (chartRing B S hS F hF U) b y))
           = b * chartRestrict (hF := hF) g ((chartSectionIdeal B S hS F hF I U).subtype y) := rfl
       rw [hb]
-      exact Ideal.mul_mem_left _ _ (Ideal.mem_map_of_mem _ y.2)
+      exact Ideal.mul_mem_left _ _ (Ideal.mem_map_of_mem _ y.property)
     | add x y hx hy =>
       simp only [map_add]
       exact Ideal.add_mem _ hx hy
@@ -286,8 +283,7 @@ theorem sectionIdeal_pow_smul_top_eq_bot_of_hom_of_isAffine
       chartRestrict (hF := hF) g c • z = 0 := by
     intro c hc z
     obtain ⟨t, rfl⟩ := (hMcart U W hU hW g).2 z
-    induction t using TensorProduct.induction_on with
-    | zero => rw [map_zero, smul_zero]
+    induction t using TensorProduct.inductionOn with
     | tmul b m =>
       have hcm : (c • m : M.val.obj (op U)) = 0 := by
         exact (ideal_smul_top_eq_bot_iff _).1 hn c hc m
@@ -321,7 +317,7 @@ chart over it is covered by the affine opens of its underlying scheme, and those
 through `W ×_F U`. -/
 theorem exists_covering_through_affine_over (U : SmallEtale B S hS F)
     (hUsurj : (MorphismProperty.inverseImage (@Surjective.{u} : MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme B S hS)).presheaf U.1.hom)
+      (BigFppfOver.toScheme B S hS)).presheaf U.obj.hom)
     (W : SmallEtale B S hS F) :
     ∃ Sv : Sieve W, Sv ∈ SmallEtale.topology B S hS F W ∧
       ∀ ⦃Y : SmallEtale B S hS F⦄ (h : Y ⟶ W), Sv h →
@@ -331,8 +327,8 @@ theorem exists_covering_through_affine_over (U : SmallEtale B S hS F)
   let d : SmallEtale.prodObj B S hS F W U ⟶ U := SmallEtale.prodSnd B S hS F W U
   have hcs : Surjective ((BigFppfOver.toScheme B S hS).map
       ((SmallEtale.toOver B S hS F).map c)) :=
-    hUsurj.property W.1.hom (yoneda.map (W.property.rep.snd U.1.hom))
-      (W.property.rep.fst' U.1.hom) (W.property.rep.isPullback' U.1.hom).flip
+    hUsurj.property W.obj.hom (yoneda.map (W.property.rep.snd U.obj.hom))
+      (W.property.rep.fst' U.obj.hom) (W.property.rep.isPullback' U.obj.hom).flip
   let Sv : Sieve W :=
     { arrows := fun Y h => ∃ (A : SmallEtale B S hS F) (l : Y ⟶ A) (m : A ⟶ W) (_ : A ⟶ U),
         IsAffine (chartScheme A) ∧ h = l ≫ m
@@ -369,7 +365,7 @@ theorem sectionIdeal_pow_smul_top_eq_bot_of_presheafSurjective_affine_chart
     (hIqc : I.toSheafOfModules.IsQuasicoherentOnSite)
     (U : SmallEtale B S hS F) (hU : IsAffine (chartScheme U))
     (hUsurj : (MorphismProperty.inverseImage (@Surjective.{u} : MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme B S hS)).presheaf U.1.hom)
+      (BigFppfOver.toScheme B S hS)).presheaf U.obj.hom)
     (n : ℕ)
     (hn : chartSectionIdeal B S hS F hF I U ^ n •
       (⊤ : Submodule (chartRing B S hS F hF U) (M.val.obj (op U))) = ⊥) :
@@ -421,7 +417,7 @@ theorem sectionIdeal_pow_smul_top_eq_bot_of_surjective_affine_chart
     (hIqc : I.toSheafOfModules.IsQuasicoherentOnSite)
     (U : SmallEtale B S hS F) (hU : IsAffine (chartScheme U))
     (hUsurj : Function.Surjective (pointsMap B S hS
-      (yoneda.obj ((SmallEtale.toOver B S hS F).obj U)) U.1.hom))
+      (yoneda.obj ((SmallEtale.toOver B S hS F).obj U)) U.obj.hom))
     (n : ℕ)
     (hn : chartSectionIdeal B S hS F hF I U ^ n •
       (⊤ : Submodule (chartRing B S hS F hF U) (M.val.obj (op U))) = ⊥) :
@@ -430,7 +426,7 @@ theorem sectionIdeal_pow_smul_top_eq_bot_of_surjective_affine_chart
         (⊤ : Submodule (chartRing B S hS F hF W) (M.val.obj (op W))) = ⊥ :=
   sectionIdeal_pow_smul_top_eq_bot_of_presheafSurjective_affine_chart B S hS F hF M hMqc I hIqc
     U hU ((surjective_iff_surjective_pointsMap B S hS F hF
-      ((SmallEtale.toOver B S hS F).obj U) U.1.hom).2 hUsurj) n hn
+      ((SmallEtale.toOver B S hS F).obj U) U.obj.hom).2 hUsurj) n hn
 
 
 
@@ -456,7 +452,7 @@ private theorem exists_pow_mem_annihilator_of_subsingleton_tensor {A : Type*} [C
     have h0 : TensorProduct.mk A A' N 1 y = 0 := hsub.allEq _ _
     obtain ⟨s, hs⟩ := (IsLocalizedModule.eq_zero_iff (Submonoid.powers f)
       (TensorProduct.mk A A' N 1)).1 h0
-    obtain ⟨k, hk⟩ := (Submonoid.mem_powers_iff _ _).1 s.2
+    obtain ⟨k, hk⟩ := (Submonoid.mem_powers_iff _ _).1 s.property
     exact ⟨k, by rw [hk]; exact hs⟩
   obtain ⟨r, x, hx⟩ := Module.Finite.exists_fin (R := A) (M := N)
   choose k hk using fun i : Fin r => hzero (x i)
@@ -494,7 +490,7 @@ theorem isLocalization_away_chartRing_basicOpen {U : SmallEtale B S hS F}
         (openChartInclusion B S hS F U ((chartScheme U).basicOpen f)) =
       AlgebraicGeometry.ΓRestrictAlgebra ((chartScheme U).basicOpen f) :=
     congrArg RingHom.toAlgebra hring
-  show @IsLocalization.Away (chartRing B S hS F hF U) _ f _ _
+  change @IsLocalization.Away (chartRing B S hS F hF U) _ f _ _
     (chartAlgebra (hF := hF)
       (openChartInclusion B S hS F U ((chartScheme U).basicOpen f)))
   rw [halg]
@@ -586,8 +582,8 @@ end Chart
 
 /-- An `𝒪_X`-module all of whose groups of sections are subsingletons is zero. -/
 theorem isZero_of_subsingleton_val_obj (X : AlgebraicSpaces B S hS)
-    (F : Modules.{u, m} B S hS X.1 X.2)
-    (h : ∀ U : (SmallEtale B S hS X.1)ᵒᵖ, Subsingleton (F.val.obj U)) :
+    (F : Modules.{u, m} B S hS X.obj X.property)
+    (h : ∀ U : (SmallEtale B S hS X.obj)ᵒᵖ, Subsingleton (F.val.obj U)) :
     IsZero F := by
   refine (IsZero.iff_id_eq_zero F).mpr ?_
   ext U s
@@ -598,8 +594,8 @@ theorem isZero_of_subsingleton_val_obj (X : AlgebraicSpaces B S hS)
 /-- An étale chart of the algebraic space represented by `V`, read as an étale chart of `X`,
 comes with a morphism of charts to `V`: its structure morphism to `V` is the morphism of the big
 fppf site given by the Yoneda lemma. -/
-private def chartHomOver (X : AlgebraicSpaces B S hS) (V : SmallEtale B S hS X.1)
-    (A : SmallEtale B S hS (chartSpace B S hS X V).1) :
+private def chartHomOver (X : AlgebraicSpaces B S hS) (V : SmallEtale B S hS X.obj)
+    (A : SmallEtale B S hS (chartSpace B S hS X V).obj) :
     (smallEtalePostcomp B S hS (chartToSpace B S hS X V)
       (isEtale_chartToSpace B S hS X V)).obj A ⟶ V :=
   ObjectProperty.homMk (CostructuredArrow.homMk (yonedaEquiv A.obj.hom)
@@ -608,9 +604,9 @@ private def chartHomOver (X : AlgebraicSpaces B S hS) (V : SmallEtale B S hS X.1
 
 /-- An étale chart of `X` over `V`, read as an étale chart of the algebraic space represented
 by `V`. -/
-private def chartOfHom (X : AlgebraicSpaces B S hS) (V : SmallEtale B S hS X.1)
-    {W : SmallEtale B S hS X.1} (g : W ⟶ V) :
-    SmallEtale B S hS (chartSpace B S hS X V).1 :=
+private def chartOfHom (X : AlgebraicSpaces B S hS) (V : SmallEtale B S hS X.obj)
+    {W : SmallEtale B S hS X.obj} (g : W ⟶ V) :
+    SmallEtale B S hS (chartSpace B S hS X V).obj :=
   ⟨CostructuredArrow.mk (yoneda.map g.hom.left),
     SmallEtale.presheaf_etale_yoneda_map B S hS g.hom.left W.property V.property
       (CostructuredArrow.w g.hom)⟩
@@ -618,27 +614,27 @@ private def chartOfHom (X : AlgebraicSpaces B S hS) (V : SmallEtale B S hS X.1)
 /-- Reading an étale chart of `X` over `V` as a chart of the space represented by `V` and
 pushing it back down recovers the chart. -/
 private theorem smallEtalePostcomp_chartOfHom (X : AlgebraicSpaces B S hS)
-    (V : SmallEtale B S hS X.1) {W : SmallEtale B S hS X.1} (g : W ⟶ V) :
+    (V : SmallEtale B S hS X.obj) {W : SmallEtale B S hS X.obj} (g : W ⟶ V) :
     (smallEtalePostcomp B S hS (chartToSpace B S hS X V)
       (isEtale_chartToSpace B S hS X V)).obj (chartOfHom B S hS X V g) = W :=
   ObjectProperty.FullSubcategory.ext
-    (congrArg (fun α : yoneda.obj W.obj.left ⟶ X.1 =>
-      (CostructuredArrow.mk α : CostructuredArrow yoneda X.1)) (CostructuredArrow.w g.hom))
+    (congrArg (fun α : yoneda.obj W.obj.left ⟶ X.obj =>
+      (CostructuredArrow.mk α : CostructuredArrow yoneda X.obj)) (CostructuredArrow.w g.hom))
 
 /-- **The restriction of an `𝒪_X`-module to an étale chart `V` vanishes exactly when the module
 has no sections over any étale chart of `X` lying over `V`.** The étale charts of the algebraic
 space represented by `V` are the étale charts of `X` over `V`, and restriction along an étale
 morphism is restriction of sections. -/
 theorem isZero_etaleModulePullback_chartToSpace_iff (X : AlgebraicSpaces B S hS)
-    (V : SmallEtale B S hS X.1) (F : Modules.{u, m} B S hS X.1 X.2) :
+    (V : SmallEtale B S hS X.obj) (F : Modules.{u, m} B S hS X.obj X.property) :
     IsZero ((etaleModulePullback B S hS (chartToSpace B S hS X V)
         (isEtale_chartToSpace B S hS X V)).obj F) ↔
-      ∀ W : SmallEtale B S hS X.1, (W ⟶ V) → Subsingleton (F.val.obj (op W)) := by
+      ∀ W : SmallEtale B S hS X.obj, (W ⟶ V) → Subsingleton (F.val.obj (op W)) := by
   constructor
   · intro hz W g
     have h2 := subsingleton_sections_of_isZero B S hS (chartSpace B S hS X V) hz
       (op (chartOfHom B S hS X V g))
-    exact (congrArg (fun Z : SmallEtale B S hS X.1 => Subsingleton (F.val.obj (op Z)))
+    exact (congrArg (fun Z : SmallEtale B S hS X.obj => Subsingleton (F.val.obj (op Z)))
       (smallEtalePostcomp_chartOfHom B S hS X V g)).mp h2
   · intro h
     refine isZero_of_subsingleton_val_obj B S hS (chartSpace B S hS X V) _ fun A => ?_
@@ -652,11 +648,11 @@ the whole structure sheaf has its support inside the zero locus of the ideal.** 
 unit locus lies in the image of such a chart, over which the module vanishes, so the support of
 the module misses that image. -/
 theorem supportOfSheaf_subset_idealZeroLocus_of_forall_subsingleton
-    (X : AlgebraicSpaces B S hS) (F : Modules.{u, m} B S hS X.1 X.2)
+    (X : AlgebraicSpaces B S hS) (F : Modules.{u, m} B S hS X.obj X.property)
     (I : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
-    (h : ∀ V : SmallEtale B S hS X.1, I.obj (op V) = ⊤ →
-      ∀ W : SmallEtale B S hS X.1, (W ⟶ V) → Subsingleton (F.val.obj (op W))) :
-    supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F) ⊆
+    (h : ∀ V : SmallEtale B S hS X.obj, I.obj (op V) = ⊤ →
+      ∀ W : SmallEtale B S hS X.obj, (W ⟶ V) → Subsingleton (F.val.obj (op W))) :
+    supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F) ⊆
       idealZeroLocus B S hS X I := by
   intro x hx
   rw [mem_idealZeroLocus_iff]
@@ -666,11 +662,11 @@ theorem supportOfSheaf_subset_idealZeroLocus_of_forall_subsingleton
       (isEtale_chartToSpace B S hS X V)).obj F)).mpr
     ((isZero_etaleModulePullback_chartToSpace_iff B S hS X V F).mpr (h V hV))
   rw [supportOfSheaf_chartToSpace] at hempty
-  have hyx : pointsMap B S hS (chartSpace B S hS X V).1
+  have hyx : pointsMap B S hS (chartSpace B S hS X V).obj
       (chartToSpace B S hS X V).hom y = x := hy
-  have hy2 : pointsMap B S hS (chartSpace B S hS X V).1
+  have hy2 : pointsMap B S hS (chartSpace B S hS X V).obj
       (chartToSpace B S hS X V).hom y ∈
-      supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F) := by
+      supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F) := by
     rw [hyx]
     exact hx
   exact Set.eq_empty_iff_forall_notMem.mp hempty y hy2
@@ -680,19 +676,19 @@ chart on which the sheaf of ideals is the whole structure sheaf.** The image of 
 in the unit locus, which misses the support, so the restriction of the module to the chart has
 empty support and therefore vanishes. -/
 theorem subsingleton_sections_of_supportOfSheaf_subset_idealZeroLocus
-    (X : AlgebraicSpaces B S hS) (F : Modules.{u, m} B S hS X.1 X.2)
+    (X : AlgebraicSpaces B S hS) (F : Modules.{u, m} B S hS X.obj X.property)
     (I : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
-    (hsupp : supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F) ⊆
+    (hsupp : supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F) ⊆
       idealZeroLocus B S hS X I)
-    (V : SmallEtale B S hS X.1) (hV : I.obj (op V) = ⊤) :
+    (V : SmallEtale B S hS X.obj) (hV : I.obj (op V) = ⊤) :
     Subsingleton (F.val.obj (op V)) := by
   refine (isZero_etaleModulePullback_chartToSpace_iff B S hS X V F).mp ?_ V (𝟙 V)
   refine (supportOfSheaf_eq_empty_iff_isZero B S hS (chartSpace B S hS X V) _).mp ?_
   rw [supportOfSheaf_chartToSpace]
   refine Set.eq_empty_of_forall_notMem fun y hy => ?_
-  have hy2 : pointsMap B S hS (chartSpace B S hS X V).1
+  have hy2 : pointsMap B S hS (chartSpace B S hS X V).obj
       (chartToSpace B S hS X V).hom y ∈
-      supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F) := hy
+      supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F) := hy
   exact (mem_idealZeroLocus_iff B S hS X I _).mp (hsupp hy2) V hV ⟨y, rfl⟩
 
 /-! ### A surjective Noetherian affine chart -/
@@ -702,25 +698,25 @@ chart.** There is an étale chart of `X` whose underlying scheme is affine with 
 global sections and which is surjective, both as a relatively representable morphism and on
 points. No quasi-separatedness is needed. -/
 theorem exists_surjective_isNoetherianAffineChart_of_isQuasiCompactSpace
-    (X : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS X.1)
-    (hLN : HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} => IsLocallyNoetherian V)) :
-    ∃ U : SmallEtale B S hS X.1,
-      IsNoetherianAffineChart B S hS X.1 U ∧
+    (X : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS X.obj)
+    (hLN : HasEtaleLocalProperty B S hS X.obj (fun V : Scheme.{u} => IsLocallyNoetherian V)) :
+    ∃ U : SmallEtale B S hS X.obj,
+      IsNoetherianAffineChart B S hS X.obj U ∧
         (MorphismProperty.inverseImage (@Surjective.{u} : MorphismProperty Scheme.{u})
-            (BigFppfOver.toScheme B S hS)).presheaf U.1.hom ∧
+            (BigFppfOver.toScheme B S hS)).presheaf U.obj.hom ∧
           Function.Surjective (pointsMap B S hS
-            (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj U)) U.1.hom) := by
+            (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj U)) U.obj.hom) := by
   obtain ⟨U₀, f, hAff, hSurj, hEt⟩ :=
-    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS X.1 X.2).1 hqc
+    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS X.obj X.property).1 hqc
   have hEt' : (MorphismProperty.inverseImage
       (@Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf f :=
     presheaf_etale_of_isEtale B S hS hEt
   refine ⟨⟨CostructuredArrow.mk f, hEt'⟩, ⟨hAff, ?_⟩, hSurj,
-    (surjective_iff_surjective_pointsMap B S hS X.1 X.2 U₀ f).1 hSurj⟩
+    (surjective_iff_surjective_pointsMap B S hS X.obj X.property U₀ f).1 hSurj⟩
   have hLN : IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj U₀) :=
-    (exists_atlas_iff_forall_etale B S hS X.1
-      (fun V : Scheme.{u} => IsLocallyNoetherian V) X.2).1 hLN U₀ f hEt'
+    (exists_atlas_iff_forall_etale B S hS X.obj
+      (fun V : Scheme.{u} => IsLocallyNoetherian V) X.property).1 hLN U₀ f hEt'
   exact isNoetherianRing_Γ_of_isLocallyNoetherian
     ((BigFppfOver.toScheme B S hS).obj U₀) hAff hLN
 
@@ -729,13 +725,13 @@ chart of `X` whose underlying scheme is affine with Noetherian ring of global se
 is surjective, both as a relatively representable morphism and on points. -/
 theorem exists_surjective_isNoetherianAffineChart
     (hZ : B.Contains (⊤_ Scheme.{u})) (X : AlgebraicSpaces B S hS)
-    (hN : IsNoetherian B S hS hZ X.1) :
-    ∃ U : SmallEtale B S hS X.1,
-      IsNoetherianAffineChart B S hS X.1 U ∧
+    (hN : IsNoetherian B S hS hZ X.obj) :
+    ∃ U : SmallEtale B S hS X.obj,
+      IsNoetherianAffineChart B S hS X.obj U ∧
         (MorphismProperty.inverseImage (@Surjective.{u} : MorphismProperty Scheme.{u})
-            (BigFppfOver.toScheme B S hS)).presheaf U.1.hom ∧
+            (BigFppfOver.toScheme B S hS)).presheaf U.obj.hom ∧
           Function.Surjective (pointsMap B S hS
-            (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj U)) U.1.hom) :=
+            (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj U)) U.obj.hom) :=
   exists_surjective_isNoetherianAffineChart_of_isQuasiCompactSpace B S hS X hN.1 hN.2.2
 
 /-! ### The forward implication -/
@@ -745,16 +741,16 @@ support of the module lies in the zero locus of the ideal.  No finiteness hypoth
 over a chart on which the sheaf of ideals is the whole structure sheaf, and over every chart
 below it, the module has no sections at all. -/
 theorem supportOfSheaf_subset_idealZeroLocus_of_idealSmul_idealPow_top_eq_bot
-    (X : AlgebraicSpaces B S hS) (M : Modules.{u, m} B S hS X.1 X.2)
+    (X : AlgebraicSpaces B S hS) (M : Modules.{u, m} B S hS X.obj X.property)
     (I : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule) {n : ℕ}
     (hn : Stacks.Sites.idealSmul (M := M)
-      (Stacks.Sites.idealPow (O := (smallEtaleRingedSite B S hS X.1 X.2).O) I n) ⊤ = ⊥) :
-    supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj M) ⊆
+      (Stacks.Sites.idealPow (O := (smallEtaleRingedSite B S hS X.obj X.property).O) I n) ⊤ = ⊥) :
+    supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj M) ⊆
       idealZeroLocus B S hS X I := by
   refine supportOfSheaf_subset_idealZeroLocus_of_forall_subsingleton B S hS X M I
     fun V hV W g => ?_
-  exact subsingleton_sections_of_chartIdeal_eq_top B S hS X.1 X.2 I M
-    ((idealSmul_idealPow_top_eq_bot_iff B S hS X.1 X.2 I M n).1 hn W)
+  exact subsingleton_sections_of_chartIdeal_eq_top B S hS X.obj X.property I M
+    ((idealSmul_idealPow_top_eq_bot_iff B S hS X.obj X.property I M n).1 hn W)
     (SheafOfModules.Submodule.unit_obj_eq_top_of_map I g.op hV)
 
 /-! ### Stacks 07UK -/
@@ -763,19 +759,20 @@ theorem supportOfSheaf_subset_idealZeroLocus_of_idealSmul_idealPow_top_eq_bot
 algebraic space.** If a coherent module `F` has no sections over the charts on which the
 quasi-coherent sheaf of ideals `ℐ` is the unit ideal, then `ℐⁿ F = 0` for some `n`. -/
 theorem exists_idealPowSmul_eq_bot_of_forall_subsingleton (X : AlgebraicSpaces B S hS)
-    (hqc : IsQuasiCompactSpace B S hS X.1)
-    (hLN : HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} => IsLocallyNoetherian V))
-    (M : Modules.{u, u} B S hS X.1 X.2) (hM : IsCoherent B S hS X.1 X.2 M)
+    (hqc : IsQuasiCompactSpace B S hS X.obj)
+    (hLN : HasEtaleLocalProperty B S hS X.obj (fun V : Scheme.{u} => IsLocallyNoetherian V))
+    (M : Modules.{u, u} B S hS X.obj X.property) (hM : IsCoherent B S hS X.obj X.property M)
     (I : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
     (hI : I.toSheafOfModules.IsQuasicoherentOnSite)
-    (h : ∀ V : SmallEtale B S hS X.1, I.obj (op V) = ⊤ → Subsingleton (M.val.obj (op V))) :
+    (h : ∀ V : SmallEtale B S hS X.obj, I.obj (op V) = ⊤ → Subsingleton (M.val.obj (op V))) :
     ∃ n : ℕ, Stacks.Sites.idealSmul (M := M)
-        (Stacks.Sites.idealPow (O := (smallEtaleRingedSite B S hS X.1 X.2).O) I n) ⊤ = ⊥ := by
+        (Stacks.Sites.idealPow (O := (smallEtaleRingedSite B S hS X.obj X.property).O) I
+            n) ⊤ = ⊥ := by
   obtain ⟨U, hU, -, hUsurj⟩ :=
     exists_surjective_isNoetherianAffineChart_of_isQuasiCompactSpace B S hS X hqc hLN
-  obtain ⟨n, hn⟩ := exists_pow_sectionIdeal_smul_top_eq_bot B S hS X.1 X.2 M hM I U hU h
-  exact ⟨n, (idealSmul_idealPow_top_eq_bot_iff B S hS X.1 X.2 I M n).2
-    (sectionIdeal_pow_smul_top_eq_bot_of_surjective_affine_chart B S hS X.1 X.2 M
+  obtain ⟨n, hn⟩ := exists_pow_sectionIdeal_smul_top_eq_bot B S hS X.obj X.property M hM I U hU h
+  exact ⟨n, (idealSmul_idealPow_top_eq_bot_iff B S hS X.obj X.property I M n).2
+    (sectionIdeal_pow_smul_top_eq_bot_of_surjective_affine_chart B S hS X.obj X.property M
       hM.toIsQuasicoherentOnSite I hI U hU.1 hUsurj n hn)⟩
 
 /-- **Stacks 07UK, on a quasi-compact locally Noetherian algebraic space.** The statement of
@@ -783,14 +780,14 @@ theorem exists_idealPowSmul_eq_bot_of_forall_subsingleton (X : AlgebraicSpaces B
 without quasi-separatedness: `ℐⁿ F = 0` for some `n` if and only if the support of the coherent
 module `F` lies in the zero locus of the quasi-coherent sheaf of ideals `ℐ`. -/
 theorem exists_idealPowSmul_eq_bot_iff_supportOfSheaf_subset_idealZeroLocus_of_isQuasiCompactSpace
-    (X : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS X.1)
-    (hLN : HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} => IsLocallyNoetherian V))
-    (M : Modules.{u, u} B S hS X.1 X.2) (hM : IsCoherent B S hS X.1 X.2 M)
+    (X : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS X.obj)
+    (hLN : HasEtaleLocalProperty B S hS X.obj (fun V : Scheme.{u} => IsLocallyNoetherian V))
+    (M : Modules.{u, u} B S hS X.obj X.property) (hM : IsCoherent B S hS X.obj X.property M)
     (I : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
     (hI : I.toSheafOfModules.IsQuasicoherentOnSite) :
     (∃ n : ℕ, Stacks.Sites.idealSmul (M := M)
-        (Stacks.Sites.idealPow (O := (smallEtaleRingedSite B S hS X.1 X.2).O) I n) ⊤ = ⊥) ↔
-      supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj M) ⊆
+        (Stacks.Sites.idealPow (O := (smallEtaleRingedSite B S hS X.obj X.property).O) I n) ⊤ = ⊥) ↔
+      supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj M) ⊆
         idealZeroLocus B S hS X I :=
   ⟨fun ⟨_, hn⟩ => supportOfSheaf_subset_idealZeroLocus_of_idealSmul_idealPow_top_eq_bot
       B S hS X M I hn,
@@ -814,13 +811,13 @@ annihilation to every chart. -/
 @[stacks 07UK, ega "I 9.3.4" "more general"]
 theorem exists_idealPowSmul_eq_bot_iff_supportOfSheaf_subset_idealZeroLocus
     (hZ : B.Contains (⊤_ Scheme.{u})) (X : AlgebraicSpaces B S hS)
-    (hN : IsNoetherian B S hS hZ X.1)
-    (M : Modules.{u, u} B S hS X.1 X.2) (hM : IsCoherent B S hS X.1 X.2 M)
+    (hN : IsNoetherian B S hS hZ X.obj)
+    (M : Modules.{u, u} B S hS X.obj X.property) (hM : IsCoherent B S hS X.obj X.property M)
     (I : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
     (hI : I.toSheafOfModules.IsQuasicoherentOnSite) :
     (∃ n : ℕ, Stacks.Sites.idealSmul (M := M)
-        (Stacks.Sites.idealPow (O := (smallEtaleRingedSite B S hS X.1 X.2).O) I n) ⊤ = ⊥) ↔
-      supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj M) ⊆
+        (Stacks.Sites.idealPow (O := (smallEtaleRingedSite B S hS X.obj X.property).O) I n) ⊤ = ⊥) ↔
+      supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj M) ⊆
         idealZeroLocus B S hS X I :=
   exists_idealPowSmul_eq_bot_iff_supportOfSheaf_subset_idealZeroLocus_of_isQuasiCompactSpace
     B S hS X hN.1 hN.2.2 M hM I hI

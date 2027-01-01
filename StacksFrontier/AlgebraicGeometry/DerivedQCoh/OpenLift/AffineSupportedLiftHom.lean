@@ -45,8 +45,6 @@ open Stacks.Cohomology.DerivedAdjunctionOnRingedSpaces (derivedPullback)
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 /-- In any category, if `m ≫ (eR⁻¹ ≫ e⁻¹ ≫ α) = g` for an isomorphism `m`, then
 `(e ≪≫ eR ≪≫ m⁻¹) ≫ g = α`. -/
 theorem iso_trans_trans_symm_comp_eq {C : Type*} [Category C] {A B C' D Y : C} (e : A ≅ B)

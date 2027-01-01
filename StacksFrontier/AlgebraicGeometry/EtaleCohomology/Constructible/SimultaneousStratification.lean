@@ -85,7 +85,7 @@ public theorem exists_stratification_isStratifiedSheaf_pair (X : B.Scheme)
     {F G : Sheaf (SmallEtale.topology B X.obj X.property) D}
     (hF : IsStratifiedSheaf B X P F) (hG : IsStratifiedSheaf B X P G)
     (V : X.obj.affineOpens) :
-    ∃ r : ConstructibleStratification B X V.1, ∀ k,
+    ∃ r : ConstructibleStratification B X V.val, ∀ k,
       P (r.piece k) (((smallEtaleBaseChange B (r.inclusion k)).sheafPullback D
           (SmallEtale.topology B X.obj X.property)
           (SmallEtale.topology B (r.piece k).obj (r.piece k).property)).obj F) ∧

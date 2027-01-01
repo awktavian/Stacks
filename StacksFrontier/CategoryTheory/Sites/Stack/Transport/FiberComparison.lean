@@ -83,7 +83,7 @@ lemma pullbackFiberFunctorFiberIso_naturality {U : 𝒞} {x y : 𝒳.p.Fiber U} 
     (e.fiberMapFunctor V).map (pullbackFiberHom φ f) ≫ (e.pullbackFiberFunctorFiberIso y f).hom =
       (e.pullbackFiberFunctorFiberIso x f).hom ≫
         pullbackFiberHom ((e.fiberMapFunctor U).map φ) f := by
-  refine fiber_hom_ext_of_cartesian f (IsPreFibered.pullbackMap (e.fiberMap y).2 f)
+  refine fiber_hom_ext_of_cartesian f (IsPreFibered.pullbackMap (e.fiberMap y).property f)
     (IsPreFibered.pullbackMap.IsCartesian _ _) _ _ ?_
   simp only [Functor.map_comp, Category.assoc, fiberInclusion_map_fiberMapFunctor_map,
     fiberInclusion_map_pullbackFiberFunctorFiberIso_hom, pullbackFiberFunctorIso_hom_fac,
@@ -101,7 +101,8 @@ lemma pullbackFiberFunctorFiberIso_comp {U : 𝒞} (x : 𝒳.p.Fiber U) {V Z : �
       (e.pullbackFiberFunctorFiberIso (pullbackFiber 𝒳.p x f) γ).hom ≫
         pullbackFiberHom (e.pullbackFiberFunctorFiberIso x f).hom γ ≫
         (pullbackFiberCompIso (e.fiberMap x) f γ).hom := by
-  refine fiber_hom_ext_of_cartesian (γ ≫ f) (IsPreFibered.pullbackMap (e.fiberMap x).2 (γ ≫ f))
+  refine fiber_hom_ext_of_cartesian (γ ≫
+      f) (IsPreFibered.pullbackMap (e.fiberMap x).property (γ ≫ f))
     (IsPreFibered.pullbackMap.IsCartesian _ _) _ _ ?_
   simp only [Functor.map_comp, Category.assoc, fiberInclusion_map_fiberMapFunctor_map,
     fiberInclusion_map_pullbackFiberFunctorFiberIso_hom, pullbackFiberFunctorIso_hom_fac,

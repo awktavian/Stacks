@@ -31,6 +31,9 @@ trivial lift.
 * [Stacks Project, Tag 08WA](https://stacks.math.columbia.edu/tag/08WA)
 -/
 
+attribute [local instance 10000]
+  AlgebraicGeometry.Space.QuotientSituation.relBaseBottom_hasWeakSheafify
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -39,7 +42,6 @@ open Stacks.Sheaves.ToposPushforward (pushforwardCommRingFunctor)
 
 attribute [local instance 2000] CategoryTheory.instHasWeakSheafifyOfHasSheafify
 attribute [local instance 6000] IsIso.epi_of_iso IsIso.mono_of_iso
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 5000] Abelian.has_kernels Abelian.has_cokernels
 
 attribute [local instance 10000]
@@ -55,12 +57,12 @@ universe u
 
 namespace Deformation.ToposThickening.ThickeningTargetMorphism
 
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 
 universe vX uX vY₁ uY₁ vY₂ uY₂ w
 
-variable {X : RingedTopos.{vX, uX, w}} {Y₁ : RingedTopos.{vY₁, uY₁, w}}
-  {Y₂ : RingedTopos.{vY₂, uY₂, w}}
+variable {X : RingedSite.{uX, vX, w}} {Y₁ : RingedSite.{uY₁, vY₁, w}}
+  {Y₂ : RingedSite.{uY₂, vY₂, w}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y₁.J.HasSheafCompose (forget RingCat.{w})]
   [Y₂.J.HasSheafCompose (forget RingCat.{w})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]

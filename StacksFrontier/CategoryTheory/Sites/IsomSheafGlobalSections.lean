@@ -55,7 +55,7 @@ noncomputable def overPullbackFullyFaithfulOfIsTerminal (hT : IsTerminal T) :
 noncomputable def isoEquivSubtypeIsIso {D : Type*} [Category D] (P Q : D) :
     (P ≅ Q) ≃ { f : P ⟶ Q // IsIso f } where
   toFun e := ⟨e.hom, inferInstance⟩
-  invFun f := @asIso _ _ _ _ f.1 f.2
+  invFun f := @asIso _ _ _ _ f.val f.property
   left_inv _ := Iso.ext rfl
   right_inv _ := Subtype.ext rfl
 
@@ -71,7 +71,7 @@ noncomputable def isoEquivSheafIsomObjIsTerminal (hT : IsTerminal T) (F G : Shea
 /-- The identification of isomorphisms with sections of `Isom(F, G)` over a terminal object is
 restriction of the underlying morphism to the slice site. -/
 theorem isoEquivSheafIsomObjIsTerminal_coe (hT : IsTerminal T) (F G : Sheaf J A) (e : F ≅ G) :
-    (isoEquivSheafIsomObjIsTerminal J A hT F G e).1 = (J.overPullback A T).map e.hom :=
+    (isoEquivSheafIsomObjIsTerminal J A hT F G e).val = (J.overPullback A T).map e.hom :=
   rfl
 
 /-- The sections of `Isom_{Λ̲}(F, G)` over a terminal object are the isomorphisms of the two

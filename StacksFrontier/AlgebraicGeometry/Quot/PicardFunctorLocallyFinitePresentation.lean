@@ -39,7 +39,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 section StageFunctor
 
-variable {Y : AlgebraicSpaces B S hS} (X : BigFppfOver B S hS) (y : Y.1.obj (op X))
+variable {Y : AlgebraicSpaces B S hS} (X : BigFppfOver B S hS) (y : Y.obj.obj (op X))
 
 /-- The morphism of algebraic spaces `X ⟶ Y` that a section `y` of `Y` over `X` is. -/
 private abbrev sectionHom : (schemeSpaceFunctor B S hS).obj X ⟶ Y :=
@@ -56,8 +56,8 @@ private def overStage : Over X ⥤ SchemesOver Y where
   map_comp _ _ := by ext; rfl
 
 private theorem testPoint_overStage (U : Over X) :
-    testPoint ((overStage X y).obj U) = Y.1.map U.hom.op y := by
-  show yonedaEquiv (yoneda.map U.hom ≫ yonedaEquiv.symm y) = _
+    testPoint ((overStage X y).obj U) = Y.obj.map U.hom.op y := by
+  change yonedaEquiv (yoneda.map U.hom ≫ yonedaEquiv.symm y) = _
   rw [yonedaEquiv_comp, yonedaEquiv_yoneda_map]
   rfl
 

@@ -102,17 +102,18 @@ def tailInclusion (i₁ : I) : {j : I // i₁ ≤ j} ⥤ I :=
 
 /-- The tail `{j // i₁ ≤ j}` of a preorder, as stages over `i₁` in the opposite category. -/
 def tailOver (i₁ : I) : {j : I // i₁ ≤ j}ᵒᵖ ⥤ Over (op i₁) where
-  obj j := Over.mk (homOfLE j.unop.2).op
-  map g := Over.homMk (homOfLE (leOfHom g.unop)).op (Quiver.Hom.unop_inj (Subsingleton.elim _ _))
-  map_id _ := by ext; exact Quiver.Hom.unop_inj (Subsingleton.elim _ _)
-  map_comp _ _ := by ext; exact Quiver.Hom.unop_inj (Subsingleton.elim _ _)
+  obj j := Over.mk (homOfLE j.unop.property).op
+  map g := Over.homMk (homOfLE (leOfHom g.unop)).op
+    (Quiver.Hom.unop_inj (C := I) (Subsingleton.elim _ _))
+  map_id _ := by ext; exact Subsingleton.elim _ _
+  map_comp _ _ := by ext; exact Subsingleton.elim _ _
 
 /-- A tail of a directed preorder is directed. -/
 theorem isDirected_tail [IsDirected I (· ≤ ·)] (i₁ : I) :
     IsDirected {j : I // i₁ ≤ j} (· ≤ ·) :=
   ⟨fun a b => by
-    obtain ⟨c, hac, hbc⟩ := directed_of (· ≤ ·) a.1 b.1
-    exact ⟨⟨c, a.2.trans hac⟩, hac, hbc⟩⟩
+    obtain ⟨c, hac, hbc⟩ := directed_of (· ≤ ·) a.val b.val
+    exact ⟨⟨c, a.property.trans hac⟩, hac, hbc⟩⟩
 
 variable [IsDirected I (· ≤ ·)]
 
@@ -131,10 +132,10 @@ theorem initial_tailOver (i₁ : I) : (tailOver i₁).Initial := by
   have : Nonempty {j : I // i₁ ≤ j} := ⟨⟨i₁, le_rfl⟩⟩
   refine Functor.initial_of_exists_of_isCofiltered _ (fun d => ?_) (fun {d c} s s' => ?_)
   · exact ⟨op ⟨d.left.unop, leOfHom d.hom.unop⟩, ⟨Over.homMk (𝟙 _)
-      (Quiver.Hom.unop_inj (Subsingleton.elim _ _))⟩⟩
+      (Quiver.Hom.unop_inj (C := I) (Subsingleton.elim _ _))⟩⟩
   · refine ⟨c, 𝟙 _, ?_⟩
     ext
-    exact Quiver.Hom.unop_inj (Subsingleton.elim _ _)
+    exact Subsingleton.elim _ _
 
 end Tail
 
@@ -217,10 +218,10 @@ def NoetherianLimitSystem.tailDescentSituation (N : NoetherianLimitSystem B _ hZ
   haveI := isDirected_tail i₁
   haveI := final_tailInclusion i₁
   { system := (tailInclusion i₁).op ⋙ N.system
-    algebraicSpace := fun j => N.system_isAlgebraicSpace j.1
+    algebraicSpace := fun j => N.system_isAlgebraicSpace j.val
     transition_affine := fun _ => N.transition_affine _
-    quasiCompact := fun j => (N.noetherian j.1).1
-    quasiSeparated := fun j => (N.noetherian j.1).2.1
+    quasiCompact := fun j => (N.noetherian j.val).1
+    quasiSeparated := fun j => (N.noetherian j.val).2.1
     limitCone := N.limitCone.whisker (tailInclusion i₁).op
     isLimit := (Functor.Initial.isLimitWhiskerEquiv (tailInclusion i₁).op _).symm N.isLimit
     limitAlgebraicSpace := N.limit_isAlgebraicSpace
@@ -291,11 +292,11 @@ theorem isProper_tailDescentHom_app (hX : IsAlgebraicSpace B _ hZ X)
     (hp : IsProper B _ hZ G.modelMap) (i : {j : I // G.index ≤ j}) :
     IsProper B _ hZ ((G.tailDescentHom hX hW hG).app (op i)) :=
   isProper_comp B _ hZ (imageSystem_isAlgebraicSpace G _) (isAlgebraicSpace_stageTarget G _)
-    (N.system_isAlgebraicSpace i.1) _ _
+    (N.system_isAlgebraicSpace i.val) _ _
     (isProper_of_isClosedImmersion B _ hZ (imageSystem_isAlgebraicSpace G _)
       (isAlgebraicSpace_stageTarget G _) _ (isClosedSubspace_stageImage G _).2)
     (isProper_pullback_fst B _ hZ G.model_isAlgebraicSpace (N.system_isAlgebraicSpace G.index)
-      (N.system_isAlgebraicSpace i.1) _ _ hp)
+      (N.system_isAlgebraicSpace i.val) _ _ hp)
 
 /-- The tail morphism of a good diagram with proper model is of finite presentation at every
 stage. -/
@@ -304,7 +305,7 @@ theorem isFinitePresentation_tailDescentHom_app (hX : IsAlgebraicSpace B _ hZ X)
     (hp : IsProper B _ hZ G.modelMap) (i : {j : I // G.index ≤ j}) :
     IsFinitePresentation B _ hZ ((G.tailDescentHom hX hW hG).app (op i)) :=
   isFinitePresentation_of_isFiniteType B _ hZ (imageSystem_isAlgebraicSpace G _)
-    (N.system_isAlgebraicSpace i.1) _ (N.noetherian i.1).2.2
+    (N.system_isAlgebraicSpace i.val) _ (N.noetherian i.val).2.2
     (G.isProper_tailDescentHom_app hX hW hG hp i).2.1
     (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B _ hZ hZ
       (imageSystem_isAlgebraicSpace G _) (isAbsolutelyQuasiSeparated_imageSystem_obj G hW _) _)
@@ -492,7 +493,9 @@ theorem exists_descentSituation_arrow_of_convNoetherianApproximation
   -- Stacks 0A0W: a closed immersion into a proper space of finite presentation over `Y`.
   obtain ⟨K, _, _, ⟨k⟩, DK, t, π, hDK, ht, -, hπ, hπt, -⟩ := h0A0W hX hY f hf hYqc hYqs
   set p := t.app (op k)
-  have hιp : π.app (op k) ≫ p = f := by simpa using NatTrans.congr_app hπt (op k)
+  have hιp : π.app (op k) ≫ p = f := by
+    have h := NatTrans.congr_app hπt (op k)
+    rwa [NatTrans.comp_app, Functor.const_map_app] at h
   -- Stacks 07SK: a model of `X' ⟶ Y` at a stage.
   obtain ⟨⟨j₀⟩, W₀, hW₀, hW₀fp, ⟨e₀⟩⟩ := h07SK D hA A.isAlgebraicSpace
     A.isAffineHom_map hDqc A.isAbsolutelyQuasiSeparated (Over.mk (p ≫ eL.hom))
@@ -538,7 +541,7 @@ theorem exists_descentSituation_arrow_of_convNoetherianApproximation
     G.tailDescentSituation_π_app_comp_tailDescentHom_app hX hWqs hGlim,
     fun i => ⟨G.isProper_tailDescentHom_app hX hWqs hGlim hmodel i,
       G.isFinitePresentation_tailDescentHom_app hX hWqs hGlim hmodel i⟩,
-    fun i => (hDZ (op i.1)).1, hImage N G hA, hTail D i₁ hA⟩
+    fun i => (hDZ (op i.val)).1, hImage N G hA, hTail D i₁ hA⟩
 
 /-- **Stacks 0A0X, as a morphism of descent situations, from the approximations it is proved
 with.** Let `f : X ⟶ Y` be a proper morphism of algebraic spaces over `ℤ` with `Y`
@@ -805,14 +808,14 @@ theorem exists_descentSituation_arrow_conv_of_approximations
         (f' : X' ⟶ representedAlgebraicSpace B _ hZ U), IsProper B _ hZ f'.hom →
       ∃ (I : Type u) (_ : Preorder I) (_ : IsDirected I (· ≤ ·))
         (DX DY : DescentSituation B (⊤_ Scheme.{u}) hZ hZ I) (φ : DX.system ⟶ DY.system)
-        (eX : DX.limitCone.pt ≅ X'.1) (eY : DY.limitCone.pt ≅ yoneda.obj U),
+        (eX : DX.limitCone.pt ≅ X'.obj) (eY : DY.limitCone.pt ≅ yoneda.obj U),
         (∀ i : I, DX.limitCone.π.app (op i) ≫ φ.app (op i) =
           eX.hom ≫ f'.hom ≫ eY.inv ≫ DY.limitCone.π.app (op i)) ∧
         (∀ i : I, IsProper B _ hZ (φ.app (op i)) ∧ IsFinitePresentation B _ hZ (φ.app (op i))) ∧
         (∀ i : I, IsFinitePresentation B _ hZ (terminal.from (DY.system.obj (op i)))) ∧
         Conv DX.system ∧ Conv DY.system := fun U hU X' f' hf' =>
   exists_descentSituation_arrow_of_approximations hZ Conv Conv hW hconv h0A0W h07SK h08K1
-    h0CP9 hTail hImage X'.2 (isAlgebraicSpace_yoneda B _ hZ U) f'.hom hf'
+    h0CP9 hTail hImage X'.property (isAlgebraicSpace_yoneda B _ hZ U) f'.hom hf'
     (isQuasiCompactSpace_yoneda_of_isAffine B _ hZ U hU)
     (isAbsolutelyQuasiSeparated_of_isQuasiSeparatedScheme B _ hZ (yoneda.obj U) hZ
       ⟨U, inferInstance, ⟨Functor.RepresentableBy.yoneda U⟩⟩)

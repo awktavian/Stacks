@@ -15,10 +15,14 @@ morphisms.
 
 These two facts were kept as `local instance`s, copied verbatim into four different files, so
 that they would not enter global instance search (sheafification on an essentially small site
-is far too eager a fact to offer everywhere); this file gives them one shared home as
-`scoped instance`s. A consumer that wants them brings them into local instance search with
-`attribute [local instance]` naming them fully qualified, exactly as it would have named its
-own former private copy.
+is far too eager a fact to offer everywhere); this file gives them one shared home as theorems.
+They are not instances, not even scoped ones: at `AddCommGrpCat.{u}`, the universe of the site,
+Mathlib's plus construction already provides both facts, and a file that wants a cheaper
+instance installs the diagonal pair
+`CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal` and
+`CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal` with
+`attribute [local instance high]`, so that every file of the family spells these instances the
+same way.
 
 ## Main definitions
 
@@ -35,14 +39,18 @@ universe u
 namespace Stacks.Topology.RingedSpaceSheafifyOpens
 
 /-- Sheafification of presheaves of abelian groups exists on the open-cover site of a ringed
-space, that site being essentially small. -/
-scoped instance opensHasSheafifyAddCommGrpCat {X : RingedSpace.{u, u}} :
+space, that site being essentially small.
+
+Not an instance: Mathlib's plus construction gives this instance; see the module docstring. -/
+theorem opensHasSheafifyAddCommGrpCat {X : RingedSpace.{u, u}} :
     HasSheafify (Opens.grothendieckTopology X.carrier) AddCommGrpCat.{u} :=
   hasSheafifyEssentiallySmallSite.{_, _, _, _, u} _ _
 
 /-- On the open-cover site of a ringed space the weak equivalences of presheaves of abelian
-groups are the locally bijective morphisms. -/
-scoped instance opensWEqualsLocallyBijectiveAddCommGrpCat {X : RingedSpace.{u, u}} :
+groups are the locally bijective morphisms.
+
+Not an instance: Mathlib's instance gives this fact; see the module docstring. -/
+theorem opensWEqualsLocallyBijectiveAddCommGrpCat {X : RingedSpace.{u, u}} :
     (Opens.grothendieckTopology X.carrier).WEqualsLocallyBijective AddCommGrpCat.{u} :=
   GrothendieckTopology.WEqualsLocallyBijective.ofEssentiallySmall.{_, _, _, _, u} _
 

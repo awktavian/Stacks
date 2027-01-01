@@ -37,6 +37,10 @@ kernel meets no definition to unfold.
 * [Stacks Project, Tag 0G4B](https://stacks.math.columbia.edu/tag/0G4B)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory AlgebraicGeometry ComplexShape

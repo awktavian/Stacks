@@ -54,11 +54,11 @@ the normalization of Y in X (Stacks 0822), with f = pi o f', is proper and its g
 are connected"]
 theorem isProper_and_connectedPullback_toNormalizationInQcqs (f : X ⟶ Y)
     (hf : IsProper B S hS f.hom)
-    (hY : HasEtaleLocalProperty B S hS Y.1 (fun T : Scheme.{u} => IsLocallyNoetherian T)) :
+    (hY : HasEtaleLocalProperty B S hS Y.obj (fun T : Scheme.{u} => IsLocallyNoetherian T)) :
     IsProper B S hS
         (toNormalizationInQcqs f hf.2.1.2 (isQuasiSeparated_of_isSeparated B S hS hf.1)).hom ∧
       ∀ y : GeometricPoint B S hS (normalizationInQcqs B S hS f hf.2.1.2
-          (isQuasiSeparated_of_isSeparated B S hS hf.1)).1,
+          (isQuasiSeparated_of_isSeparated B S hS hf.1)).obj,
         ConnectedPullback B S hS
           (toNormalizationInQcqs f hf.2.1.2 (isQuasiSeparated_of_isSeparated B S hS hf.1)).hom
           (yonedaEquiv.symm y.val.value) := by
@@ -68,9 +68,9 @@ theorem isProper_and_connectedPullback_toNormalizationInQcqs (f : X ⟶ Y)
   have := isIso_fSharp_toNormalizationInQcqs f hf.2.1.2 hfqs hf.2.2
   have hπ := isFinite_normalizationInQcqsHom_of_isProper B S hS f hf hY
   have hπp := ((isFinite_iff_isAffineHom_and_isProper B S hS
-    (normalizationInQcqs B S hS f hf.2.1.2 hfqs).2 Y.2 _).1 hπ).2
+    (normalizationInQcqs B S hS f hf.2.1.2 hfqs).property Y.property _).1 hπ).2
   have hY' := isLocallyNoetherian_of_isLocallyOfFiniteType B S hS
-    (normalizationInQcqs B S hS f hf.2.1.2 hfqs).2 Y.2 _ hπp.2.1.1 hY
+    (normalizationInQcqs B S hS f hf.2.1.2 hfqs).property Y.property _ hπp.2.1.1 hY
   exact connectedPullback_of_isProper_of_isIso_fSharp _ hproper
     (isSurjective_toNormalizationInQcqs B S hS f hf.2.1.2 hfqs hf.2.2) hY' y
 

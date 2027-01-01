@@ -45,13 +45,14 @@ universe u
 namespace AlgebraicGeometry.Space.QuasiCoherentDescent
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-variable {Yc Y₀ : AlgebraicSpaces B S hS} (g₁ g₂ : Yc ⟶ Y₀) {M : Modules.{u, u} B S hS Y₀.1 Y₀.2}
+variable {Yc Y₀ : AlgebraicSpaces B S hS} (g₁ g₂ : Yc ⟶
+    Y₀) {M : Modules.{u, u} B S hS Y₀.obj Y₀.property}
   (θ : (modulePullback B S hS g₁).obj M ≅ (modulePullback B S hS g₂).obj M)
 
 /-- The inverse of the comparison of an inverse image with an iterated inverse image, written
 out. -/
 theorem pullbackComparison_inv {A P T : AlgebraicSpaces B S hS} (g : T ⟶ P) (p : P ⟶ A)
-    (v : T ⟶ A) (hv : g ≫ p = v) (N : Modules.{u, u} B S hS A.1 A.2) :
+    (v : T ⟶ A) (hv : g ≫ p = v) (N : Modules.{u, u} B S hS A.obj A.property) :
     (pullbackComparison B S hS g p v hv N).inv =
       (modulePullbackCompIso B S hS g p).hom.app N ≫
         eqToHom (congrArg (fun q : T ⟶ A => (modulePullback B S hS q).obj N) hv) := by
@@ -96,9 +97,9 @@ theorem readAlong_comp {T T' : AlgebraicSpaces B S hS} (v : T' ⟶ T) (w : T ⟶
 /-- **`κ₁⁻¹ ≫ κ₂` read along `h` is `μ₁⁻¹ ≫ μ₂`**, where `μᵢ` is the composite of
 `κ : M₃ ≅ h^* M_c`, the inverse image of `κᵢ : M_c ≅ gᵢ^* M` and the comparison of iterated
 inverse images. -/
-theorem readAlong_eq_of_comp_law {Mc : Modules.{u, u} B S hS Yc.1 Yc.2}
+theorem readAlong_eq_of_comp_law {Mc : Modules.{u, u} B S hS Yc.obj Yc.property}
     (κ₁ : Mc ≅ (modulePullback B S hS g₁).obj M) (κ₂ : Mc ≅ (modulePullback B S hS g₂).obj M)
-    {Y₃ : AlgebraicSpaces B S hS} {M₃ : Modules.{u, u} B S hS Y₃.1 Y₃.2} (h : Y₃ ⟶ Yc)
+    {Y₃ : AlgebraicSpaces B S hS} {M₃ : Modules.{u, u} B S hS Y₃.obj Y₃.property} (h : Y₃ ⟶ Yc)
     (κ : M₃ ≅ (modulePullback B S hS h).obj Mc) (a b : Y₃ ⟶ Y₀) (ha : h ≫ g₁ = a)
     (hb : h ≫ g₂ = b) (μa : M₃ ≅ (modulePullback B S hS a).obj M)
     (μb : M₃ ≅ (modulePullback B S hS b).obj M)
@@ -136,8 +137,9 @@ theorem readAlong_cocycle_of_triple {Y₃ : AlgebraicSpaces B S hS} (p₁₂ p�
 morphism**, as soon as the canonical comparison of the two inverse images of `L` is, through
 `τ`, the comparison `fα⁻¹ ≫ fβ` of the two inverse images of `M₀`. -/
 theorem reading_eq_of_compat {X Yx : AlgebraicSpaces B S hS} {s₀ : Y₀ ⟶ X}
-    {L : Modules.{u, u} B S hS X.1 X.2} (τ : M ≅ (modulePullback B S hS s₀).obj L)
-    {Mx : Modules.{u, u} B S hS Yx.1 Yx.2} (A B' : Yx ⟶ Y₀) (sx : Yx ⟶ X) (hA : A ≫ s₀ = sx)
+    {L : Modules.{u, u} B S hS X.obj X.property} (τ : M ≅ (modulePullback B S hS s₀).obj L)
+    {Mx : Modules.{u, u} B S hS Yx.obj Yx.property} (A B' : Yx ⟶ Y₀) (sx : Yx ⟶
+        X) (hA : A ≫ s₀ = sx)
     (hB : B' ≫ s₀ = sx) (fα : Mx ≅ (modulePullback B S hS A).obj M)
     (fβ : Mx ≅ (modulePullback B S hS B').obj M)
     (K : (modulePullback B S hS A).mapIso τ ≪≫ canonicalComparison A B' s₀ s₀ (hA.trans hB.symm) L =

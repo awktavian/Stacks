@@ -41,12 +41,12 @@ object over `Spec A'` by a morphism lying over `Spec A ⟶ Spec A'`. -/
 public theorem hasLift_iff_exists_isHomLift (hp : p.IsFiberedInGroupoids)
     (P : AffineObject B S hS p) (t : DeformationSituation B S hS P.alg) :
     P.HasLift hp t ↔
-      ∃ (x' : p.Fiber t.top.over) (φ : P.obj.1 ⟶ x'.1), p.IsHomLift t.hom.specMap φ := by
+      ∃ (x' : p.Fiber t.top.over) (φ : P.obj.val ⟶ x'.val), p.IsHomLift t.hom.specMap φ := by
   let : p.IsFibered := hp.isFibered
   constructor
   · rintro ⟨x', ⟨e⟩⟩
     refine ⟨x', Fiber.fiberInclusion.map e.inv ≫ p.chosenPullbacks.map t.hom.specMap x', ?_⟩
-    exact @IsHomLift.comp_lift_id_left' _ _ _ _ p _ _ _ P.alg.over _ e.inv.2 _ _
+    exact @IsHomLift.comp_lift_id_left' _ _ _ _ p _ _ _ P.alg.over _ e.inv.property _ _
       t.hom.specMap _ (p.chosenPullbacks.isStronglyCartesian _ _).toIsHomLift
   · rintro ⟨x', φ, hφ⟩
     have : p.IsStronglyCartesian t.hom.specMap φ := hp.isStronglyCartesian_homLift _ φ

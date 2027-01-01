@@ -115,7 +115,7 @@ private theorem localImagePresheaf_isSheaf :
   change Presieve.IsSheaf J (localImageSubfunctor J f).toFunctor
   apply Subfunctor.sheafify_isSheaf
   rw [← isSheaf_iff_isSheaf_of_type]
-  exact GrothendieckTopology.HasSheafCompose.isSheaf G.obj G.2
+  exact GrothendieckTopology.HasSheafCompose.isSheaf G.obj G.property
 
 private def localImageSheaf : Sheaf J AddCommGrpCat.{w} :=
   ⟨localImagePresheaf J f, localImagePresheaf_isSheaf J f⟩

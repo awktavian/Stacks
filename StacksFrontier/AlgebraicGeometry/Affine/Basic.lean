@@ -128,7 +128,7 @@ theorem finite_sections_le (F : X.Modules) [F.IsQuasicoherent] {W : X.Opens}
       (restrictₗ F (X.basicOpen_le (g : Γ(X, U)))) :=
     fun _ => isLocalizedModule_restrictₗ F hU _ rfl _
   exact Module.Finite.of_localizationSpan' t hspan
-    (fun g => restrictₗ F (X.basicOpen_le (g : Γ(X, U)))) (fun g => g.2)
+    (fun g => restrictₗ F (X.basicOpen_le (g : Γ(X, U)))) (fun g => g.property)
 
 /-! ### Spanning descends along inclusions of affine opens -/
 
@@ -139,7 +139,7 @@ theorem image_res_res (F : X.Modules) {V Z Z' : X.Opens} (hZV : Z ≤ V) (hZ'Z :
     F.presheaf.map (homOfLE hZ'Z).op '' (F.presheaf.map (homOfLE hZV).op '' A) =
       F.presheaf.map (homOfLE (hZ'Z.trans hZV)).op '' A := by
   rw [Set.image_image]
-  exact Set.image_congr' fun x => res_res F hZV hZ'Z x
+  exact Set.image_congr' rfl fun x => res_res F hZV hZ'Z x
 
 /-- The `Γ(X, V)`-linear restriction map of `F` is the restriction map of the underlying
 presheaf. -/
@@ -182,11 +182,11 @@ private theorem mem_span_restrict_of_forall_basicOpen (F : X.Modules) [F.IsQuasi
     rw [← Submodule.restrictScalars_localized' Γ(X, X.basicOpen (c : Γ(X, Z))),
       Submodule.localized'_eq_span]
   rw [key, Submodule.restrictScalars_mem,
-    Set.image_congr' fun x => restrictₗ_apply F (X.basicOpen_le (c : Γ(X, Z))) x,
+    Set.image_congr' rfl fun x => restrictₗ_apply F (X.basicOpen_le (c : Γ(X, Z))) x,
     span_image_span F (X.basicOpen_le (c : Γ(X, Z)))
       (F.presheaf.map (homOfLE hZV).op '' B),
     image_res_res F hZV (X.basicOpen_le (c : Γ(X, Z))) B]
-  exact h c c.2
+  exact h c c.property
 
 /-- **Spanning descends.** If the restrictions of `A ⊆ Γ(F, V)` span the sections of `F` over an
 affine open `Z ≤ V`, they span the sections over every affine open `Z' ≤ Z`.
@@ -283,47 +283,48 @@ theorem exists_finite_spanning_subset (F : X.Modules) [F.IsQuasicoherent] {V W :
   classical
   -- A finite set of basic opens of `V`, each inside `W`, covering `W`.
   obtain ⟨s, hs⟩ := hW.elim_finite_subcover
-    (fun a : {a : Γ(X, V) // X.basicOpen a ≤ W} => (X.basicOpen a.1 : Set X))
-    (fun a => (X.basicOpen a.1).isOpen) (by
+    (fun a : {a : Γ(X, V) // X.basicOpen a ≤ W} => (X.basicOpen a.val : Set X))
+    (fun a => (X.basicOpen a.val).isOpen) (by
       intro x hx
       obtain ⟨a, ha1, ha2⟩ := hV.exists_basicOpen_le (⟨x, hx⟩ : W) (hWV hx)
       exact Set.mem_iUnion.mpr ⟨⟨a, ha1⟩, ha2⟩)
   -- Over each of those basic opens, finitely many sections over `V` already span.
   have hstep : ∀ a : {a : Γ(X, V) // X.basicOpen a ≤ W}, ∃ B : Set Γ(F, V), B.Finite ∧
-      Submodule.span Γ(X, X.basicOpen a.1)
-        (F.presheaf.map (homOfLE (a.2.trans hWV)).op '' B) = ⊤ := by
+      Submodule.span Γ(X, X.basicOpen a.val)
+        (F.presheaf.map (homOfLE (a.property.trans hWV)).op '' B) = ⊤ := by
     intro a
-    have haff : IsAffineOpen (X.basicOpen a.1) := hV.basicOpen a.1
-    have hfa : Module.Finite Γ(X, X.basicOpen a.1) Γ(F, X.basicOpen a.1) := hfin _ haff a.2
-    obtain ⟨n, g, hg⟩ := Module.Finite.exists_fin (R := Γ(X, X.basicOpen a.1))
-      (M := Γ(F, X.basicOpen a.1))
+    have haff : IsAffineOpen (X.basicOpen a.val) := hV.basicOpen a.val
+    have hfa : Module.Finite Γ(X, X.basicOpen a.val) Γ(F, X.basicOpen a.val) :=
+        hfin _ haff a.property
+    obtain ⟨n, g, hg⟩ := Module.Finite.exists_fin (R := Γ(X, X.basicOpen a.val))
+      (M := Γ(F, X.basicOpen a.val))
     choose B hBfin hBspan using fun i : Fin n =>
-      exists_finite_subset_span F ⟨V, hV⟩ ⟨X.basicOpen a.1, haff⟩ (g i)
+      exists_finite_subset_span F ⟨V, hV⟩ ⟨X.basicOpen a.val, haff⟩ (g i)
     refine ⟨⋃ i, B i, Set.finite_iUnion hBfin, ?_⟩
     rw [eq_top_iff, ← hg, Submodule.span_le]
     rintro y ⟨i, rfl⟩
     exact Submodule.span_mono (Set.image_mono (Set.subset_iUnion B i))
-      (hBspan i (a.2.trans hWV))
+      (hBspan i (a.property.trans hWV))
   choose B hBfin hBspan using hstep
   refine ⟨⋃ a ∈ (s : Set {a : Γ(X, V) // X.basicOpen a ≤ W}), B a,
     s.finite_toSet.biUnion fun a _ => hBfin a, ?_⟩
   set A : Set Γ(F, V) := ⋃ a ∈ (s : Set {a : Γ(X, V) // X.basicOpen a ≤ W}), B a with hA
   -- `A` spans over each chosen basic open, and hence over every affine open inside one.
-  have hAspan : ∀ a ∈ s, Submodule.span Γ(X, X.basicOpen (a : {a : Γ(X, V) // _}).1)
-      (F.presheaf.map (homOfLE ((a : {a : Γ(X, V) // _}).2.trans hWV)).op '' A) = ⊤ := by
+  have hAspan : ∀ a ∈ s, Submodule.span Γ(X, X.basicOpen (a : {a : Γ(X, V) // _}).val)
+      (F.presheaf.map (homOfLE ((a : {a : Γ(X, V) // _}).property.trans hWV)).op '' A) = ⊤ := by
     intro a ha
     rw [eq_top_iff, ← hBspan a]
     exact Submodule.span_mono (Set.image_mono (Set.subset_biUnion_of_mem ha))
   intro Z hZ hZW
   -- The basic opens of `Z` cut out by the chosen `a` cover `Z`; spanning is local along them.
   set r : {a : Γ(X, V) // X.basicOpen a ≤ W} → Γ(X, Z) :=
-    fun a => X.presheaf.map (homOfLE (hZW.trans hWV)).op a.1 with hr
+    fun a => X.presheaf.map (homOfLE (hZW.trans hWV)).op a.val with hr
   set u : Set Γ(X, Z) := r '' (s : Set {a : Γ(X, V) // X.basicOpen a ≤ W}) with hu
   have hbo : ∀ a : {a : Γ(X, V) // X.basicOpen a ≤ W},
-      X.basicOpen (r a) = Z ⊓ X.basicOpen a.1 := fun a => Scheme.basicOpen_res _ _ _
+      X.basicOpen (r a) = Z ⊓ X.basicOpen a.val := fun a => Scheme.basicOpen_res _ _ _
   have huspan : Ideal.span u = ⊤ := by
     refine span_eq_top_of_forall_mem_basicOpen hZ u fun x hx => ?_
-    obtain ⟨a, ha, hxa⟩ : ∃ a ∈ s, x ∈ (X.basicOpen a.1 : Set X) := by
+    obtain ⟨a, ha, hxa⟩ : ∃ a ∈ s, x ∈ (X.basicOpen a.val : Set X) := by
       have := hs (hZW hx)
       simpa using this
     exact ⟨r a, ⟨a, ha, rfl⟩, by rw [hbo a]; exact ⟨hx, hxa⟩⟩
@@ -331,9 +332,10 @@ theorem exists_finite_spanning_subset (F : X.Modules) [F.IsQuasicoherent] {V W :
   refine eq_top_iff.2 fun t _ => mem_span_restrict_of_forall_basicOpen F hZ (hZW.trans hWV) A t
     u huspan fun c hc => ?_
   obtain ⟨a, ha, hac⟩ := hc
-  have hle : X.basicOpen c ≤ X.basicOpen a.1 := by
+  have hle : X.basicOpen c ≤ X.basicOpen a.val := by
     rw [← hac, hbo a]; exact inf_le_right
-  rw [span_restrict_eq_top_of_le F (hV.basicOpen a.1) (hZ.basicOpen c) (a.2.trans hWV) hle A
+  rw [span_restrict_eq_top_of_le F (hV.basicOpen a.val) (hZ.basicOpen c)
+      (a.property.trans hWV) hle A
     (hAspan a ha)]
   trivial
 

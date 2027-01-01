@@ -106,7 +106,7 @@ public abbrev negTwistFunctor (k : ℕ) : (bundle E hqc).Modules ⥤ (bundle E h
 
 /-- The twists on the projective bundle are invertible. -/
 public instance isInvertible_piece (d : ℤ) :
-    Stacks.SheafOfModules.IsInvertible (bundle E hqc).presheaf (bundle E hqc).ringCatSheaf.2
+    Stacks.SheafOfModules.IsInvertible (bundle E hqc).presheaf (bundle E hqc).ringCatSheaf.property
       (D.algebra.piece d) :=
   Stacks.AlgebraicGeometry.TwistMapsInvertible.twistData_stacksIsInvertible D
     (Stacks.SymGraded.isGeneratedInDegreeOne_schemeSheafGradedAlgebra E hqc) d

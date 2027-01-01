@@ -4,6 +4,7 @@ public import Mathlib.Algebra.Category.Grp.Zero
 public import Mathlib.Topology.Sheaves.Flasque
 public import Mathlib.Topology.Sheaves.SheafCondition.UniqueGluing
 public import Mathlib.Topology.Separation.Regular
+public import Mathlib.CategoryTheory.Sites.EpiMono
 import StacksFrontier.CategoryTheory.Sites.Modules.GrothendieckAbelian
 import StacksCore.Tactic.EgaSgaAttribute
 
@@ -70,20 +71,23 @@ universe-polymorphic; `exists_glue_pair` and the patching theorem need in additi
 hypothesis `UnivLE.{u, v}`, which is what makes `HasLimitsOfSize` and the preservation of limits
 by the forgetful functor hold at the size of `Opens Z`. The patching theorem also needs
 `HasZeroMorphisms` on the off-diagonal sheaf category — so even the type
-`ShortComplex (Sheaf (Opens.grothendieckTopology Z) AddCommGrpCat.{v})` — which comes from
-sheafification at a dominating coefficient universe,
-`Stacks.SheafOfModules.coefficientSheafification`. Since `UnivLE.{u, u}` is an instance, the
-statements with the coefficients pinned to the space's universe are the `v := u` cases of these,
-and are not stated separately; `CompactSubset/SoftSheavesUnivLE.lean` records that specialisation
-explicitly in its `NoWeakening` section.
+`ShortComplex (Sheaf (Opens.grothendieckTopology Z) AddCommGrpCat.{v})` — and the proofs use
+sheafification at a dominating coefficient universe and its local bijectivity,
+`Stacks.SheafOfModules.coefficientSheafification` and
+`Stacks.SheafOfModules.coefficientLocallyBijective`, supplied by name since Mathlib's plus
+construction does not reach a coefficient universe above the space's. Since `UnivLE.{u, u}` is an
+instance, the statements with the coefficients pinned to the space's universe are the `v := u`
+cases of these, and are not stated separately; `CompactSubset/SoftSheavesUnivLE.lean` records that
+specialisation explicitly in its `NoWeakening` section.
 
-`StacksFrontier.CategoryTheory.Sites.Modules.GrothendieckAbelian`, which carries that sheafification
-instance, is imported **privately**: it must not be re-exported. Everything downstream of this file
-reaches it otherwise, and `Stacks.SheafOfModules.coefficientSheafification` then competes with the
+`StacksFrontier.CategoryTheory.Sites.Modules.GrothendieckAbelian`, which carries those theorems
+(formerly instances), is imported **privately**: it must not be re-exported. When they were
+instances, everything downstream of this file reached them otherwise, and
+`Stacks.SheafOfModules.coefficientSheafification` then competed with the
 pinned sheafification instances in parts of the library that fix their universes by unification —
 `StacksFrontier/AlgebraicGeometry/Curves/VanishingResults/GlobalSectionsGeneration.lean` is one, and
-`StacksFrontier/AlgebraicGeometry/Thickenings/SquareZeroExtension.lean` already disables the instance
-by hand for the same reason.
+`StacksFrontier/AlgebraicGeometry/Thickenings/SquareZeroExtension.lean` already disables the
+instance by hand for the same reason.
 
 Two steps are not available in the pinned spelling Mathlib offers them in, because
 `TopCat.Sheaf.isLocallySurjective_iff_epi`, `TopCat.Presheaf.isLocallySurjective_iff` and
@@ -258,6 +262,7 @@ space's, re-derived from left exactness of evaluation at the open set. -/
 theorem exists_preimage_of_app_eq_zero (hS : S.ShortExact) (U : Opens Z)
     (y : ToType (S.X₂.obj.obj (op U))) (hy : S.g.hom.app (op U) y = 0) :
     ∃ x : ToType (S.X₁.obj.obj (op U)), S.f.hom.app (op U) x = y :=
+  haveI := Stacks.SheafOfModules.coefficientSheafification.{u, u, v} (Opens.grothendieckTopology Z)
   (ShortComplex.ab_exact_iff (S.map (sectionsAtFunctorUnivLE.{v} Z U))).mp
     ((Functor.preservesFiniteLimits_iff_forall_exact_map_and_mono
       (sectionsAtFunctorUnivLE.{v} Z U)).mp inferInstance S hS).1 y hy
@@ -341,7 +346,7 @@ theorem exists_lift_of_finset_univLE [NormalSpace Z] (hS : S.ShortExact) (hsoft 
         rw [map_add, ha j, app_comp_eq_zero_univLE, add_zero]
       -- normality shrinks the two open sets so that they meet only inside `V'`
       obtain ⟨O₁, O₂, hO₁, hO₂, hPO₁, hKO₂, hOdisj⟩ :=
-        normal_separation (hPclosed.sdiff V'.2) ((hK j).sdiff V'.2)
+        normal_separation (hPclosed.sdiff V'.is_open') ((hK j).sdiff V'.is_open')
           (Set.disjoint_left.mpr fun x hx hx' ↦ hx.2 (hKV' ⟨hx.1, hx'.1⟩))
       have hV₁V : V ⊓ (V' ⊔ ⟨O₁, hO₁⟩) ≤ V := inf_le_left
       have hV₂W : W j ⊓ (V' ⊔ ⟨O₂, hO₂⟩) ≤ W j := inf_le_left
@@ -378,6 +383,9 @@ theorem exists_lift_of_isSoft_of_isCompact_univLE (hS : S.ShortExact) (hsoft : I
     ∃ (V : Opens Z) (hV : V ≤ U₀), L ⊆ (V : Set Z) ∧
       ∃ α : ToType (S.X₂.obj.obj (op V)), S.g.hom.app (op V) α = b |_ₗ V ⟪hV⟫ := by
   classical
+  have := Stacks.SheafOfModules.coefficientSheafification.{u, u, v} (Opens.grothendieckTopology Z)
+  have :=
+    Stacks.SheafOfModules.coefficientLocallyBijective.{u, u, v} (Opens.grothendieckTopology Z)
   have _hls : CategoryTheory.Sheaf.IsLocallySurjective S.g :=
     (CategoryTheory.Sheaf.isLocallySurjective_iff_epi' AddCommGrpCat.{v} S.g).2 hS.epi_g
   have key : ∀ z : Z, ∃ (W : Opens Z) (hWU : W ≤ U₀) (C : Set Z), IsClosed C ∧
@@ -387,7 +395,7 @@ theorem exists_lift_of_isSoft_of_isCompact_univLE (hS : S.ShortExact) (hsoft : I
     by_cases hz : z ∈ L
     · obtain ⟨W, f, ⟨aw, haw⟩, hzW⟩ :=
         Presheaf.imageSieve_mem (Opens.grothendieckTopology Z) S.g.hom b z (hLU hz)
-      obtain ⟨C, hCnhd, hCclosed, hCW⟩ := exists_mem_nhds_isClosed_subset (W.2.mem_nhds hzW)
+      obtain ⟨C, hCnhd, hCclosed, hCW⟩ := exists_mem_nhds_isClosed_subset (W.is_open'.mem_nhds hzW)
       refine ⟨W, f.le, C, hCclosed, hCW, fun _ ↦ hCnhd, aw, haw.trans ?_⟩
       exact congrArg (fun g : W ⟶ U₀ ↦ ConcreteCategory.hom (S.X₃.obj.map g.op) b)
         (Subsingleton.elim f (homOfLE f.le))
@@ -440,9 +448,9 @@ theorem t2Space_coe_of_pairwiseSeparated
     T2Space Y := by
   refine ⟨fun z w hzw ↦ ?_⟩
   obtain ⟨U, V, hU, hV, hzU, hwV, hUV⟩ :=
-    hSep z.1 z.2 w.1 w.2 fun h ↦ hzw (Subtype.ext h)
-  exact ⟨Subtype.val ⁻¹' U, Subtype.val ⁻¹' V, hU.preimage continuous_subtype_val,
-    hV.preimage continuous_subtype_val, hzU, hwV, hUV.preimage _⟩
+    hSep z.val z.property w.val w.property fun h ↦ hzw (Subtype.ext h)
+  exact ⟨Subtype.val ⁻¹' U, Subtype.val ⁻¹' V, hU.preimage continuous_subtypeVal,
+    hV.preimage continuous_subtypeVal, hzU, hwV, hUV.preimage _⟩
 
 end Subspace
 

@@ -98,8 +98,8 @@ section Comparison
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Z : AlgebraicSpaces B S hS} (a : X ⟶ Z)
-    (V : SmallEtale B S hS Z.1) (W : SmallEtale B S hS X.1)
-    (g : (SmallEtale.toOver B S hS X.1).obj W ⟶ (SmallEtale.toOver B S hS Z.1).obj V)
+    (V : SmallEtale B S hS Z.obj) (W : SmallEtale B S hS X.obj)
+    (g : (SmallEtale.toOver B S hS X.obj).obj W ⟶ (SmallEtale.toOver B S hS Z.obj).obj V)
     (hg : yoneda.map g ≫ V.obj.hom = W.obj.hom ≫ a.hom)
 
 /-- The restriction of `g` to a Zariski open `O'` of the chart of `X` lying in the preimage of a
@@ -132,7 +132,7 @@ the chart `O'` cuts out of `W` above, the chart `O` cuts out of `V` below, and t
 def chartOpenDiagramOfLE (O : (etaleChartScheme B S hS V).Opens)
     (O' : (etaleChartScheme B S hS W).Opens)
     (hle : O' ≤ (BigFppfOver.toScheme B S hS).map g ⁻¹ᵁ O) :
-    ChartDiagram B S hS X.1 Z.1 a.hom where
+    ChartDiagram B S hS X.obj Z.obj a.hom where
   U := (chartOpens B S hS W).obj O'
   V := (chartOpens B S hS V).obj O
   g := chartOpenDiagramHomOfLE B S hS V W g O O' hle
@@ -143,7 +143,7 @@ def chartOpenDiagramOfLE (O : (etaleChartScheme B S hS V).Opens)
     rw [Category.assoc, ← hg, ← Category.assoc, ← Functor.map_comp, ← Category.assoc,
       ← Functor.map_comp, chartOpenDiagramHomOfLE_comp_ι]
 
-variable (G : Modules.{u, u} B S hS Z.1 Z.2)
+variable (G : Modules.{u, u} B S hS Z.obj Z.property)
 
 /-- The canonical comparison of chart restrictions `g^*(G|_V) ⟶ (a^*G)|_W`: the adjunct of
 `AlgebraicGeometry.Space.chartRestrictionPushforwardHom` along the Zariski pullback–pushforward
@@ -168,7 +168,7 @@ theorem chartRestrictionPullbackComparison_pullbackSection
         x.down := by
   rw [chartRestrictionPullbackComparison, Scheme.Modules.pullbackSection_homEquiv,
     Equiv.apply_symm_apply]
-  show ((modulePullback B S hS a).obj G).val.map
+  change ((modulePullback B S hS a).obj G).val.map
       ((chartOpens B S hS W).map (homOfLE hle)).op
       ((chartRestrictionPushforwardHom B S hS a V W g hg G).val.app (op O) x).down = _
   rw [chartRestrictionPushforwardHom_val_app]
@@ -177,7 +177,7 @@ theorem chartRestrictionPullbackComparison_pullbackSection
     ((chartOpens B S hS W).map (homOfLE hle)) (𝟙 _) (by
       apply Over.OverMorphism.ext
       apply ObjectProperty.hom_ext
-      show (etaleChartScheme B S hS W).homOfLE hle ≫
+      change (etaleChartScheme B S hS W).homOfLE hle ≫
           ((BigFppfOver.toScheme B S hS).map g).resLE O _ le_rfl =
         ((BigFppfOver.toScheme B S hS).map g).resLE O O' hle ≫ 𝟙 _
       rw [Scheme.Hom.map_resLE, Category.comp_id]) x.down
@@ -229,14 +229,15 @@ theorem bijective_chartRestrictionPullbackComparison_app (hG : G.IsQuasicoherent
     (chartRestrictionSheaf B S hS Z G V) hO hO' hle
   let ψ := ((BigFppfOver.toScheme B S hS).map g).appLE O O' hle
   let alg := chartDiagramAlgebra B S hS a (chartOpenDiagramOfLE B S hS a V W g hg O O' hle)
-  let eR : chartRing B S hS Z.1 Z.2 (chartOpenDiagramOfLE B S hS a V W g hg O O' hle).V ≃+*
+  let eR : chartRing B S hS Z.obj Z.property (chartOpenDiagramOfLE B S hS a V W g hg O O' hle).V ≃+*
       Γ(etaleChartScheme B S hS V, O) := O.topIso.commRingCatIsoToRingEquiv
-  let eR' : chartRing B S hS X.1 X.2 (chartOpenDiagramOfLE B S hS a V W g hg O O' hle).U ≃+*
+  let eR' : chartRing B S hS X.obj X.property (chartOpenDiagramOfLE B S hS a V W g hg O O'
+      hle).U ≃+*
       Γ(etaleChartScheme B S hS W, O') := O'.topIso.commRingCatIsoToRingEquiv
   exact bijective_of_extendScalars_iso_of_model ψ.hom α
     (chartRestrictionPullbackComparisonApp B S hS a V W g hg G O')
-    (R := chartRing B S hS Z.1 Z.2 (chartOpenDiagramOfLE B S hS a V W g hg O O' hle).V)
-    (R' := chartRing B S hS X.1 X.2 (chartOpenDiagramOfLE B S hS a V W g hg O O' hle).U)
+    (R := chartRing B S hS Z.obj Z.property (chartOpenDiagramOfLE B S hS a V W g hg O O' hle).V)
+    (R' := chartRing B S hS X.obj X.property (chartOpenDiagramOfLE B S hS a V W g hg O O' hle).U)
     (Mc := G.val.obj (op (chartOpenDiagramOfLE B S hS a V W g hg O O' hle).V))
     (Pc := ((modulePullback B S hS a).obj G).val.obj
       (op (chartOpenDiagramOfLE B S hS a V W g hg O O' hle).U)) eR eR'
@@ -246,7 +247,7 @@ theorem bijective_chartRestrictionPullbackComparison_app (hG : G.IsQuasicoherent
       have h1 : eR r • (show Γ(chartRestrictionSheaf B S hS Z G V, O) from
             AddEquiv.ulift.symm x) =
           (show Γ(chartRestrictionSheaf B S hS Z G V, O) from
-            AddEquiv.ulift.symm ((show chartRing B S hS Z.1 Z.2
+            AddEquiv.ulift.symm ((show chartRing B S hS Z.obj Z.property
               (chartOpenDiagramOfLE B S hS a V W g hg O O' hle).V from
                 O.topIso.inv.hom (eR r)) • x)) := rfl
       refine Eq.trans ?_ h1.symm
@@ -255,7 +256,7 @@ theorem bijective_chartRestrictionPullbackComparison_app (hG : G.IsQuasicoherent
     AddEquiv.ulift (fun r p => by
       have h1 : eR' r • p =
           (show Γ(chartRestrictionSheaf B S hS X ((modulePullback B S hS a).obj G) W, O') from
-            AddEquiv.ulift.symm ((show chartRing B S hS X.1 X.2
+            AddEquiv.ulift.symm ((show chartRing B S hS X.obj X.property
               (chartOpenDiagramOfLE B S hS a V W g hg O O' hle).U from
                 O'.topIso.inv.hom (eR' r)) •
               (show ((modulePullback B S hS a).obj G).val.obj
@@ -283,7 +284,7 @@ theorem isIso_chartRestrictionPullbackComparison (hG : G.IsQuasicoherentOnSite) 
   let φ := (BigFppfOver.toScheme B S hS).map g
   let I := {p : (etaleChartScheme B S hS V).Opens × (etaleChartScheme B S hS W).Opens //
     IsAffineOpen p.1 ∧ IsAffineOpen p.2 ∧ p.2 ≤ φ ⁻¹ᵁ p.1}
-  let Bf : I → (etaleChartScheme B S hS W).Opens := fun p => p.1.2
+  let Bf : I → (etaleChartScheme B S hS W).Opens := fun p => p.val.2
   have hbasis : Opens.IsBasis (Set.range Bf) := by
     rw [Opens.isBasis_iff_nbhd]
     intro U x hx
@@ -293,7 +294,7 @@ theorem isIso_chartRestrictionPullbackComparison (hG : G.IsQuasicoherentOnSite) 
     obtain ⟨_, ⟨O', hO', rfl⟩, hxO', hO'le⟩ :=
       (etaleChartScheme B S hS W).isBasis_affineOpens.exists_subset_of_mem_open
         (show x ∈ ((U ⊓ φ ⁻¹ᵁ O : (etaleChartScheme B S hS W).Opens) : Set _) from ⟨hx, hxO⟩)
-        (U ⊓ φ ⁻¹ᵁ O).2
+        (U ⊓ φ ⁻¹ᵁ O).is_open'
     have hle : O' ≤ U ⊓ φ ⁻¹ᵁ O := hO'le
     exact ⟨O', ⟨⟨(O, O'), hO, hO', hle.trans inf_le_right⟩, rfl⟩, hxO', hle.trans inf_le_left⟩
   let c := chartRestrictionPullbackComparison B S hS a V W g hg G
@@ -306,8 +307,9 @@ theorem isIso_chartRestrictionPullbackComparison (hG : G.IsQuasicoherentOnSite) 
   let c' : M' ⟶ N' := ⟨c.mapPresheaf⟩
   have hc' : IsIso c' := TopCat.Sheaf.isIso_iff_isIso_basis hbasis (fun p =>
     (ConcreteCategory.isIso_iff_bijective _).2
-      (bijective_chartRestrictionPullbackComparison_app B S hS a V W g hg G hG p.1.1 p.2.1 p.1.2
-        p.2.2.1 p.2.2.2))
+      (bijective_chartRestrictionPullbackComparison_app B S hS a V W g hg G hG p.val.1
+          p.property.1 p.val.2
+        p.property.2.1 p.property.2.2))
   have : IsIso ((Scheme.Modules.toPresheaf (etaleChartScheme B S hS W)).map c) :=
     (TopCat.Sheaf.forget AddCommGrpCat (etaleChartScheme B S hS W)).map_isIso c'
   exact isIso_of_reflects_iso c (Scheme.Modules.toPresheaf (etaleChartScheme B S hS W))

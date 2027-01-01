@@ -56,25 +56,26 @@ namespace AlgebraicGeometry.Space
 attribute [local instance] pointTopology
 
 variable (D : BaseSpaceDimensionSituation.{u})
-    {X : AlgebraicSpaces D.site D.base D.base_mem} (sX : X.1 ⟶ D.space) (hX : D.IsGood sX)
-    (E : Modules.{u, u} D.site D.base D.base_mem X.1 X.2) (n : ℕ)
+    {X : AlgebraicSpaces D.site D.base D.base_mem} (sX : X.obj ⟶ D.space) (hX : D.IsGood sX)
+    (E : Modules.{u, u} D.site D.base D.base_mem X.obj X.property) (n : ℕ)
     (hr : RingedSite.IsFiniteLocallyFreeOfRank
-      (smallEtaleRingedSite D.site D.base D.base_mem X.1 X.2) E (n + 1))
+      (smallEtaleRingedSite D.site D.base D.base_mem X.obj X.property) E (n + 1))
 
 /-! ### Rank zero -/
 
 section RankZero
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {Y : AlgebraicSpaces B S hS} (F : Modules.{u, u} B S hS Y.1 Y.2) [hF : F.IsQuasicoherentOnSite]
-  (hr0 : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS Y.1 Y.2) F 0)
+  {Y : AlgebraicSpaces B S hS} (F : Modules.{u, u} B S hS Y.obj
+      Y.property) [hF : F.IsQuasicoherentOnSite]
+  (hr0 : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS Y.obj Y.property) F 0)
 
 include hr0 in
 /-- **The projective bundle of a module of rank `0` has no points**: its atlas is surjective on
 points, and the presenting chart bundle `𝐏(ℰ|_V)` is the projective bundle of a module of rank `0`
 on a scheme, which is empty. -/
 theorem isEmpty_points_projectiveBundle_of_rank_zero :
-    IsEmpty (points B S hS (projectiveBundle F hr0.isFiniteLocallyFreeOnSite).1) := by
+    IsEmpty (points B S hS (projectiveBundle F hr0.isFiniteLocallyFreeOnSite).obj) := by
   refine ⟨fun x => ?_⟩
   obtain ⟨y, -⟩ := surjective_pointsMap_projectiveBundleAtlas F hr0.isFiniteLocallyFreeOnSite x
   have : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u}
@@ -103,26 +104,26 @@ free module `ℰ` of rank `n + 1` on a good algebraic space `X`, the map
 `(α_i) ↦ ∑_i c₁(𝒪_P(1))^i ∩ π^*α_i` from `⊕_{i=0}^{n} CH_{d_i}(X)` to `CH_N(𝐏(ℰ))`, with
 `d_i + n = N + i`, is bijective. -/
 theorem bijective_bundleFormulaMap_projectiveBundle_of_freeTower
-    (hfreeOpen : ∀ (Y : AlgebraicSpaces D.site D.base D.base_mem) (sY : Y.1 ⟶ D.space),
-      D.IsGood sY → points D.site D.base D.base_mem Y.1 →
-      ∀ F : Modules.{u, u} D.site D.base D.base_mem Y.1 Y.2,
+    (hfreeOpen : ∀ (Y : AlgebraicSpaces D.site D.base D.base_mem) (sY : Y.obj ⟶ D.space),
+      D.IsGood sY → points D.site D.base D.base_mem Y.obj →
+      ∀ F : Modules.{u, u} D.site D.base D.base_mem Y.obj Y.property,
         RingedSite.IsFiniteLocallyFreeOfRank
-          (smallEtaleRingedSite D.site D.base D.base_mem Y.1 Y.2) F (n + 1) →
+          (smallEtaleRingedSite D.site D.base D.base_mem Y.obj Y.property) F (n + 1) →
         ∃ (U : AlgebraicSpaces D.site D.base D.base_mem) (j : U ⟶ Y),
           IsOpenImmersion D.site D.base D.base_mem j.hom ∧
-            Nonempty (points D.site D.base D.base_mem U.1) ∧
+            Nonempty (points D.site D.base D.base_mem U.obj) ∧
             Nonempty ((modulePullback D.site D.base D.base_mem j).obj F ≅ freeTower U n))
-    (hmod : ∀ (U : AlgebraicSpaces D.site D.base D.base_mem) (sU : U.1 ⟶ D.space)
-      (hU : D.IsGood sU) (F F' : Modules.{u, u} D.site D.base D.base_mem U.1 U.2)
+    (hmod : ∀ (U : AlgebraicSpaces D.site D.base D.base_mem) (sU : U.obj ⟶ D.space)
+      (hU : D.IsGood sU) (F F' : Modules.{u, u} D.site D.base D.base_mem U.obj U.property)
       (hF : RingedSite.IsFiniteLocallyFreeOfRank
-        (smallEtaleRingedSite D.site D.base D.base_mem U.1 U.2) F (n + 1))
+        (smallEtaleRingedSite D.site D.base D.base_mem U.obj U.property) F (n + 1))
       (hF' : RingedSite.IsFiniteLocallyFreeOfRank
-        (smallEtaleRingedSite D.site D.base D.base_mem U.1 U.2) F' (n + 1)),
+        (smallEtaleRingedSite D.site D.base D.base_mem U.obj U.property) F' (n + 1)),
       (F ≅ F') → ProjectiveBundleFormulaHolds D sU hU F n hF →
         ProjectiveBundleFormulaHolds D sU hU F' n hF')
     (hbase : ∀ U : AlgebraicSpaces D.site D.base D.base_mem,
       IsIso (@projectiveBundleProj D.site D.base D.base_mem U (freeTower U 0)
-        (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank U.2
+        (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank U.property
           (isFiniteLocallyFreeOfRank_freeTower U 0))
         (isFiniteLocallyFreeOfRank_freeTower U 0).isFiniteLocallyFreeOnSite).hom)
     (htw : ∀ (U : AlgebraicSpaces D.site D.base D.base_mem) (m : ℕ),
@@ -131,26 +132,26 @@ theorem bijective_bundleFormulaMap_projectiveBundle_of_freeTower
           (isFiniteLocallyFreeOfRank_freeTower U m))).obj
         (projectiveCompletionTwist (freeTower U m) (isFiniteLocallyFreeOfRank_freeTower U m)).obj ≅
       (@projectiveBundleTwist D.site D.base D.base_mem U (freeTower U m)
-        (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank U.2
+        (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank U.property
           (isFiniteLocallyFreeOfRank_freeTower U m))
         (isFiniteLocallyFreeOfRank_freeTower U m).isFiniteLocallyFreeOnSite).obj))
     (N : ℤ) (d : Fin (n + 1) → ℤ) (hd : ∀ i, d i + (n : ℤ) = N + (i : ℕ)) :
     Function.Bijective (bundleFormulaMap D sX hX _
       (isGood_projectiveBundleProj_comp_of_rank D sX hX E n hr)
       (@projectiveBundleProj D.site D.base D.base_mem X E
-          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr)
+          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr)
           hr.isFiniteLocallyFreeOnSite).hom rfl n
       (@isFlat_projectiveBundleProj D.site D.base D.base_mem X E
-          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr) n hr
+          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr) n hr
         hr.isFiniteLocallyFreeOnSite)
       (@hasRelativeDimension_projectiveBundleProj D.site D.base D.base_mem X E
-          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr) n hr
+          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr) n hr
         hr.isFiniteLocallyFreeOnSite)
       (@projectiveBundleTwist D.site D.base D.base_mem X E
-          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr)
+          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr)
           hr.isFiniteLocallyFreeOnSite).obj
       (@isInvertibleModule_projectiveBundleTwist D.site D.base D.base_mem X E
-          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr)
+          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr)
         hr.isFiniteLocallyFreeOnSite) N d hd) :=
   ⟨injective_bundleFormulaMap_projectiveBundle_of_freeTower D sX hX E n hr hfreeOpen hmod hbase
       htw N d hd,
@@ -163,12 +164,12 @@ projective bundle formula is invariant under isomorphisms of modules, and
 nonempty open is `AlgebraicGeometry.Space.exists_isOpenImmersion_nonempty_iso_freeTower_of_isGood`
 and `𝐏(𝒪_U) ≅ U` is `AlgebraicGeometry.Space.isIso_projectiveBundleProj_of_rank_one`. -/
 theorem bijective_bundleFormulaMap_projectiveBundle_of_moduleIso_of_twist
-    (hmod : ∀ (U : AlgebraicSpaces D.site D.base D.base_mem) (sU : U.1 ⟶ D.space)
-      (hU : D.IsGood sU) (F F' : Modules.{u, u} D.site D.base D.base_mem U.1 U.2)
+    (hmod : ∀ (U : AlgebraicSpaces D.site D.base D.base_mem) (sU : U.obj ⟶ D.space)
+      (hU : D.IsGood sU) (F F' : Modules.{u, u} D.site D.base D.base_mem U.obj U.property)
       (hF : RingedSite.IsFiniteLocallyFreeOfRank
-        (smallEtaleRingedSite D.site D.base D.base_mem U.1 U.2) F (n + 1))
+        (smallEtaleRingedSite D.site D.base D.base_mem U.obj U.property) F (n + 1))
       (hF' : RingedSite.IsFiniteLocallyFreeOfRank
-        (smallEtaleRingedSite D.site D.base D.base_mem U.1 U.2) F' (n + 1)),
+        (smallEtaleRingedSite D.site D.base D.base_mem U.obj U.property) F' (n + 1)),
       (F ≅ F') → ProjectiveBundleFormulaHolds D sU hU F n hF →
         ProjectiveBundleFormulaHolds D sU hU F' n hF')
     (htw : ∀ (U : AlgebraicSpaces D.site D.base D.base_mem) (m : ℕ),
@@ -177,33 +178,33 @@ theorem bijective_bundleFormulaMap_projectiveBundle_of_moduleIso_of_twist
           (isFiniteLocallyFreeOfRank_freeTower U m))).obj
         (projectiveCompletionTwist (freeTower U m) (isFiniteLocallyFreeOfRank_freeTower U m)).obj ≅
       (@projectiveBundleTwist D.site D.base D.base_mem U (freeTower U m)
-        (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank U.2
+        (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank U.property
           (isFiniteLocallyFreeOfRank_freeTower U m))
         (isFiniteLocallyFreeOfRank_freeTower U m).isFiniteLocallyFreeOnSite).obj))
     (N : ℤ) (d : Fin (n + 1) → ℤ) (hd : ∀ i, d i + (n : ℤ) = N + (i : ℕ)) :
     Function.Bijective (bundleFormulaMap D sX hX _
       (isGood_projectiveBundleProj_comp_of_rank D sX hX E n hr)
       (@projectiveBundleProj D.site D.base D.base_mem X E
-          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr)
+          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr)
           hr.isFiniteLocallyFreeOnSite).hom rfl n
       (@isFlat_projectiveBundleProj D.site D.base D.base_mem X E
-          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr) n hr
+          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr) n hr
         hr.isFiniteLocallyFreeOnSite)
       (@hasRelativeDimension_projectiveBundleProj D.site D.base D.base_mem X E
-          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr) n hr
+          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr) n hr
         hr.isFiniteLocallyFreeOnSite)
       (@projectiveBundleTwist D.site D.base D.base_mem X E
-          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr)
+          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr)
           hr.isFiniteLocallyFreeOnSite).obj
       (@isInvertibleModule_projectiveBundleTwist D.site D.base D.base_mem X E
-          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr)
+          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr)
         hr.isFiniteLocallyFreeOnSite) N d hd) :=
   bijective_bundleFormulaMap_projectiveBundle_of_freeTower D sX hX E n hr
     (fun _ sY hY y F hF => exists_isOpenImmersion_nonempty_iso_freeTower_of_isGood D sY hY y F hF)
     hmod
     (fun U => (ObjectProperty.isIso_hom_iff _).2
       (@isIso_projectiveBundleProj_of_rank_one _ _ _ U (freeTower U 0)
-        (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank U.2
+        (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank U.property
           (isFiniteLocallyFreeOfRank_freeTower U 0))
         (isFiniteLocallyFreeOfRank_freeTower U 0)
         (isFiniteLocallyFreeOfRank_freeTower U 0).isFiniteLocallyFreeOnSite))
@@ -217,7 +218,8 @@ split quotient `ℰ → ℰ'`: for `e : ℰ ≅ ℰ'` that morphism is the isomo
 `AlgebraicGeometry.Space.projectiveBundleIsoOfIso`. -/
 theorem projectiveBundleFormulaHolds_of_iso_of_twist
     (htwist : ∀ (U : AlgebraicSpaces D.site D.base D.base_mem)
-      (F F' : Modules.{u, u} D.site D.base D.base_mem U.1 U.2) (hF : F.IsQuasicoherentOnSite)
+      (F F' : Modules.{u, u} D.site D.base D.base_mem U.obj U.property)
+          (hF : F.IsQuasicoherentOnSite)
       (hF' : F'.IsQuasicoherentOnSite) (v : F ⟶ F') (σ : F' ⟶ F) (hσ : σ ≫ v = 𝟙 F')
       (hfree : SheafOfModules.IsFiniteLocallyFreeOnSite F)
       (hfree' : SheafOfModules.IsFiniteLocallyFreeOnSite F'),
@@ -225,16 +227,16 @@ theorem projectiveBundleFormulaHolds_of_iso_of_twist
           (@projectiveBundleMapOfSplitEpi D.site D.base D.base_mem U F F' hF hF' v σ hσ hfree
             hfree')).obj (@projectiveBundleTwist D.site D.base D.base_mem U F hF hfree).obj ≅
         (@projectiveBundleTwist D.site D.base D.base_mem U F' hF' hfree').obj))
-    (U : AlgebraicSpaces D.site D.base D.base_mem) (sU : U.1 ⟶ D.space) (hU : D.IsGood sU)
-    (F F' : Modules.{u, u} D.site D.base D.base_mem U.1 U.2)
+    (U : AlgebraicSpaces D.site D.base D.base_mem) (sU : U.obj ⟶ D.space) (hU : D.IsGood sU)
+    (F F' : Modules.{u, u} D.site D.base D.base_mem U.obj U.property)
     (hF : RingedSite.IsFiniteLocallyFreeOfRank
-      (smallEtaleRingedSite D.site D.base D.base_mem U.1 U.2) F (n + 1))
+      (smallEtaleRingedSite D.site D.base D.base_mem U.obj U.property) F (n + 1))
     (hF' : RingedSite.IsFiniteLocallyFreeOfRank
-      (smallEtaleRingedSite D.site D.base D.base_mem U.1 U.2) F' (n + 1))
+      (smallEtaleRingedSite D.site D.base D.base_mem U.obj U.property) F' (n + 1))
     (e : F ≅ F') (h : ProjectiveBundleFormulaHolds D sU hU F n hF) :
     ProjectiveBundleFormulaHolds D sU hU F' n hF' := by
-  have := isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank U.2 hF
-  have := isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank U.2 hF'
+  have := isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank U.property hF
+  have := isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank U.property hF'
   have : IsIso (projectiveBundleMapOfSplitEpi F F' e.hom e.inv e.inv_hom_id
       hF.isFiniteLocallyFreeOnSite hF'.isFiniteLocallyFreeOnSite).hom :=
     (ObjectProperty.isIso_hom_iff _).2
@@ -255,7 +257,8 @@ gives both the twist along the hyperplane at infinity of `𝐏(F_m ⊕ 𝒪)` (t
 `F_m ⊕ 𝒪 → F_m`) and the invariance of the formula under isomorphisms of modules. -/
 theorem bijective_bundleFormulaMap_projectiveBundle_of_twist
     (htwist : ∀ (U : AlgebraicSpaces D.site D.base D.base_mem)
-      (F F' : Modules.{u, u} D.site D.base D.base_mem U.1 U.2) (hF : F.IsQuasicoherentOnSite)
+      (F F' : Modules.{u, u} D.site D.base D.base_mem U.obj U.property)
+          (hF : F.IsQuasicoherentOnSite)
       (hF' : F'.IsQuasicoherentOnSite) (v : F ⟶ F') (σ : F' ⟶ F) (hσ : σ ≫ v = 𝟙 F')
       (hfree : SheafOfModules.IsFiniteLocallyFreeOnSite F)
       (hfree' : SheafOfModules.IsFiniteLocallyFreeOnSite F'),
@@ -267,19 +270,19 @@ theorem bijective_bundleFormulaMap_projectiveBundle_of_twist
     Function.Bijective (bundleFormulaMap D sX hX _
       (isGood_projectiveBundleProj_comp_of_rank D sX hX E n hr)
       (@projectiveBundleProj D.site D.base D.base_mem X E
-          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr)
+          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr)
           hr.isFiniteLocallyFreeOnSite).hom rfl n
       (@isFlat_projectiveBundleProj D.site D.base D.base_mem X E
-          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr) n hr
+          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr) n hr
         hr.isFiniteLocallyFreeOnSite)
       (@hasRelativeDimension_projectiveBundleProj D.site D.base D.base_mem X E
-          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr) n hr
+          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr) n hr
         hr.isFiniteLocallyFreeOnSite)
       (@projectiveBundleTwist D.site D.base D.base_mem X E
-          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr)
+          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr)
           hr.isFiniteLocallyFreeOnSite).obj
       (@isInvertibleModule_projectiveBundleTwist D.site D.base D.base_mem X E
-          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr)
+          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr)
         hr.isFiniteLocallyFreeOnSite) N d hd) :=
   bijective_bundleFormulaMap_projectiveBundle_of_moduleIso_of_twist D sX hX E n hr
     (fun U sU hU F F' hF hF' e h =>
@@ -293,50 +296,53 @@ module `ℰ` of rank `r`, the map `(α_i)_{i < r} ↦ ∑_i c₁(𝒪_P(1))^i �
 `∏_{i < r} CH_{d_i}(X)` to `CH_N(𝐏(ℰ))`, with `d_i + (r - 1) = N + i`. In rank `r = n + 1` it is
 `AlgebraicGeometry.Space.bundleFormulaMap`; in rank `0` its source is the empty product and it is
 zero. For `d_i = k + i` and `N = k + r - 1` it is the map of Stacks 0ERV. -/
-def projectiveBundleFormulaMapOfRank (F : Modules.{u, u} D.site D.base D.base_mem X.1 X.2) :
+def projectiveBundleFormulaMapOfRank (F : Modules.{u, u} D.site D.base D.base_mem X.obj
+    X.property) :
     (r : ℕ) → (hF : RingedSite.IsFiniteLocallyFreeOfRank
-      (smallEtaleRingedSite D.site D.base D.base_mem X.1 X.2) F r) →
+      (smallEtaleRingedSite D.site D.base D.base_mem X.obj X.property) F r) →
     (N : ℤ) → (d : Fin r → ℤ) → (∀ i : Fin r, d i + ((r : ℤ) - 1) = N + (i : ℕ)) →
     ((∀ i, chowGroupCanonical.{u + 1} D sX hX (d i)) →+
       chowGroupCanonical.{u + 1} D
         ((@projectiveBundleProj D.site D.base D.base_mem X F
-            (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hF)
+            (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hF)
           hF.isFiniteLocallyFreeOnSite).hom ≫ sX)
-        (@isGood_projectiveBundleProj_comp D X.1 sX hX F
-            (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hF)
+        (@isGood_projectiveBundleProj_comp D X.obj sX hX F
+            (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hF)
             hF.isFiniteLocallyFreeOnSite) N)
   | 0, _, _, _, _ => 0
   | n + 1, hF, N, d, hd =>
     bundleFormulaMap D sX hX _ (isGood_projectiveBundleProj_comp_of_rank D sX hX F n hF)
       (@projectiveBundleProj D.site D.base D.base_mem X F
-          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hF)
+          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hF)
           hF.isFiniteLocallyFreeOnSite).hom rfl n
       (@isFlat_projectiveBundleProj D.site D.base D.base_mem X F
-          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hF) n hF
+          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hF) n hF
         hF.isFiniteLocallyFreeOnSite)
       (@hasRelativeDimension_projectiveBundleProj D.site D.base D.base_mem X F
-          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hF) n hF
+          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hF) n hF
         hF.isFiniteLocallyFreeOnSite)
       (@projectiveBundleTwist D.site D.base D.base_mem X F
-          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hF)
+          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hF)
           hF.isFiniteLocallyFreeOnSite).obj
       (@isInvertibleModule_projectiveBundleTwist D.site D.base D.base_mem X F
-          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hF)
+          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hF)
         hF.isFiniteLocallyFreeOnSite) N d
       (fun i => by have := hd i; push_cast at this; linarith)
 
 /-- **The projective bundle formula in rank `0`**: the projective bundle of a module of rank `0`
 has no points, so its Chow groups vanish and the map from the empty product is bijective. -/
 theorem bijective_projectiveBundleFormulaMapOfRank_zero
-    (F : Modules.{u, u} D.site D.base D.base_mem X.1 X.2)
+    (F : Modules.{u, u} D.site D.base D.base_mem X.obj X.property)
     (hF : RingedSite.IsFiniteLocallyFreeOfRank
-      (smallEtaleRingedSite D.site D.base D.base_mem X.1 X.2) F 0)
+      (smallEtaleRingedSite D.site D.base D.base_mem X.obj X.property) F 0)
     (N : ℤ) (d : Fin 0 → ℤ) (hd : ∀ i : Fin 0, d i + (((0 : ℕ) : ℤ) - 1) = N + (i : ℕ)) :
     Function.Bijective (projectiveBundleFormulaMapOfRank D sX hX F 0 hF N d hd) := by
-  have : F.IsQuasicoherentOnSite := (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hF)
+  have : F.IsQuasicoherentOnSite :=
+    (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hF)
   have := subsingleton_chowGroupCanonical_of_isEmpty_points D _
-    (@isGood_projectiveBundleProj_comp D X.1 sX hX F
-        (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hF) hF.isFiniteLocallyFreeOnSite)
+    (@isGood_projectiveBundleProj_comp D X.obj sX hX F
+        (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hF)
+            hF.isFiniteLocallyFreeOnSite)
     (isEmpty_points_projectiveBundle_of_rank_zero F hF) N
   exact ⟨Function.injective_of_subsingleton _, fun y => ⟨0, Subsingleton.elim _ _⟩⟩
 
@@ -347,7 +353,8 @@ algebraic space `X` with projective bundle `(π : P → X, 𝒪_P(1))`, the map
 `d_i + (r - 1) = N + i` (in Stacks `d_i = k + i`, `N = k + r - 1`), is bijective. -/
 theorem bijective_projectiveBundleFormulaMapOfRank_of_twist
     (htwist : ∀ (U : AlgebraicSpaces D.site D.base D.base_mem)
-      (F F' : Modules.{u, u} D.site D.base D.base_mem U.1 U.2) (hF : F.IsQuasicoherentOnSite)
+      (F F' : Modules.{u, u} D.site D.base D.base_mem U.obj U.property)
+          (hF : F.IsQuasicoherentOnSite)
       (hF' : F'.IsQuasicoherentOnSite) (v : F ⟶ F') (σ : F' ⟶ F) (hσ : σ ≫ v = 𝟙 F')
       (hfree : SheafOfModules.IsFiniteLocallyFreeOnSite F)
       (hfree' : SheafOfModules.IsFiniteLocallyFreeOnSite F'),
@@ -355,9 +362,9 @@ theorem bijective_projectiveBundleFormulaMapOfRank_of_twist
           (@projectiveBundleMapOfSplitEpi D.site D.base D.base_mem U F F' hF hF' v σ hσ hfree
             hfree')).obj (@projectiveBundleTwist D.site D.base D.base_mem U F hF hfree).obj ≅
         (@projectiveBundleTwist D.site D.base D.base_mem U F' hF' hfree').obj))
-    (F : Modules.{u, u} D.site D.base D.base_mem X.1 X.2) (r : ℕ)
+    (F : Modules.{u, u} D.site D.base D.base_mem X.obj X.property) (r : ℕ)
     (hF : RingedSite.IsFiniteLocallyFreeOfRank
-      (smallEtaleRingedSite D.site D.base D.base_mem X.1 X.2) F r)
+      (smallEtaleRingedSite D.site D.base D.base_mem X.obj X.property) F r)
     (N : ℤ) (d : Fin r → ℤ) (hd : ∀ i : Fin r, d i + ((r : ℤ) - 1) = N + (i : ℕ)) :
     Function.Bijective (projectiveBundleFormulaMapOfRank D sX hX F r hF N d hd) := by
   cases r with
@@ -372,15 +379,16 @@ module `ℰ` of rank `r` on a good algebraic space `X` with projective bundle
 `⊕_{i=0}^{r-1} CH_{k+i}(X) → CH_{k+r-1}(P)`,
 `(α_0, …, α_{r-1}) ↦ π^*α_0 + c₁(𝒪_P(1)) ∩ π^*α_1 + … + c₁(𝒪_P(1))^{r-1} ∩ π^*α_{r-1}`
 (`AlgebraicGeometry.Space.projectiveBundleFormulaMap_apply`). -/
-def projectiveBundleFormulaMap (F : Modules.{u, u} D.site D.base D.base_mem X.1 X.2) (r : ℕ)
+def projectiveBundleFormulaMap (F : Modules.{u, u} D.site D.base D.base_mem X.obj
+    X.property) (r : ℕ)
     (hF : RingedSite.IsFiniteLocallyFreeOfRank
-      (smallEtaleRingedSite D.site D.base D.base_mem X.1 X.2) F r) (k : ℤ) :
+      (smallEtaleRingedSite D.site D.base D.base_mem X.obj X.property) F r) (k : ℤ) :
     (∀ i : Fin r, chowGroupCanonical.{u + 1} D sX hX (k + (i : ℕ))) →+ chowGroupCanonical.{u + 1} D
         ((@projectiveBundleProj D.site D.base D.base_mem X F
-            (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hF)
+            (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hF)
           hF.isFiniteLocallyFreeOnSite).hom ≫ sX)
-        (@isGood_projectiveBundleProj_comp D X.1 sX hX F
-            (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hF)
+        (@isGood_projectiveBundleProj_comp D X.obj sX hX F
+            (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hF)
             hF.isFiniteLocallyFreeOnSite) (k + r - 1) :=
   projectiveBundleFormulaMapOfRank D sX hX F r hF (k + r - 1) (fun i => k + (i : ℕ))
     (fun i => by ring)
@@ -389,29 +397,30 @@ def projectiveBundleFormulaMap (F : Modules.{u, u} D.site D.base D.base_mem X.1 
 `n + 1`, `(α_i) ↦ ∑_{i=0}^{n} c₁(𝒪_P(1))^i ∩ π^*α_i`, the pullback
 `π^* : CH_{k+i}(X) → CH_{k+i+n}(P)` being the flat pullback of the relative dimension `n` of
 `π`. -/
-theorem projectiveBundleFormulaMap_apply (F : Modules.{u, u} D.site D.base D.base_mem X.1 X.2)
+theorem projectiveBundleFormulaMap_apply (F : Modules.{u, u} D.site D.base D.base_mem X.obj
+    X.property)
     (n : ℕ) (hF : RingedSite.IsFiniteLocallyFreeOfRank
-      (smallEtaleRingedSite D.site D.base D.base_mem X.1 X.2) F (n + 1)) (k : ℤ)
+      (smallEtaleRingedSite D.site D.base D.base_mem X.obj X.property) F (n + 1)) (k : ℤ)
     (α : ∀ i : Fin (n + 1), chowGroupCanonical.{u + 1} D sX hX (k + (i : ℕ))) :
     projectiveBundleFormulaMap D sX hX F (n + 1) hF k α =
       ∑ i : Fin (n + 1),
         bundleFormulaCap D _ (isGood_projectiveBundleProj_comp_of_rank D sX hX F n hF)
           (@projectiveBundleTwist D.site D.base D.base_mem X F
-              (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hF)
+              (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hF)
               hF.isFiniteLocallyFreeOnSite).obj
           (@isInvertibleModule_projectiveBundleTwist D.site D.base D.base_mem X F
-              (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hF)
+              (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hF)
             hF.isFiniteLocallyFreeOnSite) (i : ℕ) (k + ((n + 1 : ℕ) : ℤ) - 1 + (i : ℕ))
           (k + ((n + 1 : ℕ) : ℤ) - 1) rfl
           (bundleFormulaPull D sX hX _ (isGood_projectiveBundleProj_comp_of_rank D sX hX F n hF)
             (@projectiveBundleProj D.site D.base D.base_mem X F
-                (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hF)
+                (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hF)
               hF.isFiniteLocallyFreeOnSite).hom rfl n
             (@isFlat_projectiveBundleProj D.site D.base D.base_mem X F
-                (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hF) n hF
+                (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hF) n hF
               hF.isFiniteLocallyFreeOnSite)
             (@hasRelativeDimension_projectiveBundleProj D.site D.base D.base_mem X F
-                (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hF) n hF
+                (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hF) n hF
               hF.isFiniteLocallyFreeOnSite)
             (k + (i : ℕ)) (k + ((n + 1 : ℕ) : ℤ) - 1 + (i : ℕ)) (by push_cast; ring) (α i)) :=
   rfl
@@ -424,9 +433,9 @@ the base of the theory of cycles, `ℰ` a finite locally free `𝒪_X`-module of
 is an isomorphism. -/
 @[stacks 0ERV]
 theorem bijective_projectiveBundleFormulaMap
-    (F : Modules.{u, u} D.site D.base D.base_mem X.1 X.2) (r : ℕ)
+    (F : Modules.{u, u} D.site D.base D.base_mem X.obj X.property) (r : ℕ)
     (hF : RingedSite.IsFiniteLocallyFreeOfRank
-      (smallEtaleRingedSite D.site D.base D.base_mem X.1 X.2) F r) (k : ℤ) :
+      (smallEtaleRingedSite D.site D.base D.base_mem X.obj X.property) F r) (k : ℤ) :
     Function.Bijective (projectiveBundleFormulaMap D sX hX F r hF k) :=
   bijective_projectiveBundleFormulaMapOfRank_of_twist D sX hX
     (fun U G G' hG hG' v σ hσ hfree hfree' =>
@@ -435,15 +444,16 @@ theorem bijective_projectiveBundleFormulaMap
 
 /-- **Stacks 0ERV as an isomorphism**:
 `⊕_{i=0}^{r-1} CH_{k+i}(X) ≃+ CH_{k+r-1}(𝐏(ℰ))`, `(α_i) ↦ ∑_i c₁(𝒪_P(1))^i ∩ π^*α_i`. -/
-def projectiveBundleFormulaEquiv (F : Modules.{u, u} D.site D.base D.base_mem X.1 X.2) (r : ℕ)
+def projectiveBundleFormulaEquiv (F : Modules.{u, u} D.site D.base D.base_mem X.obj
+    X.property) (r : ℕ)
     (hF : RingedSite.IsFiniteLocallyFreeOfRank
-      (smallEtaleRingedSite D.site D.base D.base_mem X.1 X.2) F r) (k : ℤ) :
+      (smallEtaleRingedSite D.site D.base D.base_mem X.obj X.property) F r) (k : ℤ) :
     (∀ i : Fin r, chowGroupCanonical.{u + 1} D sX hX (k + (i : ℕ))) ≃+ chowGroupCanonical.{u + 1} D
         ((@projectiveBundleProj D.site D.base D.base_mem X F
-            (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hF)
+            (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hF)
           hF.isFiniteLocallyFreeOnSite).hom ≫ sX)
-        (@isGood_projectiveBundleProj_comp D X.1 sX hX F
-            (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hF)
+        (@isGood_projectiveBundleProj_comp D X.obj sX hX F
+            (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hF)
             hF.isFiniteLocallyFreeOnSite) (k + r - 1) :=
   AddEquiv.ofBijective (projectiveBundleFormulaMap D sX hX F r hF k)
     (bijective_projectiveBundleFormulaMap D sX hX F r hF k)

@@ -111,7 +111,7 @@ theorem nonvanishingSet_eq (X : Scheme.{u}) (M : X.Modules) (s : M.sections) :
 affine nonvanishing locus of a global section of some positive tensor power of some `L i`. -/
 structure IsAmpleFamily {I : Type v} (X : Scheme.{u}) (L : I → X.Modules) : Prop where
   /-- Each member of the family is invertible. -/
-  isInvertible (i : I) : IsInvertible X.presheaf X.ringCatSheaf.2 (L i)
+  isInvertible (i : I) : IsInvertible X.presheaf X.ringCatSheaf.property (L i)
   /-- The scheme is quasi-compact. -/
   compactSpace : CompactSpace X.carrier
   /-- Every point lies in an affine nonvanishing locus of a global section of a positive tensor
@@ -151,7 +151,7 @@ theorem exists_finite_affine_nonvanishing_cover {I : Type v} (X : Scheme.{u})
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover
     (fun x : X.carrier => (U x : Set X.carrier)) (fun x => (U x).isOpen) hcov
   -- reindex the finite subfamily by `Fin t.card`
-  let ξ : Fin t.card → X.carrier := fun k => (t.equivFin.symm k).1
+  let ξ : Fin t.card → X.carrier := fun k => (t.equivFin.symm k).val
   refine ⟨t.card, fun k => i (ξ k), fun k => n (ξ k), fun k => U (ξ k),
     fun k => s (ξ k), ?_, fun k => ⟨hn (ξ k), hAff (ξ k), hEq (ξ k)⟩⟩
   refine IsOpenCover.mk (le_antisymm (iSup_le fun _ => le_top) ?_)

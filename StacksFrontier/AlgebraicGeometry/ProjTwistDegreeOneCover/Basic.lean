@@ -104,9 +104,7 @@ namespace Stacks.AlgebraicGeometry.ProjTwistDegreeOneCover
 
 universe u w t
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-  Stacks.SheafOfModules.TensorSheafification.structureSheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
+attribute [local implicit_reducible] Stacks.SheafOfModules.TensorSheafification.structureSheaf
 
 variable {S : Type u} {σ : Type w} [CommRing S] [SetLike σ S] [AddSubgroupClass σ S]
   (𝒮 : ℕ → σ) [GradedRing 𝒮]
@@ -140,7 +138,7 @@ at `d = 1`. -/
 @[stacks 01MT "the sheaves 𝒪_X(n) are invertible", ega "II 3.2.5" "Second assertion"]
 public theorem isInvertible_twistingSheaf (hcover : DegreeOneCover 𝒮) (n : ℤ) :
     _root_.AlgebraicGeometry.SheafOfModules.IsInvertible (AlgebraicGeometry.Proj 𝒮).presheaf
-      (AlgebraicGeometry.Proj 𝒮).ringCatSheaf.2 (twistingSheaf 𝒮 n) := by
+      (AlgebraicGeometry.Proj 𝒮).ringCatSheaf.property (twistingSheaf 𝒮 n) := by
   have h := isInvertible_twistingSheaf_of_ratioLocus_eq_top 𝒮 (ratioLocus_one_eq_top 𝒮 hcover) n
   rwa [Nat.cast_one, one_mul] at h
 
@@ -303,7 +301,7 @@ public theorem isIso_moduleTwistMap_of_ratioLocus_eq_top {d : ℕ}
   exact @isIso_of_reflects_iso _ _ _ _ _ _ _ (SheafOfModules.toSheaf
     (structureSheafRing (AlgebraicGeometry.Proj
       𝒮).toRingedSpace)) h
-    (PresheafOfModules.instReflectsIsomorphismsSheafOfModulesSheafAddCommGrpCatToSheaf_1
+    (PresheafOfModules.instReflectsIsomorphismsSheafOfModulesSheafAddCommGrpCatToSheaf
       (R := structureSheafRing (AlgebraicGeometry.Proj 𝒮).toRingedSpace))
 
 /-- **Stacks 01MT: Equation 01MQ `M̃ ⊗ 𝒪_X(n) ⟶ M(n)̃` is an isomorphism**, for every graded

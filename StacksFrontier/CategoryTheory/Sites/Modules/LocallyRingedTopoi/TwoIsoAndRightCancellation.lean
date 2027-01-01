@@ -81,7 +81,7 @@ universe v u w v' u' w' v'' u'' w''
 
 section TwoIsoInvariance
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget RingCat.{w})]
   [Y.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -117,11 +117,11 @@ cartesian. -/
 theorem isLocallyRinged_of_twoIso (s : TwoIso f g) (hg : g.IsLocallyRinged) :
     f.IsLocallyRinged := by
   obtain ⟨t, ht⟩ := hg
-  refine ⟨s.symm.inverseImageIso.hom.app (RingedTopos.units Y) ≫ t, ?_⟩
-  refine ht.of_iso' (s.symm.inverseImageIso.app (RingedTopos.units Y)) (Iso.refl _)
+  refine ⟨s.symm.inverseImageIso.hom.app (RingedSite.units Y) ≫ t, ?_⟩
+  refine ht.of_iso' (s.symm.inverseImageIso.app (RingedSite.units Y)) (Iso.refl _)
     (s.symm.inverseImageIso.app (Y.forgetRing.obj Y.O)) (Iso.refl _)
     (Category.comp_id _).symm ?_ ?_ ?_
-  · exact (s.symm.inverseImageIso.hom.naturality (RingedTopos.unitsι Y)).symm
+  · exact (s.symm.inverseImageIso.hom.naturality (RingedSite.unitsι Y)).symm
   · exact (Category.id_comp _).trans (Category.comp_id _).symm
   · exact s.fSharpSet_eq.symm.trans (Category.comp_id _).symm
 
@@ -129,8 +129,8 @@ end TwoIsoInvariance
 
 section RightCancellation
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
-  {Z : RingedTopos.{v'', u'', w''}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
+  {Z : RingedSite.{u'', v'', w''}}
   [X.J.HasSheafCompose (forget RingCat.{w})]
   [Y.J.HasSheafCompose (forget RingCat.{w'})]
   [Z.J.HasSheafCompose (forget RingCat.{w''})]
@@ -157,7 +157,7 @@ theorem isLocallyRinged_of_comp_of_isEquivalence (g : RingedToposHom Y Z)
   rw [fSharpSet_comp g f] at ht
   have hleft := IsPullback.of_right' ht htf
   refine ⟨f.toToposHom.inverseImage.preimage (htf.lift t
-    ((g.comp f).toToposHom.inverseImage.map (RingedTopos.unitsι Z) ≫
+    ((g.comp f).toToposHom.inverseImage.map (RingedSite.unitsι Z) ≫
       f.toToposHom.inverseImage.map (fSharpSet g))
     (ht.w.trans (Category.assoc _ _ _).symm)), ?_⟩
   refine IsPullback.of_map_of_faithful f.toToposHom.inverseImage ?_

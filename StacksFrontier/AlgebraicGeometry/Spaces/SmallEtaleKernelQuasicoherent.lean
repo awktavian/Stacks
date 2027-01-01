@@ -98,7 +98,7 @@ private noncomputable def equivKerOfKernelData {R K M N : Type*} [CommRing R]
     K ≃ₗ[R] LinearMap.ker g :=
   LinearEquiv.ofBijective (j.codRestrict (LinearMap.ker g) fun x => LinearMap.mem_ker.mpr (hz x))
     ⟨fun _ _ hab => hj (congrArg Subtype.val hab),
-      fun y => (hk y.1 (LinearMap.mem_ker.mp y.2)).imp fun _ hx => Subtype.ext hx⟩
+      fun y => (hk y.val (LinearMap.mem_ker.mp y.property)).imp fun _ hx => Subtype.ext hx⟩
 
 /-- **Flat base change commutes with kernels, with the two kernels given as data.**
 
@@ -132,7 +132,7 @@ theorem bijective_liftBaseChange_of_kernelData
     (hng : ∀ x, rN (gT x) = gW (rM x)) (hnj : ∀ x, jW (rK x) = rM (jT x)) :
     Function.Bijective (rK.liftBaseChange Bc) := by
   have hmem : ∀ x : LinearMap.ker gT, rM (x : MT) ∈ LinearMap.ker gW := fun x => by
-    rw [LinearMap.mem_ker, ← hng, LinearMap.mem_ker.mp x.2, map_zero]
+    rw [LinearMap.mem_ker, ← hng, LinearMap.mem_ker.mp x.property, map_zero]
   let kap : LinearMap.ker gT →ₗ[A] LinearMap.ker gW :=
     { toFun := fun x => ⟨rM (x : MT), hmem x⟩
       map_add' := fun x y => Subtype.ext (map_add rM (x : MT) (y : MT))
@@ -333,7 +333,7 @@ theorem kernel_isQuasicoherentOnSite {M N : Modules.{u, max (u + 1) m} B S hS F 
     (kernel f).IsQuasicoherentOnSite :=
   Stacks.SheafOfModules.isQuasicoherentOnSite_of_coversTop_hasGlobalPresentation (kernel f)
     (SmallEtale.coversTop_affineCharts B S hS F)
-    fun V => hasGlobalPresentation_over_kernel B S hS F hF f hM hN V.1 V.2
+    fun V => hasGlobalPresentation_over_kernel B S hS F hF f hM hN V.val V.property
 
 /-- **The kernel clause of Stacks 03M1 for the small étale ringed site of an algebraic space**, in
 the form of the `CategoryTheory.ObjectProperty.IsClosedUnderKernels` class, with no hypothesis.
@@ -366,7 +366,7 @@ theorem existsUnique_largestQuasicoherentSubobject (M : Modules.{u, m} B S hS F 
         (G' : Modules.{u, m} B S hS F hF).IsQuasicoherentOnSite },
       ∀ (H : Modules.{u, m} B S hS F hF) [H.IsQuasicoherentOnSite],
         Function.Bijective
-          (fun f : H ⟶ (G'.1 : Modules.{u, m} B S hS F hF) ↦ f ≫ G'.1.arrow) :=
+          (fun f : H ⟶ (G'.val : Modules.{u, m} B S hS F hF) ↦ f ≫ G'.val.arrow) :=
   have _ := isClosedUnderKernels B S hS F hF
   existsUnique_quasicoherentSubobject_of_isClosedUnderKernels B S hS F hF M G
 

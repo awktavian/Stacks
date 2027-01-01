@@ -83,14 +83,14 @@ end CoherentSituation
 
 /-! ### The square-zero structure map of a first-order thickening -/
 
-variable {X : AlgebraicSpaces B S hS} {G : Subfunctor X.1}
+variable {X : AlgebraicSpaces B S hS} {G : Subfunctor X.obj}
 
 /-- **The structure map of a thickening is locally surjective.**  For a thickening `G ⊂ X` of
 algebraic spaces, the structure map `𝒪_X ⟶ i_*𝒪_G` of the morphism of small étale ringed topoi
 of the inclusion is a locally surjective map of sheaves of commutative rings on the small étale
 site of `X` (Stacks 03MB, through `AlgebraicGeometry.Space.isLocallySurjective_fSharp`). -/
 theorem isLocallySurjective_fSharp_of_isThickening (hG : IsThickening B S hS X G) :
-    Presheaf.IsLocallySurjective (SmallEtale.topology B S hS X.1)
+    Presheaf.IsLocallySurjective (SmallEtale.topology B S hS X.obj)
       (smallEtaleRingedToposHom B S hS
         (ObjectProperty.homMk G.ι : hG.subspace ⟶ X)).fSharp.hom :=
   isLocallySurjective_fSharp B S hS _ hG.1.2
@@ -101,13 +101,13 @@ chart which are both killed by the structure map `𝒪_X ⟶ i_*𝒪_G` of the s
 topoi have product zero: both lie in the defining ideal of `G`, whose square vanishes
 (Stacks 05ZK, part (2)). -/
 theorem fSharp_mul_eq_zero_of_isFirstOrderThickening (hG : IsFirstOrderThickening B S hS X G)
-    (U : (SmallEtale B S hS X.1)ᵒᵖ) (a b : (smallEtaleRingedTopos B S hS X).O.obj.obj U)
+    (U : (SmallEtale B S hS X.obj)ᵒᵖ) (a b : (smallEtaleRingedTopos B S hS X).O.obj.obj U)
     (ha : (smallEtaleRingedToposHom B S hS
       (ObjectProperty.homMk G.ι : (hG.isThickening B S hS).subspace ⟶ X)).fSharp.hom.app U a = 0)
     (hb : (smallEtaleRingedToposHom B S hS
       (ObjectProperty.homMk G.ι : (hG.isThickening B S hS).subspace ⟶ X)).fSharp.hom.app U b = 0) :
     a * b = 0 := by
-  let Z : ClosedSubspaces B S hS X.1 := ⟨G, (hG.isThickening B S hS).1⟩
+  let Z : ClosedSubspaces B S hS X.obj := ⟨G, (hG.isThickening B S hS).1⟩
   have hmem : ∀ c : (smallEtaleRingedTopos B S hS X).O.obj.obj U,
       (smallEtaleRingedToposHom B S hS
         (ObjectProperty.homMk G.ι : (hG.isThickening B S hS).subspace ⟶ X)).fSharp.hom.app U c =

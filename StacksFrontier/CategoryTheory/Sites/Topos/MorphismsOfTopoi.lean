@@ -211,7 +211,7 @@ private lemma range_desc_le {α : Type w} {F : α → Sheaf J (Type max u v)}
     conv_lhs => rw [← hm]
     rfl
   rw [key]
-  exact ((Cofan.IsColimit.desc hc lift).hom.app U t).2
+  exact ((Cofan.IsColimit.desc hc lift).hom.app U t).property
 
 end Subsheaf
 
@@ -524,8 +524,8 @@ end Families
 /-- The morphism `g : v(U) ⟶ X` corresponding to a section of `ι(X)` lying in the subpresheaf cut
 out by a sieve `S` belongs to `S`. -/
 private lemma sub_spec {X : D} {S : Sieve X} {U : Cᵒᵖ} (s : (sub e X S).toFunctor.obj U) :
-    S ((hom e X U.unop).symm s.1) :=
-  (mem_sub_iff e S s.1).1 s.2
+    S ((hom e X U.unop).symm s.val) :=
+  (mem_sub_iff e S s.val).1 s.property
 
 /-- The section of `ι(X)` attached to a morphism of `S` lies in the subpresheaf cut out by `S`. -/
 private lemma mem_sub {X : D} (S : Sieve X) {U : C} {g : v.obj U ⟶ X} (hg : S g) :
@@ -539,13 +539,13 @@ private noncomputable def familyHom {X X' : D} {S : Sieve X'}
     (x : Presieve.FamilyOfElements (yoneda.obj X) S.arrows) (hx : x.Compatible) :
     (sub e X' S).toFunctor ⟶ (ι.obj X).obj
     where
-  app U := ↾fun s ↦ hom e X U.unop (x ((hom e X' U.unop).symm s.1) (sub_spec e s))
+  app U := ↾fun s ↦ hom e X U.unop (x ((hom e X' U.unop).symm s.val) (sub_spec e s))
   naturality U V i := by
     ext s
     have h1 :
-      (hom e X' V.unop).symm ((sub e X' S).toFunctor.map i s).1 =
-        v.map i.unop ≫ (hom e X' U.unop).symm s.1 :=
-      hom_symm_map e i.unop s.1
+      (hom e X' V.unop).symm ((sub e X' S).toFunctor.map i s).val =
+        v.map i.unop ≫ (hom e X' U.unop).symm s.val :=
+      hom_symm_map e i.unop s.val
     have h2 :=
       (family_congr x h1 (sub_spec e ((sub e X' S).toFunctor.map i s))
             (S.downward_closed (sub_spec e s) (v.map i.unop))).trans

@@ -88,7 +88,7 @@ theorem minimalPrimes_finite_of_flat_of_isLocalHom (R : Type*) (S : Type*) [Comm
   intro p hp
   obtain ⟨P, hP⟩ := hsurj ⟨p, hp.1.1⟩
   have hPp : Ideal.comap (algebraMap R S) P.asIdeal = p := congrArg PrimeSpectrum.asIdeal hP
-  have _ : P.asIdeal.IsPrime := P.2
+  have _ : P.asIdeal.IsPrime := P.isPrime
   obtain ⟨q, hq, hqle⟩ :=
     Ideal.exists_minimalPrimes_le (I := (⊥ : Ideal S)) (J := P.asIdeal) bot_le
   have _ : q.IsPrime := hq.1.1
@@ -121,7 +121,7 @@ theorem exists_isWeaklyAssociatedPrime_ge_of_disjoint_nonZeroDivisors (A : Type*
     exact fun a ha hmem => (hdisj.le_bot ⟨ha, hmem⟩ : a ∈ (⊥ : Set A)).elim
   obtain ⟨q, hq, hle⟩ :=
     (Ideal.subset_union_prime_finite (associatedPrimes.finite A A) (f := id) ⊥ ⊥
-      (fun _ hi _ _ => hi.1)).mp hsub
+      (fun _ hi _ _ => hi.toIsPrime)).mp hsub
   rw [associatedPrimes_eq_setOf_exists_mem_minimalPrimes_annihilator] at hq
   exact ⟨q, hq, hle⟩
 
@@ -171,30 +171,30 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- A weakly associated point of an algebraic space carries a geometric point at which the
 maximal ideal of the étale local ring is weakly associated to that ring. -/
 theorem exists_geometricPoint_isWeaklyAssociatedPrime_etaleLocalRing
-    (X : AlgebraicSpaces B S hS) {x : points B S hS X.1}
+    (X : AlgebraicSpaces B S hS) {x : points B S hS X.obj}
     (hx : x ∈ weaklyAssociatedPointsOfSpace B S hS X) :
-    ∃ xbar : GeometricPoint B S hS X.1, xbar.LiesOver x ∧
-      letI : IsLocalRing (etaleLocalRing B S hS X.1 xbar) :=
-        isLocalRing_etaleLocalRing B S hS X.1 X.2 xbar
-      IsWeaklyAssociatedPrime (etaleLocalRing B S hS X.1 xbar)
-        (etaleLocalRing B S hS X.1 xbar) (IsLocalRing.maximalIdeal _) := by
+    ∃ xbar : GeometricPoint B S hS X.obj, xbar.LiesOver x ∧
+      letI : IsLocalRing (etaleLocalRing B S hS X.obj xbar) :=
+        isLocalRing_etaleLocalRing B S hS X.obj X.property xbar
+      IsWeaklyAssociatedPrime (etaleLocalRing B S hS X.obj xbar)
+        (etaleLocalRing B S hS X.obj xbar) (IsLocalRing.maximalIdeal _) := by
   obtain ⟨xbar, hlies, hwa⟩ := (isWeaklyAssociatedPoint_iff_moduleStalkLarge B S hS X _ x).mp hx
   refine ⟨xbar, hlies, ?_⟩
-  have : IsLocalRing (etaleLocalRing B S hS X.1 xbar) :=
-    isLocalRing_etaleLocalRing B S hS X.1 X.2 xbar
+  have : IsLocalRing (etaleLocalRing B S hS X.obj xbar) :=
+    isLocalRing_etaleLocalRing B S hS X.obj X.property xbar
   have : IsLocalRing
-      (((etaleSitePoint B S hS X.1 xbar X.2).presheafFiber (A := CommRingCat.{u})).obj
+      (((etaleSitePoint B S hS X.obj xbar X.property).presheafFiber (A := CommRingCat.{u})).obj
         (smallEtaleRingedTopos B S hS X).O.obj) :=
     (pointStalkRingEquiv B S hS X xbar).symm.isLocalRing
   have hfib : IsWeaklyAssociatedPrime
-      (((etaleSitePoint B S hS X.1 xbar X.2).presheafFiber (A := CommRingCat.{u})).obj
+      (((etaleSitePoint B S hS X.obj xbar X.property).presheafFiber (A := CommRingCat.{u})).obj
         (smallEtaleRingedTopos B S hS X).O.obj)
-      (((etaleSitePoint B S hS X.1 xbar X.2).presheafFiber (A := CommRingCat.{u})).obj
+      (((etaleSitePoint B S hS X.obj xbar X.property).presheafFiber (A := CommRingCat.{u})).obj
         (smallEtaleRingedTopos B S hS X).O.obj) (IsLocalRing.maximalIdeal _) :=
     (isWeaklyAssociatedPrime_maximalIdeal_congr_semilinearEquiv (RingEquiv.refl _)
-      (Stacks.unitModuleStalkLargeEquiv (etaleSitePoint B S hS X.1 xbar X.2)
+      (Stacks.unitModuleStalkLargeEquiv (etaleSitePoint B S hS X.obj xbar X.property)
         (smallEtaleRingedTopos B S hS X).O).toAddEquiv
-      (fun r z => (Stacks.unitModuleStalkLargeEquiv (etaleSitePoint B S hS X.1 xbar X.2)
+      (fun r z => (Stacks.unitModuleStalkLargeEquiv (etaleSitePoint B S hS X.obj xbar X.property)
         (smallEtaleRingedTopos B S hS X).O).map_smul r z)).mp hwa
   exact (isWeaklyAssociatedPrime_maximalIdeal_congr_semilinearEquiv
     (pointStalkRingEquiv B S hS X xbar) (pointStalkRingEquiv B S hS X xbar).toAddEquiv
@@ -275,10 +275,10 @@ theorem mem_weaklyAssociatedPointsOfSpace_pointsEquivScheme_symm (V : BigFppfOve
     (pointsEquivScheme B S hS V).symm t ∈
       weaklyAssociatedPointsOfSpace B S hS ⟨yoneda.obj V, isAlgebraicSpace_yoneda B S hS V⟩ := by
   set X : AlgebraicSpaces B S hS := ⟨yoneda.obj V, isAlgebraicSpace_yoneda B S hS V⟩ with hXdef
-  set U₀ : SmallEtale B S hS X.1 :=
+  set U₀ : SmallEtale B S hS X.obj :=
     ⟨CostructuredArrow.mk (𝟙 (yoneda.obj V)),
       (isMultiplicative_presheaf_etale B S hS).id_mem _⟩ with hU₀
-  have hc : chartSchemeToPoints B S hS X.1 U₀ t = (pointsEquivScheme B S hS V).symm t := by
+  have hc : chartSchemeToPoints B S hS X.obj U₀ t = (pointsEquivScheme B S hS V).symm t := by
     rw [chartSchemeToPoints_eq_pointsMap_pointsEquivScheme_symm]
     exact pointsMap_id_apply B S hS _
   rw [← hc]
@@ -291,19 +291,19 @@ the spectrum of the total ring of fractions of `Γ(V, 𝒪_V)` is carried to the
 of `Y`. -/
 theorem pointsMap_eq_genericPoint_of_isFlat_of_mem_range_fromSpecTotalFractionRing
     {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hY : IsAlgebraicSpace B S hS Y)
-    (hintY : IsIntegralSpace B S hS Y) (V : BigFppfOver B S hS) [IsAffine V.left.1]
-    [IsLocallyNoetherian V.left.1] (c : yoneda.obj V ⟶ Y)
+    (hintY : IsIntegralSpace B S hS Y) (V : BigFppfOver B S hS) [IsAffine V.left.obj]
+    [IsLocallyNoetherian V.left.obj] (c : yoneda.obj V ⟶ Y)
     (hc : IsFlat B S hS c) (η : points B S hS (yoneda.obj V))
-    (z : Spec (CommRingCat.of (FractionRing Γ(V.left.1, ⊤))))
-    (hη : pointsEquivScheme B S hS V η = V.left.1.fromSpecTotalFractionRing.base z) :
+    (z : Spec (CommRingCat.of (FractionRing Γ(V.left.obj, ⊤))))
+    (hη : pointsEquivScheme B S hS V η = V.left.obj.fromSpecTotalFractionRing.base z) :
     pointsMap B S hS (yoneda.obj V) c η = genericPoint B S hS hY hintY := by
   have : IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj V) :=
-    inferInstanceAs (IsLocallyNoetherian V.left.1)
+    inferInstanceAs (IsLocallyNoetherian V.left.obj)
   have hNV : HasEtaleLocalProperty B S hS (yoneda.obj V)
       (fun T : Scheme.{u} => IsLocallyNoetherian T) :=
     (exists_atlas_iff_of_representable B S hS (yoneda.obj V)
       (fun T : Scheme.{u} => IsLocallyNoetherian T) V (Iso.refl _)).2 inferInstance
-  obtain ⟨t, hspec, ht⟩ := V.left.1.exists_mem_schemeWeaklyAssociatedPoints_specializes z
+  obtain ⟨t, hspec, ht⟩ := V.left.obj.exists_mem_schemeWeaklyAssociatedPoints_specializes z
   have htgen : pointsMap B S hS (yoneda.obj V) c ((pointsEquivScheme B S hS V).symm t) =
       genericPoint B S hS hY hintY :=
     pointsMap_eq_genericPoint_of_mem_weaklyAssociatedPointsOfSpace_of_isFlat B S hS

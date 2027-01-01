@@ -135,7 +135,7 @@ theorem isDualityPerfect_extensionByZero_lisse_zmodPow_of_isOpenImmersion (hℓ 
     rwa [h] at hx
   have hfin := Stacks.AlgebraicGeometry.AmpleDimensionOne.finite_compl_of_ne_bot Y hdim W hW
   have hgen : genericPoint Y ∈ W :=
-    ((genericPoint_spec Y).mem_open_set_iff W.2).2 ⟨V.base x₀, Set.mem_univ _, x₀, rfl⟩
+    ((genericPoint_spec Y).mem_open_set_iff W.is_open').2 ⟨V.base x₀, Set.mem_univ _, x₀, rfl⟩
   let S := hfin.toFinset
   have hS : ∀ y ∈ S, IsClosed ({y} : Set Y) := fun y hy =>
     Stacks.AlgebraicGeometry.AmpleDimensionOne.isClosed_singleton_of_ne_genericPoint Y hdim

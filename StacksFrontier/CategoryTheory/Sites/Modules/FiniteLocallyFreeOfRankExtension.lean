@@ -181,10 +181,10 @@ theorem exists_cover_isColimitCofan_of_shortExact
     fun i j ↦ isColimitCofanOver S.X₃ (g i j) (κ i) (hκ i).some
   choose T hT hl using fun i j ↦ exists_sieve_lift_units S.g (W i j) (κW i j)
   let K : ∀ i, I' i → Type (max u v) := fun i j ↦ Σ Z : C, { h : Z ⟶ W i j // T i j h }
-  have hK : ∀ i j, Sieve.ofArrows (fun x : K i j ↦ x.1) (fun x ↦ x.2.1) ∈ J (W i j) :=
+  have hK : ∀ i j, Sieve.ofArrows (fun x : K i j ↦ x.1) (fun x ↦ x.2.val) ∈ J (W i j) :=
     fun i j ↦ J.superset_covering (fun Z h hh ↦
-      Sieve.ofArrows_mk (fun x : K i j ↦ x.1) (fun x ↦ x.2.1) ⟨Z, h, hh⟩) (hT i j)
-  refine ⟨Σ i, Σ j : I' i, K i j, fun x ↦ x.2.2.1, fun x ↦ (x.2.2.2.1 ≫ g x.1 x.2.1) ≫ f x.1,
+      Sieve.ofArrows_mk (fun x : K i j ↦ x.1) (fun x ↦ x.2.val) ⟨Z, h, hh⟩) (hT i j)
+  refine ⟨Σ i, Σ j : I' i, K i j, fun x ↦ x.2.2.1, fun x ↦ (x.2.2.2.val ≫ g x.1 x.2.1) ≫ f x.1,
     Sieve.ofArrows_sigma_comp_mem J hf
       (fun i ↦ Sieve.ofArrows_sigma_comp_mem J (hg i) (hK i)), ?_⟩
   rintro ⟨i, j, Z, h, hh⟩

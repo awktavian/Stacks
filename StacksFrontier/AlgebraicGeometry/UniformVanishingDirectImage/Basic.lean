@@ -135,7 +135,7 @@ theorem exists_isBasis_affine_cover_preimage_of_commSq {X S X' S' : Scheme.{u}} 
     obtain ⟨j, hj⟩ := Opens.mem_iSup.mp hxtop
     obtain ⟨-, ⟨A, hA, rfl⟩, hxA, hAV⟩ :=
       S'.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_inter hx hj)
-        (V ⊓ g ⁻¹ᵁ S₀ j).2
+        (V ⊓ g ⁻¹ᵁ S₀ j).is_open'
     exact ⟨A, ⟨hA, j, fun y hy ↦ (hAV hy).2⟩, hxA, fun y hy ↦ (hAV hy).1⟩
   · rintro V ⟨hVaff, j, hVj⟩
     have hUle := iSup_le_iff.mp (hUcov j).le

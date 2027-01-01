@@ -51,6 +51,10 @@ internal Hom out of a free sheaf of modules with a product.
 * [Stacks Project, Tag 03EN](https://stacks.math.columbia.edu/tag/03EN)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -78,7 +82,7 @@ abbrev awayModule : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X
     (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf (awayRingedSite X h).O))
 
 /-- Restriction of scalars along `𝒪 ⟶ 𝒪_f` preserves finite limits. -/
-instance preservesFiniteLimits_awayRestrictScalars :
+theorem preservesFiniteLimits_awayRestrictScalars :
     PreservesFiniteLimits (awayRestrictScalars X h) := by
   have : PreservesFiniteLimits
       (awayRestrictScalars X h ⋙
@@ -89,8 +93,10 @@ instance preservesFiniteLimits_awayRestrictScalars :
   exact preservesFiniteLimits_of_reflects_of_preserves _
     (SheafOfModules.toSheaf (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
 
+attribute [local instance] AlgebraicGeometry.RingedSite.preservesFiniteLimits_awayRestrictScalars
+
 /-- Restriction of scalars along `𝒪 ⟶ 𝒪_f` preserves finite colimits. -/
-instance preservesFiniteColimits_awayRestrictScalars :
+theorem preservesFiniteColimits_awayRestrictScalars :
     PreservesFiniteColimits (awayRestrictScalars X h) := by
   have : PreservesColimitsOfSize.{0, 0}
       (SheafOfModules.toSheaf.{u}
@@ -102,8 +108,12 @@ instance preservesFiniteColimits_awayRestrictScalars :
     change PreservesFiniteColimits
       (SheafOfModules.toSheaf.{u} (Stacks.SheafOfModules.Tensor.ringSheaf (awayRingedSite X h).O))
     infer_instance
+  have : HasFiniteColimits (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) :=
+    inferInstance
   exact preservesFiniteColimits_of_reflects_of_preserves _
     (SheafOfModules.toSheaf (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
+
+attribute [local instance] AlgebraicGeometry.RingedSite.preservesFiniteColimits_awayRestrictScalars
 
 section Derived
 

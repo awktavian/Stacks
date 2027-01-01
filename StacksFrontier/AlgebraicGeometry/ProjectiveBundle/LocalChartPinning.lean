@@ -194,7 +194,7 @@ public def localDegreeOne (m : Γ(F, V)) :
 entry the pinning match is read through: the scalar it produces is the value of
 `Stacks.RelativeProj.trivializedQuotientHom` on the section, i.e. `e (q m)`. -/
 public theorem localDehomogenize_localDegreeOne (m : Γ(F, V)) :
-    localDehomogenize V q e (localDegreeOne V m).1 =
+    localDehomogenize V q e (localDegreeOne V m).val =
       preimageSelfTopRingHom V
         (ofPushforwardUnit V.ι ((trivializedQuotientHom V q e).val.app (op V) m)) :=
   Stacks.SymmetricDehomogenize.dehomogenize_of_one V.ι F (trivializedQuotientHom V q e) V
@@ -205,7 +205,7 @@ public theorem localDehomogenize_localDegreeOne (m : Γ(F, V)) :
 hypothesis `f r = 1` of the absolute pinning match. -/
 public theorem localDehomogenize_localDegreeOne_eq_one {m₀ : Γ(F, V)}
     (hm₀ : ofPushforwardUnit V.ι ((trivializedQuotientHom V q e).val.app (op V) m₀) = 1) :
-    localDehomogenize V q e (localDegreeOne V m₀).1 = 1 :=
+    localDehomogenize V q e (localDegreeOne V m₀).val = 1 :=
   (localDehomogenize_localDegreeOne V q e m₀).trans
     ((congrArg (preimageSelfTopRingHom V) hm₀).trans (map_one (preimageSelfTopRingHom V)))
 
@@ -225,15 +225,15 @@ public theorem resT_pullbackDegreeSection_localChartMap
     (hm₀ : ofPushforwardUnit V.ι ((trivializedQuotientHom V q e).val.app (op V) m₀) = 1)
     (hg : localChartMap V q e hq ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen
         ((schemeSheafGradedAlgebra F (isQuasicoherentPieces_of_isQuasicoherent F)).grading V)
-        (localDegreeOne V m₀).1 = ⊤)
+        (localDegreeOne V m₀).val = ⊤)
     (m : Γ(F, V)) (W : V.toScheme.Opens) :
     resT W (pullbackDegreeSection _
-        (chartFactor _ (localDegreeOne V m₀).2 (localChartMap V q e hq) hg)
+        (chartFactor _ (localDegreeOne V m₀).property (localChartMap V q e hq) hg)
         (localDegreeOne V m))
       = resTop W (preimageSelfTopRingHom V
             (ofPushforwardUnit V.ι ((trivializedQuotientHom V q e).val.app (op V) m)))
         • resT W (pullbackDegreeSection _
-            (chartFactor _ (localDegreeOne V m₀).2 (localChartMap V q e hq) hg)
+            (chartFactor _ (localDegreeOne V m₀).property (localChartMap V q e hq) hg)
             (localDegreeOne V m₀)) := by
   refine Eq.trans
     (resT_pullbackDegreeSection_eq_app_smul _ (localDehomogenize V q e)
@@ -257,10 +257,10 @@ public theorem preimage_basicOpen_localDegreeOne_eq_top
     (hm₀ : ofPushforwardUnit V.ι ((trivializedQuotientHom V q e).val.app (op V) m₀) = 1) :
     localChartMap V q e hq ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen
         ((schemeSheafGradedAlgebra F (isQuasicoherentPieces_of_isQuasicoherent F)).grading V)
-        (localDegreeOne V m₀).1 = ⊤ := by
+        (localDegreeOne V m₀).val = ⊤ := by
   refine (AlgebraicGeometry.Proj.fromOfGlobalSections_preimage_basicOpen _
     (localDehomogenize V q e) (map_irrelevant_localDehomogenize_eq_top V q e hq) Nat.one_pos
-    (localDegreeOne V m₀).2).trans ?_
+    (localDegreeOne V m₀).property).trans ?_
   rw [localDehomogenize_localDegreeOne_eq_one V q e hm₀]
   exact V.toScheme.basicOpen_of_isUnit isUnit_one
 
@@ -275,15 +275,15 @@ public theorem exists_resT_pullbackDegreeSection_localChartMap
     (hq : Function.Surjective (q.val.app (op V))) :
     ∃ (m₀ : Γ(F, V)) (hg : localChartMap V q e hq ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen
           ((schemeSheafGradedAlgebra F (isQuasicoherentPieces_of_isQuasicoherent F)).grading V)
-          (localDegreeOne V m₀).1 = ⊤),
+          (localDegreeOne V m₀).val = ⊤),
       ∀ (m : Γ(F, V)) (W : V.toScheme.Opens),
         resT W (pullbackDegreeSection _
-            (chartFactor _ (localDegreeOne V m₀).2 (localChartMap V q e hq) hg)
+            (chartFactor _ (localDegreeOne V m₀).property (localChartMap V q e hq) hg)
             (localDegreeOne V m))
           = resTop W (preimageSelfTopRingHom V
                 (ofPushforwardUnit V.ι ((trivializedQuotientHom V q e).val.app (op V) m)))
             • resT W (pullbackDegreeSection _
-                (chartFactor _ (localDegreeOne V m₀).2 (localChartMap V q e hq) hg)
+                (chartFactor _ (localDegreeOne V m₀).property (localChartMap V q e hq) hg)
                 (localDegreeOne V m₀)) := by
   obtain ⟨m₀, hm₀⟩ := exists_app_trivializedQuotientHom_eq_one V q e hq
   have hg := preimage_basicOpen_localDegreeOne_eq_top V q e hq hm₀
@@ -364,12 +364,12 @@ public def chartFactorisationPullbackTwistIso {Y : Scheme.{u}} (hV : IsAffineOpe
     {m₀ : Γ(F, V)}
     (hg : h ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen
         ((schemeSheafGradedAlgebra F (isQuasicoherentPieces_of_isQuasicoherent F)).grading V)
-        (localDegreeOne V m₀).1 = ⊤) :
+        (localDegreeOne V m₀).val = ⊤) :
     (Scheme.Modules.pullback g).obj (tautologicalDatumTwist F) ≅
-      pullbackTwist _ (chartFactor _ (localDegreeOne V m₀).2 h hg) 1 :=
+      pullbackTwist _ (chartFactor _ (localDegreeOne V m₀).property h hg) 1 :=
   chartFactorisationTwistIso V hV g h hgh ≪≫
     (Scheme.Modules.pullbackCongr
-      (toProj_chartFactor _ (localDegreeOne V m₀).2 h hg).symm).app _
+      (toProj_chartFactor _ (localDegreeOne V m₀).property h hg).symm).app _
 
 /-- **The twist of `𝐏(ℰ)` pulled back along the local section is the absolute twisting sheaf of
 `Γ(V, Sym ℰ)` pulled back along `Stacks.RelativeProj.localChartMap`.** This is
@@ -397,10 +397,10 @@ public def localSectionPullbackTwistIso (hV : IsAffineOpen V)
     (hq : Function.Surjective (q.val.app (op V))) {m₀ : Γ(F, V)}
     (hg : localChartMap V q e hq ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen
         ((schemeSheafGradedAlgebra F (isQuasicoherentPieces_of_isQuasicoherent F)).grading V)
-        (localDegreeOne V m₀).1 = ⊤) :
+        (localDegreeOne V m₀).val = ⊤) :
     (Scheme.Modules.pullback (localSection V q e hV hq)).obj (tautologicalDatumTwist F) ≅
       pullbackTwist _
-        (chartFactor _ (localDegreeOne V m₀).2 (localChartMap V q e hq) hg) 1 :=
+        (chartFactor _ (localDegreeOne V m₀).property (localChartMap V q e hq) hg) 1 :=
   chartFactorisationPullbackTwistIso V hV (localSection V q e hV hq) (localChartMap V q e hq)
     (localSection_comp_bundlePresentationIso_inv V q e hV hq) hg
 
@@ -461,11 +461,11 @@ public theorem pullbackCongr_hom_pullbackSection_chartDegreeOneSection {Y : Sche
     {m₀ : Γ(F, V)}
     (hg : h ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen
         ((schemeSheafGradedAlgebra F (isQuasicoherentPieces_of_isQuasicoherent F)).grading V)
-        (localDegreeOne V m₀).1 = ⊤)
+        (localDegreeOne V m₀).val = ⊤)
     (m : Γ(F, V)) (W : Y.Opens) (hW : W ≤ h ⁻¹ᵁ ⊤)
-    (hW' : W ≤ toProj _ (chartFactor _ (localDegreeOne V m₀).2 h hg) ⁻¹ᵁ ⊤) :
+    (hW' : W ≤ toProj _ (chartFactor _ (localDegreeOne V m₀).property h hg) ⁻¹ᵁ ⊤) :
     ((Scheme.Modules.pullbackCongr
-            (toProj_chartFactor _ (localDegreeOne V m₀).2 h hg).symm).hom.app
+            (toProj_chartFactor _ (localDegreeOne V m₀).property h hg).symm).hom.app
           (AlgebraicGeometry.ProjectiveSpectrum.Proj.twistingSheaf
             ((schemeSheafGradedAlgebra F
               (isQuasicoherentPieces_of_isQuasicoherent F)).grading V) 1)).val.app (op W)
@@ -473,7 +473,7 @@ public theorem pullbackCongr_hom_pullbackSection_chartDegreeOneSection {Y : Sche
           (Stacks.ProjectiveBundleConormal.chartDegreeOneSection F
             (isQuasicoherentPieces_of_isQuasicoherent F) hV m))
       = Scheme.Modules.pullbackSection
-          (toProj _ (chartFactor _ (localDegreeOne V m₀).2 h hg))
+          (toProj _ (chartFactor _ (localDegreeOne V m₀).property h hg))
           (AlgebraicGeometry.ProjectiveSpectrum.Proj.twistingSheaf
             ((schemeSheafGradedAlgebra F
               (isQuasicoherentPieces_of_isQuasicoherent F)).grading V) 1) ⊤ W hW'
@@ -482,11 +482,11 @@ public theorem pullbackCongr_hom_pullbackSection_chartDegreeOneSection {Y : Sche
             1 (localDegreeOne V m)) :=
   (congrArg
       (fun z => ((Scheme.Modules.pullbackCongr
-            (toProj_chartFactor _ (localDegreeOne V m₀).2 h hg).symm).hom.app _).val.app (op W)
-        (Scheme.Modules.pullbackSection h _ ⊤ W hW z))
+            (toProj_chartFactor _ (localDegreeOne V m₀).property h hg).symm).hom.app _).val.app
+        (op W) (Scheme.Modules.pullbackSection h _ ⊤ W hW z))
       (chartDegreeOneSection_eq_degreeSection_localDegreeOne V hV m)).trans
     (Scheme.Modules.pullbackSection_congr
-      (toProj_chartFactor _ (localDegreeOne V m₀).2 h hg).symm _ ⊤ W hW hW' _)
+      (toProj_chartFactor _ (localDegreeOne V m₀).property h hg).symm _ ⊤ W hW hW' _)
 
 end Stacks.RelativeProj
 

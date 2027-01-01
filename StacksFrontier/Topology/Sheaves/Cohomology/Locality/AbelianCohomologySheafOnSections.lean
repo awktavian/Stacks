@@ -12,6 +12,7 @@ public import Mathlib.CategoryTheory.Sites.LocallyBijective
 public import Mathlib.CategoryTheory.Sites.Spaces
 public import StacksFrontier.Algebra.Homology.RightDerivedCoEdge
 public import StacksFrontier.CategoryTheory.Sites.SmallSiteSheafification
+public import Mathlib.Algebra.Category.Grp.FilteredColimits
 
 /-!
 # Cohomology sheaves of a complex of abelian sheaves are locally computed by sections

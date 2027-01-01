@@ -50,6 +50,9 @@ commutes (`AlgebraicGeometry.Stack.smallModelPullbackSquareIso`), by
 * [Stacks Project, Tag 07B8](https://stacks.math.columbia.edu/tag/07B8)
 -/
 
+attribute [local instance] AlgebraicGeometry.Stack.additive_etaleModulesSmallModelEquivalence
+attribute [local instance] AlgebraicGeometry.Stack.additive_fppfModulesSmallModelEquivalence
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -71,8 +74,8 @@ section SmallModel
 /-- The objects of the small model of `𝒳` lying over affine schemes: the class `ℬ` of the proof
 of **Stacks 07B8**, read on the small model. -/
 abbrev smallModelAffineObjects : Set (fppfSmallModel B S hS 𝒳).C :=
-  fun U ↦ IsAffineOver B S hS
-    (𝒳.val.val.p.obj ((equivalence.{u} (C := 𝒳.val.val.obj)).functor.obj U))
+  {U | IsAffineOver B S hS
+    (𝒳.val.val.p.obj ((equivalence.{u} (C := 𝒳.val.val.obj)).functor.obj U))}
 
 /-- **Condition (3) of Stacks 07A8 on the small model of `𝒳`.** Every object of the small model
 has a covering for the étale topology whose members lie over affine schemes.
@@ -84,24 +87,24 @@ family of all arrows into the object from objects over affine schemes then cover
 indexed by a type in the universe of the model. -/
 theorem exists_etaleCovering_smallModelAffineObjects (U : (fppfSmallModel B S hS 𝒳).C) :
     ∃ 𝒰 : PreZeroHypercover.{u} U, 𝒰.sieve₀ ∈ etaleSmallModelTopology B S hS 𝒳 U ∧
-      ∀ i, smallModelAffineObjects B S hS 𝒳 (𝒰.X i) := by
+      ∀ i, 𝒰.X i ∈ smallModelAffineObjects B S hS 𝒳 := by
   classical
   let e := equivalence.{u} (C := 𝒳.val.val.obj)
   let 𝒰 : PreZeroHypercover.{u} U :=
-    { I₀ := {a : Σ V : (fppfSmallModel B S hS 𝒳).C, V ⟶ U // smallModelAffineObjects B S hS 𝒳 a.1}
-      X a := a.1.1
-      f a := a.1.2 }
-  refine ⟨𝒰, ?_, fun a ↦ a.2⟩
+    { I₀ := {a : Σ V : (fppfSmallModel B S hS 𝒳).C, V ⟶ U // a.1 ∈ smallModelAffineObjects B S hS 𝒳}
+      X a := a.val.1
+      f a := a.val.2 }
+  refine ⟨𝒰, ?_, fun a ↦ a.property⟩
   obtain ⟨I, y, φ, hy, hcov⟩ := FibredSite.exists_affine_ofArrows_etale B S hS 𝒳.val.val.p
     𝒳.val.isFiberedInGroupoids (e.functor.obj U)
-  show 𝒰.sieve₀ ∈ e.functor.inducedTopology
+  change 𝒰.sieve₀ ∈ e.functor.inducedTopology
     (BigFppfOver.associatedTopology B S hS 𝒳.val.val.p .etale) U
   rw [Functor.mem_inducedTopology_iff_of_isCoverDense]
   refine (BigFppfOver.associatedTopology B S hS 𝒳.val.val.p .etale).superset_covering ?_ hcov
   rw [Sieve.ofArrows, Sieve.generate_le_iff]
   rintro _ _ ⟨j⟩
   let g : e.inverse.obj (y j) ⟶ U := e.functor.preimage (e.counitIso.hom.app (y j) ≫ φ j)
-  have hg : smallModelAffineObjects B S hS 𝒳 (e.inverse.obj (y j)) := by
+  have hg : e.inverse.obj (y j) ∈ smallModelAffineObjects B S hS 𝒳 := by
     have : IsAffine (B.inclusion.obj ((Over.forget (B.obj hS)).obj
         (𝒳.val.val.p.obj ((𝟭 𝒳.val.val.obj).obj (y j))))) := hy j
     exact IsAffine.of_isIso (B.inclusion.map
@@ -131,7 +134,7 @@ theorem isZero_moduleCohomology_fppfSmallModel
         IsZero (((SheafOfModules.evaluation
           (fppfSiteRingSheaf B S hS 𝒳.val.val.p 𝒳.val.isFiberedInGroupoids) (op x)).rightDerived
             n).obj F))
-    (U : (fppfSmallModel B S hS 𝒳).C) (hU : smallModelAffineObjects B S hS 𝒳 U) (n : ℕ)
+    (U : (fppfSmallModel B S hS 𝒳).C) (hU : U ∈ smallModelAffineObjects B S hS 𝒳) (n : ℕ)
     (hn : 0 < n) (F : fppfSmallModelModules B S hS 𝒳) (hF : fppfSmallModelClass B S hS 𝒳 L F) :
     IsZero (Stacks.Cohomology.moduleCohomology
       (Stacks.SheafOfModules.Tensor.ringSheaf (fppfSmallModel B S hS 𝒳).O) U n F) := by

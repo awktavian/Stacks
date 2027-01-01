@@ -146,7 +146,7 @@ theorem eq_of_isIso_morphismRestrict {S' W : Scheme.{u}} {b : S' ⟶ S} {V : S.O
 theorem range_preimage_ι_comp {T : Scheme.{u}} (f : T ⟶ S) (V : S.Opens) :
     Set.range ((f ⁻¹ᵁ V).ι ≫ f).base ⊆ (V : Set S) := by
   rintro x ⟨w, rfl⟩
-  exact w.2
+  exact w.property
 
 /-- The inverse image of the complement of the closed subscheme cut out by `I` is the
 complement of the closed subscheme cut out by the inverse image of `I`. -/

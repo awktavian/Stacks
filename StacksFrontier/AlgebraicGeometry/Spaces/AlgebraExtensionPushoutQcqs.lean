@@ -52,6 +52,14 @@ All four functors involved are exact, so cohomology conditions transfer along th
 * [Stacks Project, Tag 0D0Y](https://stacks.math.columbia.edu/tag/0D0Y)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance] AlgebraicGeometry.Space.modelModulesEquiv_functor_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 -- This file uses the locally small derived-category models below, which are not
 -- global instances (see `StacksFrontier.Homology.DerivedCategory.LocallySmall`):
 -- `D(R)` for sheaves of modules on a small site.
@@ -70,10 +78,10 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The ring transport from `𝒪_X` to its restriction to the model: the identity of each ring. -/
 def smallEtaleModelRingTransport (X : AlgebraicSpaces B S hS) :
     Stacks.UniverseLift.RingTransport (modelEquiv B S hS X)
-      (Stacks.SheafOfModules.Tensor.ringSheaf (structureSheaf B S hS X.1 X.2)).obj
+      (Stacks.SheafOfModules.Tensor.ringSheaf (structureSheaf B S hS X.obj X.property)).obj
       (Stacks.SheafOfModules.Tensor.ringSheaf
-        ((ringRes (smallEtaleModelTopology B S hS X.1) (modelEquiv B S hS X).inverse).obj
-          (structureSheaf B S hS X.1 X.2))).obj where
+        ((ringRes (smallEtaleModelTopology B S hS X.obj) (modelEquiv B S hS X).inverse).obj
+          (structureSheaf B S hS X.obj X.property))).obj where
   iso _ := RingEquiv.refl _
   naturality _ _ := rfl
 
@@ -81,17 +89,17 @@ def smallEtaleModelRingTransport (X : AlgebraicSpaces B S hS) :
 equivalent, by restriction. -/
 def smallEtaleModelModulesEquivULift (X : AlgebraicSpaces B S hS) :
     SheafOfModules.{u + 1}
-        (Stacks.SheafOfModules.Tensor.ringSheaf (structureSheaf B S hS X.1 X.2)) ≌
+        (Stacks.SheafOfModules.Tensor.ringSheaf (structureSheaf B S hS X.obj X.property)) ≌
       SheafOfModules.{u + 1} (Stacks.SheafOfModules.Tensor.ringSheaf
-        ((ringRes (smallEtaleModelTopology B S hS X.1) (modelEquiv B S hS X).inverse).obj
-          (structureSheaf B S hS X.1 X.2))) :=
+        ((ringRes (smallEtaleModelTopology B S hS X.obj) (modelEquiv B S hS X).inverse).obj
+          (structureSheaf B S hS X.obj X.property))) :=
   (smallEtaleModelRingTransport B S hS X).sheafEquivalence
 
 /-- The structure sheaf of rings of the model. -/
 abbrev modelRingSheaf (X : AlgebraicSpaces B S hS) :=
   Stacks.SheafOfModules.Tensor.ringSheaf
-    ((ringRes (smallEtaleModelTopology B S hS X.1) (modelEquiv B S hS X).inverse).obj
-      (structureSheaf B S hS X.1 X.2))
+    ((ringRes (smallEtaleModelTopology B S hS X.obj) (modelEquiv B S hS X).inverse).obj
+      (structureSheaf B S hS X.obj X.property))
 
 /-- Raising the universe of the sections of modules on the model from `u` to `u + 1`. -/
 abbrev modelULift (X : AlgebraicSpaces B S hS) :
@@ -101,21 +109,38 @@ abbrev modelULift (X : AlgebraicSpaces B S hS) :
 
 /-- Raising the universe of the sections of `𝒪_X`-modules from `u` to `u + 1`. -/
 abbrev spaceULift (X : AlgebraicSpaces B S hS) :
-    SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf (structureSheaf B S hS X.1 X.2)) ⥤
+    SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
+        (structureSheaf B S hS X.obj X.property)) ⥤
       SheafOfModules.{u + 1}
-        (Stacks.SheafOfModules.Tensor.ringSheaf (structureSheaf B S hS X.1 X.2)) :=
+        (Stacks.SheafOfModules.Tensor.ringSheaf (structureSheaf B S hS X.obj X.property)) :=
   SheafOfModules.uliftForPresentationFunctor.{u + 1, u, u, u, u + 1}
 
-/-- Abelian sheafification at `u + 1` on the model. -/
-instance (priority := high) modelHasSheafifyULift (X : AlgebraicSpaces B S hS) :
-    HasSheafify (smallEtaleModelTopology B S hS X.1) AddCommGrpCat.{u + 1} :=
+/-- Abelian sheafification at `u + 1` on the model.
+
+Not a global instance. The objects and morphisms of the model lie in `Type u`, so `u + 1` is above
+the universe of the site, where Mathlib's plus construction
+(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover`) does
+not apply; this file and the importers that need it install it with
+`attribute [local instance high]`. -/
+theorem modelHasSheafifyULift (X : AlgebraicSpaces B S hS) :
+    HasSheafify (smallEtaleModelTopology B S hS X.obj) AddCommGrpCat.{u + 1} :=
   AlgebraicGeometry.SheafOfModules.siteHasSheafify
 
+attribute [local instance high] AlgebraicGeometry.Space.modelHasSheafifyULift
+
 /-- Abelian sheafification at `u + 1` on the model inverts exactly the locally bijective
-morphisms. -/
-instance (priority := high) modelWEqualsLocallyBijectiveULift (X : AlgebraicSpaces B S hS) :
-    (smallEtaleModelTopology B S hS X.1).WEqualsLocallyBijective AddCommGrpCat.{u + 1} :=
+morphisms.
+
+Not an instance: `u + 1` is above the universe `u` of the model, and as a global instance this
+was also tried on goals at `u`, where it failed with the universe constraint `u =?= u + 1`
+instead of giving way to the instances at `u`. This file and the importers that need it install
+it with `attribute [local instance high]`, together with
+`AlgebraicGeometry.Space.modelHasSheafifyULift`. -/
+theorem modelWEqualsLocallyBijectiveULift (X : AlgebraicSpaces B S hS) :
+    (smallEtaleModelTopology B S hS X.obj).WEqualsLocallyBijective AddCommGrpCat.{u + 1} :=
   AlgebraicGeometry.SheafOfModules.siteWEqualsLocallyBijective
+
+attribute [local instance high] AlgebraicGeometry.Space.modelWEqualsLocallyBijectiveULift
 
 /-- The functor of `smallEtaleModelModulesEquivULift` is additive. -/
 instance smallEtaleModelModulesEquivULift_functor_additive (X : AlgebraicSpaces B S hS) :
@@ -146,12 +171,13 @@ instance modelULift_preservesFiniteColimits (X : AlgebraicSpaces B S hS) :
 
 /-- A `u`-module on `X` is quasi-coherent exactly when its universe lift is. -/
 theorem isQuasicoherentOnSite_spaceULift_iff (X : AlgebraicSpaces B S hS)
-    (G : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf (structureSheaf B S hS X.1
-        X.2))) :
+    (G : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf (structureSheaf B S hS X.obj
+        X.property))) :
     ((spaceULift B S hS X).obj G).IsQuasicoherentOnSite ↔ G.IsQuasicoherentOnSite :=
-  (isQuasicoherentOnSite_iff_isCartesianOnAffineCharts_anyUniverse B S hS X.1 X.2 _).trans
-    ((isCartesianOnAffineCharts_uliftForPresentation_iff B S hS X.1 X.2 G).trans
-      (isQuasicoherentOnSite_iff_isCartesianOnAffineCharts_anyUniverse B S hS X.1 X.2 G).symm)
+  (isQuasicoherentOnSite_iff_isCartesianOnAffineCharts_anyUniverse B S hS X.obj X.property _).trans
+    ((isCartesianOnAffineCharts_uliftForPresentation_iff B S hS X.obj X.property G).trans
+      (isQuasicoherentOnSite_iff_isCartesianOnAffineCharts_anyUniverse B S hS X.obj
+          X.property G).symm)
 
 /-- Lifting the universe commutes with restriction to the model. -/
 def spaceULiftModelIso (X : AlgebraicSpaces B S hS) (M : RestrictedModelModules B S hS X) :
@@ -173,8 +199,6 @@ instance modelQcohProp_isClosedUnderIsomorphisms (X : AlgebraicSpaces B S hS) :
   of_iso e h := SheafOfModules.IsQuasicoherentOnSite.of_iso
     ((smallEtaleModelModulesEquivULift B S hS X).inverse.mapIso e) h
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.DerivedTensor.ResolutionByExtensionsByZero.instAbelian
 attribute [local instance] HasDerivedCategory.standard
 
 variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
@@ -189,22 +213,24 @@ theorem derivedCategoryB_of_iso {𝒜 : Type*} [Category 𝒜] [Abelian 𝒜] [H
 
 /-- `NL_{X/Y}` on the model with its sections in `Type (u + 1)`. -/
 abbrev modelNaiveCotangentComplexULift :=
-  Stacks.SheafOfModules.naiveCotangentComplex.{u, u, u, u + 1} (smallEtaleModelTopology B S hS X.1)
+  Stacks.SheafOfModules.naiveCotangentComplex.{u, u, u, u + 1} (smallEtaleModelTopology B S
+      hS X.obj)
     _ _ (modelBaseMap B S hS f)
 
 /-- The restriction of `NL_{X/Y}` to the model is the naive cotangent complex of the
 restriction. -/
 def restrictedNaiveCotangentComplexIsoA :
-    ((Stacks.Sites.Conormal.moduleSheafRestriction.{u + 1} (smallEtaleModelTopology B S hS X.1)
-        (SmallEtale.topology B S hS X.1) (modelEquiv B S hS X).inverse
-        (structureSheaf B S hS X.1 X.2)).mapHomologicalComplex
+    ((Stacks.Sites.Conormal.moduleSheafRestriction.{u + 1} (smallEtaleModelTopology B S hS X.obj)
+        (SmallEtale.topology B S hS X.obj) (modelEquiv B S hS X).inverse
+        (structureSheaf B S hS X.obj X.property)).mapHomologicalComplex
         (ComplexShape.up ℤ)).obj (Stacks.SheafOfModules.naiveCotangentComplex.{u, u + 1, u, u}
-    (SmallEtale.topology B S hS X.1) (inverseImageBase B S hS f) (structureSheaf B S hS X.1 X.2)
+    (SmallEtale.topology B S hS X.obj) (inverseImageBase B S hS f)
+        (structureSheaf B S hS X.obj X.property)
     (inverseImageBaseMap B S hS f)) ≅ modelNaiveCotangentComplexULift B S hS f :=
   Stacks.SheafOfModules.naiveCotangentComplexRestrictionIso.{u, u, u, u, u + 1, u}
-      (smallEtaleModelTopology B S hS X.1)
-      (SmallEtale.topology B S hS X.1) (modelEquiv B S hS X).inverse
-      (inverseImageBase B S hS f) (structureSheaf B S hS X.1 X.2)
+      (smallEtaleModelTopology B S hS X.obj)
+      (SmallEtale.topology B S hS X.obj) (modelEquiv B S hS X).inverse
+      (inverseImageBase B S hS f) (structureSheaf B S hS X.obj X.property)
       (inverseImageBaseMap B S hS f)
 
 /-- The naive cotangent complex on the model with sections in `Type (u + 1)` is the universe
@@ -214,11 +240,11 @@ def restrictedNaiveCotangentComplexIsoB :
       ((SheafOfModules.uliftFunctor.{u, u, u, u, u + 1}).mapHomologicalComplex
         (ComplexShape.up ℤ)).obj (modelNaiveCotangentComplex B S hS f) := by
   with_reducible exact (Stacks.SheafOfModules.naiveCotangentComplexULiftIso.{u, u, u, u, u + 1}
-    (smallEtaleModelTopology B S hS X.1)
-    ((ringRes (smallEtaleModelTopology B S hS X.1) (modelEquiv B S hS X).inverse).obj
+    (smallEtaleModelTopology B S hS X.obj)
+    ((ringRes (smallEtaleModelTopology B S hS X.obj) (modelEquiv B S hS X).inverse).obj
       (inverseImageBase B S hS f))
-    ((ringRes (smallEtaleModelTopology B S hS X.1) (modelEquiv B S hS X).inverse).obj
-      (structureSheaf B S hS X.1 X.2)) (modelBaseMap B S hS f))
+    ((ringRes (smallEtaleModelTopology B S hS X.obj) (modelEquiv B S hS X).inverse).obj
+      (structureSheaf B S hS X.obj X.property)) (modelBaseMap B S hS f))
 
 /-- The two universe lifts of sheaves of modules on the model agree. -/
 def restrictedNaiveCotangentComplexIsoC :
@@ -252,7 +278,7 @@ theorem qcohDerivedProp_modelNaiveCotangentComplex :
     fun M ↦ (E.inverse.obj M).IsQuasicoherentOnSite
   let P₂ := modelQcohProp B S hS X
   let P₁ : ObjectProperty (SheafOfModules.{u + 1}
-      (Stacks.SheafOfModules.Tensor.ringSheaf (structureSheaf B S hS X.1 X.2))) :=
+      (Stacks.SheafOfModules.Tensor.ringSheaf (structureSheaf B S hS X.obj X.property))) :=
     SheafOfModules.isQuasicoherentOnSite _
   -- step 1: along `E⁻¹`
   refine (Stacks.UniverseLift.derivedCategoryB_mapDerivedCategory_obj_iff
@@ -295,16 +321,17 @@ The quasi-coherence of `NL_{X/Y}` which the source's proof uses is
 @[stacks 0D3P]
 theorem isEquivalence_of_isPushoutFunctor_of_isIso_coherator_map_of_qcqs
     (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hXc : IsQuasiCompactSpace B S hS X.1) (hXs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
-    {M N : SheafOfModules.{u} ((sheafCompose (SmallEtale.topology B S hS X.1)
-      (forget₂ CommRingCat.{u} RingCat.{u})).obj (structureSheaf B S hS X.1 X.2))}
+    (hXc : IsQuasiCompactSpace B S hS X.obj) (hXs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
+    {M N : SheafOfModules.{u} ((sheafCompose (SmallEtale.topology B S hS X.obj)
+      (forget₂ CommRingCat.{u} RingCat.{u})).obj (structureSheaf B S hS X.obj X.property))}
     (φ : M ⟶ N)
-    {F : AlgebraExtension (J := SmallEtale.topology B S hS X.1) (inverseImageBaseMap B S hS f) M ⥤
-      AlgebraExtension (J := SmallEtale.topology B S hS X.1) (inverseImageBaseMap B S hS f) N}
+    {F : AlgebraExtension (J := SmallEtale.topology B S hS X.obj) (inverseImageBaseMap B S hS f) M ⥤
+      AlgebraExtension (J := SmallEtale.topology B S hS X.obj) (inverseImageBaseMap B S hS f) N}
     (hF : IsPushoutFunctor.{u, u + 1, u} (a := inverseImageBaseMap B S hS f) φ F)
-    (hDQ : letI := quasicoherentDerivedInclusion_isLeftAdjoint_of_qcqs B S hS hZ X.1 X.2 hXc hXs
+    (hDQ : letI :=
+        quasicoherentDerivedInclusion_isLeftAdjoint_of_qcqs B S hS hZ X.obj X.property hXc hXs
       IsIso ((qcohDerivedProp B S hS X).ι.rightAdjoint.map
-        ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.1 X.2) 0).map φ))) :
+        ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.obj X.property) 0).map φ))) :
     F.IsEquivalence :=
   isEquivalence_of_isPushoutFunctor_of_isIso_coherator_map B S hS f hZ hXc hXs φ hF hDQ
     (qcohDerivedProp_modelNaiveCotangentComplex B S hS f)

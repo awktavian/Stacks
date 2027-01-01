@@ -37,6 +37,23 @@ every complex of quasi-coherent modules, the affine case of [Stacks, Tag 09TG].
 * [Stacks Project, Tag 03DW](https://stacks.math.columbia.edu/tag/03DW)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.abelian_quasicoherentSheaves_algebraicSpace
+attribute [local instance]
+  AlgebraicGeometry.Space.isClosedUnderCokernels_quasicoherentSheaves_algebraicSpace
+attribute [local instance]
+  AlgebraicGeometry.Space.isClosedUnderKernels_quasicoherentSheaves_algebraicSpace
+attribute [local instance] AlgebraicGeometry.Space.isGrothendieckAbelian_modules_algebraicSpace
+attribute [local instance]
+  AlgebraicGeometry.Space.isGrothendieckAbelian_quasicoherentSheaves_algebraicSpace'
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.modules_enoughInjectives
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteColimits_quasicoherentSheavesι
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteColimits_ι_quasicoherentSheaves
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_quasicoherentSheavesι
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_ι_quasicoherentSheaves
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 -- This file uses the locally small derived-category models below, which are not
 -- global instances (see `StacksFrontier.Homology.DerivedCategory.LocallySmall`):
 -- `D(R)` for `R`-modules.
@@ -46,12 +63,9 @@ attribute [local instance] ModuleCat.hasDerivedCategory
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
--- These module-universe-polymorphic instances would be tried before the standard model and
+-- This module-universe-polymorphic instance would be tried before the standard model and
 -- stick at a universe constraint.
 attribute [-instance] Stacks.ModulesOnACategory.ChaoticComparison.sheafOfModules_hasDerivedCategory
-  Stacks.ModulesOnACategory.ChaoticComparison.sheafOfModules_isGrothendieckAbelian
 
 universe u
 
@@ -62,57 +76,61 @@ attribute [local instance] HasDerivedCategory.standard
   smallEtaleRingedSite_wEqualsLocallyBijective_addCommGrpCat
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (Z : AlgebraicSpaces B S hS)
-  {U₀ : SmallEtale B S hS Z.1} (hU₀ : IsTerminal U₀) (hU₀aff : IsAffineChart B S hS Z.1 U₀)
+  {U₀ : SmallEtale B S hS Z.obj} (hU₀ : IsTerminal U₀) (hU₀aff : IsAffineChart B S hS Z.obj U₀)
 
 /-- Sections over the chart `U₀`. -/
-abbrev chartEvaluation (U₀ : SmallEtale B S hS Z.1) :
-    Modules.{u, u} B S hS Z.1 Z.2 ⥤
+abbrev chartEvaluation (U₀ : SmallEtale B S hS Z.obj) :
+    Modules.{u, u} B S hS Z.obj Z.property ⥤
       ModuleCat.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS Z.1 Z.2).O).obj.obj (op U₀)) :=
+        (smallEtaleRingedSite B S hS Z.obj Z.property).O).obj.obj (op U₀)) :=
   SheafOfModules.evaluation _ (op U₀)
 
 /-- The objects of `D(𝒪_Z)` with quasi-coherent cohomology, that is, the objects of
 `D_QCoh(𝒪_Z)` (Stacks 071X). -/
 abbrev derivedQuasicoherentProperty :
-    ObjectProperty (DerivedCategory (Modules.{u, u} B S hS Z.1 Z.2)) :=
+    ObjectProperty (DerivedCategory (Modules.{u, u} B S hS Z.obj Z.property)) :=
   DerivedCategoryB.derivedCategoryB
     (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O)))
+      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.obj Z.property).O)))
 
 /-- Sections over a chart form an additive functor. -/
-instance chartEvaluation_additive (U₀ : SmallEtale B S hS Z.1) :
+theorem chartEvaluation_additive (U₀ : SmallEtale B S hS Z.obj) :
     (chartEvaluation B S hS Z U₀).Additive :=
   Stacks.Cohomology.HypercohomologyEdge.HomologyComparison.evaluation_additive _ _
 
+attribute [local instance] AlgebraicGeometry.Space.chartEvaluation_additive
+
 /-- Sections over a chart preserve finite limits. -/
-instance chartEvaluation_preservesFiniteLimits (U₀ : SmallEtale B S hS Z.1) :
+theorem chartEvaluation_preservesFiniteLimits (U₀ : SmallEtale B S hS Z.obj) :
     PreservesFiniteLimits (chartEvaluation B S hS Z U₀) :=
   SheafOfModules.Finite.evaluationPreservesFiniteLimits _ _
+
+attribute [local instance] AlgebraicGeometry.Space.chartEvaluation_preservesFiniteLimits
 
 /-! ### Sections over a terminal chart -/
 
 include hU₀ in
 /-- Over a terminal chart, morphisms out of the structure sheaf are the sections over the chart.
 -/
-def unitHomEquivChartEvaluation (M : Modules.{u, u} B S hS Z.1 Z.2) :
+def unitHomEquivChartEvaluation (M : Modules.{u, u} B S hS Z.obj Z.property) :
     (SheafOfModules.unit _ ⟶ M) ≃ M.val.obj (op U₀) :=
   M.unitHomEquiv.trans (Presheaf.sectionsEquivObjOfIsTerminal hU₀ _)
 
 /-- `unitHomEquivChartEvaluation` is natural in the target module. -/
-lemma unitHomEquivChartEvaluation_comp {M N : Modules.{u, u} B S hS Z.1 Z.2}
+lemma unitHomEquivChartEvaluation_comp {M N : Modules.{u, u} B S hS Z.obj Z.property}
     (f : SheafOfModules.unit _ ⟶ M) (p : M ⟶ N) :
     unitHomEquivChartEvaluation B S hS Z hU₀ N (f ≫ p) =
       p.val.app (op U₀) (unitHomEquivChartEvaluation B S hS Z hU₀ M f) :=
   rfl
 
 /-- The structure sheaf as a quasi-coherent module. -/
-abbrev unitQuasicoherentSheaf : QuasicoherentSheaves.{u, u} B S hS Z.1 Z.2 :=
+abbrev unitQuasicoherentSheaf : QuasicoherentSheaves.{u, u} B S hS Z.obj Z.property :=
   ⟨SheafOfModules.unit _, SheafOfModules.isQuasicoherentOnSite_unit _⟩
 
 include hU₀ in
 /-- **The sections over a terminal chart carry the counit of the coherator to an
 isomorphism.** -/
-lemma isIso_chartEvaluation_map_counit (N : Modules.{u, u} B S hS Z.1 Z.2) :
+lemma isIso_chartEvaluation_map_counit (N : Modules.{u, u} B S hS Z.obj Z.property) :
     IsIso ((chartEvaluation B S hS Z U₀).map
       ((spaceCoheratorAdjunction B S hS Z).counit.app N)) := by
   have hcomp : Function.Bijective (fun f : (quasicoherentSheavesι B S hS Z).obj
@@ -152,9 +170,9 @@ lemma preservesEpimorphisms_quasicoherentSheavesι_comp_chartEvaluation :
       SheafOfModules.IsQuasicoherentOnSite.of_iso (PreservesKernel.iso _ q)
         (kernel q).property
     rw [ModuleCat.epi_iff_surjective]
-    exact surjective_val_app_of_epi_of_kernel_isCartesianOnAffineCharts (hF := Z.2)
+    exact surjective_val_app_of_epi_of_kernel_isCartesianOnAffineCharts (hF := Z.property)
       ((quasicoherentSheavesι B S hS Z).map q) inferInstance
-      (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS Z.1 Z.2 _ hk) U₀ hU₀aff
+      (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS Z.obj Z.property _ hk) U₀ hU₀aff
 
 include hU₀aff in
 /-- Sections over an affine chart are exact on quasi-coherent modules. -/
@@ -168,7 +186,7 @@ lemma preservesFiniteColimits_quasicoherentSheavesι_comp_chartEvaluation :
 /-- A morphism of quasi-coherent modules is invertible if its sections over a terminal affine
 chart are. -/
 private lemma isIso_of_isIso_chartEvaluation_map (hU₀ : IsTerminal U₀)
-    (hU₀aff : IsAffineChart B S hS Z.1 U₀) {M N : Modules.{u, u} B S hS Z.1 Z.2}
+    (hU₀aff : IsAffineChart B S hS Z.obj U₀) {M N : Modules.{u, u} B S hS Z.obj Z.property}
     (hM : M.IsQuasicoherentOnSite) (hN : N.IsQuasicoherentOnSite) (f : M ⟶ N)
     (hf : IsIso ((chartEvaluation B S hS Z U₀).map f)) : IsIso f :=
   isIso_of_bijective_val_app_isTerminal B S hS Z hM hN _ hU₀ hU₀aff
@@ -184,44 +202,39 @@ lemma reflectsIsomorphisms_quasicoherentSheavesι_comp_chartEvaluation :
 
 /-! ### Derived sections over the chart -/
 
-/-- Sections over a chart have a right derived functor on the unbounded derived category. -/
-instance hasRightDerivedFunctor_chartEvaluation :
-    ((chartEvaluation B S hS Z U₀).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
-      DerivedCategory.Qh).HasRightDerivedFunctor
-        (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Z.1 Z.2) (ComplexShape.up ℤ)) :=
-  Stacks.DerivedCoherator.hasRightDerivedFunctor_of_isGrothendieckAbelian.{u} _
-
 /-- Membership in `D_QCoh(𝒪_Z)` is invariant under isomorphism. -/
-lemma derivedCategoryB_quasicoherent_of_iso {M N : DerivedCategory (Modules.{u, u} B S hS Z.1 Z.2)}
+lemma derivedCategoryB_quasicoherent_of_iso {M N : DerivedCategory (Modules.{u, u} B S hS Z.obj
+    Z.property)}
     (e : M ≅ N)
     (hM : derivedQuasicoherentProperty B S hS Z M) : derivedQuasicoherentProperty B S hS Z N :=
   fun n => SheafOfModules.IsQuasicoherentOnSite.of_iso
     ((DerivedCategory.homologyFunctor _ n).mapIso e) (hM n)
 
 /-- Derived sections `RΓ(U₀, -)` over the chart. -/
-abbrev chartDerivedEvaluation (U₀ : SmallEtale B S hS Z.1) :
-    DerivedCategory (Modules.{u, u} B S hS Z.1 Z.2) ⥤
+abbrev chartDerivedEvaluation (U₀ : SmallEtale B S hS Z.obj) :
+    DerivedCategory (Modules.{u, u} B S hS Z.obj Z.property) ⥤
       DerivedCategory (ModuleCat.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS Z.1 Z.2).O).obj.obj (op U₀))) :=
+        (smallEtaleRingedSite B S hS Z.obj Z.property).O).obj.obj (op U₀))) :=
   ((chartEvaluation B S hS Z U₀).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
     DerivedCategory.Qh).totalRightDerived DerivedCategory.Qh
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Z.1 Z.2) (ComplexShape.up ℤ))
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Z.obj Z.property) (ComplexShape.up ℤ))
 
 /-- The comparison map of `RΓ(U₀, -)`. -/
-abbrev chartDerivedEvaluationUnit (U₀ : SmallEtale B S hS Z.1) :
+abbrev chartDerivedEvaluationUnit (U₀ : SmallEtale B S hS Z.obj) :
     (chartEvaluation B S hS Z U₀).mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶
       DerivedCategory.Qh ⋙ chartDerivedEvaluation B S hS Z U₀ :=
   ((chartEvaluation B S hS Z U₀).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
     DerivedCategory.Qh).totalRightDerivedUnit DerivedCategory.Qh
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Z.1 Z.2) (ComplexShape.up ℤ))
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Z.obj Z.property) (ComplexShape.up ℤ))
 
 /-- The hypercohomology edge morphism `H^q(U₀, M) ⟶ Γ(U₀, H^q M)`. -/
-abbrev chartEvaluationEdge (U₀ : SmallEtale B S hS Z.1) (q : ℤ) :
+abbrev chartEvaluationEdge (U₀ : SmallEtale B S hS Z.obj) (q : ℤ) :
     chartDerivedEvaluation B S hS Z U₀ ⋙ DerivedCategory.homologyFunctor _ q ⟶
       DerivedCategory.homologyFunctor _ q ⋙ chartEvaluation B S hS Z U₀ :=
   Stacks.Cohomology.HypercohomologyEdge.HomologyComparison.derivedHomologyComparison
     (chartEvaluation B S hS Z U₀) (chartDerivedEvaluation B S hS Z U₀)
-    (chartDerivedEvaluationUnit B S hS Z U₀) (exists_quasiIso_isKInjective_modules B S hS Z.1 Z.2) q
+    (chartDerivedEvaluationUnit B S hS Z U₀) (exists_quasiIso_isKInjective_modules B S hS Z.obj
+        Z.property) q
 
 include hU₀aff in
 open Stacks.Cohomology.HypercohomologyEdge in
@@ -229,15 +242,16 @@ open Stacks.Cohomology.HypercohomologyEdge in
 a K-injective complex `I` are quasi-coherent, its sections over the affine chart `U₀` compute
 the sections of its cohomology sheaves: the homology comparison is invertible. -/
 lemma isIso_homologyComparison_chartEvaluation_of_isKInjective
-    (I : CochainComplex (Modules.{u, u} B S hS Z.1 Z.2) ℤ) (hI : I.IsKInjective)
+    (I : CochainComplex (Modules.{u, u} B S hS Z.obj Z.property) ℤ) (hI : I.IsKInjective)
     (hqc : ∀ m, (I.homology m).IsQuasicoherentOnSite) (q : ℤ) :
     IsIso (Stacks.Cohomology.HypercohomologyEdge.HomologyComparison.homologyComparison
       (chartEvaluation B S hS Z U₀) I q) := by
   obtain ⟨hex, hepi⟩ :=
     Stacks.Cohomology.HypercohomologyEdge.exact_and_epi_sections_of_acyclic_cover
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O) I hI
-    (IsAffineChart B S hS Z.1) (hasEnoughObjects_isAffineChart B S hS Z.1)
-    (fun V hV p hp m => isZero_rightDerived_evaluation_of_isQuasicoherentOnSite B S hS Z.1 Z.2
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.obj Z.property).O) I hI
+    (IsAffineChart B S hS Z.obj) (hasEnoughObjects_isAffineChart B S hS Z.obj)
+    (fun V hV p hp m =>
+        isZero_rightDerived_evaluation_of_isQuasicoherentOnSite B S hS Z.obj Z.property
       V hV _ (hqc m) p hp) hU₀aff q
   have hex' : ((Stacks.Cohomology.HypercohomologyEdge.HomologyComparison.cyclesHomologyShortComplex
       (chartEvaluation B S hS Z U₀) I q).map (forget₂ (ModuleCat.{u} _) AddCommGrpCat.{u})).Exact :=
@@ -254,10 +268,10 @@ include hU₀aff in
 open Stacks.Cohomology.HypercohomologyEdge in
 /-- **Stacks 0BKZ over an affine chart.**  The edge morphism `H^q(U₀, M) ⟶ Γ(U₀, H^q M)` is
 invertible for every object `M` of `D_QCoh(𝒪_Z)`. -/
-lemma isIso_chartEvaluationEdge_app (M : DerivedCategory (Modules.{u, u} B S hS Z.1 Z.2))
+lemma isIso_chartEvaluationEdge_app (M : DerivedCategory (Modules.{u, u} B S hS Z.obj Z.property))
     (hM : derivedQuasicoherentProperty B S hS Z M) (q : ℤ) :
     IsIso ((chartEvaluationEdge B S hS Z U₀ q).app M) := by
-  obtain ⟨I, s, hI, hs⟩ := exists_quasiIso_isKInjective_modules B S hS Z.1 Z.2
+  obtain ⟨I, s, hI, hs⟩ := exists_quasiIso_isKInjective_modules B S hS Z.obj Z.property
     (DerivedCategory.Q.objPreimage M)
   have : IsIso (DerivedCategory.Q.map s) :=
     Localization.inverts DerivedCategory.Q (HomologicalComplex.quasiIso _ _) s hs
@@ -274,14 +288,15 @@ lemma isIso_chartEvaluationEdge_app (M : DerivedCategory (Modules.{u, u} B S hS 
     (HomologyComparison.isIso_derivedHomologyComparison_app_of_isKInjective
       (chartEvaluation B S hS Z U₀) (chartDerivedEvaluation B S hS Z U₀)
       (chartDerivedEvaluationUnit B S hS Z U₀)
-      (exists_quasiIso_isKInjective_modules B S hS Z.1 Z.2) q I hI)
+      (exists_quasiIso_isKInjective_modules B S hS Z.obj Z.property) q I hI)
 
 /-! ### The affine case -/
 
 include hU₀aff in
 /-- `RΓ(U₀, -)` has invertible comparison at every complex of quasi-coherent modules. -/
 lemma isIso_chartDerivedEvaluationUnit_app
-    (K : HomotopyCategory (QuasicoherentSheaves.{u, u} B S hS Z.1 Z.2) (ComplexShape.up ℤ)) :
+    (K : HomotopyCategory (QuasicoherentSheaves.{u, u} B S hS Z.obj Z.property)
+        (ComplexShape.up ℤ)) :
     IsIso ((chartDerivedEvaluationUnit B S hS Z U₀).app
       ((quasicoherentSheavesι B S hS Z).mapHomotopyCategory (ComplexShape.up ℤ) |>.obj K)) := by
   obtain ⟨K⟩ := K
@@ -291,20 +306,21 @@ lemma isIso_chartDerivedEvaluationUnit_app
       (((quasicoherentSheavesι B S hS Z).mapHomologicalComplex (ComplexShape.up ℤ)).obj K)))
   refine Stacks.DerivedCoherator.isIso_derivedUnit_of_isIso_derivedHomologyComparison
     (chartEvaluation B S hS Z U₀) (chartDerivedEvaluation B S hS Z U₀)
-    (chartDerivedEvaluationUnit B S hS Z U₀) (exists_quasiIso_isKInjective_modules B S hS Z.1 Z.2)
+    (chartDerivedEvaluationUnit B S hS Z U₀) (exists_quasiIso_isKInjective_modules B S hS Z.obj
+        Z.property)
     _ (fun q => ?_) (fun q => Stacks.DerivedCoherator.isIso_homologyComparison_of_comp_exact
       (quasicoherentSheavesι B S hS Z) (chartEvaluation B S hS Z U₀) K q)
   exact isIso_chartEvaluationEdge_app B S hS Z hU₀aff _
     (derivedCategoryB_quasicoherent_of_iso B S hS Z
       ((quasicoherentSheavesι B S hS Z).mapDerivedCategoryFactorsh.app
         ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj K))
-      (derivedCategoryB_mapDerivedCategory_obj B S hS Z.1 Z.2 _)) q
+      (derivedCategoryB_mapDerivedCategory_obj B S hS Z.obj Z.property _)) q
 
 include hU₀ hU₀aff in
 /-- Over a terminal affine chart `U₀`, `RΓ(U₀, -)` reflects isomorphisms between objects of
 `D_QCoh(𝒪_Z)`. -/
 lemma isIso_of_isIso_chartDerivedEvaluation_map
-    {M N : DerivedCategory (Modules.{u, u} B S hS Z.1 Z.2)} (f : M ⟶ N)
+    {M N : DerivedCategory (Modules.{u, u} B S hS Z.obj Z.property)} (f : M ⟶ N)
     (hM : derivedQuasicoherentProperty B S hS Z M) (hN : derivedQuasicoherentProperty B S hS Z N)
     (hf : IsIso ((chartDerivedEvaluation B S hS Z U₀).map f)) : IsIso f := by
   rw [DerivedCategory.isIso_iff]
@@ -326,7 +342,8 @@ include hU₀ hU₀aff in
 /-- **The comparison map of the derived coherator of a space with a terminal affine chart is
 invertible at every complex of quasi-coherent modules.** -/
 theorem isIso_spaceDerivedCoheratorUnit_app_of_isTerminal
-    (K : HomotopyCategory (QuasicoherentSheaves.{u, u} B S hS Z.1 Z.2) (ComplexShape.up ℤ)) :
+    (K : HomotopyCategory (QuasicoherentSheaves.{u, u} B S hS Z.obj Z.property)
+        (ComplexShape.up ℤ)) :
     IsIso ((spaceDerivedCoheratorUnit B S hS Z).app
       ((quasicoherentSheavesι B S hS Z).mapHomotopyCategory (ComplexShape.up ℤ) |>.obj K)) := by
   have := preservesFiniteColimits_quasicoherentSheavesι_comp_chartEvaluation B S hS Z hU₀aff
@@ -343,7 +360,7 @@ include hU₀ hU₀aff in
 /-- **The counit of `D(ι) ⊣ RQ_Z` is invertible on `D_QCoh(𝒪_Z)`** for a space with a terminal
 affine chart. -/
 theorem isIso_spaceDerivedInclusionAdjunction_counit_app_of_isTerminal
-    (M : DerivedCategory (Modules.{u, u} B S hS Z.1 Z.2))
+    (M : DerivedCategory (Modules.{u, u} B S hS Z.obj Z.property))
     (hM : derivedQuasicoherentProperty B S hS Z M) :
     IsIso ((spaceDerivedInclusionAdjunction B S hS Z).counit.app M) := by
   have := preservesFiniteColimits_quasicoherentSheavesι_comp_chartEvaluation B S hS Z hU₀aff
@@ -356,14 +373,15 @@ theorem isIso_spaceDerivedInclusionAdjunction_counit_app_of_isTerminal
     (isIso_chartEvaluation_map_counit B S hS Z hU₀)
     (isIso_chartDerivedEvaluationUnit_app B S hS Z hU₀aff)
     (derivedQuasicoherentProperty B S hS Z)
-    (derivedCategoryB_mapDerivedCategory_obj B S hS Z.1 Z.2)
+    (derivedCategoryB_mapDerivedCategory_obj B S hS Z.obj Z.property)
     (isIso_of_isIso_chartDerivedEvaluation_map B S hS Z hU₀ hU₀aff)
     M hM
 
 /-- **The comparison map of the derived coherator of an affine algebraic space is invertible at
 every complex of quasi-coherent modules.** -/
-theorem isIso_spaceDerivedCoheratorUnit_app_of_isAffineSpace (hZ : IsAffineSpace B S hS Z.1)
-    (K : HomotopyCategory (QuasicoherentSheaves.{u, u} B S hS Z.1 Z.2) (ComplexShape.up ℤ)) :
+theorem isIso_spaceDerivedCoheratorUnit_app_of_isAffineSpace (hZ : IsAffineSpace B S hS Z.obj)
+    (K : HomotopyCategory (QuasicoherentSheaves.{u, u} B S hS Z.obj Z.property)
+        (ComplexShape.up ℤ)) :
     IsIso ((spaceDerivedCoheratorUnit B S hS Z).app
       ((quasicoherentSheavesι B S hS Z).mapHomotopyCategory (ComplexShape.up ℤ) |>.obj K)) := by
   obtain ⟨U₀, ⟨hU₀⟩, hU₀aff⟩ := exists_isTerminal_isAffine_chart B S hS Z hZ
@@ -372,7 +390,7 @@ theorem isIso_spaceDerivedCoheratorUnit_app_of_isAffineSpace (hZ : IsAffineSpace
 /-- **The counit of `D(ι) ⊣ RQ_Z` is invertible on `D_QCoh(𝒪_Z)`** for an affine algebraic
 space. -/
 theorem isIso_spaceDerivedInclusionAdjunction_counit_app_of_isAffineSpace
-    (hZ : IsAffineSpace B S hS Z.1) (M : DerivedCategory (Modules.{u, u} B S hS Z.1 Z.2))
+    (hZ : IsAffineSpace B S hS Z.obj) (M : DerivedCategory (Modules.{u, u} B S hS Z.obj Z.property))
     (hM : derivedQuasicoherentProperty B S hS Z M) :
     IsIso ((spaceDerivedInclusionAdjunction B S hS Z).counit.app M) := by
   obtain ⟨U₀, ⟨hU₀⟩, hU₀aff⟩ := exists_isTerminal_isAffine_chart B S hS Z hZ
@@ -381,8 +399,8 @@ theorem isIso_spaceDerivedInclusionAdjunction_counit_app_of_isAffineSpace
 /-- **[Stacks, Tag 08H0] (3), equivalence.**  For an affine algebraic space `X`, the comparison
 functor `D(QCoh(𝒪_X)) ⥤ D_QCoh(𝒪_X)` of Stacks 08F1 is an equivalence. -/
 theorem quasicoherentDerivedComparison_isEquivalence_of_isAffineSpace
-    (hZ : IsAffineSpace B S hS Z.1) :
-    (quasicoherentDerivedComparison B S hS Z.1 Z.2).IsEquivalence :=
+    (hZ : IsAffineSpace B S hS Z.obj) :
+    (quasicoherentDerivedComparison B S hS Z.obj Z.property).IsEquivalence :=
   quasicoherentDerivedComparison_isEquivalence_of_isIso_counit B S hS Z
     (isIso_spaceDerivedInclusionAdjunction_counit_app_of_isAffineSpace B S hS Z hZ)
 

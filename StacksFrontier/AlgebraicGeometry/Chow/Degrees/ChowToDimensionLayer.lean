@@ -1,6 +1,7 @@
 module
 
-public import Mathlib.AlgebraicGeometry.OrderOfVanishing
+public import Mathlib.AlgebraicGeometry.OrderOfVanishing.Basic
+public import Mathlib.AlgebraicGeometry.OrderOfVanishing.DVR
 public import StacksFrontier.AlgebraicGeometry.Chow.Degrees.DimensionLayerCycleFromCycles
 public import StacksFrontier.AlgebraicGeometry.Chow.RationalEquivalenceDefs
 public import StacksFrontier.RingTheory.OrderOfVanishing.Defs
@@ -242,7 +243,7 @@ distance `d(M, g M)`, the distance function being additive along `A ⊇ M, g M`,
 by `g` has determinant `g`. -/
 private theorem length_quotient_mul_sub_length_quotient_eq_ordR
     (hdim : ringKrullDim R = 1) (g : Kˣ) (A M : Submodule R K)
-    (hA : IsLattice (K := K) A) (hM : IsLattice (K := K) M) (hMA : M ≤ A)
+    (hA : Submodule.IsFullLattice K A) (hM : Submodule.IsFullLattice K M) (hMA : M ≤ A)
     (hGM : mapLattice (K := K) (V := K) (mulLinearEquiv g) M ≤ A) :
     (Module.length R (↥A ⧸
         (mapLattice (K := K) (V := K) (mulLinearEquiv g) M).submoduleOf A)).toNat -
@@ -258,7 +259,7 @@ private theorem length_quotient_mul_sub_length_quotient_eq_ordR
     rfl
   have hadd := latticeDist_additivity hdim A M
     (mapLattice (K := K) (V := K) (mulLinearEquiv g) M) hA hM
-    (mapLattice_isLattice (mulLinearEquiv g) M hM)
+    (mapLattice_isFullLattice (mulLinearEquiv g) M hM)
   rw [hlen _ hGM, hlen _ hMA, hdist] at hadd
   omega
 
@@ -300,15 +301,15 @@ theorem length_quotient_sub_length_quotient_eq_ordR
   have hf : Function.Injective f := IsFractionRing.injective R K
   obtain ⟨m, hm⟩ := hi
   have hfm : f (i m) ≠ 0 := (map_ne_zero_iff f hf).mpr hm
-  have hA : IsLattice (K := K) A := by
-    constructor
+  have hA : Submodule.IsFullLattice K A := by
+    refine { toIsLattice := .of_fg K ?_, span_eq_top := ?_ }
     · simpa only [Submodule.map_top] using
         Submodule.FG.map f (IsNoetherian.noetherian (⊤ : Submodule R R))
     · apply top_unique
       rw [← IsSimpleModule.span_singleton_eq_top K (one_ne_zero : (1 : K) ≠ 0)]
       exact Submodule.span_mono (Set.singleton_subset_iff.mpr ⟨1, map_one (algebraMap R K)⟩)
-  have hI : IsLattice (K := K) I := by
-    constructor
+  have hI : Submodule.IsFullLattice K I := by
+    refine { toIsLattice := .of_fg K ?_, span_eq_top := ?_ }
     · exact Submodule.FG.map f (IsNoetherian.noetherian i.range)
     · apply top_unique
       rw [← IsSimpleModule.span_singleton_eq_top K hfm]
@@ -321,7 +322,7 @@ theorem length_quotient_sub_length_quotient_eq_ordR
       simp only [LinearMap.coe_comp, Function.comp_apply, LinearMap.coe_restrictScalars,
         LinearEquiv.coe_coe, mulLinearEquiv_apply, f, Algebra.linearMap_apply]
       exact hij m
-    show (i.range.map f).map ((mulLinearEquiv g).toLinearMap.restrictScalars R) = j.range.map f
+    change (i.range.map f).map ((mulLinearEquiv g).toLinearMap.restrictScalars R) = j.range.map f
     rw [← Submodule.map_comp, ← LinearMap.range_comp, he, LinearMap.range_comp]
   have h := length_quotient_mul_sub_length_quotient_eq_ordR hdim g A I hA hI hIA
     (hgI.symm ▸ hJA)

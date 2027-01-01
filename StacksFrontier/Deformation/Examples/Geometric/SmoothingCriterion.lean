@@ -185,7 +185,7 @@ private theorem mem_primeIdealOf_iff_notMem_basicOpen {X : Scheme.{u}} {V : X.Op
     a ∈ (hV.primeIdealOf ⟨x, hx⟩).asIdeal ↔ x ∉ X.basicOpen a := by
   have h : hV.primeIdealOf ⟨x, hx⟩ ∈ PrimeSpectrum.basicOpen a ↔ x ∈ X.basicOpen a := by
     rw [← hV.fromSpec_preimage_basicOpen a]
-    show hV.fromSpec (hV.primeIdealOf ⟨x, hx⟩) ∈ (X.basicOpen a : Set X) ↔ _
+    change hV.fromSpec (hV.primeIdealOf ⟨x, hx⟩) ∈ (X.basicOpen a : Set X) ↔ _
     rw [hV.fromSpec_primeIdealOf ⟨x, hx⟩]
     exact Iff.rfl
   rw [← h, PrimeSpectrum.mem_basicOpen, not_not]
@@ -266,8 +266,8 @@ private theorem equidimensional_of_topologicalKrullDimAt_eq (k : Type u) [Field 
       topologicalKrullDim W = (d : WithBot ℕ∞) := by
     obtain ⟨E, hE, hzE, hEdim⟩ :=
       exists_mem_irreducibleComponents_topologicalKrullDim_eq_topologicalKrullDimAt k Z q
-        (genericPoints.ofComponent (⟨W, hW⟩ : irreducibleComponents Z)).1
-    have hcl : closure ({(genericPoints.ofComponent (⟨W, hW⟩ : irreducibleComponents Z)).1} :
+        (genericPoints.ofComponent (⟨W, hW⟩ : irreducibleComponents Z)).val
+    have hcl : closure ({(genericPoints.ofComponent (⟨W, hW⟩ : irreducibleComponents Z)).val} :
         Set Z) = W := genericPoints.isGenericPoint_ofComponent ⟨W, hW⟩
     have hWE : W ⊆ E := by
       rw [← hcl]
@@ -346,8 +346,8 @@ private theorem ker_appLE_eq_map_of_isPullback {R : Type u} [CommRing R] (I : Id
     {g : X ⟶ Spec (.of (R ⧸ I))}
     (hcart : IsPullback pr g f (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk I))))
     (V : Y.affineOpens) :
-    RingHom.ker (pr.appLE V.1 (pr ⁻¹ᵁ V.1) le_rfl).hom =
-      Ideal.map ((f.appLE ⊤ V.1 (le_preimage_top f V.1)).hom.comp
+    RingHom.ker (pr.appLE V.val (pr ⁻¹ᵁ V.val) le_rfl).hom =
+      Ideal.map ((f.appLE ⊤ V.val (le_preimage_top f V.val)).hom.comp
         (Scheme.ΓSpecIso (.of R)).inv.hom) I := by
   set ψ : Γ(Spec (.of R), ⊤) ⟶ Γ(Spec (.of (R ⧸ I)), ⊤) :=
     (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk I))).appLE ⊤ ⊤ (le_preimage_top _ ⊤)
@@ -360,11 +360,11 @@ private theorem ker_appLE_eq_map_of_isPullback {R : Type u} [CommRing R] (I : Id
       IsClosedImmersion.spec_of_surjective _ Ideal.Quotient.mk_surjective
     rw [hψapp]
     exact Scheme.Hom.app_surjective _ ⊤ (isAffineOpen_top _)
-  have hPO : IsPushout (f.appLE ⊤ V.1 (le_preimage_top f V.1)) ψ
-      (pr.appLE V.1 (pr ⁻¹ᵁ V.1) le_rfl) (g.appLE ⊤ (pr ⁻¹ᵁ V.1) (le_preimage_top g _)) := by
+  have hPO : IsPushout (f.appLE ⊤ V.val (le_preimage_top f V.val)) ψ
+      (pr.appLE V.val (pr ⁻¹ᵁ V.val) le_rfl) (g.appLE ⊤ (pr ⁻¹ᵁ V.val) (le_preimage_top g _)) := by
     rw [hψdef]
-    exact AlgebraicGeometry.isPushout_appLE_of_isPullback (V := ⊤) (U := V.1) (V' := ⊤)
-      (U' := pr ⁻¹ᵁ V.1) hcart (isAffineOpen_top _) V.2 (le_preimage_top f V.1)
+    exact AlgebraicGeometry.isPushout_appLE_of_isPullback (V := ⊤) (U := V.val) (V' := ⊤)
+      (U' := pr ⁻¹ᵁ V.val) hcart (isAffineOpen_top _) V.property (le_preimage_top f V.val)
       (isAffineOpen_top _) (le_preimage_top _ ⊤) (by simp)
   have hkerψ : RingHom.ker (ψ.hom.comp (Scheme.ΓSpecIso (.of R)).inv.hom) = I := by
     have h : ψ.hom.comp (Scheme.ΓSpecIso (.of R)).inv.hom =
@@ -376,8 +376,9 @@ private theorem ker_appLE_eq_map_of_isPullback {R : Type u} [CommRing R] (I : Id
     rw [h, RingHom.ker_comp_of_injective, Ideal.mk_ker]
     exact (ConcreteCategory.bijective_of_isIso (Scheme.ΓSpecIso (.of (R ⧸ I))).inv).1
   rw [AlgebraicGeometry.GoodDiagramKer.ker_eq_map_of_isPushout_of_surjective ψ.hom
-      (f.appLE ⊤ V.1 (le_preimage_top f V.1)).hom (g.appLE ⊤ (pr ⁻¹ᵁ V.1) (le_preimage_top g _)).hom
-      (pr.appLE V.1 (pr ⁻¹ᵁ V.1) le_rfl).hom
+      (f.appLE ⊤ V.val (le_preimage_top f V.val)).hom
+          (g.appLE ⊤ (pr ⁻¹ᵁ V.val) (le_preimage_top g _)).hom
+      (pr.appLE V.val (pr ⁻¹ᵁ V.val) le_rfl).hom
       (by simpa only [CommRingCat.ofHom_hom] using hPO.flip) hψsurj,
     ← Ideal.map_comap_of_surjective _
       (ConcreteCategory.bijective_of_isIso (Scheme.ΓSpecIso (.of R)).inv).2 (RingHom.ker ψ.hom),
@@ -386,8 +387,8 @@ private theorem ker_appLE_eq_map_of_isPullback {R : Type u} [CommRing R] (I : Id
 /-- A point of an affine open lies in the non-vanishing locus of the pullback of the parameter `t`
 of `k⟦t⟧` exactly when `t` is outside the prime of its image in `Spec k⟦t⟧`. -/
 private theorem mem_basicOpen_appLE_X_iff (k : Type u) [Field k] {Y : Scheme.{u}}
-    (f : Y ⟶ Spec (.of (PowerSeries k))) (V : Y.affineOpens) {y : Y} (hyV : y ∈ V.1) :
-    y ∈ Y.basicOpen (f.appLE ⊤ V.1 (le_preimage_top f V.1)
+    (f : Y ⟶ Spec (.of (PowerSeries k))) (V : Y.affineOpens) {y : Y} (hyV : y ∈ V.val) :
+    y ∈ Y.basicOpen (f.appLE ⊤ V.val (le_preimage_top f V.val)
         ((Scheme.ΓSpecIso (.of (PowerSeries k))).inv PowerSeries.X)) ↔
       (PowerSeries.X : PowerSeries k) ∉ (f y).asIdeal := by
   rw [Scheme.basicOpen_appLE, AlgebraicGeometry.basicOpen_eq_of_affine]
@@ -396,12 +397,12 @@ private theorem mem_basicOpen_appLE_X_iff (k : Type u) [Field k] {Y : Scheme.{u}
 /-- The parameter `t` of `k⟦t⟧`, pulled back to an affine open, lies in the prime of every point
 of that open over the closed point. -/
 private theorem appLE_X_mem_primeIdealOf (k : Type u) [Field k] {Y : Scheme.{u}}
-    (f : Y ⟶ Spec (.of (PowerSeries k))) (V : Y.affineOpens) {y : Y} (hyV : y ∈ V.1)
+    (f : Y ⟶ Spec (.of (PowerSeries k))) (V : Y.affineOpens) {y : Y} (hyV : y ∈ V.val)
     (hy : f y = IsLocalRing.closedPoint (PowerSeries k)) :
-    f.appLE ⊤ V.1 (le_preimage_top f V.1)
+    f.appLE ⊤ V.val (le_preimage_top f V.val)
         ((Scheme.ΓSpecIso (.of (PowerSeries k))).inv PowerSeries.X) ∈
-      (V.2.primeIdealOf ⟨y, hyV⟩).asIdeal := by
-  rw [mem_primeIdealOf_iff_notMem_basicOpen V.2 hyV, mem_basicOpen_appLE_X_iff k f V hyV, hy,
+      (V.property.primeIdealOf ⟨y, hyV⟩).asIdeal := by
+  rw [mem_primeIdealOf_iff_notMem_basicOpen V.property hyV, mem_basicOpen_appLE_X_iff k f V hyV, hy,
     not_not]
   exact (PowerSeries.maximalIdeal_eq_span_X (k := k)).ge (Ideal.subset_span rfl)
 
@@ -420,36 +421,36 @@ public theorem exists_mem_basicOpen_mul_pow_mem_fittingIdeal (k : Type u) [Field
     (hcart : IsPullback pr gₙ f (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk
       (Ideal.span {(PowerSeries.X : PowerSeries k) ^ n})))))
     (hfit : ∀ U : Xₙ.affineOpens,
-      (pr ≫ f).appLE ⊤ U.1 (le_preimage_top (pr ≫ f) U.1)
+      (pr ≫ f).appLE ⊤ U.val (le_preimage_top (pr ≫ f) U.val)
           ((Scheme.ΓSpecIso (.of (PowerSeries k))).inv (PowerSeries.X ^ (n - 1))) ∈
         (fittingIdeal (Scheme.Hom.relativeDifferentials gₙ) (d : ℤ)).ideal U)
-    (V : Y.affineOpens) {y : Y} (hyV : y ∈ V.1)
+    (V : Y.affineOpens) {y : Y} (hyV : y ∈ V.val)
     (hy : f y = IsLocalRing.closedPoint (PowerSeries k)) :
-    ∃ s : Γ(Y, V.1), y ∈ Y.basicOpen s ∧
-      s * (f.appLE ⊤ V.1 (le_preimage_top f V.1)
+    ∃ s : Γ(Y, V.val), y ∈ Y.basicOpen s ∧
+      s * (f.appLE ⊤ V.val (le_preimage_top f V.val)
             ((Scheme.ΓSpecIso (.of (PowerSeries k))).inv PowerSeries.X)) ^ (n - 1) ∈
         (fittingIdeal (Scheme.Hom.relativeDifferentials f) (d : ℤ)).ideal V := by
   have _ : IsClosedImmersion pr :=
     MorphismProperty.IsStableUnderBaseChange.of_isPullback hcart.flip
       (IsClosedImmersion.spec_of_surjective _ Ideal.Quotient.mk_surjective)
-  set U : Xₙ.affineOpens := ⟨pr ⁻¹ᵁ V.1, V.2.preimage pr⟩ with hUdef
-  have hVU : (U.1 : Xₙ.Opens) ≤ pr ⁻¹ᵁ (V.1 : Y.Opens) := le_rfl
+  set U : Xₙ.affineOpens := ⟨pr ⁻¹ᵁ V.val, V.property.preimage pr⟩ with hUdef
+  have hVU : (U.val : Xₙ.Opens) ≤ pr ⁻¹ᵁ (V.val : Y.Opens) := le_rfl
   set ε : CommRingCat.of (PowerSeries k) ⟶ Γ(Spec (.of (PowerSeries k)), ⊤) :=
     (Scheme.ΓSpecIso (.of (PowerSeries k))).inv with hεdef
-  set φ : Γ(Spec (.of (PowerSeries k)), ⊤) ⟶ Γ(Y, V.1) :=
-    f.appLE ⊤ V.1 (le_preimage_top f V.1) with hφdef
-  set α : Γ(Y, V.1) ⟶ Γ(Xₙ, U.1) := pr.appLE V.1 U.1 hVU with hαdef
-  set tV : Γ(Y, V.1) := φ (ε PowerSeries.X) with htVdef
-  have hcomp : ∀ e : (U.1 : Xₙ.Opens) ≤ (pr ≫ f) ⁻¹ᵁ (⊤ : (Spec
-      (.of (PowerSeries k))).Opens), (pr ≫ f).appLE ⊤ U.1 e = φ ≫ α := fun _ => by
+  set φ : Γ(Spec (.of (PowerSeries k)), ⊤) ⟶ Γ(Y, V.val) :=
+    f.appLE ⊤ V.val (le_preimage_top f V.val) with hφdef
+  set α : Γ(Y, V.val) ⟶ Γ(Xₙ, U.val) := pr.appLE V.val U.val hVU with hαdef
+  set tV : Γ(Y, V.val) := φ (ε PowerSeries.X) with htVdef
+  have hcomp : ∀ e : (U.val : Xₙ.Opens) ≤ (pr ≫ f) ⁻¹ᵁ (⊤ : (Spec
+      (.of (PowerSeries k))).Opens), (pr ≫ f).appLE ⊤ U.val e = φ ≫ α := fun _ => by
     rw [hφdef, hαdef]
-    exact (Scheme.Hom.appLE_comp_appLE pr f ⊤ V.1 U.1 (le_preimage_top f V.1) hVU).symm
+    exact (Scheme.Hom.appLE_comp_appLE pr f ⊤ V.val U.val (le_preimage_top f V.val) hVU).symm
   have hfitU := hfit U
   rw [← fittingIdeal_relativeDifferentials_comap pr gₙ f _ hcart (d : ℤ),
     Stacks.IdealSheaf.ideal_comap_appLE _ pr V U hVU, hcomp, CommRingCat.comp_apply] at hfitU
   have hαsurj : Function.Surjective α.hom := by
-    rw [hαdef, show pr.appLE V.1 U.1 hVU = pr.app V.1 from Scheme.Hom.appLE_eq_app pr]
-    exact pr.app_surjective V.1 V.2
+    rw [hαdef, show pr.appLE V.val U.val hVU = pr.app V.val from Scheme.Hom.appLE_eq_app pr]
+    exact pr.app_surjective V.val V.property
   have hkerα : RingHom.ker α.hom = Ideal.map (φ.hom.comp ε.hom)
       (Ideal.span {(PowerSeries.X : PowerSeries k) ^ n}) :=
     ker_appLE_eq_map_of_isPullback _ f hcart V
@@ -468,11 +469,11 @@ public theorem exists_mem_basicOpen_mul_pow_mem_fittingIdeal (k : Type u) [Field
       (fittingIdeal (Scheme.Hom.relativeDifferentials f) (d : ℤ)).ideal V ⊔
         Ideal.span {tV ^ n} :=
     Submodule.mem_sup.mpr ⟨a₀, ha₀, tV ^ (n - 1) - a₀, hkerspan ▸ hsub, by ring⟩
-  obtain ⟨s, hs, hsmem⟩ := exists_notMem_mul_pow_pred_mem (V.2.primeIdealOf ⟨y, hyV⟩) tV
+  obtain ⟨s, hs, hsmem⟩ := exists_notMem_mul_pow_pred_mem (V.property.primeIdealOf ⟨y, hyV⟩) tV
     (appLE_X_mem_primeIdealOf k f V hyV hy) hn _ hrel
   refine ⟨s, ?_, hsmem⟩
   by_contra hcon
-  exact hs ((mem_primeIdealOf_iff_notMem_basicOpen V.2 hyV s).mpr hcon)
+  exact hs ((mem_primeIdealOf_iff_notMem_basicOpen V.property hyV s).mpr hcon)
 
 /-! ### The smoothing criterion -/
 
@@ -501,7 +502,7 @@ private theorem smoothAt_of_pow_mem_fittingIdeal (k : Type u) [Field k]
     (hcart : IsPullback pr gₙ f (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk
       (Ideal.span {(PowerSeries.X : PowerSeries k) ^ n})))))
     (hfit : ∀ U : Xₙ.affineOpens,
-      (pr ≫ f).appLE ⊤ U.1 (le_preimage_top (pr ≫ f) U.1)
+      (pr ≫ f).appLE ⊤ U.val (le_preimage_top (pr ≫ f) U.val)
           ((Scheme.ΓSpecIso (.of (PowerSeries k))).inv (PowerSeries.X ^ (n - 1))) ∈
         (fittingIdeal (Scheme.Hom.relativeDifferentials gₙ) (d : ℤ)).ideal U)
     (x : Y) (hfx : f x = (⟨⊥, inferInstance⟩ : PrimeSpectrum (PowerSeries k))) :
@@ -551,7 +552,7 @@ public theorem smooth_genericFibre_of_pow_mem_fittingIdeal (k : Type u) [Field k
     (hcart : IsPullback pr gₙ f (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk
       (Ideal.span {(PowerSeries.X : PowerSeries k) ^ n})))))
     (hfit : ∀ U : Xₙ.affineOpens,
-      (pr ≫ f).appLE ⊤ U.1 (le_preimage_top (pr ≫ f) U.1)
+      (pr ≫ f).appLE ⊤ U.val (le_preimage_top (pr ≫ f) U.val)
           ((Scheme.ΓSpecIso (.of (PowerSeries k))).inv (PowerSeries.X ^ (n - 1))) ∈
         (fittingIdeal (Scheme.Hom.relativeDifferentials gₙ) (d : ℤ)).ideal U) :
     Smooth (f.fiberToSpecResidueField

@@ -56,8 +56,8 @@ theorem submodule_le_of_obj_top_le {A B : M.Submodule}
   refine ⟨_, homOfLE hVU, ?_, ⟨Set.mem_univ p, hpD⟩⟩
   refine (Submodule.smul_mem_iff_of_isUnit _ (hu.pow n)).1 ?_
   have hzB' : ((Scheme.Modules.presheaf (A.toSheafOfModules : X.Modules)).map
-      (homOfLE (inf_le_left : (⊤ : X.Opens) ⊓ X.basicOpen g ≤ ⊤)).op z).1 ∈
-      B.obj (op ((⊤ : X.Opens) ⊓ X.basicOpen g)) := B.map _ (h z.2)
+      (homOfLE (inf_le_left : (⊤ : X.Opens) ⊓ X.basicOpen g ≤ ⊤)).op z).val ∈
+      B.obj (op ((⊤ : X.Opens) ⊓ X.basicOpen g)) := B.map _ (h z.property)
   rwa [congrArg Subtype.val hz] at hzB'
 
 end AlgebraicGeometry.Scheme.Modules

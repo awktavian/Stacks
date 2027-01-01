@@ -39,7 +39,7 @@ private theorem syntomic_comp {X Y Z : Scheme.{u}} {f : X ⟶ Y} {g : Y ⟶ Z}
   obtain ⟨⟨V, hV⟩, hxV, ⟨⟨W, hW⟩, hVW, hRingG⟩⟩ := hg (f x)
   obtain ⟨_, ⟨U, hU, rfl⟩, hxU, hUV⟩ :=
     X.isBasis_affineOpens.exists_subset_of_mem_open (by simpa using hxV)
-      (V.2.preimage f.continuous)
+      (V.is_open'.preimage f.continuous)
   have hUW : U ≤ (f ≫ g) ⁻¹ᵁ W := fun y hy => hVW (hUV hy)
   have hfAffine := ((syntomic_tfae f).out 1 2).mp hf
   let : Algebra Γ(Y, V) Γ(X, U) := (f.appLE V U hUV).hom.toAlgebra

@@ -178,16 +178,16 @@ and the quotient transition `Ideal.Quotient.factor`. -/
 theorem isPushout_stageBaseChangeRingHom {J K : WeakIdeals R} (g : J ⟶ K) :
     IsPushout (CommRingCat.ofHom (stageBaseChangeRingHom D v hY hV hv K))
       (CommRingCat.ofHom (Ideal.Quotient.factor
-        (show (OrderDual.ofDual K).1 ≤ (OrderDual.ofDual J).1 from leOfHom g)))
+        (show (OrderDual.ofDual K).val ≤ (OrderDual.ofDual J).val from leOfHom g)))
       ((BigFppfOver.toScheme 𝔅 S hS).map
         (stageBaseChangeModelMap D v hY hV hv g)).appTop
       (CommRingCat.ofHom (stageBaseChangeRingHom D v hY hV hv J)) := by
   refine (isPushout_appTop_stageBaseChangeModelMap D v hY hV hv g).of_iso'
-    (Scheme.ΓSpecIso (.of (R ⧸ (OrderDual.ofDual K).1))).symm (Iso.refl _)
-    (Scheme.ΓSpecIso (.of (R ⧸ (OrderDual.ofDual J).1))).symm (Iso.refl _) ?_ ?_ ?_ ?_
+    (Scheme.ΓSpecIso (.of (R ⧸ (OrderDual.ofDual K).val))).symm (Iso.refl _)
+    (Scheme.ΓSpecIso (.of (R ⧸ (OrderDual.ofDual J).val))).symm (Iso.refl _) ?_ ?_ ?_ ?_
   · exact (Category.comp_id _).symm
   · exact (Scheme.ΓSpecIso_inv_naturality (CommRingCat.ofHom (Ideal.Quotient.factor
-      (show (OrderDual.ofDual K).1 ≤ (OrderDual.ofDual J).1 from leOfHom g)))).symm
+      (show (OrderDual.ofDual K).val ≤ (OrderDual.ofDual J).val from leOfHom g)))).symm
   · exact (Category.id_comp _).trans (Category.comp_id _).symm
   · exact (Category.comp_id _).symm
 

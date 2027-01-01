@@ -109,7 +109,7 @@ theorem restrictedOpen_mem_restrictedCollection {O W : Opens X.carrier}
 theorem sSup_restrictedCollection {O : Opens X.carrier} {𝒟 : Set (Opens X.carrier)}
     (hO : O = sSup {W | W ∈ 𝒟 ∧ W ≤ O}) : sSup (restrictedCollection O 𝒟) = ⊤ := by
   refine top_le_iff.mp fun (p : ↥O) _ ↦ ?_
-  obtain ⟨W, hW, hpW⟩ := Opens.mem_sSup.mp (hO.le p.2)
+  obtain ⟨W, hW, hpW⟩ := Opens.mem_sSup.mp (hO.le p.property)
   exact Opens.mem_sSup.mpr ⟨restrictedOpen O W,
     restrictedOpen_mem_restrictedCollection hW.1 hW.2, hpW⟩
 

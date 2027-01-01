@@ -8,50 +8,53 @@ public import StacksFrontier.CategoryTheory.Sites.Modules.RingedToposHom
 /-!
 # The equi-universe small model of a ringed topos
 
-A ringed topos in the sense of Stacks 01D3 is an `AlgebraicGeometry.RingedTopos.{v, u, w}`: a
-site with objects in `Type u` and morphisms in `Type v`, carrying a sheaf of commutative rings
-with sections in `Type w`.  Much of the ringed-topos machinery — Stacks 06YY, 05VD, 07A4, and
-the localization of Stacks 04IF — is stated for a `RingedTopos.{w, w, w}`, where the three
-universes agree, and is therefore unavailable for the sites of algebraic geometry, whose objects
-lie one universe above their morphisms and their sections.
+A ringed topos in the sense of Stacks 01D3 is presented by an
+`AlgebraicGeometry.RingedSite.{u, v, w}`: a site with objects in `Type u` and morphisms in
+`Type v`, carrying a sheaf of commutative rings with sections in `Type w`.  Much of the
+ringed-topos machinery — Stacks 06YY, 05VD, 07A4, and the localization of Stacks 04IF — is
+stated for a `RingedSite.{w, w, w}`, where the three universes agree, and is therefore
+unavailable for the sites of algebraic geometry, whose objects lie one universe above their
+morphisms and their sections.
 
 Whenever the underlying site is *essentially small* at the universe `w` of the sections, that
 gap closes: the site has a model whose objects and morphisms both lie in `Type w`, and
 transporting the topology and the structure sheaf along the comparison with that model produces
-a `RingedTopos.{w, w, w}` together with a comparison which is an *equivalence* of ringed topoi,
+a `RingedSite.{w, w, w}` together with a comparison which is an *equivalence* of ringed topoi,
 its structure map being the unit isomorphism of Mathlib's equivalence of sheaf categories.
 
 This file builds that model once, at free universes.
 
 ## Main definitions
 
-* `AlgebraicGeometry.RingedTopos.smallModelTopology`: the topology transported to a small model
-  of the site, namely the topology induced by the comparison.
-* `AlgebraicGeometry.RingedTopos.smallModelStructureSheaf`: the structure sheaf transported to
-  the model, the restriction of the given one along the comparison.
-* `AlgebraicGeometry.RingedTopos.smallModel`: **the model**, a `RingedTopos.{w, w, w}`.
-* `AlgebraicGeometry.RingedTopos.smallModelStructureIso`: the identification of the structure
-  sheaf with the restriction, back along the comparison, of the structure sheaf of the model.
-* `AlgebraicGeometry.RingedTopos.toSmallModelHom` and
-  `AlgebraicGeometry.RingedTopos.fromSmallModelHom`: the comparison, as morphisms of ringed
+* `CategoryTheory.GrothendieckTopology.smallModelTopology`: the topology transported to a small
+  model of the site, namely the topology induced by the comparison.
+* `CategoryTheory.GrothendieckTopology.smallModelStructureSheaf`: the structure sheaf
+  transported to the model, the restriction of the given one along the comparison.
+* `CategoryTheory.GrothendieckTopology.smallModel`: **the model**, a `RingedSite.{w, w, w}`.
+* `CategoryTheory.GrothendieckTopology.smallModelStructureIso`: the identification of the
+  structure sheaf with the restriction, back along the comparison, of the structure sheaf of the
+  model.
+* `AlgebraicGeometry.RingedSite.toSmallModelHom` and
+  `AlgebraicGeometry.RingedSite.fromSmallModelHom`: the comparison, as morphisms of ringed
   topoi in the two directions.
 
 ## Main results
 
-* `AlgebraicGeometry.RingedTopos.isIso_toSmallModelHom_fSharp`: the structure map of the
+* `AlgebraicGeometry.RingedSite.isIso_toSmallModelHom_fSharp`: the structure map of the
   comparison is an isomorphism, so the comparison is an equivalence of ringed topoi and not
   merely a morphism.
 
 ## Implementation notes
 
 **The model is presented by the topology and the structure sheaf, not by the packed ringed
-topos.**  `AlgebraicGeometry.RingedTopos.smallModel` takes a topology and a sheaf of commutative
-rings on it rather than a `RingedTopos`, so that at a concrete site every instance is demanded at
-the site's own spelling of its topology.  Taking a `RingedTopos` would force the instances to be
-demanded at the projection `X.J`, which does not reduce at instance transparency, and every
-`HasSheafify`, `WEqualsLocallyBijective` and `HasSheafCompose` instance of the model would have
-to be restated there.  The two comparison morphisms are the exception: a morphism of ringed topoi
-needs a `RingedTopos` on each side, so they take the packed ringed topos, and their continuity
+site.**  `CategoryTheory.GrothendieckTopology.smallModel` takes a topology and a sheaf of
+commutative rings on it rather than a `RingedSite`, so that at a concrete site every instance is
+demanded at the site's own spelling of its topology.  Taking a `RingedSite` would force the
+instances to be demanded at the projection `X.J`, which does not reduce at instance
+transparency, and every `HasSheafify`, `WEqualsLocallyBijective` and `HasSheafCompose` instance
+of the model would have to be restated there.  The packed `AlgebraicGeometry.RingedSite.smallModel`
+is defined from it.  The two comparison morphisms are the exception: a morphism of ringed topoi
+needs a `RingedSite` on each side, so they take the packed ringed site, and their continuity
 fields are supplied as explicit `inferInstanceAs` at the unprojected spelling.
 
 **The structure map of the comparison is the unit of Mathlib's equivalence of sheaf
@@ -83,7 +86,7 @@ open CategoryTheory CategoryTheory.Limits
 
 universe w v u v' u'
 
-namespace AlgebraicGeometry.RingedTopos
+namespace AlgebraicGeometry.RingedSite
 
 section Site
 
@@ -109,6 +112,16 @@ instance hasLimitsOfShape_structuredArrow_equivSmallModel_functor_op
       (StructuredArrow W (equivSmallModel.{w} C).functor.op) := inferInstance
   hasLimitsOfShape_of_essentiallySmall _ _
 
+end Site
+
+end AlgebraicGeometry.RingedSite
+
+namespace CategoryTheory.GrothendieckTopology
+
+section Site
+
+variable {C : Type u} [Category.{v} C] [EssentiallySmall.{w} C]
+
 /-- The topology of a site transported to a small model of it: the topology induced on the model
 by the comparison, which is the finest one making the comparison continuous and for which the
 comparison is a dense subsite inclusion in both directions. -/
@@ -126,8 +139,8 @@ variable {C : Type u} [Category.{v} C] [EssentiallySmall.{w} C]
 /-- The structure sheaf of the model: the restriction, along the comparison of the site with its
 small model, of a sheaf of commutative rings on the site.
 
-This is named, rather than written out inside `AlgebraicGeometry.RingedTopos.smallModel`, so
-that statements about sheaves of modules on the model can be made without going through the
+This is named, rather than written out inside `CategoryTheory.GrothendieckTopology.smallModel`,
+so that statements about sheaves of modules on the model can be made without going through the
 structure projection `(smallModel J O).O`: that projection does not unfold at instance
 transparency, and a statement phrased with it forces every `HasSheafify`,
 `WEqualsLocallyBijective` and `HasSheafCompose` instance to be restated at the projected
@@ -143,7 +156,7 @@ its structure sheaf is the restriction of the given one along the comparison.
 
 Its three universes all equal the universe `w` of the sections, which is the universe shape at
 which the ringed-topos machinery of Stacks 06YY, 05VD, 07A4 and 04IF is available. -/
-noncomputable def smallModel : RingedTopos.{w, w, w} where
+noncomputable def smallModel : AlgebraicGeometry.RingedSite.{w, w, w} where
   C := SmallModel.{w} C
   J := smallModelTopology.{w} J
   O := smallModelStructureSheaf.{w} J O
@@ -176,20 +189,24 @@ noncomputable def smallModelStructureIso :
 
 end Model
 
+end CategoryTheory.GrothendieckTopology
+
+namespace AlgebraicGeometry.RingedSite
+
 section Hom
 
-variable (X : RingedTopos.{v, u, w}) [EssentiallySmall.{w} X.C]
+variable (X : RingedSite.{u, v, w}) [EssentiallySmall.{w} X.C]
 
 /-- **The comparison of the equi-universe model with the ringed topos it models, as a morphism of
 ringed topoi `(model) ⟶ X`.**  Its underlying continuous functor is the comparison of the site of
 `X` with its small model, and its structure map is
-`AlgebraicGeometry.RingedTopos.smallModelStructureIso`, hence an isomorphism. -/
+`CategoryTheory.GrothendieckTopology.smallModelStructureIso`, hence an isomorphism. -/
 noncomputable def toSmallModelHom :
-    RingedToposSiteHom (smallModel.{w} X.J X.O) X where
+    RingedToposSiteHom (GrothendieckTopology.smallModel.{w} X.J X.O) X where
   u := (equivSmallModel.{w} X.C).functor
   isContinuous := inferInstanceAs ((equivSmallModel.{w} X.C).functor.IsContinuous
-    X.J (smallModelTopology.{w} X.J))
-  fSharp := (smallModelStructureIso.{w} X.J X.O).hom
+    X.J (GrothendieckTopology.smallModelTopology.{w} X.J))
+  fSharp := (GrothendieckTopology.smallModelStructureIso.{w} X.J X.O).hom
 
 /-- The underlying functor of `toSmallModelHom` is the comparison functor of the small model. -/
 @[simp]
@@ -199,13 +216,14 @@ theorem toSmallModelHom_u :
 /-- The structure map of `toSmallModelHom` is `smallModelStructureIso`. -/
 @[simp]
 theorem toSmallModelHom_fSharp :
-    (toSmallModelHom.{w} X).fSharp = (smallModelStructureIso.{w} X.J X.O).hom := rfl
+    (toSmallModelHom.{w} X).fSharp =
+      (GrothendieckTopology.smallModelStructureIso.{w} X.J X.O).hom := rfl
 
 /-- **The comparison is an equivalence of ringed topoi, not merely a morphism**: its structure
 map is an isomorphism, being the component of the unit isomorphism of an equivalence of sheaf
 categories. -/
 theorem isIso_toSmallModelHom_fSharp : IsIso (toSmallModelHom.{w} X).fSharp :=
-  (smallModelStructureIso.{w} X.J X.O).isIso_hom
+  (GrothendieckTopology.smallModelStructureIso.{w} X.J X.O).isIso_hom
 
 /-- **The comparison in the other direction, as a morphism of ringed topoi `X ⟶ (model)`.**  Its
 underlying continuous functor is the comparison read from the model to the site, and its
@@ -213,10 +231,10 @@ structure map is the *identity*: the structure sheaf of the model is by definiti
 restriction of the structure sheaf of `X` along that functor, so the two sides of the structure
 map are the same sheaf. -/
 noncomputable def fromSmallModelHom :
-    RingedToposSiteHom X (smallModel.{w} X.J X.O) where
+    RingedToposSiteHom X (GrothendieckTopology.smallModel.{w} X.J X.O) where
   u := (equivSmallModel.{w} X.C).inverse
   isContinuous := inferInstanceAs ((equivSmallModel.{w} X.C).inverse.IsContinuous
-    (smallModelTopology.{w} X.J) X.J)
+    (GrothendieckTopology.smallModelTopology.{w} X.J) X.J)
   fSharp := 𝟙 _
 
 /-- The underlying functor of `fromSmallModelHom` is the inverse comparison functor of the small
@@ -229,10 +247,11 @@ theorem fromSmallModelHom_u :
 model. -/
 @[simp]
 theorem fromSmallModelHom_fSharp :
-    (fromSmallModelHom.{w} X).fSharp = 𝟙 (smallModelStructureSheaf.{w} X.J X.O) := rfl
+    (fromSmallModelHom.{w} X).fSharp =
+      𝟙 (GrothendieckTopology.smallModelStructureSheaf.{w} X.J X.O) := rfl
 
 end Hom
 
-end AlgebraicGeometry.RingedTopos
+end AlgebraicGeometry.RingedSite
 
 end

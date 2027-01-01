@@ -55,7 +55,7 @@ private theorem smooth_comp_ι_iff_forall_formallySmooth_stalkMap {X S : Scheme.
     Smooth (U.ι ≫ f) ↔ ∀ x ∈ U, (f.stalkMap x).hom.FormallySmooth := by
   rw [← Scheme.Hom.smoothLocus_eq_top_iff, ← Scheme.Hom.preimage_smoothLocus_eq, eq_top_iff]
   exact ⟨fun h x hx => h (Set.mem_univ (⟨x, hx⟩ : U.toScheme)),
-    fun h y _ => h y.1 y.2⟩
+    fun h y _ => h y.val y.property⟩
 
 /-- **Stacks Project, Tag 047W, case (7).**  In the flat, locally finitely presented groupoid
 situation the largest open of `U' ×_{g, U, t} R` on which `h` is smooth is the inverse image

@@ -144,7 +144,7 @@ dimension `e`. -/
 public theorem standardTamelyRamifiedPowerBasis_dim
     (A : Type u) [CommRing A] [Nontrivial A] (f : A) (e : ℕ) [NeZero e] :
     (standardTamelyRamifiedPowerBasis A f e).dim = e :=
-  Polynomial.natDegree_X_pow_sub_C
+  Polynomial.natDegree_X_pow_sub_C f
 
 /-- The standard tamely ramified algebra is a free `A`-module. -/
 public theorem standardTamelyRamifiedAlgebra_free

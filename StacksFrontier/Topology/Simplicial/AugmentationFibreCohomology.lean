@@ -77,8 +77,13 @@ variable (X : SimplicialObject TopCat.{u}) (Y : TopCat.{u})
   (a : X ⟶ (SimplicialObject.const TopCat).obj Y) (V : Opens Y)
 
 /-- Sheafification of abelian presheaves on the total site of a simplicial space inverts exactly
-the locally bijective morphisms. -/
-instance wEqualsLocallyBijective_simplicialOpen_ab (Z : SimplicialObject TopCat.{u}) :
+the locally bijective morphisms.
+
+Not an instance: instance search finds this through Mathlib's plus construction
+(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover` and
+the generic `WEqualsLocallyBijective` instance), so that the abelian structures built on it have one
+elaborated form; use it by name only where a term is wanted. -/
+theorem wEqualsLocallyBijective_simplicialOpen_ab (Z : SimplicialObject TopCat.{u}) :
     (SimplicialOpen.grothendieckTopology Z).WEqualsLocallyBijective Ab.{u} :=
   CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat.{u} _
 

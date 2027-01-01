@@ -42,8 +42,7 @@ open Stacks.ProjGlobalSectionsAppTop (resTop)
 open Stacks.ProjectiveFromSections (resT)
 open Stacks.SymGraded
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-  Stacks.SheafOfModules.TensorSheafification.structureSheaf
+attribute [local implicit_reducible] Stacks.SheafOfModules.TensorSheafification.structureSheaf
 
 variable (V : X.Opens) (q : F ⟶ L)
   (e : L.over V ≅ SheafOfModules.unit (X.ringCatSheaf.over V))
@@ -140,11 +139,11 @@ public theorem chartFactorisationPullbackTwistIso_hom {Y : Scheme.{u}} (hV : IsA
     {m₀ : Γ(F, V)}
     (hg : h ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen
         ((schemeSheafGradedAlgebra F (isQuasicoherentPieces_of_isQuasicoherent F)).grading V)
-        (localDegreeOne V m₀).1 = ⊤) :
+        (localDegreeOne V m₀).val = ⊤) :
     (chartFactorisationPullbackTwistIso V hV g h hgh hg).hom =
       (chartFactorisationTwistIso V hV g h hgh).hom ≫
         ((Scheme.Modules.pullbackCongr
-            (toProj_chartFactor _ (localDegreeOne V m₀).2 h hg).symm).app
+            (toProj_chartFactor _ (localDegreeOne V m₀).property h hg).symm).app
           (AlgebraicGeometry.ProjectiveSpectrum.Proj.twistingSheaf
             ((schemeSheafGradedAlgebra F
               (isQuasicoherentPieces_of_isQuasicoherent F)).grading V) 1)).hom :=
@@ -253,7 +252,7 @@ public theorem chartFactorisationPullbackTwistIso_hom_val_app {Y : Scheme.{u}}
     {m₀ : Γ(F, V)}
     (hg : h ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen
         ((schemeSheafGradedAlgebra F (isQuasicoherentPieces_of_isQuasicoherent F)).grading V)
-        (localDegreeOne V m₀).1 = ⊤) (W : Y.Opens)
+        (localDegreeOne V m₀).val = ⊤) (W : Y.Opens)
     (hτ : W ≤ g ⁻¹ᵁ (projectiveBundleToBase X F ⁻¹ᵁ V)) (m : Γ(F, V)) :
     (chartFactorisationPullbackTwistIso V hV g h hgh hg).hom.val.app (op W)
         (Scheme.Modules.pullbackSection g
@@ -272,7 +271,7 @@ public theorem chartFactorisationPullbackTwistIso_hom_val_app {Y : Scheme.{u}}
               (unitSection (symGradedBundle F).toBase F V m))))
       = ((chartFactorisationTwistIso V hV g h hgh).hom ≫
           ((Scheme.Modules.pullbackCongr
-              (toProj_chartFactor _ (localDegreeOne V m₀).2 h hg).symm).app
+              (toProj_chartFactor _ (localDegreeOne V m₀).property h hg).symm).app
             (AlgebraicGeometry.ProjectiveSpectrum.Proj.twistingSheaf
               ((schemeSheafGradedAlgebra F
                 (isQuasicoherentPieces_of_isQuasicoherent F)).grading V) 1)).hom).val.app (op W)
@@ -307,10 +306,10 @@ public theorem pullbackCongr_hom_pullbackSection_chartDegreeOneSection_resT {Y :
     {m₀ : Γ(F, V)}
     (hg : h ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen
         ((schemeSheafGradedAlgebra F (isQuasicoherentPieces_of_isQuasicoherent F)).grading V)
-        (localDegreeOne V m₀).1 = ⊤) (W : Y.Opens)
+        (localDegreeOne V m₀).val = ⊤) (W : Y.Opens)
     (hf : W ≤ h ⁻¹ᵁ ⊤) (m : Γ(F, V)) :
     ((Scheme.Modules.pullbackCongr
-          (toProj_chartFactor _ (localDegreeOne V m₀).2 h hg).symm).app
+          (toProj_chartFactor _ (localDegreeOne V m₀).property h hg).symm).app
         (AlgebraicGeometry.ProjectiveSpectrum.Proj.twistingSheaf
             ((schemeSheafGradedAlgebra F
               (isQuasicoherentPieces_of_isQuasicoherent F)).grading V) 1)).hom.val.app (op W)
@@ -321,14 +320,14 @@ public theorem pullbackCongr_hom_pullbackSection_chartDegreeOneSection_resT {Y :
           (Stacks.ProjectiveBundleConormal.chartDegreeOneSection F
             (isQuasicoherentPieces_of_isQuasicoherent F) hV m))
       = resT W (pullbackDegreeSection _
-          (chartFactor _ (localDegreeOne V m₀).2 h hg) (localDegreeOne V m)) :=
+          (chartFactor _ (localDegreeOne V m₀).property h hg) (localDegreeOne V m)) :=
   have hW' : W ≤ toProj
       ((schemeSheafGradedAlgebra F (isQuasicoherentPieces_of_isQuasicoherent F)).grading V)
-      (chartFactor _ (localDegreeOne V m₀).2 h hg) ⁻¹ᵁ ⊤ :=
+      (chartFactor _ (localDegreeOne V m₀).property h hg) ⁻¹ᵁ ⊤ :=
     le_top.trans (Scheme.Hom.preimage_top _).ge
   have ht : (⊤ : Y.Opens) ≤ toProj
       ((schemeSheafGradedAlgebra F (isQuasicoherentPieces_of_isQuasicoherent F)).grading V)
-      (chartFactor _ (localDegreeOne V m₀).2 h hg) ⁻¹ᵁ ⊤ :=
+      (chartFactor _ (localDegreeOne V m₀).property h hg) ⁻¹ᵁ ⊤ :=
     (Scheme.Hom.preimage_top _).ge
   (pullbackCongr_hom_pullbackSection_chartDegreeOneSection V hV h hg m W hf hW').trans
     ((pullbackSection_top_eq_resT _ _ W hW' ht _).trans
@@ -353,7 +352,7 @@ public theorem chartFactorisationPullbackTwistIso_hom_pullbackSection {Y : Schem
     {m₀ : Γ(F, V)}
     (hg : h ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen
         ((schemeSheafGradedAlgebra F (isQuasicoherentPieces_of_isQuasicoherent F)).grading V)
-        (localDegreeOne V m₀).1 = ⊤) (W : Y.Opens)
+        (localDegreeOne V m₀).val = ⊤) (W : Y.Opens)
     (hτ : W ≤ g ⁻¹ᵁ (projectiveBundleToBase X F ⁻¹ᵁ V)) (m : Γ(F, V)) :
     (chartFactorisationPullbackTwistIso V hV g h hgh hg).hom.val.app (op W)
         (Scheme.Modules.pullbackSection g
@@ -371,12 +370,12 @@ public theorem chartFactorisationPullbackTwistIso_hom_pullbackSection {Y : Schem
               (op ((symGradedBundle F).toBase ⁻¹ᵁ V))
               (unitSection (symGradedBundle F).toBase F V m))))
       = resT W (pullbackDegreeSection _
-          (chartFactor _ (localDegreeOne V m₀).2 h hg) (localDegreeOne V m)) :=
+          (chartFactor _ (localDegreeOne V m₀).property h hg) (localDegreeOne V m)) :=
   have hf : W ≤ h ⁻¹ᵁ ⊤ := le_top.trans (Scheme.Hom.preimage_top h).ge
   (chartFactorisationPullbackTwistIso_hom_val_app V hV g h hgh hg W hτ m).trans
     ((congrArg
         (fun z => ((Scheme.Modules.pullbackCongr
-              (toProj_chartFactor _ (localDegreeOne V m₀).2 h hg).symm).app
+              (toProj_chartFactor _ (localDegreeOne V m₀).property h hg).symm).app
             (AlgebraicGeometry.ProjectiveSpectrum.Proj.twistingSheaf
             ((schemeSheafGradedAlgebra F
               (isQuasicoherentPieces_of_isQuasicoherent F)).grading V) 1)).hom.val.app (op W) z)
@@ -393,7 +392,7 @@ public theorem localSectionPullbackTwistIso_hom_pullbackSection (hV : IsAffineOp
     (hq : Function.Surjective (q.val.app (op V))) {m₀ : Γ(F, V)}
     (hg : localChartMap V q e hq ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen
         ((schemeSheafGradedAlgebra F (isQuasicoherentPieces_of_isQuasicoherent F)).grading V)
-        (localDegreeOne V m₀).1 = ⊤) (W : V.toScheme.Opens)
+        (localDegreeOne V m₀).val = ⊤) (W : V.toScheme.Opens)
     (hτ : W ≤ localSection V q e hV hq ⁻¹ᵁ (projectiveBundleToBase X F ⁻¹ᵁ V)) (m : Γ(F, V)) :
     (localSectionPullbackTwistIso V q e hV hq hg).hom.val.app (op W)
         (Scheme.Modules.pullbackSection (localSection V q e hV hq)
@@ -411,7 +410,7 @@ public theorem localSectionPullbackTwistIso_hom_pullbackSection (hV : IsAffineOp
               (op ((symGradedBundle F).toBase ⁻¹ᵁ V))
               (unitSection (symGradedBundle F).toBase F V m))))
       = resT W (pullbackDegreeSection _
-          (chartFactor _ (localDegreeOne V m₀).2 (localChartMap V q e hq) hg)
+          (chartFactor _ (localDegreeOne V m₀).property (localChartMap V q e hq) hg)
           (localDegreeOne V m)) :=
   chartFactorisationPullbackTwistIso_hom_pullbackSection V hV (localSection V q e hV hq)
     (localChartMap V q e hq) (localSection_comp_bundlePresentationIso_inv V q e hV hq) hg W hτ m
@@ -464,8 +463,7 @@ open Stacks.AlgebraicGeometry.RelativeProjDegreeOne (unitSection)
 open Stacks.ProjectiveFromSections (resT)
 open Stacks.SymGraded
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-  Stacks.SheafOfModules.TensorSheafification.structureSheaf
+attribute [local implicit_reducible] Stacks.SheafOfModules.TensorSheafification.structureSheaf
 
 variable (V : X.Opens) (hV : IsAffineOpen V) (σ : X ⟶ projectiveBundle X F)
   (τ : V.toScheme ⟶ projectiveBundle X F) (hcs : V.ι ≫ σ = τ)
@@ -530,7 +528,7 @@ reason given at `chartFactorisationPullbackTwistIso_hom`. -/
 public theorem restrictChartFactorisationPullbackTwistIso_hom {m₀ : Γ(F, V)}
     (hg : h ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen
         ((schemeSheafGradedAlgebra F (isQuasicoherentPieces_of_isQuasicoherent F)).grading V)
-        (localDegreeOne V m₀).1 = ⊤) :
+        (localDegreeOne V m₀).val = ⊤) :
     (restrictChartFactorisationPullbackTwistIso V hV σ τ hcs h hgh hg).hom =
       ((Scheme.Modules.pullbackComp V.ι σ).app (tautologicalDatumTwist F) ≪≫
         (Scheme.Modules.pullbackCongr hcs).app (tautologicalDatumTwist F) ≪≫
@@ -552,7 +550,7 @@ The first two comparisons are `pullbackSection_compCongrTrans_map`, the rest is
 public theorem restrictChartFactorisationPullbackTwistIso_hom_pullbackSection {m₀ : Γ(F, V)}
     (hg : h ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen
         ((schemeSheafGradedAlgebra F (isQuasicoherentPieces_of_isQuasicoherent F)).grading V)
-        (localDegreeOne V m₀).1 = ⊤) (W : V.toScheme.Opens) (hWV : W ≤ V.ι ⁻¹ᵁ V)
+        (localDegreeOne V m₀).val = ⊤) (W : V.toScheme.Opens) (hWV : W ≤ V.ι ⁻¹ᵁ V)
     (hσV : V ≤ σ ⁻¹ᵁ (projectiveBundleToBase X F ⁻¹ᵁ V))
     (hτ : W ≤ τ ⁻¹ᵁ (projectiveBundleToBase X F ⁻¹ᵁ V)) (x : Γ(F, V)) :
     (restrictChartFactorisationPullbackTwistIso V hV σ τ hcs h hgh hg).hom.val.app (op W)
@@ -570,7 +568,7 @@ public theorem restrictChartFactorisationPullbackTwistIso_hom_pullbackSection {m
                 (op ((symGradedBundle F).toBase ⁻¹ᵁ V))
                 (unitSection (symGradedBundle F).toBase F V x)))))
       = resT W (pullbackDegreeSection _
-          (chartFactor _ (localDegreeOne V m₀).2 h hg) (localDegreeOne V x)) :=
+          (chartFactor _ (localDegreeOne V m₀).property h hg) (localDegreeOne V x)) :=
   (Stacks.AlgebraicGeometry.ChartCocycleRigidity.app_val_congr
       (restrictChartFactorisationPullbackTwistIso_hom V hV σ τ hcs h hgh hg) (op W) _).trans
     ((pullbackSection_compCongrTrans_map V.ι σ τ hcs (tautologicalDatumTwist F)
@@ -587,8 +585,7 @@ section SectionChart
 open Opposite
 open Stacks.SymGraded
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-  Stacks.SheafOfModules.TensorSheafification.structureSheaf
+attribute [local implicit_reducible] Stacks.SheafOfModules.TensorSheafification.structureSheaf
 
 variable (V : X.Opens) (σ : X ⟶ projectiveBundle X F)
 
@@ -628,7 +625,7 @@ public def sectionChartMap (hσ : σ ≫ projectiveBundleToBase X F = 𝟙 X)
       (schemeSheafGradedAlgebra F (isQuasicoherentPieces_of_isQuasicoherent F)) hV
       (symGradedBundle F) (𝟙 V.toScheme)).symm
     ⟨V.ι ≫ σ ≫ (bundlePresentationIso F).inv,
-      comp_bundlePresentationIso_inv_comp_toBase V σ hσ⟩).1
+      comp_bundlePresentationIso_inv_comp_toBase V σ hσ⟩).val
 
 /-- **The chart factorisation of an arbitrary section of `π`.** The pair
 `(V.ι ≫ σ, sectionChartMap V σ hσ hV)` satisfies

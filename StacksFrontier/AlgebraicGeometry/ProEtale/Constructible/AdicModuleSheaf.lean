@@ -137,7 +137,7 @@ subschemes on each of which the inverse image of the sheaf is adic lisse. -/
 def IsAdicConstructibleModuleSheaf
     (F : Sheaf (Scheme.ProEt.topology X) (ModuleCat.{max (u + 1) v w} Λ)) : Prop :=
   ∀ U : X.affineOpens,
-    ∃ s : Scheme.ConstructibleStratification X U.1,
+    ∃ s : Scheme.ConstructibleStratification X U.val,
       ∀ i, IsAdicLisse (s.piece i) Λ I
         ((proetaleModuleInverseImage.{u, v, w} (s.inclusion i) Λ).obj F)
 

@@ -281,7 +281,7 @@ theorem isIso_baseChangeNatTrans_of_acyclic {X' X S' S : Scheme.{u}} {g' : X' �
   obtain ⟨⟨W₀, V₀⟩, hWaff, hle⟩ := WV
   set W : S'.Opens := W₀
   set V : S.Opens := (V₀ : S.Opens)
-  have hVa : IsAffineOpen V := V₀.2
+  have hVa : IsAffineOpen V := V₀.property
   have hgW : W ≤ g ⁻¹ᵁ V := hle
   have iV : IsAffine V.toScheme := hVa
   have iW : IsAffine W.toScheme := hWaff

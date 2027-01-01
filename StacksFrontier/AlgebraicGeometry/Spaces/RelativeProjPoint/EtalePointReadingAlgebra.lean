@@ -80,7 +80,7 @@ section Abstract
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
   (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS X))
-  {T : BigFppfOver B S hS} (f : yoneda.obj T ⟶ X.1)
+  {T : BigFppfOver B S hS} (f : yoneda.obj T ⟶ X.obj)
   (hf : IsEtale B S hS (pointHom (X := X) f).hom)
 
 /-- The identification of Stacks 03LW for the étale scheme point `f`, on the sections of the
@@ -121,8 +121,8 @@ theorem etalePointPieceReading_mul (i j : ℤ) (V : SmallEtale B S hS (yoneda.ob
       (A.mul i j).app (op ((smallEtalePostcomp B S hS (pointHom f) hf).obj V))
         (etalePointPieceReading A f hf i V x) (etalePointPieceReading A f hf j V y) := by
   have h := modulePullbackIso_hom_gradedPull_mul A (pointHom f) hf
-    ((Functor.relativelyRepresentable.diag_iff (F := yoneda) (X := X.1)).1
-      X.2.diagonal_representable f) V i j x y
+    ((Functor.relativelyRepresentable.diag_iff (F := yoneda) (X := X.obj)).1
+      X.property.diagonal_representable f) V i j x y
   refine Eq.trans ?_ (Eq.trans h ?_)
   · rfl
   · rfl
@@ -186,13 +186,13 @@ section Mk
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
   {𝒜 : SheafOfModules.GradedAlgebra.{u, u, u, u + 1} (structureRingSheaf B S hS X)}
-  (hc : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ) (a : (𝒜.piece i).val.obj U)
+  (hc : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ) (a : (𝒜.piece i).val.obj U)
     (b : (𝒜.piece j).val.obj U), HEq ((𝒜.mul i j).app U a b) ((𝒜.mul j i).app U b a))
   (hn : ∀ n : ℤ, n < 0 → Limits.IsZero (𝒜.piece n))
   (hq : ∀ n : ℤ, (𝒜.piece n).IsQuasicoherentOnSite)
-  (hk : ∀ (n : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ),
+  (hk : ∀ (n : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ),
     HasCardinalLT ↥((𝒜.piece n).val.obj U) B.cutoff)
-  {T : BigFppfOver B S hS} (f : yoneda.obj T ⟶ X.1)
+  {T : BigFppfOver B S hS} (f : yoneda.obj T ⟶ X.obj)
   (hf : IsEtale B S hS (pointHom (X := X) f).hom)
 
 local notation "𝔰" => RelativeProjSituation.mk B S hS X 𝒜 hc hn hq hk
@@ -216,7 +216,7 @@ end Mk
 section Situation
 
 variable (s : RelativeProjSituation.{u, u}) {T : BigFppfOver s.site s.base s.containsBase}
-  (f : yoneda.obj T ⟶ s.space.1)
+  (f : yoneda.obj T ⟶ s.space.obj)
   (hf : IsEtale s.site s.base s.containsBase (pointHom (X := s.space) f).hom)
 
 /-- **The reading on the chart, unfolded**: the identification of Stacks 03LW followed by the

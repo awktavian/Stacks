@@ -117,19 +117,19 @@ This is the finiteness that cuts the coefficients of the generator expansion dow
 family, in the implementation notes of this file. -/
 public theorem moduleFinite_reesGradedAlgebra_piece_sections [IsLocallyNoetherian Y]
     (V : Y.affineOpens) (j : ℤ) :
-    Module.Finite ↥(Y.ringCatSheaf.obj.obj (op V.1))
-      (((Stacks.Blowup.reesGradedAlgebra I).piece j).val.obj (op V.1)) := by
-  have : IsNoetherianRing ↥Γ(Y, V.1) := isNoetherianRing_sections_affineOpens V
+    Module.Finite ↥(Y.ringCatSheaf.obj.obj (op V.val))
+      (((Stacks.Blowup.reesGradedAlgebra I).piece j).val.obj (op V.val)) := by
+  have : IsNoetherianRing ↥Γ(Y, V.val) := isNoetherianRing_sections_affineOpens V
   rcases le_or_gt 0 j with hj | hj
-  · have : _root_.IsNoetherian ↥Γ(Y, V.1) Γ(Stacks.Conormal.reesModule I j, V.1) :=
-      isNoetherian_of_injective (Stacks.Blowup.reesAmbientLinearMap I j V.1)
-        (Stacks.Blowup.reesPieceAmbient_injective I j hj V.1)
-    have : Module.Finite ↥Γ(Y, V.1) Γ(Stacks.Conormal.reesModule I j, V.1) := inferInstance
+  · have : _root_.IsNoetherian ↥Γ(Y, V.val) Γ(Stacks.Conormal.reesModule I j, V.val) :=
+      isNoetherian_of_injective (Stacks.Blowup.reesAmbientLinearMap I j V.val)
+        (Stacks.Blowup.reesPieceAmbient_injective I j hj V.val)
+    have : Module.Finite ↥Γ(Y, V.val) Γ(Stacks.Conormal.reesModule I j, V.val) := inferInstance
     exact this
-  · have : Subsingleton (((Stacks.Blowup.reesGradedAlgebra I).piece j).val.obj (op V.1)) :=
-      Stacks.subsingleton_of_isZero (Stacks.Blowup.reesPiece_negative_isZero I j hj) (op V.1)
-    have h0 : (⊤ : Submodule ↥(Y.ringCatSheaf.obj.obj (op V.1))
-        (((Stacks.Blowup.reesGradedAlgebra I).piece j).val.obj (op V.1))) = ⊥ :=
+  · have : Subsingleton (((Stacks.Blowup.reesGradedAlgebra I).piece j).val.obj (op V.val)) :=
+      Stacks.subsingleton_of_isZero (Stacks.Blowup.reesPiece_negative_isZero I j hj) (op V.val)
+    have h0 : (⊤ : Submodule ↥(Y.ringCatSheaf.obj.obj (op V.val))
+        (((Stacks.Blowup.reesGradedAlgebra I).piece j).val.obj (op V.val))) = ⊥ :=
       Submodule.eq_bot_of_subsingleton
     refine ⟨?_⟩
     rw [h0]
@@ -173,8 +173,8 @@ public theorem smul_chartSections (V : Y.affineOpens) (dd : ℕ) {kk : ℕ}
     {j : ℤ} (hj : (kk : ℤ) = j) {K : ℤ} (hK : (dd : ℤ) + j = K)
     (hK' : (dd : ℤ) + (kk : ℤ) = K) :
     SheafOfModules.castHom
-        (Stacks.Blowup.pushforwardReesGradedModulePlus f I F p).piece hK (op V.1)
-        ((Stacks.Blowup.pushforwardReesGradedModulePlus f I F p).smul (dd : ℤ) j (op V.1)
+        (Stacks.Blowup.pushforwardReesGradedModulePlus f I F p).piece hK (op V.val)
+        ((Stacks.Blowup.pushforwardReesGradedModulePlus f I F p).smul (dd : ℤ) j (op V.val)
           (chartSections f I F p V (dd : ℤ) z) (chartReesSection I V b hj)) =
       chartSections f I F p V K
         (((cohomologyFunctor (affineBaseChart f V) p).map
@@ -251,7 +251,7 @@ public theorem exists_chartHomogeneousGenerators [IsLocallyNoetherian Y] [IsProp
                   (affineBaseChartModule f F V)) p (c i) (x' i)) := by
   let inst := cohomologyGradedModule (I.ideal V) (affineBaseChart f V)
     (reesFiltrationModule (I.ideal V) (affineBaseChart f V) (affineBaseChartModule f F V)) p
-  have : IsNoetherianRing ↥Γ(Y, V.1) := isNoetherianRing_sections_affineOpens V
+  have : IsNoetherianRing ↥Γ(Y, V.val) := isNoetherianRing_sections_affineOpens V
   have hfin : Module.Finite (⨁ n, ↥(Stacks.Blowup.reesGrading (I.ideal V) n))
       (⨁ n, gradedCohomologyPiece (I.ideal V) (affineBaseChart f V)
         (reesFiltrationModule (I.ideal V) (affineBaseChart f V)
@@ -286,11 +286,11 @@ public theorem exists_affine_span_pushforwardReesGradedModulePlus [IsLocallyNoet
     [IsProper f] [F.IsCoherent] (V : Y.affineOpens) :
     ∃ (m : ℕ) (d : Fin m → ℤ)
       (s : ∀ i, ((Stacks.Blowup.pushforwardReesGradedModulePlus f I F p).piece
-        (d i)).val.obj (op V.1)),
+        (d i)).val.obj (op V.val)),
       ∀ k : ℤ, ∃ (q : ℕ)
           (c : ∀ i : Fin m, Fin q →
-            ((Stacks.Blowup.reesGradedAlgebra I).piece (k - d i)).val.obj (op V.1)),
-        Submodule.span ↥(Y.ringCatSheaf.obj.obj (op V.1))
+            ((Stacks.Blowup.reesGradedAlgebra I).piece (k - d i)).val.obj (op V.val)),
+        Submodule.span ↥(Y.ringCatSheaf.obj.obj (op V.val))
           (Set.range fun ij : Fin m × Fin q =>
             (Stacks.Blowup.pushforwardReesGradedModulePlus f I F p).smulSection k
               (s ij.1) (c ij.1 ij.2)) = ⊤ := by
@@ -300,9 +300,9 @@ public theorem exists_affine_span_pushforwardReesGradedModulePlus [IsLocallyNoet
   intro k
   -- every homogeneous section over `V` is a sum of products of the transported generators
   have hsum : ∀ w : ((Stacks.Blowup.pushforwardReesGradedModulePlus f I F p).piece k).val.obj
-        (op V.1),
+        (op V.val),
       ∃ y : ∀ i : Fin t, ((Stacks.Blowup.reesGradedAlgebra I).piece
-          (k - (d' i : ℤ))).val.obj (op V.1),
+          (k - (d' i : ℤ))).val.obj (op V.val),
         w = ∑ i, (Stacks.Blowup.pushforwardReesGradedModulePlus f I F p).smulSection k
           (chartSections f I F p V (d' i : ℤ) (x' i)) (y i) := by
     rcases le_or_gt 0 k with hk | hk
@@ -326,7 +326,7 @@ public theorem exists_affine_span_pushforwardReesGradedModulePlus [IsLocallyNoet
                 (reesFiltrationModule (I.ideal V) (affineBaseChart f V)
                   (affineBaseChartModule f F V)) p (c i) (x' i)) ∧
           ∃ yi : ((Stacks.Blowup.reesGradedAlgebra I).piece
-              ((n : ℤ) - (d' i : ℤ))).val.obj (op V.1),
+              ((n : ℤ) - (d' i : ℤ))).val.obj (op V.val),
             chartSections f I F p V (n : ℤ) ui =
               (Stacks.Blowup.pushforwardReesGradedModulePlus f I F p).smulSection (n : ℤ)
                 (chartSections f I F p V (d' i : ℤ) (x' i)) yi := by
@@ -372,14 +372,14 @@ public theorem exists_affine_span_pushforwardReesGradedModulePlus [IsLocallyNoet
       exact ⟨y, by
         rw [hz]; exact (map_sum Φ u _).trans (Finset.sum_congr rfl fun i _ => hy2 i)⟩
     · have : Subsingleton (((Stacks.Blowup.pushforwardReesGradedModulePlus f I F p).piece
-          k).val.obj (op V.1)) :=
+          k).val.obj (op V.val)) :=
         Stacks.subsingleton_of_isZero
-          (isZero_piece_pushforwardReesGradedModulePlus_of_neg f I F p k hk) (op V.1)
+          (isZero_piece_pushforwardReesGradedModulePlus_of_neg f I F p k hk) (op V.val)
       exact fun w => ⟨fun _ => 0, Subsingleton.elim _ _⟩
   -- a finite generating family of the coefficient module in the degree asked for
   have hex : ∀ i : Fin t, ∃ (q : ℕ) (g : Fin q →
-      ((Stacks.Blowup.reesGradedAlgebra I).piece (k - (d' i : ℤ))).val.obj (op V.1)),
-      Submodule.span ↥(Y.ringCatSheaf.obj.obj (op V.1)) (Set.range g) = ⊤ := fun i =>
+      ((Stacks.Blowup.reesGradedAlgebra I).piece (k - (d' i : ℤ))).val.obj (op V.val)),
+      Submodule.span ↥(Y.ringCatSheaf.obj.obj (op V.val)) (Set.range g) = ⊤ := fun i =>
     Submodule.fg_iff_exists_fin_generating_family.mp
       (moduleFinite_reesGradedAlgebra_piece_sections I V (k - (d' i : ℤ))).fg_top
   choose qi gi hgi using hex
@@ -388,10 +388,10 @@ public theorem exists_affine_span_pushforwardReesGradedModulePlus [IsLocallyNoet
   obtain ⟨y, hy⟩ := hsum w
   rw [hy]
   refine Submodule.sum_mem _ fun i _ => ?_
-  have hmem : y i ∈ Submodule.span ↥(Y.ringCatSheaf.obj.obj (op V.1)) (Set.range (gi i)) := by
+  have hmem : y i ∈ Submodule.span ↥(Y.ringCatSheaf.obj.obj (op V.val)) (Set.range (gi i)) := by
     rw [hgi i]; exact Submodule.mem_top
   obtain ⟨a, ha⟩ :=
-    (Submodule.mem_span_range_iff_exists_fun ↥(Y.ringCatSheaf.obj.obj (op V.1))).1 hmem
+    (Submodule.mem_span_range_iff_exists_fun ↥(Y.ringCatSheaf.obj.obj (op V.val))).1 hmem
   have hexp : (Stacks.Blowup.pushforwardReesGradedModulePlus f I F p).smulSection k
         (chartSections f I F p V (d' i : ℤ) (x' i)) (y i) =
       ∑ jj, a jj • (Stacks.Blowup.pushforwardReesGradedModulePlus f I F p).smulSection k

@@ -42,9 +42,8 @@ namespace Stacks.Duality.StandardModel
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-attribute [local implicit_reducible] structureSheafRing
-  StrictlyPerfect.structureSheafOfRings StrictlyPerfect.structureModule
-  Stacks.SheafOfModules.Tensor.ringSheaf TopCat.Presheaf.IsSheaf TopCat.Sheaf
+attribute [local implicit_reducible] structureSheafRing StrictlyPerfect.structureSheafOfRings
+  StrictlyPerfect.structureModule Stacks.SheafOfModules.Tensor.ringSheaf
 
 attribute [local instance] Stacks.Topology.SheafTensorAdditiveOnOpens.sheafTensorAdditive
   Stacks.Topology.SheafTensorAdditiveOnOpens.sheafTensorObjAdditive
@@ -122,24 +121,24 @@ theorem isRelativelyPerfect_relativeDualizingComplex {X Y : Scheme.{u}} (f : X �
     haveI : CompactSpace X := QuasiCompact.compactSpace_of_compactSpace f
     haveI : QuasiSeparatedSpace X := quasiSeparatedSpace_of_quasiSeparated f
     f.IsRelativelyPerfect (relativeDualizingComplex f).obj := by
-  refine Scheme.Hom.isPerfectRelativeTo_of_iSup_eq_top f (fun W : Y.affineOpens => f ⁻¹ᵁ W.1)
-    (TopologicalSpace.IsOpenCover.comap (iSup_affineOpens_eq_top Y) f.base.1) _ fun W => ?_
-  have : IsAffine W.1.toScheme := W.2
-  let e := W.1.toScheme.isoSpec
-  let j : Spec Γ(W.1.toScheme, ⊤) ⟶ Y := e.inv ≫ W.1.ι
-  let f' : (f ⁻¹ᵁ W.1).toScheme ⟶ Spec Γ(W.1.toScheme, ⊤) := (f ∣_ W.1) ≫ e.hom
-  have sq₁ := (isPullback_morphismRestrict f W.1).flip
-  have sq₂ : IsPullback (𝟙 _) f' (f ∣_ W.1) e.inv :=
+  refine Scheme.Hom.isPerfectRelativeTo_of_iSup_eq_top f (fun W : Y.affineOpens => f ⁻¹ᵁ W.val)
+    (TopologicalSpace.IsOpenCover.comap (iSup_affineOpens_eq_top Y) f.base.hom') _ fun W => ?_
+  have : IsAffine W.val.toScheme := W.property
+  let e := W.val.toScheme.isoSpec
+  let j : Spec Γ(W.val.toScheme, ⊤) ⟶ Y := e.inv ≫ W.val.ι
+  let f' : (f ⁻¹ᵁ W.val).toScheme ⟶ Spec Γ(W.val.toScheme, ⊤) := (f ∣_ W.val) ≫ e.hom
+  have sq₁ := (isPullback_morphismRestrict f W.val).flip
+  have sq₂ : IsPullback (𝟙 _) f' (f ∣_ W.val) e.inv :=
     IsPullback.of_horiz_isIso ⟨by simp [f']⟩
-  have sq : IsPullback (f ⁻¹ᵁ W.1).ι f' f j := by
+  have sq : IsPullback (f ⁻¹ᵁ W.val).ι f' f j := by
     simpa using sq₂.paste_horiz sq₁
   have : IsProper f' := MorphismProperty.of_isPullback sq inferInstance
   have : Flat f' := MorphismProperty.of_isPullback sq inferInstance
   have : LocallyOfFinitePresentation f' := MorphismProperty.of_isPullback sq inferInstance
-  have : CompactSpace (f ⁻¹ᵁ W.1).toScheme := compactSpace_of_isPullback sq₁
+  have : CompactSpace (f ⁻¹ᵁ W.val).toScheme := compactSpace_of_isPullback sq₁
   exact (Scheme.Hom.isPerfectRelativeTo_baseOpen_iff f' j sq.w.symm _).2 <|
     isRelativelyPerfect_of_iso f' (pullbackRelativeDualizingComplexIso sq).symm
-      (@isRelativelyPerfect_relativeDualizingComplex_of_spec Γ(W.1.toScheme, ⊤) _ _ f'
+      (@isRelativelyPerfect_relativeDualizingComplex_of_spec Γ(W.val.toScheme, ⊤) _ _ f'
         ‹IsProper f'› ‹Flat f'› ‹LocallyOfFinitePresentation f'›)
 
 /-- **[Stacks, Tag 0E4L] (1)** in the spelling `Scheme.Hom.IsPerfectRelativeTo` at the canonical

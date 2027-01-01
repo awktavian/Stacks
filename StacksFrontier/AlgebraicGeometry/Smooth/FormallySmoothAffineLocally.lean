@@ -113,8 +113,8 @@ instance : HasRingHomProperty (@FormallySmoothAffineLocally.{u}) @RingHom.Formal
 `V ⊆ X` with `f(V) ⊆ U`. -/
 theorem formallySmoothAffineLocally_iff_appLE {X Y : Scheme.{u}} (f : X ⟶ Y) :
     FormallySmoothAffineLocally f ↔
-      ∀ (U : Y.affineOpens) (V : X.affineOpens) (e : V.1 ≤ f ⁻¹ᵁ U.1),
-        RingHom.FormallySmooth (f.appLE U.1 V.1 e).hom :=
+      ∀ (U : Y.affineOpens) (V : X.affineOpens) (e : V.val ≤ f ⁻¹ᵁ U.val),
+        RingHom.FormallySmooth (f.appLE U.val V.val e).hom :=
   HasRingHomProperty.iff_appLE
 
 /-- A morphism is affine-locally formally smooth exactly when every point of the source has an
@@ -123,21 +123,22 @@ affine open neighbourhood `V`, inside the preimage of an affine open `U` of the 
 Stacks 0D0F, with the local condition read on sections. -/
 theorem formallySmoothAffineLocally_iff_exists_appLE {X Y : Scheme.{u}} (f : X ⟶ Y) :
     FormallySmoothAffineLocally f ↔
-      ∀ x : X, ∃ (U : Y.affineOpens) (V : X.affineOpens) (_ : x ∈ V.1)
-        (e : V.1 ≤ f ⁻¹ᵁ U.1), RingHom.FormallySmooth (f.appLE U.1 V.1 e).hom :=
+      ∀ x : X, ∃ (U : Y.affineOpens) (V : X.affineOpens) (_ : x ∈ V.val)
+        (e : V.val ≤ f ⁻¹ᵁ U.val), RingHom.FormallySmooth (f.appLE U.val V.val e).hom :=
   HasRingHomProperty.iff_exists_appLE
     (RingHom.FormallySmooth.stableUnderComposition.stableUnderCompositionWithLocalizationAway
       RingHom.FormallySmooth.holdsForLocalizationAway).left
 
 /-- A point of an open `W` of a scheme lies in an affine open contained in `W`. -/
 private theorem exists_affineOpen_mem_le {X : Scheme.{u}} {W : X.Opens} {x : X} (hx : x ∈ W) :
-    ∃ V : X.affineOpens, x ∈ V.1 ∧ V.1 ≤ W := by
-  obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVW⟩ := X.isBasis_affineOpens.exists_subset_of_mem_open hx W.2
+    ∃ V : X.affineOpens, x ∈ V.val ∧ V.val ≤ W := by
+  obtain ⟨_, ⟨V, hV, rfl⟩, hxV,
+      hVW⟩ := X.isBasis_affineOpens.exists_subset_of_mem_open hx W.is_open'
   exact ⟨⟨V, hV⟩, hxV, hVW⟩
 
 /-- Every open of a scheme is covered by the affine opens it contains. -/
 private theorem le_iSup_affineOpens_le (X : Scheme.{u}) (W : X.Opens) :
-    W ≤ ⨆ V : {V : X.affineOpens // V.1 ≤ W}, V.1.1 := by
+    W ≤ ⨆ V : {V : X.affineOpens // V.val ≤ W}, V.val.val := by
   intro x hx
   obtain ⟨V, hxV, hVW⟩ := exists_affineOpen_mem_le hx
   exact Opens.mem_iSup.mpr ⟨⟨V, hVW⟩, hxV⟩
@@ -150,19 +151,19 @@ that every `Γ(Y, Uⱼ) ⟶ Γ(X, Vⱼᵢ)` is formally smooth. -/
 theorem formallySmoothAffineLocally_iff_exists_affineCovers {X Y : Scheme.{u}} (f : X ⟶ Y) :
     FormallySmoothAffineLocally f ↔
       ∃ (J : Type u) (U : J → Y.affineOpens) (I : J → Type u) (V : ∀ j, I j → X.affineOpens)
-        (e : ∀ j i, (V j i).1 ≤ f ⁻¹ᵁ (U j).1),
-        (⨆ j, (U j).1 = ⊤) ∧ (∀ j, f ⁻¹ᵁ (U j).1 ≤ ⨆ i, (V j i).1) ∧
-          ∀ j i, RingHom.FormallySmooth (f.appLE (U j).1 (V j i).1 (e j i)).hom := by
+        (e : ∀ j i, (V j i).val ≤ f ⁻¹ᵁ (U j).val),
+        (⨆ j, (U j).val = ⊤) ∧ (∀ j, f ⁻¹ᵁ (U j).val ≤ ⨆ i, (V j i).val) ∧
+          ∀ j i, RingHom.FormallySmooth (f.appLE (U j).val (V j i).val (e j i)).hom := by
   constructor
   · intro H
     rw [formallySmoothAffineLocally_iff_appLE] at H
-    exact ⟨Y.affineOpens, id, fun U ↦ {V : X.affineOpens // V.1 ≤ f ⁻¹ᵁ U.1},
-      fun _ V ↦ V.1, fun _ V ↦ V.2, iSup_affineOpens_eq_top Y,
-      fun U ↦ le_iSup_affineOpens_le X (f ⁻¹ᵁ U.1), fun U V ↦ H U V.1 V.2⟩
+    exact ⟨Y.affineOpens, id, fun U ↦ {V : X.affineOpens // V.val ≤ f ⁻¹ᵁ U.val},
+      fun _ V ↦ V.val, fun _ V ↦ V.property, iSup_affineOpens_eq_top Y,
+      fun U ↦ le_iSup_affineOpens_le X (f ⁻¹ᵁ U.val), fun U V ↦ H U V.val V.property⟩
   · rintro ⟨J, U, I, V, e, hU, hV, H⟩
     rw [formallySmoothAffineLocally_iff_exists_appLE]
     intro x
-    have hx : f.base x ∈ (⨆ j, (U j).1 : Y.Opens) := hU ▸ Opens.mem_top _
+    have hx : f.base x ∈ (⨆ j, (U j).val : Y.Opens) := hU ▸ Opens.mem_top _
     obtain ⟨j, hj⟩ := Opens.mem_iSup.mp hx
     obtain ⟨i, hi⟩ := Opens.mem_iSup.mp (hV j hj)
     exact ⟨U j, V j i, hi, e j i, H j i⟩
@@ -185,7 +186,7 @@ affine-locally formally smooth. Combined with
 theorem formallySmoothAffineLocally_of_formallySmooth {X Y : Scheme.{u}} {f : X ⟶ Y}
     (hf : FormallySmooth f) : FormallySmoothAffineLocally f :=
   (formallySmoothAffineLocally_iff_appLE f).mpr fun U V e ↦
-    ringHom_formallySmooth_appLE f U.2 V.2 e (hf.resLE e)
+    ringHom_formallySmooth_appLE f U.property V.property e (hf.resLE e)
 
 /-- A restriction of a formally smooth restriction is formally smooth: a lift over
 `f.resLE U V e` automatically factors through the smaller open `V₀` of the source, because a
@@ -230,9 +231,9 @@ theorem formallySmoothAffineLocally_of_exists_formallySmooth_resLE {X Y : Scheme
   intro x
   obtain ⟨U, V, hxV, e, hfs⟩ := H x
   obtain ⟨U₀, hfxU₀, hU₀U⟩ := exists_affineOpen_mem_le (X := Y) (e hxV)
-  obtain ⟨V₀, hxV₀, hV₀V⟩ := exists_affineOpen_mem_le (show x ∈ V ⊓ f ⁻¹ᵁ U₀.1 from ⟨hxV, hfxU₀⟩)
-  have e₀ : V₀.1 ≤ f ⁻¹ᵁ U₀.1 := hV₀V.trans inf_le_right
-  exact ⟨U₀, V₀, hxV₀, e₀, ringHom_formallySmooth_appLE f U₀.2 V₀.2 e₀
+  obtain ⟨V₀, hxV₀, hV₀V⟩ := exists_affineOpen_mem_le (show x ∈ V ⊓ f ⁻¹ᵁ U₀.val from ⟨hxV, hfxU₀⟩)
+  have e₀ : V₀.val ≤ f ⁻¹ᵁ U₀.val := hV₀V.trans inf_le_right
+  exact ⟨U₀, V₀, hxV₀, e₀, ringHom_formallySmooth_appLE f U₀.property V₀.property e₀
     (hfs.resLE_of_le hU₀U (hV₀V.trans inf_le_left) e₀)⟩
 
 /-- **(3) ⟹ (1) of Stacks 0D0F for an affine morphism.** If `f` is an affine morphism and is

@@ -96,13 +96,13 @@ theorem forall_exists_isInvariantOpen_isAffineOpen_mem
       exact Opens.ext (by rw [hcoe, Opens.coe_top])
     obtain ⟨v, hv, W, hWaff, hWsub⟩ :=
       h _ (isClosed_compl_iff.mpr (⨆ i : InvariantAffineOpens G,
-        (i : G.objects.left.Opens)).2) hZ
+        (i : G.objects.left.Opens)).is_open') hZ
     obtain ⟨V, hVinv, hVaff, hVv⟩ :=
       exists_isInvariantOpen_isAffineOpen_mem G v ⟨W, hWaff, hWsub⟩
     exact hv (Opens.mem_iSup.mpr ⟨⟨V, hVinv, hVaff⟩, hVv⟩)
   obtain ⟨i, hi⟩ := Opens.mem_iSup.mp
     (htop ▸ (show u ∈ (⊤ : G.objects.left.Opens) from trivial))
-  exact ⟨i.1, i.2.1, i.2.2, hi⟩
+  exact ⟨i.val, i.property.1, i.property.2, hi⟩
 
 /-- **The covering of Stacks Project, Tag 07S6.** Under the hypothesis of
 `AlgebraicGeometry.GroupoidScheme.forall_exists_isInvariantOpen_isAffineOpen_mem` the object

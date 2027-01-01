@@ -230,8 +230,8 @@ instance hasColimitsOfShape_discrete_quasiCoherentSupportedDerivedCategory (J : 
 `D(𝒪_Z)`, so this is the direct-sum hypothesis of Brown representability
 ([Stacks, Tag 0A8G]). -/
 theorem hasCoproducts_quasiCoherentSupportedDerivedCategory :
-    HasCoproducts.{u} (QuasiCoherentSupportedDerivedCategory Z T) := fun J =>
-  hasColimitsOfShape_discrete_quasiCoherentSupportedDerivedCategory Z T J
+    HasCoproducts.{u} (QuasiCoherentSupportedDerivedCategory Z T) := ⟨fun J =>
+  hasColimitsOfShape_discrete_quasiCoherentSupportedDerivedCategory Z T J⟩
 
 end Scheme
 

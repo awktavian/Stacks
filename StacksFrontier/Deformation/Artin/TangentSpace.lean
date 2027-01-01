@@ -83,7 +83,7 @@ private theorem residueMap_bijective
   · intro b
     obtain ⟨a, ha⟩ := IsLocalRing.residue_surjective (R := A) (A.residueEquiv.symm b)
     refine ⟨a, ?_⟩
-    show A.residueEquiv (IsLocalRing.residue A a) = b
+    change A.residueEquiv (IsLocalRing.residue A a) = b
     rw [ha, A.residueEquiv.apply_symm_apply]
 
 /-- Conjugating an endomorphism by the `eqToHom` of an equality is the identity iff it is. -/
@@ -118,34 +118,34 @@ private theorem infinitesimalAutomorphisms_equiv_restrictionKernel_of_constructi
       {z₀ : D.projection.Fiber A₀} {zε : D.projection.Fiber Aε}
       (g : A₀ ⟶ Aε) (e : Aε ⟶ A₀)
       (hpair : IsCanonicalDualNumberPair g e)
-      (i : z₀.1 ⟶ zε.1) (hi : D.projection.IsHomLift g i),
-      let y := (D.objects zε.1).point
+      (i : z₀.val ⟶ zε.val) (hi : D.projection.IsHomLift g i),
+      let y := (D.objects zε.val).point
       let xε' : p.op.Fiber (Opposite.op (p.obj y)) := ⟨Opposite.op y, rfl⟩
       let x₀' : p.op.Fiber (Opposite.op (p.obj x₀)) := ⟨Opposite.op x₀, rfl⟩
-      let r := (D.objects zε.1).arrow
+      let r := (D.objects zε.val).arrow
       let restriction : Aut xε' →* Aut x₀' :=
         pushforwardAutomorphismHom
           (p := p.op) (x' := xε') (x := x₀') hpop
           (p.op.map r.op) r.op (Functor.IsHomLift.map (p := p.op) r.op)
       ∃! E : ↥(infinitesimalAutomorphisms hD g e hpair i hi) ≃*
           ↥(MonoidHom.ker restriction),
-        ∀ a, (E a).val.hom.val.unop =
-          (D.morphisms zε.1 zε.1 a.val.hom.val).arrow := by
+        ∀ a, (E a).val.asIso.hom.val.unop =
+          (D.morphisms zε.val zε.val a.val.asIso.hom.val).arrow := by
   classical
   intro hD A₀ Aε z₀ zε g e hpair i hi
   let : Category (D.carrier) := D.category
-  let y := (D.objects zε.1).point
+  let y := (D.objects zε.val).point
   let xε' : p.op.Fiber (Opposite.op (p.obj y)) := ⟨Opposite.op y, rfl⟩
   let x₀' : p.op.Fiber (Opposite.op (p.obj x₀)) := ⟨Opposite.op x₀, rfl⟩
-  let r := (D.objects zε.1).arrow
+  let r := (D.objects zε.val).arrow
   let q := p ⋙ Over.post B.inclusion
   have ⟨i₀, _, _, _, _⟩ := hpair
-  let z₀obj := D.objects z₀.1
+  let z₀obj := D.objects z₀.val
   let u₀ := eqToHom (congrArg Over.left hx₀).symm
   let v₀ := eqToHom (congrArg Over.left z₀obj.base)
   have hu₀ : IsIso u₀ := by dsimp [u₀]; infer_instance
   have hv₀ : IsIso v₀ := by dsimp [v₀]; infer_instance
-  have hA₀ : A₀ = z₀obj.algebra := z₀.2.symm.trans (D.object_projection z₀.1)
+  have hA₀ : A₀ = z₀obj.algebra := z₀.property.symm.trans (D.object_projection z₀.val)
   let i₀' : z₀obj.algebra ≃ₐ[Λ] k := hA₀ ▸ i₀
   let : IsIso (CommRingCat.ofHom (residueMap z₀obj.algebra)) :=
     (residueMapCommRingIso z₀obj.algebra i₀').isIso_hom
@@ -166,7 +166,7 @@ private theorem infinitesimalAutomorphisms_equiv_restrictionKernel_of_constructi
   have hz₀arrowOp : IsIso z₀obj.arrow.op := by
     let φ := z₀obj.arrow.op
     have hbaseop : IsIso (p.op.map φ) := by
-      show IsIso (p.map z₀obj.arrow).op
+      change IsIso (p.map z₀obj.arrow).op
       infer_instance
     have hstrong : p.op.IsStronglyCocartesian (p.op.map φ) φ :=
       isStronglyCocartesian_of_isCofiberedInGroupoids
@@ -184,26 +184,26 @@ private theorem infinitesimalAutomorphisms_equiv_restrictionKernel_of_constructi
     map_id := by intro a; dsimp; rw [D.reversed_identity]; rfl
     map_comp := by intro a b c f h; dsimp; rw [D.reversed_composition]; rfl
   }
-  have ringHom_eq_id (f : zε.1 ⟶ zε.1)
+  have ringHom_eq_id (f : zε.val ⟶ zε.val)
       (hf : D.projection.IsHomLift (𝟙 Aε) f) :
-      (D.morphisms zε.1 zε.1 f).ringHom = 𝟙 (D.objects zε.1).algebra := by
-    have hmap : D.projection.map f = 𝟙 (D.projection.obj zε.1) := by
-      have hf' : D.projection.IsHomLift (𝟙 (D.projection.obj zε.1)) f := by
-        rwa [zε.2]
+      (D.morphisms zε.val zε.val f).ringHom = 𝟙 (D.objects zε.val).algebra := by
+    have hmap : D.projection.map f = 𝟙 (D.projection.obj zε.val) := by
+      have hf' : D.projection.IsHomLift (𝟙 (D.projection.obj zε.val)) f := by
+        rwa [zε.property]
       exact (IsHomLift.eq_of_isHomLift D.projection (𝟙 _) f).symm
     have hproj := D.morphism_projection f
     rw [hmap] at hproj
     simpa using hproj.symm
   have hid : Spec.map (CommRingCat.ofHom
-      (𝟙 (D.objects zε.1).algebra :
-        (D.objects zε.1).algebra ⟶
-          (D.objects zε.1).algebra).hom.toRingHom) =
-      𝟙 (Spec (CommRingCat.of (D.objects zε.1).algebra)) := by
+      (𝟙 (D.objects zε.val).algebra :
+        (D.objects zε.val).algebra ⟶
+          (D.objects zε.val).algebra).hom.toRingHom) =
+      𝟙 (Spec (CommRingCat.of (D.objects zε.val).algebra)) := by
     simp [ArtinianLocalAlgCat.id_hom, ← CommRingCat.ofHom_id]
   have qmap_eq_id
       (m : DeformationMorphism iΛ q x₀ hx₀
-        (D.objects zε.1) (D.objects zε.1))
-      (hm : m.ringHom = 𝟙 (D.objects zε.1).algebra) :
+        (D.objects zε.val) (D.objects zε.val))
+      (hm : m.ringHom = 𝟙 (D.objects zε.val).algebra) :
       q.map m.arrow = 𝟙 (q.obj y) := by
     apply Over.OverMorphism.ext
     have hh := m.arrow_base
@@ -211,17 +211,17 @@ private theorem infinitesimalAutomorphisms_equiv_restrictionKernel_of_constructi
     exact (eqToHom_conj_eq_id_iff _ _).1 hh
   have pmap_eq_id
       (m : DeformationMorphism iΛ q x₀ hx₀
-        (D.objects zε.1) (D.objects zε.1))
-      (hm : m.ringHom = 𝟙 (D.objects zε.1).algebra) :
+        (D.objects zε.val) (D.objects zε.val))
+      (hm : m.ringHom = 𝟙 (D.objects zε.val).algebra) :
       p.map m.arrow = 𝟙 (p.obj y) := by
     have hq : q.map m.arrow = q.map (𝟙 y) := (qmap_eq_id m hm).trans (q.map_id y).symm
     exact (Over.post B.inclusion).map_injective (by simpa [q] using hq)
-  have opLift (f : zε.1 ⟶ zε.1)
+  have opLift (f : zε.val ⟶ zε.val)
       (hf : D.projection.IsHomLift (𝟙 Aε) f) :
       p.op.IsHomLift (a := Opposite.op y) (b := Opposite.op y)
         (𝟙 (Opposite.op (p.obj y)))
-        (Opposite.op (D.morphisms zε.1 zε.1 f).arrow) := by
-    let m := D.morphisms zε.1 zε.1 f
+        (Opposite.op (D.morphisms zε.val zε.val f).arrow) := by
+    let m := D.morphisms zε.val zε.val f
     have hm := ringHom_eq_id f hf
     have hpmap := pmap_eq_id m hm
     apply IsHomLift.of_fac (p := p.op) (a := Opposite.op y) (b := Opposite.op y)
@@ -230,25 +230,28 @@ private theorem infinitesimalAutomorphisms_equiv_restrictionKernel_of_constructi
       (congrArg Quiver.Hom.op hpmap).symm
   let I := Functor.Fiber.fiberInclusion (p := D.projection) (S := Aε)
   let totalAutMap : Aut zε →* Aut (Opposite.op y) :=
-    (Functor.mapAut zε.1 F).comp (Functor.mapAut zε I)
+    (Functor.mapAut zε.val F).comp (Functor.mapAut zε I)
   let toAut (a : Aut zε) : Aut xε' :=
     let b := totalAutMap a
-    { hom := ⟨b.hom, opLift (I.map a.hom) a.hom.2⟩
-      inv := ⟨b.inv, opLift (I.map a.inv) a.inv.2⟩
-      hom_inv_id := Functor.Fiber.hom_ext b.hom_inv_id
-      inv_hom_id := Functor.Fiber.hom_ext b.inv_hom_id }
+    Aut.of
+    { hom := ⟨b.asIso.hom, opLift (I.map a.asIso.hom) a.asIso.hom.property⟩
+      inv := ⟨b.asIso.inv, opLift (I.map a.asIso.inv) a.asIso.inv.property⟩
+      hom_inv_id := Functor.Fiber.hom_ext b.asIso.hom_inv_id
+      inv_hom_id := Functor.Fiber.hom_ext b.asIso.inv_hom_id }
   let toAutHom : Aut zε →* Aut xε' := {
     toFun := toAut
-    map_one' := Aut.ext (Functor.Fiber.hom_ext (congrArg Iso.hom totalAutMap.map_one))
-    map_mul' a b := Aut.ext (Functor.Fiber.hom_ext (congrArg Iso.hom (totalAutMap.map_mul a b)))
+    map_one' := Aut.ext (Iso.ext (Functor.Fiber.hom_ext
+      (congrArg (fun c => c.asIso.hom) totalAutMap.map_one)))
+    map_mul' a b := Aut.ext (Iso.ext (Functor.Fiber.hom_ext
+      (congrArg (fun c => c.asIso.hom) (totalAutMap.map_mul a b))))
   }
   have toAut_hom (a : Aut zε) :
-      (toAutHom a).hom.val.unop =
-        (D.morphisms zε.1 zε.1 a.hom.val).arrow := by
+      (toAutHom a).asIso.hom.val.unop =
+        (D.morphisms zε.val zε.val a.asIso.hom.val).arrow := by
     dsimp [toAutHom, toAut, totalAutMap, I, F, Functor.mapAut]
     rfl
   let rc := canonicalRetraction hD g e hpair.split i hi
-  let rcMorphism := D.morphisms zε.1 z₀.1 rc.1
+  let rcMorphism := D.morphisms zε.val z₀.val rc.val
   let t := rcMorphism.arrow
   have r_eq : z₀obj.arrow ≫ t = r := rcMorphism.triangle
   have fixed_arrow_iff (f : y ⟶ y) :
@@ -261,8 +264,8 @@ private theorem infinitesimalAutomorphisms_equiv_restrictionKernel_of_constructi
     · intro hf
       rw [← r_eq, Category.assoc, hf]
   have kernel_mem_iff (b : Aut xε') :
-      b ∈ MonoidHom.ker restriction ↔ r ≫ b.hom.val.unop = r := by
-    show (b ∈ relativeInfinitesimalAutomorphisms
+      b ∈ MonoidHom.ker restriction ↔ r ≫ b.asIso.hom.val.unop = r := by
+    change (b ∈ relativeInfinitesimalAutomorphisms
       (p := p.op) (x' := xε') (x := x₀') hpop
       (p.op.map r.op) r.op (Functor.IsHomLift.map (p := p.op) r.op)) ↔ _
     rw [mem_relativeInfinitesimalAutomorphisms_iff]
@@ -272,28 +275,28 @@ private theorem infinitesimalAutomorphisms_equiv_restrictionKernel_of_constructi
     · intro hf
       apply Quiver.Hom.unop_inj
       simpa [unop_comp] using hf
-  have ringHom_comp (f : zε.1 ⟶ zε.1) :
-      (D.morphisms zε.1 z₀.1 (f ≫ rc.1)).ringHom =
-        (D.morphisms zε.1 zε.1 f).ringHom ≫ rcMorphism.ringHom := by
-    rw [← D.morphism_projection (f ≫ rc.1), ← D.morphism_projection f,
-      ← D.morphism_projection rc.1]
+  have ringHom_comp (f : zε.val ⟶ zε.val) :
+      (D.morphisms zε.val z₀.val (f ≫ rc.val)).ringHom =
+        (D.morphisms zε.val zε.val f).ringHom ≫ rcMorphism.ringHom := by
+    rw [← D.morphism_projection (f ≫ rc.val), ← D.morphism_projection f,
+      ← D.morphism_projection rc.val]
     simp [Functor.map_comp, Category.assoc]
   have source_fix_iff (a : Aut zε) :
-      a.hom.val ≫ rc.1 = rc.1 ↔
-        t ≫ (D.morphisms zε.1 zε.1 a.hom.val).arrow = t := by
+      a.asIso.hom.val ≫ rc.val = rc.val ↔
+        t ≫ (D.morphisms zε.val zε.val a.asIso.hom.val).arrow = t := by
     constructor
     · intro hf
-      have hm := congrArg (D.morphisms zε.1 z₀.1) hf
+      have hm := congrArg (D.morphisms zε.val z₀.val) hf
       have ha := congrArg (fun m => m.arrow) hm
       rwa [D.reversed_composition] at ha
     · intro hf
-      apply (D.morphisms zε.1 z₀.1).injective
+      apply (D.morphisms zε.val z₀.val).injective
       apply DeformationMorphism.ext_of_components
-      · rw [ringHom_comp, ringHom_eq_id a.hom.val a.hom.2]
+      · rw [ringHom_comp, ringHom_eq_id a.asIso.hom.val a.asIso.hom.property]
         simp [rcMorphism]
       · calc
-          (D.morphisms zε.1 z₀.1 (a.hom.val ≫ rc.1)).arrow =
-              t ≫ (D.morphisms zε.1 zε.1 a.hom.val).arrow := by
+          (D.morphisms zε.val z₀.val (a.asIso.hom.val ≫ rc.val)).arrow =
+              t ≫ (D.morphisms zε.val zε.val a.asIso.hom.val).arrow := by
                 rw [D.reversed_composition]
           _ = t := hf
   have source_kernel_iff (a : Aut zε) :
@@ -305,36 +308,36 @@ private theorem infinitesimalAutomorphisms_equiv_restrictionKernel_of_constructi
   let sourceGroup := infinitesimalAutomorphisms hD g e hpair i hi
   let targetGroup := MonoidHom.ker restriction
   have kernelToAut (b : targetGroup) :
-      {a : Aut zε // (D.morphisms zε.1 zε.1 a.hom.val).arrow =
-        b.1.hom.val.unop} := by
-    let f : y ⟶ y := b.1.hom.val.unop
-    have hfix : r ≫ f = r := (kernel_mem_iff b.1).mp b.2
+      {a : Aut zε // (D.morphisms zε.val zε.val a.asIso.hom.val).arrow =
+        b.val.asIso.hom.val.unop} := by
+    let f : y ⟶ y := b.val.asIso.hom.val.unop
+    have hfix : r ≫ f = r := (kernel_mem_iff b.val).mp b.property
     have hmap : p.map f = 𝟙 (p.obj y) := by
-      let : p.op.IsHomLift (𝟙 (p.op.obj xε'.1)) b.1.hom.val := b.1.hom.2
+      let : p.op.IsHomLift (𝟙 (p.op.obj xε'.val)) b.val.asIso.hom.val := b.val.asIso.hom.property
       have hbase := IsHomLift.eq_of_isHomLift (p := p.op)
-        (a := xε'.1) (b := xε'.1) (𝟙 (p.op.obj xε'.1)) b.1.hom.val
+        (a := xε'.val) (b := xε'.val) (𝟙 (p.op.obj xε'.val)) b.val.asIso.hom.val
       have hunop := congrArg Quiver.Hom.unop hbase
       simpa [f, Functor.op_map] using hunop.symm
     have hq : q.map f = 𝟙 (q.obj y) := by
-      show (Over.post B.inclusion).map (p.map f) = _
+      change (Over.post B.inclusion).map (p.map f) = _
       rw [hmap]
       exact (Over.post B.inclusion).map_id _
     let m : DeformationMorphism iΛ q x₀ hx₀
-        (D.objects zε.1) (D.objects zε.1) := {
-      ringHom := 𝟙 (D.objects zε.1).algebra
+        (D.objects zε.val) (D.objects zε.val) := {
+      ringHom := 𝟙 (D.objects zε.val).algebra
       arrow := f
       triangle := hfix
       arrow_base := by
         rw [hid]
         exact (eqToHom_conj_eq_id_iff _ _).2 (congrArg Over.Hom.left hq) }
-    let fD : zε.1 ⟶ zε.1 := (D.morphisms zε.1 zε.1).symm m
-    have hmD : D.morphisms zε.1 zε.1 fD = m := Equiv.apply_symm_apply _ _
-    have hmapD : D.projection.map fD = 𝟙 (D.projection.obj zε.1) := by
+    let fD : zε.val ⟶ zε.val := (D.morphisms zε.val zε.val).symm m
+    have hmD : D.morphisms zε.val zε.val fD = m := Equiv.apply_symm_apply _ _
+    have hmapD : D.projection.map fD = 𝟙 (D.projection.obj zε.val) := by
       have hproj := D.morphism_projection fD
       rw [hmD] at hproj
       exact (eqToHom_conj_eq_id_iff _ _).1 hproj
     have hfLift : D.projection.IsHomLift (𝟙 Aε) fD := by
-      apply IsHomLift.of_fac (p := D.projection) (f := 𝟙 Aε) (φ := fD) zε.2 zε.2
+      apply IsHomLift.of_fac (p := D.projection) (f := 𝟙 Aε) (φ := fD) zε.property zε.property
       simp [hmapD]
     have hfIso : IsIso fD := isIso_of_isHomLift_id hD fD hfLift
     have hInvLift : D.projection.IsHomLift (𝟙 Aε) (inv fD) :=
@@ -344,45 +347,48 @@ private theorem infinitesimalAutomorphisms_equiv_restrictionKernel_of_constructi
       inv := ⟨inv fD, hInvLift⟩
       hom_inv_id := Functor.Fiber.hom_ext (IsIso.hom_inv_id fD)
       inv_hom_id := Functor.Fiber.hom_ext (IsIso.inv_hom_id fD) }
-    refine ⟨aIso, ?_⟩
+    refine ⟨.of aIso, ?_⟩
     simp [aIso, fD, m, f]
   let forward : sourceGroup →* targetGroup := {
-    toFun := fun a => ⟨toAutHom a.1, (source_kernel_iff a.1).mp a.2⟩
+    toFun := fun a => ⟨toAutHom a.val, (source_kernel_iff a.val).mp a.property⟩
     map_one' := Subtype.ext toAutHom.map_one
-    map_mul' a b := Subtype.ext (toAutHom.map_mul a.1 b.1) }
+    map_mul' a b := Subtype.ext (toAutHom.map_mul a.val b.val) }
   have forward_injective : Function.Injective forward := by
     intro a b hab
     have hArrow :
-        (D.morphisms zε.1 zε.1 a.1.hom.val).arrow =
-          (D.morphisms zε.1 zε.1 b.1.hom.val).arrow := by
-      have h := congrArg (fun x : targetGroup => x.1.hom.val.unop) hab
+        (D.morphisms zε.val zε.val a.val.asIso.hom.val).arrow =
+          (D.morphisms zε.val zε.val b.val.asIso.hom.val).arrow := by
+      have h := congrArg (fun x : targetGroup => x.val.asIso.hom.val.unop) hab
       simpa [forward, toAut_hom] using h
-    have hringA := ringHom_eq_id a.1.hom.val a.1.hom.2
-    have hringB := ringHom_eq_id b.1.hom.val b.1.hom.2
-    have hm : D.morphisms zε.1 zε.1 a.1.hom.val = D.morphisms zε.1 zε.1 b.1.hom.val :=
+    have hringA := ringHom_eq_id a.val.asIso.hom.val a.val.asIso.hom.property
+    have hringB := ringHom_eq_id b.val.asIso.hom.val b.val.asIso.hom.property
+    have hm : D.morphisms zε.val zε.val a.val.asIso.hom.val =
+        D.morphisms zε.val zε.val b.val.asIso.hom.val :=
       DeformationMorphism.ext_of_components _ _ _ _ (hringA.trans hringB.symm) hArrow
-    exact Subtype.ext (Aut.ext (Subtype.ext ((D.morphisms zε.1 zε.1).injective hm)))
+    exact Subtype.ext (Aut.ext (Iso.ext (Subtype.ext ((D.morphisms zε.val zε.val).injective hm))))
   have forward_surjective : Function.Surjective forward := by
     intro b
-    let a := (kernelToAut b).1
-    have hto : toAutHom a = b.1 := by
+    let a := (kernelToAut b).val
+    have hto : toAutHom a = b.val := by
       apply Aut.ext
+      apply Iso.ext
       apply Subtype.ext
       apply Quiver.Hom.unop_inj
-      exact (toAut_hom a).trans (kernelToAut b).2
-    have ha : a ∈ sourceGroup := (source_kernel_iff a).2 (by rw [hto]; exact b.2)
+      exact (toAut_hom a).trans (kernelToAut b).property
+    have ha : a ∈ sourceGroup := (source_kernel_iff a).2 (by rw [hto]; exact b.property)
     exact ⟨⟨a, ha⟩, Subtype.ext hto⟩
   let E : sourceGroup ≃* targetGroup := MulEquiv.ofBijective forward
     ⟨forward_injective, forward_surjective⟩
   refine ⟨E, ?_, ?_⟩
   · intro a
-    show (toAutHom a).hom.val.unop = _
+    change (toAutHom a).asIso.hom.val.unop = _
     exact toAut_hom a
   · intro E' hE'
     apply MulEquiv.ext
     intro a
     apply Subtype.ext
     apply Aut.ext
+    apply Iso.ext
     apply Functor.Fiber.hom_ext
     apply Quiver.Hom.unop_inj
     exact (hE' a).trans (toAut_hom a).symm
@@ -409,11 +415,11 @@ public theorem infinitesimalAutomorphisms_equiv_restrictionKernel
       {z₀ : D.projection.Fiber A₀} {zε : D.projection.Fiber Aε}
       (g : A₀ ⟶ Aε) (e : Aε ⟶ A₀)
       (hpair : IsCanonicalDualNumberPair g e)
-      (i : z₀.1 ⟶ zε.1) (hi : D.projection.IsHomLift g i),
-      let y := (D.objects zε.1).point
+      (i : z₀.val ⟶ zε.val) (hi : D.projection.IsHomLift g i),
+      let y := (D.objects zε.val).point
       let xε' : p.op.Fiber (Opposite.op (p.obj y)) := ⟨Opposite.op y, rfl⟩
       let x₀' : p.op.Fiber (Opposite.op (p.obj x₀)) := ⟨Opposite.op x₀, rfl⟩
-      let r := (D.objects zε.1).arrow
+      let r := (D.objects zε.val).arrow
       let restriction : Aut xε' →* Aut x₀' :=
         pushforwardAutomorphismHom
           (p := p.op) (x' := xε') (x := x₀')
@@ -422,8 +428,8 @@ public theorem infinitesimalAutomorphisms_equiv_restrictionKernel
       ∃! E : ↥(infinitesimalAutomorphisms
           (predeformationCategory_isPredeformationCategory B contains iΛ p x₀ hx₀
             fibered).cofibered g e hpair i hi) ≃* ↥(MonoidHom.ker restriction),
-        ∀ a, (E a).val.hom.val.unop =
-          (D.morphisms zε.1 zε.1 a.val.hom.val).arrow := by
+        ∀ a, (E a).val.asIso.hom.val.unop =
+          (D.morphisms zε.val zε.val a.val.asIso.hom.val).arrow := by
   intro D
   let : Category.{max u w} D.carrier := D.category
   have hD : IsCofiberedInGroupoids D.projection :=

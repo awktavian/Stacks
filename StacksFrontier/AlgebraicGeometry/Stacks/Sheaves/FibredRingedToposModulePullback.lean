@@ -42,12 +42,20 @@ variable [(associatedRingedTopos B S hS p hp τ).J.HasSheafCompose (forget AddCo
   [HasWeakSheafify (associatedRingedTopos B S hS p hp τ).J AddCommGrpCat.{u}]
   [(associatedRingedTopos B S hS p hp τ).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
 
+omit [(associatedRingedTopos B S hS p hp τ).J.HasSheafCompose (forget AddCommGrpCat.{u})]
+    [(associatedRingedTopos B S hS q hq τ).J.HasSheafCompose (forget AddCommGrpCat.{u})]
+    [HasWeakSheafify (associatedRingedTopos B S hS p hp τ).J AddCommGrpCat.{u}]
+    [(associatedRingedTopos B S hS p hp τ).J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- The ring map `F⁻¹ 𝒪_𝒴 ⟶ 𝒪_𝒳` of the morphism of ringed topoi of a 1-morphism is an
 isomorphism. -/
-instance isIso_toModulesHom_fSharpInverseImage_ringedToposMorphism :
+theorem isIso_toModulesHom_fSharpInverseImage_ringedToposMorphism :
     IsIso (ringedToposMorphism B S hS p q hp hq F hF τ).toModulesHom.fSharpInverseImage :=
   have := ringedToposMorphism_isIso_fSharpInverseImage B S hS p q hp hq F hF τ
-  RingedToposHom.isIso_toModulesHom_fSharpInverseImage _
+  RingedToposHom.isIso_toModulesHom_fSharpInverseImage
+    (ringedToposMorphism B S hS p q hp hq F hF τ)
+
+attribute [local instance]
+  AlgebraicGeometry.FibredSite.isIso_toModulesHom_fSharpInverseImage_ringedToposMorphism
 
 /-- **Pullback of sheaves of modules along the morphism of ringed topoi of a 1-morphism is the
 inverse image of Stacks 06WE**: restriction along the 1-morphism, read over the structure sheaf of

@@ -86,13 +86,14 @@ pairwise. -/
 theorem locallyDirected_relativeProjChart (W W' : s.base.affineOpens) :
     (relativeProjChart s W).opensRange ⊓ (relativeProjChart s W').opensRange
       ≤ ⨆ m : {m : s.base.affineOpens // m ≤ W ∧ m ≤ W'},
-          (relativeProjChart s m.1).opensRange := by
+          (relativeProjChart s m.val).opensRange := by
   rw [opensRange_relativeProjChart, opensRange_relativeProjChart]
   intro x hx
   obtain ⟨-, ⟨V, hVaff, rfl⟩, hxV, hVle⟩ :=
     s.base.isBasis_affineOpens.exists_subset_of_mem_open
-      (show relativeProjToBase s x ∈ ((W.1 ⊓ W'.1 : s.base.Opens) : Set s.base) from ⟨hx.1, hx.2⟩)
-      (W.1 ⊓ W'.1).isOpen
+      (show relativeProjToBase s x ∈ ((W.val ⊓ W'.val : s.base.Opens) : Set s.base) from
+        ⟨hx.1, hx.2⟩)
+      (W.val ⊓ W'.val).isOpen
   refine TopologicalSpace.Opens.mem_iSup.mpr
     ⟨⟨⟨V, hVaff⟩, fun y hy => (hVle hy).1, fun y hy => (hVle hy).2⟩, ?_⟩
   rw [opensRange_relativeProjChart]

@@ -326,14 +326,14 @@ public theorem smallEtale_sieve_ofArrows_nonempty_mem {X : SmallEtale B S hS} (R
     Sieve.ofArrows
         (fun i : (Σ W : SmallEtale B S hS,
           {f : W ⟶ X // R f ∧ Nonempty ((SmallEtale.toScheme B S hS).obj W)}) => i.1)
-        (fun i => i.2.1) ∈ SmallEtale.topology B S hS X := by
+        (fun i => i.2.val) ∈ SmallEtale.topology B S hS X := by
   refine (SmallEtale.topology B S hS).transitive hR _ (fun W f hf => ?_)
   by_cases hW : Nonempty ((SmallEtale.toScheme B S hS).obj W)
   · refine (SmallEtale.topology B S hS).superset_covering (fun Z k _ => ?_)
       ((SmallEtale.topology B S hS).top_mem W)
     exact (Sieve.ofArrows _ _).downward_closed
       (Sieve.ofArrows_mk _ (fun i : (Σ W : SmallEtale B S hS,
-        {f : W ⟶ X // R f ∧ Nonempty ((SmallEtale.toScheme B S hS).obj W)}) => i.2.1)
+        {f : W ⟶ X // R f ∧ Nonempty ((SmallEtale.toScheme B S hS).obj W)}) => i.2.val)
         ⟨W, f, hf, hW⟩) k
   · exact (SmallEtale.topology B S hS).superset_covering bot_le
       (smallEtaleTopology_bot_mem B S hS (not_nonempty_iff.mp hW))
@@ -440,7 +440,7 @@ public theorem exists_cover_smallEtaleSheafPullback_map_eq {S : B.Scheme} {E E' 
   let I := Σ W : SmallEtale B S.obj S.property, {f : W ⟶ SmallEtale.final B S.obj S.property //
     R f ∧ Nonempty ((SmallEtale.toScheme B S.obj S.property).obj W)}
   have hcov := smallEtale_sieve_ofArrows_nonempty_mem B S.obj S.property R hR
-  have harr : (fun k : I => k.2.1) =
+  have harr : (fun k : I => k.2.val) =
       fun k : I => (SmallEtale.finalIsTerminal B S.obj S.property).from k.1 :=
     funext fun k => (SmallEtale.finalIsTerminal B S.obj S.property).hom_ext _ _
   have hg : ∀ k : I, ∃ g : E ⟶ E',
@@ -450,9 +450,9 @@ public theorem exists_cover_smallEtaleSheafPullback_map_eq {S : B.Scheme} {E E' 
           ((Functor.const _).obj E')).app (op k.1) := by
     intro k
     obtain ⟨g, hg⟩ := hfac _ _
-      (injective_toSheafify_app_const_of_nonempty B S.obj S.property E' k.2.2.2)
+      (injective_toSheafify_app_const_of_nonempty B S.obj S.property E' k.2.property.2)
       (fun j => by
-        obtain ⟨m, hm⟩ := hRx k.1 k.2.1 k.2.2.1 j
+        obtain ⟨m, hm⟩ := hRx k.1 k.2.val k.2.property.1 j
         exact ⟨m, hm.trans (CategoryTheory.comp_apply _ _ _).symm⟩)
     exact ⟨g, hg.symm⟩
   choose g hg using hg
@@ -466,6 +466,10 @@ end LocallyConstant
 section LocallyConstantInstances
 
 variable (B : BigEtaleSite.{u})
+
+/- `Stacks.ConstantSheaf.hasSheafify_moduleCat` at `ModuleCat.{max u v x}` leaves the universe
+constraint `u + 1 = max (u + 1) u ?x` unsolved; the `UnivLE` form is tried first. -/
+attribute [local instance high] Stacks.ConstantSheaf.hasSheafify_moduleCat_of_univLE
 
 /-- Direct image of sheaves of sets along small étale base change is a right adjoint. Stated for
 an arbitrary morphism so that it can serve as a local instance: typeclass inference does not
@@ -593,6 +597,10 @@ end LocallyConstantInstances
 section Faithful
 
 variable (B : BigEtaleSite.{u}) (S : B.Scheme)
+
+/- `Stacks.ConstantSheaf.hasSheafify_moduleCat` at `ModuleCat.{max u v x}` leaves the universe
+constraint `u + 1 = max (u + 1) u ?x` unsolved; the `UnivLE` form is tried first. -/
+attribute [local instance high] Stacks.ConstantSheaf.hasSheafify_moduleCat_of_univLE
 
 /-- **Faithfulness of constant sheaves of sets on a nonempty scheme.** -/
 public theorem smallEtale_constantSheaf_map_injective_type (hne : Nonempty S.obj)

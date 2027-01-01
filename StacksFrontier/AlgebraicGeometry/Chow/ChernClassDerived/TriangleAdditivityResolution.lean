@@ -132,7 +132,8 @@ theorem isLocallyBoundedFiniteLocallyFree_of_boundedFiniteLocallyFreeComplex {Y 
     IsLocallyBoundedFiniteLocallyFree P := by
   obtain ⟨⟨⟨a, ha⟩, ⟨b, hb⟩⟩, hflf⟩ := hP
   exact isLocallyBoundedFiniteLocallyFree_of_bounded P ⟨a, b, ha, hb⟩
-    fun n => ⟨(hflf n).exists_isFiniteLocallyFreeData⟩
+    fun n => AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.mk.{u, u, u}
+      (hflf n).exists_isFiniteLocallyFreeData
 
 /-- **The conclusion of [Stacks, Tag 0F9F] from an envelope onto a scheme with the resolution
 property.** Let `T` be a distinguished triangle of `D(𝒪_X)` whose first two objects are

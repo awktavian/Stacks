@@ -126,11 +126,11 @@ theorem isRegular_of_smooth_over_regular {R : Type u} [CommRing R] [IsRegularRin
   refine ⟨U, hxU, ?_⟩
   let : IsRegularRing Γ(Spec (.of R), ⊤) :=
     IsRegularRing.of_ringEquiv (Scheme.ΓSpecIso (.of R)).symm.commRingCatIsoToRingEquiv
-  let φ := (f.appLE ⊤ U.1 (le_top : U.1 ≤ f ⁻¹ᵁ ⊤)).hom
-  let : Algebra Γ(Spec (.of R), ⊤) Γ(X, U.1) := φ.toAlgebra
-  let : Algebra.Smooth Γ(Spec (.of R), ⊤) Γ(X, U.1) :=
-    (f.smooth_appLE (isAffineOpen_top _) U.2 le_top).toAlgebra
-  exact Algebra.isRegularRing_of_smooth Γ(Spec (.of R), ⊤) Γ(X, U.1)
+  let φ := (f.appLE ⊤ U.val (le_top : U.val ≤ f ⁻¹ᵁ ⊤)).hom
+  let : Algebra Γ(Spec (.of R), ⊤) Γ(X, U.val) := φ.toAlgebra
+  let : Algebra.Smooth Γ(Spec (.of R), ⊤) Γ(X, U.val) :=
+    (f.smooth_appLE (isAffineOpen_top _) U.property le_top).toAlgebra
+  exact Algebra.isRegularRing_of_smooth Γ(Spec (.of R), ⊤) Γ(X, U.val)
 
 /-- **Stacks Project, Tag 0B9D.** A scheme smooth of relative dimension `n` over a field has
 topological Krull dimension `n` at every point: the structure morphism has a single fibre,
@@ -224,7 +224,7 @@ theorem isIntegral_of_connectedSpace_of_isNormal {Y : Scheme.{u}} [IsLocallyNoet
   have huniv (i : ι) (x : Z i) : (h ⁻¹' Set.range (Sigma.mk i) : Set Y) = Set.univ :=
     (isClopen_iff.mp ⟨isClopen_range_sigmaMk.1.preimage h.continuous,
       isClopen_range_sigmaMk.2.preimage h.continuous⟩).resolve_left
-      (Set.nonempty_iff_ne_empty.mp ⟨h.symm ⟨i, x⟩, by simp⟩)
+      (Set.ne_empty_iff_nonempty.mpr ⟨h.symm ⟨i, x⟩, by simp⟩)
   obtain ⟨y⟩ := (inferInstance : Nonempty Y)
   have hfst (i : ι) (x : Z i) : (h y).1 = i := by
     obtain ⟨a, ha⟩ : h y ∈ Set.range (Sigma.mk i) := by
@@ -384,7 +384,7 @@ private theorem mem_supportOfFamily_iff_of_isIntegral_over_dvr {R : Type u} [Com
     by_contra hne
     exact absurd ((@mem_cyclesOfDimension_iff_forall_point (fieldChowSituation _) _
       (q.fiberToSpecResidueField (genericPoint (Spec (.of R)))) hlft (r : ℤ) _).mp
-      (γ (genericPoint (Spec (.of R)))).2 x hne ▸ hlt x hx) (lt_irrefl _)
+      (γ (genericPoint (Spec (.of R)))).property x hne ▸ hlt x hx) (lt_irrefl _)
   -- every point of the generic fibre is in the support exactly when `n ≠ 0`
   have hA : a ∈ supportOfFamily q γ ↔ n ≠ 0 := by
     obtain ⟨za, hza⟩ := (q.range_fiberι (genericPoint (Spec (.of R)))).symm.subset ha

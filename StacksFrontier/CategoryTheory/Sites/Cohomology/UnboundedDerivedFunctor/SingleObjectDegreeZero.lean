@@ -103,7 +103,6 @@ theorem toRightDerivedZero'_extendCyclesIso_inv_cyclesMap (M : A) :
       F.map ((injectiveResolution M).ι.f 0) ≫
         F.map (((injectiveResolution M).cochainComplexXIso 0 0 rfl).inv) := by
     rw [← F.map_comp, ← F.map_comp, InjectiveResolution.ι'_f_zero, Iso.inv_hom_id_assoc]
-    rfl
   exact (cancel_mono (HomologicalComplex.iCycles _ 0)).1 (cycles_chase _ _ _ _ _ _ _ _ _ _ _ _ _
     _ _ h₁ h₂ h₃ ((congrArg (_ ≫ ·) h₄).trans (Iso.inv_hom_id_assoc _ _)) k₁
     (HomologicalComplex.liftCycles_i _ _ _ _ (singleZeroClass_d F M)) k₃)

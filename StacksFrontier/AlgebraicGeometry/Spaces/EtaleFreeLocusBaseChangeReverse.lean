@@ -76,12 +76,12 @@ algebraic spaces through them along which the inverse image of F is finite free 
 03DE(2)"]
 theorem mem_etaleFiniteFreeLocus_of_isFiniteFreeNearGeometricPoint_modulePullback
     {X Y X' Y' : AlgebraicSpaces B S hS} {g' : X' ⟶ X} {f' : X' ⟶ Y'} {f : X ⟶ Y} {g : Y' ⟶ Y}
-    (hpb : IsPullback g' f' f g) (F : Modules.{u, u} B S hS X.1 X.2)
+    (hpb : IsPullback g' f' f g) (F : Modules.{u, u} B S hS X.obj X.property)
     [F.IsQuasicoherentOnSite] (hf : IsLocallyOfFinitePresentation B S hS f.hom)
-    (hfp : IsFinitePresentationOnCharts B S hS X.2 F)
-    (hF : IsFlatOver B S hS X.2 f.hom F) (xbar' : GeometricPoint B S hS X'.1)
+    (hfp : IsFinitePresentationOnCharts B S hS X.property F)
+    (hF : IsFlatOver B S hS X.property f.hom F) (xbar' : GeometricPoint B S hS X'.obj)
     (h : IsFiniteFreeNearGeometricPoint B S hS xbar' ((modulePullback B S hS g').obj F)) :
-    pointsMap B S hS X'.1 g'.hom xbar'.image ∈ etaleFiniteFreeLocus B S hS F := by
+    pointsMap B S hS X'.obj g'.hom xbar'.image ∈ etaleFiniteFreeLocus B S hS F := by
   have : ((modulePullback B S hS g').obj F).IsQuasicoherentOnSite :=
     isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS g' F inferInstance
   have h1 : Module.Flat (geometricFibreLocalRing B S hS f' xbar')

@@ -105,7 +105,7 @@ finite locally free.** The invertible target is finite locally free of rank one,
 theorem isFiniteLocallyFree_kernel_of_epi_isInvertible {P : Scheme.{u}} {M L : P.Modules}
     (q : M ⟶ L) (hq : Epi q)
     (hM : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u} M)
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible P.presheaf P.ringCatSheaf.2 L) :
+    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible P.presheaf P.ringCatSheaf.property L) :
     AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u} (kernel q) :=
   have hL1 : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} L 1 :=
     isFiniteLocallyFreeOfRank_one_of_isInvertible L hL

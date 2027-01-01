@@ -54,13 +54,13 @@ namespace Stacks.Chow
 @[stacks 0H5R "effectivity of a relative r-cycle"]
 def IsEffectiveRelativeCycle {X S : Scheme.{u}} (f : X ⟶ S) [LocallyOfFiniteType f]
     [IsLocallyNoetherian S] (r : ℕ) (α : ↥(relativeCycles f r)) : Prop :=
-  ∀ s : S, IsEffectiveCycle (α.1 s : AlgebraicCycle (f.fiber s) ℤ)
+  ∀ s : S, IsEffectiveCycle (α.val s : AlgebraicCycle (f.fiber s) ℤ)
 
 /-- Effectivity of a relative `r`-cycle is effectivity of the underlying family of `r`-cycles on
 the fibres of `X/S`. -/
 theorem isEffectiveRelativeCycle_iff_isEffectiveFamily {X S : Scheme.{u}} (f : X ⟶ S)
     [LocallyOfFiniteType f] [IsLocallyNoetherian S] (r : ℕ) (α : ↥(relativeCycles f r)) :
-    IsEffectiveRelativeCycle f r α ↔ IsEffectiveFamily f r α.1 :=
+    IsEffectiveRelativeCycle f r α ↔ IsEffectiveFamily f r α.val :=
   Iff.rfl
 
 /-- The zero relative `r`-cycle is effective. -/
@@ -90,7 +90,7 @@ fibres. -/
 @[simp]
 theorem mem_effectiveRelativeCycles {X S : Scheme.{u}} (f : X ⟶ S) [LocallyOfFiniteType f]
     [IsLocallyNoetherian S] (r : ℕ) (α : ↥(relativeCycles f r)) :
-    α ∈ effectiveRelativeCycles f r ↔ IsEffectiveFamily f r α.1 :=
+    α ∈ effectiveRelativeCycles f r ↔ IsEffectiveFamily f r α.val :=
   Iff.rfl
 
 /-- The monoid `z^eff(X/S, r)` of effective relative `r`-cycles is the part of the group

@@ -117,38 +117,39 @@ theorem isRationallyEquivalentToZeroWithinCanonical_zsmul_flatChernDefect
   refine isRationallyEquivalentToZeroWithinCanonical_zsmul_flatChernDefect_of_finsum D sX hX sY hY
     f hbase r hflat hr W L hL k hW
     (J := topDimensionalComponents D ((W.subspace.preimage f).ι ≫ sX) (k + 1 + r))
-    (fun j => j.1) Subtype.val_injective
-    (fun j => spaceMultiplicity D (W.subspace.preimage f).toFunctor hP.1 j.1)
+    (fun j => j.val) Subtype.val_injective
+    (fun j => spaceMultiplicity D (W.subspace.preimage f).toFunctor hP.1 j.val)
     (fun j => ?_) (fun T hT => ?_)
     (locallyFinite_topDimensionalComponents D ((W.subspace.preimage f).ι ≫ sX) hP _)
-    (fun j => by rw [j.2.2]; ring)
-    (fun j => componentMorphism D (W.subspace.ι ≫ sY) hW' (W.subspace.fromPreimage f) j.1)
+    (fun j => by rw [j.property.2]; ring)
+    (fun j => componentMorphism D (W.subspace.ι ≫ sY) hW' (W.subspace.fromPreimage f) j.val)
     (fun j => by
-      change (j.1.subspace.ι ≫ W.subspace.fromPreimage f) ≫ W.subspace.ι = _
+      change (j.val.subspace.ι ≫ W.subspace.fromPreimage f) ≫ W.subspace.ι = _
       rw [Category.assoc, Subfunctor.fromPreimage_ι])
     (fun j => componentSection D ((W.subspace.preimage f).ι ≫ sX) hP (W.subspace.ι ≫ sY) hW'
       (W.subspace.fromPreimage f) hfl.1 W.isIntegralSpace
       (integralClosedSubspaceRestrict D sY hY L W)
-      (componentMeromorphicSection sY hY (subspaceDivisorSetupOfIsGood D sY hY) L hL W) j.1 j.2.1)
+      (componentMeromorphicSection sY hY (subspaceDivisorSetupOfIsGood D sY hY) L hL W) j.val
+          j.property.1)
     (fun j => (isRegularMeromorphicSection_iff_ne_zero D.site D.base D.base_mem
-      j.1.isClosedSubspace.1 j.1.isIntegralSpace
+      j.val.isClosedSubspace.1 j.val.isIntegralSpace
       (hasEtaleLocalProperty_isLocallyNoetherian_of_isGood D _
-        (isGood_integralClosedSubspace D ((W.subspace.preimage f).ι ≫ sX) hP j.1))
+        (isGood_integralClosedSubspace D ((W.subspace.preimage f).ι ≫ sX) hP j.val))
       _ (modulePullbackInvertible
-        (componentMorphism D (W.subspace.ι ≫ sY) hW' (W.subspace.fromPreimage f) j.1)
+        (componentMorphism D (W.subspace.ι ≫ sY) hW' (W.subspace.fromPreimage f) j.val)
         (integralClosedSubspaceRestrict D sY hY L W) hLW) _).mpr
       (componentSection_ne_zero D ((W.subspace.preimage f).ι ≫ sX) hP (W.subspace.ι ≫ sY) hW'
         (W.subspace.fromPreimage f) hfl.1 W.isIntegralSpace
         (integralClosedSubspaceRestrict D sY hY L W) hLW.toAlgebraicGeometry
-        (componentMeromorphicSection sY hY (subspaceDivisorSetupOfIsGood D sY hY) L hL W) hs j.1
-        j.2.1))
+        (componentMeromorphicSection sY hY (subspaceDivisorSetupOfIsGood D sY hY) L hL W) hs j.val
+        j.property.1))
     (fun Z => ?_) a
   · -- the multiplicities
-    have hV : deltaDimension D sX (preimageComponentImage sX hX sY hY f W j.1) =
+    have hV : deltaDimension D sX (preimageComponentImage sX hX sY hY f W j.val) =
         deltaDimension D sY W + (r : ℤ) := by
-      rw [deltaDimension_preimageComponentImage D sX hX sY hY f W j.1, j.2.2, hW]
+      rw [deltaDimension_preimageComponentImage D sX hX sY hY f W j.val, j.property.2, hW]
     exact flatPullbackMult_preimageComponentImage_eq_geometricLength D sX hX sY hY f hbase r
-      hflat hr W j.1 hV
+      hflat hr W j.val hV
   · -- every subspace occurring in `f^*[W]` is the image of a top-dimensional component
     by_cases hex : ∃ V, preimageComponentImage sX hX sY hY f W V = T
     · obtain ⟨V, rfl⟩ := hex
@@ -160,7 +161,7 @@ theorem isRationallyEquivalentToZeroWithinCanonical_zsmul_flatChernDefect
     · exact absurd (flatPullbackMult_eq_zero_of_forall_ne_preimageComponentImage D sX hX sY hY f
         hbase r hflat hr W T fun V hV => hex ⟨V, hV⟩) hT
   · -- the expansion of Stacks 0EQQ for `h`
-    have h1 := congrArg (fun c => c.1 Z)
+    have h1 := congrArg (fun c => c.val Z)
       (flatPullbackMap_sectionWeilDivisor_eq_componentDivisorSum D
         ((W.subspace.preimage f).ι ≫ sX) hP (W.subspace.ι ≫ sY) hW'
         (W.subspace.fromPreimage f) (fromPreimage_comp_ι_comp D sX sY f hbase W) r hfl.1 hfl.2

@@ -77,7 +77,7 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (C : BigFppfSite.{u}) (S : Scheme.{u}) (hS : C.Contains S)
-  {X' : AlgebraicSpaces C S hS} (Z : Subfunctor X'.1)
+  {X' : AlgebraicSpaces C S hS} (Z : Subfunctor X'.obj)
 
 /-! ### The comparison of presheaves -/
 
@@ -87,32 +87,32 @@ Both are pullbacks of the cospan formed by the inclusion of `Z` and the chart mo
 so this is `AlgebraicGeometry.Space.preimageIso` at the representable inclusion of the
 thickening. -/
 def preimageChartPresheafIso (hG : IsThickening C S hS X' Z)
-    (U' : SmallEtale C S hS X'.1) :
+    (U' : SmallEtale C S hS X'.obj) :
     (Z.preimage (chartToSpace C S hS X' U').hom).toFunctor ≅
       (chartSpace C S hS (IsThickening.space C S hS hG)
-        ((thickeningChartBaseChange C S hS hG).obj U')).1 :=
+        ((thickeningChartBaseChange C S hS hG).obj U')).obj :=
   (preimageIso C S hS Z (isClosedImmersion_inclusion_of_isThickening C S hS hG).rep
-    U'.1.hom).symm
+    U'.obj.hom).symm
 
 /-- The comparison of `AlgebraicGeometry.Space.preimageChartPresheafIso` is compatible with the
 inclusions into the chart space of `U'`: the base-changed chart sits inside `U'` by the cartesian
 projection, and the restricted thickening by the inclusion of a preimage. -/
 theorem preimageChartPresheafIso_inv_ι (hG : IsThickening C S hS X' Z)
-    (U' : SmallEtale C S hS X'.1) :
+    (U' : SmallEtale C S hS X'.obj) :
     (preimageChartPresheafIso C S hS Z hG U').inv ≫
         (Z.preimage (chartToSpace C S hS X' U').hom).ι =
-      yoneda.map ((isClosedImmersion_inclusion_of_isThickening C S hS hG).rep.snd U'.1.hom) :=
+      yoneda.map ((isClosedImmersion_inclusion_of_isThickening C S hS hG).rep.snd U'.obj.hom) :=
   preimageIso_hom_ι C S hS Z (isClosedImmersion_inclusion_of_isThickening C S hS hG).rep
-    U'.1.hom
+    U'.obj.hom
 
 /-- The comparison of `AlgebraicGeometry.Space.preimageChartPresheafIso` is compatible with the
 projections to `Z`: the base-changed chart lies over `Z` by its structure morphism, and the
 restricted thickening by the canonical morphism out of a preimage.  Both are the second
 projection of the same cartesian square. -/
 theorem preimageChartPresheafIso_hom_fst (hG : IsThickening C S hS X' Z)
-    (U' : SmallEtale C S hS X'.1) :
+    (U' : SmallEtale C S hS X'.obj) :
     (preimageChartPresheafIso C S hS Z hG U').hom ≫
-        (isClosedImmersion_inclusion_of_isThickening C S hS hG).rep.fst U'.1.hom =
+        (isClosedImmersion_inclusion_of_isThickening C S hS hG).rep.fst U'.obj.hom =
       Z.fromPreimage (chartToSpace C S hS X' U').hom :=
   IsPullback.isoIsPullback_inv_snd _ _ _ _
 
@@ -124,7 +124,7 @@ algebraic spaces over `S`, for a bare chart `U'`.
 The isomorphism of presheaves is `AlgebraicGeometry.Space.preimageChartPresheafIso`; the
 category of algebraic spaces being a full subcategory of presheaves, that is already an
 isomorphism of algebraic spaces. -/
-def preimageChartIso (hG : IsThickening C S hS X' Z) (U' : SmallEtale C S hS X'.1) :
+def preimageChartIso (hG : IsThickening C S hS X' Z) (U' : SmallEtale C S hS X'.obj) :
     IsThickening.space C S hS
         (isThickening_preimage C S hS Z (chartToSpace C S hS X' U') hG) ≅
       chartSpace C S hS (IsThickening.space C S hS hG)
@@ -135,7 +135,7 @@ def preimageChartIso (hG : IsThickening C S hS X' Z) (U' : SmallEtale C S hS X'.
 base-changed chart is the canonical morphism from the restricted thickening to `Z`, both being
 the second projection of the same cartesian square. -/
 theorem preimageChartIso_hom_chartToSpace (hG : IsThickening C S hS X' Z)
-    (U' : SmallEtale C S hS X'.1) :
+    (U' : SmallEtale C S hS X'.obj) :
     ((preimageChartIso C S hS Z hG U').hom ≫
         chartToSpace C S hS (IsThickening.space C S hS hG)
           ((thickeningChartBaseChange C S hS hG).obj U')).hom =
@@ -146,11 +146,11 @@ theorem preimageChartIso_hom_chartToSpace (hG : IsThickening C S hS X' Z)
 inclusion of the restricted thickening is the cartesian projection of the base-changed chart,
 read through the comparison. -/
 theorem preimageChartIso_inv_inclusion (hG : IsThickening C S hS X' Z)
-    (U' : SmallEtale C S hS X'.1) :
+    (U' : SmallEtale C S hS X'.obj) :
     ((preimageChartIso C S hS Z hG U').inv ≫
         IsThickening.inclusion C S hS
           (isThickening_preimage C S hS Z (chartToSpace C S hS X' U') hG)).hom =
-      yoneda.map ((isClosedImmersion_inclusion_of_isThickening C S hS hG).rep.snd U'.1.hom) :=
+      yoneda.map ((isClosedImmersion_inclusion_of_isThickening C S hS hG).rep.snd U'.obj.hom) :=
   preimageChartPresheafIso_inv_ι C S hS Z hG U'
 
 /-! ### The comparison over the space of the thickening -/
@@ -159,7 +159,7 @@ theorem preimageChartIso_inv_inclusion (hG : IsThickening C S hS X' Z)
 `Z`.**  This is the form that a transport of a sheaf on the small étale site of `Z` consumes: the
 restricted thickening of the chart space and the base-changed chart are the same object over `Z`,
 not merely isomorphic algebraic spaces. -/
-def preimageChartOverIso (hG : IsThickening C S hS X' Z) (U' : SmallEtale C S hS X'.1) :
+def preimageChartOverIso (hG : IsThickening C S hS X' Z) (U' : SmallEtale C S hS X'.obj) :
     Over.mk (ObjectProperty.homMk (Z.fromPreimage (chartToSpace C S hS X' U').hom) :
         IsThickening.space C S hS
           (isThickening_preimage C S hS Z (chartToSpace C S hS X' U') hG) ⟶

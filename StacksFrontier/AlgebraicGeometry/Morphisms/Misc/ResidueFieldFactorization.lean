@@ -52,7 +52,7 @@ antichain has finite image on spectra, when the source is Noetherian. -/
 private lemma finite_range_comap_of_specializes_antichain
     {R S : Type*} [CommRing R] [CommRing S] [IsNoetherianRing R]
     (φ : R →+* S) (E : Set (PrimeSpectrum R))
-    (hE : ∀ x x' : E, x.1 ⤳ x'.1 → x.1 = x'.1)
+    (hE : ∀ x x' : E, x.val ⤳ x'.val → x.val = x'.val)
     (hf : ∀ q : PrimeSpectrum S, PrimeSpectrum.comap φ q ∈ E) :
     (Set.range (PrimeSpectrum.comap φ)).Finite := by
   let A := φ.range
@@ -63,7 +63,7 @@ private lemma finite_range_comap_of_specializes_antichain
   have : Finite {p // p ∈ minimalPrimes A} :=
     Set.finite_coe_iff.mp (minimalPrimes.finite_of_isNoetherianRing A)
   let g : {p // p ∈ minimalPrimes A} → PrimeSpectrum R := fun p ↦
-    PrimeSpectrum.comap f₁ ⟨p.1, p.2.isPrime⟩
+    PrimeSpectrum.comap f₁ ⟨p.val, p.property.isPrime⟩
   refine (Set.finite_range g).subset ?_
   rintro _ ⟨q, rfl⟩
   let q' := PrimeSpectrum.comap f₂ q
@@ -89,16 +89,16 @@ target has finite image. -/
 private lemma finite_range_of_affine_morphism
     {S T : Scheme.{u}} [IsAffine S] [IsAffine T]
     [IsNoetherianRing Γ(T, ⊤)] (f : S ⟶ T) (E : Set T)
-    (hE : ∀ x x' : E, x.1 ⤳ x'.1 → x.1 = x'.1)
+    (hE : ∀ x x' : E, x.val ⤳ x'.val → x.val = x'.val)
     (hf : ∀ y : S, f y ∈ E) : (Set.range f.base).Finite := by
   let eS : S ≃ₜ PrimeSpectrum Γ(S, ⊤) := S.isoSpec.hom.homeomorph
   let eT : T ≃ₜ PrimeSpectrum Γ(T, ⊤) := T.isoSpec.hom.homeomorph
   let φ : Γ(T, ⊤) →+* Γ(S, ⊤) := f.appTop.hom
   let E' : Set (PrimeSpectrum Γ(T, ⊤)) := eT.symm ⁻¹' E
-  have hE' : ∀ x x' : E', x.1 ⤳ x'.1 → x.1 = x'.1 := by
+  have hE' : ∀ x x' : E', x.val ⤳ x'.val → x.val = x'.val := by
     intro x x' h
     simpa using congrArg eT
-      (hE ⟨eT.symm x.1, x.2⟩ ⟨eT.symm x'.1, x'.2⟩ (h.map eT.symm.continuous))
+      (hE ⟨eT.symm x.val, x.property⟩ ⟨eT.symm x'.val, x'.property⟩ (h.map eT.symm.continuous))
   have hpoint (q : PrimeSpectrum Γ(S, ⊤)) :
       eT (f (eS.symm q)) = PrimeSpectrum.comap φ q := by
     have h := congrArg (fun k : S ⟶ Spec Γ(T, ⊤) => k (eS.symm q))
@@ -119,18 +119,18 @@ private lemma finite_range_of_affine_morphism
 /-- The morphism from the coproduct of the residue-field points of a set `E` is a
 monomorphism. -/
 private theorem mono_residueField_coproduct (X : Scheme.{u}) (E : Set X) :
-    Mono (Sigma.desc (fun x : E ↦ X.fromSpecResidueField x.1)) := by
-  let i := Sigma.desc (fun x : E ↦ X.fromSpecResidueField x.1)
-  let e := sigmaMk (fun x : E ↦ Spec (.of (X.residueField x.1)) : E → Scheme)
+    Mono (Sigma.desc (fun x : E ↦ X.fromSpecResidueField x.val)) := by
+  let i := Sigma.desc (fun x : E ↦ X.fromSpecResidueField x.val)
+  let e := sigmaMk (fun x : E ↦ Spec (.of (X.residueField x.val)) : E → Scheme)
   have hcomponent (x : E) :
-      Sigma.ι (fun x : E ↦ Spec (.of (X.residueField x.1))) x ≫ i =
-        X.fromSpecResidueField x.1 :=
+      Sigma.ι (fun x : E ↦ Spec (.of (X.residueField x.val))) x ≫ i =
+        X.fromSpecResidueField x.val :=
     Sigma.ι_comp_desc _ x
-  have hbase (p : Σ x : E, Spec (.of (X.residueField x.1))) :
-      i (e p) = p.1.1 := by
+  have hbase (p : Σ x : E, Spec (.of (X.residueField x.val))) :
+      i (e p) = p.1.val := by
     rcases p with ⟨x, a⟩
     rw [sigmaMk_mk]
-    change (Sigma.ι (fun x : E ↦ Spec (.of (X.residueField x.1))) x ≫ i) a = x.1
+    change (Sigma.ι (fun x : E ↦ Spec (.of (X.residueField x.val))) x ≫ i) a = x.val
     rw [hcomponent]
     exact Scheme.fromSpecResidueField_apply _ _
   have hinj : Function.Injective i := by
@@ -141,10 +141,10 @@ private theorem mono_residueField_coproduct (X : Scheme.{u}) (E : Set X) :
     rw [Subsingleton.elim a b]
   have : SurjectiveOnStalks i := by
     rw [IsZariskiLocalAtSource.iff_of_openCover (P := @SurjectiveOnStalks)
-      (sigmaOpenCover (fun x : E ↦ Spec (.of (X.residueField x.1))))]
+      (sigmaOpenCover (fun x : E ↦ Spec (.of (X.residueField x.val))))]
     intro x
     change SurjectiveOnStalks
-      (Sigma.ι (fun x : E ↦ Spec (.of (X.residueField x.1))) x ≫ i)
+      (Sigma.ι (fun x : E ↦ Spec (.of (X.residueField x.val))) x ≫ i)
     rw [hcomponent x]
     infer_instance
   change Mono i
@@ -168,36 +168,36 @@ private lemma exists_comp_eq_of_openCover_of_mono
 private lemma exists_factorization_of_finite_index
     {X Y : Scheme.{u}} (f : Y ⟶ X) (E : Set X) [IsReduced Y]
     (hEfin : E.Finite)
-    (hE : ∀ x x' : E, x.1 ⤳ x'.1 → x.1 = x'.1)
+    (hE : ∀ x x' : E, x.val ⤳ x'.val → x.val = x'.val)
     (hf : ∀ y : Y, f y ∈ E) :
-    ∃ g : Y ⟶ ∐ fun x : E ↦ Spec (.of (X.residueField x.1)),
-      g ≫ Sigma.desc (fun x : E ↦ X.fromSpecResidueField x.1) = f := by
+    ∃ g : Y ⟶ ∐ fun x : E ↦ Spec (.of (X.residueField x.val)),
+      g ≫ Sigma.desc (fun x : E ↦ X.fromSpecResidueField x.val) = f := by
   have : T1Space E := t1Space_iff_specializes_imp_eq.mpr fun x y hxy ↦
-    Subtype.ext (hE x y (hxy.map continuous_subtype_val))
+    Subtype.ext (hE x y (hxy.map continuous_subtypeVal))
   have : Finite E := Set.finite_coe_iff.mp hEfin
   let ff : Y → E := fun y ↦ ⟨f y, hf y⟩
   have hff : Continuous ff := (Scheme.Hom.continuous f).subtype_mk _
   let U : E → Y.Opens := fun x ↦ ⟨ff ⁻¹' {x}, hff.isOpen_preimage _ (isOpen_discrete {x})⟩
   have hU : IsOpenCover U := top_unique fun y _ ↦ Opens.mem_iSup.mpr ⟨ff y, by simp [U]⟩
   let 𝒰 := Y.openCoverOfIsOpenCover U hU
-  have hpoint (x : E) (y : 𝒰.X x) : f (𝒰.f x y) = x.1 :=
-    congrArg Subtype.val (show ff ((U x).ι y) = x from y.2)
+  have hpoint (x : E) (y : 𝒰.X x) : f (𝒰.f x y) = x.val :=
+    congrArg Subtype.val (show ff ((U x).ι y) = x from y.property)
   have hfactor (x : E) :
-      ∃ q : 𝒰.X x ⟶ Spec (.of (X.residueField x.1)),
-        q ≫ X.fromSpecResidueField x.1 = 𝒰.f x ≫ f := by
+      ∃ q : 𝒰.X x ⟶ Spec (.of (X.residueField x.val)),
+        q ≫ X.fromSpecResidueField x.val = 𝒰.f x ≫ f := by
     have : IsOpenImmersion (𝒰.f x) := 𝒰.map_prop x
     have : IsReduced (𝒰.X x) := isReduced_of_isOpenImmersion (𝒰.f x)
     refine exists_comp_fromSpecResidueField_eq _ _ ?_
     rintro _ ⟨y, rfl⟩
     exact hpoint x y
-  let gi (x : E) : 𝒰.X x ⟶ Spec (.of (X.residueField x.1)) :=
+  let gi (x : E) : 𝒰.X x ⟶ Spec (.of (X.residueField x.val)) :=
     Classical.choose (hfactor x)
-  have hgi (x : E) : gi x ≫ X.fromSpecResidueField x.1 = 𝒰.f x ≫ f :=
+  have hgi (x : E) : gi x ≫ X.fromSpecResidueField x.val = 𝒰.f x ≫ f :=
     Classical.choose_spec (hfactor x)
-  have : Mono (Sigma.desc (fun x : E ↦ X.fromSpecResidueField x.1)) :=
+  have : Mono (Sigma.desc (fun x : E ↦ X.fromSpecResidueField x.val)) :=
     mono_residueField_coproduct X E
-  have hk (x : E) : (gi x ≫ Sigma.ι (fun x : E ↦ Spec (.of (X.residueField x.1))) x) ≫
-      Sigma.desc (fun x : E ↦ X.fromSpecResidueField x.1) = 𝒰.f x ≫ f := by
+  have hk (x : E) : (gi x ≫ Sigma.ι (fun x : E ↦ Spec (.of (X.residueField x.val))) x) ≫
+      Sigma.desc (fun x : E ↦ X.fromSpecResidueField x.val) = 𝒰.f x ≫ f := by
     rw [Category.assoc, Sigma.ι_comp_desc, hgi]
   exact exists_comp_eq_of_openCover_of_mono f _ 𝒰 _ hk
 
@@ -206,16 +206,16 @@ points. -/
 private lemma factorization_include_finite_subset
     {X Y : Scheme.{u}} (F E : Set X) (hFE : F ⊆ E)
     (f : Y ⟶ X)
-    (g : Y ⟶ ∐ fun x : F ↦ Spec (.of (X.residueField x.1)))
-    (hg : g ≫ Sigma.desc (fun x : F ↦ X.fromSpecResidueField x.1) = f) :
-    ∃ g' : Y ⟶ ∐ fun x : E ↦ Spec (.of (X.residueField x.1)),
-      g' ≫ Sigma.desc (fun x : E ↦ X.fromSpecResidueField x.1) = f := by
-  let lift : (∐ fun x : F ↦ Spec (.of (X.residueField x.1))) ⟶
-      ∐ fun x : E ↦ Spec (.of (X.residueField x.1)) :=
+    (g : Y ⟶ ∐ fun x : F ↦ Spec (.of (X.residueField x.val)))
+    (hg : g ≫ Sigma.desc (fun x : F ↦ X.fromSpecResidueField x.val) = f) :
+    ∃ g' : Y ⟶ ∐ fun x : E ↦ Spec (.of (X.residueField x.val)),
+      g' ≫ Sigma.desc (fun x : E ↦ X.fromSpecResidueField x.val) = f := by
+  let lift : (∐ fun x : F ↦ Spec (.of (X.residueField x.val))) ⟶
+      ∐ fun x : E ↦ Spec (.of (X.residueField x.val)) :=
     Sigma.desc fun x : F ↦
-      Sigma.ι (fun x : E ↦ Spec (.of (X.residueField x.1))) ⟨x.1, hFE x.2⟩
-  have hlift : lift ≫ Sigma.desc (fun x : E ↦ X.fromSpecResidueField x.1) =
-      Sigma.desc (fun x : F ↦ X.fromSpecResidueField x.1) :=
+      Sigma.ι (fun x : E ↦ Spec (.of (X.residueField x.val))) ⟨x.val, hFE x.property⟩
+  have hlift : lift ≫ Sigma.desc (fun x : E ↦ X.fromSpecResidueField x.val) =
+      Sigma.desc (fun x : F ↦ X.fromSpecResidueField x.val) :=
     Sigma.hom_ext _ _ fun x ↦ by simp only [← Category.assoc, lift, Sigma.ι_comp_desc]
   exact ⟨g ≫ lift, by rwa [Category.assoc, hlift]⟩
 
@@ -226,10 +226,10 @@ through the coproduct of the corresponding residue-field points. -/
 theorem exists_factorization_through_residueFields
     {X Y : Scheme.{u}} (f : Y ⟶ X) (E : Set X)
     [IsLocallyNoetherian X] [IsReduced Y]
-    (hE : ∀ x x' : E, x.1 ⤳ x'.1 → x.1 = x'.1)
+    (hE : ∀ x x' : E, x.val ⤳ x'.val → x.val = x'.val)
     (hf : ∀ y : Y, f y ∈ E) :
-    ∃ g : Y ⟶ ∐ fun x : E ↦ Spec (.of (X.residueField x.1)),
-      g ≫ Sigma.desc (fun x : E ↦ X.fromSpecResidueField x.1) = f := by
+    ∃ g : Y ⟶ ∐ fun x : E ↦ Spec (.of (X.residueField x.val)),
+      g ≫ Sigma.desc (fun x : E ↦ X.fromSpecResidueField x.val) = f := by
   let U (y : Y) : X.Opens := Classical.choose <|
     exists_isAffineOpen_mem_and_subset (X := X) (x := f y) (U := ⊤) (by simp)
   have hUdata (y : Y) : IsAffineOpen (U y) ∧ f y ∈ U y ∧ (U y).carrier ⊆ Set.univ :=
@@ -253,8 +253,9 @@ theorem exists_factorization_through_residueFields
     Scheme.Hom.resLE_comp_ι (f := f) (U := U i) (V := V i) (e := hVU i)
   let EU (i : 𝒰.I₀) : Set (↑(U i)) := {z | (U i).ι z ∈ E}
   have hEU (i : 𝒰.I₀) :
-      ∀ x x' : EU i, x.1 ⤳ x'.1 → x.1 = x'.1 := fun x x' hx ↦
-    Subtype.ext (hE ⟨(U i).ι x.1, x.2⟩ ⟨(U i).ι x'.1, x'.2⟩ (hx.map (U i).ι.continuous))
+      ∀ x x' : EU i, x.val ⤳ x'.val → x.val = x'.val := fun x x' hx ↦
+    Subtype.ext (hE ⟨(U i).ι x.val, x.property⟩ ⟨(U i).ι x'.val, x'.property⟩
+        (hx.map (U i).ι.continuous))
   have hlocalRange (i : 𝒰.I₀) : (Set.range (localMap i).base).Finite := by
     have : IsAffine ((U i).toScheme) := (hUdata i).1
     have : IsAffine ((V i).toScheme) := (hVdata i).1
@@ -283,17 +284,17 @@ theorem exists_factorization_through_residueFields
     rintro x ⟨y, rfl⟩
     exact hf ((𝒰.f i) y)
   have hFanti (i : 𝒰.I₀) :
-      ∀ x x' : F i, x.1 ⤳ x'.1 → x.1 = x'.1 := fun x x' h ↦
-    hE ⟨x.1, hFsub i x.2⟩ ⟨x'.1, hFsub i x'.2⟩ h
+      ∀ x x' : F i, x.val ⤳ x'.val → x.val = x'.val := fun x x' h ↦
+    hE ⟨x.val, hFsub i x.property⟩ ⟨x'.val, hFsub i x'.property⟩ h
   have hfactor (i : 𝒰.I₀) :
-      ∃ g : 𝒰.X i ⟶ ∐ fun x : E ↦ Spec (.of (X.residueField x.1)),
-        g ≫ Sigma.desc (fun x : E ↦ X.fromSpecResidueField x.1) = localMap i := by
+      ∃ g : 𝒰.X i ⟶ ∐ fun x : E ↦ Spec (.of (X.residueField x.val)),
+        g ≫ Sigma.desc (fun x : E ↦ X.fromSpecResidueField x.val) = localMap i := by
     have : IsReduced (𝒰.X i) := isReduced_of_isOpenImmersion (𝒰.f i)
     obtain ⟨g, hg⟩ := exists_factorization_of_finite_index (localMap i) (F i)
       (hFfin i) (hFanti i) (fun y ↦ ⟨y, rfl⟩)
     exact factorization_include_finite_subset (F i) E (hFsub i) (localMap i) g hg
   choose k hk using hfactor
-  have : Mono (Sigma.desc (fun x : E ↦ X.fromSpecResidueField x.1)) :=
+  have : Mono (Sigma.desc (fun x : E ↦ X.fromSpecResidueField x.val)) :=
     mono_residueField_coproduct X E
   exact exists_comp_eq_of_openCover_of_mono f _ 𝒰 k hk
 

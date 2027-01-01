@@ -89,8 +89,6 @@ open Stacks.AlgebraicGeometry.ProjPolyChart
 open Stacks.AlgebraicGeometry.ProjTrivialization
 
 attribute [local instance] MvPolynomial.gradedAlgebra
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 /-! ### Components of a composite of biproduct matrices -/
 
@@ -185,26 +183,26 @@ theorem card_koszulIndexFin (j : ℕ) :
 of `i` in `s` when `t` is `s` with the new element `i`, and zero otherwise. -/
 def koszulCoeff (j : ℤ) (s : koszulIndex (n + 1) j) (t : koszulIndex (n + 1) (j + 1)) :
     twistingSheaf (polyGrading A n) (a + j) ⟶ twistingSheaf (polyGrading A n) (a + (j + 1)) :=
-  ∑ i : Fin (n + 1), if t.1 = insert i s.1 ∧ i ∉ s.1 then
-    koszulSign i s.1 • twistMulX A n i (a + j) (a + (j + 1)) (by ring) else 0
+  ∑ i : Fin (n + 1), if t.val = insert i s.val ∧ i ∉ s.val then
+    koszulSign i s.val • twistMulX A n i (a + j) (a + (j + 1)) (by ring) else 0
 
 /-- The matrix entry at a pair of indices differing by one element `i` is multiplication by
 `Xᵢ` with its sign. The element `i` is determined by the pair, so the sum defining the entry has
 only this one nonzero term. -/
 theorem koszulCoeff_eq (j : ℤ) (s : koszulIndex (n + 1) j) (t : koszulIndex (n + 1) (j + 1))
-    {i : Fin (n + 1)} (hi : i ∉ s.1) (ht : t.1 = insert i s.1) :
+    {i : Fin (n + 1)} (hi : i ∉ s.val) (ht : t.val = insert i s.val) :
     koszulCoeff A n a j s t =
-      koszulSign i s.1 • twistMulX A n i (a + j) (a + (j + 1)) (by ring) := by
+      koszulSign i s.val • twistMulX A n i (a + j) (a + (j + 1)) (by ring) := by
   classical
   refine Eq.trans (Finset.sum_eq_single_of_mem i (Finset.mem_univ i) ?_) (ite_eq_left ⟨ht, hi⟩)
   intro b _ hb
   refine ite_eq_right fun h => hb ?_
-  have hbt : b ∈ insert i s.1 := ht ▸ h.1 ▸ Finset.mem_insert_self b s.1
+  have hbt : b ∈ insert i s.val := ht ▸ h.1 ▸ Finset.mem_insert_self b s.val
   exact (Finset.mem_insert.1 hbt).resolve_right h.2
 
 /-- The matrix entry at a pair of indices not differing by a single new element vanishes. -/
 theorem koszulCoeff_eq_zero (j : ℤ) (s : koszulIndex (n + 1) j)
-    (t : koszulIndex (n + 1) (j + 1)) (h : ∀ i : Fin (n + 1), i ∉ s.1 → t.1 ≠ insert i s.1) :
+    (t : koszulIndex (n + 1) (j + 1)) (h : ∀ i : Fin (n + 1), i ∉ s.val → t.val ≠ insert i s.val) :
     koszulCoeff A n a j s t = 0 :=
   Finset.sum_eq_zero fun i _ => ite_eq_right fun hc => h i hc.2 hc.1
 
@@ -243,14 +241,14 @@ is `s` with one new element and is contained in `u`. -/
 private theorem koszulCoeff_comp_eq_zero_or (j : ℤ) (s : koszulIndex (n + 1) j)
     (u : koszulIndex (n + 1) (j + 1 + 1)) (t : koszulIndex (n + 1) (j + 1)) :
     koszulCoeff A n a j s t ≫ koszulCoeff A n a (j + 1) t u = 0 ∨
-      ∃ i : Fin (n + 1), i ∉ s.1 ∧ t.1 = insert i s.1 ∧ t.1 ⊆ u.1 := by
-  by_cases hts : ∃ i : Fin (n + 1), i ∉ s.1 ∧ t.1 = insert i s.1
+      ∃ i : Fin (n + 1), i ∉ s.val ∧ t.val = insert i s.val ∧ t.val ⊆ u.val := by
+  by_cases hts : ∃ i : Fin (n + 1), i ∉ s.val ∧ t.val = insert i s.val
   · obtain ⟨i, hi, hti⟩ := hts
-    by_cases htu : t.1 ⊆ u.1
+    by_cases htu : t.val ⊆ u.val
     · exact Or.inr ⟨i, hi, hti, htu⟩
     · refine Or.inl ((congrArg (CategoryStruct.comp _)
         (koszulCoeff_eq_zero A n a (j + 1) t u fun i' _ h => ?_)).trans comp_zero)
-      exact htu (by rw [h]; exact Finset.subset_insert i' t.1)
+      exact htu (by rw [h]; exact Finset.subset_insert i' t.val)
   · exact Or.inl ((congrArg (fun f => f ≫ _)
       (koszulCoeff_eq_zero A n a j s t fun i hi h => hts ⟨i, hi, h⟩)).trans zero_comp)
 
@@ -270,51 +268,51 @@ theorem koszulDiff_comp_koszulDiff (j : ℤ) :
     Finset.sum_congr rfl fun t (_ : t ∈ Finset.univ) =>
       congrArg₂ CategoryStruct.comp (biproduct_ι_comp_koszulDiff_comp_π A n a j s t)
         (biproduct_ι_comp_koszulDiff_comp_π A n a (j + 1) t u)]
-  by_cases hsu : s.1 ⊆ u.1
-  · obtain ⟨i, i', hii', hxy⟩ := Finset.card_eq_two.1 (show (u.1 \ s.1).card = 2 by
+  by_cases hsu : s.val ⊆ u.val
+  · obtain ⟨i, i', hii', hxy⟩ := Finset.card_eq_two.1 (show (u.val \ s.val).card = 2 by
       rw [Finset.card_sdiff, Finset.inter_eq_left.2 hsu]
-      have hs := s.2
-      have hu := u.2
+      have hs := s.property
+      have hu := u.property
       omega)
-    have him : i ∈ u.1 ∧ i ∉ s.1 :=
+    have him : i ∈ u.val ∧ i ∉ s.val :=
       Finset.mem_sdiff.1 (by rw [hxy]; exact Finset.mem_insert_self i {i'})
-    have hi'm : i' ∈ u.1 ∧ i' ∉ s.1 :=
+    have hi'm : i' ∈ u.val ∧ i' ∉ s.val :=
       Finset.mem_sdiff.1 (by
         rw [hxy]; exact Finset.mem_insert_of_mem (Finset.mem_singleton_self i'))
-    have hu : u.1 = insert i (insert i' s.1) := by
+    have hu : u.val = insert i (insert i' s.val) := by
       refine Finset.Subset.antisymm (fun z hz => ?_) fun z hz => ?_
-      · by_cases hzs : z ∈ s.1
+      · by_cases hzs : z ∈ s.val
         · exact Finset.mem_insert_of_mem (Finset.mem_insert_of_mem hzs)
-        · have hzd : z ∈ u.1 \ s.1 := Finset.mem_sdiff.2 ⟨hz, hzs⟩
+        · have hzd : z ∈ u.val \ s.val := Finset.mem_sdiff.2 ⟨hz, hzs⟩
           rw [hxy] at hzd
           rcases Finset.mem_insert.1 hzd with rfl | hz'
           · exact Finset.mem_insert_self z _
           · rw [Finset.mem_singleton] at hz'
             subst hz'
-            exact Finset.mem_insert_of_mem (Finset.mem_insert_self z s.1)
+            exact Finset.mem_insert_of_mem (Finset.mem_insert_self z s.val)
       · rcases Finset.mem_insert.1 hz with rfl | hz'
         · exact him.1
         · rcases Finset.mem_insert.1 hz' with rfl | hz''
           · exact hi'm.1
           · exact hsu hz''
-    have hint₂ : i ∉ insert i' s.1 := fun h =>
+    have hint₂ : i ∉ insert i' s.val := fun h =>
       (Finset.mem_insert.1 h).elim hii' him.2
-    have hi'nt₁ : i' ∉ insert i s.1 := fun h =>
+    have hi'nt₁ : i' ∉ insert i s.val := fun h =>
       (Finset.mem_insert.1 h).elim (fun h' => hii' h'.symm) hi'm.2
     have hne : koszulInsert s him.2 ≠ koszulInsert s hi'm.2 := by
       intro hcon
-      have h : insert i s.1 = insert i' s.1 := congrArg Subtype.val hcon
+      have h : insert i s.val = insert i' s.val := congrArg Subtype.val hcon
       refine hi'nt₁ ?_
       rw [h]
-      exact Finset.mem_insert_self i' s.1
+      exact Finset.mem_insert_self i' s.val
     refine Eq.trans (Finset.sum_eq_add_of_mem (koszulInsert s him.2) (koszulInsert s hi'm.2)
       (Finset.mem_univ _) (Finset.mem_univ _) hne ?_) ?_
     · intro t _ ht
       obtain h | ⟨i'', hi'', hti'', htu⟩ := koszulCoeff_comp_eq_zero_or A n a j s u t
       · exact h
       · exfalso
-        have hmem : i'' ∈ u.1 \ s.1 :=
-          Finset.mem_sdiff.2 ⟨htu (hti'' ▸ Finset.mem_insert_self i'' s.1), hi''⟩
+        have hmem : i'' ∈ u.val \ s.val :=
+          Finset.mem_sdiff.2 ⟨htu (hti'' ▸ Finset.mem_insert_self i'' s.val), hi''⟩
         rw [hxy] at hmem
         rcases Finset.mem_insert.1 hmem with rfl | hmem'
         · exact ht.1 (Subtype.ext hti'')
@@ -324,7 +322,7 @@ theorem koszulDiff_comp_koszulDiff (j : ℤ) :
     · exact (congrArg₂ HAdd.hAdd
         (congrArg₂ CategoryStruct.comp
           (koszulCoeff_eq A n a j s _ him.2 rfl)
-          (koszulCoeff_eq A n a (j + 1) _ u hi'nt₁ (hu.trans (Finset.insert_comm i i' s.1))))
+          (koszulCoeff_eq A n a (j + 1) _ u hi'nt₁ (hu.trans (Finset.insert_comm i i' s.val))))
         (congrArg₂ CategoryStruct.comp
           (koszulCoeff_eq A n a j s _ hi'm.2 rfl)
           (koszulCoeff_eq A n a (j + 1) _ u hint₂ hu))).trans
@@ -332,7 +330,7 @@ theorem koszulDiff_comp_koszulDiff (j : ℤ) :
   · refine Finset.sum_eq_zero fun t _ => ?_
     obtain h | ⟨i'', _, hti'', htu⟩ := koszulCoeff_comp_eq_zero_or A n a j s u t
     · exact h
-    · exact absurd ((hti'' ▸ Finset.subset_insert i'' s.1).trans htu) hsu
+    · exact absurd ((hti'' ▸ Finset.subset_insert i'' s.val).trans htu) hsu
 
 /-! ### The complex -/
 

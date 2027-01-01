@@ -163,14 +163,14 @@ to the basic-open basis of `Spec R` (`PrimeSpectrum.isBasis_basic_opens`): injec
 from per-basic-open section data. -/
 private theorem isIso_sheaf_of_isIso_app_basicOpen {R : CommRingCat.{u}}
     {F G : TopCat.Sheaf (ModuleCat.{u} R) (Spec R)} (α : F ⟶ G)
-    (h : ∀ f : R, IsIso (α.1.app (.op (PrimeSpectrum.basicOpen f)))) : IsIso α := by
+    (h : ∀ f : R, IsIso (α.hom.app (.op (PrimeSpectrum.basicOpen f)))) : IsIso α := by
   have hB : TopologicalSpace.Opens.IsBasis (Set.range (@PrimeSpectrum.basicOpen R _)) :=
     PrimeSpectrum.isBasis_basic_opens
   have hinj : ∀ U ∈ Set.range (@PrimeSpectrum.basicOpen R _),
-      Function.Injective (α.1.app (.op U)) := by
+      Function.Injective (α.hom.app (.op U)) := by
     rintro U ⟨f, rfl⟩
     exact ((ConcreteCategory.isIso_iff_bijective _).mp (h f)).1
-  have hstalk : ∀ x, IsIso ((TopCat.Presheaf.stalkFunctor (ModuleCat.{u} R) x).map α.1) := by
+  have hstalk : ∀ x, IsIso ((TopCat.Presheaf.stalkFunctor (ModuleCat.{u} R) x).map α.hom) := by
     intro x
     rw [ConcreteCategory.isIso_iff_bijective]
     refine ⟨TopCat.Presheaf.stalkFunctor_map_injective_of_isBasis hB hinj x, ?_⟩
@@ -181,7 +181,7 @@ private theorem isIso_sheaf_of_isIso_app_basicOpen {R : CommRingCat.{u}}
     -- A term rather than `rw`: the goal mixes `F.presheaf.obj` with `F.obj.obj`, so it is not
     -- type-correct at `implicit` transparency and `rw` reports the pattern as absent.
     exact ⟨F.presheaf.germ _ x hxU s',
-      TopCat.Presheaf.stalkFunctor_map_germ_apply _ x hxU α.1 s'⟩
+      TopCat.Presheaf.stalkFunctor_map_germ_apply _ x hxU α.hom s'⟩
   exact TopCat.Presheaf.isIso_of_stalkFunctor_map_iso α
 
 /-- A linear map intertwining two localizations of the same module at the same submonoid is
@@ -240,7 +240,7 @@ theorem isIso_fromTildeΓ_of_isLocalizedModule_restrict {R : CommRingCat.{u}}
     have htgt : IsLocalizedModule (Submonoid.powers f)
         ((modulesSpecToSheaf.obj M).presheaf.map
           (homOfLE (le_top : PrimeSpectrum.basicOpen f ≤ ⊤)).op).hom := H f
-    set comp := (modulesSpecToSheaf.map M.fromTildeΓ).1.app (.op (PrimeSpectrum.basicOpen f))
+    set comp := (modulesSpecToSheaf.map M.fromTildeΓ).hom.app (.op (PrimeSpectrum.basicOpen f))
       with hcomp
     rw [ConcreteCategory.isIso_iff_bijective]
     have hcompose := Scheme.Modules.toOpen_fromTildeΓ_app M (PrimeSpectrum.basicOpen f)
@@ -300,9 +300,9 @@ It holds for an *arbitrary* `M` (no quasi-coherence needed): on `D(f)` the eleme
 to a unit of the structure ring `Γ(O_{Spec R}, D(f))` (the away-localization
 `IsLocalization.Away.algebraMap_isUnit`), and the `R`-action on `Γ(M, D(f))` factors through it via
 the scalar tower `R → Γ(O, D(f)) → Γ(M, D(f))`. Packaged from Mathlib's
-`AlgebraicGeometry.tilde.isUnit_algebraMap_end_basicOpen`. Only as the *named* field
-of the Route-F decomposition; the substance of the core construction is `surj`/`exists_of_eq` (see
-handoff). -/
+`AlgebraicGeometry.Scheme.Modules.isUnit_algebraMap_end_of_le_basicOpen`. Only as the *named*
+field of the Route-F decomposition; the substance of the core construction is
+`surj`/`exists_of_eq` (see handoff). -/
 private theorem map_units_restrict_basicOpen {R : CommRingCat.{u}} (M : (Spec R).Modules) (f : R) :
     ∀ x : Submonoid.powers f, IsUnit (algebraMap R (Module.End R
       ((modulesSpecToSheaf.obj M).presheaf.obj
@@ -428,7 +428,7 @@ private instance overEquivalence_inverse_isCocontinuous :
     rw [Sieve.overEquiv_iff] at hSf0
     have hPle : (P : Set X) ⊆ ((Opens.overEquivalence U).inverse.obj W).left := leOfHom f
     set V : Opens ↥U :=
-      ⟨Subtype.val ⁻¹' (P : Set X), P.isOpen.preimage continuous_subtype_val⟩ with hVdef
+      ⟨Subtype.val ⁻¹' (P : Set X), P.isOpen.preimage continuous_subtypeVal⟩ with hVdef
     have hVle : V ≤ W := by
       intro z hz
       obtain ⟨z', hz'W, hz'eq⟩ := hPle (hz : (z : X) ∈ (P : Set X))

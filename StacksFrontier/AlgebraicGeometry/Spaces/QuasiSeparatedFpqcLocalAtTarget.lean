@@ -5,6 +5,7 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.FinitePresentationBaseChan
 public import StacksFrontier.AlgebraicGeometry.Spaces.FpqcCoveringBaseChange
 public import StacksFrontier.AlgebraicGeometry.Spaces.QuasiCompactFpqcLocalAtTarget
 public import StacksFrontier.CategoryTheory.Limits.PullbackDiagonalBaseChange
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Quasi-separatedness of morphisms of algebraic spaces is fpqc local on the base (Stacks 041N)

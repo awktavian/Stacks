@@ -70,7 +70,7 @@ theorem injective_germ_comp_appTop {B : Type u} [CommRing B] [IsDomain B] {X : S
   have hbot : (Spec (.of B)).basicOpen s = ⊥ := by
     by_contra hne
     obtain ⟨x', hx'⟩ := f.denseRange.exists_mem_open ((Spec (.of B)).basicOpen s).isOpen
-      (Set.nonempty_iff_ne_empty.mpr (SetLike.coe_set_eq.not.mpr hne :
+      (Set.ne_empty_iff_nonempty.mp (SetLike.coe_set_eq.not.mpr hne :
         ((Spec (.of B)).basicOpen s : Set (Spec (.of B))) ≠ (⊥ : (Spec (.of B)).Opens)))
     have : x' ∈ f ⁻¹ᵁ (Spec (.of B)).basicOpen s := hx'
     rwa [Scheme.preimage_basicOpen_top, ht, Scheme.basicOpen_zero] at this
@@ -114,12 +114,12 @@ theorem surjective_liftBaseChange_toStalk :
   have hunit : IsUnit ((specGerm y).hom (s : R)) := by
     have hy : y ∈ (Spec R).basicOpen ((Scheme.ΓSpecIso R).inv.hom (s : R)) := by
       rw [basicOpen_eq_of_affine]
-      exact s.2
+      exact s.property
     exact (Scheme.mem_basicOpen_top _ _ y).mp hy
   obtain ⟨v, hv⟩ := hunit
   refine ⟨(↑v⁻¹ : (Spec R).presheaf.stalk y) ⊗ₜ[R] a, ?_⟩
   rw [LinearMap.liftBaseChange_tmul, ← hs]
-  show (↑v⁻¹ : (Spec R).presheaf.stalk y) • ((specGerm y).hom (s : R) • m) = m
+  change (↑v⁻¹ : (Spec R).presheaf.stalk y) • ((specGerm y).hom (s : R) • m) = m
   rw [← hv, smul_smul, Units.inv_mul, one_smul]
 
 end PullbackStalk
@@ -177,9 +177,9 @@ theorem exists_surjective_tensor_stalk_of_epi_of_eq_stalkMap {R : CommRingCat.{u
     ((Spec R).presheaf.stalk (f x)) (X.presheaf.stalk x) (X.presheaf.stalk x) J
   let v' := v.baseChange (X.presheaf.stalk x)
   have hv' : Function.Surjective v' := by
-    show Function.Surjective (v.baseChange (X.presheaf.stalk x) :
+    change Function.Surjective (v.baseChange (X.presheaf.stalk x) :
       _ → X.presheaf.stalk x ⊗[(Spec R).presheaf.stalk (f x)] _)
-    rw [LinearMap.baseChange_eq_ltensor]
+    rw [LinearMap.baseChange_eq_lTensor]
     exact LinearMap.lTensor_surjective _ (surjective_liftBaseChange_toStalk J (f x))
   let e₁ : X.presheaf.stalk x ⊗[(Spec R).presheaf.stalk (f x)] (tilde J).presheaf.stalk (f x)
       ≃ₗ[X.presheaf.stalk x]

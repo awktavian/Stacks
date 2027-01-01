@@ -433,13 +433,13 @@ private theorem cardinalGenerated_has_universal_epimorphism
   classical
   obtain ⟨σ, hσ⟩ := hM
   let τ := σ.shrink
-  have hτX (i : τ.I) : τ.X i = i.1 := Classical.choose_spec i.2
+  have hτX (i : τ.I) : τ.X i = i.val := Classical.choose_spec i.property
   have hτinj : Function.Injective τ.X := fun i j hij =>
     Subtype.ext ((hτX i).symm.trans (hij.trans (hτX j)))
   let e (i : τ.I) : (τ.generators i).I ↪ κ.out := by
     have hc : Cardinal.mk (τ.generators i).I ≤ Cardinal.mk κ.out := by
       rw [Cardinal.mk_out]
-      exact hσ (Classical.choose i.2)
+      exact hσ (Classical.choose i.property)
     exact ((Cardinal.le_def _ _).mp hc).some
   let g (i : τ.I) : κ.out → M.val.obj (Opposite.op (τ.X i)) := fun k =>
     if hk : ∃ j, e i j = k then
@@ -529,7 +529,7 @@ theorem small_presheaf_fixedObjects {C : Type u} [Category.{u} C]
   let f : {M : PresheafOfModules.{v} R // M.obj = O} →
       (∀ (U V : Cᵒᵖ) (g : U ⟶ V),
         O U ⟶ (ModuleCat.restrictScalars (R.map g).hom).obj (O V)) :=
-    fun M => M.2 ▸ (fun U V g => M.1.map (X := U) (Y := V) g)
+    fun M => M.property ▸ (fun U V g => M.val.map (X := U) (Y := V) g)
   apply small_of_injective (f := f)
   rintro ⟨⟨o, m, hi, hc⟩, h⟩ ⟨⟨o', m', hi', hc'⟩, h'⟩ he
   dsimp at h h'
@@ -556,7 +556,7 @@ theorem essentiallySmall_presheaf_of_small_cardinal
   have : ∀ O : (∀ U, Subtype (Q U)),
       Small.{max u v} {M : PresheafOfModules.{v} R // M.obj = fun U => (O U).val} :=
     fun O => small_presheaf_fixedObjects R _
-  refine ⟨.ofObj (fun t : T => t.2.1), inferInstance, ?_⟩
+  refine ⟨.ofObj (fun t : T => t.2.val), inferInstance, ?_⟩
   intro M _
   choose N hN e using fun U => hcover U (M.obj U)
   let e (U) : N U ≅ M.obj U := (e U).some.symm
@@ -587,7 +587,7 @@ theorem essentiallySmall_presheaf_of_small_cardinal
     ext x
     change (e V).hom ((e V).inv (M.map f ((e U).hom x))) = M.map f ((e U).hom x)
     exact CategoryTheory.congr_fun (e V).inv_hom_id _)
-  exact ⟨P, ObjectProperty.ofObj_apply (fun t : T => t.2.1)
+  exact ⟨P, ObjectProperty.ofObj_apply (fun t : T => t.2.val)
     ⟨fun U => ⟨N U, hN U⟩, P, rfl⟩, ⟨ep.symm⟩⟩
 
 

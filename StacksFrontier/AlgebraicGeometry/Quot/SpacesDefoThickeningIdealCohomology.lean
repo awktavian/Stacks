@@ -66,8 +66,8 @@ abbrev squareZeroPreimageSpace {T T' : BigFppfOver B S hS} (i : T ⟶ T')
     (hi : IsSquareZeroClosedImmersion B S hS i)
     {W : AlgebraicSpaces B S hS} (g : W ⟶ (schemeSpaceFunctor B S hS).obj T') :
     AlgebraicSpaces B S hS :=
-  ⟨(preimageSubspace B S hS g (squareZeroSubspace B S hS i hi)).1.toFunctor,
-    (preimageSubspace B S hS g (squareZeroSubspace B S hS i hi)).2.1⟩
+  ⟨(preimageSubspace B S hS g (squareZeroSubspace B S hS i hi)).val.toFunctor,
+    (preimageSubspace B S hS g (squareZeroSubspace B S hS i hi)).property.1⟩
 
 /-- **The ideal of `g⁻¹(T) ⊆ W` is the restriction of `f^*𝒞_{T/T'}` along the thickening.**  The
 first term of the units sequence of the first order thickening
@@ -173,9 +173,9 @@ theorem isPullback_squareZeroPreimageProjection {T T' : BigFppfOver B S hS} (i :
     IsPullback
       (subspaceInclusion B S hS W (preimageSubspace B S hS g (squareZeroSubspace B S hS i hi)))
       (squareZeroPreimageProjection B S hS i hi g) g ((schemeSpaceFunctor B S hS).map i) := by
-  have h := (isPullback_fromPreimage B S hS g (squareZeroSubspace B S hS i hi).1
-    (squareZeroSubspace B S hS i hi).2.1
-    (preimageSubspace B S hS g (squareZeroSubspace B S hS i hi)).2.1).flip
+  have h := (isPullback_fromPreimage B S hS g (squareZeroSubspace B S hS i hi).val
+    (squareZeroSubspace B S hS i hi).property.1
+    (preimageSubspace B S hS g (squareZeroSubspace B S hS i hi)).property.1).flip
   refine h.of_iso (Iso.refl _) (Iso.refl _) (rangeSpaceIso B S hS i hi.1).symm (Iso.refl _)
     ?_ ?_ ?_ ?_
   · simp only [Iso.refl_hom, Category.comp_id, Category.id_comp]

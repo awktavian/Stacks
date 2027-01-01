@@ -4,6 +4,7 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.ImmersionBaseChange
 public import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.Monomorphisms
 public import StacksFrontier.AlgebraicGeometry.Spaces.ProperBaseChange
 public import StacksFrontier.AlgebraicGeometry.Spaces.Support.DeformationDiagrams
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Properties inherited by the special fibre of a cartesian morphism of thickenings

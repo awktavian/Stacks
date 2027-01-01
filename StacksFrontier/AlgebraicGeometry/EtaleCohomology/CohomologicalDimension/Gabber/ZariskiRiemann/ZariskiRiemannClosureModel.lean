@@ -217,7 +217,7 @@ the center of an integral model with generic point `j(η)`. -/
 theorem exists_isIntegral_of_mem_centerRanges (a : centerRanges V hV) :
     ∃ (M : ProperModel B) (_ : IsIntegral M.Y),
       M.j (closedPoint (FractionRing B)) = genericPoint M.Y ∧
-      Function.Injective (M.centerStalkMap V hV).hom ∧ M.centerRange V hV = a.1 := by
+      Function.Injective (M.centerStalkMap V hV).hom ∧ M.centerRange V hV = a.val := by
   obtain ⟨_, M, rfl⟩ := a
   obtain ⟨M', -, hint, hgen, hinj, heq⟩ := M.exists_refinement_centerStalkMap_injective V hV
   exact ⟨M', hint, hgen, hinj, heq⟩

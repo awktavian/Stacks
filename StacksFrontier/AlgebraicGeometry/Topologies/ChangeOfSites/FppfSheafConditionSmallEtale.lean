@@ -83,7 +83,7 @@ public theorem BigFppfSite.precoverage_le_fpqcPrecoverage_comap :
 public theorem BigFppfSite.topology_over_le_fpqcPrecoverage_comap_toGrothendieck :
     B.topology.over S ≤
       (Scheme.fpqcPrecoverage.comap
-        (BigEtaleOver.toScheme (associatedBigEtaleSite B) S.1 S.property)).toGrothendieck := by
+        (BigEtaleOver.toScheme (associatedBigEtaleSite B) S.obj S.property)).toGrothendieck := by
   refine (Stacks.Sites.over_mono
     (Precoverage.toGrothendieck_mono (B.precoverage_le_fpqcPrecoverage_comap)) S).trans ?_
   rw [over_toGrothendieck_eq_toGrothendieck_comap_forget, Precoverage.comap_comp]
@@ -91,9 +91,9 @@ public theorem BigFppfSite.topology_over_le_fpqcPrecoverage_comap_toGrothendieck
 /-- A presheaf of sets on the slice over `S` which satisfies the fpqc sheaf condition of the
 chosen site satisfies the big fppf sheaf condition over `S`. -/
 public theorem isSheaf_bigFppfOver_of_isSheaf_fpqc_comap
-    (P : (BigEtaleOver (associatedBigEtaleSite B) S.1 S.property)ᵒᵖ ⥤ Type (u + 1))
+    (P : (BigEtaleOver (associatedBigEtaleSite B) S.obj S.property)ᵒᵖ ⥤ Type (u + 1))
     (h : Presheaf.IsSheaf ((Scheme.fpqcPrecoverage.comap
-      (BigEtaleOver.toScheme (associatedBigEtaleSite B) S.1 S.property)).toGrothendieck) P) :
+      (BigEtaleOver.toScheme (associatedBigEtaleSite B) S.obj S.property)).toGrothendieck) P) :
     Presheaf.IsSheaf (B.topology.over S) P := by
   rw [isSheaf_iff_isSheaf_of_type] at h ⊢
   exact Presieve.isSheaf_of_le _
@@ -108,13 +108,13 @@ sheaf for the much finer fpqc topology of the chosen slice, and every chosen fpp
 family is an fpqc covering family. -/
 @[stacks 0DDL "the fppf sheaf condition"]
 public theorem smallEtaleInverseImage_isSheaf_fppf
-    (F : Sheaf (SmallEtale.topology (associatedBigEtaleSite B) S.1 S.property)
+    (F : Sheaf (SmallEtale.topology (associatedBigEtaleSite B) S.obj S.property)
       (Type (u + 1))) :
     Presheaf.IsSheaf (B.topology.over S)
-      ((bigEtaleToSmallEtaleMorphism (associatedBigEtaleSite B) S.1 S.property).inverseImage.obj
+      ((bigEtaleToSmallEtaleMorphism (associatedBigEtaleSite B) S.obj S.property).inverseImage.obj
         F).obj :=
   isSheaf_bigFppfOver_of_isSheaf_fpqc_comap B S _
-    (bigEtaleToSmallEtale_inverseImage_isSheaf_fpqc (associatedBigEtaleSite B) S.1 S.property F)
+    (bigEtaleToSmallEtale_inverseImage_isSheaf_fpqc (associatedBigEtaleSite B) S.obj S.property F)
 
 /-- **Stacks 0DDL, the canonical fppf comparison.** At `π_S⁻¹F` the unit of `ε_S⁻¹ ⊣ ε_{S,*}`
 is an isomorphism. Since `ε_{S,*}` is restriction along the identity functor, this identifies
@@ -124,10 +124,10 @@ By `AlgebraicGeometry.isIso_fppfToBigEtale_unit_app_iff` the assertion is exactl
 sheaf condition `AlgebraicGeometry.smallEtaleInverseImage_isSheaf_fppf`. -/
 @[stacks 0DDL "the canonical fppf comparison"]
 public theorem isIso_fppfToBigEtale_unit_app
-    (F : Sheaf (SmallEtale.topology (associatedBigEtaleSite B) S.1 S.property)
+    (F : Sheaf (SmallEtale.topology (associatedBigEtaleSite B) S.obj S.property)
       (Type (u + 1))) :
     IsIso ((fppfToBigEtaleMorphism B S).adj.unit.app
-      ((bigEtaleToSmallEtaleMorphism (associatedBigEtaleSite B) S.1
+      ((bigEtaleToSmallEtaleMorphism (associatedBigEtaleSite B) S.obj
         S.property).inverseImage.obj F)) :=
   (isIso_fppfToBigEtale_unit_app_iff B S _).2
     (smallEtaleInverseImage_isSheaf_fppf B S F)

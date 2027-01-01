@@ -145,7 +145,7 @@ one isomorphism compatible with the charts, and it is an isomorphism over `S`. -
 public theorem existsUnique_isoOver_relativeHomogeneousSpectrum (P : RelativeProjData A) :
     ∃! e : relativeHomogeneousSpectrum A ≅ P.scheme,
       (∀ U : S.affineOpens,
-          relativeHomogeneousSpectrumChart A U.1 U.2 ≫ e.hom = P.chart U.1 U.2) ∧
+          relativeHomogeneousSpectrumChart A U.val U.property ≫ e.hom = P.chart U.val U.property) ∧
         e.hom ≫ P.toBase = relativeHomogeneousSpectrumToBase A :=
   RelativeProjQcohSheaf.existsUnique_isoOver A P
 

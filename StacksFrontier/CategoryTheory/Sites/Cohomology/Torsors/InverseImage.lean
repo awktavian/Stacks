@@ -352,7 +352,7 @@ variable {G : SheafOfGroups.{w} J}
 products and epimorphisms: the class of a torsor goes to the class of its image. -/
 def TorsorClasses.map [HasSheafify K (Type w)] [L.PreservesEpimorphisms] :
     TorsorClasses.{w} G → TorsorClasses.{w} (G.map L) :=
-  Quotient.lift (fun F => TorsorClasses.mk (F.1.map L) (PseudoTorsor.isTorsor_map L F.2))
+  Quotient.lift (fun F => TorsorClasses.mk (F.val.map L) (PseudoTorsor.isTorsor_map L F.property))
     (fun _ _ ⟨e, _⟩ => TorsorClasses.mk_eq_mk_of_hom _ _ (e.map L))
 
 /-- The map on first cohomology sends the class of a torsor to the class of its image. -/

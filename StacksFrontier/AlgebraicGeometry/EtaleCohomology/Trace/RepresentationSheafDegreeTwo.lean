@@ -37,7 +37,7 @@ universe u
 
 namespace AlgebraicGeometry
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1] (x : GeometricPoint X.1)
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj] (x : GeometricPoint X.obj)
   (Λ : Type) [Ring Λ] [Finite Λ]
 
 /-- Sheafification of presheaves of `Λ`-modules on Mathlib's small étale site, pinned at
@@ -52,14 +52,14 @@ local instance (priority := 3000) etaleModules_enoughInjectives_objectUniverse_d
     (Λ : Type) [Ring Λ] (Y : Scheme.{u}) : EnoughInjectives (EtaleModules.{u, 0} Λ Y) :=
   etaleModules_enoughInjectives.{u, 0} Λ Y
 
-variable {k : Type u} [Field k] (f : X.1 ⟶ Spec (.of k)) (K : Type u) [Field K] [Algebra k K]
+variable {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k)) (K : Type u) [Field K] [Algebra k K]
 
 /-- **The effacement hypothesis in degree two.** For `X` quasi-compact and quasi-separated over
 `k`, `K/k` algebraic with `K` algebraically closed, `X_K` a smooth proper connected curve over
 `K` whose fundamental group at `z` surjects continuously onto `ℤ/#Λ^(e+1)` for every `e`, and
 `#Λ` invertible in `K`, every class of `H²(X_K, ℱ_M)` dies under the restriction to
 `X_K` of the unit `ℱ_M ⟶ π_* π^* ℱ_M` of some surjective finite étale `π : Y ⟶ X`. -/
-theorem exists_unit_map_eq_zero_of_eq_two [CompactSpace X.1] [QuasiSeparatedSpace X.1]
+theorem exists_unit_map_eq_zero_of_eq_two [CompactSpace X.obj] [QuasiSeparatedSpace X.obj]
     [Algebra.IsAlgebraic k K] [IsAlgClosed K]
     [ConnectedSpace (Stacks.Frobenius.fieldBaseChange (Over.mk f) K)]
     [IsCurve K (pullback.snd (Over.mk f).hom (Stacks.Frobenius.specAlgebraMap k K))]
@@ -71,18 +71,18 @@ theorem exists_unit_map_eq_zero_of_eq_two [CompactSpace X.1] [QuasiSeparatedSpac
           Multiplicative (ZMod (Nat.card Λ ^ (e + 1))),
         IsOpen (χ.ker : Set (EtaleFundamentalGroup _ z)) ∧ Function.Surjective χ)
     (hΛ : IsUnit ((Nat.card Λ : ℕ) : K))
-    (M : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 x))
+    (M : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj x))
     (ξ : ((etaleModuleGlobalSections.{u, 0} Λ
         (Stacks.Frobenius.fieldBaseChange (Over.mk f) K)).rightDerived (1 + 1)).obj
           ((geometricRepresentationSheaf B X x Λ f K).obj M)) :
-    ∃ (Y : Scheme.{u}) (π : Y ⟶ X.1) (_ : IsFinite π) (_ : Etale π) (_ : Surjective π),
+    ∃ (Y : Scheme.{u}) (π : Y ⟶ X.obj) (_ : IsFinite π) (_ : Etale π) (_ : Surjective π),
       ((etaleModuleGlobalSections.{u, 0} Λ
         (Stacks.Frobenius.fieldBaseChange (Over.mk f) K)).rightDerived (1 + 1)).map
         ((etaleModuleInverseImage.{u, 0} Λ
           (pullback.fst (Over.mk f).hom (Stacks.Frobenius.specAlgebraMap k K))).map
           ((etaleModuleInverseImageAdj.{u, 0} Λ π).unit.app
             ((representationSheaf.{u, 0} B X x Λ).obj M))) ξ = 0 := by
-  have : ConnectedSpace (Over.mk f).left := inferInstanceAs (ConnectedSpace X.1)
+  have : ConnectedSpace (Over.mk f).left := inferInstanceAs (ConnectedSpace X.obj)
   let i' := pullback.fst (Over.mk f).hom (Stacks.Frobenius.specAlgebraMap k K)
   have hdom : DominatesFiniteEtale i' := dominatesFiniteEtale_pullbackFst_of_isAlgebraic k K f
   obtain ⟨T, p, hpf, hpe, hps, A, hA, hAn, ⟨e⟩⟩ :=

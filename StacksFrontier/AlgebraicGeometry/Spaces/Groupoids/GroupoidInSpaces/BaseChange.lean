@@ -1,6 +1,7 @@
 module
 
 public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.GroupoidInSpaces.PointwiseBaseChange
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Base change of a groupoid in algebraic spaces (Stacks 0DTA)
@@ -144,14 +145,14 @@ noncomputable def baseChange {C : BigFppfSite.{u}} {S : Scheme.{u}}
         intro a
         have h := congrArg (fun k => k.hom.app T a) G.target_over
         simpa [tT, qT, rT] using h
-      have hc : ∀ p, rT (cT p) = rT p.1.1 := by
+      have hc : ∀ p, rT (cT p) = rT p.val.1 := by
         intro p
         have hfst :
             (pullback.fst G.source.hom G.target.hom).app T
                 ((composableToPullback G.source.hom G.target.hom).app T p) =
-              p.1.1 := by
+              p.val.1 := by
           change (composableToPullback G.source.hom G.target.hom ≫
-            pullback.fst G.source.hom G.target.hom).app T p = p.1.1
+            pullback.fst G.source.hom G.target.hom).app T p = p.val.1
           rw [composableToPullback]
           rw [pullback.lift_fst]
           rfl
@@ -244,14 +245,14 @@ noncomputable def baseChange {C : BigFppfSite.{u}} {S : Scheme.{u}}
         intro p
         let q : Q'.obj.obj T :=
           (composableToPullback source'.hom target'.hom).app T p
-        have hqFst : (pullback.fst source'.hom target'.hom).app T q = p.1.1 := by
+        have hqFst : (pullback.fst source'.hom target'.hom).app T q = p.val.1 := by
           change ((composableToPullback source'.hom target'.hom ≫
-            pullback.fst source'.hom target'.hom).app T) p = p.1.1
+            pullback.fst source'.hom target'.hom).app T) p = p.val.1
           rw [composableToPullback, pullback.lift_fst]
           rfl
-        have hqSnd : (pullback.snd source'.hom target'.hom).app T q = p.1.2 := by
+        have hqSnd : (pullback.snd source'.hom target'.hom).app T q = p.val.2 := by
           change ((composableToPullback source'.hom target'.hom ≫
-            pullback.snd source'.hom target'.hom).app T) p = p.1.2
+            pullback.snd source'.hom target'.hom).app T) p = p.val.2
           rw [composableToPullback, pullback.lift_snd]
           rfl
         apply Subtype.ext
@@ -269,7 +270,7 @@ noncomputable def baseChange {C : BigFppfSite.{u}} {S : Scheme.{u}}
               arrBase.hom.app T (p₁.hom.app T q) := by
             simpa [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app,
               CategoryTheory.comp_apply, ConcreteCategory.comp_apply] using hFst
-          have hP₁ : p₁.hom.app T q = p.1.1 := by
+          have hP₁ : p₁.hom.app T q = p.val.1 := by
             change (pullback.fst source'.hom target'.hom).app T q = p.val.1
             exact hqFst
           rw [eRf, hFst', hP₁]

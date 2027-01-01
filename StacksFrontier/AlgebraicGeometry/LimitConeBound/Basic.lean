@@ -83,7 +83,7 @@ abbrev stageRingEquiv (T : Finset (Type u)) :
 /-- Restriction of a subset of a later stage to an earlier one. -/
 def restrict {T T' : Finset (Type u)} (h : T ≤ T') :
     stageSet.{u} T' → stageSet.{u} T :=
-  fun U => (fun x : {x // x ∈ T} => (⟨x.1, h x.2⟩ : {x // x ∈ T'})) ⁻¹' U
+  fun U => (fun x : {x // x ∈ T} => (⟨x.val, h x.property⟩ : {x // x ∈ T'})) ⁻¹' U
 
 /-- Precomposition with a map of index sets, as a ring homomorphism of function rings. -/
 def precomp {A B : Type (u + 1)} (r : A → B) : (B → ZMod 2) →+* (A → ZMod 2) where

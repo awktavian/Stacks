@@ -62,22 +62,22 @@ def spacePointsOverIsoOfIso (e : H ≅ H') {p : H ⟶ Y} {p' : H' ⟶ Y} (he : e
   have hinv : e.inv ≫ p = p' := by rw [← he, Iso.inv_hom_id_assoc]
   NatIso.ofComponents
     (fun T => Equiv.toIso
-      { toFun := fun x => ⟨e.hom.hom.app (op T.unop.left) x.1,
-          (congrArg (fun k => k.hom.app (op T.unop.left) x.1) he).trans x.2⟩
-        invFun := fun x => ⟨e.inv.hom.app (op T.unop.left) x.1,
-          (congrArg (fun k => k.hom.app (op T.unop.left) x.1) hinv).trans x.2⟩
+      { toFun := fun x => ⟨e.hom.hom.app (op T.unop.left) x.val,
+          (congrArg (fun k => k.hom.app (op T.unop.left) x.val) he).trans x.property⟩
+        invFun := fun x => ⟨e.inv.hom.app (op T.unop.left) x.val,
+          (congrArg (fun k => k.hom.app (op T.unop.left) x.val) hinv).trans x.property⟩
         left_inv := fun x => Subtype.ext
-          (congrArg (fun k => k.hom.app (op T.unop.left) x.1) e.hom_inv_id)
+          (congrArg (fun k => k.hom.app (op T.unop.left) x.val) e.hom_inv_id)
         right_inv := fun x => Subtype.ext
-          (congrArg (fun k => k.hom.app (op T.unop.left) x.1) e.inv_hom_id) })
+          (congrArg (fun k => k.hom.app (op T.unop.left) x.val) e.inv_hom_id) })
     (fun {T T'} g => by
       refine ConcreteCategory.hom_ext _ _ fun (x : spacePointsOverObj p T.unop) => Subtype.ext ?_
-      exact NatTrans.naturality_apply e.hom.hom g.unop.left.op x.1)
+      exact NatTrans.naturality_apply e.hom.hom g.unop.left.op x.val)
 
 /-- The isomorphism of points over `Y` acts on sections through the isomorphism of spaces. -/
 theorem spacePointsOverIsoOfIso_hom_app_coe (e : H ≅ H') {p : H ⟶ Y} {p' : H' ⟶ Y}
     (he : e.hom ≫ p' = p) (T : SchemesOver Y) (x : spacePointsOverObj p T) :
-    (((spacePointsOverIsoOfIso e he).hom.app (op T)) x).1 = e.hom.hom.app (op T.left) x.1 :=
+    (((spacePointsOverIsoOfIso e he).hom.app (op T)) x).val = e.hom.hom.app (op T.left) x.val :=
   rfl
 
 end Iso
@@ -91,25 +91,25 @@ variable {Y Y' H H' : AlgebraicSpaces B S hS} {q : Y' ⟶ Y} {p : H ⟶ Y} {a : 
 section of `H` lying over the section of `Y` that the test scheme is. -/
 theorem spacePointsOver_baseChange_fst (sq : IsPullback a.hom p'.hom p.hom q.hom)
     (T : SchemesOver Y') (x : spacePointsOverObj p' T) :
-    p.hom.app _ (a.hom.app _ x.1) = testPoint ((CostructuredArrow.map q).obj T) :=
-  (congrArg (fun k => k.app (op T.left) x.1) sq.w).trans
-    ((congrArg (q.hom.app (op T.left)) x.2).trans (testPoint_map q T).symm)
+    p.hom.app _ (a.hom.app _ x.val) = testPoint ((CostructuredArrow.map q).obj T) :=
+  (congrArg (fun k => k.app (op T.left) x.val) sq.w).trans
+    ((congrArg (q.hom.app (op T.left)) x.property).trans (testPoint_map q T).symm)
 
 /-- The morphism of presheaves to `H'` attached to a section of `H` lying over the section of
 `Y` that a test scheme over `Y'` is. -/
 def spacePointsOverBaseChangeLift (sq : IsPullback a.hom p'.hom p.hom q.hom) (T : SchemesOver Y')
     (y : spacePointsOverObj p ((CostructuredArrow.map q).obj T)) :
-    yoneda.obj T.left ⟶ H'.1 :=
-  sq.lift (yonedaEquiv.symm y.1) T.hom.hom (yonedaEquiv.injective (by
+    yoneda.obj T.left ⟶ H'.obj :=
+  sq.lift (yonedaEquiv.symm y.val) T.hom.hom (yonedaEquiv.injective (by
     rw [yonedaEquiv_comp, Equiv.apply_symm_apply]
-    exact y.2))
+    exact y.property))
 
 /-- The lift of a section `y` of `H`, followed by `H' ⟶ H`, is the morphism from the Yoneda
 presheaf of the test scheme to `H` given by `y`. -/
 @[reassoc (attr := simp)]
 theorem spacePointsOverBaseChangeLift_fst (sq : IsPullback a.hom p'.hom p.hom q.hom)
     (T : SchemesOver Y') (y : spacePointsOverObj p ((CostructuredArrow.map q).obj T)) :
-    spacePointsOverBaseChangeLift sq T y ≫ a.hom = yonedaEquiv.symm y.1 :=
+    spacePointsOverBaseChangeLift sq T y ≫ a.hom = yonedaEquiv.symm y.val :=
   sq.lift_fst _ _ _
 
 /-- The lift of a section of `H`, followed by `H' ⟶ Y'`, is the structure morphism of the test
@@ -127,28 +127,28 @@ def spacePointsOverBaseChangeIsoOfIsPullback (sq : IsPullback a.hom p'.hom p.hom
   NatIso.ofComponents
     (fun T => Equiv.toIso
       { toFun := fun (x : spacePointsOverObj p' T.unop) =>
-          ⟨a.hom.app (op T.unop.left) x.1, spacePointsOver_baseChange_fst sq T.unop x⟩
+          ⟨a.hom.app (op T.unop.left) x.val, spacePointsOver_baseChange_fst sq T.unop x⟩
         invFun := fun (y : spacePointsOverObj p ((CostructuredArrow.map q).obj T.unop)) =>
           ⟨yonedaEquiv (spacePointsOverBaseChangeLift sq T.unop y), by
           rw [← yonedaEquiv_comp, spacePointsOverBaseChangeLift_snd]
           rfl⟩
         left_inv := fun (x : spacePointsOverObj p' T.unop) => Subtype.ext (by
-          change yonedaEquiv (spacePointsOverBaseChangeLift sq T.unop _) = x.1
-          refine (congrArg yonedaEquiv (sq.hom_ext (l := yonedaEquiv.symm x.1) ?_ ?_)).trans
-            (yonedaEquiv.apply_symm_apply x.1)
+          change yonedaEquiv (spacePointsOverBaseChangeLift sq T.unop _) = x.val
+          refine (congrArg yonedaEquiv (sq.hom_ext (l := yonedaEquiv.symm x.val) ?_ ?_)).trans
+            (yonedaEquiv.apply_symm_apply x.val)
           · rw [spacePointsOverBaseChangeLift_fst, yonedaEquiv_symm_naturality_right]
           · rw [spacePointsOverBaseChangeLift_snd]
             exact yonedaEquiv.injective (by
               rw [yonedaEquiv_comp, Equiv.apply_symm_apply]
-              exact x.2.symm))
+              exact x.property.symm))
         right_inv := fun (y : spacePointsOverObj p ((CostructuredArrow.map q).obj T.unop)) =>
           Subtype.ext (by
-          change a.hom.app _ (yonedaEquiv (spacePointsOverBaseChangeLift sq T.unop y)) = y.1
+          change a.hom.app _ (yonedaEquiv (spacePointsOverBaseChangeLift sq T.unop y)) = y.val
           rw [← yonedaEquiv_comp, spacePointsOverBaseChangeLift_fst,
             Equiv.apply_symm_apply]) })
     (fun {T T'} g => by
       refine ConcreteCategory.hom_ext _ _ fun (x : spacePointsOverObj p' T.unop) => Subtype.ext ?_
-      exact NatTrans.naturality_apply a.hom g.unop.left.op x.1)
+      exact NatTrans.naturality_apply a.hom g.unop.left.op x.val)
 
 end BaseChange
 
@@ -165,12 +165,12 @@ theorem exists_scheme_spacePointsOver_iso {T : BigFppfOver B S hS} {H : Algebrai
       _root_.AlgebraicGeometry.IsAffineHom ((BigFppfOver.toScheme B S hS).map w) ∧
         LocallyOfFinitePresentation ((BigFppfOver.toScheme B S hS).map w) ∧
           Nonempty (spacePointsOver ((schemeSpaceFunctor B S hS).map w) ≅ spacePointsOver p) := by
-  obtain ⟨W, e, P, he, hP⟩ := exists_representing_over_of_isAffineHom B S hS H.2 p.hom hp
-  have hsq : IsPullback e.inv (yoneda.map P) p.hom (𝟙 ((schemeSpaceFunctor B S hS).obj T).1) :=
+  obtain ⟨W, e, P, he, hP⟩ := exists_representing_over_of_isAffineHom B S hS H.property p.hom hp
+  have hsq : IsPullback e.inv (yoneda.map P) p.hom (𝟙 ((schemeSpaceFunctor B S hS).obj T).obj) :=
     @IsPullback.of_horiz_isIso _ _ _ _ _ _ _ _ _ _ inferInstance (IsIso.id _)
       ⟨he.trans (Category.comp_id _).symm⟩
   have hPfp : IsFinitePresentation B S hS (yoneda.map P) :=
-    IsFinitePresentation.of_isPullback B S hS (isAlgebraicSpace_yoneda B S hS W) H.2
+    IsFinitePresentation.of_isPullback B S hS (isAlgebraicSpace_yoneda B S hS W) H.property
       (isAlgebraicSpace_yoneda B S hS T) (isAlgebraicSpace_yoneda B S hS T) hsq hfp
   have hPlfp : LocallyOfFinitePresentation ((BigFppfOver.toScheme B S hS).map P) :=
     (holdsOnEveryEtaleChart_yoneda_map_iff B S hS

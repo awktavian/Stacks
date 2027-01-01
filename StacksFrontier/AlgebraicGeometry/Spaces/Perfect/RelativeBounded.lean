@@ -62,6 +62,14 @@ Restriction to a slice and restriction of scalars are exact, so both commute wit
 * [Stacks Project, Tag 090H](https://stacks.math.columbia.edu/tag/090H)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasBinaryProducts
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -74,7 +82,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
 
 /-- **Restriction of scalars along `f⁻¹𝒪_Y ⟶ 𝒪_X` detects zero modules.** -/
-theorem isZero_of_isZero_scalarRestriction (M : Modules.{u, u} B S hS X.1 X.2)
+theorem isZero_of_isZero_scalarRestriction (M : Modules.{u, u} B S hS X.obj X.property)
     (h : IsZero ((scalarRestriction B S hS f).obj M)) : IsZero M := by
   rw [IsZero.iff_id_eq_zero] at h ⊢
   ext U x
@@ -85,7 +93,7 @@ attribute [local instance] Stacks.hasSheafCompose_forget₂_commRingCat
   RingedSite.sliceRestrictionPreservesFiniteLimits
   RingedSite.sliceRestrictionPreservesFiniteColimits
 
-variable [HasDerivedCategory.{d} (Modules.{u, u} B S hS X.1 X.2)]
+variable [HasDerivedCategory.{d} (Modules.{u, u} B S hS X.obj X.property)]
     [HasDerivedCategory.{e} (RingedSite.Modules.{u + 1, u, u} (inverseImageRingedSite B S hS f))]
     [∀ U : (inverseImageRingedSite B S hS f).C,
       HasDerivedCategory.{e}
@@ -100,22 +108,23 @@ is bounded.** Let `f : X ⟶ Y` be a morphism of algebraic spaces with `X` quasi
 `E` be an object of `D(𝒪_X)` whose restriction of scalars to `D(f⁻¹𝒪_Y)` locally has finite Tor
 dimension, measured against any family `T` of derived tensor products on the slices. Then the
 cohomology sheaves of `E` vanish outside a finite interval. -/
-theorem isBounded_of_locallyHasFiniteTorDimension (hqc : IsQuasiCompactSpace B S hS X.1)
+theorem isBounded_of_locallyHasFiniteTorDimension (hqc : IsQuasiCompactSpace B S hS X.obj)
     (T : ∀ U : (inverseImageRingedSite B S hS f).C,
       Stacks.SheafOfModules.DerivedTensorProduct.{u + 1, u, u, e}
         ((inverseImageRingedSite B S hS f).over U))
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
     (hE : LocallyHasFiniteTorDimension T ((derivedScalarRestriction B S hS f).obj E)) :
     DerivedCategoryB.IsBounded E := by
-  obtain ⟨U, hUaff, hcov⟩ := SmallEtale.exists_affineObject_coversTop B S hS X.1 X.2 hqc
+  obtain ⟨U, hUaff, hcov⟩ := SmallEtale.exists_affineObject_coversTop B S hS X.obj X.property hqc
   obtain ⟨ι, -, V, g, a, b, hg, hamp⟩ :=
     exists_finite_covering_hasTorAmplitude_of_locallyHasFiniteTorDimension
-      T _ hE U (isQuasiCompactObject_of_isAffine B S hS X.1 U hUaff)
+      T _ hE U (isQuasiCompactObject_of_isAffine B S hS X.obj U hUaff)
   have hV : (inverseImageRingedSite B S hS f).J.CoversTop
       (fun p : (_ : PUnit.{u + 2}) × ι => V p.2) :=
     Stacks.Sites.coversTop_bind hcov (fun _ => g) fun _ => hg
   have key : ∀ n : ℤ, n ∉ Set.Icc a b →
-      IsZero ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) n).obj E) := by
+      IsZero ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property)
+          n).obj E) := by
     intro n hn
     refine isZero_of_isZero_scalarRestriction B S hS f _ ?_
     refine Stacks.SheafOfModules.isZero_of_coversTop hV _ fun p => ?_
@@ -140,12 +149,12 @@ theorem isBounded_of_locallyHasFiniteTorDimension (hqc : IsQuasiCompactSpace B S
 /-- **An object perfect relative to `Y` on a quasi-compact algebraic space is bounded.** Let
 `f : X ⟶ Y` be a flat morphism of algebraic spaces, locally of finite presentation, with `X`
 quasi-compact. Then every `Y`-perfect object of `D(𝒪_X)` (Stacks 0DKN) is bounded. -/
-theorem isBounded_of_isPerfectRelativeTo (hqc : IsQuasiCompactSpace B S hS X.1)
+theorem isBounded_of_isPerfectRelativeTo (hqc : IsQuasiCompactSpace B S hS X.obj)
     (hflat : IsFlat B S hS f.hom) (hlfp : IsLocallyOfFinitePresentation B S hS f.hom)
     (T : ∀ U : (inverseImageRingedSite B S hS f).C,
       Stacks.SheafOfModules.DerivedTensorProduct.{u + 1, u, u, e}
         ((inverseImageRingedSite B S hS f).over U))
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
     (hE : IsPerfectRelativeTo B S hS f hflat hlfp T E) :
     DerivedCategoryB.IsBounded E :=
   isBounded_of_locallyHasFiniteTorDimension B S hS f hqc T E hE.2

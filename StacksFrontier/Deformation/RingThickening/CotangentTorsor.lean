@@ -80,7 +80,7 @@ theorem isomorphismClassesCotangentTorsor_vsub (h : Nonempty (S.CompatibleExtens
         (Quotient.mk (CompatibleExtension.isomorphicSetoid S) Y)
         (Quotient.mk (CompatibleExtension.isomorphicSetoid S) X) =
       cotangentExtOneEquiv.{u₁, u₂, u₄, v} S
-        (obstructionClass (comparisonDiagram X Y)).1 :=
+        (obstructionClass (comparisonDiagram X Y)).val :=
   congrArg (cotangentExtOneEquiv.{u₁, u₂, u₄, v} S)
     (isomorphismClasses_vsub_eq_obstructionClass S h X Y)
 

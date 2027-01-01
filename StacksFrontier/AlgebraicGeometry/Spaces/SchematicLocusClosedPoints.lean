@@ -109,8 +109,8 @@ theorem isRepresentable_of_isNoetherian_of_isClosed_mem_range
       ∃ G : Subfunctor F, IsOpenSubspace B S hS G ∧ G.toFunctor.IsRepresentable ∧
         x ∈ Set.range (pointsMap B S hS G.toFunctor G.ι)) :
     F.IsRepresentable := by
-  obtain ⟨hsober, hnoeth⟩ := stacksSober_and_noetherianSpace_points_of_isNoetherian B S hS hZ hF hN
-  have : T0Space (points B S hS F) := (stacksSober_iff_t0_and_quasiSober.1 hsober).1
+  obtain ⟨⟨_, _⟩, hnoeth⟩ :=
+    t0Space_and_quasiSober_and_noetherianSpace_points_of_isNoetherian B S hS hZ hF hN
   refine isRepresentable_of_isClosed_mem_range_schematicLocus B S hS hF fun x hx => ?_
   obtain ⟨G, hG, hGrep, hxG⟩ := h x hx
   exact mem_range_pointsMap_schematicLocus_of_mem_range B S hS G hG hGrep hxG

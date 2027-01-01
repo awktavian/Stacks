@@ -60,11 +60,11 @@ theorem exists_specializes_of_flat_resLE {X Y : Scheme.{u}} (g : X ⟶ Y) (U : Y
   have : Flat gU := ‹_›
   let xU : (g ⁻¹ᵁ U).toScheme := ⟨x, hx⟩
   let ηU : U.toScheme := ⟨y, hy⟩
-  have hres (a : (g ⁻¹ᵁ U).toScheme) : (gU a).1 = g a.1 := by
+  have hres (a : (g ⁻¹ᵁ U).toScheme) : (gU a).val = g a.val := by
     simpa [gU] using Scheme.Hom.coe_resLE_apply (f := g) (e := le_rfl) a
   have hspecU : ηU ⤳ gU xU := (subtype_specializes_iff _ _).2 (by rwa [hres])
   obtain ⟨xgenU, hgenSpec, hgenMap⟩ := Flat.generalizingMap gU hspecU
-  exact ⟨xgenU.1, (hres xgenU).symm.trans (congrArg Subtype.val hgenMap),
+  exact ⟨xgenU.val, (hres xgenU).symm.trans (congrArg Subtype.val hgenMap),
     (subtype_specializes_iff xgenU xU).1 hgenSpec⟩
 
 /-- Let `f : X ⟶ Y` be a finite type morphism with `Y` irreducible with generic point `η`.
@@ -97,8 +97,8 @@ theorem exists_open_forall_exists_specializes_generic_fiber
   let η₀ : Y₀ := eY.symm η
   have hη₀ : IsGenericPoint η₀ Set.univ := by simpa [η₀] using hη.image eY.symm.continuous
   have hηU : η₀ ∈ U :=
-    (hη₀.mem_open_set_iff U.2).2 (by simpa using hUdense.nonempty_iff.mpr ⟨η₀⟩)
-  refine ⟨r '' (U : Set Y₀), hr.isOpenMap _ U.2, ⟨r η₀, ⟨η₀, hηU, rfl⟩⟩, ?_⟩
+    (hη₀.mem_open_set_iff U.is_open').2 (by simpa using hUdense.nonempty_iff.mpr ⟨η₀⟩)
+  refine ⟨r '' (U : Set Y₀), hr.isOpenMap _ U.is_open', ⟨r η₀, ⟨η₀, hηU, rfl⟩⟩, ?_⟩
   rintro x ⟨y₀, hy₀, hxy⟩
   obtain ⟨x₀, rfl⟩ := hp.surjective x
   have hcomm (a : X₀) : f (p a) = r (g a) := by

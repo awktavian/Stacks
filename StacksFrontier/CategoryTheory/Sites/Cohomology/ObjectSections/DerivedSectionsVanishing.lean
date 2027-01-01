@@ -101,7 +101,7 @@ torsion-free. -/
 private lemma isTorsionFree_sheafify_free (Q : Dᵒᵖ ⥤ Type v) (X : Dᵒᵖ) :
     Module.IsTorsionFree ℤ (((presheafToSheaf K Ab.{v}).obj (Q ⋙ AddCommGrpCat.free)).obj.obj X) :=
   ModuleSheafCohomology.isTorsionFree_sheafify K _ (fun Y => by
-    change Module.IsTorsionFree ℤ (FreeAbelianGroup (Q.obj Y))
+    change Module.IsTorsionFree ℤ (FreeAddCommGroup (Q.obj Y))
     exact Module.Flat.isTorsionFree) X
 
 /-- Every abelian sheaf is an epimorphic image of a sectionwise torsion-free one, namely of the
@@ -111,20 +111,20 @@ private lemma exists_isTorsionFree_epi (F : Sheaf K Ab.{v}) :
       (∀ X, Module.IsTorsionFree ℤ (G.obj.obj X)) ∧ Epi p := by
   let P := F.obj ⋙ forget Ab.{v} ⋙ AddCommGrpCat.free
   let ε : P ⟶ F.obj :=
-    { app X := AddCommGrpCat.ofHom (FreeAbelianGroup.lift (fun x : F.obj.obj X => x))
+    { app X := AddCommGrpCat.ofHom (FreeAddCommGroup.lift (fun x : F.obj.obj X => x))
       naturality _ _ f := by
         apply AddCommGrpCat.hom_ext
-        apply FreeAbelianGroup.lift_ext
+        apply FreeAddCommGroup.lift_ext
         intro x
-        change FreeAbelianGroup.lift (fun x => x)
-            (FreeAbelianGroup.map (F.obj.map f) (FreeAbelianGroup.of x)) =
-          F.obj.map f (FreeAbelianGroup.lift (fun x => x) (FreeAbelianGroup.of x))
+        change FreeAddCommGroup.lift (fun x => x)
+            (FreeAddCommGroup.map (F.obj.map f) (FreeAddCommGroup.of x)) =
+          F.obj.map f (FreeAddCommGroup.lift (fun x => x) (FreeAddCommGroup.of x))
         simp }
   have hε : Epi ε := by
     have (X : Dᵒᵖ) : Epi (ε.app X) := by
       rw [AddCommGrpCat.epi_iff_surjective]
       intro x
-      exact ⟨FreeAbelianGroup.of x, FreeAbelianGroup.lift_apply_of _ x⟩
+      exact ⟨FreeAddCommGroup.of x, FreeAddCommGroup.lift_apply_of _ x⟩
     exact NatTrans.epi_of_epi_app ε
   refine ⟨(presheafToSheaf K Ab.{v}).obj P,
     (presheafToSheaf K Ab.{v}).map ε ≫ (sheafificationAdjunction K Ab.{v}).counit.app F,

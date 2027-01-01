@@ -32,7 +32,7 @@ variable {X : Scheme.{u}} (𝒞 : X.Modules)
 
 /-- A finite locally free `𝒪_X`-module `𝒞` is quasi-coherent. -/
 instance isQuasicoherent_C : 𝒞.IsQuasicoherent :=
-  Stacks.AlgebraicGeometry.CoherenceCriteria.isQuasicoherent_of_isFiniteLocallyFree _
+  Stacks.AlgebraicGeometry.CoherenceCriteria.isQuasicoherent_of_isFiniteLocallyFree.{u} _
 
 /-- **The morphism `C ⟶ 𝐕(𝒞)` over `X`** classified by `m ↦ m / T`. -/
 def toVectorBundle :
@@ -303,7 +303,7 @@ over `X` given by `m ↦ m / T` is an isomorphism. -/
 instance isIso_toVectorBundle : IsIso (toVectorBundle 𝒞 r).left := by
   have := Scheme.Modules.isAffineHom_vectorBundleOver X (F := 𝒞)
   let U : X.affineOpens → (Scheme.Modules.vectorBundle X 𝒞).Opens := fun V =>
-    Scheme.Modules.vectorBundleToBase X 𝒞 ⁻¹ᵁ V.1
+    Scheme.Modules.vectorBundleToBase X 𝒞 ⁻¹ᵁ V.val
   have hU : ⨆ V, U V = ⊤ := by
     refine top_le_iff.1 fun z _ => ?_
     obtain ⟨V, hV, hzV, -⟩ := AlgebraicGeometry.exists_isAffineOpen_mem_and_subset
@@ -312,9 +312,10 @@ instance isIso_toVectorBundle : IsIso (toVectorBundle 𝒞 r).left := by
   rw [← MorphismProperty.isomorphisms.iff,
     IsZariskiLocalAtTarget.iff_of_iSup_eq_top (P := MorphismProperty.isomorphisms Scheme) U hU]
   intro V
-  have hpre := preimage_toVectorBundle 𝒞 r V.1
-  have hiso : IsIso ((toVectorBundle 𝒞 r).left.appLE (U V) (openToBase 𝒞 ⁻¹ᵁ V.1) hpre.ge) :=
-    (ConcreteCategory.isIso_iff_bijective _).2 (bijective_toVectorBundle_appLE 𝒞 r V.2 hpre.ge)
+  have hpre := preimage_toVectorBundle 𝒞 r V.val
+  have hiso : IsIso ((toVectorBundle 𝒞 r).left.appLE (U V) (openToBase 𝒞 ⁻¹ᵁ V.val) hpre.ge) :=
+    (ConcreteCategory.isIso_iff_bijective _).2 (bijective_toVectorBundle_appLE 𝒞 r
+        V.property hpre.ge)
   have happ : ((toVectorBundle 𝒞 r).left ∣_ U V).appTop =
       (toVectorBundle 𝒞 r).left.appLE ((U V).ι ''ᵁ ⊤)
         (((toVectorBundle 𝒞 r).left ⁻¹ᵁ U V).ι ''ᵁ ⊤)
@@ -326,9 +327,10 @@ instance isIso_toVectorBundle : IsIso (toVectorBundle 𝒞 r).left := by
       ((Scheme.Opens.ι_image_top _).trans hpre) (IsIso ·)).2 hiso
   have : IsAffine (U V).toScheme :=
     Scheme.Modules.isAffineOpen_preimage_vectorBundleToBase X 𝒞 V
-  have h₁ : IsAffineOpen (openToBase 𝒞 ⁻¹ᵁ V.1) := by
-    rw [← (openT 𝒞).ι.isAffineOpen_iff_of_isOpenImmersion, image_preimage_openToBase_eq 𝒞 V.2]
-    exact isAffineOpen_openW 𝒞 V.2
+  have h₁ : IsAffineOpen (openToBase 𝒞 ⁻¹ᵁ V.val) := by
+    rw [← (openT 𝒞).ι.isAffineOpen_iff_of_isOpenImmersion,
+        image_preimage_openToBase_eq 𝒞 V.property]
+    exact isAffineOpen_openW 𝒞 V.property
   have : IsAffine ((toVectorBundle 𝒞 r).left ⁻¹ᵁ U V).toScheme := hpre ▸ h₁
   exact isIso_of_isAffine_of_isIso_appTop _
 

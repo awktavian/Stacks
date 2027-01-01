@@ -75,13 +75,13 @@ def baseCatMap {Y' Y : AlgebraicSpaces B S hS} (g : Y' ⟶ Y) :
 /-- **The comparison of `𝒮_Y` with the category of elements of `Y`**: a test scheme `(T, h)` over
 `Y` goes to the section of `Y` over `T` that `h` is. -/
 def baseElementsEquivalence (Y : AlgebraicSpaces B S hS) :
-    BaseObjects Y ≌ (Stack.fibredCategory B S hS Y.1).val.obj :=
+    BaseObjects Y ≌ (Stack.fibredCategory B S hS Y.obj).val.obj :=
   (ULiftHom.equiv.symm.trans (schemesOverEquivYoneda Y)).trans
-    (PresheafOfCategories.costructuredArrowToElements Y.1).asEquivalence
+    (PresheafOfCategories.costructuredArrowToElements Y.obj).asEquivalence
 
 /-- The functor of `AlgebraicGeometry.Space.baseElementsEquivalence`. -/
 abbrev baseToElementsFunctor (Y : AlgebraicSpaces B S hS) :
-    BaseObjects Y ⥤ (Stack.fibredCategory B S hS Y.1).val.obj :=
+    BaseObjects Y ⥤ (Stack.fibredCategory B S hS Y.obj).val.obj :=
   (baseElementsEquivalence Y).functor
 
 /-- The functor `baseToElementsFunctor Y` is an equivalence of categories. -/
@@ -98,26 +98,28 @@ instance (Y : AlgebraicSpaces B S hS) : (baseToElementsFunctor Y).Faithful :=
 
 /-- The comparison as a 1-morphism over the site. -/
 def baseToElementsBased (Y : AlgebraicSpaces B S hS) :
-    (baseCatFiberedInGroupoids Y).val ⥤ᵇ (Stack.fibredCategory B S hS Y.1).val where
+    (baseCatFiberedInGroupoids Y).val ⥤ᵇ (Stack.fibredCategory B S hS Y.obj).val where
   toFunctor := baseToElementsFunctor Y
   w := rfl
 
 /-- **`𝒮_Y` is equivalent over the site to the category of elements of `Y`.** -/
 def baseEquivalenceOver (Y : AlgebraicSpaces B S hS) :
     StacksRepresentableCFG.EquivalenceOver (baseCatFiberedInGroupoids Y).val.p
-      (presheafOfCategories (Y.1 ⋙ typeToCat)).p :=
-  haveI : (show (baseCatFiberedInGroupoids Y).val.obj ⥤ (presheafOfCategories (Y.1 ⋙ typeToCat)).obj
+      (presheafOfCategories (Y.obj ⋙ typeToCat)).p :=
+  haveI : (show (baseCatFiberedInGroupoids Y).val.obj ⥤
+      (presheafOfCategories (Y.obj ⋙ typeToCat)).obj
     from baseToElementsFunctor Y).Full := (baseElementsEquivalence Y).full_functor
-  haveI : (show (baseCatFiberedInGroupoids Y).val.obj ⥤ (presheafOfCategories (Y.1 ⋙ typeToCat)).obj
+  haveI : (show (baseCatFiberedInGroupoids Y).val.obj ⥤
+      (presheafOfCategories (Y.obj ⋙ typeToCat)).obj
     from baseToElementsFunctor Y).Faithful := (baseElementsEquivalence Y).faithful_functor
   StacksRepresentableCFG.EquivalenceOver.ofIsEquivalenceOver
     (nonempty_isEquivalenceOver_of_forall_verticalObjPreimage
-      (baseCatFiberedInGroupoids Y).val.p (presheafOfCategories (Y.1 ⋙ typeToCat)).p
+      (baseCatFiberedInGroupoids Y).val.p (presheafOfCategories (Y.obj ⋙ typeToCat)).p
       (baseToElementsFunctor Y) rfl (fun y => ⟨ULiftHom.objUp.{u + 1, u + 1}
         (CostructuredArrow.mk (ObjectProperty.homMk (yonedaEquiv.symm y.fiber.as) :
           (schemeSpaceFunctor B S hS).obj y.base ⟶ Y)), rfl,
         PresheafOfCategories.elementsIsoOfBaseIso (Iso.refl y.base) (by
-          change _ = Y.1.map (𝟙 y.base).op (yonedaEquiv (yonedaEquiv.symm y.fiber.as))
+          change _ = Y.obj.map (𝟙 y.base).op (yonedaEquiv (yonedaEquiv.symm y.fiber.as))
           rw [Equiv.apply_symm_apply]
           simp),
         rfl⟩)).some
@@ -125,7 +127,7 @@ def baseEquivalenceOver (Y : AlgebraicSpaces B S hS) :
 /-- **`𝒮_Y` is representable by the algebraic space `Y`.** -/
 theorem isRepresentableByAlgebraicSpace_baseCat (Y : AlgebraicSpaces B S hS) :
     Stack.IsRepresentableByAlgebraicSpace B S hS (baseCatFiberedInGroupoids Y) :=
-  ⟨Y.1, Y.2, ⟨baseEquivalenceOver Y⟩⟩
+  ⟨Y.obj, Y.property, ⟨baseEquivalenceOver Y⟩⟩
 
 /-- **Stacks 02ZZ for `𝒮_{Y'} ⟶ 𝒮_Y`**: it is representable by algebraic spaces. -/
 theorem isRepresentableByAlgebraicSpaces_baseBasedMap {Y' Y : AlgebraicSpaces B S hS}
@@ -136,7 +138,7 @@ theorem isRepresentableByAlgebraicSpaces_baseBasedMap {Y' Y : AlgebraicSpaces B 
 /-- The square comparing `𝒮_{Y'} ⟶ 𝒮_Y` with the 1-morphism of categories of elements attached
 to `g` commutes. -/
 def baseToElementsSquare {Y' Y : AlgebraicSpaces B S hS} (g : Y' ⟶ Y) :
-    BasedFunctor.comp (baseToElementsBased Y') (Stack.associatedMap B S hS g.hom).1.hom ≅
+    BasedFunctor.comp (baseToElementsBased Y') (Stack.associatedMap B S hS g.hom).val.hom ≅
       BasedFunctor.comp (baseCatMap g).hom (baseToElementsBased Y) :=
   BasedNatIso.mkNatIso (Iso.refl _)
     (fun _ => IsHomLift.id rfl)
@@ -152,13 +154,15 @@ theorem hasRelativeProperty_baseCatMap_iff {Y' Y : AlgebraicSpaces B S hS} (g : 
     Stack.HasRelativeProperty B S hS P (baseCatMap g)
         (isRepresentableByAlgebraicSpaces_baseBasedMap g) ↔ P g := by
   have ha : Stack.IsRepresentableByAlgebraicSpaces B S hS
-      (Stack.associatedMap B S hS g.hom).1.hom :=
+      (Stack.associatedMap B S hS g.hom).val.hom :=
     (Stack.isRepresentableByAlgebraicSpaces_iff_associatedMap B S hS g.hom).1
-      (Space.isRepresentableByAlgebraicSpaces_of_isAlgebraicSpace B S hS Y'.2 Y.2 g.hom)
+      (Space.isRepresentableByAlgebraicSpaces_of_isAlgebraicSpace B S hS Y'.property
+          Y.property g.hom)
   refine (Stack.hasRelativeProperty_iff_of_equivalences B S hS P (baseCatMap g)
-    (Stack.associatedMap B S hS g.hom).1 (baseToElementsBased Y') (baseToElementsBased Y)
+    (Stack.associatedMap B S hS g.hom).val (baseToElementsBased Y') (baseToElementsBased Y)
     (baseToElementsSquare g) ha).symm.trans ?_
-  refine (Stack.hasRelativeProperty_iff_prop_representingMap B S hS P _ ha Y'.1 Y.1 Y'.2 Y.2
+  refine (Stack.hasRelativeProperty_iff_prop_representingMap B S hS P _ ha Y'.obj Y.obj Y'.property
+      Y.property
     (StacksRepresentableCFG.EquivalenceOver.refl _)
     (StacksRepresentableCFG.EquivalenceOver.refl _)).trans ?_
   rw [Stack.representingMap_associatedMap]

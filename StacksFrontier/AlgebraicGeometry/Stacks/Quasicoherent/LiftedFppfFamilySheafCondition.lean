@@ -237,10 +237,10 @@ Only the spelling of the site differs from
 `AlgebraicGeometry.BigFppfOver.sectionsPresheafOfModules`; naming it keeps every isomorphism of
 this file in one category, so that the arrows produced by the localization equivalence and the
 restriction maps of `𝒢^a` are comparable without transport. -/
-noncomputable def overPostSectionsPresheaf (x : 𝒳) (𝓕 : (p.obj x).left.1.Modules)
+noncomputable def overPostSectionsPresheaf (x : 𝒳) (𝓕 : (p.obj x).left.obj.Modules)
     (h𝓕 : 𝓕.IsQuasicoherent) :
     (Over ((p ⋙ Over.forget (B.obj hS)).obj x))ᵒᵖ ⥤ AddCommGrpCat.{u} :=
-  (@BigFppfOver.sectionsPresheafOfModules B (p.obj x).left.1 (p.obj x).left.2 𝓕).presheaf
+  (@BigFppfOver.sectionsPresheafOfModules B (p.obj x).left.obj (p.obj x).left.property 𝓕).presheaf
 
 /-! ### The identification of the sections -/
 
@@ -258,12 +258,12 @@ quasi-coherence makes `F|_{W_ét}` a sheaf, so the sheafification unit at that p
 invertible; and `AlgebraicGeometry.Stack.associatedModuleObjSmallEtaleBaseChangeIso` identifies
 the sheafified pullback with `(g^*𝓕)^a`. -/
 noncomputable def liftedSmallEtaleIso {x z : 𝒳} (φ : z ⟶ x)
-    (𝓕 : (p.obj x).left.1.Modules) (_h𝓕 : 𝓕.IsQuasicoherent)
-    (hMx : Presheaf.IsSheaf (SmallEtale.topology E (p.obj x).left.1
+    (𝓕 : (p.obj x).left.obj.Modules) (_h𝓕 : 𝓕.IsQuasicoherent)
+    (hMx : Presheaf.IsSheaf (SmallEtale.topology E (p.obj x).left.obj
         (contains_base B E h S hS p x))
       (restrictModuleToSmallEtale B E h S hS p hp x (etaleTopology B)
         (etaleTopology_le_topology B) F).presheaf)
-    (eU : (SmallEtale.associatedModule E (p.obj x).left.1
+    (eU : (SmallEtale.associatedModule E (p.obj x).left.obj
         (contains_base B E h S hS p x)).obj 𝓕 ≅
       ⟨restrictModuleToSmallEtale B E h S hS p hp x (etaleTopology B)
         (etaleTopology_le_topology B) F, hMx⟩)
@@ -271,19 +271,19 @@ noncomputable def liftedSmallEtaleIso {x z : 𝒳} (φ : z ⟶ x)
       (etaleTopology_le_topology B) F)) :
     (restrictModuleToSmallEtale B E h S hS p hp z (etaleTopology B)
         (etaleTopology_le_topology B) F).presheaf ≅
-      ((SmallEtale.associatedModule E (p.obj z).left.1 (contains_base B E h S hS p z)).obj
+      ((SmallEtale.associatedModule E (p.obj z).left.obj (contains_base B E h S hS p z)).obj
         ((Scheme.Modules.pullback (B.inclusion.map (p.map φ).left)).obj 𝓕)).val.presheaf := by
   have hunit : IsIso ((PresheafOfModules.sheafificationAdjunction
-      (𝟙 (SmallEtale.structureSheaf E (p.obj z).left.1
+      (𝟙 (SmallEtale.structureSheaf E (p.obj z).left.obj
         (contains_base B E h S hS p z)).obj)).unit.app
       (restrictModuleToSmallEtale B E h S hS p hp z (etaleTopology B)
         (etaleTopology_le_topology B) F)) :=
-    SmallEtale.isIso_sheafificationAdjunction_unit_app E (p.obj z).left.1
+    SmallEtale.isIso_sheafificationAdjunction_unit_app E (p.obj z).left.obj
       (contains_base B E h S hS p z) _ (hlqc.2 z).choose
   have ζ : (PresheafOfModules.pullback.{u}
         (smallEtaleStructureComparison B E h S hS p hp φ (etaleTopology B)
           (etaleTopology_le_topology B))).obj
-        ((SmallEtale.associatedModule E (p.obj x).left.1
+        ((SmallEtale.associatedModule E (p.obj x).left.obj
           (contains_base B E h S hS p x)).obj 𝓕).val ≅
       restrictModuleToSmallEtale B E h S hS p hp z (etaleTopology B)
         (etaleTopology_le_topology B) F :=
@@ -308,12 +308,12 @@ sections of the presheaf of Stacks 03DS of `g^*𝓕`, and
 `Stacks.Sites.quasiCoherentPresheafBaseChangeIso` reads those as the sections of the presheaf of
 Stacks 03DS of `𝓕` over `g`. -/
 noncomputable def liftedSectionsIso {x z : 𝒳} (φ : z ⟶ x)
-    (𝓕 : (p.obj x).left.1.Modules) (h𝓕 : 𝓕.IsQuasicoherent)
-    (hMx : Presheaf.IsSheaf (SmallEtale.topology E (p.obj x).left.1
+    (𝓕 : (p.obj x).left.obj.Modules) (h𝓕 : 𝓕.IsQuasicoherent)
+    (hMx : Presheaf.IsSheaf (SmallEtale.topology E (p.obj x).left.obj
         (contains_base B E h S hS p x))
       (restrictModuleToSmallEtale B E h S hS p hp x (etaleTopology B)
         (etaleTopology_le_topology B) F).presheaf)
-    (eU : (SmallEtale.associatedModule E (p.obj x).left.1
+    (eU : (SmallEtale.associatedModule E (p.obj x).left.obj
         (contains_base B E h S hS p x)).obj 𝓕 ≅
       ⟨restrictModuleToSmallEtale B E h S hS p hp x (etaleTopology B)
         (etaleTopology_le_topology B) F, hMx⟩)
@@ -327,14 +327,14 @@ noncomputable def liftedSectionsIso {x z : 𝒳} (φ : z ⟶ x)
       (etaleTopology_le_topology B) F).symm ≪≫
     (liftedSmallEtaleIso B E h S hS p hp F hlqc φ 𝓕 h𝓕 hMx eU hiso).app
       (op (smallEtaleFinal B E h S hS p z)) ≪≫
-    (SmallEtale.associatedModulePresheafIso E (p.obj z).left.1 (contains_base B E h S hS p z)
+    (SmallEtale.associatedModulePresheafIso E (p.obj z).left.obj (contains_base B E h S hS p z)
       ((Scheme.Modules.pullback (B.inclusion.map (p.map φ).left)).obj 𝓕)).app
       (op (smallEtaleFinal B E h S hS p z)) ≪≫
     ((Stacks.Sites.quasiCoherentPresheafBaseChangeIso 𝓕
         (Over.mk (B.inclusion.map (p.map φ).left))).app
-      (op ((SmallEtale.toOver E (p.obj z).left.1 (contains_base B E h S hS p z)).obj
+      (op ((SmallEtale.toOver E (p.obj z).left.obj (contains_base B E h S hS p z)).obj
         (smallEtaleFinal B E h S hS p z)))).symm ≪≫
-    (quasiCoherentPresheafFunctor (p.obj x).left.1 𝓕).mapIso
+    (quasiCoherentPresheafFunctor (p.obj x).left.obj 𝓕).mapIso
       (Iso.op (Over.isoMk (Iso.refl _) ?_))
   simp [smallEtaleFinal, SmallEtale.final, Over.post]
 
@@ -344,12 +344,12 @@ equivalence of **Stacks 06W0** produces over the object, followed by the restric
 the counit of that equivalence. -/
 noncomputable def overPostSectionsIso (x : 𝒳)
     (V : Over ((p ⋙ Over.forget (B.obj hS)).obj x))
-    (𝓕 : (p.obj x).left.1.Modules) (h𝓕 : 𝓕.IsQuasicoherent)
-    (hMx : Presheaf.IsSheaf (SmallEtale.topology E (p.obj x).left.1
+    (𝓕 : (p.obj x).left.obj.Modules) (h𝓕 : 𝓕.IsQuasicoherent)
+    (hMx : Presheaf.IsSheaf (SmallEtale.topology E (p.obj x).left.obj
         (contains_base B E h S hS p x))
       (restrictModuleToSmallEtale B E h S hS p hp x (etaleTopology B)
         (etaleTopology_le_topology B) F).presheaf)
-    (eU : (SmallEtale.associatedModule E (p.obj x).left.1
+    (eU : (SmallEtale.associatedModule E (p.obj x).left.obj
         (contains_base B E h S hS p x)).obj 𝓕 ≅
       ⟨restrictModuleToSmallEtale B E h S hS p hp x (etaleTopology B)
         (etaleTopology_le_topology B) F, hMx⟩)
@@ -379,12 +379,12 @@ def LiftedSectionsCocycle : Prop :=
   ∀ (F : PresheafOfModules.{u} (ringStructureSheafCore B S hS p hp (etaleTopology B)
       (etaleTopology_le_topology B)).obj)
     (hlqc : IsLocallyQuasicoherent B E h S hS p hp F) {x : 𝒳}
-    (𝓕 : (p.obj x).left.1.Modules) (h𝓕 : 𝓕.IsQuasicoherent)
-    (hMx : Presheaf.IsSheaf (SmallEtale.topology E (p.obj x).left.1
+    (𝓕 : (p.obj x).left.obj.Modules) (h𝓕 : 𝓕.IsQuasicoherent)
+    (hMx : Presheaf.IsSheaf (SmallEtale.topology E (p.obj x).left.obj
         (contains_base B E h S hS p x))
       (restrictModuleToSmallEtale B E h S hS p hp x (etaleTopology B)
         (etaleTopology_le_topology B) F).presheaf)
-    (eU : (SmallEtale.associatedModule E (p.obj x).left.1
+    (eU : (SmallEtale.associatedModule E (p.obj x).left.obj
         (contains_base B E h S hS p x)).obj 𝓕 ≅
       ⟨restrictModuleToSmallEtale B E h S hS p hp x (etaleTopology B)
         (etaleTopology_le_topology B) F, hMx⟩)
@@ -412,12 +412,12 @@ here is the bookkeeping of the counit of the localization equivalence, which is 
 pushed forward along the inclusion of the big fppf site into the schemes over `U`. -/
 theorem overPostSectionsIso_naturality (hcoc : LiftedSectionsCocycle B E h S hS p hp) (x : 𝒳)
     {V V' : Over ((p ⋙ Over.forget (B.obj hS)).obj x)} (r : V' ⟶ V)
-    (𝓕 : (p.obj x).left.1.Modules) (h𝓕 : 𝓕.IsQuasicoherent)
-    (hMx : Presheaf.IsSheaf (SmallEtale.topology E (p.obj x).left.1
+    (𝓕 : (p.obj x).left.obj.Modules) (h𝓕 : 𝓕.IsQuasicoherent)
+    (hMx : Presheaf.IsSheaf (SmallEtale.topology E (p.obj x).left.obj
         (contains_base B E h S hS p x))
       (restrictModuleToSmallEtale B E h S hS p hp x (etaleTopology B)
         (etaleTopology_le_topology B) F).presheaf)
-    (eU : (SmallEtale.associatedModule E (p.obj x).left.1
+    (eU : (SmallEtale.associatedModule E (p.obj x).left.obj
         (contains_base B E h S hS p x)).obj 𝓕 ≅
       ⟨restrictModuleToSmallEtale B E h S hS p hp x (etaleTopology B)
         (etaleTopology_le_topology B) F, hMx⟩)
@@ -471,7 +471,7 @@ noncomputable def overPostTransportSections (x : 𝒳) (M : AddCommGrpCat.{u}) :
 
 /-- The presheaf of sets the sheaf condition for `𝒢^a` of **Stacks 03DT** is about: `𝒢^a`
 followed by `Hom(M, -)`. -/
-noncomputable def overPostSectionsTypes (x : 𝒳) (𝓕 : (p.obj x).left.1.Modules)
+noncomputable def overPostSectionsTypes (x : 𝒳) (𝓕 : (p.obj x).left.obj.Modules)
     (h𝓕 : 𝓕.IsQuasicoherent) (M : AddCommGrpCat.{u}) :
     (Over ((p ⋙ Over.forget (B.obj hS)).obj x))ᵒᵖ ⥤ Type u :=
   overPostSectionsPresheaf B S hS p x 𝓕 h𝓕 ⋙ coyoneda.obj (op M)
@@ -480,12 +480,12 @@ noncomputable def overPostSectionsTypes (x : 𝒳) (𝓕 : (p.obj x).left.1.Modu
 the sections of the two presheaves the reduced sheaf condition is about. -/
 noncomputable def overPostSectionsMap
     (x : 𝒳) (V : Over ((p ⋙ Over.forget (B.obj hS)).obj x))
-    (𝓕 : (p.obj x).left.1.Modules) (h𝓕 : 𝓕.IsQuasicoherent)
-    (hMx : Presheaf.IsSheaf (SmallEtale.topology E (p.obj x).left.1
+    (𝓕 : (p.obj x).left.obj.Modules) (h𝓕 : 𝓕.IsQuasicoherent)
+    (hMx : Presheaf.IsSheaf (SmallEtale.topology E (p.obj x).left.obj
         (contains_base B E h S hS p x))
       (restrictModuleToSmallEtale B E h S hS p hp x (etaleTopology B)
         (etaleTopology_le_topology B) F).presheaf)
-    (eU : (SmallEtale.associatedModule E (p.obj x).left.1
+    (eU : (SmallEtale.associatedModule E (p.obj x).left.obj
         (contains_base B E h S hS p x)).obj 𝓕 ≅
       ⟨restrictModuleToSmallEtale B E h S hS p hp x (etaleTopology B)
         (etaleTopology_le_topology B) F, hMx⟩)
@@ -501,12 +501,12 @@ noncomputable def overPostSectionsMap
 from being an isomorphism. -/
 theorem overPostSectionsMap_bijective
     (x : 𝒳) (V : Over ((p ⋙ Over.forget (B.obj hS)).obj x))
-    (𝓕 : (p.obj x).left.1.Modules) (h𝓕 : 𝓕.IsQuasicoherent)
-    (hMx : Presheaf.IsSheaf (SmallEtale.topology E (p.obj x).left.1
+    (𝓕 : (p.obj x).left.obj.Modules) (h𝓕 : 𝓕.IsQuasicoherent)
+    (hMx : Presheaf.IsSheaf (SmallEtale.topology E (p.obj x).left.obj
         (contains_base B E h S hS p x))
       (restrictModuleToSmallEtale B E h S hS p hp x (etaleTopology B)
         (etaleTopology_le_topology B) F).presheaf)
-    (eU : (SmallEtale.associatedModule E (p.obj x).left.1
+    (eU : (SmallEtale.associatedModule E (p.obj x).left.obj
         (contains_base B E h S hS p x)).obj 𝓕 ≅
       ⟨restrictModuleToSmallEtale B E h S hS p hp x (etaleTopology B)
         (etaleTopology_le_topology B) F, hMx⟩)
@@ -523,12 +523,12 @@ restriction maps of the big fppf site of `U`.**
 `AlgebraicGeometry.Stack.overPostSectionsIso_naturality` on a section. -/
 theorem overPostSectionsMap_naturality (hcoc : LiftedSectionsCocycle B E h S hS p hp)
     (x : 𝒳) {V V' : Over ((p ⋙ Over.forget (B.obj hS)).obj x)} (r : V' ⟶ V)
-    (𝓕 : (p.obj x).left.1.Modules) (h𝓕 : 𝓕.IsQuasicoherent)
-    (hMx : Presheaf.IsSheaf (SmallEtale.topology E (p.obj x).left.1
+    (𝓕 : (p.obj x).left.obj.Modules) (h𝓕 : 𝓕.IsQuasicoherent)
+    (hMx : Presheaf.IsSheaf (SmallEtale.topology E (p.obj x).left.obj
         (contains_base B E h S hS p x))
       (restrictModuleToSmallEtale B E h S hS p hp x (etaleTopology B)
         (etaleTopology_le_topology B) F).presheaf)
-    (eU : (SmallEtale.associatedModule E (p.obj x).left.1
+    (eU : (SmallEtale.associatedModule E (p.obj x).left.obj
         (contains_base B E h S hS p x)).obj 𝓕 ≅
       ⟨restrictModuleToSmallEtale B E h S hS p hp x (etaleTopology B)
         (etaleTopology_le_topology B) F, hMx⟩)
@@ -543,7 +543,7 @@ theorem overPostSectionsMap_naturality (hcoc : LiftedSectionsCocycle B E h S hS 
       (overPostSectionsTypes B S hS p x 𝓕 h𝓕 M).map r.op
         (overPostSectionsMap B E h S hS p hp F hlqc x V 𝓕 h𝓕 hMx eU hiso M s) := by
   have key := overPostSectionsIso_naturality B E h S hS p hp F hlqc hcoc x r 𝓕 h𝓕 hMx eU hiso hiso'
-  show (s ≫ F.presheaf.map (((overPostEquivalence B S hS p hp x).inverse.map r).left).op) ≫
+  change (s ≫ F.presheaf.map (((overPostEquivalence B S hS p hp x).inverse.map r).left).op) ≫
       (overPostSectionsIso B E h S hS p hp F hlqc x V' 𝓕 h𝓕 hMx eU hiso').hom =
     (s ≫ (overPostSectionsIso B E h S hS p hp F hlqc x V 𝓕 h𝓕 hMx eU hiso).hom) ≫
       (overPostSectionsPresheaf B S hS p x 𝓕 h𝓕).map r.op

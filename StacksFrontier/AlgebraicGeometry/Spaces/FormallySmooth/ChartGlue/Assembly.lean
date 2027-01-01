@@ -185,7 +185,7 @@ variable {A : Type u} [CommRing A] {C D C' D' : Type u} [CommRing C] [CommRing D
 def kerElt (j : RingHom.ker π) : RingHom.ker π' :=
   ⟨q j, by
     rw [RingHom.mem_ker, ← AlgHom.comp_apply, hqe, AlgHom.comp_apply,
-      show π (j : C) = 0 from j.2, map_zero]⟩
+      show π (j : C) = 0 from j.property, map_zero]⟩
 
 /-- The underlying element of `kerElt j` is `q j`. -/
 @[simp] lemma coe_kerElt (j : RingHom.ker π) : (kerElt π π' q e hqe j : C') = q j := rfl
@@ -207,7 +207,7 @@ lemma kerFun_smul (d : D) (n : N) :
   obtain ⟨c, rfl⟩ := hπ d
   rw [show π c • t j = t (c • j) from (t.map_smulₛₗ c j).symm, kerFun_t, kerFun_t,
     ← AlgHom.comp_apply e π, ← hqe, AlgHom.comp_apply]
-  show _ = ((π' : C' →+* D') (q c)) • _
+  change _ = ((π' : C' →+* D') (q c)) • _
   rw [← t'.map_smulₛₗ]
   congr 1
   apply Subtype.ext
@@ -335,10 +335,10 @@ lemma t₂_bij : Function.Bijective (t₂ (A' := A') A B') := Function.bijective
 lemma t₃_bij : Function.Bijective (t₃ (A' := A') A B') := Function.bijective_id
 
 /-- The underlying element of `B' ⊗ B'` of an element of `J₂b`. -/
-def v₂ (j : J₂b (A' := A') A B') : B' ⊗[A'] B' := (show RingHom.ker (π₂ A' A B') from j).1
+def v₂ (j : J₂b (A' := A') A B') : B' ⊗[A'] B' := (show RingHom.ker (π₂ A' A B') from j).val
 /-- The underlying element of `B' ⊗ (B' ⊗ B')` of an element of `J₃b`. -/
 def v₃ (j : J₃b (A' := A') A B') : B' ⊗[A'] (B' ⊗[A'] B') :=
-  (show RingHom.ker (π₃ A' A B') from j).1
+  (show RingHom.ker (π₃ A' A B') from j).val
 
 omit hAf hIf in
 /-- The map `v₂` is additive. -/
@@ -525,7 +525,7 @@ theorem exists_lift (x : X.obj (Kc hκ hP A B' hA' hB').O')
         hū u' hu') r
       simp only [AlgHom.comp_apply] at h1 h2 ⊢
       rw [h1]
-      show (e₂₃ₐ A (Bb A' A B')) (ah (Kc hκ hP A B' hA' hB').π₂ _) = _
+      change (e₂₃ₐ A (Bb A' A B')) (ah (Kc hκ hP A B' hA' hB').π₂ _) = _
       rw [h2]; rfl
   have hNf : letI := Module.compHom (J₃b (A' := A') A B') (Algebra.TensorProduct.lift a3 b3
         (fun _ _ ↦ Commute.all _ _) : (Bb A' A B') ⊗[A] (Bb A' A B') →ₐ[A]
@@ -574,11 +574,11 @@ theorem exists_lift (x : X.obj (Kc hκ hP A B' hA' hB').O')
     rw [← hc0] at hc
     simp only [k13, k23, k12] at hc
     rw [v₃_kerLin, v₃_kerLin, v₃_kerLin] at hc
-    obtain ⟨s₀, hs₀, hs⟩ := exists_ker_of_cocycle A' A hAf.out B' c c.2 (by rw [hc]; abel)
+    obtain ⟨s₀, hs₀, hs⟩ := exists_ker_of_cocycle A' A hAf.out B' c c.property (by rw [hc]; abel)
     refine ⟨t₁ (A' := A') A B' ⟨s₀, hs₀⟩, ?_⟩
     rw [← hc0]
     apply Subtype.ext
-    show v₂ (A' := A') A B' (k2 _ - k1 _) = _
+    change v₂ (A' := A') A B' (k2 _ - k1 _) = _
     rw [v₂_sub]
     simp only [k1, k2]
     rw [v₂_kerLin, v₂_kerLin]
@@ -596,7 +596,7 @@ theorem exists_lift (x : X.obj (Kc hκ hP A B' hA' hB').O')
       fun a ↦ by rw [θb.map_algebraMap]; rfl, fun r s ↦ by
         have hu1 : ∀ r, π₁ A' A B' (u' r) = frame R (Bb A' A B') r :=
           fun r ↦ AlgHom.congr_fun hu' r
-        show raw₁ A B' (θb (r * s)) = u' r • raw₁ A B' (θb s) + u' s • raw₁ A B' (θb r)
+        change raw₁ A B' (θb (r * s)) = u' r • raw₁ A B' (θb s) + u' s • raw₁ A B' (θb r)
         rw [raw₁_smul, raw₁_smul, hu1, hu1, ← raw₁_add, θb.leibniz]
         rfl⟩
   -- the twisted coboundary of `θ` is the defect

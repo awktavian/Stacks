@@ -40,14 +40,14 @@ support of a quasi-coherent module `F` under the inclusion `Spec Γ(X, U) → X`
 @[stacks 056H "the sheaf-theoretic and module-theoretic supports agree"]
 public theorem fromSpec_preimage_supp {X : Scheme.{u}} (F : X.Modules) [F.IsQuasicoherent]
     (U : X.affineOpens) :
-    ⇑U.2.fromSpec ⁻¹' SheafOfModules.supp F = Module.support Γ(X, U.1) Γ(F, U.1) := by
-  have hopen : IsOpenImmersion U.2.fromSpec := U.2.isOpenImmersion_fromSpec
+    ⇑U.property.fromSpec ⁻¹' SheafOfModules.supp F = Module.support Γ(X, U.val) Γ(F, U.val) := by
+  have hopen : IsOpenImmersion U.property.fromSpec := U.property.isOpenImmersion_fromSpec
   ext p
-  have hmem : U.2.fromSpec p ∈ U.1 :=
-    U.2.range_fromSpec.subset (Set.mem_range_self p)
-  have hp : U.2.primeIdealOf ⟨U.2.fromSpec p, hmem⟩ = p :=
-    U.2.fromSpec.isOpenEmbedding.injective (U.2.fromSpec_primeIdealOf _)
-  have key := mem_support_sections_iff_mem_supp F U (U.2.fromSpec p) hmem
+  have hmem : U.property.fromSpec p ∈ U.val :=
+    U.property.range_fromSpec.subset (Set.mem_range_self p)
+  have hp : U.property.primeIdealOf ⟨U.property.fromSpec p, hmem⟩ = p :=
+    U.property.fromSpec.isOpenEmbedding.injective (U.property.fromSpec_primeIdealOf _)
+  have key := mem_support_sections_iff_mem_supp F U (U.property.fromSpec p) hmem
   rw [hp] at key
   exact key.symm
 

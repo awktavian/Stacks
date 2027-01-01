@@ -53,7 +53,7 @@ theorem isIso_pullback_fromTildeΓ
       (Scheme.Modules.pullbackPushforwardAdjunction U.ι).counit.app F) := by
   have : QuasiCompact U.ι :=
     quasiCompact_iff_isSpectralMap.mpr
-      (IsRetrocompact_iff_isSpectralMap_subtypeVal.mp (hU.isRetrocompact U.2))
+      (IsRetrocompact_iff_isSpectralMap_subtypeVal.mp (hU.isRetrocompact U.is_open'))
   infer_instance
 
 end AlgebraicGeometry

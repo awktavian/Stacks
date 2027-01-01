@@ -38,8 +38,6 @@ This is the embedding of the proof of Stacks 0DPD and 0DPR over an affine base.
 
 open CategoryTheory CategoryTheory.Limits
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 universe u
 
 namespace AlgebraicGeometry.Space.QuotSituation
@@ -59,8 +57,9 @@ immersion `c : U ⟶ V` and the open immersion `o : V ⟶ ℙⁿ_T`, with `M_U^{
 theorem exists_immersionData_of_isRelativelyAmple (T : BigFppfOver B integerBase ℤS)
     [hT : IsAffine ((𝒯).obj T)] {W : AlgebraicSpaces B integerBase ℤS} (f : W ⟶ schemeSpace T)
     (hf : IsFinitePresentation B integerBase ℤS f.hom)
-    (M : Modules.{u, u} B integerBase ℤS W.1 W.2) (hM : IsRelativelyAmple B integerBase ℤS f M) :
-    ∃ (U : BigFppfOver B integerBase ℤS) (p : yoneda.obj U ⟶ W.1) (q : U ⟶ T)
+    (M : Modules.{u, u} B integerBase ℤS W.obj W.property) (hM : IsRelativelyAmple B integerBase
+        ℤS f M) :
+    ∃ (U : BigFppfOver B integerBase ℤS) (p : yoneda.obj U ⟶ W.obj) (q : U ⟶ T)
       (_ : IsPullback p (yoneda.map q) f.hom (yoneda.map (𝟙 T)))
       (_ : Stacks.Ample.IsInvertibleModule ((𝒯).obj U) (baseChangeModule B integerBase ℤS M U p))
       (n d : ℕ) (_ : 1 ≤ d) (V : BigFppfOver B integerBase ℤS) (c : U ⟶ V)

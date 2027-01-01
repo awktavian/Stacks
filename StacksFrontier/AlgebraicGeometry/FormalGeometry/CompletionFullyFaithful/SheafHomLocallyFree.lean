@@ -152,7 +152,7 @@ theorem isFiniteLocallyFree_sheafHomFunctor {X : Scheme.{u}} (E G : X.Modules)
   exact ⟨V ⊓ W, ⟨hxV, hxW⟩, (_ : I) × K, inferInstance,
     ⟨(freeIsoSheafHomOver X (V ⊓ W) E G
       (Stacks.SheafOfModules.overIsoFree (homOfLE inf_le_left) _ eE).symm
-      (Stacks.SheafOfModules.overIsoFree (homOfLE inf_le_right) _ eG)).symm⟩⟩
+      (Stacks.SheafOfModules.overIsoFree.{u, u, u} (homOfLE inf_le_right) _ eG)).symm⟩⟩
 
 /-- **The sheaf Hom of two finite locally free modules on a scheme is finite locally free**, for
 the `Stacks.AlgebraicGeometry.InternalHomScheme.internalHomSheaf` spelling of the sheaf Hom. -/

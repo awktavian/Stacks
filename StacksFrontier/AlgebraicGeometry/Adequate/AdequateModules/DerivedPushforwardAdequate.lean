@@ -52,6 +52,13 @@ by a map of complexes `t : I ⟶ J`.
 * [Stacks Project, Tag 0157](https://stacks.math.columbia.edu/tag/0157)
 -/
 
+attribute [local instance] Stacks.Adequate.BigSite.enoughInjectives_sheaf_addCommGrpCat_self
+attribute [local instance] Stacks.Adequate.BigSite.hasSheafify_addCommGrpCat
+attribute [local instance] Stacks.Adequate.BigSite.hasSheafify_addCommGrpCat_self
+attribute [local instance] Stacks.Adequate.BigSite.isGrothendieckAbelian_ringedSite
+attribute [local instance] Stacks.Adequate.BigSite.wEqualsLocallyBijective_addCommGrpCat
+attribute [local instance] Stacks.Adequate.BigSite.wEqualsLocallyBijective_addCommGrpCat_self
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite
@@ -110,7 +117,7 @@ theorem BigSite.rightAcyclic_restrictModuleOfSheaf_of_isAdequate
 /-- The coverings of an open of a scheme by affine opens, as a cofinal system of coverings. -/
 def _root_.AlgebraicGeometry.Scheme.affineCoveringSystem (X : Scheme.{u}) (V : X.Opens) :
     Stacks.Cohomology.CofinalCoveringSystem (Opens.grothendieckTopology ↥X) V where
-  cov 𝒰 := 𝒰 ∈ X.affineCoverings V
+  cov := X.affineCoverings V
   isCover _ h := X.sieve₀_mem_of_mem_affineCoverings h
   cofinal 𝒰 h𝒰 := X.exists_mem_affineCoverings_nonempty_hom 𝒰 h𝒰
 

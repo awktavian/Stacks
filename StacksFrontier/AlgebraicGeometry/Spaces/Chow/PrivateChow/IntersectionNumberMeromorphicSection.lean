@@ -20,11 +20,17 @@ quotients `𝒬₁ = 𝒪_Y / 𝓘`, `𝒬₂ = 𝒩 / t 𝓘`, the twisted Eule
 of the prime divisors, and the difference of those lengths is `ord_W(t)`.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.isCoherent_structureSheaf
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u w
 
@@ -63,7 +69,7 @@ theorem shortExact_cokernel_of_mono {M N : Modules.{u, u} B S hS F hF} (φ : M �
     inferInstance inferInstance
 
 variable (k : Type u) [Field k] (hk : B.Contains (Spec (.of k)))
-    (Y : AlgebraicSpaces B (Spec (.of k)) hk) (f : Y.1 ⟶ yoneda.obj (baseObject k B hk))
+    (Y : AlgebraicSpaces B (Spec (.of k)) hk) (f : Y.obj ⟶ yoneda.obj (baseObject k B hk))
     (hf : IsProper B (Spec (.of k)) hk f)
 
 /-- **The difference of the twisted Euler characteristics of `𝒩` and `𝒪`, through the ideal of
@@ -73,58 +79,58 @@ support has dimension `≤ d + 1`,
 theorem twistedEulerMixedDifference_cons_eq_sub_denominatorQuotients {d : ℕ}
     (hdim : topologicalKrullDim (moduleSupportSet B (Spec (.of k)) hk Y
       (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B (Spec (.of k)) hk Y.1 Y.2).O))) ≤ d + 1)
+        (smallEtaleRingedSite B (Spec (.of k)) hk Y.obj Y.property).O))) ≤ d + 1)
     (hwa : ∀ z ∈ weaklyAssociatedPointsOfSpace B (Spec (.of k)) hk Y,
       localRingDimension B (Spec (.of k)) hk z = 0)
-    (hfin : HasLocallyFiniteIrreducibleComponents B (Spec (.of k)) hk Y.1)
-    (N : Modules.{u, u} B (Spec (.of k)) hk Y.1 Y.2)
-    [hN : Stacks.SheafOfModules.IsInvertible (structurePresheaf B (Spec (.of k)) hk Y.1)
+    (hfin : HasLocallyFiniteIrreducibleComponents B (Spec (.of k)) hk Y.obj)
+    (N : Modules.{u, u} B (Spec (.of k)) hk Y.obj Y.property)
+    [hN : Stacks.SheafOfModules.IsInvertible (structurePresheaf B (Spec (.of k)) hk Y.obj)
       (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B (Spec (.of k)) hk Y.1 Y.2).O).property N]
-    (t : MeromorphicSection.{u, u} B (Spec (.of k)) hk Y.1 Y.2 N)
-    (ht : IsRegularMeromorphicSection.{u, u} B (Spec (.of k)) hk Y.1 Y.2 N t)
-    (M : Fin d → Modules.{u, u} B (Spec (.of k)) hk Y.1 Y.2)
-    [∀ j, Stacks.SheafOfModules.IsInvertible (structurePresheaf B (Spec (.of k)) hk Y.1)
+        (smallEtaleRingedSite B (Spec (.of k)) hk Y.obj Y.property).O).property N]
+    (t : MeromorphicSection.{u, u} B (Spec (.of k)) hk Y.obj Y.property N)
+    (ht : IsRegularMeromorphicSection.{u, u} B (Spec (.of k)) hk Y.obj Y.property N t)
+    (M : Fin d → Modules.{u, u} B (Spec (.of k)) hk Y.obj Y.property)
+    [∀ j, Stacks.SheafOfModules.IsInvertible (structurePresheaf B (Spec (.of k)) hk Y.obj)
       (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B (Spec (.of k)) hk Y.1 Y.2).O).property (M j)] :
-    haveI : Fact (HasEtaleLocalProperty B (Spec (.of k)) hk Y.1
+        (smallEtaleRingedSite B (Spec (.of k)) hk Y.obj Y.property).O).property (M j)] :
+    haveI : Fact (HasEtaleLocalProperty B (Spec (.of k)) hk Y.obj
         (fun T : Scheme.{u} => IsLocallyNoetherian T)) :=
-      ⟨hasEtaleLocalProperty_isLocallyNoetherian_of_isProper k B hk Y.1 Y.2 f hf⟩
+      ⟨hasEtaleLocalProperty_isLocallyNoetherian_of_isProper k B hk Y.obj Y.property f hf⟩
     have hL' := Stacks.SheafOfModules.IsInvertible.toAlgebraicGeometry _ _ _ hN
     have hIc := isCoherent_meromorphicDenominatorIdeal B (Spec (.of k)) hk Y N t hL' hwa hfin
-    have hLc : IsCoherent B (Spec (.of k)) hk Y.1 Y.2 N :=
+    have hLc : IsCoherent B (Spec (.of k)) hk Y.obj Y.property N :=
       { __ := isQuasicoherentOnSite_of_isInvertible B (Spec (.of k)) hk Y N hL'
         __ := isCoherentOnSite_of_isInvertible N hN }
     twistedEulerMixedDifference.{u, w} k B hk Y f hf
         (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B (Spec (.of k)) hk Y.1 Y.2).O)) inferInstance
+          (smallEtaleRingedSite B (Spec (.of k)) hk Y.obj Y.property).O)) inferInstance
         (Fin.cons N M) =
       twistedEulerMixedDifference.{u, w} k B hk Y f hf
           (meromorphicNumeratorQuotient B (Spec (.of k)) hk Y N t hL')
-          (isCoherent_cokernel B (Spec (.of k)) hk Y.1 Y.2 hIc hLc _) M -
+          (isCoherent_cokernel B (Spec (.of k)) hk Y.obj Y.property hIc hLc _) M -
         twistedEulerMixedDifference.{u, w} k B hk Y f hf
           (meromorphicDenominatorQuotient B (Spec (.of k)) hk Y N t hL')
-          (isCoherent_cokernel B (Spec (.of k)) hk Y.1 Y.2 hIc inferInstance _) M := by
+          (isCoherent_cokernel B (Spec (.of k)) hk Y.obj Y.property hIc inferInstance _) M := by
   intros
   rename_i hL' hIc hLc
-  have : Fact (HasEtaleLocalProperty B (Spec (.of k)) hk Y.1
+  have : Fact (HasEtaleLocalProperty B (Spec (.of k)) hk Y.obj
       (fun T : Scheme.{u} => IsLocallyNoetherian T)) :=
-    ⟨hasEtaleLocalProperty_isLocallyNoetherian_of_isProper k B hk Y.1 Y.2 f hf⟩
+    ⟨hasEtaleLocalProperty_isLocallyNoetherian_of_isProper k B hk Y.obj Y.property f hf⟩
   have := mono_meromorphicDenominatorMul B (Spec (.of k)) hk Y N t hL' ht
   rw [twistedEulerMixedDifference_cons_eq_sub_twistStep.{u, w} k B hk Y f hf _ inferInstance hdim
     N M]
   rw [twistedEulerMixedDifference_congr.{u, w} k B hk Y f hf M
-      (twistStepOneUnitIso B (Spec (.of k)) hk Y.1 Y.2 N) _ hLc,
+      (twistStepOneUnitIso B (Spec (.of k)) hk Y.obj Y.property N) _ hLc,
     twistedEulerMixedDifference_congr.{u, w} k B hk Y f hf M
-      (twistStepZeroIso B (Spec (.of k)) hk Y.1 Y.2 N _) _ inferInstance,
+      (twistStepZeroIso B (Spec (.of k)) hk Y.obj Y.property N _) _ inferInstance,
     twistedEulerMixedDifference_of_shortExact.{u, w} k B hk Y f hf M
-      (shortExact_cokernel_of_mono B (Spec (.of k)) hk Y.1 Y.2
+      (shortExact_cokernel_of_mono B (Spec (.of k)) hk Y.obj Y.property
         (meromorphicDenominatorMul B (Spec (.of k)) hk Y N t hL')) hIc hLc
-      (isCoherent_cokernel B (Spec (.of k)) hk Y.1 Y.2 hIc hLc _),
+      (isCoherent_cokernel B (Spec (.of k)) hk Y.obj Y.property hIc hLc _),
     twistedEulerMixedDifference_of_shortExact.{u, w} k B hk Y f hf M
-      (shortExact_cokernel_of_mono B (Spec (.of k)) hk Y.1 Y.2
+      (shortExact_cokernel_of_mono B (Spec (.of k)) hk Y.obj Y.property
         (meromorphicDenominatorIdeal B (Spec (.of k)) hk Y N t hL').ι) hIc inferInstance
-      (isCoherent_cokernel B (Spec (.of k)) hk Y.1 Y.2 hIc inferInstance _)]
+      (isCoherent_cokernel B (Spec (.of k)) hk Y.obj Y.property hIc inferInstance _)]
   ring
 
 end AlgebraicGeometry.Space

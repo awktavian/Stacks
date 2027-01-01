@@ -81,11 +81,15 @@ def etaleModuleDerivedDirectImageSingleHomologyIso (n : ℕ) :
 /-- **`H^n(Rf_*(A[0])) ≅ R^n f_* A`** for abelian sheaves on small étale sites, naturally in
 `A`. -/
 def etaleAbelianDerivedDirectImageSingleHomologyIso (n : ℕ) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} Y
     DerivedCategory.singleFunctor (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) r}) 0 ⋙
         etaleAbelianDerivedDirectImage.{u, r} f ⋙
           DerivedCategory.homologyFunctor
             (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) r}) (n : ℤ) ≅
       (etaleAbelianDirectImage.{u, r} f).rightDerived n :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} Y
   Stacks.DerivedFunctor.singleCompDerivedCompHomologyIsoRightDerived
     (etaleAbelianDirectImage.{u, r} f) (etaleAbelianDerivedDirectImage.{u, r} f)
     (etaleAbelianDerivedDirectImageUnit.{u, r} f)
@@ -95,10 +99,14 @@ def etaleAbelianDerivedDirectImageSingleHomologyIso (n : ℕ) :
 of `F`**, naturally in the sheaf of `Λ`-modules `F` ([Stacks, Tag 0D6J] (3), for the classical
 higher direct images). -/
 def etaleModuleRightDerivedDirectImageForgetIso (n : ℕ) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} Y
     (etaleModuleDirectImage.{u, r} Λ f).rightDerived n ⋙
         _root_.Stacks.EtaleCohomology.etaleModuleForgetAb.{u, r} Λ Y ≅
       _root_.Stacks.EtaleCohomology.etaleModuleForgetAb.{u, r} Λ X ⋙
         (etaleAbelianDirectImage.{u, r} f).rightDerived n :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} Y
   Functor.isoWhiskerRight (etaleModuleDerivedDirectImageSingleHomologyIso.{u, r} Λ f n).symm
       (_root_.Stacks.EtaleCohomology.etaleModuleForgetAb.{u, r} Λ Y) ≪≫
     Functor.isoWhiskerLeft (DerivedCategory.singleFunctor (EtaleModules.{u, r} Λ X) 0 ⋙

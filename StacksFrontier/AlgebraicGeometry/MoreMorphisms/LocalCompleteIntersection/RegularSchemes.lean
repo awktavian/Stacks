@@ -64,11 +64,11 @@ theorem isRegular_of_smooth {X Y : Scheme.{u}} (f : X ⟶ Y) (hf : Smooth f)
   intro x
   obtain ⟨U, hxU, hU⟩ := hY (f.base x)
   obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVU⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open (by simpa using hxU) (f ⁻¹ᵁ U.1).2
+    X.isBasis_affineOpens.exists_subset_of_mem_open (by simpa using hxU) (f ⁻¹ᵁ U.val).is_open'
   have : IsRegularRing Γ(Y, U) := hU
-  let : Algebra Γ(Y, U) Γ(X, V) := (f.appLE U.1 V hVU).hom.toAlgebra
+  let : Algebra Γ(Y, U) Γ(X, V) := (f.appLE U.val V hVU).hom.toAlgebra
   have : Algebra.Smooth Γ(Y, U) Γ(X, V) := RingHom.smooth_algebraMap.mp
-    (by simpa [RingHom.algebraMap_toAlgebra] using f.smooth_appLE U.2 hV hVU)
+    (by simpa [RingHom.algebraMap_toAlgebra] using f.smooth_appLE U.property hV hVU)
   exact ⟨⟨V, hV⟩, hxV, Algebra.isRegularRing_of_smooth Γ(Y, U) Γ(X, V)⟩
 
 /-- A morphism of schemes which is locally of finite type and whose source and target are
@@ -80,10 +80,10 @@ theorem isLocalCompleteIntersectionMorphism_of_isRegular {X Y : Scheme.{u}} (f :
   intro x
   refine ⟨finiteTypeAt_of_locallyOfFiniteType f x, ?_⟩
   obtain ⟨W, hxW, -⟩ := hX x
-  obtain ⟨n, i, hi, hcomp⟩ := exists_immersion_affineSpace (f := W.1.ι ≫ f)
-  refine ⟨W.1, hxW, _, i, _, hi, ?_, AffineSpace.smooth_over (ULift.{u} (Fin n)) Y, hcomp.symm⟩
+  obtain ⟨n, i, hi, hcomp⟩ := exists_immersion_affineSpace (f := W.val.ι ≫ f)
+  refine ⟨W.val, hxW, _, i, _, hi, ?_, AffineSpace.smooth_over (ULift.{u} (Fin n)) Y, hcomp.symm⟩
   exact isKoszulRegularImmersion_of_isRegularImmersion i
-    (isRegularImmersion_of_isRegular i (hX.restrict W.1)
+    (isRegularImmersion_of_isRegular i (hX.restrict W.val)
       (isRegular_of_smooth _ (AffineSpace.smooth_over _ Y) hY))
 
 end AlgebraicGeometry

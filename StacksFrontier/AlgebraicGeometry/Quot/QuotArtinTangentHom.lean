@@ -18,15 +18,15 @@ This is the finiteness input of the tangent spaces of `Quot_{F/X/S}` (Remark 0CZ
 there `𝒦` is the kernel and `𝒢` the quotient of a point of `Quot` over a field.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.isEquivalence_siteChangeModules
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Abelian
 
 universe u
-
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace AlgebraicGeometry.Space
 
@@ -36,9 +36,9 @@ attribute [local instance] pointTopology
 annihilates `G`. -/
 private theorem isPowAnnihilated_one_of_definingIdealSheaf_eq_annihilatorIdealSheaf
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) {X : AlgebraicSpaces B S hS}
-    (G : Modules.{u, u} B S hS X.1 X.2) (Z : ClosedSubspaces B S hS X.1)
+    (G : Modules.{u, u} B S hS X.obj X.property) (Z : ClosedSubspaces B S hS X.obj)
     (hZ : definingIdealSheaf B S hS X Z = annihilatorIdealSheaf B S hS X G) :
-    IsPowAnnihilated B S hS X.1 X.2 (definingIdealSheaf B S hS X Z) 1 G := by
+    IsPowAnnihilated B S hS X.obj X.property (definingIdealSheaf B S hS X Z) 1 G := by
   intro U r hr x
   rw [pow_one] at hr
   have hd : definingIdealAt B S hS X Z (op U) = annihilatorIdealAt B S hS X G (op U) := by
@@ -57,8 +57,8 @@ variable (k : Type u) [Field k] (B : BigFppfSite.{u}) (hk : B.Contains (Spec (.o
 `Hom(K, G)` for `G ≅ i_*G'`. -/
 private theorem finiteDimensional_hom_of_moduleFinite_modulePullback
     {Z : AlgebraicSpaces B (Spec (.of k)) hk} (i : Z ⟶ X)
-    (K G : Modules.{u, u} B (Spec (.of k)) hk X.1 X.2)
-    (G' : Modules.{u, u} B (Spec (.of k)) hk Z.1 Z.2)
+    (K G : Modules.{u, u} B (Spec (.of k)) hk X.obj X.property)
+    (G' : Modules.{u, u} B (Spec (.of k)) hk Z.obj Z.property)
     (eG : (modulePushforward B (Spec (.of k)) hk i).obj G' ≅ G)
     [Module.Finite k ((modulePullback B (Spec (.of k)) hk i).obj K ⟶ G')] :
     FiniteDimensional k (K ⟶ G) := by
@@ -86,9 +86,11 @@ private theorem finiteDimensional_hom_of_moduleFinite_modulePullback
 /-- **Morphisms from a coherent module into a coherent module with proper support over a field
 form a finite-dimensional vector space.** -/
 theorem finiteDimensional_hom_of_hasProperSupport
-    (K G : Modules.{u, u} B (Spec (.of k)) hk X.1 X.2)
-    (hK : IsCoherent B (Spec (.of k)) hk X.1 X.2 K) (hG : IsCoherent B (Spec (.of k)) hk X.1 X.2 G)
-    (hsupp : HasProperSupport B (Spec (.of k)) hk X.2 (schemeSpace (baseObject k B hk)).2 f.hom hf
+    (K G : Modules.{u, u} B (Spec (.of k)) hk X.obj X.property)
+    (hK : IsCoherent B (Spec (.of k)) hk X.obj X.property K) (hG : IsCoherent B (Spec (.of k)) hk
+        X.obj X.property G)
+    (hsupp : HasProperSupport B (Spec (.of k)) hk X.property
+        (schemeSpace (baseObject k B hk)).property f.hom hf
       ((SheafOfModules.toSheaf _).obj G)) :
     FiniteDimensional k (K ⟶ G) := by
   let := C1573.fact_isLocallyNoetherian_of_baseObject X f hf
@@ -97,17 +99,17 @@ theorem finiteDimensional_hom_of_hasProperSupport
   have hft := isFiniteTypeOnSite_of_isCoherentOnSite B (Spec (.of k)) hk X G
   obtain ⟨hZ₁, hid⟩ := exists_isClosedSubspace_schemeTheoreticSupport B (Spec (.of k)) hk X G hGqc
     (Stacks.SheafOfModules.presheaf_isFiniteType_of_isFiniteTypeOnSite G hft)
-  let Z₁ : ClosedSubspaces B (Spec (.of k)) hk X.1 :=
+  let Z₁ : ClosedSubspaces B (Spec (.of k)) hk X.obj :=
     ⟨schemeTheoreticSupport B (Spec (.of k)) hk X G, hZ₁⟩
   let 𝓚 := definingIdealSheaf B (Spec (.of k)) hk X Z₁
   have hKqc := isQuasicoherentOnSite_definingIdealSheaf B (Spec (.of k)) hk X Z₁
   obtain ⟨Z₂, hZ₂⟩ := exists_definingIdealSheaf_eq_of_isQuasicoherentOnSite B (Spec (.of k)) hk X
-    _ (isQuasicoherentOnSite_idealPowerMultiple B (Spec (.of k)) hk X.1 X.2 𝓚
+    _ (isQuasicoherentOnSite_idealPowerMultiple B (Spec (.of k)) hk X.obj X.property 𝓚
       (SheafOfModules.unit _) (SheafOfModules.isQuasicoherentOnSite_unit _) hKqc 2)
   let i := closedSubspaceInclusion B (Spec (.of k)) hk X Z₂
-  have hi : IsClosedImmersion B (Spec (.of k)) hk i.hom := Z₂.2.2
+  have hi : IsClosedImmersion B (Spec (.of k)) hk i.hom := Z₂.property.2
   have hker : SheafOfModules.kerIdeal (structureSharp B (Spec (.of k)) hk i) =
-      idealPowerMultiple B (Spec (.of k)) hk X.1 X.2 𝓚 2 (SheafOfModules.unit _) :=
+      idealPowerMultiple B (Spec (.of k)) hk X.obj X.property 𝓚 2 (SheafOfModules.unit _) :=
     (C1573.kerIdeal_structureSharp_ι B (Spec (.of k)) hk X Z₂).trans hZ₂
   -- the closed subspace `Z₂` is proper over the field
   have hpts := C1573.range_pointsMap_ι_subset_of_definingIdealSheaf_eq_idealPowerMultiple B
@@ -115,15 +117,18 @@ theorem finiteDimensional_hom_of_hasProperSupport
   have hsuppeq := supportOfSheaf_eq_range_pointsMap_schemeTheoreticSupport B (Spec (.of k)) hk X G
     hGqc hft
   obtain ⟨hcl, hprop⟩ := hsupp
-  have hZ₂cl := isClosed_range_pointsMap_of_isClosedImmersion B (Spec (.of k)) hk X.2 Z₂.1.ι hi
-  have hprop₂ := isProperOver_of_subset B (Spec (.of k)) hk X.2 (schemeSpace (baseObject k B hk)).2
+  have hZ₂cl := isClosed_range_pointsMap_of_isClosedImmersion B (Spec (.of k)) hk X.property
+    Z₂.val.ι hi
+  have hprop₂ := isProperOver_of_subset B (Spec (.of k)) hk X.property
+    (schemeSpace (baseObject k B hk)).property
     f.hom hf _ _ hZ₂cl hcl (hpts.trans (by rw [hsuppeq])) hprop
-  have hproper : IsProper B (Spec (.of k)) hk (Z₂.1.ι ≫ f.hom) :=
-    (exists_isProper_closedSubspace_iff_forall B (Spec (.of k)) hk X.2
-      (schemeSpace (baseObject k B hk)).2 f.hom hf _ hZ₂cl).1
-      ((isProper_reducedClosedSubspace_iff_exists B (Spec (.of k)) hk X.2
-        (schemeSpace (baseObject k B hk)).2 f.hom hf _ hZ₂cl).1 hprop₂) Z₂.1 Z₂.2 rfl
-  have hG₂ : IsPowAnnihilated B (Spec (.of k)) hk X.1 X.2 𝓚 2 G := fun U r hr x =>
+  have hproper : IsProper B (Spec (.of k)) hk (Z₂.val.ι ≫ f.hom) :=
+    (exists_isProper_closedSubspace_iff_forall B (Spec (.of k)) hk X.property
+      (schemeSpace (baseObject k B hk)).property f.hom hf _ hZ₂cl).1
+      ((isProper_reducedClosedSubspace_iff_exists B (Spec (.of k)) hk X.property
+        (schemeSpace (baseObject k B hk)).property f.hom hf _ hZ₂cl).1
+            hprop₂) Z₂.val Z₂.property rfl
+  have hG₂ : IsPowAnnihilated B (Spec (.of k)) hk X.obj X.property 𝓚 2 G := fun U r hr x =>
     isPowAnnihilated_one_of_definingIdealSheaf_eq_annihilatorIdealSheaf B (Spec (.of k)) hk G Z₁
       hid U r (Ideal.pow_le_pow_right (by norm_num) hr) x
   obtain ⟨G', hG'qc, ⟨eG⟩⟩ := isQuasicoherentEssImagePushforward_of_isClosedImmersion B
@@ -133,21 +138,22 @@ theorem finiteDimensional_hom_of_hasProperSupport
     (Fact.out) G Z₂ G' hG'qc eG
   -- the inverse image of `K` to `Z₂` is coherent
   have : Fact (HasEtaleLocalProperty B (Spec (.of k)) hk
-      (closedSubspaceToSpace B (Spec (.of k)) hk X Z₂).1
+      (closedSubspaceToSpace B (Spec (.of k)) hk X Z₂).obj
       (fun V : Scheme.{u} => IsLocallyNoetherian V)) :=
     ⟨hasEtaleLocalProperty_isLocallyNoetherian_of_isLocallyOfFiniteType B (Spec (.of k)) hk
-      Z₂.2.1 X.2 Z₂.1.ι (isLocallyOfFiniteType_of_isClosedImmersion B (Spec (.of k)) hk Z₂.1.ι
-        Z₂.2.2) Fact.out⟩
-  have hK' : IsCoherent B (Spec (.of k)) hk Z₂.1.toFunctor Z₂.2.1
+      Z₂.property.1 X.property Z₂.val.ι
+          (isLocallyOfFiniteType_of_isClosedImmersion B (Spec (.of k)) hk Z₂.val.ι
+        Z₂.property.2) Fact.out⟩
+  have hK' : IsCoherent B (Spec (.of k)) hk Z₂.val.toFunctor Z₂.property.1
       ((modulePullback B (Spec (.of k)) hk i).obj K) :=
     (isCoherent_iff_isFinitePresentationOnSite B (Spec (.of k)) hk _ _ _).2
       (isFinitePresentationOnSite_modulePullback B (Spec (.of k)) hk i K
-        ((isCoherent_iff_isFinitePresentationOnSite B (Spec (.of k)) hk X.1 X.2 K).1 hK))
+        ((isCoherent_iff_isFinitePresentationOnSite B (Spec (.of k)) hk X.obj X.property K).1 hK))
   -- Stacks 0D0T on `Z₂`
-  let : HasExt.{u + 1} (Modules.{u, u} B (Spec (.of k)) hk Z₂.1.toFunctor Z₂.2.1) :=
+  let : HasExt.{u + 1} (Modules.{u, u} B (Spec (.of k)) hk Z₂.val.toFunctor Z₂.property.1) :=
     HasExt.standard _
-  have hfin₀ := moduleFinite_ext_of_isProper k B hk Z₂.1.toFunctor Z₂.2.1 (Z₂.1.ι ≫ f.hom) hproper
-    _ G' hK' hG' 0
+  have hfin₀ := moduleFinite_ext_of_isProper k B hk Z₂.val.toFunctor Z₂.property.1
+    (Z₂.val.ι ≫ f.hom) hproper _ G' hK' hG' 0
   have : Module.Finite k ((modulePullback B (Spec (.of k)) hk i).obj K ⟶ G') :=
     Module.Finite.equiv (Ext.linearEquiv₀ (R := k))
   exact finiteDimensional_hom_of_moduleFinite_modulePullback k B hk i K G G' eG
@@ -171,12 +177,12 @@ theorem finiteDimensional_hom_of_hasProperSupport_of_toScheme_eq
     (hp : IsLocallyOfFiniteType B S hS p.hom)
     (e : (BigFppfOver.toScheme B S hS).obj T = Spec (.of k))
     (ψ : k →+* Stacks.Cohomology.SiteModules.GlobalSectionRing
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))
     (hψ : ∀ c, ψ c = targetScalars B S hS p (((Scheme.ΓSpecIso (.of k)).inv ≫
       (eqToHom e).appTop).hom c))
-    (K G : Modules.{u, u} B S hS X.1 X.2) (hK : IsCoherent B S hS X.1 X.2 K)
-    (hG : IsCoherent B S hS X.1 X.2 G)
-    (hsupp : HasProperSupport B S hS X.2 (schemeSpace T).2 p.hom hp
+    (K G : Modules.{u, u} B S hS X.obj X.property) (hK : IsCoherent B S hS X.obj X.property K)
+    (hG : IsCoherent B S hS X.obj X.property G)
+    (hsupp : HasProperSupport B S hS X.property (schemeSpace T).property p.hom hp
       ((SheafOfModules.toSheaf _).obj G)) :
     letI := Stacks.SheafOfModules.linearOver _ ψ
     FiniteDimensional k (K ⟶ G) := by
@@ -188,7 +194,7 @@ theorem finiteDimensional_hom_of_hasProperSupport_of_toScheme_eq
       rw [eqToHom_refl]
       rfl
   let π : X ⟶ schemeSpace (Over.mk (show B.obj hTk ⟶ B.obj hS from h)) := p
-  have : Fact (HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} => IsLocallyNoetherian V)) :=
+  have : Fact (HasEtaleLocalProperty B S hS X.obj (fun V : Scheme.{u} => IsLocallyNoetherian V)) :=
     ⟨hasEtaleLocalProperty_isLocallyNoetherian_of_toScheme_eq X p hp rfl⟩
   let f' := siteChangeStructure X π
   have hf' := (isLocallyOfFiniteType_siteChangeStructure_iff X π).2 hp
@@ -204,7 +210,8 @@ theorem finiteDimensional_hom_of_hasProperSupport_of_toScheme_eq
   let := Stacks.SheafOfModules.linearOver _ ψ
   have : Ψ.Additive := Functor.additive_of_preserves_binary_products Ψ
   have : Ψ.Linear k := Stacks.SheafOfModules.linear_of_map_globalSmul ψ
-    (baseRingHom k B hTk (siteChangeSpace B X π).1 (siteChangeSpace B X π).2) Ψ fun c M => by
+    (baseRingHom k B hTk (siteChangeSpace B X π).obj
+        (siteChangeSpace B X π).property) Ψ fun c M => by
       rw [show ψ c = targetScalars B S hS π ((Scheme.ΓSpecIso (.of k)).inv c) from hψ' c,
         baseRingHom_eq_targetScalars k B hTk (siteChangeSpace B X π) f' c]
       exact siteChangeModules_map_globalSmul B X π f' _ M

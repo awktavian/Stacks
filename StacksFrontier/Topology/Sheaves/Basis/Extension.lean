@@ -335,8 +335,8 @@ private lemma map_op_eq_typeStruct_res (P : (BasisCat B)ᵒᵖ ⥤ Type u) {W T 
 
 /-- Every open set is the supremum of the basis opens it contains. -/
 lemma eq_iSup_basisSubsets (hB : Opens.IsBasis B) (U : Opens X) :
-    U = ⨆ V : {V : Opens X // V ∈ B ∧ V ≤ U}, V.1 := by
-  refine le_antisymm (fun y hy => ?_) (iSup_le fun V => V.2.2)
+    U = ⨆ V : {V : Opens X // V ∈ B ∧ V ≤ U}, V.val := by
+  refine le_antisymm (fun y hy => ?_) (iSup_le fun V => V.property.2)
   obtain ⟨V', hV'B, hyV', hV'le⟩ := (Opens.isBasis_iff_nbhd.mp hB) hy
   exact Opens.mem_iSup.mpr ⟨⟨V', hV'B, hV'le⟩, hyV'⟩
 
@@ -344,7 +344,7 @@ lemma eq_iSup_basisSubsets (hB : Opens.IsBasis B) (U : Opens X) :
 in one of the `V k`. -/
 lemma le_iSup_basisSubsets_of_le_iSup (hB : Opens.IsBasis B) {W : Opens X} {K : Type*}
     (V : K → Opens X) (hW : W ≤ ⨆ k, V k) :
-    W ≤ ⨆ W' : {W' : Opens X // W' ∈ B ∧ W' ≤ W ∧ ∃ k, W' ≤ V k}, W'.1 := by
+    W ≤ ⨆ W' : {W' : Opens X // W' ∈ B ∧ W' ≤ W ∧ ∃ k, W' ≤ V k}, W'.val := by
   intro y hy
   obtain ⟨k, hyk⟩ := Opens.mem_iSup.mp (hW hy)
   obtain ⟨W', hW'B, hyW', hW'le⟩ :=
@@ -399,7 +399,7 @@ lemma res_eq_of_res_eq_on_cover (hB : Opens.IsBasis B) {P : (BasisCat B)ᵒᵖ �
     (typeStruct P).res hU₁ hW hW₁ s₁ = (typeStruct P).res hU₂ hW hW₂ s₂ := by
   set SW : Sieve (⟨W, hW⟩ : BasisCat B) :=
     Sieve.ofArrows (fun W' : {W' : Opens X // W' ∈ B ∧ W' ≤ W ∧ ∃ k, W' ≤ V k} =>
-      (⟨W'.1, W'.2.1⟩ : BasisCat B)) (fun W' => ⟨homOfLE W'.2.2.1⟩) with hSWdef
+      (⟨W'.val, W'.property.1⟩ : BasisCat B)) (fun W' => ⟨homOfLE W'.property.2.1⟩) with hSWdef
   have hSW : SW ∈ basisGrothendieckTopology hB ⟨W, hW⟩ :=
     mem_basisGrothendieckTopology_ofArrows hB _ _
       (le_iSup_basisSubsets_of_le_iSup hB V fun y hy => hVcover ⟨hW₁ hy, hW₂ hy⟩)
@@ -525,7 +525,7 @@ lemma isSheaf_of_isSheafOnBasis (hB : Opens.IsBasis B)
   have hcover : U = ⨆ i, Uι i := eq_iSup_of_mem_basisGrothendieckTopology hB S hS
   set s : ∀ i, (typeStruct P).obj (Uι i) (hUι i) := fun ⟨_, f, hf⟩ => x f hf
   -- Double-cover `Uι i ⊓ Uι j` by *all* the basis opens it contains.
-  set Vdc : (i j : I) → {V : Opens X // V ∈ B ∧ V ≤ Uι i ⊓ Uι j} → Opens X := fun _ _ k => k.1
+  set Vdc : (i j : I) → {V : Opens X // V ∈ B ∧ V ≤ Uι i ⊓ Uι j} → Opens X := fun _ _ k => k.val
   have hVdcmem : ∀ i j k, Vdc i j k ∈ B := fun _ _ ⟨_, hVB, _⟩ => hVB
   have hVdcle : ∀ i j k, Vdc i j k ≤ Uι i ⊓ Uι j := fun _ _ ⟨_, _, hVle⟩ => hVle
   have hVcover : ∀ i j, Uι i ⊓ Uι j = ⨆ k, Vdc i j k :=

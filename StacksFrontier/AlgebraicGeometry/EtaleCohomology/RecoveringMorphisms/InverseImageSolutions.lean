@@ -107,7 +107,7 @@ theorem isSolution_presCoord :
       (presCoord B hY V pres) :=
   have h := (homOverEquivSolutions ((SmallEtale.toScheme B Y hY).obj V)
     ((SmallEtale.toScheme B Y hY).obj V) (schemeStructureHom B Y hY V)
-    (schemeStructureHom B Y hY V) P pres ⟨CategoryStruct.id _, Category.id_comp _⟩).2
+    (schemeStructureHom B Y hY V) P pres ⟨CategoryStruct.id _, Category.id_comp _⟩).property
   by
     refine (funext fun i => ?_ : _ = presCoord B hY V pres) ▸ h
     rw [homOverEquivSolutions_apply_coe, presCoord, Scheme.Hom.id_appTop, Category.comp_id]

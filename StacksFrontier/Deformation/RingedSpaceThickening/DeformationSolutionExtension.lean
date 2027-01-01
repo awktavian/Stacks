@@ -95,7 +95,7 @@ theorem homEquiv_comp_modulePullbackCompUniq {X Y Z : RingedSpace.{u, u}} (f : X
   let adj' := (adjg.comp adjf).ofNatIsoRight (modulePushforwardCompSymm f g).symm
   have hu : adjfg.homEquiv _ _ ((modulePullbackCompUniq f g).hom.app A) = adj'.unit.app A :=
     Adjunction.homEquiv_leftAdjointUniq_hom_app adjfg adj' A
-  show adjfg.homEquiv _ _ ((modulePullbackCompUniq f g).hom.app A ≫ φ) =
+  change adjfg.homEquiv _ _ ((modulePullbackCompUniq f g).hom.app A ≫ φ) =
     adjg.homEquiv _ _ (adjf.homEquiv _ _ φ)
   rw [adjfg.homEquiv_naturality_right, hu, ← adj'.homEquiv_unit,
     Adjunction.homEquiv_ofNatIsoRight_apply, Adjunction.comp_homEquiv]
@@ -112,21 +112,22 @@ theorem firstOrderIdealMap_comp_eq_iff (D : MorphismOfThickenings.{u})
     (κ : AlgebraicGeometry.SheafOfModules.idealSheaf D.i ≅ (modulePushforward D.i).obj G)
     (c' : (modulePullback D.f).obj ((modulePullback D.t).obj
       (AlgebraicGeometry.SheafOfModules.idealSheaf D.t)) ⟶ G) :
-    (D.firstOrderIdealMap hi ht).1 ≫ κ.hom = (modulePushforward D.i).map c' ↔
+    (D.firstOrderIdealMap hi ht).val ≫ κ.hom = (modulePushforward D.i).map c' ↔
       homEquiv D.f' _ _ (D.firstOrderSurjection hi ht ≫ (modulePushforward D.i).map c' ≫
           κ.inv ≫ kernel.ι (SheafOfModules.unitToPushforwardObjUnit (structureSheafHom D.i))) =
         kernel.ι (SheafOfModules.unitToPushforwardObjUnit (structureSheafHom D.t)) ≫
           SheafOfModules.unitToPushforwardObjUnit (structureSheafHom D.f') := by
   let ι := kernel.ι (SheafOfModules.unitToPushforwardObjUnit (structureSheafHom D.i))
-  let g := (D.firstOrderIdealMap hi ht).1
+  let g := (D.firstOrderIdealMap hi ht).val
   let s := D.firstOrderSurjection hi ht
   have hamb : homEquiv D.f' _ _ D.ambientIdealMap =
       kernel.ι (SheafOfModules.unitToPushforwardObjUnit (structureSheafHom D.t)) ≫
         SheafOfModules.unitToPushforwardObjUnit (structureSheafHom D.f') :=
     homEquiv_map_comp_pullbackUnitToUnit D.f' _ _
   have hsg : s ≫ g ≫ ι = D.ambientIdealMap :=
-    (Category.assoc s g ι).symm.trans ((congrArg (· ≫ ι) (D.firstOrderIdealMap hi ht).2.1).trans
-      D.idealMap.2)
+    (Category.assoc s g
+        ι).symm.trans ((congrArg (· ≫ ι) (D.firstOrderIdealMap hi ht).property.1).trans
+      D.idealMap.property)
   refine Iff.trans ?_ ((homEquiv D.f' _ _).injective.eq_iff.symm.trans (Eq.congr_right hamb))
   constructor
   · intro h
@@ -139,9 +140,9 @@ theorem firstOrderIdealMap_comp_eq_iff (D : MorphismOfThickenings.{u})
       refine ((Category.assoc _ _ _).trans ((congrArg (s ≫ ·) (Category.assoc _ _ _)).trans
         h)).trans ?_
       exact hsg.symm.trans (Category.assoc s g ι).symm
-    have h3 := (D.firstOrderIdealMap hi ht).2.2 ((modulePushforward D.i).map c' ≫ κ.inv)
+    have h3 := (D.firstOrderIdealMap hi ht).property.2 ((modulePushforward D.i).map c' ≫ κ.inv)
       ((Category.assoc _ _ _).symm.trans (((cancel_mono ι).1 h').trans
-        (D.firstOrderIdealMap hi ht).2.1))
+        (D.firstOrderIdealMap hi ht).property.1))
     rw [← h3, Category.assoc, Iso.inv_hom_id, Category.comp_id]
 
 /-- The `f`-map `𝒥 ⟶ f_*𝒢` attached to a prescribed map `c' : f^*t^*Ker(t^♯) ⟶ 𝒢` of
@@ -264,7 +265,7 @@ theorem structureFMap_solutionExtension_iff
         (solutionExtension hi hcomm κ).incl (op ((Opens.map f.hom.base).obj U))
           (c.val.app (op U) s)) ↔
       ∀ (V : Opens S'.carrier) (x : RingHom.ker (t.hom.c.app (op V)).hom),
-        f'.hom.c.app (op V) x.1 = (kernel.ι (structureSheafModuleHom i)).val.app _
+        f'.hom.c.app (op V) x.val = (kernel.ι (structureSheafModuleHom i)).val.app _
           (κ.inv.val.app (op ((Opens.map f'.hom.base).obj V))
             (G.val.map (eqToHom (opensMap_eq_of_comm hcomm V).symm).op
               (c.val.app (op ((Opens.map t.hom.base).obj V))
@@ -278,7 +279,7 @@ theorem structureFMap_solutionExtension_iff
           ((baseExtension ht).incl (op _) (baseIdealSectionsEquiv ht V x)) =
         E.incl (op ((Opens.map f.hom.base).obj ((Opens.map t.hom.base).obj V)))
           (c.val.app (op _) (baseIdealSectionsEquiv ht V x))) ↔
-      f'.hom.c.app (op V) x.1 = (kernel.ι (structureSheafModuleHom i)).val.app _
+      f'.hom.c.app (op V) x.val = (kernel.ι (structureSheafModuleHom i)).val.app _
           (κ.inv.val.app (op ((Opens.map f'.hom.base).obj V))
             (G.val.map (eqToHom (opensMap_eq_of_comm hcomm V).symm).op
               (c.val.app (op ((Opens.map t.hom.base).obj V))
@@ -304,9 +305,9 @@ theorem structureFMap_solutionExtension_iff
     have hL : ((structureFMap E).hom.app (op ((Opens.map t.hom.base).obj V))).hom
         ((baseExtension ht).incl (op _) (baseIdealSectionsEquiv ht V x)) =
         (E.sheaf.obj.map e₂).hom ((inverseImageUnit i).hom.app (op ((Opens.map f'.hom.base).obj V))
-          (f'.hom.c.app (op V) x.1)) := by
+          (f'.hom.c.app (op V) x.val)) := by
       rw [baseExtension_incl]
-      exact structureFMap_solutionExtension_app hi hcomm κ V x.1
+      exact structureFMap_solutionExtension_app hi hcomm κ V x.val
     have hR : E.incl (op ((Opens.map f.hom.base).obj ((Opens.map t.hom.base).obj V))) g =
         (E.sheaf.obj.map e₂).hom ((inverseImageUnit i).hom.app (op ((Opens.map f'.hom.base).obj V))
           ((kernel.ι (structureSheafModuleHom i)).val.app _ w)) := by
@@ -341,7 +342,7 @@ theorem transposedCompatibility_iff
       kernel.ι (SheafOfModules.unitToPushforwardObjUnit (structureSheafHom t)) ≫
         SheafOfModules.unitToPushforwardObjUnit (structureSheafHom f') ↔
       ∀ (V : Opens S'.carrier) (x : RingHom.ker (t.hom.c.app (op V)).hom),
-        f'.hom.c.app (op V) x.1 = (kernel.ι (structureSheafModuleHom i)).val.app _
+        f'.hom.c.app (op V) x.val = (kernel.ι (structureSheafModuleHom i)).val.app _
           (κ.inv.val.app (op ((Opens.map f'.hom.base).obj V))
             (G.val.map (eqToHom (opensMap_eq_of_comm hcomm V).symm).op
               (c.val.app (op ((Opens.map t.hom.base).obj V))
@@ -374,7 +375,7 @@ theorem transposedCompatibility_iff
       apply Subtype.ext
       refine (congrArg (fun φ => φ.val.app (op V) (baseIdealSectionsEquiv ht V x))
         (baseIdealPushforwardIso_hom_ι ht)).trans ?_
-      show ((baseIdealSectionsEquiv ht V).symm (baseIdealSectionsEquiv ht V x)).1 = x.1
+      change ((baseIdealSectionsEquiv ht V).symm (baseIdealSectionsEquiv ht V x)).val = x.val
       rw [Equiv.symm_apply_apply]
     have h' := congrArg (fun φ => φ.val.app (op V) y) h
     rw [key, hy] at h'
@@ -392,7 +393,7 @@ theorem firstOrderIdealMap_comp_eq_iff_leftSquare
     (c' : (modulePullback f).obj ((modulePullback t).obj
       (AlgebraicGeometry.SheafOfModules.idealSheaf t)) ⟶
         (show SheafOfModules.{u} (structureSheafRing X) from G)) :
-    ((MorphismOfThickenings.mk X X' S S' i t f f' hi.1 ht.1 hcomm).firstOrderIdealMap hi ht).1 ≫
+    ((MorphismOfThickenings.mk X X' S S' i t f f' hi.1 ht.1 hcomm).firstOrderIdealMap hi ht).val ≫
         κ.hom = (modulePushforward i).map c' ↔
       ∀ (U : Opens S.carrier) (s : (baseIdealModule ht).val.obj (op U)),
         ((structureFMap (solutionExtension hi hcomm κ)).hom.app (op U)).hom

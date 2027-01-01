@@ -83,7 +83,7 @@ theorem isFinitePresentation_of_pushforwardAlgebraIso (A : QuasicoherentAlgebra 
     presheaf_of_isPullback B S hS hsq.flip hbet', hbet',
     presheaf_of_isPullback B S hS hsq.flip hbsurj, (hrep.w b).symm, ?_⟩
   -- the étale chart `b` of `Y`
-  let Vc : SmallEtale B S hS Y.1 := ⟨CostructuredArrow.mk b, hbet'⟩
+  let Vc : SmallEtale B S hS Y.obj := ⟨CostructuredArrow.mk b, hbet'⟩
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj V) := hVaff
   have : _root_.AlgebraicGeometry.IsAffineHom
       ((BigFppfOver.toScheme B S hS).map (hrep.snd b)) := hpre.property_snd b

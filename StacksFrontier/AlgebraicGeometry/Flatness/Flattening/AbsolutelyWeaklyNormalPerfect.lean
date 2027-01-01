@@ -35,7 +35,7 @@ private theorem pow_eq_of_sq_cube_eq {A : Type*} [Monoid A] {a b : A}
     (h2 : a ^ 2 = b ^ 2) (h3 : a ^ 3 = b ^ 3) {n : ℕ} (hn : 2 ≤ n) :
     a ^ n = b ^ n := by
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     obtain rfl | rfl | hn4 : n = 2 ∨ n = 3 ∨ 4 ≤ n := by lia
     · exact h2
     · exact h3

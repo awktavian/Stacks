@@ -163,8 +163,8 @@ theorem zeroScheme_eq_of_iso {L M : X.Modules}
     zeroScheme X L s = zeroScheme X M t :=
   congrArg Scheme.IdealSheafData.ofIdeals (funext fun U =>
     congrArg Ideal.span (Set.Subset.antisymm
-      (zeroScheme_generators_subset i.inv (Scheme.Modules.app_inv_eq_of_app_eq i hi) U.1)
-      (zeroScheme_generators_subset i.hom hi U.1)))
+      (zeroScheme_generators_subset i.inv (Scheme.Modules.app_inv_eq_of_app_eq i hi) U.val)
+      (zeroScheme_generators_subset i.hom hi U.val)))
 
 /-! ### Endomorphisms fixing a regular section -/
 
@@ -182,26 +182,26 @@ by a function `u`; the section is a nonzerodivisor function `c` times the genera
 theorem appLinearMap_eq_self_of_trivialization (s : L.sections)
     (hs : IsRegularSection X.sheaf.obj X.ringCatSheaf.property s) {φ : L ⟶ L}
     (hφ : SheafOfModules.sectionsMap φ s = s)
-    (V : X.affineOpens) (e : Γ(L, V.1) ≃ₗ[Γ(X, V.1)] Γ(X, V.1)) (x : Γ(L, V.1)) :
-    Scheme.Modules.Hom.app φ V.1 x = x := by
-  set α := sectionsLinearMap φ V.1 with hα
-  set u := e (α (e.symm (1 : Γ(X, V.1)))) with hu
-  have key : ∀ y : Γ(L, V.1), e (α y) = e y * u := fun y => by
-    have hy : α y = e y • α (e.symm (1 : Γ(X, V.1))) := by
+    (V : X.affineOpens) (e : Γ(L, V.val) ≃ₗ[Γ(X, V.val)] Γ(X, V.val)) (x : Γ(L, V.val)) :
+    Scheme.Modules.Hom.app φ V.val x = x := by
+  set α := sectionsLinearMap φ V.val with hα
+  set u := e (α (e.symm (1 : Γ(X, V.val)))) with hu
+  have key : ∀ y : Γ(L, V.val), e (α y) = e y * u := fun y => by
+    have hy : α y = e y • α (e.symm (1 : Γ(X, V.val))) := by
       rw [← map_smul]
       congr 1
       rw [← map_smul, smul_eq_mul, mul_one, e.symm_apply_apply]
     rw [hy, map_smul, smul_eq_mul, hu]
-  have hreg : IsRegular (e (s.eval (op V.1))) := by
+  have hreg : IsRegular (e (s.eval (op V.val))) := by
     have h := isRegular_coordinate_of_isRegularSection X L s hs V e
-    rwa [Scheme.Modules.map_eval_top L s V.1] at h
-  have hfix : α (s.eval (op V.1)) = s.eval (op V.1) :=
-    congrArg (fun z : L.sections => z.eval (op V.1)) hφ
-  have hcu : e (s.eval (op V.1)) * u = e (s.eval (op V.1)) * 1 :=
-    (key (s.eval (op V.1))).symm.trans
-      ((congrArg (fun y : Γ(L, V.1) => e y) hfix).trans (mul_one _).symm)
+    rwa [Scheme.Modules.map_eval_top L s V.val] at h
+  have hfix : α (s.eval (op V.val)) = s.eval (op V.val) :=
+    congrArg (fun z : L.sections => z.eval (op V.val)) hφ
+  have hcu : e (s.eval (op V.val)) * u = e (s.eval (op V.val)) * 1 :=
+    (key (s.eval (op V.val))).symm.trans
+      ((congrArg (fun y : Γ(L, V.val) => e y) hfix).trans (mul_one _).symm)
   exact e.injective ((key x).trans
-    ((congrArg (fun r : Γ(X, V.1) => e x * r) (hreg.left hcu)).trans (mul_one _)))
+    ((congrArg (fun r : Γ(X, V.val) => e x * r) (hreg.left hcu)).trans (mul_one _)))
 
 /-- **An endomorphism of an invertible module fixing a regular global section acts as the
 identity on the sections over every open.** The trivializing affine opens inside an open cover it
@@ -215,10 +215,11 @@ theorem app_eq_self_of_sectionsMap_eq (s : L.sections)
   choose V hxV hVU he using fun (y : X) (hy : y ∈ U) =>
     exists_affineOpens_linearEquiv_le X L y U hy
   refine TopCat.Sheaf.eq_of_locally_eq_of_isSheafPresheaf L.isSheaf
-    (ι := {y : X // y ∈ U}) (fun k => (V k.1 k.2).1) (fun k => hVU k.1 k.2)
+    (ι := {y : X // y ∈ U}) (fun k => (V k.val k.property).val) (fun k => hVU k.val k.property)
     (fun y hy => TopologicalSpace.Opens.mem_iSup.2 ⟨⟨y, hy⟩, hxV y hy⟩) fun k => ?_
-  refine (PresheafOfModules.app_resLE φ.val (hVU k.1 k.2) x).symm.trans ?_
-  exact appLinearMap_eq_self_of_trivialization L s hs hφ (V k.1 k.2) (he k.1 k.2).some _
+  refine (PresheafOfModules.app_resLE φ.val (hVU k.val k.property) x).symm.trans ?_
+  exact appLinearMap_eq_self_of_trivialization L s hs hφ (V k.val k.property) (he k.val
+      k.property).some _
 
 /-- **An endomorphism of an invertible module fixing a regular global section is the identity.**
 This is the uniqueness half of [Stacks, Tag 01X0] (2). -/
@@ -356,17 +357,17 @@ theorem RegularSectionPair.zeroScheme_eq_of_isIsomorphic {P Q : RegularSectionPa
 @[ega "IV 21.3.3" "(ii)"]
 def EffectiveCartierDivisor.regularSectionPair (D : EffectiveCartierDivisor X) :
     RegularSectionPair X where
-  module := Stacks.Divisors.invertibleSheaf' D.1
-  invertible := @Stacks.Divisors.isInvertible_divisorSheaf X D.1 D.2
-  s := Stacks.Divisors.canonicalSection' D.1
-  regular := @Stacks.Divisors.canonicalSection_isRegular X D.1 D.2
+  module := Stacks.Divisors.invertibleSheaf' D.val
+  invertible := @Stacks.Divisors.isInvertible_divisorSheaf X D.val D.property
+  s := Stacks.Divisors.canonicalSection' D.val
+  regular := @Stacks.Divisors.canonicalSection_isRegular X D.val D.property
 
 /-- **The zero scheme of the canonical section of the invertible sheaf of an effective Cartier
 divisor is that divisor**, so the forward construction of [Stacks, Tag 01X0] is a section of the
 backward one. This is `Stacks.Divisors.zeroScheme_canonicalSection`. -/
 theorem EffectiveCartierDivisor.zeroScheme_regularSectionPair (D : EffectiveCartierDivisor X) :
-    D.regularSectionPair.zeroScheme = D.1 :=
-  @Stacks.Divisors.zeroScheme_canonicalSection X D.1 D.2
+    D.regularSectionPair.zeroScheme = D.val :=
+  @Stacks.Divisors.zeroScheme_canonicalSection X D.val D.property
 
 /-- **An invertible module with a regular global section is isomorphic, as a pair, to the
 invertible sheaf of the zero scheme of that section with its canonical section**, so the backward
@@ -412,13 +413,13 @@ section. -/
 @[stacks 01X0 "divisor_regular_section_equiv"]
 theorem effectiveCartierDivisor_equiv_regularSectionClass_apply (D : EffectiveCartierDivisor X) :
     ∃ h : IsRegularSection X.sheaf.obj X.ringCatSheaf.property
-        (Stacks.Divisors.canonicalSection' D.1),
+        (Stacks.Divisors.canonicalSection' D.val),
       effectiveCartierDivisor_equiv_regularSectionClass X D =
         RegularSectionPair.classOf
-          ⟨Stacks.Divisors.invertibleSheaf' D.1,
-            @Stacks.Divisors.isInvertible_divisorSheaf X D.1 D.2,
-            Stacks.Divisors.canonicalSection' D.1, h⟩ :=
-  ⟨@Stacks.Divisors.canonicalSection_isRegular X D.1 D.2, rfl⟩
+          ⟨Stacks.Divisors.invertibleSheaf' D.val,
+            @Stacks.Divisors.isInvertible_divisorSheaf X D.val D.property,
+            Stacks.Divisors.canonicalSection' D.val, h⟩ :=
+  ⟨@Stacks.Divisors.canonicalSection_isRegular X D.val D.property, rfl⟩
 
 /-- **The inverse map of the bijection of [Stacks, Tag 01X0] sends the class of a regular-section
 pair to the effective Cartier divisor cut out by its zero scheme.** The equation holds for every

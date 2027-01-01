@@ -48,8 +48,9 @@ is available in this library.
 
 Tag 0F8U rests on two inputs: the existence of the morphism `b` of tag 0GTY, and tag 0GTW.
 
-* The existence half of tag 0GTY is not formalized — see the discussion in
-  `GoodTripleBlowup.lean` — so `b` is carried here as a morphism together with
+* The morphism of tag 0GTY is constructed elsewhere
+  (`AlgebraicGeometry.ComplexAndDivisorSituation.goodBlowupToBase`); here `b` is carried as a
+  morphism together with
   `AlgebraicGeometry.ComplexAndDivisorSituation.IsGoodOver`, which is exactly condition (1) of
   that tag.  This is a generalization, not a weakening: the morphism of tag 0GTY satisfies
   `IsGoodOver` by `AlgebraicGeometry.ComplexAndDivisorSituation.IsGoodBlowup.isGoodOver`, so
@@ -135,9 +136,9 @@ theorem exists_isStrictlyPerfect_restrictComplex_of_isLocallyBounded {X : Ringed
   choose V hxV n hfree using fun j : ℤ =>
     AlgebraicGeometry.RingedSpace.exists_free_iso_over_near (hP.1 j) x
   set J := {j : ℤ // j ∈ Finset.Icc a b}
-  refine ⟨U ⊓ ⨅ j : J, V j.1, ⟨hxU, ?_⟩, ?_, ?_⟩
+  refine ⟨U ⊓ ⨅ j : J, V j.val, ⟨hxU, ?_⟩, ?_, ?_⟩
   · simp only [Opens.coe_iInf]
-    exact Set.mem_iInter.mpr fun j => hxV j.1
+    exact Set.mem_iInter.mpr fun j => hxV j.val
   · refine (Finset.finite_toSet (Finset.Icc a b)).subset fun i hi => ?_
     by_contra hnot
     have houtside : i < a ∨ b < i := by
@@ -145,12 +146,12 @@ theorem exists_isStrictlyPerfect_restrictComplex_of_isLocallyBounded {X : Ringed
     exact hi (isZero_restrictModules_of_le inf_le_left (P.X i) (hbd i houtside))
   · intro i
     by_cases hi : i ∈ Finset.Icc a b
-    · have hle : U ⊓ ⨅ j : J, V j.1 ≤ V i :=
-        inf_le_right.trans (iInf_le (fun j : J => V j.1) (⟨i, hi⟩ : J))
+    · have hle : U ⊓ ⨅ j : J, V j.val ≤ V i :=
+        inf_le_right.trans (iInf_le (fun j : J => V j.val) (⟨i, hi⟩ : J))
       obtain ⟨e⟩ := AlgebraicGeometry.RingedSpace.nonempty_free_iso_over_of_le
         (P.X i) hle (n i) (hfree i).some
       obtain ⟨e'⟩ := AlgebraicGeometry.RingedSpace.nonempty_restrictModules_obj_iso_finiteFree
-        (P.X i) (U ⊓ ⨅ j : J, V j.1) (n i) e
+        (P.X i) (U ⊓ ⨅ j : J, V j.val) (n i) e
       exact (isDirectSummandOfFiniteFree_iff_retract _).mpr
         ⟨n i, ⟨⟨e'.hom, e'.inv, by simp⟩⟩⟩
     · have houtside : i < a ∨ b < i := by

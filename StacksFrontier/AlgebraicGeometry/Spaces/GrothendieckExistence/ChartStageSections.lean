@@ -37,6 +37,11 @@ All in the namespace `AlgebraicGeometry.Space.FlatSheafExistenceSituation`:
 * `surjective_and_ker_chartDerivedSections_of_isIso`: (b).
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.FlatSheafExistenceSituation.hasProduct_derivedSystem
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -46,9 +51,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance] HasDerivedCategory.standard
 
 attribute [local instance] hasRightDerivedFunctor_chartSections
@@ -56,13 +58,13 @@ attribute [local instance] hasRightDerivedFunctor_chartSections
 namespace FlatSheafExistenceSituation
 
 variable (D : FlatSheafExistenceSituation.{u}) (n : ℕ)
-  (U : SmallEtale D.B D.S D.containsLimitBase D.X.left.1)
+  (U : SmallEtale D.B D.S D.containsLimitBase D.X.left.obj)
 
 /-- The morphism `U ⟶ Spec A` of the big fppf site underlying an étale chart `U` of `X`. -/
 abbrev chartBaseHom :
-    (SmallEtale.toOver D.B D.S D.containsLimitBase D.X.left.1).obj U ⟶
+    (SmallEtale.toOver D.B D.S D.containsLimitBase D.X.left.obj).obj U ⟶
       limitBaseObject D.system D.B D.containsLimitBase :=
-  yoneda.preimage (U.1.hom ≫ D.X.hom.hom)
+  yoneda.preimage (U.obj.hom ≫ D.X.hom.hom)
 
 /-- The chart morphism `h_U ⟶ X` followed by `X ⟶ Spec A` is the morphism represented by
 `chartBaseHom`. -/
@@ -100,12 +102,12 @@ theorem surjective_baseObjectProjection_ringHom :
   have := congrFun h a
   simp only [RingHom.coe_comp, Function.comp_apply] at this
   refine this.trans ?_
-  show (Scheme.ΓSpecIso (D.system.obj (op n))).inv ((limit.π D.system (op n)) a) = y
+  change (Scheme.ΓSpecIso (D.system.obj (op n))).inv ((limit.π D.system (op n)) a) = y
   rw [ha]
   exact (Scheme.ΓSpecIso (D.system.obj (op n))).hom_inv_id_apply y
 
 variable [IsAffine ((BigFppfOver.toScheme D.B D.S D.containsLimitBase).obj
-    ((SmallEtale.toOver D.B D.S D.containsLimitBase D.X.left.1).obj U))]
+    ((SmallEtale.toOver D.B D.S D.containsLimitBase D.X.left.obj).obj U))]
   {DQ : spaceDerivedCategory D.B D.S D.containsLimitBase D.X.left ⥤
     (spaceQuasicoherentProp D.B D.S D.containsLimitBase D.X.left).FullSubcategory}
   (adj : (spaceQuasicoherentProp D.B D.S D.containsLimitBase D.X.left).ι ⊣ DQ)
@@ -118,9 +120,9 @@ quasi-separated space. -/
 theorem chartStage_hyps :
     IsEtale D.B D.S D.containsLimitBase (representedChartToSpace D.X.left U).hom ∧
     IsQuasiCompactSpace D.B D.S D.containsLimitBase
-      (yoneda.obj ((SmallEtale.toOver D.B D.S D.containsLimitBase D.X.left.1).obj U)) ∧
+      (yoneda.obj ((SmallEtale.toOver D.B D.S D.containsLimitBase D.X.left.obj).obj U)) ∧
     IsAbsolutelyQuasiSeparated D.B D.S D.containsLimitBase D.B.contains_terminal
-      (yoneda.obj ((SmallEtale.toOver D.B D.S D.containsLimitBase D.X.left.1).obj U)) :=
+      (yoneda.obj ((SmallEtale.toOver D.B D.S D.containsLimitBase D.X.left.obj).obj U)) :=
   ⟨isEtale_representedChartToSpace D.X.left U,
     isQuasiCompactSpace_yoneda_of_isAffine D.B D.S D.containsLimitBase _ inferInstance,
     isAbsolutelyQuasiSeparated_yoneda_obj D.B D.S D.containsLimitBase D.B.contains_terminal _
@@ -184,7 +186,7 @@ theorem isZero_homology_chartDerivedSections_of_isIso
       ((CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u}
         (limit.π D.system (op n)).hom).functor.obj
         ((ModuleCat.restrictScalars (D.chartBaseRingHom U)).mapDerivedCategory.obj
-          (chartDerivedSections D.B D.S D.containsLimitBase D.X.left.1 D.X.left.2 U
+          (chartDerivedSections D.B D.S D.containsLimitBase D.X.left.obj D.X.left.property U
             (D.coheratorObj DQ L))))) := by
   obtain ⟨hj, hUqc, hUqs⟩ := D.chartStage_hyps U
   obtain ⟨hjqc, hjqs⟩ := D.isQuasiCompact_isQuasiSeparated_of_isEtale
@@ -226,20 +228,23 @@ theorem surjective_and_ker_restrictScalars_chartDerivedSections_of_isIso
     (hle : ∀ i > 0, IsZero ((DerivedCategory.homologyFunctor _ i).obj
       ((Stacks.Cohomology.HypercohomologyEdge.HomologyComparison.derivedSections
         (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite D.B D.S D.containsLimitBase D.X.left.1 D.X.left.2).O) U).obj
+          (smallEtaleRingedSite D.B D.S D.containsLimitBase D.X.left.obj
+              D.X.left.property).O) U).obj
         ((spaceQuasicoherentProp D.B D.S D.containsLimitBase D.X.left).ι.obj (DQ.obj L))))) :
     Function.Surjective ((DerivedCategory.homologyFunctor _ 0).map
         ((Stacks.Cohomology.HypercohomologyEdge.HomologyComparison.derivedSections
           (Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite D.B D.S D.containsLimitBase D.X.left.1 D.X.left.2).O) U).map
+            (smallEtaleRingedSite D.B D.S D.containsLimitBase D.X.left.obj
+                D.X.left.property).O) U).map
           (D.derivedLimitProjection adj p n))) ∧
       LinearMap.ker ((ModuleCat.restrictScalars (representedAffineCommRingCatHom D.B D.S
           D.containsLimitBase (D.chartBaseHom U)).hom).map
         ((DerivedCategory.homologyFunctor (ModuleCat.{u} ((structurePresheaf D.B D.S
-            D.containsLimitBase D.X.left.1).obj (op U))) 0).map
+            D.containsLimitBase D.X.left.obj).obj (op U))) 0).map
           ((Stacks.Cohomology.HypercohomologyEdge.HomologyComparison.derivedSections
             (Stacks.SheafOfModules.Tensor.ringSheaf
-              (smallEtaleRingedSite D.B D.S D.containsLimitBase D.X.left.1 D.X.left.2).O) U).map
+              (smallEtaleRingedSite D.B D.S D.containsLimitBase D.X.left.obj
+                  D.X.left.property).O) U).map
             (D.derivedLimitProjection adj p n)))).hom =
         RingHom.ker (representedAffineCommRingCatHom D.B D.S D.containsLimitBase
           (baseObjectProjection D.system D.B D.containsLimitBase D.containsBaseAt n)).hom • ⊤ := by
@@ -276,17 +281,19 @@ theorem surjective_and_ker_chartDerivedSections_of_isIso
       spaceIsPerfect D.B D.S D.containsLimitBase D.X.left E →
         IsIso (D.limitTensorSectionsBaseChangeMap adj L E p n))
     (hle : ∀ i > 0, IsZero ((DerivedCategory.homologyFunctor _ i).obj
-      (chartDerivedSections D.B D.S D.containsLimitBase D.X.left.1 D.X.left.2 U
+      (chartDerivedSections D.B D.S D.containsLimitBase D.X.left.obj D.X.left.property U
         (D.coheratorObj DQ L)))) :
     Function.Surjective ((DerivedCategory.homologyFunctor _ 0).map
         ((Stacks.Cohomology.HypercohomologyEdge.HomologyComparison.derivedSections
           (Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite D.B D.S D.containsLimitBase D.X.left.1 D.X.left.2).O) U).map
+            (smallEtaleRingedSite D.B D.S D.containsLimitBase D.X.left.obj
+                D.X.left.property).O) U).map
           (D.derivedLimitProjection adj p n))) ∧
       LinearMap.ker ((DerivedCategory.homologyFunctor _ 0).map
         ((Stacks.Cohomology.HypercohomologyEdge.HomologyComparison.derivedSections
           (Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite D.B D.S D.containsLimitBase D.X.left.1 D.X.left.2).O) U).map
+            (smallEtaleRingedSite D.B D.S D.containsLimitBase D.X.left.obj
+                D.X.left.property).O) U).map
           (D.derivedLimitProjection adj p n))).hom =
         (Ideal.map (D.chartBaseRingHom U) (RingHom.ker (limit.π D.system (op n)).hom)) • ⊤ := by
   have hb := D.surjective_and_ker_restrictScalars_chartDerivedSections_of_isIso n U adj p h0CX6

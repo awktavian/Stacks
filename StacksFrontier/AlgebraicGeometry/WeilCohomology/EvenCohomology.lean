@@ -55,7 +55,7 @@ theorem mem_iSup_of_decompose_eq_zero {ι : Type*} (f : ι → ℤ) {y : H}
   refine Submodule.sum_mem _ fun m hm => ?_
   by_cases hmr : m ∈ Set.range f
   · obtain ⟨i, rfl⟩ := hmr
-    exact Submodule.mem_iSup_of_mem i (decompose 𝒜 y (f i)).2
+    exact Submodule.mem_iSup_of_mem i (decompose 𝒜 y (f i)).property
   · exact ((DFinsupp.mem_support_iff.mp hm) (Subtype.ext (by simpa using hy m hmr))).elim
 
 /-- The components outside the range of `f` of a class in the span of the pieces `𝒜 (f i)`
@@ -77,9 +77,9 @@ theorem decompose_map {H' : Type*} [Ring H'] [Algebra F H'] (𝒜' : ℤ → Sub
   conv_lhs => rw [← sum_support_decompose 𝒜 y, map_sum]
   rw [decompose_sum, DFinsupp.finsetSum_apply, Submodule.coe_sum]
   rw [Finset.sum_eq_single n]
-  · exact decompose_of_mem_same 𝒜' (hg n _ (decompose 𝒜 y n).2)
+  · exact decompose_of_mem_same 𝒜' (hg n _ (decompose 𝒜 y n).property)
   · intro m _ hmn
-    exact decompose_of_mem_ne 𝒜' (hg m _ (decompose 𝒜 y m).2) hmn
+    exact decompose_of_mem_ne 𝒜' (hg m _ (decompose 𝒜 y m).property) hmn
   · intro hn
     rw [DFinsupp.notMem_support_iff.mp hn]
     simp
@@ -171,7 +171,7 @@ theorem map_mem_evenPart {H' : Type*} [Ring H'] [Algebra F H'] (𝒜' : ℤ → 
 def evenPartMap {H' : Type*} [Ring H'] [Algebra F H'] (𝒜' : ℤ → Submodule F H')
     [SetLike.GradedMonoid 𝒜'] (g : H →ₐ[F] H') (hg : ∀ n, ∀ a ∈ 𝒜 n, g a ∈ 𝒜' n) :
     evenPart 𝒜 →ₐ[F] evenPart 𝒜' :=
-  (g.comp (evenPart 𝒜).val).codRestrict (evenPart 𝒜') fun x => map_mem_evenPart 𝒜 𝒜' g hg x.2
+  (g.comp (evenPart 𝒜).val).codRestrict (evenPart 𝒜') fun x => map_mem_evenPart 𝒜 𝒜' g hg x.property
 
 /-- The restriction of `g` acts as `g` on underlying classes. -/
 @[simp]
@@ -218,7 +218,7 @@ theorem isInternal_evenGrade : DirectSum.IsInternal (evenGrade 𝒜) := by
   · rw [injective_iff_map_eq_zero]
     intro f hf
     ext j
-    have hfj : ((f j : evenPart 𝒜) : H) ∈ 𝒜 (2 * (j : ℤ)) := (f j).2
+    have hfj : ((f j : evenPart 𝒜) : H) ∈ 𝒜 (2 * (j : ℤ)) := (f j).property
     suffices h : ((f j : evenPart 𝒜) : H) = 0 by
       rw [show ((f j : evenPart 𝒜) : H) = 0 from h]
       rfl
@@ -232,7 +232,7 @@ theorem isInternal_evenGrade : DirectSum.IsInternal (evenGrade 𝒜) := by
     · rw [decompose_of_mem_same 𝒜 hfj] at h0
       exact h0.symm
     · intro i _ hij
-      exact decompose_of_mem_ne 𝒜 (f i).2 (by omega)
+      exact decompose_of_mem_ne 𝒜 (f i).property (by omega)
     · intro hj
       rw [DFinsupp.notMem_support_iff.mp hj]
       simp

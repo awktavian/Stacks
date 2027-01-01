@@ -68,15 +68,15 @@ def modulePullbackStructureSheafTensorIso {X Y : AlgebraicSpaces B S hS} (f : X 
             (structureCommRings B S hS X) (forget₂ CommRingCat RingCat)
             (structureRingSheaf B S hS X).property⟩).obj
           ((modulePullback B S hS f).obj G)).obj ((modulePullback B S hS f).obj G') :=
-  (modulePullback B S hS f).mapIso (modulesTensorObjIso B S hS Y.1 Y.2 G G').symm ≪≫
+  (modulePullback B S hS f).mapIso (modulesTensorObjIso B S hS Y.obj Y.property G G').symm ≪≫
     modulePullbackTensorIso B S hS f G G' ≪≫
-    modulesTensorObjIso B S hS X.1 X.2 _ _
+    modulesTensorObjIso B S hS X.obj X.property _ _
 
 end PullbackSheafTensor
 
 /-- The sheaf `𝒪_X(D - D')` is an invertible module. -/
 theorem isInvertibleModule_differenceDivisorSheaf (X : AlgebraicSpaces B S hS)
-    (D D' : ClosedSubspaces B S hS X.1) (hD : IsEffectiveCartierDivisor B S hS X D)
+    (D D' : ClosedSubspaces B S hS X.obj) (hD : IsEffectiveCartierDivisor B S hS X D)
     (hD' : IsEffectiveCartierDivisor B S hS X D') :
     IsInvertibleModule X (differenceDivisorSheaf B S hS X D D' hD hD') := by
   have hN : AlgebraicGeometry.SheafOfModules.IsInvertible (structureCommRings B S hS X)
@@ -92,7 +92,7 @@ theorem isInvertibleModule_differenceDivisorSheaf (X : AlgebraicSpaces B S hS)
 /-- An invertible module in the sense of the Picard functor is invertible in the sense of the
 divisor calculus. -/
 theorem isInvertible_of_isInvertibleModule (X : AlgebraicSpaces B S hS)
-    (L : Modules.{u, u} B S hS X.1 X.2) (hL : IsInvertibleModule X L) :
+    (L : Modules.{u, u} B S hS X.obj X.property) (hL : IsInvertibleModule X L) :
     AlgebraicGeometry.SheafOfModules.IsInvertible (structureCommRings B S hS X)
       (structureRingSheaf B S hS X).property L :=
   Stacks.SheafOfModules.IsInvertible.toAlgebraicGeometry.{u, u + 1, u} _ _ _ hL
@@ -101,12 +101,14 @@ theorem isInvertible_of_isInvertibleModule (X : AlgebraicSpaces B S hS)
 `𝒪_X(j⁻¹D - j⁻¹D')`. -/
 theorem nonempty_modulePullback_differenceDivisorSheaf_iso {X Y : AlgebraicSpaces B S hS}
     (j : X ⟶ Y) (hj : IsFlat B S hS j.hom)
-    (D D' : ClosedSubspaces B S hS Y.1) (hD : IsEffectiveCartierDivisor B S hS Y D)
+    (D D' : ClosedSubspaces B S hS Y.obj) (hD : IsEffectiveCartierDivisor B S hS Y D)
     (hD' : IsEffectiveCartierDivisor B S hS Y D') :
     Nonempty ((modulePullback B S hS j).obj (differenceDivisorSheaf B S hS Y D D' hD hD') ≅
       differenceDivisorSheaf B S hS X
-        ⟨D.1.preimage j.hom, isClosedSubspace_preimage B S hS j.hom D.1 Y.2 X.2 D.2⟩
-        ⟨D'.1.preimage j.hom, isClosedSubspace_preimage B S hS j.hom D'.1 Y.2 X.2 D'.2⟩
+        ⟨D.val.preimage j.hom,
+            isClosedSubspace_preimage B S hS j.hom D.val Y.property X.property D.property⟩
+        ⟨D'.val.preimage j.hom,
+            isClosedSubspace_preimage B S hS j.hom D'.val Y.property X.property D'.property⟩
         (isPullbackDefined_of_isFlat B S hS j D hD hj)
         (isPullbackDefined_of_isFlat B S hS j D' hD' hj)) := by
   have hflat : (smallEtaleRingedToposHom B S hS j).IsFlat :=
@@ -115,7 +117,7 @@ theorem nonempty_modulePullback_differenceDivisorSheaf_iso {X Y : AlgebraicSpace
   set D₁' := preimageSubspace B S hS j D' with hD₁'def
   have hE := isPullbackDefined_of_isFlat B S hS j D hD hj
   have hE' := isPullbackDefined_of_isFlat B S hS j D' hD' hj
-  have hI : ∀ Z : ClosedSubspaces B S hS Y.1,
+  have hI : ∀ Z : ClosedSubspaces B S hS Y.obj,
       Nonempty ((modulePullback B S hS j).obj (idealSheafOfModules B S hS Y Z) ≅
         idealSheafOfModules B S hS X (preimageSubspace B S hS j Z)) := fun Z => by
     have := isIso_idealSheafMap_of_isFlat B S hS j Z hflat

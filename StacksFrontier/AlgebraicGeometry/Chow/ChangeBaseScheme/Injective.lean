@@ -98,7 +98,7 @@ private theorem exists_flatPullbackWeight_ne_zero_of_eq (B : FlatBaseChangeSitua
   have : IsIntegral I.subscheme :=
     Scheme.IdealSheafData.isIntegral_subscheme_vanishingIdeal_closure x
   obtain ⟨ξ, -, hξ⟩ := exists_comap_genericPoint_over q x w hw
-  refine ⟨(I.comap q).subschemeι.base ξ.1, hξ, ?_⟩
+  refine ⟨(I.comap q).subschemeι.base ξ.val, hξ, ?_⟩
   set Z : Scheme.{u} := pullback (I.subschemeι ≫ f) B.g with hZ
   set e : (I.comap q).subscheme ≅ Z := I.comapIso q ≪≫ pullbackSymmetry _ _ ≪≫
     pullbackRightPullbackFstIso f B.g I.subschemeι with he
@@ -115,20 +115,20 @@ private theorem exists_flatPullbackWeight_ne_zero_of_eq (B : FlatBaseChangeSitua
   set ζ : genericPoints Z := genericPointsIso e ξ with hζ
   have hdZ := deltaDimension_component_baseChange B (I.subschemeι ≫ f) k hdX
     (genericPoints.component ζ)
-  rw [deltaDimension_eq_of_isGenericPoint _ _ _ ζ.1 (genericPoints.isGenericPoint ζ)] at hdZ
-  have hjζ : j.base ζ.1 = (I.comap q).subschemeι.base ξ.1 := by
-    have hinv : e.inv.base (e.hom.base ξ.1) = ξ.1 := by
-      show ((e.hom ≫ e.inv) ξ.1) = ξ.1
+  rw [deltaDimension_eq_of_isGenericPoint _ _ _ ζ.val (genericPoints.isGenericPoint ζ)] at hdZ
+  have hjζ : j.base ζ.val = (I.comap q).subschemeι.base ξ.val := by
+    have hinv : e.inv.base (e.hom.base ξ.val) = ξ.val := by
+      change ((e.hom ≫ e.inv) ξ.val) = ξ.val
       rw [Iso.hom_inv_id]
       rfl
-    show (I.comap q).subschemeι.base (e.inv.base ζ.1) = _
-    rw [show ζ.1 = e.hom.base ξ.1 from rfl, hinv]
+    change (I.comap q).subschemeι.base (e.inv.base ζ.val) = _
+    rw [show ζ.val = e.hom.base ξ.val from rfl, hinv]
   have hdim : relativeDimension B.baseChange.dimensionFunction (pullback.snd f B.g)
-      ((I.comap q).subschemeι.base ξ.1) = k + B.c := by
+      ((I.comap q).subschemeι.base ξ.val) = k + B.c := by
     rw [← hjζ, ← relativeDimension_comp_closedImmersion, hjsnd]
     exact hdZ
   exact flatPullbackWeight_ne_zero_of_genericPoint B.baseChange (pullback.snd f B.g) q (k + B.c)
-    x ((I.comap q).subschemeι.base ξ.1) ξ rfl hξ hdim
+    x ((I.comap q).subschemeι.base ξ.val) ξ rfl hξ hdim
 
 /-- In a flat base change of Chow situations, a cycle on `X` whose base change to `X ×_S S'`
 vanishes has coefficient zero at every point of `X` lying in the image of `X ×_S S'`. -/
@@ -136,12 +136,12 @@ theorem eq_zero_of_baseChangeCyclePullback_eq_zero_of_mem_range (B : FlatBaseCha
     {X : Scheme.{u}} (f : X ⟶ B.base.S) [LocallyOfFiniteType f] (k : ℤ)
     (z : CycleGroup B.base f k) (hz : baseChangeCyclePullback B f k z = 0) (x : X)
     (hx : x ∈ Set.range (pullback.fst f B.g).base) :
-    z.1 x = 0 := by
+    z.val x = 0 := by
   by_contra hne
   obtain ⟨w, hw⟩ := hx
   obtain ⟨y, hy, hweight⟩ := exists_flatPullbackWeight_ne_zero_of_eq B f k x
-    ((mem_cyclesOfDimension_iff_forall_point B.base f k z.1).mp z.2 x hne) w hw
-  have heval := congrArg (fun c ↦ c.1 y) hz
+    ((mem_cyclesOfDimension_iff_forall_point B.base f k z.val).mp z.property x hne) w hw
+  have heval := congrArg (fun c ↦ c.val y) hz
   rw [baseChangeCyclePullback_apply, hy] at heval
   exact mul_ne_zero hne hweight (by simpa using heval)
 

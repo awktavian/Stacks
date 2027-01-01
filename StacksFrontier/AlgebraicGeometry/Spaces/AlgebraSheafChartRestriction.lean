@@ -61,17 +61,17 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- Restriction of sheaves of commutative rings on the small étale site of `X` along
 `AlgebraicGeometry.Space.chartOpens`, the inclusion of the Zariski opens of an étale scheme
 chart. -/
-def chartOpensPushforward (V : SmallEtale B S hS X.1) :
-    Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u} ⥤
+def chartOpensPushforward (V : SmallEtale B S hS X.obj) :
+    Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u} ⥤
       Sheaf (Opens.grothendieckTopology ↥(chartScheme V)) CommRingCat.{u} :=
-  letI := isContinuous_chartOpens B S hS X.1 X.2 V
+  letI := isContinuous_chartOpens B S hS X.obj X.property V
   (chartOpens B S hS V).sheafPushforwardContinuous CommRingCat.{u}
-    (Opens.grothendieckTopology ↥(chartScheme V)) (SmallEtale.topology B S hS X.1)
+    (Opens.grothendieckTopology ↥(chartScheme V)) (SmallEtale.topology B S hS X.obj)
 
 /-- The restriction of the structure sheaf of `X` to an étale scheme chart is the structure
 sheaf of the chart's scheme, componentwise by `AlgebraicGeometry.Scheme.restrictFunctorΓ`. -/
-def chartStructureSheafIso (V : SmallEtale B S hS X.1) :
-    (chartOpensPushforward B S hS V).obj (structureSheaf B S hS X.1 X.2) ≅
+def chartStructureSheafIso (V : SmallEtale B S hS X.obj) :
+    (chartOpensPushforward B S hS V).obj (structureSheaf B S hS X.obj X.property) ≅
       (chartScheme V).sheaf where
   hom := ⟨(Scheme.restrictFunctorΓ (X := chartScheme V)).hom⟩
   inv := ⟨(Scheme.restrictFunctorΓ (X := chartScheme V)).inv⟩
@@ -83,14 +83,15 @@ def chartStructureSheafIso (V : SmallEtale B S hS X.1) :
 /-- The restriction of a sheaf of `𝒪_X`-algebras to an étale scheme chart of `X`: the
 underlying sheaf of commutative rings is restricted along the Zariski opens of the chart, with
 the restricted structure map read through `AlgebraicGeometry.Space.chartStructureSheafIso`. -/
-def AlgebraSheaf.restrictToChartScheme (A : AlgebraSheaf.{u, u} B S hS X.1 X.2)
-    (V : SmallEtale B S hS X.1) : Stacks.RelativeSpec.AlgebraSheaf (chartScheme V) :=
+def AlgebraSheaf.restrictToChartScheme (A : AlgebraSheaf.{u, u} B S hS X.obj X.property)
+    (V : SmallEtale B S hS X.obj) : Stacks.RelativeSpec.AlgebraSheaf (chartScheme V) :=
   Under.mk ((chartStructureSheafIso B S hS V).inv ≫ (chartOpensPushforward B S hS V).map A.hom)
 
 /-- Restriction to an étale scheme chart, as a functor from the sheaves of `𝒪_X`-algebras to the
 algebra sheaves on the chart's scheme. -/
-def AlgebraSheaf.restrictToChartSchemeFunctor (V : SmallEtale B S hS X.1) :
-    AlgebraSheaf.{u, u} B S hS X.1 X.2 ⥤ Stacks.RelativeSpec.AlgebraSheaf (chartScheme V) where
+def AlgebraSheaf.restrictToChartSchemeFunctor (V : SmallEtale B S hS X.obj) :
+    AlgebraSheaf.{u, u} B S hS X.obj X.property ⥤
+      Stacks.RelativeSpec.AlgebraSheaf (chartScheme V) where
   obj A := A.restrictToChartScheme B S hS V
   map {A _} f := Under.homMk ((chartOpensPushforward B S hS V).map f.right)
     ((Category.assoc _ _ _).trans
@@ -106,16 +107,18 @@ def AlgebraSheaf.restrictToChartSchemeFunctor (V : SmallEtale B S hS X.1) :
       ((chartOpensPushforward B S hS V).map_comp f.right g.right))
 
 @[simp]
-theorem AlgebraSheaf.restrictToChartSchemeFunctor_obj (A : AlgebraSheaf.{u, u} B S hS X.1 X.2)
-    (V : SmallEtale B S hS X.1) :
+theorem AlgebraSheaf.restrictToChartSchemeFunctor_obj (A : AlgebraSheaf.{u, u} B S hS X.obj
+    X.property)
+    (V : SmallEtale B S hS X.obj) :
     (AlgebraSheaf.restrictToChartSchemeFunctor B S hS V).obj A =
       A.restrictToChartScheme B S hS V :=
   rfl
 
 /-- The sections of the chart restriction of an algebra sheaf over a Zariski open of the chart
 are the sections of the algebra over that open read as an étale chart of `X`. -/
-theorem AlgebraSheaf.restrictToChartScheme_sections (A : AlgebraSheaf.{u, u} B S hS X.1 X.2)
-    (V : SmallEtale B S hS X.1) (W : (chartScheme V).Opens) :
+theorem AlgebraSheaf.restrictToChartScheme_sections (A : AlgebraSheaf.{u, u} B S hS X.obj
+    X.property)
+    (V : SmallEtale B S hS X.obj) (W : (chartScheme V).Opens) :
     (A.restrictToChartScheme B S hS V).right.obj.obj (op W) =
       A.right.obj.obj (op ((chartOpens B S hS V).obj W)) :=
   rfl
@@ -126,27 +129,27 @@ theorem AlgebraSheaf.restrictToChartScheme_sections (A : AlgebraSheaf.{u, u} B S
 of the module underlying the algebra sheaf, in the continuous-pushforward reading of the
 latter. -/
 theorem AlgebraSheaf.underlyingModule_restrictToChartScheme
-    (A : AlgebraSheaf.{u, u} B S hS X.1 X.2) (V : SmallEtale B S hS X.1) :
+    (A : AlgebraSheaf.{u, u} B S hS X.obj X.property) (V : SmallEtale B S hS X.obj) :
     (A.restrictToChartScheme B S hS V).underlyingModule =
-      letI := isContinuous_chartOpens B S hS X.1 X.2 V
-      (SheafOfModules.pushforward.{u} (chartRestrictionSheafHom B S hS X.2 V)).obj
+      letI := isContinuous_chartOpens B S hS X.obj X.property V
+      (SheafOfModules.pushforward.{u} (chartRestrictionSheafHom B S hS X.property V)).obj
         A.underlyingModule :=
   rfl
 
 /-- The chart restriction of a quasi-coherent algebra sheaf is quasi-coherent. -/
 theorem AlgebraSheaf.isQuasicoherent_restrictToChartScheme
-    {A : AlgebraSheaf.{u, u} B S hS X.1 X.2} (hA : A.IsQuasicoherent)
-    (V : SmallEtale B S hS X.1) :
+    {A : AlgebraSheaf.{u, u} B S hS X.obj X.property} (hA : A.IsQuasicoherent)
+    (V : SmallEtale B S hS X.obj) :
     Stacks.RelativeSpec.AlgebraSheaf.IsQuasicoherent (A.restrictToChartScheme B S hS V) :=
-  let := isContinuous_chartOpens B S hS X.1 X.2 V
+  let := isContinuous_chartOpens B S hS X.obj X.property V
   (SheafOfModules.isQuasicoherent (chartScheme V).ringCatSheaf).prop_of_iso
-    ((restrictToChartIsoRestrictToChartScheme B S hS X.2 A.underlyingModule V).symm ≪≫
-      restrictToChartIsoPushforward B S hS X.2 V A.underlyingModule)
+    ((restrictToChartIsoRestrictToChartScheme B S hS X.property A.underlyingModule V).symm ≪≫
+      restrictToChartIsoPushforward B S hS X.property V A.underlyingModule)
     (AlgebraicGeometry.Space.isQuasicoherent_restrictToChartScheme B S hS X
       A.underlyingModule hA V)
 
 instance AlgebraSheaf.instIsQuasicoherentRestrictToChartScheme
-    (A : QuasicoherentAlgebra B S hS X) (V : SmallEtale B S hS X.1) :
+    (A : QuasicoherentAlgebra B S hS X) (V : SmallEtale B S hS X.obj) :
     Stacks.RelativeSpec.AlgebraSheaf.IsQuasicoherent (A.obj.restrictToChartScheme B S hS V) :=
   AlgebraSheaf.isQuasicoherent_restrictToChartScheme B S hS A.property V
 
@@ -156,8 +159,9 @@ instance AlgebraSheaf.instIsQuasicoherentRestrictToChartScheme
 restriction to an étale scheme chart has fewer than `B.cutoff` sections over every Zariski open
 of that chart. -/
 theorem AlgebraSheaf.mk_sections_restrictToChartScheme_lt_cutoff
-    {A : AlgebraSheaf.{u, u} B S hS X.1 X.2} (hA : AlgebraSheaf.SectionsBelowCutoff B S hS A)
-    (V : SmallEtale B S hS X.1) (W : (chartScheme V).Opens) :
+    {A : AlgebraSheaf.{u, u} B S hS X.obj X.property} (hA : AlgebraSheaf.SectionsBelowCutoff
+        B S hS A)
+    (V : SmallEtale B S hS X.obj) (W : (chartScheme V).Opens) :
     #((A.restrictToChartScheme B S hS V).right.obj.obj (op W)) < B.cutoff :=
   hA ((chartOpens B S hS V).obj W)
 
@@ -165,8 +169,9 @@ theorem AlgebraSheaf.mk_sections_restrictToChartScheme_lt_cutoff
 the sections of the chart restriction over its affine opens are uniformly bounded below the
 cutoff. -/
 theorem AlgebraSheaf.exists_bound_restrictToChartScheme
-    {A : AlgebraSheaf.{u, u} B S hS X.1 X.2} (hA : AlgebraSheaf.SectionsBelowCutoff B S hS A)
-    (V : SmallEtale B S hS X.1)
+    {A : AlgebraSheaf.{u, u} B S hS X.obj X.property} (hA : AlgebraSheaf.SectionsBelowCutoff
+        B S hS A)
+    (V : SmallEtale B S hS X.obj)
     (hV : #(chartScheme V).affineOpens < B.cutoff.ord.cof) :
     ∃ μ < B.cutoff, ∀ W : (chartScheme V).affineOpens,
       #((A.restrictToChartScheme B S hS V).right.obj.obj
@@ -180,8 +185,9 @@ theorem AlgebraSheaf.exists_bound_restrictToChartScheme
 /-- If the chart's scheme has at most countably many affine opens, the sections of the chart
 restriction over its affine opens are uniformly bounded below the cutoff. -/
 theorem AlgebraSheaf.exists_bound_restrictToChartScheme_of_mk_le_aleph0
-    {A : AlgebraSheaf.{u, u} B S hS X.1 X.2} (hA : AlgebraSheaf.SectionsBelowCutoff B S hS A)
-    (V : SmallEtale B S hS X.1) (hV : #(chartScheme V).affineOpens ≤ ℵ₀) :
+    {A : AlgebraSheaf.{u, u} B S hS X.obj X.property} (hA : AlgebraSheaf.SectionsBelowCutoff
+        B S hS A)
+    (V : SmallEtale B S hS X.obj) (hV : #(chartScheme V).affineOpens ≤ ℵ₀) :
     ∃ μ < B.cutoff, ∀ W : (chartScheme V).affineOpens,
       #((A.restrictToChartScheme B S hS V).right.obj.obj
         (op (W : (chartScheme V).Opens))) ≤ μ :=
@@ -196,7 +202,7 @@ than the cofinality of the cutoff. -/
 theorem contains_relativeSpec_restrictToChartScheme
     (A : QuasicoherentAlgebra B S hS X)
     (hA : AlgebraSheaf.SectionsBelowCutoff B S hS A.obj)
-    (V : SmallEtale B S hS X.1)
+    (V : SmallEtale B S hS X.obj)
     (hV : #(chartScheme V).affineOpens < B.cutoff.ord.cof) :
     B.Contains (Stacks.AffineAlgebraEquivalence.relativeSpec
       (A.obj.restrictToChartScheme B S hS V)) := by

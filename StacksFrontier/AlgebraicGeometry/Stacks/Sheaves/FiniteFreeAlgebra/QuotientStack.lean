@@ -257,7 +257,7 @@ theorem exists_presheafOver_iso_actionGroupoidOver (S : Scheme.{u}) (hS : B.Cont
             (F.objectEquiv ((BigFppfOver.forget B S hS).op.obj T) x)) ∧
       (∀ (T : (BigFppfOver B S hS)ᵒᵖ)
         (x y : ((BigFppfOver.forget B S hS).op ⋙ F.functor).obj T) (e : x ⟶ y),
-        (P.arrowEquiv ((BigFppfOver.forget B S hS).op.obj T) _ _ ((η.hom.app T).map e)).1.1 =
+        (P.arrowEquiv ((BigFppfOver.forget B S hS).op.obj T) _ _ ((η.hom.app T).map e)).val.val =
           (F.arrowEquiv ((BigFppfOver.forget B S hS).op.obj T) x y e).matrix⁻¹) := by
   obtain ⟨laws, P, η, hobj, harrow⟩ := presheaf_actionGroupoid B d F
   exact ⟨laws, P, Functor.isoWhiskerLeft (BigFppfOver.forget B S hS).op η,

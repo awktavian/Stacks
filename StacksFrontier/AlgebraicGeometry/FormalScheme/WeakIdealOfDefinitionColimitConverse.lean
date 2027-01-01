@@ -84,12 +84,12 @@ noncomputable def pieceMap (i : ι) : yoneda.obj (P i) ⟶ G.toFunctor :=
 
 /-- The morphism of a local piece acts by composition with `P i → V i ⊆ T`. -/
 theorem pieceMap_app_val (i : ι) {T' : Scheme.{u}} (x : T' ⟶ P i) :
-    ((pieceMap hGp i).app (op T') x).1 = x ≫ p i ≫ (V i).ι :=
+    ((pieceMap hGp i).app (op T') x).val = x ≫ p i ≫ (V i).ι :=
   rfl
 
 /-- A morphism `h_{T'} → G` acts by precomposition on its own point. -/
 theorem app_val_eq {T' T'' : Scheme.{u}} (g : yoneda.obj T' ⟶ G.toFunctor) (y : T'' ⟶ T') :
-    (g.app (op T'') y).1 = y ≫ (yonedaEquiv g).1 := by
+    (g.app (op T'') y).val = y ≫ (yonedaEquiv g).val := by
   have : g.app (op T'') y = G.toFunctor.map y.op (yonedaEquiv g) := by
     rw [yonedaEquiv_naturality, yonedaEquiv_comp, yonedaEquiv_yoneda_map]
   rw [this]
@@ -105,7 +105,7 @@ omit hGp in
 /-- The preimage of `V i` under `k : T' → T` maps into `V i`. -/
 theorem range_preimage_ι_comp_subset (i : ι) {T' : Scheme.{u}} (k : T' ⟶ T) :
     Set.range ((k ⁻¹ᵁ V i).ι ≫ k) ⊆ Set.range (V i).ι := by
-  exact range_subset_range_ι_of_forall_mem _ _ fun y => y.2
+  exact range_subset_range_ι_of_forall_mem _ _ fun y => y.property
 
 variable (V) in
 /-- The restriction `k⁻¹(V i) → V i` of a morphism `k : T' → T`. -/
@@ -153,8 +153,8 @@ local piece along `k : T' → T` in the subfunctor is the open subscheme `k⁻¹
 theorem isOpenImmersion_presheaf_pieceMap (i : ι) :
     IsOpenImmersion.presheaf (pieceMap hGp i) := by
   refine MorphismProperty.relative.of_exists fun T' g => ?_
-  set k := (yonedaEquiv g).1
-  have hk : k ∈ G.obj (op T') := (yonedaEquiv g).2
+  set k := (yonedaEquiv g).val
+  have hk : k ∈ G.obj (op T') := (yonedaEquiv g).property
   have := mono_comp_ι hp i
   refine ⟨_, yoneda.map (pieceLift hGp i hk), (k ⁻¹ᵁ V i).ι, ?_, inferInstance⟩
   refine IsPullback.of_forall_isPullback_app fun T'' => ?_
@@ -164,10 +164,10 @@ theorem isOpenImmersion_presheaf_pieceMap (i : ι) :
   refine ⟨?_, ?_, ?_⟩
   · ext x
     refine Subtype.ext ?_
-    show ((pieceMap hGp i).app (op T'') (x ≫ pieceLift hGp i hk)).1 =
-      (g.app (op T'') (x ≫ (k ⁻¹ᵁ V i).ι)).1
+    change ((pieceMap hGp i).app (op T'') (x ≫ pieceLift hGp i hk)).val =
+      (g.app (op T'') (x ≫ (k ⁻¹ᵁ V i).ι)).val
     rw [pieceMap_app_val, app_val_eq]
-    show x ≫ pieceLift hGp i hk ≫ p i ≫ (V i).ι = x ≫ (k ⁻¹ᵁ V i).ι ≫ k
+    change x ≫ pieceLift hGp i hk ≫ p i ≫ (V i).ι = x ≫ (k ⁻¹ᵁ V i).ι ≫ k
     rw [pieceLift_comp_ι]
   · rintro (x₁ : T'' ⟶ _) (x₂ : T'' ⟶ _) ⟨-, h₂⟩
     exact (cancel_mono (k ⁻¹ᵁ V i).ι).mp h₂
@@ -177,12 +177,12 @@ theorem isOpenImmersion_presheaf_pieceMap (i : ι) :
       rwa [pieceMap_app_val, app_val_eq] at this
     have hy : Set.range y ⊆ Set.range (k ⁻¹ᵁ V i).ι :=
       range_subset_range_ι_of_forall_mem _ _ fun z => by
-        show (y ≫ k) z ∈ V i
+        change (y ≫ k) z ∈ V i
         rw [← hxy']
-        exact ((x ≫ p i) z).2
+        exact ((x ≫ p i) z).property
     refine ⟨IsOpenImmersion.lift _ y hy, ?_, IsOpenImmersion.lift_fac _ _ _⟩
     refine (cancel_mono (p i ≫ (V i).ι)).mp ?_
-    show (IsOpenImmersion.lift _ y hy ≫ pieceLift hGp i hk) ≫ p i ≫ (V i).ι = _
+    change (IsOpenImmersion.lift _ y hy ≫ pieceLift hGp i hk) ≫ p i ≫ (V i).ι = _
     rw [Category.assoc, pieceLift_comp_ι, ← Category.assoc, IsOpenImmersion.lift_fac, hxy']
 
 variable (G) in
@@ -193,7 +193,7 @@ noncomputable def subfunctorSheaf (hG : Presieve.IsSheaf Scheme.zariskiTopology 
 
 /-- The local pieces, as a family of morphisms into the sheaf. -/
 noncomputable abbrev pieceFamily (hG : Presieve.IsSheaf Scheme.zariskiTopology G.toFunctor)
-    (i : ι) : yoneda.obj (P i) ⟶ (subfunctorSheaf G hG).1 :=
+    (i : ι) : yoneda.obj (P i) ⟶ (subfunctorSheaf G hG).obj :=
   pieceMap hGp i
 
 /-- **The local pieces are jointly surjective, Zariski locally**, as soon as the opens `V i`
@@ -203,8 +203,8 @@ theorem isLocallySurjective_sigmaDesc_pieceMap
     Presheaf.IsLocallySurjective Scheme.zariskiTopology (Sigma.desc (pieceFamily hGp hG)) := by
   refine ⟨fun {T'} k => ?_⟩
   choose c hc using hV
-  let k' : T' ⟶ T := k.1
-  have hk : k' ∈ G.obj (op T') := k.2
+  let k' : T' ⟶ T := k.val
+  have hk : k' ∈ G.obj (op T') := k.property
   rw [Scheme.mem_grothendieckTopology_iff]
   refine ⟨Scheme.Cover.mkOfCovers T' (fun q => (k' ⁻¹ᵁ V (c (k' q))).toScheme)
     (fun q => (k' ⁻¹ᵁ V (c (k' q))).ι) (fun q => ⟨q, ⟨q, hc _⟩, rfl⟩), ?_⟩
@@ -213,7 +213,7 @@ theorem isLocallySurjective_sigmaDesc_pieceMap
     (pieceLift hGp (c (k' q)) hk), ?_⟩
   have h := congrArg (fun η => η.app (op (k' ⁻¹ᵁ V (c (k' q))).toScheme)
       (pieceLift hGp (c (k' q)) hk))
-    (Sigma.ι_desc (pieceFamily hGp hG) (c (k' q)))
+    (Sigma.ι_comp_desc (pieceFamily hGp hG) (c (k' q)))
   simp only [NatTrans.comp_app, types_comp_apply] at h
   exact h.trans (Subtype.ext (pieceLift_comp_ι hGp (c (k' q)) hk))
 
@@ -232,12 +232,12 @@ noncomputable def gluedRepresentableBy : G.toFunctor.RepresentableBy (glued hGp 
 
 /-- The projection of the glued scheme to `T`. -/
 noncomputable def gluedProj : glued hGp hp hG ⟶ T :=
-  ((gluedRepresentableBy hGp hp hG hV).homEquiv (𝟙 _)).1
+  ((gluedRepresentableBy hGp hp hG hV).homEquiv (𝟙 _)).val
 
 /-- The element of the subfunctor corresponding to a morphism `m` into the glued scheme is the
 composite of `m` with the projection to `T`. -/
 theorem gluedRepresentableBy_homEquiv_val {T' : Scheme.{u}} (m : T' ⟶ glued hGp hp hG) :
-    ((gluedRepresentableBy hGp hp hG hV).homEquiv m).1 = m ≫ gluedProj hGp hp hG hV := by
+    ((gluedRepresentableBy hGp hp hG hV).homEquiv m).val = m ≫ gluedProj hGp hp hG hV := by
   rw [(gluedRepresentableBy hGp hp hG hV).homEquiv_eq]
   rfl
 
@@ -250,7 +250,7 @@ theorem mem_iff_exists_comp_gluedProj {T' : Scheme.{u}} (k : T' ⟶ T) :
       (congrArg Subtype.val (e.homEquiv.apply_symm_apply ⟨k, hk⟩))⟩
   · rintro ⟨m, rfl⟩
     rw [← gluedRepresentableBy_homEquiv_val]
-    exact ((gluedRepresentableBy hGp hp hG hV).homEquiv m).2
+    exact ((gluedRepresentableBy hGp hp hG hV).homEquiv m).property
 
 /-- The projection of the glued scheme to `T` is a monomorphism of schemes. -/
 instance mono_gluedProj : Mono (gluedProj hGp hp hG hV) := by
@@ -271,12 +271,12 @@ theorem exists_isIso_morphismRestrict_gluedProj (i : ι) :
     exact G.map (w ⁻¹ᵁ V i).ι.op hw
   obtain ⟨e, he⟩ := (hGp i _).1 h₁
   obtain ⟨n, hn⟩ : ∃ n : P i ⟶ glued hGp hp hG, n ≫ w = p i ≫ (V i).ι :=
-    (mem_iff_exists_comp_gluedProj hGp hp hG hV _).1 (pieceElement hGp i).2
+    (mem_iff_exists_comp_gluedProj hGp hp hG hV _).1 (pieceElement hGp i).property
   have hrange : Set.range n ⊆ Set.range (w ⁻¹ᵁ V i).ι :=
     range_subset_range_ι_of_forall_mem _ _ fun z => by
-      show (n ≫ w) z ∈ V i
+      change (n ≫ w) z ∈ V i
       rw [hn]
-      exact ((p i) z).2
+      exact ((p i) z).property
   set n' := IsOpenImmersion.lift (w ⁻¹ᵁ V i).ι n hrange
   have hn' : n' ≫ (w ⁻¹ᵁ V i).ι = n := IsOpenImmersion.lift_fac _ _ _
   have := mono_comp_ι hp i
@@ -454,7 +454,7 @@ theorem isSheaf_coconePoints (l : Λ) {T : Scheme.{u}}
     rw [Presieve.compatible_iff_sieveCompatible]
     intro U U' f g hf
     refine injective_coconeMap_app ι hD hinj l U' ?_
-    show (coconeMap ι l).app _ (a (g ≫ f) _) = (coconeMap ι l).app _ (g ≫ a f hf)
+    change (coconeMap ι l).app _ (a (g ≫ f) _) = (coconeMap ι l).app _ (g ≫ a f hf)
     rw [ha, Category.assoc]
     exact (app_map_eq_of_app_eq _ _ g.op (ha f hf)).symm
   refine ⟨(hsh _ hk).amalgamate x hx, ?_⟩
@@ -549,14 +549,14 @@ theorem isThickening_presheaf_coconeMap (l : Λ) :
   rw [Types.isPullback_iff]
   refine ⟨?_, ?_, ?_⟩
   · ext a
-    show (coconeMap ι l).app (op T') (a ≫ k₀) = t.app (op T') (a ≫ w)
+    change (coconeMap ι l).app (op T') (a ≫ k₀) = t.app (op T') (a ≫ w)
     exact app_map_eq_of_app_eq _ _ a.op hk₀
   · rintro (a₁ : T' ⟶ W) (a₂ : T' ⟶ W) ⟨-, h₂⟩
     exact (cancel_mono w).mp h₂
   · intro (x : T' ⟶ D.obj l) (y : T' ⟶ T) hxy
     obtain ⟨n, hn⟩ := (hWG y).1 ⟨x, hxy⟩
     refine ⟨n, injective_coconeMap_app ι hD hinj l T' ?_, hn⟩
-    show (coconeMap ι l).app (op T') (n ≫ k₀) = (coconeMap ι l).app (op T') x
+    change (coconeMap ι l).app (op T') (n ≫ k₀) = (coconeMap ι l).app (op T') x
     exact (app_map_eq_of_app_eq _ _ n.op hk₀).trans
       ((congrArg (t.app (op T')) hn).trans hxy.symm)
 
@@ -580,7 +580,7 @@ theorem exists_kills_ker_coconeMap {S : Scheme.{u}} [CompactSpace S]
   · refine iSup_eq_top_of_forall_exists_mem _ fun y => ?_
     obtain ⟨x, hx, hy⟩ := Set.mem_iUnion₂.mp (hF (Set.mem_univ y))
     exact ⟨⟨x, hx⟩, hy⟩
-  · have hle : m x ≤ M := hM _ (Finset.mem_image_of_mem _ x.2)
+  · have hle : m x ≤ M := hM _ (Finset.mem_image_of_mem _ x.property)
     have heq : schemeToLTRS.map (V x).ι ≫ f =
         schemeToLTRS.map (b x ≫ D.map (homOfLE hle)) ≫ (yonedaEquiv (coconeMap ι M)).hom := by
       rw [← app_hom_eq_schemeToLTRS_map_comp, coconeMap_app_comp_map, hb x]
@@ -607,7 +607,7 @@ theorem exists_ker_coconeMap_subset {U : Opens 𝔛.obj} (hU : IsWeakAffineForma
     (weakChartPoint _ hU.chart.admissible hU.chart.iso ⟨L, hL⟩)
   refine ⟨M, fun t ht => ?_⟩
   have h₀ := mem_ker_iff.mp (hM U ht)
-  have he : (weakChartSections _ hU.chart.admissible hU.chart.iso).1 (e.symm t) = t :=
+  have he : (weakChartSections _ hU.chart.admissible hU.chart.iso).val (e.symm t) = t :=
     e.apply_symm_apply t
   rw [← he] at h₀
   have hmem := hLN ((weakChartPoint_c_app_weakChartSections_eq_zero_iff _ hU.chart.admissible

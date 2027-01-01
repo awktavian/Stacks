@@ -117,7 +117,7 @@ theorem weilDivisorAlgebraicCycle_restrictedWeilDivisorAt_germ_divisorSheafGloba
     weilDivisorAlgebraicCycle (restrictedWeilDivisorAt C p ξ
         ((divisorSheaf E).presheaf.germ ⊤ ξ trivial (divisorSheafGlobalSection E))) =
       (cycleAssociatedToClosedSubscheme C ((integralComponentAt ξ).subschemeι ≫ p)
-        (E.comap (integralComponentAt ξ).subschemeι).subschemeι k).1 := by
+        (E.comap (integralComponentAt ξ).subschemeι).subschemeι k).val := by
   have _ := isLocallyNoetherian_integralComponentAt C p ξ
   have _ := Stacks.ChernCap42.isInvertible_sheafObj_modulePullback (divisorSheaf E)
     (integralComponentAt ξ).subschemeι

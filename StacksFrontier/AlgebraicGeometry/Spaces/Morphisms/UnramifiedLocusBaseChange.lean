@@ -200,9 +200,9 @@ theorem unramifiedAt_iff_isUnramifiedAt_primeIdealOf {X Y : Scheme.{u}} (f : X �
       (hU.primeIdealOf ⟨x, hx⟩).asIdeal
     let e' : X.basicOpen r ≤ f ⁻¹ᵁ V := (X.basicOpen_le r).trans e
     refine ⟨X.basicOpen r, hU.basicOpen r, ?_, V, hV, e', ?_⟩
-    · show (⟨x, hx⟩ : U).1 ∈ X.basicOpen r
+    · change (⟨x, hx⟩ : U).val ∈ X.basicOpen r
       rw [← hU.fromSpec_primeIdealOf ⟨x, hx⟩]
-      show hU.primeIdealOf ⟨x, hx⟩ ∈ hU.fromSpec ⁻¹ᵁ X.basicOpen r
+      change hU.primeIdealOf ⟨x, hx⟩ ∈ hU.fromSpec ⁻¹ᵁ X.basicOpen r
       rw [hU.fromSpec_preimage_basicOpen]
       exact hr
     · have := hU.isLocalization_basicOpen r
@@ -229,7 +229,7 @@ theorem unramifiedAt_iff_formallyUnramified_stalkMap {X Y : Scheme.{u}} (f : X �
   obtain ⟨-, ⟨V, hV, rfl⟩, hxV, -⟩ :=
     Y.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (f x)) isOpen_univ
   obtain ⟨-, ⟨U, hU, rfl⟩, hxU, hUV⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open hxV (f ⁻¹ᵁ V).2
+    X.isBasis_affineOpens.exists_subset_of_mem_open hxV (f ⁻¹ᵁ V).is_open'
   exact (unramifiedAt_iff_isUnramifiedAt_primeIdealOf f V hV U hU hUV hxU).trans
     (formallyUnramified_stalkMap_iff V hV U hU hUV hxU).symm
 
@@ -279,10 +279,10 @@ private lemma unramifiedAt_isPullback_of_isAffine {P X Y Z : Scheme.{u}} {fst : 
   let hY : IsAffineOpen (⊤ : Y.Opens) := isAffineOpen_top Y
   let hZ : IsAffineOpen (⊤ : Z.Opens) := isAffineOpen_top Z
   let hP : IsAffineOpen (⊤ : P.Opens) := isAffineOpen_top P
-  let R := (Γ(Z, ⊤)).1
-  let A := (Γ(X, ⊤)).1
-  let B := (Γ(Y, ⊤)).1
-  let C := (Γ(P, ⊤)).1
+  let R := (Γ(Z, ⊤)).carrier
+  let A := (Γ(X, ⊤)).carrier
+  let B := (Γ(Y, ⊤)).carrier
+  let C := (Γ(P, ⊤)).carrier
   let qA : Ideal A := (hX.primeIdealOf ⟨fst p, by simp⟩).asIdeal
   let qC : Ideal C := (hP.primeIdealOf ⟨p, by simp⟩).asIdeal
   algebraize [f.appTop.hom, g.appTop.hom, fst.appTop.hom, snd.appTop.hom]
@@ -330,12 +330,12 @@ theorem unramifiedAt_isPullback_iff {X Y Y' X' : Scheme.{u}} {f : X ⟶ Y} {g : 
   obtain ⟨-, ⟨U, hU, rfl⟩, hsU, -⟩ :=
     Y.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (f (g' x'))) isOpen_univ
   have hs'U : f' x' ∈ g ⁻¹ᵁ U := by
-    show g (f' x') ∈ U
+    change g (f' x') ∈ U
     exact hsquare ▸ hsU
   obtain ⟨-, ⟨V, hV, rfl⟩, hxV, hVU⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open hsU (f ⁻¹ᵁ U).2
+    X.isBasis_affineOpens.exists_subset_of_mem_open hsU (f ⁻¹ᵁ U).is_open'
   obtain ⟨-, ⟨W, hW, rfl⟩, hs'W, hWU⟩ :=
-    Y'.isBasis_affineOpens.exists_subset_of_mem_open hs'U (g ⁻¹ᵁ U).2
+    Y'.isBasis_affineOpens.exists_subset_of_mem_open hs'U (g ⁻¹ᵁ U).is_open'
   let V' : X'.Opens := g' ⁻¹ᵁ V ⊓ f' ⁻¹ᵁ W
   let pV : Scheme.Opens.toScheme V := ⟨g' x', hxV⟩
   let p' : Scheme.Opens.toScheme V' := ⟨x', hxV, hs'W⟩
@@ -411,6 +411,13 @@ namespace Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out
+without this shortcut). -/
+private instance (priority := high) hasPullback_presheaf_unramifiedLocusBaseChange
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-- Unramifiedness of a morphism of algebraic spaces over `S` at a point of its source is the
 pointed-chart condition of Stacks 04NC for the germ property induced by unramifiedness of
 morphisms of schemes.
@@ -469,7 +476,7 @@ theorem setOf_isUnramifiedAt_eq_preimage_of_isPullback
     {g : Y₁ ⟶ Y₀} (sq : IsPullback g' f' f g)
     (hf : IsLocallyOfFiniteType B S hS f.hom) :
     {x' | IsUnramifiedAt B S hS f'.hom x'} =
-      pointsMap B S hS X₁.1 g'.hom ⁻¹' {x | IsUnramifiedAt B S hS f.hom x} := by
+      pointsMap B S hS X₁.obj g'.hom ⁻¹' {x | IsUnramifiedAt B S hS f.hom x} := by
   let T := BigFppfOver.toScheme B S hS
   have _ : (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u}) T).IsStableUnderComposition :=
@@ -485,7 +492,7 @@ theorem setOf_isUnramifiedAt_eq_preimage_of_isPullback
     exists_compatible_etale_charts B S hS f g
   let eAs : X₁ ≅ AlgebraicSpaces.fiberProduct B S hS f g :=
     sq.isoIsPullback _ _ (AlgebraicSpaces.isPullback_fiberProduct B S hS f g)
-  let e : X₁.1 ≅ pullback f.hom g.hom :=
+  let e : X₁.obj ≅ pullback f.hom g.hom :=
     { hom := eAs.hom.hom
       inv := eAs.inv.hom
       hom_inv_id := congrArg (fun k => k.hom) eAs.hom_inv_id
@@ -526,11 +533,11 @@ theorem setOf_isUnramifiedAt_eq_preimage_of_isPullback
   obtain ⟨z, hz⟩ := (surjective_iff_surjective_pointsMap B S hS (pullback f.hom g.hom)
       (isAlgebraicSpace_pullback B S hS f.hom g.hom X₀.property Y₁.property Y₀.property)
       U' c).mp hcSurj
-      (pointsMap B S hS X₁.1 e.hom x')
+      (pointsMap B S hS X₁.obj e.hom x')
   obtain ⟨r, rfl⟩ := Quot.exists_rep z
   have hz' : pointsMap B S hS (yoneda.obj U') c (r.class B S hS (yoneda.obj U')) =
-      pointsMap B S hS X₁.1 e.hom x' := hz
-  let chartF : EtaleChartAtPoint B S hS f.hom (pointsMap B S hS X₁.1 g'.hom x') :=
+      pointsMap B S hS X₁.obj e.hom x' := hz
+  let chartF : EtaleChartAtPoint B S hS f.hom (pointsMap B S hS X₁.obj g'.hom x') :=
     { U := U
       V := V
       a := a ≫ pullback.snd v f.hom
@@ -552,9 +559,9 @@ theorem setOf_isUnramifiedAt_eq_preimage_of_isPullback
             pointsMap B S hS (pullback f.hom g.hom) (pullback.fst f.hom g.hom)
               (pointsMap B S hS (yoneda.obj U') c (r.class B S hS (yoneda.obj U'))) := rfl
         have h₃ : pointsMap B S hS (pullback f.hom g.hom) (pullback.fst f.hom g.hom)
-            (pointsMap B S hS X₁.1 e.hom x') =
-            pointsMap B S hS X₁.1 (e.hom ≫ pullback.fst f.hom g.hom) x' :=
-          (congrFun (pointsMap_comp B S hS X₁.1 e.hom (pullback.fst f.hom g.hom)) x').symm
+            (pointsMap B S hS X₁.obj e.hom x') =
+            pointsMap B S hS X₁.obj (e.hom ≫ pullback.fst f.hom g.hom) x' :=
+          (congrFun (pointsMap_comp B S hS X₁.obj e.hom (pullback.fst f.hom g.hom)) x').symm
         rw [h₁, ← hcX, h₂, hz', h₃, heFst] }
   let chartF' : EtaleChartAtPoint B S hS f'.hom x' :=
     { U := U'
@@ -573,12 +580,12 @@ theorem setOf_isUnramifiedAt_eq_preimage_of_isPullback
             pointsMap B S hS (pullback f.hom g.hom) e.inv
               (pointsMap B S hS (yoneda.obj U') c (r.class B S hS (yoneda.obj U'))) := rfl
         have h₂ : pointsMap B S hS (pullback f.hom g.hom) e.inv
-            (pointsMap B S hS X₁.1 e.hom x') =
-            pointsMap B S hS X₁.1 (e.hom ≫ e.inv) x' :=
-          (congrFun (pointsMap_comp B S hS X₁.1 e.hom e.inv) x').symm
+            (pointsMap B S hS X₁.obj e.hom x') =
+            pointsMap B S hS X₁.obj (e.hom ≫ e.inv) x' :=
+          (congrFun (pointsMap_comp B S hS X₁.obj e.hom e.inv) x').symm
         rw [h₁, hz', h₂, e.hom_inv_id, pointsMap_id, id_eq] }
   have hsource : chartF.sourcePoint B S hS = T.map pU (chartF'.sourcePoint B S hS) := by
-    show (T.map (r.value ≫ pU)) (IsLocalRing.closedPoint r.carrier) =
+    change (T.map (r.value ≫ pU)) (IsLocalRing.closedPoint r.carrier) =
       T.map pU ((T.map r.value) (IsLocalRing.closedPoint r.carrier))
     rw [Functor.map_comp]
     exact Scheme.Hom.comp_apply _ _ _

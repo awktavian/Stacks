@@ -64,7 +64,7 @@ private lemma completion_approximation_mod_pow (A : Type u) [CommRing A]
     ∃ a : A, x - algebraMap A (AdicCompletion (maximalIdeal A) A) a ∈
       (maximalIdeal A ^ n).map (algebraMap A (AdicCompletion (maximalIdeal A) A)) := by
   let I := maximalIdeal A
-  obtain ⟨a, ha⟩ := Submodule.Quotient.mk_surjective (I ^ n • ⊤) (x.1 n)
+  obtain ⟨a, ha⟩ := Submodule.Quotient.mk_surjective (I ^ n • ⊤) (x.val n)
   refine ⟨a, ?_⟩
   rw [← Submodule.restrictScalars_mem A, ← Ideal.smul_top_eq_map]
   rw [AdicCompletion.pow_smul_top_eq_ker_eval
@@ -123,13 +123,13 @@ private lemma exists_fin_algebra_generators
   classical
   obtain ⟨s, hs⟩ := (inferInstance : Algebra.FiniteType R B).out
   let e := Fintype.equivFin {x // x ∈ s}
-  refine ⟨Fintype.card {x // x ∈ s}, fun i => (e.symm i).1, ?_⟩
-  have h : Set.range (fun i : Fin (Fintype.card {x // x ∈ s}) => (e.symm i).1) =
+  refine ⟨Fintype.card {x // x ∈ s}, fun i => (e.symm i).val, ?_⟩
+  have h : Set.range (fun i : Fin (Fintype.card {x // x ∈ s}) => (e.symm i).val) =
       (s : Set B) := by
     ext x
     constructor
     · rintro ⟨i, rfl⟩
-      exact (e.symm i).2
+      exact (e.symm i).property
     · intro hx
       exact ⟨e ⟨x, hx⟩, by simp⟩
   simpa [h] using hs
@@ -154,14 +154,14 @@ private lemma exists_finite_generators_of_fg
   have hG : G.Finite := Submodule.FG.finite_generators hI
   let κ := {x // x ∈ G}
   let : Fintype κ := hG.fintype
-  let v : κ → R := fun x => x.1
+  let v : κ → R := fun x => x.val
   refine ⟨κ, inferInstance, v, ?_, ?_⟩
   · have hrange : Set.range v = G := Subtype.range_coe
     rw [hrange]
     exact I.span_generators
   · intro k
     rw [← I.span_generators]
-    exact Submodule.subset_span k.2
+    exact Submodule.subset_span k.property
 
 /-! Local coefficients and ideal generators can be cleared using finitely many elements of the
 affine base ring. -/

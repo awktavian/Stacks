@@ -384,6 +384,6 @@ theorem exists_thickening_exponent_free_specPowerSeries (k : Type u) [Field k] :
       IsFreeOfFiniteRank (thickeningRestrict (PowerSeries k)
         (𝟙 (Spec (CommRingCat.of (PowerSeries k)))) n E) →
       IsFreeOfFiniteRank E :=
-  exists_thickening_exponent_free_specId (PowerSeries k) PowerSeries.X_irreducible
+  exists_thickening_exponent_free_specId (PowerSeries k) PowerSeries.irreducible_X
 
 end Stacks.AlgebraicGeometry.FreenessOverDVR

@@ -74,7 +74,8 @@ namespace AlgebraicGeometry
 /-- The sheaf of differentials of a smooth curve over a field is invertible. -/
 instance isInvertible_relativeDifferentials_of_isCurve {k : Type u} [Field k] {X : Scheme.{u}}
     (p : X ⟶ Spec (.of k)) [IsCurve k p] [Smooth p] :
-    SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (Scheme.Hom.relativeDifferentials p) :=
+    SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
+      (Scheme.Hom.relativeDifferentials p) :=
   haveI := smoothOfRelativeDimension_one_of_isCurve _ p
   haveI := Stacks.Discriminant.isFiniteLocallyFreeOfRank_relativeDifferentials p 1
   Stacks.RingedSpace.isInvertible_of_isFiniteLocallyFreeOfRank_one X.toRingedSpace _

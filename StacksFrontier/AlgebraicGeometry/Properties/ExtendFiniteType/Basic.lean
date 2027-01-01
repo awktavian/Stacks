@@ -46,13 +46,13 @@ quasi-coherent `𝒪_X`-module of finite type. -/
 @[stacks 0G41 "(1)", ega "I 9.4.8", ega "I 9.4.5"]
 theorem exists_finiteTypeQuasicoherent_extension
     {X : Scheme.{u}} [CompactSpace X] [QuasiSeparatedSpace X]
-    (U : X.Opens) (hU : IsCompact U.1)
+    (U : X.Opens) (hU : IsCompact U.carrier)
     (G : U.toScheme.Modules) [G.IsQuasicoherent] [G.IsFiniteType] :
     ∃ (G' : X.Modules) (_ : G'.IsQuasicoherent) (_ : G'.IsFiniteType),
       Nonempty (G'.restrict U.ι ≅ G) := by
   -- `U` is quasi-compact, so the open immersion `U.ι` is a quasi-compact morphism.
   have hQC : QuasiCompact U.ι := quasiCompact_iff_isSpectralMap.mpr
-    (IsRetrocompact_iff_isSpectralMap_subtypeVal.mp (hU.isRetrocompact U.2))
+    (IsRetrocompact_iff_isSpectralMap_subtypeVal.mp (hU.isRetrocompact U.is_open'))
   -- Stacks 01PE, applied to the zero morphism into the free module on the empty type, extends
   -- `G` to a quasi-coherent module `H` on `X`, with no finiteness yet.
   obtain ⟨H, hH, ψ, e, he⟩ :=

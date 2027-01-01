@@ -70,6 +70,16 @@ Everything lives in the namespace `Crystalline.GlobalCrystallineSituation.SmallS
 * [Stacks Project, Tag 07J6](https://stacks.math.columbia.edu/tag/07J6)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyBigAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyOpensAddCommGrpCat
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite TopologicalSpace
@@ -111,7 +121,7 @@ theorem restrictTensorDifferentialFormsPresheafIso_hom_comp_ambientD_hom (i : �
     (restrictTensorDifferentialFormsPresheafIso F A i).hom ≫ (data.ambientD A i).hom =
       Functor.whiskerLeft (CrystallineThickening.restrictOpenFunctor A).op (data.d i).hom ≫
         (restrictTensorDifferentialFormsPresheafIso F A (i + 1)).hom := by
-  show (restrictTensorDifferentialFormsPresheafIso F A i).hom ≫
+  change (restrictTensorDifferentialFormsPresheafIso F A i).hom ≫
       (restrictTensorDifferentialFormsPresheafIso F A i).inv ≫
         Functor.whiskerLeft (CrystallineThickening.restrictOpenFunctor A).op (data.d i).hom ≫
           (restrictTensorDifferentialFormsPresheafIso F A (i + 1)).hom = _
@@ -306,7 +316,7 @@ theorem truncation_comp_comparison07LP (hqc : IsLocallyQuasiCoherent F)
         (CrystallineThickening.derivedAmbientGlobalSectionsFunctor A).map
           (data.derivedRestrictComplexIso A).hom := by
   have := data.isIso_derivedGlobalSections_map_truncation hqc hsurj
-  show _ ≫ _ ≫ (data.derivedGlobalSectionsIsoDeRham hqc hsurj).hom ≫ _ = _
+  change _ ≫ _ ≫ (data.derivedGlobalSectionsIsoDeRham hqc hsurj).hom ≫ _ = _
   rw [derivedGlobalSectionsIsoDeRham_hom]
   simp only [Category.assoc]
   rw [← Functor.map_comp_assoc (derivedGlobalSectionsFunctor S)

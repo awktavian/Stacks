@@ -95,7 +95,7 @@ crossing rather than asserted head-on.
 
 The derived-category model of the `𝒪_X|_U`-modules on the slice at the chart is the `local
 instance` of
-`StacksFrontier/AlgebraicGeometry/Spaces/Morphisms/PseudoCoherent/RelativeAbsoluteSiteAssembly.lean`,
+`StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.PseudoCoherent.RelativeAbsoluteSiteAssembly`,
 re-enabled here rather than restated: its declaration is public and its `instance` attribute is
 file-local, and restating it collides with it by name.
 
@@ -120,14 +120,18 @@ pseudo-coherence expression does not elaborate with them in scope, the search en
 * [Stacks Project, Tag 08HE](https://stacks.math.columbia.edu/tag/08HE)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasBinaryProducts
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+attribute [local instance] AlgebraicGeometry.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
 universe u
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace AlgebraicGeometry.Space
 
@@ -148,17 +152,18 @@ This is `Stacks.SheafOfModules.isQuasicoherentOnSite_reindex_iff` — Stacks 03D
 Stacks 03DL — at the equivalence of sites of Stacks 04M0, the reindexing being
 `SheafOfModules.pushforward` of the identity structure map by construction.  The chart is bound at
 the `AlgebraicGeometry.Space.SmallEtale` spelling; see the implementation notes. -/
-public theorem isQuasicoherentOnSite_chartLocalizationReindex_iff (U : SmallEtale B S hS X.1)
+public theorem isQuasicoherentOnSite_chartLocalizationReindex_iff (U : SmallEtale B S hS X.obj)
     (M : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
-      ((smallEtaleRingedSite B S hS X.1 X.2).over U).O)) :
+      ((smallEtaleRingedSite B S hS X.obj X.property).over U).O)) :
     ((chartLocalizationReindex B S hS X U).obj M).IsQuasicoherentOnSite ↔
       M.IsQuasicoherentOnSite :=
   @Stacks.SheafOfModules.isQuasicoherentOnSite_reindex_iff _ _ _ _
-    ((SmallEtale.topology B S hS X.1).over U)
-    (SmallEtale.topology B S hS (chartSpace B S hS X U).1)
-    (SmallEtale.chartLocalizationEquivalence B S hS X.1 U)
+    ((SmallEtale.topology B S hS X.obj).over U)
+    (SmallEtale.topology B S hS (chartSpace B S hS X U).obj)
+    (SmallEtale.chartLocalizationEquivalence B S hS X.obj U)
     (isContinuous_chartLocalization_chartSpace B S hS X U)
-    (Stacks.SheafOfModules.Tensor.ringSheaf ((smallEtaleRingedSite B S hS X.1 X.2).over U).O)
+    (Stacks.SheafOfModules.Tensor.ringSheaf
+        ((smallEtaleRingedSite B S hS X.obj X.property).over U).O)
     (isDenseSubsite_chartLocalizationEquivalence_inverse B S hS X U)
     M
 
@@ -225,13 +230,13 @@ the `AlgebraicGeometry.SmallEtale.structureSheaf` spelling that
 `AlgebraicGeometry.RingedSite.ringSheaf` spelling, and instance search does not cross between the
 two. -/
 local instance hasDerivedCategoryStandard_chartSchemeStructureSheaf (X : AlgebraicSpaces B S hS)
-    (U : (smallEtaleRingedSite B S hS X.1 X.2).C) :
+    (U : (smallEtaleRingedSite B S hS X.obj X.property).C) :
     HasDerivedCategory.{u + 1} (SheafOfModules.{u}
       (SmallEtale.structureSheaf (associatedBigEtaleSite B) (chartScheme U)
-        ((SmallEtale.toOver B S hS X.1).obj U).left.property)) :=
+        ((SmallEtale.toOver B S hS X.obj).obj U).left.property)) :=
   inferInstanceAs (HasDerivedCategory.{u + 1} (SheafOfModules.{u}
     (Stacks.SheafOfModules.Tensor.ringSheaf
-      (representedSchemeRingedSite B S hS ((SmallEtale.toOver B S hS X.1).obj U)).O)))
+      (representedSchemeRingedSite B S hS ((SmallEtale.toOver B S hS X.obj).obj U)).O)))
 
 /-- **Quasi-coherence survives the whole chart transport, at the derived level.**  If every
 cohomology sheaf of an object `E` of the derived category of `𝒪_X`-modules is quasi-coherent, then
@@ -244,35 +249,38 @@ Each of the three functors is exact, so its effect on a cohomology sheaf of `E` 
 quasi-coherent module is `Stacks.SheafOfModules.isQuasicoherent_over` for the first and the two
 results above for the other two. -/
 public theorem isQuasicoherentOnSite_homology_chartSchemeTransport
-    (U : (smallEtaleRingedSite B S hS X.1 X.2).C)
+    (U : (smallEtaleRingedSite B S hS X.obj X.property).C)
     (E : DerivedCategory (SheafOfModules.{u}
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)))
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)))
     (hE : ∀ n : ℤ, ((DerivedCategory.homologyFunctor
       (SheafOfModules.{u}
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)) n).obj
+        (Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS X.obj X.property).O)) n).obj
         E).IsQuasicoherentOnSite)
     (n : ℤ) :
     ((DerivedCategory.homologyFunctor
       (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf (representedSchemeRingedSite
-        B S hS ((SmallEtale.toOver B S hS X.1).obj U)).O)) n).obj
+        B S hS ((SmallEtale.toOver B S hS X.obj).obj U)).O)) n).obj
       ((representedSchemeReindex B S hS
-          ((SmallEtale.toOver B S hS X.1).obj U)).mapDerivedCategory.obj
+          ((SmallEtale.toOver B S hS X.obj).obj U)).mapDerivedCategory.obj
         ((chartSliceReindex B S hS X U).mapDerivedCategory.obj
           ((SheafOfModules.overFunctor.{u}
-            (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
+            (Stacks.SheafOfModules.Tensor.ringSheaf
+                (smallEtaleRingedSite B S hS X.obj X.property).O)
               U).mapDerivedCategory.obj
               E)))).IsQuasicoherentOnSite :=
   SheafOfModules.IsQuasicoherentOnSite.of_iso
       ((Functor.mapDerivedCategoryHomologyIso (representedSchemeReindex B S hS
-        ((SmallEtale.toOver B S hS X.1).obj U)) n).app _).symm
+        ((SmallEtale.toOver B S hS X.obj).obj U)) n).app _).symm
     ((isQuasicoherentOnSite_representedSchemeReindex_iff B S hS
-          ((SmallEtale.toOver B S hS X.1).obj U) _).2
+          ((SmallEtale.toOver B S hS X.obj).obj U) _).2
       (SheafOfModules.IsQuasicoherentOnSite.of_iso
           ((Functor.mapDerivedCategoryHomologyIso (chartSliceReindex B S hS X U) n).app _).symm
         ((isQuasicoherentOnSite_chartLocalizationReindex_iff B S hS X U _).2
           (SheafOfModules.IsQuasicoherentOnSite.of_iso
               ((Functor.mapDerivedCategoryHomologyIso (SheafOfModules.overFunctor.{u}
-                (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
+                (Stacks.SheafOfModules.Tensor.ringSheaf
+                    (smallEtaleRingedSite B S hS X.obj X.property).O)
                   U) n).app E).symm
             (Stacks.SheafOfModules.isQuasicoherent_over _ (hE n) U)))))
 
@@ -283,18 +291,19 @@ canonically its total right derived functor; this is
 
 The two sides are what the dictionary and the derived chart transport respectively begin with. -/
 public def derivedChartSliceIsoTotalRightDerived (X : AlgebraicSpaces B S hS)
-    (U : (smallEtaleRingedSite B S hS X.1 X.2).C)
+    (U : (smallEtaleRingedSite B S hS X.obj X.property).C)
     (E : DerivedCategory (SheafOfModules.{u}
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))) :
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))) :
     (SheafOfModules.overFunctor.{u}
-          (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
+          (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)
             U).mapDerivedCategory.obj E ≅
       (Stacks.DerivedFunctor.totalRightDerived (SheafOfModules.overFunctor.{u}
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
+        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)
           U)).obj E :=
   (Stacks.ClosedImmersion.mapDerivedCategoryIsoTotalRightDerived
     (SheafOfModules.overFunctor.{u}
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) U)).app E
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)
+          U)).app E
 
 /-- **The derived-sections dictionary at an affine étale chart, in a fixed degree.**  For an object
 `E` of `D_QCoh(𝒪_X)` and an integer `m`, at every affine étale scheme chart `U` of `X` the complex
@@ -302,24 +311,24 @@ public def derivedChartSliceIsoTotalRightDerived (X : AlgebraicSpaces B S hS)
 localization `X_étale/U` is `m`-pseudo-coherent there.
 
 This discharges the one hypothesis of
-`StacksFrontier/AlgebraicGeometry/Spaces/Morphisms/PseudoCoherent/RelativeAbsoluteSiteAssembly.lean`.
+`StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.PseudoCoherent.RelativeAbsoluteSiteAssembly`.
 See "How the dictionary is discharged" in the module documentation. -/
 public theorem chartPseudoCoherenceDictionaryFrom_holds
-    (E : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) (m : ℤ) :
+    (E : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property) (m : ℤ) :
     ChartPseudoCoherenceDictionaryFrom B S hS E m := by
   refine chartPseudoCoherenceDictionaryFrom_of_chartTransport B S hS E m fun U hU => ?_
   have hc := (Stacks.DerivedFunctor.totalRightDerived
       (SheafOfModules.evaluation.{u}
         (Stacks.SheafOfModules.Tensor.ringSheaf (representedSchemeRingedSite B S hS
-          ((SmallEtale.toOver B S hS X.1).obj U)).O)
+          ((SmallEtale.toOver B S hS X.obj).obj U)).O)
         (op (chartSchemeTopObject B S hS X U)))).mapIso
     ((representedSchemeReindex B S hS
-        ((SmallEtale.toOver B S hS X.1).obj U)).mapDerivedCategory.mapIso
+        ((SmallEtale.toOver B S hS X.obj).obj U)).mapDerivedCategory.mapIso
       ((chartSliceReindex B S hS X U).mapDerivedCategory.mapIso
         (derivedChartSliceIsoTotalRightDerived B S hS X U E.obj)))
   refine Iff.trans ?_
     ((isPseudoCoherentFrom_derivedSectionsOverTop_iff (associatedBigEtaleSite B) (chartScheme U)
-        ((SmallEtale.toOver B S hS X.1).obj U).left.property _
+        ((SmallEtale.toOver B S hS X.obj).obj U).left.property _
         (isQuasicoherentOnSite_homology_chartSchemeTransport B S hS U E.obj E.property) m).trans
       (isPseudoCoherentFrom_chartSchemeReindex_iff B S hS X U _ m))
   exact ⟨fun h => StacksDraft.PseudoCoherence.IsPseudoCoherentFrom.ofIso h hc.symm,
@@ -331,10 +340,10 @@ a scheme `S` which is locally of finite presentation, let `E` be an object of `D
 `m`-pseudo-coherent on the small étale ringed site of `X`. -/
 public theorem isRelativelyPseudoCoherentFrom_iff_isPseudoCoherentFrom (f : X ⟶ Y)
     (hflat : IsFlat B S hS f.hom) (hfp : IsLocallyOfFinitePresentation B S hS f.hom)
-    (E : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) (m : ℤ) :
-    IsRelativelyPseudoCoherentFrom B S hS X.1 X.2 f.hom
+    (E : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property) (m : ℤ) :
+    IsRelativelyPseudoCoherentFrom B S hS X.obj X.property f.hom
         (isLocallyOfFiniteType_of_isLocallyOfFinitePresentation B S hS hfp) E m ↔
-      (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherentFrom E.obj m :=
+      (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherentFrom E.obj m :=
   isRelativelyPseudoCoherentFrom_iff_isPseudoCoherentFrom_of_chartDictionary B S hS f hflat hfp E m
     (chartPseudoCoherenceDictionaryFrom_holds B S hS E m)
 
@@ -352,10 +361,10 @@ site side, inside that theorem. -/
 @[stacks 0DII]
 public theorem isRelativelyPseudoCoherent_iff_isPseudoCoherent (f : X ⟶ Y)
     (hflat : IsFlat B S hS f.hom) (hfp : IsLocallyOfFinitePresentation B S hS f.hom)
-    (E : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) :
-    IsRelativelyPseudoCoherent B S hS X.1 X.2 f.hom
+    (E : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property) :
+    IsRelativelyPseudoCoherent B S hS X.obj X.property f.hom
         (isLocallyOfFiniteType_of_isLocallyOfFinitePresentation B S hS hfp) E ↔
-      (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent E.obj :=
+      (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherent E.obj :=
   isRelativelyPseudoCoherent_iff_isPseudoCoherent_of_chartDictionary B S hS f hflat hfp E
     fun m => chartPseudoCoherenceDictionaryFrom_holds B S hS E m
 

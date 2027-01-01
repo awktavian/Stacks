@@ -95,15 +95,22 @@ theorem resPiece_coordPiece {W V : U.Opens} (h : W ≤ V) (i : Fin (n + 1)) :
   rw [← SheafGradedAlgebra.resRingHom_of, of_coordPiece', of_coordPiece',
     resRingHom_chartSectionsRingEquiv_X]
 
+/-- The image of a global section of `Sym¹(𝒪_U^ι)` under the degree-one homogeneous-section map
+of the canonical twist datum of the projective bundle of `𝒪_U^ι`: a global section of `𝒪(1)`. -/
+def freeBundleSection (ι : Type u) [Finite ι]
+    (x : (freeSymGradedAlgebra (X := U) ι).sectionPieces ⊤ 1) :
+    Γ(Stacks.ProjectiveBundleSplitting.tautologicalTwist (freeModule (X := U) ι)
+      (isQuasicoherentPieces_free (X := U) ι), ⊤) :=
+  ((projectiveBundleTwistData (freeModule (X := U) ι)
+    (isQuasicoherentPieces_free (X := U) ι)).ψ 1).val.app (op ⊤) x
+
 /-- The homogeneous coordinates of the projective bundle of `𝒪_U^{n+1}`: the images of the
 coordinates of `𝒪_U^{n+1}` under the degree-one homogeneous-section map of the canonical twist
 datum, global sections of `𝒪(1)`. -/
 def bundleCoord (i : Fin (n + 1)) :
     Γ(Stacks.ProjectiveBundleSplitting.tautologicalTwist (freeModule (X := U) (coordIndex.{u} n))
       (isQuasicoherentPieces_free (X := U) (coordIndex.{u} n)), ⊤) :=
-  ((projectiveBundleTwistData (freeModule (X := U) (coordIndex.{u} n))
-    (isQuasicoherentPieces_free (X := U) (coordIndex.{u} n))).ψ 1).val.app (op ⊤)
-      (coordPiece U n ⊤ i)
+  freeBundleSection U (coordIndex.{u} n) (coordPiece U n ⊤ i)
 
 /-- The degree-one twist of a chart of the bundle is invertible. -/
 theorem isInvertible_twistingSheaf_chart (W : U.Opens) (hW : IsAffineOpen W) :
@@ -111,7 +118,7 @@ theorem isInvertible_twistingSheaf_chart (W : U.Opens) (hW : IsAffineOpen W) :
       (AlgebraicGeometry.Proj
         ((freeSymGradedAlgebra (X := U) (coordIndex.{u} n)).grading W)).presheaf
       (AlgebraicGeometry.Proj
-        ((freeSymGradedAlgebra (X := U) (coordIndex.{u} n)).grading W)).ringCatSheaf.2
+        ((freeSymGradedAlgebra (X := U) (coordIndex.{u} n)).grading W)).ringCatSheaf.property
       (AlgebraicGeometry.ProjectiveSpectrum.Proj.twistingSheaf
         ((freeSymGradedAlgebra (X := U) (coordIndex.{u} n)).grading W) ((1 : ℕ) : ℤ)) :=
   Stacks.AlgebraicGeometry.ProjInvertibleLocus.isInvertible_twistingSheaf_of_adjoin_degree_one _

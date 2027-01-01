@@ -148,7 +148,7 @@ Respelling the consumers is not available either: their section-level readings a
 implementation notes below record as forced to the composite-functor spelling.  Two routes to
 one identity, at two spellings neither of which serves the other's consumers. -/
 theorem moduleCompAdjunction_unit_app_assoc (f : X ⟶ Y) (g : Y ⟶ Z)
-    (G : Modules.{u, u} B S hS Z.1 Z.2) :
+    (G : Modules.{u, u} B S hS Z.obj Z.property) :
     (moduleCompAdjunction B S hS f g).unit.app G =
       ((modulePullbackAdjunction B S hS g).unit.app G ≫
           (modulePushforward B S hS g).map
@@ -177,7 +177,7 @@ correspondence: the only factor with content is the comparison of direct images,
 `AlgebraicGeometry.Space.moduleSheafFunctor_map_modulePushforwardCompIso_hom_app` identifies
 with the geometric comparison of Stacks 03G2, part (3). -/
 theorem unit_comp_map_modulePullbackCompIso_hom_app (f : X ⟶ Y) (g : Y ⟶ Z)
-    (G : Modules.{u, u} B S hS Z.1 Z.2) :
+    (G : Modules.{u, u} B S hS Z.obj Z.property) :
     ((modulePullbackAdjunction B S hS g).unit.app G ≫
           (modulePushforward B S hS g).map
             ((modulePullbackAdjunction B S hS f).unit.app
@@ -201,7 +201,7 @@ two factors is syntactically an identity, whereas the junction at the unit of `g
 crossing a section-level reading may not make.  The proof is that of the former, the regrouping
 being absorbed by `CategoryTheory.Category.assoc`. -/
 theorem unit_comp_map_modulePullbackCompIso_hom_app_assoc (f : X ⟶ Y) (g : Y ⟶ Z)
-    (G : Modules.{u, u} B S hS Z.1 Z.2) :
+    (G : Modules.{u, u} B S hS Z.obj Z.property) :
     ((modulePullbackAdjunction B S hS g).unit.app G ≫
           (modulePushforward B S hS g).map
               ((modulePullbackAdjunction B S hS f).unit.app
@@ -229,7 +229,7 @@ comparison does to them.  The remaining composite is split at the unit of `g` by
 is the geometric comparison of Stacks 03G2, part (3) by
 `AlgebraicGeometry.Space.moduleSheafFunctor_map_modulePushforwardCompIso_hom_app_apply`. -/
 theorem unit_comp_map_modulePullbackCompIso_hom_app_val_app (f : X ⟶ Y) (g : Y ⟶ Z)
-    (G : Modules.{u, u} B S hS Z.1 Z.2) (V : (SmallEtale B S hS Z.1)ᵒᵖ)
+    (G : Modules.{u, u} B S hS Z.obj Z.property) (V : (SmallEtale B S hS Z.obj)ᵒᵖ)
     (s : G.val.obj V) :
     ((modulePushforward B S hS (f ≫ g)).map
           ((modulePullbackCompIso B S hS f g).hom.app G)).val.app V
@@ -260,10 +260,10 @@ The target `N` is arbitrary and the source of `b` is spelled as the composite fu
 written `g_*(g^*G)` instead, the statement would ask the elaborator to identify the two spellings
 *under* `.val.obj V`, while written this way every junction is syntactically an identity and a
 use site performs only an identification between two modules.  See the implementation notes. -/
-theorem unit_comp_val_app_apply (g : Y ⟶ Z) (G : Modules.{u, u} B S hS Z.1 Z.2)
-    {N : Modules.{u, u} B S hS Z.1 Z.2}
+theorem unit_comp_val_app_apply (g : Y ⟶ Z) (G : Modules.{u, u} B S hS Z.obj Z.property)
+    {N : Modules.{u, u} B S hS Z.obj Z.property}
     (b : (modulePullback B S hS g ⋙ modulePushforward B S hS g).obj G ⟶ N)
-    (V : (SmallEtale B S hS Z.1)ᵒᵖ) (s : G.val.obj V) :
+    (V : (SmallEtale B S hS Z.obj)ᵒᵖ) (s : G.val.obj V) :
     ((modulePullbackAdjunction B S hS g).unit.app G ≫ b).val.app V s =
       b.val.app V (((modulePullbackAdjunction B S hS g).unit.app G).val.app V s) :=
   Stacks.Sheaves.RingedToposModules.comp_val_app_apply
@@ -277,8 +277,8 @@ addition and its scalar action forgotten, so this is a `rfl`; what it is for is 
 statement proved about `Stacks.Sheaves.RingedToposModules`' underlying sheaves of sets into the
 `.val.app` language that the consumers of `AlgebraicGeometry.Space.Modules` work in. -/
 theorem moduleSheafFunctor_map_hom_app_apply {W : AlgebraicSpaces B S hS}
-    {M₁ M₂ : Modules.{u, u} B S hS W.1 W.2} (m : M₁ ⟶ M₂)
-    (V : (SmallEtale B S hS W.1)ᵒᵖ) (t : M₁.val.obj V) :
+    {M₁ M₂ : Modules.{u, u} B S hS W.obj W.property} (m : M₁ ⟶ M₂)
+    (V : (SmallEtale B S hS W.obj)ᵒᵖ) (t : M₁.val.obj V) :
     ((Sheaf.moduleSheafFunctor (structureRingSheaf B S hS W)).map m).hom.app V t =
       m.val.app V t :=
   rfl
@@ -302,7 +302,7 @@ application named, the term is the same on both sides of every junction.  See th
 notes of
 `StacksFrontier/AlgebraicGeometry/Spaces/ModulePushforwardChartSectionComp.lean`. -/
 noncomputable def modulePushforwardCompIsoSection (f : X ⟶ Y) (g : Y ⟶ Z)
-    (F : Modules.{u, u} B S hS X.1 X.2) (V : (SmallEtale B S hS Z.1)ᵒᵖ)
+    (F : Modules.{u, u} B S hS X.obj X.property) (V : (SmallEtale B S hS Z.obj)ᵒᵖ)
     (t : ((modulePushforward B S hS f ⋙ modulePushforward B S hS g).obj F).val.obj V) :
     ((modulePushforward B S hS (f ≫ g)).obj F).val.obj V :=
   ((modulePushforwardCompIso B S hS f g).hom.app F).val.app V t
@@ -310,7 +310,7 @@ noncomputable def modulePushforwardCompIsoSection (f : X ⟶ Y) (g : Y ⟶ Z)
 /-- The named action of the comparison of Stacks 03LU on a section is that comparison's
 component applied to the section. -/
 theorem modulePushforwardCompIsoSection_eq (f : X ⟶ Y) (g : Y ⟶ Z)
-    (F : Modules.{u, u} B S hS X.1 X.2) (V : (SmallEtale B S hS Z.1)ᵒᵖ)
+    (F : Modules.{u, u} B S hS X.obj X.property) (V : (SmallEtale B S hS Z.obj)ᵒᵖ)
     (t : ((modulePushforward B S hS f ⋙ modulePushforward B S hS g).obj F).val.obj V) :
     modulePushforwardCompIsoSection B S hS f g F V t =
       ((modulePushforwardCompIso B S hS f g).hom.app F).val.app V t :=
@@ -327,9 +327,9 @@ spells its own domain.  So every junction here is syntactically an identity, and
 where the morphism is the direct image along `g` of the unit of `f^* ⊣ f_*`, whose codomain is
 spelled differently — performs only an identification between two modules. -/
 theorem comp_modulePushforwardCompIso_hom_app_val_app (f : X ⟶ Y) (g : Y ⟶ Z)
-    (M : Modules.{u, u} B S hS X.1 X.2) {A : Modules.{u, u} B S hS Z.1 Z.2}
+    (M : Modules.{u, u} B S hS X.obj X.property) {A : Modules.{u, u} B S hS Z.obj Z.property}
     (a : A ⟶ (modulePushforward B S hS f ⋙ modulePushforward B S hS g).obj M)
-    (V : (SmallEtale B S hS Z.1)ᵒᵖ) (t : A.val.obj V) :
+    (V : (SmallEtale B S hS Z.obj)ᵒᵖ) (t : A.val.obj V) :
     (a ≫ (modulePushforwardCompIso B S hS f g).hom.app M).val.app V t =
       ((smallToposMorphismTypeU_comp B S hS f g).hom.app
         ((Sheaf.moduleSheafFunctor (structureRingSheaf B S hS X)).obj M)).hom.app V

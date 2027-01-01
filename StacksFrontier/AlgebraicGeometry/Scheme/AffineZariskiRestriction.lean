@@ -23,7 +23,7 @@ open Scheme.AffineZariskiSite
 
 /-- Restriction of sections of the structure sheaf along an inclusion of affine opens. -/
 def restrictionRingMap (X : Scheme.{u})
-    {U V : X.AffineZariskiSite} (i : U ⟶ V) : Γ(X, V.1) →+* Γ(X, U.1) :=
+    {U V : X.AffineZariskiSite} (i : U ⟶ V) : Γ(X, V.val) →+* Γ(X, U.val) :=
   (X.presheaf.map (homOfLE (toOpens_mono i.le)).op).hom
 
 /-- Restricting along the identity is the identity. -/

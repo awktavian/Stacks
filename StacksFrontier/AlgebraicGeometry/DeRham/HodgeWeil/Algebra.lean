@@ -85,8 +85,8 @@ open scoped TensorProduct DirectSum
 
 universe u
 
-attribute [local implicit_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
-  Stacks.SheafOfModules.Tensor.ringSheaf AlgebraicGeometry.SheafOfModules.baseRingedSpace
+attribute [local implicit_reducible] Stacks.SheafOfModules.Tensor.ringSheaf
+  AlgebraicGeometry.SheafOfModules.baseRingedSpace
 
 namespace Stacks.HodgeWeil
 
@@ -153,7 +153,7 @@ theorem rightMulTensor_exteriorProductComponent_formsOne (p : ℕ) :
       (exteriorProductComponent B p 0) (formsOne B) = 𝟙 (deRhamTerm B p) := by
   refine _root_.SheafOfModules.Hom.ext (PresheafOfModules.hom_ext fun U => ?_)
   ext ω
-  show multValue B (exteriorProductComponent B p 0) U ω ((formsOne B).eval U) = ω
+  change multValue B (exteriorProductComponent B p 0) U ω ((formsOne B).eval U) = ω
   rw [multValue_exteriorProductComponent]
   exact eq_of_heq (B.exterior.mul_one (p : ℤ) U ω)
 
@@ -295,11 +295,11 @@ abbrev HodgeBidegreeInt (n : ℤ) :=
 ring sheaf. -/
 abbrev hodgePiece (n : ℤ) : Type u :=
   DirectSum (HodgeBidegreeInt n) fun i =>
-    (hodgeCohomologyComponent B i.1.1 (i.1.2 : ℤ) : Type u)
+    (hodgeCohomologyComponent B i.val.1 (i.val.2 : ℤ) : Type u)
 
 /-- `H^n_{Hodge}(X/S)` vanishes in negative degrees. -/
 theorem subsingleton_hodgePiece {n : ℤ} (hn : n < 0) : Subsingleton (hodgePiece B n) := by
-  have : IsEmpty (HodgeBidegreeInt n) := ⟨fun i => by have := i.2; omega⟩
+  have : IsEmpty (HodgeBidegreeInt n) := ⟨fun i => by have := i.property; omega⟩
   exact inferInstanceAs (Subsingleton (Π₀ i : HodgeBidegreeInt n, _))
 
 /-- The bidegrees of total degree `n` as an integer are those of total degree `n`. -/
@@ -314,14 +314,15 @@ def hodgePieceEquiv (n : ℕ) :
 
 /-- `hodgePieceEquiv` on a class of pure bidegree. -/
 theorem hodgePieceEquiv_of (n : ℕ) (i : HodgeBidegreeInt (n : ℤ))
-    (x : hodgeCohomologyComponent B i.1.1 (i.1.2 : ℤ)) :
+    (x : hodgeCohomologyComponent B i.val.1 (i.val.2 : ℤ)) :
     hodgePieceEquiv B n (DirectSum.of _ i x) =
       DirectSum.of (fun i : HodgeBidegree n =>
-        (hodgeCohomologyComponent B i.1.1 (i.1.2 : ℤ) : Type u)) (hodgeBidegreeIntEquiv n i) x :=
+        (hodgeCohomologyComponent B i.val.1 (i.val.2 : ℤ) : Type u)) (hodgeBidegreeIntEquiv
+            n i) x :=
   DirectSum.lequivCongrLeft_lof
     ((AlgebraicGeometry.SheafOfModules.underlyingRingSheaf A).obj.obj (op ⊤))
     (M := fun i : HodgeBidegreeInt (n : ℤ) =>
-      (hodgeCohomologyComponent B i.1.1 (i.1.2 : ℤ) : Type u))
+      (hodgeCohomologyComponent B i.val.1 (i.val.2 : ℤ) : Type u))
     (e := hodgeBidegreeIntEquiv n) (i := i) (k := hodgeBidegreeIntEquiv n i) rfl x x rfl
 
 /-- A class of `H^n_{Hodge}` read in another, equal, degree. -/
@@ -331,8 +332,8 @@ def castHodgePiece {n n' : ℤ} (h : n = n') : hodgePiece B n →+ hodgePiece B 
 
 /-- Reading a class of pure bidegree in an equal degree. -/
 theorem castHodgePiece_of {n n' : ℤ} (h : n = n') (i : HodgeBidegreeInt n)
-    (x : hodgeCohomologyComponent B i.1.1 (i.1.2 : ℤ)) :
-    castHodgePiece B h (DirectSum.of _ i x) = DirectSum.of _ ⟨i.1, i.2.trans h⟩ x := by
+    (x : hodgeCohomologyComponent B i.val.1 (i.val.2 : ℤ)) :
+    castHodgePiece B h (DirectSum.of _ i x) = DirectSum.of _ ⟨i.val, i.property.trans h⟩ x := by
   subst h
   rfl
 
@@ -360,23 +361,24 @@ theorem gradedMonoid_mk_castHodgePiece {n n' : ℤ} (h : n = n') (x : hodgePiece
 
 /-- The bidegree of a product. -/
 theorem hodgeBidegreeInt_add {n m : ℤ} (i : HodgeBidegreeInt n) (j : HodgeBidegreeInt m) :
-    (((i.1.1 + j.1.1, i.1.2 + j.1.2).1 + (i.1.1 + j.1.1, i.1.2 + j.1.2).2 : ℕ) : ℤ) = n + m := by
-  have hi := i.2
-  have hj := j.2
+    (((i.val.1 + j.val.1, i.val.2 + j.val.2).1 +
+        (i.val.1 + j.val.1, i.val.2 + j.val.2).2 : ℕ) : ℤ) = n + m := by
+  have hi := i.property
+  have hj := j.property
   dsimp only at hi hj ⊢
   omega
 
 /-- The summand of the cup product `H^n_{Hodge} × H^m_{Hodge} ⟶ H^{n + m}_{Hodge}` at a pair of
 bidegrees: the cup product of pure bidegrees `hodgeCohomologyCup`. -/
 def hodgePieceSummand {n m : ℤ} (i : HodgeBidegreeInt n) (j : HodgeBidegreeInt m) :
-    (hodgeCohomologyComponent B i.1.1 (i.1.2 : ℤ) : Type u) →+
-      (hodgeCohomologyComponent B j.1.1 (j.1.2 : ℤ) : Type u) →+ hodgePiece B (n + m) :=
+    (hodgeCohomologyComponent B i.val.1 (i.val.2 : ℤ) : Type u) →+
+      (hodgeCohomologyComponent B j.val.1 (j.val.2 : ℤ) : Type u) →+ hodgePiece B (n + m) :=
   AddMonoidHom.mk' (fun ξ => AddMonoidHom.mk' (fun ζ =>
       DirectSum.of (fun k : HodgeBidegreeInt (n + m) =>
-          (hodgeCohomologyComponent B k.1.1 (k.1.2 : ℤ) : Type u))
-        ⟨(i.1.1 + j.1.1, i.1.2 + j.1.2), hodgeBidegreeInt_add i j⟩
-        (reindexHodgeDeg B (Nat.cast_add i.1.2 j.1.2).symm
-          (hodgeCohomologyCup B i.1.1 j.1.1 (i.1.2 : ℤ) (j.1.2 : ℤ) ξ ζ)))
+          (hodgeCohomologyComponent B k.val.1 (k.val.2 : ℤ) : Type u))
+        ⟨(i.val.1 + j.val.1, i.val.2 + j.val.2), hodgeBidegreeInt_add i j⟩
+        (reindexHodgeDeg B (Nat.cast_add i.val.2 j.val.2).symm
+          (hodgeCohomologyCup B i.val.1 j.val.1 (i.val.2 : ℤ) (j.val.2 : ℤ) ξ ζ)))
       (fun ζ ζ' => by
         rw [hodgeCupProduct_add_right, reindexHodgeDeg_add, map_add]))
     (fun ξ ξ' => by
@@ -393,14 +395,14 @@ def hodgePieceMul (n m : ℤ) : hodgePiece B n →+ hodgePiece B m →+ hodgePie
 
 /-- On classes of pure bidegree the cup product is the cup product of pure bidegrees. -/
 theorem hodgePieceMul_of {n m : ℤ} (i : HodgeBidegreeInt n) (j : HodgeBidegreeInt m)
-    (ξ : hodgeCohomologyComponent B i.1.1 (i.1.2 : ℤ))
-    (ζ : hodgeCohomologyComponent B j.1.1 (j.1.2 : ℤ)) :
+    (ξ : hodgeCohomologyComponent B i.val.1 (i.val.2 : ℤ))
+    (ζ : hodgeCohomologyComponent B j.val.1 (j.val.2 : ℤ)) :
     hodgePieceMul B n m (DirectSum.of _ i ξ) (DirectSum.of _ j ζ) =
       DirectSum.of (fun k : HodgeBidegreeInt (n + m) =>
-          (hodgeCohomologyComponent B k.1.1 (k.1.2 : ℤ) : Type u))
-        ⟨(i.1.1 + j.1.1, i.1.2 + j.1.2), hodgeBidegreeInt_add i j⟩
-        (reindexHodgeDeg B (Nat.cast_add i.1.2 j.1.2).symm
-          (hodgeCohomologyCup B i.1.1 j.1.1 (i.1.2 : ℤ) (j.1.2 : ℤ) ξ ζ)) := by
+          (hodgeCohomologyComponent B k.val.1 (k.val.2 : ℤ) : Type u))
+        ⟨(i.val.1 + j.val.1, i.val.2 + j.val.2), hodgeBidegreeInt_add i j⟩
+        (reindexHodgeDeg B (Nat.cast_add i.val.2 j.val.2).symm
+          (hodgeCohomologyCup B i.val.1 j.val.1 (i.val.2 : ℤ) (j.val.2 : ℤ) ξ ζ)) := by
   simp only [hodgePieceMul, DirectSum.toAddMonoid_of, AddMonoidHom.flip_apply]
   rfl
 
@@ -426,9 +428,9 @@ theorem hodgePieceMul_assoc (n m l : ℤ) (x : hodgePiece B n) (y : hodgePiece B
   refine DirectSum.of_eq_of_heq
     (Subtype.ext (Prod.ext (add_assoc _ _ _) (add_assoc _ _ _))) ?_
   refine (reindexHodgeDeg_heq B _ _).trans (HEq.trans ?_ (reindexHodgeDeg_heq B _ _).symm)
-  refine (hodgeCupProduct_heq B (Nat.cast_add i.1.2 j.1.2) rfl
+  refine (hodgeCupProduct_heq B (Nat.cast_add i.val.2 j.val.2) rfl
     (reindexHodgeDeg_heq B _ _) HEq.rfl).trans (HEq.trans ?_
-      (hodgeCupProduct_heq B rfl (Nat.cast_add j.1.2 k.1.2) HEq.rfl
+      (hodgeCupProduct_heq B rfl (Nat.cast_add j.val.2 k.val.2) HEq.rfl
         (reindexHodgeDeg_heq B _ _)).symm)
   exact (reindexHodge_heq B _ _ _).symm.trans
     (heq_of_eq (hodgeCupProduct_assoc B (hodgeCohomologyCupProduct B) _ _ _ _ _ _ ξ ζ θ))
@@ -448,10 +450,12 @@ theorem hodgePieceMul_comm (n m : ℤ) (x : hodgePiece B n) (y : hodgePiece B m)
   | of j ζ =>
   rw [hodgePieceMul_of, hodgePieceMul_of, castHodgePiece_of, ← map_zsmul]
   refine DirectSum.of_eq_of_heq (Subtype.ext (Prod.ext (add_comm _ _) (add_comm _ _))) ?_
-  have hs : ((((i.1.1 : ℤ) + (i.1.2 : ℤ)) * ((j.1.1 : ℤ) + (j.1.2 : ℤ))).negOnePow : ℤ) =
+  have hs : ((((i.val.1 : ℤ) + (i.val.2 : ℤ)) * ((j.val.1 : ℤ) + (j.val.2 : ℤ))).negOnePow : ℤ) =
       ((n * m).negOnePow : ℤ) := by
-    have hi : ((i.1.1 : ℤ) + (i.1.2 : ℤ)) = n := by have := i.2; push_cast at this; exact this
-    have hj : ((j.1.1 : ℤ) + (j.1.2 : ℤ)) = m := by have := j.2; push_cast at this; exact this
+    have hi : ((i.val.1 : ℤ) +
+        (i.val.2 : ℤ)) = n := by have := i.property; push_cast at this; exact this
+    have hj : ((j.val.1 : ℤ) +
+        (j.val.2 : ℤ)) = m := by have := j.property; push_cast at this; exact this
     rw [hi, hj]
   refine (reindexHodgeDeg_heq B _ _).trans ?_
   rw [hodgeCohomologyCup, hodgeCupProduct_comm B (hodgeCohomologyCupProduct B), hs]
@@ -462,7 +466,7 @@ theorem hodgePieceMul_comm (n m : ℤ) (x : hodgePiece B n) (y : hodgePiece B m)
 /-- The unit `1 ∈ H^0_{Hodge}(X/S)`: the unit class `hodgeOne` in bidegree `(0, 0)`. -/
 def hodgePieceOne : hodgePiece B 0 :=
   DirectSum.of (fun k : HodgeBidegreeInt 0 =>
-    (hodgeCohomologyComponent B k.1.1 (k.1.2 : ℤ) : Type u)) ⟨(0, 0), rfl⟩ (hodgeOne B)
+    (hodgeCohomologyComponent B k.val.1 (k.val.2 : ℤ) : Type u)) ⟨(0, 0), rfl⟩ (hodgeOne B)
 
 /-- `1 ∪ x = x` in `H^*_{Hodge}(X/S)`. -/
 theorem hodgePieceMul_one_left (n : ℤ) (x : hodgePiece B n) :
@@ -645,7 +649,7 @@ def hodgeScalarClass : k →+ hodgePiece B 0 :=
 theorem gradedMonoid_mk_hodgeScalarClass_mul (c : k) {i : ℤ} (x : hodgePiece B i) :
     (GradedMonoid.mk (0 + i) (hodgePieceMul B 0 i (hodgeScalarClass B σ c) x) :
         GradedMonoid (hodgePiece B)) = GradedMonoid.mk i (σ c • x) := by
-  show GradedMonoid.mk (0 + i) (hodgePieceMul B 0 i (σ c • hodgePieceOne B) x) = _
+  change GradedMonoid.mk (0 + i) (hodgePieceMul B 0 i (σ c • hodgePieceOne B) x) = _
   rw [hodgePieceMul_smul_left, gradedMonoid_mk_castHodgePiece B (zero_add i), castHodgePiece_smul,
     hodgePieceMul_one_left]
 
@@ -653,7 +657,7 @@ theorem gradedMonoid_mk_hodgeScalarClass_mul (c : k) {i : ℤ} (x : hodgePiece B
 theorem gradedMonoid_mk_mul_hodgeScalarClass (c : k) {i : ℤ} (x : hodgePiece B i) :
     (GradedMonoid.mk (i + 0) (hodgePieceMul B i 0 x (hodgeScalarClass B σ c)) :
         GradedMonoid (hodgePiece B)) = GradedMonoid.mk i (σ c • x) := by
-  show GradedMonoid.mk (i + 0) (hodgePieceMul B i 0 x (σ c • hodgePieceOne B)) = _
+  change GradedMonoid.mk (i + 0) (hodgePieceMul B i 0 x (σ c • hodgePieceOne B)) = _
   rw [hodgePieceMul_smul_right, gradedMonoid_mk_castHodgePiece B (add_zero i),
     castHodgePiece_smul, hodgePieceMul_one_right]
 

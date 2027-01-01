@@ -85,15 +85,15 @@ theorem projectiveLine_tfae_of_degree_one [IsProper f] [IsCurve k f] :
       [Nonempty (Over.mk f ≅
           Over.mk (projectiveSpaceOver 1 (Spec (.of k)) ↘ Spec (.of k))),
         GeometricallyIntegral f ∧ genus f = 0 ∧
-          ∃ (L : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L),
+          ∃ (L : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L),
             invertibleCurveDegree k f (le_of_eq (IsCurve.topologicalKrullDim_eq_one (f := f)))
               L = 1,
         IsIso ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop) ∧ genus f = 0 ∧
-          ∃ (L : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L),
+          ∃ (L : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L),
             invertibleCurveDegree k f (le_of_eq (IsCurve.topologicalKrullDim_eq_one (f := f)))
               L = 1,
         IsZero (cohomologyOverField k f (SheafOfModules.unit X.ringCatSheaf) 1) ∧
-          ∃ (L : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L),
+          ∃ (L : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L),
             invertibleCurveDegree k f (le_of_eq (IsCurve.topologicalKrullDim_eq_one (f := f)))
               L = 1,
         IsZero (cohomologyOverField k f (SheafOfModules.unit X.ringCatSheaf) 1) ∧
@@ -139,15 +139,15 @@ degree. -/
 theorem cond_two_three_four_of_iso_projectiveLine [IsProper f] [IsCurve k f]
     (e : Over.mk f ≅ Over.mk (projectiveSpaceOver 1 (Spec (.of k)) ↘ Spec (.of k))) :
     (Smooth f ∧ GeometricallyIrreducible f ∧ genus f = 0 ∧
-        ∃ (L : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L),
+        ∃ (L : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L),
           Odd (invertibleCurveDegree k f
             (le_of_eq (IsCurve.topologicalKrullDim_eq_one (f := f))) L)) ∧
       (GeometricallyIntegral f ∧ genus f = 0 ∧ IsGorenstein X ∧
-        ∃ (L : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L),
+        ∃ (L : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L),
           Odd (invertibleCurveDegree k f
             (le_of_eq (IsCurve.topologicalKrullDim_eq_one (f := f))) L)) ∧
       (IsIso ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop) ∧ genus f = 0 ∧ IsGorenstein X ∧
-        ∃ (L : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L),
+        ∃ (L : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L),
           Odd (invertibleCurveDegree k f
             (le_of_eq (IsCurve.topologicalKrullDim_eq_one (f := f))) L)) := by
   have hodd := exists_invertibleCurveDegree_odd_of_iso_projectiveLine e
@@ -179,27 +179,27 @@ theorem projectiveLine_tfae [IsProper f] [IsCurve k f] :
       [Nonempty (Over.mk f ≅
           Over.mk (projectiveSpaceOver 1 (Spec (.of k)) ↘ Spec (.of k))),
         Smooth f ∧ GeometricallyIrreducible f ∧ genus f = 0 ∧
-          ∃ (L : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L),
+          ∃ (L : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L),
             Odd (invertibleCurveDegree k f
               (le_of_eq (IsCurve.topologicalKrullDim_eq_one (f := f))) L),
         GeometricallyIntegral f ∧ genus f = 0 ∧ IsGorenstein X ∧
-          ∃ (L : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L),
+          ∃ (L : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L),
             Odd (invertibleCurveDegree k f
               (le_of_eq (IsCurve.topologicalKrullDim_eq_one (f := f))) L),
         IsIso ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop) ∧ genus f = 0 ∧ IsGorenstein X ∧
-          ∃ (L : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L),
+          ∃ (L : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L),
             Odd (invertibleCurveDegree k f
               (le_of_eq (IsCurve.topologicalKrullDim_eq_one (f := f))) L),
         GeometricallyIntegral f ∧ genus f = 0 ∧
-          ∃ (L : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L),
+          ∃ (L : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L),
             invertibleCurveDegree k f (le_of_eq (IsCurve.topologicalKrullDim_eq_one (f := f)))
               L = 1,
         IsIso ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop) ∧ genus f = 0 ∧
-          ∃ (L : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L),
+          ∃ (L : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L),
             invertibleCurveDegree k f (le_of_eq (IsCurve.topologicalKrullDim_eq_one (f := f)))
               L = 1,
         IsZero (cohomologyOverField k f (SheafOfModules.unit X.ringCatSheaf) 1) ∧
-          ∃ (L : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L),
+          ∃ (L : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L),
             invertibleCurveDegree k f (le_of_eq (IsCurve.topologicalKrullDim_eq_one (f := f)))
               L = 1,
         IsZero (cohomologyOverField k f (SheafOfModules.unit X.ringCatSheaf) 1) ∧

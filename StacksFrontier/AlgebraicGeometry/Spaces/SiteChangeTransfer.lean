@@ -65,9 +65,9 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {R : Type u}
 /-- The structure morphism `Λ_h (Spec R) ⟶ Spec R` of the lower-shriek extension of the terminal
 space over `Spec R`, an isomorphism. -/
 abbrev siteChangeTargetIso :
-    (OverShriek.relocalizePresheafFunctor h).obj (schemeSpace (baseObject R B hR)).1 ⟶
-      (schemeSpace (Over.mk h)).1 :=
-  OverShriek.relocalizeToYoneda h (schemeSpace (baseObject R B hR)).1
+    (OverShriek.relocalizePresheafFunctor h).obj (schemeSpace (baseObject R B hR)).obj ⟶
+      (schemeSpace (Over.mk h)).obj :=
+  OverShriek.relocalizeToYoneda h (schemeSpace (baseObject R B hR)).obj
 
 instance isIso_siteChangeTargetIso : IsIso (siteChangeTargetIso (R := R) (hR := hR) (h := h)) :=
   isIso_relocalizeToYoneda_yonedaId B (Spec (.of R)) S hR hS h
@@ -111,24 +111,24 @@ theorem isSeparated_siteChangeStructure (hπ : IsSeparated B S hS π.hom) :
 
 /-- `Λ_h X'` is locally Noetherian when `X` is, since `Λ_h X' ≅ X`. -/
 private theorem hasEtaleLocalProperty_relocalizeSpace_siteChangeSpace
-    (hX : HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} => IsLocallyNoetherian V)) :
-    HasEtaleLocalProperty B S hS (relocalizeSpace B hR hS h (siteChangeSpace B X π)).1
+    (hX : HasEtaleLocalProperty B S hS X.obj (fun V : Scheme.{u} => IsLocallyNoetherian V)) :
+    HasEtaleLocalProperty B S hS (relocalizeSpace B hR hS h (siteChangeSpace B X π)).obj
       (fun V : Scheme.{u} => IsLocallyNoetherian V) :=
   hasEtaleLocalProperty_of_iso B S hS _ ((ObjectProperty.ι _).mapIso (siteChangeIso B X π).symm) hX
 
 /-- **`X'` is locally Noetherian when `X` is.** -/
 theorem fact_siteChangeSpace
-    [hX : Fact (HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} => IsLocallyNoetherian V))] :
-    Fact (HasEtaleLocalProperty B (Spec (.of R)) hR (siteChangeSpace B X π).1
+    [hX : Fact (HasEtaleLocalProperty B S hS X.obj (fun V : Scheme.{u} => IsLocallyNoetherian V))] :
+    Fact (HasEtaleLocalProperty B (Spec (.of R)) hR (siteChangeSpace B X π).obj
       (fun V : Scheme.{u} => IsLocallyNoetherian V)) :=
-  ⟨hasEtaleLocalProperty_of_relocalize B (Spec (.of R)) S hR hS h _ (siteChangeSpace B X π).2
+  ⟨hasEtaleLocalProperty_of_relocalize B (Spec (.of R)) S hR hS h _ (siteChangeSpace B X π).property
     (hasEtaleLocalProperty_relocalizeSpace_siteChangeSpace X π hX.out)⟩
 
 /-- **`Λ_h X'` is locally Noetherian when `X` is.** -/
 theorem fact_relocalizeSpace_siteChangeSpace
-    [hX : Fact (HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} => IsLocallyNoetherian V))] :
+    [hX : Fact (HasEtaleLocalProperty B S hS X.obj (fun V : Scheme.{u} => IsLocallyNoetherian V))] :
     Fact (HasEtaleLocalProperty B S hS (relocalizeSpace B hR hS h
-      (siteChangeSpace B X π)).1 (fun V : Scheme.{u} => IsLocallyNoetherian V)) :=
+      (siteChangeSpace B X π)).obj (fun V : Scheme.{u} => IsLocallyNoetherian V)) :=
   ⟨hasEtaleLocalProperty_relocalizeSpace_siteChangeSpace X π hX.out⟩
 
 /-! ### Modules -/
@@ -136,35 +136,35 @@ theorem fact_relocalizeSpace_siteChangeSpace
 /-- `Ψ` is the inverse image along `Λ_h X' ≅ X` followed by restriction to `X'`. -/
 def siteChangeModulesIso :
     siteChangeModules B X π ≅ modulePullback B S hS (siteChangeIso B X π).hom ⋙
-      (relocalizeModulesEquivalence B hR hS h (siteChangeSpace B X π).1
-        (siteChangeSpace B X π).2).inverse :=
+      (relocalizeModulesEquivalence B hR hS h (siteChangeSpace B X π).obj
+        (siteChangeSpace B X π).property).inverse :=
   Functor.isoWhiskerRight (modulePushforwardInvIsoModulePullback B S hS (siteChangeIso B X π)) _
 
 /-- **`Ψ M` is coherent exactly when `M` is.** -/
 theorem isCoherent_siteChangeModules_iff
-    [hX : Fact (HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} => IsLocallyNoetherian V))]
-    (M : Modules.{u, u} B S hS X.1 X.2) :
-    IsCoherent B (Spec (.of R)) hR (siteChangeSpace B X π).1 (siteChangeSpace B X π).2
-        ((siteChangeModules B X π).obj M) ↔ IsCoherent B S hS X.1 X.2 M := by
+    [hX : Fact (HasEtaleLocalProperty B S hS X.obj (fun V : Scheme.{u} => IsLocallyNoetherian V))]
+    (M : Modules.{u, u} B S hS X.obj X.property) :
+    IsCoherent B (Spec (.of R)) hR (siteChangeSpace B X π).obj (siteChangeSpace B X π).property
+        ((siteChangeModules B X π).obj M) ↔ IsCoherent B S hS X.obj X.property M := by
   have := fact_relocalizeSpace_siteChangeSpace X π
   rw [← isCoherent_modulePullback_iso_iff (siteChangeIso B X π) M,
     ← isCoherent_relocalizeModulesEquivalence_inverse_iff B hR hS h _
-      (siteChangeSpace B X π).2]
-  exact ⟨isCoherent_of_iso B (Spec (.of R)) hR (siteChangeSpace B X π).2
+      (siteChangeSpace B X π).property]
+  exact ⟨isCoherent_of_iso B (Spec (.of R)) hR (siteChangeSpace B X π).property
       ((siteChangeModulesIso X π).app M),
-    isCoherent_of_iso B (Spec (.of R)) hR (siteChangeSpace B X π).2
+    isCoherent_of_iso B (Spec (.of R)) hR (siteChangeSpace B X π).property
       ((siteChangeModulesIso X π).app M).symm⟩
 
 /-- **`Ψ M` has support proper over `Spec R` exactly when `M` has support proper over `Spec R`
 along `π`** (Stacks 0CZD). -/
 theorem hasProperSupport_siteChangeModules_iff (hπ : IsLocallyOfFiniteType B S hS π.hom)
-    (M : Modules.{u, u} B S hS X.1 X.2) (hqc : M.IsQuasicoherentOnSite)
+    (M : Modules.{u, u} B S hS X.obj X.property) (hqc : M.IsQuasicoherentOnSite)
     (hft : SheafOfModules.IsFiniteTypeOnSite M) :
-    HasProperSupport B (Spec (.of R)) hR (siteChangeSpace B X π).2
-        (schemeSpace (baseObject R B hR)).2 (siteChangeStructure X π).hom
+    HasProperSupport B (Spec (.of R)) hR (siteChangeSpace B X π).property
+        (schemeSpace (baseObject R B hR)).property (siteChangeStructure X π).hom
         ((isLocallyOfFiniteType_siteChangeStructure_iff X π).2 hπ)
         ((SheafOfModules.toSheaf _).obj ((siteChangeModules B X π).obj M)) ↔
-      HasProperSupport B S hS X.2 (schemeSpace (Over.mk h)).2 π.hom hπ
+      HasProperSupport B S hS X.property (schemeSpace (Over.mk h)).property π.hom hπ
         ((SheafOfModules.toSheaf _).obj M) := by
   let e := siteChangeIso B X π
   let hf' := (isLocallyOfFiniteType_siteChangeStructure_iff X π).2 hπ
@@ -173,34 +173,36 @@ theorem hasProperSupport_siteChangeModules_iff (hπ : IsLocallyOfFiniteType B S 
   have hg₁ : IsLocallyOfFiniteType B S hS (e.hom ≫ π).hom := by
     rw [← relocalize_siteChangeStructure_comp]
     exact isLocallyOfFiniteType_comp' B S hS _ _ (relocalizeSpace B hR hS h
-      (schemeSpace (baseObject R B hR))).2 (schemeSpace (Over.mk h)).2 hΛ
+      (schemeSpace (baseObject R B hR))).property (schemeSpace (Over.mk h)).property hΛ
       (isLocallyOfFiniteType_of_isClosedImmersion B S hS _
         (isClosedImmersion_of_isIso B S hS siteChangeTargetIso))
-  have h1 : HasProperSupport B (Spec (.of R)) hR (siteChangeSpace B X π).2
-        (schemeSpace (baseObject R B hR)).2 (siteChangeStructure X π).hom hf'
+  have h1 : HasProperSupport B (Spec (.of R)) hR (siteChangeSpace B X π).property
+        (schemeSpace (baseObject R B hR)).property (siteChangeStructure X π).hom hf'
         ((SheafOfModules.toSheaf _).obj ((siteChangeModules B X π).obj M)) ↔
-      HasProperSupport B (Spec (.of R)) hR (siteChangeSpace B X π).2
-        (schemeSpace (baseObject R B hR)).2 (siteChangeStructure X π).hom hf'
+      HasProperSupport B (Spec (.of R)) hR (siteChangeSpace B X π).property
+        (schemeSpace (baseObject R B hR)).property (siteChangeStructure X π).hom hf'
         ((SheafOfModules.toSheaf _).obj ((relocalizeModulesEquivalence B hR hS h
-          (siteChangeSpace B X π).1 (siteChangeSpace B X π).2).inverse.obj
+          (siteChangeSpace B X π).obj (siteChangeSpace B X π).property).inverse.obj
             ((modulePullback B S hS e.hom).obj M))) :=
     ⟨hasProperSupport_of_iso _ _ hf' ((siteChangeModulesIso X π).app M),
       hasProperSupport_of_iso _ _ hf' ((siteChangeModulesIso X π).app M).symm⟩
   rw [h1, hasProperSupport_relocalizeModulesEquivalence_inverse_iff B hR hS h
-    (siteChangeSpace B X π).2 (schemeSpace (baseObject R B hR)).2 (siteChangeStructure X π).hom
+    (siteChangeSpace B X π).property (schemeSpace (baseObject R B hR)).property
+        (siteChangeStructure X π).hom
     hf',
-    ← hasProperSupport_comp_isIso_iff B S hS _ _ (schemeSpace (Over.mk h)).2 _
+    ← hasProperSupport_comp_isIso_iff B S hS _ _ (schemeSpace (Over.mk h)).property _
       siteChangeTargetIso _ (by rw [relocalize_siteChangeStructure_comp]; exact hg₁),
     hasProperSupport_congr_hom B S hS _ _ (relocalize_siteChangeStructure_comp X π) _ hg₁]
   exact hasProperSupport_modulePullback_iso_iff e π hπ hg₁ M hqc hft
 
 /-- **`M` is flat over `Spec R` along `π` as soon as `Ψ M` is flat over `Spec R`** (Stacks
 05VV). -/
-theorem isFlatOver_of_isFlatOver_siteChangeModules (M : Modules.{u, u} B S hS X.1 X.2)
+theorem isFlatOver_of_isFlatOver_siteChangeModules (M : Modules.{u, u} B S hS X.obj X.property)
     (hqc : M.IsQuasicoherentOnSite)
-    (hM : IsFlatOver B (Spec (.of R)) hR (siteChangeSpace B X π).2 (siteChangeStructure X π).hom
+    (hM : IsFlatOver B (Spec (.of R)) hR (siteChangeSpace B X π).property
+        (siteChangeStructure X π).hom
       ((siteChangeModules B X π).obj M)) :
-    IsFlatOver B S hS X.2 π.hom M := by
+    IsFlatOver B S hS X.property π.hom M := by
   let e := siteChangeIso B X π
   let N := (modulePullback B S hS e.hom).obj M
   have hNq : N.IsQuasicoherentOnSite :=
@@ -208,10 +210,10 @@ theorem isFlatOver_of_isFlatOver_siteChangeModules (M : Modules.{u, u} B S hS X.
   have : ((modulePullback B S hS e.inv).obj N).IsQuasicoherentOnSite :=
     isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS e.inv N hNq
   have := hqc
-  have h1 := IsFlatOver.of_iso B (Spec (.of R)) hR (siteChangeSpace B X π).2
+  have h1 := IsFlatOver.of_iso B (Spec (.of R)) hR (siteChangeSpace B X π).property
     ((siteChangeModulesIso X π).app M) hM
   have h2 := (isFlatOver_relocalizeModulesEquivalence_inverse_iff B hR hS h
-    (siteChangeSpace B X π).2 (schemeSpace (baseObject R B hR)).2
+    (siteChangeSpace B X π).property (schemeSpace (baseObject R B hR)).property
     (siteChangeStructure X π).hom N).1 h1
   let fΛ : relocalizeSpace B hR hS h (siteChangeSpace B X π) ⟶
       relocalizeSpace B hR hS h (schemeSpace (baseObject R B hR)) :=
@@ -220,13 +222,13 @@ theorem isFlatOver_of_isFlatOver_siteChangeModules (M : Modules.{u, u} B S hS X.
   let gΛ : relocalizeSpace B hR hS h (schemeSpace (baseObject R B hR)) ⟶
       schemeSpace (Over.mk h) := ObjectProperty.homMk siteChangeTargetIso
   have h3 := isFlatOver_comp_of_isFlat B S hS fΛ gΛ N h2 (isFlat_of_isIso siteChangeTargetIso
-    (schemeSpace (Over.mk h)).2)
+    (schemeSpace (Over.mk h)).property)
   have hfg : fΛ ≫ gΛ = e.hom ≫ π :=
     ObjectProperty.hom_ext _ (relocalize_siteChangeStructure_comp X π)
   rw [hfg] at h3
   have hpb : IsPullback e.inv π (e.hom ≫ π) (𝟙 _) := IsPullback.of_horiz_isIso ⟨by simp⟩
   have h4 := isFlatOver_modulePullback B S hS hpb N h3
-  exact IsFlatOver.of_iso B S hS X.2
+  exact IsFlatOver.of_iso B S hS X.property
     (((modulePushforwardCoherence B S hS).modulePullbackEquivalence e).unitIso.app M).symm h4
 
 end AlgebraicGeometry.Space

@@ -119,7 +119,7 @@ private theorem isClosed_singleton_mk {X : Scheme.{u}} (V : X.Opens) {x : X} (hx
     IsClosed ({(⟨x, hx⟩ : V.toScheme)} : Set V.toScheme) := by
   rw [show ({(⟨x, hx⟩ : V.toScheme)} : Set V.toScheme) = Subtype.val ⁻¹' ({x} : Set X) from
     Set.ext fun y => Subtype.ext_iff]
-  exact hc.preimage continuous_subtype_val
+  exact hc.preimage continuous_subtypeVal
 
 /-- A closed point of a scheme of the site is the image of a closed point of an affine open chart
 of that scheme. -/

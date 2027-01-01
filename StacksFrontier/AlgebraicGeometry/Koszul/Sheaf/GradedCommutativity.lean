@@ -141,7 +141,7 @@ theorem exteriorAlgebraMul_comm (p q : ℤ) (X : Cᵒᵖ)
   rw [exteriorAlgebraPieceVal_mul F p q X x y, exteriorAlgebraPieceVal_zsmul F (p + q) X _ _,
     exteriorAlgebraPieceVal_gradedCast F (add_comm q p) X _,
     exteriorAlgebraPieceVal_mul F q p X y x]
-  exact Koszul.mul_comm_of_mem_intPiece p q x.2 y.2
+  exact Koszul.mul_comm_of_mem_intPiece p q x.property y.property
 
 end PresheafOfModules
 

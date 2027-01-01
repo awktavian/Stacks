@@ -54,7 +54,7 @@ theorem homEquiv'_mul_ofRepresentableBy {A : C} (F : Cᵒᵖ ⥤ GrpCat.{w})
     letI := GrpObj.ofRepresentableBy A F α
     α.homEquiv' (a * b) = α.homEquiv' a * α.homEquiv' b := by
   let := GrpObj.ofRepresentableBy A F α
-  show α.homEquiv' (lift a b ≫
+  change α.homEquiv' (lift a b ≫
     α.homEquiv'.symm (α.homEquiv' (fst A A) * α.homEquiv' (snd A A))) = _
   rw [α.homEquiv'_comp, Equiv.apply_symm_apply, map_mul, ← α.homEquiv'_comp,
     ← α.homEquiv'_comp, lift_fst, lift_snd]
@@ -66,7 +66,7 @@ theorem homEquiv'_one_ofRepresentableBy {A : C} (F : Cᵒᵖ ⥤ GrpCat.{w})
     letI := GrpObj.ofRepresentableBy A F α
     α.homEquiv' (1 : Y ⟶ A) = 1 := by
   let := GrpObj.ofRepresentableBy A F α
-  show α.homEquiv' (toUnit Y ≫ α.homEquiv'.symm 1) = 1
+  change α.homEquiv' (toUnit Y ≫ α.homEquiv'.symm 1) = 1
   rw [α.homEquiv'_comp, Equiv.apply_symm_apply, map_one]
 
 /-- **A morphism between representing objects which induces a homomorphism of the represented
@@ -145,7 +145,7 @@ def fibreDegreeZeroMap {T T' : BigFppfOver B (Spec (.of k)) hk} (g : T' ⟶ T) :
     fibreDegreeZeroAddSubgroup B hX hk f σ hσ T →+ fibreDegreeZeroAddSubgroup B hX hk f σ hσ T' :=
   ((picardMapAddHom B hX hk f g).comp
     (fibreDegreeZeroAddSubgroup B hX hk f σ hσ T).subtype).codRestrict _
-      fun ξ => picardFunctor_map_mem_degreeZeroAddSubgroup B hX hk f σ hσ g ξ.2
+      fun ξ => picardFunctor_map_mem_degreeZeroAddSubgroup B hX hk f σ hσ g ξ.property
 
 /-- **The presheaf of degree-zero subgroups of the Picard functor**, read multiplicatively. -/
 def fibreDegreeZeroGrpFunctor : (BigFppfOver B (Spec (.of k)) hk)ᵒᵖ ⥤ GrpCat.{u + 1} where
@@ -153,10 +153,10 @@ def fibreDegreeZeroGrpFunctor : (BigFppfOver B (Spec (.of k)) hk)ᵒᵖ ⥤ GrpC
   map {T T'} g := GrpCat.ofHom (fibreDegreeZeroMap B hX hk f σ hσ g.unop).toMultiplicative
   map_id T := by
     ext ξ
-    exact Subtype.ext (FunctorToTypes.map_id_apply (picardFunctor B hX hk f) _)
+    exact Subtype.ext ((picardFunctor B hX hk f).map_id_apply _ _)
   map_comp {T T' T''} g g' := by
     ext ξ
-    exact Subtype.ext (FunctorToTypes.map_comp_apply (picardFunctor B hX hk f) g g' _)
+    exact Subtype.ext ((picardFunctor B hX hk f).map_comp_apply g g' _)
 
 /-- The inclusion of the presheaf of degree-zero subgroups into the Picard functor read as a
 presheaf of groups. -/
@@ -167,7 +167,7 @@ def degreeZeroGrpFunctorι :
   naturality {T T'} g := by
     ext ξ
     exact (ConcreteCategory.congr_hom
-      ((picardFunctorIsoPicardAddFunctor B hX hk f).hom.naturality g) ξ.toAdd.1)
+      ((picardFunctorIsoPicardAddFunctor B hX hk f).hom.naturality g) ξ.toAdd.val)
 
 /-! ### `Pic⁰_{X/k}` represents the degree-zero subgroups -/
 
@@ -211,7 +211,7 @@ def degreeZeroRepresentableBy :
     { toFun := fun ψ => Multiplicative.ofAdd
         ⟨picardHomEquiv B hX hk f (ψ ≫ picardSchemeDegreeComponentι B hX hk f σ hσ 0),
           curveFibreDegree_picardHomEquiv_comp_ι B hX hk f σ hσ ψ⟩
-      invFun := fun ξ => degreeZeroLift B hX hk f σ hσ ξ.toAdd.1 ξ.toAdd.2
+      invFun := fun ξ => degreeZeroLift B hX hk f σ hσ ξ.toAdd.val ξ.toAdd.property
       left_inv := fun ψ => by
         rw [← cancel_mono (picardSchemeDegreeComponentι B hX hk f σ hσ 0)]
         refine (degreeZeroLift_ι B hX hk f σ hσ _ _).trans ?_
@@ -219,9 +219,10 @@ def degreeZeroRepresentableBy :
       right_inv := fun ξ => by
         apply Multiplicative.toAdd.injective
         apply Subtype.ext
-        change picardHomEquiv B hX hk f (degreeZeroLift B hX hk f σ hσ ξ.toAdd.1 ξ.toAdd.2 ≫ _) = _
+        change picardHomEquiv B hX hk f
+          (degreeZeroLift B hX hk f σ hσ ξ.toAdd.val ξ.toAdd.property ≫ _) = _
         exact (congrArg (picardHomEquiv B hX hk f)
-          (degreeZeroLift_ι B hX hk f σ hσ _ ξ.toAdd.2)).trans (Equiv.apply_symm_apply _ _) }
+          (degreeZeroLift_ι B hX hk f σ hσ _ ξ.toAdd.property)).trans (Equiv.apply_symm_apply _ _) }
   homEquiv_comp {T T'} g ψ := by
     apply Multiplicative.toAdd.injective
     apply Subtype.ext

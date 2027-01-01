@@ -30,9 +30,6 @@ symmetric-monoidal constraints of the sheaf tensor product and the multiplicatio
 
 @[expose] public noncomputable section
 
-attribute [local implicit_reducible] CategoryTheory.sheafCompose TopCat.Sheaf
-  AlgebraicGeometry.SheafedSpace.sheaf TopCat.Presheaf.IsSheaf
-
 namespace AlgebraicGeometry.ProjectiveSpectrum.Proj
 
 open CategoryTheory TopologicalSpace AlgebraicGeometry

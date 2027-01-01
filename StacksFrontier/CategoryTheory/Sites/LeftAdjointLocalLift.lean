@@ -63,7 +63,7 @@ theorem sieveOfSection_range_mem {P : Cᵒᵖ ⥤ Type w} {F : Sheaf J (Type w)}
   obtain ⟨t, ht⟩ := hi
   have hmem : F.obj.map i.op s ∈ (G₀.sheafify J).obj (op U') := by
     rw [← ht]
-    exact t.2
+    exact t.property
   refine J.superset_covering (fun U'' k hk ↦ ?_) hmem
   change F.obj.map (k ≫ i).op s ∈ G₀.obj (op U'')
   rw [op_comp, Functor.map_comp_apply]
@@ -146,8 +146,8 @@ theorem exists_covering_lift_of_adjunction (adj : F ⊣ G) {W : D} {R : Sieve W}
       ∃ (W' : D) (j : W' ⟶ W), R j ∧ ∃ s' : (F.obj (K.yoneda.obj W')).obj.obj (op U'),
         (F.map (K.yoneda.map j)).hom.app (op U') s' = (F.obj (K.yoneda.obj W)).obj.map i.op s := by
   obtain ⟨T, hT, hTs⟩ := exists_locally_lift_of_adjunction adj
-    (Z := K.yoneda.obj W) (ι := {p : Σ W' : D, W' ⟶ W // R p.2}) (fun p ↦ p.1.1)
-    (fun p ↦ (p.1.2 : (K.yoneda.obj W).obj.obj (op p.1.1))) (fun W₀ z ↦ by
+    (Z := K.yoneda.obj W) (ι := {p : Σ W' : D, W' ⟶ W // R p.2}) (fun p ↦ p.val.1)
+    (fun p ↦ (p.val.2 : (K.yoneda.obj W).obj.obj (op p.val.1))) (fun W₀ z ↦ by
       refine ⟨R.pullback z, K.pullback_stable z hR, fun W' i hi ↦ ⟨⟨⟨W', i ≫ z⟩, hi⟩, 𝟙 _, ?_⟩⟩
       exact Category.id_comp (i ≫ z)) s
   refine ⟨T, hT, fun U' i hi ↦ ?_⟩

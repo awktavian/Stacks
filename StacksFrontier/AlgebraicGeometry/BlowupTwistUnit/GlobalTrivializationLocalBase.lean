@@ -80,7 +80,7 @@ theorem nonempty_relativeDifferentialForms_iso_unit_of_isLocalRing_sections
     simpa only [Nat.choose_self] using
       Scheme.Modules.isFiniteLocallyFreeOfRank_exteriorPower
         (Scheme.Hom.relativeDifferentials q) r r
-  have hinv : Stacks.SheafOfModules.IsInvertible S.presheaf S.ringCatSheaf.2
+  have hinv : Stacks.SheafOfModules.IsInvertible S.presheaf S.ringCatSheaf.property
       (Scheme.Modules.exteriorPower (Scheme.Hom.relativeDifferentials q) (r : ℤ)) :=
     (Stacks.InvertibleRankOneScheme.stacksIsInvertible_iff_isFiniteLocallyFreeOfRank_one S
       (Scheme.Modules.exteriorPower (Scheme.Hom.relativeDifferentials q) (r : ℤ))).mpr hrank

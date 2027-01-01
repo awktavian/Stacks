@@ -58,8 +58,8 @@ annihilated by `q` — as an input, so that it applies to any morphism and any a
 `...SmallSite.crisModuleCohomologyMap` of a crystal in quasi-coherent modules under the source's
 hypotheses, and discharges the annihilation by [Stacks, Tag 07Q9],
 `...SmallSite.annihilation07Q9_of_isIteratedAlphaPCover` — whose content is [Stacks, Proposition
-60.21.3, Tag 07LG], `...SmallSite.crystalPairDeRhamComplex_computesCohomology` of
-`SmallSite/CrystalDeRhamComputesCohomology.lean`.
+60.21.3, Tag 07LG], `...SmallSite.crystalPairDeRhamDerivedPlusIso` of
+`SmallSite/CrystalDeRhamDerived07LG.lean`.
 
 The cokernel half additionally takes the monomorphism of `ℋ^0` of the comparison map, in either of
 the two forms `SmallSite/Bound07QAHypotheses.lean` and `SmallSite/CrisUnitMono.lean` reduce it to.
@@ -109,6 +109,16 @@ nothing: the identification of the two maps costs nothing, and the remaining inp
 * [Stacks Project, Lemma 60.22.1, Tag 07N1](https://stacks.math.columbia.edu/tag/07N1)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyBigAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyOpensAddCommGrpCat
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated AlgebraicGeometry
@@ -125,7 +135,8 @@ section Source
 
 variable (T : GlobalCrystallineSituation.{u})
   [HasDerivedCategory.{w} (Sheaf (smallTopology T) AddCommGrpCat.{u + 1})]
-  [HasDerivedCategory.{w'} (Sheaf (opensTopology T) AddCommGrpCat.{u + 1})]
+  [haveI := instHasSheafifyOpensAddCommGrpCat T;
+    HasDerivedCategory.{w'} (Sheaf (opensTopology T) AddCommGrpCat.{u + 1})]
   [HasDerivedCategory.{w'} AddCommGrpCat.{u + 1}]
 
 /-- **`H^i(Cris(X/S), ℱ) ≅ H^i(X_Zar, Ru_{X/S, *}ℱ)`.**  Unconditional: the graded crystalline
@@ -178,8 +189,10 @@ variable (S S' : GlobalCrystallineSituation.{u}) (fS : S.S ⟶ S'.S) (fX : S.X �
   (hf : S.toClosedFiber ≫ DividedPowerScheme.closedFiberMap fS = fX ≫ S'.toClosedFiber)
   [HasDerivedCategory.{w} (Sheaf (smallTopology S) AddCommGrpCat.{u + 1})]
   [HasDerivedCategory.{w} (Sheaf (smallTopology S') AddCommGrpCat.{u + 1})]
-  [HasDerivedCategory.{w'} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})]
-  [HasDerivedCategory.{w'} (Sheaf (opensTopology S') AddCommGrpCat.{u + 1})]
+  [haveI := instHasSheafifyOpensAddCommGrpCat S;
+    HasDerivedCategory.{w'} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})]
+  [haveI := instHasSheafifyOpensAddCommGrpCat S';
+    HasDerivedCategory.{w'} (Sheaf (opensTopology S') AddCommGrpCat.{u + 1})]
   [HasDerivedCategory.{w'} AddCommGrpCat.{u + 1}]
 
 include hf
@@ -218,6 +231,7 @@ def crisCohomologyZariskiHypercohomologyPushforwardAddEquiv
             ((derivedZariskiDirectImage S).obj (crisPullback S S' fS fX hf F)))) :=
   (crisCohomologyIsoZariskiHypercohomologyPushforward S S' fS fX hf F i).addCommGroupIsoToAddEquiv
 
+omit [HasDerivedCategory.{w} (Sheaf (smallTopology S') AddCommGrpCat.{u + 1})] in
 /-- The additive equivalence `crisCohomologyZariskiHypercohomologyPushforwardAddEquiv` acts as
 the forward map of `crisCohomologyIsoZariskiHypercohomologyPushforward`. -/
 @[simp]
@@ -330,7 +344,7 @@ theorem exists_crisCohomologyMap_eq_pow_smul_07QA (q i : ℕ)
     (F : Sheaf (smallTopology S') AddCommGrpCat.{u + 1})
     (hann : Annihilation07Q9 S' q
       (derivedZariskiComparison S S' fS fX hf (crisZariskiSquare S S' fS fX hf) F))
-    (hmono : Mono ((DerivedCategory.homologyFunctor
+    (hmono : haveI := instHasSheafifyOpensAddCommGrpCat S'; Mono ((DerivedCategory.homologyFunctor
       (Sheaf (opensTopology S') AddCommGrpCat.{u + 1}) 0).map (DerivedCategory.Plus.ι.map
         (derivedZariskiComparison S S' fS fX hf (crisZariskiSquare S S' fS fX hf) F))))
     (y : (cohomologyFunctor S i).obj (crisPullback S S' fS fX hf F)) :

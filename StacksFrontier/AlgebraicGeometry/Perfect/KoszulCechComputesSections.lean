@@ -102,7 +102,7 @@ public abbrev unionSpaceCover (f : Fin r → A) : ULift.{u} (Fin r) → Opens (u
 public theorem iSup_unionSpaceCover (f : Fin r → A) :
     (⊤ : Opens (unionSpace f)) = iSup (unionSpaceCover f) := by
   refine le_antisymm (fun x _ ↦ ?_) le_top
-  obtain ⟨i, hi⟩ := Opens.mem_iSup.mp x.2
+  obtain ⟨i, hi⟩ := Opens.mem_iSup.mp x.property
   exact Opens.mem_iSup.mpr ⟨⟨i⟩, hi⟩
 
 /-- The intersections occurring in the Čech complex of `𝒰` are the preimages of the

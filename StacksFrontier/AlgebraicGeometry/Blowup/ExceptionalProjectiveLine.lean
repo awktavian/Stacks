@@ -294,7 +294,8 @@ theorem isIso_projMap_grGradedHomTensor :
 `(R/I) ⊗[R] ⨁ₙ Iⁿ`. -/
 theorem grToTensor_classOfPow (n : ℕ) (a : ↥(I ^ n)) :
     grToTensor I (AssociatedGraded.classOfPow I n a) =
-      1 ⊗ₜ[R] reesMonomialPow I n ⟨a.1, by simpa only [AssociatedGraded.ring_power_eq] using a.2⟩ :=
+      1 ⊗ₜ[R] reesMonomialPow I n
+          ⟨a.val, by simpa only [AssociatedGraded.ring_power_eq] using a.property⟩ :=
   grToTensor_of I n _
 
 variable {c : ℕ}
@@ -377,7 +378,7 @@ theorem includeRight_comp_reesPresentation (x : Fin c → R) (hx : ∀ i, x i �
     fun n a ha y z hy hz => by
       rw [hz, grToTensor_classOfPow]
       exact congrArg _ (Subtype.ext (by simp [hy]))
-  refine GradedRingHom.coe_ringHom_injective
+  refine GradedRingHom.toRingHom_injective
     (MvPolynomial.ringHom_ext (fun a => ?_) (fun i => ?_))
   · refine key 0 a (by simp) _ _ (by simp [reesPresentation]) ?_
     exact (congrArg (AssociatedGraded.polyGradedHom I x hx) (MvPolynomial.map_C _ _)).trans

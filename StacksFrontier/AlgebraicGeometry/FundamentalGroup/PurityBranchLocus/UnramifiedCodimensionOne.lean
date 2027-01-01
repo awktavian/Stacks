@@ -120,13 +120,13 @@ private lemma exists_specializes_ringKrullDim_stalk_eq_one_mem_support
     ∃ x' : X, x' ⤳ x ∧ ringKrullDim (X.presheaf.stalk x') = 1 ∧ x' ∈ I.support := by
   classical
   obtain ⟨U, hxU, hprincipal⟩ := hI x
-  let R := Γ(X, U.1)
+  let R := Γ(X, U.val)
   let A := X.presheaf.stalk x
-  let s : PrimeSpectrum R := U.2.primeIdealOf ⟨x, hxU⟩
+  let s : PrimeSpectrum R := U.property.primeIdealOf ⟨x, hxU⟩
   let a : R := hprincipal.generator
-  let _ : Algebra R A := (X.presheaf.germ U.1 x hxU).hom.toAlgebra
-  have _ : IsLocalization.AtPrime A s.asIdeal := U.2.isLocalization_stalk ⟨x, hxU⟩
-  have hsx : U.2.fromSpec s = x := U.2.fromSpec_primeIdealOf ⟨x, hxU⟩
+  let _ : Algebra R A := (X.presheaf.germ U.val x hxU).hom.toAlgebra
+  have _ : IsLocalization.AtPrime A s.asIdeal := U.property.isLocalization_stalk ⟨x, hxU⟩
+  have hsx : U.property.fromSpec s = x := U.property.fromSpec_primeIdealOf ⟨x, hxU⟩
   have hxa : x ∉ X.basicOpen a := by
     have hz := (I.mem_support_iff_of_mem hxU).mp hxI
     rw [Scheme.mem_zeroLocus_iff] at hz
@@ -134,10 +134,10 @@ private lemma exists_specializes_ringKrullDim_stalk_eq_one_mem_support
   have haMax : algebraMap R A a ∈ IsLocalRing.maximalIdeal A := by
     refine (IsLocalization.AtPrime.to_map_mem_maximal_iff A s.asIdeal a).2 ?_
     by_contra hsa
-    have hpre : s ∈ U.2.fromSpec ⁻¹ᵁ X.basicOpen a := by
-      rw [U.2.fromSpec_preimage_basicOpen]
+    have hpre : s ∈ U.property.fromSpec ⁻¹ᵁ X.basicOpen a := by
+      rw [U.property.fromSpec_preimage_basicOpen]
       exact (PrimeSpectrum.mem_basicOpen a s).mpr hsa
-    exact hxa (hsx ▸ (hpre : U.2.fromSpec s ∈ X.basicOpen a))
+    exact hxa (hsx ▸ (hpre : U.property.fromSpec s ∈ X.basicOpen a))
   obtain ⟨p, hp, hap, hpheight⟩ :=
     IsLocalRing.exists_isPrime_height_eq_one_of_mem_maximalIdeal A
       (one_le_ringKrullDim_stalk_of_notMem_genericPoints X x hx) (algebraMap R A a) haMax
@@ -150,21 +150,22 @@ private lemma exists_specializes_ringKrullDim_stalk_eq_one_mem_support
   have htheight : (Ideal.under R p).height = 1 := by
     rwa [IsLocalization.height_under s.asIdeal.primeCompl p]
   let z : Spec R := ⟨Ideal.under R p, inferInstance⟩
-  have hspec : U.2.fromSpec z ⤳ x :=
-    hsx ▸ U.2.fromSpec.base.hom.map_specializes ((PrimeSpectrum.le_iff_specializes z s).mp htle)
-  refine ⟨U.2.fromSpec z, hspec, ?_, ?_⟩
-  · have _ : IsOpenImmersion U.2.fromSpec := U.2.isOpenImmersion_fromSpec
-    rw [ringKrullDim_stalk_eq_coheight, coheight_eq_of_isOpenImmersion U.2.fromSpec,
+  have hspec : U.property.fromSpec z ⤳ x :=
+    hsx ▸ U.property.fromSpec.base.hom.map_specializes ((PrimeSpectrum.le_iff_specializes z
+        s).mp htle)
+  refine ⟨U.property.fromSpec z, hspec, ?_, ?_⟩
+  · have _ : IsOpenImmersion U.property.fromSpec := U.property.isOpenImmersion_fromSpec
+    rw [ringKrullDim_stalk_eq_coheight, coheight_eq_of_isOpenImmersion U.property.fromSpec,
       ← idealHeight_eq_coheight (CommRingCat.of R) z]
     exact_mod_cast htheight
-  · refine (I.mem_support_iff_of_mem (U := U) (hspec.mem_open U.1.2 hxU)).mpr ?_
+  · refine (I.mem_support_iff_of_mem (U := U) (hspec.mem_open U.val.is_open' hxU)).mpr ?_
     rw [Scheme.mem_zeroLocus_iff]
     intro r hr
     have hrt : r ∈ Ideal.under R p := by
       rw [← hprincipal.span_singleton_generator] at hr
       exact Ideal.span_le.mpr (Set.singleton_subset_iff.mpr hat) hr
-    have hnot : z ∉ U.2.fromSpec ⁻¹ᵁ X.basicOpen r := by
-      rw [U.2.fromSpec_preimage_basicOpen]
+    have hnot : z ∉ U.property.fromSpec ⁻¹ᵁ X.basicOpen r := by
+      rw [U.property.fromSpec_preimage_basicOpen]
       exact fun hz => (PrimeSpectrum.mem_basicOpen r z).mp hz hrt
     exact hnot
 
@@ -332,18 +333,18 @@ public theorem etaleAt_of_flat_of_unramifiedAt_codimensionOne
     EtaleAt f x := by
   classical
   obtain ⟨U, V, hxV, hVU, hft⟩ := hqf.1
-  have _ : IsAffine V.1.toScheme := V.2
-  have _ : IsAffine U.1.toScheme := U.2
-  have _ : LocallyOfFiniteType (f.resLE U.1 V.1 hVU) :=
+  have _ : IsAffine V.val.toScheme := V.property
+  have _ : IsAffine U.val.toScheme := U.property
+  have _ : LocallyOfFiniteType (f.resLE U.val V.val hVU) :=
     (HasRingHomProperty.iff_of_isAffine (P := @LocallyOfFiniteType)).2
       ((RingHom.finiteType_respectsIso.arrow_mk_iso_iff
-        (arrowResLEAppIso f U.1 V.1 hVU)).mpr hft)
-  set f₀ := f.resLE U.1 V.1 hVU
-  set x₀ : V.1.toScheme := ⟨x, hxV⟩
+        (arrowResLEAppIso f U.val V.val hVU)).mpr hft)
+  set f₀ := f.resLE U.val V.val hVU
+  set x₀ : V.val.toScheme := ⟨x, hxV⟩
   -- Replace the assertion by the corresponding one for the restriction to the affine opens.
-  refine etaleAt_of_etaleAt_comp V.1.ι f x₀ ?_
+  refine etaleAt_of_etaleAt_comp V.val.ι f x₀ ?_
   rw [← Scheme.Hom.resLE_comp_ι f hVU]
-  refine etaleAt_comp_of_etaleAt f₀ U.1.ι x₀ ?_
+  refine etaleAt_comp_of_etaleAt f₀ U.val.ι x₀ ?_
   -- Flatness is global, so only unramifiedness at the point is at stake.
   refine (etaleAt_iff_isFlatAt_and_gUnramifiedAt f₀ x₀).mpr
     ⟨(Flat.iff_flat_stalkMap f₀).mp inferInstance x₀, gUnramifiedAt_of_unramifiedAt f₀ x₀ ?_⟩
@@ -361,10 +362,10 @@ public theorem etaleAt_of_flat_of_unramifiedAt_codimensionOne
   refine unramifiedAt_of_isFiniteNeighborhoodAt f₀ x₀ N.neighborhood.toBase
     N.neighborhood.point N.openSubscheme hfin v hv hvuniq (hvspec v hv).1
     ((one_le_ringKrullDim_stalk_of_notMem_genericPoints X x hgen).trans_eq
-      (ringKrullDim_stalk_eq_of_etale V.1.ι x₀).symm)
-    fun z' hz' hd => unramifiedAt_resLE_of_unramifiedAt f U.1 V.1 hVU z'
-      (hunr (V.1.ι z') (V.1.ι.base.hom.map_specializes hz')
-        ((ringKrullDim_stalk_eq_of_etale V.1.ι z').symm.trans hd))
+      (ringKrullDim_stalk_eq_of_etale V.val.ι x₀).symm)
+    fun z' hz' hd => unramifiedAt_resLE_of_unramifiedAt f U.val V.val hVU z'
+      (hunr (V.val.ι z') (V.val.ι.base.hom.map_specializes hz')
+        ((ringKrullDim_stalk_eq_of_etale V.val.ι z').symm.trans hd))
 
 end AlgebraicGeometry
 

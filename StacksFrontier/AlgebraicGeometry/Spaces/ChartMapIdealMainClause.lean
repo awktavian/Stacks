@@ -40,13 +40,13 @@ namespace ModuleMapFlatTargetSituation
 section ChartSpace
 
 variable (D : ModuleMapFlatTargetSituation B S hS) (T : BigFppfOver B S hS)
-    (V : SmallEtale B S hS (D.toModuleMapSituation B S hS).X.1)
+    (V : SmallEtale B S hS (D.toModuleMapSituation B S hS).X.obj)
 
 /-- The ring of functions of the base change of the chart `V` by the test object. -/
 private abbrev baseTestChartRing : Type u :=
   chartRing B S hS
-    ((D.toModuleMapSituation B S hS).baseChangeSpace (D.baseTest B S hS T)).1
-    ((D.toModuleMapSituation B S hS).baseChangeSpace (D.baseTest B S hS T)).2
+    ((D.toModuleMapSituation B S hS).baseChangeSpace (D.baseTest B S hS T)).obj
+    ((D.toModuleMapSituation B S hS).baseChangeSpace (D.baseTest B S hS T)).property
     (D.baseTestChartDiagram B S hS T V).U
 
 /-- The ring of functions of the chart `V`, in the chart-space spelling: the ring of the
@@ -54,9 +54,9 @@ identity chart of the algebraic space represented by `V`. -/
 private abbrev baseTestChartSpaceRing : Type u :=
   chartRing B S hS
     (chartSpace B S hS (D.toModuleMapSituation B S hS).X
-      (D.baseTestChartDiagram B S hS T V).V).1
+      (D.baseTestChartDiagram B S hS T V).V).obj
     (chartSpace B S hS (D.toModuleMapSituation B S hS).X
-      (D.baseTestChartDiagram B S hS T V).V).2
+      (D.baseTestChartDiagram B S hS T V).V).property
     (chartSpaceIdChartDiagram B S hS
       ((D.toModuleMapSituation B S hS).baseChangeProjection (D.baseTest B S hS T))
       (D.baseTestChartDiagram B S hS T V)).V
@@ -76,8 +76,8 @@ private abbrev baseTestChartSpaceBaseAlgebra :
 chart-space spelling: restriction of scalars along the pullback of functions by the structure
 morphism of the chart to the base. -/
 private abbrev baseTestChartSpaceBaseModule
-    (M : Modules.{u, u} B S hS (D.toModuleMapSituation B S hS).X.1
-      (D.toModuleMapSituation B S hS).X.2) :
+    (M : Modules.{u, u} B S hS (D.toModuleMapSituation B S hS).X.obj
+      (D.toModuleMapSituation B S hS).X.property) :
     Module Γ(S, ⊤) (chartSpaceIdSections B S hS
       ((D.toModuleMapSituation B S hS).baseChangeProjection (D.baseTest B S hS T)) M
       (D.baseTestChartDiagram B S hS T V)) :=
@@ -197,7 +197,7 @@ end ChartSpace
 section Chart
 
 variable (D : ModuleMapFlatTargetSituation B S hS) (T : BigFppfOver B S hS)
-    (V : SmallEtale B S hS D.X.1)
+    (V : SmallEtale B S hS D.X.obj)
 
 /-- Let `u : ℱ ⟶ 𝒢` be a map of quasi-coherent modules on an algebraic space `X` over an affine
 base `S`, with `𝒢` flat over `S`, and let `T` be an affine test object over `S` at which the base

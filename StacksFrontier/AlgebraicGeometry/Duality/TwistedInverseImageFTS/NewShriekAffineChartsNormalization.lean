@@ -190,7 +190,7 @@ open UpperShriekDuality TwistedInverseImageDuality in
 /-- **The chart normalizations restrict**, read at the standard model: the normalization on
 `W ⊆ V` is the restriction of the one on `V`. -/
 theorem affineNormalizationAt_chart_restrict (U : Y.affineOpens) {V W : X.affineOpens}
-    (hWV : W.1 ≤ V.1) (hVU : V.1 ≤ f ⁻¹ᵁ U.1) (hWU : W.1 ≤ f ⁻¹ᵁ U.1) :
+    (hWV : W.val ≤ V.val) (hVU : V.val ≤ f ⁻¹ᵁ U.val) (hWU : W.val ≤ f ⁻¹ᵁ U.val) :
     haveI := hq.source_noetherian
     ∀ F : OpenFiniteFactorization (affineHom (hp := hp) (hq := hq) hpe V),
     affineNormalizationAt c 𝒦X 𝒦Y hpe hωS W (affineChartNormalization c 𝒦X 𝒦Y hpe U W hWU)
@@ -202,11 +202,11 @@ theorem affineNormalizationAt_chart_restrict (U : Y.affineOpens) {V W : X.affine
             (affineRestrictHom_comp hpe hWV)).compactification
           (F.compactification.precompOpen
             (affineRestrictHom (hp := hp) (hq := hq) hpe hWV).left)).app
-            ⟨dualizingQCoh (isDualizing_stdComplex c (Category.id_comp q) hωS 𝒦Y),
+            ⟨dualizingQCoh (isDualizing_stdComplex c hωS 𝒦Y),
               isBoundedBelow_dualizingQCoh (hp := hp) c 𝒦Y hωS⟩) ≪≫
       (upperShriekDualizingRestrictIso (affineRestrictHom (hp := hp) (hq := hq) hpe hWV)
         (affineHom (hp := hp) (hq := hq) hpe V) F.compactification
-        (isDualizing_stdComplex c (Category.id_comp q) hωS 𝒦Y)).symm ≪≫
+        (isDualizing_stdComplex c hωS 𝒦Y)).symm ≪≫
       (pull (affineRestrictHom (hp := hp) (hq := hq) hpe hWV).left).mapIso
         (affineNormalizationAt c 𝒦X 𝒦Y hpe hωS V
           (affineChartNormalization c 𝒦X 𝒦Y hpe U V hVU) F) ≪≫
@@ -214,32 +214,33 @@ theorem affineNormalizationAt_chart_restrict (U : Y.affineOpens) {V W : X.affine
   have := hq.source_noetherian
   intro F
   set D : quasiCoherentDerivedCategoryPlusOfModel (ftsOf (𝟙 Y) (isSeparatedFiniteType_id Y)).left :=
-    ⟨dualizingQCoh (isDualizing_stdComplex c (Category.id_comp q) hωS 𝒦Y),
+    ⟨dualizingQCoh (isDualizing_stdComplex c hωS 𝒦Y),
       isBoundedBelow_dualizingQCoh (hp := hp) c 𝒦Y hωS⟩
   set φ : D ⟶ 𝒦Y.complex := ObjectProperty.homMk
-    (dualizingQCohIso c 𝒦Y (isDualizing_stdComplex c (Category.id_comp q) hωS 𝒦Y)).hom
-  have hW := hp.isShriekable_ι_comp_of_isAffineOpen hq hpe W.2
-  have hV := hp.isShriekable_ι_comp_of_isAffineOpen hq hpe V.2
-  have e₁ : X.homOfLE hWV ≫ V.1.ι = W.1.ι := X.homOfLE_ι hWV
-  have e₂ : X.homOfLE hWV ≫ V.1.ι ≫ f = W.1.ι ≫ f := X.homOfLE_ι_assoc hWV f
+    (dualizingQCohIso c 𝒦Y (isDualizing_stdComplex c hωS 𝒦Y)).hom
+  have hW := hp.isShriekable_ι_comp_of_isAffineOpen hq hpe W.property
+  have hV := hp.isShriekable_ι_comp_of_isAffineOpen hq hpe V.property
+  have e₁ : X.homOfLE hWV ≫ V.val.ι = W.val.ι := X.homOfLE_ι hWV
+  have e₂ : X.homOfLE hWV ≫ V.val.ι ≫ f = W.val.ι ≫ f := X.homOfLE_ι_assoc hWV f
   have hh : IsShriekable (X.homOfLE hWV) := hp.isShriekable_homOfLE hWV
   have F1 := congrArg (fun i => (i.hom.app D).hom.hom)
     (upperShriekPlusIso_symm (affineHom (hp := hp) (hq := hq) hpe W) (c _ hW)
       (F.precompOpen (affineRestrictHom (hp := hp) (hq := hq) hpe hWV)
         (affineRestrictHom_comp hpe hWV)).compactification)
   have F2 := congrArg (fun i => i.inv.hom.hom) (restrictLocalIso_chartIso hpe 𝒦X 𝒦Y hWV
-    (hp.isShriekable_of_isAffineOpen V.2) (hp.isShriekable_of_isAffineOpen W.2)
-    (hq.isShriekable_of_isAffineOpen U.2) hVU hWU).symm
+    (hp.isShriekable_of_isAffineOpen V.property) (hp.isShriekable_of_isAffineOpen W.property)
+    (hq.isShriekable_of_isAffineOpen U.property) hVU hWU).symm
   have F3 := congrArg (fun φ => φ.hom.hom) ((UpperShriek.factorIsoOf c e₂ hh hV hW).hom.naturality
     φ)
-  have F4 := congrArg (fun φ => φ.hom.hom) ((UpperShriek.factorIsoOf c e₁ hh (hp.isShriekable_ι V.1)
-    (hp.isShriekable_ι W.1)).inv_hom_id_app 𝒦X.complex)
+  have F4 := congrArg (fun φ => φ.hom.hom)
+    ((UpperShriek.factorIsoOf c e₁ hh (hp.isShriekable_ι V.val)
+      (hp.isShriekable_ι W.val)).inv_hom_id_app 𝒦X.complex)
   have F5 := congrArg (fun φ => φ.hom)
-    (UpperShriek.shriekOfIsoPullbackOfIsOpenImmersion_factorIso c e₁ hh (hp.isShriekable_ι V.1)
-      (hp.isShriekable_ι W.1) 𝒦X.complex)
+    (UpperShriek.shriekOfIsoPullbackOfIsOpenImmersion_factorIso c e₁ hh (hp.isShriekable_ι V.val)
+      (hp.isShriekable_ι W.val) 𝒦X.complex)
   have F6a := congrArg (fun φ => φ.hom)
     ((UpperShriek.shriekOfIsoPullbackOfIsOpenImmersion c (X.homOfLE hWV) hh).hom.naturality
-      ((UpperShriek.shriekOf c (V.1.ι ≫ f) hV).map
+      ((UpperShriek.shriekOf c (V.val.ι ≫ f) hV).map
         φ))
   have F6b := congrArg (fun φ => φ.hom)
     ((UpperShriek.shriekOfIsoPullbackOfIsOpenImmersion c (X.homOfLE hWV) hh).hom.naturality
@@ -260,33 +261,33 @@ theorem affineNormalizationAt_chart_restrict (U : Y.affineOpens) {V W : X.affine
         (F.precompOpen (affineRestrictHom (hp := hp) (hq := hq) hpe hWV)
         (affineRestrictHom_comp hpe hWV)).compactification (c _ hW)).hom.app
         D).hom.hom)
-    (((UpperShriek.shriekOf c (W.1.ι ≫ f) hW).map φ).hom.hom)
+    (((UpperShriek.shriekOf c (W.val.ι ≫ f) hW).map φ).hom.hom)
     ((affineChartNormalization c 𝒦X 𝒦Y hpe U W hWU).inv.hom.hom)
     (((UpperShriek.factorIsoOf c e₂ hh hV hW).hom.app 𝒦Y.complex).hom.hom)
     (((UpperShriek.shriekOf c (X.homOfLE hWV) hh).map
         (affineChartNormalization c 𝒦X 𝒦Y hpe U V hVU).inv).hom.hom)
-    (((UpperShriek.factorIsoOf c e₁ hh (hp.isShriekable_ι V.1) (hp.isShriekable_ι W.1)).inv.app
+    (((UpperShriek.factorIsoOf c e₁ hh (hp.isShriekable_ι V.val) (hp.isShriekable_ι W.val)).inv.app
         𝒦X.complex).hom.hom)
-    (((UpperShriek.shriekOfIsoPullbackOfIsOpenImmersion c W.1.ι (hp.isShriekable_ι W.1)).hom.app
+    (((UpperShriek.shriekOfIsoPullbackOfIsOpenImmersion c W.val.ι (hp.isShriekable_ι W.val)).hom.app
         𝒦X.complex).hom)
-    (((UpperShriek.factorIsoOf c e₁ hh (hp.isShriekable_ι V.1) (hp.isShriekable_ι W.1)).hom.app
+    (((UpperShriek.factorIsoOf c e₁ hh (hp.isShriekable_ι V.val) (hp.isShriekable_ι W.val)).hom.app
         𝒦X.complex).hom.hom)
     (((UpperShriek.shriekOfIsoPullbackOfIsOpenImmersion c (X.homOfLE hWV) hh).hom.app
-        ((UpperShriek.shriekOf c V.1.ι (hp.isShriekable_ι V.1)).obj 𝒦X.complex)).hom)
-    (((UpperShriek.shriekOfIsoPullbackOfIsOpenImmersion c V.1.ι (hp.isShriekable_ι V.1)).hom.app
+        ((UpperShriek.shriekOf c V.val.ι (hp.isShriekable_ι V.val)).obj 𝒦X.complex)).hom)
+    (((UpperShriek.shriekOfIsoPullbackOfIsOpenImmersion c V.val.ι (hp.isShriekable_ι V.val)).hom.app
         𝒦X.complex).hom)
-    (((quasiCoherentDerivedPullbackCompIso (X.homOfLE hWV) V.1.ι).hom.app 𝒦X.complex.obj).hom ≫
+    (((quasiCoherentDerivedPullbackCompIso (X.homOfLE hWV) V.val.ι).hom.app 𝒦X.complex.obj).hom ≫
         ((quasiCoherentDerivedPullbackCongr e₁).hom.app 𝒦X.complex.obj).hom)
     (((UpperShriek.factorIsoOf c e₂ hh hV hW).hom.app
         D).hom.hom)
     (((UpperShriek.shriekOf c (X.homOfLE hWV) hh).map
-        ((UpperShriek.shriekOf c (V.1.ι ≫ f) hV).map φ)).hom.hom)
+        ((UpperShriek.shriekOf c (V.val.ι ≫ f) hV).map φ)).hom.hom)
     (((UpperShriek.shriekOfIsoPullbackOfIsOpenImmersion c (X.homOfLE hWV) hh).hom.app
-        ((UpperShriek.shriekOf c (V.1.ι ≫ f) hV).obj
+        ((UpperShriek.shriekOf c (V.val.ι ≫ f) hV).obj
           D)).hom)
     (((UpperShriek.shriekOfIsoPullbackOfIsOpenImmersion c (X.homOfLE hWV) hh).hom.app
-        ((UpperShriek.shriekOf c (V.1.ι ≫ f) hV).obj 𝒦Y.complex)).hom)
-    (((UpperShriek.shriekOf c (V.1.ι ≫ f) hV).map φ).hom.hom)
+        ((UpperShriek.shriekOf c (V.val.ι ≫ f) hV).obj 𝒦Y.complex)).hom)
+    (((UpperShriek.shriekOf c (V.val.ι ≫ f) hV).map φ).hom.hom)
     ((affineChartNormalization c 𝒦X 𝒦Y hpe U V hVU).inv.hom.hom)
     (((upperShriekPlusCongr (affineRestrictHom_comp hpe hWV).symm
         (F.precompOpen (affineRestrictHom (hp := hp) (hq := hq) hpe hWV)
@@ -299,7 +300,7 @@ theorem affineNormalizationAt_chart_restrict (U : Y.affineOpens) {V W : X.affine
         D.obj).hom
     ((Stacks.Duality.derivedPullbackCompIso (affineRestrictHom (hp := hp) (hq := hq) hpe hWV).left
         F.compactification.immersion).inv.app ((rightAdjointStd F.compactification.toBase).obj
-        (dualizingObject (isDualizing_stdComplex c (Category.id_comp q) hωS 𝒦Y))))
+        (dualizingObject (isDualizing_stdComplex c hωS 𝒦Y))))
     (((DominatingCompactification.upperShriekPlusIso (affineHom (hp := hp) (hq := hq) hpe V)
         (c _ hV) F.compactification).inv.app
         D).hom.hom)
@@ -307,24 +308,24 @@ theorem affineNormalizationAt_chart_restrict (U : Y.affineOpens) {V W : X.affine
         F.compactification (c _ hV)).hom.app
         D).hom.hom)
     F1 F2 F3 F4 F5 F6a F6b F7 (Category.comp_id _) F8
-  refine chart_restrict_std_chase' (comparison W.1).inverse
-    (pull (affineRestrictHom (hp := hp) (hq := hq) hpe hWV).left) (comparison V.1).inverse
+  refine chart_restrict_std_chase' (comparison W.val).inverse
+    (pull (affineRestrictHom (hp := hp) (hq := hq) hpe hWV).left) (comparison V.val).inverse
     (Stacks.Duality.derivedPullback (affineRestrictHom (hp := hp) (hq := hq) hpe hWV).left)
     (pullModelConj (affineRestrictHom (hp := hp) (hq := hq) hpe hWV).left)
     ((ObjectProperty.ι _ ⋙ ObjectProperty.ι _ :
-      quasiCoherentDerivedCategoryPlusOfModel (ftsOf (W.1.ι ≫ f) hW.separatedFiniteType).left ⥤
-        DerivedCategory (ftsOf (W.1.ι ≫ f) hW.separatedFiniteType).left.Modules).mapIso
+      quasiCoherentDerivedCategoryPlusOfModel (ftsOf (W.val.ι ≫ f) hW.separatedFiniteType).left ⥤
+        DerivedCategory (ftsOf (W.val.ι ≫ f) hW.separatedFiniteType).left.Modules).mapIso
       ((DominatingCompactification.upperShriekPlusIso (affineHom (hp := hp) (hq := hq) hpe W)
         (c _ hW) (F.precompOpen (affineRestrictHom (hp := hp) (hq := hq) hpe hWV)
           (affineRestrictHom_comp hpe hWV)).compactification).app
         D))
     ((ObjectProperty.ι _).mapIso ((upperShriek (ftsHomSelf hW) (c _ hW)).mapIso
-        (dualizingQCohIso c 𝒦Y (isDualizing_stdComplex c (Category.id_comp q) hωS 𝒦Y))) ≪≫
+        (dualizingQCohIso c 𝒦Y (isDualizing_stdComplex c hωS 𝒦Y))) ≪≫
       (ObjectProperty.ι _).mapIso ((ObjectProperty.ι _).mapIso
         (affineChartNormalization c 𝒦X 𝒦Y hpe U W hWU).symm))
     ((ObjectProperty.ι _ ⋙ ObjectProperty.ι _ :
-      quasiCoherentDerivedCategoryPlusOfModel (ftsOf (W.1.ι ≫ f) hW.separatedFiniteType).left ⥤
-        DerivedCategory (ftsOf (W.1.ι ≫ f) hW.separatedFiniteType).left.Modules).mapIso
+      quasiCoherentDerivedCategoryPlusOfModel (ftsOf (W.val.ι ≫ f) hW.separatedFiniteType).left ⥤
+        DerivedCategory (ftsOf (W.val.ι ≫ f) hW.separatedFiniteType).left.Modules).mapIso
         ((upperShriekPlusCongr (affineRestrictHom_comp hpe hWV).symm
           (F.precompOpen (affineRestrictHom (hp := hp) (hq := hq) hpe hWV)
             (affineRestrictHom_comp hpe hWV)).compactification
@@ -332,57 +333,57 @@ theorem affineNormalizationAt_chart_restrict (U : Y.affineOpens) {V W : X.affine
             (affineRestrictHom (hp := hp) (hq := hq) hpe hWV).left)).app
             D))
     ((ObjectProperty.ι _ ⋙ ObjectProperty.ι _ :
-      quasiCoherentDerivedCategoryPlusOfModel (ftsOf (V.1.ι ≫ f) hV.separatedFiniteType).left ⥤
-        DerivedCategory (ftsOf (V.1.ι ≫ f) hV.separatedFiniteType).left.Modules).mapIso
+      quasiCoherentDerivedCategoryPlusOfModel (ftsOf (V.val.ι ≫ f) hV.separatedFiniteType).left ⥤
+        DerivedCategory (ftsOf (V.val.ι ≫ f) hV.separatedFiniteType).left.Modules).mapIso
       ((DominatingCompactification.upperShriekPlusIso (affineHom (hp := hp) (hq := hq) hpe V)
         (c _ hV) F.compactification).app
         D))
     ((ObjectProperty.ι _).mapIso ((upperShriek (ftsHomSelf hV) (c _ hV)).mapIso
-        (dualizingQCohIso c 𝒦Y (isDualizing_stdComplex c (Category.id_comp q) hωS 𝒦Y))) ≪≫
+        (dualizingQCohIso c 𝒦Y (isDualizing_stdComplex c hωS 𝒦Y))) ≪≫
       (ObjectProperty.ι _).mapIso ((ObjectProperty.ι _).mapIso
         (affineChartNormalization c 𝒦X 𝒦Y hpe U V hVU).symm))
     ((ObjectProperty.ι (DerivedCategoryB.derivedCategoryB
-        (SheafOfModules.isQuasicoherent (V.1 : Scheme.{u}).ringCatSheaf))).mapIso
-      ((UpperShriek.shriekOfIsoPullbackOfIsOpenImmersion c V.1.ι
-        (hp.isShriekable_ι V.1)).app 𝒦X.complex))
+        (SheafOfModules.isQuasicoherent (V.val : Scheme.{u}).ringCatSheaf))).mapIso
+      ((UpperShriek.shriekOfIsoPullbackOfIsOpenImmersion c V.val.ι
+        (hp.isShriekable_ι V.val)).app 𝒦X.complex))
     ((ObjectProperty.ι (DerivedCategoryB.derivedCategoryB
-        (SheafOfModules.isQuasicoherent (W.1 : Scheme.{u}).ringCatSheaf))).mapIso
-      ((UpperShriek.shriekOfIsoPullbackOfIsOpenImmersion c W.1.ι
-        (hp.isShriekable_ι W.1)).app 𝒦X.complex))
+        (SheafOfModules.isQuasicoherent (W.val : Scheme.{u}).ringCatSheaf))).mapIso
+      ((UpperShriek.shriekOfIsoPullbackOfIsOpenImmersion c W.val.ι
+        (hp.isShriekable_ι W.val)).app 𝒦X.complex))
     ((pullModelConj F.compactification.immersion).app
       ((rightAdjointStd F.compactification.toBase).obj
-        (dualizingObject (isDualizing_stdComplex c (Category.id_comp q) hωS 𝒦Y))))
+        (dualizingObject (isDualizing_stdComplex c hωS 𝒦Y))))
     ((pullCompIso (affineRestrictHom (hp := hp) (hq := hq) hpe hWV).left
       F.compactification.immersion
       ((affineRestrictHom (hp := hp) (hq := hq) hpe hWV).left ≫ F.compactification.immersion)
       rfl).app
       ((rightAdjointStd F.compactification.toBase).obj
-        (dualizingObject (isDualizing_stdComplex c (Category.id_comp q) hωS 𝒦Y))))
+        (dualizingObject (isDualizing_stdComplex c hωS 𝒦Y))))
     ((pullModelConj ((affineRestrictHom (hp := hp) (hq := hq) hpe hWV).left ≫
         F.compactification.immersion)).app
       ((rightAdjointStd F.compactification.toBase).obj
-        (dualizingObject (isDualizing_stdComplex c (Category.id_comp q) hωS 𝒦Y))))
-    ((pullModelConj V.1.ι).app _)
-    ((pullCompIso (X.homOfLE hWV) V.1.ι W.1.ι (X.homOfLE_ι hWV)).app (stdComplex c 𝒦X))
-    ((pullModelConj W.1.ι).app _)
+        (dualizingObject (isDualizing_stdComplex c hωS 𝒦Y))))
+    ((pullModelConj V.val.ι).app _)
+    ((pullCompIso (X.homOfLE hWV) V.val.ι W.val.ι (X.homOfLE_ι hWV)).app (stdComplex c 𝒦X))
+    ((pullModelConj W.val.ι).app _)
     ((Stacks.Duality.derivedPullbackCompIso (affineRestrictHom (hp := hp) (hq := hq) hpe hWV).left
         F.compactification.immersion).hom.app
       ((rightAdjointStd F.compactification.toBase).obj
-        (dualizingObject (isDualizing_stdComplex c (Category.id_comp q) hωS 𝒦Y))) ≫ eqToHom rfl)
+        (dualizingObject (isDualizing_stdComplex c hωS 𝒦Y))) ≫ eqToHom rfl)
     ((Stacks.Duality.derivedPullbackCompIso (affineRestrictHom (hp := hp) (hq := hq) hpe hWV).left
         F.compactification.immersion).inv.app
       ((rightAdjointStd F.compactification.toBase).obj
-        (dualizingObject (isDualizing_stdComplex c (Category.id_comp q) hωS 𝒦Y))))
-    ((Stacks.Duality.derivedPullbackCompIso (X.homOfLE hWV) V.1.ι).hom.app 𝒦X.complex.obj.obj ≫
+        (dualizingObject (isDualizing_stdComplex c hωS 𝒦Y))))
+    ((Stacks.Duality.derivedPullbackCompIso (X.homOfLE hWV) V.val.ι).hom.app 𝒦X.complex.obj.obj ≫
       eqToHom (congrArg (fun t => (Stacks.Duality.derivedPullback t).obj 𝒦X.complex.obj.obj)
         (X.homOfLE_ι hWV)))
     ((Iso.inv_hom_id_app_assoc _ _ _).trans (eqToHom_refl _ _))
     (pullModelConj_hom_app_comp_pullCompIso (affineRestrictHom (hp := hp) (hq := hq) hpe hWV).left
       F.compactification.immersion _ rfl _)
     (pullModelConj_hom_app_comp_pullCompIso (affineRestrictHom (hp := hp) (hq := hq) hpe hWV).left
-      V.1.ι W.1.ι (X.homOfLE_ι hWV) _)
-    ?_ _ _ _ _ _ _ (stdComplexRestrictIso c 𝒦X W.1)
-    (stdComplexRestrictIso c 𝒦X V.1) rfl rfl rfl rfl rfl rfl rfl rfl
+      V.val.ι W.val.ι (X.homOfLE_ι hWV) _)
+    ?_ _ _ _ _ _ _ (stdComplexRestrictIso c 𝒦X W.val)
+    (stdComplexRestrictIso c 𝒦X V.val) rfl rfl rfl rfl rfl rfl rfl rfl
   exact eq_of_heq (HEq.trans (by heq_congr) (HEq.trans (heq_of_eq LSfact) (by heq_congr)))
 
 end NormalizedOnOpens

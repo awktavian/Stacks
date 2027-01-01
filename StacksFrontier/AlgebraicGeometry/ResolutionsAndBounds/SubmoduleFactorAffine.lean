@@ -93,8 +93,8 @@ whose values over the affine opens of `X` lie in a subsheaf `Q` of its target fa
 `Q`. -/
 noncomputable def factorThruOfForallAffineOpens {P M : X.Modules} (Q : M.Submodule)
     (f : P ⟶ M)
-    (hf : ∀ (V : X.affineOpens) (x : Γ(P, V.1)),
-      f.app V.1 x ∈ Q.toSubmodule.obj (op V.1)) :
+    (hf : ∀ (V : X.affineOpens) (x : Γ(P, V.val)),
+      f.app V.val x ∈ Q.toSubmodule.obj (op V.val)) :
     P ⟶ subMod Q :=
   Q.factorThru f (by
     intro W x
@@ -106,17 +106,17 @@ noncomputable def factorThruOfForallAffineOpens {P M : X.Modules} (Q : M.Submodu
 the original morphism. -/
 @[reassoc (attr := simp)]
 theorem factorThruOfForallAffineOpens_ι {P M : X.Modules} (Q : M.Submodule) (f : P ⟶ M)
-    (hf : ∀ (V : X.affineOpens) (x : Γ(P, V.1)),
-      f.app V.1 x ∈ Q.toSubmodule.obj (op V.1)) :
+    (hf : ∀ (V : X.affineOpens) (x : Γ(P, V.val)),
+      f.app V.val x ∈ Q.toSubmodule.obj (op V.val)) :
     factorThruOfForallAffineOpens Q f hf ≫ Q.ι = f :=
   Q.factorThru_ι f _
 
 /-- The factorization through `Q` does not change the value of a section. -/
 theorem val_factorThruOfForallAffineOpens_app {P M : X.Modules} (Q : M.Submodule) (f : P ⟶ M)
-    (hf : ∀ (V : X.affineOpens) (x : Γ(P, V.1)),
-      f.app V.1 x ∈ Q.toSubmodule.obj (op V.1))
+    (hf : ∀ (V : X.affineOpens) (x : Γ(P, V.val)),
+      f.app V.val x ∈ Q.toSubmodule.obj (op V.val))
     (W : X.Opens) (x : Γ(P, W)) :
-    (((factorThruOfForallAffineOpens Q f hf).app W x).1 : Γ(M, W)) = f.app W x := rfl
+    (((factorThruOfForallAffineOpens Q f hf).app W x).val : Γ(M, W)) = f.app W x := rfl
 
 end AlgebraicGeometry
 

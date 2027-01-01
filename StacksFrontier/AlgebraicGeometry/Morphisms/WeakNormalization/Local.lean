@@ -90,9 +90,9 @@ private theorem localizationAway_preserves_seminormality
   let uf : Sˣ := (IsLocalization.Away.algebraMap_isUnit f).unit
   let z : S := algebraMap R S a * ↑(uf⁻¹ ^ (n + k))
   have hzden : z * algebraMap R S (f ^ (n + k)) = algebraMap R S a := by
-    show (algebraMap R S a * ↑(uf⁻¹ ^ (n + k))) * _ = _
+    change (algebraMap R S a * ↑(uf⁻¹ ^ (n + k))) * _ = _
     rw [map_pow]
-    show (algebraMap R S a * ↑(uf⁻¹ ^ (n + k))) * ↑(uf ^ (n + k)) = _
+    change (algebraMap R S a * ↑(uf⁻¹ ^ (n + k))) * ↑(uf ^ (n + k)) = _
     rw [mul_assoc]
     norm_cast
     simp
@@ -134,21 +134,21 @@ theorem isSeminormalRing_propertyIsLocal :
     intro R _ ι _ f hspan hlocal x y hxy
     let s : Set R := Set.range f
     classical
-    have hlocal_s (r : s) : IsSeminormalRing (Localization.Away r.1) := by
+    have hlocal_s (r : s) : IsSeminormalRing (Localization.Away r.val) := by
       rcases r with ⟨_, i, rfl⟩
       exact hlocal i
-    have : ∀ r : s, IsReduced (Localization.Away r.1) := fun r =>
+    have : ∀ r : s, IsReduced (Localization.Away r.val) := fun r =>
       seminormalRing_isReduced (hlocal_s r)
     have : IsReduced R := isReduced_of_injective
-      (algebraMap R (∀ r : s, Localization.Away r.1))
+      (algebraMap R (∀ r : s, Localization.Away r.val))
       (Localization.algebraMap_injective_of_span_eq_top s (by simpa [s] using hspan))
     have hex (r : s) := (hlocal_s r).existsUnique_of_cube_eq_square
-      (by simpa using congrArg (algebraMap R (Localization.Away r.1)) hxy)
+      (by simpa using congrArg (algebraMap R (Localization.Away r.val)) hxy)
     choose a ha _ using hex
     have hcompat (r t : s) :
         IsLocalization.Away.awayToAwayRight (P := Localization.Away (r * t : R))
-            r.1 t (a r) =
-          IsLocalization.Away.awayToAwayLeft t.1 r (a t) := by
+            r.val t (a r) =
+          IsLocalization.Away.awayToAwayLeft t.val r (a t) := by
       let T := Localization.Away (r * t : R)
       have : IsReduced T :=
         isReduced_localizationPreserves (Submonoid.powers (r * t : R)) T inferInstance
@@ -209,7 +209,7 @@ private theorem localizationAway_preserves_absoluteWeakNormality
     let B : R := b * q * sa
     have hab : (A * (w : R)) ^ 3 = (B * (w : R) ^ 2) ^ 2 := by
       dsimp [A, B, w] at ⊢
-      show (a * (q : R) * (sb : R) * ((q : R) * (sa : R) * (sb : R))) ^ 3 =
+      change (a * (q : R) * (sb : R) * ((q : R) * (sa : R) * (sb : R))) ^ 3 =
         (b * (q : R) * (sa : R) * ((q : R) * (sa : R) * (sb : R)) ^ 2) ^ 2
       linear_combination (q : R) ^ 5 * (sb : R) ^ 4 * (sa : R) ^ 3 * hq
     obtain ⟨c, hc, hc_unique⟩ := hR.1 _ _ hab
@@ -222,7 +222,7 @@ private theorem localizationAway_preserves_absoluteWeakNormality
         rw [← hc.1]
         dsimp [A, w]
         apply congr_arg (algebraMap R S)
-        show ((q : R) * (sa : R) * (sb : R)) ^ 2 * a =
+        change ((q : R) * (sa : R) * (sb : R)) ^ 2 * a =
           (sa : R) * ((a * (q : R) * (sb : R)) * ((q : R) * (sa : R) * (sb : R)))
         ring
       · rw [← IsLocalization.mk'_pow, IsLocalization.mk'_eq_iff_eq]
@@ -230,7 +230,7 @@ private theorem localizationAway_preserves_absoluteWeakNormality
         rw [← hc.2]
         dsimp [B, w]
         apply congr_arg (algebraMap R S)
-        show ((q : R) * (sa : R) * (sb : R)) ^ 3 * b =
+        change ((q : R) * (sa : R) * (sb : R)) ^ 3 * b =
           (sb : R) * ((b * (q : R) * (sa : R)) * ((q : R) * (sa : R) * (sb : R)) ^ 2)
         ring
     refine ⟨z, hz, ?_⟩
@@ -247,12 +247,12 @@ private theorem localizationAway_preserves_absoluteWeakNormality
       let q : Submonoid.powers f := q₂ * q₃
       have hCD₂ : (C * (q : R)) ^ 2 = (D * (q : R)) ^ 2 := by
         dsimp [C, D, q]
-        show (c * (sc : R) * ((q₂ : R) * (q₃ : R))) ^ 2 =
+        change (c * (sc : R) * ((q₂ : R) * (q₃ : R))) ^ 2 =
           (c' * (w : R) * ((q₂ : R) * (q₃ : R))) ^ 2
         linear_combination (q₂ : R) * (q₃ : R) ^ 2 * hq₂
       have hCD₃ : (C * (q : R)) ^ 3 = (D * (q : R)) ^ 3 := by
         dsimp [C, D, q]
-        show (c * (sc : R) * ((q₂ : R) * (q₃ : R))) ^ 3 =
+        change (c * (sc : R) * ((q₂ : R) * (q₃ : R))) ^ 3 =
           (c' * (w : R) * ((q₂ : R) * (q₃ : R))) ^ 3
         linear_combination (q₂ : R) ^ 3 * (q₃ : R) ^ 2 * hq₃
       have hpow : ((C * (q : R)) ^ 2) ^ 3 = ((C * (q : R)) ^ 3) ^ 2 := by ring
@@ -298,7 +298,7 @@ private theorem localizationAway_preserves_absoluteWeakNormality
         rw [← hc.1]
         dsimp [A, w]
         apply congr_arg (algebraMap R S)
-        show ((q₀ : R) * (sa : R) * (sb : R)) ^ p * a =
+        change ((q₀ : R) * (sa : R) * (sb : R)) ^ p * a =
           (sa : R) * ((a * (q₀ : R) * (sb : R)) *
             ((q₀ : R) * (sa : R) * (sb : R)) ^ (p - 1))
         simp only [mul_pow]
@@ -374,25 +374,25 @@ private theorem of_localization_span_absoluteWeakNormality
     let s : Set R := Set.range f
     classical
     have hlocal_s (r : s) :
-        IsAbsolutelyWeaklyNormalRing (Localization.Away r.1) := by
+        IsAbsolutelyWeaklyNormalRing (Localization.Away r.val) := by
       rcases r with ⟨_, i, rfl⟩
       exact h i
     have hex (r : s) := (hlocal_s r).2 p hp _ _
-      (by simpa using congrArg (algebraMap R (Localization.Away r.1)) hxy)
+      (by simpa using congrArg (algebraMap R (Localization.Away r.val)) hxy)
     choose a ha hunique using hex
     have hcompat (r t : s) :
         IsLocalization.Away.awayToAwayRight (P := Localization.Away (r * t : R))
-            r.1 t (a r) =
-          IsLocalization.Away.awayToAwayLeft t.1 r (a t) := by
+            r.val t (a r) =
+          IsLocalization.Away.awayToAwayLeft t.val r (a t) := by
       let P := Localization.Away (r * t : R)
-      let Rr := Localization.Away r.1
-      let Rt := Localization.Away t.1
-      let T := Localization.Away (algebraMap R Rr t.1)
-      have : IsLocalization.Away (r.1 * t.1) T :=
-        IsLocalization.Away.mul' Rr T r.1 t.1
-      let e : P ≃ₐ[R] T := IsLocalization.algEquiv (Submonoid.powers (r.1 * t.1)) P T
+      let Rr := Localization.Away r.val
+      let Rt := Localization.Away t.val
+      let T := Localization.Away (algebraMap R Rr t.val)
+      have : IsLocalization.Away (r.val * t.val) T :=
+        IsLocalization.Away.mul' Rr T r.val t.val
+      let e : P ≃ₐ[R] T := IsLocalization.algEquiv (Submonoid.powers (r.val * t.val)) P T
       have hT : IsAbsolutelyWeaklyNormalRing T :=
-        localizationAway_preserves_absoluteWeakNormality (algebraMap R Rr t.1) (hlocal_s r)
+        localizationAway_preserves_absoluteWeakNormality (algebraMap R Rr t.val) (hlocal_s r)
       have hxyT : (p : T) ^ p * algebraMap R T x = (algebraMap R T y) ^ p := by
         simpa only [map_natCast, map_pow, map_mul] using congrArg (algebraMap R T) hxy
       have hmap {S' : Type u} [CommRing S'] [Algebra R S'] (g : S' →+* T)
@@ -402,25 +402,25 @@ private theorem of_localization_span_absoluteWeakNormality
         rw [← hg, ← hg, hb.1, hb.2]
         simp
       have hroot := (hT.2 p hp _ _ hxyT).unique
-        (hmap _ (IsLocalization.Away.awayToAwayRight_eq (S := Rr) (P := T) r.1 t) _ (ha r))
-        (hmap _ (IsLocalization.Away.awayToAwayLeft_eq (S := Rt) (P := T) t.1 r) _ (ha t))
+        (hmap _ (IsLocalization.Away.awayToAwayRight_eq (S := Rr) (P := T) r.val t) _ (ha r))
+        (hmap _ (IsLocalization.Away.awayToAwayLeft_eq (S := Rt) (P := T) t.val r) _ (ha t))
       have hrightMap :
           (e.toRingEquiv.toRingHom).comp
-              (IsLocalization.Away.awayToAwayRight (S := Rr) (P := P) r.1 t) =
-            (IsLocalization.Away.awayToAwayRight (S := Rr) (P := T) r.1 t) := by
-        apply IsLocalization.ringHom_ext (Submonoid.powers r.1)
+              (IsLocalization.Away.awayToAwayRight (S := Rr) (P := P) r.val t) =
+            (IsLocalization.Away.awayToAwayRight (S := Rr) (P := T) r.val t) := by
+        apply IsLocalization.ringHom_ext (Submonoid.powers r.val)
         ext q
         simp [e, IsLocalization.Away.awayToAwayRight_eq]
       have hleftMap :
           (e.toRingEquiv.toRingHom).comp
-              (IsLocalization.Away.awayToAwayLeft (S := Rt) (P := P) t.1 r) =
-            (IsLocalization.Away.awayToAwayLeft (S := Rt) (P := T) t.1 r) := by
-        apply IsLocalization.ringHom_ext (Submonoid.powers t.1)
+              (IsLocalization.Away.awayToAwayLeft (S := Rt) (P := P) t.val r) =
+            (IsLocalization.Away.awayToAwayLeft (S := Rt) (P := T) t.val r) := by
+        apply IsLocalization.ringHom_ext (Submonoid.powers t.val)
         ext q
         simp [e, IsLocalization.Away.awayToAwayLeft_eq]
       apply e.injective
-      exact (congrArg (fun g : Localization.Away r.1 →+* T => g (a r)) hrightMap).trans
-        (hroot.trans (congrArg (fun g : Localization.Away t.1 →+* T => g (a t)) hleftMap).symm)
+      exact (congrArg (fun g : Localization.Away r.val →+* T => g (a r)) hrightMap).trans
+        (hroot.trans (congrArg (fun g : Localization.Away t.val →+* T => g (a t)) hleftMap).symm)
     obtain ⟨z, hz, _hzuniq⟩ :=
       Localization.existsUnique_algebraMap_eq_of_span_eq_top s (by simpa [s] using hf) a hcompat
     have hzx : x = z ^ p := by
@@ -435,8 +435,8 @@ private theorem of_localization_span_absoluteWeakNormality
     intro z' hz'
     apply Localization.algebraMap_injective_of_span_eq_top s (by simpa [s] using hf)
     funext r
-    have hmap {u v : R} (h : u = v) := congrArg (algebraMap R (Localization.Away r.1)) h
-    exact (hunique r (algebraMap R (Localization.Away r.1) z')
+    have hmap {u v : R} (h : u = v) := congrArg (algebraMap R (Localization.Away r.val)) h
+    exact (hunique r (algebraMap R (Localization.Away r.val) z')
       ⟨by simpa only [map_pow] using hmap hz'.1,
         by simpa only [map_mul, map_natCast] using hmap hz'.2⟩).trans (hz r).symm
 

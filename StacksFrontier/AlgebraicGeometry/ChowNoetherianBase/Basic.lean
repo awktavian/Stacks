@@ -217,7 +217,7 @@ theorem exists_relativeProjectiveProductProjection {X S : Scheme.{u}} (f : X ⟶
     (l : List (ProjectiveFactor f)) (b : ProjectiveFactor f) (hb : b ∈ l) :
     ∃ r : relativeProjectiveProduct l ⟶ projectiveSpaceOver b.n S,
       r ≫ (projectiveSpaceOver b.n S ↘ S) = relativeProjectiveProductBase l ∧
-      (relativeProjectiveProductMap f l).1 ≫ r = b.map := by
+      (relativeProjectiveProductMap f l).val ≫ r = b.map := by
   induction l with
   | nil => simp at hb
   | cons a rest ih =>
@@ -314,7 +314,7 @@ theorem nonempty_chowDiagram {X S : Scheme.{u}} (f : X ⟶ S) [IsNoetherian S] [
       intro h
       have := hmem (Classical.choice inferInstance)
       simp [h] at this
-    have hamap : IsImmersion (relativeProjectiveProductMap (U.ι ≫ f) l).1 :=
+    have hamap : IsImmersion (relativeProjectiveProductMap (U.ι ≫ f) l).val :=
       isImmersion_relativeProjectiveProductMap _ l hl
     obtain ⟨N, e, he, heq⟩ := relativeProjectiveProduct_isProjective l hl
     have : IsClosedImmersion e := he
@@ -327,16 +327,16 @@ theorem nonempty_chowDiagram {X S : Scheme.{u}} (f : X ⟶ S) [IsNoetherian S] [
     choose r hrbase hramap using hr
     have hlocal (V : I) := ChowNoetherianBase.exists_chart_of_image f
       (relativeProjectiveProductBase (f := U.ι ≫ f) l) U V.val
-      (hSubset V.val V.property) (relativeProjectiveProductMap (U.ι ≫ f) l).1
+      (hSubset V.val V.property) (relativeProjectiveProductMap (U.ι ≫ f) l).val
       (n V) (j V) (hcomm V) (r V) (hrbase V) (hramap V)
     choose W k p s hk hp hsk hsp hkbase using hlocal
     have : ∀ V, IsOpenImmersion (k V) := hk
     have : ∀ V, IsProper (p V) := hp
     obtain ⟨Y, i, π, t, hi, hπ, hiq, hti, htπ, hiso⟩ :=
       exists_modification_of_dense_charts f
-        ((relativeProjectiveProductMap (U.ι ≫ f) l).1.imageι ≫
+        ((relativeProjectiveProductMap (U.ι ≫ f) l).val.imageι ≫
           relativeProjectiveProductBase (f := U.ι ≫ f) l) U
-        (relativeProjectiveProductMap (U.ι ≫ f) l).1.toImage
+        (relativeProjectiveProductMap (U.ι ≫ f) l).val.toImage
         (fun V : I => V.val) (fun x => by
           obtain ⟨V, hV, hxV⟩ := hcover x
           exact ⟨⟨V, hV⟩, hxV⟩)
@@ -344,7 +344,7 @@ theorem nonempty_chowDiagram {X S : Scheme.{u}} (f : X ⟶ S) [IsNoetherian S] [
     have : IsOpenImmersion i := hi
     have : IsProper π := hπ
     refine nonempty_chowDiagram_of_data f N π
-      (i ≫ (relativeProjectiveProductMap (U.ι ≫ f) l).1.imageι ≫ e) U hπ
+      (i ≫ (relativeProjectiveProductMap (U.ι ≫ f) l).val.imageι ≫ e) U hπ
       (surjective_of_proper_of_dense_open π U t htπ hdense) inferInstance ?_ hdense hiso
     rw [← hiq, Category.assoc, Category.assoc, heq]
   · have : IsEmpty X := ⟨fun x => by

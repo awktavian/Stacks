@@ -78,37 +78,37 @@ universe u
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {𝒳 : CatFiberedInGroupoids.{u, u, u + 1, u + 1} (BigFppfOver B S hS)}
   {V : BigFppfOver B S hS}
-  {y : BigFppfOver B V.left.1 V.left.2 ⥤ (CatFiberedInGroupoids.product 𝒳 𝒳).val.obj}
+  {y : BigFppfOver B V.left.obj V.left.property ⥤ (CatFiberedInGroupoids.product 𝒳 𝒳).val.obj}
 
 /-- **The isomorphism classes of a fibre of `𝒴`** are at most as many as the pairs of a morphism
 `t : U ⟶ V` and an arrow of the fibre `𝒳_U`. -/
 theorem mk_isoClasses_diagonalPointFibreOverBase_le (U : BigFppfOver B S hS) :
     #(_root_.Quotient (isIsomorphicSetoid ((diagonalPointFibreOverBase B S hS 𝒳 V y).Fiber U))) ≤
-      #{t : BigFppfOver B V.left.1 V.left.2 // (Over.map V.hom).obj t = U} *
+      #{t : BigFppfOver B V.left.obj V.left.property // (Over.map V.hom).obj t = U} *
         #(Σ a b : 𝒳.val.p.Fiber U, a ⟶ b) := by
   have := faithful_sliceMap V.hom
-  let T := {t : BigFppfOver B V.left.1 V.left.2 // (Over.map V.hom).obj t = U}
+  let T := {t : BigFppfOver B V.left.obj V.left.property // (Over.map V.hom).obj t = U}
   let A : T → Type (u + 1) := fun t =>
-    ULift.{u + 1} {φ : (y.obj t.1).x ⟶ (y.obj t.1).y // 𝒳.val.p.IsHomLift (𝟙 U) φ}
+    ULift.{u + 1} {φ : (y.obj t.val).x ⟶ (y.obj t.val).y // 𝒳.val.p.IsHomLift (𝟙 U) φ}
   let F : _root_.Quotient (isIsomorphicSetoid ((diagonalPointFibreOverBase B S hS 𝒳 V y).Fiber U)) →
       Σ t : T, A t := fun q =>
-    ⟨⟨q.out.1.x, q.out.1.hx.trans q.out.2⟩,
-      ⟨⟨TwoFibreProductOver.DiagonalPoint.twist q.out.1, by
-        have h := TwoFibreProductOver.DiagonalPoint.isHomLift_twist q.out.1
-        have hb : q.out.1.base = U := q.out.2
+    ⟨⟨q.out.val.x, q.out.val.hx.trans q.out.property⟩,
+      ⟨⟨TwoFibreProductOver.DiagonalPoint.twist q.out.val, by
+        have h := TwoFibreProductOver.DiagonalPoint.isHomLift_twist q.out.val
+        have hb : q.out.val.base = U := q.out.property
         rw [hb] at h
         exact h⟩⟩⟩
   have hF : Function.Injective F := by
     intro q q' h
-    have h' := congrArg (@Sigma.map T T A (fun t => (y.obj t.1).x ⟶ (y.obj t.1).y) id
-      (fun _ φ => φ.down.1)) h
+    have h' := congrArg (@Sigma.map T T A (fun t => (y.obj t.val).x ⟶ (y.obj t.val).y) id
+      (fun _ φ => φ.down.val)) h
     rw [← _root_.Quotient.out_eq q, ← _root_.Quotient.out_eq q']
     exact Functor.isoClassMk_eq_of_iso
       (TwoFibreProductOver.DiagonalPoint.nonempty_iso_of_structureTwist_eq _ _ h').some
   have hA (t : T) : #(A t) ≤ #(Σ a b : 𝒳.val.p.Fiber U, a ⟶ b) := by
     refine mk_le_of_injective (f := fun φ =>
-      have := φ.down.2
-      ⟨_, _, Functor.Fiber.homMk 𝒳.val.p U φ.down.1⟩) ?_
+      have := φ.down.property
+      ⟨_, _, Functor.Fiber.homMk 𝒳.val.p U φ.down.val⟩) ?_
     rintro ⟨φ, hφ⟩ ⟨ψ, hψ⟩ h
     have h₁ := (Sigma.mk.inj_iff.1 h).2
     have h₂ := (Sigma.mk.inj_iff.1 (eq_of_heq h₁)).2
@@ -125,12 +125,12 @@ theorem mk_isoClasses_diagonalPointFibreOverBase_le (U : BigFppfOver B S hS) :
 /-- The morphisms over `S` from an object `U` of the site to `V` are at most as many as the
 morphisms of schemes `U ⟶ V`. -/
 theorem mk_overMap_fiber_le (U : BigFppfOver B S hS) :
-    #{t : BigFppfOver B V.left.1 V.left.2 // (Over.map V.hom).obj t = U} ≤
-      Cardinal.lift.{u + 1} #(U.left.1 ⟶ V.left.1) := by
-  rw [← Cardinal.lift_id'.{u, u + 1} #{t : BigFppfOver B V.left.1 V.left.2 //
+    #{t : BigFppfOver B V.left.obj V.left.property // (Over.map V.hom).obj t = U} ≤
+      Cardinal.lift.{u + 1} #(U.left.obj ⟶ V.left.obj) := by
+  rw [← Cardinal.lift_id'.{u, u + 1} #{t : BigFppfOver B V.left.obj V.left.property //
     (Over.map V.hom).obj t = U}]
   refine Cardinal.lift_mk_le_lift_mk_of_injective
-    (f := fun t => B.inclusion.map (eqToHom (congrArg Comma.left t.2).symm ≫ t.1.hom)) ?_
+    (f := fun t => B.inclusion.map (eqToHom (congrArg Comma.left t.property).symm ≫ t.val.hom)) ?_
   rintro ⟨⟨tl, ⟨⟩, th⟩, ht⟩ ⟨⟨tl', ⟨⟩, th'⟩, ht'⟩ h
   obtain rfl : tl = U.left := congrArg Comma.left ht
   obtain rfl : tl' = U.left := congrArg Comma.left ht'
@@ -164,27 +164,27 @@ variable (hy : y ⋙ (CatFiberedInGroupoids.product 𝒳 𝒳).val.p = Over.map 
 the arrows of the fibres of `𝒳` over finite type fields are bounded by the size of an object
 `T₀` of the site, and `V` is affine, then the isomorphism classes of the fibres of `𝒴` over
 finite type fields are bounded by the size of an object of the site. -/
-theorem diagonalPointFibreOverBase_isSizeBounded [IsAffine V.left.1]
+theorem diagonalPointFibreOverBase_isSizeBounded [IsAffine V.left.obj]
     (hsize : ∃ T₀ : BigFppfOver B S hS,
       ∀ (U : BigFppfOver B S hS) (k : Type u) [Field k],
-        U.left.1 = Spec (.of k) → Deformation.Artin.IsFiniteTypeOver B S hS U →
+        U.left.obj = Spec (.of k) → Deformation.Artin.IsFiniteTypeOver B S hS U →
         Cardinal.lift.{u, u + 1} (#(Σ a b : 𝒳.val.p.Fiber U, a ⟶ b)) ≤
-          Cardinal.lift.{u + 1, u} T₀.left.1.size) :
+          Cardinal.lift.{u + 1, u} T₀.left.obj.size) :
     ∃ T : BigFppfOver B S hS,
       ∀ (U : BigFppfOver B S hS) (k : Type u) [Field k],
-        U.left.1 = Spec (.of k) → Deformation.Artin.IsFiniteTypeOver B S hS U →
+        U.left.obj = Spec (.of k) → Deformation.Artin.IsFiniteTypeOver B S hS U →
         Cardinal.lift.{u, u + 1}
             (#(_root_.Quotient (isIsomorphicSetoid
               ((diagonalPointFibreOverBase B S hS 𝒳 V y).Fiber U)))) ≤
-          Cardinal.lift.{u + 1, u} T.left.1.size := by
+          Cardinal.lift.{u + 1, u} T.left.obj.size := by
   obtain ⟨T₀, hT₀⟩ := hsize
   rcases isEmpty_or_nonempty S with hSe | hSne
   · refine ⟨T₀, fun U k _ hU _ => ?_⟩
-    have x : U.left.1 := hU ▸ IsLocalRing.closedPoint k
+    have x : U.left.obj := hU ▸ IsLocalRing.closedPoint k
     exact (hSe.false ((B.inclusion.map U.hom) x)).elim
-  let ν : Cardinal.{u} := max (2 ^ max S.size V.left.1.size) T₀.left.1.size
+  let ν : Cardinal.{u} := max (2 ^ max S.size V.left.obj.size) T₀.left.obj.size
   have hν : ν < B.cutoff := max_lt
-    (B.cutoff_isStrongPrelimit (max_lt hS V.left.2)) T₀.left.2
+    (B.cutoff_isStrongPrelimit (max_lt hS V.left.property)) T₀.left.property
   have hSν : S.size ≤ ν := le_max_of_le_left ((le_max_left _ _).trans (cantor _).le)
   obtain ⟨T, hT⟩ := BigFppfOver.exists_size_ge B S hS hSne ν hSν hν
   refine ⟨T, fun U k _ hU hft => ?_⟩
@@ -193,19 +193,21 @@ theorem diagonalPointFibreOverBase_isSizeBounded [IsAffine V.left.1]
     have : LocallyOfFiniteType (B.inclusion.map U.hom) := hft.1
     have : QuasiCompact (B.inclusion.map U.hom) := hft.2
     have h := Scheme.size_le_of_locallyOfFiniteType_of_quasiCompact (B.inclusion.map U.hom)
-    change U.left.1.size ≤ S.size at h
+    change U.left.obj.size ≤ S.size at h
     rw [hU, Scheme.size_Spec] at h
     exact (le_max_right _ _).trans h
-  have hhom : #(U.left.1 ⟶ V.left.1) ≤ ν := by
+  have hhom : #(U.left.obj ⟶ V.left.obj) ≤ ν := by
     rw [hU]
-    exact (mk_hom_spec_le V.left.1).trans
+    exact (mk_hom_spec_le V.left.obj).trans
       (le_max_of_le_left (power_le_power_left two_ne_zero (max_le_max hk le_rfl)))
   calc Cardinal.lift.{u, u + 1} (#(_root_.Quotient (isIsomorphicSetoid
           ((diagonalPointFibreOverBase B S hS 𝒳 V y).Fiber U))))
-      ≤ Cardinal.lift.{u} (#{t : BigFppfOver B V.left.1 V.left.2 // (Over.map V.hom).obj t = U} *
+      ≤ Cardinal.lift.{u} (#{t : BigFppfOver B V.left.obj V.left.property // (Over.map
+          V.hom).obj t = U} *
           #(Σ a b : 𝒳.val.p.Fiber U, a ⟶ b)) :=
         Cardinal.lift_le.2 (mk_isoClasses_diagonalPointFibreOverBase_le (y := y) U)
-    _ = Cardinal.lift.{u} #{t : BigFppfOver B V.left.1 V.left.2 // (Over.map V.hom).obj t = U} *
+    _ = Cardinal.lift.{u} #{t : BigFppfOver B V.left.obj V.left.property // (Over.map
+        V.hom).obj t = U} *
           Cardinal.lift.{u} #(Σ a b : 𝒳.val.p.Fiber U, a ⟶ b) := Cardinal.lift_mul _ _
     _ ≤ Cardinal.lift.{u + 1} ν * Cardinal.lift.{u + 1} ν := by
         refine mul_le_mul' ?_ ((hT₀ U k hU hft).trans (Cardinal.lift_le.2 (le_max_right _ _)))
@@ -214,21 +216,21 @@ theorem diagonalPointFibreOverBase_isSizeBounded [IsAffine V.left.1]
           exact Cardinal.lift_le.2 hhom)
     _ = Cardinal.lift.{u + 1} ν := by
         rw [← Cardinal.lift_mul, mul_eq_self hν0]
-    _ ≤ Cardinal.lift.{u + 1} T.left.1.size := Cardinal.lift_le.2 hT
+    _ ≤ Cardinal.lift.{u + 1} T.left.obj.size := Cardinal.lift_le.2 hT
 
 /-- **Axiom [-1] for `Y`** in the form of Section 07XZ: for `V` affine, the values of the functor
 `Y` of isomorphism classes of `𝒴` on the finite type fields over `S` are bounded by the size of
 one object of the site. -/
-theorem diagonalPointFunctorOverBase_isSizeBounded [IsAffine V.left.1]
+theorem diagonalPointFunctorOverBase_isSizeBounded [IsAffine V.left.obj]
     (hsize : ∃ T₀ : BigFppfOver B S hS,
       ∀ (U : BigFppfOver B S hS) (k : Type u) [Field k],
-        U.left.1 = Spec (.of k) → Deformation.Artin.IsFiniteTypeOver B S hS U →
+        U.left.obj = Spec (.of k) → Deformation.Artin.IsFiniteTypeOver B S hS U →
         Cardinal.lift.{u, u + 1} (#(Σ a b : 𝒳.val.p.Fiber U, a ⟶ b)) ≤
-          Cardinal.lift.{u + 1, u} T₀.left.1.size) :
+          Cardinal.lift.{u + 1, u} T₀.left.obj.size) :
     ∃ T : BigFppfOver B S hS,
       ∀ (U : BigFppfOver B S hS) (k : Type u) [Field k],
-        U.left.1 = Spec (.of k) → Deformation.Artin.IsFiniteTypeOver B S hS U →
-        #((diagonalPointFunctorOverBase hy).obj (Opposite.op U)) ≤ T.left.1.size := by
+        U.left.obj = Spec (.of k) → Deformation.Artin.IsFiniteTypeOver B S hS U →
+        #((diagonalPointFunctorOverBase hy).obj (Opposite.op U)) ≤ T.left.obj.size := by
   obtain ⟨T, hT⟩ := diagonalPointFibreOverBase_isSizeBounded (y := y) hsize
   refine ⟨T, fun U k _ hU hft => ?_⟩
   let := (diagonalPointFibreOverBase_isFiberedInGroupoids hy).isFibered

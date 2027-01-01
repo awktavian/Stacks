@@ -102,7 +102,7 @@ theorem isPerfectRelativeTo_derivedPullback [Flat f] [LocallyOfFinitePresentatio
       (Set.mem_univ (g'.base x)) isOpen_univ
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨U, hU⟩, hx⟩
   · have hU := chartHasFiniteTorDimension_of_locallyHasFiniteTorDimension f K hK.2
-      (U : X.Opens) U.2
+      (U : X.Opens) U.property
     have e₁ : (U : X.Opens) ≤ f ⁻¹ᵁ ⊤ := fun _ _ => trivial
     have e₂ : g' ⁻¹ᵁ (U : X.Opens) ≤ f' ⁻¹ᵁ ⊤ := fun _ _ => trivial
     obtain ⟨a, b, hab⟩ := (chartTorSpellingsAgree f K ⊤ U e₁).1 hU

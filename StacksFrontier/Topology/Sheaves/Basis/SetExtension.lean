@@ -170,13 +170,13 @@ private theorem OpensPresheaf.map_map (G : OpensPresheaf X) {U V W : Opens X}
 
 /-- Every open is the supremum of basis opens contained in it. -/
 lemma eq_iSup_basis_le {B : Set (Opens X)} (hB : Opens.IsBasis B) (U : Opens X) :
-    U = ⨆ (V : { W : B // (W : Opens X) ≤ U }), ((V.1 : B) : Opens X) := by
+    U = ⨆ (V : { W : B // (W : Opens X) ≤ U }), ((V.val : B) : Opens X) := by
   apply le_antisymm
   · intro x hx
     simp only [Opens.mem_iSup]
     obtain ⟨S, ⟨⟨W, hW, rfl⟩, hxS, hSU⟩⟩ := hB.mem_nhds_iff.mp (IsOpen.mem_nhds U.isOpen hx)
     exact ⟨⟨⟨W, hW⟩, hSU⟩, hxS⟩
-  · exact iSup_le (fun V => V.2)
+  · exact iSup_le (fun V => V.property)
 
 /-- The type of compatible families of sections over basis opens contained in `U`.
 An element assigns to each basis open `V ≤ U` a section in `F(V)`, compatible with
@@ -258,7 +258,7 @@ lemma extensionPresheaf_isSheaf {B : Set (Opens X)} (hB : Opens.IsBasis B)
   let CIdx (V : B) := { W : B // (W : Opens X) ≤ (V : Opens X) ∧ ∃ i, (W : Opens X) ≤ Uᵢ i }
   -- Cover V by basis opens in CIdx V
   have cover_V : ∀ (V : B) (hV : (V : Opens X) ≤ U),
-      (V : Opens X) = ⨆ (p : CIdx V), ((p.1 : B) : Opens X) := by
+      (V : Opens X) = ⨆ (p : CIdx V), ((p.val : B) : Opens X) := by
     intro V hV
     apply le_antisymm
     · intro x hx
@@ -269,19 +269,23 @@ lemma extensionPresheaf_isSheaf {B : Set (Opens X)} (hB : Opens.IsBasis B)
       obtain ⟨S, ⟨⟨W, hWB, rfl⟩, hxW, hWint⟩⟩ :=
         hB.mem_nhds_iff.mp (IsOpen.mem_nhds ((V : Opens X) ⊓ Uᵢ i).isOpen ⟨hx, hxi⟩)
       exact ⟨⟨⟨W, hWB⟩, ⟨hWint.trans inf_le_left, ⟨i, hWint.trans inf_le_right⟩⟩⟩, hxW⟩
-    · exact iSup_le (fun p => p.2.1)
+    · exact iSup_le (fun p => p.property.1)
   -- Over each basis `V ≤ U`, the `sᵢ` glue (choosing for each `W ∈ CIdx V` an `i` with
   -- `W ≤ Uᵢ i`) to a unique section `t_V`
   have hglue (V : B) (hV : (V : Opens X) ≤ U) :
       ∃! t : F.obj V, ∀ (W : B) (hWV : (W : Opens X) ≤ V) (i : ι) (hWi : (W : Opens X) ≤ Uᵢ i),
         F.map hWV t = (sᵢ i).val W hWi := by
-    obtain ⟨t, ht, huniq⟩ := hF V (fun p : CIdx V => p.1) (cover_V V hV)
-      (fun p => (sᵢ p.2.2.choose).val p.1 p.2.2.choose_spec) fun p q Z hZp hZq =>
-        ((sᵢ p.2.2.choose).property Z p.1 (hZp.trans p.2.2.choose_spec) _ hZp).trans <|
-          (hagree' _ _ Z (hZp.trans p.2.2.choose_spec) (hZq.trans q.2.2.choose_spec)).trans
-            ((sᵢ q.2.2.choose).property Z q.1 (hZq.trans q.2.2.choose_spec) _ hZq).symm
+    obtain ⟨t, ht, huniq⟩ := hF V (fun p : CIdx V => p.val) (cover_V V hV)
+      (fun p => (sᵢ p.property.2.choose).val p.val p.property.2.choose_spec) fun p q Z hZp hZq =>
+        ((sᵢ p.property.2.choose).property Z p.val (hZp.trans p.property.2.choose_spec) _
+            hZp).trans <|
+          (hagree' _ _ Z (hZp.trans p.property.2.choose_spec)
+              (hZq.trans q.property.2.choose_spec)).trans
+            ((sᵢ q.property.2.choose).property Z q.val (hZq.trans q.property.2.choose_spec) _
+                hZq).symm
     exact ⟨t, fun W hWV i hWi => (ht ⟨W, hWV, i, hWi⟩).trans (hagree' _ i W _ hWi),
-      fun t' ht' => huniq t' fun p => ht' p.1 p.2.1 p.2.2.choose p.2.2.choose_spec⟩
+      fun t' ht' => huniq t' fun p =>
+        ht' p.val p.property.1 p.property.2.choose p.property.2.choose_spec⟩
   -- The `t_V` form a compatible family, which restricts to each `sᵢ` and is unique
   let t : CompatibleFamily F U := ⟨fun V hV => (hglue V hV).choose,
     fun V W hV hW hVW => (hglue V hV).choose_spec.2 _ fun Z hZV i hZi => by
@@ -343,10 +347,10 @@ theorem sheaf_extension_exists {B : Set (Opens X)} (hB : Opens.IsBasis B)
 lemma sheaf_sections_eq_of_basis_agree {B : Set (Opens X)} (hB : Opens.IsBasis B)
     (G : OpensPresheaf X) (hG : G.IsSheaf)
     (U : Opens X) (t₁ t₂ : G.obj U)
-    (heq : ∀ (V : { W : B // (W : Opens X) ≤ U }), G.map V.2 t₁ = G.map V.2 t₂) :
+    (heq : ∀ (V : { W : B // (W : Opens X) ≤ U }), G.map V.property t₁ = G.map V.property t₂) :
     t₁ = t₂ := by
-  obtain ⟨_, _, huniq⟩ := hG U (fun V : { W : B // (W : Opens X) ≤ U } => ((V.1 : B) : Opens X))
-    (eq_iSup_basis_le hB U) (fun V => G.map V.2 t₁) (fun i j => by
+  obtain ⟨_, _, huniq⟩ := hG U (fun V : { W : B // (W : Opens X) ≤ U } => ((V.val : B) : Opens X))
+    (eq_iSup_basis_le hB U) (fun V => G.map V.property t₁) (fun i j => by
       rw [OpensPresheaf.map_map, OpensPresheaf.map_map])
   exact (huniq t₁ (fun _ => rfl)).trans (huniq t₂ (fun V => (heq V).symm)).symm
 
@@ -382,12 +386,12 @@ noncomputable def comparisonIso {B : Set (Opens X)} (hB : Opens.IsBasis B)
       F.map h (ι'.toEquiv U s) = ι'.toEquiv V (G.map h s) :=
     fun h s => ι'.naturality h s
   let gV (U : Opens X) (s : Fext.obj U) (V : { W : B // (W : Opens X) ≤ U }) :
-      G.obj ((V.1 : B) : Opens X) :=
-    (ι'.toEquiv V.1).symm (ι.toEquiv V.1 (Fext.map V.2 s))
+      G.obj ((V.val : B) : Opens X) :=
+    (ι'.toEquiv V.val).symm (ι.toEquiv V.val (Fext.map V.property s))
   have gV_compat : ∀ (U : Opens X) (s : Fext.obj U)
       (i j : { W : B // (W : Opens X) ≤ U }),
-      G.map (inf_le_left : ((i.1 : B) : Opens X) ⊓ ((j.1 : B) : Opens X) ≤ _) (gV U s i) =
-      G.map (inf_le_right : ((i.1 : B) : Opens X) ⊓ ((j.1 : B) : Opens X) ≤ _) (gV U s j) := by
+      G.map (inf_le_left : ((i.val : B) : Opens X) ⊓ ((j.val : B) : Opens X) ≤ _) (gV U s i) =
+      G.map (inf_le_right : ((i.val : B) : Opens X) ⊓ ((j.val : B) : Opens X) ≤ _) (gV U s j) := by
     intro U s ⟨Vi, hVi⟩ ⟨Vj, hVj⟩
     simp only [gV]
     apply sheaf_sections_eq_of_basis_agree hB G hG ((Vi : Opens X) ⊓ (Vj : Opens X))
@@ -405,12 +409,13 @@ noncomputable def comparisonIso {B : Set (Opens X)} (hB : Opens.IsBasis B)
     rw [← Function.comp_apply (f := Fext.map hWVi), ← Fext.map_comp hVi hWVi]
     rw [← Function.comp_apply (f := Fext.map hWVj), ← Fext.map_comp hVj hWVj]
   let fV (U : Opens X) (t : G.obj U) (V : { W : B // (W : Opens X) ≤ U }) :
-      Fext.obj ((V.1 : B) : Opens X) :=
-    (ι.toEquiv V.1).symm (ι'.toEquiv V.1 (G.map V.2 t))
+      Fext.obj ((V.val : B) : Opens X) :=
+    (ι.toEquiv V.val).symm (ι'.toEquiv V.val (G.map V.property t))
   have fV_compat : ∀ (U : Opens X) (t : G.obj U)
       (i j : { W : B // (W : Opens X) ≤ U }),
-      Fext.map (inf_le_left : ((i.1 : B) : Opens X) ⊓ ((j.1 : B) : Opens X) ≤ _) (fV U t i) =
-      Fext.map (inf_le_right : ((i.1 : B) : Opens X) ⊓ ((j.1 : B) : Opens X) ≤ _) (fV U t j) := by
+      Fext.map (inf_le_left : ((i.val : B) : Opens X) ⊓ ((j.val : B) : Opens X) ≤ _) (fV U t i) =
+      Fext.map (inf_le_right : ((i.val : B) : Opens X) ⊓ ((j.val : B) : Opens X) ≤
+          _) (fV U t j) := by
     intro U t ⟨Vi, hVi⟩ ⟨Vj, hVj⟩
     simp only [fV]
     apply sheaf_sections_eq_of_basis_agree hB Fext hFext ((Vi : Opens X) ⊓ (Vj : Opens X))
@@ -430,12 +435,12 @@ noncomputable def comparisonIso {B : Set (Opens X)} (hB : Opens.IsBasis B)
   let Φ (U : Opens X) (s : Fext.obj U) : G.obj U :=
     (hG U _ (eq_iSup_basis_le hB U) (gV U s) (gV_compat U s)).choose
   have Φ_spec : ∀ (U : Opens X) (s : Fext.obj U) (V : { W : B // (W : Opens X) ≤ U }),
-      G.map V.2 (Φ U s) = gV U s V :=
+      G.map V.property (Φ U s) = gV U s V :=
     fun U s V => (hG U _ (eq_iSup_basis_le hB U) (gV U s) (gV_compat U s)).choose_spec.1 V
   let Ψ (U : Opens X) (t : G.obj U) : Fext.obj U :=
     (hFext U _ (eq_iSup_basis_le hB U) (fV U t) (fV_compat U t)).choose
   have Ψ_spec : ∀ (U : Opens X) (t : G.obj U) (V : { W : B // (W : Opens X) ≤ U }),
-      Fext.map V.2 (Ψ U t) = fV U t V :=
+      Fext.map V.property (Ψ U t) = fV U t V :=
     fun U t V => (hFext U _ (eq_iSup_basis_le hB U) (fV U t) (fV_compat U t)).choose_spec.1 V
   exact {
     toEquiv := fun U => {
@@ -481,14 +486,14 @@ lemma comparisonIso_spec {B : Set (Opens X)} (hB : Opens.IsBasis B)
     (G : OpensPresheaf X) (hG : G.IsSheaf)
     (ι' : BasisPresheaf.Iso (G.restrictToBasis B) F)
     (U : Opens X) (s : Fext.obj U) (V : { W : B // (W : Opens X) ≤ U }) :
-    G.map V.2 ((comparisonIso hB F Fext hFext ι G hG ι').toEquiv U s) =
-      (ι'.toEquiv V.1).symm (ι.toEquiv V.1 (Fext.map V.2 s)) := by
+    G.map V.property ((comparisonIso hB F Fext hFext ι G hG ι').toEquiv U s) =
+      (ι'.toEquiv V.val).symm (ι.toEquiv V.val (Fext.map V.property s)) := by
   delta comparisonIso
   have hagree : ∀ (i j : { W : B // (W : Opens X) ≤ U }),
-      G.map (inf_le_left : ((i.1 : B) : Opens X) ⊓ ((j.1 : B) : Opens X) ≤ _)
-        ((ι'.toEquiv i.1).symm (ι.toEquiv i.1 (Fext.map i.2 s))) =
-      G.map (inf_le_right : ((i.1 : B) : Opens X) ⊓ ((j.1 : B) : Opens X) ≤ _)
-        ((ι'.toEquiv j.1).symm (ι.toEquiv j.1 (Fext.map j.2 s))) := by
+      G.map (inf_le_left : ((i.val : B) : Opens X) ⊓ ((j.val : B) : Opens X) ≤ _)
+        ((ι'.toEquiv i.val).symm (ι.toEquiv i.val (Fext.map i.property s))) =
+      G.map (inf_le_right : ((i.val : B) : Opens X) ⊓ ((j.val : B) : Opens X) ≤ _)
+        ((ι'.toEquiv j.val).symm (ι.toEquiv j.val (Fext.map j.property s))) := by
     intro ⟨Vi, hVi⟩ ⟨Vj, hVj⟩
     apply sheaf_sections_eq_of_basis_agree hB G hG ((Vi : Opens X) ⊓ (Vj : Opens X))
     intro ⟨W, hW⟩
@@ -512,9 +517,9 @@ lemma comparisonIso_spec {B : Set (Opens X)} (hB : Opens.IsBasis B)
     congr 1
     rw [OpensPresheaf.map_map, OpensPresheaf.map_map]
   exact (hG U
-    (fun V : { W : B // (W : Opens X) ≤ U } => ((V.1 : B) : Opens X))
+    (fun V : { W : B // (W : Opens X) ≤ U } => ((V.val : B) : Opens X))
     (eq_iSup_basis_le hB U)
-    (fun V => (ι'.toEquiv V.1).symm (ι.toEquiv V.1 (Fext.map V.2 s)))
+    (fun V => (ι'.toEquiv V.val).symm (ι.toEquiv V.val (Fext.map V.property s)))
     hagree).choose_spec.1 V
 
 /-- The comparison isomorphism satisfies the intertwining condition. -/

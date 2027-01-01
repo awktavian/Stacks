@@ -97,7 +97,7 @@ theorem sum_tmul_eq_zero_iff_exists_finsupp {x : I → M}
     · rw [hm, Finsupp.sum_mapRange_index (by simp)]
       simp [map_finsuppSum, Finsupp.sum_apply]
     · rw [Finsupp.mapRange_apply, ← Finsupp.linearCombination_apply]
-      exact (k i).2
+      exact (k i).property
   · rintro ⟨a, ha, ha'⟩
     have hm : (finsuppScalarRight R R M J).symm m = a.sum fun i aᵢ ↦ x i ⊗ₜ[R] aᵢ := by
       rw [LinearEquiv.symm_apply_eq]

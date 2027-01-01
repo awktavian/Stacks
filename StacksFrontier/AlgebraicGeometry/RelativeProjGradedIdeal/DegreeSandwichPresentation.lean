@@ -81,22 +81,22 @@ theorem exists_finiteType_presentation_supp_cutsOut (U : S.Opens)
   set T : Finset (FiniteTypeQuasicoherentSubobject (kernelModule A P.hom d)) :=
     {⟨G, hGqc, hGft⟩, ⟨G', hG'qc, hG'ft⟩} with hT
   set H := IsFiltered.sup T ∅ with hH
-  have hleH : ∀ x ∈ T, x.1 ≤ H.1 := fun x hx => leOfHom (IsFiltered.toSup T ∅ hx).hom
-  have hGH : G ≤ H.1 := hleH ⟨G, hGqc, hGft⟩ (by simp [hT])
-  have hG'H : G' ≤ H.1 := hleH ⟨G', hG'qc, hG'ft⟩ (by simp [hT])
-  refine ⟨d, hdpos, kernelSubobjectSubmodule A P.hom d H.1,
-    isQuasicoherent_kernelSubobjectSubmodule A P.hom d H.1 H.2.1,
-    isFiniteType_kernelSubobjectSubmodule A P.hom d H.1 H.2.2, ?_,
-    isEquationSubmodule_kernelSubobjectSubmodule A P.hom d H.1, hcut H.1 hGH⟩
+  have hleH : ∀ x ∈ T, x.obj ≤ H.obj := fun x hx => leOfHom (IsFiltered.toSup T ∅ hx).hom
+  have hGH : G ≤ H.obj := hleH ⟨G, hGqc, hGft⟩ (by simp [hT])
+  have hG'H : G' ≤ H.obj := hleH ⟨G', hG'qc, hG'ft⟩ (by simp [hT])
+  refine ⟨d, hdpos, kernelSubobjectSubmodule A P.hom d H.obj,
+    isQuasicoherent_kernelSubobjectSubmodule A P.hom d H.obj H.property.1,
+    isFiniteType_kernelSubobjectSubmodule A P.hom d H.obj H.property.2, ?_,
+    isEquationSubmodule_kernelSubobjectSubmodule A P.hom d H.obj, hcut H.obj hGH⟩
   refine supp_cokernel_disjoint (A.isQuasicoherent (d : ℤ)) _
-    (isQuasicoherent_kernelSubobjectSubmodule A P.hom d H.1 H.2.1) U fun W hW a => ?_
-  rw [kernelSubobjectSubmodule_obj A P.hom d H.1 W]
+    (isQuasicoherent_kernelSubobjectSubmodule A P.hom d H.obj H.property.1) U fun W hW a => ?_
+  rw [kernelSubobjectSubmodule_obj A P.hom d H.obj W]
   have hmemK := mem_kernelSubmodule_of_vanishesOver P hvan d hW a
   obtain ⟨y, hy⟩ : a ∈ LinearMap.range (((kernelInclusion A P.hom d).val.app (op W))).hom := by
     rw [range_kernelInclusion_app A P.hom d W]
     exact hmemK
   obtain ⟨z, hz⟩ := hG'surj W hW y
-  refine ⟨(Subobject.ofLE G' H.1 hG'H).val.app (op W) z, ?_⟩
+  refine ⟨(Subobject.ofLE G' H.obj hG'H).val.app (op W) z, ?_⟩
   rw [← hy, ← hz]
   exact congrArg (fun f => ((f ≫ kernelInclusion A P.hom d).val.app (op W)).hom z)
     (Subobject.ofLE_arrow hG'H)

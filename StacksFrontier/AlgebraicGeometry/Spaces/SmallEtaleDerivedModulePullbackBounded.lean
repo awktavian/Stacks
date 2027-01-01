@@ -22,6 +22,8 @@ which `Lf^*` is computed by degreewise pullback; so `Lf^*` preserves the bound.
 * [Stacks Project, Tag 06YF](https://stacks.math.columbia.edu/tag/06YF)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.pullbackModules_smallEtale_additive
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits

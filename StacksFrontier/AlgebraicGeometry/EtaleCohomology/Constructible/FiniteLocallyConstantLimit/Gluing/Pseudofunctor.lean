@@ -60,10 +60,10 @@ variable (B : BigEtaleSite.{u}) (A : Type t) [Category.{v} A]
 
 /-- The direct image of `A`-valued sheaves along small étale base change. -/
 public abbrev pushforward {X Y : B.Scheme} (f : X ⟶ Y) :
-    Sheaf (SmallEtale.topology B X.1 X.property) A ⥤
-      Sheaf (SmallEtale.topology B Y.1 Y.property) A :=
+    Sheaf (SmallEtale.topology B X.obj X.property) A ⥤
+      Sheaf (SmallEtale.topology B Y.obj Y.property) A :=
   (smallEtaleBaseChange B f).sheafPushforwardContinuous A
-    (SmallEtale.topology B Y.1 Y.property) (SmallEtale.topology B X.1 X.property)
+    (SmallEtale.topology B Y.obj Y.property) (SmallEtale.topology B X.obj X.property)
 
 /-- The identity comparison of the direct images. -/
 public def pushforwardId (X : B.Scheme) : pushforward B A (𝟙 X) ≅ 𝟭 _ :=
@@ -74,20 +74,20 @@ public def pushforwardId (X : B.Scheme) : pushforward B A (𝟙 X) ≅ 𝟭 _ :=
 public def pushforwardComp {X Y Z : B.Scheme} (f : X ⟶ Y) (g : Y ⟶ Z) :
     pushforward B A (f ≫ g) ≅ pushforward B A f ⋙ pushforward B A g :=
   (Functor.sheafPushforwardContinuousComp' (smallEtaleBaseChange_compIso B X Y Z f g).val A
-    (SmallEtale.topology B Z.1 Z.property) (SmallEtale.topology B Y.1 Y.property)
-    (SmallEtale.topology B X.1 X.property)).symm
+    (SmallEtale.topology B Z.obj Z.property) (SmallEtale.topology B Y.obj Y.property)
+    (SmallEtale.topology B X.obj X.property)).symm
 
 /-- The direct image of a sheaf acts on sections by evaluation at the base change. -/
 public theorem pushforward_obj_obj_map {X Y : B.Scheme} (f : X ⟶ Y)
-    (M : Sheaf (SmallEtale.topology B X.1 X.property) A)
-    {U V : (SmallEtale B Y.1 Y.property)ᵒᵖ} (a : U ⟶ V) :
+    (M : Sheaf (SmallEtale.topology B X.obj X.property) A)
+    {U V : (SmallEtale B Y.obj Y.property)ᵒᵖ} (a : U ⟶ V) :
     ((pushforward B A f).obj M).obj.map a = M.obj.map ((smallEtaleBaseChange B f).map a.unop).op :=
   rfl
 
 /-- The composition comparison of the direct images acts on sections by restriction along the
 composition comparison of the base changes. -/
 public theorem pushforwardComp_hom_app_hom_app {X Y Z : B.Scheme} (f : X ⟶ Y) (g : Y ⟶ Z)
-    (M : Sheaf (SmallEtale.topology B X.1 X.property) A) (U : (SmallEtale B Z.1 Z.property)ᵒᵖ) :
+    (M : Sheaf (SmallEtale.topology B X.obj X.property) A) (U : (SmallEtale B Z.obj Z.property)ᵒᵖ) :
     ((pushforwardComp B A f g).hom.app M).hom.app U =
       M.obj.map ((smallEtaleBaseChange_compIso B X Y Z f g).val.hom.app U.unop).op :=
   Category.comp_id _
@@ -95,7 +95,7 @@ public theorem pushforwardComp_hom_app_hom_app {X Y Z : B.Scheme} (f : X ⟶ Y) 
 /-- The inverse of the composition comparison of the direct images acts on sections by
 restriction along the inverse composition comparison of the base changes. -/
 public theorem pushforwardComp_inv_app_hom_app {X Y Z : B.Scheme} (f : X ⟶ Y) (g : Y ⟶ Z)
-    (M : Sheaf (SmallEtale.topology B X.1 X.property) A) (U : (SmallEtale B Z.1 Z.property)ᵒᵖ) :
+    (M : Sheaf (SmallEtale.topology B X.obj X.property) A) (U : (SmallEtale B Z.obj Z.property)ᵒᵖ) :
     ((pushforwardComp B A f g).inv.app M).hom.app U =
       M.obj.map ((smallEtaleBaseChange_compIso B X Y Z f g).val.inv.app U.unop).op :=
   Category.id_comp _
@@ -103,8 +103,8 @@ public theorem pushforwardComp_inv_app_hom_app {X Y Z : B.Scheme} (f : X ⟶ Y) 
 /-- The direct image of a morphism of sheaves acts on sections by evaluation at the base
 change. -/
 public theorem pushforward_map_hom_app {X Y : B.Scheme} (f : X ⟶ Y)
-    {M N : Sheaf (SmallEtale.topology B X.1 X.property) A} (α : M ⟶ N)
-    (U : (SmallEtale B Y.1 Y.property)ᵒᵖ) :
+    {M N : Sheaf (SmallEtale.topology B X.obj X.property) A} (α : M ⟶ N)
+    (U : (SmallEtale B Y.obj Y.property)ᵒᵖ) :
     ((pushforward B A f).map α).hom.app U =
       α.hom.app (op ((smallEtaleBaseChange B f).obj U.unop)) :=
   rfl
@@ -139,7 +139,7 @@ public theorem pushforwardComp_assoc {X Y Z W : B.Scheme} (f : X ⟶ Y) (g : Y �
 /-- The inverse of the identity comparison of the direct images acts on sections by
 restriction along the identity comparison of base change. -/
 public theorem pushforwardId_inv_app_hom_app (X : B.Scheme)
-    (M : Sheaf (SmallEtale.topology B X.1 X.property) A) (U : (SmallEtale B X.1 X.property)ᵒᵖ) :
+    (M : Sheaf (SmallEtale.topology B X.obj X.property) A) (U : (SmallEtale B X.obj X.property)ᵒᵖ) :
     ((pushforwardId B A X).inv.app M).hom.app U =
       M.obj.map ((smallEtaleBaseChange_idIso B X).hom.app U.unop).op :=
   Category.id_comp _
@@ -190,7 +190,7 @@ nose; its composition constraint is the inverse of
 @[sga "4 VIII 3.4" "more general"]
 public def pseudofunctor : Pseudofunctor (LocallyDiscrete B.Schemeᵒᵖ) Cat :=
   LocallyDiscrete.mkPseudofunctorOfLeftAdjoints
-    (fun X : B.Scheme => Cat.of (Sheaf (SmallEtale.topology B X.1 X.property) A))
+    (fun X : B.Scheme => Cat.of (Sheaf (SmallEtale.topology B X.obj X.property) A))
     (fun f => smallEtaleSheafPullback B A f) (fun f => pushforward B A f)
     (fun f => (smallEtaleBaseChange B f).sheafAdjunctionContinuous A _ _)
     (pushforwardId B A) (fun f g => pushforwardComp B A f g)
@@ -206,7 +206,7 @@ public theorem pseudofunctor_map {X Y : B.Scheme} (f : X ⟶ Y) :
 components. -/
 public theorem pseudofunctor_mapComp'_hom_app {X Y Z : B.Scheme} (f : X ⟶ Y) (g : Y ⟶ Z)
     (h : X ⟶ Z) (e : f ≫ g = h) (hc : g.op.toLoc ≫ f.op.toLoc = h.op.toLoc)
-    (M : Sheaf (SmallEtale.topology B Z.1 Z.property) A) :
+    (M : Sheaf (SmallEtale.topology B Z.obj Z.property) A) :
     ((pseudofunctor B A).mapComp' g.op.toLoc f.op.toLoc h.op.toLoc hc).hom.toNatTrans.app M =
       (smallEtaleSheafPullbackCompIso' B A f g h e).inv.app M := by
   subst e
@@ -220,7 +220,7 @@ public theorem pseudofunctor_mapComp'_hom_app {X Y Z : B.Scheme} (f : X ⟶ Y) (
 components of the inverse. -/
 public theorem pseudofunctor_mapComp'_inv_app {X Y Z : B.Scheme} (f : X ⟶ Y) (g : Y ⟶ Z)
     (h : X ⟶ Z) (e : f ≫ g = h) (hc : g.op.toLoc ≫ f.op.toLoc = h.op.toLoc)
-    (M : Sheaf (SmallEtale.topology B Z.1 Z.property) A) :
+    (M : Sheaf (SmallEtale.topology B Z.obj Z.property) A) :
     ((pseudofunctor B A).mapComp' g.op.toLoc f.op.toLoc h.op.toLoc hc).inv.toNatTrans.app M =
       (smallEtaleSheafPullbackCompIso' B A f g h e).hom.app M := by
   subst e

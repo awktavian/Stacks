@@ -24,16 +24,19 @@ pullback and descends along fppf coverings.
 
 ## Main results
 
-* `Stacks.QCoh.isStack_finiteTypeProjection`, Stacks 04U4: that projection is a stack.
+* `Stacks.QCoh.isStack_finiteTypeProjection`: if the projection from all quasi-coherent
+  modules is a stack, so is that projection.
 
 ## Implementation notes
 
-The statement that the projection from *all* quasi-coherent modules is a stack (Stacks 03YM)
-is not available in this library, so it is carried as a hypothesis; the content proved here is
-the passage from that stack to its finite-type full subcategory, which is the content of the
-source's lemma. The two conditions of Stacks 04TU are verified with the characterisation of the
-strongly cartesian arrows of Stacks 04U3 together with, respectively, the stability of finite
-type under pullback (Stacks 01B6) and its fppf descent (Stacks 05AZ).
+The statement that the projection from *all* quasi-coherent modules is a stack (Stacks 03YM) is
+`Stacks.QCoh.projection_isStack`, in a module this file does not import, so here it is taken
+as a hypothesis; the content proved here is the passage from that stack to its finite-type full
+subcategory, which is the content of the source's lemma. Stacks 04U4 itself, with that
+hypothesis discharged, is `Stacks.QCoh.finiteTypeProjection_isStack`. The two conditions of
+Stacks 04TU are verified with the characterisation of the strongly cartesian arrows of Stacks
+04U3 together with, respectively, the stability of finite type under pullback (Stacks 01B6) and
+its fppf descent (Stacks 05AZ).
 
 The covering appearing in condition (3) is a sieve in the slice over `S`; it is replaced by a
 covering family of the chosen bounded system of the big fppf site refining it, which is then
@@ -112,7 +115,7 @@ private lemma exists_isCovering_presieve₀_le (B : AlgebraicGeometry.BigFppfSit
       refine ⟨EF, hEF, ?_⟩
       rw [Presieve.ofArrows_le_iff]
       rintro ⟨i, j⟩
-      show Q ((F i).f j ≫ E.f i)
+      change Q ((F i).f j ≫ E.f i)
       exact hFle i _ _ ⟨j⟩
 
 /-! ### The stack of finite-type quasi-coherent modules -/
@@ -158,13 +161,11 @@ private lemma isFiniteType_of_isoOverId {A : Object B S hS}
   let : IsIso e.hom := e.isIso_hom
   exact isFiniteType_of_isStronglyCartesian B S hS e.hom hC
 
-/-- **Stacks 04U4.** The quasi-coherent modules of finite type over `S` form a stack for the
-big fppf topology: finite type is preserved by the pullbacks computing the strongly cartesian
-arrows of Stacks 04U3, and it descends along fppf coverings by Stacks 05AZ, so Stacks 04TU
-applies to the full subcategory they cut out. The hypothesis is Stacks 03YM, that the
-projection from all quasi-coherent modules is a stack. -/
-@[stacks 04U4 "conditional on Stacks 03YM, that the projection from quasi-coherent modules \
-to the big fppf site of S is a stack"]
+/-- If the projection from all quasi-coherent modules is a stack for the big fppf topology (Stacks
+03YM, proved as `Stacks.QCoh.projection_isStack`), so is the projection from those of finite
+type: finite type is preserved by the pullbacks computing the strongly cartesian arrows of Stacks
+04U3, and it descends along fppf coverings by Stacks 05AZ, so Stacks 04TU applies to the full
+subcategory they cut out. Stacks 04U4 is `Stacks.QCoh.finiteTypeProjection_isStack`. -/
 public theorem isStack_finiteTypeProjection
     (hp : Functor.IsStack (projection (B := B) (S := S) (hS := hS))
       (AlgebraicGeometry.BigFppfOver.topology B S hS)) :
@@ -190,8 +191,7 @@ public theorem isStack_finiteTypeProjection
     let U := p.obj xObj
     let x : p.Fiber (p.obj xObj) := ⟨xObj, rfl⟩
     let T := (AlgebraicGeometry.BigFppfOver.forget B S hS).obj U
-    let d := Classical.choice (exists_categoryData (B := B) (S := S) (hS := hS))
-    have hbase : p.obj xObj = xObj.base := d.projection_obj xObj
+    have hbase : p.obj xObj = xObj.base := projection_obj xObj
     have hRbase :
         Sieve.overEquiv U (Sieve.generate (Presieve.ofArrows Ui fi)) ∈ B.topology T := by
       rw [AlgebraicGeometry.BigFppfOver.topology, GrothendieckTopology.mem_over_iff] at hcov
@@ -226,16 +226,17 @@ public theorem isStack_finiteTypeProjection
     -- each pullback along the refining family.
     have hfinitePull (i : ι) :
         ((Scheme.Modules.pullback (Object.schemeMap
-          (homEquivPullbackHom (p.pullbackFiber x (fi i)).1 x.1
-            (Functor.IsPreFibered.pullbackMap x.2 (fi i))).1)).obj x.1.module).IsFiniteType := by
-      let y := (p.pullbackFiber x (fi i)).1
-      let m := Functor.IsPreFibered.pullbackMap x.2 (fi i)
-      let q := homEquivPullbackHom y x.1 m
+          (homEquivPullbackHom (p.pullbackFiber x (fi i)).val x.val
+            (Functor.IsPreFibered.pullbackMap x.property (fi i))).1)).obj
+                x.val.module).IsFiniteType := by
+      let y := (p.pullbackFiber x (fi i)).val
+      let m := Functor.IsPreFibered.pullbackMap x.property (fi i)
+      let q := homEquivPullbackHom y x.val m
       have : p.IsFibered := hp.isFibered
       have : p.IsCartesian (p.map m) m :=
         isCartesian_map_of_isCartesian p
           (IsHomLift.domain_eq p (fi i) m) (IsHomLift.codomain_eq p (fi i) m)
-          (Functor.IsPreFibered.pullbackMap.IsCartesian x.2 (fi i))
+          (Functor.IsPreFibered.pullbackMap.IsCartesian x.property (fi i))
       have : p.IsStronglyCartesian (p.map m) m :=
         Functor.IsFibered.isStronglyCartesian_of_isCartesian p (p.map m) m
       have : IsIso q.2 := isIso_homEquivPullbackHom_snd B S hS m
@@ -256,15 +257,14 @@ public theorem isStack_finiteTypeProjection
       subst Y
       subst l
       rw [← hkl] at hfac
-      let y := (p.pullbackFiber x (fi i)).1
-      let m := Functor.IsPreFibered.pullbackMap x.2 (fi i)
+      let y := (p.pullbackFiber x (fi i)).val
+      let m := Functor.IsPreFibered.pullbackMap x.property (fi i)
       let q := homEquivPullbackHom y xObj m
       have hdom : p.obj y = Ui i := IsHomLift.domain_eq p (fi i) m
-      have hybase : p.obj y = y.base := d.projection_obj y
+      have hybase : p.obj y = y.base := projection_obj y
       have hqbase : p.map m = eqToHom hybase ≫ q.1 ≫ eqToHom hbase.symm := by
-        show p.map m = eqToHom hybase ≫
-          ((Equiv.cast (d.hom_type y xObj)) m).1 ≫ eqToHom hbase.symm
-        exact d.projection_map m
+        simp only [q, homEquivPullbackHom_apply_fst]
+        exact projection_map m
       have hmap : p.map m = eqToHom hdom ≫ fi i ≫
           eqToHom (IsHomLift.codomain_eq p (fi i) m).symm :=
         IsHomLift.fac' p (fi i) m

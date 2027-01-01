@@ -130,6 +130,10 @@ untouched by any of this.
 * [Stacks Project, Tag 03D7](https://stacks.math.columbia.edu/tag/03D7)
 -/
 
+attribute [local instance]
+  Stacks.Sites.FibredCategory.MorphismSituation.isIso_gRinged_fSharpInverseImage
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.uContinuous
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -142,10 +146,11 @@ variable (S : MorphismSituation.{u₀, u₁, u₂, v₀, v₁, v₂, max w u₀ 
   [HasWeakSheafify S.sourceTopology AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}]
   [S.sourceTopology.WEqualsLocallyBijective AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}]
 
+omit [S.sourceTopology.WEqualsLocallyBijective AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}] in
 /-- Abelian sheaves can be sheafified on the source ringed topos. Registered separately from
 the instance for `S.sourceTopology`: instance search does not see through the `sourceTopos`
 projection, so a consumer that speaks of `(S.sourceTopos π').J` would re-derive it. -/
-instance hasWeakSheafifySourceTopos
+theorem hasWeakSheafifySourceTopos
     (π' : _root_.MorphismOfTopoi
       (Sheaf S.sourceTopology (Type (max w u₀ u₁ u₂ v₀ v₁ v₂)))
       (Sheaf S.base.J (Type (max w u₀ u₁ u₂ v₀ v₁ v₂)))) :
@@ -153,10 +158,13 @@ instance hasWeakSheafifySourceTopos
   inferInstanceAs
     (HasWeakSheafify S.sourceTopology AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂})
 
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.hasWeakSheafifySourceTopos
+
+omit [HasWeakSheafify S.sourceTopology AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}] in
 /-- On the source ringed topos the weak equivalences of abelian sheaves are the locally
 bijective morphisms. Registered at the projection spelling for the same reason as
 `hasWeakSheafifySourceTopos`. -/
-instance wEqualsLocallyBijectiveSourceTopos
+theorem wEqualsLocallyBijectiveSourceTopos
     (π' : _root_.MorphismOfTopoi
       (Sheaf S.sourceTopology (Type (max w u₀ u₁ u₂ v₀ v₁ v₂)))
       (Sheaf S.base.J (Type (max w u₀ u₁ u₂ v₀ v₁ v₂)))) :
@@ -165,37 +173,36 @@ instance wEqualsLocallyBijectiveSourceTopos
   inferInstanceAs (S.sourceTopology.WEqualsLocallyBijective
     AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂})
 
-/-- The inverse image of sheaves of modules along `g` is additive, being a left adjoint of the
-additive direct image `g_*`. `g^*` is
-`Stacks.Sheaves.RingedToposModules.pullbackModules S.gRinged.toModulesHom`, the inverse image of
-Stacks 03D2
-followed by extension of scalars along `g^{-1}O_C ⟶ O_{C'}`, which in this situation is the
-isomorphism `structureComparison`. Additivity is what lets it be applied degreewise to
-complexes, which is how the total inverse image of Stacks 08PC part (3) is formed. -/
-instance moduleInverseImage_additive :
-    (S.gRinged.toModulesHom.pullbackModules).Additive :=
-  inferInstance
+attribute [local instance]
+  Stacks.Sites.FibredCategory.MorphismSituation.wEqualsLocallyBijectiveSourceTopos
 
 section LowerShriek
 
 variable [HasWeakSheafify S.totalTopology AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}]
   [S.totalTopology.WEqualsLocallyBijective AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}]
 
+omit [HasWeakSheafify S.sourceTopology AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}]
+    [S.sourceTopology.WEqualsLocallyBijective AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}] in
 /-- The inverse image of sheaves of modules of Stacks 03D2 along `g`, *before* extension of
 scalars, admits a left adjoint: `g⁻¹` is restriction along the continuous functor `u`, and
 restriction of sheaves of modules has the left adjoint of Stacks 03D7. -/
-instance moduleRawInverseImage_isRightAdjoint :
+theorem moduleRawInverseImage_isRightAdjoint :
     (Stacks.Sheaves.RingedToposModules.inverseImageModules S.gRinged.toToposHom
       (Stacks.SheafOfModules.Tensor.ringSheaf (S.totalTopos S.pi).O)).IsRightAdjoint :=
   Stacks.Sheaves.ToposPullback.pullbackModuleFunctor_restriction_isRightAdjoint
     S.sourceTopology S.totalTopology S.u
     (Stacks.SheafOfModules.Tensor.ringSheaf (S.totalTopos S.pi).O)
 
+attribute [local instance]
+  Stacks.Sites.FibredCategory.MorphismSituation.moduleRawInverseImage_isRightAdjoint
+
+omit [HasWeakSheafify S.sourceTopology AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}]
+    [S.sourceTopology.WEqualsLocallyBijective AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}] in
 /-- The inverse image of sheaves of modules of Stacks 03D2 along the `g` of an *arbitrary*
 commutative triangle of ringed topoi over the situation, before extension of scalars, admits a
 left adjoint. A `MorphismSituation.RingedToposDiagram` carries exactly what the argument needs:
 `g_underlying` and `g_inverseImage` together say that its `g⁻¹` is restriction along `u`. -/
-instance moduleRawDiagramInverseImage_isRightAdjoint (D : S.RingedToposDiagram) :
+theorem moduleRawDiagramInverseImage_isRightAdjoint (D : S.RingedToposDiagram) :
     (Stacks.Sheaves.RingedToposModules.inverseImageModules D.gRinged.toToposHom
       (Stacks.SheafOfModules.Tensor.ringSheaf (S.totalTopos D.pi).O)).IsRightAdjoint :=
   Stacks.Sheaves.ToposPullback.inverseImageModules_isRightAdjoint_of_eq
@@ -204,25 +211,22 @@ instance moduleRawDiagramInverseImage_isRightAdjoint (D : S.RingedToposDiagram) 
     D.gRinged.toToposHom
     ((congrArg _root_.MorphismOfTopoi.inverseImage D.g_underlying).trans D.g_inverseImage)
 
+attribute [local instance]
+  Stacks.Sites.FibredCategory.MorphismSituation.moduleRawDiagramInverseImage_isRightAdjoint
+
 /-- **Stacks 08PC, part (1) for sheaves of modules.** The inverse image of sheaves of modules
 along the `g` of a commutative triangle of ringed topoi over the situation admits a left adjoint
 `g_!`. The inverse image is the one of Stacks 03D2 followed by extension of scalars along `g♯`;
 the first factor is a right adjoint because `g⁻¹` is restriction along the continuous functor
 `u`, and the second because `g♯` is an isomorphism, which the triangle records. -/
 @[stacks 08PC "part (1), modules"]
-instance moduleDiagramInverseImage_isRightAdjoint (D : S.RingedToposDiagram) :
+theorem moduleDiagramInverseImage_isRightAdjoint (D : S.RingedToposDiagram) :
     (D.gRinged.toModulesHom.pullbackModules).IsRightAdjoint :=
   have := D.gRinged_fSharpInverseImage_isIso
   inferInstance
 
-/-- Part (1) for sheaves of modules at the canonical triangle — the `g` of
-`MorphismSituation.gRinged`, which is what the lower-shriek functor below is defined from. -/
-instance moduleInverseImage_isRightAdjoint :
-    (S.gRinged.toModulesHom.pullbackModules).IsRightAdjoint :=
-  have : (Stacks.Sheaves.RingedToposModules.inverseImageModules S.gRinged.toToposHom
-      (Stacks.SheafOfModules.Tensor.ringSheaf (S.totalTopos S.pi).O)).IsRightAdjoint :=
-    S.moduleRawInverseImage_isRightAdjoint
-  inferInstance
+attribute [local instance]
+  Stacks.Sites.FibredCategory.MorphismSituation.moduleDiagramInverseImage_isRightAdjoint
 
 /-- `g^*` with every universe written out.
 `Stacks.Sheaves.RingedToposModules.pullbackModules S.gRinged.toModulesHom` leaves the universe of
@@ -254,21 +258,6 @@ below is available. -/
 instance moduleInverseImage_isLeftAdjoint : S.moduleInverseImage.IsLeftAdjoint :=
   (AlgebraicGeometry.RingedToposHom.pullbackAdjPushforwardModules
     (gRinged.{u₀, u₁, u₂, v₀, v₁, v₂, w} S)).isLeftAdjoint
-
-/-- The inverse image of sheaves of modules along `g` preserves finite limits, being a right
-adjoint by part (1). -/
-instance moduleInverseImage_preservesFiniteLimits :
-    PreservesFiniteLimits S.moduleInverseImage :=
-  inferInstance
-
-/-- The inverse image of sheaves of modules along `g` preserves finite colimits, being the left
-adjoint of `g_*` in Stacks 03D7. -/
-instance moduleInverseImage_preservesFiniteColimits :
-    PreservesFiniteColimits S.moduleInverseImage :=
-  have : PreservesColimitsOfSize.{0, 0} S.moduleInverseImage :=
-    (AlgebraicGeometry.RingedToposHom.pullbackAdjPushforwardModules
-      (gRinged.{u₀, u₁, u₂, v₀, v₁, v₂, w} S)).leftAdjoint_preservesColimits
-  PreservesColimitsOfSize.preservesFiniteColimits _
 
 /-- **The inverse image of sheaves of modules along `g` is exact.** Left exactness holds because
 `g^*` is a right adjoint by part (1) — which is where the exactness of restriction along `u` and

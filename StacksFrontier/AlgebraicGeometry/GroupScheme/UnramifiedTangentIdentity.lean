@@ -88,7 +88,10 @@ theorem unramified_iff_forall_dualNumber_point_eq_unit {k : Type u} [Field k]
     refine ⟨fun h α h1 h2 => congrArg Subtype.val (@Subsingleton.elim _ h ⟨α, h1, h2⟩
       ⟨dualNumberToBase k ≫ (η[G]).left, by rw [Category.assoc, hσ, Category.comp_id],
         by rw [← Category.assoc, hι, Category.id_comp]⟩),
-      fun h => ⟨fun a b => Subtype.ext ((h a.1 a.2.1 a.2.2).trans (h b.1 b.2.1 b.2.2).symm)⟩⟩
+      fun h =>
+          ⟨fun a b =>
+          Subtype.ext
+          ((h a.val a.property.1 a.property.2).trans (h b.val b.property.1 b.property.2).symm)⟩⟩
   rw [unramified_iff_forall_subsingleton_dottedTangentArrow_unit]
   refine ⟨fun h => key.mp (h _), fun h s => ?_⟩
   obtain rfl : s = closedPoint k := Subsingleton.elim _ _

@@ -97,7 +97,7 @@ theorem exists_isAffine_isIntegral_chart_mem_range (W : SmallEtale B S hS X)
   obtain ⟨O', hxO', hO'aff, -, hO'int⟩ :=
     exists_isAffineOpen_isNormal_isIntegral_of_isAffine_etaleChart B S hS hX hnormal hintegral
       ((SmallEtale.toOver B S hS X).obj (openChart B S hS X W O)) inferInstance
-      (openChart B S hS X W O).1.hom (openChart B S hS X W O).property ⟨x, hxO⟩
+      (openChart B S hS X W O).obj.hom (openChart B S hS X W O).property ⟨x, hxO⟩
   refine ⟨openChart B S hS X (openChart B S hS X W O) O',
     openChartInclusion B S hS X (openChart B S hS X W O) O' ≫
       openChartInclusion B S hS X W O, hO'aff, hO'int, ⟨⟨x, hxO⟩, hxO'⟩, ?_⟩
@@ -152,7 +152,7 @@ theorem exists_coversTop_isAffine_isIntegral_generator (L : Modules.{u, u} B S h
                 Function.Bijective fun r : chartRing B S hS X hX W ↦ r • e W k := by
   classical
   choose I V a htcov htgen using fun U : {U : SmallEtale B S hS X // IsAffine (chartScheme U)} ↦
-    exists_generator_cover_smul_of_isInvertible B S hS (⟨X, hX⟩ : AlgebraicSpaces B S hS) L hL U.1
+    exists_generator_cover_smul_of_isInvertible B S hS (⟨X, hX⟩ : AlgebraicSpaces B S hS) L hL U.val
   have h₁ := Stacks.Sites.coversTop_bind (SmallEtale.coversTop_affineCharts B S hS X) a htcov
   choose κ Q b hQaff hQint hQcov using fun p : Σ U, I U ↦
     exists_isAffine_isIntegral_ofArrows B S hS hX hnormal hintegral (V p.1 p.2)

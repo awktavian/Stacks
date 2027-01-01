@@ -36,6 +36,10 @@ file identifies the sheaf of ideals of that closed subspace with the kernel of
   `X` the ideal of `X ×_V Spec (A / Iⁿ)` is the extension of `Iⁿ` to `𝒪(U)`.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -71,7 +75,7 @@ theorem ker_Γ_map_eq_of_range_iso {W P : BigFppfOver B S hS} (j : W ⟶ V) [Mon
       (Subfunctor.range (yoneda.map j)).ι := by
     rw [IsIso.inv_comp_eq, Subfunctor.toRange_ι]
   have he : yoneda.map s = e ≫ yoneda.map j := by
-    show _ = (t ≫ inv (Subfunctor.toRange (yoneda.map j))) ≫ yoneda.map j
+    change _ = (t ≫ inv (Subfunctor.toRange (yoneda.map j))) ≫ yoneda.map j
     rw [Category.assoc, hr, h]
   have hsnd : s = yoneda.preimage e ≫ j := yoneda.map_injective (he.trans (by simp))
   have : IsIso e := by dsimp only [e]; infer_instance
@@ -90,8 +94,8 @@ theorem definingIdealAt_adicQuotientSubspace (n : ℕ) :
     (idEtaleChart B S hS V)).trans ?_
   have : Mono (adicCompletionQuotientObjHom B S hS V I n) :=
     (BigFppfOver.toScheme B S hS).mono_of_mono_map inferInstance
-  have hP := (adicQuotientSubspace V I n).2.2.rep.isPullback (idEtaleChart B S hS V).1.hom
-  have : IsIso (idEtaleChart B S hS V).1.hom := inferInstanceAs (IsIso (𝟙 (yoneda.obj V)))
+  have hP := (adicQuotientSubspace V I n).property.2.rep.isPullback (idEtaleChart B S hS V).obj.hom
+  have : IsIso (idEtaleChart B S hS V).obj.hom := inferInstanceAs (IsIso (𝟙 (yoneda.obj V)))
   refine (ker_Γ_map_eq_of_range_iso V (adicCompletionQuotientObjHom B S hS V I n) _ _
     hP.isIso_fst_of_isIso (hP.w.trans (Category.comp_id _))).trans ?_
   rw [Scheme.Γ_map_op]
@@ -101,20 +105,20 @@ variable {X : AlgebraicSpaces B S hS} (f : X ⟶ schemeSpace V)
 
 /-- **The fibre `X ×_V Spec (A / Iⁿ)`**, as the closed subspace of `X` inverse image of
 `Spec (A / Iⁿ) ⊆ V`. -/
-abbrev fibreThickening (n : ℕ) : ClosedSubspaces B S hS X.1 :=
+abbrev fibreThickening (n : ℕ) : ClosedSubspaces B S hS X.obj :=
   preimageSubspace B S hS f (adicQuotientSubspace V I n)
 
 /-- **The ideal of `X ×_V Spec (A / Iⁿ)` on an affine étale chart** `U` of `X` is the extension
 of `Iⁿ` along `Γ(V) ⟶ Γ(U)`. -/
-theorem definingIdealAt_fibreThickening (n : ℕ) (U : SmallEtale B S hS X.1)
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj U.1.left)] :
+theorem definingIdealAt_fibreThickening (n : ℕ) (U : SmallEtale B S hS X.obj)
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj U.obj.left)] :
     definingIdealAt B S hS X (fibreThickening V I f n) (op U) =
       Ideal.map ((BigFppfOver.toScheme B S hS).map
-        (yoneda.preimage (U.1.hom ≫ f.hom))).appTop.hom (I ^ n) := by
-  have : IsAffine ((BigFppfOver.toScheme B S hS).obj (idEtaleChart B S hS V).1.left) :=
+        (yoneda.preimage (U.obj.hom ≫ f.hom))).appTop.hom (I ^ n) := by
+  have : IsAffine ((BigFppfOver.toScheme B S hS).obj (idEtaleChart B S hS V).obj.left) :=
     inferInstanceAs (IsAffine ((BigFppfOver.toScheme B S hS).obj V))
   rw [definingIdealAt_preimage_eq_map B S hS f (adicQuotientSubspace V I n)
-    (idEtaleChart B S hS V) U (yoneda.preimage (U.1.hom ≫ f.hom))
+    (idEtaleChart B S hS V) U (yoneda.preimage (U.obj.hom ≫ f.hom))
     (by rw [Functor.map_preimage]; exact Category.comp_id _),
     definingIdealAt_adicQuotientSubspace]
   rfl
@@ -123,16 +127,12 @@ end Subspace
 
 section IdealKernel
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 variable {X : AlgebraicSpaces B S hS} {A : Type u} [CommRing A]
   (φ : A →+* ↥(GlobalSectionRing ((Stacks.SheafOfModules.Tensor.ringSheaf
-    (smallEtaleRingedSite B S hS X.1 X.2).O)))) (J : Ideal A)
+    (smallEtaleRingedSite B S hS X.obj X.property).O)))) (J : Ideal A)
 
 /-- Evaluation of the functions `φ a` on an étale chart `U`. -/
-abbrev idealChartEval (U : SmallEtale B S hS X.1) :
+abbrev idealChartEval (U : SmallEtale B S hS X.obj) :
     A →+* ToType ((structureRingSheaf B S hS X).obj.obj (op U)) :=
   (globalSectionEval _ (op U)).comp φ
 
@@ -193,19 +193,20 @@ theorem isQuasicoherentOnSite_idealKernel :
 
 /-- **The sections of `ker (𝒪_X ⟶ 𝒪_X / J 𝒪_X)` over an affine étale chart `U` are the extension
 of `J` to `𝒪(U)`.** -/
-theorem mem_idealKernel_iff_of_isAffine (U : SmallEtale B S hS X.1)
-    (hU : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj U))
+theorem mem_idealKernel_iff_of_isAffine (U : SmallEtale B S hS X.obj)
+    (hU : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj U))
     (x : ToType ((structureRingSheaf B S hS X).obj.obj (op U))) :
     x ∈ (idealKernel φ J).obj (op U) ↔ x ∈ Ideal.map (idealChartEval φ U) J := by
   have hsmul : ∀ (a : A) (t : ToType ((structureRingSheaf B S hS X).obj.obj (op U))),
       (globalSmul _ (φ a) (structureSheafModule B S hS X)).val.app (op U) t =
         t * idealChartEval φ U a := fun a t => (globalSmul_app _ _ _ _ _).trans
-    (mul_comm (G := (smallEtaleRingedSite B S hS X.1 X.2).O.obj.obj (op U)) ((φ a).1 (op U)) t)
+    (mul_comm (G := (smallEtaleRingedSite B S hS X.obj X.property).O.obj.obj (op U))
+        ((φ a).val (op U)) t)
   refine ⟨fun hx => ?_, fun hx => ?_⟩
   · let x' : (idealKernel φ J).toSheafOfModules.val.obj (op U) := ⟨x, hx⟩
     have hx' : x = (idealMultipleι φ (structureSheafModule B S hS X) J).val.app (op U)
         ((kernelToIdealMultiple φ J).val.app (op U) x') := by
-      show x = ((kernelToIdealMultiple φ J) ≫
+      change x = ((kernelToIdealMultiple φ J) ≫
         idealMultipleι φ (structureSheafModule B S hS X) J).val.app (op U) x'
       rw [kernelToIdealMultiple_ι]
       rfl
@@ -259,31 +260,31 @@ theorem globalSectionsRingHomSite_comp_pullbackRingHom {X Y : AlgebraicSpaces B 
   ext a : 1
   apply Subtype.ext
   funext U
-  obtain ⟨W, q, hqsurj, hqet⟩ := Y.2.exists_atlas
+  obtain ⟨W, q, hqsurj, hqet⟩ := Y.property.exists_atlas
   have hrep := hqet.1
-  have hpb := hrep.isPullback' (U.unop.1.hom ≫ g.hom)
+  have hpb := hrep.isPullback' (U.unop.obj.hom ≫ g.hom)
   have hsnd_et := hqet.2 _ _ _ hpb
-  set k := U.unop.1.hom ≫ g.hom
-  let PC : SmallEtale B S hS X.1 :=
+  set k := U.unop.obj.hom ≫ g.hom
+  let PC : SmallEtale B S hS X.obj :=
     chartFromEtaleHom B S hS X (hrep.pullback k)
-      (yoneda.map (hrep.snd k) ≫ U.unop.1.hom)
-      (chart_preimage_etale B S hS X U.unop.1.hom U.unop.2 (hrep.snd k) hsnd_et)
-  let d : ChartDiagram B S hS X.1 Y.1 g.hom :=
+      (yoneda.map (hrep.snd k) ≫ U.unop.obj.hom)
+      (chart_preimage_etale B S hS X U.unop.obj.hom U.unop.property (hrep.snd k) hsnd_et)
+  let d : ChartDiagram B S hS X.obj Y.obj g.hom :=
     ⟨PC, ⟨CostructuredArrow.mk q, hqet⟩, hrep.fst' k, by
-      show (yoneda.map (hrep.snd k) ≫ U.unop.1.hom) ≫ g.hom = yoneda.map (hrep.fst' k) ≫ q
+      change (yoneda.map (hrep.snd k) ≫ U.unop.obj.hom) ≫ g.hom = yoneda.map (hrep.fst' k) ≫ q
       rw [Category.assoc]
       exact hpb.w.symm⟩
   let ι : PC ⟶ U.unop := ObjectProperty.homMk (CostructuredArrow.homMk (hrep.snd k) rfl)
-  have hL : (((globalSectionsRingHomSite B S hS g).comp (pullbackRingHom B V f)) a).1 (op PC) =
-      (pullbackRingHom B V (g ≫ f) a).1 (op PC) := by
+  have hL : (((globalSectionsRingHomSite B S hS g).comp (pullbackRingHom B V f)) a).val (op PC) =
+      (pullbackRingHom B V (g ≫ f) a).val (op PC) := by
     rw [RingHom.comp_apply,
       globalSectionsRingHomSite_val_chartDiagram B S hS g (pullbackRingHom B V f a) d]
-    show (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (hrep.fst' k)).op).hom
+    change (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (hrep.fst' k)).op).hom
         ((Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
           (yoneda.preimage (q ≫ f.hom))).op).hom a) =
       (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
-        (yoneda.preimage ((yoneda.map (hrep.snd k) ≫ U.unop.1.hom) ≫ (g ≫ f).hom))).op).hom a
-    have hpre : yoneda.preimage ((yoneda.map (hrep.snd k) ≫ U.unop.1.hom) ≫ (g ≫ f).hom) =
+        (yoneda.preimage ((yoneda.map (hrep.snd k) ≫ U.unop.obj.hom) ≫ (g ≫ f).hom))).op).hom a
+    have hpre : yoneda.preimage ((yoneda.map (hrep.snd k) ≫ U.unop.obj.hom) ≫ (g ≫ f).hom) =
         hrep.fst' k ≫ yoneda.preimage (q ≫ f.hom) := by
       refine yoneda.map_injective ?_
       simp only [Functor.map_comp, Functor.map_preimage]
@@ -293,18 +294,14 @@ theorem globalSectionsRingHomSite_comp_pullbackRingHom {X Y : AlgebraicSpaces B 
     rw [hpre, Functor.map_comp, op_comp, Functor.map_comp, CommRingCat.hom_comp]
     rfl
   have compat : ∀ x : RingCat.sectionsSubring (structureRingSheaf B S hS X).obj,
-      x.1 (op PC) = (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
-        (hrep.snd k)).op).hom (x.1 U) := fun x => (x.2 ι.op).symm
+      x.val (op PC) = (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
+        (hrep.snd k)).op).hom (x.val U) := fun x => (x.property ι.op).symm
   exact gamma_injective_of_etale_surjection B S hS (hrep.snd k) (hqsurj.2 _ _ _ hpb) hsnd_et
     ((compat _).symm.trans (hL.trans (compat _)))
 
 end PullbackCompatibility
 
 section FibreIdeal
-
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable (V : BigFppfOver B S hS) [IsAffine ((BigFppfOver.toScheme B S hS).obj V)]
   (I : Ideal Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)) {X : AlgebraicSpaces B S hS}
@@ -317,8 +314,8 @@ theorem definingIdealSheaf_fibreThickening (n : ℕ) :
   obtain ⟨W, hW⟩ := exists_definingIdealSheaf_eq_of_isQuasicoherentOnSite B S hS X
     (idealKernel (pullbackRingHom B V f) (I ^ n))
     (isQuasicoherentOnSite_idealKernel (pullbackRingHom B V f) (I ^ n))
-  have hcomp : ∀ U : SmallEtale B S hS X.1,
-      IsAffine ((BigFppfOver.toScheme B S hS).obj U.1.left) →
+  have hcomp : ∀ U : SmallEtale B S hS X.obj,
+      IsAffine ((BigFppfOver.toScheme B S hS).obj U.obj.left) →
       definingIdealAt B S hS X W (op U) =
         definingIdealAt B S hS X (fibreThickening V I f n) (op U) := by
     intro U hU
@@ -334,9 +331,10 @@ theorem definingIdealSheaf_fibreThickening (n : ℕ) :
 /-- The cokernel of the inclusion of a sheaf of ideals equal to the defining ideal of a closed
 subspace `Z` is the direct image of the structure sheaf of `Z`. -/
 noncomputable def cokernelIsoPushforwardOfDefiningIdealSheafEq {Y : AlgebraicSpaces B S hS}
-    (Z : ClosedSubspaces B S hS Y.1) (N : (structureSheafModule B S hS Y).Submodule)
+    (Z : ClosedSubspaces B S hS Y.obj) (N : (structureSheafModule B S hS Y).Submodule)
     (h : definingIdealSheaf B S hS Y Z = N) :
-    cokernel (C := Modules.{u, u} B S hS Y.1 Y.2) N.ι ≅ pushforwardStructureSheaf B S hS Y Z := by
+    cokernel (C :=
+        Modules.{u, u} B S hS Y.obj Y.property) N.ι ≅ pushforwardStructureSheaf B S hS Y Z := by
   subst h
   exact conormalAlgebraDegreeZeroIso B S hS Y Z
 
@@ -344,9 +342,9 @@ noncomputable def cokernelIsoPushforwardOfDefiningIdealSheafEq {Y : AlgebraicSpa
 `cokernelIsoPushforwardOfDefiningIdealSheafEq`, is the projection from `𝒪_Y` to the direct image
 of the structure sheaf of `Z`. -/
 theorem π_comp_cokernelIsoPushforwardOfDefiningIdealSheafEq_hom {Y : AlgebraicSpaces B S hS}
-    (Z : ClosedSubspaces B S hS Y.1) (N : (structureSheafModule B S hS Y).Submodule)
+    (Z : ClosedSubspaces B S hS Y.obj) (N : (structureSheafModule B S hS Y).Submodule)
     (h : definingIdealSheaf B S hS Y Z = N) :
-    cokernel.π (C := Modules.{u, u} B S hS Y.1 Y.2) N.ι ≫
+    cokernel.π (C := Modules.{u, u} B S hS Y.obj Y.property) N.ι ≫
         (cokernelIsoPushforwardOfDefiningIdealSheafEq Z N h).hom =
       structureProjection B S hS Y Z := by
   subst h
@@ -354,19 +352,19 @@ theorem π_comp_cokernelIsoPushforwardOfDefiningIdealSheafEq_hom {Y : AlgebraicS
 
 variable {A : Type u} [CommRing A]
   (φ : A →+* ↥(GlobalSectionRing ((Stacks.SheafOfModules.Tensor.ringSheaf
-    (smallEtaleRingedSite B S hS X.1 X.2).O)))) (J : Ideal A)
+    (smallEtaleRingedSite B S hS X.obj X.property).O)))) (J : Ideal A)
 
 /-- `𝒪_X / J 𝒪_X` is the cokernel of the inclusion of the kernel of `𝒪_X ⟶ 𝒪_X / J 𝒪_X`. -/
 noncomputable def idealQuotientIsoCokernelKernel :
     idealQuotient φ (structureSheafModule B S hS X) J ≅
-      cokernel (C := Modules.{u, u} B S hS X.1 X.2) (idealKernel φ J).ι where
+      cokernel (C := Modules.{u, u} B S hS X.obj X.property) (idealKernel φ J).ι where
   hom := cokernel.desc _ (cokernel.π _) (by
     rw [← idealMultipleToKernel_ι, Category.assoc, cokernel.condition, comp_zero])
   inv := cokernel.desc _ (idealQuotientπ φ (structureSheafModule B S hS X) J) (by
     rw [← kernelToIdealMultiple_ι, Category.assoc, idealMultipleι_idealQuotientπ, comp_zero])
   hom_inv_id := (cancel_epi (idealQuotientπ φ (structureSheafModule B S hS X) J)).1 (by
     rw [← Category.assoc, cokernel.π_desc, cokernel.π_desc, Category.comp_id])
-  inv_hom_id := (cancel_epi (cokernel.π (C := Modules.{u, u} B S hS X.1 X.2)
+  inv_hom_id := (cancel_epi (cokernel.π (C := Modules.{u, u} B S hS X.obj X.property)
       (idealKernel φ J).ι)).1 (by
     rw [← Category.assoc, cokernel.π_desc, cokernel.π_desc, Category.comp_id])
 
@@ -374,7 +372,7 @@ noncomputable def idealQuotientIsoCokernelKernel :
 projection onto the cokernel of the inclusion of `ker (𝒪_X ⟶ 𝒪_X / J 𝒪_X)`. -/
 theorem idealQuotientπ_comp_idealQuotientIsoCokernelKernel_hom :
     idealQuotientπ φ (structureSheafModule B S hS X) J ≫ (idealQuotientIsoCokernelKernel φ J).hom =
-      cokernel.π (C := Modules.{u, u} B S hS X.1 X.2) (idealKernel φ J).ι :=
+      cokernel.π (C := Modules.{u, u} B S hS X.obj X.property) (idealKernel φ J).ι :=
   cokernel.π_desc _ _ _
 
 /-- **`𝒪_X / Iⁿ 𝒪_X` is the direct image of the structure sheaf of `X ×_V Spec (A / Iⁿ)`**,

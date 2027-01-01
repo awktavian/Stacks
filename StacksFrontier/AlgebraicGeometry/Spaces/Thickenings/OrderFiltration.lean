@@ -88,9 +88,9 @@ private theorem map_pow_succ_sq_le {R T : Type*} [CommSemiring R] [CommSemiring 
 /-- **The defining ideal of `X_k` on an affine chart is `𝓘(U)^{k+1}`.** On an étale chart of `X`
 with affine underlying scheme, the defining ideal of the `(k+1)`-fold sum of a closed subspace
 `Z` with itself is the `(k+1)`st power of the defining ideal of `Z`. -/
-theorem definingIdealAt_succMultipleClosedSubspaces_of_isAffine (Z : ClosedSubspaces B S hS X.1)
-    (k : ℕ) (A : SmallEtale B S hS X.1)
-    (hA : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj A)) :
+theorem definingIdealAt_succMultipleClosedSubspaces_of_isAffine (Z : ClosedSubspaces B S hS X.obj)
+    (k : ℕ) (A : SmallEtale B S hS X.obj)
+    (hA : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj A)) :
     definingIdealAt B S hS X (succMultipleClosedSubspaces B S hS X Z k) (op A) =
       definingIdealAt B S hS X Z (op A) ^ (k + 1) := by
   have hZ := isQuasicoherentOnSite_definingIdealSheaf B S hS X Z
@@ -98,41 +98,41 @@ theorem definingIdealAt_succMultipleClosedSubspaces_of_isAffine (Z : ClosedSubsp
     (fun N : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule => N.obj (op A))
     (definingIdealSheaf_succMultipleClosedSubspaces B S hS X Z hZ k)
   refine h.trans ?_
-  refine (chartSubmodule_idealPowSubmodule_eq_of_isQuasicoherentOnSite B S hS X.1 X.2
+  refine (chartSubmodule_idealPowSubmodule_eq_of_isQuasicoherentOnSite B S hS X.obj X.property
     (definingIdealSheaf B S hS X Z) (k + 1) _
     (SheafOfModules.isQuasicoherentOnSite_unit _) hZ A hA).trans ?_
   exact Ideal.mul_top _
 
 /-- The closed subspaces `X_k` grow with `k`. -/
-theorem succMultipleClosedSubspaces_le_succ (Z : ClosedSubspaces B S hS X.1) (k : ℕ) :
-    (succMultipleClosedSubspaces B S hS X Z k).1 ≤
-      (succMultipleClosedSubspaces B S hS X Z (k + 1)).1 :=
+theorem succMultipleClosedSubspaces_le_succ (Z : ClosedSubspaces B S hS X.obj) (k : ℕ) :
+    (succMultipleClosedSubspaces B S hS X Z k).val ≤
+      (succMultipleClosedSubspaces B S hS X Z (k + 1)).val :=
   le_of_definingIdealSheaf_le B S hS X _ _
     (structureSubmodule_le_of_forall_isAffine B S hS X _ _ fun A hA => by
-      show definingIdealAt B S hS X (succMultipleClosedSubspaces B S hS X Z (k + 1)) (op A) ≤
+      change definingIdealAt B S hS X (succMultipleClosedSubspaces B S hS X Z (k + 1)) (op A) ≤
         definingIdealAt B S hS X (succMultipleClosedSubspaces B S hS X Z k) (op A)
       rw [definingIdealAt_succMultipleClosedSubspaces_of_isAffine B S hS Z (k + 1) A hA,
         definingIdealAt_succMultipleClosedSubspaces_of_isAffine B S hS Z k A hA]
       exact Ideal.pow_le_pow_right (by omega))
 
 /-- **`X = X_0 ⊂ X_1 ⊂ ⋯`: the chain is monotone.** -/
-theorem succMultipleClosedSubspaces_monotone (Z : ClosedSubspaces B S hS X.1) :
-    Monotone fun k => (succMultipleClosedSubspaces B S hS X Z k).1 :=
+theorem succMultipleClosedSubspaces_monotone (Z : ClosedSubspaces B S hS X.obj) :
+    Monotone fun k => (succMultipleClosedSubspaces B S hS X Z k).val :=
   monotone_nat_of_le_succ (succMultipleClosedSubspaces_le_succ B S hS Z)
 
 /-- Every `X_k` contains `X = X_0`. -/
-theorem le_succMultipleClosedSubspaces (Z : ClosedSubspaces B S hS X.1) (k : ℕ) :
-    Z.1 ≤ (succMultipleClosedSubspaces B S hS X Z k).1 :=
+theorem le_succMultipleClosedSubspaces (Z : ClosedSubspaces B S hS X.obj) (k : ℕ) :
+    Z.val ≤ (succMultipleClosedSubspaces B S hS X Z k).val :=
   succMultipleClosedSubspaces_monotone B S hS Z (Nat.zero_le k)
 
 /-- **`X_n = X'`.** If the `(n+1)`st power of the defining ideal of `Z` vanishes on every étale
 chart, the closed subspace cut out by that power is all of `X`. -/
-theorem succMultipleClosedSubspaces_eq_top {n : ℕ} (Z : ClosedSubspaces B S hS X.1)
-    (h : ∀ U : SmallEtale B S hS X.1, definingIdealAt B S hS X Z (op U) ^ (n + 1) = ⊥) :
-    (succMultipleClosedSubspaces B S hS X Z n).1 = ⊤ :=
+theorem succMultipleClosedSubspaces_eq_top {n : ℕ} (Z : ClosedSubspaces B S hS X.obj)
+    (h : ∀ U : SmallEtale B S hS X.obj, definingIdealAt B S hS X Z (op U) ^ (n + 1) = ⊥) :
+    (succMultipleClosedSubspaces B S hS X Z n).val = ⊤ :=
   top_unique (le_of_definingIdealSheaf_le B S hS X (topClosedSubspace B S hS X) _
     (structureSubmodule_le_of_forall_isAffine B S hS X _ _ fun A hA => by
-      show definingIdealAt B S hS X (succMultipleClosedSubspaces B S hS X Z n) (op A) ≤ _
+      change definingIdealAt B S hS X (succMultipleClosedSubspaces B S hS X Z n) (op A) ≤ _
       rw [definingIdealAt_succMultipleClosedSubspaces_of_isAffine B S hS Z n A hA, h A]
       exact bot_le))
 
@@ -140,49 +140,49 @@ theorem succMultipleClosedSubspaces_eq_top {n : ℕ} (Z : ClosedSubspaces B S hS
 Let `G ⊂ X` be a thickening and `X_k` the closed subspace cut out by the `(k+1)`st power of its
 ideal.  Reading `X_{k+1}` as an algebraic space, the inverse image of `X_k` along the inclusion
 `X_{k+1} ⟶ X` is a first order thickening of `X_{k+1}`. -/
-theorem isFirstOrderThickening_succMultipleClosedSubspaces {G : Subfunctor X.1}
+theorem isFirstOrderThickening_succMultipleClosedSubspaces {G : Subfunctor X.obj}
     (hG : IsThickening B S hS X G) (k : ℕ) :
     IsFirstOrderThickening B S hS
-      ⟨(succMultipleClosedSubspaces B S hS X ⟨G, hG.1⟩ (k + 1)).1.toFunctor,
-        (succMultipleClosedSubspaces B S hS X ⟨G, hG.1⟩ (k + 1)).2.1⟩
-      ((succMultipleClosedSubspaces B S hS X ⟨G, hG.1⟩ k).1.preimage
-        (succMultipleClosedSubspaces B S hS X ⟨G, hG.1⟩ (k + 1)).1.ι) := by
-  set Z : ClosedSubspaces B S hS X.1 := ⟨G, hG.1⟩ with hZdef
+      ⟨(succMultipleClosedSubspaces B S hS X ⟨G, hG.1⟩ (k + 1)).val.toFunctor,
+        (succMultipleClosedSubspaces B S hS X ⟨G, hG.1⟩ (k + 1)).property.1⟩
+      ((succMultipleClosedSubspaces B S hS X ⟨G, hG.1⟩ k).val.preimage
+        (succMultipleClosedSubspaces B S hS X ⟨G, hG.1⟩ (k + 1)).val.ι) := by
+  set Z : ClosedSubspaces B S hS X.obj := ⟨G, hG.1⟩ with hZdef
   set W : AlgebraicSpaces B S hS :=
-    ⟨(succMultipleClosedSubspaces B S hS X Z (k + 1)).1.toFunctor,
-      (succMultipleClosedSubspaces B S hS X Z (k + 1)).2.1⟩ with hWdef
-  let ι : W ⟶ X := ObjectProperty.homMk (succMultipleClosedSubspaces B S hS X Z (k + 1)).1.ι
-  have hk : IsThickening B S hS X (succMultipleClosedSubspaces B S hS X Z k).1 :=
-    isThickening_of_le B S hS X hG (succMultipleClosedSubspaces B S hS X Z k).2
+    ⟨(succMultipleClosedSubspaces B S hS X Z (k + 1)).val.toFunctor,
+      (succMultipleClosedSubspaces B S hS X Z (k + 1)).property.1⟩ with hWdef
+  let ι : W ⟶ X := ObjectProperty.homMk (succMultipleClosedSubspaces B S hS X Z (k + 1)).val.ι
+  have hk : IsThickening B S hS X (succMultipleClosedSubspaces B S hS X Z k).val :=
+    isThickening_of_le B S hS X hG (succMultipleClosedSubspaces B S hS X Z k).property
       (le_succMultipleClosedSubspaces B S hS Z k)
   refine ⟨isThickening_preimage B S hS _ ι hk, fun U => ?_⟩
   obtain ⟨J, Wf, a, d, hdU, hWaff, hVaff, hcov⟩ := exists_affine_chartDiagram_ofArrows B S hS ι U
   refine definingIdealAt_pow_eq_bot_of_ofArrows B S hS W _ 1 U Wf a hcov fun i => ?_
-  have hVa : IsAffine ((BigFppfOver.toScheme B S hS).obj (d i).V.1.left) := hVaff i
-  have hUa : IsAffine ((BigFppfOver.toScheme B S hS).obj (d i).U.1.left) := by
+  have hVa : IsAffine ((BigFppfOver.toScheme B S hS).obj (d i).V.obj.left) := hVaff i
+  have hUa : IsAffine ((BigFppfOver.toScheme B S hS).obj (d i).U.obj.left) := by
     rw [hdU i]; exact hWaff i
   have hkey := definingIdealAt_preimage_eq_map B S hS ι
     (succMultipleClosedSubspaces B S hS X Z k) (d i).V (d i).U (d i).g (d i).comm.symm
   have htop := definingIdealAt_preimage_eq_map B S hS ι
     (succMultipleClosedSubspaces B S hS X Z (k + 1)) (d i).V (d i).U (d i).g (d i).comm.symm
   -- The inverse image of `X_{k+1}` in itself is the whole space, with zero defining ideal.
-  have hself : (⟨(succMultipleClosedSubspaces B S hS X Z (k + 1)).1.preimage ι.hom,
-      isClosedSubspace_preimage B S hS ι.hom _ X.2 W.2
-        (succMultipleClosedSubspaces B S hS X Z (k + 1)).2⟩ : ClosedSubspaces B S hS W.1) =
+  have hself : (⟨(succMultipleClosedSubspaces B S hS X Z (k + 1)).val.preimage ι.hom,
+      isClosedSubspace_preimage B S hS ι.hom _ X.property W.property
+        (succMultipleClosedSubspaces B S hS X Z (k + 1)).property⟩ : ClosedSubspaces B S hS W.obj) =
       topClosedSubspace B S hS W := by
     refine Subtype.ext ?_
     rw [topClosedSubspace_coe]
     exact (Subfunctor.preimage_eq_top_iff _ _).2 (by
-      show Subfunctor.range (succMultipleClosedSubspaces B S hS X Z (k + 1)).1.ι ≤ _
+      change Subfunctor.range (succMultipleClosedSubspaces B S hS X Z (k + 1)).val.ι ≤ _
       rw [Subfunctor.range_ι])
   rw [hself, definingIdealAt_topClosedSubspace B S hS W (d i).U hUa,
     definingIdealAt_succMultipleClosedSubspaces_of_isAffine B S hS Z (k + 1) (d i).V hVa]
     at htop
   rw [← hdU i]
-  show definingIdealAt B S hS W
-      ⟨(succMultipleClosedSubspaces B S hS X Z k).1.preimage ι.hom,
-        isClosedSubspace_preimage B S hS ι.hom _ X.2 W.2
-          (succMultipleClosedSubspaces B S hS X Z k).2⟩ (op (d i).U) ^ (1 + 1) = ⊥
+  change definingIdealAt B S hS W
+      ⟨(succMultipleClosedSubspaces B S hS X Z k).val.preimage ι.hom,
+        isClosedSubspace_preimage B S hS ι.hom _ X.property W.property
+          (succMultipleClosedSubspaces B S hS X Z k).property⟩ (op (d i).U) ^ (1 + 1) = ⊥
   rw [hkey,
     definingIdealAt_succMultipleClosedSubspaces_of_isAffine B S hS Z k (d i).V hVa]
   exact le_bot_iff.1 ((map_pow_succ_sq_le
@@ -198,15 +198,15 @@ thickening. -/
 the filtration 0 = I^{n+1} ⊂ I^n ⊂ ... ⊂ I ⊂ O_{X'} gives closed subspaces \
 X = X_0 ⊂ X_1 ⊂ ... ⊂ X_n = X', X_k cut out by I^{k+1}, with each X_k ⊂ X_{k+1} a first order \
 thickening (the source's X_{n+1} = X' is a misprint for X_n = X')"]
-theorem exists_idealPow_firstOrderThickening_filtration {n : ℕ} {G : Subfunctor X.1}
+theorem exists_idealPow_firstOrderThickening_filtration {n : ℕ} {G : Subfunctor X.obj}
     (hG : IsNthOrderThickening B S hS n X G) :
-    ∃ Xs : ℕ → ClosedSubspaces B S hS X.1,
-      (Xs 0).1 = G ∧ (Xs n).1 = ⊤ ∧ Monotone (fun k => (Xs k).1) ∧
+    ∃ Xs : ℕ → ClosedSubspaces B S hS X.obj,
+      (Xs 0).val = G ∧ (Xs n).val = ⊤ ∧ Monotone (fun k => (Xs k).val) ∧
       (∀ k, definingIdealSheaf B S hS X (Xs k) =
         idealPowSubmodule (definingIdealSheaf B S hS X ⟨G, hG.1.1⟩) (k + 1)
           (SheafOfModules.unit (structureRingSheaf B S hS X))) ∧
-      ∀ k, IsFirstOrderThickening B S hS ⟨(Xs (k + 1)).1.toFunctor, (Xs (k + 1)).2.1⟩
-        ((Xs k).1.preimage (Xs (k + 1)).1.ι) :=
+      ∀ k, IsFirstOrderThickening B S hS ⟨(Xs (k + 1)).val.toFunctor, (Xs (k + 1)).property.1⟩
+        ((Xs k).val.preimage (Xs (k + 1)).val.ι) :=
   ⟨succMultipleClosedSubspaces B S hS X ⟨G, hG.1.1⟩, rfl,
     succMultipleClosedSubspaces_eq_top B S hS _ hG.2,
     succMultipleClosedSubspaces_monotone B S hS _,

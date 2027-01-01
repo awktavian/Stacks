@@ -148,22 +148,22 @@ lemma graphSubobject_arrow_comp_snd (F G : X.Modules) (U : X.Opens)
 
 /-- An ideal sheaf whose support misses an affine open is the unit ideal there. -/
 private lemma ideal_eq_top_of_notMem_support (J : X.IdealSheafData) (W : X.affineOpens)
-    (hW : ∀ x ∈ (W.1 : Set X), x ∉ (J.support : Set X)) : J.ideal W = ⊤ := by
+    (hW : ∀ x ∈ (W.val : Set X), x ∉ (J.support : Set X)) : J.ideal W = ⊤ := by
   apply PrimeSpectrum.zeroLocus_empty_iff_eq_top.mp
-  have hempty : X.zeroLocus (U := W.1) (J.ideal W) ∩ (W.1 : Set X) = ∅ := by
+  have hempty : X.zeroLocus (U := W.val) (J.ideal W) ∩ (W.val : Set X) = ∅ := by
     rw [← Scheme.IdealSheafData.coe_support_inter]
     ext x
     simp only [Set.mem_inter_iff, Set.mem_empty_iff_false, iff_false, not_and]
     exact fun hx hxW => hW x hxW hx
-  have himage := W.2.fromSpec_image_zeroLocus (J.ideal W)
+  have himage := W.property.fromSpec_image_zeroLocus (J.ideal W)
   rw [hempty] at himage
   exact Set.image_eq_empty.mp himage
 
 /-- The ideal sheaf of the closed complement of `U` is the unit ideal on every affine open
 contained in `U`. -/
 lemma closedIdeal_compl_ideal_eq_top (U : X.Opens) (W : X.affineOpens)
-    (hWU : W.1 ≤ U) :
-    (closedIdeal ⟨(U : Set X)ᶜ, isClosed_compl_iff.mpr U.2⟩).ideal W = ⊤ := by
+    (hWU : W.val ≤ U) :
+    (closedIdeal ⟨(U : Set X)ᶜ, isClosed_compl_iff.mpr U.is_open'⟩).ideal W = ⊤ := by
   refine ideal_eq_top_of_notMem_support _ W fun x hxW hx => ?_
   rw [Scheme.IdealSheafData.coe_support_vanishingIdeal] at hx
   exact hx (hWU hxW)
@@ -183,7 +183,7 @@ lemma isIso_restrictFunctor_map_submodule_ι {K : X.Modules} (P : K.Submodule)
 /-- The sections of `ℐ ^ n K` over an open on which `ℐ` is the unit ideal are all of `K`'s. -/
 lemma idealPowSmul_obj_eq_top (J : X.IdealSheafData) (n : ℕ) (K : X.Modules)
     [K.IsQuasicoherent] (U : X.Opens)
-    (hJ : ∀ W : X.affineOpens, W.1 ≤ U → J.ideal W = ⊤) (W : X.Opens) (hWU : W ≤ U) :
+    (hJ : ∀ W : X.affineOpens, W.val ≤ U → J.ideal W = ⊤) (W : X.Opens) (hWU : W ≤ U) :
     (idealPowSmul J n K).toSubmodule.obj (op W) = ⊤ :=
   localSections_idealPowFamily_eq_top J n K fun V hV => hJ V (hV.trans hWU)
 
@@ -202,7 +202,7 @@ theorem exists_coherent_submodule_of_isIso_restrict [IsNoetherian X] (F K : X.Mo
     ∃ P : K.Submodule, P.toSheafOfModules.IsCoherent ∧
       IsIso ((Scheme.Modules.restrictFunctor U.ι).map P.ι) ∧ Mono (P.ι ≫ p) := by
   classical
-  set J := closedIdeal ⟨(U : Set X)ᶜ, isClosed_compl_iff.mpr U.2⟩ with hJ
+  set J := closedIdeal ⟨(U : Set X)ᶜ, isClosed_compl_iff.mpr U.is_open'⟩ with hJ
   have hKqc : K.IsQuasicoherent := isQuasicoherent_of_isCoherent K
   have hFqc : F.IsQuasicoherent := isQuasicoherent_of_isCoherent F
   -- the sectionwise kernel of `p` vanishes on every open contained in `U`
@@ -223,10 +223,10 @@ theorem exists_coherent_submodule_of_isIso_restrict [IsNoetherian X] (F K : X.Mo
     rw [Scheme.IdealSheafData.coe_support_vanishingIdeal]
     intro hxU
     obtain ⟨-, ⟨V, hV, rfl⟩, hxV, hVU⟩ :=
-      X.isBasis_affineOpens.exists_subset_of_mem_open hxU U.2
+      X.isBasis_affineOpens.exists_subset_of_mem_open hxU U.is_open'
     refine notMem_supp_of_smul_eq_zero K _ hLqc ⟨V, hV⟩ x hxV 1 ?_ ?_ hx
     · intro h
-      have hprime : ((⟨V, hV⟩ : X.affineOpens).2.primeIdealOf ⟨x, hxV⟩).asIdeal.IsPrime :=
+      have hprime : ((⟨V, hV⟩ : X.affineOpens).property.primeIdealOf ⟨x, hxV⟩).asIdeal.IsPrime :=
         inferInstance
       exact hprime.ne_top ((Ideal.eq_top_iff_one _).2 h)
     · intro m hm
@@ -259,13 +259,13 @@ theorem exists_coherent_submodule_of_isIso_restrict [IsNoetherian X] (F K : X.Mo
   -- both the ideal power and the kernel of `p`
   refine mono_of_val_app_injective _ fun W a b hab => ?_
   refine Subtype.ext (sub_eq_zero.1 ?_)
-  have hd0 : (a.1 - b.1 : K.val.obj W) ∈ (kernelSubmodule p).toSubmodule.obj W := by
+  have hd0 : (a.val - b.val : K.val.obj W) ∈ (kernelSubmodule p).toSubmodule.obj W := by
     rw [kernelSubmodule_toSubmodule_obj, LinearMap.mem_ker, map_sub, sub_eq_zero]
     exact hab
-  have hdP : (a.1 - b.1 : K.val.obj W) ∈ (idealPowSmul J m K).toSubmodule.obj W :=
-    Submodule.sub_mem _ a.2 b.2
+  have hdP : (a.val - b.val : K.val.obj W) ∈ (idealPowSmul J m K).toSubmodule.obj W :=
+    Submodule.sub_mem _ a.property b.property
   have hbot := mem_submodule_of_affine (⊥ : K.Submodule) W.unop
-    (a.1 - b.1) fun V i => by
+    (a.val - b.val) fun V i => by
       have h1 := (idealPowSmul J m K).toSubmodule.map_mem i.op hdP
       have h2 := (kernelSubmodule p).toSubmodule.map_mem i.op hd0
       have hinf := hm V

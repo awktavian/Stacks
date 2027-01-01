@@ -55,6 +55,13 @@ Stacks 07SF implies it, and the second form of the statement assumes that bound 
 * [Stacks Project, Lemma 75.10.8 (Tag 08HB)](https://stacks.math.columbia.edu/tag/08HB)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Cardinal
@@ -63,7 +70,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 2000] SheafOfModules.instAbelian
 attribute [local instance 3000] Abelian.toPreadditive
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -77,7 +83,7 @@ variable {hZ : B.Contains (⊤_ Scheme.{u})} {I : Type u} [Preorder I] [IsDirect
 quasi-separated and that perfect objects descend along every directed system presented as the
 base change of Situation 09RH along `y`. -/
 def PerfectObjectsDescendOver (Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
-    (y : Y ⟶ (D.stage D.base).1) : Prop :=
+    (y : Y ⟶ (D.stage D.base).obj) : Prop :=
   IsQuasiCompactSpace B S hS Y ∧ IsAbsolutelyQuasiSeparated B S hS hZ Y ∧
     ∀ (hY : IsAlgebraicSpace B S hS Y)
       (Sys : PullbackData.LimitSystem (A := AlgebraicSpaces B S hS) ⟨Y, hY⟩ D.Stages),
@@ -87,7 +93,7 @@ def PerfectObjectsDescendOver (Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
 `AlgebraicGeometry.Space.DescentSituation.PerfectObjectsDescendOver`, under the chapter's
 convention of Stacks 07SD. -/
 theorem perfectObjectsDescendOver_self (hconv : SiteContainsBaseChangeLimits B S hS D.system) :
-    D.PerfectObjectsDescendOver (D.stage D.base).1 (𝟙 _) :=
+    D.PerfectObjectsDescendOver (D.stage D.base).obj (𝟙 _) :=
   qcqs_induction_on_self B S hS hZ (D.stage D.base) (D.quasiCompact D.base)
     (D.quasiSeparated D.base) D.PerfectObjectsDescendOver
     (fun _ hVaff => ⟨hVaff.isQuasiCompactSpace,
@@ -110,17 +116,18 @@ system satisfies the convention of Stacks 07SD
 theorem perfect_isColim_and_perfectObjectsDescend_of_siteContainsBaseChangeLimits
     (hconv : SiteContainsBaseChangeLimits B S hS D.system) :
     letI := HasDerivedCategory.standard (Modules.{u, u} B S hS
-        (D.stage D.base).1 (D.stage D.base).2)
-    (∀ E₀ K₀ : @DerivedCategory (Modules.{u, u} B S hS (D.stage D.base).1 (D.stage D.base).2)
+        (D.stage D.base).obj (D.stage D.base).property)
+    (∀ E₀ K₀ : @DerivedCategory
+        (Modules.{u, u} B S hS (D.stage D.base).obj (D.stage D.base).property)
       _ _ (HasDerivedCategory.standard _),
-      (smallEtaleRingedSite B S hS (D.stage D.base).1 (D.stage D.base).2).IsPerfect E₀ →
-      (smallEtaleRingedSite B S hS (D.stage D.base).1 (D.stage D.base).2).IsPerfect K₀ →
+      (smallEtaleRingedSite B S hS (D.stage D.base).obj (D.stage D.base).property).IsPerfect E₀ →
+      (smallEtaleRingedSite B S hS (D.stage D.base).obj (D.stage D.base).property).IsPerfect K₀ →
         D.stagesLimitSystem.IsColim (DerivedPullbackComposition.canonical B S hS).toPullbackData
           E₀ K₀) ∧
-      PerfectObjectsDescend (fun i : D.Stages => D.projection i.1) :=
+      PerfectObjectsDescend (fun i : D.Stages => D.projection i.val) :=
   ⟨fun E₀ K₀ hE₀ hK₀ => D.stagesBaseChangeData.isColim_of_isPerfect hconv (D.quasiCompact D.base)
       (D.quasiSeparated D.base) E₀ K₀ hE₀ hK₀,
-    (D.perfectObjectsDescendOver_self hconv).2.2 (D.stage D.base).2 D.stagesLimitSystem
+    (D.perfectObjectsDescendOver_self hconv).2.2 (D.stage D.base).property D.stagesLimitSystem
       D.stagesBaseChangeData⟩
 
 /-- **Stacks 09RJ: the category of perfect objects on the limit is the colimit of the categories
@@ -133,14 +140,15 @@ of perfect objects on the stages.**  In Situation 09RH:
   `D(𝒪_{X_i})`, `i ≥ 0` (its essential surjectivity). -/
 theorem perfect_isColim_and_perfectObjectsDescend (hI : #I < B.cutoff.ord.cof) :
     letI := HasDerivedCategory.standard (Modules.{u, u} B S hS
-        (D.stage D.base).1 (D.stage D.base).2)
-    (∀ E₀ K₀ : @DerivedCategory (Modules.{u, u} B S hS (D.stage D.base).1 (D.stage D.base).2)
+        (D.stage D.base).obj (D.stage D.base).property)
+    (∀ E₀ K₀ : @DerivedCategory
+        (Modules.{u, u} B S hS (D.stage D.base).obj (D.stage D.base).property)
       _ _ (HasDerivedCategory.standard _),
-      (smallEtaleRingedSite B S hS (D.stage D.base).1 (D.stage D.base).2).IsPerfect E₀ →
-      (smallEtaleRingedSite B S hS (D.stage D.base).1 (D.stage D.base).2).IsPerfect K₀ →
+      (smallEtaleRingedSite B S hS (D.stage D.base).obj (D.stage D.base).property).IsPerfect E₀ →
+      (smallEtaleRingedSite B S hS (D.stage D.base).obj (D.stage D.base).property).IsPerfect K₀ →
         D.stagesLimitSystem.IsColim (DerivedPullbackComposition.canonical B S hS).toPullbackData
           E₀ K₀) ∧
-      PerfectObjectsDescend (fun i : D.Stages => D.projection i.1) :=
+      PerfectObjectsDescend (fun i : D.Stages => D.projection i.val) :=
   D.perfect_isColim_and_perfectObjectsDescend_of_siteContainsBaseChangeLimits
     (D.siteContainsBaseChangeLimits_of_lt_cof hI)
 

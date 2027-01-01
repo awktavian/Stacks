@@ -176,6 +176,10 @@ choice.  It is the degree-one piece of
 * [Stacks Project, Tag 09RN](https://stacks.math.columbia.edu/tag/09RN)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -211,7 +215,7 @@ For a closed immersion this is the conormal module `𝒞_{Z/X}` of Stacks 04CN; 
 with the `𝓘/𝓘²` of the source is `AlgebraicGeometry.Space.conormalIdealQuotientIso` below.  No
 hypothesis is imposed on `i`, exactly as for the conormal algebra
 `AlgebraicGeometry.Space.conormalAlgebra` of which this is the degree-one piece. -/
-def conormalModuleOfHom (i : Z ⟶ X) : Modules.{u, u} B S hS Z.1 Z.2 :=
+def conormalModuleOfHom (i : Z ⟶ X) : Modules.{u, u} B S hS Z.obj Z.property :=
   (modulePullback B S hS i).obj (kernelIdealSheaf B S hS i).toSheafOfModules
 
 /-- The conormal module of a morphism is the degree-one piece of its conormal algebra. -/
@@ -223,7 +227,7 @@ theorem conormalModuleOfHom_eq_conormalAlgebra_piece_one (i : Z ⟶ X) :
 module `AlgebraicGeometry.Space.conormalModule` of the subspace: the kernel ideal sheaf of the
 inclusion is the defining ideal sheaf of the subspace. -/
 theorem conormalModuleOfHom_eq_conormalModule (Y : AlgebraicSpaces B S hS)
-    (W : ClosedSubspaces B S hS Y.1) :
+    (W : ClosedSubspaces B S hS Y.obj) :
     conormalModuleOfHom B S hS (subspaceInclusion B S hS Y W) = conormalModule B S hS Y W :=
   rfl
 
@@ -242,20 +246,20 @@ theorem isQuasicoherentOnSite_conormalModuleOfHom (i : Z ⟶ X)
 discharges the hypothesis `h03DO` of
 `AlgebraicGeometry.Space.isQuasicoherentOnSite_conormalModule_of_h03DO`. -/
 theorem isQuasicoherentOnSite_conormalModule (Y : AlgebraicSpaces B S hS)
-    (W : ClosedSubspaces B S hS Y.1) :
+    (W : ClosedSubspaces B S hS Y.obj) :
     (conormalModule B S hS Y W).IsQuasicoherentOnSite :=
   conormalModuleOfHom_eq_conormalModule B S hS Y W ▸
-    isQuasicoherentOnSite_conormalModuleOfHom B S hS (subspaceInclusion B S hS Y W) W.2.2
+    isQuasicoherentOnSite_conormalModuleOfHom B S hS (subspaceInclusion B S hS Y W) W.property.2
 
 /-! ### The ideal square and the quotient `𝓘/𝓘²` -/
 
 /-- The kernel ideal sheaf `𝓘` of a morphism of algebraic spaces, as an `𝒪_X`-module. -/
-abbrev kernelIdealModule (i : Z ⟶ X) : Modules.{u, u} B S hS X.1 X.2 :=
+abbrev kernelIdealModule (i : Z ⟶ X) : Modules.{u, u} B S hS X.obj X.property :=
   (kernelIdealSheaf B S hS i).toSheafOfModules
 
 /-- The square of the ideal of sections of `𝓘` over an étale chart is the product of that ideal
 with itself. -/
-theorem idealAt_sq_eq_mul (i : Z ⟶ X) (U : (SmallEtale B S hS X.1)ᵒᵖ) :
+theorem idealAt_sq_eq_mul (i : Z ⟶ X) (U : (SmallEtale B S hS X.obj)ᵒᵖ) :
     SheafOfModules.idealAt (kernelIdealSheaf B S hS i) U ^ 2 =
       SheafOfModules.idealAt (kernelIdealSheaf B S hS i) U *
         SheafOfModules.idealAt (kernelIdealSheaf B S hS i) U := by
@@ -272,7 +276,7 @@ theorem idealSheafPow_two_le_kernelIdealSheaf (i : Z ⟶ X) :
 
 /-- **The ideal square `𝓘²`**, as an `𝒪_X`-module: the second power of the kernel ideal sheaf of
 `i : Z ⟶ X`, in the family of powers from which the conormal algebra of Stacks 09RN is built. -/
-abbrev conormalIdealSquareModule (i : Z ⟶ X) : Modules.{u, u} B S hS X.1 X.2 :=
+abbrev conormalIdealSquareModule (i : Z ⟶ X) : Modules.{u, u} B S hS X.obj X.property :=
   (SheafOfModules.idealSheafPow (kernelIdealSheaf B S hS i) 2).toSheafOfModules
 
 /-- **The inclusion `𝓘² ⟶ 𝓘`.** -/
@@ -283,16 +287,16 @@ abbrev conormalIdealSquareι (i : Z ⟶ X) :
 
 
 /-- The inclusion `𝓘² ⟶ 𝓘` is the identity on underlying sections. -/
-theorem conormalIdealSquareι_val_app (i : Z ⟶ X) (U : (SmallEtale B S hS X.1)ᵒᵖ)
+theorem conormalIdealSquareι_val_app (i : Z ⟶ X) (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (z : (conormalIdealSquareModule B S hS i).val.obj U) :
     (conormalIdealSquareι B S hS i).val.app U z =
-      ⟨z.1, idealSheafPow_two_le_kernelIdealSheaf B S hS i U z.2⟩ :=
+      ⟨z.val, idealSheafPow_two_le_kernelIdealSheaf B S hS i U z.property⟩ :=
   rfl
 
 /-- **The `𝒪_X`-module `𝓘/𝓘²`** of a morphism `i : Z ⟶ X` of algebraic spaces: the cokernel of
 the inclusion of the ideal square into the kernel ideal sheaf of `i`. -/
-def conormalIdealQuotient (i : Z ⟶ X) : Modules.{u, u} B S hS X.1 X.2 :=
-  cokernel (C := Modules.{u, u} B S hS X.1 X.2) (conormalIdealSquareι B S hS i)
+def conormalIdealQuotient (i : Z ⟶ X) : Modules.{u, u} B S hS X.obj X.property :=
+  cokernel (C := Modules.{u, u} B S hS X.obj X.property) (conormalIdealSquareι B S hS i)
 
 /-- The projection `𝓘 ⟶ 𝓘/𝓘²`. -/
 def conormalIdealQuotientπ (i : Z ⟶ X) :
@@ -310,15 +314,15 @@ theorem conormalIdealSquareι_comp_conormalIdealQuotientπ (i : Z ⟶ X) :
   cokernel.condition _
 
 /-- A section of `𝓘` lying in `𝓘²` dies in `𝓘/𝓘²`. -/
-theorem conormalIdealQuotientπ_apply_eq_zero (i : Z ⟶ X) (U : (SmallEtale B S hS X.1)ᵒᵖ)
+theorem conormalIdealQuotientπ_apply_eq_zero (i : Z ⟶ X) (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (z : (kernelIdealModule B S hS i).val.obj U)
-    (hz : (z.1 : ToType ((structureRingSheaf B S hS X).obj.obj U)) ∈
+    (hz : (z.val : ToType ((structureRingSheaf B S hS X).obj.obj U)) ∈
       SheafOfModules.idealAt (SheafOfModules.idealSheafPow (kernelIdealSheaf B S hS i) 2) U) :
     (conormalIdealQuotientπ B S hS i).val.app U z = 0 :=
   Stacks.SheafOfModules.val_app_apply_eq_zero (conormalIdealSquareι B S hS i)
     (conormalIdealQuotientπ B S hS i)
     (conormalIdealSquareι_comp_conormalIdealQuotientπ B S hS i) U
-    (⟨z.1, hz⟩ : (conormalIdealSquareModule B S hS i).val.obj U)
+    (⟨z.val, hz⟩ : (conormalIdealSquareModule B S hS i).val.obj U)
 
 /-! ### A map out of `𝓘` into an annihilated module kills `𝓘²` -/
 
@@ -326,8 +330,8 @@ theorem conormalIdealQuotientπ_apply_eq_zero (i : Z ⟶ X) (U : (SmallEtale B S
 `𝒪_X`-linear map into a module annihilated by `𝓘`: the map is `𝒪_X`-linear and the first factor
 of each product acts as zero on the target. -/
 theorem app_apply_eq_zero_of_mem_idealAt_mul (i : Z ⟶ X)
-    {M : Modules.{u, u} B S hS X.1 X.2} (hM : AnnihilatedByKerIdeal B S hS i M)
-    (φ : kernelIdealModule B S hS i ⟶ M) (U : (SmallEtale B S hS X.1)ᵒᵖ)
+    {M : Modules.{u, u} B S hS X.obj X.property} (hM : AnnihilatedByKerIdeal B S hS i M)
+    (φ : kernelIdealModule B S hS i ⟶ M) (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (w : ToType ((structureRingSheaf B S hS X).obj.obj U))
     (hw : w ∈ SheafOfModules.idealAt (kernelIdealSheaf B S hS i) U *
       SheafOfModules.idealAt (kernelIdealSheaf B S hS i) U)
@@ -373,29 +377,29 @@ of two sections of `𝓘`, where
 `AlgebraicGeometry.Space.app_apply_eq_zero_of_mem_idealAt_mul` applies; the target is a
 sheaf, so a section killed locally is killed. -/
 theorem app_apply_conormalIdealSquareι_eq_zero (i : Z ⟶ X)
-    {M : Modules.{u, u} B S hS X.1 X.2} (hM : AnnihilatedByKerIdeal B S hS i M)
-    (φ : kernelIdealModule B S hS i ⟶ M) (U : (SmallEtale B S hS X.1)ᵒᵖ)
+    {M : Modules.{u, u} B S hS X.obj X.property} (hM : AnnihilatedByKerIdeal B S hS i M)
+    (φ : kernelIdealModule B S hS i ⟶ M) (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (z : (conormalIdealSquareModule B S hS i).val.obj U) :
     φ.val.app U ((conormalIdealSquareι B S hS i).val.app U z) = 0 := by
   rw [conormalIdealSquareι_val_app]
-  refine Stacks.SheafOfModules.eq_zero_of_locally_eq_zero _ z.2 fun {W} g hg => ?_
+  refine Stacks.SheafOfModules.eq_zero_of_locally_eq_zero _ z.property fun {W} g hg => ?_
   have hnat : M.val.map g.op (φ.val.app U
-        (⟨z.1, idealSheafPow_two_le_kernelIdealSheaf B S hS i U z.2⟩ :
+        (⟨z.val, idealSheafPow_two_le_kernelIdealSheaf B S hS i U z.property⟩ :
           (kernelIdealModule B S hS i).val.obj U)) =
       φ.val.app (op W) ((kernelIdealModule B S hS i).val.map g.op
-        (⟨z.1, idealSheafPow_two_le_kernelIdealSheaf B S hS i U z.2⟩ :
+        (⟨z.val, idealSheafPow_two_le_kernelIdealSheaf B S hS i U z.property⟩ :
           (kernelIdealModule B S hS i).val.obj U)) :=
     (PresheafOfModules.naturality_apply φ.val g.op _).symm
   rw [hnat]
   exact app_apply_eq_zero_of_mem_idealAt_mul B S hS i hM φ (op W)
-    (((structureRingSheaf B S hS X).obj.map g.op).hom z.1)
+    (((structureRingSheaf B S hS X).obj.map g.op).hom z.val)
     ((idealAt_sq_eq_mul B S hS i (op W)).le hg)
     (SheafOfModules.map_mem_idealAt g.op
-      (idealSheafPow_two_le_kernelIdealSheaf B S hS i U z.2))
+      (idealSheafPow_two_le_kernelIdealSheaf B S hS i U z.property))
 
 /-- **An `𝒪_X`-linear map out of `𝓘` into a module annihilated by `𝓘` kills `𝓘²`.** -/
 theorem conormalIdealSquareι_comp_eq_zero (i : Z ⟶ X)
-    {M : Modules.{u, u} B S hS X.1 X.2} (hM : AnnihilatedByKerIdeal B S hS i M)
+    {M : Modules.{u, u} B S hS X.obj X.property} (hM : AnnihilatedByKerIdeal B S hS i M)
     (φ : kernelIdealModule B S hS i ⟶ M) :
     conormalIdealSquareι B S hS i ≫ φ = 0 := by
   refine (SheafOfModules.forget _).map_injective ?_
@@ -435,7 +439,7 @@ theorem annihilatedByKerIdeal_conormalIdealQuotient (i : Z ⟶ X) :
     exact (((conormalIdealQuotientπ B S hS i).val.app (op W)).hom.map_smul b t).symm.trans
       (conormalIdealQuotientπ_apply_eq_zero B S hS i (op W) (b • t)
         (SheafOfModules.mem_idealSheafPow_of_mem_pow (kernelIdealSheaf B S hS i) 2
-          ((idealAt_sq_eq_mul B S hS i (op W)).ge (Submodule.mul_mem_mul hc t.2))))
+          ((idealAt_sq_eq_mul B S hS i (op W)).ge (Submodule.mul_mem_mul hc t.property))))
   obtain ⟨t, ht⟩ := hsec g hg
   exact ((conormalIdealQuotient B S hS i).val.map_smul g.op a m).trans
     (key _ (SheafOfModules.map_mem_idealAt g.op ((SheafOfModules.mem_kerIdeal _ U a).1 ha))
@@ -527,7 +531,7 @@ def conormalIdealQuotientIso (i : Z ⟶ X) (hi : IsClosedImmersion B S hS i.hom)
   have : Mono (conormalIdealQuotientToPushforward B S hS i) :=
     (isSplitMono_conormalIdealQuotientToPushforward B S hS i hi).mono
   have : IsIso (conormalIdealQuotientToPushforward B S hS i) :=
-    isIso_of_mono_of_epi (C := Modules.{u, u} B S hS X.1 X.2)
+    isIso_of_mono_of_epi (C := Modules.{u, u} B S hS X.obj X.property)
       (conormalIdealQuotientToPushforward B S hS i)
   asIso (conormalIdealQuotientToPushforward B S hS i)
 

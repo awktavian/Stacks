@@ -21,6 +21,13 @@ small étale sites, along which perfectness is invariant.
   the inverse equivalence.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.relocalizeModulesEquivalence_functor_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -29,7 +36,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 
 variable (B : BigFppfSite.{u}) {T S : Scheme.{u}} (hT : B.Contains T) (hS : B.Contains S)
@@ -38,7 +44,7 @@ variable (B : BigFppfSite.{u}) {T S : Scheme.{u}} (hT : B.Contains T) (hS : B.Co
 
 /-- The structure map of the reindexing of `𝒪_{Λ X}` back along the equivalence of small étale
 sites is invertible. -/
-instance isIso_reindexBackSharp_relocalize :
+theorem isIso_reindexBackSharp_relocalize :
     IsIso (Stacks.SheafOfModules.reindexBackSharp (J' := SmallEtale.topology B T hT X)
       (SmallEtale.relocalize B hT hS g X hX) (relocalizeRingSheaf B hT hS g X hX)) := by
   have : IsIso ((sheafToPresheaf _ _).map (Stacks.SheafOfModules.reindexBackSharp

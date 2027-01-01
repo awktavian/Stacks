@@ -87,8 +87,8 @@ small étale ringed topos of an algebraic space makes every definitional unfoldi
 
   That factorisation *is* available:
   `AlgebraicGeometry.Space.moduleSheafFunctor_map_modulePullbackAdjunction_unit_app` of
-  `StacksFrontier/AlgebraicGeometry/Spaces/EtaleModulePullbackUnitStepTwo.lean` says that the unit of
-  `AlgebraicGeometry.Space.modulePullbackAdjunction` is, on underlying sheaves of sets, the
+  `StacksFrontier/AlgebraicGeometry/Spaces/EtaleModulePullbackUnitStepTwo.lean` says that the unit
+  of `AlgebraicGeometry.Space.modulePullbackAdjunction` is, on underlying sheaves of sets, the
   transpose of `pullbackScalarUnit` along the adjunction of small étale topoi of Stacks 03G2,
   part (3); it is the transported form of
   `Stacks.Sheaves.GradedAlgebraEssentiallySmall.moduleSheafFunctor_map_modulesPullbackUnit`, and
@@ -162,7 +162,7 @@ the unit sections (`AlgebraicGeometry.Space.modulePullbackHomFMap_app`), and the
 transpose here is `kernelIdealSheafZPowFMap` by
 `AlgebraicGeometry.Space.modulePullbackHomFMap_kernelIdealSheafZPowPullbackMap`. -/
 theorem kernelIdealSheafZPowPullbackMap_app_modulePullbackUnitSection (n : ℤ)
-    (d : ChartDiagram B S hS X.1 X'.1 g.hom)
+    (d : ChartDiagram B S hS X.obj X'.obj g.hom)
     (s : (kernelIdealSheafZPow B S hS (i ≫ g) n).toSheafOfModules.val.obj (op d.V)) :
     (kernelIdealSheafZPowPullbackMap B S hS i g n).val.app (op d.U)
         (modulePullbackUnitSection B S hS g
@@ -186,12 +186,12 @@ This is
 `AlgebraicGeometry.Space.kernelIdealSheafZPowPullbackMap_app_modulePullbackUnitSection` followed
 by the chartwise formula `AlgebraicGeometry.Space.kernelIdealSheafZPowFMap_app_coe`. -/
 theorem kernelIdealSheafZPowPullbackMap_app_modulePullbackUnitSection_coe (n : ℤ)
-    (d : ChartDiagram B S hS X.1 X'.1 g.hom)
+    (d : ChartDiagram B S hS X.obj X'.obj g.hom)
     (s : (kernelIdealSheafZPow B S hS (i ≫ g) n).toSheafOfModules.val.obj (op d.V)) :
     ((kernelIdealSheafZPowPullbackMap B S hS i g n).val.app (op d.U)
         (modulePullbackUnitSection B S hS g
-          (kernelIdealSheafZPow B S hS (i ≫ g) n).toSheafOfModules d s)).1 =
-      (chartDiagramPullback B S hS g d).hom s.1 :=
+          (kernelIdealSheafZPow B S hS (i ≫ g) n).toSheafOfModules d s)).val =
+      (chartDiagramPullback B S hS g d).hom s.val :=
   (congrArg Subtype.val
       (kernelIdealSheafZPowPullbackMap_app_modulePullbackUnitSection B S hS i g n d s)).trans
     (kernelIdealSheafZPowFMap_app_coe B S hS i g n d s)
@@ -210,7 +210,7 @@ vertical morphism of `d`
 (`AlgebraicGeometry.Space.kernelIdealSheafZPowPullbackMap_app_modulePullbackUnitSection_coe`),
 which is a homomorphism of rings. -/
 theorem kernelIdealSheafZPowPullbackMap_mul_modulePullbackUnitSection_coe (p q : ℤ)
-    (d : ChartDiagram B S hS X.1 X'.1 g.hom)
+    (d : ChartDiagram B S hS X.obj X'.obj g.hom)
     (s : (kernelIdealSheafZPow B S hS (i ≫ g) p).toSheafOfModules.val.obj (op d.V))
     (t : (kernelIdealSheafZPow B S hS (i ≫ g) q).toSheafOfModules.val.obj (op d.V)) :
     SheafOfModules.reesVal (kernelIdealSheaf B S hS i)
@@ -254,7 +254,7 @@ degreewise family on the generator sections of the pure tensors `1 ⊗ x` rather
 sections of a chart diagram; the `What is not proved` section records what identifying the two
 is waiting for. -/
 theorem kernelIdealSheafZPowPullbackMap_mul_modulePullbackUnitSection (p q : ℤ)
-    (d : ChartDiagram B S hS X.1 X'.1 g.hom)
+    (d : ChartDiagram B S hS X.obj X'.obj g.hom)
     (s : (kernelIdealSheafZPow B S hS (i ≫ g) p).toSheafOfModules.val.obj (op d.V))
     (t : (kernelIdealSheafZPow B S hS (i ≫ g) q).toSheafOfModules.val.obj (op d.V)) :
     (kernelIdealSheafZPowPullbackMap B S hS i g (p + q)).val.app (op d.U)

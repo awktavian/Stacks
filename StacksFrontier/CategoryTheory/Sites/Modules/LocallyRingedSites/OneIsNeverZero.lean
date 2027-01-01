@@ -200,7 +200,7 @@ theorem isIso_oneIsNeverZero_iff (O : Sheaf J CommRingCat.{w}) :
 
 end ZeroAndOne
 
-section RingedTopos
+section RingedSite
 
 attribute [local instance] CategoryTheory.hasInitialSheafOfTypes
 
@@ -225,7 +225,7 @@ theorem condition1_iff_locallyUnitOrCounit :
     exact key
   · intro h U a
     obtain ⟨S, hP⟩ := h U a
-    refine ⟨S.1, S.2, fun V g hg => ?_⟩
+    refine ⟨S.val, S.property, fun V g hg => ?_⟩
     have key : IsUnit (Stacks.Sheaves.LocallyRingedSite.restrict X.O g a) ∨
         IsUnit (1 - Stacks.Sheaves.LocallyRingedSite.restrict X.O g a) := hP g hg
     refine key.imp id fun hu => ?_
@@ -280,7 +280,7 @@ theorem nontrivial_stalkRingObj (h : IsIso (oneIsNeverZero X.J X.O))
   have pt := l.lift (Fork.ofι (𝟙 (p.stalk.obj (singletonSheaf X.J))) (by rw [heq]))
   exact hempty.elim (pt (hT.from (PUnit.{u + 1} : Type u) PUnit.unit))
 
-end RingedTopos
+end RingedSite
 
 end Stacks.Sheaves.LocallyRingedSite
 

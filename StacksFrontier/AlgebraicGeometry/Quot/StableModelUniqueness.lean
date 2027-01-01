@@ -43,6 +43,7 @@ namespace Stacks.Models
 variable {R K : Type u} [CommRing R] [IsDomain R] [IsDiscreteValuationRing R]
   [Field K] [Algebra R K] [IsFractionRing R K]
 
+omit [IsDiscreteValuationRing R] in
 /-- **The uniqueness half of [Stacks, Tag 0E97].** Let `R` be a discrete valuation ring with
 fraction field `K` and `C` a smooth proper curve over `K` with `K = H⁰(C, 𝒪_C)` and genus `g`. If
 `X` and `X'` are models of `C` which are stable families of genus `g` curves over `R`, there is at
@@ -81,7 +82,7 @@ theorem existsUnique_isModelHom_iso_of_specialFibre_of_isAdicComplete
       (_g_compatible : ∀ n, adicBaseChangeSucc A I fX n ≫ g (n + 1) =
         g n ≫ adicBaseChangeSucc A I fY n),
       ∃! algebraization : {h : X ⟶ Y // h ≫ fY = fX},
-        ∀ n, adicBaseChangeMap A I algebraization.1 algebraization.2 n = g n)
+        ∀ n, adicBaseChangeMap A I algebraization.val algebraization.property n = g n)
     (hc : IsAdicComplete (maximalIdeal R) R)
     {V W X X' : Scheme.{u}} {v : V ⟶ Spec (.of K)} {pW : W ⟶ Spec (.of R)}
     {p : X ⟶ Spec (.of R)} {p' : X' ⟶ Spec (.of R)}

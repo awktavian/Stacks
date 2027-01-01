@@ -151,11 +151,11 @@ For a sheaf `H` on the spaces-étale site of `X`, a section of `f_*(H|_{X_étale
 scheme chart `V` of `Y` is a section of `H` over `X ×_Y V` by
 `AlgebraicGeometry.Space.smallToposMorphismTypeU_comparison`, and its projection to a chart of
 `X` above `X ×_Y V` is its restriction along the morphism to `X ×_Y V` indexing that chart. -/
-theorem directImageChartProjection_comparison (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
+theorem directImageChartProjection_comparison (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op)
     (H : Sheaf (SpacesEtale.topology B S hS X) (Type u))
     (a : (smallEtaleDirectImage B S hS f ⋙
-      Sheaf.sectionsFunctor (SmallEtale.topology B S hS Y.1) (op V)).obj
+      Sheaf.sectionsFunctor (SmallEtale.topology B S hS Y.obj) (op V)).obj
       ((smallEtaleComparisonRestriction B S hS X).obj H)) :
     (directImageChartProjection B S hS f V j).app
         ((smallEtaleComparisonRestriction B S hS X).obj H) a =
@@ -168,7 +168,7 @@ theorem directImageChartProjection_comparison (f : X ⟶ Y) (V : SmallEtale B S 
   refine Eq.trans ?_ (ranProj_unit_app B S hS X (chartBaseChange B S hS f V) H j
     (((smallEtaleComparisonRestriction B S hS X).asEquivalence.unitIso.inv.app H).hom.app
       (op (chartBaseChange B S hS f V)) a))
-  show (ranProj B S hS X (chartBaseChange B S hS f V) j).app
+  change (ranProj B S hS X (chartBaseChange B S hS f V) j).app
       ((smallEtaleComparisonRestriction B S hS X).obj H)
       (((smallEtaleComparisonRanIso B S hS X).hom.app
         ((smallEtaleComparisonRestriction B S hS X).obj H)).hom.app
@@ -183,13 +183,13 @@ of it on the spaces-étale site.**  This is
 `AlgebraicGeometry.Space.directImageChartProjection_comparison` moved across a morphism
 `F ⟶ H|_{X_étale}` by naturality of the chart projection in the sheaf,
 `AlgebraicGeometry.Space.directImageChartProjection_map`. -/
-theorem directImageChartProjection_presentation (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
+theorem directImageChartProjection_presentation (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op)
-    (F : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
+    (F : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
     (H : Sheaf (SpacesEtale.topology B S hS X) (Type u))
     (e : F ⟶ (smallEtaleComparisonRestriction B S hS X).obj H)
     (a : (smallEtaleDirectImage B S hS f ⋙
-      Sheaf.sectionsFunctor (SmallEtale.topology B S hS Y.1) (op V)).obj F) :
+      Sheaf.sectionsFunctor (SmallEtale.topology B S hS Y.obj) (op V)).obj F) :
     e.hom.app j.right ((directImageChartProjection B S hS f V j).app F a) =
       H.obj.map j.hom
         (((smallEtaleDirectImage B S hS f).map e ≫
@@ -204,15 +204,15 @@ presentation of the sheaf on the spaces-étale site taken as a parameter: every 
 and keeping it abstract is what stops the quasi-inverse of the comparison equivalence from
 appearing in a goal. -/
 private theorem directImageChartProjection_comp_aux (f : X ⟶ Y) (g : Y ⟶ Z)
-    (W : SmallEtale B S hS Z.1)
+    (W : SmallEtale B S hS Z.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS g W)) (comparisonFunctor B S hS Y).op)
     (k : StructuredArrow (op (chartBaseChange B S hS f j.right.unop))
       (comparisonFunctor B S hS X).op)
-    (F : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
+    (F : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
     (H : Sheaf (SpacesEtale.topology B S hS X) (Type u))
     (e : F ≅ (smallEtaleComparisonRestriction B S hS X).obj H)
     (α : (smallEtaleDirectImage B S hS g ⋙
-      Sheaf.sectionsFunctor (SmallEtale.topology B S hS Z.1) (op W)).obj
+      Sheaf.sectionsFunctor (SmallEtale.topology B S hS Z.obj) (op W)).obj
       ((smallEtaleDirectImage B S hS f).obj F)) :
     (directImageChartProjection B S hS (f ≫ g) W
           (StructuredArrow.mk ((chartBaseChangeComp B S hS f g W j).op ≫ k.hom))).app F
@@ -264,13 +264,13 @@ then to `k`.
 This is the statement of sheaves of sets; the form the deformation theory uses is
 `AlgebraicGeometry.Space.directImageChartProjection_pushforwardRingSheafCompInv`. -/
 theorem directImageChartProjection_smallToposMorphismTypeU_comp (f : X ⟶ Y) (g : Y ⟶ Z)
-    (W : SmallEtale B S hS Z.1)
+    (W : SmallEtale B S hS Z.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS g W)) (comparisonFunctor B S hS Y).op)
     (k : StructuredArrow (op (chartBaseChange B S hS f j.right.unop))
       (comparisonFunctor B S hS X).op)
-    (F : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
+    (F : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
     (α : (smallEtaleDirectImage B S hS g ⋙
-      Sheaf.sectionsFunctor (SmallEtale.topology B S hS Z.1) (op W)).obj
+      Sheaf.sectionsFunctor (SmallEtale.topology B S hS Z.obj) (op W)).obj
       ((smallEtaleDirectImage B S hS f).obj F)) :
     (directImageChartProjection B S hS (f ≫ g) W
           (StructuredArrow.mk ((chartBaseChangeComp B S hS f g W j).op ≫ k.hom))).app F
@@ -287,13 +287,13 @@ comparison of the underlying sheaves of sets.**  Its second factor is the identi
 by construction, and its first is the given natural transformation by
 `Stacks.Sheaves.ToposPullback.ringSheafMap_pullbackRingSheafMapOfNatTrans`. -/
 theorem app_pushforwardRingSheafCompInv (f : X ⟶ Y) (g : Y ⟶ Z)
-    (O : Sheaf (SmallEtale.topology B S hS X.1) RingCat.{u})
-    (V : (SmallEtale B S hS Z.1)ᵒᵖ)
-    (a : ToType ((pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS Z.1)
+    (O : Sheaf (SmallEtale.topology B S hS X.obj) RingCat.{u})
+    (V : (SmallEtale B S hS Z.obj)ᵒᵖ)
+    (a : ToType ((pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS Z.obj)
       (smallToposMorphismTypeU B S hS (f ≫ g)).pushforward O).obj.obj V)) :
     (pushforwardRingSheafCompInv B S hS f g O).hom.app V a =
       ((smallToposMorphismTypeU_comp B S hS f g).inv.app
-        ((sheafCompose (SmallEtale.topology B S hS X.1)
+        ((sheafCompose (SmallEtale.topology B S hS X.obj)
           (CategoryTheory.forget RingCat.{u})).obj O)).hom.app V a := rfl
 
 /-- **The chart projection of the direct image of a sheaf of rings along a composite factors,
@@ -308,26 +308,27 @@ sections of `(f ≫ g)_*O` whose one-step readings agree have agreeing two-step 
 *every* splitting, which is what makes the readings of two morphisms agreeing on a thickening
 comparable. -/
 theorem directImageChartProjection_pushforwardRingSheafCompInv (f : X ⟶ Y) (g : Y ⟶ Z)
-    (W : SmallEtale B S hS Z.1)
+    (W : SmallEtale B S hS Z.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS g W)) (comparisonFunctor B S hS Y).op)
     (k : StructuredArrow (op (chartBaseChange B S hS f j.right.unop))
       (comparisonFunctor B S hS X).op)
-    (O : Sheaf (SmallEtale.topology B S hS X.1) RingCat.{u})
-    (a : ToType ((pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS Z.1)
+    (O : Sheaf (SmallEtale.topology B S hS X.obj) RingCat.{u})
+    (a : ToType ((pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS Z.obj)
       (smallToposMorphismTypeU B S hS (f ≫ g)).pushforward O).obj.obj (op W))) :
     (directImageChartProjection B S hS f j.right.unop k).app
-        ((sheafCompose (SmallEtale.topology B S hS X.1)
+        ((sheafCompose (SmallEtale.topology B S hS X.obj)
           (CategoryTheory.forget RingCat.{u})).obj O)
         ((directImageChartProjection B S hS g W j).app
           ((smallEtaleDirectImage B S hS f).obj
-            ((sheafCompose (SmallEtale.topology B S hS X.1)
+            ((sheafCompose (SmallEtale.topology B S hS X.obj)
               (CategoryTheory.forget RingCat.{u})).obj O))
           ((pushforwardRingSheafCompInv B S hS f g O).hom.app (op W) a)) =
       (directImageChartProjection B S hS (f ≫ g) W
           (StructuredArrow.mk ((chartBaseChangeComp B S hS f g W j).op ≫ k.hom))).app
-        ((sheafCompose (SmallEtale.topology B S hS X.1)
+        ((sheafCompose (SmallEtale.topology B S hS X.obj)
           (CategoryTheory.forget RingCat.{u})).obj O) a := by
-  set F := (sheafCompose (SmallEtale.topology B S hS X.1) (CategoryTheory.forget RingCat.{u})).obj O
+  set F := (sheafCompose (SmallEtale.topology B S hS X.obj)
+      (CategoryTheory.forget RingCat.{u})).obj O
   have hcancel := Sheaf.hom_congr_app_apply
     ((smallToposMorphismTypeU_comp B S hS f g).app F).inv_hom_id (op W) a
   exact (directImageChartProjection_smallToposMorphismTypeU_comp B S hS f g W j k F

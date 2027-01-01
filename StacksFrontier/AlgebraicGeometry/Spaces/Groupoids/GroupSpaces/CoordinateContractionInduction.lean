@@ -68,7 +68,7 @@ variable (k : Type u) [Field k] (B : BigFppfSite.{u})
 `Fin n` onto the power indexed by a subset `J ⊆ I`. -/
 noncomputable abbrev subsetProjection {n : ℕ} {I J : Finset (Fin n)} (h : J ⊆ I) :
     projectiveLinePower k B hk I ⟶ projectiveLinePower k B hk J :=
-  Pi.map' (fun j : J => (⟨(j : Fin n), h j.2⟩ : I)) fun _ => 𝟙 _
+  Pi.map' (fun j : J => (⟨(j : Fin n), h j.property⟩ : I)) fun _ => 𝟙 _
 
 /-- Projecting a finite power of the projective line onto the coordinates in `I` and then onto
 the coordinates in a subset `J ⊆ I` is the projection onto the coordinates in `J`. -/

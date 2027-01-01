@@ -56,7 +56,7 @@ variable (k : Type u) [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k))
 at most one over a field: the degree of [Stacks, Tag 0AYR] is defined as the difference. -/
 theorem eulerSum_eq_invertibleCurveDegree_add_eulerSum_unit [IsProper f]
     (hdim : topologicalKrullDim X ≤ 1) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] :
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] :
     eulerSum k f L =
       invertibleCurveDegree k f hdim L + eulerSum k f (SheafOfModules.unit X.ringCatSheaf) := by
   unfold invertibleCurveDegree eulerSum
@@ -78,7 +78,7 @@ is positive by [Stacks, Tag 0B5X], `AlgebraicGeometry.isAmple_iff_invertibleCurv
 and `χ(𝓛) = deg 𝓛 + χ(𝒪_X)`. -/
 theorem two_le_eulerSum_of_isAmple_of_eulerSum_unit_eq_one [IsCurve k f] [IsProper f]
     (hO : eulerSum k f (SheafOfModules.unit X.ringCatSheaf) = 1) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     (hL : Scheme.Modules.IsAmple X L) :
     2 ≤ eulerSum k f L := by
   have hdim : topologicalKrullDim X ≤ 1 := le_of_eq (IsCurve.topologicalKrullDim_eq_one f)
@@ -108,7 +108,7 @@ characteristic at least two.** The scheme is a proper curve
 (`AlgebraicGeometry.eulerSum_unit_of_iso_projectiveLine`), and
 `AlgebraicGeometry.two_le_eulerSum_of_isAmple_of_eulerSum_unit_eq_one` applies. -/
 theorem two_le_eulerSum_of_isAmple_of_iso_projectiveLine (H : Z.Modules)
-    [SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.2 H]
+    [SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property H]
     (hH : Scheme.Modules.IsAmple Z H) :
     2 ≤ eulerSum k g H := by
   have := isProper_of_iso_projectiveLine g e he

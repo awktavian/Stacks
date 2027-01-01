@@ -42,7 +42,7 @@ base thickening `Y₀ ⊂ Spec(lim Rₙ)` is the extension of `𝒪_{Y₀}` by i
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Sheaf
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open Stacks.Sheaves.ToposPullback (pullbackModuleObj pullbackRingSheafMap
   pullbackModuleUnitIso isPullback_terminal_of_sections existsUnique_sections_of_isPullback
   sections_comp_eq_zero_of_isPullback)
@@ -91,7 +91,7 @@ namespace Deformation.ToposThickening
 
 section InverseImage
 
-variable {X : RingedTopos.{v, u, w}} {D : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, v, w}} {D : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [D.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [D.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]

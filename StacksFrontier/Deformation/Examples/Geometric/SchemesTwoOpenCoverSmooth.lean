@@ -219,14 +219,14 @@ private theorem surjective_mapRelativeInfinitesimalAutomorphisms_baseProjection
     (h𝓖 : IsCofiberedInGroupoids 𝓖.p)
     (h𝓕 : IsCofiberedInGroupoids (𝟭 (ArtinianLocalAlgCat.{u, u, u} Λ k)))
     {B A : ArtinianLocalAlgCat.{u, u, u} Λ k} (f : B ⟶ A)
-    {z : 𝓖.p.Fiber B} {t : 𝓖.p.Fiber A} (r : z.1 ⟶ t.1) (hr : 𝓖.p.IsHomLift f r) :
+    {z : 𝓖.p.Fiber B} {t : 𝓖.p.Fiber A} (r : z.val ⟶ t.val) (hr : 𝓖.p.IsHomLift f r) :
     Function.Surjective
       (mapRelativeInfinitesimalAutomorphisms (baseProjection 𝓖.p) h𝓖 h𝓕 f r hr) := by
   intro y
   have hsub : Subsingleton (Aut ((fiberFunctor (baseProjection 𝓖.p) B).obj z)) := by
     obtain ⟨hu⟩ := unique_hom_fiber_id B ((fiberFunctor (baseProjection 𝓖.p) B).obj z)
       ((fiberFunctor (baseProjection 𝓖.p) B).obj z)
-    exact ⟨fun a b => Aut.ext ((hu.uniq a.hom).trans (hu.uniq b.hom).symm)⟩
+    exact ⟨fun a b => Aut.ext (Iso.ext ((hu.uniq a.asIso.hom).trans (hu.uniq b.asIso.hom).symm))⟩
   exact ⟨1, Subtype.ext (hsub.elim _ _)⟩
 
 /-! ### Smoothness over the product of the two chart deformation categories -/

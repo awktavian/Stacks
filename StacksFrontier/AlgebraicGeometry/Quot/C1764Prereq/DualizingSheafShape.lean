@@ -37,19 +37,17 @@ the cohomology sheaves of `ω^•_{X/S}` pull back to those of `Lp^*ω^•_{X/S}
 * [Stacks Project, Tag 0E6F](https://stacks.math.columbia.edu/tag/0E6F)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
 universe u
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 namespace AlgebraicGeometry
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 5000] Space.SmallEtale.instHasSheafify
   Space.SmallEtale.instWEqualsLocallyBijective
@@ -85,9 +83,9 @@ theorem CurveFamily.isInvertible_dualizingSheafOfComplex {X : CurveFamily B hZ}
     (hX : IsPrestableCurveFamily B hZ X)
     (D : Space.RelativeDualizingComplex B.contains_terminal X.toBase X.proper X.flat
       X.finitePresentation) :
-    Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B integerBase hZ X.total.1)
+    Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B integerBase hZ X.total.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (Space.smallEtaleRingedSite B integerBase hZ X.total.1 X.total.2).O)).property
+        (Space.smallEtaleRingedSite B integerBase hZ X.total.obj X.total.property).O)).property
       (X.dualizingSheafOfComplex D) := by
   refine (Space.isInvertibleModule_iff_isFiniteLocallyFreeOfRank_one
     (Z := X.total) (X.dualizingSheafOfComplex D)).2

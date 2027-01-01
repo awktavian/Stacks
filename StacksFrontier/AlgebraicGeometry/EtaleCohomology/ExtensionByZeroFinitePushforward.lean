@@ -87,7 +87,7 @@ universe u
 namespace AlgebraicGeometry
 
 variable (B : BigEtaleSite.{u}) {X Y : B.Scheme} (f : X ⟶ Y)
-  (U : SmallEtale B X.1 X.property) (V : SmallEtale B Y.1 Y.property)
+  (U : SmallEtale B X.obj X.property) (V : SmallEtale B Y.obj Y.property)
   (g : U.obj.left ⟶ V.obj.left)
 
 /-- The comparison `j_! ∘ g_* ⟶ f_* ∘ j'_!` attached to an identification
@@ -95,39 +95,39 @@ variable (B : BigEtaleSite.{u}) {X Y : B.Scheme} (f : X ⟶ Y)
 `g ≫ j = j' ≫ f`: the mate of `hbc` along the extension-by-zero adjunctions of `j'` and of
 `j`. Being a mate, it is natural in the abelian sheaf on `U` by construction. -/
 public def extensionByZeroFinitePushforwardComparison
-    (hbc : abelianRestriction B X.1 X.property U ⋙
+    (hbc : abelianRestriction B X.obj X.property U ⋙
         B.smallPushforward g AddCommGrpCat.{u + 1} ≅
       B.smallPushforward f AddCommGrpCat.{u + 1} ⋙
-        abelianRestriction B Y.1 Y.property V) :
+        abelianRestriction B Y.obj Y.property V) :
     B.smallPushforward g AddCommGrpCat.{u + 1} ⋙
-        abelianExtensionByZero B Y.1 Y.property V ⟶
-      abelianExtensionByZero B X.1 X.property U ⋙
+        abelianExtensionByZero B Y.obj Y.property V ⟶
+      abelianExtensionByZero B X.obj X.property U ⋙
         B.smallPushforward f AddCommGrpCat.{u + 1} :=
-  (mateEquiv (abelianExtensionByZeroAdjunction B X.1 X.property U)
-    (abelianExtensionByZeroAdjunction B Y.1 Y.property V)).symm hbc.hom
+  (mateEquiv (abelianExtensionByZeroAdjunction B X.obj X.property U)
+    (abelianExtensionByZeroAdjunction B Y.obj Y.property V)).symm hbc.hom
 
 /-- The component of the comparison at an abelian sheaf `F` on `U` is the map adjoint, for
 `j_! ⊣ j^{-1}`, to the composite of `g_*` applied to the unit of `j'_! ⊣ (j')^{-1}` with the
 given base-change identification. -/
 public theorem extensionByZeroFinitePushforwardComparison_app
-    (hbc : abelianRestriction B X.1 X.property U ⋙
+    (hbc : abelianRestriction B X.obj X.property U ⋙
         B.smallPushforward g AddCommGrpCat.{u + 1} ≅
       B.smallPushforward f AddCommGrpCat.{u + 1} ⋙
-        abelianRestriction B Y.1 Y.property V)
-    (F : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
+        abelianRestriction B Y.obj Y.property V)
+    (F : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
       AddCommGrpCat.{u + 1}) :
     (extensionByZeroFinitePushforwardComparison B f U V g hbc).app F =
-      ((abelianExtensionByZeroAdjunction B Y.1 Y.property V).homEquiv
+      ((abelianExtensionByZeroAdjunction B Y.obj Y.property V).homEquiv
           ((B.smallPushforward g AddCommGrpCat.{u + 1}).obj F)
           ((B.smallPushforward f AddCommGrpCat.{u + 1}).obj
-            ((abelianExtensionByZero B X.1 X.property U).obj F))).symm
+            ((abelianExtensionByZero B X.obj X.property U).obj F))).symm
         ((B.smallPushforward g AddCommGrpCat.{u + 1}).map
-            ((abelianExtensionByZeroAdjunction B X.1 X.property U).unit.app F) ≫
-          hbc.hom.app ((abelianExtensionByZero B X.1 X.property U).obj F)) := by
+            ((abelianExtensionByZeroAdjunction B X.obj X.property U).unit.app F) ≫
+          hbc.hom.app ((abelianExtensionByZero B X.obj X.property U).obj F)) := by
   refine (Equiv.eq_symm_apply _).2 ?_
   rw [Adjunction.homEquiv_unit]
-  exact (unit_mateEquiv_symm (abelianExtensionByZeroAdjunction B X.1 X.property U)
-    (abelianExtensionByZeroAdjunction B Y.1 Y.property V) hbc.hom F).symm
+  exact (unit_mateEquiv_symm (abelianExtensionByZeroAdjunction B X.obj X.property U)
+    (abelianExtensionByZeroAdjunction B Y.obj Y.property V) hbc.hom F).symm
 
 /-- The comparison is an isomorphism as soon as `j'` is an open immersion and every
 `f_*(j'_!F)` has vanishing stalks at the geometric points of `Y` outside `V`: its component
@@ -137,34 +137,34 @@ isomorphism. -/
 public theorem isIso_extensionByZeroFinitePushforwardComparison
     [IsOpenImmersion (B.inclusion.map U.obj.hom)]
     [IsOpenImmersion (B.inclusion.map V.obj.hom)]
-    (hbc : abelianRestriction B X.1 X.property U ⋙
+    (hbc : abelianRestriction B X.obj X.property U ⋙
         B.smallPushforward g AddCommGrpCat.{u + 1} ≅
       B.smallPushforward f AddCommGrpCat.{u + 1} ⋙
-        abelianRestriction B Y.1 Y.property V)
-    (hzero : ∀ (F : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
-        AddCommGrpCat.{u + 1}) (y : GeometricPoint Y.1),
+        abelianRestriction B Y.obj Y.property V)
+    (hzero : ∀ (F : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
+        AddCommGrpCat.{u + 1}) (y : GeometricPoint Y.obj),
       y.hom default ∉ Set.range (B.inclusion.map V.obj.hom).base →
-        IsZero (etaleStalk B Y.1 Y.property y
+        IsZero (etaleStalk B Y.obj Y.property y
           ((B.smallPushforward f AddCommGrpCat.{u + 1}).obj
-            ((abelianExtensionByZero B X.1 X.property U).obj F)).obj)) :
+            ((abelianExtensionByZero B X.obj X.property U).obj F)).obj)) :
     IsIso (extensionByZeroFinitePushforwardComparison B f U V g hbc) := by
-  have happ : ∀ F : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
+  have happ : ∀ F : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
       AddCommGrpCat.{u + 1},
       IsIso ((extensionByZeroFinitePushforwardComparison B f U V g hbc).app F) := by
     intro F
-    have hunit : IsIso ((abelianExtensionByZeroAdjunction B X.1 X.property U).unit.app F) :=
-      abelianExtensionByZeroAdjunction_unit_isIso B X.1 X.property U F
+    have hunit : IsIso ((abelianExtensionByZeroAdjunction B X.obj X.property U).unit.app F) :=
+      abelianExtensionByZeroAdjunction_unit_isIso B X.obj X.property U F
     have he : IsIso ((B.smallPushforward g AddCommGrpCat.{u + 1}).map
-        ((abelianExtensionByZeroAdjunction B X.1 X.property U).unit.app F) ≫
-        hbc.hom.app ((abelianExtensionByZero B X.1 X.property U).obj F)) := inferInstance
+        ((abelianExtensionByZeroAdjunction B X.obj X.property U).unit.app F) ≫
+        hbc.hom.app ((abelianExtensionByZero B X.obj X.property U).obj F)) := inferInstance
     rw [extensionByZeroFinitePushforwardComparison_app]
-    exact abelianExtensionByZeroAdjunction_hom_isIso_of_stalk_isZero B Y.1 Y.property V
+    exact abelianExtensionByZeroAdjunction_hom_isIso_of_stalk_isZero B Y.obj Y.property V
       ((B.smallPushforward g AddCommGrpCat.{u + 1}).obj F)
       ((B.smallPushforward f AddCommGrpCat.{u + 1}).obj
-        ((abelianExtensionByZero B X.1 X.property U).obj F))
+        ((abelianExtensionByZero B X.obj X.property U).obj F))
       (asIso ((B.smallPushforward g AddCommGrpCat.{u + 1}).map
-        ((abelianExtensionByZeroAdjunction B X.1 X.property U).unit.app F) ≫
-        hbc.hom.app ((abelianExtensionByZero B X.1 X.property U).obj F)))
+        ((abelianExtensionByZeroAdjunction B X.obj X.property U).unit.app F) ≫
+        hbc.hom.app ((abelianExtensionByZero B X.obj X.property U).obj F)))
       (hzero F)
   exact NatIso.isIso_of_isIso_app _
 

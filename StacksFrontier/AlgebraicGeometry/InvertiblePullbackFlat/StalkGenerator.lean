@@ -245,13 +245,13 @@ theorem exists_isUnit_mul_eq_of_isUnit {R A B : Type u} [CommRing R] [IsDomain R
   have : Fintype ((Ideal.span {r * r'}).minimalPrimes) :=
     (Ideal.finite_minimalPrimes_of_isNoetherianRing R (Ideal.span {r * r'})).fintype
   have hp1 : ∀ i : ((Ideal.span {r * r'}).minimalPrimes), (i : Ideal R).IsPrime :=
-    fun i => i.2.isPrime
+    fun i => i.property.isPrime
   have hp2 : ∀ i : ((Ideal.span {r * r'}).minimalPrimes),
-      ((i : Ideal R).map (algebraMap R A)).IsPrime := fun i => hprime _ i.2.isPrime
+      ((i : Ideal R).map (algebraMap R A)).IsPrime := fun i => hprime _ i.property.isPrime
   obtain ⟨e, g, u, hu, -, hug⟩ :=
     Ideal.exists_isUnit_mul_of_mul_eq_algebraMap (A := A) (f := r * r')
       (Finset.univ : Finset ((Ideal.span {r * r'}).minimalPrimes)) (fun i => (i : Ideal R))
-      hf ha ha' (fun i _ => i.2) (fun q hq => ⟨⟨q, hq⟩, Finset.mem_univ _, rfl⟩) haa'
+      hf ha ha' (fun i _ => i.property) (fun q hq => ⟨⟨q, hq⟩, Finset.mem_univ _, rfl⟩) haa'
   have hg : g ≠ 0 := fun hc => ha (hug.trans (by rw [hc, map_zero, mul_zero]))
   exact ⟨g, r, u, hg, hr, hu, by
     rw [← hab, hug, map_mul, ← IsScalarTower.algebraMap_apply, mul_comm]⟩

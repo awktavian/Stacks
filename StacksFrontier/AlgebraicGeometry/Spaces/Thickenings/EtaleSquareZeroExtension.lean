@@ -62,7 +62,7 @@ theorem epi_π : Epi E.π :=
 
 /-- The inclusion `ℐ ⟶ 𝒜` of the kernel of a square-zero extension is injective on sections over
 every object of the small étale site. -/
-theorem ι_injective (E : EtaleSquareZeroExtension f) (U : (SmallEtale B S hS X.1)ᵒᵖ) :
+theorem ι_injective (E : EtaleSquareZeroExtension f) (U : (SmallEtale B S hS X.obj)ᵒᵖ) :
     Function.Injective (E.ι U) := by
   intro x y hxy
   obtain ⟨_, -, huniq⟩ := E.exact_kernel U (E.ι U x) (E.mem_kernel U x)

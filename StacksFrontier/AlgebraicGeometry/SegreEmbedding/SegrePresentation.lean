@@ -256,7 +256,7 @@ public theorem gradePiece_le_map (d : ℕ) :
 public theorem surjective_gradedAddHom (d : ℕ) :
     Function.Surjective ((presentation R X Y).gradedAddHom d) := by
   intro y
-  obtain ⟨q, hq, hqe⟩ := gradePiece_le_map R X Y d y.2
+  obtain ⟨q, hq, hqe⟩ := gradePiece_le_map R X Y d y.property
   refine ⟨⟨q, hq⟩, Subtype.ext (Subtype.ext ?_)⟩
   rwa [GradedRingHom.gradedAddHom_apply_coe, presentation_apply, val_presentationAlgHom]
 

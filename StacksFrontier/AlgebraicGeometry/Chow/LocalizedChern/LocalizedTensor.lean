@@ -159,24 +159,24 @@ theorem modificationInfinityPowerSum_derivedTensor (p : ℕ) :
         (mem_range_reducedUnion_of_notMem_range_pullbackFst f b z₁ z₂ t₁ t₂ hT₁ hT₂)
         (hasDefinedChernClasses_derivedTensor hQ₁ hQ₂) p
         (isZero_derivedPullback_reducedUnion_derivedTensor f b t₁ t₂ hQp₁ hQp₂ hzero₁ hzero₂) =
-      ∑ q ∈ (antidiagonal p).attach, (p.choose q.1.1 : ℤ) •
-        bivariantClassDegreeCongr C _ _ _ _ rfl (by have := mem_antidiagonal.1 q.2; omega)
+      ∑ q ∈ (antidiagonal p).attach, (p.choose q.val.1 : ℤ) •
+        bivariantClassDegreeCongr C _ _ _ _ rfl (by have := mem_antidiagonal.1 q.property; omega)
           (modificationInfinityMul C f b z₁ z₂
-            (modificationInfinityPowerSum C f b z₁ t₁ hT₁ hQ₁ q.1.1 hzero₁)
-            (modificationInfinityPowerSum C f b z₂ t₂ hT₂ hQ₂ q.1.2 hzero₂)) := by
+            (modificationInfinityPowerSum C f b z₁ t₁ hT₁ hQ₁ q.val.1 hzero₁)
+            (modificationInfinityPowerSum C f b z₂ t₂ hT₂ hQ₂ q.val.2 hzero₂)) := by
   set π := modificationProjectionAtInfinity f b
   set ι := modificationInclusionAtInfinity f b
   set iW := pullback.fst π (pullback.fst z₁ z₂ ≫ z₁)
   have hQ := hasDefinedChernClasses_derivedTensor hQ₁ hQ₂
   have hsι : ι ≫ (modificationProjection f b ≫ f) = π ≫ f := (Category.assoc _ _ _).symm
   have hD : perfectPowerSumComponent C (iW ≫ π ≫ f) ((hQ.derivedPullback ι).derivedPullback iW) p =
-      ∑ q ∈ (antidiagonal p).attach, (p.choose q.1.1 : ℤ) •
+      ∑ q ∈ (antidiagonal p).attach, (p.choose q.val.1 : ℤ) •
         bivariantClassDegreeCongr C _ _ _ (𝟙 _) (Category.id_comp _)
-          (by have := mem_antidiagonal.1 q.2; omega)
-          ((TotalChowClass.res iW rfl (perfectPowerSum C (π ≫ f) (hQ₁.derivedPullback ι) q.1.1)
-              q.1.1).mulId C (iW ≫ π ≫ f)
-            (TotalChowClass.res iW rfl (perfectPowerSum C (π ≫ f) (hQ₂.derivedPullback ι) q.1.2)
-              q.1.2)) := by
+          (by have := mem_antidiagonal.1 q.property; omega)
+          ((TotalChowClass.res iW rfl (perfectPowerSum C (π ≫ f) (hQ₁.derivedPullback ι) q.val.1)
+              q.val.1).mulId C (iW ≫ π ≫ f)
+            (TotalChowClass.res iW rfl (perfectPowerSum C (π ≫ f) (hQ₂.derivedPullback ι) q.val.2)
+              q.val.2)) := by
     change perfectPowerSum C (iW ≫ π ≫ f) ((hQ.derivedPullback ι).derivedPullback iW) p p = _
     rw [← res_perfectPowerSum_derivedPullback C (π ≫ f) (hQ.derivedPullback ι) iW rfl,
       ← res_perfectPowerSum_derivedPullback C (modificationProjection f b ≫ f) hQ ι hsι,
@@ -186,8 +186,8 @@ theorem modificationInfinityPowerSum_derivedTensor (p : ℕ) :
     rw [map_zsmul, map_zsmul, TotalChowClass.zsmul_apply, map_mul,
       res_perfectPowerSum_derivedPullback C _ hQ₁ ι hsι (hQ₁.derivedPullback ι),
       res_perfectPowerSum_derivedPullback C _ hQ₂ ι hsι (hQ₂.derivedPullback ι), map_mul,
-      ((isHomogeneous_perfectPowerSum C (π ≫ f) (hQ₁.derivedPullback ι) q.1.1).res iW
-        rfl).mul_apply _ (mem_antidiagonal.1 q.2)]
+      ((isHomogeneous_perfectPowerSum C (π ≫ f) (hQ₁.derivedPullback ι) q.val.1).res iW
+        rfl).mul_apply _ (mem_antidiagonal.1 q.property)]
   refine IsClosedCoverExtension.eq (range_union_range_pullbackFst_eq_univ _ _
       (mem_range_reducedUnion_of_notMem_range_pullbackFst f b z₁ z₂ t₁ t₂ hT₁ hT₂))
     (isClosedCoverExtension_closedCoverPowerSum C (π ≫ f) _ iW _ rfl _ _ _ _) ?_
@@ -207,8 +207,8 @@ theorem modificationInfinityPowerSum_derivedTensor (p : ℕ) :
       (range_union_range_pullbackFst_eq_univ z₁ t₁ hT₁) _)
     (isClosedCoverExtension_closedCoverPowerSum C (π ≫ f) t₂ (pullback.fst π z₂) _ rfl _ _
       (range_union_range_pullbackFst_eq_univ z₂ t₂ hT₂) _)
-    (hd z₁ hQ₁ q.1.1 _ ((Category.assoc _ _ _).trans (pullbackFstTestIso_inv_fst_fst π z₁ z₂)))
-    (hd z₂ hQ₂ q.1.2 _ (pullbackFstTestIso_inv_snd_fst π z₂ z₁))
+    (hd z₁ hQ₁ q.val.1 _ ((Category.assoc _ _ _).trans (pullbackFstTestIso_inv_fst_fst π z₁ z₂)))
+    (hd z₂ hQ₂ q.val.2 _ (pullbackFstTestIso_inv_snd_fst π z₂ z₁))
     (range_subschemeι_reducedUnionIdeal t₁ t₂).subset
 
 variable (hA : IsIso (pullback.snd b (projectiveLineAffineChart f)))
@@ -245,12 +245,12 @@ theorem modificationPowerSum_derivedTensor
         (hasDefinedChernClasses_derivedTensor hQ₁ hQ₂) p
         (mem_range_reducedUnion_of_notMem_range_pullbackFst f b z₁ z₂ t₁ t₂ hT₁ hT₂)
         (isZero_derivedPullback_reducedUnion_derivedTensor f b t₁ t₂ hQp₁ hQp₂ hzero₁ hzero₂) =
-      ∑ q ∈ (antidiagonal p).attach, (p.choose q.1.1 : ℤ) •
-        bivariantClassDegreeCongr C _ _ _ _ rfl (by have := mem_antidiagonal.1 q.2; omega)
+      ∑ q ∈ (antidiagonal p).attach, (p.choose q.val.1 : ℤ) •
+        bivariantClassDegreeCongr C _ _ _ _ rfl (by have := mem_antidiagonal.1 q.property; omega)
           (supportedIntersectionMul C f z₁ z₂ (IsPullback.of_hasPullback z₁ z₂)
             (pullback.fst z₁ z₂ ≫ z₁) pullback.condition.symm
-            (modificationPowerSum C f b hA z₁ t₁ hQ₁ q.1.1 hT₁ hzero₁)
-            (modificationPowerSum C f b hA z₂ t₂ hQ₂ q.1.2 hT₂ hzero₂)) := by
+            (modificationPowerSum C f b hA z₁ t₁ hQ₁ q.val.1 hT₁ hzero₁)
+            (modificationPowerSum C f b hA z₂ t₂ hQ₂ q.val.2 hT₂ hzero₂)) := by
   refine (modificationPowerSum_eq_modificationLocalization C f b hA _ _ _ p _ _).trans ?_
   refine (congrArg (modificationLocalization C f b hA (pullback.fst z₁ z₂ ≫ z₁))
     (modificationInfinityPowerSum_derivedTensor C f b z₁ z₂ t₁ t₂ hQp₁ hQp₂ hQ₁ hQ₂ hT₁ hT₂ hzero₁
@@ -262,7 +262,7 @@ theorem modificationPowerSum_derivedTensor
     modificationPowerSum_eq_modificationLocalization C f b hA z₁,
     modificationPowerSum_eq_modificationLocalization C f b hA z₂,
     supportedIntersectionMul_modificationLocalization C f b hA z₁ z₂ _ _
-      (preservesInfinityGysinImage_modificationInfinityPowerSum C f b z₂ t₂ hT₂ hQ₂ q.1.2 hzero₂
+      (preservesInfinityGysinImage_modificationInfinityPowerSum C f b z₂ t₂ hT₂ hQ₂ q.val.2 hzero₂
         hQp₂ hres₂ hfin₂)]
 
 end Tensor

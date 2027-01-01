@@ -75,12 +75,12 @@ theorem finsum_integralClosedSubspacePushforward_mul_eq {k : ℤ}
     (c : CycleGroup D (W.subspace.ι ≫ sX) k)
     (γ : IntegralClosedSubspace D.site D.base D.base_mem X → ℤ) :
     (∑ᶠ T : IntegralClosedSubspace D.site D.base D.base_mem X,
-        (integralClosedSubspacePushforward D sX hX W k c).1 T * γ T) =
+        (integralClosedSubspacePushforward D sX hX W k c).val T * γ T) =
       ∑ᶠ T₀ : IntegralClosedSubspace D.site D.base D.base_mem W.subspace.toFunctor,
-        c.1 T₀ * γ (integralClosedSubspaceImage D sX hX W T₀) := by
+        c.val T₀ * γ (integralClosedSubspaceImage D sX hX W T₀) := by
   have hsupp : ∀ T ∈ Function.support
       (fun T : IntegralClosedSubspace D.site D.base D.base_mem X =>
-        (integralClosedSubspacePushforward D sX hX W k c).1 T * γ T),
+        (integralClosedSubspacePushforward D sX hX W k c).val T * γ T),
       T ∈ Set.range (integralClosedSubspaceImage D sX hX W) ↔ T ∈ Set.univ := by
     intro T hT
     simp only [Set.mem_univ, iff_true]
@@ -89,7 +89,7 @@ theorem finsum_integralClosedSubspacePushforward_mul_eq {k : ℤ}
     rw [integralClosedSubspacePushforward_apply_of_forall_ne D sX hX W c T
       fun T₀ hT₀ => hnot ⟨T₀, hT₀⟩, zero_mul]
   rw [← finsum_mem_univ (fun T : IntegralClosedSubspace D.site D.base D.base_mem X =>
-      (integralClosedSubspacePushforward D sX hX W k c).1 T * γ T),
+      (integralClosedSubspacePushforward D sX hX W k c).val T * γ T),
     ← finsum_mem_inter_support_eq' _ (Set.range (integralClosedSubspaceImage D sX hX W))
       Set.univ hsupp,
     finsum_mem_range (injective_integralClosedSubspaceImage D sX hX W)]
@@ -109,13 +109,13 @@ theorem firstChernCapCycleMap_integralClosedSubspacePushforward_apply (k : ℤ)
     (c : CycleGroup D (W.subspace.ι ≫ sX) (k + 1))
     (T : IntegralClosedSubspace D.site D.base D.base_mem X) :
     (firstChernCapCycleMap D sX hX k chern
-        (integralClosedSubspacePushforward D sX hX W (k + 1) c)).1 T =
+        (integralClosedSubspacePushforward D sX hX W (k + 1) c)).val T =
       ∑ᶠ T₀ : IntegralClosedSubspace D.site D.base D.base_mem W.subspace.toFunctor,
-        c.1 T₀ * (firstChernComponentCycle D sX hX k chern
-          (integralClosedSubspaceImage D sX hX W T₀)).1 T := by
+        c.val T₀ * (firstChernComponentCycle D sX hX k chern
+          (integralClosedSubspaceImage D sX hX W T₀)).val T := by
   rw [firstChernCapCycleMap_apply]
   exact finsum_integralClosedSubspacePushforward_mul_eq D sX hX W c
-    fun V => (firstChernComponentCycle D sX hX k chern V).1 T
+    fun V => (firstChernComponentCycle D sX hX k chern V).val T
 
 end AlgebraicGeometry.Space
 

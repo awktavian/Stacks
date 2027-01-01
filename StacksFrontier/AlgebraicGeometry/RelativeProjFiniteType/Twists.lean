@@ -101,21 +101,21 @@ public theorem isFiniteType_twistingSheaf [Algebra.FiniteType (𝒜 0) A] (t : �
   refine Stacks.AlgebraicGeometry.CoherentTFAE.isFiniteType_of_cover_isFiniteTildeOn F
     (fun i : Σ m : ℕ+, 𝒜 (m : ℕ) => Proj.basicOpen 𝒜 (i.2 : A))
     (IsOpenCover.mk (Proj.iSup_basicOpen_homogeneous_eq_top 𝒜))
-    (fun i => Proj.isAffineOpen_basicOpen 𝒜 _ i.2.2 i.1.2) fun i => ?_
+    (fun i => Proj.isAffineOpen_basicOpen 𝒜 _ i.2.property i.1.property) fun i => ?_
   let _ : Module (HomogeneousLocalization.Away 𝒜 (i.2 : A))
       Γ(F, Proj.basicOpen 𝒜 (i.2 : A)) :=
     associatedModuleSheafStandardOpenModule 𝒜 (twistGrading 𝒜 t) (i.2 : A)
   let ε : HomogeneousLocalization.Away 𝒜 (i.2 : A) ≃+*
       Γ(AlgebraicGeometry.Proj 𝒜, Proj.basicOpen 𝒜 (i.2 : A)) :=
-    (Proj.basicOpenIsoAway 𝒜 (i.2 : A) i.2.2 i.1.2).commRingCatIsoToRingEquiv
+    (Proj.basicOpenIsoAway 𝒜 (i.2 : A) i.2.property i.1.property).commRingCatIsoToRingEquiv
   have hfin : Module.Finite Γ(AlgebraicGeometry.Proj 𝒜, Proj.basicOpen 𝒜 (i.2 : A))
       Γ(F, Proj.basicOpen 𝒜 (i.2 : A)) :=
     Module.Finite.of_addEquiv ε.toRingHom (AddEquiv.refl _) (fun _ _ => rfl)
-      (finite_twistSections 𝒜 i.1.2 i.2.2 t)
+      (finite_twistSections 𝒜 i.1.property i.2.property t)
   exact Stacks.AlgebraicGeometry.CoherentTFAE.isFiniteTildeOn_of_finite_specModule F _
-    (Proj.isAffineOpen_basicOpen 𝒜 _ i.2.2 i.1.2)
+    (Proj.isAffineOpen_basicOpen 𝒜 _ i.2.property i.1.property)
     (Module.Finite.equiv (Stacks.AlgebraicGeometry.CoherentFinite.specSectionsEquiv F
-      (Proj.isAffineOpen_basicOpen 𝒜 _ i.2.2 i.1.2)).symm)
+      (Proj.isAffineOpen_basicOpen 𝒜 _ i.2.property i.1.property)).symm)
 
 end AlgebraicGeometry.ProjectiveSpectrum.Proj
 

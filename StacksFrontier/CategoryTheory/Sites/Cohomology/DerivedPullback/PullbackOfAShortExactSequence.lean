@@ -33,9 +33,9 @@ states the same thing without it, and the witness supplied is exactly
 
 *Universes.*  The two ringed topoi are at the shape inherited from
 `Stacks.Sheaves.RingedToposModules.shortExact_map_pullbackModules`, which is in turn forced by
-the inverse-image half of Stacks 05VD: writing `RingedTopos.{v₁, u₁, w₁}` for morphisms, objects
-and sections, the target is `RingedTopos.{v', u', max u' v'}` and the source is
-`RingedTopos.{v, max u v, max u v}`.  The source's site is therefore small in the universe of its
+the inverse-image half of Stacks 05VD: writing `RingedSite.{u₁, v₁, w₁}` for objects, morphisms
+and sections, the target is `RingedSite.{u', v', max u' v'}` and the source is
+`RingedSite.{max u v, v, max u v}`.  The source's site is therefore small in the universe of its
 sections and the target's section universe is the max of its object and morphism universes, which
 is what the tag string below discloses.
 
@@ -58,7 +58,7 @@ namespace AlgebraicGeometry.RingedToposHom
 
 open Stacks.Sheaves.RingedToposModules
 
-variable {X : RingedTopos.{v, max u v, max u v}} {Y : RingedTopos.{v', u', max u' v'}}
+variable {X : RingedSite.{max u v, v, max u v}} {Y : RingedSite.{u', v', max u' v'}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{max u v} RingCat.{max u v})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{max u' v'} RingCat.{max u' v'})]
   [X.J.HasSheafCompose (forget RingCat.{max u v})]

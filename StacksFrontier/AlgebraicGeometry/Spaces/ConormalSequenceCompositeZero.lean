@@ -169,7 +169,7 @@ characterizing property of Stacks 04CX that value is `(f_*d_{X/B})(f♯ t)`, and
 `f_*d_{X/B} ∘ f♯` of Stacks 04CX annihilates whatever `f♯` annihilates, by
 `AlgebraicGeometry.Space.pushforwardUniversalDerivation_d_eq_zero`. -/
 theorem homEquiv_pullbackDifferentialsMap_universalDerivation_eq_zero (f : X ⟶ Y) (g : Y ⟶ Bb)
-    (U : (SmallEtale B S hS Y.1)ᵒᵖ)
+    (U : (SmallEtale B S hS Y.obj)ᵒᵖ)
     (t : ToType ((structureRingSheaf B S hS Y).obj.obj U))
     (ht : ((structureSharp B S hS f).hom.app U).hom t = 0) :
     (ModuleCat.Hom.hom
@@ -213,12 +213,12 @@ theorem submoduleTranspose_comp_pullbackDifferentialsMap_eq_zero (f : X ⟶ Y) (
       ((modulePullback B S hS f).obj (sheafOfDifferentials B S hS g)))
     (ψ : sheafOfDifferentials B S hS g ⟶ (modulePushforward B S hS f).obj
       ((modulePullback B S hS f).obj (sheafOfDifferentials B S hS g)))
-    (hu : ∀ (U : (SmallEtale B S hS Y.1)ᵒᵖ) (x : I.toSheafOfModules.val.obj U),
+    (hu : ∀ (U : (SmallEtale B S hS Y.obj)ᵒᵖ) (x : I.toSheafOfModules.val.obj U),
       (ModuleCat.Hom.hom (u.val.app U)) x =
-        ((universalDerivation B S hS g).postcomp ψ.val).d x.1)
+        ((universalDerivation B S hS g).postcomp ψ.val).d x.val)
     (hψ : ψ = (modulePullbackAdjunction B S hS f).unit.app (sheafOfDifferentials B S hS g))
-    (hI : ∀ (U : (SmallEtale B S hS Y.1)ᵒᵖ) (x : I.toSheafOfModules.val.obj U),
-      ((structureSharp B S hS f).hom.app U).hom x.1 = 0)
+    (hI : ∀ (U : (SmallEtale B S hS Y.obj)ᵒᵖ) (x : I.toSheafOfModules.val.obj U),
+      ((structureSharp B S hS f).hom.app U).hom x.val = 0)
     {α : (modulePullback B S hS f).obj I.toSheafOfModules ⟶
       (modulePullback B S hS f).obj (sheafOfDifferentials B S hS g)}
     (hα : α = submoduleTranspose B S hS f I
@@ -236,8 +236,8 @@ theorem submoduleTranspose_comp_pullbackDifferentialsMap_eq_zero (f : X ⟶ Y) (
   refine Eq.trans (congrArg (fun y ↦ (ModuleCat.Hom.hom
       (((modulePushforward B S hS f).map
         (pullbackDifferentialsMap B S hS f g)).val.app U)) y)
-    ((hu U x).trans (PresheafOfModules.Derivation.postcomp_d_apply _ _ _))) ?_
-  exact homEquiv_pullbackDifferentialsMap_universalDerivation_eq_zero B S hS f g U x.1 (hI U x)
+    ((hu U x).trans (PresheafOfModulesOfCommRing.Derivation.postcomp_d_apply _ _ _))) ?_
+  exact homEquiv_pullbackDifferentialsMap_universalDerivation_eq_zero B S hS f g U x.val (hI U x)
 
 /-- **The composite-is-zero clause at an arbitrary sheaf of ideals, with the derivation named.**
 This is `AlgebraicGeometry.Space.submoduleTranspose_comp_pullbackDifferentialsMap_eq_zero` with
@@ -256,15 +256,15 @@ theorem submoduleTranspose_comp_pullbackDifferentialsMap_eq_zero' (f : X ⟶ Y) 
     (I : (SheafOfModules.unit (structureRingSheaf B S hS Y)).Submodule)
     (u : I.toSheafOfModules ⟶ (modulePushforward B S hS f).obj
       ((modulePullback B S hS f).obj (sheafOfDifferentials B S hS g)))
-    (D : ((modulePushforward B S hS f).obj
+    (D : PresheafOfModulesOfCommRing.Derivation' ((modulePushforward B S hS f).obj
       ((modulePullback B S hS f).obj
-        (sheafOfDifferentials B S hS g))).val.Derivation'
+        (sheafOfDifferentials B S hS g))).val
       (structureSharpInverseImage B S hS g).hom)
     (hD : D = pullbackUnitDerivation B S hS f g)
-    (hu : ∀ (U : (SmallEtale B S hS Y.1)ᵒᵖ) (x : I.toSheafOfModules.val.obj U),
-      (ModuleCat.Hom.hom (u.val.app U)) x = D.d x.1)
-    (hI : ∀ (U : (SmallEtale B S hS Y.1)ᵒᵖ) (x : I.toSheafOfModules.val.obj U),
-      ((structureSharp B S hS f).hom.app U).hom x.1 = 0)
+    (hu : ∀ (U : (SmallEtale B S hS Y.obj)ᵒᵖ) (x : I.toSheafOfModules.val.obj U),
+      (ModuleCat.Hom.hom (u.val.app U)) x = D.d x.val)
+    (hI : ∀ (U : (SmallEtale B S hS Y.obj)ᵒᵖ) (x : I.toSheafOfModules.val.obj U),
+      ((structureSharp B S hS f).hom.app U).hom x.val = 0)
     {α : (modulePullback B S hS f).obj I.toSheafOfModules ⟶
       (modulePullback B S hS f).obj (sheafOfDifferentials B S hS g)}
     (hα : α = submoduleTranspose B S hS f I
@@ -290,7 +290,7 @@ saying in what sense `d_{X/B}` induces the first arrow; `hI` is
 `AlgebraicGeometry.Space.mem_definingIdealAt_iff`, the defining ideal sheaf of Stacks 03MB being
 the kernel of `i♯`; and `hα` is the definition of the first arrow. -/
 theorem conormalSequenceIdealPullbackMap_comp_pullbackDifferentialsMap_eq_zero
-    (Z : ClosedSubspaces B S hS Y.1) (b : Y ⟶ Bb) :
+    (Z : ClosedSubspaces B S hS Y.obj) (b : Y ⟶ Bb) :
     conormalSequenceIdealPullbackMap B S hS Z b ≫
       pullbackDifferentialsMap B S hS (subspaceInclusion B S hS Y Z) b = 0 :=
   submoduleTranspose_comp_pullbackDifferentialsMap_eq_zero' B S hS
@@ -298,7 +298,7 @@ theorem conormalSequenceIdealPullbackMap_comp_pullbackDifferentialsMap_eq_zero
     (conormalSequenceIdealDifferential B S hS Z b)
     (conormalSequenceUnitDerivation B S hS Z b) rfl
     (conormalSequenceIdealDifferential_val_app_apply B S hS Z b)
-    (fun U x ↦ (mem_definingIdealAt_iff B S hS Y Z U x.1).1 x.2)
+    (fun U x ↦ (mem_definingIdealAt_iff B S hS Y Z U x.val).1 x.property)
     rfl
 
 /-- **Stacks 05ZA, the composite of the two arrows is zero**, read at
@@ -314,7 +314,7 @@ arrow read out of the conormal module `𝒞_{Z/X}` of 04CN.  The same clause at 
 an arbitrary immersion is \
 `conormalSequenceFirstMapOfImmersion_comp_pullbackDifferentialsMap_eq_zero`"]
 theorem conormalSequenceFirstMap_comp_pullbackDifferentialsMap_eq_zero
-    (Z : ClosedSubspaces B S hS Y.1) (b : Y ⟶ Bb) :
+    (Z : ClosedSubspaces B S hS Y.obj) (b : Y ⟶ Bb) :
     conormalSequenceFirstMap B S hS Z b ≫
       pullbackDifferentialsMap B S hS (subspaceInclusion B S hS Y Z) b = 0 :=
   conormalSequenceIdealPullbackMap_comp_pullbackDifferentialsMap_eq_zero B S hS Z b

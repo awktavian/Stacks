@@ -27,13 +27,21 @@ Stacks 0E5T and Stacks 0E5Q.
 * `AlgebraicGeometry.Space.isIso_quasicoherentDerivedCompareWithPullback_app_of_preservesCoproducts`
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.commShift_quasicoherentDerivedPushforward
+attribute [local instance]
+  AlgebraicGeometry.Space.derivedCategoryB_isQuasicoherentOnSite_isStableUnderShift
+attribute [local instance] AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory
+attribute [local instance] AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedPushforward
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated.K0
-
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 universe u
 
@@ -53,72 +61,72 @@ and quasi-separated algebraic spaces such that the right adjoint `a` of `Rf_*` o
 commutes with direct sums, and such that `Lf^*K ⊗^L a(𝒪_Y) ⟶ a(K)` is invertible for every
 perfect `K`. Then it is invertible for every `K ∈ D_QCoh(𝒪_Y)`. -/
 theorem isIso_quasicoherentDerivedCompareWithPullback_app_of_preservesCoproducts
-    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (hYqc : IsQuasiCompactSpace B S hS Y.1)
-    (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
+    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hXqc : IsQuasiCompactSpace B S hS X.obj)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj) (hYqc : IsQuasiCompactSpace B S hS Y.obj)
+    (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.obj)
     (hsum : ∀ I : Type u, PreservesColimitsOfShape (Discrete I)
       (quasicoherentDerivedRightAdjoint hZ f hXqc hXqs hYqs))
-    (hperf : ∀ K : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2,
-      (smallEtaleRingedSite B S hS Y.1 Y.2).IsPerfect K.obj →
+    (hperf : ∀ K : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property,
+      (smallEtaleRingedSite B S hS Y.obj Y.property).IsPerfect K.obj →
         IsIso ((quasicoherentDerivedCompareWithPullback hZ f hXqc hXqs hYqs).app K))
-    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2) :
+    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property) :
     IsIso ((quasicoherentDerivedCompareWithPullback hZ f hXqc hXqs hYqs).app K) := by
-  have := hasCoproducts_quasicoherentDerivedCategory_ringUniverse B S hS Y.1 Y.2
+  have := hasCoproducts_quasicoherentDerivedCategory_ringUniverse B S hS Y.obj Y.property
   have hcl := isClosedUnderColimitsOfShape_qcohDerived (B := B) (S := S) (hS := hS) Y
   have hclX := isClosedUnderColimitsOfShape_qcohDerived (B := B) (S := S) (hS := hS) X
   let : ((smallEtaleDerivedTensor B S hS X).flip.obj
       ((quasicoherentDerivedRightAdjoint hZ f hXqc hXqs hYqs).obj
-        (derivedStructureSheaf B S hS Y.1 Y.2)).obj).CommShift ℤ :=
+        (derivedStructureSheaf B S hS Y.obj Y.property)).obj).CommShift ℤ :=
           (smallEtaleDerivedTensorProduct B S hS X).commShift_left _
   let : ((smallEtaleDerivedTensor B S hS X).flip.obj
       ((quasicoherentDerivedRightAdjoint hZ f hXqc hXqs hYqs).obj
-        (derivedStructureSheaf B S hS Y.1 Y.2)).obj).IsTriangulated :=
+        (derivedStructureSheaf B S hS Y.obj Y.property)).obj).IsTriangulated :=
           (smallEtaleDerivedTensorProduct B S hS X).exact_left _
   let hG : Functor.CommShift ((smallEtaleDerivedModulePullback B S hS f ⋙
       (smallEtaleDerivedTensor B S hS X).flip.obj
       ((quasicoherentDerivedRightAdjoint hZ f hXqc hXqs hYqs).obj
-        (derivedStructureSheaf B S hS Y.1 Y.2)).obj) :
-      DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2) ⥤
-        DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) ℤ :=
+        (derivedStructureSheaf B S hS Y.obj Y.property)).obj) :
+      DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property) ⥤
+        DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) ℤ :=
             (inferInstance : Functor.CommShift (smallEtaleDerivedModulePullback B S hS f ⋙
             (smallEtaleDerivedTensor B S hS X).flip.obj
       ((quasicoherentDerivedRightAdjoint hZ f hXqc hXqs hYqs).obj
-        (derivedStructureSheaf B S hS Y.1 Y.2)).obj) ℤ)
+        (derivedStructureSheaf B S hS Y.obj Y.property)).obj) ℤ)
   have : Functor.IsTriangulated ((smallEtaleDerivedModulePullback B S hS f ⋙
       (smallEtaleDerivedTensor B S hS X).flip.obj
       ((quasicoherentDerivedRightAdjoint hZ f hXqc hXqs hYqs).obj
-        (derivedStructureSheaf B S hS Y.1 Y.2)).obj) :
-      DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2) ⥤
-        DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) :=
+        (derivedStructureSheaf B S hS Y.obj Y.property)).obj) :
+      DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property) ⥤
+        DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) :=
             (inferInstance : Functor.IsTriangulated (smallEtaleDerivedModulePullback B S hS f ⋙
             (smallEtaleDerivedTensor B S hS X).flip.obj
       ((quasicoherentDerivedRightAdjoint hZ f hXqc hXqs hYqs).obj
-        (derivedStructureSheaf B S hS Y.1 Y.2)).obj))
+        (derivedStructureSheaf B S hS Y.obj Y.property)).obj))
   have : ∀ I : Type u, PreservesColimitsOfShape (Discrete I)
       ((smallEtaleDerivedModulePullback B S hS f ⋙ (smallEtaleDerivedTensor B S hS X).flip.obj
       ((quasicoherentDerivedRightAdjoint hZ f hXqc hXqs hYqs).obj
-        (derivedStructureSheaf B S hS Y.1 Y.2)).obj) :
-      DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2) ⥤
-        DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) := fun I => by
+        (derivedStructureSheaf B S hS Y.obj Y.property)).obj) :
+      DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property) ⥤
+        DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) := fun I => by
     have : PreservesColimitsOfSize.{u, u} (smallEtaleDerivedModulePullback B S hS f) :=
       (smallEtaleDerivedModuleAdjunction B S hS f).leftAdjoint_preservesColimits
     have : PreservesColimitsOfShape (Discrete I) ((smallEtaleDerivedTensor B S hS X).flip.obj
         ((quasicoherentDerivedRightAdjoint hZ f hXqc hXqs hYqs).obj
-        (derivedStructureSheaf B S hS Y.1 Y.2)).obj) :=
+        (derivedStructureSheaf B S hS Y.obj Y.property)).obj) :=
       Stacks.SheafOfModules.DerivedTensorProduct.preservesColimitsOfShape_tensor_flip_obj _ _ I
     exact (inferInstance : PreservesColimitsOfShape (Discrete I)
       (smallEtaleDerivedModulePullback B S hS f ⋙ (smallEtaleDerivedTensor B S hS X).flip.obj
       ((quasicoherentDerivedRightAdjoint hZ f hXqc hXqs hYqs).obj
-        (derivedStructureSheaf B S hS Y.1 Y.2)).obj))
+        (derivedStructureSheaf B S hS Y.obj Y.property)).obj))
   have e : (quasicoherentDerivedModulePullback f ⋙ (quasicoherentDerivedTensor B S hS X).flip.obj
       ((quasicoherentDerivedRightAdjoint hZ f hXqc hXqs hYqs).obj
-        (derivedStructureSheaf B S hS Y.1 Y.2))) ⋙ (QcohDerived B S hS X).ι ≅
+        (derivedStructureSheaf B S hS Y.obj Y.property))) ⋙ (QcohDerived B S hS X).ι ≅
       (QcohDerived B S hS Y).ι ⋙ ((smallEtaleDerivedModulePullback B S hS f ⋙
           (smallEtaleDerivedTensor B S hS X).flip.obj
       ((quasicoherentDerivedRightAdjoint hZ f hXqc hXqs hYqs).obj
-        (derivedStructureSheaf B S hS Y.1 Y.2)).obj) :
-      DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2) ⥤
-        DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) :=
+        (derivedStructureSheaf B S hS Y.obj Y.property)).obj) :
+      DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property) ⥤
+        DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) :=
     Functor.associator _ _ _ ≪≫
       Functor.isoWhiskerLeft _ (liftBifunctorFlipObjCompιIso (QcohDerived B S hS X)
         (smallEtaleDerivedTensor B S hS X)
@@ -130,9 +138,9 @@ theorem isIso_quasicoherentDerivedCompareWithPullback_app_of_preservesCoproducts
       ((QcohDerived B S hS Y).ι ⋙ ((smallEtaleDerivedModulePullback B S hS f ⋙
           (smallEtaleDerivedTensor B S hS X).flip.obj
       ((quasicoherentDerivedRightAdjoint hZ f hXqc hXqs hYqs).obj
-        (derivedStructureSheaf B S hS Y.1 Y.2)).obj) :
-      DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2) ⥤
-        DerivedCategory (Modules.{u, u} B S hS X.1 X.2))) := fun I => by
+        (derivedStructureSheaf B S hS Y.obj Y.property)).obj) :
+      DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property) ⥤
+        DerivedCategory (Modules.{u, u} B S hS X.obj X.property))) := fun I => by
     have := hcl I
     infer_instance
   have : ∀ I : Type u, PreservesColimitsOfShape (Discrete I)
@@ -157,7 +165,7 @@ theorem isIso_quasicoherentDerivedCompareWithPullback_app_of_preservesCoproducts
         exact ⟨fun ⟨_, h⟩ => h, fun h => ⟨PUnit.unit, h⟩⟩
       rwa [← this]))
     (fun _ n => by
-      have hn : (smallEtaleRingedSite B S hS Y.1 Y.2).IsPerfect (G⟦n⟧).obj :=
+      have hn : (smallEtaleRingedSite B S hS Y.obj Y.property).IsPerfect (G⟦n⟧).obj :=
         isPerfect_of_iso (hE := RingedSite.isPerfect_shift_general _ hGp n)
           (e := (((QcohDerived B S hS Y).ι.commShiftIso n).app G).symm)
       have := hperf _ hn

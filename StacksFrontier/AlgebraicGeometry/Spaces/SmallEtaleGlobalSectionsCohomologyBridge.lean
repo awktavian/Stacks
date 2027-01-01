@@ -29,12 +29,6 @@ derived direct images in the proof of Stacks 0DPJ.
 
 open CategoryTheory CategoryTheory.Limits
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesEnoughInjectives
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 universe u
 
 namespace AlgebraicGeometry.Space
@@ -47,20 +41,20 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 cohomology of its underlying abelian sheaf**, in every positive degree, on the small étale site
 of an algebraic space. -/
 theorem subsingleton_sheafH_of_isZero_rightDerived_globalSections (X : AlgebraicSpaces B S hS)
-    (F : Modules.{u, u} B S hS X.1 X.2) (n : ℕ)
+    (F : Modules.{u, u} B S hS X.obj X.property) (n : ℕ)
     (hF : have : HasInjectiveResolutions (SheafOfModules.{u} (structureRingSheaf B S hS X)) :=
-        hasInjectiveResolutions_modules B S hS X.1 X.2
+        hasInjectiveResolutions_modules B S hS X.obj X.property
       IsZero (((Stacks.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
         (structureRingSheaf B S hS X)).rightDerived (n + 1)).obj F)) :
     Subsingleton (Sheaf.H.{u + 1}
       ((SheafOfModules.toSheaf (structureRingSheaf B S hS X)).obj F) (n + 1)) :=
   have : EnoughInjectives (SheafOfModules.{u} (structureRingSheaf B S hS X)) :=
-    enoughInjectives_modules B S hS X.1 X.2
+    enoughInjectives_modules B S hS X.obj X.property
   have : HasInjectiveResolutions (SheafOfModules.{u} (structureRingSheaf B S hS X)) :=
-    hasInjectiveResolutions_modules B S hS X.1 X.2
+    hasInjectiveResolutions_modules B S hS X.obj X.property
   have : HasExt.{u + 1} (SheafOfModules.{u} (structureRingSheaf B S hS X)) := HasExt.standard _
   Stacks.Cohomology.ObjectSections.subsingleton_sheafH_of_subsingleton_rightDerived_globalSections
-    (SmallEtale.topology B S hS X.1) (structureRingSheaf B S hS X) F n
+    (SmallEtale.topology B S hS X.obj) (structureRingSheaf B S hS X) F n
     (ModuleCat.isZero_iff_subsingleton.mp hF)
 
 end AlgebraicGeometry.Space

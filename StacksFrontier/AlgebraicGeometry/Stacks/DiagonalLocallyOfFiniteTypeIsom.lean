@@ -45,13 +45,13 @@ theorem isLocallyOfFiniteType_isom_of_isLimitPreserving
     (hlim : Deformation.Artin.IsLimitPreserving.{u, u, u, u + 1, u} B S hS 𝒳) :
     letI : 𝒳.val.p.IsFibered := 𝒳.isFiberedInGroupoids.isFibered
     ∀ (T : BigFppfOver B S hS) (a b : 𝒳.val.p.Fiber T)
-      (G : (BigFppfOver B T.left.1 T.left.2)ᵒᵖ ⥤ Type u),
-      IsAlgebraicSpace B T.left.1 T.left.2 G →
+      (G : (BigFppfOver B T.left.obj T.left.property)ᵒᵖ ⥤ Type u),
+      IsAlgebraicSpace B T.left.obj T.left.property G →
       Nonempty (G ⋙ uliftFunctor.{u, u} ≅
         ((Over.iteratedSliceBackward T).op ⋙ 𝒳.val.p.isomPresheaf a b) ⋙
           uliftFunctor.{u, u}) →
-      Space.IsLocallyOfFiniteType B T.left.1 T.left.2
-        (terminal.from G : G ⟶ ⊤_ ((BigFppfOver B T.left.1 T.left.2)ᵒᵖ ⥤ Type u)) :=
+      Space.IsLocallyOfFiniteType B T.left.obj T.left.property
+        (terminal.from G : G ⟶ ⊤_ ((BigFppfOver B T.left.obj T.left.property)ᵒᵖ ⥤ Type u)) :=
   isLocallyOfFiniteType_terminal_of_isLocallyOfFiniteType_diagonal.{u, u, u + 1} B S hS 𝒳 hΔ
     (isLocallyOfFiniteType_diagonal B S hS 𝒳 hΔ hlim)
 

@@ -150,6 +150,7 @@ theorem adicFibreIso_hom_p :
   IsPullback.isoIsPullback_hom_snd _ _
     (𝒯.isPullback_relocalize_adicFibre n) (AlgebraicSpaces.isPullback_hom B S hS (𝒯.isPullback n))
 
+omit 𝒯 in
 /-- The inclusion of an adic fibre is representable. -/
 theorem relativelyRepresentable_adicFibreInclusion :
     yoneda.relativelyRepresentable
@@ -162,11 +163,12 @@ theorem relativelyRepresentable_adicFibreInclusion :
         (IsClosedImmersion.spec_of_surjective _ Ideal.Quotient.mk_surjective)))
 
 /-- **Flatness on the tower gives flatness on the adic fibres of `X'`.** -/
-theorem isFlatOver_adicFibre (N : Modules.{u, u} B S hS X.1 X.2) (hN : N.IsQuasicoherentOnSite)
-    (hflat : IsFlatOver B S hS (Z n).2 (p n).hom
+theorem isFlatOver_adicFibre (N : Modules.{u, u} B S hS X.obj
+    X.property) (hN : N.IsQuasicoherentOnSite)
+    (hflat : IsFlatOver B S hS (Z n).property (p n).hom
       ((modulePullback B S hS (i n)).obj N)) :
     IsFlatOver B (Spec (.of R)) hR
-      (adicFibreSpaceOf R I B hR (siteChangeSpace B X π) (siteChangeStructure X π) n).2
+      (adicFibreSpaceOf R I B hR (siteChangeSpace B X π) (siteChangeStructure X π) n).property
       (adicFibreProjection R I B hR (siteChangeSpace B X π) (siteChangeStructure X π) n).hom
       ((modulePullback B (Spec (.of R)) hR
         (adicFibreInclusion R I B hR (siteChangeSpace B X π) (siteChangeStructure X π) n)).obj
@@ -180,8 +182,8 @@ theorem isFlatOver_adicFibre (N : Modules.{u, u} B S hS X.1 X.2) (hN : N.IsQuasi
   have : ((modulePullback B S hS j.hom).obj M).IsQuasicoherentOnSite :=
     isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS _ M hMq
   refine (isFlatOver_relocalizeModulesEquivalence_functor_iff B hR hS h
-    (adicFibreSpaceOf R I B hR (siteChangeSpace B X π) (siteChangeStructure X π) n).2
-    (schemeSpace (adicThickeningObject R I B hR (contains_adicThickening R I B hR) n)).2
+    (adicFibreSpaceOf R I B hR (siteChangeSpace B X π) (siteChangeStructure X π) n).property
+    (schemeSpace (adicThickeningObject R I B hR (contains_adicThickening R I B hR) n)).property
     (adicFibreProjection R I B hR (siteChangeSpace B X π) (siteChangeStructure X π) n).hom
     _).1 ?_
   -- the module, read on `Z_n`
@@ -198,10 +200,11 @@ theorem isFlatOver_adicFibre (N : Modules.{u, u} B S hS X.1 X.2) (hN : N.IsQuasi
     rw [Category.comp_id, ← Category.assoc, Iso.comp_inv_eq]
     exact ObjectProperty.hom_ext _ (𝒯.adicFibreIso_hom_p n)
   have hpb : IsPullback j.hom q (p n ≫ c.inv) (𝟙 _) := IsPullback.of_horiz_isIso ⟨hjq⟩
-  have h1 : IsFlatOver B S hS (Z n).2 (p n ≫ c.inv).hom M :=
+  have h1 : IsFlatOver B S hS (Z n).property (p n ≫ c.inv).hom M :=
     isFlatOver_comp_of_isFlat B S hS (p n) c.inv M hflat
       (isFlat_of_isIso _ (relocalizeSpace B hR hS h
-        (schemeSpace (adicThickeningObject R I B hR (contains_adicThickening R I B hR) n))).2)
+        (schemeSpace
+            (adicThickeningObject R I B hR (contains_adicThickening R I B hR) n))).property)
   have h2 := isFlatOver_modulePullback B S hS hpb M h1
   -- identify the module
   refine IsFlatOver.of_iso B S hS _ ?_ h2
@@ -212,34 +215,34 @@ theorem isFlatOver_adicFibre (N : Modules.{u, u} B S hS X.1 X.2) (hN : N.IsQuasi
     N).symm.trans ?_
   refine ((modulePullback B S hS (relocalizeHom B hR hS h ι')).mapIso
     (((modulePushforwardInvIsoModulePullback B S hS e).app N).symm.trans
-      ((relocalizeModulesEquivalence B hR hS h (siteChangeSpace B X π).1
-        (siteChangeSpace B X π).2).counitIso.app
+      ((relocalizeModulesEquivalence B hR hS h (siteChangeSpace B X π).obj
+        (siteChangeSpace B X π).property).counitIso.app
           _).symm)).trans ?_
   exact ((relocalizeModulePullbackIso B hR hS h ι'
-    (𝒯.relativelyRepresentable_adicFibreInclusion n)).app _).symm
+    (relativelyRepresentable_adicFibreInclusion n)).app _).symm
 
 /-- **Flatness over `Spec R` from flatness on a tower of thickenings** (Stacks 08VP, 0CZG): a
 coherent `𝒪_X`-module with support proper over `Spec R`, for `R` Noetherian local and `I ⊆ 𝔪`,
 is flat over `Spec R` as soon as its restrictions to the `Z_n` are flat over the `T_n`. -/
 theorem isFlatOver_of_isFlatOver_restrictions [IsNoetherianRing R] [IsLocalRing R]
     (hI : I ≤ IsLocalRing.maximalIdeal R)
-    [Fact (HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} => IsLocallyNoetherian V))]
-    (hπ : IsLocallyOfFiniteType B S hS π.hom) (N : Modules.{u, u} B S hS X.1 X.2)
-    (hN : IsCoherent B S hS X.1 X.2 N)
-    (hNp : HasProperSupport B S hS X.2 (schemeSpace (Over.mk h)).2 π.hom hπ
+    [Fact (HasEtaleLocalProperty B S hS X.obj (fun V : Scheme.{u} => IsLocallyNoetherian V))]
+    (hπ : IsLocallyOfFiniteType B S hS π.hom) (N : Modules.{u, u} B S hS X.obj X.property)
+    (hN : IsCoherent B S hS X.obj X.property N)
+    (hNp : HasProperSupport B S hS X.property (schemeSpace (Over.mk h)).property π.hom hπ
       ((SheafOfModules.toSheaf _).obj N))
-    (hflat : ∀ n, IsFlatOver B S hS (Z n).2 (p n).hom
+    (hflat : ∀ n, IsFlatOver B S hS (Z n).property (p n).hom
       ((modulePullback B S hS (i n)).obj N)) :
-    IsFlatOver B S hS X.2 π.hom N := by
+    IsFlatOver B S hS X.property π.hom N := by
   have hft : SheafOfModules.IsFiniteTypeOnSite N :=
     let := hN.toIsCoherentOnSite
     isFiniteTypeOnSite_of_isCoherentOnSite B S hS X N
   have hf' := (isLocallyOfFiniteType_siteChangeStructure_iff X π).2 hπ
   have hfp : IsLocallyOfFinitePresentation B (Spec (.of R)) hR (siteChangeStructure X π).hom :=
     isLocallyOfFinitePresentation_of_isLocallyOfFiniteType B (Spec (.of R)) hR
-      (siteChangeSpace B X π).2 (schemeSpace (baseObject R B hR)).2 _
+      (siteChangeSpace B X π).property (schemeSpace (baseObject R B hR)).property _
       (hasEtaleLocalProperty_isLocallyNoetherian_baseObject R B hR) hf'
-  have : IsCoherent B (Spec (.of R)) hR (siteChangeSpace B X π).1 (siteChangeSpace B X π).2
+  have : IsCoherent B (Spec (.of R)) hR (siteChangeSpace B X π).obj (siteChangeSpace B X π).property
       ((siteChangeModules B X π).obj N) := (isCoherent_siteChangeModules_iff X π N).2 hN
   refine isFlatOver_of_isFlatOver_siteChangeModules X π N hN.toIsQuasicoherentOnSite ?_
   exact isFlatOver_of_isFlatOver_adicFibres I hI (siteChangeSpace B X π) (siteChangeStructure X π)

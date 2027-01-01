@@ -25,6 +25,9 @@ the union of the supports of `F₁` and `F₃`.
 * [Stacks Project, Tag 08AN](https://stacks.math.columbia.edu/tag/08AN)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -50,11 +53,11 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- **The support of the middle term of a short exact sequence of `𝒪_X`-modules is contained in
 the union of the supports of the outer two.** -/
 theorem supportOfSheaf_middle_subset_union (X : AlgebraicSpaces B S hS)
-    (E : ShortComplex (Modules.{u, u} B S hS X.1 X.2)) (hE : E.ShortExact) :
-    supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj E.X₂) ⊆
-      supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj E.X₁) ∪
-        supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj E.X₃) := by
-  let _ : Abelian (Modules.{u, u} B S hS X.1 X.2) := SheafOfModules.instAbelian _
+    (E : ShortComplex (Modules.{u, u} B S hS X.obj X.property)) (hE : E.ShortExact) :
+    supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj E.X₂) ⊆
+      supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj E.X₁) ∪
+        supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj E.X₃) := by
+  let _ : Abelian (Modules.{u, u} B S hS X.obj X.property) := SheafOfModules.instAbelian _
   intro x hx
   by_contra hnot
   simp only [Set.mem_union, not_or] at hnot

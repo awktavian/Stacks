@@ -70,14 +70,10 @@ along that equality; the hypothesis form applies to both.
 
 Transparency notes:
 
-* `attribute [local instance_reducible] ProjectiveSpectrum.top` and
-  `attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-    Stacks.SheafOfModules.TensorSheafification.structureSheaf`
-  are needed exactly as in
-  `StacksFrontier/AlgebraicGeometry/Constructions/ProjStructureSheaf.lean`; without them `rw`
-  inside the fibres produces goals that are "not type-correct under the `implicit`
-  transparency level", and the restricted ring sheaf is not accepted where the invertibility
-  predicate asks for `Stacks.SheafOfModules.TensorSheafification.structureSheaf _ _`.
+* no local reducibility attribute is needed: Mathlib makes `TopCat.Sheaf` an abbreviation and
+  `ProjectiveSpectrum.top` and `sheafCompose` implicitly reducible, which supersedes the
+  attributes this file used to set on them, and the one it set on
+  `Stacks.SheafOfModules.TensorSheafification.structureSheaf` is not needed either.
 * the sheaf of rings must be spelled `Stacks.AlgebraicGeometry.ProjTrivialization.projRingSheaf`
   and the open must be spelled `ProjectiveSpectrum.basicOpen`. With the carrier written as
   `↥(Proj 𝒮)` — which is what `(Proj 𝒮).ringCatSheaf` and `Proj.basicOpen` give, and which is
@@ -115,10 +111,6 @@ universe u w
 
 variable {S : Type u} [CommRing S] {σ : Type w} [SetLike σ S] [AddSubgroupClass σ S]
   (𝒮 : ℕ → σ) [GradedRing 𝒮]
-
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-  Stacks.SheafOfModules.TensorSheafification.structureSheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 /-- The ideal underlying a point of `Proj S` is prime. -/
 local instance (x : ProjectiveSpectrum.top 𝒮) : x.asHomogeneousIdeal.toIdeal.IsPrime :=
@@ -227,18 +219,18 @@ lemma denMonomial_mem_primeCompl {x : ProjectiveSpectrum.top 𝒮}
 at `x` of the trivializing section of `𝒪(nd)`. -/
 noncomputable def ratioFun (n : ℤ) {W : Opens (ProjectiveSpectrum.top 𝒮)}
     (hW : W ≤ ProjectiveSpectrum.basicOpen 𝒮 (p * q)) (x : W) :
-    Localization x.1.asHomogeneousIdeal.toIdeal.primeCompl :=
+    Localization x.val.asHomogeneousIdeal.toIdeal.primeCompl :=
   Localization.mk (p ^ n.toNat * q ^ (-n).toNat)
     ⟨q ^ n.toNat * p ^ (-n).toNat,
-      denMonomial_mem_primeCompl 𝒮 (hW x.2) n.toNat (-n).toNat⟩
+      denMonomial_mem_primeCompl 𝒮 (hW x.property) n.toNat (-n).toNat⟩
 
 /-- The inverse of `ratioFun`, namely `(q/p)^n`. -/
 noncomputable def ratioFunInv (n : ℤ) {W : Opens (ProjectiveSpectrum.top 𝒮)}
     (hW : W ≤ ProjectiveSpectrum.basicOpen 𝒮 (p * q)) (x : W) :
-    Localization x.1.asHomogeneousIdeal.toIdeal.primeCompl :=
+    Localization x.val.asHomogeneousIdeal.toIdeal.primeCompl :=
   Localization.mk (q ^ n.toNat * p ^ (-n).toNat)
     ⟨p ^ n.toNat * q ^ (-n).toNat,
-      numMonomial_mem_primeCompl 𝒮 (hW x.2) n.toNat (-n).toNat⟩
+      numMonomial_mem_primeCompl 𝒮 (hW x.property) n.toNat (-n).toNat⟩
 
 /-- `ratioFunInv` is an inverse of `ratioFun`: their product is `1`. -/
 lemma ratioFun_mul_inv (n : ℤ) {W : Opens (ProjectiveSpectrum.top 𝒮)}
@@ -262,10 +254,10 @@ lemma ratioFun_mem (hp : p ∈ 𝒮 (e + d)) (hq : q ∈ 𝒮 e) {n : ℤ} {c : 
     (hW : W ≤ ProjectiveSpectrum.basicOpen 𝒮 (p * q)) :
     ratioFun 𝒮 n hW ∈ moduleSections 𝒮 (twistGrading 𝒮 c) W := by
   intro x
-  refine ⟨W, x.2, 𝟙 _, denDeg e d n, p ^ n.toNat * q ^ (-n).toNat,
+  refine ⟨W, x.property, 𝟙 _, denDeg e d n, p ^ n.toNat * q ^ (-n).toNat,
     q ^ n.toNat * p ^ (-n).toNat, ?_, ratioDen_mem 𝒮 hp hq n,
-    fun y => denMonomial_mem_primeCompl 𝒮 (hW y.2) n.toNat (-n).toNat, fun y => rfl⟩
-  show p ^ n.toNat * q ^ (-n).toNat ∈ integerGrading 𝒮 ((denDeg e d n : ℤ) + c)
+    fun y => denMonomial_mem_primeCompl 𝒮 (hW y.property) n.toNat (-n).toNat, fun y => rfl⟩
+  change p ^ n.toNat * q ^ (-n).toNat ∈ integerGrading 𝒮 ((denDeg e d n : ℤ) + c)
   rw [show (denDeg e d n : ℤ) + c = ((numDeg e d n : ℕ) : ℤ) from by
     rw [← hc]; exact denDeg_add_mul e d n]
   exact ProjTrivialization.mem_integerGrading_natCast 𝒮 (ratioNum_mem 𝒮 hp hq n)
@@ -292,14 +284,14 @@ lemma ratioHom_apply (hp : p ∈ 𝒮 (e + d)) (hq : q ∈ 𝒮 e) {n c : ℤ}
     (hc : (n : ℤ) * d = c) {W : Opens (ProjectiveSpectrum.top 𝒮)}
     (hW : W ≤ ProjectiveSpectrum.basicOpen 𝒮 (p * q))
     (r : (ProjectiveSpectrum.Proj.structureSheaf 𝒮).obj.obj (op W)) (x : W) :
-    (ratioHom 𝒮 hp hq hc hW r).1 x =
-      HomogeneousLocalization.val (r.1 x) * ratioFun 𝒮 n hW x := rfl
+    (ratioHom 𝒮 hp hq hc hW r).val x =
+      HomogeneousLocalization.val (r.val x) * ratioFun 𝒮 n hW x := rfl
 
 /-- Two elements of the local ring whose products with the trivializing value agree are equal:
 that value is a unit and `HomogeneousLocalization.val` is injective. -/
 lemma eq_of_val_mul_eq (n : ℤ) {W : Opens (ProjectiveSpectrum.top 𝒮)}
     (hW : W ≤ ProjectiveSpectrum.basicOpen 𝒮 (p * q)) (x : W)
-    {ρ ρ' : HomogeneousLocalization.AtPrime 𝒮 x.1.asHomogeneousIdeal.toIdeal}
+    {ρ ρ' : HomogeneousLocalization.AtPrime 𝒮 x.val.asHomogeneousIdeal.toIdeal}
     (h : HomogeneousLocalization.val ρ * ratioFun 𝒮 n hW x =
       HomogeneousLocalization.val ρ' * ratioFun 𝒮 n hW x) : ρ = ρ' :=
   HomogeneousLocalization.val_injective _ ((isUnit_ratioFun 𝒮 n hW x).mul_right_cancel h)
@@ -311,17 +303,17 @@ lemma exists_isFraction_of_mem (hp : p ∈ 𝒮 (e + d)) (hq : q ∈ 𝒮 e) {n 
     (hc : (n : ℤ) * d = c) {W : Opens (ProjectiveSpectrum.top 𝒮)}
     (hW : W ≤ ProjectiveSpectrum.basicOpen 𝒮 (p * q))
     (a : moduleSections 𝒮 (twistGrading 𝒮 c) W) (x : W) :
-    ∃ (V : Opens (ProjectiveSpectrum.top 𝒮)) (_ : x.1 ∈ V) (i : V ⟶ W) (N : ℕ) (u v : S)
-      (_ : u ∈ 𝒮 N) (_ : v ∈ 𝒮 N) (hv : ∀ y : V, v ∉ y.1.asHomogeneousIdeal),
-      ∀ y : V, Localization.mk u ⟨v, hv y⟩ * ratioFun 𝒮 n hW (i y) = a.1 (i y) := by
-  obtain ⟨V, hxV, i, k, m, s, hm, hs, hnin, heq⟩ := a.2 x
+    ∃ (V : Opens (ProjectiveSpectrum.top 𝒮)) (_ : x.val ∈ V) (i : V ⟶ W) (N : ℕ) (u v : S)
+      (_ : u ∈ 𝒮 N) (_ : v ∈ 𝒮 N) (hv : ∀ y : V, v ∉ y.val.asHomogeneousIdeal),
+      ∀ y : V, Localization.mk u ⟨v, hv y⟩ * ratioFun 𝒮 n hW (i y) = a.val (i y) := by
+  obtain ⟨V, hxV, i, k, m, s, hm, hs, hnin, heq⟩ := a.property x
   refine ⟨V, hxV, i, k + numDeg e d n, m * (q ^ n.toNat * p ^ (-n).toNat),
     s * (p ^ n.toNat * q ^ (-n).toNat),
     mul_mem_of_mem_integerGrading 𝒮 hm (ratioDen_mem 𝒮 hp hq n) (denDeg_add_mul' hc k),
     SetLike.mul_mem_graded hs (ratioNum_mem 𝒮 hp hq n),
-    fun y => y.1.asHomogeneousIdeal.toIdeal.primeCompl.mul_mem (hnin y)
-      (numMonomial_mem_primeCompl 𝒮 (hW (i y).2) n.toNat (-n).toNat), fun y => ?_⟩
-  have hy : a.1 (i y) = Localization.mk m ⟨s, hnin y⟩ := heq y
+    fun y => y.val.asHomogeneousIdeal.toIdeal.primeCompl.mul_mem (hnin y)
+      (numMonomial_mem_primeCompl 𝒮 (hW (i y).property) n.toNat (-n).toNat), fun y => ?_⟩
+  have hy : a.val (i y) = Localization.mk m ⟨s, hnin y⟩ := heq y
   rw [ratioFun, Localization.mk_mul, hy]
   exact Localization.mk_eq_mk_iff.mpr
     (Localization.r_of_eq (by simp only [Submonoid.coe_mul]; ring))
@@ -332,18 +324,18 @@ lemma exists_val_mul_eq (hp : p ∈ 𝒮 (e + d)) (hq : q ∈ 𝒮 e) {n c : ℤ
     (hc : (n : ℤ) * d = c) {W : Opens (ProjectiveSpectrum.top 𝒮)}
     (hW : W ≤ ProjectiveSpectrum.basicOpen 𝒮 (p * q))
     (a : moduleSections 𝒮 (twistGrading 𝒮 c) W) (x : W) :
-    ∃ ρ : HomogeneousLocalization.AtPrime 𝒮 x.1.asHomogeneousIdeal.toIdeal,
-      HomogeneousLocalization.val ρ * ratioFun 𝒮 n hW x = a.1 x := by
+    ∃ ρ : HomogeneousLocalization.AtPrime 𝒮 x.val.asHomogeneousIdeal.toIdeal,
+      HomogeneousLocalization.val ρ * ratioFun 𝒮 n hW x = a.val x := by
   obtain ⟨V, hxV, i, N, u, v, hu, hv, hvn, heq⟩ :=
     exists_isFraction_of_mem 𝒮 hp hq hc hW a x
-  exact ⟨HomogeneousLocalization.mk ⟨N, ⟨u, hu⟩, ⟨v, hv⟩, hvn ⟨x.1, hxV⟩⟩, heq ⟨x.1, hxV⟩⟩
+  exact ⟨HomogeneousLocalization.mk ⟨N, ⟨u, hu⟩, ⟨v, hv⟩, hvn ⟨x.val, hxV⟩⟩, heq ⟨x.val, hxV⟩⟩
 
 /-- The pointwise quotient of a section of `𝒪(nd)` by the trivializing value. -/
 noncomputable def preimageFun (hp : p ∈ 𝒮 (e + d)) (hq : q ∈ 𝒮 e) {n c : ℤ}
     (hc : (n : ℤ) * d = c) {W : Opens (ProjectiveSpectrum.top 𝒮)}
     (hW : W ≤ ProjectiveSpectrum.basicOpen 𝒮 (p * q))
     (a : moduleSections 𝒮 (twistGrading 𝒮 c) W) (x : W) :
-    HomogeneousLocalization.AtPrime 𝒮 x.1.asHomogeneousIdeal.toIdeal :=
+    HomogeneousLocalization.AtPrime 𝒮 x.val.asHomogeneousIdeal.toIdeal :=
   (exists_val_mul_eq 𝒮 hp hq hc hW a x).choose
 
 /-- The pointwise quotient, multiplied by `(p/q)^n`, gives back the given section. -/
@@ -351,7 +343,7 @@ lemma preimageFun_spec (hp : p ∈ 𝒮 (e + d)) (hq : q ∈ 𝒮 e) {n c : ℤ}
     (hc : (n : ℤ) * d = c) {W : Opens (ProjectiveSpectrum.top 𝒮)}
     (hW : W ≤ ProjectiveSpectrum.basicOpen 𝒮 (p * q))
     (a : moduleSections 𝒮 (twistGrading 𝒮 c) W) (x : W) :
-    HomogeneousLocalization.val (preimageFun 𝒮 hp hq hc hW a x) * ratioFun 𝒮 n hW x = a.1 x :=
+    HomogeneousLocalization.val (preimageFun 𝒮 hp hq hc hW a x) * ratioFun 𝒮 n hW x = a.val x :=
   (exists_val_mul_eq 𝒮 hp hq hc hW a x).choose_spec
 
 /-- The pointwise quotient is a section of the structure sheaf: its local fraction is the one

@@ -97,7 +97,7 @@ private theorem aeval_multiset_add_prod {V : Type*} [AddCommGroup V] [Module ℚ
     (f : Module.End ℚ V) (s t : Multiset ℤ) (v : V) :
     aeval f ((s + t).map fun n => X - C (μ n)).prod v =
       aeval f (t.map fun n => X - C (μ n)).prod (aeval f (s.map fun n => X - C (μ n)).prod v) := by
-  rw [Multiset.map_add, Multiset.prod_add, mul_comm, map_mul, Module.End.mul_apply]
+  rw [Multiset.map_add, Multiset.prod_add, mul_comm, map_mul, mul_apply_eq_comp]
 
 /-- Every element `x` of `G(Z)` is killed by a product `∏_{n ∈ s} (Ψ - μ n)` over a multiset `s` of
 weights of points of `Z`, provided `G(∅) = 0` and each element of `G(Z)`, `Z ≠ ∅`, is killed modulo

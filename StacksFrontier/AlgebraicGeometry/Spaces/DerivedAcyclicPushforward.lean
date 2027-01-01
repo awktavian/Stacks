@@ -72,9 +72,9 @@ input and which the argument does not use.
 *Universes and instances.*  The module universe is the universe `u` of the schemes, because
 `AlgebraicGeometry.Space.modulePushforward` exists only there.  `Modules.{u, u}` is
 `SheafOfModules` at a module universe below the universe `u + 1` of the objects of the site, so
-instance search for `Abelian`, `IsGrothendieckAbelian` or `EnoughInjectives` there stalls on a
-universe constraint; `attribute [local instance 5000] SheafOfModules.instAbelian` and the two
-universe-pinned theorems `AlgebraicGeometry.Space.isGrothendieckAbelian_modules` and
+instance search for `IsGrothendieckAbelian` or `EnoughInjectives` there stalls on a universe
+constraint; the two universe-pinned theorems
+`AlgebraicGeometry.Space.isGrothendieckAbelian_modules` and
 `AlgebraicGeometry.Space.enoughInjectives_modules` are registered locally for that reason.
 `HasDerivedCategory` is left as an instance binder, so the statements hold for whichever derived
 category a consumer has chosen.
@@ -86,11 +86,17 @@ category a consumer has chosen.
 * [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.isClosedUnderCokernels_quasicoherentSheaves_algebraicSpace
+attribute [local instance]
+  AlgebraicGeometry.Space.isClosedUnderKernels_quasicoherentSheaves_algebraicSpace
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 
@@ -121,7 +127,7 @@ attribute [local instance] enoughInjectives_modules
 /-- The terms of a stupid truncation of a complex of quasi-coherent `𝒪_X`-modules are
 quasi-coherent: each is either a term of the complex or zero. -/
 private lemma isQuasicoherentOnSite_stupidTrunc_X {ι : Type*} {c : ComplexShape ι}
-    (K : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ)
+    (K : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ)
     (hqc : ∀ n, (K.X n).IsQuasicoherentOnSite) (e : c.Embedding (ComplexShape.up ℤ))
     [e.IsRelIff] (i : ℤ) : ((K.stupidTrunc e).X i).IsQuasicoherentOnSite := by
   by_cases hi : ∃ j, e.f j = i
@@ -133,7 +139,7 @@ private lemma isQuasicoherentOnSite_stupidTrunc_X {ι : Type*} {c : ComplexShape
 /-- The terms of a stupid truncation in degrees `≤ a` of a complex of quasi-coherent
 `𝒪_X`-modules are quasi-coherent: each is either a term of the complex or zero. -/
 theorem isQuasicoherentOnSite_stupidTruncLE_X
-    (K : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ)
+    (K : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ)
     (hqc : ∀ n, (K.X n).IsQuasicoherentOnSite) (a i : ℤ) :
     ((K.stupidTrunc (ComplexShape.embeddingUpIntLE a)).X i).IsQuasicoherentOnSite :=
   isQuasicoherentOnSite_stupidTrunc_X B S hS K hqc _ i
@@ -141,7 +147,7 @@ theorem isQuasicoherentOnSite_stupidTruncLE_X
 /-- The terms of a stupid truncation in degrees `≥ a` of a complex of quasi-coherent
 `𝒪_X`-modules are quasi-coherent: each is either a term of the complex or zero. -/
 theorem isQuasicoherentOnSite_stupidTruncGE_X
-    (K : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ)
+    (K : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ)
     (hqc : ∀ n, (K.X n).IsQuasicoherentOnSite) (a i : ℤ) :
     ((K.stupidTrunc (ComplexShape.embeddingUpIntGE a)).X i).IsQuasicoherentOnSite :=
   isQuasicoherentOnSite_stupidTrunc_X B S hS K hqc _ i
@@ -149,24 +155,26 @@ theorem isQuasicoherentOnSite_stupidTruncGE_X
 /-- The cohomology of a cochain complex of quasi-coherent `𝒪_X`-modules is quasi-coherent:
 quasi-coherence on an algebraic space is closed under kernels and cokernels. -/
 theorem isQuasicoherentOnSite_homology
-    (K : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ)
+    (K : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ)
     (hqc : ∀ n, (K.X n).IsQuasicoherentOnSite) (i : ℤ) :
     (K.homology i).IsQuasicoherentOnSite :=
   prop_homology_of_prop_X (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)) K hqc i
+    (Stacks.SheafOfModules.Tensor.ringSheaf
+        (smallEtaleRingedSite B S hS X.obj X.property).O)) K hqc i
 
 /-- The cohomology sheaves in the derived category of a complex of quasi-coherent `𝒪_X`-modules
 are quasi-coherent: they are the cohomology of the complex itself, computed by
 `DerivedCategory.homologyFunctorFactors`. -/
 theorem isQuasicoherentOnSite_derived_homology
-    [HasDerivedCategory (Modules.{u, u} B S hS X.1 X.2)]
-    (K : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ)
+    [HasDerivedCategory (Modules.{u, u} B S hS X.obj X.property)]
+    (K : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ)
     (hqc : ∀ n, (K.X n).IsQuasicoherentOnSite) :
-    ∀ i : ℤ, ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) i).obj
+    ∀ i : ℤ, ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property) i).obj
       (DerivedCategory.Q.obj K)).IsQuasicoherentOnSite := fun i =>
   (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).prop_of_iso
-    ((DerivedCategory.homologyFunctorFactors (Modules.{u, u} B S hS X.1 X.2) i).app K).symm
+    (Stacks.SheafOfModules.Tensor.ringSheaf
+        (smallEtaleRingedSite B S hS X.obj X.property).O)).prop_of_iso
+    ((DerivedCategory.homologyFunctorFactors (Modules.{u, u} B S hS X.obj X.property) i).app K).symm
     (isQuasicoherentOnSite_homology B S hS K hqc i)
 
 /-! ### The derived functor on a stupid truncation -/
@@ -175,19 +183,19 @@ theorem isQuasicoherentOnSite_derived_homology
 third term of the stupid truncation triangle lies in `D^{≤a-1}`, so its image lies in
 `D^{≤a+N-2}`, which `q` exceeds. -/
 theorem isIso_homologyFunctor_map_rightDerived_stupidTrunc
-    [HasDerivedCategory (Modules.{u, u} B S hS X.1 X.2)]
+    [HasDerivedCategory (Modules.{u, u} B S hS X.obj X.property)]
     {T : Type*} [Category* T] [Abelian T] [HasDerivedCategory T]
-    (Rf : DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤ DerivedCategory T)
+    (Rf : DerivedCategory (Modules.{u, u} B S hS X.obj X.property) ⥤ DerivedCategory T)
     [Rf.CommShift ℤ] [Rf.IsTriangulated] (N : ℤ)
-    (hUpper : ∀ (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (d : ℤ),
-      (∀ i : ℤ, ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) i).obj
+    (hUpper : ∀ (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) (d : ℤ),
+      (∀ i : ℤ, ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property) i).obj
         E).IsQuasicoherentOnSite) →
       E.IsLE d → (Rf.obj E).IsLE (d + N - 1))
-    (K : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ)
+    (K : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ)
     (hqc : ∀ n, (K.X n).IsQuasicoherentOnSite) (a q : ℤ) (ha : a + N ≤ q) :
     IsIso ((DerivedCategory.homologyFunctor T q).map
       (Rf.map (DerivedCategory.Qh.map
-        ((HomotopyCategory.quotient (Modules.{u, u} B S hS X.1 X.2)
+        ((HomotopyCategory.quotient (Modules.{u, u} B S hS X.obj X.property)
           (ComplexShape.up ℤ)).map
           (K.ιStupidTrunc (ComplexShape.embeddingUpIntGE a)))))) := by
   let tail := K.stupidTrunc (ComplexShape.embeddingUpIntLE (a - 1))
@@ -204,7 +212,7 @@ theorem isIso_homologyFunctor_map_rightDerived_stupidTrunc
   have hTail' : Tri.obj₃.IsLE (a - 1 + N - 1) :=
     DerivedCategory.TStructure.t.isLE_of_iso
       (Rf.mapIso ((DerivedCategory.quotientCompQhIso
-        (Modules.{u, u} B S hS X.1 X.2)).symm.app tail)) (a - 1 + N - 1)
+        (Modules.{u, u} B S hS X.obj X.property)).symm.app tail)) (a - 1 + N - 1)
   have hepi : Epi ((DerivedCategory.homologyFunctor T q).map Tri.mor₁) :=
     ((DerivedCategory.homologyFunctor T 0).homologySequence_epi_shift_map_mor₁_iff
       Tri hTri q).2 ((Tri.obj₃.isZero_of_isLE (a - 1 + N - 1) q (by omega)).eq_of_tgt _ _)
@@ -216,7 +224,7 @@ theorem isIso_homologyFunctor_map_rightDerived_stupidTrunc
     isIso_of_mono_of_epi _
   change IsIso ((DerivedCategory.homologyFunctor T q).map
     ((DerivedCategory.Qh ⋙ Rf).map
-      ((HomotopyCategory.quotient (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ)).map
+      ((HomotopyCategory.quotient (Modules.{u, u} B S hS X.obj X.property) (ComplexShape.up ℤ)).map
         (K.ιStupidTrunc (ComplexShape.embeddingUpIntGE (a - 1 + 1)))))) at hiso
   rw [show a - 1 + 1 = a by omega] at hiso
   simpa only [Functor.comp_map] using hiso
@@ -236,35 +244,35 @@ cohomology.
 No `stacks` attribute: Tag 0G9N is a statement about schemes and is registered there, on
 `AlgebraicGeometry.isIso_to_rightDerived_of_termwise_acyclic`. -/
 theorem isIso_to_rightDerived_of_termwise_acyclic
-    [HasDerivedCategory (Modules.{u, u} B S hS X.1 X.2)]
-    [HasDerivedCategory (Modules.{u, u} B S hS Y.1 Y.2)] (f : X ⟶ Y)
-    (K : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ)
+    [HasDerivedCategory (Modules.{u, u} B S hS X.obj X.property)]
+    [HasDerivedCategory (Modules.{u, u} B S hS Y.obj Y.property)] (f : X ⟶ Y)
+    (K : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ)
     (hqc : ∀ n, (K.X n).IsQuasicoherentOnSite)
     (hacyclic : ∀ n, (modulePushforward B S hS f).rightAcyclic (K.X n))
-    (Rf : DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤
-      DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2))
+    (Rf : DerivedCategory (Modules.{u, u} B S hS X.obj X.property) ⥤
+      DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property))
     (α : (modulePushforward B S hS f).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
       DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ Rf)
     [Rf.IsRightDerivedFunctor α
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ))]
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.obj X.property) (ComplexShape.up ℤ))]
     (N : ℕ)
-    (hUpper : ∀ (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (d : ℤ),
-      (∀ i : ℤ, ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) i).obj
+    (hUpper : ∀ (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) (d : ℤ),
+      (∀ i : ℤ, ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property) i).obj
         E).IsQuasicoherentOnSite) →
       E.IsLE d → (Rf.obj E).IsLE (d + N - 1)) :
-    IsIso (α.app ((HomotopyCategory.quotient (Modules.{u, u} B S hS X.1 X.2)
+    IsIso (α.app ((HomotopyCategory.quotient (Modules.{u, u} B S hS X.obj X.property)
       (ComplexShape.up ℤ)).obj K)) := by
   let F := modulePushforward B S hS f
   let : Rf.CommShift ℤ := Functor.IsRightDerivedFunctor.commShift Rf α
-    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ)) ℤ
+    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.obj X.property) (ComplexShape.up ℤ)) ℤ
   have : Rf.IsTriangulated :=
     Stacks.DerivedAcyclic.isTriangulated_of_isRightDerivedFunctor F Rf α
   rw [DerivedCategory.isIso_iff]
   intro q
-  let Φ := DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.1 Y.2) q
+  let Φ := DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.obj Y.property) q
   let a : ℤ := min (q - 1) (q - N)
   let g : _ ⟶ K := K.ιStupidTrunc (ComplexShape.embeddingUpIntGE a)
-  let v := (HomotopyCategory.quotient (Modules.{u, u} B S hS X.1 X.2)
+  let v := (HomotopyCategory.quotient (Modules.{u, u} B S hS X.obj X.property)
     (ComplexShape.up ℤ)).map g
   have ha₁ : a < q := by
     dsimp [a]
@@ -286,7 +294,7 @@ theorem isIso_to_rightDerived_of_termwise_acyclic
       (Φ.map ((F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh).map v) ≫
         Φ.map (α.app ((HomotopyCategory.quotient _ _).obj K))) := by
     rw [← Functor.map_comp, α.naturality v, Functor.map_comp]
-    show IsIso (Φ.map (α.app ((HomotopyCategory.quotient _ _).obj
+    change IsIso (Φ.map (α.app ((HomotopyCategory.quotient _ _).obj
       (K.stupidTrunc (ComplexShape.embeddingUpIntGE a)))) ≫
       Φ.map (Rf.map (DerivedCategory.Qh.map v)))
     infer_instance

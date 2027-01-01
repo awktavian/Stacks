@@ -40,14 +40,14 @@ theorem doubleMkLinearMap_apply (m : M) :
 
 instance : IsLocalizedModule (S ⊔ S') (doubleMkLinearMap S S' M) where
   map_units x := by
-    obtain ⟨t, ht, t', ht', hx⟩ := Submonoid.mem_sup.mp x.2
+    obtain ⟨t, ht, t', ht', hx⟩ := Submonoid.mem_sup.mp x.property
     rw [← hx, map_mul]
     exact (IsLocalizedModule.map_units (mkLinearMap S (LocalizedModule S' M)) ⟨t, ht⟩).mul <|
       isUnit_algebraMap_end_of_isUnit S <| IsLocalizedModule.map_units (mkLinearMap S' M) ⟨t', ht'⟩
   surj z := by
     induction z with | h y s => induction y with | h m s' =>
-    refine ⟨(m, ⟨(s : R) * (s' : R), mul_mem (Submonoid.mem_sup_left s.2)
-      (Submonoid.mem_sup_right s'.2)⟩), ?_⟩
+    refine ⟨(m, ⟨(s : R) * (s' : R), mul_mem (Submonoid.mem_sup_left s.property)
+      (Submonoid.mem_sup_right s'.property)⟩), ?_⟩
     rw [Submonoid.mk_smul, mul_smul, smul'_mk, smul'_mk, smul'_mk, mk_cancel', mk_cancel',
       doubleMkLinearMap_apply]
   exists_of_eq {m m'} h := by
@@ -56,7 +56,7 @@ instance : IsLocalizedModule (S ⊔ S') (doubleMkLinearMap S S' M) where
     simp only [one_smul, Submonoid.smul_def, smul'_mk] at hu
     obtain ⟨u', hu'⟩ := mk_eq.mp hu
     refine ⟨⟨(u' : R) * (u : R),
-      mul_mem (Submonoid.mem_sup_right u'.2) (Submonoid.mem_sup_left u.2)⟩, ?_⟩
+      mul_mem (Submonoid.mem_sup_right u'.property) (Submonoid.mem_sup_left u.property)⟩, ?_⟩
     simpa [Submonoid.smul_def, mul_smul] using hu'
 
 variable (M) in

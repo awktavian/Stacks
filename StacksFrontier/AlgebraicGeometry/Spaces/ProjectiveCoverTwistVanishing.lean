@@ -47,12 +47,14 @@ suffices, by `AlgebraicGeometry.Space.isZero_rightDerived_modulePushforward_of_c
 * [Stacks Project, Tag 0B5T](https://stacks.math.columbia.edu/tag/0B5T)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 open Stacks.Ample
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 
@@ -83,26 +85,26 @@ scheme, and `ℒ` an ample invertible module on the scheme `Z'₀` underlying `Z
 `d₀` with `R^q p_* (ℒ^{⊗ d})ᵃ = 0` for every `d ≥ d₀` and `q > 0`. -/
 theorem exists_isZero_rightDerived_modulePushforward_representedModuleOf
     (hZ : B.Contains (⊤_ Scheme.{u})) {Y : AlgebraicSpaces B S hS}
-    (hY : IsAbsolutelySeparated B S hS hZ Y.1) {Z' : BigFppfOver B S hS}
+    (hY : IsAbsolutelySeparated B S hS hZ Y.obj) {Z' : BigFppfOver B S hS}
     (p : schemeSpace Z' ⟶ Y) (hpp : IsProper B S hS p.hom)
-    (U : SmallEtale B S hS Y.1) (hUaff : IsAffineChart B S hS Y.1 U)
+    (U : SmallEtale B S hS Y.obj) (hUaff : IsAffineChart B S hS Y.obj U)
     [hUln : _root_.AlgebraicGeometry.IsLocallyNoetherian
-      ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj U))]
-    (hU : (SmallEtale.topology B S hS Y.1).CoversTop (fun _ : Unit => U))
+      ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj U))]
+    (hU : (SmallEtale.topology B S hS Y.obj).CoversTop (fun _ : Unit => U))
     (L : ((BigFppfOver.toScheme B S hS).obj Z').Modules)
     [IsInvertibleModule ((BigFppfOver.toScheme B S hS).obj Z') L]
     (hL : IsAmple ((BigFppfOver.toScheme B S hS).obj Z') L) :
     ∃ d₀ : ℕ, ∀ d : ℕ, d₀ ≤ d → ∀ q : ℕ, 0 < q →
-      have := hasInjectiveResolutions_modules B S hS (schemeSpace Z').1 (schemeSpace Z').2
+      have := hasInjectiveResolutions_modules B S hS (schemeSpace Z').obj (schemeSpace Z').property
       IsZero (((modulePushforward B S hS p).rightDerived q).obj
         (representedModuleOf B S hS Z'
           (tensorPowModule ((BigFppfOver.toScheme B S hS).obj Z') L (d : ℤ)))) := by
   have hp : yoneda.relativelyRepresentable p.hom :=
-    relativelyRepresentable_of_isAlgebraicSpace B S hS Y.2 p.hom
+    relativelyRepresentable_of_isAlgebraicSpace B S hS Y.property p.hom
   set C : SmallEtale B S hS (yoneda.obj Z') := (smallBaseChange B S hS p hp).obj U
   set T := (SmallEtale.toOver B S hS (yoneda.obj Z')).obj C
   have hUaffine : _root_.AlgebraicGeometry.IsAffine
-      ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj U)) := hUaff
+      ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj U)) := hUaff
   -- the chart map `C₀ ⟶ Z'₀` is affine
   have haffU : IsAffineHom B S hS U.obj.hom :=
     isAffineHom_of_isAffineSpace_source_of_isAbsolutelySeparated B S hS hZ U.obj.hom
@@ -117,8 +119,8 @@ theorem exists_isZero_rightDerived_modulePushforward_representedModuleOf
     isAffineHom_toScheme_map_of_isAffineHom B S hS _ haffC
   -- the chart scheme `C₀` is proper over `U₀`
   have hpropC : IsProper B S hS (yoneda.map (hp.snd U.obj.hom)) :=
-    isProper_of_isPullback B S hS (isAlgebraicSpace_yoneda B S hS _) (schemeSpace Z').2
-      (isAlgebraicSpace_yoneda B S hS _) Y.2 (hp.isPullback U.obj.hom) hpp
+    isProper_of_isPullback B S hS (isAlgebraicSpace_yoneda B S hS _) (schemeSpace Z').property
+      (isAlgebraicSpace_yoneda B S hS _) Y.property (hp.isPullback U.obj.hom) hpp
   have hprop₀ : _root_.AlgebraicGeometry.IsProper
       ((BigFppfOver.toScheme B S hS).map (hp.snd U.obj.hom)) :=
     isProper_toScheme_map_of_isProper B S hS _ hpropC
@@ -128,7 +130,7 @@ theorem exists_isZero_rightDerived_modulePushforward_representedModuleOf
       _ _ _ ((BigFppfOver.toScheme B S hS).map (representedEtaleChartToObject B S hS C)) haff₀
       ((BigFppfOver.toScheme B S hS).map (hp.snd U.obj.hom)) hprop₀ hUaffine hUln L _ hL
   refine ⟨d₀, fun d hd q hq => ?_⟩
-  have := hasInjectiveResolutions_modules B S hS (schemeSpace Z').1 (schemeSpace Z').2
+  have := hasInjectiveResolutions_modules B S hS (schemeSpace Z').obj (schemeSpace Z').property
   set G := tensorPowModule ((BigFppfOver.toScheme B S hS).obj Z') L (d : ℤ)
   have hG : G.IsQuasicoherent :=
     Stacks.AmpleGlobalGeneration.isQuasicoherent_of_isInvertibleModule G

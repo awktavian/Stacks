@@ -154,7 +154,7 @@ variable {𝒮 : Type u₂} [Category.{v₂} 𝒮]
 class of `a` along `f` gives the class of `b`, since `φ` is a cartesian lift of `f`. -/
 private theorem isoClassPresheaf_map_isoClassMk_of_isHomLift {p : 𝒮 ⥤ 𝒞} [p.IsFibered]
     (hp : p.IsFiberedInGroupoids) {U V : 𝒞} (f : V ⟶ U) (a : p.Fiber U) (b : p.Fiber V)
-    (φ : b.1 ⟶ a.1) (hφ : p.IsHomLift f φ) :
+    (φ : b.val ⟶ a.val) (hφ : p.IsHomLift f φ) :
     p.isoClassPresheaf.map f.op (isoClassMk p a) = isoClassMk p b := by
   have := hp.isStronglyCartesian_homLift f φ
   rw [isoClassPresheaf_map_isoClassMk]
@@ -183,13 +183,13 @@ the lift gives the morphism. -/
 theorem exists_isHomLift_of_isoClassPresheaf_map_eq {p : 𝒮 ⥤ 𝒞} [hp : p.IsFiberedInSetoids]
     {U V : 𝒞} (f : V ⟶ U) (a : p.Fiber U) (b : p.Fiber V)
     (h : p.isoClassPresheaf.map f.op (isoClassMk p a) = isoClassMk p b) :
-    ∃ g : b.1 ⟶ a.1, p.IsHomLift f g := by
-  obtain ⟨y, φ, hφ⟩ := hp.isFiberedInGroupoids.exists_lift f a.1 a.2
+    ∃ g : b.val ⟶ a.val, p.IsHomLift f g := by
+  obtain ⟨y, φ, hφ⟩ := hp.isFiberedInGroupoids.exists_lift f a.val a.property
   have hy : p.obj y = V := IsHomLift.domain_eq p f φ
   have hpb := isoClassPresheaf_map_isoClassMk_of_isHomLift hp.isFiberedInGroupoids f a ⟨y, hy⟩ φ hφ
   obtain ⟨i⟩ := exists_iso_of_isoClassMk_eq (hpb.symm.trans h).symm
-  have : p.IsHomLift (𝟙 V) i.hom.1 := i.hom.2
-  exact ⟨i.hom.1 ≫ φ, by simpa using IsHomLift.comp (p := p) (f := 𝟙 V) (g := f) i.hom.1 φ⟩
+  have : p.IsHomLift (𝟙 V) i.hom.val := i.hom.property
+  exact ⟨i.hom.val ≫ φ, by simpa using IsHomLift.comp (p := p) (f := 𝟙 V) (g := f) i.hom.val φ⟩
 
 /-- The category `𝒮'` of the proof of **Stacks 0045 (2)**: an object is a pair `(U, ξ)` of an
 object `U` of `𝒞` and an isomorphism class `ξ` of objects of the fibre `𝒮_U`.
@@ -344,28 +344,29 @@ theorem exists_vertical_iso_toIsoClassElements (p : 𝒮 ⥤ 𝒞) [hp : p.IsFib
       (isoClassElementsProj p).IsHomLift
         (𝟙 ((isoClassElementsProj p).obj Y)) α.hom := by
   obtain ⟨r, hr⟩ := isoClassMk_surjective (p := p) (U := Y.base) Y.cls
-  have hlift : p.IsHomLift (eqToHom r.2) (𝟙 r.1) :=
-    IsHomLift.of_fac' p (eqToHom r.2) (𝟙 r.1) rfl r.2 (by simp)
-  have hα : p.isoClassPresheaf.map (eqToHom r.2).op Y.cls =
-      isoClassMk p (⟨r.1, rfl⟩ : p.Fiber (p.obj r.1)) := by
+  have hlift : p.IsHomLift (eqToHom r.property) (𝟙 r.val) :=
+    IsHomLift.of_fac' p (eqToHom r.property) (𝟙 r.val) rfl r.property (by simp)
+  have hα : p.isoClassPresheaf.map (eqToHom r.property).op Y.cls =
+      isoClassMk p (⟨r.val, rfl⟩ : p.Fiber (p.obj r.val)) := by
     rw [← hr]
-    exact isoClassPresheaf_map_isoClassMk_of_isHomLift hp.isFiberedInGroupoids (eqToHom r.2) r
-      ⟨r.1, rfl⟩ (𝟙 r.1) hlift
-  have hround : (eqToHom r.2).op ≫ (eqToHom r.2.symm).op = 𝟙 (op Y.base) := by
+    exact isoClassPresheaf_map_isoClassMk_of_isHomLift hp.isFiberedInGroupoids (eqToHom
+        r.property) r
+      ⟨r.val, rfl⟩ (𝟙 r.val) hlift
+  have hround : (eqToHom r.property).op ≫ (eqToHom r.property.symm).op = 𝟙 (op Y.base) := by
     rw [← op_comp, eqToHom_trans, eqToHom_refl, op_id]
-  have hβ : p.isoClassPresheaf.map (eqToHom r.2.symm).op
-      (isoClassMk p (⟨r.1, rfl⟩ : p.Fiber (p.obj r.1))) = Y.cls := by
+  have hβ : p.isoClassPresheaf.map (eqToHom r.property.symm).op
+      (isoClassMk p (⟨r.val, rfl⟩ : p.Fiber (p.obj r.val))) = Y.cls := by
     rw [← hα, ← _root_.CategoryTheory.Functor.map_comp_apply, hround,
       _root_.CategoryTheory.Functor.map_id_apply]
-  refine ⟨r.1, ⟨⟨eqToHom r.2, hα⟩, ⟨eqToHom r.2.symm, hβ⟩, ?_, ?_⟩, ?_⟩
+  refine ⟨r.val, ⟨⟨eqToHom r.property, hα⟩, ⟨eqToHom r.property.symm, hβ⟩, ?_, ?_⟩, ?_⟩
   · refine IsoClassElements.hom_ext ?_
-    change eqToHom r.2 ≫ eqToHom r.2.symm = 𝟙 (p.obj r.1)
+    change eqToHom r.property ≫ eqToHom r.property.symm = 𝟙 (p.obj r.val)
     simp
   · refine IsoClassElements.hom_ext ?_
-    change eqToHom r.2.symm ≫ eqToHom r.2 = 𝟙 Y.base
+    change eqToHom r.property.symm ≫ eqToHom r.property = 𝟙 Y.base
     simp
-  · refine IsHomLift.of_fac' (isoClassElementsProj p) (𝟙 Y.base) _ r.2 rfl ?_
-    change eqToHom r.2 = eqToHom r.2 ≫ 𝟙 Y.base ≫ eqToHom (rfl : Y.base = Y.base)
+  · refine IsHomLift.of_fac' (isoClassElementsProj p) (𝟙 Y.base) _ r.property rfl ?_
+    change eqToHom r.property = eqToHom r.property ≫ 𝟙 Y.base ≫ eqToHom (rfl : Y.base = Y.base)
     simp
 
 /-- `CategoryTheory.Functor.toIsoClassElements` is an equivalence in the 2-category of fibred

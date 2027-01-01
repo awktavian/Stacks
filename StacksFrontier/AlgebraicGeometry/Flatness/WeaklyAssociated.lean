@@ -104,7 +104,7 @@ theorem mem_weaklyAssociatedPoints_iff (F : X.Modules) (x : X) :
 /-- **Stacks 056L, part (3).** The weakly associated points `WeakAss(X)` of a scheme `X` are
 the weakly associated points of its structure sheaf. -/
 @[stacks 056L "part (3)"]
-abbrev schemeWeaklyAssociatedPoints (X : Scheme.{u}) : Set X :=
+noncomputable abbrev schemeWeaklyAssociatedPoints (X : Scheme.{u}) : Set X :=
   weaklyAssociatedPoints (SheafOfModules.unit X.ringCatSheaf)
 
 /-- A point is weakly associated to a scheme exactly when it is weakly associated to the

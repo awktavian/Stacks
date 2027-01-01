@@ -57,13 +57,13 @@ theorem isFormallySmoothOnObjects_of_faithful_of_exists_lift [ℬ.val.p.Faithful
   have : ℬ.val.p.IsFibered := ℬ.isFiberedInGroupoids.isFibered
   intro U U' i hU hU' hi x y' γ
   let F := CatFiberedInGroupoids.homFunctor g
-  let ψ : F.obj x.1 ⟶ y'.1 :=
-    Functor.Fiber.fiberInclusion.map γ.hom ≫ Functor.IsPreFibered.pullbackMap y'.2 i
-  have hγ : ℬ.val.p.IsHomLift (𝟙 U) (Functor.Fiber.fiberInclusion.map γ.hom) := γ.hom.2
+  let ψ : F.obj x.val ⟶ y'.val :=
+    Functor.Fiber.fiberInclusion.map γ.hom ≫ Functor.IsPreFibered.pullbackMap y'.property i
+  have hγ : ℬ.val.p.IsHomLift (𝟙 U) (Functor.Fiber.fiberInclusion.map γ.hom) := γ.hom.property
   have hψ : ℬ.val.p.IsHomLift i ψ :=
     @IsHomLift.comp_lift_id_left' _ _ _ _ ℬ.val.p _ _ _ U _ hγ _ _ i _
-      (Functor.IsPreFibered.pullbackMap.IsCartesian y'.2 i).toIsHomLift
-  obtain ⟨x', hx', β, hβ, γ', hγ'⟩ := h i hU hU' hi x.2 y'.2 ψ
+      (Functor.IsPreFibered.pullbackMap.IsCartesian y'.property i).toIsHomLift
+  obtain ⟨x', hx', β, hβ, γ', hγ'⟩ := h i hU hU' hi x.property y'.property ψ
   have := 𝒜.isFiberedInGroupoids.isStronglyCartesian_homLift i β
   have hβc : 𝒜.val.p.IsCartesian i β := inferInstance
   let x'F : 𝒜.val.p.Fiber U' := ⟨x', hx'⟩
@@ -71,8 +71,8 @@ theorem isFormallySmoothOnObjects_of_faithful_of_exists_lift [ℬ.val.p.Faithful
     (ℬ.isFiberedInGroupoids.fiber_isGroupoid U').all_isIso _
   refine ⟨x'F,
     Functor.fiberIsoOfCartesian (p := 𝒜.val.p) (z := Functor.pullbackFiber 𝒜.val.p x'F i)
-      (z' := x) i (Functor.IsPreFibered.pullbackMap x'F.2 i) β
-      (Functor.IsPreFibered.pullbackMap.IsCartesian x'F.2 i) hβc,
+      (z' := x) i (Functor.IsPreFibered.pullbackMap x'F.property i) β
+      (Functor.IsPreFibered.pullbackMap.IsCartesian x'F.property i) hβc,
     @asIso _ _ _ _ (Functor.Fiber.homMk ℬ.val.p U' γ') hγ'iso, ?_⟩
   ext
   apply ℬ.val.p.map_injective

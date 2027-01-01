@@ -136,7 +136,7 @@ coproduct of the skyscrapers of its stalks at the points of `Z`. -/
 public theorem sheaf_iso_coproduct_skyscraper_of_closed_discrete_support (Z : Set X)
     (hZ : IsClosed Z) [DiscreteTopology Z]
     (hM : ∀ y ∉ Z, IsZero (OXModule.stalk M y)) :
-    Nonempty (M ≅ ∐ fun z : Z => skyscraperModule X z.1 (OXModule.stalk M z.1)) := by
+    Nonempty (M ≅ ∐ fun z : Z => skyscraperModule X z.val (OXModule.stalk M z.val)) := by
   classical
   let _ : HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{u} :=
     hasSheafifyEssentiallySmallSite _ _
@@ -144,13 +144,13 @@ public theorem sheaf_iso_coproduct_skyscraper_of_closed_discrete_support (Z : Se
     GrothendieckTopology.WEqualsLocallyBijective.ofEssentiallySmall _
   let _ : HasColimitsOfSize.{u, u} X.Modules := inferInstance
   let S : Z → PresheafOfModules.{u} X.ringCatSheaf.obj :=
-    fun z => OXModule.skyscraperPOM z.1 (OXModule.stalk M z.1)
-  let f : M.val ⟶ ∏ᶜ S := Pi.lift fun z => moduleToSkyscraperPOM M z.1
-  have hz (V : X.Opens) (z : Z) (hzV : z.1 ∉ V) :
+    fun z => OXModule.skyscraperPOM z.val (OXModule.stalk M z.val)
+  let f : M.val ⟶ ∏ᶜ S := Pi.lift fun z => moduleToSkyscraperPOM M z.val
+  have hz (V : X.Opens) (z : Z) (hzV : z.val ∉ V) :
       IsZero (((PresheafOfModules.evaluation X.ringCatSheaf.obj (op V)) ⋙
         forget₂ (ModuleCat (X.ringCatSheaf.obj.obj (op V))) AddCommGrpCat).obj (S z)) :=
     Functor.map_isZero (forget₂ (ModuleCat (X.ringCatSheaf.obj.obj (op V))) AddCommGrpCat)
-      (skyscraperPOM_obj_isZero_of_not_mem z.1 (OXModule.stalk M z.1) V hzV)
+      (skyscraperPOM_obj_isZero_of_not_mem z.val (OXModule.stalk M z.val) V hzV)
   have hc (y : X) : IsIso ((TopCat.Presheaf.stalkFunctor AddCommGrpCat y).map
       ((PresheafOfModules.toPresheaf X.ringCatSheaf.obj).map (Sigma.desc (Pi.ι S)))) := by
     obtain ⟨U, hyU, hU⟩ := exists_open_meets_closed_discrete_at_most_one Z hZ y
@@ -158,9 +158,9 @@ public theorem sheaf_iso_coproduct_skyscraper_of_closed_discrete_support (Z : Se
     refine map_coproductToProduct_isIso S (PresheafOfModules.evaluation X.ringCatSheaf.obj
       (op V) ⋙ forget₂ (ModuleCat (X.ringCatSheaf.obj.obj (op V))) AddCommGrpCat)
       fun i j hi hj => ?_
-    have hiV : i.1 ∈ V := by_contra fun h => hi (hz V i h)
-    have hjV : j.1 ∈ V := by_contra fun h => hj (hz V j h)
-    exact Subtype.ext ((hU i.1 i.2 (hVU hiV)).trans (hU j.1 j.2 (hVU hjV)).symm)
+    have hiV : i.val ∈ V := by_contra fun h => hi (hz V i h)
+    have hjV : j.val ∈ V := by_contra fun h => hj (hz V j h)
+    exact Subtype.ext ((hU i.val i.property (hVU hiV)).trans (hU j.val j.property (hVU hjV)).symm)
   have hf (y : X) : IsIso ((TopCat.Presheaf.stalkFunctor AddCommGrpCat y).map
       ((PresheafOfModules.toPresheaf X.ringCatSheaf.obj).map f)) := by
     obtain ⟨U, hyU, hU⟩ := exists_open_meets_closed_discrete_at_most_one Z hZ y
@@ -172,7 +172,7 @@ public theorem sheaf_iso_coproduct_skyscraper_of_closed_discrete_support (Z : Se
           (PresheafOfModules.evaluation X.ringCatSheaf.obj (op V) ⋙
             forget₂ (ModuleCat (X.ringCatSheaf.obj.obj (op V))) AddCommGrpCat)
           (limit.isLimit (Discrete.functor S))) ⟨y, hyZ⟩ fun j hj => ?_
-        exact hz V j fun hjV => hj (Subtype.ext (hU j.1 j.2 (hVU hjV)))
+        exact hz V j fun hjV => hj (Subtype.ext (hU j.val j.property (hVU hjV)))
       have heq : (TopCat.Presheaf.stalkFunctor AddCommGrpCat y).map
             ((PresheafOfModules.toPresheaf X.ringCatSheaf.obj).map f) ≫
           (TopCat.Presheaf.stalkFunctor AddCommGrpCat y).map
@@ -194,7 +194,7 @@ public theorem sheaf_iso_coproduct_skyscraper_of_closed_discrete_support (Z : Se
             forget₂ (ModuleCat (X.ringCatSheaf.obj.obj (op V))) AddCommGrpCat)
           (limit.isLimit (Discrete.functor S)))
           ((Functor.isZero_iff _).2 fun ⟨j⟩ => ?_)
-        exact hz V j fun hjV => hyZ ((hU j.1 j.2 (hVU hjV)) ▸ j.2)
+        exact hz V j fun hjV => hyZ ((hU j.val j.property (hVU hjV)) ▸ j.property)
       have hMy : IsZero (TopCat.Presheaf.stalk M.val.presheaf y) :=
         AddCommGrpCat.isZero_iff_subsingleton.mpr
           (ModuleCat.isZero_iff_subsingleton.mp (hM y hyZ))
@@ -215,7 +215,7 @@ public theorem sheaf_iso_coproduct_skyscraper_of_closed_discrete_support (Z : Se
   have _ : HasCoproduct (fun z : Z =>
       (OXModule.sheafify : PresheafOfModules.{u} X.ringCatSheaf.obj ⥤ X.Modules).obj (S z)) :=
     inferInstanceAs (HasCoproduct (fun z : Z =>
-      skyscraperModule X z.1 (OXModule.stalk M z.1)))
+      skyscraperModule X z.val (OXModule.stalk M z.val)))
   have _ := hgiso
   exact ⟨asIso g ≪≫ (asIso (OXModule.sheafify.map (Sigma.desc (Pi.ι S)))).symm ≪≫
     PreservesCoproduct.iso

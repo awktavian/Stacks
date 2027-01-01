@@ -39,10 +39,10 @@ public abbrev IsRepresentableByAlgebraicSpaces (B : AlgebraicGeometry.BigFppfSit
     {𝒴 : BasedCategory.{v₂, w₂} (AlgebraicGeometry.BigFppfOver B S hS)}
     (f : 𝒳 ⥤ᵇ 𝒴) : Prop :=
   ∀ (U : AlgebraicGeometry.BigFppfOver B S hS),
-    let 𝒰 := AlgebraicGeometry.BigFppfOver B U.left.1 U.left.2;
+    let 𝒰 := AlgebraicGeometry.BigFppfOver B U.left.obj U.left.property;
     let p𝒰 : 𝒰 ⥤ AlgebraicGeometry.BigFppfOver B S hS := Over.map U.hom;
     ∀ (y : 𝒰 ⥤ 𝒴.obj) (_hy : y ⋙ 𝒴.p = p𝒰), ∃ F : 𝒰ᵒᵖ ⥤ Type u,
-      AlgebraicGeometry.IsAlgebraicSpace B U.left.1 U.left.2 F ∧
+      AlgebraicGeometry.IsAlgebraicSpace B U.left.obj U.left.property F ∧
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst p𝒰 𝒳.p 𝒴.p y f.toFunctor)
           (presheafOfCategories (F ⋙ typeToCat)).p)

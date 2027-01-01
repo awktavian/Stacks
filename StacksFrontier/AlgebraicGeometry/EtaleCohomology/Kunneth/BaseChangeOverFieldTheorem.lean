@@ -169,34 +169,34 @@ opens `U' = X' ×_X U` cover `X'`, and the square `U' ⟵ U' ×_{X'} Y` over `S'
 over `U ⟶ S`; this is [Stacks, Tag 0EZR] (3) for that covering
 (`isIso_higherBaseChangeMapAb_app_of_isIso_local`). -/
 theorem derivedBaseChangeHolds_of_affineOpens {X S : Scheme.{u}} (f : X ⟶ S) (n : ℤ)
-    (H : ∀ U : X.affineOpens, DerivedBaseChangeHolds (U.1.ι ≫ f) n) :
+    (H : ∀ U : X.affineOpens, DerivedBaseChangeHolds (U.val.ι ≫ f) n) :
     DerivedBaseChangeHolds f n := by
   refine (derivedBaseChangeHolds_iff f n).2 fun q => ?_
   intro S' X' T Y s p f' hp g h e sq _ _ F hF r _
-  have hcov : Presieve.ofArrows (fun U : X.affineOpens => pullback p U.1.ι)
-      (fun U => pullback.fst p U.1.ι) ∈ Scheme.etalePrecoverage X' := by
+  have hcov : Presieve.ofArrows (fun U : X.affineOpens => pullback p U.val.ι)
+      (fun U => pullback.fst p U.val.ι) ∈ Scheme.etalePrecoverage X' := by
     refine AlgebraicGeometry.ofArrows_mem_etalePrecoverage_iff.2
       ⟨fun z => ?_, fun U => inferInstance⟩
     obtain ⟨U, hU, hpz, -⟩ := exists_isAffineOpen_mem_and_subset (x := p z) (U := ⊤) trivial
     refine ⟨⟨U, hU⟩, ?_⟩
     rw [Scheme.Pullback.range_fst]
     exact ⟨⟨p z, hpz⟩, rfl⟩
-  have hloc : ∀ U : X.affineOpens, IsIso ((higherBaseChangeMapAb (pullback.fst p U.1.ι ≫ f') g
-      (pullback.fst (pullback.fst p U.1.ι) h) (pullback.snd (pullback.fst p U.1.ι) h ≫ e)
+  have hloc : ∀ U : X.affineOpens, IsIso ((higherBaseChangeMapAb (pullback.fst p U.val.ι ≫ f') g
+      (pullback.fst (pullback.fst p U.val.ι) h) (pullback.snd (pullback.fst p U.val.ι) h ≫ e)
       ((IsPullback.of_hasPullback _ _).paste_vert sq).w r).app
         ((smallEtalePullbackAb (𝟙 T)).obj F)) := fun U => by
-    have hpU : IsPullback (pullback.snd p U.1.ι) (pullback.fst p U.1.ι ≫ f') (U.1.ι ≫ f) s :=
-      (IsPullback.of_hasPullback p U.1.ι).flip.paste_vert hp
+    have hpU : IsPullback (pullback.snd p U.val.ι) (pullback.fst p U.val.ι ≫ f') (U.val.ι ≫ f) s :=
+      (IsPullback.of_hasPullback p U.val.ι).flip.paste_vert hp
     exact OpenImmersionProductSquare.isIso_app_smallEtalePullbackAb_id_obj _ F
-      ((derivedBaseChangeHolds_iff _ n).1 (H U) r s (pullback.snd p U.1.ι) _ hpU g
+      ((derivedBaseChangeHolds_iff _ n).1 (H U) r s (pullback.snd p U.val.ι) _ hpU g
         (pullback.fst _ _) (pullback.snd _ _ ≫ e) ((IsPullback.of_hasPullback _ _).paste_vert sq) F
         hF r le_rfl)
   let D : EtaleLocalBaseChangeData Ab.{u + 1} :=
     { X := X', Y := Y, S := S', T := T, f := f', h := h, e := e, g := g, cartesian := sq,
-      I := X.affineOpens, U := fun U => pullback p U.1.ι, u := fun U => pullback.fst p U.1.ι,
+      I := X.affineOpens, U := fun U => pullback p U.val.ι, u := fun U => pullback.fst p U.val.ι,
       cover := hcov, V := fun _ => S', v := fun _ => 𝟙 S', etale_v := fun _ => inferInstance,
-      f_i := fun U => pullback.fst p U.1.ι ≫ f', factorization := fun U => by simp,
-      Y_i := fun U => pullback (pullback.fst p U.1.ι) h, h_i := fun U => pullback.fst _ _,
+      f_i := fun U => pullback.fst p U.val.ι ≫ f', factorization := fun U => by simp,
+      Y_i := fun U => pullback (pullback.fst p U.val.ι) h, h_i := fun U => pullback.fst _ _,
       toY_i := fun U => pullback.snd _ _,
       upper_cartesian := fun U => IsPullback.of_hasPullback _ _,
       T_i := fun _ => T, g_i := fun _ => g, toT_i := fun _ => 𝟙 T,
@@ -225,8 +225,8 @@ quasi-compact and quasi-separated (`derivedBaseChangeHolds_of_compactSpace`). -/
 theorem derivedBaseChangeHolds_of_isUnit (K : Type u) [Field K] (n : ℤ) (hn : IsUnit (n : K))
     {X : Scheme.{u}} (πX : X ⟶ Spec (.of K)) : DerivedBaseChangeHolds πX n :=
   derivedBaseChangeHolds_of_affineOpens πX n fun U => by
-    have : IsAffine U.1.toScheme := U.2
-    exact derivedBaseChangeHolds_of_compactSpace K (U.1.ι ≫ πX) n hn
+    have : IsAffine U.val.toScheme := U.property
+    exact derivedBaseChangeHolds_of_compactSpace K (U.val.ι ≫ πX) n hn
 
 /-- **[Stacks, Tag 0F1I].** Let `K` be a field. For any commutative diagram
 

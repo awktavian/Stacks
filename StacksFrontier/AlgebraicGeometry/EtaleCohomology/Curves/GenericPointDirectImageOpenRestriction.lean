@@ -72,7 +72,7 @@ theorem range_genericPointInclusion_subset (U : X.Opens) [Nonempty U] :
   obtain rfl : z = IsLocalRing.closedPoint X.functionField := Subsingleton.elim _ _
   rw [genericPointInclusion_closedPoint, Scheme.Opens.range_ι]
   obtain ⟨x⟩ := ‹Nonempty U›
-  exact ((genericPoint_spec X).mem_open_set_iff U.isOpen).2 ⟨x.1, trivial, x.2⟩
+  exact ((genericPoint_spec X).mem_open_set_iff U.isOpen).2 ⟨x.val, trivial, x.property⟩
 
 /-- **The generic fibre of a nonempty open is a final object of `η_étale`**: the base change to
 `η` of the final object of `U_étale`, viewed over `X`, has as structure morphism the projection
@@ -109,7 +109,7 @@ theorem subsingleton_sheafH_etaleRestriction_genericPointDirectImage {k : Type u
     Subsingleton (Sheaf.H.{u + 1, u + 1} ((etaleRestriction.{u, u + 1} U.ι).obj
       ((genericPointDirectImage.{u, u + 1} X).obj
         (Stacks.Kummer.multiplicativeSheaf.{u, u + 1} (Spec X.functionField)))) p) := by
-  letI := functionFieldAlgebra k g
+  let := functionFieldAlgebra k g
   have : ∀ Y : Scheme.{u}, (Sheaf.Γ Y.smallEtaleTopology AddCommGrpCat.{u + 1}).Additive :=
     fun Y => Stacks.Cohomology.GlobalSections.additive_Γ.{u + 1} Y.smallEtaleTopology
   have : (etaleAbelianDirectImage.{u, u + 1} (genericPointInclusion X)).PreservesInjectiveObjects :=

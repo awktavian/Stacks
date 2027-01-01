@@ -106,7 +106,7 @@ include hsurj hsq he in
 /-- **Each reduction `Aₙ ⟶ 𝒪_{X₀}` has square-zero kernel**: it is the reduction of the extension
 `0 → 𝒪_{X₀} ⊗ Iₙ → 𝒪_{Xₙ} → 𝒪_{X₀} → 0` (`towerExtension`). -/
 theorem towerRingReduction_squareZero (n : ℕ)
-    (U : (Space.SmallEtale B S hS (towerSpace ξ 0).1)ᵒᵖ) :
+    (U : (Space.SmallEtale B S hS (towerSpace ξ 0).obj)ᵒᵖ) :
     RingHom.ker (((towerRingReduction ξ).app (op n)).hom.app U).hom ^ 2 = ⊥ :=
   Sheaf.ker_sq_eq_bot_of_iso (towerRingSystemExtensionIso ξ hsurj hsq e he n (𝟙 _))
     (towerRingSystemExtensionIso_hom_comp_reduction ξ hsurj hsq e he n (𝟙 _)) U
@@ -115,7 +115,7 @@ theorem towerRingReduction_squareZero (n : ℕ)
 /-- **`𝒜 = lim Aₙ`**, the limit of the tower of structure sheaves on the small étale site of
 `X₀`. -/
 abbrev towerRingLimit :
-    Sheaf (Space.SmallEtale.topology B S hS (towerSpace ξ 0).1) CommRingCat.{u} :=
+    Sheaf (Space.SmallEtale.topology B S hS (towerSpace ξ 0).obj) CommRingCat.{u} :=
   limit (towerRingSystem ξ)
 
 /-- **The reduction `𝒜 ⟶ 𝒪_{X₀}`**, the projection to `A₀` followed by `a₀^♯`. -/
@@ -126,7 +126,7 @@ abbrev towerRingLimitReduction :
 include hsurj hsq he in
 /-- **The kernel of `𝒜 ⟶ 𝒪_{X₀}` has square zero.** -/
 theorem towerRingLimitReduction_squareZero
-    (U : (Space.SmallEtale B S hS (towerSpace ξ 0).1)ᵒᵖ) :
+    (U : (Space.SmallEtale B S hS (towerSpace ξ 0).obj)ᵒᵖ) :
     RingHom.ker ((towerRingLimitReduction ξ).hom.app U).hom ^ 2 = ⊥ :=
   Sheaf.ker_limit_reduction_sq_eq_bot _ _ (towerRingReduction ξ)
     (fun n => towerRingReduction_squareZero ξ hsurj hsq e he n.unop) U

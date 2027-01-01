@@ -103,9 +103,9 @@ lemma shortExact_square_isPullback {C : Type*} [Category.{v} C] [Abelian C]
     (KernelFork.IsLimit.lift' hS.fIsKernel c.fst (by
       apply (cancel_mono v.τ₃).mp
       rw [zero_comp, Category.assoc, ← v.comm₂₃, ← Category.assoc,
-        c.condition, Category.assoc, T.zero, comp_zero])).1
+        c.condition, Category.assoc, T.zero, comp_zero])).val
   have hf (c : PullbackCone v.τ₂ T.f) : lift c ≫ S.f = c.fst :=
-    (KernelFork.IsLimit.lift' hS.fIsKernel _ _).2
+    (KernelFork.IsLimit.lift' hS.fIsKernel _ _).property
   have hg (c : PullbackCone v.τ₂ T.f) : lift c ≫ v.τ₁ = c.snd := by
     apply (cancel_mono T.f).mp
     rw [Category.assoc, v.comm₁₂, ← Category.assoc, hf, c.condition]
@@ -126,12 +126,12 @@ private lemma shortExactCokernelIso_π {C : Type*} [Category.{v} C] [Abelian C]
 noncomputable def gradedCokernelIso {C : Type*} [Category.{v} C] [Abelian C]
     {S T : ShortComplex C} (hS : S.ShortExact) (hT : T.ShortExact)
     (v : S ⟶ T) :
-    cokernel (cokernel.map v.τ₁ v.τ₂ S.f T.f v.comm₁₂) ≅ cokernel v.τ₃ :=
+    cokernel (cokernel.map v.τ₁ v.τ₂ S.f T.f v.comm₁₂.symm) ≅ cokernel v.τ₃ :=
   (doubleCokernelIso S.f v.τ₁ v.τ₂ T.f v.comm₁₂.symm).symm ≪≫
     cokernel.mapIso _ v.τ₃ (shortExactCokernelIso hS) (shortExactCokernelIso hT) (by
       apply (cancel_epi (cokernel.π S.f)).mp
       calc
-        cokernel.π S.f ≫ cokernel.map S.f T.f v.τ₁ v.τ₂ v.comm₁₂.symm ≫
+        cokernel.π S.f ≫ cokernel.map S.f T.f v.τ₁ v.τ₂ v.comm₁₂ ≫
             (shortExactCokernelIso hT).hom =
             v.τ₂ ≫ cokernel.π T.f ≫ (shortExactCokernelIso hT).hom := by
           simp only [cokernel.π_desc_assoc, Category.assoc]
@@ -227,7 +227,7 @@ noncomputable def sigmaExchange {C : Type*} [Category.{v} C]
 
 abbrev LocallyFiniteArray {X : Scheme.{u}} (A : ℕ → ℕ → X.Modules) : Prop :=
   ∀ U : X.affineOpens, ∃ N : ℕ, ∀ n m, N ≤ n ∨ N ≤ m →
-    IsZero ((restrictFunctor U.1.ι).obj (A n m))
+    IsZero ((restrictFunctor U.val.ι).obj (A n m))
 
 lemma coherent_array_row {X : Scheme.{u}} [IsLocallyNoetherian X]
     (A : ℕ → ℕ → X.Modules) (hc : ∀ n m, (A n m).IsCoherent)
@@ -240,12 +240,12 @@ lemma coherent_array_row {X : Scheme.{u}} [IsLocallyNoetherian X]
 lemma array_row_locallyZero {X : Scheme.{u}} (A : ℕ → ℕ → X.Modules)
     (hz : LocallyFiniteArray A) :
     ∀ U : X.affineOpens, ∃ N : ℕ, ∀ n, N ≤ n →
-      IsZero ((restrictFunctor U.1.ι).obj (∐ A n)) := by
+      IsZero ((restrictFunctor U.val.ι).obj (∐ A n)) := by
   intro U
   obtain ⟨N, hN⟩ := hz U
   refine ⟨N, fun n hn => ?_⟩
   exact (isZero_coproduct _ (fun m => hN n m (Or.inl hn))).of_iso
-    (PreservesCoproduct.iso (restrictFunctor U.1.ι) (A n))
+    (PreservesCoproduct.iso (restrictFunctor U.val.ι) (A n))
 
 lemma coherent_array_coproduct {X : Scheme.{u}} [IsLocallyNoetherian X]
     (A : ℕ → ℕ → X.Modules) (hc : ∀ n m, (A n m).IsCoherent)

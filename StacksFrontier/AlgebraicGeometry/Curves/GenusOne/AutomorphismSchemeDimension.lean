@@ -100,7 +100,7 @@ theorem exists_weierstrassComparison (hE : (diagonalFamily f).IsElliptic)
     rw [Subsingleton.elim t (IsLocalRing.closedPoint k)]
     exact hU
   refine ⟨x.baseChange (IsOpenImmersion.lift U.ι q hrange), ?_⟩
-  show IsOpenImmersion.lift U.ι q hrange ≫ x.snd = q
+  change IsOpenImmersion.lift U.ι q hrange ≫ x.snd = q
   rw [hx, IsOpenImmersion.lift_fac]
 
 variable {f} in
@@ -167,7 +167,7 @@ theorem exists_comparison_of_isAlgClosed (p q : Spec (.of k) ⟶ X) (hp : p ≫ 
         (Weierstrass.curveAt y.fst).j = c := by
     intro s hs y hy
     rw [hJ, hy, ← hc]
-    show (s ≫ f).appTop c = c
+    change (s ≫ f).appTop c = c
     rw [hs]
     rfl
   -- so the two Weierstrass equations differ by a coordinate change
@@ -216,7 +216,7 @@ theorem surjective_autScheme_toCurve :
     let t : Spec (.of k) := IsLocalRing.closedPoint k
     refine ⟨pullback.lift u q hu t, ?_⟩
     rw [← pointOfClosedPoint_apply f x hx t]
-    show (pullback.lift u q hu ≫ pullback.snd _ _) t = q t
+    change (pullback.lift u q hu ≫ pullback.snd _ _) t = q t
     rw [pullback.lift_snd]
   have : JacobsonSpace X := LocallyOfFiniteType.jacobsonSpace f
   have h := π.isClosedMap.isClosed_range.closure_subset_iff.2 hpts
@@ -258,7 +258,7 @@ omit [IsProper f] in
 /-- A curve over an algebraically closed field has a rational point. -/
 theorem exists_section_of_isAlgClosed : ∃ p : Spec (.of k) ⟶ X, p ≫ f = 𝟙 _ := by
   have : JacobsonSpace X := LocallyOfFiniteType.jacobsonSpace f
-  obtain ⟨y, hy⟩ : (closedPoints X).Nonempty := Set.nonempty_iff_ne_empty.2 fun h ↦
+  obtain ⟨y, hy⟩ : (closedPoints X).Nonempty := Set.ne_empty_iff_nonempty.1 fun h ↦
     Set.empty_ne_univ (by rw [← closure_empty (X := X), ← h, closure_closedPoints])
   exact ⟨pointOfClosedPoint f y hy, pointOfClosedPoint_comp f y hy⟩
 

@@ -36,7 +36,7 @@ namespace Stacks.EtaleCohomology
 
 attribute [local instance] GeometricPoint.residueFieldAlgebra
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1] (x : GeometricPoint X.1)
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj] (x : GeometricPoint X.obj)
   (K : Type u) [Field K] (hK : B.Contains (Spec (.of K)))
 
 /-- The identification of the stalk at `t̄` of the inverse image of a finite locally constant
@@ -44,12 +44,13 @@ sheaf `G` along `g : Spec K ⟶ X` with the finite `π₁(X, x̄)`-set of `G`, t
 `g(t̄)` to `x̄`. -/
 def pullbackFiniteLocallyConstantStalkIso (g : B.obj (Spec (.of K)) hK ⟶ X)
     (t : GeometricPoint (Spec (.of K)))
-    (p : finiteEtaleFiberFunctor (X := X.1) (t.map (B.inclusion.map g)) ≅ finiteEtaleFiberFunctor x)
+    (p : finiteEtaleFiberFunctor (X := X.obj) (t.map (B.inclusion.map g)) ≅
+        finiteEtaleFiberFunctor x)
     (G : (isFiniteLocallyConstantSetSheaf.{u, u + 1, u + 1}
-      (SmallEtale.topology B X.1 X.2)).FullSubcategory) :
+      (SmallEtale.topology B X.obj X.property)).FullSubcategory) :
     (etaleStalkFunctor.{u, u + 1} B (Spec (.of K)) hK t).obj
         (((smallEtaleBaseChange B g).sheafPullback (Type (u + 1))
-          (SmallEtale.topology B X.1 X.2)
+          (SmallEtale.topology B X.obj X.property)
           (SmallEtale.topology B (Spec (.of K)) hK)).obj G.obj) ≅
       (((canonicalFiniteLocallyConstantSetsEquivalence B X x).functor.obj G).obj.obj.obj.V) :=
   etaleStalkSmallEtalePullObjIso B g t (Type (u + 1)) G.obj ≪≫
@@ -61,9 +62,10 @@ geometric point `t̄`, then `σ` acts on the stalk of `g⁻¹ G` at `t̄` as the
 which the path `p` transports the automorphism `α` of `g(t̄)` to. -/
 theorem etaleStalkSmul_pullback_finiteLocallyConstant (g : B.obj (Spec (.of K)) hK ⟶ X)
     (t : GeometricPoint (Spec (.of K)))
-    (p : finiteEtaleFiberFunctor (X := X.1) (t.map (B.inclusion.map g)) ≅ finiteEtaleFiberFunctor x)
+    (p : finiteEtaleFiberFunctor (X := X.obj) (t.map (B.inclusion.map g)) ≅
+        finiteEtaleFiberFunctor x)
     (G : (isFiniteLocallyConstantSetSheaf.{u, u + 1, u + 1}
-      (SmallEtale.topology B X.1 X.2)).FullSubcategory)
+      (SmallEtale.topology B X.obj X.property)).FullSubcategory)
     (σ : GeometricPoint.absoluteGaloisGroup t)
     (τ : Gal(t.residueField/(Spec (.of K)).residueField (t.hom default)))
     (hτ : ∀ a : GeometricPoint.separableClosure t,
@@ -72,23 +74,23 @@ theorem etaleStalkSmul_pullback_finiteLocallyConstant (g : B.obj (Spec (.of K)) 
     (hαt : α.hom ≫ t.hom = t.hom)
     (z : (etaleStalkFunctor.{u, u + 1} B (Spec (.of K)) hK t).obj
         (((smallEtaleBaseChange B g).sheafPullback (Type (u + 1))
-          (SmallEtale.topology B X.1 X.2)
+          (SmallEtale.topology B X.obj X.property)
           (SmallEtale.topology B (Spec (.of K)) hK)).obj G.obj)) :
     (pullbackFiniteLocallyConstantStalkIso B X x K hK g t p G).hom
         (ConcreteCategory.hom (etaleStalkSmul.{u, u + 1} B K hK t _ σ) z) =
       ((canonicalFiniteLocallyConstantSetsEquivalence B X x).functor.obj G).obj.obj.obj.ρ
         (etaleFundamentalGroupMulEquiv p
-          (GeometricPoint.sourceAutElement (S := X.1) (t.map (B.inclusion.map g)) α (by
+          (GeometricPoint.sourceAutElement (S := X.obj) (t.map (B.inclusion.map g)) α (by
             change α.hom ≫ t.hom ≫ _ = t.hom ≫ _
             rw [← Category.assoc, hαt])))
         ((pullbackFiniteLocallyConstantStalkIso B X x K hK g t p G).hom z) := by
   let a : GeometricPoint.Hom t t := ⟨α.hom, hαt⟩
-  let s := GeometricPoint.sourceAutElement (S := X.1) (t.map (B.inclusion.map g)) α (by
+  let s := GeometricPoint.sourceAutElement (S := X.obj) (t.map (B.inclusion.map g)) α (by
     change α.hom ≫ t.hom ≫ _ = t.hom ≫ _
     rw [← Category.assoc, hαt])
   have h1 := etaleStalkSmul_eq_geometricPointStalkMap.{u, u + 1} B K hK t
     (((smallEtaleBaseChange B g).sheafPullback (Type (u + 1))
-      (SmallEtale.topology B X.1 X.2)
+      (SmallEtale.topology B X.obj X.property)
       (SmallEtale.topology B (Spec (.of K)) hK)).obj G.obj) σ τ hτ a hα
   have h2 := geometricPointStalkMap_comp_etaleStalkSmallEtalePullObjIso_hom B g t
     (Type (u + 1)) a G.obj
@@ -97,13 +99,13 @@ theorem etaleStalkSmul_pullback_finiteLocallyConstant (g : B.obj (Spec (.of K)) 
     s (by ext; rfl) G
   have E : (geometricPointStalkMap B (Spec (.of K)) hK a (Type (u + 1))).app
         (((smallEtaleBaseChange B g).sheafPullback (Type (u + 1))
-          (SmallEtale.topology B X.1 X.2)
+          (SmallEtale.topology B X.obj X.property)
           (SmallEtale.topology B (Spec (.of K)) hK)).obj G.obj).obj ≫
         (pullbackFiniteLocallyConstantStalkIso B X x K hK g t p G).hom =
       (pullbackFiniteLocallyConstantStalkIso B X x K hK g t p G).hom ≫
-        ((canonicalFiniteLocallyConstantSetsEquivalence B X x).functor.obj G).obj.obj.obj.ρ
-          (etaleFundamentalGroupMulEquiv p s) := by
-    show _ ≫ (etaleStalkSmallEtalePullObjIso B g t (Type (u + 1)) G.obj).hom ≫
+        (((canonicalFiniteLocallyConstantSetsEquivalence B X x).functor.obj G).obj.obj.obj.ρ
+          (etaleFundamentalGroupMulEquiv p s)).asHom := by
+    change _ ≫ (etaleStalkSmallEtalePullObjIso B g t (Type (u + 1)) G.obj).hom ≫
         (finiteLocallyConstantStalkForgetIso B X p).hom.app G = _
     refine (Category.assoc _ _ _).symm.trans ?_
     refine (congrArg (· ≫ (finiteLocallyConstantStalkForgetIso B X p).hom.app G) h2).trans ?_

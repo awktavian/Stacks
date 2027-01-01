@@ -53,6 +53,9 @@ is empty every rank will do, and `r = 0` is taken.
 * [Stacks Project, Tag 0409](https://stacks.math.columbia.edu/tag/0409)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -69,15 +72,15 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 of sheaves of rings is: the two agree after forgetting commutativity. -/
 theorem isIso_fSharp_of_isIso_structureSharp {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (h : IsIso (structureSharp B S hS f)) : IsIso (smallEtaleRingedToposHom B S hS f).fSharp := by
-  have h' : IsIso ((sheafCompose (SmallEtale.topology B S hS Y.1)
+  have h' : IsIso ((sheafCompose (SmallEtale.topology B S hS Y.obj)
       (forget₂ CommRingCat.{u} RingCat.{u})).map (smallEtaleRingedToposHom B S hS f).fSharp) := by
     rwa [forgetCommRingSheaf_map_fSharp]
   exact isIso_of_reflects_iso _
-    (sheafCompose (SmallEtale.topology B S hS Y.1) (forget₂ CommRingCat.{u} RingCat.{u}))
+    (sheafCompose (SmallEtale.topology B S hS Y.obj) (forget₂ CommRingCat.{u} RingCat.{u}))
 
 /-- The rank loci of a finite locally free module are open and closed. -/
 private theorem isClopen_rankLocus {Y : AlgebraicSpaces B S hS}
-    {M : Modules.{u, u} B S hS Y.1 Y.2} (hM : SheafOfModules.IsFiniteLocallyFreeOnSite M)
+    {M : Modules.{u, u} B S hS Y.obj Y.property} (hM : SheafOfModules.IsFiniteLocallyFreeOnSite M)
     (n : ℕ) : IsClopen (rankLocus M n) := by
   refine ⟨?_, isOpen_rankLocus M n⟩
   have hc : (rankLocus M n)ᶜ = ⋃ m ∈ {m : ℕ | m ≠ n}, rankLocus M m := by
@@ -97,12 +100,12 @@ change of `f` along every étale chart of `Y` is an isomorphism. -/
 theorem mem_rankLocus_iff_of_pointsMap_eq {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (hiso : ∀ {Y' : AlgebraicSpaces B S hS} (g : Y' ⟶ Y),
       IsIso (structureSharp B S hS (pullback.snd f g)))
-    {E : Modules.{u, u} B S hS X.1 X.2} (hE : SheafOfModules.IsFiniteLocallyFreeOnSite E)
-    (n : ℕ) {x₁ x₂ : points B S hS X.1}
-    (h : pointsMap B S hS X.1 f.hom x₁ = pointsMap B S hS X.1 f.hom x₂) :
+    {E : Modules.{u, u} B S hS X.obj X.property} (hE : SheafOfModules.IsFiniteLocallyFreeOnSite E)
+    (n : ℕ) {x₁ x₂ : points B S hS X.obj}
+    (h : pointsMap B S hS X.obj f.hom x₁ = pointsMap B S hS X.obj f.hom x₂) :
     x₁ ∈ rankLocus E n ↔ x₂ ∈ rankLocus E n := by
-  obtain ⟨V, p, hp⟩ := exists_chart_point B S hS Y.1 Y.2 (pointsMap B S hS X.1 f.hom x₁)
-  let T := (SmallEtale.toOver B S hS Y.1).obj V
+  obtain ⟨V, p, hp⟩ := exists_chart_point B S hS Y.obj Y.property (pointsMap B S hS X.obj f.hom x₁)
+  let T := (SmallEtale.toOver B S hS Y.obj).obj V
   let c : schemeSpace T ⟶ Y := chartToSpace B S hS Y V
   let g : pullback f c ⟶ schemeSpace T := pullback.snd f c
   let j : pullback f c ⟶ X := pullback.fst f c
@@ -112,8 +115,8 @@ theorem mem_rankLocus_iff_of_pointsMap_eq {X Y : AlgebraicSpaces B S hS} (f : X 
     pointsMap B S hS _ j.hom ⁻¹' rankLocus E n
   obtain ⟨D, hD⟩ := exists_preimage_eq_of_isClopen_of_isIso_fSharp g C
     ((isClopen_rankLocus hE n).preimage (continuous_pointsMap B S hS _))
-  have hlift : ∀ x : points B S hS X.1,
-      pointsMap B S hS X.1 f.hom x = pointsMap B S hS X.1 f.hom x₁ →
+  have hlift : ∀ x : points B S hS X.obj,
+      pointsMap B S hS X.obj f.hom x = pointsMap B S hS X.obj f.hom x₁ →
       ∃ w, pointsMap B S hS _ j.hom w = x ∧ pointsMap B S hS _ g.hom w = p := fun x hx =>
     exists_point_of_isPullback B S hS (IsPullback.of_hasPullback f c) x p (hx.trans hp.symm)
   obtain ⟨w₁, hw₁, hw₁'⟩ := hlift x₁ rfl
@@ -132,41 +135,41 @@ theorem exists_affine_chart_isFiniteLocallyFreeOfRank {X Y : AlgebraicSpaces B S
     (f : X ⟶ Y) (hf : UniversallyClosed B S hS f.hom)
     (hiso : ∀ {Y' : AlgebraicSpaces B S hS} (g : Y' ⟶ Y),
       IsIso (structureSharp B S hS (pullback.snd f g)))
-    (E : Modules.{u, u} B S hS X.1 X.2) (hE : SheafOfModules.IsFiniteLocallyFree E)
-    (y : points B S hS Y.1) :
-    ∃ (V : SmallEtale B S hS Y.1) (r : ℕ), IsAffine (chartScheme V) ∧
+    (E : Modules.{u, u} B S hS X.obj X.property) (hE : SheafOfModules.IsFiniteLocallyFree E)
+    (y : points B S hS Y.obj) :
+    ∃ (V : SmallEtale B S hS Y.obj) (r : ℕ), IsAffine (chartScheme V) ∧
       y ∈ Set.range (pointsMap B S hS _ (chartToSpace B S hS Y V).hom) ∧
       RingedSite.IsFiniteLocallyFreeOfRank
-        (smallEtaleRingedSite B S hS (pullback f (chartToSpace B S hS Y V)).1
-          (pullback f (chartToSpace B S hS Y V)).2)
+        (smallEtaleRingedSite B S hS (pullback f (chartToSpace B S hS Y V)).obj
+          (pullback f (chartToSpace B S hS Y V)).property)
         ((modulePullback B S hS (pullback.fst f (chartToSpace B S hS Y V))).obj E) r := by
   have hE' : SheafOfModules.IsFiniteLocallyFreeOnSite E :=
     Stacks.SheafOfModules.isFiniteLocallyFreeOnSite_of_isFiniteLocallyFree E hE
   -- the rank of `E` on the fibre over `y`
-  obtain ⟨r, hr⟩ : ∃ r : ℕ, ∀ x, pointsMap B S hS X.1 f.hom x = y → x ∈ rankLocus E r := by
-    by_cases hy : ∃ x, pointsMap B S hS X.1 f.hom x = y
+  obtain ⟨r, hr⟩ : ∃ r : ℕ, ∀ x, pointsMap B S hS X.obj f.hom x = y → x ∈ rankLocus E r := by
+    by_cases hy : ∃ x, pointsMap B S hS X.obj f.hom x = y
     · obtain ⟨x₀, hx₀⟩ := hy
       obtain ⟨r, hr⟩ := exists_mem_rankLocus hE' x₀
       exact ⟨r, fun x hx =>
         (mem_rankLocus_iff_of_pointsMap_eq f hiso hE' r (hx₀.trans hx.symm)).1 hr⟩
     · exact ⟨0, fun x hx => (hy ⟨x, hx⟩).elim⟩
   -- the points of `|Y|` over which every point has rank `r` form an open neighbourhood of `y`
-  let O : Set (points B S hS Y.1) := (pointsMap B S hS X.1 f.hom '' (rankLocus E r)ᶜ)ᶜ
+  let O : Set (points B S hS Y.obj) := (pointsMap B S hS X.obj f.hom '' (rankLocus E r)ᶜ)ᶜ
   have hO : IsOpen O := (isClosedMap_pointsMap_of_pullback_fst_id B S hS f.hom
-    (hf Y.1 Y.2 (𝟙 Y.1)) _ (isOpen_rankLocus E r).isClosed_compl).isOpen_compl
+    (hf Y.obj Y.property (𝟙 Y.obj)) _ (isOpen_rankLocus E r).isClosed_compl).isOpen_compl
   have hyO : y ∈ O := fun ⟨x, hx, hxy⟩ => hx (hr x hxy)
   -- an affine open of a chart through `y` inside that neighbourhood
   obtain ⟨V₀, v, hv⟩ := exists_chartSchemeToPoints_eq B S hS Y y
-  have hvO : v ∈ chartSchemeToPoints B S hS Y.1 V₀ ⁻¹' O := by
+  have hvO : v ∈ chartSchemeToPoints B S hS Y.obj V₀ ⁻¹' O := by
     rwa [Set.mem_preimage, hv]
   obtain ⟨_, ⟨W, hW, rfl⟩, hvW, hWO⟩ :=
     (chartScheme V₀).isBasis_affineOpens.exists_subset_of_mem_open hvO
       (hO.preimage (continuous_chartSchemeToPoints B S hS V₀))
-  let V := openChart B S hS Y.1 V₀ W
+  let V := openChart B S hS Y.obj V₀ W
   have hpt : ∀ z : chartScheme V,
-      chartSchemeToPoints B S hS Y.1 V z = chartSchemeToPoints B S hS Y.1 V₀ z.1 := by
+      chartSchemeToPoints B S hS Y.obj V z = chartSchemeToPoints B S hS Y.obj V₀ z.val := by
     intro z
-    rw [← chartSchemeToPoints_map B S hS Y.1 (openChartInclusion B S hS Y.1 V₀ W) z,
+    rw [← chartSchemeToPoints_map B S hS Y.obj (openChartInclusion B S hS Y.obj V₀ W) z,
       toScheme_map_toOver_map_openChartInclusion]
     rfl
   refine ⟨V, r, hW, ?_, ?_⟩
@@ -177,7 +180,7 @@ theorem exists_affine_chart_isFiniteLocallyFreeOfRank {X Y : AlgebraicSpaces B S
     have hw : (pullback.fst f (chartToSpace B S hS Y V)).hom ≫ f.hom =
         (pullback.snd f (chartToSpace B S hS Y V)).hom ≫ (chartToSpace B S hS Y V).hom :=
       congrArg (fun m => m.hom) (pullback.condition (f := f) (g := chartToSpace B S hS Y V))
-    have himg : pointsMap B S hS X.1 f.hom
+    have himg : pointsMap B S hS X.obj f.hom
         (pointsMap B S hS _ (pullback.fst f (chartToSpace B S hS Y V)).hom w) ∈
           Set.range (pointsMap B S hS _ (chartToSpace B S hS Y V).hom) := by
       refine ⟨pointsMap B S hS _ (pullback.snd f (chartToSpace B S hS Y V)).hom w, ?_⟩
@@ -187,9 +190,9 @@ theorem exists_affine_chart_isFiniteLocallyFreeOfRank {X Y : AlgebraicSpaces B S
         (pullback.snd f (chartToSpace B S hS Y V)).hom (chartToSpace B S hS Y V).hom) w
       exact e₂.symm.trans ((congrArg (fun m => pointsMap B S hS _ m w) hw).symm.trans e₁)
     obtain ⟨z, hz⟩ := exists_chartSchemeToPoints_eq_of_mem_range B S hS V himg
-    have hzO : chartSchemeToPoints B S hS Y.1 V z ∈ O := by
+    have hzO : chartSchemeToPoints B S hS Y.obj V z ∈ O := by
       rw [hpt]
-      exact hWO z.2
+      exact hWO z.property
     rw [hz] at hzO
     exact hzO ⟨_, hx, rfl⟩
 
@@ -200,9 +203,9 @@ theorem exists_affine_chart_isFiniteLocallyFreeOfIntRank {X Y : AlgebraicSpaces 
     (f : X ⟶ Y) (hf : UniversallyClosed B S hS f.hom)
     (hiso : ∀ {Y' : AlgebraicSpaces B S hS} (g : Y' ⟶ Y),
       IsIso (structureSharp B S hS (pullback.snd f g)))
-    (E : Modules.{u, u} B S hS X.1 X.2) (hE : SheafOfModules.IsFiniteLocallyFree E)
-    (y : points B S hS Y.1) :
-    ∃ (V : SmallEtale B S hS Y.1) (r : ℕ), IsAffine (chartScheme V) ∧
+    (E : Modules.{u, u} B S hS X.obj X.property) (hE : SheafOfModules.IsFiniteLocallyFree E)
+    (y : points B S hS Y.obj) :
+    ∃ (V : SmallEtale B S hS Y.obj) (r : ℕ), IsAffine (chartScheme V) ∧
       y ∈ Set.range (pointsMap B S hS _ (chartToSpace B S hS Y V).hom) ∧
       SheafOfModules.IsFiniteLocallyFreeOfIntRank
         ((modulePullback B S hS (pullback.fst f (chartToSpace B S hS Y V))).obj E) (r : ℤ) := by

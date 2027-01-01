@@ -94,7 +94,7 @@ private theorem finSepDegree_residueField_tower {X Y Z : Scheme.{u}}
   have hmap : algebraMap F K = (algebraMap E K).comp (algebraMap F E) := by
     apply RingHom.ext
     intro a
-    show (@Algebra.algebraMap F K _ _ algFK) a =
+    change (@Algebra.algebraMap F K _ _ algFK) a =
       (@Algebra.algebraMap E K _ _ algEK) ((@Algebra.algebraMap F E _ _ algFE) a)
     rw [hFK', hEK', hFE']
     have h := congrArg CommRingCat.Hom.hom
@@ -120,31 +120,32 @@ private theorem weightedFiberSum_comp_finite
     (w₁ : X → ℤ) (w₂ : Y → ℤ) (z : Z) :
     separableDegreeWeightedFiberSum (a ≫ b) (fun x ↦ w₁ x * w₂ (a x)) z =
       ∑ᶠ y : {y : Y // y ∈ b ⁻¹' {z}},
-        (letI := (b.residueFieldMap y.1).hom.toAlgebra
-         w₂ y.1 * (Field.finSepDegree (Z.residueField (b y.1)) (Y.residueField y.1) : ℤ)) *
-          (∑ᶠ x : {x : X // x ∈ a ⁻¹' {y.1}},
-            let _i := (a.residueFieldMap x.1).hom.toAlgebra
-            w₁ x.1 * (Field.finSepDegree (Y.residueField (a x.1)) (X.residueField x.1) : ℤ)) := by
+        (letI := (b.residueFieldMap y.val).hom.toAlgebra
+         w₂ y.val * (Field.finSepDegree (Z.residueField (b y.val)) (Y.residueField y.val) : ℤ)) *
+          (∑ᶠ x : {x : X // x ∈ a ⁻¹' {y.val}},
+            let _i := (a.residueFieldMap x.val).hom.toAlgebra
+            w₁ x.val *
+                (Field.finSepDegree (Y.residueField (a x.val)) (X.residueField x.val) : ℤ)) := by
   classical
   let B := {y : Y // y ∈ b ⁻¹' {z}}
-  let A : B → Type u := fun y ↦ {x : X // x ∈ a ⁻¹' {y.1}}
+  let A : B → Type u := fun y ↦ {x : X // x ∈ a ⁻¹' {y.val}}
   have : Finite B := (hb z).to_subtype
   have : Fintype B := Fintype.ofFinite B
-  have (y : B) : Finite (A y) := (ha y.1).to_subtype
+  have (y : B) : Finite (A y) := (ha y.val).to_subtype
   have (y : B) : Fintype (A y) := Fintype.ofFinite (A y)
   let C := {x : X // (a ≫ b) x = z}
   let e : (Σ y : B, A y) ≃ C :=
-    { toFun := fun p ↦ ⟨p.2.1, by
-        have hxy : a p.2.1 = p.1.1 := by
-          simpa only [Set.mem_preimage, Set.mem_singleton_iff] using p.2.2
-        have hyz : b p.1.1 = z := by
-          simpa only [Set.mem_preimage, Set.mem_singleton_iff] using p.1.2
-        show (a ≫ b) p.2.1 = z
+    { toFun := fun p ↦ ⟨p.2.val, by
+        have hxy : a p.2.val = p.1.val := by
+          simpa only [Set.mem_preimage, Set.mem_singleton_iff] using p.2.property
+        have hyz : b p.1.val = z := by
+          simpa only [Set.mem_preimage, Set.mem_singleton_iff] using p.1.property
+        change (a ≫ b) p.2.val = z
         rw [Scheme.Hom.comp_apply, hxy, hyz]⟩
-      invFun := fun x ↦ ⟨⟨a x.1, by
-          have hx := x.2
-          have hx' : b (a x.1) = z := by simpa only [Scheme.Hom.comp_apply] using hx
-          simpa only [Set.mem_preimage, Set.mem_singleton_iff] using hx'⟩, ⟨x.1, by simp⟩⟩
+      invFun := fun x ↦ ⟨⟨a x.val, by
+          have hx := x.property
+          have hx' : b (a x.val) = z := by simpa only [Scheme.Hom.comp_apply] using hx
+          simpa only [Set.mem_preimage, Set.mem_singleton_iff] using hx'⟩, ⟨x.val, by simp⟩⟩
       left_inv := by
         rintro ⟨⟨y, hy⟩, ⟨x, hx⟩⟩
         dsimp
@@ -158,16 +159,16 @@ private theorem weightedFiberSum_comp_finite
         rfl }
   have : Fintype C := Fintype.ofEquiv (Σ y : B, A y) e
   let termC : C → ℤ := fun x ↦ by
-    let _i := ((a ≫ b).residueFieldMap x.1).hom.toAlgebra
-    exact w₁ x.1 * w₂ (a x.1) *
-      (Field.finSepDegree (Z.residueField ((a ≫ b) x.1)) (X.residueField x.1) : ℤ)
+    let _i := ((a ≫ b).residueFieldMap x.val).hom.toAlgebra
+    exact w₁ x.val * w₂ (a x.val) *
+      (Field.finSepDegree (Z.residueField ((a ≫ b) x.val)) (X.residueField x.val) : ℤ)
   let termSigma : (Σ y : B, A y) → ℤ := fun p ↦ by
-    let _i := (b.residueFieldMap p.1.1).hom.toAlgebra
-    exact (w₂ p.1.1 *
-      (Field.finSepDegree (Z.residueField (b p.1.1)) (Y.residueField p.1.1) : ℤ)) *
-      (let _i := (a.residueFieldMap p.2.1).hom.toAlgebra
-       w₁ p.2.1 *
-        (Field.finSepDegree (Y.residueField (a p.2.1)) (X.residueField p.2.1) : ℤ))
+    let _i := (b.residueFieldMap p.1.val).hom.toAlgebra
+    exact (w₂ p.1.val *
+      (Field.finSepDegree (Z.residueField (b p.1.val)) (Y.residueField p.1.val) : ℤ)) *
+      (let _i := (a.residueFieldMap p.2.val).hom.toAlgebra
+       w₁ p.2.val *
+        (Field.finSepDegree (Y.residueField (a p.2.val)) (X.residueField p.2.val) : ℤ))
   have hterms (p : Σ y : B, A y) : termSigma p = termC (e p) := by
     rcases p with ⟨⟨y, hy⟩, ⟨x, hx⟩⟩
     have hyx : y = a x := by
@@ -180,7 +181,7 @@ private theorem weightedFiberSum_comp_finite
     let _i := ((a ≫ b).residueFieldMap x).hom.toAlgebra
     let _i := (b.residueFieldMap (a x)).hom.toAlgebra
     let _i := (a.residueFieldMap x).hom.toAlgebra
-    show (w₂ (a x) *
+    change (w₂ (a x) *
         (Field.finSepDegree (Z.residueField (b (a x)))
           (Y.residueField (a x)) : ℤ)) *
         (w₁ x * (Field.finSepDegree (Y.residueField (a x))
@@ -200,12 +201,12 @@ private theorem weightedFiberSum_comp_finite
     ← finsum_eq_sum_of_fintype termSigma, finsum_sigma_eq_iterated A termSigma]
   apply finsum_congr
   intro y
-  let _i := (b.residueFieldMap y.1).hom.toAlgebra
-  let c := w₂ y.1 * (Field.finSepDegree (Z.residueField (b y.1))
-    (Y.residueField y.1) : ℤ)
-  show (∑ᶠ x : A y, c * (let _i := (a.residueFieldMap x.1).hom.toAlgebra;
-      w₁ x.1 * (Field.finSepDegree (Y.residueField (a x.1))
-        (X.residueField x.1) : ℤ))) = _
+  let _i := (b.residueFieldMap y.val).hom.toAlgebra
+  let c := w₂ y.val * (Field.finSepDegree (Z.residueField (b y.val))
+    (Y.residueField y.val) : ℤ)
+  change (∑ᶠ x : A y, c * (let _i := (a.residueFieldMap x.val).hom.toAlgebra;
+      w₁ x.val * (Field.finSepDegree (Y.residueField (a x.val))
+        (X.residueField x.val) : ℤ))) = _
   exact (mul_finsum _ c).symm
 private theorem locallyConstant_weightedFiberSum_comp_branch
     {X Y Z E D B : Scheme.{u}}
@@ -248,7 +249,7 @@ private theorem locallyConstant_weightedFiberSum_comp_branch
       subst z
       simpa [O'] using hyO)
   have hfactor (v : E) (hv : v ∈ W) : F v = A y * G v := by
-    show separableDegreeWeightedFiberSum (d ≫ b)
+    change separableDegreeWeightedFiberSum (d ≫ b)
       (fun x ↦ (w_f ∘ h) x * (w_g ∘ k) (d x)) v =
         A y * separableDegreeWeightedFiberSum b (w_g ∘ k) v
     rw [weightedFiberSum_comp_finite d b
@@ -257,18 +258,18 @@ private theorem locallyConstant_weightedFiberSum_comp_branch
       (w_f ∘ h) (w_g ∘ k) v]
     rw [separableDegreeWeightedFiberSum_eq_finsum_preimage b (w_g ∘ k) v, mul_finsum]
     refine finsum_congr fun z ↦ ?_
-    let _i := (b.residueFieldMap z.1).hom.toAlgebra
-    have hzv : b z.1 = v := z.2
-    have hzO : z.1 ∈ O := hpre z.1 (by simpa [hzv] using hv)
-    have hAz : A z.1 = A y := hconst z.1 hzO
+    let _i := (b.residueFieldMap z.val).hom.toAlgebra
+    have hzv : b z.val = v := z.property
+    have hzO : z.val ∈ O := hpre z.val (by simpa [hzv] using hv)
+    have hAz : A z.val = A y := hconst z.val hzO
     have hinner :
-        (∑ᶠ x : {x : D // x ∈ d ⁻¹' {z.1}},
-          let _i := (d.residueFieldMap x.1).hom.toAlgebra
-          (w_f ∘ h) x.1 *
-            (Field.finSepDegree (B.residueField (d x.1))
-              (D.residueField x.1) : ℤ)) = A z.1 := by
+        (∑ᶠ x : {x : D // x ∈ d ⁻¹' {z.val}},
+          let _i := (d.residueFieldMap x.val).hom.toAlgebra
+          (w_f ∘ h) x.val *
+            (Field.finSepDegree (B.residueField (d x.val))
+              (D.residueField x.val) : ℤ)) = A z.val := by
       simpa [A] using
-        (separableDegreeWeightedFiberSum_eq_finsum_preimage d (w_f ∘ h) z.1).symm
+        (separableDegreeWeightedFiberSum_eq_finsum_preimage d (w_f ∘ h) z.val).symm
     rw [hinner, hAz]
     ring
   have hprodW : IsLocallyConstant ((fun v : E ↦ A y * G v) ∘ W.ι) :=
@@ -347,12 +348,12 @@ private theorem locallyConstant_composite_branch_chart
   have : LocallyQuasiFinite gE := inferInstance
   have commQ : h0 ≫ f ≫ g = p0 ≫ eOld := by
     simpa only [F, Category.assoc] using comm0
-  let aD : D.toScheme := ⟨a.1, a.2⟩
+  let aD : D.toScheme := ⟨a.val, a.property⟩
   let m : D.toScheme ⟶ Q := pullback.lift (h0 ≫ f) p0 (by
     simpa only [Category.assoc] using commQ)
   have hyE : gE (m aD) = v := by
     have hma : gE (m aD) = p0 aD := by
-      show (pullback.snd g eOld) (m aD) = p0 aD
+      change (pullback.snd g eOld) (m aD) = p0 aD
       have hh := pullback.lift_snd (h0 ≫ f) p0 (by
         simpa only [Category.assoc] using commQ)
       exact congrArg (fun φ : D.toScheme ⟶ E => φ aD) hh
@@ -385,10 +386,10 @@ private theorem locallyConstant_composite_branch_chart
     exact Scheme.Pullback.eq_of_snd_eq_of_isPurelyInseparable
       p0 a v hv hfiber hpure r0 N₀.point hNpoint hz htT
   have hqT0fst : pullback.fst gE r0 (qT0 aT) = m aD := by
-    show (qT0 ≫ pullback.fst gE r0) aT = m aD
+    change (qT0 ≫ pullback.fst gE r0) aT = m aD
     simp only [hqT0fstHom, Scheme.Hom.comp_apply, haT]
   have hqT0snd : pullback.snd gE r0 (qT0 aT) = N₀.point := by
-    show (qT0 ≫ pullback.snd gE r0) aT = N₀.point
+    change (qT0 ≫ pullback.snd gE r0) aT = N₀.point
     simpa only [hqT0sndHom, Scheme.Hom.comp_apply, htT]
   obtain ⟨j, hj⟩ := hcover (qT0 aT) hqT0snd hqT0fst
   let G := GN j
@@ -414,7 +415,7 @@ private theorem locallyConstant_composite_branch_chart
       _ = G.ι ≫ pullback.fst gE r0 ≫ (pullback.snd g eOld ≫ eOld) := by
             rw [pullback.condition]
       _ = G.ι ≫ (pullback.fst gE r0 ≫ gE) ≫ eOld := by
-            show G.ι ≫ (pullback.fst gE r0 ≫ pullback.snd g eOld) ≫ eOld = _
+            change G.ι ≫ (pullback.fst gE r0 ≫ pullback.snd g eOld) ≫ eOld = _
             rfl
       _ = G.ι ≫ (pullback.snd gE r0 ≫ r0) ≫ eOld := by
             rw [pullback.condition]
@@ -432,7 +433,7 @@ private theorem locallyConstant_composite_branch_chart
     intro z hz
     have hza : z = aT := hTunique z hz
     subst z
-    show qT0 aT ∈ G
+    change qT0 aT ∈ G
     rw [← hj]
     exact aG.property
   obtain ⟨W0, hW0, hfactor⟩ :=
@@ -483,7 +484,7 @@ private theorem locallyConstant_composite_branch_chart
   let k1 : B1 ⟶ Y := pullback.fst bG W0.ι ≫ kG
   let e1 : W0.toScheme ⟶ Z := r1 ≫ eOld
   have commB1 : k1 ≫ g = b1 ≫ e1 := by
-    show (pullback.fst bG W0.ι ≫ kG) ≫ g =
+    change (pullback.fst bG W0.ι ≫ kG) ≫ g =
       pullback.snd bG W0.ι ≫ (W0.ι ≫ r0 ≫ eOld)
     calc
       (pullback.fst bG W0.ι ≫ kG) ≫ g =
@@ -741,7 +742,7 @@ private theorem locallyConstant_composite_branch_chart
           (w0 ∘ pullback.fst p0 r1) = F1 := by
     funext y
     rw [← hd1b1]
-    show separableDegreeWeightedFiberSum (d1 ≫ b1)
+    change separableDegreeWeightedFiberSum (d1 ≫ b1)
         (w0 ∘ pullback.fst p0 r1) y =
       separableDegreeWeightedFiberSum (d1 ≫ b1) w1 y
     exact congrArg (fun ww : T1 → ℤ ↦
@@ -758,11 +759,11 @@ private theorem locallyConstant_composite_branch_chart
       point := ⟨wpoint, hMW⟩
       toBase := WM.ι ≫ W0.ι ≫ r0
       map_point := by
-        show r0 (W0.ι wpoint) = v
+        change r0 (W0.ι wpoint) = v
         exact hNpoint }
   have hsumEq : F0 ∘ N.toBase = F1 ∘ WM.ι := by
     funext x
-    show F0 (r1 (WM.ι x)) = F1 (WM.ι x)
+    change F0 (r1 (WM.ι x)) = F1 (WM.ι x)
     exact hsumAt (WM.ι x)
   have hLCN : IsLocallyConstant (F0 ∘ N.toBase) := by
     rw [hsumEq]
@@ -807,12 +808,12 @@ private theorem locallyConstant_composite_branch_eventually
     (fun x ↦ wf (h (pullback.fst π qE (D.ι x))) *
       wg (f (h (pullback.fst π qE (D.ι x)))))
   have hqpoint : qW Npoint = v := by
-    show N.toBase N.point = v
+    change N.toBase N.point = v
     exact N.map_point
   have : Etale N.toBase := inferInstance
   have : IsOpenImmersion W.ι := inferInstance
   have : IsOpenMap qW := by
-    show IsOpenMap (N.toBase ∘ W.ι)
+    change IsOpenMap (N.toBase ∘ W.ι)
     exact N.toBase.isOpenMap.comp W.ι.isOpenMap
   obtain ⟨O, hOopen, hvO, hconst⟩ :=
     exists_open_neighborhood_eq_of_isLocallyConstant_comp_of_isOpenMap
@@ -881,7 +882,7 @@ theorem IsWeighting.mul_comp {X Y Z : Scheme.{u}}
       exact hdisj (Set.mem_univ i) (Set.mem_univ j) hij
     have hcover' : ∀ p : P, ∃ i, p ∈ D i := by
       intro p
-      have hp : p ∈ ⋃ i, (D i).1 := by rw [hcover]; trivial
+      have hp : p ∈ ⋃ i, (D i).carrier := by rw [hcover]; trivial
       exact Set.mem_iUnion.mp hp
     have : IsFinite πP := by dsimp [πP]; infer_instance
     have hpartition := separableDegreeWeightedFiberSum_eq_sum_opens

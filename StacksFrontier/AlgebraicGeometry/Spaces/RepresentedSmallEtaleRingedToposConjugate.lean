@@ -108,7 +108,7 @@ universe v₁ u₁ w₁ v₂ u₂
 
 section Id
 
-variable (X : RingedTopos.{v₁, u₁, w₁})
+variable (X : RingedSite.{u₁, v₁, w₁})
   [X.J.HasSheafCompose (forget RingCat.{w₁})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w₁} RingCat.{w₁})]
 
@@ -125,7 +125,7 @@ end Id
 
 section OfInverseImageIsoForget
 
-variable {X : RingedTopos.{v₁, u₁, w₁}} {Y : RingedTopos.{v₂, u₂, w₁}}
+variable {X : RingedSite.{u₁, v₁, w₁}} {Y : RingedSite.{u₂, v₂, w₁}}
   [X.J.HasSheafCompose (forget RingCat.{w₁})]
   [Y.J.HasSheafCompose (forget RingCat.{w₁})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w₁} RingCat.{w₁})]
@@ -171,8 +171,8 @@ section Conjugation
 
 universe vP uP wP vQ uQ wQ vR uR wR vT uT wT
 
-variable {P : RingedTopos.{vP, uP, wP}} {Q : RingedTopos.{vQ, uQ, wQ}}
-  {R : RingedTopos.{vR, uR, wR}} {T : RingedTopos.{vT, uT, wT}}
+variable {P : RingedSite.{uP, vP, wP}} {Q : RingedSite.{uQ, vQ, wQ}}
+  {R : RingedSite.{uR, vR, wR}} {T : RingedSite.{uT, vT, wT}}
   [P.J.HasSheafCompose (forget RingCat.{wP})]
   [Q.J.HasSheafCompose (forget RingCat.{wQ})]
   [R.J.HasSheafCompose (forget RingCat.{wR})]

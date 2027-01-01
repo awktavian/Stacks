@@ -94,6 +94,8 @@ elementary lemmas doing that are kept private.
 * [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -150,17 +152,17 @@ The support of Stacks 04KA is defined by nonvanishing of the stalk at *some* geo
 above `z`, and the passage from "some" to "any" is Stacks 04K4: the set-valued stalk functors at
 two geometric points above one point are isomorphic. -/
 theorem nontrivial_geometricModuleStalk_iff_mem_supportOfSheaf (Z : AlgebraicSpaces B S hS)
-    (F : Modules.{u, m} B S hS Z.1 Z.2) (zbar : GeometricPoint B S hS Z.1)
-    (z : points B S hS Z.1) (hz : zbar.LiesOver z) :
+    (F : Modules.{u, m} B S hS Z.obj Z.property) (zbar : GeometricPoint B S hS Z.obj)
+    (z : points B S hS Z.obj) (hz : zbar.LiesOver z) :
     Nontrivial (geometricModuleStalk B S hS Z zbar F) ↔
-      z ∈ supportOfSheaf B S hS Z.1 ((SheafOfModules.toSheaf _).obj F) := by
+      z ∈ supportOfSheaf B S hS Z.obj ((SheafOfModules.toSheaf _).obj F) := by
   refine ⟨fun h =>
     (mem_supportOfSheaf_iff_nontrivial_geometricModuleStalk B S hS Z F z).2 ⟨zbar, hz, h⟩,
     fun hmem => ?_⟩
   by_contra hc
   rw [not_nontrivial_iff_subsingleton] at hc
   refine notMem_supportOfSheaf_of_subsingleton_stalkSet B S hS Z _ z zbar hz ?_ hmem
-  refine (subsingleton_stalkSet_iff B S hS Z.1 Z.2 _ zbar).2 fun N s => ?_
+  refine (subsingleton_stalkSet_iff B S hS Z.obj Z.property _ zbar).2 fun N s => ?_
   exact (geometricModuleStalkGerm_eq_zero_iff_mem_largestOpenZeroLocus B S hS Z F zbar N s).1
     (@Subsingleton.elim _ hc _ _)
 
@@ -176,24 +178,24 @@ geometric point `z̄`, the stalk of `W` at the image geometric point is nonzero 
 point lies in the support, and the stalk of `φ^* W` at `z̄` is its base change along the
 homomorphism of étale local rings of Stacks 03MK, which is faithfully flat. -/
 theorem supportOfSheaf_modulePullback_eq_preimage_of_isFlat (φ : Z' ⟶ Z)
-    (hφ : IsFlat B S hS φ.hom) (W : Modules.{u, u} B S hS Z.1 Z.2) :
-    supportOfSheaf B S hS Z'.1
+    (hφ : IsFlat B S hS φ.hom) (W : Modules.{u, u} B S hS Z.obj Z.property) :
+    supportOfSheaf B S hS Z'.obj
         ((SheafOfModules.toSheaf _).obj ((modulePullback B S hS φ).obj W)) =
-      pointsMap B S hS Z'.1 φ.hom ⁻¹'
-        supportOfSheaf B S hS Z.1 ((SheafOfModules.toSheaf _).obj W) := by
+      pointsMap B S hS Z'.obj φ.hom ⁻¹'
+        supportOfSheaf B S hS Z.obj ((SheafOfModules.toSheaf _).obj W) := by
   refine Set.Subset.antisymm (supportOfSheaf_modulePullback_subset_preimage B S hS φ W)
     fun z hz => ?_
-  obtain ⟨zbar, hzbar⟩ := exists_geometricRepresentative B S hS Z'.1 z
+  obtain ⟨zbar, hzbar⟩ := exists_geometricRepresentative B S hS Z'.obj z
   have hnt : Nontrivial (geometricModuleStalk B S hS Z (geometricPointMap φ.hom zbar) W) :=
     (nontrivial_geometricModuleStalk_iff_mem_supportOfSheaf B S hS Z W
-      (geometricPointMap φ.hom zbar) (pointsMap B S hS Z'.1 φ.hom z)
+      (geometricPointMap φ.hom zbar) (pointsMap B S hS Z'.obj φ.hom z)
       ((geometricPointMap_image φ.hom zbar).trans (congrArg _ hzbar))).2 hz
   refine (mem_supportOfSheaf_iff_nontrivial_geometricModuleStalk B S hS Z' _ z).2
     ⟨zbar, hzbar, ?_⟩
   exact (Equiv.ofBijective _ (ConcreteCategory.bijective_of_isIso
       (geometricModuleStalkPullbackIso B S hS φ zbar W).hom)).nontrivial_congr.2
     (nontrivial_extendScalars_of_faithfullyFlat
-      (faithfullyFlat_etaleLocalRingMap B S hS Z'.2 Z.2 φ.hom hφ zbar) _)
+      (faithfullyFlat_etaleLocalRingMap B S hS Z'.property Z.property φ.hom hφ zbar) _)
 
 end Support
 
@@ -215,19 +217,19 @@ private theorem preimage_eq_empty_iff_of_subset_range {α β : Type*} (f : α �
     (hT : T ⊆ Set.range f) : f ⁻¹' T = ∅ ↔ T = ∅ :=
   ⟨Set.eq_empty_of_subset_range_of_preimage_eq_empty hT, fun h => by simp [h]⟩
 
-variable {M N : Modules.{u, u} B S hS Z.1 Z.2}
+variable {M N : Modules.{u, u} B S hS Z.obj Z.property}
 
 /-- A map of `𝒪_Z`-modules is an epimorphism exactly when the support of its cokernel is
 empty. -/
 private theorem epi_iff_supportOfSheaf_cokernel_eq_empty (v : M ⟶ N) :
-    Epi v ↔ supportOfSheaf B S hS Z.1 ((SheafOfModules.toSheaf _).obj
-      (cokernel v : Modules.{u, u} B S hS Z.1 Z.2)) = ∅ := by
+    Epi v ↔ supportOfSheaf B S hS Z.obj ((SheafOfModules.toSheaf _).obj
+      (cokernel v : Modules.{u, u} B S hS Z.obj Z.property)) = ∅ := by
   rw [supportOfSheaf_eq_empty_iff_isZero, Preadditive.epi_iff_isZero_cokernel]
 
 /-- A map of `𝒪_Z`-modules is a monomorphism exactly when the support of its kernel is empty. -/
 private theorem mono_iff_supportOfSheaf_kernel_eq_empty (v : M ⟶ N) :
-    Mono v ↔ supportOfSheaf B S hS Z.1 ((SheafOfModules.toSheaf _).obj
-      (kernel v : Modules.{u, u} B S hS Z.1 Z.2)) = ∅ := by
+    Mono v ↔ supportOfSheaf B S hS Z.obj ((SheafOfModules.toSheaf _).obj
+      (kernel v : Modules.{u, u} B S hS Z.obj Z.property)) = ∅ := by
   rw [supportOfSheaf_eq_empty_iff_isZero, Preadditive.mono_iff_isZero_kernel]
 
 /-- A map of `𝒪_Z`-modules vanishes exactly when the inclusion of its kernel is an
@@ -243,11 +245,11 @@ private theorem eq_zero_iff_mono_cokernel_π (v : M ⟶ N) : v = 0 ↔ Mono (cok
 /-- The inverse image of modules carries the cokernel of a map to the cokernel of its inverse
 image, being a left adjoint, so the two supports agree. -/
 private theorem supportOfSheaf_cokernel_modulePullback_map (φ : Z' ⟶ Z) (v : M ⟶ N) :
-    supportOfSheaf B S hS Z'.1 ((SheafOfModules.toSheaf _).obj
+    supportOfSheaf B S hS Z'.obj ((SheafOfModules.toSheaf _).obj
         (cokernel ((modulePullback B S hS φ).map v) :
-          Modules.{u, u} B S hS Z'.1 Z'.2)) =
-      supportOfSheaf B S hS Z'.1 ((SheafOfModules.toSheaf _).obj
-        ((modulePullback B S hS φ).obj (cokernel v : Modules.{u, u} B S hS Z.1 Z.2))) := by
+          Modules.{u, u} B S hS Z'.obj Z'.property)) =
+      supportOfSheaf B S hS Z'.obj ((SheafOfModules.toSheaf _).obj
+        ((modulePullback B S hS φ).obj (cokernel v : Modules.{u, u} B S hS Z.obj Z.property))) := by
   have hadj := modulePullbackAdjunction B S hS φ
   have := hadj.isLeftAdjoint
   have : PreservesColimitsOfSize.{0, 0} (modulePullback B S hS φ) :=
@@ -259,10 +261,10 @@ private theorem supportOfSheaf_cokernel_modulePullback_map (φ : Z' ⟶ Z) (v : 
 of its inverse image, so the two supports agree. -/
 private theorem supportOfSheaf_kernel_modulePullback_map (φ : Z' ⟶ Z)
     (hφ : IsFlat B S hS φ.hom) (v : M ⟶ N) :
-    supportOfSheaf B S hS Z'.1 ((SheafOfModules.toSheaf _).obj
-        (kernel ((modulePullback B S hS φ).map v) : Modules.{u, u} B S hS Z'.1 Z'.2)) =
-      supportOfSheaf B S hS Z'.1 ((SheafOfModules.toSheaf _).obj
-        ((modulePullback B S hS φ).obj (kernel v : Modules.{u, u} B S hS Z.1 Z.2))) := by
+    supportOfSheaf B S hS Z'.obj ((SheafOfModules.toSheaf _).obj
+        (kernel ((modulePullback B S hS φ).map v) : Modules.{u, u} B S hS Z'.obj Z'.property)) =
+      supportOfSheaf B S hS Z'.obj ((SheafOfModules.toSheaf _).obj
+        ((modulePullback B S hS φ).obj (kernel v : Modules.{u, u} B S hS Z.obj Z.property))) := by
   have := (modulePullbackAdjunction B S hS φ).isLeftAdjoint
   have := preservesKernel_modulePullback_of_isFlat B S hS φ hφ v
   exact supportOfSheaf_eq_of_iso B S hS Z'
@@ -278,8 +280,8 @@ Surjectivity of `v` is emptiness of the support of its cokernel, which lies in t
 `|φ|`, which is empty exactly when the support itself is. -/
 theorem epi_modulePullback_map_iff_of_isFlat (φ : Z' ⟶ Z) (hφ : IsFlat B S hS φ.hom)
     (v : M ⟶ N)
-    (hsupp : supportOfSheaf B S hS Z.1 ((SheafOfModules.toSheaf _).obj N) ⊆
-      Set.range (pointsMap B S hS Z'.1 φ.hom)) :
+    (hsupp : supportOfSheaf B S hS Z.obj ((SheafOfModules.toSheaf _).obj N) ⊆
+      Set.range (pointsMap B S hS Z'.obj φ.hom)) :
     Epi ((modulePullback B S hS φ).map v) ↔ Epi v := by
   rw [epi_iff_supportOfSheaf_cokernel_eq_empty, epi_iff_supportOfSheaf_cokernel_eq_empty,
     supportOfSheaf_cokernel_modulePullback_map B S hS φ v,
@@ -297,8 +299,8 @@ the inverse image along a flat morphism preserves kernels and turns that support
 inverse image under `|φ|`, which is empty exactly when the support itself is. -/
 theorem mono_modulePullback_map_iff_of_isFlat (φ : Z' ⟶ Z) (hφ : IsFlat B S hS φ.hom)
     (v : M ⟶ N)
-    (hsupp : supportOfSheaf B S hS Z.1 ((SheafOfModules.toSheaf _).obj M) ⊆
-      Set.range (pointsMap B S hS Z'.1 φ.hom)) :
+    (hsupp : supportOfSheaf B S hS Z.obj ((SheafOfModules.toSheaf _).obj M) ⊆
+      Set.range (pointsMap B S hS Z'.obj φ.hom)) :
     Mono ((modulePullback B S hS φ).map v) ↔ Mono v := by
   rw [mono_iff_supportOfSheaf_kernel_eq_empty, mono_iff_supportOfSheaf_kernel_eq_empty,
     supportOfSheaf_kernel_modulePullback_map B S hS φ hφ v,
@@ -332,8 +334,8 @@ along a flat morphism carries the inclusion of the kernel of `v` to that of the 
 `φ^*v`; surjectivity of the former descends because its target is `M`. -/
 theorem modulePullback_map_eq_zero_iff_of_isFlat (φ : Z' ⟶ Z) (hφ : IsFlat B S hS φ.hom)
     (v : M ⟶ N)
-    (hsupp : supportOfSheaf B S hS Z.1 ((SheafOfModules.toSheaf _).obj M) ⊆
-      Set.range (pointsMap B S hS Z'.1 φ.hom)) :
+    (hsupp : supportOfSheaf B S hS Z.obj ((SheafOfModules.toSheaf _).obj M) ⊆
+      Set.range (pointsMap B S hS Z'.obj φ.hom)) :
     (modulePullback B S hS φ).map v = 0 ↔ v = 0 := by
   rw [modulePullback_map_eq_zero_iff_epi_modulePullback_map_kernel_ι B S hS φ hφ v,
     epi_modulePullback_map_iff_of_isFlat B S hS φ hφ (kernel.ι v) hsupp,
@@ -349,8 +351,8 @@ image carries the projection to the cokernel of `v` to that of the cokernel of `
 injectivity of the former descends because its source is `N`. -/
 theorem modulePullback_map_eq_zero_iff_of_isFlat' (φ : Z' ⟶ Z) (hφ : IsFlat B S hS φ.hom)
     (v : M ⟶ N)
-    (hsupp : supportOfSheaf B S hS Z.1 ((SheafOfModules.toSheaf _).obj N) ⊆
-      Set.range (pointsMap B S hS Z'.1 φ.hom)) :
+    (hsupp : supportOfSheaf B S hS Z.obj ((SheafOfModules.toSheaf _).obj N) ⊆
+      Set.range (pointsMap B S hS Z'.obj φ.hom)) :
     (modulePullback B S hS φ).map v = 0 ↔ v = 0 := by
   have hadj := modulePullbackAdjunction B S hS φ
   have := hadj.isLeftAdjoint
@@ -373,10 +375,10 @@ The category of `𝒪_Z`-modules is abelian, hence balanced, so being an isomorp
 a monomorphism and an epimorphism. -/
 theorem isIso_modulePullback_map_iff_of_isFlat (φ : Z' ⟶ Z) (hφ : IsFlat B S hS φ.hom)
     (v : M ⟶ N)
-    (hM : supportOfSheaf B S hS Z.1 ((SheafOfModules.toSheaf _).obj M) ⊆
-      Set.range (pointsMap B S hS Z'.1 φ.hom))
-    (hN : supportOfSheaf B S hS Z.1 ((SheafOfModules.toSheaf _).obj N) ⊆
-      Set.range (pointsMap B S hS Z'.1 φ.hom)) :
+    (hM : supportOfSheaf B S hS Z.obj ((SheafOfModules.toSheaf _).obj M) ⊆
+      Set.range (pointsMap B S hS Z'.obj φ.hom))
+    (hN : supportOfSheaf B S hS Z.obj ((SheafOfModules.toSheaf _).obj N) ⊆
+      Set.range (pointsMap B S hS Z'.obj φ.hom)) :
     IsIso ((modulePullback B S hS φ).map v) ↔ IsIso v := by
   rw [isIso_iff_mono_and_epi_modules, isIso_iff_mono_and_epi_modules,
     mono_modulePullback_map_iff_of_isFlat B S hS φ hφ v hM,
@@ -394,14 +396,14 @@ section FlatCovering
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {Z : AlgebraicSpaces B S hS} {I : Type*} {Z' : I → AlgebraicSpaces B S hS}
-    {M N : Modules.{u, u} B S hS Z.1 Z.2}
+    {M N : Modules.{u, u} B S hS Z.obj Z.property}
 
 /-- A set whose inverse image under every member of a jointly surjective family is empty is
 empty. -/
 private theorem eq_empty_of_forall_preimage_eq_empty (φ : ∀ i, Z' i ⟶ Z)
-    (hsurj : IsJointlySurjective B S hS (fun i => (Z' i).1) fun i => (φ i).hom)
-    {T : Set (points B S hS Z.1)}
-    (h : ∀ i, pointsMap B S hS (Z' i).1 (φ i).hom ⁻¹' T = ∅) : T = ∅ := by
+    (hsurj : IsJointlySurjective B S hS (fun i => (Z' i).obj) fun i => (φ i).hom)
+    {T : Set (points B S hS Z.obj)}
+    (h : ∀ i, pointsMap B S hS (Z' i).obj (φ i).hom ⁻¹' T = ∅) : T = ∅ := by
   refine Set.eq_empty_of_forall_notMem fun z hz => ?_
   obtain ⟨i, y, hy⟩ := (isJointlySurjective_iff B S hS _ _).1 hsurj z
   exact Set.eq_empty_iff_forall_notMem.mp (h i) y (by rwa [Set.mem_preimage, hy])
@@ -411,7 +413,7 @@ private theorem eq_empty_of_forall_preimage_eq_empty (φ : ∀ i, Z' i ⟶ Z)
 morphisms is an epimorphism is itself an epimorphism. -/
 theorem epi_of_forall_epi_modulePullback_map_of_isFlat (φ : ∀ i, Z' i ⟶ Z)
     (hφ : ∀ i, IsFlat B S hS (φ i).hom)
-    (hsurj : IsJointlySurjective B S hS (fun i => (Z' i).1) fun i => (φ i).hom)
+    (hsurj : IsJointlySurjective B S hS (fun i => (Z' i).obj) fun i => (φ i).hom)
     (v : M ⟶ N) (h : ∀ i, Epi ((modulePullback B S hS (φ i)).map v)) : Epi v := by
   refine (epi_iff_supportOfSheaf_cokernel_eq_empty B S hS v).2
     (eq_empty_of_forall_preimage_eq_empty B S hS φ hsurj fun i => ?_)
@@ -424,7 +426,7 @@ theorem epi_of_forall_epi_modulePullback_map_of_isFlat (φ : ∀ i, Z' i ⟶ Z)
 morphisms is a monomorphism is itself a monomorphism. -/
 theorem mono_of_forall_mono_modulePullback_map_of_isFlat (φ : ∀ i, Z' i ⟶ Z)
     (hφ : ∀ i, IsFlat B S hS (φ i).hom)
-    (hsurj : IsJointlySurjective B S hS (fun i => (Z' i).1) fun i => (φ i).hom)
+    (hsurj : IsJointlySurjective B S hS (fun i => (Z' i).obj) fun i => (φ i).hom)
     (v : M ⟶ N) (h : ∀ i, Mono ((modulePullback B S hS (φ i)).map v)) : Mono v := by
   refine (mono_iff_supportOfSheaf_kernel_eq_empty B S hS v).2
     (eq_empty_of_forall_preimage_eq_empty B S hS φ hsurj fun i => ?_)
@@ -437,7 +439,7 @@ theorem mono_of_forall_mono_modulePullback_map_of_isFlat (φ : ∀ i, Z' i ⟶ Z
 morphisms is zero is itself zero. -/
 theorem eq_zero_of_forall_modulePullback_map_eq_zero_of_isFlat (φ : ∀ i, Z' i ⟶ Z)
     (hφ : ∀ i, IsFlat B S hS (φ i).hom)
-    (hsurj : IsJointlySurjective B S hS (fun i => (Z' i).1) fun i => (φ i).hom)
+    (hsurj : IsJointlySurjective B S hS (fun i => (Z' i).obj) fun i => (φ i).hom)
     (v : M ⟶ N) (h : ∀ i, (modulePullback B S hS (φ i)).map v = 0) : v = 0 :=
   (eq_zero_iff_epi_kernel_ι B S hS v).2
     (epi_of_forall_epi_modulePullback_map_of_isFlat B S hS φ hφ hsurj (kernel.ι v) fun i =>
@@ -449,7 +451,7 @@ of `𝒪_Z`-modules whose inverse image along every member of a jointly surjecti
 morphisms is an isomorphism is itself an isomorphism. -/
 theorem isIso_of_forall_isIso_modulePullback_map_of_isFlat (φ : ∀ i, Z' i ⟶ Z)
     (hφ : ∀ i, IsFlat B S hS (φ i).hom)
-    (hsurj : IsJointlySurjective B S hS (fun i => (Z' i).1) fun i => (φ i).hom)
+    (hsurj : IsJointlySurjective B S hS (fun i => (Z' i).obj) fun i => (φ i).hom)
     (v : M ⟶ N) (h : ∀ i, IsIso ((modulePullback B S hS (φ i)).map v)) : IsIso v := by
   refine (isIso_iff_mono_and_epi_modules B S hS Z v).2
     ⟨mono_of_forall_mono_modulePullback_map_of_isFlat B S hS φ hφ hsurj v fun i =>
@@ -480,11 +482,12 @@ section Comparison
 /-- A condition on maps of modules unchanged by composing with isomorphisms holds for the
 pullback along a composite exactly when it holds for the iterated pullback. -/
 private theorem map_comp_iff (P : ModulePullbackSystem.{u, u} B S hS)
-    (p : ∀ {Z : AlgebraicSpaces B S hS} {M N : Modules.{u, u} B S hS Z.1 Z.2}, (M ⟶ N) → Prop)
-    (hp : ∀ {Z : AlgebraicSpaces B S hS} {M M' N N' : Modules.{u, u} B S hS Z.1 Z.2}
+    (p : ∀ {Z : AlgebraicSpaces B S hS} {M N : Modules.{u, u} B S hS Z.obj Z.property},
+        (M ⟶ N) → Prop)
+    (hp : ∀ {Z : AlgebraicSpaces B S hS} {M M' N N' : Modules.{u, u} B S hS Z.obj Z.property}
       (a : M' ⟶ M) (b : N ⟶ N') [IsIso a] [IsIso b] (x : M ⟶ N), p (a ≫ x ≫ b) ↔ p x)
     {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y ⟶ Z)
-    {M N : Modules.{u, u} B S hS Z.1 Z.2} (a : M ⟶ N) :
+    {M N : Modules.{u, u} B S hS Z.obj Z.property} (a : M ⟶ N) :
     p ((P.functor (f ≫ g)).map a) ↔ p ((P.functor f).map ((P.functor g).map a)) := by
   rw [P.map_comp_eq_conj f g a, hp]
 
@@ -640,8 +643,8 @@ section Flat
 is, when `𝒢` is of finite type and its support lies in the image of `|X'| ⟶ |X|`. -/
 private theorem isSurjectiveAt_pullbackSituation_iff (hgflat : IsFlat B S hS g.hom)
     (hGft : SheafOfModules.IsFiniteTypeOnSite D.G)
-    (hGsupp : supportOfSheaf B S hS D.X.1 ((SheafOfModules.toSheaf _).obj D.G) ⊆
-      Set.range (pointsMap B S hS X'.1 g.hom)) (T : D.SchemesOver) :
+    (hGsupp : supportOfSheaf B S hS D.X.obj ((SheafOfModules.toSheaf _).obj D.G) ⊆
+      Set.range (pointsMap B S hS X'.obj g.hom)) (T : D.SchemesOver) :
     D.IsSurjectiveAt (modulePullbackSystem B S hS) T ↔
       (D.pullbackSituation g hF hG).IsSurjectiveAt (modulePullbackSystem B S hS) T :=
   Iff.trans
@@ -656,8 +659,8 @@ private theorem isSurjectiveAt_pullbackSituation_iff (hgflat : IsFlat B S hS g.h
 `u'` is, when `ℱ` is of finite type and its support lies in the image of `|X'| ⟶ |X|`. -/
 private theorem mono_baseChangeHom_pullbackSituation_iff (hgflat : IsFlat B S hS g.hom)
     (hFft : SheafOfModules.IsFiniteTypeOnSite D.F)
-    (hFsupp : supportOfSheaf B S hS D.X.1 ((SheafOfModules.toSheaf _).obj D.F) ⊆
-      Set.range (pointsMap B S hS X'.1 g.hom)) (T : D.SchemesOver) :
+    (hFsupp : supportOfSheaf B S hS D.X.obj ((SheafOfModules.toSheaf _).obj D.F) ⊆
+      Set.range (pointsMap B S hS X'.obj g.hom)) (T : D.SchemesOver) :
     Mono (D.baseChangeHom (modulePullbackSystem B S hS) T) ↔
       Mono ((D.pullbackSituation g hF hG).baseChangeHom (modulePullbackSystem B S hS) T) :=
   Iff.trans
@@ -672,8 +675,8 @@ private theorem mono_baseChangeHom_pullbackSituation_iff (hgflat : IsFlat B S hS
 when `𝒢` is of finite type and its support lies in the image of `|X'| ⟶ |X|`. -/
 private theorem isZeroAt_pullbackSituation_iff_of_target (hgflat : IsFlat B S hS g.hom)
     (hGft : SheafOfModules.IsFiniteTypeOnSite D.G)
-    (hGsupp : supportOfSheaf B S hS D.X.1 ((SheafOfModules.toSheaf _).obj D.G) ⊆
-      Set.range (pointsMap B S hS X'.1 g.hom)) (T : D.SchemesOver) :
+    (hGsupp : supportOfSheaf B S hS D.X.obj ((SheafOfModules.toSheaf _).obj D.G) ⊆
+      Set.range (pointsMap B S hS X'.obj g.hom)) (T : D.SchemesOver) :
     D.IsZeroAt (modulePullbackSystem B S hS) T ↔
       (D.pullbackSituation g hF hG).IsZeroAt (modulePullbackSystem B S hS) T :=
   Iff.trans
@@ -688,8 +691,8 @@ private theorem isZeroAt_pullbackSituation_iff_of_target (hgflat : IsFlat B S hS
 when `ℱ` is of finite type and its support lies in the image of `|X'| ⟶ |X|`. -/
 private theorem isZeroAt_pullbackSituation_iff_of_source (hgflat : IsFlat B S hS g.hom)
     (hFft : SheafOfModules.IsFiniteTypeOnSite D.F)
-    (hFsupp : supportOfSheaf B S hS D.X.1 ((SheafOfModules.toSheaf _).obj D.F) ⊆
-      Set.range (pointsMap B S hS X'.1 g.hom)) (T : D.SchemesOver) :
+    (hFsupp : supportOfSheaf B S hS D.X.obj ((SheafOfModules.toSheaf _).obj D.F) ⊆
+      Set.range (pointsMap B S hS X'.obj g.hom)) (T : D.SchemesOver) :
     D.IsZeroAt (modulePullbackSystem B S hS) T ↔
       (D.pullbackSituation g hF hG).IsZeroAt (modulePullbackSystem B S hS) T :=
   Iff.trans
@@ -706,10 +709,10 @@ private theorem isZeroAt_pullbackSituation_iff_of_source (hgflat : IsFlat B S hS
 private theorem isIsoAt_pullbackSituation_iff (hgflat : IsFlat B S hS g.hom)
     (hFft : SheafOfModules.IsFiniteTypeOnSite D.F)
     (hGft : SheafOfModules.IsFiniteTypeOnSite D.G)
-    (hFsupp : supportOfSheaf B S hS D.X.1 ((SheafOfModules.toSheaf _).obj D.F) ⊆
-      Set.range (pointsMap B S hS X'.1 g.hom))
-    (hGsupp : supportOfSheaf B S hS D.X.1 ((SheafOfModules.toSheaf _).obj D.G) ⊆
-      Set.range (pointsMap B S hS X'.1 g.hom)) (T : D.SchemesOver) :
+    (hFsupp : supportOfSheaf B S hS D.X.obj ((SheafOfModules.toSheaf _).obj D.F) ⊆
+      Set.range (pointsMap B S hS X'.obj g.hom))
+    (hGsupp : supportOfSheaf B S hS D.X.obj ((SheafOfModules.toSheaf _).obj D.G) ⊆
+      Set.range (pointsMap B S hS X'.obj g.hom)) (T : D.SchemesOver) :
     D.IsIsoAt (modulePullbackSystem B S hS) T ↔
       (D.pullbackSituation g hF hG).IsIsoAt (modulePullbackSystem B S hS) T :=
   Iff.trans
@@ -737,8 +740,8 @@ The form with the quasi-coherence of `g^*ℱ` and `g^*𝒢` discharged by Stacks
 @[stacks 083I "part (1) over `pullbackSituation`; see `inverseImageSituation`"]
 theorem surjFunctor_and_zeroFunctor_pullbackSituation_eq (hgflat : IsFlat B S hS g.hom)
     (hGft : SheafOfModules.IsFiniteTypeOnSite D.G)
-    (hGsupp : supportOfSheaf B S hS D.X.1 ((SheafOfModules.toSheaf _).obj D.G) ⊆
-      Set.range (pointsMap B S hS X'.1 g.hom)) :
+    (hGsupp : supportOfSheaf B S hS D.X.obj ((SheafOfModules.toSheaf _).obj D.G) ⊆
+      Set.range (pointsMap B S hS X'.obj g.hom)) :
     D.surjFunctor (modulePullbackSystem B S hS) =
         (D.pullbackSituation g hF hG).surjFunctor (modulePullbackSystem B S hS) ∧
       D.zeroFunctor (modulePullbackSystem B S hS) =
@@ -764,8 +767,8 @@ The form with the quasi-coherence of `g^*ℱ` and `g^*𝒢` discharged by Stacks
 @[stacks 083I "part (2) over `pullbackSituation`; see `inverseImageSituation`"]
 theorem injFunctor_and_zeroFunctor_pullbackSituation_eq (hgflat : IsFlat B S hS g.hom)
     (hFft : SheafOfModules.IsFiniteTypeOnSite D.F)
-    (hFsupp : supportOfSheaf B S hS D.X.1 ((SheafOfModules.toSheaf _).obj D.F) ⊆
-      Set.range (pointsMap B S hS X'.1 g.hom)) :
+    (hFsupp : supportOfSheaf B S hS D.X.obj ((SheafOfModules.toSheaf _).obj D.F) ⊆
+      Set.range (pointsMap B S hS X'.obj g.hom)) :
     D.injFunctor (modulePullbackSystem B S hS) =
         (D.pullbackSituation g hF hG).injFunctor (modulePullbackSystem B S hS) ∧
       D.zeroFunctor (modulePullbackSystem B S hS) =
@@ -792,10 +795,10 @@ The form with the quasi-coherence of `g^*ℱ` and `g^*𝒢` discharged by Stacks
 theorem isoFunctor_pullbackSituation_eq (hgflat : IsFlat B S hS g.hom)
     (hFft : SheafOfModules.IsFiniteTypeOnSite D.F)
     (hGft : SheafOfModules.IsFiniteTypeOnSite D.G)
-    (hFsupp : supportOfSheaf B S hS D.X.1 ((SheafOfModules.toSheaf _).obj D.F) ⊆
-      Set.range (pointsMap B S hS X'.1 g.hom))
-    (hGsupp : supportOfSheaf B S hS D.X.1 ((SheafOfModules.toSheaf _).obj D.G) ⊆
-      Set.range (pointsMap B S hS X'.1 g.hom)) :
+    (hFsupp : supportOfSheaf B S hS D.X.obj ((SheafOfModules.toSheaf _).obj D.F) ⊆
+      Set.range (pointsMap B S hS X'.obj g.hom))
+    (hGsupp : supportOfSheaf B S hS D.X.obj ((SheafOfModules.toSheaf _).obj D.G) ⊆
+      Set.range (pointsMap B S hS X'.obj g.hom)) :
     D.isoFunctor (modulePullbackSystem B S hS) =
       (D.pullbackSituation g hF hG).isoFunctor (modulePullbackSystem B S hS) :=
   D.isoFunctor_pullbackSituation_eq_of g hF hG (modulePullbackSystem B S hS)

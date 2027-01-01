@@ -69,7 +69,7 @@ public theorem exists_isCovering_tautologicallyEquivalent_standardHCovering
     intro i
     have : LocallyOfFinitePresentation (E.f i) := (hfpE i).1
     have : QuasiCompact (E.f i) := (hfpE i).2.1
-    exact Scheme.size_lt_of_locallyOfFiniteType_of_quasiCompact (E.f i) T.2
+    exact Scheme.size_lt_of_locallyOfFiniteType_of_quasiCompact (E.f i) T.property
   let W : PreZeroHypercover.{u + 1} T :=
     { I₀ := E.I₀
       X i := B.obj (E.X i) (hsmall i)

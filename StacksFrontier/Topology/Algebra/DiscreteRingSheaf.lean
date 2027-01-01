@@ -101,7 +101,7 @@ def discreteULiftFunctor : CommRingCat.{u} ⥤ TopCommRingCat.{max u w} where
 @[simp]
 theorem discreteULiftFunctor_map_apply_down {R R' : CommRingCat.{u}} (f : R ⟶ R')
     (x : DiscreteULift.{w} R) :
-    (DiscreteULift.down ((discreteULiftFunctor.{w}.map f).1 x) : R') = f x.down := rfl
+    (DiscreteULift.down ((discreteULiftFunctor.{w}.map f).val x) : R') = f x.down := rfl
 
 /-- **A sheaf of rings is a sheaf of discrete topological rings on a site with finite
 coverings.** Let `J` be a Grothendieck topology on `C` in which every covering sieve contains the
@@ -124,10 +124,10 @@ theorem isSheaf_comp_discreteULiftFunctor {C : Type u'} [Category.{v} C]
   intro E X S hS x hx
   -- the pointwise families of sections
   let xe : E → Presieve.FamilyOfElements (P ⋙ CategoryTheory.forget CommRingCat.{u}) S.arrows :=
-    fun e Y g hg ↦ ((x g hg).1 e).down
+    fun e Y g hg ↦ ((x g hg).val e).down
   have hxe : ∀ e, (xe e).Compatible := by
     intro e Y₁ Y₂ Z g₁ g₂ f₁ f₂ h₁ h₂ w
-    have := congrArg (fun φ : E ⟶ (P ⋙ discreteULiftFunctor.{w}).obj (op Z) ↦ (φ.1 e).down)
+    have := congrArg (fun φ : E ⟶ (P ⋙ discreteULiftFunctor.{w}).obj (op Z) ↦ (φ.val e).down)
       (hx g₁ g₂ h₁ h₂ w)
     exact this
   choose t ht htu using fun e ↦ hP S hS (xe e) (hxe e)
@@ -135,21 +135,21 @@ theorem isSheaf_comp_discreteULiftFunctor {C : Type u'} [Category.{v} C]
   have hres : ∀ {Y : C} (g : Y ⟶ X) (hg : S g) (e : E), P.map g.op (t e) = (xe e) g hg :=
     fun g hg e ↦ ht e g hg
   have uniq : ∀ (e : E) (s : P.obj (op X)),
-      (∀ {Y : C} (g : Y ⟶ X) (hg : S g), ((x g hg).1 e).down = P.map g.op s) → t e = s :=
+      (∀ {Y : C} (g : Y ⟶ X) (hg : S g), ((x g hg).val e).down = P.map g.op s) → t e = s :=
     fun e s h ↦ (hP S hS).isSeparatedFor.ext fun Y g hg ↦ (hres g hg e).trans (h g hg)
   let φ : E →+* DiscreteULift.{w} (P.obj (op X)) :=
     { toFun := fun e ↦ DiscreteULift.up (t e)
       map_one' := DiscreteULift.down_injective <| uniq _ _ fun g hg ↦ by
-        change ((x g hg).1 1).down = P.map g.op 1
+        change ((x g hg).val 1).down = P.map g.op 1
         rw [map_one, map_one]; rfl
       map_mul' := fun e e' ↦ DiscreteULift.down_injective <| uniq _ _ fun g hg ↦ by
-        change ((x g hg).1 (e * e')).down = P.map g.op (t e * t e')
+        change ((x g hg).val (e * e')).down = P.map g.op (t e * t e')
         rw [map_mul, map_mul, hres g hg, hres g hg]; rfl
       map_zero' := DiscreteULift.down_injective <| uniq _ _ fun g hg ↦ by
-        change ((x g hg).1 0).down = P.map g.op 0
+        change ((x g hg).val 0).down = P.map g.op 0
         rw [map_zero, map_zero]; rfl
       map_add' := fun e e' ↦ DiscreteULift.down_injective <| uniq _ _ fun g hg ↦ by
-        change ((x g hg).1 (e + e')).down = P.map g.op (t e + t e')
+        change ((x g hg).val (e + e')).down = P.map g.op (t e + t e')
         rw [map_add, map_add, hres g hg, hres g hg]; rfl }
   -- continuity: the preimage of a section is cut out by finitely many restrictions
   obtain ⟨ι, hι, Y, f, hfS, hfcov⟩ := hfin X S hS
@@ -157,30 +157,31 @@ theorem isSheaf_comp_discreteULiftFunctor {C : Type u'} [Category.{v} C]
     rw [continuous_discrete_rng]
     intro s
     have hset : φ ⁻¹' {s} =
-        ⋂ i, (fun e ↦ (x (f i) (hfS i)).1 e) ⁻¹'
+        ⋂ i, (fun e ↦ (x (f i) (hfS i)).val e) ⁻¹'
           {DiscreteULift.up (P.map (f i).op s.down)} := by
       ext e
       simp only [Set.mem_preimage, Set.mem_singleton_iff, Set.mem_iInter]
       constructor
       · rintro h i
         apply DiscreteULift.down_injective
-        show ((x (f i) (hfS i)).1 e).down = P.map (f i).op s.down
+        change ((x (f i) (hfS i)).val e).down = P.map (f i).op s.down
         rw [← h]
         exact (hres (f i) (hfS i) e).symm
       · intro h
         apply DiscreteULift.down_injective
-        show t e = s.down
+        change t e = s.down
         refine (hP _ hfcov).isSeparatedFor.ext fun Z g hg ↦ ?_
         obtain ⟨W, a, b, ⟨i⟩, rfl⟩ := hg
-        show P.map (a ≫ f i).op (t e) = P.map (a ≫ f i).op s.down
+        change P.map (a ≫ f i).op (t e) = P.map (a ≫ f i).op s.down
         rw [op_comp, P.map_comp]
-        show (P.map a.op) (P.map (f i).op (t e)) = (P.map a.op) (P.map (f i).op s.down)
+        change (P.map a.op) (P.map (f i).op (t e)) = (P.map a.op) (P.map (f i).op s.down)
         rw [hres (f i) (hfS i) e]
         congr 1
         exact congrArg DiscreteULift.down (h i)
     rw [hset]
     exact isOpen_iInter_of_finite fun i ↦
-      (isOpen_discrete (α := DiscreteULift.{w} (P.obj (op (Y i)))) _).preimage (x (f i) (hfS i)).2
+      (isOpen_discrete (α := DiscreteULift.{w} (P.obj (op (Y i)))) _).preimage (x (f i)
+          (hfS i)).property
   refine ⟨⟨φ, hcont⟩, ?_, ?_⟩
   · intro Y g hg
     apply Subtype.ext
@@ -194,7 +195,7 @@ theorem isSheaf_comp_discreteULiftFunctor {C : Type u'} [Category.{v} C]
     intro e
     apply DiscreteULift.down_injective
     refine (uniq e _ fun g hg ↦ ?_).symm
-    have h1 := congrArg (fun ψ : E ⟶ (P ⋙ discreteULiftFunctor.{w}).obj _ ↦ (ψ.1 e).down)
+    have h1 := congrArg (fun ψ : E ⟶ (P ⋙ discreteULiftFunctor.{w}).obj _ ↦ (ψ.val e).down)
       (hy g hg)
     exact h1.symm
 

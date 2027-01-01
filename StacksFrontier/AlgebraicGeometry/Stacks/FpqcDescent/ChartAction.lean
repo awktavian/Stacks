@@ -77,13 +77,13 @@ lemma iso_inv_pullbackFiberMap {Z Z' : 𝒮} {a b : Z ⟶ W} (heq : a ≫ f = b 
   have hmap : ∀ c : Z ⟶ W, pullbackFiberMap p (D.obj f hf)
       (Over.homMk k rfl : Over.mk (k ≫ c) ⟶ Over.mk c) =
       Fiber.fiberInclusion.map (pullbackFiberCompIso (D.obj f hf) c k).inv ≫
-        IsPreFibered.pullbackMap (pullbackFiber p (D.obj f hf) c).2 k := by
+        IsPreFibered.pullbackMap (pullbackFiber p (D.obj f hf) c).property k := by
     intro c
     have : p.IsHomLift k (pullbackFiberMap p (D.obj f hf)
         (Over.homMk k rfl : Over.mk (k ≫ c) ⟶ Over.mk c)) :=
       pullbackFiberMap_isHomLift p (D.obj f hf)
         (Over.homMk k rfl : Over.mk (k ≫ c) ⟶ Over.mk c)
-    refine IsStronglyCartesian.ext p c (IsPreFibered.pullbackMap (D.obj f hf).2 c) k ?_
+    refine IsStronglyCartesian.ext p c (IsPreFibered.pullbackMap (D.obj f hf).property c) k ?_
     refine (pullbackFiberMap_fac p (D.obj f hf)
       (Over.homMk k rfl : Over.mk (k ≫ c) ⟶ Over.mk c)).trans ?_
     rw [Category.assoc, pullbackFiberCompIso, pullbackFiberCompIso'_inv_fac]
@@ -125,21 +125,21 @@ noncomputable def twist {Z : BigFppfOver B S hS} {ψ t : Z ⟶ T} (h₁ : ψ ≫
     (h₂ : ψ ≫ pr₂ = t ≫ pr₂) (m : ChartVert 𝒳 D hf (g := g) pr₁ pr₂ ψ) :
     ChartVert 𝒳 D hf (g := g) pr₁ pr₂ t :=
   ⟨Fiber.fiberInclusion.map (D.iso hf hf (ψ ≫ pr₁) (t ≫ pr₁)
-      (by simpa only [Category.assoc] using h₁)).inv ≫ m.1 ≫
+      (by simpa only [Category.assoc] using h₁)).inv ≫ m.val ≫
       g.map (eqToHom (show (Over.map pr₂).obj (Over.mk ψ) = (Over.map pr₂).obj (Over.mk t) from
         congrArg Over.mk h₂)),
     isHomLift_id_comp₃ (Z := Z) _ _ _
       (inferInstance : 𝒳.val.p.IsHomLift (𝟙 Z) (Fiber.fiberInclusion.map (D.iso hf hf (ψ ≫ pr₁)
-        (t ≫ pr₁) (by simpa only [Category.assoc] using h₁)).inv)) m.2
+        (t ≫ pr₁) (by simpa only [Category.assoc] using h₁)).inv)) m.property
       (isHomLift_map_eqToHom 𝒳 hg (congrArg Over.mk h₂))⟩
 
 /-- The underlying morphism of `twist` is the inverse of the gluing isomorphism of `D`, then `m`,
 then `g` applied to the identification of `ψ ≫ pr₂` with `t ≫ pr₂`. -/
 lemma twist_val {Z : BigFppfOver B S hS} {ψ t : Z ⟶ T} (h₁ : ψ ≫ pr₁ ≫ f = t ≫ pr₁ ≫ f)
     (h₂ : ψ ≫ pr₂ = t ≫ pr₂) (m : ChartVert 𝒳 D hf (g := g) pr₁ pr₂ ψ) :
-    (twist 𝒳 D hf hg pr₁ pr₂ h₁ h₂ m).1 =
+    (twist 𝒳 D hf hg pr₁ pr₂ h₁ h₂ m).val =
       Fiber.fiberInclusion.map (D.iso hf hf (ψ ≫ pr₁) (t ≫ pr₁)
-        (by simpa only [Category.assoc] using h₁)).inv ≫ m.1 ≫
+        (by simpa only [Category.assoc] using h₁)).inv ≫ m.val ≫
         g.map (eqToHom (show (Over.map pr₂).obj (Over.mk ψ) = (Over.map pr₂).obj (Over.mk t) from
           congrArg Over.mk h₂)) :=
   rfl

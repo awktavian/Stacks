@@ -49,23 +49,23 @@ theorem isRegularInCodimension_iff_hasPropertyRk (Y : Scheme.{u}) [IsAffine Y] (
   constructor
   · intro h q hq hqk
     let x : (⊤ : Y.Opens) := ⟨hU.fromSpec ⟨q, hq⟩, trivial⟩
-    let : Algebra Γ(Y, ⊤) (Y.presheaf.stalk x.1) :=
-      Y.presheaf.algebra_section_stalk ⟨x.1, x.2⟩
-    have : IsLocalization.AtPrime (Y.presheaf.stalk x.1) q :=
+    let : Algebra Γ(Y, ⊤) (Y.presheaf.stalk x.val) :=
+      Y.presheaf.algebra_section_stalk ⟨x.val, x.property⟩
+    have : IsLocalization.AtPrime (Y.presheaf.stalk x.val) q :=
       hU.isLocalization_stalk' ⟨q, hq⟩ (by simp)
-    have hdim : ringKrullDim (Y.presheaf.stalk x.1) ≤ (k : WithBot ℕ∞) := by
-      rw [IsLocalization.AtPrime.ringKrullDim_eq_height q (Y.presheaf.stalk x.1)]
+    have hdim : ringKrullDim (Y.presheaf.stalk x.val) ≤ (k : WithBot ℕ∞) := by
+      rw [IsLocalization.AtPrime.ringKrullDim_eq_height q (Y.presheaf.stalk x.val)]
       exact_mod_cast hqk
-    have : IsRegularLocalRing (Y.presheaf.stalk x.1) := h x.1 hdim
+    have : IsRegularLocalRing (Y.presheaf.stalk x.val) := h x.val hdim
     exact IsRegularLocalRing.of_ringEquiv
       (IsLocalization.algEquiv q.primeCompl (Localization.AtPrime q)
-        (Y.presheaf.stalk x.1)).toRingEquiv.symm
+        (Y.presheaf.stalk x.val)).toRingEquiv.symm
   · intro h x hx
     let xU : (⊤ : Y.Opens) := ⟨x, trivial⟩
     let : Algebra Γ(Y, ⊤) (Y.presheaf.stalk x) :=
-      Y.presheaf.algebra_section_stalk ⟨xU.1, xU.2⟩
+      Y.presheaf.algebra_section_stalk ⟨xU.val, xU.property⟩
     let q : Ideal Γ(Y, ⊤) := (hU.primeIdealOf xU).asIdeal
-    have : q.IsPrime := (hU.primeIdealOf xU).2
+    have : q.IsPrime := (hU.primeIdealOf xU).isPrime
     have : IsLocalization.AtPrime (Y.presheaf.stalk x) q := hU.isLocalization_stalk xU
     let e := IsLocalization.algEquiv q.primeCompl (Localization.AtPrime q) (Y.presheaf.stalk x)
     have hdim : ringKrullDim (Localization.AtPrime q) ≤ (k : WithBot ℕ∞) :=

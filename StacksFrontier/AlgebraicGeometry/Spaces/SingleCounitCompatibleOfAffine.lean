@@ -33,6 +33,12 @@ comparison of natural transformations, at the module `M` shared by both sides. T
 identification between the two spellings at the level of natural transformations.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePullback_additive
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.pullbackModules_smallEtaleRingedToposHom_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -99,17 +105,14 @@ end Stacks.DerivedSingleCounit
 
 namespace AlgebraicGeometry.Space
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-  AlgebraicGeometry.Space.modules_abelian
-attribute [local instance] HasDerivedCategory.standard SheafOfModules.instAbelian
+attribute [local instance] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS}
 
 /-- `a[0]` in the site spelling, read through `AlgebraicGeometry.Space.spaceToToposDerived`, is
 `a[0]` in the topos spelling. -/
 theorem spaceToToposDerived_map_spaceDerivedSingle (Y : AlgebraicSpaces B S hS)
-    {G G' : Modules.{u, u} B S hS Y.1 Y.2} (a : G ⟶ G') :
+    {G G' : Modules.{u, u} B S hS Y.obj Y.property} (a : G ⟶ G') :
     (spaceToToposDerived Y).map ((spaceDerivedSingle B S hS Y 0).map a) =
       (DerivedCategory.singleFunctor
         (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) 0).map a :=
@@ -121,8 +124,8 @@ theorem spaceToToposDerived_map_spaceDerivedSingle (Y : AlgebraicSpaces B S hS)
 `Lf^*(G[0]) ⟶ Lf^*((f_*M)[0]) ≅ Lf^*Rf_*(M[0]) ⟶ M[0]` is the comparison
 `Lf^*(G[0]) ⟶ (f^*G)[0]` followed by an isomorphism. -/
 theorem singleCounitCompatible (f : X ⟶ Y) (hf : IsAffineHom B S hS f.hom)
-    (M : Modules.{u, u} B S hS X.1 X.2) (hM : M.IsQuasicoherentOnSite)
-    {G : Modules.{u, u} B S hS Y.1 Y.2} (a : G ⟶ (modulePushforward B S hS f).obj M)
+    (M : Modules.{u, u} B S hS X.obj X.property) (hM : M.IsQuasicoherentOnSite)
+    {G : Modules.{u, u} B S hS Y.obj Y.property} (a : G ⟶ (modulePushforward B S hS f).obj M)
     (ha : IsIso (((modulePullbackAdjunction B S hS f).homEquiv _ _).symm a)) :
     SingleCounitCompatible f hf M hM a := by
   have e₀ : (derivedModulePushforwardSingleIsoOfIsAffineHom B S hS f hf M hM).inv =

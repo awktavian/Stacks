@@ -51,14 +51,14 @@ variable {𝒞 : Type u₁} [Category.{v₁} 𝒞] {𝒳 : Type u₂} [Category.
 
 section Transport
 
-variable {z : 𝒳} {R : 𝒞} {t : R ⟶ V} (c : z ⟶ x.1) [p.IsHomLift t c]
+variable {z : 𝒳} {R : 𝒞} {t : R ⟶ V} (c : z ⟶ x.val) [p.IsHomLift t c]
   (W : Over V) (ι : R ⟶ W.left) (hι : ι ≫ W.hom = t)
 
 /-- The comparison arrow from an object `z` with an arrow `c : z ⟶ x` over `t : R ⟶ V` to the
 chosen pullback of `x` along `W ⟶ V`, lying over an arrow `ι : R ⟶ W` compatible with the maps
 to `V`. -/
-noncomputable def cartesianCmp : z ⟶ (pullbackFiber p x W.hom).1 :=
-  IsStronglyCartesian.map p W.hom (IsPreFibered.pullbackMap x.2 W.hom) hι.symm c
+noncomputable def cartesianCmp : z ⟶ (pullbackFiber p x W.hom).val :=
+  IsStronglyCartesian.map p W.hom (IsPreFibered.pullbackMap x.property W.hom) hι.symm c
 
 /-- The comparison arrow `z ⟶ W^* x` lies over `ι`. -/
 instance cartesianCmp_isHomLift : p.IsHomLift ι (cartesianCmp p x c W ι hι) := by
@@ -68,7 +68,7 @@ instance cartesianCmp_isHomLift : p.IsHomLift ι (cartesianCmp p x c W ι hι) :
 `c`. -/
 @[reassoc (attr := simp)]
 theorem cartesianCmp_fac :
-    cartesianCmp p x c W ι hι ≫ IsPreFibered.pullbackMap x.2 W.hom = c :=
+    cartesianCmp p x c W ι hι ≫ IsPreFibered.pullbackMap x.property W.hom = c :=
   IsStronglyCartesian.fac p W.hom _ _ _
 
 include hp in
@@ -151,7 +151,7 @@ theorem cartesianCmpEndInv_isHomLift [IsIso ι]
     (g : pullbackFiber p x W.hom ⟶ pullbackFiber p x W.hom) :
     p.IsHomLift (𝟙 R) (cartesianCmpEndInv p hp x c W ι hι g) := by
   have := isIso_cartesianCmp p hp x c W ι hι
-  have : p.IsHomLift (𝟙 W.left) (Fiber.fiberInclusion.map g) := g.2
+  have : p.IsHomLift (𝟙 W.left) (Fiber.fiberInclusion.map g) := g.property
   unfold cartesianCmpEndInv
   exact isHomLift_comp₃ p (f₁ := ι) (f₂ := 𝟙 W.left) (f₃ := inv ι) _ _ _ (by simp)
 
@@ -170,7 +170,7 @@ end Transport
 
 section Naturality
 
-variable {z₁ z₂ : 𝒳} {R₁ R₂ : 𝒞} {t₁ : R₁ ⟶ V} {t₂ : R₂ ⟶ V} (c₁ : z₁ ⟶ x.1) (c₂ : z₂ ⟶ x.1)
+variable {z₁ z₂ : 𝒳} {R₁ R₂ : 𝒞} {t₁ : R₁ ⟶ V} {t₂ : R₂ ⟶ V} (c₁ : z₁ ⟶ x.val) (c₂ : z₂ ⟶ x.val)
   [p.IsHomLift t₁ c₁] [p.IsHomLift t₂ c₂] {W₁ W₂ : Over V} (ι₁ : R₁ ⟶ W₁.left)
   (ι₂ : R₂ ⟶ W₂.left) [IsIso ι₁] [IsIso ι₂] (hι₁ : ι₁ ≫ W₁.hom = t₁) (hι₂ : ι₂ ≫ W₂.hom = t₂)
   {h : R₁ ⟶ R₂} (k : z₁ ⟶ z₂) [p.IsHomLift h k] (hk : k ≫ c₂ = c₁) (H : W₁ ⟶ W₂)
@@ -188,7 +188,7 @@ theorem pullbackFiberMap_eq_cartesianCmp :
   have hl : p.IsHomLift H.left
       (inv (cartesianCmp p x c₁ W₁ ι₁ hι₁) ≫ k ≫ cartesianCmp p x c₂ W₂ ι₂ hι₂) :=
     isHomLift_comp₃ p (f₁ := inv ι₁) (f₃ := ι₂) _ _ _ (by rw [← hH, IsIso.inv_hom_id_assoc])
-  refine IsStronglyCartesian.ext p W₂.hom (IsPreFibered.pullbackMap x.2 W₂.hom) H.left ?_
+  refine IsStronglyCartesian.ext p W₂.hom (IsPreFibered.pullbackMap x.property W₂.hom) H.left ?_
   rw [pullbackFiberMap_fac, Category.assoc, Category.assoc, cartesianCmp_fac, hk,
     IsIso.eq_inv_comp, cartesianCmp_fac]
 

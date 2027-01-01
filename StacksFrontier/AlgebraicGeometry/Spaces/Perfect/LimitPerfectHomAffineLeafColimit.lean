@@ -28,18 +28,20 @@ are identified with the affine models of the base changes of Situation 09RH alon
 * [Stacks Project, Lemma 75.24.2 (Tag 09RI)](https://stacks.math.columbia.edu/tag/09RI)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Cardinal
 
 universe u
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 namespace AlgebraicGeometry.Space
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -56,19 +58,19 @@ variable {hZ : B.Contains (⊤_ Scheme.{u})} {I : Type u} [Preorder I] [IsDirect
 
 /-- The projection of a restricted stage to `U₀`. -/
 def restrictStageToX₀ (i : D.Stages) :
-    (D.toRelative.restrict hU₀ g hgflat hgfp).Xᵢ i.1 i.2 ⟶ U₀ :=
-  (D.toRelative.restrict hU₀ g hgflat hgfp).toX₀ i.1 i.2
+    (D.toRelative.restrict hU₀ g hgflat hgfp).Xᵢ i.val i.property ⟶ U₀ :=
+  (D.toRelative.restrict hU₀ g hgflat hgfp).toX₀ i.val i.property
 
 /-- The projection of a restricted stage to the stage of Situation 09RH. -/
 def restrictStageToYᵢ (i : D.Stages) :
-    (D.toRelative.restrict hU₀ g hgflat hgfp).Xᵢ i.1 i.2 ⟶ D.system.obj (op i.1) :=
-  (D.toRelative.restrict hU₀ g hgflat hgfp).toYᵢ i.1 i.2
+    (D.toRelative.restrict hU₀ g hgflat hgfp).Xᵢ i.val i.property ⟶ D.system.obj (op i.val) :=
+  (D.toRelative.restrict hU₀ g hgflat hgfp).toYᵢ i.val i.property
 
 /-- The transition morphism of the restricted stages. -/
 def restrictStageMap {i j : D.Stages} (h : i ≤ j) :
-    (D.toRelative.restrict hU₀ g hgflat hgfp).Xᵢ j.1 j.2 ⟶
-      (D.toRelative.restrict hU₀ g hgflat hgfp).Xᵢ i.1 i.2 :=
-  (D.toRelative.restrict hU₀ g hgflat hgfp).fᵢⱼ i.1 j.1 i.2 j.2 h
+    (D.toRelative.restrict hU₀ g hgflat hgfp).Xᵢ j.val j.property ⟶
+      (D.toRelative.restrict hU₀ g hgflat hgfp).Xᵢ i.val i.property :=
+  (D.toRelative.restrict hU₀ g hgflat hgfp).fᵢⱼ i.val j.val i.property j.property h
 
 /-- The projection of the restricted limit to `U₀`. -/
 def restrictLimitToX₀ : (D.toRelative.restrict hU₀ g hgflat hgfp).X ⟶ U₀ :=
@@ -81,44 +83,44 @@ def restrictLimitToY : (D.toRelative.restrict hU₀ g hgflat hgfp).X ⟶ D.limit
 /-- The projection of the restricted limit to a restricted stage. -/
 def restrictLimitProj (j : D.Stages) :
     (D.toRelative.restrict hU₀ g hgflat hgfp).X ⟶
-      (D.toRelative.restrict hU₀ g hgflat hgfp).Xᵢ j.1 j.2 :=
-  (D.toRelative.restrict hU₀ g hgflat hgfp).fᵢ j.1 j.2
+      (D.toRelative.restrict hU₀ g hgflat hgfp).Xᵢ j.val j.property :=
+  (D.toRelative.restrict hU₀ g hgflat hgfp).fᵢ j.val j.property
 
 /-- The transition morphisms of the restricted stages are compatible with the projections to the
 stages of Situation 09RH. -/
 theorem restrictStageMap_toYᵢ {i j : D.Stages} (h : i ≤ j) :
     restrictStageMap hU₀ g hgflat hgfp h ≫ restrictStageToYᵢ hU₀ g hgflat hgfp i =
       restrictStageToYᵢ hU₀ g hgflat hgfp j ≫ D.system.map (homOfLE h).op :=
-  (D.toRelative.restrict hU₀ g hgflat hgfp).fᵢⱼ_toYᵢ i.1 j.1 i.2 j.2 h
+  (D.toRelative.restrict hU₀ g hgflat hgfp).fᵢⱼ_toYᵢ i.val j.val i.property j.property h
 
 /-- The transition morphisms of the restricted stages commute with the projections to `U₀`. -/
 theorem restrictStageMap_toX₀ {i j : D.Stages} (h : i ≤ j) :
     restrictStageMap hU₀ g hgflat hgfp h ≫ restrictStageToX₀ hU₀ g hgflat hgfp i =
       restrictStageToX₀ hU₀ g hgflat hgfp j :=
-  (D.toRelative.restrict hU₀ g hgflat hgfp).fᵢⱼ_toX₀ i.1 j.1 i.2 j.2 h
+  (D.toRelative.restrict hU₀ g hgflat hgfp).fᵢⱼ_toX₀ i.val j.val i.property j.property h
 
 /-- The projections of the restricted limit to the restricted stages are compatible with the
 limit projections of Situation 09RH. -/
 theorem restrictLimitProj_toYᵢ (j : D.Stages) :
     restrictLimitProj hU₀ g hgflat hgfp j ≫ restrictStageToYᵢ hU₀ g hgflat hgfp j =
-      restrictLimitToY hU₀ g hgflat hgfp ≫ D.limitCone.π.app (op j.1) :=
-  (D.toRelative.restrict hU₀ g hgflat hgfp).fᵢ_toYᵢ j.1 j.2
+      restrictLimitToY hU₀ g hgflat hgfp ≫ D.limitCone.π.app (op j.val) :=
+  (D.toRelative.restrict hU₀ g hgflat hgfp).fᵢ_toYᵢ j.val j.property
 
 /-- The projections of the restricted limit to the restricted stages commute with the projections
 to `U₀`. -/
 theorem restrictLimitProj_toX₀ (j : D.Stages) :
     restrictLimitProj hU₀ g hgflat hgfp j ≫ restrictStageToX₀ hU₀ g hgflat hgfp j =
       restrictLimitToX₀ hU₀ g hgflat hgfp :=
-  (D.toRelative.restrict hU₀ g hgflat hgfp).fᵢ_toX₀ j.1 j.2
+  (D.toRelative.restrict hU₀ g hgflat hgfp).fᵢ_toX₀ j.val j.property
 
 /-- Two morphisms into a restricted stage agree if they agree after composing with the projections
 to the stage of Situation 09RH and to `U₀`. -/
 theorem restrictStage_hom_ext {W : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (i : D.Stages)
-    {a b : W ⟶ (D.toRelative.restrict hU₀ g hgflat hgfp).Xᵢ i.1 i.2}
+    {a b : W ⟶ (D.toRelative.restrict hU₀ g hgflat hgfp).Xᵢ i.val i.property}
     (h₁ : a ≫ restrictStageToYᵢ hU₀ g hgflat hgfp i = b ≫ restrictStageToYᵢ hU₀ g hgflat hgfp i)
     (h₂ : a ≫ restrictStageToX₀ hU₀ g hgflat hgfp i = b ≫ restrictStageToX₀ hU₀ g hgflat hgfp i) :
     a = b :=
-  ((D.toRelative.restrict hU₀ g hgflat hgfp).stage_isPullback i.1 i.2).hom_ext h₁ h₂
+  ((D.toRelative.restrict hU₀ g hgflat hgfp).stage_isPullback i.val i.property).hom_ext h₁ h₂
 
 /-- Composing `affinePointRestrictStageIso` with the projection of the restricted stage to the
 stage of Situation 09RH gives `affinePointStageFst`. -/

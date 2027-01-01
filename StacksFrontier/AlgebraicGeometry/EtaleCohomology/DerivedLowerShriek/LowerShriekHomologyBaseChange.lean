@@ -110,9 +110,9 @@ include hP in
 /-- A sheaf killed by a positive integer, placed in degree zero, lies in `D⁺_tors`. -/
 def singleTorsionPlus : P.FullSubcategory ⥤ (isTorsionPlus.{u, 0} Λ X).FullSubcategory :=
   (isTorsionPlus.{u, 0} Λ X).lift (P.ι ⋙ DerivedCategory.Plus.singleFunctor _ 0) fun Q => by
-    obtain ⟨m, hm, h⟩ := hP Q.1 Q.2
+    obtain ⟨m, hm, h⟩ := hP Q.obj Q.property
     refine isTorsionPlus_of_nsmul_id_eq_zero _ m hm ?_
-    change m • 𝟙 ((DerivedCategory.Plus.singleFunctor _ 0).obj Q.1) = 0
+    change m • 𝟙 ((DerivedCategory.Plus.singleFunctor _ 0).obj Q.obj) = 0
     rw [← (DerivedCategory.Plus.singleFunctor (EtaleModules.{u, 0} Λ X) 0).map_id,
       ← Functor.map_nsmul, h, Functor.map_zero]
 
@@ -123,10 +123,10 @@ def singleTorsionPlusInverseImage :
     P.FullSubcategory ⥤ (isTorsionPlus.{u, 0} Λ X').FullSubcategory :=
   (isTorsionPlus.{u, 0} Λ X').lift (P.ι ⋙ DerivedCategory.Plus.singleFunctor _ 0 ⋙
       etaleModuleDerivedInverseImagePlus.{u, 0} Λ g') fun Q => by
-    obtain ⟨m, hm, h⟩ := hP Q.1 Q.2
+    obtain ⟨m, hm, h⟩ := hP Q.obj Q.property
     refine isTorsionPlus_of_nsmul_id_eq_zero _ m hm ?_
     change m • 𝟙 ((etaleModuleDerivedInverseImagePlus.{u, 0} Λ g').obj
-      ((DerivedCategory.Plus.singleFunctor _ 0).obj Q.1)) = 0
+      ((DerivedCategory.Plus.singleFunctor _ 0).obj Q.obj)) = 0
     rw [← (etaleModuleDerivedInverseImagePlus.{u, 0} Λ g').map_id,
       ← (DerivedCategory.Plus.singleFunctor (EtaleModules.{u, 0} Λ X) 0).map_id,
       ← Functor.map_nsmul, ← Functor.map_nsmul, h, Functor.map_zero, Functor.map_zero]

@@ -93,8 +93,8 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (X : AlgebraicSpaces B S hS) (A : AlgebraSheaf.{u, u} B S hS X.1 X.2)
-    (hA : A.IsQuasicoherent) {V' V : SmallEtale B S hS X.1} (h : V' ⟶ V)
+    (X : AlgebraicSpaces B S hS) (A : AlgebraSheaf.{u, u} B S hS X.obj X.property)
+    (hA : A.IsQuasicoherent) {V' V : SmallEtale B S hS X.obj} (h : V' ⟶ V)
 
 /-- **The comparison of the relative spectrum over a chart with the base change of the relative
 spectrum over a larger chart.**

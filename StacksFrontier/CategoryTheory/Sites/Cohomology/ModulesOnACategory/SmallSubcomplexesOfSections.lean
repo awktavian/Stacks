@@ -87,8 +87,9 @@ private lemma finsupp_cardinal_le_max
 /-- If every element of a set `S` is a value of `v`, then `S` embeds into the domain of `v`. -/
 private lemma embedding_of_forall_exists {α β : Type*} (v : α → β) (S : Set β)
     (h : ∀ x ∈ S, ∃ a, v a = x) : Nonempty (S ↪ α) :=
-  ⟨⟨fun x => (h x.1 x.2).choose, fun x y hxy => Subtype.ext <|
-    (h x.1 x.2).choose_spec.symm.trans <| (congrArg v hxy).trans (h y.1 y.2).choose_spec⟩⟩
+  ⟨⟨fun x => (h x.val x.property).choose, fun x y hxy => Subtype.ext <|
+    (h x.val x.property).choose_spec.symm.trans <|
+        (congrArg v hxy).trans (h y.val y.property).choose_spec⟩⟩
 
 private lemma span_cardinal_le_max
     {A : Type r} {M : Type m} [Semiring A] [AddCommMonoid M] [Module A M]
@@ -141,9 +142,9 @@ private noncomputable def restrictedGeneratorValue
     (Omega : ∀ (i : ℤ) (U : C), Set ((F.X i).val.obj (op U)))
     (i : ℤ) (U : Cᵒᵖ) : restrictedGeneratorData R F Omega i U →
       (F.X i).val.obj U
-  | .inl ⟨_V, y, f⟩ => (F.X i).val.map f y.1
+  | .inl ⟨_V, y, f⟩ => (F.X i).val.map f y.val
   | .inr ⟨j, V, z, f⟩ =>
-      (F.X i).val.map f ((F.d j i).val.app (op V) z.1)
+      (F.X i).val.map f ((F.d j i).val.app (op V) z.val)
 
 private lemma restrictedGenerators_cardinal_le
     (R : Sheaf (⊥ : GrothendieckTopology C) RingCat.{r})
@@ -303,7 +304,7 @@ private noncomputable def differentialRestrictPresheaf
       ((sectionSubmodules R F Omega i).obj U).subtype
     have hL : ∀ x, L x ∈ (sectionSubmodules R F Omega (Int.succ i)).obj U := by
       intro x
-      exact sectionSubmodules_differential R F Omega i U.unop x.2
+      exact sectionSubmodules_differential R F Omega i U.unop x.property
     exact ModuleCat.ofHom (L.codRestrict _ hL)
   naturality := by
     intro X Y f

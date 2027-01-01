@@ -75,15 +75,16 @@ theorem isSquareZeroClosedImmersion_limitBase :
     (CommAlgCat.ker_towerLimit_π_zero_sq_eq_bot hsq cR hcR) _ (e 0) eLimit (hc 0)
 
 /-- The closed subspace `Y₀ ⊆ Spec(lim Rₙ)`. -/
-abbrev limitBaseSubspace : Space.ClosedSubspaces B S hS (schemeSpace c.pt).1 :=
+abbrev limitBaseSubspace : Space.ClosedSubspaces B S hS (schemeSpace c.pt).obj :=
   Space.rangeSubspace B S hS (c.ι.app 0)
     (isSquareZeroClosedImmersion_limitBase ξ hsurj hsq e cR hcR c eLimit hc).1
 
 /-- `Y₀ ≅ (Y₀ ⊆ Spec(lim Rₙ))`. -/
 abbrev limitBaseRangeIso :
     schemeSpace (towerBase ξ 0) ≅
-      (⟨(limitBaseSubspace ξ hsurj hsq e cR hcR c eLimit hc).1.toFunctor,
-        (limitBaseSubspace ξ hsurj hsq e cR hcR c eLimit hc).2.1⟩ : AlgebraicSpaces B S hS) :=
+      (⟨(limitBaseSubspace ξ hsurj hsq e cR hcR c eLimit hc).val.toFunctor,
+        (limitBaseSubspace ξ hsurj hsq e cR hcR c eLimit hc).property.1⟩ : AlgebraicSpaces
+            B S hS) :=
   Space.rangeSpaceIso B S hS (c.ι.app 0)
     (isSquareZeroClosedImmersion_limitBase ξ hsurj hsq e cR hcR c eLimit hc).1
 

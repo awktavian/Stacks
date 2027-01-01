@@ -286,7 +286,7 @@ lemma cochainComp_cechD (p : ℕ) (m : M) (s : CechCochains.Cochain U G.presheaf
     CechCochains.cechD U (tensorMod f M G).presheaf p (cochainComp f M G U p m s) =
       cochainComp f M G U (p + 1) m (CechCochains.cechD U G.presheaf p s) := by
   funext i
-  show ∑ j : Fin (p + 2), ((-1 : ℤ) ^ (j : ℕ)) •
+  change ∑ j : Fin (p + 2), ((-1 : ℤ) ^ (j : ℕ)) •
       CechCochains.restr (tensorMod f M G).presheaf (CechCochains.inter_le_omit U i j)
         (cochainComp f M G U p m s (i ∘ j.succAbove)) =
     compSection f M G (CechCochains.inter U i) m
@@ -337,9 +337,9 @@ def alternatingCompₗ (p : ℕ) (m : M) :
   letI := cochainModule f U G p
   letI := cochainModule f U (tensorMod f M G) p
   { toFun := fun s ↦
-      ⟨cochainComp f M G U p m s.1, cochainComp_isAlternating f M G U p m s.1 s.2⟩
-    map_add' := fun s t ↦ Subtype.ext (cochainComp_add_right f M G U p m s.1 t.1)
-    map_smul' := fun a s ↦ Subtype.ext (cochainComp_smul_right f M G U p a m s.1) }
+      ⟨cochainComp f M G U p m s.val, cochainComp_isAlternating f M G U p m s.val s.property⟩
+    map_add' := fun s t ↦ Subtype.ext (cochainComp_add_right f M G U p m s.val t.val)
+    map_smul' := fun a s ↦ Subtype.ext (cochainComp_smul_right f M G U p a m s.val) }
 
 open Stacks.Cech in
 /-- The underlying cochain of `alternatingCompₗ f M G U p m s` is `cochainComp f M G U p m s`. -/
@@ -348,7 +348,7 @@ lemma alternatingCompₗ_coe (p : ℕ) (m : M)
     (s : letI := cochainModule f U G p; alternatingSubmodule f U G p) :
     letI := cochainModule f U G p
     letI := cochainModule f U (tensorMod f M G) p
-    (alternatingCompₗ f M G U p m s).1 = cochainComp f M G U p m s.1 := rfl
+    (alternatingCompₗ f M G U p m s).val = cochainComp f M G U p m s.val := rfl
 
 open Stacks.Cech in
 /-- **The comparison on alternating Čech cochains, as an `A`-bilinear map in the element of `M`
@@ -361,10 +361,10 @@ def alternatingCompBil (p : ℕ) :
   letI := cochainModule f U (tensorMod f M G) p
   { toFun := alternatingCompₗ f M G U p
     map_add' := fun m m' ↦ LinearMap.ext fun s ↦
-      Subtype.ext (cochainComp_add_left f M G U p m m' s.1)
+      Subtype.ext (cochainComp_add_left f M G U p m m' s.val)
     map_smul' := fun a m ↦ LinearMap.ext fun s ↦
-      Subtype.ext ((cochainComp_smul f M G U p a m s.1).trans
-        (cochainComp_smul_right f M G U p a m s.1)) }
+      Subtype.ext ((cochainComp_smul f M G U p a m s.val).trans
+        (cochainComp_smul_right f M G U p a m s.val)) }
 
 open Stacks.Cech in
 /-- **The comparison on alternating Čech cochains out of the tensor product.** -/
@@ -385,7 +385,7 @@ lemma alternatingCompTensor_tmul (p : ℕ) (m : M)
     (s : letI := cochainModule f U G p; alternatingSubmodule f U G p) :
     letI := cochainModule f U G p
     letI := cochainModule f U (tensorMod f M G) p
-    (alternatingCompTensor f M G U p (m ⊗ₜ[A] s)).1 = cochainComp f M G U p m s.1 := rfl
+    (alternatingCompTensor f M G U p (m ⊗ₜ[A] s)).val = cochainComp f M G U p m s.val := rfl
 
 /-! ### Bijectivity over an affine open -/
 
@@ -531,8 +531,7 @@ theorem bijective_compSectionSpecHom [G.IsQuasicoherent] (hW : IsAffineOpen W) :
   set e6 := tensorSectionEquiv (constMod f M) G hW with he6
   have hcomp : ∀ z, compSectionSpecHom f M G W z = e6 (e5 (e4 (e3 (e2 (e1 z))))) := by
     intro z
-    induction z using TensorProduct.induction_on with
-    | zero => simp
+    induction z using TensorProduct.inductionOn with
     | tmul m x =>
         simp only [compSectionSpecHom_tmul, he1, he2, he3, he4, he5, he6,
           TensorProduct.congr_tmul, LinearEquiv.refl_apply, TensorProduct.comm_tmul,
@@ -594,35 +593,34 @@ theorem bijective_alternatingCompTensor [G.IsQuasicoherent] [Finite I]
   let : DecidableRel (WellOrderingRel : I → I → Prop) := Classical.decRel _
   let : LinearOrder I := linearOrderOfSTO WellOrderingRel
   let : ∀ j : CechCochains.OrdIndex (I := I) p,
-      Module A Γ(G, CechCochains.inter U j.1) := fun _ ↦ sectionsModule f G _
+      Module A Γ(G, CechCochains.inter U j.val) := fun _ ↦ sectionsModule f G _
   let : ∀ j : CechCochains.OrdIndex (I := I) p,
-      Module A Γ(tensorMod f M G, CechCochains.inter U j.1) := fun _ ↦ sectionsModule f _ _
+      Module A Γ(tensorMod f M G, CechCochains.inter U j.val) := fun _ ↦ sectionsModule f _ _
   let := ordCochainModule f U G p
   let := ordCochainModule f U (tensorMod f M G) p
   let : Fintype (CechCochains.OrdIndex (I := I) p) := Fintype.ofFinite _
   let : DecidableEq (CechCochains.OrdIndex (I := I) p) := Classical.decEq _
   set e1 : TensorProduct A M (alternatingSubmodule f U G p) ≃ₗ[A]
       TensorProduct A M
-        (∀ j : CechCochains.OrdIndex (I := I) p, Γ(G, CechCochains.inter U j.1)) :=
+        (∀ j : CechCochains.OrdIndex (I := I) p, Γ(G, CechCochains.inter U j.val)) :=
     TensorProduct.congr (LinearEquiv.refl A M) (ordLinearEquiv f U G p) with he1
   set e2 := TensorProduct.piRight A A M
-    (fun j : CechCochains.OrdIndex (I := I) p ↦ Γ(G, CechCochains.inter U j.1)) with he2
+    (fun j : CechCochains.OrdIndex (I := I) p ↦ Γ(G, CechCochains.inter U j.val)) with he2
   set e3 : (∀ j : CechCochains.OrdIndex (I := I) p,
-        TensorProduct A M Γ(G, CechCochains.inter U j.1)) ≃+
+        TensorProduct A M Γ(G, CechCochains.inter U j.val)) ≃+
       (∀ j : CechCochains.OrdIndex (I := I) p,
-        Γ(tensorMod f M G, CechCochains.inter U j.1)) :=
+        Γ(tensorMod f M G, CechCochains.inter U j.val)) :=
     AddEquiv.piCongrRight (fun j ↦ AddEquiv.ofBijective
-      (compSectionTensorHom f M G (CechCochains.inter U j.1))
-      (bijective_compSectionTensorHom f M G (CechCochains.inter U j.1)
-        (haff p j.1))) with he3
+      (compSectionTensorHom f M G (CechCochains.inter U j.val))
+      (bijective_compSectionTensorHom f M G (CechCochains.inter U j.val)
+        (haff p j.val))) with he3
   set e4 : alternatingSubmodule f U (tensorMod f M G) p ≃ₗ[A]
       (∀ j : CechCochains.OrdIndex (I := I) p,
-        Γ(tensorMod f M G, CechCochains.inter U j.1)) :=
+        Γ(tensorMod f M G, CechCochains.inter U j.val)) :=
     ordLinearEquiv f U (tensorMod f M G) p with he4
   have hcomp : ∀ z, e4 (alternatingCompTensor f M G U p z) = e3 (e2 (e1 z)) := by
     intro z
-    induction z using TensorProduct.induction_on with
-    | zero => simp only [map_zero]
+    induction z using TensorProduct.inductionOn with
     | tmul m s => rfl
     | add a b ha hb => simp only [map_add]; rw [ha, hb]
   refine (e4.bijective.of_comp_iff' _).mp ?_
@@ -664,7 +662,7 @@ def alternatingCompComplexIso :
   let := cochainModule f U (tensorMod f M G) p
   let := cochainModule f U (tensorMod f M G) (p + 1)
   refine ModuleCat.hom_ext (TensorProduct.ext' fun m s ↦ ?_)
-  exact Subtype.ext (cochainComp_cechD f M G U p m s.1)
+  exact Subtype.ext (cochainComp_cechD f M G U p m s.val)
 
 /-- **The target of the comparison is the base-changed sheaf of Stacks 07YH.** -/
 def tensorModIso :

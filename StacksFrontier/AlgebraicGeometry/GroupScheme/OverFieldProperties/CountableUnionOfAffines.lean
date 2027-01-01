@@ -203,7 +203,7 @@ private lemma compactSpace_tensorPowSucc (U : Over (Spec (.of k))) [CompactSpace
   | n + 1 => by
     have := compactSpace_tensorPowSucc U n
     have := quasiCompact_of_field (tensorPowSucc U n).hom
-    show CompactSpace ↥(pullback (tensorPowSucc U n).hom U.hom)
+    change CompactSpace ↥(pullback (tensorPowSucc U n).hom U.hom)
     exact inferInstance
 
 /-- The image of a product of two morphisms to a group scheme over a field is open as soon as
@@ -238,7 +238,7 @@ private lemma exists_affineOpens_iUnion_eq {X : Scheme.{u}} (T : ℕ → Set X)
   have hA : A.Countable :=
     (Set.countable_iUnion fun n => (hs n).countable).union (Set.countable_singleton _)
   obtain ⟨f, hf⟩ := hA.exists_eq_range ⟨_, Or.inr rfl⟩
-  refine ⟨fun n => (f n).1, fun n => (f n).2, ?_⟩
+  refine ⟨fun n => (f n).val, fun n => (f n).property, ?_⟩
   have h1 : (⋃ n, T n) = ⋃ i ∈ A, (i : Set X) := by
     simp only [A, Set.biUnion_union, Set.mem_singleton_iff]
     simp only [hT, Set.biUnion_iUnion]
@@ -273,7 +273,7 @@ private lemma exists_openSubgroupScheme_aux (G : Grp (Over (Spec (.of k))))
     exact hinv)
   -- the images of the multiplication maps of the self products of `U`
   set T : ℕ → Set G.X.left := fun n => Set.range (tensorPowSuccMul jU n).left.base
-  have hTopen : ∀ n, IsOpen (T n) := isOpen_range_tensorPowSuccMul jU (hjU ▸ U.2)
+  have hTopen : ∀ n, IsOpen (T n) := isOpen_range_tensorPowSuccMul jU (hjU ▸ U.is_open')
   have hTcpt : ∀ n, IsCompact (T n) := fun n => by
     have := compactSpace_tensorPowSucc Uov n
     exact isCompact_range (tensorPowSuccMul jU n).left.continuous
@@ -316,12 +316,12 @@ private lemma exists_openSubgroupScheme_aux (G : Grp (Over (Spec (.of k))))
     exact range_subset_of_comp_eq φ hφ ⟨z, hx⟩)
   -- hence the open subscheme is an open subgroup scheme
   have hopenImm : IsOpenImmersion jW.left := by
-    show IsOpenImmersion W.ι
+    change IsOpenImmersion W.ι
     infer_instance
   obtain ⟨K, ε, hε⟩ := (isOpenSubgroupScheme_iff_factor G jW).mpr
     ⟨⟨eH, heH⟩, ⟨mH, by rw [hmH, CategoryTheory.Hom.mul_def, ← tensorHom_eq_lift]⟩, ⟨iH, hiH⟩⟩
   have hεiso : IsIso ε.hom.left := by
-    show IsIso ((Over.forget (Spec (.of k))).map ε.hom)
+    change IsIso ((Over.forget (Spec (.of k))).map ε.hom)
     infer_instance
   have hsurj : Function.Surjective ε.hom.left.base := ε.hom.left.homeomorph.surjective
   have hrange : Set.range K.ι.hom.hom.left.base = ⋃ n, T n := by
@@ -363,15 +363,15 @@ theorem exists_openSubgroupScheme_isClosed_iUnion_affineOpens
   let pt : Spec (.of k) := PrimeSpectrum.mk ⊥ inferInstance
   obtain ⟨V, hV⟩ := G.X.left.isBasis_affineOpens.isOpenCover.exists_mem (η[G.X].left.base pt)
   refine exists_openSubgroupScheme_aux G
-    ⟨(V.1 : Set G.X.left) ∪ ι[G.X].left.base '' (V.1 : Set G.X.left),
-      V.1.2.union (hιopen _ V.1.2)⟩ ?_ ?_ ?_
-  · exact V.2.isCompact.union (V.2.isCompact.image ι[G.X].left.continuous)
+    ⟨(V.val : Set G.X.left) ∪ ι[G.X].left.base '' (V.val : Set G.X.left),
+      V.val.is_open'.union (hιopen _ V.val.is_open')⟩ ?_ ?_ ?_
+  · exact V.property.isCompact.union (V.property.isCompact.image ι[G.X].left.continuous)
   · intro x hx
     obtain ⟨p, rfl⟩ := hx
     rw [hsub'.elim p pt]
     exact Set.mem_union_left _ hV
-  · show ι[G.X].left.base '' ((V.1 : Set G.X.left) ∪ ι[G.X].left.base '' (V.1 : Set G.X.left))
-      ⊆ (V.1 : Set G.X.left) ∪ ι[G.X].left.base '' (V.1 : Set G.X.left)
+  · change ι[G.X].left.base '' ((V.val : Set G.X.left) ∪ ι[G.X].left.base '' (V.val : Set G.X.left))
+      ⊆ (V.val : Set G.X.left) ∪ ι[G.X].left.base '' (V.val : Set G.X.left)
     rw [Set.image_union, hιimg]
     exact Set.union_subset Set.subset_union_right Set.subset_union_left
 

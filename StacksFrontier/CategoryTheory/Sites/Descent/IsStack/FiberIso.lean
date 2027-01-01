@@ -39,7 +39,7 @@ variable {𝒮 : Type u₁} [Category.{v₁} 𝒮] {𝒳 : Type u₂} [Category.
 variable {p : 𝒳 ⥤ 𝒮}
 
 /-- An isomorphism of the fibre of `p` over `S` from an isomorphism of `𝒳` lying over `𝟙 S`. -/
-def Fiber.isoMk {S : 𝒮} {a b : p.Fiber S} (e : a.1 ≅ b.1) (he : p.IsHomLift (𝟙 S) e.hom) :
+def Fiber.isoMk {S : 𝒮} {a b : p.Fiber S} (e : a.val ≅ b.val) (he : p.IsHomLift (𝟙 S) e.hom) :
     a ≅ b :=
   have := he
   { hom := ⟨e.hom, he⟩
@@ -48,12 +48,12 @@ def Fiber.isoMk {S : 𝒮} {a b : p.Fiber S} (e : a.1 ≅ b.1) (he : p.IsHomLift
     inv_hom_id := Fiber.hom_ext e.inv_hom_id }
 
 /-- The forward direction of `Fiber.isoMk e he`, seen in `𝒳`, is `e.hom`. -/
-@[simp] lemma Fiber.fiberInclusion_map_isoMk_hom {S : 𝒮} {a b : p.Fiber S} (e : a.1 ≅ b.1)
+@[simp] lemma Fiber.fiberInclusion_map_isoMk_hom {S : 𝒮} {a b : p.Fiber S} (e : a.val ≅ b.val)
     (he : p.IsHomLift (𝟙 S) e.hom) :
     Fiber.fiberInclusion.map (Fiber.isoMk e he).hom = e.hom := rfl
 
 /-- The inverse of `Fiber.isoMk e he`, seen in `𝒳`, is `e.inv`. -/
-@[simp] lemma Fiber.fiberInclusion_map_isoMk_inv {S : 𝒮} {a b : p.Fiber S} (e : a.1 ≅ b.1)
+@[simp] lemma Fiber.fiberInclusion_map_isoMk_inv {S : 𝒮} {a b : p.Fiber S} (e : a.val ≅ b.val)
     (he : p.IsHomLift (𝟙 S) e.hom) :
     Fiber.fiberInclusion.map (Fiber.isoMk e he).inv = e.inv := rfl
 
@@ -65,7 +65,7 @@ lemma eq_id_of_comp_self_eq {S : 𝒮} {z : p.Fiber S} (e : z ≅ z) (h : e.hom 
 /-- Two parallel morphisms of a fibre agree as soon as their composites with one cartesian
 morphism out of their common target agree. -/
 lemma fiber_hom_ext_of_cartesian {Z W : 𝒮} (b : Z ⟶ W) {a : 𝒳} {z z' : p.Fiber Z}
-    (φ' : z'.1 ⟶ a) (hφ' : p.IsCartesian b φ') (ψ ψ' : z ⟶ z')
+    (φ' : z'.val ⟶ a) (hφ' : p.IsCartesian b φ') (ψ ψ' : z ⟶ z')
     (h : Fiber.fiberInclusion.map ψ ≫ φ' = Fiber.fiberInclusion.map ψ' ≫ φ') : ψ = ψ' :=
   have := hφ'
   Fiber.hom_ext (IsCartesian.ext p b φ' _ _ h)
@@ -73,7 +73,7 @@ lemma fiber_hom_ext_of_cartesian {Z W : 𝒮} (b : Z ⟶ W) {a : 𝒳} {z z' : p
 /-- Two objects of the fibre over `Z` carrying cartesian morphisms over one and the same
 `b : Z ⟶ W` into one and the same object of `𝒳` are canonically isomorphic in the fibre. -/
 noncomputable def fiberIsoOfCartesian {Z W : 𝒮} (b : Z ⟶ W) {a : 𝒳}
-    {z z' : p.Fiber Z} (φ : z.1 ⟶ a) (φ' : z'.1 ⟶ a)
+    {z z' : p.Fiber Z} (φ : z.val ⟶ a) (φ' : z'.val ⟶ a)
     (hφ : p.IsCartesian b φ) (hφ' : p.IsCartesian b φ') : z ≅ z' :=
   have := hφ
   have := hφ'
@@ -82,7 +82,7 @@ noncomputable def fiberIsoOfCartesian {Z W : 𝒮} (b : Z ⟶ W) {a : 𝒳}
 /-- The comparison of two cartesian lifts of `b` factors the first lift through the second. -/
 @[reassoc (attr := simp)]
 lemma fiberIsoOfCartesian_hom_fac {Z W : 𝒮} (b : Z ⟶ W) {a : 𝒳}
-    {z z' : p.Fiber Z} (φ : z.1 ⟶ a) (φ' : z'.1 ⟶ a)
+    {z z' : p.Fiber Z} (φ : z.val ⟶ a) (φ' : z'.val ⟶ a)
     (hφ : p.IsCartesian b φ) (hφ' : p.IsCartesian b φ') :
     Fiber.fiberInclusion.map (fiberIsoOfCartesian b φ φ' hφ hφ').hom ≫ φ' = φ :=
   have := hφ
@@ -91,7 +91,7 @@ lemma fiberIsoOfCartesian_hom_fac {Z W : 𝒮} (b : Z ⟶ W) {a : 𝒳}
 
 /-- Comparing a cartesian lift of `b` with itself gives the identity. -/
 @[simp]
-lemma fiberIsoOfCartesian_self {Z W : 𝒮} (b : Z ⟶ W) {a : 𝒳} {z : p.Fiber Z} (φ : z.1 ⟶ a)
+lemma fiberIsoOfCartesian_self {Z W : 𝒮} (b : Z ⟶ W) {a : 𝒳} {z : p.Fiber Z} (φ : z.val ⟶ a)
     (hφ : p.IsCartesian b φ) : (fiberIsoOfCartesian b φ φ hφ hφ).hom = 𝟙 z :=
   have := hφ
   Fiber.hom_ext (IsCartesian.map_self p b φ)
@@ -100,7 +100,7 @@ lemma fiberIsoOfCartesian_self {Z W : 𝒮} (b : Z ⟶ W) {a : 𝒳} {z : p.Fibe
 lift through the first. -/
 @[reassoc (attr := simp)]
 lemma fiberIsoOfCartesian_inv_fac {Z W : 𝒮} (b : Z ⟶ W) {a : 𝒳}
-    {z z' : p.Fiber Z} (φ : z.1 ⟶ a) (φ' : z'.1 ⟶ a)
+    {z z' : p.Fiber Z} (φ : z.val ⟶ a) (φ' : z'.val ⟶ a)
     (hφ : p.IsCartesian b φ) (hφ' : p.IsCartesian b φ') :
     Fiber.fiberInclusion.map (fiberIsoOfCartesian b φ φ' hφ hφ').inv ≫ φ = φ' :=
   have := hφ

@@ -147,7 +147,7 @@ an isomorphism by assumption, so `Coker ψ` and with it `Coker φ` vanish and `�
 epimorphism. -/
 public theorem isIso_of_mono_of_isIso_of_mono_cokernelMap {A : Type*} [Category* A] [Abelian A]
     {F₁ F₂ G₁ G₂ : A} (φ : F₁ ⟶ F₂) (ψ : G₁ ⟶ G₂) {α : F₁ ⟶ G₁} {β : F₂ ⟶ G₂}
-    {comm : φ ≫ β = α ≫ ψ} (hφ : Mono φ) (hψ : IsIso ψ)
+    {comm : α ≫ ψ = φ ≫ β} (hφ : Mono φ) (hψ : IsIso ψ)
     (hcoker : Mono (cokernel.map φ ψ α β comm)) : IsIso φ := by
   have := hφ
   have := hψ

@@ -121,7 +121,7 @@ end AbstractAdjunction
 
 universe w w' v u v' u'
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
@@ -331,7 +331,7 @@ theorem pullbackTensorIso_hom_app_comp_rightUnitor_unitComparison
 
 section UnitComparisonEq
 
-variable {X Y : RingedTopos.{u, u, u}}
+variable {X Y : RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [HasWeakSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
@@ -393,7 +393,7 @@ namespace AlgebraicGeometry.RingedToposHom
 
 universe wb wb' vb ub vb' ub'
 
-variable {X : RingedTopos.{vb, ub, wb}} {Y : RingedTopos.{vb', ub', wb'}}
+variable {X : RingedSite.{ub, vb, wb}} {Y : RingedSite.{ub', vb', wb'}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{wb} RingCat.{wb})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{wb'} RingCat.{wb'})]
   [X.J.HasSheafCompose (forget RingCat.{wb})] [Y.J.HasSheafCompose (forget RingCat.{wb'})]
@@ -480,15 +480,21 @@ section SiteMorphism
 
 universe u
 
-variable {X Y : RingedTopos.{u, u, u}}
+variable {X Y : RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
   [HasSheafify Y.J AddCommGrpCat.{u}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
   (f : RingedToposSiteHom X Y)
 
+/- Since Mathlib v4.35.0 instance search reaches weak sheafification through the section
+variables `HasSheafify _ AddCommGrpCat` (via `instHasWeakSheafifyOfHasSheafify`), which would make
+them hypotheses of the declarations below. With the bridge erased here, the global instance is
+found instead, as before the bump. -/
+attribute [-instance] instHasWeakSheafifyOfHasSheafify
+
 /-- The right unitor `sheafTensorUnitNatIso` is `tensorSheafUnitRightIso`. -/
-private lemma sheafTensorUnitNatIso_hom_app_eq (R : RingedTopos.{u, u, u})
+private lemma sheafTensorUnitNatIso_hom_app_eq (R : RingedSite.{u, u, u})
     (A : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf R.O)) :
     (Stacks.SheafOfModules.sheafTensorUnitNatIso R.O).hom.app A =
       (Stacks.SheafOfModules.tensorSheafUnitRightIso R.O.obj

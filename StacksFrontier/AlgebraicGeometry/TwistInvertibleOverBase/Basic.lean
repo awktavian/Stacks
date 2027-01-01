@@ -76,7 +76,7 @@ variables graded by total degree, which is generated in degree one over its degr
 @[ega "II 2.6.1" "special case", ega "II 3.2.5" "special case"]
 theorem isInvertible_twistingSheafAtUniverse (n : ℕ) :
     Stacks.SheafOfModules.IsInvertible (projectiveSpaceAtUniverse.{u} n).presheaf
-      (projectiveSpaceAtUniverse.{u} n).ringCatSheaf.2 (twistingSheafAtUniverse.{u} n) := by
+      (projectiveSpaceAtUniverse.{u} n).ringCatSheaf.property (twistingSheafAtUniverse.{u} n) := by
   let : GradedAlgebra
       (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) (ULift.{u} ℤ)) :=
     MvPolynomial.gradedAlgebra

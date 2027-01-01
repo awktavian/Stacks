@@ -122,7 +122,7 @@ noncomputable def torOneSelfIsoCotangent
   let lm : A →ₗ[A] B := Algebra.linearMap A B
   let sf : I →ₗ[A] A := I.subtype
   let S : ShortComplex (ModuleCat A) := ShortComplex.mk (ModuleCat.ofHom sf)
-    (ModuleCat.ofHom lm) (by ext x; exact x.2)
+    (ModuleCat.ofHom lm) (by ext x; exact x.property)
   have hexlin : Function.Exact sf lm := by
     apply LinearMap.exact_iff.mpr
     rw [Submodule.range_subtype]
@@ -140,7 +140,7 @@ noncomputable def torOneSelfIsoCotangent
     have hcomp : (TensorProduct.rid A B).toLinearMap.comp (LinearMap.lTensor B sf) = 0 := by
       ext b i
       change f i * b = 0
-      rw [i.2, zero_mul]
+      rw [i.property, zero_mul]
     exact LinearMap.ext fun z => (TensorProduct.rid A B).injective
       (by simpa [LinearMap.comp_apply] using LinearMap.congr_fun hcomp z)
   haveI : Mono δ := (hex.exact' 1 2 3).mono_g hprev

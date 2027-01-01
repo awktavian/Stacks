@@ -60,40 +60,40 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : Algebra
 
 /-- A section of `ℬ` read as a section of its underlying `𝒪_X`-module.  The two types are the
 same; the abbreviation only fixes which of the two structures instance search sees. -/
-noncomputable abbrev toModuleSection (ℬ : AlgebraSheaf.{u, u} B S hS X.1 X.2)
-    (V : (SmallEtale B S hS X.1)ᵒᵖ)
+noncomputable abbrev toModuleSection (ℬ : AlgebraSheaf.{u, u} B S hS X.obj X.property)
+    (V : (SmallEtale B S hS X.obj)ᵒᵖ)
     (x : ℬ.right.obj.obj V) : (underlyingModule ℬ).val.obj V := x
 
 /-- A section of the underlying `𝒪_X`-module of `ℬ` read as a section of `ℬ`. -/
-noncomputable abbrev ofModuleSection (ℬ : AlgebraSheaf.{u, u} B S hS X.1 X.2)
-    (V : (SmallEtale B S hS X.1)ᵒᵖ)
+noncomputable abbrev ofModuleSection (ℬ : AlgebraSheaf.{u, u} B S hS X.obj X.property)
+    (V : (SmallEtale B S hS X.obj)ᵒᵖ)
     (x : (underlyingModule ℬ).val.obj V) : ℬ.right.obj.obj V := x
 
 /-- The image of the sections of `𝒢` in the sections of `ℬ` over a chart, as a subset of the ring
 `ℬ(V)`. -/
-noncomputable abbrev imageSet (ℬ : AlgebraSheaf.{u, u} B S hS X.1 X.2)
-    {G : Modules.{u, u} B S hS X.1 X.2} (g : G ⟶ underlyingModule ℬ)
-    (V : (SmallEtale B S hS X.1)ᵒᵖ) : Set (ℬ.right.obj.obj V) :=
+noncomputable abbrev imageSet (ℬ : AlgebraSheaf.{u, u} B S hS X.obj X.property)
+    {G : Modules.{u, u} B S hS X.obj X.property} (g : G ⟶ underlyingModule ℬ)
+    (V : (SmallEtale B S hS X.obj)ᵒᵖ) : Set (ℬ.right.obj.obj V) :=
   Set.range fun e => ofModuleSection ℬ V (g.val.app V e)
 
 /-- The `𝒪_X(V)`-span, inside the underlying module of `ℬ`, of the restriction of a subset of
 `ℬ(U)` along `f : V ⟶ U`. -/
-noncomputable abbrev spanRestrict (ℬ : AlgebraSheaf.{u, u} B S hS X.1 X.2)
-    {U V : SmallEtale B S hS X.1}
+noncomputable abbrev spanRestrict (ℬ : AlgebraSheaf.{u, u} B S hS X.obj X.property)
+    {U V : SmallEtale B S hS X.obj}
     (f : V ⟶ U) (K : Set (ℬ.right.obj.obj (op U))) :
-    Submodule (chartRing B S hS X.1 X.2 V) ((underlyingModule ℬ).val.obj (op V)) :=
-  Submodule.span (chartRing B S hS X.1 X.2 V)
+    Submodule (chartRing B S hS X.obj X.property V) ((underlyingModule ℬ).val.obj (op V)) :=
+  Submodule.span (chartRing B S hS X.obj X.property V)
     ((fun x => toModuleSection ℬ (op V) (ℬ.right.obj.map f.op x)) '' K)
 
 /-- Multiplication by a fixed section `r` of `ℬ` maps the span of a set into a submodule `T` of the
 underlying module once it maps the set into `T`. -/
-private theorem mul_mem_of_mem_span (ℬ : AlgebraSheaf.{u, u} B S hS X.1 X.2)
-    {V : SmallEtale B S hS X.1}
-    (T : Submodule (chartRing B S hS X.1 X.2 V) ((underlyingModule ℬ).val.obj (op V)))
+private theorem mul_mem_of_mem_span (ℬ : AlgebraSheaf.{u, u} B S hS X.obj X.property)
+    {V : SmallEtale B S hS X.obj}
+    (T : Submodule (chartRing B S hS X.obj X.property V) ((underlyingModule ℬ).val.obj (op V)))
     (r : ℬ.right.obj.obj (op V)) (S' : Set ((underlyingModule ℬ).val.obj (op V)))
     (h : ∀ x ∈ S', toModuleSection ℬ (op V) (r * ofModuleSection ℬ (op V) x) ∈ T)
     {y : (underlyingModule ℬ).val.obj (op V)}
-    (hy : y ∈ Submodule.span (chartRing B S hS X.1 X.2 V) S') :
+    (hy : y ∈ Submodule.span (chartRing B S hS X.obj X.property V) S') :
     toModuleSection ℬ (op V) (r * ofModuleSection ℬ (op V) y) ∈ T := by
   induction hy using Submodule.span_induction with
   | mem x hx => exact h x hx
@@ -113,14 +113,14 @@ private theorem mul_mem_of_mem_span (ℬ : AlgebraSheaf.{u, u} B S hS X.1 X.2)
 is spanned over `𝒪_X(V)` by the restrictions of `ℬ(U)`, and the restriction map is a ring map, so
 a product of a restricted section with a restricted element of the ideal is a restricted element
 of the ideal. -/
-theorem mul_mem_spanRestrict (ℬ : AlgebraSheaf.{u, u} B S hS X.1 X.2)
-    {U V : SmallEtale B S hS X.1} (f : V ⟶ U)
+theorem mul_mem_spanRestrict (ℬ : AlgebraSheaf.{u, u} B S hS X.obj X.property)
+    {U V : SmallEtale B S hS X.obj} (f : V ⟶ U)
     (hsurj : Function.Surjective (sectionsBaseChange (underlyingModule ℬ) f))
     (K : Ideal (ℬ.right.obj.obj (op U))) (c : ℬ.right.obj.obj (op V))
     {y : ℬ.right.obj.obj (op V)} (hy : toModuleSection ℬ (op V) y ∈ spanRestrict ℬ f K) :
     toModuleSection ℬ (op V) (c * y) ∈ spanRestrict ℬ f K := by
   let T := spanRestrict ℬ f K
-  have hspan : Submodule.span (chartRing B S hS X.1 X.2 V)
+  have hspan : Submodule.span (chartRing B S hS X.obj X.property V)
       (Set.range fun x : (underlyingModule ℬ).val.obj (op U) =>
         chartRestrictLinear (underlyingModule ℬ) f x) = ⊤ :=
     (chartBaseChange_surjective_iff_span_eq_top (underlyingModule ℬ) f).1 hsurj
@@ -133,7 +133,7 @@ theorem mul_mem_spanRestrict (ℬ : AlgebraSheaf.{u, u} B S hS X.1 X.2)
     rintro _ ⟨k, hk, rfl⟩
     refine Submodule.subset_span ⟨b * k, K.mul_mem_left b hk, ?_⟩
     exact map_mul (ℬ.right.obj.map f.op).hom b k
-  have hall : ∀ c' ∈ Submodule.span (chartRing B S hS X.1 X.2 V)
+  have hall : ∀ c' ∈ Submodule.span (chartRing B S hS X.obj X.property V)
       (Set.range fun x : (underlyingModule ℬ).val.obj (op U) =>
         chartRestrictLinear (underlyingModule ℬ) f x),
       toModuleSection ℬ (op V) (ofModuleSection ℬ (op V) c' * y) ∈ T := by
@@ -148,9 +148,9 @@ theorem mul_mem_spanRestrict (ℬ : AlgebraSheaf.{u, u} B S hS X.1 X.2)
 /-- **The ideal generated by the image of a module over the smaller chart lies in the span of the
 restriction of the ideal generated over the larger chart**, when the base change comparisons of
 the module and of `ℬ` are surjective. -/
-theorem span_range_le_spanRestrict (ℬ : AlgebraSheaf.{u, u} B S hS X.1 X.2)
-    {G : Modules.{u, u} B S hS X.1 X.2} (g : G ⟶ underlyingModule ℬ)
-    {U V : SmallEtale B S hS X.1} (f : V ⟶ U)
+theorem span_range_le_spanRestrict (ℬ : AlgebraSheaf.{u, u} B S hS X.obj X.property)
+    {G : Modules.{u, u} B S hS X.obj X.property} (g : G ⟶ underlyingModule ℬ)
+    {U V : SmallEtale B S hS X.obj} (f : V ⟶ U)
     (hsurj : Function.Surjective (sectionsBaseChange (underlyingModule ℬ) f))
     (hGsurj : Function.Surjective (sectionsBaseChange G f))
     {y : ℬ.right.obj.obj (op V)} (hy : y ∈ Ideal.span (imageSet ℬ g (op V))) :
@@ -165,12 +165,9 @@ theorem span_range_le_spanRestrict (ℬ : AlgebraSheaf.{u, u} B S hS X.1 X.2)
   have hgen : imageSet ℬ g (op V) ⊆ (TI : Set (ℬ.right.obj.obj (op V))) := by
     rintro _ ⟨e, rfl⟩
     obtain ⟨t, rfl⟩ := hGsurj e
-    let _ := chartAlgebra (hF := X.2) f
-    show g.val.app (op V) (sectionsBaseChange G f t) ∈ T
-    induction t using TensorProduct.induction_on with
-    | zero =>
-      rw [map_zero, map_zero]
-      exact T.zero_mem
+    let _ := chartAlgebra (hF := X.property) f
+    change g.val.app (op V) (sectionsBaseChange G f t) ∈ T
+    induction t using TensorProduct.inductionOn with
     | add a b ha hb =>
       rw [map_add, map_add]
       exact T.add_mem ha hb
@@ -196,80 +193,84 @@ restriction of `L` (`AlgebraicGeometry.Space.AlgebraSheaf.span_range_le_span_res
 the range of the base change of `L ⟶ ℬ(zᵢ)`; and
 `Module.BaseChange.mem_range_of_forall_mem_range_of_liftBaseChange` descends the membership, its
 injectivity input being the cartesianness of `ℬ`. -/
-theorem mem_span_of_forall_restrict_mem_span_range (ℬ : AlgebraSheaf.{u, u} B S hS X.1 X.2)
-    (hℬ : ℬ.IsQuasicoherent) {G : Modules.{u, u} B S hS X.1 X.2} (hG : G.IsQuasicoherentOnSite)
-    (g : G ⟶ underlyingModule ℬ) {U : SmallEtale B S hS X.1}
-    (hU : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj U))
-    {n : ℕ} {z : Fin n → SmallEtale B S hS X.1} (φ : ∀ i, z i ⟶ U)
+theorem mem_span_of_forall_restrict_mem_span_range (ℬ : AlgebraSheaf.{u, u} B S hS X.obj X.property)
+    (hℬ : ℬ.IsQuasicoherent) {G : Modules.{u, u} B S hS X.obj X.property}
+    (hG : G.IsQuasicoherentOnSite)
+    (g : G ⟶ underlyingModule ℬ) {U : SmallEtale B S hS X.obj}
+    (hU : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj U))
+    {n : ℕ} {z : Fin n → SmallEtale B S hS X.obj} (φ : ∀ i, z i ⟶ U)
     (hz : ∀ i, IsAffine
-      ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj (z i)))
-    (hff : (RingHom.pi fun i => chartRestrict (hF := X.2) (φ i)).FaithfullyFlat)
+      ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj (z i)))
+    (hff : (RingHom.pi fun i => chartRestrict (hF := X.property) (φ i)).FaithfullyFlat)
     {s : ℬ.right.obj.obj (op U)}
     (hs : ∀ i, ℬ.right.obj.map (φ i).op s ∈ Ideal.span (imageSet ℬ g (op (z i)))) :
     s ∈ Ideal.span (imageSet ℬ g (op U)) := by
   classical
   let M := underlyingModule ℬ
   have hM : IsCartesianOnAffineCharts M :=
-    isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.1 X.2 M hℬ
+    isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.obj X.property M hℬ
   have hGc : IsCartesianOnAffineCharts G :=
-    isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.1 X.2 G hG
-  let A := chartRing B S hS X.1 X.2 U
+    isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.obj X.property G hG
+  let A := chartRing B S hS X.obj X.property U
   let K : Ideal (ℬ.right.obj.obj (op U)) := Ideal.span (imageSet ℬ g (op U))
   let L : Submodule A (M.val.obj (op U)) :=
     { carrier := {x | ofModuleSection ℬ (op U) x ∈ K}
       add_mem' := fun {a b} ha hb => K.add_mem ha hb
       zero_mem' := K.zero_mem
       smul_mem' := fun r x hx => K.mul_mem_left (ℬ.algebraMap (op U) r) hx }
-  let algI : ∀ i, Algebra A (chartRing B S hS X.1 X.2 (z i)) :=
-    fun i => chartAlgebra (hF := X.2) (φ i)
+  let algI : ∀ i, Algebra A (chartRing B S hS X.obj X.property (z i)) :=
+    fun i => chartAlgebra (hF := X.property) (φ i)
   let modI : ∀ i, Module A (M.val.obj (op (z i))) := fun i => chartSectionsModule M (φ i)
-  have towI : ∀ i, IsScalarTower A (chartRing B S hS X.1 X.2 (z i)) (M.val.obj (op (z i))) :=
+  have towI : ∀ i, IsScalarTower A (chartRing B S hS X.obj X.property (z i)) (M.val.obj
+      (op (z i))) :=
     fun i => chartSections_isScalarTower M (φ i)
-  have hFF : Module.FaithfullyFlat A (∀ i, chartRing B S hS X.1 X.2 (z i)) := hff
+  have hFF : Module.FaithfullyFlat A (∀ i, chartRing B S hS X.obj X.property (z i)) := hff
   let rN : ∀ i, M.val.obj (op U) →ₗ[A] M.val.obj (op (z i)) :=
     fun i => chartRestrictLinear M (φ i)
   let bT : L →ₗ[A] M.val.obj (op U) := L.subtype
-  let rP : ∀ i, L →ₗ[A] (chartRing B S hS X.1 X.2 (z i)) ⊗[A] L :=
-    fun i => TensorProduct.mk A (chartRing B S hS X.1 X.2 (z i)) L 1
-  let bW : ∀ i, (chartRing B S hS X.1 X.2 (z i)) ⊗[A] L →ₗ[chartRing B S hS X.1 X.2 (z i)]
+  let rP : ∀ i, L →ₗ[A] (chartRing B S hS X.obj X.property (z i)) ⊗[A] L :=
+    fun i => TensorProduct.mk A (chartRing B S hS X.obj X.property (z i)) L 1
+  let bW : ∀ i, (chartRing B S hS X.obj X.property (z i)) ⊗[A] L →ₗ[chartRing B S hS X.obj
+      X.property (z i)]
       M.val.obj (op (z i)) := fun i => ((rN i).comp bT).liftBaseChange _
   have hsq : ∀ (i) (q : L), rN i (bT q) = bW i (rP i q) := by
     intro i q
-    show rN i (bT q) = ((rN i).comp bT).liftBaseChange _ ((1 : chartRing B S hS X.1 X.2 (z i))
+    change rN i (bT q) = ((rN i).comp
+        bT).liftBaseChange _ ((1 : chartRing B S hS X.obj X.property (z i))
       ⊗ₜ[A] q)
     rw [LinearMap.liftBaseChange_tmul, one_smul]
     rfl
-  have hP : ∀ i, Function.Surjective ((rP i).liftBaseChange (chartRing B S hS X.1 X.2 (z i))) := by
+  have hP : ∀ i, Function.Surjective ((rP i).liftBaseChange
+      (chartRing B S hS X.obj X.property (z i))) := by
     intro i w
     refine ⟨w, ?_⟩
-    induction w using TensorProduct.induction_on with
-    | zero => exact map_zero _
+    induction w using TensorProduct.inductionOn with
     | add a b ha hb => rw [map_add, ha, hb]
     | tmul o q =>
       rw [LinearMap.liftBaseChange_tmul]
-      show o • ((1 : chartRing B S hS X.1 X.2 (z i)) ⊗ₜ[A] q) = o ⊗ₜ[A] q
+      change o • ((1 : chartRing B S hS X.obj X.property (z i)) ⊗ₜ[A] q) = o ⊗ₜ[A] q
       rw [TensorProduct.smul_tmul', smul_eq_mul, mul_one]
   have hn : ∀ i, rN i s ∈ LinearMap.range (bW i) := by
     intro i
-    show rN i s ∈ LinearMap.range (((rN i).comp bT).liftBaseChange _)
+    change rN i s ∈ LinearMap.range (((rN i).comp bT).liftBaseChange _)
     rw [LinearMap.range_liftBaseChange]
     refine Submodule.span_mono ?_ (span_range_le_spanRestrict ℬ g (φ i)
       (hM U (z i) hU (hz i) (φ i)).2 (hGc U (z i) hU (hz i) (φ i)).2 (hs i))
     rintro _ ⟨k, hk, rfl⟩
     exact ⟨⟨toModuleSection ℬ (op U) k, hk⟩, rfl⟩
   obtain ⟨q, hq⟩ := Module.BaseChange.mem_range_of_forall_mem_range_of_liftBaseChange
-    A (fun i => chartRing B S hS X.1 X.2 (z i)) bT bW rP rN hsq hP
+    A (fun i => chartRing B S hS X.obj X.property (z i)) bT bW rP rN hsq hP
     (fun i => (hM U (z i) hU (hz i) (φ i)).1) hn
   rw [← hq]
-  exact q.2
+  exact q.property
 
 /-! ### The generated sheaf of ideals -/
 
 /-- **The presheaf of ideals of `ℬ` generated by the image of `g : 𝒢 ⟶ ℬ`**: over each chart, the
 ideal generated by the image of the sections of `𝒢`.  Membership in it is not local, and its
 local closure is `AlgebraicGeometry.Space.AlgebraSheaf.generatedIdeal`. -/
-noncomputable def generatedPresheafIdeal (ℬ : AlgebraSheaf.{u, u} B S hS X.1 X.2)
-    {G : Modules.{u, u} B S hS X.1 X.2} (g : G ⟶ underlyingModule ℬ) :
+noncomputable def generatedPresheafIdeal (ℬ : AlgebraSheaf.{u, u} B S hS X.obj X.property)
+    {G : Modules.{u, u} B S hS X.obj X.property} (g : G ⟶ underlyingModule ℬ) :
     (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf ℬ.right)).val.Submodule where
   obj V := Ideal.span (imageSet ℬ g V)
   map {V W} h := by
@@ -281,45 +282,46 @@ noncomputable def generatedPresheafIdeal (ℬ : AlgebraSheaf.{u, u} B S hS X.1 X
 
 /-- **The sheaf of ideals of `ℬ` generated by the image of `g : 𝒢 ⟶ ℬ`**: the sections lying
 étale-locally in the ideal generated by the image of `𝒢`. -/
-noncomputable def generatedIdeal (ℬ : AlgebraSheaf.{u, u} B S hS X.1 X.2)
-    {G : Modules.{u, u} B S hS X.1 X.2} (g : G ⟶ underlyingModule ℬ) : ℬ.IdealSheaf :=
+noncomputable def generatedIdeal (ℬ : AlgebraSheaf.{u, u} B S hS X.obj X.property)
+    {G : Modules.{u, u} B S hS X.obj X.property} (g : G ⟶ underlyingModule ℬ) : ℬ.IdealSheaf :=
   Stacks.SheafOfModules.localClosure _ (generatedPresheafIdeal ℬ g)
 
 /-- The ideal generated by the image of `𝒢` over a chart lies in the generated sheaf of ideals. -/
-theorem span_range_le_generatedIdeal (ℬ : AlgebraSheaf.{u, u} B S hS X.1 X.2)
-    {G : Modules.{u, u} B S hS X.1 X.2} (g : G ⟶ underlyingModule ℬ)
-    (V : (SmallEtale B S hS X.1)ᵒᵖ) :
+theorem span_range_le_generatedIdeal (ℬ : AlgebraSheaf.{u, u} B S hS X.obj X.property)
+    {G : Modules.{u, u} B S hS X.obj X.property} (g : G ⟶ underlyingModule ℬ)
+    (V : (SmallEtale B S hS X.obj)ᵒᵖ) :
     Ideal.span (imageSet ℬ g V) ≤ (generatedIdeal ℬ g).obj V := fun _ hs =>
-  (generatedPresheafIdeal ℬ g).toSubfunctor.le_sheafify (SmallEtale.topology B S hS X.1) V hs
+  (generatedPresheafIdeal ℬ g).toSubfunctor.le_sheafify (SmallEtale.topology B S hS X.obj) V hs
 
 /-- The image of `𝒢` lies in the generated sheaf of ideals. -/
-theorem app_mem_generatedIdeal (ℬ : AlgebraSheaf.{u, u} B S hS X.1 X.2)
-    {G : Modules.{u, u} B S hS X.1 X.2} (g : G ⟶ underlyingModule ℬ)
-    (V : (SmallEtale B S hS X.1)ᵒᵖ) (e : G.val.obj V) :
+theorem app_mem_generatedIdeal (ℬ : AlgebraSheaf.{u, u} B S hS X.obj X.property)
+    {G : Modules.{u, u} B S hS X.obj X.property} (g : G ⟶ underlyingModule ℬ)
+    (V : (SmallEtale B S hS X.obj)ᵒᵖ) (e : G.val.obj V) :
     g.val.app V e ∈ (generatedIdeal ℬ g).obj V :=
   span_range_le_generatedIdeal ℬ g V (Ideal.subset_span ⟨e, rfl⟩)
 
 /-- **Over an affine chart the generated sheaf of ideals has as sections the ideal generated by
 the image of `𝒢`**, for `ℬ` and `𝒢` quasi-coherent. -/
-theorem generatedIdeal_obj_of_isAffine (ℬ : AlgebraSheaf.{u, u} B S hS X.1 X.2)
-    (hℬ : ℬ.IsQuasicoherent) {G : Modules.{u, u} B S hS X.1 X.2} (hG : G.IsQuasicoherentOnSite)
-    (g : G ⟶ underlyingModule ℬ) (U : SmallEtale B S hS X.1)
-    (hU : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj U)) :
+theorem generatedIdeal_obj_of_isAffine (ℬ : AlgebraSheaf.{u, u} B S hS X.obj X.property)
+    (hℬ : ℬ.IsQuasicoherent) {G : Modules.{u, u} B S hS X.obj X.property}
+    (hG : G.IsQuasicoherentOnSite)
+    (g : G ⟶ underlyingModule ℬ) (U : SmallEtale B S hS X.obj)
+    (hU : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj U)) :
     (generatedIdeal ℬ g).obj (op U) = Ideal.span (imageSet ℬ g (op U)) := by
   refine le_antisymm (fun s hs => ?_) (span_range_le_generatedIdeal ℬ g (op U))
   obtain ⟨n, z, φ, hzaff, hzT, hff⟩ :=
-    exists_finite_affine_faithfullyFlat_pi_le B S hS X.1 X.2 hU hs
+    exists_finite_affine_faithfullyFlat_pi_le B S hS X.obj X.property hU hs
   exact mem_span_of_forall_restrict_mem_span_range ℬ hℬ hG g hU φ hzaff hff hzT
 
 /-- **The generated sheaf of ideals is contained in every sheaf of ideals containing the image of
 `𝒢`.** -/
-theorem generatedIdeal_le (ℬ : AlgebraSheaf.{u, u} B S hS X.1 X.2)
-    {G : Modules.{u, u} B S hS X.1 X.2} (g : G ⟶ underlyingModule ℬ) {I : ℬ.IdealSheaf}
-    (h : ∀ (V : (SmallEtale B S hS X.1)ᵒᵖ) (e : G.val.obj V), g.val.app V e ∈ I.obj V) :
+theorem generatedIdeal_le (ℬ : AlgebraSheaf.{u, u} B S hS X.obj X.property)
+    {G : Modules.{u, u} B S hS X.obj X.property} (g : G ⟶ underlyingModule ℬ) {I : ℬ.IdealSheaf}
+    (h : ∀ (V : (SmallEtale B S hS X.obj)ᵒᵖ) (e : G.val.obj V), g.val.app V e ∈ I.obj V) :
     generatedIdeal ℬ g ≤ I := by
   rw [SheafOfModules.Submodule.le_iff]
   intro V s hs
-  refine I.isSheaf s ((SmallEtale.topology B S hS X.1).superset_covering ?_ hs)
+  refine I.isSheaf s ((SmallEtale.topology B S hS X.obj).superset_covering ?_ hs)
   intro W a ha
   have ha' : ℬ.right.obj.map a.op s ∈ Ideal.span (imageSet ℬ g (op W)) := ha
   have hle : Ideal.span (imageSet ℬ g (op W)) ≤ I.obj (op W) := by
@@ -329,10 +331,10 @@ theorem generatedIdeal_le (ℬ : AlgebraSheaf.{u, u} B S hS X.1 X.2)
   exact hle ha'
 
 /-- **The generated sheaf of ideals is monotone in the image of `𝒢`.** -/
-theorem generatedIdeal_mono (ℬ : AlgebraSheaf.{u, u} B S hS X.1 X.2)
-    {G G' : Modules.{u, u} B S hS X.1 X.2} (g : G ⟶ underlyingModule ℬ)
+theorem generatedIdeal_mono (ℬ : AlgebraSheaf.{u, u} B S hS X.obj X.property)
+    {G G' : Modules.{u, u} B S hS X.obj X.property} (g : G ⟶ underlyingModule ℬ)
     (g' : G' ⟶ underlyingModule ℬ)
-    (h : ∀ (V : (SmallEtale B S hS X.1)ᵒᵖ) (e : G.val.obj V), ∃ e' : G'.val.obj V,
+    (h : ∀ (V : (SmallEtale B S hS X.obj)ᵒᵖ) (e : G.val.obj V), ∃ e' : G'.val.obj V,
       g'.val.app V e' = g.val.app V e) :
     generatedIdeal ℬ g ≤ generatedIdeal ℬ g' := by
   refine generatedIdeal_le ℬ g fun V e => ?_
@@ -347,27 +349,27 @@ quasi-coherent.  Injectivity of the comparison is flatness together with the car
 (`AlgebraicGeometry.Space.AlgebraSheaf.span_range_le_spanRestrict`), and that span is the image of
 the comparison. -/
 theorem isCartesianOnAffineCharts_idealModule_generatedIdeal
-    (ℬ : AlgebraSheaf.{u, u} B S hS X.1 X.2) (hℬ : ℬ.IsQuasicoherent)
-    {G : Modules.{u, u} B S hS X.1 X.2} (hG : G.IsQuasicoherentOnSite)
+    (ℬ : AlgebraSheaf.{u, u} B S hS X.obj X.property) (hℬ : ℬ.IsQuasicoherent)
+    {G : Modules.{u, u} B S hS X.obj X.property} (hG : G.IsQuasicoherentOnSite)
     (g : G ⟶ underlyingModule ℬ) :
     IsCartesianOnAffineCharts (idealModule ℬ (generatedIdeal ℬ g)) := by
   intro U V hU hV f
   have hM : IsCartesianOnAffineCharts (underlyingModule ℬ) :=
-    isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.1 X.2 _ hℬ
+    isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.obj X.property _ hℬ
   have hGc : IsCartesianOnAffineCharts G :=
-    isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.1 X.2 G hG
+    isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.obj X.property G hG
   let I := generatedIdeal ℬ g
   refine ⟨injective_sectionsBaseChange_of_injective_app (idealModuleι ℬ I) f
     (flat_chartRestrict_of_isAffine f hU hV) (fun _ _ hab => Subtype.val_injective hab)
     (hM U V hU hV f), ?_⟩
-  let _ := chartAlgebra (hF := X.2) f
+  let _ := chartAlgebra (hF := X.property) f
   intro y
   -- the image of the comparison, read inside the underlying module of `ℬ`
   let ιV := ((idealModuleι ℬ I).val.app (op V)).hom
   have hy : toModuleSection ℬ (op V) (ofModuleSection ℬ (op V) (ιV y)) ∈
       spanRestrict ℬ f (Ideal.span (imageSet ℬ g (op U))) := by
     refine span_range_le_spanRestrict ℬ g f (hM U V hU hV f).2 (hGc U V hU hV f).2 ?_
-    have hmem : ιV y ∈ I.obj (op V) := y.2
+    have hmem : ιV y ∈ I.obj (op V) := y.property
     rwa [generatedIdeal_obj_of_isAffine ℬ hℬ hG g V hV] at hmem
   have hle : spanRestrict ℬ f (Ideal.span (imageSet ℬ g (op U))) ≤
       Submodule.map ιV (LinearMap.range (sectionsBaseChange (idealModule ℬ I) f)) := by
@@ -382,8 +384,10 @@ theorem isCartesianOnAffineCharts_idealModule_generatedIdeal
 
 /-- **The generated sheaf of ideals is a quasi-coherent `𝒪_X`-module**, for `ℬ` and `𝒢`
 quasi-coherent. -/
-theorem isQuasicoherentOnSite_idealModule_generatedIdeal (ℬ : AlgebraSheaf.{u, u} B S hS X.1 X.2)
-    (hℬ : ℬ.IsQuasicoherent) {G : Modules.{u, u} B S hS X.1 X.2} (hG : G.IsQuasicoherentOnSite)
+theorem isQuasicoherentOnSite_idealModule_generatedIdeal (ℬ : AlgebraSheaf.{u, u} B S hS X.obj
+    X.property)
+    (hℬ : ℬ.IsQuasicoherent) {G : Modules.{u, u} B S hS X.obj X.property}
+    (hG : G.IsQuasicoherentOnSite)
     (g : G ⟶ underlyingModule ℬ) :
     (idealModule ℬ (generatedIdeal ℬ g)).IsQuasicoherentOnSite :=
   isQuasicoherentOnSite_of_isCartesianOnAffineCharts _
@@ -392,16 +396,17 @@ theorem isQuasicoherentOnSite_idealModule_generatedIdeal (ℬ : AlgebraSheaf.{u,
 /-- **Over an affine chart the ideal of sections of the generated sheaf of ideals is finitely
 generated** when `𝒢` is a quasi-coherent module of finite type: it is generated by the images of
 finitely many generators of the sections of `𝒢`. -/
-theorem fg_sectionIdeal_generatedIdeal (ℬ : AlgebraSheaf.{u, u} B S hS X.1 X.2)
-    (hℬ : ℬ.IsQuasicoherent) {G : Modules.{u, u} B S hS X.1 X.2} (hG : G.IsQuasicoherentOnSite)
+theorem fg_sectionIdeal_generatedIdeal (ℬ : AlgebraSheaf.{u, u} B S hS X.obj X.property)
+    (hℬ : ℬ.IsQuasicoherent) {G : Modules.{u, u} B S hS X.obj X.property}
+    (hG : G.IsQuasicoherentOnSite)
     (hft : SheafOfModules.IsFiniteTypeOnSite G) (g : G ⟶ underlyingModule ℬ)
-    (W : SmallEtale B S hS X.1)
-    (hW : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj W)) :
+    (W : SmallEtale B S hS X.obj)
+    (hW : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj W)) :
     (Stacks.Sites.sectionIdeal (generatedIdeal ℬ g) (op W)).FG := by
   classical
   obtain ⟨t, ht⟩ := (module_finite_sections_of_isFiniteTypeOnSite G hG hft W hW).fg_top
   refine ⟨t.image fun e => ofModuleSection ℬ (op W) (g.val.app (op W) e), ?_⟩
-  show _ = (generatedIdeal ℬ g).obj (op W)
+  change _ = (generatedIdeal ℬ g).obj (op W)
   rw [generatedIdeal_obj_of_isAffine ℬ hℬ hG g W hW, Finset.coe_image]
   refine le_antisymm (Ideal.span_mono ?_) (Ideal.span_le.mpr ?_)
   · rintro _ ⟨e, -, rfl⟩

@@ -40,6 +40,15 @@ morphisms of ringed topoi of `X(φ) : X_n ⟶ X_m` (Stacks 0DE7) under those equ
 * [Stacks Project, Tag 09WF](https://stacks.math.columbia.edu/tag/09WF)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance]
+  AlgebraicGeometry.Space.hasLeftDerivedFunctor_pullbackOnHomotopy_spacesEtaleRingedToposHom
+attribute [local instance]
+  CategoryTheory.SimplicialSiteSituation.hasLeftDerivedFunctor_transitionPullbackOnHomotopy
+
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite CategoryTheory.Limits AlgebraicGeometry.RingedToposHom
@@ -170,7 +179,7 @@ def strictComponentTransitionTwoIso {m n : SimplexCategory} (φ : m ⟶ n) :
         (globalFunctionsPresheaf B S hS ⋙ forget CommRingCat.{u + 1}).map
           (StrictObj.transitionRealizeInv φ V.unop).op =
         (globalFunctionsPresheaf B S hS ⋙ forget CommRingCat.{u + 1}).map
-          (pullback.fst (pullback.snd V.unop.obj.1.hom (X.map V.unop.simplex.op))
+          (pullback.fst (pullback.snd V.unop.obj.obj.hom (X.map V.unop.simplex.op))
             (X.map φ.op)).op := by
       have h : StrictObj.transitionRealizeInv φ V.unop ≫ StrictObj.transitionProj φ V.unop =
           pullback.fst _ _ := (Category.assoc _ _ _).symm.trans
@@ -196,11 +205,14 @@ def strictComponentPullbackModulesTransitionIso {m n : SimplexCategory} (φ : m 
 
 /-- The derived pullback along the realization of a strict component exists, as for every
 morphism of ringed topoi (Stacks 06YY). -/
-instance hasLeftDerivedFunctor_pullbackOnHomotopy_strictComponentRingedToposHom
+theorem hasLeftDerivedFunctor_pullbackOnHomotopy_strictComponentRingedToposHom
     (n : SimplexCategory) :
     (pullbackOnHomotopy (strictComponentRingedToposHom X n)).HasLeftDerivedFunctor
       (quasiIsoTarget (Y := (strictSituation X).componentRingedTopos (strictStructureSheaf X) n)) :=
-  hasLeftDerivedFunctor_pullbackOnHomotopy (strictComponentRingedToposHom X n)
+  Stacks.Cohomology.DerivedPullbackOfToposHom.hasLeftDerivedFunctor_pullbackOnHomotopy
+    (strictComponentRingedToposHom X n)
+
+attribute [local instance] hasLeftDerivedFunctor_pullbackOnHomotopy_strictComponentRingedToposHom
 
 /-- **The square of `strictComponentTransitionTwoIso` on derived pullbacks**:
 `Lf_φ^* ⋙ L realize_n^* ≅ L realize_m^* ⋙ L X(φ)^*`, through the compositions of derived
@@ -216,13 +228,13 @@ def strictComponentDerivedTransitionIso {m n : SimplexCategory} (φ : m ⟶ n) :
         derivedPullback (X := spacesEtaleRingedTopos B S hS (X.obj (op n)))
           (Y := spacesEtaleRingedTopos B S hS (X.obj (op m)))
           (spacesEtaleRingedToposHom (X.map φ.op)) :=
-  haveI := hasLeftDerivedFunctor_pullbackOnHomotopy
+  haveI := Stacks.Cohomology.DerivedPullbackOfToposHom.hasLeftDerivedFunctor_pullbackOnHomotopy
     (RingedToposHom.comp (X := spacesEtaleRingedTopos B S hS (X.obj (op n)))
         (Y := (strictSituation X).componentRingedTopos (strictStructureSheaf X) n)
         (Z := (strictSituation X).componentRingedTopos (strictStructureSheaf X) m)
         ((strictSituation X).transitionRingedToposHom (strictStructureSheaf X) φ)
         (strictComponentRingedToposHom X n))
-  haveI := hasLeftDerivedFunctor_pullbackOnHomotopy
+  haveI := Stacks.Cohomology.DerivedPullbackOfToposHom.hasLeftDerivedFunctor_pullbackOnHomotopy
     (RingedToposHom.comp (X := spacesEtaleRingedTopos B S hS (X.obj (op n)))
         (Y := spacesEtaleRingedTopos B S hS (X.obj (op m)))
         (Z := (strictSituation X).componentRingedTopos (strictStructureSheaf X) m)

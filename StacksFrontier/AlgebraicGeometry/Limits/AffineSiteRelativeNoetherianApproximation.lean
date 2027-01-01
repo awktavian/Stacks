@@ -143,7 +143,7 @@ theorem contains_spec_relativeAdjoinFinset
       (i : Set Γ((BigFppfOver.toScheme B S hS).obj T, ⊤))))) := by
   let := relativeAffineSiteAlgebra B S hS m
   set X := (BigFppfOver.toScheme B S hS).obj T
-  have hX : X.size < B.cutoff := T.left.2
+  have hX : X.size < B.cutoff := T.left.property
   have hR : Cardinal.mk Γ(X, ⊤) < B.cutoff := by
     have h := Scheme.size_congr X.isoSpec
     rw [Scheme.size_Spec] at h
@@ -177,7 +177,7 @@ theorem relativeAffineSiteStageSchemes_map_toTarget
       relativeAffineSiteStageToTargetScheme B S hS m i := by
   let := relativeAffineSiteAlgebra B S hS m
   apply ObjectProperty.hom_ext
-  show (specAdjoinFinsetDiagramOver _ _).map f ≫ (specAdjoinFinsetDiagramOverToBase _ _ j ≫ _) =
+  change (specAdjoinFinsetDiagramOver _ _).map f ≫ (specAdjoinFinsetDiagramOverToBase _ _ j ≫ _) =
     specAdjoinFinsetDiagramOverToBase _ _ i ≫ _
   rw [← Category.assoc, specAdjoinFinsetDiagramOver_map_toBase]
 

@@ -120,18 +120,18 @@ conjugated by the comparisons of the bases of the two chosen pullbacks with `g'.
 `g.left`. -/
 lemma map_pullbackFiberMap_eq {U : 𝒞} (x : p.Fiber U) {g g' : Over U} (k : g' ⟶ g) :
     p.map (pullbackFiberMap p x k) =
-      eqToHom (pullbackFiber p x g'.hom).2 ≫ k.left ≫
-        eqToHom (pullbackFiber p x g.hom).2.symm := by
-  have h : p.map (pullbackFiberMap p x k) ≫ eqToHom (pullbackFiber p x g.hom).2 =
-      eqToHom (pullbackFiber p x g'.hom).2 ≫ k.left :=
+      eqToHom (pullbackFiber p x g'.hom).property ≫ k.left ≫
+        eqToHom (pullbackFiber p x g.hom).property.symm := by
+  have h : p.map (pullbackFiberMap p x k) ≫ eqToHom (pullbackFiber p x g.hom).property =
+      eqToHom (pullbackFiber p x g'.hom).property ≫ k.left :=
     testBase_pullbackFiberMap (r := p) x k
   rw [← assoc, ← h, assoc, eqToHom_trans, eqToHom_refl, comp_id]
 
 /-- If `k.left` lies in the transport to `g.left` of a sieve on the base of the chosen pullback of
 `x` along `g.hom`, then the chosen restriction map along `k` lies over a member of that sieve. -/
 lemma mem_sieve_map_pullbackFiberMap {U : 𝒞} (x : p.Fiber U) {g g' : Over U} (k : g' ⟶ g)
-    {S : Sieve (p.obj (pullbackFiber p x g.hom).1)}
-    (hk : S.arrows (k.left ≫ eqToHom (pullbackFiber p x g.hom).2.symm)) :
+    {S : Sieve (p.obj (pullbackFiber p x g.hom).val)}
+    (hk : S.arrows (k.left ≫ eqToHom (pullbackFiber p x g.hom).property.symm)) :
     S.arrows (p.map (pullbackFiberMap p x k)) := by
   rw [map_pullbackFiberMap_eq]
   exact S.downward_closed hk _
@@ -139,13 +139,13 @@ lemma mem_sieve_map_pullbackFiberMap {U : 𝒞} (x : p.Fiber U) {g g' : Over U} 
 /-- A sieve on `g` is covering as soon as it contains every arrow `k` whose chosen restriction map
 of `x` lies over a member of a covering sieve of the base of the chosen pullback of `x`. -/
 private lemma mem_over_of_forall_pullbackFiberMap {U : 𝒞} (x : p.Fiber U) (g : Over U)
-    {S : Sieve (p.obj (pullbackFiber p x g.hom).1)}
-    (hS : S ∈ J (p.obj (pullbackFiber p x g.hom).1)) {R : Sieve g}
+    {S : Sieve (p.obj (pullbackFiber p x g.hom).val)}
+    (hS : S ∈ J (p.obj (pullbackFiber p x g.hom).val)) {R : Sieve g}
     (h : ∀ ⦃g' : Over U⦄ (k : g' ⟶ g), S.arrows (p.map (pullbackFiberMap p x k)) → R.arrows k) :
     R ∈ (J.over U) g :=
   (J.over U).superset_covering (fun _ k hk ↦ h k (mem_sieve_map_pullbackFiberMap x k
       ((Sieve.overEquiv_symm_iff _ k).1 hk)))
-    (J.overEquiv_symm_mem_over g (S.pullback (eqToHom (pullbackFiber p x g.hom).2.symm))
+    (J.overEquiv_symm_mem_over g (S.pullback (eqToHom (pullbackFiber p x g.hom).property.symm))
       (J.pullback_stable _ hS))
 
 /-- **Local injectivity of the map of morphism presheaves of Stacks 042V**, from the statement
@@ -191,7 +191,7 @@ theorem isLocallySurjective_morPresheafMap (hF : IsFibredOneMorphism p r F)
   set τ : (fiberFunctorOfCompEq hF.comp_eq g.left).obj (pullbackFiber p x g.hom) ⟶
       (fiberFunctorOfCompEq hF.comp_eq g.left).obj (pullbackFiber p y g.hom) :=
     (hF.mapPullbackFiberIso x g.hom).inv ≫ t ≫ (hF.mapPullbackFiberIso y g.hom).hom with hτ
-  set t' : F.obj (pullbackFiber p x g.hom).1 ⟶ F.obj (pullbackFiber p y g.hom).1 :=
+  set t' : F.obj (pullbackFiber p x g.hom).val ⟶ F.obj (pullbackFiber p y g.hom).val :=
     Fiber.fiberInclusion.map τ with ht'
   obtain ⟨S, hS, hspec⟩ := hsurj t'
   refine mem_over_of_forall_pullbackFiberMap x g hS fun g' k hk ↦ ?_
@@ -199,16 +199,16 @@ theorem isLocallySurjective_morPresheafMap (hF : IsFibredOneMorphism p r F)
   -- `f` lies over `k.left`, so `f` followed by the chosen cartesian lift lies over `g'.hom`.
   have h1 : r.IsHomLift k.left (F.map (pullbackFiberMap p x k)) :=
     hF.map_isHomLift k.left (pullbackFiberMap p x k)
-  have h2 : r.IsHomLift (𝟙 g.left) t' := τ.2
+  have h2 : r.IsHomLift (𝟙 g.left) t' := τ.property
   have hlift0 : r.IsHomLift k.left (F.map f) := by
     rw [← hf]
     exact isHomLift_comp_of_comp_eq (comp_id _) _ _
   have hliftf : p.IsHomLift k.left f :=
     isHomLift_of_isHomLift_map_of_comp_eq hF.comp_eq k.left f hlift0
-  have hn : p.IsHomLift g'.hom (f ≫ IsPreFibered.pullbackMap y.2 g.hom) :=
+  have hn : p.IsHomLift g'.hom (f ≫ IsPreFibered.pullbackMap y.property g.hom) :=
     isHomLift_comp_of_comp_eq (Over.w k) _ _
   obtain ⟨m, hm⟩ := exists_morSectionHom_eq (r := p) (x := x) (y := y) (g := g')
-    (f ≫ IsPreFibered.pullbackMap y.2 g.hom)
+    (f ≫ IsPreFibered.pullbackMap y.property g.hom)
   refine ⟨m, ?_⟩
   change (hF.morPresheafMap x y).app (op g') m =
     morRestrict r ((fiberFunctorOfCompEq hF.comp_eq U).obj x)
@@ -218,7 +218,7 @@ theorem isLocallySurjective_morPresheafMap (hF : IsFibredOneMorphism p r F)
   -- The two sides, read in `𝒴`.
   have hleft : morSectionHom ((hF.morPresheafMap x y).app (op g') m) =
       Fiber.fiberInclusion.map (hF.mapPullbackFiberIso x g'.hom).hom ≫
-        F.map f ≫ F.map (IsPreFibered.pullbackMap y.2 g.hom) := by
+        F.map f ≫ F.map (IsPreFibered.pullbackMap y.property g.hom) := by
     simp only [morSectionHom, IsFibredOneMorphism.morPresheafMap_app, unop_op, Functor.map_comp,
       assoc, IsFibredOneMorphism.mapPullbackFiberIso_inv_fac,
       fiberInclusion_map_fiberFunctorOfCompEq_map]
@@ -233,7 +233,8 @@ theorem isLocallySurjective_morPresheafMap (hF : IsFibredOneMorphism p r F)
   have hright : pullbackFiberMap r ((fiberFunctorOfCompEq hF.comp_eq U).obj x) k ≫
       morSectionHom t =
       Fiber.fiberInclusion.map (hF.mapPullbackFiberIso x g'.hom).hom ≫
-        F.map (pullbackFiberMap p x k) ≫ t' ≫ F.map (IsPreFibered.pullbackMap y.2 g.hom) := by
+        F.map (pullbackFiberMap p x k) ≫ t' ≫ F.map (IsPreFibered.pullbackMap y.property
+            g.hom) := by
     simp only [morSectionHom, hincl, assoc,
       IsFibredOneMorphism.mapPullbackFiberIso_inv_fac]
     rw [← assoc (pullbackFiberMap r ((fiberFunctorOfCompEq hF.comp_eq U).obj x) k),
@@ -295,11 +296,12 @@ variable {𝒮 : Type u₁} [Category.{vb} 𝒮] {𝒳 : Type u₂} [Category.{v
 /-- Every morphism `ρ : w ⟶ x` factors through the chosen cartesian lift of `p.map ρ` at `x`, by a
 morphism lying over the identity of `p.obj w`. -/
 private lemma exists_factor_pullbackMap {x w : 𝒳} (ρ : w ⟶ x) :
-    ∃ ρ' : w ⟶ (pullbackFiber p (fiberSelf p x) (p.map ρ)).1,
+    ∃ ρ' : w ⟶ (pullbackFiber p (fiberSelf p x) (p.map ρ)).val,
       p.IsHomLift (𝟙 (p.obj w)) ρ' ∧
-        ρ' ≫ IsPreFibered.pullbackMap (fiberSelf p x).2 (p.map ρ) = ρ :=
+        ρ' ≫ IsPreFibered.pullbackMap (fiberSelf p x).property (p.map ρ) = ρ :=
   ⟨IsStronglyCartesian.map p (p.map ρ)
-      (IsPreFibered.pullbackMap (fiberSelf p x).2 (p.map ρ)) (id_comp _).symm ρ, inferInstance,
+      (IsPreFibered.pullbackMap (fiberSelf p x).property (p.map ρ)) (id_comp _).symm ρ,
+          inferInstance,
     IsStronglyCartesian.fac p (p.map ρ) _ (id_comp _).symm ρ⟩
 
 /-- **The 1-morphism into the third stage identifies only locally equal morphisms.** Two morphisms
@@ -312,13 +314,13 @@ theorem locallyEqual_of_toDescentPair_map_eq {x y : 𝒳} (u v : x ⟶ y)
     (DescentMor.mk_eq_iff (DescentPairData.ofHom (p := p) (J := J) u)
       (DescentPairData.ofHom v)).mp h
   refine ⟨hbase, T, hT, fun w φ hφ ↦ ?_⟩
-  have key : IsPreFibered.pullbackMap (fiberSelf p x).2 (p.map φ) ≫ u =
-      IsPreFibered.pullbackMap (fiberSelf p x).2 (p.map φ) ≫ v := by
+  have key : IsPreFibered.pullbackMap (fiberSelf p x).property (p.map φ) ≫ u =
+      IsPreFibered.pullbackMap (fiberSelf p x).property (p.map φ) ≫ v := by
     have hb' : p.map u = p.map v := hbase
     have e := hagree (p.map φ) hφ (g := p.map φ ≫ p.map u) trivial rfl
       (by simp only [DescentPairData.ofHom_base]; rw [hb'])
     have e2 := congrArg (fun t ↦ Fiber.fiberInclusion.map t ≫
-      IsPreFibered.pullbackMap (fiberSelf p y).2 (p.map φ ≫ p.map u)) e
+      IsPreFibered.pullbackMap (fiberSelf p y).property (p.map φ ≫ p.map u)) e
     simpa only [DescentPairData.ofHom_map, pullbackFiberOfHom_fac] using e2
   obtain ⟨φ', -, hφ⟩ := exists_factor_pullbackMap (p := p) φ
   rw [← hφ, assoc, assoc, key]
@@ -329,21 +331,21 @@ theorem locallyEqual_of_toDescentPair_map_eq {x y : 𝒳} (u v : x ⟶ y)
 along `a`, lying over `e`. -/
 noncomputable def pullbackFiberRestrictHom (p : 𝒳 ⥤ 𝒮) [p.IsFibered] (x : 𝒳) {V V' : 𝒮}
     (a : V ⟶ p.obj x) (e : V' ⟶ V) :
-    (pullbackFiber p (fiberSelf p x) (e ≫ a)).1 ⟶ (pullbackFiber p (fiberSelf p x) a).1 :=
+    (pullbackFiber p (fiberSelf p x) (e ≫ a)).val ⟶ (pullbackFiber p (fiberSelf p x) a).val :=
   Fiber.fiberInclusion.map (pullbackFiberIdIso (pullbackFiber p (fiberSelf p x) (e ≫ a))).inv ≫
     Fiber.fiberInclusion.map
       (pullbackFiberComparison (fiberSelf p x) (𝟙 V') e (id_comp (e ≫ a))).hom ≫
-    IsPreFibered.pullbackMap (pullbackFiber p (fiberSelf p x) a).2 e
+    IsPreFibered.pullbackMap (pullbackFiber p (fiberSelf p x) a).property e
 
 /-- The morphism `CategoryTheory.Functor.pullbackFiberRestrictHom p x a e` lies over `e`. -/
 instance isHomLift_pullbackFiberRestrictHom (x : 𝒳) {V V' : 𝒮} (a : V ⟶ p.obj x) (e : V' ⟶ V) :
     p.IsHomLift e (pullbackFiberRestrictHom p x a e) := by
   have h₁ : p.IsHomLift (𝟙 V') (Fiber.fiberInclusion.map
       (pullbackFiberIdIso (pullbackFiber p (fiberSelf p x) (e ≫ a))).inv) :=
-    (pullbackFiberIdIso (pullbackFiber p (fiberSelf p x) (e ≫ a))).inv.2
+    (pullbackFiberIdIso (pullbackFiber p (fiberSelf p x) (e ≫ a))).inv.property
   have h₂ : p.IsHomLift (𝟙 V') (Fiber.fiberInclusion.map
       (pullbackFiberComparison (fiberSelf p x) (𝟙 V') e (id_comp (e ≫ a))).hom) :=
-    (pullbackFiberComparison (fiberSelf p x) (𝟙 V') e (id_comp (e ≫ a))).hom.2
+    (pullbackFiberComparison (fiberSelf p x) (𝟙 V') e (id_comp (e ≫ a))).hom.property
   have h0 : p.IsHomLift (𝟙 V' ≫ 𝟙 V' ≫ e) (pullbackFiberRestrictHom p x a e) := by
     simp only [pullbackFiberRestrictHom]
     infer_instance
@@ -352,8 +354,8 @@ instance isHomLift_pullbackFiberRestrictHom (x : 𝒳) {V V' : 𝒮} (a : V ⟶ 
 /-- The equation that determines `CategoryTheory.Functor.pullbackFiberRestrictHom`. -/
 @[reassoc]
 lemma pullbackFiberRestrictHom_fac (x : 𝒳) {V V' : 𝒮} (a : V ⟶ p.obj x) (e : V' ⟶ V) :
-    pullbackFiberRestrictHom p x a e ≫ IsPreFibered.pullbackMap (fiberSelf p x).2 a =
-      IsPreFibered.pullbackMap (fiberSelf p x).2 (e ≫ a) := by
+    pullbackFiberRestrictHom p x a e ≫ IsPreFibered.pullbackMap (fiberSelf p x).property a =
+      IsPreFibered.pullbackMap (fiberSelf p x).property (e ≫ a) := by
   rw [pullbackFiberRestrictHom, assoc, assoc, pullbackFiberComparison_hom_fac, ← assoc,
     pullbackFiberIdIso_inv_fac, id_comp]
 
@@ -363,9 +365,9 @@ chosen cartesian lift of `a ≫ base` at the target object. -/
 noncomputable def DescentPairData.totalMap {x y : 𝒳}
     (X : DescentPairData (DescentPair.ofObj p J x) (DescentPair.ofObj p J y))
     {V : 𝒮} (a : V ⟶ p.obj x) (ha : X.hom.sieve.arrows a) :
-    (pullbackFiber p (fiberSelf p x) a).1 ⟶ y :=
+    (pullbackFiber p (fiberSelf p x) a).val ⟶ y :=
   Fiber.fiberInclusion.map (X.hom.map a ha (g := a ≫ X.base) trivial rfl) ≫
-    IsPreFibered.pullbackMap (fiberSelf p y).2 (a ≫ X.base)
+    IsPreFibered.pullbackMap (fiberSelf p y).property (a ≫ X.base)
 
 /-- `CategoryTheory.Functor.DescentPairData.totalMap` does not depend on which arrow of the target
 the composite `a ≫ base` is presented as. -/
@@ -374,7 +376,7 @@ lemma DescentPairData.totalMap_eq {x y : 𝒳}
     {V : 𝒮} (a : V ⟶ p.obj x) (ha : X.hom.sieve.arrows a)
     {b : V ⟶ p.obj y} (hb : (⊤ : Sieve (p.obj y)).arrows b) (hab : a ≫ X.base = b) :
     Fiber.fiberInclusion.map (X.hom.map a ha hb hab) ≫
-        IsPreFibered.pullbackMap (fiberSelf p y).2 b =
+        IsPreFibered.pullbackMap (fiberSelf p y).property b =
       X.totalMap a ha := by
   subst hab
   rfl
@@ -386,7 +388,7 @@ lemma DescentPairData.isHomLift_totalMap {x y : 𝒳}
     p.IsHomLift (a ≫ X.base) (X.totalMap a ha) := by
   have hm : p.IsHomLift (𝟙 V)
       (Fiber.fiberInclusion.map (X.hom.map a ha (g := a ≫ X.base) trivial rfl)) :=
-    (X.hom.map a ha (g := a ≫ X.base) trivial rfl).2
+    (X.hom.map a ha (g := a ≫ X.base) trivial rfl).property
   simp only [DescentPairData.totalMap]
   exact isHomLift_comp_of_comp_eq (id_comp _) _ _
 
@@ -404,8 +406,8 @@ theorem DescentPairData.totalMap_restrict {x y : 𝒳}
   have e2 := congrArg (fun s ↦ Fiber.fiberInclusion.map
       (pullbackFiberIdIso (pullbackFiber p (fiberSelf p x) (e ≫ a))).inv ≫
       Fiber.fiberInclusion.map s ≫
-      IsPreFibered.pullbackMap (pullbackFiber p (fiberSelf p y) (a ≫ X.base)).2 e ≫
-      IsPreFibered.pullbackMap (fiberSelf p y).2 (a ≫ X.base)) hglue
+      IsPreFibered.pullbackMap (pullbackFiber p (fiberSelf p y) (a ≫ X.base)).property e ≫
+      IsPreFibered.pullbackMap (fiberSelf p y).property (a ≫ X.base)) hglue
   simp only [SieveDescentDatum.ofFiber_iso, Functor.map_comp, assoc,
     pullbackFiberComparison_hom_fac, pullbackFiberHom_fac_assoc,
     pullbackFiberIdIso_inv_fac_assoc] at e2
@@ -440,12 +442,12 @@ theorem exists_covering_toDescentPair_map_comp {x y : 𝒳}
   obtain rfl : (d ≫ p.map ρ) ≫ X.base = k := (assoc _ _ _).trans h
   have hd₂ : X.hom.sieve.arrows (d ≫ p.map ρ) := hd.2
   refine fiber_hom_ext_of_cartesian ((d ≫ p.map ρ) ≫ X.base)
-    (IsPreFibered.pullbackMap (fiberSelf p y).2 ((d ≫ p.map ρ) ≫ X.base))
+    (IsPreFibered.pullbackMap (fiberSelf p y).property ((d ≫ p.map ρ) ≫ X.base))
     (IsPreFibered.pullbackMap.IsCartesian _ _) _ _ ?_
   -- The left-hand side, read in `𝒳`: the restriction map of `ρ`, followed by the morphism the
   -- datum attaches to `d ≫ p.map ρ`, which is the one it attaches to `p.map ρ` restricted.
   have hL : Fiber.fiberInclusion.map (((DescentPairData.ofHom ρ).comp X).hom.map d hd hk h) ≫
-        IsPreFibered.pullbackMap (fiberSelf p y).2 ((d ≫ p.map ρ) ≫ X.base) =
+        IsPreFibered.pullbackMap (fiberSelf p y).property ((d ≫ p.map ρ) ≫ X.base) =
       Fiber.fiberInclusion.map (pullbackFiberOfHom ρ d (d ≫ p.map ρ) rfl) ≫
         (pullbackFiberRestrictHom p x (p.map ρ) d ≫ X.totalMap (p.map ρ) hρmem) := by
     have hstep : ((DescentPairData.ofHom ρ).comp X).hom.map d hd hk h =
@@ -458,8 +460,8 @@ theorem exists_covering_toDescentPair_map_comp {x y : 𝒳}
   -- The right-hand side, read in `𝒳`.
   have hR : Fiber.fiberInclusion.map (pullbackFiberOfHom (ρ' ≫ X.totalMap (p.map ρ) hρmem) d
         ((d ≫ p.map ρ) ≫ X.base) h') ≫
-        IsPreFibered.pullbackMap (fiberSelf p y).2 ((d ≫ p.map ρ) ≫ X.base) =
-      IsPreFibered.pullbackMap (fiberSelf p w).2 d ≫ ρ' ≫ X.totalMap (p.map ρ) hρmem :=
+        IsPreFibered.pullbackMap (fiberSelf p y).property ((d ≫ p.map ρ) ≫ X.base) =
+      IsPreFibered.pullbackMap (fiberSelf p w).property d ≫ ρ' ≫ X.totalMap (p.map ρ) hρmem :=
     pullbackFiberOfHom_fac _ _ _ _
   rw [hL]
   refine Eq.trans ?_ hR.symm
@@ -469,14 +471,14 @@ theorem exists_covering_toDescentPair_map_comp {x y : 𝒳}
       (pullbackFiberOfHom ρ d (d ≫ p.map ρ) rfl) ≫ pullbackFiberRestrictHom p x (p.map ρ) d) := by
     have hA : p.IsHomLift (𝟙 V')
         (Fiber.fiberInclusion.map (pullbackFiberOfHom ρ d (d ≫ p.map ρ) rfl)) :=
-      (pullbackFiberOfHom ρ d (d ≫ p.map ρ) rfl).2
+      (pullbackFiberOfHom ρ d (d ≫ p.map ρ) rfl).property
     exact isHomLift_comp_of_comp_eq (id_comp _) _ _
-  have hlR : p.IsHomLift d (IsPreFibered.pullbackMap (fiberSelf p w).2 d ≫ ρ') :=
+  have hlR : p.IsHomLift d (IsPreFibered.pullbackMap (fiberSelf p w).property d ≫ ρ') :=
     isHomLift_comp_of_comp_eq (comp_id _) _ _
   have := hlL
   have := hlR
   refine IsStronglyCartesian.ext p (p.map ρ)
-    (IsPreFibered.pullbackMap (fiberSelf p x).2 (p.map ρ)) d ?_
+    (IsPreFibered.pullbackMap (fiberSelf p x).property (p.map ρ)) d ?_
   rw [assoc, pullbackFiberRestrictHom_fac, pullbackFiberOfHom_fac, assoc, hρfac]
 
 end StageThree

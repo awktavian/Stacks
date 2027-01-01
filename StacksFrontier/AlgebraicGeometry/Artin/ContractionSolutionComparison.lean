@@ -121,7 +121,7 @@ theorem isEmpty_points_yoneda_of_bot_mem {U : BigFppfOver B S hS}
     IsEmpty (points B S hS (yoneda.obj U)) := by
   have hs : (𝟙 U : (yoneda.obj U).obj (op U)) ∈
       ((⊥ : Subfunctor (yoneda.obj U)).sheafify (BigFppfOver.topology B S hS)).obj (op U) := by
-    show (⊥ : Subfunctor (yoneda.obj U)).sieveOfSection (𝟙 U) ∈ BigFppfOver.topology B S hS U
+    change (⊥ : Subfunctor (yoneda.obj U)).sieveOfSection (𝟙 U) ∈ BigFppfOver.topology B S hS U
     rwa [sieveOfSection_bot]
   exact ⟨fun q => (isEmpty_points_sheafify_bot B S hS (yoneda.obj U)).false
     (pointsMap B S hS (yoneda.obj U) (yonedaEquiv.symm ⟨𝟙 U, hs⟩) q)⟩
@@ -215,7 +215,7 @@ noncomputable def emptyToSituationOpen (V : BigFppfOver B S hS)
     {Z : Set (Space.points B S hS (yoneda.obj V))} (hZ : Z = Set.univ) :
     (Space.openSubspaceOfPoints B S hS (yoneda.obj V) Zᶜ).toFunctor ⟶ c.U'.toFunctor :=
   Space.homOfBotMem B S hS c.isAlgebraicSpace_X'.isSheaf c.T'ᶜ fun _ s =>
-    Space.bot_mem_of_mem_openSubspaceOfPoints B S hS (by rw [hZ, Set.compl_univ]) s.2
+    Space.bot_mem_of_mem_openSubspaceOfPoints B S hS (by rw [hZ, Set.compl_univ]) s.property
 
 /-- `U'` has at most one section over an object covered by the empty sieve. -/
 theorem subsingleton_U'_of_bot_mem {U : (BigFppfOver B S hS)ᵒᵖ}
@@ -285,7 +285,7 @@ theorem nonempty_compatibilityWitness_univ (V : BigFppfOver B S hS)
       (_ : (Space.openSubspaceOfPoints B S hS (yoneda.obj V)
         (Set.univ : Set (Space.points B S hS (yoneda.obj V)))ᶜ).toFunctor.obj U),
       (⊥ : Sieve U.unop) ∈ BigFppfOver.topology B S hS U.unop :=
-    fun _ s => Space.bot_mem_of_mem_openSubspaceOfPoints B S hS hempty s.2
+    fun _ s => Space.bot_mem_of_mem_openSubspaceOfPoints B S hS hempty s.property
   let j := Space.toSheafOfBotMem B S hS hV₀.isSheaf hE
   have hext : ∀ {G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u},
       Presheaf.IsSheaf (BigFppfOver.topology B S hS) G →
@@ -301,7 +301,6 @@ theorem nonempty_compatibilityWitness_univ (V : BigFppfOver B S hS)
       sV₀.inv ≫ (e₀.hom ≫ (pullback.fst ξ c.g).hom) ≫ sY.hom := by
     rw [Space.sheafifiedULiftMap_hom_eq B S hS hV₀.isSheaf
       (isAlgebraicSpace_yoneda B S hS V).isSheaf p₀, hp₀]
-    rfl
   have hkey : Space.sheafifiedULiftMap B S hS p₀ ≫
       (ObjectProperty.isoMk _ sY.symm : _ ≅ FormalSpace.schemeSheaf B S hS V).hom =
       (ObjectProperty.isoMk _ (sV₀.symm ≪≫ e₀) : _ ≅ pullback ξ c.g).hom ≫
@@ -383,7 +382,7 @@ theorem Triple.eq_of_Z_eq_univ {V : BigFppfOver B S hS} (t t' : Triple c V)
   subst ht ht'
   refine Triple.mk_congr rfl (heq_of_eq ?_) (heq_of_eq ?_)
   · refine Space.hom_ext_of_bot_mem B S hS (fun _ hU => subsingleton_U'_of_bot_mem c hU) ?_ _ _
-    exact fun _ s => Space.bot_mem_of_mem_openSubspaceOfPoints B S hS Set.compl_univ s.2
+    exact fun _ s => Space.bot_mem_of_mem_openSubspaceOfPoints B S hS Set.compl_univ s.property
   · exact FormalSpace.completionSheaf_hom_ext_of_univ B S hS Set.univ rfl h
 
 /-! ### Bijectivity of the comparison map -/
@@ -421,7 +420,7 @@ theorem completionToW_app_surjective (V : (LocallyNoetherianOver B S hS)ᵒᵖ) 
   have hxT : Space.HasImageIn B S hS X (contractedLocus c α) V.unop.obj x :=
     (hasImageIn_contractedLocus_iff c α V.unop x).mpr (by rw [hx]; rfl)
   refine ⟨⟨ULift.up x, hxT⟩, ?_⟩
-  show completionSectionToW c α V.unop x hxT = w
+  change completionSectionToW c α V.unop x hxT = w
   rw [completionSectionToW, wSection_congr c hx _ rfl]
   exact wSection_tripleOfSection c V.unop.obj w
 

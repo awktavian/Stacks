@@ -17,18 +17,19 @@ one power of ℓ annihilates the whole system.
 
 ## Main definitions
 
-* `Stacks.EtaleCohomology.FiniteLevelSheaf` is the category of small étale sheaves of
-  modules at a single finite level of coefficients, with the restriction, reduction and
-  comparison maps relating consecutive levels.
-* `Stacks.EtaleCohomology.LAdicSheaf` is the type of ℓ-adic sheaves on a Noetherian
-  scheme, and `Stacks.EtaleCohomology.LAdicSheaf.Hom` is a morphism of such.
-* `Stacks.EtaleCohomology.LAdicSheaf.IsLisse` expresses local constancy at every level.
 * `Stacks.EtaleCohomology.LAdicSheaf.IsTorsion` expresses annihilation by a single power
   of ℓ.
 
-## Main results
+The rest is defined in `StacksFrontier.AlgebraicGeometry.Topologies.Etale.LAdicSheaves` and only
+re-exported here:
 
-* `Stacks.EtaleCohomology.LAdicSheaf.category` makes ℓ-adic sheaves a category.
+* `AlgebraicGeometry.SmallEtale.FiniteLevelSheaf` is the category of small étale sheaves of
+  modules at a single finite level of coefficients, with the restriction, reduction and
+  comparison maps relating consecutive levels.
+* `AlgebraicGeometry.SmallEtale.LAdicSheaf` is the type of ℓ-adic sheaves on a Noetherian
+  scheme, and `AlgebraicGeometry.SmallEtale.LAdicSheaf.Hom` is a morphism of such.
+* `AlgebraicGeometry.SmallEtale.LAdicSheaf.IsLisse` expresses local constancy at every level.
+* `AlgebraicGeometry.SmallEtale.LAdicSheaf.category` makes ℓ-adic sheaves a category.
 
 ## Implementation notes
 
@@ -63,19 +64,19 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (ℓ : ℕ)
 variable [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
   ((smallEtaleBaseChange B f).sheafPushforwardContinuous
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-    (SmallEtale.topology B S.1 S.property)
-    (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-  HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+    (SmallEtale.topology B S.obj S.property)
+    (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+  HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 variable [∀ n : ℕ, HasWeakSheafify
-  (SmallEtale.topology B X.1 X.property)
+  (SmallEtale.topology B X.obj X.property)
   (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 
 /-- A torsion ℓ-adic sheaf is annihilated by a single power of ℓ, uniformly
 at all finite levels. -/
 @[stacks 03UR "torsion_sheaf"]
-public abbrev LAdicSheaf.IsTorsion [IsNoetherian X.1] [Fact ℓ.Prime]
+public abbrev LAdicSheaf.IsTorsion [IsNoetherian X.obj] [Fact ℓ.Prime]
     (F : LAdicSheaf B X ℓ) : Prop :=
   ∃ k : ℕ, ∀ n : ℕ, (ℓ ^ k) • (𝟙 (F.level n)) = 0
 

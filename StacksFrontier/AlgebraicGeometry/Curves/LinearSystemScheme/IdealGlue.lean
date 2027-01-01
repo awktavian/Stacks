@@ -67,7 +67,7 @@ theorem ideal_ext_of_comap {Y : Scheme.{u}} {ι : Type*} {U : ι → Scheme.{u}}
     (j : ∀ i, U i ⟶ Y) [∀ i, IsOpenImmersion (j i)] (hcov : ∀ y, ∃ i, y ∈ Set.range (j i))
     {I J : Y.IdealSheafData} (h : ∀ i, I.comap (j i) = J.comap (j i)) : I = J := by
   refine Scheme.IdealSheafData.ext_of_iSup_eq_top
-    (fun W : Σ i, (U i).affineOpens => ⟨j W.1 ''ᵁ W.2.1, W.2.2.image_of_isOpenImmersion _⟩)
+    (fun W : Σ i, (U i).affineOpens => ⟨j W.1 ''ᵁ W.2.val, W.2.property.image_of_isOpenImmersion _⟩)
     ?_ fun W => ?_
   · refine eq_top_iff.mpr fun y _ => ?_
     obtain ⟨i, x, rfl⟩ := hcov y
@@ -77,7 +77,7 @@ theorem ideal_ext_of_comap {Y : Scheme.{u}} {ι : Type*} {U : ι → Scheme.{u}}
   · have e := congrArg (fun K : (U W.1).IdealSheafData => K.ideal W.2) (h W.1)
     simp only [Scheme.IdealSheafData.ideal_comap_of_isOpenImmersion] at e
     exact Ideal.comap_injective_of_surjective _
-      (ConcreteCategory.bijective_of_isIso ((j W.1).appIso W.2.1).inv).2 e
+      (ConcreteCategory.bijective_of_isIso ((j W.1).appIso W.2.val).inv).2 e
 
 end Stacks.LinearSystemScheme
 

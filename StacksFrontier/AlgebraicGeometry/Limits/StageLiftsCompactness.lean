@@ -56,7 +56,7 @@ theorem exists_finset_forall_exists_comp_eq_of_isLimit [Nonempty I]
     (j : {a : T ⟶ c.pt // a ≫ f = y} → I) :
     ∃ S : Finset {a : T ⟶ c.pt // a ≫ f = y},
       ∀ x' : {a : T ⟶ c.pt // a ≫ f = y}, ∃ x ∈ S,
-        x'.1 ≫ c.π.app (j x) = x.1 ≫ c.π.app (j x) := by
+        x'.val ≫ c.π.app (j x) = x.val ≫ c.π.app (j x) := by
   classical
   let L := {a : T ⟶ c.pt // a ≫ f = y}
   let Lk (k : I) := {a : T ⟶ D.obj k // a ≫ t.app k = y}
@@ -64,31 +64,31 @@ theorem exists_finset_forall_exists_comp_eq_of_isLimit [Nonempty I]
   have (k : I) : DiscreteTopology (Lk k) := ⟨rfl⟩
   have (k : I) : CompactSpace (Lk k) := Finite.compactSpace
   let ev : L → ∀ k, Lk k := fun x k =>
-    ⟨x.1 ≫ c.π.app k, by rw [Category.assoc, hf, x.2]⟩
+    ⟨x.val ≫ c.π.app k, by rw [Category.assoc, hf, x.property]⟩
   let : TopologicalSpace L := TopologicalSpace.induced ev Pi.topologicalSpace
   have hind : Topology.IsInducing ev := ⟨rfl⟩
   have hinj : Function.Injective ev := fun x x' h =>
     Subtype.ext (hc.hom_ext fun k => congrArg Subtype.val (congrFun h k))
   have hemb : Topology.IsEmbedding ev := ⟨hind, hinj⟩
   have hrange : Set.range ev =
-      ⋂ (k : I) (k' : I) (a : k ⟶ k'), {φ : ∀ k, Lk k | (φ k).1 ≫ D.map a = (φ k').1} := by
+      ⋂ (k : I) (k' : I) (a : k ⟶ k'), {φ : ∀ k, Lk k | (φ k).val ≫ D.map a = (φ k').val} := by
     ext φ
     simp only [Set.mem_range, Set.mem_iInter, Set.mem_ofPred_eq]
     constructor
     · rintro ⟨x, rfl⟩ k k' a
-      change (x.1 ≫ c.π.app k) ≫ D.map a = x.1 ≫ c.π.app k'
+      change (x.val ≫ c.π.app k) ≫ D.map a = x.val ≫ c.π.app k'
       rw [Category.assoc, c.w]
     · intro hφ
       obtain ⟨k₀⟩ := ‹Nonempty I›
       let s : Cone D :=
         { pt := T
-          π := { app := fun k => (φ k).1
+          π := { app := fun k => (φ k).val
                  naturality := fun k k' a => by
                    simp only [Functor.const_obj_obj, Functor.const_obj_map, Category.id_comp]
                    exact (hφ k k' a).symm } }
       refine ⟨⟨hc.lift s, ?_⟩, ?_⟩
       · rw [← hf k₀, ← Category.assoc, hc.fac s k₀]
-        exact (φ k₀).2
+        exact (φ k₀).property
       · funext k
         exact Subtype.ext (hc.fac s k)
   have hclosed : IsClosed (Set.range ev) := by
@@ -97,11 +97,11 @@ theorem exists_finset_forall_exists_comp_eq_of_isLimit [Nonempty I]
     let g : (∀ k, Lk k) → Lk k × Lk k' := fun φ => (φ k, φ k')
     have hg : Continuous g := (continuous_apply k).prodMk (continuous_apply k')
     exact (isClosed_discrete
-      {p : Lk k × Lk k' | p.1.1 ≫ D.map a = p.2.1}).preimage hg
+      {p : Lk k × Lk k' | p.1.val ≫ D.map a = p.2.val}).preimage hg
   have hcompact : IsCompact (Set.univ : Set L) := by
     rw [hemb.isCompact_iff, Set.image_univ]
     exact hclosed.isCompact
-  let U (x : L) : Set L := {x' | x'.1 ≫ c.π.app (j x) = x.1 ≫ c.π.app (j x)}
+  let U (x : L) : Set L := {x' | x'.val ≫ c.π.app (j x) = x.val ≫ c.π.app (j x)}
   have hU (x : L) : IsOpen (U x) := by
     have : U x = ev ⁻¹' ((fun φ : ∀ k, Lk k => φ (j x)) ⁻¹' {ev x (j x)}) := by
       ext x'

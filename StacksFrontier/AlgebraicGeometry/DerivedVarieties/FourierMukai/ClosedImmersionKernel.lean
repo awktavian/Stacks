@@ -83,13 +83,14 @@ theorem dpull_id_eq (W : Scheme.{u}) :
 morphisms of ringed spaces. -/
 theorem dpull_comp_eq {U V W : Scheme.{u}} (p : U ⟶ V) (q : V ⟶ W) :
     derivedPullback (p.toLRSHom.toShHom ≫ q.toLRSHom.toShHom) = dpull (p ≫ q) :=
-  congrArg (fun m => derivedPullback m) (shHom_comp p q).symm
+  congrArg (fun m : U.toRingedSpace ⟶ W.toRingedSpace => derivedPullback m) (shHom_comp p q).symm
 
 /-- The derived direct image along a composite of morphisms of schemes, read on the underlying
 morphisms of ringed spaces. -/
 theorem dpush_comp_eq {U V W : Scheme.{u}} (p : U ⟶ V) (q : V ⟶ W) :
     derivedPushforward (p.toLRSHom.toShHom ≫ q.toLRSHom.toShHom) = dpush (p ≫ q) :=
-  congrArg (fun m => derivedPushforward m) (shHom_comp p q).symm
+  congrArg (fun m : U.toRingedSpace ⟶ W.toRingedSpace => derivedPushforward m)
+    (shHom_comp p q).symm
 
 /-- The isomorphism `R(𝟙_W)_* ≅ 𝟭`. -/
 def dpushIdIso (W : Scheme.{u}) : dpush (𝟙 W) ≅ 𝟭 (DerivedCategory W.Modules) :=

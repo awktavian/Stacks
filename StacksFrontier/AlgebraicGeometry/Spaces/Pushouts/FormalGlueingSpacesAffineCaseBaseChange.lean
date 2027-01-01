@@ -44,54 +44,55 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- **Global functions agreeing on a surjective étale chart agree.** -/
-theorem globalFunctions_ext_of_surjective (X : AlgebraicSpaces B S hS) (T : SmallEtale B S hS X.1)
+theorem globalFunctions_ext_of_surjective (X : AlgebraicSpaces B S hS) (T : SmallEtale B S hS X.obj)
     (hT : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme B S hS))) T.1.hom)
-    {a b : globalFunctions B S hS X.1} (hab : a.1 (op T) = b.1 (op T)) : a = b := by
+      (BigFppfOver.toScheme B S hS))) T.obj.hom)
+    {a b : globalFunctions B S hS X.obj} (hab : a.val (op T) = b.val (op T)) : a = b := by
   apply Subtype.ext
   funext V
-  let hrep := T.2.1
-  let W := hrep.pullback V.unop.1.hom
-  let i := hrep.fst' V.unop.1.hom
-  let j := hrep.snd V.unop.1.hom
-  let hp := hrep.isPullback' V.unop.1.hom
-  have hjEtale := T.2.property V.unop.1.hom (yoneda.map i) j hp
-  let WC := chartFromEtaleHom B S hS X W (yoneda.map j ≫ V.unop.1.hom)
-    (chart_preimage_etale B S hS X V.unop.1.hom V.unop.2 j hjEtale)
+  let hrep := T.property.1
+  let W := hrep.pullback V.unop.obj.hom
+  let i := hrep.fst' V.unop.obj.hom
+  let j := hrep.snd V.unop.obj.hom
+  let hp := hrep.isPullback' V.unop.obj.hom
+  have hjEtale := T.property.property V.unop.obj.hom (yoneda.map i) j hp
+  let WC := chartFromEtaleHom B S hS X W (yoneda.map j ≫ V.unop.obj.hom)
+    (chart_preimage_etale B S hS X V.unop.obj.hom V.unop.property j hjEtale)
   let iC : WC ⟶ T := ObjectProperty.homMk (CostructuredArrow.homMk i hp.w)
   let jC : WC ⟶ V.unop := ObjectProperty.homMk (CostructuredArrow.homMk j rfl)
-  have hw : a.1 (op WC) = b.1 (op WC) := by
-    rw [← a.2 iC.op, ← b.2 iC.op]
+  have hw : a.val (op WC) = b.val (op WC) := by
+    rw [← a.property iC.op, ← b.property iC.op]
     exact congrArg _ hab
   have _ : Surjective ((BigFppfOver.toScheme B S hS).map j) :=
-    hT.property V.unop.1.hom (yoneda.map i) j hp
+    hT.property V.unop.obj.hom (yoneda.map i) j hp
   have _ : Etale ((BigFppfOver.toScheme B S hS).map j) := hjEtale
   exact Scheme.Hom.appTop_injective_of_flat_of_surjective
-    ((BigFppfOver.toScheme B S hS).map j) ((a.2 jC.op).trans (hw.trans (b.2 jC.op).symm))
+    ((BigFppfOver.toScheme B S hS).map j) ((a.property jC.op).trans
+        (hw.trans (b.property jC.op).symm))
 
 /-- **Pullback of global functions, evaluated on a chart** factoring through a chart of the
 target. -/
 theorem globalFunctionsMap_apply_chart {P P' : AlgebraicSpaces B S hS} (q : P' ⟶ P)
-    (s : globalFunctions B S hS P.1) (E : SmallEtale B S hS P'.1) (W : SmallEtale B S hS P.1)
-    (t : (SmallEtale.toOver B S hS P'.1).obj E ⟶ (SmallEtale.toOver B S hS P.1).obj W)
-    (ht : E.1.hom ≫ q.hom = yoneda.map t ≫ W.1.hom) :
-    (globalFunctionsMap B S hS q s).1 (op E) =
-      Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map t).op (s.1 (op W)) := by
-  have h1 := congrArg (fun z => z.1 (op E))
-    ((globalFunctionsChartEquiv B S hS P').2 (globalFunctionsMap B S hS q s))
-  have h2 := congrArg (fun z => z.1 (op W)) ((globalFunctionsChartEquiv B S hS P).2 s)
-  have h3 := congrArg (fun z => z.1 (op ((SmallEtale.inclusion B S hS P'.1).obj E)))
+    (s : globalFunctions B S hS P.obj) (E : SmallEtale B S hS P'.obj) (W : SmallEtale B S hS P.obj)
+    (t : (SmallEtale.toOver B S hS P'.obj).obj E ⟶ (SmallEtale.toOver B S hS P.obj).obj W)
+    (ht : E.obj.hom ≫ q.hom = yoneda.map t ≫ W.obj.hom) :
+    (globalFunctionsMap B S hS q s).val (op E) =
+      Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map t).op (s.val (op W)) := by
+  have h1 := congrArg (fun z => z.val (op E))
+    ((globalFunctionsChartEquiv B S hS P').property (globalFunctionsMap B S hS q s))
+  have h2 := congrArg (fun z => z.val (op W)) ((globalFunctionsChartEquiv B S hS P).property s)
+  have h3 := congrArg (fun z => z.val (op ((SmallEtale.inclusion B S hS P'.obj).obj E)))
     (globalFunctionsMap_chart B S hS q s)
-  let m : (CostructuredArrow.map q.hom).obj ((SmallEtale.inclusion B S hS P'.1).obj E) ⟶
-      (SmallEtale.inclusion B S hS P.1).obj W := CostructuredArrow.homMk t ht.symm
-  have h4 := ((globalFunctionsChartEquiv B S hS P).1 s).2 m.op
+  let m : (CostructuredArrow.map q.hom).obj ((SmallEtale.inclusion B S hS P'.obj).obj E) ⟶
+      (SmallEtale.inclusion B S hS P.obj).obj W := CostructuredArrow.homMk t ht.symm
+  have h4 := ((globalFunctionsChartEquiv B S hS P).val s).property m.op
   exact h1.symm.trans (h3.trans (h4.symm.trans (congrArg _ h2)))
 
 /-- The identification `g^*𝒪_Y ≅ 𝒪_X` of Stacks 03LU carries the unit section of a regular
 function to its pullback. -/
 theorem modulePullbackUnitIso_hom_unitSection {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom) (r : chartRing B S hS Y.1 Y.2 d.V) :
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom) (r : chartRing B S hS Y.obj Y.property d.V) :
     (modulePullbackUnitIso B S hS f).hom.val.app (op d.U)
         (modulePullbackUnitSection B S hS f (SheafOfModules.unit (structureRingSheaf B S hS Y))
           d r) =

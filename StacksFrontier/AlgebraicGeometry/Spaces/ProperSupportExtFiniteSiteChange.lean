@@ -27,15 +27,14 @@ equivalence of module categories is `k`-linear; so this is
   `Hom(G, G)` and `Ext¹(G, G)` are finite-dimensional over `k` when `T` is `Spec k`.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.isEquivalence_siteChangeModules
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Abelian
 
 universe u
-
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace AlgebraicGeometry.Space
 
@@ -47,13 +46,13 @@ variable (k : Type u) [Field k] (B : BigFppfSite.{u}) (hk : B.Contains (Spec (.o
 morphism.** -/
 theorem baseRingHom_eq_targetScalars (X : AlgebraicSpaces B (Spec (.of k)) hk)
     (f : X ⟶ schemeSpace (baseTerminal B (Spec (.of k)) hk)) (c : k) :
-    baseRingHom k B hk X.1 X.2 c =
+    baseRingHom k B hk X.obj X.property c =
       targetScalars B (Spec (.of k)) hk f ((Scheme.ΓSpecIso (.of k)).inv c) := by
   refine Subtype.ext (funext fun U => ?_)
-  have h2 : (chartToTarget B (Spec (.of k)) hk f U.unop).left = U.unop.1.left.hom := by
+  have h2 : (chartToTarget B (Spec (.of k)) hk f U.unop).left = U.unop.obj.left.hom := by
     simpa using Over.w (chartToTarget B (Spec (.of k)) hk f U.unop)
   change ((Scheme.ΓSpecIso (.of k)).inv ≫ Scheme.Γ.map ((B.inclusion.map
-      ((SmallEtale.toOver B (Spec (.of k)) hk X.1).obj U.unop).hom).op)).hom c =
+      ((SmallEtale.toOver B (Spec (.of k)) hk X.obj).obj U.unop).hom).op)).hom c =
     ((B.inclusion.map (chartToTarget B (Spec (.of k)) hk f U.unop).left).appTop).hom
       ((Scheme.ΓSpecIso (.of k)).inv c)
   rw [h2]
@@ -68,8 +67,8 @@ theorem hasEtaleLocalProperty_isLocallyNoetherian_of_toScheme_eq {R : Type u} [C
     (X : AlgebraicSpaces B S hS) {T : BigFppfOver B S hS} (p : X ⟶ schemeSpace T)
     (hp : IsLocallyOfFiniteType B S hS p.hom)
     (e : (BigFppfOver.toScheme B S hS).obj T = Spec (.of R)) :
-    HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} => IsLocallyNoetherian V) :=
-  isLocallyNoetherian_of_isLocallyOfFiniteType B S hS X.2 (schemeSpace T).2 p.hom hp
+    HasEtaleLocalProperty B S hS X.obj (fun V : Scheme.{u} => IsLocallyNoetherian V) :=
+  isLocallyNoetherian_of_isLocallyOfFiniteType B S hS X.property (schemeSpace T).property p.hom hp
     ((exists_atlas_iff_of_representable B S hS _ (fun V : Scheme.{u} => IsLocallyNoetherian V) T
       (Iso.refl _)).2 (by
         rw [e]
@@ -83,13 +82,13 @@ theorem finiteDimensional_ext_one_and_hom_of_hasProperSupport_of_toScheme_eq
     (hp : IsLocallyOfFiniteType B S hS p.hom)
     (e : (BigFppfOver.toScheme B S hS).obj T = Spec (.of k))
     (ψ : k →+* Stacks.Cohomology.SiteModules.GlobalSectionRing
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))
     (hψ : ∀ c, ψ c = targetScalars B S hS p (((Scheme.ΓSpecIso (.of k)).inv ≫
       (eqToHom e).appTop).hom c))
-    (G : Modules.{u, u} B S hS X.1 X.2) (hG : IsCoherent B S hS X.1 X.2 G)
-    (hsupp : HasProperSupport B S hS X.2 (schemeSpace T).2 p.hom hp
+    (G : Modules.{u, u} B S hS X.obj X.property) (hG : IsCoherent B S hS X.obj X.property G)
+    (hsupp : HasProperSupport B S hS X.property (schemeSpace T).property p.hom hp
       ((SheafOfModules.toSheaf _).obj G)) :
-    letI : HasExt.{u + 1} (Modules.{u, u} B S hS X.1 X.2) := HasExt.standard _
+    letI : HasExt.{u + 1} (Modules.{u, u} B S hS X.obj X.property) := HasExt.standard _
     letI := Stacks.SheafOfModules.linearOver _ ψ
     FiniteDimensional k (Ext G G 1) ∧ FiniteDimensional k (G ⟶ G) := by
   obtain ⟨⟨Tk, hTk⟩, ⟨⟨⟩⟩, h⟩ := T
@@ -98,7 +97,7 @@ theorem finiteDimensional_ext_one_and_hom_of_hasProperSupport_of_toScheme_eq
   have hψ' : ∀ c, ψ c = targetScalars B S hS p ((Scheme.ΓSpecIso (.of k)).inv c) := fun c =>
     (hψ c).trans (by rw [eqToHom_refl]; rfl)
   let π : X ⟶ schemeSpace (Over.mk (show B.obj hTk ⟶ B.obj hS from h)) := p
-  have : Fact (HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} => IsLocallyNoetherian V)) :=
+  have : Fact (HasEtaleLocalProperty B S hS X.obj (fun V : Scheme.{u} => IsLocallyNoetherian V)) :=
     ⟨hasEtaleLocalProperty_isLocallyNoetherian_of_toScheme_eq X p hp rfl⟩
   let f' := siteChangeStructure X π
   have hf' := (isLocallyOfFiniteType_siteChangeStructure_iff X π).2 hp
@@ -110,13 +109,14 @@ theorem finiteDimensional_ext_one_and_hom_of_hasProperSupport_of_toScheme_eq
   have hsupp' := (hasProperSupport_siteChangeModules_iff X π hp G hqc hft).2 hsupp
   obtain ⟨h₁, h₀⟩ := finiteDimensional_ext_one_and_hom_of_hasProperSupport k B hTk f' hf'
     (Ψ.obj G) hGc' hsupp'
-  let : HasExt.{u + 1} (Modules.{u, u} B S hS X.1 X.2) := HasExt.standard _
-  let : HasExt.{u + 1} (Modules.{u, u} B (Spec (.of k)) hTk (siteChangeSpace B X π).1
-    (siteChangeSpace B X π).2) := HasExt.standard _
+  let : HasExt.{u + 1} (Modules.{u, u} B S hS X.obj X.property) := HasExt.standard _
+  let : HasExt.{u + 1} (Modules.{u, u} B (Spec (.of k)) hTk (siteChangeSpace B X π).obj
+    (siteChangeSpace B X π).property) := HasExt.standard _
   let := Stacks.SheafOfModules.linearOver _ ψ
   have : Ψ.Additive := Functor.additive_of_preserves_binary_products Ψ
   have hΨ : Ψ.Linear k := Stacks.SheafOfModules.linear_of_map_globalSmul ψ
-    (baseRingHom k B hTk (siteChangeSpace B X π).1 (siteChangeSpace B X π).2) Ψ fun c M => by
+    (baseRingHom k B hTk (siteChangeSpace B X π).obj
+        (siteChangeSpace B X π).property) Ψ fun c M => by
       rw [hψ' c, baseRingHom_eq_targetScalars k B hTk (siteChangeSpace B X π) f' c]
       exact siteChangeModules_map_globalSmul B X π f' _ M
   refine ⟨?_, ?_⟩

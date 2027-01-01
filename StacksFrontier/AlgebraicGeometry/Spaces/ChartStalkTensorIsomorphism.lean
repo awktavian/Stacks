@@ -80,8 +80,8 @@ noncomputable def chartStalkTensorComparisonAux {x : GeometricPoint B S hS X}
     (chartZariskiModuleStalk B S hS X hX V F)
     (geometricModuleStalk B S hS ⟨X, hX⟩ x F)
     (geometricStalkSemilinear B S hS hX V F
-      (chartZariskiToGeometricFibreData B S hS hX V F).1.toAddMonoidHom
-      (fun r z => (chartZariskiToGeometricFibreData B S hS hX V F).1.map_smulₛₗ r z))
+      (chartZariskiToGeometricFibreData B S hS hX V F).val.toAddMonoidHom
+      (fun r z => (chartZariskiToGeometricFibreData B S hS hX V F).val.map_smulₛₗ r z))
 
 /-- The local ring of the chart is the fibre of its structure sheaf at the Zariski point, as a
 ring equivalence. -/
@@ -153,7 +153,7 @@ theorem chartStalkTensorComparisonAux_eq {x : GeometricPoint B S hS X}
     1 (chartZariskiSectionGerm B S hS hX V F W hw s)) ?_
   refine Eq.trans (one_smul _ _) ?_
   refine Eq.trans (congrArg (geometricModuleStalkAddEquiv B S hS ⟨X, hX⟩ x F)
-    ((chartZariskiToGeometricFibreData B S hS hX V F).2 W hw s)) ?_
+    ((chartZariskiToGeometricFibreData B S hS hX V F).property W hw s)) ?_
   exact (chartStalkTensorComparison_germ B S hS hX V F W hw s).symm
 
 /-- The comparison map is bijective, transported from its fibre-level form along the two
@@ -177,7 +177,7 @@ theorem bijective_chartStalkTensorComparisonAux {x : GeometricPoint B S hS X}
     (chartZariskiModuleStalkFibreEquiv B S hS hX V F)
     (geometricModuleStalkFibreEquiv B S hS hX F)
     _
-    (chartZariskiToGeometricFibreData B S hS hX V F).1
+    (chartZariskiToGeometricFibreData B S hS hX V F).val
     (fun t => ((geometricModuleStalkAddEquiv B S hS ⟨X, hX⟩ x F).symm_apply_apply _).symm)
     (bijective_chartStalkTensorFibreComparison B S hS hX V F W hw hW)
 

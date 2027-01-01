@@ -219,12 +219,12 @@ theorem exists_minimal_preimage
   have hq₂ : Function.Injective q₂.hom := by
     intro a b hab
     rw [ArtinianLocalAlgCat.pullbackSnd_of_surjective_hom] at hab
-    have hab' : a.1.2 = b.1.2 := hab
+    have hab' : a.val.2 = b.val.2 := hab
     refine Subtype.ext (Prod.ext (X.property ?_) hab')
     calc
-      f₁.hom a.1.1 = f₂.hom a.1.2 := a.2
-      _ = f₂.hom b.1.2 := congrArg f₂.hom hab'
-      _ = f₁.hom b.1.1 := b.2.symm
+      f₁.hom a.val.1 = f₂.hom a.val.2 := a.property
+      _ = f₂.hom b.val.2 := congrArg f₂.hom hab'
+      _ = f₁.hom b.val.1 := b.property.symm
   have htoSecond : Function.Injective (p.map C.toSecond).hom := by
     have hcomp : (p.map C.toSecond).hom =
         q₂.hom.comp (eqToHom C.apex_eq).hom := by
@@ -320,7 +320,7 @@ theorem isMinimal_descentPushforward
     ⟨Over.mk (W.toSecond ≫ X.obj.hom), by
       have hu_inj : Function.Injective u.hom := by
         intro z z' hzz
-        have hfirst : z.1.1 = z'.1.1 := by
+        have hfirst : z.val.1 = z'.val.1 := by
           have hfst := hzz
           rw [ArtinianLocalAlgCat.pullbackFst_of_surjective_hom]
             at hfst
@@ -330,14 +330,14 @@ theorem isMinimal_descentPushforward
               ((q.hom.pullback r.hom).val z')) at hfst
           simpa only [AlgHom.fst_apply, Subalgebra.coe_val] using hfst
         refine Subtype.ext (Prod.ext hfirst (hr ?_))
-        have hz : q.hom z.1.1 = r.hom z.1.2 := by
-          simpa [AlgHom.pullback] using z.2
-        have hz' : q.hom z'.1.1 = r.hom z'.1.2 := by
-          simpa [AlgHom.pullback] using z'.2
+        have hz : q.hom z.val.1 = r.hom z.val.2 := by
+          simpa [AlgHom.pullback] using z.property
+        have hz' : q.hom z'.val.1 = r.hom z'.val.2 := by
+          simpa [AlgHom.pullback] using z'.property
         calc
-          r.hom z.1.2 = q.hom z.1.1 := hz.symm
-          _ = q.hom z'.1.1 := congrArg q.hom hfirst
-          _ = r.hom z'.1.2 := hz'
+          r.hom z.val.2 = q.hom z.val.1 := hz.symm
+          _ = q.hom z'.val.1 := congrArg q.hom hfirst
+          _ = r.hom z'.val.2 := hz'
       have hcast : Function.Injective (eqToHom W.apex_eq).hom :=
         injective_hom_of_isIso (eqToHom W.apex_eq)
       have hbase : Function.Injective (p.map (W.toSecond ≫ X.obj.hom)).hom := by

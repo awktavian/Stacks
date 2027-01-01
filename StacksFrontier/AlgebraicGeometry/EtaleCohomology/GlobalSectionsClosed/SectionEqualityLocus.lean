@@ -111,7 +111,7 @@ morphisms of the small étale site into `W` along which the two sections agree. 
 `W`, a morphism of the site being étale and hence open. -/
 public def smallEtaleEqLocusUnconditional {W : X.Etale} (a b : F.obj.obj (op W)) : W.left.Opens :=
   ⨆ p : {p : (V : X.Etale) × (V ⟶ W) // F.obj.map p.2.op a = F.obj.map p.2.op b},
-    ⟨Set.range p.1.2.left.base, (Scheme.Hom.isOpenMap _).isOpen_range⟩
+    ⟨Set.range p.val.2.left.base, (Scheme.Hom.isOpenMap _).isOpen_range⟩
 
 variable {F}
 
@@ -123,7 +123,7 @@ public theorem mem_smallEtaleEqLocus_iff {W : X.Etale} {a b : F.obj.obj (op W)} 
         x ∈ Set.range g.left.base := by
   refine ⟨fun hx ↦ ?_, fun ⟨V, g, hg, hx⟩ ↦ ?_⟩
   · obtain ⟨p, hp⟩ := Opens.mem_iSup.1 hx
-    exact ⟨p.1.1, p.1.2, p.2, hp⟩
+    exact ⟨p.val.1, p.val.2, p.property, hp⟩
   · exact Opens.mem_iSup.2 ⟨⟨⟨V, g⟩, hg⟩, hx⟩
 
 /-- The image of a morphism along which the sections agree lies in the equality locus. -/
@@ -190,7 +190,7 @@ it. -/
 public theorem eq_of_smallEtaleEqLocus_eq_top {W : X.Etale} {a b : F.obj.obj (op W)}
     (h : smallEtaleEqLocusUnconditional F a b = ⊤) : a = b := by
   let ι := {p : (V : X.Etale) × (V ⟶ W) // F.obj.map p.2.op a = F.obj.map p.2.op b}
-  have hcov : Sieve.ofArrows (fun p : ι ↦ p.1.1) (fun p ↦ p.1.2) ∈
+  have hcov : Sieve.ofArrows (fun p : ι ↦ p.val.1) (fun p ↦ p.val.2) ∈
       Scheme.smallEtaleTopology X W := by
     rw [Scheme.ofArrows_mem_smallEtaleTopology_iff]
     refine Set.eq_univ_of_forall fun x ↦ ?_
@@ -200,7 +200,7 @@ public theorem eq_of_smallEtaleEqLocus_eq_top {W : X.Etale} {a b : F.obj.obj (op
   refine (((isSheaf_iff_isSheaf_of_type _ _).1 F.property) _ hcov).isSeparatedFor.ext
     fun Y f hf ↦ ?_
   obtain ⟨p, k, rfl⟩ := (Sieve.mem_ofArrows_iff _ _ _).1 hf
-  rw [map_comp_op_apply, map_comp_op_apply, p.2]
+  rw [map_comp_op_apply, map_comp_op_apply, p.property]
 
 end Stacks.EtaleCohomology
 

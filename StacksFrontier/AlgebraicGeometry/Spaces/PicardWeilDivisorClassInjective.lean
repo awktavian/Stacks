@@ -218,8 +218,8 @@ content of the step, and it is done along the *flat* leg
      ring**: `𝒪_{V, z} → 𝒪_{Q, q}` is faithfully flat for free — flat as above and local because
      it is a stalk map, which is `Module.FaithfullyFlat.of_flat_of_isLocalHom`. The discrete
      valuation ring is wanted in step 1, where the leg is a henselization, and nowhere here;
-   * and `AlgebraicGeometry.Scheme.ord_algebraMap_of_isUnit`, which turns a unit of the local ring
-     at a coheight-one point into order of vanishing zero.
+   * and `AlgebraicGeometry.Scheme.ord_algebraMap_eq_zero_of_isUnit`, which turns a unit of the
+     local ring into order of vanishing zero.
 
    The coheight-one point of the chart determines the prime divisor at which the hypothesis is
    read: `AlgebraicGeometry.Space.exists_primeDivisor_genericPoint_eq_chartSchemeToPoints`
@@ -258,9 +258,7 @@ naturality
 `Stacks.Sites.coversTop_of_exists_hom` duplicates
 `CategoryTheory.GrothendieckTopology.CoversTop.of_exists_hom`;
 `AlgebraicGeometry.Space.isLocallyNoetherian_chartScheme` is declared twice with the same
-statement; `AlgebraicGeometry.Scheme.ord_algebraMap_of_isUnit` is duplicated as
-`Stacks.AlgebraicGeometry.MeromorphicConstant.ord_algebraMap_of_isUnit`; and
-`AlgebraicGeometry.isDiscreteValuationRing_stalk_of_coheight_eq_one` as
+statement; and `AlgebraicGeometry.isDiscreteValuationRing_stalk_of_coheight_eq_one` as
 `Stacks.AlgebraicGeometry.UnitsNormalProper.isDiscreteValuationRing_stalk`. Note also that
 `AlgebraicGeometry.Space.isNormal_chartScheme` is `private` to its module and so unusable;
 `AlgebraicGeometry.Space.isNormal_iff_forall_etale` is the replacement.

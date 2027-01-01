@@ -47,7 +47,7 @@ theorem topologicalClosure_sSup_of_isChain {c : Set (Subgroup G)}
   have hxW : x ∈ ((↑) : K → G) ⁻¹' W := by
     rw [hWeq]
     simp
-  obtain ⟨s, hsW, hsS⟩ := mem_closure_iff.1 x.2 W hW hxW
+  obtain ⟨s, hsW, hsS⟩ := mem_closure_iff.1 x.property W hW hxW
   have hsK : s ∈ K := Subgroup.le_topologicalClosure _ hsS
   have hsN : x⁻¹ * ⟨s, hsK⟩ ∈ N.toSubgroup := by
     have : (⟨s, hsK⟩ : K) ∈ ((↑) : K → G) ⁻¹' W := hsW
@@ -64,7 +64,7 @@ theorem topologicalClosure_sSup_of_isChain {c : Set (Subgroup G)}
     let ι : Ki →* K := Subgroup.inclusion hle
     let N' : OpenNormalSubgroup Ki :=
       { toSubgroup := N.toSubgroup.comap ι
-        isOpen' := N.isOpen'.preimage (continuous_subtype_val.subtype_mk _)
+        isOpen' := N.isOpen'.preimage (continuous_subtypeVal.subtype_mk _)
         isNormal' := inferInstance }
     obtain ⟨k, hk⟩ := hpro Ki hKi N' (⟨s, hsKi⟩ : Ki)
     refine ⟨k, ?_⟩

@@ -70,7 +70,7 @@ variable {X Y : AlgebraicSpaces B S hS}
 `V ↦ V ×_{X ×_Y X} X`. -/
 noncomputable abbrev diagonalChartMap (f : X ⟶ Y) (het : IsEtale B S hS f.hom)
     (hsep : IsSeparated B S hS f.hom)
-    {W V : SmallEtale B S hS (selfFibreSquare B S hS f).1} (k : W ⟶ V) :
+    {W V : SmallEtale B S hS (selfFibreSquare B S hS f).obj} (k : W ⟶ V) :
     diagonalChart B S hS f het hsep W ⟶ diagonalChart B S hS f het hsep V :=
   (smallEtalePostcomp B S hS (selfFibreDiagonal B S hS f)
       (isEtale_selfFibreDiagonal B S hS f het)).map
@@ -80,7 +80,7 @@ noncomputable abbrev diagonalChartMap (f : X ⟶ Y) (het : IsEtale B S hS f.hom)
 /-- The base-changed piece is functorial over the ambient chart. -/
 theorem diagonalChartMap_comp_diagonalChartHom (f : X ⟶ Y) (het : IsEtale B S hS f.hom)
     (hsep : IsSeparated B S hS f.hom)
-    {W V : SmallEtale B S hS (selfFibreSquare B S hS f).1} (k : W ⟶ V) :
+    {W V : SmallEtale B S hS (selfFibreSquare B S hS f).obj} (k : W ⟶ V) :
     diagonalChartMap B S hS f het hsep k ≫ diagonalChartHom B S hS f het hsep V =
       diagonalChartHom B S hS f het hsep W ≫ k :=
   (smallEtalePostcompBaseChangeAdjunction B S hS (selfFibreDiagonal B S hS f)
@@ -94,10 +94,10 @@ with a chart `V`, then the image of the cartesian projection of the base change 
 is the preimage along `v` of the image of the cartesian projection at `V`. -/
 theorem range_toScheme_map_snd_of_factor (f : X ⟶ Y) (het : IsEtale B S hS f.hom)
     (hsep : IsSeparated B S hS f.hom)
-    (V : SmallEtale B S hS (selfFibreSquare B S hS f).1)
-    {V' : BigFppfOver B S hS} (v : V' ⟶ V.1.left)
-    (g : yoneda.obj V' ⟶ (selfFibreSquare B S hS f).1)
-    (hg : yoneda.map v ≫ V.1.hom = g) :
+    (V : SmallEtale B S hS (selfFibreSquare B S hS f).obj)
+    {V' : BigFppfOver B S hS} (v : V' ⟶ V.obj.left)
+    (g : yoneda.obj V' ⟶ (selfFibreSquare B S hS f).obj)
+    (hg : yoneda.map v ≫ V.obj.hom = g) :
     Set.range ((BigFppfOver.toScheme B S hS).map
         ((relativelyRepresentable_selfFibreDiagonal B S hS f hsep).snd g)) =
       (BigFppfOver.toScheme B S hS).map v ⁻¹'
@@ -121,17 +121,17 @@ theorem range_toScheme_map_snd_of_factor (f : X ⟶ Y) (het : IsEtale B S hS f.h
 /-- The image of the diagonal at `W` is the preimage along `k` of the image at `V`. -/
 private theorem diagonalChartRange_eq_comap (f : X ⟶ Y) (het : IsEtale B S hS f.hom)
     (hsep : IsSeparated B S hS f.hom)
-    {W V : SmallEtale B S hS (selfFibreSquare B S hS f).1} (k : W ⟶ V) :
+    {W V : SmallEtale B S hS (selfFibreSquare B S hS f).obj} (k : W ⟶ V) :
     diagonalChartRange B S hS f hsep W = chartSchemeMap k ⁻¹' diagonalChartRange B S hS f hsep V :=
   range_toScheme_map_snd_of_factor B S hS f het hsep V
-    ((SmallEtale.toOver B S hS (selfFibreSquare B S hS f).1).map k) W.obj.hom
+    ((SmallEtale.toOver B S hS (selfFibreSquare B S hS f).obj).map k) W.obj.hom
     (yoneda_map_toOver_map_comp_hom k)
 
 /-- The image of the diagonal in a chart is compatible with pullback along a morphism of
 charts: the image at `W` is the preimage along `k` of the image at `V`. -/
 theorem range_chartSchemeMap_diagonalChartHom_comap (f : X ⟶ Y) (het : IsEtale B S hS f.hom)
     (hsep : IsSeparated B S hS f.hom)
-    {W V : SmallEtale B S hS (selfFibreSquare B S hS f).1} (k : W ⟶ V) :
+    {W V : SmallEtale B S hS (selfFibreSquare B S hS f).obj} (k : W ⟶ V) :
     Set.range (chartSchemeMap (diagonalChartHom B S hS f het hsep W)) =
       chartSchemeMap k ⁻¹' Set.range (chartSchemeMap (diagonalChartHom B S hS f het hsep V)) := by
   rw [show chartSchemeMap (diagonalChartHom B S hS f het hsep W) =
@@ -148,7 +148,7 @@ theorem range_chartSchemeMap_diagonalChartHom_comap (f : X ⟶ Y) (het : IsEtale
 complement at `V`. -/
 theorem diagonalChartComplementOpens_le_comap (f : X ⟶ Y) (het : IsEtale B S hS f.hom)
     (hsep : IsSeparated B S hS f.hom)
-    {W V : SmallEtale B S hS (selfFibreSquare B S hS f).1} (k : W ⟶ V) :
+    {W V : SmallEtale B S hS (selfFibreSquare B S hS f).obj} (k : W ⟶ V) :
     diagonalChartComplementOpens B S hS f het hsep W ≤
       chartSchemeMap k ⁻¹ᵁ diagonalChartComplementOpens B S hS f het hsep V := by
   exact fun x hx hmem ↦ hx ((diagonalChartRange_eq_comap B S hS f het hsep k).ge hmem)
@@ -158,29 +158,29 @@ to the complement at `V` and its preimage, then include the complement at `W` in
 preimage. -/
 noncomputable def diagonalChartComplementMap (f : X ⟶ Y) (het : IsEtale B S hS f.hom)
     (hsep : IsSeparated B S hS f.hom)
-    {W V : SmallEtale B S hS (selfFibreSquare B S hS f).1} (k : W ⟶ V) :
+    {W V : SmallEtale B S hS (selfFibreSquare B S hS f).obj} (k : W ⟶ V) :
     diagonalChartComplement B S hS f het hsep W ⟶
       diagonalChartComplement B S hS f het hsep V :=
-  openChartHomOfLE B S hS (selfFibreSquare B S hS f).1 W
+  openChartHomOfLE B S hS (selfFibreSquare B S hS f).obj W
       (diagonalChartComplementOpens_le_comap B S hS f het hsep k) ≫
-    openChartRestrict B S hS (selfFibreSquare B S hS f).1 k
+    openChartRestrict B S hS (selfFibreSquare B S hS f).obj k
       (diagonalChartComplementOpens B S hS f het hsep V)
 
 /-- The complementary piece is functorial over the ambient chart. -/
 theorem diagonalChartComplementMap_comp_diagonalChartComplementHom (f : X ⟶ Y)
     (het : IsEtale B S hS f.hom) (hsep : IsSeparated B S hS f.hom)
-    {W V : SmallEtale B S hS (selfFibreSquare B S hS f).1} (k : W ⟶ V) :
+    {W V : SmallEtale B S hS (selfFibreSquare B S hS f).obj} (k : W ⟶ V) :
     diagonalChartComplementMap B S hS f het hsep k ≫
         diagonalChartComplementHom B S hS f het hsep V =
       diagonalChartComplementHom B S hS f het hsep W ≫ k :=
   (Category.assoc _ _ _).trans
-    ((congrArg (fun m ↦ openChartHomOfLE B S hS (selfFibreSquare B S hS f).1 W
+    ((congrArg (fun m ↦ openChartHomOfLE B S hS (selfFibreSquare B S hS f).obj W
         (diagonalChartComplementOpens_le_comap B S hS f het hsep k) ≫ m)
-      (openChartRestrict_comp_openChartInclusion B S hS (selfFibreSquare B S hS f).1 k
+      (openChartRestrict_comp_openChartInclusion B S hS (selfFibreSquare B S hS f).obj k
         (diagonalChartComplementOpens B S hS f het hsep V))).trans
       ((Category.assoc _ _ _).symm.trans
         (congrArg (fun m ↦ m ≫ k)
-          (openChartHomOfLE_comp_openChartInclusion B S hS (selfFibreSquare B S hS f).1 W
+          (openChartHomOfLE_comp_openChartInclusion B S hS (selfFibreSquare B S hS f).obj W
             (diagonalChartComplementOpens_le_comap B S hS f het hsep k)))))
 
 end AlgebraicGeometry.Space

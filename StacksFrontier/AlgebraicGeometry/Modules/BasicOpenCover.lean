@@ -89,7 +89,7 @@ family for the structure sheaf. -/
 private lemma isCompatible_of_basicOpenCoverDifference_eq_zero (f : ι → R)
     (s : (i : ι) → (structurePresheafInModuleCat R M).obj (op (basicOpen (f i))))
     (hs : basicOpenCoverDifference (M := M) f s = 0) :
-    TopCat.Presheaf.IsCompatible (structureSheafInType R M).1 (fun i ↦ basicOpen (f i)) s := by
+    TopCat.Presheaf.IsCompatible (structureSheafInType R M).obj (fun i ↦ basicOpen (f i)) s := by
   intro i j
   have hij := congrFun (congrFun hs i) j
   simp only [basicOpenCoverDifference, LinearMap.coe_mk, AddHom.coe_mk,

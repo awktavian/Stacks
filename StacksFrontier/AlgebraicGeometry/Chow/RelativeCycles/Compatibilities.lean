@@ -83,7 +83,7 @@ theorem baseChangeFamily_apply_fibreBaseChangeIso {X S S' : Scheme.{u}} (f : X �
     (x : (pullback.snd f g).fiber t) :
     (baseChangeFamily f g r α t : AlgebraicCycle ((pullback.snd f g).fiber t) ℤ) x =
       (baseChangeCyclePullback (residueFieldBaseChangeSituation g t)
-        (f.fiberToSpecResidueField (g t)) (r : ℤ) (α (g t))).1
+        (f.fiberToSpecResidueField (g t)) (r : ℤ) (α (g t))).val
           ((fibreBaseChangeIso f g t).hom x) := by
   rw [baseChangeFamily_eq_baseChangeFiberCycle]
   rfl
@@ -149,7 +149,7 @@ base change of `α` along `V ⟶ S`. -/
 @[stacks 0H4P "part (2): restriction is base change followed by flat pullback"]
 theorem restrictedFamily_eq_flatPullbackFamily_baseChangeFamily (r : ℕ)
     (α : FamilyOfCycles f r) :
-    (restrictedFamily f fU j i h r α).1 =
+    (restrictedFamily f fU j i h r α).val =
       flatPullbackFamily (pullback.snd f i) fU (pullback.lift j fU h) (pullback.lift_snd _ _ _) 0
         (relativeDimension_of_isOpenImmersion _) r (baseChangeFamily f i r α) := by
   have hres : ∀ t : V, IsIso (i.residueFieldMap t) := fun t => by
@@ -166,7 +166,7 @@ theorem restrictedFamily_eq_flatPullbackFamily_baseChangeFamily (r : ℕ)
     (relativeDimension_fiberRestrict _ _ _ _ t (relativeDimension_of_isOpenImmersion _)) (r : ℤ)
     (baseChangeFamily f i r α t)
   refine Eq.trans (Function.locallyFinsuppWithin.ext fun x => ?_) hflat
-  rw [(restrictedFamily f fU j i h r α).2 t x, cycleGroupRestrict_apply,
+  rw [(restrictedFamily f fU j i h r α).property t x, cycleGroupRestrict_apply,
     baseChangeFamily_eq_baseChangeFamilyOfResidueIso f i hres r α,
     baseChangeFamilyOfResidueIso_apply, ← Scheme.Hom.comp_apply,
     fiberRestrict_pullbackLift_comp_restrictedFiberMap]
@@ -222,7 +222,7 @@ theorem baseChangeFamily_flatPullbackFamily {X S U T : Scheme.{u}} (f : X ⟶ S)
     (fibreBaseChangeIso_hom_pullbackRestrict f fU j h g t) ((r : ℤ) + (e : ℤ)) z
   refine (baseChangeFamily_apply_fibreBaseChangeIso fU g (r + e) _ t z).trans
     (key.trans ?_)
-  change (baseChangeCyclePullback B sX (r : ℤ) (α (g t))).1
+  change (baseChangeCyclePullback B sX (r : ℤ) (α (g t))).val
       (j' ((fibreBaseChangeIso fU g t).hom z)) *
         flatPullbackWeight B.baseChange (pullback.snd sY B.g) j' ((r : ℤ) + 0 + (e : ℤ))
           ((fibreBaseChangeIso fU g t).hom z) =
@@ -308,10 +308,10 @@ theorem properPushforward_baseChangeCyclePullback_of_comp_eq (B : FlatBaseChange
     (z : CycleGroup B.base sA k) (y : (pullback sY B.g : Scheme.{u})) :
     (properPushforward B.baseChange (pullback.snd sA B.g) (pullback.snd sY B.g)
         (pullbackRestrict sY sA f hf B.g) (pullbackRestrict_snd sY sA f hf B.g) (k + B.c)
-        (baseChangeCyclePullback B sA k z)).1 y =
-      (baseChangeCyclePullback B sY k (properPushforward B.base sA sY f hf k z)).1 y := by
+        (baseChangeCyclePullback B sA k z)).val y =
+      (baseChangeCyclePullback B sY k (properPushforward B.base sA sY f hf k z)).val y := by
   subst hf
-  exact congrArg (fun c => c.1 y) (properPushforward_baseChangeCyclePullback B sY f k z)
+  exact congrArg (fun c => c.val y) (properPushforward_baseChangeCyclePullback B sY f k z)
 
 section ProperBaseChange
 

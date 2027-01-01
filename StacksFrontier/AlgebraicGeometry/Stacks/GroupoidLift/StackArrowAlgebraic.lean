@@ -52,7 +52,7 @@ theorem isAlgebraicSpace_arrSpace (h𝒳 : IsAlgebraicStack.{u, w} B S hS 𝒳.v
   let E := (Over.iteratedSliceEquiv V).op.congrLeft (E := Type u)
   let e'' : E.inverse.obj F ≅ pairIsom a ι := E.inverse.mapIso e' ≪≫ (E.unitIso.app _).symm
   exact isAlgebraicSpace_of_iso B S hS (OverShriek.presheafFunctor.mapIso e''.symm)
-    ((spacesOverSmallerBaseFunctor B V.left.1 S V.left.2 hS V.hom).obj ⟨F, hF⟩).property
+    ((spacesOverSmallerBaseFunctor B V.left.obj S V.left.property hS V.hom).obj ⟨F, hF⟩).property
 
 end StackChart
 

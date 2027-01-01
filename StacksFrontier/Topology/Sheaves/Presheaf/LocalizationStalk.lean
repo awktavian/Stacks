@@ -126,22 +126,22 @@ theorem localizationPresheaf_stalk_isLocalization
       (D.S.toLocalizationPresheaf.app (op U) aU)
       (D.S.toLocalizationPresheaf.app (op V) bV) hab
     change ({ U : Opens D.X // x ∈ U })ᵒᵖ at W
-    let i' : op U ⟶ op W.unop.1 := i.unop.op
-    let j' : op V ⟶ op W.unop.1 := j.unop.op
+    let i' : op U ⟶ op W.unop.val := i.unop.op
+    let j' : op V ⟶ op W.unop.val := j.unop.op
     change D.S.localizationPresheaf.map i' (D.S.toLocalizationPresheaf.app (op U) aU) =
       D.S.localizationPresheaf.map j' (D.S.toLocalizationPresheaf.app (op V) bV) at hij
-    rw [← NatTrans.naturality_apply (X := op U) (Y := op W.unop.1)
+    rw [← NatTrans.naturality_apply (X := op U) (Y := op W.unop.val)
         D.S.toLocalizationPresheaf i' aU,
-      ← NatTrans.naturality_apply (X := op V) (Y := op W.unop.1)
+      ← NatTrans.naturality_apply (X := op V) (Y := op W.unop.val)
         D.S.toLocalizationPresheaf j' bV] at hij
-    obtain ⟨c, hloc⟩ := (IsLocalization.eq_iff_exists (D.S.obj (op W.unop.1))
-      (D.S.localizationPresheaf.obj (op W.unop.1))).mp hij
-    refine ⟨⟨D.O.germ W.unop.1 x W.unop.2 c, ?_⟩, ?_⟩
-    · exact D.S.germ_mem_stalk W.unop.2 c.property
+    obtain ⟨c, hloc⟩ := (IsLocalization.eq_iff_exists (D.S.obj (op W.unop.val))
+      (D.S.localizationPresheaf.obj (op W.unop.val))).mp hij
+    refine ⟨⟨D.O.germ W.unop.val x W.unop.property c, ?_⟩, ?_⟩
+    · exact D.S.germ_mem_stalk W.unop.property c.property
     · rw [← ha, ← hb]
-      have h := congrArg (D.O.germ W.unop.1 x W.unop.2).hom hloc
-      rwa [map_mul, map_mul, D.O.germ_res_apply' i' x W.unop.2 aU,
-        D.O.germ_res_apply' j' x W.unop.2 bV] at h
+      have h := congrArg (D.O.germ W.unop.val x W.unop.property).hom hloc
+      rwa [map_mul, map_mul, D.O.germ_res_apply' i' x W.unop.property aU,
+        D.O.germ_res_apply' j' x W.unop.property bV] at h
 
 end Stacks.Presheaf.Localization
 

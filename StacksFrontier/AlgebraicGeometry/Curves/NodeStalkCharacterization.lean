@@ -81,12 +81,12 @@ theorem isNagataRing_stalk_of_isNagataScheme
     {X : Scheme.{u}} (hX : IsNagataScheme X) (x : X) :
     IsNagataRing (X.presheaf.stalk x) := by
   obtain ⟨U, hxU, -⟩ := hX x
-  let y : U.1 := ⟨x, hxU⟩
-  let : Algebra Γ(X, U.1) (X.presheaf.stalk (y : X)) :=
+  let y : U.val := ⟨x, hxU⟩
+  let : Algebra Γ(X, U.val) (X.presheaf.stalk (y : X)) :=
     X.presheaf.algebra_section_stalk y
-  have : IsLocalization.AtPrime (X.presheaf.stalk (y : X)) (U.2.primeIdealOf y).asIdeal :=
-    U.2.isLocalization_stalk y
-  exact isNagata_of_isLocalization Γ(X, U.1) (U.2.primeIdealOf y).asIdeal.primeCompl
+  have : IsLocalization.AtPrime (X.presheaf.stalk (y : X)) (U.property.primeIdealOf y).asIdeal :=
+    U.property.isLocalization_stalk y
+  exact isNagata_of_isLocalization Γ(X, U.val) (U.property.primeIdealOf y).asIdeal.primeCompl
     (X.presheaf.stalk (y : X)) (IsNagataScheme.isNagataRing_sections hX U)
 
 /-- **The local ring at a point of a scheme locally of finite type over a field is a Nagata
@@ -118,7 +118,7 @@ theorem deltaInvariant_eq_zero_of_isField {A : Type v} [CommRing A] (h : IsField
   have hrange :
       LinearMap.range (Algebra.linearMap A ↥(integralClosure A (FractionRing A))) = ⊤ := by
     refine LinearMap.range_eq_top.mpr fun y => ?_
-    obtain ⟨a, ha⟩ := (isIntegrallyClosed_iff (K := FractionRing A)).mp inferInstance y.2
+    obtain ⟨a, ha⟩ := (isIntegrallyClosed_iff (K := FractionRing A)).mp inferInstance y.property
     exact ⟨a, Subtype.ext ha⟩
   exact Module.length_eq_zero_iff.mpr (Submodule.Quotient.subsingleton_iff.mpr hrange)
 
@@ -167,7 +167,7 @@ theorem isNodalAlgebra_stalk_iff_deltaInvariant_eq_one_and_two_geometricBranches
     letI : Algebra k (X.presheaf.stalk x) := kToStalk.toAlgebra
     letI : Algebra k (X.residueField x) := ((X.residue x).hom.comp kToStalk).toAlgebra
     (IsNodalAlgebra k (X.presheaf.stalk x) ↔
-      Algebra.IsSeparableExtension k (X.residueField x) ∧
+      Algebra.IsTranscendentalSeparable k (X.residueField x) ∧
         IsReduced (X.presheaf.stalk x) ∧
           Ring.deltaInvariant (X.presheaf.stalk x) = 1 ∧
             numberOfGeometricBranches X x = 2) := by

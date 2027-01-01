@@ -70,7 +70,7 @@ theorem IsTopologicallyNilpotent.of_pow {R : Type*} [CommRing R] [TopologicalSpa
   refine (IsLinearTopology.hasBasis_ideal.tendsto_right_iff).2 fun I hI => ?_
   obtain ⟨k, hk⟩ := h.exists_pow_mem_of_mem_nhds hI
   refine Filter.eventually_atTop.2 ⟨n * k, fun m hm => ?_⟩
-  show a ^ m ∈ I
+  change a ^ m ∈ I
   rw [← Nat.sub_add_cancel hm, pow_add, pow_mul]
   exact I.mul_mem_left _ hk
 
@@ -95,16 +95,16 @@ theorem isNilpotent_of_surjective_of_appTop_eq_zero {X : Scheme.{u}} {R : CommRi
 /-- For weak ideals of definition `K ⊆ J` the closed immersion `Spec (A/J) → Spec (A/K)` is
 surjective: every prime of `A/K` pulls back to an open prime of `A`, which contains `J`. -/
 theorem surjective_spec_map_factor_of_weakIdeal (A : Type u) [CommRing A] [TopologicalSpace A]
-    [IsTopologicalRing A] {J K : WeakIdealsOfDefinition A} (h : K.1 ≤ J.1) :
+    [IsTopologicalRing A] {J K : WeakIdealsOfDefinition A} (h : K.val ≤ J.val) :
     Function.Surjective (Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h))) := by
   intro y
-  have hJ := (mem_openPrimes_iff_le_of_isWeakIdealOfDefinition A J.2 _).1
+  have hJ := (mem_openPrimes_iff_le_of_isWeakIdealOfDefinition A J.property _).1
     (spfOfQuotientOn_mem A K y)
   have hy : y ∈ Set.range (PrimeSpectrum.comap (Ideal.Quotient.factor h)) := by
     rw [range_comap_of_surjective _ _ (Ideal.Quotient.factor_surjective h)]
     intro x hx
     obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective x
-    have ha : a ∈ J.1 := by
+    have ha : a ∈ J.val := by
       rw [SetLike.mem_coe, RingHom.mem_ker, Ideal.Quotient.factor_mk,
         Ideal.Quotient.eq_zero_iff_mem] at hx
       exact hx
@@ -141,7 +141,7 @@ theorem mem_ker_of_mem_ker_schemeToLTRS_map_ι_comp {X : LTRS.{u}} {T : Scheme.{
     exact inf_eq_right.2 hO
   have heq := key _ hW
   have hinj : Function.Injective
-      ((schemeToLTRS.map W.ι).toHom.c.app (op ((Opens.map h.toHom.base).obj V))).1 :=
+      ((schemeToLTRS.map W.ι).toHom.c.app (op ((Opens.map h.toHom.base).obj V))).val :=
     injective_presheaf_map_of_eq T.presheaf heq _
   exact hinj (hs.trans (map_zero _).symm)
 
@@ -288,7 +288,7 @@ theorem exists_thickeningPullbackFst_eq (J : WeakIdealsOfDefinition A) (z : Z)
   let s0 : Spec (Z.residueField z) := IsLocalRing.closedPoint _
   have hl : thickeningPullbackFst A hA χ hi L (l s0) = z := by
     rw [← Scheme.Hom.comp_apply, hi.rep.lift'_fst p b hpb, Scheme.fromSpecResidueField_apply]
-  have hLJ : L.1 ≤ J.1 := inf_le_left
+  have hLJ : L.val ≤ J.val := inf_le_left
   let π := Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor hLJ))
   obtain ⟨y, hy⟩ := surjective_spec_map_factor_of_weakIdeal A hLJ
     (thickeningPullbackSnd A hA χ hi L (l s0))
@@ -305,7 +305,7 @@ theorem exists_thickeningPullbackFst_eq (J : WeakIdealsOfDefinition A) (z : Z)
     rw [← Scheme.Hom.comp_apply, hi.rep.lift'_snd _ _ htpb, Scheme.Hom.comp_apply, hw, hy]
   refine ⟨w, ?_⟩
   rw [← hi.rep.lift'_fst _ _ htpb, Scheme.Hom.comp_apply]
-  show thickeningPullbackFst A hA χ hi L (t w) = z
+  change thickeningPullbackFst A hA χ hi L (t w) = z
   rw [htw, hl]
 
 include hA χ hi in
@@ -332,8 +332,8 @@ sections over `U` are killed by `Z → 𝔛` form a weak ideal of definition `J'
 point `Spec (A/J') → 𝔛` factors through `Z`. -/
 theorem exists_weakIdeal_ker_eq_of_isThickening :
     ∃ J' : WeakIdealsOfDefinition A,
-      (∀ a, a ∈ J'.1 ↔
-        ((yonedaEquiv i).hom.toHom.c.app (op U)).1 ((weakChartSections A hA χ).1 a) = 0) ∧
+      (∀ a, a ∈ J'.val ↔
+        ((yonedaEquiv i).hom.toHom.c.app (op U)).val ((weakChartSections A hA χ).val a) = 0) ∧
       ∃ c : Spec (spfQuotientOn A J') ⟶ Z,
         schemeToLTRS.map c ≫ (yonedaEquiv i).hom = weakChartPoint A hA χ J' := by
   let W := pointPreimage (yonedaEquiv i).hom U
@@ -341,8 +341,8 @@ theorem exists_weakIdeal_ker_eq_of_isThickening :
     isCompact_iff_compactSpace.1 (isCompact_pointPreimage_of_isThickening A hA χ hi)
   let g := schemeToLTRS.map W.ι ≫ (yonedaEquiv i).hom
   have hg : Set.range g.toHom.base ⊆ U := range_pointPreimage_subset _ U
-  have hiff : ∀ t, (g.toHom.c.app (op U)).1 t = 0 ↔
-      ((yonedaEquiv i).hom.toHom.c.app (op U)).1 t = 0 := fun t =>
+  have hiff : ∀ t, (g.toHom.c.app (op U)).val t = 0 ↔
+      ((yonedaEquiv i).hom.toHom.c.app (op U)).val t = 0 := fun t =>
     ⟨fun h => mem_ker_iff.1 (mem_ker_of_mem_ker_schemeToLTRS_map_ι_comp _ W le_rfl
       (mem_ker_iff.2 h)),
      fun h => mem_ker_iff.1 (ker_le_ker_comp (schemeToLTRS.map W.ι) _ U (mem_ker_iff.2 h))⟩
@@ -367,25 +367,25 @@ theorem exists_weakIdeal_ker_eq_of_isThickening :
   let K : Ideal A :=
     Ideal.comap (weakChartSectionsRingEquiv A hA χ) ((ker (yonedaEquiv i).hom).ideal U)
   have hK : ∀ a, a ∈ K ↔
-      ((yonedaEquiv i).hom.toHom.c.app (op U)).1 ((weakChartSections A hA χ).1 a) = 0 :=
+      ((yonedaEquiv i).hom.toHom.c.app (op U)).val ((weakChartSections A hA χ).val a) = 0 :=
     fun _ => mem_ker_iff
-  have hJ₀K : J₀.1 ≤ K := fun a ha => (hK a).2 ((hiff _).1 (hJ₀ a ha))
+  have hJ₀K : J₀.val ≤ K := fun a ha => (hK a).2 ((hiff _).1 (hJ₀ a ha))
   have hKnil : ∀ a ∈ K, IsTopologicallyNilpotent a := by
     intro a ha
-    have h1 : (g.toHom.c.app (op U)).1 ((weakChartSections A hA χ).1 a) = 0 :=
+    have h1 : (g.toHom.c.app (op U)).val ((weakChartSections A hA χ).val a) = 0 :=
       (hiff _).2 ((hK a).1 ha)
     have h2 := (c_app_weakChartSections_eq_zero_iff_of_comp A hA χ
       (schemeToLTRS.map b₀ ≫ spfwQuotientPoint A hA J₀) g
       ((Category.assoc _ _ _).trans hb₀) a).1 h1
     rw [spfPointGammaHomOn_comp_spfwQuotientPoint] at h2
     have h3 : b₀.appTop ((Scheme.ΓSpecIso (spfQuotientOn A J₀)).inv
-        (Ideal.Quotient.mk J₀.1 a)) = 0 := h2
+        (Ideal.Quotient.mk J₀.val a)) = 0 := h2
     obtain ⟨n, hn⟩ := isNilpotent_of_surjective_of_appTop_eq_zero b₀ hsurj h3
     rw [← map_pow, Ideal.Quotient.eq_zero_iff_mem] at hn
-    exact IsTopologicallyNilpotent.of_pow (J₀.2.2 _ hn)
-  let J' : WeakIdealsOfDefinition A := ⟨K, Submodule.isOpen_mono hJ₀K J₀.2.1, hKnil⟩
+    exact IsTopologicallyNilpotent.of_pow (J₀.property.2 _ hn)
+  let J' : WeakIdealsOfDefinition A := ⟨K, Submodule.isOpen_mono hJ₀K J₀.property.1, hKnil⟩
   refine ⟨J', hK, ?_⟩
-  have hgJ' : ∀ a ∈ J'.1, (g.toHom.c.app (op U)).1 ((weakChartSections A hA χ).1 a) = 0 :=
+  have hgJ' : ∀ a ∈ J'.val, (g.toHom.c.app (op U)).val ((weakChartSections A hA χ).val a) = 0 :=
     fun a ha => (hiff _).2 ((hK a).1 ha)
   obtain ⟨b', hb', -⟩ := existsUnique_weakChartPoint_factor A hA χ J' g hg hgJ'
   have hspb := yoneda_map_comp_eq_yoneda_map_comp_weakChartPointMap A hA χ J' (a := W.ι) hb'.symm
@@ -396,28 +396,28 @@ theorem exists_weakIdeal_ker_eq_of_isThickening :
     refine (injective_iff_map_eq_zero (thickeningPullbackSnd A hA χ hi J').appTop.hom).2
       fun x hx => ?_
     obtain ⟨a, ha⟩ := Ideal.Quotient.mk_surjective ((Scheme.ΓSpecIso (spfQuotientOn A J')).hom x)
-    have hxa : x = (Scheme.ΓSpecIso (spfQuotientOn A J')).inv (Ideal.Quotient.mk J'.1 a) := by
+    have hxa : x = (Scheme.ΓSpecIso (spfQuotientOn A J')).inv (Ideal.Quotient.mk J'.val a) := by
       rw [ha]
       exact ((Scheme.ΓSpecIso (spfQuotientOn A J')).hom_inv_id_apply x).symm
     have h1 : ((schemeToLTRS.map (thickeningPullbackFst A hA χ hi J') ≫
-        (yonedaEquiv i).hom).toHom.c.app (op U)).1 ((weakChartSections A hA χ).1 a) = 0 := by
+        (yonedaEquiv i).hom).toHom.c.app (op U)).val ((weakChartSections A hA χ).val a) = 0 := by
       refine (c_app_weakChartSections_eq_zero_iff_of_comp A hA χ
         (schemeToLTRS.map (thickeningPullbackSnd A hA χ hi J') ≫ spfwQuotientPoint A hA J') _
         ((Category.assoc _ _ _).trans (thickeningPullback_w A hA χ hi J').symm) a).2 ?_
       rw [spfPointGammaHomOn_comp_spfwQuotientPoint]
-      show (thickeningPullbackSnd A hA χ hi J').appTop
-        ((Scheme.ΓSpecIso _).inv (Ideal.Quotient.mk J'.1 a)) = 0
+      change (thickeningPullbackSnd A hA χ hi J').appTop
+        ((Scheme.ΓSpecIso _).inv (Ideal.Quotient.mk J'.val a)) = 0
       rw [← hxa]
       exact hx
     have h2 : g = schemeToLTRS.map sct ≫ (schemeToLTRS.map (thickeningPullbackFst A hA χ hi J') ≫
         (yonedaEquiv i).hom) :=
       (congrArg (fun m => schemeToLTRS.map m ≫ (yonedaEquiv i).hom) hsct).symm.trans
         (schemeToLTRS_map_comp_comp _ _ _)
-    have h3 : (g.toHom.c.app (op U)).1 ((weakChartSections A hA χ).1 a) = 0 := by
+    have h3 : (g.toHom.c.app (op U)).val ((weakChartSections A hA χ).val a) = 0 := by
       have := ker_le_ker_comp (schemeToLTRS.map sct) _ U (mem_ker_iff.2 h1)
       rw [← h2] at this
       exact mem_ker_iff.1 this
-    have h4 : a ∈ J'.1 := (hK a).2 ((hiff _).1 h3)
+    have h4 : a ∈ J'.val := (hK a).2 ((hiff _).1 h3)
     rw [hxa, (Ideal.Quotient.eq_zero_iff_mem).2 h4, map_zero]
   have := IsClosedImmersion.isIso_of_injective_of_isAffine hinj
   refine ⟨inv (thickeningPullbackSnd A hA χ hi J') ≫ thickeningPullbackFst A hA χ hi J', ?_⟩
@@ -449,18 +449,18 @@ theorem isWeakIdealOfDefinitionOn_ker_of_isThickening :
   obtain ⟨J', hJ', -⟩ := exists_weakIdeal_ker_eq_of_isThickening hU.chart.ring.α
     hU.chart.admissible hU.chart.iso hi
   let e := weakChartSectionsHomeomorph hU.chart.ring.α hU.chart.admissible hU.chart.iso
-  have hmem : ∀ t, t ∈ (ker (yonedaEquiv i).hom).ideal U ↔ e.symm t ∈ J'.1 := fun t => by
-    have he : (weakChartSections hU.chart.ring.α hU.chart.admissible hU.chart.iso).1
+  have hmem : ∀ t, t ∈ (ker (yonedaEquiv i).hom).ideal U ↔ e.symm t ∈ J'.val := fun t => by
+    have he : (weakChartSections hU.chart.ring.α hU.chart.admissible hU.chart.iso).val
         (e.symm t) = t := e.apply_symm_apply t
     rw [hJ', he, mem_ker_iff]
   refine ⟨?_, fun t ht => ?_⟩
   · have heq : ((ker (yonedaEquiv i).hom).ideal U : Set (𝔛.obj.presheaf.obj (op U)).α) =
-        e.symm ⁻¹' J'.1 := Set.ext hmem
+        e.symm ⁻¹' J'.val := Set.ext hmem
     rw [heq]
-    exact J'.2.1.preimage e.symm.continuous
+    exact J'.property.1.preimage e.symm.continuous
   · have h := IsTopologicallyNilpotent.map
       (φ := weakChartSectionsRingEquiv hU.chart.ring.α hU.chart.admissible hU.chart.iso)
-      e.continuous (J'.2.2 _ ((hmem t).1 ht))
+      e.continuous (J'.property.2 _ ((hmem t).1 ht))
     have he : weakChartSectionsRingEquiv hU.chart.ring.α hU.chart.admissible hU.chart.iso
         (e.symm t) = t := e.apply_symm_apply t
     rwa [he] at h
@@ -469,7 +469,7 @@ theorem isWeakIdealOfDefinitionOn_ker_of_isThickening :
 of a thickening over `U` factors through the thickening. -/
 theorem exists_factor_of_isThickening {U : Opens 𝔛.obj} (hU : IsWeakAffineFormalOpen 𝔛.obj U)
     {T : Scheme.{u}} (f : schemeToLTRSObj T ⟶ 𝔛.obj) (hf : Set.range f.toHom.base ⊆ U)
-    (hkill : ∀ t ∈ (ker (yonedaEquiv i).hom).ideal U, (f.toHom.c.app (op U)).1 t = 0) :
+    (hkill : ∀ t ∈ (ker (yonedaEquiv i).hom).ideal U, (f.toHom.c.app (op U)).val t = 0) :
     ∃ k : T ⟶ Z, schemeToLTRS.map k ≫ (yonedaEquiv i).hom = f := by
   obtain ⟨J', hJ', c, hc⟩ := exists_weakIdeal_ker_eq_of_isThickening hU.chart.ring.α
     hU.chart.admissible hU.chart.iso hi
@@ -488,7 +488,7 @@ theorem isCutOutOn_ker_of_isThickening :
   refine ⟨fun hs T f hf hkill => ?_, fun h => ?_⟩
   · obtain ⟨k, hk⟩ := exists_factor_of_isThickening hi hU f hf hkill
     have key : ∀ f' : schemeToLTRSObj T ⟶ 𝔛.obj,
-        schemeToLTRS.map k ≫ (yonedaEquiv i).hom = f' → (f'.toHom.c.app (op V)).1 s = 0 := by
+        schemeToLTRS.map k ≫ (yonedaEquiv i).hom = f' → (f'.toHom.c.app (op V)).val s = 0 := by
       rintro _ rfl
       exact mem_ker_iff.1 (ker_le_ker_comp _ _ V hs)
     exact key f hk

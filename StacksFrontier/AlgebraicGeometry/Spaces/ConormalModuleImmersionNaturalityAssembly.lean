@@ -137,7 +137,7 @@ theorem modulePullbackCompIso_id_right {X Y : AlgebraicSpaces B S hS} (f : X ⟶
       Functor.isoWhiskerRight (modulePullbackIdIso B S hS Y) (modulePullback B S hS f) ≪≫
         (modulePullback B S hS f).leftUnitor :=
   ((modulePushforwardCoherence B S hS).modulePullbackCompIso_id_right f).trans
-    (congrArg (fun e : modulePullback B S hS (𝟙 Y) ≅ 𝟭 (Modules.{u, u} B S hS Y.1 Y.2) ↦
+    (congrArg (fun e : modulePullback B S hS (𝟙 Y) ≅ 𝟭 (Modules.{u, u} B S hS Y.obj Y.property) ↦
         Functor.isoWhiskerRight e (modulePullback B S hS f) ≪≫
           (modulePullback B S hS f).leftUnitor)
       (modulePushforwardCoherence_modulePullbackIdIso B S hS Y))
@@ -145,7 +145,7 @@ theorem modulePullbackCompIso_id_right {X Y : AlgebraicSpaces B S hS} (f : X ⟶
 /-- **The right unit law of [Stacks Project, Tag 03LU] at a module**: the composition comparison
 along `f ≫ 𝟙 Y`, read at `M`, is the inverse image along `f` of the unit law at `M`. -/
 theorem modulePullbackCompIso_id_right_hom_app {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (M : Modules.{u, u} B S hS Y.1 Y.2) :
+    (M : Modules.{u, u} B S hS Y.obj Y.property) :
     (modulePullbackCompIso B S hS f (𝟙 Y)).hom.app M =
       (modulePullback B S hS f).map ((modulePullbackIdIso B S hS Y).hom.app M) :=
   (congr_app (congrArg Iso.hom (modulePullbackCompIso_id_right B S hS f)) M).trans
@@ -325,7 +325,7 @@ theorem representedAssociatedModulePullbackIso_hom_id_comp
 /-- **The comparison of [Stacks Project, Tag 03LU] at two equal inner morphisms**, with the two
 transports of objects made explicit. -/
 theorem modulePullbackCompIso_hom_app_eq_of_eq {W X Y : AlgebraicSpaces B S hS}
-    (f : W ⟶ X) {g g' : X ⟶ Y} (hgg : g = g') (M : Modules.{u, u} B S hS Y.1 Y.2)
+    (f : W ⟶ X) {g g' : X ⟶ Y} (hgg : g = g') (M : Modules.{u, u} B S hS Y.obj Y.property)
     (e : (modulePullback B S hS g ⋙ modulePullback B S hS f).obj M =
       (modulePullback B S hS g' ⋙ modulePullback B S hS f).obj M)
     (e' : (modulePullback B S hS (f ≫ g')).obj M = (modulePullback B S hS (f ≫ g)).obj M) :
@@ -338,8 +338,8 @@ theorem modulePullbackCompIso_hom_app_eq_of_eq {W X Y : AlgebraicSpaces B S hS}
 comparison along `f` and the identity.** -/
 theorem modulePullbackCompIso_hom_app_representedSpaceMap_id_right {T₁ T₂ : BigFppfOver B S hS}
     (f : T₁ ⟶ T₂) (M : Modules.{u, u} B S hS
-      (⟨yoneda.obj T₂, isAlgebraicSpace_yoneda B S hS T₂⟩ : AlgebraicSpaces B S hS).1
-      (⟨yoneda.obj T₂, isAlgebraicSpace_yoneda B S hS T₂⟩ : AlgebraicSpaces B S hS).2) :
+      (⟨yoneda.obj T₂, isAlgebraicSpace_yoneda B S hS T₂⟩ : AlgebraicSpaces B S hS).obj
+      (⟨yoneda.obj T₂, isAlgebraicSpace_yoneda B S hS T₂⟩ : AlgebraicSpaces B S hS).property) :
     (modulePullbackCompIso B S hS (representedSpaceMap B S hS f)
           (representedSpaceMap B S hS (𝟙 T₂))).hom.app M =
       (modulePullbackCompIso B S hS (representedSpaceMap B S hS f)

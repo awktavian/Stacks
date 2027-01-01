@@ -148,13 +148,13 @@ private theorem finiteDimensional_twoFibreProduct_aux
     let w₀' : D𝒲.projection.Fiber (Deformation.residueFieldObject Λ k) :=
       (Classical.choice hD𝒲.predeformation.specialFiber).inverse.obj ⟨PUnit.unit⟩
     let PW := Deformation.chosenPushforwardsAtOfCofiberedInGroupoids
-      hD𝒲.predeformation.cofibered w₀'.1
+      hD𝒲.predeformation.cofibered w₀'.val
     let QH := Deformation.chosenPushforwardsAtOfCofiberedInGroupoids
-      hH'.predeformation.cofibered (mA.toFunctor.obj w₀'.1)
+      hH'.predeformation.cofibered (mA.toFunctor.obj w₀'.val)
     let QG := Deformation.chosenPushforwardsAtOfCofiberedInGroupoids
-      hG'.predeformation.cofibered (mB.toFunctor.obj w₀'.1)
+      hG'.predeformation.cofibered (mB.toFunctor.obj w₀'.val)
     let PF := Deformation.chosenPushforwardsAtOfCofiberedInGroupoids
-      hD𝒴.predeformation.cofibered (mF.toFunctor.obj (mA.toFunctor.obj w₀'.1))
+      hD𝒴.predeformation.cofibered (mF.toFunctor.obj (mA.toFunctor.obj w₀'.val))
     let := Deformation.naturalLocalizedTangentAddCommGroup PW hD𝒲.satisfiesRS
     let := Deformation.naturalLocalizedTangentModule PW hD𝒲.satisfiesRS
     let := Deformation.naturalLocalizedTangentAddCommGroup QH hH'.satisfiesRS
@@ -174,10 +174,10 @@ private theorem finiteDimensional_twoFibreProduct_aux
       AllInfFiniteDimensional D𝒲.projection) := by
   intro hA hB hF hG hX hZ hY D𝒲 D𝒳 D𝒵 D𝒴 _ _ _ _ mA mB mF data hD𝒲 hD𝒳 hD𝒵 hD𝒴 hA' hB' hH' hG'
     hlift' _ w₀' PW QH QG PF _ _ _ _ _ _ _ _
-  have hxA : D𝒳.projection.obj (mA.toFunctor.obj w₀'.1) = residueFieldObject Λ k :=
-    (Functor.congr_obj mA.projection_comm w₀'.1).trans w₀'.2
-  have hxB : D𝒵.projection.obj (mB.toFunctor.obj w₀'.1) = residueFieldObject Λ k :=
-    (Functor.congr_obj mB.projection_comm w₀'.1).trans w₀'.2
+  have hxA : D𝒳.projection.obj (mA.toFunctor.obj w₀'.val) = residueFieldObject Λ k :=
+    (Functor.congr_obj mA.projection_comm w₀'.val).trans w₀'.property
+  have hxB : D𝒵.projection.obj (mB.toFunctor.obj w₀'.val) = residueFieldObject Λ k :=
+    (Functor.congr_obj mB.projection_comm w₀'.val).trans w₀'.property
   refine ⟨fun hTX hTZ hInfY => ?_, fun hInfX hInfZ hD x hx P => ?_⟩
   · have h4 := (sixTermExact_twoFibreProduct B S hS iΛ p𝒳 p𝒴 p𝒵 Φ Ψ hΦ hΨ h𝒳 h𝒴 h𝒵 hRS𝒳 hRS𝒴
       hRS𝒵 w₀ hw₀base hfinite hqc).2.2.2.1
@@ -202,20 +202,20 @@ private theorem finiteDimensional_twoFibreProduct_aux
       finiteDimensional_localizedAutomorphismFunctorTangent_of_faithful (𝟭 _)
         ((Functor.id_comp _).trans mF.projection_comm.symm) hH'.satisfiesRS hD𝒳.satisfiesRS QH
         (chosenPushforwardsAtOfCofiberedInGroupoids hD𝒳.predeformation.cofibered
-          (mA.toFunctor.obj w₀'.1))
+          (mA.toFunctor.obj w₀'.val))
         (hInfX hD𝒳 _ hxA _)
     have hQG : FiniteDimensional k (localizedAutomorphismFunctorTangent QG) :=
       finiteDimensional_localizedAutomorphismFunctorTangent_of_faithful (𝟭 _)
         ((Functor.id_comp _).trans data.rightFunctor_projection.symm) hG'.satisfiesRS
         hD𝒵.satisfiesRS QG
         (chosenPushforwardsAtOfCofiberedInGroupoids hD𝒵.predeformation.cofibered
-          (mB.toFunctor.obj w₀'.1))
+          (mB.toFunctor.obj w₀'.val))
         (hInfZ hD𝒵 _ hxB _)
     have hPW : FiniteDimensional k (localizedAutomorphismFunctorTangent PW) :=
       Module.Finite.of_injective _ h1
     obtain ⟨j, -⟩ := existsUnique_pointIso hD𝒲.predeformation ⟨x, hx⟩ w₀'
-    exact finiteDimensional_localizedAutomorphismFunctorTangent_of_hom hD.satisfiesRS j.hom.1
-      w₀'.2 P PW hPW
+    exact finiteDimensional_localizedAutomorphismFunctorTangent_of_hom hD.satisfiesRS j.hom.val
+      w₀'.property P PW hPW
 
 /-- **Finite-dimensional tangent spaces for a 2-fibre product** (exactness at `T𝓕_𝒲` in
 Stacks 07X2): the tangent space of `𝒲 = 𝒳 ×_𝒴 𝒵` at `w₀` is finite dimensional as soon as those

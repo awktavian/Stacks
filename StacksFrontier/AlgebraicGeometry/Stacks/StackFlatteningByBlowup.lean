@@ -53,18 +53,18 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 `b : A' ⟶ A`, an open subspace `V ⊆ A` and a closed subspace `Z ⊆ A` with disjoint point sets,
 the inverse image `b⁻¹V` lies in the open complement of `b⁻¹Z` in `A'`. -/
 theorem preimage_le_openComplement_preimage_of_disjoint {A A' : AlgebraicSpaces B S hS}
-    (b : A' ⟶ A) (V : OpenSubspaces B S hS A.1) (Z : ClosedSubspaces B S hS A.1)
-    (h : Disjoint (subspacePointSet B S hS A.1 V.1) (subspacePointSet B S hS A.1 Z.1)) :
-    V.1.preimage b.hom ≤
-      (openComplementOfClosedSubspace B S hS A' (preimageClosedSubspace b Z)).1 := by
+    (b : A' ⟶ A) (V : OpenSubspaces B S hS A.obj) (Z : ClosedSubspaces B S hS A.obj)
+    (h : Disjoint (subspacePointSet B S hS A.obj V.val) (subspacePointSet B S hS A.obj Z.val)) :
+    V.val.preimage b.hom ≤
+      (openComplementOfClosedSubspace B S hS A' (preimageClosedSubspace b Z)).val := by
   refine le_of_range_pointsMap_ι_subset B S hS
-    (openComplementOfClosedSubspace B S hS A' (preimageClosedSubspace b Z)).2 ?_
-  show _ ⊆ subspacePointSet B S hS A'.1
-    (openComplementOfClosedSubspace B S hS A' (preimageClosedSubspace b Z)).1
+    (openComplementOfClosedSubspace B S hS A' (preimageClosedSubspace b Z)).property ?_
+  change _ ⊆ subspacePointSet B S hS A'.obj
+    (openComplementOfClosedSubspace B S hS A' (preimageClosedSubspace b Z)).val
   rw [subspacePointSet_openComplement, range_pointsMap_preimage_ι]
   intro x hx hxZ
-  change x ∈ Set.range (pointsMap B S hS (Z.1.preimage b.hom).toFunctor
-    (Z.1.preimage b.hom).ι) at hxZ
+  change x ∈ Set.range (pointsMap B S hS (Z.val.preimage b.hom).toFunctor
+    (Z.val.preimage b.hom).ι) at hxZ
   rw [range_pointsMap_preimage_ι] at hxZ
   exact Set.disjoint_left.mp h hx hxZ
 
@@ -73,6 +73,16 @@ end AlgebraicGeometry.Space
 namespace AlgebraicGeometry.Stack.AlgebraicStacks
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
+
+/-- Pullbacks of presheaves on the big fppf site of `S` (instance search times out without this
+shortcut). -/
+local instance hasPullbacks_presheaf_StackFlatteningByBlowup :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+local instance (priority := high) hasPullback_presheaf_StackFlatteningByBlowup
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
 
 /-- **A closed substack of a base change of a quasi-compact quasi-separated 1-morphism is
 quasi-compact and quasi-separated over the new base.** For `f : 𝒳 ⟶ 𝒴` quasi-compact and
@@ -112,21 +122,21 @@ self-intersection of a chart of `𝒳_{Y'}` are flat over `Y'` and contain the c
 exceptional divisor, hence agree, so `U'` cuts out a closed substack (Stacks 0507), flat and of
 finite presentation over `Y'` because `U'` is. -/
 theorem exists_isAdmissibleBlowup_isClosedSubstack_isFlat_isFinitePresentation
-    (h087E : ∀ {A X : AlgebraicSpaces B S hS} (g : X ⟶ A) (U : Space.OpenSubspaces B S hS A.1),
-      Space.IsQuasiCompactSpace B S hS A.1 →
-      Space.IsAbsolutelyQuasiSeparated B S hS B.contains_terminal A.1 →
-      Space.IsQuasiCompactSpace B S hS U.1.toFunctor → Space.IsFiniteType B S hS g.hom →
-      Space.IsQuasiSeparated B S hS g.hom → Space.IsFlat B S hS (pullback.snd g.hom U.1.ι) →
-      Space.IsLocallyOfFinitePresentation B S hS (pullback.snd g.hom U.1.ι) →
-      ∃ (A' : AlgebraicSpaces B S hS) (b : A' ⟶ A) (Z : Space.ClosedSubspaces B S hS A.1),
-        Space.IsFinitePresentation B S hS Z.1.ι ∧
-          Disjoint (Space.subspacePointSet B S hS A.1 U.1)
-            (Space.subspacePointSet B S hS A.1 Z.1) ∧
+    (h087E : ∀ {A X : AlgebraicSpaces B S hS} (g : X ⟶ A) (U : Space.OpenSubspaces B S hS A.obj),
+      Space.IsQuasiCompactSpace B S hS A.obj →
+      Space.IsAbsolutelyQuasiSeparated B S hS B.contains_terminal A.obj →
+      Space.IsQuasiCompactSpace B S hS U.val.toFunctor → Space.IsFiniteType B S hS g.hom →
+      Space.IsQuasiSeparated B S hS g.hom → Space.IsFlat B S hS (pullback.snd g.hom U.val.ι) →
+      Space.IsLocallyOfFinitePresentation B S hS (pullback.snd g.hom U.val.ι) →
+      ∃ (A' : AlgebraicSpaces B S hS) (b : A' ⟶ A) (Z : Space.ClosedSubspaces B S hS A.obj),
+        Space.IsFinitePresentation B S hS Z.val.ι ∧
+          Disjoint (Space.subspacePointSet B S hS A.obj U.val)
+            (Space.subspacePointSet B S hS A.obj Z.val) ∧
           Space.IsBlowupAlong B S hS Z b ∧
           Space.IsFlat B S hS
-            (Space.strictTransformSpaceToBlowUp B S hS g b (Z.1.preimage b.hom)).hom ∧
+            (Space.strictTransformSpaceToBlowUp B S hS g b (Z.val.preimage b.hom)).hom ∧
           Space.IsFinitePresentation B S hS
-            (Space.strictTransformSpaceToBlowUp B S hS g b (Z.1.preimage b.hom)).hom)
+            (Space.strictTransformSpaceToBlowUp B S hS g b (Z.val.preimage b.hom)).hom)
     {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hY : IsAlgebraicSpace B S hS Y)
     (hYqc : Space.IsQuasiCompactSpace B S hS Y)
     (hYqs : Space.IsAbsolutelyQuasiSeparated B S hS B.contains_terminal Y)
@@ -141,20 +151,20 @@ theorem exists_isAdmissibleBlowup_isClosedSubstack_isFlat_isFinitePresentation
     ∃ (Y' : AlgebraicSpaces B S hS) (b : Y' ⟶ ⟨Y, hY⟩),
       Space.IsAdmissibleBlowup B S hS ⟨V, hV⟩ b ∧
         ∃ P : ObjectProperty (twoFibreProductSquare B S hS
-            (algebraicSpaceStackMap.{u, w} B S hS Y'.2 hY b.hom) f).pt.val.val.obj,
+            (algebraicSpaceStackMap.{u, w} B S hS Y'.property hY b.hom) f).pt.val.val.obj,
           IsClosedSubstack _ P ∧
           (∀ x, ((twoFibreProductSquare B S hS
-              (algebraicSpaceStackMap.{u, w} B S hS Y'.2 hY b.hom) f).fst.hom.hom.obj
+              (algebraicSpaceStackMap.{u, w} B S hS Y'.property hY b.hom) f).fst.hom.hom.obj
                 x).fiber.as ∈ (V.preimage b.hom).obj (Opposite.op ((twoFibreProductSquare B S hS
-                  (algebraicSpaceStackMap.{u, w} B S hS Y'.2 hY b.hom) f).fst.hom.hom.obj
+                  (algebraicSpaceStackMap.{u, w} B S hS Y'.property hY b.hom) f).fst.hom.hom.obj
                     x).base) →
             P x) ∧
           ∀ hP : IsAlgebraicStack.{u, w} B S hS (fullSubcategoryBased _ P),
             IsFlat B S hS (fullSubcategoryInclusion _ P hP ≫ (twoFibreProductSquare B S hS
-              (algebraicSpaceStackMap.{u, w} B S hS Y'.2 hY b.hom) f).fst) ∧
+              (algebraicSpaceStackMap.{u, w} B S hS Y'.property hY b.hom) f).fst) ∧
             IsFinitePresentation B S hS (fullSubcategoryInclusion _ P hP ≫
               (twoFibreProductSquare B S hS
-                (algebraicSpaceStackMap.{u, w} B S hS Y'.2 hY b.hom) f).fst) := by
+                (algebraicSpaceStackMap.{u, w} B S hS Y'.property hY b.hom) f).fst) := by
   classical
   obtain ⟨U, -, c, φ, hcsm, hcsu, ⟨ec⟩, hφft, -, hφqs⟩ :=
     Stack.exists_isAffine_smooth_surjective_chart B S hS hY hYqc hYqs f hft
@@ -172,17 +182,18 @@ theorem exists_isAdmissibleBlowup_isClosedSubstack_isFlat_isFinitePresentation
     h087E g ⟨V, hV⟩ hYqc hYqs hVqc hφft hφqs hφVfl hφVlfp
   refine ⟨Y', b, ⟨Z, hZfp, hdisj, hb⟩, ?_⟩
   -- the chart `U_{Y'} ⟶ 𝒳_{Y'}`
-  let Q := twoFibreProductSquare B S hS (algebraicSpaceStackMap.{u, w} B S hS Y'.2 hY b.hom) f
+  let Q :=
+    twoFibreProductSquare B S hS (algebraicSpaceStackMap.{u, w} B S hS Y'.property hY b.hom) f
   have hQ : Bicategory.IsTwoFibreProduct Q := isTwoFibreProduct_twoFibreProductSquare B S hS _ f
   let P := Space.strictTransformPullback B S hS g b
   obtain ⟨c', hc'sm, hc'su, ⟨ec'⟩, -⟩ := Stack.exists_smooth_surjective_baseChangedChart B S hS
-    hY Y'.2 hUsp P.2 f b.hom c φ ec (IsPullback.of_hasPullback φ b.hom).flip Q hQ
+    hY Y'.property hUsp P.property f b.hom c φ ec (IsPullback.of_hasPullback φ b.hom).flip Q hQ
   -- the closed substack cut out by the strict transform `U'`
   obtain ⟨Qp, hQc, hQV, hQfl⟩ :=
     Stack.exists_isClosedSubstack_isFlat_isLocallyOfFinitePresentation_of_openComplement_le
       Q.fst c' (hc'sm hcsm) (hc'su hcsu) (Space.strictTransformPullbackToBlowUp B S hS g b)
       ⟨ec'⟩ (Space.preimageClosedSubspace b Z) hb.isPullbackDefined
-      (Space.strictTransform B S hS g b (Z.1.preimage b.hom))
+      (Space.strictTransform B S hS g b (Z.val.preimage b.hom))
       (Space.exceptionalPreimageComplement_le_strictTransformSubfunctor B S hS g b Z hb)
       hU'fl hU'fp.1
   refine ⟨Qp, hQc, fun x hx => hQV x

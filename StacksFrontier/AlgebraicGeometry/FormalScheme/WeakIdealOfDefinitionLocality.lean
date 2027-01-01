@@ -80,19 +80,19 @@ restriction to a member. -/
 theorem exists_forall_restrict_mem_subset {ι : Type u} [Finite ι] (U : ι → Opens X)
     {V : Set (X.presheaf.obj (op (iSup U))).α} (hV : V ∈ nhds 0) :
     ∃ W : (i : ι) → Set (X.presheaf.obj (op (U i))).α, (∀ i, W i ∈ nhds 0) ∧
-      ∀ x, (∀ i, (X.presheaf.map (homOfLE (le_iSup U i)).op).1 x ∈ W i) → x ∈ V := by
+      ∀ x, (∀ i, (X.presheaf.map (homOfLE (le_iSup U i)).op).val x ∈ W i) → x ∈ V := by
   obtain ⟨hc⟩ := X.IsSheaf.isSheafPairwiseIntersections U
   have hnhds : ∀ {J : Type u} [Category.{u} J] {F : J ⥤ TopCommRingCat.{u}} {c : Cone F},
       IsLimit c → nhds (0 : c.pt.α) =
-        ⨅ j, Filter.comap ((c.π.app j).1 : c.pt.α → (F.obj j).α) (nhds 0) := by
+        ⨅ j, Filter.comap ((c.π.app j).val : c.pt.α → (F.obj j).α) (nhds 0) := by
     intro J _ F c hc
     have ht : (inferInstance : TopologicalSpace c.pt.α) =
-        ⨅ j, TopologicalSpace.induced ((c.π.app j).1 : c.pt.α → (F.obj j).α) inferInstance :=
+        ⨅ j, TopologicalSpace.induced ((c.π.app j).val : c.pt.α → (F.obj j).α) inferInstance :=
       TopCat.induced_of_isLimit ((forget₂ TopCommRingCat TopCat).mapCone c)
         (isLimitOfPreserves (forget₂ TopCommRingCat TopCat) hc)
     rw [congrArg (fun t : TopologicalSpace c.pt.α => @nhds _ t (0 : c.pt.α)) ht, nhds_iInf]
     exact iInf_congr fun j => by rw [nhds_induced, map_zero]
-  have hle : (⨅ i, Filter.comap ((X.presheaf.map (homOfLE (le_iSup U i)).op).1 :
+  have hle : (⨅ i, Filter.comap ((X.presheaf.map (homOfLE (le_iSup U i)).op).val :
         (X.presheaf.obj (op (iSup U))).α → (X.presheaf.obj (op (U i))).α) (nhds 0)) ≤
       nhds (0 : (X.presheaf.obj (op (iSup U))).α) := by
     refine le_trans ?_ (hnhds hc).ge
@@ -104,19 +104,19 @@ theorem exists_forall_restrict_mem_subset {ι : Type u} [Finite ι] (U : ι → 
       | pair i i' =>
         have hfun : (fun x : (X.presheaf.obj (op (iSup U))).α =>
               (X.presheaf.map (homOfLE ((inf_le_left : U i ⊓ U i' ≤ U i).trans
-                (le_iSup U i))).op).1 x) =
-            (X.presheaf.map (homOfLE (inf_le_left : U i ⊓ U i' ≤ U i)).op).1 ∘
-              (X.presheaf.map (homOfLE (le_iSup U i)).op).1 := by
+                (le_iSup U i))).op).val x) =
+            (X.presheaf.map (homOfLE (inf_le_left : U i ⊓ U i' ≤ U i)).op).val ∘
+              (X.presheaf.map (homOfLE (le_iSup U i)).op).val := by
           funext x
-          change (X.presheaf.map _).1 x = ((X.presheaf.map _ ≫ X.presheaf.map _).1 x)
+          change (X.presheaf.map _).val x = ((X.presheaf.map _ ≫ X.presheaf.map _).val x)
           rw [← X.presheaf.map_comp]
           rfl
         change (⨅ i, Filter.comap _ (nhds 0)) ≤
           Filter.comap (fun x => (X.presheaf.map (homOfLE ((inf_le_left :
-            U i ⊓ U i' ≤ U i).trans (le_iSup U i))).op).1 x) (nhds 0)
+            U i ⊓ U i' ≤ U i).trans (le_iSup U i))).op).val x) (nhds 0)
         rw [hfun, ← Filter.comap_comap]
         refine (iInf_le _ i).trans (Filter.comap_mono (Filter.tendsto_iff_comap.mp ?_))
-        exact (X.presheaf.map (homOfLE (inf_le_left : U i ⊓ U i' ≤ U i)).op).2.tendsto'
+        exact (X.presheaf.map (homOfLE (inf_le_left : U i ⊓ U i' ≤ U i)).op).property.tendsto'
           0 0 (map_zero _)
   obtain ⟨t, ht, rfl⟩ := (Filter.mem_iInf_of_finite V).mp (hle hV)
   choose W hW hWt using fun i => Filter.mem_comap.mp (ht i)

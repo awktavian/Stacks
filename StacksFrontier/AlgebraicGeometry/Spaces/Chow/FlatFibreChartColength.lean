@@ -72,53 +72,54 @@ geometric point `x̄` of `X`, the length of `𝒪_{U, u} / 𝔪_v 𝒪_{U, u}` o
 length of `𝒪_{X, x̄} / 𝔪_{f(x̄)} 𝒪_{X, x̄}` over `𝒪_{X, x̄}`. -/
 theorem length_quotient_map_maximalIdeal_etaleLocalRingMap_eq_chartLocalRing
     {Xs Ys : AlgebraicSpaces B S hS} (f : Xs ⟶ Ys)
-    (xbar : GeometricPoint B S hS Xs.1) (N : SmallEtaleNeighborhood xbar)
-    (Wc : SmallEtale B S hS Ys.1) (g : N.chart.obj.left ⟶ Wc.obj.left)
+    (xbar : GeometricPoint B S hS Xs.obj) (N : SmallEtaleNeighborhood xbar)
+    (Wc : SmallEtale B S hS Ys.obj) (g : N.chart.obj.left ⟶ Wc.obj.left)
     (hcomm : N.chart.obj.hom ≫ f.hom = yoneda.map g ≫ Wc.obj.hom) :
-    letI : IsLocalRing ↥(etaleLocalRing B S hS Ys.1 (geometricPointMap f.hom xbar)) :=
-      isLocalRing_etaleLocalRing B S hS Ys.1 Ys.2 _
-    Module.length ↥(chartLocalRing B S hS Xs.1 N)
-        (↥(chartLocalRing B S hS Xs.1 N) ⧸
+    letI : IsLocalRing ↥(etaleLocalRing B S hS Ys.obj (geometricPointMap f.hom xbar)) :=
+      isLocalRing_etaleLocalRing B S hS Ys.obj Ys.property _
+    Module.length ↥(chartLocalRing B S hS Xs.obj N)
+        (↥(chartLocalRing B S hS Xs.obj N) ⧸
           Ideal.map (((BigFppfOver.toScheme B S hS).map g).stalkMap
-              (chartPoint B S hS Xs.1 N)).hom
+              (chartPoint B S hS Xs.obj N)).hom
             (maximalIdeal ((chartScheme Wc).presheaf.stalk
               (((BigFppfOver.toScheme B S hS).map g).base
-                (chartPoint B S hS Xs.1 N))))) =
-      Module.length ↥(etaleLocalRing B S hS Xs.1 xbar)
-        (↥(etaleLocalRing B S hS Xs.1 xbar) ⧸
-          Ideal.map (etaleLocalRingMap Xs.2 f.hom xbar)
-            (maximalIdeal ↥(etaleLocalRing B S hS Ys.1
+                (chartPoint B S hS Xs.obj N))))) =
+      Module.length ↥(etaleLocalRing B S hS Xs.obj xbar)
+        (↥(etaleLocalRing B S hS Xs.obj xbar) ⧸
+          Ideal.map (etaleLocalRingMap Xs.property f.hom xbar)
+            (maximalIdeal ↥(etaleLocalRing B S hS Ys.obj
               (geometricPointMap f.hom xbar)))) := by
-  have : IsLocalRing ↥(etaleLocalRing B S hS Ys.1 (geometricPointMap f.hom xbar)) :=
-    isLocalRing_etaleLocalRing B S hS Ys.1 Ys.2 _
-  have : IsLocalRing ↥(etaleLocalRing B S hS Xs.1 xbar) :=
-    isLocalRing_etaleLocalRing B S hS Xs.1 Xs.2 xbar
-  let : Algebra ↥(chartLocalRing B S hS Xs.1 N) ↥(etaleLocalRing B S hS Xs.1 xbar) :=
-    (chartLocalRingToEtaleLocalRing B S hS Xs.1 Xs.2 N).toAlgebra
-  have : Module.Flat ↥(chartLocalRing B S hS Xs.1 N) ↥(etaleLocalRing B S hS Xs.1 xbar) :=
-    flat_chartLocalRingToEtaleLocalRing B S hS Xs.1 Xs.2 N
-  have : IsLocalHom (algebraMap ↥(chartLocalRing B S hS Xs.1 N)
-      ↥(etaleLocalRing B S hS Xs.1 xbar)) :=
-    isLocalHom_chartLocalRingToEtaleLocalRing B S hS Xs.1 Xs.2 N
+  have : IsLocalRing ↥(etaleLocalRing B S hS Ys.obj (geometricPointMap f.hom xbar)) :=
+    isLocalRing_etaleLocalRing B S hS Ys.obj Ys.property _
+  have : IsLocalRing ↥(etaleLocalRing B S hS Xs.obj xbar) :=
+    isLocalRing_etaleLocalRing B S hS Xs.obj Xs.property xbar
+  let : Algebra ↥(chartLocalRing B S hS Xs.obj N) ↥(etaleLocalRing B S hS Xs.obj xbar) :=
+    (chartLocalRingToEtaleLocalRing B S hS Xs.obj Xs.property N).toAlgebra
+  have : Module.Flat ↥(chartLocalRing B S hS Xs.obj N) ↥(etaleLocalRing B S hS Xs.obj xbar) :=
+    flat_chartLocalRingToEtaleLocalRing B S hS Xs.obj Xs.property N
+  have : IsLocalHom (algebraMap ↥(chartLocalRing B S hS Xs.obj N)
+      ↥(etaleLocalRing B S hS Xs.obj xbar)) :=
+    isLocalHom_chartLocalRingToEtaleLocalRing B S hS Xs.obj Xs.property N
   have hid := (Ideal.map_map
-      (((BigFppfOver.toScheme B S hS).map g).stalkMap (chartPoint B S hS Xs.1 N)).hom
-      (chartLocalRingToEtaleLocalRing B S hS Xs.1 Xs.2 N)
+      (((BigFppfOver.toScheme B S hS).map g).stalkMap (chartPoint B S hS Xs.obj N)).hom
+      (chartLocalRingToEtaleLocalRing B S hS Xs.obj Xs.property N)
       (I := maximalIdeal ((chartScheme Wc).presheaf.stalk
-        (((BigFppfOver.toScheme B S hS).map g).base (chartPoint B S hS Xs.1 N))))).trans
+        (((BigFppfOver.toScheme B S hS).map g).base (chartPoint B S hS Xs.obj N))))).trans
     ((congrArg (fun φ => Ideal.map φ (maximalIdeal ((chartScheme Wc).presheaf.stalk
-        (((BigFppfOver.toScheme B S hS).map g).base (chartPoint B S hS Xs.1 N)))))
+        (((BigFppfOver.toScheme B S hS).map g).base (chartPoint B S hS Xs.obj N)))))
       (etaleLocalRingMap_comp_chartLocalRingToEtaleLocalRing B S hS f xbar N Wc g hcomm)).trans
       (Ideal.map_map
-        (chartLocalRingToEtaleLocalRing B S hS Ys.1 Ys.2 (targetNeighborhood B S hS N Wc g hcomm))
-        (etaleLocalRingMap Xs.2 f.hom xbar)).symm)
+        (chartLocalRingToEtaleLocalRing B S hS Ys.obj Ys.property
+            (targetNeighborhood B S hS N Wc g hcomm))
+        (etaleLocalRingMap Xs.property f.hom xbar)).symm)
   rw [length_baseChange_eq_of_map_maximalIdeal _ _
-      (map_maximalIdeal_chartLocalRingToEtaleLocalRing B S hS Xs.1 Xs.2 N) _,
-    length_baseChange_quotient_eq (chartLocalRingToEtaleLocalRing B S hS Xs.1 Xs.2 N) _]
-  exact congrArg (fun J : Ideal ↥(etaleLocalRing B S hS Xs.1 xbar) =>
-      Module.length ↥(etaleLocalRing B S hS Xs.1 xbar)
-        (↥(etaleLocalRing B S hS Xs.1 xbar) ⧸ J))
-    (hid.trans (congrArg (Ideal.map (etaleLocalRingMap Xs.2 f.hom xbar))
-      (map_maximalIdeal_chartLocalRingToEtaleLocalRing B S hS Ys.1 Ys.2
+      (map_maximalIdeal_chartLocalRingToEtaleLocalRing B S hS Xs.obj Xs.property N) _,
+    length_baseChange_quotient_eq (chartLocalRingToEtaleLocalRing B S hS Xs.obj Xs.property N) _]
+  exact congrArg (fun J : Ideal ↥(etaleLocalRing B S hS Xs.obj xbar) =>
+      Module.length ↥(etaleLocalRing B S hS Xs.obj xbar)
+        (↥(etaleLocalRing B S hS Xs.obj xbar) ⧸ J))
+    (hid.trans (congrArg (Ideal.map (etaleLocalRingMap Xs.property f.hom xbar))
+      (map_maximalIdeal_chartLocalRingToEtaleLocalRing B S hS Ys.obj Ys.property
         (targetNeighborhood B S hS N Wc g hcomm))))
 
 /-- **The colength of the extended maximal ideal at a point of an arbitrary étale chart.**  Let
@@ -131,22 +132,22 @@ the image of `u` in `V`.  Then
 -/
 theorem length_quotient_map_maximalIdeal_etaleLocalRingMap_eq_chartStalk
     (X : AlgebraicSpaces B S hS) (Y : AlgebraicSpaces B S hS) (f : X ⟶ Y)
-    (xbar : GeometricPoint B S hS X.1)
-    (U : SmallEtale B S hS X.1) (V : SmallEtale B S hS Y.1)
+    (xbar : GeometricPoint B S hS X.obj)
+    (U : SmallEtale B S hS X.obj) (V : SmallEtale B S hS Y.obj)
     (g : U.obj.left ⟶ V.obj.left)
     (hcomm : U.obj.hom ≫ f.hom = yoneda.map g ≫ V.obj.hom)
-    (u : chartScheme U) (hu : chartSchemeToPoints B S hS X.1 U u = xbar.image) :
-    letI : IsLocalRing ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom xbar)) :=
-      isLocalRing_etaleLocalRing B S hS Y.1 Y.2 _
+    (u : chartScheme U) (hu : chartSchemeToPoints B S hS X.obj U u = xbar.image) :
+    letI : IsLocalRing ↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom xbar)) :=
+      isLocalRing_etaleLocalRing B S hS Y.obj Y.property _
     Module.length ((chartScheme U).presheaf.stalk u)
         ((chartScheme U).presheaf.stalk u ⧸
           Ideal.map (((BigFppfOver.toScheme B S hS).map g).stalkMap u).hom
             (maximalIdeal ((chartScheme V).presheaf.stalk
               (((BigFppfOver.toScheme B S hS).map g).base u)))) =
-      Module.length ↥(etaleLocalRing B S hS X.1 xbar)
-        (↥(etaleLocalRing B S hS X.1 xbar) ⧸
-          Ideal.map (etaleLocalRingMap X.2 f.hom xbar)
-            (maximalIdeal ↥(etaleLocalRing B S hS Y.1
+      Module.length ↥(etaleLocalRing B S hS X.obj xbar)
+        (↥(etaleLocalRing B S hS X.obj xbar) ⧸
+          Ideal.map (etaleLocalRingMap X.property f.hom xbar)
+            (maximalIdeal ↥(etaleLocalRing B S hS Y.obj
               (geometricPointMap f.hom xbar)))) := by
   obtain ⟨N, rfl, rfl⟩ := exists_smallEtaleNeighborhood_chart_eq B S hS X xbar U u hu
   exact length_quotient_map_maximalIdeal_etaleLocalRingMap_eq_chartLocalRing B S hS f xbar N

@@ -126,7 +126,7 @@ structure morphism of a stage**, the counterpart at `Xᵢ ⟶ Sᵢ` of
 `AlgebraicGeometry.RelativeDescentSituation.canonicalLimitCertificates`. -/
 def canonicalStageCertificates (i : D.LaterIndex) : D.StageCertificates i :=
   RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily.{u + 1, u}
-    (RingedSpace.inverseImage (D.descent.system.obj (op i.1)).toRingedSpace
+    (RingedSpace.inverseImage (D.descent.system.obj (op i.val)).toRingedSpace
       (D.structureMapAt i).base)
 
 /-! ### The property the induction runs on -/

@@ -63,7 +63,7 @@ private noncomputable def sliceSectionOfObject
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {𝒴 : CatFiberedInGroupoids.{u, v, u + 1, w} (BigFppfOver B S hS)}
     (U : BigFppfOver B S hS) (y : 𝒴.val.obj) (hy : 𝒴.val.p.obj y = U) :
-    BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj :=
+    BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj :=
   letI : 𝒴.val.p.IsFibered := 𝒴.isFiberedInGroupoids.isFibered
   (Over.iteratedSliceEquiv U).inverse ⋙ 𝒴.val.p.chosenPullbacks.sliceFunctor ⟨y, hy⟩
 
@@ -77,7 +77,7 @@ private theorem sliceSectionOfObject_comp
   let : 𝒴.val.p.IsFibered := 𝒴.isFiberedInGroupoids.isFibered
   let c := 𝒴.val.p.chosenPullbacks
   let y₀ : 𝒴.val.p.Fiber U := ⟨y, hy⟩
-  show (Over.iteratedSliceEquiv U).inverse ⋙ c.sliceFunctor y₀ ⋙ 𝒴.val.p = _
+  change (Over.iteratedSliceEquiv U).inverse ⋙ c.sliceFunctor y₀ ⋙ 𝒴.val.p = _
   calc
     _ = (Over.iteratedSliceEquiv U).inverse ⋙ Over.forget U := by
       rw [← Functor.assoc]
@@ -126,16 +126,16 @@ private theorem fieldPoint_of_isFieldObject
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (U : BigFppfOver B S hS) (hU : IsFieldObject B S hS U) :
     ∃ (q : Space.FieldValuedPoint B S hS (yoneda.obj (Over.mk U.hom)))
-      (V : BigFppfOver B U.left.1 U.left.2),
+      (V : BigFppfOver B U.left.obj U.left.property),
       q.siteObject.left = V.left ∧
       IsFieldObject B S hS q.siteObject ∧
-      IsFieldObject B U.left.1 U.left.2 V := by
+      IsFieldObject B U.left.obj U.left.property V := by
   obtain ⟨k, hk, ⟨e⟩⟩ := hU
   let : Field k := hk
   have hK : B.Contains (Spec (.of k)) := by
-    show (Spec (.of k)).size < B.cutoff
+    change (Spec (.of k)).size < B.cutoff
     rw [← Scheme.size_congr e]
-    exact U.left.2
+    exact U.left.property
   let e' : B.obj hK ≅ U.left := B.inclusion.preimageIso e.symm
   let q : Space.FieldValuedPoint B S hS (yoneda.obj (Over.mk U.hom)) := {
     carrier := k
@@ -152,31 +152,34 @@ morphism to the representable space of `U` is the restriction of the tautologica
 private theorem pointsMap_surjective_fiberSection
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (U : BigFppfOver B S hS)
-    (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-    (hF : IsAlgebraicSpace B U.left.1 U.left.2 F)
-    (V : BigFppfOver B U.left.1 U.left.2)
-    (hV : IsFieldObject B U.left.1 U.left.2 V)
+    (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+    (hF : IsAlgebraicSpace B U.left.obj U.left.property F)
+    (V : BigFppfOver B U.left.obj U.left.property)
+    (hV : IsFieldObject B U.left.obj U.left.property V)
     (s : F.obj (Opposite.op V)) :
     ∃ p : Space.FieldValuedPoint B S hS
-        ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩).1.left,
+        ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
+            ⟨F, hF⟩).obj.left,
       ∃ q : Space.FieldValuedPoint B S hS (yoneda.obj (Over.mk U.hom)),
         ∃ q₀ : Space.FieldValuedPoint B S hS
             (yoneda.obj (Over.mk (V.hom ≫ U.hom))),
           Space.pointsMap B S hS
-            ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩).1.left
-            ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩).1.hom
+            ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
+                ⟨F, hF⟩).obj.left
+            ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
+                ⟨F, hF⟩).obj.hom
             (p.class B S hS _) = q.class B S hS _ ∧
           q = Space.FieldValuedPoint.map B S hS
             (yoneda.obj (Over.mk (V.hom ≫ U.hom)))
             (yoneda.map (Over.homMk V.hom (by rfl))) q₀ := by
   classical
-  let X : AlgebraicSpaces B U.left.1 U.left.2 := ⟨F, hF⟩
-  let Fy := (spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj X
-  let i := (spacesOverSmallerBaseFunctorForgetIso B U.left.1 S U.left.2 hS U.hom).app X
+  let X : AlgebraicSpaces B U.left.obj U.left.property := ⟨F, hF⟩
+  let Fy := (spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj X
+  let i := (spacesOverSmallerBaseFunctorForgetIso B U.left.obj S U.left.property hS U.hom).app X
   let W : BigFppfOver B S hS := Over.mk (V.hom ≫ U.hom)
   have hW : IsFieldObject B S hS W := isFieldObject_of_left_eq B (W := V) rfl hV
   obtain ⟨q₀, -, -, -, -⟩ := fieldPoint_of_isFieldObject B S hS W hW
-  let V' : BigFppfOver B U.left.1 U.left.2 := Over.mk (q₀.value.left ≫ V.hom)
+  let V' : BigFppfOver B U.left.obj U.left.property := Over.mk (q₀.value.left ≫ V.hom)
   let g : V' ⟶ V := Over.homMk q₀.value.left (by rfl)
   let W' : BigFppfOver B S hS := Over.mk (V'.hom ≫ U.hom)
   have hhom : W'.hom = q₀.siteObject.hom := by
@@ -185,7 +188,7 @@ private theorem pointsMap_surjective_fiberSection
       _ = q₀.siteObject.hom := Over.w q₀.value
   let t : ((OverShriek.relocalizePresheafFunctor U.hom).obj F).obj
       (Opposite.op q₀.siteObject) := ⟨⟨V'.hom, F.map g.op s⟩, hhom⟩
-  let p : Space.FieldValuedPoint B S hS Fy.1.left := {
+  let p : Space.FieldValuedPoint B S hS Fy.obj.left := {
     carrier := q₀.carrier
     field := q₀.field
     contained := q₀.contained
@@ -195,26 +198,26 @@ private theorem pointsMap_surjective_fiberSection
     yoneda.map (Over.homMk V.hom (by rfl))
   let q := Space.FieldValuedPoint.map B S hS (yoneda.obj W) α q₀
   refine ⟨p, q, q₀, ?_, rfl⟩
-  have hvalue : Fy.1.hom.app (Opposite.op p.siteObject) p.value = q.value := by
-    show Fy.1.hom.app (Opposite.op q₀.siteObject)
+  have hvalue : Fy.obj.hom.app (Opposite.op p.siteObject) p.value = q.value := by
+    change Fy.obj.hom.app (Opposite.op q₀.siteObject)
         (i.inv.app (Opposite.op q₀.siteObject) t) =
       α.app (Opposite.op q₀.siteObject) q₀.value
     have hcompat' :
-      Fy.1.hom.app (Opposite.op q₀.siteObject)
+      Fy.obj.hom.app (Opposite.op q₀.siteObject)
           (i.inv.app (Opposite.op q₀.siteObject) t) =
         Over.homMk V'.hom hhom := by
       convert spacesOverSmallerBaseFunctor_hom_app_forgetIso_inv_app
-        B U.left.1 S U.left.2 hS U.hom X (Opposite.op q₀.siteObject) t using 1
+        B U.left.obj S U.left.property hS U.hom X (Opposite.op q₀.siteObject) t using 1
       exact Over.OverMorphism.ext (by rfl)
     calc
       _ = Over.homMk V'.hom hhom := hcompat'
       _ = q.value := by
-        show Over.homMk V'.hom _ = q₀.value ≫ Over.homMk V.hom _
+        change Over.homMk V'.hom _ = q₀.value ≫ Over.homMk V.hom _
         apply Over.OverMorphism.ext
         rfl
   rw [Space.pointsMap_class]
   exact (Space.FieldValuedPoint.class_eq_class_iff B S hS (yoneda.obj (Over.mk U.hom))
-    (Space.FieldValuedPoint.map B S hS Fy.1.left Fy.1.hom p) q).2
+    (Space.FieldValuedPoint.map B S hS Fy.obj.left Fy.obj.hom p) q).2
     ⟨q, ⟨𝟙 q.siteObject, (Category.id_comp _).trans hvalue⟩,
       Space.FieldValuedPoint.dominates_refl B S hS (yoneda.obj (Over.mk U.hom)) q⟩
 
@@ -225,13 +228,13 @@ private theorem equivalenceOver_section_has_fiberProduct_object
     (U : BigFppfOver B S hS)
     {𝒳 𝒴 : CatFiberedInGroupoids.{u, v, u + 1, w} (BigFppfOver B S hS)}
     (p : 𝒳 ⟶ 𝒴)
-    (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj)
-    (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
+    (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj)
+    (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
     (e : StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒴.val.p y
         (CatFiberedInGroupoids.homFunctor p))
       (presheafOfCategories (F ⋙ typeToCat)).p)
-    (V : BigFppfOver B U.left.1 U.left.2)
+    (V : BigFppfOver B U.left.obj U.left.property)
     (s : F.obj (Opposite.op V)) :
     ∃ z : TwoFibreProductOver (Over.map U.hom) 𝒳.val.p 𝒴.val.p y
         (CatFiberedInGroupoids.homFunctor p),
@@ -250,15 +253,15 @@ private theorem equivalenceOver_fiberProduct_object_has_section
     (U : BigFppfOver B S hS)
     {𝒳 𝒴 : CatFiberedInGroupoids.{u, v, u + 1, w} (BigFppfOver B S hS)}
     (p : 𝒳 ⟶ 𝒴)
-    (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj)
-    (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
+    (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj)
+    (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
     (e : StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒴.val.p y
         (CatFiberedInGroupoids.homFunctor p))
       (presheafOfCategories (F ⋙ typeToCat)).p)
     (z : TwoFibreProductOver (Over.map U.hom) 𝒳.val.p 𝒴.val.p y
       (CatFiberedInGroupoids.homFunctor p)) :
-    ∃ (V : BigFppfOver B U.left.1 U.left.2) (s : F.obj (Opposite.op V)),
+    ∃ (V : BigFppfOver B U.left.obj U.left.property) (s : F.obj (Opposite.op V)),
       HEq (e.hom.functor.obj z).fiber (Discrete.mk s) ∧
       (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒴.val.p y
         (CatFiberedInGroupoids.homFunctor p)).obj z = V := by
@@ -276,13 +279,13 @@ private theorem sourceLift_of_relativeSection
     {𝒳 𝒴 : CatFiberedInGroupoids.{u, v, u + 1, w} (BigFppfOver B S hS)}
     (p : 𝒳 ⟶ 𝒴) (U : BigFppfOver B S hS)
     (y : 𝒴.val.obj) (hy : 𝒴.val.p.obj y = U)
-    (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
+    (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
     (e : StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒴.val.p
         (sliceSectionOfObject B S hS U y hy) (CatFiberedInGroupoids.homFunctor p))
       (presheafOfCategories (F ⋙ typeToCat)).p)
-    (V : BigFppfOver B U.left.1 U.left.2)
-    (hV : IsFieldObject B U.left.1 U.left.2 V)
+    (V : BigFppfOver B U.left.obj U.left.property)
+    (hV : IsFieldObject B U.left.obj U.left.property V)
     (s : F.obj (Opposite.op V)) :
     ∃ (W : BigFppfOver B S hS),
       IsFieldObject B S hS W ∧
@@ -294,13 +297,13 @@ private theorem sourceLift_of_relativeSection
     equivalenceOver_section_has_fiberProduct_object B S hS U p
       (sliceSectionOfObject B S hS U y hy) F e V s
   have hVbase : z.x = V := hzbase
-  have hzfield : IsFieldObject B U.left.1 U.left.2 z.x := hVbase.symm ▸ hV
+  have hzfield : IsFieldObject B U.left.obj U.left.property z.x := hVbase.symm ▸ hV
   let V' : Over U := (Over.iteratedSliceEquiv U).inverse.obj z.x
   let a : V' ⟶ Over.mk (𝟙 U) := Over.mkIdTerminal.from V'
   let W : BigFppfOver B S hS := (Over.forget U).obj V'
   let f : W ⟶ U := (Over.forget U).map a
   have hWbase : W = (Over.map U.hom).obj z.x := by
-    show (Over.forget U).obj ((Over.iteratedSliceEquiv U).inverse.obj z.x) = _
+    change (Over.forget U).obj ((Over.iteratedSliceEquiv U).inverse.obj z.x) = _
     exact congrArg (fun G => G.obj z.x) (Over.iteratedSliceBackward_forget U)
   have hzW : z.base = W := z.hx.symm.trans hWbase.symm
   have hx : 𝒳.val.p.obj z.y = W := z.hy.trans hzW
@@ -342,9 +345,9 @@ private theorem fiberProductObject_of_lift
     (U : BigFppfOver B S hS)
     {𝒳 𝒴 : CatFiberedInGroupoids.{u, v, u + 1, w} (BigFppfOver B S hS)}
     (p : 𝒳 ⟶ 𝒴)
-    (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj)
+    (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj)
     (hy : y ⋙ 𝒴.val.p = Over.map U.hom)
-    {V W : BigFppfOver B U.left.1 U.left.2}
+    {V W : BigFppfOver B U.left.obj U.left.property}
     (f : V ⟶ W) (x : 𝒳.val.obj)
     (hx : 𝒳.val.p.obj x = (Over.map U.hom).obj V)
     (α : (CatFiberedInGroupoids.homFunctor p).obj x ⟶ y.obj W)
@@ -358,7 +361,7 @@ private theorem fiberProductObject_of_lift
   let b := y.map f
   let yM : BasedFunctor (BasedCategory.ofFunctor (Over.map U.hom)) 𝒴.val := ⟨y, hy⟩
   let : (BasedCategory.ofFunctor (Over.map U.hom)).p.IsHomLift fS f := by
-    show (Over.map U.hom).IsHomLift ((Over.map U.hom).map f) f
+    change (Over.map U.hom).IsHomLift ((Over.map U.hom).map f) f
     infer_instance
   have hb : 𝒴.val.p.IsHomLift fS b := BasedFunctor.preserves_isHomLift yM fS f
   let : 𝒴.val.p.IsHomLift fS α := hα
@@ -394,22 +397,22 @@ theorem isSurjectiveOnObjects_iff_isRelativelySurjective
   constructor
   · intro h U y hy F hF hEquiv
     classical
-    let Fy := (spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩
-    show Function.Surjective (Space.pointsMap B S hS Fy.1.left Fy.1.hom)
+    let Fy := (spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩
+    change Function.Surjective (Space.pointsMap B S hS Fy.obj.left Fy.obj.hom)
     rw [pointsMap_surjective_iff_fieldPoint_lift]
     intro q
-    let V : BigFppfOver B U.left.1 U.left.2 := Over.mk q.value.left
+    let V : BigFppfOver B U.left.obj U.left.property := Over.mk q.value.left
     have htarget : 𝒴.val.p.obj (y.obj V) = (Over.map U.hom).obj V :=
       congrArg (fun g : _ ⥤ _ => g.obj V) hy
     have hqV : IsFieldObject B S hS ((Over.map U.hom).obj V) :=
       ⟨q.carrier, q.field, ⟨Iso.refl _⟩⟩
     obtain ⟨W, hW, f, x, hx, β, hβ⟩ := h ((Over.map U.hom).obj V) hqV (y.obj V) htarget
     rcases hEquiv with ⟨e⟩
-    let V' : BigFppfOver B U.left.1 U.left.2 := Over.mk (f.left ≫ V.hom)
+    let V' : BigFppfOver B U.left.obj U.left.property := Over.mk (f.left ≫ V.hom)
     let f' : V' ⟶ V := Over.homMk f.left (by rfl)
     have hbaseV' : (Over.map U.hom).obj V' = W := by
       refine CostructuredArrow.obj_ext _ _ (by rfl) ?_
-      show W.hom = (f.left ≫ V.hom) ≫ U.hom
+      change W.hom = (f.left ≫ V.hom) ≫ U.hom
       calc
         W.hom = f.left ≫ ((Over.map U.hom).obj V).hom := (Over.w f).symm
         _ = (f.left ≫ V.hom) ≫ U.hom := by simp [Category.assoc]
@@ -425,9 +428,9 @@ theorem isSurjectiveOnObjects_iff_isRelativelySurjective
       B S hS U p y hy (V := V') (W := V) f' x hx' β hβ'
     obtain ⟨Vsec, s, -, hzsec⟩ :=
       equivalenceOver_fiberProduct_object_has_section B S hS U p y F e z
-    have hV' : IsFieldObject B U.left.1 U.left.2 V' := isFieldObject_of_left_eq B rfl hW
+    have hV' : IsFieldObject B U.left.obj U.left.property V' := isFieldObject_of_left_eq B rfl hW
     have hVeq : V' = Vsec := hzV.symm.trans hzsec
-    have hVsec : IsFieldObject B U.left.1 U.left.2 Vsec := hVeq ▸ hV'
+    have hVsec : IsFieldObject B U.left.obj U.left.property Vsec := hVeq ▸ hV'
     cases hVeq
     obtain ⟨p₀, q', q₀, hpoints, hq'⟩ :=
       pointsMap_surjective_fiberSection B S hS U F hF V' hVsec s
@@ -453,7 +456,7 @@ theorem isSurjectiveOnObjects_iff_isRelativelySurjective
             _ = q₀.value.left ≫ (V'.hom ≫ U.hom) := by simp [V, V', Category.assoc]
             _ = q₀.siteObject.hom := hq₀base)
       refine ⟨g, ?_⟩
-      show (yoneda.obj (Over.mk U.hom)).map g.op q.value =
+      change (yoneda.obj (Over.mk U.hom)).map g.op q.value =
         (Space.FieldValuedPoint.map B S hS
           (yoneda.obj (Over.mk (V'.hom ≫ U.hom)))
           (yoneda.map (Over.homMk V'.hom (by rfl))) q₀).value
@@ -461,10 +464,10 @@ theorem isSurjectiveOnObjects_iff_isRelativelySurjective
       rfl
     have hpq' : Space.FieldValuedPoint.HasCommonExtension B S hS
         (yoneda.obj (Over.mk U.hom))
-        (Space.FieldValuedPoint.map B S hS Fy.1.left Fy.1.hom p₀) q' := by
+        (Space.FieldValuedPoint.map B S hS Fy.obj.left Fy.obj.hom p₀) q' := by
       apply (Space.FieldValuedPoint.class_eq_class_iff B S hS
         (yoneda.obj (Over.mk U.hom))
-        (Space.FieldValuedPoint.map B S hS Fy.1.left Fy.1.hom p₀) q').mp
+        (Space.FieldValuedPoint.map B S hS Fy.obj.left Fy.obj.hom p₀) q').mp
       simpa [Space.pointsMap_class] using hpoints
     exact ⟨p₀, Space.FieldValuedPoint.hasCommonExtension_trans
       B S hS (yoneda.obj (Over.mk U.hom)) hpq' hq'q⟩
@@ -472,17 +475,17 @@ theorem isSurjectiveOnObjects_iff_isRelativelySurjective
     let ycan := sliceSectionOfObject B S hS U y hy
     have hycan : ycan ⋙ 𝒴.val.p = Over.map U.hom := sliceSectionOfObject_comp B S hS U y hy
     obtain ⟨F, hF, he⟩ := hp U ycan hycan
-    let Fy := (spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩
+    let Fy := (spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩
     have hsurj := hr U ycan hycan F hF he
-    change Function.Surjective (Space.pointsMap B S hS Fy.1.left Fy.1.hom) at hsurj
+    change Function.Surjective (Space.pointsMap B S hS Fy.obj.left Fy.obj.hom) at hsurj
     obtain ⟨q, _, _, _, _⟩ := fieldPoint_of_isFieldObject B S hS U hU
-    obtain ⟨p₀, _⟩ := (pointsMap_surjective_iff_fieldPoint_lift B S hS Fy.1.hom).mp hsurj q
-    let i := (spacesOverSmallerBaseFunctorForgetIso B U.left.1 S U.left.2 hS U.hom).app
+    obtain ⟨p₀, _⟩ := (pointsMap_surjective_iff_fieldPoint_lift B S hS Fy.obj.hom).mp hsurj q
+    let i := (spacesOverSmallerBaseFunctorForgetIso B U.left.obj S U.left.property hS U.hom).app
       ⟨F, hF⟩
     let t := i.hom.app (Opposite.op p₀.siteObject) p₀.value
-    let V : BigFppfOver B U.left.1 U.left.2 := Over.mk t.1.1
-    let s : F.obj (Opposite.op V) := t.1.2
-    have hV : IsFieldObject B U.left.1 U.left.2 V := ⟨p₀.carrier, p₀.field, ⟨Iso.refl _⟩⟩
+    let V : BigFppfOver B U.left.obj U.left.property := Over.mk t.val.1
+    let s : F.obj (Opposite.op V) := t.val.2
+    have hV : IsFieldObject B U.left.obj U.left.property V := ⟨p₀.carrier, p₀.field, ⟨Iso.refl _⟩⟩
     rcases he with ⟨e⟩
     exact sourceLift_of_relativeSection B S hS p U y hy F e V hV s
 

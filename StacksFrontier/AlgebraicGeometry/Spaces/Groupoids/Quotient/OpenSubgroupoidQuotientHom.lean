@@ -96,7 +96,7 @@ theorem map_map_surjective {D : Type u₁} [Category.{v₁} D]
   rintro ⟨g, f⟩
   obtain ⟨f', hf'⟩ := h g (f ≫ (α.naturality g.op.toLoc).inv.toNatTrans.app Y.fiber)
   refine ⟨⟨g, f'⟩, CoGrothendieck.Hom.ext _ _ rfl ?_⟩
-  show (α.app ⟨op X.base⟩).toFunctor.map f' ≫
+  change (α.app ⟨op X.base⟩).toFunctor.map f' ≫
       (α.naturality g.op.toLoc).hom.toNatTrans.app Y.fiber = f ≫ eqToHom rfl
   rw [hf', eqToHom_refl, Category.comp_id]
   exact (Category.assoc _ _ _).trans ((congrArg (f ≫ ·)
@@ -121,8 +121,8 @@ theorem evaluation_map_surjective {C : Type u} [Category.{v} C]
           F.mapArrows.app T a = b) :
     Function.Surjective ((F.evaluation T).map : (x ⟶ y) → _) := by
   intro f
-  obtain ⟨a, hs, ht, ha⟩ := h (H.evaluationArrowEquiv T _ _ f).1
-    (H.evaluationArrowEquiv T _ _ f).2.1 (H.evaluationArrowEquiv T _ _ f).2.2
+  obtain ⟨a, hs, ht, ha⟩ := h (H.evaluationArrowEquiv T _ _ f).val
+    (H.evaluationArrowEquiv T _ _ f).property.1 (H.evaluationArrowEquiv T _ _ f).property.2
   refine ⟨(G.evaluationArrowEquiv T x y).symm ⟨a, hs, ht⟩, ?_⟩
   refine (H.evaluationArrowEquiv T _ _).injective (Subtype.ext ?_)
   rwa [evaluation_map_arrow, Equiv.apply_symm_apply]
@@ -196,9 +196,9 @@ theorem quotientStackMap_map_pointwiseToQuotientStackFiber
     {G H : GroupoidInAlgebraicSpaces C S hS B}
     (φ : GroupoidInAlgebraicSpaces.Hom G H) (T : BigFppfOver C S hS)
     {x y : G.toGroupoidInFunctors.Evaluation (op T)} (r : x ⟶ y) :
-    (quotientStackMap φ).toFunctor.map ((pointwiseToQuotientStackFiber G T).map r).1 =
+    (quotientStackMap φ).toFunctor.map ((pointwiseToQuotientStackFiber G T).map r).val =
       (quotientStackMapCommutesIso φ).inv.app ⟨T, x⟩ ≫
-        ((pointwiseToQuotientStackFiber H T).map ((φ.toGroupoidHom.evaluation (op T)).map r)).1 ≫
+        ((pointwiseToQuotientStackFiber H T).map ((φ.toGroupoidHom.evaluation (op T)).map r)).val ≫
           (quotientStackMapCommutesIso φ).hom.app ⟨T, y⟩ := by
   refine (quotientStackMap_map_pointwiseToQuotientStack φ
     ((CoGrothendieck.ι _ T).map r)).trans ?_
@@ -245,7 +245,7 @@ theorem quotientStackFiberHomEquiv_map (G : GroupoidInAlgebraicSpaces C S hS B)
     (T : BigFppfOver C S hS) {x y : G.toGroupoidInFunctors.Evaluation (op T)} (f : x ⟶ y) :
     quotientStackFiberHomEquiv G T x y ((pointwiseToQuotientStackFiber G T).map f) =
       G.toGroupoidInFunctors.evaluationArrowEquiv (op T) x y f := by
-  show G.toGroupoidInFunctors.evaluationArrowEquiv (op T) x y
+  change G.toGroupoidInFunctors.evaluationArrowEquiv (op T) x y
       ((fullyFaithful_pointwiseToQuotientStackFiber G T).some.homEquiv.symm
         ((pointwiseToQuotientStackFiber G T).map f)) = _
   congr 1

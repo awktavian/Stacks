@@ -433,7 +433,6 @@ add_to_sga "3 VIIB 0.1.1" "partial" IsLocalization.Away.quotient_of_isIdempotent
 add_to_sga "3 VIIB 0.1.1" "partial" IsLocalization.Away.quotient_span_singleton_of_isIdempotentElem
 add_to_sga "3 VIIB 0.1.1" "partial" IsLocalization.away_of_isIdempotentElem
 add_to_sga "3 VIIB 0.1.1" "partial" IsLocalization.away_of_isIdempotentElem_of_mul
-add_to_sga "3 VIIB 0.1.1" "more general" Localization.AtPrime.eq_maximalIdeal_iff_comap_eq
 add_to_sga "3 VIIB 0.1.1" "more general" Localization.AtPrime.eq_maximalIdeal_iff_under_eq
 add_to_sga "3 VIIB 0.1.1" "partial" Localization.AtPrime.isLocalRing
 add_to_sga "3 VIIB 0.1.1" "special case" MaximalSpectrum
@@ -499,7 +498,7 @@ add_to_sga "3 VIIB 0.3.7" "special case" Module.IsLocalRing.linearCombination_bi
 add_to_sga "3 VIIB 0.3.7" "special case" Module.freeLocus_eq_univ
 add_to_sga "3 VIIB 0.3.7" "special case" Module.free_of_flat_of_isLocalRing
 add_to_sga "3 VIIB 0.3.7" "special case"
-  Submodule.exists_injOn_mkQ_image_span_eq_of_span_eq_map_mkQ_of_le_jacobson_bot
+  Submodule.exists_injOn_mkQ_image_span_eq_of_span_eq_map_mkQ_of_le_jacobson
 add_to_sga "3 VIIB 0.3.8" "special case" Module.free_of_flat_of_finrank_eq
 add_to_sga "3 VIIB 0.3.8" "special case" Module.free_of_flat_of_isLocalRing
 add_to_sga "3 VIIB 0.4.1" ContinuousAlgHom
@@ -507,7 +506,6 @@ add_to_sga "3 VIIB 0.4.2" CategoryTheory.LeftExactFunctor
 add_to_sga "3 VIIB 0.4.2" CategoryTheory.Limits.PreservesFiniteLimits
 add_to_sga "3 VIIB 0.4.2" CategoryTheory.ObjectProperty.preservesFiniteLimits
 add_to_sga "3 VIIB 0.4.2" "more general" CategoryTheory.coyonedaCompYonedaObj
-add_to_sga "3 VIIB 0.4.2" CategoryTheory.leftExactFunctor
 add_to_sga "3 VIIB 0.4.2" "more general" CategoryTheory.uliftYonedaOpCompCoyoneda
 add_to_sga "3 VIIB 0.4.2" "more general" CategoryTheory.yonedaLemma
 add_to_sga "3 VIIB 0.4.2" IsFiniteLength
@@ -655,7 +653,7 @@ add_to_sga "3 VIIB 2.1" "functoriality in B" LinearMap.algHom_comp_convMul_distr
 add_to_sga "3 VIIB 2.1" "functoriality in B" LinearMap.algHom_comp_convOne
 add_to_sga "3 VIIB 2.1" "partial" LinearMap.convCommRing
 add_to_sga "3 VIIB 2.1" "special case" LinearMap.convMul
-add_to_sga "3 VIIB 2.1" "identity element η_B∘ε_A" LinearMap.convOne
+add_to_sga "3 VIIB 2.1" "identity element η_B∘ε_A" LinearMap.instOneWithConvId
 add_to_sga "3 VIIB 2.1" "special case" LinearMap.convOne_apply
 add_to_sga "3 VIIB 2.1" "identity element η_B∘ε_A" LinearMap.convOne_def
 add_to_sga "3 VIIB 2.1" "partial" LinearMap.convRing
@@ -669,8 +667,15 @@ add_to_sga "3 VIIB 2.2" HopfAlgebra
 add_to_sga "3 VIIB 2.2.1" "Essential-image clause" AlgebraicGeometry.essImage_hopfSpec
 add_to_sga "3 VIIB 2.2.1" "partial" AlgebraicGeometry.hopfSpec
 add_to_sga "3 VIIB 2.2.1" "partial" AlgebraicGeometry.hopfSpec.fullyFaithful
-add_to_sga "3 VIIB 2.2.1" "object part of T ↦ O(T)"
-  AlgebraicGeometry.instHopfAlgebraCarrierObjOppositeOpensCarrierCarrierCommRingCatPresheafOpOpensTopOfGrpObjOverSchemeSpecAsOverOfIsAffine
+-- The target is Mathlib's anonymous instance `HopfAlgebra R Γ(G, ⊤)` of
+-- `Mathlib.AlgebraicGeometry.Group.Affine`, whose auto-generated name (119 characters
+-- without its namespace) does not fit on one line; it is assembled from pieces here.
+run_cmd do
+  let decl := Lean.Name.mkStr `AlgebraicGeometry <|
+    "instHopfAlgebraCarrierObjOppositeOpensCarrierCarrierCommRingCatPresheafOpOpens" ++
+      "TopOfGrpObjOverSchemeSpecAsOverOfIsAffine"
+  Lean.Elab.Command.elabCommand
+    (← `(add_to_sga "3 VIIB 2.2.1" "object part of T ↦ O(T)" $(Lean.mkIdent decl)))
 add_to_sga "3 VIIB 2.2.1" "partial" CommHopfAlgCat
 add_to_sga "3 VIIB 2.2.1" "partial" CommHopfAlgCat.Hom
 add_to_sga "3 VIIB 2.2.1" "special case" CommHopfAlgCat.instCategory

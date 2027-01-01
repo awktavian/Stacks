@@ -67,17 +67,17 @@ public theorem modPullbackUnitSection_comp_toPresheafFiber
     (G : ModuleSheaf.{u, v, max (u + 1) v} B Y Λ) (x : GeometricPoint X.obj)
     (U : (geometricPointFiber B X.obj X.property x).Elements)
     (V : (geometricPointFiber B Y.obj Y.property (x.map (B.inclusion.map f))).Elements)
-    (a : U.1 ⟶ baseChange B f V.1)
-    (ha : U.2.1 ≫ (SmallEtale.toScheme B X.obj X.property).map a ≫
-      B.inclusion.map (pullback.fst V.1.obj.hom f) = V.2.1) :
-    (modPullbackUnitSection B Λ f G V.1 ≫
+    (a : U.obj ⟶ baseChange B f V.obj)
+    (ha : U.val.val ≫ (SmallEtale.toScheme B X.obj X.property).map a ≫
+      B.inclusion.map (pullback.fst V.obj.obj.hom f) = V.val.val) :
+    (modPullbackUnitSection B Λ f G V.obj ≫
         ((modPullback.{u, v, max (u + 1) v} B Λ f).obj G).obj.map a.op) ≫
-        (geometricPointSitePoint B X.obj X.property x).toPresheafFiber U.1 U.2
+        (geometricPointSitePoint B X.obj X.property x).toPresheafFiber U.obj U.val
           ((modPullback.{u, v, max (u + 1) v} B Λ f).obj G).obj ≫
           (modPullbackStalkIso.{u, v, max (u + 1) v} B Λ f x).hom.app G =
       (geometricPointSitePoint B Y.obj Y.property (x.map (B.inclusion.map f))).toPresheafFiber
-        V.1 V.2 G.obj := by
-  let : HasProducts.{u} (ModuleCat.{max (u + 1) v} Λ) := fun _ => ModuleCat.hasLimitsOfShape
+        V.obj V.val G.obj := by
+  let : HasProducts.{u} (ModuleCat.{max (u + 1) v} Λ) := ⟨fun _ => ModuleCat.hasLimitsOfShape⟩
   exact smallEtalePullbackSheafFiberIso_germ B f x (ModuleCat.{max (u + 1) v} Λ) G U V a ha
 
 end AlgebraicGeometry.SmallEtale

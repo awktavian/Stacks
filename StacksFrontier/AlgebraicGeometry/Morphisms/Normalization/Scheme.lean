@@ -53,9 +53,9 @@ quasi-compact open of `X` has finitely many irreducible components. -/
 theorem finite_genericPoints_mem (X : Scheme.{u}) (U : X.Opens)
     (hU : IsCompact (U : Set X))
     (hX : ∀ V : X.Opens, IsCompact (V : Set X) → (irreducibleComponents V).Finite) :
-    { η : genericPoints X | η.1 ∈ U }.Finite := by
+    { η : genericPoints X | η.val ∈ U }.Finite := by
   have : Finite (genericPoints (U : Set X)) := (genericPoints.finite (hX U hU)).to_subtype
-  have : Finite { η : genericPoints X // η.1 ∈ U } :=
+  have : Finite { η : genericPoints X // η.val ∈ U } :=
     Finite.of_injective (genericPointsInOpenEquiv X U)
       (genericPointsInOpenEquiv X U).injective
   exact Set.finite_coe_iff.mp this
@@ -67,7 +67,7 @@ theorem quasiCompactFromGenericPointResidueFields (X : Scheme.{u})
     QuasiCompact (fromGenericPointResidueFields X) := by
   refine ⟨fun U hU hUc ↦ ?_⟩
   unfold fromGenericPointResidueFields genericPointResidueSpectrum
-  let e := sigmaMk (fun η : genericPoints X ↦ Spec (.of (X.residueField η.1)))
+  let e := sigmaMk (fun η : genericPoints X ↦ Spec (.of (X.residueField η.val)))
   apply e.isCompact_preimage.mp
   convert Set.isCompact_sigma
     (finite_genericPoints_mem X ⟨U, hU⟩ hUc hX)
@@ -76,7 +76,7 @@ theorem quasiCompactFromGenericPointResidueFields (X : Scheme.{u})
     obtain ⟨η, z⟩ := z
     simp only [Set.mem_preimage, Set.mem_sigma_iff, Set.mem_ofPred_eq, Set.mem_univ, and_true]
     rw [show e ⟨η, z⟩ =
-      Sigma.ι (fun η : genericPoints X ↦ Spec (.of (X.residueField η.1))) η z by simp [e],
+      Sigma.ι (fun η : genericPoints X ↦ Spec (.of (X.residueField η.val))) η z by simp [e],
       ← Scheme.Hom.comp_apply, Sigma.ι_comp_desc, X.fromSpecResidueField_apply]
     rfl
   · intro η _
@@ -89,17 +89,17 @@ theorem quasiSeparatedFromGenericPointResidueFields (X : Scheme.{u}) :
     unfold genericPointResidueSpectrum
     apply quasiSeparatedSpace_of_isOpenCover
       (fun η ↦ (Sigma.ι (fun η : genericPoints X ↦
-        Spec (.of (X.residueField η.1))) η).opensRange)
+        Spec (.of (X.residueField η.val))) η).opensRange)
     · exact (sigmaOpenCover (fun η : genericPoints X ↦
-        Spec (.of (X.residueField η.1)))).iSup_opensRange
+        Spec (.of (X.residueField η.val)))).iSup_opensRange
     · exact fun _ ↦ isAffineOpen_opensRange _
     · intro η ξ
       rcases eq_or_ne η ξ with rfl | h
       · simpa using (isAffineOpen_opensRange
           (Sigma.ι (fun η : genericPoints X ↦
-            Spec (.of (X.residueField η.1))) η)).isCompact
+            Spec (.of (X.residueField η.val))) η)).isCompact
       · rw [← Opens.coe_inf, disjoint_iff.mp (disjoint_opensRange_sigmaι
-          (fun η : genericPoints X ↦ Spec (.of (X.residueField η.1))) η ξ h)]
+          (fun η : genericPoints X ↦ Spec (.of (X.residueField η.val))) η ξ h)]
         exact isCompact_empty
   infer_instance
 
@@ -134,7 +134,7 @@ instance isIntegral_genericPointResidueSpectrum (X : Scheme.{u}) [IsIntegral X] 
     exact Set.uniqueSingleton _
   unfold genericPointResidueSpectrum
   exact IsIntegral.of_isIso (coproductUniqueIso
-    (fun η : genericPoints X ↦ Spec (.of (X.residueField η.1)))).inv
+    (fun η : genericPoints X ↦ Spec (.of (X.residueField η.val)))).inv
 
 /-- **Stacks Project, Tag 035Q (integral case).** The normalization of an integral scheme is
 integral: it is the relative normalization of the scheme in the spectrum of its function field. -/

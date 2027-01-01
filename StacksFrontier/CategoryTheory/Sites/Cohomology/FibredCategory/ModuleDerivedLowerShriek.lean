@@ -97,6 +97,17 @@ infrastructure.
 * [Stacks Project, Tag 0D6X](https://stacks.math.columbia.edu/tag/0D6X)
 -/
 
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.hasWeakSheafifySourceTopos
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.hasWeakSheafifyTotalTopos
+attribute [local instance]
+  Stacks.Sites.FibredCategory.MorphismSituation.isIso_gRinged_fSharpInverseImage
+attribute [local instance]
+  Stacks.Sites.FibredCategory.MorphismSituation.moduleRawInverseImage_isRightAdjoint
+attribute [local instance]
+  Stacks.Sites.FibredCategory.MorphismSituation.wEqualsLocallyBijectiveSourceTopos
+attribute [local instance]
+  Stacks.Sites.FibredCategory.MorphismSituation.wEqualsLocallyBijectiveTotalTopos
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -113,6 +124,11 @@ variable (S : MorphismSituation.{u₀, u₁, u₂, v₀, v₁, v₂, max w u₀ 
   [S.totalTopology.WEqualsLocallyBijective AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}]
   [HasSheafify S.totalTopology AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}]
 
+omit [HasWeakSheafify S.sourceTopology AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}]
+    [S.sourceTopology.WEqualsLocallyBijective AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}]
+    [HasWeakSheafify S.totalTopology AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}]
+    [S.totalTopology.WEqualsLocallyBijective AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}]
+    [HasSheafify S.totalTopology AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}] in
 /-- Abelian sheaves can be sheafified on the source ringed topos. Registered separately from the
 instance for `S.sourceTopology`, exactly as `MorphismSituation.hasWeakSheafifySourceTopos` is:
 instance search does not see through the `sourceTopos` projection, and it is `HasSheafify` at this
@@ -120,21 +136,30 @@ spelling that Mathlib's `Abelian (SheafOfModules R)` asks for once `R` is a stru
 in ringed-topos form. Without it instance search goes off to re-derive sheafification of abelian
 groups from scratch and fails on the universe constraint `max u₁ v₁ =?= max w u₀ u₁ u₂ v₀ v₁ v₂`,
 the site's universes against the universe of the sections. -/
-instance hasSheafifySourceTopos
+theorem hasSheafifySourceTopos
     (π' : _root_.MorphismOfTopoi
       (Sheaf S.sourceTopology (Type (max w u₀ u₁ u₂ v₀ v₁ v₂)))
       (Sheaf S.base.J (Type (max w u₀ u₁ u₂ v₀ v₁ v₂)))) :
     HasSheafify (S.sourceTopos π').J AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂} :=
   inferInstanceAs (HasSheafify S.sourceTopology AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂})
 
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.hasSheafifySourceTopos
+
+omit [HasWeakSheafify S.sourceTopology AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}]
+    [S.sourceTopology.WEqualsLocallyBijective AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}]
+    [HasSheafify S.sourceTopology AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}]
+    [HasWeakSheafify S.totalTopology AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}]
+    [S.totalTopology.WEqualsLocallyBijective AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}] in
 /-- Abelian sheaves can be sheafified on the target ringed topos. The mirror of
 `hasSheafifySourceTopos`, needed for the same reason. -/
-instance hasSheafifyTotalTopos
+theorem hasSheafifyTotalTopos
     (π : _root_.MorphismOfTopoi
       (Sheaf S.totalTopology (Type (max w u₀ u₁ u₂ v₀ v₁ v₂)))
       (Sheaf S.base.J (Type (max w u₀ u₁ u₂ v₀ v₁ v₂)))) :
     HasSheafify (S.totalTopos π).J AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂} :=
   inferInstanceAs (HasSheafify S.totalTopology AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂})
+
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.hasSheafifyTotalTopos
 
 /-- `O_{C'}`, the structure sheaf of the source ringed topos read as a sheaf of rings. This is
 the ring over which the source of `MorphismSituation.moduleLowerShriek` is taken. -/
@@ -145,41 +170,6 @@ abbrev sourceModuleRing :=
 ring over which the target of `MorphismSituation.moduleLowerShriek` is taken. -/
 abbrev totalModuleRing :=
   Stacks.SheafOfModules.Tensor.ringSheaf (S.totalTopos S.pi).O
-
-/-- Sheaves of `O_C`-modules form a Grothendieck abelian category, the universes of the site, of
-its morphisms, of the sheaf of rings and of the module sections being related by `UnivLE`. This
-is what makes the unbounded derived category of `Mod(O_C)` carry the localization theory the
-derived adjunction of Stacks 09T5 needs.
-
-The four universes are written out: the statement determines the universe of the sections only
-inside the `max` that fixes it, and `SheafOfModules.isGrothendieckAbelian_of_univLE` leaves it a
-metavariable when it is not given, Lean's level normaliser having no way to invert a `max`. -/
-instance isGrothendieckAbelianTotalModules :
-    IsGrothendieckAbelian.{max w u₀ u₁ u₂ v₀ v₁ v₂}
-      (SheafOfModules.{max w u₀ u₁ u₂ v₀ v₁ v₂} S.totalModuleRing) :=
-  SheafOfModules.isGrothendieckAbelian_of_univLE.{max w u₀ u₁ u₂ v₀ v₁ v₂, v₁, u₁,
-    max w u₀ u₁ u₂ v₀ v₁ v₂} S.totalModuleRing
-
-/-- `g_!` preserves finite colimits, being a left adjoint. -/
-instance moduleLowerShriekPreservesFiniteColimits :
-    PreservesFiniteColimits S.moduleLowerShriek :=
-  have : PreservesColimitsOfSize.{max w u₀ u₁ u₂ v₀ v₁ v₂, max w u₀ u₁ u₂ v₀ v₁ v₂}
-      S.moduleLowerShriek :=
-    S.moduleLowerShriekAdjunction.leftAdjoint_preservesColimits
-  have : PreservesColimitsOfSize.{0, 0} S.moduleLowerShriek :=
-    preservesColimitsOfSize_shrink _
-  inferInstance
-
-/-- `g_!` commutes with `ℕ`-indexed colimits, being a left adjoint. This is the last of the four
-conditions of Stacks 0794. -/
-instance moduleLowerShriekPreservesColimitsOfShapeNat :
-    PreservesColimitsOfShape ℕ S.moduleLowerShriek :=
-  have : PreservesColimitsOfSize.{max w u₀ u₁ u₂ v₀ v₁ v₂, max w u₀ u₁ u₂ v₀ v₁ v₂}
-      S.moduleLowerShriek :=
-    S.moduleLowerShriekAdjunction.leftAdjoint_preservesColimits
-  have : PreservesColimitsOfSize.{0, 0} S.moduleLowerShriek :=
-    preservesColimitsOfSize_shrink _
-  inferInstance
 
 /-- **The acyclicity statement of Stacks 07AC for `g_!` on sheaves of modules.** Lower shriek
 along the 1-morphism of fibred categories carries a bounded above acyclic complex of
@@ -315,15 +305,6 @@ abbrev derivedModuleInverseImageComparison :
     S.moduleInverseImageOnHomotopy ⋙ DerivedCategory.Qh ⟶
       DerivedCategory.Qh ⋙ S.derivedModuleInverseImage :=
   S.moduleInverseImage.mapDerivedCategoryFactorsh.inv
-
-/-- `g^*` on the derived categories is the right derived functor of degreewise `g^*`, its
-comparison transformation being invertible. -/
-instance isRightDerivedFunctorDerivedModuleInverseImage :
-    S.derivedModuleInverseImage.IsRightDerivedFunctor S.derivedModuleInverseImageComparison
-      (HomotopyCategory.quasiIso
-        (SheafOfModules.{max w u₀ u₁ u₂ v₀ v₁ v₂} S.totalModuleRing) (ComplexShape.up ℤ)) :=
-  Functor.isRightDerivedFunctor_of_inverts _ _
-    S.moduleInverseImage.mapDerivedCategoryFactorsh
 
 variable [(S.moduleLowerShriekOnHomotopy ⋙ DerivedCategory.Qh).HasPointwiseLeftDerivedFunctor
   S.moduleSourceQuasiIso]

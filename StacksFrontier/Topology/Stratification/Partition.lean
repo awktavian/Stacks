@@ -1,6 +1,6 @@
 module
 
-public import Mathlib.Data.Setoid.Partition
+public import Mathlib.Order.Setoid.Partition
 public import Mathlib.Algebra.Order.Floor.Extended
 public import Mathlib.Algebra.Order.Interval.Basic
 public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
@@ -90,7 +90,7 @@ theorem refines_iff_parts_are_unions
     obtain ⟨u, hu, hsu⟩ := hPQ s hsP
     exact ⟨s, ⟨hsP, eq_of_mem_of_mem_partition hQpart hu ht (hsu hxs) hx ▸ hsu⟩, hxs⟩
   · obtain ⟨x, hxs⟩ : s.Nonempty :=
-      Set.nonempty_iff_ne_empty.mpr fun he ↦ hPpart.1 (he ▸ hs)
+      Set.ne_empty_iff_nonempty.mp fun he ↦ hPpart.1 (he ▸ hs)
     obtain ⟨t, ⟨htQ, hxt⟩, _⟩ := hQpart.2 x
     refine ⟨t, htQ, fun y hys ↦ ?_⟩
     obtain ⟨ty, ⟨htyQ, hyty⟩, _⟩ := hQpart.2 y

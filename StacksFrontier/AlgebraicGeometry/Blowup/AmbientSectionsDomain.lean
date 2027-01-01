@@ -81,7 +81,7 @@ theorem injective_ambientSections_of_ne_bot (hI : I ≠ ⊥) (n : ℕ) :
   obtain ⟨N, hN⟩ := (degreeSection_eq_zero_iff (reesGrading I)
     (adjoin_reesGradingZero_reesGrading_one_eq_top I) (reesGradingEquivPow I n z)).1 hb
   obtain ⟨y, hy⟩ := reesGradingEquivPow_pow_ne_zero (I := I) hI N
-  have hzero := hN (y : reesAlgebra I) y.2
+  have hzero := hN (y : reesAlgebra I) y.property
   have hcoe : (((y : reesAlgebra I) * (reesGradingEquivPow I n z : reesAlgebra I) :
       reesAlgebra I) : A[X]) = 0 := by rw [hzero]; rfl
   rw [Subalgebra.coe_mul, coe_reesGradingEquivPow] at hcoe

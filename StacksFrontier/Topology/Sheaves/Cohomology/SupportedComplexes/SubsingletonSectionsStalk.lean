@@ -129,7 +129,7 @@ public def isTerminal_op_openNhds (U : Opens X) (hxU : x ∈ U) :
   IsTerminal.ofUniqueHom
     (fun V => Quiver.Hom.op (homOfLE (Subtype.coe_le_coe.mp
       (le_of_le_of_eq le_top
-        (eq_top_of_mem_of_subsingleton x V.unop.1 V.unop.2).symm))))
+        (eq_top_of_mem_of_subsingleton x V.unop.val V.unop.property).symm))))
     (fun _ _ => Subsingleton.elim _ _)
 
 /-- **The germ map at an open containing the point is an isomorphism on a space with at most one

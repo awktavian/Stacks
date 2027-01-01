@@ -40,7 +40,7 @@ universe u
 namespace AlgebraicGeometry.Space.QuasiCoherentDescent
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {A : AlgebraicSpaces B S hS} (M N : Modules.{u, u} B S hS A.1 A.2)
+  {A : AlgebraicSpaces B S hS} (M N : Modules.{u, u} B S hS A.obj A.property)
 
 /-- A morphism `g^*p^*M ⟶ g^*p^*N`, read as a morphism `v^*M ⟶ v^*N` for `v = g ≫ p`. -/
 def homRebase {P T : AlgebraicSpaces B S hS} (g : T ⟶ P) {p : P ⟶ A} {v : T ⟶ A}
@@ -91,7 +91,7 @@ theorem homTransport_map {P T : AlgebraicSpaces B S hS} (g : T ⟶ P) {p : P ⟶
 /-- The comparison of Stacks 03LU at a factorization, written with the comparison of iterated
 inverse images. -/
 theorem pullbackComparison_hom_eq {P T : AlgebraicSpaces B S hS} (g : T ⟶ P) (p : P ⟶ A)
-    {v : T ⟶ A} (hv : g ≫ p = v) (M : Modules.{u, u} B S hS A.1 A.2) :
+    {v : T ⟶ A} (hv : g ≫ p = v) (M : Modules.{u, u} B S hS A.obj A.property) :
     (pullbackComparison B S hS g p v hv M).hom =
       eqToHom (congrArg (fun q : T ⟶ A => (modulePullback B S hS q).obj M) hv.symm) ≫
         (modulePullbackCompIso B S hS g p).inv.app M := by
@@ -101,7 +101,7 @@ theorem pullbackComparison_hom_eq {P T : AlgebraicSpaces B S hS} (g : T ⟶ P) (
 /-- The comparisons of Stacks 03LU for a factorization through two morphisms compose. -/
 theorem pullbackComparison_trans_mapIso {P T T' : AlgebraicSpaces B S hS} (w : T' ⟶ T)
     (g : T ⟶ P) (p : P ⟶ A) {v : T ⟶ A} (hv : g ≫ p = v) {v' : T' ⟶ A} (hv' : w ≫ v = v')
-    (hv'' : (w ≫ g) ≫ p = v') (M : Modules.{u, u} B S hS A.1 A.2) :
+    (hv'' : (w ≫ g) ≫ p = v') (M : Modules.{u, u} B S hS A.obj A.property) :
     pullbackComparison B S hS w v v' hv' M ≪≫
         (modulePullback B S hS w).mapIso (pullbackComparison B S hS g p v hv M) =
       pullbackComparison B S hS (w ≫ g) p v' hv'' M ≪≫
@@ -182,7 +182,7 @@ def pullbackComparisonNatIso {P T : AlgebraicSpaces B S hS} (g : T ⟶ P) (p : P
 /-- The component of `pullbackComparisonNatIso` at `M` is the inverse of the comparison
 isomorphism `pullbackComparison` at `M`. -/
 theorem pullbackComparisonNatIso_hom_app {P T : AlgebraicSpaces B S hS} (g : T ⟶ P)
-    (p : P ⟶ A) (v : T ⟶ A) (hv : g ≫ p = v) (M : Modules.{u, u} B S hS A.1 A.2) :
+    (p : P ⟶ A) (v : T ⟶ A) (hv : g ≫ p = v) (M : Modules.{u, u} B S hS A.obj A.property) :
     (pullbackComparisonNatIso g p v hv).hom.app M = (pullbackComparison B S hS g p v hv M).inv :=
   rfl
 
@@ -203,7 +203,7 @@ theorem descendsAlong_pullbackComparisonNatIso_iff {P T : AlgebraicSpaces B S hS
 /-- The canonical comparison at a pair of morphisms with equal composites, through the
 comparisons of Stacks 03LU at the common composite. -/
 theorem canonicalComparison_hom_eq_pullbackComparison {P Y : AlgebraicSpaces B S hS}
-    (a b : P ⟶ Y) (u : Y ⟶ A) (hab : a ≫ u = b ≫ u) (M : Modules.{u, u} B S hS A.1 A.2) :
+    (a b : P ⟶ Y) (u : Y ⟶ A) (hab : a ≫ u = b ≫ u) (M : Modules.{u, u} B S hS A.obj A.property) :
     (canonicalComparison a b u u hab M).hom =
       (pullbackComparison B S hS a u (a ≫ u) rfl M).inv ≫
         (pullbackComparison B S hS b u (a ≫ u) hab.symm M).hom := by
@@ -253,7 +253,7 @@ whose inverse images along the two projections of the kernel pair of `u` agree i
 image along `u` of a morphism `π^*M ⟶ π^*N`. -/
 theorem exists_homTransport_eq_of_isPullback {U Y R : AlgebraicSpaces B S hS} (u : U ⟶ Y)
     (hu : IsEtale B S hS u.hom) (hrep : yoneda.relativelyRepresentable u.hom)
-    (hcov : IsEtaleCovering B S hS (fun _ : Unit => U.1) (fun _ => u.hom)) {s t : R ⟶ U}
+    (hcov : IsEtaleCovering B S hS (fun _ : Unit => U.obj) (fun _ => u.hom)) {s t : R ⟶ U}
     (hk : IsPullback s.hom t.hom u.hom u.hom) (π : Y ⟶ A) {q : U ⟶ A} (hq : u ≫ π = q)
     (ψ : (modulePullback B S hS q).obj M ⟶ (modulePullback B S hS q).obj N)
     {r : R ⟶ A} (hs : s ≫ q = r) (ht : t ≫ q = r)
@@ -277,7 +277,7 @@ theorem exists_homTransport_eq_of_isPullback {U Y R : AlgebraicSpaces B S hS} (u
 /-- **A morphism is determined by its inverse image along an étale covering**, in the form of
 inverse images of morphisms of inverse images. -/
 theorem homTransport_injective {U Y : AlgebraicSpaces B S hS} (u : U ⟶ Y)
-    (hcov : IsEtaleCovering B S hS (fun _ : Unit => U.1) (fun _ => u.hom)) {π : Y ⟶ A}
+    (hcov : IsEtaleCovering B S hS (fun _ : Unit => U.obj) (fun _ => u.hom)) {π : Y ⟶ A}
     {q : U ⟶ A} (hq : u ≫ π = q) : Function.Injective (homTransport M N u hq) := by
   intro χ₁ χ₂ h
   rw [homTransport_def, homTransport_def] at h

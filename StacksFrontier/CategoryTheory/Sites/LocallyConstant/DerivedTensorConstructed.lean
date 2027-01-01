@@ -100,6 +100,10 @@ a `def` is a wall for instance search and the `CommShift` and `IsTriangulated` i
 * [Stacks Project, Tag 03ET](https://stacks.math.columbia.edu/tag/03ET)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits

@@ -191,7 +191,7 @@ theorem repHomEquiv_fst {T : Scheme.{u}} (f : T ⟶ H) :
 are the Hilbert families over `T`. -/
 def fiberEquiv (X : Over S) (d : ℕ) (T : Over S) :
     {p : (hilbPresheaf X d).obj (op T.left) // p.1 = T.hom} ≃ HilbertFamily X T d where
-  toFun p := familyPullback X d (𝟙 T.left) (by rw [Category.id_comp]; exact p.2) p.1.2
+  toFun p := familyPullback X d (𝟙 T.left) (by rw [Category.id_comp]; exact p.property) p.val.2
   invFun Z := ⟨⟨T.hom, Z⟩, rfl⟩
   left_inv := by
     rintro ⟨⟨s, Z⟩, h⟩
@@ -204,7 +204,7 @@ family `fiberEquiv X d T p` is the pullback of the ideal sheaf of `Z` along the 
 for the identity of `T.left`. -/
 theorem fiberEquiv_ideal_of_eq (T : Over S) (p : {p : (hilbPresheaf X d).obj (op T.left) //
     p.1 = T.hom}) {s : T.left ⟶ S} (Z : HilbertFamily X (Over.mk s) d)
-    (hp : p.1 = (⟨s, Z⟩ : HilbSections X d T.left)) (hs : s = T.hom) :
+    (hp : p.val = (⟨s, Z⟩ : HilbSections X d T.left)) (hs : s = T.hom) :
     (fiberEquiv X d T p).ideal = Z.ideal.comap (familyBaseChangeMap X
       (Over.homMk (𝟙 T.left) (by rw [Category.id_comp]; exact hs) : T ⟶ Over.mk s)) := by
   obtain ⟨p, hp'⟩ := p
@@ -215,7 +215,7 @@ theorem fiberEquiv_ideal_of_eq (T : Over S) (p : {p : (hilbPresheaf X d).obj (op
 def overHomEquiv {H : Scheme.{u}} (T : Over S) (σ : H ⟶ S) :
     (T ⟶ Over.mk σ) ≃ {h : T.left ⟶ H // h ≫ σ = T.hom} where
   toFun φ := ⟨φ.left, Over.w φ⟩
-  invFun h := Over.homMk h.1 h.2
+  invFun h := Over.homMk h.val h.property
   left_inv φ := by ext; rfl
   right_inv _ := rfl
 

@@ -85,8 +85,8 @@ def HasChowBlowupDiagram {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hU : IsOpenSubspace B S hS U) (n : ℕ) (i : U.toFunctor ⟶ projectiveSpaceOver B S hS Y n) :
     Prop :=
   ∃ (X' Z' Z : AlgebraicSpaces B S hS) (π : X' ⟶ ⟨X, hX⟩) (j : X' ⟶ Z') (q : Z' ⟶ Z)
-    (k : Z.1 ⟶ projectiveSpaceOver B S hS Y n) (uX' : U.toFunctor ⟶ X'.1)
-    (uZ' : U.toFunctor ⟶ Z'.1) (uZ : U.toFunctor ⟶ Z.1)
+    (k : Z.obj ⟶ projectiveSpaceOver B S hS Y n) (uX' : U.toFunctor ⟶ X'.obj)
+    (uZ' : U.toFunctor ⟶ Z'.obj) (uZ : U.toFunctor ⟶ Z.obj)
     (hUZ : IsOpenSubspace B S hS (Subfunctor.range uZ)),
     IsOpenImmersion B S hS uX' ∧ IsOpenImmersion B S hS uZ' ∧ IsOpenImmersion B S hS uZ ∧
     IsAdmissibleBlowup B S hS ⟨U, hU⟩ π ∧

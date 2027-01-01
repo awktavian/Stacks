@@ -405,8 +405,8 @@ theorem isIso_ringHomSquareComparison_derivedTensor (E M : DerivedCategory (Modu
           ((canonicalDerivedTensorProduct A').tensor.obj
             ((CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u}
               h).functor.obj E)).map φ)) := by
-  obtain ⟨E₀, hE₀, ⟨eE⟩⟩ := CochainComplex.DerivedExtensionScalars.exists_kFlat_model.{u, u, u} E
-  obtain ⟨P, hP, ⟨eM⟩⟩ := CochainComplex.DerivedExtensionScalars.exists_kFlat_model.{u, u, u} M
+  obtain ⟨E₀, hE₀, ⟨eE⟩⟩ := CochainComplex.DerivedExtensionScalars.exists_kFlat_model.{u, u} E
+  obtain ⟨P, hP, ⟨eM⟩⟩ := CochainComplex.DerivedExtensionScalars.exists_kFlat_model.{u, u} M
   let D := CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u} h
   let T := (canonicalDerivedTensorProduct A).tensor
   let T' := (canonicalDerivedTensorProduct A').tensor

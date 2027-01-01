@@ -38,15 +38,17 @@ theorem exists_isCompact_opens_isClosedImmersion_of_isImmersion {X P : Scheme.{u
       (W : Set P) ⊆ i.coborderRange := fun _ hy =>
     exists_isAffineOpen_mem_and_subset (U := i.coborderRange) (subset_coborder hy)
   choose W hW hyW hWs using hcob
-  obtain ⟨t, ht⟩ := hrc.elim_finite_subcover (fun y : Set.range i.base => (W y.1 y.2 : Set P))
-    (fun y => (W y.1 y.2).isOpen) (fun y hy => Set.mem_iUnion.2 ⟨⟨y, hy⟩, hyW y hy⟩)
-  let V : P.Opens := ⨆ y ∈ t, W y.1 y.2
-  have hV : (V : Set P) = ⋃ y ∈ t, (W y.1 y.2 : Set P) := by
+  obtain ⟨t, ht⟩ := hrc.elim_finite_subcover (fun y : Set.range i.base =>
+      (W y.val y.property : Set P))
+    (fun y => (W y.val y.property).isOpen) (fun y hy => Set.mem_iUnion.2 ⟨⟨y, hy⟩, hyW y hy⟩)
+  let V : P.Opens := ⨆ y ∈ t, W y.val y.property
+  have hV : (V : Set P) = ⋃ y ∈ t, (W y.val y.property : Set P) := by
     simp only [V, TopologicalSpace.Opens.coe_iSup]
   have hVcob : (V : Set P) ⊆ i.coborderRange :=
-    hV ▸ Set.iUnion₂_subset fun y _ => hWs y.1 y.2
+    hV ▸ Set.iUnion₂_subset fun y _ => hWs y.val y.property
   have hrV : Set.range i.base ⊆ V := hV ▸ ht
-  have hVc : IsCompact (V : Set P) := hV ▸ t.isCompact_biUnion fun y _ => (hW y.1 y.2).isCompact
+  have hVc : IsCompact (V : Set P) := hV ▸ t.isCompact_biUnion fun y _ => (hW y.val
+      y.property).isCompact
   let c : X ⟶ V.toScheme := IsOpenImmersion.lift V.ι i (by simpa using hrV)
   have hc : c ≫ V.ι = i := IsOpenImmersion.lift_fac _ _ _
   have : IsPreimmersion (c ≫ V.ι) := by rw [hc]; infer_instance

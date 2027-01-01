@@ -29,6 +29,9 @@ proves, for the derived tensor product `- ⊗_E^𝐋 K : D(E, d) ⥤ D(O)` of Ta
 * [Stacks Project, Tag 09LX](https://stacks.math.columbia.edu/tag/09LX)
 -/
 
+attribute [local instance] AlgebraicGeometry.RingedSite.tensorWEqualsLocallyBijective
+attribute [local instance] Stacks.Sites.FibredCategory.hasSheafify_addCommGrpCat
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -195,6 +198,7 @@ instance quasiIsomorphismsRepHasRightCalculusOfFractionsOver :
   rw [← acyclic_trW_eq_quasiIsomorphisms]
   infer_instance
 
+omit [ScalarSections.{u, v, w, t, s, o} X R] in
 /-- Every object of `K(Mod_(E, d))` receives a quasi-isomorphism from an object orthogonal on the
 left to the acyclic modules. -/
 theorem exists_quasiIso_leftOrthogonal_acyclic_repOver

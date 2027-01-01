@@ -157,20 +157,20 @@ variable {p : X ⟶ Y} (hrep : yoneda.relativelyRepresentable p)
 the site making the square of residue fields of `p` at `x` commute, this is the induced morphism
 `Spec κ(x) ⟶ X ×_Y Spec κ(p x)` of the site, given by the universal property of the fibre. -/
 def residueFibreComparison
-    (g : (residueFieldRepresentative B S hS X hXdec x).1.siteObject B S hS X ⟶
+    (g : (residueFieldRepresentative B S hS X hXdec x).val.siteObject B S hS X ⟶
       (residueFieldRepresentative B S hS Y hYdec
-        (pointsMap B S hS X p x)).1.siteObject B S hS Y)
+        (pointsMap B S hS X p x)).val.siteObject B S hS Y)
     (hg : yoneda.map g ≫ residueFieldMorphism B S hS Y hYdec (pointsMap B S hS X p x) =
       residueFieldMorphism B S hS X hXdec x ≫ p) :
-    (residueFieldRepresentative B S hS X hXdec x).1.siteObject B S hS X ⟶
+    (residueFieldRepresentative B S hS X hXdec x).val.siteObject B S hS X ⟶
       hrep.pullback (residueFieldMorphism B S hS Y hYdec (pointsMap B S hS X p x)) :=
   hrep.lift (residueFieldMorphism B S hS X hXdec x) g hg.symm
 
 @[simp]
 theorem yoneda_map_residueFibreComparison_fst
-    (g : (residueFieldRepresentative B S hS X hXdec x).1.siteObject B S hS X ⟶
+    (g : (residueFieldRepresentative B S hS X hXdec x).val.siteObject B S hS X ⟶
       (residueFieldRepresentative B S hS Y hYdec
-        (pointsMap B S hS X p x)).1.siteObject B S hS Y)
+        (pointsMap B S hS X p x)).val.siteObject B S hS Y)
     (hg : yoneda.map g ≫ residueFieldMorphism B S hS Y hYdec (pointsMap B S hS X p x) =
       residueFieldMorphism B S hS X hXdec x ≫ p) :
     yoneda.map (residueFibreComparison B S hS hrep hXdec hYdec x g hg) ≫
@@ -180,9 +180,9 @@ theorem yoneda_map_residueFibreComparison_fst
 
 @[simp]
 theorem residueFibreComparison_snd
-    (g : (residueFieldRepresentative B S hS X hXdec x).1.siteObject B S hS X ⟶
+    (g : (residueFieldRepresentative B S hS X hXdec x).val.siteObject B S hS X ⟶
       (residueFieldRepresentative B S hS Y hYdec
-        (pointsMap B S hS X p x)).1.siteObject B S hS Y)
+        (pointsMap B S hS X p x)).val.siteObject B S hS Y)
     (hg : yoneda.map g ≫ residueFieldMorphism B S hS Y hYdec (pointsMap B S hS X p x) =
       residueFieldMorphism B S hS X hXdec x ≫ p) :
     residueFibreComparison B S hS hrep hXdec hYdec x g hg ≫
@@ -192,9 +192,9 @@ theorem residueFibreComparison_snd
 /-- The square of residue fields is cartesian when the comparison morphism is an
 isomorphism. -/
 theorem isPullback_residueFieldMorphism_of_isIso
-    (g : (residueFieldRepresentative B S hS X hXdec x).1.siteObject B S hS X ⟶
+    (g : (residueFieldRepresentative B S hS X hXdec x).val.siteObject B S hS X ⟶
       (residueFieldRepresentative B S hS Y hYdec
-        (pointsMap B S hS X p x)).1.siteObject B S hS Y)
+        (pointsMap B S hS X p x)).val.siteObject B S hS Y)
     (hg : yoneda.map g ≫ residueFieldMorphism B S hS Y hYdec (pointsMap B S hS X p x) =
       residueFieldMorphism B S hS X hXdec x ≫ p)
     (hiso : IsIso (residueFibreComparison B S hS hrep hXdec hYdec x g hg)) :
@@ -208,9 +208,9 @@ theorem isPullback_residueFieldMorphism_of_isIso
 /-- The comparison morphism is an isomorphism when the square of residue fields is
 cartesian. -/
 theorem isIso_residueFibreComparison_of_isPullback
-    (g : (residueFieldRepresentative B S hS X hXdec x).1.siteObject B S hS X ⟶
+    (g : (residueFieldRepresentative B S hS X hXdec x).val.siteObject B S hS X ⟶
       (residueFieldRepresentative B S hS Y hYdec
-        (pointsMap B S hS X p x)).1.siteObject B S hS Y)
+        (pointsMap B S hS X p x)).val.siteObject B S hS Y)
     (hg : yoneda.map g ≫ residueFieldMorphism B S hS Y hYdec (pointsMap B S hS X p x) =
       residueFieldMorphism B S hS X hXdec x ≫ p)
     (hsq : IsPullback (residueFieldMorphism B S hS X hXdec x) (yoneda.map g) p
@@ -247,9 +247,9 @@ Spec κ(p x) ⟶ Y
 is cartesian exactly when the comparison morphism `Spec κ(x) ⟶ X ×_Y Spec κ(p x)` is an
 isomorphism. -/
 theorem isPullback_residueFieldMorphism_iff_isIso
-    (g : (residueFieldRepresentative B S hS X hXdec x).1.siteObject B S hS X ⟶
+    (g : (residueFieldRepresentative B S hS X hXdec x).val.siteObject B S hS X ⟶
       (residueFieldRepresentative B S hS Y hYdec
-        (pointsMap B S hS X p x)).1.siteObject B S hS Y)
+        (pointsMap B S hS X p x)).val.siteObject B S hS Y)
     (hg : yoneda.map g ≫ residueFieldMorphism B S hS Y hYdec (pointsMap B S hS X p x) =
       residueFieldMorphism B S hS X hXdec x ≫ p) :
     IsPullback (residueFieldMorphism B S hS X hXdec x) (yoneda.map g) p
@@ -261,9 +261,9 @@ theorem isPullback_residueFieldMorphism_iff_isIso
 /-- The square of residue fields is cartesian when the comparison morphism is an isomorphism
 of schemes. -/
 theorem isPullback_residueFieldMorphism_of_isIso_toScheme_map
-    (g : (residueFieldRepresentative B S hS X hXdec x).1.siteObject B S hS X ⟶
+    (g : (residueFieldRepresentative B S hS X hXdec x).val.siteObject B S hS X ⟶
       (residueFieldRepresentative B S hS Y hYdec
-        (pointsMap B S hS X p x)).1.siteObject B S hS Y)
+        (pointsMap B S hS X p x)).val.siteObject B S hS Y)
     (hg : yoneda.map g ≫ residueFieldMorphism B S hS Y hYdec (pointsMap B S hS X p x) =
       residueFieldMorphism B S hS X hXdec x ≫ p)
     (hiso : IsIso ((BigFppfOver.toScheme B S hS).map
@@ -277,15 +277,15 @@ theorem isPullback_residueFieldMorphism_of_isIso_toScheme_map
 isomorphism, then some morphism `Spec κ(x) ⟶ Spec κ(p x)` of the site makes the square of
 residue fields cartesian. -/
 theorem exists_isPullback_residueFieldMorphism_of_isIso (hY : IsAlgebraicSpace B S hS Y)
-    (hiso : ∀ (g : (residueFieldRepresentative B S hS X hXdec x).1.siteObject B S hS X ⟶
+    (hiso : ∀ (g : (residueFieldRepresentative B S hS X hXdec x).val.siteObject B S hS X ⟶
         (residueFieldRepresentative B S hS Y hYdec
-          (pointsMap B S hS X p x)).1.siteObject B S hS Y)
+          (pointsMap B S hS X p x)).val.siteObject B S hS Y)
       (hg : yoneda.map g ≫ residueFieldMorphism B S hS Y hYdec (pointsMap B S hS X p x) =
         residueFieldMorphism B S hS X hXdec x ≫ p),
       IsIso (residueFibreComparison B S hS hrep hXdec hYdec x g hg)) :
-    ∃ g : (residueFieldRepresentative B S hS X hXdec x).1.siteObject B S hS X ⟶
+    ∃ g : (residueFieldRepresentative B S hS X hXdec x).val.siteObject B S hS X ⟶
         (residueFieldRepresentative B S hS Y hYdec
-          (pointsMap B S hS X p x)).1.siteObject B S hS Y,
+          (pointsMap B S hS X p x)).val.siteObject B S hS Y,
       IsPullback (residueFieldMorphism B S hS X hXdec x) (yoneda.map g) p
         (residueFieldMorphism B S hS Y hYdec (pointsMap B S hS X p x)) := by
   obtain ⟨g, -, hg⟩ := residueFieldHom_spec B S hS X Y hY hXdec hYdec p x

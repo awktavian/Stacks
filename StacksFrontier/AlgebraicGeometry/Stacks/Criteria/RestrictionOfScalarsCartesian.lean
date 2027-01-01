@@ -235,7 +235,7 @@ is that pair again. -/
     (T : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
     (p : {p : RelativeMorphism B S hS Z.obj X.obj Q.obj z.hom (x.hom ≫ z.hom) T //
       RelativeMorphism.LiesOverZ x z p}) :
-    (restrictionPairEquivSubtype x z T p).toRelativeMorphism = p.1 := rfl
+    (restrictionPairEquivSubtype x z T p).toRelativeMorphism = p.val := rfl
 
 /-! ### Lying over `Z` as an equality of pairs
 

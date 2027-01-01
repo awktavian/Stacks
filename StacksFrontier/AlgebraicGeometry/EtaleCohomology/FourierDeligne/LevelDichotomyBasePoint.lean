@@ -49,31 +49,31 @@ variable {Λ : Type} [CommRing Λ] [Finite Λ] {H : Type v} [Group H] [Topologic
 
 /-- **A stable submodule of a finite continuous module, as a finite continuous module.** -/
 def finiteTypeContinuousModuleOfStable (P : FiniteTypeContinuousModule.{0, v, w} Λ H)
-    (W : Submodule Λ P.obj.obj.obj.V) (hW : ∀ h, ∀ x ∈ W, (P.obj.obj.obj.ρ h).hom x ∈ W) :
+    (W : Submodule Λ P.obj.obj.obj.V) (hW : ∀ h, ∀ x ∈ W, (P.obj.obj.obj.ρ h).asHom.hom x ∈ W) :
     FiniteTypeContinuousModule.{0, v, w} Λ H :=
   haveI : Finite (ToType P.obj.obj.obj.V) := (moduleCat_isFG_iff_finite Λ _).mp P.property
   ⟨ofRepresentation (R := Λ) (M := W)
-      { toFun := fun h => (P.obj.obj.obj.ρ h).hom.restrict (fun x hx => hW h x hx)
+      { toFun := fun h => (P.obj.obj.obj.ρ h).asHom.hom.restrict (fun x hx => hW h x hx)
         map_one' := by
           ext ⟨x, hx⟩
-          change (P.obj.obj.obj.ρ 1).hom x = x
+          change (P.obj.obj.obj.ρ 1).asHom.hom x = x
           rw [map_one]
           rfl
         map_mul' := fun g g' => by
           ext ⟨x, hx⟩
-          change (P.obj.obj.obj.ρ (g * g')).hom x =
-            (P.obj.obj.obj.ρ g).hom ((P.obj.obj.obj.ρ g').hom x)
+          change (P.obj.obj.obj.ρ (g * g')).asHom.hom x =
+            (P.obj.obj.obj.ρ g).asHom.hom ((P.obj.obj.obj.ρ g').asHom.hom x)
           rw [map_mul]
           rfl }
       ((isContinuous_actionOfRepresentation_iff _).2 fun x => by
-        convert isOpen_stabilizer Λ H P.obj x.1 using 1
+        convert isOpen_stabilizer Λ H P.obj x.val using 1
         ext g
         exact Subtype.ext_iff),
     (ModuleCat.isFG_iff _).2 (show Module.Finite Λ W from Module.Finite.of_finite)⟩
 
 /-- The inclusion of `Stacks.EtaleCohomology.finiteTypeContinuousModuleOfStable`. -/
 def finiteTypeContinuousModuleOfStableι (P : FiniteTypeContinuousModule.{0, v, w} Λ H)
-    (W : Submodule Λ P.obj.obj.obj.V) (hW : ∀ h, ∀ x ∈ W, (P.obj.obj.obj.ρ h).hom x ∈ W) :
+    (W : Submodule Λ P.obj.obj.obj.V) (hW : ∀ h, ∀ x ∈ W, (P.obj.obj.obj.ρ h).asHom.hom x ∈ W) :
     finiteTypeContinuousModuleOfStable P W hW ⟶ P :=
   ObjectProperty.homMk (ObjectProperty.homMk (ObjectProperty.homMk
     ⟨ModuleCat.ofHom W.subtype, fun _ => ModuleCat.hom_ext (LinearMap.ext fun _ => rfl)⟩))
@@ -81,13 +81,14 @@ def finiteTypeContinuousModuleOfStableι (P : FiniteTypeContinuousModule.{0, v, 
 /-- The inclusion `Stacks.EtaleCohomology.finiteTypeContinuousModuleOfStableι` sends an element of
 `W` to itself. -/
 theorem finiteTypeContinuousModuleOfStableι_apply (P : FiniteTypeContinuousModule.{0, v, w} Λ H)
-    (W : Submodule Λ P.obj.obj.obj.V) (hW : ∀ h, ∀ x ∈ W, (P.obj.obj.obj.ρ h).hom x ∈ W) (x : W) :
-    (finiteTypeContinuousModuleOfStableι P W hW).hom.hom.hom.hom.hom x = x.1 := rfl
+    (W : Submodule Λ P.obj.obj.obj.V) (hW : ∀ h, ∀ x ∈ W, (P.obj.obj.obj.ρ h).asHom.hom x ∈ W)
+    (x : W) :
+    (finiteTypeContinuousModuleOfStableι P W hW).hom.hom.hom.hom.hom x = x.val := rfl
 
 /-- The inclusion `Stacks.EtaleCohomology.finiteTypeContinuousModuleOfStableι` is a
 monomorphism. -/
 instance mono_finiteTypeContinuousModuleOfStableι (P : FiniteTypeContinuousModule.{0, v, w} Λ H)
-    (W : Submodule Λ P.obj.obj.obj.V) (hW : ∀ h, ∀ x ∈ W, (P.obj.obj.obj.ρ h).hom x ∈ W) :
+    (W : Submodule Λ P.obj.obj.obj.V) (hW : ∀ h, ∀ x ∈ W, (P.obj.obj.obj.ρ h).asHom.hom x ∈ W) :
     Mono (finiteTypeContinuousModuleOfStableι P W hW) := by
   let Uf : FiniteTypeContinuousModule.{0, v, w} Λ H ⥤ ModuleCat.{w} Λ :=
     finiteTypeContinuousModuleι Λ H ⋙ Stacks.Injectives.continuousModuleUnderlying Λ H
@@ -113,7 +114,7 @@ private theorem additive_finiteTypeContinuousModuleι_comp_underlying (Λ : Type
 `Stacks.EtaleCohomology.finiteTypeContinuousModuleOfStable`. -/
 theorem nsmul_id_finiteTypeContinuousModuleOfStable_ne_zero
     (P : FiniteTypeContinuousModule.{0, v, w} Λ H) (W : Submodule Λ P.obj.obj.obj.V)
-    (hW : ∀ h, ∀ x ∈ W, (P.obj.obj.obj.ρ h).hom x ∈ W) {n : ℕ} (hne : ∃ x ∈ W, n • x ≠ 0) :
+    (hW : ∀ h, ∀ x ∈ W, (P.obj.obj.obj.ρ h).asHom.hom x ∈ W) {n : ℕ} (hne : ∃ x ∈ W, n • x ≠ 0) :
     n • 𝟙 (finiteTypeContinuousModuleOfStable P W hW) ≠ 0 := by
   obtain ⟨w, hw, hw0⟩ := hne
   intro h0
@@ -132,7 +133,7 @@ theorem nsmul_id_finiteTypeContinuousModuleOfStable_ne_zero
 stable submodule. -/
 theorem nsmul_mem_of_comp_finiteTypeContinuousModuleOfStableι_eq
     (P : FiniteTypeContinuousModule.{0, v, w} Λ H) (W : Submodule Λ P.obj.obj.obj.V)
-    (hW : ∀ h, ∀ x ∈ W, (P.obj.obj.obj.ρ h).hom x ∈ W) {n : ℕ}
+    (hW : ∀ h, ∀ x ∈ W, (P.obj.obj.obj.ρ h).asHom.hom x ∈ W) {n : ℕ}
     (r : P ⟶ finiteTypeContinuousModuleOfStable P W hW)
     (hr : r ≫ finiteTypeContinuousModuleOfStableι P W hW = n • 𝟙 P) (y : P.obj.obj.obj.V) :
     n • y ∈ W := by
@@ -173,8 +174,8 @@ theorem additive_of_equivalence_finiteTypeContinuousModule {C : Type*} [Category
 connected and `F` locally constant of finite type, the dichotomy at one geometric point `x₀`
 gives it at every geometric point `x`. -/
 theorem continuousModuleLevelDichotomy_of_basePoint (B : BigEtaleSite.{u}) (X : B.Scheme)
-    [ConnectedSpace X.1] (x₀ x : GeometricPoint X.1) {F : EtaleModules.{u, 0} Λ X.1}
-    (hF : Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant Λ X.1.smallEtaleTopology F)
+    [ConnectedSpace X.obj] (x₀ x : GeometricPoint X.obj) {F : EtaleModules.{u, 0} Λ X.obj}
+    (hF : Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant Λ X.obj.smallEtaleTopology F)
     {ℓ N c₀ : ℕ}
     (h₀ : ContinuousModuleLevelDichotomy
       ((finiteTypeLocallyConstantModuleSheafEquivalenceEtaleSite B X x₀ Λ).functor.obj ⟨F, hF⟩)
@@ -200,7 +201,7 @@ theorem continuousModuleLevelDichotomy_of_basePoint (B : BigEtaleSite.{u}) (X : 
   let κ : E.inverse.obj MW ⟶ FX := E.inverse.map ι ≫ E.unitInv.app FX
   have : Mono κ := mono_comp _ _
   have hθ : E.functor.map κ = E.counit.app MW ≫ ι := by
-    show E.functor.map (E.inverse.map ι ≫ E.unitInv.app FX) = _
+    change E.functor.map (E.inverse.map ι ≫ E.unitInv.app FX) = _
     rw [Functor.map_comp, Equivalence.fun_inv_map, Category.assoc, Category.assoc,
       E.counitInv_functor_comp FX, Category.comp_id]
   have hMW : ℓ ^ N • 𝟙 MW ≠ 0 := nsmul_id_finiteTypeContinuousModuleOfStable_ne_zero _ W hW hne
@@ -210,10 +211,10 @@ theorem continuousModuleLevelDichotomy_of_basePoint (B : BigEtaleSite.{u}) (X : 
       exact E₀.functor.map_injective <| by
         rwa [Functor.map_nsmul, CategoryTheory.Functor.map_id, Functor.map_zero]
   have : Mono (show E₀.functor.obj (E.inverse.obj MW) ⟶ (finiteTypeContinuousModuleRes Λ
-      (ContinuousMonoidHom.id (EtaleFundamentalGroup X.1 x₀))).obj (E₀.functor.obj FX) from
+      (ContinuousMonoidHom.id (EtaleFundamentalGroup X.obj x₀))).obj (E₀.functor.obj FX) from
       E₀.functor.map κ) := E₀.functor.map_mono κ
   obtain ⟨r₀, hr₀⟩ := exists_comp_eq_nsmul_of_forall_submodule
-    (ContinuousMonoidHom.id (EtaleFundamentalGroup X.1 x₀))
+    (ContinuousMonoidHom.id (EtaleFundamentalGroup X.obj x₀))
     Function.surjective_id (M := E₀.functor.obj FX) (E₀.functor.map κ) ℓ N c₀ h₀ hK₀
   obtain ⟨r, hr'⟩ : ∃ r : FX ⟶ E.inverse.obj MW, E₀.functor.map r = r₀ :=
     ⟨E₀.functor.preimage (X := FX) (Y := E.inverse.obj MW) r₀, E₀.functor.map_preimage _⟩

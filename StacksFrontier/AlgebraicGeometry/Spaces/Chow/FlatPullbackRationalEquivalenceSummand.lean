@@ -140,7 +140,8 @@ theorem properCyclePushforward_ι_eq_cycleGroupClosedPushforward (k : ℤ)
       cycleGroupClosedPushforward D hX.1 hY.1 (D.isDecentSpace_of_isGood sX hX) hY.2 sX hX.2.2
         (Y.ι ≫ sX) rfl k c :=
   Subtype.ext (funext fun Z =>
-    properCyclePushforwardCoeff_ι_eq_cycleClosedPushforward_of_isClosedSubspace D sX hX Y hY c.1 Z)
+    properCyclePushforwardCoeff_ι_eq_cycleClosedPushforward_of_isClosedSubspace D sX hX Y
+        hY c.val Z)
 
 end Inclusion
 

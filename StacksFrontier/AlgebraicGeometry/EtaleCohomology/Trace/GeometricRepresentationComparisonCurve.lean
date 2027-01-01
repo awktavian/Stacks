@@ -31,18 +31,18 @@ universe u
 
 namespace AlgebraicGeometry
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.1 ⟶ Spec (.of k))
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k))
   [IsCurve k f] [Smooth f] [GeometricallyConnected f] (K : Type u) [Field K] [Algebra k K]
   [IsAlgClosure k K] (Λ : Type) [Ring Λ] [Finite Λ]
-  [ConnectedSpace X.1] [ConnectedSpace (Stacks.Frobenius.fieldBaseChange (Over.mk f) K)]
-  [CompactSpace X.1] [QuasiSeparatedSpace X.1]
+  [ConnectedSpace X.obj] [ConnectedSpace (Stacks.Frobenius.fieldBaseChange (Over.mk f) K)]
+  [CompactSpace X.obj] [QuasiSeparatedSpace X.obj]
   (hK : B.Contains (Stacks.Frobenius.fieldBaseChange (Over.mk f) K))
   (y : GeometricPoint (Stacks.Frobenius.fieldBaseChange (Over.mk f) K))
 
 include f in
-omit [IsAlgClosure k K] [ConnectedSpace X.1]
-  [ConnectedSpace (Stacks.Frobenius.fieldBaseChange (Over.mk f) K)] [CompactSpace X.1]
-  [QuasiSeparatedSpace X.1] in
+omit [IsAlgClosure k K] [ConnectedSpace X.obj]
+  [ConnectedSpace (Stacks.Frobenius.fieldBaseChange (Over.mk f) K)] [CompactSpace X.obj]
+  [QuasiSeparatedSpace X.obj] in
 /-- `X_K` is a curve over `K`: `X` is smooth and geometrically connected, hence geometrically
 irreducible. -/
 theorem isCurve_fieldBaseChange_of_smooth :

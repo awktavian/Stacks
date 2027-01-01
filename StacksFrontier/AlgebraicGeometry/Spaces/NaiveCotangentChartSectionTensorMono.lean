@@ -45,16 +45,12 @@ open CategoryTheory CategoryTheory.Limits CategoryTheory.GrothendieckTopology Op
 
 universe u
 
-attribute [local instance 1]
-  Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Sheaf.hasWeakSheafifyCommRingCat
-  Sheaf.hasSheafifyAddCommGrpCat
-  Sheaf.wEqualsLocallyBijectiveAddCommGrpCat
+attribute [local instance 1] Sheaf.hasWeakSheafifyCommRingCat
 
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (d : ChartDiagram B S hS X.1 Y.1 f.hom)
+  {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (d : ChartDiagram B S hS X.obj Y.obj f.hom)
 
 /-! ### The global functions of the slice -/
 
@@ -88,7 +84,8 @@ theorem chartGlobalEval_naturality {U₁ U₂ : Over d.U} (g : U₂ ⟶ U₁)
 
 section Stalk
 
-variable {x : GeometricPoint B S hS X.1} (p : (etaleSitePoint B S hS X.1 x X.2).fiber.obj d.U)
+variable {x : GeometricPoint B S hS X.obj} (p : (etaleSitePoint B S hS X.obj x
+    X.property).fiber.obj d.U)
 
 /-- The stalk of the structure sheaf of the slice at the point attached to `p`. -/
 abbrev chartSliceStalk : CommRingCat.{u} :=
@@ -115,7 +112,7 @@ theorem toPresheafFiber_chartGlobalEval (U : Over d.U)
   rw [chartStalkPoint_map_toTop]
   rfl
 
-variable (hU : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj d.U))
+variable (hU : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj d.U))
 
 include hU in
 /-- **The stalk of `𝒪_X` at a geometric point lifted to `V` is flat over `Γ`.** -/
@@ -146,7 +143,7 @@ end Stalk
 
 /-! ### Local injectivity -/
 
-variable (hU : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj d.U))
+variable (hU : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj d.U))
 
 /-- The tensor product `𝒪_X(U) ⊗_Γ M` of the sections over a chart `U` over `V` with a module
 over the global functions `Γ` of the slice. -/
@@ -175,9 +172,9 @@ theorem chartSectionTensorVanishingSieve_mem
     (t : chartSliceTensor B S hS f d M' U)
     (ht : tensorCoefficient (O := chartSliceRing B S hS f d) φ (op U) t = 0) :
     chartSectionTensorVanishingSieve B S hS f d M' U t ∈
-      (SmallEtale.topology B S hS X.1).over d.U U := by
+      (SmallEtale.topology B S hS X.obj).over d.U U := by
   refine mem_over_of_forall_geometricFiber B S hS f d U _ fun x p => ?_
-  let p₀ := (etaleSitePoint B S hS X.1 x X.2).fiber.map U.hom p
+  let p₀ := (etaleSitePoint B S hS X.obj x X.property).fiber.map U.hom p
   let Φ := chartStalkPoint B S hS f d p₀
   let P := (chartSliceRing B S hS f d).obj
   let ε := chartGlobalEval B S hS f d
@@ -198,7 +195,7 @@ theorem chartSectionTensorVanishingSieve_mem
     Module.Flat.lTensor_preserves_injective_linearMap φ.hom hφ <| by
       simpa only [LinearMap.comp_apply, ht, map_zero] using LinearMap.congr_fun hgerm t
   obtain ⟨U', g, q', hq', hg⟩ := Point.exists_restrictTensor_eq_zero Φ P ε hε εΦ hεΦ M' q t h0
-  exact ⟨U', g, hg, q'.1, congrArg Subtype.val hq'⟩
+  exact ⟨U', g, hg, q'.val, congrArg Subtype.val hq'⟩
 
 include hU in
 /-- **An injective `Γ`-linear map induces a locally injective map of the presheaves
@@ -206,7 +203,7 @@ include hU in
 theorem isLocallyInjective_chartSectionTensorMap
     {M' M : ModuleCat.{u + 1} (chartGlobalRing B S hS f d)} (φ : M' ⟶ M)
     (hφ : Function.Injective φ) :
-    Presheaf.IsLocallyInjective ((SmallEtale.topology B S hS X.1).over d.U)
+    Presheaf.IsLocallyInjective ((SmallEtale.topology B S hS X.obj).over d.U)
       ((PresheafOfModules.toPresheaf _).map
         (sectionTensorPresheafFunctorMap (O := chartSliceRing B S hS f d) φ)) := by
   refine ⟨fun {U} x y hxy => ?_⟩

@@ -54,7 +54,7 @@ section Heq
 morphisms out of equal spaces. -/
 theorem eqToHom_app_modulePullback_congr_heq {Y Y₀ X₀ : AlgebraicSpaces B S hS} (hY : Y = Y₀)
     (d₁ d₂ : Y ⟶ X₀) (e₁ e₂ : Y₀ ⟶ X₀) (h₁ : HEq d₁ e₁) (h₂ : HEq d₂ e₂) (p : d₁ = d₂)
-    (q : e₁ = e₂) (M : Modules.{u, u} B S hS X₀.1 X₀.2) :
+    (q : e₁ = e₂) (M : Modules.{u, u} B S hS X₀.obj X₀.property) :
     HEq ((eqToHom (congrArg (modulePullback B S hS) p)).app M)
       ((eqToHom (congrArg (modulePullback B S hS) q)).app M) := by
   subst hY
@@ -66,20 +66,21 @@ theorem eqToHom_app_modulePullback_congr_heq {Y Y₀ X₀ : AlgebraicSpaces B S 
 end Heq
 
 variable (X : AlgebraicSpaces B S hS) (E : SheafOfModules.{u} (structureRingSheaf B S hS X))
-  {T : BigFppfOver B S hS} (u : yoneda.obj T ⟶ X.1)
+  {T : BigFppfOver B S hS} (u : yoneda.obj T ⟶ X.obj)
   {X' : AlgebraicSpaces B S hS} (g : X' ⟶ X) {T' : BigFppfOver B S hS}
-  (v : yoneda.obj T' ⟶ X'.1) (h : T' ⟶ T) (hvh : v ≫ g.hom = yoneda.map h ≫ u)
+  (v : yoneda.obj T' ⟶ X'.obj) (h : T' ⟶ T) (hvh : v ≫ g.hom = yoneda.map h ≫ u)
   {Z : BigFppfOver B S hS} (f' : Z ⟶ T')
 
 /-- The point `x ∘ f` of `Y` is the composite of `f` and `x`, in the represented spaces. -/
 private theorem pointHom_yonedaMap_comp_eq {Y : AlgebraicSpaces B S hS} {A A' : BigFppfOver B S hS}
-    (f : A' ⟶ A) (x : yoneda.obj A ⟶ Y.1) :
+    (f : A' ⟶ A) (x : yoneda.obj A ⟶ Y.obj) :
     pointHom (X := Y) (yoneda.map f ≫ x) = representedSpaceMap B S hS f ≫ pointHom x :=
   ObjectProperty.hom_ext _ rfl
 
 /-- The point `v ∘ f'` of `X'` is the composite of `f'` and `v`, its source read as the represented
 algebraic space of `Z`. -/
-theorem modulePullback_obj_pointHom_yonedaMap_comp_eq (N : Modules.{u, u} B S hS X'.1 X'.2) :
+theorem modulePullback_obj_pointHom_yonedaMap_comp_eq (N : Modules.{u, u} B S hS X'.obj
+    X'.property) :
     (modulePullback B S hS
         (X := (⟨yoneda.obj Z, isAlgebraicSpace_yoneda B S hS Z⟩ : AlgebraicSpaces B S hS))
       (pointHom (X := X') (yoneda.map f' ≫ v))).obj N =

@@ -107,32 +107,32 @@ variable (A ℓ) in
 /-- `T_ℓ` sends the identity of `A` to the identity of `T_ℓ A`. -/
 @[simp]
 theorem tateModuleMap_id : tateModuleMap ℓ (𝟙 A) = LinearMap.id :=
-  linearMap_ext_tateModule fun x n => Category.comp_id (x.1 n).toMul
+  linearMap_ext_tateModule fun x n => Category.comp_id (x.val n).toMul
 
 /-- `T_ℓ (α ≫ β) = T_ℓ β ∘ T_ℓ α`. -/
 theorem tateModuleMap_comp (α : A ⟶ B) (β : B ⟶ C) [IsMonHom α] [IsMonHom β] :
     tateModuleMap ℓ (α ≫ β) = tateModuleMap ℓ β ∘ₗ tateModuleMap ℓ α :=
-  linearMap_ext_tateModule fun x n => (Category.assoc (x.1 n).toMul α β).symm
+  linearMap_ext_tateModule fun x n => (Category.assoc (x.val n).toMul α β).symm
 
 /-- `T_ℓ` sends the product of homomorphisms to the sum of the induced maps. -/
 theorem tateModuleMap_mul (α β : A ⟶ B) [IsMonHom α] [IsMonHom β] :
     tateModuleMap ℓ (α * β) = tateModuleMap ℓ α + tateModuleMap ℓ β :=
-  linearMap_ext_tateModule fun x n => MonObj.comp_mul (x.1 n).toMul α β
+  linearMap_ext_tateModule fun x n => MonObj.comp_mul (x.val n).toMul α β
 
 /-- `T_ℓ` sends the constant homomorphism `1` to the zero map. -/
 @[simp]
 theorem tateModuleMap_one : tateModuleMap ℓ (1 : A ⟶ B) = 0 :=
-  linearMap_ext_tateModule fun x n => MonObj.comp_one (M := B) (x.1 n).toMul
+  linearMap_ext_tateModule fun x n => MonObj.comp_one (M := B) (x.val n).toMul
 
 /-- `T_ℓ (α⁻¹) = -T_ℓ α`. -/
 theorem tateModuleMap_inv (α : A ⟶ B) [IsMonHom α] :
     tateModuleMap ℓ α⁻¹ = -tateModuleMap ℓ α :=
-  linearMap_ext_tateModule fun x n => GrpObj.comp_inv (x.1 n).toMul α
+  linearMap_ext_tateModule fun x n => GrpObj.comp_inv (x.val n).toMul α
 
 /-- `T_ℓ (α ^ m) = m • T_ℓ α` for an integer `m`. -/
 theorem tateModuleMap_zpow (α : A ⟶ B) [IsMonHom α] (m : ℤ) :
     tateModuleMap ℓ (α ^ m) = m • tateModuleMap ℓ α :=
-  linearMap_ext_tateModule fun x n => GrpObj.comp_zpow (x.1 n).toMul α m
+  linearMap_ext_tateModule fun x n => GrpObj.comp_zpow (x.val n).toMul α m
 
 /-- Reduction modulo `ℓ^n` is equivariant: the `n`-th component of `T_ℓ α x` is the
 postcomposition of the `n`-th component of `x` with `α`. -/

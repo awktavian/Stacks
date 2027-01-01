@@ -95,7 +95,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- **A finite locally free module is quasi-coherent.** -/
 theorem isQuasicoherentOnSite_of_isFiniteLocallyFreeOnSite {X : AlgebraicSpaces B S hS}
-    (E : Modules.{u, u} B S hS X.1 X.2) (hE : SheafOfModules.IsFiniteLocallyFreeOnSite E) :
+    (E : Modules.{u, u} B S hS X.obj X.property) (hE : SheafOfModules.IsFiniteLocallyFreeOnSite E) :
     E.IsQuasicoherentOnSite :=
   have := SheafOfModules.isFinitePresentationOnSite_of_isFiniteLocallyFreeOnSite hE
   SheafOfModules.isQuasicoherentOnSite_of_isFinitePresentationOnSite E
@@ -110,29 +110,30 @@ a submodule `𝒢` of `f_*ℱ` containing every `σ x` over `V`, a finite locall
 theorem exists_finiteLocallyFree_epi_submodule_modulePushforward
     (hZ : B.Contains (⊤_ Scheme.{u})) {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
-    (hYqc : IsQuasiCompactSpace B S hS Y.1)
-    (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
-    (hYres : HasResolutionProperty.{u, u} B S hS Y.1 Y.2)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite)
-    {α : Type*} (s : Finset α) (V : SmallEtale B S hS Y.1) (hV : IsAffine (chartScheme V))
+    (hYqc : IsQuasiCompactSpace B S hS Y.obj)
+    (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.obj)
+    (hYres : HasResolutionProperty.{u, u} B S hS Y.obj Y.property)
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : F.IsQuasicoherentOnSite)
+    {α : Type*} (s : Finset α) (V : SmallEtale B S hS Y.obj) (hV : IsAffine (chartScheme V))
     (σ : α → ((modulePushforward B S hS f).obj F).val.obj (op V)) :
     ∃ (G : ((modulePushforward B S hS f).obj F).Submodule)
-      (E : Modules.{u, u} B S hS Y.1 Y.2)
+      (E : Modules.{u, u} B S hS Y.obj Y.property)
       (_ : SheafOfModules.IsFiniteLocallyFreeOnSite E)
       (φ : E ⟶ G.toSheafOfModules), Epi φ ∧ ∀ x ∈ s, σ x ∈ G.obj (op V) := by
   have hpush : ((modulePushforward B S hS f).obj F).IsQuasicoherentOnSite :=
     isQuasicoherentOnSite_modulePushforward_of_qcqs B S hS f hfqc hfqs F hF
   have hcart : IsCartesianOnAffineCharts ((modulePushforward B S hS f).obj F) :=
-    isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS Y.1 Y.2 _ hpush
+    isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS Y.obj Y.property _ hpush
   obtain ⟨D, hD⟩ := (chartExtensionProperty_id hZ hYqc hYqs hcart).exists_forall_mem hcart s
-    (fun _ => V) (fun _ => V.1.hom) (fun _ => Category.comp_id _) (fun _ => hV) σ
+    (fun _ => V) (fun _ => V.obj.hom) (fun _ => Category.comp_id _) (fun _ => hV) σ
   have hqc : (D.toSubmodule _).toSheafOfModules.IsQuasicoherentOnSite :=
-    (isQuasicoherentOnSite_iff_isCartesianOnAffineCharts B S hS Y.1 Y.2 _).2
+    (isQuasicoherentOnSite_iff_isCartesianOnAffineCharts B S hS Y.obj Y.property _).2
       (D.isCartesianOnAffineCharts_toSubmodule hcart)
   have : SheafOfModules.IsFiniteTypeOnSite (D.toSubmodule _).toSheafOfModules :=
     D.isFiniteTypeOnSite_toSubmodule hcart
   obtain ⟨E, hE, φ, hφ⟩ := hYres.exists_finiteLocallyFree_quotient
-    (⟨(D.toSubmodule _).toSheafOfModules, hqc⟩ : QuasicoherentSheaves.{u, u} B S hS Y.1 Y.2)
+    (⟨(D.toSubmodule _).toSheafOfModules, hqc⟩ : QuasicoherentSheaves.{u, u} B S hS Y.obj
+        Y.property)
   exact ⟨D.toSubmodule _, E, hE, φ, hφ, hD⟩
 
 /-- **The step of the proof of Stacks 0GUU which produces the finite locally free module on the
@@ -151,14 +152,14 @@ direct image over an affine chart of the target lie in the image submodule"]
 theorem exists_finiteLocallyFree_modulePullback_hom_of_hasResolutionProperty
     (hZ : B.Contains (⊤_ Scheme.{u})) {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
-    (hYqc : IsQuasiCompactSpace B S hS Y.1)
-    (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
-    (hYres : HasResolutionProperty.{u, u} B S hS Y.1 Y.2)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite)
-    {α : Type*} (s : Finset α) (V : SmallEtale B S hS Y.1) (hV : IsAffine (chartScheme V))
+    (hYqc : IsQuasiCompactSpace B S hS Y.obj)
+    (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.obj)
+    (hYres : HasResolutionProperty.{u, u} B S hS Y.obj Y.property)
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : F.IsQuasicoherentOnSite)
+    {α : Type*} (s : Finset α) (V : SmallEtale B S hS Y.obj) (hV : IsAffine (chartScheme V))
     (σ : α → ((modulePushforward B S hS f).obj F).val.obj (op V)) :
     ∃ (G : ((modulePushforward B S hS f).obj F).Submodule)
-      (E : Modules.{u, u} B S hS Y.1 Y.2)
+      (E : Modules.{u, u} B S hS Y.obj Y.property)
       (_ : SheafOfModules.IsFiniteLocallyFreeOnSite E)
       (φ : E ⟶ G.toSheafOfModules), Epi φ ∧ (∀ x ∈ s, σ x ∈ G.obj (op V)) ∧
         SheafOfModules.IsFiniteLocallyFreeOnSite ((modulePullback B S hS f).obj E) ∧

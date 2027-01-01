@@ -50,7 +50,7 @@ theorem finite_of_fg_of_isTorsion (hA : IsAddTorsion A) (S : AddSubgroup A)
   have : AddGroup.FG S := (AddGroup.fg_iff_addSubgroup_fg S).2 hS
   have : Module.Finite ℤ S := Module.Finite.iff_addGroup_fg.2 this
   exact Module.finite_of_fg_torsion S (fun x => by
-    obtain ⟨n, hn, hx⟩ := (hA x.1).exists_nsmul_eq_zero
+    obtain ⟨n, hn, hx⟩ := (hA x.val).exists_nsmul_eq_zero
     refine ⟨⟨(n : ℤ), mem_nonZeroDivisors_of_ne_zero (by exact_mod_cast hn.ne')⟩, ?_⟩
     exact Subtype.ext (by simpa using hx))
 
@@ -75,7 +75,7 @@ theorem exists_fg_sheafH_map_eq {Y : Scheme.{u}} [CompactSpace Y] [QuasiSeparate
     (constantSheaf Y.smallEtaleTopology AddCommGrpCat.{u + 1} ⋙ smallEtaleFunctorH Y p)
     (isColimitFGAddSubgroupCocone A)
   obtain ⟨S, ζ', h⟩ := Concrete.isColimit_exists_rep _ hc ζ
-  exact ⟨S.1, S.2, ζ', h⟩
+  exact ⟨S.val, S.property, ζ', h⟩
 
 end Stacks.EtaleCohomology
 

@@ -39,7 +39,6 @@ variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
 
 section Universal
 
-attribute [local instance_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
 open scoped Stacks.Topology.SheafTensorAdditiveOnOpens
 open Stacks.Cohomology.NaiveCupProductOnRingedSpaces Stacks.RingedSpace
 open Stacks.Cohomology.DerivedPullbackTensor (derivedToTensorNatTrans totalComplexPair)

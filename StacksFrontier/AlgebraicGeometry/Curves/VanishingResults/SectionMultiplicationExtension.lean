@@ -319,7 +319,7 @@ unsupported at every generic point of a one-dimensional component, because multi
 is bijective on the stalk wherever `s` does not vanish; so its support has dimension at most
 zero and the kernel is zero. -/
 public theorem exists_shortExact_sectionMul (ω L : S.X.Modules)
-    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 L] [ω.IsCoherent]
+    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property L] [ω.IsCoherent]
     [((((Stacks.SheafOfModules.Tensor.sheafTensor
       ⟨S.X.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ (S.X.presheaf)
         (forget₂ CommRingCat RingCat) (S.X.ringCatSheaf.property)⟩).obj (ω)).obj (L))).IsCoherent]

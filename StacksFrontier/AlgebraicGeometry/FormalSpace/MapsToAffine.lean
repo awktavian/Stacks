@@ -85,15 +85,15 @@ the site even when `Spec A` is not. -/
 public def stageRestriction (D : QuotientSystem B S hS A)
     (fA : Spec (.of A) ⟶ S)
     (hcompat : ∀ J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I },
-      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) ≫ fA = D.overS J)
+      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) ≫ fA = D.overS J)
     (X : BigFppfOver B S hS)
     (f : (Over.mk fA : Over S) ⟶ (Over.post B.inclusion).obj X)
     (J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I }) :
     (BigAffineFppf.inclusion B S hS).obj (D.stage J) ⟶ X :=
   Over.homMk (ObjectProperty.homMk
-    (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) ≫ f.left)) (by
+    (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) ≫ f.left)) (by
       exact ObjectProperty.hom_ext _ <| (Category.assoc _ _ _).trans
-        ((congrArg (fun t => Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) ≫ t)
+        ((congrArg (fun t => Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) ≫ t)
           f.w).trans (hcompat J)))
 
 /-- The cocone of restrictions of an ordinary scheme map to the quotient
@@ -101,7 +101,7 @@ spectra. -/
 public def restrictionCocone (D : QuotientSystem B S hS A)
     (fA : Spec (.of A) ⟶ S)
     (hcompat : ∀ J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I },
-      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) ≫ fA = D.overS J)
+      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) ≫ fA = D.overS J)
     (X : BigFppfOver B S hS)
     (f : (Over.mk fA : Over S) ⟶ (Over.post B.inclusion).obj X) :
     Cocone (formalSpectrumDiagram D) where
@@ -118,8 +118,8 @@ public def restrictionCocone (D : QuotientSystem B S hS A)
       apply Over.OverMorphism.ext
       apply ObjectProperty.hom_ext
       change Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor (leOfHom g))) ≫
-          (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk L.1)) ≫ f.left) =
-        Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) ≫ f.left
+          (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk L.val)) ≫ f.left) =
+        Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) ≫ f.left
       rw [← Category.assoc, ← Spec.map_comp, ← CommRingCat.ofHom_comp,
         Ideal.Quotient.factor_comp_mk] }
 
@@ -128,7 +128,7 @@ is an ordinary scheme over `S` and need not be an object of the chosen site. -/
 public def restrictToFormalSpectrum (D : QuotientSystem B S hS A)
     (fA : Spec (.of A) ⟶ S)
     (hcompat : ∀ J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I },
-      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) ≫ fA = D.overS J)
+      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) ≫ fA = D.overS J)
     (X : BigFppfOver B S hS)
     (f : (Over.mk fA : Over S) ⟶ (Over.post B.inclusion).obj X) :
     formalSpectrum D ⟶
@@ -140,7 +140,7 @@ stage by the usual quotient-spectrum morphism. -/
 public theorem restrictToFormalSpectrum_spec
     (D : QuotientSystem B S hS A) (fA : Spec (.of A) ⟶ S)
     (hcompat : ∀ J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I },
-      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) ≫ fA = D.overS J)
+      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) ≫ fA = D.overS J)
     (X : BigFppfOver B S hS)
     (f : (Over.mk fA : Over S) ⟶ (Over.post B.inclusion).obj X)
     (J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I }) :
@@ -163,12 +163,12 @@ public def specOver (hAS : B.Contains (Spec (.of A)))
 public def stageToSpec (D : QuotientSystem B S hS A)
     (hAS : B.Contains (Spec (.of A))) (fA : Spec (.of A) ⟶ S)
     (J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I })
-    (hJ : Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) ≫ fA =
+    (hJ : Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) ≫ fA =
       D.overS J) : D.stage J ⟶ specOver hAS fA :=
   ObjectProperty.homMk <| Over.homMk
-    (U := (D.stage J).1) (V := (specOver hAS fA).1)
+    (U := (D.stage J).obj) (V := (specOver hAS fA).obj)
     (ObjectProperty.homMk
-      (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1))))
+      (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val))))
     (by apply ObjectProperty.hom_ext; exact hJ)
 
 private abbrev affineTargetRing (X : BigAffineFppf B S hS) :=
@@ -181,7 +181,7 @@ public theorem exists_formalSpectrumToSpec
     (D : QuotientSystem B S hS A)
     (hAS : B.Contains (Spec (.of A))) (fA : Spec (.of A) ⟶ S)
     (hcompat : ∀ J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I },
-      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) ≫ fA = D.overS J) :
+      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) ≫ fA = D.overS J) :
     ∃ q : formalSpectrum D ⟶
       (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).obj
         ((BigAffineFppf.inclusion B S hS).obj (specOver hAS fA)),
@@ -203,7 +203,7 @@ public def formalSpectrumToSpec
     (D : QuotientSystem B S hS A)
     (hAS : B.Contains (Spec (.of A))) (fA : Spec (.of A) ⟶ S)
     (hcompat : ∀ J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I },
-      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) ≫ fA = D.overS J) :
+      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) ≫ fA = D.overS J) :
     formalSpectrum D ⟶
       (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).obj
         ((BigAffineFppf.inclusion B S hS).obj (specOver hAS fA)) :=
@@ -215,7 +215,7 @@ public theorem formalSpectrumToSpec_spec
     (D : QuotientSystem B S hS A)
     (hAS : B.Contains (Spec (.of A))) (fA : Spec (.of A) ⟶ S)
     (hcompat : ∀ J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I },
-      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) ≫ fA = D.overS J)
+      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) ≫ fA = D.overS J)
     (J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I }) :
     formalSpectrumInclusion D (OrderDual.toDual J) ≫
       formalSpectrumToSpec D hAS fA hcompat =
@@ -231,7 +231,7 @@ public theorem restrictToFormalSpectrum_eq
     (D : QuotientSystem B S hS A)
     (hAS : B.Contains (Spec (.of A))) (fA : Spec (.of A) ⟶ S)
     (hcompat : ∀ J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I },
-      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) ≫ fA = D.overS J)
+      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) ≫ fA = D.overS J)
     (X : BigFppfOver B S hS)
     (f : (specOver hAS fA).obj ⟶ X) :
     restrictToFormalSpectrum D fA hcompat X ((Over.post B.inclusion).map f) =
@@ -254,7 +254,7 @@ private theorem eq_of_weak_ideal_submem
     [IsTopologicalRing A] [IsLinearTopology A A]
     (hA : TopologicalRing.IsWeaklyAdmissible A) {x y : A}
     (h : ∀ J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I },
-      x - y ∈ J.1) : x = y := by
+      x - y ∈ J.val) : x = y := by
   have hnbhd : ∀ V ∈ 𝓝 (0 : A), x - y ∈ V := by
     intro V hV
     obtain ⟨U, hU⟩ := (isLinearTopology_iff_hasBasis_open_ideal.mp inferInstance).mem_iff.mp hV
@@ -277,24 +277,25 @@ private theorem eq_of_weak_quotient_mk_eq
     [IsTopologicalRing A] [IsLinearTopology A A]
     (hA : TopologicalRing.IsWeaklyAdmissible A) {x y : A}
     (h : ∀ J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I },
-      Ideal.Quotient.mk J.1 x = Ideal.Quotient.mk J.1 y) : x = y :=
+      Ideal.Quotient.mk J.val x = Ideal.Quotient.mk J.val y) : x = y :=
   eq_of_weak_ideal_submem hA fun J => Ideal.Quotient.eq.mp (h J)
 
 -- The Cauchy-net argument elaborates both the order-dual index and its uniform structure.
 private theorem exists_lift_compatible_weak_quotients
     [IsTopologicalRing A] [IsLinearTopology A A]
     (hA : TopologicalRing.IsWeaklyAdmissible A)
-    (b : ∀ J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I }, A ⧸ J.1)
+    (b : ∀ J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I }, A ⧸ J.val)
     (hb : ∀ (J L : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I })
-      (h : J.1 ≤ L.1), Ideal.Quotient.factor h (b J) = b L) :
-    ∃ a : A, ∀ J, Ideal.Quotient.mk J.1 a = b J := by
+      (h : J.val ≤ L.val), Ideal.Quotient.factor h (b J) = b L) :
+    ∃ a : A, ∀ J, Ideal.Quotient.mk J.val a = b J := by
   classical
   let W := { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I }
   let : SemilatticeInf W := {
-    inf := fun J L => ⟨J.1 ⊓ L.1, ⟨J.2.1.inter L.2.1, fun x hx => J.2.2 x hx.1⟩⟩
-    inf_le_left := fun J K => show (J.1 ⊓ K.1) ≤ J.1 from inf_le_left
-    inf_le_right := fun J K => show (J.1 ⊓ K.1) ≤ K.1 from inf_le_right
-    le_inf := fun J K L hJ hL => show J.1 ≤ K.1 ⊓ L.1 from le_inf hJ hL
+    inf := fun J L => ⟨J.val ⊓ L.val,
+        ⟨J.property.1.inter L.property.1, fun x hx => J.property.2 x hx.1⟩⟩
+    inf_le_left := fun J K => show (J.val ⊓ K.val) ≤ J.val from inf_le_left
+    inf_le_right := fun J K => show (J.val ⊓ K.val) ≤ K.val from inf_le_right
+    le_inf := fun J K L hJ hL => show J.val ≤ K.val ⊓ L.val from le_inf hJ hL
   }
   let β := OrderDual W
   obtain ⟨I₀, hI₀⟩ := hA.1
@@ -303,11 +304,11 @@ private theorem exists_lift_compatible_weak_quotients
   have : IsUniformAddGroup A := isUniformAddGroup_of_addCommGroup
   let u : β → A := fun i => Classical.choose
     (Ideal.Quotient.mk_surjective (b (OrderDual.ofDual i)))
-  have hu (i : β) : Ideal.Quotient.mk (OrderDual.ofDual i).1 (u i) =
+  have hu (i : β) : Ideal.Quotient.mk (OrderDual.ofDual i).val (u i) =
       b (OrderDual.ofDual i) := Classical.choose_spec
         (Ideal.Quotient.mk_surjective (b (OrderDual.ofDual i)))
   have hmk (i : β) (J : W) (h : OrderDual.ofDual i ≤ J) :
-      Ideal.Quotient.mk J.1 (u i) = b J := by
+      Ideal.Quotient.mk J.val (u i) = b J := by
     rw [← Ideal.Quotient.factor_mk h, hu, hb _ _ h]
   have hcu : CauchySeq u := by
     rw [cauchySeq_iff_tendsto, uniformity_eq_comap_neg_add_nhds_zero, Filter.tendsto_comap_iff]
@@ -335,12 +336,12 @@ private theorem exists_lift_compatible_weak_quotients
   obtain ⟨aJ, haJ⟩ := Ideal.Quotient.mk_surjective (b J)
   have hev : ∀ᶠ i : β in atTop, OrderDual.toDual J ≤ i :=
     (atTop_basis (α := β)).mem_iff.mpr ⟨OrderDual.toDual J, trivial, subset_rfl⟩
-  have hevent : ∀ᶠ i : β in atTop, u i - aJ ∈ J.1 := by
+  have hevent : ∀ᶠ i : β in atTop, u i - aJ ∈ J.val := by
     filter_upwards [hev] with i hi
     have hKi : OrderDual.ofDual i ≤ J := OrderDual.ofDual_le_ofDual.mpr hi
     exact Ideal.Quotient.eq.mp ((hmk _ _ hKi).trans haJ.symm)
-  have hclosed : IsClosed (J.1 : Set A) :=
-    J.1.toAddSubgroup.isClosed_of_isOpen J.2.1
+  have hclosed : IsClosed (J.val : Set A) :=
+    J.val.toAddSubgroup.isClosed_of_isOpen J.property.1
   have hsub : Tendsto (fun i : β => u i - aJ) atTop (𝓝 (a - aJ)) := by
     simpa using hlim.sub tendsto_const_nhds
   rw [← haJ, Ideal.Quotient.eq]
@@ -354,14 +355,14 @@ private noncomputable def lift_compatible_weak_quotient_ring_homs
     [IsTopologicalRing A] [IsLinearTopology A A]
     (hA : TopologicalRing.IsWeaklyAdmissible A)
     {C : Type u} [CommRing C]
-    (f : ∀ J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I }, C →+* A ⧸ J.1)
+    (f : ∀ J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I }, C →+* A ⧸ J.val)
     (hf : ∀ (J L : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I })
-      (h : J.1 ≤ L.1), (Ideal.Quotient.factor h).comp (f J) = f L) : C →+* A := by
+      (h : J.val ≤ L.val), (Ideal.Quotient.factor h).comp (f J) = f L) : C →+* A := by
   classical
   let a (c : C) : A := Classical.choose <| exists_lift_compatible_weak_quotients hA
     (fun J => f J c) (fun J L h => RingHom.congr_fun (hf J L h) c)
   have ha (c : C) (J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I }) :
-      Ideal.Quotient.mk J.1 (a c) = f J c :=
+      Ideal.Quotient.mk J.val (a c) = f J c :=
     Classical.choose_spec (exists_lift_compatible_weak_quotients hA
       (fun K => f K c) (fun K L h => RingHom.congr_fun (hf K L h) c)) J
   refine {
@@ -379,11 +380,11 @@ private theorem lift_compatible_weak_quotient_ring_homs_spec
     [IsTopologicalRing A] [IsLinearTopology A A]
     (hA : TopologicalRing.IsWeaklyAdmissible A)
     {C : Type u} [CommRing C]
-    (f : ∀ J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I }, C →+* A ⧸ J.1)
+    (f : ∀ J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I }, C →+* A ⧸ J.val)
     (hf : ∀ (J L : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I })
-      (h : J.1 ≤ L.1), (Ideal.Quotient.factor h).comp (f J) = f L)
+      (h : J.val ≤ L.val), (Ideal.Quotient.factor h).comp (f J) = f L)
     (J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I }) :
-    (Ideal.Quotient.mk J.1).comp
+    (Ideal.Quotient.mk J.val).comp
       (lift_compatible_weak_quotient_ring_homs hA f hf) = f J := by
   classical
   ext c
@@ -394,10 +395,10 @@ private theorem isUnit_of_weak_quotients
     [IsTopologicalRing A] [IsLinearTopology A A]
     (hA : TopologicalRing.IsWeaklyAdmissible A) (a : A)
     (ha : ∀ J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I },
-      IsUnit (Ideal.Quotient.mk J.1 a)) : IsUnit a := by
+      IsUnit (Ideal.Quotient.mk J.val a)) : IsUnit a := by
   classical
   obtain ⟨b, hb⟩ := exists_lift_compatible_weak_quotients hA
-    (fun J => Ring.inverse (Ideal.Quotient.mk J.1 a)) (by
+    (fun J => Ring.inverse (Ideal.Quotient.mk J.val a)) (by
       intro J L h
       apply (ha L).mul_left_cancel
       rw [Ring.mul_inverse_cancel _ (ha L), ← Ideal.Quotient.factor_mk h,
@@ -409,14 +410,14 @@ private theorem isUnit_of_weak_quotients
 private theorem topologicallyNilpotent_mem_jacobson
     [IsTopologicalRing A] [IsLinearTopology A A]
     (hA : TopologicalRing.IsWeaklyAdmissible A) {a : A}
-    (ha : IsTopologicallyNilpotent a) : a ∈ Ideal.jacobson (⊥ : Ideal A) := by
-  rw [Ideal.mem_jacobson_bot]
+    (ha : IsTopologicallyNilpotent a) : a ∈ Ring.jacobson A := by
+  rw [Ring.mem_jacobson_iff]
   intro b
   apply isUnit_of_weak_quotients hA
   intro J
   obtain ⟨n, hn⟩ := (ha.mul_right b).exists_pow_mem_of_mem_nhds
-    (J.2.1.mem_nhds (J.1.zero_mem))
-  have hn' : IsNilpotent (Ideal.Quotient.mk J.1 (a * b)) :=
+    (J.property.1.mem_nhds (J.val.zero_mem))
+  have hn' : IsNilpotent (Ideal.Quotient.mk J.val (a * b)) :=
     ⟨n, by rw [← map_pow, Ideal.Quotient.eq_zero_iff_mem]; exact hn⟩
   simpa only [map_add, map_one] using hn'.isUnit_add_one
 
@@ -425,7 +426,7 @@ private theorem open_eq_top_of_weak_quotients
     (hA : TopologicalRing.IsWeaklyAdmissible A)
     (U : (Spec (.of A)).Opens)
     (hU : ∀ J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I },
-      Set.range (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1))) ⊆ U) :
+      Set.range (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val))) ⊆ U) :
     U = ⊤ := by
   apply top_le_iff.mp
   intro p _
@@ -436,21 +437,21 @@ private theorem open_eq_top_of_weak_quotients
   refine hpm.mem_open U.isOpen (hU ⟨I, hI⟩ ?_)
   change m ∈ Set.range (PrimeSpectrum.comap (Ideal.Quotient.mk I))
   rw [range_comap_of_surjective _ _ Ideal.Quotient.mk_surjective, Ideal.mk_ker]
-  exact fun a ha => (show Ideal.jacobson (⊥ : Ideal A) ≤ M from
-    sInf_le ⟨bot_le, hM⟩) (topologicallyNilpotent_mem_jacobson hA (hI.2 a ha))
+  exact fun a ha =>
+    Ring.jacobson_le_of_isMaximal M (topologicallyNilpotent_mem_jacobson hA (hI.2 a ha))
 
 private theorem hom_eq_of_weak_ideal_quotients
     [IsTopologicalRing A] [IsLinearTopology A A]
     (hA : TopologicalRing.IsWeaklyAdmissible A)
     {Y : Scheme.{u}} (f g : Spec (.of A) ⟶ Y)
     (h : ∀ J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I },
-      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) ≫ f =
-        Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) ≫ g) :
+      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) ≫ f =
+        Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) ≫ g) :
     f = g := by
   let i := equalizer.ι f g
   let l (J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I }) :=
-    equalizer.lift (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1))) (h J)
-  have hl (J) : l J ≫ i = Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) :=
+    equalizer.lift (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val))) (h J)
+  have hl (J) : l J ≫ i = Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) :=
     equalizer.lift_ι _ _
   have hU : i.coborderRange = ⊤ := by
     refine open_eq_top_of_weak_quotients hA _ fun J => ?_
@@ -470,7 +471,7 @@ private theorem hom_eq_of_weak_ideal_quotients
     apply eq_of_weak_ideal_submem hA
     intro J
     have hp : (l J ≫ e.hom) ≫ Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk I)) =
-        Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) := by
+        Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) := by
       rw [Category.assoc, ← he, hl]
     have hz := congrArg (fun k => (Spec.preimage k).hom a) hp
     simp only [Spec.preimage_comp, Spec.preimage_map, CommRingCat.hom_comp,
@@ -498,7 +499,7 @@ public theorem bijective_map_into_affine
     (D : QuotientSystem B S hS A)
     (fA : Spec (.of A) ⟶ S)
     (hcompat : ∀ J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I },
-      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) ≫ fA = D.overS J)
+      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) ≫ fA = D.overS J)
     (X : BigAffineFppf B S hS) :
     Function.Bijective (restrictToFormalSpectrum D fA hcompat
       ((BigAffineFppf.inclusion B S hS).obj X)) := by
@@ -534,12 +535,12 @@ public theorem bijective_map_into_affine
         G.map (m J) = formalSpectrumInclusion D (OrderDual.toDual J) ≫ φ :=
       Functor.map_preimage G _
     let s (J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I }) :
-        Spec (.of (A ⧸ J.1)) ⟶ Spec (.of (affineTargetRing X)) :=
+        Spec (.of (A ⧸ J.val)) ⟶ Spec (.of (affineTargetRing X)) :=
       B.inclusion.map (m J).left ≫ e.hom
     let f (J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I }) :
-        affineTargetRing X →+* A ⧸ J.1 := (Spec.preimage (s J)).hom
+        affineTargetRing X →+* A ⧸ J.val := (Spec.preimage (s J)).hom
     have hstage (J L : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I })
-        (h : J.1 ≤ L.1) :
+        (h : J.val ≤ L.val) :
         (BigAffineFppf.inclusion B S hS).map (D.transition h) ≫ m J = m L := by
       apply G.map_injective
       have hcol :
@@ -552,7 +553,7 @@ public theorem bijective_map_into_affine
       rw [Functor.map_comp, hm J, hm L]
       exact (Category.assoc _ _ _).symm.trans (congrArg (fun k => k ≫ φ) hcol)
     have hf (J L : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I })
-        (h : J.1 ≤ L.1) :
+        (h : J.val ≤ L.val) :
         (Ideal.Quotient.factor h).comp (f J) = f L := by
       have hs := congrArg (fun k => B.inclusion.map k.left) (hstage J L h)
       change Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h)) ≫
@@ -572,12 +573,12 @@ public theorem bijective_map_into_affine
       Spec.map (CommRingCat.ofHom F) ≫ e.inv
     let fX : XS ⟶ S := ((BigAffineFppf.inclusion B S hS).obj X).hom.hom
     have hquot (J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I }) :
-        Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) ≫ q =
+        Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) ≫ q =
           B.inclusion.map (m J).left := by
-      change Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) ≫
+      change Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) ≫
         (Spec.map (CommRingCat.ofHom F) ≫ e.inv) = _
       rw [← Category.assoc, ← Spec.map_comp]
-      change Spec.map (CommRingCat.ofHom ((Ideal.Quotient.mk J.1).comp F)) ≫ e.inv = _
+      change Spec.map (CommRingCat.ofHom ((Ideal.Quotient.mk J.val).comp F)) ≫ e.inv = _
       rw [lift_compatible_weak_quotient_ring_homs_spec hA f hf J]
       change Spec.map (Spec.preimage (s J)) ≫ e.inv = _
       rw [Spec.map_preimage]

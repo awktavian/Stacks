@@ -106,16 +106,16 @@ variable (B : BigFppfSite.{u}) (E : BigEtaleSite.{u}) (h : E.cutoff = B.cutoff)
 chart is left adjoint to base change along the morphism of schemes below `β`
 (`AlgebraicGeometry.SmallEtale.postcomposeBaseChangeAdjunction`). -/
 noncomputable def etaleChartAdjunction :
-    smallEtalePostcompose E (p.obj x).left.1 (contains_base B E h S hS p x)
+    smallEtalePostcompose E (p.obj x).left.obj (contains_base B E h S hS p x)
         (etaleChart B E h S hS p β hβ) ⊣
       smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p β) :=
-  SmallEtale.postcomposeBaseChangeAdjunction E (p.obj x).left.1 (contains_base B E h S hS p x)
+  SmallEtale.postcomposeBaseChangeAdjunction E (p.obj x).left.obj (contains_base B E h S hS p x)
     (etaleChart B E h S hS p β hβ)
 
 /-- The counit of `AlgebraicGeometry.Stack.etaleChartAdjunction` is the first projection of the
 fibre product. -/
 theorem etaleChartAdjunction_counit_app_left
-    (W : SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x)) :
+    (W : SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x)) :
     ((etaleChartAdjunction B E h S hS p β hβ).counit.app W).hom.left =
       pullback.fst W.obj.hom (smallEtaleBaseMorphism B E h S hS p β) := by
   simp [etaleChartAdjunction, SmallEtale.postcomposeBaseChangeAdjunction,
@@ -125,7 +125,7 @@ theorem etaleChartAdjunction_counit_app_left
 /-- The unit of `AlgebraicGeometry.Stack.etaleChartAdjunction` is a section of the first
 projection of the fibre product. -/
 theorem etaleChartAdjunction_unit_app_left
-    (V : SmallEtale E (p.obj z).left.1 (contains_base B E h S hS p z)) :
+    (V : SmallEtale E (p.obj z).left.obj (contains_base B E h S hS p z)) :
     ((etaleChartAdjunction B E h S hS p β hβ).unit.app V).hom.left ≫
       pullback.fst (V.obj.hom ≫ smallEtaleBaseMorphism B E h S hS p β)
         (smallEtaleBaseMorphism B E h S hS p β) = 𝟙 _ := by
@@ -141,7 +141,7 @@ theorem etaleChartAdjunction_unit_app_left
 /-- The unit of `AlgebraicGeometry.Stack.etaleChartAdjunction`, followed by the first projection,
 is the identity after inclusion into schemes. -/
 private theorem etaleChartAdjunction_unit_app_left_inclusion
-    (V : SmallEtale E (p.obj z).left.1 (contains_base B E h S hS p z)) :
+    (V : SmallEtale E (p.obj z).left.obj (contains_base B E h S hS p z)) :
     E.inclusion.map ((etaleChartAdjunction B E h S hS p β hβ).unit.app V).hom.left ≫
       E.inclusion.map (pullback.fst (V.obj.hom ≫ smallEtaleBaseMorphism B E h S hS p β)
         (smallEtaleBaseMorphism B E h S hS p β)) = 𝟙 _ :=
@@ -152,15 +152,16 @@ private theorem etaleChartAdjunction_unit_app_left_inclusion
 `AlgebraicGeometry.Stack.etaleChartAdjunction`. -/
 theorem etaleChart_structureSheaf_counit :
     Functor.whiskerRight (NatTrans.op (etaleChartAdjunction B E h S hS p β hβ).counit)
-        (SmallEtale.structureSheaf E (p.obj x).left.1 (contains_base B E h S hS p x)).obj =
+        (SmallEtale.structureSheaf E (p.obj x).left.obj (contains_base B E h S hS p x)).obj =
       smallEtaleStructureComparison B E h S hS p hp β (etaleTopology B)
           (etaleTopology_le_topology B) ≫
         Functor.whiskerLeft (smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p β)).op
-          (eqToHom (by rfl) : (SmallEtale.structureSheaf E (p.obj z).left.1
+          (eqToHom (by rfl) : (SmallEtale.structureSheaf E (p.obj z).left.obj
             (contains_base B E h S hS p z)).obj ⟶
-            (smallEtalePostcompose E (p.obj x).left.1 (contains_base B E h S hS p x)
+            (smallEtalePostcompose E (p.obj x).left.obj (contains_base B E h S hS p x)
               (etaleChart B E h S hS p β hβ)).op ⋙
-            (SmallEtale.structureSheaf E (p.obj x).left.1 (contains_base B E h S hS p x)).obj) := by
+            (SmallEtale.structureSheaf E (p.obj x).left.obj
+                (contains_base B E h S hS p x)).obj) := by
   rw [smallEtaleStructureComparison_eq_smallEtaleStructureMapRing]
   ext W : 2
   induction W with | op W => ?_
@@ -179,17 +180,17 @@ theorem etaleChart_structureSheaf_counit :
 followed by restriction along the unit of `AlgebraicGeometry.Stack.etaleChartAdjunction`, is
 the identity. -/
 theorem etaleChart_structureSheaf_unit :
-    (eqToHom (by rfl) : (SmallEtale.structureSheaf E (p.obj z).left.1
+    (eqToHom (by rfl) : (SmallEtale.structureSheaf E (p.obj z).left.obj
         (contains_base B E h S hS p z)).obj ⟶
-        (smallEtalePostcompose E (p.obj x).left.1 (contains_base B E h S hS p x)
+        (smallEtalePostcompose E (p.obj x).left.obj (contains_base B E h S hS p x)
           (etaleChart B E h S hS p β hβ)).op ⋙
-        (SmallEtale.structureSheaf E (p.obj x).left.1 (contains_base B E h S hS p x)).obj) ≫
-      Functor.whiskerLeft (smallEtalePostcompose E (p.obj x).left.1
+        (SmallEtale.structureSheaf E (p.obj x).left.obj (contains_base B E h S hS p x)).obj) ≫
+      Functor.whiskerLeft (smallEtalePostcompose E (p.obj x).left.obj
           (contains_base B E h S hS p x) (etaleChart B E h S hS p β hβ)).op
         (smallEtaleStructureComparison B E h S hS p hp β (etaleTopology B)
           (etaleTopology_le_topology B)) ≫
       Functor.whiskerRight (NatTrans.op (etaleChartAdjunction B E h S hS p β hβ).unit)
-        (SmallEtale.structureSheaf E (p.obj z).left.1 (contains_base B E h S hS p z)).obj =
+        (SmallEtale.structureSheaf E (p.obj z).left.obj (contains_base B E h S hS p z)).obj =
       𝟙 _ := by
   rw [smallEtaleStructureComparison_eq_smallEtaleStructureMapRing]
   ext V : 2
@@ -211,7 +212,7 @@ the chart of an étale arrow and along base change, over the map of structure sh
 arrow. -/
 noncomputable def etaleChartModuleAdjunction [UnivLE.{u, m}] :
     PresheafOfModules.pushforward.{m}
-        (F := smallEtalePostcompose E (p.obj x).left.1 (contains_base B E h S hS p x)
+        (F := smallEtalePostcompose E (p.obj x).left.obj (contains_base B E h S hS p x)
           (etaleChart B E h S hS p β hβ)) (eqToHom (by rfl)) ⊣
       PresheafOfModules.pushforward.{m}
         (F := smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p β))
@@ -253,7 +254,7 @@ theorem isIso_etaleChartModuleAdjunction_homEquiv_symm [UnivLE.{u, m}]
     NatTrans.isIso_iff_isIso_app]
   intro W
   induction W with | op W => ?_
-  let L := smallEtalePostcompose E (p.obj x).left.1 (contains_base B E h S hS p x)
+  let L := smallEtalePostcompose E (p.obj x).left.obj (contains_base B E h S hS p x)
     (etaleChart B E h S hS p β hβ)
   obtain ⟨φ', hfac, hproj⟩ := exists_restrictionComparisonLift B E h S hS p hp β (L.obj W)
   change IsIso ((restrictionPushforwardComparison B E h S hS p hp β F.presheaf).app
@@ -264,8 +265,8 @@ theorem isIso_etaleChartModuleAdjunction_homEquiv_symm [UnivLE.{u, m}]
   let Qx := Over.post (X := x) (p ⋙ Over.forget (B.obj hS))
   let : Pz.IsEquivalence := isEquivalence_overPost B S hS p hp z
   let : Qx.IsEquivalence := isEquivalence_overPost B S hS p hp x
-  let iz := smallEtaleInclusion B E h (p.obj z).left.1 (contains_base B E h S hS p z)
-  let ix := smallEtaleInclusion B E h (p.obj x).left.1 (contains_base B E h S hS p x)
+  let iz := smallEtaleInclusion B E h (p.obj z).left.obj (contains_base B E h S hS p z)
+  let ix := smallEtaleInclusion B E h (p.obj x).left.obj (contains_base B E h S hS p x)
   let u := (etaleChartAdjunction B E h S hS p β hβ).unit.app W
   let ν := (Pz.inv.map (iz.map u)).left
   change IsIso (F.presheaf.map φ'.op ≫ F.presheaf.map ν.op)
@@ -301,7 +302,7 @@ noncomputable def etaleChartPullbackIso [UnivLE.{u, m}] :
         (smallEtaleStructureComparison B E h S hS p hp β (etaleTopology B)
           (etaleTopology_le_topology B)) ≅
       PresheafOfModules.pushforward.{m}
-        (F := smallEtalePostcompose E (p.obj x).left.1 (contains_base B E h S hS p x)
+        (F := smallEtalePostcompose E (p.obj x).left.obj (contains_base B E h S hS p x)
           (etaleChart B E h S hS p β hβ)) (eqToHom (by rfl)) :=
   (PresheafOfModules.pullbackPushforwardAdjunction.{m} _).leftAdjointUniq
     (etaleChartModuleAdjunction B E h S hS p hp β hβ)
@@ -327,14 +328,14 @@ theorem coversTop_etaleChart_of_jointlySurjective {I : Type (u + 1)} (z : I → 
     (hβ : ∀ i, Etale (B.inclusion.map (p.map (β i)).left))
     (hcov : ∀ t : B.inclusion.obj (p.obj x).left,
       ∃ i, t ∈ Set.range (B.inclusion.map (p.map (β i)).left)) :
-    (SmallEtale.topology E (p.obj x).left.1 (contains_base B E h S hS p x)).CoversTop
+    (SmallEtale.topology E (p.obj x).left.obj (contains_base B E h S hS p x)).CoversTop
       (fun i => etaleChart B E h S hS p (β i) (hβ i)) := by
   let hx := contains_base B E h S hS p x
-  let W := SmallEtale.final E (p.obj x).left.1 hx
+  let W := SmallEtale.final E (p.obj x).left.obj hx
   apply (GrothendieckTopology.coversTop_iff_of_isTerminal _ W
-    (SmallEtale.finalIsTerminal E (p.obj x).left.1 hx) _).2
-  refine (SmallEtale.topology E (p.obj x).left.1 hx).superset_covering ?_
-    (SmallEtale.generate_ofArrows_mem_topology_of_jointlySurjective E (p.obj x).left.1 hx
+    (SmallEtale.finalIsTerminal E (p.obj x).left.obj hx) _).2
+  refine (SmallEtale.topology E (p.obj x).left.obj hx).superset_covering ?_
+    (SmallEtale.generate_ofArrows_mem_topology_of_jointlySurjective E (p.obj x).left.obj hx
       (fun i => etaleChart B E h S hS p (β i) (hβ i))
       (fun i => ObjectProperty.homMk (Over.homMk (etaleChart B E h S hS p (β i) (hβ i)).obj.hom
         (by simp [W, SmallEtale.final]))) (fun t => by
@@ -351,42 +352,42 @@ structure sheaves below a jointly surjective family of étale arrows `β i : z i
 isomorphisms, so is `c`. -/
 theorem isLocallyBijective_of_pullback_etaleChart [UnivLE.{u, m}]
     {M N : PresheafOfModules.{m}
-      (SmallEtale.structureSheaf E (p.obj x).left.1 (contains_base B E h S hS p x)).obj}
+      (SmallEtale.structureSheaf E (p.obj x).left.obj (contains_base B E h S hS p x)).obj}
     (c : M ⟶ N) {I : Type (u + 1)} (z : I → 𝒳) (β : ∀ i, z i ⟶ x)
     (hβ : ∀ i, Etale (B.inclusion.map (p.map (β i)).left))
     (hcov : ∀ t : B.inclusion.obj (p.obj x).left,
       ∃ i, t ∈ Set.range (B.inclusion.map (p.map (β i)).left))
     (hc : ∀ i, Presheaf.IsLocallyInjective
-        (SmallEtale.topology E (p.obj (z i)).left.1 (contains_base B E h S hS p (z i)))
+        (SmallEtale.topology E (p.obj (z i)).left.obj (contains_base B E h S hS p (z i)))
         ((PresheafOfModules.toPresheaf _).map ((PresheafOfModules.pullback.{m}
           (F := smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p (β i)))
           (smallEtaleStructureComparison B E h S hS p hp (β i) (etaleTopology B)
             (etaleTopology_le_topology B))).map c)) ∧
       Presheaf.IsLocallySurjective
-        (SmallEtale.topology E (p.obj (z i)).left.1 (contains_base B E h S hS p (z i)))
+        (SmallEtale.topology E (p.obj (z i)).left.obj (contains_base B E h S hS p (z i)))
         ((PresheafOfModules.toPresheaf _).map ((PresheafOfModules.pullback.{m}
           (F := smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p (β i)))
           (smallEtaleStructureComparison B E h S hS p hp (β i) (etaleTopology B)
             (etaleTopology_le_topology B))).map c))) :
     Presheaf.IsLocallyInjective
-        (SmallEtale.topology E (p.obj x).left.1 (contains_base B E h S hS p x))
+        (SmallEtale.topology E (p.obj x).left.obj (contains_base B E h S hS p x))
         ((PresheafOfModules.toPresheaf _).map c) ∧
       Presheaf.IsLocallySurjective
-        (SmallEtale.topology E (p.obj x).left.1 (contains_base B E h S hS p x))
+        (SmallEtale.topology E (p.obj x).left.obj (contains_base B E h S hS p x))
         ((PresheafOfModules.toPresheaf _).map c) := by
-  refine SmallEtale.isLocallyBijective_of_postcompose E (p.obj x).left.1
+  refine SmallEtale.isLocallyBijective_of_postcompose E (p.obj x).left.obj
     (contains_base B E h S hS p x) _
     (coversTop_etaleChart_of_jointlySurjective B E h S hS p z β hβ hcov) _
     fun i => ?_
   let e := etaleChartPullbackIso.{u, v, w, m} B E h S hS p hp (β i) (hβ i)
   obtain ⟨h₁, h₂⟩ := hc i
   let T := PresheafOfModules.toPresheaf
-    (SmallEtale.structureSheaf E (p.obj (z i)).left.1 (contains_base B E h S hS p (z i))).obj
-  let L := smallEtalePostcompose E (p.obj x).left.1 (contains_base B E h S hS p x)
+    (SmallEtale.structureSheaf E (p.obj (z i)).left.obj (contains_base B E h S hS p (z i))).obj
+  let L := smallEtalePostcompose E (p.obj x).left.obj (contains_base B E h S hS p x)
     (etaleChart B E h S hS p (β i) (hβ i))
-  let φ0 : (SmallEtale.structureSheaf E (p.obj (z i)).left.1
+  let φ0 : (SmallEtale.structureSheaf E (p.obj (z i)).left.obj
         (contains_base B E h S hS p (z i))).obj ⟶
-      L.op ⋙ (SmallEtale.structureSheaf E (p.obj x).left.1 (contains_base B E h S hS p x)).obj :=
+      L.op ⋙ (SmallEtale.structureSheaf E (p.obj x).left.obj (contains_base B E h S hS p x)).obj :=
     eqToHom (by rfl)
   let iso := PresheafOfModules.pushforwardCompToPresheaf.{m} (F := L) φ0
   have hfac : T.map (e.inv.app M) ≫ T.map ((PresheafOfModules.pullback.{m}
@@ -398,10 +399,10 @@ theorem isLocallyBijective_of_pullback_etaleChart [UnivLE.{u, m}]
       Iso.inv_hom_id_app, Category.id_comp]
     rfl
   change Presheaf.IsLocallyInjective
-      (SmallEtale.topology E (p.obj (z i)).left.1 (contains_base B E h S hS p (z i)))
+      (SmallEtale.topology E (p.obj (z i)).left.obj (contains_base B E h S hS p (z i)))
       ((PresheafOfModules.toPresheaf _ ⋙ (Functor.whiskeringLeft _ _ _).obj L.op).map c) ∧
     Presheaf.IsLocallySurjective
-      (SmallEtale.topology E (p.obj (z i)).left.1 (contains_base B E h S hS p (z i)))
+      (SmallEtale.topology E (p.obj (z i)).left.obj (contains_base B E h S hS p (z i)))
       ((PresheafOfModules.toPresheaf _ ⋙ (Functor.whiskeringLeft _ _ _).obj L.op).map c)
   rw [← NatIso.naturality_1 iso c, ← hfac]
   exact ⟨inferInstance, inferInstance⟩

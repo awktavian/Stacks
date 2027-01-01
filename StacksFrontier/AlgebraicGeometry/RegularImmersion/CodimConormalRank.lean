@@ -55,7 +55,7 @@ theorem IsRegularClosedImmersionOfCodim.isFiniteLocallyFreeOfRank_conormalModule
     (isRegularClosedImmersionOfCodim_iff_kerGeneratedBy i c).mp h (i z)
       (subset_closure ⟨z, rfl⟩)
   subst hr
-  exact Stacks.Conormal.fiberRank_conormalSheaf_eq_of_isQuasiRegular i V.2
+  exact Stacks.Conormal.fiberRank_conormalSheaf_eq_of_isQuasiRegular i V.property
     (by rw [Stacks.Conormal.coborderRange_eq_top i]; exact le_top) f
     (Stacks.AlgebraicGeometry.isQuasiRegular_of_isWeaklyRegular _ hw) hker hzV
 

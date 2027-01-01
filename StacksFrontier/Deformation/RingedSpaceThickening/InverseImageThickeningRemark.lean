@@ -116,21 +116,22 @@ def pushoutIdealEquivOf (U : (Opens T.carrier)ᵒᵖ) :
         (congrArg Subtype.val h),
       fun s ↦ by
         obtain ⟨n, hn⟩ :=
-          (pushoutProj_app_eq_zero_iff.{u} π (M π (G := G)) (pushoutDatumOf π ρ) U s.1).1 s.2
+          (pushoutProj_app_eq_zero_iff.{u} π (M π (G := G)) (pushoutDatumOf π ρ) U s.val).1
+            s.property
         exact ⟨n, Subtype.ext hn⟩⟩
 
 /-- The equivalence `pushoutIdealEquivOf` sends a section `n` of `𝒢` to its image `[(0, n)]` in
 the pushout. -/
 theorem pushoutIdealEquivOf_apply (U : (Opens T.carrier)ᵒᵖ) (n : G.val.obj U) :
-    (pushoutIdealEquivOf π ρ U n).1 =
+    (pushoutIdealEquivOf π ρ U n).val =
       pushoutInr.{u} π (M π (G := G)) (pushoutDatumOf π ρ) U n :=
   rfl
 
 /-- The inverse of `pushoutIdealEquivOf` commutes with restriction of sections. -/
 theorem pushoutIdealEquivOf_symm_map {U V : (Opens T.carrier)ᵒᵖ} (i : U ⟶ V)
     (s : kernelIdeal (pushoutProj.{u} π (M π (G := G)) (pushoutDatumOf π ρ)).hom U) :
-    (pushoutIdealEquivOf π ρ V).symm ⟨((pushoutRingOf π ρ).obj.map i).hom s.1,
-      Stacks.Sites.Conormal.map_kernel _ i s.2⟩ =
+    (pushoutIdealEquivOf π ρ V).symm ⟨((pushoutRingOf π ρ).obj.map i).hom s.val,
+      Stacks.Sites.Conormal.map_kernel _ i s.property⟩ =
       G.val.map i ((pushoutIdealEquivOf π ρ U).symm s) := by
   obtain ⟨n, rfl⟩ := (pushoutIdealEquivOf π ρ U).surjective s
   rw [AddEquiv.symm_apply_apply]
@@ -202,19 +203,19 @@ def pullbackIdealEquivOf (U : (Opens T.carrier)ᵒᵖ) :
   AddEquiv.ofBijective (pullbackIdealHomOf p q ι U)
     ⟨fun n m h => fibreInr_injective p q ι U (congrArg Subtype.val h),
       fun z => by
-        obtain ⟨n, hn⟩ := (fibreSnd_app_eq_zero_iff_exists_fibreInr p q ι U z.1).1 z.2
+        obtain ⟨n, hn⟩ := (fibreSnd_app_eq_zero_iff_exists_fibreInr p q ι U z.val).1 z.property
         exact ⟨n, Subtype.ext hn⟩⟩
 
 /-- The equivalence `pullbackIdealEquivOf` sends a section `n` of `𝒢` to its image in the fibre
 product. -/
 theorem pullbackIdealEquivOf_apply (U : (Opens T.carrier)ᵒᵖ) (n : G.val.obj U) :
-    (pullbackIdealEquivOf p q ι U n).1 = fibreInr p q ι U n := rfl
+    (pullbackIdealEquivOf p q ι U n).val = fibreInr p q ι U n := rfl
 
 /-- The inverse of `pullbackIdealEquivOf` commutes with restriction of sections. -/
 theorem pullbackIdealEquivOf_symm_map {U V : (Opens T.carrier)ᵒᵖ} (i : U ⟶ V)
     (z : kernelIdeal (fibreSnd p q).hom U) :
-    (pullbackIdealEquivOf p q ι V).symm ⟨((fibreSheaf p q).obj.map i).hom z.1,
-      Stacks.Sites.Conormal.map_kernel _ i z.2⟩ =
+    (pullbackIdealEquivOf p q ι V).symm ⟨((fibreSheaf p q).obj.map i).hom z.val,
+      Stacks.Sites.Conormal.map_kernel _ i z.property⟩ =
       G.val.map i ((pullbackIdealEquivOf p q ι U).symm z) := by
   obtain ⟨n, rfl⟩ := (pullbackIdealEquivOf p q ι U).surjective z
   rw [AddEquiv.symm_apply_apply]
@@ -297,7 +298,7 @@ theorem inverseImagePushoutMap_comp_reduction :
 `g⁻¹𝒪_{X'} ⟶ 𝒪'₁` is `c : g⁻¹ℱ ⟶ 𝒢` followed by the inclusion of `𝒢`. -/
 theorem inverseImagePushoutMap_app_kernel (V : Opens Y.carrier)
     (s : kernelIdeal (inverseImageReduction (Y := Y) (g := g) P).hom (op V)) :
-    ((inverseImagePushoutMap P c).hom.app (op V)).hom s.1 =
+    ((inverseImagePushoutMap P c).hom.app (op V)).hom s.val =
       (inverseImagePushout G P c).incl (op V) ((idealMap P G c).app (op V) s) := by
   refine (pushoutMk_inl.{u} _ _ _ (op V) s).trans ?_
   let E := pushoutIdealEquivOf (T := inverseImageRingedSpace g) _ (idealMap P G c) (op V)
@@ -391,7 +392,7 @@ theorem inverseImageBase_comp_eq_iff (h : inverseImageRing (Y := Y) (g := g) P �
     refine (congrArg (fun t => t ≫ (TopCat.Sheaf.pushforward CommRingCat.{u}
       (g ≫ f).hom.base).map h) (homEquiv_inverseImageBase P)).trans ?_
     refine (Category.assoc _ _ _).trans (congrArg (_ ≫ ·) ?_)
-    show (TopCat.Sheaf.pushforward CommRingCat.{u} f.hom.base).map
+    change (TopCat.Sheaf.pushforward CommRingCat.{u} f.hom.base).map
         ((adjP g.hom.base).unit.app P.sheaf) ≫ (TopCat.Sheaf.pushforward CommRingCat.{u}
           f.hom.base).map ((TopCat.Sheaf.pushforward CommRingCat.{u} g.hom.base).map h) = _
     refine ((TopCat.Sheaf.pushforward CommRingCat.{u} f.hom.base).map_comp _ _).symm.trans ?_
@@ -428,25 +429,25 @@ theorem ringSection_ext {T : TopCat.{u}} (R : TopCat.Sheaf CommRingCat.{u} T) {V
     (t t' : R.obj.obj (op V))
     (h : ∀ y ∈ V, ∃ (W : Opens T) (_ : y ∈ W) (i : W ⟶ V),
       (R.obj.map i.op).hom t = (R.obj.map i.op).hom t') : t = t' := by
-  choose W hW i hi using fun y : V => h y.1 y.2
+  choose W hW i hi using fun y : V => h y.val y.property
   exact R.eq_of_locally_eq' W V i (fun y hy => Opens.mem_iSup.2 ⟨⟨y, hy⟩, hW ⟨y, hy⟩⟩) t t' hi
 
 /-- The image in `g⁻¹𝒪_{X'}` of a section of the ideal of `𝒪_{X'}` lies in the kernel of
 `g⁻¹𝒪_{X'} ⟶ g⁻¹𝒪_X`. -/
 theorem unitSec_mem_kernelIdeal (U : Opens X.carrier) (a : kernelIdeal P.reduction.hom (op U)) :
-    unitSec g P.sheaf U a.1 ∈
+    unitSec g P.sheaf U a.val ∈
       kernelIdeal (inverseImageReduction (Y := Y) (g := g) P).hom
         (op ((Opens.map g.hom.base).obj U)) := by
-  show ((inverseImageReduction (Y := Y) (g := g) P).hom.app _).hom (unitSec g P.sheaf U a.1) = 0
-  rw [← unitSec_naturality g P.reduction U a.1, show (P.reduction.hom.app (op U)).hom a.1 = 0
-    from a.2, map_zero]
+  change ((inverseImageReduction (Y := Y) (g := g) P).hom.app _).hom (unitSec g P.sheaf U a.val) = 0
+  rw [← unitSec_naturality g P.reduction U a.val, show (P.reduction.hom.app (op U)).hom a.val = 0
+    from a.property, map_zero]
 
 /-- **Compatibility with `c`, on the two sides of the adjunction**: `h : g⁻¹𝒪_{X'} ⟶ 𝒪_{Y'}` is
 `c` on the kernel `g⁻¹ℱ` of `g⁻¹𝒪_{X'} ⟶ g⁻¹𝒪_X` exactly when its transpose
 `𝒪_{X'} ⟶ g_*𝒪_{Y'}` is `c` on `ℱ`. -/
 theorem kernel_comm_iff_homEquiv (h : inverseImageRing (Y := Y) (g := g) P ⟶ Q.sheaf) :
     (∀ (V : Opens Y.carrier) (k : kernelIdeal (inverseImageReduction (Y := Y) (g := g) P).hom
-        (op V)), (h.hom.app (op V)).hom k.1 = Q.incl (op V) ((idealMap P G c).app (op V) k)) ↔
+        (op V)), (h.hom.app (op V)).hom k.val = Q.incl (op V) ((idealMap P G c).app (op V) k)) ↔
       ∀ (U : Opens X.carrier) (s : F.val.obj (op U)),
         ((((adjP g.hom.base).homEquiv _ _ h).hom.app (op U)).hom (P.incl (op U) s)) =
           Q.incl (op ((Opens.map g.hom.base).obj U)) (c.val.app (op U) s) := by
@@ -457,17 +458,17 @@ theorem kernel_comm_iff_homEquiv (h : inverseImageRing (Y := Y) (g := g) P ⟶ Q
     refine congrArg (Q.incl _) ((idealMap_app_unitSec (G := G) (c := c) U a _).trans ?_)
     exact congrArg (c.val.app (op U)) (P.ideal_incl (op U) s)
   · refine ringSection_ext Q.sheaf _ _ fun y hy => ?_
-    obtain ⟨r, hr⟩ := exists_localRep (P := P) V k.1 k.2 y hy
+    obtain ⟨r, hr⟩ := exists_localRep (P := P) V k.val k.property y hy
     refine ⟨r.W, hr, homOfLE r.le_V, ?_⟩
-    have e1 := NatTrans.naturality_apply h.hom (homOfLE r.le_V).op k.1
-    have e2 := NatTrans.naturality_apply h.hom (homOfLE r.le_U).op (unitSec g P.sheaf r.U r.a.1)
-    have e3 := homEquiv_app P Q h r.U r.a.1
+    have e1 := NatTrans.naturality_apply h.hom (homOfLE r.le_V).op k.val
+    have e2 := NatTrans.naturality_apply h.hom (homOfLE r.le_U).op (unitSec g P.sheaf r.U r.a.val)
+    have e3 := homEquiv_app P Q h r.U r.a.val
     have e4 := H r.U (P.ideal.app (op r.U) r.a)
     rw [P.incl_ideal] at e4
     have e5 := Q.incl_map (op ((Opens.map g.hom.base).obj r.U)) (homOfLE r.le_U).op
       (c.val.app (op r.U) (P.ideal.app (op r.U) r.a))
     have e6 := Q.incl_map (op V) (homOfLE r.le_V).op ((idealMap P G c).app (op V) k)
-    have e7 := idealMapValue_spec (G := G) (c := c) V k.1 k.2 r
+    have e7 := idealMapValue_spec (G := G) (c := c) V k.val k.property r
     refine e1.symm.trans ?_
     refine (congrArg (h.hom.app (op r.W)).hom r.eq).trans ?_
     refine e2.trans ?_
@@ -519,7 +520,7 @@ def ofAlgebraExtensionHom
     let E' := pullbackIdealEquivOf (T := inverseImageRingedSpace g) (G := restrictedModule g G)
       Q.reduction (inverseImageComorphism (Y := Y) (g := g)) (idealInclusion Q) U
     obtain ⟨n, rfl⟩ := E.surjective y
-    have hn : (e.hom.hom.app U).hom (E n).1 = (E' n).1 := e.inr_comm U n
+    have hn : (e.hom.hom.app U).hom (E n).val = (E' n).val := e.inr_comm U n
     exact (congrArg E'.symm (Subtype.ext hn)).trans
       ((E'.symm_apply_apply n).trans (E.symm_apply_apply n).symm)
 

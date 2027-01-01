@@ -45,6 +45,11 @@ pin the instance found for the derived category of the modules is a different on
 * [Stacks Project, Tag 0D66](https://stacks.math.columbia.edu/tag/0D66)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePullbackDataTopos_additive
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace
@@ -257,12 +262,13 @@ theorem existsUnique_zarOpens_glue (K E : derivedModules B S hS X)
     ∃! y : ((zarOpensTest T h₀).op ⋙ relativeDerivedHom f K E).obj (Opposite.op ⊤),
       ∀ i, ((zarOpensTest T h₀).op ⋙ relativeDerivedHom f K E).map
         (homOfLE (le_top : U i ≤ ⊤)).op y = x i := by
-  let C := Modules.{u, u} B S hS (baseChangeSpace f (restrictTest T h₀)).1
-    (baseChangeSpace f (restrictTest T h₀)).2
+  let C := Modules.{u, u} B S hS (baseChangeSpace f (restrictTest T h₀)).obj
+    (baseChangeSpace f (restrictTest T h₀)).property
   have : IsGrothendieckAbelian.{u} C := by
     have : EssentiallySmall.{u} (smallEtaleRingedSite B S hS
-        (baseChangeSpace f (restrictTest T h₀)).1 (baseChangeSpace f (restrictTest T h₀)).2).C := by
-      show EssentiallySmall.{u} (SmallEtale B S hS (baseChangeSpace f (restrictTest T h₀)).1)
+        (baseChangeSpace f (restrictTest T h₀)).obj
+            (baseChangeSpace f (restrictTest T h₀)).property).C := by
+      change EssentiallySmall.{u} (SmallEtale B S hS (baseChangeSpace f (restrictTest T h₀)).obj)
       infer_instance
     exact SheafOfModules.isGrothendieckAbelian_of_essentiallySmall _
   let r := baseChangeProjection f (restrictTest T h₀)
@@ -309,7 +315,7 @@ theorem isZariskiSheafOver_relativeDerivedHom (K E : derivedModules B S hS X)
       R.map (zarLeg T h₀ (U i)).op g =
         ((zarOpensTest T h₀).op ⋙ R).map (homOfLE (le_top : U i ≤ ⊤)).op (R.map σ.hom.op g) := by
     intro g i
-    show _ = R.map ((zarOpensTest T h₀).map (homOfLE (le_top : U i ≤ ⊤))).op
+    change _ = R.map ((zarOpensTest T h₀).map (homOfLE (le_top : U i ≤ ⊤))).op
       (R.map (zarLeg T h₀ ⊤).op g)
     rw [← Functor.map_comp_apply, ← op_comp, zarLeg_w]
   refine ⟨R.map σ.inv.op y, fun i => ?_, fun g hg => ?_⟩

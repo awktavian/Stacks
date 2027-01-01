@@ -60,6 +60,11 @@ Tor-theoretic inputs are Stacks 05V4 and Stacks 08G1, registered where they are 
 * [Stacks Project, Tag 08G1](https://stacks.math.columbia.edu/tag/08G1)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -84,7 +89,7 @@ scalars along the inverse; and extension of scalars preserves flatness, which is
 Unlike `AlgebraicGeometry.Space.isFlat_scalarRestriction_of_isFlatOver`, which reaches the same
 conclusion for an arbitrary `f` from flatness of the module over the base, this needs no
 quasi-coherence and nothing about the module beyond flatness over `𝒪_X`. -/
-theorem isFlat_scalarRestriction_of_isEtale (M : Modules.{u, u} B S hS X.1 X.2)
+theorem isFlat_scalarRestriction_of_isEtale (M : Modules.{u, u} B S hS X.obj X.property)
     (hM : AlgebraicGeometry.SheafOfModules.IsFlat
       (O := (smallEtaleRingedTopos B S hS X).O) M) :
     AlgebraicGeometry.SheafOfModules.IsFlat (O := (inverseImageRingedSite B S hS f).O)
@@ -106,15 +111,15 @@ the terms flat, by `AlgebraicGeometry.Space.isFlat_scalarRestriction_of_isEtale`
 complex concentrated in `[a, b]`, being additive; and a complex of that shape has Tor amplitude
 in `[a, b]` by the direction of Stacks 08G1 which takes no input. -/
 theorem hasTorAmplitude_derivedScalarRestriction_of_isEtale_of_le
-    [HasDerivedCategory.{d} (Modules.{u, u} B S hS X.1 X.2)]
+    [HasDerivedCategory.{d} (Modules.{u, u} B S hS X.obj X.property)]
     [HasDerivedCategory.{e} (RingedSite.Modules.{u + 1, u, u} (inverseImageRingedSite B S hS f))]
     [(Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-      (smallEtaleRingedSite B S hS X.1 X.2).O).Additive]
+      (smallEtaleRingedSite B S hS X.obj X.property).O).Additive]
     [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-      (smallEtaleRingedSite B S hS X.1 X.2).O).obj M).Additive]
-    [∀ (M N : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ),
+      (smallEtaleRingedSite B S hS X.obj X.property).O).obj M).Additive]
+    [∀ (M N : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ),
       HomologicalComplex.HasMapBifunctor M N
-        (Stacks.SheafOfModules.Tensor.sheafTensor (smallEtaleRingedSite B S hS X.1 X.2).O)
+        (Stacks.SheafOfModules.Tensor.sheafTensor (smallEtaleRingedSite B S hS X.obj X.property).O)
         (ComplexShape.up ℤ)]
     [(Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
       (inverseImageRingedSite B S hS f).O).Additive]
@@ -126,10 +131,10 @@ theorem hasTorAmplitude_derivedScalarRestriction_of_isEtale_of_le
         (Stacks.SheafOfModules.Tensor.sheafTensor (inverseImageRingedSite B S hS f).O)
         (ComplexShape.up ℤ)]
     (T : Stacks.SheafOfModules.DerivedTensorProduct.{u + 1, u, u, d}
-      (smallEtaleRingedSite B S hS X.1 X.2))
+      (smallEtaleRingedSite B S hS X.obj X.property))
     (T' : Stacks.SheafOfModules.DerivedTensorProduct.{u + 1, u, u, e}
       (inverseImageRingedSite B S hS f))
-    (K : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (a b : ℤ) (hab : a ≤ b)
+    (K : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) (a b : ℤ) (hab : a ≤ b)
     (hamp : Stacks.SheafOfModules.DerivedTensorProduct.HasTorAmplitude T K a b) :
     Stacks.SheafOfModules.DerivedTensorProduct.HasTorAmplitude T'
       ((derivedScalarRestriction B S hS f).obj K) a b := by
@@ -149,15 +154,15 @@ include hf in
 containing the Tor amplitude may be taken nonempty, by
 `Stacks.SheafOfModules.DerivedTensorProduct.hasFiniteTorDimension_iff`. -/
 theorem hasFiniteTorDimension_derivedScalarRestriction_of_isEtale
-    [HasDerivedCategory.{d} (Modules.{u, u} B S hS X.1 X.2)]
+    [HasDerivedCategory.{d} (Modules.{u, u} B S hS X.obj X.property)]
     [HasDerivedCategory.{e} (RingedSite.Modules.{u + 1, u, u} (inverseImageRingedSite B S hS f))]
     [(Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-      (smallEtaleRingedSite B S hS X.1 X.2).O).Additive]
+      (smallEtaleRingedSite B S hS X.obj X.property).O).Additive]
     [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-      (smallEtaleRingedSite B S hS X.1 X.2).O).obj M).Additive]
-    [∀ (M N : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ),
+      (smallEtaleRingedSite B S hS X.obj X.property).O).obj M).Additive]
+    [∀ (M N : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ),
       HomologicalComplex.HasMapBifunctor M N
-        (Stacks.SheafOfModules.Tensor.sheafTensor (smallEtaleRingedSite B S hS X.1 X.2).O)
+        (Stacks.SheafOfModules.Tensor.sheafTensor (smallEtaleRingedSite B S hS X.obj X.property).O)
         (ComplexShape.up ℤ)]
     [(Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
       (inverseImageRingedSite B S hS f).O).Additive]
@@ -169,10 +174,10 @@ theorem hasFiniteTorDimension_derivedScalarRestriction_of_isEtale
         (Stacks.SheafOfModules.Tensor.sheafTensor (inverseImageRingedSite B S hS f).O)
         (ComplexShape.up ℤ)]
     (T : Stacks.SheafOfModules.DerivedTensorProduct.{u + 1, u, u, d}
-      (smallEtaleRingedSite B S hS X.1 X.2))
+      (smallEtaleRingedSite B S hS X.obj X.property))
     (T' : Stacks.SheafOfModules.DerivedTensorProduct.{u + 1, u, u, e}
       (inverseImageRingedSite B S hS f))
-    (K : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (K : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
     (h : Stacks.SheafOfModules.DerivedTensorProduct.HasFiniteTorDimension T K) :
     Stacks.SheafOfModules.DerivedTensorProduct.HasFiniteTorDimension T'
       ((derivedScalarRestriction B S hS f).obj K) := by

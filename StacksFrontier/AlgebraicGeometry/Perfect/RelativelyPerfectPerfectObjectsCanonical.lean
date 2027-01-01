@@ -101,8 +101,10 @@ theorem hasTorAmplitudeCanonical_derivedStalk_base_of_flat [Flat f]
 perfect object of `D(𝒪_X)` is `S`-perfect, relative perfectness being read at the derived tensor
 product of Stacks 06YU on each open subspace of `(X, f⁻¹𝒪_S)`. -/
 theorem isPerfectRelativeTo_canonical_of_isPerfect [Flat f] [LocallyOfFinitePresentation f]
-    (E : DerivedCategory (OXMod.{u, u} X.toRingedSpace)) (hE : RingedSpace.IsPerfect E) :
-    f.IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _) E := by
+    (E : DerivedCategory (OXMod.{u, u} X.toRingedSpace))
+    (hE : RingedSpace.IsPerfect (X := X.toRingedSpace) E) :
+    f.IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+      (RingedSpace.inverseImage S.toRingedSpace f.base)) E := by
   refine ⟨hE.isPseudoCoherent, ?_⟩
   obtain ⟨I, U, hU, h⟩ :=
     Stacks.Cohomology.TorAmplitude.locallyHasFiniteTorDimension_of_isPerfect E hE
@@ -119,9 +121,12 @@ and let `K, M ∈ D(𝒪_X)`. If `K` is perfect and `M` is `S`-perfect, then `K 
 `S`-perfect. The derived tensor product is the one of Stacks 06YU, and relative perfectness is
 read at the derived tensor product of Stacks 06YU on each open subspace of `(X, f⁻¹𝒪_S)`. -/
 theorem isPerfectRelativeTo_canonical_derivedTensor [Flat f] [LocallyOfFinitePresentation f]
-    (K M : DerivedCategory (OXMod.{u, u} X.toRingedSpace)) (hK : RingedSpace.IsPerfect K)
-    (hM : f.IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _) M) :
-    f.IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _)
+    (K M : DerivedCategory (OXMod.{u, u} X.toRingedSpace))
+    (hK : RingedSpace.IsPerfect (X := X.toRingedSpace) K)
+    (hM : f.IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+      (RingedSpace.inverseImage S.toRingedSpace f.base)) M) :
+    f.IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+      (RingedSpace.inverseImage S.toRingedSpace f.base))
       (((Stacks.Cohomology.PseudoCoherentTensor.derivedTensorProduct
         X.toRingedSpace).tensor.obj K).obj M) := by
   refine ⟨RingedSpace.isPseudoCoherent_derivedTensorProduct X.toRingedSpace

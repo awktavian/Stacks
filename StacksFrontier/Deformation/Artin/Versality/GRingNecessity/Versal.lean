@@ -244,7 +244,7 @@ theorem nonempty_hom_artinian
   have hψm : ∀ x ∈ maximalIdeal A.R, ψ x ∈ maximalIdeal D := fun x hx =>
     map_maximalIdeal_completion_le 𝔪 hD L (Ideal.mem_map_of_mem L
       (ringEquiv_map_maximalIdeal_le σ.symm (Ideal.mem_map_of_mem _ hx)))
-  have hloc : IsLocalHom ψ := ((IsLocalRing.local_hom_TFAE ψ).out 4 1).mp
+  have hloc : IsLocalHom ψ := ((IsLocalRing.local_hom_tfae ψ).out 4 1).mp
     (show maximalIdeal A.R ≤ (maximalIdeal D).comap ψ from hψm)
   refine ⟨⟨{ ψ with commutes' := fun o => RingHom.congr_fun hψ o }, hloc, fun r => ?_⟩⟩
   obtain ⟨o, ho⟩ := exists_sub_mem_pow_of_completionBase σ hK 1 r

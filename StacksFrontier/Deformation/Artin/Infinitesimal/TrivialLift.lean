@@ -38,7 +38,7 @@ open CategoryTheory AlgebraicGeometry
 universe u v w
 
 attribute [local implicit_reducible] CategoryTheory.Functor.Fiber
-  CategoryTheory.Functor.Fiber.fiberInclusion CategoryTheory.Under.post
+  CategoryTheory.Functor.Fiber.fiberInclusion
 
 namespace Deformation.Artin
 
@@ -51,17 +51,17 @@ variable {X : Type v} [Category.{w} X] (p : X ⥤ BigFppfOver B S hS) (x : X)
 /-- The base of a lift of `x` along `Spec A ⟶ Spec A[M]` is `Spec A[M]`. -/
 theorem squareZeroLift_right_eq {M : SiteModule A B}
     (y : (Under.post p).Fiber (Under.mk (eqToHom hx ≫ squareZeroArrow A B S hS toS hA M))) :
-    p.obj y.1.right = squareZeroOver A B S hS toS M :=
-  congrArg Under.right y.2
+    p.obj y.val.right = squareZeroOver A B S hS toS M :=
+  congrArg Under.right y.property
 
 /-- The arrow of a lift of `x` along `Spec A ⟶ Spec A[M]` lies over the square-zero immersion. -/
 theorem map_squareZeroLift_hom {M : SiteModule A B}
     (y : (Under.post p).Fiber (Under.mk (eqToHom hx ≫ squareZeroArrow A B S hS toS hA M))) :
-    p.map y.1.hom = eqToHom hx ≫ squareZeroArrow A B S hS toS hA M ≫
+    p.map y.val.hom = eqToHom hx ≫ squareZeroArrow A B S hS toS hA M ≫
       eqToHom (squareZeroLift_right_eq A B S hS toS hA p x hx y).symm := by
-  have h := Under.w (eqToHom y.2)
+  have h := Under.w (eqToHom y.property)
   rw [Under.eqToHom_right] at h
-  change p.map y.1.hom ≫ eqToHom (squareZeroLift_right_eq A B S hS toS hA p x hx y) =
+  change p.map y.val.hom ≫ eqToHom (squareZeroLift_right_eq A B S hS toS hA p x hx y) =
     eqToHom hx ≫ squareZeroArrow A B S hS toS hA M at h
   rw [← Category.assoc]
   exact ((comp_eqToHom_iff _ _ _).mp h)
@@ -71,7 +71,7 @@ lying over the retraction `Spec A[M] ⟶ Spec A`. -/
 def IsTrivialLift {M : SiteModule A B}
     (y : (Under.post p).Fiber (Under.mk (eqToHom hx ≫ squareZeroArrow A B S hS toS hA M))) :
     Prop :=
-  ∃ r : y.1.right ⟶ x, y.1.hom ≫ r = 𝟙 x ∧
+  ∃ r : y.val.right ⟶ x, y.val.hom ≫ r = 𝟙 x ∧
     p.map r = eqToHom (squareZeroLift_right_eq A B S hS toS hA p x hx y) ≫
       squareZeroRetraction A B S hS toS hA M ≫ eqToHom hx.symm
 
@@ -81,22 +81,22 @@ include hp in
 /-- A lift with a map onto `x` lying over the retraction is trivial. -/
 theorem isTrivialLift_of_map {M : SiteModule A B}
     (y : (Under.post p).Fiber (Under.mk (eqToHom hx ≫ squareZeroArrow A B S hS toS hA M)))
-    (χ : y.1.right ⟶ x)
+    (χ : y.val.right ⟶ x)
     (hχ : p.map χ = eqToHom (squareZeroLift_right_eq A B S hS toS hA p x hx y) ≫
       squareZeroRetraction A B S hS toS hA M ≫ eqToHom hx.symm) :
     IsTrivialLift A B S hS toS hA p x hx y := by
-  have hτ : p.map (y.1.hom ≫ χ) = 𝟙 (p.obj x) := by
+  have hτ : p.map (y.val.hom ≫ χ) = 𝟙 (p.obj x) := by
     rw [p.map_comp, hχ, map_squareZeroLift_hom A B S hS toS hA p x hx y]
     simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
     rw [← Category.assoc (squareZeroArrow A B S hS toS hA M),
       squareZeroArrow_comp_squareZeroRetraction, Category.id_comp, eqToHom_trans, eqToHom_refl]
-  have hlift : p.IsHomLift (𝟙 (p.obj x)) (y.1.hom ≫ χ) := by
+  have hlift : p.IsHomLift (𝟙 (p.obj x)) (y.val.hom ≫ χ) := by
     rw [← hτ]
     exact IsHomLift.map (p := p) _
-  have := isIso_of_isHomLift_id_fibered p hp (y.1.hom ≫ χ) hlift
-  refine ⟨χ ≫ inv (y.1.hom ≫ χ), ?_, ?_⟩
+  have := isIso_of_isHomLift_id_fibered p hp (y.val.hom ≫ χ) hlift
+  refine ⟨χ ≫ inv (y.val.hom ≫ χ), ?_, ?_⟩
   · rw [← Category.assoc, IsIso.hom_inv_id]
-  · have hinv : inv (p.map (y.1.hom ≫ χ)) = 𝟙 _ :=
+  · have hinv : inv (p.map (y.val.hom ≫ χ)) = 𝟙 _ :=
       IsIso.inv_eq_of_hom_inv_id (by rw [hτ, Category.comp_id])
     rw [p.map_comp, Functor.map_inv, hinv, Category.comp_id, hχ]
 
@@ -117,23 +117,23 @@ theorem isIsomorphic_of_isTrivialLift {M : SiteModule A B}
     IsIsomorphic y y' := by
   obtain ⟨r, hr, hpr⟩ := hy
   obtain ⟨r', hr', hpr'⟩ := hy'
-  have he : p.obj y.1.right = p.obj y'.1.right :=
+  have he : p.obj y.val.right = p.obj y'.val.right :=
     (squareZeroLift_right_eq A B S hS toS hA p x hx y).trans
       (squareZeroLift_right_eq A B S hS toS hA p x hx y').symm
   obtain ⟨e, ⟨hpe, hre⟩, -⟩ := hp.unique_lift r' r (eqToHom he) (by
     rw [hpr, hpr', ← Category.assoc, eqToHom_trans])
-  obtain ⟨χ, -, huniq⟩ := hp.unique_lift r' (𝟙 x) (p.map y'.1.hom) (by
+  obtain ⟨χ, -, huniq⟩ := hp.unique_lift r' (𝟙 x) (p.map y'.val.hom) (by
     rw [← p.map_comp, hr'])
-  have h1 : y.1.hom ≫ e = y'.1.hom :=
-    (huniq (y.1.hom ≫ e) ⟨by
+  have h1 : y.val.hom ≫ e = y'.val.hom :=
+    (huniq (y.val.hom ≫ e) ⟨by
       rw [p.map_comp, hpe, map_squareZeroLift_hom A B S hS toS hA p x hx y,
         map_squareZeroLift_hom A B S hS toS hA p x hx y']
       simp only [Category.assoc, eqToHom_trans], by rw [Category.assoc, hre, hr]⟩).trans
-      (huniq y'.1.hom ⟨rfl, hr'⟩).symm
-  let φ : y.1 ⟶ y'.1 := Under.homMk e h1
+      (huniq y'.val.hom ⟨rfl, hr'⟩).symm
+  let φ : y.val ⟶ y'.val := Under.homMk e h1
   have hφ : (Under.post p).IsHomLift
       (𝟙 (Under.mk (eqToHom hx ≫ squareZeroArrow A B S hS toS hA M))) φ := by
-    refine IsHomLift.of_fac' _ _ _ y.2 y'.2 ?_
+    refine IsHomLift.of_fac' _ _ _ y.property y'.property ?_
     apply Under.UnderMorphism.ext
     simp only [Under.post_map, Under.homMk_right, Under.comp_right, Under.eqToHom_right,
       Category.id_comp, φ]
@@ -146,7 +146,7 @@ include hp in
 /-- A lift admitting a morphism over the identity of `Spec A[M]` to a trivial lift is trivial. -/
 theorem isTrivialLift_of_hom {M : SiteModule A B}
     (y y₀ : (Under.post p).Fiber (Under.mk (eqToHom hx ≫ squareZeroArrow A B S hS toS hA M)))
-    (hy₀ : IsTrivialLift A B S hS toS hA p x hx y₀) (Φ : y.1.right ⟶ y₀.1.right)
+    (hy₀ : IsTrivialLift A B S hS toS hA p x hx y₀) (Φ : y.val.right ⟶ y₀.val.right)
     (hΦ : p.map Φ = eqToHom ((squareZeroLift_right_eq A B S hS toS hA p x hx y).trans
       (squareZeroLift_right_eq A B S hS toS hA p x hx y₀).symm)) :
     IsTrivialLift A B S hS toS hA p x hx y := by
@@ -161,7 +161,7 @@ theorem eq_zero_of_hom_trivialDeformation (T : TangentFunctorData A B S hS toS h
     {M : SiteModule A B} (a : T.functor.obj M)
     (y : (Under.post p).Fiber (Under.mk (eqToHom hx ≫ squareZeroArrow A B S hS toS hA M)))
     (hy : T.liftEquiv M a = Quotient.mk _ y)
-    (Φ : y.1.right ⟶ (trivialDeformation A B S hS toS hA p x hx hp M).1.right)
+    (Φ : y.val.right ⟶ (trivialDeformation A B S hS toS hA p x hx hp M).val.right)
     (hΦ : p.map Φ = eqToHom ((squareZeroLift_right_eq A B S hS toS hA p x hx y).trans
       (squareZeroLift_right_eq A B S hS toS hA p x hx
         (trivialDeformation A B S hS toS hA p x hx hp M)).symm)) :

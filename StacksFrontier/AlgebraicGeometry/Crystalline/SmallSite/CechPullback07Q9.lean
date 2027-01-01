@@ -27,6 +27,15 @@ the identification of `M_T(G)` with the complex of the source crystal.
 * [Stacks Project, Proposition 60.20.1, Tag 07JN](https://stacks.math.columbia.edu/tag/07JN)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyBigAddCommGrpCat
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
@@ -141,7 +150,7 @@ theorem cosimplicialMap_naturality {G H : Sheaf (smallTopology S) AddCommGrpCat.
   have h2 := levelLimitFunctor_map_π (T.obj (op n)) ψ.hom e
   have h3 := Φ.app_π H n e.unop
   have h4 := Φ.app_π G n e.unop
-  show ((levelLimitFunctor (T'.obj (op n))).map ((crisDirectImage S S' fS fX hf).map ψ).hom ≫
+  change ((levelLimitFunctor (T'.obj (op n))).map ((crisDirectImage S S' fS fX hf).map ψ).hom ≫
       Φ.app H n) ≫ _ = (Φ.app G n ≫ (levelLimitFunctor (T.obj (op n))).map ψ.hom) ≫ _
   refine ((Category.assoc _ _ _).trans ?_).trans (Category.assoc _ _ _).symm
   erw [h3, h2, reassoc_of% h1, reassoc_of% h4]

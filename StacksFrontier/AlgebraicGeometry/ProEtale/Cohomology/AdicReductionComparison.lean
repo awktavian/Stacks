@@ -259,7 +259,7 @@ theorem derivedCategoryBPlus_essImage_tensor_quotient_pow
         (constantSheaf (Scheme.ProEt.topology X) _))
       ((Stacks.ConstantSheaf.shortExact_idealPowShortComplex Λ I n).map_of_exact _)
     have h := derivedCategoryBPlus_essImage_tensor_of_isTorsionBySet I K a h₁ h₂ _
-      (fun x a => Stacks.ConstantSheaf.smul_eq_zero_idealPowSuccQuot Λ I n a a.2 x)
+      (fun x a => Stacks.ConstantSheaf.smul_eq_zero_idealPowSuccQuot Λ I n a a.property x)
     exact ⟨isBoundedBelow_mem_obj₂_of_distinguished _ hT h.1 ih.1,
       derivedCategoryB_mem_obj₂_of_distinguished _ hB _ hT h.2 ih.2⟩
 

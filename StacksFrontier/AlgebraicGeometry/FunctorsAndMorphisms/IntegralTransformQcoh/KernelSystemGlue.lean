@@ -246,16 +246,17 @@ theorem chartIsoOver_trans {U V W : X.left.Opens} (hU : IsAffineOpen U) (hV : Is
 /-- **The glueing datum of the system** on the charts of all affine opens of `X`. -/
 def glueData : RestrictIsoGlueData (pullback X.hom Y.hom)
     (fun U : X.left.affineOpens ↦ baseChangeOpenTargetMap R X Y (U : X.left.Opens)) where
-  mod U := (S.kern U.2).obj
-  iso U V {_Z} hU hV := S.chartIsoOver U.2 V.2 hU hV
-  iso_restrict U V {_Z _Z'} hU hV hV' := S.restrictLocal_chartIsoOver U.2 V.2 hU hV hV'
-  iso_trans U V W {_Z} hU hV hW := S.chartIsoOver_trans U.2 V.2 W.2 hU hV hW
+  mod U := (S.kern U.property).obj
+  iso U V {_Z} hU hV := S.chartIsoOver U.property V.property hU hV
+  iso_restrict U V {_Z _Z'} hU hV hV' :=
+    S.restrictLocal_chartIsoOver U.property V.property hU hV hV'
+  iso_trans U V W {_Z} hU hV hW := S.chartIsoOver_trans U.property V.property W.property hU hV hW
 
 /-- **The quasi-coherent module on `X ×_R Y` glued from the system.** -/
 def glued : Scheme.QuasicoherentModules (pullback X.hom Y.hom) :=
   ⟨S.glueData.glued,
     S.glueData.isQuasicoherent_glued (iSup_opensRange_baseChangeOpenTargetMap R X Y)
-      fun U ↦ (S.kern U.2).property⟩
+      fun U ↦ (S.kern U.property).property⟩
 
 /-- **The glued module restricts on the chart of an affine open to the kernel of that open.** -/
 def chartIso {U : X.left.Opens} (hU : IsAffineOpen U) :

@@ -108,15 +108,16 @@ colimit assertion is usually consumed.
 The diagram, the cocone and the property are the library's
 `AlgebraicGeometry.finiteTypeQuasicoherentSubobjectCocone` and
 `AlgebraicGeometry.finiteTypeQuasicoherentSubobjectFunctor`, which transcribe the definitions of
-the Stacks statement verbatim, and are the same declarations the `directedness` label is registered against.
+the Stacks statement verbatim, and are the same declarations the `directedness` label is registered
+against.
 
 **Two docstrings elsewhere are superseded by this file**:
 `StacksFrontier/AlgebraicGeometry/Colimit/Basic.lean` says *"No stacks attribute for the `colimit`
 label of 01PG is attached, and none may be"*, and
 `StacksFrontier/AlgebraicGeometry/AffineSubsheaf/Directedness.lean` says *"The label
 `colimit` of the same tag is **not** registered and may not be"*. Both are superseded
-here: `AffineSections F` is proved for every quasi-compact quasi-separated scheme below, so the hypothesis the first of them
-calls ungranted is discharged.
+here: `AffineSections F` is proved for every quasi-compact quasi-separated scheme below, so the
+hypothesis the first of them calls ungranted is discharged.
 
 ## References
 
@@ -166,33 +167,33 @@ theorem affineSections_of_qcqs {X : Scheme.{u}} (F : X.Modules)
     [CompactSpace X] [QuasiSeparatedSpace X] [F.IsQuasicoherent] :
     Tag01PGColimit.AffineSections F := by
   intro U s
-  have : IsAffine U.1.toScheme := U.2
-  set s' : Γ(F.restrict U.1.ι, ⊤) := F.presheaf.map (homOfLE (U.1.ι_image_le ⊤)).op s
+  have : IsAffine U.val.toScheme := U.property
+  set s' : Γ(F.restrict U.val.ι, ⊤) := F.presheaf.map (homOfLE (U.val.ι_image_le ⊤)).op s
   obtain ⟨N, hNqc, hNft, hNres⟩ :=
-    exists_isFiniteType_submodule_restrictTo_eq_of_qcqs U.2.isCompact
-      (spanRestrictSubsheaf (F.restrict U.1.ι) {s'})
+    exists_isFiniteType_submodule_restrictTo_eq_of_qcqs U.property.isCompact
+      (spanRestrictSubsheaf (F.restrict U.val.ι) {s'})
       (isQuasicoherent_spanRestrictSubsheaf _ _)
       (isFiniteType_spanRestrictSubsheaf _ (Set.finite_singleton _))
-  have hres : s' ∈ (restrictTo U.1.ι N).obj (op (⊤ : U.1.toScheme.Opens)) :=
+  have hres : s' ∈ (restrictTo U.val.ι N).obj (op (⊤ : U.val.toScheme.Opens)) :=
     Eq.mpr
-      (congrArg (fun Q : (F.restrict U.1.ι).Submodule =>
-          s' ∈ Q.obj (op (⊤ : U.1.toScheme.Opens))) hNres)
-      (mem_obj_spanRestrictSubsheaf_top (F.restrict U.1.ι) _)
-  have hsU : s ∈ N.obj (op U.1) := by
+      (congrArg (fun Q : (F.restrict U.val.ι).Submodule =>
+          s' ∈ Q.obj (op (⊤ : U.val.toScheme.Opens))) hNres)
+      (mem_obj_spanRestrictSubsheaf_top (F.restrict U.val.ι) _)
+  have hsU : s ∈ N.obj (op U.val) := by
     refine N.isSheaf s fun x hx => ?_
-    exact ⟨U.1.ι ''ᵁ ⊤, homOfLE (U.1.ι_image_le ⊤),
-      (mem_restrictTo U.1.ι N _).1 hres, ⟨⟨x, hx⟩, trivial, rfl⟩⟩
-  have hobj := @obj_ofHom_of_mono X F _ (submoduleι N) (mono_submoduleι N) U.1
+    exact ⟨U.val.ι ''ᵁ ⊤, homOfLE (U.val.ι_image_le ⊤),
+      (mem_restrictTo U.val.ι N _).1 hres, ⟨⟨x, hx⟩, trivial, rfl⟩⟩
+  have hobj := @obj_ofHom_of_mono X F _ (submoduleι N) (mono_submoduleι N) U.val
   rw [ofHom_submoduleι N] at hobj
   obtain ⟨t, ht⟩ := hobj.le hsU
   refine ⟨⟨N.toSubobject,
     SubmoduleRelativeLocality.isQuasicoherent_of_iso (toSubobjectIso N).symm hNqc,
     AlgebraicGeometry.Modules.isFiniteType_of_iso (toSubobjectIso N).symm hNft⟩,
-    (toSubobjectIso N).inv.app U.1 t, ?_⟩
+    (toSubobjectIso N).inv.app U.val t, ?_⟩
   have hinv : (toSubobjectIso N).inv ≫ (N.toSubobject).arrow = submoduleι N :=
     (Iso.inv_comp_eq _).2 (toSubobjectIso_hom_comp N).symm
   exact (congrArg (fun f : (N.toSheafOfModules : X.Modules) ⟶ F =>
-    Scheme.Modules.Hom.app f U.1 t) hinv).trans ht
+    Scheme.Modules.Hom.app f U.val t) hinv).trans ht
 
 /-! ### Tag 01PG, the colimit label -/
 

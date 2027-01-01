@@ -84,8 +84,8 @@ variable {S : ComplexAndDivisorSituation.{u, d}}
 followed by the spectrum of the map `Γ(X, U) ⟶ Γ(Y, V)` induced by `h`. -/
 theorem resLE_isoSpec (C : AffineChart S) {Y : Scheme.{u}} (h : Y ⟶ S.X) (V : Y.affineOpens)
     (hV : (V : Y.Opens) ≤ h ⁻¹ᵁ (C.U : S.X.Opens)) :
-    h.resLE (C.U : S.X.Opens) (V : Y.Opens) hV ≫ C.U.2.isoSpec.hom =
-      V.2.isoSpec.hom ≫ Spec.map (h.appLE (C.U : S.X.Opens) (V : Y.Opens) hV) :=
+    h.resLE (C.U : S.X.Opens) (V : Y.Opens) hV ≫ C.U.property.isoSpec.hom =
+      V.property.isoSpec.hom ≫ Spec.map (h.appLE (C.U : S.X.Opens) (V : Y.Opens) hV) :=
   (Scheme.Opens.toSpecΓ_SpecMap_appLE h (C.U : S.X.Opens) (V : Y.Opens) hV).symm
 
 /-- **Transport across the square of the two affine opens.**  Restricting along `U ≅ Spec A` and
@@ -96,11 +96,11 @@ pullback along the same morphism by
 `AlgebraicGeometry.ComplexAndDivisorSituation.AffineChart.resLE_isoSpec`. -/
 def restrictPullbackTildeIso (C : AffineChart S) {Y : Scheme.{u}} (h : Y ⟶ S.X)
     (V : Y.affineOpens) (hV : (V : Y.Opens) ≤ h ⁻¹ᵁ (C.U : S.X.Opens)) :
-    Scheme.Modules.restrictFunctor C.U.2.isoSpec.hom ⋙
+    Scheme.Modules.restrictFunctor C.U.property.isoSpec.hom ⋙
         Scheme.Modules.pullback (h.resLE (C.U : S.X.Opens) (V : Y.Opens) hV) ≅
       Scheme.Modules.pullback (Spec.map (h.appLE (C.U : S.X.Opens) (V : Y.Opens) hV)) ⋙
-        Scheme.Modules.restrictFunctor V.2.isoSpec.hom :=
-  restrictIsoSpecPullbackIsoOfLE h C.U.2 V.2 hV
+        Scheme.Modules.restrictFunctor V.property.isoSpec.hom :=
+  restrictIsoSpecPullbackIsoOfLE h C.U.property V.property hV
 
 /-- **The affine dictionary on the two affine opens of a pulled-back chart.**  The functor
 carrying an `A`-module to the sheaf of `𝒪_U`-modules it gives rise to and then pulling back along
@@ -109,12 +109,12 @@ to.  This is Stacks tag 01I9 (`AlgebraicGeometry.pullbackTildeIso`) conjugated b
 isomorphisms `U ≅ Spec A` and `V ≅ Spec B`. -/
 def chartTildePullbackIso (C : AffineChart S) {Y : Scheme.{u}} (h : Y ⟶ S.X)
     (V : Y.affineOpens) (hV : (V : Y.Opens) ≤ h ⁻¹ᵁ (C.U : S.X.Opens)) :
-    (tilde.functor Γ(S.X, C.U) ⋙ Scheme.Modules.restrictFunctor C.U.2.isoSpec.hom) ⋙
+    (tilde.functor Γ(S.X, C.U) ⋙ Scheme.Modules.restrictFunctor C.U.property.isoSpec.hom) ⋙
         Scheme.Modules.pullback (h.resLE (C.U : S.X.Opens) (V : Y.Opens) hV) ≅
       ModuleCat.extendScalars (h.appLE (C.U : S.X.Opens) (V : Y.Opens) hV).hom ⋙
         (tilde.functor Γ(Y, (V : Y.Opens)) ⋙
-          Scheme.Modules.restrictFunctor V.2.isoSpec.hom) :=
-  restrictPullbackTildeIsoOfLE h C.U.2 V.2 hV
+          Scheme.Modules.restrictFunctor V.property.isoSpec.hom) :=
+  restrictPullbackTildeIsoOfLE h C.U.property V.property hV
 
 /-! ### Strict perfection of the complex of sheaves of a chart -/
 
@@ -156,19 +156,19 @@ complex `\widetilde{M^•}` on `Spec Γ(X, U)`, and termwise pullback preserves 
 theorem isStrictlyPerfect_chartComplex (C : AffineChart S) :
     IsStrictlyPerfect (X := (C.U : S.X.Opens).toScheme.toRingedSpace)
       (((tilde.functor Γ(S.X, C.U) ⋙
-        Scheme.Modules.restrictFunctor C.U.2.isoSpec.hom).mapHomologicalComplex
+        Scheme.Modules.restrictFunctor C.U.property.isoSpec.hom).mapHomologicalComplex
           (ComplexShape.up ℤ)).obj C.complex.toCochainComplex) := by
   refine isStrictlyPerfect_of_iso
     ((Functor.mapHomologicalComplexCompIso
       (Iso.refl (tilde.functor Γ(S.X, C.U) ⋙
-        Scheme.Modules.restrictFunctor C.U.2.isoSpec.hom))
+        Scheme.Modules.restrictFunctor C.U.property.isoSpec.hom))
       (ComplexShape.up ℤ)).app C.complex.toCochainComplex).symm ?_
   refine isStrictlyPerfect_of_iso
     ((NatIso.mapHomologicalComplex
-      (Scheme.Modules.restrictFunctorIsoPullback C.U.2.isoSpec.hom)
+      (Scheme.Modules.restrictFunctorIsoPullback C.U.property.isoSpec.hom)
       (ComplexShape.up ℤ)).app _) ?_
   exact Stacks.StrictlyPerfect.Pullback.isStrictlyPerfect_modulePullback
-    C.U.2.isoSpec.hom.toLRSHom.toShHom _
+    C.U.property.isoSpec.hom.toLRSHom.toShHom _
     (isStrictlyPerfect_tilde_toCochainComplex Γ(S.X, C.U) C.complex)
 
 /-! ### The square of degreewise pullbacks -/
@@ -226,16 +226,16 @@ def pullbackChartComplexIso (C : AffineChart S) {Y : Scheme.{u}} (h : Y ⟶ S.X)
           (h.resLE (C.U : S.X.Opens) (V : Y.Opens) hV)).mapHomologicalComplex
         (ComplexShape.up ℤ)).obj
       (((tilde.functor Γ(S.X, C.U) ⋙
-        Scheme.Modules.restrictFunctor C.U.2.isoSpec.hom).mapHomologicalComplex
+        Scheme.Modules.restrictFunctor C.U.property.isoSpec.hom).mapHomologicalComplex
           (ComplexShape.up ℤ)).obj C.complex.toCochainComplex) ≅
       ((tilde.functor Γ(Y, (V : Y.Opens)) ⋙
-        Scheme.Modules.restrictFunctor V.2.isoSpec.hom).mapHomologicalComplex
+        Scheme.Modules.restrictFunctor V.property.isoSpec.hom).mapHomologicalComplex
           (ComplexShape.up ℤ)).obj
         (C.complex.baseChange
           (h.appLE (C.U : S.X.Opens) (V : Y.Opens) hV).hom).toCochainComplex :=
   (Functor.mapHomologicalComplexCompIso
       (Iso.refl ((tilde.functor Γ(S.X, C.U) ⋙
-        Scheme.Modules.restrictFunctor C.U.2.isoSpec.hom) ⋙
+        Scheme.Modules.restrictFunctor C.U.property.isoSpec.hom) ⋙
         Scheme.Modules.pullback (h.resLE (C.U : S.X.Opens) (V : Y.Opens) hV)))
       (ComplexShape.up ℤ)).app C.complex.toCochainComplex ≪≫
     (NatIso.mapHomologicalComplex (C.chartTildePullbackIso h V hV)
@@ -244,10 +244,10 @@ def pullbackChartComplexIso (C : AffineChart S) {Y : Scheme.{u}} (h : Y ⟶ S.X)
       (Iso.refl (ModuleCat.extendScalars
           (h.appLE (C.U : S.X.Opens) (V : Y.Opens) hV).hom ⋙
         (tilde.functor Γ(Y, (V : Y.Opens)) ⋙
-          Scheme.Modules.restrictFunctor V.2.isoSpec.hom)))
+          Scheme.Modules.restrictFunctor V.property.isoSpec.hom)))
       (ComplexShape.up ℤ)).app C.complex.toCochainComplex).symm ≪≫
     ((tilde.functor Γ(Y, (V : Y.Opens)) ⋙
-      Scheme.Modules.restrictFunctor V.2.isoSpec.hom).mapHomologicalComplex
+      Scheme.Modules.restrictFunctor V.property.isoSpec.hom).mapHomologicalComplex
         (ComplexShape.up ℤ)).mapIso
       (Stacks.Eta.DeterminantalIdeal.baseChangeCochainIso
         (h.appLE (C.U : S.X.Opens) (V : Y.Opens) hV).hom C.complex)
@@ -301,7 +301,7 @@ def pullbackRepresentsIsoOfKFlat (C : AffineChart S) {Y : Scheme.{u}} (h : Y ⟶
           (ComplexShape.up ℤ)).obj P) ≅
       DerivedCategory.Q.obj
         (((tilde.functor Γ(S.X, C.U) ⋙
-          Scheme.Modules.restrictFunctor C.U.2.isoSpec.hom).mapHomologicalComplex
+          Scheme.Modules.restrictFunctor C.U.property.isoSpec.hom).mapHomologicalComplex
             (ComplexShape.up ℤ)).obj C.complex.toCochainComplex)) :
     DerivedCategory.Q.obj
         (((Scheme.Modules.restrictFunctor (V : Y.Opens).ι).mapHomologicalComplex
@@ -309,7 +309,7 @@ def pullbackRepresentsIsoOfKFlat (C : AffineChart S) {Y : Scheme.{u}} (h : Y ⟶
           (((Scheme.Modules.pullback h).mapHomologicalComplex (ComplexShape.up ℤ)).obj P)) ≅
       DerivedCategory.Q.obj
         (((tilde.functor Γ(Y, (V : Y.Opens)) ⋙
-          Scheme.Modules.restrictFunctor V.2.isoSpec.hom).mapHomologicalComplex
+          Scheme.Modules.restrictFunctor V.property.isoSpec.hom).mapHomologicalComplex
             (ComplexShape.up ℤ)).obj
           (C.complex.baseChange
             (h.appLE (C.U : S.X.Opens) (V : Y.Opens) hV).hom).toCochainComplex) :=

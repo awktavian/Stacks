@@ -225,8 +225,8 @@ variable {k : Type u} [Field k] {X Y : Scheme.{u}} (f : X ⟶ Spec (.of k))
 `⨁_{a + c = r} Γ(U, Ω^a_{X/k}) ⊗_k Γ(V, Ω^c_{Y/k}) ⟶ Γ(U × V, Ω^r_{X ×_k Y/k})`. -/
 def kunnethSectionsMap (r : ℕ) (U : X.Opens) (V : Y.Opens) :
     (DirectSum {ac : ℕ × ℕ // ac.1 + ac.2 = r} fun ac =>
-        (hodgeSectionsK f (hodgeScalarsOverField f) ac.1.1).obj (op U) ⊗[k]
-          (hodgeSectionsK g (hodgeScalarsOverField g) ac.1.2).obj (op V)) →ₗ[k]
+        (hodgeSectionsK f (hodgeScalarsOverField f) ac.val.1).obj (op U) ⊗[k]
+          (hodgeSectionsK g (hodgeScalarsOverField g) ac.val.2).obj (op V)) →ₗ[k]
       (hodgeSectionsK (pullback.fst f g ≫ f) (hodgeScalarsOverField (pullback.fst f g ≫ f)) r).obj
         (op (pullback.fst f g ⁻¹ᵁ U ⊓ pullback.snd f g ⁻¹ᵁ V)) :=
   (hodgeSectionsKEquiv (pullback.fst f g ≫ f) (specScalars k) r _).symm.toLinearMap ∘ₗ
@@ -236,10 +236,10 @@ def kunnethSectionsMap (r : ℕ) (U : X.Opens) (V : Y.Opens) :
       (baseRingHom (specScalars k) (pullback.fst f g ≫ f))
       (biproduct.ι (fun i => (deRhamBoxSummand f g r i).module) j) _) ∘ₗ
     DirectSum.lmap (fun j => ((boxMap (specScalars k) f g
-      (relativeDifferentialForms f (j.1.1 : ℤ))
-      (relativeDifferentialForms g (j.1.2 : ℤ))).app (op (U, V))).hom) ∘ₗ
-    DirectSum.lmap (fun j => (TensorProduct.congr (hodgeSectionsKEquiv f (specScalars k) j.1.1 U)
-      (hodgeSectionsKEquiv g (specScalars k) j.1.2 V)).toLinearMap)
+      (relativeDifferentialForms f (j.val.1 : ℤ))
+      (relativeDifferentialForms g (j.val.2 : ℤ))).app (op (U, V))).hom) ∘ₗ
+    DirectSum.lmap (fun j => (TensorProduct.congr (hodgeSectionsKEquiv f (specScalars k) j.val.1 U)
+      (hodgeSectionsKEquiv g (specScalars k) j.val.2 V)).toLinearMap)
 
 /-- The Künneth map on a pure tensor, before evaluating the degreewise Künneth isomorphism: the
 image of the section `ω ⊠ η` of `Ω^a_{X/k} ⊠ Ω^c_{Y/k}` under the inclusion of the summand of index
@@ -249,8 +249,8 @@ theorem kunnethSectionsMap_lof_tmul_eq_app (r a c : ℕ) (h : a + c = r) (U : X.
     (η : (hodgeSectionsK g (hodgeScalarsOverField g) c).obj (op V)) :
     kunnethSectionsMap f g r U V
         (DirectSum.lof k {ac : ℕ × ℕ // ac.1 + ac.2 = r} (fun ac =>
-          (hodgeSectionsK f (hodgeScalarsOverField f) ac.1.1).obj (op U) ⊗[k]
-            (hodgeSectionsK g (hodgeScalarsOverField g) ac.1.2).obj (op V)) ⟨(a, c), h⟩
+          (hodgeSectionsK f (hodgeScalarsOverField f) ac.val.1).obj (op U) ⊗[k]
+            (hodgeSectionsK g (hodgeScalarsOverField g) ac.val.2).obj (op V)) ⟨(a, c), h⟩
           (ω ⊗ₜ η)) =
       (hodgeSectionsKEquiv (pullback.fst f g ≫ f) (specScalars k) r
         (pullback.fst f g ⁻¹ᵁ U ⊓ pullback.snd f g ⁻¹ᵁ V)).symm
@@ -273,8 +273,8 @@ theorem kunnethSectionsMap_lof_tmul (r a c : ℕ) (h : a + c = r) (U : X.Opens) 
     (η : (hodgeSectionsK g (hodgeScalarsOverField g) c).obj (op V)) :
     kunnethSectionsMap f g r U V
         (DirectSum.lof k {ac : ℕ × ℕ // ac.1 + ac.2 = r} (fun ac =>
-          (hodgeSectionsK f (hodgeScalarsOverField f) ac.1.1).obj (op U) ⊗[k]
-            (hodgeSectionsK g (hodgeScalarsOverField g) ac.1.2).obj (op V)) ⟨(a, c), h⟩
+          (hodgeSectionsK f (hodgeScalarsOverField f) ac.val.1).obj (op U) ⊗[k]
+            (hodgeSectionsK g (hodgeScalarsOverField g) ac.val.2).obj (op V)) ⟨(a, c), h⟩
           (ω ⊗ₜ η)) =
       (eqToHom (congrArg (fun m : ℕ =>
           (Scheme.Hom.deRhamAlgebras (pullback.fst f g ≫ f)).exteriorPower m) h)).val.app
@@ -301,8 +301,8 @@ theorem kunnethSectionsMap_lof_tmul_add (a c : ℕ) (U : X.Opens) (V : Y.Opens)
     (η : (hodgeSectionsK g (hodgeScalarsOverField g) c).obj (op V)) :
     kunnethSectionsMap f g (a + c) U V
         (DirectSum.lof k {ac : ℕ × ℕ // ac.1 + ac.2 = a + c} (fun ac =>
-          (hodgeSectionsK f (hodgeScalarsOverField f) ac.1.1).obj (op U) ⊗[k]
-            (hodgeSectionsK g (hodgeScalarsOverField g) ac.1.2).obj (op V)) ⟨(a, c), rfl⟩
+          (hodgeSectionsK f (hodgeScalarsOverField f) ac.val.1).obj (op U) ⊗[k]
+            (hodgeSectionsK g (hodgeScalarsOverField g) ac.val.2).obj (op V)) ⟨(a, c), rfl⟩
           (ω ⊗ₜ η)) =
       AlgebraicGeometry.SheafOfModules.formProduct
         (Scheme.Hom.deRhamAlgebras (pullback.fst f g ≫ f)) a c
@@ -324,13 +324,13 @@ theorem kunnethSectionsMap_naturality (r : ℕ) {U U' : X.Opens} {V V' : Y.Opens
         kunnethSectionsMap f g r U V =
       kunnethSectionsMap f g r U' V' ∘ₗ
         DirectSum.lmap (fun j : {ac : ℕ × ℕ // ac.1 + ac.2 = r} => TensorProduct.map
-          ((hodgeSectionsK f (hodgeScalarsOverField f) j.1.1).map (homOfLE hU).op).hom
-          ((hodgeSectionsK g (hodgeScalarsOverField g) j.1.2).map (homOfLE hV).op).hom) := by
+          ((hodgeSectionsK f (hodgeScalarsOverField f) j.val.1).map (homOfLE hU).op).hom
+          ((hodgeSectionsK g (hodgeScalarsOverField g) j.val.2).map (homOfLE hV).op).hom) := by
   refine DirectSum.linearMap_ext k fun j => TensorProduct.ext' fun ω η => ?_
   obtain ⟨⟨a, c⟩, h⟩ := j
   have e₁ := DirectSum.lmap_lof (fun j : {ac : ℕ × ℕ // ac.1 + ac.2 = r} => TensorProduct.map
-      ((hodgeSectionsK f (hodgeScalarsOverField f) j.1.1).map (homOfLE hU).op).hom
-      ((hodgeSectionsK g (hodgeScalarsOverField g) j.1.2).map (homOfLE hV).op).hom)
+      ((hodgeSectionsK f (hodgeScalarsOverField f) j.val.1).map (homOfLE hU).op).hom
+      ((hodgeSectionsK g (hodgeScalarsOverField g) j.val.2).map (homOfLE hV).op).hom)
     ⟨(a, c), h⟩ (ω ⊗ₜ η)
   refine (congrArg ((hodgeSectionsK (pullback.fst f g ≫ f)
       (hodgeScalarsOverField (pullback.fst f g ≫ f)) r).map
@@ -368,14 +368,14 @@ theorem bijective_kunnethSectionsMap (r : ℕ) {U : X.Opens} {V : Y.Opens} (hU :
   have : Finite {ac : ℕ × ℕ // ac.1 + ac.2 = r} :=
     inferInstanceAs (Finite (Scheme.Hom.deRhamBoxIndex r))
   have h₁ := bijective_lmap (R := k) fun j : {ac : ℕ × ℕ // ac.1 + ac.2 = r} =>
-    (TensorProduct.congr (hodgeSectionsKEquiv f (specScalars k) j.1.1 U)
-      (hodgeSectionsKEquiv g (specScalars k) j.1.2 V)).bijective
+    (TensorProduct.congr (hodgeSectionsKEquiv f (specScalars k) j.val.1 U)
+      (hodgeSectionsKEquiv g (specScalars k) j.val.2 V)).bijective
   have h₂ : Function.Bijective (DirectSum.lmap (fun j : {ac : ℕ × ℕ // ac.1 + ac.2 = r} =>
-      ((boxMap (specScalars k) f g (relativeDifferentialForms f (j.1.1 : ℤ))
-        (relativeDifferentialForms g (j.1.2 : ℤ))).app (op (U, V))).hom)) :=
+      ((boxMap (specScalars k) f g (relativeDifferentialForms f (j.val.1 : ℤ))
+        (relativeDifferentialForms g (j.val.2 : ℤ))).app (op (U, V))).hom)) :=
     bijective_lmap fun j => by
-      have := Scheme.Hom.isQuasicoherent_relativeDifferentialForms f j.1.1
-      have := Scheme.Hom.isQuasicoherent_relativeDifferentialForms g j.1.2
+      have := Scheme.Hom.isQuasicoherent_relativeDifferentialForms f j.val.1
+      have := Scheme.Hom.isQuasicoherent_relativeDifferentialForms g j.val.2
       exact Stacks.CechKunneth.bijective_boxMap_app (specScalars k) f g _ _ (U, V) hψ hU hV
   have h₃ := bijective_toModule_sectionsKHom_biproduct_ι
     (baseRingHom (specScalars k) (pullback.fst f g ≫ f))

@@ -62,7 +62,7 @@ private theorem bijOn_closure_singleton_genericPoints (α : Type*) [TopologicalS
   refine ⟨fun _ hx ↦ hx, fun x hx y hy h ↦ ?_, fun C hC ↦ ?_⟩
   · exact congrArg Subtype.val (genericPoints.component_injective
       (Subtype.ext h : genericPoints.component ⟨x, hx⟩ = genericPoints.component ⟨y, hy⟩))
-  · exact ⟨_, (genericPoints.ofComponent ⟨C, hC⟩).2,
+  · exact ⟨_, (genericPoints.ofComponent ⟨C, hC⟩).property,
       genericPoints.isGenericPoint_ofComponent ⟨C, hC⟩⟩
 
 /-- Cancelling a bijection on the right: if `g` is a bijection from `s` onto `t` and `f ∘ g` is
@@ -125,7 +125,7 @@ theorem bijOn_irreducibleComponents_normalization
     (bijOn_closure_singleton_genericPoints (X.normalizationScheme hX))
     (((bijOn_closure_singleton_genericPoints X).comp
       (X.bijOn_genericPoints_normalization hX)).congr fun z _ ↦ ?_)
-  show closure {(X.normalization hX).base z} =
+  change closure {(X.normalization hX).base z} =
     closure ((X.normalization hX).base '' closure {z})
   rw [closure_image_closure (X.normalization hX).continuous, Set.image_singleton]
 

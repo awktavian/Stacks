@@ -126,9 +126,9 @@ variable {Bb X' Y : AlgebraicSpaces C S hS}
 
 namespace ChartLiftPresentation
 
-variable {C S hS} {p : X' ⟶ Bb} {q : Y ⟶ Bb} {Z : ClosedSubspaces C S hS X'.1}
-  {a : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS) ⟶ Y}
-  {U' : SmallEtale C S hS X'.1}
+variable {C S hS} {p : X' ⟶ Bb} {q : Y ⟶ Bb} {Z : ClosedSubspaces C S hS X'.obj}
+  {a : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS) ⟶ Y}
+  {U' : SmallEtale C S hS X'.obj}
 
 /-- **An acting derivation of a chart presentation is determined by the regular functions its
 values are.**  Two `Γ(V, ⊤)`-derivations of `Γ(W, ⊤)` with values in the conormal data of the
@@ -173,7 +173,7 @@ theorem coe_derivOfActionSection_apply (P : ChartLiftPresentation C S hS p q a.h
 
 namespace Restriction
 
-variable {P : ChartLiftPresentation C S hS p q a.hom U'} {V' : SmallEtale C S hS X'.1}
+variable {P : ChartLiftPresentation C S hS p q a.hom U'} {V' : SmallEtale C S hS X'.obj}
   (R : Restriction P V')
 
 /-- **The passage to derivations.**  Suppose given acting sections `θ` of a chart presentation

@@ -51,8 +51,8 @@ halves of the chart computation — whose inventory is the "What is not done her
 ## Implementation notes
 
 Nothing is rewritten: see the implementation notes of
-`StacksFrontier.AlgebraicGeometry.ProjectiveBundleConormal.ChartRatio` for why no `rw` occurs on this
-layer.
+`StacksFrontier.AlgebraicGeometry.ProjectiveBundleConormal.ChartRatio` for why no `rw` occurs on
+this layer.
 
 **The target generator formula is applied, never restated.** Supplying its first eleven arguments
 and leaving the remaining telescope as binders costs a fraction of a second; restating it at the
@@ -212,6 +212,7 @@ variable {W : X.Opens} (hW : IsAffineOpen W) (eL : Γ(Q.L, W) ≃ₗ[Γ(X, W)] �
   (t : Γ(E, W)) (ht : chartLinearForm Q W eL t = 1)
 
 include hσ e hqe in
+omit [IsImmersion σ] in
 /-- **The image in the structure sheaf of the transported section of the ideal sheaf that
 `Stacks.ProjectiveBundleConormal.chartIdealSection` is built from.** This is the hypothesis `hy'`
 of `Stacks.ProjectiveBundleConormal.restrictConormalIsoOfOpenFactor_trans_zeroSection_hom_unit_
@@ -308,7 +309,8 @@ The ratio `g` is a variable named by `hg`, so that a consumer instantiates it fr
 unfolding anything. -/
 theorem exists_conormalCanonicalMap_val_app_tensorSectionsAt_ratio
     (κ : Γ(kernel Q.q, W))
-    (w : Γ(Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2 Q.L (-1), W))
+    (w : Γ(Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property Q.L
+        (-1), W))
     (hpair : Stacks.SheafOfModules.tensorPairing
         (Stacks.ProjBundleInverseBaseChange.negOneMulPairingIso'
           (X := X.toRingedSpace) Q.L) W (Q.q.app W t) w =
@@ -317,14 +319,14 @@ theorem exists_conormalCanonicalMap_val_app_tensorSectionsAt_ratio
     (hg : (tautologicalTwist E (symPieces E)).presheaf.map
           (homOfLE (tautologicalChart_le E W t)).op
           (tautologicalSectionOver E W ((kernel.ι Q.q).val.app (op W) κ)) =
-        ((tautologicalTwist E (symPieces E)).smul g).hom
+        ((tautologicalTwist E (symPieces E)).smul g).asHom.hom
           ((tautologicalTwist E (symPieces E)).presheaf.map
             (homOfLE (tautologicalChart_le E W t)).op (tautologicalSectionOver E W t))) :
     ∃ y : Γ(kernel (structureSheafUnit σ), tautologicalChart E W t),
       (kernel.ι (structureSheafUnit σ)).val.app (op (tautologicalChart E W t)) y = g ∧
         (conormalCanonicalMap E Q hσ e hqe).val.app (op W)
-            (tensorSectionsAt X.presheaf X.ringCatSheaf.2 (op W) (kernel Q.q)
-              (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2
+            (tensorSectionsAt X.presheaf X.ringCatSheaf.property (op W) (kernel Q.q)
+              (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property
                 Q.L (-1)) κ w) =
           (Stacks.CartierConormal.conormalSheafIsoPullbackSelf σ).inv.val.app (op W)
             (Scheme.Modules.pullbackSection σ (kernel (structureSheafUnit σ))
@@ -341,7 +343,7 @@ theorem exists_conormalCanonicalMap_val_app_tensorSectionsAt_ratio
   refine Eq.trans (congrArg
     (fun a : Γ(tautologicalTwist E (symPieces E), tautologicalChart E W t) =>
       Stacks.SheafOfModules.Invertible.sectionMulNegOne (bundle E).scheme.presheaf
-        (bundle E).scheme.ringCatSheaf.2 (tautologicalTwist E (symPieces E))
+        (bundle E).scheme.ringCatSheaf.property (tautologicalTwist E (symPieces E))
         (op (tautologicalChart E W t)) a w₀)
     ((kernelTautologicalMap_res_unitSection E Q W (tautologicalChart E W t)
       (tautologicalChart_le E W t) κ).trans hg)) ?_
@@ -423,6 +425,7 @@ variable {W : X.Opens} (hW : IsAffineOpen W) (eL : Γ(Q.L, W) ≃ₗ[Γ(X, W)] �
   (t : Γ(E, W)) (ht : chartLinearForm Q W eL t = 1)
 
 include hσ e hqe in
+omit [IsImmersion σ] in
 /-- **The source side of `hxκ`: the image of
 `Stacks.ProjectiveBundleConormal.chartIdealSection` in `Sym_A(ker p)` is the image of `y`,
 pulled back along the two charts.** `Stacks.ProjectiveBundleConormal.chartIdealSection_app_ι`
@@ -531,6 +534,7 @@ theorem chartIdealSection_app_ι_appLE
   exact congrArg (fun φ => CommRingCat.Hom.hom φ g) hring
 
 include hσ e hqe in
+omit [IsImmersion σ] in
 /-- **The coordinate equation `hxκ` of the target generator formula, discharged on the tautological
 chart.** The element of the augmentation ideal of `Sym_A(ker p)` that the section `y` of `ℐ(σ)`
 cuts out on the chart is `ι k`, where `k` is the coordinate of the ratio.
@@ -665,6 +669,24 @@ theorem restrictConormalTargetIsoTildeTaut_inv_unit_toOpen
     (Stacks.SheafOfModules.inv_val_app_hom_val_app
       (restrictConormalTargetIsoTildeTaut E Q hσ e hqe hW eL t ht) (op ⊤) _)
 
+/-- `Stacks.AlgebraicGeometry.ModuleLimits.hom_ext_of_unit_toOpen` with the global sections taken
+over the top open of the site, the spelling in which the generator formulas of this file and of
+`Stacks.ProjectiveBundleConormal.restrictConormalSourceIsoTilde_inv_unit_toOpen` are stated (rather
+than over `⊤ : X.Opens`), so that the per-generator equation it asks for matches them on the
+nose. -/
+private theorem hom_ext_of_unit_toOpen_top {Y : Scheme.{u}} {R : CommRingCat.{u}} (f : Y ⟶ Spec R)
+    {A : ModuleCat.{u} R} {N : Y.Modules}
+    {φ ψ : (Scheme.Modules.pullback f).obj (tilde A) ⟶ N}
+    (h : ∀ a : A,
+      φ.val.app (op ⊤)
+          (((Scheme.Modules.pullbackPushforwardAdjunction f).unit.app (tilde A)).val.app (op ⊤)
+            (tilde.toOpen A ⊤ a)) =
+        ψ.val.app (op ⊤)
+          (((Scheme.Modules.pullbackPushforwardAdjunction f).unit.app (tilde A)).val.app (op ⊤)
+            (tilde.toOpen A ⊤ a))) :
+    φ = ψ :=
+  Stacks.AlgebraicGeometry.ModuleLimits.hom_ext_of_unit_toOpen f h
+
 include hσ e hqe in
 /-- **The chart equation of [Stacks, Tag 0B3V] clause 3.** On an affine open `W` carrying a frame
 `eL` for `𝓛` and a section `t` of `ℰ` at which the chart's linear form takes the value `1`, and for
@@ -705,12 +727,12 @@ theorem conormalCanonicalMap_restrict_eq_taut
       W.ι ⁻¹ᵁ (W.ι ''ᵁ (⊤ : (↑W : Scheme.{u}).Opens)) := by simp
   have hWV : W ≤ σ ⁻¹ᵁ tautologicalChart E W t :=
     le_preimage_tautologicalChart E Q hσ e hqe W t hW eL ht
-  refine Stacks.AlgebraicGeometry.ModuleLimits.hom_ext_of_unit_toOpen hW.isoSpec.hom ?_
+  refine hom_ext_of_unit_toOpen_top hW.isoSpec.hom ?_
   intro k
   obtain ⟨w, hwdef⟩ : ∃ w : Γ(Stacks.SheafOfModules.Invertible.tensorPower X.presheaf
-        X.ringCatSheaf.2 Q.L (-1), W),
+        X.ringCatSheaf.property Q.L (-1), W),
       w = (show X.Modules from Stacks.SheafOfModules.Invertible.tensorPower X.presheaf
-            X.ringCatSheaf.2 Q.L (-1)).presheaf.map (homOfLE hUW).op
+            X.ringCatSheaf.property Q.L (-1)).presheaf.map (homOfLE hUW).op
           ((restrictInverseTwistIso Q.L W (chartTrivialisation Q hW eL t ht)).inv.val.app
             (op (⊤ : (↑W : Scheme.{u}).Opens))
             (1 : Γ((↑W : Scheme.{u}), (⊤ : (↑W : Scheme.{u}).Opens)))) := ⟨_, rfl⟩
@@ -743,7 +765,7 @@ theorem conormalCanonicalMap_restrict_eq_taut
   refine Eq.trans (congrArg
     (fun z : ((Scheme.Modules.restrictFunctor W.ι).obj
         (kernel Q.q ⊗ Stacks.SheafOfModules.Invertible.tensorPower X.presheaf
-          X.ringCatSheaf.2 Q.L (-1))).val.obj (op ⊤) =>
+          X.ringCatSheaf.property Q.L (-1))).val.obj (op ⊤) =>
       ((Scheme.Modules.restrictFunctor W.ι).map
         (conormalCanonicalMap E Q hσ e hqe)).val.app (op ⊤) z)
     (restrictConormalSourceIsoTilde_inv_unit_toOpen Q W eL hW
@@ -756,17 +778,18 @@ theorem conormalCanonicalMap_restrict_eq_taut
         (tautologicalChart E W t) W hWV y)) ?_) ?_
   · refine Eq.trans (congrArg
       (fun z : Γ(kernel Q.q ⊗ Stacks.SheafOfModules.Invertible.tensorPower X.presheaf
-          X.ringCatSheaf.2 Q.L (-1), W) =>
+          X.ringCatSheaf.property Q.L (-1), W) =>
         (conormalCanonicalMap E Q hσ e hqe).val.app (op W) z) ?_) hmap
     refine Eq.trans (Stacks.AlgebraicGeometry.GradedAlgebraTwist.tensorSectionsAt_naturality
-      X.presheaf X.ringCatSheaf.2 (kernel Q.q)
-      (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2 Q.L (-1))
+      X.presheaf X.ringCatSheaf.property (kernel Q.q)
+      (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property Q.L (-1))
       (homOfLE hUW).op _ _) ?_
     exact congrArg₂
       (fun a (b : Γ(Stacks.SheafOfModules.Invertible.tensorPower X.presheaf
-          X.ringCatSheaf.2 Q.L (-1), W)) =>
-        tensorSectionsAt X.presheaf X.ringCatSheaf.2 (op W) (kernel Q.q)
-          (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2 Q.L (-1)) a b)
+          X.ringCatSheaf.property Q.L (-1), W)) =>
+        tensorSectionsAt X.presheaf X.ringCatSheaf.property (op W) (kernel Q.q)
+          (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property Q.L (-1))
+          a b)
       (map_ι_image_top_specModuleChartKerIso_inv Q hW eL hiso k) hwdef.symm
   · refine Eq.trans (congrArg
       (fun z : Γ(Stacks.Conormal.conormalSheaf σ, W) =>

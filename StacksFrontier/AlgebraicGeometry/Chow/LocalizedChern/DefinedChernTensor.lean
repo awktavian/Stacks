@@ -157,9 +157,10 @@ theorem res_ofLocallyConstant_comap (h : Y ⟶ X) [LocallyOfFiniteType h] (hs : 
     res h hs (ofLocallyConstant C sX n) = ofLocallyConstant C sY (n.comap h.base.hom) := by
   refine eq_of_res_eq (isClopenDecomposition_levelSets (n.comap h.base.hom)) fun j ↦ ?_
   have hk : ∀ y : (levelSets (n.comap h.base.hom) j : Scheme.{u}),
-      n (((levelSets (n.comap h.base.hom) j).ι ≫ h).base y) = j.down := fun y ↦ y.2
+      n (((levelSets (n.comap h.base.hom) j).ι ≫ h).base y) = j.down := fun y ↦ y.property
   have hk' : ∀ y : (levelSets (n.comap h.base.hom) j : Scheme.{u}),
-      (n.comap h.base.hom) ((levelSets (n.comap h.base.hom) j).ι.base y) = j.down := fun y ↦ y.2
+      (n.comap h.base.hom) ((levelSets (n.comap h.base.hom) j).ι.base
+          y) = j.down := fun y ↦ y.property
   rw [res_res, res_ofLocallyConstant _ _ _ j.down hk, res_ofLocallyConstant _ _ _ j.down hk']
 
 end TotalChowClass
@@ -210,7 +211,7 @@ def supportedOfLocallyConstant (n : LocallyConstant X ℤ) (hn : ∀ x, x ∉ Se
     (TotalChowClass.res i hi (TotalChowClass.ofLocallyConstant C sX n) 0)
     (range_levelSets_zero_union_eq_univ hn)
     (vanishesOver_res_ofLocallyConstant_of_eq C sX (TotalChowClass.levelSets n (ULift.up 0)).ι hi
-      fun y ↦ y.2)
+      fun y ↦ y.property)
 
 /-- `Stacks.Chow.supportedOfLocallyConstant` is the extension of the restriction of the class of
 `n` along every closed cover `X = X₁ ∪ Z` with `n` zero on `X₁` (Stacks 0FAH). -/
@@ -225,7 +226,7 @@ theorem supportedOfLocallyConstant_eq_closedCoverExtension (n : LocallyConstant 
   exact closedCoverExtension_eq_of_closedCover C sX _ i₁ i sZ hi
     (range_levelSets_zero_union_eq_univ hn) hcover
     (vanishesOver_res_ofLocallyConstant_of_eq C sX (TotalChowClass.levelSets n (ULift.up 0)).ι hi
-      fun y ↦ y.2) _
+      fun y ↦ y.property) _
 
 /-- `Stacks.Chow.supportedOfLocallyConstant` only depends on the function. -/
 theorem supportedOfLocallyConstant_congr {n n' : LocallyConstant X ℤ} (e : n = n')
@@ -260,14 +261,15 @@ theorem bivariantRestriction_supportedOfLocallyConstant {X' : Scheme.{u}} (h : X
           exact ⟨w, rfl⟩)) := by
   have := isClosedImmersion_levelSets_zero_ι n
   rw [supportedOfLocallyConstant_eq_closedCoverExtension C sX i sZ hi n hn _
-    (range_levelSets_zero_union_eq_univ hn) fun y ↦ y.2, bivariantRestriction_closedCoverExtension]
+    (range_levelSets_zero_union_eq_univ hn)
+        fun y ↦ y.property, bivariantRestriction_closedCoverExtension]
   refine Eq.trans ?_ (supportedOfLocallyConstant_eq_closedCoverExtension C (h ≫ sX)
     (pullback.snd i h) _ _ _ _ (pullback.snd (TotalChowClass.levelSets n (ULift.up 0)).ι h)
     (range_pullbackSnd_union_eq_univ _ _ (range_levelSets_zero_union_eq_univ hn) h)
     fun y ↦ by
       change n ((pullback.snd _ h ≫ h).base y) = 0
       rw [← pullback.condition]
-      exact ((pullback.fst _ h).base y).2).symm
+      exact ((pullback.fst _ h).base y).property).symm
   congr 1
   rw [← TotalChowClass.res_ofLocallyConstant_comap h rfl n, ← TotalChowClass.res_rfl_apply,
     TotalChowClass.res_res, TotalChowClass.res_res]
@@ -490,23 +492,25 @@ theorem localizedPowerSum_derivedTensor_of_isEnvelope
           g).toSituation hc).localizedPowerSum
           (LocalizedChernData.IsZeroOnComplement.pullback
             (isZero_derivedTensor_compl_pullback i₁ i₂ hF₁ hF₂ h₁ h₂)) p =
-      ∑ q ∈ (antidiagonal p).attach, (p.choose q.1.1 : ℤ) •
-        bivariantClassDegreeCongr C _ _ _ _ rfl (by have := mem_antidiagonal.1 q.2; omega)
+      ∑ q ∈ (antidiagonal p).attach, (p.choose q.val.1 : ℤ) •
+        bivariantClassDegreeCongr C _ _ _ _ rfl (by have := mem_antidiagonal.1 q.property; omega)
           (supportedIntersectionMul C (g ≫ a) (pullback.snd i₁ g) (pullback.snd i₂ g)
             (isPullback_pullbackMap_of_isPullback i₁ i₂ (IsPullback.of_hasPullback i₁ i₂)
               (pullback.snd i₁ i₂ ≫ i₂) rfl g)
             (pullback.snd (pullback.snd i₁ i₂ ≫ i₂) g) (by simp)
             ((((LocalizedChernData.ofIsZero C a i₁ F₁ hF₁ h₁ 0).pullback g).toSituation
-              hc₁).localizedPowerSum (LocalizedChernData.IsZeroOnComplement.pullback h₁) q.1.1)
+              hc₁).localizedPowerSum (LocalizedChernData.IsZeroOnComplement.pullback h₁) q.val.1)
             ((((LocalizedChernData.ofIsZero C a i₂ F₂ hF₂ h₂ 0).pullback g).toSituation
-              hc₂).localizedPowerSum (LocalizedChernData.IsZeroOnComplement.pullback h₂) q.1.2))) :
+              hc₂).localizedPowerSum (LocalizedChernData.IsZeroOnComplement.pullback h₂)
+                  q.val.2))) :
     (LocalizedChernData.derivedTensorOfIsZero C a i₁ i₂ hF₁ hF₂ h₁ h₂ 0).localizedPowerSum hE
         (isZero_derivedTensor_compl_pullback i₁ i₂ hF₁ hF₂ h₁ h₂) p =
-      ∑ q ∈ (antidiagonal p).attach, (p.choose q.1.1 : ℤ) •
-        bivariantClassDegreeCongr C _ _ _ _ rfl (by have := mem_antidiagonal.1 q.2; omega)
+      ∑ q ∈ (antidiagonal p).attach, (p.choose q.val.1 : ℤ) •
+        bivariantClassDegreeCongr C _ _ _ _ rfl (by have := mem_antidiagonal.1 q.property; omega)
           (supportedIntersectionMul C a i₁ i₂ (IsPullback.of_hasPullback i₁ i₂) _ rfl
-            ((LocalizedChernData.ofIsZero C a i₁ F₁ hF₁ h₁ 0).localizedPowerSum hE₁ h₁ q.1.1)
-            ((LocalizedChernData.ofIsZero C a i₂ F₂ hF₂ h₂ 0).localizedPowerSum hE₂ h₂ q.1.2)) := by
+            ((LocalizedChernData.ofIsZero C a i₁ F₁ hF₁ h₁ 0).localizedPowerSum hE₁ h₁ q.val.1)
+            ((LocalizedChernData.ofIsZero C a i₂ F₂ hF₂ h₂ 0).localizedPowerSum hE₂ h₂
+                q.val.2)) := by
   refine eq_of_congrBase_restrictionAddHom_eq C a g _ hg ?_
   rw [bivariantRestrictionAddHom_apply,
     LocalizedChernData.bivariantClassCongrBase_bivariantRestriction_localizedPowerSum
@@ -520,9 +524,9 @@ theorem localizedPowerSum_derivedTensor_of_isEnvelope
     congrBase_restriction_supportedIntersectionMul C a g i₁ i₂ (IsPullback.of_hasPullback i₁ i₂) _
       rfl,
     LocalizedChernData.bivariantClassCongrBase_bivariantRestriction_localizedPowerSum
-      (D := LocalizedChernData.ofIsZero C a i₁ F₁ hF₁ h₁ 0) hE₁ g hg hc₁ h₁ q.1.1,
+      (D := LocalizedChernData.ofIsZero C a i₁ F₁ hF₁ h₁ 0) hE₁ g hg hc₁ h₁ q.val.1,
     LocalizedChernData.bivariantClassCongrBase_bivariantRestriction_localizedPowerSum
-      (D := LocalizedChernData.ofIsZero C a i₂ F₂ hF₂ h₂ 0) hE₂ g hg hc₂ h₂ q.1.2]
+      (D := LocalizedChernData.ofIsZero C a i₂ F₂ hF₂ h₂ 0) hE₂ g hg hc₂ h₂ q.val.2]
 
 /-- For `F` zero away from `Z`, the data in degree `p ≥ 1` satisfy the second alternative of
 condition (2) of Situation 0GUJ: the zero module is finite locally free of rank `< p`. -/

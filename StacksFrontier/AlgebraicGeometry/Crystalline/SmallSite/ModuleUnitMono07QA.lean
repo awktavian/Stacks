@@ -33,6 +33,16 @@ the cone of the comparison map of [Stacks, Tag 07Q9], which the cokernel bound o
 * [Stacks Project, Lemma 60.26.3, Tag 07Q9](https://stacks.math.columbia.edu/tag/07Q9)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyBigAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyOpensAddCommGrpCat
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace Opposite Simplicial
@@ -62,16 +72,17 @@ theorem mono_of_injective_app_of_isBasis {M N : Sheaf (opensTopology S) AddCommG
     intro V
     rw [injective_iff_map_eq_zero]
     intro s hs
-    have hcover : V ≤ ⨆ W : {W : S.X.Opens // W ∈ ℬ ∧ W ≤ V}, W.1 := by
+    have hcover : V ≤ ⨆ W : {W : S.X.Opens // W ∈ ℬ ∧ W ≤ V}, W.val := by
       intro x hx
       obtain ⟨W, hWℬ, hxW, hWV⟩ := (Opens.isBasis_iff_nbhd.1 hℬ) hx
       exact Opens.mem_iSup.2 ⟨⟨W, hWℬ, hWV⟩, hxW⟩
     simpa using TopCat.Sheaf.eq_of_locally_eq' (F := M)
-      (fun W : {W : S.X.Opens // W ∈ ℬ ∧ W ≤ V} => W.1) V (fun W => homOfLE W.2.2) hcover s 0
+      (fun W : {W : S.X.Opens // W ∈ ℬ ∧ W ≤ V} => W.val) V (fun W =>
+          homOfLE W.property.2) hcover s 0
       (fun W => by
         rw [map_zero]
-        apply h W.1 W.2.1
-        rw [map_zero, apply_apply_eq_of_comp_eq (φ.hom.naturality (homOfLE W.2.2).op),
+        apply h W.val W.property.1
+        rw [map_zero, apply_apply_eq_of_comp_eq (φ.hom.naturality (homOfLE W.property.2).op),
           ConcreteCategory.comp_apply, hs, map_zero])
   have : ∀ V : (S.X.Opens)ᵒᵖ, Mono (φ.hom.app V) := fun V =>
     (AddCommGrpCat.mono_iff_injective _).2 (hinj V.unop)

@@ -161,7 +161,7 @@ structure ModulePushforwardCoherence (B : BigFppfSite.{u}) (S : Scheme.{u})
     (hS : B.Contains S) where
   /-- The direct image along an identity is the identity functor. -/
   idIso : ∀ X : AlgebraicSpaces B S hS,
-    modulePushforward B S hS (𝟙 X) ≅ 𝟭 (Modules.{u, u} B S hS X.1 X.2)
+    modulePushforward B S hS (𝟙 X) ≅ 𝟭 (Modules.{u, u} B S hS X.obj X.property)
   /-- The associativity coherence: for three composable morphisms the two ways of comparing
   `f_* ∘ g_* ∘ h_*` with `(f ≫ g ≫ h)_*` agree. -/
   assoc : ∀ {W X Y Z : AlgebraicSpaces B S hS} (f : W ⟶ X) (g : X ⟶ Y) (h : Y ⟶ Z),
@@ -225,7 +225,7 @@ inverse image along an identity is the identity functor.
 
 It is the identity law of the direct image read through uniqueness of a left adjoint. -/
 def modulePullbackIdIso (X : AlgebraicSpaces B S hS) :
-    modulePullback B S hS (𝟙 X) ≅ 𝟭 (Modules.{u, u} B S hS X.1 X.2) :=
+    modulePullback B S hS (𝟙 X) ≅ 𝟭 (Modules.{u, u} B S hS X.obj X.property) :=
   Adjunction.leftAdjointIdIso (modulePullbackAdjunction B S hS (𝟙 X)) (hc.idIso X)
 
 /-- The comparison of inverse images for `𝟙 X ≫ f` is the unit law `(𝟙 X)^* ≅ 𝟭`. -/
@@ -316,7 +316,7 @@ inverse.
 This is the unit law of Stacks 03LU together with the comparison for the two composites
 `e ≫ e⁻¹` and `e⁻¹ ≫ e`. -/
 def modulePullbackEquivalence (hc : ModulePushforwardCoherence B S hS) (e : X ≅ Y) :
-    Modules.{u, u} B S hS Y.1 Y.2 ≌ Modules.{u, u} B S hS X.1 X.2 :=
+    Modules.{u, u} B S hS Y.obj Y.property ≌ Modules.{u, u} B S hS X.obj X.property :=
   CategoryTheory.Equivalence.mk (modulePullback B S hS e.hom) (modulePullback B S hS e.inv)
     ((hc.modulePullbackIdIso Y).symm ≪≫ modulePullbackTriangle B S hS e.inv_hom_id)
     ((modulePullbackTriangle B S hS e.hom_inv_id).symm ≪≫ hc.modulePullbackIdIso X)
@@ -324,7 +324,7 @@ def modulePullbackEquivalence (hc : ModulePushforwardCoherence B S hS) (e : X �
 /-- The inverse image along an isomorphism of algebraic spaces is fully faithful, so it
 identifies the two Hom sets. -/
 def modulePullbackHomEquiv (hc : ModulePushforwardCoherence B S hS) (e : X ≅ Y)
-    (M N : Modules.{u, u} B S hS Y.1 Y.2) :
+    (M N : Modules.{u, u} B S hS Y.obj Y.property) :
     (M ⟶ N) ≃
       ((modulePullback B S hS e.hom).obj M ⟶ (modulePullback B S hS e.hom).obj N) :=
   (hc.modulePullbackEquivalence e).fullyFaithfulFunctor.homEquiv

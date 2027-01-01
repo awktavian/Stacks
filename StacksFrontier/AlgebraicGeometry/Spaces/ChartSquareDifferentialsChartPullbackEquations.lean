@@ -122,17 +122,17 @@ theorem chartDifferentialsAssociatedCotangentIso_eq (q : Y ⟶ Bb) (a : Z ⟶ Y)
     (w : schemeSpace W ⟶ Y) (v : schemeSpace V ⟶ Bb) (k : W ⟶ V)
     (hw : IsEtale B S hS w.hom) (hv : IsEtale B S hS v.hom)
     (hsq : w ≫ q = schemeSpaceMap k ≫ v)
-    (A : SmallEtale B S hS Z.1) (r : (SmallEtale.toOver B S hS Z.1).obj A ⟶ W)
+    (A : SmallEtale B S hS Z.obj) (r : (SmallEtale.toOver B S hS Z.obj).obj A ⟶ W)
     (hc : chartToSpace B S hS Z A ≫ a = schemeSpaceMap r ≫ w) :
     chartDifferentialsAssociatedCotangentIso B S hS q a w v k hw hv hsq A r hc =
       (modulePullbackCompIso B S hS
             (chartToSpace B S hS Z A :
-              schemeSpace ((SmallEtale.toOver B S hS Z.1).obj A) ⟶ Z) a).app
+              schemeSpace ((SmallEtale.toOver B S hS Z.obj).obj A) ⟶ Z) a).app
           (sheafOfDifferentials B S hS q) ≪≫
         chartCompositeDifferentialsAssociatedIso B S hS q w v k hw hv hsq r
           (chartToSpace B S hS Z A ≫ a) hc ≪≫
-        (representedAssociatedModule B S hS ((SmallEtale.toOver B S hS Z.1).obj A)
-          (schemeSpace ((SmallEtale.toOver B S hS Z.1).obj A)).property).mapIso
+        (representedAssociatedModule B S hS ((SmallEtale.toOver B S hS Z.obj).obj A)
+          (schemeSpace ((SmallEtale.toOver B S hS Z.obj).obj A)).property).mapIso
             ((Scheme.Modules.pullback ((BigFppfOver.toScheme B S hS).map r)).mapIso
               (Scheme.Hom.cotangentSheafIso ((BigFppfOver.toScheme B S hS).map k))) :=
   rfl
@@ -176,7 +176,9 @@ theorem chartPullbackDifferentialsAssociatedIso_hom (q : Y ⟶ Bb)
         (representedAssociatedModulePullbackIso B S hS r
           (relativelyRepresentable_yoneda_map B S hS r)
           (Scheme.Hom.relativeDifferentials ((BigFppfOver.toScheme B S hS).map k))).hom :=
-  congrArg Iso.hom (chartPullbackDifferentialsAssociatedIso_eq B S hS q w v k hw hv hsq r)
+  (congrArg Iso.hom
+    (chartPullbackDifferentialsAssociatedIso_eq B S hS q w v k hw hv hsq r)).trans
+      (Iso.trans_hom _ _)
 
 /-- The pulled-back chart-square comparison on `inv`. -/
 theorem chartPullbackDifferentialsAssociatedIso_inv (q : Y ⟶ Bb)
@@ -232,17 +234,17 @@ theorem chartDifferentialsAssociatedCotangentIso_hom (q : Y ⟶ Bb) (a : Z ⟶ Y
     (w : schemeSpace W ⟶ Y) (v : schemeSpace V ⟶ Bb) (k : W ⟶ V)
     (hw : IsEtale B S hS w.hom) (hv : IsEtale B S hS v.hom)
     (hsq : w ≫ q = schemeSpaceMap k ≫ v)
-    (A : SmallEtale B S hS Z.1) (r : (SmallEtale.toOver B S hS Z.1).obj A ⟶ W)
+    (A : SmallEtale B S hS Z.obj) (r : (SmallEtale.toOver B S hS Z.obj).obj A ⟶ W)
     (hc : chartToSpace B S hS Z A ≫ a = schemeSpaceMap r ≫ w) :
     (chartDifferentialsAssociatedCotangentIso B S hS q a w v k hw hv hsq A r hc).hom =
       ((modulePullbackCompIso B S hS
             (chartToSpace B S hS Z A :
-              schemeSpace ((SmallEtale.toOver B S hS Z.1).obj A) ⟶ Z) a).app
+              schemeSpace ((SmallEtale.toOver B S hS Z.obj).obj A) ⟶ Z) a).app
           (sheafOfDifferentials B S hS q)).hom ≫
         (chartCompositeDifferentialsAssociatedIso B S hS q w v k hw hv hsq r
             (chartToSpace B S hS Z A ≫ a) hc).hom ≫
-          (representedAssociatedModule B S hS ((SmallEtale.toOver B S hS Z.1).obj A)
-            (schemeSpace ((SmallEtale.toOver B S hS Z.1).obj A)).property).map
+          (representedAssociatedModule B S hS ((SmallEtale.toOver B S hS Z.obj).obj A)
+            (schemeSpace ((SmallEtale.toOver B S hS Z.obj).obj A)).property).map
               ((Scheme.Modules.pullback ((BigFppfOver.toScheme B S hS).map r)).map
                 (Scheme.Hom.cotangentSheafIso ((BigFppfOver.toScheme B S hS).map k)).hom) :=
   congrArg Iso.hom
@@ -253,18 +255,18 @@ theorem chartDifferentialsAssociatedCotangentIso_inv (q : Y ⟶ Bb) (a : Z ⟶ Y
     (w : schemeSpace W ⟶ Y) (v : schemeSpace V ⟶ Bb) (k : W ⟶ V)
     (hw : IsEtale B S hS w.hom) (hv : IsEtale B S hS v.hom)
     (hsq : w ≫ q = schemeSpaceMap k ≫ v)
-    (A : SmallEtale B S hS Z.1) (r : (SmallEtale.toOver B S hS Z.1).obj A ⟶ W)
+    (A : SmallEtale B S hS Z.obj) (r : (SmallEtale.toOver B S hS Z.obj).obj A ⟶ W)
     (hc : chartToSpace B S hS Z A ≫ a = schemeSpaceMap r ≫ w) :
     (chartDifferentialsAssociatedCotangentIso B S hS q a w v k hw hv hsq A r hc).inv =
-      ((representedAssociatedModule B S hS ((SmallEtale.toOver B S hS Z.1).obj A)
-            (schemeSpace ((SmallEtale.toOver B S hS Z.1).obj A)).property).map
+      ((representedAssociatedModule B S hS ((SmallEtale.toOver B S hS Z.obj).obj A)
+            (schemeSpace ((SmallEtale.toOver B S hS Z.obj).obj A)).property).map
             ((Scheme.Modules.pullback ((BigFppfOver.toScheme B S hS).map r)).map
               (Scheme.Hom.cotangentSheafIso ((BigFppfOver.toScheme B S hS).map k)).inv) ≫
           (chartCompositeDifferentialsAssociatedIso B S hS q w v k hw hv hsq r
             (chartToSpace B S hS Z A ≫ a) hc).inv) ≫
         ((modulePullbackCompIso B S hS
             (chartToSpace B S hS Z A :
-              schemeSpace ((SmallEtale.toOver B S hS Z.1).obj A) ⟶ Z) a).app
+              schemeSpace ((SmallEtale.toOver B S hS Z.obj).obj A) ⟶ Z) a).app
           (sheafOfDifferentials B S hS q)).inv :=
   congrArg Iso.inv
     (chartDifferentialsAssociatedCotangentIso_eq B S hS q a w v k hw hv hsq A r hc)

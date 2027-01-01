@@ -69,15 +69,15 @@ theorem exists_open_punctured_subset_of_specializes
   let c' : F := ⟨c, hcU⟩
   have : QuasiSober F := hU.isClosed_compl.isClosedEmbedding_subtypeVal.quasiSober
   have hc' : IsClosed ({c'} : Set F) := by
-    convert hc.preimage continuous_subtype_val using 1
+    convert hc.preimage continuous_subtypeVal using 1
     ext z
     simp [c', Subtype.ext_iff]
   have hcomp : ({c'} : Set F) ∈ irreducibleComponents F := by
     refine ⟨isIrreducible_singleton, ?_⟩
     intro Z hZ hcZ
-    have heq : hZ.genericPoint = c' := Subtype.ext <| hgen _ hZ.genericPoint.2 <|
+    have heq : hZ.genericPoint = c' := Subtype.ext <| hgen _ hZ.genericPoint.property <|
       (hZ.isGenericPoint_genericPoint_closure.specializes
-        (subset_closure (hcZ (Set.mem_singleton c')))).map continuous_subtype_val
+        (subset_closure (hcZ (Set.mem_singleton c')))).map continuous_subtypeVal
     have hcl : closure Z = {c'} := by
       rw [← hZ.genericPoint_closure_eq, heq, hc'.closure_eq]
     exact hcl ▸ subset_closure
@@ -115,15 +115,15 @@ constructible set. -/
 theorem exists_open_closedPoint_mem
     {T : Type*} [TopologicalSpace T] [T0Space T] [NoetherianSpace T]
     {E : Set T} (hE : Topology.IsConstructible E) (hne : E.Nonempty) :
-    ∃ (U : Opens T) (x : U), x.1 ∈ E ∧ IsClosed ({x} : Set U) := by
+    ∃ (U : Opens T) (x : U), x.val ∈ E ∧ IsClosed ({x} : Set U) := by
   obtain ⟨s, hs, rfl⟩ := Topology.isConstructible_iff_exists_finset_biUnion_inter_compl.mp hE
   obtain ⟨x, hx⟩ := hne
   obtain ⟨p, hp, hxp⟩ := Set.mem_iUnion₂.mp hx
   let U : Opens T := ⟨p.1, (hs p hp).1⟩
   have hcl : IsClosed (Subtype.val ⁻¹' p.2ᶜ : Set U) :=
-    (hs p hp).2.2.1.isClosed_compl.preimage continuous_subtype_val
+    (hs p hp).2.2.1.isClosed_compl.preimage continuous_subtypeVal
   have : NoetherianSpace U := NoetherianSpace.set _
   obtain ⟨y, hy, hycl⟩ := hcl.exists_closed_singleton ⟨⟨x, hxp.1⟩, hxp.2⟩
-  exact ⟨U, y, Set.mem_iUnion₂.mpr ⟨p, hp, y.2, hy⟩, hycl⟩
+  exact ⟨U, y, Set.mem_iUnion₂.mpr ⟨p, hp, y.property, hy⟩, hycl⟩
 
 end Stacks.AlgebraicGeometry.NagataExtensionClosed

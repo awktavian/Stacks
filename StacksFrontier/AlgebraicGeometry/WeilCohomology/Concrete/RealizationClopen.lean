@@ -219,7 +219,7 @@ private theorem eq_zero_of_pull_eq_zero_of_range (hA : W.PoincareDuality) (hB : 
     (h₁ _ ?_) (h₂ _ (Set.disjoint_left.2 ?_))
   · rintro _ ⟨p, rfl⟩
     rw [comp_hom_left_apply, clopenι_hom_left]
-    exact p.2
+    exact p.property
   · rintro _ ⟨p, rfl⟩ hp
     rw [comp_hom_left_apply] at hp
     exact complι_hom_left_apply_notMem_range _ p (mem_range_clopenι hO hp)
@@ -253,7 +253,7 @@ theorem extendByZero_mem {V X : (SmoothProjectiveScheme k).FullSubcategory} (j :
     · rw [map_sub, ← pull_decompose, (pull_extendByZero_and hA hB hC j x).2]
       simp
   rw [← hy]
-  exact (DirectSum.decompose (W.grade X) y n).2
+  exact (DirectSum.decompose (W.grade X) y n).property
 
 include hA hB hC in
 /-- A class is determined by its restrictions to a finite cover by open and closed subschemes. -/
@@ -274,7 +274,7 @@ theorem eq_zero_of_pull_eq_zero {X : (SmoothProjectiveScheme k).FullSubcategory}
     induction T using Finset.induction_on with
     | empty =>
       intro _
-      have : IsEmpty (clopenObj X (U ∅) (hU ∅)).obj.left := ⟨fun p ↦ by simpa [U] using p.2⟩
+      have : IsEmpty (clopenObj X (U ∅) (hU ∅)).obj.left := ⟨fun p ↦ by simpa [U] using p.property⟩
       have := subsingleton_of_isEmpty hB.kunnethIsomorphism hC.pullback hC.mul hC.point
         (clopenObj X (U ∅) (hU ∅))
       exact Subsingleton.elim _ _
@@ -305,7 +305,7 @@ theorem eq_zero_of_pull_eq_zero {X : (SmoothProjectiveScheme k).FullSubcategory}
             have hp : (clopenι X _ (hU (insert s T))).hom.left ((complι g).hom.left p) ∈
                 U (insert s T) := by
               rw [clopenι_hom_left]
-              exact ((complι g).hom.left p).2
+              exact ((complι g).hom.left p).property
             change _ ∈ ⋃ t ∈ insert s T, _ at hp
             rw [Finset.set_biUnion_insert] at hp
             rcases hp with ⟨v, hv⟩ | hp

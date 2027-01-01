@@ -101,9 +101,9 @@ is the projection `AlgebraicGeometry.Space.ranProj` of the right Kan extension a
 chart `X ×_Y V`, applied after the comparison
 `AlgebraicGeometry.Space.smallEtaleDirectImageRanIso` of the direct image with its
 Kan-extension form. -/
-theorem moduleChartProjection_app_ranProj (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
+theorem moduleChartProjection_app_ranProj (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op)
-    (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
+    (P : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
     (x : ((smallEtaleDirectImage B S hS f).obj P).obj.obj (op V)) :
     (moduleChartProjection B S hS f V j).app P x =
       (ranProj B S hS X (chartBaseChange B S hS f V) j).app P
@@ -112,8 +112,8 @@ theorem moduleChartProjection_app_ranProj (f : X ⟶ Y) (V : SmallEtale B S hS Y
 
 /-- Two equal indices give the same chart projection, up to `HEq` since the sections are taken
 over `j.right`. -/
-private theorem moduleChartProjection_app_congr (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
-    (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
+private theorem moduleChartProjection_app_congr (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj)
+    (P : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
     {j j' : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op}
     (h : j = j') (x : ((smallEtaleDirectImage B S hS f).obj P).obj.obj (op V)) :
     HEq ((moduleChartProjection B S hS f V j).app P x)
@@ -130,8 +130,8 @@ This is `AlgebraicGeometry.Space.ranSpacesHom_comp_formula` with the comparison
 `AlgebraicGeometry.Space.smallEtaleDirectImageRanIso` of the outer direct image transposed from
 the source to the target of the equation. -/
 theorem smallToposMorphismTypeU_comp_hom_comp_directImageRanIso (f : X ⟶ Y) (g : Y ⟶ Z)
-    (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
-    (Q : Sheaf (SmallEtale.topology B S hS Y.1) (Type u))
+    (P : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
+    (Q : Sheaf (SmallEtale.topology B S hS Y.obj) (Type u))
     (ψ : Q ⟶ (smallEtaleDirectImage B S hS f).obj P) :
     (smallEtaleDirectImage B S hS g).map ψ ≫
         (smallToposMorphismTypeU_comp B S hS f g).hom.app P ≫
@@ -154,9 +154,9 @@ projection along `f ≫ g` at the chart of `X` above `X ×_Z W` which `j` and `k
 section obtained by pushing `y` forward along `ψ` and applying the geometric comparison, is the
 iterated chart projection: project at `j`, apply `ψ`, project at `k`. -/
 theorem moduleChartProjection_comp_smallToposMorphismTypeU_comp_hom_app (f : X ⟶ Y) (g : Y ⟶ Z)
-    (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
-    (Q : Sheaf (SmallEtale.topology B S hS Y.1) (Type u))
-    (ψ : Q ⟶ (smallEtaleDirectImage B S hS f).obj P) (W : SmallEtale B S hS Z.1)
+    (P : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
+    (Q : Sheaf (SmallEtale.topology B S hS Y.obj) (Type u))
+    (ψ : Q ⟶ (smallEtaleDirectImage B S hS f).obj P) (W : SmallEtale B S hS Z.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS g W)) (comparisonFunctor B S hS Y).op)
     (k : StructuredArrow (op (chartBaseChange B S hS f j.right.unop))
       (comparisonFunctor B S hS X).op)
@@ -182,7 +182,7 @@ with the direct image `(f ≫ g)_*P` along the composite carries an iterated cha
 the chart projection along `f ≫ g`, at the étale scheme chart of `X` above `X ×_Z W` which a
 chart `j` of `Y` above `Y ×_Z W` and a chart `k` of `X` above `X ×_Y j` determine. -/
 theorem moduleChartProjection_smallToposMorphismTypeU_comp_hom_app (f : X ⟶ Y) (g : Y ⟶ Z)
-    (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u)) (W : SmallEtale B S hS Z.1)
+    (P : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) (W : SmallEtale B S hS Z.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS g W)) (comparisonFunctor B S hS Y).op)
     (k : StructuredArrow (op (chartBaseChange B S hS f j.right.unop))
       (comparisonFunctor B S hS X).op)
@@ -205,7 +205,7 @@ theorem moduleChartProjection_smallToposMorphismTypeU_comp_hom_app (f : X ⟶ Y)
 /-- The previous statement with the inner direct image spelled module-side, at the underlying
 sheaf of sets of `f_*N` rather than at the direct image of the underlying sheaf of sets of `N`. -/
 theorem moduleChartProjection_smallToposMorphismTypeU_comp_hom_app_module (f : X ⟶ Y)
-    (g : Y ⟶ Z) (N : Modules.{u, u} B S hS X.1 X.2) (W : SmallEtale B S hS Z.1)
+    (g : Y ⟶ Z) (N : Modules.{u, u} B S hS X.obj X.property) (W : SmallEtale B S hS Z.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS g W)) (comparisonFunctor B S hS Y).op)
     (k : StructuredArrow (op (chartBaseChange B S hS f j.right.unop))
       (comparisonFunctor B S hS X).op)
@@ -225,7 +225,8 @@ theorem moduleChartProjection_smallToposMorphismTypeU_comp_hom_app_module (f : X
 /-- The previous statement with the section typed as a section of the iterated direct image of
 modules. -/
 theorem moduleChartProjection_smallToposMorphismTypeU_comp_hom_app_module_val
-    (f : X ⟶ Y) (g : Y ⟶ Z) (N : Modules.{u, u} B S hS X.1 X.2) (W : SmallEtale B S hS Z.1)
+    (f : X ⟶ Y) (g : Y ⟶
+        Z) (N : Modules.{u, u} B S hS X.obj X.property) (W : SmallEtale B S hS Z.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS g W)) (comparisonFunctor B S hS Y).op)
     (k : StructuredArrow (op (chartBaseChange B S hS f j.right.unop))
       (comparisonFunctor B S hS X).op)
@@ -248,13 +249,13 @@ section whose chart section over the chart diagram
 `AlgebraicGeometry.Space.ChartDiagram.comp` — a chart `U` of `X` over a chart `V` of `Y` over
 `W` — is the iterated chart section over the two diagrams it is composed from. -/
 theorem moduleChartProjection_smallToposMorphismTypeU_comp_hom_app_chartDiagram
-    (f : X ⟶ Y) (g : Y ⟶ Z) {U : SmallEtale B S hS X.1} {V : SmallEtale B S hS Y.1}
-    {W : SmallEtale B S hS Z.1}
-    (a : (SmallEtale.toOver B S hS X.1).obj U ⟶ (SmallEtale.toOver B S hS Y.1).obj V)
-    (b : (SmallEtale.toOver B S hS Y.1).obj V ⟶ (SmallEtale.toOver B S hS Z.1).obj W)
-    (ha : U.1.hom ≫ f.hom = yoneda.map a ≫ V.1.hom)
-    (hb : V.1.hom ≫ g.hom = yoneda.map b ≫ W.1.hom)
-    (N : Modules.{u, u} B S hS X.1 X.2)
+    (f : X ⟶ Y) (g : Y ⟶ Z) {U : SmallEtale B S hS X.obj} {V : SmallEtale B S hS Y.obj}
+    {W : SmallEtale B S hS Z.obj}
+    (a : (SmallEtale.toOver B S hS X.obj).obj U ⟶ (SmallEtale.toOver B S hS Y.obj).obj V)
+    (b : (SmallEtale.toOver B S hS Y.obj).obj V ⟶ (SmallEtale.toOver B S hS Z.obj).obj W)
+    (ha : U.obj.hom ≫ f.hom = yoneda.map a ≫ V.obj.hom)
+    (hb : V.obj.hom ≫ g.hom = yoneda.map b ≫ W.obj.hom)
+    (N : Modules.{u, u} B S hS X.obj X.property)
     (y : ((modulePushforward B S hS f ⋙ modulePushforward B S hS g).obj N).val.obj (op W)) :
     (moduleChartProjection B S hS (f ≫ g) W
           (indexOfChartDiagram B S hS (f ≫ g)
@@ -280,7 +281,7 @@ sides.**  The comparison of Stacks 03LU acts on a section of `g_*(f_*N)` as the 
 comparison of Stacks 03G2, part (3) does, after applying any function `Φ` out of the sections of
 `(f ≫ g)_*N` in the geometric spelling. -/
 theorem modulePushforwardCompIso_hom_app_val_app_apply (f : X ⟶ Y) (g : Y ⟶ Z)
-    (N : Modules.{u, u} B S hS X.1 X.2) (V : (SmallEtale B S hS Z.1)ᵒᵖ) {T : Type u}
+    (N : Modules.{u, u} B S hS X.obj X.property) (V : (SmallEtale B S hS Z.obj)ᵒᵖ) {T : Type u}
     (Φ : ((smallEtaleDirectImage B S hS (f ≫ g)).obj
       (moduleSetSheaf B S hS X N)).obj.obj V → T)
     (t : ((modulePushforward B S hS f ⋙ modulePushforward B S hS g).obj N).val.obj V) :
@@ -296,7 +297,7 @@ domain at the *module-side* spelling of the sections of `(f ≫ g)_*N` instead o
 one, and with the comparison's action on the section named by
 `AlgebraicGeometry.Space.modulePushforwardCompIsoSection`. -/
 theorem modulePushforwardCompIsoSection_apply (f : X ⟶ Y) (g : Y ⟶ Z)
-    (N : Modules.{u, u} B S hS X.1 X.2) (V : (SmallEtale B S hS Z.1)ᵒᵖ) {T : Type u}
+    (N : Modules.{u, u} B S hS X.obj X.property) (V : (SmallEtale B S hS Z.obj)ᵒᵖ) {T : Type u}
     (Φ : ((modulePushforward B S hS (f ≫ g)).obj N).val.obj V → T)
     (t : ((modulePushforward B S hS f ⋙ modulePushforward B S hS g).obj N).val.obj V) :
     Φ (modulePushforwardCompIsoSection B S hS f g N V t) =
@@ -313,13 +314,13 @@ with the projection on the left written as
 `AlgebraicGeometry.Space.moduleChartProjectionFun`, whose domain is the sections of the direct
 image in the geometric spelling. -/
 theorem moduleChartProjectionFun_smallToposMorphismTypeU_comp_hom_app_chartDiagram
-    (f : X ⟶ Y) (g : Y ⟶ Z) {U : SmallEtale B S hS X.1} {V : SmallEtale B S hS Y.1}
-    {W : SmallEtale B S hS Z.1}
-    (a : (SmallEtale.toOver B S hS X.1).obj U ⟶ (SmallEtale.toOver B S hS Y.1).obj V)
-    (b : (SmallEtale.toOver B S hS Y.1).obj V ⟶ (SmallEtale.toOver B S hS Z.1).obj W)
-    (ha : U.1.hom ≫ f.hom = yoneda.map a ≫ V.1.hom)
-    (hb : V.1.hom ≫ g.hom = yoneda.map b ≫ W.1.hom)
-    (N : Modules.{u, u} B S hS X.1 X.2)
+    (f : X ⟶ Y) (g : Y ⟶ Z) {U : SmallEtale B S hS X.obj} {V : SmallEtale B S hS Y.obj}
+    {W : SmallEtale B S hS Z.obj}
+    (a : (SmallEtale.toOver B S hS X.obj).obj U ⟶ (SmallEtale.toOver B S hS Y.obj).obj V)
+    (b : (SmallEtale.toOver B S hS Y.obj).obj V ⟶ (SmallEtale.toOver B S hS Z.obj).obj W)
+    (ha : U.obj.hom ≫ f.hom = yoneda.map a ≫ V.obj.hom)
+    (hb : V.obj.hom ≫ g.hom = yoneda.map b ≫ W.obj.hom)
+    (N : Modules.{u, u} B S hS X.obj X.property)
     (y : ((modulePushforward B S hS f ⋙ modulePushforward B S hS g).obj N).val.obj (op W)) :
     moduleChartProjectionFun B S hS (f ≫ g) W
           (indexOfChartDiagram B S hS (f ≫ g) (ChartDiagram.comp B S hS f g a b ha hb))
@@ -345,13 +346,13 @@ section whose chart section over the composed chart diagram
 `AlgebraicGeometry.Space.ChartDiagram.comp` is the iterated chart section over the two diagrams
 it is composed from. -/
 theorem modulePushforwardCounitApp_smallToposMorphismTypeU_comp_hom_app_chartDiagram
-    (f : X ⟶ Y) (g : Y ⟶ Z) {U : SmallEtale B S hS X.1} {V : SmallEtale B S hS Y.1}
-    {W : SmallEtale B S hS Z.1}
-    (a : (SmallEtale.toOver B S hS X.1).obj U ⟶ (SmallEtale.toOver B S hS Y.1).obj V)
-    (b : (SmallEtale.toOver B S hS Y.1).obj V ⟶ (SmallEtale.toOver B S hS Z.1).obj W)
-    (ha : U.1.hom ≫ f.hom = yoneda.map a ≫ V.1.hom)
-    (hb : V.1.hom ≫ g.hom = yoneda.map b ≫ W.1.hom)
-    (N : Modules.{u, u} B S hS X.1 X.2)
+    (f : X ⟶ Y) (g : Y ⟶ Z) {U : SmallEtale B S hS X.obj} {V : SmallEtale B S hS Y.obj}
+    {W : SmallEtale B S hS Z.obj}
+    (a : (SmallEtale.toOver B S hS X.obj).obj U ⟶ (SmallEtale.toOver B S hS Y.obj).obj V)
+    (b : (SmallEtale.toOver B S hS Y.obj).obj V ⟶ (SmallEtale.toOver B S hS Z.obj).obj W)
+    (ha : U.obj.hom ≫ f.hom = yoneda.map a ≫ V.obj.hom)
+    (hb : V.obj.hom ≫ g.hom = yoneda.map b ≫ W.obj.hom)
+    (N : Modules.{u, u} B S hS X.obj X.property)
     (y : ((modulePushforward B S hS f ⋙ modulePushforward B S hS g).obj N).val.obj (op W)) :
     modulePushforwardCounitApp B S hS (f ≫ g) N (ChartDiagram.comp B S hS f g a b ha hb)
         (((smallToposMorphismTypeU_comp B S hS f g).hom.app
@@ -374,13 +375,13 @@ chart `W` of `Z` to a section whose chart section over the composed chart diagra
 `W` — is the iterated chart section over the two diagrams it is composed from. The action of
 the comparison on the section is `AlgebraicGeometry.Space.modulePushforwardCompIsoSection`. -/
 theorem modulePushforwardCounitApp_modulePushforwardCompIsoSection_chartDiagram
-    (f : X ⟶ Y) (g : Y ⟶ Z) {U : SmallEtale B S hS X.1} {V : SmallEtale B S hS Y.1}
-    {W : SmallEtale B S hS Z.1}
-    (a : (SmallEtale.toOver B S hS X.1).obj U ⟶ (SmallEtale.toOver B S hS Y.1).obj V)
-    (b : (SmallEtale.toOver B S hS Y.1).obj V ⟶ (SmallEtale.toOver B S hS Z.1).obj W)
-    (ha : U.1.hom ≫ f.hom = yoneda.map a ≫ V.1.hom)
-    (hb : V.1.hom ≫ g.hom = yoneda.map b ≫ W.1.hom)
-    (N : Modules.{u, u} B S hS X.1 X.2)
+    (f : X ⟶ Y) (g : Y ⟶ Z) {U : SmallEtale B S hS X.obj} {V : SmallEtale B S hS Y.obj}
+    {W : SmallEtale B S hS Z.obj}
+    (a : (SmallEtale.toOver B S hS X.obj).obj U ⟶ (SmallEtale.toOver B S hS Y.obj).obj V)
+    (b : (SmallEtale.toOver B S hS Y.obj).obj V ⟶ (SmallEtale.toOver B S hS Z.obj).obj W)
+    (ha : U.obj.hom ≫ f.hom = yoneda.map a ≫ V.obj.hom)
+    (hb : V.obj.hom ≫ g.hom = yoneda.map b ≫ W.obj.hom)
+    (N : Modules.{u, u} B S hS X.obj X.property)
     (y : ((modulePushforward B S hS f ⋙ modulePushforward B S hS g).obj N).val.obj (op W)) :
     modulePushforwardCounitApp B S hS (f ≫ g) N (ChartDiagram.comp B S hS f g a b ha hb)
         (modulePushforwardCompIsoSection B S hS f g N (op W) y) =

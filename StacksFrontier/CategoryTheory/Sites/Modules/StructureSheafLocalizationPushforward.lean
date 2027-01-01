@@ -85,7 +85,7 @@ theorem localizationMapApp_mk' (V : A.Cᵒᵖ) (a : A.O.obj.obj V) (t : T.obj V)
     T.localizationMapApp F U φ hφ V
         (IsLocalization.mk' (Localization (T.obj V)) a t) =
       IsLocalization.mk' (Localization (U.obj (F.op.obj V))) (sectionMap F φ V a)
-        (⟨sectionMap F φ V t, hφ V t.2⟩ : U.obj (F.op.obj V)) :=
+        (⟨sectionMap F φ V t, hφ V t.property⟩ : U.obj (F.op.obj V)) :=
   IsLocalization.map_mk' (M := T.obj V) (g := sectionMap F φ V) (hφ V) a t
 
 /-- The fraction rules over the objects of `A.C`, as a morphism of presheaves of rings. -/
@@ -204,7 +204,7 @@ theorem localizationSheafMap_unique
   have hψ (V : A.Cᵒᵖ) (r : T.obj V) :
       IsUnit (((φ ≫ (F.sheafPushforwardContinuous CommRingCat.{w} A.J C.J).map
         U.toLocalizationSheaf).hom.app V).hom (r : A.O.obj.obj V)) :=
-    U.isUnit_toLocalizationSheaf (F.op.obj V) ⟨sectionMap F φ V r, hφ V r.2⟩
+    U.isUnit_toLocalizationSheaf (F.op.obj V) ⟨sectionMap F φ V r, hφ V r.property⟩
   obtain ⟨g₀, _, huniq⟩ := T.existsUnique_lift_toLocalizationSheaf _ _ hψ
   exact (huniq g hg).trans (huniq _ (T.localizationSheafMap_comp F U φ hφ)).symm
 

@@ -70,7 +70,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : Algebra
 /-- The slice of the small étale site at a chart has finite limits; local, as in
 `StacksFrontier.AlgebraicGeometry.Spaces.SpacesEtaleAffineCechCriterion`, whose Čech hypothesis is
 stated with this instance. -/
-local instance hasFiniteLimits_overSmallEtaleChart' (W : SmallEtale B S hS X.1) :
+local instance hasFiniteLimits_overSmallEtaleChart' (W : SmallEtale B S hS X.obj) :
     HasFiniteLimits (Over W) :=
   hasFiniteLimits_of_hasTerminal_and_pullbacks
 
@@ -119,10 +119,10 @@ theorem isAffineSpace_pullback {A A' C : SpacesEtale B S hS X} (f : A ⟶ C) (g 
 cohomology of the restriction of `F` along the comparison functor of Stacks 03G1 vanishes on
 every finite covering family of an affine étale chart by affine étale charts. -/
 def CechVanishing (F : Sheaf (topology B S hS X) AddCommGrpCat.{u + 1}) : Prop :=
-  ∀ {W : SmallEtale B S hS X.1}, IsAffine (chartScheme W) →
+  ∀ {W : SmallEtale B S hS X.obj}, IsAffine (chartScheme W) →
     ∀ E : PreZeroHypercover.{u + 1} W, Finite E.I₀ →
       (∀ i, IsAffine (chartScheme (E.X i))) →
-      E.sieve₀ ∈ SmallEtale.topology B S hS X.1 W →
+      E.sieve₀ ∈ SmallEtale.topology B S hS X.obj W →
       ∀ p : ℕ, 0 < p →
         IsZero (Stacks.CechSite.cechCohomology E ((comparisonFunctor B S hS X).op ⋙ F.obj) p)
 
@@ -143,8 +143,8 @@ theorem subsingleton_sheafH_over_of_isAffineSpace
       ((mem_affineChartImages_iff U).2 hU) q hq)
 
 /-- Positive-degree Čech cohomology vanishing transfers along an isomorphism of presheaves. -/
-private theorem isZero_cechCohomology_of_iso {W : SmallEtale B S hS X.1}
-    {E : PreZeroHypercover.{u + 1} W} {P Q : (SmallEtale B S hS X.1)ᵒᵖ ⥤ AddCommGrpCat.{u + 1}}
+private theorem isZero_cechCohomology_of_iso {W : SmallEtale B S hS X.obj}
+    {E : PreZeroHypercover.{u + 1} W} {P Q : (SmallEtale B S hS X.obj)ᵒᵖ ⥤ AddCommGrpCat.{u + 1}}
     (e : P ≅ Q) {p : ℕ} (h : IsZero (Stacks.CechSite.cechCohomology E P p)) :
     IsZero (Stacks.CechSite.cechCohomology E Q p) :=
   h.of_iso ((HomologicalComplex.homologyFunctor AddCommGrpCat.{u + 1} _ p).mapIso
@@ -250,7 +250,7 @@ theorem nonempty_fiber_final_of_cechVanishing {𝒟 : Type u₂} [Category.{u + 
   intro R hR
   obtain ⟨E, hE, hle⟩ := imageAffineCov_cofinal B S hS X G hCech (final B S hS X)
     ((mem_affineChartImages_iff _).2 hfin) R hR
-  exact ⟨E.1, ⟨E.2, fun i => (mem_affineChartImages_iff _).1 (hE.2.1 i)⟩, hle⟩
+  exact ⟨E.val, ⟨E.property, fun i => (mem_affineChartImages_iff _).1 (hE.2.1 i)⟩, hle⟩
 
 end AlgebraicGeometry.Space.SpacesEtale
 

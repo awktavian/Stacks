@@ -92,7 +92,7 @@ theorem isZero_firstDirectImageStructureSheaf_of_isPullback {X Y X' Y' : Scheme.
     (isPullback_morphismRestrict f' V').flip.paste_horiz sq
   have hz : IsZero (firstDirectImageStructureSheaf (f' ∣_ V')) := huniv sq' (by
     rintro _ ⟨v, rfl⟩
-    exact v.2)
+    exact v.property)
   have hres : IsZero ((Scheme.Modules.restrictFunctor V'.ι).obj
       (firstDirectImageStructureSheaf f')) := by
     refine IsZero.of_iso ?_

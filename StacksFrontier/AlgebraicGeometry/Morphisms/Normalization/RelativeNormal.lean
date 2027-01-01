@@ -93,13 +93,13 @@ private def integralClosurePiAlgEquiv [Finite ι] :
     (AlgHom.pi fun i ↦ ((Pi.evalAlgHom A B i).comp
       (integralClosure A (∀ i, B i)).val).codRestrict _ fun x ↦ ?_) ⟨?_, ?_⟩
   · exact (mem_integralClosure_iff _ _).2
-      (((mem_integralClosure_iff _ _).1 x.2).map (Pi.evalAlgHom A B i))
+      (((mem_integralClosure_iff _ _).1 x.property).map (Pi.evalAlgHom A B i))
   · intro x y h
     exact Subtype.ext (funext fun i ↦
       congrArg (fun z : ∀ i, integralClosure A (B i) ↦ (z i : B i)) h)
   · intro y
     refine ⟨⟨fun i ↦ (y i : B i),
-      isIntegral_pi fun i ↦ (mem_integralClosure_iff _ _).1 (y i).2⟩, ?_⟩
+      isIntegral_pi fun i ↦ (mem_integralClosure_iff _ _).1 (y i).property⟩, ?_⟩
     exact funext fun i ↦ Subtype.ext rfl
 
 end IntegralClosurePi
@@ -244,7 +244,7 @@ private theorem isPreirreducible_preimage_val {W A : Set T} (hWo : IsOpen W)
   obtain ⟨u', hu', rfl⟩ := isOpen_induced_iff.1 hu
   obtain ⟨v', hv', rfl⟩ := isOpen_induced_iff.1 hv
   obtain ⟨c, hc⟩ := hA (u' ∩ W) (v' ∩ W) (hu'.inter hWo) (hv'.inter hWo)
-    ⟨a.1, ha.1, ha.2, a.2⟩ ⟨b.1, hb.1, hb.2, b.2⟩
+    ⟨a.val, ha.1, ha.2, a.property⟩ ⟨b.val, hb.1, hb.2, b.property⟩
   exact ⟨⟨c, hc.2.1.2⟩, hc.1, hc.2.1.1, hc.2.2.1⟩
 
 /-- A space in which every point has an irreducible open neighbourhood has finitely many
@@ -256,12 +256,12 @@ private theorem finite_irreducibleComponents_of_locally_irreducible
   choose N hNo hzN hNi using hloc
   have : CompactSpace W := isCompact_iff_compactSpace.1 hW
   obtain ⟨s, hs⟩ := (isCompact_univ (X := W)).elim_finite_subcover
-    (fun x : W ↦ (Subtype.val : W → T) ⁻¹' N x.1)
-    (fun x ↦ (hNo x.1).preimage continuous_subtype_val)
-    (fun x _ ↦ Set.mem_iUnion.2 ⟨x, hzN x.1⟩)
+    (fun x : W ↦ (Subtype.val : W → T) ⁻¹' N x.val)
+    (fun x ↦ (hNo x.val).preimage continuous_subtypeVal)
+    (fun x _ ↦ Set.mem_iUnion.2 ⟨x, hzN x.val⟩)
   refine finite_irreducibleComponents_of_isPreirreducible_cover (s := (s : Set W))
-    s.finite_toSet (fun x ↦ (hNo x.1).preimage continuous_subtype_val)
-    (fun x ↦ isPreirreducible_preimage_val hWo (hNi x.1).2) fun x ↦ ?_
+    s.finite_toSet (fun x ↦ (hNo x.val).preimage continuous_subtypeVal)
+    (fun x ↦ isPreirreducible_preimage_val hWo (hNi x.val).2) fun x ↦ ?_
   obtain ⟨y, hy, hxy⟩ := Set.mem_iUnion₂.1 (hs (Set.mem_univ x))
   exact ⟨y, hy, hxy⟩
 
@@ -374,25 +374,26 @@ private theorem exists_irredCover_pair [IsNormal X]
     (hX : ∀ V : X.Opens, IsCompact (V : Set X) → (irreducibleComponents V).Finite)
     (U : Y.affineOpens) :
     ∃ (ι : Type u) (_ : Finite ι) (R : ι → Set X) (S : ι → Set f.normalization),
-      IrredCover R ((f ⁻¹ᵁ U.1 : X.Opens) : Set X) ∧
-        IrredCover S ((f.fromNormalization ⁻¹ᵁ U.1 : f.normalization.Opens) :
+      IrredCover R ((f ⁻¹ᵁ U.val : X.Opens) : Set X) ∧
+        IrredCover S ((f.fromNormalization ⁻¹ᵁ U.val : f.normalization.Opens) :
           Set f.normalization) ∧
-        IsNormal (f.fromNormalization ⁻¹ᵁ U.1).toScheme := by
+        IsNormal (f.fromNormalization ⁻¹ᵁ U.val).toScheme := by
   classical
-  let : Algebra Γ(Y, U.1) Γ(X, f ⁻¹ᵁ U.1) := (f.app U.1).hom.toAlgebra
-  have hVc : IsCompact ((f ⁻¹ᵁ U.1 : X.Opens) : Set X) := f.isCompact_preimage U.2.isCompact
-  have : Finite (irreducibleComponents (f ⁻¹ᵁ U.1).toScheme) := (hX _ hVc).to_subtype
-  have hVfin : ∀ O : (f ⁻¹ᵁ U.1).toScheme.Opens,
-      IsCompact ((O : (f ⁻¹ᵁ U.1).toScheme.Opens) : Set (f ⁻¹ᵁ U.1).toScheme) →
-      (irreducibleComponents ((O : (f ⁻¹ᵁ U.1).toScheme.Opens) :
-        Set (f ⁻¹ᵁ U.1).toScheme)).Finite := fun O _ ↦
-    @Set.toFinite _ _ (finite_irreducibleComponents_opens (X := (f ⁻¹ᵁ U.1).toScheme) O)
+  let : Algebra Γ(Y, U.val) Γ(X, f ⁻¹ᵁ U.val) := (f.app U.val).hom.toAlgebra
+  have hVc : IsCompact ((f ⁻¹ᵁ U.val : X.Opens) : Set
+      X) := f.isCompact_preimage U.property.isCompact
+  have : Finite (irreducibleComponents (f ⁻¹ᵁ U.val).toScheme) := (hX _ hVc).to_subtype
+  have hVfin : ∀ O : (f ⁻¹ᵁ U.val).toScheme.Opens,
+      IsCompact ((O : (f ⁻¹ᵁ U.val).toScheme.Opens) : Set (f ⁻¹ᵁ U.val).toScheme) →
+      (irreducibleComponents ((O : (f ⁻¹ᵁ U.val).toScheme.Opens) :
+        Set (f ⁻¹ᵁ U.val).toScheme)).Finite := fun O _ ↦
+    @Set.toFinite _ _ (finite_irreducibleComponents_opens (X := (f ⁻¹ᵁ U.val).toScheme) O)
   obtain ⟨ι, Z, hZn, hZi, ⟨eV⟩⟩ := (isNormal_iff_exists_iso_coproduct hVfin).mp inferInstance
   have hZirr : ∀ i, IrreducibleSpace (Z i) := fun i ↦ have := hZi i; inferInstance
-  have : CompactSpace (f ⁻¹ᵁ U.1).toScheme := isCompact_iff_compactSpace.1 hVc
+  have : CompactSpace (f ⁻¹ᵁ U.val).toScheme := isCompact_iff_compactSpace.1 hVc
   have : CompactSpace (∐ Z : Scheme.{u}) := eV.hom.homeomorph.compactSpace
   have hιfin : Finite ι := finite_of_compactSpace_sigma Z fun i ↦ (hZirr i).toNonempty
-  obtain ⟨R, hR⟩ := exists_irredCover_of_iso_sigma (f ⁻¹ᵁ U.1) Z hZirr eV
+  obtain ⟨R, hR⟩ := exists_irredCover_of_iso_sigma (f ⁻¹ᵁ U.val) Z hZirr eV
   obtain ⟨eB0⟩ := nonempty_ringEquiv_pi_of_iso_sigma Z eV
   have hCnormal : ∀ i, IsNormalDomain (Γ(Z i, ⊤) : Type u) := by
     intro i
@@ -402,21 +403,21 @@ private theorem exists_irredCover_pair [IsNormal X]
     have : IsDomain Γ(Z i, ⊤) := IsIntegral.component_integral ⊤
     exact ⟨inferInstance, normal_globalSections (Z i)⟩
   obtain ⟨D, hDring, hDnormal, ⟨eD⟩⟩ :=
-    exists_ringEquiv_pi_integralClosure (A := Γ(Y, U.1)) (B := Γ(X, f ⁻¹ᵁ U.1))
+    exists_ringEquiv_pi_integralClosure (A := Γ(Y, U.val)) (B := Γ(X, f ⁻¹ᵁ U.val))
       (fun i ↦ (Γ(Z i, ⊤) : Type u)) hCnormal
-      ((((f ⁻¹ᵁ U.1).topIso).symm.commRingCatIsoToRingEquiv).trans eB0)
+      ((((f ⁻¹ᵁ U.val).topIso).symm.commRingCatIsoToRingEquiv).trans eB0)
   let := hDring
   have hDdom : ∀ i, IsDomain (D i) := fun i ↦ (hDnormal i).isDomain
   have hDic : ∀ i, IsIntegrallyClosed (D i) := fun i ↦ (hDnormal i).isIntegrallyClosed
-  let eU' : (f.fromNormalization ⁻¹ᵁ U.1).toScheme ≅ (∐ fun i ↦ Spec (CommRingCat.of (D i))) :=
-    relativeNormalizationPreimageIso f U.1 U.2 ≪≫
+  let eU' : (f.fromNormalization ⁻¹ᵁ U.val).toScheme ≅ (∐ fun i ↦ Spec (CommRingCat.of (D i))) :=
+    relativeNormalizationPreimageIso f U.val U.property ≪≫
       (Scheme.Spec.mapIso eD.toCommRingCatIso.op).symm ≪≫
       (asIso (sigmaSpec fun i ↦ CommRingCat.of (D i))).symm
   have hSpecIrr : ∀ i, IrreducibleSpace (Spec (CommRingCat.of (D i))) := by
     intro i
     have : AlgebraicGeometry.IsIntegral (Spec (CommRingCat.of (D i))) := inferInstance
     infer_instance
-  obtain ⟨S, hS⟩ := exists_irredCover_of_iso_sigma (f.fromNormalization ⁻¹ᵁ U.1) _ hSpecIrr eU'
+  obtain ⟨S, hS⟩ := exists_irredCover_of_iso_sigma (f.fromNormalization ⁻¹ᵁ U.val) _ hSpecIrr eU'
   exact ⟨ι, hιfin, R, S, hR, hS, isNormal_of_iso_aux eU' (isNormal_sigma _ fun i ↦
     isNormal_spec_of_isNormalRing (IsNormalRing.of_isIntegrallyClosed (D i)))⟩
 
@@ -431,7 +432,7 @@ theorem isNormal_normalization [IsNormal X]
       ∃ (I : Type u) (W : I → f.normalization.Opens),
         IsOpenCover W ∧ ∀ i, IsNormal (W i).toScheme :=
     (isNormal_tfae _).out 1 4
-  refine h.mpr ⟨Y.affineOpens, fun U ↦ f.fromNormalization ⁻¹ᵁ U.1, IsOpenCover.mk ?_, fun U ↦ ?_⟩
+  refine h.mpr ⟨Y.affineOpens, fun U ↦ f.fromNormalization ⁻¹ᵁ U.val, IsOpenCover.mk ?_, fun U ↦ ?_⟩
   · refine top_unique fun z _ ↦ ?_
     obtain ⟨_, ⟨V, hV, rfl⟩, hzV, -⟩ :=
       Y.isBasis_affineOpens.exists_subset_of_mem_open
@@ -455,23 +456,23 @@ private theorem exists_irredCover_pair_closure [IsNormal X]
     (hX : ∀ V : X.Opens, IsCompact (V : Set X) → (irreducibleComponents V).Finite)
     (U : Y.affineOpens) :
     ∃ (ι : Type u) (_ : Finite ι) (R : ι → Set X) (S : ι → Set f.normalization),
-      IrredCover R ((f ⁻¹ᵁ U.1 : X.Opens) : Set X) ∧
-        IrredCover S ((f.fromNormalization ⁻¹ᵁ U.1 : f.normalization.Opens) :
+      IrredCover R ((f ⁻¹ᵁ U.val : X.Opens) : Set X) ∧
+        IrredCover S ((f.fromNormalization ⁻¹ᵁ U.val : f.normalization.Opens) :
           Set f.normalization) ∧
         ∀ i, closure (f.toNormalization.base '' R i) = closure (S i) := by
   obtain ⟨ι, hι, R, S, hR, hS, -⟩ := exists_irredCover_pair f hX U
-  have hmaps : Set.MapsTo f.toNormalization.base ((f ⁻¹ᵁ U.1 : X.Opens) : Set X)
-      ((f.fromNormalization ⁻¹ᵁ U.1 : f.normalization.Opens) : Set f.normalization) := by
-    exact fun x hx ↦ (toNormalization_mem_preimage_iff f U.1 x).2 hx
-  have hdense : ((f.fromNormalization ⁻¹ᵁ U.1 : f.normalization.Opens) : Set f.normalization) ⊆
-      closure (f.toNormalization.base '' ((f ⁻¹ᵁ U.1 : X.Opens) : Set X)) := by
+  have hmaps : Set.MapsTo f.toNormalization.base ((f ⁻¹ᵁ U.val : X.Opens) : Set X)
+      ((f.fromNormalization ⁻¹ᵁ U.val : f.normalization.Opens) : Set f.normalization) := by
+    exact fun x hx ↦ (toNormalization_mem_preimage_iff f U.val x).2 hx
+  have hdense : ((f.fromNormalization ⁻¹ᵁ U.val : f.normalization.Opens) : Set f.normalization) ⊆
+      closure (f.toNormalization.base '' ((f ⁻¹ᵁ U.val : X.Opens) : Set X)) := by
     intro z hz
     refine mem_closure_iff.2 fun o ho hzo ↦ ?_
     obtain ⟨w, ⟨hwo, hwU⟩, x, rfl⟩ := f.toNormalization.denseRange.inter_open_nonempty
-      (o ∩ ((f.fromNormalization ⁻¹ᵁ U.1 : f.normalization.Opens) : Set f.normalization))
-      (ho.inter (f.fromNormalization ⁻¹ᵁ U.1).2) ⟨z, hzo, hz⟩
+      (o ∩ ((f.fromNormalization ⁻¹ᵁ U.val : f.normalization.Opens) : Set f.normalization))
+      (ho.inter (f.fromNormalization ⁻¹ᵁ U.val).is_open') ⟨z, hzo, hz⟩
     refine ⟨f.toNormalization.base x, hwo, x, ?_, rfl⟩
-    exact (toNormalization_mem_preimage_iff f U.1 x).1 hwU
+    exact (toNormalization_mem_preimage_iff f U.val x).1 hwU
   obtain ⟨σ, hσ⟩ := exists_perm_closure_image_eq f.toNormalization.continuous hR hS hmaps hdense
   exact ⟨ι, hι, R, fun i ↦ S (σ i), hR,
     ⟨fun i ↦ hS.isOpen _, fun i ↦ hS.isIrreducible _,
@@ -508,7 +509,7 @@ theorem finite_irreducibleComponents_normalization [IsNormal X]
     (W : f.normalization.Opens) (hW : IsCompact (W : Set f.normalization)) :
     (irreducibleComponents W).Finite :=
   finite_irreducibleComponents_of_locally_irreducible
-    (exists_irreducible_nhds_normalization f hX) W.2 hW
+    (exists_irreducible_nhds_normalization f hX) W.is_open' hW
 
 /-- **Stacks Project, Tag 035L.** The normalization of `Y` in a normal scheme `X` whose
 quasi-compact opens have finitely many irreducible components is a disjoint union of integral

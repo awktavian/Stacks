@@ -81,16 +81,16 @@ namespace MonicIrreducibleOfDegree
 variable {d : ℕ}
 
 /-- The underlying polynomial. -/
-def poly (ψ : MonicIrreducibleOfDegree k d) : Polynomial k := ψ.1
+def poly (ψ : MonicIrreducibleOfDegree k d) : Polynomial k := ψ.val
 
 /-- The polynomial of a closed point is monic. -/
-theorem monic (ψ : MonicIrreducibleOfDegree k d) : (poly ψ).Monic := ψ.2.1
+theorem monic (ψ : MonicIrreducibleOfDegree k d) : (poly ψ).Monic := ψ.property.1
 
 /-- The polynomial of a closed point is irreducible. -/
-theorem irreducible (ψ : MonicIrreducibleOfDegree k d) : Irreducible (poly ψ) := ψ.2.2.1
+theorem irreducible (ψ : MonicIrreducibleOfDegree k d) : Irreducible (poly ψ) := ψ.property.2.1
 
 /-- The polynomial of a closed point of degree `d` has degree `d`. -/
-theorem natDegree_eq (ψ : MonicIrreducibleOfDegree k d) : (poly ψ).natDegree = d := ψ.2.2.2
+theorem natDegree_eq (ψ : MonicIrreducibleOfDegree k d) : (poly ψ).natDegree = d := ψ.property.2.2
 
 /-- The polynomial of a closed point is nonzero. -/
 theorem ne_zero (ψ : MonicIrreducibleOfDegree k d) : poly ψ ≠ 0 := (monic ψ).ne_zero

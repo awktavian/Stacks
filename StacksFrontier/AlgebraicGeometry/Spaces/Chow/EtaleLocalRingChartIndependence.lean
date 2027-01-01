@@ -176,7 +176,7 @@ with the homomorphism of local rings induced by `f`. -/
 theorem chartStalkToEtaleLocalRing_neighborhoodStalkMap
     {V U : ElementaryEtaleNeighborhood B S hS X hX x} (f : V ⟶ U)
     {xbar : GeometricPoint B S hS X} (hxbar : xbar.LiesOver x)
-    (r : U.scheme.left.1.presheaf.stalk U.point) :
+    (r : U.scheme.left.obj.presheaf.stalk U.point) :
     chartStalkToEtaleLocalRing B S hS hX (V.smallEtaleNeighborhood xbar hxbar)
         (chartPoint_smallEtaleNeighborhood B S hS X hX V xbar hxbar)
         ((neighborhoodStalkMap B S hS X hX x f).hom r) =
@@ -185,7 +185,7 @@ theorem chartStalkToEtaleLocalRing_neighborhoodStalkMap
   have hcomm : (V.smallEtaleNeighborhood xbar hxbar).chart.obj.hom ≫ 𝟙 X =
       yoneda.map f.hom ≫ U.chart.obj.hom := by
     rw [Category.comp_id]; exact f.over.symm
-  set t := ((U.scheme.left.1.presheaf.stalkCongr
+  set t := ((U.scheme.left.obj.presheaf.stalkCongr
     (Inseparable.of_eq f.map_point.symm)).hom).hom r with ht
   have h1 := chartStalkToEtaleLocalRing_stalkMap B S hS hX
     (V.smallEtaleNeighborhood xbar hxbar) U.chart f.hom hcomm
@@ -232,37 +232,37 @@ theorem exists_isLocalHom_henselianLocalRing_to_etaleLocalRing
   let := henselianLocalRing_isLocalRing B S hS X hX x hdec
   let := stalkAlgebra B S hS X hX x hdec V
   let := isLocalRing_etaleLocalRing B S hS X hX xbar
-  let : Algebra (V.scheme.left.1.presheaf.stalk V.point)
+  let : Algebra (V.scheme.left.obj.presheaf.stalk V.point)
       (etaleLocalRing B S hS X xbar : Type (u + 1)) :=
     (chartStalkToEtaleLocalRing B S hS hX (V.smallEtaleNeighborhood xbar hxbar)
       (chartPoint_smallEtaleNeighborhood B S hS X hX V xbar hxbar)).toAlgebra
   let hH := henselianLocalRing_isHenselization B S hS X hX x hdec V
-  let hR : IsHenselization (V.scheme.left.1.presheaf.stalk V.point)
-      (SeparableClosure (ResidueField (V.scheme.left.1.presheaf.stalk V.point)))
+  let hR : IsHenselization (V.scheme.left.obj.presheaf.stalk V.point)
+      (SeparableClosure (ResidueField (V.scheme.left.obj.presheaf.stalk V.point)))
       (etaleLocalRing B S hS X xbar : Type (u + 1)) :=
     isHenselization_chartStalkToEtaleLocalRing B S hS hX
       (V.smallEtaleNeighborhood xbar hxbar)
       (chartPoint_smallEtaleNeighborhood B S hS X hX V xbar hxbar)
-  let : IsLocalHom (algebraMap (V.scheme.left.1.presheaf.stalk V.point)
+  let : IsLocalHom (algebraMap (V.scheme.left.obj.presheaf.stalk V.point)
       (henselianLocalRing B S hS X hX x hdec : Type (u + 1))) :=
     IsHenselization.isLocalHom
-      (L := ResidueField (V.scheme.left.1.presheaf.stalk V.point))
-  let : IsLocalHom (algebraMap (V.scheme.left.1.presheaf.stalk V.point)
+      (L := ResidueField (V.scheme.left.obj.presheaf.stalk V.point))
+  let : IsLocalHom (algebraMap (V.scheme.left.obj.presheaf.stalk V.point)
       (etaleLocalRing B S hS X xbar : Type (u + 1))) :=
     IsHenselization.isLocalHom
-      (L := SeparableClosure (ResidueField (V.scheme.left.1.presheaf.stalk V.point)))
+      (L := SeparableClosure (ResidueField (V.scheme.left.obj.presheaf.stalk V.point)))
   let : HenselianLocalRing (etaleLocalRing B S hS X xbar : Type (u + 1)) :=
     IsHenselization.henselian
-      (L := SeparableClosure (ResidueField (V.scheme.left.1.presheaf.stalk V.point)))
-      (R := V.scheme.left.1.presheaf.stalk V.point)
+      (L := SeparableClosure (ResidueField (V.scheme.left.obj.presheaf.stalk V.point)))
+      (R := V.scheme.left.obj.presheaf.stalk V.point)
   obtain ⟨k, hk, -⟩ := StacksDraft.existsUnique_isLocalHom_of_indEtale
-    (A := V.scheme.left.1.presheaf.stalk V.point)
+    (A := V.scheme.left.obj.presheaf.stalk V.point)
     (B := (henselianLocalRing B S hS X hX x hdec : Type (u + 1)))
     (C := (etaleLocalRing B S hS X xbar : Type (u + 1)))
     (IsHenselization.ind_etale
-      (L := ResidueField (V.scheme.left.1.presheaf.stalk V.point)))
+      (L := ResidueField (V.scheme.left.obj.presheaf.stalk V.point)))
     (IsHenselization.residueField_map_bijective
-      (R := V.scheme.left.1.presheaf.stalk V.point)
+      (R := V.scheme.left.obj.presheaf.stalk V.point)
       (Rh := (henselianLocalRing B S hS X hX x hdec : Type (u + 1)))).2
   exact ⟨k.toRingHom, ⟨fun a ha ↦ hk.map_nonunit a ha⟩, fun r ↦ k.commutes r⟩
 
@@ -276,7 +276,7 @@ private theorem map_stalkToHenselianLocalRing_eq_chartStalk
     (hkW : ∀ r, k (stalkToHenselianLocalRing B S hS X hX x hdec W r) =
       chartStalkToEtaleLocalRing B S hS hX (W.smallEtaleNeighborhood xbar hxbar)
         (chartPoint_smallEtaleNeighborhood B S hS X hX W xbar hxbar) r)
-    (s : U.scheme.left.1.presheaf.stalk U.point) :
+    (s : U.scheme.left.obj.presheaf.stalk U.point) :
     k (stalkToHenselianLocalRing B S hS X hX x hdec U s) =
       chartStalkToEtaleLocalRing B S hS hX (U.smallEtaleNeighborhood xbar hxbar)
         (chartPoint_smallEtaleNeighborhood B S hS X hX U xbar hxbar) s := by
@@ -302,7 +302,7 @@ theorem PrimeDivisor.henselianToEtaleLocalRing_stalkToHenselianLocalRing_chart
     (hdec : IsDecentSpace B S hS X) (Z : PrimeDivisor B S hS X)
     {xbar : GeometricPoint B S hS X} (hxbar : xbar.LiesOver (Z.genericPoint B S hS X))
     (V : ElementaryEtaleNeighborhood B S hS X hX (Z.genericPoint B S hS X))
-    (r : V.scheme.left.1.presheaf.stalk V.point) :
+    (r : V.scheme.left.obj.presheaf.stalk V.point) :
     Z.henselianToEtaleLocalRing B S hS hX hdec hxbar
         (stalkToHenselianLocalRing B S hS X hX (Z.genericPoint B S hS X) hdec V r) =
       chartStalkToEtaleLocalRing B S hS hX (V.smallEtaleNeighborhood xbar hxbar)

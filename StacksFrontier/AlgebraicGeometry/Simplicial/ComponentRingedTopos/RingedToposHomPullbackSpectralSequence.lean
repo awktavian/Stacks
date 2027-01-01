@@ -19,7 +19,7 @@ is if the unit `F ⟶ f_*f^*F` is invertible and the higher direct images of `f^
 `H^n(D, F) = H^n(C_total, f^*F)` and the spectral sequence converges to `H^{p+q}(D, F)`.
 
 Here `H^q(C, -)` is the `q`-th right derived functor of global sections of the underlying abelian
-sheaf, `AlgebraicGeometry.RingedTopos.moduleGlobalSections`, and the abutment is indexed by all
+sheaf, `AlgebraicGeometry.RingedSite.moduleGlobalSections`, and the abutment is indexed by all
 integers and is zero in negative degrees.
 
 ## Main definitions
@@ -55,7 +55,7 @@ universe u
 namespace CategoryTheory.SimplicialSiteSituation
 
 variable (S : SimplicialSiteSituation.{u}) (O : Sheaf S.totalTopology CommRingCat.{u})
-  {Y : RingedTopos.{u, u, u}} [Y.J.HasSheafCompose (forget RingCat.{u})]
+  {Y : RingedSite.{u, u, u}} [Y.J.HasSheafCompose (forget RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget AddCommGrpCat.{u})]
   (f : RingedToposHom (S.totalRingedTopos O) Y)

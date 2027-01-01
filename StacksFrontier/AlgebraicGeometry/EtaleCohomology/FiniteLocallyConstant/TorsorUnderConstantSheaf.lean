@@ -70,7 +70,7 @@ theorem isFiniteLocallyConstant_abelianTorsor_constantSheaf
     [J.WEqualsLocallyBijective AddCommGrpCat.{max u v}]
     (F : AbelianTorsor ((constantSheaf J AddCommGrpCat.{max u v}).obj M)) :
     IsFiniteLocallyConstant J
-      (⟨F.1.presheaf, F.1.isSheaf⟩ : Sheaf J (Type (max u v))) := by
+      (⟨F.val.presheaf, F.val.isSheaf⟩ : Sheaf J (Type (max u v))) := by
   classical
   let unit : (Functor.const Cᵒᵖ).obj (Multiplicative M) ⟶
       (abelianSheafAsGroupSheaf
@@ -80,7 +80,7 @@ theorem isFiniteLocallyConstant_abelianTorsor_constantSheaf
       naturality := by
         intro U V f
         ext a
-        show Multiplicative.ofAdd
+        change Multiplicative.ofAdd
             ((toSheafify J ((Functor.const Cᵒᵖ).obj M)).app V (Multiplicative.toAdd a)) =
           Multiplicative.ofAdd ((sheafify J ((Functor.const Cᵒᵖ).obj M)).map f
             ((toSheafify J ((Functor.const Cᵒᵖ).obj M)).app U (Multiplicative.toAdd a)))
@@ -106,11 +106,11 @@ theorem isFiniteLocallyConstant_abelianTorsor_constantSheaf
           (toSheafify J ((Functor.const Cᵒᵖ).obj M))).imageSieve_mem (Multiplicative.toAdd x))
     obtain ⟨a, ha⟩ := hf
     exact ⟨Multiplicative.ofAdd a, congrArg Multiplicative.ofAdd ha⟩
-  have key : ∀ (V : C), F.1.presheaf.obj (op V) →
+  have key : ∀ (V : C), F.val.presheaf.obj (op V) →
       Nonempty ((constantSheaf (J.over V) (Type (max u v))).obj (Multiplicative M) ≅
-        (J.overPullback (Type (max u v)) V).obj ⟨F.1.presheaf, F.1.isSheaf⟩) := by
+        (J.overPullback (Type (max u v)) V).obj ⟨F.val.presheaf, F.val.isSheaf⟩) := by
     intro V s
-    obtain ⟨φ, hφ⟩ := (PseudoTorsor.isTrivial_over_iff F.1 V).2 ⟨s⟩
+    obtain ⟨φ, hφ⟩ := (PseudoTorsor.isTrivial_over_iff F.val V).2 ⟨s⟩
     have hiso : IsIso φ.hom := hφ
     have h1 : Presheaf.IsLocallyInjective (J.over V)
         ((Over.forget V).op.whiskerLeft unit) :=
@@ -121,7 +121,7 @@ theorem isFiniteLocallyConstant_abelianTorsor_constantSheaf
     let χ : (Over.forget V).op ⋙
         (abelianSheafAsGroupSheaf
           ((constantSheaf J AddCommGrpCat.{max u v}).obj M)).presheaf ⟶
-        (Over.forget V).op ⋙ F.1.presheaf := φ.hom
+        (Over.forget V).op ⋙ F.val.presheaf := φ.hom
     have hχ : IsIso χ := hiso
     let ψ := (Over.forget V).op.whiskerLeft unit ≫ χ
     have h1' : Presheaf.IsLocallyInjective (J.over V) ψ := by
@@ -132,20 +132,20 @@ theorem isFiniteLocallyConstant_abelianTorsor_constantSheaf
       have := h2
       have := hχ
       infer_instance
-    have hsheaf : IsIso (toSheafify J F.1.presheaf) := isIso_toSheafify J F.1.isSheaf
-    let ε : (presheafToSheaf J (Type (max u v))).obj F.1.presheaf ≅
-        (⟨F.1.presheaf, F.1.isSheaf⟩ : Sheaf J (Type (max u v))) :=
+    have hsheaf : IsIso (toSheafify J F.val.presheaf) := isIso_toSheafify J F.val.isSheaf
+    let ε : (presheafToSheaf J (Type (max u v))).obj F.val.presheaf ≅
+        (⟨F.val.presheaf, F.val.isSheaf⟩ : Sheaf J (Type (max u v))) :=
       (sheafToPresheaf J (Type (max u v))).preimageIso
-        (asIso (toSheafify J F.1.presheaf)).symm
+        (asIso (toSheafify J F.val.presheaf)).symm
     exact ⟨constantSheafObjIsoOverPullback J V ψ h1' h2' ≪≫
       (J.overPullback (Type (max u v)) V).mapIso ε⟩
   refine ⟨fun U => ?_⟩
-  obtain ⟨S, hS, hne⟩ := F.2 U
-  refine ⟨Σ V : C, {f : V ⟶ U // S f}, fun a => a.1, fun a => a.2.1, ?_, fun a => ?_⟩
+  obtain ⟨S, hS, hne⟩ := F.property U
+  refine ⟨Σ V : C, {f : V ⟶ U // S f}, fun a => a.1, fun a => a.2.val, ?_, fun a => ?_⟩
   · refine J.superset_covering (fun V f hf => ?_) hS
     exact Sieve.ofArrows_mk (fun a : Σ V : C, {f : V ⟶ U // S f} => a.1)
-      (fun a => a.2.1) ⟨V, f, hf⟩
-  · obtain ⟨s⟩ := hne a.2.2
+      (fun a => a.2.val) ⟨V, f, hf⟩
+  · obtain ⟨s⟩ := hne a.2.property
     exact ⟨Multiplicative M, inferInstance, key a.1 s⟩
 
 end Stacks.Cohomology.Torsors
@@ -163,7 +163,7 @@ theorem isFiniteLocallyConstant_abelianTorsor_smallEtaleTopology
     (F : AbelianTorsor
       ((constantSheaf X.obj.smallEtaleTopology AddCommGrpCat.{u + 1}).obj M)) :
     IsFiniteLocallyConstant X.obj.smallEtaleTopology
-      (⟨F.1.presheaf, F.1.isSheaf⟩ :
+      (⟨F.val.presheaf, F.val.isSheaf⟩ :
         Sheaf X.obj.smallEtaleTopology (Type (u + 1))) := by
   have : EssentiallySmall.{u + 1} X.obj.Etale := essentiallySmallSelf.{u + 1, u, u + 1} _
   have : X.obj.smallEtaleTopology.WEqualsLocallyBijective AddCommGrpCat.{u + 1} :=
@@ -177,7 +177,7 @@ theorem exists_finiteEtale_representing_abelianTorsor
       ((constantSheaf X.obj.smallEtaleTopology AddCommGrpCat.{u + 1}).obj M)) :
     ∃ U : SmallEtale B X.obj X.property, IsFinite (B.inclusion.map U.obj.hom) ∧
       Nonempty ((SmallEtale.sheafEquiv B X.obj X.property (Type (u + 1))).inverse.obj
-          ⟨F.1.presheaf, F.1.isSheaf⟩ ≅
+          ⟨F.val.presheaf, F.val.isSheaf⟩ ≅
         (Sheaf.sheafifiedYoneda (SmallEtale.topology B X.obj X.property)).obj U) :=
   (Stacks.EtaleCohomology.isFiniteLocallyConstant_iff_finiteEtaleRepresentable B X _).mp
     ((SmallEtale.isFiniteLocallyConstant_sheafEquiv_inverse_iff B X _).mpr

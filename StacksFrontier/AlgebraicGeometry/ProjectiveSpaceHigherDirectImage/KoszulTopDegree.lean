@@ -142,6 +142,18 @@ theorem mono_push_zero_map {X Y : (projectiveSpaceOver (m + 1) S).Modules} (g : 
     rw [← Category.assoc, ← hnat, Category.assoc, ← NatTrans.comp_app, Iso.hom_inv_id,
       NatTrans.id_app, Category.comp_id]
   rw [h]
+  have : Mono ((Scheme.Modules.pushforward (projectiveSpaceOver (m + 1) S ↘ S)).map g) :=
+    Functor.map_mono _ g
+  have : Mono ((Stacks.AlgebraicGeometry.DerivedPushforward.pushforwardRightDerivedZeroIso
+      (projectiveSpaceOver (m + 1) S ↘ S)).hom.app X) :=
+    inferInstanceAs
+      (Mono ((Stacks.AlgebraicGeometry.DerivedPushforward.pushforwardRightDerivedZeroIso
+        (projectiveSpaceOver (m + 1) S ↘ S)).app X).hom)
+  have : Mono ((Stacks.AlgebraicGeometry.DerivedPushforward.pushforwardRightDerivedZeroIso
+      (projectiveSpaceOver (m + 1) S ↘ S)).inv.app Y) :=
+    inferInstanceAs
+      (Mono ((Stacks.AlgebraicGeometry.DerivedPushforward.pushforwardRightDerivedZeroIso
+        (projectiveSpaceOver (m + 1) S ↘ S)).app Y).inv)
   exact mono_comp _ _
 
 /-- **The complex of degree-`n` higher direct images of the terms of the Koszul complex of `ℙⁿ_S`

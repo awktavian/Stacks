@@ -112,7 +112,7 @@ public theorem basicOpen_ι_comp_map {hirr : irrelevant ℬ ≤ (irrelevant 𝒜
 public theorem iSup_basicOpen_hom_eq_top :
     (⨆ i : Σ i : PNat, 𝒜 i, Proj.basicOpen 𝒜 (i.2 : A)) = ⊤ := by
   rw [← (Proj.affineOpenCover 𝒜).openCover.iSup_opensRange]
-  exact iSup_congr fun i => (Proj.opensRange_awayι 𝒜 _ i.2.2 i.1.2).symm
+  exact iSup_congr fun i => (Proj.opensRange_awayι 𝒜 _ i.2.property i.1.property).symm
 
 /-- `Proj.map φ` is an open immersion over each standard open of the target. -/
 private theorem isOpenImmersion_morphismRestrict (h : IsAwayDegreewise φ g) (hg : g ∈ 𝒜 0)
@@ -133,7 +133,7 @@ public theorem isOpenImmersion_map (h : IsAwayDegreewise φ g) (hg : g ∈ 𝒜 
   refine IsZariskiLocalAtTarget.of_iSup_eq_top
     (fun i : Σ i : PNat, 𝒜 i => Proj.basicOpen 𝒜 (i.2 : A)) iSup_basicOpen_hom_eq_top ?_
   intro i
-  exact isOpenImmersion_morphismRestrict h hg hirr i.2.2 i.1.2
+  exact isOpenImmersion_morphismRestrict h hg hirr i.2.property i.1.property
 
 
 /-- **The image of `Proj ℬ` in `Proj 𝒜` is the standard open cut out by `g`.** -/

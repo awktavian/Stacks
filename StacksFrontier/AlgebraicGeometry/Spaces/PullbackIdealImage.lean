@@ -98,7 +98,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X X' : AlgebraicSpaces B S hS} (g : X ⟶ X')
     (𝓘 : (SheafOfModules.unit
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X'.1 X'.2).O))).Submodule)
+        (smallEtaleRingedSite B S hS X'.obj X'.property).O))).Submodule)
 
 /-! ### The inverse image of the inclusion of a sheaf of ideals -/
 
@@ -107,14 +107,14 @@ inclusion, followed by the canonical map `g^*𝒪_{X'} ⟶ 𝒪_X` of Stacks 03G
 def pullbackIdealHom :
     (modulePullback B S hS g).obj 𝓘.toSheafOfModules ⟶
       SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X.1 X.2).O)) :=
+        (smallEtaleRingedSite B S hS X.obj X.property).O)) :=
   (modulePullback B S hS g).map 𝓘.ι ≫ structureModulePullbackMap B S hS g
 
 /-- **The chartwise transpose of `g^*𝓘 ⟶ 𝒪_X` is pullback of regular functions.**  On a
 commutative diagram `d` of étale scheme charts it sends a section `a` of `𝓘` over the chart of
 `X'` to the pullback of `a` along the vertical morphism of `d`. -/
 theorem modulePullbackHomFMap_pullbackIdealHom_app
-    (d : ChartDiagram B S hS X.1 X'.1 g.hom) (a : 𝓘.toSheafOfModules.val.obj (op d.V)) :
+    (d : ChartDiagram B S hS X.obj X'.obj g.hom) (a : 𝓘.toSheafOfModules.val.obj (op d.V)) :
     (modulePullbackHomFMap B S hS g 𝓘.toSheafOfModules _ (pullbackIdealHom B S hS g 𝓘)).app d a =
       (structureModuleFMap B S hS g).app d (𝓘.ι.val.app (op d.V) a) :=
   have hnat : (modulePullbackAdjunction B S hS g).homEquiv 𝓘.toSheafOfModules _
@@ -136,7 +136,8 @@ theorem modulePullbackHomFMap_pullbackIdealHom_app
       ((modulePushforwardHomEquiv B S hS g _ _).apply_symm_apply _)
   ((congrArg (fun φ : 𝓘.toSheafOfModules ⟶
         (modulePushforward B S hS g).obj (SheafOfModules.unit
-          ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))) =>
+          ((Stacks.SheafOfModules.Tensor.ringSheaf
+              (smallEtaleRingedSite B S hS X.obj X.property).O))) =>
       (modulePushforwardHomEquiv B S hS g _ _ φ).app d a) hnat).trans
     ((modulePushforwardHomEquiv_app_comp_left B S hS g 𝓘.ι
         ((modulePullbackAdjunction B S hS g).homEquiv _ _
@@ -149,7 +150,7 @@ theorem modulePullbackHomFMap_pullbackIdealHom_app
 /-- **The morphism `g^*𝓘 ⟶ 𝒪_X` carries a unit section to a pullback of regular functions.**
 This is `AlgebraicGeometry.Space.modulePullbackHomFMap_app` read through the computation of the
 chartwise transpose. -/
-theorem pullbackIdealHom_unitSection (d : ChartDiagram B S hS X.1 X'.1 g.hom)
+theorem pullbackIdealHom_unitSection (d : ChartDiagram B S hS X.obj X'.obj g.hom)
     (a : 𝓘.toSheafOfModules.val.obj (op d.V)) :
     (pullbackIdealHom B S hS g 𝓘).val.app (op d.U)
         (modulePullbackUnitSection B S hS g 𝓘.toSheafOfModules d a) =
@@ -166,7 +167,7 @@ induced by the inclusion `𝓘 ⊆ 𝒪_{X'}`. -/
 def pullbackIdealImage :
     (SheafOfModules.unit
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X.1 X.2).O))).Submodule :=
+        (smallEtaleRingedSite B S hS X.obj X.property).O))).Submodule :=
   Stacks.SheafOfModules.localImage (pullbackIdealHom B S hS g 𝓘).val
 
 /-- **The pullback of a section of `𝓘` along the vertical morphism of a chart diagram is a
@@ -174,31 +175,31 @@ section of the inverse-image ideal.**  It is the value of `g^*𝓘 ⟶ 𝒪_X` o
 that section, so it lies in the pointwise image already and the sieve of local membership in the
 image is the maximal sieve. -/
 theorem chartDiagramPullback_mem_chartIdeal_pullbackIdealImage
-    (d : ChartDiagram B S hS X.1 X'.1 g.hom)
-    {r : chartRing B S hS X'.1 X'.2 d.V} (hr : r ∈ chartIdeal B S hS X' 𝓘 d.V) :
+    (d : ChartDiagram B S hS X.obj X'.obj g.hom)
+    {r : chartRing B S hS X'.obj X'.property d.V} (hr : r ∈ chartIdeal B S hS X' 𝓘 d.V) :
     chartDiagramPullback B S hS g d r ∈
       chartIdeal B S hS X (pullbackIdealImage B S hS g 𝓘) d.U := by
   have hval : (pullbackIdealHom B S hS g 𝓘).val.app (op d.U)
       (modulePullbackUnitSection B S hS g 𝓘.toSheafOfModules d ⟨r, hr⟩) =
       chartDiagramPullback B S hS g d r :=
     pullbackIdealHom_unitSection B S hS g 𝓘 d ⟨r, hr⟩
-  refine (SmallEtale.topology B S hS X.1).superset_covering ?_
-    ((SmallEtale.topology B S hS X.1).top_mem d.U)
+  refine (SmallEtale.topology B S hS X.obj).superset_covering ?_
+    ((SmallEtale.topology B S hS X.obj).top_mem d.U)
   intro V i _
   refine ⟨((modulePullback B S hS g).obj 𝓘.toSheafOfModules).val.map i.op
     (modulePullbackUnitSection B S hS g 𝓘.toSheafOfModules d ⟨r, hr⟩), ?_⟩
   refine (PresheafOfModules.naturality_apply (pullbackIdealHom B S hS g 𝓘).val i.op _).trans ?_
   exact congrArg (fun z => (SheafOfModules.unit
     ((Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS X.1 X.2).O))).val.map i.op z) hval
+      (smallEtaleRingedSite B S hS X.obj X.property).O))).val.map i.op z) hval
 
 /-- **The pullback of a section of `𝓘 ⁿ` along the vertical morphism of a chart diagram is a
 section of the `n`-th power of the inverse-image ideal.**  Pullback of regular functions is a
 ring homomorphism, so it carries the `n`-th power of an ideal into the `n`-th power of any ideal
 containing the image of that ideal. -/
 theorem chartDiagramPullback_pow_mem_chartIdeal_pullbackIdealImage (n : ℕ)
-    (d : ChartDiagram B S hS X.1 X'.1 g.hom)
-    {r : chartRing B S hS X'.1 X'.2 d.V} (hr : r ∈ chartIdeal B S hS X' 𝓘 d.V ^ n) :
+    (d : ChartDiagram B S hS X.obj X'.obj g.hom)
+    {r : chartRing B S hS X'.obj X'.property d.V} (hr : r ∈ chartIdeal B S hS X' 𝓘 d.V ^ n) :
     chartDiagramPullback B S hS g d r ∈
       chartIdeal B S hS X (pullbackIdealImage B S hS g 𝓘) d.U ^ n := by
   have hle : Ideal.map (chartDiagramPullback B S hS g d).hom

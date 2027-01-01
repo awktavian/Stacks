@@ -52,7 +52,7 @@ theorem universalHomeomorphism_comp {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Y �
     UniversalHomeomorphism (f ≫ g) := by
   have := topologically_isStableUnderComposition (P := @IsHomeomorph)
     (fun _ _ hf hg => hg.comp hf)
-  exact ⟨MorphismProperty.comp_mem _ f g hf.1 hg.1⟩
+  exact ⟨MorphismProperty.comp_mem _ f g hf.universally_isHomeomorph hg.universally_isHomeomorph⟩
 
 end AlgebraicGeometry
 

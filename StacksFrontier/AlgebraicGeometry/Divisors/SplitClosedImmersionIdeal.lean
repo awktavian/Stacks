@@ -93,9 +93,9 @@ theorem map_comap_of_isClosedImmersion {X Y : Scheme.{u}} (s : X ⟶ Y) [IsClose
     (J : Y.IdealSheafData) : (J.comap s).map s = J ⊔ s.ker := by
   refine Scheme.IdealSheafData.ext (funext fun U => ?_)
   have hsurj : Function.Surjective ((s.app (U : Y.Opens)).hom) :=
-    Scheme.Hom.app_surjective s (U : Y.Opens) U.2
+    Scheme.Hom.app_surjective s (U : Y.Opens) U.property
   rw [Scheme.IdealSheafData.ideal_map_of_isAffineHom,
-    Stacks.IdealSheaf.ideal_comap_appLE J s U ⟨s ⁻¹ᵁ (U : Y.Opens), U.2.preimage s⟩ le_rfl,
+    Stacks.IdealSheaf.ideal_comap_appLE J s U ⟨s ⁻¹ᵁ (U : Y.Opens), U.property.preimage s⟩ le_rfl,
     Scheme.Hom.appLE_eq_app, Ideal.comap_map_of_surjective _ hsurj,
     ← RingHom.ker_eq_comap_bot, ← Scheme.Hom.ker_apply s U]
   rfl

@@ -156,14 +156,15 @@ theorem stalk_vanishingIdeal_injective {X : Scheme.{u}} (x : X)
   let e := irreducibleComponentsEquivMinimalPrimes x
   have hval : ∀ (W : irreducibleComponents X) (hxW : x ∈ (W : Set X)),
       IdealSheafData.stalk (Scheme.IdealSheafData.vanishingIdeal
-        ⟨W.1, isClosed_of_mem_irreducibleComponents W.1 W.2⟩) x = (e ⟨W, hxW⟩).1.asIdeal :=
-    fun W hxW => stalk_vanishingIdeal_eq_of_mem_minimalPrimes x W hxW _ (e ⟨W, hxW⟩).2
+        ⟨W.val, isClosed_of_mem_irreducibleComponents W.val W.property⟩) x = (e
+            ⟨W, hxW⟩).val.asIdeal :=
+    fun W hxW => stalk_vanishingIdeal_eq_of_mem_minimalPrimes x W hxW _ (e ⟨W, hxW⟩).property
       (by
         rw [fromSpecStalk_irreducibleComponentsEquivMinimalPrimes x ⟨W, hxW⟩]
         exact (genericPoints.isGenericPoint_ofComponent W).mem)
   have heq : e ⟨⟨C, hC⟩, hxC⟩ = e ⟨⟨D, hD⟩, hxD⟩ := Subtype.ext
     (PrimeSpectrum.ext ((hval ⟨C, hC⟩ hxC).symm.trans (h.trans (hval ⟨D, hD⟩ hxD))))
-  exact congrArg (fun W : {W : irreducibleComponents X // x ∈ (W : Set X)} => (W.1 : Set X))
+  exact congrArg (fun W : {W : irreducibleComponents X // x ∈ (W : Set X)} => (W.val : Set X))
     (e.injective heq)
 
 /-! ### The local ring of a reduced closed subscheme along a single component -/
@@ -219,7 +220,7 @@ theorem stalk_eq_stalk_vanishingIdeal_of_forall_mem_closure {X : Scheme.{u}}
     have hwC₀ : K.subschemeι.base w ∈ C₀ :=
       h _ (by rw [← K.range_subschemeι]; exact ⟨w, rfl⟩) hxw
     have hwT : w ∈ T := by
-      show w ∈ closure ({w₀} : Set K.subscheme)
+      change w ∈ closure ({w₀} : Set K.subscheme)
       rw [K.subschemeι.isClosedEmbedding.isInducing.closure_eq_preimage_closure_image,
         Set.image_singleton, Set.mem_preimage, hw₀, hη.def]
       exact hwC₀
@@ -317,25 +318,25 @@ theorem module_finite_residueField_of_isClosed {k : Type u} [Field k] {Y : Schem
 
 /-- **A closed subscheme has separable residue field over `k` at a point lying over a node.**
 The residue field of the ambient curve at a node is separable over `k`
-(`Stacks.Curves.isSeparableExtension_residueField_of_isNode`), and a closed immersion identifies
-the two residue fields as extensions of `k`. -/
-theorem isSeparableExtension_residueField_of_isClosedImmersion_of_isNode
+(`Stacks.Curves.isTranscendentalSeparable_residueField_of_isNode`), and a closed immersion
+identifies the two residue fields as extensions of `k`. -/
+theorem isTranscendentalSeparable_residueField_of_isClosedImmersion_of_isNode
     (k : Type u) [Field k] {X Y : Scheme.{u}} [X.Over (Spec (.of k))]
     [LocallyOfFiniteType (X ↘ Spec (.of k))] (hX : topologicalKrullDim X = 1)
     (π : Y ⟶ X) [IsClosedImmersion π] (y : Y) (hnode : IsNode k X (π.base y)) :
     letI : Algebra k (Y.residueField y) :=
       ((Scheme.ΓSpecIso (.of k)).inv ≫ (π ≫ (X ↘ Spec (.of k))).appTop ≫
         Y.Γevaluation y).hom.toAlgebra
-    Algebra.IsSeparableExtension k (Y.residueField y) := by
+    Algebra.IsTranscendentalSeparable k (Y.residueField y) := by
   let algX : Algebra k (X.residueField (π.base y)) :=
     ((Scheme.ΓSpecIso (.of k)).inv ≫ (X ↘ Spec (.of k)).appTop ≫
       X.Γevaluation (π.base y)).hom.toAlgebra
-  have hsepX : Algebra.IsSeparableExtension k (X.residueField (π.base y)) :=
-    isSeparableExtension_residueField_of_isNode k X hX (π.base y) hnode
+  have hsepX : Algebra.IsTranscendentalSeparable k (X.residueField (π.base y)) :=
+    isTranscendentalSeparable_residueField_of_isNode k X hX (π.base y) hnode
   let algY : Algebra k (Y.residueField y) :=
     ((Scheme.ΓSpecIso (.of k)).inv ≫ (π ≫ (X ↘ Spec (.of k))).appTop ≫
       Y.Γevaluation y).hom.toAlgebra
-  exact Algebra.IsSeparableExtension.of_algEquiv
+  exact Algebra.IsTranscendentalSeparable.of_algEquiv
     { __ := RingEquiv.ofBijective (π.residueFieldMap y).hom
         (bijective_residueFieldMap_of_isClosedImmersion π y)
       commutes' := fun r => by
@@ -439,7 +440,7 @@ theorem exists_iso_sigma_spec_intersectionWithComplementaryCurve
   have : IsIso (Limits.Sigma.desc f) := by
     refine StacksTag09NE.isIso_sigmaDesc_of_disjointOpenCover _ f ?_ ?_
     · intro a b hab
-      show Disjoint (Set.range (W.fromSpecResidueField a)) (Set.range (W.fromSpecResidueField b))
+      change Disjoint (Set.range (W.fromSpecResidueField a)) (Set.range (W.fromSpecResidueField b))
       rw [Scheme.range_fromSpecResidueField, Scheme.range_fromSpecResidueField]
       exact Set.disjoint_singleton.mpr hab
     · intro w
@@ -447,15 +448,14 @@ theorem exists_iso_sigma_spec_intersectionWithComplementaryCurve
   refine ⟨W, K, fun w => inferInstance, alg, fun w => ?_, asIso (Limits.Sigma.desc f), fun w => ?_⟩
   · have hfin : Module.Finite k (K w) := module_finite_residueField_of_isClosed g w (hclosed w)
     have hmem := mem_support_of_intersectionWithComplementaryCurve I w
-    have hsep : Algebra.IsSeparableExtension k (K w) :=
-      isSeparableExtension_residueField_of_isClosedImmersion_of_isNode k hX_dimension
+    have hsep : Algebra.IsTranscendentalSeparable k (K w) :=
+      isTranscendentalSeparable_residueField_of_isClosedImmersion_of_isNode k hX_dimension
         J.subschemeι w (isNode_of_mem_support_of_mem_support_complementaryCurveIdeal
           hX_equidimensional hX_dimension hX_nodal I hY_equidimensional hY_dimension hmem.1 hmem.2)
     have : Algebra.IsAlgebraic k (K w) := Algebra.IsAlgebraic.of_finite k (K w)
-    exact ⟨hfin,
-      Stacks.AlgebraicGeometry.ProperSectionsGeom.isSeparable_of_isSeparableExtension_of_isAlgebraic
-        k (K w)⟩
-  · rw [asIso_hom, Limits.Sigma.ι_desc_assoc]
+    exact ⟨hfin, (Algebra.isSeparable_iff_isTranscendentalSeparable_and_isAlgebraic k (K w)).mpr
+      ⟨hsep, inferInstance⟩⟩
+  · rw [asIso_hom, Limits.Sigma.ι_comp_desc_assoc]
     exact fromSpecResidueField_comp w g
 
 end Stacks.Curves

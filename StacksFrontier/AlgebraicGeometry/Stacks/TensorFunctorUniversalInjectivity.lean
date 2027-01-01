@@ -75,7 +75,8 @@ theorem universallyInjective_algebraMap_tensorFunctor_of_coherentGeneration
   have : HasFiniteColimits (FibredSite.quasicoherentModules.{u, u + 1, u, u} B S hS
       𝒳.val.val.p 𝒳.val.isFiberedInGroupoids) := hasFiniteColimits_of_hasColimitsOfSize _
   have : HasCoproducts.{u} (FibredSite.quasicoherentModules.{u, u + 1, u, u} B S hS
-      𝒳.val.val.p 𝒳.val.isFiberedInGroupoids) := fun J ↦ HasColimitsOfSize.has_colimits_of_shape _
+      𝒳.val.val.p 𝒳.val.isFiberedInGroupoids) :=
+    ⟨fun _ ↦ HasColimitsOfSize.has_colimits_of_shape _⟩
   have : HasCoequalizers (FibredSite.quasicoherentModules.{u, u + 1, u, u} B S hS
       𝒳.val.val.p 𝒳.val.isFiberedInGroupoids) := HasFiniteColimits.out WalkingParallelPair
   have : PreservesColimitsOfShape WalkingParallelPair F :=

@@ -699,7 +699,7 @@ example : (componentOverForget M).sheafPushforwardContinuous (Type u)
       (componentwiseTopology J M) J ⋙ restrictSheaf J M (Type u) =
     Functor.pi' (fun i : M.I => localizationPullback (M.obj i) J) := rfl
 
-example : (formalCoproductSliceSheavesEquivalence J M (Type u)).1.functor =
+example : (formalCoproductSliceSheavesEquivalence J M (Type u)).val.functor =
     restrictSheaf J M (Type u) := rfl
 
 example : Functor.pi' (fun i : M.I => localizationPullback (M.obj i) J) ⋙
@@ -714,13 +714,13 @@ description is the family of componentwise restrictions, so the two functors her
 adjoint to that family and therefore agree. -/
 def componentPushforwardSliceIso (M : FormalCoproduct.{u} C) :
     Functor.pi (fun i : M.I => localizationPushforward (M.obj i) J) ⋙ Pi.functor M.I ≅
-      (formalCoproductSliceSheavesEquivalence J M (Type u)).1.inverse ⋙
+      (formalCoproductSliceSheavesEquivalence J M (Type u)).val.inverse ⋙
         (componentOverForget M).sheafPushforwardCocontinuous (Type u)
           (componentwiseTopology J M) J :=
   (componentLocalizationAdjunction J M).rightAdjointUniq
     ((((componentOverForget M).sheafAdjunctionCocontinuous (Type u)
           (componentwiseTopology J M) J).comp
-        (formalCoproductSliceSheavesEquivalence J M (Type u)).1.toAdjunction).ofNatIsoLeft
+        (formalCoproductSliceSheavesEquivalence J M (Type u)).val.toAdjunction).ofNatIsoLeft
       (Iso.refl _))
 
 /-- **The defining property of `componentPushforwardSliceIso`**: it is the comparison of two
@@ -732,17 +732,17 @@ theorem componentPushforwardSliceIso_inv_app_counit (M : FormalCoproduct.{u} C)
     (Functor.pi' fun i : M.I => localizationPullback (M.obj i) J).map
           ((componentPushforwardSliceIso J M).inv.app Z) ≫
         (componentLocalizationAdjunction J M).counit.app Z =
-      (formalCoproductSliceSheavesEquivalence J M (Type u)).1.functor.map
+      (formalCoproductSliceSheavesEquivalence J M (Type u)).val.functor.map
           (((componentOverForget M).sheafAdjunctionCocontinuous (Type u)
               (componentwiseTopology J M) J).counit.app
-            ((formalCoproductSliceSheavesEquivalence J M (Type u)).1.inverse.obj Z)) ≫
-        (formalCoproductSliceSheavesEquivalence J M (Type u)).1.counit.app Z := by
+            ((formalCoproductSliceSheavesEquivalence J M (Type u)).val.inverse.obj Z)) ≫
+        (formalCoproductSliceSheavesEquivalence J M (Type u)).val.counit.app Z := by
   have h : (Functor.pi' fun i : M.I => localizationPullback (M.obj i) J).map
         ((componentPushforwardSliceIso J M).inv.app Z) ≫
       (componentLocalizationAdjunction J M).counit.app Z =
       ((((componentOverForget M).sheafAdjunctionCocontinuous (Type u)
             (componentwiseTopology J M) J).comp
-          (formalCoproductSliceSheavesEquivalence J M (Type u)).1.toAdjunction).ofNatIsoLeft
+          (formalCoproductSliceSheavesEquivalence J M (Type u)).val.toAdjunction).ofNatIsoLeft
         (Iso.refl _)).counit.app Z :=
     Adjunction.rightAdjointUniq_hom_app_counit _ _ Z
   rw [h]
@@ -773,7 +773,7 @@ def pushPullProductIso (M : FormalCoproduct.{u} C)
   exact Functor.isoWhiskerLeft
         ((componentOverForget M).sheafPushforwardContinuous (Type u)
           (componentwiseTopology J M) J)
-        (Functor.isoWhiskerRight (formalCoproductSliceSheavesEquivalence J M (Type u)).1.unitIso
+        (Functor.isoWhiskerRight (formalCoproductSliceSheavesEquivalence J M (Type u)).val.unitIso
           ((componentOverForget M).sheafPushforwardCocontinuous (Type u)
             (componentwiseTopology J M) J)) ≪≫
       Functor.isoWhiskerLeft (Functor.pi' fun i : M.I => localizationPullback (M.obj i) J)
@@ -786,11 +786,11 @@ theorem pushPullProductIso_hom_app (M : FormalCoproduct.{u} C) (X : Sheaf J (Typ
     (pushPullProductIso J M (componentwiseTopology J M) rfl).hom.app X =
       ((componentOverForget M).sheafPushforwardCocontinuous (Type u)
             (componentwiseTopology J M) J).map
-          ((formalCoproductSliceSheavesEquivalence J M (Type u)).1.unitIso.hom.app
+          ((formalCoproductSliceSheavesEquivalence J M (Type u)).val.unitIso.hom.app
             (((componentOverForget M).sheafPushforwardContinuous (Type u)
               (componentwiseTopology J M) J).obj X)) ≫
         (componentPushforwardSliceIso J M).inv.app
-          ((formalCoproductSliceSheavesEquivalence J M (Type u)).1.functor.obj
+          ((formalCoproductSliceSheavesEquivalence J M (Type u)).val.functor.obj
             (((componentOverForget M).sheafPushforwardContinuous (Type u)
               (componentwiseTopology J M) J).obj X)) :=
   rfl

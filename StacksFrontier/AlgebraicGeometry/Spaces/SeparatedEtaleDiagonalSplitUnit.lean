@@ -104,11 +104,11 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (het : IsEtale B S hS f.hom)
   (hsep : IsSeparated B S hS f.hom)
-  (M : Modules.{u, u} B S hS (selfFibreSquare B S hS f).1 (selfFibreSquare B S hS f).2)
+  (M : Modules.{u, u} B S hS (selfFibreSquare B S hS f).obj (selfFibreSquare B S hS f).property)
 
 /-- The presheaf of sets of sections of an `𝒪`-module on the small étale site is a sheaf. -/
 theorem isSheaf_type_modules_val_presheaf :
-    Presieve.IsSheaf (SmallEtale.topology B S hS (selfFibreSquare B S hS f).1)
+    Presieve.IsSheaf (SmallEtale.topology B S hS (selfFibreSquare B S hS f).obj)
       (M.val.presheaf ⋙ forget AddCommGrpCat.{u}) := by
   rw [← isSheaf_iff_isSheaf_of_type]
   exact GrothendieckTopology.HasSheafCompose.isSheaf _ M.isSheaf
@@ -117,7 +117,7 @@ theorem isSheaf_type_modules_val_presheaf :
 over the base-changed piece `V ×_{X ×_Y X} X` and one over the complementary piece extend to a
 unique section over `V`. -/
 theorem existsUnique_glue_diagonalChartPair
-    (V : SmallEtale B S hS (selfFibreSquare B S hS f).1)
+    (V : SmallEtale B S hS (selfFibreSquare B S hS f).obj)
     (s : M.val.obj (op (diagonalChart B S hS f het hsep V)))
     (t : M.val.obj (op (diagonalChartComplement B S hS f het hsep V))) :
     ∃! x : M.val.obj (op V),
@@ -129,13 +129,13 @@ theorem existsUnique_glue_diagonalChartPair
 /-- **Extension by zero across the diagonal.**  The section of `M` over an étale chart `V` of
 `X ×_Y X` which restricts to a prescribed section on the piece `V ×_{X ×_Y X} X` cut out by the
 diagonal and to zero on the complementary piece. -/
-noncomputable def diagonalExtendByZero (V : SmallEtale B S hS (selfFibreSquare B S hS f).1)
+noncomputable def diagonalExtendByZero (V : SmallEtale B S hS (selfFibreSquare B S hS f).obj)
     (s : M.val.obj (op (diagonalChart B S hS f het hsep V))) : M.val.obj (op V) :=
   (existsUnique_glue_diagonalChartPair B S hS f het hsep M V s 0).choose
 
 /-- Extension by zero restricts to the prescribed section on the piece cut out by the
 diagonal. -/
-theorem diagonalExtendByZero_res (V : SmallEtale B S hS (selfFibreSquare B S hS f).1)
+theorem diagonalExtendByZero_res (V : SmallEtale B S hS (selfFibreSquare B S hS f).obj)
     (s : M.val.obj (op (diagonalChart B S hS f het hsep V))) :
     M.val.map (diagonalChartHom B S hS f het hsep V).op
         (diagonalExtendByZero B S hS f het hsep M V s) = s :=
@@ -143,14 +143,14 @@ theorem diagonalExtendByZero_res (V : SmallEtale B S hS (selfFibreSquare B S hS 
 
 /-- Extension by zero restricts to zero on the complementary piece. -/
 theorem diagonalExtendByZero_res_complement
-    (V : SmallEtale B S hS (selfFibreSquare B S hS f).1)
+    (V : SmallEtale B S hS (selfFibreSquare B S hS f).obj)
     (s : M.val.obj (op (diagonalChart B S hS f het hsep V))) :
     M.val.map (diagonalChartComplementHom B S hS f het hsep V).op
         (diagonalExtendByZero B S hS f het hsep M V s) = 0 :=
   (existsUnique_glue_diagonalChartPair B S hS f het hsep M V s 0).choose_spec.1.2
 
 /-- Extension by zero is the only section with the two prescribed restrictions. -/
-theorem eq_diagonalExtendByZero (V : SmallEtale B S hS (selfFibreSquare B S hS f).1)
+theorem eq_diagonalExtendByZero (V : SmallEtale B S hS (selfFibreSquare B S hS f).obj)
     (s : M.val.obj (op (diagonalChart B S hS f het hsep V))) (x : M.val.obj (op V))
     (h₁ : M.val.map (diagonalChartHom B S hS f het hsep V).op x = s)
     (h₂ : M.val.map (diagonalChartComplementHom B S hS f het hsep V).op x = 0) :
@@ -158,7 +158,7 @@ theorem eq_diagonalExtendByZero (V : SmallEtale B S hS (selfFibreSquare B S hS f
   (existsUnique_glue_diagonalChartPair B S hS f het hsep M V s 0).choose_spec.2 x ⟨h₁, h₂⟩
 
 /-- Extension by zero is additive. -/
-theorem diagonalExtendByZero_add (V : SmallEtale B S hS (selfFibreSquare B S hS f).1)
+theorem diagonalExtendByZero_add (V : SmallEtale B S hS (selfFibreSquare B S hS f).obj)
     (s s' : M.val.obj (op (diagonalChart B S hS f het hsep V))) :
     diagonalExtendByZero B S hS f het hsep M V (s + s') =
       diagonalExtendByZero B S hS f het hsep M V s +
@@ -177,15 +177,16 @@ extension of `s` by zero.
 The restricted scalar is passed as a separate argument with its defining equation rather than
 written out, because the elaborated type of an applied morphism of `RingCat` is not the sort
 coercion of its target and the scalar action on the sections is then not found. -/
-theorem diagonalExtendByZero_smul (V : SmallEtale B S hS (selfFibreSquare B S hS f).1)
+theorem diagonalExtendByZero_smul (V : SmallEtale B S hS (selfFibreSquare B S hS f).obj)
     (r : ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-      (selfFibreSquare B S hS f).1 (selfFibreSquare B S hS f).2).O)).obj.obj (op V))
+      (selfFibreSquare B S hS f).obj (selfFibreSquare B S hS f).property).O)).obj.obj (op V))
     (r' : ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-      (selfFibreSquare B S hS f).1
-      (selfFibreSquare B S hS f).2).O)).obj.obj (op (diagonalChart B S hS f het hsep V)))
+      (selfFibreSquare B S hS f).obj
+      (selfFibreSquare B S hS f).property).O)).obj.obj (op (diagonalChart B S hS f het hsep V)))
     (hr : ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-      (selfFibreSquare B S hS f).1
-      (selfFibreSquare B S hS f).2).O)).obj.map (diagonalChartHom B S hS f het hsep V).op r = r')
+      (selfFibreSquare B S hS f).obj
+      (selfFibreSquare B S hS f).property).O)).obj.map
+          (diagonalChartHom B S hS f het hsep V).op r = r')
     (s : M.val.obj (op (diagonalChart B S hS f het hsep V))) :
     diagonalExtendByZero B S hS f het hsep M V (r' • s) =
       r • diagonalExtendByZero B S hS f het hsep M V s := by
@@ -200,7 +201,7 @@ theorem diagonalExtendByZero_smul (V : SmallEtale B S hS (selfFibreSquare B S hS
 
 /-- Restricting along `j` and then `c` agrees with restricting along `b` and then `a`, when
 `a ≫ b = c ≫ j`. -/
-private theorem map_map_eq_of_comp_eq {P Q W V : SmallEtale B S hS (selfFibreSquare B S hS f).1}
+private theorem map_map_eq_of_comp_eq {P Q W V : SmallEtale B S hS (selfFibreSquare B S hS f).obj}
     (a : P ⟶ Q) (b : Q ⟶ V) (c : P ⟶ W) (j : W ⟶ V) (h : a ≫ b = c ≫ j)
     (x : M.val.obj (op V)) :
     M.val.map c.op (M.val.map j.op x) = M.val.map a.op (M.val.map b.op x) :=
@@ -212,7 +213,7 @@ private theorem map_map_eq_of_comp_eq {P Q W V : SmallEtale B S hS (selfFibreSqu
 along a morphism of charts is the extension of the restricted section: the two pieces of the
 smaller chart map to the two pieces of the larger one. -/
 theorem diagonalExtendByZero_naturality
-    {W V : SmallEtale B S hS (selfFibreSquare B S hS f).1} (j : W ⟶ V)
+    {W V : SmallEtale B S hS (selfFibreSquare B S hS f).obj} (j : W ⟶ V)
     (s : M.val.obj (op (diagonalChart B S hS f het hsep V))) :
     M.val.map j.op (diagonalExtendByZero B S hS f het hsep M V s) =
       diagonalExtendByZero B S hS f het hsep M W
@@ -232,11 +233,11 @@ cartesian projection.**  This is
 `AlgebraicGeometry.Space.smallBaseChangeSharp_counit` read at one chart, the comparison being
 with the identity structure map of étale restriction. -/
 theorem smallBaseChangeSharp_app_diagonalChartHom
-    (V : SmallEtale B S hS (selfFibreSquare B S hS f).1) :
+    (V : SmallEtale B S hS (selfFibreSquare B S hS f).obj) :
     (smallBaseChangeSharp B S hS (selfFibreDiagonal B S hS f)
       (relativelyRepresentable_selfFibreDiagonal B S hS f hsep)).hom.app (op V) =
-      (smallEtaleRingSheaf B S hS (selfFibreSquare B S hS f).1
-        (selfFibreSquare B S hS f).2).obj.map
+      (smallEtaleRingSheaf B S hS (selfFibreSquare B S hS f).obj
+        (selfFibreSquare B S hS f).property).obj.map
         (diagonalChartHom B S hS f het hsep V).op :=
   ((NatTrans.congr_app (smallBaseChangeSharp_counit B S hS (selfFibreDiagonal B S hS f)
     (isEtale_selfFibreDiagonal B S hS f het)
@@ -252,8 +253,8 @@ noncomputable abbrev diagonalRestrict :=
 /-- `Δ_*Δ^*ℳ`: the direct image along the diagonal of the restriction of `ℳ`, taken through
 base change of charts.  This is the target of the unit of
 `AlgebraicGeometry.Space.diagonalSmallBaseChangeAdjunction` at `ℳ`. -/
-noncomputable def diagonalPushforwardRestrict : Modules.{u, u} B S hS (selfFibreSquare B S hS f).1
-    (selfFibreSquare B S hS f).2 :=
+noncomputable def diagonalPushforwardRestrict : Modules.{u, u} B S hS (selfFibreSquare B S hS f).obj
+    (selfFibreSquare B S hS f).property :=
   (smallBaseChangeModulePushforward.{u, u} B S hS (selfFibreDiagonal B S hS f)
       (relativelyRepresentable_selfFibreDiagonal B S hS f hsep)).obj
     (diagonalRestrict B S hS f het M)
@@ -262,7 +263,7 @@ noncomputable def diagonalPushforwardRestrict : Modules.{u, u} B S hS (selfFibre
 `Δ^*ℳ` over `V ×_{X ×_Y X} X` are the sections of `ℳ` over the chart `V ×_{X ×_Y X} X` of
 `X ×_Y X`, and this is `AlgebraicGeometry.Space.diagonalExtendByZero` read through that
 identification. -/
-noncomputable def extendByZeroRestrictFun (V : SmallEtale B S hS (selfFibreSquare B S hS f).1) :
+noncomputable def extendByZeroRestrictFun (V : SmallEtale B S hS (selfFibreSquare B S hS f).obj) :
     (diagonalRestrict B S hS f het M).val.obj
       (op ((smallBaseChange B S hS (selfFibreDiagonal B S hS f)
       (relativelyRepresentable_selfFibreDiagonal B S hS f hsep)).obj V)) →
@@ -271,12 +272,12 @@ noncomputable def extendByZeroRestrictFun (V : SmallEtale B S hS (selfFibreSquar
 
 /-- **Extension by zero, on the sections of `Δ_*Δ^*ℳ` over a chart.**  The same map, read on the
 sections of the direct image, which are the sections of `Δ^*ℳ` over the base-changed chart. -/
-noncomputable def extendByZeroFun (V : SmallEtale B S hS (selfFibreSquare B S hS f).1) :
+noncomputable def extendByZeroFun (V : SmallEtale B S hS (selfFibreSquare B S hS f).obj) :
     (diagonalPushforwardRestrict B S hS f het hsep M).val.obj (op V) → M.val.obj (op V) :=
   extendByZeroRestrictFun B S hS f het hsep M V
 
 /-- Extension by zero is additive, on the sections of `Δ^*ℳ`. -/
-theorem extendByZeroRestrictFun_add (V : SmallEtale B S hS (selfFibreSquare B S hS f).1)
+theorem extendByZeroRestrictFun_add (V : SmallEtale B S hS (selfFibreSquare B S hS f).obj)
     (x y : (diagonalRestrict B S hS f het M).val.obj
       (op ((smallBaseChange B S hS (selfFibreDiagonal B S hS f)
       (relativelyRepresentable_selfFibreDiagonal B S hS f hsep)).obj V))) :
@@ -286,7 +287,7 @@ theorem extendByZeroRestrictFun_add (V : SmallEtale B S hS (selfFibreSquare B S 
   diagonalExtendByZero_add B S hS f het hsep M V x y
 
 /-- Extension by zero is additive, on the sections of `Δ_*Δ^*ℳ`. -/
-theorem extendByZeroFun_add (V : SmallEtale B S hS (selfFibreSquare B S hS f).1)
+theorem extendByZeroFun_add (V : SmallEtale B S hS (selfFibreSquare B S hS f).obj)
     (x y : (diagonalPushforwardRestrict B S hS f het hsep M).val.obj (op V)) :
     extendByZeroFun B S hS f het hsep M V (x + y) =
       extendByZeroFun B S hS f het hsep M V x + extendByZeroFun B S hS f het hsep M V y :=
@@ -295,10 +296,11 @@ theorem extendByZeroFun_add (V : SmallEtale B S hS (selfFibreSquare B S hS f).1)
 /-- Extension by zero is semilinear, on the sections of `Δ^*ℳ`: the scalar is restricted along
 the cartesian projection.  As in `AlgebraicGeometry.Space.diagonalExtendByZero_smul` the
 restricted scalar is a separate argument with its defining equation. -/
-theorem extendByZeroRestrictFun_smul (V : SmallEtale B S hS (selfFibreSquare B S hS f).1)
+theorem extendByZeroRestrictFun_smul (V : SmallEtale B S hS (selfFibreSquare B S hS f).obj)
     (r : ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-      (selfFibreSquare B S hS f).1 (selfFibreSquare B S hS f).2).O)).obj.obj (op V))
-    (r₁ : ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).obj.obj
+      (selfFibreSquare B S hS f).obj (selfFibreSquare B S hS f).property).O)).obj.obj (op V))
+    (r₁ : ((Stacks.SheafOfModules.Tensor.ringSheaf
+        (smallEtaleRingedSite B S hS X.obj X.property).O)).obj.obj
       (op ((smallBaseChange B S hS (selfFibreDiagonal B S hS f)
         (relativelyRepresentable_selfFibreDiagonal B S hS f hsep)).obj V)))
     (hr : (smallBaseChangeSharp B S hS (selfFibreDiagonal B S hS f)
@@ -316,9 +318,9 @@ theorem extendByZeroRestrictFun_smul (V : SmallEtale B S hS (selfFibreSquare B S
 sections is restriction of scalars along the structure map of base change, which is restriction
 of regular functions along the cartesian projection by
 `AlgebraicGeometry.Space.smallBaseChangeSharp_app_diagonalChartHom`. -/
-theorem extendByZeroFun_smul (V : SmallEtale B S hS (selfFibreSquare B S hS f).1)
+theorem extendByZeroFun_smul (V : SmallEtale B S hS (selfFibreSquare B S hS f).obj)
     (r : ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-      (selfFibreSquare B S hS f).1 (selfFibreSquare B S hS f).2).O)).obj.obj (op V))
+      (selfFibreSquare B S hS f).obj (selfFibreSquare B S hS f).property).O)).obj.obj (op V))
     (x : (diagonalPushforwardRestrict B S hS f het hsep M).val.obj (op V)) :
     extendByZeroFun B S hS f het hsep M V (r • x) =
       r • extendByZeroFun B S hS f het hsep M V x :=
@@ -326,7 +328,7 @@ theorem extendByZeroFun_smul (V : SmallEtale B S hS (selfFibreSquare B S hS f).1
 
 
 /-- Extension by zero restricts to the given section on the piece cut out by the diagonal. -/
-theorem extendByZeroRestrictFun_res (V : SmallEtale B S hS (selfFibreSquare B S hS f).1)
+theorem extendByZeroRestrictFun_res (V : SmallEtale B S hS (selfFibreSquare B S hS f).obj)
     (x : (diagonalRestrict B S hS f het M).val.obj
       (op ((smallBaseChange B S hS (selfFibreDiagonal B S hS f)
       (relativelyRepresentable_selfFibreDiagonal B S hS f hsep)).obj V))) :
@@ -336,7 +338,7 @@ theorem extendByZeroRestrictFun_res (V : SmallEtale B S hS (selfFibreSquare B S 
 
 /-- Extension by zero is natural in the chart, on the sections of `Δ^*ℳ`. -/
 theorem extendByZeroRestrictFun_naturality
-    {W V : SmallEtale B S hS (selfFibreSquare B S hS f).1} (j : W ⟶ V)
+    {W V : SmallEtale B S hS (selfFibreSquare B S hS f).obj} (j : W ⟶ V)
     (x : (diagonalRestrict B S hS f het M).val.obj
       (op ((smallBaseChange B S hS (selfFibreDiagonal B S hS f)
       (relativelyRepresentable_selfFibreDiagonal B S hS f hsep)).obj V))) :
@@ -349,7 +351,7 @@ theorem extendByZeroRestrictFun_naturality
 
 /-- Extension by zero is natural in the chart, on the sections of `Δ_*Δ^*ℳ`. -/
 theorem extendByZeroFun_naturality
-    {W V : SmallEtale B S hS (selfFibreSquare B S hS f).1} (j : W ⟶ V)
+    {W V : SmallEtale B S hS (selfFibreSquare B S hS f).obj} (j : W ⟶ V)
     (x : (diagonalPushforwardRestrict B S hS f het hsep M).val.obj (op V)) :
     extendByZeroFun B S hS f het hsep M W
         ((diagonalPushforwardRestrict B S hS f het hsep M).val.map j.op x) =
@@ -357,10 +359,10 @@ theorem extendByZeroFun_naturality
   extendByZeroRestrictFun_naturality B S hS f het hsep M j x
 
 /-- Extension by zero over one chart, as an `𝒪(V)`-linear map. -/
-noncomputable def extendByZeroLinear (V : SmallEtale B S hS (selfFibreSquare B S hS f).1) :
+noncomputable def extendByZeroLinear (V : SmallEtale B S hS (selfFibreSquare B S hS f).obj) :
     (diagonalPushforwardRestrict B S hS f het hsep M).val.obj (op V) →ₗ[
       ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-        (selfFibreSquare B S hS f).1 (selfFibreSquare B S hS f).2).O)).obj.obj (op V)]
+        (selfFibreSquare B S hS f).obj (selfFibreSquare B S hS f).property).O)).obj.obj (op V)]
       M.val.obj (op V) where
   toFun := extendByZeroFun B S hS f het hsep M V
   map_add' := extendByZeroFun_add B S hS f het hsep M V
@@ -376,12 +378,12 @@ category of the `app` field is phrased. -/
 noncomputable def diagonalExtendByZeroHomVal :
     (diagonalPushforwardRestrict B S hS f het hsep M).val ⟶ M.val where
   app V :=
-    letI : Module ((smallEtaleRingSheaf B S hS (selfFibreSquare B S hS f).1
-        (selfFibreSquare B S hS f).2).obj.obj V)
+    letI : Module ((smallEtaleRingSheaf B S hS (selfFibreSquare B S hS f).obj
+        (selfFibreSquare B S hS f).property).obj.obj V)
         ((diagonalPushforwardRestrict B S hS f het hsep M).val.obj V) :=
       ((diagonalPushforwardRestrict B S hS f het hsep M).val.obj V).isModule
-    letI : Module ((smallEtaleRingSheaf B S hS (selfFibreSquare B S hS f).1
-        (selfFibreSquare B S hS f).2).obj.obj V) (M.val.obj V) :=
+    letI : Module ((smallEtaleRingSheaf B S hS (selfFibreSquare B S hS f).obj
+        (selfFibreSquare B S hS f).property).obj.obj V) (M.val.obj V) :=
       (M.val.obj V).isModule
     ModuleCat.ofHom (X := (diagonalPushforwardRestrict B S hS f het hsep M).val.obj V)
       (Y := M.val.obj V)

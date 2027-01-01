@@ -144,10 +144,10 @@ private theorem idealQuotientMap_relative_surjective_implies_surjective
     intro z
     obtain ⟨a, rfl⟩ := Submodule.mkQ_surjective (relativeCotangentSubmodule A) z
     obtain ⟨b, hb, hdiff⟩ :=
-      exists_maximalIdeal_lift_of_idealQuotientMap_surjective f hB hA hmap hf a.2
+      exists_maximalIdeal_lift_of_idealQuotientMap_surjective f hB hA hmap hf a.property
     refine ⟨Submodule.mkQ (relativeCotangentSubmodule B) ⟨b, hb⟩, ?_⟩
     change Submodule.mkQ (relativeCotangentSubmodule A)
-        (maximalIdealMap f ⟨b, hb⟩) = Submodule.mkQ _ ⟨a, a.2⟩
+        (maximalIdealMap f ⟨b, hb⟩) = Submodule.mkQ _ ⟨a, a.property⟩
     exact (Submodule.Quotient.eq _).mpr hdiff
   exact (surjective_iff_cotangentSpaceMap_surjective f).2
     ((cotangentSpaceMap_surjective_iff_relativeCotangentSpaceMap_surjective f).2 hrel)
@@ -167,7 +167,7 @@ private theorem idealQuotientMap_maximalSq_surjective_implies_surjective
     intro z
     obtain ⟨a, rfl⟩ := (maximalIdeal A).toCotangent_surjective z
     obtain ⟨b, hb, hdiff⟩ :=
-      exists_maximalIdeal_lift_of_idealQuotientMap_surjective f hB hA hmap hf a.2
+      exists_maximalIdeal_lift_of_idealQuotientMap_surjective f hB hA hmap hf a.property
     refine ⟨(maximalIdeal B).toCotangent ⟨b, hb⟩, ?_⟩
     rw [Ideal.mapCotangent_toCotangent]
     exact (maximalIdeal A).toCotangent_eq.mpr hdiff

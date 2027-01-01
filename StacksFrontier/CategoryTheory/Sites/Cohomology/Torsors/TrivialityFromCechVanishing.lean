@@ -63,11 +63,11 @@ theorem isTrivial_of_subsingleton_cechH1 (hE : E.sieve₀ ∈ J U)
     (G : Sheaf J AddCommGrpCat.{max a u v w})
     (hvanish : Subsingleton (cechH1 E G.obj))
     (F : AbelianTorsor (G.over U))
-    (hs : ∀ i, Nonempty (F.1.presheaf.obj (op (Over.mk (E.f i))))) :
-    F.1.IsTrivial := by
+    (hs : ∀ i, Nonempty (F.val.presheaf.obj (op (Over.mk (E.f i))))) :
+    F.val.IsTrivial := by
   let T : AbelianTorsor (G.over U) :=
     ⟨trivialTorsor (abelianSheafAsGroupSheaf (G.over U)), trivialTorsor_isTorsor _⟩
-  have hTs : ∀ i, Nonempty (T.1.presheaf.obj (op (Over.mk (E.f i)))) := fun i =>
+  have hTs : ∀ i, Nonempty (T.val.presheaf.obj (op (Over.mk (E.f i)))) := fun i =>
     ⟨(1 : (abelianSheafAsGroupSheaf (G.over U)).presheaf.obj (op (Over.mk (E.f i))))⟩
   have hclass : (⟨Quotient.mk (torsorSetoid (G.over U)) F, ⟨F, rfl, hs⟩⟩ :
         LocallyTrivialClass E G) =

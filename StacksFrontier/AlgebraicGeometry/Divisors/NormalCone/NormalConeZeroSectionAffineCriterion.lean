@@ -113,21 +113,21 @@ the datum kills the degree-one homogeneous sections over the affine opens of `X`
 theorem Situation.algebraPairEquiv_eq_zero_iff {T : Scheme.{u}} (g : T ⟶ D.X)
     (φ : Under.mk D.algebraSheaf.hom.hom ⟶ Under.mk g.c) :
     D.algebraPairEquiv g φ = 0 ↔
-      ∀ (U : D.X.affineOpens) (x : D.L.val.obj (op U.1)),
-        (φ.right.app (op U.1)).hom
-          (D.algebraSheafIncl 1 U.1 (D.symmetricAlgebraGen.val.app (op U.1) x)) = 0 := by
+      ∀ (U : D.X.affineOpens) (x : D.L.val.obj (op U.val)),
+        (φ.right.app (op U.val)).hom
+          (D.algebraSheafIncl 1 U.val (D.symmetricAlgebraGen.val.app (op U.val) x)) = 0 := by
   have key (ψ : D.L ⟶ (Scheme.Modules.pushforward g).obj
         (SheafOfModules.unit T.ringCatSheaf))
       (hψ : ∀ U : D.X.affineOpens,
-        (D.algebraPairEquiv g φ).val.app (op U.1) = ψ.val.app (op U.1)) :
+        (D.algebraPairEquiv g φ).val.app (op U.val) = ψ.val.app (op U.val)) :
       D.algebraPairEquiv g φ = ψ :=
     Stacks.BasisRestriction.moduleSheafHom_ext_onBasis D.L _
-      (fun U : D.X.affineOpens => U.1)
+      (fun U : D.X.affineOpens => U.val)
       (by rw [Subtype.range_coe]; exact D.X.isBasis_affineOpens) _ ψ hψ
   refine ⟨fun h U x => ?_, fun h => key 0 fun U => ModuleCat.hom_ext (LinearMap.ext fun x => ?_)⟩
-  · rw [← D.algebraPairEquiv_val_app g φ U.1 x, h]
+  · rw [← D.algebraPairEquiv_val_app g φ U.val x, h]
     rfl
-  · rw [D.algebraPairEquiv_val_app g φ U.1 x, h U x]
+  · rw [D.algebraPairEquiv_val_app g φ U.val x, h U x]
     rfl
 
 /-- **The relative-spectrum pair of the comparison from the vector bundle of the line bundle to
@@ -154,9 +154,9 @@ homogeneous sections over the affine opens of the base.** -/
 theorem Situation.totalSpaceHomEquiv_comp_vectorBundleToTotalSpace_snd_eq_zero_iff
     {T : Scheme.{u}} (k : T ⟶ AlgebraicGeometry.Scheme.Modules.vectorBundle D.X D.L) :
     (D.totalSpaceHomEquiv T (k ≫ D.vectorBundleToTotalSpace)).2 = 0 ↔
-      ∀ (U : D.X.affineOpens) (x : D.L.val.obj (op U.1)),
-        ((RelativeSpecPair.pullback k D.vectorBundlePair).2.right.app (op U.1)).hom
-          (D.algebraSheafIncl 1 U.1 (D.symmetricAlgebraGen.val.app (op U.1) x)) = 0 := by
+      ∀ (U : D.X.affineOpens) (x : D.L.val.obj (op U.val)),
+        ((RelativeSpecPair.pullback k D.vectorBundlePair).2.right.app (op U.val)).hom
+          (D.algebraSheafIncl 1 U.val (D.symmetricAlgebraGen.val.app (op U.val) x)) = 0 := by
   refine Iff.trans (iff_of_eq (congrArg
     (fun z : T ⟶ D.totalSpace => ((D.totalSpaceHomEquiv T z).2 = 0))
     ((congrArg (k ≫ ·) D.vectorBundleToTotalSpace_eq_pairToHom).trans
@@ -193,11 +193,11 @@ theorem eq_comp_normalConeZeroSection_iff_affineOpens {T : Scheme.{u}}
     (hbase : m ≫ normalConeToBase D.subschemeι = g) :
     m = g ≫ normalConeZeroSection D ↔
       ∀ (U : D.subscheme.affineOpens)
-        (x : (conormalSheafDegreeOne D.subschemeι).val.obj (op U.1)),
+        (x : (conormalSheafDegreeOne D.subschemeι).val.obj (op U.val)),
         ((RelativeSpecPair.pullback (m ≫ normalConeToNormalBundle D.subschemeι)
-            (conormalSituation D).vectorBundlePair).2.right.app (op U.1)).hom
-          ((conormalSituation D).algebraSheafIncl 1 U.1
-            ((conormalSituation D).symmetricAlgebraGen.val.app (op U.1) x)) = 0 := by
+            (conormalSituation D).vectorBundlePair).2.right.app (op U.val)).hom
+          ((conormalSituation D).algebraSheafIncl 1 U.val
+            ((conormalSituation D).symmetricAlgebraGen.val.app (op U.val) x)) = 0 := by
   have hassoc : m ≫ (totalSpaceIsoNormalCone D).inv =
       (m ≫ normalConeToNormalBundle D.subschemeι) ≫
         (conormalSituation D).vectorBundleToTotalSpace :=
@@ -229,15 +229,15 @@ theorem normalConeNested_eq_comp_normalConeZeroSection_iff_affineOpens :
           normalConeMapOfFactorization iZ DY.subschemeι f hf =
         normalConeToBase f ≫ f ≫ normalConeZeroSection DY ↔
       ∀ (U : DY.subscheme.affineOpens)
-        (x : (conormalSheafDegreeOne DY.subschemeι).val.obj (op U.1)),
+        (x : (conormalSheafDegreeOne DY.subschemeι).val.obj (op U.val)),
         ((RelativeSpecPair.pullback
             ((normalConeMapOfSquare f iZ (𝟙 Z) DY.subschemeι
                   ((Category.id_comp iZ).trans hf.symm) ≫
                 normalConeMapOfFactorization iZ DY.subschemeι f hf) ≫
               normalConeToNormalBundle DY.subschemeι)
-            (conormalSituation DY).vectorBundlePair).2.right.app (op U.1)).hom
-          ((conormalSituation DY).algebraSheafIncl 1 U.1
-            ((conormalSituation DY).symmetricAlgebraGen.val.app (op U.1) x)) = 0 := by
+            (conormalSituation DY).vectorBundlePair).2.right.app (op U.val)).hom
+          ((conormalSituation DY).algebraSheafIncl 1 U.val
+            ((conormalSituation DY).symmetricAlgebraGen.val.app (op U.val) x)) = 0 := by
   rw [← Category.assoc (normalConeToBase f) f (normalConeZeroSection DY)]
   exact eq_comp_normalConeZeroSection_iff_affineOpens DY _ _
     (normalConeNested_comp_normalConeToBase DY iZ f hf)

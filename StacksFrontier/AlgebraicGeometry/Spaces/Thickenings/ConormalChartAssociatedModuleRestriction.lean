@@ -108,14 +108,14 @@ the propositions naming it.**  The morphism `g` does not occur in the identifica
 two spellings of it give isomorphisms of one type, and substituting one for the other leaves only
 propositions to match. -/
 theorem conormalModuleEtaleRestrictionCanonicalIso_congr
-    (Zc : ClosedSubspaces B S hS X.1) (Z' : ClosedSubspaces B S hS X₂.1) {g g₂ : X ⟶ X₂}
-    (f : (⟨Zc.1.toFunctor, Zc.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS))
+    (Zc : ClosedSubspaces B S hS X.obj) (Z' : ClosedSubspaces B S hS X₂.obj) {g g₂ : X ⟶ X₂}
+    (f : (⟨Zc.val.toFunctor, Zc.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS))
     (hgg : g = g₂)
     (hsq : subspaceInclusion B S hS X Zc ≫ g = f ≫ subspaceInclusion B S hS X₂ Z')
-    (hcart : IsPullback Zc.1.ι f.hom g.hom Z'.1.ι) (hg : IsEtale B S hS g.hom)
+    (hcart : IsPullback Zc.val.ι f.hom g.hom Z'.val.ι) (hg : IsEtale B S hS g.hom)
     (hsq₂ : subspaceInclusion B S hS X Zc ≫ g₂ = f ≫ subspaceInclusion B S hS X₂ Z')
-    (hcart₂ : IsPullback Zc.1.ι f.hom g₂.hom Z'.1.ι) (hg₂ : IsEtale B S hS g₂.hom) :
+    (hcart₂ : IsPullback Zc.val.ι f.hom g₂.hom Z'.val.ι) (hg₂ : IsEtale B S hS g₂.hom) :
     conormalModuleEtaleRestrictionCanonicalIso B S hS Zc Z' g f hsq hcart hg =
       conormalModuleEtaleRestrictionCanonicalIso B S hS Zc Z' g₂ f hsq₂ hcart₂ hg₂ := by
   subst hgg
@@ -127,14 +127,14 @@ subspaces.**  That morphism occurs in the identification's type, under
 equality is a hypothesis, so that proof irrelevance frees the consumer from producing it as a
 particular `congrArg`. -/
 theorem conormalModuleEtaleRestrictionCanonicalIso_hom_eq_of_eq
-    (Zc : ClosedSubspaces B S hS X.1) (Z' : ClosedSubspaces B S hS X₂.1) (g : X ⟶ X₂)
-    {f f₂ : (⟨Zc.1.toFunctor, Zc.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS)}
+    (Zc : ClosedSubspaces B S hS X.obj) (Z' : ClosedSubspaces B S hS X₂.obj) (g : X ⟶ X₂)
+    {f f₂ : (⟨Zc.val.toFunctor, Zc.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS)}
     (hff : f = f₂)
     (hsq : subspaceInclusion B S hS X Zc ≫ g = f ≫ subspaceInclusion B S hS X₂ Z')
-    (hcart : IsPullback Zc.1.ι f.hom g.hom Z'.1.ι) (hg : IsEtale B S hS g.hom)
+    (hcart : IsPullback Zc.val.ι f.hom g.hom Z'.val.ι) (hg : IsEtale B S hS g.hom)
     (hsq₂ : subspaceInclusion B S hS X Zc ≫ g = f₂ ≫ subspaceInclusion B S hS X₂ Z')
-    (hcart₂ : IsPullback Zc.1.ι f₂.hom g.hom Z'.1.ι)
+    (hcart₂ : IsPullback Zc.val.ι f₂.hom g.hom Z'.val.ι)
     (e : (modulePullback B S hS f).obj (conormalModule B S hS X₂ Z') =
       (modulePullback B S hS f₂).obj (conormalModule B S hS X₂ Z')) :
     (conormalModuleEtaleRestrictionCanonicalIso B S hS Zc Z' g f hsq hcart hg).hom =
@@ -150,18 +150,18 @@ end Congr
 section Restriction
 
 variable {X' : AlgebraicSpaces B S hS}
-variable (Z : ClosedSubspaces B S hS X'.1) (U' V' : SmallEtale B S hS X'.1) (m : V' ⟶ U')
+variable (Z : ClosedSubspaces B S hS X'.obj) (U' V' : SmallEtale B S hS X'.obj) (m : V' ⟶ U')
     {T T₂ : BigFppfOver B S hS}
-    (incl : T ⟶ (SmallEtale.toOver B S hS X'.1).obj U')
+    (incl : T ⟶ (SmallEtale.toOver B S hS X'.obj).obj U')
     (hincl : AlgebraicGeometry.IsClosedImmersion ((BigFppfOver.toScheme B S hS).map incl))
-    (c : yoneda.obj T ⟶ Z.1.toFunctor)
-    (hpb : IsPullback (yoneda.map incl) c U'.1.hom Z.1.ι)
-    (incl₂ : T₂ ⟶ (SmallEtale.toOver B S hS X'.1).obj V')
+    (c : yoneda.obj T ⟶ Z.val.toFunctor)
+    (hpb : IsPullback (yoneda.map incl) c U'.obj.hom Z.val.ι)
+    (incl₂ : T₂ ⟶ (SmallEtale.toOver B S hS X'.obj).obj V')
     (hincl₂ : AlgebraicGeometry.IsClosedImmersion ((BigFppfOver.toScheme B S hS).map incl₂))
-    (c₂ : yoneda.obj T₂ ⟶ Z.1.toFunctor)
-    (hpb₂ : IsPullback (yoneda.map incl₂) c₂ V'.1.hom Z.1.ι)
+    (c₂ : yoneda.obj T₂ ⟶ Z.val.toFunctor)
+    (hpb₂ : IsPullback (yoneda.map incl₂) c₂ V'.obj.hom Z.val.ι)
     (σ : T₂ ⟶ T)
-    (hσ : σ ≫ incl = incl₂ ≫ (SmallEtale.toOver B S hS X'.1).map m)
+    (hσ : σ ≫ incl = incl₂ ≫ (SmallEtale.toOver B S hS X'.obj).map m)
     (hσc : yoneda.map σ ≫ c = c₂)
 
 include hpb hpb₂ hσ hσc in
@@ -172,9 +172,9 @@ cartesian: that is `CategoryTheory.IsPullback.of_bot`, with the bottom square `h
 rectangle `hpb₂` read through the two factorizations `hσc` and the triangle of `m` over `X'`. -/
 theorem isPullback_presentedChartMap :
     IsPullback (yoneda.map incl₂) (yoneda.map σ)
-      (yoneda.map ((SmallEtale.toOver B S hS X'.1).map m)) (yoneda.map incl) := by
+      (yoneda.map ((SmallEtale.toOver B S hS X'.obj).map m)) (yoneda.map incl) := by
   refine IsPullback.of_bot (h₂₁ := yoneda.map incl) ?_ ?_ hpb
-  · have hV : yoneda.map ((SmallEtale.toOver B S hS X'.1).map m) ≫ U'.1.hom = V'.1.hom :=
+  · have hV : yoneda.map ((SmallEtale.toOver B S hS X'.obj).map m) ≫ U'.obj.hom = V'.obj.hom :=
       CostructuredArrow.w _
     rw [hσc, hV]
     exact hpb₂
@@ -201,7 +201,7 @@ theorem presentedRangeMap_square :
           (closedSubspaceRange B S hS incl hincl) := by
   apply ObjectProperty.hom_ext
   change (Subfunctor.range (yoneda.map incl₂)).ι ≫
-      yoneda.map ((SmallEtale.toOver B S hS X'.1).map m) =
+      yoneda.map ((SmallEtale.toOver B S hS X'.obj).map m) =
     ((rangeIsoPresheaf B S hS incl₂ hincl₂).inv ≫
       yoneda.map σ ≫ (rangeIsoPresheaf B S hS incl hincl).hom) ≫
       (Subfunctor.range (yoneda.map incl)).ι
@@ -249,9 +249,9 @@ include hpb hpb₂ hσ hσc in
 the ranges of their closed immersions, along `AlgebraicGeometry.Space.rangeIsoPresheaf`, by
 `CategoryTheory.IsPullback.of_iso`. -/
 theorem isPullback_presentedRangeMap :
-    IsPullback (closedSubspaceRange B S hS incl₂ hincl₂).1.ι
+    IsPullback (closedSubspaceRange B S hS incl₂ hincl₂).val.ι
       (presentedRangeMap B S hS U' V' incl hincl incl₂ hincl₂ σ).hom
-      (chartMap B S hS X' m).hom (closedSubspaceRange B S hS incl hincl).1.ι :=
+      (chartMap B S hS X' m).hom (closedSubspaceRange B S hS incl hincl).val.ι :=
   (isPullback_presentedChartMap B S hS Z U' V' m incl c hpb incl₂ c₂ hpb₂ σ hσ hσc).of_iso
     (rangeIsoPresheaf B S hS incl₂ hincl₂) (Iso.refl _)
     (rangeIsoPresheaf B S hS incl hincl) (Iso.refl _)
@@ -261,8 +261,8 @@ theorem isPullback_presentedRangeMap :
       rw [Category.comp_id, Subfunctor.toRange_ι])
     (yoneda_map_comp_rangeIsoPresheaf_hom_eq B S hS U' V' incl hincl incl₂ hincl₂ σ)
     (by
-      change yoneda.map ((SmallEtale.toOver B S hS X'.1).map m) ≫ 𝟙 _ =
-        𝟙 _ ≫ yoneda.map ((SmallEtale.toOver B S hS X'.1).map m)
+      change yoneda.map ((SmallEtale.toOver B S hS X'.obj).map m) ≫ 𝟙 _ =
+        𝟙 _ ≫ yoneda.map ((SmallEtale.toOver B S hS X'.obj).map m)
       rw [Category.comp_id, Category.id_comp])
     (by
       change yoneda.map incl ≫ 𝟙 _ =

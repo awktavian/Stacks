@@ -193,7 +193,7 @@ instance isOpenImmersion_chartMap : IsOpenImmersion (chartMap E hqc hW) := by
 theorem opensRange_chartMap :
     (chartMap E hqc hW).opensRange =
       (relativeProj (schemeSheafGradedAlgebra E hqc)).toBase ⁻¹ᵁ W := by
-  show (chartProjMap E hqc hW ≫
+  change (chartProjMap E hqc hW ≫
     (relativeProj (schemeSheafGradedAlgebra E hqc)).chart W hW).opensRange = _
   rw [Scheme.Hom.opensRange_comp_of_isIso, ← Scheme.Hom.image_top_eq_opensRange]
   exact Stacks.AlgebraicGeometry.RelativeProjTwistGlue.chart_image_top _ W hW
@@ -341,7 +341,7 @@ theorem chartGradedHom_of_chartPiece (m : Γ(E, W)) :
         (DirectSum.of ((schemeSheafGradedAlgebra E hqc).sectionPieces W) 1
           (chartPiece E hqc hW m)) =
       SymmetricAlgebra.ι Γ(X, W) Γ(E, W) m := by
-  show AffinePieces.symSectionRingEquiv E hW hqc
+  change AffinePieces.symSectionRingEquiv E hW hqc
       (DirectSum.of ((schemeSheafGradedAlgebra E hqc).sectionPieces W) 1
         (AffinePieces.pieceSectionsEquiv E hW ((1 : ℕ) : ℤ)
           (SymmetricAlgebra.toGradingOne Γ(X, W) Γ(E, W) m))) = _
@@ -566,28 +566,37 @@ theorem pullbackComp_inv_app_pullbackSection
       ((relativeProj (schemeSheafGradedAlgebra E hqc)).chart W hW)).app
       (Stacks.ProjectiveBundleSplitting.tautologicalTwist E hqc)) (op ⊤) _
 
-/-- **The degree-one twist on the chart over `W`, on sections**: the chart identification of the
-canonical twist datum carries the pullback of the value at `m` of the tautological map to the
-absolute degree-one section `chartDegreeOneSection`.
+/-- The forward map of an isomorphism of modules on a scheme undoes its inverse on a section. -/
+private theorem iso_hom_inv_val_app {Y : Scheme.{u}} {M N : Y.Modules} (e : M ≅ N)
+    (U : Y.Opensᵒᵖ) (x : N.val.obj U) : e.hom.val.app U (e.inv.val.app U x) = x :=
+  congrArg (fun φ : N ⟶ N => φ.val.app U x) e.inv_hom_id
 
-`Stacks.ProjectiveBundle.chartTwistIso` is the comparison of the restriction with the pullback
-followed by the chart identification, so this is
-`AlgebraicGeometry.Scheme.Modules.restrictFunctorIsoPullback_inv_pullbackSection` followed by
-`mapSection_degreeSection_tautologicalMap` with the `mapSection` wrapper
-(`Stacks.AlgebraicGeometry.ModuleLimits.restrictAppIso_hom_apply`) and the transport along
-`ChartData.chart_range` (`RelativeProjDegreeOne.map_eqRec`) removed. -/
-theorem projectiveBundle_chartTwistIso_hom_pullbackSection (m : Γ(E, W)) :
-    (Stacks.ProjectiveBundle.chartTwistIso E hqc hW).hom.val.app (op ⊤)
-        (Scheme.Modules.pullbackSection
-          ((relativeProj (schemeSheafGradedAlgebra E hqc)).chart W hW)
-          (Stacks.ProjectiveBundleSplitting.tautologicalTwist E hqc)
-          ((relativeProj (schemeSheafGradedAlgebra E hqc)).toBase ⁻¹ᵁ W) ⊤
-          (top_le_chart_preimage E hqc hW)
-          ((Stacks.ProjectiveBundleSplitting.tautologicalMap E hqc).val.app
+/-- `AlgebraicGeometry.Scheme.Modules.restrictFunctorIsoPullback_inv_pullbackSection` for the
+forward map of the inverse of the component, the spelling in which
+`Stacks.ProjectiveBundle.chartTwistIso` uses it. -/
+private theorem restrictFunctorIsoPullback_app_symm_hom_pullbackSection {Y Z : Scheme.{u}}
+    (f : Y ⟶ Z) [IsOpenImmersion f] (M : Z.Modules) (U : Z.Opens) (V : Y.Opens)
+    (h : V ≤ f ⁻¹ᵁ U) (h' : f ''ᵁ V ≤ U) (a : M.val.obj (op U)) :
+    ((Scheme.Modules.restrictFunctorIsoPullback f).app M).symm.hom.val.app (op V)
+      (Scheme.Modules.pullbackSection f M U V h a) = M.val.map (homOfLE h').op a := by
+  rw [Iso.symm_hom, Iso.app_inv]
+  exact Scheme.Modules.restrictFunctorIsoPullback_inv_pullbackSection f M U V h h' a
+
+/-- **The inverse of the chart identification of the twist datum carries the absolute degree-one
+section `chartDegreeOneSection` to the restriction of the value at `m` of the tautological map.**
+
+This is `mapSection_degreeSection_tautologicalMap` with the `mapSection` wrapper
+(`Stacks.AlgebraicGeometry.ModuleLimits.restrictAppIso_hom_apply`) removed and the transport along
+`ChartData.chart_range` written as a restriction map. -/
+theorem chartIso_inv_chartDegreeOneSection (m : Γ(E, W)) :
+    ((projectiveBundleTwistData E hqc).chartData.chartIso W hW ((1 : ℕ) : ℤ)).inv.val.app
+        (op ⊤) (chartDegreeOneSection E hqc hW m) =
+      (Stacks.ProjectiveBundleSplitting.tautologicalTwist E hqc).val.map
+        (homOfLE ((projectiveBundleTwistData E hqc).chartData.chart_range W hW).le).op
+        ((Stacks.ProjectiveBundleSplitting.tautologicalMap E hqc).val.app
             (op ((relativeProj (schemeSheafGradedAlgebra E hqc)).toBase ⁻¹ᵁ W))
             (Stacks.AlgebraicGeometry.RelativeProjDegreeOne.unitSection
-              (relativeProj (schemeSheafGradedAlgebra E hqc)).toBase E W m))) =
-      chartDegreeOneSection E hqc hW m := by
+              (relativeProj (schemeSheafGradedAlgebra E hqc)).toBase E W m)) := by
   have hrange := (projectiveBundleTwistData E hqc).chartData.chart_range W hW
   have hstrip : (projectiveBundleTwistData E hqc).chartData.mapSection W hW ((1 : ℕ) : ℤ) ⊤
       (chartDegreeOneSection E hqc hW m) =
@@ -604,7 +613,22 @@ theorem projectiveBundle_chartTwistIso_hom_pullbackSection (m : Γ(E, W)) :
     rw [hid]
     simp
     rfl
-  have happ : (Stacks.ProjectiveBundle.chartTwistIso E hqc hW).hom.val.app (op ⊤)
+  exact (hstrip.symm.trans (mapSection_degreeSection_tautologicalMap E hqc hW m)).trans
+    (key _ _ hrange _)
+
+/-- **The degree-one twist on the chart over `W`, on sections**: the chart identification of the
+canonical twist datum carries the pullback of the value at `m` of the tautological map to the
+absolute degree-one section `chartDegreeOneSection`.
+
+`Stacks.ProjectiveBundle.chartTwistIso` is the comparison of the restriction with the pullback
+followed by the chart identification (`Stacks.ProjectiveBundle.chartTwistIso_hom_val_app`), so
+this is `AlgebraicGeometry.Scheme.Modules.restrictFunctorIsoPullback_inv_pullbackSection`
+followed by `chartIso_inv_chartDegreeOneSection`. Every step is an equation between sections
+spelled as the factors of `Stacks.ProjectiveBundle.chartTwistIso` spell them; an `rfl` between
+that composite and one written with another spelling of the degree-one piece makes the kernel
+evaluate the glued twist. -/
+theorem projectiveBundle_chartTwistIso_hom_pullbackSection (m : Γ(E, W)) :
+    (Stacks.ProjectiveBundle.chartTwistIso E hqc hW).hom.val.app (op ⊤)
         (Scheme.Modules.pullbackSection
           ((relativeProj (schemeSheafGradedAlgebra E hqc)).chart W hW)
           (Stacks.ProjectiveBundleSplitting.tautologicalTwist E hqc)
@@ -614,32 +638,25 @@ theorem projectiveBundle_chartTwistIso_hom_pullbackSection (m : Γ(E, W)) :
             (op ((relativeProj (schemeSheafGradedAlgebra E hqc)).toBase ⁻¹ᵁ W))
             (Stacks.AlgebraicGeometry.RelativeProjDegreeOne.unitSection
               (relativeProj (schemeSheafGradedAlgebra E hqc)).toBase E W m))) =
-      ((projectiveBundleTwistData E hqc).chartData.chartIso W hW ((1 : ℕ) : ℤ)).hom.val.app
-        (op ⊤)
-        (((Scheme.Modules.restrictFunctorIsoPullback
-            ((relativeProj (schemeSheafGradedAlgebra E hqc)).chart W hW)).inv.app
-          (Stacks.ProjectiveBundleSplitting.tautologicalTwist E hqc)).val.app (op ⊤)
-          (Scheme.Modules.pullbackSection
+      chartDegreeOneSection E hqc hW m :=
+  (Stacks.ProjectiveBundle.chartTwistIso_hom_val_app E hqc hW (op ⊤) _).trans
+    ((congrArg
+      (fun z => ((projectiveBundleTwistData E hqc).chartData.chartIso W hW
+        ((1 : ℕ) : ℤ)).hom.val.app (op ⊤) z)
+      ((restrictFunctorIsoPullback_app_symm_hom_pullbackSection
           ((relativeProj (schemeSheafGradedAlgebra E hqc)).chart W hW)
           (Stacks.ProjectiveBundleSplitting.tautologicalTwist E hqc)
           ((relativeProj (schemeSheafGradedAlgebra E hqc)).toBase ⁻¹ᵁ W) ⊤
           (top_le_chart_preimage E hqc hW)
+          ((projectiveBundleTwistData E hqc).chartData.chart_range W hW).le
           ((Stacks.ProjectiveBundleSplitting.tautologicalMap E hqc).val.app
             (op ((relativeProj (schemeSheafGradedAlgebra E hqc)).toBase ⁻¹ᵁ W))
             (Stacks.AlgebraicGeometry.RelativeProjDegreeOne.unitSection
-              (relativeProj (schemeSheafGradedAlgebra E hqc)).toBase E W m)))) := rfl
-  rw [happ, Scheme.Modules.restrictFunctorIsoPullback_inv_pullbackSection
-      ((relativeProj (schemeSheafGradedAlgebra E hqc)).chart W hW)
-      (Stacks.ProjectiveBundleSplitting.tautologicalTwist E hqc)
-      ((relativeProj (schemeSheafGradedAlgebra E hqc)).toBase ⁻¹ᵁ W) ⊤
-      (top_le_chart_preimage E hqc hW) hrange.le]
-  refine Eq.trans (congrArg
-    (fun z => ((projectiveBundleTwistData E hqc).chartData.chartIso W hW
-        ((1 : ℕ) : ℤ)).hom.val.app (op ⊤) z)
-    (((hstrip.symm.trans (mapSection_degreeSection_tautologicalMap E hqc hW m)).trans
-      (key _ _ hrange _)).symm)) ?_
-  exact Stacks.AlgebraicGeometry.RelativeProjDegreeOne.iso_inv_hom_app
-    ((projectiveBundleTwistData E hqc).chartData.chartIso W hW ((1 : ℕ) : ℤ)).symm (op ⊤) _
+              (relativeProj (schemeSheafGradedAlgebra E hqc)).toBase E W m))).trans
+        (chartIso_inv_chartDegreeOneSection E hqc hW m).symm)).trans
+      (iso_hom_inv_val_app
+        ((projectiveBundleTwistData E hqc).chartData.chartIso W hW ((1 : ℕ) : ℤ)) (op ⊤)
+        (chartDegreeOneSection E hqc hW m)))
 
 /-- Pullback of `chartTwistIso` along `g`, read on the pulled-back tautological section. -/
 private theorem pullback_chartTwistIso_hom_pullbackSection_aux {Y : Scheme.{u}}

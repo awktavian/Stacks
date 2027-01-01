@@ -158,17 +158,27 @@ the implication from condition (2) to condition (4) of Stacks 01TA for the morph
 spectrum of the residue field at that point. -/
 private theorem exists_affineOpen_isClosed_singleton {Z : Scheme.{u}} {z : Z}
     (hz : AlgebraicGeometry.IsFiniteTypePoint z) :
-    ∃ (V : Z.affineOpens) (hzV : z ∈ V.1), IsClosed ({(⟨z, hzV⟩ : V.1)} : Set V.1) := by
+    ∃ (V : Z.affineOpens) (hzV : z ∈ V.val), IsClosed ({(⟨z, hzV⟩ : V.val)} : Set V.val) := by
   obtain ⟨V, -, w, hw, hclosed, -⟩ :=
     ((finiteType_specField_tfae (Z.fromSpecResidueField z)).out 2 4).mp hz.1
   have hwz : (w : Z) = z :=
     hw.trans ((Scheme.SpecToEquivOfField_apply_fst _ _ _).trans
       (Scheme.fromSpecResidueField_apply _ _))
-  refine ⟨V, hwz ▸ w.2, ?_⟩
-  rw [show (⟨z, hwz ▸ w.2⟩ : V.1) = w from Subtype.ext hwz.symm]
+  refine ⟨V, hwz ▸ w.property, ?_⟩
+  rw [show (⟨z, hwz ▸ w.property⟩ : V.val) = w from Subtype.ext hwz.symm]
   exact hclosed
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
+
+/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out
+without this shortcut). -/
+local instance hasPullbacks_presheaf_finiteTypePoints :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+local instance (priority := high) hasPullback_presheaf_finiteTypePoints
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
 
 /-! ### The definition -/
 
@@ -209,7 +219,7 @@ theorem toScheme_map_schemePointRepresentative_value (U : BigFppfOver B S hS)
     (z : (BigFppfOver.toScheme B S hS).obj U) :
     (BigFppfOver.toScheme B S hS).map (schemePointRepresentative B S hS U z).value =
       ((BigFppfOver.toScheme B S hS).obj U).fromSpecResidueField z := by
-  show B.inclusion.map (B.inclusion.preimage _) = _
+  change B.inclusion.map (B.inclusion.preimage _) = _
   rw [Functor.map_preimage]
 
 /-- The residue field representative of a finite type point of a chart scheme is locally of
@@ -322,21 +332,21 @@ private theorem exists_isAffine_isClosed_etaleChart_of_isFiniteTypePoint
     AlgebraicGeometry.mapsTo_finiteTypePoints ((BigFppfOver.toScheme B S hS).map fst) hwft
   obtain ⟨V, hyV, hyclosed⟩ := exists_affineOpen_isClosed_singleton hyft
   -- The affine open `V` of `U`, as an object of the site étale over `X`.
-  have hVsize : B.Contains V.1.toScheme :=
-    Scheme.size_lt_of_isOpenImmersion V.1.ι U.left.property
+  have hVsize : B.Contains V.val.toScheme :=
+    Scheme.size_lt_of_isOpenImmersion V.val.ι U.left.property
   set α : B.obj hVsize ⟶ U.left :=
     B.inclusion.preimage
-      (show B.inclusion.obj (B.obj hVsize) ⟶ B.inclusion.obj U.left from V.1.ι) with hα
+      (show B.inclusion.obj (B.obj hVsize) ⟶ B.inclusion.obj U.left from V.val.ι) with hα
   set Uv : BigFppfOver B S hS := Over.mk (α ≫ U.hom)
   set j : Uv ⟶ U := Over.homMk α
-  have hjmap : (BigFppfOver.toScheme B S hS).map j = V.1.ι := by
-    show B.inclusion.map α = _
+  have hjmap : (BigFppfOver.toScheme B S hS).map j = V.val.ι := by
+    change B.inclusion.map α = _
     rw [hα, Functor.map_preimage]
   have hjEtale : Etale ((BigFppfOver.toScheme B S hS).map j) := by
     rw [hjmap]; infer_instance
   set z : (BigFppfOver.toScheme B S hS).obj Uv :=
-    show V.1.toScheme from ⟨(BigFppfOver.toScheme B S hS).map fst w, hyV⟩
-  refine ⟨Uv, yoneda.map j ≫ φ, schemePointRepresentative B S hS Uv z, V.2,
+    show V.val.toScheme from ⟨(BigFppfOver.toScheme B S hS).map fst w, hyV⟩
+  refine ⟨Uv, yoneda.map j ≫ φ, schemePointRepresentative B S hS Uv z, V.property,
     isEtale_comp B S hS
       ((isEtale_iff_presheaf_of_yoneda B S hS (yoneda.map j)).2
         ((presheaf_yoneda_map_etale_iff B S hS j).2 hjEtale))
@@ -350,7 +360,7 @@ private theorem exists_isAffine_isClosed_etaleChart_of_isFiniteTypePoint
           ((schemePointRepresentative B S hS W w).class B S hS (yoneda.obj W)) := by
       refine injective_pointsToScheme B S hS U ?_
       rw [pointsToScheme_pointsMap, pointsToScheme_pointsMap]
-      show (BigFppfOver.toScheme B S hS).map j (schemePoint B S hS Uv _) =
+      change (BigFppfOver.toScheme B S hS).map j (schemePoint B S hS Uv _) =
         (BigFppfOver.toScheme B S hS).map fst (schemePoint B S hS W _)
       rw [schemePointRepresentative_point, schemePointRepresentative_point, hjmap]
       rfl
@@ -504,16 +514,16 @@ theorem image_finiteTypePoints_eq {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} 
       (IsLocalRing.closedPoint p.carrier)
     obtain ⟨w₀, -⟩ := hKsurj z₀
     obtain ⟨w, -, hwft⟩ := inter_finiteTypePoints_nonempty B S hS
-      (AlgebraicSpaces.fiberProduct B S hS fs gs).1
+      (AlgebraicSpaces.fiberProduct B S hS fs gs).obj
       (AlgebraicSpaces.fiberProduct B S hS fs gs).property (T := Set.univ)
       isClosed_univ.isLocallyClosed ⟨w₀, Set.mem_univ _⟩
     have hπXlft : IsLocallyOfFiniteType B S hS πX.hom :=
       (isLocallyOfFiniteType_isStableUnderBaseChange B S hS).of_isPullback hsq.flip hplft
-    refine ⟨pointsMap B S hS (AlgebraicSpaces.fiberProduct B S hS fs gs).1 πX.hom w,
+    refine ⟨pointsMap B S hS (AlgebraicSpaces.fiberProduct B S hS fs gs).obj πX.hom w,
       mapsTo_finiteTypePoints B S hS πX.hom
         (AlgebraicSpaces.fiberProduct B S hS fs gs).property hX hπXlft hwft, ?_⟩
     have hcond : πX.hom ≫ f = πK.hom ≫ gs.hom := by
-      show pullback.fst fs.hom gs.hom ≫ f = pullback.snd fs.hom gs.hom ≫ gs.hom
+      change pullback.fst fs.hom gs.hom ≫ f = pullback.snd fs.hom gs.hom ≫ gs.hom
       exact pullback.condition
     exact (pointsMap_pointsMap_eq_of_comp_eq B S hS hcond _).trans
       ((FieldValuedPoint.pointsMap_eq_class B S hS p _).trans hpy)
@@ -549,7 +559,7 @@ theorem isFiniteTypePoint_iff_exists_singleton_space
     obtain ⟨z₀, -⟩ := surjective_pointsToScheme B S hS (p.siteObject B S hS X)
       (IsLocalRing.closedPoint p.carrier)
     have hsub : Subsingleton ((BigFppfOver.toScheme B S hS).obj (p.siteObject B S hS X)) := by
-      show Subsingleton (Spec (CommRingCat.of p.carrier))
+      change Subsingleton (Spec (CommRingCat.of p.carrier))
       infer_instance
     refine ⟨yoneda.obj (p.siteObject B S hS X),
       isAlgebraicSpace_yoneda B S hS (p.siteObject B S hS X), yonedaEquiv.symm p.value,
@@ -682,14 +692,14 @@ theorem isSurjective_iff_surjective_app_isAlgClosed
     set sOver : T ⟶ P := Over.homMk secBase hsecBaseW
     have hsOverComp : sOver ≫ sP = 𝟙 T := by
       ext
-      show B.inclusion.map secBase ≫ B.inclusion.map sP.left = 𝟙 _
+      change B.inclusion.map secBase ≫ B.inclusion.map sP.left = 𝟙 _
       rw [hsecBase, Functor.map_preimage]
       exact hsecComp
     refine ⟨a.app (Opposite.op T) ((yoneda.map rP).app (Opposite.op T) sOver), ?_⟩
     have hw := congrArg (fun α : yoneda.obj P ⟶ Y ↦ α.app (Opposite.op T) sOver) hsq.w
     simp only [NatTrans.comp_app, types_comp_apply] at hw
     rw [hw]
-    show q.app (Opposite.op T) (sOver ≫ sP) = y
+    change q.app (Opposite.op T) (sOver ≫ sP) = y
     rw [hsOverComp, hq]
     exact yonedaEquiv.apply_symm_apply y
   · intro hall y
@@ -703,7 +713,7 @@ theorem isSurjective_iff_surjective_app_isAlgClosed
       ⟨p.val, ?_, FieldValuedPoint.dominates_refl B S hS Y p.val⟩
     have hx' : f.app (Opposite.op (p.val.siteObject B S hS Y)) x = p.val.value := hx
     refine ⟨𝟙 (p.val.siteObject B S hS Y), ?_⟩
-    show Y.map (𝟙 (p.val.siteObject B S hS Y)).op
+    change Y.map (𝟙 (p.val.siteObject B S hS Y)).op
       (f.app (Opposite.op (p.val.siteObject B S hS Y)) x) = p.val.value
     rw [hx']
     simp

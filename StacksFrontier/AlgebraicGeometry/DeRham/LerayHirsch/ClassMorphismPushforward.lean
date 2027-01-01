@@ -37,8 +37,6 @@ complexes through the naive cup product.
 
 @[expose] public section
 
-attribute [local instance_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf
 
 open CategoryTheory Opposite TopologicalSpace
 open Stacks.SheafOfModules.Tensor (ringSheaf sheafTensor)
@@ -66,6 +64,64 @@ variable {S S' : RingedSpace.{u, u}} (h : S' ⟶ S)
     (Stacks.Cohomology.NaiveCupProductOnRingedSpaces.pushforwardComplex h).obj M'.complex)
   (d : 𝒜.complex ⟶
     (Stacks.Cohomology.NaiveCupProductOnRingedSpaces.pushforwardComplex h).obj 𝒜'.complex)
+
+/-- The action of `M'` on the `(a, b)` summand of the total tensor complex, on the
+sheafification-unit image of a pure tensor of local sections: the product of the two sections,
+up to the reindexing `gradedCast` along `a + b = a + b`. -/
+private theorem ι_dgActionDesc_val_app_unit (a b : ℤ) (V : (Opens S'.carrier)ᵒᵖ)
+    (x : (M'.complex.X a).val.obj V) (y : (𝒜'.complex.X b).val.obj V) :
+    (HomologicalComplex.ιMapBifunctor M'.complex 𝒜'.complex (sheafTensor S'.sheaf)
+        (ComplexShape.up ℤ) a b (a + b) rfl ≫ dgActionDesc M' (a + b)).val.app V
+      (((Stacks.SheafOfModules.Tensor.sheafificationAdjunction S'.sheaf).unit.app
+        (PresheafOfModules.tensorObj (M'.complex.X a).val (𝒜'.complex.X b).val)).app V
+        (x ⊗ₜ[S'.sheaf.obj.obj V] y)) =
+      _root_.SheafOfModules.gradedCast (fun r ↦ (M'.complex.X r).val.obj V) rfl
+        ((M'.mul a b).app V x y) :=
+  (congrArg (fun φ => φ.val.app V
+      (((Stacks.SheafOfModules.Tensor.sheafificationAdjunction S'.sheaf).unit.app
+        (PresheafOfModules.tensorObj (M'.complex.X a).val (𝒜'.complex.X b).val)).app V
+        (x ⊗ₜ[S'.sheaf.obj.obj V] y)))
+    (ι_dgActionDesc M' a b (a + b) rfl)).trans
+    ((XIsoOfEq_hom_val_app _ rfl _ _).trans
+      (congrArg _ (dgActionComponent_unit_apply M' a b V x y)))
+
+/-- The direct image of the action of `M'`, after the degreewise naive cup product, on the
+sheafification-unit image of a pure tensor of local sections of the direct images: the action of
+`M'` on the two sections.
+
+This is the last step of `dgAction_comp_eq_of_mul`, stated on its own so that its kernel check
+has its own budget. Each term here that applies a map out of a `sheafTensor` object to the
+sheafification-unit image of a `PresheafOfModules.tensorObj` makes the kernel identify the two
+objects through `PresheafOfModules.tensorBifunctor`, unfolding the module structures of the
+tensor products; inside the main proof these checks exceed the kernel's budget. -/
+private theorem pushforward_dgAction_pushforwardTensorMap_unit (a b : ℤ)
+    (U : (Opens S.carrier)ᵒᵖ)
+    (x : (((Stacks.Cohomology.NaiveCupProductOnRingedSpaces.pushforwardComplex h).obj
+      M'.complex).X a).val.obj U)
+    (y : (((Stacks.Cohomology.NaiveCupProductOnRingedSpaces.pushforwardComplex h).obj
+      𝒜'.complex).X b).val.obj U) :
+    (((Stacks.Cohomology.NaiveCupProductOnRingedSpaces.pushforwardComplex h).map (dgAction M')).f
+      (a + b)).val.app U
+      ((Stacks.RingedSpace.pushforwardTensorMap h (M'.complex.X a) (𝒜'.complex.X b) ≫
+          (StacksDraft.KFlat.modulePushforward h).map
+            (HomologicalComplex.ιMapBifunctor M'.complex 𝒜'.complex (sheafTensor S'.sheaf)
+              (ComplexShape.up ℤ) a b (a + b) rfl)).val.app U
+        (((Stacks.SheafOfModules.Tensor.sheafificationAdjunction S.sheaf).unit.app
+          (PresheafOfModules.tensorObj
+            (((Stacks.Cohomology.NaiveCupProductOnRingedSpaces.pushforwardComplex h).obj
+              M'.complex).X a).val
+            (((Stacks.Cohomology.NaiveCupProductOnRingedSpaces.pushforwardComplex h).obj
+              𝒜'.complex).X b).val)).app U
+          (x ⊗ₜ[S.sheaf.obj.obj U] y))) =
+      (M'.mul a b).app ((Opens.map h.hom.base).op.obj U) x y := by
+  have hT := Stacks.RingedSpace.pushforwardTensorMap_unit_tmul h (M'.complex.X a) (𝒜'.complex.X b)
+    U x y
+  have hD := ι_dgActionDesc_val_app_unit M' a b ((Opens.map h.hom.base).op.obj U) x y
+  refine (congrArg (fun z => ((dgAction M').f (a + b)).val.app ((Opens.map h.hom.base).op.obj U)
+    ((HomologicalComplex.ιMapBifunctor M'.complex 𝒜'.complex (sheafTensor S'.sheaf)
+      (ComplexShape.up ℤ) a b (a + b) rfl).val.app ((Opens.map h.hom.base).op.obj U) z))
+    hT).trans ?_
+  exact hD.trans rfl
 
 /-- **A map into a direct image multiplicative on local sections is compatible with the actions
 on total tensor complexes**: if `d_M(x · a) = d_M(x) · d(a)` for local sections `x` of `M` and `a`
@@ -97,9 +153,7 @@ theorem dgAction_comp_eq_of_mul
       M'.complex).X a)
     (d.f b) U ((dM.f a).val.app U x) y
   have hN := congrArg (fun φ => φ.val.app U
-      (((PresheafOfModules.sheafificationAdjunction
-        (R := Stacks.SheafOfModules.Tensor.ringSheaf S.sheaf)
-        (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf S.sheaf).obj)).unit.app
+      (((Stacks.SheafOfModules.Tensor.sheafificationAdjunction S.sheaf).unit.app
         (PresheafOfModules.tensorObj
           (((Stacks.Cohomology.NaiveCupProductOnRingedSpaces.pushforwardComplex h).obj
             M'.complex).X a).val
@@ -108,20 +162,6 @@ theorem dgAction_comp_eq_of_mul
         ((dM.f a).val.app U x ⊗ₜ[S.sheaf.obj.obj U] (d.f b).val.app U y)))
     (Stacks.Cohomology.NaiveCupProductSummand.ι_naiveCupProduct h M'.complex 𝒜'.complex a b
       (a + b) rfl)
-  have hT := Stacks.RingedSpace.pushforwardTensorMap_unit_tmul h (M'.complex.X a) (𝒜'.complex.X b) U
-    ((dM.f a).val.app U x) ((d.f b).val.app U y)
-  have hD := (congrArg (fun φ => φ.val.app ((Opens.map h.hom.base).op.obj U)
-      (((PresheafOfModules.sheafificationAdjunction
-        (R := Stacks.SheafOfModules.Tensor.ringSheaf S'.sheaf)
-        (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf S'.sheaf).obj)).unit.app
-        (PresheafOfModules.tensorObj (M'.complex.X a).val (𝒜'.complex.X b).val)).app
-          ((Opens.map h.hom.base).op.obj U)
-        ((dM.f a).val.app U x ⊗ₜ[S'.sheaf.obj.obj ((Opens.map h.hom.base).op.obj U)]
-          (d.f b).val.app U y)))
-    (ι_dgActionDesc M' a b (a + b) rfl)).trans
-    ((XIsoOfEq_hom_val_app _ rfl _ _).trans
-      (congrArg _ (dgActionComponent_unit_apply M' a b ((Opens.map h.hom.base).op.obj U)
-        ((dM.f a).val.app U x) ((d.f b).val.app U y))))
   have hAB := (congrArg (fun z => (((sheafTensor S.sheaf).obj
     (((Stacks.Cohomology.NaiveCupProductOnRingedSpaces.pushforwardComplex h).obj
       M'.complex).X a)).map
@@ -139,11 +179,8 @@ theorem dgAction_comp_eq_of_mul
   refine (congrArg (fun z =>
     (((Stacks.Cohomology.NaiveCupProductOnRingedSpaces.pushforwardComplex h).map (dgAction M')).f
       (a + b)).val.app U z) hN).trans ?_
-  refine (congrArg (fun z => ((dgAction M').f (a + b)).val.app ((Opens.map h.hom.base).op.obj U)
-    ((HomologicalComplex.ιMapBifunctor M'.complex 𝒜'.complex (sheafTensor S'.sheaf)
-      (ComplexShape.up ℤ) a b (a + b) rfl).val.app ((Opens.map h.hom.base).op.obj U) z))
-    hT).trans ?_
-  exact hD.trans rfl
+  exact pushforward_dgAction_pushforwardTensorMap_unit h M' a b U ((dM.f a).val.app U x)
+    ((d.f b).val.app U y)
 
 /-- Inserting an identity in a composite. -/
 private theorem eq_comp_id_comp {C : Type*} [Category* C] {A B D : C} {f : A ⟶ D} (a : A ⟶ B)
@@ -162,7 +199,7 @@ theorem pushforwardComparisonQ_eq_app
   simp only [Stacks.Cohomology.CupProductAndDerivedPushforwardOnRingedSpaces.pushforwardComparisonQ,
     Stacks.DeRham.GysinCohomologyBaseChange.derivedPushforwardUnitQ, NatTrans.comp_app,
     Functor.whiskerLeft_app, Functor.whiskerRight_app, Functor.associator_hom_app,
-    Functor.associator_inv_app, e, Category.id_comp, Category.comp_id]
+    Functor.associator_inv_app, e, Category.id_comp]
   exact eq_comp_id_comp _ _ rfl
 
 /-- **The comparison `h_* ⟶ Rh_*` commutes with the shift**: at the translate `K[n]` it is the

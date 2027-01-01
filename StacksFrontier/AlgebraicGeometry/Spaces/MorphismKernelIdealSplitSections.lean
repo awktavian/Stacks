@@ -93,10 +93,10 @@ theorem directInverseUnitModuleOfHom (f : X ⟶ Y) :
     (congrArg (pushforwardModuleFunctor (smallEtaleRingedToposHom B S hS f).toToposHom
         (inverseImageRingSheaf (smallEtaleRingedToposHom B S hS f).toToposHom
           (structureRingSheaf B S hS Y))).obj
-      (pullbackModuleObj_unit (SmallEtale.topology B S hS X.1)
+      (pullbackModuleObj_unit (SmallEtale.topology B S hS X.obj)
         (smallEtaleRingedToposHom B S hS f).toToposHom.inverseImage
         (structureRingSheaf B S hS Y)))
-    (pullbackModuleObj_unit (SmallEtale.topology B S hS Y.1)
+    (pullbackModuleObj_unit (SmallEtale.topology B S hS Y.obj)
       (smallEtaleRingedToposHom B S hS f).toToposHom.pushforward
       (inverseImageRingSheaf (smallEtaleRingedToposHom B S hS f).toToposHom
         (structureRingSheaf B S hS Y)))
@@ -123,14 +123,14 @@ noncomputable def directImageInverseImageKernelIdealι (f : X ⟶ Y) :
 /-- **The inclusion `f_*f⁻¹𝓘_f ⟶ f_*f⁻¹𝒪_Y` on sections**, with values in the sections of
 `f_*f⁻¹𝒪_Y` read as a sheaf of commutative rings. -/
 noncomputable def directImageInverseImageKernelIdealIota (f : X ⟶ Y)
-    (U : (SmallEtale B S hS Y.1)ᵒᵖ)
+    (U : (SmallEtale B S hS Y.obj)ᵒᵖ)
     (y : ToType ((directImageInverseImageKernelIdeal B S hS f).val.obj U)) :
     ToType ((directImageInverseImageStructureSheaf B S hS f).obj.obj U) :=
   ((directImageInverseImageKernelIdealι B S hS f).val.app U).hom y
 
 /-- The action of a section of `f_*f⁻¹𝒪_Y` on a section of `f_*f⁻¹𝓘_f`. -/
 noncomputable def directImageInverseImageKernelIdealSmul (f : X ⟶ Y)
-    (U : (SmallEtale B S hS Y.1)ᵒᵖ)
+    (U : (SmallEtale B S hS Y.obj)ᵒᵖ)
     (a : ToType ((directImageInverseImageStructureSheaf B S hS f).obj.obj U))
     (y : ToType ((directImageInverseImageKernelIdeal B S hS f).val.obj U)) :
     ToType ((directImageInverseImageKernelIdeal B S hS f).val.obj U) :=
@@ -142,14 +142,14 @@ noncomputable def directImageInverseImageKernelIdealSmul (f : X ⟶ Y)
 `AlgebraicGeometry.Space.directImageKernelIdealComplex`: restriction of scalars changes neither
 the sections nor the map. -/
 theorem directImageInverseImageKernelIdealIota_eq (f : X ⟶ Y)
-    (U : (SmallEtale B S hS Y.1)ᵒᵖ)
+    (U : (SmallEtale B S hS Y.obj)ᵒᵖ)
     (y : ToType ((directImageKernelIdealComplex B S hS f).X₁.val.obj U)) :
     directImageInverseImageKernelIdealIota B S hS f U y =
       ((directImageKernelIdealComplex B S hS f).f.val.app U).hom y := rfl
 
 /-- **The inclusion is injective on sections**, at an arbitrary morphism. -/
 theorem injective_directImageInverseImageKernelIdealIota (f : X ⟶ Y)
-    (U : (SmallEtale B S hS Y.1)ᵒᵖ)
+    (U : (SmallEtale B S hS Y.obj)ᵒᵖ)
     (y z : ToType ((directImageInverseImageKernelIdeal B S hS f).val.obj U))
     (hyz : directImageInverseImageKernelIdealIota B S hS f U y =
       directImageInverseImageKernelIdealIota B S hS f U z) : y = z :=
@@ -157,7 +157,7 @@ theorem injective_directImageInverseImageKernelIdealIota (f : X ⟶ Y)
 
 /-- The inclusion on sections is additive. -/
 theorem directImageInverseImageKernelIdealIota_add (f : X ⟶ Y)
-    (U : (SmallEtale B S hS Y.1)ᵒᵖ)
+    (U : (SmallEtale B S hS Y.obj)ᵒᵖ)
     (y z : ToType ((directImageInverseImageKernelIdeal B S hS f).val.obj U)) :
     directImageInverseImageKernelIdealIota B S hS f U (y + z) =
       directImageInverseImageKernelIdealIota B S hS f U y +
@@ -167,7 +167,7 @@ theorem directImageInverseImageKernelIdealIota_add (f : X ⟶ Y)
 /-- **The inclusion on sections is semilinear**, the scalar action on the target being the
 multiplication of `f_*f⁻¹𝒪_Y`. -/
 theorem directImageInverseImageKernelIdealIota_smul (f : X ⟶ Y)
-    (U : (SmallEtale B S hS Y.1)ᵒᵖ)
+    (U : (SmallEtale B S hS Y.obj)ᵒᵖ)
     (a : ToType ((directImageInverseImageStructureSheaf B S hS f).obj.obj U))
     (y : ToType ((directImageInverseImageKernelIdeal B S hS f).val.obj U)) :
     directImageInverseImageKernelIdealIota B S hS f U
@@ -178,14 +178,14 @@ theorem directImageInverseImageKernelIdealIota_smul (f : X ⟶ Y)
       (show ToType ((pushforwardRingSheaf (smallEtaleRingedToposHom B S hS f).toToposHom
         (inverseImageRingSheaf (smallEtaleRingedToposHom B S hS f).toToposHom
           (structureRingSheaf B S hS Y))).obj.obj U) from a) y)
-    (pullbackModuleObj_unit_smul (SmallEtale.topology B S hS Y.1)
+    (pullbackModuleObj_unit_smul (SmallEtale.topology B S hS Y.obj)
       (smallEtaleRingedToposHom B S hS f).toToposHom.pushforward
       (inverseImageRingSheaf (smallEtaleRingedToposHom B S hS f).toToposHom
         (structureRingSheaf B S hS Y)) U _ _)
 
 /-- The inclusion on sections commutes with restriction. -/
 theorem directImageInverseImageKernelIdealIota_map (f : X ⟶ Y)
-    {U V : (SmallEtale B S hS Y.1)ᵒᵖ} (h : U ⟶ V)
+    {U V : (SmallEtale B S hS Y.obj)ᵒᵖ} (h : U ⟶ V)
     (y : ToType ((directImageInverseImageKernelIdeal B S hS f).val.obj U)) :
     directImageInverseImageKernelIdealIota B S hS f V
         ((directImageInverseImageKernelIdeal B S hS f).val.map h y) =

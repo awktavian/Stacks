@@ -50,7 +50,7 @@ open QuasiCoherentDescent
 omit [IsCofiltered I] in
 /-- The canonical comparison through the comparisons of iterated inverse images. -/
 theorem canonicalComparison_eq_trans {X' P Q : AlgebraicSpaces B S hS} (a b : P ⟶ Q) (g : Q ⟶ X')
-    (h : a ≫ g = b ≫ g) (M : Modules.{u, u} B S hS X'.1 X'.2) :
+    (h : a ≫ g = b ≫ g) (M : Modules.{u, u} B S hS X'.obj X'.property) :
     canonicalComparison a b g g h M =
       (pullbackComparison B S hS a g (a ≫ g) rfl M).symm ≪≫
         pullbackComparison B S hS b g (a ≫ g) h.symm M := by
@@ -60,7 +60,7 @@ omit [IsCofiltered I] in
 /-- The forward morphism of the canonical comparison is the inverse of the first comparison of
 iterated inverse images followed by the second. -/
 theorem canonicalComparison_hom_eq {X' P Q : AlgebraicSpaces B S hS} (a b : P ⟶ Q) (g : Q ⟶ X')
-    (h : a ≫ g = b ≫ g) (M : Modules.{u, u} B S hS X'.1 X'.2) :
+    (h : a ≫ g = b ≫ g) (M : Modules.{u, u} B S hS X'.obj X'.property) :
     (canonicalComparison a b g g h M).hom =
       (pullbackComparison B S hS a g (a ≫ g) rfl M).inv ≫
         (pullbackComparison B S hS b g (a ≫ g) h.symm M).hom :=
@@ -72,7 +72,8 @@ transition morphism.**  Let `α : f^*G ≅ g^*M` be compatible with an isomorphi
 `φ : a^*(f^*G) ≅ b^*(f^*G)` and the canonical comparison of the two inverse images of `M`.  Then
 the twisted comparison of `α⁻¹` at `a, b` is `φ`, read through `homConjLInv`. -/
 theorem twistedComparison_eq_of_naturality {X' Q P V : AlgebraicSpaces B S hS} (g : Q ⟶ X')
-    (f : Q ⟶ V) {M : Modules.{u, u} B S hS X'.1 X'.2} {G : Modules.{u, u} B S hS V.1 V.2}
+    (f : Q ⟶ V) {M : Modules.{u, u} B S hS X'.obj X'.property}
+    {G : Modules.{u, u} B S hS V.obj V.property}
     (α : (modulePullback B S hS f).obj G ≅ (modulePullback B S hS g).obj M) (a b : P ⟶ Q)
     (hab : a ≫ g = b ≫ g)
     (φ : (modulePullback B S hS a).obj ((modulePullback B S hS f).obj G) ⟶
@@ -91,10 +92,21 @@ theorem twistedComparison_eq_of_naturality {X' Q P V : AlgebraicSpaces B S hS} (
 
 end Naturality
 
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance hasPullbacks_presheaf_FinitePresentationModuleEssSurjDatum :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+/-- Pullbacks of presheaves on the big fppf site, found directly. -/
+local instance (priority := high) hasPullback_presheaf_FinitePresentationModuleEssSurjDatum
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 section PairMorphism
 
 variable {V : AlgebraicSpaces B S hS} (u : schemeSpace (C.siteDiagram.obj m) ⟶ V)
-  {G : Modules.{u, u} B S hS V.1 V.2}
+  {G : Modules.{u, u} B S hS V.obj V.property}
   (ψ : (modulePullback B S hS (stageChartPairFst B S hS D hD C m ≫ u)).obj G ⟶
     (modulePullback B S hS (stageChartPairSnd B S hS D hD C m ≫ u)).obj G)
 
@@ -336,11 +348,11 @@ omit [IsCofiltered I] in
 /-- **The module descended from the pair morphisms.** -/
 theorem exists_descended_module_aux
     (hG : ((modulePullback B S hS (uu ≫ u)).obj G).IsFinitePresentationOnSite)
-    (hcov : IsEtaleCovering B S hS (fun _ : Unit => (schemeSpace (C.siteDiagram.obj n)).1)
+    (hcov : IsEtaleCovering B S hS (fun _ : Unit => (schemeSpace (C.siteDiagram.obj n)).obj)
       (fun _ => (chartStageMap B S hS D hD U₀ f₀ C n).hom))
     (hsurj : IsSurjective B S hS (chartStageMap B S hS D hD U₀ f₀ C n).hom) :
-    ∃ (Q : Modules.{u, u} B S hS (stageAlgebraicSpace B S hS D hD n.left).1
-        (stageAlgebraicSpace B S hS D hD n.left).2) (_ : Q.IsFinitePresentationOnSite)
+    ∃ (Q : Modules.{u, u} B S hS (stageAlgebraicSpace B S hS D hD n.left).obj
+        (stageAlgebraicSpace B S hS D hD n.left).property) (_ : Q.IsFinitePresentationOnSite)
       (α : (modulePullback B S hS (uu ≫ u)).obj G ≅
         (modulePullback B S hS (chartStageMap B S hS D hD U₀ f₀ C n)).obj Q),
       (modulePullback B S hS (pairFst B S hS (fun _ : Unit => schemeSpace (C.siteDiagram.obj n))
@@ -371,8 +383,8 @@ theorem exists_descended_module_aux
 omit [IsCofiltered I] in
 /-- **The twisted comparisons of the descended module are the pair morphisms.** -/
 theorem twistedComparison_descended
-    {Q : Modules.{u, u} B S hS (stageAlgebraicSpace B S hS D hD n.left).1
-        (stageAlgebraicSpace B S hS D hD n.left).2}
+    {Q : Modules.{u, u} B S hS (stageAlgebraicSpace B S hS D hD n.left).obj
+        (stageAlgebraicSpace B S hS D hD n.left).property}
     (α : (modulePullback B S hS (uu ≫ u)).obj G ≅
         (modulePullback B S hS (chartStageMap B S hS D hD U₀ f₀ C n)).obj Q)
     (hα : (modulePullback B S hS (pairFst B S hS (fun _ : Unit => schemeSpace (C.siteDiagram.obj n))

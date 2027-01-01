@@ -69,7 +69,7 @@ removing it leaves exactly `StacksPullbackFactorization.fSharp_comp`.  The equal
 morphisms is then `congrArg` of the structure constructor at the structure map, which is where
 the proposition-valued continuity field is absorbed.
 
-**Universes.**  Everything is at `AlgebraicGeometry.RingedTopos.{u, u, u}`, as in
+**Universes.**  Everything is at `AlgebraicGeometry.RingedSite.{u, u, u}`, as in
 `StacksPullbackFactorization` and in the library's statements of Stacks 0G7E and 0D6D.
 
 **No tag is placed in this file.**  Both statements are instances of results tagged where they
@@ -99,7 +99,7 @@ namespace Stacks.Cohomology.MixedDerivedTensor
 
 open Stacks.Sheaves.DerivedPullback.KFlatPullback StacksPullbackFactorization
 
-variable {X Y : RingedTopos.{u, u, u}}
+variable {X Y : RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
@@ -117,10 +117,10 @@ the cycles of an acyclic K-flat complex with flat terms are flat on every ringed
 theorem kFlat_pullbackComplex (f : RingedToposSiteHom X Y)
     (hmos : f.u.IsMorphismOfSites Y.J X.J)
     (K : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)) ℤ)
-    (hK : Stacks.SheafOfModules.KFlat.KFlat Y.O K)
+    (hK : Stacks.SheafOfModules.KFlat Y.O K)
     (hflatK : ∀ i : ℤ, AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := Y.O)
       (K.X i)) :
-    Stacks.SheafOfModules.KFlat.KFlat X.O
+    Stacks.SheafOfModules.KFlat X.O
       ((Stacks.Sheaves.DerivedPullback.KFlatPullback.pullbackComplex f).obj K) :=
   Stacks.Sheaves.DerivedPullback.KFlatPullback.kFlat_pullbackComplex f hmos
     (RingedToposSiteHom.pullbackPreservesIsFlat f)
@@ -134,10 +134,10 @@ so the morphism-of-sites hypothesis is the one already carried for `f`. -/
 theorem kFlat_pullbackComplex_auxHomG (f : RingedToposSiteHom X Y)
     (hmos : f.u.IsMorphismOfSites Y.J X.J)
     (K : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)) ℤ)
-    (hK : Stacks.SheafOfModules.KFlat.KFlat Y.O K)
+    (hK : Stacks.SheafOfModules.KFlat Y.O K)
     (hflatK : ∀ i : ℤ, AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := Y.O)
       (K.X i)) :
-    Stacks.SheafOfModules.KFlat.KFlat (auxTopos f).O
+    Stacks.SheafOfModules.KFlat (auxTopos f).O
       ((Stacks.Sheaves.DerivedPullback.KFlatPullback.pullbackComplex (auxHomG f)).obj K) :=
   kFlat_pullbackComplex (auxHomG f) hmos K hK hflatK
 

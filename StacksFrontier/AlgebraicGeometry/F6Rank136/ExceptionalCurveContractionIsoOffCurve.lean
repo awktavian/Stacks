@@ -120,7 +120,7 @@ public theorem isIso_morphismRestrict_of_isIso_c_of_quasiFiniteAt {X Y : Scheme.
     refine ((forall_quasiFiniteAt_iff (f ∣_ W)).1 fun x' ↦ ?_).2
     refine ⟨finiteTypeAt_of_locallyOfFiniteType _ x', ?_⟩
     exact (RingHom.QuasiFinite.respectsIso.arrow_mk_iso_iff
-      (morphismRestrictStalkMap f W x')).mpr (hqf x'.1 x'.2).2
+      (morphismRestrictStalkMap f W x')).mpr (hqf x'.val x'.property).2
   have : IsFinite (f ∣_ W) := IsFinite.of_isProper_of_locallyQuasiFinite _
   have : IsIso ((f ∣_ W) ∣_ (⊤ : (W : Scheme.{u}).Opens)) := by
     refine Stacks.GlueSquishFactor.isIso_of_isAffineHom_of_isIso_app (f ∣_ W) ?_

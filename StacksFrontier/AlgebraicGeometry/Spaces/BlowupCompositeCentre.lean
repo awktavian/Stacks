@@ -177,7 +177,7 @@ This is verbatim the `h083V` hypothesis of
 `AlgebraicGeometry.Space.isBlowupAlong_sumClosedSubspaces`, so every use of that result below
 discharges it rather than carrying it. -/
 theorem isPullbackDefined_sumClosedSubspaces_iff {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (D₁ D₂ : ClosedSubspaces B S hS X.1) :
+    (D₁ D₂ : ClosedSubspaces B S hS X.obj) :
     IsPullbackDefined B S hS f (sumClosedSubspaces B S hS X D₁ D₂) ↔
       IsPullbackDefined B S hS f D₁ ∧ IsPullbackDefined B S hS f D₂ :=
   ⟨fun h => ⟨isPullbackDefined_left_of_sumClosedSubspaces f D₁ D₂ h,
@@ -196,7 +196,7 @@ iterated; its `h083V` hypothesis is discharged by
 `AlgebraicGeometry.Space.isPullbackDefined_sumClosedSubspaces_iff`.  For a list of `d` entries
 this is the source's `Z' + dE`. -/
 theorem isBlowupAlong_sumClosedSubspacesList_const {𝔅 B'' : AlgebraicSpaces B S hS}
-    (D Z₀ : ClosedSubspaces B S hS 𝔅.1) (hD : IsEffectiveCartierDivisor B S hS 𝔅 D)
+    (D Z₀ : ClosedSubspaces B S hS 𝔅.obj) (hD : IsEffectiveCartierDivisor B S hS 𝔅 D)
     {c : B'' ⟶ 𝔅} (hc : IsBlowupAlong B S hS Z₀ c)
     (hcD : IsPullbackDefined B S hS c D) :
     ∀ l : List Unit,
@@ -205,7 +205,7 @@ theorem isBlowupAlong_sumClosedSubspacesList_const {𝔅 B'' : AlgebraicSpaces B
   | _ :: l => by
     have ih : IsBlowupAlong B S hS (sumClosedSubspacesList 𝔅 (fun _ : Unit => D) Z₀ l) c :=
       isBlowupAlong_sumClosedSubspacesList_const D Z₀ hD hc hcD l
-    show IsBlowupAlong B S hS
+    change IsBlowupAlong B S hS
       (sumClosedSubspaces B S hS 𝔅 D (sumClosedSubspacesList 𝔅 (fun _ : Unit => D) Z₀ l)) c
     rw [sumClosedSubspaces_comm]
     exact isBlowupAlong_sumClosedSubspaces B S hS _ D hD ih hcD
@@ -214,13 +214,13 @@ theorem isBlowupAlong_sumClosedSubspacesList_const {𝔅 B'' : AlgebraicSpaces B
 /-- **The points of the seed of a sum along a list are points of the sum.**  Each step of the
 sum only adds points, `AlgebraicGeometry.Space.subspacePointSet_sumClosedSubspaces`. -/
 theorem subspacePointSet_subset_sumClosedSubspacesList {X : AlgebraicSpaces B S hS}
-    (D Z₀ : ClosedSubspaces B S hS X.1) :
-    ∀ l : List Unit, subspacePointSet B S hS X.1 Z₀.1 ⊆
-      subspacePointSet B S hS X.1 (sumClosedSubspacesList X (fun _ : Unit => D) Z₀ l).1
+    (D Z₀ : ClosedSubspaces B S hS X.obj) :
+    ∀ l : List Unit, subspacePointSet B S hS X.obj Z₀.val ⊆
+      subspacePointSet B S hS X.obj (sumClosedSubspacesList X (fun _ : Unit => D) Z₀ l).val
   | [] => subset_rfl
   | _ :: l => by
-    show subspacePointSet B S hS X.1 Z₀.1 ⊆ subspacePointSet B S hS X.1
-      (sumClosedSubspaces B S hS X D (sumClosedSubspacesList X (fun _ : Unit => D) Z₀ l)).1
+    change subspacePointSet B S hS X.obj Z₀.val ⊆ subspacePointSet B S hS X.obj
+      (sumClosedSubspaces B S hS X D (sumClosedSubspacesList X (fun _ : Unit => D) Z₀ l)).val
     rw [subspacePointSet_sumClosedSubspaces]
     exact (subspacePointSet_subset_sumClosedSubspacesList D Z₀ l).trans Set.subset_union_right
 
@@ -261,19 +261,19 @@ What is **not** proved is the existence of `W` and `d`: that is Stacks 085N, and
 declaration is deliberately left unregistered for Stacks 0860.  See the module documentation. -/
 theorem exists_isCompositeCentre_isBlowupAlong_of_preimage_eq
     [HasSheafify (BigFppfOver.topology B S hS) (Type u)]
-    {Z : ClosedSubspaces B S hS X.1} {b : X' ⟶ X} (hb : IsBlowupAlong B S hS Z b)
-    (hZfp : IsFinitePresentation B S hS Z.1.ι)
-    {Z' : ClosedSubspaces B S hS X'.1} {c : X'' ⟶ X'} (hc : IsBlowupAlong B S hS Z' c)
-    (hZ'fp : IsFinitePresentation B S hS Z'.1.ι)
-    (W : ClosedSubspaces B S hS X.1) (d : ℕ)
-    (hWfp : IsFinitePresentation B S hS W.1.ι)
+    {Z : ClosedSubspaces B S hS X.obj} {b : X' ⟶ X} (hb : IsBlowupAlong B S hS Z b)
+    (hZfp : IsFinitePresentation B S hS Z.val.ι)
+    {Z' : ClosedSubspaces B S hS X'.obj} {c : X'' ⟶ X'} (hc : IsBlowupAlong B S hS Z' c)
+    (hZ'fp : IsFinitePresentation B S hS Z'.val.ι)
+    (W : ClosedSubspaces B S hS X.obj) (d : ℕ)
+    (hWfp : IsFinitePresentation B S hS W.val.ι)
     (hWpre : preimageClosedSubspace b W =
       sumClosedSubspacesList X' (fun _ : Unit => preimageClosedSubspace b Z) Z'
         (List.replicate d ()))
-    (hWsupp : subspacePointSet B S hS X.1 W.1 ⊆
-      subspacePointSet B S hS X.1 Z.1 ∪
-        pointsMap B S hS X'.1 b.hom '' subspacePointSet B S hS X'.1 Z'.1) :
-    ∃ Y : ClosedSubspaces B S hS X.1, IsFinitePresentation B S hS Y.1.ι ∧
+    (hWsupp : subspacePointSet B S hS X.obj W.val ⊆
+      subspacePointSet B S hS X.obj Z.val ∪
+        pointsMap B S hS X'.obj b.hom '' subspacePointSet B S hS X'.obj Z'.val) :
+    ∃ Y : ClosedSubspaces B S hS X.obj, IsFinitePresentation B S hS Y.val.ι ∧
       IsCompositeCentre B S hS b Z Z' Y ∧ IsBlowupAlong B S hS Y (c ≫ b) := by
   -- The construction of Stacks 085Q for `X'` runs over an étale presentation of `X'`, and its
   -- three relative `Proj`s lie in the site along the two finitely presented centres used below.
@@ -297,17 +297,17 @@ theorem exists_isCompositeCentre_isBlowupAlong_of_preimage_eq
     isBlowupAlong_comp_of_isBlowupAlong' hb hpre P hkW.1 hkW.2.1 hkW.2.2⟩
   -- The point set of `Z + W` is `|Z| ∪ |W|`; it remains to identify `|Z| ∪ |W|` with
   -- `|Z| ∪ |b|(|Z'|)`.
-  have himg : pointsMap B S hS X'.1 b.hom '' subspacePointSet B S hS X'.1 Z'.1 ⊆
-      subspacePointSet B S hS X.1 W.1 := by
+  have himg : pointsMap B S hS X'.obj b.hom '' subspacePointSet B S hS X'.obj Z'.val ⊆
+      subspacePointSet B S hS X.obj W.val := by
     rw [Set.image_subset_iff, ← subspacePointSet_preimage]
-    calc subspacePointSet B S hS X'.1 Z'.1
-        ⊆ subspacePointSet B S hS X'.1
+    calc subspacePointSet B S hS X'.obj Z'.val
+        ⊆ subspacePointSet B S hS X'.obj
             (sumClosedSubspacesList X' (fun _ : Unit => preimageClosedSubspace b Z) Z'
-              (List.replicate d ())).1 :=
+              (List.replicate d ())).val :=
           subspacePointSet_subset_sumClosedSubspacesList _ Z' _
-      _ = subspacePointSet B S hS X'.1 (W.1.preimage b.hom) :=
-          congrArg (subspacePointSet B S hS X'.1) (congrArg Subtype.val hWpre).symm
-  show subspacePointSet B S hS X.1 (sumClosedSubspaces B S hS X Z W).1 = _
+      _ = subspacePointSet B S hS X'.obj (W.val.preimage b.hom) :=
+          congrArg (subspacePointSet B S hS X'.obj) (congrArg Subtype.val hWpre).symm
+  change subspacePointSet B S hS X.obj (sumClosedSubspaces B S hS X Z W).val = _
   rw [subspacePointSet_sumClosedSubspaces]
   exact subset_antisymm
     (Set.union_subset Set.subset_union_left hWsupp)
@@ -319,7 +319,7 @@ seed closed subspace, so the identity
 `AlgebraicGeometry.Space.exists_isCompositeCentre_isBlowupAlong_of_preimage_eq` holds at
 `d = 0`, `Z' = b^{-1}(W)` for any `W`. -/
 theorem preimage_eq_sumClosedSubspacesList_zero (b : X' ⟶ X)
-    (D : ClosedSubspaces B S hS X'.1) (V : ClosedSubspaces B S hS X.1) :
+    (D : ClosedSubspaces B S hS X'.obj) (V : ClosedSubspaces B S hS X.obj) :
     preimageClosedSubspace b V =
       sumClosedSubspacesList X' (fun _ : Unit => D) (preimageClosedSubspace b V)
         (List.replicate 0 ()) :=
@@ -341,16 +341,16 @@ vacuous.  And they are not **equivalent to the conclusion**: they are an equalit
 subspaces and a containment of point sets, and mention no blowup at all, while the conclusion
 asserts that a composite *is* a blowup.  Every blowup fact in the engine's proof comes from the
 source's own hypotheses `hb` and `hc` through Stacks 085X, 0867 and 085Y. -/
-theorem exists_secondCentre_exceptionalDivisor (b : X' ⟶ X) (Z : ClosedSubspaces B S hS X.1)
-    (hZfp : IsFinitePresentation B S hS Z.1.ι) :
-    ∃ (W : ClosedSubspaces B S hS X.1) (d : ℕ), IsFinitePresentation B S hS W.1.ι ∧
+theorem exists_secondCentre_exceptionalDivisor (b : X' ⟶ X) (Z : ClosedSubspaces B S hS X.obj)
+    (hZfp : IsFinitePresentation B S hS Z.val.ι) :
+    ∃ (W : ClosedSubspaces B S hS X.obj) (d : ℕ), IsFinitePresentation B S hS W.val.ι ∧
       preimageClosedSubspace b W =
         sumClosedSubspacesList X' (fun _ : Unit => preimageClosedSubspace b Z)
           (preimageClosedSubspace b Z) (List.replicate d ()) ∧
-        subspacePointSet B S hS X.1 W.1 ⊆
-          subspacePointSet B S hS X.1 Z.1 ∪
-            pointsMap B S hS X'.1 b.hom '' subspacePointSet B S hS X'.1
-              (preimageClosedSubspace b Z).1 :=
+        subspacePointSet B S hS X.obj W.val ⊆
+          subspacePointSet B S hS X.obj Z.val ∪
+            pointsMap B S hS X'.obj b.hom '' subspacePointSet B S hS X'.obj
+              (preimageClosedSubspace b Z).val :=
   ⟨Z, 0, hZfp, rfl, Set.subset_union_left⟩
 
 /-! ### Stacks 0860, with the second centre named -/
@@ -370,15 +370,15 @@ It is the exact analogue of the scheme-level `Stacks.Blowup.SecondCentreFactoriz
 `StacksFrontier/AlgebraicGeometry/Blowup/AdmissibleComposition.lean`, which the scheme development
 discharges with `Stacks.Blowup.exists_secondCentre`.  On a quasi-compact and quasi-separated
 algebraic space it holds, `AlgebraicGeometry.Space.hasSecondCentre`. -/
-abbrev HasSecondCentre (Z : ClosedSubspaces B S hS X.1) (b : X' ⟶ X) : Prop :=
-  ∀ Z' : ClosedSubspaces B S hS X'.1, IsFinitePresentation B S hS Z'.1.ι →
-    ∃ (W : ClosedSubspaces B S hS X.1) (d : ℕ), IsFinitePresentation B S hS W.1.ι ∧
+abbrev HasSecondCentre (Z : ClosedSubspaces B S hS X.obj) (b : X' ⟶ X) : Prop :=
+  ∀ Z' : ClosedSubspaces B S hS X'.obj, IsFinitePresentation B S hS Z'.val.ι →
+    ∃ (W : ClosedSubspaces B S hS X.obj) (d : ℕ), IsFinitePresentation B S hS W.val.ι ∧
       preimageClosedSubspace b W =
         sumClosedSubspacesList X' (fun _ : Unit => preimageClosedSubspace b Z) Z'
           (List.replicate d ()) ∧
-        subspacePointSet B S hS X.1 W.1 ⊆
-          subspacePointSet B S hS X.1 Z.1 ∪
-            pointsMap B S hS X'.1 b.hom '' subspacePointSet B S hS X'.1 Z'.1
+        subspacePointSet B S hS X.obj W.val ⊆
+          subspacePointSet B S hS X.obj Z.val ∪
+            pointsMap B S hS X'.obj b.hom '' subspacePointSet B S hS X'.obj Z'.val
 
 /-- **Stacks 0860, granted the second centre of Stacks 085N.**  Let `S` be a scheme, let `X` be
 an algebraic space over `S`, let `Z ⊆ X` be a closed subspace of finite presentation, let
@@ -402,12 +402,12 @@ is this statement at the source's hypotheses with the input proved
 (`AlgebraicGeometry.Space.hasSecondCentre`). -/
 theorem exists_isCompositeCentre_isBlowupAlong
     [HasSheafify (BigFppfOver.topology B S hS) (Type u)]
-    {Z : ClosedSubspaces B S hS X.1} {b : X' ⟶ X} (hb : IsBlowupAlong B S hS Z b)
-    (hZfp : IsFinitePresentation B S hS Z.1.ι)
-    {Z' : ClosedSubspaces B S hS X'.1} {c : X'' ⟶ X'} (hc : IsBlowupAlong B S hS Z' c)
-    (hZ'fp : IsFinitePresentation B S hS Z'.1.ι)
+    {Z : ClosedSubspaces B S hS X.obj} {b : X' ⟶ X} (hb : IsBlowupAlong B S hS Z b)
+    (hZfp : IsFinitePresentation B S hS Z.val.ι)
+    {Z' : ClosedSubspaces B S hS X'.obj} {c : X'' ⟶ X'} (hc : IsBlowupAlong B S hS Z' c)
+    (hZ'fp : IsFinitePresentation B S hS Z'.val.ι)
     (h085N : HasSecondCentre Z b) :
-    ∃ Y : ClosedSubspaces B S hS X.1, IsFinitePresentation B S hS Y.1.ι ∧
+    ∃ Y : ClosedSubspaces B S hS X.obj, IsFinitePresentation B S hS Y.val.ι ∧
       IsCompositeCentre B S hS b Z Z' Y ∧ IsBlowupAlong B S hS Y (c ≫ b) := by
   obtain ⟨W, d, hWfp, hWpre, hWsupp⟩ := h085N Z' hZ'fp
   exact exists_isCompositeCentre_isBlowupAlong_of_preimage_eq hb hZfp hc hZ'fp W d hWfp hWpre
@@ -430,9 +430,9 @@ every closed subspace whose chart ideal contains `J₀` has inverse image inside
 and `W ⊇ C_d` gives the converse since `Z' + dE` maps into its image.  The support clause is
 `AlgebraicGeometry.Space.subspacePointSet_subset_union_image_of_preimage_eq`. -/
 theorem hasSecondCentre [HasSheafify (BigFppfOver.topology B S hS) (Type u)]
-    (hZ : B.Contains (⊤_ Scheme.{u})) (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
-    {Z : ClosedSubspaces B S hS X.1} (hZfp : IsFinitePresentation B S hS Z.1.ι)
+    (hZ : B.Contains (⊤_ Scheme.{u})) (hXqc : IsQuasiCompactSpace B S hS X.obj)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
+    {Z : ClosedSubspaces B S hS X.obj} (hZfp : IsFinitePresentation B S hS Z.val.ι)
     {b : X' ⟶ X} (hb : IsBlowupAlong B S hS Z b) : HasSecondCentre Z b := by
   intro Z' hZ'fp
   obtain ⟨d, V, p, J₀, hV, hp, hJ₀, hJ₀C, hT⟩ :=
@@ -465,13 +465,13 @@ replaces the source's appeal to Stacks 085N. -/
 @[stacks 0860]
 theorem exists_isCompositeCentre_isBlowupAlong_of_isQuasiCompactSpace
     [HasSheafify (BigFppfOver.topology B S hS) (Type u)]
-    (hZ : B.Contains (⊤_ Scheme.{u})) (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
-    {Z : ClosedSubspaces B S hS X.1} {b : X' ⟶ X} (hb : IsBlowupAlong B S hS Z b)
-    (hZfp : IsFinitePresentation B S hS Z.1.ι)
-    {Z' : ClosedSubspaces B S hS X'.1} {c : X'' ⟶ X'} (hc : IsBlowupAlong B S hS Z' c)
-    (hZ'fp : IsFinitePresentation B S hS Z'.1.ι) :
-    ∃ Y : ClosedSubspaces B S hS X.1, IsFinitePresentation B S hS Y.1.ι ∧
+    (hZ : B.Contains (⊤_ Scheme.{u})) (hXqc : IsQuasiCompactSpace B S hS X.obj)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
+    {Z : ClosedSubspaces B S hS X.obj} {b : X' ⟶ X} (hb : IsBlowupAlong B S hS Z b)
+    (hZfp : IsFinitePresentation B S hS Z.val.ι)
+    {Z' : ClosedSubspaces B S hS X'.obj} {c : X'' ⟶ X'} (hc : IsBlowupAlong B S hS Z' c)
+    (hZ'fp : IsFinitePresentation B S hS Z'.val.ι) :
+    ∃ Y : ClosedSubspaces B S hS X.obj, IsFinitePresentation B S hS Y.val.ι ∧
       IsCompositeCentre B S hS b Z Z' Y ∧ IsBlowupAlong B S hS Y (c ≫ b) :=
   exists_isCompositeCentre_isBlowupAlong hb hZfp hc hZ'fp
     (hasSecondCentre hZ hXqc hXqs hZfp hb)
@@ -504,25 +504,26 @@ at Stacks 0860: `h085N` is Stacks 085N at the Rees algebra of the first centre, 
 the centres the proof unpacks from the admissibility of `b`, and nothing in this tree discharges
 it.  See the module documentation. -/
 theorem isAdmissibleBlowup_comp [HasSheafify (BigFppfOver.topology B S hS) (Type u)]
-    (U : OpenSubspaces B S hS X.1) {b : X' ⟶ X} {c : X'' ⟶ X'}
+    (U : OpenSubspaces B S hS X.obj) {b : X' ⟶ X} {c : X'' ⟶ X'}
     (hb : IsAdmissibleBlowup B S hS U b)
     (hc : IsAdmissibleBlowup B S hS
-      ⟨U.1.preimage b.hom, isOpenSubspace_preimage B S hS b.hom U.1 X.2 X'.2 U.2⟩ c)
-    (h085N : ∀ Z : ClosedSubspaces B S hS X.1, IsFinitePresentation B S hS Z.1.ι →
+      ⟨U.val.preimage b.hom,
+          isOpenSubspace_preimage B S hS b.hom U.val X.property X'.property U.property⟩ c)
+    (h085N : ∀ Z : ClosedSubspaces B S hS X.obj, IsFinitePresentation B S hS Z.val.ι →
       IsBlowupAlong B S hS Z b → HasSecondCentre Z b) :
     IsAdmissibleBlowup B S hS U (c ≫ b) := by
   obtain ⟨Z, hZfp, hZdisj, hbZ⟩ := hb
   obtain ⟨Z', hZ'fp, hZ'disj, hcZ'⟩ := hc
   obtain ⟨Y, hYfp, hYcomp, hYb⟩ :=
     exists_isCompositeCentre_isBlowupAlong hbZ hZfp hcZ' hZ'fp (h085N Z hZfp hbZ)
-  have hY : subspacePointSet B S hS X.1 Y.1 =
-      subspacePointSet B S hS X.1 Z.1 ∪
-        pointsMap B S hS X'.1 b.hom '' subspacePointSet B S hS X'.1 Z'.1 := hYcomp
+  have hY : subspacePointSet B S hS X.obj Y.val =
+      subspacePointSet B S hS X.obj Z.val ∪
+        pointsMap B S hS X'.obj b.hom '' subspacePointSet B S hS X'.obj Z'.val := hYcomp
   refine isAdmissibleBlowup_of_isBlowupAlong hYfp ?_ hYb
   rw [hY]
   refine Set.disjoint_union_right.2 ⟨hZdisj, Set.disjoint_left.2 fun v hv hmem => ?_⟩
   obtain ⟨w, hwZ', hbw⟩ := hmem
-  have hwpre : w ∈ subspacePointSet B S hS X'.1 (U.1.preimage b.hom) := by
+  have hwpre : w ∈ subspacePointSet B S hS X'.obj (U.val.preimage b.hom) := by
     rwa [subspacePointSet_preimage, Set.mem_preimage, hbw]
   exact Set.disjoint_left.1 hZ'disj hwpre hwZ'
 

@@ -61,10 +61,10 @@ theorem exists_affine_refinement {A : Type u} [CommRing A] {X X' : Scheme.{u}} (
   choose V hVaff hxV hVle using hV
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover (fun x : X' => (V x : Set X'))
     (fun x => (V x).isOpen) (fun x _ => Set.mem_iUnion.2 ⟨x, hxV x⟩)
-  let W : ↥t → X'.Opens := fun k => V k.1
-  have hWaff : ∀ k, IsAffineOpen (W k) := fun k => hVaff k.1
-  refine ⟨↥t, inferInstance, linearOrderOfSTO WellOrderingRel, W, fun k => ι k.1,
-    fun k => hVle k.1, ?_, hWaff, fun r s => Stacks.Cech.inter_isAffineOpen f' W hWaff s⟩
+  let W : ↥t → X'.Opens := fun k => V k.val
+  have hWaff : ∀ k, IsAffineOpen (W k) := fun k => hVaff k.val
+  refine ⟨↥t, inferInstance, linearOrderOfSTO WellOrderingRel, W, fun k => ι k.val,
+    fun k => hVle k.val, ?_, hWaff, fun r s => Stacks.Cech.inter_isAffineOpen f' W hWaff s⟩
   refine le_antisymm (fun x _ => ?_) le_top
   obtain ⟨k, hk, hxk⟩ := Set.mem_iUnion₂.1 (ht (Set.mem_univ x))
   exact TopologicalSpace.Opens.mem_iSup.2 ⟨⟨k, hk⟩, hxk⟩

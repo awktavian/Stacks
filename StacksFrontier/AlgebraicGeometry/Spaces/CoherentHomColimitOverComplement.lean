@@ -85,19 +85,19 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  (X : AlgebraicSpaces B S hS) (I : IdealSheaves B S hS X.1 X.2)
+  (X : AlgebraicSpaces B S hS) (I : IdealSheaves B S hS X.obj X.property)
 
 /-! ### The open complement `U = X ∖ V(ℐ)` -/
 
 /-- `U = X ∖ V(ℐ)`, as a subfunctor of `X`: the open subspace cut out by the unit locus of the
 sheaf of ideals. -/
-def idealComplementSubfunctor : Subfunctor X.1 :=
-  openSubspaceOfPoints B S hS X.1 (idealUnitLocus B S hS X I)
+def idealComplementSubfunctor : Subfunctor X.obj :=
+  openSubspaceOfPoints B S hS X.obj (idealUnitLocus B S hS X I)
 
 /-- The complement of `V(ℐ)` is an open subspace of `X`. -/
 theorem isOpenSubspace_idealComplementSubfunctor :
     IsOpenSubspace B S hS (idealComplementSubfunctor B S hS X I) :=
-  isOpenSubspace_openSubspaceOfPoints B S hS X.2 _ (isOpen_idealUnitLocus B S hS X I)
+  isOpenSubspace_openSubspaceOfPoints B S hS X.property _ (isOpen_idealUnitLocus B S hS X I)
 
 /-- `U = X ∖ V(ℐ)` as an algebraic space over `S`. -/
 def idealComplement : AlgebraicSpaces B S hS :=
@@ -116,15 +116,15 @@ theorem isEtale_idealComplementι :
 
 /-- Restriction of `𝒪_X`-modules to `U = X ∖ V(ℐ)`, along the open immersion `j : U ⟶ X`. -/
 def restrictToIdealComplement :
-    Modules.{u, u} B S hS X.1 X.2 ⥤
-      Modules.{u, u} B S hS (idealComplement B S hS X I).1
-        (idealComplement B S hS X I).2 :=
+    Modules.{u, u} B S hS X.obj X.property ⥤
+      Modules.{u, u} B S hS (idealComplement B S hS X I).obj
+        (idealComplement B S hS X I).property :=
   etaleModulePullback B S hS (idealComplementι B S hS X I)
     (isEtale_idealComplementι B S hS X I)
 
 /-- The chart of `X` obtained from a chart of `U` by composing with `j : U ⟶ X`. -/
-abbrev pc (V : SmallEtale B S hS (idealComplement B S hS X I).1) :
-    SmallEtale B S hS X.1 :=
+abbrev pc (V : SmallEtale B S hS (idealComplement B S hS X I).obj) :
+    SmallEtale B S hS X.obj :=
   (smallEtalePostcomp B S hS (idealComplementι B S hS X I)
     (isEtale_idealComplementι B S hS X I)).obj V
 
@@ -134,65 +134,65 @@ abbrev pc (V : SmallEtale B S hS (idealComplement B S hS X I).1) :
 /-- A point of an étale chart of `U = X ∖ V(ℐ)`, pushed into `X`, lies in the unit locus of
 `ℐ`. -/
 private theorem mem_idealUnitLocus_pc
-    (V : SmallEtale B S hS (idealComplement B S hS X I).1)
+    (V : SmallEtale B S hS (idealComplement B S hS X I).obj)
     (y : points B S hS
-      (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj (pc B S hS X I V)))) :
+      (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj (pc B S hS X I V)))) :
     pointsMap B S hS
-        (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj (pc B S hS X I V)))
-        (pc B S hS X I V).1.hom y ∈ idealUnitLocus B S hS X I := by
-  have h2 : pointsMap B S hS (idealComplement B S hS X I).1
+        (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj (pc B S hS X I V)))
+        (pc B S hS X I V).obj.hom y ∈ idealUnitLocus B S hS X I := by
+  have h2 : pointsMap B S hS (idealComplement B S hS X I).obj
       (idealComplementι B S hS X I).hom
       (pointsMap B S hS
-        (yoneda.obj ((SmallEtale.toOver B S hS (idealComplement B S hS X I).1).obj V))
-        V.1.hom y) ∈ idealUnitLocus B S hS X I :=
-    (range_pointsMap_ι_openSubspaceOfPoints B S hS (F := X.1)
+        (yoneda.obj ((SmallEtale.toOver B S hS (idealComplement B S hS X I).obj).obj V))
+        V.obj.hom y) ∈ idealUnitLocus B S hS X I :=
+    (range_pointsMap_ι_openSubspaceOfPoints B S hS (F := X.obj)
       (idealUnitLocus B S hS X I)).le ⟨_, rfl⟩
-  show pointsMap B S hS
-      (yoneda.obj ((SmallEtale.toOver B S hS (idealComplement B S hS X I).1).obj V))
-      (V.1.hom ≫ (idealComplementι B S hS X I).hom) y ∈ idealUnitLocus B S hS X I
+  change pointsMap B S hS
+      (yoneda.obj ((SmallEtale.toOver B S hS (idealComplement B S hS X I).obj).obj V))
+      (V.obj.hom ≫ (idealComplementι B S hS X I).hom) y ∈ idealUnitLocus B S hS X I
   rw [pointsMap_comp]
   exact h2
 
 /-- The charts on which `ℐ` is the whole structure sheaf cover an étale chart of
 `U = X ∖ V(ℐ)`. -/
 private theorem unitSieve_mem_topology
-    (V : SmallEtale B S hS (idealComplement B S hS X I).1) :
+    (V : SmallEtale B S hS (idealComplement B S hS X I).obj) :
     unitSieve B S hS X I (pc B S hS X I V) ∈
-      SmallEtale.topology B S hS X.1 (pc B S hS X I V) := by
+      SmallEtale.topology B S hS X.obj (pc B S hS X I V) := by
   rw [SmallEtale.mem_topology_iff_exists_mem_range]
   intro x
   obtain ⟨y, hy⟩ := surjective_pointsToScheme B S hS
-    ((SmallEtale.toOver B S hS X.1).obj (pc B S hS X I V)) x
+    ((SmallEtale.toOver B S hS X.obj).obj (pc B S hS X I V)) x
   obtain ⟨W, g, hW, w, hw⟩ := (mem_idealUnitLocus_iff_exists_over B S hS X I
     (pc B S hS X I V) y).1 (mem_idealUnitLocus_pc B S hS X I V y)
-  refine ⟨W, g, hW, pointsToScheme B S hS ((SmallEtale.toOver B S hS X.1).obj W) w, ?_⟩
+  refine ⟨W, g, hW, pointsToScheme B S hS ((SmallEtale.toOver B S hS X.obj).obj W) w, ?_⟩
   rw [← pointsToScheme_pointsMap_yoneda, hw]
   exact hy
 
 /-- Over a chart on which `ℐ` is the whole structure sheaf, every section of `𝒢` is a section of
 `ℐⁿ 𝒢`: the unit ideal already generates there. -/
 private theorem map_mem_idealPowSubmodule_of_eq_top (n : ℕ)
-    (G : Modules.{u, u} B S hS X.1 X.2) {W₀ Y : SmallEtale B S hS X.1} (g : Y ⟶ W₀)
+    (G : Modules.{u, u} B S hS X.obj X.property) {W₀ Y : SmallEtale B S hS X.obj} (g : Y ⟶ W₀)
     (hY : I.obj (op Y) = ⊤) (z : G.val.obj (op W₀)) :
     G.val.map g.op z ∈ (idealPowSubmodule I n G).obj (op Y) := by
   have hring : Stacks.Sites.ringSectionIdeal I (op Y) = ⊤ := hY
   have hle := Stacks.Sites.pow_smul_le_idealPowSmul (M := G) I n ⊤ (op Y)
   rw [hring, Ideal.top_pow, Submodule.top_smul] at hle
-  exact hle (mem_top_submodule_obj B S hS X.1 X.2 G (W := op Y) (G.val.map g.op z))
+  exact hle (mem_top_submodule_obj B S hS X.obj X.property G (W := op Y) (G.val.map g.op z))
 
 /-- **Over an étale chart of `U = X ∖ V(ℐ)` the submodule `ℐⁿ 𝒢` is all of `𝒢`.** -/
-theorem idealPowSubmodule_obj_pc_eq_top (n : ℕ) (G : Modules.{u, u} B S hS X.1 X.2)
-    (V : SmallEtale B S hS (idealComplement B S hS X I).1) :
+theorem idealPowSubmodule_obj_pc_eq_top (n : ℕ) (G : Modules.{u, u} B S hS X.obj X.property)
+    (V : SmallEtale B S hS (idealComplement B S hS X I).obj) :
     (idealPowSubmodule I n G).obj (op (pc B S hS X I V)) = ⊤ := by
   refine eq_top_iff.2 fun z _ => (idealPowSubmodule I n G).isSheaf z ?_
-  refine (SmallEtale.topology B S hS X.1).superset_covering ?_
+  refine (SmallEtale.topology B S hS X.obj).superset_covering ?_
     (unitSieve_mem_topology B S hS X I V)
   intro Y g hg
   exact map_mem_idealPowSubmodule_of_eq_top B S hS X I n G g hg z
 
 /-- Every section of `𝒢` over an étale chart of `U = X ∖ V(ℐ)` lies in `ℐⁿ 𝒢`. -/
-theorem mem_idealPowSubmodule_pc (n : ℕ) (G : Modules.{u, u} B S hS X.1 X.2)
-    (V : SmallEtale B S hS (idealComplement B S hS X I).1)
+theorem mem_idealPowSubmodule_pc (n : ℕ) (G : Modules.{u, u} B S hS X.obj X.property)
+    (V : SmallEtale B S hS (idealComplement B S hS X I).obj)
     (z : G.val.obj (op (pc B S hS X I V))) :
     z ∈ (idealPowSubmodule I n G).obj (op (pc B S hS X I V)) := by
   rw [idealPowSubmodule_obj_pc_eq_top B S hS X I n G V]
@@ -200,8 +200,8 @@ theorem mem_idealPowSubmodule_pc (n : ℕ) (G : Modules.{u, u} B S hS X.1 X.2)
 
 /-- The restriction to `U` of the inclusion `ℐⁿ 𝒢 ⟶ 𝒢` is bijective on sections. -/
 theorem bijective_restrictToIdealComplement_map_idealPowModuleι (n : ℕ)
-    (G : Modules.{u, u} B S hS X.1 X.2)
-    (V : (SmallEtale B S hS (idealComplement B S hS X I).1)ᵒᵖ) :
+    (G : Modules.{u, u} B S hS X.obj X.property)
+    (V : (SmallEtale B S hS (idealComplement B S hS X I).obj)ᵒᵖ) :
     Function.Bijective
       ((((restrictToIdealComplement B S hS X I).map
         (idealPowModuleι I n G)).val.app V).hom) :=
@@ -210,33 +210,33 @@ theorem bijective_restrictToIdealComplement_map_idealPowModuleι (n : ℕ)
 
 /-- The restriction to `U` of the inclusion `ℐⁿ 𝒢 ⟶ 𝒢` is an isomorphism. -/
 instance isIso_restrictToIdealComplement_map_idealPowModuleι (n : ℕ)
-    (G : Modules.{u, u} B S hS X.1 X.2) :
+    (G : Modules.{u, u} B S hS X.obj X.property) :
     IsIso ((restrictToIdealComplement B S hS X I).map (idealPowModuleι I n G)) := by
   have hall : ∀ V, IsIso (((SheafOfModules.forget
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS (idealComplement B S hS X I).1
-          (idealComplement B S hS X I).2).O)) ⋙ PresheafOfModules.toPresheaf _).map
+        (smallEtaleRingedSite B S hS (idealComplement B S hS X I).obj
+          (idealComplement B S hS X I).property).O)) ⋙ PresheafOfModules.toPresheaf _).map
       ((restrictToIdealComplement B S hS X I).map (idealPowModuleι I n G))).app V) := by
     intro V
     rw [ConcreteCategory.isIso_iff_bijective]
     exact bijective_restrictToIdealComplement_map_idealPowModuleι B S hS X I n G V
   have : IsIso ((SheafOfModules.forget
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS (idealComplement B S hS X I).1
-          (idealComplement B S hS X I).2).O)) ⋙ PresheafOfModules.toPresheaf _).map
+        (smallEtaleRingedSite B S hS (idealComplement B S hS X I).obj
+          (idealComplement B S hS X I).property).O)) ⋙ PresheafOfModules.toPresheaf _).map
       ((restrictToIdealComplement B S hS X I).map (idealPowModuleι I n G))) :=
     NatIso.isIso_of_isIso_app _
   exact isIso_of_reflects_iso _ (SheafOfModules.forget _ ⋙ PresheafOfModules.toPresheaf _)
 
 /-- **`(ℐⁿ 𝒢)|_U ≅ 𝒢|_U`**: away from `V(ℐ)` the unit ideal already generates, so `ℐⁿ 𝒢` is all
 of `𝒢` there. -/
-def idealPowRestrictIso (n : ℕ) (G : Modules.{u, u} B S hS X.1 X.2) :
+def idealPowRestrictIso (n : ℕ) (G : Modules.{u, u} B S hS X.obj X.property) :
     (restrictToIdealComplement B S hS X I).obj (idealPowModule I n G) ≅
       (restrictToIdealComplement B S hS X I).obj G :=
   asIso ((restrictToIdealComplement B S hS X I).map (idealPowModuleι I n G))
 
 /-- The isomorphism `(ℐⁿ 𝒢)|_U ≅ 𝒢|_U` is the restriction of the inclusion of `ℐⁿ 𝒢` in `𝒢`. -/
-@[simp] theorem idealPowRestrictIso_hom (n : ℕ) (G : Modules.{u, u} B S hS X.1 X.2) :
+@[simp] theorem idealPowRestrictIso_hom (n : ℕ) (G : Modules.{u, u} B S hS X.obj X.property) :
     (idealPowRestrictIso B S hS X I n G).hom =
       (restrictToIdealComplement B S hS X I).map (idealPowModuleι I n G) := rfl
 
@@ -244,7 +244,7 @@ def idealPowRestrictIso (n : ℕ) (G : Modules.{u, u} B S hS X.1 X.2) :
 
 /-- The direct system `n ↦ Hom_{𝒪_X}(ℐⁿ 𝒢, ℱ)`, the transition maps being precomposition with
 the inclusions `ℐⁿ 𝒢 ⟶ ℐᵏ 𝒢` for `k ≤ n`. -/
-def homSystem (G F : Modules.{u, u} B S hS X.1 X.2) : ℕ ⥤ AddCommGrpCat.{u + 1} where
+def homSystem (G F : Modules.{u, u} B S hS X.obj X.property) : ℕ ⥤ AddCommGrpCat.{u + 1} where
   obj n := AddCommGrpCat.of (idealPowModule I n G ⟶ F)
   map {k n} h := AddCommGrpCat.ofHom
     (Preadditive.leftComp F (idealPowModuleHomOfLE I G (leOfHom h)))
@@ -259,14 +259,14 @@ def homSystem (G F : Modules.{u, u} B S hS X.1 X.2) : ℕ ⥤ AddCommGrpCat.{u +
 
 /-- A transition map of the system `n ↦ Hom_{𝒪_X}(ℐⁿ 𝒢, ℱ)` is precomposition with an inclusion
 of the filtration. -/
-@[simp] theorem homSystem_map (G F : Modules.{u, u} B S hS X.1 X.2) {k n : ℕ} (h : k ⟶ n)
+@[simp] theorem homSystem_map (G F : Modules.{u, u} B S hS X.obj X.property) {k n : ℕ} (h : k ⟶ n)
     (φ : idealPowModule I k G ⟶ F) :
     (homSystem B S hS X I G F).map h φ = idealPowModuleHomOfLE I G (leOfHom h) ≫ φ := rfl
 
 /-- The isomorphisms `(ℐⁿ 𝒢)|_U ≅ 𝒢|_U` are compatible with the inclusions of the
 filtration. -/
 theorem map_idealPowModuleHomOfLE_comp_idealPowRestrictIso_hom
-    (G : Modules.{u, u} B S hS X.1 X.2) {k n : ℕ} (h : k ≤ n) :
+    (G : Modules.{u, u} B S hS X.obj X.property) {k n : ℕ} (h : k ≤ n) :
     (restrictToIdealComplement B S hS X I).map (idealPowModuleHomOfLE I G h) ≫
         (idealPowRestrictIso B S hS X I k G).hom =
       (idealPowRestrictIso B S hS X I n G).hom := by
@@ -276,7 +276,7 @@ theorem map_idealPowModuleHomOfLE_comp_idealPowRestrictIso_hom
 /-- The inverses of the isomorphisms `(ℐⁿ 𝒢)|_U ≅ 𝒢|_U` are compatible with the inclusions of
 the filtration. -/
 theorem idealPowRestrictIso_inv_comp_map_idealPowModuleHomOfLE
-    (G : Modules.{u, u} B S hS X.1 X.2) {k n : ℕ} (h : k ≤ n) :
+    (G : Modules.{u, u} B S hS X.obj X.property) {k n : ℕ} (h : k ≤ n) :
     (idealPowRestrictIso B S hS X I n G).inv ≫
         (restrictToIdealComplement B S hS X I).map (idealPowModuleHomOfLE I G h) =
       (idealPowRestrictIso B S hS X I k G).inv := by
@@ -289,18 +289,18 @@ theorem idealPowRestrictIso_inv_comp_map_idealPowModuleHomOfLE
 
 /-- The morphism `𝒢|_U ⟶ ℱ|_U` attached to a morphism `φ : ℐⁿ 𝒢 ⟶ ℱ`: the inverse of
 `(ℐⁿ 𝒢)|_U ≅ 𝒢|_U` followed by the restriction of `φ`. -/
-def homRestrict {G F : Modules.{u, u} B S hS X.1 X.2} {n : ℕ}
+def homRestrict {G F : Modules.{u, u} B S hS X.obj X.property} {n : ℕ}
     (φ : idealPowModule I n G ⟶ F) :
     (restrictToIdealComplement B S hS X I).obj G ⟶
       (restrictToIdealComplement B S hS X I).obj F :=
   (idealPowRestrictIso B S hS X I n G).inv ≫ (restrictToIdealComplement B S hS X I).map φ
 
 /-- Restricting a morphism out of `ℐⁿ 𝒢` to `U` is additive. -/
-theorem homRestrict_add {G F : Modules.{u, u} B S hS X.1 X.2} {n : ℕ}
+theorem homRestrict_add {G F : Modules.{u, u} B S hS X.obj X.property} {n : ℕ}
     (φ ψ : idealPowModule I n G ⟶ F) :
     homRestrict B S hS X I (φ + ψ) =
       homRestrict B S hS X I φ + homRestrict B S hS X I ψ := by
-  show (idealPowRestrictIso B S hS X I n G).inv ≫
+  change (idealPowRestrictIso B S hS X I n G).inv ≫
       ((restrictToIdealComplement B S hS X I).map φ
         + (restrictToIdealComplement B S hS X I).map ψ) = _
   rw [Preadditive.comp_add]
@@ -308,7 +308,7 @@ theorem homRestrict_add {G F : Modules.{u, u} B S hS X.1 X.2} {n : ℕ}
 
 /-- Precomposing with an inclusion `ℐⁿ 𝒢 ⟶ ℐᵏ 𝒢` does not change the restriction to `U`, so
 `homRestrict` is a cocone on the system `n ↦ Hom_{𝒪_X}(ℐⁿ 𝒢, ℱ)`. -/
-theorem homRestrict_idealPowModuleHomOfLE {G F : Modules.{u, u} B S hS X.1 X.2} {k n : ℕ}
+theorem homRestrict_idealPowModuleHomOfLE {G F : Modules.{u, u} B S hS X.obj X.property} {k n : ℕ}
     (h : k ≤ n) (φ : idealPowModule I k G ⟶ F) :
     homRestrict B S hS X I (idealPowModuleHomOfLE I G h ≫ φ) =
       homRestrict B S hS X I φ := by
@@ -317,7 +317,7 @@ theorem homRestrict_idealPowModuleHomOfLE {G F : Modules.{u, u} B S hS X.1 X.2} 
 
 /-- The cocone on `n ↦ Hom_{𝒪_X}(ℐⁿ 𝒢, ℱ)` whose leg at `n` restricts a morphism `ℐⁿ 𝒢 ⟶ ℱ` to
 a morphism `𝒢|_U ⟶ ℱ|_U`. -/
-def homRestrictCocone (G F : Modules.{u, u} B S hS X.1 X.2) :
+def homRestrictCocone (G F : Modules.{u, u} B S hS X.obj X.property) :
     Limits.Cocone (homSystem B S hS X I G F) where
   pt := AddCommGrpCat.of ((restrictToIdealComplement B S hS X I).obj G ⟶
     (restrictToIdealComplement B S hS X I).obj F)
@@ -337,14 +337,14 @@ It is the map `AlgebraicGeometry.Space.canonicalMapToHomRestrict_ι` identifies:
 `φ : ℐⁿ 𝒢 ⟶ ℱ` goes to the restriction of `φ` to `U`, read through the isomorphism
 `(ℐⁿ 𝒢)|_U ≅ 𝒢|_U`.  [Stacks, Tag 07UM] asserts that it is bijective when `X` is Noetherian,
 `𝒢` is coherent and `ℱ` is quasi-coherent. -/
-def canonicalMapToHomRestrict (G F : Modules.{u, u} B S hS X.1 X.2) :
+def canonicalMapToHomRestrict (G F : Modules.{u, u} B S hS X.obj X.property) :
     Limits.colimit (homSystem B S hS X I G F) ⟶
       AddCommGrpCat.of ((restrictToIdealComplement B S hS X I).obj G ⟶
         (restrictToIdealComplement B S hS X I).obj F) :=
   Limits.colimit.desc _ (homRestrictCocone B S hS X I G F)
 
 /-- The canonical map on the image of the `n`-th leg of the colimit is `homRestrict`. -/
-theorem canonicalMapToHomRestrict_ι (G F : Modules.{u, u} B S hS X.1 X.2) (n : ℕ)
+theorem canonicalMapToHomRestrict_ι (G F : Modules.{u, u} B S hS X.obj X.property) (n : ℕ)
     (φ : idealPowModule I n G ⟶ F) :
     canonicalMapToHomRestrict B S hS X I G F
         (Limits.colimit.ι (homSystem B S hS X I G F) n φ) =
@@ -359,9 +359,9 @@ functions. -/
 theorem restrictToIdealComplement_unit_eq :
     (restrictToIdealComplement B S hS X I).obj
         (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS X.1 X.2).O)))
+          (smallEtaleRingedSite B S hS X.obj X.property).O)))
       = SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-          (idealComplement B S hS X I).1 (idealComplement B S hS X I).2).O)) := rfl
+          (idealComplement B S hS X I).obj (idealComplement B S hS X I).property).O)) := rfl
 
 /-- **The canonical map `colim_n Hom_{𝒪_X}(ℐⁿ, ℱ) ⟶ Γ(U, ℱ|_U)`**, where `U = X ∖ V(ℐ)`.
 
@@ -369,16 +369,16 @@ This is the `𝒢 = 𝒪_X` case of `AlgebraicGeometry.Space.canonicalMapToHomRe
 `SheafOfModules.unitHomEquiv` and the identification
 `AlgebraicGeometry.Space.restrictToIdealComplement_unit_eq` of `𝒪_X|_U` with `𝒪_U`.  It is the
 arrow of the second display of [Stacks, Tag 07UM]. -/
-def canonicalMapToSections (F : Modules.{u, u} B S hS X.1 X.2) :
+def canonicalMapToSections (F : Modules.{u, u} B S hS X.obj X.property) :
     ((Limits.colimit (homSystem B S hS X I
         (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS X.1 X.2).O)))
+          (smallEtaleRingedSite B S hS X.obj X.property).O)))
           F) : AddCommGrpCat.{u + 1})) →
       ((restrictToIdealComplement B S hS X I).obj F).sections :=
   fun z => SheafOfModules.unitHomEquiv _
     (canonicalMapToHomRestrict B S hS X I
       (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X.1 X.2).O))) F z)
+        (smallEtaleRingedSite B S hS X.obj X.property).O))) F z)
 
 end AlgebraicGeometry.Space
 

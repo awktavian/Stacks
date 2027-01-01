@@ -40,11 +40,11 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- A morphism of charts of `X` into the chart `d.U` of a square over `f` gives a factorization of
 the composite of the chart `Z` with `f` through the chart `d.V` of `Y`. -/
-private theorem comp_hom_eq_of_map_chart_diagram (d : ChartDiagram B S hS X.1 Y.1 f.hom)
-    {Z : SmallEtale B S hS X.1} (k : Z ⟶ d.U) :
-    Z.1.hom ≫ f.hom =
-      yoneda.map ((SmallEtale.toOver B S hS X.1).map k ≫ d.g) ≫ d.V.1.hom := by
-  have hk : yoneda.map ((SmallEtale.toOver B S hS X.1).map k) ≫ d.U.1.hom = Z.1.hom :=
+private theorem comp_hom_eq_of_map_chart_diagram (d : ChartDiagram B S hS X.obj Y.obj f.hom)
+    {Z : SmallEtale B S hS X.obj} (k : Z ⟶ d.U) :
+    Z.obj.hom ≫ f.hom =
+      yoneda.map ((SmallEtale.toOver B S hS X.obj).map k ≫ d.g) ≫ d.V.obj.hom := by
+  have hk : yoneda.map ((SmallEtale.toOver B S hS X.obj).map k) ≫ d.U.obj.hom = Z.obj.hom :=
     CostructuredArrow.w k.hom
   rw [Functor.map_comp, Category.assoc, ← d.comm, ← hk, Category.assoc]
 
@@ -52,45 +52,45 @@ private theorem comp_hom_eq_of_map_chart_diagram (d : ChartDiagram B S hS X.1 Y.
 `Z` are dominated by a square with chart `Z` of `X`: its chart of `Y` maps to both charts of `Y`,
 and its vertical morphism composed with these maps is the vertical morphism of the square through
 `d`, respectively through `d'`, precomposed with the given morphism of charts of `X`. -/
-theorem exists_dominating_chart (d d' : ChartDiagram B S hS X.1 Y.1 f.hom)
-    {Z : SmallEtale B S hS X.1} (k : Z ⟶ d.U) (i : Z ⟶ d'.U) :
-    ∃ (W : SmallEtale B S hS Y.1)
-      (g : (SmallEtale.toOver B S hS X.1).obj Z ⟶ (SmallEtale.toOver B S hS Y.1).obj W)
-      (_ : Z.1.hom ≫ f.hom = yoneda.map g ≫ W.1.hom) (p : W ⟶ d.V) (q : W ⟶ d'.V),
-      (SmallEtale.toOver B S hS X.1).map k ≫ d.g =
-          g ≫ (SmallEtale.toOver B S hS Y.1).map p ∧
-        (SmallEtale.toOver B S hS X.1).map i ≫ d'.g =
-          g ≫ (SmallEtale.toOver B S hS Y.1).map q := by
+theorem exists_dominating_chart (d d' : ChartDiagram B S hS X.obj Y.obj f.hom)
+    {Z : SmallEtale B S hS X.obj} (k : Z ⟶ d.U) (i : Z ⟶ d'.U) :
+    ∃ (W : SmallEtale B S hS Y.obj)
+      (g : (SmallEtale.toOver B S hS X.obj).obj Z ⟶ (SmallEtale.toOver B S hS Y.obj).obj W)
+      (_ : Z.obj.hom ≫ f.hom = yoneda.map g ≫ W.obj.hom) (p : W ⟶ d.V) (q : W ⟶ d'.V),
+      (SmallEtale.toOver B S hS X.obj).map k ≫ d.g =
+          g ≫ (SmallEtale.toOver B S hS Y.obj).map p ∧
+        (SmallEtale.toOver B S hS X.obj).map i ≫ d'.g =
+          g ≫ (SmallEtale.toOver B S hS Y.obj).map q := by
   have hc := comp_hom_eq_of_map_chart_diagram B S hS f d k
   have hc' := comp_hom_eq_of_map_chart_diagram B S hS f d' i
-  have hboth : yoneda.map ((SmallEtale.toOver B S hS X.1).map k ≫ d.g) ≫ d.V.1.hom =
-      yoneda.map ((SmallEtale.toOver B S hS X.1).map i ≫ d'.g) ≫ d'.V.1.hom :=
+  have hboth : yoneda.map ((SmallEtale.toOver B S hS X.obj).map k ≫ d.g) ≫ d.V.obj.hom =
+      yoneda.map ((SmallEtale.toOver B S hS X.obj).map i ≫ d'.g) ≫ d'.V.obj.hom :=
     hc.symm.trans hc'
-  refine ⟨SmallEtale.prodObj B S hS Y.1 d.V d'.V,
-    d.V.property.rep.lift' ((SmallEtale.toOver B S hS X.1).map k ≫ d.g)
-      ((SmallEtale.toOver B S hS X.1).map i ≫ d'.g) hboth, ?_,
-    SmallEtale.prodFst B S hS Y.1 d.V d'.V, SmallEtale.prodSnd B S hS Y.1 d.V d'.V,
+  refine ⟨SmallEtale.prodObj B S hS Y.obj d.V d'.V,
+    d.V.property.rep.lift' ((SmallEtale.toOver B S hS X.obj).map k ≫ d.g)
+      ((SmallEtale.toOver B S hS X.obj).map i ≫ d'.g) hboth, ?_,
+    SmallEtale.prodFst B S hS Y.obj d.V d'.V, SmallEtale.prodSnd B S hS Y.obj d.V d'.V,
     (d.V.property.rep.lift'_fst _ _ hboth).symm,
     (d.V.property.rep.lift'_snd _ _ hboth).symm⟩
-  have hp : yoneda.map ((SmallEtale.toOver B S hS Y.1).map
-      (SmallEtale.prodFst B S hS Y.1 d.V d'.V)) ≫ d.V.1.hom =
-      (SmallEtale.prodObj B S hS Y.1 d.V d'.V).1.hom :=
-    CostructuredArrow.w (SmallEtale.prodFst B S hS Y.1 d.V d'.V).hom
+  have hp : yoneda.map ((SmallEtale.toOver B S hS Y.obj).map
+      (SmallEtale.prodFst B S hS Y.obj d.V d'.V)) ≫ d.V.obj.hom =
+      (SmallEtale.prodObj B S hS Y.obj d.V d'.V).obj.hom :=
+    CostructuredArrow.w (SmallEtale.prodFst B S hS Y.obj d.V d'.V).hom
   rw [hc, ← hp, ← Category.assoc]
-  exact congrArg (· ≫ d.V.1.hom) ((yoneda.map_comp _ _).symm.trans
+  exact congrArg (· ≫ d.V.obj.hom) ((yoneda.map_comp _ _).symm.trans
     (congrArg yoneda.map (d.V.property.rep.lift'_fst _ _ hboth))).symm
 
 /-- Over a chart of `X` receiving the charts of `X` of two squares over `f`, the restrictions of
 the values of a linear map of sections along `f` at the two squares are both values at one
 square. -/
-theorem exists_dominating_chartSection {N : Modules.{u, u} B S hS X.1 X.2}
-    {M : Modules.{u, u} B S hS Y.1 Y.2} (ξ : ModuleFMap B S hS f N M)
-    (d d' : ChartDiagram B S hS X.1 Y.1 f.hom)
-    {Z : SmallEtale B S hS X.1} (k : Z ⟶ d.U) (i : Z ⟶ d'.U)
+theorem exists_dominating_chartSection {N : Modules.{u, u} B S hS X.obj X.property}
+    {M : Modules.{u, u} B S hS Y.obj Y.property} (ξ : ModuleFMap B S hS f N M)
+    (d d' : ChartDiagram B S hS X.obj Y.obj f.hom)
+    {Z : SmallEtale B S hS X.obj} (k : Z ⟶ d.U) (i : Z ⟶ d'.U)
     (s : M.val.obj (op d.V)) (s' : M.val.obj (op d'.V)) :
-    ∃ (W : SmallEtale B S hS Y.1)
-      (g : (SmallEtale.toOver B S hS X.1).obj Z ⟶ (SmallEtale.toOver B S hS Y.1).obj W)
-      (hc : Z.1.hom ≫ f.hom = yoneda.map g ≫ W.1.hom) (p : W ⟶ d.V) (q : W ⟶ d'.V),
+    ∃ (W : SmallEtale B S hS Y.obj)
+      (g : (SmallEtale.toOver B S hS X.obj).obj Z ⟶ (SmallEtale.toOver B S hS Y.obj).obj W)
+      (hc : Z.obj.hom ≫ f.hom = yoneda.map g ≫ W.obj.hom) (p : W ⟶ d.V) (q : W ⟶ d'.V),
       ξ.app ⟨Z, W, g, hc⟩ (M.val.map p.op s) = N.val.map k.op (ξ.app d s) ∧
         ξ.app ⟨Z, W, g, hc⟩ (M.val.map q.op s') = N.val.map i.op (ξ.app d' s') := by
   obtain ⟨W, g, hc, p, q, hp, hq⟩ := exists_dominating_chart B S hS f d d' k i

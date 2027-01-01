@@ -139,7 +139,7 @@ over `V` étale over `U`, the comparison `ℱ|_{U_ét}(V) ⟶ ℱ|_{W_ét}(V ×_
 theorem homEquiv_sheafifiedRestrictComparisonApp_val_app_apply {x z : 𝒳} (φ : z ⟶ x)
     (ℱ : SheafOfModules.{u} (ringStructureSheafCore B S hS p hp (etaleTopology B)
       (etaleTopology_le_topology B)))
-    (V : (SmallEtale (associatedBigEtaleSite B) (p.obj x).left.1
+    (V : (SmallEtale (associatedBigEtaleSite B) (p.obj x).left.obj
       (contains_base B (associatedBigEtaleSite B) rfl S hS p x))ᵒᵖ)
     (n : ((restrictModuleToSmallEtaleSheafFunctor B (associatedBigEtaleSite B) rfl S hS p hp
       x).obj ℱ).val.obj V) :
@@ -161,9 +161,9 @@ read in `F|_{W_ét}`. -/
 theorem homEquiv_sheafifiedRestrictComparisonApp_objectInverseImage_apply
     (F : SheafOfModules.{u} (FibredSite.ringStructureSheafCore B S hS p hp .fppf)) {x z : 𝒳}
     (φ : z ⟶ x)
-    (V : (SmallEtale (associatedBigEtaleSite B) (p.obj x).left.1
+    (V : (SmallEtale (associatedBigEtaleSite B) (p.obj x).left.obj
       (contains_base B (associatedBigEtaleSite B) rfl S hS p x))ᵒᵖ)
-    (m : ((SmallEtale.bigRestrict B (associatedBigEtaleSite B) rfl (p.obj x).left.1
+    (m : ((SmallEtale.bigRestrict B (associatedBigEtaleSite B) rfl (p.obj x).left.obj
         (contains_base B (associatedBigEtaleSite B) rfl S hS p x) .fppf
         (baseTopology_etale_le_fppf B)).obj
         (FibredSite.objectInverseImageKind B S hS p hp .fppf x F)).val.obj V) :
@@ -192,9 +192,9 @@ by `AlgebraicGeometry.Stack.objectInverseImageRestrictAlongSheafIso`, sends a se
 theorem bigRestrictComparison_comp_objectInverseImageRestrictAlongSheafIso_apply
     (F : SheafOfModules.{u} (FibredSite.ringStructureSheafCore B S hS p hp .fppf)) {x z : 𝒳}
     (φ : z ⟶ x)
-    (V : (SmallEtale (associatedBigEtaleSite B) (p.obj x).left.1
+    (V : (SmallEtale (associatedBigEtaleSite B) (p.obj x).left.obj
       (contains_base B (associatedBigEtaleSite B) rfl S hS p x))ᵒᵖ)
-    (m : ((SmallEtale.bigRestrict B (associatedBigEtaleSite B) rfl (p.obj x).left.1
+    (m : ((SmallEtale.bigRestrict B (associatedBigEtaleSite B) rfl (p.obj x).left.obj
         (contains_base B (associatedBigEtaleSite B) rfl S hS p x) .fppf
         (baseTopology_etale_le_fppf B)).obj
         (FibredSite.objectInverseImageKind B S hS p hp .fppf x F)).val.obj V) :
@@ -259,16 +259,16 @@ theorem homEquiv_sheafifiedRestrictComparisonApp_eq_inv_comp
           ((fppfToEtaleSheafOfModules B S hS p hp).obj F)) =
       @CategoryStruct.comp _ _ _
         ((SmallEtale.bigRestrict B (associatedBigEtaleSite B) rfl
-          ((associatedBigEtaleSite B).obj (p.obj x).left.1
+          ((associatedBigEtaleSite B).obj (p.obj x).left.obj
             (contains_base B (associatedBigEtaleSite B) rfl S hS p x)).obj
-          ((associatedBigEtaleSite B).obj (p.obj x).left.1
+          ((associatedBigEtaleSite B).obj (p.obj x).left.obj
             (contains_base B (associatedBigEtaleSite B) rfl S hS p x)).property .fppf
           (baseTopology_etale_le_fppf B)).obj
           (FibredSite.objectInverseImageKind B S hS p hp SiteKind.fppf x F)) _
         (@Iso.inv (SheafOfModules.{u} (SmallEtale.structureSheaf (associatedBigEtaleSite B)
-          ((associatedBigEtaleSite B).obj (p.obj x).left.1
+          ((associatedBigEtaleSite B).obj (p.obj x).left.obj
             (contains_base B (associatedBigEtaleSite B) rfl S hS p x)).obj
-          ((associatedBigEtaleSite B).obj (p.obj x).left.1
+          ((associatedBigEtaleSite B).obj (p.obj x).left.obj
             (contains_base B (associatedBigEtaleSite B) rfl S hS p x)).property)) _ _ _
           (objectInverseImageRestrictSheafIso B S hS p hp F x))
         ((SmallEtale.bigRestrictComparison B (associatedBigEtaleSite B) rfl
@@ -315,7 +315,7 @@ theorem isIso_sheafifiedRestrictComparisonApp_of_quasicoherent
       (baseTopology_etale_le_fppf B)) g
     (SmallEtale.associatedModuleObjBaseChangeIso (associatedBigEtaleSite B)
       (smallEtaleBaseMorphism B (associatedBigEtaleSite B) rfl S hS p φ) 𝓕.obj)
-    (SmallEtale.bigRestrictAssociatedModuleIso B (associatedBigEtaleSite B) rfl (p.obj x).left.1
+    (SmallEtale.bigRestrictAssociatedModuleIso B (associatedBigEtaleSite B) rfl (p.obj x).left.obj
       (contains_base B (associatedBigEtaleSite B) rfl S hS p x) .fppf
       (baseTopology_etale_le_fppf B) 𝓕.obj)
     (SmallEtale.bigRestrictAlongAssociatedModuleIso B (associatedBigEtaleSite B) rfl

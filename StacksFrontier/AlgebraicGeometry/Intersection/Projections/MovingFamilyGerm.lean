@@ -82,7 +82,6 @@ section Constants
 
 variable (k : Type u) [Field k]
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 /-- **The constant function `r` on a scheme over `Spec k`**: the image of `r` under the map on
 global functions induced by a structure morphism to `Spec k`. It is spelled in the ring of
@@ -125,8 +124,6 @@ variable {S : Type u} {σ : Type w} [CommRing S] [SetLike σ S] [AddSubgroupClas
   (𝒮 : ℕ → σ) [GradedRing 𝒮]
 
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local instance_reducible] ProjectiveSpectrum.top
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 omit [GradedRing 𝒮] in
 /-- A homogeneous element of degree `n` lies in the degree-zero piece of the `n`-th shift of the
@@ -139,10 +136,11 @@ private theorem mem_twistGrading_zero' {n : ℕ} {x : S} (hx : x ∈ 𝒮 n) :
 private theorem degreeSection_add_of_gradedRing (n : ℕ) (a b : 𝒮 n) :
     degreeSection 𝒮 n (a + b) = degreeSection 𝒮 n a + degreeSection 𝒮 n b := by
   change degreeZeroToGlobalSections 𝒮 (twistGrading (S := S) 𝒮 (n : ℤ))
-      ⟨((a + b : 𝒮 n) : S), mem_twistGrading_zero' 𝒮 (a + b).2⟩ = _
-  rw [show (⟨((a + b : 𝒮 n) : S), mem_twistGrading_zero' 𝒮 (a + b).2⟩ :
+      ⟨((a + b : 𝒮 n) : S), mem_twistGrading_zero' 𝒮 (a + b).property⟩ = _
+  rw [show (⟨((a + b : 𝒮 n) : S), mem_twistGrading_zero' 𝒮 (a + b).property⟩ :
         twistGrading (S := S) 𝒮 (n : ℤ) 0) =
-      ⟨(a : S), mem_twistGrading_zero' 𝒮 a.2⟩ + ⟨(b : S), mem_twistGrading_zero' 𝒮 b.2⟩ from rfl]
+      ⟨(a : S), mem_twistGrading_zero' 𝒮 a.property⟩ +
+          ⟨(b : S), mem_twistGrading_zero' 𝒮 b.property⟩ from rfl]
   exact map_add (degreeZeroToGlobalSections 𝒮 (twistGrading (S := S) 𝒮 (n : ℤ))) _ _
 
 /-- **The degree-`n` section map is homogeneous for the degree-zero part.** Multiplying a
@@ -153,26 +151,27 @@ private theorem degreeSection_mul_zero (n : ℕ) (z : 𝒮 0) (a b : 𝒮 n)
     degreeSection 𝒮 n b = degreeZeroRingToGlobalSections 𝒮 z • degreeSection 𝒮 n a := by
   let : Module ↥(𝒮 0) (twistGlobalSections 𝒮 n) :=
     Module.compHom _ (degreeZeroRingToGlobalSections 𝒮)
-  have key : (⟨(b : S), mem_twistGrading_zero' 𝒮 b.2⟩ :
-        twistGrading (S := S) 𝒮 (n : ℤ) 0) = z • ⟨(a : S), mem_twistGrading_zero' 𝒮 a.2⟩ := by
+  have key : (⟨(b : S), mem_twistGrading_zero' 𝒮 b.property⟩ :
+        twistGrading (S := S) 𝒮 (n : ℤ) 0) = z • ⟨(a : S),
+            mem_twistGrading_zero' 𝒮 a.property⟩ := by
     refine Subtype.ext ?_
     change (b : S) = (z : S) • (a : S)
     rw [hb, smul_eq_mul]
   change degreeZeroToGlobalSections 𝒮 (twistGrading (S := S) 𝒮 (n : ℤ))
-      ⟨(b : S), mem_twistGrading_zero' 𝒮 b.2⟩ = _
+      ⟨(b : S), mem_twistGrading_zero' 𝒮 b.property⟩ = _
   rw [key]
   exact LinearMap.map_smul (degreeZeroToGlobalSections 𝒮
-    (twistGrading (S := S) 𝒮 (n : ℤ))) z ⟨(a : S), mem_twistGrading_zero' 𝒮 a.2⟩
+    (twistGrading (S := S) 𝒮 (n : ℤ))) z ⟨(a : S), mem_twistGrading_zero' 𝒮 a.property⟩
 
 /-- The value at a point of the global function named by a degree-zero element is the fraction
 `z / 1`. -/
 private theorem degreeZeroRingToGlobalSections_val (z : 𝒮 0) (x : ProjectiveSpectrum.top 𝒮) :
-    HomogeneousLocalization.val ((degreeZeroRingToGlobalSections 𝒮 z).1 ⟨x, trivial⟩) =
+    HomogeneousLocalization.val ((degreeZeroRingToGlobalSections 𝒮 z).val ⟨x, trivial⟩) =
       algebraMap S (Localization x.asHomogeneousIdeal.toIdeal.primeCompl) (z : S) := by
   rw [← Proj.stalkIso'_germ 𝒮 ⊤ x trivial (degreeZeroRingToGlobalSections 𝒮 z),
     degreeZeroRingToGlobalSections_stalk]
-  change Localization.mk z.1 (1 : x.asHomogeneousIdeal.toIdeal.primeCompl) = _
-  exact Localization.mk_algebraMap (A := S) z.1
+  change Localization.mk z.val (1 : x.asHomogeneousIdeal.toIdeal.primeCompl) = _
+  exact Localization.mk_algebraMap (A := S) z.val
 
 /-- **The global function named by a degree-zero element is the pullback of that element along the
 structure morphism `Proj 𝒮 ⟶ Spec 𝒮₀`.** Both have value `z / 1` at every point. -/
@@ -181,8 +180,8 @@ private theorem degreeZeroRingToGlobalSections_eq_toSpecZero (z : 𝒮 0) :
       (Proj.toSpecZero 𝒮).appTop.hom
         ((Scheme.ΓSpecIso (CommRingCat.of (𝒮 0))).inv.hom z) := by
   refine Subtype.ext (funext fun x => HomogeneousLocalization.val_injective _ ?_)
-  rw [degreeZeroRingToGlobalSections_val 𝒮 z x.1]
-  exact (Stacks.AlgebraicGeometry.ProjEulerSequence.toSpecZero_appTop_val 𝒮 z x.1).symm
+  rw [degreeZeroRingToGlobalSections_val 𝒮 z x.val]
+  exact (Stacks.AlgebraicGeometry.ProjEulerSequence.toSpecZero_appTop_val 𝒮 z x.val).symm
 
 end Graded
 
@@ -193,8 +192,6 @@ section Tautological
 variable (k M : Type u) [Field k] [AddCommGroup M] [Module k M]
 
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local instance_reducible] ProjectiveSpectrum.top
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 /-- **The constants on `𝐏(M)` are the global functions named by the degree-zero part of the
 symmetric algebra.** -/
@@ -259,7 +256,6 @@ section Pullback
 
 variable (k M : Type u) [Field k] [AddCommGroup M] [Module k M]
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 /-- The global value over `⊤` of a pulled-back tautological section is the image of the global
 value of the section under the unit of the pullback adjunction. -/
@@ -297,6 +293,26 @@ section Tensor
 
 variable {X : RingedSpace.{u, u}} (F G : _root_.SheafOfModules.{u} (structureSheafRing X))
 
+/-- The canonical map from the presheaf tensor product into the sheafified one is additive. -/
+private theorem toTensorSheafSection_add (U : (Opens X.carrier)ᵒᵖ)
+    (x y : TensorProduct (X.presheaf.obj U) (F.val.obj U) (G.val.obj U)) :
+    toTensorSheafSection X F G U (x + y) =
+      toTensorSheafSection X F G U x + toTensorSheafSection X F G U y :=
+  map_add (((Stacks.SheafOfModules.Tensor.sheafificationAdjunction
+    ⟨X.presheaf, X.IsSheaf⟩).unit.app
+      (PresheafOfModules.tensorObj (O := X.presheaf) F.val G.val)).app U).hom x y
+
+/-- The canonical map from the presheaf tensor product into the sheafified one is
+`𝒪(U)`-linear. -/
+private theorem toTensorSheafSection_smul (U : (Opens X.carrier)ᵒᵖ) (r : X.presheaf.obj U)
+    (x : TensorProduct (X.presheaf.obj U) (F.val.obj U) (G.val.obj U)) :
+    toTensorSheafSection X F G U (r • x) =
+      @SMul.smul ((Stacks.SheafOfModules.Tensor.ringSheaf ⟨X.presheaf, X.IsSheaf⟩).obj.obj U)
+          _ _ r (toTensorSheafSection X F G U x) :=
+  (((Stacks.SheafOfModules.Tensor.sheafificationAdjunction
+    ⟨X.presheaf, X.IsSheaf⟩).unit.app
+      (PresheafOfModules.tensorObj (O := X.presheaf) F.val G.val)).app U).hom.map_smul r x
+
 /-- A tensor of two global sections is additive over `U` in its left factor. -/
 private theorem tensorSections_eval_add_left (s s₁ s₂ : F.sections) (t : G.sections)
     (U : (Opens X.carrier)ᵒᵖ) (h : s.eval U = s₁.eval U + s₂.eval U) :
@@ -304,8 +320,7 @@ private theorem tensorSections_eval_add_left (s s₁ s₂ : F.sections) (t : G.s
       (tensorSections F G s₁ t).eval U + (tensorSections F G s₂ t).eval U := by
   rw [tensorSections_eval, tensorSections_eval, tensorSections_eval, h,
     TensorProduct.add_tmul]
-  exact map_add ((sheafifyUnit X
-    (PresheafOfModules.tensorObj (O := X.presheaf) F.val G.val)).app U).hom _ _
+  exact toTensorSheafSection_add F G U _ _
 
 /-- A tensor of two global sections is additive over `U` in its right factor. -/
 private theorem tensorSections_eval_add_right (s : F.sections) (t t₁ t₂ : G.sections)
@@ -314,8 +329,7 @@ private theorem tensorSections_eval_add_right (s : F.sections) (t t₁ t₂ : G.
       (tensorSections F G s t₁).eval U + (tensorSections F G s t₂).eval U := by
   rw [tensorSections_eval, tensorSections_eval, tensorSections_eval, h,
     TensorProduct.tmul_add]
-  exact map_add ((sheafifyUnit X
-    (PresheafOfModules.tensorObj (O := X.presheaf) F.val G.val)).app U).hom _ _
+  exact toTensorSheafSection_add F G U _ _
 
 /-- A tensor of two global sections is homogeneous over `U` in its left factor. -/
 private theorem tensorSections_eval_smul_left (s s₁ : F.sections) (t : G.sections)
@@ -325,12 +339,8 @@ private theorem tensorSections_eval_smul_left (s s₁ : F.sections) (t : G.secti
       @SMul.smul ((Stacks.SheafOfModules.Tensor.ringSheaf
           ⟨X.presheaf, X.IsSheaf⟩).obj.obj U) _ _ r
         ((tensorSections F G s₁ t).eval U) := by
-  rw [tensorSections_eval, tensorSections_eval, h]
-  refine Eq.trans (congrArg (toTensorSheafSection X F G U)
-    (TensorProduct.smul_tmul' r (s₁.eval U) (t.eval U))) ?_
-  exact map_smul ((sheafifyUnit X
-    (PresheafOfModules.tensorObj (O := X.presheaf) F.val G.val)).app U).hom r
-    (s₁.eval U ⊗ₜ[X.presheaf.obj U] t.eval U)
+  rw [tensorSections_eval, tensorSections_eval, h, ← TensorProduct.smul_tmul']
+  exact toTensorSheafSection_smul F G U r _
 
 /-- A tensor of two global sections is homogeneous over `U` in its right factor. -/
 private theorem tensorSections_eval_smul_right (s : F.sections) (t t₁ : G.sections)
@@ -340,12 +350,8 @@ private theorem tensorSections_eval_smul_right (s : F.sections) (t t₁ : G.sect
       @SMul.smul ((Stacks.SheafOfModules.Tensor.ringSheaf
           ⟨X.presheaf, X.IsSheaf⟩).obj.obj U) _ _ r
         ((tensorSections F G s t₁).eval U) := by
-  rw [tensorSections_eval, tensorSections_eval, h]
-  refine Eq.trans (congrArg (toTensorSheafSection X F G U)
-    (TensorProduct.tmul_smul r (s.eval U) (t₁.eval U))) ?_
-  exact map_smul ((sheafifyUnit X
-    (PresheafOfModules.tensorObj (O := X.presheaf) F.val G.val)).app U).hom r
-    (s.eval U ⊗ₜ[X.presheaf.obj U] t₁.eval U)
+  rw [tensorSections_eval, tensorSections_eval, h, TensorProduct.tmul_smul]
+  exact toTensorSheafSection_smul F G U r _
 
 end Tensor
 
@@ -410,7 +416,6 @@ private theorem boxSection_eval_top_smul_source (r : k) (a : V) (b : lineSpace k
   refine tensorSections_eval_smul_left _ _ _ _ _ _ _ ?_
   refine tensorSections_eval_smul_left _ _ _ _ _ _ _ ?_
   rw [pullbackTaut_eval_top_smul, prSource_comp_toSpec]
-  rfl
 
 omit [FiniteDimensional k V] [Nontrivial (lineSpace k V L)] [Nontrivial V] in
 /-- **The tensor of three tautological sections is `k`-homogeneous in its line vector**, the
@@ -421,7 +426,6 @@ private theorem boxSection_eval_top_smul_line (r : k) (a : V) (b : lineSpace k V
   refine tensorSections_eval_smul_left _ _ _ _ _ _ _ ?_
   refine tensorSections_eval_smul_right _ _ _ _ _ _ _ ?_
   rw [pullbackTaut_eval_top_smul, prLine_comp_toSpec]
-  rfl
 
 omit [FiniteDimensional k V] [Nontrivial (lineSpace k V L)] [Nontrivial V] in
 /-- **The tensor of three tautological sections is `k`-homogeneous in its target vector**, the
@@ -431,7 +435,6 @@ private theorem boxSection_eval_top_smul_target (r : k) (a : V) (b : lineSpace k
       constTop k (movingProdToSpec k V L) r • (boxSection k V L a b c).eval (op ⊤) := by
   refine tensorSections_eval_smul_right _ _ _ _ _ _ _ ?_
   rw [pullbackTaut_eval_top_smul, prTarget_comp_toSpec]
-  rfl
 
 end Box
 

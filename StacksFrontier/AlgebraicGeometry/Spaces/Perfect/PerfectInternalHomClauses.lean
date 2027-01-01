@@ -31,6 +31,17 @@ Let `X` be an algebraic space, `E` a perfect object of `D(𝒪_X)` and `𝒢` a 
 * [Stacks Project, Tag 0DKK](https://stacks.math.columbia.edu/tag/0DKK)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance 10000] AlgebraicGeometry.Space.smallEtaleRingedSite_over_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_over_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+attribute [local instance]
+  Stacks.DerivedTensor.ExtensionByZero.OfEssentiallySmall.additive_restriction
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -40,7 +51,6 @@ universe u
 namespace AlgebraicGeometry.Space
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance] smallEtaleRingedSite_essentiallySmall
   Stacks.hasSheafCompose_forget₂_commRingCat
@@ -50,41 +60,44 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : Algebra
 
 /-- The derived category of the modules on a slice of the small étale site. -/
 local instance (priority := 20000) sliceHasDerivedCategoryHomC
-    (U : (smallEtaleRingedSite B S hS X.1 X.2).C) :
+    (U : (smallEtaleRingedSite B S hS X.obj X.property).C) :
     HasDerivedCategory.{u + 1}
-      (RingedSite.Modules.{u + 1, u, u} ((smallEtaleRingedSite B S hS X.1 X.2).over U)) :=
-  @HasDerivedCategory.standard _ _ (smallEtaleRingedSite_over_abelian B S hS X.1 X.2 U)
+      (RingedSite.Modules.{u + 1, u, u} ((smallEtaleRingedSite B S hS X.obj X.property).over U)) :=
+  @HasDerivedCategory.standard _ _ (smallEtaleRingedSite_over_abelian B S hS X.obj X.property U)
 
 attribute [local instance] essentiallySmall_smallEtale_over
 
 /-- Sheafification of abelian-group presheaves on a slice of a slice of the small étale site. -/
-local instance sliceSliceHasSheafifyC (U : (smallEtaleRingedSite B S hS X.1 X.2).C)
-    (W : ((smallEtaleRingedSite B S hS X.1 X.2).over U).C) :
-    HasWeakSheafify (((smallEtaleRingedSite B S hS X.1 X.2).over U).J.over W) AddCommGrpCat.{u} :=
-  have := Stacks.essentiallySmall_over.{u} (C := ((smallEtaleRingedSite B S hS X.1 X.2).over U).C) W
+local instance sliceSliceHasSheafifyC (U : (smallEtaleRingedSite B S hS X.obj X.property).C)
+    (W : ((smallEtaleRingedSite B S hS X.obj X.property).over U).C) :
+    HasWeakSheafify (((smallEtaleRingedSite B S hS X.obj X.property).over U).J.over
+        W) AddCommGrpCat.{u} :=
+  have := Stacks.essentiallySmall_over.{u} (C :=
+      ((smallEtaleRingedSite B S hS X.obj X.property).over U).C) W
   have := GrothendieckTopology.hasSheafify_addCommGrpCat_of_essentiallySmall.{u}
-    (((smallEtaleRingedSite B S hS X.1 X.2).over U).J.over W)
+    (((smallEtaleRingedSite B S hS X.obj X.property).over U).J.over W)
   inferInstance
 
 /-- On a slice of a slice of the small étale site, the weak equivalences of abelian-group
 presheaves are the locally bijective morphisms. -/
-local instance sliceSliceWEqC (U : (smallEtaleRingedSite B S hS X.1 X.2).C)
-    (W : ((smallEtaleRingedSite B S hS X.1 X.2).over U).C) :
-    (((smallEtaleRingedSite B S hS X.1 X.2).over U).J.over W).WEqualsLocallyBijective
+local instance sliceSliceWEqC (U : (smallEtaleRingedSite B S hS X.obj X.property).C)
+    (W : ((smallEtaleRingedSite B S hS X.obj X.property).over U).C) :
+    (((smallEtaleRingedSite B S hS X.obj X.property).over U).J.over W).WEqualsLocallyBijective
       AddCommGrpCat.{u} :=
-  have := Stacks.essentiallySmall_over.{u} (C := ((smallEtaleRingedSite B S hS X.1 X.2).over U).C) W
+  have := Stacks.essentiallySmall_over.{u} (C :=
+      ((smallEtaleRingedSite B S hS X.obj X.property).over U).C) W
   .ofEssentiallySmall _
 
 /-- Sheafification of presheaves of abelian groups in the universe `u + 1` on a slice of the
 small étale site. -/
-local instance sliceHasSheafifyMaxC (U : (smallEtaleRingedSite B S hS X.1 X.2).C) :
-    HasSheafify ((smallEtaleRingedSite B S hS X.1 X.2).over U).J AddCommGrpCat.{u + 1} :=
+local instance sliceHasSheafifyMaxC (U : (smallEtaleRingedSite B S hS X.obj X.property).C) :
+    HasSheafify ((smallEtaleRingedSite B S hS X.obj X.property).over U).J AddCommGrpCat.{u + 1} :=
   GrothendieckTopology.hasSheafify_addCommGrpCat.{u + 1} _
 
 /-- On a slice of the small étale site, the weak equivalences of presheaves of abelian groups in
 the universe `u + 1` are the locally bijective morphisms. -/
-local instance sliceWEqMaxC (U : (smallEtaleRingedSite B S hS X.1 X.2).C) :
-    ((smallEtaleRingedSite B S hS X.1 X.2).over U).J.WEqualsLocallyBijective
+local instance sliceWEqMaxC (U : (smallEtaleRingedSite B S hS X.obj X.property).C) :
+    ((smallEtaleRingedSite B S hS X.obj X.property).over U).J.WEqualsLocallyBijective
       AddCommGrpCat.{u + 1} :=
   GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat.{u + 1} _
 
@@ -101,10 +114,10 @@ local instance isClosedUnderFiniteCoproducts_isZero {A : Type*} [Category A] [Ha
     ⟨fun _ ⟨h⟩ => h.isColimit.isZero_pt (Functor.isZero _ fun j => h.prop_diag_obj j)⟩
 
 /-- The derived internal Hom `RSheafHom(E, Q𝒢)` on the small étale site of `X`. -/
-abbrev derivedSheafHomObj (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (G : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ) :
-    DerivedCategory (Modules.{u, u} B S hS X.1 X.2) :=
-  ((RingedSite.derivedSheafHomSmallBifunctor (smallEtaleRingedSite B S hS X.1 X.2)).obj
+abbrev derivedSheafHomObj (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (G : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ) :
+    DerivedCategory (Modules.{u, u} B S hS X.obj X.property) :=
+  ((RingedSite.derivedSheafHomSmallBifunctor (smallEtaleRingedSite B S hS X.obj X.property)).obj
     (op E)).obj (DerivedCategory.Q.obj G)
 
 open Stacks.DerivedTensor.ExtensionByZero.OfEssentiallySmall (restriction restrictionComplex)
@@ -112,13 +125,13 @@ open Stacks.DerivedTensor.ExtensionByZero.OfEssentiallySmall (restriction restri
 /-- The cohomology sheaves of `RSheafHom(E, 𝒢)` are coherent for `E` perfect and `𝒢` a complex of
 coherent `𝒪_X`-modules. -/
 theorem isCoherent_homology_derivedSheafHom_of_isPerfect
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (hE : (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect E)
-    (G : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ)
-    (hG : ∀ q : ℤ, IsCoherent B S hS X.1 X.2 (G.X q)) (i : ℤ) :
-    IsCoherent B S hS X.1 X.2 ((DerivedCategory.homologyFunctor _ i).obj
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (hE : (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect E)
+    (G : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ)
+    (hG : ∀ q : ℤ, IsCoherent B S hS X.obj X.property (G.X q)) (i : ℤ) :
+    IsCoherent B S hS X.obj X.property ((DerivedCategory.homologyFunctor _ i).obj
       (derivedSheafHomObj B S hS X E G)) := by
-  let Xs := smallEtaleRingedSite B S hS X.1 X.2
+  let Xs := smallEtaleRingedSite B S hS X.obj X.property
   have hcoh : SheafOfModules.IsCoherentOnSite ((DerivedCategory.homologyFunctor _ i).obj
       (derivedSheafHomObj B S hS X E G)) := by
     obtain ⟨N, I, W, hW, hmod, -⟩ := exists_coversTop_uniform_hom_models B S hS X E hE G ∅
@@ -147,54 +160,53 @@ theorem isCoherent_homology_derivedSheafHom_of_isPerfect
 
 /-- The restriction of a cohomology sheaf of an object with a local model vanishes where the model
 has a vanishing term. -/
-theorem isZero_restrict_homology_of_model (W : (smallEtaleRingedSite B S hS X.1 X.2).C)
-    (K : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+theorem isZero_restrict_homology_of_model (W : (smallEtaleRingedSite B S hS X.obj X.property).C)
+    (K : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
     (H : CochainComplex (RingedSite.Modules.{u + 1, u, u}
-      ((smallEtaleRingedSite B S hS X.1 X.2).over W)) ℤ)
+      ((smallEtaleRingedSite B S hS X.obj X.property).over W)) ℤ)
     (e : (RingedSite.derivedRestriction.{u + 1, u, u, u + 1}
-      (smallEtaleRingedSite B S hS X.1 X.2) W).obj K ≅ DerivedCategory.Q.obj H)
+      (smallEtaleRingedSite B S hS X.obj X.property) W).obj K ≅ DerivedCategory.Q.obj H)
     (n : ℤ) (hn : IsZero (H.X n)) :
-    IsZero ((restriction (smallEtaleRingedSite B S hS X.1 X.2) W).obj
+    IsZero ((restriction (smallEtaleRingedSite B S hS X.obj X.property) W).obj
       ((DerivedCategory.homologyFunctor _ n).obj K)) := by
-  have : PreservesFiniteLimits (restriction (smallEtaleRingedSite B S hS X.1 X.2) W) :=
+  have : PreservesFiniteLimits (restriction (smallEtaleRingedSite B S hS X.obj X.property) W) :=
     Stacks.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteLimits W
-  have : PreservesFiniteColimits (restriction (smallEtaleRingedSite B S hS X.1 X.2) W) :=
+  have : PreservesFiniteColimits (restriction (smallEtaleRingedSite B S hS X.obj X.property) W) :=
     Stacks.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteColimits W
   have hH : IsZero (H.homology n) := ShortComplex.isZero_homology_of_isZero_X₂ _ hn
   exact hH.of_iso (((DerivedCategory.homologyFunctorFactors _ n).app _).symm.trans
     ((DerivedCategory.homologyFunctor _ n).mapIso e.symm ≪≫
       (StacksDraft.DerivedCategoryHomology.mapDerivedCategoryHomologyIso
-        (restriction (smallEtaleRingedSite B S hS X.1 X.2) W) n).app _)).symm
+        (restriction (smallEtaleRingedSite B S hS X.obj X.property) W) n).app _)).symm
 
 /-- The terms of `SheafHom^•(P, 𝒢|_W)` vanish on a member all of whose points lie outside a set
 containing the supports of the terms of `𝒢`. -/
-theorem isZero_sheafHomComplexSmall_X_of_out (W : (smallEtaleRingedSite B S hS X.1 X.2).C)
+theorem isZero_sheafHomComplexSmall_X_of_out (W : (smallEtaleRingedSite B S hS X.obj X.property).C)
     (P : CochainComplex (SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS X.1 X.2).O).over W)) ℤ)
+      (smallEtaleRingedSite B S hS X.obj X.property).O).over W)) ℤ)
     (hP : IsStrictlyPerfect ((Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS X.1 X.2).O).over W) P)
-    (G : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ) (Z : Set (points B S hS X.1))
-    (hGZ : ∀ q : ℤ, supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj (G.X q)) ⊆ Z)
-    (hout : ∀ z : chartScheme W, chartSchemeToPoints B S hS X.1 W z ∉ Z) (n : ℤ) :
-    IsZero ((RingedSite.sheafHomComplexSmall ((smallEtaleRingedSite B S hS X.1 X.2).over W) P
-      ((smallEtaleRingedSite B S hS X.1 X.2).restrictComplex G W)).X n) :=
-  RingedSite.prop_sheafHomComplexSmall_X ((smallEtaleRingedSite B S hS X.1 X.2).over W)
+      (smallEtaleRingedSite B S hS X.obj X.property).O).over W) P)
+    (G : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ) (Z : Set (points B S hS X.obj))
+    (hGZ : ∀ q : ℤ, supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj (G.X q)) ⊆ Z)
+    (hout : ∀ z : chartScheme W, chartSchemeToPoints B S hS X.obj W z ∉ Z) (n : ℤ) :
+    IsZero ((RingedSite.sheafHomComplexSmall
+        ((smallEtaleRingedSite B S hS X.obj X.property).over W) P
+      ((smallEtaleRingedSite B S hS X.obj X.property).restrictComplex G W)).X n) :=
+  RingedSite.prop_sheafHomComplexSmall_X ((smallEtaleRingedSite B S hS X.obj X.property).over W)
     (fun M => IsZero M) (fun i r hir hD => by
       rw [IsZero.iff_id_eq_zero, ← hir, hD.eq_zero_of_tgt i, zero_comp])
     P _ hP n (fun p _ => isZero_over_of_forall_notMem_supportOfSheaf B S hS X (G.X (p + n)) W
       fun z hz => hout z (hGZ _ hz))
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck in
 /-- For `E` perfect, if every term of `𝒢` has support in a closed compact set `Z`, then
 `RSheafHom(E, 𝒢)` is supported on `Z`. -/
 theorem cohomologySupportedOn_derivedSheafHom
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (hE : (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect E)
-    (G : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ) (Z : Set (points B S hS X.1))
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (hE : (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect E)
+    (G : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ) (Z : Set (points B S hS X.obj))
     (hZc : IsCompact Z) (hZcl : IsClosed Z)
-    (hGZ : ∀ q : ℤ, supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj (G.X q)) ⊆ Z) :
-    CohomologySupportedOn.{u, u} B S hS X.1 X.2 Z (derivedSheafHomObj B S hS X E G) := by
+    (hGZ : ∀ q : ℤ, supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj (G.X q)) ⊆ Z) :
+    CohomologySupportedOn.{u, u} B S hS X.obj X.property Z (derivedSheafHomObj B S hS X E G) := by
   obtain ⟨N, I, W, hW, hmod, hcov⟩ :=
     exists_coversTop_uniform_hom_models B S hS X E hE G Z hZc hZcl
   intro n x hx
@@ -205,17 +217,15 @@ theorem cohomologySupportedOn_derivedSheafHom
     (isZero_restrict_homology_of_model B S hS X (W i) _ _ e n
       (isZero_sheafHomComplexSmall_X_of_out B S hS X (W i) P hP G Z hGZ hout n)) z hx
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck in
 /-- For `E` perfect and `𝒢` a bounded complex all of whose terms have support in a compact closed
 set, `RSheafHom(E, 𝒢)` has only finitely many nonzero cohomology sheaves. -/
 theorem exists_isZero_homology_derivedSheafHom_of_isPerfect
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (hE : (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect E)
-    (G : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ) (g₀ g₁ : ℤ)
-    (hGb : ∀ q : ℤ, q < g₀ ∨ g₁ < q → IsZero (G.X q)) (Z : Set (points B S hS X.1))
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (hE : (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect E)
+    (G : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ) (g₀ g₁ : ℤ)
+    (hGb : ∀ q : ℤ, q < g₀ ∨ g₁ < q → IsZero (G.X q)) (Z : Set (points B S hS X.obj))
     (hZc : IsCompact Z) (hZcl : IsClosed Z)
-    (hGZ : ∀ q : ℤ, supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj (G.X q)) ⊆ Z) :
+    (hGZ : ∀ q : ℤ, supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj (G.X q)) ⊆ Z) :
     ∃ a b : ℤ, ∀ n : ℤ, n < a ∨ b < n →
       IsZero ((DerivedCategory.homologyFunctor _ n).obj (derivedSheafHomObj B S hS X E G)) := by
   obtain ⟨N, I, W, hW, hmod, -⟩ :=
@@ -226,17 +236,15 @@ theorem exists_isZero_homology_derivedSheafHom_of_isPerfect
   refine isZero_restrict_homology_of_model B S hS X (W i) _ _ e n ?_
   rcases hkind with hPz | hout
   · refine RingedSite.prop_sheafHomComplexSmall_X
-      ((smallEtaleRingedSite B S hS X.1 X.2).over (W i))
+      ((smallEtaleRingedSite B S hS X.obj X.property).over (W i))
       (fun M => IsZero M) (fun i r hir hD => by
         rw [IsZero.iff_id_eq_zero, ← hir, hD.eq_zero_of_tgt i, zero_comp])
       P _ hP n (fun p hp => ?_)
     have hpN : -(N : ℤ) ≤ p ∧ p ≤ N := of_not_not fun h => hp (hPz p (by omega))
-    exact (restriction (smallEtaleRingedSite B S hS X.1 X.2) (W i)).map_isZero
+    exact (restriction (smallEtaleRingedSite B S hS X.obj X.property) (W i)).map_isZero
       (hGb _ (by omega))
   · exact isZero_sheafHomComplexSmall_X_of_out B S hS X (W i) P hP G Z hGZ hout n
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck in
 /-- For `E` perfect and `𝒢` a bounded complex whose terms have support in a compact closed set
 and are flat over `f⁻¹𝒪_Y`, the object `RSheafHom(E, 𝒢)` of `D(𝒪_X)`, read in `D(f⁻¹𝒪_Y)`, has
 finite Tor dimension. -/
@@ -244,17 +252,17 @@ theorem hasFiniteTorDimension_derivedScalarRestriction_derivedSheafHom {Y : Alge
     (f : X ⟶ Y)
     (T' : Stacks.SheafOfModules.DerivedTensorProduct.{u + 1, u, u, u + 1}
       (inverseImageRingedSite B S hS f))
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (hE : (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect E)
-    (G : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ) (g₀ g₁ : ℤ)
-    (hGb : ∀ q : ℤ, q < g₀ ∨ g₁ < q → IsZero (G.X q)) (Z : Set (points B S hS X.1))
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (hE : (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect E)
+    (G : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ) (g₀ g₁ : ℤ)
+    (hGb : ∀ q : ℤ, q < g₀ ∨ g₁ < q → IsZero (G.X q)) (Z : Set (points B S hS X.obj))
     (hZc : IsCompact Z) (hZcl : IsClosed Z)
-    (hGZ : ∀ q : ℤ, supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj (G.X q)) ⊆ Z)
+    (hGZ : ∀ q : ℤ, supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj (G.X q)) ⊆ Z)
     (hGflat : ∀ q : ℤ, AlgebraicGeometry.SheafOfModules.IsFlat
       (O := (inverseImageRingedSite B S hS f).O) ((scalarRestriction B S hS f).obj (G.X q))) :
     Stacks.SheafOfModules.DerivedTensorProduct.HasFiniteTorDimension T'
       ((derivedScalarRestriction B S hS f).obj (derivedSheafHomObj B S hS X E G)) := by
-  let Xs := smallEtaleRingedSite B S hS X.1 X.2
+  let Xs := smallEtaleRingedSite B S hS X.obj X.property
   let O' := (inverseImageRingedSite B S hS f).O
   let φ := inverseImageStructureMap B S hS f
   obtain ⟨N, I, W, hW, hmod, -⟩ :=

@@ -56,7 +56,7 @@ theorem rootOn_of_pow_eq (U : X.Etale) : rootOn f hζ' hn U = rootOn f hζ hn U 
 /-- The section of `𝐆_m` of a power is the multiple of the section. -/
 theorem ofUnit_pow {U : X.Etale} (x : (Γ(U.left, ⊤))ˣ) (b : ℕ) :
     ofUnit.{u, 0} (x ^ b) = b • ofUnit.{u, 0} x := by
-  show ULift.up (Additive.ofMul (x ^ b)) = ULift.up (b • Additive.ofMul x)
+  change ULift.up (Additive.ofMul (x ^ b)) = ULift.up (b • Additive.ofMul x)
   rw [ofMul_pow]
 
 include hb in
@@ -110,7 +110,7 @@ include hb in
 theorem curveConstantTrace_of_pow_eq
     (x : Sheaf.H.{u + 1} (etaleConstantSheaf.{u, 0} C (ZMod n)) 2) :
     curveConstantTrace q hn hζ' x = b • curveConstantTrace q hn hζ x := by
-  show Stacks.Kummer.smoothProperCurveTrace q hn
+  change Stacks.Kummer.smoothProperCurveTrace q hn
       (sheafHRootsOfUnityConstantAddEquiv q hζ' (Stacks.Kummer.neZero_of_isUnit hn) 2 x) =
     b • Stacks.Kummer.smoothProperCurveTrace q hn
       (sheafHRootsOfUnityConstantAddEquiv q hζ (Stacks.Kummer.neZero_of_isUnit hn) 2 x)
@@ -131,7 +131,7 @@ include hb in
 /-- **`Θ_A` for `ζ` is `Θ_A` for `ζ^b` precomposed with multiplication by `b`.** -/
 theorem curveConstantClass_of_pow_eq (A : Type) [AddCommGroup A] (φ : ZMod n →+ A) :
     curveConstantClass q hn hζ A φ = curveConstantClass q hn hζ' A (b • φ) := by
-  show Sheaf.H.map _ 2 _ = Sheaf.H.map _ 2 _
+  change Sheaf.H.map _ 2 _ = Sheaf.H.map _ 2 _
   rw [curveFundamentalClass_of_pow_eq q hn hζ hζ' hb, map_nsmul, etaleConstantSheafMap_nsmul,
     sheafH_map_nsmul]
 
@@ -156,7 +156,7 @@ theorem curveConstantModuleTrace_of_pow_eq (E : ModuleCat.{u + 1} Λ) [Finite E]
     (bijective_curveConstantClass q hn hζ (shrink_card_nsmul_eq_zero Λ E))
   let Θ' := AddEquiv.ofBijective (curveConstantClass q hn hζ' (Shrink.{0} E))
     (bijective_curveConstantClass q hn hζ' (shrink_card_nsmul_eq_zero Λ E))
-  show curveConstantModuleTraceAddEquiv q Λ hn hζ' E x =
+  change curveConstantModuleTraceAddEquiv q Λ hn hζ' E x =
     b • curveConstantModuleTraceAddEquiv q Λ hn hζ E x
   simp only [curveConstantModuleTraceAddEquiv, AddEquiv.trans_apply]
   generalize (sheafHAddEquivOfIso (underlyingConstantSheafIso C E Shrink.addEquiv.symm) 2)
@@ -165,7 +165,7 @@ theorem curveConstantModuleTrace_of_pow_eq (E : ModuleCat.{u + 1} Λ) [Finite E]
   have hΘ : Θ φ = Θ' (b • φ) := curveConstantClass_of_pow_eq q hn hζ hζ' hb _ φ
   have h1 : Θ.symm (Θ φ) = φ := Θ.symm_apply_apply φ
   have h2 : Θ'.symm (Θ φ) = b • φ := by rw [hΘ]; exact Θ'.symm_apply_apply _
-  show Shrink.addEquiv (zmodEvalAddEquiv (shrink_card_nsmul_eq_zero Λ E) (Θ'.symm (Θ φ))) =
+  change Shrink.addEquiv (zmodEvalAddEquiv (shrink_card_nsmul_eq_zero Λ E) (Θ'.symm (Θ φ))) =
     b • Shrink.addEquiv (zmodEvalAddEquiv (shrink_card_nsmul_eq_zero Λ E) (Θ.symm (Θ φ)))
   rw [h1, h2, map_nsmul, map_nsmul]
 
@@ -193,17 +193,17 @@ section Psi
 
 attribute [local instance] HasDerivedCategory.standard
 
-variable (B : BigEtaleSite.{u}) (U : B.Scheme) [ConnectedSpace U.1] (y : GeometricPoint U.1)
+variable (B : BigEtaleSite.{u}) (U : B.Scheme) [ConnectedSpace U.obj] (y : GeometricPoint U.obj)
   {K : Type u} [Field K] [IsAlgClosed K] {C : Scheme.{u}} (q : C ⟶ Spec (.of K))
   [IsCurve K q] [Smooth q] [IsProper q] (Λ : Type) [Ring Λ] [Fintype Λ]
   (hn : IsUnit ((Fintype.card Λ : ℕ) : K)) {ζ ζ' : K} (hζ : IsPrimitiveRoot ζ (Fintype.card Λ))
   (hζ' : IsPrimitiveRoot ζ' (Fintype.card Λ)) {b : ℕ} (hb : ζ ^ b = ζ')
-  (jC : U.1 ⟶ C) [IsOpenImmersion jC] (hfin : ((Set.range jC.base)ᶜ).Finite)
+  (jC : U.obj ⟶ C) [IsOpenImmersion jC] (hfin : ((Set.range jC.base)ᶜ).Finite)
 
 include hb in
 /-- **`ψ_N` for `ζ^b` is `b` times `ψ_N` for `ζ`.** -/
 theorem curveRepresentationCoinvariantsMap_of_pow_eq
-    (N : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup U.1 y)) :
+    (N : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup U.obj y)) :
     curveRepresentationCoinvariantsMap B U y q Λ hn hζ' jC hfin N =
       b • curveRepresentationCoinvariantsMap B U y q Λ hn hζ jC hfin N := by
   refine LinearMap.ext fun x => ?_
@@ -228,7 +228,7 @@ section Theta
 
 attribute [local instance] HasDerivedCategory.standard
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.1 ⟶ Spec (.of k))
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k))
   [IsCurve k f] [Smooth f] [GeometricallyConnected f] (kbar : Type u) [Field kbar]
   [Algebra k kbar] [IsAlgClosed kbar] [Algebra.IsAlgebraic k kbar]
   (Λ : Type) [Ring Λ] [Fintype Λ]
@@ -241,7 +241,7 @@ include hb in
 /-- **`θ_ρ` for `ζ^b` is `b` times `θ_ρ` for `ζ`.** -/
 theorem compactSupportGeometricCoinvariantsMap_of_pow_eq
     (ρ : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))) :
     compactSupportGeometricCoinvariantsMap B X f kbar Λ y j hn hζ' ρ =
@@ -259,7 +259,7 @@ omit hζ hζ' hb in
 `x ↦ (ζ^a ↦ a θ_ζ(x))`, formed with a chosen primitive `n`-th root of unity `ζ₀`. -/
 def compactSupportGeometricTwistMap
     (ρ : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))) :
     letI := connectedSpace_of_isCurve B X f
@@ -280,7 +280,7 @@ omit hζ' hb in
 unity `ζ` it is `θ_ρ` for `ζ`. -/
 theorem compactSupportGeometricTwistMap_apply_ofMul
     (ρ : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom)))
     (x : letI := connectedSpace_of_isCurve B X f

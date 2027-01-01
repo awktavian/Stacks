@@ -140,7 +140,7 @@ public theorem affineBlowup_top {R : Type u} [CommRing R] (a : R) :
   rw [affineBlowup_mem_iff _ _ Submodule.mem_top]
   induction z using Localization.induction_on with
   | H x =>
-    obtain ⟨n, hn⟩ := x.2.2
+    obtain ⟨n, hn⟩ := x.2.property
     exact ⟨n, x.1, by rw [Ideal.top_pow]; exact Submodule.mem_top,
       by congr 1; exact Subtype.ext hn.symm⟩
 
@@ -163,20 +163,20 @@ public theorem exists_blowUpAffineChart_eq {ι : Type v} (U : ι → X.affineOpe
     (hU : ⨆ i, (U i : X.Opens) = ⊤) (x : blowUp I) :
     ∃ (i : ι) (a : I.ideal (U i))
       (w : Spec (.of (affineBlowupAlgebra (I.ideal (U i))
-        (a : X.presheaf.obj (.op (U i).1))
-        (Localization.Away (a : X.presheaf.obj (.op (U i).1)))))),
+        (a : X.presheaf.obj (.op (U i).val))
+        (Localization.Away (a : X.presheaf.obj (.op (U i).val)))))),
       (blowUpAffineChart I (U i) a).base w = x := by
-  obtain ⟨i, hi⟩ : ∃ i, blowUpToBase I x ∈ (U i).1 := by
+  obtain ⟨i, hi⟩ : ∃ i, blowUpToBase I x ∈ (U i).val := by
     have hmem : blowUpToBase I x ∈ (⊤ : X.Opens) := trivial
     rw [← hU] at hmem
     exact Opens.mem_iSup.mp hmem
-  have hx : x ∈ (blowUpToBase I ⁻¹ᵁ (U i).1).1 := hi
+  have hx : x ∈ (blowUpToBase I ⁻¹ᵁ (U i).val).carrier := hi
   rw [← blownUpAffine_chart_cover I (U i)] at hx
   obtain ⟨a, z, hz⟩ := Set.mem_iUnion.mp hx
   refine ⟨i, a, (affineBlowupStandardOpenIso I (U i) a).inv.base z, ?_⟩
-  show ((affineBlowupStandardOpenIso I (U i) a).hom ≫
-    (Proj.basicOpen ((reesSituation I).sectionRingGrading (U i).1)
-      (reesDegreeOne I (U i) a).1).ι ≫
+  change ((affineBlowupStandardOpenIso I (U i) a).hom ≫
+    (Proj.basicOpen ((reesSituation I).sectionRingGrading (U i).val)
+      (reesDegreeOne I (U i) a).val).ι ≫
     Stacks.RelativeProj.Situation.relativeProjChart (reesSituation I) (U i)).base _ = x
   rw [Scheme.Hom.comp_apply]
   have hid : (affineBlowupStandardOpenIso I (U i) a).hom.base
@@ -189,15 +189,15 @@ public theorem exists_blowUpAffineChart_eq {ι : Type v} (U : ι → X.affineOpe
 open covering of `X` are normal rings.** -/
 public theorem isNormal_blowUp_of_isNormalRing_affineBlowupAlgebra {ι : Type v}
     (U : ι → X.affineOpens) (hU : ⨆ i, (U i : X.Opens) = ⊤)
-    (h : ∀ (i : ι) (a : X.presheaf.obj (.op (U i).1)), a ∈ I.ideal (U i) →
+    (h : ∀ (i : ι) (a : X.presheaf.obj (.op (U i).val)), a ∈ I.ideal (U i) →
       IsNormalRing (affineBlowupAlgebra (I.ideal (U i)) a (Localization.Away a))) :
     IsNormal (blowUp I) := by
   refine (isNormal_iff_stalk_normal (blowUp I)).2 fun x => ?_
   obtain ⟨i, a, w, hw⟩ := exists_blowUpAffineChart_eq I U hU x
   have hchart : IsNormal (Spec (.of (affineBlowupAlgebra (I.ideal (U i))
-      (a : X.presheaf.obj (.op (U i).1))
-      (Localization.Away (a : X.presheaf.obj (.op (U i).1)))))) :=
-    isNormal_spec_of_isNormalRing (h i a a.2)
+      (a : X.presheaf.obj (.op (U i).val))
+      (Localization.Away (a : X.presheaf.obj (.op (U i).val)))))) :=
+    isNormal_spec_of_isNormalRing (h i a a.property)
   have hres := normal_of_equiv
     (asIso ((blowUpAffineChart I (U i) a).stalkMap w)).commRingCatIsoToRingEquiv.symm
     ((isNormal_iff_stalk_normal _).mp hchart w)
@@ -216,7 +216,7 @@ public theorem isNormalRing_of_isNormal_spec {R : Type u} [CommRing R]
 /-- **Conversely, every affine blowup algebra of a normal blowup is a normal ring:** its spectrum
 is an open subscheme of the blowup, so its local rings are local rings of the blowup. -/
 public theorem isNormalRing_affineBlowupAlgebra_of_isNormal_blowUp (hI : IsNormal (blowUp I))
-    (U : X.affineOpens) (a : X.presheaf.obj (.op U.1)) (ha : a ∈ I.ideal U) :
+    (U : X.affineOpens) (a : X.presheaf.obj (.op U.val)) (ha : a ∈ I.ideal U) :
     IsNormalRing (affineBlowupAlgebra (I.ideal U) a (Localization.Away a)) := by
   refine isNormalRing_of_isNormal_spec ((isNormal_iff_stalk_normal _).2 fun w => ?_)
   exact normal_of_equiv
@@ -225,7 +225,7 @@ public theorem isNormalRing_affineBlowupAlgebra_of_isNormal_blowUp (hI : IsNorma
 
 /-- **Normality of a blowup is exactly normality of all of its affine blowup algebras.** -/
 public theorem isNormal_blowUp_iff_forall_isNormalRing_affineBlowupAlgebra :
-    IsNormal (blowUp I) ↔ ∀ (U : X.affineOpens) (a : X.presheaf.obj (.op U.1)),
+    IsNormal (blowUp I) ↔ ∀ (U : X.affineOpens) (a : X.presheaf.obj (.op U.val)),
       a ∈ I.ideal U →
         IsNormalRing (affineBlowupAlgebra (I.ideal U) a (Localization.Away a)) :=
   ⟨fun h => isNormalRing_affineBlowupAlgebra_of_isNormal_blowUp I h,
@@ -403,7 +403,7 @@ public def rationalSingularitySituationOfModification (A : Type u) [CommRing A] 
     [IsNormalDomain A] (hnag : IsNagataRing A) (hdim : ringKrullDim A = 2)
     (hrat : DefinesRationalSingularity A) {X : Scheme.{u}} [IsNormal X]
     (f : X ⟶ Spec (.of A)) (hf : IsModification f) : RationalSingularitySituation.{u} :=
-  have : IsNoetherianRing A := hnag.1
+  have : IsNoetherianRing A := hnag.isNoetherianRing
   have : IsProper f := hf.isProper
   have := finite_irreducibleComponents_fiber_closedPoint A f
   { A := A
@@ -523,7 +523,7 @@ is a legitimate choice of `X` in Situation 0B4W. -/
 public def rationalSingularitySituationNormalizedBlowUp (A : Type u) [CommRing A]
     [IsLocalRing A] [IsNormalDomain A] (hnag : IsNagataRing A) (hdim : ringKrullDim A = 2)
     (hrat : DefinesRationalSingularity A) : RationalSingularitySituation.{u} :=
-  have : IsNoetherianRing A := hnag.1
+  have : IsNoetherianRing A := hnag.isNoetherianRing
   have : IsNagataRing A := hnag
   have : IsNormal (Scheme.normalizationScheme (blowUp (Scheme.IdealSheafData.ofIdealTop
       (Ideal.map (Scheme.ΓSpecIso (.of A)).inv.hom (IsLocalRing.maximalIdeal A))))

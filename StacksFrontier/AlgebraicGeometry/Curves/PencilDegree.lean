@@ -195,7 +195,7 @@ theorem nonempty_pullback_twistingSheafAtUniverse_iso_unit {n : ℕ} {X : Scheme
     Nonempty ((Scheme.Modules.pullback g).obj (twistingSheafAtUniverse.{u} n) ≅
       SheafOfModules.unit X.ringCatSheaf) := by
   set L := (Scheme.Modules.pullback g).obj (twistingSheafAtUniverse.{u} n)
-  have hLinv : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L :=
+  have hLinv : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L :=
     Stacks.InvertiblePullback.isInvertibleModule_pullback g (twistingSheafAtUniverse.{u} n)
   set s : L.sections :=
     (Stacks.NonvanishingSpelling.sectionsEquiv X L).symm (pullbackCoordSection.{u} g i)
@@ -434,14 +434,15 @@ theorem degreeOver_le_or_constant (k : Type u) [Field k] {X : Scheme.{u}}
             ∀ x : X, p.base x = y) ∧
         1 < Module.rank k (cohomologyOverField k f (SheafOfModules.unit X.ringCatSheaf) 0)) := by
   classical
-  have hL'inv : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
+  have hL'inv : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
       ((Scheme.Modules.pullback
         (p ≫ projectiveSpaceOver.toIntegralAtUniverse 1 (Spec (.of k)))).obj
           (twistingSheafAtUniverse.{u} 1)) :=
     Stacks.InvertiblePullback.isInvertibleModule_pullback
       (p ≫ projectiveSpaceOver.toIntegralAtUniverse 1 (Spec (.of k)))
       (twistingSheafAtUniverse.{u} 1)
-  have hLinv : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 E.L :=
+  have hLinv : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf
+      X.ringCatSheaf.property E.L :=
     E.isInvertible
   -- `α` is nonzero: it does not kill the section underlying the first basis vector
   have hαne : α ≠ 0 := by

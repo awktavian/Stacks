@@ -67,15 +67,15 @@ theorem isQuasicoherentOnSite_tensorAbelianModule
     Precoverage.generate_mem_toGrothendieck (J := precoverage B S hS X) ⟨E, rfl, hE⟩
   let q := (final_isTerminal B S hS X).from V
   let T := E.sieve₀.pullback q
-  refine ⟨{a : Over V // T.arrows a.hom}, fun a => a.1.left, fun a => a.1.hom, ?_, ?_⟩
-  · have hEq : Sieve.ofArrows (fun a : {a : Over V // T.arrows a.hom} => a.1.left)
-        (fun a => a.1.hom) = T := by
+  refine ⟨{a : Over V // T.arrows a.hom}, fun a => a.val.left, fun a => a.val.hom, ?_, ?_⟩
+  · have hEq : Sieve.ofArrows (fun a : {a : Over V // T.arrows a.hom} => a.val.left)
+        (fun a => a.val.hom) = T := by
       refine le_antisymm (fun Z g hg => ?_) fun Z g hg => ?_
       · rw [Sieve.mem_ofArrows_iff] at hg
         obtain ⟨a, b, rfl⟩ := hg
-        exact T.downward_closed a.2 b
-      · exact Sieve.ofArrows_mk (fun a : {a : Over V // T.arrows a.hom} => a.1.left)
-          (fun a => a.1.hom) ⟨Over.mk g, hg⟩
+        exact T.downward_closed a.property b
+      · exact Sieve.ofArrows_mk (fun a : {a : Over V // T.arrows a.hom} => a.val.left)
+          (fun a => a.val.hom) ⟨Over.mk g, hg⟩
     rw [hEq]
     exact (topology B S hS X).pullback_stable q hcover
   · rintro ⟨a, ha⟩

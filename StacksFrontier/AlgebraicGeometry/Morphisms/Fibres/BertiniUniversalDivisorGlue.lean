@@ -76,13 +76,13 @@ namespace Stacks.Bertini
 /-- A scheme `Z` with a morphism to an irreducible scheme `X` is irreducible as soon as the part
 of `Z` over every nonempty affine open of `X` is irreducible. -/
 theorem irreducibleSpace_of_affineCharts {Z X : Scheme.{u}} (q : Z ⟶ X) [IrreducibleSpace X]
-    (hirr : ∀ U : X.affineOpens, (U.1 : Set X).Nonempty →
-      IsIrreducible ((q ⁻¹ᵁ U.1 : Z.Opens) : Set Z)) :
+    (hirr : ∀ U : X.affineOpens, (U.val : Set X).Nonempty →
+      IsIrreducible ((q ⁻¹ᵁ U.val : Z.Opens) : Set Z)) :
     IrreducibleSpace Z := by
-  let V : { U : X.affineOpens // (U.1 : Set X).Nonempty } → Z.Opens := fun U => q ⁻¹ᵁ U.1.1
-  have hVirr : ∀ U, IsIrreducible ((V U : Z.Opens) : Set Z) := fun U => hirr U.1 U.2
+  let V : { U : X.affineOpens // (U.val : Set X).Nonempty } → Z.Opens := fun U => q ⁻¹ᵁ U.val.val
+  have hVirr : ∀ U, IsIrreducible ((V U : Z.Opens) : Set Z) := fun U => hirr U.val U.property
   have hbasis : ∀ (W : X.Opens) (x : X), x ∈ W →
-      ∃ U : { U : X.affineOpens // (U.1 : Set X).Nonempty }, x ∈ U.1.1 ∧ U.1.1 ≤ W := by
+      ∃ U : { U : X.affineOpens // (U.val : Set X).Nonempty }, x ∈ U.val.val ∧ U.val.val ≤ W := by
     intro W x hx
     obtain ⟨U, hUaff, hxU, hUW⟩ := Opens.isBasis_iff_nbhd.mp X.isBasis_affineOpens hx
     exact ⟨⟨⟨U, hUaff⟩, ⟨x, hxU⟩⟩, hxU, hUW⟩
@@ -90,15 +90,16 @@ theorem irreducibleSpace_of_affineCharts {Z X : Scheme.{u}} (q : Z ⟶ X) [Irred
     refine top_le_iff.mp fun z _ => ?_
     obtain ⟨U, hzU, -⟩ := hbasis ⊤ (q.base z) trivial
     exact Opens.mem_iSup.mpr ⟨U, hzU⟩
-  have hpair : ∀ U₁ U₂ : { U : X.affineOpens // (U.1 : Set X).Nonempty },
+  have hpair : ∀ U₁ U₂ : { U : X.affineOpens // (U.val : Set X).Nonempty },
       U₁ ≠ U₂ → ¬ Disjoint (V U₁) (V U₂) := by
     intro U₁ U₂ _ hdisj
     obtain ⟨x, hx⟩ := (IrreducibleSpace.isIrreducible_univ X).2 _ _
-      (U₁.1.1).isOpen (U₂.1.1).isOpen (by simpa using U₁.2) (by simpa using U₂.2)
-    obtain ⟨U₃, -, hU₃⟩ := hbasis (U₁.1.1 ⊓ U₂.1.1) x hx.2
+      (U₁.val.val).isOpen (U₂.val.val).isOpen (by simpa using U₁.property)
+      (by simpa using U₂.property)
+    obtain ⟨U₃, -, hU₃⟩ := hbasis (U₁.val.val ⊓ U₂.val.val) x hx.2
     obtain ⟨z, hz⟩ := (hVirr U₃).1
-    exact Set.not_disjoint_iff.mpr ⟨z, le_trans hU₃ inf_le_left (a := U₃.1.1) hz,
-      le_trans hU₃ inf_le_right (a := U₃.1.1) hz⟩ (Opens.coe_disjoint.mpr hdisj)
+    exact Set.not_disjoint_iff.mpr ⟨z, le_trans hU₃ inf_le_left (a := U₃.val.val) hz,
+      le_trans hU₃ inf_le_right (a := U₃.val.val) hz⟩ (Opens.coe_disjoint.mpr hdisj)
   have hVpre : ∀ U, PreirreducibleSpace (V U) := fun U =>
     isPreirreducible_iff_preirreducibleSpace.mp (hVirr U).2
   have : PreirreducibleSpace Z := PreirreducibleSpace.of_isOpenCover hpair hcover hVpre
@@ -115,8 +116,8 @@ variable (D : FamilyDivisors.{u, v})
 affine open `U ⊂ X`, its preimage under `H_univ ↪ 𝔸^r_X → X`, is irreducible, then `H_univ` is
 irreducible. -/
 theorem irreducibleSpace_universalDivisorScheme_of_charts [IrreducibleSpace D.X]
-    (hirr : ∀ U : D.X.affineOpens, (U.1 : Set D.X).Nonempty →
-      IsIrreducible (((D.universalDivisor.subschemeι ≫ D.parameterProjection) ⁻¹ᵁ U.1 :
+    (hirr : ∀ U : D.X.affineOpens, (U.val : Set D.X).Nonempty →
+      IsIrreducible (((D.universalDivisor.subschemeι ≫ D.parameterProjection) ⁻¹ᵁ U.val :
         D.universalDivisor.subscheme.Opens) : Set D.universalDivisor.subscheme)) :
     IrreducibleSpace D.universalDivisor.subscheme :=
   irreducibleSpace_of_affineCharts (D.universalDivisor.subschemeι ≫ D.parameterProjection) hirr

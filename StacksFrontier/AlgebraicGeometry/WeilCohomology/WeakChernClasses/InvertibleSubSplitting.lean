@@ -56,7 +56,7 @@ theorem exists_splitInvertibleSub (X : C) (T : ShortComplex (S.obj X).Modules) (
     ∃ (P : C) (p : P ⟶ X), Function.Injective (𝔗.pull p) ∧
       ∃ (L E' F' : (S.obj P).Modules)
         (_ : AlgebraicGeometry.SheafOfModules.IsInvertible (S.obj P).presheaf
-          (S.obj P).ringCatSheaf.2 L)
+          (S.obj P).ringCatSheaf.property L)
         (_ : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} E' (r + 1))
         (s : ℕ)
         (_ : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} F' s)

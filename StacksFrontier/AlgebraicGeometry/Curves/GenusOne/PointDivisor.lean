@@ -117,7 +117,7 @@ theorem stalkOrd_Γgerm_eq_of_map_germ_ideal_zeroScheme (M : X.Modules)
     [SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property M] (s : Γ(M, ⊤)) {x : X}
     [IsDomain (X.presheaf.stalk x)] [IsDiscreteValuationRing (X.presheaf.stalk x)] {n : ℕ}
     (h : ∀ (U : X.affineOpens) (hxU : x ∈ (U : Set X)),
-      Ideal.map (X.presheaf.germ U.1 x hxU).hom ((zeroScheme X M s).ideal U) =
+      Ideal.map (X.presheaf.germ U.val x hxU).hom ((zeroScheme X M s).ideal U) =
         maximalIdeal (X.presheaf.stalk x) ^ n) :
     Stacks.StalkOrder.stalkOrd M x ((M.presheaf.Γgerm x).hom s) = n := by
   obtain ⟨V, hxV, ⟨t⟩⟩ := Stacks.SectionProduct.exists_trivialization_at M x

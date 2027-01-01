@@ -169,7 +169,7 @@ noncomputable def sectionFiberTerminalIso
     {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (A : BigFppfOver B S hS)
     (y : (⊤_ ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u)).obj (op A)) :
     sectionFiber B S hS (terminal.from F) A y ≅ (Over.forget A).op ⋙ F :=
-  NatIso.ofComponents (fun Y => (Equiv.ofBijective (fun x => x.1) (by
+  NatIso.ofComponents (fun Y => (Equiv.ofBijective (fun x => x.val) (by
     refine ⟨fun x₁ x₂ h => Subtype.ext h, fun x => ⟨⟨x, ?_⟩, rfl⟩⟩
     let _ := uniqueTerminalObj B S hS (op (unop Y).left)
     exact Subsingleton.elim _ _)).toIso) (by intro Y Z f; ext x; rfl)

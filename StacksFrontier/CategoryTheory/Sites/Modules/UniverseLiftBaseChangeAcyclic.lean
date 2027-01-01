@@ -70,12 +70,6 @@ open Stacks.ModulesOnACategory.ChaoticComparison (overRingSheaf)
 open Stacks.ModulesOnACategory.MorphismsOverAnObject (comm_overRingPresheaf)
 open Stacks.ModulesOnACategory.TerminalMorphismOfSites (commSections_of_comm)
 
--- The global instance `Stacks.Cohomology.SiteModules.moduleSheavesAbelian` is stated at a module
--- universe which is a `max` of four universe variables; at the module universe `max t r` used
--- here, instance search against it leaves a stuck universe constraint. The instance that
--- applies is Mathlib's `SheafOfModules.instAbelian`, to which it unfolds.
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 universe t u v r u₁ v₁ u₂ v₂ r₁ r₂
 
 namespace Stacks.UniverseLift

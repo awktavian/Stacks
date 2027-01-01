@@ -67,7 +67,7 @@ private theorem isRationalPoint_specialFiberSection_modelSection :
 private theorem not_mem_of_weight_eq_two {x : situation.specialFiber}
     (hx : IsRationalPoint situation.specialFiberToSpec x)
     {Z : irreducibleComponents situation.specialFiber}
-    (hw : situation.specialFiberComponentWeight Z = 2) : x ∉ Z.1 := fun hZ => by
+    (hw : situation.specialFiberComponentWeight Z = 2) : x ∉ Z.val := fun hZ => by
   have := situation.specialFiberComponentWeight_eq_one_of_isRationalPoint Z x hx hZ
   omega
 
@@ -85,7 +85,7 @@ theorem finrank_cohomology_reduction_eq_zero :
   have hwE : situation.specialFiberComponentWeight ZE = 2 :=
     (globalSections_of_eq_ker_jE hE (situation.specialFiberComponentToSpec ZE)
       (situation.specialFiberComponentToSpec_comp ZE)).2.1
-  have hxC : x ∈ ZC.1 := by
+  have hxC : x ∈ ZC.val := by
     obtain ⟨Z, hZ⟩ := situation.exists_mem_specialFiberComponent x
     rcases hall Z with rfl | rfl
     · exact hZ
@@ -137,7 +137,7 @@ theorem not_forall_isSeparable_of_genus_equality :
         Module.finrank S.k (cohomologyOverField S.k
           (S.specialFiber.reductionι ≫ S.specialFiberToSpec)
           (SheafOfModules.unit S.specialFiber.reduction.ringCatSheaf) 1))
-      (Z : irreducibleComponents S.specialFiber), x ∉ Z.1 →
+      (Z : irreducibleComponents S.specialFiber), x ∉ Z.val →
         letI : Field Γ((S.specialFiberComponentIdeal Z).subscheme, ⊤) :=
           (S.isField_and_finite_globalSections_specialFiberComponent Z).1.toField
         letI : Algebra S.k Γ((S.specialFiberComponentIdeal Z).subscheme, ⊤) :=

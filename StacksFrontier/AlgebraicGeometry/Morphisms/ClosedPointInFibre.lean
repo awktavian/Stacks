@@ -54,7 +54,7 @@ equal. -/
 theorem subsingleton_fiber_of_injective {X Y : Scheme.{u}} (q : X ⟶ Y)
     (hq : Function.Injective q.base) (y : Y) : Subsingleton (q.fiber y) := by
   have key (a : q.fiber y) : q.base (q.fiberι y a) = y := by
-    have h := (q.fiberHomeo y a).2
+    have h := (q.fiberHomeo y a).property
     rwa [Scheme.Hom.fiberHomeo_apply] at h
   exact ⟨fun a b => Scheme.Hom.fiberι_injective q y (hq ((key a).trans (key b).symm))⟩
 

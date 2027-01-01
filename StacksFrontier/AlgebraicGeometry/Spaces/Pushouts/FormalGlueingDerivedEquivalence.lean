@@ -31,17 +31,19 @@ All names are in the namespace `AlgebraicGeometry.Space`.
   supports on `T` to supports on `|g|⁻¹T`, from the geometric stalk formula
   `derivedPullbackGeometricStalkIso`.
 * `derivedPushforwardQcohDerivedStatement_holds`: Stacks 08FA, part (1).
-* `isIso_derivedAdjunction_counit_app_of_cohomologySupportedOn`: **Stacks 0AEU**, with `Z ⟶ X` of
-  finite presentation.
+* `isIso_derivedAdjunction_counit_app_of_cohomologySupportedOn`: **Stacks 0AEU**, in its corrected
+  form (see the implementation notes).
 * `FormalGlueingSituation.exists_supportedQuasicoherentDerived_equivalence`: **Stacks 0AFJ**.
 
 ## Implementation notes
 
-The finite presentation of `Z ⟶ X` in Stacks 0AEU is not in the source's statement; the source's
-proof uses it (through Stacks 0AET), and without it the assertion is false: the docstring of
-`AlgebraicGeometry.Space.isIso_derivedAdjunction_counit_app_of_cohomologySupportedOn` gives a
-counterexample over a valuation ring with divisible value group. In Stacks 0AFJ it is part of
-Situation 0AEV.
+Stacks 0AEU as printed is false: its statement omits the hypothesis that `Z ⟶ X` is of finite
+presentation, which its proof uses ("since `Z → X` is locally of finite presentation this ideal is
+finitely generated", feeding Stacks 0AET and 05E9), and which the introduction of the section
+(Stacks 0AEP) says is needed. The library formalizes the corrected statement, with that hypothesis
+added; the erratum is recorded in `errata.md`, and the ring-level counterexample is the
+machine-checked `IPowerTorsion.exists_not_bijective_actionMap_of_support_subset`. In Stacks 0AFJ,
+the application the source makes of 0AEU, the hypothesis is part of Situation 0AEV.
 
 ## References
 
@@ -49,6 +51,10 @@ Situation 0AEV.
 * [Stacks Project, Tag 0AFJ](https://stacks.math.columbia.edu/tag/0AFJ)
 * [Stacks Project, Tag 0AEV](https://stacks.math.columbia.edu/tag/0AEV)
 -/
+
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
 
 @[expose] public noncomputable section
 
@@ -88,17 +94,17 @@ geometric point over the point
 geometric stalk is additively isomorphic to the module fibre at the point of the small
 étale site. -/
 theorem exists_not_isZero_sheafModuleFiberOfCommRing_obj_of_mem (X : AlgebraicSpaces B S hS)
-    (M : Modules.{u, u} B S hS X.1 X.2) {x : points B S hS X.1}
-    (hx : x ∈ supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj M)) :
-    ∃ xbar : GeometricPoint B S hS X.1, xbar.LiesOver x ∧
-      ¬ IsZero ((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS X.1 xbar X.2)
+    (M : Modules.{u, u} B S hS X.obj X.property) {x : points B S hS X.obj}
+    (hx : x ∈ supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj M)) :
+    ∃ xbar : GeometricPoint B S hS X.obj, xbar.LiesOver x ∧
+      ¬ IsZero ((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS X.obj xbar X.property)
         (smallEtaleRingedTopos B S hS X).O).obj M) := by
   obtain ⟨xbar, hxbar, hnt⟩ :=
     (mem_supportOfSheaf_iff_nontrivial_geometricModuleStalk B S hS X M x).1 hx
   refine ⟨xbar, hxbar, fun h ↦ ?_⟩
-  have : Subsingleton (Stacks.moduleStalk (etaleSitePoint B S hS X.1 xbar X.2)
+  have : Subsingleton (Stacks.moduleStalk (etaleSitePoint B S hS X.obj xbar X.property)
       (smallEtaleRingedTopos B S hS X).O M) := ModuleCat.isZero_iff_subsingleton.1 h
-  let e₁ := Stacks.moduleStalkLargeLinearEquiv (etaleSitePoint B S hS X.1 xbar X.2)
+  let e₁ := Stacks.moduleStalkLargeLinearEquiv (etaleSitePoint B S hS X.obj xbar X.property)
     (smallEtaleRingedTopos B S hS X).O M
   let e₂ := geometricModuleStalkAddEquiv B S hS X xbar M
   exact not_subsingleton_iff_nontrivial.2 hnt (e₂.symm.toEquiv.trans e₁.toEquiv).subsingleton
@@ -113,8 +119,8 @@ does its derived base change, which is the derived stalk of `Lg^*E` at `x̄'`
 theorem cohomologySupportedOn_smallEtaleDerivedModulePullback_of_geometricStalk :
     DerivedPullbackCohomologySupportedOnStatement B S hS := by
   intro X' X g T E hE i x' hx'
-  let := HasDerivedCategory.standard (Modules.{u, u} B S hS X.1 X.2)
-  let := HasDerivedCategory.standard (Modules.{u, u} B S hS X'.1 X'.2)
+  let := HasDerivedCategory.standard (Modules.{u, u} B S hS X.obj X.property)
+  let := HasDerivedCategory.standard (Modules.{u, u} B S hS X'.obj X'.property)
   by_contra hT
   obtain ⟨xbar, hxbar, hnz⟩ :=
     exists_not_isZero_sheafModuleFiberOfCommRing_obj_of_mem B S hS X' _ hx'
@@ -147,34 +153,34 @@ open Stacks.Cohomology.DerivedPullbackOfToposHom
 
 attribute [local instance] isGrothendieckAbelian_ringedToposModules
 
-/-- **Stacks 0AEU.** Let `f : Y ⟶ X` be a morphism of algebraic spaces over `S` and `Z ⊆ X` a
-closed subspace of finite presentation such that `f⁻¹Z ⟶ Z` is an isomorphism and `f` is flat at
-every point of `f⁻¹Z`. Then for every `Q ∈ D_QCoh(𝒪_Y)` supported on `|f⁻¹Z|` the counit
+/-- **Stacks 0AEU** (corrected). Let `f : Y ⟶ X` be a morphism of algebraic spaces over `S` and
+`Z ⊆ X` a closed subspace of finite presentation such that `f⁻¹Z ⟶ Z` is an isomorphism and `f` is
+flat at every point of `f⁻¹Z`. Then for every `Q ∈ D_QCoh(𝒪_Y)` supported on `|f⁻¹Z|` the counit
 `Lf^*Rf_*Q ⟶ Q` of the derived adjunction of the morphism of small étale ringed topoi is an
 isomorphism.
 
-The finite presentation of `Z ⟶ X` is not in the source's statement, but the source's proof uses
-it (through Stacks 0AET and 05E9, which need the ideal of `Z` finitely generated), and the
-assertion is false without it. Let `A` be a valuation ring of rank one with divisible value group,
-`X = Spec A` and `Z = V(m)` for the maximal ideal `m = m²`, which is not finitely generated.
-Choose `g ∈ m` of valuation `1` and `c_n ∈ A` whose valuations increase strictly to `1`, and let
-`Y = Spec B` for `B = A[t/c_1, t/c_2, …] ⊂ K[t]`. Then `B` is flat over `A`, `B/mB = A/m`, so
-`f⁻¹Z ⟶ Z` is an isomorphism, and `M = B/gB` is supported on `V(mB)`; but the counit
-`M ⊗_A B ⟶ M` is not an isomorphism, because `t ∉ A + gB`. In Stacks 0AFJ, the application
-the source makes of this lemma, `Z ⟶ X` is of finite presentation by Situation 0AEV. -/
-@[stacks 0AEU "with `Z ⟶ X` of finite presentation, which the source's proof uses and without \
-  which the statement fails"]
+The finite presentation of `Z ⟶ X` is missing from the printed statement (an erratum, recorded in
+`errata.md`); the source's proof uses it (through Stacks 0AET and 05E9, which need the ideal of `Z`
+finitely generated), and the printed statement is false without it. Let `A` be the valuation ring
+of the field `ℚ((t^ℚ))` of Hahn series and `I` its maximal ideal, so `I = I²` is not finitely
+generated; let `X = Spec A`, `Z = V(I)`, `Y = Spec B` for the square-zero extension `B = A ⊕ Iε`,
+and `Q = M~` for `M = B / t¹B`. Then `B` is flat over `A`, `A / I ⟶ B / IB` is bijective (so
+`f⁻¹Z ⟶ Z` is an isomorphism) and `M` is supported on `V(IB)`, but the counit, which is the
+action map `M ⊗_A B ⟶ M`, is not injective: this is the machine-checked
+`IPowerTorsion.exists_not_bijective_actionMap_of_support_subset`. -/
+@[stacks 0AEU "corrected statement: the printed one omits that `Z ⟶ X` is of finite \
+  presentation, which the source's proof uses and without which it is false (see `errata.md`)"]
 theorem isIso_derivedAdjunction_counit_app_of_cohomologySupportedOn
-    {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (Z : Subfunctor X.1)
+    {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (Z : Subfunctor X.obj)
     (hZ : IsClosedSubspace B S hS Z) (hZfp : IsFinitePresentation B S hS Z.ι)
     (hfZ : IsIso (Z.fromPreimage f.hom))
     (hflat : ∀ y : points B S hS (Z.preimage f.hom).toFunctor,
       IsFlatAt B S hS f.hom
         (pointsMap B S hS (Z.preimage f.hom).toFunctor (Z.preimage f.hom).ι y))
-    (Q : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2)
-    (hQ : CohomologySupportedOn B S hS Y.1 Y.2
-      (Set.range (pointsMap B S hS (Z.preimage f.hom).toFunctor (Z.preimage f.hom).ι)) Q.1) :
-    IsIso ((derivedAdjunction (smallEtaleRingedToposHom B S hS f)).counit.app Q.1) :=
+    (Q : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property)
+    (hQ : CohomologySupportedOn B S hS Y.obj Y.property
+      (Set.range (pointsMap B S hS (Z.preimage f.hom).toFunctor (Z.preimage f.hom).ι)) Q.obj) :
+    IsIso ((derivedAdjunction (smallEtaleRingedToposHom B S hS f)).counit.app Q.obj) :=
   supportedDerivedCounitIsIso_of_derivedPullbackStalkComparison B S hS
     (derivedPullbackStalkComparisonStatement_holds B S hS) f Z hZ hZfp hfZ hflat Q hQ
 
@@ -197,8 +203,8 @@ inverse is the restriction of `Lf^*`. -/
 @[stacks 0AFJ]
 theorem FormalGlueingSituation.exists_supportedQuasicoherentDerived_equivalence
     (D : FormalGlueingSituation B S hS) :
-    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS D.spaceX.1 D.spaceX.2)
-    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS D.spaceY.1 D.spaceY.2)
+    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS D.spaceX.obj D.spaceX.property)
+    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS D.spaceY.obj D.spaceY.property)
     ∃ e : (supportedQuasicoherentDerived B S hS D.spaceY
         (subspacePointSet B S hS D.Y (D.Z.preimage D.f))).FullSubcategory ≌
       (supportedQuasicoherentDerived B S hS D.spaceX
@@ -215,12 +221,12 @@ theorem FormalGlueingSituation.exists_supportedQuasicoherentDerived_equivalence
         (supportedQuasicoherentDerived B S hS D.spaceX
           (subspacePointSet B S hS D.X D.Z)).ι ⋙
           smallEtaleDerivedModulePullback B S hS D.ambientMorphism := by
-  let := HasDerivedCategory.standard (Modules.{u, u} B S hS D.spaceX.1 D.spaceX.2)
-  let := HasDerivedCategory.standard (Modules.{u, u} B S hS D.spaceY.1 D.spaceY.2)
+  let := HasDerivedCategory.standard (Modules.{u, u} B S hS D.spaceX.obj D.spaceX.property)
+  let := HasDerivedCategory.standard (Modules.{u, u} B S hS D.spaceY.obj D.spaceY.property)
   have hT : @IsClosed _ (pointTopology B S hS D.X) (subspacePointSet B S hS D.X D.Z) :=
     isClosed_range_pointsMap_of_isClosedImmersion B S hS D.algebraicSpace_X D.Z.ι D.closed_Z.2
-  let Lf : DerivedCategory (Modules.{u, u} B S hS D.spaceX.1 D.spaceX.2) ⥤
-      DerivedCategory (Modules.{u, u} B S hS D.spaceY.1 D.spaceY.2) :=
+  let Lf : DerivedCategory (Modules.{u, u} B S hS D.spaceX.obj D.spaceX.property) ⥤
+      DerivedCategory (Modules.{u, u} B S hS D.spaceY.obj D.spaceY.property) :=
     smallEtaleDerivedModulePullback B S hS D.ambientMorphism
   let : Lf.CommShift ℤ := commShift_smallEtaleDerivedModulePullback B S hS D.ambientMorphism
   have : Lf.IsTriangulated :=

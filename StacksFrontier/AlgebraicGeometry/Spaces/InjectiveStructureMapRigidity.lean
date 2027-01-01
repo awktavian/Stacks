@@ -52,7 +52,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- **A monomorphism `𝒪_Y ⟶ c_*𝒪_X` is injective on sections**: its kernel inclusion vanishes,
 being cancelled by the monomorphism, so a section killed by the structure map of `c` is zero. -/
 theorem injective_structureSharp_app_of_mono (c : X ⟶ Y)
-    [Mono (pushforwardStructureProjection B S hS c)] (U : (SmallEtale B S hS Y.1)ᵒᵖ) :
+    [Mono (pushforwardStructureProjection B S hS c)] (U : (SmallEtale B S hS Y.obj)ᵒᵖ) :
     Function.Injective ((structureSharp B S hS c).hom.app U) := by
   have h0 : (SheafOfModules.Submodule.ker (pushforwardStructureProjection B S hS c)).ι = 0 :=
     (cancel_mono (pushforwardStructureProjection B S hS c)).1
@@ -70,9 +70,9 @@ then `Z = Y`: the defining ideal of `Z` is contained in the kernel of `c♯`
 ([Stacks, Tag 03MB]), which is zero, hence in the defining ideal of `Y`. -/
 theorem eq_top_of_comp_eq_of_injective_structureSharp (c : X ⟶ Y)
     (hc : ∀ U, Function.Injective ((structureSharp B S hS c).hom.app U))
-    (Z : ClosedSubspaces B S hS Y.1)
-    (g : X ⟶ (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS))
-    (hg : g ≫ ObjectProperty.homMk Z.1.ι = c) : Z.1 = ⊤ := by
+    (Z : ClosedSubspaces B S hS Y.obj)
+    (g : X ⟶ (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS))
+    (hg : g ≫ ObjectProperty.homMk Z.val.ι = c) : Z.val = ⊤ := by
   refine top_le_iff.mp (le_of_definingIdealSheaf_le B S hS Y
     ⟨⊤, isClosedSubspace_top B S hS Y⟩ Z ?_)
   intro U s hs
@@ -101,7 +101,7 @@ theorem hom_ext_of_injective_structureSharp {W Z : AlgebraicSpaces B S hS} (c : 
         (@AlgebraicGeometry.IsClosedImmersion.{u} : MorphismProperty Scheme.{u})
         (BigFppfOver.toScheme B S hS))).of_isPullback (IsPullback.of_hasPullback h d).flip hq
   have hE : IsAlgebraicSpace B S hS (pullback h d) :=
-    isAlgebraicSpace_of_relativelyRepresentable B S hS _ hi.rep Y.2
+    isAlgebraicSpace_of_relativelyRepresentable B S hS _ hi.rep Y.property
   have hfa : pullback.fst h d ≫ a.hom = pullback.fst h d ≫ b.hom := by
     have h1 := congrArg (fun φ => φ ≫ pullback.fst q.hom q.hom)
       (pullback.condition (f := h) (g := d))
@@ -110,7 +110,7 @@ theorem hom_ext_of_injective_structureSharp {W Z : AlgebraicSpaces B S hS} (c : 
     simp only [Category.assoc, h, d, pullback.lift_fst, pullback.lift_snd,
       pullback.diagonal_fst, pullback.diagonal_snd, Category.comp_id] at h1 h2
     exact h1.trans h2.symm
-  let E : ClosedSubspaces B S hS Y.1 :=
+  let E : ClosedSubspaces B S hS Y.obj :=
     ⟨Subfunctor.range (pullback.fst h d),
       isClosedSubspace_range_of_isClosedImmersion B S hS _ hE hi⟩
   -- `c` factors through the equalizer
@@ -121,18 +121,18 @@ theorem hom_ext_of_injective_structureSharp {W Z : AlgebraicSpaces B S hS} (c : 
     · rw [Category.assoc, Category.assoc, pullback.lift_snd, pullback.diagonal_snd,
         Category.comp_id, hcab']
   let t : X.obj ⟶ pullback h d := pullback.lift c.hom (c.hom ≫ a.hom) ht
-  let g : X ⟶ (⟨E.1.toFunctor, E.2.1⟩ : AlgebraicSpaces B S hS) :=
+  let g : X ⟶ (⟨E.val.toFunctor, E.property.1⟩ : AlgebraicSpaces B S hS) :=
     ObjectProperty.homMk (t ≫ Subfunctor.toRange (pullback.fst h d))
-  have hg : g ≫ ObjectProperty.homMk E.1.ι = c := by
+  have hg : g ≫ ObjectProperty.homMk E.val.ι = c := by
     apply ObjectProperty.hom_ext
-    show (t ≫ Subfunctor.toRange (pullback.fst h d)) ≫
+    change (t ≫ Subfunctor.toRange (pullback.fst h d)) ≫
       (Subfunctor.range (pullback.fst h d)).ι = c.hom
     rw [Category.assoc, Subfunctor.toRange_ι, pullback.lift_fst]
   have htop := eq_top_of_comp_eq_of_injective_structureSharp B S hS c hc E g hg
   apply ObjectProperty.hom_ext
   ext T y
   have hy : y ∈ (Subfunctor.range (pullback.fst h d)).obj T := by
-    show y ∈ E.1.obj T
+    change y ∈ E.val.obj T
     rw [htop]
     trivial
   obtain ⟨e, rfl⟩ := hy

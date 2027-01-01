@@ -130,11 +130,11 @@ public theorem projectionKernel_le_topologicalNilradical (i : ι) (j : κ)
   let φC : C →+* T := RingHom.comp UniformSpace.Completion.coeRingHom
     ((Algebra.TensorProduct.includeRight : C →ₐ[B] A ⊗[B] C).toRingHom)
   have hφA : Continuous φA := by
-    show Continuous (fun a : A => ((a ⊗ₜ[B] (1 : C) : A ⊗[B] C) : T))
+    change Continuous (fun a : A => ((a ⊗ₜ[B] (1 : C) : A ⊗[B] C) : T))
     exact (UniformSpace.Completion.continuous_coe (A ⊗[B] C)).comp
       (TopologicalRing.continuous_tmul_const (R := B) (M := A) (N := C) (1 : C))
   have hφC : Continuous φC := by
-    show Continuous (fun c : C => (((1 : A) ⊗ₜ[B] c : A ⊗[B] C) : T))
+    change Continuous (fun c : C => (((1 : A) ⊗ₜ[B] c : A ⊗[B] C) : T))
     exact (UniformSpace.Completion.continuous_coe (A ⊗[B] C)).comp
       (TopologicalRing.continuous_const_tmul (R := B) (M := A) (N := C) (1 : A))
   intro x hx
@@ -207,9 +207,9 @@ public theorem hasBasis_isWeakIdealOfDefinition_subtype
     (hA : TopologicalRing.IsWeaklyAdmissible A) :
     (nhds (0 : A)).HasBasis
       (fun _ : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I } => True)
-      (fun i => ((i.1 : Ideal A) : Set A)) :=
+      (fun i => ((i.val : Ideal A) : Set A)) :=
   (TopologicalRing.hasBasis_nhds_zero_isWeakIdealOfDefinition hA).to_hasBasis
-    (fun I hI => ⟨⟨I, hI⟩, trivial, subset_rfl⟩) (fun i _ => ⟨i.1, i.2, subset_rfl⟩)
+    (fun I hI => ⟨⟨I, hI⟩, trivial, subset_rfl⟩) (fun i _ => ⟨i.val, i.property, subset_rfl⟩)
 
 variable (hA : TopologicalRing.IsWeaklyAdmissible A)
   (hC : TopologicalRing.IsWeaklyAdmissible C)
@@ -222,7 +222,7 @@ public noncomputable abbrev weakIdealProjectionKernel
     (i : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I })
     (j : { J : Ideal C // TopologicalRing.IsWeakIdealOfDefinition J }) :
     Ideal (TopologicalRing.CompletedTensorProduct (R := B) (M := A) (N := C)) :=
-  projectionKernel (B := B) (fun i => i.1) (fun j => j.1)
+  projectionKernel (B := B) (fun i => i.val) (fun j => j.val)
     (hasBasis_isWeakIdealOfDefinition_subtype hA)
     (hasBasis_isWeakIdealOfDefinition_subtype hC) i j
 
@@ -232,7 +232,7 @@ public theorem weakIdealProjectionKernel_isWeakIdealOfDefinition
     (j : { J : Ideal C // TopologicalRing.IsWeakIdealOfDefinition J }) :
     TopologicalRing.IsWeakIdealOfDefinition
       (weakIdealProjectionKernel (B := B) hA hC i j) :=
-  projectionKernel_isWeakIdealOfDefinition (B := B) _ _ _ _ i j i.2 j.2
+  projectionKernel_isWeakIdealOfDefinition (B := B) _ _ _ _ i j i.property j.property
 
 /-- **The canonical quotient stages are cofinal among the weak ideals of definition of
 `A ⊗̂_B C`.** Together with
@@ -260,7 +260,7 @@ public noncomputable def quotientWeakIdealProjectionKernelRingEquiv
     (j : { J : Ideal C // TopologicalRing.IsWeakIdealOfDefinition J }) :
     (TopologicalRing.CompletedTensorProduct (R := B) (M := A) (N := C) ⧸
         weakIdealProjectionKernel (B := B) hA hC i j) ≃+*
-      (A ⧸ (i.1 : Ideal A)) ⊗[B] (C ⧸ (j.1 : Ideal C)) :=
+      (A ⧸ (i.val : Ideal A)) ⊗[B] (C ⧸ (j.val : Ideal C)) :=
   quotientProjectionKernelRingEquiv (B := B) _ _
     (hasBasis_isWeakIdealOfDefinition_subtype hA)
     (hasBasis_isWeakIdealOfDefinition_subtype hC) i j

@@ -110,21 +110,21 @@ over the cone point, a pair `ys` of the split model of `𝒴` at a stage `i`, an
 `𝒴_U` from the image of `x` to the chosen pullback of `ys` to the cone point. -/
 theorem exists_stage_datum_of_categoricalPullback (f : 𝒳 ⟶ 𝒴) (E : I ⥤ BigFppfOver B S hS)
     (d : Cone E)
-    (W : letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-      letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+    (W : letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+      letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
       Limits.CategoricalPullback
         (AsSmall.down.{vX, uX, max v w vX (u + 1) uX u} ⋙
           Functor.fiberFunctorOfCompEq (CatFiberedInGroupoids.homFunctor_comp_p f) d.pt ⋙
           AsSmall.up.{vX, uX, max v w vX (u + 1) uX u})
         (Deformation.Artin.colimitComparison 𝒴.val.p E d ⋙
           AsSmall.up.{vX, uX, max v w vX (u + 1) uX u})) :
-    letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-    letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+    letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+    letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
     ∃ (i : I) (ys : 𝒴.val.p.SplitFiber (E.obj i)),
       (Limits.colimit.ι (Deformation.Artin.fiberDiagram 𝒴.val.p E)
         (op i)).toFunctor.obj (AsSmall.up.{vX, max (u + 1) uX, max v w}.obj ys) = W.snd := by
-  let : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-  let : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+  let : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+  let : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
   obtain ⟨j, b, hb⟩ := Cat.exists_stage_obj_of_colimit.{max (u + 1) uX vX, v, w}
     (Deformation.Artin.fiberDiagram 𝒴.val.p E) W.snd
   exact ⟨j.unop, AsSmall.down.{vX, max (u + 1) uX, max v w}.obj b, hb⟩
@@ -134,14 +134,14 @@ of `𝒴` sends the image of a pair `(y, g)` of the split model at the stage `i`
 pullback of `y` along `U ⟶ Uᵢ ⟶ base y`. -/
 theorem colimitComparison_obj_ι_up (𝒵 : CatFiberedInGroupoids.{u, vX, u + 1, uX}
       (BigFppfOver B S hS)) (E : I ⥤ BigFppfOver B S hS) (d : Cone E) (i : I)
-    (o : letI : 𝒵.val.p.IsFibered := 𝒵.2.isFibered
+    (o : letI : 𝒵.val.p.IsFibered := 𝒵.property.isFibered
       𝒵.val.p.SplitFiber (E.obj i)) :
-    letI : 𝒵.val.p.IsFibered := 𝒵.2.isFibered
+    letI : 𝒵.val.p.IsFibered := 𝒵.property.isFibered
     (Deformation.Artin.colimitComparison 𝒵.val.p E d).obj
         ((Limits.colimit.ι (Deformation.Artin.fiberDiagram 𝒵.val.p E)
           (op i)).toFunctor.obj (AsSmall.up.{vX, max (u + 1) uX, max v w}.obj o)) =
       𝒵.val.p.pullbackFiber o.obj (d.π.app i ≫ o.hom) :=
-  let : 𝒵.val.p.IsFibered := 𝒵.2.isFibered
+  let : 𝒵.val.p.IsFibered := 𝒵.property.isFibered
   Functor.congr_obj (Deformation.Artin.colimitComparison_ι 𝒵.val.p E d i)
     (AsSmall.up.{vX, max (u + 1) uX, max v w}.obj o)
 
@@ -151,18 +151,18 @@ cone's projection, read through the identifications of
 `AlgebraicGeometry.Stack.colimitComparison_obj_ι_up` at the two ends. -/
 theorem colimitComparison_map_ι_up (𝒵 : CatFiberedInGroupoids.{u, vX, u + 1, uX}
       (BigFppfOver B S hS)) (E : I ⥤ BigFppfOver B S hS) (d : Cone E) (i : I)
-    (o o' : letI : 𝒵.val.p.IsFibered := 𝒵.2.isFibered
+    (o o' : letI : 𝒵.val.p.IsFibered := 𝒵.property.isFibered
       𝒵.val.p.SplitFiber (E.obj i))
-    (α : letI : 𝒵.val.p.IsFibered := 𝒵.2.isFibered
+    (α : letI : 𝒵.val.p.IsFibered := 𝒵.property.isFibered
       o ⟶ o') :
-    letI : 𝒵.val.p.IsFibered := 𝒵.2.isFibered
+    letI : 𝒵.val.p.IsFibered := 𝒵.property.isFibered
     (Deformation.Artin.colimitComparison 𝒵.val.p E d).map
         ((Limits.colimit.ι (Deformation.Artin.fiberDiagram 𝒵.val.p E)
           (op i)).toFunctor.map (AsSmall.up.{vX, max (u + 1) uX, max v w}.map α)) =
       eqToHom (colimitComparison_obj_ι_up B S hS 𝒵 E d i o) ≫
         Functor.SplitFiber.restrictHom (d.π.app i) (Functor.SplitFiber.toFiberHom α) ≫
         eqToHom (colimitComparison_obj_ι_up B S hS 𝒵 E d i o').symm :=
-  let : 𝒵.val.p.IsFibered := 𝒵.2.isFibered
+  let : 𝒵.val.p.IsFibered := 𝒵.property.isFibered
   Functor.congr_hom (Deformation.Artin.colimitComparison_ι 𝒵.val.p E d i)
     (AsSmall.up.{vX, max (u + 1) uX, max v w}.map α)
 
@@ -172,10 +172,10 @@ image of `(f(x), g)`, whose chosen pullback to the cone point the comparison of 
 theorem colimitComparison_colimMap_obj_ι_up [IsCofiltered I] (f : 𝒳 ⟶ 𝒴)
     (E : I ⥤ BigFppfOver B S hS)
     (d : Cone E) (i : I)
-    (o : letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
+    (o : letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
       𝒳.val.p.SplitFiber (E.obj i)) :
-    letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-    letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+    letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+    letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
     (Deformation.Artin.colimitComparison 𝒴.val.p E d).obj
         ((Limits.colimMap (fiberDiagramMap B S hS f E)).toFunctor.obj
           ((Limits.colimit.ι (Deformation.Artin.fiberDiagram 𝒳.val.p E)
@@ -184,8 +184,8 @@ theorem colimitComparison_colimMap_obj_ι_up [IsCofiltered I] (f : 𝒳 ⟶ 𝒴
         ((Functor.fiberFunctorOfCompEq
           (CatFiberedInGroupoids.homFunctor_comp_p f) o.base).obj o.obj)
         (d.π.app i ≫ o.hom) :=
-  let : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-  let : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+  let : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+  let : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
   (congrArg (Deformation.Artin.colimitComparison 𝒴.val.p E d).obj
       (Cat.colimMap_ι_obj.{max vX (u + 1) uX u, v, w} (fiberDiagramMap B S hS f E) (op i)
         (AsSmall.up.{vX, max (u + 1) uX, max v w}.obj o))).trans
@@ -200,10 +200,10 @@ with those identifications written out; it is the form the coherence of the isom
 witnessing essential surjectivity consumes. -/
 theorem canonicalTwoCellUp_app_ι_eq [IsCofiltered I] (f : 𝒳 ⟶ 𝒴)
     (E : I ⥤ BigFppfOver B S hS) (d : Cone E) (i : I)
-    (o : letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
+    (o : letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
       𝒳.val.p.SplitFiber (E.obj i)) :
-    letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-    letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+    letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+    letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
     AsSmall.down.map (((canonicalTwoCellUp B S hS f E d).app
           ((Limits.colimit.ι (Deformation.Artin.fiberDiagram 𝒳.val.p E)
             (op i)).toFunctor.obj
@@ -213,8 +213,8 @@ theorem canonicalTwoCellUp_app_ι_eq [IsCofiltered I] (f : 𝒳 ⟶ 𝒴)
             (CatFiberedInGroupoids.homFunctor_comp_p f) d.pt).obj
           (colimitComparison_obj_ι_up B S hS 𝒳 E d i o)) ≫
         ((isFibredOneMorphism B S hS f).mapPullbackFiberIso o.obj (d.π.app i ≫ o.hom)).inv :=
-  let : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-  let : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+  let : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+  let : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
   Cat.transport_hom_of_heq _ _ (canonicalTwoCellUp_app_ι B S hS f E d i o)
 
 /-- **Descent of objects along a cofiltered limit, relative to a 1-morphism.** This is the datum
@@ -222,14 +222,14 @@ Stacks 06CU provides, read at a cone in the big fppf category rather than at a c
 every object of `𝒳` over the cone point, with a cartesian comparison of its image to an object of
 `𝒴` at a stage, descends to a later stage compatibly with that comparison. -/
 def RelativeDescentObj (f : 𝒳 ⟶ 𝒴) (E : I ⥤ BigFppfOver B S hS) (d : Cone E) : Prop :=
-  letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-  letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+  letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+  letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
   ∀ (i : I) (y : 𝒴.val.p.Fiber (E.obj i)) (x : 𝒳.val.p.Fiber d.pt)
-    (γ : (CatFiberedInGroupoids.homFunctor f).obj x.1 ⟶ y.1),
+    (γ : (CatFiberedInGroupoids.homFunctor f).obj x.val ⟶ y.val),
     𝒴.val.p.IsStronglyCartesian (d.π.app i) γ →
     ∃ (i' : I) (j : i' ⟶ i) (x' : 𝒳.val.p.Fiber (E.obj i')) (xU : 𝒳.val.p.Fiber d.pt)
-      (δ : xU.1 ⟶ x'.1) (β : xU.1 ⟶ x.1)
-      (γ' : (CatFiberedInGroupoids.homFunctor f).obj x'.1 ⟶ y.1),
+      (δ : xU.val ⟶ x'.val) (β : xU.val ⟶ x.val)
+      (γ' : (CatFiberedInGroupoids.homFunctor f).obj x'.val ⟶ y.val),
       𝒳.val.p.IsStronglyCartesian (d.π.app i') δ ∧
         𝒳.val.p.IsHomLift (𝟙 d.pt) β ∧ IsIso β ∧
         𝒴.val.p.IsStronglyCartesian (E.map j) γ' ∧
@@ -254,15 +254,15 @@ variable [IsCofiltered I] (f : 𝒳 ⟶ 𝒴) (E : I ⥤ BigFppfOver B S hS) (d 
 /-- **The object of `𝒳` over the cone point that an object of the explicit 2-fibre product
 names**, namely the first component read down the universe lift. -/
 abbrev pullbackObjFst
-    (W : letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-      letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+    (W : letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+      letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
       Limits.CategoricalPullback
         (AsSmall.down.{vX, uX, max v w vX (u + 1) uX u} ⋙
           Functor.fiberFunctorOfCompEq (CatFiberedInGroupoids.homFunctor_comp_p f) d.pt ⋙
           AsSmall.up.{vX, uX, max v w vX (u + 1) uX u})
         (Deformation.Artin.colimitComparison 𝒴.val.p E d ⋙
           AsSmall.up.{vX, uX, max v w vX (u + 1) uX u})) :
-    letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
+    letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
     𝒳.val.p.Fiber d.pt :=
   AsSmall.down.{vX, uX, max v w vX (u + 1) uX u}.obj W.fst
 
@@ -270,20 +270,20 @@ abbrev pullbackObjFst
 explicit 2-fibre product: the isomorphism of the 2-fibre product followed by the chosen cartesian
 lift of the cone's projection. -/
 noncomputable abbrev descentComparison (i : I)
-    (ys : letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+    (ys : letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
       𝒴.val.p.SplitFiber (E.obj i))
-    (x : letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
+    (x : letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
       𝒳.val.p.Fiber d.pt)
-    (e : letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-      letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+    (e : letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+      letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
       (Functor.fiberFunctorOfCompEq
           (CatFiberedInGroupoids.homFunctor_comp_p f) d.pt).obj x ≅
         𝒴.val.p.pullbackFiber ys.obj (d.π.app i ≫ ys.hom)) :
-    letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-    letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
-    (CatFiberedInGroupoids.homFunctor f).obj x.1 ⟶ ys.toFiber.1 :=
-  letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-  letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+    letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+    letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
+    (CatFiberedInGroupoids.homFunctor f).obj x.val ⟶ ys.toFiber.val :=
+  letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+  letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
   Functor.Fiber.fiberInclusion.map e.hom ≫
     Functor.pullbackFiberProj ys.obj ys.hom (d.π.app i)
 
@@ -291,58 +291,58 @@ omit [IsCofiltered I] in
 /-- `AlgebraicGeometry.Stack.descentComparison` is cartesian over the cone's projection, which is
 what makes it the datum Stacks 06CU consumes. -/
 theorem isStronglyCartesian_descentComparison (i : I)
-    (ys : letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+    (ys : letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
       𝒴.val.p.SplitFiber (E.obj i))
-    (x : letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
+    (x : letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
       𝒳.val.p.Fiber d.pt)
-    (e : letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-      letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+    (e : letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+      letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
       (Functor.fiberFunctorOfCompEq
           (CatFiberedInGroupoids.homFunctor_comp_p f) d.pt).obj x ≅
         𝒴.val.p.pullbackFiber ys.obj (d.π.app i ≫ ys.hom)) :
-    letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-    letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+    letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+    letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
     𝒴.val.p.IsStronglyCartesian (d.π.app i)
       (descentComparison B S hS f E d i ys x e) := by
-  let : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-  let : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+  let : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+  let : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
   have h0 : 𝒴.val.p.IsHomLift (𝟙 d.pt ≫ d.π.app i)
       (descentComparison B S hS f E d i ys x e) := inferInstance
   rw [Category.id_comp] at h0
   let := h0
-  exact 𝒴.2.isStronglyCartesian_homLift (d.π.app i) _
+  exact 𝒴.property.isStronglyCartesian_homLift (d.π.app i) _
 
 /-- **The first component of the isomorphism witnessing essential surjectivity.** The object of
 `colim 𝒳_{Uᵢ}` that the descent datum of Stacks 06CU produces has, for its image under the first
 projection of the canonical square, the chosen pullback of `x'` to the cone point, which `δ`
 identifies with `xU` and `β` with `x`. -/
 noncomputable def descentFstIso (i' : I)
-    (x' : letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
+    (x' : letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
       𝒳.val.p.Fiber (E.obj i'))
-    (xU x : letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
+    (xU x : letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
       𝒳.val.p.Fiber d.pt)
-    (δ : letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-      xU.1 ⟶ x'.1)
-    (β : letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-      xU.1 ⟶ x.1)
-    (hδ : letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
+    (δ : letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+      xU.val ⟶ x'.val)
+    (β : letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+      xU.val ⟶ x.val)
+    (hδ : letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
       𝒳.val.p.IsStronglyCartesian (d.π.app i') δ)
-    (hβ : letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
+    (hβ : letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
       𝒳.val.p.IsHomLift (𝟙 d.pt) β)
-    (hβiso : letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
+    (hβiso : letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
       IsIso β) :
-    letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
+    letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
     AsSmall.up.{vX, uX, max v w vX (u + 1) uX u}.obj
         ((Deformation.Artin.colimitComparison 𝒳.val.p E d).obj
           ((Limits.colimit.ι (Deformation.Artin.fiberDiagram 𝒳.val.p E)
             (op i')).toFunctor.obj (AsSmall.up.{vX, max (u + 1) uX, max v w}.obj
               ⟨E.obj i', x', 𝟙 _⟩))) ≅
       AsSmall.up.{vX, uX, max v w vX (u + 1) uX u}.obj x :=
-  letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
+  letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
   letI := hδ.toIsHomLift
   letI := hβiso
   haveI : IsIso (Functor.toPullbackFiber 𝒳.val.p xU x' (d.π.app i') δ) :=
-    (𝒳.2.fiber_isGroupoid d.pt).all_isIso _
+    (𝒳.property.fiber_isGroupoid d.pt).all_isIso _
   eqToIso (congrArg AsSmall.up.{vX, uX, max v w vX (u + 1) uX u}.obj
       (colimitComparison_obj_ι_up B S hS 𝒳 E d i' ⟨E.obj i', x', 𝟙 _⟩)) ≪≫
     AsSmall.up.{vX, uX, max v w vX (u + 1) uX u}.mapIso
@@ -355,26 +355,26 @@ comparison `γ'` of Stacks 06CU identifies the image of `(x', id)` under the sta
 canonical square with the restriction of the stage datum `ys` to the later stage, and the colimit
 relation identifies the two images in `colim 𝒴_{Uᵢ}`. -/
 noncomputable def descentSndIso (i i' : I) (j : i' ⟶ i)
-    (ys : letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+    (ys : letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
       𝒴.val.p.SplitFiber (E.obj i))
-    (x' : letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
+    (x' : letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
       𝒳.val.p.Fiber (E.obj i'))
-    (γ' : letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-      letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
-      (CatFiberedInGroupoids.homFunctor f).obj x'.1 ⟶ ys.toFiber.1)
-    (hγ' : letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
-      letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
+    (γ' : letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+      letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
+      (CatFiberedInGroupoids.homFunctor f).obj x'.val ⟶ ys.toFiber.val)
+    (hγ' : letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
+      letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
       𝒴.val.p.IsStronglyCartesian (E.map j) γ') :
-    letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-    letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+    letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+    letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
     (Limits.colimMap (fiberDiagramMap B S hS f E)).toFunctor.obj
         ((Limits.colimit.ι (Deformation.Artin.fiberDiagram 𝒳.val.p E)
           (op i')).toFunctor.obj (AsSmall.up.{vX, max (u + 1) uX, max v w}.obj
             ⟨E.obj i', x', 𝟙 _⟩)) ≅
       (Limits.colimit.ι (Deformation.Artin.fiberDiagram 𝒴.val.p E)
         (op i)).toFunctor.obj (AsSmall.up.{vX, max (u + 1) uX, max v w}.obj ys) := by
-  letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-  letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+  letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+  letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
   letI := hγ'.toIsHomLift
   letI σfib : 𝒴.val.p.pullbackFiber
         ((Functor.fiberFunctorOfCompEq
@@ -384,7 +384,7 @@ noncomputable def descentSndIso (i i' : I) (j : i' ⟶ i)
       ((Functor.fiberFunctorOfCompEq (CatFiberedInGroupoids.homFunctor_comp_p f)
         (E.obj i')).obj x')).hom ≫
     Functor.toPullbackFiber 𝒴.val.p _ ys.obj (E.map j ≫ ys.hom) (γ' ≫ ys.proj)
-  haveI : IsIso σfib := (𝒴.2.fiber_isGroupoid (E.obj i')).all_isIso _
+  haveI : IsIso σfib := (𝒴.property.fiber_isGroupoid (E.obj i')).all_isIso _
   letI σiso : (splitFiberMap B S hS f (E.obj i')).obj
         (⟨E.obj i', x', 𝟙 (E.obj i')⟩ : 𝒳.val.p.SplitFiber (E.obj i')) ≅
       (Functor.SplitFiber.restrict 𝒴.val.p (E.map j)).obj ys :=
@@ -402,7 +402,7 @@ noncomputable def descentSndIso (i i' : I) (j : i' ⟶ i)
       (AsSmall.up.{vX, max (u + 1) uX, max v w}.obj ys))
 
 attribute [local implicit_reducible] Deformation.Artin.fiberDiagram Deformation.Artin.fiberCocone
-  Functor.splitPresheaf Cat.asSmallFunctor canonicalSquare asIso splitPresheafMap fiberDiagramMap
+  Functor.splitPresheaf Cat.asSmallFunctor canonicalSquare splitPresheafMap fiberDiagramMap
 
 /-- The universe lift and its inverse are strictly mutually inverse on morphisms. Stated so that
 it can be rewritten with at `implicit` transparency, where `CategoryTheory.Functor.comp_map`
@@ -421,6 +421,8 @@ private lemma down_comp_up_map {C : Type uC} [Category.{vC} C] {D : Type uD} [Ca
     (F : D ⥤ C) {a b : D} (g : a ⟶ b) :
     AsSmall.down.map ((F ⋙ AsSmall.up.{vC, uC, wC}).map g) = F.map g := rfl
 
+set_option maxHeartbeats 1600000 in
+-- large `simp only` over `AsSmall`-wrapped fibre functors and `eqToHom` coherences
 /-- **The two components of the isomorphism witnessing essential surjectivity are compatible with
 the 2-cell of the canonical square.** This is the coherence condition that makes
 `AlgebraicGeometry.Stack.descentFstIso` and `AlgebraicGeometry.Stack.descentSndIso` the two
@@ -429,12 +431,12 @@ square of Stacks 06CU is consumed: both sides are morphisms out of the image of 
 agree as soon as they agree after the cartesian projection of the chosen pullback of `ys`, and
 after that projection the commuting square is exactly the identity needed. -/
 private theorem descentIso_w (i : I)
-    (ys : letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+    (ys : letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
       𝒴.val.p.SplitFiber (E.obj i))
-    (x : letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
+    (x : letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
       𝒳.val.p.Fiber d.pt)
-    (Wi : letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-      letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+    (Wi : letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+      letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
       (AsSmall.down.{vX, uX, max v w vX (u + 1) uX u} ⋙
             Functor.fiberFunctorOfCompEq (CatFiberedInGroupoids.homFunctor_comp_p f) d.pt ⋙
             AsSmall.up.{vX, uX, max v w vX (u + 1) uX u}).toCatHom.toFunctor.obj
@@ -444,33 +446,33 @@ private theorem descentIso_w (i : I)
           ((Limits.colimit.ι (Deformation.Artin.fiberDiagram 𝒴.val.p E)
             (op i)).toFunctor.obj (AsSmall.up.{vX, max (u + 1) uX, max v w}.obj ys)))
     (i' : I) (j : i' ⟶ i)
-    (x' : letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
+    (x' : letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
       𝒳.val.p.Fiber (E.obj i'))
-    (xU : letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
+    (xU : letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
       𝒳.val.p.Fiber d.pt)
-    (δ : letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-      xU.1 ⟶ x'.1)
-    (β : letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-      xU.1 ⟶ x.1)
-    (γ' : letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-      letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
-      (CatFiberedInGroupoids.homFunctor f).obj x'.1 ⟶ ys.toFiber.1)
-    (hδ : letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
+    (δ : letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+      xU.val ⟶ x'.val)
+    (β : letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+      xU.val ⟶ x.val)
+    (γ' : letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+      letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
+      (CatFiberedInGroupoids.homFunctor f).obj x'.val ⟶ ys.toFiber.val)
+    (hδ : letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
       𝒳.val.p.IsStronglyCartesian (d.π.app i') δ)
-    (hβ : letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
+    (hβ : letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
       𝒳.val.p.IsHomLift (𝟙 d.pt) β)
     (hβiso : IsIso β)
-    (hγ' : letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+    (hγ' : letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
       𝒴.val.p.IsStronglyCartesian (E.map j) γ')
-    (hsq : letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-      letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+    (hsq : letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+      letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
       (CatFiberedInGroupoids.homFunctor f).map δ ≫ γ' =
         (CatFiberedInGroupoids.homFunctor f).map β ≫
           descentComparison B S hS f E d i ys x
             (AsSmall.down.{vX, uX, max v w vX (u + 1) uX u}.mapIso Wi ≪≫
               eqToIso (colimitComparison_obj_ι_up B S hS 𝒴 E d i ys))) :
-    letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-    letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+    letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+    letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
     (AsSmall.down.{vX, uX, max v w vX (u + 1) uX u} ⋙
             Functor.fiberFunctorOfCompEq (CatFiberedInGroupoids.homFunctor_comp_p f) d.pt ⋙
             AsSmall.up.{vX, uX, max v w vX (u + 1) uX u}).toCatHom.toFunctor.map
@@ -482,8 +484,8 @@ private theorem descentIso_w (i : I)
         (Deformation.Artin.colimitComparison 𝒴.val.p E d ⋙
             AsSmall.up.{vX, uX, max v w vX (u + 1) uX u}).toCatHom.toFunctor.map
           (descentSndIso B S hS f E i i' j ys x' γ' hγ').hom := by
-  let : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-  let : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+  let : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+  let : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
   have hT : AsSmall.down.{vX, uX, max v w vX (u + 1) uX u}.map
         ((((Cat.toCategoricalPullbackFunctor (canonicalSquare B S hS f E d)).obj
           ((Limits.colimit.ι (Deformation.Artin.fiberDiagram 𝒳.val.p E) (op i')).toFunctor.obj
@@ -506,8 +508,8 @@ private theorem descentIso_w (i : I)
   refine (cancel_mono (eqToHom (colimitComparison_obj_ι_up B S hS 𝒴 E d i ys))).mp ?_
   refine Functor.Fiber.hom_ext ?_
   refine Functor.IsStronglyCartesian.ext 𝒴.val.p (d.π.app i ≫ ys.hom)
-    (Functor.IsPreFibered.pullbackMap ys.obj.2 (d.π.app i ≫ ys.hom)) (𝟙 d.pt) ?_
-  have hsq3 := (reassoc_of% hsq) (Functor.IsPreFibered.pullbackMap ys.obj.2 ys.hom)
+    (Functor.IsPreFibered.pullbackMap ys.obj.property (d.π.app i ≫ ys.hom)) (𝟙 d.pt) ?_
+  have hsq3 := (reassoc_of% hsq) (Functor.IsPreFibered.pullbackMap ys.obj.property ys.hom)
   simp only [descentFstIso, descentSndIso, eqToIso.hom, Functor.mapIso, Iso.trans,
     Functor.map_comp, Category.assoc, asSmall_down_up_map, eqToHom_map, eqToHom_trans,
     eqToHom_trans_assoc,
@@ -516,22 +518,23 @@ private theorem descentIso_w (i : I)
     Functor.pullbackFiberProj_fac] at hsq3 ⊢
   let := hδ.toIsHomLift
   let : IsIso (𝒳.val.p.toPullbackFiber xU x' (d.π.app i') δ) :=
-    (𝒳.2.fiber_isGroupoid d.pt).all_isIso _
+    (𝒳.property.fiber_isGroupoid d.pt).all_isIso _
   have hinv : Functor.Fiber.fiberInclusion.map
         (inv (𝒳.val.p.toPullbackFiber xU x' (d.π.app i') δ)) ≫ δ =
-      Functor.IsPreFibered.pullbackMap x'.2 (d.π.app i') := by
+      Functor.IsPreFibered.pullbackMap x'.property (d.π.app i') := by
     have h0 : Functor.Fiber.fiberInclusion.map
             (inv (𝒳.val.p.toPullbackFiber xU x' (d.π.app i') δ)) ≫
           (Functor.Fiber.fiberInclusion.map
               (𝒳.val.p.toPullbackFiber xU x' (d.π.app i') δ) ≫
-            Functor.IsPreFibered.pullbackMap x'.2 (d.π.app i')) =
-        Functor.IsPreFibered.pullbackMap x'.2 (d.π.app i') := by
+            Functor.IsPreFibered.pullbackMap x'.property (d.π.app i')) =
+        Functor.IsPreFibered.pullbackMap x'.property (d.π.app i') := by
       rw [← Category.assoc, ← Functor.map_comp, IsIso.inv_hom_id]
       simp
     rwa [Functor.toPullbackFiber_fac] at h0
   let := hγ'.toIsHomLift
-  rw [← hsq3, ← Functor.map_comp_assoc (CatFiberedInGroupoids.homFunctor f) _ δ, hinv,
-    colimitComparison_map_ι_up B S hS 𝒴 E d i']
+  have hinvF := congrArg (CatFiberedInGroupoids.homFunctor f).map hinv
+  rw [Functor.map_comp] at hinvF
+  rw [← hsq3, reassoc_of% hinvF, colimitComparison_map_ι_up B S hS 𝒴 E d i']
   simp only [Functor.map_comp, Category.assoc, eqToHom_map, eqToHom_trans_assoc,
     eqToHom_refl, Category.id_comp, Functor.SplitFiber.toFiberHom_ofFiberHom]
   have hfac := Functor.SplitFiber.restrictHom_fac (p := 𝒴.val.p) (d.π.app i')
@@ -553,7 +556,7 @@ private theorem descentIso_w (i : I)
     Functor.pullbackFiberIdIso_hom_fac, Functor.pullbackFiberProj_fac_assoc,
     Functor.IsFibredOneMorphism.mapPullbackFiberIso_inv_fac_assoc]
   rw [← Functor.eqToHom_comp_pullbackMap x' (Category.comp_id (d.π.app i'))
-    (congrArg (fun g => (𝒳.val.p.pullbackFiber x' g).1) (Category.comp_id (d.π.app i')))]
+    (congrArg (fun g => (𝒳.val.p.pullbackFiber x' g).val) (Category.comp_id (d.π.app i')))]
   simp only [Functor.map_comp, eqToHom_map, Category.assoc, eqToHom_trans_assoc]
 
 /-- **Essential surjectivity of the comparison out of the canonical square of Stacks 0CMR**, for a
@@ -564,8 +567,8 @@ theorem essSurj_toCategoricalPullbackFunctor_canonicalSquare
     (hd : RelativeDescentObj B S hS f E d) :
     (Cat.toCategoricalPullbackFunctor
       (canonicalSquare.{u, v, w, uX, vX} B S hS f E d)).EssSurj := by
-  let : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-  let : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+  let : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+  let : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
   refine ⟨fun W => ?_⟩
   obtain ⟨i, ys, hys⟩ := exists_stage_datum_of_categoricalPullback B S hS f E d W
   obtain ⟨Wf, Ws, Wi⟩ := W

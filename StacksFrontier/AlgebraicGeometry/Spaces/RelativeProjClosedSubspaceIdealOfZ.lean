@@ -81,9 +81,9 @@ variable {s : RelativeProjSituation.{u, u}}
 chart `V` such that, for every étale scheme point `f : T ⟶ X`, every affine open `W` of `T` and
 every morphism `φ` from the chart `W ⟶ T ⟶ X` to `V`, the section of `f^*𝒜_n` over `W` that reads
 as `φ^*a` lies in the graded ideal of Stacks 0801 of `Z ×_X T`. -/
-def IsClosedSubspaceReading (n : ℤ) (V : SmallEtale s.site s.base s.containsBase s.space.1)
+def IsClosedSubspaceReading (n : ℤ) (V : SmallEtale s.site s.base s.containsBase s.space.obj)
     (a : (s.algebra.piece n).val.obj (op V)) : Prop :=
-  ∀ (T : BigFppfOver s.site s.base s.containsBase) (f : yoneda.obj T ⟶ s.space.1)
+  ∀ (T : BigFppfOver s.site s.base s.containsBase) (f : yoneda.obj T ⟶ s.space.obj)
     (hf : IsEtale s.site s.base s.containsBase (pointHom (X := s.space) f).hom)
     (W : ((BigFppfOver.toScheme s.site s.base s.containsBase).obj T).Opens), IsAffineOpen W →
     ∀ φ : s.etalePointChart f hf W ⟶ V,
@@ -94,7 +94,7 @@ def IsClosedSubspaceReading (n : ℤ) (V : SmallEtale s.site s.base s.containsBa
           (chartClosedSubscheme i hi T f)).piece n).toSubmodule.obj (op W)
 
 private theorem etalePointReading_symm_add {T : BigFppfOver s.site s.base s.containsBase}
-    (f : yoneda.obj T ⟶ s.space.1)
+    (f : yoneda.obj T ⟶ s.space.obj)
     (hf : IsEtale s.site s.base s.containsBase (pointHom (X := s.space) f).hom) (n : ℤ)
     (W : ((BigFppfOver.toScheme s.site s.base s.containsBase).obj T).Opens)
     (x y : (s.algebra.piece n).val.obj (op (s.etalePointChart f hf W))) :
@@ -105,7 +105,7 @@ private theorem etalePointReading_symm_add {T : BigFppfOver s.site s.base s.cont
     Equiv.apply_symm_apply]
 
 private theorem etalePointReading_symm_smul {T : BigFppfOver s.site s.base s.containsBase}
-    (f : yoneda.obj T ⟶ s.space.1)
+    (f : yoneda.obj T ⟶ s.space.obj)
     (hf : IsEtale s.site s.base s.containsBase (pointHom (X := s.space) f).hom) (n : ℤ)
     (W : ((BigFppfOver.toScheme s.site s.base s.containsBase).obj T).Opens)
     (c : Γ((BigFppfOver.toScheme s.site s.base s.containsBase).obj T, W))
@@ -116,12 +116,12 @@ private theorem etalePointReading_symm_smul {T : BigFppfOver s.site s.base s.con
   rw [s.etalePointReading_smul, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
 
 private theorem etalePointReading_symm_map_add_mem
-    {T : BigFppfOver s.site s.base s.containsBase} (f : yoneda.obj T ⟶ s.space.1)
+    {T : BigFppfOver s.site s.base s.containsBase} (f : yoneda.obj T ⟶ s.space.obj)
     (hf : IsEtale s.site s.base s.containsBase (pointHom (X := s.space) f).hom) (n : ℤ)
     (W : ((BigFppfOver.toScheme s.site s.base s.containsBase).obj T).Opens)
     (N : Submodule Γ((BigFppfOver.toScheme s.site s.base s.containsBase).obj T, W)
       Γ((s.relativeProjPoints.algebra T f).piece n, W))
-    {V : SmallEtale s.site s.base s.containsBase s.space.1} (φ : s.etalePointChart f hf W ⟶ V)
+    {V : SmallEtale s.site s.base s.containsBase s.space.obj} (φ : s.etalePointChart f hf W ⟶ V)
     (a b : (s.algebra.piece n).val.obj (op V))
     (ha : (s.etalePointReading f hf n W).symm ((s.algebra.piece n).val.map φ.op a) ∈ N)
     (hb : (s.etalePointReading f hf n W).symm ((s.algebra.piece n).val.map φ.op b) ∈ N) :
@@ -138,12 +138,12 @@ private theorem etalePointReading_symm_map_add_mem
   exact N.add_mem ha hb
 
 private theorem etalePointReading_symm_map_zero_mem
-    {T : BigFppfOver s.site s.base s.containsBase} (f : yoneda.obj T ⟶ s.space.1)
+    {T : BigFppfOver s.site s.base s.containsBase} (f : yoneda.obj T ⟶ s.space.obj)
     (hf : IsEtale s.site s.base s.containsBase (pointHom (X := s.space) f).hom) (n : ℤ)
     (W : ((BigFppfOver.toScheme s.site s.base s.containsBase).obj T).Opens)
     (N : Submodule Γ((BigFppfOver.toScheme s.site s.base s.containsBase).obj T, W)
       Γ((s.relativeProjPoints.algebra T f).piece n, W))
-    {V : SmallEtale s.site s.base s.containsBase s.space.1} (φ : s.etalePointChart f hf W ⟶ V) :
+    {V : SmallEtale s.site s.base s.containsBase s.space.obj} (φ : s.etalePointChart f hf W ⟶ V) :
     (s.etalePointReading f hf n W).symm ((s.algebra.piece n).val.map φ.op 0) ∈ N := by
   have e1 : (s.algebra.piece n).val.map φ.op 0 =
       (0 : (s.algebra.piece n).val.obj (op (s.etalePointChart f hf W))) := map_zero _
@@ -155,7 +155,7 @@ private theorem etalePointReading_symm_map_zero_mem
   exact N.zero_mem
 
 private theorem etalePointReading_symm_smul_mem {T : BigFppfOver s.site s.base s.containsBase}
-    (f : yoneda.obj T ⟶ s.space.1)
+    (f : yoneda.obj T ⟶ s.space.obj)
     (hf : IsEtale s.site s.base s.containsBase (pointHom (X := s.space) f).hom) (n : ℤ)
     (W : ((BigFppfOver.toScheme s.site s.base s.containsBase).obj T).Opens)
     (N : Submodule Γ((BigFppfOver.toScheme s.site s.base s.containsBase).obj T, W)
@@ -171,12 +171,13 @@ private theorem etalePointReading_symm_smul_mem {T : BigFppfOver s.site s.base s
 
 /-- The defining condition of `closedSubspaceReadingSubmodule` holds for `0`. -/
 theorem isClosedSubspaceReading_zero (n : ℤ)
-    (V : SmallEtale s.site s.base s.containsBase s.space.1) :
+    (V : SmallEtale s.site s.base s.containsBase s.space.obj) :
     IsClosedSubspaceReading hπ i hi n V 0 :=
   fun _ f hf W _ φ => etalePointReading_symm_map_zero_mem f hf n W _ φ
 
 /-- The defining condition of `closedSubspaceReadingSubmodule` is stable under addition. -/
-theorem IsClosedSubspaceReading.add {n : ℤ} {V : SmallEtale s.site s.base s.containsBase s.space.1}
+theorem IsClosedSubspaceReading.add {n : ℤ}
+    {V : SmallEtale s.site s.base s.containsBase s.space.obj}
     {a b : (s.algebra.piece n).val.obj (op V)} (ha : IsClosedSubspaceReading hπ i hi n V a)
     (hb : IsClosedSubspaceReading hπ i hi n V b) : IsClosedSubspaceReading hπ i hi n V (a + b) :=
   fun T f hf W hW φ => etalePointReading_symm_map_add_mem f hf n W _ φ a b (ha T f hf W hW φ)
@@ -185,7 +186,7 @@ theorem IsClosedSubspaceReading.add {n : ℤ} {V : SmallEtale s.site s.base s.co
 /-- The defining condition of `closedSubspaceReadingSubmodule` is stable under multiplication by
 the functions on the chart. -/
 theorem IsClosedSubspaceReading.smul {n : ℤ}
-    {V : SmallEtale s.site s.base s.containsBase s.space.1}
+    {V : SmallEtale s.site s.base s.containsBase s.space.obj}
     (r : (structureRingSheaf s.site s.base s.containsBase s.space).obj.obj (op V))
     {a : (s.algebra.piece n).val.obj (op V)} (ha : IsClosedSubspaceReading hπ i hi n V a) :
     IsClosedSubspaceReading hπ i hi n V (r • a) := by
@@ -195,7 +196,7 @@ theorem IsClosedSubspaceReading.smul {n : ℤ}
 
 /-- The defining condition of `closedSubspaceReadingSubmodule` is stable under restriction. -/
 theorem IsClosedSubspaceReading.map {n : ℤ}
-    {V V' : SmallEtale s.site s.base s.containsBase s.space.1} (g : V' ⟶ V)
+    {V V' : SmallEtale s.site s.base s.containsBase s.space.obj} (g : V' ⟶ V)
     {a : (s.algebra.piece n).val.obj (op V)} (ha : IsClosedSubspaceReading hπ i hi n V a) :
     IsClosedSubspaceReading hπ i hi n V' ((s.algebra.piece n).val.map g.op a) := by
   intro T f hf W hW φ
@@ -217,14 +218,14 @@ def closedSubspaceReadingSubmodule (n : ℤ) : (s.algebra.piece n).val.Submodule
 
 /-- Membership in `closedSubspaceReadingSubmodule` is the defining condition. -/
 theorem mem_closedSubspaceReadingSubmodule_iff (n : ℤ)
-    (V : SmallEtale s.site s.base s.containsBase s.space.1)
+    (V : SmallEtale s.site s.base s.containsBase s.space.obj)
     (a : (s.algebra.piece n).val.obj (op V)) :
     a ∈ (closedSubspaceReadingSubmodule hπ i hi n).obj (op V) ↔
       IsClosedSubspaceReading hπ i hi n V a :=
   Iff.rfl
 
 private theorem etalePointReading_symm_mul {T : BigFppfOver s.site s.base s.containsBase}
-    (f : yoneda.obj T ⟶ s.space.1)
+    (f : yoneda.obj T ⟶ s.space.obj)
     (hf : IsEtale s.site s.base s.containsBase (pointHom (X := s.space) f).hom) (p q : ℤ)
     (W : ((BigFppfOver.toScheme s.site s.base s.containsBase).obj T).Opens)
     (x : (s.algebra.piece p).val.obj (op (s.etalePointChart f hf W)))
@@ -238,10 +239,10 @@ private theorem etalePointReading_symm_mul {T : BigFppfOver s.site s.base s.cont
     Equiv.apply_symm_apply]
 
 private theorem etalePointReading_symm_map_mul {T : BigFppfOver s.site s.base s.containsBase}
-    (f : yoneda.obj T ⟶ s.space.1)
+    (f : yoneda.obj T ⟶ s.space.obj)
     (hf : IsEtale s.site s.base s.containsBase (pointHom (X := s.space) f).hom) (p q : ℤ)
     (W : ((BigFppfOver.toScheme s.site s.base s.containsBase).obj T).Opens)
-    {V : SmallEtale s.site s.base s.containsBase s.space.1} (φ : s.etalePointChart f hf W ⟶ V)
+    {V : SmallEtale s.site s.base s.containsBase s.space.obj} (φ : s.etalePointChart f hf W ⟶ V)
     (x : (s.algebra.piece p).val.obj (op V)) (y : (s.algebra.piece q).val.obj (op V)) :
     (s.etalePointReading f hf (p + q) W).symm
         ((s.algebra.piece (p + q)).val.map φ.op ((s.algebra.mul p q).app (op V) x y)) =
@@ -264,7 +265,7 @@ private theorem mem_piece_of_heq {S : Scheme.{u}}
 
 /-- **`closedSubspaceReadingSubmodule` is closed under multiplication on the right.** -/
 theorem closedSubspaceReadingSubmodule_mul_mem_right (p q : ℤ)
-    (V : (SmallEtale s.site s.base s.containsBase s.space.1)ᵒᵖ)
+    (V : (SmallEtale s.site s.base s.containsBase s.space.obj)ᵒᵖ)
     {x : (s.algebra.piece p).val.obj V} (b : (s.algebra.piece q).val.obj V)
     (hx : x ∈ (closedSubspaceReadingSubmodule hπ i hi p).obj V) :
     (s.algebra.mul p q).app V x b ∈ (closedSubspaceReadingSubmodule hπ i hi (p + q)).obj V := by
@@ -278,7 +279,7 @@ theorem closedSubspaceReadingSubmodule_mul_mem_right (p q : ℤ)
 
 /-- **`closedSubspaceReadingSubmodule` is closed under multiplication on the left.** -/
 theorem closedSubspaceReadingSubmodule_mul_mem_left (p q : ℤ)
-    (V : (SmallEtale s.site s.base s.containsBase s.space.1)ᵒᵖ)
+    (V : (SmallEtale s.site s.base s.containsBase s.space.obj)ᵒᵖ)
     (a : (s.algebra.piece p).val.obj V) {x : (s.algebra.piece q).val.obj V}
     (hx : x ∈ (closedSubspaceReadingSubmodule hπ i hi q).obj V) :
     (s.algebra.mul p q).app V a x ∈ (closedSubspaceReadingSubmodule hπ i hi (p + q)).obj V := by
@@ -303,12 +304,12 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- The morphism of test objects from the chart of a Zariski open `W` of `T` to `T`. -/
 private noncomputable def selfOpensι (T : BigFppfOver B S hS)
     (W : ((BigFppfOver.toScheme B S hS).obj T).Opens) :
-    ((selfOpensFunctor B S hS T).obj W).1.left ⟶ T :=
-  yoneda.preimage ((selfOpensFunctor B S hS T).obj W).1.hom
+    ((selfOpensFunctor B S hS T).obj W).obj.left ⟶ T :=
+  yoneda.preimage ((selfOpensFunctor B S hS T).obj W).obj.hom
 
 private theorem yoneda_map_selfOpensι (T : BigFppfOver B S hS)
     (W : ((BigFppfOver.toScheme B S hS).obj T).Opens) :
-    yoneda.map (selfOpensι T W) = ((selfOpensFunctor B S hS T).obj W).1.hom :=
+    yoneda.map (selfOpensι T W) = ((selfOpensFunctor B S hS T).obj W).obj.hom :=
   yoneda.map_preimage _
 
 private theorem openSub_hom_ext (T : BigFppfOver B S hS)
@@ -325,9 +326,9 @@ private theorem openSub_hom_ext (T : BigFppfOver B S hS)
 composites with the structure morphism of the chart. -/
 private theorem selfOpens_hom_ext (T : BigFppfOver B S hS)
     (W : ((BigFppfOver.toScheme B S hS).obj T).Opens) {Y : BigFppfOver B S hS}
-    (g₁ g₂ : Y ⟶ ((selfOpensFunctor B S hS T).obj W).1.left)
-    (h : yoneda.map g₁ ≫ ((selfOpensFunctor B S hS T).obj W).1.hom =
-      yoneda.map g₂ ≫ ((selfOpensFunctor B S hS T).obj W).1.hom) : g₁ = g₂ := by
+    (g₁ g₂ : Y ⟶ ((selfOpensFunctor B S hS T).obj W).obj.left)
+    (h : yoneda.map g₁ ≫ ((selfOpensFunctor B S hS T).obj W).obj.hom =
+      yoneda.map g₂ ≫ ((selfOpensFunctor B S hS T).obj W).obj.hom) : g₁ = g₂ := by
   have hO := selfOpensFunctor_obj B S hS T W
   generalize (selfOpensFunctor B S hS T).obj W = O at hO g₁ g₂ h
   subst hO
@@ -341,13 +342,13 @@ private theorem openSub_top_le_preimage (T : BigFppfOver B S hS)
   rw [Category.comp_id, ← Functor.map_comp] at h
   rw [yoneda.map_injective h, Functor.map_comp, toScheme_map_openSubHom]
   intro x _
-  exact ((BigFppfOver.toScheme B S hS).map g x).2
+  exact ((BigFppfOver.toScheme B S hS).map g x).property
 
 /-- The preimage of `W` along a morphism factoring through the chart of `W` is everything. -/
 private theorem selfOpens_top_le_preimage (T : BigFppfOver B S hS)
     (W : ((BigFppfOver.toScheme B S hS).obj T).Opens) {Y : BigFppfOver B S hS} (k : Y ⟶ T)
-    (g : Y ⟶ ((selfOpensFunctor B S hS T).obj W).1.left)
-    (h : yoneda.map k = yoneda.map g ≫ ((selfOpensFunctor B S hS T).obj W).1.hom) :
+    (g : Y ⟶ ((selfOpensFunctor B S hS T).obj W).obj.left)
+    (h : yoneda.map k = yoneda.map g ≫ ((selfOpensFunctor B S hS T).obj W).obj.hom) :
     ⊤ ≤ (BigFppfOver.toScheme B S hS).map k ⁻¹ᵁ W := by
   have hO := selfOpensFunctor_obj B S hS T W
   generalize (selfOpensFunctor B S hS T).obj W = O at hO g h
@@ -367,7 +368,7 @@ private theorem isIso_openSub_top (U : BigFppfOver B S hS) (g : openSub U ⊤ �
 
 private theorem isIso_openChart_top (U : BigFppfOver B S hS) (O : SmallEtale B S hS (yoneda.obj U))
     (hO : O = (openChartFunctor B S hS (yoneda.obj U) (idEtaleChart B S hS U)).obj ⊤)
-    (g : O.1.left ⟶ U) (hg : yoneda.map g = O.1.hom) : IsIso g := by
+    (g : O.obj.left ⟶ U) (hg : yoneda.map g = O.obj.hom) : IsIso g := by
   subst hO
   exact isIso_openSub_top U g hg
 
@@ -391,7 +392,7 @@ private theorem surjective_appLE_openSub (T : BigFppfOver B S hS)
 private theorem surjective_appLE_openChart (T : BigFppfOver B S hS)
     (W : ((BigFppfOver.toScheme B S hS).obj T).Opens) (O : SmallEtale B S hS (yoneda.obj T))
     (hO : O = (openChartFunctor B S hS (yoneda.obj T) (idEtaleChart B S hS T)).obj W)
-    (g : O.1.left ⟶ T) (hg : yoneda.map g = O.1.hom)
+    (g : O.obj.left ⟶ T) (hg : yoneda.map g = O.obj.hom)
     (h : ⊤ ≤ (BigFppfOver.toScheme B S hS).map g ⁻¹ᵁ W) :
     Function.Surjective (((BigFppfOver.toScheme B S hS).map g).appLE W ⊤ h).hom := by
   subst hO
@@ -415,7 +416,7 @@ section ChartRestrict
 variable (s : RelativeProjSituation.{u, u}) {T T' : BigFppfOver s.site s.base s.containsBase}
   (k : T' ⟶ T) (hk : IsEtale s.site s.base s.containsBase (representedSpaceMap s.site s.base
     s.containsBase k).hom)
-  (f : yoneda.obj T ⟶ s.space.1)
+  (f : yoneda.obj T ⟶ s.space.obj)
   (hf : IsEtale s.site s.base s.containsBase (pointHom (X := s.space) f).hom)
   (hf' : IsEtale s.site s.base s.containsBase (pointHom (X := s.space) (yoneda.map k ≫ f)).hom)
 
@@ -426,8 +427,8 @@ private theorem yoneda_map_etalePointChartRestrict_left
     {W₁ : ((BigFppfOver.toScheme s.site s.base s.containsBase).obj T').Opens}
     (hW : W₁ ≤ preimageOpens k W) :
     yoneda.map (s.etalePointChartRestrict k hk f hf hf' hW).hom.left ≫
-        ((selfOpensFunctor s.site s.base s.containsBase T).obj W).1.hom =
-      ((selfOpensFunctor s.site s.base s.containsBase T').obj W₁).1.hom ≫ yoneda.map k := by
+        ((selfOpensFunctor s.site s.base s.containsBase T).obj W).obj.hom =
+      ((selfOpensFunctor s.site s.base s.containsBase T').obj W₁).obj.hom ≫ yoneda.map k := by
   have h1 := CostructuredArrow.w (selfOpensPreimageChartHom k hk W).hom
   have h2 := CostructuredArrow.w
     ((selfOpensFunctor s.site s.base s.containsBase T').map (homOfLE hW)).hom
@@ -442,7 +443,7 @@ private def EtalePointBridge : Prop :=
   ∀ {T T' : BigFppfOver s.site s.base s.containsBase} (k : T' ⟶ T)
     (hk : IsEtale s.site s.base s.containsBase
       (representedSpaceMap s.site s.base s.containsBase k).hom)
-    (f : yoneda.obj T ⟶ s.space.1)
+    (f : yoneda.obj T ⟶ s.space.obj)
     (hf : IsEtale s.site s.base s.containsBase (pointHom (X := s.space) f).hom)
     (hf' : IsEtale s.site s.base s.containsBase (pointHom (X := s.space) (yoneda.map k ≫ f)).hom)
     (n : ℤ) {W : ((BigFppfOver.toScheme s.site s.base s.containsBase).obj T).Opens}
@@ -463,7 +464,7 @@ variable {s : RelativeProjSituation.{u, u}}
 
 /-- The sections over `W` of the graded ideal of Stacks 0801 of `Z ×_X T ⊆ Proj_T(f^*𝒜)`. -/
 private abbrev pointKer (T : BigFppfOver s.site s.base s.containsBase)
-    (f : yoneda.obj T ⟶ s.space.1) (n : ℤ)
+    (f : yoneda.obj T ⟶ s.space.obj) (n : ℤ)
     (W : ((BigFppfOver.toScheme s.site s.base s.containsBase).obj T).Opens) :=
   haveI := quasiCompact_relativeProj_toBase hπ T f
   ((twistKerGradedIdeal (s.relativeProjPoints.algebra T f)
@@ -473,11 +474,12 @@ private abbrev pointKer (T : BigFppfOver s.site s.base s.containsBase)
 /-- Membership in the graded ideal at a scheme point, transported along an equation of points
 through readings on charts mapping to a common chart by the same test-object morphism. -/
 private theorem mem_pointKer_of_eq {T₁ : BigFppfOver s.site s.base s.containsBase}
-    (g g' : yoneda.obj T₁ ⟶ s.space.1) (e : g = g')
+    (g g' : yoneda.obj T₁ ⟶ s.space.obj) (e : g = g')
     (hg : IsEtale s.site s.base s.containsBase (pointHom (X := s.space) g).hom)
     (hg' : IsEtale s.site s.base s.containsBase (pointHom (X := s.space) g').hom) (n : ℤ)
     (W₁ : ((BigFppfOver.toScheme s.site s.base s.containsBase).obj T₁).Opens)
-    {V : SmallEtale s.site s.base s.containsBase s.space.1} (c : (s.algebra.piece n).val.obj (op V))
+    {V : SmallEtale s.site s.base s.containsBase s.space.obj} (c : (s.algebra.piece
+        n).val.obj (op V))
     (ψ : s.etalePointChart g hg W₁ ⟶ V) (ψ' : s.etalePointChart g' hg' W₁ ⟶ V)
     (hψ : ψ.hom.left = ψ'.hom.left) (y : Γ((s.relativeProjPoints.algebra T₁ g).piece n, W₁))
     (y' : Γ((s.relativeProjPoints.algebra T₁ g').piece n, W₁))
@@ -501,17 +503,17 @@ private theorem injective_map_of_isIso {C : Type*} [Category C] {R : Cᵒᵖ ⥤
 
 /-- A morphism of étale charts whose underlying morphism of test objects is an isomorphism is an
 isomorphism. -/
-private theorem isIso_of_isIso_hom_left {U V : SmallEtale s.site s.base s.containsBase s.space.1}
+private theorem isIso_of_isIso_hom_left {U V : SmallEtale s.site s.base s.containsBase s.space.obj}
     (g : U ⟶ V) [IsIso g.hom.left] : IsIso g :=
-  have : IsIso ((CostructuredArrow.proj yoneda s.space.1).map
-      ((ObjectProperty.ι (IsEtaleChart s.site s.base s.containsBase s.space.1)).map g)) :=
+  have : IsIso ((CostructuredArrow.proj yoneda s.space.obj).map
+      ((ObjectProperty.ι (IsEtaleChart s.site s.base s.containsBase s.space.obj)).map g)) :=
     ‹IsIso g.hom.left›
-  have : IsIso ((ObjectProperty.ι (IsEtaleChart s.site s.base s.containsBase s.space.1)).map g) :=
-    isIso_of_reflects_iso _ (CostructuredArrow.proj yoneda s.space.1)
+  have : IsIso ((ObjectProperty.ι (IsEtaleChart s.site s.base s.containsBase s.space.obj)).map g) :=
+    isIso_of_reflects_iso _ (CostructuredArrow.proj yoneda s.space.obj)
   isIso_of_reflects_iso _ (ObjectProperty.ι _)
 
 private theorem pointTwistKerRestrict_zero {T T' : BigFppfOver s.site s.base s.containsBase}
-    (k : T' ⟶ T) (f : yoneda.obj T ⟶ s.space.1) (n : ℤ)
+    (k : T' ⟶ T) (f : yoneda.obj T ⟶ s.space.obj) (n : ℤ)
     {W : ((BigFppfOver.toScheme s.shrink.site s.shrink.base s.shrink.containsBase).obj T).Opens}
     {W₁ : ((BigFppfOver.toScheme s.shrink.site s.shrink.base s.shrink.containsBase).obj T').Opens}
     (hW : W₁ ≤
@@ -525,7 +527,7 @@ include hπ in
 /-- Stacks 0801's ideal is carried into itself by the restriction along `k`
 (`mem_pointTwistKer_restrict`), with the opens spelled in the site of the situation. -/
 private theorem mem_pointKer_restrict {T T' : BigFppfOver s.site s.base s.containsBase}
-    (k : T' ⟶ T) (f : yoneda.obj T ⟶ s.space.1) (n : ℤ)
+    (k : T' ⟶ T) (f : yoneda.obj T ⟶ s.space.obj) (n : ℤ)
     {W : ((BigFppfOver.toScheme s.site s.base s.containsBase).obj T).Opens}
     {W₁ : ((BigFppfOver.toScheme s.site s.base s.containsBase).obj T').Opens}
     (hW : W₁ ≤ preimageOpens k W) (a : Γ((s.relativeProjPoints.algebra T f).piece n, W))
@@ -541,7 +543,7 @@ private theorem mem_pointKer_of_restrict (hbridge : EtalePointBridge s)
     {T T₁ : BigFppfOver s.site s.base s.containsBase} (k : T₁ ⟶ T)
     (hk : IsEtale s.site s.base s.containsBase
       (representedSpaceMap s.site s.base s.containsBase k).hom)
-    (f : yoneda.obj T ⟶ s.space.1)
+    (f : yoneda.obj T ⟶ s.space.obj)
     (hf : IsEtale s.site s.base s.containsBase (pointHom (X := s.space) f).hom)
     (hf₁ : IsEtale s.site s.base s.containsBase (pointHom (X := s.space) (yoneda.map k ≫ f)).hom)
     (n : ℤ) {W : ((BigFppfOver.toScheme s.site s.base s.containsBase).obj T).Opens}
@@ -581,18 +583,19 @@ include hπ in
 ideal of Stacks 0801 of `Z ×_X T` over any open `W` of an étale scheme point reads, on the chart
 of `W`, as a section satisfying the defining condition of `closedSubspaceReadingSubmodule`. -/
 private theorem isClosedSubspaceReading_of_mem (hbridge : EtalePointBridge s)
-    {T : BigFppfOver s.site s.base s.containsBase} (f : yoneda.obj T ⟶ s.space.1)
+    {T : BigFppfOver s.site s.base s.containsBase} (f : yoneda.obj T ⟶ s.space.obj)
     (hf : IsEtale s.site s.base s.containsBase (pointHom (X := s.space) f).hom) (n : ℤ)
     (W : ((BigFppfOver.toScheme s.site s.base s.containsBase).obj T).Opens)
     (a : Γ((s.relativeProjPoints.algebra T f).piece n, W)) (ha : a ∈ pointKer hπ i hi T f n W) :
     IsClosedSubspaceReading hπ i hi n (s.etalePointChart f hf W)
       (s.etalePointReading f hf n W a) := by
   intro T' f' hf' W' hW' φ'
-  obtain ⟨κ, hκdef⟩ : ∃ κ : ((selfOpensFunctor s.site s.base s.containsBase T').obj W').1.left ⟶ T,
+  obtain ⟨κ, hκdef⟩ : ∃ κ : ((selfOpensFunctor s.site s.base s.containsBase T').obj
+      W').obj.left ⟶ T,
       κ = (φ'.hom.left ≫ selfOpensι T W : ((selfOpensFunctor s.site s.base s.containsBase T').obj
-        W').1.left ⟶ T) := ⟨_, rfl⟩
+        W').obj.left ⟶ T) := ⟨_, rfl⟩
   have e1 : yoneda.map κ =
-      yoneda.map φ'.hom.left ≫ ((selfOpensFunctor s.site s.base s.containsBase T).obj W).1.hom :=
+      yoneda.map φ'.hom.left ≫ ((selfOpensFunctor s.site s.base s.containsBase T).obj W).obj.hom :=
     (congrArg yoneda.map hκdef).trans ((yoneda.map_comp _ _).trans
       (congrArg (yoneda.map φ'.hom.left ≫ ·) (yoneda_map_selfOpensι T W)))
   have eP : yoneda.map κ ≫ f = yoneda.map (selfOpensι T' W') ≫ f' :=
@@ -604,12 +607,12 @@ private theorem isClosedSubspaceReading_of_mem (hbridge : EtalePointBridge s)
       (representedSpaceMap s.site s.base s.containsBase κ).hom :=
     (congrArg (IsEtale s.site s.base s.containsBase) e1).mpr (isEtale_comp _ _ _ hEφ
       ((isEtale_iff_presheaf_of_yoneda _ _ _ _).2
-        ((selfOpensFunctor s.site s.base s.containsBase T).obj W).2))
+        ((selfOpensFunctor s.site s.base s.containsBase T).obj W).property))
   have hι' : IsEtale s.site s.base s.containsBase (representedSpaceMap s.site s.base s.containsBase
       (selfOpensι T' W')).hom :=
     (congrArg (IsEtale s.site s.base s.containsBase) (yoneda_map_selfOpensι T' W')).mpr
       ((isEtale_iff_presheaf_of_yoneda _ _ _ _).2
-        ((selfOpensFunctor s.site s.base s.containsBase T').obj W').2)
+        ((selfOpensFunctor s.site s.base s.containsBase T').obj W').property)
   have hfκ : IsEtale s.site s.base s.containsBase
       (pointHom (X := s.space) (yoneda.map κ ≫ f)).hom :=
     isEtale_comp _ _ _ hκ hf
@@ -636,21 +639,21 @@ private theorem isClosedSubspaceReading_of_mem (hbridge : EtalePointBridge s)
         (congrArg (· ≫ _) (yoneda_map_selfOpensι _ ⊤).symm)))
   have h_a : yoneda.map (s.etalePointChartRestrict (selfOpensι T' W') hι' f' hf' hfι'
       hWι').hom.left = ((selfOpensFunctor s.site s.base s.containsBase
-        ((selfOpensFunctor s.site s.base s.containsBase T').obj W').1.left).obj
+        ((selfOpensFunctor s.site s.base s.containsBase T').obj W').obj.left).obj
           (⊤ : ((BigFppfOver.toScheme s.site s.base s.containsBase).obj
-            ((selfOpensFunctor s.site s.base s.containsBase T').obj W').1.left).Opens)).1.hom :=
+            ((selfOpensFunctor s.site s.base s.containsBase T').obj W').obj.left).Opens)).obj.hom :=
     (congrArg yoneda.map hcι).trans (yoneda_map_selfOpensι _ ⊤)
   have hL := (yoneda_map_etalePointChartRestrict_left s κ hκ f hf hfκ hWκ).trans
     (congrArg (_ ≫ ·) e1)
   have hR : yoneda.map (s.etalePointChartRestrict (selfOpensι T' W') hι' f' hf' hfι' hWι' ≫
-      φ').hom.left ≫ ((selfOpensFunctor s.site s.base s.containsBase T).obj W).1.hom =
+      φ').hom.left ≫ ((selfOpensFunctor s.site s.base s.containsBase T).obj W).obj.hom =
       ((selfOpensFunctor s.site s.base s.containsBase
-        ((selfOpensFunctor s.site s.base s.containsBase T').obj W').1.left).obj
+        ((selfOpensFunctor s.site s.base s.containsBase T').obj W').obj.left).obj
           (⊤ : ((BigFppfOver.toScheme s.site s.base s.containsBase).obj
-            ((selfOpensFunctor s.site s.base s.containsBase T').obj W').1.left).Opens)).1.hom ≫
+            ((selfOpensFunctor s.site s.base s.containsBase T').obj W').obj.left).Opens)).obj.hom ≫
         (yoneda.map φ'.hom.left ≫
-          ((selfOpensFunctor s.site s.base s.containsBase T).obj W).1.hom) :=
-    ((congrArg (· ≫ ((selfOpensFunctor s.site s.base s.containsBase T).obj W).1.hom)
+          ((selfOpensFunctor s.site s.base s.containsBase T).obj W).obj.hom) :=
+    ((congrArg (· ≫ ((selfOpensFunctor s.site s.base s.containsBase T).obj W).obj.hom)
       (yoneda.map_comp (s.etalePointChartRestrict (selfOpensι T' W') hι' f' hf' hfι'
         hWι').hom.left φ'.hom.left)).trans (Category.assoc _ _ _)).trans (congrArg (· ≫ _) h_a)
   have hψ : (s.etalePointChartRestrict κ hκ f hf hfκ hWκ).hom.left =
@@ -667,7 +670,7 @@ private theorem isClosedSubspaceReading_of_mem (hbridge : EtalePointBridge s)
   have : IsIso (s.etalePointChartRestrict (selfOpensι T' W') hι' f' hf' hfι' hWι').hom.left :=
     (congrArg IsIso hcι).mpr (isIso_selfOpensι_top _)
   have : IsAffine ((BigFppfOver.toScheme s.site s.base s.containsBase).obj
-      ((selfOpensFunctor s.site s.base s.containsBase T').obj W').1.left) :=
+      ((selfOpensFunctor s.site s.base s.containsBase T').obj W').obj.left) :=
     isAffine_etalePointChart s f' hf' hW'
   exact mem_pointKer_of_restrict hπ i hi hbridge (selfOpensι T' W') hι' f' hf' hfι' n hWι' hW'
     (isAffineOpen_top _) (isIso_of_isIso_hom_left _)
@@ -677,7 +680,7 @@ include hπ in
 /-- Stacks 0801's ideal along a flat `k` over affine opens is spanned by restrictions
 (`pointTwistKer_le_span_restrict`), with the opens spelled in the site of the situation. -/
 private theorem pointKer_le_span_restrict {T T' : BigFppfOver s.site s.base s.containsBase}
-    (k : T' ⟶ T) (f : yoneda.obj T ⟶ s.space.1)
+    (k : T' ⟶ T) (f : yoneda.obj T ⟶ s.space.obj)
     (hf : IsEtale s.site s.base s.containsBase (pointHom (X := s.space) f).hom)
     (hf' : IsEtale s.site s.base s.containsBase (pointHom (X := s.space) (yoneda.map k ≫ f)).hom)
     (n : ℤ) {W : ((BigFppfOver.toScheme s.site s.base s.containsBase).obj T).Opens}
@@ -695,7 +698,7 @@ include hπ in
 of sections over `W₁`, stable under sums and multiplication by functions on `W₁` and true on the
 restrictions of the sections of the ideal at `f` over `W`, holds on the ideal at `f ∘ k`. -/
 private theorem pointKer_induction {T T' : BigFppfOver s.site s.base s.containsBase}
-    (k : T' ⟶ T) (f : yoneda.obj T ⟶ s.space.1)
+    (k : T' ⟶ T) (f : yoneda.obj T ⟶ s.space.obj)
     (hf : IsEtale s.site s.base s.containsBase (pointHom (X := s.space) f).hom)
     (hf' : IsEtale s.site s.base s.containsBase (pointHom (X := s.space) (yoneda.map k ≫ f)).hom)
     (n : ℤ) {W : ((BigFppfOver.toScheme s.site s.base s.containsBase).obj T).Opens}
@@ -716,16 +719,19 @@ private theorem pointKer_induction {T T' : BigFppfOver s.site s.base s.containsB
 /-- The morphism from the chart of the open `⊤` of the test object of an étale chart `V`, at a
 scheme point `g` equal to the structure morphism of `V`, to `V`. -/
 private noncomputable def etalePointChartTopHom
-    (V : SmallEtale s.site s.base s.containsBase s.space.1)
-    (g : yoneda.obj V.1.left ⟶ s.space.1)
-    (hg : IsEtale s.site s.base s.containsBase (pointHom (X := s.space) g).hom) (e : g = V.1.hom) :
+    (V : SmallEtale s.site s.base s.containsBase s.space.obj)
+    (g : yoneda.obj V.obj.left ⟶ s.space.obj)
+    (hg : IsEtale s.site s.base s.containsBase (pointHom (X := s.space) g).hom) (e : g =
+        V.obj.hom) :
     s.etalePointChart g hg ⊤ ⟶ V :=
-  ObjectProperty.homMk (CostructuredArrow.homMk (selfOpensι V.1.left ⊤)
-    ((congrArg (· ≫ V.1.hom) (yoneda_map_selfOpensι _ ⊤)).trans (congrArg (_ ≫ ·) e.symm)))
+  ObjectProperty.homMk (CostructuredArrow.homMk (selfOpensι V.obj.left ⊤)
+    ((congrArg (· ≫ V.obj.hom) (yoneda_map_selfOpensι _ ⊤)).trans (congrArg (_ ≫ ·) e.symm)))
 
-private theorem isIso_etalePointChartTopHom (V : SmallEtale s.site s.base s.containsBase s.space.1)
-    (g : yoneda.obj V.1.left ⟶ s.space.1)
-    (hg : IsEtale s.site s.base s.containsBase (pointHom (X := s.space) g).hom) (e : g = V.1.hom) :
+private theorem isIso_etalePointChartTopHom (V : SmallEtale s.site s.base s.containsBase
+    s.space.obj)
+    (g : yoneda.obj V.obj.left ⟶ s.space.obj)
+    (hg : IsEtale s.site s.base s.containsBase (pointHom (X := s.space) g).hom) (e : g =
+        V.obj.hom) :
     IsIso (etalePointChartTopHom V g hg e) := by
   have : IsIso (etalePointChartTopHom V g hg e).hom.left := isIso_selfOpensι_top _
   exact isIso_of_isIso_hom_left _
@@ -775,29 +781,29 @@ end PresheafMap
 /-- The square of chart morphisms between the charts of `⊤` at the scheme points `V` and `U` of a
 morphism `φ : V ⟶ U` of étale charts. -/
 private theorem inv_etalePointChartTopHom_comp
-    {U V : SmallEtale s.site s.base s.containsBase s.space.1}
+    {U V : SmallEtale s.site s.base s.containsBase s.space.obj}
     (φ : V ⟶ U)
     (hk : IsEtale s.site s.base s.containsBase
       (representedSpaceMap s.site s.base s.containsBase φ.hom.left).hom)
-    (hfU : IsEtale s.site s.base s.containsBase (pointHom (X := s.space) U.1.hom).hom)
+    (hfU : IsEtale s.site s.base s.containsBase (pointHom (X := s.space) U.obj.hom).hom)
     (hfk : IsEtale s.site s.base s.containsBase
-      (pointHom (X := s.space) (yoneda.map φ.hom.left ≫ U.1.hom)).hom)
-    (hw : yoneda.map φ.hom.left ≫ U.1.hom = V.1.hom)
-    (hW : (⊤ : ((BigFppfOver.toScheme s.site s.base s.containsBase).obj V.1.left).Opens) ≤
+      (pointHom (X := s.space) (yoneda.map φ.hom.left ≫ U.obj.hom)).hom)
+    (hw : yoneda.map φ.hom.left ≫ U.obj.hom = V.obj.hom)
+    (hW : (⊤ : ((BigFppfOver.toScheme s.site s.base s.containsBase).obj V.obj.left).Opens) ≤
       preimageOpens φ.hom.left
-        (⊤ : ((BigFppfOver.toScheme s.site s.base s.containsBase).obj U.1.left).Opens))
-    [IsIso (etalePointChartTopHom V _ hfk hw)] [IsIso (etalePointChartTopHom U U.1.hom hfU rfl)] :
+        (⊤ : ((BigFppfOver.toScheme s.site s.base s.containsBase).obj U.obj.left).Opens))
+    [IsIso (etalePointChartTopHom V _ hfk hw)] [IsIso (etalePointChartTopHom U U.obj.hom hfU rfl)] :
     inv (etalePointChartTopHom V _ hfk hw) ≫
-      s.etalePointChartRestrict φ.hom.left hk U.1.hom hfU hfk hW =
-        φ ≫ inv (etalePointChartTopHom U U.1.hom hfU rfl) := by
-  have hsq : s.etalePointChartRestrict φ.hom.left hk U.1.hom hfU hfk hW ≫
-      etalePointChartTopHom U U.1.hom hfU rfl = etalePointChartTopHom V _ hfk hw ≫ φ := by
+      s.etalePointChartRestrict φ.hom.left hk U.obj.hom hfU hfk hW =
+        φ ≫ inv (etalePointChartTopHom U U.obj.hom hfU rfl) := by
+  have hsq : s.etalePointChartRestrict φ.hom.left hk U.obj.hom hfU hfk hW ≫
+      etalePointChartTopHom U U.obj.hom hfU rfl = etalePointChartTopHom V _ hfk hw ≫ φ := by
     refine ObjectProperty.hom_ext _ (CostructuredArrow.hom_ext _ _ (yoneda.map_injective ?_))
     exact ((yoneda.map_comp _ _).trans ((congrArg (_ ≫ ·) (yoneda_map_selfOpensι _ ⊤)).trans
       ((yoneda_map_etalePointChartRestrict_left s _ hk _ hfU hfk hW).trans
         (congrArg (· ≫ _) (yoneda_map_selfOpensι _ ⊤).symm)))).trans (yoneda.map_comp _ _).symm
   exact (IsIso.inv_comp_eq (etalePointChartTopHom V _ hfk hw)).2
-    (((IsIso.eq_comp_inv (etalePointChartTopHom U U.1.hom hfU rfl)).2 hsq).trans
+    (((IsIso.eq_comp_inv (etalePointChartTopHom U U.obj.hom hfU rfl)).2 hsq).trans
       (Category.assoc _ _ _))
 
 private theorem mem_of_eq_of_mem' {R M : Type*} {_ : Semiring R} {_ : AddCommMonoid M}
@@ -812,12 +818,12 @@ private theorem pmap_reading_pointTwistKerRestrict_mem (hbridge : EtalePointBrid
     {T T₁ : BigFppfOver s.site s.base s.containsBase} (k : T₁ ⟶ T)
     (hk : IsEtale s.site s.base s.containsBase
       (representedSpaceMap s.site s.base s.containsBase k).hom)
-    (f : yoneda.obj T ⟶ s.space.1)
+    (f : yoneda.obj T ⟶ s.space.obj)
     (hf : IsEtale s.site s.base s.containsBase (pointHom (X := s.space) f).hom)
     (hf₁ : IsEtale s.site s.base s.containsBase (pointHom (X := s.space) (yoneda.map k ≫ f)).hom)
     (n : ℤ) {W : ((BigFppfOver.toScheme s.site s.base s.containsBase).obj T).Opens}
     {W₁ : ((BigFppfOver.toScheme s.site s.base s.containsBase).obj T₁).Opens}
-    (hW : W₁ ≤ preimageOpens k W) {U V : SmallEtale s.site s.base s.containsBase s.space.1}
+    (hW : W₁ ≤ preimageOpens k W) {U V : SmallEtale s.site s.base s.containsBase s.space.obj}
     (φ : V ⟶ U) (cU : s.etalePointChart f hf W ⟶ U)
     (cV : s.etalePointChart (yoneda.map k ≫ f) hf₁ W₁ ⟶ V) [IsIso cU] [IsIso cV]
     (hsq : inv cV ≫ s.etalePointChartRestrict k hk f hf hf₁ hW = φ ≫ inv cU)
@@ -841,12 +847,12 @@ private theorem pmap_reading_mem_span (hbridge : EtalePointBridge s)
     {T T₁ : BigFppfOver s.site s.base s.containsBase} (k : T₁ ⟶ T)
     (hk : IsEtale s.site s.base s.containsBase
       (representedSpaceMap s.site s.base s.containsBase k).hom)
-    (f : yoneda.obj T ⟶ s.space.1)
+    (f : yoneda.obj T ⟶ s.space.obj)
     (hf : IsEtale s.site s.base s.containsBase (pointHom (X := s.space) f).hom)
     (hf₁ : IsEtale s.site s.base s.containsBase (pointHom (X := s.space) (yoneda.map k ≫ f)).hom)
     (n : ℤ) {W : ((BigFppfOver.toScheme s.site s.base s.containsBase).obj T).Opens}
     {W₁ : ((BigFppfOver.toScheme s.site s.base s.containsBase).obj T₁).Opens}
-    (hW : W₁ ≤ preimageOpens k W) {U V : SmallEtale s.site s.base s.containsBase s.space.1}
+    (hW : W₁ ≤ preimageOpens k W) {U V : SmallEtale s.site s.base s.containsBase s.space.obj}
     (φ : V ⟶ U) (cU : s.etalePointChart f hf W ⟶ U)
     (cV : s.etalePointChart (yoneda.map k ≫ f) hf₁ W₁ ⟶ V) [IsIso cU] [IsIso cV]
     (hsq : inv cV ≫ s.etalePointChartRestrict k hk f hf hf₁ hW = φ ≫ inv cU)
@@ -854,14 +860,14 @@ private theorem pmap_reading_mem_span (hbridge : EtalePointBridge s)
     (z : Γ((s.relativeProjPoints.algebra T₁ (yoneda.map k ≫ f)).piece n, W₁))
     (hz : z ∈ pointKer hπ i hi T₁ (yoneda.map k ≫ f) n W₁) :
     pmap (s.algebra.piece n).val (inv cV).op (s.etalePointReading (yoneda.map k ≫ f) hf₁ n W₁ z) ∈
-      Submodule.span (chartRing s.site s.base s.containsBase s.space.1 s.space.2 V)
+      Submodule.span (chartRing s.site s.base s.containsBase s.space.obj s.space.property V)
         (chartRestrictLinear (s.algebra.piece n) φ ''
           ((closedSubspaceReadingSubmodule hπ i hi n).obj (op U) :
             Set ((s.algebra.piece n).val.obj (op U)))) :=
   pointKer_induction hπ i hi k f hf hf₁ n hW hWa hW₁a
     (fun z => pmap (s.algebra.piece n).val (inv cV).op
       (s.etalePointReading (yoneda.map k ≫ f) hf₁ n W₁ z) ∈
-        Submodule.span (chartRing s.site s.base s.containsBase s.space.1 s.space.2 V)
+        Submodule.span (chartRing s.site s.base s.containsBase s.space.obj s.space.property V)
           (chartRestrictLinear (s.algebra.piece n) φ ''
             ((closedSubspaceReadingSubmodule hπ i hi n).obj (op U) :
               Set ((s.algebra.piece n).val.obj (op U)))))
@@ -887,18 +893,18 @@ private theorem closedSubspaceReadingSubmodule_le_span_of_iso (hbridge : EtalePo
     {T T₁ : BigFppfOver s.site s.base s.containsBase} (k : T₁ ⟶ T)
     (hk : IsEtale s.site s.base s.containsBase
       (representedSpaceMap s.site s.base s.containsBase k).hom)
-    (f : yoneda.obj T ⟶ s.space.1)
+    (f : yoneda.obj T ⟶ s.space.obj)
     (hf : IsEtale s.site s.base s.containsBase (pointHom (X := s.space) f).hom)
     (hf₁ : IsEtale s.site s.base s.containsBase (pointHom (X := s.space) (yoneda.map k ≫ f)).hom)
     (n : ℤ) {W : ((BigFppfOver.toScheme s.site s.base s.containsBase).obj T).Opens}
     {W₁ : ((BigFppfOver.toScheme s.site s.base s.containsBase).obj T₁).Opens}
-    (hW : W₁ ≤ preimageOpens k W) {U V : SmallEtale s.site s.base s.containsBase s.space.1}
+    (hW : W₁ ≤ preimageOpens k W) {U V : SmallEtale s.site s.base s.containsBase s.space.obj}
     (φ : V ⟶ U) (cU : s.etalePointChart f hf W ⟶ U)
     (cV : s.etalePointChart (yoneda.map k ≫ f) hf₁ W₁ ⟶ V) [IsIso cU] [IsIso cV]
     (hsq : inv cV ≫ s.etalePointChartRestrict k hk f hf hf₁ hW = φ ≫ inv cU)
     (hWa : IsAffineOpen W) (hW₁a : IsAffineOpen W₁) :
     (closedSubspaceReadingSubmodule hπ i hi n).obj (op V) ≤
-      Submodule.span (chartRing s.site s.base s.containsBase s.space.1 s.space.2 V)
+      Submodule.span (chartRing s.site s.base s.containsBase s.space.obj s.space.property V)
         (chartRestrictLinear (s.algebra.piece n) φ ''
           ((closedSubspaceReadingSubmodule hπ i hi n).obj (op U) :
             Set ((s.algebra.piece n).val.obj (op U)))) := by
@@ -920,33 +926,33 @@ charts, the sections of `P_n` over `V` are generated by the restrictions of the 
 over `U`: read at the scheme points `V` and `U`, this is the flat base change of the 0801 ideal
 along `φ` (`pointTwistKer_le_span_restrict`). -/
 private theorem closedSubspaceReadingSubmodule_le_span (hbridge : EtalePointBridge s) (n : ℤ)
-    {U V : SmallEtale s.site s.base s.containsBase s.space.1}
+    {U V : SmallEtale s.site s.base s.containsBase s.space.obj}
     (hU : IsAffine (chartScheme U)) (hV : IsAffine (chartScheme V)) (φ : V ⟶ U) :
     (closedSubspaceReadingSubmodule hπ i hi n).obj (op V) ≤
-      Submodule.span (chartRing s.site s.base s.containsBase s.space.1 s.space.2 V)
+      Submodule.span (chartRing s.site s.base s.containsBase s.space.obj s.space.property V)
         (chartRestrictLinear (s.algebra.piece n) φ ''
           ((closedSubspaceReadingSubmodule hπ i hi n).obj (op U) :
             Set ((s.algebra.piece n).val.obj (op U)))) := by
-  have hfU : IsEtale s.site s.base s.containsBase (pointHom (X := s.space) U.1.hom).hom :=
-    (isEtale_iff_presheaf_of_yoneda _ _ _ _).2 U.2
+  have hfU : IsEtale s.site s.base s.containsBase (pointHom (X := s.space) U.obj.hom).hom :=
+    (isEtale_iff_presheaf_of_yoneda _ _ _ _).2 U.property
   have hk : IsEtale s.site s.base s.containsBase
       (representedSpaceMap s.site s.base s.containsBase φ.hom.left).hom :=
     (isEtale_iff_presheaf_of_yoneda _ _ _ _).2 (presheaf_etale_toOver_map _ _ _ _ φ)
   have hfk : IsEtale s.site s.base s.containsBase
-      (pointHom (X := s.space) (yoneda.map φ.hom.left ≫ U.1.hom)).hom :=
+      (pointHom (X := s.space) (yoneda.map φ.hom.left ≫ U.obj.hom)).hom :=
     isEtale_comp _ _ _ hk hfU
-  have hw : yoneda.map φ.hom.left ≫ U.1.hom = V.1.hom := CostructuredArrow.w φ.hom
-  have hW : (⊤ : ((BigFppfOver.toScheme s.site s.base s.containsBase).obj V.1.left).Opens) ≤
+  have hw : yoneda.map φ.hom.left ≫ U.obj.hom = V.obj.hom := CostructuredArrow.w φ.hom
+  have hW : (⊤ : ((BigFppfOver.toScheme s.site s.base s.containsBase).obj V.obj.left).Opens) ≤
       preimageOpens φ.hom.left
-        (⊤ : ((BigFppfOver.toScheme s.site s.base s.containsBase).obj U.1.left).Opens) :=
+        (⊤ : ((BigFppfOver.toScheme s.site s.base s.containsBase).obj U.obj.left).Opens) :=
     fun _ _ => trivial
-  have : IsAffine ((BigFppfOver.toScheme s.site s.base s.containsBase).obj V.1.left) := hV
-  have : IsAffine ((BigFppfOver.toScheme s.site s.base s.containsBase).obj U.1.left) := hU
+  have : IsAffine ((BigFppfOver.toScheme s.site s.base s.containsBase).obj V.obj.left) := hV
+  have : IsAffine ((BigFppfOver.toScheme s.site s.base s.containsBase).obj U.obj.left) := hU
   have hcV : IsIso (etalePointChartTopHom V _ hfk hw) := isIso_etalePointChartTopHom V _ hfk hw
-  have hcU : IsIso (etalePointChartTopHom U U.1.hom hfU rfl) :=
-    isIso_etalePointChartTopHom U U.1.hom hfU rfl
-  exact closedSubspaceReadingSubmodule_le_span_of_iso hπ i hi hbridge φ.hom.left hk U.1.hom hfU hfk
-    n hW φ (etalePointChartTopHom U U.1.hom hfU rfl) (etalePointChartTopHom V _ hfk hw)
+  have hcU : IsIso (etalePointChartTopHom U U.obj.hom hfU rfl) :=
+    isIso_etalePointChartTopHom U U.obj.hom hfU rfl
+  exact closedSubspaceReadingSubmodule_le_span_of_iso hπ i hi hbridge φ.hom.left hk U.obj.hom hfU
+    hfk n hW φ (etalePointChartTopHom U U.obj.hom hfU rfl) (etalePointChartTopHom V _ hfk hw)
     (inv_etalePointChartTopHom_comp φ hk hfU hfk hw hW) (isAffineOpen_top _) (isAffineOpen_top _)
 
 /-- Reading the restriction along `k` of a section is restricting its reading along
@@ -958,10 +964,10 @@ private theorem etalePointBridge_holds : EtalePointBridge s :=
 of `X`, the sections of `closedSubspaceReadingSubmodule` over `V` are generated by the
 restrictions of its sections over `U`. -/
 theorem closedSubspaceReadingSubmodule_le_span_restrict (n : ℤ)
-    {U V : SmallEtale s.site s.base s.containsBase s.space.1}
+    {U V : SmallEtale s.site s.base s.containsBase s.space.obj}
     (hU : IsAffine (chartScheme U)) (hV : IsAffine (chartScheme V)) (φ : V ⟶ U) :
     (closedSubspaceReadingSubmodule hπ i hi n).obj (op V) ≤
-      Submodule.span (chartRing s.site s.base s.containsBase s.space.1 s.space.2 V)
+      Submodule.span (chartRing s.site s.base s.containsBase s.space.obj s.space.property V)
         (chartRestrictLinear (s.algebra.piece n) φ ''
           ((closedSubspaceReadingSubmodule hπ i hi n).obj (op U) :
             Set ((s.algebra.piece n).val.obj (op U)))) :=
@@ -977,7 +983,7 @@ def closedSubspaceGradedIdeal : s.GradedIdeal :=
     (fun n _ _ hU hV φ => closedSubspaceReadingSubmodule_le_span_restrict hπ i hi n hU hV φ)
 
 private theorem mem_pointKer_of_reading_mem {T : BigFppfOver s.site s.base s.containsBase}
-    (f : yoneda.obj T ⟶ s.space.1)
+    (f : yoneda.obj T ⟶ s.space.obj)
     (hf : IsEtale s.site s.base s.containsBase (pointHom (X := s.space) f).hom) (n : ℤ)
     {W' W : ((BigFppfOver.toScheme s.site s.base s.containsBase).obj T).Opens} (h : W' ≤ W)
     (hW' : IsAffineOpen W') (a : Γ((s.relativeProjPoints.algebra T f).piece n, W))
@@ -1005,7 +1011,7 @@ private theorem mem_pointKer_of_reading_mem {T : BigFppfOver s.site s.base s.con
   exact mem_of_eq_of_mem' _ e.symm hmem
 
 private theorem mem_pointKer_iff_reading {T : BigFppfOver s.site s.base s.containsBase}
-    (f : yoneda.obj T ⟶ s.space.1)
+    (f : yoneda.obj T ⟶ s.space.obj)
     (hf : IsEtale s.site s.base s.containsBase (pointHom (X := s.space) f).hom) (n : ℤ)
     (W : ((BigFppfOver.toScheme s.site s.base s.containsBase).obj T).Opens)
     (a : Γ((s.relativeProjPoints.algebra T f).piece n, W)) :
@@ -1025,7 +1031,7 @@ private theorem mem_pointKer_iff_reading {T : BigFppfOver s.site s.base s.contai
     (chartClosedSubscheme i hi T f)).piece n).isSheaf a fun p hp => ?_
   obtain ⟨_, ⟨W', hW', rfl⟩, hpW', hW'W⟩ :=
     ((BigFppfOver.toScheme s.site s.base s.containsBase).obj T).isBasis_affineOpens
-      |>.exists_subset_of_mem_open hp W.2
+      |>.exists_subset_of_mem_open hp W.is_open'
   exact ⟨W', homOfLE hW'W, mem_pointKer_of_reading_mem hπ i hi f hf n hW'W hW' a h, hpW'⟩
 
 /-- **The graded ideal of the closed subspace cuts out the graded ideals of Stacks 0801 at the
@@ -1034,7 +1040,7 @@ homogeneous local section of `f^*𝒜` lies in the graded ideal of Stacks 0801 o
 `Z ×_X T ⊆ Proj_T(f^*𝒜)` exactly when the restriction of `𝒜 ⟶ 𝒜 ⧸ ℐ` kills it, for
 `ℐ = closedSubspaceGradedIdeal hπ i hi`. -/
 theorem mem_twistKerGradedIdeal_iff_closedSubspaceGradedIdeal :
-    ∀ (T : BigFppfOver s.site s.base s.containsBase) (f : yoneda.obj T ⟶ s.space.1),
+    ∀ (T : BigFppfOver s.site s.base s.containsBase) (f : yoneda.obj T ⟶ s.space.obj),
       IsEtale s.site s.base s.containsBase f → ∀ (n : ℤ)
       (W : ((BigFppfOver.toScheme s.site s.base s.containsBase).obj T).Opens)
       (a : Γ((s.relativeProjPoints.algebra T f).piece n, W)),

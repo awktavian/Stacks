@@ -115,7 +115,7 @@ public theorem le_ringJacobson_of_isWeakIdealOfDefinition {B : Type u} [CommRing
 `B`. -/
 public abbrev quotientMapOfWeakIdeal {B : Type u} {A : Type v} [CommRing B] [CommRing A]
     [TopologicalSpace B] (f : B →+* A) (J : WeakIdealOfDefinitionIndex B) :
-    B ⧸ J.1 →+* A ⧸ extendedIdeal f J :=
+    B ⧸ J.val →+* A ⧸ extendedIdeal f J :=
   Ideal.quotientMap (extendedIdeal f J) f Ideal.le_comap_map
 
 /-- Let `B` be a weakly admissible topological ring and let `f : B →+* A` be a flat ring map.
@@ -128,11 +128,11 @@ public theorem faithfullyFlat_tfae_weakIdealOfDefinition {B : Type u} {A : Type 
       [ f.FaithfullyFlat,
         ∀ J : WeakIdealOfDefinitionIndex B, (quotientMapOfWeakIdeal f J).FaithfullyFlat,
         ∃ J : WeakIdealOfDefinitionIndex B, (quotientMapOfWeakIdeal f J).FaithfullyFlat ] := by
-  tfae_have 1 → 2 := fun h J ↦ RingHom.faithfullyFlat_quotientMap f h J.1
+  tfae_have 1 → 2 := fun h J ↦ RingHom.faithfullyFlat_quotientMap f h J.val
   tfae_have 2 → 3 := fun h ↦ let ⟨J, hJ⟩ := hB.1; ⟨⟨J, hJ⟩, h _⟩
   tfae_have 3 → 1 := fun ⟨J, hJff⟩ ↦
-    (RingHom.faithfullyFlat_iff_quotientMap f hf J.1
-      (le_ringJacobson_of_isWeakIdealOfDefinition hB J.2)).mpr hJff
+    (RingHom.faithfullyFlat_iff_quotientMap f hf J.val
+      (le_ringJacobson_of_isWeakIdealOfDefinition hB J.property)).mpr hJff
   tfae_finish
 
 end TopologicalRing

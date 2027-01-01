@@ -83,12 +83,12 @@ theorem surjective_unitalRow (hx : x i = 1) : Function.Surjective (unitalRow x) 
 /-- The map assembling a family of coefficients indexed by `j ≠ i` into the combination
 `∑ c_j (e_j - x_j e_i)` of kernel generators. -/
 def kernelLift (x : ι → B) (i : ι) : ({j : ι // j ≠ i} → B) →ₗ[B] (ι → B) :=
-  ∑ j : {j : ι // j ≠ i}, (LinearMap.proj j).smulRight (kernelGen x i j.1)
+  ∑ j : {j : ι // j ≠ i}, (LinearMap.proj j).smulRight (kernelGen x i j.val)
 
 /-- The vector assembled from a family of coefficients is the combination `∑ c_j (e_j - x_j e_i)`
 of kernel generators. -/
 theorem kernelLift_apply (c : {j : ι // j ≠ i} → B) :
-    kernelLift x i c = ∑ j : {j : ι // j ≠ i}, c j • kernelGen x i j.1 := by
+    kernelLift x i c = ∑ j : {j : ι // j ≠ i}, c j • kernelGen x i j.val := by
   simp [kernelLift, LinearMap.sum_apply]
 
 /-- Away from the index `i` the assembled vector has the given coefficient. -/
@@ -105,29 +105,29 @@ theorem kernelLift_apply_of_ne (c : {j : ι // j ≠ i} → B) {k : ι} (hk : k 
 
 /-- At the index `i` the assembled vector is determined by the row and the coefficients. -/
 theorem kernelLift_apply_self (c : {j : ι // j ≠ i} → B) :
-    kernelLift x i c i = -∑ j : {j : ι // j ≠ i}, x j.1 * c j := by
+    kernelLift x i c i = -∑ j : {j : ι // j ≠ i}, x j.val * c j := by
   rw [kernelLift_apply]
   simp only [Finset.sum_apply, Pi.smul_apply, kernelGen_apply, smul_eq_mul, ite_true]
   rw [← Finset.sum_neg_distrib]
   refine Finset.sum_congr rfl fun j _ => ?_
-  have hj : i ≠ (j : ι) := fun h => j.2 h.symm
+  have hj : i ≠ (j : ι) := fun h => j.property h.symm
   simp [hj, mul_comm]
 
 /-- A combination of the kernel generators determines its coefficients. -/
 theorem injective_kernelLift : Function.Injective (kernelLift x i) := fun c c' h =>
   funext fun j => by
-    rw [← kernelLift_apply_of_ne c j.2, ← kernelLift_apply_of_ne c' j.2, h]
+    rw [← kernelLift_apply_of_ne c j.property, ← kernelLift_apply_of_ne c' j.property, h]
 
 /-- A vector annihilated by contraction with a row whose `i`-th entry is `1` is the combination
 of kernel generators read off from its coordinates away from `i`. -/
 theorem eq_kernelLift_of_unitalRow_eq_zero (hx : x i = 1) {g : ι → B}
-    (hg : unitalRow x g = 0) : g = kernelLift x i (fun j => g j.1) := by
+    (hg : unitalRow x g = 0) : g = kernelLift x i (fun j => g j.val) := by
   refine funext fun k => ?_
   by_cases hk : k = i
   · subst hk
     rw [kernelLift_apply_self, eq_neg_iff_add_eq_zero]
     have hsplit : ∑ j, x j * g j
-        = x k * g k + ∑ j : {j : ι // j ≠ k}, x j.1 * g j.1 := by
+        = x k * g k + ∑ j : {j : ι // j ≠ k}, x j.val * g j.val := by
       rw [← Finset.add_sum_erase _ _ (Finset.mem_univ k)]
       congr 1
       exact Finset.sum_subtype _ (fun j => by simp) _
@@ -144,7 +144,7 @@ noncomputable def kernelEquiv (hx : x i = 1) :
       simp only [LinearMap.mem_ker, kernelLift_apply, map_sum, map_smul,
         unitalRow_kernelGen hx, smul_zero, Finset.sum_const_zero])
     ⟨fun c c' h => injective_kernelLift (congrArg Subtype.val h), fun g =>
-      ⟨fun j => g.1 j.1, Subtype.ext (eq_kernelLift_of_unitalRow_eq_zero hx g.2).symm⟩⟩
+      ⟨fun j => g.val j.val, Subtype.ext (eq_kernelLift_of_unitalRow_eq_zero hx g.property).symm⟩⟩
 
 @[simp] theorem kernelEquiv_apply_coe (hx : x i = 1) (c : {j : ι // j ≠ i} → B) :
     ((kernelEquiv hx) c : ι → B) = kernelLift x i c := rfl
@@ -156,8 +156,8 @@ noncomputable def kernelBasis (hx : x i = 1) :
   (Pi.basisFun B {j : ι // j ≠ i}).map (kernelEquiv hx)
 
 @[simp] theorem kernelBasis_apply_coe (hx : x i = 1) (j : {j : ι // j ≠ i}) :
-    ((kernelBasis hx j : LinearMap.ker (unitalRow x)) : ι → B) = kernelGen x i j.1 := by
-  have : kernelLift x i (Pi.single j 1) = kernelGen x i j.1 := by
+    ((kernelBasis hx j : LinearMap.ker (unitalRow x)) : ι → B) = kernelGen x i j.val := by
+  have : kernelLift x i (Pi.single j 1) = kernelGen x i j.val := by
     simp [kernelLift_apply, Pi.single_apply]
   simpa [kernelBasis, Pi.basisFun_apply] using this
 

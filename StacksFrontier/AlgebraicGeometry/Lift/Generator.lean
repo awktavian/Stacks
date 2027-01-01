@@ -80,7 +80,7 @@ theorem exists_combination_of_mem_map {R S : Type*} [CommRing R] [CommRing S]
   have hg' : g ∈ Ideal.span ((φ : R → S) '' (J : Set R)) := hg
   rw [Submodule.mem_span_set'] at hg'
   obtain ⟨n, x, w, hw⟩ := hg'
-  choose a ha hφa using fun i : Fin n => (w i).2
+  choose a ha hφa using fun i : Fin n => (w i).property
   refine ⟨n, x, a, ha, ?_⟩
   rw [← hw]
   exact Finset.sum_congr rfl fun i _ => by rw [hφa i]; rfl
@@ -131,8 +131,8 @@ of any point, *inside any prescribed open neighbourhood of that point*.
 same composition with the trivializing open intersected with `W`. -/
 theorem exists_affineOpen_nonZeroDivisor_le (I : X.IdealSheafData)
     (hI : Stacks.Divisors.IsEffectiveCartierDivisor I) (W : X.Opens) {x : X} (hxW : x ∈ W) :
-    ∃ V : X.affineOpens, x ∈ (V : Set X) ∧ (V : X.Opens) ≤ W ∧ ∃ g : Γ(X, V.1),
-      g ∈ nonZeroDivisors Γ(X, V.1) ∧ I.ideal V = Ideal.span {g} := by
+    ∃ V : X.affineOpens, x ∈ (V : Set X) ∧ (V : X.Opens) ≤ W ∧ ∃ g : Γ(X, V.val),
+      g ∈ nonZeroDivisors Γ(X, V.val) ∧ I.ideal V = Ideal.span {g} := by
   have hinv : AlgebraicGeometry.SheafOfModules.IsInvertible X.toRingedSpace.presheaf
       (structureSheafRing X.toRingedSpace).property
         (Stacks.ClosedImmersion.idealSheaf I.subschemeι.toLRSHom.toShHom) := hI
@@ -185,20 +185,21 @@ theorem exists_affineOpen_section_generator {Y : Scheme.{u}} (I : X.IdealSheafDa
     (hy : y ∈ f ⁻¹ᵁ (U : X.Opens)) :
     ∃ (V : Y.affineOpens) (hVU : (V : Y.Opens) ≤ f ⁻¹ᵁ (U : X.Opens)),
       y ∈ (V : Set Y) ∧ ∃ a ∈ I.ideal U,
-        (f.appLE U.1 V.1 hVU).hom a ∈ nonZeroDivisors Γ(Y, V.1) ∧
-        (I.comap f).ideal V = Ideal.span {(f.appLE U.1 V.1 hVU).hom a} := by
+        (f.appLE U.val V.val hVU).hom a ∈ nonZeroDivisors Γ(Y, V.val) ∧
+        (I.comap f).ideal V = Ideal.span {(f.appLE U.val V.val hVU).hom a} := by
   -- A first affine open inside `f⁻¹(U)`, with a nonzerodivisor generator.
   obtain ⟨V₁, hyV₁, hV₁U, g, hgnzd, hgen₁⟩ :=
     exists_affineOpen_nonZeroDivisor_le (I.comap f) hD (f ⁻¹ᵁ (U : X.Opens)) hy
-  have hmap₁ : Ideal.map (f.appLE U.1 V₁.1 hV₁U).hom (I.ideal U) = Ideal.span {g} := by
+  have hmap₁ : Ideal.map (f.appLE U.val V₁.val hV₁U).hom (I.ideal U) = Ideal.span {g} := by
     rw [← Stacks.IdealSheaf.ideal_comap_appLE I f U V₁ hV₁U]; exact hgen₁
   -- Write `g` as a combination of images of sections of `I` on `U`.
   obtain ⟨n, xc, a, haJ, hsum⟩ := exists_combination_of_mem_map
-    (f.appLE U.1 V₁.1 hV₁U).hom (I.ideal U) (by rw [hmap₁]; exact Ideal.mem_span_singleton_self g)
+    (f.appLE U.val V₁.val hV₁U).hom (I.ideal
+        U) (by rw [hmap₁]; exact Ideal.mem_span_singleton_self g)
   -- Each image is a multiple of `g`.
-  have hcex : ∀ i, ∃ c, (f.appLE U.1 V₁.1 hV₁U).hom (a i) = c * g := fun i => by
+  have hcex : ∀ i, ∃ c, (f.appLE U.val V₁.val hV₁U).hom (a i) = c * g := fun i => by
     obtain ⟨c, hc⟩ := Ideal.mem_span_singleton'.mp
-      (show (f.appLE U.1 V₁.1 hV₁U).hom (a i) ∈ Ideal.span {g} by
+      (show (f.appLE U.val V₁.val hV₁U).hom (a i) ∈ Ideal.span {g} by
         rw [← hmap₁]; exact Ideal.mem_map_of_mem _ (haJ i))
     exact ⟨c, hc.symm⟩
   choose c hc using hcex
@@ -209,10 +210,10 @@ theorem exists_affineOpen_section_generator {Y : Scheme.{u}} (I : X.IdealSheafDa
     rw [hc i]
   obtain ⟨i, hyb⟩ := exists_mem_basicOpen_of_sum_eq_one xc c hone hyV₁
   -- Shrink to an affine open inside the basic open of that coefficient.
-  have hb₁ : Y.basicOpen (c i) ≤ V₁.1 := Y.basicOpen_le (c i)
+  have hb₁ : Y.basicOpen (c i) ≤ V₁.val := Y.basicOpen_le (c i)
   obtain ⟨V₃, hyV₃, hV₃b, g₃, hg₃nzd, hgen₃⟩ :=
     exists_affineOpen_nonZeroDivisor_le (I.comap f) hD (Y.basicOpen (c i)) hyb
-  have hV₃₁ : (V₃ : Y.Opens) ≤ V₁.1 := hV₃b.trans hb₁
+  have hV₃₁ : (V₃ : Y.Opens) ≤ V₁.val := hV₃b.trans hb₁
   have hV₃U : (V₃ : Y.Opens) ≤ f ⁻¹ᵁ (U : X.Opens) := hV₃₁.trans hV₁U
   -- The restriction map `Γ(Y, V₁) ⟶ Γ(Y, V₃)` factors through the basic open.
   have hρfac : Y.presheaf.map (homOfLE hb₁).op ≫ Y.presheaf.map (homOfLE hV₃b).op =
@@ -223,14 +224,14 @@ theorem exists_affineOpen_section_generator {Y : Scheme.{u}} (I : X.IdealSheafDa
     exact (Y.toRingedSpace.isUnit_res_basicOpen (c i)).map
       (Y.presheaf.map (homOfLE hV₃b).op).hom
   -- The sections map over `V₃` is the composite, so the ideal and the generator both transport.
-  have hφ₃ : f.appLE U.1 V₃.1 hV₃U =
-      f.appLE U.1 V₁.1 hV₁U ≫ Y.presheaf.map (homOfLE hV₃₁).op :=
+  have hφ₃ : f.appLE U.val V₃.val hV₃U =
+      f.appLE U.val V₁.val hV₁U ≫ Y.presheaf.map (homOfLE hV₃₁).op :=
     (Scheme.Hom.appLE_map f hV₁U (homOfLE hV₃₁).op).symm
   have hgenρ : (I.comap f).ideal V₃ =
       Ideal.span {(Y.presheaf.map (homOfLE hV₃₁).op).hom g} := by
     rw [Stacks.IdealSheaf.ideal_comap_appLE I f U V₃ hV₃U, hφ₃, CommRingCat.hom_comp,
       ← Ideal.map_map, hmap₁, Ideal.map_span, Set.image_singleton]
-  have hval : (f.appLE U.1 V₃.1 hV₃U).hom (a i) =
+  have hval : (f.appLE U.val V₃.val hV₃U).hom (a i) =
       (Y.presheaf.map (homOfLE hV₃₁).op).hom (c i) *
         (Y.presheaf.map (homOfLE hV₃₁).op).hom g := by
     rw [hφ₃, CommRingCat.hom_comp, RingHom.comp_apply, hc i, map_mul]

@@ -90,6 +90,9 @@ leaves exactly one statement open, Saltman's construction:
 * [Stacks Project, Tag 0A2L](https://stacks.math.columbia.edu/tag/0A2L)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public section
 
 open CategoryTheory AlgebraicGeometry MonoidalCategory TopologicalSpace

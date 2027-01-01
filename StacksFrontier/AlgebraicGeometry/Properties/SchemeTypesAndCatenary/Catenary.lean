@@ -135,7 +135,7 @@ private theorem ringIsCatenary_iff_primeSpectrum (R : Type*) [CommRing R] :
 
 private theorem isCatenarySpace_affineOpen_iff_ring (S : Scheme.{u}) (U : S.affineOpens) :
     IsCatenarySpace (U : S.Opens).toScheme ↔ Ring.IsCatenary Γ(S, U) := by
-  let e := U.2.isoSpec.hom.homeomorph
+  let e := U.property.isoSpec.hom.homeomorph
   exact ⟨fun h => (ringIsCatenary_iff_primeSpectrum _).mpr
       (CatenaryTopologicalSpace.isCatenary_of_homeomorph e h),
     fun h => CatenaryTopologicalSpace.isCatenary_of_homeomorph e.symm
@@ -153,7 +153,7 @@ private theorem isCatenarySpace_iff_openCover (S : Scheme.{u}) :
     exact Opens.ext (by simpa only [Opens.coe_iSup, Opens.coe_top, Opens.coe_mk] using hVcover)
   · rintro ⟨ι, U, hUcover, hUcat⟩
     apply (CatenaryTopologicalSpace.isCatenary_iff_hasOpenCoveringByCatenarySpaces S).mpr
-    refine ⟨ι, fun i => (U i : Set S), fun i => (U i).2, ?_, hUcat⟩
+    refine ⟨ι, fun i => (U i : Set S), fun i => (U i).is_open', ?_, hUcat⟩
     simpa only [Opens.coe_iSup, Opens.coe_top] using
       congrArg (fun W : S.Opens => (W : Set S)) hUcover
 
@@ -165,7 +165,7 @@ private theorem openCover_iff_allAffineCatenary (S : Scheme.{u}) :
   · rintro ⟨ι, U, hcov, hcat⟩ V
     exact (isCatenarySpace_affineOpen_iff_ring S V).mp
       (CatenaryTopologicalSpace.isCatenary_of_isOpen
-        ((isCatenarySpace_iff_openCover S).mpr ⟨ι, U, hcov, hcat⟩) (V : Set S) V.1.2)
+        ((isCatenarySpace_iff_openCover S).mpr ⟨ι, U, hcov, hcat⟩) (V : Set S) V.val.is_open')
   · exact fun h => ⟨S.affineOpens, fun V => (V : S.Opens), iSup_affineOpens_eq_top S,
       fun V => (isCatenarySpace_affineOpen_iff_ring S V).mpr (h V)⟩
 
@@ -294,12 +294,12 @@ private theorem isCatenarySpace_of_stalk_isCatenary {X : Scheme.{u}}
     IrreducibleClosedsCodim.IsCatenarySpace X := by
   refine ((isCatenarySpace_tfae X).out 1 3).mpr fun U =>
     ringIsCatenary_of_forall_primeLocalization fun p hp T _ _ _ => ?_
-  let xU : U.1 := U.2.isoSpec.inv ⟨p, hp⟩
-  let x : X := xU.1
-  let : Algebra Γ(X, U.1) (X.presheaf.stalk x) :=
-    TopCat.Presheaf.algebra_section_stalk X.presheaf ⟨x, xU.2⟩
+  let xU : U.val := U.property.isoSpec.inv ⟨p, hp⟩
+  let x : X := xU.val
+  let : Algebra Γ(X, U.val) (X.presheaf.stalk x) :=
+    TopCat.Presheaf.algebra_section_stalk X.presheaf ⟨x, xU.property⟩
   have : IsLocalization.AtPrime (X.presheaf.stalk x) p :=
-    U.2.isLocalization_stalk' ⟨p, hp⟩ xU.2
+    U.property.isLocalization_stalk' ⟨p, hp⟩ xU.property
   exact Ring.IsCatenary.of_surjective
     (IsLocalization.algEquiv p.primeCompl T (X.presheaf.stalk x)).symm.surjective (h x)
 

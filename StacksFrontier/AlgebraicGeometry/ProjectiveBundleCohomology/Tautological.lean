@@ -145,7 +145,7 @@ public theorem epi_tautologicalMap : Epi (tautologicalMap E hqc D) := by
   rw [← hcov] at hx'top
   obtain ⟨z, hz⟩ := Opens.mem_iSup.mp hx'top
   obtain ⟨b, hb⟩ :=
-    ((Stacks.SymGraded.schemeSheafGradedAlgebra E hqc).mem_grading_iff V z.1).mp z.2
+    ((Stacks.SymGraded.schemeSheafGradedAlgebra E hqc).mem_grading_iff V z.val).mp z.property
   refine AlgebraicGeometry.surjective_stalk_of_restrict _ x' _ ?_
   have hrange := @AlgebraicGeometry.mem_range_stalk_pushforward _ _
     (relativeProj (Stacks.SymGraded.schemeSheafGradedAlgebra E hqc)).toBase _ _ _
@@ -178,12 +178,12 @@ public theorem epi_tautologicalMap : Epi (tautologicalMap E hqc D) := by
       (degreeSection ((Stacks.SymGraded.schemeSheafGradedAlgebra E hqc).grading V) 1 z))
       (D.chartData.chartIso V hVa ((1 : ℕ) : ℤ)).inv_hom_id
     exact this
-  have hzx : z.1 ∉ x'.asHomogeneousIdeal := hz
+  have hzx : z.val ∉ x'.asHomogeneousIdeal := hz
   have hbij := ConcreteCategory.bijective_of_isIso
     ((SheafOfModules.stalkFunctor _ x').mapIso (D.chartData.chartIso V hVa ((1 : ℕ) : ℤ))).hom
   intro y
   obtain ⟨r, hr⟩ := exists_ringCat_smul_germ_degreeSection
-    ((Stacks.SymGraded.schemeSheafGradedAlgebra E hqc).grading V) z.2 hzx
+    ((Stacks.SymGraded.schemeSheafGradedAlgebra E hqc).grading V) z.property hzx
     (((SheafOfModules.stalkFunctor _ x').map (D.chartData.chartIso V hVa ((1 : ℕ) : ℤ)).hom).hom y)
   have hg := AlgebraicGeometry.stalk_map_germ (D.chartData.chartIso V hVa ((1 : ℕ) : ℤ)).hom x' ⊤
     trivial s'

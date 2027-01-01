@@ -59,7 +59,7 @@ theorem isJacobsonRing_propertyIsLocal :
     rw [PrimeSpectrum.isJacobsonRing_iff_jacobsonSpace]
     have hcover : IsOpenCover fun i ↦ PrimeSpectrum.basicOpen (f i) :=
       PrimeSpectrum.iSup_basicOpen_eq_top_iff.mpr hspan
-    refine (jacobsonSpace_iff_of_isOpenCover hcover).mpr fun i ↦ ?_
+    refine hcover.jacobsonSpace_iff.mpr fun i ↦ ?_
     have : IsJacobsonRing (Localization.Away (f i)) := hloc i
     have hemb : Topology.IsOpenEmbedding
         (PrimeSpectrum.comap (algebraMap R (Localization.Away (f i)))) :=
@@ -111,17 +111,17 @@ theorem jacobsonSpace_tfae (X : Scheme.{u}) :
     isLocally_iff_exists_affineOpenCover (fun (R : Type u) [CommRing R] => IsJacobsonRing R) X
   tfae_have 1 → 3 := by
     intro h U
-    exact U.2.jacobsonSpace_iff.mp (jacobsonSpace_toScheme_of_jacobsonSpace (U : X.Opens))
+    exact U.property.jacobsonSpace_iff.mp (jacobsonSpace_toScheme_of_jacobsonSpace (U : X.Opens))
   tfae_have 4 → 1 := by
     rintro ⟨I, U, hcover, hU⟩
-    exact (jacobsonSpace_iff_of_isOpenCover hcover).mpr fun i ↦ (U i).2.jacobsonSpace_iff.mpr (hU i)
+    exact hcover.jacobsonSpace_iff.mpr fun i ↦ (U i).property.jacobsonSpace_iff.mpr (hU i)
   tfae_have 1 → 5 := by
     intro h
     exact ⟨PUnit, fun _ ↦ ⊤, by simp [IsOpenCover],
       fun _ ↦ jacobsonSpace_toScheme_of_jacobsonSpace _⟩
   tfae_have 5 → 1 := by
     rintro ⟨I, U, hcover, hU⟩
-    exact (jacobsonSpace_iff_of_isOpenCover hcover).mpr hU
+    exact hcover.jacobsonSpace_iff.mpr hU
   tfae_finish
 
 /-- Every open subscheme of a Jacobson scheme is Jacobson. -/

@@ -101,6 +101,11 @@ factorization of Remark 21.14.4 (Stacks 08J6).
 * [Stacks Project, Tag 08J6](https://stacks.math.columbia.edu/tag/08J6)
 -/
 
+/- The coefficients of this file sit at `max (u + 1) v`, above the universes of the sites, where
+Mathlib's plus construction does not reach: sheafification there is
+`Stacks.SheafOfModules.coefficientSheafification`, installed as a local instance. -/
+attribute [local instance high] Stacks.SheafOfModules.coefficientSheafification
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
@@ -127,7 +132,7 @@ abbrev zariskiGlobalSections :
     Sheaf (S.zariskiTopology.over X) AddCommGrpCat.{max (u + 1) v} ⥤
       AddCommGrpCat.{max (u + 1) v} :=
   (sheafSections (S.zariskiTopology.over X) AddCommGrpCat.{max (u + 1) v}).obj
-    (op ((S.opensToSlice X).1.obj ⊤))
+    (op ((S.opensToSlice X).val.obj ⊤))
 
 /-- Global sections on the localized quasi-compact site: sections over the same terminal object
 `opensToSlice ⊤` of the slice category, which the two topologies share. -/
@@ -135,7 +140,7 @@ abbrev qcGlobalSections :
     Sheaf (S.qcSite.grothendieckTopology.over X) AddCommGrpCat.{max (u + 1) v} ⥤
       AddCommGrpCat.{max (u + 1) v} :=
   (sheafSections (S.qcSite.grothendieckTopology.over X) AddCommGrpCat.{max (u + 1) v}).obj
-    (op ((S.opensToSlice X).1.obj ⊤))
+    (op ((S.opensToSlice X).val.obj ⊤))
 
 /-- Global sections on the space are additive. -/
 instance spaceGlobalSections_additive : (spaceGlobalSections.{u, w, v} S X).Additive := by

@@ -282,7 +282,7 @@ the lift forces the comorphism of `testPoint x` to kill `I`. So the germ at `x` 
 surjective. -/
 @[stacks 08L2 "a cartesian square is strict"]
 theorem isStrict_of_isPullback (hc : IsPullback D.i D.f D.f' D.t) : D.IsStrict := by
-  refine Stacks.SheafOfModules.EpiMono.epi_of_isLocallySurjective D.idealMap.1 ?_
+  refine Stacks.SheafOfModules.EpiMono.epi_of_isLocallySurjective D.idealMap.val ?_
   constructor
   intro U s x hx
   -- the test object at `x`, and the lift supplied by the cartesian square
@@ -314,10 +314,10 @@ theorem isStrict_of_isPullback (hc : IsPullback D.i D.f D.f' D.t) : D.IsStrict :
     change Mono ((SheafOfModules.evaluation (R := structureSheafRing D.X') (op W)).map D.idealιI)
     infer_instance
   apply hinj
-  have hspec : (D.idealMap.1 ≫ D.idealιI).val.app (op W) (D.pulledIdeal.val.map iV.op p) =
+  have hspec : (D.idealMap.val ≫ D.idealιI).val.app (op W) (D.pulledIdeal.val.map iV.op p) =
       D.ambientIdealMap.val.app (op W) (D.pulledIdeal.val.map iV.op p) :=
     ConcreteCategory.congr_hom (congrArg (fun k : D.pulledIdeal ⟶
-      SheafOfModules.unit (structureSheafRing D.X') => k.val.app (op W)) D.idealMap.2) _
+      SheafOfModules.unit (structureSheafRing D.X') => k.val.app (op W)) D.idealMap.property) _
   refine hspec.trans ?_
   rw [← D.ambientIdealMap_restrict iV p, hW]
   exact (ConcreteCategory.congr_hom (D.idealιI.val.naturality iU.op) s).symm

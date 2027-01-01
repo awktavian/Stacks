@@ -59,7 +59,7 @@ theorem coinvariantsKer_le_comap_coinvariantsMk_normal :
   rw [Stacks.Trace.coinvariantsKer, Submodule.span_le]
   rintro _ ⟨⟨h, m⟩, rfl⟩
   refine Submodule.subset_span ⟨(h, Stacks.Trace.coinvariantsMk (ρ.comp N.subtype) m), ?_⟩
-  show normalCoinvariantsRepresentation ρ N (ι h)
+  change normalCoinvariantsRepresentation ρ N (ι h)
       (Stacks.Trace.coinvariantsMk (ρ.comp N.subtype) m) -
         Stacks.Trace.coinvariantsMk (ρ.comp N.subtype) m =
     Stacks.Trace.coinvariantsMk (ρ.comp N.subtype) (ρ (ι h) m - m)
@@ -105,7 +105,7 @@ end Algebra
 
 section Reduction
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.1 ⟶ Spec (.of k))
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k))
   [IsCurve k f] [Smooth f] [GeometricallyConnected f] (kbar : Type u) [Field kbar]
   [Algebra k kbar] [IsAlgClosed kbar] [Algebra.IsAlgebraic k kbar]
   (Λ : Type) [Ring Λ] [Fintype Λ]
@@ -115,11 +115,11 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.1 �
 of `π₁(X, η̄)`; its sheaf is the largest quotient of `ℱ_ρ` that is constant on `X_k̄`. -/
 abbrev geometricNormalCoinvariants
     (ρ : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))) :
     letI := connectedSpace_of_isCurve B X f
-    FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
+    FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom)) :=
   letI := connectedSpace_of_isCurve B X f
@@ -131,7 +131,7 @@ abbrev geometricNormalCoinvariants
 /-- **The quotient `ρ ⟶ ρ_N`.** -/
 abbrev geometricNormalCoinvariantsQuotient
     (ρ : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))) :
     ρ ⟶ geometricNormalCoinvariants B X f kbar Λ y ρ :=
@@ -141,11 +141,11 @@ abbrev geometricNormalCoinvariantsQuotient
     (etaleFundamentalGroupMap (fieldBaseChangeObjProj B X f kbar
       (contains_fieldBaseChange_of_isCurve B X f kbar)).hom y).toMonoidHom.range ρ
 
-omit [Fintype Λ] in
+omit [Fintype Λ] [Smooth f] in
 /-- **`M_{π₁(X_k̄)} ⟶ (M_N)_{π₁(X_k̄)}` is bijective.** -/
 theorem bijective_geometricCoinvariantsMap_normalCoinvariantsQuotient
     (ρ : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))) :
     Function.Bijective (geometricCoinvariantsMap B X f kbar Λ y
@@ -164,7 +164,7 @@ include hn in
 /-- **`H²_c(X_k̄, ℱ_ρ) ⟶ H²_c(X_k̄, ℱ_{ρ_N})` is bijective.** -/
 theorem bijective_compactSupportNormalCoinvariantsQuotient
     (ρ : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))) :
     letI := connectedSpace_of_isCurve B X f
@@ -189,7 +189,7 @@ theorem bijective_compactSupportNormalCoinvariantsQuotient
 constant on `X_k̄`. -/
 def compactSupportNormalCoinvariantsEquiv
     (ρ : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))) :
     letI := connectedSpace_of_isCurve B X f
@@ -208,7 +208,7 @@ def compactSupportNormalCoinvariantsEquiv
 quotient `ℱ_ρ → ℱ_{ρ_N}`. -/
 theorem compactSupportNormalCoinvariantsEquiv_apply
     (ρ : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom)))
     (x : letI := connectedSpace_of_isCurve B X f
@@ -226,7 +226,7 @@ theorem compactSupportNormalCoinvariantsEquiv_apply
 /-- **The comparison `H²_c(X_k̄, ℱ_ρ) ≃ H²_c(X_k̄, ℱ_{ρ_N})` commutes with `Aut(k̄/k)`.** -/
 theorem compactSupportNormalCoinvariantsEquiv_galois (σ : kbar ≃ₐ[k] kbar)
     (ρ : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom)))
     (x : letI := connectedSpace_of_isCurve B X f

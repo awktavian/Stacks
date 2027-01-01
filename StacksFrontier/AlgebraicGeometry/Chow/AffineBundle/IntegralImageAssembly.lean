@@ -183,12 +183,12 @@ theorem rationallyEquivalent_finsum_integralComponentAt_base_of_quasiCompact
     (hab : ∀ j, RationallyEquivalent C
       ((integralComponentAt (f.base (σ j))).subschemeι ≫ sY) k (a j) (b j))
     {α β : CycleGroup C sY k}
-    (hα : ∀ y : Y, α.1 y = ∑ᶠ j : J, (properPushforward C
+    (hα : ∀ y : Y, α.val y = ∑ᶠ j : J, (properPushforward C
       ((integralComponentAt (f.base (σ j))).subschemeι ≫ sY) sY
-      (integralComponentAt (f.base (σ j))).subschemeι rfl k (a j)).1 y)
-    (hβ : ∀ y : Y, β.1 y = ∑ᶠ j : J, (properPushforward C
+      (integralComponentAt (f.base (σ j))).subschemeι rfl k (a j)).val y)
+    (hβ : ∀ y : Y, β.val y = ∑ᶠ j : J, (properPushforward C
       ((integralComponentAt (f.base (σ j))).subschemeι ≫ sY) sY
-      (integralComponentAt (f.base (σ j))).subschemeι rfl k (b j)).1 y) :
+      (integralComponentAt (f.base (σ j))).subschemeι rfl k (b j)).val y) :
     RationallyEquivalent C sY k α β :=
   rationallyEquivalent_finsum_of_closedSupports C sY k
     (fun j ↦ integralComponentAt (f.base (σ j)))
@@ -206,12 +206,12 @@ theorem rationallyEquivalent_finsum_integralComponentAt_base_of_isAffineSpaceBun
     (hab : ∀ j, RationallyEquivalent C
       ((integralComponentAt (f.base (σ j))).subschemeι ≫ sY) k (a j) (b j))
     {α β : CycleGroup C sY k}
-    (hα : ∀ y : Y, α.1 y = ∑ᶠ j : J, (properPushforward C
+    (hα : ∀ y : Y, α.val y = ∑ᶠ j : J, (properPushforward C
       ((integralComponentAt (f.base (σ j))).subschemeι ≫ sY) sY
-      (integralComponentAt (f.base (σ j))).subschemeι rfl k (a j)).1 y)
-    (hβ : ∀ y : Y, β.1 y = ∑ᶠ j : J, (properPushforward C
+      (integralComponentAt (f.base (σ j))).subschemeι rfl k (a j)).val y)
+    (hβ : ∀ y : Y, β.val y = ∑ᶠ j : J, (properPushforward C
       ((integralComponentAt (f.base (σ j))).subschemeι ≫ sY) sY
-      (integralComponentAt (f.base (σ j))).subschemeι rfl k (b j)).1 y) :
+      (integralComponentAt (f.base (σ j))).subschemeι rfl k (b j)).val y) :
     RationallyEquivalent C sY k α β :=
   let := quasiCompact_of_isAffineSpaceBundle f r hbundle
   rationallyEquivalent_finsum_integralComponentAt_base_of_quasiCompact C sY f k σ hσ a b hab hα hβ

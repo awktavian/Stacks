@@ -123,7 +123,7 @@ variable {R : Type w} [CommRing R] {A : DGCategory.{v, u} R} {B : DGCategory.{v'
 have the same homotopy class, after conjugating by the corresponding `eqToHom`s. -/
 private theorem mk_comp_eqToHom_eq {x y x' y' : B.K}
     (f : B.Cocycle (x : B.Obj) (y : B.Obj)) (g : B.Cocycle (x' : B.Obj) (y' : B.Obj))
-    (hx : x = x') (hy : y = y') (h : HEq f.1 g.1) :
+    (hx : x = x') (hy : y = y') (h : HEq f.val g.val) :
     (Quotient.mk (B.homotopySetoid (x : B.Obj) (y : B.Obj)) f : x ⟶ y) ≫ eqToHom hy =
       eqToHom hx ≫
         (Quotient.mk (B.homotopySetoid (x' : B.Obj) (y' : B.Obj)) g : x' ⟶ y') := by
@@ -137,7 +137,7 @@ private theorem mk_comp_eqToHom_eq {x y x' y' : B.K}
 homotopy class after correcting their targets by `eqToHom`s. -/
 private theorem mk_comp_eqToHom_eq₂ {x y₁ y₂ y₃ : B.K}
     (f : B.Cocycle (x : B.Obj) (y₁ : B.Obj)) (g : B.Cocycle (x : B.Obj) (y₂ : B.Obj))
-    (h₁ : y₁ = y₃) (h₂ : y₂ = y₃) (hy : y₁ = y₂) (h : HEq f.1 g.1) :
+    (h₁ : y₁ = y₃) (h₂ : y₂ = y₃) (hy : y₁ = y₂) (h : HEq f.val g.val) :
     (Quotient.mk (B.homotopySetoid (x : B.Obj) (y₁ : B.Obj)) f : x ⟶ y₁) ≫ eqToHom h₁ =
       (Quotient.mk (B.homotopySetoid (x : B.Obj) (y₂ : B.Obj)) g : x ⟶ y₂) ≫ eqToHom h₂ := by
   rw [← eqToHom_trans hy h₂, ← Category.assoc,
@@ -172,7 +172,7 @@ theorem ShiftAxiomB.onK_shiftFunctor_zero {A : DGCategory.{v, u} R} (S : ShiftAx
     (S.shiftFunctor 0).onK = 𝟭 A.K := by
   refine Functor.hext S.zero_obj (fun x y f => ?_)
   refine Quotient.inductionOn f (fun f => ?_)
-  exact homotopyClass_heq _ (S.zero_obj _) (S.zero_obj _) (S.zero_map f.1)
+  exact homotopyClass_heq _ (S.zero_obj _) (S.zero_obj _) (S.zero_map f.val)
 
 /-- **`(-)[a + b] = (-)[a] ⋙ (-)[b]` on `K(A)`.** As for
 `DGCategory.ShiftAxiomB.onK_shiftFunctor_zero`, from the fields `add_obj` and `add_map` of
@@ -188,10 +188,10 @@ theorem ShiftAxiomB.onK_shiftFunctor_add {A : DGCategory.{v, u} R} (S : ShiftAxi
   refine Functor.hext ho (fun x y f => ?_)
   refine Quotient.inductionOn f (fun f => ?_)
   refine homotopyClass_heq _ (ho _) (ho _) ?_
-  change HEq ((S.shiftFunctor (a + b)).map f.1)
-    ((S.shiftFunctor b).map ((S.shiftFunctor a).map f.1))
+  change HEq ((S.shiftFunctor (a + b)).map f.val)
+    ((S.shiftFunctor b).map ((S.shiftFunctor a).map f.val))
   rw [add_comm a b]
-  exact S.add_map b a f.1
+  exact S.add_map b a f.val
 
 /-- **The strict translation of `K(A)` attached to axiom (B).** The functors are the ones induced
 by the differential graded shifts, as `kShift_functor` demands of any translation axiom (B) may
@@ -274,7 +274,7 @@ def onKIso (hF : F.CommShiftB SA SB) (n : ℤ) :
     | _ f =>
       exact mk_comp_eqToHom_eq (F.mapCocycle ((SA.shiftFunctor n).mapCocycle f))
         ((SB.shiftFunctor n).mapCocycle (F.mapCocycle f))
-        (hF.objEqOnK n x) (hF.objEqOnK n y) (hF.map n f.1))
+        (hF.objEqOnK n x) (hF.objEqOnK n y) (hF.map n f.val))
 
 /-- The same commutation isomorphism, written for the translation functors of `K(A)` and
 `K(B)` supplied by axiom (B). -/
@@ -387,7 +387,7 @@ private theorem map_connecting_comp_kIso (hF : F.CommShiftB SA SB) :
       (p : u = (shiftFunctor A.K 1).obj x₀)
       (q : w = (shiftFunctor B.K 1).obj (F.onK.obj x₀))
       (_ : F.onK.obj u = w)
-      (_ : HEq (F.map δA.1) δB.1),
+      (_ : HEq (F.map δA.val) δB.val),
       F.onK.map
             ((Quotient.mk (A.homotopySetoid (zz : A.Obj) (u : A.Obj)) δA : zz ⟶ u) ≫ eqToHom p) ≫
           (hF.kIso 1).hom.app x₀ =
@@ -410,8 +410,8 @@ theorem mapTriangleK_obj_associatedKTriangle (hF : F.CommShiftB SA SB) {x y z : 
       associatedKTriangle SB (F.mapGradedSplitShortExact E) := by
   let : HasShift A.K ℤ := SA.kShift
   let : HasShift B.K ℤ := SB.kShift
-  have hδ : HEq (F.mapCocycle (connectingCocycle SA E)).1
-      (connectingCocycle SB (F.mapGradedSplitShortExact E)).1 := by
+  have hδ : HEq (F.mapCocycle (connectingCocycle SA E)).val
+      (connectingCocycle SB (F.mapGradedSplitShortExact E)).val := by
     have h := hF.toShift 1 z x 0 (connectingHom E)
     rw [← F.connectingHom_mapGradedSplitShortExact E] at h
     exact h

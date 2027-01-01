@@ -37,11 +37,12 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {X : AlgebraicSpaces B S hS} {Z : ℕ → AlgebraicSpaces B S hS} (ι : ∀ n, Z n ⟶ X)
   (t : ∀ n, Z n ⟶ Z (n + 1)) (hι : ∀ n, t n ≫ ι (n + 1) = ι n)
-  (hZ : ∀ n, HasEtaleLocalProperty B S hS (Z n).1 (fun V : Scheme.{u} => IsLocallyNoetherian V))
+  (hZ : ∀ n, HasEtaleLocalProperty B S hS (Z n).obj (fun V : Scheme.{u} => IsLocallyNoetherian V))
 
 /-- **A coherent module whose restrictions to the tower vanish is zero**, as soon as the
 restriction to the tower is injective on its endomorphisms. -/
-theorem isZero_of_injective_thickeningRestriction_map (C : CoherentModules.{u, u} B S hS X.1 X.2)
+theorem isZero_of_injective_thickeningRestriction_map (C : CoherentModules.{u, u} B S hS X.obj
+    X.property)
     (hinj : Function.Injective
       (fun a : C ⟶ C => (thickeningRestriction B S hS ι t hι hZ).map a))
     (hzero : ∀ n, IsZero ((modulePullback B S hS (ι n)).obj C.obj)) :
@@ -53,8 +54,8 @@ theorem isZero_of_injective_thickeningRestriction_map (C : CoherentModules.{u, u
 /-- **A map of coherent modules whose restrictions to the tower are surjective is surjective**,
 provided the restriction to the tower is injective on the endomorphisms of a coherent cokernel
 `C`: the inverse images preserve cokernels, so `C` restricts to zero on the tower. -/
-theorem epi_of_epi_modulePullback_map {M N C : CoherentModules.{u, u} B S hS X.1 X.2} (s : M ⟶ N)
-    (π : N.obj ⟶ C.obj) (hw : s.hom ≫ π = 0) (hπ : IsColimit (CokernelCofork.ofπ π hw))
+theorem epi_of_epi_modulePullback_map {M N C : CoherentModules.{u, u} B S hS X.obj X.property}
+    (s : M ⟶ N) (π : N.obj ⟶ C.obj) (hw : s.hom ≫ π = 0) (hπ : IsColimit (CokernelCofork.ofπ π hw))
     (hinj : Function.Injective
       (fun a : C ⟶ C => (thickeningRestriction B S hS ι t hι hZ).map a))
     (hepi : ∀ n, Epi ((modulePullback B S hS (ι n)).map s.hom)) :

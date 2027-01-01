@@ -35,6 +35,9 @@ maps `f⁻¹𝒥 ⟶ ℱ`, which the source leaves tacit: those are maps out of 
 * [Stacks Project, Tag 08UF](https://stacks.math.columbia.edu/tag/08UF)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Deformation.ToposThickening
@@ -43,8 +46,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.DerivedTensor.ResolutionByExtensionsByZero.instAbelian
 attribute [local instance] HasDerivedCategory.standard
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
@@ -65,7 +66,7 @@ closed immersion, the square-zero condition being part of the problem `P`. -/
 @[stacks 0D3Q]
 theorem isEquivalence_of_isKernelPushoutFunctor_of_isIso_coherator_map_of_qcqs
     (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hXc : IsQuasiCompactSpace B S hS X.1) (hXs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hXc : IsQuasiCompactSpace B S hS X.obj) (hXs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
     (f : X ⟶ D) (i : D ⟶ D') (hi : IsClosedImmersion B S hS i.hom)
     (P : RingedToposExtensionProblem (smallEtaleRingedTopos B S hS X)
       (smallEtaleRingedTopos B S hS D))
@@ -74,16 +75,17 @@ theorem isEquivalence_of_isKernelPushoutFunctor_of_isIso_coherator_map_of_qcqs
       (smallEtaleInverseImageRing B S hS i).obj (smallEtaleRingedTopos B S hS D').O)
     (heBase : eBase.hom ≫ (smallEtaleRingedToposHom B S hS i).fSharpInverseImage =
       P.baseReduction)
-    {N : SheafOfModules.{u} ((sheafCompose (SmallEtale.topology B S hS X.1)
-      (forget₂ CommRingCat.{u} RingCat.{u})).obj (structureSheaf B S hS X.1 X.2))}
+    {N : SheafOfModules.{u} ((sheafCompose (SmallEtale.topology B S hS X.obj)
+      (forget₂ CommRingCat.{u} RingCat.{u})).obj (structureSheaf B S hS X.obj X.property))}
     (φ : P.G ⟶ N)
     {FT : P.CompatibleFirstOrderThickening ⥤
       (RingedToposExtensionProblem.changeKernel P φ).CompatibleFirstOrderThickening}
     (hFT : RingedToposExtensionProblem.IsKernelPushoutFunctor.{u, u + 1, u, u, u + 1, u}
       (S := P) φ FT)
-    (hDQ : letI := quasicoherentDerivedInclusion_isLeftAdjoint_of_qcqs B S hS hZ X.1 X.2 hXc hXs
+    (hDQ : letI := quasicoherentDerivedInclusion_isLeftAdjoint_of_qcqs B S hS hZ X.obj
+             X.property hXc hXs
       IsIso ((qcohDerivedProp B S hS X).ι.rightAdjoint.map
-        ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.1 X.2) 0).map φ))) :
+        ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.obj X.property) 0).map φ))) :
     FT.IsEquivalence :=
   isEquivalence_of_isKernelPushoutFunctor_of_injective B S hS f i hZ hXc hXs P hPf eBase heBase φ
     hFT hDQ fun d₁ d₂ h =>

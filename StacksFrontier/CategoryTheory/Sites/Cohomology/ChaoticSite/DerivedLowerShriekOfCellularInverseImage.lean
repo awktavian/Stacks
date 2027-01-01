@@ -148,8 +148,7 @@ lemma isIso_app_of_cellular (X : HomotopyCategory A (.up ℤ)) (hX : cellular P 
     IsIso (α.app X) := by
   have := isLeftDerivabilityStructure_cellularLocalizerMorphism P
     (hasLeftResolutions_cellularLocalizerMorphism P hsum hP)
-  exact LeftDerivedByResolutions.isIso_app_of_derives (cellularLocalizerMorphism P) _
-    (derives_cellularLocalizerMorphism F P hsum hP hFP) DerivedCategory.Qh L α ⟨X, hX⟩
+  exact (derives_cellularLocalizerMorphism F P hsum hP hFP).isIso' α ⟨X, hX⟩
 
 omit [HasColimitsOfShape ℕ A] [HasColimitsOfShape ℕ B] [HasExactColimitsOfShape ℕ A]
   [HasExactColimitsOfShape ℕ B] [PreservesColimitsOfShape ℕ H] in

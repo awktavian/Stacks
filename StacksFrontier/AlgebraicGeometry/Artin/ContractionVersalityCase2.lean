@@ -63,10 +63,10 @@ theorem isClosedMap_pointsMap_of_universallyClosed {F G : (BigFppfOver B S hS)�
     constructor
     · rintro ⟨a, ha, rfl⟩
       refine ⟨pointsMap B S hS _ e.inv a, ?_, ?_⟩
-      · show pointsMap B S hS _ e.hom (pointsMap B S hS _ e.inv a) ∈ C
+      · change pointsMap B S hS _ e.hom (pointsMap B S hS _ e.inv a) ∈ C
         rwa [← pointsMap_comp_apply, e.inv_hom_id, pointsMap_id]
       · rw [hfst, ← pointsMap_comp_apply]
-        show pointsMap B S hS _ (e.inv ≫ e.hom ≫ f) a = _
+        change pointsMap B S hS _ (e.inv ≫ e.hom ≫ f) a = _
         rw [e.inv_hom_id_assoc]
     · rintro ⟨b, hb, rfl⟩
       refine ⟨pointsMap B S hS _ e.hom b, hb, ?_⟩
@@ -110,10 +110,10 @@ theorem CompatibilityWitness.lift_openPart_of_isSmoothAt {V : BigFppfOver B S hS
       (hφ' : φ' ∈ (Space.openSubspaceOfPoints B S hS (yoneda.obj V) t.Zᶜ).obj (op T₁)),
       i ≫ φ' = φ ∧ t.u.app (op T₁) ⟨φ', hφ'⟩ = s := by
   let α₀ := w.j.app (op T₀) ⟨φ, hφ⟩
-  have hjp : ∀ (T : BigFppfOver B S hS) (e), w.p.app (op T) (w.j.app (op T) e) = e.1 :=
+  have hjp : ∀ (T : BigFppfOver B S hS) (e), w.p.app (op T) (w.j.app (op T) e) = e.val :=
     fun T e => (congrArg (fun m => m.app (op T) e) w.isPullback_j.w).symm
   have hux : ∀ (T : BigFppfOver B S hS) (e), w.x'.app (op T) (w.j.app (op T) e) =
-      (t.u.app (op T) e).1 :=
+      (t.u.app (op T) e).val :=
     fun T e => congrArg (fun m => m.app (op T) e) w.restrict_x'
   have hpα : w.p.app (op T₀) α₀ = φ := hjp T₀ _
   let pt₀ := (Space.pointsEquivScheme B S hS T₀).symm t₀
@@ -122,7 +122,7 @@ theorem CompatibilityWitness.lift_openPart_of_isSmoothAt {V : BigFppfOver B S hS
     have h1 : yonedaEquiv.symm α₀ ≫ w.p = yoneda.map φ := by
       rw [yonedaEquiv_symm_naturality_right, hpα]
       ext; rfl
-    show Space.pointsToScheme B S hS V (Space.pointsMap B S hS w.V' w.p
+    change Space.pointsToScheme B S hS V (Space.pointsMap B S hS w.V' w.p
       (Space.pointsMap B S hS _ (yonedaEquiv.symm α₀) pt₀)) = v
     rw [← Space.pointsMap_comp_apply, h1, Space.pointsToScheme_pointsMap_yoneda]
     rw [show Space.pointsToScheme B S hS T₀ pt₀ = t₀ from
@@ -140,16 +140,16 @@ theorem CompatibilityWitness.lift_openPart_of_isSmoothAt {V : BigFppfOver B S hS
     rintro _ ⟨q, rfl⟩
     obtain rfl : q = pt₀ := (Space.pointsEquivScheme B S hS T₀).injective (Subsingleton.elim _ _)
     exact hyU
-  have hxy : (U.ι ≫ w.x').app (op T₀) ⟨α₀, hmem⟩ = c.X'.map i.op s.1 := by
-    show w.x'.app (op T₀) α₀ = (c.U'.toFunctor.map i.op s).1
+  have hxy : (U.ι ≫ w.x').app (op T₀) ⟨α₀, hmem⟩ = c.X'.map i.op s.val := by
+    change w.x'.app (op T₀) α₀ = (c.U'.toFunctor.map i.op s).val
     rw [hs]
     exact hux T₀ _
   obtain ⟨z, hz₁, hz₂⟩ := Space.FormallySmooth.exists_isLift_of_isNilpotent hFS i hci hnil
-    ⟨α₀, hmem⟩ s.1 hxy
-  have hz₁' : w.V'.map i.op z.1 = α₀ := congrArg Subtype.val hz₁
-  let φ' := w.p.app (op T₁) z.1
+    ⟨α₀, hmem⟩ s.val hxy
+  have hz₁' : w.V'.map i.op z.val = α₀ := congrArg Subtype.val hz₁
+  let φ' := w.p.app (op T₁) z.val
   have hcomp : i ≫ φ' = φ := by
-    have := NatTrans.naturality_apply w.p i.op z.1
+    have := NatTrans.naturality_apply w.p i.op z.val
     rw [hz₁', hpα] at this
     exact this.symm
   have hφ' : φ' ∈ (Space.openSubspaceOfPoints B S hS (yoneda.obj V) t.Zᶜ).obj (op T₁) := by
@@ -163,7 +163,7 @@ theorem CompatibilityWitness.lift_openPart_of_isSmoothAt {V : BigFppfOver B S hS
   obtain ⟨a, ha₁, ha₂⟩ := Types.exists_of_isPullback
     (w.isPullback_j.map ((evaluation _ (Type u)).obj (op T₁)))
     (⟨φ', hφ'⟩ : (Space.openSubspaceOfPoints B S hS (yoneda.obj V) t.Zᶜ).toFunctor.obj (op T₁))
-    z.1 rfl
+    z.val rfl
   obtain rfl : a = ⟨φ', hφ'⟩ := ha₁
   exact ⟨φ', hφ', hcomp,
     Subtype.ext ((hux T₁ _).symm.trans ((congrArg (w.x'.app (op T₁)) ha₂).trans hz₂))⟩
@@ -183,21 +183,21 @@ theorem exists_isVersalAt_of_mem_of_formallySmooth (x : (contractionFunctor c).E
     (hU : LocallyOfFiniteType
       ((LocallyNoetherianOver.elementsToOver B S hS (contractionFunctor c)).obj x).hom)
     (v₀ : ((LocallyNoetherianOver.elementsToOver B S hS (contractionFunctor c)).obj x).left)
-    (hZ : (Space.pointsEquivScheme B S hS x.unop.1.unop.obj).symm v₀ ∈
-      (x.unop.2 : Triple c x.unop.1.unop.obj).Z)
-    (V₀ : BigFppfOver B S hS) (ι₀ : V₀ ⟶ x.unop.1.unop.obj)
+    (hZ : (Space.pointsEquivScheme B S hS x.unop.obj.unop.obj).symm v₀ ∈
+      (x.unop.val : Triple c x.unop.obj.unop.obj).Z)
+    (V₀ : BigFppfOver B S hS) (ι₀ : V₀ ⟶ x.unop.obj.unop.obj)
     (hι₀ : _root_.AlgebraicGeometry.IsOpenImmersion ((BigFppfOver.toScheme B S hS).map ι₀))
     (hv₀O : v₀ ∈ Set.range ((BigFppfOver.toScheme B S hS).map ι₀))
     (hFS : Space.FormallySmooth (Space.completionSheafMap B S hS (yoneda.map ι₀)
-        (x.unop.2 : Triple c x.unop.1.unop.obj).Z ≫
-      (x.unop.2 : Triple c x.unop.1.unop.obj).xhat).hom) :
+        (x.unop.val : Triple c x.unop.obj.unop.obj).Z ≫
+      (x.unop.val : Triple c x.unop.obj.unop.obj).xhat).hom) :
     ∃ W : ((LocallyNoetherianOver.elementsToOver B S hS (contractionFunctor c)).obj x).left.Opens,
       v₀ ∈ W ∧ ∀ v ∈ W, IsFiniteTypePoint v →
         Deformation.Artin.IsVersalAt
           ((LocallyNoetherianOver.elementsToOver B S hS (contractionFunctor c)).obj x)
           (LocallyNoetherianOver.elementsToOver B S hS (contractionFunctor c)) v x rfl := by
-  let V := x.unop.1.unop.obj
-  let ξ : Triple c V := x.unop.2
+  let V := x.unop.obj.unop.obj
+  let ξ : Triple c V := x.unop.val
   let O : Set V.left.obj := Set.range ((BigFppfOver.toScheme B S hS).map ι₀)
   have hO : IsOpen O := hι₀.base_open.isOpen_range
   have hliftZ := FormalSpace.lift_of_formallySmooth_of_isOpenImmersion ξ.Z ξ.xhat ι₀ hι₀ hFS

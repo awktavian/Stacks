@@ -60,7 +60,7 @@ the sections of `I` with support in `|Z|` form an injective abelian sheaf on the
 site of `Z`. -/
 @[stacks 0A4M]
 theorem injective_sectionsWithSupportInClosedSubspace_of_isClosedImmersion
-    (I : Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u + 1}) [Injective I] :
+    (I : Sheaf (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u + 1}) [Injective I] :
     Injective ((sectionsWithSupportInClosedSubspace B S hS i hi).obj I) :=
   injective_sectionsWithSupportInClosedSubspace B S hS i hi
     (pushforwardSectionsWithSupportAdjunctionOfIsClosedImmersion B S hS i hi) I

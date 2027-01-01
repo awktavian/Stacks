@@ -93,8 +93,8 @@ theorem mem_nonvanishingOpen_of_notMem_support_zeroScheme {X : Scheme.{u}} (L : 
   obtain ⟨g, hxg, -, ⟨e⟩⟩ := exists_basicOpen_linearEquiv L U x hxU
   have hx' : x ∉ (zeroScheme X L s).supportSet := fun h => hx h
   rw [Scheme.IdealSheafData.mem_supportSet_iff_of_mem
-      (U := ⟨X.basicOpen g, U.2.basicOpen g⟩) hxg,
-    zeroScheme_ideal_of_trivialization X L s ⟨X.basicOpen g, U.2.basicOpen g⟩ e _ rfl,
+      (U := ⟨X.basicOpen g, U.property.basicOpen g⟩) hxg,
+    zeroScheme_ideal_of_trivialization X L s ⟨X.basicOpen g, U.property.basicOpen g⟩ e _ rfl,
     Scheme.zeroLocus_span, Scheme.zeroLocus_singleton, Set.mem_compl_iff, not_not] at hx'
   set a : Γ(X, X.basicOpen g) := e (L.presheaf.map (homOfLE le_top).op s)
   have hunit := (X.mem_basicOpen a x hxg).mp hx'
@@ -114,7 +114,7 @@ theorem mem_nonvanishingOpen_of_notMem_support_zeroScheme {X : Scheme.{u}} (L : 
   rintro (h | h)
   · exact h hunit
   · exact Stacks.ProjectiveBundleConormal.notMem_maximalSmul_germ_of_span_eq_top L
-      (U.2.basicOpen g) (e.symm 1) hspan hxg h
+      (U.property.basicOpen g) (e.symm 1) hspan hxg h
 
 /-! ### Closed subsets of an affine open of a proper scheme over a field -/
 

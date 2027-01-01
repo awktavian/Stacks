@@ -24,16 +24,21 @@ quotient functor `𝒜 ⥤ 𝒜/𝒞` by a Serre subcategory `𝒞`.
 * The generators are the objects themselves, as in Stacks, not isomorphism classes, so no
   smallness assumption is needed and `GrothendieckGroup C` lives in the universe of the objects.
   Isomorphic objects have equal classes once `C` has a zero object.
-* `GrothendieckGroup C` is a `def` for the quotient of `FreeAbelianGroup C` by the closure of
+* `GrothendieckGroup C` is a `def` for the quotient of `FreeAddCommGroup C` by the closure of
   `GrothendieckGroup.relations C`, with a derived `AddCommGroup` instance, like Mathlib's
   `PresentedGroup`. Apart from that instance, the section `Quotient` below is the only place that
   uses the fact that it is a quotient. It gives `GrothendieckGroup C` an interface in the style of
-  `QuotientAddGroup`: the projection `mk : FreeAbelianGroup C →+ GrothendieckGroup C`, bundled
+  `QuotientAddGroup`: the projection `mk : FreeAddCommGroup C →+ GrothendieckGroup C`, bundled
   like `QuotientAddGroup.mk'` and `PresentedGroup.mk`, with `mk_surjective` and `mk_eq_zero_iff`
   (the kernel of `mk` is the closure of the relations), and the universal property `lift` with
   `lift_mk`. Everything after the section, starting with `induction_on`, uses this interface
   alone: it still compiles with `attribute [local irreducible] GrothendieckGroup mk lift`
   inserted right after the section.
+* Mathlib's `Set` is a structure, so the relations cannot be an inductive `Set`: they are the
+  inductive predicate `GrothendieckGroup.IsRelation C`, with one constructor `ofShortExact` per
+  short exact sequence, and `GrothendieckGroup.relations C` is the set `{x | IsRelation C x}` of
+  its elements. Membership in `relations C` unfolds to `IsRelation C`, so `cases`, `rcases` and
+  `rintro` patterns destructure it directly.
 * `mk_eq_zero_iff` is not `@[simp]` (unlike `QuotientAddGroup.eq_zero_iff`, like
   `PresentedGroup.mk_eq_one_iff`), so that `simp` never turns `of X = 0` into a statement about
   the closure of the relations.
@@ -43,7 +48,7 @@ quotient functor `𝒜 ⥤ 𝒜/𝒞` by a Serre subcategory `𝒞`.
   force in later files, where code that crosses to the quotient (for example with
   `QuotientAddGroup.induction_on`) typechecks with no error and no linter warning, so keeping to
   the interface there is a convention that Lean does not check.
-* `of X` is an `abbrev` for `mk (FreeAbelianGroup.of X)`, so the lemmas about `mk` apply to the
+* `of X` is an `abbrev` for `mk (FreeAddCommGroup.of X)`, so the lemmas about `mk` apply to the
   classes of objects with no unfolding lemma.
 * `GrothendieckGroup.map` (02MV) is stated for any functor preserving zero morphisms and sending
   short exact sequences to short exact sequences; an exact functor between abelian categories
@@ -51,8 +56,8 @@ quotient functor `𝒜 ⥤ 𝒜/𝒞` by a Serre subcategory `𝒞`.
 * The names `relations`, `of`, `additivity`, `of_biprod`, `of_eq_zero_of_isZero`, `of_zero` and
   `of_eq_of_iso` follow Joël Riou's `CategoryTheory.ExactCategory.GrothendieckGroup` (draft
   Mathlib PR #25848). There the relation is `[S.X₁] + [S.X₃] - [S.X₂]`, which generates the same
-  subgroup, and `S` in `relations.ofShortExact` and `additivity`, `X` in `of_eq_zero_of_isZero`
-  and `C` in `of_zero` are explicit.
+  subgroup, and `S` in `relations.ofShortExact` (our `IsRelation.ofShortExact`) and
+  `additivity`, `X` in `of_eq_zero_of_isZero` and `C` in `of_zero` are explicit.
 * Mathlib's unrelated `Algebra.GrothendieckGroup`, the group completion of a commutative monoid,
   shares the last component of the name and of `of` and `lift`: in a file that opens both
   `Algebra` and `CategoryTheory`, write `CategoryTheory.GrothendieckGroup` where a use is
@@ -69,18 +74,30 @@ open Limits ZeroObject
 
 variable (C : Type u) [Category.{v} C] [HasZeroMorphisms C]
 
-/-- The relations `[S.X₂] - [S.X₁] - [S.X₃]` in the free abelian group on the objects of `C`,
-one for each short exact sequence `S`. -/
-inductive GrothendieckGroup.relations : Set (FreeAbelianGroup C)
+/-- `IsRelation C x` says that `x` is one of the relations `[S.X₂] - [S.X₁] - [S.X₃]` in the free
+abelian group on the objects of `C`, one for each short exact sequence `S`. -/
+inductive GrothendieckGroup.IsRelation : FreeAddCommGroup C → Prop
   /-- The relation `[S.X₂] - [S.X₁] - [S.X₃]` of a short exact sequence `S`. -/
   | ofShortExact {S : ShortComplex C} (hS : S.ShortExact) :
-      relations (.of S.X₂ - .of S.X₁ - .of S.X₃)
+      IsRelation (.of S.X₂ - .of S.X₁ - .of S.X₃)
+
+/-- The relations `[S.X₂] - [S.X₁] - [S.X₃]` in the free abelian group on the objects of `C`,
+one for each short exact sequence `S`. -/
+def GrothendieckGroup.relations : Set (FreeAddCommGroup C) :=
+  {x | GrothendieckGroup.IsRelation C x}
+
+variable {C} in
+/-- Membership in `relations C` is the predicate `IsRelation C`. -/
+@[simp]
+lemma GrothendieckGroup.mem_relations {x : FreeAddCommGroup C} :
+    x ∈ GrothendieckGroup.relations C ↔ GrothendieckGroup.IsRelation C x :=
+  Iff.rfl
 
 /-- The Grothendieck group `K₀(C)`: the free abelian group on the objects of `C` modulo
 `[S.X₂] = [S.X₁] + [S.X₃]` for every short exact sequence `S`. -/
 @[implicit_reducible, stacks 02MU "free on the objects; for any category with zero morphisms"]
 def GrothendieckGroup : Type u :=
-  FreeAbelianGroup C ⧸ AddSubgroup.closure (GrothendieckGroup.relations C)
+  FreeAddCommGroup C ⧸ AddSubgroup.closure (GrothendieckGroup.relations C)
 deriving AddCommGroup
 
 namespace GrothendieckGroup
@@ -90,14 +107,14 @@ variable {C} {G : Type w} [AddCommGroup G]
 /-! ### The quotient interface
 
 Together with the derived `AddCommGroup` instance, the declarations of this section are the only
-ones that use the fact that `GrothendieckGroup C` is the quotient of `FreeAbelianGroup C` by the
+ones that use the fact that `GrothendieckGroup C` is the quotient of `FreeAddCommGroup C` by the
 subgroup generated by the relations. Everything after the section goes through them. -/
 
 section Quotient
 
 /-- The projection from the free abelian group on the objects of `C` onto `K₀(C)`, sending a
 formal sum of objects to its class. -/
-def mk : FreeAbelianGroup C →+ GrothendieckGroup C :=
+def mk : FreeAddCommGroup C →+ GrothendieckGroup C :=
   QuotientAddGroup.mk' _
 
 /-- Every element of `K₀(C)` is the class of a formal sum of objects. -/
@@ -106,7 +123,7 @@ lemma mk_surjective : Function.Surjective (mk (C := C)) :=
 
 /-- The kernel of `mk` is the subgroup generated by the relations: `mk x = 0` if and only if `x`
 lies in it. -/
-lemma mk_eq_zero_iff {x : FreeAbelianGroup C} :
+lemma mk_eq_zero_iff {x : FreeAddCommGroup C} :
     mk x = 0 ↔ x ∈ AddSubgroup.closure (relations C) :=
   QuotientAddGroup.eq_zero_iff x
 
@@ -114,20 +131,20 @@ lemma mk_eq_zero_iff {x : FreeAbelianGroup C} :
 induces a homomorphism out of `K₀(C)`. -/
 def lift (f : C → G) (hf : ∀ ⦃S : ShortComplex C⦄, S.ShortExact → f S.X₂ = f S.X₁ + f S.X₃) :
     GrothendieckGroup C →+ G :=
-  QuotientAddGroup.lift _ (FreeAbelianGroup.lift f) <| (AddSubgroup.closure_le _).2 <| by
-    rw [Set.subset_def]
-    intro x hx
-    cases hx with | ofShortExact hS => simp [hf hS]
+  QuotientAddGroup.lift _ (FreeAddCommGroup.lift f) <| (AddSubgroup.closure_le _).2 <| by
+    rintro _ ⟨hS⟩
+    simp [hf hS]
 
-/-- `lift f hf` sends the class of a formal sum of objects `x` to `FreeAbelianGroup.lift f x`. -/
+/-- `lift f hf` sends the class of a formal sum of objects `x` to `FreeAddCommGroup.lift f x`. -/
 @[simp]
 lemma lift_mk {f : C → G}
     (hf : ∀ ⦃S : ShortComplex C⦄, S.ShortExact → f S.X₂ = f S.X₁ + f S.X₃)
-    (x : FreeAbelianGroup C) : lift f hf (mk x) = FreeAbelianGroup.lift f x :=
+    (x : FreeAddCommGroup C) : lift f hf (mk x) = FreeAddCommGroup.lift f x :=
   rfl
 
 end Quotient
 
+/-- `K₀(C)` is inhabited by `0`. -/
 instance : Inhabited (GrothendieckGroup C) := ⟨0⟩
 
 /-- Induction on `mk`: a statement holds for every element of `K₀(C)` once it holds for the
@@ -139,12 +156,12 @@ lemma induction_on {motive : GrothendieckGroup C → Prop} (x : GrothendieckGrou
   exact H z
 
 /-- The class `[X]` of an object `X` in `K₀(C)`. -/
-abbrev of (X : C) : GrothendieckGroup C := mk (FreeAbelianGroup.of X)
+abbrev of (X : C) : GrothendieckGroup C := mk (FreeAddCommGroup.of X)
 
 /-- The class of the middle term of a short exact sequence is the sum of the other two. -/
 @[stacks 02MU "the relation `[B] = [A] + [C]` of a short exact sequence"]
 lemma additivity {S : ShortComplex C} (hS : S.ShortExact) : of S.X₂ = of S.X₁ + of S.X₃ := by
-  have h := mk_eq_zero_iff.2 (AddSubgroup.mem_closure_of_mem (relations.ofShortExact hS))
+  have h := mk_eq_zero_iff.2 (AddSubgroup.mem_closure_of_mem (IsRelation.ofShortExact hS))
   rwa [map_sub, map_sub, sub_sub, sub_eq_zero] at h
 
 variable {D : Type u'} [Category.{v'} D] [HasZeroMorphisms D]
@@ -159,26 +176,26 @@ def map (F : C ⥤ D) [F.PreservesZeroMorphisms]
 
 /-- Two formal sums of objects have the same class if and only if their difference lies in the
 subgroup generated by the relations. -/
-lemma mk_eq_mk_iff {x y : FreeAbelianGroup C} :
+lemma mk_eq_mk_iff {x y : FreeAddCommGroup C} :
     mk x = mk y ↔ x - y ∈ AddSubgroup.closure (relations C) := by
   rw [← sub_eq_zero, ← map_sub, mk_eq_zero_iff]
 
 /-- Two objects have the same class if and only if the difference of the corresponding
 generators lies in the subgroup generated by the relations. -/
 lemma of_eq_of_iff {X Y : C} :
-    of X = of Y ↔ FreeAbelianGroup.of X - FreeAbelianGroup.of Y ∈
+    of X = of Y ↔ FreeAddCommGroup.of X - FreeAddCommGroup.of Y ∈
       AddSubgroup.closure (relations C) :=
   mk_eq_mk_iff
 
 /-- `lift f hf` sends the class of an object `X` to `f X`. This is not a `simp` lemma: `simp`
-proves it from `lift_mk` and `FreeAbelianGroup.lift_apply_of`, since `of X` is
-`mk (FreeAbelianGroup.of X)`. -/
+proves it from `lift_mk` and `FreeAddCommGroup.lift_apply_of`, since `of X` is
+`mk (FreeAddCommGroup.of X)`. -/
 lemma lift_of {f : C → G}
     (hf : ∀ ⦃S : ShortComplex C⦄, S.ShortExact → f S.X₂ = f S.X₁ + f S.X₃) (X : C) :
     lift f hf (of X) = f X := by
-  rw [lift_mk, FreeAbelianGroup.lift_apply_of]
+  rw [lift_mk, FreeAddCommGroup.lift_apply_of]
 
-/-- Induction on the classes of objects, in the shape of `FreeAbelianGroup.induction_on`: a
+/-- Induction on the classes of objects, in the shape of `FreeAddCommGroup.induction_on`: a
 property holds for every element of `K₀(C)` once it holds for `0` and for the class of every
 object, for `-[X]` whenever it holds for `[X]`, and for `x + y` whenever it holds for `x` and
 `y`. It is the default eliminator of the `induction` tactic on `K₀(C)`: `induction x with` has
@@ -188,7 +205,7 @@ protected lemma induction {motive : GrothendieckGroup C → Prop} (x : Grothendi
     (zero : motive 0) (of : ∀ X, motive (of X)) (neg : ∀ X, motive (.of X) → motive (-.of X))
     (add : ∀ x y, motive x → motive y → motive (x + y)) : motive x := by
   induction x using induction_on with | H z => ?_
-  induction z using FreeAbelianGroup.induction_on with
+  induction z using FreeAddCommGroup.induction_on with
   | zero => rw [map_zero]; exact zero
   | of X => exact of X
   | neg X h => rw [map_neg]; exact neg X h

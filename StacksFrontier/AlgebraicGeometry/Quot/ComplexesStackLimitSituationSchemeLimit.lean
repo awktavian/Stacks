@@ -76,9 +76,9 @@ theorem isSchemeLimit_relativeDescentSituation
           (P := @_root_.AlgebraicGeometry.IsAffineHom.{u}) inferInstance _).mpr
         (_root_.AlgebraicGeometry.isAffineHom_of_isAffine _))
   · -- the maps of the representation, as morphisms of the site
-    let P : ∀ k : D'.LaterIndex, R.W.obj (op k) ⟶ proj.obj (T.obj (op k.1)) := fun k =>
+    let P : ∀ k : D'.LaterIndex, R.W.obj (op k) ⟶ proj.obj (T.obj (op k.val)) := fun k =>
       Yoneda.fullyFaithful.preimage
-        (R.p k : yoneda.obj _ ⟶ yoneda.obj (proj.obj (T.obj (op k.1))))
+        (R.p k : yoneda.obj _ ⟶ yoneda.obj (proj.obj (T.obj (op k.val))))
     have hP : ∀ k, yoneda.map (P k) = R.p k := fun k => Yoneda.fullyFaithful.map_preimage _
     let Pc : R.c.pt ⟶ proj.obj c.pt :=
       Yoneda.fullyFaithful.preimage (R.pc : yoneda.obj _ ⟶ yoneda.obj (proj.obj c.pt))
@@ -88,7 +88,7 @@ theorem isSchemeLimit_relativeDescentSituation
     have hz₀ : yoneda.map z₀ = z := Yoneda.fullyFaithful.map_preimage _
     -- the equations of the representation, in the site
     have hsq : ∀ k : D'.LaterIndex, IsPullback (P k) (R.q k)
-        (proj.map (T.map (homOfLE k.2).op)) z₀ := fun k => by
+        (proj.map (T.map (homOfLE k.property).op)) z₀ := fun k => by
       exact isPullback_of_isPullback_map_yoneda (R.isPullback k) (hP k) hz₀
     have hsqc : IsPullback Pc R.qc (proj.map (c.π.app (op i₀))) z₀ := by
       exact isPullback_of_isPullback_map_yoneda R.isPullback_pt hPc hz₀
@@ -98,7 +98,7 @@ theorem isSchemeLimit_relativeDescentSituation
         rw [Functor.map_comp, Functor.map_comp, hP, hP]
         exact R.map_p i j h)
     have hπp : ∀ k : D'.LaterIndex,
-        R.c.π.app (op k) ≫ P k = Pc ≫ proj.map (c.π.app (op k.1)) := fun k =>
+        R.c.π.app (op k) ≫ P k = Pc ≫ proj.map (c.π.app (op k.val)) := fun k =>
       yoneda.map_injective (by
         rw [Functor.map_comp, Functor.map_comp, hP, hPc]
         exact R.π_p k)
@@ -106,7 +106,7 @@ theorem isSchemeLimit_relativeDescentSituation
     have hL : IsLimit ((F.mapCone c).whisker D'.laterIndexInclusion.op) :=
       (Functor.Initial.isLimitWhiskerEquiv D'.laterIndexInclusion.op (F.mapCone c)).symm hc
     exact isLimitOfIsPullbackOfIsLimit (Y' := D'.laterIndexInclusion.op ⋙ T ⋙ F)
-      D'.initialLaterIndex (fun k => k.2) hL ((BigFppfOver.toScheme B S hS).map z₀)
+      D'.initialLaterIndex (fun k => k.property) hL ((BigFppfOver.toScheme B S hS).map z₀)
       ((BigFppfOver.toScheme B S hS).mapCone R.c)
       (fun k => (BigFppfOver.toScheme B S hS).map (P k))
       (fun k => (BigFppfOver.toScheme B S hS).map (R.q k))

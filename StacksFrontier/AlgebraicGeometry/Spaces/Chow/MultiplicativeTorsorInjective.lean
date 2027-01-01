@@ -122,7 +122,7 @@ theorem flatPullbackMult_torsorOfInvertiblePreimage
         (torsorOfInvertiblePreimage D p hp L hL W') := rfl
   have e2 : (closedSubspaceCycle D _ hT Z.subspace Z.isClosedSubspace (deltaDimension D
     ((torsorOfInvertibleProjection D p hp L hL).hom ≫ p) Z)
-      hdimZ).1 (torsorOfInvertiblePreimage D p hp L hL W') =
+      hdimZ).val (torsorOfInvertiblePreimage D p hp L hL W') =
       cycleCoeffOfClosedSubspace D _ hT Z.subspace Z.isClosedSubspace (deltaDimension D
         ((torsorOfInvertibleProjection D p hp L hL).hom ≫ p) Z)
         (canonicalGeometricPoint D.site D.base D.base_mem Z.subspace.toFunctor)
@@ -137,14 +137,15 @@ theorem flatPullbackMult_torsorOfInvertiblePreimage
 /-- **The coefficient of `q^*α` at `q^{-1}(W)` is the coefficient of `α` at `W`.** -/
 theorem torsorOfInvertibleFlatPullback_apply_preimage (k : ℤ) (α : CycleGroup D p k)
     (W : IntegralClosedSubspace D.site D.base D.base_mem X) :
-    (torsorOfInvertibleFlatPullback D p hp L hL k α).1 (torsorOfInvertiblePreimage D p hp L hL W) =
-      α.1 W := by
+    (torsorOfInvertibleFlatPullback D p hp L hL k α).val (torsorOfInvertiblePreimage D p hp
+        L hL W) =
+      α.val W := by
   change ∑ᶠ W' : IntegralClosedSubspace D.site D.base D.base_mem X,
-    α.1 W' * flatPullbackMult D _ (isGood_torsorOfInvertible D p hp L hL) p hp
+    α.val W' * flatPullbackMult D _ (isGood_torsorOfInvertible D p hp L hL) p hp
       (torsorOfInvertibleProjection D p hp L hL).hom rfl 1
       (isFlat_torsorOfInvertibleProjection D p hp L hL)
       (hasRelativeDimension_torsorOfInvertibleProjection D p hp L hL) W'
-      (torsorOfInvertiblePreimage D p hp L hL W) = α.1 W
+      (torsorOfInvertiblePreimage D p hp L hL W) = α.val W
   simp_rw [flatPullbackMult_torsorOfInvertiblePreimage]
   rw [finsum_eq_single _ W (fun W' hW' => by rw [ite_eq_right (Ne.symm hW'), mul_zero]),
     ite_eq_left rfl, mul_one]

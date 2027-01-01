@@ -175,7 +175,7 @@ def KoszulPresentationOpen (X : RingedSpace.{u}) (J : (structureSheafModule X).S
 Every point lies in one of them, by
 `exists_koszulPresentation_of_isKoszulRegularIdealSheaf`. -/
 theorem iSup_koszulPresentationOpen_eq_top (hJ : IsKoszulRegularIdealSheaf X J) :
-    (⨆ U : KoszulPresentationOpen X J, U.1) = ⊤ := by
+    (⨆ U : KoszulPresentationOpen X J, U.val) = ⊤ := by
   refine SetLike.ext fun x => ⟨fun _ => Opens.mem_top x, fun _ => ?_⟩
   obtain ⟨U, hxU, r, f, hkos, hgen⟩ :=
     exists_koszulPresentation_of_isKoszulRegularIdealSheaf J hJ x
@@ -186,7 +186,7 @@ opens carrying one cover `X` for the topology of its opens; this is the statemen
 type named. -/
 theorem coversTop_koszulPresentationOpen (hJ : IsKoszulRegularIdealSheaf X J) :
     (Opens.grothendieckTopology X).CoversTop
-      (fun U : KoszulPresentationOpen X J => U.1) :=
+      (fun U : KoszulPresentationOpen X J => U.val) :=
   (Opens.coversTop_iff _ _).mpr
     (IsOpenCover.mk (iSup_koszulPresentationOpen_eq_top J hJ))
 
@@ -201,8 +201,8 @@ theorem coversTop_koszulCover_of_isKoszulRegularIdealSheaf
       (Opens.grothendieckTopology X).CoversTop V ∧
         ∀ i, ∃ (r : ℕ) (f : Fin r → X.presheaf.obj (op (V i))),
           IsKoszulSequenceExactOn X (V i) f (fun j => 0 < j) ∧ IsGeneratedByOn X J (V i) f :=
-  ⟨KoszulPresentationOpen X J, fun U => U.1, coversTop_koszulPresentationOpen J hJ,
-    fun U => U.2⟩
+  ⟨KoszulPresentationOpen X J, fun U => U.val, coversTop_koszulPresentationOpen J hJ,
+    fun U => U.property⟩
 
 end Cover
 

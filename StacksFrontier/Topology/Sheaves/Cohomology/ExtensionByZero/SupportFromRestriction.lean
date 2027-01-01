@@ -144,7 +144,7 @@ def stalkJStarHomologyIso (V : Opens X) (n : ℤ)
         (((DerivedCategory.homologyFunctor (SheafOfModules.{u} (resRing V O)) n).obj
           ((jStar V O).mapDerivedCategory.obj E)).val.presheaf) y ≅
       TopCat.Presheaf.stalk (X := X)
-        (((DerivedCategory.homologyFunctor (SheafOfModules.{u} O) n).obj E).val.presheaf) y.1 :=
+        (((DerivedCategory.homologyFunctor (SheafOfModules.{u} O) n).obj E).val.presheaf) y.val :=
   (TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} y).mapIso
       ((toAb (resRing V O)).mapIso ((exactFunctorDerivedHomologyIso (jStar V O) n).app E)) ≪≫
     TopCat.Presheaf.stalkRestrictIso V
@@ -215,7 +215,6 @@ section TwoModels
 open Stacks.SheafOfModules
 
 attribute [local implicit_reducible]
-  CategoryTheory.sheafCompose
   CategoryTheory.Functor.sheafPushforwardContinuous
   ModuleCat.restrictScalars
   ModuleCat.RestrictScalars.obj'
@@ -301,7 +300,6 @@ section InternalHom
 open Stacks.SheafOfModules
 
 attribute [local implicit_reducible]
-  CategoryTheory.sheafCompose
   CategoryTheory.Functor.sheafPushforwardContinuous
   ModuleCat.restrictScalars
   ModuleCat.RestrictScalars.obj'

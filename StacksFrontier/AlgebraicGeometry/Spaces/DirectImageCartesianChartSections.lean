@@ -54,24 +54,24 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- A chart diagram whose square of presheaves is cartesian gives a cartesian square of
 algebraic spaces. -/
-theorem isPullback_chartDiagramSpaceMap (f : X ⟶ Y) (d : ChartDiagram B S hS X.1 Y.1 f.hom)
-    (hd : IsPullback d.U.1.hom (yoneda.map d.g) f.hom d.V.1.hom) :
-    IsPullback (chartDiagramSpaceMap B S hS f d) ((comparisonFunctor B S hS X).obj d.U).1.hom
-      ((comparisonFunctor B S hS Y).obj d.V).1.hom f :=
+theorem isPullback_chartDiagramSpaceMap (f : X ⟶ Y) (d : ChartDiagram B S hS X.obj Y.obj f.hom)
+    (hd : IsPullback d.U.obj.hom (yoneda.map d.g) f.hom d.V.obj.hom) :
+    IsPullback (chartDiagramSpaceMap B S hS f d) ((comparisonFunctor B S hS X).obj d.U).obj.hom
+      ((comparisonFunctor B S hS Y).obj d.V).obj.hom f :=
   IsPullback.of_map (ObjectProperty.ι _) (chartDiagramSpaceMap_w B S hS f d) hd.flip
 
 /-- **The cartesian form of a cartesian chart diagram is an isomorphism.**  When the source
 chart `U` represents `X ×_Y V`, the morphism `U → X ×_Y V` of the spaces-étale site of `X`
 induced by the chart diagram is an isomorphism. -/
-theorem isIso_chartLift_of_isPullback (f : X ⟶ Y) (d : ChartDiagram B S hS X.1 Y.1 f.hom)
-    (hd : IsPullback d.U.1.hom (yoneda.map d.g) f.hom d.V.1.hom) :
+theorem isIso_chartLift_of_isPullback (f : X ⟶ Y) (d : ChartDiagram B S hS X.obj Y.obj f.hom)
+    (hd : IsPullback d.U.obj.hom (yoneda.map d.g) f.hom d.V.obj.hom) :
     IsIso (chartLift B S hS f d) := by
   have h := isPullback_chartDiagramSpaceMap B S hS f d hd
   have h' := (spacesBaseChange B S hS f).isPullback ((comparisonFunctor B S hS Y).obj d.V)
   have hL : IsIso (h'.lift (chartDiagramSpaceMap B S hS f d)
-      ((comparisonFunctor B S hS X).obj d.U).1.hom (chartDiagramSpaceMap_w B S hS f d)) := by
+      ((comparisonFunctor B S hS X).obj d.U).obj.hom (chartDiagramSpaceMap_w B S hS f d)) := by
     have e : h'.lift (chartDiagramSpaceMap B S hS f d)
-        ((comparisonFunctor B S hS X).obj d.U).1.hom (chartDiagramSpaceMap_w B S hS f d) =
+        ((comparisonFunctor B S hS X).obj d.U).obj.hom (chartDiagramSpaceMap_w B S hS f d) =
         (h.isoIsPullback _ _ h').hom :=
       h'.hom_ext (by simp) (by simp)
     exact e ▸ inferInstance
@@ -82,8 +82,8 @@ theorem isIso_chartLift_of_isPullback (f : X ⟶ Y) (d : ChartDiagram B S hS X.1
 chart of `X` above `X ×_Y V` factors uniquely through the source chart of a cartesian chart
 diagram over `V`. -/
 noncomputable def isInitialIndexOfChartDiagram (f : X ⟶ Y)
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom)
-    (hd : IsPullback d.U.1.hom (yoneda.map d.g) f.hom d.V.1.hom) :
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom)
+    (hd : IsPullback d.U.obj.hom (yoneda.map d.g) f.hom d.V.obj.hom) :
     IsInitial (indexOfChartDiagram B S hS f d) :=
   have := comparisonFunctor_full B S hS X
   have := comparisonFunctor_faithful B S hS X
@@ -97,8 +97,9 @@ of algebraic spaces `f : X ⟶ Y` and a chart diagram `U → V` over `f` whose s
 so that `U` represents `X ×_Y V`, the canonical map of sections `(f_*F)(V) → F(U)` is
 bijective. -/
 theorem bijective_modulePushforwardCounitApp_of_isPullback {X Y : AlgebraicSpaces B S hS}
-    (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2) (d : ChartDiagram B S hS X.1 Y.1 f.hom)
-    (hd : IsPullback d.U.1.hom (yoneda.map d.g) f.hom d.V.1.hom) :
+    (f : X ⟶
+        Y) (F : Modules.{u, u} B S hS X.obj X.property) (d : ChartDiagram B S hS X.obj Y.obj f.hom)
+    (hd : IsPullback d.U.obj.hom (yoneda.map d.g) f.hom d.V.obj.hom) :
     Function.Bijective (modulePushforwardCounitApp B S hS f F d) := by
   have h₁ : Function.Bijective
       ((ranChartCone B S hS X (moduleSetSheaf B S hS X F).obj

@@ -1,10 +1,10 @@
 module
 
+public import Mathlib.AlgebraicGeometry.PullbackCarrier
 public import StacksFrontier.AlgebraicGeometry.Quot.PicardFunctorDiagonal
 public import StacksFrontier.AlgebraicGeometry.Quot.RelativeHomRepresentable
 public import StacksFrontier.AlgebraicGeometry.Quot.RelativeIsom
 public import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedInvertibleQuasicoherent
-public import StacksFrontier.AlgebraicGeometry.Scheme.IsPullbackPoint
 public import StacksFrontier.AlgebraicGeometry.Spaces.QuasiCompactComposition
 public import StacksFrontier.AlgebraicGeometry.Spaces.RelativeDiagonal
 public import StacksFrontier.AlgebraicGeometry.Spaces.SchematicLocusRelative
@@ -101,7 +101,7 @@ private theorem exists_comp_eq_of_isPullback_yoneda {C : Type*} [Category C]
 /-- Two invertible modules on `X_T` become isomorphic after pulling back along `g : T' ⟶ T`
 exactly when their classes in `Pic(X_{T'})` agree. -/
 private theorem nonempty_iso_modulePullback_iff {T T' : s.SchemesOver} (g : T' ⟶ T)
-    (L N : Modules.{u, u} B S hS (s.baseChange T).1 (s.baseChange T).2)
+    (L N : Modules.{u, u} B S hS (s.baseChange T).obj (s.baseChange T).property)
     (hL : IsInvertibleModule (s.baseChange T) L) (hN : IsInvertibleModule (s.baseChange T) N) :
     Nonempty ((modulePullback B S hS (baseChangeMap s.f g)).obj L ≅
         (modulePullback B S hS (baseChangeMap s.f g)).obj N) ↔
@@ -117,7 +117,7 @@ a quasi-compact `W` with a morphism `w₀ : W ⟶ T` lying in `E` such that ever
 `Q ⟶ T` lying in `E` is, after an arrow `V ⟶ Q` through it, the image of a point of `W`. -/
 private theorem exists_compact_cover_picardEqualizer
     (hIsom : ∀ (T : s.SchemesOver), IsAffine ((BigFppfOver.toScheme B S hS).obj T.left) →
-      ∀ (L N : Modules.{u, u} B S hS (s.baseChange T).1 (s.baseChange T).2),
+      ∀ (L N : Modules.{u, u} B S hS (s.baseChange T).obj (s.baseChange T).property),
         IsInvertibleModule (s.baseChange T) L → IsInvertibleModule (s.baseChange T) N →
         ∃ (W : BigFppfOver B S hS) (w : W ⟶ T.left),
           CompactSpace ((BigFppfOver.toScheme B S hS).obj W) ∧
@@ -165,7 +165,7 @@ private theorem exists_compact_cover_picardEqualizer
 exactly the morphisms of the equalizer factor. -/
 private theorem quasiCompact_of_represents_picardEqualizer_of_isom
     (hIsom : ∀ (T : s.SchemesOver), IsAffine ((BigFppfOver.toScheme B S hS).obj T.left) →
-      ∀ (L N : Modules.{u, u} B S hS (s.baseChange T).1 (s.baseChange T).2),
+      ∀ (L N : Modules.{u, u} B S hS (s.baseChange T).obj (s.baseChange T).property),
         IsInvertibleModule (s.baseChange T) L → IsInvertibleModule (s.baseChange T) N →
         ∃ (W : BigFppfOver B S hS) (w : W ⟶ T.left),
           CompactSpace ((BigFppfOver.toScheme B S hS).obj W) ∧
@@ -221,13 +221,13 @@ private theorem quasiCompact_of_represents_picardEqualizer_of_isom
     obtain ⟨li, hli⟩ := (hj (wi ≫ g)).1 ((hEi wi).1 hwi)
     refine ⟨Wi, li, hWc, ?_, fun e he => ?_⟩
     · rintro _ ⟨w', rfl⟩
-      show ((BigFppfOver.toScheme B S hS).map li ≫ (BigFppfOver.toScheme B S hS).map j) w' ∈
+      change ((BigFppfOver.toScheme B S hS).map li ≫ (BigFppfOver.toScheme B S hS).map j) w' ∈
         (Uo : Set _)
       rw [← Functor.map_comp, hli, Functor.map_comp, Functor.map_comp, ← hurange]
       exact ⟨_, rfl⟩
     · obtain ⟨t, ht⟩ := he
       have hpbS := (IsPullback.of_hasPullback j g).map (BigFppfOver.toScheme B S hS)
-      obtain ⟨qpt, hq₁, -⟩ := _root_.AlgebraicGeometry.exists_point_of_isPullback hpbS e t ht.symm
+      obtain ⟨qpt, hq₁, -⟩ := Scheme.exists_preimage_of_isPullback hpbS e t ht.symm
       have hk : pullback.snd j g ∈ (s.picardEqualizer _ (s.picardClassMap _ v)
           (s.picardClassMap _ w)).obj (Opposite.op (pullback j g)) :=
         (hEi _).2 ((hj _).2 ⟨pullback.fst j g, pullback.condition⟩)
@@ -260,7 +260,7 @@ Isom input `hIsom`. Here `q : F ⟶ B` is a morphism from an algebraic space who
 identified (`e`, naturally in the test scheme by `he`) with `Pic_{X/B}`. -/
 private theorem isQuasiCompact_diagonal_of_represents_of_isom
     (hIsom : ∀ (T : s.SchemesOver), IsAffine ((BigFppfOver.toScheme B S hS).obj T.left) →
-      ∀ (L N : Modules.{u, u} B S hS (s.baseChange T).1 (s.baseChange T).2),
+      ∀ (L N : Modules.{u, u} B S hS (s.baseChange T).obj (s.baseChange T).property),
         IsInvertibleModule (s.baseChange T) L → IsInvertibleModule (s.baseChange T) N →
         ∃ (W : BigFppfOver B S hS) (w : W ⟶ T.left),
           CompactSpace ((BigFppfOver.toScheme B S hS).obj W) ∧
@@ -268,11 +268,11 @@ private theorem isQuasiCompact_diagonal_of_represents_of_isom
             (∃ l : T'.left ⟶ W, l ≫ w = g.left) ↔
               Nonempty ((modulePullback B S hS (baseChangeMap s.f g)).obj L ≅
                 (modulePullback B S hS (baseChangeMap s.f g)).obj N))
-    (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hF : IsAlgebraicSpace B S hS F) (q : F ⟶ s.base.1)
+    (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hF : IsAlgebraicSpace B S hS F) (q : F ⟶ s.base.obj)
     (e : ∀ T : s.SchemesOver, s.picardFunctor.obj (Opposite.op T) ≃
       {x : F.obj (Opposite.op T.left) //
         q.app (Opposite.op T.left) x =
-          yonedaEquiv (show yoneda.obj T.left ⟶ s.base.1 from T.hom.hom)})
+          yonedaEquiv (show yoneda.obj T.left ⟶ s.base.obj from T.hom.hom)})
     (he : ∀ (T U : s.SchemesOver) (g : T ⟶ U) (x : s.picardFunctor.obj (Opposite.op U)),
       (e T (s.picardFunctor.map g.op x)).val = F.map g.left.op (e U x).val) :
     IsQuasiCompact B S hS (pullback.diagonal q) := by
@@ -287,7 +287,7 @@ private theorem isQuasiCompact_diagonal_of_represents_of_isom
   let hb : (schemeSpaceFunctor B S hS).obj a ⟶ s.base :=
     ObjectProperty.homMk (yonedaEquiv.symm (q.app _ x₀))
   let T : s.SchemesOver := CostructuredArrow.mk hb
-  have hT : yonedaEquiv (show yoneda.obj T.left ⟶ s.base.1 from T.hom.hom) = q.app _ x₀ :=
+  have hT : yonedaEquiv (show yoneda.obj T.left ⟶ s.base.obj from T.hom.hom) = q.app _ x₀ :=
     yonedaEquiv.apply_symm_apply _
   let x := (e T).symm ⟨x₀, hT.symm⟩
   let y := (e T).symm ⟨y₀, hq.symm.trans hT.symm⟩
@@ -315,8 +315,11 @@ private theorem isQuasiCompact_diagonal_of_represents_of_isom
     have h2 : yoneda.map l₁ ≫ yoneda.map snd = yoneda.map l₂ ≫ yoneda.map snd := by
       rw [← Functor.map_comp, ← Functor.map_comp, hl]
     refine hpb.hom_ext ?_ h2
-    rw [← cancel_mono (pullback.diagonal q), Category.assoc, Category.assoc, hpb.w,
-      reassoc_of% h2]
+    have h3 : yoneda.map l₁ ≫ fst ≫ pullback.diagonal q =
+        yoneda.map l₂ ≫ fst ≫ pullback.diagonal q := by
+      rw [hpb.w, reassoc_of% h2]
+    simpa only [Category.assoc, pullback.diagonal_fst, Category.comp_id] using
+      congrArg (· ≫ pullback.fst q q) h3
   rw [hEq] at hfac
   exact s.quasiCompact_of_represents_picardEqualizer_of_isom hIsom T x y snd hfac
 
@@ -327,7 +330,7 @@ read as an algebraic space: the projection `X_T ⟶ T` with the two modules, whi
 quasi-coherent because they are invertible. Its relative Isom functor (Stacks 08K7) is
 `Isom(L, N)`, a functor on the schemes over `T`. -/
 abbrev isomHomSituation (T : s.SchemesOver)
-    (L N : Modules.{u, u} B S hS (s.baseChange T).1 (s.baseChange T).2)
+    (L N : Modules.{u, u} B S hS (s.baseChange T).obj (s.baseChange T).property)
     (hL : IsInvertibleModule (s.baseChange T) L) (hN : IsInvertibleModule (s.baseChange T) N) :
     HomSituation B S hS where
   X := s.baseChange T
@@ -341,7 +344,7 @@ abbrev isomHomSituation (T : s.SchemesOver)
 /-- Inverse image along an isomorphism of algebraic spaces reflects the existence of an
 isomorphism of modules. -/
 private theorem nonempty_iso_of_modulePullback_iso {A A' : AlgebraicSpaces B S hS} (φ : A ≅ A')
-    {M N : Modules.{u, u} B S hS A'.1 A'.2}
+    {M N : Modules.{u, u} B S hS A'.obj A'.property}
     (e : (modulePullback B S hS φ.hom).obj M ≅ (modulePullback B S hS φ.hom).obj N) :
     Nonempty (M ≅ N) := by
   let hc := modulePushforwardCoherence B S hS
@@ -353,7 +356,7 @@ private theorem nonempty_iso_of_modulePullback_iso {A A' : AlgebraicSpaces B S h
 base change of `X_T ⟶ T` along `T' ⟶ T` is identified with `X_{T'}`, compatibly with the maps to
 `X_T`, by pasting the two cartesian squares. -/
 private theorem exists_iso_baseChange_isomHomSituation {T T' : s.SchemesOver} (g : T' ⟶ T)
-    (L N : Modules.{u, u} B S hS (s.baseChange T).1 (s.baseChange T).2)
+    (L N : Modules.{u, u} B S hS (s.baseChange T).obj (s.baseChange T).property)
     (hL : IsInvertibleModule (s.baseChange T) L) (hN : IsInvertibleModule (s.baseChange T) N) :
     ∃ φ : (s.isomHomSituation T L N hL hN).baseChange
         (CostructuredArrow.mk ((schemeSpaceFunctor B S hS).map g.left)) ≅ s.baseChange T',
@@ -386,7 +389,7 @@ of `Isom(L, N)`.** For `g : T' ⟶ T`, the modules pulled back to `X_{T'}` are i
 when the relative Isom functor of `L` and `N` has a section over `T'`, read as a scheme over `T`
 through `g`. -/
 private theorem nonempty_isomFunctor_iff {T T' : s.SchemesOver} (g : T' ⟶ T)
-    (L N : Modules.{u, u} B S hS (s.baseChange T).1 (s.baseChange T).2)
+    (L N : Modules.{u, u} B S hS (s.baseChange T).obj (s.baseChange T).property)
     (hL : IsInvertibleModule (s.baseChange T) L) (hN : IsInvertibleModule (s.baseChange T) N) :
     Nonempty ((s.isomHomSituation T L N hL hN).isomFunctor.obj
         (Opposite.op (CostructuredArrow.mk ((schemeSpaceFunctor B S hS).map g.left)))) ↔
@@ -414,7 +417,7 @@ affine over an affine test scheme `T`, it is represented by an affine scheme `W 
 which a morphism of test schemes `g : T' ⟶ T` factors exactly when `g^*L ≅ g^*N`. -/
 private theorem exists_compact_isom_of_isAffineAlgebraicSpaceOver (T : s.SchemesOver)
     (hT : IsAffine ((BigFppfOver.toScheme B S hS).obj T.left))
-    (L N : Modules.{u, u} B S hS (s.baseChange T).1 (s.baseChange T).2)
+    (L N : Modules.{u, u} B S hS (s.baseChange T).obj (s.baseChange T).property)
     (hL : IsInvertibleModule (s.baseChange T) L) (hN : IsInvertibleModule (s.baseChange T) N)
     (h : IsAffineAlgebraicSpaceOver ((schemeSpaceFunctor B S hS).obj T.left)
       (s.isomHomSituation T L N hL hN).isomFunctor) :
@@ -436,7 +439,7 @@ private theorem exists_compact_isom_of_isAffineAlgebraicSpaceOver (T : s.Schemes
   refine Iff.trans ?_ (s.nonempty_isomFunctor_iff g L N hL hN)
   constructor
   · rintro ⟨l, hl⟩
-    let x : H.1.obj (Opposite.op T'.left) := yonedaEquiv (yoneda.map l ≫ pW)
+    let x : H.obj.obj (Opposite.op T'.left) := yonedaEquiv (yoneda.map l ≫ pW)
     have hx : p.hom.app _ x = testPoint T'' := by
       have hw : pW ≫ p.hom = yoneda.map qW := hpb.w.trans (Category.comp_id _)
       have h1 : (yoneda.map l ≫ pW) ≫ p.hom = yoneda.map g.left := by
@@ -446,9 +449,9 @@ private theorem exists_compact_isom_of_isAffineAlgebraicSpaceOver (T : s.Schemes
     exact ⟨c.hom.app (Opposite.op T'') (ULift.up ⟨x, hx⟩)⟩
   · rintro ⟨ξ⟩
     let x := (c.inv.app (Opposite.op T'') ξ).down
-    have hx : yonedaEquiv.symm x.1 ≫ p.hom = yoneda.map g.left ≫ 𝟙 _ := by
+    have hx : yonedaEquiv.symm x.val ≫ p.hom = yoneda.map g.left ≫ 𝟙 _ := by
       apply yonedaEquiv.injective
-      rw [yonedaEquiv_comp, Equiv.apply_symm_apply, x.2, Category.comp_id, htp]
+      rw [yonedaEquiv_comp, Equiv.apply_symm_apply, x.property, Category.comp_id, htp]
       rfl
     exact exists_comp_eq_of_isPullback_yoneda hpb _ g.left hx
 
@@ -470,15 +473,15 @@ their `Isom`. Not registered: `hIsom` is not yet discharged. -/
 theorem isQuasiSeparated_of_represents_of_isAffineAlgebraicSpaceOver_isomFunctor
     (c : spacePointsOver p ⋙ uliftFunctor.{u + 1, u} ≅ s.picardFunctor)
     (hIsom : ∀ (T : s.SchemesOver) (_hT : IsAffine ((BigFppfOver.toScheme B S hS).obj T.left))
-      (L N : Modules.{u, u} B S hS (s.baseChange T).1 (s.baseChange T).2)
+      (L N : Modules.{u, u} B S hS (s.baseChange T).obj (s.baseChange T).property)
       (hL : IsInvertibleModule (s.baseChange T) L) (hN : IsInvertibleModule (s.baseChange T) N),
       IsAffineAlgebraicSpaceOver ((schemeSpaceFunctor B S hS).obj T.left)
         (s.isomHomSituation T L N hL hN).isomFunctor) :
     IsQuasiSeparated B S hS p.hom := by
   let e : ∀ T : s.SchemesOver, s.picardFunctor.obj (Opposite.op T) ≃
-      {x : H.1.obj (Opposite.op T.left) //
+      {x : H.obj.obj (Opposite.op T.left) //
         p.hom.app (Opposite.op T.left) x =
-          yonedaEquiv (show yoneda.obj T.left ⟶ s.base.1 from T.hom.hom)} := fun T =>
+          yonedaEquiv (show yoneda.obj T.left ⟶ s.base.obj from T.hom.hom)} := fun T =>
     { toFun := fun ξ => (c.inv.app (Opposite.op T) ξ).down
       invFun := fun x => c.hom.app (Opposite.op T) (ULift.up x)
       left_inv := fun ξ => (c.app (Opposite.op T)).inv_hom_id_apply ξ
@@ -488,14 +491,14 @@ theorem isQuasiSeparated_of_represents_of_isAffineAlgebraicSpaceOver_isomFunctor
             ULift.up x)
         exact congrArg ULift.down h }
   have he : ∀ (T U : s.SchemesOver) (g : T ⟶ U) (ξ : s.picardFunctor.obj (Opposite.op U)),
-      (e T (s.picardFunctor.map g.op ξ)).val = H.1.map g.left.op (e U ξ).val := by
+      (e T (s.picardFunctor.map g.op ξ)).val = H.obj.map g.left.op (e U ξ).val := by
     intro T U g ξ
-    show (c.inv.app (Opposite.op T) (s.picardFunctor.map g.op ξ)).down.1 = _
+    change (c.inv.app (Opposite.op T) (s.picardFunctor.map g.op ξ)).down.val = _
     rw [NatTrans.naturality_apply]
     rfl
   exact s.isQuasiCompact_diagonal_of_represents_of_isom
     (fun T hT L N hL hN => s.exists_compact_isom_of_isAffineAlgebraicSpaceOver T hT L N hL hN
-      (hIsom T hT L N hL hN)) H.1 H.2 p.hom e he
+      (hIsom T hT L N hL hN)) H.obj H.property p.hom e he
 
 end AlgebraicGeometry.Space.PicardSituation
 

@@ -1,7 +1,6 @@
 module
 
-public import Mathlib.CategoryTheory.EqToHom
-public import Mathlib.CategoryTheory.Functor.Category
+public import Mathlib.CategoryTheory.Comma.Arrow
 
 /-!
 # Carrying a square comparison across a transport, generically
@@ -17,7 +16,8 @@ two routes' second legs.
 
 This file proves that implication **in a generic category, with every functor, object and
 morphism a variable**, together with the piece of `CategoryTheory.eqToHom` bookkeeping it
-consumes.
+consumes and the reading of its transport identities as equalities in `CategoryTheory.Arrow`
+that its geometric instance needs.
 
 ## Why it is stated here rather than at its instance
 
@@ -64,14 +64,21 @@ type of an argument, where proof irrelevance applies.
   kernel's budget in one declaration and fit in two.
 * `Stacks.CategoryTheory.comp_split_cancel_right`: a composite of two morphisms with one-sided
   inverses is cancelled from the right.
-* `Stacks.CategoryTheory.mid_eq_of_reading`, `Stacks.CategoryTheory.comp₃_mid_eq_of`,
-  `Stacks.CategoryTheory.square_transport_aux_of_mid`,
-  `Stacks.CategoryTheory.cancel_left_of_comp₃`, `Stacks.CategoryTheory.eq_comp_of_cancel_left`
-  and `Stacks.CategoryTheory.eq_of_comp_cancel_right`: the same implication regrouped so that
+* `Stacks.CategoryTheory.square_transport_aux_of_arrow`: the first half with the three
+  identities that hold a transport read as **equalities in `CategoryTheory.Arrow`**, so that no
+  transport occurs inside a composite.  Those three equalities are read off the reading, the
+  transport identity and the inner square comparison by
+  `Stacks.CategoryTheory.arrow_mk_comp_eq_of_reading`,
+  `Stacks.CategoryTheory.arrow_mk_eq_of_comp_eqToHom_eq_eqToHom_comp` and
+  `Stacks.CategoryTheory.arrow_mk_eq_of_comp_eqToHom_eq` respectively.
+* `Stacks.CategoryTheory.comp₃_mid_eq_of`, `Stacks.CategoryTheory.cancel_left_of_comp₃`,
+  `Stacks.CategoryTheory.eq_comp_of_cancel_left` and
+  `Stacks.CategoryTheory.eq_of_comp_cancel_right`: the rest of the implication regrouped so that
   **no morphism is ever shared between two hypotheses in a spelling it does not already have**.
-  That regrouping is what makes the geometric instance check; see the section below and the
-  implementation notes of
-  `StacksFrontier/AlgebraicGeometry/Spaces/ConormalSquareTransportAgreement.lean`.
+
+These two regroupings are what make the geometric instance check; see the section below and the
+implementation notes of
+`StacksFrontier/AlgebraicGeometry/Spaces/ConormalSquareTransportAgreement.lean`.
 
 **The order of the hypotheses of `Stacks.CategoryTheory.square_transport_aux` matters**, which is
 why `hmid` and `hπ` come before `hL1`: the arguments are elaborated left to right, so the shared
@@ -166,8 +173,8 @@ same `eqToHom` with its endpoints spelled through the two different spellings of
 round the square, and **that conversion is a kernel deterministic timeout** — while forcing the
 same two spellings to be reconciled at the level of the *objects* alone costs nothing.  The same
 holds of `δ`, which occurs in `hmid` and `hπ`.  A consumer therefore applies
-`Stacks.CategoryTheory.square_transport_aux_of_mid` instead, which reaches `ε` through
-`Stacks.CategoryTheory.mid_eq_of_reading` and takes `δ` twice. -/
+`Stacks.CategoryTheory.square_transport_aux_of_arrow` instead, in which neither transport
+occurs: the three hypotheses that hold them are read as equalities in `CategoryTheory.Arrow`. -/
 public theorem square_transport_aux {C : Type*} [Category* C]
     {Pobj Q D₁ D₂ T W W' Zobj A : C}
     {x : Pobj ⟶ Q} {x' : Q ⟶ Pobj} {c₂ : T ⟶ D₂} {c₂' : D₂ ⟶ T} {t₂ : D₂ ⟶ W'}
@@ -233,10 +240,10 @@ public theorem square_transport_of_aux {C : Type*} [Category* C]
 comparison already substituted into the goal.**
 
 The two halves above, combined, with no variable for the square comparison: its reading is
-`c₁ ≫ ε ≫ c₂'` on the nose.  This is the form a consumer uses after rewriting the proved reading
-into its goal, which is the one way of consuming that reading the kernel can check — see the
-implementation notes of
-`StacksFrontier/AlgebraicGeometry/Spaces/ConormalSquareTransportAgreement.lean`. -/
+`c₁ ≫ ε ≫ c₂'` on the nose.  The geometric instance of
+`StacksFrontier/AlgebraicGeometry/Spaces/ConormalSquareTransportAgreement.lean` cannot use it: there
+one application holding the hypotheses of both halves is a kernel deterministic timeout, so that
+file applies the two halves separately, in the forms of the section below. -/
 public theorem square_transport_eq_of_reading {C : Type*} [Category* C]
     {Pobj Q D₁ D₂ T U W W' Zobj A : C}
     {x : Pobj ⟶ Q} {x' : Q ⟶ Pobj} {c₂ : T ⟶ D₂} {c₂' : D₂ ⟶ T}
@@ -252,19 +259,26 @@ public theorem square_transport_eq_of_reading {C : Type*} [Category* C]
 
 /-! ### Reaching the middle factor without ever converting one transport into another
 
-The six lemmas below are what a geometric instantiation of the three above actually consumes, and
+The lemmas below are what a geometric instantiation of the three above actually consumes, and
 their shape is forced by one observation, made at the instance of
 `StacksFrontier/AlgebraicGeometry/Spaces/ConormalSquareTransportAgreement.lean` and recorded in that
 file's implementation notes: when two proved statements name **one morphism** in two
 definitionally equal but syntactically different spellings, forcing an application to share it is
 a kernel deterministic timeout if the morphism occurs inside a **composite**, and free if it
-occurs as one side of an `Eq`.
+occurs as one side of an `Eq` or as an argument of `CategoryTheory.Arrow.mk`.  The kernel unfolds
+`CategoryTheory.CategoryStruct.comp`, a projection, on both sides before it compares arguments;
+`CategoryTheory.Arrow.mk` is a regular definition, whose arguments it compares directly.
 
-So a shared morphism is never shared here: it is **supplied, with its identification as a
-separate hypothesis** — which is what the `m`/`hm` pairs of
-`Stacks.CategoryTheory.comp₃_mid_eq_of` and `Stacks.CategoryTheory.cancel_left_of_comp₃` are for
-— and the transport of the square's commutativity is removed from every composite altogether by
-`Stacks.CategoryTheory.mid_eq_of_reading`, which solves the reading for it. -/
+So a shared morphism is never shared inside a composite here.  The transports along the
+commutativity of the square are removed from every composite altogether: the three identities
+that hold them are read as **equalities in `CategoryTheory.Arrow`** by
+`Stacks.CategoryTheory.arrow_mk_comp_eq_of_reading`,
+`Stacks.CategoryTheory.arrow_mk_eq_of_comp_eqToHom_eq_eqToHom_comp` and
+`Stacks.CategoryTheory.arrow_mk_eq_of_comp_eqToHom_eq`, which
+`Stacks.CategoryTheory.square_transport_aux_of_arrow` consumes.  Any other shared morphism is
+**supplied, with its identification as a separate hypothesis**, which is what the `m`/`hm` pairs
+of `Stacks.CategoryTheory.comp₃_mid_eq_of` and `Stacks.CategoryTheory.cancel_left_of_comp₃` are
+for. -/
 
 /-- **An equal morphism substituted for the middle factor of a three-fold composite.**
 
@@ -279,53 +293,55 @@ public theorem comp₃_mid_eq_of {C : Type*} [Category* C] {X Y Z W : C}
   subst hm
   exact h
 
-/-- **A three-factor reading solved for its middle factor.**  If `Ξ` is `c₁ ≫ ε ≫ c₂'` and `c₁`
-and `c₂'` have the one-sided inverses `c₁'` and `c₂`, then `ε` is `c₁' ≫ Ξ ≫ c₂`.
+/-- A transport identity `t₁ ≫ eqToHom h = eqToHom h' ≫ t₂` says that `t₁` and `t₂` are equal
+as arrows. -/
+public theorem arrow_mk_eq_of_comp_eqToHom_eq_eqToHom_comp {C : Type*} [Category* C]
+    {A B B' D : C} {t₁ : A ⟶ B} {t₂ : D ⟶ B'} {h : B = B'} {h' : A = D}
+    (H : t₁ ≫ eqToHom h = eqToHom h' ≫ t₂) : Arrow.mk t₁ = Arrow.mk t₂ := by
+  subst h h'
+  rw [Arrow.mk_inj]
+  simpa using H
 
-The right-hand side mentions no transport, and that is the point.  At the geometric instance `ε`
-is a `CategoryTheory.eqToHom` of the commutativity of the square read at one module, and the two
-statements that mention it spell its endpoints through the two different spellings of the square's
-composite.  An `eqToHom` inside a composite whose endpoints have to be reconciled is a kernel
-deterministic timeout; the same `eqToHom` as one side of an `Eq` — which is all it is here — is
-free.  Replacing `ε` by this composite therefore makes every later step transport-free. -/
-public theorem mid_eq_of_reading {C : Type*} [Category* C] {Q D₁ D₂ T : C}
-    {Ξ : Q ⟶ T} {c₁ : Q ⟶ D₁} {c₁' : D₁ ⟶ Q} {ε : D₁ ⟶ D₂} {c₂' : D₂ ⟶ T} {c₂ : T ⟶ D₂}
-    (hcc' : c₁' ≫ c₁ = 𝟙 D₁) (hc' : c₂' ≫ c₂ = 𝟙 D₂) (hΞ : Ξ = c₁ ≫ ε ≫ c₂') :
-    c₁' ≫ Ξ ≫ c₂ = ε := by
-  calc c₁' ≫ Ξ ≫ c₂
-      = (c₁' ≫ c₁) ≫ ε ≫ c₂' ≫ c₂ := by rw [hΞ]; simp only [Category.assoc]
-    _ = ε ≫ c₂' ≫ c₂ := by rw [hcc', Category.id_comp]
-    _ = ε := by rw [hc', Category.comp_id]
+/-- An equation `k ≫ eqToHom h = g` says that `k` and `g` are equal as arrows. -/
+public theorem arrow_mk_eq_of_comp_eqToHom_eq {C : Type*} [Category* C] {A B B' : C}
+    {k : A ⟶ B} {h : B = B'} {g : A ⟶ B'} (H : k ≫ eqToHom h = g) :
+    Arrow.mk k = Arrow.mk g := by
+  rw [← H, Arrow.arrow_mk_comp_eqToHom]
 
-/-- **The first half of carrying the square comparison across the transport, with the middle
-factor reached through `Stacks.CategoryTheory.mid_eq_of_reading` rather than shared.**
+/-- A reading `Ξ = c₁ ≫ eqToHom h ≫ c₂'` whose last factor has the one-sided inverse `c₂` says
+that `Ξ ≫ c₂` and `c₁` are equal as arrows. -/
+public theorem arrow_mk_comp_eq_of_reading {C : Type*} [Category* C] {Q D₁ D₂ T : C}
+    {Ξ : Q ⟶ T} {c₁ : Q ⟶ D₁} {h : D₁ = D₂} {c₂' : D₂ ⟶ T} {c₂ : T ⟶ D₂}
+    (hΞ : Ξ = c₁ ≫ eqToHom h ≫ c₂') (hc' : c₂' ≫ c₂ = 𝟙 D₂) :
+    Arrow.mk (Ξ ≫ c₂) = Arrow.mk c₁ := by
+  rw [hΞ, Category.assoc, Category.assoc, hc', Category.comp_id, Arrow.arrow_mk_comp_eqToHom]
 
-This is `Stacks.CategoryTheory.square_transport_aux` with the reading replaced by the equation
-`hs` that solves it for `ε`, and with the transport `δ` of the inner objects **taken twice**, as
-`δ` and `δ₂`, with the identification `hδ`.  Both changes are necessary at
-the geometric instance:
+/-- **The first half of carrying the square comparison across the transport, with the transports
+read as equalities of arrows.**
 
-* `hmid` comes **first**, so that the objects `D₁` and `D₂` are read off the transport identity,
-  whose statement cannot be respelled, and the reading's spelling of them — which can — is the
-  one reconciled;
-* `δ` occurs in `hmid` and in `hπ` in two syntactically different spellings, and sharing it is a
-  kernel deterministic timeout while `hδ` is free. -/
-public theorem square_transport_aux_of_mid {C : Type*} [Category* C]
+This is `Stacks.CategoryTheory.square_transport_aux` for transports `ε` and `δ` that are
+`CategoryTheory.eqToHom`s, with its three transport identities stated as equalities in
+`CategoryTheory.Arrow` by the three lemmas above: the transport identity `hmid`, the reading
+solved for the middle transport `hs` and the inner square comparison `hπ`.  No hypothesis then
+holds a `CategoryTheory.eqToHom`, and the morphisms shared between two hypotheses occur as
+arguments of `CategoryTheory.Arrow.mk`, whose ends the kernel compares as arguments.  The
+transports are recovered inside the proof, at plain variables, by
+`CategoryTheory.Arrow.mk_eq_mk_iff`. -/
+public theorem square_transport_aux_of_arrow {C : Type*} [Category* C]
     {Pobj Q D₁ D₂ T W W' Zobj A : C}
-    {t₁ : D₁ ⟶ W} {δ δ₂ : W ⟶ W'} {ε : D₁ ⟶ D₂} {t₂ : D₂ ⟶ W'}
-    {c₁ : Q ⟶ D₁} {c₁' : D₁ ⟶ Q} {Ξ : Q ⟶ T} {c₂ : T ⟶ D₂} {c₂' : D₂ ⟶ T}
-    {x : Pobj ⟶ Q} {x' : Q ⟶ Pobj}
-    {τb : Pobj ⟶ Zobj} {k₁ : Zobj ⟶ W} {k₂ : A ⟶ W'} {π : Zobj ⟶ A}
-    (hmid : t₁ ≫ δ = ε ≫ t₂) (hs : c₁' ≫ Ξ ≫ c₂ = ε)
-    (hc' : c₂' ≫ c₂ = 𝟙 D₂) (hL1 : x' ≫ τb ≫ k₁ = c₁ ≫ t₁)
-    (hπ : k₁ ≫ δ₂ = π ≫ k₂) (hδ : δ₂ = δ)
-    (hx : x ≫ x' = 𝟙 Pobj) (hcc : c₁ ≫ c₁' = 𝟙 Q) (hc : c₂ ≫ c₂' = 𝟙 T) :
+    {t₁ : D₁ ⟶ W} {t₂ : D₂ ⟶ W'} {Ξ : Q ⟶ T} {c₂ : T ⟶ D₂} {c₁ : Q ⟶ D₁}
+    {x : Pobj ⟶ Q} {x' : Q ⟶ Pobj} {τb : Pobj ⟶ Zobj} {k₁ : Zobj ⟶ W} {k₂ : A ⟶ W'}
+    {π : Zobj ⟶ A}
+    (hmid : Arrow.mk t₁ = Arrow.mk t₂) (hs : Arrow.mk (Ξ ≫ c₂) = Arrow.mk c₁)
+    (hL1 : x' ≫ τb ≫ k₁ = c₁ ≫ t₁) (hπ : Arrow.mk k₁ = Arrow.mk (π ≫ k₂))
+    (hx : x ≫ x' = 𝟙 Pobj) :
     (x ≫ Ξ) ≫ c₂ ≫ t₂ = τb ≫ π ≫ k₂ := by
-  subst hδ
-  have hΞ : Ξ = c₁ ≫ ε ≫ c₂' := by
-    rw [← hs]
-    simp only [Category.assoc, reassoc_of% hcc, hc, Category.comp_id]
-  exact square_transport_aux hx hc' hΞ hmid hπ hL1
+  obtain ⟨hD, hW, ht⟩ := (Arrow.mk_eq_mk_iff t₁ t₂).1 hmid
+  subst hD hW
+  simp only [eqToHom_refl, Category.id_comp, Category.comp_id] at ht
+  subst ht
+  rw [Arrow.mk_inj] at hs hπ
+  rw [Category.assoc, reassoc_of% hs, ← hL1, reassoc_of% hx, hπ]
 
 /-- **The first factor of a three-fold composite cancelled against a one-sided inverse, with the
 middle factor supplied.**  The middle factor is taken as `m` with its identification `hm`, for the

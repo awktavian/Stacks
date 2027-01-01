@@ -263,7 +263,7 @@ theorem full_baseChangeFunctor_of_diagonalComplement (f : V ⟶ W') (T : Subfunc
     fun A x y hxy =>
     eq_of_app_eq_of_mem B S hS g' W₀ hisoX'
       ((hfalse_app A x).trans ((congrArg (g.app A) hxy).trans (htrue_app A y).symm))
-      (Set.mem_of_eq_of_mem ((hfalse_app A x).trans (congrArg (g.app A) hxy)) y.2)
+      (Set.mem_of_eq_of_mem ((hfalse_app A x).trans (congrArg (g.app A) hxy)) y.property)
   -- Glue the two members into a morphism.
   obtain ⟨αleft, hα, -⟩ := glueHom J (excisionBaseMap B S hS f T g)
     (familyImage_excisionBaseMap_sieveOfSection_mem B S hS f T hT hfT hf g)
@@ -271,11 +271,11 @@ theorem full_baseChangeFunctor_of_diagonalComplement (f : V ⟶ W') (T : Subfunc
     (fun b => match b with | true => φtrue | false => φfalse)
     (by
       rintro Z (_ | _) (_ | _) x y hxy
-      · show φfalse.app Z x = φfalse.app Z y
+      · change φfalse.app Z x = φfalse.app Z y
         exact hhard Z.unop x y hxy
       · exact hcross Z x y hxy
       · exact (hcross Z y x hxy.symm).symm
-      · show φtrue.app Z x = φtrue.app Z y
+      · change φtrue.app Z x = φtrue.app Z y
         have hxyv : x = y := Subtype.ext hxy
         rw [hxyv])
   -- The glued morphism lies over `W`.

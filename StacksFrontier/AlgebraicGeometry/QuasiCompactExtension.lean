@@ -100,7 +100,7 @@ theorem exists_factorization_of_directed {ι : Type*} [Nonempty ι] {U : ι → 
     rw [hU.iSup_set_eq_univ]
     exact Set.subset_univ _
   obtain ⟨t, ht⟩ := (isCompact_range (Scheme.Hom.continuous g)).elim_finite_subcover
-    (fun i => ((U i : T.Opens) : Set T)) (fun i => (U i).2) hcov
+    (fun i => ((U i : T.Opens) : Set T)) (fun i => (U i).is_open') hcov
   obtain ⟨i, hi⟩ := hdir.finset_le t
   have hsub : Set.range g ⊆ Set.range (U i).ι := by
     rw [Scheme.Opens.range_ι]
@@ -121,9 +121,9 @@ theorem exists_compactOpen_factorization [CompactSpace W] (g : W ⟶ T) :
     ∃ (V : T.Opens) (_ : IsCompact (V : Set T)) (h : W ⟶ V.toScheme), h ≫ V.ι = g := by
   obtain ⟨V, h, hfac⟩ := exists_factorization_of_directed
     (U := fun V : T.CompactOpens => (V : T.Opens)) (isOpenCover_compactOpens T)
-    (fun V V' => ⟨⟨V ⊔ V', by rw [Opens.coe_sup]; exact V.2.union V'.2⟩,
+    (fun V V' => ⟨⟨V ⊔ V', by rw [Opens.coe_sup]; exact V.property.union V'.property⟩,
       le_sup_left, le_sup_right⟩) g
-  exact ⟨V.1, V.2, h, hfac⟩
+  exact ⟨V.val, V.property, h, hfac⟩
 
 /-- A factorization of a morphism of schemes through a quasi-compact open of its target. -/
 structure CompactOpenFactorization (g : W ⟶ T) where
@@ -361,7 +361,7 @@ theorem QcClassifying.map_equiv_symm (hW : CompactSpace W) (hW' : CompactSpace W
     Φ.map h.op ((c.equiv hW).symm φ) = (c.equiv hW').symm (h ≫ φ) := by
   refine (c.equiv hW').injective ?_
   rw [Equiv.apply_symm_apply]
-  show c.hom W' hW' (Φ.map h.op ((c.equiv hW).symm φ)) = _
+  change c.hom W' hW' (Φ.map h.op ((c.equiv hW).symm φ)) = _
   rw [c.hom_map]
   show h ≫ c.equiv hW ((c.equiv hW).symm φ) = _
   rw [Equiv.apply_symm_apply]

@@ -206,7 +206,7 @@ theorem totalToTarget_totalSmul (A : AbstractGroupQuotientStack.{t} B S hS G X �
     (V : (BigFppfOver B S hS)ᵒᵖ) (g : G) (p : A.Total V) :
     A.totalToTarget V
         (A.totalSmul (constantSheafOfGroupsUnit (BigFppfOver.topology B S hS) G V g) p) =
-      (ρ g).hom.app V (A.totalToTarget V p) :=
+      (ρ g).asIso.hom.app V (A.totalToTarget V p) :=
   A.toTarget_equivariant (op (Over.mk p.1)) g p.2
 
 /-- An object of `[[X/G]]` presented by a torsor `T` under the constant sheaf of groups with
@@ -218,7 +218,7 @@ def ofTotal (T : SheafOfGroups.Torsors.{t} (bigConstantGroupSheaf B S hS G))
       τ V' (T.totalMap h p) = X.map h (τ V p))
     (hτG : ∀ (V : (BigFppfOver B S hS)ᵒᵖ) (g : G) (p : T.Total V),
       τ V (T.totalSmul (constantSheafOfGroupsUnit (BigFppfOver.topology B S hS) G V g) p) =
-        (ρ g).hom.app V (τ V p)) :
+        (ρ g).asIso.hom.app V (τ V p)) :
     AbstractGroupQuotientStack.{t} B S hS G X ρ where
   base := T.base
   torsor := T.torsor
@@ -393,7 +393,7 @@ theorem forget_hsep (hX : Presheaf.IsSheaf (BigFppfOver.topology B S hS) X)
     map_eq_of_isHomLift_cod SheafOfGroups.Torsors.projection h f' hlf' hxb'
   obtain ⟨χ, ⟨hχb, hχf⟩, -⟩ :=
     hqfib.unique_lift f' f (eqToHom (hxb.trans hxb'.symm)) (by
-      show eqToHom (hxb.trans hxb'.symm) ≫ SheafOfGroups.Torsors.Hom.base f' =
+      change eqToHom (hxb.trans hxb'.symm) ≫ SheafOfGroups.Torsors.Hom.base f' =
         SheafOfGroups.Torsors.Hom.base f
       rw [hbf, hbf']
       simp)
@@ -560,7 +560,7 @@ theorem forget_hglue (hX : Presheaf.IsSheaf (BigFppfOver.topology B S hS) X)
           c ≫ y.pullbackHom h = fs g hg := by
     intro W g hg
     refine hqfib.unique_lift (y.pullbackHom h) (fs g hg) (eqToHom (hdd W g hg) ≫ g) ?_
-    show (eqToHom (hdd W g hg) ≫ g) ≫
+    change (eqToHom (hdd W g hg) ≫ g) ≫
       SheafOfGroups.Torsors.Hom.base (y.pullbackHom h) =
         SheafOfGroups.Torsors.Hom.base (fs g hg)
     rw [hbfs W g hg]
@@ -619,40 +619,42 @@ theorem forget_hglue (hX : Presheaf.IsSheaf (BigFppfOver.topology B S hS) X)
                 eqToHom (hdd W g hg).symm) ≫ (eqToHom (hdd W g hg) ≫ g) =
             eqToHom (hdd Z.unop (k ≫ g) (R.downward_closed hg k)) ≫ k ≫ g := by
           simp
-        show Hom.base c₁ ≫ SheafOfGroups.Torsors.Hom.base (cc W g hg) = _
+        change Hom.base c₁ ≫ SheafOfGroups.Torsors.Hom.base (cc W g hg) = _
         rw [hc₁b, hccb W g hg]
         exact e
       · exact (Category.assoc _ _ _).trans
           ((congrArg ((forget (ρ := ρ)).map c₁ ≫ ·) (hccf W g hg)).trans hc₁f)
     refine ⟨ww, ?_, hww1, ?_⟩
     · rw [hceq]
-      show SheafOfGroups.Torsors.Hom.map (cc W g hg) Z (Hom.map c₁ Z ww) = _
+      change SheafOfGroups.Torsors.Hom.map (cc W g hg) Z (Hom.map c₁ Z ww) = _
       exact congrArg (SheafOfGroups.Torsors.Hom.map (cc W g hg) Z) hww2
     · exact (totalToTarget_eq_of_map_eq c₁ hww2).symm
   -- compatibility: two members of the family agreeing on a section of `h^{-1}y` agree there
   have hphi : ∀ (Z : (BigFppfOver B S hS)ᵒᵖ)
       (i j : (W : BigFppfOver B S hS) × {g : W ⟶ V // R.arrows g})
-      (uu : (xs i.2.1 i.2.2).Total Z) (vv : (xs j.2.1 j.2.2).Total Z),
-      SheafOfGroups.Torsors.Hom.map (cc i.1 i.2.1 i.2.2) Z uu =
-          SheafOfGroups.Torsors.Hom.map (cc j.1 j.2.1 j.2.2) Z vv →
-        (xs i.2.1 i.2.2).totalToTarget Z uu = (xs j.2.1 j.2.2).totalToTarget Z vv := by
+      (uu : (xs i.2.val i.2.property).Total Z) (vv : (xs j.2.val j.2.property).Total Z),
+      SheafOfGroups.Torsors.Hom.map (cc i.1 i.2.val i.2.property) Z uu =
+          SheafOfGroups.Torsors.Hom.map (cc j.1 j.2.val j.2.property) Z vv →
+        (xs i.2.val i.2.property).totalToTarget Z uu = (xs j.2.val
+            j.2.property).totalToTarget Z vv := by
     intro Z i j uu vv huv
-    have hb1 : R.arrows ((uu.1 ≫ eqToHom (hdd i.1 i.2.1 i.2.2)) ≫ i.2.1) :=
-      R.downward_closed i.2.2 _
-    have e1 : (SheafOfGroups.Torsors.Hom.map (cc i.1 i.2.1 i.2.2) Z uu).1 =
-        (uu.1 ≫ eqToHom (hdd i.1 i.2.1 i.2.2)) ≫ i.2.1 :=
-      (SheafOfGroups.Torsors.Hom.fst_map (cc i.1 i.2.1 i.2.2) uu).trans
-        ((congrArg (uu.1 ≫ ·) (hccb i.1 i.2.1 i.2.2)).trans (Category.assoc _ _ _).symm)
-    have e2 : (SheafOfGroups.Torsors.Hom.map (cc j.1 j.2.1 j.2.2) Z vv).1 =
-        (vv.1 ≫ eqToHom (hdd j.1 j.2.1 j.2.2)) ≫ j.2.1 :=
-      (SheafOfGroups.Torsors.Hom.fst_map (cc j.1 j.2.1 j.2.2) vv).trans
-        ((congrArg (vv.1 ≫ ·) (hccb j.1 j.2.1 j.2.2)).trans (Category.assoc _ _ _).symm)
-    have e3 : (SheafOfGroups.Torsors.Hom.map (cc i.1 i.2.1 i.2.2) Z uu).1 =
-        (SheafOfGroups.Torsors.Hom.map (cc j.1 j.2.1 j.2.2) Z vv).1 := by rw [huv]
-    have hbb : (vv.1 ≫ eqToHom (hdd j.1 j.2.1 j.2.2)) ≫ j.2.1 =
-        (uu.1 ≫ eqToHom (hdd i.1 i.2.1 i.2.2)) ≫ i.2.1 := e2.symm.trans (e3.symm.trans e1)
-    obtain ⟨w₁, hw₁a, hw₁b, hw₁c⟩ := main Z _ hb1 i.1 i.2.1 i.2.2 uu _ rfl rfl
-    obtain ⟨w₂, hw₂a, hw₂b, hw₂c⟩ := main Z _ hb1 j.1 j.2.1 j.2.2 vv _ rfl hbb
+    have hb1 : R.arrows ((uu.1 ≫ eqToHom (hdd i.1 i.2.val i.2.property)) ≫ i.2.val) :=
+      R.downward_closed i.2.property _
+    have e1 : (SheafOfGroups.Torsors.Hom.map (cc i.1 i.2.val i.2.property) Z uu).1 =
+        (uu.1 ≫ eqToHom (hdd i.1 i.2.val i.2.property)) ≫ i.2.val :=
+      (SheafOfGroups.Torsors.Hom.fst_map (cc i.1 i.2.val i.2.property) uu).trans
+        ((congrArg (uu.1 ≫ ·) (hccb i.1 i.2.val i.2.property)).trans (Category.assoc _ _ _).symm)
+    have e2 : (SheafOfGroups.Torsors.Hom.map (cc j.1 j.2.val j.2.property) Z vv).1 =
+        (vv.1 ≫ eqToHom (hdd j.1 j.2.val j.2.property)) ≫ j.2.val :=
+      (SheafOfGroups.Torsors.Hom.fst_map (cc j.1 j.2.val j.2.property) vv).trans
+        ((congrArg (vv.1 ≫ ·) (hccb j.1 j.2.val j.2.property)).trans (Category.assoc _ _ _).symm)
+    have e3 : (SheafOfGroups.Torsors.Hom.map (cc i.1 i.2.val i.2.property) Z uu).1 =
+        (SheafOfGroups.Torsors.Hom.map (cc j.1 j.2.val j.2.property) Z vv).1 := by rw [huv]
+    have hbb : (vv.1 ≫ eqToHom (hdd j.1 j.2.val j.2.property)) ≫ j.2.val =
+        (uu.1 ≫ eqToHom
+            (hdd i.1 i.2.val i.2.property)) ≫ i.2.val := e2.symm.trans (e3.symm.trans e1)
+    obtain ⟨w₁, hw₁a, hw₁b, hw₁c⟩ := main Z _ hb1 i.1 i.2.val i.2.property uu _ rfl rfl
+    obtain ⟨w₂, hw₂a, hw₂b, hw₂c⟩ := main Z _ hb1 j.1 j.2.val j.2.property vv _ rfl hbb
     have hw : w₁ = w₂ :=
       (SheafOfGroups.Torsors.Hom.bijOn_map (cc Z.unop _ hb1) Z
         (eqToHom (hdd Z.unop _ hb1).symm)).injOn hw₁b hw₂b
@@ -662,7 +664,7 @@ theorem forget_hglue (hX : Presheaf.IsSheaf (BigFppfOver.topology B S hS) X)
   have hcover : ∀ (Z : BigFppfOver B S hS)
       (q : (totalPresheaf (y.pullback h)).obj (op Z)),
       (Space.familyImage (fun i : (W : BigFppfOver B S hS) × {g : W ⟶ V // R.arrows g} =>
-          totalPresheafMap (cc i.1 i.2.1 i.2.2))).sieveOfSection q ∈
+          totalPresheafMap (cc i.1 i.2.val i.2.property))).sieveOfSection q ∈
         BigFppfOver.topology B S hS Z := by
     intro Z q
     refine (BigFppfOver.topology B S hS).superset_covering ?_
@@ -676,33 +678,33 @@ theorem forget_hglue (hX : Presheaf.IsSheaf (BigFppfOver.topology B S hS) X)
     exact ⟨⟨W, ⟨g ≫ q.1, hg⟩⟩, uu, huu⟩
   obtain ⟨ψ, hψ, -⟩ := Space.glueHom (BigFppfOver.topology B S hS)
     (fun i : (W : BigFppfOver B S hS) × {g : W ⟶ V // R.arrows g} =>
-      totalPresheafMap (cc i.1 i.2.1 i.2.2)) hcover hX
-    (fun i => targetHom (xs i.2.1 i.2.2)) (fun Z i j uu vv huv => hphi Z i j uu vv huv)
+      totalPresheafMap (cc i.1 i.2.val i.2.property)) hcover hX
+    (fun i => targetHom (xs i.2.val i.2.property)) (fun Z i j uu vv huv => hphi Z i j uu vv huv)
   have hψ' : ∀ (i : (W : BigFppfOver B S hS) × {g : W ⟶ V // R.arrows g})
-      (V' : (BigFppfOver B S hS)ᵒᵖ) (uu : (xs i.2.1 i.2.2).Total V'),
-      ψ.app V' (SheafOfGroups.Torsors.Hom.map (cc i.1 i.2.1 i.2.2) V' uu) =
-        (xs i.2.1 i.2.2).totalToTarget V' uu :=
+      (V' : (BigFppfOver B S hS)ᵒᵖ) (uu : (xs i.2.val i.2.property).Total V'),
+      ψ.app V' (SheafOfGroups.Torsors.Hom.map (cc i.1 i.2.val i.2.property) V' uu) =
+        (xs i.2.val i.2.property).totalToTarget V' uu :=
     fun i V' uu => ConcreteCategory.congr_hom (NatTrans.congr_app (hψ i) V') uu
   -- the glued map is equivariant, checked on the covering family
   have hequiv : ∀ (V' : (BigFppfOver B S hS)ᵒᵖ) (g : G) (q : (y.pullback h).Total V'),
       ψ.app V' ((y.pullback h).totalSmul
           (constantSheafOfGroupsUnit (BigFppfOver.topology B S hS) G V' g) q) =
-        (ρ g).hom.app V' (ψ.app V' q) := by
+        (ρ g).asIso.hom.app V' (ψ.app V' q) := by
     intro V' g q
-    have key : totalPresheafSmul (y.pullback h) g ≫ ψ = ψ ≫ (ρ g).hom := by
+    have key : totalPresheafSmul (y.pullback h) g ≫ ψ = ψ ≫ (ρ g).asIso.hom := by
       refine Space.hom_ext_of_familyImage_cover (BigFppfOver.topology B S hS)
         (fun i : (W : BigFppfOver B S hS) × {g : W ⟶ V // R.arrows g} =>
-          totalPresheafMap (cc i.1 i.2.1 i.2.2)) hcover hX _ _ ?_
+          totalPresheafMap (cc i.1 i.2.val i.2.property)) hcover hX _ _ ?_
       intro i
       ext V'' uu
-      show ψ.app V'' ((y.pullback h).totalSmul _
-          (SheafOfGroups.Torsors.Hom.map (cc i.1 i.2.1 i.2.2) V'' uu)) =
-        (ρ g).hom.app V'' (ψ.app V'' (SheafOfGroups.Torsors.Hom.map
-          (cc i.1 i.2.1 i.2.2) V'' uu))
-      rw [← SheafOfGroups.Torsors.Hom.map_equivariant (cc i.1 i.2.1 i.2.2) V'' _ uu]
+      change ψ.app V'' ((y.pullback h).totalSmul _
+          (SheafOfGroups.Torsors.Hom.map (cc i.1 i.2.val i.2.property) V'' uu)) =
+        (ρ g).asIso.hom.app V'' (ψ.app V'' (SheafOfGroups.Torsors.Hom.map
+          (cc i.1 i.2.val i.2.property) V'' uu))
+      rw [← SheafOfGroups.Torsors.Hom.map_equivariant (cc i.1 i.2.val i.2.property) V'' _ uu]
       exact (hψ' i V'' _).trans
-        (((xs i.2.1 i.2.2).totalToTarget_totalSmul V'' g uu).trans
-          (congrArg (fun zz => (ρ g).hom.app V'' zz) (hψ' i V'' uu).symm))
+        (((xs i.2.val i.2.property).totalToTarget_totalSmul V'' g uu).trans
+          (congrArg (fun zz => (ρ g).asIso.hom.app V'' zz) (hψ' i V'' uu).symm))
     exact ConcreteCategory.congr_hom (NatTrans.congr_app key V') q
   refine ⟨ofTotal (y.pullback h) (fun V' q => ψ.app V' q)
       (fun hh q => ConcreteCategory.congr_hom (ψ.naturality hh) q) hequiv,

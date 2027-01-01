@@ -130,8 +130,8 @@ theorem isEffectiveCartierDivisor_familyFitting [IsIntegral T] (M : (pullback fX
     exact ha Γ(T, T.basicOpen r)
   refine ⟨T.affineBasicOpen (U := ⟨V₀, hV₀⟩) r, hxr,
     algebraMap Γ(T, V₀) Γ(T, T.basicOpen r) a, ?_, hD⟩
-  have : Nonempty (T.affineBasicOpen (U := ⟨V₀, hV₀⟩) r).1 := ⟨⟨x, hxr⟩⟩
-  have : IsDomain Γ(T, (T.affineBasicOpen (U := ⟨V₀, hV₀⟩) r).1) :=
+  have : Nonempty (T.affineBasicOpen (U := ⟨V₀, hV₀⟩) r).val := ⟨⟨x, hxr⟩⟩
+  have : IsDomain Γ(T, (T.affineBasicOpen (U := ⟨V₀, hV₀⟩) r).val) :=
     IsIntegral.component_integral _
   refine mem_nonZeroDivisors_of_ne_zero fun h0 => ?_
   obtain ⟨q, hq⟩ := hq
@@ -143,7 +143,7 @@ theorem isEffectiveCartierDivisor_familyFitting [IsIntegral T] (M : (pullback fX
       (U := T.affineBasicOpen (U := ⟨V₀, hV₀⟩) r) hy).2 ?_
     rw [hD, h0, Scheme.mem_zeroLocus_iff]
     intro f hf
-    have hf' : f ∈ Ideal.span ({0} : Set Γ(T, (T.affineBasicOpen (U := ⟨V₀, hV₀⟩) r).1)) := hf
+    have hf' : f ∈ Ideal.span ({0} : Set Γ(T, (T.affineBasicOpen (U := ⟨V₀, hV₀⟩) r).val)) := hf
     rw [Ideal.mem_span_singleton, zero_dvd_iff] at hf'
     rw [hf', Scheme.basicOpen_zero]
     exact fun h => h

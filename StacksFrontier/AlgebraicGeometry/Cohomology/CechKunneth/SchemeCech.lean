@@ -111,9 +111,9 @@ def cechToHyper (p : ℕ) : H (sectionsK X φ F) U p →ₗ[k]
     (ModuleCat.restrictScalars (show k →+* SectionRing (ringSheaf X.sheaf) ⊤ from φ)).obj
       (hypercohomology X.sheaf (singlePlus X.sheaf F 0) ((p : ℤ) + 0)) :=
   Submodule.liftQ _
-    { toFun := fun c => classK X φ F U hU c.1 c.2
-      map_add' := fun c c' => classK_add X φ F U hU c.1 c'.1 c.2 c'.2
-      map_smul' := fun a c => classK_smul X φ F U hU a c.1 c.2 }
+    { toFun := fun c => classK X φ F U hU c.val c.property
+      map_add' := fun c c' => classK_add X φ F U hU c.val c'.val c.property c'.property
+      map_smul' := fun a c => classK_smul X φ F U hU a c.val c.property }
     (by
       cases p with
       | zero =>
@@ -189,7 +189,7 @@ theorem isZero_rightDerived_singlePlus_of_isAffineOpen_inter (F : X.Modules) [F.
     (s : Fin (r + 1) → J) (m : ℕ) (hm : 0 < m) :
     IsZero
       (((_root_.SheafOfModules.evaluation.{u} (ringSheaf X.sheaf) (op (⨅ k, V (s k)))).rightDerived
-        m).obj ((singlePlus X.sheaf F 0).1.X q)) := by
+        m).obj ((singlePlus X.sheaf F 0).obj.X q)) := by
   by_cases hq : q = 0
   · subst hq
     exact (Stacks.Cohomology.Cech.isZero_rightDerived_evaluation_of_isZero_hgroup X _ F m

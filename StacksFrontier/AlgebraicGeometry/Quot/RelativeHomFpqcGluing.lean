@@ -84,8 +84,8 @@ to the overlaps themselves, and applied to the first, in the form
 homomorphism.  The base-changed modules `F_T`, `G_T` are quasi-coherent by Stacks 03GA. -/
 @[stacks 08K3]
 theorem tripleRestrictionsAgree_iff_existsUnique_sourceHom
-    (ha : IsFppfCovering B S hS (fun i ↦ (Xi i).1) fun i ↦ (a i).hom)
-    (hb : ∀ i j, IsFppfCovering B S hS (fun k ↦ (Xijk i j k).1) fun k ↦ (b i j k).hom)
+    (ha : IsFppfCovering B S hS (fun i ↦ (Xi i).obj) fun i ↦ (a i).hom)
+    (hb : ∀ i j, IsFppfCovering B S hS (fun k ↦ (Xijk i j k).obj) fun k ↦ (b i j k).hom)
     (α : ∀ i, (modulePullback B S hS (s.memberToSource a T i)).obj s.F ⟶
       (modulePullback B S hS (s.memberToSource a T i)).obj s.G) :
     s.TripleRestrictionsAgree a T b α ↔

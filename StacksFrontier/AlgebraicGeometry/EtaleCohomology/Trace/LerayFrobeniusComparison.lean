@@ -51,22 +51,22 @@ def IsLPowerTorsion (ℓ : ℕ) [Fact ℓ.Prime] (X : Scheme.{u}) :
 
 variable (B : BigEtaleSite.{u}) (ℓ : ℕ) [Fact ℓ.Prime] {U W : B.Scheme} (g : U ⟶ W)
   (jg : CompactificationOf (Over.mk (B.inclusion.map g))) {k : Type u} [Field k] [Fintype k]
-  (fW : W.1 ⟶ Spec (.of k)) (jW : CompactificationOf (Over.mk fW))
+  (fW : W.obj ⟶ Spec (.of k)) (jW : CompactificationOf (Over.mk fW))
   (kbar : Type u) [Field kbar] [Algebra k kbar] (p q : ℕ) [Fact p.Prime] [CharP k p]
   (hcard : Fintype.card k = p ^ q)
 
 /-- `K ↦ Rg_! K` on ℓ-power torsion sheaves placed in degree `0`. -/
 abbrev LAdicSheaf.torsionLowerShriek :
-    (IsLPowerTorsion ℓ U.1).FullSubcategory ⥤
-      DerivedCategory.Plus (EtaleModules.{u, 0} ℤ_[ℓ] W.1) :=
-  (IsLPowerTorsion ℓ U.1).ι ⋙ singlePlus _ ⋙ DerivedCategory.Plus.Q ⋙
+    (IsLPowerTorsion ℓ U.obj).FullSubcategory ⥤
+      DerivedCategory.Plus (EtaleModules.{u, 0} ℤ_[ℓ] W.obj) :=
+  (IsLPowerTorsion ℓ U.obj).ι ⋙ singlePlus _ ⋙ DerivedCategory.Plus.Q ⋙
     derivedLowerShriek.{u, 0} (B.inclusion.map g) jg ℤ_[ℓ]
 
 /-- `K ↦ RΓ_c(U_k̄, K)` on ℓ-power torsion sheaves placed in degree `0`. -/
 abbrev LAdicSheaf.torsionCompactSupport
     (jU : CompactificationOf (Over.mk (B.inclusion.map g ≫ fW))) :
-    (IsLPowerTorsion ℓ U.1).FullSubcategory ⥤ DerivedCategory.Plus (ModuleCat.{u + 1} ℤ_[ℓ]) :=
-  (IsLPowerTorsion ℓ U.1).ι ⋙ singlePlus _ ⋙
+    (IsLPowerTorsion ℓ U.obj).FullSubcategory ⥤ DerivedCategory.Plus (ModuleCat.{u + 1} ℤ_[ℓ]) :=
+  (IsLPowerTorsion ℓ U.obj).ι ⋙ singlePlus _ ⋙
     compactSupportFrobeniusFunctor.{u, 0} ℤ_[ℓ] (B.inclusion.map g ≫ fW) jU kbar
 
 /-- **The Leray comparison with Frobenius** (Tags 0F7J, 0F7L): for some compactification `j_U` of
@@ -75,12 +75,12 @@ computing `Rg_!` (`C K ≅ Rg_! K` in `D⁺(W_ét)`, naturally), and a natural i
 `RΓ_c(U_k̄, K) ≅ RΓ_c(W_k̄, C K)` commuting with the canonical geometric Frobenius. -/
 def LAdicSheaf.LerayFrobeniusComparison : Prop :=
   ∃ (jU : CompactificationOf (Over.mk (B.inclusion.map g ≫ fW)))
-    (C : (IsLPowerTorsion ℓ U.1).FullSubcategory ⥤
-      CochainComplex.Plus (EtaleModules.{u, 0} ℤ_[ℓ] W.1))
+    (C : (IsLPowerTorsion ℓ U.obj).FullSubcategory ⥤
+      CochainComplex.Plus (EtaleModules.{u, 0} ℤ_[ℓ] W.obj))
     (_ : C ⋙ DerivedCategory.Plus.Q ≅ LAdicSheaf.torsionLowerShriek B ℓ g jg)
     (φ : LAdicSheaf.torsionCompactSupport B ℓ g fW kbar jU ≅
       C ⋙ compactSupportFrobeniusFunctor.{u, 0} ℤ_[ℓ] fW jW kbar),
-    Functor.whiskerLeft ((IsLPowerTorsion ℓ U.1).ι ⋙ singlePlus _)
+    Functor.whiskerLeft ((IsLPowerTorsion ℓ U.obj).ι ⋙ singlePlus _)
         (canonicalCompactSupportFrobeniusNatTrans.{u, 0} ℤ_[ℓ] (B.inclusion.map g ≫ fW) jU kbar
           p q hcard) ≫ φ.hom =
       φ.hom ≫ Functor.whiskerLeft C

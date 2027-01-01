@@ -33,11 +33,14 @@ Stacks 0DN4.
 * [Stacks Project, Tag 0733](https://stacks.math.columbia.edu/tag/0733)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.modules_enoughInjectives
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Stacks.Cohomology.SiteModules
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 
@@ -64,38 +67,38 @@ and an `𝒪_Y`-module `𝒩` with `R^q h_*𝒩 = 0` for `q > 0`,
 def twistedCohomologyRestrictScalarsIsoOfAcyclic {X Y : AlgebraicSpaces B (Spec (.of A)) hA}
     (g : X ⟶ (schemeSpace V :
       AlgebraicSpaces B (Spec (.of A)) hA)) (h : Y ⟶ X) {r : ℕ}
-    (L : Fin r → Modules.{u, u} B (Spec (.of A)) hA X.1 X.2)
-    [∀ j, Stacks.SheafOfModules.IsInvertible (structurePresheaf B (Spec (.of A)) hA X.1)
+    (L : Fin r → Modules.{u, u} B (Spec (.of A)) hA X.obj X.property)
+    [∀ j, Stacks.SheafOfModules.IsInvertible (structurePresheaf B (Spec (.of A)) hA X.obj)
       (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B (Spec (.of A)) hA X.1 X.2).O).property (L j)]
-    (N : Modules.{u, u} B (Spec (.of A)) hA Y.1 Y.2)
+        (smallEtaleRingedSite B (Spec (.of A)) hA X.obj X.property).O).property (L j)]
+    (N : Modules.{u, u} B (Spec (.of A)) hA Y.obj Y.property)
     (hN : ∀ q, 0 < q →
-      have := hasInjectiveResolutions_modules B (Spec (.of A)) hA Y.1 Y.2
+      have := hasInjectiveResolutions_modules B (Spec (.of A)) hA Y.obj Y.property
       IsZero (((modulePushforward B (Spec (.of A)) hA h).rightDerived q).obj N))
     (n : Fin r → ℤ) (i : ℕ) :
     haveI := fun j => stacksIsInvertible_modulePullback_obj B (Spec (.of A)) hA h (L j)
-    (ModuleCat.restrictScalars (baseRingHom A B hA X.1 X.2)).obj
+    (ModuleCat.restrictScalars (baseRingHom A B hA X.obj X.property)).obj
         (((globalSectionsFunctor.{u + 1, u, u, u}
           (Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B (Spec (.of A)) hA X.1 X.2).O)).rightDerived i).obj
-          (twistedModule B (Spec (.of A)) hA X.1 X.2
+            (smallEtaleRingedSite B (Spec (.of A)) hA X.obj X.property).O)).rightDerived i).obj
+          (twistedModule B (Spec (.of A)) hA X.obj X.property
             ((modulePushforward B (Spec (.of A)) hA h).obj N) L n)) ≅
-      (ModuleCat.restrictScalars (baseRingHom A B hA Y.1 Y.2)).obj
+      (ModuleCat.restrictScalars (baseRingHom A B hA Y.obj Y.property)).obj
         (((globalSectionsFunctor.{u + 1, u, u, u}
           (Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B (Spec (.of A)) hA Y.1 Y.2).O)).rightDerived i).obj
-          (twistedModule B (Spec (.of A)) hA Y.1 Y.2 N
+            (smallEtaleRingedSite B (Spec (.of A)) hA Y.obj Y.property).O)).rightDerived i).obj
+          (twistedModule B (Spec (.of A)) hA Y.obj Y.property N
             (fun j => (modulePullback B (Spec (.of A)) hA h).obj (L j)) n)) :=
   haveI := fun j => stacksIsInvertible_modulePullback_obj B (Spec (.of A)) hA h (L j)
-  have := hasInjectiveResolutions_modules B (Spec (.of A)) hA Y.1 Y.2
-  have := hasInjectiveResolutions_modules B (Spec (.of A)) hA X.1 X.2
-  (ModuleCat.restrictScalars (baseRingHom A B hA X.1 X.2)).mapIso
+  have := hasInjectiveResolutions_modules B (Spec (.of A)) hA Y.obj Y.property
+  have := hasInjectiveResolutions_modules B (Spec (.of A)) hA X.obj X.property
+  (ModuleCat.restrictScalars (baseRingHom A B hA X.obj X.property)).mapIso
       (((globalSectionsFunctor.{u + 1, u, u, u}
           (Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B (Spec (.of A)) hA X.1 X.2).O)).rightDerived i).mapIso
+            (smallEtaleRingedSite B (Spec (.of A)) hA X.obj X.property).O)).rightDerived i).mapIso
         (modulePushforwardTwistedModuleIso B (Spec (.of A)) hA h L n N).symm) ≪≫
     cohomologyRestrictScalarsIsoOfAcyclic V g h _
-      (fun q hq => (isZero_twistedModule_of_isZero B (Spec (.of A)) hA X.1 X.2 L n
+      (fun q hq => (isZero_twistedModule_of_isZero B (Spec (.of A)) hA X.obj X.property L n
         (hN q hq)).of_iso
           (rightDerivedModulePushforwardTwistedModuleIso B (Spec (.of A)) hA h L n q N)) i
 

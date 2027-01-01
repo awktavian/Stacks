@@ -23,6 +23,10 @@ images ([Stacks, Tag 079W]) and the composition isomorphism of restrictions of s
 * [Stacks Project, Tag 079W](https://stacks.math.columbia.edu/tag/079W)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
@@ -130,7 +134,7 @@ variable {A B C : Type u} [CommRing A] [CommRing B] [CommRing C] (ψ : A →+* B
 isomorphism of restrictions of scalars. -/
 theorem derivedRestrictScalarsComp_eq :
     StacksDraft.DerivedInverseLimit.derivedRestrictScalarsComp.{u, u} ψ χ (χ.comp ψ) rfl =
-      Functor.mapDerivedCategoryCompIso
+      Functor.mapDerivedCategoryCompIsoOfCompIso
         (ModuleCat.restrictScalarsComp'.{u} ψ χ (χ.comp ψ) rfl).symm := by
   refine Iso.ext (Localization.natTrans_ext DerivedCategory.Q
     (HomologicalComplex.quasiIso (ModuleCat.{u} C) (ComplexShape.up ℤ)) fun E => ?_)
@@ -191,7 +195,7 @@ theorem derivedAdjunction_unit_comp_compIso_inv
       (Stacks.DerivedPullback.Composition.derivedPullbackCompIsoCanonical f g))
     (derivedAdjunction (f ≫ g)) M
   rw [← h, Category.assoc]
-  show _ ≫ (derivedPushforwardCompIso f g).hom.app _ ≫
+  change _ ≫ (derivedPushforwardCompIso f g).hom.app _ ≫
     (derivedPushforwardCompIso f g).inv.app _ = _
   rw [Iso.hom_inv_id_app, Category.comp_id]
   simp [Adjunction.ofNatIsoLeft_unit, Adjunction.comp_unit_app]
@@ -368,15 +372,18 @@ theorem lerayHom_comp_rhs
     (χ.comp ψ) rfl).inv.naturality ((sectionsUnit f'').app K)
   simp only [Functor.comp_map] at hc
   simp only [reassoc_of% hc]
-  rw [← Functor.map_comp_assoc ((ModuleCat.restrictScalars ψ).mapDerivedCategory)
-    ((ModuleCat.restrictScalars χ).mapDerivedCategory.map ((sectionsUnit f'').app K)),
-    lerayHom_fac_app, lerayUnit_app]
+  have h₁ := congrArg (ModuleCat.restrictScalars ψ).mapDerivedCategory.map
+    (lerayHom_fac_app χ f' f'' j wj K)
+  rw [Functor.map_comp, lerayUnit_app] at h₁
+  rw [reassoc_of% h₁]
   simp only [Functor.map_comp, Category.assoc]
   have hn := (lerayHom ψ f f' i wi).naturality
     ((derivedPushforwardUnit j.toLRSHom.toShHom).app K)
   simp only [Functor.comp_map, Functor.comp_obj] at hn
-  rw [hn, reassoc_of% lerayHom_fac_app, lerayUnit_app]
-  simp only [Category.assoc]
+  have h₂ := lerayHom_fac_app ψ f f' i wi
+    (((modulePushforward j.toLRSHom.toShHom).mapHomotopyCategory (ComplexShape.up ℤ)).obj K)
+  rw [lerayUnit_app] at h₂
+  rw [hn, reassoc_of% h₂]
 
 /-- **The cocycle condition for the Leray isomorphism.** Along `X'' --j--> X' --i--> X` over
 `A --ψ--> B --χ--> C`, the Leray comparison along `j ≫ i`, followed by the inverse composition
@@ -430,9 +437,9 @@ theorem lerayIso_inv_comp
           ((lerayIso χ f' f'' j wj).inv.app Y) := by
   have h := lerayHom_comp ψ χ f f' f'' i j wi wj Y
   rw [← Iso.app_inv, Iso.inv_comp_eq, Iso.app_hom]
-  show _ = (lerayHom (χ.comp ψ) f f'' (j ≫ i) (comp_w ψ χ f f' f'' i j wi wj)).app Y ≫ _
+  change _ = (lerayHom (χ.comp ψ) f f'' (j ≫ i) (comp_w ψ χ f f' f'' i j wi wj)).app Y ≫ _
   rw [reassoc_of% h]
-  show _ = _ ≫ (ModuleCat.restrictScalars ψ).mapDerivedCategory.map
+  change _ = _ ≫ (ModuleCat.restrictScalars ψ).mapDerivedCategory.map
       ((lerayIso χ f' f'' j wj).hom.app Y) ≫ (lerayIso ψ f f' i wi).hom.app _ ≫
     (lerayIso ψ f f' i wi).inv.app _ ≫ _
   rw [Iso.hom_inv_id_app_assoc, ← Functor.map_comp, Iso.hom_inv_id_app]
@@ -518,13 +525,13 @@ theorem pullbackSectionsMap_comp
           ((ModuleCat.restrictScalars χ).mapDerivedCategory.map
             ((sections f'').map ((pullbackCompHom i j).app G))) := by
   simp only [pullbackSectionsMap, Category.assoc]
-  rw [lerayIso_inv_comp ψ χ f f' f'' i j wi wj, ← Functor.map_comp_assoc,
-    derivedAdjunction_unit_comp_compInv]
+  have h₁ := congrArg (sections f).map (derivedAdjunction_unit_comp_compInv i j G)
+  rw [Functor.map_comp] at h₁
+  rw [lerayIso_inv_comp ψ χ f f' f'' i j wi wj, reassoc_of% h₁]
   have n3 := congrArg (ModuleCat.restrictScalars ψ).mapDerivedCategory.map
     (lerayIso_inv_naturality χ f' f'' j wj ((pullbackCompHom i j).app G))
   simp only [Functor.map_comp, Category.assoc] at n3 ⊢
-  rw [reassoc_of% lerayIso_inv_naturality ψ f f' i wi,
-    reassoc_of% lerayIso_inv_naturality ψ f f' i wi, n3]
+  simp only [reassoc_of% lerayIso_inv_naturality ψ f f' i wi, n3]
   rfl
 
 end PullbackCocycle

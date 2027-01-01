@@ -80,7 +80,7 @@ theorem isRationallyEquivalentToZeroWithinCanonical_flatPullbackMap_pushforward_
     ((V.subspace.preimage f).ι ≫ sX) hV'good (V.subspace.ι ≫ sY)
     (isGood_integralClosedSubspace D sY hY V) (V.subspace.fromPreimage f)
     (fromPreimage_comp_ι_comp D sX sY f hbase V) r hpr.1 hpr.2 V.isIntegralSpace hk g
-    (fun W => spaceMultiplicity D (V.subspace.preimage f).toFunctor hV'good.1 W.1)
+    (fun W => spaceMultiplicity D (V.subspace.preimage f).toFunctor hV'good.1 W.val)
     (fun W => W.deltaDimensionClosed_univ_of_isFlat D ((V.subspace.preimage f).ι ≫ sX) hV'good
       (V.subspace.ι ≫ sY) (isGood_integralClosedSubspace D sY hY V)
       (V.subspace.fromPreimage f) (fromPreimage_comp_ι_comp D sX sY f hbase V) r hpr.2 hpr.1
@@ -158,7 +158,7 @@ variable (D : BaseSpaceDimensionSituation.{u})
 equivalent to zero, at the canonical embeddings, inside `f^{-1}(|W|)`. -/
 theorem isRationallyEquivalentToZeroWithinCanonical_zsmul_flatChernDefect_gysin_of_le
     (W : IntegralClosedSubspace D.site D.base D.base_mem X) (hW : deltaDimension D p W = k + 1)
-    (hWE : W.subspace ≤ (vanishingLocus D p hp L s).1) (a : ℤ) :
+    (hWE : W.subspace ≤ (vanishingLocus D p hp L s).val) (a : ℤ) :
     IsRationallyEquivalentToZeroWithinCanonical.{u + 1} D p' hp' (k + (r : ℤ))
       (a • flatChernDefect D p' hp' p hp f.hom hfbase r hflat hr k
         (sectionGysinChernRule D p hp L s hL k) (gysinPullbackChernRule D p hp p' hp' f r L s hL k)
@@ -196,9 +196,9 @@ theorem isRationallyEquivalentToZeroWithinCanonical_zsmul_flatChernDefect_gysin_
     have hsub := subspacePointSet_subset_of_flatPullbackMult_ne_zero D p' hp' p hp f.hom hfbase r
       hflat hr W T hμ
     refine ⟨?_, hsub⟩
-    have hTE : T.subspace ≤ (pullbackSectionVanishingLocus D p hp p' hp' f L s).1 := by
+    have hTE : T.subspace ≤ (pullbackSectionVanishingLocus D p hp p' hp' f L s).val := by
       refine le_of_subspacePointSet_subset_of_integral D hp'.1 _
-        (pullbackSectionVanishingLocus D p hp p' hp' f L s).2 T ?_
+        (pullbackSectionVanishingLocus D p hp p' hp' f L s).property T ?_
       rw [pullbackVanishingLocus_eq_preimage D p hp p' hp' f L s hL, subspacePointSet_preimage]
       exact hsub.trans (Set.preimage_mono (subspacePointSet_mono_of_le D hWE))
     rw [gysinPullbackChernRule, sectionGysinChernRule,

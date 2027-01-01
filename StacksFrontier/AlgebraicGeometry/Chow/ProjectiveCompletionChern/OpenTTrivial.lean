@@ -77,7 +77,7 @@ theorem isStalkBasis_coordT (r : ℕ)
     (hξ : ξ ∈ openT 𝒞) :
     Stacks.Divisors.IsStalkBasis (twist 𝒞) ξ ((twist 𝒞).presheaf.germ ⊤ ξ trivial (coordT 𝒞)) := by
   have : 𝒞.IsQuasicoherent :=
-    Stacks.AlgebraicGeometry.CoherenceCriteria.isQuasicoherent_of_isFiniteLocallyFree _
+    Stacks.AlgebraicGeometry.CoherenceCriteria.isQuasicoherent_of_isFiniteLocallyFree.{u} _
   refine (exists_isAffineOpen_basis_sections 𝒞 r ((proj 𝒞).base ξ)).elim fun V hV => ?_
   obtain ⟨hV, hξV, ⟨b⟩⟩ := hV
   have hW : ξ ∈ openW 𝒞 hV := by rw [openW_eq]; exact ⟨hξ, hξV⟩

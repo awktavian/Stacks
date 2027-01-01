@@ -78,7 +78,7 @@ section is that coordinate, and regularity of the section says that multiplicati
 coordinate is injective; so `c = 1`. -/
 private theorem app_eq_self_of_linearEquiv
     (M : SheafOfModules.{u} (structureRingSheaf B S hS X)) (σ : M.sections) (u : M ⟶ M)
-    (V : SmallEtale B S hS X.1)
+    (V : SmallEtale B S hS X.obj)
     (e : M.val.obj (op V) ≃ₗ[(structureRingSheaf B S hS X).obj.obj (op V)]
       (structureRingSheaf B S hS X).obj.obj (op V))
     (hinj : Function.Injective
@@ -87,7 +87,8 @@ private theorem app_eq_self_of_linearEquiv
     (x : M.val.obj (op V)) :
     u.val.app (op V) x = x := by
   have hcomm : ∀ a b : ToType ((structureRingSheaf B S hS X).obj.obj (op V)), a * b = b * a :=
-    fun a b => mul_comm (G := ToType ((smallEtaleRingedSite B S hS X.1 X.2).O.obj.obj (op V))) a b
+    fun a b => mul_comm (G :=
+        ToType ((smallEtaleRingedSite B S hS X.obj X.property).O.obj.obj (op V))) a b
   set c : ToType ((structureRingSheaf B S hS X).obj.obj (op V)) :=
     e (u.val.app (op V) (e.symm 1)) with hc
   have key : ∀ r : ToType ((structureRingSheaf B S hS X).obj.obj (op V)),
@@ -121,39 +122,41 @@ theorem eq_id_of_comp_eq_of_isInvertible
       (structureRingSheaf B S hS X).property σ)
     (u : M ⟶ M) (hu : M.unitHomEquiv.symm σ ≫ u = M.unitHomEquiv.symm σ) :
     u = 𝟙 M := by
-  have hweak : HasWeakSheafify (smallEtaleRingedSite B S hS X.1 X.2).J AddCommGrpCat.{u} :=
-    inferInstanceAs (HasWeakSheafify (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u})
-  have hloc : (smallEtaleRingedSite B S hS X.1 X.2).J.WEqualsLocallyBijective AddCommGrpCat.{u} :=
-    inferInstanceAs ((SmallEtale.topology B S hS X.1).WEqualsLocallyBijective AddCommGrpCat.{u})
+  have hweak : HasWeakSheafify (smallEtaleRingedSite B S hS X.obj X.property).J AddCommGrpCat.{u} :=
+    inferInstanceAs (HasWeakSheafify (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u})
+  have hloc : (smallEtaleRingedSite B S hS X.obj
+      X.property).J.WEqualsLocallyBijective AddCommGrpCat.{u} :=
+    inferInstanceAs ((SmallEtale.topology B S hS X.obj).WEqualsLocallyBijective AddCommGrpCat.{u})
   have hinv : Stacks.SheafOfModules.IsInvertible
-      (smallEtaleRingedSite B S hS X.1 X.2).O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).property M :=
+      (smallEtaleRingedSite B S hS X.obj X.property).O.obj
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O).property M :=
     Stacks.SheafOfModules.IsInvertible.ofAlgebraicGeometry _ _ _ hM
   have hsec : SheafOfModules.sectionsMap u σ = σ :=
     M.unitHomEquiv.symm.injective
       ((SheafOfModules.unitHomEquiv_symm_comp σ u).symm.trans hu)
-  have hval : ∀ W : (SmallEtale B S hS X.1)ᵒᵖ, u.val.app W (σ.eval W) = σ.eval W :=
+  have hval : ∀ W : (SmallEtale B S hS X.obj)ᵒᵖ, u.val.app W (σ.eval W) = σ.eval W :=
     fun W => congrArg (fun t : M.sections => t.eval W) hsec
   have hreg := (isRegularSection_iff_forall_injective_smul B S hS X M σ).1 hσ
   refine SheafOfModules.hom_ext (PresheafOfModules.hom_ext fun W => ?_)
   refine ModuleCat.hom_ext (LinearMap.ext fun x => ?_)
-  show u.val.app W x = x
+  change u.val.app W x = x
   obtain ⟨T, hT, htriv⟩ := Stacks.SheafOfModules.locallyOnCovering_nonempty_over_iso_unit
-    (smallEtaleRingedSite B S hS X.1 X.2).O (structureRingSheaf B S hS X).property M
-    (smallEtaleRingedSite_isLocallyRinged B S hS X.1 X.2).2 W.unop
+    (smallEtaleRingedSite B S hS X.obj X.property).O (structureRingSheaf B S hS X).property M
+    (smallEtaleRingedSite_isLocallyRinged B S hS X.obj X.property).2 W.unop
   refine Stacks.SheafOfModules.ChangeOfRings.sections_ext M hT (fun {Y} {g} hg => ?_)
   obtain ⟨eY⟩ := htriv g hg
   have hchart : ∀ y : M.val.obj (op Y), u.val.app (op Y) y = y :=
     app_eq_self_of_linearEquiv B S hS X M σ u Y
       ((SheafOfModules.evaluation ((structureRingSheaf B S hS X).over Y)
         (op (Over.mk (𝟙 Y)))).mapIso eY).toLinearEquiv (hreg (op Y)) (hval (op Y))
-  show M.val.map g.op (u.val.app W x) = M.val.map g.op x
+  change M.val.map g.op (u.val.app W x) = M.val.map g.op x
   rw [← PresheafOfModules.naturality_apply u.val g.op x]
   exact hchart (M.val.map g.op x)
 
 /-! ### Uniqueness of the isomorphism of Stacks 0847, part (2) -/
 
-variable (D : ClosedSubspaces B S hS X.1) (hD : IsEffectiveCartierDivisor B S hS X D)
+variable (D : ClosedSubspaces B S hS X.obj) (hD : IsEffectiveCartierDivisor B S hS X D)
 
 /-- **Stacks 0847, part (2): the isomorphism is unique.**  Let `D ⊆ X` be an effective Cartier
 divisor on an algebraic space `X` and let `s` be a global section of an `𝒪_X`-module `L`.  Two

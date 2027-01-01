@@ -98,7 +98,7 @@ theorem exists_isAffineOpen_isIrreducible (X : Scheme.{u}) [IsLocallyNoetherian 
   obtain ⟨W, hWaff, hyW, hWO⟩ :=
     exists_isAffineOpen_mem_and_subset (U := ⟨O, hOopen⟩) hy
   exact ⟨W, hWaff,
-    ⟨⟨y, hyW⟩, (isIrreducible_irreducibleComponent (x := x)).2.open_subset W.2
+    ⟨⟨y, hyW⟩, (isIrreducible_irreducibleComponent (x := x)).2.open_subset W.is_open'
       (hWO.trans hOT)⟩⟩
 
 namespace Stack

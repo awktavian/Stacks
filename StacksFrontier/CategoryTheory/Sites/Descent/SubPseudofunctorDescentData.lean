@@ -149,7 +149,7 @@ theorem toDescentData_comp_subDescentDataFunctor :
     P.fullsubcategory.toDescentData f ⋙ subDescentDataFunctor P f =
       ObjectProperty.lift (subDescentDataProp P f)
         ((P.prop (.mk (op S))).ι ⋙ F.toDescentData f)
-        (fun M _ ↦ P.map_obj M.2 _) := rfl
+        (fun M _ ↦ P.map_obj M.property _) := rfl
 
 end Stacks.Descent
 

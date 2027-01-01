@@ -78,55 +78,56 @@ theorem exists_mul_T_neg_mem (f : LaurentPolynomial Γ(X, W)) :
 /-- The functions on the chart `π⁻¹W` of the deformation space, `W` affine, embedded into the
 Laurent polynomials over `Γ(X, W)`. -/
 def chartLaurent (W : X.affineOpens) :
-    Γ(deformationSpace I, deformationSpaceToBase I ⁻¹ᵁ W.1) →+* LaurentPolynomial Γ(X, W.1) :=
-  (extReesLaurent I W.1).comp
-    (RingEquiv.ofBijective (chartRingHom I W.1) (bijective_chartRingHom I W)).symm.toRingHom
+    Γ(deformationSpace I, deformationSpaceToBase I ⁻¹ᵁ W.val) →+* LaurentPolynomial Γ(X, W.val) :=
+  (extReesLaurent I W.val).comp
+    (RingEquiv.ofBijective (chartRingHom I W.val) (bijective_chartRingHom I W)).symm.toRingHom
 
 /-- On a homogeneous section `x` over `W`, `chartLaurent` agrees with the Laurent embedding of
 `x`. -/
 theorem chartLaurent_chartRingHom (W : X.affineOpens)
-    (x : (extReesGradedAlgebra I).toPresheafGradedAlgebra.Total (op W.1)) :
-    chartLaurent I W (chartRingHom I W.1 x) = extReesLaurent I W.1 x := by
+    (x : (extReesGradedAlgebra I).toPresheafGradedAlgebra.Total (op W.val)) :
+    chartLaurent I W (chartRingHom I W.val x) = extReesLaurent I W.val x := by
   simp only [chartLaurent, RingHom.comp_apply, RingEquiv.toRingHom_eq_coe, RingHom.coe_coe]
   exact congrArg _ ((RingEquiv.ofBijective _ (bijective_chartRingHom I W)).symm_apply_apply x)
 
 /-- `t⁻¹` on the chart goes to `T⁻¹`. -/
 theorem chartLaurent_paramChartOf (W : X.affineOpens) :
-    chartLaurent I W (paramChartOf I W.1) = LaurentPolynomial.T (-1) :=
-  (chartLaurent_chartRingHom I W (paramTotal I W.1)).trans (extReesLaurent_paramTotal I W.1)
+    chartLaurent I W (paramChartOf I W.val) = LaurentPolynomial.T (-1) :=
+  (chartLaurent_chartRingHom I W (paramTotal I W.val)).trans (extReesLaurent_paramTotal I W.val)
 
 /-- A power of `t⁻¹` on the chart goes to the corresponding power of `T⁻¹`. -/
 private theorem chartLaurent_paramChartOf_pow (W : X.affineOpens) (n : ℕ) :
-    chartLaurent I W (paramChartOf I W.1 ^ n) = LaurentPolynomial.T (-(n : ℤ)) := by
+    chartLaurent I W (paramChartOf I W.val ^ n) = LaurentPolynomial.T (-(n : ℤ)) := by
   rw [map_pow, chartLaurent_paramChartOf, LaurentPolynomial.T_pow, mul_neg_one]
 
 /-- **The functions on the chart `π⁻¹W` with `t⁻¹` inverted are the Laurent polynomials.** -/
 theorem isLocalization_chartLaurent (W : X.affineOpens) :
     letI := (chartLaurent I W).toAlgebra
-    IsLocalization.Away (paramChartOf I W.1) (LaurentPolynomial Γ(X, W.1)) := by
+    IsLocalization.Away (paramChartOf I W.val) (LaurentPolynomial Γ(X, W.val)) := by
   let := (chartLaurent I W).toAlgebra
   refine ⟨fun y => ?_, fun z => ?_, fun {x y} h => ?_⟩
   · obtain ⟨_, ⟨n, rfl⟩⟩ := y
-    change IsUnit (chartLaurent I W (paramChartOf I W.1 ^ n))
+    change IsUnit (chartLaurent I W (paramChartOf I W.val ^ n))
     rw [chartLaurent_paramChartOf_pow]
     exact LaurentPolynomial.isUnit_T _
-  · obtain ⟨N, hN⟩ := exists_mul_T_neg_mem I W.1 z
+  · obtain ⟨N, hN⟩ := exists_mul_T_neg_mem I W.val z
     obtain ⟨x, hx⟩ := hN N le_rfl
-    refine ⟨(chartRingHom I W.1 x, ⟨paramChartOf I W.1 ^ N, ⟨N, rfl⟩⟩), ?_⟩
-    change z * chartLaurent I W (paramChartOf I W.1 ^ N) = chartLaurent I W (chartRingHom I W.1 x)
+    refine ⟨(chartRingHom I W.val x, ⟨paramChartOf I W.val ^ N, ⟨N, rfl⟩⟩), ?_⟩
+    change z * chartLaurent I W (paramChartOf I W.val ^ N) =
+        chartLaurent I W (chartRingHom I W.val x)
     rw [chartLaurent_chartRingHom, hx, chartLaurent_paramChartOf_pow]
   · refine ⟨1, ?_⟩
     have hinj : Function.Injective (chartLaurent I W) :=
-      (extReesLaurent_injective I W.1).comp (RingEquiv.ofBijective (chartRingHom I W.1)
+      (extReesLaurent_injective I W.val).comp (RingEquiv.ofBijective (chartRingHom I W.val)
         (bijective_chartRingHom I W)).symm.injective
     rw [hinj h]
 
 /-- The structure map `Γ(X, W) ⟶ Γ(π⁻¹W)` followed by the Laurent embedding is the inclusion of
 constants. -/
-theorem chartLaurent_app (W : X.affineOpens) (g : Γ(X, W.1)) :
-    chartLaurent I W (((deformationSpaceToBase I).app W.1).hom g) = LaurentPolynomial.C g := by
+theorem chartLaurent_app (W : X.affineOpens) (g : Γ(X, W.val)) :
+    chartLaurent I W (((deformationSpaceToBase I).app W.val).hom g) = LaurentPolynomial.C g := by
   rw [deformationSpaceToBase_app_eq_chartIncl, ← chartRingHom_incl, chartLaurent_chartRingHom]
-  refine (extReesLaurent_incl I W.1 0 _).trans ?_
+  refine (extReesLaurent_incl I W.val 0 _).trans ?_
   rw [LaurentPolynomial.T_zero, mul_one]
   exact congrArg LaurentPolynomial.C (extReesAmbient_extReesOfMem I W 0 g (by simp))
 

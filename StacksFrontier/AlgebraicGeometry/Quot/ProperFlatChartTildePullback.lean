@@ -43,7 +43,6 @@ namespace AlgebraicGeometry.Space.ProperFlatLift
 
 open Deformation.Artin
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 -- One standard-model line, scoped to this file: the base declarations
 -- `AlgebraicGeometry.Space.tensorPullbackExtGroup` and
 -- `AlgebraicGeometry.Space.tensorPullbackComplexDerived` are stated in the model
@@ -64,14 +63,14 @@ the universes of the general instance `AlgebraicGeometry.Space.SmallEtale.instHa
 local instance (priority := high) smallEtaleRingedTopos_hasSheafify_addCommGrpCat
     (Z : AlgebraicSpaces B S hS) :
     HasSheafify (smallEtaleRingedTopos B S hS Z).J AddCommGrpCat.{u} :=
-  SmallEtale.instHasSheafify B S hS Z.1 AddCommGrpCat.{u}
+  SmallEtale.instHasSheafify B S hS Z.obj AddCommGrpCat.{u}
 
 /-- Local equivalences of abelian presheaves on the small étale site, spelled through the small
 étale ringed topos, at the universe of the schemes. -/
 local instance (priority := high) smallEtaleRingedTopos_wEqualsLocallyBijective_addCommGrpCat
     (Z : AlgebraicSpaces B S hS) :
     (smallEtaleRingedTopos B S hS Z).J.WEqualsLocallyBijective AddCommGrpCat.{u} :=
-  SmallEtale.instWEqualsLocallyBijective B S hS Z.1 AddCommGrpCat.{u}
+  SmallEtale.instWEqualsLocallyBijective B S hS Z.obj AddCommGrpCat.{u}
 
 /-! ### The coefficient `𝒪_X[0] ⊗ f^*(M~[0])` -/
 

@@ -214,6 +214,28 @@ public theorem sliceAssociatedModulePresheaf_presheaf :
         ((Scheme.Modules.pullback (toOver.obj X).hom).obj F) (sliceToOver S toOver X) :=
   rfl
 
+/-- `Stacks.Sites.sliceAssociatedPresheafIso`, read between the underlying abelian presheaves of
+the two presheaves of modules that `Stacks.Sites.sliceAssociatedModulePresheafIso` compares.  The
+two pairs of presheaves agree by `rfl`; naming the isomorphism at this spelling is what keeps the
+linearity check of `Stacks.Sites.sliceAssociatedModulePresheafIso` from comparing them again at
+every section. -/
+public noncomputable def sliceAssociatedPresheafModuleIso :
+    ((PresheafOfModules.pushforward₀ (Over.forget X) (structurePresheaf S toOver)).obj
+        (associatedModulePresheaf S F toOver)).presheaf ≅
+      (sliceAssociatedModulePresheaf S toOver F X).presheaf :=
+  sliceAssociatedPresheafIso S toOver F X
+
+/-- `Stacks.Sites.sliceAssociatedPresheafIso_hom_app_apply`, for
+`Stacks.Sites.sliceAssociatedPresheafModuleIso`. -/
+public theorem sliceAssociatedPresheafModuleIso_hom_app_apply (T : (Over X)ᵒᵖ)
+    (m : ((PresheafOfModules.pushforward₀ (Over.forget X) (structurePresheaf S toOver)).obj
+      (associatedModulePresheaf S F toOver)).obj T) :
+    (sliceAssociatedPresheafModuleIso S toOver F X).hom.app T m =
+      ((Scheme.Modules.pullbackComp (((sliceToOver S toOver X).obj T.unop).hom)
+            (toOver.obj X).hom).inv.app F).app ⊤
+        (pullbackSectionsMap F ((sliceToOverCompOverMapIso S toOver X).hom.app T.unop) m) :=
+  sliceAssociatedPresheafIso_hom_app_apply S toOver F X T m
+
 /-- **Base change of the associated presheaf of modules of Tag 03DU to a slice of the site**:
 `(g⁺F)ᵃ ≅ Fᵃ|_{C/X}`.  Both sides are presheaves of modules over the structure presheaf of the
 slice, which by `Stacks.Sites.structurePresheaf_sliceToOver` *is* the restriction of the
@@ -227,9 +249,9 @@ public noncomputable def sliceAssociatedModulePresheafIso :
     (PresheafOfModules.pushforward₀ (Over.forget X) (structurePresheaf S toOver)).obj
         (associatedModulePresheaf S F toOver) ≅
       sliceAssociatedModulePresheaf S toOver F X :=
-  PresheafOfModules.isoOfPresheafIso (sliceAssociatedPresheafIso S toOver F X)
+  PresheafOfModules.isoOfPresheafIso (sliceAssociatedPresheafModuleIso S toOver F X)
     (fun T r m => by
-      refine Eq.trans (sliceAssociatedPresheafIso_hom_app_apply S toOver F X T (r • m)) ?_
+      refine Eq.trans (sliceAssociatedPresheafModuleIso_hom_app_apply S toOver F X T (r • m)) ?_
       refine Eq.trans (congrArg (fun z => ((Scheme.Modules.pullbackComp
           (((sliceToOver S toOver X).obj T.unop).hom) (toOver.obj X).hom).inv.app F).app ⊤ z)
         ((pullbackSectionsMap_smul F

@@ -121,7 +121,7 @@ private lemma phi_continuous : Continuous (phi (X := X)) :=
 
 /-- The candidate open set: the preimage under `phi` of the range of
 `(↑) : X → OnePoint X`. -/
-private def U : Set (StoneCech X) :=
+private noncomputable def U : Set (StoneCech X) :=
   phi ⁻¹' (range ((↑) : X → OnePoint X))
 
 private lemma isOpen_U : IsOpen (U (X := X)) :=
@@ -136,10 +136,10 @@ private noncomputable def e : range ((↑) : X → OnePoint X) ≃ₜ X :=
 
 /-- The retraction `r : U → X` sending `y ∈ U` to the unique `x : X` with `phi y = ↑x`. -/
 private noncomputable def r : U (X := X) → X :=
-  fun y => e ⟨phi y.1, y.2⟩
+  fun y => e ⟨phi y.val, y.property⟩
 
 private lemma r_continuous : Continuous (r (X := X)) :=
-  e.continuous.comp (continuous_induced_rng.2 (phi_continuous.comp continuous_subtype_val))
+  e.continuous.comp (continuous_induced_rng.2 (phi_continuous.comp continuous_subtypeVal))
 
 /-- The section `s : X → U` corresponding to `stoneCechUnit`. -/
 private noncomputable def s : X → U (X := X) :=

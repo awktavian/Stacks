@@ -135,10 +135,10 @@ def veroneseAt (ψ : GradedSections 𝒜 L) (d : ℕ) :
     VeroneseSections 𝒜 d (natTensorPow L d) where
   toFun n := veroneseComp 𝒜 ψ d n
   map_mul n m a b ab hab := by
-    have ha' : ((a : A)) ∈ 𝒜 (d * n) := mem_graded_of_eq 𝒜 (Nat.mul_comm n d) a.2
-    have hb' : ((b : A)) ∈ 𝒜 (d * m) := mem_graded_of_eq 𝒜 (Nat.mul_comm m d) b.2
-    have hab1 : ((ab : A)) ∈ 𝒜 (d * n + d * m) := mem_graded_of_eq 𝒜 (by ring) ab.2
-    have hab2 : ((ab : A)) ∈ 𝒜 (d * (n + m)) := mem_graded_of_eq 𝒜 (by ring) ab.2
+    have ha' : ((a : A)) ∈ 𝒜 (d * n) := mem_graded_of_eq 𝒜 (Nat.mul_comm n d) a.property
+    have hb' : ((b : A)) ∈ 𝒜 (d * m) := mem_graded_of_eq 𝒜 (Nat.mul_comm m d) b.property
+    have hab1 : ((ab : A)) ∈ 𝒜 (d * n + d * m) := mem_graded_of_eq 𝒜 (by ring) ab.property
+    have hab2 : ((ab : A)) ∈ 𝒜 (d * (n + m)) := mem_graded_of_eq 𝒜 (by ring) ab.property
     rw [veroneseComp_apply 𝒜 ψ d (n + m) ab ⟨(ab : A), hab2⟩ rfl,
       veroneseComp_apply 𝒜 ψ d n a ⟨(a : A), ha'⟩ rfl,
       veroneseComp_apply 𝒜 ψ d m b ⟨(b : A), hb'⟩ rfl]
@@ -261,8 +261,8 @@ corresponding trivialising section of the Veronese restriction. -/
 theorem le_nonvanishingOpen_veroneseAt (g : 𝒜 d) :
     nonvanishingOpen T (natTensorPow L d) (ψ.toFun d g)
       ≤ nonvanishingOpen T (natTensorPow (natTensorPow L d) 1)
-          ((veroneseAt 𝒜 ψ d).pow g.2 1) :=
-  (nonvanishingOpen_veroneseAt_pow_one 𝒜 ψ g.2).ge
+          ((veroneseAt 𝒜 ψ d).pow g.property 1) :=
+  (nonvanishingOpen_veroneseAt_pow_one 𝒜 ψ g.property).ge
 
 /-- The morphism `T ⟶ U_d` into the degree-`d` open of `Proj 𝒜` attached to the Veronese
 restriction `ψ|_{A^{(d)}}`, for a graded map whose degree-`d` values generate `L ^⊗ d` on all of
@@ -276,17 +276,17 @@ def gluedVeronese : T ⟶ (AlgebraicGeometry.Proj.degreeOpen 𝒜 d).toScheme :=
 theorem ι_gluedVeronese (g : 𝒜 d) :
     (nonvanishingOpen T (natTensorPow L d) (ψ.toFun d g)).ι
         ≫ Stacks.AlgebraicGeometry.MorphismsIntoProj.toProj 𝒜 (gluedVeronese 𝒜 ψ hd hgen)
-      = ψ.chartToProj g.2 le_rfl hd := by
+      = ψ.chartToProj g.property le_rfl hd := by
   rw [Stacks.AlgebraicGeometry.MorphismsIntoProj.toProj, ← Category.assoc, gluedVeronese,
     Stacks.AlgebraicGeometry.ProjChartCocycle.ι_glued 𝒜 (veroneseAt 𝒜 ψ d) hd
       (le_nonvanishingOpen_veroneseAt 𝒜 ψ) hgen g]
-  exact chartToProj_veroneseAt 𝒜 ψ g.2 hd le_rfl (le_nonvanishingOpen_veroneseAt 𝒜 ψ g)
+  exact chartToProj_veroneseAt 𝒜 ψ g.property hd le_rfl (le_nonvanishingOpen_veroneseAt 𝒜 ψ g)
 
 include hd in
 /-- The union of the degree-`d` nonvanishing opens lies in `U(ψ)`. -/
 theorem iSup_nonvanishingOpen_le_coveringOpen :
     (⨆ g : 𝒜 d, nonvanishingOpen T (natTensorPow L d) (ψ.toFun d g)) ≤ ψ.coveringOpen :=
-  iSup_le fun g => ψ.nonvanishingOpenAt_le_coveringOpen_of_pos g.2 hd
+  iSup_le fun g => ψ.nonvanishingOpenAt_le_coveringOpen_of_pos g.property hd
 
 /-- The morphism `r_{L, ψ}` agrees with `gluedVeronese`, the morphism attached to `ψ|_{A^{(d)}}`,
 as morphisms out of the union of the degree-`d` nonvanishing opens — which under the generation
@@ -301,14 +301,14 @@ theorem homOfLE_glued_eq_gluedVeronese :
   have hL : T.homOfLE (le_iSup
         (fun g : 𝒜 d => nonvanishingOpen T (natTensorPow L d) (ψ.toFun d g)) g)
       ≫ T.homOfLE (iSup_nonvanishingOpen_le_coveringOpen 𝒜 ψ hd) ≫ ψ.glued
-      = ψ.chartToProj g.2 le_rfl hd := by
+      = ψ.chartToProj g.property le_rfl hd := by
     rw [← Category.assoc, T.homOfLE_homOfLE]
-    exact ψ.homOfLE_glued_of_pos g.2 hd
+    exact ψ.homOfLE_glued_of_pos g.property hd
   have hR : T.homOfLE (le_iSup
         (fun g : 𝒜 d => nonvanishingOpen T (natTensorPow L d) (ψ.toFun d g)) g)
       ≫ (⨆ g : 𝒜 d, nonvanishingOpen T (natTensorPow L d) (ψ.toFun d g)).ι
           ≫ Stacks.AlgebraicGeometry.MorphismsIntoProj.toProj 𝒜 (gluedVeronese 𝒜 ψ hd hgen)
-      = ψ.chartToProj g.2 le_rfl hd := by
+      = ψ.chartToProj g.property le_rfl hd := by
     rw [← Category.assoc, T.homOfLE_ι]
     exact ι_gluedVeronese 𝒜 ψ hd hgen g
   exact hL.trans hR.symm

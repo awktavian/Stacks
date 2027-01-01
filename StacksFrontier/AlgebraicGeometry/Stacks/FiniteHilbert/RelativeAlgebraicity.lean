@@ -150,16 +150,16 @@ every algebraic space representing a base change of `F` along a scheme-valued po
 surjective, flat and locally finitely presented structural morphism. -/
 abbrev RelativeFlatPresentation : Prop :=
   ∀ (V : BigFppfOver B S hS)
-    (y : BigFppfOver B V.left.1 V.left.2 ⥤ 𝒴.toBasedCategory.obj)
+    (y : BigFppfOver B V.left.obj V.left.property ⥤ 𝒴.toBasedCategory.obj)
     (_hy : y ⋙ 𝒴.toBasedCategory.p = Over.map V.hom)
-    (G : (BigFppfOver B V.left.1 V.left.2)ᵒᵖ ⥤ Type u)
-    (hG : IsAlgebraicSpace B V.left.1 V.left.2 G),
+    (G : (BigFppfOver B V.left.obj V.left.property)ᵒᵖ ⥤ Type u)
+    (hG : IsAlgebraicSpace B V.left.obj V.left.property G),
     Nonempty (StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map V.hom) 𝒳.toBasedCategory.p 𝒴.toBasedCategory.p y
         F.toFunctor)
       (presheafOfCategories (G ⋙ typeToCat)).p) →
     (let g := (algebraicSpaceMap B S hS V
-      ((spacesOverSmallerBaseFunctor B V.left.1 S V.left.2 hS V.hom).obj ⟨G, hG⟩)).hom
+      ((spacesOverSmallerBaseFunctor B V.left.obj S V.left.property hS V.hom).obj ⟨G, hG⟩)).hom
      Space.IsSurjective B S hS g ∧ Space.IsFlat B S hS g ∧
        Space.IsLocallyOfFinitePresentation B S hS g)
 

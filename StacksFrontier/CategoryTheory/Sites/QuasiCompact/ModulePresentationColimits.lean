@@ -298,11 +298,11 @@ theorem exists_epi_coproduct_extensionByZeroUnit
     (R : Sheaf S.topology RingCat.{w}) (M : SheafOfModules.{max u₁ v₁ w v} R) :
     ∃ (A : Type (max u₁ v₁ w v)) (U : A → C), (∀ i, U i ∈ S.objects) ∧
       ∃ p : (∐ fun i => extensionByZeroUnit.{u₁, v₁, w, v} R (U i)) ⟶ M, Epi p := by
-  let A := Σ U : {U : C // U ∈ S.objects}, M.val.obj (op U.1)
-  let U : A → C := fun i => i.1.1
+  let A := Σ U : {U : C // U ∈ S.objects}, M.val.obj (op U.val)
+  let U : A → C := fun i => i.1.val
   let p : (∐ fun i : A => extensionByZeroUnit.{u₁, v₁, w, v} R (U i)) ⟶ M :=
     Sigma.desc fun i => (extensionUnitHomEquiv.{u₁, v₁, w, v} R (U i) M).symm i.2
-  refine ⟨A, U, fun i => i.1.2, p, ⟨?_⟩⟩
+  refine ⟨A, U, fun i => i.1.property, p, ⟨?_⟩⟩
   intro N f g h
   have hs (V : C) (hV : V ∈ S.objects) (x : M.val.obj (op V)) :
       f.val.app (op V) x = g.val.app (op V) x := by
@@ -332,8 +332,8 @@ private lemma morphism_from_compact_object_factors_through_finite_subcoproduct
       PreservesColimitsOfShape (Discrete ι) (preadditiveCoyoneda.obj (op X)))
     (f : X ⟶ ∐ Y) :
     ∃ (s : Finset (Discrete A))
-      (g : X ⟶ ∐ fun a : s => Y a.1.as),
-      g ≫ Sigma.desc (fun a : s => Sigma.ι Y a.1.as) = f := by
+      (g : X ⟶ ∐ fun a : s => Y a.val.as),
+      g ≫ Sigma.desc (fun a : s => Sigma.ι Y a.val.as) = f := by
   let H : SheafOfModules.{t} R ⥤ AddCommGrpCat.{max t u₁} := preadditiveCoyoneda.obj (op X)
   let : PreservesColimitsOfShape (Discrete A) H := hcompact A
   let cB : Cocone (Discrete.functor Y) := Sigma.cocone (Discrete.functor Y)
@@ -357,40 +357,40 @@ private lemma morphism_from_compact_object_factors_through_finite_subcoproduct
   obtain ⟨s, y, hy⟩ := Concrete.isColimit_exists_rep
     (CoproductsFromFiniteFiltered.liftToFinsetObj (Discrete.functor Z)) hfin (e.hom f)
   let : PreservesColimitsOfShape (Discrete s) H := hcompact s
-  let : HasColimit (Discrete.functor (fun a : s => Y a.1.as)) := inferInstance
-  let FD := Discrete.functor (fun a : s => Y a.1.as)
-  let α : H.obj (∐ fun a : s => Y a.1.as) ≅ ∐ fun a : s => Z a.1.as :=
+  let : HasColimit (Discrete.functor (fun a : s => Y a.val.as)) := inferInstance
+  let FD := Discrete.functor (fun a : s => Y a.val.as)
+  let α : H.obj (∐ fun a : s => Y a.val.as) ≅ ∐ fun a : s => Z a.val.as :=
     H.mapIso (Sigma.isoColimit FD) ≪≫ preservesColimitIso H FD ≪≫
       (Sigma.isoColimit (FD ⋙ H)).symm
-  let g : X ⟶ ∐ fun a : s => Y a.1.as := α.inv y
+  let g : X ⟶ ∐ fun a : s => Y a.val.as := α.inv y
   refine ⟨s, g, ?_⟩
   apply (AddCommGrpCat.mono_iff_injective e.hom).mp inferInstance
   rw [← hy]
   have hcomp :
-      H.map (Sigma.desc (fun a : s => Sigma.ι Y a.1.as)) ≫ e.hom =
-        α.hom ≫ Sigma.desc (fun a : s => Sigma.ι Z a.1.as) := by
+      H.map (Sigma.desc (fun a : s => Sigma.ι Y a.val.as)) ≫ e.hom =
+        α.hom ≫ Sigma.desc (fun a : s => Sigma.ι Z a.val.as) := by
     let hc : IsColimit (H.mapCocone (Sigma.cocone FD)) :=
       isColimitOfPreserves H (coproductIsCoproduct' FD)
     apply hc.hom_ext
     intro a
     have hleft :
         H.map ((Sigma.cocone FD).ι.app a) ≫
-          H.map (Sigma.desc (fun a : s => Sigma.ι Y a.1.as)) =
-            H.map (Sigma.ι Y a.as.1.as) := by
-      change H.map (Sigma.ι (fun j : s => Y j.1.as) a.as) ≫
-        H.map (Sigma.desc (fun a : s => Sigma.ι Y a.1.as)) = _
+          H.map (Sigma.desc (fun a : s => Sigma.ι Y a.val.as)) =
+            H.map (Sigma.ι Y a.as.val.as) := by
+      change H.map (Sigma.ι (fun j : s => Y j.val.as) a.as) ≫
+        H.map (Sigma.desc (fun a : s => Sigma.ι Y a.val.as)) = _
       rw [← H.map_comp]
       congr 1
       exact Sigma.ι_comp_desc _ _
-    have hmiddle : H.map (Sigma.ι Y a.as.1.as) ≫ e.hom = Sigma.ι Z a.as.1.as :=
-      IsColimit.comp_coconePointUniqueUpToIso_hom hHB hZ (Discrete.mk a.as.1.as)
+    have hmiddle : H.map (Sigma.ι Y a.as.val.as) ≫ e.hom = Sigma.ι Z a.as.val.as :=
+      IsColimit.comp_coconePointUniqueUpToIso_hom hHB hZ (Discrete.mk a.as.val.as)
     have hright :
         H.map ((Sigma.cocone FD).ι.app a) ≫ α.hom ≫
-          Sigma.desc (fun a : s => Sigma.ι Z a.1.as) = Sigma.ι Z a.as.1.as := by
-      change H.map (Sigma.ι (fun j : s => Y j.1.as) a.as) ≫ α.hom ≫
-        Sigma.desc (fun a : s => Sigma.ι Z a.1.as) = _
+          Sigma.desc (fun a : s => Sigma.ι Z a.val.as) = Sigma.ι Z a.as.val.as := by
+      change H.map (Sigma.ι (fun j : s => Y j.val.as) a.as) ≫ α.hom ≫
+        Sigma.desc (fun a : s => Sigma.ι Z a.val.as) = _
       dsimp [α]
-      have hi : Sigma.ι (fun j : s => Y j.1.as) a.as ≫
+      have hi : Sigma.ι (fun j : s => Y j.val.as) a.as ≫
           (Sigma.isoColimit FD).hom = colimit.ι FD (Discrete.mk a.as) := by
         simpa [FD] using (Sigma.ι_isoColimit_hom FD a.as)
       rw [← Category.assoc, ← Category.assoc, ← H.map_comp, congrArg H.map hi, ← Category.assoc,
@@ -398,20 +398,20 @@ private lemma morphism_from_compact_object_factors_through_finite_subcoproduct
       exact Sigma.ι_comp_desc _ _
     calc
       H.map ((Sigma.cocone FD).ι.app a) ≫
-          H.map (Sigma.desc (fun a : s => Sigma.ι Y a.1.as)) ≫ e.hom =
-        H.map (Sigma.ι Y a.as.1.as) ≫ e.hom := by rw [← Category.assoc, hleft]
-      _ = Sigma.ι Z a.as.1.as := hmiddle
+          H.map (Sigma.desc (fun a : s => Sigma.ι Y a.val.as)) ≫ e.hom =
+        H.map (Sigma.ι Y a.as.val.as) ≫ e.hom := by rw [← Category.assoc, hleft]
+      _ = Sigma.ι Z a.as.val.as := hmiddle
       _ = H.map ((Sigma.cocone FD).ι.app a) ≫ α.hom ≫
-          Sigma.desc (fun a : s => Sigma.ι Z a.1.as) := hright.symm
-  have hx := congrArg (fun k : H.obj (∐ fun a : s => Y a.1.as) ⟶ ∐ Z =>
+          Sigma.desc (fun a : s => Sigma.ι Z a.val.as) := hright.symm
+  have hx := congrArg (fun k : H.obj (∐ fun a : s => Y a.val.as) ⟶ ∐ Z =>
     k (α.inv y)) hcomp
   simp only [ConcreteCategory.comp_apply] at hx
-  have hmap : H.map (Sigma.desc (fun a : s => Sigma.ι Y a.1.as)) (α.inv y) =
-      (α.inv y) ≫ Sigma.desc (fun a : s => Sigma.ι Y a.1.as) := rfl
+  have hmap : H.map (Sigma.desc (fun a : s => Sigma.ι Y a.val.as)) (α.inv y) =
+      (α.inv y) ≫ Sigma.desc (fun a : s => Sigma.ι Y a.val.as) := rfl
   have hα : α.hom (α.inv y) = y := ConcreteCategory.congr_hom α.inv_hom_id y
   rw [hmap, hα] at hx
-  change (ConcreteCategory.hom e.hom) (g ≫ Sigma.desc (fun a : s => Sigma.ι Y a.1.as)) =
-    (ConcreteCategory.hom (Sigma.desc (fun a : s => Sigma.ι Z a.1.as))) y
+  change (ConcreteCategory.hom e.hom) (g ≫ Sigma.desc (fun a : s => Sigma.ι Y a.val.as)) =
+    (ConcreteCategory.hom (Sigma.desc (fun a : s => Sigma.ι Z a.val.as))) y
   exact hx
 
 private lemma finite_source_map_factors_through_finite_target
@@ -422,23 +422,23 @@ private lemma finite_source_map_factors_through_finite_target
       PreservesColimitsOfShape (Discrete ι) (preadditiveCoyoneda.obj (op (X a))))
     (g : (∐ X) ⟶ (∐ Y)) (s : Finset (Discrete A)) :
     ∃ (t : Finset (Discrete B))
-      (f : (∐ fun a : s => X a.1.as) ⟶ (∐ fun b : t => Y b.1.as)),
-      Sigma.desc (fun a : s => Sigma.ι X a.1.as) ≫ g =
-        f ≫ Sigma.desc (fun b : t => Sigma.ι Y b.1.as) := by
+      (f : (∐ fun a : s => X a.val.as) ⟶ (∐ fun b : t => Y b.val.as)),
+      Sigma.desc (fun a : s => Sigma.ι X a.val.as) ≫ g =
+        f ≫ Sigma.desc (fun b : t => Sigma.ι Y b.val.as) := by
   classical
   choose T q hq using fun a : s =>
     morphism_from_compact_object_factors_through_finite_subcoproduct
-      (X a.1.as) B Y (hcompact a.1.as) (Sigma.ι X a.1.as ≫ g)
+      (X a.val.as) B Y (hcompact a.val.as) (Sigma.ι X a.val.as ≫ g)
   let t : Finset (Discrete B) := Finset.univ.biUnion T
-  let e (a : s) : (∐ fun b : T a => Y b.1.as) ⟶ (∐ fun b : t => Y b.1.as) :=
-    Sigma.desc fun b => Sigma.ι (fun b : t => Y b.1.as)
-      ⟨b.1, Finset.mem_biUnion.mpr ⟨a, Finset.mem_univ a, b.2⟩⟩
-  have he (a : s) : e a ≫ Sigma.desc (fun b : t => Sigma.ι Y b.1.as) =
-      Sigma.desc (fun b : T a => Sigma.ι Y b.1.as) := by
+  let e (a : s) : (∐ fun b : T a => Y b.val.as) ⟶ (∐ fun b : t => Y b.val.as) :=
+    Sigma.desc fun b => Sigma.ι (fun b : t => Y b.val.as)
+      ⟨b.val, Finset.mem_biUnion.mpr ⟨a, Finset.mem_univ a, b.property⟩⟩
+  have he (a : s) : e a ≫ Sigma.desc (fun b : t => Sigma.ι Y b.val.as) =
+      Sigma.desc (fun b : T a => Sigma.ι Y b.val.as) := by
     apply Sigma.hom_ext
     intro b
     simp [e]
-  let f : (∐ fun a : s => X a.1.as) ⟶ (∐ fun b : t => Y b.1.as) :=
+  let f : (∐ fun a : s => X a.val.as) ⟶ (∐ fun b : t => Y b.val.as) :=
     Sigma.desc fun a => q a ≫ e a
   refine ⟨t, f, ?_⟩
   apply Sigma.hom_ext
@@ -458,16 +458,16 @@ private lemma finiteSubcoproduct_mono {A : Type a} (X : A → E)
     (s : Finset (Discrete A)) :
     Mono ((finiteSubcoproductsCocone X).ι.app s) := by
   classical
-  let r : (∐ X) ⟶ (∐ fun i : s => X i.1.as) :=
+  let r : (∐ X) ⟶ (∐ fun i : s => X i.val.as) :=
     Sigma.desc fun i => if h : Discrete.mk i ∈ s then
-      Sigma.ι (fun i : s => X i.1.as) ⟨Discrete.mk i, h⟩ else 0
+      Sigma.ι (fun i : s => X i.val.as) ⟨Discrete.mk i, h⟩ else 0
   have hr : (finiteSubcoproductsCocone X).ι.app s ≫ r = 𝟙 _ := by
     apply Sigma.hom_ext
     intro i
-    change Sigma.ι (fun j : s => X j.1.as) i ≫
-        Sigma.desc (fun j : s => Sigma.ι X j.1.as) ≫ r =
-      Sigma.ι (fun j : s => X j.1.as) i ≫ 𝟙 (∐ fun j : s => X j.1.as)
-    simp [r, i.2]
+    change Sigma.ι (fun j : s => X j.val.as) i ≫
+        Sigma.desc (fun j : s => Sigma.ι X j.val.as) ≫ r =
+      Sigma.ι (fun j : s => X j.val.as) i ≫ 𝟙 (∐ fun j : s => X j.val.as)
+    simp [r, i.property]
   exact SplitMono.mono ⟨r, hr⟩
 
 private lemma exists_filtered_finite_cokernels
@@ -480,7 +480,7 @@ private lemma exists_filtered_finite_cokernels
     ∃ (I : Type a) (_ : SmallCategory I) (_ : IsFiltered I)
       (D : I ⥤ E) (c : Cocone D), c.pt = cokernel g ∧ Nonempty (IsColimit c) ∧
         ∀ i, ∃ (s : Finset (Discrete A)) (t : Finset (Discrete B))
-          (f : (∐ fun j : s => X j.1.as) ⟶ (∐ fun j : t => Y j.1.as)),
+          (f : (∐ fun j : s => X j.val.as) ⟶ (∐ fun j : t => Y j.val.as)),
           Nonempty (D.obj i ≅ cokernel f) := by
   classical
   let FX := liftToFinsetObj (Discrete.functor X)
@@ -490,7 +490,7 @@ private lemma exists_filtered_finite_cokernels
   let I := {p : Finset (Discrete A) × Finset (Discrete B) //
     ∃ f : FX.obj p.1 ⟶ FY.obj p.2, cX.ι.app p.1 ≫ g = f ≫ cY.ι.app p.2}
   have hex (s : Finset (Discrete A)) (t : Finset (Discrete B)) :
-      ∃ i : I, s ⊆ i.1.1 ∧ t ⊆ i.1.2 := by
+      ∃ i : I, s ⊆ i.val.1 ∧ t ⊆ i.val.2 := by
     obtain ⟨t', f, hf⟩ := hfin s
     refine ⟨⟨(s, t ∪ t'), f ≫ FY.map (homOfLE Finset.subset_union_right), ?_⟩,
       le_rfl, Finset.subset_union_left⟩
@@ -498,11 +498,11 @@ private lemma exists_filtered_finite_cokernels
     exact hf
   have : Nonempty I := ⟨(hex ∅ ∅).choose⟩
   have : IsDirectedOrder I := ⟨fun i j => by
-    obtain ⟨k, hk₁, hk₂⟩ := hex (i.1.1 ∪ j.1.1) (i.1.2 ∪ j.1.2)
+    obtain ⟨k, hk₁, hk₂⟩ := hex (i.val.1 ∪ j.val.1) (i.val.2 ∪ j.val.2)
     exact ⟨k, ⟨Finset.subset_union_left.trans hk₁, Finset.subset_union_left.trans hk₂⟩,
       ⟨Finset.subset_union_right.trans hk₁, Finset.subset_union_right.trans hk₂⟩⟩⟩
-  have hmX : Monotone (fun i : I => i.1.1) := fun _ _ h => h.1
-  have hmY : Monotone (fun i : I => i.1.2) := fun _ _ h => h.2
+  have hmX : Monotone (fun i : I => i.val.1) := fun _ _ h => h.1
+  have hmY : Monotone (fun i : I => i.val.2) := fun _ _ h => h.2
   let pX : I ⥤ Finset (Discrete A) := hmX.functor
   let pY : I ⥤ Finset (Discrete B) := hmY.functor
   have : pX.Final := hmX.final_functor_iff.2 fun s => (hex s ∅).imp fun i hi => hi.1
@@ -515,10 +515,10 @@ private lemma exists_filtered_finite_cokernels
     (isColimitFiniteSubproductsCocone X)
   let hn : IsColimit n := (Functor.Final.isColimitWhiskerEquiv pY cY).symm
     (isColimitFiniteSubproductsCocone Y)
-  let f (i : I) : L.obj i ⟶ N.obj i := i.2.choose
-  have hf (i : I) : l.ι.app i ≫ g = f i ≫ n.ι.app i := i.2.choose_spec
+  let f (i : I) : L.obj i ⟶ N.obj i := i.property.choose
+  have hf (i : I) : l.ι.app i ≫ g = f i ≫ n.ι.app i := i.property.choose_spec
   have hw {i j : I} (h : i ⟶ j) : L.map h ≫ f j = f i ≫ N.map h := by
-    have : Mono (n.ι.app j) := finiteSubcoproduct_mono Y j.1.2
+    have : Mono (n.ι.app j) := finiteSubcoproduct_mono Y j.val.2
     apply (cancel_mono (n.ι.app j)).1
     calc
       (L.map h ≫ f j) ≫ n.ι.app j = L.map h ≫ (l.ι.app j ≫ g) := by
@@ -528,7 +528,7 @@ private lemma exists_filtered_finite_cokernels
       _ = (f i ≫ N.map h) ≫ n.ι.app j := by rw [Category.assoc, n.w]
   let D : I ⥤ E :=
     { obj i := cokernel (f i)
-      map h := cokernel.map _ _ (L.map h) (N.map h) (hw h).symm
+      map h := cokernel.map _ _ (L.map h) (N.map h) (hw h)
       map_id i := by
         apply coequalizer.hom_ext
         simp
@@ -575,7 +575,7 @@ private lemma exists_filtered_finite_cokernels
           exact (cokernel.π_desc _ _ _).symm
         _ = _ := by rw [hm]
   exact ⟨I, inferInstance, inferInstance, D, c, rfl, ⟨hc⟩,
-    fun i => ⟨i.1.1, i.1.2, f i, ⟨Iso.refl _⟩⟩⟩
+    fun i => ⟨i.val.1, i.val.2, f i, ⟨Iso.refl _⟩⟩⟩
 
 end FiniteCokernels
 
@@ -641,7 +641,7 @@ theorem isFilteredColimit_of_hasEnoughQuasiCompactObjects
     exists_epi_coproduct_extensionByZeroUnit.{u₁, v₁, w, v} S hEnough R (kernel p)
   let := hq
   let g := q ≫ kernel.ι p
-  let e : cokernel g ≅ F' := cokernelEpiComp q (kernel.ι p) ≪≫
+  let e : cokernel g ≅ F' := cokernelEpiComp (kernel.ι p) q ≪≫
     IsColimit.coconePointUniqueUpToIso (cokernelIsCokernel (kernel.ι p))
       (Abelian.epiIsCokernelOfKernel _ (limit.isLimit _))
   have hcompact (a : A) (ι : Type (max u₁ v₁ w v)) :
@@ -662,7 +662,7 @@ theorem isFilteredColimit_of_hasEnoughQuasiCompactObjects
   intro i
   obtain ⟨s, t, f, ⟨ef⟩⟩ := hD i
   exact finitePresentation_of_cokernel_iso.{u₁, v₁, w, v} S R
-    (fun b : t => U b.1.as) (fun a : s => V a.1.as)
+    (fun b : t => U b.val.as) (fun a : s => V a.val.as)
     (fun b => hU _) (fun a => hV _) f (D.obj i) ef.symm
 
 end Stacks.Sites

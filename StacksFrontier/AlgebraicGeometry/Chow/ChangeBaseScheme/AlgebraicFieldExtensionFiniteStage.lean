@@ -78,7 +78,7 @@ namespace Stacks.Chow
 equivalent to zero, even when the two are presented in propositionally equal degrees. -/
 theorem mem_rationalEquivalences_of_coeff_eq (D : ChowSituation.{u}) {Y : Scheme.{u}}
     (q : Y ⟶ D.S) [LocallyOfFiniteType q] {j l : ℤ} (hjl : j = l)
-    {v : CycleGroup D q j} {w : CycleGroup D q l} (hvw : ∀ y, w.1 y = v.1 y)
+    {v : CycleGroup D q j} {w : CycleGroup D q l} (hvw : ∀ y, w.val y = v.val y)
     (hv : v ∈ rationalEquivalences D q j) : w ∈ rationalEquivalences D q l := by
   subst hjl
   rwa [show w = v from Subtype.ext (Function.locallyFinsuppWithin.ext hvw)]
@@ -97,14 +97,14 @@ products in the statement. -/
 private theorem cycleCoeff_mul_flatPullbackWeight_comp (B : FlatBaseChangeSituation.{u})
     (hB : B.c = 0) (C : ChowSituation.{u}) (g' : C.S ⟶ B.baseChange.S) [Flat g']
     (hg' : ∀ (t : B.baseChange.S) (t' : genericPoints (g' ⁻¹' {t} : Set C.S)),
-      C.dimensionFunction t'.1.1 = B.baseChange.dimensionFunction t + 0)
+      C.dimensionFunction t'.val.val = B.baseChange.dimensionFunction t + 0)
     {X Y Z : Scheme.{u}} (f : X ⟶ B.base.S) [LocallyOfFiniteType f]
     {p : Y ⟶ X} {q : Y ⟶ B.baseChange.S} [LocallyOfFiniteType q] (sq : IsPullback p q f B.g)
     {p' : Z ⟶ Y} {q' : Z ⟶ C.S} [LocallyOfFiniteType q'] (sq' : IsPullback p' q' q g')
     (j : ℤ) (z : CycleGroup B.base f j) (y : Z) :
-    z.1 (p.base (p'.base y)) * flatPullbackWeight B.baseChange q p j (p'.base y) *
+    z.val (p.base (p'.base y)) * flatPullbackWeight B.baseChange q p j (p'.base y) *
         flatPullbackWeight C q' p' j y =
-      z.1 ((p' ≫ p).base y) * flatPullbackWeight C q' (p' ≫ p) j y := by
+      z.val ((p' ≫ p).base y) * flatPullbackWeight C q' (p' ≫ p) j y := by
   have hcomp := baseChangeCyclePullbackSquare_comp_apply B C g' 0 hg' f sq sq' j z y
   rw [baseChangeCyclePullbackSquare_apply (FlatBaseChangeSituation.second B C g' 0 hg') q sq'
       (j + B.c) _ y,
@@ -127,7 +127,7 @@ private theorem baseChangeCycleCoeff_comp_eq (k L M : Type u) [Field k] [Field L
     [Flat h]
     (hdim : ∀ (t : (fieldChowSituation M).S)
         (t' : genericPoints (h ⁻¹' {t} : Set (fieldChowSituation L).S)),
-      (fieldChowSituation L).dimensionFunction t'.1.1 =
+      (fieldChowSituation L).dimensionFunction t'.val.val =
         (fieldChowSituation M).dimensionFunction t + 0)
     {X : Scheme.{u}} (f : X ⟶ (fieldChowSituation k).S) [LocallyOfFiniteType f]
     {r : (pullback f (fieldExtensionBaseChangeSituation k L).g : Scheme.{u}) ⟶
@@ -139,11 +139,11 @@ private theorem baseChangeCycleCoeff_comp_eq (k L M : Type u) [Field k] [Field L
     (j : ℤ) (z : CycleGroup (fieldChowSituation k) f j)
     (y : (pullback f (fieldExtensionBaseChangeSituation k L).g : Scheme.{u})) :
     (baseChangeCyclePullbackOfIsPullback (fieldExtensionBaseChangeSituation k M) rfl f
-          (IsPullback.of_hasPullback f (fieldExtensionBaseChangeSituation k M).g) j z).1
+          (IsPullback.of_hasPullback f (fieldExtensionBaseChangeSituation k M).g) j z).val
         (r.base y) *
       flatPullbackWeight (fieldChowSituation L)
         (pullback.snd f (fieldExtensionBaseChangeSituation k L).g) r j y =
-      (baseChangeCyclePullback (fieldExtensionBaseChangeSituation k L) f j z).1 y := by
+      (baseChangeCyclePullback (fieldExtensionBaseChangeSituation k L) f j z).val y := by
   rw [baseChangeCyclePullbackOfIsPullback_apply' (fieldExtensionBaseChangeSituation k M) rfl f
       (IsPullback.of_hasPullback f (fieldExtensionBaseChangeSituation k M).g) j z (r.base y),
     cycleCoeff_mul_flatPullbackWeight_comp (fieldExtensionBaseChangeSituation k M) rfl
@@ -159,8 +159,8 @@ private theorem baseChangeCyclePullbackOfIsPullback_hasPullback_apply
     (B : FlatBaseChangeSituation.{u}) (hc : B.c = 0) {X : Scheme.{u}} (f : X ⟶ B.base.S)
     [LocallyOfFiniteType f] (j : ℤ) (z : CycleGroup B.base f j)
     (y : (pullback f B.g : Scheme.{u})) :
-    (baseChangeCyclePullbackOfIsPullback B hc f (IsPullback.of_hasPullback f B.g) j z).1 y =
-      (baseChangeCyclePullback B f j z).1 y := by
+    (baseChangeCyclePullbackOfIsPullback B hc f (IsPullback.of_hasPullback f B.g) j z).val y =
+      (baseChangeCyclePullback B f j z).val y := by
   rw [baseChangeCyclePullbackOfIsPullback_apply' B hc f (IsPullback.of_hasPullback f B.g) j z y,
     baseChangeCyclePullback_apply B f j z y, hc, add_zero]
 
@@ -174,7 +174,7 @@ private theorem baseChangeChowPullbackOfIsPullback_comp_eq (k L M : Type u) [Fie
     [Flat h]
     (hdim : ∀ (t : (fieldChowSituation M).S)
         (t' : genericPoints (h ⁻¹' {t} : Set (fieldChowSituation L).S)),
-      (fieldChowSituation L).dimensionFunction t'.1.1 =
+      (fieldChowSituation L).dimensionFunction t'.val.val =
         (fieldChowSituation M).dimensionFunction t + 0)
     {X : Scheme.{u}} (f : X ⟶ (fieldChowSituation k).S) [LocallyOfFiniteType f]
     {r : (pullback f (fieldExtensionBaseChangeSituation k L).g : Scheme.{u}) ⟶
@@ -219,16 +219,16 @@ theorem stageChowPullback_baseChangeChowPullback (k K : Type u) [Field k] [Field
     (a : (FiniteSubextension k K)ᵒᵖ) (i : ℤ)
     (α : chowGroup (fieldChowSituation k) X.hom i) :
     (algebraicExtensionSystem k K X).stageChowPullback a i
-        (baseChangeChowPullbackOfIsPullback (fieldExtensionBaseChangeSituation k a.unop.1) rfl
+        (baseChangeChowPullbackOfIsPullback (fieldExtensionBaseChangeSituation k a.unop.val) rfl
           X.hom (IsPullback.of_hasPullback X.hom
-            (fieldExtensionBaseChangeSituation k a.unop.1).g) i α) =
+            (fieldExtensionBaseChangeSituation k a.unop.val).g) i α) =
       baseChangeChowPullbackOfIsPullback (fieldExtensionBaseChangeSituation k K) rfl X.hom
         (IsPullback.of_hasPullback X.hom (fieldExtensionBaseChangeSituation k K).g) i α := by
   let s : FilteredBaseChangeSystem.{u, u, u} (FiniteSubextension k K)ᵒᵖ :=
     algebraicExtensionSystem k K X
-  have hflat : @Flat (fieldChowSituation K).S (fieldChowSituation a.unop.1).S
+  have hflat : @Flat (fieldChowSituation K).S (fieldChowSituation a.unop.val).S
       (s.limitProjection a) := s.flat_limitProjection a
-  exact baseChangeChowPullbackOfIsPullback_comp_eq k K a.unop.1 (s.limitProjection a)
+  exact baseChangeChowPullbackOfIsPullback_comp_eq k K a.unop.val (s.limitProjection a)
     (s.stageToLimitBaseChange a).dimensionFunction_eq_add X.hom
     (s.isPullback_stageProjection a) (s.stageProjection_comp_fst a) i α
 
@@ -246,17 +246,17 @@ theorem transitionChowPullback_baseChangeChowPullback (k K : Type u) [Field k] [
     {a b : (FiniteSubextension k K)ᵒᵖ} (t : a ⟶ b) (i : ℤ)
     (α : chowGroup (fieldChowSituation k) X.hom i) :
     (algebraicExtensionSystem k K X).transitionChowPullback t i
-        (baseChangeChowPullbackOfIsPullback (fieldExtensionBaseChangeSituation k b.unop.1) rfl
+        (baseChangeChowPullbackOfIsPullback (fieldExtensionBaseChangeSituation k b.unop.val) rfl
           X.hom (IsPullback.of_hasPullback X.hom
-            (fieldExtensionBaseChangeSituation k b.unop.1).g) i α) =
-      baseChangeChowPullbackOfIsPullback (fieldExtensionBaseChangeSituation k a.unop.1) rfl X.hom
+            (fieldExtensionBaseChangeSituation k b.unop.val).g) i α) =
+      baseChangeChowPullbackOfIsPullback (fieldExtensionBaseChangeSituation k a.unop.val) rfl X.hom
         (IsPullback.of_hasPullback X.hom
-          (fieldExtensionBaseChangeSituation k a.unop.1).g) i α := by
+          (fieldExtensionBaseChangeSituation k a.unop.val).g) i α := by
   let s : FilteredBaseChangeSystem.{u, u, u} (FiniteSubextension k K)ᵒᵖ :=
     algebraicExtensionSystem k K X
-  have hflat : @Flat (fieldChowSituation a.unop.1).S (fieldChowSituation b.unop.1).S
+  have hflat : @Flat (fieldChowSituation a.unop.val).S (fieldChowSituation b.unop.val).S
       (s.diagram.map t) := s.transitionFlat t
-  exact baseChangeChowPullbackOfIsPullback_comp_eq k a.unop.1 b.unop.1 (s.diagram.map t)
+  exact baseChangeChowPullbackOfIsPullback_comp_eq k a.unop.val b.unop.val (s.diagram.map t)
     (s.transitionBaseChange t).dimensionFunction_eq_add X.hom
     (s.isPullback_stageTransition t) (s.stageTransition_comp_fst t) i α
 
@@ -283,7 +283,7 @@ theorem exists_finiteSubextension_baseChangeChowPullback_eq_zero
     (α : chowGroup (fieldChowSituation k) X.hom i)
     (hα : baseChangeChowPullback (fieldExtensionBaseChangeSituation k K) X.hom i α = 0) :
     ∃ E : FiniteSubextension k K,
-      baseChangeChowPullback (fieldExtensionBaseChangeSituation k E.1) X.hom i α = 0 := by
+      baseChangeChowPullback (fieldExtensionBaseChangeSituation k E.val) X.hom i α = 0 := by
   classical
   obtain ⟨z, rfl⟩ := QuotientAddGroup.mk'_surjective
     (rationalEquivalences (fieldChowSituation k) X.hom i) α
@@ -294,9 +294,9 @@ theorem exists_finiteSubextension_baseChangeChowPullback_eq_zero
   let E₀ : FiniteSubextension k K := ⟨⊥, inferInstance⟩
   let a₀ : (FiniteSubextension k K)ᵒᵖ := op E₀
   let z₀ : CycleGroup (s.stageSituation a₀) (pullback.snd s.X.hom (s.stageToBase a₀)) i :=
-    baseChangeCyclePullbackOfIsPullback (fieldExtensionBaseChangeSituation k E₀.1) rfl X.hom
-      (IsPullback.of_hasPullback X.hom (fieldExtensionBaseChangeSituation k E₀.1).g) i z
-  have hflat : @Flat (fieldChowSituation K).S (fieldChowSituation E₀.1).S
+    baseChangeCyclePullbackOfIsPullback (fieldExtensionBaseChangeSituation k E₀.val) rfl X.hom
+      (IsPullback.of_hasPullback X.hom (fieldExtensionBaseChangeSituation k E₀.val).g) i z
+  have hflat : @Flat (fieldChowSituation K).S (fieldChowSituation E₀.val).S
       (s.limitProjection a₀) := s.flat_limitProjection a₀
   have hvanish : s.stageChowPullback a₀ i
       (QuotientAddGroup.mk' (rationalEquivalences (s.stageSituation a₀)
@@ -307,7 +307,7 @@ theorem exists_finiteSubextension_baseChangeChowPullback_eq_zero
         (pullback.snd X.hom (fieldExtensionBaseChangeSituation k K).g) (add_zero i) ?_ hmemK)
     intro y
     exact (s.stageCyclePullback_apply a₀ i z₀ y).trans
-      (baseChangeCycleCoeff_comp_eq k K E₀.1 (s.limitProjection a₀)
+      (baseChangeCycleCoeff_comp_eq k K E₀.val (s.limitProjection a₀)
         (s.stageToLimitBaseChange a₀).dimensionFunction_eq_add X.hom
         (s.isPullback_stageProjection a₀) (s.stageProjection_comp_fst a₀) i z y)
   obtain ⟨a, t, ht⟩ := s.exists_transitionChowPullback_eq_zero a₀ i
@@ -316,15 +316,15 @@ theorem exists_finiteSubextension_baseChangeChowPullback_eq_zero
   refine ⟨a.unop, ?_⟩
   rw [s.transitionChowPullback_mk t i z₀] at ht
   have hmemE := (QuotientAddGroup.eq_zero_iff _).1 ht
-  have hflat' : @Flat (fieldChowSituation a.unop.1).S (fieldChowSituation E₀.1).S
+  have hflat' : @Flat (fieldChowSituation a.unop.val).S (fieldChowSituation E₀.val).S
       (s.diagram.map t) := s.transitionFlat t
-  rw [baseChangeChowPullback_mk (fieldExtensionBaseChangeSituation k a.unop.1) X.hom i z]
+  rw [baseChangeChowPullback_mk (fieldExtensionBaseChangeSituation k a.unop.val) X.hom i z]
   refine (QuotientAddGroup.eq_zero_iff _).2
-    (mem_rationalEquivalences_of_coeff_eq (fieldChowSituation a.unop.1)
-      (pullback.snd X.hom (fieldExtensionBaseChangeSituation k a.unop.1).g)
+    (mem_rationalEquivalences_of_coeff_eq (fieldChowSituation a.unop.val)
+      (pullback.snd X.hom (fieldExtensionBaseChangeSituation k a.unop.val).g)
       (add_zero i).symm ?_ hmemE)
   intro y
-  exact (baseChangeCycleCoeff_comp_eq k a.unop.1 E₀.1 (s.diagram.map t)
+  exact (baseChangeCycleCoeff_comp_eq k a.unop.val E₀.val (s.diagram.map t)
     (s.transitionBaseChange t).dimensionFunction_eq_add X.hom
     (s.isPullback_stageTransition t) (s.stageTransition_comp_fst t) i z y).symm.trans
     (s.transitionCyclePullback_apply t i z₀ y).symm

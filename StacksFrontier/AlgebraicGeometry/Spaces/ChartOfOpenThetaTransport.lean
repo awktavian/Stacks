@@ -95,8 +95,8 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (X : AlgebraicSpaces B S hS) (I : IdealSheaves B S hS X.1 X.2)
-    (G F : Modules.{u, u} B S hS X.1 X.2)
+    (X : AlgebraicSpaces B S hS) (I : IdealSheaves B S hS X.obj X.property)
+    (G F : Modules.{u, u} B S hS X.obj X.property)
 
 /-! ### The sections of a restriction to the open complement -/
 
@@ -106,7 +106,7 @@ its postcomposition with `j : U ⟶ X`**, as a module over the same ring of regu
 Restriction to `U` is a direct image along the postcomposition functor with the identity change
 of scalars, so this is `AlgebraicGeometry.Space.etaleModulePullback_obj_val_obj`. -/
 theorem restrictToIdealComplement_obj_val_obj
-    (P : SmallEtale B S hS (idealComplement B S hS X I).1) :
+    (P : SmallEtale B S hS (idealComplement B S hS X I).obj) :
     ((restrictToIdealComplement B S hS X I).obj G).val.obj (op P) =
       G.val.obj (op (pc B S hS X I P)) :=
   etaleModulePullback_obj_val_obj B S hS (idealComplementι B S hS X I)
@@ -121,14 +121,14 @@ variable (θ : (restrictToIdealComplement B S hS X I).obj G ⟶
 postcomposition with `j : U ⟶ X` of a chart `P` of `U`: the sections of `𝒢|_U` over `P` are the
 sections of `𝒢` over that postcomposition, so `θ` at `P` is a map of the sections of `𝒢` and `ℱ`
 over the chart of `X`. -/
-def homOnChart {P : SmallEtale B S hS (idealComplement B S hS X I).1}
-    {Q : SmallEtale B S hS X.1} (hP : pc B S hS X I P = Q) :
+def homOnChart {P : SmallEtale B S hS (idealComplement B S hS X I).obj}
+    {Q : SmallEtale B S hS X.obj} (hP : pc B S hS X I P = Q) :
     G.val.obj (op Q) ⟶ F.val.obj (op Q) := by
   subst hP
   exact θ.val.app (op P)
 
 /-- At the postcomposition itself the component of `θ` is the component of `θ`. -/
-theorem homOnChart_rfl (P : SmallEtale B S hS (idealComplement B S hS X I).1) :
+theorem homOnChart_rfl (P : SmallEtale B S hS (idealComplement B S hS X I).obj) :
     homOnChart B S hS X I G F θ (rfl : pc B S hS X I P = pc B S hS X I P) =
       θ.val.app (op P) := rfl
 
@@ -140,8 +140,8 @@ This is the naturality of `θ` at the lift `l`, which
 two postcompositions.  It is the compatibility with restriction that a family of maps on sections
 has to have in order to assemble into a morphism of modules. -/
 theorem homOnChart_naturality
-    {P' P : SmallEtale B S hS (idealComplement B S hS X I).1}
-    {Q' Q : SmallEtale B S hS X.1} (hP' : pc B S hS X I P' = Q')
+    {P' P : SmallEtale B S hS (idealComplement B S hS X I).obj}
+    {Q' Q : SmallEtale B S hS X.obj} (hP' : pc B S hS X I P' = Q')
     (hP : pc B S hS X I P = Q) (k : Q' ⟶ Q) (l : P' ⟶ P)
     (hl : pcMap B S hS X I l = eqToHom hP' ≫ k ≫ eqToHom hP.symm)
     (x : G.val.obj (op Q)) :
@@ -162,9 +162,9 @@ by a Zariski open of a chart's scheme lying off the support of the chartwise she
 
 The identification of that chart with the postcomposition of a chart of `U` is
 `AlgebraicGeometry.Space.pc_idealComplementChart`. -/
-def complementHomOnChart (A : SmallEtale B S hS X.1) (V : (chartScheme A).Opens)
+def complementHomOnChart (A : SmallEtale B S hS X.obj) (V : (chartScheme A).Opens)
     (hV : V ≤ ((idealSheafDataOfChart B S hS X I hI A).support.compl : (chartScheme A).Opens)) :
-    G.val.obj (op (openChart B S hS X.1 A V)) ⟶ F.val.obj (op (openChart B S hS X.1 A V)) :=
+    G.val.obj (op (openChart B S hS X.obj A V)) ⟶ F.val.obj (op (openChart B S hS X.obj A V)) :=
   homOnChart B S hS X I G F θ (pc_idealComplementChart B S hS X I hI A V hV)
 
 /-- **The per-open family commutes with restriction along an arbitrary morphism between
@@ -175,11 +175,11 @@ identification of the sections of the chart restriction is stated at
 `AlgebraicGeometry.Space.openChartOfComparison`, and a consumer there supplies
 `AlgebraicGeometry.Space.openChart_eq_chartLocalization_opensObj` as `hQ'` and `hQ` and the
 induced morphism of comparison charts as `k`. -/
-theorem complementHomOnChart_naturality_of_eq (A : SmallEtale B S hS X.1)
+theorem complementHomOnChart_naturality_of_eq (A : SmallEtale B S hS X.obj)
     {V' V : (chartScheme A).Opens} (h : V' ≤ V)
     (hV : V ≤ ((idealSheafDataOfChart B S hS X I hI A).support.compl : (chartScheme A).Opens))
-    {Q' Q : SmallEtale B S hS X.1} (hQ' : openChart B S hS X.1 A V' = Q')
-    (hQ : openChart B S hS X.1 A V = Q) (k : Q' ⟶ Q) (x : G.val.obj (op Q)) :
+    {Q' Q : SmallEtale B S hS X.obj} (hQ' : openChart B S hS X.obj A V' = Q')
+    (hQ : openChart B S hS X.obj A V = Q) (k : Q' ⟶ Q) (x : G.val.obj (op Q)) :
     homOnChart B S hS X I G F θ
           ((pc_idealComplementChart B S hS X I hI A V' (h.trans hV)).trans hQ')
           (G.val.map k.op x) =
@@ -195,16 +195,16 @@ This is `AlgebraicGeometry.Space.complementHomOnChart_naturality_of_eq` at the i
 relabelling and `AlgebraicGeometry.Space.openChartHomOfLE`, and it is the hypothesis
 `AlgebraicGeometry.Scheme.Modules.overHomOfSections` asks for, stated on the sections over the
 étale charts rather than over the chart's scheme. -/
-theorem complementHomOnChart_naturality (A : SmallEtale B S hS X.1)
+theorem complementHomOnChart_naturality (A : SmallEtale B S hS X.obj)
     {V' V : (chartScheme A).Opens} (h : V' ≤ V)
     (hV : V ≤ ((idealSheafDataOfChart B S hS X I hI A).support.compl : (chartScheme A).Opens))
-    (x : G.val.obj (op (openChart B S hS X.1 A V))) :
+    (x : G.val.obj (op (openChart B S hS X.obj A V))) :
     complementHomOnChart B S hS X I G F θ hI A V' (h.trans hV)
-          (G.val.map (openChartHomOfLE B S hS X.1 A h).op x) =
-      F.val.map (openChartHomOfLE B S hS X.1 A h).op
+          (G.val.map (openChartHomOfLE B S hS X.obj A h).op x) =
+      F.val.map (openChartHomOfLE B S hS X.obj A h).op
         (complementHomOnChart B S hS X I G F θ hI A V hV x) :=
   complementHomOnChart_naturality_of_eq B S hS X I G F θ hI A h hV rfl rfl
-    (openChartHomOfLE B S hS X.1 A h) x
+    (openChartHomOfLE B S hS X.obj A h) x
 
 end AlgebraicGeometry.Space
 

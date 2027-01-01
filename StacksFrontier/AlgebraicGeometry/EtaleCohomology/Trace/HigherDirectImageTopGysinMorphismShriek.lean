@@ -49,24 +49,24 @@ variable (B : BigEtaleSite.{u}) (ℓ : ℕ) [Fact ℓ.Prime]
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.1 S.property)
-      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.1 T.property)
+  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 
 /-- A morphism into a zero ℓ-adic sheaf is surjective on rational stalks. -/
-theorem LAdicSheaf.surjective_rationalStalkMap_of_isZero {X : B.Scheme} [IsNoetherian X.1]
-    {F G : LAdicSheaf.{u, u + 1} B X ℓ} (hG : IsZero G) (φ : F ⟶ G) (s : GeometricPoint X.1) :
+theorem LAdicSheaf.surjective_rationalStalkMap_of_isZero {X : B.Scheme} [IsNoetherian X.obj]
+    {F G : LAdicSheaf.{u, u + 1} B X ℓ} (hG : IsZero G) (φ : F ⟶ G) (s : GeometricPoint X.obj) :
     Function.Surjective (LAdicSheaf.rationalStalkMap φ s) := by
   intro y
   refine ⟨0, ?_⟩
   have h : LAdicSheaf.rationalStalkEndRingHom G s (1 : End G) =
       LAdicSheaf.rationalStalkEndRingHom G s 0 := by
     congr 1
-    exact hG.eq_of_src _ _
+    exact End.ext (hG.eq_of_src _ _)
   rw [map_one, map_zero] at h
   have hy : y = 0 := by
     have := LinearMap.congr_fun h y
@@ -77,7 +77,7 @@ theorem LAdicSheaf.surjective_rationalStalkMap_of_isZero {X : B.Scheme} [IsNoeth
 finite locally constant on underlying abelian sheaves by
 `Stacks.EtaleCohomology.LAdicSheaf.isFiniteLocallyConstant_underlyingLAdicLevel_torsionFreeModel`,
 hence as sheaves of `ℤ/ℓⁿ⁺¹`-modules. -/
-theorem LAdicSheaf.isLisse_flatModel {X : B.Scheme} [IsNoetherian X.1]
+theorem LAdicSheaf.isLisse_flatModel {X : B.Scheme} [IsNoetherian X.obj]
     (G : LAdicSheaf.{u, u + 1} B X ℓ) (hG : G.IsLisse) : (LAdicSheaf.flatModel B ℓ G).IsLisse :=
   fun n => by
     have h := LAdicSheaf.isFiniteLocallyConstant_underlyingLAdicLevel_torsionFreeModel G hG
@@ -87,8 +87,8 @@ theorem LAdicSheaf.isLisse_flatModel {X : B.Scheme} [IsNoetherian X.1]
 
 /-- **The Frobenius traces of the torsion-free model are those of the sheaf**: `G' = ℓᴺ G` is
 isogenous to `G`. -/
-theorem LAdicSheaf.trace_rationalStalkFrobenius_pow_flatModel {X : B.Scheme} [IsNoetherian X.1]
-    (G : LAdicSheaf.{u, u + 1} B X ℓ) (x : X.1) (hx : Finite (X.1.residueField x)) (k : ℕ)
+theorem LAdicSheaf.trace_rationalStalkFrobenius_pow_flatModel {X : B.Scheme} [IsNoetherian X.obj]
+    (G : LAdicSheaf.{u, u + 1} B X ℓ) (x : X.obj) (hx : Finite (X.obj.residueField x)) (k : ℕ)
     (hk : 1 ≤ k) :
     LinearMap.trace ℚ_[ℓ] _ (LAdicSheaf.rationalStalkFrobenius B X ℓ
         (LAdicSheaf.flatModel B ℓ G) x hx ^ k) =
@@ -122,9 +122,9 @@ theorem exists_natCard_residueField_eq_pow_succ {X Y : Scheme.{u}} (f : X ⟶ Y)
 /-- **The Frobenius traces of the inverse image of the torsion-free model are those of the inverse
 image.** -/
 theorem LAdicSheaf.trace_rationalStalkFrobenius_pow_inverseImage_flatModel {X Y : B.Scheme}
-    [IsNoetherian X.1] [IsNoetherian Y.1] (i : X ⟶ Y) [LocallyOfFiniteType (B.inclusion.map i)]
-    (G : LAdicSheaf.{u, u + 1} B Y ℓ) (x : X.1)
-    (hx : Finite (X.1.residueField x)) (k : ℕ) (hk : 1 ≤ k) :
+    [IsNoetherian X.obj] [IsNoetherian Y.obj] (i : X ⟶ Y) [LocallyOfFiniteType (B.inclusion.map i)]
+    (G : LAdicSheaf.{u, u + 1} B Y ℓ) (x : X.obj)
+    (hx : Finite (X.obj.residueField x)) (k : ℕ) (hk : 1 ≤ k) :
     LinearMap.trace ℚ_[ℓ] _ (LAdicSheaf.rationalStalkFrobenius B X ℓ
         (LAdicSheaf.inverseImage i (LAdicSheaf.flatModel B ℓ G)) x hx ^ k) =
       LinearMap.trace ℚ_[ℓ] _ (LAdicSheaf.rationalStalkFrobenius B X ℓ
@@ -142,11 +142,11 @@ defining `R² g_! G` hold, there is a morphism from `π_*(tw Z (i⁻¹ G'))`, `G
 model of `G`, to `R² g_! G` surjective on every finite-level stalk at the geometric points over
 the closed points. -/
 def LAdicSheaf.HigherDirectImageTopGysinLevelInput
-    (tw : ∀ (X : B.Scheme) [IsNoetherian X.1], LAdicSheaf.{u, u + 1} B X ℓ →
+    (tw : ∀ (X : B.Scheme) [IsNoetherian X.obj], LAdicSheaf.{u, u + 1} B X ℓ →
       LAdicSheaf.{u, u + 1} B X ℓ) : Prop :=
   ∀ (k : Type u) [Field k] [Fintype k] (p n : ℕ) [Fact p.Prime] [CharP k p],
     Fintype.card k = p ^ n → ℓ ≠ p → ∀ (U V Z : B.Scheme)
-    [IsNoetherian U.1] [IsNoetherian V.1] [IsNoetherian Z.1] (g : U ⟶ V)
+    [IsNoetherian U.obj] [IsNoetherian V.obj] [IsNoetherian Z.obj] (g : U ⟶ V)
     [LocallyOfFiniteType (B.inclusion.map g)] [QuasiCompact (B.inclusion.map g)]
     [IsSeparated (B.inclusion.map g)] [SmoothOfRelativeDimension 1 (B.inclusion.map g)]
     [IsAffineHom (B.inclusion.map g)] (jg : CompactificationOf (Over.mk (B.inclusion.map g)))
@@ -159,7 +159,7 @@ def LAdicSheaf.HigherDirectImageTopGysinLevelInput
         C ∈ irreducibleComponents _ → (∃ x ∈ C, ∃ y ∈ C, x ≠ y) →
         (C ∩ (Limits.pullback.fst (B.inclusion.map g) w).base ⁻¹'
           Set.range (B.inclusion.map i).base).Nonempty) →
-    ∀ (fV : V.1 ⟶ Spec (.of k)) [LocallyOfFiniteType fV] [Smooth fV]
+    ∀ (fV : V.obj ⟶ Spec (.of k)) [LocallyOfFiniteType fV] [Smooth fV]
       (G : LAdicSheaf.{u, u + 1} B U ℓ), G.IsLisse →
       LAdicSheaf.HigherDirectImageShriekCondition B ℓ g jg G 2 →
     ∀ hA : (tw Z (LAdicSheaf.inverseImage i (LAdicSheaf.flatModel B ℓ G))).IsLisse,
@@ -167,13 +167,13 @@ def LAdicSheaf.HigherDirectImageTopGysinLevelInput
         (tw Z (LAdicSheaf.inverseImage i (LAdicSheaf.flatModel B ℓ G)))
         (LAdicSheaf.isFiniteTypeLocallyConstant_level_of_isLisse _ hA) ⟶
           LAdicSheaf.higherDirectImageShriek B ℓ g jg G 2,
-      ∀ (w : closedPoints V.1) (m : ℕ),
-        Function.Surjective (finiteLevelStalkMap φ (geometricPointAt V.1 w.1) m).hom
+      ∀ (w : closedPoints V.obj) (m : ℕ),
+        Function.Surjective (finiteLevelStalkMap φ (geometricPointAt V.obj w.val) m).hom
 
 /-- **Reduction of the Gysin input for `R² g_!` to its finite levels**, for a Tate twist `tw`
 (`Stacks.EtaleCohomology.LAdicTwistInput`). -/
 theorem LAdicSheaf.higherDirectImageTopGysinMorphismInput_of_levelInput
-    (tw : ∀ (X : B.Scheme) [IsNoetherian X.1], LAdicSheaf.{u, u + 1} B X ℓ →
+    (tw : ∀ (X : B.Scheme) [IsNoetherian X.obj], LAdicSheaf.{u, u + 1} B X ℓ →
       LAdicSheaf.{u, u + 1} B X ℓ) (hTw : LAdicTwistInput B ℓ tw)
     (hLev : LAdicSheaf.HigherDirectImageTopGysinLevelInput B ℓ tw) :
     LAdicSheaf.HigherDirectImageTopGysinMorphismInput
@@ -187,27 +187,27 @@ theorem LAdicSheaf.higherDirectImageTopGysinMorphismInput_of_levelInput
     (LAdicSheaf.inverseImage i (LAdicSheaf.flatModel B ℓ G)) hi
   have hAf := LAdicSheaf.isFiniteTypeLocallyConstant_level_of_isLisse _ hAl
   have htrace : ∀ (hF : ∀ m, Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant
-        (ZMod (ℓ ^ (m + 1))) (SmallEtale.topology B Z.1 Z.property)
-        ((LAdicSheaf.inverseImage i G).level m)) (w : closedPoints V.1) (m : ℕ), 1 ≤ m →
+        (ZMod (ℓ ^ (m + 1))) (SmallEtale.topology B Z.obj Z.property)
+        ((LAdicSheaf.inverseImage i G).level m)) (w : closedPoints V.obj) (m : ℕ), 1 ≤ m →
       LinearMap.trace ℚ_[ℓ] _ (LAdicSheaf.rationalStalkFrobenius B V ℓ
           (SmallEtale.LAdicSheaf.directImage π
-            (tw Z (LAdicSheaf.inverseImage i (LAdicSheaf.flatModel B ℓ G))) hAf) w.1
-          (finite_residueField fV w.1 w.2) ^ m) =
-        (Nat.card (V.1.residueField w.1) : ℚ_[ℓ]) ^ m *
+            (tw Z (LAdicSheaf.inverseImage i (LAdicSheaf.flatModel B ℓ G))) hAf) w.val
+          (finite_residueField fV w.val w.property) ^ m) =
+        (Nat.card (V.obj.residueField w.val) : ℚ_[ℓ]) ^ m *
           LinearMap.trace ℚ_[ℓ] _ (LAdicSheaf.rationalStalkFrobenius B V ℓ
-            (SmallEtale.LAdicSheaf.directImage π (LAdicSheaf.inverseImage i G) hF) w.1
-            (finite_residueField fV w.1 w.2) ^ m) := by
+            (SmallEtale.LAdicSheaf.directImage π (LAdicSheaf.inverseImage i G) hF) w.val
+            (finite_residueField fV w.val w.property) ^ m) := by
     intro hF w m hm
-    have : Finite (V.1.residueField w.1) := finite_residueField fV w.1 w.2
+    have : Finite (V.obj.residueField w.val) := finite_residueField fV w.val w.property
     have hi' := LAdicSheaf.isFiniteTypeLocallyConstant_level_of_isLisse _ hi
     have h1 := LAdicSheaf.trace_rationalStalkFrobenius_directImage_pow_of_pointwise π _ _ hAf hi' 1
-      w.1 (fun x hx hfx k hk => by
+      w.val (fun x hx hfx k hk => by
         rw [one_mul]
         have : Finite ((B.inclusion.obj Z).residueField x) := hfx
         exact hAtr ⟨x, isClosed_singleton_of_finite_residueField (B.inclusion.map π ≫ fV) x⟩ k)
       m hm
     have h0 := LAdicSheaf.trace_rationalStalkFrobenius_directImage_pow_of_pointwise π _ _ hi' hF 0
-      w.1 (fun x _ hfx k hk => by
+      w.val (fun x _ hfx k hk => by
         rw [zero_mul, pow_zero, one_mul]
         exact LAdicSheaf.trace_rationalStalkFrobenius_pow_inverseImage_flatModel B ℓ i G x hfx k hk)
       m hm

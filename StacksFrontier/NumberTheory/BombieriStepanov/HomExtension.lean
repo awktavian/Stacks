@@ -41,7 +41,7 @@ section Roots
 theorem setOf_pow_eq_self_finite_ncard_le {Ω : Type*} [Field Ω] {n : ℕ} (hn : 1 < n) :
     {a : Ω | a ^ n = a}.Finite ∧ {a : Ω | a ^ n = a}.ncard ≤ n := by
   classical
-  have h0 : (X ^ n - X : Ω[X]) ≠ 0 := FiniteField.X_pow_card_sub_X_ne_zero Ω hn
+  have h0 : (X ^ n - X : Ω[X]) ≠ 0 := X_pow_sub_X_ne_zero hn
   have hset : {a : Ω | a ^ n = a} = ((X ^ n - X : Ω[X]).roots.toFinset : Set Ω) := by
     ext a
     simp [Multiset.mem_toFinset, mem_roots h0, sub_eq_zero]
@@ -49,7 +49,7 @@ theorem setOf_pow_eq_self_finite_ncard_le {Ω : Type*} [Field Ω] {n : ℕ} (hn 
   refine ⟨Finset.finite_toSet _, ?_⟩
   rw [Set.ncard_coe_finset]
   refine (Multiset.toFinset_card_le _).trans ((card_roots' _).trans ?_)
-  rw [FiniteField.X_pow_card_sub_X_natDegree_eq Ω hn]
+  rw [natDegree_X_pow_sub_X hn]
 
 /-- **Frobenius-fixed points of an algebraically closed field.** In an algebraically closed
 field of characteristic `p`, exactly `p ^ n` elements satisfy `a ^ (p ^ n) = a`, for `n ≠ 0`. -/
@@ -62,7 +62,7 @@ theorem ncard_setOf_pow_eq_self {Ω : Type*} [Field Ω] [IsAlgClosed Ω] (p : �
   have hsplit : Splits ((X ^ (p ^ n) - X : Ω[X]).map (algebraMap Ω Ω)) :=
     IsAlgClosed.splits _
   have hcard := card_rootSet_eq_natDegree hsep hsplit
-  rw [FiniteField.X_pow_card_sub_X_natDegree_eq Ω hp] at hcard
+  rw [natDegree_X_pow_sub_X hp] at hcard
   have hset : {a : Ω | a ^ (p ^ n) = a} = (X ^ (p ^ n) - X : Ω[X]).rootSet Ω := by
     ext a
     rw [mem_rootSet_of_ne hsep.ne_zero]

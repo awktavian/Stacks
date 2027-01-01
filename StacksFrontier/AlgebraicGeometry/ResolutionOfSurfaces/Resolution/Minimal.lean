@@ -103,7 +103,7 @@ theorem IsModification.ext_of_comp_eq {X Y Z : Scheme.{u}} [IsIntegral Y]
     refine ⟨⟨(W.ι ≫ h) w, ?_⟩, rfl⟩
     change f ((W.ι ≫ h) w) ∈ (V : Set Y)
     rw [← Scheme.Hom.comp_apply, Category.assoc, e]
-    exact w.2
+    exact w.property
   have key : IsOpenImmersion.lift (f ⁻¹ᵁ V).ι (W.ι ≫ h₁) (hr h₁ e₁) =
       IsOpenImmersion.lift (f ⁻¹ᵁ V).ι (W.ι ≫ h₂) (hr h₂ e₂) := by
     rw [← cancel_mono (f ∣_ V), ← cancel_mono V.ι, Category.assoc, Category.assoc,

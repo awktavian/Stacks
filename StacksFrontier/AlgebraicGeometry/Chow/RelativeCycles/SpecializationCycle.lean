@@ -129,17 +129,19 @@ support in a finite set. -/
 theorem locallyFinite_singleton_image {A Y : Type*} [TopologicalSpace A]
     [TopologicalSpace Y] [PrespectralSpace Y] (g : A → Y) (hg : IsSpectralMap g)
     (c : Function.locallyFinsupp A ℤ) :
-    LocallyFinite fun a : Function.support c ↦ ({g a.1} : Set Y) := by
+    LocallyFinite fun a : Function.support c ↦ ({g a.val} : Set Y) := by
   intro y
   obtain ⟨U, hU⟩ := (PrespectralSpace.isTopologicalBasis (X := Y)).exists_subset_of_mem_open
     (show y ∈ (Set.univ : Set Y) from trivial) isOpen_univ
   refine ⟨U, hU.1.1.mem_nhds hU.2.1, ?_⟩
-  have hfin := c.locallyFiniteSupport.finite_inter_support_of_isCompact (hg.2 hU.1.1 hU.1.2)
-  have hpre := hfin.preimage (f := fun a : Function.support c ↦ a.1) Subtype.val_injective.injOn
+  have hfin :=
+      c.locallyFiniteSupport.finite_inter_support_of_isCompact
+      (hg.isCompact_preimage_of_isOpen hU.1.1 hU.1.2)
+  have hpre := hfin.preimage (f := fun a : Function.support c ↦ a.val) Subtype.val_injective.injOn
   apply hpre.subset
   rintro a ⟨z, hz, hzU⟩
-  have hz' : z = g a.1 := hz
-  exact ⟨show g a.1 ∈ U from hz' ▸ hzU, a.2⟩
+  have hz' : z = g a.val := hz
+  exact ⟨show g a.val ∈ U from hz' ▸ hzU, a.property⟩
 
 /-! ### Cycles on a scheme-theoretic fibre -/
 
@@ -163,8 +165,8 @@ dimension `r` has coefficient zero in `[W]_r`. -/
 theorem fiberSubschemeCycle_apply_eq_zero {X S : Scheme.{u}} (f : X ⟶ S) [LocallyOfFiniteType f]
     (s : S) (r : ℕ) (W : (f.fiber s).IdealSheafData) (x : f.fiber s)
     (hx : ¬ ∃ ξ : genericPoints W.subscheme,
-      W.subschemeι ξ.1 = x ∧ fiberPointDimension f s x = (r : ℤ)) :
-    (fiberSubschemeCycle f s r W).1 x = 0 :=
+      W.subschemeι ξ.val = x ∧ fiberPointDimension f s x = (r : ℤ)) :
+    (fiberSubschemeCycle f s r W).val x = 0 :=
   cycleAssociatedToClosedSubscheme_apply_eq_zero _ _ _ _ x hx
 
 /-- The fundamental cycle of the reduced closure of a point `x` of dimension `r` of the fibre
@@ -172,7 +174,7 @@ over `s` has coefficient one at `x`. -/
 theorem fiberSubschemeCycle_integralComponentAt_self {X S : Scheme.{u}} (f : X ⟶ S)
     [LocallyOfFiniteType f] (s : S) (r : ℕ) (x : f.fiber s)
     (hx : fiberPointDimension f s x = (r : ℤ)) :
-    (fiberSubschemeCycle f s r (integralComponentAt x)).1 x = 1 := by
+    (fiberSubschemeCycle f s r (integralComponentAt x)).val x = 1 := by
   have hint : IsIntegral (integralComponentAt x).subscheme := isIntegral_integralComponentAt x
   have hgen : (integralComponentAt x).subschemeι.base
       (genericPoint (integralComponentAt x).subscheme) = x := by
@@ -190,7 +192,7 @@ theorem fiberSubschemeCycle_integralComponentAt_self {X S : Scheme.{u}} (f : X �
 at every other point of that fibre. -/
 theorem fiberSubschemeCycle_integralComponentAt_of_ne {X S : Scheme.{u}} (f : X ⟶ S)
     [LocallyOfFiniteType f] (s : S) (r : ℕ) (x y : f.fiber s) (hy : y ≠ x) :
-    (fiberSubschemeCycle f s r (integralComponentAt x)).1 y = 0 :=
+    (fiberSubschemeCycle f s r (integralComponentAt x)).val y = 0 :=
   cycleAssociatedToClosedSubscheme_integral_apply_of_ne _ _ (integralComponentAt x)
     (isIntegral_integralComponentAt x) (r : ℤ) (by rwa [genericPointOf_integralComponentAt])
 
@@ -258,12 +260,12 @@ theorem specializationIntegralCycle_apply_eq_zero_of_not_specializes
     (ξ : f.fiber (genericPoint (Spec (.of R)))) (x : f.fiber (IsLocalRing.closedPoint R))
     (hx : ¬ f.fiberι (genericPoint (Spec (.of R))) ξ ⤳
       f.fiberι (IsLocalRing.closedPoint R) x) :
-    (specializationIntegralCycle f r ξ).1 x = 0 := by
+    (specializationIntegralCycle f r ξ).val x = 0 := by
   apply fiberSubschemeCycle_apply_eq_zero
   rintro ⟨z, hz, -⟩
   apply hx
   rw [specializes_iff_mem_closure]
-  have hmem : (specializationSpecialFibre f ξ).subschemeι.base z.1 ∈
+  have hmem : (specializationSpecialFibre f ξ).subschemeι.base z.val ∈
       ((specializationSpecialFibre f ξ).support :
         Set (f.fiber (IsLocalRing.closedPoint R))) := by
     rw [← Scheme.IdealSheafData.range_subschemeι]
@@ -280,7 +282,7 @@ of a cycle on the generic fibre form a locally finite family in `X`. -/
 theorem locallyFinite_support_specializationTerm
     (a : AlgebraicCycle (f.fiber (genericPoint (Spec (.of R)))) ℤ) :
     LocallyFinite fun ξ ↦
-      Function.support fun x ↦ a ξ * (specializationIntegralCycle f r ξ).1 x := by
+      Function.support fun x ↦ a ξ * (specializationIntegralCycle f r ξ).val x := by
   have := quasiCompact_fiberι_genericPoint f
   have hlf := ((locallyFinite_singleton_image (f.fiberι (genericPoint (Spec (.of R))))
     (f.fiberι (genericPoint (Spec (.of R)))).isSpectralMap a).closure).preimage_continuous
@@ -289,7 +291,7 @@ theorem locallyFinite_support_specializationTerm
   obtain ⟨U, hU, hfin⟩ := hlf x
   refine ⟨U, hU, (hfin.image Subtype.val).subset ?_⟩
   rintro ξ ⟨y, hy, hyU⟩
-  have hy' : a ξ * (specializationIntegralCycle f r ξ).1 y ≠ 0 := hy
+  have hy' : a ξ * (specializationIntegralCycle f r ξ).val y ≠ 0 := hy
   refine ⟨⟨ξ, (mul_ne_zero_iff.mp hy').1⟩, ⟨y, ?_, hyU⟩, rfl⟩
   change f.fiberι (IsLocalRing.closedPoint R) y ∈
     closure ({f.fiberι (genericPoint (Spec (.of R))) ξ} : Set X)
@@ -303,7 +305,7 @@ contribute to the specialization. -/
 private theorem hasFiniteSupport_specializationTerm
     (a : AlgebraicCycle (f.fiber (genericPoint (Spec (.of R)))) ℤ)
     (x : f.fiber (IsLocalRing.closedPoint R)) :
-    Function.HasFiniteSupport fun ξ ↦ a ξ * (specializationIntegralCycle f r ξ).1 x := by
+    Function.HasFiniteSupport fun ξ ↦ a ξ * (specializationIntegralCycle f r ξ).val x := by
   have h := (locallyFinite_support_specializationTerm f r a).point_finite x
   simpa only [Function.HasFiniteSupport, Function.support, Function.mem_support,
     Set.mem_ofPred_eq] using h
@@ -316,20 +318,20 @@ coefficient at `x` of the `r`-cycle of the special fibre of the scheme-theoretic
 reduced closure of `ξ`. -/
 def specializationCycle (c : FiberCycleGroup f (genericPoint (Spec (.of R))) r) :
     FiberCycleGroup f (IsLocalRing.closedPoint R) r := by
-  refine ⟨⟨fun x ↦ ∑ᶠ ξ, c.1 ξ * (specializationIntegralCycle f r ξ).1 x,
+  refine ⟨⟨fun x ↦ ∑ᶠ ξ, c.val ξ * (specializationIntegralCycle f r ξ).val x,
     Set.subset_univ _, ?_⟩, ?_⟩
   · intro x _
-    exact locallyFiniteSupport_finsum _ (locallyFinite_support_specializationTerm f r c.1)
-      (fun ξ x ↦ c.1 ξ * (specializationIntegralCycle f r ξ).1 x)
+    exact locallyFiniteSupport_finsum _ (locallyFinite_support_specializationTerm f r c.val)
+      (fun ξ x ↦ c.val ξ * (specializationIntegralCycle f r ξ).val x)
       (fun ξ ↦ locallyFiniteSupport_const_mul _ _
-        (specializationIntegralCycle f r ξ).1.locallyFiniteSupport)
+        (specializationIntegralCycle f r ξ).val.locallyFiniteSupport)
       (fun _ ↦ subset_rfl) x
   · intro Z hZ
     by_contra hdim
-    have hz (ξ) : (specializationIntegralCycle f r ξ).1 Z.isIrreducible.genericPoint = 0 := by
+    have hz (ξ) : (specializationIntegralCycle f r ξ).val Z.isIrreducible.genericPoint = 0 := by
       by_contra hξ
-      exact hdim ((specializationIntegralCycle f r ξ).2 Z hξ)
-    change (∑ᶠ ξ, c.1 ξ * (specializationIntegralCycle f r ξ).1
+      exact hdim ((specializationIntegralCycle f r ξ).property Z hξ)
+    change (∑ᶠ ξ, c.val ξ * (specializationIntegralCycle f r ξ).val
       Z.isIrreducible.genericPoint) ≠ 0 at hZ
     simp only [hz, mul_zero, finsum_zero] at hZ
     exact hZ rfl
@@ -337,8 +339,8 @@ def specializationCycle (c : FiberCycleGroup f (genericPoint (Spec (.of R))) r) 
 /-- The coefficientwise formula for the specialization map. -/
 theorem specializationCycle_apply (c : FiberCycleGroup f (genericPoint (Spec (.of R))) r)
     (x : f.fiber (IsLocalRing.closedPoint R)) :
-    (specializationCycle f r c).1 x =
-      ∑ᶠ ξ, c.1 ξ * (specializationIntegralCycle f r ξ).1 x :=
+    (specializationCycle f r c).val x =
+      ∑ᶠ ξ, c.val ξ * (specializationIntegralCycle f r ξ).val x :=
   rfl
 
 /-- The specialization of the zero cycle is zero. -/
@@ -358,12 +360,12 @@ theorem specializationCycle_add (c d : FiberCycleGroup f (genericPoint (Spec (.o
   apply Function.locallyFinsuppWithin.ext
   intro x
   rw [specializationCycle_apply]
-  change (∑ᶠ ξ, (c.1 ξ + d.1 ξ) * (specializationIntegralCycle f r ξ).1 x) =
-    (∑ᶠ ξ, c.1 ξ * (specializationIntegralCycle f r ξ).1 x) +
-      ∑ᶠ ξ, d.1 ξ * (specializationIntegralCycle f r ξ).1 x
+  change (∑ᶠ ξ, (c.val ξ + d.val ξ) * (specializationIntegralCycle f r ξ).val x) =
+    (∑ᶠ ξ, c.val ξ * (specializationIntegralCycle f r ξ).val x) +
+      ∑ᶠ ξ, d.val ξ * (specializationIntegralCycle f r ξ).val x
   simp_rw [add_mul]
-  exact finsum_add_distrib (hasFiniteSupport_specializationTerm f r c.1 x)
-    (hasFiniteSupport_specializationTerm f r d.1 x)
+  exact finsum_add_distrib (hasFiniteSupport_specializationTerm f r c.val x)
+    (hasFiniteSupport_specializationTerm f r d.val x)
 
 /-- **Stacks Project, Section 0H4H.** The specialization map `sp_{X/R}` as a homomorphism of
 cycle groups `Z_r(X_K) ⟶ Z_r(X_κ)`. -/
@@ -393,9 +395,9 @@ theorem specializationCycle_integralGenericCycle (ξ : f.fiber (genericPoint (Sp
   apply Function.locallyFinsuppWithin.ext
   intro x
   rw [specializationCycle_apply, finsum_eq_single _ ξ fun ζ hζ ↦ by
-    rw [show (integralGenericCycle f r ξ).1 ζ = 0 from
+    rw [show (integralGenericCycle f r ξ).val ζ = 0 from
       fiberSubschemeCycle_integralComponentAt_of_ne f _ r ξ ζ hζ, zero_mul],
-    show (integralGenericCycle f r ξ).1 ξ = 1 from
+    show (integralGenericCycle f r ξ).val ξ = 1 from
       fiberSubschemeCycle_integralComponentAt_self f _ r ξ hξ, one_mul]
 
 /-- **Stacks Project, Section 0H4H.** The specialization map commutes with locally finite sums
@@ -406,19 +408,20 @@ theorem hasSum_specializationCycle (c : FiberCycleGroup f (genericPoint (Spec (.
     (x : f.fiber (IsLocalRing.closedPoint R)) :
     HasSum (fun ξ : {ξ : f.fiber (genericPoint (Spec (.of R))) //
         fiberPointDimension f (genericPoint (Spec (.of R))) ξ = (r : ℤ)} ↦
-      c.1 ξ.1 * (specializationCycle f r (integralGenericCycle f r ξ.1)).1 x)
-      ((specializationCycle f r c).1 x) := by
+      c.val ξ.val * (specializationCycle f r (integralGenericCycle f r ξ.val)).val x)
+      ((specializationCycle f r c).val x) := by
   have hterm : ∀ ξ : {ξ : f.fiber (genericPoint (Spec (.of R))) //
       fiberPointDimension f (genericPoint (Spec (.of R))) ξ = (r : ℤ)},
-      c.1 ξ.1 * (specializationCycle f r (integralGenericCycle f r ξ.1)).1 x =
-        c.1 ξ.1 * (specializationIntegralCycle f r ξ.1).1 x := fun ξ ↦ by
-    rw [specializationCycle_integralGenericCycle f r ξ.1 ξ.2]
+      c.val ξ.val * (specializationCycle f r (integralGenericCycle f r ξ.val)).val x =
+        c.val ξ.val * (specializationIntegralCycle f r ξ.val).val x := fun ξ ↦ by
+    rw [specializationCycle_integralGenericCycle f r ξ.val ξ.property]
   simp_rw [hterm]
   rw [specializationCycle_apply]
-  refine (hasSum_subtype_iff_of_support_subset ?_).2
-    (hasSum_finsum_of_hasFiniteSupport _ (hasFiniteSupport_specializationTerm f r c.1 x))
+  refine (hasSum_subtype_iff_of_support_subset
+      (s := {ξ | fiberPointDimension f (genericPoint (Spec (.of R))) ξ = (r : ℤ)}) ?_).2
+    (hasSum_finsum_of_hasFiniteSupport _ (hasFiniteSupport_specializationTerm f r c.val x))
   intro ξ hξ
-  exact (mem_cyclesOfDimension_iff_forall_point _ _ (r : ℤ) c.1).mp c.2 ξ
+  exact (mem_cyclesOfDimension_iff_forall_point _ _ (r : ℤ) c.val).mp c.property ξ
     (mul_ne_zero_iff.mp hξ).1
 
 /-- **Stacks Project, Section 0H4H.** The specialization map is the *unique* map on cycle groups
@@ -434,12 +437,14 @@ theorem specializationCycle_unique
       (x : f.fiber (IsLocalRing.closedPoint R)),
       HasSum (fun ξ : {ξ : f.fiber (genericPoint (Spec (.of R))) //
           fiberPointDimension f (genericPoint (Spec (.of R))) ξ = (r : ℤ)} ↦
-        c.1 ξ.1 * (sp (integralGenericCycle f r ξ.1)).1 x) ((sp c).1 x)) :
+        c.val ξ.val * (sp (integralGenericCycle f r ξ.val)).val x) ((sp c).val x)) :
     sp = specializationCycle f r := by
   have hterm : ∀ ξ : {ξ : f.fiber (genericPoint (Spec (.of R))) //
       fiberPointDimension f (genericPoint (Spec (.of R))) ξ = (r : ℤ)},
-      sp (integralGenericCycle f r ξ.1) = specializationCycle f r (integralGenericCycle f r ξ.1) :=
-    fun ξ ↦ (hsp ξ.1 ξ.2).trans (specializationCycle_integralGenericCycle f r ξ.1 ξ.2).symm
+      sp (integralGenericCycle f r ξ.val) =
+          specializationCycle f r (integralGenericCycle f r ξ.val) :=
+    fun ξ ↦ (hsp ξ.val ξ.property).trans
+        (specializationCycle_integralGenericCycle f r ξ.val ξ.property).symm
   simp only [hterm] at hloc
   funext c
   apply Subtype.ext

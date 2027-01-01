@@ -49,7 +49,8 @@ exactly the assertion of 01YD — for every coherent `F` with `supp F = Z₁ ∪
 with `ShortComplex.exact_of_g_is_cokernel`, as
 `Stacks.AlgebraicGeometry.DevissageNoetherian.isIdealDevissable_of_isCoherent` assembles it.
 
-The other two theorems below carry a hypothesis that the statement of Tag 01YG does not have, so they are left
+The other two theorems below carry a hypothesis that the statement of Tag 01YG does not have, so
+they are left
 untagged: the covering-set rule forbids labelling an assertion that does.
 
 ## References
@@ -91,7 +92,7 @@ theorem hasSupportSplitting (X : Scheme.{u}) [IsNoetherian X] :
     refine notMem_supp_cokernel (closedIdeal Z) n F
       (U := ⟨(Z₂ : Set X)ᶜ, hZ₂.isOpen_compl⟩) x hxZ ?_ hx
     intro W hW
-    have hemp : W.2.fromSpec ⁻¹' (Z : Set X) = ∅ :=
+    have hemp : W.property.fromSpec ⁻¹' (Z : Set X) = ∅ :=
       Set.eq_empty_iff_forall_notMem.mpr fun p hp ↦ hW (fromSpec_mem W p) hp
     exact (congrArg PrimeSpectrum.vanishingIdeal hemp).trans PrimeSpectrum.vanishingIdeal_empty
 

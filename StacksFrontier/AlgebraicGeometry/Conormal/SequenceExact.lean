@@ -105,7 +105,7 @@ theorem isInducedConormalSheafMap_zero (i : Z ⟶ Y) (j : Y ⟶ X)
   have hJ : RingHom.ker (j.app V).hom = J := by
     have hker := Stacks.Conormal.ker_appLE_eq_of_affineModel j V hV J eW heW
     rwa [Scheme.Hom.appLE_eq_app] at hker
-  have ha0 : (j.app V).hom (a : Γ(X, V)) = 0 := RingHom.mem_ker.mp (hJ.ge a.2)
+  have ha0 : (j.app V).hom (a : Γ(X, V)) = 0 := RingHom.mem_ker.mp (hJ.ge a.property)
   have hb0 : (b : Γ(Y, U)) = 0 := by
     rw [hab, Scheme.Hom.appLE, CommRingCat.comp_apply, ha0, map_zero]
   rw [show b = 0 from Subtype.ext hb0]
@@ -180,8 +180,8 @@ theorem cotangent_exact_of_surjective_quotient
     rw [LinearMap.mem_range] at hx
     rcases hx with ⟨y, rfl⟩
     obtain ⟨a, rfl⟩ := J.toCotangent_surjective y
-    refine Submodule.mem_map.mpr ⟨⟨(a : R), hJI a.2⟩, ?_, ?_⟩
-    · exact Submodule.mem_comap.mpr (Submodule.mem_inf.mpr ⟨a.2, hJI a.2⟩)
+    refine Submodule.mem_map.mpr ⟨⟨(a : R), hJI a.property⟩, ?_, ?_⟩
+    · exact Submodule.mem_comap.mpr (Submodule.mem_inf.mpr ⟨a.property, hJI a.property⟩)
     · simp [f, Ideal.mapCotangent_toCotangent]
 
 /-! ### Exactness from exactness of sections over arbitrarily small opens -/

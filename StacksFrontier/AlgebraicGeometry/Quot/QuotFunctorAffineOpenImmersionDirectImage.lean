@@ -53,11 +53,6 @@ open on `T`.
 
 open CategoryTheory CategoryTheory.Limits
 
--- The modules here have their sections in the universe of the schemes, which the ambient-universe
--- abelian structure of `Stacks.Cohomology.SiteModules.moduleSheavesAbelian` cannot describe.
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 namespace AlgebraicGeometry.Space
 
 universe u
@@ -74,14 +69,14 @@ theorem isQuasiFinite_of_isOpenImmersion_of_isAffineHom {X Y : AlgebraicSpaces B
     (π : X ⟶ Y) (hπ : IsOpenImmersion B S hS π.hom) (haff : IsAffineHom B S hS π.hom) :
     IsQuasiFinite B S hS π.hom :=
   ⟨isLocallyQuasiFinite_of_presheafEtale B S hS (presheaf_etale_of_isOpenImmersion B S hS hπ),
-    isQuasiCompact_of_isAffineHom' B S hS π.hom X.2 Y.2 haff⟩
+    isQuasiCompact_of_isAffineHom' B S hS π.hom X.property Y.property haff⟩
 
 /-- An affine open immersion `π : X ⟶ Y` of algebraic spaces which are separated and of finite
 presentation over an algebraic space `B`, together with a quasi-coherent `𝒪_X`-module `F`, as the
 standing data of Stacks 0DP1: an affine open immersion is quasi-finite. -/
 def ofAffineOpenImmersion (base X Y : AlgebraicSpaces B S hS) (π : X ⟶ Y)
     (structureX : X ⟶ base) (structureY : Y ⟶ base) (comp : π ≫ structureY = structureX)
-    (F : Modules.{u, u} B S hS X.1 X.2) (quasicoherent : F.IsQuasicoherentOnSite)
+    (F : Modules.{u, u} B S hS X.obj X.property) (quasicoherent : F.IsQuasicoherentOnSite)
     (openImmersion : IsOpenImmersion B S hS π.hom) (affine : IsAffineHom B S hS π.hom)
     (separatedX : IsSeparated B S hS structureX.hom)
     (separatedY : IsSeparated B S hS structureY.hom)
@@ -126,7 +121,7 @@ theorem pushforwardQuotSitePresheafMap_app {T : BigFppfOver B S hS}
     (D.pushforwardQuotSitePresheafMap.app (Opposite.op T) x).toBase = x.toBase ∧
       (D.pushforwardQuotSitePresheafMap.app (Opposite.op T) x).subobject =
         (D.pushforwardQuotFunctorMap.app (Opposite.op (CostructuredArrow.mk x.toBase))
-          ⟨x.subobject, x.mem⟩).1 :=
+          ⟨x.subobject, x.mem⟩).val :=
   ⟨rfl, rfl⟩
 
 /-- **The morphism of Stacks 0DP1 read in the canonical models** of the two Quot presheaves in the
@@ -170,7 +165,7 @@ spaces is defined (Stacks 02YU). -/
 @[stacks 0DP2]
 theorem isOpenImmersion_pushforwardQuotModelMap (base X Y : AlgebraicSpaces B S hS)
     (π : X ⟶ Y) (structureX : X ⟶ base) (structureY : Y ⟶ base)
-    (comp : π ≫ structureY = structureX) (F : Modules.{u, u} B S hS X.1 X.2)
+    (comp : π ≫ structureY = structureX) (F : Modules.{u, u} B S hS X.obj X.property)
     (hF : F.IsQuasicoherentOnSite) (hπ : IsOpenImmersion B S hS π.hom)
     (haff : IsAffineHom B S hS π.hom) (hsepX : IsSeparated B S hS structureX.hom)
     (hsepY : IsSeparated B S hS structureY.hom)

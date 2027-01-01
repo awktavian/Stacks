@@ -39,9 +39,9 @@ lemma exists_finite_affineOpens_sup_eq_top (S : Scheme.{u}) [CompactSpace S] (U 
       trivial
     obtain ⟨V, hV⟩ := TopologicalSpace.Opens.mem_iSup.mp hx
     exact Set.mem_iUnion.mpr ⟨V, hV⟩
-  obtain ⟨t, ht⟩ := U.2.isClosed_compl.isCompact.elim_finite_subcover
-    (fun V : S.affineOpens ↦ (V : Set S)) (fun V ↦ V.1.2) hcover
-  refine ⟨t.card, fun l ↦ (t.equivFin.symm l).1, top_unique fun x _ ↦ ?_⟩
+  obtain ⟨t, ht⟩ := U.is_open'.isClosed_compl.isCompact.elim_finite_subcover
+    (fun V : S.affineOpens ↦ (V : Set S)) (fun V ↦ V.val.is_open') hcover
+  refine ⟨t.card, fun l ↦ (t.equivFin.symm l).val, top_unique fun x _ ↦ ?_⟩
   by_cases hx : x ∈ U
   · exact TopologicalSpace.Opens.mem_sup.mpr (Or.inl hx)
   · obtain ⟨V, hV, hxV⟩ := Set.mem_iUnion₂.mp (ht hx)

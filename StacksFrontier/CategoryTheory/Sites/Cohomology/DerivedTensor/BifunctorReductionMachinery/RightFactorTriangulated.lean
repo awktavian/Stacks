@@ -31,7 +31,6 @@ variable [HasBinaryBiproducts (SheafOfModules (ringSheaf R))]
 
 namespace Reduction
 
-attribute [local implicit_reducible] Functor.map₂HomologicalComplex
 
 variable {A B D : Type*} [Category A] [Category B] [Category D]
   [Preadditive A] [Preadditive B] [Preadditive D]
@@ -588,32 +587,18 @@ noncomputable def bifunctorMapTriangleIsoR
             CochainComplex.mappingCone.inl_v_fst_v φ p (p + -1) (by ring),
             CategoryTheory.Functor.map_id, CategoryTheory.NatTrans.id_app]
         rw [reassoc_of% hcollapse]
-        -- These re-display the mapping-cone data over `mapBifunctorMap`. The left-hand sides
-        -- must be spelled in the form the goal actually carries, `(F.map φ).app G`, rather
-        -- than via `Ψ.map φ` (`Ψ = F.flip.obj G`), which no longer matches syntactically.
-        rw [show CochainComplex.mappingCone.inl
-              (((F.map₂HomologicalComplex (ComplexShape.up ℤ) (ComplexShape.up ℤ)
-                (ComplexShape.up ℤ)).map φ).app G) =
-            CochainComplex.mappingCone.inl
-              (HomologicalComplex.mapBifunctorMap φ (𝟙 G) F (ComplexShape.up ℤ)) from rfl,
-          show CochainComplex.mappingCone.fst
-              (((F.map₂HomologicalComplex (ComplexShape.up ℤ) (ComplexShape.up ℤ)
-                (ComplexShape.up ℤ)).map φ).app G) =
-            CochainComplex.mappingCone.fst
-              (HomologicalComplex.mapBifunctorMap φ (𝟙 G) F (ComplexShape.up ℤ)) from rfl]
         rw [CochainComplex.mappingCone.inl_v_fst_v_assoc
             (HomologicalComplex.mapBifunctorMap φ (𝟙 G) F (ComplexShape.up ℤ)) (n + 1) n (by ring)]
-        rfl
       · rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f, ← Category.assoc,
           ← Category.assoc]
         simp only [bifunctorMappingConeIsoR]
         rw [CochainComplex.mappingCone.inr_f_desc_f]
         -- LHS: Ψ.map (inr φ) ≫ Ψ.map mor₃ = Ψ.map (inr φ ≫ mor₃) = Ψ.map 0 = 0
-        -- The second factor now appears in unfolded `(F.map _).app G` form while the first is
-        -- still `Ψ.map _`; re-display it so `← Functor.map_comp` can unify the two functors.
-        rw [show ((F.map₂HomologicalComplex (ComplexShape.up ℤ) (ComplexShape.up ℤ)
-              (ComplexShape.up ℤ)).map
-                ((-CochainComplex.mappingCone.fst φ).rightShift 1 0 (zero_add 1)).homOf).app G
+        -- The second factor now appears as a `mapBifunctorMap` while the first is still
+        -- `Ψ.map _`; re-display it so `← Functor.map_comp` can unify the two functors.
+        rw [show HomologicalComplex.mapBifunctorMap
+              ((-CochainComplex.mappingCone.fst φ).rightShift 1 0 (zero_add 1)).homOf (𝟙 G) F
+                (ComplexShape.up ℤ)
             = Ψ.map ((-CochainComplex.mappingCone.fst φ).rightShift 1 0 (zero_add 1)).homOf
             from rfl]
         rw [← HomologicalComplex.comp_f, ← Functor.map_comp,
@@ -629,9 +614,9 @@ noncomputable def bifunctorMapTriangleIsoR
             (n + 1) (by ring),
           CochainComplex.HomComplex.Cocycle.coe_neg, CochainComplex.HomComplex.Cochain.neg_v]
         -- `inr_f_fst_v` needs `inr` and `fst` to name the same morphism; normalise the
-        -- remaining unfolded `(F.map φ).app G` back to `Ψ.map φ` first.
-        rw [show (((F.map₂HomologicalComplex (ComplexShape.up ℤ) (ComplexShape.up ℤ)
-              (ComplexShape.up ℤ)).map φ).app G) = Ψ.map φ from rfl]
+        -- remaining `mapBifunctorMap φ (𝟙 G) F` back to `Ψ.map φ` first.
+        rw [show HomologicalComplex.mapBifunctorMap φ (𝟙 G) F (ComplexShape.up ℤ) = Ψ.map φ
+          from rfl]
         rw [HomologicalComplex.zero_f, Limits.zero_comp,
           Preadditive.neg_comp, Preadditive.comp_neg, ← Category.assoc,
           CochainComplex.mappingCone.inr_f_fst_v, Limits.zero_comp, neg_zero]

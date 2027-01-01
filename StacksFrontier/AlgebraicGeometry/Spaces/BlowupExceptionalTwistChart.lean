@@ -59,7 +59,8 @@ Three inputs meet here.
    ideals and not only inside a proof.
 2. **The comparison of the two Rees constructions.**  This repository builds the Rees algebra of
    a quasi-coherent sheaf of ideals twice.  `Stacks.Blowup.reesSituation` is assembled from the
-   explicitly given `Stacks.Blowup.reesAlgebraData`, and `AlgebraicGeometry.Space.reesChartSituation`
+   explicitly given `Stacks.Blowup.reesAlgebraData`, and
+   `AlgebraicGeometry.Space.reesChartSituation`
    — the situation whose relative `Proj` is the chart `P_U` — is that one.
    `AlgebraicGeometry.reesSituation` is assembled from `AlgebraicGeometry.reesAlgebraData`, which
    is `Classical.choice` of an existence statement, and its relative `Proj` is
@@ -216,7 +217,7 @@ This is the computation inside the proof of part (2) of Stacks 085T in
 `StacksFrontier/AlgebraicGeometry/Spaces/BlowupExceptionalCartier.lean`, stated on its own. -/
 theorem ker_rep_snd_chart_exceptionalDivisor :
     ((BigFppfOver.toScheme B S hS).map
-        ((exceptionalDivisor Z P hcU hcR heq).2.2.rep.snd
+        ((exceptionalDivisor Z P hcU hcR heq).property.2.rep.snd
           (reesGlueingData (centreIdeal Z) (isCartesianOnAffineCharts_centreIdeal Z)
             P hcU hcR heq).chart)).ker =
       (reesChartIdeal (centreIdeal Z) (isCartesianOnAffineCharts_centreIdeal Z) P).comap
@@ -235,14 +236,14 @@ theorem ker_rep_snd_chart_exceptionalDivisor :
           (reesChartIdeal (centreIdeal Z)
             (isCartesianOnAffineCharts_centreIdeal Z) P)) := rfl
   have hker : ((BigFppfOver.toScheme B S hS).map
-        ((exceptionalDivisor Z P hcU hcR heq).2.2.rep.snd d.chart)).ker =
-      ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd (d.chart ≫ d.toBase))).ker :=
+        ((exceptionalDivisor Z P hcU hcR heq).property.2.rep.snd d.chart)).ker =
+      ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd (d.chart ≫ d.toBase))).ker :=
     schemeKer_snd_preimage B S hS (blowUpAlongHom Z P hcU hcR heq) Z
       ⟨CostructuredArrow.mk d.chart, hchartE⟩
   rw [d.chart_comp_toBase, schemeKer_snd_comp B S hS Z d.presentation.toSpace d.projChartHom,
     hproj] at hker
   have hchartIdeal :
-      ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd d.presentation.toSpace)).ker =
+      ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd d.presentation.toSpace)).ker =
       reesChartIdeal (centreIdeal Z) (isCartesianOnAffineCharts_centreIdeal Z) P :=
     ker_rep_snd_eq_idealSheafDataOfChart B S hS X Z (presentationChart P)
   rw [hchartIdeal] at hker
@@ -258,7 +259,7 @@ The comparison is an isomorphism over the base, so composing it with the blowup 
 `AlgebraicGeometry.blowUp (ℐ|_U)` gives the structure morphism of `P_U` over `U`. -/
 theorem ker_rep_snd_chart_exceptionalDivisor_comap :
     ((BigFppfOver.toScheme B S hS).map
-        ((exceptionalDivisor Z P hcU hcR heq).2.2.rep.snd
+        ((exceptionalDivisor Z P hcU hcR heq).property.2.rep.snd
           (reesGlueingData (centreIdeal Z) (isCartesianOnAffineCharts_centreIdeal Z)
             P hcU hcR heq).chart)).ker =
       (AlgebraicGeometry.exceptionalIdeal
@@ -286,7 +287,7 @@ exceptional divisor `b⁻¹(Z)` to the chart `P_U`.  This is
 direction. -/
 theorem comap_ker_rep_snd_chart_exceptionalDivisor :
     (((BigFppfOver.toScheme B S hS).map
-        ((exceptionalDivisor Z P hcU hcR heq).2.2.rep.snd
+        ((exceptionalDivisor Z P hcU hcR heq).property.2.rep.snd
           (reesGlueingData (centreIdeal Z) (isCartesianOnAffineCharts_centreIdeal Z)
             P hcU hcR heq).chart)).ker).comap
         (Stacks.Blowup.reesSituationBlowUpIso
@@ -331,7 +332,7 @@ def chartTwistOneIsoExceptionalDivisorIdealSheaf :
           (isCartesianOnAffineCharts_centreIdeal Z) P) 1 ≅
       Stacks.ClosedImmersion.idealSheaf
         ((((BigFppfOver.toScheme B S hS).map
-            ((exceptionalDivisor Z P hcU hcR heq).2.2.rep.snd
+            ((exceptionalDivisor Z P hcU hcR heq).property.2.rep.snd
               (reesGlueingData (centreIdeal Z) (isCartesianOnAffineCharts_centreIdeal Z)
                 P hcU hcR heq).chart)).ker).comap
           (Stacks.Blowup.reesSituationBlowUpIso

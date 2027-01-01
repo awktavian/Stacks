@@ -71,12 +71,12 @@ This is `AlgebraicGeometry.Space.exists_isChartLift_ofArrows` read at the sheaf
 through a member of the generating family, and the section over that member restricts along the
 factorisation. -/
 theorem nonempty_liftsSubfunctor_ofArrows (p : X' ⟶ Bb) (q : Y ⟶ Bb)
-    {Z : Subfunctor X'.1} (a : Z.toFunctor ⟶ Y.1)
+    {Z : Subfunctor X'.obj} (a : Z.toFunctor ⟶ Y.obj)
     (hX : IsFirstOrderThickening C S hS X' Z) (ha : a ≫ q.hom = Z.ι ≫ p.hom)
-    (hq : IsSmooth C S hS q.hom) (U' : SmallEtale C S hS X'.1) :
-    ∃ R ∈ SmallEtale.topology C S hS X'.1 U',
-      ∀ ⦃V' : SmallEtale C S hS X'.1⦄ ⦃g : V' ⟶ U'⦄, R g →
-        Nonempty ((liftsSubfunctorULift C S hS p q a).val.obj (op V')) := by
+    (hq : IsSmooth C S hS q.hom) (U' : SmallEtale C S hS X'.obj) :
+    ∃ R ∈ SmallEtale.topology C S hS X'.obj U',
+      ∀ ⦃V' : SmallEtale C S hS X'.obj⦄ ⦃g : V' ⟶ U'⦄, R g →
+        Nonempty ((liftsSubfunctorULift C S hS p q a).obj.obj (op V')) := by
   obtain ⟨I, V, r, β, hlift, hcov⟩ :=
     exists_isChartLift_ofArrows C S hS p q a hX ha hq U'
   refine ⟨Sieve.ofArrows V r, hcov, ?_⟩
@@ -94,11 +94,11 @@ the sheaf of lifts has a section.  That is
 enters: without it the conclusion is false, and [Stacks Project, Tag 061C] accordingly asserts
 only the pseudo-torsor property. -/
 theorem isTorsor_liftPseudoTorsor {p : X' ⟶ Bb} {q : Y ⟶ Bb}
-    {Z : ClosedSubspaces C S hS X'.1}
-    {a : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS) ⟶ Y}
-    (hX : IsFirstOrderThickening C S hS X' Z.1)
+    {Z : ClosedSubspaces C S hS X'.obj}
+    {a : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS) ⟶ Y}
+    (hX : IsFirstOrderThickening C S hS X' Z.val)
     (hH : IsChartTranslationCompatible C S hS p Z hX.isThickening q a)
-    (ha : a.hom ≫ q.hom = Z.1.ι ≫ p.hom) (hq : IsSmooth C S hS q.hom) :
+    (ha : a.hom ≫ q.hom = Z.val.ι ≫ p.hom) (hq : IsSmooth C S hS q.hom) :
     (liftPseudoTorsor C S hS hX hH).IsTorsor :=
   fun U' => nonempty_liftsSubfunctor_ofArrows C S hS p q a.hom hX ha hq U'
 

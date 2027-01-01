@@ -423,7 +423,7 @@ theorem chowClassesGeneratedByBaseFlatPullbacks_field :
             (flatPullbackBaseClass (fieldChowSituation k) (g ≫ sX) r hr
               (flatPullbackDescends (fieldChowSituation k)))} with hH
   -- a cycle with non-negative coefficients is a generator
-  have hpos : ∀ b : CycleGroup (fieldChowSituation k) sX (-p), (∀ x, 0 ≤ b.1 x) →
+  have hpos : ∀ b : CycleGroup (fieldChowSituation k) sX (-p), (∀ x, 0 ≤ b.val x) →
       QuotientAddGroup.mk' (rationalEquivalences (fieldChowSituation k) sX (-p)) b ∈ H := by
     intro b hb
     by_cases hp : 0 ≤ -p
@@ -439,7 +439,8 @@ theorem chowClassesGeneratedByBaseFlatPullbacks_field :
         refine Subtype.ext (Function.locallyFinsuppWithin.ext fun x ↦ ?_)
         by_contra hx
         have h1 :=
-          (mem_cyclesOfDimension_iff_forall_point (fieldChowSituation k) sX (-p) b.1).1 b.2 x hx
+          (mem_cyclesOfDimension_iff_forall_point (fieldChowSituation k) sX (-p)
+              b.val).1 b.property x hx
         have h2 := relativeDimension_fieldChowSituation_nonneg k sX x
         exact hp (h1 ▸ h2)
       rw [hb0, map_zero]
@@ -451,18 +452,21 @@ theorem chowClassesGeneratedByBaseFlatPullbacks_field :
           c' ∈ cyclesOfDimension (fieldChowSituation k) sX (-p) := fun c hc c' hc' ↦
       (mem_cyclesOfDimension_iff_forall_point (fieldChowSituation k) sX (-p) c').2 fun x hx ↦
         (mem_cyclesOfDimension_iff_forall_point (fieldChowSituation k) sX (-p) c).1 hc x (hc' x hx)
-    let P : CycleGroup (fieldChowSituation k) sX (-p) := ⟨a.1⁺, hmem a.1 a.2 _ fun x hx h ↦ hx (by
+    let P : CycleGroup (fieldChowSituation k) sX (-p) := ⟨a.val⁺,
+        hmem a.val a.property _ fun x hx h ↦ hx (by
       rw [Function.locallyFinsuppWithin.posPart_apply, h, posPart_zero])⟩
-    let N : CycleGroup (fieldChowSituation k) sX (-p) := ⟨a.1⁻, hmem a.1 a.2 _ fun x hx h ↦ hx (by
+    let N : CycleGroup (fieldChowSituation k) sX (-p) := ⟨a.val⁻,
+        hmem a.val a.property _ fun x hx h ↦ hx (by
       rw [Function.locallyFinsuppWithin.negPart_apply, h, negPart_zero])⟩
     have ha : a = P - N := by
       refine Subtype.ext (Function.locallyFinsuppWithin.ext fun x ↦ ?_)
-      show a.1 x = (a.1 x)⁺ - (a.1 x)⁻
-      exact (posPart_sub_negPart (a.1 x)).symm
+      change a.val x = (a.val x)⁺ - (a.val x)⁻
+      exact (posPart_sub_negPart (a.val x)).symm
     have hmk :
         QuotientAddGroup.mk' (rationalEquivalences (fieldChowSituation k) sX (-p)) a ∈ H := by
       rw [ha, map_sub]
-      exact sub_mem (hpos P fun x ↦ posPart_nonneg (a.1 x)) (hpos N fun x ↦ negPart_nonneg (a.1 x))
+      exact sub_mem (hpos P fun x ↦ posPart_nonneg (a.val x)) (hpos N fun x ↦
+          negPart_nonneg (a.val x))
     exact hmk
 
 end Field

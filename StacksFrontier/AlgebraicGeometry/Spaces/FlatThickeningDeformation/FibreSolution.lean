@@ -20,6 +20,9 @@ receives from the base ideal, which is universal because the corresponding map o
 * `AlgebraicGeometry.Space.FlatThickeningDeformation.fibreSolution`: the restricted solution.
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.FlatThickeningDeformation.isLocallySurjective_presheaf_smallEtale
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -57,10 +60,10 @@ theorem transportKernel_incl_restrictScalars {𝒞 : Type v} [Category.{w} 𝒞]
   rfl
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {Y' : AlgebraicSpaces B S hS} {Z : ClosedSubspaces B S hS Y'.1}
-  (hZ : IsFirstOrderThickening B S hS Y' Z.1)
+  {Y' : AlgebraicSpaces B S hS} {Z : ClosedSubspaces B S hS Y'.obj}
+  (hZ : IsFirstOrderThickening B S hS Y' Z.val)
   {X X₀ : AlgebraicSpaces B S hS} (ρ : X ≅ X₀)
-  (g : X₀ ⟶ (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS))
+  (g : X₀ ⟶ (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS))
 
 /-- The structure map `g⁻¹t⁻¹𝒪_{Y'} ⟶ 𝒪_{X₀}` of the solutions of `problem g`. -/
 abbrev fibreBaseMap₀ :
@@ -84,7 +87,7 @@ abbrev fibreBaseMap₁ :
 def fibreRingComparison :
     Deformation.AlgebraExtension.RingComparison
       (G := smallEtalePostcomp B S hS ρ.hom (isEtale_hom_of_iso B S hS ρ))
-      (K := SmallEtale.topology B S hS X.1) (J := SmallEtale.topology B S hS X₀.1)
+      (K := SmallEtale.topology B S hS X.obj) (J := SmallEtale.topology B S hS X₀.obj)
       (fibreBaseMap₀ hZ g) (fibreBaseMap₁ hZ ρ g) where
   α := Iso.refl _
   ω := fibreStructureIso ρ
@@ -94,12 +97,12 @@ def fibreRingComparison :
 /-- The restriction along `ρ` of an extension of `g⁻¹t⁻¹𝒪_{Y'}`-algebras of `𝒪_{X₀}` by
 `g^*𝒞_{Y/Y'}`. -/
 def fibreRestriction (Q : Deformation.AlgebraExtension.{u, u + 1, u}
-      (J := SmallEtale.topology B S hS X₀.1) (fibreBaseMap₀ hZ g) (problem g hZ).G) :
-    Deformation.AlgebraExtension.{u, u + 1, u} (J := SmallEtale.topology B S hS X.1)
+      (J := SmallEtale.topology B S hS X₀.obj) (fibreBaseMap₀ hZ g) (problem g hZ).G) :
+    Deformation.AlgebraExtension.{u, u + 1, u} (J := SmallEtale.topology B S hS X.obj)
       (fibreBaseMap₁ hZ ρ g) ((fibreModuleRes ρ).obj (problem g hZ).G) :=
   Deformation.AlgebraExtension.restrictVia.{u, u + 1, u, u + 1, u}
     (G := smallEtalePostcomp B S hS ρ.hom (isEtale_hom_of_iso B S hS ρ))
-    (K := SmallEtale.topology B S hS X.1) (J := SmallEtale.topology B S hS X₀.1)
+    (K := SmallEtale.topology B S hS X.obj) (J := SmallEtale.topology B S hS X₀.obj)
     (fibreRingComparison hZ ρ g)
     (etaleRestrictionModuleComparison B S hS ρ.hom (isEtale_hom_of_iso B S hS ρ) g
       (problem g hZ).G) Q
@@ -132,7 +135,7 @@ variable (P : (problem g hZ).CompatibleFirstOrderThickening)
 
 /-- A solution of `problem g`, as an extension of `g⁻¹t⁻¹𝒪_{Y'}`-algebras. -/
 abbrev fibreQ₀ :
-    Deformation.AlgebraExtension.{u, u + 1, u} (J := SmallEtale.topology B S hS X₀.1)
+    Deformation.AlgebraExtension.{u, u + 1, u} (J := SmallEtale.topology B S hS X₀.obj)
       (fibreBaseMap₀ hZ g) (problem g hZ).G :=
   (problem g hZ).toAlgebraExtension (Iso.refl _) (Category.id_comp (fibreBaseMap₀ hZ g)) P
 
@@ -140,7 +143,7 @@ abbrev fibreQ₀ :
 restriction of a solution of `problem g`. -/
 def fibreIdealMap :
     (problem (ρ.hom ≫ g) hZ).I ⟶ (SheafOfModules.restrictScalars
-      ((sheafCompose (SmallEtale.topology B S hS X.1) (forget₂ CommRingCat.{u} RingCat.{u})).map
+      ((sheafCompose (SmallEtale.topology B S hS X.obj) (forget₂ CommRingCat.{u} RingCat.{u})).map
         (problem (ρ.hom ≫ g) hZ).f.fSharpInverseImage)).obj
           ((fibreModuleRes ρ).obj (problem g hZ).G) :=
   (problem (ρ.hom ≫ g) hZ).idealMap (fibreTheta hZ ρ g) (fibreTheta_comp hZ ρ g)
@@ -150,10 +153,10 @@ def fibreIdealMap :
 two extension problems. -/
 def fibreProblemCommIso :
     fibreModuleRes ρ ⋙ SheafOfModules.restrictScalars
-        ((sheafCompose (SmallEtale.topology B S hS X.1) (forget₂ CommRingCat.{u} RingCat.{u})).map
+        ((sheafCompose (SmallEtale.topology B S hS X.obj) (forget₂ CommRingCat.{u} RingCat.{u})).map
           (problem (ρ.hom ≫ g) hZ).f.fSharpInverseImage) ≅
       SheafOfModules.restrictScalars
-          ((sheafCompose (SmallEtale.topology B S hS X₀.1)
+          ((sheafCompose (SmallEtale.topology B S hS X₀.obj)
             (forget₂ CommRingCat.{u} RingCat.{u})).map (problem g hZ).f.fSharpInverseImage) ⋙
         fibreScalarRes ρ g :=
   fibreResCommIso ρ g
@@ -161,14 +164,14 @@ def fibreProblemCommIso :
 /-- On sections, the restriction along `ρ` of `c : I ⟶ N` followed by `fibreProblemCommIso` is
 `c` itself. -/
 theorem fibreScalarRes_map_comp_inv_val_app {I : SheafOfModules.{u} ((sheafCompose
-      (SmallEtale.topology B S hS X₀.1) (forget₂ CommRingCat.{u} RingCat.{u})).obj
+      (SmallEtale.topology B S hS X₀.obj) (forget₂ CommRingCat.{u} RingCat.{u})).obj
         ((smallEtaleInverseImageRing B S hS g).obj (smallEtaleRingedTopos B S hS _).O))}
     {N : SheafOfModules.{u} ((sheafCompose
-      (SmallEtale.topology B S hS X₀.1) (forget₂ CommRingCat.{u} RingCat.{u})).obj
+      (SmallEtale.topology B S hS X₀.obj) (forget₂ CommRingCat.{u} RingCat.{u})).obj
         (smallEtaleRingedTopos B S hS X₀).O)}
-    (c : I ⟶ (SheafOfModules.restrictScalars ((sheafCompose (SmallEtale.topology B S hS X₀.1)
+    (c : I ⟶ (SheafOfModules.restrictScalars ((sheafCompose (SmallEtale.topology B S hS X₀.obj)
       (forget₂ CommRingCat.{u} RingCat.{u})).map (problem g hZ).f.fSharpInverseImage)).obj N)
-    (U : (SmallEtale B S hS X.1)ᵒᵖ) (y : ((fibreScalarRes ρ g).obj I).val.obj U) :
+    (U : (SmallEtale B S hS X.obj)ᵒᵖ) (y : ((fibreScalarRes ρ g).obj I).val.obj U) :
     ((fibreScalarRes ρ g).map c ≫ (fibreProblemCommIso hZ ρ g).inv.app N).val.app U y =
       c.val.app _ y :=
   rfl
@@ -177,27 +180,27 @@ theorem fibreScalarRes_map_comp_inv_val_app {I : SheafOfModules.{u} ((sheafCompo
 commutation of restrictions. -/
 abbrev fibreC :
     (problem (ρ.hom ≫ g) hZ).I ⟶ (SheafOfModules.restrictScalars
-      ((sheafCompose (SmallEtale.topology B S hS X.1) (forget₂ CommRingCat.{u} RingCat.{u})).map
+      ((sheafCompose (SmallEtale.topology B S hS X.obj) (forget₂ CommRingCat.{u} RingCat.{u})).map
         (problem (ρ.hom ≫ g) hZ).f.fSharpInverseImage)).obj
           ((fibreModuleRes ρ).obj (problem g hZ).G) :=
   (fibreIdealIso hZ ρ g).hom ≫ (fibreScalarRes ρ g).map (problem g hZ).c ≫
     (fibreProblemCommIso hZ ρ g).inv.app (problem g hZ).G
 
 /-- On sections, the isomorphism `fibreIdealIso` is given by `fibreIdealApp`. -/
-theorem fibreIdealIso_hom_val_app (U : (SmallEtale B S hS X.1)ᵒᵖ)
+theorem fibreIdealIso_hom_val_app (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (x : (problem (ρ.hom ≫ g) hZ).I.val.obj U) :
     (fibreIdealIso hZ ρ g).hom.val.app U x =
       (show ((fibreScalarRes ρ g).obj (problem g hZ).I).val.obj U from fibreIdealApp hZ ρ g U x) :=
   SheafOfModules.idealLift_val_app _ _ _ _ U x
 
 /-- On sections, `fibreC` is the map `c` of `problem g` evaluated at `fibreIdealApp`. -/
-theorem fibreC_app (U : (SmallEtale B S hS X.1)ᵒᵖ) (x : (problem (ρ.hom ≫ g) hZ).I.val.obj U) :
+theorem fibreC_app (U : (SmallEtale B S hS X.obj)ᵒᵖ) (x : (problem (ρ.hom ≫ g) hZ).I.val.obj U) :
     (fibreC hZ ρ g).val.app U x = (problem g hZ).c.val.app _ (fibreIdealApp hZ ρ g U x) :=
   SheafOfModules.comp_val_app_eq _ _ (fibreIdealIso_hom_val_app hZ ρ g U x)
     (fibreScalarRes_map_comp_inv_val_app hZ ρ g (problem g hZ).c U _)
 
 /-- The image of the base ideal in the restricted extension is the inclusion of `fibreC`. -/
-private theorem idealImage_eq_incl_fibreC (U : (SmallEtale B S hS X.1)ᵒᵖ)
+private theorem idealImage_eq_incl_fibreC (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (x : (problem (ρ.hom ≫ g) hZ).I.val.obj U) :
     (problem (ρ.hom ≫ g) hZ).idealImage (fibreTheta hZ ρ g)
         (fibreRestriction hZ ρ g (fibreQ₀ hZ g P)) x =
@@ -228,17 +231,17 @@ theorem fibreIdealMap_eq : fibreIdealMap hZ ρ g P = fibreC hZ ρ g := by
 
 /-- The map `c` of `problem g` is universal: it is the unit of extension of scalars. -/
 theorem bijective_problem_c {X₁ : AlgebraicSpaces B S hS}
-    (g₁ : X₁ ⟶ (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS))
-    (M : SheafOfModules.{u} ((sheafCompose (SmallEtale.topology B S hS X₁.1)
+    (g₁ : X₁ ⟶ (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS))
+    (M : SheafOfModules.{u} ((sheafCompose (SmallEtale.topology B S hS X₁.obj)
       (forget₂ CommRingCat.{u} RingCat.{u})).obj (smallEtaleRingedTopos B S hS X₁).O)) :
     Function.Bijective fun k : (problem g₁ hZ).G ⟶ M => (problem g₁ hZ).c ≫
-      (SheafOfModules.restrictScalars ((sheafCompose (SmallEtale.topology B S hS X₁.1)
+      (SheafOfModules.restrictScalars ((sheafCompose (SmallEtale.topology B S hS X₁.obj)
         (forget₂ CommRingCat.{u} RingCat.{u})).map (problem g₁ hZ).f.fSharpInverseImage)).map k :=
   (extendScalarsFSharpAdjunction B S hS g₁).bijective_comp_map_unit _ M
 
 /-- The map `c` of `problem g` is universal on endomorphisms. -/
 theorem cIsUniversal_problem {X₁ : AlgebraicSpaces B S hS}
-    (g₁ : X₁ ⟶ (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS)) :
+    (g₁ : X₁ ⟶ (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS)) :
     (problem g₁ hZ).CIsUniversal := fun k hk =>
   (bijective_problem_c hZ g₁ _).1
     (by beta_reduce; rw [CategoryTheory.Functor.map_id, Category.comp_id]; exact hk)
@@ -246,10 +249,10 @@ theorem cIsUniversal_problem {X₁ : AlgebraicSpaces B S hS}
 /-- **The restriction of `c` is universal**, as the restriction along the equivalence `ρ` of the
 universal arrow `c` of `problem g`. -/
 theorem bijective_fibreC
-    (M : SheafOfModules.{u} ((sheafCompose (SmallEtale.topology B S hS X.1)
+    (M : SheafOfModules.{u} ((sheafCompose (SmallEtale.topology B S hS X.obj)
       (forget₂ CommRingCat.{u} RingCat.{u})).obj (smallEtaleRingedTopos B S hS X).O)) :
     Function.Bijective fun k : (fibreModuleRes ρ).obj (problem g hZ).G ⟶ M => fibreC hZ ρ g ≫
-      (SheafOfModules.restrictScalars ((sheafCompose (SmallEtale.topology B S hS X.1)
+      (SheafOfModules.restrictScalars ((sheafCompose (SmallEtale.topology B S hS X.obj)
         (forget₂ CommRingCat.{u} RingCat.{u})).map
           (problem (ρ.hom ≫ g) hZ).f.fSharpInverseImage)).map k :=
   bijective_comp_map_of_transport_of_fullyFaithful (fibreProblemCommIso hZ ρ g)
@@ -270,7 +273,7 @@ instance isIso_fibreKernelMap : IsIso (fibreKernelMap hZ ρ g) :=
 /-- The map `c` of `problem (ρ ≫ g)` followed by `fibreKernelMap` is `fibreC`. -/
 theorem problem_c_comp_fibreKernelMap :
     (problem (ρ.hom ≫ g) hZ).c ≫ (SheafOfModules.restrictScalars
-      ((sheafCompose (SmallEtale.topology B S hS X.1) (forget₂ CommRingCat.{u} RingCat.{u})).map
+      ((sheafCompose (SmallEtale.topology B S hS X.obj) (forget₂ CommRingCat.{u} RingCat.{u})).map
         (problem (ρ.hom ≫ g) hZ).f.fSharpInverseImage)).map (fibreKernelMap hZ ρ g) =
       fibreC hZ ρ g :=
   ((extendScalarsFSharpAdjunction B S hS (ρ.hom ≫ g)).homEquiv_unit _ _ _).symm.trans
@@ -280,7 +283,7 @@ theorem problem_c_comp_fibreKernelMap :
 
 /-- The restricted extension, with its kernel identified with `(ρ ≫ g)^*𝒞_{Y/Y'}`. -/
 abbrev fibreExtension :
-    Deformation.AlgebraExtension.{u, u + 1, u} (J := SmallEtale.topology B S hS X.1)
+    Deformation.AlgebraExtension.{u, u + 1, u} (J := SmallEtale.topology B S hS X.obj)
       (fibreBaseMap₁ hZ ρ g) (problem (ρ.hom ≫ g) hZ).G :=
   (fibreRestriction hZ ρ g (fibreQ₀ hZ g P)).transportKernel (asIso (fibreKernelMap hZ ρ g)).symm
 
@@ -290,7 +293,7 @@ theorem isCompatible_fibreExtension :
     (problem (ρ.hom ≫ g) hZ).IsCompatible (fibreTheta hZ ρ g) (problem (ρ.hom ≫ g) hZ).c
       (fibreExtension hZ ρ g P) := fun U x => by
   have h3 : fibreC hZ ρ g = (problem (ρ.hom ≫ g) hZ).c ≫ (SheafOfModules.restrictScalars
-      ((sheafCompose (SmallEtale.topology B S hS X.1) (forget₂ CommRingCat.{u} RingCat.{u})).map
+      ((sheafCompose (SmallEtale.topology B S hS X.obj) (forget₂ CommRingCat.{u} RingCat.{u})).map
         (problem (ρ.hom ≫ g) hZ).f.fSharpInverseImage)).map
           (asIso (fibreKernelMap hZ ρ g)).symm.inv :=
     (problem_c_comp_fibreKernelMap hZ ρ g).symm
@@ -312,7 +315,8 @@ def fibreSolution : (problem (ρ.hom ≫ g) hZ).CompatibleFirstOrderThickening :
 /-- **The solution of `problem f` attached to a flat deformation** `D` of `f : X ⟶ Y`: the
 solution `Deformation.solution` of the closed fibre `X'_0 = f'⁻¹(Y)`, restricted along the
 identification `X ≅ X'_0` (`Deformation.fibreIso`), whose composite with `f'_0` is `f`. -/
-def Deformation.solutionOnSource {f : X ⟶ (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS)}
+def Deformation.solutionOnSource {f : X ⟶ (⟨Z.val.toFunctor,
+    Z.property.1⟩ : AlgebraicSpaces B S hS)}
     (D : Deformation f) : (problem f hZ).CompatibleFirstOrderThickening :=
   D.fibreIso_hom_reduction ▸ fibreSolution hZ D.fibreIso D.reduction (D.solution hZ)
 

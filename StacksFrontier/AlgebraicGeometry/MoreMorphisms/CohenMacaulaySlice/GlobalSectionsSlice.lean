@@ -57,19 +57,19 @@ theorem exists_affine_openImmersion_flat_zeroScheme_of_isRegular_fiber
   obtain ⟨U, hx, a, hgerm, -, -, hfl, hfp, -⟩ :=
     exists_affineOpen_regularImmersion_flat_of_isRegular_fiber g x
       (fun i => X.presheaf.germ ⊤ x trivial (f i)) hflat hregular
-  have : IsAffine U.1.toScheme := U.2
-  set y : U.1.toScheme := ⟨x, hx⟩ with hy
-  have hg : ∀ i, U.1.toScheme.presheaf.germ ⊤ y trivial (a i) =
-      U.1.toScheme.presheaf.germ ⊤ y trivial (U.1.ι.appTop (f i)) := fun i =>
-    (hgerm i).symm.trans (Scheme.Hom.germ_stalkMap_apply U.1.ι ⊤ y trivial (f i))
+  have : IsAffine U.val.toScheme := U.property
+  set y : U.val.toScheme := ⟨x, hx⟩ with hy
+  have hg : ∀ i, U.val.toScheme.presheaf.germ ⊤ y trivial (a i) =
+      U.val.toScheme.presheaf.germ ⊤ y trivial (U.val.ι.appTop (f i)) := fun i =>
+    (hgerm i).symm.trans (Scheme.Hom.germ_stalkMap_apply U.val.ι ⊤ y trivial (f i))
   choose W hW iU iV heq using fun i =>
-    TopCat.Presheaf.germ_eq U.1.toScheme.presheaf (U := ⊤) (V := ⊤) y trivial trivial _ _ (hg i)
+    TopCat.Presheaf.germ_eq U.val.toScheme.presheaf (U := ⊤) (V := ⊤) y trivial trivial _ _ (hg i)
   obtain ⟨_, ⟨D₀, hD, rfl⟩, hyD, hDW⟩ :=
-    U.1.toScheme.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_iInter.2 hW)
-      (isOpen_iInter_of_finite fun i => (W i).2)
-  let D : U.1.toScheme.Opens := D₀
+    U.val.toScheme.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_iInter.2 hW)
+      (isOpen_iInter_of_finite fun i => (W i).is_open')
+  let D : U.val.toScheme.Opens := D₀
   have : IsAffine D.toScheme := hD
-  have hres : ∀ i, D.ι.appTop (a i) = D.ι.appTop (U.1.ι.appTop (f i)) := by
+  have hres : ∀ i, D.ι.appTop (a i) = D.ι.appTop (U.val.ι.appTop (f i)) := by
     intro i
     have hle : D.ι ''ᵁ ⊤ ≤ W i := by
       rw [Scheme.Opens.ι_image_top]
@@ -79,9 +79,9 @@ theorem exists_affine_openImmersion_flat_zeroScheme_of_isRegular_fiber
     rw [Scheme.Opens.ι_appTop]
     have hcomp : (homOfLE (le_top : D.ι ''ᵁ ⊤ ≤ ⊤)) = homOfLE hle ≫ iV i := rfl
     rw [hcomp, op_comp, Functor.map_comp]
-    exact congrArg (fun t => (U.1.toScheme.presheaf.map (homOfLE hle).op).hom t) h1
-  refine ⟨D.toScheme, D.ι ≫ U.1.ι, inferInstance, hD, ⟨⟨y, hyD⟩, rfl⟩, ?_⟩
-  have hideal : Ideal.ofList (List.ofFn fun i => (D.ι ≫ U.1.ι).appTop (f i)) =
+    exact congrArg (fun t => (U.val.toScheme.presheaf.map (homOfLE hle).op).hom t) h1
+  refine ⟨D.toScheme, D.ι ≫ U.val.ι, inferInstance, hD, ⟨⟨y, hyD⟩, rfl⟩, ?_⟩
+  have hideal : Ideal.ofList (List.ofFn fun i => (D.ι ≫ U.val.ι).appTop (f i)) =
       Ideal.map D.ι.appTop.hom (Ideal.ofList (List.ofFn a)) := by
     rw [Ideal.map_ofList, List.map_ofFn]
     congr 1
@@ -90,14 +90,14 @@ theorem exists_affine_openImmersion_flat_zeroScheme_of_isRegular_fiber
     exact (hres i).symm
   set I := Scheme.IdealSheafData.ofIdealTop (Ideal.ofList (List.ofFn a)) with hI
   have hcomap : I.comap D.ι = Scheme.IdealSheafData.ofIdealTop
-      (Ideal.ofList (List.ofFn fun i => (D.ι ≫ U.1.ι).appTop (f i))) := by
+      (Ideal.ofList (List.ofFn fun i => (D.ι ≫ U.val.ι).appTop (f i))) := by
     rw [hideal, hI, comap_ofIdealTop]
   rw [← hcomap, Category.assoc]
-  have : Flat (I.subschemeι ≫ U.1.ι ≫ g) := hfl
-  have : LocallyOfFinitePresentation (I.subschemeι ≫ U.1.ι ≫ g) := hfp
-  refine ⟨flat_comap_of_isOpenImmersion I (U.1.ι ≫ g) D.ι, ?_⟩
-  have he : (I.comap D.ι).subschemeι ≫ D.ι ≫ U.1.ι ≫ g =
-      (I.comapIso D.ι).hom ≫ pullback.snd D.ι I.subschemeι ≫ (I.subschemeι ≫ U.1.ι ≫ g) := by
+  have : Flat (I.subschemeι ≫ U.val.ι ≫ g) := hfl
+  have : LocallyOfFinitePresentation (I.subschemeι ≫ U.val.ι ≫ g) := hfp
+  refine ⟨flat_comap_of_isOpenImmersion I (U.val.ι ≫ g) D.ι, ?_⟩
+  have he : (I.comap D.ι).subschemeι ≫ D.ι ≫ U.val.ι ≫ g =
+      (I.comapIso D.ι).hom ≫ pullback.snd D.ι I.subschemeι ≫ (I.subschemeι ≫ U.val.ι ≫ g) := by
     simp [← Category.assoc]
   rw [he]
   infer_instance

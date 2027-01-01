@@ -38,8 +38,6 @@ quasi-compact* means that every point has a quasi-compact neighbourhood, which i
 
 @[expose] public section
 
-set_option backward.isDefEq.respectTransparency false
-
 /-- A family `{f i : X i → Y}ᵢ` of continuous maps with common target `Y` is a *qc covering* when
 for every `y : Y` there is a finite set `s` of indices and quasi-compact sets `E i ⊆ X i` whose
 images' union is a neighbourhood of `y`. This is the definition of Stacks 09X0. -/
@@ -101,7 +99,7 @@ theorem fiberProd_slice_isCompact {X' Xi Y : Type*}
     {F : Set X'} (hF : IsCompact F) {E : Set Xi} (hE : IsCompact E) :
     IsCompact {p : FiberProd h fi | p.val.1 ∈ F ∧ p.val.2 ∈ E} := by
   have hind : Topology.IsInducing (Subtype.val : FiberProd h fi → X' × Xi) :=
-    Topology.IsInducing.subtypeVal
+    Topology.IsEmbedding.subtypeVal.isInducing
   have hclosed : IsClosed {q : X' × Xi | h q.1 = fi q.2} :=
     isClosed_eq (hh.comp continuous_fst) (hfi.comp continuous_snd)
   have hKcompact : IsCompact ((F ×ˢ E) ∩ {q : X' × Xi | h q.1 = fi q.2}) :=
@@ -109,10 +107,10 @@ theorem fiberProd_slice_isCompact {X' Xi Y : Type*}
   apply hind.isCompact_iff.mpr
   convert hKcompact using 1
   ext q
-  simp only [Set.mem_image, Set.mem_ofPred_eq, Set.mem_inter_iff, Set.mem_prod]
+  simp only [Set.mem_ofPred_eq, Set.mem_inter_iff, Set.mem_prod]
   constructor
   · rintro ⟨p, ⟨hpF, hpE⟩, rfl⟩
-    exact ⟨⟨hpF, hpE⟩, p.2⟩
+    exact ⟨⟨hpF, hpE⟩, p.property⟩
   · rintro ⟨⟨hF', hE'⟩, hq⟩
     exact ⟨⟨q, hq⟩, ⟨hF', hE'⟩, rfl⟩
 
@@ -135,7 +133,6 @@ theorem isQcCovering_of_homeomorph {X' X : Type*}
       exact Filter.image_mem_map hKnhd
     simpa only [Finset.mem_singleton, Set.iUnion_iUnion_eq_left, Set.iUnion_const] using he
 
-set_option linter.unusedVariables false in
 /-- **Stacks 09X1** (2). If `f` is a qc covering of `Y` and each `g i` is a qc covering of `X i`,
 then the family of composites `(i, j) ↦ f i ∘ g i j` is a qc covering of `Y`. -/
 @[stacks 09X1 "(2)"]
@@ -146,7 +143,7 @@ theorem isQcCovering_comp {ι : Type*} {X : ι → Type*} {Y : Type*}
     [T2Space Y] [WeaklyLocallyCompactSpace Y]
     [∀ i j, TopologicalSpace (Z i j)]
     [∀ i j, T2Space (Z i j)] [∀ i j, WeaklyLocallyCompactSpace (Z i j)]
-    (f : ∀ i, X i → Y) (hf : ∀ i, Continuous (f i))
+    (f : ∀ i, X i → Y)
     (g : ∀ i (j : J i), Z i j → X i)
     (hcov : IsQcCovering f)
     (hcov' : ∀ i, IsQcCovering (g i)) :

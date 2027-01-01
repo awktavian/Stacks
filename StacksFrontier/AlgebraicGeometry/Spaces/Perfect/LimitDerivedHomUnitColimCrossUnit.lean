@@ -40,6 +40,11 @@ tensor `T_ψ : M ↦ 𝒪_X ⊗_A M` are computed by maps of complexes of `A`-mo
 * [Stacks Project, Tag 09RJ](https://stacks.math.columbia.edu/tag/09RJ)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_spacesEtaleModelModulesEquiv_functor
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -47,8 +52,6 @@ open CategoryTheory CategoryTheory.Limits Opposite
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 attribute [local instance] RingedSite.hasSheafCompose_forget₂_ringCat
 
@@ -66,7 +69,7 @@ def spacesEtaleModelModulesEquivUnitIso :
     (spacesEtaleModelModulesEquiv B S hS X).functor.obj
         (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf
           (spacesEtaleModelRingedTopos B S hS X).O)) ≅
-      unitModule B S hS X.2 :=
+      unitModule B S hS X.property :=
   (spacesEtaleModelModulesEquiv B S hS X).functor.mapIso
       (spacesEtaleModelPointTensorObjSelfIso B S hS
         (pointRingHomOfModel B S hS (RingHom.id (modelGlobalFunctions B S hS X)))).symm ≪≫
@@ -99,7 +102,7 @@ def spacesEtaleModelDerivedEquivStructureObjectIso :
   (e.functor.mapDerivedCategorySingleFunctor 0).app
       (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf
         (spacesEtaleModelRingedTopos B S hS X).O)) ≪≫
-    (DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.1 X.2) 0).mapIso
+    (DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.obj X.property) 0).mapIso
       (spacesEtaleModelModulesEquivUnitIso B S hS X)
 
 end Transport

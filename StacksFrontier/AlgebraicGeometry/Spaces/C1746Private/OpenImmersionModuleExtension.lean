@@ -46,7 +46,7 @@ theorem exists_finiteType_pullback_iso_of_isOpenImmersion {U X : Scheme.{u}} (j 
       Nonempty ((Scheme.Modules.pullback j).obj G' ≅ G) := by
   have : CompactSpace U := QuasiCompact.compactSpace_of_compactSpace j
   let O := j.opensRange
-  have hO : IsCompact O.1 := isCompact_range j.continuous
+  have hO : IsCompact O.carrier := isCompact_range j.continuous
   let e := j.isoOpensRange
   let G₀ : O.toScheme.Modules := (Scheme.Modules.restrictFunctor e.inv).obj G
   have : G₀.IsFiniteType := Stacks.AlgebraicGeometry.CoherentTFAE.isFiniteType_restrict e.inv G

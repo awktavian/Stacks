@@ -4,6 +4,8 @@ public import Mathlib.CategoryTheory.Sites.EpiMono
 public import Mathlib.Topology.Sheaves.SheafCondition.UniqueGluing
 public import StacksFrontier.Topology.Sheaves.Cohomology.CechElementChase.Cocycle
 public import StacksFrontier.Topology.Sheaves.Cohomology.CechGaps.Basic
+public import Mathlib.Algebra.Category.Grp.FilteredColimits
+public import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
 
 /-!
 # [Stacks, Tag 01EU]: vanishing first Čech cohomology makes sections surjective
@@ -268,11 +270,11 @@ theorem exists_cover_lift (hS : S.ShortExact) (W : Opens X)
     ((presheafOf R).map S.g) (U := op W) s
   refine ⟨⟨{V : Opens X // ∃ h : V ≤ W,
       (Presheaf.imageSieve ((presheafOf R).map S.g) s).arrows (homOfLE h)}, W, Subtype.val,
-      le_antisymm (iSup_le fun p ↦ p.2.elim fun h _ ↦ h) ?_⟩, rfl, ?_⟩
+      le_antisymm (iSup_le fun p ↦ p.property.elim fun h _ ↦ h) ?_⟩, rfl, ?_⟩
   · intro x hx
     obtain ⟨Vx, f, hf, hxV⟩ := (Opens.mem_grothendieckTopology X).1 hsieve x hx
     exact Opens.mem_iSup.2 ⟨⟨Vx, f.le, hf⟩, hxV⟩
-  · exact fun p ↦ p.2.snd
+  · exact fun p ↦ p.property.snd
 
 /-- **[Stacks, Tag 01EU].** If the first term of a short exact sequence of `𝒪_X`-modules has
 vanishing higher Čech cohomology for `Cov`, and every covering of `W` is refined by one in `Cov`,

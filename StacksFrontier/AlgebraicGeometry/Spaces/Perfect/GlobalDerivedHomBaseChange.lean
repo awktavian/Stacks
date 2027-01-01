@@ -48,6 +48,10 @@ the canonical map of Stacks 0E4S,
 * [Stacks Project, Tag 08JF](https://stacks.math.columbia.edu/tag/08JF)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -56,8 +60,6 @@ open Stacks.Cohomology.DerivedPushforward (derivedPushforward)
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
@@ -160,7 +162,7 @@ every `H ∈ D_QCoh(𝒪_X)`. -/
 theorem isIso_affineBaseDerivedSectionsBaseChangeMap
     (sq : IsPullback g' f' f (representedSpaceMap B S hS g))
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
-    (hTor : TorIndependent X.2 (isAlgebraicSpace_yoneda B S hS U')
+    (hTor : TorIndependent X.property (isAlgebraicSpace_yoneda B S hS U')
       (isAlgebraicSpace_yoneda B S hS U) f.hom (representedSpaceMap B S hS g).hom)
     (H : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
     (hH : QcohDerived B S hS X H) :
@@ -198,7 +200,7 @@ def globalDerivedHomBaseChangeMap
 theorem isIso_globalDerivedHomBaseChangeMap_of_isIso
     (sq : IsPullback g' f' f (representedSpaceMap B S hS g))
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
-    (hTor : TorIndependent X.2 (isAlgebraicSpace_yoneda B S hS U')
+    (hTor : TorIndependent X.property (isAlgebraicSpace_yoneda B S hS U')
       (isAlgebraicSpace_yoneda B S hS U) f.hom (representedSpaceMap B S hS g).hom)
     (M K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
     (hH : QcohDerived B S hS X (((smallEtaleDerivedSheafHom B S hS X).obj (op M)).obj K))
@@ -275,7 +277,7 @@ isomorphism as soon as `R(g')_*` of `L(g')^*R𝓗om(M, K) ⟶ R𝓗om(L(g')^*M, 
 theorem isIso_globalDerivedHomBaseChangeMap_of_isIso_derivedPushforward
     (sq : IsPullback g' f' f (representedSpaceMap B S hS g))
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
-    (hTor : TorIndependent X.2 (isAlgebraicSpace_yoneda B S hS U')
+    (hTor : TorIndependent X.property (isAlgebraicSpace_yoneda B S hS U')
       (isAlgebraicSpace_yoneda B S hS U) f.hom (representedSpaceMap B S hS g).hom)
     (M K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
     (hH : QcohDerived B S hS X (((smallEtaleDerivedSheafHom B S hS X).obj (op M)).obj K))

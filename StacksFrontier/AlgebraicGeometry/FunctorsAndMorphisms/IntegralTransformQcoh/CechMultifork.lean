@@ -346,7 +346,7 @@ theorem cechUnit_comp_cechRestr {V W : X.Opens} [QuasiCompact V.ι] [QuasiSepara
     [QuasiCompact W.ι] [QuasiSeparated W.ι] (h : W ≤ V) (G : Scheme.QuasicoherentModules X) :
     (cechUnit V).app G ≫ (cechRestr h).app G = (cechUnit W).app G :=
   (SheafOfModules.isQuasicoherent X.ringCatSheaf).ι.map_injective (by
-    show ((cechUnit V).app G).hom ≫ ((cechRestr h).app G).hom = ((cechUnit W).app G).hom
+    change ((cechUnit V).app G).hom ≫ ((cechRestr h).app G).hom = ((cechUnit W).app G).hom
     rw [cechUnit_app_hom, cechUnit_app_hom, cechRestr_app_hom]
     exact restrictAdjunction_unit_comp_restrictPushModMap h G.obj)
 
@@ -387,7 +387,8 @@ abbrev pullbackTensorKernel :
     ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u}
       ⟨(pullback X.hom Y.hom).presheaf,
         Presheaf.isSheaf_of_isSheaf_comp _ ((pullback X.hom Y.hom).presheaf)
-          (forget₂ CommRingCat RingCat) ((pullback X.hom Y.hom).ringCatSheaf.2)⟩).obj (K.obj))
+          (forget₂ CommRingCat RingCat)
+              ((pullback X.hom Y.hom).ringCatSheaf.property)⟩).obj (K.obj))
 
 /-- **`pr_1^*(−) ⊗ K` restricted to `pr_1^{-1}(U)` only sees the restriction to `U`.** -/
 def pullbackTensorKernelRestrictIso (U : X.left.Opens) :
@@ -401,7 +402,7 @@ def pullbackTensorKernelRestrictIso (U : X.left.Opens) :
               Presheaf.isSheaf_of_isSheaf_comp _
                 ((pullback.fst X.hom Y.hom ⁻¹ᵁ U).toScheme.presheaf)
                 (forget₂ CommRingCat RingCat)
-                ((pullback.fst X.hom Y.hom ⁻¹ᵁ U).toScheme.ringCatSheaf.2)⟩).obj
+                ((pullback.fst X.hom Y.hom ⁻¹ᵁ U).toScheme.ringCatSheaf.property)⟩).obj
             (((Scheme.Modules.pullback (pullback.fst X.hom Y.hom ⁻¹ᵁ U).ι).obj K.obj))) :=
   Functor.isoWhiskerLeft (pullbackTensorKernel R X Y K)
       (Scheme.Modules.restrictFunctorIsoPullback (pullback.fst X.hom Y.hom ⁻¹ᵁ U).ι) ≪≫
@@ -421,7 +422,7 @@ def pullbackTensorKernelRestrictIso (U : X.left.Opens) :
             Presheaf.isSheaf_of_isSheaf_comp _
               ((pullback.fst X.hom Y.hom ⁻¹ᵁ U).toScheme.presheaf)
               (forget₂ CommRingCat RingCat)
-              ((pullback.fst X.hom Y.hom ⁻¹ᵁ U).toScheme.ringCatSheaf.2)⟩).obj
+              ((pullback.fst X.hom Y.hom ⁻¹ᵁ U).toScheme.ringCatSheaf.property)⟩).obj
           (((Scheme.Modules.pullback (pullback.fst X.hom Y.hom ⁻¹ᵁ U).ι).obj K.obj)))))
 
 variable [CompactSpace X.left] [QuasiSeparatedSpace X.left]

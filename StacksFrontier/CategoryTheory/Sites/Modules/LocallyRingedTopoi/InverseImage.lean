@@ -429,15 +429,14 @@ namespace AlgebraicGeometry.RingedToposHom
 
 universe w v u w' v' u'
 
-variable (X : RingedTopos.{u, u, u}) (Y : RingedTopos.{v, v, v})
+variable (X : RingedSite.{u, u, u}) (Y : RingedSite.{v, v, v})
 
 /-- **Stacks Project, Tag 04H7, part (2).** An equivalence of ringed topoi preserves and
 reflects local ringedness. -/
 @[stacks 04H7 "part (2)"]
 theorem isLocallyRinged_iff_of_ringedToposEquivalence (f : RingedToposHom X Y)
     [f.toToposHom.inverseImage.IsEquivalence] [IsIso f.fSharp] :
-    RingedSite.IsLocallyRinged ({ C := Y.C, J := Y.J, O := Y.O } : RingedSite.{v, v, v}) ↔
-      RingedSite.IsLocallyRinged ({ C := X.C, J := X.J, O := X.O } : RingedSite.{u, u, u}) := by
+    RingedSite.IsLocallyRinged Y ↔ RingedSite.IsLocallyRinged X := by
   have := f.toToposHom.adj.isEquivalence_right_of_isEquivalence_left
   have hforget : IsIso (X.forgetRing.map f.fSharpInverseImage) := by
     rw [fSharpInverseImage_forget f]
@@ -446,10 +445,8 @@ theorem isLocallyRinged_iff_of_ringedToposEquivalence (f : RingedToposHom X Y)
       (inferInstance : IsIso (f.toToposHom.adj.counit.app (X.forgetRing.obj X.O)))
   have : IsIso f.fSharpInverseImage := isIso_of_reflects_iso _ X.forgetRing
   exact ⟨fun hY ↦ RingedSite.isLocallyRinged_of_iso (asIso f.fSharpInverseImage)
-      (RingedSite.isLocallyRinged_inverseImage X.C X.J
-        ({ C := Y.C, J := Y.J, O := Y.O } : RingedSite.{v, v, v}) f.toToposHom hY),
-    fun hX ↦ RingedSite.isLocallyRinged_of_inverseImage X.C X.J
-      ({ C := Y.C, J := Y.J, O := Y.O } : RingedSite.{v, v, v}) f.toToposHom
+      (RingedSite.isLocallyRinged_inverseImage X.C X.J Y f.toToposHom hY),
+    fun hX ↦ RingedSite.isLocallyRinged_of_inverseImage X.C X.J Y f.toToposHom
       (RingedSite.isLocallyRinged_of_iso (asIso f.fSharpInverseImage).symm hX)⟩
 
 end AlgebraicGeometry.RingedToposHom

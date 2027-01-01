@@ -67,15 +67,15 @@ theorem stalk_complementaryCurveIdeal_eq_stalk_vanishingIdeal
   have hNS : NoetherianSpace X := inferInstance
   set Zcomps := {E : Set X // E ∈ irreducibleComponents X ∧ ¬ E ⊆ (I.support : Set X)}
     with hZcompsDef
-  set Zc : Closeds X := ⨆ E : Zcomps, Closeds.closure E.1 with hZcDef
+  set Zc : Closeds X := ⨆ E : Zcomps, Closeds.closure E.val with hZcDef
   have hcomponents : LocallyFinite (fun E : irreducibleComponents X => (E : Set X)) := by
     simpa using locallyFinite_irreducibleComponents_image (𝟙 X)
-  have hUnionClosed : IsClosed (⋃ E : Zcomps, (E.1 : Set X)) :=
+  have hUnionClosed : IsClosed (⋃ E : Zcomps, (E.val : Set X)) :=
     (locallyFinite_component_subfamily hcomponents _).isClosed_iUnion fun E =>
-      isClosed_of_mem_irreducibleComponents E.1 E.2.1
-  have hZcCoe : (Zc : Set X) = ⋃ E : Zcomps, (E.1 : Set X) :=
-    coe_iSup_closure_eq_iUnion_of_isClosed (fun E : Zcomps => E.1)
-      (fun E => isClosed_of_mem_irreducibleComponents E.1 E.2.1) hUnionClosed
+      isClosed_of_mem_irreducibleComponents E.val E.property.1
+  have hZcCoe : (Zc : Set X) = ⋃ E : Zcomps, (E.val : Set X) :=
+    coe_iSup_closure_eq_iUnion_of_isClosed (fun E : Zcomps => E.val)
+      (fun E => isClosed_of_mem_irreducibleComponents E.val E.property.1) hUnionClosed
   have hcompl : complementaryCurveIdeal I = Scheme.IdealSheafData.vanishingIdeal Zc :=
     complementaryCurveIdeal_eq_union_irreducibleComponents hnodal I
   -- the union of the other components of the closure is closed and misses `x`
@@ -100,9 +100,9 @@ theorem stalk_complementaryCurveIdeal_eq_stalk_vanishingIdeal
       obtain ⟨E, hzE⟩ := Set.mem_iUnion.mp hz
       have hzV : hV.fromSpec z ∈ (V : Set X) := by
         rw [← IsAffineOpen.range_fromSpec hV]; exact ⟨z, rfl⟩
-      have hED : E.1 = D := by
+      have hED : E.val = D := by
         by_contra hne
-        exact hVBad hzV ⟨E.1, ⟨E.2.1, E.2.2, hne⟩, hzE⟩
+        exact hVBad hzV ⟨E.val, ⟨E.property.1, E.property.2, hne⟩, hzE⟩
       exact hED ▸ hzE
     · intro z hz
       rw [Set.mem_preimage, hZcCoe]

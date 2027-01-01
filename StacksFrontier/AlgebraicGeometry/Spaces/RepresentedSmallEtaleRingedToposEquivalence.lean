@@ -18,7 +18,7 @@ two readings give two small étale ringed topoi:
 * `AlgebraicGeometry.RingedSite.toRingedTopos (smallEtaleRingedSite (associatedBigEtaleSite B)
   _ U.left.property)`, cut out of the étale schemes over the underlying scheme of `U`.
 
-Both are `AlgebraicGeometry.RingedTopos.{u, u + 1, u}`, and
+Both are `AlgebraicGeometry.RingedSite.{u + 1, u, u}`, and
 `AlgebraicGeometry.Space.representedSmallEtaleEquivalence` identifies their sites, with their
 topologies (`representedSmallEtaleEquivalence_topology`) and with their structure sheaves of
 commutative rings (`AlgebraicGeometry.Space.representedCommRingStructureIso`, which is the
@@ -137,14 +137,12 @@ theorem representedSmallEtaleToposHom_inverseImage :
   rfl
 
 /-- The direct image of the identification of the two small étale topoi is an equivalence. -/
-instance isEquivalence_representedSmallEtaleToposHom_pushforward :
+theorem isEquivalence_representedSmallEtaleToposHom_pushforward :
     (representedSmallEtaleToposHom B S hS U).pushforward.IsEquivalence :=
   inferInstanceAs ((representedSmallEtaleRestriction B S hS U).asEquivalence.inverse.IsEquivalence)
 
-/-- The inverse image of the identification of the two small étale topoi is an equivalence. -/
-instance isEquivalence_representedSmallEtaleToposHom_inverseImage :
-    (representedSmallEtaleToposHom B S hS U).inverseImage.IsEquivalence :=
-  inferInstanceAs ((representedSmallEtaleRestriction B S hS U).IsEquivalence)
+attribute [local instance]
+  AlgebraicGeometry.Space.isEquivalence_representedSmallEtaleToposHom_pushforward
 
 /-- **The inverse image of the structure sheaf of the small étale site of the underlying scheme
 is the structure sheaf of the small étale site of `yoneda.obj U`.**  The inverse image along a
@@ -248,10 +246,13 @@ theorem representedSmallEtaleToposInverse_inverseImage :
   rfl
 
 /-- The pushforward of the identification read backwards is an equivalence of categories. -/
-instance isEquivalence_representedSmallEtaleToposInverse_pushforward :
+theorem isEquivalence_representedSmallEtaleToposInverse_pushforward :
     (representedSmallEtaleToposInverse B S hS U).pushforward.IsEquivalence :=
   inferInstanceAs
     ((representedSmallEtaleRestrictionInverse B S hS U).asEquivalence.inverse.IsEquivalence)
+
+attribute [local instance]
+  AlgebraicGeometry.Space.isEquivalence_representedSmallEtaleToposInverse_pushforward
 
 /-- The inverse image along the inverse equivalence of the structure sheaf of `yoneda.obj U` is
 the structure sheaf of the small étale site of the underlying scheme. -/

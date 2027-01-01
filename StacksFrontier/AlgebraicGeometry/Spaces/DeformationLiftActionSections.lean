@@ -66,7 +66,7 @@ theorem thickeningProjection_comp_eq_of_subspaceInclusion_comp_eq (U' : SpacesEt
       (thickeningProjection C S hS hG).app U' ≫ b' := by
   have hpb := (spacesBaseChange C S hS (IsThickening.inclusion C S hS hG)).isPullback U'
   have hl := (isPullback_preimageProjection C S hS ((SpacesEtale.inclusion C S hS X').obj U').hom
-    (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.1)).lift_snd _ _ hpb.w.symm
+    (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.obj)).lift_snd _ _ hpb.w.symm
   exact (congrArg (· ≫ a') hl.symm).trans ((Category.assoc _ _ _).trans
     ((congrArg (_ ≫ ·) h).trans ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ b') hl))))
 
@@ -102,17 +102,18 @@ theorem derivationMove_mem_conormalLiftSubfunctor (U' : SpacesEtale C S hS X')
         (preimageSubspace C S hS ((SpacesEtale.inclusion C S hS X').obj U').hom ⟨G, hG.1⟩)
         ⟨H, hH.1⟩
         (preimageProjection C S hS ((SpacesEtale.inclusion C S hS X').obj U').hom ⟨G, hG.1⟩ ≫ a)
-        pY' (isFirstOrderThickening_preimage C S hS G _ hG₁) s.1 s.2.2.square θ
-        (((SpacesEtale.inclusion C S hS X').obj U').hom ≫ pX') s.2.1.1 ∈
+        pY' (isFirstOrderThickening_preimage C S hS G _ hG₁) s.val s.property.2.square θ
+        (((SpacesEtale.inclusion C S hS X').obj U').hom ≫ pX') s.property.1.1 ∈
       (conormalLiftSubfunctor C S hS hG hH pX' pY' a A).obj (op U') := by
   obtain ⟨hb, hbq, hcon, -⟩ := derivationMove_spec C S hS
     (preimageSubspace C S hS ((SpacesEtale.inclusion C S hS X').obj U').hom ⟨G, hG.1⟩)
     ⟨H, hH.1⟩
     (preimageProjection C S hS ((SpacesEtale.inclusion C S hS X').obj U').hom ⟨G, hG.1⟩ ≫ a)
-    pY' (isFirstOrderThickening_preimage C S hS G _ hG₁) hH₁ s.1 s.2.2.square θ
-    (((SpacesEtale.inclusion C S hS X').obj U').hom ≫ pX') s.2.1.1
-  exact ⟨⟨hbq, (thickeningProjection_comp_eq_of_subspaceInclusion_comp_eq C S hS hG U' _ s.1
-    (hb.trans s.2.2.square.symm)).trans s.2.1.2⟩, ⟨hb, hcon.symm.trans s.2.2.conormal⟩⟩
+    pY' (isFirstOrderThickening_preimage C S hS G _ hG₁) hH₁ s.val s.property.2.square θ
+    (((SpacesEtale.inclusion C S hS X').obj U').hom ≫ pX') s.property.1.1
+  exact ⟨⟨hbq, (thickeningProjection_comp_eq_of_subspaceInclusion_comp_eq C S hS hG U' _ s.val
+    (hb.trans s.property.2.square.symm)).trans s.property.1.2⟩,
+        ⟨hb, hcon.symm.trans s.property.2.conormal⟩⟩
 
 /-- **The action of [Stacks Project, Tag 061C] on the sections over `U'`**: `θ · a'` of
 [Stacks Project, Tag 0CK6] at the morphism of first order thickenings
@@ -128,7 +129,8 @@ include hH₁ in
 theorem conormalLiftAction_zero (U' : SpacesEtale C S hS X')
     (s : (conormalLiftSubfunctor C S hS hG hH pX' pY' a A).obj (op U')) :
     conormalLiftAction C S hS pX' pY' a A hG₁ hH₁ U' 0 s = s :=
-  Subtype.ext (derivationMove_zero C S hS _ _ _ pY' _ hH₁ s.1 s.2.2.square _ s.2.1.1)
+  Subtype.ext (derivationMove_zero C S hS _ _ _ pY' _ hH₁ s.val s.property.2.square _
+      s.property.1.1)
 
 include hH₁ in
 /-- `(θ₁ + θ₂) · a' = θ₁ · (θ₂ · a')`. -/
@@ -138,9 +140,10 @@ theorem conormalLiftAction_add (U' : SpacesEtale C S hS X')
     conormalLiftAction C S hS pX' pY' a A hG₁ hH₁ U' (θ₁ + θ₂) s =
       conormalLiftAction C S hS pX' pY' a A hG₁ hH₁ U' θ₁
         (conormalLiftAction C S hS pX' pY' a A hG₁ hH₁ U' θ₂ s) :=
-  Subtype.ext (derivationMove_add C S hS _ _ _ pY' _ hH₁ s.1 s.2.2.square _ s.2.1.1 θ₁ θ₂
-    (conormalLiftAction C S hS pX' pY' a A hG₁ hH₁ U' θ₂ s).2.2.square
-    (conormalLiftAction C S hS pX' pY' a A hG₁ hH₁ U' θ₂ s).2.1.1)
+  Subtype.ext (derivationMove_add C S hS _ _ _ pY' _ hH₁ s.val s.property.2.square _
+      s.property.1.1 θ₁ θ₂
+    (conormalLiftAction C S hS pX' pY' a A hG₁ hH₁ U' θ₂ s).property.2.square
+    (conormalLiftAction C S hS pX' pY' a A hG₁ hH₁ U' θ₂ s).property.1.1)
 
 include hH₁ in
 /-- **Simple transitivity over `U'`.**  Any two sections `s, t` of the sheaf of
@@ -151,10 +154,12 @@ theorem conormalLiftAction_existsUnique (U' : SpacesEtale C S hS X')
     ∃! θ : conormalLiftActionHom C S hS hG hH pY' a U',
       conormalLiftAction C S hS pX' pY' a A hG₁ hH₁ U' θ s = t := by
   obtain ⟨θ, hθ⟩ := exists_derivationMove_eq C S hS _ _ _ pY'
-    (isFirstOrderThickening_preimage C S hS G _ hG₁) hH₁ s.1 s.2.2.square _ s.2.1.1 t.1
-    t.2.2.square t.2.1.1 (s.2.2.conormal.trans t.2.2.conormal.symm)
+    (isFirstOrderThickening_preimage C S hS G _
+        hG₁) hH₁ s.val s.property.2.square _ s.property.1.1 t.val
+    t.property.2.square t.property.1.1 (s.property.2.conormal.trans t.property.2.conormal.symm)
   refine ⟨θ, Subtype.ext hθ, fun θ' hθ' ↦ ?_⟩
-  exact derivationMove_injective C S hS _ _ _ pY' _ hH₁ s.1 s.2.2.square _ s.2.1.1 θ' θ
+  exact derivationMove_injective C S hS _ _ _ pY' _ hH₁ s.val s.property.2.square _
+    s.property.1.1 θ' θ
     ((congrArg Subtype.val hθ').trans hθ.symm)
 
 end AlgebraicGeometry.Space

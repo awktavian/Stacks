@@ -34,6 +34,8 @@ polynomial of degree at most `r`. Since `π^* : CH_*(X) ⟶ CH_*(P)` is injectiv
 * [Stacks Project, Tag 0ESC](https://stacks.math.columbia.edu/tag/0ESC)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits

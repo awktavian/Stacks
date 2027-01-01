@@ -167,7 +167,7 @@ theorem mem_primaryComponent_of_forall_exists_pow_smul_eq_zero {R : Type*} [Comm
   obtain ⟨n, -, hn⟩ := exists_pow_smul_eq_zero_of_mem hI h
   refine (Ideal.primaryComponent_mem M I m).mpr ⟨n, ?_⟩
   rw [Submodule.mem_torsionBySet_iff]
-  exact fun a => hn a.1 a.2
+  exact fun a => hn a.val a.property
 
 /-- An element whose image in the localization at `g` vanishes is killed by a power of `g`. -/
 theorem exists_pow_smul_eq_zero_of_localization_eq_zero {R : Type*} [CommRing R]
@@ -175,7 +175,7 @@ theorem exists_pow_smul_eq_zero_of_localization_eq_zero {R : Type*} [CommRing R]
     (loc : M →ₗ[R] Mg) [IsLocalizedModule (Submonoid.powers g) loc] {m : M}
     (h : loc m = 0) : ∃ n : ℕ, g ^ n • m = 0 := by
   obtain ⟨s, hs⟩ := (IsLocalizedModule.eq_zero_iff (Submonoid.powers g) loc).mp h
-  obtain ⟨n, hn⟩ := s.2
+  obtain ⟨n, hn⟩ := s.property
   refine ⟨n, ?_⟩
   rw [show g ^ n = (s : R) from hn]
   exact hs

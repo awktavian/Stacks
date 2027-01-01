@@ -75,7 +75,8 @@ This is the definition of [Stacks, Tag 0BEP] for `d = 2`, the four twists
 `𝒪_X ⊗ 𝓝^{⊗ a} ⊗ 𝓛^{⊗ b}`, `a, b ∈ {0, 1}`, being identified with `𝒪_X`, `𝓝`, `𝓛` and
 `𝓝 ⊗ 𝓛` by the unit constraints of the tensor product. -/
 theorem intersectionNumber_two_eq_eulerCharacteristic (hX : topologicalKrullDim X ≤ (2 : ℕ))
-    (F : Fin 2 → X.Modules) [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (F j)] :
+    (F : Fin 2 → X.Modules) [∀ j,
+        SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (F j)] :
     intersectionNumber k p (𝟙 X) 2 hX F =
       @eulerCharacteristic k _ X p _ (Scheme.Modules.tensorObj (F 0) (F 1))
           (SheafOfModules.isCoherent_of_isInvertible k p _) -
@@ -89,9 +90,9 @@ theorem intersectionNumber_two_eq_eulerCharacteristic (hX : topologicalKrullDim 
   have : (SheafOfModules.unit X.ringCatSheaf : X.Modules).IsCoherent :=
     Stacks.AlgebraicGeometry.CurveEulerBridge.isCoherent_unit k p
   rw [intersectionNumber_eq_sum_eulerCharacteristic, sum_finset_fin_two]
-  have hN := tensorPowerOneIso X.presheaf X.ringCatSheaf.2 _ ≪≫
+  have hN := tensorPowerOneIso X.presheaf X.ringCatSheaf.property _ ≪≫
     (Scheme.Modules.pullbackId X).app (F 0)
-  have hL := tensorPowerOneIso X.presheaf X.ringCatSheaf.2 _ ≪≫
+  have hL := tensorPowerOneIso X.presheaf X.ringCatSheaf.property _ ≪≫
     (Scheme.Modules.pullbackId X).app (F 1)
   have key : ∀ (T : Finset (Fin 2)) (G : X.Modules) [G.IsCoherent],
       (twistedSheaf (SheafOfModules.unit X.ringCatSheaf)
@@ -107,34 +108,34 @@ theorem intersectionNumber_two_eq_eulerCharacteristic (hX : topologicalKrullDim 
         (fun j => if j ∈ T then 1 else 0)
       eulerCharacteristic_id_comp_eq_of_iso k p e
   rw [key ∅ (SheafOfModules.unit X.ringCatSheaf)
-      (tensorProductIso X.presheaf X.ringCatSheaf.2
-          (tensorProductIso X.presheaf X.ringCatSheaf.2 (Iso.refl _)
-            (tensorPowerReindex X.presheaf X.ringCatSheaf.2 _ (by decide : _ = (0 : ℤ))))
-          (tensorPowerReindex X.presheaf X.ringCatSheaf.2 _ (by decide : _ = (0 : ℤ))) ≪≫
-        tensorProductRightUnitor X.presheaf X.ringCatSheaf.2 _ ≪≫
-        tensorProductRightUnitor X.presheaf X.ringCatSheaf.2 _),
+      (tensorProductIso X.presheaf X.ringCatSheaf.property
+          (tensorProductIso X.presheaf X.ringCatSheaf.property (Iso.refl _)
+            (tensorPowerReindex X.presheaf X.ringCatSheaf.property _ (by decide : _ = (0 : ℤ))))
+          (tensorPowerReindex X.presheaf X.ringCatSheaf.property _ (by decide : _ = (0 : ℤ))) ≪≫
+        tensorProductRightUnitor X.presheaf X.ringCatSheaf.property _ ≪≫
+        tensorProductRightUnitor X.presheaf X.ringCatSheaf.property _),
     key {0} (F 0)
-      (tensorProductIso X.presheaf X.ringCatSheaf.2
-          (tensorProductIso X.presheaf X.ringCatSheaf.2 (Iso.refl _)
-            (tensorPowerReindex X.presheaf X.ringCatSheaf.2 _ (by decide : _ = (1 : ℤ))))
-          (tensorPowerReindex X.presheaf X.ringCatSheaf.2 _ (by decide : _ = (0 : ℤ))) ≪≫
-        tensorProductRightUnitor X.presheaf X.ringCatSheaf.2 _ ≪≫
-        tensorProductLeftUnitor X.presheaf X.ringCatSheaf.2 _ ≪≫ hN),
+      (tensorProductIso X.presheaf X.ringCatSheaf.property
+          (tensorProductIso X.presheaf X.ringCatSheaf.property (Iso.refl _)
+            (tensorPowerReindex X.presheaf X.ringCatSheaf.property _ (by decide : _ = (1 : ℤ))))
+          (tensorPowerReindex X.presheaf X.ringCatSheaf.property _ (by decide : _ = (0 : ℤ))) ≪≫
+        tensorProductRightUnitor X.presheaf X.ringCatSheaf.property _ ≪≫
+        tensorProductLeftUnitor X.presheaf X.ringCatSheaf.property _ ≪≫ hN),
     key {1} (F 1)
-      (tensorProductIso X.presheaf X.ringCatSheaf.2
-          (tensorProductIso X.presheaf X.ringCatSheaf.2 (Iso.refl _)
-            (tensorPowerReindex X.presheaf X.ringCatSheaf.2 _ (by decide : _ = (0 : ℤ))))
-          (tensorPowerReindex X.presheaf X.ringCatSheaf.2 _ (by decide : _ = (1 : ℤ))) ≪≫
-        tensorProductIso X.presheaf X.ringCatSheaf.2
-          (tensorProductRightUnitor X.presheaf X.ringCatSheaf.2 _) (Iso.refl _) ≪≫
-        tensorProductLeftUnitor X.presheaf X.ringCatSheaf.2 _ ≪≫ hL),
+      (tensorProductIso X.presheaf X.ringCatSheaf.property
+          (tensorProductIso X.presheaf X.ringCatSheaf.property (Iso.refl _)
+            (tensorPowerReindex X.presheaf X.ringCatSheaf.property _ (by decide : _ = (0 : ℤ))))
+          (tensorPowerReindex X.presheaf X.ringCatSheaf.property _ (by decide : _ = (1 : ℤ))) ≪≫
+        tensorProductIso X.presheaf X.ringCatSheaf.property
+          (tensorProductRightUnitor X.presheaf X.ringCatSheaf.property _) (Iso.refl _) ≪≫
+        tensorProductLeftUnitor X.presheaf X.ringCatSheaf.property _ ≪≫ hL),
     key {0, 1} (Scheme.Modules.tensorObj (F 0) (F 1))
-      (tensorProductIso X.presheaf X.ringCatSheaf.2
-          (tensorProductIso X.presheaf X.ringCatSheaf.2 (Iso.refl _)
-            (tensorPowerReindex X.presheaf X.ringCatSheaf.2 _ (by decide : _ = (1 : ℤ))))
-          (tensorPowerReindex X.presheaf X.ringCatSheaf.2 _ (by decide : _ = (1 : ℤ))) ≪≫
-        tensorProductIso X.presheaf X.ringCatSheaf.2
-          (tensorProductLeftUnitor X.presheaf X.ringCatSheaf.2 _ ≪≫ hN) hL)]
+      (tensorProductIso X.presheaf X.ringCatSheaf.property
+          (tensorProductIso X.presheaf X.ringCatSheaf.property (Iso.refl _)
+            (tensorPowerReindex X.presheaf X.ringCatSheaf.property _ (by decide : _ = (1 : ℤ))))
+          (tensorPowerReindex X.presheaf X.ringCatSheaf.property _ (by decide : _ = (1 : ℤ))) ≪≫
+        tensorProductIso X.presheaf X.ringCatSheaf.property
+          (tensorProductLeftUnitor X.presheaf X.ringCatSheaf.property _ ≪≫ hN) hL)]
   have h2 : ({0, 1} : Finset (Fin 2)).card = 2 := by decide
   simp only [Finset.card_empty, Finset.card_singleton, h2]
   ring
@@ -144,12 +145,13 @@ theorem intersectionNumber_two_eq_eulerCharacteristic (hX : topologicalKrullDim 
 /-- **The Hilbert function** `n ↦ χ(X, 𝓛^{⊗ n})`, `n ≥ 0`, of an invertible module `𝓛` on a
 scheme proper over `k`. Its values are those of the Hilbert polynomial of `𝓛`
 ([Stacks, Tag 0BEM]). -/
-def hilbertFunction (L : X.Modules) [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+def hilbertFunction (L : X.Modules) [SheafOfModules.IsInvertible X.presheaf
+    X.ringCatSheaf.property L]
     (n : ℕ) : ℤ :=
-  @eulerCharacteristic k _ X p _ (tensorPower X.presheaf X.ringCatSheaf.2 L n)
+  @eulerCharacteristic k _ X p _ (tensorPower X.presheaf X.ringCatSheaf.property L n)
     (SheafOfModules.isCoherent_of_isInvertible k p _)
 
-variable (L : X.Modules) [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+variable (L : X.Modules) [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
 
 /-- The value of the Hilbert function at `0` is `χ(X, 𝒪_X)`. -/
 theorem hilbertFunction_zero :
@@ -163,8 +165,8 @@ theorem hilbertFunction_one :
       @eulerCharacteristic k _ X p _ L (SheafOfModules.isCoherent_of_isInvertible k p _) := by
   have := SheafOfModules.isCoherent_of_isInvertible k p L
   have := SheafOfModules.isCoherent_of_isInvertible k p
-    (tensorPower X.presheaf X.ringCatSheaf.2 L ((1 : ℕ) : ℤ))
-  exact eulerCharacteristic_eq_of_iso k p (tensorPowerOneIso X.presheaf X.ringCatSheaf.2 L)
+    (tensorPower X.presheaf X.ringCatSheaf.property L ((1 : ℕ) : ℤ))
+  exact eulerCharacteristic_eq_of_iso k p (tensorPowerOneIso X.presheaf X.ringCatSheaf.property L)
 
 /-- **The Euler characteristic is invariant under an automorphism over `k`**:
 `χ(X, g^*ℱ) = χ(X, ℱ)` for an automorphism `g` of `X` with `g ≫ p = p`. -/
@@ -183,17 +185,17 @@ theorem hilbertFunction_pullback_of_isIso (g : X ⟶ X) [IsIso g] (hg : g ≫ p 
     hilbertFunction k p ((Scheme.Modules.pullback g).obj L) = hilbertFunction k p L := by
   funext n
   have := SheafOfModules.isCoherent_of_isInvertible k p
-    (tensorPower X.presheaf X.ringCatSheaf.2 L n)
+    (tensorPower X.presheaf X.ringCatSheaf.property L n)
   have := SheafOfModules.isCoherent_of_isInvertible k p
-    (tensorPower X.presheaf X.ringCatSheaf.2 ((Scheme.Modules.pullback g).obj L) n)
-  have : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
-      (tensorPower X.presheaf X.ringCatSheaf.2 L n) :=
-    tensorPower_isInvertible X.presheaf X.ringCatSheaf.2 L n
-  have : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
-      ((Scheme.Modules.pullback g).obj (tensorPower X.presheaf X.ringCatSheaf.2 L n)) :=
-    isInvertible_pullbackObj g (tensorPower X.presheaf X.ringCatSheaf.2 L n)
+    (tensorPower X.presheaf X.ringCatSheaf.property ((Scheme.Modules.pullback g).obj L) n)
+  have : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
+      (tensorPower X.presheaf X.ringCatSheaf.property L n) :=
+    tensorPower_isInvertible X.presheaf X.ringCatSheaf.property L n
+  have : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
+      ((Scheme.Modules.pullback g).obj (tensorPower X.presheaf X.ringCatSheaf.property L n)) :=
+    isInvertible_pullbackObj g (tensorPower X.presheaf X.ringCatSheaf.property L n)
   have := SheafOfModules.isCoherent_of_isInvertible k p
-    ((Scheme.Modules.pullback g).obj (tensorPower X.presheaf X.ringCatSheaf.2 L n))
+    ((Scheme.Modules.pullback g).obj (tensorPower X.presheaf X.ringCatSheaf.property L n))
   exact (eulerCharacteristic_eq_of_iso k p (Scheme.Modules.pullbackTensorPowerIso g L n)).symm.trans
     (eulerCharacteristic_pullback_of_isIso k p g hg _)
 

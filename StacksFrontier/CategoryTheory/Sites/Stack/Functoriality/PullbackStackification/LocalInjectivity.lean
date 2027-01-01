@@ -44,14 +44,14 @@ private theorem stronglyCartesianOver_comp_of_isStronglyCartesian {R S T : 𝒞}
 private theorem exists_stronglyCartesian_lift_fiber [p.IsFibered] [p'.IsFibered]
     (hGG : p.IsFibredOneMorphism p' G) {c : 𝒮} {Z : 𝒮'} (ζ : Z ⟶ G.obj c)
     (hζ : p'.IsStronglyCartesian (p'.map ζ) ζ) :
-    ∃ (c₀ : p.Fiber (p'.obj Z)) (γ : c₀.1 ⟶ c) (δ : Z ≅ G.obj c₀.1),
+    ∃ (c₀ : p.Fiber (p'.obj Z)) (γ : c₀.val ⟶ c) (δ : Z ≅ G.obj c₀.val),
       p.IsStronglyCartesian (p'.map ζ ≫ eqToHom (Functor.congr_obj hGG.comp_eq c)) γ ∧
         δ.hom ≫ G.map γ = ζ ∧ p'.IsHomLift (𝟙 (p'.obj Z)) δ.inv := by
   set e' : p'.obj Z ⟶ p.obj c := p'.map ζ ≫ eqToHom (Functor.congr_obj hGG.comp_eq c)
   have hζsc' : p'.IsStronglyCartesian e' ζ :=
     PullbackAdjunction.isStronglyCartesian_comp_eqToHom _ (p'.map ζ) ζ hζ
   set cF : p.Fiber (p.obj c) := Functor.Fiber.mk rfl
-  set γ := Functor.IsPreFibered.pullbackMap cF.2 e'
+  set γ := Functor.IsPreFibered.pullbackMap cF.property e'
   have hγsc : p.IsStronglyCartesian e' γ := inferInstance
   have hGγsc := hGG.map_isStronglyCartesian e' γ hγsc
   have hrefl : e' = (Iso.refl (p'.obj Z)).hom ≫ e' := by simp
@@ -117,7 +117,7 @@ theorem locallyEqual_of_pullbackLocalizationMap_map_eq
       rw [hGγα]
     rw [Functor.congr_hom hGG.comp_eq (γ ≫ α₁), Functor.congr_hom hGG.comp_eq (γ ≫ α₂)] at h3
     exact (cancel_mono _).1 ((cancel_epi _).1 h3)
-  have hc₀obj : p.obj c₀.1 = W₀ := c₀.2
+  have hc₀obj : p.obj c₀.val = W₀ := c₀.property
   set s : W₀ ⟶ p.obj b := eqToHom hc₀obj.symm ≫ p.map (γ ≫ α₁) with hs
   have hlift₁ : p.IsHomLift s (γ ≫ α₁) :=
     IsHomLift.of_fac' p s (γ ≫ α₁) hc₀obj rfl (by rw [hs]; simp)
@@ -125,7 +125,7 @@ theorem locallyEqual_of_pullbackLocalizationMap_map_eq
     IsHomLift.of_fac' p s (γ ≫ α₂) hc₀obj rfl (by rw [hs, ← hpγα]; simp)
   set bF : p.Fiber (p.obj b) := Functor.Fiber.mk rfl with hbF
   set sb : p.Fiber W₀ := Functor.pullbackFiber p bF s with hsb
-  set lam : sb.1 ⟶ b := Functor.IsPreFibered.pullbackMap bF.2 s with hlam
+  set lam : sb.val ⟶ b := Functor.IsPreFibered.pullbackMap bF.property s with hlam
   set m₁ : c₀ ⟶ sb := ⟨Functor.IsCartesian.map p s lam (γ ≫ α₁),
     Functor.IsCartesian.map_isHomLift p s lam (γ ≫ α₁)⟩ with hm₁def
   set m₂ : c₀ ⟶ sb := ⟨Functor.IsCartesian.map p s lam (γ ≫ α₂),
@@ -154,17 +154,18 @@ theorem locallyEqual_of_pullbackLocalizationMap_map_eq
   obtain ⟨W₁, k, χ, hk, hkfac⟩ :=
     exists_factorisation_of_mem_pullback_functorPushforward u ρ hβ
   set ck : p.Fiber W₁ := Functor.pullbackFiber p c₀ k with hck
-  set γk : ck.1 ⟶ c := Functor.IsPreFibered.pullbackMap c₀.2 k ≫ γ with hγk
-  have hbase : Functor.IsPreFibered.pullbackMap c₀.2 k ≫ Functor.Fiber.fiberInclusion.map m₁ =
-      Functor.IsPreFibered.pullbackMap c₀.2 k ≫ Functor.Fiber.fiberInclusion.map m₂ := by
+  set γk : ck.val ⟶ c := Functor.IsPreFibered.pullbackMap c₀.property k ≫ γ with hγk
+  have hbase :
+      Functor.IsPreFibered.pullbackMap c₀.property k ≫ Functor.Fiber.fiberInclusion.map m₁ =
+      Functor.IsPreFibered.pullbackMap c₀.property k ≫ Functor.Fiber.fiberInclusion.map m₂ := by
     have f1 := Functor.pullbackFiberHom_fac m₁ k
     have f2 := Functor.pullbackFiberHom_fac m₂ k
     rw [hR₀eq k hk] at f1
     exact f1.symm.trans f2
   have hkey : γk ≫ α₁ = γk ≫ α₂ := by
-    have h1 : Functor.IsPreFibered.pullbackMap c₀.2 k ≫
+    have h1 : Functor.IsPreFibered.pullbackMap c₀.property k ≫
         (Functor.Fiber.fiberInclusion.map m₁ ≫ lam) =
-        Functor.IsPreFibered.pullbackMap c₀.2 k ≫
+        Functor.IsPreFibered.pullbackMap c₀.property k ≫
           (Functor.Fiber.fiberInclusion.map m₂ ≫ lam) := by
       rw [← Category.assoc, ← Category.assoc, hbase]
     rw [hm₁, hm₂] at h1
@@ -172,8 +173,9 @@ theorem locallyEqual_of_pullbackLocalizationMap_map_eq
     simpa using h1
   have hγksc : stronglyCartesianOver p γk :=
     stronglyCartesianOver_comp_of_isStronglyCartesian p
-      (inferInstance : p.IsStronglyCartesian k (Functor.IsPreFibered.pullbackMap c₀.2 k)) hγsc
-  set χ' : V' ⟶ u.obj (p.obj ck.1) := χ ≫ eqToHom (congrArg u.obj ck.2.symm) with hχ'
+      (inferInstance : p.IsStronglyCartesian k
+          (Functor.IsPreFibered.pullbackMap c₀.property k)) hγsc
+  set χ' : V' ⟶ u.obj (p.obj ck.val) := χ ≫ eqToHom (congrArg u.obj ck.property.symm) with hχ'
   have hrw := r.w
   rw [commaMapOver_obj_hom u p p' hGG.comp_eq (Comma.mk V c ψ'), hrleft] at hrw
   have hρe : ρ ≫ u.map e' = ψ' := by
@@ -183,8 +185,8 @@ theorem locallyEqual_of_pullbackLocalizationMap_map_eq
     rw [h]
     simp [eqToHom_map]
   have hτw : χ' ≫ (p ⋙ u).map γk = β ≫ ψ' := by
-    have hmapk : p.map (Functor.IsPreFibered.pullbackMap c₀.2 k) =
-        eqToHom ck.2 ≫ k ≫ eqToHom hc₀obj.symm := IsHomLift.fac' p k _
+    have hmapk : p.map (Functor.IsPreFibered.pullbackMap c₀.property k) =
+        eqToHom ck.property ≫ k ≫ eqToHom hc₀obj.symm := IsHomLift.fac' p k _
     have hmapγ : p.map γ = eqToHom hc₀obj ≫ e' ≫ eqToHom rfl := IsHomLift.fac' p e' γ
     rw [hχ', hγk, Functor.comp_map, p.map_comp, hmapk, hmapγ]
     simp only [eqToHom_map, Functor.map_comp, Category.assoc, eqToHom_trans_assoc, eqToHom_refl,
@@ -254,7 +256,7 @@ theorem exists_covering_lift_pullbackLocalizationMap
     exists_stronglyCartesian_lift_fiber p p' hGG ζ hζsc
   set e' : p'.obj z ⟶ p.obj a := p'.map ζ ≫ eqToHom (Functor.congr_obj hGG.comp_eq a) with he'
   obtain ⟨R, hR, hlift⟩ := exists_covering_lift_hom hGG J hmor (δ.inv ≫ f'.right)
-  set ρ'' : V ⟶ u.obj (p.obj c₀.1) := ρ₀ ≫ eqToHom (congrArg u.obj c₀.2.symm) with hρ''
+  set ρ'' : V ⟶ u.obj (p.obj c₀.val) := ρ₀ ≫ eqToHom (congrArg u.obj c₀.property.symm) with hρ''
   refine ⟨Sieve.pullback ρ'' (Sieve.functorPushforward u R),
     mem_pullback_functorPushforward u J K hR ρ'', ?_⟩
   intro w ρ hρ
@@ -272,22 +274,23 @@ theorem exists_covering_lift_pullbackLocalizationMap
       (Comma.baseChangeHom p u (Comma.mk V a ψ : Comma (𝟭 𝒟) (p ⋙ u)) β) = ρ :=
     Functor.IsStronglyCartesian.fac (Comma.pullbackProj p u) _ _ hone ρ
   set ck : p.Fiber W₁ :=
-    Functor.pullbackFiber p (Functor.Fiber.mk (rfl : p.obj c₀.1 = p.obj c₀.1)) k with hck
-  set πk : ck.1 ⟶ c₀.1 :=
-    Functor.IsPreFibered.pullbackMap (Functor.Fiber.mk (rfl : p.obj c₀.1 = p.obj c₀.1)).2 k
+    Functor.pullbackFiber p (Functor.Fiber.mk (rfl : p.obj c₀.val = p.obj c₀.val)) k with hck
+  set πk : ck.val ⟶ c₀.val :=
+    Functor.IsPreFibered.pullbackMap (Functor.Fiber.mk
+        (rfl : p.obj c₀.val = p.obj c₀.val)).property k
     with hπk
   obtain ⟨wmor, hw⟩ := hlift k hk
-  set γk : ck.1 ⟶ a := πk ≫ γ with hγk
+  set γk : ck.val ⟶ a := πk ≫ γ with hγk
   have hγksc : stronglyCartesianOver p γk :=
     stronglyCartesianOver_comp_of_isStronglyCartesian p
-      (PullbackAdjunction.isStronglyCartesian_comp_eqToHom c₀.2 k πk inferInstance) hγsc
-  set χ' : V₁ ⟶ u.obj (p.obj ck.1) := χ ≫ eqToHom (congrArg u.obj ck.2.symm) with hχ'
-  have hπkmap : p.map πk = eqToHom ck.2 ≫ k := by simpa using IsHomLift.fac' p k πk
-  have hγmap : p.map γ = eqToHom c₀.2 ≫ e' := by simpa using IsHomLift.fac' p e' γ
+      (PullbackAdjunction.isStronglyCartesian_comp_eqToHom c₀.property k πk inferInstance) hγsc
+  set χ' : V₁ ⟶ u.obj (p.obj ck.val) := χ ≫ eqToHom (congrArg u.obj ck.property.symm) with hχ'
+  have hπkmap : p.map πk = eqToHom ck.property ≫ k := by simpa using IsHomLift.fac' p k πk
+  have hγmap : p.map γ = eqToHom c₀.property ≫ e' := by simpa using IsHomLift.fac' p e' γ
   have hχ'πk : χ' ≫ (p ⋙ u).map πk = χ ≫ u.map k := by
     rw [hχ', Functor.comp_map, hπkmap]
     simp [eqToHom_map]
-  have hβρ₀ : β ≫ ρ₀ = χ ≫ u.map k ≫ eqToHom (congrArg u.obj c₀.2) := by
+  have hβρ₀ : β ≫ ρ₀ = χ ≫ u.map k ≫ eqToHom (congrArg u.obj c₀.property) := by
     rw [hρ'', ← Category.assoc] at hkfac
     rw [← Category.assoc, ← hkfac]
     simp
@@ -299,7 +302,7 @@ theorem exists_covering_lift_pullbackLocalizationMap
     rw [show ρ₀ ≫ u.map (p'.map ζ) = ψ ≫ eqToHom (comp_obj_eq u p p' hGG.comp_eq a) from h0]
     simp [eqToHom_map]
   have hτw : χ' ≫ (p ⋙ u).map γk = β ≫ ψ := by
-    have hRHS : β ≫ ψ = (χ ≫ u.map k ≫ eqToHom (congrArg u.obj c₀.2)) ≫ u.map e' := by
+    have hRHS : β ≫ ψ = (χ ≫ u.map k ≫ eqToHom (congrArg u.obj c₀.property)) ≫ u.map e' := by
       rw [← hβρ₀, Category.assoc, hρe]
     rw [hRHS, hγk, show (p ⋙ u).map (πk ≫ γ) = (p ⋙ u).map πk ≫ (p ⋙ u).map γ from
       (p ⋙ u).map_comp _ _, ← Category.assoc, hχ'πk]
@@ -308,10 +311,10 @@ theorem exists_covering_lift_pullbackLocalizationMap
     simp [eqToHom_map]
   have hηw : (𝟭 𝒟).map β ≫ (Comma.mk _ z ρ₀ : Comma (𝟭 𝒟) (p' ⋙ u)).hom =
       ((commaMapOver u hGG.comp_eq).obj
-          (Comma.mk V₁ ck.1 χ' : Comma (𝟭 𝒟) (p ⋙ u))).hom ≫
+          (Comma.mk V₁ ck.val χ' : Comma (𝟭 𝒟) (p ⋙ u))).hom ≫
         (p' ⋙ u).map (G.map πk ≫ δ.inv) := by
     have := hδinvlift
-    rw [commaMapOver_obj_hom u p p' hGG.comp_eq (Comma.mk V₁ ck.1 χ'), Functor.map_comp,
+    rw [commaMapOver_obj_hom u p p' hGG.comp_eq (Comma.mk V₁ ck.val χ'), Functor.map_comp,
       ← Category.assoc, commaCond_map u p p' hGG.comp_eq πk χ', hχ'πk]
     dsimp only [Functor.id_obj, Functor.comp_obj, Functor.id_map, Comma.map_obj_left,
         Functor.comp_map]
@@ -319,13 +322,13 @@ theorem exists_covering_lift_pullbackLocalizationMap
     dsimp only [Functor.id_obj, Functor.comp_obj, Functor.id_map, eqToHom_refl]
     rw [hβρ₀]
     simp [eqToHom_map]
-  set η : (commaMapOver u hGG.comp_eq).obj (Comma.mk V₁ ck.1 χ' : Comma (𝟭 𝒟) (p ⋙ u)) ⟶
+  set η : (commaMapOver u hGG.comp_eq).obj (Comma.mk V₁ ck.val χ' : Comma (𝟭 𝒟) (p ⋙ u)) ⟶
       (Comma.mk _ z ρ₀ : Comma (𝟭 𝒟) (p' ⋙ u)) :=
     { left := β, right := G.map πk ≫ δ.inv, w := hηw } with hη
   have hf₀w : χ' ≫ (p ⋙ u).map wmor = (β ≫ f'.left) ≫ Y.hom := by
     have hcomp := (η ≫ f').w
     rw [commaMapOver_obj_hom u p p' hGG.comp_eq Y,
-      commaMapOver_obj_hom u p p' hGG.comp_eq (Comma.mk V₁ ck.1 χ')] at hcomp
+      commaMapOver_obj_hom u p p' hGG.comp_eq (Comma.mk V₁ ck.val χ')] at hcomp
     have hright : (η ≫ f').right = G.map wmor := by
       rw [Comma.comp_right, hη]
       dsimp only

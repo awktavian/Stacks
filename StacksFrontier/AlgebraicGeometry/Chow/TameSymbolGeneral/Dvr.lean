@@ -102,10 +102,6 @@ namespace Stacks.Chow
 variable (A : Type u) [CommRing A] [IsDomain A] [IsDiscreteValuationRing A]
   (F : Type u) [Field F] [Algebra A F] [IsFractionRing A F]
 
-/-- A discrete valuation ring has Krull dimension one. -/
-theorem ringKrullDim_eq_one_of_isDiscreteValuationRing : ringKrullDim A = 1 :=
-  IsDiscreteValuationRing.ringKrullDim_eq_one A
-
 /-- **A discrete valuation ring is its own normalization**: the map from `A` to its integral
 closure in `F` is bijective. -/
 theorem bijective_algebraMap_integralClosure :
@@ -114,7 +110,7 @@ theorem bijective_algebraMap_integralClosure :
   · simpa using congrArg (fun z : ↥(integralClosure A F) ↦ (z : F)) hab
   · have hy : (y : F) ∈ (⊥ : Subalgebra A F) := by
       rw [← IsIntegrallyClosed.integralClosure_eq_bot A F]
-      exact y.2
+      exact y.property
     obtain ⟨a, ha⟩ := Algebra.mem_bot.mp hy
     exact ⟨a, Subtype.ext ha⟩
 
@@ -123,13 +119,13 @@ ideal of the ring. -/
 private theorem comap_eq_maximalIdeal_of_isMaximal {B : Type u} [CommRing B] [Algebra A B]
     [Algebra.IsIntegral A B] (I : Ideal B) [I.IsMaximal] :
     I.comap (algebraMap A B) = IsLocalRing.maximalIdeal A :=
-  eq_maximalIdeal (Ideal.isMaximal_comap_of_isIntegral_of_isMaximal (R := A) I)
+  eq_maximalIdeal (Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := A) I)
 
 /-- **The normalization of a discrete valuation ring has a single maximal ideal.** -/
 theorem card_normalizationDvrFamily_index :
     Nat.card (normalizationDvrFamily A F
-      (ringKrullDim_eq_one_of_isDiscreteValuationRing A)).Index = 1 := by
-  show Nat.card (MaximalSpectrum ↥(integralClosure A F)) = 1
+      (IsDiscreteValuationRing.ringKrullDim_eq_one A)).Index = 1 := by
+  change Nat.card (MaximalSpectrum ↥(integralClosure A F)) = 1
   have hbij := bijective_algebraMap_integralClosure A F
   have hsub : Subsingleton (MaximalSpectrum ↥(integralClosure A F)) := by
     refine ⟨fun v w ↦ MaximalSpectrum.ext (Ideal.comap_injective_of_surjective _ hbij.2 ?_)⟩
@@ -144,15 +140,15 @@ theorem card_normalizationDvrFamily_index :
 bijective**: the integral closure is `A`, and its localization at its maximal ideal inverts only
 units. -/
 theorem bijective_algebraMap_normalizationDvrFamily
-    (m : (normalizationDvrFamily A F (ringKrullDim_eq_one_of_isDiscreteValuationRing A)).Index) :
+    (m : (normalizationDvrFamily A F (IsDiscreteValuationRing.ringKrullDim_eq_one A)).Index) :
     Function.Bijective (@algebraMap A
-      ((normalizationDvrFamily A F (ringKrullDim_eq_one_of_isDiscreteValuationRing A)).Dvr m) _
+      ((normalizationDvrFamily A F (IsDiscreteValuationRing.ringKrullDim_eq_one A)).Dvr m) _
       ((normalizationDvrFamily A F
-        (ringKrullDim_eq_one_of_isDiscreteValuationRing A)).commRing m).toSemiring
+        (IsDiscreteValuationRing.ringKrullDim_eq_one A)).commRing m).toSemiring
       ((normalizationDvrFamily A F
-        (ringKrullDim_eq_one_of_isDiscreteValuationRing A)).algebraBase m)) := by
+        (IsDiscreteValuationRing.ringKrullDim_eq_one A)).algebraBase m)) := by
   have : m.asIdeal.IsMaximal := m.isMaximal
-  show Function.Bijective (algebraMap A (Localization.AtPrime m.asIdeal))
+  change Function.Bijective (algebraMap A (Localization.AtPrime m.asIdeal))
   have hbij := bijective_algebraMap_integralClosure A F
   have hunits : m.asIdeal.primeCompl ≤ IsUnit.submonoid ↥(integralClosure A F) := by
     intro s hs

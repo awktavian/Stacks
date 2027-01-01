@@ -147,7 +147,7 @@ variable {X S : Scheme.{u}}
 `𝒪_S(V) → 𝒪_X(U)` of any affine opens `U ⊆ X`, `V ⊆ S` with `f(U) ⊆ V`. -/
 @[stacks 01ST]
 theorem appLE_of_locallyOfType (hP : RingHom.StacksPropertyIsLocal P) {f : X ⟶ S}
-    (hf : locallyOfType P f) (V : S.affineOpens) (U : X.affineOpens) (e : U.1 ≤ f ⁻¹ᵁ V.1) :
+    (hf : locallyOfType P f) (V : S.affineOpens) (U : X.affineOpens) (e : U.val ≤ f ⁻¹ᵁ V.val) :
     P (f.appLE V U e).hom :=
   have := hP.hasRingHomProperty
   HasRingHomProperty.appLE (locallyOfType P) f hf V U e
@@ -167,11 +167,12 @@ opens, on open coverings of target and preimages, or on affine such coverings. -
 theorem locallyOfType_tfae (hP : RingHom.StacksPropertyIsLocal P) (f : X ⟶ S) :
     List.TFAE [
       locallyOfType P f,
-      ∀ (V : S.affineOpens) (U : X.affineOpens) (e : U.1 ≤ f ⁻¹ᵁ V.1), P (f.appLE V U e).hom,
+      ∀ (V : S.affineOpens) (U : X.affineOpens) (e : U.val ≤ f ⁻¹ᵁ V.val), P (f.appLE V U e).hom,
       ∃ 𝒱 : Set S.Opens, sSup 𝒱 = ⊤ ∧ ∀ V ∈ 𝒱, ∃ 𝒰 : Set X.Opens, sSup 𝒰 = f ⁻¹ᵁ V ∧
         ∀ U ∈ 𝒰, ∃ e : U ≤ f ⁻¹ᵁ V, locallyOfType P (f.resLE V U e),
-      ∃ 𝒱 : Set S.affineOpens, (⨆ V ∈ 𝒱, V.1) = ⊤ ∧ ∀ V ∈ 𝒱, ∃ 𝒰 : Set X.affineOpens,
-        (⨆ U ∈ 𝒰, U.1) = f ⁻¹ᵁ V.1 ∧ ∀ U ∈ 𝒰, ∃ e : U.1 ≤ f ⁻¹ᵁ V.1, P (f.appLE V U e).hom] := by
+      ∃ 𝒱 : Set S.affineOpens, (⨆ V ∈ 𝒱, V.val) = ⊤ ∧ ∀ V ∈ 𝒱, ∃ 𝒰 : Set X.affineOpens,
+        (⨆ U ∈ 𝒰, U.val) = f ⁻¹ᵁ V.val ∧ ∀ U ∈ 𝒰, ∃ e : U.val ≤ f ⁻¹ᵁ V.val,
+            P (f.appLE V U e).hom] := by
   have := hP.hasRingHomProperty
   have : (locallyOfType P).RespectsRight @IsOpenImmersion :=
     have := HasRingHomProperty.respects_isOpenImmersion (P := locallyOfType P)
@@ -181,20 +182,20 @@ theorem locallyOfType_tfae (hP : RingHom.StacksPropertyIsLocal P) (f : X ⟶ S) 
   tfae_have 2 → 4 := by
     intro h
     refine ⟨Set.univ, by rw [iSup_univ]; exact iSup_affineOpens_eq_top S, fun V _ ↦
-      ⟨{U | U.1 ≤ f ⁻¹ᵁ V.1}, le_antisymm (iSup₂_le fun U hU ↦ hU) ?_,
+      ⟨{U | U.val ≤ f ⁻¹ᵁ V.val}, le_antisymm (iSup₂_le fun U hU ↦ hU) ?_,
         fun U hU ↦ ⟨hU, h V U hU⟩⟩⟩
     intro x hx
     obtain ⟨U, hU, hxU, hUV⟩ := Opens.isBasis_iff_nbhd.mp X.isBasis_affineOpens hx
     exact Opens.mem_iSup.mpr ⟨⟨U, hU⟩, Opens.mem_iSup.mpr ⟨hUV, hxU⟩⟩
   tfae_have 4 → 1 := by
     rintro ⟨𝒱, h𝒱, H⟩ x
-    obtain ⟨V, hV, hxV⟩ : ∃ V ∈ 𝒱, f x ∈ V.1 := by
-      have : f x ∈ ⨆ V ∈ 𝒱, V.1 := by rw [h𝒱]; trivial
+    obtain ⟨V, hV, hxV⟩ : ∃ V ∈ 𝒱, f x ∈ V.val := by
+      have : f x ∈ ⨆ V ∈ 𝒱, V.val := by rw [h𝒱]; trivial
       obtain ⟨V, hV⟩ := Opens.mem_iSup.mp this
       exact ⟨V, (Opens.mem_iSup.mp hV).1, (Opens.mem_iSup.mp hV).2⟩
     obtain ⟨𝒰, h𝒰, H'⟩ := H V hV
-    obtain ⟨U, hU, hxU⟩ : ∃ U ∈ 𝒰, x ∈ U.1 := by
-      have : x ∈ ⨆ U ∈ 𝒰, U.1 := by rw [h𝒰]; exact hxV
+    obtain ⟨U, hU, hxU⟩ : ∃ U ∈ 𝒰, x ∈ U.val := by
+      have : x ∈ ⨆ U ∈ 𝒰, U.val := by rw [h𝒰]; exact hxV
       obtain ⟨U, hU⟩ := Opens.mem_iSup.mp this
       exact ⟨U, (Opens.mem_iSup.mp hU).1, (Opens.mem_iSup.mp hU).2⟩
     obtain ⟨e, he⟩ := H' U hU
@@ -226,11 +227,12 @@ of type `P` agree, and being locally of type `P` passes to restrictions to open 
 theorem locallyOfType_tfae_and_resLE (hP : RingHom.StacksPropertyIsLocal P) (f : X ⟶ S) :
     List.TFAE [
       locallyOfType P f,
-      ∀ (V : S.affineOpens) (U : X.affineOpens) (e : U.1 ≤ f ⁻¹ᵁ V.1), P (f.appLE V U e).hom,
+      ∀ (V : S.affineOpens) (U : X.affineOpens) (e : U.val ≤ f ⁻¹ᵁ V.val), P (f.appLE V U e).hom,
       ∃ 𝒱 : Set S.Opens, sSup 𝒱 = ⊤ ∧ ∀ V ∈ 𝒱, ∃ 𝒰 : Set X.Opens, sSup 𝒰 = f ⁻¹ᵁ V ∧
         ∀ U ∈ 𝒰, ∃ e : U ≤ f ⁻¹ᵁ V, locallyOfType P (f.resLE V U e),
-      ∃ 𝒱 : Set S.affineOpens, (⨆ V ∈ 𝒱, V.1) = ⊤ ∧ ∀ V ∈ 𝒱, ∃ 𝒰 : Set X.affineOpens,
-        (⨆ U ∈ 𝒰, U.1) = f ⁻¹ᵁ V.1 ∧ ∀ U ∈ 𝒰, ∃ e : U.1 ≤ f ⁻¹ᵁ V.1, P (f.appLE V U e).hom] ∧
+      ∃ 𝒱 : Set S.affineOpens, (⨆ V ∈ 𝒱, V.val) = ⊤ ∧ ∀ V ∈ 𝒱, ∃ 𝒰 : Set X.affineOpens,
+        (⨆ U ∈ 𝒰, U.val) = f ⁻¹ᵁ V.val ∧ ∀ U ∈ 𝒰, ∃ e : U.val ≤ f ⁻¹ᵁ V.val,
+            P (f.appLE V U e).hom] ∧
     (locallyOfType P f → ∀ (U : X.Opens) (V : S.Opens) (e : U ≤ f ⁻¹ᵁ V),
       locallyOfType P (f.resLE V U e)) :=
   ⟨locallyOfType_tfae hP f, fun hf U V e ↦ locallyOfType_resLE hP hf V U e⟩
@@ -264,12 +266,12 @@ coverings of target and preimages, or on affine such coverings. -/
 theorem smooth_tfae (f : X ⟶ S) :
     List.TFAE [
       Smooth f,
-      ∀ (V : S.affineOpens) (U : X.affineOpens) (e : U.1 ≤ f ⁻¹ᵁ V.1),
+      ∀ (V : S.affineOpens) (U : X.affineOpens) (e : U.val ≤ f ⁻¹ᵁ V.val),
         (f.appLE V U e).hom.Smooth,
       ∃ 𝒱 : Set S.Opens, sSup 𝒱 = ⊤ ∧ ∀ V ∈ 𝒱, ∃ 𝒰 : Set X.Opens, sSup 𝒰 = f ⁻¹ᵁ V ∧
         ∀ U ∈ 𝒰, ∃ e : U ≤ f ⁻¹ᵁ V, Smooth (f.resLE V U e),
-      ∃ 𝒱 : Set S.affineOpens, (⨆ V ∈ 𝒱, V.1) = ⊤ ∧ ∀ V ∈ 𝒱, ∃ 𝒰 : Set X.affineOpens,
-        (⨆ U ∈ 𝒰, U.1) = f ⁻¹ᵁ V.1 ∧ ∀ U ∈ 𝒰, ∃ e : U.1 ≤ f ⁻¹ᵁ V.1,
+      ∃ 𝒱 : Set S.affineOpens, (⨆ V ∈ 𝒱, V.val) = ⊤ ∧ ∀ V ∈ 𝒱, ∃ 𝒰 : Set X.affineOpens,
+        (⨆ U ∈ 𝒰, U.val) = f ⁻¹ᵁ V.val ∧ ∀ U ∈ 𝒰, ∃ e : U.val ≤ f ⁻¹ᵁ V.val,
           (f.appLE V U e).hom.Smooth] := by
   simp only [smooth_iff_locallyOfType]
   exact locallyOfType_tfae RingHom.Smooth.stacksPropertyIsLocal f
@@ -280,12 +282,12 @@ to restrictions to open subschemes. -/
 theorem smooth_tfae_and_resLE (f : X ⟶ S) :
     List.TFAE [
       Smooth f,
-      ∀ (V : S.affineOpens) (U : X.affineOpens) (e : U.1 ≤ f ⁻¹ᵁ V.1),
+      ∀ (V : S.affineOpens) (U : X.affineOpens) (e : U.val ≤ f ⁻¹ᵁ V.val),
         (f.appLE V U e).hom.Smooth,
       ∃ 𝒱 : Set S.Opens, sSup 𝒱 = ⊤ ∧ ∀ V ∈ 𝒱, ∃ 𝒰 : Set X.Opens, sSup 𝒰 = f ⁻¹ᵁ V ∧
         ∀ U ∈ 𝒰, ∃ e : U ≤ f ⁻¹ᵁ V, Smooth (f.resLE V U e),
-      ∃ 𝒱 : Set S.affineOpens, (⨆ V ∈ 𝒱, V.1) = ⊤ ∧ ∀ V ∈ 𝒱, ∃ 𝒰 : Set X.affineOpens,
-        (⨆ U ∈ 𝒰, U.1) = f ⁻¹ᵁ V.1 ∧ ∀ U ∈ 𝒰, ∃ e : U.1 ≤ f ⁻¹ᵁ V.1,
+      ∃ 𝒱 : Set S.affineOpens, (⨆ V ∈ 𝒱, V.val) = ⊤ ∧ ∀ V ∈ 𝒱, ∃ 𝒰 : Set X.affineOpens,
+        (⨆ U ∈ 𝒰, U.val) = f ⁻¹ᵁ V.val ∧ ∀ U ∈ 𝒰, ∃ e : U.val ≤ f ⁻¹ᵁ V.val,
           (f.appLE V U e).hom.Smooth] ∧
     (Smooth f → ∀ (U : X.Opens) (V : S.Opens) (e : U ≤ f ⁻¹ᵁ V), Smooth (f.resLE V U e)) :=
   ⟨smooth_tfae f, fun hf U V e ↦ smooth_resLE hf V U e⟩

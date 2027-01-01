@@ -81,10 +81,10 @@ theorem exists_standardPHCovering_refinement_of_mem_fppfPrecoverage_of_isAffine
   obtain ⟨s, hs⟩ :=
     (isCompact_univ : IsCompact (Set.univ : Set T)).elim_finite_subcover
       (fun i ↦ Set.range (f i).base) hopen fun x _ ↦ Set.mem_iUnion.mpr (hdata.1 x)
-  have hmemfin : Presieve.ofArrows (fun i : {i : I // i ∈ s} ↦ X i.1)
-      (fun i : {i : I // i ∈ s} ↦ f i.1) ∈ Scheme.fppfPrecoverage T := by
+  have hmemfin : Presieve.ofArrows (fun i : {i : I // i ∈ s} ↦ X i.val)
+      (fun i : {i : I // i ∈ s} ↦ f i.val) ∈ Scheme.fppfPrecoverage T := by
     refine (Scheme.ofArrows_mem_precoverage_iff
-      (P := @Flat ⊓ @LocallyOfFinitePresentation)).mpr ⟨fun x ↦ ?_, fun i ↦ hdata.2 i.1⟩
+      (P := @Flat ⊓ @LocallyOfFinitePresentation)).mpr ⟨fun x ↦ ?_, fun i ↦ hdata.2 i.val⟩
     obtain ⟨i, his, hx⟩ := Set.mem_iUnion₂.mp (hs (Set.mem_univ x))
     exact ⟨⟨i, his⟩, hx⟩
   obtain ⟨S', g, hgfin, hgsurj, -, J, V, j, hV, hfactor⟩ :=

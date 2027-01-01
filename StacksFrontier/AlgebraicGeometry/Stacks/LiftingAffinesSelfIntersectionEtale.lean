@@ -286,13 +286,13 @@ variable (hι₁ : AlgebraicStacks.IsFirstOrderThickening B S hS ι)
 
 /-- The thickening `I_η ⊂ I'_η` is the inverse image of `I_ξ ⊂ I'_ξ` along `Φ_m`. -/
 theorem liftsW₀_eq_preimage :
-    (liftsW₀ hι₁ η).1 = (liftsW₀ hι₁ ξ).1.preimage (selfIntersectionMap m).hom := by
+    (liftsW₀ hι₁ η).val = (liftsW₀ hι₁ ξ).val.preimage (selfIntersectionMap m).hom := by
   have hZ := congrArg Subtype.val (liftsZ_eq_preimageSubspace hι₁ m)
   refine Subfunctor.ext (funext fun V => Set.ext fun z => ?_)
   have hz : ξ.selfIntersection.fst.hom.app V ((selfIntersectionMap m).hom.app V z) =
       m.ambient.hom.app V (η.selfIntersection.fst.hom.app V z) :=
     congrArg (fun g => g.hom.app V z) (selfIntersectionMap_fst m)
-  show η.selfIntersection.fst.hom.app V z ∈ (liftsZ hι₁ η).1.obj V ↔
+  change η.selfIntersection.fst.hom.app V z ∈ (liftsZ hι₁ η).val.obj V ↔
     ξ.selfIntersection.fst.hom.app V ((selfIntersectionMap m).hom.app V z) ∈
       (Subfunctor.range ξ.inclusion.hom).obj V
   rw [hz, hZ]

@@ -43,7 +43,7 @@ public theorem finiteEtaleFiberProjection_map_τ (y : GeometricPoint Y) (a : K)
     finiteEtaleFiberProjection f y T.cover
         ((finiteEtaleFiberFunctor y).map ((finiteEtaleBaseChange f).map (T.τ a)) p) =
       (finiteEtaleFiberFunctor (y.map f)).map (T.τ a) (finiteEtaleFiberProjection f y T.cover p) :=
-  Subtype.ext ((Category.assoc _ _ _).trans ((congrArg (p.1 ≫ ·)
+  Subtype.ext ((Category.assoc _ _ _).trans ((congrArg (p.val ≫ ·)
     (finiteEtaleBaseChange_map_left_fst f (T.τ a))).trans (Category.assoc _ _ _).symm))
 
 /-- **The base change `T ×_X Y` of a torsor cover, a torsor cover of `Y`.** -/
@@ -69,9 +69,9 @@ public theorem character_eq_of_hom [ConnectedSpace X] {T₁ T₂ : TorsorCover X
   apply Multiplicative.toAdd.injective
   refine (T₂.character_eq_of_smul x _ σ ((finiteEtaleFiberFunctor x).map h p₀) ?_).symm
   have hσ : σ • (finiteEtaleFiberFunctor x).map h p₀ = (finiteEtaleFiberFunctor x).map h (σ • p₀) :=
-    (ConcreteCategory.congr_hom (σ.hom.naturality h) p₀)
-  rw [hσ, T₁.smul_eq_character x p₀ σ p₀, ← FunctorToTypes.map_comp_apply, hh,
-    FunctorToTypes.map_comp_apply]
+    (ConcreteCategory.congr_hom (σ.asIso.hom.naturality h) p₀)
+  rw [hσ, T₁.smul_eq_character x p₀ σ p₀, ← ConcreteCategory.comp_apply, ← Functor.map_comp, hh,
+    Functor.map_comp, ConcreteCategory.comp_apply]
 
 variable [ConnectedSpace X] [ConnectedSpace Y]
 

@@ -102,8 +102,9 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The diagram of chartwise sections of an `𝒪_Y`-module `G` above `Y ×_X V`, for an étale
 scheme chart `V` of `X`: it sends an étale scheme chart of `Y` above `Y ×_X V` to the sections
 of `G` there.  Its limit is `Γ(Y ×_X V, p_V^*G)`. -/
-noncomputable abbrev directImageChartDiagram (f : Y ⟶ X) (G : Modules.{u, u} B S hS Y.1 Y.2)
-    (V : SmallEtale B S hS X.1) :
+noncomputable abbrev directImageChartDiagram (f : Y ⟶
+    X) (G : Modules.{u, u} B S hS Y.obj Y.property)
+    (V : SmallEtale B S hS X.obj) :
     StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS Y).op ⥤
       Type u :=
   StructuredArrow.proj (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS Y).op ⋙
@@ -112,8 +113,8 @@ noncomputable abbrev directImageChartDiagram (f : Y ⟶ X) (G : Modules.{u, u} B
 /-- The section of `G` over an étale scheme chart of `Y` above `Y ×_X V` cut out by a section of
 the direct image `f_*G` over the étale scheme chart `V` of `X`: the chart projection of the
 direct image at that chart. -/
-noncomputable def directImageChartSection (f : Y ⟶ X) (G : Modules.{u, u} B S hS Y.1 Y.2)
-    (V : SmallEtale B S hS X.1)
+noncomputable def directImageChartSection (f : Y ⟶ X) (G : Modules.{u, u} B S hS Y.obj Y.property)
+    (V : SmallEtale B S hS X.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS Y).op)
     (s : ((modulePushforward B S hS f).obj G).val.obj (op V)) :
     G.val.obj j.right :=
@@ -122,7 +123,7 @@ noncomputable def directImageChartSection (f : Y ⟶ X) (G : Modules.{u, u} B S 
 /-- Equal étale scheme charts above `Y ×_X V` have the same chart projection.  The statement is
 phrased with `HEq` because the type of a chart projection mentions the chart. -/
 private theorem moduleChartProjection_app_heq (f : Y ⟶ X)
-    (G : Modules.{u, u} B S hS Y.1 Y.2) (V : SmallEtale B S hS X.1)
+    (G : Modules.{u, u} B S hS Y.obj Y.property) (V : SmallEtale B S hS X.obj)
     {j j' : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS Y).op}
     (h : j = j') (s : ((modulePushforward B S hS f).obj G).val.obj (op V)) :
     HEq ((moduleChartProjection B S hS f V j).app (moduleSetSheaf B S hS Y G) s)
@@ -135,7 +136,7 @@ sections of Stacks 03LU at the diagram of étale scheme charts which that chart 
 the restriction of a section of `f_*G` to `Y ×_X V`, additive and semilinear over the chartwise
 pullback of regular functions, and not an independent construction. -/
 theorem directImageChartSection_eq_counitApp (f : Y ⟶ X)
-    (G : Modules.{u, u} B S hS Y.1 Y.2) (V : SmallEtale B S hS X.1)
+    (G : Modules.{u, u} B S hS Y.obj Y.property) (V : SmallEtale B S hS X.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS Y).op)
     (s : ((modulePushforward B S hS f).obj G).val.obj (op V)) :
     directImageChartSection B S hS f G V j s =
@@ -146,8 +147,8 @@ theorem directImageChartSection_eq_counitApp (f : Y ⟶ X)
 /-- A section of the direct image `f_*G` over an étale scheme chart `V` of `X` is determined by
 its chartwise sections over `Y ×_X V`: those sections are a limit over the étale scheme charts
 of `Y` above `Y ×_X V`. -/
-theorem directImageChartSection_ext (f : Y ⟶ X) (G : Modules.{u, u} B S hS Y.1 Y.2)
-    (V : SmallEtale B S hS X.1)
+theorem directImageChartSection_ext (f : Y ⟶ X) (G : Modules.{u, u} B S hS Y.obj Y.property)
+    (V : SmallEtale B S hS X.obj)
     {s t : ((modulePushforward B S hS f).obj G).val.obj (op V)}
     (h : ∀ j, directImageChartSection B S hS f G V j s =
       directImageChartSection B S hS f G V j t) :
@@ -162,7 +163,7 @@ of sections of `G` over the étale scheme charts of `Y` above `Y ×_X V`, that i
 The two halves are the comparison of the direct image of sheaves of sets with its right Kan
 extension form and the pointwise limit property of that Kan extension. -/
 noncomputable def directImageChartSectionsEquiv (f : Y ⟶ X)
-    (G : Modules.{u, u} B S hS Y.1 Y.2) (V : SmallEtale B S hS X.1) :
+    (G : Modules.{u, u} B S hS Y.obj Y.property) (V : SmallEtale B S hS X.obj) :
     ((modulePushforward B S hS f).obj G).val.obj (op V) ≃
       (directImageChartDiagram B S hS f G V).sections where
   toFun s :=
@@ -209,16 +210,16 @@ noncomputable def directImageChartSectionsEquiv (f : Y ⟶ X)
 /-- The components of the identification are the chartwise sections: that is what makes it the
 restriction of a section of `f_*G` to `Y ×_X V`. -/
 theorem directImageChartSectionsEquiv_apply (f : Y ⟶ X)
-    (G : Modules.{u, u} B S hS Y.1 Y.2) (V : SmallEtale B S hS X.1)
+    (G : Modules.{u, u} B S hS Y.obj Y.property) (V : SmallEtale B S hS X.obj)
     (s : ((modulePushforward B S hS f).obj G).val.obj (op V))
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS Y).op) :
-    (directImageChartSectionsEquiv B S hS f G V s).1 j =
+    (directImageChartSectionsEquiv B S hS f G V s).val j =
       directImageChartSection B S hS f G V j s :=
   (moduleChartProjection_app B S hS f V j (moduleSetSheaf B S hS Y G) s).symm
 
 /-! ### The geometric stalk of a direct image -/
 
-variable (G : Modules.{u, u} B S hS Y.1 Y.2) (x : GeometricPoint B S hS X.1)
+variable (G : Modules.{u, u} B S hS Y.obj Y.property) (x : GeometricPoint B S hS X.obj)
 
 /-- **Stacks 0AES, the generation half of the colimit form.**  Every element of the geometric
 stalk `(f_*G)_{x̄}` is the germ at `x̄` of a section of `p_V^*G` on `Y ×_X V`, for some small

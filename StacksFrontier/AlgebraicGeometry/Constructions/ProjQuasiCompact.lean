@@ -49,7 +49,7 @@ private def PositiveHomogeneousElement :=
   {f : S // ∃ d : ℕ, 0 < d ∧ f ∈ 𝒮 d}
 
 private theorem positiveHomogeneous_basicOpen_cover :
-    (⨆ f : PositiveHomogeneousElement 𝒮, Proj.basicOpen 𝒮 f.1) = ⊤ := by
+    (⨆ f : PositiveHomogeneousElement 𝒮, Proj.basicOpen 𝒮 f.val) = ⊤ := by
   apply Proj.iSup_basicOpen_eq_top
   rw [HomogeneousIdeal.irrelevant_eq_span]
   refine Ideal.span_le.mpr fun f hf => Ideal.subset_span ?_
@@ -95,18 +95,18 @@ public theorem compactSpace_iff :
   · intro
     classical
     let U : PositiveHomogeneousElement 𝒮 → Set (Proj 𝒮) :=
-      fun f => (Proj.basicOpen 𝒮 f.1 : Set (Proj 𝒮))
+      fun f => (Proj.basicOpen 𝒮 f.val : Set (Proj 𝒮))
     obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover U
-      (fun f => (Proj.basicOpen 𝒮 f.1).2) fun x hx => by
+      (fun f => (Proj.basicOpen 𝒮 f.val).is_open') fun x hx => by
         obtain ⟨f, hfx⟩ := TopologicalSpace.Opens.mem_iSup.mp
           ((positiveHomogeneous_basicOpen_cover 𝒮).ge hx)
         exact Set.mem_iUnion.mpr ⟨f, by simpa [U] using hfx⟩
-    have hs : ∀ f ∈ t.image fun f => f.1, ∃ d : ℕ, 0 < d ∧ f ∈ 𝒮 d := fun f hf => by
+    have hs : ∀ f ∈ t.image fun f => f.val, ∃ d : ℕ, 0 < d ∧ f ∈ 𝒮 d := fun f hf => by
       obtain ⟨g, -, rfl⟩ := Finset.mem_image.mp hf
-      exact g.2
+      exact g.property
     refine ⟨_, hs, radical_span_finset_of_basicOpen_cover 𝒮 _ hs fun x => ?_⟩
     obtain ⟨g, hgt, hgx⟩ := Set.mem_iUnion₂.mp (ht (Set.mem_univ x))
-    exact ⟨g.1, Finset.mem_image.mpr ⟨g, hgt, rfl⟩, by simpa [U, Proj.mem_basicOpen] using hgx⟩
+    exact ⟨g.val, Finset.mem_image.mpr ⟨g, hgt, rfl⟩, by simpa [U, Proj.mem_basicOpen] using hgx⟩
   · rintro ⟨s, hs, hrad⟩
     have hset : (⋃ f ∈ (s : Set S), (Proj.basicOpen 𝒮 f : Set (Proj 𝒮))) = Set.univ :=
       Set.eq_univ_of_forall fun x => by

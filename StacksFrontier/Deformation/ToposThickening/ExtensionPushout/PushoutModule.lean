@@ -12,18 +12,26 @@ its short exact sequence and its action map; and the local-section calculus of t
 `I₁ ⊗_O F` used to twist its action.
 
 See `StacksFrontier.Deformation.ToposThickening.ExtensionPushout` for the overview.
+
+## Implementation notes
+
+The action maps are typed through `PresheafOfModules.tensorObj`, the objectwise tensor product that
+`Stacks.SheafOfModules.Tensor.sheafTensor` and `Deformation.ToposThickening.extensionActionMap` are
+built on. `AlgebraicGeometry.SheafOfModules.PresheafOfModules.tensorObj` is definitionally equal to
+it but builds its restriction maps differently, so the kernel identifies the two only by evaluating
+tensor products of sections.
 -/
 
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits TensorProduct
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (pushforwardCommRingFunctor)
 
 universe v u w v₂ u₂ t
 
 attribute [local implicit_reducible] SheafOfModules.unit PresheafOfModules.unit
-  CategoryTheory.ConcreteCategory.hom CategoryTheory.sheafCompose SheafOfModules.forget
+  CategoryTheory.ConcreteCategory.hom SheafOfModules.forget
   SheafOfModules.restrictScalars PresheafOfModules.restrictScalars ModuleCat.restrictScalars
   ModuleCat.RestrictScalars.obj' PresheafOfModules.restrictScalarsObj
 
@@ -32,7 +40,7 @@ attribute [local instance] PresheafOfModules.moduleMulOpposite
 
 namespace Deformation.ToposThickening
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v₂, u₂, max v₂ u₂}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u₂, v₂, max v₂ u₂}}
   [X.J.HasSheafCompose (forget RingCat.{w})]
   [Y.J.HasSheafCompose (forget RingCat.{max v₂ u₂})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -97,34 +105,24 @@ structure PushoutExtensionData (D : MorphismOfFirstOrderThickenings i) where
   /-- The kernel module for the second thickening. -/
   K₂ : SheafOfModules.{max v₂ u₂} (Stacks.SheafOfModules.Tensor.ringSheaf (baseRing i))
   /-- The prescribed action map `c₁ : I₁ ⊗_O F ⟶ K₁`. -/
-  c₁ : (PresheafOfModules.sheafification
-      (R := Stacks.SheafOfModules.Tensor.ringSheaf (baseRing i))
-      (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf (baseRing i)).obj)).obj
-      (AlgebraicGeometry.SheafOfModules.PresheafOfModules.tensorObj
-        D.first.I.val F.val) ⟶ K₁
+  c₁ : (Stacks.SheafOfModules.Tensor.sheafification (baseRing i)).obj
+      (PresheafOfModules.tensorObj D.first.I.val F.val) ⟶ K₁
   /-- The prescribed action map `c₂ : I₂ ⊗_O F ⟶ K₂`. -/
-  c₂ : (PresheafOfModules.sheafification
-      (R := Stacks.SheafOfModules.Tensor.ringSheaf (baseRing i))
-      (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf (baseRing i)).obj)).obj
-      (AlgebraicGeometry.SheafOfModules.PresheafOfModules.tensorObj
-        D.second.I.val F.val) ⟶ K₂
+  c₂ : (Stacks.SheafOfModules.Tensor.sheafification (baseRing i)).obj
+      (PresheafOfModules.tensorObj D.second.I.val F.val) ⟶ K₂
   /-- The map `κ : K₂ ⟶ K₁` of kernel modules. -/
   kernelMap : K₂ ⟶ K₁
   /-- The square formed by the two action maps, the map of kernel modules and the induced map
   of defining ideals commutes, read on local pure tensors. -/
   comm : ∀ (U : Y.Cᵒᵖ) (b : D.second.I.val.obj U) (y : F.val.obj U),
-    kernelMap.val.app U (c₂.val.app U (((PresheafOfModules.sheafificationAdjunction
-      (R := Stacks.SheafOfModules.Tensor.ringSheaf (baseRing i))
-      (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf (baseRing i)).obj)).unit.app
-      (AlgebraicGeometry.SheafOfModules.PresheafOfModules.tensorObj
-        D.second.I.val F.val)).app U
+    kernelMap.val.app U (c₂.val.app U
+      (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction (baseRing i)).unit.app
+        (PresheafOfModules.tensorObj D.second.I.val F.val)).app U
         (b ⊗ₜ[(baseRing i).obj.obj U] y))) =
-      c₁.val.app U (((PresheafOfModules.sheafificationAdjunction
-        (R := Stacks.SheafOfModules.Tensor.ringSheaf (baseRing i))
-        (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf (baseRing i)).obj)).unit.app
-        (AlgebraicGeometry.SheafOfModules.PresheafOfModules.tensorObj
-          D.first.I.val F.val)).app U
-        (D.idealMap.val.app U b ⊗ₜ[(baseRing i).obj.obj U] y))
+      c₁.val.app U
+        (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction (baseRing i)).unit.app
+          (PresheafOfModules.tensorObj D.first.I.val F.val)).app U
+          (D.idealMap.val.app U b ⊗ₜ[(baseRing i).obj.obj U] y))
 
 namespace PushoutExtensionData
 
@@ -249,8 +247,8 @@ monomorphism `K₁ ⟶ F'₂ ⊔_{K₂} K₁`, by the defining square of the pus
 characterisation of the action map of the given extension, and a local section of `F` is
 locally the image of a section of the middle term. -/
 lemma pushoutExtension_actionMap
-    (hE₂ : (extensionActionMap D.second E₂).1 = dat.c₂) :
-    (extensionActionMap D.second (dat.pushoutExtension E₂)).1 = dat.c₂ ≫ dat.kernelMap := by
+    (hE₂ : (extensionActionMap D.second E₂).val = dat.c₂) :
+    (extensionActionMap D.second (dat.pushoutExtension E₂)).val = dat.c₂ ≫ dat.kernelMap := by
   have hls : Presheaf.IsLocallySurjective Y.J
       (show E₂.Z.left.val.presheaf ⟶ dat.F.val.presheaf from
         (PresheafOfModules.toPresheaf
@@ -264,27 +262,18 @@ lemma pushoutExtension_actionMap
     ((PresheafOfModules.toPresheaf
       (Stacks.SheafOfModules.Tensor.ringSheaf D.O₂).obj).map E₂.g.val) ?_
   intro U b x
-  change (extensionActionMap D.second (dat.pushoutExtension E₂)).1.val.app U
-      (((PresheafOfModules.sheafificationAdjunction
-        (R := Stacks.SheafOfModules.Tensor.ringSheaf (baseRing i))
-        (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf (baseRing i)).obj)).unit.app
+  change (extensionActionMap D.second (dat.pushoutExtension E₂)).val.val.app U
+      (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction (baseRing i)).unit.app
         (PresheafOfModules.tensorObj D.second.I.val dat.F.val)).app U
         (b ⊗ₜ[(baseRing i).obj.obj U] E₂.g.val.app U x)) =
     (dat.c₂ ≫ dat.kernelMap).val.app U
-      (((PresheafOfModules.sheafificationAdjunction
-        (R := Stacks.SheafOfModules.Tensor.ringSheaf (baseRing i))
-        (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf (baseRing i)).obj)).unit.app
+      (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction (baseRing i)).unit.app
         (PresheafOfModules.tensorObj D.second.I.val dat.F.val)).app U
         (b ⊗ₜ[(baseRing i).obj.obj U] E₂.g.val.app U x))
   refine PresheafOfModules.injective_of_mono (dat.pushoutIncl E₂).val U ?_
-  set τ : ((PresheafOfModules.sheafification
-      (R := Stacks.SheafOfModules.Tensor.ringSheaf (baseRing i))
-      (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf (baseRing i)).obj)).obj
-      (AlgebraicGeometry.SheafOfModules.PresheafOfModules.tensorObj
-        D.second.I.val dat.F.val)).val.obj U :=
-    ((PresheafOfModules.sheafificationAdjunction
-      (R := Stacks.SheafOfModules.Tensor.ringSheaf (baseRing i))
-      (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf (baseRing i)).obj)).unit.app
+  set τ : ((Stacks.SheafOfModules.Tensor.sheafification (baseRing i)).obj
+      (PresheafOfModules.tensorObj D.second.I.val dat.F.val)).val.obj U :=
+    ((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction (baseRing i)).unit.app
       (PresheafOfModules.tensorObj D.second.I.val dat.F.val)).app U
       (b ⊗ₜ[(baseRing i).obj.obj U] E₂.g.val.app U x) with hτ
   have hq : (dat.pushoutQuot E₂).val.app U ((dat.pushoutLift E₂).val.app U x) =
@@ -292,22 +281,20 @@ lemma pushoutExtension_actionMap
     congrArg (fun z : E₂.Z.left ⟶ (SheafOfModules.restrictScalars D.ringMap₂).obj dat.F =>
       z.val.app U x) (dat.pushoutLift_quot E₂)
   have step1 : (dat.pushoutIncl E₂).val.app U
-      ((extensionActionMap D.second (dat.pushoutExtension E₂)).1.val.app U τ) =
+      ((extensionActionMap D.second (dat.pushoutExtension E₂)).val.val.app U τ) =
       D.inclTwo U b • (dat.pushoutLift E₂).val.app U x := by
-    refine Eq.trans ?_ ((extensionActionMap D.second (dat.pushoutExtension E₂)).2 U b
+    refine Eq.trans ?_ ((extensionActionMap D.second (dat.pushoutExtension E₂)).property U b
       ((dat.pushoutLift E₂).val.app U x))
     exact congrArg (fun z : dat.F.val.obj U => (dat.pushoutIncl E₂).val.app U
-      ((extensionActionMap D.second (dat.pushoutExtension E₂)).1.val.app U
-        (((PresheafOfModules.sheafificationAdjunction
-          (R := Stacks.SheafOfModules.Tensor.ringSheaf (baseRing i))
-          (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf (baseRing i)).obj)).unit.app
+      ((extensionActionMap D.second (dat.pushoutExtension E₂)).val.val.app U
+        (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction (baseRing i)).unit.app
           (PresheafOfModules.tensorObj D.second.I.val dat.F.val)).app U
           (b ⊗ₜ[(baseRing i).obj.obj U] z)))) hq.symm
   have step2 : (dat.pushoutLift E₂).val.app U (D.inclTwo U b • x) =
       D.inclTwo U b • (dat.pushoutLift E₂).val.app U x :=
     map_smul ((dat.pushoutLift E₂).val.app U).hom _ _
   have step3 : D.inclTwo U b • x = E₂.f.val.app U (dat.c₂.val.app U τ) := by
-    have hact := (extensionActionMap D.second E₂).2 U b x
+    have hact := (extensionActionMap D.second E₂).property U b x
     rw [hE₂] at hact
     exact hact.symm
   have step4 : (dat.pushoutLift E₂).val.app U (E₂.f.val.app U (dat.c₂.val.app U τ)) =
@@ -389,14 +376,9 @@ omit [HasSheafify Y.J AddCommGrpCat.{max v₂ u₂}]
 
 /-- The image in `I₁ ⊗_O F` of a pure tensor of local sections. -/
 noncomputable def tensorMk (U : Y.Cᵒᵖ) (m : D.first.I.val.obj U) (y : dat.F.val.obj U) :
-    ((PresheafOfModules.sheafification
-        (R := Stacks.SheafOfModules.Tensor.ringSheaf (baseRing i))
-        (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf (baseRing i)).obj)).obj
-        (AlgebraicGeometry.SheafOfModules.PresheafOfModules.tensorObj
-          D.first.I.val dat.F.val)).val.obj U :=
-  ((PresheafOfModules.sheafificationAdjunction
-    (R := Stacks.SheafOfModules.Tensor.ringSheaf (baseRing i))
-    (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf (baseRing i)).obj)).unit.app
+    ((Stacks.SheafOfModules.Tensor.sheafification (baseRing i)).obj
+        (PresheafOfModules.tensorObj D.first.I.val dat.F.val)).val.obj U :=
+  ((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction (baseRing i)).unit.app
     (PresheafOfModules.tensorObj D.first.I.val dat.F.val)).app U (m ⊗ₜ[(baseRing i).obj.obj U] y)
 
 /-- A pure tensor is additive in its ideal factor. -/
@@ -446,66 +428,45 @@ lemma tensorMk_smul_right (U : Y.Cᵒᵖ) (r : (baseRing i).obj.obj U)
 /-- A pure tensor commutes with restriction. -/
 lemma tensorMk_restrict {U V : Y.Cᵒᵖ} (g : U ⟶ V) (m : D.first.I.val.obj U)
     (y : dat.F.val.obj U) :
-    ((PresheafOfModules.sheafification
-        (R := Stacks.SheafOfModules.Tensor.ringSheaf (baseRing i))
-        (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf (baseRing i)).obj)).obj
-        (AlgebraicGeometry.SheafOfModules.PresheafOfModules.tensorObj
-          D.first.I.val dat.F.val)).val.map g (dat.tensorMk U m y) =
+    ((Stacks.SheafOfModules.Tensor.sheafification (baseRing i)).obj
+        (PresheafOfModules.tensorObj D.first.I.val dat.F.val)).val.map g (dat.tensorMk U m y) =
       dat.tensorMk V (D.first.I.val.map g m) (dat.F.val.map g y) :=
   tensorSheafificationUnit_naturality D.first.I dat.F g m y
 
 /-- The prescribed action map of the first thickening is additive on sections. -/
 lemma c₁_add (U : Y.Cᵒᵖ)
-    (t t' : ((PresheafOfModules.sheafification
-        (R := Stacks.SheafOfModules.Tensor.ringSheaf (baseRing i))
-        (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf (baseRing i)).obj)).obj
-        (AlgebraicGeometry.SheafOfModules.PresheafOfModules.tensorObj
-          D.first.I.val dat.F.val)).val.obj U) :
+    (t t' : ((Stacks.SheafOfModules.Tensor.sheafification (baseRing i)).obj
+        (PresheafOfModules.tensorObj D.first.I.val dat.F.val)).val.obj U) :
     dat.c₁.val.app U (t + t') = dat.c₁.val.app U t + dat.c₁.val.app U t' :=
   map_add (dat.c₁.val.app U).hom t t'
 
 /-- The prescribed action map of the first thickening kills zero. -/
 lemma c₁_zero (U : Y.Cᵒᵖ) :
-    dat.c₁.val.app U (0 : ((PresheafOfModules.sheafification
-        (R := Stacks.SheafOfModules.Tensor.ringSheaf (baseRing i))
-        (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf (baseRing i)).obj)).obj
-        (AlgebraicGeometry.SheafOfModules.PresheafOfModules.tensorObj
-          D.first.I.val dat.F.val)).val.obj U) = 0 :=
+    dat.c₁.val.app U (0 : ((Stacks.SheafOfModules.Tensor.sheafification (baseRing i)).obj
+        (PresheafOfModules.tensorObj D.first.I.val dat.F.val)).val.obj U) = 0 :=
   map_zero (dat.c₁.val.app U).hom
 
 /-- The prescribed action map of the first thickening respects differences. -/
 lemma c₁_sub (U : Y.Cᵒᵖ)
-    (t t' : ((PresheafOfModules.sheafification
-        (R := Stacks.SheafOfModules.Tensor.ringSheaf (baseRing i))
-        (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf (baseRing i)).obj)).obj
-        (AlgebraicGeometry.SheafOfModules.PresheafOfModules.tensorObj
-          D.first.I.val dat.F.val)).val.obj U) :
+    (t t' : ((Stacks.SheafOfModules.Tensor.sheafification (baseRing i)).obj
+        (PresheafOfModules.tensorObj D.first.I.val dat.F.val)).val.obj U) :
     dat.c₁.val.app U (t - t') = dat.c₁.val.app U t - dat.c₁.val.app U t' :=
   map_sub (dat.c₁.val.app U).hom t t'
 
 /-- The prescribed action map of the first thickening is linear over the base. -/
 lemma c₁_smul (U : Y.Cᵒᵖ) (r : (baseRing i).obj.obj U)
-    (t : ((PresheafOfModules.sheafification
-        (R := Stacks.SheafOfModules.Tensor.ringSheaf (baseRing i))
-        (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf (baseRing i)).obj)).obj
-        (AlgebraicGeometry.SheafOfModules.PresheafOfModules.tensorObj
-          D.first.I.val dat.F.val)).val.obj U) :
+    (t : ((Stacks.SheafOfModules.Tensor.sheafification (baseRing i)).obj
+        (PresheafOfModules.tensorObj D.first.I.val dat.F.val)).val.obj U) :
     dat.c₁.val.app U (r • t) = r • dat.c₁.val.app U t :=
   map_smul (dat.c₁.val.app U).hom r t
 
 /-- The prescribed action map of the first thickening commutes with restriction. -/
 lemma c₁_restrict {U V : Y.Cᵒᵖ} (g : U ⟶ V)
-    (t : ((PresheafOfModules.sheafification
-        (R := Stacks.SheafOfModules.Tensor.ringSheaf (baseRing i))
-        (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf (baseRing i)).obj)).obj
-        (AlgebraicGeometry.SheafOfModules.PresheafOfModules.tensorObj
-          D.first.I.val dat.F.val)).val.obj U) :
+    (t : ((Stacks.SheafOfModules.Tensor.sheafification (baseRing i)).obj
+        (PresheafOfModules.tensorObj D.first.I.val dat.F.val)).val.obj U) :
     dat.c₁.val.app V
-        (((PresheafOfModules.sheafification
-            (R := Stacks.SheafOfModules.Tensor.ringSheaf (baseRing i))
-            (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf (baseRing i)).obj)).obj
-            (AlgebraicGeometry.SheafOfModules.PresheafOfModules.tensorObj
-              D.first.I.val dat.F.val)).val.map g t) =
+        (((Stacks.SheafOfModules.Tensor.sheafification (baseRing i)).obj
+            (PresheafOfModules.tensorObj D.first.I.val dat.F.val)).val.map g t) =
       dat.K₁.val.map g (dat.c₁.val.app U t) :=
   PresheafOfModules.naturality_apply dat.c₁.val g t
 

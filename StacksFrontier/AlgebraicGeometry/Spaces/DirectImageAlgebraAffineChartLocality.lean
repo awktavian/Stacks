@@ -124,7 +124,7 @@ theorem isIso_of_isIso_over_affineCharts {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Typ
         IsIso ((SheafOfModules.overFunctor.{m} R V).map φ)) :
     IsIso φ :=
   Stacks.SheafOfModules.isIso_of_isIso_overFunctor_map
-    (SmallEtale.coversTop_affineCharts B S hS F) φ fun V ↦ hφ V.1 V.2
+    (SmallEtale.coversTop_affineCharts B S hS F) φ fun V ↦ hφ V.val V.property
 
 variable {Y X : AlgebraicSpaces B S hS}
 
@@ -141,8 +141,8 @@ at the structure sheaf, and the quasi-coherence of the module after restriction 
 theorem hasGlobalPresentation_over_affine_chart_directImageAlgebra (f : Y ⟶ X)
     (hf : IsAffineHom B S hS f.hom)
     (G : SheafOfModules.{u} (structureRingSheafDirectImage B S hS f))
-    (hG : G.IsQuasicoherentOnSite) (V : SmallEtale B S hS X.1)
-    (hV : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj V)) :
+    (hG : G.IsQuasicoherentOnSite) (V : SmallEtale B S hS X.obj)
+    (hV : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj V)) :
     (SheafOfModules.over G V).HasGlobalPresentation :=
   hasGlobalPresentation_over_affine_chart B S hS (structureSharp B S hS f)
     (isQuasicoherentOnSite_restrictScalars_structureRingSheafDirectImage B S hS f hf) G
@@ -163,14 +163,14 @@ invertibility hypotheses are the conclusions of
 theorem affineDirectImageEquivalence_of_isIso_over_affineCharts (f : Y ⟶ X)
     (hf : IsAffineHom B S hS f.hom)
     (hunit : ∀ G : SheafOfModules.{u} (structureRingSheafDirectImage B S hS f),
-      G.IsQuasicoherentOnSite → ∀ V : SmallEtale B S hS X.1,
-        IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj V) →
+      G.IsQuasicoherentOnSite → ∀ V : SmallEtale B S hS X.obj,
+        IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj V) →
           IsIso ((SheafOfModules.overFunctor.{u}
               (structureRingSheafDirectImage B S hS f) V).map
             ((directImageAlgebraPullbackAdjunction B S hS f).unit.app G)))
-    (hcounit : ∀ M : Modules.{u, u} B S hS Y.1 Y.2, M.IsQuasicoherentOnSite →
-      ∀ W : SmallEtale B S hS Y.1,
-        IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj W) →
+    (hcounit : ∀ M : Modules.{u, u} B S hS Y.obj Y.property, M.IsQuasicoherentOnSite →
+      ∀ W : SmallEtale B S hS Y.obj,
+        IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj W) →
           IsIso ((SheafOfModules.overFunctor.{u} (structureRingSheaf B S hS Y) W).map
             ((directImageAlgebraPullbackAdjunction B S hS f).counit.app M))) :
     AffineDirectImageEquivalence B S hS f :=

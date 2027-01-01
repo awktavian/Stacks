@@ -61,8 +61,8 @@ public instance pseudoCoherent_of_perfect {X S : Scheme.{u}} (f : X ⟶ S) [Perf
     PseudoCoherent f := by
   rw [HasRingHomProperty.iff_appLE (P := @PseudoCoherent)]
   intro V U e
-  exact (Perfect.perfect_appLE f U.1 U.2 V.1 V.2 e
-    (canonicalCertifiedDerivedTensoring Γ(S, V.1))).1
+  exact (Perfect.perfect_appLE f U.val U.property V.val V.property e
+    (canonicalCertifiedDerivedTensoring Γ(S, V.val))).1
 
 /-- **Stacks 0685.** A perfect morphism of schemes is locally of finite presentation: it is
 pseudo-coherent, and a pseudo-coherent morphism is locally of finite presentation by Stacks

@@ -37,10 +37,6 @@ open CategoryTheory CategoryTheory.Limits Opposite
 
 universe u
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 namespace AlgebraicGeometry.Space
 
 attribute [local instance] pointTopology
@@ -68,10 +64,10 @@ end Support
 section KernelIdeal
 
 variable (K : (SheafOfModules.unit
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B (Spec (.of A)) hA X.1
-        X.2).O))).Submodule) (e : ℕ)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B (Spec (.of A)) hA X.obj
+        X.property).O))).Submodule) (e : ℕ)
   (hker : SheafOfModules.kerIdeal (structureSharp B (Spec (.of A)) hA i) =
-    idealPowerMultiple B (Spec (.of A)) hA X.1 X.2 K e (SheafOfModules.unit _))
+    idealPowerMultiple B (Spec (.of A)) hA X.obj X.property K e (SheafOfModules.unit _))
 
 end KernelIdeal
 
@@ -84,8 +80,8 @@ end Quotient
 section Descent
 
 variable [IsNoetherianRing A] (I : Ideal A)
-  (E : ℕᵒᵖ ⥤ Modules.{u, u} B (Spec (.of A)) hA X.1 X.2)
-  (G : ℕ → CoherentModules.{u, u} B (Spec (.of A)) hA Z.1 Z.2)
+  (E : ℕᵒᵖ ⥤ Modules.{u, u} B (Spec (.of A)) hA X.obj X.property)
+  (G : ℕ → CoherentModules.{u, u} B (Spec (.of A)) hA Z.obj Z.property)
   (θ : ∀ n, (modulePushforward B (Spec (.of A)) hA i).obj (G n).obj ≅ E.obj (op n))
 
 end Descent
@@ -93,18 +89,18 @@ end Descent
 section Transport
 
 variable (I : Ideal A) [IsNoetherianRing A] [IsAdicComplete I A]
-  [Fact (HasEtaleLocalProperty B (Spec (.of A)) hA X.1
+  [Fact (HasEtaleLocalProperty B (Spec (.of A)) hA X.obj
     (fun V : Scheme.{u} => IsLocallyNoetherian V))]
-  [Fact (HasEtaleLocalProperty B (Spec (.of A)) hA Z.1
+  [Fact (HasEtaleLocalProperty B (Spec (.of A)) hA Z.obj
     (fun V : Scheme.{u} => IsLocallyNoetherian V))]
 
 variable (f : X ⟶ schemeSpace (baseObject A B hA))
   (hf : IsLocallyOfFiniteType B (Spec (.of A)) hA f.hom)
   (K : (SheafOfModules.unit
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B (Spec (.of A)) hA X.1
-        X.2).O))).Submodule) (hK : K.toSheafOfModules.IsQuasicoherentOnSite) (e : ℕ)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B (Spec (.of A)) hA X.obj
+        X.property).O))).Submodule) (hK : K.toSheafOfModules.IsQuasicoherentOnSite) (e : ℕ)
   (hker : SheafOfModules.kerIdeal (structureSharp B (Spec (.of A)) hA i) =
-    idealPowerMultiple B (Spec (.of A)) hA X.1 X.2 K e (SheafOfModules.unit _))
+    idealPowerMultiple B (Spec (.of A)) hA X.obj X.property K e (SheafOfModules.unit _))
 
 end Transport
 
@@ -140,32 +136,40 @@ theorem essImage_completionFunctorProperOver_of_auxiliaryIdeal [IsNoetherianRing
     (f : X ⟶ schemeSpace (baseObject A B hA)) (hf : IsFiniteType B (Spec (.of A)) hA f.hom)
     (hsep : IsSeparated B (Spec (.of A)) hA f.hom)
     (K : (SheafOfModules.unit
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B (Spec (.of A)) hA X.1
-        X.2).O))).Submodule) (hK : K.toSheafOfModules.IsQuasicoherentOnSite)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B (Spec (.of A)) hA X.obj
+        X.property).O))).Submodule) (hK : K.toSheafOfModules.IsQuasicoherentOnSite)
     (h1 : ∀ e : ℕ, 0 < e → ∃ (Z : AlgebraicSpaces B (Spec (.of A)) hA) (i : Z ⟶ X)
       (hi : IsClosedImmersion B (Spec (.of A)) hA i.hom),
       SheafOfModules.kerIdeal (structureSharp B (Spec (.of A)) hA i) =
-        idealPowerMultiple B (Spec (.of A)) hA X.1 X.2 K e (SheafOfModules.unit _) ∧
+        idealPowerMultiple B (Spec (.of A)) hA X.obj X.property K e (SheafOfModules.unit _) ∧
       letI := C1573.fact_isLocallyNoetherian_of_baseObject Z (i ≫ f)
         (C1573.isLocallyOfFiniteType_closedImmersion_comp i hi f hf.1)
-      (completionFunctorProperOver B (Spec (.of A)) hA Z.1 (schemeSpace (baseObject A B hA)).1
-        Z.2 (schemeSpace (baseObject A B hA)).2 (i ≫ f).hom
+      (completionFunctorProperOver B (Spec (.of A)) hA Z.obj (schemeSpace (baseObject A B hA)).obj
+        Z.property (schemeSpace (baseObject A B hA)).property (i ≫ f).hom
         (C1573.isLocallyOfFiniteType_closedImmersion_comp i hi f hf.1)
-        (C1573.baseIdealSubmodule Z.1 Z.2 I)
-        (C1573.isQuasicoherentOnSite_baseIdealSubmodule (X := Z.1) (hX := Z.2) I)).IsEquivalence)
-    (E : CoherentAdicSystemsProperOver B (Spec (.of A)) hA X.2 (schemeSpace (baseObject A B hA)).2
-      f.hom hf.1 (C1573.baseIdealSubmodule X.1 X.2 I))
-    (H : CoherentModulesProperOver B (Spec (.of A)) hA X.2 (schemeSpace (baseObject A B hA)).2
+        (C1573.baseIdealSubmodule Z.obj Z.property I)
+        (C1573.isQuasicoherentOnSite_baseIdealSubmodule (X := Z.obj)
+          (hX := Z.property) I)).IsEquivalence)
+    (E : CoherentAdicSystemsProperOver B (Spec (.of A)) hA X.property
+        (schemeSpace (baseObject A B hA)).property
+      f.hom hf.1 (C1573.baseIdealSubmodule X.obj X.property I))
+    (H : CoherentModulesProperOver B (Spec (.of A)) hA X.property
+        (schemeSpace (baseObject A B hA)).property
       f.hom hf.1)
     (α : E ⟶ letI := C1573.fact_isLocallyNoetherian_of_baseObject X f hf.1
-      (completionFunctorProperOver B (Spec (.of A)) hA X.1 (schemeSpace (baseObject A B hA)).1 X.2
-        (schemeSpace (baseObject A B hA)).2 f.hom hf.1 (C1573.baseIdealSubmodule X.1 X.2 I)
-        (C1573.isQuasicoherentOnSite_baseIdealSubmodule (X := X.1) (hX := X.2) I)).obj H)
-    (hα : IsSystemKernelCokernelAnnihilatedByPower B (Spec (.of A)) hA X.1 X.2 K α.hom.hom) :
+      (completionFunctorProperOver B (Spec (.of A)) hA X.obj (schemeSpace (baseObject A B hA)).obj
+        X.property (schemeSpace (baseObject A B hA)).property f.hom hf.1
+        (C1573.baseIdealSubmodule X.obj X.property I)
+        (C1573.isQuasicoherentOnSite_baseIdealSubmodule (X := X.obj) (hX := X.property) I)).obj H)
+    (hα : IsSystemKernelCokernelAnnihilatedByPower B (Spec (.of A)) hA X.obj X.property K
+        α.hom.hom) :
     letI := C1573.fact_isLocallyNoetherian_of_baseObject X f hf.1
-    (completionFunctorProperOver B (Spec (.of A)) hA X.1 (schemeSpace (baseObject A B hA)).1 X.2
-      (schemeSpace (baseObject A B hA)).2 f.hom hf.1 (C1573.baseIdealSubmodule X.1 X.2 I)
-      (C1573.isQuasicoherentOnSite_baseIdealSubmodule (X := X.1) (hX := X.2) I)).essImage E :=
+    (completionFunctorProperOver B (Spec (.of A)) hA X.obj (schemeSpace (baseObject A B hA)).obj
+        X.property
+      (schemeSpace (baseObject A B hA)).property f.hom hf.1
+          (C1573.baseIdealSubmodule X.obj X.property I)
+      (C1573.isQuasicoherentOnSite_baseIdealSubmodule (X := X.obj) (hX := X.property)
+          I)).essImage E :=
   by apply C1573.essImage_completionFunctorProperOver_of_auxiliaryIdeal <;> assumption
 
 end Registered

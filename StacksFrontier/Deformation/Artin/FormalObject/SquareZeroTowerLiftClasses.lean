@@ -72,7 +72,7 @@ theorem levelTwist_comp_levelUntwist (n : ℕ) :
     (levelTwist f hf hsq Λ β hβ hβ0 hR n).comp (levelUntwist f hf hsq Λ β hβ hβ0 hR n) =
       snd _ _ := by
   refine RingMap.ext (RingHom.ext fun z => ?_)
-  show z.1.1 + (z.1.2 - z.1.1) = z.1.2
+  change z.val.1 + (z.val.2 - z.val.1) = z.val.2
   ring
 
 /-- The first component of `R̃ ×_A A[∏ Mₙ] → Rₙ ×_A A[Mₙ]` is the projection `R̃ → Rₙ`. -/
@@ -93,8 +93,8 @@ theorem levelTwist_comp_twistedProj (n : ℕ) :
     (levelTwist f hf hsq Λ β hβ hβ0 hR n).comp (twistedProj f hf hsq Λ β hβ hβ0 hR n) =
       (projMap f Λ β hβ hβ0 hR n).comp (sameBaseTwist f hf hsq Λ β hβ hβ0 hR) := by
   refine RingMap.ext (RingHom.ext fun z => ?_)
-  show z.1.1.1 n + kerVal _ _ _ ((squareZeroProj f hf hsq Λ hR n).hom z.1.2).2 =
-    z.1.1.1 n + (component f hf hsq z.1.2.2 n : R n)
+  change z.val.1.val n + kerVal _ _ _ ((squareZeroProj f hf hsq Λ hR n).hom z.val.2).2 =
+    z.val.1.val n + (component f hf hsq z.val.2.2 n : R n)
   rw [kerVal_squareZeroProj_hom_snd]
 
 /-- The diagonal `Rₙ → Rₙ ×_A Rₙ` followed by the first projection is the identity. -/
@@ -133,7 +133,7 @@ theorem squareZeroProj_comp_differenceMap (n : ℕ) :
     (squareZeroProj f hf hsq Λ hR n).comp (differenceMap f hf hsq Λ β hβ hβ0 hR) =
       (levelDiffMap f hf hsq Λ β hβ hβ0 hR n).comp (stepMap f Λ β hβ hβ0 hR n) := by
   refine RingMap.ext (RingHom.ext fun r => ?_)
-  exact Prod.ext ((squareZeroProj_hom_fst f hf hsq Λ hR n _).trans (r.2 (n + 1)).symm)
+  exact Prod.ext ((squareZeroProj_hom_fst f hf hsq Λ hR n _).trans (r.property (n + 1)).symm)
     (kerVal_injective _ _ _ (kerVal_squareZeroProj_hom_snd f hf hsq Λ hR n _))
 
 /-- The difference map `Rₙ ×_A Rₙ → A[Mₙ]` on the diagonal is the augmentation `Rₙ → A` followed

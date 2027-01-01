@@ -132,13 +132,17 @@ predicate across identifications already covered in the tree — and not a claus
 * [Stacks Project, Tag 0DII](https://stacks.math.columbia.edu/tag/0DII)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
 universe uX vX uY vY u v w d dX dY
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 namespace CategoryTheory.GrothendieckTopology
 
@@ -379,33 +383,38 @@ attribute [local instance] RingedSite.sliceHasSheafify RingedSite.sliceWEqualsLo
   RingedSite.iterHasSheafify RingedSite.iterWEq RingedSite.iterHasSheafifyAll
   RingedSite.iterWEqAll
 
-variable (X : AlgebraicSpaces B S hS) (U : SmallEtale B S hS X.1)
+variable (X : AlgebraicSpaces B S hS) (U : SmallEtale B S hS X.obj)
 
 /-- The comparison functor of Stacks 04M0 is continuous, at the spellings of the two topologies
 that the localized ringed site and `AlgebraicGeometry.Space.chartRingedSite` use. -/
-instance isContinuous_chartLocalization_ringedSite :
-    (SmallEtale.chartLocalizationEquivalence B S hS X.1 U).functor.IsContinuous
-      (chartRingedSite B S hS X U).J ((smallEtaleRingedSite B S hS X.1 X.2).over U).J :=
+theorem isContinuous_chartLocalization_ringedSite :
+    (SmallEtale.chartLocalizationEquivalence B S hS X.obj U).functor.IsContinuous
+      (chartRingedSite B S hS X U).J ((smallEtaleRingedSite B S hS X.obj X.property).over U).J :=
   isContinuous_chartLocalization_chartSpace B S hS X U
+
+attribute [local instance] AlgebraicGeometry.Space.isContinuous_chartLocalization_ringedSite
 
 /-- The inverse of the comparison equivalence of Stacks 04M0 is continuous, being a dense
 subsite inclusion by
 `AlgebraicGeometry.Space.isDenseSubsite_chartLocalizationEquivalence_inverse`. -/
-instance isContinuous_chartLocalizationInverse_ringedSite :
-    (SmallEtale.chartLocalizationEquivalence B S hS X.1 U).inverse.IsContinuous
-      ((smallEtaleRingedSite B S hS X.1 X.2).over U).J (chartRingedSite B S hS X U).J :=
+theorem isContinuous_chartLocalizationInverse_ringedSite :
+    (SmallEtale.chartLocalizationEquivalence B S hS X.obj U).inverse.IsContinuous
+      ((smallEtaleRingedSite B S hS X.obj X.property).over U).J (chartRingedSite B S hS X U).J :=
   @Functor.IsDenseSubsite.instIsContinuous _ _ _ _ _ _ _
     (isDenseSubsite_chartLocalizationEquivalence_inverse B S hS X U)
+
+attribute [local instance] AlgebraicGeometry.Space.isContinuous_chartLocalizationInverse_ringedSite
 
 /-- **The structure map of the equivalence of ringed sites of Stacks 04M0 is the identity**, in
 the orientation whose source is the small étale site of the algebraic space represented by the
 chart.  Its two sides are equal sheaves of rings by
 `AlgebraicGeometry.Space.reindexRing_chartLocalizationEquivalence`. -/
 def chartLocalizationPhi : (Stacks.SheafOfModules.Tensor.ringSheaf (chartRingedSite B S hS X U).O) ⟶
-    ((SmallEtale.chartLocalizationEquivalence B S hS X.1 U).functor.sheafPushforwardContinuous
+    ((SmallEtale.chartLocalizationEquivalence B S hS X.obj U).functor.sheafPushforwardContinuous
       RingCat.{u} (chartRingedSite B S hS X U).J
-      ((smallEtaleRingedSite B S hS X.1 X.2).over U).J).obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf ((smallEtaleRingedSite B S hS X.1 X.2).over U).O) :=
+      ((smallEtaleRingedSite B S hS X.obj X.property).over U).J).obj
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          ((smallEtaleRingedSite B S hS X.obj X.property).over U).O) :=
   𝟙 _
 
 /-- **The structure map of the equivalence of ringed sites of Stacks 04M0 is the identity in the
@@ -414,24 +423,29 @@ at the chart.  Both reindexings along the comparison are equalities, for the sam
 comparison and its inverse leave the underlying object of the big fppf site unchanged, and
 either structure sheaf is the global regular functions on it. -/
 def chartLocalizationSymmPhi :
-    (Stacks.SheafOfModules.Tensor.ringSheaf ((smallEtaleRingedSite B S hS X.1 X.2).over U).O) ⟶
-      ((SmallEtale.chartLocalizationEquivalence B S hS X.1 U).inverse.sheafPushforwardContinuous
-        RingCat.{u} ((smallEtaleRingedSite B S hS X.1 X.2).over U).J
+    (Stacks.SheafOfModules.Tensor.ringSheaf
+        ((smallEtaleRingedSite B S hS X.obj X.property).over U).O) ⟶
+      ((SmallEtale.chartLocalizationEquivalence B S hS X.obj U).inverse.sheafPushforwardContinuous
+        RingCat.{u} ((smallEtaleRingedSite B S hS X.obj X.property).over U).J
         (chartRingedSite B S hS X U).J).obj
           (Stacks.SheafOfModules.Tensor.ringSheaf (chartRingedSite B S hS X U).O) :=
   𝟙 _
 
 /-- The structure map of Stacks 04M0 is invertible, being the identity. -/
-instance isIso_chartLocalizationPhi : IsIso (chartLocalizationPhi B S hS X U) :=
+theorem isIso_chartLocalizationPhi : IsIso (chartLocalizationPhi B S hS X U) :=
   inferInstanceAs
     (IsIso (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf (chartRingedSite B S hS X U).O)))
 
+attribute [local instance] AlgebraicGeometry.Space.isIso_chartLocalizationPhi
+
 /-- The structure map of Stacks 04M0 in the other orientation is invertible, being the
 identity. -/
-instance isIso_chartLocalizationSymmPhi : IsIso (chartLocalizationSymmPhi B S hS X U) :=
+theorem isIso_chartLocalizationSymmPhi : IsIso (chartLocalizationSymmPhi B S hS X U) :=
   inferInstanceAs
     (IsIso (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf
-      ((smallEtaleRingedSite B S hS X.1 X.2).over U).O)))
+      ((smallEtaleRingedSite B S hS X.obj X.property).over U).O)))
+
+attribute [local instance] AlgebraicGeometry.Space.isIso_chartLocalizationSymmPhi
 
 /-- **The second compatibility of the two structure maps of Stacks 04M0.**  It is
 `Stacks.SheafOfModules.InternalHom.unit_of_counit`: the first compatibility — which holds by
@@ -439,21 +453,21 @@ instance isIso_chartLocalizationSymmPhi : IsIso (chartLocalizationSymmPhi B S hS
 invertibility of the first structure map already determines it. -/
 theorem chartLocalizationPhi_unit :
     (chartLocalizationPhi B S hS X U).hom ≫
-        (SmallEtale.chartLocalizationEquivalence B S hS X.1 U).functor.op.whiskerLeft
+        (SmallEtale.chartLocalizationEquivalence B S hS X.obj U).functor.op.whiskerLeft
           (@Stacks.SheafOfModules.reindexBackSharp _ _ _ _ _
             (chartRingedSite B S hS X U).J
-            (SmallEtale.chartLocalizationEquivalence B S hS X.1 U)
+            (SmallEtale.chartLocalizationEquivalence B S hS X.obj U)
             (isContinuous_chartLocalization_ringedSite B S hS X U)
             (isContinuous_chartLocalizationInverse_ringedSite B S hS X U)
             (Stacks.SheafOfModules.Tensor.ringSheaf
-              ((smallEtaleRingedSite B S hS X.1 X.2).over U).O)).hom ≫
+              ((smallEtaleRingedSite B S hS X.obj X.property).over U).O)).hom ≫
         Functor.whiskerRight
-          (NatTrans.op (SmallEtale.chartLocalizationEquivalence B S hS X.1 U).unit)
+          (NatTrans.op (SmallEtale.chartLocalizationEquivalence B S hS X.obj U).unit)
           (Stacks.SheafOfModules.Tensor.ringSheaf (chartRingedSite B S hS X U).O).obj =
       𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf (chartRingedSite B S hS X U).O).obj :=
   @Stacks.SheafOfModules.InternalHom.unit_of_counit.{u + 1, u, u}
-    ((smallEtaleRingedSite B S hS X.1 X.2).over U) (chartRingedSite B S hS X U)
-    (SmallEtale.chartLocalizationEquivalence B S hS X.1 U)
+    ((smallEtaleRingedSite B S hS X.obj X.property).over U) (chartRingedSite B S hS X U)
+    (SmallEtale.chartLocalizationEquivalence B S hS X.obj U)
     (isContinuous_chartLocalization_ringedSite B S hS X U)
     (isContinuous_chartLocalizationInverse_ringedSite B S hS X U)
     (chartLocalizationPhi B S hS X U) (isIso_chartLocalizationPhi B S hS X U) _ rfl
@@ -462,22 +476,22 @@ theorem chartLocalizationPhi_unit :
 orientation.**  Again `Stacks.SheafOfModules.InternalHom.unit_of_counit`. -/
 theorem chartLocalizationSymmPhi_unit :
     (chartLocalizationSymmPhi B S hS X U).hom ≫
-        (SmallEtale.chartLocalizationEquivalence B S hS X.1 U).inverse.op.whiskerLeft
+        (SmallEtale.chartLocalizationEquivalence B S hS X.obj U).inverse.op.whiskerLeft
           (@Stacks.SheafOfModules.reindexBackSharp _ _ _ _ _
-            ((smallEtaleRingedSite B S hS X.1 X.2).over U).J
-            (SmallEtale.chartLocalizationEquivalence B S hS X.1 U).symm
+            ((smallEtaleRingedSite B S hS X.obj X.property).over U).J
+            (SmallEtale.chartLocalizationEquivalence B S hS X.obj U).symm
             (isContinuous_chartLocalizationInverse_ringedSite B S hS X U)
             (isContinuous_chartLocalization_ringedSite B S hS X U)
             (Stacks.SheafOfModules.Tensor.ringSheaf (chartRingedSite B S hS X U).O)).hom ≫
         Functor.whiskerRight
-          (NatTrans.op (SmallEtale.chartLocalizationEquivalence B S hS X.1 U).symm.unit)
+          (NatTrans.op (SmallEtale.chartLocalizationEquivalence B S hS X.obj U).symm.unit)
           (Stacks.SheafOfModules.Tensor.ringSheaf
-            ((smallEtaleRingedSite B S hS X.1 X.2).over U).O).obj =
+            ((smallEtaleRingedSite B S hS X.obj X.property).over U).O).obj =
       𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf
-        ((smallEtaleRingedSite B S hS X.1 X.2).over U).O).obj :=
+        ((smallEtaleRingedSite B S hS X.obj X.property).over U).O).obj :=
   @Stacks.SheafOfModules.InternalHom.unit_of_counit.{u + 1, u, u}
-    (chartRingedSite B S hS X U) ((smallEtaleRingedSite B S hS X.1 X.2).over U)
-    (SmallEtale.chartLocalizationEquivalence B S hS X.1 U).symm
+    (chartRingedSite B S hS X U) ((smallEtaleRingedSite B S hS X.obj X.property).over U)
+    (SmallEtale.chartLocalizationEquivalence B S hS X.obj U).symm
     (isContinuous_chartLocalizationInverse_ringedSite B S hS X U)
     (isContinuous_chartLocalization_ringedSite B S hS X U)
     (chartLocalizationSymmPhi B S hS X U) (isIso_chartLocalizationSymmPhi B S hS X U) _ rfl
@@ -490,39 +504,39 @@ spelling `(X.over U).J` of the localized topology: this is
 occurs in its conclusion only through the projections `.J` and `.C`, which instance search
 cannot invert. -/
 local instance hasSheafify_chartLocalization :
-    HasSheafify ((smallEtaleRingedSite B S hS X.1 X.2).over U).J AddCommGrpCat.{u} :=
-  RingedSite.sliceHasSheafify (smallEtaleRingedSite B S hS X.1 X.2) U
+    HasSheafify ((smallEtaleRingedSite B S hS X.obj X.property).over U).J AddCommGrpCat.{u} :=
+  RingedSite.sliceHasSheafify (smallEtaleRingedSite B S hS X.obj X.property) U
 
 /-- Local bijectivity of the weak equivalences on the localization at a chart, at the localized
 spelling, for the reason recorded at `hasSheafify_chartLocalization`. -/
 local instance wEqualsLocallyBijective_chartLocalization :
-    ((smallEtaleRingedSite B S hS X.1 X.2).over U).J.WEqualsLocallyBijective
+    ((smallEtaleRingedSite B S hS X.obj X.property).over U).J.WEqualsLocallyBijective
       AddCommGrpCat.{u} :=
-  RingedSite.sliceWEqualsLocallyBijective (smallEtaleRingedSite B S hS X.1 X.2) U
+  RingedSite.sliceWEqualsLocallyBijective (smallEtaleRingedSite B S hS X.obj X.property) U
 
 /-- Sheafification on the iterated slices of the localization at a chart: this is
 `AlgebraicGeometry.RingedSite.iterHasSheafifyAll`, which derives it from the data of the first
 slices along `CategoryTheory.Over.iteratedSliceEquiv`, applied explicitly. -/
 local instance hasSheafify_over_chartLocalization :
-    ∀ W : ((smallEtaleRingedSite B S hS X.1 X.2).over U).C,
-      HasSheafify (((smallEtaleRingedSite B S hS X.1 X.2).over U).J.over W)
+    ∀ W : ((smallEtaleRingedSite B S hS X.obj X.property).over U).C,
+      HasSheafify (((smallEtaleRingedSite B S hS X.obj X.property).over U).J.over W)
         AddCommGrpCat.{u} :=
-  RingedSite.iterHasSheafifyAll (smallEtaleRingedSite B S hS X.1 X.2) U
+  RingedSite.iterHasSheafifyAll (smallEtaleRingedSite B S hS X.obj X.property) U
 
 /-- Local bijectivity of the weak equivalences on the iterated slices of the localization at a
 chart: `AlgebraicGeometry.RingedSite.iterWEqAll`, applied explicitly. -/
 local instance wEqualsLocallyBijective_over_chartLocalization :
-    ∀ W : ((smallEtaleRingedSite B S hS X.1 X.2).over U).C,
-      (((smallEtaleRingedSite B S hS X.1 X.2).over U).J.over W).WEqualsLocallyBijective
+    ∀ W : ((smallEtaleRingedSite B S hS X.obj X.property).over U).C,
+      (((smallEtaleRingedSite B S hS X.obj X.property).over U).J.over W).WEqualsLocallyBijective
         AddCommGrpCat.{u} :=
-  RingedSite.iterWEqAll (smallEtaleRingedSite B S hS X.1 X.2) U
+  RingedSite.iterWEqAll (smallEtaleRingedSite B S hS X.obj X.property) U
 
 /-- Sheafification on the iterated slices of the localization at a chart, in the weak form the
 sheaves-of-modules API asks for.  Instance search does not turn a `∀`-quantified strong form
 into a `∀`-quantified weak one, so the two are restated separately. -/
 local instance hasWeakSheafify_over_chartLocalization :
-    ∀ W : ((smallEtaleRingedSite B S hS X.1 X.2).over U).C,
-      HasWeakSheafify (((smallEtaleRingedSite B S hS X.1 X.2).over U).J.over W)
+    ∀ W : ((smallEtaleRingedSite B S hS X.obj X.property).over U).C,
+      HasWeakSheafify (((smallEtaleRingedSite B S hS X.obj X.property).over U).J.over W)
         AddCommGrpCat.{u} :=
   fun _ => inferInstance
 
@@ -531,7 +545,8 @@ category, at the `AlgebraicGeometry.RingedSite.ringSheaf` spelling of the locali
 rings. -/
 local instance abelian_chartLocalizationModules :
     Abelian (SheafOfModules.{u}
-      (Stacks.SheafOfModules.Tensor.ringSheaf ((smallEtaleRingedSite B S hS X.1 X.2).over U).O)) :=
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          ((smallEtaleRingedSite B S hS X.obj X.property).over U).O)) :=
   inferInstanceAs (Abelian (SheafOfModules.{u} ((structureRingSheaf B S hS X).over U)))
 
 /-- The `𝒪`-modules on the small étale site of the algebraic space represented by a chart form
@@ -552,13 +567,15 @@ introduced here.  The arguments are passed positionally because the continuity o
 is not found by synthesis at the spellings of the two topologies that the ringed sites use. -/
 noncomputable abbrev chartLocalizationModulesEquivalence :
     SheafOfModules.{u}
-        (Stacks.SheafOfModules.Tensor.ringSheaf ((smallEtaleRingedSite B S hS X.1 X.2).over U).O) ≌
+        (Stacks.SheafOfModules.Tensor.ringSheaf
+            ((smallEtaleRingedSite B S hS X.obj X.property).over U).O) ≌
       SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf (chartRingedSite B S hS X U).O) :=
   @Stacks.SheafOfModules.reindexEquivalence _ _ _ _ _ _
-    (SmallEtale.chartLocalizationEquivalence B S hS X.1 U)
+    (SmallEtale.chartLocalizationEquivalence B S hS X.obj U)
     (isContinuous_chartLocalization_ringedSite B S hS X U)
     (isContinuous_chartLocalizationInverse_ringedSite B S hS X U)
-    (Stacks.SheafOfModules.Tensor.ringSheaf ((smallEtaleRingedSite B S hS X.1 X.2).over U).O)
+    (Stacks.SheafOfModules.Tensor.ringSheaf
+        ((smallEtaleRingedSite B S hS X.obj X.property).over U).O)
 
 /-- **Reindexing along the comparison of Stacks 04M0.**  An `𝒪_X|_U`-module on the localization
 of the small étale site of `X` at an étale scheme chart `U`, read as an `𝒪`-module on the small
@@ -568,7 +585,8 @@ of the small étale site of `X` at an étale scheme chart `U`, read as an `𝒪`
 `Stacks.SheafOfModules.reindexEquivalence_functor`. -/
 noncomputable abbrev chartLocalizationReindex :
     SheafOfModules.{u}
-        (Stacks.SheafOfModules.Tensor.ringSheaf ((smallEtaleRingedSite B S hS X.1 X.2).over U).O) ⥤
+        (Stacks.SheafOfModules.Tensor.ringSheaf
+            ((smallEtaleRingedSite B S hS X.obj X.property).over U).O) ⥤
       SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf (chartRingedSite B S hS X U).O) :=
   (chartLocalizationModulesEquivalence B S hS X U).functor
 
@@ -601,19 +619,21 @@ reindexing. -/
 theorem isPseudoCoherentFrom_chartLocalizationReindex_iff
     [HasDerivedCategory.{d}
       (SheafOfModules.{u}
-        (Stacks.SheafOfModules.Tensor.ringSheaf ((smallEtaleRingedSite B S hS X.1 X.2).over U).O))]
+        (Stacks.SheafOfModules.Tensor.ringSheaf
+            ((smallEtaleRingedSite B S hS X.obj X.property).over U).O))]
     [HasDerivedCategory.{d}
       (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf (chartRingedSite B S hS X U).O))]
     (E : DerivedCategory
       (SheafOfModules.{u}
-        (Stacks.SheafOfModules.Tensor.ringSheaf ((smallEtaleRingedSite B S hS X.1 X.2).over U).O)))
+        (Stacks.SheafOfModules.Tensor.ringSheaf
+            ((smallEtaleRingedSite B S hS X.obj X.property).over U).O)))
     (m : ℤ) :
     (chartRingedSite B S hS X U).IsPseudoCoherentFrom
         ((chartLocalizationReindex B S hS X U).mapDerivedCategory.obj E) m ↔
-      ((smallEtaleRingedSite B S hS X.1 X.2).over U).IsPseudoCoherentFrom E m :=
+      ((smallEtaleRingedSite B S hS X.obj X.property).over U).IsPseudoCoherentFrom E m :=
   (RingedSite.isPseudoCoherent_pushforwardPushforwardEquivalence_functor_iff.{u + 1, u, u, d, d}
-    (X := (smallEtaleRingedSite B S hS X.1 X.2).over U) (Y := chartRingedSite B S hS X U)
-    (SmallEtale.chartLocalizationEquivalence B S hS X.1 U)
+    (X := (smallEtaleRingedSite B S hS X.obj X.property).over U) (Y := chartRingedSite B S hS X U)
+    (SmallEtale.chartLocalizationEquivalence B S hS X.obj U)
     (c₁ := isContinuous_chartLocalization_ringedSite B S hS X U)
     (c₂ := isContinuous_chartLocalizationInverse_ringedSite B S hS X U)
     (chartLocalizationPhi B S hS X U) _ rfl (chartLocalizationPhi_unit B S hS X U) rfl
@@ -636,19 +656,20 @@ across. -/
 theorem isPseudoCoherent_chartLocalizationReindex_iff
     [HasDerivedCategory.{d}
       (SheafOfModules.{u}
-        (Stacks.SheafOfModules.Tensor.ringSheaf ((smallEtaleRingedSite B S hS X.1 X.2).over U).O))]
+        (Stacks.SheafOfModules.Tensor.ringSheaf
+            ((smallEtaleRingedSite B S hS X.obj X.property).over U).O))]
     [HasDerivedCategory.{d}
       (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf (chartRingedSite B S hS X U).O))]
     (E : DerivedCategory
       (SheafOfModules.{u}
         (Stacks.SheafOfModules.Tensor.ringSheaf
-          ((smallEtaleRingedSite B S hS X.1 X.2).over U).O))) :
+          ((smallEtaleRingedSite B S hS X.obj X.property).over U).O))) :
     (chartRingedSite B S hS X U).IsPseudoCoherent
         ((chartLocalizationReindex B S hS X U).mapDerivedCategory.obj E) ↔
-      ((smallEtaleRingedSite B S hS X.1 X.2).over U).IsPseudoCoherent E :=
+      ((smallEtaleRingedSite B S hS X.obj X.property).over U).IsPseudoCoherent E :=
   (RingedSite.isPseudoCoherent_pushforwardPushforwardEquivalence_functor_iff.{u + 1, u, u, d, d}
-    (X := (smallEtaleRingedSite B S hS X.1 X.2).over U) (Y := chartRingedSite B S hS X U)
-    (SmallEtale.chartLocalizationEquivalence B S hS X.1 U)
+    (X := (smallEtaleRingedSite B S hS X.obj X.property).over U) (Y := chartRingedSite B S hS X U)
+    (SmallEtale.chartLocalizationEquivalence B S hS X.obj U)
     (c₁ := isContinuous_chartLocalization_ringedSite B S hS X U)
     (c₂ := isContinuous_chartLocalizationInverse_ringedSite B S hS X U)
     (chartLocalizationPhi B S hS X U) _ rfl (chartLocalizationPhi_unit B S hS X U) rfl
@@ -674,22 +695,27 @@ noncomputable abbrev representedSchemeRingedSite : RingedSite.{u + 1, u, u} :=
 
 /-- The comparison functor of `AlgebraicGeometry.Space.representedSmallEtaleEquivalence` is
 continuous, at the spellings of the two topologies that the two ringed sites use. -/
-instance isContinuous_representedSmallEtale_ringedSite :
+theorem isContinuous_representedSmallEtale_ringedSite :
     (representedSmallEtaleEquivalence B S hS V).functor.IsContinuous
       (representedRingedSite B S hS V).J (representedSchemeRingedSite B S hS V).J :=
   inferInstanceAs ((representedSmallEtaleEquivalence B S hS V).functor.IsContinuous
     (SmallEtale.topology B S hS (yoneda.obj V))
     (representedSchemeSmallEtaleTopology B S hS V))
 
+attribute [local instance] AlgebraicGeometry.Space.isContinuous_representedSmallEtale_ringedSite
+
 /-- The inverse of `AlgebraicGeometry.Space.representedSmallEtaleEquivalence` is continuous,
 being a dense subsite inclusion by
 `AlgebraicGeometry.Space.isDenseSubsite_representedSmallEtaleEquivalence_inverse`. -/
-instance isContinuous_representedSmallEtaleInverse_ringedSite :
+theorem isContinuous_representedSmallEtaleInverse_ringedSite :
     (representedSmallEtaleEquivalence B S hS V).inverse.IsContinuous
       (representedSchemeRingedSite B S hS V).J (representedRingedSite B S hS V).J :=
   inferInstanceAs ((representedSmallEtaleEquivalence B S hS V).inverse.IsContinuous
     (representedSchemeSmallEtaleTopology B S hS V)
     (SmallEtale.topology B S hS (yoneda.obj V)))
+
+attribute [local instance]
+  AlgebraicGeometry.Space.isContinuous_representedSmallEtaleInverse_ringedSite
 
 /-- **The structure map of the comparison of the two small étale ringed sites is the identity**,
 in the orientation whose source is the site of the representable algebraic space.  Its two sides
@@ -716,16 +742,20 @@ def representedSmallEtaleSymmPhi :
   𝟙 _
 
 /-- The structure map of the comparison is invertible, being the identity. -/
-instance isIso_representedSmallEtalePhi : IsIso (representedSmallEtalePhi B S hS V) :=
+theorem isIso_representedSmallEtalePhi : IsIso (representedSmallEtalePhi B S hS V) :=
   inferInstanceAs
     (IsIso (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf (representedRingedSite B S hS V).O)))
 
+attribute [local instance] AlgebraicGeometry.Space.isIso_representedSmallEtalePhi
+
 /-- The structure map of the comparison in the other orientation is invertible, being the
 identity. -/
-instance isIso_representedSmallEtaleSymmPhi :
+theorem isIso_representedSmallEtaleSymmPhi :
     IsIso (representedSmallEtaleSymmPhi B S hS V) :=
   inferInstanceAs
     (IsIso (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf (representedSchemeRingedSite B S hS V).O)))
+
+attribute [local instance] AlgebraicGeometry.Space.isIso_representedSmallEtaleSymmPhi
 
 /-- **The first compatibility of the two structure maps of the comparison.**  With both of them
 the identity it says that the structure sheaf of the small étale site of the scheme underlying
@@ -910,7 +940,7 @@ is `AlgebraicGeometry.Space.chartSpace_eq_yoneda`, which is an `rfl`; the algebr
 hypotheses are propositions, so the two structure instances agree. -/
 theorem chartRingedSite_eq_representedRingedSite :
     chartRingedSite B S hS X U =
-      representedRingedSite B S hS ((SmallEtale.toOver B S hS X.1).obj U) :=
+      representedRingedSite B S hS ((SmallEtale.toOver B S hS X.obj).obj U) :=
   rfl
 
 /-- A derived-category model for the `𝒪`-modules on the small étale site of the representable
@@ -923,7 +953,7 @@ local instance hasDerivedCategory_representedRingedSite_ofChart
         (Stacks.SheafOfModules.Tensor.ringSheaf (chartRingedSite B S hS X U).O))] :
     HasDerivedCategory.{d} (SheafOfModules.{u}
       (Stacks.SheafOfModules.Tensor.ringSheaf
-        (representedRingedSite B S hS ((SmallEtale.toOver B S hS X.1).obj U)).O)) :=
+        (representedRingedSite B S hS ((SmallEtale.toOver B S hS X.obj).obj U)).O)) :=
   inferInstanceAs
     (HasDerivedCategory.{d}
       (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf (chartRingedSite B S hS X U).O)))
@@ -944,24 +974,26 @@ object; the two meet because the chart space *is* the Yoneda algebraic space of 
 theorem isPseudoCoherentFrom_chartSchemeReindex_iff
     [HasDerivedCategory.{d}
       (SheafOfModules.{u}
-        (Stacks.SheafOfModules.Tensor.ringSheaf ((smallEtaleRingedSite B S hS X.1 X.2).over U).O))]
+        (Stacks.SheafOfModules.Tensor.ringSheaf
+            ((smallEtaleRingedSite B S hS X.obj X.property).over U).O))]
     [HasDerivedCategory.{d}
       (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf (chartRingedSite B S hS X U).O))]
     [HasDerivedCategory.{d} (SheafOfModules.{u}
       (Stacks.SheafOfModules.Tensor.ringSheaf
-        (representedSchemeRingedSite B S hS ((SmallEtale.toOver B S hS X.1).obj U)).O))]
+        (representedSchemeRingedSite B S hS ((SmallEtale.toOver B S hS X.obj).obj U)).O))]
     (E : DerivedCategory
       (SheafOfModules.{u}
-        (Stacks.SheafOfModules.Tensor.ringSheaf ((smallEtaleRingedSite B S hS X.1 X.2).over U).O)))
+        (Stacks.SheafOfModules.Tensor.ringSheaf
+            ((smallEtaleRingedSite B S hS X.obj X.property).over U).O)))
     (m : ℤ) :
     (representedSchemeRingedSite B S hS
-          ((SmallEtale.toOver B S hS X.1).obj U)).IsPseudoCoherentFrom
+          ((SmallEtale.toOver B S hS X.obj).obj U)).IsPseudoCoherentFrom
         ((representedSchemeReindex B S hS
-            ((SmallEtale.toOver B S hS X.1).obj U)).mapDerivedCategory.obj
+            ((SmallEtale.toOver B S hS X.obj).obj U)).mapDerivedCategory.obj
           ((chartLocalizationReindex B S hS X U).mapDerivedCategory.obj E)) m ↔
-      ((smallEtaleRingedSite B S hS X.1 X.2).over U).IsPseudoCoherentFrom E m :=
+      ((smallEtaleRingedSite B S hS X.obj X.property).over U).IsPseudoCoherentFrom E m :=
   (isPseudoCoherentFrom_representedSchemeReindex_iff B S hS
-      ((SmallEtale.toOver B S hS X.1).obj U) _ m).trans
+      ((SmallEtale.toOver B S hS X.obj).obj U) _ m).trans
     (isPseudoCoherentFrom_chartLocalizationReindex_iff B S hS X U E m)
 
 /-- **Pseudo-coherence in all degrees crosses both represented-space comparisons at once, in both
@@ -971,24 +1003,25 @@ all-degrees halves in the same way. -/
 theorem isPseudoCoherent_chartSchemeReindex_iff
     [HasDerivedCategory.{d}
       (SheafOfModules.{u}
-        (Stacks.SheafOfModules.Tensor.ringSheaf ((smallEtaleRingedSite B S hS X.1 X.2).over U).O))]
+        (Stacks.SheafOfModules.Tensor.ringSheaf
+            ((smallEtaleRingedSite B S hS X.obj X.property).over U).O))]
     [HasDerivedCategory.{d}
       (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf (chartRingedSite B S hS X U).O))]
     [HasDerivedCategory.{d} (SheafOfModules.{u}
       (Stacks.SheafOfModules.Tensor.ringSheaf
-        (representedSchemeRingedSite B S hS ((SmallEtale.toOver B S hS X.1).obj U)).O))]
+        (representedSchemeRingedSite B S hS ((SmallEtale.toOver B S hS X.obj).obj U)).O))]
     (E : DerivedCategory
       (SheafOfModules.{u}
         (Stacks.SheafOfModules.Tensor.ringSheaf
-          ((smallEtaleRingedSite B S hS X.1 X.2).over U).O))) :
+          ((smallEtaleRingedSite B S hS X.obj X.property).over U).O))) :
     (representedSchemeRingedSite B S hS
-          ((SmallEtale.toOver B S hS X.1).obj U)).IsPseudoCoherent
+          ((SmallEtale.toOver B S hS X.obj).obj U)).IsPseudoCoherent
         ((representedSchemeReindex B S hS
-            ((SmallEtale.toOver B S hS X.1).obj U)).mapDerivedCategory.obj
+            ((SmallEtale.toOver B S hS X.obj).obj U)).mapDerivedCategory.obj
           ((chartLocalizationReindex B S hS X U).mapDerivedCategory.obj E)) ↔
-      ((smallEtaleRingedSite B S hS X.1 X.2).over U).IsPseudoCoherent E :=
+      ((smallEtaleRingedSite B S hS X.obj X.property).over U).IsPseudoCoherent E :=
   (isPseudoCoherent_representedSchemeReindex_iff B S hS
-      ((SmallEtale.toOver B S hS X.1).obj U) _).trans
+      ((SmallEtale.toOver B S hS X.obj).obj U) _).trans
     (isPseudoCoherent_chartLocalizationReindex_iff B S hS X U E)
 
 end AlgebraicGeometry.Space

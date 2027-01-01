@@ -142,7 +142,7 @@ theorem mem_submoduleImage (h : F ⟶ G) (U : Cᵒᵖ) (x : F.val.obj U) :
   rw [submoduleImage, mem_sInf_toSubmodule_obj]
   rintro N ⟨lift, hlift⟩
   subst hlift
-  exact (lift.val.app U x).2
+  exact (lift.val.app U x).property
 
 end SubmoduleImage
 
@@ -160,8 +160,8 @@ theorem mono_fSharp_of_mono_structureSharp (f : X ⟶ Y)
     (h : Mono (structureSharp B S hS f)) :
     Mono (smallEtaleRingedToposHom B S hS f).fSharp := by
   have := (Stacks.Sheaves.ToposPullback.fullyFaithfulForgetCommRingSheaf.{u, u, u + 1}
-    (SmallEtale.topology B S hS Y.1)).faithful
-  refine (sheafCompose (SmallEtale.topology B S hS Y.1)
+    (SmallEtale.topology B S hS Y.obj)).faithful
+  refine (sheafCompose (SmallEtale.topology B S hS Y.obj)
     (forget₂ CommRingCat.{u} RingCat.{u})).mono_of_mono_map ?_
   rw [forgetCommRingSheaf_map_fSharp]
   exact h

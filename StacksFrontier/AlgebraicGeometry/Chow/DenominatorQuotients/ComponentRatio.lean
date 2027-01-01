@@ -174,7 +174,7 @@ theorem ord_sub_eq_componentDivisorCycle_apply (C : ChowSituation.{u}) (f : X �
           ((integralComponentAt η).subscheme.germToFunctionField
             ((integralComponentAt η).subschemeι ⁻¹ᵁ V)
             (((integralComponentAt η).subschemeι.app V).hom b)) z =
-      (componentDivisorCycle C f L s hL hs hη hδη).1 ξ := by
+      (componentDivisorCycle C f L s hL hs hη hδη).val ξ := by
   subst hz
   have hinv := isInvertible_componentModule L hL η
   have hqc := AlgebraicGeometry.isQuasicoherent_of_isInvertible
@@ -223,7 +223,7 @@ theorem componentOrdAt_sub_eq_componentDivisorCycle_apply (C : ChowSituation.{u}
     (hb : (X.presheaf.germ V ξ hξV).hom b ∈ nonZeroDivisors (X.presheaf.stalk ξ)) :
     @componentOrdAt X (LocallyOfFiniteType.isLocallyNoetherian f) ξ η V hξV a -
         @componentOrdAt X (LocallyOfFiniteType.isLocallyNoetherian f) ξ η V hξV b =
-      (componentDivisorCycle C f L s hL hs hη hδη).1 ξ := by
+      (componentDivisorCycle C f L s hL hs hη hδη).val ξ := by
   have hNoeth := LocallyOfFiniteType.isLocallyNoetherian f
   have := isIntegral_integralComponentAt η
   have := (integralComponentAt η).isLocallyNoetherian_subscheme

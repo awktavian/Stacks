@@ -204,8 +204,8 @@ subscheme of its target is surjective. -/
 public instance surjective_morphismRestrict (f : Y ⟶ X) [Surjective f] (U : X.Opens) :
     Surjective (f ∣_ U) :=
   ⟨fun y => by
-    obtain ⟨x, hx⟩ := f.surjective y.1
-    exact ⟨⟨x, show f x ∈ U from hx ▸ y.2⟩,
+    obtain ⟨x, hx⟩ := f.surjective y.val
+    exact ⟨⟨x, show f x ∈ U from hx ▸ y.property⟩,
       Subtype.ext ((morphismRestrict_base_coe f U _).trans hx)⟩⟩
 
 /-- The morphism of ringed spaces underlying `f.resLE U V hVU`, followed by the inclusion of
@@ -252,7 +252,8 @@ finite type.** Let `f : Y ⟶ X` be flat, surjective and locally of finite prese
 public theorem isFiniteType_homology (f : Y ⟶ X) [Flat f] [LocallyOfFinitePresentation f]
     [Surjective f] (m b : ℤ) (hmb : m ≤ b)
     (E : DerivedCategory (OXMod.{u, u} X.toRingedSpace))
-    (hE : IsPseudoCoherentFrom ((derivedPullback f.toLRSHom.toShHom).obj E) m)
+    (hE : IsPseudoCoherentFrom (X := Y.toRingedSpace)
+      ((derivedPullback f.toLRSHom.toShHom).obj E) m)
     (hvanish : ∀ j : ℤ, b < j →
       IsZero ((DerivedCategory.homologyFunctor (OXMod.{u, u} X.toRingedSpace) j).obj E)) :
     SheafOfModules.IsFiniteType
@@ -305,10 +306,10 @@ private theorem exists_isPseudoCoherentComplexFrom_of_isFiniteType_homology
 public theorem isPseudoCoherentFrom_of_pullback_ind (k : ℕ) :
     ∀ (X Y : Scheme.{u}) (f : Y ⟶ X), Flat f → LocallyOfFinitePresentation f → Surjective f →
       ∀ (m : ℤ) (E : DerivedCategory (OXMod.{u, u} X.toRingedSpace)),
-        IsPseudoCoherentFrom ((derivedPullback f.toLRSHom.toShHom).obj E) m →
+        IsPseudoCoherentFrom (X := Y.toRingedSpace) ((derivedPullback f.toLRSHom.toShHom).obj E) m →
         (∀ j : ℤ, m + (k : ℤ) < j →
           IsZero ((DerivedCategory.homologyFunctor (OXMod.{u, u} X.toRingedSpace) j).obj E)) →
-        IsPseudoCoherentFrom E m := by
+        IsPseudoCoherentFrom (X := X.toRingedSpace) E m := by
   induction k with
   | zero =>
     intro X Y f hflat hlfp hsurj m E hE hvanish
@@ -338,18 +339,19 @@ public theorem isPseudoCoherentFrom_of_pullback_ind (k : ℕ) :
         (derivedRestrictModules X.toRingedSpace U).obj E :=
       (derivedRestrictModulesObjQIso X.toRingedSpace U K).symm ≪≫
         (derivedRestrictModules X.toRingedSpace U).mapIso e
-    refine IsPseudoCoherentFrom.ofIso ?_ eE
+    refine IsPseudoCoherentFrom.ofIso (X := X.toRingedSpace.restrict U.isOpenEmbedding) ?_ eE
     have h1 : IsPseudoCoherentFrom
+        (X := Y.toRingedSpace.restrict (f ⁻¹ᵁ (U : X.Opens)).isOpenEmbedding)
         ((derivedRestrictModules Y.toRingedSpace (f ⁻¹ᵁ (U : X.Opens))).obj
           ((derivedPullback f.toLRSHom.toShHom).obj E)) m := by
       exact isPseudoCoherentFrom_derivedRestrictModules _ m hE _
-    have h2 : IsPseudoCoherentFrom
+    have h2 : IsPseudoCoherentFrom (X := (f ⁻¹ᵁ (U : X.Opens)).toScheme.toRingedSpace)
         ((derivedPullback (f ∣_ (U : X.Opens)).toLRSHom.toShHom).obj
           ((derivedRestrictModules X.toRingedSpace U).obj E)) m := by
       exact h1.ofIso (derivedPullbackRestrictIso f.toLRSHom.toShHom (isFlat_toShHom f) U
         (f ⁻¹ᵁ (U : X.Opens)) (f ∣_ (U : X.Opens)).toLRSHom.toShHom
         (isFlat_toShHom (f ∣_ (U : X.Opens))) (morphismRestrict_square f U) E).symm
-    have hLpc : IsPseudoCoherentFrom
+    have hLpc : IsPseudoCoherentFrom (X := (f ⁻¹ᵁ (U : X.Opens)).toScheme.toRingedSpace)
         ((derivedPullback (f ∣_ (U : X.Opens)).toLRSHom.toShHom).obj
           (DerivedCategory.Q.obj (restrictComplex K U))) m := by
       exact h2.ofIso ((derivedPullback (f ∣_ (U : X.Opens)).toLRSHom.toShHom).mapIso eE.symm)
@@ -367,7 +369,7 @@ public theorem isPseudoCoherentFrom_of_pullback_ind (k : ℕ) :
         IsZero ((DerivedCategory.homologyFunctor
           (OXMod.{u, u} (X.toRingedSpace.restrict U.isOpenEmbedding)) j).obj Cn) := by
       exact isZero_homology_obj₃_of_distinguished (m + (k : ℤ) + 1) _ hT hiso hepi
-    have hCpc : IsPseudoCoherentFrom
+    have hCpc : IsPseudoCoherentFrom (X := (f ⁻¹ᵁ (U : X.Opens)).toScheme.toRingedSpace)
         ((derivedPullback (f ∣_ (U : X.Opens)).toLRSHom.toShHom).obj Cn) m := by
       exact isPseudoCoherentFrom_obj₃_of_distinguished m
         ((derivedPullback (f ∣_ (U : X.Opens)).toLRSHom.toShHom).mapTriangle.obj
@@ -388,11 +390,12 @@ presentation, for an object with bounded above derived pullback.** -/
 public theorem isPseudoCoherentFrom_of_pullback_of_bounded (f : Y ⟶ X)
     [Flat f] [LocallyOfFinitePresentation f] [Surjective f] (m b : ℤ)
     (E : DerivedCategory (OXMod.{u, u} X.toRingedSpace))
-    (hE : IsPseudoCoherentFrom ((derivedPullback f.toLRSHom.toShHom).obj E) m)
+    (hE : IsPseudoCoherentFrom (X := Y.toRingedSpace)
+      ((derivedPullback f.toLRSHom.toShHom).obj E) m)
     (hb : ∀ j : ℤ, b < j →
       IsZero ((DerivedCategory.homologyFunctor (OXMod.{u, u} Y.toRingedSpace) j).obj
         ((derivedPullback f.toLRSHom.toShHom).obj E))) :
-    IsPseudoCoherentFrom E m := by
+    IsPseudoCoherentFrom (X := X.toRingedSpace) E m := by
   refine isPseudoCoherentFrom_of_pullback_ind (b - m).toNat X Y f ‹_› ‹_› ‹_› m E hE fun j hj => ?_
   refine isZero_of_isZero_modulePullback f _ ?_
   exact IsZero.of_iso (hb j (by have := Int.self_le_toNat (b - m); omega))
@@ -443,7 +446,7 @@ public theorem isPseudoCoherentFrom_iff_forall_fppf {X : Scheme.{u}} {I : Type v
     (hf : Presieve.ofArrows Y f ∈ Scheme.fppfPrecoverage X)
     (E : DerivedCategory (OXMod.{u, u} X.toRingedSpace)) (m : ℤ) :
     IsPseudoCoherentFrom E m ↔
-      ∀ i : I, IsPseudoCoherentFrom
+      ∀ i : I, IsPseudoCoherentFrom (X := (Y i).toRingedSpace)
         ((derivedPullback (f i).toLRSHom.toShHom).obj E) m := by
   refine ⟨fun hE i => KFlatDerivedPullback.isPseudoCoherentFrom_derivedPullback _ E m hE,
     fun hEi => isPseudoCoherentFrom_of_local_restrict E m fun x => ?_⟩

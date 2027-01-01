@@ -183,7 +183,7 @@ private theorem mulIsoAux {D : Type u} [Category.{v} D] {A₀ A₁ A₂ A₃ A�
 powers are stated in, from the one `AlgebraicGeometry.Scheme.ringCatSheaf` gives. The two
 spellings are equal by proof irrelevance and instance search does not cross between them. -/
 local instance isInvertible_isSheaf (Z : Scheme.{u}) (M : Z.Modules)
-    [h : AlgebraicGeometry.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.2 M] :
+    [h : AlgebraicGeometry.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property M] :
     AlgebraicGeometry.SheafOfModules.IsInvertible Z.presheaf
       (isSheaf_structureRingPresheaf Z) M := h
 
@@ -293,11 +293,11 @@ The tensor product is written by `@`-application rather than by the notation bec
 factor is spelled at `Stacks.SheafOfModules.TensorSheafification.structureSheaf` and the notation
 resolves its monoidal structure from that factor's type. -/
 def invertibleEvaluation' {X : Scheme.{u}} (L : X.Modules)
-    [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] :
+    [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] :
     @MonoidalCategoryStruct.tensorObj X.Modules _ _
-        (tensorPower X.presheaf X.ringCatSheaf.2 L (-1)) L ≅ 𝟙_ X.Modules :=
-  tensorPowerSuccIso X.presheaf X.ringCatSheaf.2 L (-1) ≪≫
-    tensorPowerReindex X.presheaf X.ringCatSheaf.2 L (show (-1 : ℤ) + 1 = 0 by omega)
+        (tensorPower X.presheaf X.ringCatSheaf.property L (-1)) L ≅ 𝟙_ X.Modules :=
+  tensorPowerSuccIso X.presheaf X.ringCatSheaf.property L (-1) ≪≫
+    tensorPowerReindex X.presheaf X.ringCatSheaf.property L (show (-1 : ℤ) + 1 = 0 by omega)
 
 open Stacks.SheafOfModules.Invertible in
 /-- **The two orders of the evaluation pairing differ by the braiding.**
@@ -309,14 +309,14 @@ multiplication at `(1, -1)` is the braiding followed by the successor comparison
 reindexing — with its braiding read at the commutativity constraint used here by
 `SheafOfModules.braiding_sheafTensor_eq`. -/
 theorem invertibleEvaluation_eq {X : Scheme.{u}} (L : X.Modules)
-    [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] :
+    [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] :
     (invertibleEvaluation L).hom =
-      (β_ L (tensorPower X.presheaf X.ringCatSheaf.2 L (-1))).hom ≫
+      (β_ L (tensorPower X.presheaf X.ringCatSheaf.property L (-1))).hom ≫
         (invertibleEvaluation' L).hom :=
-  (mulNegOneIso_hom_eq X.presheaf X.ringCatSheaf.2 L).trans
+  (mulNegOneIso_hom_eq X.presheaf X.ringCatSheaf.property L).trans
     (congrArg (fun k => k ≫ (invertibleEvaluation' L).hom)
       (SheafOfModules.braiding_sheafTensor_eq _ L
-        (tensorPower X.presheaf X.ringCatSheaf.2 L (-1))).symm)
+        (tensorPower X.presheaf X.ringCatSheaf.property L (-1))).symm)
 
 open Stacks.SheafOfModules.Invertible in
 /-- **`invertibleEvaluation'` is the braiding followed by `invertibleEvaluation`**, which is
@@ -324,13 +324,13 @@ open Stacks.SheafOfModules.Invertible in
 constraint is a symmetry. Stated with the braiding named by `@`-application, for the reason
 recorded on `invertibleEvaluation'`. -/
 theorem braiding_comp_invertibleEvaluation {X : Scheme.{u}} (L : X.Modules)
-    [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] :
+    [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] :
     (@BraidedCategory.braiding X.Modules _ _ _
-          (tensorPower X.presheaf X.ringCatSheaf.2 L (-1)) L).hom ≫
+          (tensorPower X.presheaf X.ringCatSheaf.property L (-1)) L).hom ≫
         (invertibleEvaluation L).hom =
       (invertibleEvaluation' L).hom :=
   (congrArg (fun k => (@BraidedCategory.braiding X.Modules _ _ _
-        (tensorPower X.presheaf X.ringCatSheaf.2 L (-1)) L).hom ≫ k)
+        (tensorPower X.presheaf X.ringCatSheaf.property L (-1)) L).hom ≫ k)
       (invertibleEvaluation_eq L)).trans
     (symAux _ _ _ (SymmetricCategory.symmetry _ _))
 
@@ -408,7 +408,6 @@ section Pairings
 
 variable {X : Scheme.{u}} (L : Mods X)
   [Stacks.SheafOfModules.IsInvertible X.presheaf (isSheaf_structureRingPresheaf X) L]
-  [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
 
 /-- **`invertibleEvaluation'` in the step maps of the other development of the integer tensor
 powers.** `Stacks.SheafOfModules.Invertible` and `Stacks.SheafOfModules.TensorPower` build their
@@ -429,9 +428,11 @@ theorem invertibleEvaluation'_hom_eq :
 
 /-- **The right trivialisation of Tag 01CU's `(-1)`st tensor power, read at the re-seating.**
 `Stacks.ProjBundleInverseBaseChange.negOneMulIso` is `invertibleEvaluation'` conjugated by
-`SheafOfModules.sheafTensorIso` on its source and by `SheafOfModules.unitIso` on its target —
-that is, by exactly the comparisons `CategoryTheory.MonoidalCategory.reseatIso` and `ε` of the
-re-seating `SheafOfModules.monoidalCategorySheafTensor_eq_reseat` exhibits.
+`SheafOfModules.sheafTensorIso` followed by the inverse of
+`Stacks.SheafOfModules.Tensor.sheafTensorObjIso` on its source and by `SheafOfModules.unitIso` on
+its target — that is, by exactly the comparisons `CategoryTheory.MonoidalCategory.reseatIso` (the
+component of `SheafOfModules.sheafTensorNatIso`, `SheafOfModules.sheafTensorNatIso_hom_app_app`)
+and `ε` of the re-seating `SheafOfModules.monoidalCategorySheafTensor_eq_reseat` exhibits.
 
 This is the hypothesis `hp₂` of `CategoryTheory.MonoidalCategory.reseat_pin` for the target of
 every `invIso`-shaped factor of Tag 0B3V's inverse-line factor. The closing `eqToHom` of
@@ -441,7 +442,10 @@ theorem negOneMulIso_eq_reseat :
     (negOneMulIso X.presheaf (isSheaf_structureRingPresheaf X) L).hom =
       (SheafOfModules.sheafTensorIso X.toRingedSpace.sheaf
           (Stacks.SheafOfModules.TensorPower.tensorPower X.presheaf
-            (isSheaf_structureRingPresheaf X) L (-1)) L).hom ≫
+            (isSheaf_structureRingPresheaf X) L (-1)) L ≪≫
+        (Stacks.SheafOfModules.Tensor.sheafTensorObjIso X.toRingedSpace.sheaf
+          (Stacks.SheafOfModules.TensorPower.tensorPower X.presheaf
+            (isSheaf_structureRingPresheaf X) L (-1)) L).symm).hom ≫
         (invertibleEvaluation' L).hom ≫
           (SheafOfModules.unitIso X.toRingedSpace.sheaf).inv :=
   Stacks.ProjectiveBundleConormal.hpAux _ _ _ _ _ _ _ _
@@ -466,7 +470,12 @@ theorem pullbackTensorInverse_mulIso'_eq_reseat {Y : Scheme.{u}} (f : Y ⟶ X) :
           ((pullbackFunctor f).obj
             (Stacks.SheafOfModules.TensorPower.tensorPower X.presheaf
               (isSheaf_structureRingPresheaf X) L (-1)))
-          ((pullbackFunctor f).obj L)).hom ≫
+          ((pullbackFunctor f).obj L) ≪≫
+        (Stacks.SheafOfModules.Tensor.sheafTensorObjIso Y.toRingedSpace.sheaf
+          ((pullbackFunctor f).obj
+            (Stacks.SheafOfModules.TensorPower.tensorPower X.presheaf
+              (isSheaf_structureRingPresheaf X) L (-1)))
+          ((pullbackFunctor f).obj L)).symm).hom ≫
         pullbackPairing f
             (Stacks.SheafOfModules.TensorPower.tensorPower X.presheaf
               (isSheaf_structureRingPresheaf X) L (-1)) L
@@ -482,7 +491,10 @@ theorem pullbackTensorInverse_mulIso'_eq_reseat {Y : Scheme.{u}} (f : Y ⟶ X) :
       (Stacks.ProjectiveBundleConormal.evalAux _ _ _ _ _ _ (Iso.inv_hom_id _)
         ((congrArg (fun k => (SheafOfModules.unitIso X.toRingedSpace.sheaf).inv ≫ k)
           (congrArg Iso.hom (unitIso_eq X))).trans (Iso.inv_hom_id _))
-        (negOneMulIso_eq_reseat L)))
+        ((negOneMulIso_eq_reseat L).trans (congrArg (· ≫ (invertibleEvaluation' L).hom ≫
+          (SheafOfModules.unitIso X.toRingedSpace.sheaf).inv)
+            (congrArg Iso.hom
+              (Stacks.ProjectiveBundleConormal.tensorIso_eq_sheafTensorIso X _ L)).symm))))
 
 section Pin
 
@@ -490,7 +502,6 @@ attribute [local instance] Stacks.SheafInternalHom.braidedCategory
 
 variable {Y : Scheme.{u}} (f : Y ⟶ X) (L' : Mods Y)
   [Stacks.SheafOfModules.IsInvertible Y.presheaf (isSheaf_structureRingPresheaf Y) L']
-  [AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf (isSheaf_structureRingPresheaf Y) L']
 
 /-- **The right pin of Tag 0B3V's inverse-line comparison, at the monoidal structure Tag 01CU's
 trivialisations live over.** `Stacks.ProjBundleInverseBaseChange.inverseQuotientBaseChangeIso`
@@ -617,7 +628,7 @@ theorem inverseQuotientBaseChange_pin :
     ((Stacks.Divisors.inverseQuotientBaseChange g E E' Q Q' hL).hom ⊗ₘ hL.inv) ≫
         (invertibleEvaluation' Q'.L).hom =
       pullbackPairing g
-        (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2 Q.L (-1))
+        (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property Q.L (-1))
         Q.L (invertibleEvaluation' Q.L).hom :=
   factor2Aux _ _ _ _ _ _ _ _ _ _ _ _ _
     (Stacks.Divisors.inverseQuotientBaseChange_evaluation g E E' Q Q' hL)

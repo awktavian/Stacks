@@ -43,7 +43,7 @@ derived functors of one functor, induced by the universal property, is invertibl
   computes `Lf^*`.
 * `pullbackMapHomotopyCompIso`, `derivedPullbackCompCounit` and
   `derivedPullbackCompComparison` are stated for three ringed topoi at nine free universes;
-  the invertibility results below are stated at `AlgebraicGeometry.RingedTopos.{u, u, u}`, for
+  the invertibility results below are stated at `AlgebraicGeometry.RingedSite.{u, u, u}`, for
   the reason recorded in the implementation notes.
 * `isLeftDerivedFunctor_derivedPullbackComp`: the composite `Lg^* ⋙ Lf^*`, with
   `derivedPullbackCompCounit`, is a left derived functor of degreewise pullback along `g ∘ f`.
@@ -88,7 +88,7 @@ derived pullbacks, which at free universes are genuine hypotheses, exactly as in
 ringed-site file.
 
 Section `Main` proves the invertibility, and is restricted to
-`AlgebraicGeometry.RingedTopos.{u, u, u}`. The restriction comes from the two inputs and not
+`AlgebraicGeometry.RingedSite.{u, u, u}`. The restriction comes from the two inputs and not
 from the composition argument: it comes from **two** of the three inputs, Stacks 0G7E
 (`Stacks.Sheaves.DerivedPullback.KFlatPullbackOfToposHom.isKFlat_pullbackMapHomotopy`) and the
 exactness clause of Stacks 06YY
@@ -98,7 +98,7 @@ stated with the site and the module universes equal. The third, Stacks 06YS
 narrowed**: it and the class it resolves are stated at independent universes and do reach a
 target above the module universe. So a consumer whose ringed topoi are at unequal universes —
 the small étale ringed topos of an algebraic space, which is
-`AlgebraicGeometry.RingedTopos.{u, u + 1, u}`, is the case this chain meets — already has the
+`AlgebraicGeometry.RingedSite.{u + 1, u, u}`, is the case this chain meets — already has the
 comparison and the resolutions, and still needs those two inputs above the module universe
 before it has the invertibility. Nothing about the argument below changes when they arrive.
 
@@ -143,8 +143,8 @@ noncomputable section
 
 section Comparison
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
-  {Z : RingedTopos.{v'', u'', w''}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
+  {Z : RingedSite.{u'', v'', w''}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
   [Z.J.HasSheafCompose (forget RingCat.{w''})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -255,8 +255,8 @@ end Comparison
 
 section Main
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
-  {Z : RingedTopos.{v'', u'', w''}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
+  {Z : RingedSite.{u'', v'', w''}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
   [Z.J.HasSheafCompose (forget RingCat.{w''})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -275,7 +275,7 @@ attribute [local instance]
   Stacks.Cohomology.DerivedPullbackOfToposHom.hasLeftDerivedFunctor_pullbackOnHomotopy
 
 omit [Y.J.HasSheafCompose (forget RingCat.{w'})] [Y.J.HasSheafCompose (forget AddCommGrpCat.{w'})]
-  [HasSheafify Y.J (Type w')] in
+  [Y.J.HasSheafCompose (forget₂ CommRingCat RingCat)] [HasSheafify Y.J (Type w')] in
 /-- The class of K-flat complexes with flat terms resolves every complex of sheaves of modules
 on a ringed topos.
 

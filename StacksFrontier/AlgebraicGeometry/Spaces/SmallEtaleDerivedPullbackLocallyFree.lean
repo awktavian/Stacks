@@ -27,6 +27,11 @@ finite free modules.
 * `AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackUnitIso`: `Lf^*(𝒪_Y[0]) ≅ 𝒪_X[0]`.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -46,7 +51,7 @@ theorem isFlat_of_isFiniteLocallyFreeOfIntRank {Y : AlgebraicSpaces B S hS}
     AlgebraicGeometry.SheafOfModules.IsFlat.{u, u + 1, u, u}
       (O := (smallEtaleRingedTopos B S hS Y).O) M :=
   Stacks.SheafOfModules.isFlat_of_isFiniteLocallyFreeOfIntRank
-    (Y := smallEtaleRingedSite B S hS Y.1 Y.2) M hM
+    (Y := smallEtaleRingedSite B S hS Y.obj Y.property) M hM
 
 /-- **A retract of a finite free `𝒪_Y`-module is flat.** -/
 theorem isFlat_of_isRetractOfFiniteFree {Y : AlgebraicSpaces B S hS}
@@ -55,7 +60,7 @@ theorem isFlat_of_isRetractOfFiniteFree {Y : AlgebraicSpaces B S hS}
     AlgebraicGeometry.SheafOfModules.IsFlat.{u, u + 1, u, u}
       (O := (smallEtaleRingedTopos B S hS Y).O) M :=
   Stacks.SheafOfModules.isFlat_of_isRetractOfFiniteFree
-    (Y := smallEtaleRingedSite B S hS Y.1 Y.2) M hM
+    (Y := smallEtaleRingedSite B S hS Y.obj Y.property) M hM
 
 /-- A zero `𝒪_Y`-module is flat. -/
 theorem isFlat_of_isZero {Y : AlgebraicSpaces B S hS}
@@ -65,14 +70,16 @@ theorem isFlat_of_isZero {Y : AlgebraicSpaces B S hS}
   Stacks.SheafOfModules.FlatRetract.isFlat_of_retract _ (hM.to_ _ : M ⟶ SheafOfModules.unit _)
     (0 : SheafOfModules.unit _ ⟶ M) (hM.eq_of_src _ _)
     (Stacks.SheafOfModules.DerivedTensorProduct.isFlat_unit
-      (Y := smallEtaleRingedSite B S hS Y.1 Y.2))
+      (Y := smallEtaleRingedSite B S hS Y.obj Y.property))
 
 variable {B S hS} {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
 
 /-- Pullback of modules along a morphism of algebraic spaces is additive. -/
-instance pullbackModules_smallEtale_additive {X' Y' : AlgebraicSpaces B S hS} (g : X' ⟶ Y') :
+theorem pullbackModules_smallEtale_additive {X' Y' : AlgebraicSpaces B S hS} (g : X' ⟶ Y') :
     ((smallEtaleRingedToposHom B S hS g).toModulesHom.pullbackModules).Additive :=
   RingedToposHom.pullbackModules_additive (smallEtaleRingedToposHom B S hS g)
+
+attribute [local instance] AlgebraicGeometry.Space.pullbackModules_smallEtale_additive
 
 /-- **The derived pullback of a bounded above complex of flat modules is its degreewise
 pullback**, as an isomorphism. -/

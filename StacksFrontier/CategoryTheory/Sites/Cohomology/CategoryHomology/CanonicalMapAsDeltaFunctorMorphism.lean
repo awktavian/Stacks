@@ -5,6 +5,7 @@ public import StacksFrontier.CategoryTheory.Abelian.DeltaFunctor.LeftDerivedNatT
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.CategoryHomology.DerivedColimits
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.CategoryHomology.SimplicialReplacementChainMap
 import StacksCore.Tactic.StacksAttribute
+import Mathlib.CategoryTheory.Abelian.FunctorCategory
 
 /-!
 # The canonical map on the homology of a category is a morphism of δ-functors

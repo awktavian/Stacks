@@ -116,12 +116,12 @@ in general but only spends one `c` when `d = 0`. `DualSituation.exists_sum_powQu
 case `e + 2c = n`; `CanDualSituation.exists_sum_powQuotSmul` supplies `σ'` and is where
 Tag 0GAC is stated with no hypothesis on `σ'`. -/
 theorem exists_sum_powQuotSmul_of_le (M : ANCModule I n c)
-    (φ : resModule I n M.1 →ₗ[A] powQuot I n n) {g f e k : ℕ}
+    (φ : resModule I n M.val →ₗ[A] powQuot I n n) {g f e k : ℕ}
     (hgf : g + c = f) (hk : max S.d 1 = k + 1) (he : f + k * c = e) (hen : e ≤ n)
     (hq : S.q₀ ≤ f) (σ' : S.H M.dual 0 (e : ℤ))
     (hσ : S.ev M e (hq.trans (Nat.le.intro he)) σ' = (powQuotLe I hen).comp φ) :
     ∃ (N : ℕ) (a : Fin N → A) (ha : ∀ i, a i ∈ I ^ c)
-      (ψ : Fin N → (resModule I n M.1 →ₗ[A] powQuot I g n)),
+      (ψ : Fin N → (resModule I n M.val →ₗ[A] powQuot I g n)),
       (powQuotLe I ((Nat.le.intro he).trans hen)).comp φ =
         ∑ i, (powQuotSmul I (ha i) hgf).comp (ψ i) := by
   obtain ⟨t, ht⟩ := S.exists_ev_secM_eq M hk he hq σ'
@@ -204,14 +204,14 @@ structure CanDualSituation (A : Type u) [CommRing A] [IsNoetherianRing A] (I : I
   `φ : M → I^q/I^{q+n}`: the map `χ : p^*M → 𝒪_{Yₙ}(q)` that `φ` induces through Tag 0GA7(2),
   read as a section of `(p^*M)^∨(q)` using that `𝒪_{Yₙ}(q)` is invertible. -/
   secDual : ∀ (M : ANCModule I n c) (q : ℕ),
-    (resModule I n M.1 →ₗ[A] powQuot I q n) →ₗ[A] Hdual M q
+    (resModule I n M.val →ₗ[A] powQuot I q n) →ₗ[A] Hdual M q
   /-- Evaluating a section of `(p^*M)^∨(q)` against the elements of `M`, defined for
   `q ≥ q(S)`, where Tag 0GA7(2) identifies `Γ(Yₙ, 𝒪_{Yₙ}(q))` with `I^q/I^{q+n}`. -/
   evDual : ∀ (M : ANCModule I n c) (q : ℕ), toSituation.q₀ ≤ q →
-    Hdual M q →ₗ[A] (resModule I n M.1 →ₗ[A] powQuot I q n)
+    Hdual M q →ₗ[A] (resModule I n M.val →ₗ[A] powQuot I q n)
   /-- Evaluating the section attached to `φ` returns `φ`. -/
   evDual_secDual : ∀ (M : ANCModule I n c) (q : ℕ) (hq : toSituation.q₀ ≤ q)
-      (φ : resModule I n M.1 →ₗ[A] powQuot I q n), evDual M q hq (secDual M q φ) = φ
+      (φ : resModule I n M.val →ₗ[A] powQuot I q n), evDual M q hq (secDual M q φ) = φ
   /-- The evaluation is natural in the twist. -/
   evDual_Hdualtr : ∀ (M : ANCModule I n c) (q q' : ℕ) (hq : toSituation.q₀ ≤ q)
       (hq' : toSituation.q₀ ≤ q') (h : q' ≤ q) (σ : Hdual M q),
@@ -303,13 +303,13 @@ theorem surjective_canToImg (hd : S.d = 0) (M : ANCModule I n c) (q : ℕ) :
 that `φ` determines, pushed one twist down into the sections of `im(can)(n - c)`, which is
 possible because `coker(can)` is supported on `Y_c` (`exists_imgToDual_eq_Hdualtr`). -/
 noncomputable def imgSectionOfHom (M : ANCModule I n c)
-    (φ : resModule I n M.1 →ₗ[A] powQuot I n n) (e : ℕ) (hen : e + c = n) : S.Himg M e :=
+    (φ : resModule I n M.val →ₗ[A] powQuot I n n) (e : ℕ) (hen : e + c = n) : S.Himg M e :=
   (S.exists_imgToDual_eq_Hdualtr M hen (S.secDual M n φ)).choose
 
 /-- `imgSectionOfHom` is a preimage, under the inclusion of the image of `can`, of the section
 `σ` that `φ` determines, twisted down to level `n - c`. -/
 theorem imgToDual_imgSectionOfHom (M : ANCModule I n c)
-    (φ : resModule I n M.1 →ₗ[A] powQuot I n n) (e : ℕ) (hen : e + c = n) :
+    (φ : resModule I n M.val →ₗ[A] powQuot I n n) (e : ℕ) (hen : e + c = n) :
     S.imgToDual M e (S.imgSectionOfHom M φ e hen) =
       S.Hdualtr M n e (Nat.le.intro hen) (S.secDual M n φ) :=
   (S.exists_imgToDual_eq_Hdualtr M hen (S.secDual M n φ)).choose_spec
@@ -317,7 +317,7 @@ theorem imgToDual_imgSectionOfHom (M : ANCModule I n c)
 /-- Evaluating `imgSectionOfHom` against the elements of `M` is `φ` twisted down to level
 `n - c`. -/
 theorem evDual_imgToDual_imgSectionOfHom (M : ANCModule I n c)
-    (φ : resModule I n M.1 →ₗ[A] powQuot I n n) (e : ℕ) (hen : e + c = n) (hq : S.q₀ ≤ e) :
+    (φ : resModule I n M.val →ₗ[A] powQuot I n n) (e : ℕ) (hen : e + c = n) (hq : S.q₀ ≤ e) :
     S.evDual M e hq (S.imgToDual M e (S.imgSectionOfHom M φ e hen)) =
       (powQuotLe I (Nat.le.intro hen)).comp φ := by
   have hen' : e ≤ n := Nat.le.intro hen
@@ -332,14 +332,14 @@ supported on `Y_c`.
 
 The two levels are the parameters `e₁ = n - c` and `e = n - 2c`. -/
 noncomputable def dualSectionOfHom (M : ANCModule I n c)
-    (φ : resModule I n M.1 →ₗ[A] powQuot I n n) (e e₁ : ℕ) (he : e + c = e₁)
+    (φ : resModule I n M.val →ₗ[A] powQuot I n n) (e e₁ : ℕ) (he : e + c = e₁)
     (hen : e₁ + c = n) : S.H M.dual 0 (e : ℤ) :=
   (S.exists_canToImg_eq_Himgtr M he (S.imgSectionOfHom M φ e₁ hen)).choose
 
 /-- `dualSectionOfHom` is a preimage, under `can` onto its image, of `imgSectionOfHom` twisted
 down to level `n - 2c`. -/
 theorem canToImg_dualSectionOfHom (M : ANCModule I n c)
-    (φ : resModule I n M.1 →ₗ[A] powQuot I n n) (e e₁ : ℕ) (he : e + c = e₁)
+    (φ : resModule I n M.val →ₗ[A] powQuot I n n) (e e₁ : ℕ) (he : e + c = e₁)
     (hen : e₁ + c = n) :
     S.canToImg M e (S.dualSectionOfHom M φ e e₁ he hen) =
       S.Himgtr M e₁ e (Nat.le.intro he) (S.imgSectionOfHom M φ e₁ hen) :=
@@ -353,7 +353,7 @@ The source's argument: evaluating `σ'` is evaluating `can(σ')` (`evDual_can`),
 image of the cokernel step (`canToImg_dualSectionOfHom` and `imgToDual_Himgtr`), whose
 evaluation is `φ` twisted down (`evDual_imgToDual_imgSectionOfHom`). -/
 theorem ev_dualSectionOfHom (M : ANCModule I n c)
-    (φ : resModule I n M.1 →ₗ[A] powQuot I n n) (e e₁ : ℕ) (he : e + c = e₁)
+    (φ : resModule I n M.val →ₗ[A] powQuot I n n) (e e₁ : ℕ) (he : e + c = e₁)
     (hen : e₁ + c = n) (hq : S.q₀ ≤ e) (hn : e ≤ n) :
     S.ev M e hq (S.dualSectionOfHom M φ e e₁ he hen) = (powQuotLe I hn).comp φ := by
   have h1 : e ≤ e₁ := Nat.le.intro he
@@ -369,7 +369,7 @@ surjective once `H¹(X, ker(can)(q))` vanishes (`surjective_canToImg`).
 
 This is what brings the `d = 0` case of Tag 0GAC out at the levels the tag states. -/
 theorem exists_ev_eq_of_d_eq_zero (M : ANCModule I n c)
-    (φ : resModule I n M.1 →ₗ[A] powQuot I n n) (e : ℕ) (hd : S.d = 0) (hen : e + c = n)
+    (φ : resModule I n M.val →ₗ[A] powQuot I n n) (e : ℕ) (hd : S.d = 0) (hen : e + c = n)
     (hq : S.q₀ ≤ e) (hn : e ≤ n) :
     ∃ σ' : S.H M.dual 0 (e : ℤ), S.ev M e hq σ' = (powQuotLe I hn).comp φ := by
   obtain ⟨σ', hσ'⟩ := S.surjective_canToImg hd M e (S.imgSectionOfHom M φ e hen)
@@ -409,10 +409,10 @@ the tag is registered on its instance at the blowup itself,
 `Stacks.LocalCohomology.UniformityIII.exists_sum_powQuotSmul_blowup`, whose only hypotheses are the
 tag's own. -/
 theorem exists_sum_powQuotSmul (M : ANCModule I n c)
-    (φ : resModule I n M.1 →ₗ[A] powQuot I n n) {g f : ℕ}
+    (φ : resModule I n M.val →ₗ[A] powQuot I n n) {g f : ℕ}
     (hgf : g + c = f) (hf : f + (1 + S.d) * c = n) (hq : S.q₀ ≤ f) :
     ∃ (N : ℕ) (a : Fin N → A) (ha : ∀ i, a i ∈ I ^ c)
-      (ψ : Fin N → (resModule I n M.1 →ₗ[A] powQuot I g n)),
+      (ψ : Fin N → (resModule I n M.val →ₗ[A] powQuot I g n)),
       (powQuotLe I (Nat.le.intro hf)).comp φ =
         ∑ i, (powQuotSmul I (ha i) hgf).comp (ψ i) := by
   have hfn : f ≤ n := Nat.le.intro hf
@@ -563,8 +563,7 @@ theorem exists_tmul_powQuotGen
       (ModuleCat.of (A ⧸ (Ideal.span {x} : Ideal A) ^ n)
         (Module.Dual (A ⧸ (Ideal.span {x} : Ideal A) ^ n) M))) :
     ∃ lam, t = powQuotGen x n q ⊗ₜ[A] lam := by
-  induction t using TensorProduct.induction_on with
-  | zero => exact ⟨0, (TensorProduct.tmul_zero _ _).symm⟩
+  induction t using TensorProduct.inductionOn with
   | tmul y lam =>
     obtain ⟨a, rfl⟩ := exists_smul_powQuotGen x n q y
     exact ⟨a • lam, TensorProduct.smul_tmul _ _ _⟩
@@ -641,9 +640,9 @@ noncomputable def principalCanDualSituation (hx : x ∈ nonZeroDivisors A) (hcn 
     Himgtr := fun M q q' h =>
       (affineDualSituation (Ideal.span {x}) n c hcn).Htr M.dual 0 (q : ℤ) (q' : ℤ)
         (by exact_mod_cast h)
-    secDual := fun M q => (dualHomTensorEquiv x n q hx M.1).symm.toLinearMap
+    secDual := fun M q => (dualHomTensorEquiv x n q hx M.val).symm.toLinearMap
     evDual := fun M q hq => (affineDualSituation (Ideal.span {x}) n c hcn).ev M q hq
-    evDual_secDual := fun M q _ φ => (dualHomTensorEquiv x n q hx M.1).apply_symm_apply φ
+    evDual_secDual := fun M q _ φ => (dualHomTensorEquiv x n q hx M.val).apply_symm_apply φ
     evDual_Hdualtr := fun M q q' hq hq' h σ =>
       (affineDualSituation (Ideal.span {x}) n c hcn).ev_Htr M q q' hq hq' h
         (by exact_mod_cast h) σ
@@ -671,15 +670,15 @@ the duality step of Tag 0GAC is not a statement about zero modules there. -/
 theorem bijective_principalCanDualSituation_secDual (hx : x ∈ nonZeroDivisors A) (hcn : c ≤ n)
     (M : ANCModule (Ideal.span {x}) n c) (q : ℕ) :
     Function.Bijective ((principalCanDualSituation x n c hx hcn).secDual M q) :=
-  (dualHomTensorEquiv x n q hx M.1).symm.bijective
+  (dualHomTensorEquiv x n q hx M.val).symm.bijective
 
 /-- The witness is not degenerate: the sections of `(p^*M)^∨` it supplies are nonzero whenever
 the dual `M^∨` is. -/
 theorem nontrivial_principalCanDualSituation_Hdual (hx : x ∈ nonZeroDivisors A) (hcn : c ≤ n)
     (M : ANCModule (Ideal.span {x}) n c)
-    (h : Nontrivial (resModule (Ideal.span {x}) n (M.dual).1)) :
+    (h : Nontrivial (resModule (Ideal.span {x}) n (M.dual).val)) :
     Nontrivial ((principalCanDualSituation x n c hx hcn).Hdual M 0) :=
-  nontrivial_affineH_zero (Ideal.span {x}) n (M.dual).1 h
+  nontrivial_affineH_zero (Ideal.span {x}) n (M.dual).val h
 
 end PrincipalCanDualSituation
 

@@ -127,33 +127,33 @@ theorem isLocalization_appTop_of_isPullback_of_etale
     obtain ⟨f, hf, hxf⟩ := (isAffineOpen_top U).exists_basicOpen_le
       (V := g ⁻¹ᵁ V) ⟨x, hxV⟩ (Set.mem_univ x)
     exact Opens.mem_iSup.mpr ⟨⟨f, V, hV, hf⟩, hxf⟩
-  let : ∀ r : s, Algebra Γ(U, ⊤) Γ(W, W.basicOpen (p.appTop r.1)) := fun r =>
-    ((algebraMap Γ(W, ⊤) Γ(W, W.basicOpen (p.appTop r.1))).comp p.appTop.hom).toAlgebra
-  let : ∀ r : s, Algebra Γ(U, U.basicOpen r.1) Γ(W, W.basicOpen (p.appTop r.1)) := fun r =>
-    (p.appLE (U.basicOpen r.1) (W.basicOpen (p.appTop r.1))
-      (Scheme.preimage_basicOpen_top p r.1).ge).hom.toAlgebra
-  have : ∀ r : s, IsScalarTower Γ(U, ⊤) Γ(W, ⊤) Γ(W, W.basicOpen (p.appTop r.1)) := fun r =>
+  let : ∀ r : s, Algebra Γ(U, ⊤) Γ(W, W.basicOpen (p.appTop r.val)) := fun r =>
+    ((algebraMap Γ(W, ⊤) Γ(W, W.basicOpen (p.appTop r.val))).comp p.appTop.hom).toAlgebra
+  let : ∀ r : s, Algebra Γ(U, U.basicOpen r.val) Γ(W, W.basicOpen (p.appTop r.val)) := fun r =>
+    (p.appLE (U.basicOpen r.val) (W.basicOpen (p.appTop r.val))
+      (Scheme.preimage_basicOpen_top p r.val).ge).hom.toAlgebra
+  have : ∀ r : s, IsScalarTower Γ(U, ⊤) Γ(W, ⊤) Γ(W, W.basicOpen (p.appTop r.val)) := fun r =>
     IsScalarTower.of_algebraMap_eq fun _ => rfl
-  have : ∀ r : s, IsScalarTower Γ(U, ⊤) Γ(U, U.basicOpen r.1)
-      Γ(W, W.basicOpen (p.appTop r.1)) := fun r => by
+  have : ∀ r : s, IsScalarTower Γ(U, ⊤) Γ(U, U.basicOpen r.val)
+      Γ(W, W.basicOpen (p.appTop r.val)) := fun r => by
     refine IsScalarTower.of_algebraMap_eq fun x => ?_
-    have e : U.presheaf.map (homOfLE (U.basicOpen_le r.1)).op ≫
-        p.appLE (U.basicOpen r.1) (W.basicOpen (p.appTop r.1))
-          (Scheme.preimage_basicOpen_top p r.1).ge =
-        p.appTop ≫ W.presheaf.map (homOfLE (W.basicOpen_le (p.appTop r.1))).op := by
+    have e : U.presheaf.map (homOfLE (U.basicOpen_le r.val)).op ≫
+        p.appLE (U.basicOpen r.val) (W.basicOpen (p.appTop r.val))
+          (Scheme.preimage_basicOpen_top p r.val).ge =
+        p.appTop ≫ W.presheaf.map (homOfLE (W.basicOpen_le (p.appTop r.val))).op := by
       rw [Scheme.Hom.map_appLE]
       rfl
     exact (ConcreteCategory.congr_hom e x).symm
-  have : ∀ r : s, IsLocalization.Away (algebraMap Γ(U, ⊤) Γ(W, ⊤) r.1)
-      Γ(W, W.basicOpen (p.appTop r.1)) := fun r =>
-    (isAffineOpen_top W).isLocalization_basicOpen (p.appTop r.1)
-  have : ∀ r : s, IsLocalization.Away r.1 Γ(U, U.basicOpen r.1) := fun r =>
-    (isAffineOpen_top U).isLocalization_basicOpen r.1
-  refine IsLocalization.nonZeroDivisors_of_away_span s hs (fun r => Γ(U, U.basicOpen r.1))
-    (fun r => Γ(W, W.basicOpen (p.appTop r.1))) (finite_minimalPrimes_appTop U hfinU)
+  have : ∀ r : s, IsLocalization.Away (algebraMap Γ(U, ⊤) Γ(W, ⊤) r.val)
+      Γ(W, W.basicOpen (p.appTop r.val)) := fun r =>
+    (isAffineOpen_top W).isLocalization_basicOpen (p.appTop r.val)
+  have : ∀ r : s, IsLocalization.Away r.val Γ(U, U.basicOpen r.val) := fun r =>
+    (isAffineOpen_top U).isLocalization_basicOpen r.val
+  refine IsLocalization.nonZeroDivisors_of_away_span s hs (fun r => Γ(U, U.basicOpen r.val))
+    (fun r => Γ(W, W.basicOpen (p.appTop r.val))) (finite_minimalPrimes_appTop U hfinU)
     (exists_mem_minimalPrimes_of_notMem_nonZeroDivisors ⊤ (isAffineOpen_top U) hwaU)
     fun r => ?_
-  obtain ⟨V, hV, hr⟩ := r.2
-  exact isLocalization_appLE_basicOpen_of_isPullback hwa hfin H V hV (hq V hV) r.1 hr
+  obtain ⟨V, hV, hr⟩ := r.property
+  exact isLocalization_appLE_basicOpen_of_isPullback hwa hfin H V hV (hq V hV) r.val hr
 
 end AlgebraicGeometry

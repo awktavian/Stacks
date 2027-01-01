@@ -8,6 +8,7 @@ public import StacksFrontier.AlgebraicGeometry.Stacks.RelativePropertyRepresente
 public import StacksFrontier.AlgebraicGeometry.Stacks.RepresentedTwoFibreProductProjections
 public import StacksFrontier.AlgebraicGeometry.Stacks.RepresentingMapFunctorial
 public import StacksFrontier.AlgebraicGeometry.Stacks.SeparatedMorphism
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Stacks 04YR at a scheme-valued point, and the conditions of Stacks 04YS it gives
@@ -138,13 +139,13 @@ representing presheaves is `b : h_U ⟶ G`, and a presheaf `T` representing the 
 along `y`, the structural morphism of the lower-shriek extension of `T` has `P` if and only if the
 base change of the induced morphism `F ⟶ G` along `b` has `P`. -/
 theorem prop_relocalize_iff_prop_pullbackFst_representingMap (U : BigFppfOver B S hS)
-    (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒞.val.obj) (hy : y ⋙ 𝒞.val.p = Over.map U.hom)
-    (T : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
+    (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒞.val.obj) (hy : y ⋙ 𝒞.val.p = Over.map U.hom)
+    (T : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
     (eT : StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map U.hom) 𝒜.val.p 𝒞.val.p y
         (CatFiberedInGroupoids.homFunctor a))
       (presheafOfCategories (T ⋙ typeToCat)).p)
-    (hT : IsAlgebraicSpace B U.left.1 U.left.2 T) (b : yoneda.obj U ⟶ G)
+    (hT : IsAlgebraicSpace B U.left.obj U.left.property T) (b : yoneda.obj U ⟶ G)
     (hb : representingMap B S hS (schemeSlice B S hS U) 𝒞 (yoneda.obj U) G
       (schemeSliceEquivalenceOver B S hS U) eG (schemeSliceMap B S hS U y hy) = b) :
     P (ObjectProperty.homMk (pullback.fst b (representingMap B S hS 𝒜 𝒞 F G eF eG a)) :
@@ -155,7 +156,7 @@ theorem prop_relocalize_iff_prop_pullbackFst_representingMap (U : BigFppfOver B 
         (⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩ : AlgebraicSpaces B S hS)) ↔
       P (ObjectProperty.homMk (OverShriek.relocalizeToYoneda U.hom T) :
         (⟨(OverShriek.relocalizePresheafFunctor U.hom).obj T,
-            isAlgebraicSpace_viewOver B U.left.1 S U.left.2 hS U.hom T hT⟩ :
+            isAlgebraicSpace_viewOver B U.left.obj S U.left.property hS U.hom T hT⟩ :
           AlgebraicSpaces B S hS) ⟶
         (⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩ : AlgebraicSpaces B S hS)) := by
   subst hb
@@ -179,16 +180,16 @@ theorem prop_representingMap_of_relativeProperty
       P (ObjectProperty.homMk k : (⟨X, hX⟩ : AlgebraicSpaces B S hS) ⟶ ⟨Y, hY⟩))
     (ha : IsRepresentableByAlgebraicSpaces B S hS a.hom)
     (hP : ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒞.val.obj)
+      (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒞.val.obj)
       (_hy : y ⋙ 𝒞.val.p = Over.map U.hom)
-      (T : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-      (hT : IsAlgebraicSpace B U.left.1 U.left.2 T),
+      (T : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+      (hT : IsAlgebraicSpace B U.left.obj U.left.property T),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map U.hom) 𝒜.val.p 𝒞.val.p y
           (CatFiberedInGroupoids.homFunctor a))
         (presheafOfCategories (T ⋙ typeToCat)).p) →
       P (algebraicSpaceMap B S hS U
-        ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨T, hT⟩))) :
+        ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨T, hT⟩))) :
     P (ObjectProperty.homMk (representingMap B S hS 𝒜 𝒞 F G eF eG a) :
       (⟨F, hF⟩ : AlgebraicSpaces B S hS) ⟶ (⟨G, hG⟩ : AlgebraicSpaces B S hS)) := by
   refine hdetect F G hF hG _ (fun V v => ?_)
@@ -211,15 +212,15 @@ theorem relativeProperty_of_prop_representingMap [P.IsStableUnderBaseChange]
     (hprop : P (ObjectProperty.homMk (representingMap B S hS 𝒜 𝒞 F G eF eG a) :
       (⟨F, hF⟩ : AlgebraicSpaces B S hS) ⟶ (⟨G, hG⟩ : AlgebraicSpaces B S hS)))
     (U : BigFppfOver B S hS)
-    (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒞.val.obj) (hy : y ⋙ 𝒞.val.p = Over.map U.hom)
-    (T : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-    (hT : IsAlgebraicSpace B U.left.1 U.left.2 T)
+    (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒞.val.obj) (hy : y ⋙ 𝒞.val.p = Over.map U.hom)
+    (T : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+    (hT : IsAlgebraicSpace B U.left.obj U.left.property T)
     (he : Nonempty (StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map U.hom) 𝒜.val.p 𝒞.val.p y
         (CatFiberedInGroupoids.homFunctor a))
       (presheafOfCategories (T ⋙ typeToCat)).p)) :
     P (algebraicSpaceMap B S hS U
-      ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨T, hT⟩)) := by
+      ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨T, hT⟩)) := by
   obtain ⟨eT⟩ := he
   refine (prop_algebraicSpaceMap_iff B S hS P U T hT).mpr ?_
   refine (prop_relocalize_iff_prop_pullbackFst_representingMap B S hS P a F G hF hG eF eG U y hy
@@ -369,12 +370,12 @@ private theorem relativeDiagonal_condition_iff_presheaf_diagonal
     (IsRepresentableByAlgebraicSpaces B S hS
         (relativeDiagonal.{u, u, u + 1} B S hS 𝒰 𝒴' f').hom →
       (∀ (U : BigFppfOver B S hS)
-        (y : BigFppfOver B U.left.1 U.left.2 ⥤
+        (y : BigFppfOver B U.left.obj U.left.property ⥤
           (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1} f' f').pt.val.obj)
         (_hy : y ⋙ (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1}
           f' f').pt.val.p = Over.map U.hom)
-        (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-        (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+        (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+        (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom) 𝒰.val.p
             (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1} f' f').pt.val.p y
@@ -383,18 +384,19 @@ private theorem relativeDiagonal_condition_iff_presheaf_diagonal
           (presheafOfCategories (F ⋙ typeToCat)).p) →
         (Q.inverseImage (BigFppfOver.toScheme B S hS)).presheaf
           (algebraicSpaceMap B S hS U
-            ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)).hom) →
+            ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
+                ⟨F, hF⟩)).hom) →
       (Q.inverseImage (BigFppfOver.toScheme B S hS)).presheaf
         (pullback.diagonal (representingMap B S hS 𝒰 𝒴' A H eA eH f'))) ∧
     ((Q.inverseImage (BigFppfOver.toScheme B S hS)).presheaf
         (pullback.diagonal (representingMap B S hS 𝒰 𝒴' A H eA eH f')) →
       ∀ (U : BigFppfOver B S hS)
-        (y : BigFppfOver B U.left.1 U.left.2 ⥤
+        (y : BigFppfOver B U.left.obj U.left.property ⥤
           (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1} f' f').pt.val.obj)
         (_hy : y ⋙ (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1}
           f' f').pt.val.p = Over.map U.hom)
-        (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-        (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+        (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+        (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom) 𝒰.val.p
             (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1} f' f').pt.val.p y
@@ -403,7 +405,8 @@ private theorem relativeDiagonal_condition_iff_presheaf_diagonal
           (presheafOfCategories (F ⋙ typeToCat)).p) →
         (Q.inverseImage (BigFppfOver.toScheme B S hS)).presheaf
           (algebraicSpaceMap B S hS U
-            ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)).hom) := by
+            ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
+                ⟨F, hF⟩)).hom) := by
   have hQ := MorphismProperty.IsStableUnderBaseChange.respectsIso (P := Q)
   let P : MorphismProperty (AlgebraicSpaces B S hS) :=
     fun _ _ k => (Q.inverseImage (BigFppfOver.toScheme B S hS)).presheaf k.hom
@@ -455,12 +458,12 @@ target are representable by algebraic spaces is locally of finite type in the se
 Stacks 04XB. -/
 theorem isLocallyOfFiniteType_relativeDiagonal_of_representing :
     ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤
+      (y : BigFppfOver B U.left.obj U.left.property ⥤
         (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1} f' f').pt.val.obj)
       (_hy : y ⋙ (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1}
         f' f').pt.val.p = Over.map U.hom)
-      (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+      (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map U.hom) 𝒰.val.p
           (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1} f' f').pt.val.p y
@@ -471,7 +474,8 @@ theorem isLocallyOfFiniteType_relativeDiagonal_of_representing :
         (@AlgebraicGeometry.LocallyOfFiniteType.{u} : MorphismProperty Scheme.{u})
         (BigFppfOver.toScheme B S hS)).presheaf
           (algebraicSpaceMap B S hS U
-            ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)).hom :=
+            ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
+                ⟨F, hF⟩)).hom :=
   (relativeDiagonal_condition_iff_presheaf_diagonal B S hS 𝒰 𝒴' f' A H eA eH hA hH T eT hT
     (@AlgebraicGeometry.LocallyOfFiniteType.{u} : MorphismProperty Scheme.{u})).2
     (presheaf_locallyOfFiniteType_pullbackDiagonal B S hS

@@ -128,8 +128,8 @@ of the functors of Stacks 03G2, part (4) and Stacks 03LP is a continuous functor
 theorem isContinuous_smallBaseChange_comp_smallEtalePostcomp (g : X ⟶ Y)
     (hg : IsEtale B S hS g.hom) (hrep : yoneda.relativelyRepresentable g.hom) :
     (smallBaseChange B S hS g hrep ⋙ smallEtalePostcomp B S hS g hg).IsContinuous
-      (SmallEtale.topology B S hS Y.1) (SmallEtale.topology B S hS Y.1) :=
-  Functor.isContinuous_comp _ _ _ (SmallEtale.topology B S hS X.1) _
+      (SmallEtale.topology B S hS Y.obj) (SmallEtale.topology B S hS Y.obj) :=
+  Functor.isContinuous_comp _ _ _ (SmallEtale.topology B S hS X.obj) _
 
 end Continuity
 
@@ -137,26 +137,26 @@ attribute [local instance] isContinuous_smallBaseChange_comp_smallEtalePostcomp
 
 variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (het : IsEtale B S hS f.hom)
   (hsep : IsSeparated B S hS f.hom)
-  (M : Modules.{u, u} B S hS (selfFibreSquare B S hS f).1 (selfFibreSquare B S hS f).2)
+  (M : Modules.{u, u} B S hS (selfFibreSquare B S hS f).obj (selfFibreSquare B S hS f).property)
 
 /-- **The structure map of the composite chart functor at the diagonal:** restriction of regular
 functions along the cartesian projection `V ×_{X ×_Y X} X ⟶ V`, which is the counit of
 `AlgebraicGeometry.Space.smallEtalePostcompBaseChangeAdjunction`. -/
 noncomputable def diagonalChartSharp :
-    smallEtaleRingSheaf B S hS (selfFibreSquare B S hS f).1 (selfFibreSquare B S hS f).2 ⟶
+    smallEtaleRingSheaf B S hS (selfFibreSquare B S hS f).obj (selfFibreSquare B S hS f).property ⟶
       ((smallBaseChange B S hS (selfFibreDiagonal B S hS f)
               (relativelyRepresentable_selfFibreDiagonal B S hS f hsep) ⋙
             smallEtalePostcomp B S hS (selfFibreDiagonal B S hS f)
               (isEtale_selfFibreDiagonal B S hS f het)).sheafPushforwardContinuous RingCat.{u}
-          (SmallEtale.topology B S hS (selfFibreSquare B S hS f).1)
-          (SmallEtale.topology B S hS (selfFibreSquare B S hS f).1)).obj
-        (smallEtaleRingSheaf B S hS (selfFibreSquare B S hS f).1
-          (selfFibreSquare B S hS f).2) where
+          (SmallEtale.topology B S hS (selfFibreSquare B S hS f).obj)
+          (SmallEtale.topology B S hS (selfFibreSquare B S hS f).obj)).obj
+        (smallEtaleRingSheaf B S hS (selfFibreSquare B S hS f).obj
+          (selfFibreSquare B S hS f).property) where
   hom := Functor.whiskerRight (NatTrans.op (smallEtalePostcompBaseChangeAdjunction B S hS
       (selfFibreDiagonal B S hS f) (isEtale_selfFibreDiagonal B S hS f het)
       (relativelyRepresentable_selfFibreDiagonal B S hS f hsep)).counit)
-    (smallEtaleRingSheaf B S hS (selfFibreSquare B S hS f).1
-      (selfFibreSquare B S hS f).2).obj
+    (smallEtaleRingSheaf B S hS (selfFibreSquare B S hS f).obj
+      (selfFibreSquare B S hS f).property).obj
 
 /-- **The two structure maps of the double restriction compose to the structure map of the
 composite chart functor.**  This is `AlgebraicGeometry.Space.smallBaseChangeSharp_counit`, read
@@ -166,8 +166,8 @@ theorem smallBaseChangeSharp_comp_etaleRestrictionRingMap :
           (relativelyRepresentable_selfFibreDiagonal B S hS f hsep) ≫
         ((smallBaseChange B S hS (selfFibreDiagonal B S hS f)
             (relativelyRepresentable_selfFibreDiagonal B S hS f hsep)).sheafPushforwardContinuous
-          RingCat.{u} (SmallEtale.topology B S hS (selfFibreSquare B S hS f).1)
-            (SmallEtale.topology B S hS X.1)).map
+          RingCat.{u} (SmallEtale.topology B S hS (selfFibreSquare B S hS f).obj)
+            (SmallEtale.topology B S hS X.obj)).map
           (etaleRestrictionSharp B S hS (selfFibreDiagonal B S hS f)
             (isEtale_selfFibreDiagonal B S hS f het)) =
       diagonalChartSharp B S hS f het hsep :=
@@ -254,7 +254,7 @@ clopen diagonal.
 Stacks 0HAP assumes `f` quasi-compact and `ℱ` quasi-coherent; neither hypothesis is used here,
 see the implementation notes. -/
 @[stacks 0HAP]
-noncomputable def counitSplitEpiOfSeparatedEtale (F : Modules.{u, u} B S hS X.1 X.2) :
+noncomputable def counitSplitEpiOfSeparatedEtale (F : Modules.{u, u} B S hS X.obj X.property) :
     SplitEpi ((modulePullbackAdjunction B S hS f).counit.app F) :=
   counitSplitEpiOfSplitEpiChartUnit B S hS f het hsep F
     (splitEpiDiagonalChartUnit B S hS f het hsep _)

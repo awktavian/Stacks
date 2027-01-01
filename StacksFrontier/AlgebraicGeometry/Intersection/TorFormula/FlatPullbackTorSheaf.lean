@@ -69,7 +69,6 @@ namespace AlgebraicGeometry.TorFormula
 attribute [local instance 100000] HasDerivedCategory.standard
 
 attribute [local implicit_reducible] StacksDraft.KFlat.modulePullback
-  CategoryTheory.sheafCompose AlgebraicGeometry.SheafedSpace.sheaf
 
 /-- **The derived tensor product of two modules, computed on K-flat representatives.** If the
 classes of the K-flat complexes `A` and `B` in `D(𝒪_Z)` are `ℱ` and `𝒢` placed in degree `0`,

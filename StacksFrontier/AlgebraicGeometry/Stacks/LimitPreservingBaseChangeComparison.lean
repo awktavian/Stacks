@@ -98,21 +98,21 @@ fibre of `𝒳 ×_𝒴 𝒵` over `V` is sent to the pair `(U, P.x, h)`, `(U, P.
 chosen pullback along `h` of the comparison isomorphism of `P`, and a morphism to its two
 components conjugated by the comparisons of the chosen pullbacks. -/
 noncomputable def splitFiberTwoFibreProductComparisonApp (V : BigFppfOver B S hS) :
-    letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-    letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
-    letI : 𝒵.val.p.IsFibered := 𝒵.2.isFibered
+    letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+    letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
+    letI : 𝒵.val.p.IsFibered := 𝒵.property.isFibered
     letI : (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).val.p.IsFibered :=
-      (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).2.isFibered
+      (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).property.isFibered
     (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).val.p.SplitFiber V ⥤
       CategoricalPullback (splitFiberMap B S hS p V) (splitFiberMap B S hS q V) :=
-  letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-  letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
-  letI : 𝒵.val.p.IsFibered := 𝒵.2.isFibered
+  letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+  letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
+  letI : 𝒵.val.p.IsFibered := 𝒵.property.isFibered
   letI : (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).val.p.IsFibered :=
-    (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).2.isFibered
+    (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).property.isFibered
   letI : (TwoFibreProductOver.structureFunctor 𝒳.val.p 𝒵.val.p 𝒴.val.p
       (CatFiberedInGroupoids.homFunctor p) (CatFiberedInGroupoids.homFunctor q)).IsFibered :=
-    (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).2.isFibered
+    (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).property.isFibered
   let hp := isFibredOneMorphism B S hS p
   let hq := isFibredOneMorphism B S hS q
   let tf := fun (U : BigFppfOver B S hS) =>
@@ -168,11 +168,11 @@ noncomputable def splitFiberTwoFibreProductComparisonApp (V : BigFppfOver B S hS
 isomorphism. -/
 lemma splitFiberTwoFibreProductComparisonApp_naturality
     {V V' : BigFppfOver B S hS} (g : V' ⟶ V) :
-    letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-    letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
-    letI : 𝒵.val.p.IsFibered := 𝒵.2.isFibered
+    letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+    letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
+    letI : 𝒵.val.p.IsFibered := 𝒵.property.isFibered
     letI : (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).val.p.IsFibered :=
-      (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).2.isFibered
+      (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).property.isFibered
     Functor.SplitFiber.restrict
           (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).val.p g ⋙
         splitFiberTwoFibreProductComparisonApp B S hS 𝒳 𝒴 𝒵 p q V' =
@@ -183,14 +183,14 @@ lemma splitFiberTwoFibreProductComparisonApp_naturality
           (splitFiberMap B S hS p V') (splitFiberMap B S hS q V')
           (eqToIso (splitFiberMap_naturality B S hS q g))
           (eqToIso (splitFiberMap_naturality B S hS p g).symm) := by
-  let : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-  let : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
-  let : 𝒵.val.p.IsFibered := 𝒵.2.isFibered
+  let : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+  let : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
+  let : 𝒵.val.p.IsFibered := 𝒵.property.isFibered
   let : (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).val.p.IsFibered :=
-    (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).2.isFibered
+    (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).property.isFibered
   let : (TwoFibreProductOver.structureFunctor 𝒳.val.p 𝒵.val.p 𝒴.val.p
       (CatFiberedInGroupoids.homFunctor p) (CatFiberedInGroupoids.homFunctor q)).IsFibered :=
-    (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).2.isFibered
+    (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).property.isFibered
   refine CategoryTheory.Functor.ext (fun o => ?_) (fun o o' α => ?_)
   · refine Cat.categoricalPullback_obj_ext rfl rfl ?_
     simp only [Functor.comp_obj, CategoricalPullback.map_obj_iso_hom, eqToIso.inv, eqToHom_app]
@@ -224,20 +224,20 @@ that turns the 2-fibre product of split fibres into the stage of
 `CategoryTheory.Cat.twoFibreProductDiagram`. -/
 noncomputable def splitFiberTwoFibreProductComparisonStage (E : I ⥤ BigFppfOver B S hS)
     (j : Iᵒᵖ) :
-    letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-    letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
-    letI : 𝒵.val.p.IsFibered := 𝒵.2.isFibered
+    letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+    letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
+    letI : 𝒵.val.p.IsFibered := 𝒵.property.isFibered
     letI : (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).val.p.IsFibered :=
-      (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).2.isFibered
+      (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).property.isFibered
     (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).val.p.SplitFiber (E.obj j.unop) ⥤
       CategoricalPullback
         ((fiberDiagramMap.{u, v, w, max (u + 1) v w, max u v} B S hS p E).app j).toFunctor
         ((fiberDiagramMap.{u, v, w, max (u + 1) v w, max u v} B S hS q E).app j).toFunctor :=
-  letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-  letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
-  letI : 𝒵.val.p.IsFibered := 𝒵.2.isFibered
+  letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+  letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
+  letI : 𝒵.val.p.IsFibered := 𝒵.property.isFibered
   letI : (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).val.p.IsFibered :=
-    (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).2.isFibered
+    (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).property.isFibered
   splitFiberTwoFibreProductComparisonApp B S hS 𝒳 𝒴 𝒵 p q (E.obj j.unop) ⋙
     CategoricalPullback.map (splitFiberMap B S hS p (E.obj j.unop))
       (splitFiberMap B S hS q (E.obj j.unop)) AsSmall.up AsSmall.up AsSmall.up
@@ -253,11 +253,11 @@ lift commutes with a change of cospan by
 `CategoryTheory.Cat.categoricalPullback_map_comp_asSmallMap`. -/
 lemma splitFiberTwoFibreProductComparisonStage_naturality (E : I ⥤ BigFppfOver B S hS)
     {j k : Iᵒᵖ} (s : j ⟶ k) :
-    letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-    letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
-    letI : 𝒵.val.p.IsFibered := 𝒵.2.isFibered
+    letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+    letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
+    letI : 𝒵.val.p.IsFibered := 𝒵.property.isFibered
     letI : (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).val.p.IsFibered :=
-      (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).2.isFibered
+      (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).property.isFibered
     Functor.SplitFiber.restrict
           (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).val.p (E.map s.unop) ⋙
         splitFiberTwoFibreProductComparisonStage B S hS 𝒳 𝒴 𝒵 p q E k =
@@ -274,11 +274,11 @@ lemma splitFiberTwoFibreProductComparisonStage_naturality (E : I ⥤ BigFppfOver
             (splitFiberMap_naturality B S hS q (E.map s.unop))))
           (eqToIso (congrArg (fun F => AsSmall.down ⋙ F ⋙ AsSmall.up)
             (splitFiberMap_naturality B S hS p (E.map s.unop)).symm)) :=
-  let : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-  let : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
-  let : 𝒵.val.p.IsFibered := 𝒵.2.isFibered
+  let : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+  let : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
+  let : 𝒵.val.p.IsFibered := 𝒵.property.isFibered
   let : (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).val.p.IsFibered :=
-    (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).2.isFibered
+    (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).property.isFibered
   Eq.trans
     (congrArg
       (fun F => F ⋙ CategoricalPullback.map (splitFiberMap B S hS p (E.obj k.unop))
@@ -305,9 +305,9 @@ spelling produced by `CategoryTheory.Cat.categoricalPullback_map_comp_asSmallMap
 assembling the stagewise comparison into a morphism of diagrams costs one transport-free
 rewrite instead of a definitional unfolding of the whole diagram. -/
 lemma twoFibreProductMap_fiberDiagramMap (E : I ⥤ BigFppfOver B S hS) {j k : Iᵒᵖ} (s : j ⟶ k) :
-    letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-    letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
-    letI : 𝒵.val.p.IsFibered := 𝒵.2.isFibered
+    letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+    letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
+    letI : 𝒵.val.p.IsFibered := 𝒵.property.isFibered
     Cat.twoFibreProductMap
           (fiberDiagramMap.{u, v, w, max (u + 1) v w, max u v} B S hS p E)
           (fiberDiagramMap.{u, v, w, max (u + 1) v w, max u v} B S hS q E) s =
@@ -331,21 +331,21 @@ stagewise comparison, because
 `AlgebraicGeometry.Stack.splitFiberTwoFibreProductComparisonStage_naturality` is an equality of
 functors; that strictness is what `CategoryTheory.Limits.colimMap` needs. -/
 noncomputable def splitFiberTwoFibreProductComparison (E : I ⥤ BigFppfOver B S hS) :
-    letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-    letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
-    letI : 𝒵.val.p.IsFibered := 𝒵.2.isFibered
+    letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+    letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
+    letI : 𝒵.val.p.IsFibered := 𝒵.property.isFibered
     letI : (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).val.p.IsFibered :=
-      (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).2.isFibered
+      (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).property.isFibered
     Deformation.Artin.fiberDiagram
         (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).val.p E ⟶
       Cat.twoFibreProductDiagram
         (fiberDiagramMap.{u, v, w, max (u + 1) v w, max u v} B S hS p E)
         (fiberDiagramMap.{u, v, w, max (u + 1) v w, max u v} B S hS q E) :=
-  letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-  letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
-  letI : 𝒵.val.p.IsFibered := 𝒵.2.isFibered
+  letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+  letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
+  letI : 𝒵.val.p.IsFibered := 𝒵.property.isFibered
   letI : (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).val.p.IsFibered :=
-    (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).2.isFibered
+    (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).property.isFibered
   { app := fun j =>
       (AsSmall.down ⋙
         splitFiberTwoFibreProductComparisonStage B S hS 𝒳 𝒴 𝒵 p q E j).toCatHom
@@ -366,25 +366,25 @@ the lift of a cospan. So the one thing a stagewise equivalence needs is that the
 reading of the split fibre of the 2-fibre product is an equivalence at each `V`. -/
 lemma isEquivalence_splitFiberTwoFibreProductComparison_app (E : I ⥤ BigFppfOver B S hS)
     (j : Iᵒᵖ)
-    (h : letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-      letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
-      letI : 𝒵.val.p.IsFibered := 𝒵.2.isFibered
+    (h : letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+      letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
+      letI : 𝒵.val.p.IsFibered := 𝒵.property.isFibered
       letI : (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).val.p.IsFibered :=
-        (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).2.isFibered
+        (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).property.isFibered
       (splitFiberTwoFibreProductComparisonApp B S hS 𝒳 𝒴 𝒵 p q
         (E.obj j.unop)).IsEquivalence) :
-    letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-    letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
-    letI : 𝒵.val.p.IsFibered := 𝒵.2.isFibered
+    letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+    letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
+    letI : 𝒵.val.p.IsFibered := 𝒵.property.isFibered
     letI : (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).val.p.IsFibered :=
-      (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).2.isFibered
+      (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).property.isFibered
     Functor.IsEquivalence
       ((splitFiberTwoFibreProductComparison B S hS 𝒳 𝒴 𝒵 p q E).app j).toFunctor := by
-  let : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-  let : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
-  let : 𝒵.val.p.IsFibered := 𝒵.2.isFibered
+  let : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+  let : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
+  let : 𝒵.val.p.IsFibered := 𝒵.property.isFibered
   let : (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).val.p.IsFibered :=
-    (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).2.isFibered
+    (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).property.isFibered
   let := h
   exact inferInstanceAs
     (((AsSmall.down ⋙ splitFiberTwoFibreProductComparisonApp B S hS 𝒳 𝒴 𝒵 p q (E.obj j.unop)) ⋙

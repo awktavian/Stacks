@@ -50,7 +50,8 @@ noncomputable def supDesc {Z : Cᵒᵖ ⥤ Type w} (a : V.toFunctor ⟶ Z) (b : 
       a.app U ⟨s, hV⟩ = b.app U ⟨s, hW⟩) : (V ⊔ W).toFunctor ⟶ Z where
   app U := TypeCat.ofHom fun x => by
     classical
-    exact if h : x.1 ∈ V.obj U then a.app U ⟨x.1, h⟩ else b.app U ⟨x.1, x.2.resolve_left h⟩
+    exact if h : x.val ∈ V.obj U then a.app U ⟨x.val, h⟩ else b.app U ⟨x.val,
+        x.property.resolve_left h⟩
   naturality U U' i := by
     classical
     ext x
@@ -60,10 +61,10 @@ noncomputable def supDesc {Z : Cᵒᵖ ⥤ Type w} (a : V.toFunctor ⟶ Z) (b : 
       fun y => (NatTrans.naturality_apply b i y).symm
     dsimp
     split_ifs with h1 h2 h2
-    · exact (na ⟨x.1, h2⟩).symm
-    · exact (hab _ _ _ _).trans (nb ⟨x.1, x.2.resolve_left h2⟩).symm
+    · exact (na ⟨x.val, h2⟩).symm
+    · exact (hab _ _ _ _).trans (nb ⟨x.val, x.property.resolve_left h2⟩).symm
     · exact absurd (V.map i h2) h1
-    · exact (nb ⟨x.1, x.2.resolve_left h2⟩).symm
+    · exact (nb ⟨x.val, x.property.resolve_left h2⟩).symm
 
 /-- The glued morphism restricts to the given morphism on `V`. -/
 theorem homOfLe_supDesc_left {Z : Cᵒᵖ ⥤ Type w} (a : V.toFunctor ⟶ Z) (b : W.toFunctor ⟶ Z)
@@ -71,7 +72,7 @@ theorem homOfLe_supDesc_left {Z : Cᵒᵖ ⥤ Type w} (a : V.toFunctor ⟶ Z) (b
       a.app U ⟨s, hV⟩ = b.app U ⟨s, hW⟩) :
     homOfLe le_sup_left ≫ supDesc V W a b hab = a := by
   ext U x
-  exact dite_eq_left x.2
+  exact dite_eq_left x.property
 
 /-- The glued morphism restricts to the given morphism on `W`. -/
 theorem homOfLe_supDesc_right {Z : Cᵒᵖ ⥤ Type w} (a : V.toFunctor ⟶ Z) (b : W.toFunctor ⟶ Z)
@@ -82,7 +83,7 @@ theorem homOfLe_supDesc_right {Z : Cᵒᵖ ⥤ Type w} (a : V.toFunctor ⟶ Z) (
   ext U x
   change dite _ _ _ = _
   split_ifs with h
-  · exact hab _ _ h x.2
+  · exact hab _ _ h x.property
   · rfl
 
 /-- A morphism out of `V ⊔ W` is determined by its restrictions to `V` and to `W`. -/

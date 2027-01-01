@@ -62,8 +62,6 @@ alias globalSectionsUliftForPresentationLinearEquiv :=
 of modules. -/
 alias globalSectionsUliftForPresentationIso := Stacks.Cohomology.SiteModules.globalSectionsUliftIso
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 variable [HasSheafify J AddCommGrpCat.{max v r}] [J.WEqualsLocallyBijective AddCommGrpCat.{max v r}]
   [HasSeparator (SheafOfModules.{max v r} R)] [HasInjectiveResolutions (SheafOfModules.{max v r} R)]
   [HasSheafify J AddCommGrpCat.{max u v r t}]

@@ -178,7 +178,7 @@ theorem sectionWeilDivisor_apply_toIntegralClosedSubspace {n : ℤ}
       (hasEtaleLocalProperty_isLocallyNoetherian_of_isGood D sX hX)).isNoetherianRing
     letI := (genericFractionEmbedding D.site D.base D.base_mem hX.1 hint.2.1 hint
       (hasEtaleLocalProperty_isLocallyNoetherian_of_isGood D sX hX)).krullDimLE
-    (sectionWeilDivisor D sX hX hint L hL hn s hs).1
+    (sectionWeilDivisor D sX hX hint L hL hn s hs).val
         (Z.toIntegralClosedSubspace D.site D.base D.base_mem) =
       orderOfVanishingSection.{u, u} D.site D.base D.base_mem hX.1 hint.2.1 Z L s
         (canonicalLocalRatioFamily D.site D.base D.base_mem hX.1 hint.2.1 L
@@ -213,7 +213,7 @@ theorem chowClass_sectionWeilDivisor_eq {n : ℤ}
   refine (chowClass_eq_iff_rationallyEquivalent.{v} D sX hX (n - 1) _ _).2 ?_
   refine isRationallyEquivalentToZero_of_coe_eq_canonicalPrincipalCycleCoefficients D sX hX hint
     hn f _ (funext fun Z => ?_)
-  show divisorCycleCoefficients D sX hX hint.2.1 L s _ Z -
+  change divisorCycleCoefficients D sX hX hint.2.1 L s _ Z -
     divisorCycleCoefficients D sX hX hint.2.1 L s' _ Z = _
   rw [divisorCycleCoefficients_sub_divisorCycleCoefficients D sX hX hint.2.1 L s s' _
     E.emb f
@@ -228,9 +228,10 @@ theorem chowClass_sectionWeilDivisor_eq {n : ℤ}
 for the nonzero meromorphic section `s` of `ℒ` of Stacks 0EPQ
 (`AlgebraicGeometry.Space.regularMeromorphicSection`); the class does not depend on the choice
 of `s` (`AlgebraicGeometry.Space.chowClass_sectionWeilDivisor`). -/
-@[stacks 0EQE "part (2): c₁(ℒ) ∩ [X] = the class of div_ℒ(s) in CH_{n-1}(X) = Z_{n-1}(X)/∼_rat \
-(Stacks 0EQ6), for a nonzero meromorphic section s of ℒ, which exists by Stacks 0EPQ; it is \
-the class of div_ℒ(s) for every nonzero s by chowClass_sectionWeilDivisor"]
+@[stacks 0EQE "part (2): for X/B good and integral with n = dim_δ(X) and ℒ invertible, \
+c₁(ℒ) ∩ [X] = the class of div_ℒ(s) in the Chow group CH_{n-1}(X) = Z_{n-1}(X)/∼_rat of \
+Stacks 0EQ6, for a nonzero meromorphic section s of ℒ, whose existence is Stacks 0EPQ, proved; \
+the class is the same for every nonzero s (well-definedness, Stacks 0EPT)"]
 def weilDivisorOfInvertibleSheaf {n : ℤ}
     (hn : deltaDimensionClosed D sX hX Set.univ isClosed_univ = (n : EInt)) :
     chowGroup.{v} D sX hX (n - 1) :=
@@ -248,9 +249,10 @@ def weilDivisorOfInvertibleSheaf {n : ℤ}
 
 /-- **Stacks 0EQE, part (2), well-definedness.** `c₁(ℒ) ∩ [X]` is the class of `div_ℒ(s)` in
 `CH_{n-1}(X)` for *every* nonzero meromorphic section `s` of `ℒ`. -/
-@[stacks 0EQE "part (2), well-definedness: the class of div_ℒ(s) in CH_{n-1}(X) is \
-c₁(ℒ) ∩ [X] for every nonzero meromorphic section s, by Stacks 0EPT, the principal divisor \
-div(f) of the ratio being rationally equivalent to zero in the sense of Stacks 0EQ6"]
+@[stacks 0EQE "part (2), well-definedness: for X/B good and integral with n = dim_δ(X) and ℒ \
+invertible, the class of div_ℒ(s) in CH_{n-1}(X) is c₁(ℒ) ∩ [X] for every nonzero meromorphic \
+section s of ℒ: two such sections differ by an invertible rational function f (Stacks 0EPT), \
+and the principal divisor div(f) is rationally equivalent to zero (Stacks 0EQ6), both proved"]
 theorem chowClass_sectionWeilDivisor {n : ℤ}
     (hn : deltaDimensionClosed D sX hX Set.univ isClosed_univ = (n : EInt))
     (s : MeromorphicSection.{u, u} D.site D.base D.base_mem X hX.1 L)

@@ -86,10 +86,10 @@ private theorem homOfLE_inf_ι_comp {W T : Scheme.{u}} (U V : W.Opens) (f : W �
 private theorem eq_of_ι_comp_eq_of_affine_cover {W T : Scheme.{u}} (g : W ⟶ S) (f f' : W ⟶ T)
     (h : ∀ U : S.Opens, IsAffineOpen U → (g ⁻¹ᵁ U).ι ≫ f = (g ⁻¹ᵁ U).ι ≫ f') : f = f' := by
   obtain ⟨_, -, huniq⟩ := Scheme.existsUnique_hom_of_opens_cover
-    (fun a : {U : S.Opens // IsAffineOpen U} => g ⁻¹ᵁ a.1)
+    (fun a : {U : S.Opens // IsAffineOpen U} => g ⁻¹ᵁ a.val)
     (fun x => exists_mem_preimage_affineOpen g x)
-    (fun a => (g ⁻¹ᵁ a.1).ι ≫ f') (fun a b => homOfLE_inf_ι_comp _ _ f')
-  exact (huniq _ fun a => h a.1 a.2).trans (huniq _ fun _ => rfl).symm
+    (fun a => (g ⁻¹ᵁ a.val).ι ≫ f') (fun a b => homOfLE_inf_ι_comp _ _ f')
+  exact (huniq _ fun a => h a.val a.property).trans (huniq _ fun _ => rfl).symm
 
 /-- The pullback of a class of `F_d(W)` to each `ξ⁻¹ U` comes from a chart-wise class. -/
 private theorem exists_chartClassInv_pullback {W : Scheme.{u}}
@@ -129,7 +129,7 @@ theorem Fd.homDegreeOpen_injective (hk : 0 < k) (W : Scheme.{u}) :
   obtain ⟨η, hη⟩ := exists_chartClassInv_pullback A (⟨g, q⟩ : Fd (situationAlgebra A) (k : ℤ) W)
   obtain ⟨η', hη'⟩ := exists_chartClassInv_pullback A (⟨g, q'⟩ : Fd (situationAlgebra A) (k : ℤ) W)
   refine Fd.eq_of_pullback_eq_of_cover
-    (fun a : {U : S.Opens // IsAffineOpen U} => g ⁻¹ᵁ a.1)
+    (fun a : {U : S.Opens // IsAffineOpen U} => g ⁻¹ᵁ a.val)
     (fun x => exists_mem_preimage_affineOpen g x) _ _ (fun a => ?_)
   obtain ⟨U, hU⟩ := a
   have key : Fd.chartHom A U P hU hk _ (η U) = Fd.chartHom A U P hU hk _ (η' U) := by
@@ -154,26 +154,28 @@ theorem Fd.homDegreeOpen_surjective (hk : 0 < k) (W : Scheme.{u}) :
     intro U
     rw [Scheme.Opens.range_ι]
     rintro x ⟨y, rfl⟩
-    exact ⟨y.2, (φ.base ((g ⁻¹ᵁ U).ι.base y)).2⟩
+    exact ⟨y.property, (φ.base ((g ⁻¹ᵁ U).ι.base y)).property⟩
   have hex : ∀ a : {U : S.Opens // IsAffineOpen U},
-      ∃ ηa : Fd (situationAlgebra (A.restrict a.1.ι)) (k : ℤ) (g ⁻¹ᵁ a.1).toScheme,
-        Fd.chartHom A a.1 P a.2 hk _ ηa = (g ⁻¹ᵁ a.1).ι ≫ φ ≫ (P.degreeOpen k).ι := by
+      ∃ ηa : Fd (situationAlgebra (A.restrict a.val.ι)) (k : ℤ) (g ⁻¹ᵁ a.val).toScheme,
+        Fd.chartHom A a.val P a.property hk _ ηa = (g ⁻¹ᵁ a.val).ι ≫ φ ≫ (P.degreeOpen k).ι := by
     intro a
-    refine ⟨(Fd.chartRelativeEquiv A a.1 P a.2 hk _).symm
-      (IsOpenImmersion.lift (P.toBase ⁻¹ᵁ a.1 ⊓ P.degreeOpen k).ι
-        ((g ⁻¹ᵁ a.1).ι ≫ φ ≫ (P.degreeOpen k).ι) (hrange a.1)), ?_⟩
-    show Fd.chartRelativeEquiv A a.1 P a.2 hk _ ((Fd.chartRelativeEquiv A a.1 P a.2 hk _).symm _)
-          ≫ (P.toBase ⁻¹ᵁ a.1 ⊓ P.degreeOpen k).ι = _
+    refine ⟨(Fd.chartRelativeEquiv A a.val P a.property hk _).symm
+      (IsOpenImmersion.lift (P.toBase ⁻¹ᵁ a.val ⊓ P.degreeOpen k).ι
+        ((g ⁻¹ᵁ a.val).ι ≫ φ ≫ (P.degreeOpen k).ι) (hrange a.val)), ?_⟩
+    change Fd.chartRelativeEquiv A a.val P a.property hk _ ((Fd.chartRelativeEquiv A a.val P
+        a.property hk _).symm _)
+          ≫ (P.toBase ⁻¹ᵁ a.val ⊓ P.degreeOpen k).ι = _
     rw [Equiv.apply_symm_apply]
-    exact IsOpenImmersion.lift_fac _ _ (hrange a.1)
+    exact IsOpenImmersion.lift_fac _ _ (hrange a.val)
   choose η hchart using hex
   obtain ⟨⟨gx, qx⟩, hξ⟩ := Fd.exists_amalgamation_opens (situationAlgebra A) (k : ℤ) W
-    {U : S.Opens // IsAffineOpen U} (fun a => g ⁻¹ᵁ a.1)
+    {U : S.Opens // IsAffineOpen U} (fun a => g ⁻¹ᵁ a.val)
     (fun x => exists_mem_preimage_affineOpen g x)
-    (fun a => Fd.chartClassInv A a.1 (η a))
+    (fun a => Fd.chartClassInv A a.val (η a))
     (fun a b => by
       rw [← Fd.chartClassInv_pullback, ← Fd.chartClassInv_pullback]
-      refine Fd.chartClassInv_eq_of_chartHom_eq_of_eq A a.1 b.1 P a.2 b.2 hk _ _ ?_
+      refine Fd.chartClassInv_eq_of_chartHom_eq_of_eq A a.val b.val P a.property b.property hk
+        _ _ ?_
       rw [Fd.chartHom_pullback, Fd.chartHom_pullback, hchart a, hchart b]
       exact homOfLE_inf_ι_comp _ _ (φ ≫ (P.degreeOpen k).ι))
   have hfst : gx = g := by
@@ -234,7 +236,7 @@ theorem Fd.homDegreeOpen_scale (hk : 0 < k) {a : ℕ} (ha : 0 < a) (W : Scheme.{
     (Fd.chartClassInv_injective A U hscale))
   refine Eq.trans ?_ (Fd.chartHom_scale A U P hU hk ha _ (η U)).symm
   refine Eq.trans ?_ (Fd.ι_homDegreeOpen A P hk ξ U hU (η U) (hη U))
-  show (ξ.1 ⁻¹ᵁ U).ι ≫ (Fd.homDegreeOpen A P hk ξ ≫ P.scheme.homOfLE hle)
+  change (ξ.1 ⁻¹ᵁ U).ι ≫ (Fd.homDegreeOpen A P hk ξ ≫ P.scheme.homOfLE hle)
         ≫ (P.degreeOpen (a * k)).ι
       = (ξ.1 ⁻¹ᵁ U).ι ≫ Fd.homDegreeOpen A P hk ξ ≫ (P.degreeOpen k).ι
   rw [Category.assoc, Scheme.homOfLE_ι]

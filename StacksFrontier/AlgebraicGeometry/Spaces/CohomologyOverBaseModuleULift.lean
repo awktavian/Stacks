@@ -43,6 +43,9 @@ derived functors of global sections commute with it
 * [Stacks Project, Tag 071H](https://stacks.math.columbia.edu/tag/071H)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -60,8 +63,8 @@ the compatible family of the underlying sections. -/
 def sectionsModuleULiftLinearEquiv (M : _root_.SheafOfModules.{z} R) :
     ((Stacks.SheafOfModules.moduleULift.{t, z} R).obj M).sections ≃ₗ[RingCat.sectionsSubring R.obj]
       ULift.{t} M.sections where
-  toFun s := ULift.up ⟨fun X => (s.1 X).down, fun f => congrArg ULift.down (s.2 f)⟩
-  invFun s := ⟨fun X => ULift.up (s.down.1 X), fun f => congrArg ULift.up (s.down.2 f)⟩
+  toFun s := ULift.up ⟨fun X => (s.val X).down, fun f => congrArg ULift.down (s.property f)⟩
+  invFun s := ⟨fun X => ULift.up (s.down.val X), fun f => congrArg ULift.up (s.down.property f)⟩
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
   left_inv _ := rfl
@@ -80,8 +83,6 @@ end Stacks.Cohomology.SiteModules
 namespace AlgebraicGeometry.Space
 
 open Stacks.Cohomology.SiteModules
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable (A : Type u) [CommRing A] (B : BigFppfSite.{u})
     (hA : B.Contains (Spec (.of A)))
@@ -114,7 +115,7 @@ theorem preservesFiniteLimits_moduleULift_modules :
   let R := ringSheaf (smallEtaleRingedSite B (Spec (.of A)) hA X hX).O
   let G := _root_.SheafOfModules.forget.{max (u + 1) w} R ⋙ PresheafOfModules.toPresheaf R.obj
   have hG : PreservesFiniteLimits (Stacks.SheafOfModules.moduleULift.{max (u + 1) w, u} R ⋙ G) := by
-    show PreservesFiniteLimits
+    change PreservesFiniteLimits
       ((_root_.SheafOfModules.forget.{u} R ⋙ PresheafOfModules.toPresheaf R.obj) ⋙
         (Functor.whiskeringRight _ AddCommGrpCat.{u} AddCommGrpCat.{max (u + 1) w}).obj
           AddCommGrpCat.uliftFunctor.{max (u + 1) w, u})
@@ -144,6 +145,11 @@ def cohomologyOverBaseModuleULiftLinearEquiv (M : Modules.{u, u} B (Spec (.of A)
         ((Stacks.SheafOfModules.moduleULift.{max (u + 1) w, u}
           (ringSheaf (smallEtaleRingedSite B (Spec (.of A)) hA X hX).O)).obj M) i ≃ₗ[A]
       cohomologyOverBaseRingUniverse A B hA X hX M i :=
+  haveI := Stacks.Cohomology.SiteModules.site_hasSheafify_addCommGrp.{u + 1, u, max (u + 1) w}
+    (J := (smallEtaleRingedSite B (Spec (.of A)) hA X hX).J)
+  haveI :=
+    Stacks.Cohomology.SiteModules.site_wEqualsLocallyBijective_addCommGrp.{u + 1, u, max (u + 1) w}
+      (J := (smallEtaleRingedSite B (Spec (.of A)) hA X hX).J)
   have := hasInjectiveResolutions_modules B (Spec (.of A)) hA X hX
   have := preservesInjectiveObjects_moduleULift_modules.{u, w} A B hA X hX
   have := preservesFiniteLimits_moduleULift_modules.{u, w} A B hA X hX

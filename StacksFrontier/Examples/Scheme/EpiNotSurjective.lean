@@ -395,7 +395,7 @@ private abbrev Weight := {q : ℚ // 0 ≤ q} × ℤ
 
 private noncomputable abbrev WeightAlg := AddMonoidAlgebra Coeff Weight
 
-private def bigWeightSet : Set Weight := {w | (1 : ℚ) ≤ w.1.1}
+private def bigWeightSet : Set Weight := {w | (1 : ℚ) ≤ w.1.val}
 
 private noncomputable def bigWeightIdeal : Ideal WeightAlg :=
   Ideal.span (AddMonoidAlgebra.of' Coeff Weight '' bigWeightSet)
@@ -411,12 +411,12 @@ private def yWeight (i : ℕ) : Weight :=
 private noncomputable def weightMon (w : Weight) : WeightRing :=
   Ideal.Quotient.mk _ (AddMonoidAlgebra.single w (1 : Coeff))
 
-private lemma bigWeight_monomial_mem {w : Weight} (hw : (1 : ℚ) ≤ w.1.1) :
+private lemma bigWeight_monomial_mem {w : Weight} (hw : (1 : ℚ) ≤ w.1.val) :
     AddMonoidAlgebra.single w (1 : Coeff) ∈ bigWeightIdeal := by
   rw [← AddMonoidAlgebra.of'_apply]
   exact Ideal.subset_span (Set.mem_image_of_mem _ hw)
 
-private lemma weightMon_eq_zero {w : Weight} (hw : (1 : ℚ) ≤ w.1.1) :
+private lemma weightMon_eq_zero {w : Weight} (hw : (1 : ℚ) ≤ w.1.val) :
     weightMon w = 0 :=
   (Ideal.Quotient.eq_zero_iff_mem).2 (bigWeight_monomial_mem hw)
 
@@ -560,11 +560,11 @@ private lemma weightMon_y0_not_in_source (p : Poly Coeff) :
       norm_num [yWeight] at hdeg
     simp [hcoef]
   obtain ⟨v, hv, d, hdecomp⟩ := hsupport (yWeight 0) he
-  have hvq : (1 : ℚ) ≤ v.1.1 := hv
+  have hvq : (1 : ℚ) ≤ v.1.val := hv
   have hq := congrArg (fun z : Weight => z.1.val) hdecomp
-  change (yWeight 0).1.1 = d.1.1 + v.1.1 at hq
-  have hdq : 0 ≤ d.1.1 := d.1.2
-  have hyq : (yWeight 0).1.1 = 1 / 2 := by norm_num [yWeight, xWeight]
+  change (yWeight 0).1.val = d.1.val + v.1.val at hq
+  have hdq : 0 ≤ d.1.val := d.1.property
+  have hyq : (yWeight 0).1.val = 1 / 2 := by norm_num [yWeight, xWeight]
   rw [hyq] at hq
   linarith
 

@@ -30,35 +30,26 @@ the model by `AlgebraicGeometry.RingedSite.Mixed.isZero_homology_derivedSheafHom
 * [Stacks Project, Tag 0E50](https://stacks.math.columbia.edu/tag/0E50)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance] AlgebraicGeometry.AffineEtaleDuality.epsStar_additive
+attribute [local instance] AlgebraicGeometry.AffineEtaleDuality.epsStar_preservesFiniteLimits
+attribute [local instance] AlgebraicGeometry.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry
 
 universe u
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 namespace AlgebraicGeometry.SmallEtale
 
 section Generic
 
 variable (E : BigEtaleSite.{u}) (T : Scheme.{u}) (hT : E.Contains T)
-
-/-- The functor of the inverse of `smallModelEquiv E T hT` is continuous from the model topology
-to the topology of the small étale ringed site. -/
-instance smallModelEquiv_symm_functor_isContinuous_ringedSite :
-    (smallModelEquiv E T hT).symm.functor.IsContinuous (smallModelTopology E T hT)
-      (smallEtaleRingedSite E T hT).J :=
-  inferInstanceAs ((smallModelEquiv E T hT).inverse.IsContinuous (smallModelTopology E T hT)
-    (topology E T hT))
-
-/-- The inverse functor of the inverse of `smallModelEquiv E T hT` is continuous from the
-topology of the small étale ringed site to the model topology. -/
-instance smallModelEquiv_symm_inverse_isContinuous_ringedSite :
-    (smallModelEquiv E T hT).symm.inverse.IsContinuous (smallEtaleRingedSite E T hT).J
-      (smallModelTopology E T hT) :=
-  inferInstanceAs ((smallModelEquiv E T hT).functor.IsContinuous (topology E T hT)
-    (smallModelTopology E T hT))
 
 /-- The model of the small étale site is the pullback of the small étale ringed site along the
 comparison with its model. -/
@@ -132,6 +123,10 @@ theorem isZero_homology_modelSheafHom_of_injectiveAmplitude
         (smallEtaleRingedSite E (Spec R) hX)).mapIso eP.op).app _ ≪≫
         ((RingedSite.Raised.mixedDerivedSheafHomBifunctor (smallEtaleRingedSite E (Spec R) hX)).obj
           _).mapIso eM.symm).symm)
+  have := Stacks.SheafOfModules.coefficientSheafification.{u, u, u + 1}
+    (smallModelTopology E (Spec R) hX)
+  have := Stacks.SheafOfModules.coefficientLocallyBijective.{u, u, u + 1}
+    (smallModelTopology E (Spec R) hX)
   have hY' := RingedSite.Mixed.isZero_homology_derivedSheafHom_pull
     (smallEtaleRingedSite E (Spec R) hX) (smallModelTopology E (Spec R) hX)
     (smallModelEquiv E (Spec R) hX).symm P M j hQ

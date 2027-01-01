@@ -147,7 +147,7 @@ theorem isClosed_suppSection (F : ModuleSheaf X) (U : Opens X.carrier)
         = (F.abPresheaf.germ W y hyW) ((F.abPresheaf.map iU.op) s) := by
       rw [TopCat.Presheaf.germ_res_apply]
     rw [e1, hres, TopCat.Presheaf.germ_res_apply, map_zero]
-  · exact (W.isOpen).preimage continuous_subtype_val
+  · exact (W.isOpen).preimage continuous_subtypeVal
   · exact hxW
 
 /-- For `f : O_X(U)` and `s : F(U)`, `Supp(f • s) ⊆ Supp(f) ∩ Supp(s)`. -/

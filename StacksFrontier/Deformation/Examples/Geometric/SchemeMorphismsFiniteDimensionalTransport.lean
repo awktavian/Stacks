@@ -67,7 +67,7 @@ theorem nonempty_hom_of_hom_residueFieldObject (hp : IsPredeformationCategory p)
     (hy : p.obj y = residueFieldObject.{u, w, w} Λ k) : Nonempty (x ⟶ y) := by
   obtain ⟨y', ψ, hy'⟩ := exists_hom_of_hom_residueFieldObject hp g
   obtain ⟨i, -⟩ := existsUnique_pointIso hp ⟨y', hy'⟩ ⟨y, hy⟩
-  exact ⟨ψ ≫ i.hom.1⟩
+  exact ⟨ψ ≫ i.hom.val⟩
 
 /-- **Finite dimensionality of the infinitesimal automorphisms spreads from one point to all
 points over the residue field.** If the tangent space at the identity of the automorphism
@@ -125,7 +125,7 @@ theorem finiteDimensional_tangentModuleAt_of_isFiniteDimensional
   obtain ⟨hp', htan, -⟩ := h
   dsimp only at htan
   let : Fact (IsPredeformationCategory (BasedCategory.ofFunctor p).p) := ⟨hp.predeformation⟩
-  let : Fact (SchlessingerConditionS2 (CategoryOfElements.π
+  let : Fact (SchlessingerConditionS2 (Elements.π
     (isomorphismClasses (BasedCategory.ofFunctor p) hp.predeformation.cofibered))) :=
     ⟨tangentConditionS2.{u, w, w} hp⟩
   have := htan

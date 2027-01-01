@@ -20,6 +20,13 @@ the represented morphism.
 * `AlgebraicGeometry.Space.isPerfectRelativeToCanonical_representedZariskiDerivedPullback_iff`:
   `Lε^* E` is perfect relative to `yoneda.obj T'` if and only if `E` is `Y_0`-perfect.
 -/
+
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
 @[expose] public noncomputable section
 
 attribute [local instance] AlgebraicGeometry.Space.sheafTensor_additive_inverseImageRingedSite_over
@@ -32,9 +39,6 @@ attribute [local instance] AlgebraicGeometry.RingedSite.sliceHasSheafify
 open CategoryTheory CategoryTheory.Limits
 
 universe u
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace AlgebraicGeometry.Space
 

@@ -17,7 +17,8 @@ such a `G` is perfect, which is the statement of the tag.
 ## The proof
 
 The source runs the induction principle [Stacks, Tag 08DR]; as in
-`StacksFrontier/AlgebraicGeometry/Duality/CompactGeneration/QcqsCompactGeneration.lean` it is run here
+`StacksFrontier/AlgebraicGeometry/Duality/CompactGeneration/QcqsCompactGeneration.lean`
+it is run here
 as an induction on the number of affine opens covering `X`. Write `X = U ∪ V` with `U`
 quasi-compact, `V = Spec A`, `W = U ∩ V = D(f₁) ∪ … ∪ D(f_r)`, `Z = V ∖ U`, and let `P` generate
 `D_{QCoh,T ∩ U}(𝒪_U)`.
@@ -150,7 +151,7 @@ theorem derivedSupported_derivedPushforward {T : Set Y} (hT : IsClosed T)
   have := Functor.preservesZeroMorphisms_of_isRightAdjoint
     (Stacks.Duality.derivedPushforward (j ∣_ O))
   exact (Functor.map_isZero _ (isZero_derivedRestrict_of_derivedSupported' (j ⁻¹ᵁ O).ι hM
-    fun x => x.2)).of_iso
+    fun x => x.property)).of_iso
     (baseChangeIso j (j ⁻¹ᵁ O).ι O.ι (j ∣_ O) (isPullback_morphismRestrict j O).flip M)
 
 /-- **Support is detected on an open containing the complement.** If the restriction of `E` along
@@ -427,15 +428,15 @@ theorem exists_isCompactObject_derivedSupported_restrict_iso_biprod_shift {r s :
   let iO := X.homOfLE hOW
   have hsq := AlgebraicGeometry.isPullback_opens_inf_le hWW hOW
   have hcov : ∀ y : W'.toScheme, (∃ x, iW x = y) ∨ (∃ x, iO x = y) := fun y => by
-    have hy : y.1 ∈ (W' : Set X) := y.2
+    have hy : y.val ∈ (W' : Set X) := y.property
     rw [hg] at hy
     rcases hy with hy | hy
-    · exact Or.inl ⟨⟨y.1, hy⟩, Subtype.ext (X.homOfLE_apply hWW ⟨y.1, hy⟩)⟩
-    · exact Or.inr ⟨⟨y.1, hy⟩, Subtype.ext (X.homOfLE_apply hOW ⟨y.1, hy⟩)⟩
+    · exact Or.inl ⟨⟨y.val, hy⟩, Subtype.ext (X.homOfLE_apply hWW ⟨y.val, hy⟩)⟩
+    · exact Or.inr ⟨⟨y.val, hy⟩, Subtype.ext (X.homOfLE_apply hOW ⟨y.val, hy⟩)⟩
   have hMWO : IsZero ((restrictedDerivedRestrict (X.homOfLE (inf_le_left : W ⊓ O ≤ W))).obj M) :=
     isZero_fullSubcategory_of_isZero_obj
       (isZero_derivedRestrict_of_derivedSupported' _ hMS fun x hx => by
-        have h2 : (x.1 : X) ∈ (O : Set X) := x.2.2
+        have h2 : (x.val : X) ∈ (O : Set X) := x.property.2
         refine h2 ?_
         have e := congr($(X.homOfLE_ι (inf_le_left : W ⊓ O ≤ W)) x)
         change W.ι (X.homOfLE (inf_le_left : W ⊓ O ≤ W) x) ∈ S at hx
@@ -597,7 +598,7 @@ theorem exists_supported_generator_of_step {T : Set Y} (hTcl : IsClosed T) {s : 
   have hKW : IsZero ((restrictedDerivedRestrict (openComplement f).ι).obj (koszulQC g)) :=
     isZero_fullSubcategory_of_isZero_obj
       (isZero_derivedRestrict_of_derivedSupported' _ hKS fun x hx =>
-        hx (hg.superset (Or.inl x.2)))
+        hx (hg.superset (Or.inl x.property)))
   obtain ⟨K', ⟨eK'U⟩, ⟨eK'V⟩⟩ := exists_glue adjU adjV adjV' βVU βUV 0 (koszulQC g)
     (((restrictedDerivedRestrict iU).map_isZero (isZero_zero _)).iso hKW)
   have hK'U0 : IsZero ((restrictedDerivedRestrict jU).obj K') :=
@@ -681,7 +682,7 @@ theorem exists_supported_generator_of_step {T : Set Y} (hTcl : IsClosed T) {s : 
     have hCV : IsZero ((restrictedDerivedRestrict jV).obj C) := by
       refine isZero_fullSubcategory_of_isZero_obj
         (isZero_of_quasiCoherentSupported_of_forall_hom_koszulObject_eq_zero g _
-          ⟨((restrictedDerivedRestrict jV).obj C).2, ?_⟩ fun n g' => ?_)
+          ⟨((restrictedDerivedRestrict jV).obj C).property, ?_⟩ fun n g' => ?_)
       · intro n x hx
         have hx' : x ∈ ((openComplement g : (Spec (CommRingCat.of A)).Opens) :
             Set (Spec (CommRingCat.of A))) := not_not.1 hx
@@ -782,7 +783,8 @@ theorem hasCompactSupportedGenerators_of_cover {Y : Scheme.{u}} [QuasiSeparatedS
       congr 1
       simp [f]
     · refine le_trans (le_of_eq ?_)
-        (le_iSup₂ (f := fun g _ => (Spec (CommRingCat.of A)).basicOpen g) (e.symm i).1 (e.symm i).2)
+        (le_iSup₂ (f := fun g _ => (Spec (CommRingCat.of A)).basicOpen g) (e.symm i).val
+            (e.symm i).property)
       congr 1
       simp [f]
   let O : Y.Opens := ⟨Tᶜ, hTcl.isOpen_compl⟩
@@ -843,7 +845,7 @@ theorem hasCompactSupportedGenerators_of_affineCover : ∀ (n : ℕ) (Y : Scheme
       refine Fin.lastCases
         (motive := fun i => y ∈ V i → y ∈ U ∨ ∃ x, (hV (Fin.last n)).fromSpec x = y)
         (fun h => Or.inr ?_) (fun j h => Or.inl ?_) i hi
-      · show y ∈ Set.range (hV (Fin.last n)).fromSpec
+      · change y ∈ Set.range (hV (Fin.last n)).fromSpec
         rwa [(hV (Fin.last n)).range_fromSpec]
       · exact (TopologicalSpace.Opens.mem_iSup.mpr ⟨j, h⟩ : y ∈ U)
 
@@ -864,13 +866,13 @@ theorem hasCompactSupportedGenerators (X : Scheme.{u}) [CompactSpace X] [QuasiSe
     (U := (⊤ : X.Opens))).mp (by rw [TopologicalSpace.Opens.coe_top]; exact isCompact_univ)
   let t := hs.toFinset
   let e := t.equivFin
-  refine hasCompactSupportedGenerators_of_affineCover t.card X (fun i => ((e.symm i).1 : X.Opens))
-    (fun i => (e.symm i).1.2) ?_
+  refine hasCompactSupportedGenerators_of_affineCover t.card X (fun i => ((e.symm i).val : X.Opens))
+    (fun i => (e.symm i).val.property) ?_
   rw [hX]
   refine le_antisymm (iSup_le fun i => ?_) (iSup₂_le fun W hW => ?_)
-  · exact le_iSup₂ (f := fun (W : X.affineOpens) (_ : W ∈ s) => (W : X.Opens)) (e.symm i).1
-      (hs.mem_toFinset.mp (e.symm i).2)
-  · exact le_trans (le_of_eq rfl) (le_iSup (fun i => ((e.symm i).1 : X.Opens))
+  · exact le_iSup₂ (f := fun (W : X.affineOpens) (_ : W ∈ s) => (W : X.Opens)) (e.symm i).val
+      (hs.mem_toFinset.mp (e.symm i).property)
+  · exact le_trans (le_of_eq rfl) (le_iSup (fun i => ((e.symm i).val : X.Opens))
       (e ⟨W, hs.mem_toFinset.mpr hW⟩) |>.trans' (by simp))
 
 end Stacks.Duality.SupportedGeneration

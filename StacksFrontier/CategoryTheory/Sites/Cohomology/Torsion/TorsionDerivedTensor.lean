@@ -69,7 +69,7 @@ theorem torsionModules_mapBifunctor_X (P L : CochainComplex (Modules R) ℤ)
     (fun (x : {pq : ℤ × ℤ //
         ComplexShape.π (ComplexShape.up ℤ) (ComplexShape.up ℤ) (ComplexShape.up ℤ) pq = n}) =>
       HomologicalComplex.ιMapBifunctor P L (Stacks.SheafOfModules.Tensor.sheafTensor R)
-        (ComplexShape.up ℤ) x.1.1 x.1.2 n x.2)
+        (ComplexShape.up ℤ) x.val.1 x.val.2 n x.property)
     (fun _ => torsionModules_sheafTensor_obj_obj R _ _ (hP _))
     (fun _ _ _ h => HomologicalComplex.mapBifunctor.hom_ext fun p q hpq => h ⟨(p, q), hpq⟩)
 

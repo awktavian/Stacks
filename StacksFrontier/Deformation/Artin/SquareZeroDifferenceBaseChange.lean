@@ -115,7 +115,7 @@ mixed pair it is the comparison `A' ×_A A[I] ⟶ C' ×_C C[J]` of the rings the
 isomorphism transports the glueing to. -/
 public def pullbackBaseChange (y : f₁.pullback g₁) : f₂.pullback g₂ := by
   refine ⟨(uR (y : R₁ × S₁).1, uS (y : R₁ × S₁).2), ?_⟩
-  have hy : f₁ (y : R₁ × S₁).1 = g₁ (y : R₁ × S₁).2 := y.2
+  have hy : f₁ (y : R₁ × S₁).1 = g₁ (y : R₁ × S₁).2 := y.property
   change f₂ (uR (y : R₁ × S₁).1) = g₂ (uS (y : R₁ × S₁).2)
   rw [hf, hg, hy]
 
@@ -162,7 +162,7 @@ include hcomm in
 map `f'` of thickened rings carries the kernel of `qA` into the kernel of `qC`. -/
 public def kerBaseChange (z : RingHom.ker qA) : RingHom.ker qC := by
   refine ⟨f' (z : A'), ?_⟩
-  have hz : qA (z : A') = 0 := z.2
+  have hz : qA (z : A') = 0 := z.property
   change qC (f' (z : A')) = 0
   rw [hcomm (z : A'), hz, map_zero]
 
@@ -266,7 +266,7 @@ public theorem kerDifference_pullbackBaseChange (y : qA.pullback qA) :
     kerDifference qC (pullbackBaseChange qA qA qC qC f' f' f hcomm hcomm y) =
       kerBaseChange qA qC f f' hcomm (kerDifference qA y) := by
   apply Subtype.ext
-  change f' y.1.2 - f' y.1.1 = f' (y.1.2 - y.1.1)
+  change f' y.val.2 - f' y.val.1 = f' (y.val.2 - y.val.1)
   exact (map_sub f' _ _).symm
 
 end DifferenceBaseChange
@@ -296,7 +296,7 @@ public theorem ker_pullbackFst_sq_eq_bot (hsq : RingHom.ker q ^ 2 = ⊥) :
   intro w hw w' hw'
   have hsnd : ∀ v ∈ RingHom.ker (q.pullbackFst q), (v : A' × A').2 ∈ RingHom.ker q := by
     intro v hv
-    have hvq : q (v : A' × A').1 = q (v : A' × A').2 := v.2
+    have hvq : q (v : A' × A').1 = q (v : A' × A').2 := v.property
     change q (v : A' × A').2 = 0
     rw [← hvq, show (v : A' × A').1 = 0 from hv, map_zero]
   refine Ideal.mem_bot.mpr (Subtype.ext (Prod.ext ?_ ?_))

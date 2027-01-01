@@ -42,6 +42,8 @@ produces the invertible rational function.
 * [Stacks Project, Tag 0EPW](https://stacks.math.columbia.edu/tag/0EPW)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_commRingCat
+
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite
@@ -131,13 +133,13 @@ theorem PrimeDivisor.orderOfVanishingSection_canonicalLocalRatio_sectionsMap (e 
   set gen := Z.genericStalkGenerator B S hS hX hdec N hNinv chart (𝟙 chart) with hgen
   set g := ((εP.hom.val.app (op chart)).hom) gen with hgdef
   have hg : Function.Bijective fun r : chartRing B S hS
-      (Z.genericStalkSpace B S hS hX hdec).1 (Z.genericStalkSpace B S hS hX hdec).2 chart ↦
+      (Z.genericStalkSpace B S hS hX hdec).obj (Z.genericStalkSpace B S hS hX hdec).property chart ↦
       r • g := by
-    have hcomp : (fun r : chartRing B S hS (Z.genericStalkSpace B S hS hX hdec).1
-          (Z.genericStalkSpace B S hS hX hdec).2 chart ↦ r • g) =
+    have hcomp : (fun r : chartRing B S hS (Z.genericStalkSpace B S hS hX hdec).obj
+          (Z.genericStalkSpace B S hS hX hdec).property chart ↦ r • g) =
         (fun z => ((εP.hom.val.app (op chart)).hom) z) ∘
-          (fun r : chartRing B S hS (Z.genericStalkSpace B S hS hX hdec).1
-            (Z.genericStalkSpace B S hS hX hdec).2 chart ↦ r • gen) := by
+          (fun r : chartRing B S hS (Z.genericStalkSpace B S hS hX hdec).obj
+            (Z.genericStalkSpace B S hS hX hdec).property chart ↦ r • gen) := by
       funext r
       exact ((εP.hom.val.app (op chart)).hom.map_smul r gen).symm
     rw [hcomp]
@@ -147,26 +149,26 @@ theorem PrimeDivisor.orderOfVanishingSection_canonicalLocalRatio_sectionsMap (e 
   set a := Z.genericStalkCoefficient B S hS hX hdec N hNinv t with hadef
   have hnat := pullbackMeromorphicSection_sectionsMap B S hS j hpull e.inv t
   have ha : (pullbackMeromorphicSection B S hS j L hpull s₂).eval (op chart) =
-      toMeromorphicSectionSheaf B S hS (Z.genericStalkSpace B S hS hX hdec).1
-        (Z.genericStalkSpace B S hS hX hdec).2
+      toMeromorphicSectionSheaf B S hS (Z.genericStalkSpace B S hS hX hdec).obj
+        (Z.genericStalkSpace B S hS hX hdec).property
         ((modulePullback B S hS j).obj L) chart
-        (a ⊗ₜ[chartRing B S hS (Z.genericStalkSpace B S hS hX hdec).1
-            (Z.genericStalkSpace B S hS hX hdec).2 chart] g :
-          (meromorphicSectionModule B S hS (Z.genericStalkSpace B S hS hX hdec).1
-            (Z.genericStalkSpace B S hS hX hdec).2
+        (a ⊗ₜ[chartRing B S hS (Z.genericStalkSpace B S hS hX hdec).obj
+            (Z.genericStalkSpace B S hS hX hdec).property chart] g :
+          (meromorphicSectionModule B S hS (Z.genericStalkSpace B S hS hX hdec).obj
+            (Z.genericStalkSpace B S hS hX hdec).property
             ((modulePullback B S hS j).obj L)).obj (op chart)) := by
     refine (congrArg (fun w => w.eval (op chart)) hnat).trans ?_
     refine (congrArg ((meromorphicSectionSheafMap B S hS
-        (Z.genericStalkSpace B S hS hX hdec).1 (Z.genericStalkSpace B S hS hX hdec).2
+        (Z.genericStalkSpace B S hS hX hdec).obj (Z.genericStalkSpace B S hS hX hdec).property
         ((modulePullback B S hS j).map e.inv)).val.app (op chart)).hom
       (Z.genericStalkCoefficient_spec B S hS hX hdec N hNinv t)).trans ?_
     refine (meromorphicSectionSheafMap_toMeromorphicSectionSheaf B S hS
-      (Z.genericStalkSpace B S hS hX hdec).1 (Z.genericStalkSpace B S hS hX hdec).2
+      (Z.genericStalkSpace B S hS hX hdec).obj (Z.genericStalkSpace B S hS hX hdec).property
       ((modulePullback B S hS j).map e.inv) chart _).trans ?_
-    exact congrArg (toMeromorphicSectionSheaf B S hS (Z.genericStalkSpace B S hS hX hdec).1
-        (Z.genericStalkSpace B S hS hX hdec).2 ((modulePullback B S hS j).obj L) chart)
-      (meromorphicSectionModuleMap_tmul B S hS (Z.genericStalkSpace B S hS hX hdec).1
-        (Z.genericStalkSpace B S hS hX hdec).2
+    exact congrArg (toMeromorphicSectionSheaf B S hS (Z.genericStalkSpace B S hS hX hdec).obj
+        (Z.genericStalkSpace B S hS hX hdec).property ((modulePullback B S hS j).obj L) chart)
+      (meromorphicSectionModuleMap_tmul B S hS (Z.genericStalkSpace B S hS hX hdec).obj
+        (Z.genericStalkSpace B S hS hX hdec).property
         ((modulePullback B S hS j).map e.inv) chart a gen)
   refine (Z.orderOfVanishingSection_canonicalLocalRatio_eq B S hS hX hdec L hL hInt hNoeth s₂ hs₂
     g hg a ha (fun _ => Z.canonicalLocalRatio B S hS hX hdec N hNinv hInt hNoeth t) ?_).trans rfl

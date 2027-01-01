@@ -153,14 +153,14 @@ continuous map `U → V` restricting `X(φ) : X_n → X_m`. -/
 def toTopCat : SimplicialOpen X ⥤ TopCat.{u} where
   obj U := TopCat.of U.toOpens
   map {U V} f := TopCat.ofHom
-    ⟨fun x => ⟨X.map f.base x.1, SimplicialOpen.Hom.le f x.2⟩,
-      ((X.map f.base).hom.continuous.comp continuous_subtype_val).subtype_mk _⟩
+    ⟨fun x => ⟨X.map f.base x.val, SimplicialOpen.Hom.le f x.property⟩,
+      ((X.map f.base).hom.continuous.comp continuous_subtypeVal).subtype_mk _⟩
   map_id U := by
     ext x
-    exact ConcreteCategory.congr_hom (X.map_id _) x.1
+    exact ConcreteCategory.congr_hom (X.map_id _) x.val
   map_comp f g := by
     ext x
-    exact ConcreteCategory.congr_hom (X.map_comp f.base g.base) x.1
+    exact ConcreteCategory.congr_hom (X.map_comp f.base g.base) x.val
 
 /-- The space attached to an open `U` of `X_n` is `U` with the subspace topology. -/
 @[simp]

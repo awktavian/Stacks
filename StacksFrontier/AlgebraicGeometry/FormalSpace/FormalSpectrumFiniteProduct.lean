@@ -185,16 +185,16 @@ rings, a weak ideal of definition of the `i`-th factor. -/
 def piCoordIdeal
     (J : { I : Ideal (∀ i, A i) // TopologicalRing.IsWeakIdealOfDefinition I }) (i : ι) :
     { I : Ideal (A i) // TopologicalRing.IsWeakIdealOfDefinition I } :=
-  ⟨J.1.map (Pi.evalRingHom A i),
-    TopologicalRing.isWeakIdealOfDefinition_map_evalRingHom_of_isTopologicalRing J.2 i⟩
+  ⟨J.val.map (Pi.evalRingHom A i),
+    TopologicalRing.isWeakIdealOfDefinition_map_evalRingHom_of_isTopologicalRing J.property i⟩
 
 /-- The `i`-th summand inclusion of the quotient spectrum of a finite product by a weak ideal
 of definition: the spectrum of the quotient of the `i`-th factor by the `i`-th coordinate
 ideal, included along the `i`-th projection. -/
 def piStageIncl
     (J : { I : Ideal (∀ i, A i) // TopologicalRing.IsWeakIdealOfDefinition I }) (i : ι) :
-    Spec (.of (A i ⧸ (piCoordIdeal J i).1)) ⟶ Spec (.of ((∀ j, A j) ⧸ J.1)) :=
-  Spec.map (CommRingCat.ofHom (Ideal.quotientMap (piCoordIdeal J i).1 (Pi.evalRingHom A i)
+    Spec (.of (A i ⧸ (piCoordIdeal J i).val)) ⟶ Spec (.of ((∀ j, A j) ⧸ J.val)) :=
+  Spec.map (CommRingCat.ofHom (Ideal.quotientMap (piCoordIdeal J i).val (Pi.evalRingHom A i)
     Ideal.le_comap_map))
 
 omit [Finite ι] in
@@ -203,11 +203,12 @@ quotients of the factors by its coordinate ideals: the comparison on the `i`-th 
 quotient map induced by the `i`-th projection. -/
 theorem quotientMap_evalRingHom_comp_factor
     (J L : { I : Ideal (∀ i, A i) // TopologicalRing.IsWeakIdealOfDefinition I })
-    (h : (J.1 : Ideal (∀ i, A i)) ≤ L.1) (i : ι) :
-    (Ideal.quotientMap (piCoordIdeal L i).1 (Pi.evalRingHom A i) Ideal.le_comap_map).comp
+    (h : (J.val : Ideal (∀ i, A i)) ≤ L.val) (i : ι) :
+    (Ideal.quotientMap (piCoordIdeal L i).val (Pi.evalRingHom A i) Ideal.le_comap_map).comp
         (Ideal.Quotient.factor h) =
-      (Ideal.Quotient.factor (Ideal.map_mono h : (piCoordIdeal J i).1 ≤ (piCoordIdeal L i).1)).comp
-        (Ideal.quotientMap (piCoordIdeal J i).1 (Pi.evalRingHom A i) Ideal.le_comap_map) :=
+      (Ideal.Quotient.factor
+          (Ideal.map_mono h : (piCoordIdeal J i).val ≤ (piCoordIdeal L i).val)).comp
+        (Ideal.quotientMap (piCoordIdeal J i).val (Pi.evalRingHom A i) Ideal.le_comap_map) :=
   Ideal.Quotient.ringHom_ext (RingHom.ext fun _ ↦ rfl)
 
 /-- **The quotient spectrum of a finite product is the coproduct of the quotient spectra of
@@ -216,24 +217,24 @@ product of the quotients of the factors by its coordinate ideals, and the spectr
 product of rings is the coproduct of the spectra. -/
 noncomputable def isColimitPiStageCofan
     (J : { I : Ideal (∀ i, A i) // TopologicalRing.IsWeakIdealOfDefinition I }) :
-    IsColimit (Cofan.mk (Spec (.of ((∀ j, A j) ⧸ J.1))) (piStageIncl J)) := by
-  let Rq : ι → CommRingCat.{u} := fun i ↦ CommRingCat.of (A i ⧸ (piCoordIdeal J i).1)
-  have hsigma : IsColimit (Cofan.mk (Spec (.of (∀ i, A i ⧸ (piCoordIdeal J i).1)))
+    IsColimit (Cofan.mk (Spec (.of ((∀ j, A j) ⧸ J.val))) (piStageIncl J)) := by
+  let Rq : ι → CommRingCat.{u} := fun i ↦ CommRingCat.of (A i ⧸ (piCoordIdeal J i).val)
+  have hsigma : IsColimit (Cofan.mk (Spec (.of (∀ i, A i ⧸ (piCoordIdeal J i).val)))
       (fun i ↦ Spec.map (CommRingCat.ofHom
-        (Pi.evalRingHom (fun j ↦ A j ⧸ (piCoordIdeal J j).1) i)))) :=
+        (Pi.evalRingHom (fun j ↦ A j ⧸ (piCoordIdeal J j).val) i)))) :=
     Cofan.isColimitOfIso (coproductIsCoproduct fun i ↦ Spec (Rq i))
       (asIso (sigmaSpec Rq)) fun i ↦ ι_sigmaSpec Rq i
   refine Cofan.isColimitOfIso hsigma
-    (Scheme.Spec.mapIso (Ideal.quotientPiEvalRingEquiv J.1).toCommRingCatIso.op) fun i ↦ ?_
-  have hcr : (Ideal.quotientPiEvalRingEquiv J.1).toCommRingCatIso.hom ≫
-        CommRingCat.ofHom (Pi.evalRingHom (fun j ↦ A j ⧸ (piCoordIdeal J j).1) i) =
-      CommRingCat.ofHom (Ideal.quotientMap (piCoordIdeal J i).1 (Pi.evalRingHom A i)
+    (Scheme.Spec.mapIso (Ideal.quotientPiEvalRingEquiv J.val).toCommRingCatIso.op) fun i ↦ ?_
+  have hcr : (Ideal.quotientPiEvalRingEquiv J.val).toCommRingCatIso.hom ≫
+        CommRingCat.ofHom (Pi.evalRingHom (fun j ↦ A j ⧸ (piCoordIdeal J j).val) i) =
+      CommRingCat.ofHom (Ideal.quotientMap (piCoordIdeal J i).val (Pi.evalRingHom A i)
         Ideal.le_comap_map) :=
-    CommRingCat.hom_ext (Ideal.evalRingHom_comp_quotientPiEvalRingEquiv J.1 i)
-  calc Spec.map (CommRingCat.ofHom (Pi.evalRingHom (fun j ↦ A j ⧸ (piCoordIdeal J j).1) i)) ≫
-        Spec.map (Ideal.quotientPiEvalRingEquiv J.1).toCommRingCatIso.hom
-      = Spec.map ((Ideal.quotientPiEvalRingEquiv J.1).toCommRingCatIso.hom ≫
-          CommRingCat.ofHom (Pi.evalRingHom (fun j ↦ A j ⧸ (piCoordIdeal J j).1) i)) :=
+    CommRingCat.hom_ext (Ideal.evalRingHom_comp_quotientPiEvalRingEquiv J.val i)
+  calc Spec.map (CommRingCat.ofHom (Pi.evalRingHom (fun j ↦ A j ⧸ (piCoordIdeal J j).val) i)) ≫
+        Spec.map (Ideal.quotientPiEvalRingEquiv J.val).toCommRingCatIso.hom
+      = Spec.map ((Ideal.quotientPiEvalRingEquiv J.val).toCommRingCatIso.hom ≫
+          CommRingCat.ofHom (Pi.evalRingHom (fun j ↦ A j ⧸ (piCoordIdeal J j).val) i)) :=
         (Spec.map_comp _ _).symm
     _ = piStageIncl J i := congrArg (fun f ↦ Spec.map f) hcr
 
@@ -241,15 +242,15 @@ noncomputable def isColimitPiStageCofan
 site: it is the coproduct of the quotient spectra of the factors, which lie in the site. -/
 theorem contains_spec_quotient_pi (E : ∀ i, QuotientSystem B S hS (A i))
     (J : { I : Ideal (∀ i, A i) // TopologicalRing.IsWeakIdealOfDefinition I }) :
-    B.Contains (Spec (.of ((∀ j, A j) ⧸ J.1))) := by
-  have hc : B.Contains (∐ fun i ↦ Spec (CommRingCat.of (A i ⧸ (piCoordIdeal J i).1))) :=
+    B.Contains (Spec (.of ((∀ j, A j) ⧸ J.val))) := by
+  have hc : B.Contains (∐ fun i ↦ Spec (CommRingCat.of (A i ⧸ (piCoordIdeal J i).val))) :=
     B.contains_sigma _ fun i ↦ (E i).inSite (piCoordIdeal J i)
-  have e : (∐ fun i ↦ Spec (CommRingCat.of (A i ⧸ (piCoordIdeal J i).1))) ≅
-      Spec (.of ((∀ j, A j) ⧸ J.1)) :=
+  have e : (∐ fun i ↦ Spec (CommRingCat.of (A i ⧸ (piCoordIdeal J i).val))) ≅
+      Spec (.of ((∀ j, A j) ⧸ J.val)) :=
     IsColimit.coconePointUniqueUpToIso
-      (coproductIsCoproduct fun i ↦ Spec (CommRingCat.of (A i ⧸ (piCoordIdeal J i).1)))
+      (coproductIsCoproduct fun i ↦ Spec (CommRingCat.of (A i ⧸ (piCoordIdeal J i).val)))
       (isColimitPiStageCofan J)
-  have hsize : (∐ fun i ↦ Spec (CommRingCat.of (A i ⧸ (piCoordIdeal J i).1))).size <
+  have hsize : (∐ fun i ↦ Spec (CommRingCat.of (A i ⧸ (piCoordIdeal J i).val))).size <
     B.cutoff := hc
   rwa [Scheme.size_congr e] at hsize
 
@@ -258,7 +259,7 @@ definition: the one descended from the structure morphisms of the quotients of t
 the coordinate ideals. -/
 noncomputable def piOverS (E : ∀ i, QuotientSystem B S hS (A i))
     (J : { I : Ideal (∀ i, A i) // TopologicalRing.IsWeakIdealOfDefinition I }) :
-    Spec (.of ((∀ j, A j) ⧸ J.1)) ⟶ S :=
+    Spec (.of ((∀ j, A j) ⧸ J.val)) ⟶ S :=
   Cofan.IsColimit.desc (isColimitPiStageCofan J) fun i ↦ (E i).overS (piCoordIdeal J i)
 
 /-- The structure morphism `piOverS` restricted to the `i`-th summand is the structure morphism of
@@ -272,7 +273,7 @@ theorem piStageIncl_comp_piOverS (E : ∀ i, QuotientSystem B S hS (A i))
 soon as they agree on every summand. -/
 theorem piStage_hom_ext
     {J : { I : Ideal (∀ i, A i) // TopologicalRing.IsWeakIdealOfDefinition I }} {T : Scheme.{u}}
-    {m n : Spec (.of ((∀ j, A j) ⧸ J.1)) ⟶ T}
+    {m n : Spec (.of ((∀ j, A j) ⧸ J.val)) ⟶ T}
     (hmn : ∀ i, piStageIncl J i ≫ m = piStageIncl J i ≫ n) : m = n :=
   Cofan.IsColimit.hom_ext (isColimitPiStageCofan J) m n hmn
 
@@ -287,11 +288,11 @@ noncomputable def quotientSystemPi (E : ∀ i, QuotientSystem B S hS (A i)) :
   overS J := piOverS B S hS E J
   compatible J L h := by
     refine piStage_hom_ext fun i ↦ ?_
-    have hk : (piCoordIdeal J i).1 ≤ (piCoordIdeal L i).1 := Ideal.map_mono h
+    have hk : (piCoordIdeal J i).val ≤ (piCoordIdeal L i).val := Ideal.map_mono h
     have hcr : CommRingCat.ofHom (Ideal.Quotient.factor h) ≫
-          CommRingCat.ofHom (Ideal.quotientMap (piCoordIdeal L i).1 (Pi.evalRingHom A i)
+          CommRingCat.ofHom (Ideal.quotientMap (piCoordIdeal L i).val (Pi.evalRingHom A i)
             Ideal.le_comap_map) =
-        CommRingCat.ofHom (Ideal.quotientMap (piCoordIdeal J i).1 (Pi.evalRingHom A i)
+        CommRingCat.ofHom (Ideal.quotientMap (piCoordIdeal J i).val (Pi.evalRingHom A i)
             Ideal.le_comap_map) ≫ CommRingCat.ofHom (Ideal.Quotient.factor hk) :=
       CommRingCat.hom_ext (quotientMap_evalRingHom_comp_factor J L h i)
     have hfac : piStageIncl L i ≫ Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h)) =
@@ -317,17 +318,17 @@ def continuousHomPiProjection (E : ∀ i, QuotientSystem B S hS (A i)) (i : ι) 
   toRingHom := Pi.evalRingHom A i
   continuous := continuous_apply i
   overS J K h := by
-    have hle : (piCoordIdeal J i).1 ≤ K.1 := Ideal.map_le_iff_le_comap.mpr h
-    have hring : Ideal.quotientMap K.1 (Pi.evalRingHom A i) h =
+    have hle : (piCoordIdeal J i).val ≤ K.val := Ideal.map_le_iff_le_comap.mpr h
+    have hring : Ideal.quotientMap K.val (Pi.evalRingHom A i) h =
         (Ideal.Quotient.factor hle).comp
-          (Ideal.quotientMap (piCoordIdeal J i).1 (Pi.evalRingHom A i) Ideal.le_comap_map) :=
+          (Ideal.quotientMap (piCoordIdeal J i).val (Pi.evalRingHom A i) Ideal.le_comap_map) :=
       Ideal.Quotient.ringHom_ext (RingHom.ext fun _ ↦ rfl)
-    have hcr : CommRingCat.ofHom (Ideal.quotientMap K.1 (Pi.evalRingHom A i) h) =
-        CommRingCat.ofHom (Ideal.quotientMap (piCoordIdeal J i).1 (Pi.evalRingHom A i)
+    have hcr : CommRingCat.ofHom (Ideal.quotientMap K.val (Pi.evalRingHom A i) h) =
+        CommRingCat.ofHom (Ideal.quotientMap (piCoordIdeal J i).val (Pi.evalRingHom A i)
             Ideal.le_comap_map) ≫
           CommRingCat.ofHom (Ideal.Quotient.factor hle) :=
       CommRingCat.hom_ext hring
-    have h2 : Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.1 (Pi.evalRingHom A i) h)) =
+    have h2 : Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.val (Pi.evalRingHom A i) h)) =
         Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor hle)) ≫ piStageIncl J i :=
       (congrArg (fun f ↦ Spec.map f) hcr).trans (Spec.map_comp _ _)
     rw [overS_quotientSystemPi, h2, Category.assoc, piStageIncl_comp_piOverS]
@@ -348,24 +349,24 @@ def continuousHomPi {R : Type u} [CommRing R] [TopologicalSpace R]
   continuous := continuous_pi fun i ↦ (ψ i).continuous
   overS J K h := by
     refine piStage_hom_ext fun i ↦ ?_
-    have hle : (J.1 : Ideal R) ≤ Ideal.comap (ψ i).toRingHom (piCoordIdeal K i).1 := by
+    have hle : (J.val : Ideal R) ≤ Ideal.comap (ψ i).toRingHom (piCoordIdeal K i).val := by
       intro r hr
-      have hmem : (RingHom.pi fun j ↦ (ψ j).toRingHom) r ∈ K.1 := h hr
+      have hmem : (RingHom.pi fun j ↦ (ψ j).toRingHom) r ∈ K.val := h hr
       exact Ideal.mem_map_of_mem (Pi.evalRingHom A i) hmem
-    have hring : (Ideal.quotientMap (piCoordIdeal K i).1 (Pi.evalRingHom A i)
+    have hring : (Ideal.quotientMap (piCoordIdeal K i).val (Pi.evalRingHom A i)
           Ideal.le_comap_map).comp
-          (Ideal.quotientMap K.1 (RingHom.pi fun j ↦ (ψ j).toRingHom) h) =
-        Ideal.quotientMap (piCoordIdeal K i).1 (ψ i).toRingHom hle :=
+          (Ideal.quotientMap K.val (RingHom.pi fun j ↦ (ψ j).toRingHom) h) =
+        Ideal.quotientMap (piCoordIdeal K i).val (ψ i).toRingHom hle :=
       Ideal.Quotient.ringHom_ext (RingHom.ext fun _ ↦ rfl)
-    have hcr : CommRingCat.ofHom (Ideal.quotientMap K.1
+    have hcr : CommRingCat.ofHom (Ideal.quotientMap K.val
             (RingHom.pi fun j ↦ (ψ j).toRingHom) h) ≫
-          CommRingCat.ofHom (Ideal.quotientMap (piCoordIdeal K i).1 (Pi.evalRingHom A i)
+          CommRingCat.ofHom (Ideal.quotientMap (piCoordIdeal K i).val (Pi.evalRingHom A i)
             Ideal.le_comap_map) =
-        CommRingCat.ofHom (Ideal.quotientMap (piCoordIdeal K i).1 (ψ i).toRingHom hle) :=
+        CommRingCat.ofHom (Ideal.quotientMap (piCoordIdeal K i).val (ψ i).toRingHom hle) :=
       CommRingCat.hom_ext hring
-    have h2 : piStageIncl K i ≫ Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.1
+    have h2 : piStageIncl K i ≫ Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.val
             (RingHom.pi fun j ↦ (ψ j).toRingHom) h)) =
-        Spec.map (CommRingCat.ofHom (Ideal.quotientMap (piCoordIdeal K i).1
+        Spec.map (CommRingCat.ofHom (Ideal.quotientMap (piCoordIdeal K i).val
           (ψ i).toRingHom hle)) :=
       (Spec.map_comp _ _).symm.trans (congrArg (fun f ↦ Spec.map f) hcr)
     rw [← Category.assoc, h2, (ψ i).overS J (piCoordIdeal K i) hle, overS_quotientSystemPi,

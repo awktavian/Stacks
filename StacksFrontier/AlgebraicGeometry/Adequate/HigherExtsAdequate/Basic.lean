@@ -23,12 +23,12 @@ available.
 For the site-restricted category of algebras one takes the ring diagram
 `AdequateFunctor.algebraRingDiagramOn (AdequateFunctor.siteAlgebraInclusion A P)`, so that
 `AdequateFunctor.ModuleValuedFunctorOn` is the presheaf-of-modules category appearing here;
-taking the unrestricted diagram instead recovers `AdequateFunctor.ModuleValuedFunctor`. The
-value universe contains those of the indexing category and of its ring diagram, as in the
-functorial injective embeddings of Tag 01DV, and the independent parameter `t` allows any
-larger value universe. That theorem is applied after replacing the indexing category by an
-`AsSmall` model in the common universe, transporting injective presentations across the
-induced equivalence of presheaf categories.
+taking the unrestricted diagram instead recovers `PresheafOfModules
+(AdequateFunctor.algebraRingDiagram A)`. The value universe contains those of the indexing category
+and of its ring diagram, as in the functorial injective embeddings of Tag 01DV, and the independent
+parameter `t` allows any larger value universe. That theorem is applied after replacing the indexing
+category by an `AsSmall` model in the common universe, transporting injective presentations across
+the induced equivalence of presheaf categories.
 
 ## References
 

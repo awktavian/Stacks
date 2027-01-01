@@ -148,11 +148,11 @@ definition goes through is the one the ringed-topos statement uses
 need no transport.  No `@[stacks 03DF]` attribute is attached: the tag is already registered on
 the ringed-topos statement. -/
 theorem isFiniteFreeModule_modulePullback {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (G : Modules.{u, u} B S hS Y.1 Y.2)
+    (G : Modules.{u, u} B S hS Y.obj Y.property)
     (h : SheafOfModules.IsFiniteFree
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O) G) :
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O) G) :
     SheafOfModules.IsFiniteFree
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)
       ((modulePullback B S hS f).obj G) := by
   have hpull := AlgebraicGeometry.RingedToposHom.pullbackModules_isFiniteFree
     (smallEtaleRingedToposHom B S hS f) h
@@ -169,8 +169,8 @@ carrying a point over the given one because a cartesian square is surjective ont
 product of the point sets, and the inverse image of `(g')^*F` to it is the inverse image of `a^*F`
 along the other projection, hence finite free by Stacks 03DF (2). -/
 theorem preimage_etaleFiniteFreeLocus_subset_etaleFiniteFreeLocus_modulePullback
-    {X X' : AlgebraicSpaces B S hS} (g' : X' ⟶ X) (F : Modules.{u, u} B S hS X.1 X.2) :
-    pointsMap B S hS X'.1 g'.hom ⁻¹' etaleFiniteFreeLocus B S hS F ⊆
+    {X X' : AlgebraicSpaces B S hS} (g' : X' ⟶ X) (F : Modules.{u, u} B S hS X.obj X.property) :
+    pointsMap B S hS X'.obj g'.hom ⁻¹' etaleFiniteFreeLocus B S hS F ⊆
       etaleFiniteFreeLocus B S hS ((modulePullback B S hS g').obj F) := by
   rintro x' ⟨V, a, hae, ⟨v, hv⟩, hfree⟩
   have hp := AlgebraicSpaces.isPullback_fiberProduct B S hS g' a
@@ -191,25 +191,25 @@ theorem preimage_etaleFiniteFreeLocus_subset_etaleFiniteFreeLocus_modulePullback
 point `ȳ` of `Y`: the fibre product of `f` with the geometric point, formed in the category of
 algebraic spaces over the base by Stacks 02X2. -/
 abbrev geometricFibre {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (ybar : GeometricPoint B S hS Y.1) : AlgebraicSpaces B S hS :=
+    (ybar : GeometricPoint B S hS Y.obj) : AlgebraicSpaces B S hS :=
   AlgebraicSpaces.fiberProduct B S hS f (geometricPointHom ybar)
 
 /-- The projection `X_ȳ ⟶ X` of the geometric fibre, along which a module on `X` is restricted to
 the fibre. -/
 abbrev geometricFibreToSource {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (ybar : GeometricPoint B S hS Y.1) : geometricFibre B S hS f ybar ⟶ X :=
+    (ybar : GeometricPoint B S hS Y.obj) : geometricFibre B S hS f ybar ⟶ X :=
   ObjectProperty.homMk (pullback.fst f.hom (geometricPointHom ybar).hom)
 
 /-- The structure morphism `X_ȳ ⟶ Spec(κ(ȳ))` of the geometric fibre. -/
 abbrev geometricFibreToPoint {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (ybar : GeometricPoint B S hS Y.1) :
+    (ybar : GeometricPoint B S hS Y.obj) :
     geometricFibre B S hS f ybar ⟶ geometricPointSpace ybar :=
   ObjectProperty.homMk (pullback.snd f.hom (geometricPointHom ybar).hom)
 
 /-- **Stacks 02X2 for the geometric fibre**, read on the underlying presheaves: the defining square
 of `X_ȳ` is cartesian as a square of presheaves on the big fppf site. -/
 theorem isPullback_geometricFibre {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (ybar : GeometricPoint B S hS Y.1) :
+    (ybar : GeometricPoint B S hS Y.obj) :
     IsPullback (geometricFibreToSource B S hS f ybar).hom
       (geometricFibreToPoint B S hS f ybar).hom f.hom (geometricPointHom ybar).hom :=
   AlgebraicSpaces.isPullback_hom B S hS
@@ -218,7 +218,7 @@ theorem isPullback_geometricFibre {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
 /-- The classifying morphism of a geometric point of `X`, followed by `f`, is the classifying
 morphism of its image geometric point of `Y`. -/
 theorem yonedaEquiv_symm_value_comp {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (xbar : GeometricPoint B S hS X.1) :
+    (xbar : GeometricPoint B S hS X.obj) :
     yonedaEquiv.symm xbar.val.value ≫ f.hom =
       (geometricPointHom (geometricPointMap f.hom xbar)).hom := by
   apply yonedaEquiv.injective
@@ -230,8 +230,8 @@ morphism of `x̄` and the identity of `Spec(κ(x̄))` agree over `Y`, so they fa
 geometric fibre over `ȳ = f ∘ x̄`; the resulting section is a field-valued point over the field of
 `x̄`, which is algebraically closed. -/
 def geometricFibrePoint {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (xbar : GeometricPoint B S hS X.1) :
-    GeometricPoint B S hS (geometricFibre B S hS f (geometricPointMap f.hom xbar)).1 :=
+    (xbar : GeometricPoint B S hS X.obj) :
+    GeometricPoint B S hS (geometricFibre B S hS f (geometricPointMap f.hom xbar)).obj :=
   ⟨{ carrier := xbar.val.carrier
      contained := xbar.val.contained
      toBase := xbar.val.toBase
@@ -243,19 +243,19 @@ def geometricFibrePoint {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
 
 /-- **The lift of a geometric point to the geometric fibre lies over it.** -/
 theorem pointsMap_geometricFibreToSource_geometricFibrePoint
-    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (xbar : GeometricPoint B S hS X.1) :
-    pointsMap B S hS (geometricFibre B S hS f (geometricPointMap f.hom xbar)).1
+    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (xbar : GeometricPoint B S hS X.obj) :
+    pointsMap B S hS (geometricFibre B S hS f (geometricPointMap f.hom xbar)).obj
         (geometricFibreToSource B S hS f (geometricPointMap f.hom xbar)).hom
         (geometricFibrePoint B S hS f xbar).image = xbar.image := by
   have hp := isPullback_geometricFibre B S hS f (geometricPointMap f.hom xbar)
   rw [show (geometricFibrePoint B S hS f xbar).image =
     (geometricFibrePoint B S hS f xbar).val.class B S hS _ from rfl, pointsMap_class]
-  refine FieldValuedPoint.class_eq_class_of_hasCommonExtension B S hS X.1
-    ⟨_, FieldValuedPoint.dominates_refl B S hS X.1 _, ⟨𝟙 _, ?_⟩⟩
-  show X.1.map (𝟙 xbar.val.siteObject).op xbar.val.value =
+  refine FieldValuedPoint.class_eq_class_of_hasCommonExtension B S hS X.obj
+    ⟨_, FieldValuedPoint.dominates_refl B S hS X.obj _, ⟨𝟙 _, ?_⟩⟩
+  change X.obj.map (𝟙 xbar.val.siteObject).op xbar.val.value =
     (geometricFibreToSource B S hS f (geometricPointMap f.hom xbar)).hom.app _
       (yonedaEquiv (hp.lift (yonedaEquiv.symm xbar.val.value) (𝟙 _) _))
-  rw [op_id, FunctorToTypes.map_id_apply]
+  rw [op_id, Functor.map_id_apply]
   exact ((congrArg yonedaEquiv (hp.lift_fst (yonedaEquiv.symm xbar.val.value) (𝟙 _) _)).trans
     (Equiv.apply_symm_apply yonedaEquiv _)).symm
 
@@ -276,8 +276,8 @@ with the geometric point ybar = f o xbar in the category of algebraic spaces ove
 etale neighbourhood of xbar inside X_ybar read as in the locus of 0CZT, and clause (4) in the \
 source's Zariski-chart reading"]
 theorem mem_etaleFiniteFreeLocus_geometricFibre_of_isFiniteFreeNearGeometricPoint
-    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (M : Modules.{u, u} B S hS X.1 X.2)
-    (hM : M.IsQuasicoherentOnSite) (xbar : GeometricPoint B S hS X.1)
+    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (M : Modules.{u, u} B S hS X.obj X.property)
+    (hM : M.IsQuasicoherentOnSite) (xbar : GeometricPoint B S hS X.obj)
     (h : IsFiniteFreeNearGeometricPoint B S hS xbar M) :
     (geometricFibrePoint B S hS f xbar).image ∈
       etaleFiniteFreeLocus B S hS ((modulePullback B S hS
@@ -302,10 +302,10 @@ with ybar = f o xbar (02X2) and the fibre stalk of clause (1) in the QUOTIENT FO
 M_xbar / m_ybar M_xbar over O_{X, xbar} / m_ybar O_{X, xbar}, whose identification with the etale \
 local ring of that fibre is condition (2) of Stacks 05WY and is not available"]
 theorem mem_etaleFiniteFreeLocus_geometricFibre_of_flat_geometricFibreModuleStalk
-    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (M : Modules.{u, u} B S hS X.1 X.2)
+    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (M : Modules.{u, u} B S hS X.obj X.property)
     [M.IsQuasicoherentOnSite] (hf : IsLocallyOfFinitePresentation B S hS f.hom)
-    (hfp : IsFinitePresentationOnCharts B S hS X.2 M)
-    (xbar : GeometricPoint B S hS X.1)
+    (hfp : IsFinitePresentationOnCharts B S hS X.property M)
+    (xbar : GeometricPoint B S hS X.obj)
     (hflat : IsFlatOverAtGeometricPoint B S hS f M xbar)
     (hfibre : Module.Flat (geometricFibreLocalRing B S hS f xbar)
       (geometricFibreModuleStalk B S hS f M xbar)) :

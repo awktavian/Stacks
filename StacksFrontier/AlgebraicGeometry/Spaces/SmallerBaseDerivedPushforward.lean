@@ -37,12 +37,16 @@ functors (`CategoryTheory.Functor.rightDerivedNatIso`) concludes.
 * [Stacks Project, Tag 0DKX](https://stacks.math.columbia.edu/tag/0DKX)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.isRightDerivedFunctor_derivedModulePushforward
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance]
+  AlgebraicGeometry.Space.smallerBaseModulesEquivalenceOfIso_functor_additive
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 universe u
 
@@ -53,12 +57,11 @@ variable (B : BigFppfSite.{u}) {W S : Scheme.{u}} {hW : B.Contains W} {hS : B.Co
 
 section Derived
 
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {Z₁ Z₂ : AlgebraicSpaces B W hW} {Y₁ Y₂ : AlgebraicSpaces B S hS}
-  (ε₁ : (OverShriek.relocalizePresheafFunctor h).obj Z₁.1 ≅ Y₁.1)
-  (ε₂ : (OverShriek.relocalizePresheafFunctor h).obj Z₂.1 ≅ Y₂.1)
+  (ε₁ : (OverShriek.relocalizePresheafFunctor h).obj Z₁.obj ≅ Y₁.obj)
+  (ε₂ : (OverShriek.relocalizePresheafFunctor h).obj Z₂.obj ≅ Y₂.obj)
   {f : Z₁ ⟶ Z₂} {g : Y₁ ⟶ Y₂}
   (hfg : ε₁.hom ≫ g.hom = (OverShriek.relocalizePresheafFunctor h).map f.hom ≫ ε₂.hom)
 
@@ -116,7 +119,8 @@ instance isRightDerivedFunctor_smallerBaseDerivedEquivalence_comp :
     ((smallerBaseDerivedEquivalence B h ε₁).functor ⋙
       derivedModulePushforward B W hW f).IsRightDerivedFunctor
         (smallerBaseDerivedPushforwardUnit B h ε₁)
-        (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y₁.1 Y₁.2) (ComplexShape.up ℤ)) := by
+        (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y₁.obj Y₁.property)
+            (ComplexShape.up ℤ)) := by
   have : ((smallerBaseModulesEquivalenceOfIso B h ε₁).functor.mapHomotopyCategory
       (ComplexShape.up ℤ)).IsEquivalence :=
     Stacks.DerivedFunctor.isEquivalence_mapHomotopyCategory _
@@ -125,7 +129,8 @@ instance isRightDerivedFunctor_smallerBaseDerivedEquivalence_comp :
   have hf : (derivedModulePushforward B W hW f).IsLeftKanExtension
       (derivedModulePushforwardUnit B W hW f) := by
     rw [← Functor.isRightDerivedFunctor_iff_isLeftKanExtension
-      (W := HomotopyCategory.quasiIso (Modules.{u, u} B W hW Z₁.1 Z₁.2) (ComplexShape.up ℤ))]
+      (W := HomotopyCategory.quasiIso (Modules.{u, u} B W hW Z₁.obj Z₁.property)
+          (ComplexShape.up ℤ))]
     infer_instance
   rw [Functor.isRightDerivedFunctor_iff_isLeftKanExtension]
   exact Stacks.DerivedFunctor.isLeftKanExtension_comp_of_equivalence
@@ -145,7 +150,7 @@ def smallerBaseDerivedPushforwardIso :
     (Functor.whiskerRight (derivedModulePushforwardUnit B S hS g)
         (smallerBaseDerivedEquivalence B h ε₂).functor ≫ (Functor.associator _ _ _).hom)
     (smallerBaseDerivedPushforwardUnit B h ε₁)
-    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y₁.1 Y₁.2) (ComplexShape.up ℤ))
+    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y₁.obj Y₁.property) (ComplexShape.up ℤ))
     (smallerBaseHomotopyPushforwardIso B h ε₁ ε₂ hfg)
 
 /-- **The proposition `AlgebraicGeometry.Space.SmallerBaseDerivedPushforwardComparison` holds**:

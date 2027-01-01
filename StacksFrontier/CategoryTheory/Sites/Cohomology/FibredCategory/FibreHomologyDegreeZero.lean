@@ -62,13 +62,15 @@ commutes, the vertical maps being `colim`'s right exactness and the lower map th
 * [Stacks Project, Tag 08PE](https://stacks.math.columbia.edu/tag/08PE)
 -/
 
+attribute [local instance]
+  Stacks.Sites.FibredCategory.FibredCategorySituation.hasSheafifyBaseTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Category Opposite
 
 namespace Stacks.CategoryHomology
 
-attribute [local implicit_reducible] HomologicalComplex.single HomologicalComplex.homologyFunctor
 
 /-! ### The canonical map on homology in degree zero -/
 

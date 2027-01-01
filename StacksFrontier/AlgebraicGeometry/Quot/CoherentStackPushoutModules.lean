@@ -221,7 +221,7 @@ variable (D : CoherentSituation B S hS)
 variable {D} in
 /-- The conditions of Stacks 08KB on a module depend only on its isomorphism class. -/
 theorem IsCoherentModule.of_iso {T : SchemesOver D.Y}
-    {F G : Modules.{u, u} B S hS (D.space T).1 (D.space T).2} (e : F ≅ G)
+    {F G : Modules.{u, u} B S hS (D.space T).obj (D.space T).property} (e : F ≅ G)
     (h : D.IsCoherentModule T F) : D.IsCoherentModule T G := by
   have hs : D.support T F = D.support T G := supportOfSheaf_eq_of_iso B S hS (D.space T) e
   obtain ⟨hp, hU, hpr⟩ := h.properSupport
@@ -235,10 +235,11 @@ theorem IsCoherentModule.of_iso {T : SchemesOver D.Y}
 quasi-coherence, flatness and finite presentation. -/
 private theorem exists_modulePullback_iso_of_iso {X Y Z : AlgebraicSpaces B S hS}
     (hcoh : ModulePushforwardCoherence B S hS) (e : X ≅ Y) {p : X ⟶ Z} {q : Y ⟶ Z}
-    (hpq : e.hom ≫ q = p) (M : Modules.{u, u} B S hS X.1 X.2) (hq : M.IsQuasicoherentOnSite)
-    (hfl : IsFlatOver B S hS X.2 p.hom M) (hfp : M.IsFinitePresentationOnSite) :
-    ∃ (K : Modules.{u, u} B S hS Y.1 Y.2) (_ : (modulePullback B S hS e.hom).obj K ≅ M),
-      K.IsQuasicoherentOnSite ∧ IsFlatOver B S hS Y.2 q.hom K ∧
+    (hpq : e.hom ≫ q =
+        p) (M : Modules.{u, u} B S hS X.obj X.property) (hq : M.IsQuasicoherentOnSite)
+    (hfl : IsFlatOver B S hS X.property p.hom M) (hfp : M.IsFinitePresentationOnSite) :
+    ∃ (K : Modules.{u, u} B S hS Y.obj Y.property) (_ : (modulePullback B S hS e.hom).obj K ≅ M),
+      K.IsQuasicoherentOnSite ∧ IsFlatOver B S hS Y.property q.hom K ∧
         K.IsFinitePresentationOnSite := by
   have hq' := isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS e.inv M hq
   have := hq'
@@ -263,9 +264,9 @@ theorem modulesGlue_of_identification {TX TY TX' TY' : SchemesOver D.Y} {α : TX
     (f : X ⟶ (schemeSpaceFunctor B S hS).obj TY.left)
     [HasPushout i f] (hi : IsThickeningHom B S hS i) (hf : IsAffineHom B S hS f.hom)
     (g : D.space TY' ⟶ pushout i f) (hg : IsLocallyOfFinitePresentation B S hS g.hom)
-    (hflat : ∀ M, D.IsCoherentModule TY' M → IsFlatOver B S hS (D.space TY').2 g.hom M)
-    (hflat' : ∀ M, M.IsQuasicoherentOnSite → IsFlatOver B S hS (D.space TY').2 g.hom M →
-      IsFlatOver B S hS (D.space TY').2 (D.projection TY').hom M)
+    (hflat : ∀ M, D.IsCoherentModule TY' M → IsFlatOver B S hS (D.space TY').property g.hom M)
+    (hflat' : ∀ M, M.IsQuasicoherentOnSite → IsFlatOver B S hS (D.space TY').property g.hom M →
+      IsFlatOver B S hS (D.space TY').property (D.projection TY').hom M)
     (eV : D.space TY ≅ targetSpace i f g) (hV : eV.hom ≫ targetRestriction i f g = D.relativeMap γ)
     (hVf : eV.hom ≫ pullback.fst (pushout.inr i f) g = D.projection TY)
     (eA : D.space TX' ≅ ambientSpace i f g)
@@ -368,22 +369,23 @@ theorem modulesGlue_of_isPushout {TX TY TX' TY' : SchemesOver D.Y} {α : TX ⟶ 
   let eP := (ObjectProperty.ι _).mapIso e
   let g := D.projection TY' ≫ e.hom
   have hg : IsLocallyOfFinitePresentation B S hS g.hom :=
-    (isFinitePresentation_comp_iso (D.space TY').2
-      ((schemeSpaceFunctor B S hS).obj TY'.left).2
+    (isFinitePresentation_comp_iso (D.space TY').property
+      ((schemeSpaceFunctor B S hS).obj TY'.left).property
       (pushout ((schemeSpaceFunctor B S hS).map β.left)
-        ((schemeSpaceFunctor B S hS).map α.left)).2 _ eP
+        ((schemeSpaceFunctor B S hS).map α.left)).property _ eP
       (D.isFinitePresentation_projection TY')).1
   have hfl : IsFlat B S hS e.hom.hom := isFlat_of_isIso eP.hom
-    (pushout ((schemeSpaceFunctor B S hS).map β.left) ((schemeSpaceFunctor B S hS).map α.left)).2
+    (pushout ((schemeSpaceFunctor B S hS).map β.left)
+        ((schemeSpaceFunctor B S hS).map α.left)).property
   have hfl' : IsFlat B S hS e.inv.hom :=
-    isFlat_of_isIso eP.inv ((schemeSpaceFunctor B S hS).obj TY'.left).2
-  have hflat : ∀ M, D.IsCoherentModule TY' M → IsFlatOver B S hS (D.space TY').2 g.hom M :=
+    isFlat_of_isIso eP.inv ((schemeSpaceFunctor B S hS).obj TY'.left).property
+  have hflat : ∀ M, D.IsCoherentModule TY' M → IsFlatOver B S hS (D.space TY').property g.hom M :=
     fun M hM => by
       have := hM.quasicoherent
       exact isFlatOver_comp_of_isFlat B S hS _ _ M hM.flat hfl
-  have hflat' : ∀ M : Modules.{u, u} B S hS (D.space TY').1 (D.space TY').2,
-      M.IsQuasicoherentOnSite → IsFlatOver B S hS (D.space TY').2 g.hom M →
-        IsFlatOver B S hS (D.space TY').2 (D.projection TY').hom M := fun M hq hM => by
+  have hflat' : ∀ M : Modules.{u, u} B S hS (D.space TY').obj (D.space TY').property,
+      M.IsQuasicoherentOnSite → IsFlatOver B S hS (D.space TY').property g.hom M →
+        IsFlatOver B S hS (D.space TY').property (D.projection TY').hom M := fun M hq hM => by
     have := hq
     have h := isFlatOver_comp_of_isFlat B S hS g e.inv M hM hfl'
     have hge : g ≫ e.inv = D.projection TY' := by simp [g]

@@ -58,8 +58,6 @@ universe u w
 
 namespace Stacks.AlgebraicGeometry.ProjTwistDegreeOneStep
 
-attribute [local instance_reducible] ProjectiveSpectrum.top
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 section ThresholdForm
 
@@ -104,9 +102,9 @@ theorem exists_sum_homogeneousScalar_twistingSheaf_of_le (b₀ : ℤ)
   obtain ⟨r, a, b, hsum⟩ := exists_sum_degreeOne_mul 𝒮 hgen ((e + d).toNat) hcmem
   have hbmem : ∀ j, (b j : S) ∈ twistGrading (S := S) 𝒮 (e + d) 0 := by
     intro j
-    show (b j : S) ∈ integerGrading (S := S) 𝒮 (0 + (e + d))
+    change (b j : S) ∈ integerGrading (S := S) 𝒮 (0 + (e + d))
     rw [show (0 : ℤ) + (e + d) = (((e + d).toNat : ℕ) : ℤ) by omega, integerGrading_natCast]
-    exact (b j).2
+    exact (b j).property
   choose t ht using fun j : Fin r => hbij.surjective
     (degreeZeroToGlobalSections 𝒮 (twistGrading (S := S) 𝒮 (e + d)) ⟨(b j : S), hbmem j⟩)
   have hnat : ∀ (j : Fin r) (z : twistedSectionsComponent 𝒮 (twistingSheaf 𝒮 e) d),

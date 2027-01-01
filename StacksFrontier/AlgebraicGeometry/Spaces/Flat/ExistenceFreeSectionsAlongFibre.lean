@@ -168,6 +168,12 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without it). -/
+local instance (priority := high) hasPullback_presheaf_ExistenceFreeSectionsAlongFibre
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-- **Stacks Project, Tag 0CVW**, reduced to the affine étale chart of the target at the
 prescribed point.
 
@@ -197,12 +203,12 @@ quasi-coherence follows from `SheafOfModules.IsQuasicoherentOnSite` by
 @[stacks 0CVW "the etale neighbourhood, the affine scheme and its free sections are \
 delivered; reduced to the affine etale chart of the target"]
 theorem exists_affineChart_hasFreeSectionsAlongFibre {X Y : AlgebraicSpaces B S hS}
-    (f : X ⟶ Y) (hf : IsFiniteType B S hS f.hom) (F : Modules.{u, u} B S hS X.1 X.2)
+    (f : X ⟶ Y) (hf : IsFiniteType B S hS f.hom) (F : Modules.{u, u} B S hS X.obj X.property)
     [F.IsQuasicoherentOnSite] (hFt : SheafOfModules.IsFiniteTypeOnSite F)
-    (y : points B S hS Y.1)
-    (hflat : ∀ x : points B S hS X.1, pointsMap B S hS X.1 f.hom x = y →
-      x ∈ flatLocus B S hS X.2 f.hom F) :
-    ∃ (Y₁ : BigFppfOver B S hS) (q : yoneda.obj Y₁ ⟶ Y.1) (U : SmallEtale B S hS X.1)
+    (y : points B S hS Y.obj)
+    (hflat : ∀ x : points B S hS X.obj, pointsMap B S hS X.obj f.hom x = y →
+      x ∈ flatLocus B S hS X.property f.hom F) :
+    ∃ (Y₁ : BigFppfOver B S hS) (q : yoneda.obj Y₁ ⟶ Y.obj) (U : SmallEtale B S hS X.obj)
       (ĝ : U.obj.left ⟶ Y₁) (hsq : yoneda.map ĝ ≫ q = U.obj.hom ≫ f.hom)
       (w : points B S hS (yoneda.obj Y₁)),
       IsAffine ((BigFppfOver.toScheme B S hS).obj Y₁) ∧
@@ -214,16 +220,17 @@ theorem exists_affineChart_hasFreeSectionsAlongFibre {X Y : AlgebraicSpaces B S 
       LocallyOfFiniteType ((BigFppfOver.toScheme B S hS).map ĝ) ∧
       QuasiCompact ((BigFppfOver.toScheme B S hS).map ĝ) ∧
       HasFreeSectionsAlongFibreOver ((BigFppfOver.toScheme B S hS).map ĝ)
-        (chartModule B S hS X.2 F U) (pointsToScheme B S hS Y₁ w)
-        (pointOfEtaleChart B S hS U) (pointsMap B S hS X.1 f.hom ⁻¹' {y}) := by
+        (chartModule B S hS X.property F U) (pointsToScheme B S hS Y₁ w)
+        (pointOfEtaleChart B S hS U) (pointsMap B S hS X.obj f.hom ⁻¹' {y}) := by
   classical
   -- The affine étale chart of `Y` at `y`: this is the source's "we may assume `Y` affine".
-  obtain ⟨Y₁, q, hY₁aff, hqet, w, hw⟩ := exists_affine_etale_chart_at_point B S hS Y.1 Y.2 y
+  obtain ⟨Y₁, q, hY₁aff, hqet, w, hw⟩ :=
+    exists_affine_etale_chart_at_point B S hS Y.obj Y.property y
   have hY₁alg : IsAlgebraicSpace B S hS (yoneda.obj Y₁) := isAlgebraicSpace_yoneda B S hS Y₁
   -- `X ×_Y Y₁` is an algebraic space, and it is quasi-compact because `f` is quasi-compact
   -- and the affine `Y₁` is a quasi-compact algebraic space.
   have hPalg : IsAlgebraicSpace B S hS (pullback q f.hom) :=
-    isAlgebraicSpace_pullback B S hS q f.hom hY₁alg X.2 Y.2
+    isAlgebraicSpace_pullback B S hS q f.hom hY₁alg X.property Y.property
   have hPqc : IsQuasiCompactSpace B S hS (pullback q f.hom) :=
     hf.2 (yoneda.obj Y₁) hY₁alg
       (isQuasiCompactSpace_yoneda_of_isAffine B S hS Y₁ hY₁aff) q
@@ -258,7 +265,7 @@ theorem exists_affineChart_hasFreeSectionsAlongFibre {X Y : AlgebraicSpaces B S 
   have hφP : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf (c ≫ pullback.snd q f.hom) :=
     hcomp.comp_mem _ _ hcP hsndP
-  set U : SmallEtale B S hS X.1 :=
+  set U : SmallEtale B S hS X.obj :=
     ⟨CostructuredArrow.mk (c ≫ pullback.snd q f.hom), hφP⟩ with hU
   -- The chart maps to `Y₁` by the other projection; `yoneda` is full, so this comes from a
   -- morphism of the site.
@@ -269,8 +276,8 @@ theorem exists_affineChart_hasFreeSectionsAlongFibre {X Y : AlgebraicSpaces B S 
     change (c ≫ pullback.fst q f.hom) ≫ q = (c ≫ pullback.snd q f.hom) ≫ f.hom
     rw [Category.assoc, Category.assoc, pullback.condition]
   -- The square of étale charts through `y`, and the point of the chart of `Y₁` below.
-  set V : SmallEtale B S hS Y.1 := ⟨CostructuredArrow.mk q, hqet⟩ with hV
-  set d : ChartDiagram B S hS X.1 Y.1 f.hom := { U := U, V := V, g := ĝ, comm := hsq.symm }
+  set V : SmallEtale B S hS Y.obj := ⟨CostructuredArrow.mk q, hqet⟩ with hV
+  set d : ChartDiagram B S hS X.obj Y.obj f.hom := { U := U, V := V, g := ĝ, comm := hsq.symm }
     with hd
   set τ := (BigFppfOver.toScheme B S hS).map ĝ with hτ
   set w₀ := pointsToScheme B S hS Y₁ w with hw₀def
@@ -282,10 +289,10 @@ theorem exists_affineChart_hasFreeSectionsAlongFibre {X Y : AlgebraicSpaces B S 
     exact hw
   -- The square of charts is compatible with the maps on points.
   have hcompat : ∀ u : etaleChartScheme B S hS U,
-      pointsMap B S hS X.1 f.hom (pointOfEtaleChart B S hS U u) =
+      pointsMap B S hS X.obj f.hom (pointOfEtaleChart B S hS U u) =
         pointOfEtaleChart B S hS V (τ u) := by
     intro u
-    change pointsMap B S hS X.1 f.hom (pointsMap B S hS (yoneda.obj U.obj.left) U.obj.hom
+    change pointsMap B S hS X.obj f.hom (pointsMap B S hS (yoneda.obj U.obj.left) U.obj.hom
       ((pointsEquivScheme B S hS U.obj.left).symm u)) = _
     rw [← pointsMap_comp_apply, ← hsq, pointsMap_comp_apply,
       pointsMap_yoneda_map_symm B S hS ĝ u]
@@ -306,13 +313,13 @@ theorem exists_affineChart_hasFreeSectionsAlongFibre {X Y : AlgebraicSpaces B S 
   · -- The set-theoretic fibre of `f` over `y` is the image of the fibre of the chart over `w`.
     -- A point of the chart over `w₀` lies over `y`.
     have hover : ∀ u : etaleChartScheme B S hS U, τ u = w₀ →
-        pointsMap B S hS X.1 f.hom (pointOfEtaleChart B S hS U u) = y := fun u hu => by
+        pointsMap B S hS X.obj f.hom (pointOfEtaleChart B S hS U u) = y := fun u hu => by
       rw [hcompat u, hu, hw₀]
-    have hfibEq : (pointsMap B S hS X.1 f.hom ⁻¹' {y} : Set (points B S hS X.1)) =
+    have hfibEq : (pointsMap B S hS X.obj f.hom ⁻¹' {y} : Set (points B S hS X.obj)) =
         pointOfEtaleChart B S hS U '' (τ ⁻¹' {w₀}) := by
       refine Set.Subset.antisymm ?_ ?_
       · intro x hx
-        have hxy : pointsMap B S hS X.1 f.hom x = y := hx
+        have hxy : pointsMap B S hS X.obj f.hom x = y := hx
         obtain ⟨z, hz₁, hz₂⟩ := exists_points_of_isPullback B S hS
           (IsPullback.of_hasPullback q f.hom) w x (hw.trans hxy.symm)
         obtain ⟨uu, huu⟩ := (surjective_iff_surjective_pointsMap B S hS
@@ -338,15 +345,15 @@ theorem exists_affineChart_hasFreeSectionsAlongFibre {X Y : AlgebraicSpaces B S 
         exact hover u hu
     -- Transport of the flatness hypothesis to the chart: Stacks 05VU.
     have hflatChart : ∀ u : etaleChartScheme B S hS U, τ u = w₀ →
-        IsFlatOverAt τ.toLRSHom.toShHom (chartModule B S hS X.2 F U) u := by
+        IsFlatOverAt τ.toLRSHom.toShHom (chartModule B S hS X.property F U) u := by
       intro u hu
       exact (mem_chartFlatLocus_iff_isFlatOverAtOnChartDiagram B S hS F d u).2
         ((isFlatOverAtOnChartDiagram_iff_mem_flatLocus B S hS f F d u).2 (hflat _ (hover u hu)))
-    have _ : (chartModule B S hS X.2 F U).IsQuasicoherent :=
+    have _ : (chartModule B S hS X.property F U).IsQuasicoherent :=
       isQuasicoherent_restrictToChart B S hS X F ‹_› U
-    have _ : (chartModule B S hS X.2 F U).IsFiniteType :=
+    have _ : (chartModule B S hS X.property F U).IsFiniteType :=
       isFiniteTypeOnCharts_of_isFiniteTypeOnSite B S hS X F ‹_› hFt U
-    exact hasFreeSectionsAlongFibreOver τ (chartModule B S hS X.2 F U) w₀
+    exact hasFreeSectionsAlongFibreOver τ (chartModule B S hS X.property F U) w₀
       (pointOfEtaleChart B S hS U) _ hfibEq hflatChart
 
 end AlgebraicGeometry.Space

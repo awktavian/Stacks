@@ -124,7 +124,7 @@ theorem twistEquiv_one_tmul (tateEquiv : F' ⊗[F] 𝔇.tate ≃ₗ[F'] 𝔇'.ta
         tateTwist F' 𝔇'.tate (𝔇'.H ((fieldBaseChange k k').obj X)) 1) := by
   apply (tateTwistCoordinates (inducedTateCoordinate 𝔇 𝔇' tateEquiv) 1).injective
   rw [tateTwistCoordinates_twistEquiv_tmul, tateTwistCoordinates_tmul, tateTwistCoordinates_tmul]
-  show cohEquiv X (1 ⊗ₜ (tensorPowerCoordinates _ 1 _ • a)) =
+  change cohEquiv X (1 ⊗ₜ (tensorPowerCoordinates _ 1 _ • a)) =
     tensorPowerCoordinates _ 1 _ • cohEquiv X (1 ⊗ₜ a)
   simp only [tensorPowerCoordinates, LinearEquiv.trans_apply, PiTensorProduct.congr_tprod,
     AlgEquiv.toLinearEquiv_apply, PiTensorProduct.constantBaseRingEquiv_tprod,
@@ -157,7 +157,7 @@ structure FieldBaseChangeData (𝔇 : FirstChernClassData k F) (𝔇' : FirstChe
   c₁_compat : ∀ (X : (SmoothProjectiveScheme k).FullSubcategory)
     (L : ((toScheme k).obj X).Modules)
     (hL : AlgebraicGeometry.SheafOfModules.IsInvertible ((toScheme k).obj X).presheaf
-      ((toScheme k).obj X).ringCatSheaf.2 L),
+      ((toScheme k).obj X).ringCatSheaf.property L),
     twistEquiv 𝔇 𝔇' tateEquiv cohEquiv X 1 (1 ⊗ₜ 𝔇.c₁ X (picardClassOf _ L hL)) =
       𝔇'.c₁ ((fieldBaseChange k k').obj X)
         (picardClassOf _ ((Scheme.Modules.pullback (fieldBaseChangeProj X)).obj L)
@@ -231,7 +231,7 @@ theorem tateTwistCoordinates_twistHom (X : (SmoothProjectiveScheme k).FullSubcat
 theorem twistHom_c₁ (X : (SmoothProjectiveScheme k).FullSubcategory)
     (L : ((toScheme k).obj X).Modules)
     (hL : AlgebraicGeometry.SheafOfModules.IsInvertible ((toScheme k).obj X).presheaf
-      ((toScheme k).obj X).ringCatSheaf.2 L) :
+      ((toScheme k).obj X).ringCatSheaf.property L) :
     B.twistHom X 1 (𝔇.c₁ X (picardClassOf _ L hL)) =
       𝔇'.c₁ ((fieldBaseChange k k').obj X)
         (picardClassOf _ ((Scheme.Modules.pullback (fieldBaseChangeProj X)).obj L)

@@ -156,13 +156,13 @@ variable {X X' X'' : AlgebraicSpaces B S hS}
 subspace `Z ⊆ X`, when the inverse image of `Z` in `Y` is an effective Cartier divisor, that
 is, when the pullback of `Z` along the structure morphism is defined in the sense of Tag
 083Y. -/
-abbrev IsCartierOver (Z : ClosedSubspaces B S hS X.1) : ObjectProperty (Over X) :=
+abbrev IsCartierOver (Z : ClosedSubspaces B S hS X.obj) : ObjectProperty (Over X) :=
   fun Y => IsPullbackDefined B S hS Y.hom Z
 
 /-- The category `𝒞` of Tag 085U: the full subcategory of `Spaces/X` consisting of those
 `Y ⟶ X` for which the inverse image of the centre `Z` is an effective Cartier divisor on
 `Y`. -/
-abbrev CartierOver (Z : ClosedSubspaces B S hS X.1) :=
+abbrev CartierOver (Z : ClosedSubspaces B S hS X.obj) :=
   (IsCartierOver B S hS Z).FullSubcategory
 
 /-! ### Being the blowup in a closed subspace -/
@@ -178,7 +178,7 @@ construction of Tag 085Q -- which the library does have, as
 parameters.  The constructed blowup satisfies it:
 `AlgebraicGeometry.Space.isBlowupAlong_blowUpAlongHom'` in
 `StacksFrontier/AlgebraicGeometry/Spaces/BlowupFinality.lean` is Tag 085U. -/
-abbrev IsBlowupAlong (Z : ClosedSubspaces B S hS X.1) (f : X' ⟶ X) : Prop :=
+abbrev IsBlowupAlong (Z : ClosedSubspaces B S hS X.obj) (f : X' ⟶ X) : Prop :=
   ∃ h : IsCartierOver B S hS Z (Over.mk f),
     Nonempty (IsTerminal (⟨Over.mk f, h⟩ : CartierOver B S hS Z))
 
@@ -189,7 +189,7 @@ variable {B S hS}
 /-- The inverse image of the centre along a blowup is an effective Cartier divisor: the
 exceptional divisor of the blowup of `X` in `Z` is an effective Cartier divisor on `X'`.  This
 is membership in the category `𝒞` of Tag 085U, which is one half of being its final object. -/
-theorem isPullbackDefined {Z : ClosedSubspaces B S hS X.1} {f : X' ⟶ X}
+theorem isPullbackDefined {Z : ClosedSubspaces B S hS X.obj} {f : X' ⟶ X}
     (h : IsBlowupAlong B S hS Z f) : IsPullbackDefined B S hS f Z :=
   h.choose
 
@@ -200,7 +200,7 @@ an isomorphism of the sources commuting with the morphisms to `X`.
 
 This is the step that makes `AlgebraicGeometry.Space.IsBlowupAlong` a faithful rendering of the
 source's "`X'` is isomorphic to the blowup of `X` in `Z`". -/
-theorem exists_iso {Z : ClosedSubspaces B S hS X.1} {f : X' ⟶ X} {g : X'' ⟶ X}
+theorem exists_iso {Z : ClosedSubspaces B S hS X.obj} {f : X' ⟶ X} {g : X'' ⟶ X}
     (hf : IsBlowupAlong B S hS Z f) (hg : IsBlowupAlong B S hS Z g) :
     ∃ e : X' ≅ X'', e.hom ≫ g = f := by
   obtain ⟨hf', ⟨tf⟩⟩ := hf
@@ -226,20 +226,20 @@ the source's "`X'` is isomorphic to the blowup of `X` in `Z`"; see the module do
 `AlgebraicGeometry.Space.IsAdmissibleBlowup.exists_iso_blowup` for that reading as a
 theorem. -/
 @[stacks 086B]
-abbrev IsAdmissibleBlowup (U : OpenSubspaces B S hS X.1) (f : X' ⟶ X) : Prop :=
-  ∃ Z : ClosedSubspaces B S hS X.1,
-    IsFinitePresentation B S hS Z.1.ι ∧
-      Disjoint (subspacePointSet B S hS X.1 U.1) (subspacePointSet B S hS X.1 Z.1) ∧
+abbrev IsAdmissibleBlowup (U : OpenSubspaces B S hS X.obj) (f : X' ⟶ X) : Prop :=
+  ∃ Z : ClosedSubspaces B S hS X.obj,
+    IsFinitePresentation B S hS Z.val.ι ∧
+      Disjoint (subspacePointSet B S hS X.obj U.val) (subspacePointSet B S hS X.obj Z.val) ∧
         IsBlowupAlong B S hS Z f
 
 variable {B S hS}
 
 /-- The blowup of `X` in a finitely presented centre whose points are disjoint from those of
 `U` is a `U`-admissible blowup. -/
-theorem isAdmissibleBlowup_of_isBlowupAlong {U : OpenSubspaces B S hS X.1}
-    {Z : ClosedSubspaces B S hS X.1} {f : X' ⟶ X}
-    (hfp : IsFinitePresentation B S hS Z.1.ι)
-    (hdisj : Disjoint (subspacePointSet B S hS X.1 U.1) (subspacePointSet B S hS X.1 Z.1))
+theorem isAdmissibleBlowup_of_isBlowupAlong {U : OpenSubspaces B S hS X.obj}
+    {Z : ClosedSubspaces B S hS X.obj} {f : X' ⟶ X}
+    (hfp : IsFinitePresentation B S hS Z.val.ι)
+    (hdisj : Disjoint (subspacePointSet B S hS X.obj U.val) (subspacePointSet B S hS X.obj Z.val))
     (hb : IsBlowupAlong B S hS Z f) : IsAdmissibleBlowup B S hS U f :=
   ⟨Z, hfp, hdisj, hb⟩
 
@@ -254,11 +254,11 @@ The blowup of `X` in `Z` is unique up to isomorphism over `X` once it exists, so
 086B as the source states it: a finitely presented closed subspace `Z` disjoint from `U` with
 `X'` isomorphic to the blowup of `X` in `Z`.  No construction of the blowup is needed to say
 it. -/
-theorem exists_iso_blowup {U : OpenSubspaces B S hS X.1} {f : X' ⟶ X}
+theorem exists_iso_blowup {U : OpenSubspaces B S hS X.obj} {f : X' ⟶ X}
     (h : IsAdmissibleBlowup B S hS U f) :
-    ∃ Z : ClosedSubspaces B S hS X.1,
-      IsFinitePresentation B S hS Z.1.ι ∧
-        Disjoint (subspacePointSet B S hS X.1 U.1) (subspacePointSet B S hS X.1 Z.1) ∧
+    ∃ Z : ClosedSubspaces B S hS X.obj,
+      IsFinitePresentation B S hS Z.val.ι ∧
+        Disjoint (subspacePointSet B S hS X.obj U.val) (subspacePointSet B S hS X.obj Z.val) ∧
           ∀ (Y : AlgebraicSpaces B S hS) (g : Y ⟶ X), IsBlowupAlong B S hS Z g →
             ∃ e : X' ≅ Y, e.hom ≫ g = f := by
   obtain ⟨Z, hfp, hdisj, hb⟩ := h
@@ -267,9 +267,9 @@ theorem exists_iso_blowup {U : OpenSubspaces B S hS X.1} {f : X' ⟶ X}
 /-- The inverse image of the centre exhibiting a `U`-admissible blowup is an effective Cartier
 divisor on the source: the exceptional divisor of an admissible blowup is an effective Cartier
 divisor. -/
-theorem exists_isPullbackDefined {U : OpenSubspaces B S hS X.1} {f : X' ⟶ X}
+theorem exists_isPullbackDefined {U : OpenSubspaces B S hS X.obj} {f : X' ⟶ X}
     (h : IsAdmissibleBlowup B S hS U f) :
-    ∃ Z : ClosedSubspaces B S hS X.1, IsPullbackDefined B S hS f Z := by
+    ∃ Z : ClosedSubspaces B S hS X.obj, IsPullbackDefined B S hS f Z := by
   obtain ⟨Z, -, -, hb⟩ := h
   exact ⟨Z, hb.isPullbackDefined⟩
 

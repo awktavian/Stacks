@@ -98,7 +98,7 @@ private theorem spec_residueMap_comp_algebraMap
   congr 1
   apply CommRingCat.hom_ext
   ext a
-  show A.residueEquiv (IsLocalRing.residue A (algebraMap Λ A a)) = algebraMap Λ k a
+  change A.residueEquiv (IsLocalRing.residue A (algebraMap Λ A a)) = algebraMap Λ k a
   rw [← ResidueField.algebraMap_eq, ← IsScalarTower.algebraMap_apply Λ A (ResidueField A) a]
   exact A.residueEquiv.commutes a
 
@@ -130,7 +130,7 @@ private theorem spec_finiteType_of_point
     apply congrArg Spec.map
     apply CommRingCat.hom_ext
     ext a
-    show A.residueEquiv.symm (A.residueEquiv (IsLocalRing.residue A a)) = _
+    change A.residueEquiv.symm (A.residueEquiv (IsLocalRing.residue A a)) = _
     exact A.residueEquiv.symm_apply_apply _
   have hcanonical :
       Spec.map (CommRingCat.ofHom (IsLocalRing.residue A)) ≫ f = eSpec.hom ≫ g := by
@@ -195,7 +195,7 @@ private theorem specPullback_isPullback
   have hp : p' = (CommRingCat.pullbackCone f' g').snd := by
     simp only [p', P, ArtinianLocalAlgCat.pullbackSnd_of_surjective_hom]
     rfl
-  show IsPullback q' p' f' g'
+  change IsPullback q' p' f' g'
   rw [hq, hp]
   exact IsPullback.of_isLimit hlim
 
@@ -419,7 +419,7 @@ private theorem specOver_isArtinianLocal
     (A : ArtinianLocalAlgCat.{u, u, u} Λ k)
     (hA : B.Contains (Spec (.of A))) :
     IsArtinianLocal B S hS (specOver B S hS iΛ A hA) := by
-  show IsAffine (Spec (.of A)) ∧ IsLocalRing Γ(Spec (.of A), ⊤) ∧
+  change IsAffine (Spec (.of A)) ∧ IsLocalRing Γ(Spec (.of A), ⊤) ∧
     IsArtinianRing Γ(Spec (.of A), ⊤)
   exact spec_of_artinianLocal_isArtinianLocal A
 
@@ -443,7 +443,7 @@ private theorem specOver_isFiniteTypeOver
   let f' : B.inclusion.obj X ⟶ B.inclusion.obj Y := f
   have hpre : B.inclusion.map (B.inclusion.preimage f') = f' := by
     simpa using Functor.map_preimage B.inclusion f'
-  show LocallyOfFiniteType (B.inclusion.map (B.inclusion.preimage f')) ∧
+  change LocallyOfFiniteType (B.inclusion.map (B.inclusion.preimage f')) ∧
     QuasiCompact (B.inclusion.map (B.inclusion.preimage f'))
   rw [hpre]
   exact spec_finiteType_of_point A S iΛ hfinite hqc
@@ -465,7 +465,7 @@ private theorem specOverMap_left_map
   let Y := (specOver B S hS iΛ A' hA').left
   let g : B.inclusion.obj Y ⟶ B.inclusion.obj X :=
     Spec.map (CommRingCat.ofHom f.hom.toRingHom)
-  show B.inclusion.map (B.inclusion.preimage g) = g
+  change B.inclusion.map (B.inclusion.preimage g) = g
   simpa using Functor.map_preimage B.inclusion g
 
 /-- `specOverMap` turns a composite of morphisms of `𝒞_Λ` into the composite of the
@@ -561,7 +561,7 @@ private theorem specOverResidueMap_comp
   congr 1
   apply CommRingCat.hom_ext
   ext a
-  show A'.residueEquiv
+  change A'.residueEquiv
       (IsLocalRing.residue A' (f.hom a)) =
     A.residueEquiv (IsLocalRing.residue A a)
   exact f.residue_comm a
@@ -595,11 +595,11 @@ private theorem deformationMorphism_isHomLift
   have hbpoint : p.obj b.point = specOver B S hS iΛ b.algebra hB :=
     (congrArg p.obj hbval).symm.trans bf.property
   have hapost :
-      (congrArg (fun Y => (Over.post B.inclusion).obj Y) af.2).trans
+      (congrArg (fun Y => (Over.post B.inclusion).obj Y) af.property).trans
           (specOver_post B S hS iΛ a.algebra hA) = a.base := by
     apply Subsingleton.elim
   have hbpost :
-      (congrArg (fun Y => (Over.post B.inclusion).obj Y) bf.2).trans
+      (congrArg (fun Y => (Over.post B.inclusion).obj Y) bf.property).trans
           (specOver_post B S hS iΛ b.algebra hB) = b.base := by
     apply Subsingleton.elim
   have hapost_left := congrArg (congrArg Over.left) hapost
@@ -616,7 +616,7 @@ private theorem deformationMorphism_isHomLift
     cases htype
     cases hapost
     cases hbpost
-    show _ = _ ≫ Over.Hom.left ((Over.post B.inclusion).map
+    change _ = _ ≫ Over.Hom.left ((Over.post B.inclusion).map
       (p.map m.arrow)) ≫ _
     simp [Over.comp_left, Over.post]
 
@@ -820,12 +820,12 @@ private theorem specArtinianPushoutComparison_isEquivalence_of_residue
   · exact specOver_isFiniteTypeOver B S hS iΛ A₂ hA₂ hfinite hqc
   · exact specOver_isFiniteTypeOver B S hS iΛ A₁ hA₁ hfinite hqc
   · exact specOver_isFiniteTypeOver B S hS iΛ P hPsite hfinite hqc
-  · show IsClosedImmersion
+  · change IsClosedImmersion
       (B.inclusion.map (Over.Hom.left
         (specOverMap B S hS iΛ hA₂ hA f₂)))
     rw [specOverMap_left_map B S hS iΛ hA₂ hA f₂]
     exact specMap_isClosedImmersion_of_surjective f₂ hf₂
-  · show IsPushout
+  · change IsPushout
       (B.inclusion.map (Over.Hom.left
         (specOverMap B S hS iΛ hA₂ hA f₂)))
       (B.inclusion.map (Over.Hom.left
@@ -907,7 +907,7 @@ private theorem specSquareZeroComparison_isEquivalence
   let j : W ⟶ Z := ObjectProperty.homMk (specOverMap B S hS iΛ hPsite hA₂ hQ)
   have h : f ≫ i = g ≫ j := by
     apply ObjectProperty.hom_ext
-    show specOverMap B S hS iΛ hA₁ hA f₁ ≫ specOverMap B S hS iΛ hPsite hA₁ hP =
+    change specOverMap B S hS iΛ hA₁ hA f₁ ≫ specOverMap B S hS iΛ hPsite hA₁ hP =
       specOverMap B S hS iΛ hA₂ hA f₂ ≫ specOverMap B S hS iΛ hPsite hA₂ hQ
     rw [specOverMap_comp B S hS iΛ hPsite hA₁ hA hP f₁,
       specOverMap_comp B S hS iΛ hPsite hA₂ hA hQ f₂]
@@ -1033,12 +1033,12 @@ private theorem exists_pullbackCone_of_comparison
     (c.map a₂ d₂f)
     (Functor.IsStronglyCartesian.isCartesian_of_isStronglyCartesian p a₂ m₂.arrow)
     (Functor.IsStronglyCartesian.isCartesian_of_isStronglyCartesian p a₂ (c.map a₂ d₂f))
-  have he₁ : e₁.hom.1 ≫ c.map a₁ d₁f = m₁.arrow :=
+  have he₁ : e₁.hom.val ≫ c.map a₁ d₁f = m₁.arrow :=
     Functor.fiberIsoOfCartesian_hom_fac (p := p) (z := df) (z' := c.obj a₁ d₁f)
       a₁ m₁.arrow (c.map a₁ d₁f)
       (Functor.IsStronglyCartesian.isCartesian_of_isStronglyCartesian p a₁ m₁.arrow)
       (Functor.IsStronglyCartesian.isCartesian_of_isStronglyCartesian p a₁ (c.map a₁ d₁f))
-  have he₂ : e₂.hom.1 ≫ c.map a₂ d₂f = m₂.arrow :=
+  have he₂ : e₂.hom.val ≫ c.map a₂ d₂f = m₂.arrow :=
     Functor.fiberIsoOfCartesian_hom_fac (p := p) (z := df) (z' := c.obj a₂ d₂f)
       a₂ m₂.arrow (c.map a₂ d₂f)
       (Functor.IsStronglyCartesian.isCartesian_of_isStronglyCartesian p a₂ m₂.arrow)
@@ -1046,31 +1046,31 @@ private theorem exists_pullbackCone_of_comparison
   let pair : CategoricalPullback (c.pullbackFunctor a₁) (c.pullbackFunctor a₂) :=
     ⟨d₁f, d₂f, e₁.symm ≪≫ e₂⟩
   obtain ⟨src, ⟨bi⟩⟩ := Functor.EssSurj.mem_essImage E pair
-  let arrow₁ := bi.inv.fst.1 ≫ c.map p₁ src
-  let arrow₂ := bi.inv.snd.1 ≫ c.map p₂ src
-  have : p.IsHomLift (𝟙 _) bi.inv.fst.1 := bi.inv.fst.2
-  have : p.IsHomLift (𝟙 _) bi.inv.snd.1 := bi.inv.snd.2
+  let arrow₁ := bi.inv.fst.val ≫ c.map p₁ src
+  let arrow₂ := bi.inv.snd.val ≫ c.map p₂ src
+  have : p.IsHomLift (𝟙 _) bi.inv.fst.val := bi.inv.fst.property
+  have : p.IsHomLift (𝟙 _) bi.inv.snd.val := bi.inv.snd.property
   have : p.IsHomLift p₁ arrow₁ := IsHomLift.comp_lift_id_left' p
     (specOver B S hS iΛ d₁.algebra hA₁)
-    bi.inv.fst.1 p₁ (c.map p₁ src)
+    bi.inv.fst.val p₁ (c.map p₁ src)
   have : p.IsHomLift p₂ arrow₂ := IsHomLift.comp_lift_id_left' p
     (specOver B S hS iΛ d₂.algebra hA₂)
-    bi.inv.snd.1 p₂ (c.map p₂ src)
-  have hepair : e₁.hom.1 ≫ pair.iso.hom.1 = e₂.hom.1 := by
+    bi.inv.snd.val p₂ (c.map p₂ src)
+  have hepair : e₁.hom.val ≫ pair.iso.hom.val = e₂.hom.val := by
     have hh : e₁.hom ≫ pair.iso.hom = e₂.hom := by simp [pair]
-    simpa only [fiber_comp] using congrArg (fun z => z.1) hh
+    simpa only [fiber_comp] using congrArg (fun z => z.val) hh
   have pair_condition (t : 𝒳) (a : d₁.point ⟶ t) (b : d₂.point ⟶ t)
       (hab : m₁.arrow ≫ a = m₂.arrow ≫ b) :
-      c.map a₁ d₁f ≫ a = pair.iso.hom.1 ≫ c.map a₂ d₂f ≫ b := by
+      c.map a₁ d₁f ≫ a = pair.iso.hom.val ≫ c.map a₂ d₂f ≫ b := by
     apply (cancel_epi (Functor.Fiber.fiberInclusion.map e₁.hom)).1
-    show e₁.hom.1 ≫ _ = e₁.hom.1 ≫ _
+    change e₁.hom.val ≫ _ = e₁.hom.val ≫ _
     simpa only [← Category.assoc, he₁, hepair, he₂] using hab
   have hcomm : m₁.arrow ≫ arrow₁ = m₂.arrow ≫ arrow₂ := by
     have hh := pair_map_condition c a₁ a₂ bi.inv (c.map p₁ src) (c.map p₂ src)
       (square_fac_val p c a₁ a₂ p₁ p₂ hsq src).symm
-    have hh' := congrArg (fun z => e₁.hom.1 ≫ z) hh
-    change e₁.hom.1 ≫ c.map a₁ d₁f ≫ bi.inv.fst.1 ≫ c.map p₁ src =
-      e₁.hom.1 ≫ pair.iso.hom.1 ≫ c.map a₂ d₂f ≫ bi.inv.snd.1 ≫ c.map p₂ src at hh'
+    have hh' := congrArg (fun z => e₁.hom.val ≫ z) hh
+    change e₁.hom.val ≫ c.map a₁ d₁f ≫ bi.inv.fst.val ≫ c.map p₁ src =
+      e₁.hom.val ≫ pair.iso.hom.val ≫ c.map a₂ d₂f ≫ bi.inv.snd.val ≫ c.map p₂ src at hh'
     simp only [← Category.assoc, he₁, hepair, he₂] at hh'
     simpa only [arrow₁, arrow₂, Category.assoc] using hh'
   let rP := specOverResidueMap B S hS iΛ P hPsite hK
@@ -1081,13 +1081,13 @@ private theorem exists_pullbackCone_of_comparison
     dsimp only [rP]
     rw [← specOverResidueMap_comp B S hS iΛ hPsite hA₁ hK hP]
     exact IsHomLift.comp p r₁ p₁ d₁.arrow arrow₁
-  let srcBase : (p ⋙ Over.post B.inclusion).obj src.1 =
+  let srcBase : (p ⋙ Over.post B.inclusion).obj src.val =
       Over.mk (Spec.map (CommRingCat.ofHom (algebraMap Λ P)) ≫ iΛ) :=
-    (congrArg (Over.post B.inclusion).obj src.2).trans
+    (congrArg (Over.post B.inclusion).obj src.property).trans
       (specOver_post B S hS iΛ P hPsite)
   let z : DeformationObject iΛ (p ⋙ Over.post B.inclusion) x₀ hx₀ := {
     algebra := P
-    point := src.1
+    point := src.val
     arrow := d₁.arrow ≫ arrow₁
     base := srcBase
     arrow_base := (map_lift_fac p (Over.post B.inclusion ⋙ Over.forget S)
@@ -1116,7 +1116,7 @@ private theorem exists_pullbackCone_of_comparison
     ringHom := hQ
     arrow := arrow₂
     triangle := by
-      show d₂.arrow ≫ arrow₂ = d₁.arrow ≫ arrow₁
+      change d₂.arrow ≫ arrow₂ = d₁.arrow ≫ arrow₁
       rw [← m₁.triangle, ← m₂.triangle, Category.assoc, Category.assoc, hcomm]
     arrow_base := (map_lift_fac p (Over.post B.inclusion ⋙ Over.forget S)
       p₂ arrow₂
@@ -1152,7 +1152,7 @@ private theorem exists_pullbackCone_of_comparison
     ringHom := lring
     arrow := l
     triangle := by
-      show (d₁.arrow ≫ arrow₁) ≫ l = t.arrow
+      change (d₁.arrow ≫ arrow₁) ≫ l = t.arrow
       rw [Category.assoc, hl.2.1]
       exact a.triangle
     arrow_base := (map_lift_fac p (Over.post B.inclusion ⋙ Over.forget S)
@@ -1173,7 +1173,7 @@ private theorem exists_pullbackCone_of_comparison
   refine ⟨?_, hm.1.2, hm.2.2⟩
   have hm' := deformationMorphism_isHomLift B S hS p iΛ x₀ hx₀
     (a := t) (b := z) hT hPsite lm'
-  show p.IsHomLift (specOverMap B S hS iΛ hT hPsite lring) lm'.arrow
+  change p.IsHomLift (specOverMap B S hS iΛ hT hPsite lring) lm'.arrow
   rw [← hring]
   exact hm'
 

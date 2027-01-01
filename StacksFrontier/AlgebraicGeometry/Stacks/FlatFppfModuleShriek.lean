@@ -166,11 +166,13 @@ flat-fppf morphism of ringed topoi `g` admits a left adjoint `g_!`.
 Registered as an instance, because the functor `g_!` and its adjunction are then the canonical
 choices it supplies. -/
 @[stacks 0789 "flat_module_shriek"]
-instance isRightAdjoint_modulePullback :
+theorem isRightAdjoint_modulePullback :
     (RingedToposHom.pullbackModules.{u, u, u, u + 1, u, u + 1}
       (ringedToposModulesHom B S hS 𝒳)).IsRightAdjoint :=
   have := isRightAdjoint_moduleRestriction B S hS 𝒳
   Functor.isRightAdjoint_of_iso (modulePullbackIso B S hS 𝒳).symm
+
+attribute [local instance] AlgebraicGeometry.Stack.FlatFppf.isRightAdjoint_modulePullback
 
 /-- The lower-shriek functor `g_!` on sheaves of modules for the flat-fppf site: the left
 adjoint of module pullback supplied by

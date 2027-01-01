@@ -37,6 +37,10 @@ divisor (`Stacks.DeRham.BlowupTriangle.hasCentreSection_exceptional`), and hence
 * [Stacks Project, Tag 0FUT](https://stacks.math.columbia.edu/tag/0FUT)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
@@ -50,8 +54,7 @@ universe u
 
 attribute [-instance] CategoryTheory.catToReflQuiver
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose SheafedSpace.sheaf
-  AlgebraicGeometry.RingedSpace.inverseImage
+attribute [local implicit_reducible] AlgebraicGeometry.RingedSpace.inverseImage
 
 attribute [local instance] isOpenImmersion_inverseImageBaseMap
 
@@ -74,10 +77,10 @@ theorem hasCentreSection_of_hasDirectImageSection
   obtain ⟨τ, ν, h₁, h₂, h₃⟩ := h
   have hc : (DerivedCategory.Q.map (chain p g) ≫
       unit (Stacks.DeRhamSmooth.relativeBase p g) (deRhamCochainComplex (p ≫ g))) ≫
-        eqToHom (congrArg (fun k => (derivedPushforward k).obj (deRhamObject (p ≫ g))) e.symm) =
-      deRhamDirectImageMap p g := by
-    rw [← deRhamDirectImageMap_comp_eqToHom]
-    simp only [Category.assoc, eqToHom_trans, eqToHom_refl, Category.comp_id]
+        eqToHom (congrArg (fun k : inverseImageBase (p ≫ g) ⟶ inverseImageBase g =>
+          (derivedPushforward k).obj (deRhamObject (p ≫ g))) e.symm) =
+      deRhamDirectImageMap p g :=
+    (comp_eqToHom_iff _ _ _).2 (deRhamDirectImageMap_comp_eqToHom p g).symm
   exact exists_section_derivedPushforward_of_eq e.symm (show (-2 : ℤ) = -((2 : ℕ) : ℤ) by norm_num)
     _ _ hc (untwistedChern { X := E, S := S, f := p ≫ g, L := L })
     (classUntwisted (p ≫ g) ((2 : ℕ) : ℤ) (chernClassTwo p g L))
@@ -135,7 +138,7 @@ theorem mem_range_centreBundlePieceMap (r : ℕ) (x : projectiveBundle Z (centre
 
 /-- **The pieces of positive rank cover `Z`** when `Z` has positive codimension everywhere. -/
 theorem exists_mem_centreRankPiece (hint : interior (Set.range i.base) = ∅) (z : Z) :
-    ∃ r : ULift.{u} {r : ℕ // 0 < r}, z ∈ centreRankPiece f i r.down.1 := by
+    ∃ r : ULift.{u} {r : ℕ // 0 < r}, z ∈ centreRankPiece f i r.down.val := by
   have hz : z ∈ ⨆ r : ℕ, centreRankPiece f i r := by
     rw [iSup_centreRankPiece]
     trivial
@@ -155,18 +158,18 @@ theorem hasDirectImageSection_centreBundle (hint : interior (Set.range i.base) =
     HasDirectImageSection (projectiveBundleToBase Z (centreConormal i)) (i ≫ f) ((2 : ℕ) : ℤ)
       (projectiveBundleChernClass (i ≫ f) (centreConormal i)) := by
   have hdisj : Pairwise fun (r s : ULift.{u} {r : ℕ // 0 < r}) =>
-      Disjoint (Set.range (pieceMap f i r.down.1).hom.base)
-        (Set.range (pieceMap f i s.down.1).hom.base) := by
+      Disjoint (Set.range (pieceMap f i r.down.val).hom.base)
+        (Set.range (pieceMap f i s.down.val).hom.base) := by
     intro r s hrs
     rw [inverseImageBaseMap_base, inverseImageBaseMap_base, Scheme.Opens.range_ι,
       Scheme.Opens.range_ι]
-    have hne : r.down.1 ≠ s.down.1 := fun h => hrs (ULift.ext _ _ (Subtype.ext h))
+    have hne : r.down.val ≠ s.down.val := fun h => hrs (ULift.ext (Subtype.ext h))
     refine Set.disjoint_left.2 fun z hr hs => ?_
     have h := (disjoint_centreRankPiece f i hne).le_bot
-      (show z ∈ centreRankPiece f i r.down.1 ⊓ centreRankPiece f i s.down.1 from ⟨hr, hs⟩)
+      (show z ∈ centreRankPiece f i r.down.val ⊓ centreRankPiece f i s.down.val from ⟨hr, hs⟩)
     simp at h
   have hcov : ∀ z : (inverseImageBase (i ≫ f) : TopCat), ∃ r : ULift.{u} {r : ℕ // 0 < r},
-      z ∈ Set.range (pieceMap f i r.down.1).hom.base := by
+      z ∈ Set.range (pieceMap f i r.down.val).hom.base := by
     intro z
     obtain ⟨r, hr⟩ := exists_mem_centreRankPiece f i hint z
     refine ⟨r, ?_⟩
@@ -175,35 +178,36 @@ theorem hasDirectImageSection_centreBundle (hint : interior (Set.range i.base) =
   unfold HasDirectImageSection
   refine CategoryTheory.Pretriangulated.exists_retraction_and_section_of_forall_map
     (fun r : ULift.{u} {r : ℕ // 0 < r} =>
-      (RingedSpaceModuleAdjunction.modulePullback (pieceMap f i r.down.1)).mapDerivedCategory)
+      (RingedSpaceModuleAdjunction.modulePullback (pieceMap f i r.down.val)).mapDerivedCategory)
     (fun φ hφ =>
       Cohomology.DisjointOpenCover.eq_zero_of_forall_modulePullback_mapDerivedCategory_map_eq_zero
-        (fun r : ULift.{u} {r : ℕ // 0 < r} => pieceMap f i r.down.1) hdisj hcov φ hφ) _ _
+        (fun r : ULift.{u} {r : ℕ // 0 < r} => pieceMap f i r.down.val) hdisj hcov φ hφ) _ _
     fun r => ?_
-  have := isIso_projectiveBundleLerayHirschMorphism ((centreRankPiece f i r.down.1).ι ≫ i ≫ f)
-    (centreConormalPiece f i r.down.1) r.down.1
+  have := isIso_projectiveBundleLerayHirschMorphism ((centreRankPiece f i r.down.val).ι ≫ i ≫ f)
+    (centreConormalPiece f i r.down.val) r.down.val
   have hP := exists_section_of_isIso_lerayHirschPowerMorphism
-    (projectiveBundleToBase (centreRankPiece f i r.down.1) (centreConormalPiece f i r.down.1))
-    ((centreRankPiece f i r.down.1).ι ≫ i ≫ f) 2
-    (projectiveBundleChernClass ((centreRankPiece f i r.down.1).ι ≫ i ≫ f)
-      (centreConormalPiece f i r.down.1)) r.down.1 r.down.2
+    (projectiveBundleToBase (centreRankPiece f i r.down.val) (centreConormalPiece f i r.down.val))
+    ((centreRankPiece f i r.down.val).ι ≫ i ≫ f) 2
+    (projectiveBundleChernClass ((centreRankPiece f i r.down.val).ι ≫ i ≫ f)
+      (centreConormalPiece f i r.down.val)) r.down.val r.down.property
   have hP' : HasDirectImageSection
-      (projectiveBundleToBase (centreRankPiece f i r.down.1) (centreConormalPiece f i r.down.1))
-      ((centreRankPiece f i r.down.1).ι ≫ i ≫ f) ((2 : ℕ) : ℤ)
-      (Stacks.DeRhamBaseChange.deRhamPullbackSquare (centreBundlePieceMap f i r.down.1)
-        (projectiveBundleToBase (centreRankPiece f i r.down.1) (centreConormalPiece f i r.down.1) ≫
-          (centreRankPiece f i r.down.1).ι ≫ i ≫ f)
+      (projectiveBundleToBase (centreRankPiece f i r.down.val) (centreConormalPiece f i r.down.val))
+      ((centreRankPiece f i r.down.val).ι ≫ i ≫ f) ((2 : ℕ) : ℤ)
+      (Stacks.DeRhamBaseChange.deRhamPullbackSquare (centreBundlePieceMap f i r.down.val)
+        (projectiveBundleToBase (centreRankPiece f i r.down.val)
+            (centreConormalPiece f i r.down.val) ≫
+          (centreRankPiece f i r.down.val).ι ≫ i ≫ f)
         (projectiveBundleToBase Z (centreConormal i) ≫ i ≫ f) (𝟙 S)
-        (centreBundlePieceMap_comp_structure f i r.down.1) ((2 : ℕ) : ℤ)
+        (centreBundlePieceMap_comp_structure f i r.down.val) ((2 : ℕ) : ℤ)
         (projectiveBundleChernClass (i ≫ f) (centreConormal i))) :=
     HasDirectImageSection.of_eq hP
-      (deRhamPullbackSquare_centreBundlePieceMap_chernClass f i r.down.1).symm
-  exact exists_section_mapDerivedCategory_of_restrict (centreBundlePieceMap f i r.down.1)
+      (deRhamPullbackSquare_centreBundlePieceMap_chernClass f i r.down.val).symm
+  exact exists_section_mapDerivedCategory_of_restrict (centreBundlePieceMap f i r.down.val)
     (projectiveBundleToBase Z (centreConormal i))
-    (projectiveBundleToBase (centreRankPiece f i r.down.1) (centreConormalPiece f i r.down.1))
-    (centreRankPiece f i r.down.1).ι (i ≫ f) (centreBundlePieceMap_comp_structure f i r.down.1)
-    (Category.comp_id _).symm (mem_range_centreBundlePieceMap f i r.down.1)
-    (centreBundlePieceMap_comp f i r.down.1) ((2 : ℕ) : ℤ)
+    (projectiveBundleToBase (centreRankPiece f i r.down.val) (centreConormalPiece f i r.down.val))
+    (centreRankPiece f i r.down.val).ι (i ≫ f) (centreBundlePieceMap_comp_structure f i r.down.val)
+    (Category.comp_id _).symm (mem_range_centreBundlePieceMap f i r.down.val)
+    (centreBundlePieceMap_comp f i r.down.val) ((2 : ℕ) : ℤ)
     (projectiveBundleChernClass (i ≫ f) (centreConormal i)) hP'
 
 /-! ### The section on the centre of the exceptional divisor -/

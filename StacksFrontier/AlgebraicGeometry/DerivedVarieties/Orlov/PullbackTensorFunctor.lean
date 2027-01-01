@@ -62,10 +62,10 @@ variable {X Y : Scheme.{u}}
 
 /-- **Tensoring by an invertible module is exact**: it is an equivalence of categories. -/
 theorem isFlat_of_isInvertible (L : Y.Modules)
-    (hL : Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L) :
+    (hL : Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property L) :
     AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := Y.sheaf) L := by
   have := Stacks.SheafOfModules.isEquivalence_tensorRightFunctor_of_stacksIsInvertible
-    (O := Y.presheaf) (hO := Y.ringCatSheaf.2) L (hL := hL)
+    (O := Y.presheaf) (hO := Y.ringCatSheaf.property) L (hL := hL)
   exact (exactFunctor_iff _).2 ⟨inferInstance, inferInstance⟩
 
 /-- **Inverse image along an isomorphism of schemes preserves finite limits.** -/

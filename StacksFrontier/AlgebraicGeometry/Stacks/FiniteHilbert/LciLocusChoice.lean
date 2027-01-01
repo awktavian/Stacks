@@ -95,7 +95,7 @@ noncomputable def RelativeMapData.pointIso {P : Object B S hS 𝒳 𝒴 F d}
 
 /-- Every component of the 2-isomorphism of the two points is vertical. -/
 theorem RelativeMapData.isHomLift_pointIso_hom_app {P : Object B S hS 𝒳 𝒴 F d}
-    (D₁ D₂ : RelativeMapData P) (a : BigFppfOver B P.U.left.1 P.U.left.2) :
+    (D₁ D₂ : RelativeMapData P) (a : BigFppfOver B P.U.left.obj P.U.left.property) :
     𝒴.toBasedCategory.p.IsHomLift (𝟙 ((Over.map P.U.hom).obj a))
       ((D₁.pointIso D₂).hom.app a) :=
   Functor.isHomLift_slicePointApp 𝒴.toBasedCategory.p P.U D₁.y D₂.y
@@ -178,13 +178,13 @@ morphism. -/
 relative map"]
 theorem lciLocus_iff {P : Object B S hS 𝒳 𝒴 F d} (D : RelativeMapData P) :
     lciLocus (B := B) (S := S) (hS := hS) (𝒳 := 𝒳) (𝒴 := 𝒴) (F := F) (d := d) P ↔
-      (Space.IsUnramified B P.U.left.1 P.U.left.2 D.map.hom ∧
-        Space.IsLocalCompleteIntersection B P.U.left.1 P.U.left.2 D.map.hom) := by
+      (Space.IsUnramified B P.U.left.obj P.U.left.property D.map.hom ∧
+        Space.IsLocalCompleteIntersection B P.U.left.obj P.U.left.property D.map.hom) := by
   refine ⟨fun h => h D, fun h D' => ?_⟩
   obtain ⟨i, hi⟩ := D'.exists_iso_map D
   rw [← hi] at h
-  exact ⟨(holdsOnEveryEtaleChart_comp_iso_iff P.U.left.2 _ _ i).mp h.1,
-    (holdsOnEveryEtaleChart_comp_iso_iff P.U.left.2 _ _ i).mp h.2⟩
+  exact ⟨(holdsOnEveryEtaleChart_comp_iso_iff P.U.left.property _ _ i).mp h.1,
+    (holdsOnEveryEtaleChart_comp_iso_iff P.U.left.property _ _ i).mp h.2⟩
 
 end FiniteHilbert
 

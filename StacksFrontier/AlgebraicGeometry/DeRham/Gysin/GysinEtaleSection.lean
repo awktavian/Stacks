@@ -62,7 +62,7 @@ theorem conormalRank_of_formallyUnramified (d : ℕ) [SmoothOfRelativeDimension 
         Stacks.Conormal.conormalSheaf i :=
     (asIso (Stacks.ConormalSequenceRight.conormalShortComplex i π).f).symm ≪≫
       Stacks.Conormal.DefiningIdealBridge.conormalSheafBridge i
-  exact AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.of_iso e hP
+  exact AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.of_iso.{u, u, u} e hP
 
 /-- **A closed immersion of a smooth `S`-scheme into a smooth `S`-scheme is Koszul-regular**, by
 [Stacks, Tag 067U]. -/

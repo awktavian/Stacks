@@ -103,7 +103,7 @@ public theorem Ideal.fg_of_module_finite_quotient {A' A : Type u} [CommRing A'] 
     intro y hy
     simp only [Finset.coe_image, Set.mem_image, Finset.mem_coe] at hy
     obtain ⟨x, -, rfl⟩ := hy
-    exact x.2
+    exact x.property
   · have key : ∀ z : RingHom.ker (algebraMap A' A),
         (z : A') ∈ Ideal.span (↑(s.image Subtype.val) : Set A') := by
       intro z

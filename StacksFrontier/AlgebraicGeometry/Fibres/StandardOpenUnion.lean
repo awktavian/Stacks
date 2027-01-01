@@ -97,7 +97,7 @@ private lemma sections_ext_of_restrictions {f : ι → A}
   let U : (Spec (.of A)).Opens := standardOpenUnion f
   apply U.toScheme.IsSheaf.section_ext
   intro x hx
-  have hxU : x.1 ∈ standardOpenUnion f := x.2
+  have hxU : x.val ∈ standardOpenUnion f := x.property
   rw [standardOpenUnion_eq_affineBasicOpen, TopologicalSpace.Opens.mem_iSup] at hxU
   obtain ⟨i, hi⟩ := hxU
   have hxV : x ∈ U.ι ⁻¹ᵁ

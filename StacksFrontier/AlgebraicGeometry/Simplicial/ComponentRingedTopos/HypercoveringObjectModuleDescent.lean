@@ -130,7 +130,7 @@ namespace CategoryTheory.SimplicialSiteSituation
 site universe, the total category being small there. -/
 theorem objectModuleDescentHasWeakSheafifyTotal (S : SimplicialSiteSituation.{u}) :
     HasWeakSheafify S.totalTopology AddCommGrpCat.{u} :=
-  (GrothendieckTopology.hasSheafify_addCommGrpCat.{u, u, u} S.totalTopology).1
+  (GrothendieckTopology.hasSheafify_addCommGrpCat.{u, u, u} S.totalTopology).isRightAdjoint
 
 /-- On the total site at the site universe, the maps inverted by sheafification of abelian
 sheaves are exactly the locally bijective ones. -/

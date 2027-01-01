@@ -114,14 +114,14 @@ local ring of that subscheme at the generic point: the stalk map of a closed imm
 surjective, so the lengths over the two local rings agree. -/
 private theorem componentMultiplicity_eq_stalkLength {X Z : Scheme.{u}} (i : Z ⟶ X)
     [IsClosedImmersion i] (z : genericPoints Z) :
-    componentMultiplicity i z = ((stalkLength Z z.1).toNat : ℤ) := by
-  let _ : Module (X.presheaf.stalk (i z.1)) (Z.presheaf.stalk z.1) :=
-    Module.compHom _ (i.stalkMap z.1).hom
-  let _ : Algebra (X.presheaf.stalk (i z.1)) (Z.presheaf.stalk z.1) :=
-    (i.stalkMap z.1).hom.toAlgebra
+    componentMultiplicity i z = ((stalkLength Z z.val).toNat : ℤ) := by
+  let _ : Module (X.presheaf.stalk (i z.val)) (Z.presheaf.stalk z.val) :=
+    Module.compHom _ (i.stalkMap z.val).hom
+  let _ : Algebra (X.presheaf.stalk (i z.val)) (Z.presheaf.stalk z.val) :=
+    (i.stalkMap z.val).hom.toAlgebra
   unfold componentMultiplicity
   congr 2
-  exact Module.length_eq_of_surjective (M := Z.presheaf.stalk z.1) (i.stalkMap_surjective z.1)
+  exact Module.length_eq_of_surjective (M := Z.presheaf.stalk z.val) (i.stalkMap_surjective z.val)
 
 /-- The coefficient of the fundamental cycle of a closed subscheme at the image of a point of
 that subscheme of the prescribed relative dimension is the length of the local ring of the
@@ -139,9 +139,9 @@ private theorem closedSubschemeCycleCoeff_eq_stalkLength (C : ChowSituation.{u})
     rw [h, componentMultiplicity_eq_stalkLength]
   · rw [stalkLength_eq_top_of_notMem_genericPoints z hz]
     have hnone : ¬ ∃ ξ : genericPoints Z,
-        i ξ.1 = i z ∧ relativeDimension C.dimensionFunction sX (i z) = k := by
+        i ξ.val = i z ∧ relativeDimension C.dimensionFunction sX (i z) = k := by
       rintro ⟨ξ, hξ, -⟩
-      exact hz (i.isClosedEmbedding.injective hξ ▸ ξ.2)
+      exact hz (i.isClosedEmbedding.injective hξ ▸ ξ.property)
     simp [closedSubschemeCycleCoeff, hnone]
 
 /-- A point lies on the scheme-theoretic inverse image of the reduced closure of its image. -/
@@ -540,8 +540,8 @@ private theorem relativeDimension_comp_eq_of_relativeDimension (C : ChowSituatio
 /-- A point carrying a nonzero coefficient of a `k`-cycle has relative dimension `k`. -/
 private theorem relativeDimension_of_cycleGroup_apply_ne_zero (C : ChowSituation.{u})
     {X : Scheme.{u}} (sX : X ⟶ C.S) [LocallyOfFiniteType sX] (k : ℤ) (c : CycleGroup C sX k)
-    (x : X) (hx : c.1 x ≠ 0) : relativeDimension C.dimensionFunction sX x = k :=
-  (mem_cyclesOfDimension_iff_forall_point C sX k c.1).1 c.2 x hx
+    (x : X) (hx : c.val x ≠ 0) : relativeDimension C.dimensionFunction sX x = k :=
+  (mem_cyclesOfDimension_iff_forall_point C sX k c.val).1 c.property x hx
 
 /-- A coefficient times a multiplicity which is only counted in the right relative dimension:
 the condition is automatic when both factors are nonzero. -/
@@ -559,7 +559,8 @@ private theorem flatPullback_apply_eq_mul_fiberLength (C : ChowSituation.{u}) {X
     (sX : X ⟶ C.S) [LocallyOfFiniteType sX] (sY : Y ⟶ C.S) [LocallyOfFiniteType sY]
     (f : X ⟶ Y) [LocallyOfFiniteType f] [Flat f] (hbase : f ≫ sY = sX) (c : ℕ)
     (hf : AlgebraicGeometry.RelativeDimension f c) (k : ℤ) (β : CycleGroup C sY k) (x : X) :
-    (flatPullback C sX sY f hbase c hf k β).1 x = β.1 (f x) * ((fiberLength f x).toNat : ℤ) := by
+    (flatPullback C sX sY f hbase c hf k β).val x = β.val (f x) *
+        ((fiberLength f x).toNat : ℤ) := by
   classical
   change flatPullbackCoeff C sX sY f c k β x = _
   unfold flatPullbackCoeff
@@ -575,8 +576,8 @@ private theorem baseChangeCyclePullback_apply_eq_mul_fiberLength
     (B : FlatBaseChangeSituation.{u})
     {X : Scheme.{u}} (s : X ⟶ B.base.S) [LocallyOfFiniteType s] (k : ℤ)
     (β : CycleGroup B.base s k) (x : (pullback s B.g : Scheme.{u})) :
-    (baseChangeCyclePullback B s k β).1 x =
-      β.1 (pullback.fst s B.g x) * ((fiberLength (pullback.fst s B.g) x).toNat : ℤ) := by
+    (baseChangeCyclePullback B s k β).val x =
+      β.val (pullback.fst s B.g x) * ((fiberLength (pullback.fst s B.g) x).toNat : ℤ) := by
   classical
   change baseChangeCycleCoeff B s k β x = _
   unfold baseChangeCycleCoeff
@@ -593,7 +594,7 @@ private theorem family_apply_fiberι {X Y : Scheme.{u}} (f : X ⟶ Y) [LocallyOf
     (α y : AlgebraicCycle (f.fiber y) ℤ) x =
       (α (f (f.fiberι y x)) :
         AlgebraicCycle (f.fiber (f (f.fiberι y x))) ℤ) (f.asFiber (f.fiberι y x)) := by
-  have hy : f (f.fiberι y x) = y := (f.fiberHomeo y x).2
+  have hy : f (f.fiberι y x) = y := (f.fiberHomeo y x).property
   generalize hz : f.fiberι y x = z at *
   cases hy
   congr 1
@@ -644,7 +645,7 @@ private theorem baseChangeFamily_apply_eq_mul_fiberLength {X Y V : Scheme.{u}} (
   have hd : relativeDimension
       (fieldChowSituation ↥(Y.residueField (i t))).dimensionFunction
       (f.fiberToSpecResidueField (i t)) (N x') = (r : ℤ) :=
-    (mem_cyclesOfDimension_iff_forall_point _ _ _ _).1 (α (i t)).2 _ hz
+    (mem_cyclesOfDimension_iff_forall_point _ _ _ _).1 (α (i t)).property _ hz
   have hlft : LocallyOfFiniteType
       (show f.fiber (i t) ⟶ (residueFieldBaseChangeSituation i t).base.S from
         f.fiberToSpecResidueField (i t)) := by
@@ -660,7 +661,7 @@ private theorem baseChangeFamily_apply_eq_mul_fiberLength {X Y V : Scheme.{u}} (
 it at the canonical point of the fibre through the image of that point. -/
 private theorem stalkLength_fiber_at {X Y : Scheme.{u}} (f : X ⟶ Y) (y : Y) (p : f.fiber y) :
     stalkLength (f.fiber y) p = fiberLength f (f.fiberι y p) := by
-  have hy : f (f.fiberι y p) = y := (f.fiberHomeo y p).2
+  have hy : f (f.fiberι y p) = y := (f.fiberHomeo y p).property
   generalize hx : f.fiberι y p = x at *
   cases hy
   have hp : p = f.asFiber x := by
@@ -716,16 +717,16 @@ theorem cap_flatPullback (C : ChowSituation.{u}) {X Y Y' : Scheme.{u}}
     (congrArg (fun q : (pullback f g : Scheme.{u}) ⟶ Y => q.base w) pullback.condition).symm
   have hmul := fiberLength_toNat_mul f (pullback.snd f g) (pullback.fst f g) g
     (IsPullback.of_hasPullback f g) w
-  have hcap : (cap C sY f α β).1 ((pullback.fst f g).base w) =
-      β.1 (f ((pullback.fst f g).base w)) *
+  have hcap : (cap C sY f α β).val ((pullback.fst f g).base w) =
+      β.val (f ((pullback.fst f g).base w)) *
         (α (f ((pullback.fst f g).base w)) :
           AlgebraicCycle (f.fiber (f ((pullback.fst f g).base w))) ℤ)
           (f.asFiber ((pullback.fst f g).base w)) := rfl
   rw [flatPullback_apply_eq_mul_fiberLength C (pullback.snd f g ≫ g ≫ sY) (f ≫ sY)
       (pullback.fst f g) _ c _ ((r : ℤ) + e) (cap C sY f α β) w, hcap, cap_apply]
   simp only [capCoeff]
-  have hβpt : β.1 (g ((pullback.snd f g).base w)) =
-      β.1 (f ((pullback.fst f g).base w)) := congrArg (fun y : Y => β.1 y) hpoint
+  have hβpt : β.val (g ((pullback.snd f g).base w)) =
+      β.val (f ((pullback.fst f g).base w)) := congrArg (fun y : Y => β.val y) hpoint
   rw [flatPullback_apply_eq_mul_fiberLength C (g ≫ sY) sY g rfl c hg e β
       ((pullback.snd f g).base w),
     baseChangeFamily_apply_eq_mul_fiberLength f g α w, hβpt, hmul, Nat.cast_mul]
@@ -774,8 +775,8 @@ theorem cap_baseChange (B : FlatBaseChangeSituation.{u}) {X Y : Scheme.{u}}
     fiberLength_iso (pullbackRightPullbackFstIso sY B.g f)
       (pullback.fst f (pullback.fst sY B.g)) (pullback.fst (f ≫ sY) B.g)
       (pullbackRightPullbackFstIso_hom_fst sY B.g f) w
-  have hcap : (cap B.base sY f α β).1 ((pullback.fst f (pullback.fst sY B.g)).base w) =
-      β.1 (f ((pullback.fst f (pullback.fst sY B.g)).base w)) *
+  have hcap : (cap B.base sY f α β).val ((pullback.fst f (pullback.fst sY B.g)).base w) =
+      β.val (f ((pullback.fst f (pullback.fst sY B.g)).base w)) *
         (α (f ((pullback.fst f (pullback.fst sY B.g)).base w)) :
           AlgebraicCycle (f.fiber (f ((pullback.fst f (pullback.fst sY B.g)).base w))) ℤ)
           (f.asFiber ((pullback.fst f (pullback.fst sY B.g)).base w)) := rfl
@@ -783,10 +784,10 @@ theorem cap_baseChange (B : FlatBaseChangeSituation.{u}) {X Y : Scheme.{u}}
       (cap B.base sY f α β) ((pullbackRightPullbackFstIso sY B.g f).hom.base w),
     hfst, hiso, hcap, cap_apply]
   simp only [capCoeff]
-  have hβpt : β.1 ((pullback.fst sY B.g)
+  have hβpt : β.val ((pullback.fst sY B.g)
         ((pullback.snd f (pullback.fst sY B.g)).base w)) =
-      β.1 (f ((pullback.fst f (pullback.fst sY B.g)).base w)) :=
-    congrArg (fun y : Y => β.1 y) hpoint
+      β.val (f ((pullback.fst f (pullback.fst sY B.g)).base w)) :=
+    congrArg (fun y : Y => β.val y) hpoint
   rw [baseChangeCyclePullback_apply_eq_mul_fiberLength B sY e β
       ((pullback.snd f (pullback.fst sY B.g)).base w),
     baseChangeFamily_apply_eq_mul_fiberLength f (pullback.fst sY B.g) α w, hβpt, hmul,

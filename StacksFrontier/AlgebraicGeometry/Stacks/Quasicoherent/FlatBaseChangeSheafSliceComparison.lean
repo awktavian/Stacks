@@ -85,9 +85,9 @@ attribute [local irreducible] AlgebraicGeometry.smallEtaleBaseChange CategoryThe
 /-- The functor from the small étale site of the scheme below `x` to the slice `𝒳/x` along which
 the restriction of Stacks 06WJ is read on the slice. -/
 noncomputable def smallEtaleToSlice (x : 𝒳) :
-    SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x) ⥤ Over x :=
+    SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x) ⥤ Over x :=
   letI := isEquivalence_overPost B S hS p hp x
-  smallEtaleInclusion B E h (p.obj x).left.1 (contains_base B E h S hS p x) ⋙
+  smallEtaleInclusion B E h (p.obj x).left.obj (contains_base B E h S hS p x) ⋙
     (Over.post (X := x) (p ⋙ Over.forget (B.obj hS))).inv
 
 /-- The restriction of an étale sheaf of modules on `𝒳` to the slice `𝒳/y`, spelled as the
@@ -121,7 +121,7 @@ variable {x y : 𝒳} (φ : x ⟶ y)
 /-- The lift computing the comparison map of Stacks 06W2 below `φ`, as a morphism of the slice
 `𝒳/y`. -/
 noncomputable def sliceComparisonLift
-    (W : SmallEtale E (p.obj y).left.1 (contains_base B E h S hS p y)) :
+    (W : SmallEtale E (p.obj y).left.obj (contains_base B E h S hS p y)) :
     (Over.map φ).obj ((smallEtaleToSlice B E h S hS p hp x).obj
         ((smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)).obj W)) ⟶
       (smallEtaleToSlice B E h S hS p hp y).obj W :=
@@ -130,7 +130,7 @@ noncomputable def sliceComparisonLift
 
 /-- The comparison map of Stacks 06W2 is restriction along the slice lift. -/
 theorem restrictionPushforwardComparison_app_eq_sliceComparisonLift {A : Type*} [Category A]
-    (F : 𝒳ᵒᵖ ⥤ A) (W : SmallEtale E (p.obj y).left.1 (contains_base B E h S hS p y)) :
+    (F : 𝒳ᵒᵖ ⥤ A) (W : SmallEtale E (p.obj y).left.obj (contains_base B E h S hS p y)) :
     (restrictionPushforwardComparison B E h S hS p hp φ F).app (Opposite.op W) =
       F.map (sliceComparisonLift B E h S hS p hp φ W).left.op :=
   restrictionPushforwardComparison_app B E h S hS p hp φ F W _
@@ -139,7 +139,7 @@ theorem restrictionPushforwardComparison_app_eq_sliceComparisonLift {A : Type*} 
 
 /-- The slice lifts are natural in the small étale object. -/
 theorem sliceComparisonLift_naturality
-    {W W' : SmallEtale E (p.obj y).left.1 (contains_base B E h S hS p y)} (g : W ⟶ W') :
+    {W W' : SmallEtale E (p.obj y).left.obj (contains_base B E h S hS p y)} (g : W ⟶ W') :
     (Over.map φ).map ((smallEtaleToSlice B E h S hS p hp x).map
         ((smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)).map g)) ≫
         sliceComparisonLift B E h S hS p hp φ W' =
@@ -176,7 +176,7 @@ noncomputable def sliceRestrictAlong :
     PresheafOfModules.{u} ((ringStructureSheafCore B S hS p hp (etaleTopology B)
       (etaleTopology_le_topology B)).over y).obj ⥤
       PresheafOfModules.{u}
-        (SmallEtale.structureSheaf E (p.obj x).left.1 (contains_base B E h S hS p x)).obj :=
+        (SmallEtale.structureSheaf E (p.obj x).left.obj (contains_base B E h S hS p x)).obj :=
   PresheafOfModules.pushforward₀ (smallEtaleToSlice B E h S hS p hp x ⋙ Over.map φ)
       ((ringStructureSheafCore B S hS p hp (etaleTopology B)
         (etaleTopology_le_topology B)).over y).obj ⋙
@@ -187,8 +187,9 @@ noncomputable def sliceRestrictAlong :
 /-- The scalar half of the slice comparison: the map `a_{small}^♯` of structure sheaves is
 restriction along the slice lift. -/
 theorem smallEtaleStructureComparison_app_eq_sliceComparisonLift
-    (W : (SmallEtale E (p.obj y).left.1 (contains_base B E h S hS p y))ᵒᵖ)
-    (r : (SmallEtale.structureSheaf E (p.obj y).left.1 (contains_base B E h S hS p y)).obj.obj W) :
+    (W : (SmallEtale E (p.obj y).left.obj (contains_base B E h S hS p y))ᵒᵖ)
+    (r : (SmallEtale.structureSheaf E (p.obj y).left.obj
+        (contains_base B E h S hS p y)).obj.obj W) :
     (localStructurePresheafIso B E h S hS p hp x (etaleTopology B)
         (etaleTopology_le_topology B)).hom.app
         ((smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)).op.obj W)
@@ -356,17 +357,17 @@ section Sheaves
 continuous for the small étale topology and the localized associated étale topology. -/
 theorem isContinuous_smallEtaleToSlice (x : 𝒳) :
     (smallEtaleToSlice B E h S hS p hp x).IsContinuous
-      (SmallEtale.topology E (p.obj x).left.1 (contains_base B E h S hS p x))
+      (SmallEtale.topology E (p.obj x).left.obj (contains_base B E h S hS p x))
       ((associatedTopology B S hS p (etaleTopology B)).over x) := by
   let := isEquivalence_overPost B S hS p hp x
-  let hU : E.Contains (p.obj x).left.1 := contains_base B E h S hS p x
-  let i := smallEtaleInclusion B E h (p.obj x).left.1 hU
+  let hU : E.Contains (p.obj x).left.obj := contains_base B E h S hS p x
+  let i := smallEtaleInclusion B E h (p.obj x).left.obj hU
   let b := Over.post (X := x) (p ⋙ Over.forget (B.obj hS))
-  let J := SmallEtale.topology E (p.obj x).left.1 hU
+  let J := SmallEtale.topology E (p.obj x).left.obj hU
   let K := associatedTopology B S hS p (etaleTopology B)
   let L := (etaleTopology B).over (p.obj x).left
   have h₁ : i.IsContinuous J L :=
-    (isContinuous_and_isCocontinuous_smallEtaleInclusion B E h (p.obj x).left.1 hU).1
+    (isContinuous_and_isCocontinuous_smallEtaleInclusion B E h (p.obj x).left.obj hU).1
   have h₂ : b.inv.IsDenseSubsite L (K.over x) := by
     rw [← inducedTopology_overPost B S hS p hp (etaleTopology B) x]
     exact (inferInstance : b.asEquivalence.symm.functor.IsDenseSubsite L
@@ -377,7 +378,7 @@ theorem isContinuous_smallEtaleToSlice (x : 𝒳) :
 `φ : x ⟶ y` is continuous. -/
 theorem isContinuous_smallEtaleToSlice_comp_map :
     (smallEtaleToSlice B E h S hS p hp x ⋙ Over.map φ).IsContinuous
-      (SmallEtale.topology E (p.obj x).left.1 (contains_base B E h S hS p x))
+      (SmallEtale.topology E (p.obj x).left.obj (contains_base B E h S hS p x))
       ((associatedTopology B S hS p (etaleTopology B)).over y) := by
   have := isContinuous_smallEtaleToSlice B E h S hS p hp x
   exact Functor.isContinuous_comp _ _ _
@@ -389,7 +390,7 @@ modules. -/
     SheafOfModules.{u} ((ringStructureSheafCore B S hS p hp (etaleTopology B)
       (etaleTopology_le_topology B)).over y) ⥤
       SheafOfModules.{u}
-        (SmallEtale.structureSheaf E (p.obj y).left.1 (contains_base B E h S hS p y)) where
+        (SmallEtale.structureSheaf E (p.obj y).left.obj (contains_base B E h S hS p y)) where
   obj N := ⟨(sliceRestrictToSmallEtale B E h S hS p hp y).obj N.val, by
     have := isContinuous_smallEtaleToSlice B E h S hS p hp y
     exact (smallEtaleToSlice B E h S hS p hp y).op_comp_isSheaf_of_isSheaf _ _ _ N.isSheaf⟩
@@ -405,7 +406,7 @@ functor of sheaves of modules. -/
     SheafOfModules.{u} ((ringStructureSheafCore B S hS p hp (etaleTopology B)
       (etaleTopology_le_topology B)).over y) ⥤
       SheafOfModules.{u}
-        (SmallEtale.structureSheaf E (p.obj x).left.1 (contains_base B E h S hS p x)) where
+        (SmallEtale.structureSheaf E (p.obj x).left.obj (contains_base B E h S hS p x)) where
   obj N := ⟨(sliceRestrictAlong B E h S hS p hp φ).obj N.val, by
     have := isContinuous_smallEtaleToSlice_comp_map B E h S hS p hp φ
     exact (smallEtaleToSlice B E h S hS p hp x ⋙ Over.map φ).op_comp_isSheaf_of_isSheaf _ _ _
@@ -438,9 +439,9 @@ becomes invertible after sheafification: the transpose of `g` is the sheafificat
 followed by the counit, which is invertible on a sheaf. -/
 theorem isIso_smallEtaleSheafificationAdjunction_homEquiv_symm_iff (z : 𝒳)
     {P : PresheafOfModules.{u}
-      (SmallEtale.structureSheaf E (p.obj z).left.1 (contains_base B E h S hS p z)).obj}
+      (SmallEtale.structureSheaf E (p.obj z).left.obj (contains_base B E h S hS p z)).obj}
     {T : SheafOfModules.{u}
-      (SmallEtale.structureSheaf E (p.obj z).left.1 (contains_base B E h S hS p z))}
+      (SmallEtale.structureSheaf E (p.obj z).left.obj (contains_base B E h S hS p z))}
     (g : P ⟶ (SheafOfModules.forget _).obj T) :
     IsIso (((smallEtaleSheafificationAdjunction B E h S hS p z).homEquiv P T).symm g) ↔
       IsIso ((smallEtaleSheafification B E h S hS p z).map g) := by

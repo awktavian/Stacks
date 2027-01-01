@@ -44,7 +44,7 @@ theorem normalInvariantsSubmodule_smul {P : Type*} [AddCommGroup P] [Module Λ P
     (ρ : Representation Λ G P) (g : G) {m : P} (hm : m ∈ normalInvariantsSubmodule Λ N ρ) :
     ρ g m ∈ normalInvariantsSubmodule Λ N ρ := fun n hn ↦
   calc ρ n (ρ g m) = ρ g (ρ (g⁻¹ * n * g) m) := by
-        rw [← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply, ← map_mul]
+        rw [← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul]
         group
     _ = ρ g m := by rw [hm _ (by simpa using ‹N.Normal›.conj_mem n hn g⁻¹)]
 
@@ -62,14 +62,15 @@ def finiteTypeContinuousModuleNormalInvariantsObj
   let A : Action (ModuleCat.{v} Λ) G :=
     { V := ModuleCat.of Λ (normalInvariantsSubmodule Λ N ρ)
       ρ :=
-        { toFun := fun g ↦ ModuleCat.ofHom (normalInvariantsRepresentation Λ N ρ g)
-          map_one' := ModuleCat.hom_ext (map_one (normalInvariantsRepresentation Λ N ρ))
-          map_mul' g h := ModuleCat.hom_ext (map_mul (normalInvariantsRepresentation Λ N ρ) g h) } }
+        { toFun := fun g ↦ End.of (ModuleCat.ofHom (normalInvariantsRepresentation Λ N ρ g))
+          map_one' := End.ext (ModuleCat.hom_ext (map_one (normalInvariantsRepresentation Λ N ρ)))
+          map_mul' g h := End.ext
+            (ModuleCat.hom_ext (map_mul (normalInvariantsRepresentation Λ N ρ) g h)) } }
   letI : HasForget₂ (ModuleCat.{v} Λ) TopCat.{v} :=
     { forget₂ := forget (ModuleCat.{v} Λ) ⋙ TopCat.discrete
       forget_comp := rfl }
   refine ⟨⟨⟨A, ?_⟩, ⟨rfl⟩⟩, ?_⟩
-  · rw [Action.isContinuous_def]
+  · refine (Action.isContinuous_def _).2 ?_
     have hM := (Action.isContinuous_def M.obj.obj.obj).mp M.obj.obj.property
     have : DiscreteTopology ↑((forget₂ (Action (ModuleCat.{v} Λ) G) TopCat.{v}).obj A) := ⟨rfl⟩
     have : DiscreteTopology ↑((forget₂ (Action (ModuleCat.{v} Λ) G) TopCat.{v}).obj
@@ -112,7 +113,7 @@ theorem normalInvariantsSubmodule_map {P Q : FiniteTypeContinuousModule.{u, v, v
   fun n hn ↦ by
     have h := ConcreteCategory.congr_hom (φ.hom.hom.hom.comm n) m
     simp only [ConcreteCategory.comp_apply] at h
-    change (Q.obj.obj.obj.ρ n).hom (φ.hom.hom.hom.hom m) = _
+    change (Q.obj.obj.obj.ρ n).asHom.hom (φ.hom.hom.hom.hom m) = _
     rw [← h]
     exact congrArg _ (hm n hn)
 
@@ -125,7 +126,7 @@ def finiteTypeContinuousModuleNormalInvariants :
         (fun _ hm ↦ normalInvariantsSubmodule_map Λ N φ hm))
       comm := fun g => by
         ext m
-        exact Subtype.ext (ConcreteCategory.congr_hom (φ.hom.hom.hom.comm g) m.1) }))
+        exact Subtype.ext (ConcreteCategory.congr_hom (φ.hom.hom.hom.comm g) m.val) }))
   map_id _ := by ext; rfl
   map_comp _ _ := by ext; rfl
 
@@ -147,7 +148,7 @@ theorem finiteTypeContinuousModuleNormalInvariants_rho_eq_one
     finiteTypeContinuousModuleRepresentation Λ G
       ((finiteTypeContinuousModuleNormalInvariants Λ N).obj M) n = 1 := by
   ext m
-  exact Subtype.ext (m.2 n hn)
+  exact Subtype.ext (m.property n hn)
 
 /-- The underlying module of `M^N` is the `N`-invariant submodule of `M`. -/
 theorem range_finiteTypeContinuousModuleNormalInvariantsι

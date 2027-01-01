@@ -50,8 +50,7 @@ open Stacks.Cohomology.InvertibleDerived (smulHom smulHom_naturality smulHom_nat
 
 universe u
 
-attribute [local implicit_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
-  Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local implicit_reducible] Stacks.SheafOfModules.Tensor.ringSheaf
 attribute [local instance] Stacks.Cohomology.Generators.picardGroupAddCommGroup
   MvPolynomial.gradedAlgebra
 

@@ -37,7 +37,6 @@ open Stacks.AlgebraicGeometry.TwistBaseChange
 namespace Stacks.AlgebraicGeometry.ProjTwistCompTwistMap
 
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 universe u w w' w''
 
@@ -67,10 +66,10 @@ public theorem fibreMap_comp_apply (φ : 𝒜 →+*ᵍ ℬ) (χ : ℬ →+*ᵍ �
     (hxz : x.asHomogeneousIdeal = z.asHomogeneousIdeal.comap (χ.comp φ))
     {T : (AlgebraicGeometry.Proj 𝒜).Opens}
     (a : (twistingSheaf 𝒜 n).val.obj (op T)) (hx : x ∈ T) (hx' : x' ∈ T) :
-    fibreMap 𝒜 𝒞 (χ.comp φ) x z hxz (a.1 ⟨x, hx⟩)
-      = fibreMap ℬ 𝒞 χ y z hyz (fibreMap 𝒜 ℬ φ x' y hxy' (a.1 ⟨x', hx'⟩)) := by
+    fibreMap 𝒜 𝒞 (χ.comp φ) x z hxz (a.val ⟨x, hx⟩)
+      = fibreMap ℬ 𝒞 χ y z hyz (fibreMap 𝒜 ℬ φ x' y hxy' (a.val ⟨x', hx'⟩)) := by
   refine Eq.trans (DFunLike.congr_fun
-    (fibreMap_comp 𝒜 ℬ 𝒞 φ χ x y z hxy hyz hxz) (a.1 ⟨x, hx⟩)) ?_
+    (fibreMap_comp 𝒜 ℬ 𝒞 φ χ x y z hxy hyz hxz) (a.val ⟨x, hx⟩)) ?_
   exact congrArg (fibreMap ℬ 𝒞 χ y z hyz)
     (fibreMap_apply_congr 𝒜 ℬ φ n a x x' hx hx' hxx' y hxy hxy')
 

@@ -83,21 +83,21 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X X' : AlgebraicSpaces B S hS} (g : X ⟶ X')
-    (M : Modules.{u, u} B S hS X'.1 X'.2) (N : Modules.{u, u} B S hS X.1 X.2)
+    (M : Modules.{u, u} B S hS X'.obj X'.property) (N : Modules.{u, u} B S hS X.obj X.property)
 
 /-! ### The unit section of a module pullback on a chart diagram -/
 
 /-- The canonical section of `g^*M` over the chart of `X` of a commutative diagram `d` of étale
 scheme charts attached to a section `s` of `M` over the chart of `X'`: the chart component of
 the unit of the adjunction `g^* ⊣ g_*` evaluated at `s`. -/
-def modulePullbackUnitSection (d : ChartDiagram B S hS X.1 X'.1 g.hom)
+def modulePullbackUnitSection (d : ChartDiagram B S hS X.obj X'.obj g.hom)
     (s : M.val.obj (op d.V)) : ((modulePullback B S hS g).obj M).val.obj (op d.U) :=
   modulePushforwardCounitApp B S hS g ((modulePullback B S hS g).obj M) d
     (((modulePullbackAdjunction B S hS g).unit.app M).val.app (op d.V) s)
 
 /-- The unit section, unfolded.  This is the definition, stated so that it can be rewritten
 with rather than unfolded by unification. -/
-private theorem modulePullbackUnitSection_eq (d : ChartDiagram B S hS X.1 X'.1 g.hom)
+private theorem modulePullbackUnitSection_eq (d : ChartDiagram B S hS X.obj X'.obj g.hom)
     (s : M.val.obj (op d.V)) :
     modulePullbackUnitSection B S hS g M d s =
       modulePushforwardCounitApp B S hS g ((modulePullback B S hS g).obj M) d
@@ -118,7 +118,7 @@ def modulePullbackHomFMap (u : (modulePullback B S hS g).obj M ⟶ N) :
 applied to the first transpose.  This is the definition, stated so that unification with it
 happens at the transparency of `exact`. -/
 private theorem modulePullbackHomFMap_app_eq (u : (modulePullback B S hS g).obj M ⟶ N)
-    (d : ChartDiagram B S hS X.1 X'.1 g.hom) (s : M.val.obj (op d.V)) :
+    (d : ChartDiagram B S hS X.obj X'.obj g.hom) (s : M.val.obj (op d.V)) :
     (modulePullbackHomFMap B S hS g M N u).app d s =
       modulePushforwardCounitApp B S hS g N d
         (((modulePullbackAdjunction B S hS g).homEquiv M N u).val.app (op d.V) s) :=
@@ -127,7 +127,7 @@ private theorem modulePullbackHomFMap_app_eq (u : (modulePullback B S hS g).obj 
 /-- The first transpose of `u` evaluated on a section is the direct image of `u` evaluated on
 the unit.  This is `CategoryTheory.Adjunction.homEquiv_unit` read on sections. -/
 private theorem homEquiv_val_app_apply (u : (modulePullback B S hS g).obj M ⟶ N)
-    (W : (SmallEtale B S hS X'.1)ᵒᵖ) (s : M.val.obj W) :
+    (W : (SmallEtale B S hS X'.obj)ᵒᵖ) (s : M.val.obj W) :
     ((modulePullbackAdjunction B S hS g).homEquiv M N u).val.app W s =
       ((modulePushforward B S hS g).map u).val.app W
         (((modulePullbackAdjunction B S hS g).unit.app M).val.app W s) :=
@@ -143,7 +143,7 @@ private theorem homEquiv_val_app_apply (u : (modulePullback B S hS g).obj M ⟶ 
 diagram of étale scheme charts, the linear map of sections attached to `u : g^*M ⟶ N` sends a
 section `s` of `M` to the value of `u` on the unit section of `s`. -/
 theorem modulePullbackHomFMap_app (u : (modulePullback B S hS g).obj M ⟶ N)
-    (d : ChartDiagram B S hS X.1 X'.1 g.hom) (s : M.val.obj (op d.V)) :
+    (d : ChartDiagram B S hS X.obj X'.obj g.hom) (s : M.val.obj (op d.V)) :
     (modulePullbackHomFMap B S hS g M N u).app d s =
       u.val.app (op d.U) (modulePullbackUnitSection B S hS g M d s) := by
   rw [modulePullbackUnitSection_eq B S hS g M d s]
@@ -163,7 +163,7 @@ algebraic space: identifying a component of the chartwise transpose with a chart
 the direct image means unfolding `AlgebraicGeometry.Space.modulePullbackHomFMap`, and a consumer
 that leaves that to `Eq.trans` pays it inside its own elaboration budget. -/
 theorem val_app_modulePullbackUnitSection (u : (modulePullback B S hS g).obj M ⟶ N)
-    (d : ChartDiagram B S hS X.1 X'.1 g.hom) (s : M.val.obj (op d.V)) :
+    (d : ChartDiagram B S hS X.obj X'.obj g.hom) (s : M.val.obj (op d.V)) :
     u.val.app (op d.U) (modulePullbackUnitSection B S hS g M d s) =
       modulePushforwardCounitApp B S hS g N d
         (((modulePullbackAdjunction B S hS g).homEquiv M N u).val.app (op d.V) s) :=
@@ -176,15 +176,15 @@ theorem val_app_modulePullbackUnitSection (u : (modulePullback B S hS g).obj M �
 linear map of sections `ξ` along `g`: over a chart `W` of `X`, the sections obtained from a
 section of `M` on a chart diagram by applying `ξ` and restricting to `W`. -/
 def moduleFMapSpanningSet (ξ : ModuleFMap B S hS g N M)
-    (W : (SmallEtale B S hS X.1)ᵒᵖ) : Set (N.val.obj W) :=
-  {y | ∃ (d : ChartDiagram B S hS X.1 X'.1 g.hom) (i : W.unop ⟶ d.U)
+    (W : (SmallEtale B S hS X.obj)ᵒᵖ) : Set (N.val.obj W) :=
+  {y | ∃ (d : ChartDiagram B S hS X.obj X'.obj g.hom) (i : W.unop ⟶ d.U)
     (s : M.val.obj (op d.V)), N.val.map i.op (ξ.app d s) = y}
 
 /-- **The span of the values of the chartwise transpose lies in the image of the morphism.**
 Over a chart `W` of `X`, every `𝒪_X(W)`-combination of restrictions of values of the chartwise
 transpose of `u` is a value of `u` on a section of `g^*M` over `W`. -/
 theorem mem_range_of_mem_spanSubmodule_moduleFMapSpanningSet
-    (u : (modulePullback B S hS g).obj M ⟶ N) (W : (SmallEtale B S hS X.1)ᵒᵖ)
+    (u : (modulePullback B S hS g).obj M ⟶ N) (W : (SmallEtale B S hS X.obj)ᵒᵖ)
     {y : N.val.obj W}
     (hy : y ∈ (Stacks.SheafOfModules.spanSubmodule N
       (moduleFMapSpanningSet B S hS g M N (modulePullbackHomFMap B S hS g M N u))).obj W) :
@@ -212,13 +212,13 @@ the hypothesis is contained in the image sieve of `u` by
 `AlgebraicGeometry.Space.mem_range_of_mem_spanSubmodule_moduleFMapSpanningSet`. -/
 theorem epi_of_spanSieve_moduleFMapSpanningSet_mem
     (u : (modulePullback B S hS g).obj M ⟶ N)
-    (h : ∀ (W : SmallEtale B S hS X.1) (x : N.val.obj (op W)),
+    (h : ∀ (W : SmallEtale B S hS X.obj) (x : N.val.obj (op W)),
       Stacks.SheafOfModules.spanSieve N
           (moduleFMapSpanningSet B S hS g M N (modulePullbackHomFMap B S hS g M N u)) x ∈
-        SmallEtale.topology B S hS X.1 W) :
+        SmallEtale.topology B S hS X.obj W) :
     Epi u := by
   refine Stacks.SheafOfModules.EpiMono.epi_of_isLocallySurjective u ⟨fun {W} x ↦ ?_⟩
-  refine (SmallEtale.topology B S hS X.1).superset_covering ?_ (h W x)
+  refine (SmallEtale.topology B S hS X.obj).superset_covering ?_ (h W x)
   intro V i hi
   obtain ⟨t, ht⟩ := mem_range_of_mem_spanSubmodule_moduleFMapSpanningSet B S hS g M N u (op V) hi
   exact ⟨t, ht⟩

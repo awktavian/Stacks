@@ -115,15 +115,16 @@ theorem exists_uniform_generator_isCoherent_of_exists_triangEnvelope_diagonal {k
     open Stacks.TriangulatedGenerators in
     exists_uniform_retractClosure_extensionProductIter_of_triangEnvelope
       (ι := {F : X.Modules // F.IsCoherent}) (fun F => fourierMukaiKernelFunctor f f
-        ((DerivedCategory.singleFunctor X.Modules 0).obj F.1))
+        ((DerivedCategory.singleFunctor X.Modules 0).obj F.val))
       _ _ hdiag ((DerivedCategory.singleFunctor X.Modules 0).obj G) 0 t
-      (fun F => (DerivedCategory.singleFunctor X.Modules 0).obj F.1)
+      (fun F => (DerivedCategory.singleFunctor X.Modules 0).obj F.val)
       (fun F => ⟨fourierMukaiKernelFunctorDiagonalIso f _⟩)
       (fun F => fourierMukaiKernelFunctor_box_mem_window f E G hE hG _
         ⟨⟨0, inferInstance⟩, ⟨0, inferInstance⟩⟩
-        (TorFormula.isCoherent_homology_singleFunctor_obj X F.1 F.2) 0 t (by omega)
-        (fun i hi => ht F.1
-          (And.left (((Stacks.AlgebraicGeometry.CoherentTFAE.coherent_tfae X F.1).out 1 2).mp F.2))
+        (TorFormula.isCoherent_homology_singleFunctor_obj X F.val F.property) 0 t (by omega)
+        (fun i hi => ht F.val
+          (And.left (((Stacks.AlgebraicGeometry.CoherentTFAE.coherent_tfae X F.val).out 1 2).mp
+            F.property))
           i hi))
   exact ⟨m, n, G, hm, hn, hG, fun F hF => h ⟨F, hF⟩⟩
 

@@ -47,13 +47,19 @@ reduction.
 * [Stacks Project, Tag 08IK](https://stacks.math.columbia.edu/tag/08IK)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.instIsRightAdjointEtaleModulePullback
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
 universe u
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 namespace AlgebraicGeometry.Space
 
@@ -73,22 +79,25 @@ lies in a quasi-compact open subspace `V`; with the open complement of `Z` it fo
 distinguished square, whose closed complement is `Z`. -/
 theorem exists_isElementaryDistinguishedSquare_of_flatProperSupportComplex
     (hTop : B.Contains (⊤_ Scheme.{u})) (f : X ⟶ Y) (hf : IsLocallyOfFiniteType B S hS f.hom)
-    (hY : IsNoetherian B S hS hTop Y.1)
-    (G : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ)
+    (hY : IsNoetherian B S hS hTop Y.obj)
+    (G : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ)
     (hG : FlatProperSupportComplex B S hS f hf G) :
-    ∃ (Z : Set (points B S hS X.1)) (hZ : IsClosed Z) (V : Subfunctor X.1)
-      (_hsq : IsElementaryDistinguishedSquare B S hS X.2
-        (openSubspaceOfPoints B S hS X.1 Zᶜ) V.ι),
-      IsProperOver B S hS X.2 Y.2 f.hom hf Z hZ ∧
-      (∀ q : ℤ, supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj (G.X q)) ⊆ Z) ∧
+    ∃ (Z : Set (points B S hS X.obj)) (hZ : IsClosed Z) (V : Subfunctor X.obj)
+      (_hsq : IsElementaryDistinguishedSquare B S hS X.property
+        (openSubspaceOfPoints B S hS X.obj Zᶜ) V.ι),
+      IsProperOver B S hS X.property Y.property f.hom hf Z hZ ∧
+      (∀ q : ℤ, supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj (G.X q)) ⊆ Z) ∧
       IsQuasiCompactSpace B S hS V.toFunctor ∧
-      edsComplementPoints B S hS (openSubspaceOfPoints B S hS X.1 Zᶜ) = Z ∧
+      edsComplementPoints B S hS (openSubspaceOfPoints B S hS X.obj Zᶜ) = Z ∧
       Z ⊆ Set.range (pointsMap B S hS V.toFunctor V.ι) := by
   obtain ⟨Z, hZcl, hZp, hGZ⟩ := hG.properSupport
-  have hZc : IsCompact Z := isCompact_of_isProperOver B S hS X.2 Y.2 hY.1 f.hom hf Z hZcl hZp
-  obtain ⟨V, hV, hVqc, hZV⟩ := exists_isQuasiCompactSpace_openSubspace_of_isCompact B S hS X.2 Z hZc
+  have hZc : IsCompact Z :=
+    isCompact_of_isProperOver B S hS X.property Y.property hY.1 f.hom hf Z hZcl hZp
+  obtain ⟨V, hV, hVqc, hZV⟩ :=
+    exists_isQuasiCompactSpace_openSubspace_of_isCompact B S hS X.property Z hZc
   refine ⟨Z, hZcl, V,
-    isElementaryDistinguishedSquare_openSubspaceOfPoints B S hS X.2 Z hZcl V hV hZV, hZp, hGZ,
+    isElementaryDistinguishedSquare_openSubspaceOfPoints B S hS X.property Z hZcl V hV hZV,
+        hZp, hGZ,
     hVqc, ?_, hZV⟩
   rw [edsComplementPoints, range_pointsMap_ι_openSubspaceOfPoints, compl_compl]
 
@@ -102,13 +111,13 @@ algebraic space a module is coherent if and only if it is quasi-coherent of fini
 (Stacks 07UB). -/
 theorem isCoherent_etaleModulePullback_of_hasEtaleLocalProperty {X Y : AlgebraicSpaces B S hS}
     (g : Y ⟶ X) (hg : IsEtale B S hS g.hom)
-    (hY : HasEtaleLocalProperty B S hS Y.1 (fun T : Scheme.{u} => IsLocallyNoetherian T))
-    (M : Modules.{u, u} B S hS X.1 X.2) (hM : IsCoherent B S hS X.1 X.2 M) :
-    IsCoherent B S hS Y.1 Y.2 ((etaleModulePullback.{u, u} B S hS g hg).obj M) := by
+    (hY : HasEtaleLocalProperty B S hS Y.obj (fun T : Scheme.{u} => IsLocallyNoetherian T))
+    (M : Modules.{u, u} B S hS X.obj X.property) (hM : IsCoherent B S hS X.obj X.property M) :
+    IsCoherent B S hS Y.obj Y.property ((etaleModulePullback.{u, u} B S hS g hg).obj M) := by
   have := Fact.mk hY
   have hft := isFiniteType_etaleModulePullback B S hS g hg M
     (SheafOfModules.isFiniteType_of_presheaf_isFiniteType M hM.toIsCoherentOnSite.isFiniteType)
-  exact (isCoherent_iff_isQuasicoherentOnSite_and_isFiniteType B S hS Y.1 Y.2 _).2
+  exact (isCoherent_iff_isQuasicoherentOnSite_and_isFiniteType B S hS Y.obj Y.property _).2
     ⟨isQuasicoherentOnSite_etaleModulePullback B S hS g hg M hM.toIsQuasicoherentOnSite,
       Stacks.SheafOfModules.presheaf_isFiniteType_of_isFiniteTypeOnSite _
         (Stacks.SheafOfModules.isFiniteTypeOnSite_of_isFiniteType _ hft)⟩
@@ -122,12 +131,12 @@ postcomposed with `j` (`AlgebraicGeometry.Space.ChartDiagram.postcompSource`), a
 of `j^*M` to a chart of `X'` is the restriction of `M` to the postcomposed chart
 (`AlgebraicGeometry.Space.restrictToChart_etaleModulePullback_postcomp`). -/
 theorem isFlatOver_etaleModulePullback_comp {X X' Y : AlgebraicSpaces B S hS} (j : X' ⟶ X)
-    (hj : IsEtale B S hS j.hom) (f : X ⟶ Y) (M : Modules.{u, u} B S hS X.1 X.2)
-    (hM : IsFlatOver B S hS X.2 f.hom M) :
-    IsFlatOver B S hS X'.2 (j ≫ f).hom ((etaleModulePullback.{u, u} B S hS j hj).obj M) := by
+    (hj : IsEtale B S hS j.hom) (f : X ⟶ Y) (M : Modules.{u, u} B S hS X.obj X.property)
+    (hM : IsFlatOver B S hS X.property f.hom M) :
+    IsFlatOver B S hS X'.property (j ≫ f).hom ((etaleModulePullback.{u, u} B S hS j hj).obj M) := by
   intro d
   have h := hM (ChartDiagram.postcompSource B S hS j f hj (j ≫ f) rfl d)
-  change AlgebraicGeometry.IsFlatOver _ (restrictToChart B S hS X'.2 _ d.U)
+  change AlgebraicGeometry.IsFlatOver _ (restrictToChart B S hS X'.property _ d.U)
   rw [restrictToChart_etaleModulePullback_postcomp B S hS j hj M d.U]
   exact h
 
@@ -136,15 +145,15 @@ theorem isFlatOver_etaleModulePullback_comp {X X' Y : AlgebraicSpaces B S hS} (j
 section Square
 
 variable {X Y : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor X.1} {fV : V ⟶ X.1}
-  (hsq : IsElementaryDistinguishedSquare B S hS X.2 Uo fV)
+  {Uo : Subfunctor X.obj} {fV : V ⟶ X.obj}
+  (hsq : IsElementaryDistinguishedSquare B S hS X.property Uo fV)
 
 /-- The composite of the étale morphism of an elementary distinguished square with a morphism
 locally of finite type is locally of finite type (Stacks 06LT, 03XG). -/
 theorem isLocallyOfFiniteType_edsEtaleHom_comp (f : X ⟶ Y)
     (hf : IsLocallyOfFiniteType B S hS f.hom) :
     IsLocallyOfFiniteType B S hS (edsEtaleHom B S hS hsq ≫ f).hom :=
-  isLocallyOfFiniteType_comp' B S hS (edsEtaleHom B S hS hsq).hom f.hom X.2 Y.2
+  isLocallyOfFiniteType_comp' B S hS (edsEtaleHom B S hS hsq).hom f.hom X.property Y.property
     (isLocallyOfFiniteType_of_isEtale' B S hS _ (isEtale_edsEtaleHom B S hS hsq)) hf
 
 /-- If the étale morphism of an elementary distinguished square is a monomorphism (the inclusion
@@ -153,7 +162,7 @@ of an open subspace), its composite with a quasi-separated morphism is quasi-sep
 theorem isQuasiSeparated_edsEtaleHom_comp [Mono fV] (f : X ⟶ Y)
     (hfqs : IsQuasiSeparated B S hS f.hom) :
     IsQuasiSeparated B S hS (edsEtaleHom B S hS hsq ≫ f).hom :=
-  isQuasiSeparated_comp B S hS hsq.isAlgebraicSpace X.2 (edsEtaleHom B S hS hsq).hom f.hom
+  isQuasiSeparated_comp B S hS hsq.isAlgebraicSpace X.property (edsEtaleHom B S hS hsq).hom f.hom
     (isQuasiSeparated_of_mono B S hS (edsEtaleHom B S hS hsq).hom (inferInstanceAs (Mono fV)))
     hfqs
 
@@ -162,13 +171,13 @@ it is quasi-separated, being quasi-separated over the quasi-separated `Y` (Stack
 locally Noetherian, being locally of finite type over the locally Noetherian `Y` (Stacks 04ZK). -/
 theorem isNoetherian_edsEtale_of_isQuasiCompactSpace [Mono fV]
     (hTop : B.Contains (⊤_ Scheme.{u})) (f : X ⟶ Y) (hf : IsLocallyOfFiniteType B S hS f.hom)
-    (hfqs : IsQuasiSeparated B S hS f.hom) (hY : IsNoetherian B S hS hTop Y.1)
+    (hfqs : IsQuasiSeparated B S hS f.hom) (hY : IsNoetherian B S hS hTop Y.obj)
     (hVqc : IsQuasiCompactSpace B S hS V) :
-    IsNoetherian B S hS hTop (edsEtale B S hS hsq).1 :=
+    IsNoetherian B S hS hTop (edsEtale B S hS hsq).obj :=
   ⟨hVqc,
     isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hTop hsq.isAlgebraicSpace hY.2.1
       (isQuasiSeparated_edsEtaleHom_comp B S hS hsq f hfqs),
-    isLocallyNoetherian_of_isLocallyOfFiniteType B S hS hsq.isAlgebraicSpace Y.2 _
+    isLocallyNoetherian_of_isLocallyOfFiniteType B S hS hsq.isAlgebraicSpace Y.property _
       (isLocallyOfFiniteType_edsEtaleHom_comp B S hS hsq f hf) hY.2.2⟩
 
 /-- **Properness over the base of the inverse image of the closed complement.**  Let `T` be the
@@ -179,32 +188,33 @@ isomorphic to `T_red` by the defining property of the square, so `Q ⟶ X' ⟶ X
 reduced closed subspace of `X'` on `j⁻¹(T)` factors through `Q`. -/
 theorem isProperOver_preimage_edsComplementPoints [Mono fV] (f : X ⟶ Y)
     (hf : IsLocallyOfFiniteType B S hS f.hom)
-    (hT : IsProperOver B S hS X.2 Y.2 f.hom hf (edsComplementPoints B S hS Uo)
+    (hT : IsProperOver B S hS X.property Y.property f.hom hf (edsComplementPoints B S hS Uo)
       hsq.isClosedComplement) :
-    IsProperOver B S hS (edsEtale B S hS hsq).2 Y.2 (edsEtaleHom B S hS hsq ≫ f).hom
+    IsProperOver B S hS (edsEtale B S hS hsq).property Y.property (edsEtaleHom B S hS hsq ≫ f).hom
       (isLocallyOfFiniteType_edsEtaleHom_comp B S hS hsq f hf)
       (pointsMap B S hS V fV ⁻¹' edsComplementPoints B S hS Uo)
-      (isClosed_preimage_pointsMap B S hS hsq.isAlgebraicSpace X.2 fV
+      (isClosed_preimage_pointsMap B S hS hsq.isAlgebraicSpace X.property fV
         hsq.isClosedComplement) := by
-  set D := reducedClosedSubspace B S hS X.1 X.2 _ hsq.isClosedComplement with hD
+  set D := reducedClosedSubspace B S hS X.obj X.property _ hsq.isClosedComplement with hD
   have hDcl : IsClosedSubspace B S hS D :=
-    isClosedSubspace_reducedClosedSubspace' B S hS X.2 _ hsq.isClosedComplement
+    isClosedSubspace_reducedClosedSubspace' B S hS X.property _ hsq.isClosedComplement
   set Q := D.preimage fV with hQ
   have hsqQ : D.fromPreimage fV ≫ D.ι = Q.ι ≫ fV := (Subfunctor.isPullback_preimage fV D).w
   have hQalg : IsAlgebraicSpace B S hS Q.toFunctor :=
-    isAlgebraicSpace_of_isPullback hDcl.1 hsq.isAlgebraicSpace X.2.isSheaf
-      X.2.diagonal_representable (Subfunctor.isPullback_preimage fV D)
+    isAlgebraicSpace_of_isPullback hDcl.1 hsq.isAlgebraicSpace X.property.isSheaf
+      X.property.diagonal_representable (Subfunctor.isPullback_preimage fV D)
   have hiso : IsIso (D.fromPreimage fV) := hsq.isIsoOverComplement
   have hQproper : IsProper B S hS (Q.ι ≫ (edsEtaleHom B S hS hsq ≫ f).hom) := by
     change IsProper B S hS (Q.ι ≫ fV ≫ f.hom)
     rw [← Category.assoc, ← hsqQ, Category.assoc]
-    exact isProper_comp B S hS hQalg hDcl.1 Y.2 _ _ (isProper_of_isIso B S hS _) hT
-  have hcl' := isClosed_preimage_pointsMap B S hS hsq.isAlgebraicSpace X.2 fV
+    exact isProper_comp B S hS hQalg hDcl.1 Y.property _ _ (isProper_of_isIso B S hS _) hT
+  have hcl' := isClosed_preimage_pointsMap B S hS hsq.isAlgebraicSpace X.property fV
     hsq.isClosedComplement
   have hRalg : IsAlgebraicSpace B S hS
       (reducedClosedSubspace B S hS V hsq.isAlgebraicSpace _ hcl').toFunctor :=
     isAlgebraicSpace_reducedClosedSubspace B S hS V hsq.isAlgebraicSpace _ hcl'
-  obtain ⟨g, hg⟩ := (exists_lift_closedSubspace_iff_pointsMap_range_subset B S hS X.2 hRalg D hDcl
+  obtain ⟨g, hg⟩ := (exists_lift_closedSubspace_iff_pointsMap_range_subset B S hS X.property
+      hRalg D hDcl
     (hasEtaleLocalProperty_isReduced_reducedClosedSubspace B S hS V hsq.isAlgebraicSpace _ hcl')
     ((reducedClosedSubspace B S hS V hsq.isAlgebraicSpace _ hcl').ι ≫ fV)).2 (by
       rintro _ ⟨r, rfl⟩
@@ -212,7 +222,8 @@ theorem isProperOver_preimage_edsComplementPoints [Mono fV] (f : X ⟶ Y)
       have hr := Set.mem_range_self (f := pointsMap B S hS _
         (reducedClosedSubspace B S hS V hsq.isAlgebraicSpace _ hcl').ι) r
       rwa [range_pointsMap_ι_reducedClosedSubspace] at hr)
-  refine isProperOver_of_isProper_ι_comp B S hS (edsEtale B S hS hsq).2 Y.2 _ _ _ hcl' Q hQalg
+  refine isProperOver_of_isProper_ι_comp B S hS (edsEtale B S hS
+      hsq).property Y.property _ _ _ hcl' Q hQalg
     hQproper (g ≫ inv (D.fromPreimage fV) (I := hiso)) ?_
   have : Mono (edsEtaleHom B S hS hsq).hom := inferInstanceAs (Mono fV)
   apply (cancel_mono (edsEtaleHom B S hS hsq).hom).1
@@ -229,13 +240,13 @@ restriction to `X'` satisfies them for `j ≫ f`: it is bounded, its terms are c
 proper over `Y`. -/
 theorem flatProperSupportComplex_edsEtaleRestrict [Mono fV] (f : X ⟶ Y)
     (hf : IsLocallyOfFiniteType B S hS f.hom)
-    (hN : HasEtaleLocalProperty B S hS (edsEtale B S hS hsq).1
+    (hN : HasEtaleLocalProperty B S hS (edsEtale B S hS hsq).obj
       (fun T : Scheme.{u} => IsLocallyNoetherian T))
-    (G : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ)
+    (G : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ)
     (hG : FlatProperSupportComplex B S hS f hf G)
-    (hGT : ∀ q : ℤ, supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj (G.X q)) ⊆
+    (hGT : ∀ q : ℤ, supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj (G.X q)) ⊆
       edsComplementPoints B S hS Uo)
-    (hT : IsProperOver B S hS X.2 Y.2 f.hom hf (edsComplementPoints B S hS Uo)
+    (hT : IsProperOver B S hS X.property Y.property f.hom hf (edsComplementPoints B S hS Uo)
       hsq.isClosedComplement) :
     FlatProperSupportComplex B S hS (edsEtaleHom B S hS hsq ≫ f)
       (isLocallyOfFiniteType_edsEtaleHom_comp B S hS hsq f hf)
@@ -252,7 +263,7 @@ theorem flatProperSupportComplex_edsEtaleRestrict [Mono fV] (f : X ⟶ Y)
   isFlatOver q := isFlatOver_etaleModulePullback_comp B S hS _ (isEtale_edsEtaleHom B S hS hsq) f
     _ (hG.isFlatOver q)
   properSupport := ⟨_, _, isProperOver_preimage_edsComplementPoints B S hS hsq f hf hT, fun q => by
-    change supportOfSheaf B S hS (edsEtale B S hS hsq).1 ((SheafOfModules.toSheaf _).obj
+    change supportOfSheaf B S hS (edsEtale B S hS hsq).obj ((SheafOfModules.toSheaf _).obj
       ((etaleModulePullback.{u, u} B S hS (edsEtaleHom B S hS hsq)
         (isEtale_edsEtaleHom B S hS hsq)).obj (G.X q))) ⊆ _
     rw [supportOfSheaf_toSheaf_etaleModulePullback]
@@ -263,14 +274,16 @@ attribute [local instance] HasDerivedCategory.standard etaleModulePullback_addit
 
 /-- Restriction of modules along the étale morphism of the square, on derived categories. -/
 abbrev edsEtaleRestrict :
-    DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤
-      DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2) :=
+    DerivedCategory (Modules.{u, u} B S hS X.obj X.property) ⥤
+      DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).obj
+          (edsEtale B S hS hsq).property) :=
   (etaleModulePullback.{u, u} B S hS (edsEtaleHom B S hS hsq)
     (isEtale_edsEtaleHom B S hS hsq)).mapDerivedCategory
 
 /-- The cohomology sheaves of the restriction of `E` are the restrictions of the cohomology
 sheaves of `E`. -/
-def edsEtaleRestrictHomologyIso (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (q : ℤ) :
+def edsEtaleRestrictHomologyIso (E : DerivedCategory
+    (Modules.{u, u} B S hS X.obj X.property)) (q : ℤ) :
     (DerivedCategory.homologyFunctor _ q).obj ((edsEtaleRestrict B S hS hsq).obj E) ≅
       (etaleModulePullback.{u, u} B S hS (edsEtaleHom B S hS hsq)
         (isEtale_edsEtaleHom B S hS hsq)).obj ((DerivedCategory.homologyFunctor _ q).obj E) :=
@@ -279,7 +292,8 @@ def edsEtaleRestrictHomologyIso (E : DerivedCategory (Modules.{u, u} B S hS X.1 
       (isEtale_edsEtaleHom B S hS hsq)) q).app E
 
 /-- **Restriction preserves boundedness above.** -/
-theorem isBoundedAbove_edsEtaleRestrict (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+theorem isBoundedAbove_edsEtaleRestrict (E : DerivedCategory
+    (Modules.{u, u} B S hS X.obj X.property))
     (hE : DerivedCategoryB.IsBoundedAbove E) :
     DerivedCategoryB.IsBoundedAbove ((edsEtaleRestrict B S hS hsq).obj E) := by
   obtain ⟨b, hb⟩ := hE
@@ -293,8 +307,8 @@ open subspace of the square, then for every `E` and every `i` the map
 `Ext^i(E, M) ⟶ Ext^i(E|_{X'}, M|_{X'})`, `e ↦ e|_{X'}` composed with the commutation of the
 restriction with the shift, is bijective (Stacks 08GG, through the Mayer–Vietoris sequence). -/
 theorem bijective_edsEtaleRestrict_shiftedHom_of_cohomologySupportedOn
-    (E M : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (hM : CohomologySupportedOn B S hS X.1 X.2 (edsComplementPoints B S hS Uo) M) (i : ℤ) :
+    (E M : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (hM : CohomologySupportedOn B S hS X.obj X.property (edsComplementPoints B S hS Uo) M) (i : ℤ) :
     Function.Bijective (fun e : E ⟶ M⟦i⟧ =>
       (edsEtaleRestrict B S hS hsq).map e ≫
         ((edsEtaleRestrict B S hS hsq).commShiftIso i).hom.app M) := by
@@ -309,14 +323,16 @@ restrictions of those of `E`, coherent by
 `AlgebraicGeometry.Space.isCoherent_etaleModulePullback_of_hasEtaleLocalProperty`, and it is
 bounded above. -/
 theorem isPseudoCoherent_edsEtaleRestrict_of_isCoherent_homology
-    (hTop : B.Contains (⊤_ Scheme.{u})) (hN : IsNoetherian B S hS hTop (edsEtale B S hS hsq).1)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (hEcoh : ∀ q : ℤ, IsCoherent B S hS X.1 X.2 ((DerivedCategory.homologyFunctor _ q).obj E))
+    (hTop : B.Contains (⊤_ Scheme.{u})) (hN : IsNoetherian B S hS hTop (edsEtale B S hS hsq).obj)
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (hEcoh : ∀ q : ℤ,
+        IsCoherent B S hS X.obj X.property ((DerivedCategory.homologyFunctor _ q).obj E))
     (hEb : DerivedCategoryB.IsBoundedAbove E) :
-    (smallEtaleRingedSite B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2).IsPseudoCoherent
+    (smallEtaleRingedSite B S hS (edsEtale B S hS hsq).obj
+        (edsEtale B S hS hsq).property).IsPseudoCoherent
       ((edsEtaleRestrict B S hS hsq).obj E) :=
   isPseudoCoherent_of_isCoherent_homology_of_isNoetherian B S hS (edsEtale B S hS hsq) hTop hN _
-    (fun q => isCoherent_of_iso B S hS (edsEtale B S hS hsq).2
+    (fun q => isCoherent_of_iso B S hS (edsEtale B S hS hsq).property
       (edsEtaleRestrictHomologyIso B S hS hsq E q).symm
       (isCoherent_etaleModulePullback_of_hasEtaleLocalProperty B S hS _
         (isEtale_edsEtaleHom B S hS hsq) hN.2.2 _ (hEcoh q)))

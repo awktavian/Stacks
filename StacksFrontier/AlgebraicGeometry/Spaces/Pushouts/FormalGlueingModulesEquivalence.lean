@@ -127,11 +127,11 @@ theorem isIso_toCommaPullbackAdjunctionRestrict_counit_app [HasPullbacks E]
       (α := αIso.hom) hα hr hs hKnat).counit.app (iQ.obj t)) := by
     have hl : IsIso ((toCommaPullbackAdjunction adjF adjG adjL adjR adjN cF cG pFmid eN pG hpF
         hpG (α := αIso.hom) hα hr hs hKnat).counit.app (iQ.obj t)).left := by
-      show IsIso ((adjF.homEquiv _ _).symm (𝟙 _ ≫ κ₁.app (iQ.obj t)))
+      change IsIso ((adjF.homEquiv _ _).symm (𝟙 _ ≫ κ₁.app (iQ.obj t)))
       rwa [Category.id_comp]
     have hr' : IsIso ((toCommaPullbackAdjunction adjF adjG adjL adjR adjN cF cG pFmid eN pG hpF
         hpG (α := αIso.hom) hα hr hs hKnat).counit.app (iQ.obj t)).right := by
-      show IsIso ((adjG.homEquiv _ _).symm (𝟙 _ ≫ κ₂.app (iQ.obj t)))
+      change IsIso ((adjG.homEquiv _ _).symm (𝟙 _ ≫ κ₂.app (iQ.obj t)))
       rwa [Category.id_comp]
     exact Comma.isIso_of_isIso_left_right _
   have : IsIso (iQ.map ((toCommaPullbackAdjunctionRestrict adjF adjG adjL adjR adjN cF cG pFmid
@@ -307,7 +307,7 @@ theorem isFlat_openImmersion : IsFlat B S hS D.openImmersion.hom :=
 
 /-- For an `𝒪_U`-module `H`, the counit `j^*j_*H ⟶ H` of the adjunction `j^* ⊣ j_*` along the
 open immersion `j : U ⟶ X` is an isomorphism. -/
-instance isIso_counit_openImmersion (H : Modules.{u, u} B S hS D.spaceU.1 D.spaceU.2) :
+theorem isIso_counit_openImmersion (H : Modules.{u, u} B S hS D.spaceU.obj D.spaceU.property) :
     IsIso ((modulePullbackAdjunction B S hS D.openImmersion).counit.app H) :=
   have := (fullyFaithfulModulePushforwardOfIsOpenImmersion B S hS _
     D.isOpenImmersion_openImmersion).full
@@ -315,9 +315,11 @@ instance isIso_counit_openImmersion (H : Modules.{u, u} B S hS D.spaceU.1 D.spac
     D.isOpenImmersion_openImmersion).faithful
   inferInstance
 
+attribute [local instance] AlgebraicGeometry.Space.FormalGlueingSituation.isIso_counit_openImmersion
+
 /-- For an `𝒪_V`-module `H`, the counit `j'^*j'_*H ⟶ H` of the adjunction `j'^* ⊣ j'_*` along
 the open immersion `j' : V ⟶ Y` is an isomorphism. -/
-instance isIso_counit_openImmersionOver (H : Modules.{u, u} B S hS D.spaceV.1 D.spaceV.2) :
+theorem isIso_counit_openImmersionOver (H : Modules.{u, u} B S hS D.spaceV.obj D.spaceV.property) :
     IsIso ((modulePullbackAdjunction B S hS D.openImmersionOver).counit.app H) :=
   have := (fullyFaithfulModulePushforwardOfIsOpenImmersion B S hS _
     D.isOpenImmersion_openImmersionOver).full
@@ -325,10 +327,13 @@ instance isIso_counit_openImmersionOver (H : Modules.{u, u} B S hS D.spaceV.1 D.
     D.isOpenImmersion_openImmersionOver).faithful
   inferInstance
 
+attribute [local instance]
+  AlgebraicGeometry.Space.FormalGlueingSituation.isIso_counit_openImmersionOver
+
 /-- The restriction to `V` of the unit `G ⟶ j'_*(G|_V)` is invertible, by the triangle identity,
 the counit along the open immersion `j'` being invertible. -/
 instance isIso_modulePullback_map_unit_openImmersionOver
-    (G : Modules.{u, u} B S hS D.spaceY.1 D.spaceY.2) :
+    (G : Modules.{u, u} B S hS D.spaceY.obj D.spaceY.property) :
     IsIso ((modulePullback B S hS D.openImmersionOver).map
       ((modulePullbackAdjunction B S hS D.openImmersionOver).unit.app G)) := by
   have : IsIso ((modulePullback B S hS D.openImmersionOver).map
@@ -343,7 +348,8 @@ instance isIso_modulePullback_map_unit_openImmersionOver
 
 /-- For a quasi-coherent `𝒪_Y`-module `G`, the base change map `j^*f_*G ⟶ (f|_V)_*(G|_V)` of the
 glueing square is an isomorphism. -/
-theorem testH1 (G : Modules.{u, u} B S hS D.spaceY.1 D.spaceY.2) (hG : G.IsQuasicoherentOnSite) :
+theorem testH1 (G : Modules.{u, u} B S hS D.spaceY.obj
+    D.spaceY.property) (hG : G.IsQuasicoherentOnSite) :
     IsIso ((moduleBaseChangeMap D.ambientMorphism D.openImmersion
       D.overlapRestriction D.openImmersionOver D.isPullback_glueingSquare.w).app ((𝟭 _).obj G)) :=
   isIso_moduleBaseChangeMap_app_of_isFlat D.isPullback_glueingSquare D.quasiCompact_f
@@ -351,7 +357,8 @@ theorem testH1 (G : Modules.{u, u} B S hS D.spaceY.1 D.spaceY.2) (hG : G.IsQuasi
 
 /-- For a quasi-coherent `𝒪_Y`-module `G`, the base change map of the glueing square at the
 module `j'_*(G|_V)` is an isomorphism. -/
-theorem testH2 (G : Modules.{u, u} B S hS D.spaceY.1 D.spaceY.2) (hG : G.IsQuasicoherentOnSite) :
+theorem testH2 (G : Modules.{u, u} B S hS D.spaceY.obj
+    D.spaceY.property) (hG : G.IsQuasicoherentOnSite) :
     IsIso ((moduleBaseChangeMap D.ambientMorphism D.openImmersion
       D.overlapRestriction D.openImmersionOver D.isPullback_glueingSquare.w).app
         ((modulePullback B S hS D.openImmersionOver ⋙
@@ -368,7 +375,7 @@ theorem testH2 (G : Modules.{u, u} B S hS D.spaceY.1 D.spaceY.2) (hG : G.IsQuasi
 immersion `j` (Stacks 073K in degree zero, for the quasi-coherent modules `G` and `j'_*(G|_V)`)
 it is `(f|_V)_*` of the restriction of that unit to `V`, which is invertible. -/
 theorem isIso_modulePullback_openImmersion_map_pushforward_unit
-    (G : Modules.{u, u} B S hS D.spaceY.1 D.spaceY.2) (hG : G.IsQuasicoherentOnSite) :
+    (G : Modules.{u, u} B S hS D.spaceY.obj D.spaceY.property) (hG : G.IsQuasicoherentOnSite) :
     IsIso ((modulePushforward B S hS D.ambientMorphism ⋙
       modulePullback B S hS D.openImmersion).map
         ((modulePullbackAdjunction B S hS D.openImmersionOver).unit.app G)) :=
@@ -485,7 +492,8 @@ theorem isIso_glueingAdjunction_counit_app (t : D.moduleGlueingData)
     (hβ : IsIso (D.glueingCounitRight t)) :
     IsIso (D.glueingAdjunction.counit.app t) :=
   Adjunction.isIso_toCommaPullbackAdjunctionRestrict_counit_app
-    (E₀ := QuasicoherentSheaves.{u, u} B S hS D.spaceX.1 D.spaceX.2) (Q := D.moduleGlueingData)
+    (E₀ := QuasicoherentSheaves.{u, u} B S hS D.spaceX.obj D.spaceX.property) (Q :=
+        D.moduleGlueingData)
     (Lq := D.glueingModulesFunctor)
     (Rq := D.glueingKernelFunctor)
     (modulePullbackAdjunction B S hS D.openImmersion)
@@ -515,7 +523,7 @@ theorem isIso_glueingAdjunction_counit_app (t : D.moduleGlueingData)
 `β` is invertible on the fibre: its restriction to `V` is invertible, and the fibre of a
 restriction along the open immersion `j'` is the fibre at the image point. -/
 theorem isIso_fiber_glueingCounitRight_of_mem_V (t : D.moduleGlueingData)
-    (v : GeometricPoint B S hS D.spaceV.1) :
+    (v : GeometricPoint B S hS D.spaceV.obj) :
     IsIso ((moduleFiber B S hS D.spaceY (geometricPointMap D.openImmersionOver.hom v)).map
       (D.glueingCounitRight t)) := by
   have h := D.isIso_openImmersionOver_map_homEquiv_symm_glueingKernelSnd t

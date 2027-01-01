@@ -203,7 +203,7 @@ def amitsurEqualizerEquiv :
         sub_eq_zero] at h
       exact h)
     ⟨fun m n h => injective_amitsurUnit A B M (congrArg Subtype.val h),
-      fun y => ((amitsurCoface_eq_iff A B M y.1).1 y.2).imp fun m hm => Subtype.ext hm⟩
+      fun y => ((amitsurCoface_eq_iff A B M y.val).1 y.property).imp fun m hm => Subtype.ext hm⟩
 
 /-- The equivalence `Stacks.Descent.amitsurEqualizerEquiv` sends `m` to the element `1 ⊗ m`. -/
 @[simp]

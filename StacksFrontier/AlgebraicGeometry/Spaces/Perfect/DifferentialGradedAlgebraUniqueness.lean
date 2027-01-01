@@ -42,6 +42,18 @@ ring map `ψ : R ⟶ Γ(X, 𝒪_X)` (that is, a morphism from `X` to `Spec R`); 
 * [Stacks Project, Tag 09ST](https://stacks.math.columbia.edu/tag/09ST)
 -/
 
+attribute [local instance] AlgebraicGeometry.RingedSite.tensorWEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.isClosedUnderIsomorphisms_modelQcohDerived
+attribute [local instance] AlgebraicGeometry.Space.isClosedUnderIsomorphisms_qcohDerived
+attribute [local instance] AlgebraicGeometry.Space.isTriangulated_modelQcohDerived
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+attribute [local instance] Stacks.Sites.FibredCategory.hasSheafify_addCommGrpCat
+
 -- This file uses the locally small derived-category models below, which are not
 -- global instances (see `StacksFrontier.Homology.DerivedCategory.LocallySmall`):
 -- `D(R)` for sheaves of modules on a small site.
@@ -50,11 +62,6 @@ attribute [local instance] SheafOfModules.hasDerivedCategory
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
 
@@ -71,11 +78,13 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 structure sheaf of the model being the restriction of `𝒪_X` along the model equivalence. -/
 def modelGlobalSectionsHom (X : AlgebraicSpaces B S hS) :
     ↥(Stacks.Cohomology.SiteModules.GlobalSectionRing
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)) →+*
+        (Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS X.obj X.property).O)) →+*
       ↥(Stacks.Cohomology.SiteModules.GlobalSectionRing
         (Stacks.SheafOfModules.Tensor.ringSheaf (modelSite X).O)) where
-  toFun s := ⟨fun U => s.1 (Opposite.op ((smallEtaleModelEquivalence B S hS X.1).functor.obj
-      U.unop)), fun f => s.2 ((smallEtaleModelEquivalence B S hS X.1).functor.map f.unop).op⟩
+  toFun s := ⟨fun U => s.val (Opposite.op ((smallEtaleModelEquivalence B S hS X.obj).functor.obj
+      U.unop)),
+          fun f => s.property ((smallEtaleModelEquivalence B S hS X.obj).functor.map f.unop).op⟩
   map_one' := rfl
   map_mul' _ _ := rfl
   map_zero' := rfl
@@ -83,7 +92,7 @@ def modelGlobalSectionsHom (X : AlgebraicSpaces B S hS) :
 
 variable (X : AlgebraicSpaces B S hS) {R : Type u} [CommRing R]
   (ψ : R →+* ↥(Stacks.Cohomology.SiteModules.GlobalSectionRing
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)))
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)))
 
 /-- The `R`-linear structure of the `𝒪_Y`-modules given by `ψ : R ⟶ Γ(X, 𝒪_X)`. -/
 abbrev modelLinear : Linear R (RingedSite.TensorModO.{u, u, u, u, u} (modelSite X)) :=
@@ -102,12 +111,12 @@ variable {X}
 
 /-- A K-injective complex on the model representing a perfect generator of `D_QCoh(𝒪_X)` lies in
 the image of `D_QCoh(𝒪_X)`, is compact relative to it (Stacks 09M8), and generates it. -/
-theorem isRelativelyCompactGenerator_model (hqc : IsQuasiCompactSpace B S hS X.1)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1)
+theorem isRelativelyCompactGenerator_model (hqc : IsQuasiCompactSpace B S hS X.obj)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.obj)
     (K : CochainComplex (RingedSite.ModO.{u, u, u, u} (modelSite X)) ℤ)
-    (P : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (hP : (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect P)
-    (hgen : ∀ E : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2,
+    (P : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (hP : (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect P)
+    (hgen : ∀ E : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property,
       IsZero E.obj ↔ ∀ n : ℤ, Subsingleton (P⟦n⟧ ⟶ E.obj))
     (eP : (modelEquivalence X).inverse.obj
       (DerivedCategory.Q.obj (RingedSite.liftComplex.{u, u, u, u, u} (modelSite X) K) :
@@ -135,7 +144,7 @@ def dgaQuasicoherentEquivalence
     letI := modelScalarSections X ψ
     DifferentialGradedModule.derivedCategory.{u, u, u}
         (RingedSite.Rep.{u, u, u, u, u, u} (modelSite X) R K).algebra ≌
-      QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2 :=
+      QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property :=
   let := modelLinear X ψ
   let := modelScalarSections X ψ
   (hK.equivalence R).trans (quasicoherentDerivedCategoryEquivModel X).symm
@@ -194,17 +203,17 @@ equi-universe model of the small étale site of `X`, corresponding through
 `AlgebraicGeometry.Space.modelEquivalence` to perfect generators `P` and `Q` of `D_QCoh(𝒪_X)`. -/
 @[stacks 0DK9]
 theorem exists_equivalence_derivedTensor_complexHomBimodule
-    (hqc : IsQuasiCompactSpace B S hS X.1)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1)
+    (hqc : IsQuasiCompactSpace B S hS X.obj)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.obj)
     (K L : CochainComplex (RingedSite.ModO.{u, u, u, u} (modelSite X)) ℤ)
     [(RingedSite.liftComplex.{u, u, u, u, u} (modelSite X) K).IsKInjective]
     [(RingedSite.liftComplex.{u, u, u, u, u} (modelSite X) L).IsKInjective]
-    (P Q : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (hP : (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect P)
-    (hQ : (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect Q)
-    (hgenP : ∀ E : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2,
+    (P Q : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (hP : (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect P)
+    (hQ : (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect Q)
+    (hgenP : ∀ E : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property,
       IsZero E.obj ↔ ∀ n : ℤ, Subsingleton (P⟦n⟧ ⟶ E.obj))
-    (hgenQ : ∀ E : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2,
+    (hgenQ : ∀ E : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property,
       IsZero E.obj ↔ ∀ n : ℤ, Subsingleton (Q⟦n⟧ ⟶ E.obj))
     (eP : (modelEquivalence X).inverse.obj
       (DerivedCategory.Q.obj (RingedSite.liftComplex.{u, u, u, u, u} (modelSite X) K) :

@@ -111,7 +111,7 @@ lemma exists_chain_length_eq_topCodim {X : Type*} [TopologicalSpace X]
   obtain ⟨⟨q, hqh, hql⟩, hq⟩ :=
     ENat.iSup_attained_of_ne_top
       (fun p : { p : LTSeries (IrreducibleCloseds X) // p.head = Y ∧ p.last = Y' } =>
-        (p.1.length : ℕ∞)) h
+        (p.val.length : ℕ∞)) h
   exact ⟨q, hqh, hql, hq⟩
 
 /-- Given a chain from `Y` to `Y'` and an intermediate element strictly between
@@ -314,8 +314,8 @@ lemma covby_tail_of_covby {α : Type*} [Preorder α]
     (p.tail hne).toFun i.castSucc ⋖ (p.tail hne).toFun i.succ := by
   -- (p.tail hne).length = p.length - 1, so i.1 < p.length - 1, hence i.1 + 1 < p.length, and the
   -- two entries of the tail at `i` are the entries of `p` at the shifted index.
-  have hil : i.1 < p.length - 1 := by simpa only [RelSeries.tail_length] using i.2
-  exact hcov ⟨i.1 + 1, by omega⟩
+  have hil : i.val < p.length - 1 := by simpa only [RelSeries.tail_length] using i.isLt
+  exact hcov ⟨i.val + 1, by omega⟩
 
 /-- A maximal chain of positive length decomposes as `Y ⋖ Z` plus a maximal
 chain from `Z` to `Y'`. -/

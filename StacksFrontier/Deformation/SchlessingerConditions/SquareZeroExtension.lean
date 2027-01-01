@@ -190,14 +190,14 @@ private noncomputable def trivSqZeroExtProductAlgEquiv
     · exact hfst
     · exact Prod.ext hsndV hsndW
   · intro y
-    let a : TrivSqZeroExt k (V × W) := (y.1.1.fst, (y.1.1.snd, y.1.2.snd))
-    have hy : y.1.1.fst = y.1.2.fst := by
-      change (TrivSqZeroExt.fstHom k k V) y.1.1 =
-        (TrivSqZeroExt.fstHom k k W) y.1.2
-      exact y.2
+    let a : TrivSqZeroExt k (V × W) := (y.val.1.fst, (y.val.1.snd, y.val.2.snd))
+    have hy : y.val.1.fst = y.val.2.fst := by
+      change (TrivSqZeroExt.fstHom k k V) y.val.1 =
+        (TrivSqZeroExt.fstHom k k W) y.val.2
+      exact y.property
     refine ⟨a, ?_⟩
     apply Subtype.ext
-    change (f a, g a) = y.1
+    change (f a, g a) = y.val
     apply Prod.ext
     · apply TrivSqZeroExt.ext
       · rw [TrivSqZeroExt.fst_map]
@@ -766,13 +766,13 @@ private theorem exists_squareZero_splitting {V : Type z} [AddCommGroup V] [Modul
       _ = vv' := by simp
   have hsurj : Function.Surjective f := by
     rintro ⟨a, ww⟩
-    refine ⟨s a + ww.1, ?_⟩
+    refine ⟨s a + ww.val, ?_⟩
     apply Prod.ext
     · simpa [f, LinearMap.prod_apply, LinearMap.comp_apply] using
         congrArg (fun g : k →ₗ[k] k => g a) hℓs
     · apply Subtype.ext
-      have hw : ℓ ww.1 = 0 := ww.2
-      change proj (s a + ww.1) = ww.1
+      have hw : ℓ ww.val = 0 := ww.property
+      change proj (s a + ww.val) = ww.val
       simp [proj, LinearMap.sub_apply, LinearMap.comp_apply, hs, hw]
   have hsurjℓ : Function.Surjective ℓ := fun a =>
     ⟨s a, by simpa [LinearMap.comp_apply] using congrArg (fun g : k →ₗ[k] k => g a) hℓs⟩
@@ -957,7 +957,7 @@ private theorem completion_squareZero_finrank (n : ℕ)
     Nonempty (PullbackCompletion p d e g gV) := by
   induction n using Nat.strong_induction_on
       generalizing V xV e he AV g gV hpb with
-  | h n ih =>
+  | ind n ih =>
     by_cases hn0 : n = 0
     · subst n
       exact completion_of_finrank_zero p hp d e he (by omega) g gV hpb
@@ -1118,7 +1118,7 @@ private theorem comparison_squareZero_finrank (n : ℕ)
     ∃ b : P.apex ⟶ Q.apex, P.toFirst = b ≫ Q.toFirst ∧
       p.map b = eqToHom P.apex_eq ≫ eqToHom Q.apex_eq.symm := by
   induction n using Nat.strong_induction_on generalizing V xV AV with
-  | h n ih =>
+  | ind n ih =>
     by_cases hn0 : n = 0
     · have _ : IsIso (p.map e) := isIso_squareZeroProjection_of_finrank_zero
         (p.map e) he (hV.trans hn0)

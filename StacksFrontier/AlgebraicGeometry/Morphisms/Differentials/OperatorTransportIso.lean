@@ -116,7 +116,7 @@ theorem globalDiffOpEquivOfIso_coe_apply {X X' Y : Scheme.{u}} (e : X ⟶ X') [I
     (p : X' ⟶ Y) (M M' : X'.Modules) (k : ℕ)
     (D : {D : DiffOp.GlobalOp M M' //
       DiffOp.IsGlobalDiffOpOfOrder p.relativeStructureSheafMap k D}) (V : X.Opens) :
-    (globalDiffOpEquivOfIso e p M M' k D).1 (op V) = D.1 (op (e ''ᵁ V)) :=
+    (globalDiffOpEquivOfIso e p M M' k D).val (op V) = D.val (op (e ''ᵁ V)) :=
   DiffOp.RawOp.congrBase_apply (Scheme.Hom.opensRange_of_isIso e).symm _ (imageOver e V) le_top
 
 /-- The differential operator on `Z'/Y` corresponding to one on `W/Y` is the value of the latter at
@@ -126,8 +126,8 @@ theorem diffOpEquivGlobalDiffOpRestrictOfIso_coe_apply {Z' Z W Y : Scheme.{u}} (
     (D : {D : DiffOp.RawOp M M' j.opensRange //
       DiffOp.IsDiffOpOfOrder p.relativeStructureSheafMap k D}) (V : Z'.Opens)
     (hV : (e ≫ j) ''ᵁ V ≤ j.opensRange) :
-    (diffOpEquivGlobalDiffOpRestrictOfIso e j p M M' k D).1 (op V) =
-      D.1 (Over.mk (homOfLE hV)) :=
+    (diffOpEquivGlobalDiffOpRestrictOfIso e j p M M' k D).val (op V) =
+      D.val (Over.mk (homOfLE hV)) :=
   DiffOp.RawOp.congrBase_apply (Scheme.Hom.opensRange_comp_of_isIso e j).symm _
     (imageOver (e ≫ j) V) hV
 

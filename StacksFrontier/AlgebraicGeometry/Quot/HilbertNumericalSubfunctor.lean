@@ -81,6 +81,11 @@ scheme étale over it is locally Noetherian (Stacks 03E2), which is
 * [Stacks Project, Tag 03E2](https://stacks.math.columbia.edu/tag/03E2)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory
@@ -163,7 +168,7 @@ theorem relative_openImmersion_closedImmersion_numericalHilbertSubfunctor_ι_of_
 @[stacks 0DPG "for `B` locally Noetherian, `Hilb^P_{X/B} ⟶ Hilb_{X/B}` is an open and closed \
 immersion"]
 theorem relative_openImmersion_closedImmersion_numericalHilbertSubfunctor_ι_of_isLocallyNoetherian
-    (hY : IsLocallyNoetherian B S hS Y.1) :
+    (hY : IsLocallyNoetherian B S hS Y.obj) :
     (MorphismProperty.inverseImage
       (@_root_.AlgebraicGeometry.IsOpenImmersion.{u} ⊓
         @_root_.AlgebraicGeometry.IsClosedImmersion.{u} : MorphismProperty Scheme.{u})
@@ -177,9 +182,10 @@ theorem relative_openImmersion_closedImmersion_numericalHilbertSubfunctor_ι_of_
 
 section HilbertPolynomial
 
-variable (L : Modules.{u, u} B S hS X.1 X.2)
-  [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
-    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).property L]
+variable (L : Modules.{u, u} B S hS X.obj X.property)
+  [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
+    ((Stacks.SheafOfModules.Tensor.ringSheaf
+        (smallEtaleRingedSite B S hS X.obj X.property).O)).property L]
   (P : ℤ → ℤ)
 
 /-- `Hilb^{P, 𝓛}_{X/B}`: the case `I = ℤ`, `E_n = 𝓛^{⊗ n}` for an invertible `𝒪_X`-module `𝓛`,

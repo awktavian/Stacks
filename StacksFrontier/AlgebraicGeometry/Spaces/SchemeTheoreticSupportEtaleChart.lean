@@ -88,8 +88,8 @@ An étale morphism of algebraic spaces is flat (Stacks 0467,
 @[stacks 07U0 "part (1): on a scheme étale over X the scheme-theoretic support of the inverse \
 image of F is the inverse image of the scheme-theoretic support of F"]
 theorem schemeTheoreticSupport_modulePullback_schemeSpace_of_isEtale
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite)
-    (hft : PresheafOfModules.IsFiniteType (smallEtaleRingedSite B S hS X.1 X.2).J F.val)
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : F.IsQuasicoherentOnSite)
+    (hft : PresheafOfModules.IsFiniteType (smallEtaleRingedSite B S hS X.obj X.property).J F.val)
     (U : BigFppfOver B S hS) (φ : schemeSpace U ⟶ X) (hφ : IsEtale B S hS φ.hom) :
     schemeTheoreticSupport B S hS (schemeSpace U) ((modulePullback B S hS φ).obj F) =
       (schemeTheoreticSupport B S hS X F).preimage φ.hom :=
@@ -108,29 +108,29 @@ whose support is `|Z|` by the other half of part (4),
 `AlgebraicGeometry.Space.supportOfSheaf_eq_range_pointsMap_schemeTheoreticSupport`. -/
 @[stacks 07U0 "part (4): the module on the scheme-theoretic support has support all of it"]
 theorem supportOfSheaf_module_on_schemeTheoreticSupport_eq_univ
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite)
-    (hFft : SheafOfModules.IsFiniteTypeOnSite F) (Z : ClosedSubspaces B S hS X.1)
-    (hZeq : Z.1 = schemeTheoreticSupport B S hS X F)
-    (G : Modules.{u, u} B S hS (closedSubspaceToSpace B S hS X Z).1
-      (closedSubspaceToSpace B S hS X Z).2)
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : F.IsQuasicoherentOnSite)
+    (hFft : SheafOfModules.IsFiniteTypeOnSite F) (Z : ClosedSubspaces B S hS X.obj)
+    (hZeq : Z.val = schemeTheoreticSupport B S hS X F)
+    (G : Modules.{u, u} B S hS (closedSubspaceToSpace B S hS X Z).obj
+      (closedSubspaceToSpace B S hS X Z).property)
     (e : (modulePushforward B S hS (closedSubspaceInclusion B S hS X Z)).obj G ≅ F) :
-    supportOfSheaf B S hS (closedSubspaceToSpace B S hS X Z).1
+    supportOfSheaf B S hS (closedSubspaceToSpace B S hS X Z).obj
       ((SheafOfModules.toSheaf _).obj G) = Set.univ := by
   have _ : SheafOfModules.IsFiniteTypeOnSite G :=
     isFiniteTypeOnSite_module_on_closedSubspace B S hS X F hFft Z G e
   have hpush := supportOfSheaf_modulePushforward_eq_image_of_isFiniteTypeOnSite B S hS
-    (closedSubspaceInclusion B S hS X Z) Z.2.2 G
-  have h4a : supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F) =
-      Set.range (pointsMap B S hS (closedSubspaceToSpace B S hS X Z).1
+    (closedSubspaceInclusion B S hS X Z) Z.property.2 G
+  have h4a : supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F) =
+      Set.range (pointsMap B S hS (closedSubspaceToSpace B S hS X Z).obj
         (closedSubspaceInclusion B S hS X Z).hom) := by
     rw [supportOfSheaf_eq_range_pointsMap_schemeTheoreticSupport B S hS X F hF hFft, ← hZeq]
     rfl
   have hinj := pointsMap_hom_injective_of_isClosedImmersion B S hS
-    (closedSubspaceInclusion B S hS X Z) Z.2.2
+    (closedSubspaceInclusion B S hS X Z) Z.property.2
   refine Set.eq_univ_of_forall fun x => ?_
-  have hmem : pointsMap B S hS (closedSubspaceToSpace B S hS X Z).1
+  have hmem : pointsMap B S hS (closedSubspaceToSpace B S hS X Z).obj
         (closedSubspaceInclusion B S hS X Z).hom x ∈
-      Set.range (pointsMap B S hS (closedSubspaceToSpace B S hS X Z).1
+      Set.range (pointsMap B S hS (closedSubspaceToSpace B S hS X Z).obj
         (closedSubspaceInclusion B S hS X Z).hom) := ⟨x, rfl⟩
   rw [← h4a, ← supportOfSheaf_eq_of_iso B S hS X e, hpush] at hmem
   obtain ⟨y, hy, hxy⟩ := hmem

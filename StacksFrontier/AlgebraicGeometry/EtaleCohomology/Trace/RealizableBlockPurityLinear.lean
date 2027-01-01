@@ -179,7 +179,7 @@ public theorem exists_norm_eq_pow_toSquareBlock_of_isIotaRealizable_linear (ι :
       Matrix.charpoly_map, charpoly_submatrix_eq_charpoly_toSquareBlock _ _ _ he hre]
   have hcoeff : ∀ m, ((X (Fr y)).toSquareBlock δ t).charpoly.coeff m ∈ Algebra.adjoin ℤ S :=
     fun m => charpoly_coeff_mem_of_forall_mem (Algebra.adjoin ℤ S).toSubring _ (fun i j => by
-      have hmem : X (Fr y) i.1 j.1 ∈ S := Set.mem_union_left _ ⟨(y, i.1, j.1), rfl⟩
+      have hmem : X (Fr y) i.val j.val ∈ S := Set.mem_union_left _ ⟨(y, i.val, j.val), rfl⟩
       exact Algebra.subset_adjoin hmem) m
   have hpoly : (((X (Fr y)).toSquareBlock δ t).charpoly.map (algebraMap E ℂ_[ℓ])).map φK =
       ((X (Fr y)).toSquareBlock δ t).charpoly.map ι' := by

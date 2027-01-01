@@ -110,6 +110,22 @@ theorem pullbackCongr_symm_app {A B : Scheme.{u}} {p q : A ⟶ B} (h : p = q)
   subst h
   rw [pullbackCongr_rfl_app, pullbackCongr_rfl_inv_app]
 
+/-- The comparison `a₁^* b₁^* ≅ a₂^* b₂^*` of two factorisations of one morphism `c` absorbs the
+two transports from the factorisations to `c`. -/
+theorem pullbackCongr_comp_pullbackComp_trans_pullbackCongr {U V₁ V₂ W : Scheme.{u}}
+    (a₁ : U ⟶ V₁) (b₁ : V₁ ⟶ W) (a₂ : U ⟶ V₂) (b₂ : V₂ ⟶ W) {c : U ⟶ W} (h₁ : a₁ ≫ b₁ = c)
+    (h₂ : a₂ ≫ b₂ = c) (w : a₁ ≫ b₁ = a₂ ≫ b₂) (M : W.Modules) :
+    ((Scheme.Modules.pullbackCongr h₁).inv.app M ≫
+        (Scheme.Modules.pullbackComp a₁ b₁).inv.app M) ≫
+        ((Scheme.Modules.pullbackComp a₁ b₁ ≪≫ Scheme.Modules.pullbackCongr w ≪≫
+          (Scheme.Modules.pullbackComp a₂ b₂).symm).app M).hom =
+      (Scheme.Modules.pullbackCongr h₂).inv.app M ≫
+        (Scheme.Modules.pullbackComp a₂ b₂).inv.app M := by
+  subst h₁
+  rw [← pullbackCongr_symm_app h₂, pullbackCongr_rfl_inv_app, Category.id_comp, Iso.app_hom,
+    Iso.trans_hom, Iso.trans_hom, Iso.symm_hom, NatTrans.comp_app, NatTrans.comp_app,
+    Iso.inv_hom_id_app_assoc]
+
 /-- Pushing the unit of
 `p^* ⊣ p_*` forward along `q` and transporting along `p ≫ q = r` is the unit of `r^* ⊣ r_*`
 followed by the two canonical comparisons of pullbacks. -/
@@ -168,32 +184,23 @@ theorem pullbackCongr_comp_overlapComparison (M : V'.Modules) :
       (Scheme.Modules.pullbackCongr (commonToAmbient_comp_restriction i f g)).inv.app M ≫
         (Scheme.Modules.pullbackComp (commonToAmbient i f g)
           (ambientRestriction i f g)).inv.app M := by
-  have e1 : (Scheme.Modules.pullbackCongr (commonToTarget_comp_restriction i f g)).hom.app M ≫
-      (Scheme.Modules.pullbackCongr (commonToAmbient_comp_restriction i f g)).inv.app M =
-      (Scheme.Modules.pullbackCongr (commonToTarget_comp_targetRestriction i f g)).hom.app M := by
-    rw [← pullbackCongr_symm_app (commonToAmbient_comp_restriction i f g),
-      pullbackCongr_trans_app]
-  have key : (Scheme.Modules.pullbackCongr (commonToTarget_comp_restriction i f g)).inv.app M ≫
-      (Scheme.Modules.pullbackCongr (commonToTarget_comp_targetRestriction i f g)).hom.app M =
-      (Scheme.Modules.pullbackCongr (commonToAmbient_comp_restriction i f g)).inv.app M := by
-    rw [← e1, ← Category.assoc, Iso.inv_hom_id_app, Category.id_comp]
-  simp only [overlapComparison, Iso.app_hom, Iso.trans_hom, Iso.symm_hom, NatTrans.comp_app,
-    Category.assoc, Iso.inv_hom_id_app_assoc]
-  rw [← Category.assoc, key]
+  rw [overlapComparison_eq]
+  exact pullbackCongr_comp_pullbackComp_trans_pullbackCongr _ _ _ _
+    (commonToTarget_comp_restriction i f g) (commonToAmbient_comp_restriction i f g)
+    (commonToTarget_comp_targetRestriction i f g) M
 
 /-- The two units of the restrictions to `V` and to `U'` agree after mapping into the
 pushforward of the common restriction. -/
-theorem unit_glueTargetNat_eq_unit_glueAmbientNat (hi : Stacks.Thickenings.IsThickening i)
-    [IsAffineHom f] (M : V'.Modules) :
+theorem unit_glueTargetNat_eq_unit_glueAmbientNat (M : V'.Modules) :
     (Scheme.Modules.pullbackPushforwardAdjunction (targetRestriction i f g)).unit.app M ≫
-        (glueTargetNat i f g).app ((baseChangeTripleFunctor i f hi g).obj M) =
+        (glueTargetNat i f g).app ((baseChangeTripleFunctor i f g).obj M) =
       (Scheme.Modules.pullbackPushforwardAdjunction (ambientRestriction i f g)).unit.app M ≫
-        (glueAmbientNat i f g).app ((baseChangeTripleFunctor i f hi g).obj M) := by
+        (glueAmbientNat i f g).app ((baseChangeTripleFunctor i f g).obj M) := by
   have hU := unit_pushforward_congr (commonToAmbient i f g) (ambientRestriction i f g)
     (commonToAmbient_comp_restriction i f g) M
-  dsimp only [glueTargetNat, glueAmbientNat, targetUnitNat, ambientUnitNat,
-    baseChangeTripleFunctor, tripleTarget, tripleAmbient, Functor.whiskerLeft_app,
-    Functor.whiskerRight_app, NatTrans.comp_app, Functor.comp_obj]
+  rw [glueTargetNat_app, glueAmbientNat_app, targetUnitNat_eq, ambientUnitNat_eq]
+  dsimp only [baseChangeTripleFunctor, Functor.whiskerLeft_app, Functor.whiskerRight_app,
+    NatTrans.comp_app, Functor.comp_obj]
   simp only [Category.assoc]
   rw [unit_pushforward_congr_assoc (commonToTarget i f g) (targetRestriction i f g)
     (commonToTarget_comp_restriction i f g) M, hU, ← CategoryTheory.Functor.map_comp,
@@ -218,26 +225,23 @@ theorem tripleGluingFunctor_map_snd {T T' : GluingTriple i f g} (φ : T ⟶ T') 
 /-- The map from a module on `V'` to the fibre product of the pushforwards of its two
 restrictions, given by the two units of `(V ⟶ V')^* ⊣ (V ⟶ V')_*` and
 `(U' ⟶ V')^* ⊣ (U' ⟶ V')_*`. -/
-noncomputable def gluingUnitApp (hi : Stacks.Thickenings.IsThickening i) [IsAffineHom f]
-    (M : V'.Modules) :
-    M ⟶ (tripleGluingFunctor i f g).obj ((baseChangeTripleFunctor i f hi g).obj M) :=
-  pullback.lift _ _ (unit_glueTargetNat_eq_unit_glueAmbientNat i f g hi M)
+noncomputable def gluingUnitApp (M : V'.Modules) :
+    M ⟶ (tripleGluingFunctor i f g).obj ((baseChangeTripleFunctor i f g).obj M) :=
+  pullback.lift _ _ (unit_glueTargetNat_eq_unit_glueAmbientNat i f g M)
 
 /-- The first component of `Stacks.Pushout.gluingUnitApp` is the unit for `V ⟶ V'`. -/
-theorem gluingUnitApp_fst (hi : Stacks.Thickenings.IsThickening i) [IsAffineHom f]
-    (M : V'.Modules) :
-    gluingUnitApp i f g hi M ≫
-        pullback.fst ((glueTargetNat i f g).app ((baseChangeTripleFunctor i f hi g).obj M))
-          ((glueAmbientNat i f g).app ((baseChangeTripleFunctor i f hi g).obj M)) =
+theorem gluingUnitApp_fst (M : V'.Modules) :
+    gluingUnitApp i f g M ≫
+        pullback.fst ((glueTargetNat i f g).app ((baseChangeTripleFunctor i f g).obj M))
+          ((glueAmbientNat i f g).app ((baseChangeTripleFunctor i f g).obj M)) =
       (Scheme.Modules.pullbackPushforwardAdjunction (targetRestriction i f g)).unit.app M :=
   pullback.lift_fst _ _ _
 
 /-- The second component of `Stacks.Pushout.gluingUnitApp` is the unit for `U' ⟶ V'`. -/
-theorem gluingUnitApp_snd (hi : Stacks.Thickenings.IsThickening i) [IsAffineHom f]
-    (M : V'.Modules) :
-    gluingUnitApp i f g hi M ≫
-        pullback.snd ((glueTargetNat i f g).app ((baseChangeTripleFunctor i f hi g).obj M))
-          ((glueAmbientNat i f g).app ((baseChangeTripleFunctor i f hi g).obj M)) =
+theorem gluingUnitApp_snd (M : V'.Modules) :
+    gluingUnitApp i f g M ≫
+        pullback.snd ((glueTargetNat i f g).app ((baseChangeTripleFunctor i f g).obj M))
+          ((glueAmbientNat i f g).app ((baseChangeTripleFunctor i f g).obj M)) =
       (Scheme.Modules.pullbackPushforwardAdjunction (ambientRestriction i f g)).unit.app M :=
   pullback.lift_snd _ _ _
 
@@ -263,22 +267,43 @@ noncomputable def ambientOverlap (M : V'.Modules) :
     (Scheme.Modules.pullbackComp (commonToAmbient i f g)
       (ambientRestriction i f g)).inv.app M
 
+/-- `Stacks.Pushout.targetOverlap`, unfolded, with its instances spelled as at the uses. The
+equation lemma of a definition carries the instance proofs that Lean abstracts from its body, and
+the kernel compares the two spellings by evaluating both composites; this lemma pays that once,
+so rewrite with it rather than unfolding `targetOverlap`. -/
+theorem targetOverlap_eq (M : V'.Modules) :
+    targetOverlap i f g M =
+      (Scheme.Modules.pullbackCongr (commonToTarget_comp_restriction i f g)).inv.app M ≫
+        (Scheme.Modules.pullbackComp (commonToTarget i f g)
+          (targetRestriction i f g)).inv.app M :=
+  rfl
+
+/-- `Stacks.Pushout.ambientOverlap`, unfolded, with its instances spelled as at the uses (see
+`Stacks.Pushout.targetOverlap_eq`). -/
+theorem ambientOverlap_eq (M : V'.Modules) :
+    ambientOverlap i f g M =
+      (Scheme.Modules.pullbackCongr (commonToAmbient_comp_restriction i f g)).inv.app M ≫
+        (Scheme.Modules.pullbackComp (commonToAmbient i f g)
+          (ambientRestriction i f g)).inv.app M :=
+  rfl
+
 /-- `Stacks.Pushout.targetOverlap` is an isomorphism. -/
 instance isIso_targetOverlap (M : V'.Modules) : IsIso (targetOverlap i f g M) := by
-  dsimp only [targetOverlap]
+  rw [targetOverlap_eq]
   infer_instance
 
 /-- `Stacks.Pushout.ambientOverlap` is an isomorphism. -/
 instance isIso_ambientOverlap (M : V'.Modules) : IsIso (ambientOverlap i f g M) := by
-  dsimp only [ambientOverlap]
+  rw [ambientOverlap_eq]
   infer_instance
 
 /-- `Stacks.Pushout.targetOverlap` followed by the overlap comparison of Tag 08KU is
 `Stacks.Pushout.ambientOverlap`. -/
 theorem targetOverlap_comp_overlapComparison (M : V'.Modules) :
     targetOverlap i f g M ≫ ((overlapComparison i f g).app M).hom =
-      ambientOverlap i f g M :=
-  pullbackCongr_comp_overlapComparison i f g M
+      ambientOverlap i f g M := by
+  rw [targetOverlap_eq, ambientOverlap_eq]
+  exact pullbackCongr_comp_overlapComparison i f g M
 
 /-- The transpose of `a` along `q`, followed by the unit of `p^* ⊣ p_*` pushed forward along `q`,
 is the transpose along `r = p ≫ q` of the two comparisons of pullbacks followed by `p^* a`. -/
@@ -317,6 +342,7 @@ theorem unit_comp_targetUnitNat (M : V'.Modules)
       (Scheme.Modules.pullbackPushforwardAdjunction (commonRestriction i f g)).unit.app M ≫
         (Scheme.Modules.pushforward (commonRestriction i f g)).map
           (targetOverlap i f g M ≫ (Scheme.Modules.pullback (commonToTarget i f g)).map a) := by
+  rw [targetUnitNat_eq, targetOverlap_eq]
   exact unit_comp_pushforward_unit (commonToTarget i f g) (targetRestriction i f g)
     (commonToTarget_comp_restriction i f g) M _
 
@@ -334,6 +360,7 @@ theorem unit_comp_ambientUnitNat (M : V'.Modules)
         (Scheme.Modules.pushforward (commonRestriction i f g)).map
           (ambientOverlap i f g M ≫
             (Scheme.Modules.pullback (commonToAmbient i f g)).map b) := by
+  rw [ambientUnitNat_eq, ambientOverlap_eq]
   exact unit_comp_pushforward_unit (commonToAmbient i f g) (ambientRestriction i f g)
     (commonToAmbient_comp_restriction i f g) M _
 
@@ -351,21 +378,6 @@ theorem gluingTripleHom_ext {T T' : GluingTriple i f g} {φ ψ : T ⟶ T'}
       cases ha
       rfl
 
-/-- The component of `Stacks.Pushout.glueTargetNat` at a triple. -/
-theorem glueTargetNat_app (T : GluingTriple i f g) :
-    (glueTargetNat i f g).app T =
-      (targetUnitNat i f g).app T.target ≫
-        (Scheme.Modules.pushforward (commonRestriction i f g)).map T.comparison.hom :=
-  rfl
-
-/-- The component of `Stacks.Pushout.glueAmbientNat` at a triple. -/
-theorem glueAmbientNat_app (T : GluingTriple i f g) :
-    (glueAmbientNat i f g).app T = (ambientUnitNat i f g).app T.ambient :=
-  rfl
-
-variable (hi : Stacks.Thickenings.IsThickening i) [IsAffineHom f]
-
-omit [IsAffineHom f] in
 /-- Two morphisms out of the restrictions of `M` to `V` and to `U'` agree on `U` through the
 comparison of a triple if and only if their transposes agree after mapping into the pushforward of
 the common restriction. -/
@@ -397,7 +409,9 @@ theorem homEquiv_glue_condition (M : V'.Modules) (T : GluingTriple i f g)
       glueAmbientNat_app]
     exact unit_comp_ambientUnitNat i f g M b
   rw [h1, h2, Equiv.apply_eq_iff_eq, ← targetOverlap_comp_overlapComparison i f g M,
-    Category.assoc, Category.assoc, cancel_epi]
+    Category.assoc, Category.assoc]
+  have : Epi (targetOverlap i f g M) := IsIso.epi_of_iso _
+  rw [cancel_epi]
 
 /-- The transpose of the first projection of the glued module: a morphism from `M` into the glued
 module of `T` restricts to a morphism on `V`. -/
@@ -415,7 +429,6 @@ noncomputable abbrev glueProjAmbient (M : V'.Modules) (T : GluingTriple i f g)
   ((Scheme.Modules.pullbackPushforwardAdjunction (ambientRestriction i f g)).homEquiv
     M T.ambient).symm (h ≫ pullback.snd _ _)
 
-omit [IsAffineHom f] in
 /-- The two transposed projections of the glued module agree on `U` through the comparison of the
 triple. -/
 theorem glueProj_comm (M : V'.Modules) (T : GluingTriple i f g)
@@ -433,7 +446,7 @@ theorem glueProj_comm (M : V'.Modules) (T : GluingTriple i f g)
 /-- A morphism of triples out of the comparison triple of `M` is the same thing as a morphism from
 `M` into the glued module. -/
 noncomputable def tripleHomEquiv (M : V'.Modules) (T : GluingTriple i f g) :
-    ((baseChangeTripleFunctor i f hi g).obj M ⟶ T) ≃
+    ((baseChangeTripleFunctor i f g).obj M ⟶ T) ≃
       (M ⟶ pullback ((glueTargetNat i f g).app T) ((glueAmbientNat i f g).app T)) where
   toFun φ := pullback.lift
       ((Scheme.Modules.pullbackPushforwardAdjunction (targetRestriction i f g)).homEquiv
@@ -464,9 +477,9 @@ noncomputable def tripleHomEquiv (M : V'.Modules) (T : GluingTriple i f g) :
 /-- The comparison functor of [Stacks Project, Tag 08KU] is left adjoint to the gluing functor,
 with transposition `Stacks.Pushout.tripleHomEquiv`. -/
 noncomputable def baseChangeTripleAdjunction :
-    baseChangeTripleFunctor i f hi g ⊣ tripleGluingFunctor i f g :=
+    baseChangeTripleFunctor i f g ⊣ tripleGluingFunctor i f g :=
   Adjunction.mkOfHomEquiv
-    { homEquiv := fun M T ↦ tripleHomEquiv i f g hi M T
+    { homEquiv := fun M T ↦ tripleHomEquiv i f g M T
       homEquiv_naturality_left_symm := fun {M' M T} u h ↦ by
         refine gluingTripleHom_ext i f g ?_ ?_
         · change ((Scheme.Modules.pullbackPushforwardAdjunction
@@ -493,7 +506,7 @@ noncomputable def baseChangeTripleAdjunction :
             (CategoryTheory.Adjunction.homEquiv_naturality_left_symm _ u _)
       homEquiv_naturality_right := fun {M T T'} φ ψ ↦ by
         refine pullback.hom_ext ?_ ?_
-        · calc (tripleHomEquiv i f g hi M T') (φ ≫ ψ) ≫
+        · calc (tripleHomEquiv i f g M T') (φ ≫ ψ) ≫
                   pullback.fst ((glueTargetNat i f g).app T') ((glueAmbientNat i f g).app T')
               = (Scheme.Modules.pullbackPushforwardAdjunction
                   (targetRestriction i f g)).homEquiv M T'.target
@@ -505,23 +518,23 @@ noncomputable def baseChangeTripleAdjunction :
                     (GluingTripleHom.target ψ) :=
                 (Scheme.Modules.pullbackPushforwardAdjunction
                   (targetRestriction i f g)).homEquiv_naturality_right _ _
-            _ = ((tripleHomEquiv i f g hi M T) φ ≫
+            _ = ((tripleHomEquiv i f g M T) φ ≫
                   pullback.fst ((glueTargetNat i f g).app T)
                     ((glueAmbientNat i f g).app T)) ≫ (glueTargetFunctor i f g).map ψ :=
                 congrArg (fun z ↦ z ≫ (glueTargetFunctor i f g).map ψ)
                   (pullback.lift_fst _ _ _).symm
-            _ = (tripleHomEquiv i f g hi M T) φ ≫
+            _ = (tripleHomEquiv i f g M T) φ ≫
                   (pullback.fst ((glueTargetNat i f g).app T)
                     ((glueAmbientNat i f g).app T) ≫ (glueTargetFunctor i f g).map ψ) :=
                 Category.assoc _ _ _
-            _ = (tripleHomEquiv i f g hi M T) φ ≫
+            _ = (tripleHomEquiv i f g M T) φ ≫
                   ((tripleGluingFunctor i f g).map ψ ≫
                     pullback.fst ((glueTargetNat i f g).app T')
                       ((glueAmbientNat i f g).app T')) :=
-                congrArg (fun z ↦ (tripleHomEquiv i f g hi M T) φ ≫ z)
+                congrArg (fun z ↦ (tripleHomEquiv i f g M T) φ ≫ z)
                   (tripleGluingFunctor_map_fst i f g ψ).symm
             _ = _ := (Category.assoc _ _ _).symm
-        · calc (tripleHomEquiv i f g hi M T') (φ ≫ ψ) ≫
+        · calc (tripleHomEquiv i f g M T') (φ ≫ ψ) ≫
                   pullback.snd ((glueTargetNat i f g).app T') ((glueAmbientNat i f g).app T')
               = (Scheme.Modules.pullbackPushforwardAdjunction
                   (ambientRestriction i f g)).homEquiv M T'.ambient
@@ -533,24 +546,23 @@ noncomputable def baseChangeTripleAdjunction :
                     (GluingTripleHom.ambient ψ) :=
                 (Scheme.Modules.pullbackPushforwardAdjunction
                   (ambientRestriction i f g)).homEquiv_naturality_right _ _
-            _ = ((tripleHomEquiv i f g hi M T) φ ≫
+            _ = ((tripleHomEquiv i f g M T) φ ≫
                   pullback.snd ((glueTargetNat i f g).app T)
                     ((glueAmbientNat i f g).app T)) ≫ (glueAmbientFunctor i f g).map ψ :=
                 congrArg (fun z ↦ z ≫ (glueAmbientFunctor i f g).map ψ)
                   (pullback.lift_snd _ _ _).symm
-            _ = (tripleHomEquiv i f g hi M T) φ ≫
+            _ = (tripleHomEquiv i f g M T) φ ≫
                   (pullback.snd ((glueTargetNat i f g).app T)
                     ((glueAmbientNat i f g).app T) ≫ (glueAmbientFunctor i f g).map ψ) :=
                 Category.assoc _ _ _
-            _ = (tripleHomEquiv i f g hi M T) φ ≫
+            _ = (tripleHomEquiv i f g M T) φ ≫
                   ((tripleGluingFunctor i f g).map ψ ≫
                     pullback.snd ((glueTargetNat i f g).app T')
                       ((glueAmbientNat i f g).app T')) :=
-                congrArg (fun z ↦ (tripleHomEquiv i f g hi M T) φ ≫ z)
+                congrArg (fun z ↦ (tripleHomEquiv i f g M T) φ ≫ z)
                   (tripleGluingFunctor_map_snd i f g ψ).symm
             _ = _ := (Category.assoc _ _ _).symm }
 
-omit [IsAffineHom f] in
 /-- The transpose of the identity of a comparison triple, on the component over `V`, is the unit
 of `(V ⟶ V')^* ⊣ (V ⟶ V')_*`. -/
 private theorem homEquiv_id_target (M : V'.Modules) :
@@ -560,7 +572,6 @@ private theorem homEquiv_id_target (M : V'.Modules) :
       (Scheme.Modules.pullbackPushforwardAdjunction (targetRestriction i f g)).unit.app M :=
   Adjunction.homEquiv_id _ M
 
-omit [IsAffineHom f] in
 /-- The transpose of the identity of a comparison triple, on the component over `U'`, is the unit
 of `(U' ⟶ V')^* ⊣ (U' ⟶ V')_*`. -/
 private theorem homEquiv_id_ambient (M : V'.Modules) :
@@ -572,28 +583,28 @@ private theorem homEquiv_id_ambient (M : V'.Modules) :
 
 /-- The unit of `Stacks.Pushout.baseChangeTripleAdjunction` is `Stacks.Pushout.gluingUnitApp`. -/
 theorem baseChangeTripleAdjunction_unit_app (M : V'.Modules) :
-    (baseChangeTripleAdjunction i f g hi).unit.app M = gluingUnitApp i f g hi M := by
-  have h : (baseChangeTripleAdjunction i f g hi).unit.app M =
-      tripleHomEquiv i f g hi M ((baseChangeTripleFunctor i f hi g).obj M) (𝟙 _) :=
+    (baseChangeTripleAdjunction i f g).unit.app M = gluingUnitApp i f g M := by
+  have h : (baseChangeTripleAdjunction i f g).unit.app M =
+      tripleHomEquiv i f g M ((baseChangeTripleFunctor i f g).obj M) (𝟙 _) :=
     CategoryTheory.Adjunction.mkOfHomEquiv_unit_app _ _
   rw [h]
   refine pullback.hom_ext ?_ ?_
   · exact (pullback.lift_fst _ _ _).trans
-      ((homEquiv_id_target i f g M).trans (gluingUnitApp_fst i f g hi M).symm)
+      ((homEquiv_id_target i f g M).trans (gluingUnitApp_fst i f g M).symm)
   · exact (pullback.lift_snd _ _ _).trans
-      ((homEquiv_id_ambient i f g M).trans (gluingUnitApp_snd i f g hi M).symm)
+      ((homEquiv_id_ambient i f g M).trans (gluingUnitApp_snd i f g M).symm)
 
 /-- The component over `V` of the counit of `Stacks.Pushout.baseChangeTripleAdjunction` is the
 transpose of the first projection of the glued module. -/
 theorem baseChangeTripleAdjunction_counit_app_target (T : GluingTriple i f g) :
-    GluingTripleHom.target ((baseChangeTripleAdjunction i f g hi).counit.app T) =
+    GluingTripleHom.target ((baseChangeTripleAdjunction i f g).counit.app T) =
       ((Scheme.Modules.pullbackPushforwardAdjunction (targetRestriction i f g)).homEquiv
         ((tripleGluingFunctor i f g).obj T) T.target).symm (pullback.fst _ _) := by
-  have h : (baseChangeTripleAdjunction i f g hi).counit.app T =
-      (tripleHomEquiv i f g hi ((tripleGluingFunctor i f g).obj T) T).symm (𝟙 _) :=
+  have h : (baseChangeTripleAdjunction i f g).counit.app T =
+      (tripleHomEquiv i f g ((tripleGluingFunctor i f g).obj T) T).symm (𝟙 _) :=
     CategoryTheory.Adjunction.mkOfHomEquiv_counit_app _ _
   rw [h]
-  show glueProjTarget i f g _ T (𝟙 _) = _
+  change glueProjTarget i f g _ T (𝟙 _) = _
   dsimp only [glueProjTarget]
   rw [Category.id_comp]
   rfl
@@ -601,14 +612,14 @@ theorem baseChangeTripleAdjunction_counit_app_target (T : GluingTriple i f g) :
 /-- The component over `U'` of the counit of `Stacks.Pushout.baseChangeTripleAdjunction` is the
 transpose of the second projection of the glued module. -/
 theorem baseChangeTripleAdjunction_counit_app_ambient (T : GluingTriple i f g) :
-    GluingTripleHom.ambient ((baseChangeTripleAdjunction i f g hi).counit.app T) =
+    GluingTripleHom.ambient ((baseChangeTripleAdjunction i f g).counit.app T) =
       ((Scheme.Modules.pullbackPushforwardAdjunction (ambientRestriction i f g)).homEquiv
         ((tripleGluingFunctor i f g).obj T) T.ambient).symm (pullback.snd _ _) := by
-  have h : (baseChangeTripleAdjunction i f g hi).counit.app T =
-      (tripleHomEquiv i f g hi ((tripleGluingFunctor i f g).obj T) T).symm (𝟙 _) :=
+  have h : (baseChangeTripleAdjunction i f g).counit.app T =
+      (tripleHomEquiv i f g ((tripleGluingFunctor i f g).obj T) T).symm (𝟙 _) :=
     CategoryTheory.Adjunction.mkOfHomEquiv_counit_app _ _
   rw [h]
-  show glueProjAmbient i f g _ T (𝟙 _) = _
+  change glueProjAmbient i f g _ T (𝟙 _) = _
   dsimp only [glueProjAmbient]
   rw [Category.id_comp]
   rfl

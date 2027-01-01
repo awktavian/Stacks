@@ -105,7 +105,7 @@ private theorem isPseudoCoherent_derivedRestrictModules_iff_forall
     (E : DerivedCategory X.Modules) (U : X.Opens) :
     RingedSpace.IsPseudoCoherent
         ((RingedSpace.derivedRestrictModules X.toRingedSpace U).obj E) ↔
-      ∀ m, RingedSpace.IsPseudoCoherentFrom
+      ∀ m, RingedSpace.IsPseudoCoherentFrom (X := X.toRingedSpace.restrict U.isOpenEmbedding)
         ((RingedSpace.derivedRestrictModules X.toRingedSpace U).obj E) m :=
   RingedSpace.isPseudoCoherent_iff_forall (X := X.toRingedSpace.restrict U.isOpenEmbedding) _
 
@@ -157,9 +157,9 @@ public theorem pseudoCoherent_derivedSections_tfae (f : X ⟶ S)
         ∃ (ι : Type u) (V : ι → S.affineOpens),
           (⨆ i, (V i : S.Opens)) = ⊤ ∧
             ∀ i, ∃ (κ : Type u) (U : κ → X.affineOpens),
-              (⨆ j, (U j : X.Opens)) = f ⁻¹ᵁ (V i).1 ∧
+              (⨆ j, (U j : X.Opens)) = f ⁻¹ᵁ (V i).val ∧
                 ∀ j, StacksDraft.PseudoCoherence.IsPseudoCoherent
-                  ((derivedSectionsUnbounded X (U j).1).obj E)] := by
+                  ((derivedSectionsUnbounded X (U j).val).obj E)] := by
   tfae_have 1 → 2 := by
     intro h U hU _V _hV _e
     refine (isPseudoCoherent_derivedRestrictModules_iff_derivedSections E hE hU).1
@@ -169,8 +169,8 @@ public theorem pseudoCoherent_derivedSections_tfae (f : X ⟶ S)
   tfae_have 2 → 3 := by
     intro h
     refine ⟨S.affineOpens, id, iSup_affineOpens_eq_top S, fun V => ?_⟩
-    exact ⟨{U : X.affineOpens // U.1 ≤ f ⁻¹ᵁ (V : S.Opens)}, fun U => U.1,
-      iSup_affineOpens_subtype_eq _, fun U => h _ U.1.2 _ V.2 U.2⟩
+    exact ⟨{U : X.affineOpens // U.val ≤ f ⁻¹ᵁ (V : S.Opens)}, fun U => U.val,
+      iSup_affineOpens_subtype_eq _, fun U => h _ U.val.property _ V.property U.property⟩
   tfae_have 3 → 1 := by
     rintro ⟨ι, V, hVtop, hcov⟩
     refine (RingedSpace.isPseudoCoherent_iff_forall (X := X.toRingedSpace) E).2 fun m =>
@@ -180,8 +180,8 @@ public theorem pseudoCoherent_derivedSections_tfae (f : X ⟶ S)
     obtain ⟨κ, U, hUtop, hU⟩ := hcov i
     have hx' : x ∈ (⨆ j, (U j : X.Opens)) := by rw [hUtop]; exact hi
     obtain ⟨j, hj⟩ := Opens.mem_iSup.mp hx'
-    refine ⟨(U j).1, hj, (isPseudoCoherent_derivedRestrictModules_iff_forall E (U j).1).1 ?_ m⟩
-    exact (isPseudoCoherent_derivedRestrictModules_iff_derivedSections E hE (U j).2).2 (hU j)
+    refine ⟨(U j).val, hj, (isPseudoCoherent_derivedRestrictModules_iff_forall E (U j).val).1 ?_ m⟩
+    exact (isPseudoCoherent_derivedRestrictModules_iff_derivedSections E hE (U j).property).2 (hU j)
   tfae_finish
 
 end AlgebraicGeometry

@@ -17,7 +17,7 @@ public import StacksFrontier.CategoryTheory.Sites.Modules.Localization.SliceEqui
 Let `X` be an algebraic space over a scheme `S` contained in a big fppf site `B`, and let `U` be
 an étale scheme chart of `X`. There are two ways to localize the small étale topos of `X` at
 `U`: localize the ringed *topos* at the sheaf `h_U` represented by the chart, which is
-`AlgebraicGeometry.RingedTopos.localizedRingedTopos` of Stacks 04IE, or pass to the small étale
+`AlgebraicGeometry.RingedSite.localizedRingedTopos` of Stacks 04IE, or pass to the small étale
 topos of the algebraic space `AlgebraicGeometry.Space.chartSpace` represented by the chart. This
 file identifies the two topoi.
 
@@ -58,7 +58,7 @@ The identification is a composite of three equivalences and one isomorphism of s
   `AlgebraicGeometry.Space.smallEtaleChartSheaf`, which is legitimate because the small étale
   topology is subcanonical;
 * Stacks 04IE's slice identification,
-  `AlgebraicGeometry.RingedTopos.localizationEquivalence`, identifies the slice topos with the
+  `AlgebraicGeometry.RingedSite.localizationEquivalence`, identifies the slice topos with the
   localization of the ringed topos at that sheaf.
 
 The site of elements of `h_U` is not compared with the slice `X_étale/U` directly; the
@@ -105,27 +105,27 @@ attribute [local instance] AlgebraicGeometry.hasSheafCompose_forget_ringCat
   Stacks.hasSheafCompose_forget₂_commRingCat
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (X : AlgebraicSpaces B S hS) (U : SmallEtale B S hS X.1)
+    (X : AlgebraicSpaces B S hS) (U : SmallEtale B S hS X.obj)
 
 /-! ### The sheafification of a representable chart -/
 
 /-- The presheaf represented by an étale scheme chart of `X` is a sheaf for the small étale
 topology, which is subcanonical. -/
 theorem isSheaf_yoneda_chart :
-    Presheaf.IsSheaf (SmallEtale.topology B S hS X.1) (yoneda.obj U) :=
-  (smallEtaleChartSheaf B S hS X U).cond
+    Presheaf.IsSheaf (SmallEtale.topology B S hS X.obj) (yoneda.obj U) :=
+  (smallEtaleChartSheaf B S hS X U).property
 
 /-- **The sheafification of the presheaf represented by a chart is the sheaf represented by
 it.**  The presheaf is already a sheaf, so the unit of the sheafification adjunction at it is an
 isomorphism, and `CategoryTheory.sheafToPresheaf` is fully faithful, so that isomorphism of
 presheaves is an isomorphism of sheaves. -/
 noncomputable def chartSheafifyIso :
-    (presheafToSheaf (SmallEtale.topology B S hS X.1) (Type u)).obj (yoneda.obj U) ≅
+    (presheafToSheaf (SmallEtale.topology B S hS X.obj) (Type u)).obj (yoneda.obj U) ≅
       smallEtaleChartSheaf B S hS X U :=
-  ((fullyFaithfulSheafToPresheaf (SmallEtale.topology B S hS X.1) (Type u)).preimageIso
+  ((fullyFaithfulSheafToPresheaf (SmallEtale.topology B S hS X.obj) (Type u)).preimageIso
     (X := smallEtaleChartSheaf B S hS X U)
-    (Y := (presheafToSheaf (SmallEtale.topology B S hS X.1) (Type u)).obj (yoneda.obj U))
-    (@asIso _ _ _ _ (toSheafify (SmallEtale.topology B S hS X.1) (yoneda.obj U))
+    (Y := (presheafToSheaf (SmallEtale.topology B S hS X.obj) (Type u)).obj (yoneda.obj U))
+    (@asIso _ _ _ _ (toSheafify (SmallEtale.topology B S hS X.obj) (yoneda.obj U))
       (isIso_toSheafify _ (isSheaf_yoneda_chart B S hS X U)))).symm
 
 /-! ### The identification of the two localized topoi -/
@@ -138,9 +138,9 @@ noncomputable def chartLocalizationToposEquivalence :
         (smallEtaleChartSheaf B S hS X U)).Topos :=
   (chartSliceSheafEquivOfCoefficients.{u} B S hS X U).symm.trans
     ((CategoryTheory.OverShriek.sheafEquivalence (U := U)
-        (SmallEtale.topology B S hS X.1)).trans
+        (SmallEtale.topology B S hS X.obj)).trans
       ((Over.mapIso (chartSheafifyIso B S hS X U)).trans
-        (RingedTopos.localizationEquivalence (smallEtaleRingedTopos B S hS X)
+        (RingedSite.localizationEquivalence (smallEtaleRingedTopos B S hS X)
           (smallEtaleChartSheaf B S hS X U)).symm))
 
 /-- The identification of the two localized topoi, read as a morphism of topoi from the small
@@ -195,14 +195,12 @@ theorem chartLocalizationToposInverse_inverseImage :
 
 /-- The inverse image of the identification, read from the small étale topos of the chart, is an
 equivalence. -/
-instance isEquivalence_chartLocalizationToposHom_inverseImage :
+theorem isEquivalence_chartLocalizationToposHom_inverseImage :
     (chartLocalizationToposHom' B S hS X U).inverseImage.IsEquivalence :=
   inferInstanceAs ((chartLocalizationToposEquivalence B S hS X U).inverse.IsEquivalence)
 
-/-- The inverse image of the identification, read from the localization, is an equivalence. -/
-instance isEquivalence_chartLocalizationToposInverse_inverseImage :
-    (chartLocalizationToposInverse B S hS X U).inverseImage.IsEquivalence :=
-  inferInstanceAs ((chartLocalizationToposEquivalence B S hS X U).functor.IsEquivalence)
+attribute [local instance]
+  AlgebraicGeometry.Space.isEquivalence_chartLocalizationToposHom_inverseImage
 
 /-! ### The two inverse images from the small étale topos of `X` -/
 
@@ -214,17 +212,17 @@ postcomposition rather than as the inverse image of Stacks 03G2. -/
 noncomputable def chartSetRestriction_overPullbackIso :
     smallEtaleSetRestriction B S hS (chartToSpace B S hS X U)
         (isEtale_chartToSpace B S hS X U) ≅
-      (SmallEtale.topology B S hS X.1).overPullback (Type u) U ⋙
+      (SmallEtale.topology B S hS X.obj).overPullback (Type u) U ⋙
         (chartSliceSheafEquivOfCoefficients.{u} B S hS X U).functor := by
   have hu := isContinuous_chartLocalization_chartSpace B S hS X U
-  have hfg : (SmallEtale.chartLocalization B S hS X.1 U ⋙ Over.forget U).IsContinuous
-      (SmallEtale.topology B S hS (chartSpace B S hS X U).1) (SmallEtale.topology B S hS X.1) :=
+  have hfg : (SmallEtale.chartLocalization B S hS X.obj U ⋙ Over.forget U).IsContinuous
+      (SmallEtale.topology B S hS (chartSpace B S hS X U).obj) (SmallEtale.topology B S hS X.obj) :=
     smallEtalePostcomp_isContinuous B S hS (chartToSpace B S hS X U)
       (isEtale_chartToSpace B S hS X U)
   exact (@Functor.sheafPushforwardContinuousComp' _ _ _ _ _ _ _ _ _
-    (Iso.refl (SmallEtale.chartLocalization B S hS X.1 U ⋙ Over.forget U)) (Type u) _
-    (SmallEtale.topology B S hS (chartSpace B S hS X U).1)
-    ((SmallEtale.topology B S hS X.1).over U) (SmallEtale.topology B S hS X.1) hu _ hfg).symm
+    (Iso.refl (SmallEtale.chartLocalization B S hS X.obj U ⋙ Over.forget U)) (Type u) _
+    (SmallEtale.topology B S hS (chartSpace B S hS X U).obj)
+    ((SmallEtale.topology B S hS X.obj).over U) (SmallEtale.topology B S hS X.obj) hu _ hfg).symm
 
 /-- Restriction to a chart, followed by the inverse of Stacks 04M0 on sheaves, is the slice
 pullback: `AlgebraicGeometry.Space.chartSetRestriction_overPullbackIso` with the equivalence
@@ -233,10 +231,10 @@ noncomputable def chartSetRestrictionCompSliceInverseIso :
     smallEtaleSetRestriction B S hS (chartToSpace B S hS X U)
           (isEtale_chartToSpace B S hS X U) ⋙
         (chartSliceSheafEquivOfCoefficients.{u} B S hS X U).inverse ≅
-      (SmallEtale.topology B S hS X.1).overPullback (Type u) U :=
+      (SmallEtale.topology B S hS X.obj).overPullback (Type u) U :=
   Functor.isoWhiskerRight (chartSetRestriction_overPullbackIso B S hS X U)
       (chartSliceSheafEquivOfCoefficients.{u} B S hS X U).inverse ≪≫
-    Functor.isoWhiskerLeft ((SmallEtale.topology B S hS X.1).overPullback (Type u) U)
+    Functor.isoWhiskerLeft ((SmallEtale.topology B S hS X.obj).overPullback (Type u) U)
       (chartSliceSheafEquivOfCoefficients.{u} B S hS X U).unitIso.symm ≪≫
     Functor.rightUnitor _
 
@@ -245,7 +243,7 @@ small étale site have colimits of sets in the universe of the sections of the s
 they are essentially small there, because the small étale site is
 (`AlgebraicGeometry.Space.SmallEtale.instEssentiallySmall`) and hence so is its slice. -/
 instance hasColimitsOfShape_costructuredArrow_overForget
-    (W : (SmallEtale B S hS X.1)ᵒᵖ) :
+    (W : (SmallEtale B S hS X.obj)ᵒᵖ) :
     HasColimitsOfShape (CostructuredArrow (Over.forget U).op W) (Type u) :=
   have : EssentiallySmall.{u} (CostructuredArrow (Over.forget U).op W) := inferInstance
   hasColimitsOfShape_of_essentiallySmall _ _
@@ -261,8 +259,8 @@ of [Stacks Project, Tag 00Y1]: the left Kan extensions computing it exist and th
 sheafification of `Type u`-valued presheaves. -/
 theorem isRightAdjoint_overForget_sheafPushforwardContinuous :
     ((Over.forget U).sheafPushforwardContinuous (Type u)
-      ((SmallEtale.topology B S hS X.1).over U)
-      (SmallEtale.topology B S hS X.1)).IsRightAdjoint :=
+      ((SmallEtale.topology B S hS X.obj).over U)
+      (SmallEtale.topology B S hS X.obj)).IsRightAdjoint :=
   inferInstance
 
 /-- **The two inverse images from the small étale topos of `X` agree.**  Restriction to the
@@ -279,35 +277,35 @@ noncomputable def chartLocalizationForwardInverseImageIso :
     smallEtaleSetRestriction B S hS (chartToSpace B S hS X U)
           (isEtale_chartToSpace B S hS X U) ⋙
         (chartLocalizationToposEquivalence B S hS X U).functor ≅
-      (RingedTopos.localizationMorphism (smallEtaleRingedTopos B S hS X)
+      (RingedSite.sheafLocalizationMorphism (smallEtaleRingedTopos B S hS X)
         (smallEtaleChartSheaf B S hS X U)).toToposHom.inverseImage :=
   haveI := isRightAdjoint_overForget_sheafPushforwardContinuous B S hS X U
   Functor.isoWhiskerRight (chartSetRestrictionCompSliceInverseIso B S hS X U)
       (CategoryTheory.OverShriek.sheafFunctorToOver (U := U)
-          (SmallEtale.topology B S hS X.1) ⋙
+          (SmallEtale.topology B S hS X.obj) ⋙
         Over.map (chartSheafifyIso B S hS X U).hom ⋙
-        (RingedTopos.localizationEquivalence (smallEtaleRingedTopos B S hS X)
+        (RingedSite.localizationEquivalence (smallEtaleRingedTopos B S hS X)
           (smallEtaleChartSheaf B S hS X U)).inverse) ≪≫
     Functor.isoWhiskerRight
       (CategoryTheory.OverShriek.overPullbackCompSheafFunctorToOverIso
-          (U := U) (SmallEtale.topology B S hS X.1))
+          (U := U) (SmallEtale.topology B S hS X.obj))
       (Over.map (chartSheafifyIso B S hS X U).hom ⋙
-        (RingedTopos.localizationEquivalence (smallEtaleRingedTopos B S hS X)
+        (RingedSite.localizationEquivalence (smallEtaleRingedTopos B S hS X)
           (smallEtaleChartSheaf B S hS X U)).inverse) ≪≫
     Functor.isoWhiskerRight
       (@CategoryTheory.toOverMapIso _ _ CartesianMonoidalCategory.fullSubcategory _ _
         (chartSheafifyIso B S hS X U))
-      (RingedTopos.localizationEquivalence (smallEtaleRingedTopos B S hS X)
+      (RingedSite.localizationEquivalence (smallEtaleRingedTopos B S hS X)
         (smallEtaleChartSheaf B S hS X U)).inverse ≪≫
     Functor.isoWhiskerRight
-      (RingedTopos.localizationInverseImageIso (smallEtaleRingedTopos B S hS X)
+      (RingedSite.localizationInverseImageIso (smallEtaleRingedTopos B S hS X)
         (smallEtaleChartSheaf B S hS X U)).symm
-      (RingedTopos.localizationEquivalence (smallEtaleRingedTopos B S hS X)
+      (RingedSite.localizationEquivalence (smallEtaleRingedTopos B S hS X)
         (smallEtaleChartSheaf B S hS X U)).inverse ≪≫
     Functor.isoWhiskerLeft
-      (RingedTopos.localizationMorphism (smallEtaleRingedTopos B S hS X)
+      (RingedSite.sheafLocalizationMorphism (smallEtaleRingedTopos B S hS X)
         (smallEtaleChartSheaf B S hS X U)).toToposHom.inverseImage
-      (RingedTopos.localizationEquivalence (smallEtaleRingedTopos B S hS X)
+      (RingedSite.localizationEquivalence (smallEtaleRingedTopos B S hS X)
         (smallEtaleChartSheaf B S hS X U)).unitIso.symm ≪≫
     Functor.rightUnitor _
 
@@ -321,7 +319,7 @@ It is stated for `AlgebraicGeometry.Space.chartLocalizationToposHom'`;
 `AlgebraicGeometry.Space.chartLocalizationInverseImageIso` is the comparison for
 `AlgebraicGeometry.Space.chartLocalizationToposHom`, in the opposite orientation. -/
 noncomputable def chartLocalizationInverseImageIso' :
-    (RingedTopos.localizationMorphism (smallEtaleRingedTopos B S hS X)
+    (RingedSite.sheafLocalizationMorphism (smallEtaleRingedTopos B S hS X)
           (smallEtaleChartSheaf B S hS X U)).toToposHom.inverseImage ⋙
         (chartLocalizationToposHom' B S hS X U).inverseImage ≅
       smallEtaleSetRestriction B S hS (chartToSpace B S hS X U)
@@ -339,7 +337,7 @@ noncomputable def chartLocalizationInverseImageIso' :
 /-- **The structure map of an étale morphism in its restriction presentation is an
 isomorphism.**  Its inverse-image form is the identity on underlying sheaves of sets
 (`AlgebraicGeometry.Space.forgetRing_map_smallEtaleRestriction_fSharpInverseImage`), and
-`AlgebraicGeometry.RingedTopos.forgetRing` reflects isomorphisms. -/
+`AlgebraicGeometry.RingedSite.forgetRing` reflects isomorphisms. -/
 instance isIso_smallEtaleRestriction_fSharpInverseImage {U' V' : AlgebraicSpaces B S hS}
     (h : U' ⟶ V') (hh : IsEtale B S hS h.hom) :
     IsIso (smallEtaleRestrictionRingedToposHom B S hS h hh).fSharpInverseImage := by
@@ -378,14 +376,27 @@ commutative rings, by `Stacks.Sheaves.ToposPushforward.pullbackCommRingSheafFunc
 uniqueness is `Stacks.Sheaves.ToposPushforward.inverseImageCommRingIsoOfToposIso_existsUnique`. -/
 noncomputable def chartLocalizationCommRingInverseImageIso :
     inverseImageCommRingFunctor.{u, u, u, u + 1, u, u + 1}
-        ((RingedTopos.localizationMorphism (smallEtaleRingedTopos B S hS X)
+        ((RingedSite.sheafLocalizationMorphism (smallEtaleRingedTopos B S hS X)
             (smallEtaleChartSheaf B S hS X U)).toToposHom.comp
           (chartLocalizationToposHom' B S hS X U)) ≅
       inverseImageCommRingFunctor.{u, u, u, u + 1, u, u + 1}
         (smallEtaleRestrictionToposHom B S hS (chartToSpace B S hS X U)
           (isEtale_chartToSpace B S hS X U)) :=
+  -- instance search for these times out
+  letI : PreservesFiniteProducts ((RingedSite.sheafLocalizationMorphism
+      (smallEtaleRingedTopos B S hS X) (smallEtaleChartSheaf B S hS X U)).toToposHom.comp
+        (chartLocalizationToposHom' B S hS X U)).inverseImage :=
+    letI := ((RingedSite.sheafLocalizationMorphism
+      (smallEtaleRingedTopos B S hS X) (smallEtaleChartSheaf B S hS X U)).toToposHom.comp
+        (chartLocalizationToposHom' B S hS X U)).preservesFiniteLimits
+    instPreservesFiniteProductsOfPreservesFiniteLimits _
+  letI : PreservesFiniteProducts (smallEtaleRestrictionToposHom B S hS (chartToSpace B S hS X U)
+      (isEtale_chartToSpace B S hS X U)).inverseImage :=
+    letI := (smallEtaleRestrictionToposHom B S hS (chartToSpace B S hS X U)
+      (isEtale_chartToSpace B S hS X U)).preservesFiniteLimits
+    instPreservesFiniteProductsOfPreservesFiniteLimits _
   pullbackCommRingSheafFunctorIsoOfNatIso.{u, u, u, u + 1, u, u + 1}
-    (SmallEtale.topology B S hS (chartSpace B S hS X U).1)
+    (SmallEtale.topology B S hS (chartSpace B S hS X U).obj)
     (chartLocalizationInverseImageIso' B S hS X U)
 
 /-- **The canonical comparison of the two structure sheaves.**  Read through the identification
@@ -404,11 +415,11 @@ noncomputable def chartLocalizationStructureSheafIso :
           (smallEtaleChartSheaf B S hS X U)).O ≅
       (smallEtaleRingedTopos B S hS (chartSpace B S hS X U)).O :=
   (inverseImageCommRingFunctor (chartLocalizationToposHom' B S hS X U)).mapIso
-      (RingedTopos.localizationInverseImageCommRingIso (smallEtaleRingedTopos B S hS X)
+      (RingedSite.localizationInverseImageCommRingIso (smallEtaleRingedTopos B S hS X)
         (smallEtaleChartSheaf B S hS X U)).symm ≪≫
     ((MorphismOfTopoi.inverseImageCommRingCompIso
         (chartLocalizationToposHom' B S hS X U)
-        (RingedTopos.localizationMorphism (smallEtaleRingedTopos B S hS X)
+        (RingedSite.sheafLocalizationMorphism (smallEtaleRingedTopos B S hS X)
           (smallEtaleChartSheaf B S hS X U)).toToposHom).app
       (smallEtaleRingedTopos B S hS X).O).symm ≪≫
     (chartLocalizationCommRingInverseImageIso B S hS X U).app
@@ -452,9 +463,12 @@ theorem isLocallyRinged_chartLocalizationRingedToposHom :
 
 /-- The direct image of the identification read from the localization is an equivalence: it is
 the inverse of the equivalence of topoi. -/
-instance isEquivalence_chartLocalizationToposInverse_pushforward :
+theorem isEquivalence_chartLocalizationToposInverse_pushforward :
     (chartLocalizationToposInverse B S hS X U).pushforward.IsEquivalence :=
   inferInstanceAs ((chartLocalizationToposEquivalence B S hS X U).inverse.IsEquivalence)
+
+attribute [local instance]
+  AlgebraicGeometry.Space.isEquivalence_chartLocalizationToposInverse_pushforward
 
 /-- **The identification of the two localized topoi, as a morphism of ringed topoi from the
 localization.**
@@ -472,9 +486,11 @@ noncomputable def chartLocalizationRingedToposInverse :
   fSharp := (chartLocalizationStructureSheafIso B S hS X U).inv
 
 /-- The structure map of the identification read from the localization is an isomorphism. -/
-instance isIso_chartLocalizationRingedToposInverse_fSharp :
+theorem isIso_chartLocalizationRingedToposInverse_fSharp :
     IsIso (chartLocalizationRingedToposInverse B S hS X U).fSharp :=
   (chartLocalizationStructureSheafIso B S hS X U).isIso_inv
+
+attribute [local instance] AlgebraicGeometry.Space.isIso_chartLocalizationRingedToposInverse_fSharp
 
 /-- **The identification read from the localization is a morphism of locally ringed topoi.**  Its
 direct image is an equivalence and its structure map is an isomorphism, so it is an isomorphism

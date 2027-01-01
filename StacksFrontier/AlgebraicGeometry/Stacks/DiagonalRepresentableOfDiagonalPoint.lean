@@ -87,12 +87,12 @@ universe u
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {𝒳 : CatFiberedInGroupoids.{u, u, u + 1, u + 1} (BigFppfOver B S hS)}
   {V : BigFppfOver B S hS}
-  {y : BigFppfOver B V.left.1 V.left.2 ⥤ (CatFiberedInGroupoids.product 𝒳 𝒳).val.obj}
+  {y : BigFppfOver B V.left.obj V.left.property ⥤ (CatFiberedInGroupoids.product 𝒳 𝒳).val.obj}
 
 /-- **The isomorphism classes of a fibre of `𝒴` over `(Sch/V)_{fppf}`** are at most as many as the
 arrows of the fibre of `𝒳` over the same object viewed over `S`: a class is determined by its
 twist. -/
-theorem mk_isoClasses_diagonalPointFibre_le (U : BigFppfOver B V.left.1 V.left.2) :
+theorem mk_isoClasses_diagonalPointFibre_le (U : BigFppfOver B V.left.obj V.left.property) :
     #(_root_.Quotient (isIsomorphicSetoid ((diagonalPointFibre B S hS 𝒳 V y).Fiber U))) ≤
       #(Σ a b : 𝒳.val.p.Fiber ((Over.map V.hom).obj U), a ⟶ b) := by
   refine mk_le_of_injective (f := fun q =>
@@ -127,12 +127,12 @@ theorem hasRepresentableDiagonal_of_isAlgebraicSpace_diagonalPointFunctorOverBas
       ((AlgebraicGeometry.etaleTopology B).over (B.obj hS)))
     (κ : Cardinal.{u}) (hκ : κ < B.cutoff)
     (hsize : ∀ (U : BigFppfOver B S hS) (k : Type u) [Field k],
-      U.left.1 = Spec (.of k) → Deformation.Artin.IsFiniteTypeOver B S hS U →
+      U.left.obj = Spec (.of k) → Deformation.Artin.IsFiniteTypeOver B S hS U →
         Cardinal.lift.{u, u + 1} (#(Σ a b : 𝒳.val.p.Fiber U, a ⟶ b)) ≤
           Cardinal.lift.{u + 1, u} κ)
-    (hY : ∀ (V : BigFppfOver B S hS), IsAffine V.left.1 →
+    (hY : ∀ (V : BigFppfOver B S hS), IsAffine V.left.obj →
       LocallyOfFinitePresentation (B.inclusion.map V.hom) →
-      ∀ (y : BigFppfOver B V.left.1 V.left.2 ⥤ (CatFiberedInGroupoids.product 𝒳 𝒳).val.obj)
+      ∀ (y : BigFppfOver B V.left.obj V.left.property ⥤ (CatFiberedInGroupoids.product 𝒳 𝒳).val.obj)
         (hy : y ⋙ (CatFiberedInGroupoids.product 𝒳 𝒳).val.p = Over.map V.hom),
         IsAlgebraicSpace B S hS (diagonalPointFunctorOverBase hy) ∧
           ∃ t : diagonalPointFunctorOverBase hy ⟶ yoneda.obj (Over.mk (𝟙 (B.obj hS))),
@@ -143,7 +143,7 @@ theorem hasRepresentableDiagonal_of_isAlgebraicSpace_diagonalPointFunctorOverBas
   have hμ : μ < B.cutoff := max_lt (B.cutoff_isStrongPrelimit hS) hκ
   -- an object of the site bounding the atlases
   have hTex : ∃ T : BigFppfOver B S hS, ∀ A : BigFppfOver B S hS,
-      A.left.1.size ≤ μ → A.left.1.size ≤ T.left.1.size := by
+      A.left.obj.size ≤ μ → A.left.obj.size ≤ T.left.obj.size := by
     rcases isEmpty_or_nonempty S with hSe | hSne
     · refine ⟨Over.mk (𝟙 (B.obj hS)), fun A _ => ?_⟩
       refine (size_le_aleph0_of_isEmpty _ ⟨fun a => ?_⟩).trans (Scheme.aleph0_le_size _)
@@ -194,35 +194,36 @@ theorem hasRepresentableDiagonal_of_isAlgebraicSpace_diagonalPointFunctorOverBas
     (diagonalPointFibreOverBaseEquivalenceOver hy)
   obtain ⟨F, τ, ι, π, ρ, hpb, ⟨eF⟩⟩ :=
     PresheafOfCategories.exists_isPullback_nonempty_equivalenceOver_of_comp_overMap V.hom _ hqf e
-  have hR := isAlgebraicSpace_relocalizeRestrict B V.left.1 S V.left.2 hS V.hom _ hYalg
+  have hR := isAlgebraicSpace_relocalizeRestrict B V.left.obj S V.left.property hS V.hom _ hYalg
   have hH := isAlgebraicSpace_relocalizeRestrict_yoneda B S hS V
-  have hFalg : IsAlgebraicSpace B V.left.1 V.left.2 F :=
+  have hFalg : IsAlgebraicSpace B V.left.obj V.left.property F :=
     isAlgebraicSpace_of_isPullback hR
-      (isAlgebraicSpace_yoneda B V.left.1 V.left.2 (Over.mk (𝟙 V.left)))
+      (isAlgebraicSpace_yoneda B V.left.obj V.left.property (Over.mk (𝟙 V.left)))
       hH.isSheaf hH.diagonal_representable hpb
   -- `F` is locally of finite type over `V`
-  have hτ : Space.IsLocallyOfFiniteType B V.left.1 V.left.2 τ := by
-    apply Space.isLocallyOfFiniteType_of_comp B V.left.1 V.left.2 hR hH
-      (isAlgebraicSpace_yoneda B V.left.1 V.left.2 _) τ
-      ((Space.baseYoneda_isTerminal B V.left.1 V.left.2).from _)
-    convert Space.isLocallyOfFiniteType_toBase_relocalizeRestrict B V.left.1 S V.left.2 hS
+  have hτ : Space.IsLocallyOfFiniteType B V.left.obj V.left.property τ := by
+    apply Space.isLocallyOfFiniteType_of_comp B V.left.obj V.left.property hR hH
+      (isAlgebraicSpace_yoneda B V.left.obj V.left.property _) τ
+      ((Space.baseYoneda_isTerminal B V.left.obj V.left.property).from _)
+    convert Space.isLocallyOfFiniteType_toBase_relocalizeRestrict B V.left.obj S V.left.property hS
       V.hom hYalg t ht using 1
-    exact (Space.baseYoneda_isTerminal B V.left.1 V.left.2).hom_ext _ _
-  have hπ : Space.IsLocallyOfFiniteType B V.left.1 V.left.2 π :=
-    Space.IsLocallyOfFiniteType.of_isPullback B V.left.1 V.left.2 hpb.flip hR hH hτ
+    exact (Space.baseYoneda_isTerminal B V.left.obj V.left.property).hom_ext _ _
+  have hπ : Space.IsLocallyOfFiniteType B V.left.obj V.left.property π :=
+    Space.IsLocallyOfFiniteType.of_isPullback B V.left.obj V.left.property hpb.flip hR hH hτ
   -- axiom [-1] for `F` over `V`
-  have hFsize : ∀ (U : BigFppfOver B V.left.1 V.left.2) (k : Type u) [Field k],
-      U.left.1 = Spec (.of k) → Deformation.Artin.IsFiniteTypeOver B V.left.1 V.left.2 U →
+  have hFsize : ∀ (U : BigFppfOver B V.left.obj V.left.property) (k : Type u) [Field k],
+      U.left.obj = Spec (.of
+          k) → Deformation.Artin.IsFiniteTypeOver B V.left.obj V.left.property U →
         #(F.obj (op U)) ≤ κ := by
     intro U k _ hU hft
     have hftS : Deformation.Artin.IsFiniteTypeOver B S hS ((Over.map V.hom).obj U) := by
       have : LocallyOfFiniteType (B.inclusion.map U.hom) := hft.1
       have hfin : Finite (B.inclusion.obj ((Over.map V.hom).obj U).left) := by
-        show Finite U.left.1
+        change Finite U.left.obj
         rw [hU]
         infer_instance
       refine ⟨?_, @quasiCompact_of_finite _ _ hfin _⟩
-      show LocallyOfFiniteType (B.inclusion.map (U.hom ≫ V.hom))
+      change LocallyOfFiniteType (B.inclusion.map (U.hom ≫ V.hom))
       rw [Functor.map_comp]
       infer_instance
     have h₁ := mk_isoClasses_diagonalPointFibre_le (y := y) U
@@ -237,10 +238,10 @@ theorem hasRepresentableDiagonal_of_isAlgebraicSpace_diagonalPointFunctorOverBas
   -- the atlas
   obtain ⟨A, a, hsa, hea, hA⟩ := Space.exists_atlas_size_le_of_isLocallyOfFiniteType hFalg π hπ
     κ hκ hFsize
-  have hVS : V.left.1.size ≤ S.size := by
+  have hVS : V.left.obj.size ≤ S.size := by
     have : IsAffine (B.inclusion.obj V.left) := hVaff
     exact Scheme.size_le_of_locallyOfFiniteType (B.inclusion.map V.hom)
-  have hAμ : ((Over.map V.hom).obj A).left.1.size ≤ μ :=
+  have hAμ : ((Over.map V.hom).obj A).left.obj.size ≤ μ :=
     hA.trans (max_le_max (power_le_power_left two_ne_zero hVS) le_rfl)
   exact ⟨F, hFalg, ⟨eF⟩, A, a, hT ((Over.map V.hom).obj A) hAμ, hsa, hea⟩
 

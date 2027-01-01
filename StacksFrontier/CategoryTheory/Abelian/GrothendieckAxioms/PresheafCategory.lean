@@ -61,10 +61,8 @@ instance isGrothendieckAbelian_presheafCategory :
   locallySmall := locallySmall_presheafCategory C D
   ab5OfSize := { ofShape := fun _ _ _ => inferInstance }
   hasSeparator :=
-    letI : HasCoproducts.{v} D := fun J =>
-      hasColimitsOfShape_of_equivalence (Discrete.equivalence (Equiv.ulift.{u, v} (α := J)))
-    letI : HasCoproducts.{u} D := fun J =>
-      hasColimitsOfShape_of_equivalence (Discrete.equivalence (Equiv.ulift.{v, u} (α := J)))
+    letI : HasCoproducts.{v} D := hasCoproducts_shrink.{v, u}
+    letI : HasCoproducts.{u} D := hasCoproducts_shrink.{u, v}
     Presheaf.hasSeparator C D
 
 end CategoryTheory

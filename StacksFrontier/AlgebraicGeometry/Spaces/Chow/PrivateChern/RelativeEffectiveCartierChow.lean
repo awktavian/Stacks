@@ -52,7 +52,7 @@ theorem firstChernCapChow_flatPullbackChow_of_vanishingLocus
         (flatPullbackChow.{u, u + 1} D sX hX sY hY p hbase (r + 1) hflat hr α) =
       closedSubspacePushforwardChow D sX hX (vanishingLocus D sX hX L s)
         (flatPullbackChow.{u, u + 1} D _ (isGood_closedSubspace D sX hX _) sY hY
-          ((vanishingLocus D sX hX L s).1.ι ≫ p)
+          ((vanishingLocus D sX hX L s).val.ι ≫ p)
           (comp_structureMorphism_eq D _ sX sY _ p rfl hbase) r hE.2
           (hasRelativeDimension_ι_comp D sX hX sY hY p hbase r hr _ hE) α) := by
   refine DFunLike.congr_fun (chowHomology_hom_ext (φ :=
@@ -61,7 +61,7 @@ theorem firstChernCapChow_flatPullbackChow_of_vanishingLocus
       (flatPullbackChow.{u, u + 1} D sX hX sY hY p hbase (r + 1) hflat hr))
     (ψ := (closedSubspacePushforwardChow D sX hX (vanishingLocus D sX hX L s)).comp
       (flatPullbackChow.{u, u + 1} D _ (isGood_closedSubspace D sX hX _) sY hY
-          ((vanishingLocus D sX hX L s).1.ι ≫ p)
+          ((vanishingLocus D sX hX L s).val.ι ≫ p)
           (comp_structureMorphism_eq D _ sX sY _ p rfl hbase) r hE.2
           (hasRelativeDimension_ι_comp D sX hX sY hY p hbase r hr _ hE))) D sY hY
     fun k b => ?_) α

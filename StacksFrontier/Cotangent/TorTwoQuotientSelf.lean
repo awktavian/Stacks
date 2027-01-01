@@ -78,7 +78,7 @@ variable {P B : Type u} [CommRing P] [CommRing B] [Algebra P B]
 noncomputable abbrev kerShortComplex (P B : Type u) [CommRing P] [CommRing B] [Algebra P B] :
     ShortComplex (ModuleCat.{u} P) :=
   ShortComplex.mk (ModuleCat.ofHom (RingHom.ker (algebraMap P B)).subtype)
-    (ModuleCat.ofHom (Algebra.linearMap P B)) (by ext x; exact x.2)
+    (ModuleCat.ofHom (Algebra.linearMap P B)) (by ext x; exact x.property)
 
 /-- For a surjection `P → B` the sequence `0 → J → P → B → 0` is short exact. -/
 theorem kerShortComplex_shortExact (hf : Function.Surjective (algebraMap P B)) :
@@ -87,7 +87,7 @@ theorem kerShortComplex_shortExact (hf : Function.Surjective (algebraMap P B)) :
     (RingHom.ker (algebraMap P B)).injective_subtype hf
   refine LinearMap.exact_iff.mpr (Submodule.ext fun x => ⟨fun hx => ⟨⟨x, hx⟩, rfl⟩, ?_⟩)
   rintro ⟨y, rfl⟩
-  exact y.2
+  exact y.property
 
 /-- The functor `- ⊗ B` on `P`-modules; its `n`-th left derived functor at `M` is
 `Tor_n^P(M, B)` in the source's convention. -/
@@ -204,7 +204,7 @@ noncomputable def torOneIdealIsoMulKernel (hf : Function.Surjective (algebraMap 
     rw [ConcreteCategory.isIso_iff_bijective]
     refine ⟨fun x y hxy => hinj (congrArg Subtype.val hxy), fun y => ?_⟩
     have hy : (y : ↥(RingHom.ker (algebraMap P B)) ⊗[P] ↥(RingHom.ker (algebraMap P B))) ∈
-        LinearMap.range (δ ≫ z₁.hom).hom := by rw [hker]; exact y.2
+        LinearMap.range (δ ≫ z₁.hom).hom := by rw [hker]; exact y.property
     obtain ⟨x, hx⟩ := hy
     exact ⟨x, Subtype.ext hx⟩
   have e := asIso θ

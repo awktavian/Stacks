@@ -78,7 +78,7 @@ theorem exists_ringEquiv_residueField_of_mono (hX : IsAlgebraicSpace B S hS X)
     (hq : q.class B S hS X = x) (hmono : Mono (fieldMorphism B S hS X q)) :
     ∃ (φ : residueField B S hS X hdec x ≃+* q.carrier)
       (g : q.siteObject B S hS X ⟶
-        (residueFieldRepresentative B S hS X hdec x).1.siteObject B S hS X),
+        (residueFieldRepresentative B S hS X hdec x).val.siteObject B S hS X),
       B.inclusion.map g.left = Spec.map (CommRingCat.ofHom φ.toRingHom) ∧
         yoneda.map g ≫ residueFieldMorphism B S hS X hdec x = fieldMorphism B S hS X q := by
   classical
@@ -90,7 +90,7 @@ theorem exists_ringEquiv_residueField_of_mono (hX : IsAlgebraicSpace B S hS X)
   set φ₀ := ((Spec.fullyFaithful.preimage (B.inclusion.map g.left)).unop).hom with hφDef
   have hspec : B.inclusion.map g.left = Spec.map (CommRingCat.ofHom φ₀) := by simp [hφDef]
   have hleftIso : IsIso (B.inclusion.map g.left) := by
-    show IsIso ((BigFppfOver.toScheme B S hS).map g)
+    change IsIso ((BigFppfOver.toScheme B S hS).map g)
     infer_instance
   have hφiso : IsIso (Spec.map (CommRingCat.ofHom φ₀)) := by rw [← hspec]; infer_instance
   have hSpecIso : IsIso (Scheme.Spec.map (CommRingCat.ofHom φ₀).op) := hφiso
@@ -112,7 +112,7 @@ theorem exists_ringEquiv_residueField_schemeResidueField_of_mono
     ∃ (φ : residueField B S hS X hdec x ≃+*
         ((BigFppfOver.toScheme B S hS).obj T).residueField u)
       (g : (schemePointRepresentative B S hS T u).siteObject B S hS (yoneda.obj T) ⟶
-        (residueFieldRepresentative B S hS X hdec x).1.siteObject B S hS X),
+        (residueFieldRepresentative B S hS X hdec x).val.siteObject B S hS X),
       B.inclusion.map g.left = Spec.map (CommRingCat.ofHom φ.toRingHom) ∧
         yoneda.map g ≫ residueFieldMorphism B S hS X hdec x =
           yoneda.map (schemePointRepresentative B S hS T u).siteHom ≫ j := by
@@ -158,15 +158,15 @@ spectrum representing `x`. -/
 @[stacks 0ENW]
 noncomputable abbrev BaseSpaceDimensionSituation.residueField (f : X ⟶ D.space)
     (hf : D.IsGood f) (x : points D.site D.base D.base_mem X) : Type u :=
-  (D.residueFieldRepresentative f hf x).1.carrier
+  (D.residueFieldRepresentative f hf x).val.carrier
 
 /-- The monomorphism `Spec κ(x) ⟶ X` representing a point `x` of a good algebraic space over
 the base of a `BaseSpaceDimensionSituation`. -/
 noncomputable abbrev BaseSpaceDimensionSituation.residueFieldMorphism (f : X ⟶ D.space)
     (hf : D.IsGood f) (x : points D.site D.base D.base_mem X) :
-    yoneda.obj ((D.residueFieldRepresentative f hf x).1.siteObject
+    yoneda.obj ((D.residueFieldRepresentative f hf x).val.siteObject
       D.site D.base D.base_mem X) ⟶ X :=
-  fieldMorphism D.site D.base D.base_mem X (D.residueFieldRepresentative f hf x).1
+  fieldMorphism D.site D.base D.base_mem X (D.residueFieldRepresentative f hf x).val
 
 /-- A point `x` of a good algebraic space over the base of a `BaseSpaceDimensionSituation` is
 represented by the morphism `Spec κ(x) ⟶ X` out of the spectrum of its residue field, and that
@@ -175,9 +175,9 @@ morphism is a monomorphism. -/
   field"]
 theorem BaseSpaceDimensionSituation.residueFieldMorphism_spec (f : X ⟶ D.space)
     (hf : D.IsGood f) (x : points D.site D.base D.base_mem X) :
-    (D.residueFieldRepresentative f hf x).1.class D.site D.base D.base_mem X = x ∧
+    (D.residueFieldRepresentative f hf x).val.class D.site D.base D.base_mem X = x ∧
       Mono (D.residueFieldMorphism f hf x) :=
-  (D.residueFieldRepresentative f hf x).2
+  (D.residueFieldRepresentative f hf x).property
 
 /-- The monomorphism from a field spectrum representing a point `x` of a good algebraic space
 over the base of a `BaseSpaceDimensionSituation` is unique: any monomorphic field-valued
@@ -189,7 +189,7 @@ theorem BaseSpaceDimensionSituation.residueFieldRepresentative_unique (f : X ⟶
     (q : FieldValuedPoint D.site D.base D.base_mem X)
     (hq : q.class D.site D.base D.base_mem X = x)
     (hmq : Mono (fieldMorphism D.site D.base D.base_mem X q)) :
-    ∃! e : yoneda.obj ((D.residueFieldRepresentative f hf x).1.siteObject
+    ∃! e : yoneda.obj ((D.residueFieldRepresentative f hf x).val.siteObject
         D.site D.base D.base_mem X) ≅
         yoneda.obj (q.siteObject D.site D.base D.base_mem X),
       e.hom ≫ fieldMorphism D.site D.base D.base_mem X q = D.residueFieldMorphism f hf x :=
@@ -226,7 +226,7 @@ theorem BaseSpaceDimensionSituation.exists_ringEquiv_residueField_schemeResidueF
         ((BigFppfOver.toScheme D.site D.base D.base_mem).obj T).residueField u)
       (g : (schemePointRepresentative D.site D.base D.base_mem T u).siteObject
           D.site D.base D.base_mem (yoneda.obj T) ⟶
-        (D.residueFieldRepresentative f hf x).1.siteObject D.site D.base D.base_mem X),
+        (D.residueFieldRepresentative f hf x).val.siteObject D.site D.base D.base_mem X),
       D.site.inclusion.map g.left = Spec.map (CommRingCat.ofHom φ.toRingHom) ∧
         yoneda.map g ≫ D.residueFieldMorphism f hf x =
           yoneda.map (schemePointRepresentative D.site D.base D.base_mem T u).siteHom ≫ j :=

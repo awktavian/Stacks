@@ -74,7 +74,7 @@ theorem isIso_unitToPushforwardUnit_of_specialFibre_of_isLocalRing (f : X ⟶ Y)
       (pullback.snd f (q.fiberι (IsLocalRing.closedPoint Λ))))) :
     IsIso (Scheme.Modules.unitToPushforwardUnit f) := by
   choose W hyW hW using fun y : {y : Y // q y = IsLocalRing.closedPoint Λ} =>
-    exists_isOpen_bijective_stalk_of_mem_fiber f q _ hflat hdim hR hiso y.1 y.2
+    exists_isOpen_bijective_stalk_of_mem_fiber f q _ hflat hdim hR hiso y.val y.property
   refine isIso_of_bijective_modulesStalkFunctor_map _ fun y => ?_
   obtain ⟨y', hy'⟩ : ∃ y' : {y : Y // q y = IsLocalRing.closedPoint Λ}, y ∈ W y' := by
     by_contra hne
@@ -102,8 +102,8 @@ theorem isSchemeTheoreticallyDominant_of_isIso_unitToPushforwardUnit (f : X ⟶ 
   intro a ha
   exact (ConcreteCategory.bijective_of_isIso
     (((Scheme.Modules.toPresheaf Y).map (Scheme.Modules.unitToPushforwardUnit f)).app
-      (Opposite.op U.1))).1
-    ((Scheme.Hom.app_unitToPushforwardObjUnit f U.1 a).trans (ha.trans (map_zero _).symm))
+      (Opposite.op U.val))).1
+    ((Scheme.Hom.app_unitToPushforwardObjUnit f U.val a).trans (ha.trans (map_zero _).symm))
 
 /-- **`f` is scheme-theoretically dominant over a local base, from the special fibre**, under the
 hypotheses of `AlgebraicGeometry.isIso_unitToPushforwardUnit_of_specialFibre_of_isLocalRing`. -/

@@ -170,9 +170,9 @@ theorem hasUniversallyBijectiveGlobalFunctions_of (h0E6F : HasEtaleLocalSchemeCh
   let m : T ⟶ X.base := Yoneda.fullyFaithful.preimage (a ≫ g.hom)
   have hm : schemeSpaceMap m = aY ≫ g :=
     ObjectProperty.hom_ext _ (Yoneda.fullyFaithful.map_preimage _)
-  have hcov : Space.IsEtaleCovering B integerBase hZ (fun _ : PUnit.{u + 1} => (schemeSpace T).1)
+  have hcov : Space.IsEtaleCovering B integerBase hZ (fun _ : PUnit.{u + 1} => (schemeSpace T).obj)
       (fun _ => aY.hom) :=
-    Space.isEtaleCovering_atlas B integerBase hZ Y.2 hsurj het
+    Space.isEtaleCovering_atlas B integerBase hZ Y.property hsurj het
   have hR := AlgebraicSpaces.isPullback_fiberProduct B integerBase hZ X.toBase g
   have hT := AlgebraicSpaces.isPullback_fiberProduct B integerBase hZ X.toBase (schemeSpaceMap m)
   let fT : AlgebraicSpaces.fiberProduct B integerBase hZ X.toBase (schemeSpaceMap m) ⟶
@@ -188,7 +188,7 @@ theorem hasUniversallyBijectiveGlobalFunctions_of (h0E6F : HasEtaleLocalSchemeCh
   have : IsIso (Space.smallEtaleRingedToposHom B integerBase hZ f).fSharp :=
     @Functor.FullyFaithful.isIso_of_isIso_map _ _ _ _ _
       (Stacks.Sheaves.ToposPullback.fullyFaithfulForgetCommRingSheaf.{u}
-        (Space.SmallEtale.topology B integerBase hZ Y.1)) _ _ _ hiso
+        (Space.SmallEtale.topology B integerBase hZ Y.obj)) _ _ _ hiso
   exact Space.bijective_globalFunctionsMap_of_isIso_fSharp f
 
 end AlgebraicGeometry.C1590Private

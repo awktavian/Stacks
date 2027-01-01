@@ -111,7 +111,7 @@ end AlgebraSheaf
 /-- The structure-algebra map of an algebra sheaf `A`, read as the canonical morphism of algebra
 sheaves `𝒪_Y ⟶ A`.  It is the unique such morphism, by
 `AlgebraicGeometry.Space.unitAlgebra_hom_right`. -/
-def unitAlgebraHom (Y : AlgebraicSpaces B S hS) (A : AlgebraSheaf.{u, u} B S hS Y.1 Y.2) :
+def unitAlgebraHom (Y : AlgebraicSpaces B S hS) (A : AlgebraSheaf.{u, u} B S hS Y.obj Y.property) :
     unitAlgebra B S hS Y ⟶ A :=
   ⟨A.hom, fun _ _ => rfl⟩
 
@@ -119,7 +119,7 @@ def unitAlgebraHom (Y : AlgebraicSpaces B S hS) (A : AlgebraSheaf.{u, u} B S hS 
 of `A`. -/
 @[simp]
 theorem unitAlgebraHom_right (Y : AlgebraicSpaces B S hS)
-    (A : AlgebraSheaf.{u, u} B S hS Y.1 Y.2) :
+    (A : AlgebraSheaf.{u, u} B S hS Y.obj Y.property) :
     (unitAlgebraHom B S hS Y A).right = A.hom :=
   rfl
 

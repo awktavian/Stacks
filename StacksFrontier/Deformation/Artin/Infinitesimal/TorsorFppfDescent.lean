@@ -48,7 +48,7 @@ development does not have, together with one compatibility of an input it does h
   isomorphism only through the assumed `Deformation.Artin.TangentHomRepresentation`, so it says
   nothing about lifts and cannot serve as the equivariance hypothesis above.
 * The compatibility of the [Stacks, Tag 07YA] *ring* base-change transitions with the action on
-  lifts. The transitions themselves are proved and tagged: the tangent one is
+  lifts. The transitions themselves are proved: the tangent one is
   `Deformation.Artin.existsUnique_tangentBaseChange` of
   `StacksFrontier/Deformation/Artin/Obstruction/TangentPullback.lean`, and the companion one on
   infinitesimal automorphisms is `Deformation.Artin.existsUnique_infAutBaseChangeHom` of
@@ -79,8 +79,8 @@ Tag 0DNU and its input Tag 0DNS bottom out in the same place:
 `Deformation.Artin.InfHomRepresentation`, which the library's Tag 0DNR
 `Deformation.Artin.existsUnique_infFlatBaseChange` carries, and which has no producer — no def,
 instance or theorem in the library concludes it. Three of its six fields cannot be filled from
-anything in the library. `baseChangeQ`, `homRepX` and `homRepY` ask for a finitely presented `A`-module
-`Q` with `Inf_x(M) = Hom_A(Q, M)` naturally in `M`, that is for `Q = e^*Ω_{G/A}` and the
+anything in the library. `baseChangeQ`, `homRepX` and `homRepY` ask for a finitely presented
+`A`-module `Q` with `Inf_x(M) = Hom_A(Q, M)` naturally in `M`, that is for `Q = e^*Ω_{G/A}` and the
 representability of `Inf_x` by it, which is Tag 0617 and Tag 061C with Tags 05ZF and 05ZC for
 the base change: no module standing for `e^*Ω_{G/A}` exists in the library, and no declaration
 anywhere identifies `Inf_x`, or a tangent functor, with a `Hom`-module. The Tag 07YA transitions
@@ -241,9 +241,9 @@ public theorem nonempty_sections_of_cocycleBoundary
   obtain ⟨z⟩ := (inferInstance : Nonempty (F.obj (op X)))
   have hc := sub_add_eq_zero_of_vsub_faces
     (F.map p₀.op) (F.map p₁.op) (F.map q₀.op) (F.map q₁.op) (F.map q₂.op) e₀ e₁ e₂ hq₀ hq₁ hq₂
-    (fun t => by simp only [← FunctorToTypes.map_comp_apply, ← op_comp, h₀₁])
-    (fun t => by simp only [← FunctorToTypes.map_comp_apply, ← op_comp, h₀₂])
-    (fun t => by simp only [← FunctorToTypes.map_comp_apply, ← op_comp, h₁₂]) z
+    (fun t => by simp only [← Functor.map_comp_apply, ← op_comp, h₀₁])
+    (fun t => by simp only [← Functor.map_comp_apply, ← op_comp, h₀₂])
+    (fun t => by simp only [← Functor.map_comp_apply, ← op_comp, h₁₂]) z
   obtain ⟨a, ha⟩ := hexact _ hc
   obtain ⟨-, hiff⟩ :=
     Stacks.CechSite.injective_and_exists_eq_of_isSheafFor_singleton f p₀ p₁ hf hpb

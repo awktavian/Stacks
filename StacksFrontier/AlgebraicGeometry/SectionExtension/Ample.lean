@@ -223,14 +223,14 @@ theorem exists_common_degree_affine_cover (hL : IsAmple X L) {n : ℕ} (hn : 1 �
     fun x _ => Set.mem_iUnion.mpr ⟨x, by simpa [← coe_nvOpen] using hmem x⟩
   obtain ⟨N₀, b', hN₀, hb'⟩ :=
     Stacks.FinGenFromCover.exists_common_degree_family L (ι := {y : X // y ∈ F})
-      (fun i => d i.1) (fun i => hd i.1) fun i => b i.1
+      (fun i => d i.val) (fun i => hd i.val) fun i => b i.val
   have hN : 1 ≤ n * N₀ := Nat.one_le_iff_ne_zero.mpr (Nat.mul_ne_zero (by omega) (by omega))
   obtain ⟨a', ha'⟩ := Stacks.AmpleAffineAvoidance.exists_pow_of_dvd L a (dvd_mul_right n N₀) hN
   choose c hc using fun i =>
     Stacks.AmpleAffineAvoidance.exists_pow_of_dvd L (b' i) (dvd_mul_left N₀ n) hN
-  have hcoe : ∀ i, nvOpen L (c i) = nvOpen L (b i.1) := fun i =>
+  have hcoe : ∀ i, nvOpen L (c i) = nvOpen L (b i.val) := fun i =>
     TopologicalSpace.Opens.ext (by rw [coe_nvOpen, coe_nvOpen, hc i, hb' i])
-  refine ⟨n * N₀, a', F, c, hN, dvd_mul_right n N₀, ha', fun i => (hcoe i) ▸ haff i.1, ?_⟩
+  refine ⟨n * N₀, a', F, c, hN, dvd_mul_right n N₀, ha', fun i => (hcoe i) ▸ haff i.val, ?_⟩
   intro x _
   obtain ⟨y, hy, hxy⟩ := Set.mem_iUnion₂.mp (hF (Set.mem_univ x))
   refine TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨y, hy⟩, ?_⟩
@@ -333,7 +333,7 @@ theorem exists_ratio_of_affine_cover {N : ℕ} (a : powSections L N)
     have h0 : X.presheaf.map (homOfLE (hDV i)).op (z i)
         = X.presheaf.map (homOfLE (hDV i)).op (f i) ^ e i
           * X.presheaf.map (homOfLE (hDU i)).op g := hz i
-    show X.presheaf.map (homOfLE (h.trans (hDV i))).op (f i ^ (k - e i) * z i)
+    change X.presheaf.map (homOfLE (h.trans (hDV i))).op (f i ^ (k - e i) * z i)
       = X.presheaf.map (homOfLE (h.trans (hDV i))).op (f i) ^ k
           * X.presheaf.map (homOfLE (h.trans (hDU i))).op g
     rw [← map_res_res h (hDV i) (f i ^ (k - e i) * z i)]

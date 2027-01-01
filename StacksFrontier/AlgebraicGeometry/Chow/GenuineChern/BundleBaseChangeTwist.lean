@@ -69,7 +69,8 @@ theorem exists_chart_baseChangeHom (x' : X') :
               (((Scheme.Modules.pullbackPushforwardAdjunction g).homEquiv _ _ hE.inv).val.app
                 (op U) x))) := by
   obtain ⟨W, W', h, hx⟩ := exists_affineZariskiSite_le_preimage g x'
-  exact ⟨W'.toOpens, W'.2, hx, W.toOpens, W.2, h, baseChangeGradedHom g E hqc E' hqc' hE W W' h,
+  exact ⟨W'.toOpens, W'.property, hx, W.toOpens, W.property, h,
+      baseChangeGradedHom g E hqc E' hqc' hE W W' h,
     irrelevant_le_baseChangeGradedHom g E hqc E' hqc' hE W W' h,
     chart_baseChangeHom g E hqc E' hqc' hE W W' h,
     baseChangeGradedHom_of_one g E E' hE hqc hqc' W W' h⟩

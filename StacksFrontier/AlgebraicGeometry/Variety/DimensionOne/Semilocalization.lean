@@ -43,11 +43,11 @@ variable {A : Type*} [CommRing A]
 /-- The elements outside every prime ideal in a finite family. -/
 @[stacks 09N6 "the multiplicative system"]
 public abbrev primeFamilyCompl (s : Finset {p : Ideal A // p.IsPrime}) : Submonoid A :=
-  ⨅ p ∈ s, p.1.primeCompl (hp := p.2)
+  ⨅ p ∈ s, p.val.primeCompl (hp := p.property)
 
 private lemma primeFamilyCompl_disjoint_iff {s : Finset {p : Ideal A // p.IsPrime}}
     {p : Ideal A} :
-    Disjoint (primeFamilyCompl s : Set A) (p : Set A) ↔ ∃ q ∈ s, p ≤ q.1 := by
+    Disjoint (primeFamilyCompl s : Set A) (p : Set A) ↔ ∃ q ∈ s, p ≤ q.val := by
   classical
   constructor
   · intro hd
@@ -57,14 +57,14 @@ private lemma primeFamilyCompl_disjoint_iff {s : Finset {p : Ideal A // p.IsPrim
       by_contra hn
       apply (Set.disjoint_left.mp hd) ?_ hx
       simpa [primeFamilyCompl, Ideal.mem_primeCompl_iff] using
-        (show ∀ q ∈ s, x ∉ q.1 from fun q hq hxq =>
+        (show ∀ q ∈ s, x ∉ q.val from fun q hq hxq =>
           hn (Set.mem_biUnion (Finset.mem_coe.2 (Finset.mem_image_of_mem Subtype.val hq)) hxq))
     obtain ⟨q, hq, hpq⟩ :=
       (Ideal.subset_union_prime (s := s.image Subtype.val) (f := id)
         (a := ⊥) (b := ⊥) (I := p) (by
           intro q hq _ _
           rcases Finset.mem_image.mp hq with ⟨r, hr, rfl⟩
-          exact r.2)).mp hsub
+          exact r.property)).mp hsub
     rcases Finset.mem_image.mp hq with ⟨r, hr, rfl⟩
     exact ⟨r, hr, hpq⟩
   · rintro ⟨q, hq, hpq⟩
@@ -72,33 +72,33 @@ private lemma primeFamilyCompl_disjoint_iff {s : Finset {p : Ideal A // p.IsPrim
     have hxS' : ∀ (a : Ideal A) (b : a.IsPrime),
         (⟨a, b⟩ : {p : Ideal A // p.IsPrime}) ∈ s → x ∉ a := by
       simpa [primeFamilyCompl, Ideal.mem_primeCompl_iff] using hxS
-    exact hxS' q.1 q.2 hq (hpq hxp)
+    exact hxS' q.val q.property hq (hpq hxp)
 
 private lemma primeFamilyCompl_member_disjoint {s : Finset {p : Ideal A // p.IsPrime}}
     (q : {p : Ideal A // p.IsPrime}) (hq : q ∈ s) :
-    Disjoint (primeFamilyCompl s : Set A) (q.1 : Set A) :=
+    Disjoint (primeFamilyCompl s : Set A) (q.val : Set A) :=
   primeFamilyCompl_disjoint_iff.mpr ⟨q, hq, le_rfl⟩
 
 private lemma isPrime_map_member {s : Finset {p : Ideal A // p.IsPrime}} (B : Type*)
     [CommRing B] [Algebra A B] [IsLocalization (primeFamilyCompl s) B]
-    (q : {p : Ideal A // p.IsPrime}) (hq : q ∈ s) : (q.1.map (algebraMap A B)).IsPrime :=
-  IsLocalization.isPrime_of_isPrime_disjoint (primeFamilyCompl s) B q.1 q.2
+    (q : {p : Ideal A // p.IsPrime}) (hq : q ∈ s) : (q.val.map (algebraMap A B)).IsPrime :=
+  IsLocalization.isPrime_of_isPrime_disjoint (primeFamilyCompl s) B q.val q.property
     (primeFamilyCompl_member_disjoint q hq)
 
 private lemma maximalSpectrum_under_eq_of_le_member
     {s : Finset {p : Ideal A // p.IsPrime}} {B : Type*} [CommRing B] [Algebra A B]
     [IsLocalization (primeFamilyCompl s) B] (m : MaximalSpectrum B)
     (q : {p : Ideal A // p.IsPrime}) (hq : q ∈ s)
-    (hsub : m.asIdeal.under A ≤ q.1) : m.asIdeal.under A = q.1 := by
+    (hsub : m.asIdeal.under A ≤ q.val) : m.asIdeal.under A = q.val := by
   rw [m.isMaximal.eq_of_le (isPrime_map_member B q hq).ne_top
     ((IsLocalization.map_under (primeFamilyCompl s) B m.asIdeal).symm.trans_le
       (Ideal.map_mono hsub))]
-  exact IsLocalization.under_map_of_isPrime_disjoint (primeFamilyCompl s) B q.2
+  exact IsLocalization.under_map_of_isPrime_disjoint (primeFamilyCompl s) B q.property
     (primeFamilyCompl_member_disjoint q hq)
 
 private lemma exists_under_le_member {s : Finset {p : Ideal A // p.IsPrime}} {B : Type*}
     [CommRing B] [Algebra A B] [IsLocalization (primeFamilyCompl s) B]
-    (m : MaximalSpectrum B) : ∃ q ∈ s, m.asIdeal.under A ≤ q.1 :=
+    (m : MaximalSpectrum B) : ∃ q ∈ s, m.asIdeal.under A ≤ q.val :=
   primeFamilyCompl_disjoint_iff.mp
     ((IsLocalization.isPrime_iff_isPrime_disjoint (primeFamilyCompl s) B m.asIdeal).mp
       m.isMaximal.isPrime).2
@@ -135,8 +135,8 @@ public theorem bijOn_under_maximalSpectrum_localization_primeFamilyCompl
     (s : Finset {p : Ideal A // p.IsPrime})
     {B : Type*} [CommRing B] [Algebra A B] [IsLocalization (primeFamilyCompl s) B] :
     Set.BijOn (fun m : MaximalSpectrum B => m.asIdeal.under A) Set.univ
-      {p : Ideal A | (∃ q ∈ s, p = q.1) ∧
-        ∀ q ∈ s, p ≤ q.1 → p = q.1} := by
+      {p : Ideal A | (∃ q ∈ s, p = q.val) ∧
+        ∀ q ∈ s, p ≤ q.val → p = q.val} := by
   refine ⟨?_, fun m _ n _ h => maximalSpectrum_under_injective (s := s) h, ?_⟩
   · intro m _
     obtain ⟨q, hq, hpq⟩ := exists_under_le_member (s := s) m

@@ -124,7 +124,7 @@ public theorem surjective_mapIsomorphismClasses_of_iso
   obtain ⟨t, ht⟩ := h ((isomorphismClasses 𝓖 h𝓖).map e.inv z)
   refine ⟨(isomorphismClasses 𝓕 h𝓕).map e.hom t, ?_⟩
   rw [mapIsomorphismClasses_naturality h𝓕 h𝓖 φ e.hom t, ht,
-    ← FunctorToTypes.map_comp_apply, e.inv_hom_id, FunctorToTypes.map_id_apply]
+    ← Functor.map_comp_apply, e.inv_hom_id, Functor.map_id_apply]
 
 namespace Artin
 
@@ -223,13 +223,13 @@ section General
 
 variable (R : Deformation.CompleteLocalAlgCat.{u, u, u} Λ k)
     (H : BasedFunctor
-      (BasedCategory.ofFunctor (CategoryOfElements.π (Deformation.restrictedCoyoneda R)))
+      (BasedCategory.ofFunctor (Functor.Elements.π (Deformation.restrictedCoyoneda R)))
       (BasedCategory.ofFunctor C.projection))
     (r : H.toFunctor.op ⋙ deformationForget C ⟶ (Functor.const _).obj x)
     (g : Spec (.of R) ⟶ U.left)
     (hbase : ∀ α, schemeMap (p ⋙ Over.post B.inclusion)
-      (deformationPointBase C (H.obj α) α.1 (H.w_obj α)) hx (r.app (.op α)) =
-        Spec.map (CommRingCat.ofHom α.2.hom.toRingHom) ≫ g)
+      (deformationPointBase C (H.obj α) α.obj (H.w_obj α)) hx (r.app (.op α)) =
+        Spec.map (CommRingCat.ofHom α.val.hom.toRingHom) ≫ g)
     (hclosed : ∀ α, (C.objects (H.obj α)).arrow ≫ r.app (.op α) = r₀)
     (hpoints : ∀ (A : Deformation.ArtinianLocalAlgCat.{u, u, u} Λ k)
       (f : Spec (.of A) ⟶ U.left),
@@ -266,21 +266,21 @@ public theorem surjective_mapIsomorphismClasses_of_extendsAtArtinianBase
   intro z
   obtain ⟨y, rfl⟩ := Deformation.classOf_surjective
     (BasedCategory.ofFunctor C.projection) hpC A z
-  have hyA : C.projection.obj y.1 = A := y.2
-  obtain ⟨b, hb⟩ := hext x₀ (C.objects y.1).point hx₀
-    (deformationPointBase C y.1 A hyA) (C.objects y.1).arrow
-    (deformationObject_residueMap C y.1 A hyA)
+  have hyA : C.projection.obj y.val = A := y.property
+  obtain ⟨b, hb⟩ := hext x₀ (C.objects y.val).point hx₀
+    (deformationPointBase C y.val A hyA) (C.objects y.val).arrow
+    (deformationObject_residueMap C y.val A hyA)
     r₀ (by
-      show Spec.map (𝟙 (CommRingCat.of k)) ≫
+      change Spec.map (𝟙 (CommRingCat.of k)) ≫
           schemeMap (p ⋙ Over.post B.inclusion) hx₀ hx r₀ =
         schemeMap (p ⋙ Over.post B.inclusion) hx₀ hx r₀
       simp)
   obtain ⟨β, a, ha, -⟩ := restriction_lifts_deformationObject B S hS p hp hx₀ C R H U hx r r₀ g
-    hbase hclosed hpoints y.1 b hb
+    hbase hclosed hpoints y.val b hb
   have := ha
-  have hβ : β.1 = A :=
+  have hβ : β.obj = A :=
     (H.w_obj β).symm.trans
-      ((IsHomLift.domain_eq C.projection (𝟙 (C.projection.obj y.1)) a).trans hyA)
+      ((IsHomLift.domain_eq C.projection (𝟙 (C.projection.obj y.val)) a).trans hyA)
   refine ⟨Deformation.classOf _ (Deformation.categoryOfElements_projection_isCofibered
     (Deformation.restrictedCoyoneda R)) ⟨β, hβ⟩, ?_⟩
   have ha' : C.projection.IsHomLift (𝟙 A) a :=

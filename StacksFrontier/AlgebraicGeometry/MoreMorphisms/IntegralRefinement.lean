@@ -186,19 +186,19 @@ public theorem exists_isAffine_etale_surjective (p : U ⟶ X) [Etale p] [Surject
     exact ⟨v, by rw [Scheme.Hom.comp_apply, hv]⟩
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover
     (fun i : U.affineCover.I₀ => Set.range (U.affineCover.f i ≫ p).base) hopen hcov
-  refine ⟨∐ (fun i : (t : Set U.affineCover.I₀) => U.affineCover.X i.1),
-    Sigma.desc (fun i : (t : Set U.affineCover.I₀) => U.affineCover.f i.1),
+  refine ⟨∐ (fun i : (t : Set U.affineCover.I₀) => U.affineCover.X i.val),
+    Sigma.desc (fun i : (t : Set U.affineCover.I₀) => U.affineCover.f i.val),
     inferInstance, IsZariskiLocalAtSource.sigmaDesc (fun _ => inferInstance), ?_⟩
   constructor
   intro y
   have hy := ht (Set.mem_univ y)
   simp only [Set.mem_iUnion, exists_prop] at hy
   obtain ⟨i, hi, v, hv⟩ := hy
-  refine ⟨Sigma.ι (fun i : (t : Set U.affineCover.I₀) => U.affineCover.X i.1) ⟨i, hi⟩ v, ?_⟩
-  have hcomp : Sigma.ι (fun i : (t : Set U.affineCover.I₀) => U.affineCover.X i.1) ⟨i, hi⟩ ≫
-      (Sigma.desc (fun i : (t : Set U.affineCover.I₀) => U.affineCover.f i.1) ≫ p)
+  refine ⟨Sigma.ι (fun i : (t : Set U.affineCover.I₀) => U.affineCover.X i.val) ⟨i, hi⟩ v, ?_⟩
+  have hcomp : Sigma.ι (fun i : (t : Set U.affineCover.I₀) => U.affineCover.X i.val) ⟨i, hi⟩ ≫
+      (Sigma.desc (fun i : (t : Set U.affineCover.I₀) => U.affineCover.f i.val) ≫ p)
       = U.affineCover.f i ≫ p := by
-    rw [← Category.assoc, Sigma.ι_desc]
+    rw [← Category.assoc, Sigma.ι_comp_desc]
   rw [← Scheme.Hom.comp_apply, hcomp]
   exact hv
 
@@ -532,7 +532,7 @@ public theorem preimage_openImmersionGraphCompl [IsOpenImmersion j] [IsIntegralH
     [Etale (j ≫ ν)] [IsSeparated (j ≫ ν)] :
     graphComparison j ν ⁻¹ᵁ openImmersionGraphCompl j ν = diagonalComplement (j ≫ ν) := by
   refine TopologicalSpace.Opens.ext ?_
-  show (graphComparison j ν).base ⁻¹' ((Set.range (openImmersionGraph j ν).base)ᶜ) = _
+  change (graphComparison j ν).base ⁻¹' ((Set.range (openImmersionGraph j ν).base)ᶜ) = _
   rw [Set.preimage_compl, preimage_range_openImmersionGraph]
   rfl
 

@@ -255,9 +255,9 @@ theorem hasCompactifiableCovers_of_isFlat {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Ty
     Space.isOpenSubspace_subfunctorRange B S hS (hWj j) (hι j)
   have hOW : ∀ j, Subfunctor.range (ι j) ≤ W.preimage g := by
     rintro j T _ ⟨y, rfl⟩
-    show g.app T ((ι j).app T y) ∈ W.obj T
-    rw [← FunctorToTypes.comp, hιq j, FunctorToTypes.comp]
-    exact ((q j).app T y).2
+    change g.app T ((ι j).app T y) ∈ W.obj T
+    rw [← NatTrans.comp_app_apply, hιq j, NatTrans.comp_app_apply]
+    exact ((q j).app T y).property
   have hx : ∀ j, ∃ x : algebraicSpaceStack.{u, w} B S hS (Subfunctor.range (ι j)).toFunctor
       (hO j).1 ⟶ 𝒳, Nonempty (x ≫ f ≅ algebraicSpaceStackMap.{u, w} B S hS (hO j).1 hY
         ((Subfunctor.range (ι j)).ι ≫ g)) := by
@@ -304,13 +304,14 @@ theorem hasCompactifiableCovers_of_isFlat {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Ty
   choose Nf hNf hNfqc jf hNfO hyNf using hpiece
   have hK : IsCompact K := Space.isCompact_range_of_isQuasiCompactSpace B S hS hWg hWgqc
   obtain ⟨t, ht⟩ := hK.elim_finite_subcover
-    (fun y : K => Set.range (Space.pointsMap B S hS (Nf y.1 y.2).toFunctor (Nf y.1 y.2).ι))
-    (fun y => Space.isOpen_range_pointsMap_of_isOpenImmersion B S hS _ (hNf y.1 y.2).2)
+    (fun y : K =>
+      Set.range (Space.pointsMap B S hS (Nf y.val y.property).toFunctor (Nf y.val y.property).ι))
+    (fun y => Space.isOpen_range_pointsMap_of_isOpenImmersion B S hS _ (hNf y.val y.property).2)
     (fun y hy => Set.mem_iUnion.2 ⟨⟨y, hy⟩, hyNf y hy⟩)
-  let idx : Fin t.card → K := fun k => (t.equivFin.symm k).1
-  let U : Fin t.card → Subfunctor Y' := fun k => Nf (idx k).1 (idx k).2
+  let idx : Fin t.card → K := fun k => (t.equivFin.symm k).val
+  let U : Fin t.card → Subfunctor Y' := fun k => Nf (idx k).val (idx k).property
   have hU : ∀ k, Space.IsOpenSubspace B S hS (U k) := fun k => hNf _ _
-  have hUO : ∀ k, U k ≤ Subfunctor.range (ι (jf (idx k).1 (idx k).2)) := fun k => hNfO _ _
+  have hUO : ∀ k, U k ≤ Subfunctor.range (ι (jf (idx k).val (idx k).property)) := fun k => hNfO _ _
   refine HasSectionCovers.hasCompactifiableCover
     ((hasSectionCovers_of_sections_of_isGerbeOver_cover f hf W hW hfW V hV hG t.card
     hY' hY'qc hY'qs g hgp (V.preimage g) (Space.isOpenSubspace_preimage B S hS g V hY hY' hV)
@@ -326,9 +327,9 @@ theorem hasCompactifiableCovers_of_isFlat {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Ty
     refine Set.mem_iUnion.2 ⟨t.equivFin ⟨i, hi⟩, ?_⟩
     have hidx : idx (t.equivFin ⟨i, hi⟩) = i := by
       simp only [idx, Equiv.symm_apply_apply]
-    show y ∈ Set.range (Space.pointsMap B S hS (Nf (idx (t.equivFin ⟨i, hi⟩)).1
-      (idx (t.equivFin ⟨i, hi⟩)).2).toFunctor (Nf (idx (t.equivFin ⟨i, hi⟩)).1
-        (idx (t.equivFin ⟨i, hi⟩)).2).ι)
+    change y ∈ Set.range (Space.pointsMap B S hS (Nf (idx (t.equivFin ⟨i, hi⟩)).val
+      (idx (t.equivFin ⟨i, hi⟩)).property).toFunctor (Nf (idx (t.equivFin ⟨i, hi⟩)).val
+        (idx (t.equivFin ⟨i, hi⟩)).property).ι)
     rw [hidx]
     exact hyi
   · rintro _ ⟨v, rfl⟩

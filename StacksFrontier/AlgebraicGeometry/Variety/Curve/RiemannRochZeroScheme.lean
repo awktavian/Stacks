@@ -129,11 +129,11 @@ public theorem curveChernDegree_eq_cycleDegree_zeroScheme
         ((Scheme.Modules.pullback (𝟙 X)).obj L) (t.eval (op ⊤))).subscheme,
       relativeDimension (fieldChowSituation k).dimensionFunction (𝟙 X ≫ p)
           ((Stacks.Divisors.zeroScheme X ((Scheme.Modules.pullback (𝟙 X)).obj L)
-            (t.eval (op ⊤))).subschemeι ξ.1) = 0 →
+            (t.eval (op ⊤))).subschemeι ξ.val) = 0 →
         Function.Injective (ConcreteCategory.hom
           ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u}
             ((Stacks.Divisors.zeroScheme X ((Scheme.Modules.pullback (𝟙 X)).obj L)
-              (t.eval (op ⊤))).subschemeι ξ.1)).map
+              (t.eval (op ⊤))).subschemeι ξ.val)).map
             ((Scheme.Modules.toPresheaf X).map
               (((Scheme.Modules.pullback (𝟙 X)).obj L).unitHomEquiv.symm t))))) :
     curveChernDegree k p hdim (firstChernComponentCycleRule (fieldChowSituation k) p 0 L) =
@@ -143,7 +143,7 @@ public theorem curveChernDegree_eq_cycleDegree_zeroScheme
             (t.eval (op ⊤))).subschemeι ≫ 𝟙 X) 0) := by
   have h02SQ := Stacks.ChernCap42.firstChernClassCapOfInvertible_closedSubscheme_eq_zeroScheme
     (fieldChowSituation k) p (𝟙 X) 0 L t hY hD hs
-  show chowDegree (fieldChowSituation k) (fieldChowSituation_dimensionFunction_eq_zero k) p
+  change chowDegree (fieldChowSituation k) (fieldChowSituation_dimensionFunction_eq_zero k) p
       (IsLocalRing.closedPoint k)
       (firstChernClassCapOfInvertible (fieldChowSituation k) p 0 L
         (cycleAssociatedToClosedSubscheme (fieldChowSituation k) p (𝟙 X) (0 + 1))) = _
@@ -265,7 +265,7 @@ public theorem curveDegree_one_eq_curveChernDegree_of_isIntegral [IsIntegral X]
       s.eval (op ⊤)) :
     curveDegree k p hdim L 1 =
       curveChernDegree k p hdim (firstChernComponentCycleRule (fieldChowSituation k) p 0 L) :=
-  have : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L := hL
+  have : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L := hL
   (invertibleCurveDegree_eq_curveDegree_one k p hdim L).symm.trans
     (invertibleCurveDegree_eq_curveChernDegree_of_isIntegral k p hdim L s hs t ht)
 

@@ -227,7 +227,7 @@ def ApproximationStage (Good : DerivedCategory C → Prop) (K : DerivedCategory 
 variable {Good : DerivedCategory C → Prop} {K : DerivedCategory C}
   (start : ApproximationStage Good K 0)
   (step : ∀ (n : ℕ) (s : ApproximationStage Good K n),
-    ∃ (s' : ApproximationStage Good K (n + 1)) (g : s.1.1 ⟶ s'.1.1), g ≫ s'.1.2 = s.1.2)
+    ∃ (s' : ApproximationStage Good K (n + 1)) (g : s.val.1 ⟶ s'.val.1), g ≫ s'.val.2 = s.val.2)
 
 /-- The tower of stages built from a first stage by choosing a successor at every level. -/
 def approximationTower : ∀ n : ℕ, ApproximationStage Good K n :=
@@ -235,7 +235,7 @@ def approximationTower : ∀ n : ℕ, ApproximationStage Good K n :=
 
 /-- The transition maps of `approximationTower`. -/
 def approximationTowerMap (n : ℕ) :
-    (approximationTower start step n).1.1 ⟶ (approximationTower start step (n + 1)).1.1 :=
+    (approximationTower start step n).val.1 ⟶ (approximationTower start step (n + 1)).val.1 :=
   (step n (approximationTower start step n)).choose_spec.choose
 
 /-- The system `ℕ ⥤ D(C)` of the tower. -/
@@ -250,7 +250,7 @@ theorem approximationTowerFunctor_map_succ (n : ℕ) :
 
 /-- The maps of the system to `K`. -/
 def approximationTowerι (n : ℕ) : (approximationTowerFunctor start step).obj n ⟶ K :=
-  (approximationTower start step n).1.2
+  (approximationTower start step n).val.2
 
 /-- The chosen transition maps are compatible with the maps to `K`. -/
 theorem approximationTowerMap_comp_ι (n : ℕ) :
@@ -292,12 +292,12 @@ theorem approximationTowerFunctor_map_comp_ι {n j : ℕ} (f : n ⟶ j) :
 /-- The map `Kₙ ⟶ K` is an isomorphism on cohomology in every degree `≥ -n`. -/
 theorem isIso_homologyFunctor_map_approximationTowerι (n : ℕ) (i : ℤ) (hi : -(n : ℤ) ≤ i) :
     IsIso ((DerivedCategory.homologyFunctor C i).map (approximationTowerι start step n)) :=
-  (approximationTower start step n).2.2 i hi
+  (approximationTower start step n).property.2 i hi
 
 /-- Every member of the system satisfies `Good`. -/
 theorem good_approximationTowerFunctor_obj (n : ℕ) :
     Good ((approximationTowerFunctor start step).obj n) :=
-  (approximationTower start step n).2.1
+  (approximationTower start step n).property.1
 
 /-- The cocone on the cohomology of the tower given by the cohomology of its maps to `K`. -/
 def approximationTowerHomologyCocone (i : ℤ) :
@@ -356,8 +356,8 @@ theorem isHomotopyColimitWith_approximationTower :
     rw [approximationTowerFunctor_map_comp_ι, sub_self]
   obtain ⟨b, hb⟩ := Triangle.yoneda_exact₂ _ hT₀ (Sigma.desc c) hφ
   have hιb : ∀ n, Sigma.ι F.obj n ≫ p₀ ≫ b = c n := fun n => by
-    show Sigma.ι F.obj n ≫ (Triangle.mk φ p₀ q₀).mor₂ ≫ b = c n
-    rw [← hb, Sigma.ι_desc]
+    change Sigma.ι F.obj n ≫ (Triangle.mk φ p₀ q₀).mor₂ ≫ b = c n
+    rw [← hb, Sigma.ι_comp_desc]
   have hbiso : IsIso b := by
     rw [DerivedCategory.isIso_iff]
     intro i
@@ -367,7 +367,7 @@ theorem isHomotopyColimitWith_approximationTower :
         e.hom ≫ H.map b := by
       refine colimit.hom_ext fun n => ?_
       rw [colimit.ι_desc]
-      show H.map (c n) = colimit.ι (F ⋙ H) n ≫ e.hom ≫ H.map b
+      change H.map (c n) = colimit.ι (F ⋙ H) n ≫ e.hom ≫ H.map b
       rw [reassoc_of% (he n), ← H.map_comp, Category.assoc, hιb]
     have h₁ : IsIso (colimit.desc (F ⋙ H) (approximationTowerHomologyCocone start step i)) :=
       inferInstanceAs (IsIso ((colimit.isColimit _).coconePointUniqueUpToIso
@@ -406,16 +406,10 @@ theorem hasColimitsOfShape_discrete_nat_derivedCategory :
 /-- The cohomology sheaves of an object of the derived category of `𝒪_X`-modules, at any model,
 commute with direct sums indexed by `ℕ`. -/
 theorem preservesColimitsOfShape_discrete_nat_homologyFunctor (i : ℤ) :
-    PreservesColimitsOfShape (Discrete ℕ) (DerivedCategory.homologyFunctor X.Modules i) := by
-  have := Stacks.SmallDerivedCategory.derivedCategoryQ_preservesCoproducts X.Modules (ULift.{u} ℕ)
-  have := Stacks.HomologyColimit.preservesColimitsOfShape_homologyFunctor (A := X.Modules)
-    (J := Discrete (ULift.{u} ℕ)) (ComplexShape.up ℤ) i
-  have : PreservesColimitsOfShape (Discrete (ULift.{u} ℕ))
-      (DerivedCategory.Q ⋙ DerivedCategory.homologyFunctor X.Modules i) :=
-    preservesColimitsOfShape_of_natIso (DerivedCategory.homologyFunctorFactors X.Modules i).symm
-  have := preservesColimitsOfShape_discrete_of_essSurj_comp DerivedCategory.Q
-    (DerivedCategory.homologyFunctor X.Modules i) (ULift.{u} ℕ)
-  exact preservesColimitsOfShape_of_equiv (Discrete.equivalence (Equiv.ulift.{u, 0} (α := ℕ))) _
+    PreservesColimitsOfShape (Discrete ℕ) (DerivedCategory.homologyFunctor X.Modules i) :=
+  have := Stacks.Duality.preservesColimitsOfShape_derivedHomologyFunctor
+    X.Modules (J := ULift.{u} ℕ) i
+  preservesColimitsOfShape_of_equiv (Discrete.equivalence Equiv.ulift) _
 
 end SchemeCoproducts
 
@@ -641,10 +635,11 @@ theorem exists_perfect_hocolim_of_isPseudoCoherent_of_supportedOn [CompactSpace 
   let start : ApproximationStage Good K 0 :=
     ⟨⟨P₀, α₀⟩, ⟨hP₀, hP₀T⟩, fun i hi => hα₀ i (by omega)⟩
   have step : ∀ (n : ℕ) (s : ApproximationStage Good K n),
-      ∃ (s' : ApproximationStage Good K (n + 1)) (g : s.1.1 ⟶ s'.1.1), g ≫ s'.1.2 = s.1.2 := by
+      ∃ (s' : ApproximationStage Good K (n + 1)) (g : s.val.1 ⟶
+          s'.val.1), g ≫ s'.val.2 = s.val.2 := by
     intro n s
     obtain ⟨P', α', g, hgood, hiso, hcomm⟩ :=
-      exists_approximation_step hT hTc hK hpc n s.1.2 s.2.1.1
+      exists_approximation_step hT hTc hK hpc n s.val.2 s.property.1.1
     exact ⟨⟨⟨P', α'⟩, hgood, fun i hi => hiso i (by omega)⟩, g, hcomm⟩
   have := hasColimitsOfShape_discrete_nat_derivedCategory X
   have := hasExactColimitsOfShape_nat_modules X

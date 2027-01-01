@@ -107,10 +107,6 @@ open CategoryTheory AlgebraicGeometry TopologicalSpace Opposite
 open AlgebraicGeometry.ProjectiveSpectrum.Proj
 open Stacks.AlgebraicGeometry.ProjTwistSections
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-  Stacks.SheafOfModules.TensorSheafification.structureSheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
-
 universe u w
 
 namespace Stacks.AlgebraicGeometry.ProjTwistPowers
@@ -146,7 +142,7 @@ theorem exists_pos_degree_basicOpen (hgen : Algebra.adjoin (𝒜 0) ((𝒜 1 : S
   obtain ⟨f, hxf⟩ := ProjDegreeOneTriv.exists_mem_basicOpen_degreeOne 𝒜 hgen x
   refine ⟨i + 1, Nat.le_add_left 1 i,
     ⟨GradedRing.proj 𝒜 i g * (f : S),
-      SetLike.mul_mem_graded (SetLike.coe_mem _) f.2⟩, ?_⟩
+      SetLike.mul_mem_graded (SetLike.coe_mem _) f.property⟩, ?_⟩
   rw [show ((⟨GradedRing.proj 𝒜 i g * (f : S), _⟩ : 𝒜 (i + 1)) : S)
       = GradedRing.proj 𝒜 i g * (f : S) from rfl,
     AlgebraicGeometry.Proj.basicOpen_mul]
@@ -163,7 +159,7 @@ theorem whereInvertible_one_eq_top (hgen : Algebra.adjoin (𝒜 0) ((𝒜 1 : Se
   obtain ⟨g, hg⟩ := ProjDegreeOneTriv.exists_mem_basicOpen_degreeOne 𝒜 hgen x
   rw [GoodOpenClose.whereInvertible_eq_iSup_basicOpen_mul 𝒜 1]
   refine Opens.mem_iSup.mpr ⟨0, Opens.mem_iSup.mpr
-    ⟨⟨(g : S), by simpa using g.2⟩, Opens.mem_iSup.mpr
+    ⟨⟨(g : S), by simp⟩, Opens.mem_iSup.mpr
       ⟨⟨1, SetLike.one_mem_graded 𝒜⟩, ?_⟩⟩⟩
   simpa using (AlgebraicGeometry.Proj.mem_basicOpen 𝒜 (g : S) x).mp hg
 

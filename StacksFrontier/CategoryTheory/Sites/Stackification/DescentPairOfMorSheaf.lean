@@ -70,10 +70,10 @@ theorem eq_of_locallyEqual_of_isMorSheaf
   let y₀ : p.Fiber V := Fiber.mk (rfl : p.obj y = V)
   let x₀ : p.Fiber U := Fiber.mk (rfl : p.obj x = U)
   let y' := pullbackFiber p y₀ s
-  let π : y'.1 ⟶ y := IsPreFibered.pullbackMap y₀.2 s
-  have : p.IsCartesian s π := IsPreFibered.pullbackMap.IsCartesian y₀.2 s
+  let π : y'.val ⟶ y := IsPreFibered.pullbackMap y₀.property s
+  have : p.IsCartesian s π := IsPreFibered.pullbackMap.IsCartesian y₀.property s
   have key : ∀ c : x ⟶ y, p.map a = p.map c →
-      ∃ (c' : x ⟶ y'.1) (_ : p.IsHomLift (𝟙 U) c'), c' ≫ π = c := fun c hc ↦ by
+      ∃ (c' : x ⟶ y'.val) (_ : p.IsHomLift (𝟙 U) c'), c' ≫ π = c := fun c hc ↦ by
     have : p.IsHomLift s c := by
       change p.IsHomLift (p.map a) c
       rw [hc]
@@ -83,8 +83,8 @@ theorem eq_of_locallyEqual_of_isMorSheaf
   obtain ⟨b', hb'l, hb'⟩ := key b hab
   have hmn : (⟨a', ha'l⟩ : x₀ ⟶ y') = ⟨b', hb'l⟩ := by
     refine eq_of_pullbackFiberHom_locally_eq (p := p) (hmor U x₀ y') hR fun W f hf ↦ ?_
-    let φf : (pullbackFiber p x₀ f).1 ⟶ x := IsPreFibered.pullbackMap x₀.2 f
-    have : p.IsCartesian f φf := IsPreFibered.pullbackMap.IsCartesian x₀.2 f
+    let φf : (pullbackFiber p x₀ f).val ⟶ x := IsPreFibered.pullbackMap x₀.property f
+    have : p.IsCartesian f φf := IsPreFibered.pullbackMap.IsCartesian x₀.property f
     have hφ : R.arrows (p.map φf) := by
       rw [IsHomLift.fac' p f φf, eqToHom_refl, Category.comp_id]
       exact R.downward_closed hf _
@@ -95,9 +95,9 @@ theorem eq_of_locallyEqual_of_isMorSheaf
       rw [Category.assoc, Category.assoc, ha', hb']
       exact hloc φf hφ
     apply Fiber.hom_ext
-    have : p.IsCartesian f (IsPreFibered.pullbackMap y'.2 f) :=
-      IsPreFibered.pullbackMap.IsCartesian y'.2 f
-    refine IsCartesian.ext p f (IsPreFibered.pullbackMap y'.2 f) _ _ ?_
+    have : p.IsCartesian f (IsPreFibered.pullbackMap y'.property f) :=
+      IsPreFibered.pullbackMap.IsCartesian y'.property f
+    refine IsCartesian.ext p f (IsPreFibered.pullbackMap y'.property f) _ _ ?_
     rw [pullbackFiberHom_fac, pullbackFiberHom_fac]
     exact h₂
   rw [← ha', ← hb', show a' = b' from congrArg Fiber.fiberInclusion.map hmn]
@@ -145,7 +145,7 @@ theorem essImage_pullbackFiber_toDescentPair (U : 𝒞) (x' : (q.descentPairProj
         (Fiber.mk hx)) ≅ (Fiber.mk hV) := Fiber.isoMk e he
   have hcmp : (Fiber.mk hV : (q.descentPairProj J).Fiber V) ≅
       pullbackFiber (q.descentPairProj J) (Fiber.mk hA) f :=
-    (fiberIsoOfCartesian f (IsPreFibered.pullbackMap (Fiber.mk hA).2 f)
+    (fiberIsoOfCartesian f (IsPreFibered.pullbackMap (Fiber.mk hA).property f)
       (DescentMor.mk (DescentPairData.pullbackHom A f))
       (IsPreFibered.pullbackMap.IsCartesian _ _) hcart).symm
   exact ⟨Fiber.mk hx, ⟨hfib ≪≫ hcmp⟩⟩

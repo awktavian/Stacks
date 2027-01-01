@@ -83,27 +83,28 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The small étale ringed site of an algebraic space localized at an étale chart `U`: the slice
 `(X_étale/U, 𝒪_X|_U)`.  Its objects live in `Type (u + 1)`, as those of the small étale site
 itself do. -/
-noncomputable abbrev smallEtaleLocalization (U : SmallEtale B S hS X.1) :
+noncomputable abbrev smallEtaleLocalization (U : SmallEtale B S hS X.obj) :
     RingedSite.{u + 1, u, u} :=
-  (smallEtaleRingedSite B S hS X.1 X.2).localizationAtObject U
+  (smallEtaleRingedSite B S hS X.obj X.property).localizationAtObject U
 
 /-- The internal Hom of `𝒪_X`-modules is the internal Hom sheaf of Stacks 03EM at the small
 étale ringed site, on the nose. -/
-theorem smallEtaleInternalHom_eq_internalHomSheaf (G G' : Modules.{u, m} B S hS X.1 X.2) :
-    smallEtaleInternalHom B S hS X.1 X.2 G G' =
-      RingedSite.internalHomSheaf (smallEtaleRingedSite B S hS X.1 X.2) G G' := rfl
+theorem smallEtaleInternalHom_eq_internalHomSheaf (G G' : Modules.{u, m} B S hS X.obj X.property) :
+    smallEtaleInternalHom B S hS X.obj X.property G G' =
+      RingedSite.internalHomSheaf (smallEtaleRingedSite B S hS X.obj X.property) G G' := rfl
 
 /-- The internal Hom of the restrictions of two `𝒪_X`-modules to the slice at an étale chart is
 the internal Hom sheaf of Stacks 03EM at the localized ringed site, on the nose. -/
-theorem smallEtaleInternalHomOver_eq_internalHomSheaf (G G' : Modules.{u, m} B S hS X.1 X.2)
-    (U : SmallEtale B S hS X.1) :
-    smallEtaleInternalHomOver B S hS X.1 X.2 G G' U =
+theorem smallEtaleInternalHomOver_eq_internalHomSheaf (G G' : Modules.{u, m} B S hS X.obj
+    X.property)
+    (U : SmallEtale B S hS X.obj) :
+    smallEtaleInternalHomOver B S hS X.obj X.property G G' U =
       RingedSite.internalHomSheaf (smallEtaleLocalization B S hS X U)
         (G.over U) (G'.over U) := rfl
 
 /-- The small étale ringed site of the algebraic space represented by an étale scheme chart. -/
-noncomputable abbrev chartRingedSite (U : SmallEtale B S hS X.1) : RingedSite.{u + 1, u, u} :=
-  smallEtaleRingedSite B S hS (chartSpace B S hS X U).1 (chartSpace B S hS X U).2
+noncomputable abbrev chartRingedSite (U : SmallEtale B S hS X.obj) : RingedSite.{u + 1, u, u} :=
+  smallEtaleRingedSite B S hS (chartSpace B S hS X U).obj (chartSpace B S hS X U).property
 
 /-- **Stacks 0E8H at the localized ringed site.**  The restriction of the internal Hom of two
 `𝒪_X`-modules to the slice at an étale chart `U` is the internal Hom sheaf of the localization of
@@ -113,12 +114,13 @@ This is `AlgebraicGeometry.Space.smallEtaleInternalHomOverIso` with its target r
 `AlgebraicGeometry.Space.smallEtaleInternalHomOver_eq_internalHomSheaf`, which is an `rfl`; the
 spelling matters because it is the one
 `Stacks.SheafOfModules.InternalHom.siteEquivInternalHomIsoOfIso` consumes. -/
-noncomputable def smallEtaleInternalHomLocalizationIso (G G' : Modules.{u, m} B S hS X.1 X.2)
-    (U : SmallEtale B S hS X.1) :
-    (smallEtaleInternalHom B S hS X.1 X.2 G G').over U ≅
+noncomputable def smallEtaleInternalHomLocalizationIso (G G' : Modules.{u, m} B S hS X.obj
+    X.property)
+    (U : SmallEtale B S hS X.obj) :
+    (smallEtaleInternalHom B S hS X.obj X.property G G').over U ≅
       RingedSite.internalHomSheaf (smallEtaleLocalization B S hS X U)
         (G.over U) (G'.over U) :=
-  smallEtaleInternalHomOverIso B S hS X.1 X.2 G G' U
+  smallEtaleInternalHomOverIso B S hS X.obj X.property G G' U
 
 /-- **The chart restriction of the internal Hom is the internal Hom of the chart restrictions.**
 For `𝒪_X`-modules `G`, `G'` on an algebraic space and an étale scheme chart `U` of `X`,
@@ -136,15 +138,15 @@ ringed site, and the second is
 sites of Stacks 04M0, whose structure map is the identity by
 `AlgebraicGeometry.Space.reindexRing_chartLocalizationEquivalence`. -/
 noncomputable def chartSmallEtaleRestrictionInternalHomIso
-    (G G' : Modules.{u, m} B S hS X.1 X.2) (U : SmallEtale B S hS X.1) :
-    chartSmallEtaleRestriction' B S hS X (smallEtaleInternalHom B S hS X.1 X.2 G G') U ≅
-      smallEtaleInternalHom B S hS (chartSpace B S hS X U).1 (chartSpace B S hS X U).2
+    (G G' : Modules.{u, m} B S hS X.obj X.property) (U : SmallEtale B S hS X.obj) :
+    chartSmallEtaleRestriction' B S hS X (smallEtaleInternalHom B S hS X.obj X.property G G') U ≅
+      smallEtaleInternalHom B S hS (chartSpace B S hS X U).obj (chartSpace B S hS X U).property
         (chartSmallEtaleRestriction' B S hS X G U)
         (chartSmallEtaleRestriction' B S hS X G' U) :=
   by
   let Xs : RingedSite.{u + 1, u, u} := smallEtaleLocalization B S hS X U
   let Ych : RingedSite.{u + 1, u, u} := chartRingedSite B S hS X U
-  let eqv : Ych.C ≌ Xs.C := SmallEtale.chartLocalizationEquivalence B S hS X.1 U
+  let eqv : Ych.C ≌ Xs.C := SmallEtale.chartLocalizationEquivalence B S hS X.obj U
   haveI : eqv.functor.IsContinuous Ych.J Xs.J :=
     isContinuous_chartLocalization_chartSpace B S hS X U
   haveI : eqv.inverse.IsContinuous Xs.J Ych.J :=

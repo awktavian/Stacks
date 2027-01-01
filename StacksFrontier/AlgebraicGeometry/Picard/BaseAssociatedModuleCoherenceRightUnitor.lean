@@ -158,10 +158,10 @@ end Stacks.SheafOfModules.TransportCoherence
 
 namespace Stacks.SheafOfModules.RingedToposPullback
 
-open _root_.AlgebraicGeometry (RingedTopos)
+open _root_.AlgebraicGeometry (RingedSite)
 open _root_.Stacks.Sheaves.RingedToposModules (RingedToposHom)
 
-variable {Xt : RingedTopos.{v, u, w}} {Yt : RingedTopos.{v', u', w'}}
+variable {Xt : RingedSite.{u, v, w}} {Yt : RingedSite.{u', v', w'}}
   [Xt.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Yt.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
   [Xt.J.HasSheafCompose (forget RingCat.{w})] [Yt.J.HasSheafCompose (forget RingCat.{w'})]
@@ -246,33 +246,33 @@ private theorem e2 (τ : SiteKind) (M : S.Modules) :
 
 private theorem e3 (τ : SiteKind) (M : S.Modules) :
     (tensorProductBifunctor (baseRingedSite B S hS τ).O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).2).map
+      (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).property).map
         (X := ((basePullbackModules B S hS τ).obj M, (basePullbackModules B S hS τ).obj
           (SheafOfModules.unit (Stacks.SheafOfModules.TensorSheafification.structureSheaf S.presheaf
             (zariskiStructureIsSheaf S)))))
         (Y := ((basePullbackModules B S hS τ).obj M, SheafOfModules.unit
           (Stacks.SheafOfModules.TensorSheafification.structureSheaf (baseRingedSite B S hS τ).O.obj
-            (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).2)))
+            (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).property)))
         (𝟙 ((basePullbackModules B S hS τ).obj M), (pullbackUnitComparison
           (baseRingedToposModulesHom B S hS τ)).hom) =
       (tensorProductBifunctor (baseRingedSite B S hS τ).toRingedTopos.O.obj
-        (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).2).map
+        (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).property).map
         (X := ((basePullbackModules B S hS τ).obj M, (basePullbackModules B S hS τ).obj
           (SheafOfModules.unit (Stacks.SheafOfModules.TensorSheafification.structureSheaf
             S.zariskiRingedSite.toRingedTopos.O.obj (zariskiStructureIsSheaf S)))))
         (Y := ((basePullbackModules B S hS τ).obj M, SheafOfModules.unit
           (Stacks.SheafOfModules.TensorSheafification.structureSheaf (baseRingedSite B S hS
             τ).toRingedTopos.O.obj
-            (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).2)))
+            (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).property)))
         (𝟙 ((basePullbackModules B S hS τ).obj M), (pullbackUnitComparison
           (baseRingedToposModulesHom B S hS τ)).hom) := rfl
 
 private theorem e4 (τ : SiteKind) (M : S.Modules) :
     (tensorProductRightUnitor (baseRingedSite B S hS τ).O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).2
+      (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).property
       ((basePullbackModules B S hS τ).obj M)).hom =
       (tensorProductRightUnitor (baseRingedSite B S hS τ).toRingedTopos.O.obj
-        (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).2
+        (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).property
         ((basePullbackModules B S hS τ).obj M)).hom := rfl
 
 /-- **The comparison of Stacks 03EL at `((Sch/S)_τ, 𝒪) ⟶ (S_Zar, 𝒪_S)`, together with the
@@ -289,22 +289,22 @@ theorem baseTensorComparison_rightUnitor (τ : SiteKind) (M : S.Modules) :
         (Stacks.SheafOfModules.TensorSheafification.structureSheaf S.presheaf
           (zariskiStructureIsSheaf S))) ≫
         (tensorProductBifunctor (baseRingedSite B S hS τ).O.obj
-          (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).2).map
+          (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).property).map
         (X := ((basePullbackModules B S hS τ).obj M, (basePullbackModules B S hS τ).obj
           (SheafOfModules.unit (Stacks.SheafOfModules.TensorSheafification.structureSheaf S.presheaf
             (zariskiStructureIsSheaf S)))))
         (Y := ((basePullbackModules B S hS τ).obj M, SheafOfModules.unit
           (Stacks.SheafOfModules.TensorSheafification.structureSheaf (baseRingedSite B S hS τ).O.obj
-            (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).2)))
+            (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).property)))
         (𝟙 ((basePullbackModules B S hS τ).obj M), (pullbackUnitComparison
           (baseRingedToposModulesHom B S hS τ)).hom) ≫
         (tensorProductRightUnitor (baseRingedSite B S hS τ).O.obj
-          (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).2
+          (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).property
           ((basePullbackModules B S hS τ).obj M)).hom := by
   rw [e1 B S hS τ M, e2 B S hS τ M, e3 B S hS τ M, e4 B S hS τ M]
   exact Stacks.SheafOfModules.RingedToposPullback.pullbackTensorComparison_rightUnitality
     (baseRingedToposModulesHom B S hS τ)
-    (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).2
+    (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).property
     (zariskiStructureIsSheaf S) M
 
 /-- **The object-level comparisons of `𝓕 ↦ 𝓕^a` are compatible with the right unit constraint of
@@ -329,7 +329,7 @@ public theorem baseAssociatedModuleTensorIso'_rightUnitor_of_unitComparison_eq (
         (pullbackUnitComparison (baseRingedToposModulesHom B S hS τ)).hom) :
     Stacks.SheafOfModules.TensorPowerTransport.TensorIsoRightUnitor S.presheaf
       (zariskiStructureIsSheaf S) (baseRingedSite B S hS τ).O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).2
+      (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).property
       (baseAssociatedModule B S hS τ)
       (baseAssociatedModulePicardUnitIso B S hS τ)
       (baseAssociatedModuleTensorIso' B S hS τ) :=
@@ -342,20 +342,20 @@ public theorem baseAssociatedModuleTensorIso'_rightUnitor_of_unitComparison_eq (
       ((fun tensorLeft tensorRight => (((Stacks.SheafOfModules.Tensor.sheafTensor
         ⟨(baseRingedSite B S hS τ).O.obj, Presheaf.isSheaf_of_isSheaf_comp _
           (baseRingedSite B S hS τ).O.obj (forget₂ CommRingCat RingCat)
-          (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).2⟩).obj
+          (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).property⟩).obj
             tensorLeft).obj tensorRight)))
       (fun X X' Y Y' u v =>
         (tensorProductBifunctor (baseRingedSite B S hS τ).O.obj
-          (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).2).map
+          (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).property).map
           (X := (X, Y)) (Y := (X', Y')) (u, v))
       (SheafOfModules.unit (Stacks.SheafOfModules.TensorSheafification.structureSheaf
         S.presheaf (zariskiStructureIsSheaf S)))
       (SheafOfModules.unit (Stacks.SheafOfModules.TensorSheafification.structureSheaf
         (baseRingedSite B S hS τ).O.obj
-        (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).2))
+        (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).property))
       (tensorProductRightUnitor S.presheaf (zariskiStructureIsSheaf S))
       (tensorProductRightUnitor (baseRingedSite B S hS τ).O.obj
-        (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).2)
+        (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).property)
       (baseTensorComparison B S hS τ)
       (pullbackUnitComparison (baseRingedToposModulesHom B S hS τ)).hom
       (fun M N => (baseAssociatedModuleTensorIso' B S hS τ M N).hom)
@@ -364,41 +364,43 @@ public theorem baseAssociatedModuleTensorIso'_rightUnitor_of_unitComparison_eq (
       hunit
       (fun X X' X'' Y Y' Y'' u u' v v' =>
         ((tensorProductBifunctor (baseRingedSite B S hS τ).O.obj
-          (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).2).map_comp
+          (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).property).map_comp
           (X := (X, Y)) (Y := (X', Y')) (Z := (X'', Y'')) (u, v) (u', v')).symm)
       (fun X X' u => by
         have hu : (tensorProductBifunctor (baseRingedSite B S hS τ).O.obj
-            (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).2).map
+            (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).property).map
               (X := (X, SheafOfModules.unit
                 (Stacks.SheafOfModules.TensorSheafification.structureSheaf
                   (baseRingedSite B S hS τ).O.obj
-                  (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).2)))
+                  (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).property)))
               (Y := (X', SheafOfModules.unit
                 (Stacks.SheafOfModules.TensorSheafification.structureSheaf
                   (baseRingedSite B S hS τ).O.obj
-                  (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).2)))
+                  (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).property)))
               (u, 𝟙 (SheafOfModules.unit
                 (Stacks.SheafOfModules.TensorSheafification.structureSheaf
                   (baseRingedSite B S hS τ).O.obj
-                  (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).2))) =
+                  (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).property))) =
             ((Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor
                 ⟨(baseRingedSite B S hS τ).O.obj, Presheaf.isSheaf_of_isSheaf_comp _
                   (baseRingedSite B S hS τ).O.obj
                   (forget₂ CommRingCat RingCat)
-                  (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).2⟩)).map
+                  (Stacks.SheafOfModules.Tensor.ringSheaf
+                    (baseRingedSite B S hS τ).O).property⟩)).map
               (X := (X, SheafOfModules.unit _)) (Y := (X', SheafOfModules.unit _))
               (u, 𝟙 _)) :=
           (Stacks.SheafOfModules.Tensor.sheafTensor_uncurry_map
             ⟨(baseRingedSite B S hS τ).O.obj, Presheaf.isSheaf_of_isSheaf_comp _
               (baseRingedSite B S hS τ).O.obj
               (forget₂ CommRingCat RingCat)
-              (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).2⟩ u (𝟙 _)).symm
+              (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).property⟩ u
+                (𝟙 _)).symm
         exact (congrArg (fun z => z ≫ (tensorProductRightUnitor (baseRingedSite B S hS τ).O.obj
-              (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).2 X').hom)
+              (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).property X').hom)
             hu).trans
           (Stacks.IdealTorsion.Eta.tensorProductRightUnitor_naturality
             (baseRingedSite B S hS τ).O.obj
-            (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).2 u))
+            (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).property u))
       (baseTensorComparison_rightUnitor B S hS τ)
       A
 

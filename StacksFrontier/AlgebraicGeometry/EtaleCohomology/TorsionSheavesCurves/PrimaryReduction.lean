@@ -32,6 +32,10 @@ that only closure under extensions (Tag 0A5C) is used and no splitting of idempo
 * [Stacks Project, Tag 0A5C](https://stacks.math.columbia.edu/tag/0A5C)
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits

@@ -109,15 +109,15 @@ point.** Together with `Stacks.AlgebraicGeometry.IdealPowerSmul.mem_closed_iff_v
 the two are equal; the inclusion in this direction is what puts a section of `p_x·Γ(X', f⁻¹U)`
 into the sections of `𝒪_X + ℐ_x·f_*𝒪_{X'}`. -/
 theorem primeIdealOf_le_ideal_closedIdeal_singleton {X : Scheme.{u}} (U : X.affineOpens) {x : X}
-    (hx : x ∈ U.1) (hcl : IsClosed ({x} : Set X)) :
-    (U.2.primeIdealOf ⟨x, hx⟩).asIdeal ≤ (closedIdeal (⟨{x}, hcl⟩ : Closeds X)).ideal U := by
-  have hsub : U.2.fromSpec ⁻¹' ({x} : Set X) ⊆ {U.2.primeIdealOf ⟨x, hx⟩} := by
+    (hx : x ∈ U.val) (hcl : IsClosed ({x} : Set X)) :
+    (U.property.primeIdealOf ⟨x, hx⟩).asIdeal ≤ (closedIdeal (⟨{x}, hcl⟩ : Closeds X)).ideal U := by
+  have hsub : U.property.fromSpec ⁻¹' ({x} : Set X) ⊆ {U.property.primeIdealOf ⟨x, hx⟩} := by
     intro q hq
-    have hq' : U.2.fromSpec q = x := hq
+    have hq' : U.property.fromSpec q = x := hq
     exact Set.mem_singleton_iff.mpr
       ((primeIdealOf_fromSpec U q).symm.trans (congrArg _ (Subtype.ext hq')))
   rw [show (closedIdeal (⟨{x}, hcl⟩ : Closeds X)).ideal U
-      = PrimeSpectrum.vanishingIdeal (U.2.fromSpec ⁻¹' ({x} : Set X)) from rfl]
+      = PrimeSpectrum.vanishingIdeal (U.property.fromSpec ⁻¹' ({x} : Set X)) from rfl]
   exact le_trans (le_of_eq (PrimeSpectrum.vanishingIdeal_singleton _).symm)
     (PrimeSpectrum.vanishingIdeal_anti_mono hsub)
 
@@ -179,7 +179,7 @@ theorem exists_mem_map_primeIdealOf_notMem_range {X' X : Scheme.{u}} (f : X' ⟶
     (Algebra.algebraMapSubmonoid Γ(X', f ⁻¹ᵁ U)
       (hU.primeIdealOf ⟨x, hx⟩).asIdeal.primeCompl)
     ((f.base _* X'.presheaf).stalk x)).mp hbmem
-  obtain ⟨w, hw, hwn⟩ := n.2
+  obtain ⟨w, hw, hwn⟩ := n.property
   have hunit : IsUnit (X.presheaf.germ U x hx w) :=
     IsLocalRing.notMem_maximalIdeal.mp fun hcon =>
       hw (IsAffineOpen.comap_maximalIdeal_germ hU (⟨x, hx⟩ : U) ▸ Ideal.mem_comap.mpr hcon)

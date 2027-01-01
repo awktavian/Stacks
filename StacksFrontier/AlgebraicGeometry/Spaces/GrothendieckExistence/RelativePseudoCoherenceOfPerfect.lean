@@ -26,6 +26,20 @@ every perfect `E`, with [Stacks, Tag 0CWH] (`K` being bounded above by [Stacks, 
   [Stacks, Tag 0CX6] (1) holds.
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.FlatSheafExistenceSituation.hasProduct_derivedSystem
+attribute [local instance] AlgebraicGeometry.Space.additive_shiftFunctor_spaceDerivedCategory
+attribute [local instance] AlgebraicGeometry.Space.isTriangulated_spaceQuasicoherentProp
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.pretriangulated_spaceDerivedCategory
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite
@@ -34,10 +48,7 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-  Stacks.ModulesOnACategory.ChaoticComparison.sheafOfModules_hasDerivedCategory
+attribute [-instance] Stacks.ModulesOnACategory.ChaoticComparison.sheafOfModules_hasDerivedCategory
 
 namespace FlatSheafExistenceSituation
 
@@ -64,8 +75,8 @@ theorem isRelativelyPseudoCoherent_coheratorObj_of_ringIsPerfect
     (h : ∀ E : spaceDerivedCategory D.B D.S D.containsLimitBase D.X.left,
       spaceIsPerfect D.B D.S D.containsLimitBase D.X.left E →
         StacksDraft.ringIsPerfect (D.limitTensorSections DQ L E)) :
-    IsRelativelyPseudoCoherent D.B D.S D.containsLimitBase D.X.left.1 D.X.left.2 D.X.hom.hom
-      D.isLocallyOfFiniteType_structureMorphism (D.coheratorObj DQ L) := by
+    IsRelativelyPseudoCoherent D.B D.S D.containsLimitBase D.X.left.obj D.X.left.property
+      D.X.hom.hom D.isLocallyOfFiniteType_structureMorphism (D.coheratorObj DQ L) := by
   have : IsAffine ((BigFppfOver.toScheme D.B D.S D.containsLimitBase).obj
       (baseSiteObj D.B D.S D.containsLimitBase)) := D.isAffine_limitBaseObject
   obtain ⟨-, -, h0CX5, -⟩ := D.derivedLimit_bounded
@@ -78,8 +89,9 @@ theorem isRelativelyPseudoCoherent_coheratorObj_of_ringIsPerfect
   have hKb : ∃ b : ℤ, (D.coheratorObj DQ L).obj.IsLE b :=
     ⟨c, (DerivedCategory.isLE_iff _ c).2 fun i hi => hc i hi⟩
   have hperf : ∀ E : DerivedCategory
-      (Modules.{u, u} D.B D.S D.containsLimitBase D.X.left.1 D.X.left.2),
-      (smallEtaleRingedSite D.B D.S D.containsLimitBase D.X.left.1 D.X.left.2).IsPerfect E →
+      (Modules.{u, u} D.B D.S D.containsLimitBase D.X.left.obj D.X.left.property),
+      (smallEtaleRingedSite D.B D.S D.containsLimitBase D.X.left.obj
+          D.X.left.property).IsPerfect E →
         StacksDraft.PseudoCoherence.IsPseudoCoherent
           ((representedAffineDerivedSections D.B D.S D.containsLimitBase
             (baseSiteObj D.B D.S D.containsLimitBase)).obj
@@ -101,14 +113,15 @@ theorem isRelativelyPseudoCoherent_coheratorObj_of_ringIsPerfect
       (X : AlgebraicSpaces D.B (Spec R) hR)
       (_ : IsSeparated D.B _ hR (DerivedChow.toBase D.B _ hR X).hom)
       (hfp : IsFinitePresentation D.B _ hR (DerivedChow.toBase D.B _ hR X).hom)
-      (K : DerivedCategory (Modules.{u, u} D.B _ hR X.1 X.2)) (hK : QcohDerived D.B _ hR X K)
-      (_ : ∀ E : DerivedCategory (Modules.{u, u} D.B _ hR X.1 X.2),
-        (smallEtaleRingedSite D.B _ hR X.1 X.2).IsPseudoCoherent E →
+      (K : DerivedCategory (Modules.{u, u} D.B _ hR X.obj X.property)) (hK : QcohDerived D.B
+          _ hR X K)
+      (_ : ∀ E : DerivedCategory (Modules.{u, u} D.B _ hR X.obj X.property),
+        (smallEtaleRingedSite D.B _ hR X.obj X.property).IsPseudoCoherent E →
           StacksDraft.PseudoCoherence.IsPseudoCoherent
             ((representedAffineDerivedSections D.B _ hR (baseSiteObj D.B _ hR)).obj
               ((derivedModulePushforward D.B _ hR (DerivedChow.toBase D.B _ hR X)).obj
                 (((smallEtaleDerivedTensor D.B _ hR X).obj E).obj K)))),
-      IsRelativelyPseudoCoherent D.B _ hR X.1 X.2 (DerivedChow.toBase D.B _ hR X).hom
+      IsRelativelyPseudoCoherent D.B _ hR X.obj X.property (DerivedChow.toBase D.B _ hR X).hom
         (isLocallyOfFiniteType_of_isLocallyOfFinitePresentation D.B _ hR hfp.1) ⟨K, hK⟩ :=
     fun R hR _ X hsep hfp K hK h =>
       isRelativelyPseudoCoherent_of_isPseudoCoherent_derivedSections_tensor D.B (A := R) hR
@@ -118,7 +131,7 @@ theorem isRelativelyPseudoCoherent_coheratorObj_of_ringIsPerfect
   have key : ∀ (g : D.X.left ⟶ schemeSpace (baseSiteObj D.B D.S D.containsLimitBase))
       (_ : g = DerivedChow.toBase D.B D.S D.containsLimitBase D.X.left)
       (hg : IsLocallyOfFiniteType D.B D.S D.containsLimitBase g.hom),
-      IsRelativelyPseudoCoherent D.B D.S D.containsLimitBase D.X.left.1 D.X.left.2 g.hom hg
+      IsRelativelyPseudoCoherent D.B D.S D.containsLimitBase D.X.left.obj D.X.left.property g.hom hg
         (D.coheratorObj DQ L) := by
     rintro g rfl hg
     exact h0CTT
@@ -139,8 +152,8 @@ theorem isRelativelyPseudoCoherent_coheratorObj_of_transitionCompatible
     (hcc : ∀ n : ℕ, D.StageTransitionCounitCompatible n)
     (htr : ∀ (E : spaceDerivedCategory D.B D.S D.containsLimitBase D.X.left) (n : ℕ),
       D.StageTensorSectionsTransitionCompatible E n) :
-    IsRelativelyPseudoCoherent D.B D.S D.containsLimitBase D.X.left.1 D.X.left.2 D.X.hom.hom
-      D.isLocallyOfFiniteType_structureMorphism (D.coheratorObj DQ L) :=
+    IsRelativelyPseudoCoherent D.B D.S D.containsLimitBase D.X.left.obj D.X.left.property
+      D.X.hom.hom D.isLocallyOfFiniteType_structureMorphism (D.coheratorObj DQ L) :=
   D.isRelativelyPseudoCoherent_coheratorObj_of_ringIsPerfect adj L hL
     (D.ringIsPerfect_limitTensorSections_of adj L hL hcc htr)
 

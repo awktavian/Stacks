@@ -135,7 +135,7 @@ theorem exists_restrict_eq_zero_of_forall_germ_eq_zero (O : Cᵒᵖ ⥤ CommRing
   obtain ⟨Y, f, y, hy, hz⟩ :=
     exists_restrict_eq_of_forall_germ_eq Φ O l X x z (fun _ => (0 : ↥(O.obj (op X))))
       (fun i => by
-        show (Φ.toPresheafFiber X x O).hom (z i) = (Φ.toPresheafFiber X x O).hom 0
+        change (Φ.toPresheafFiber X x O).hom (z i) = (Φ.toPresheafFiber X x O).hom 0
         rw [h i, map_zero])
   refine ⟨Y, f, y, hy, fun i => ?_⟩
   have hi : (O.map f.op).hom (z i) = (O.map f.op).hom 0 := hz i
@@ -215,10 +215,10 @@ which `p` is a point; `AlgebraicGeometry.smallEtaleGermHom_comp_smallEtaleCoeff_
 answer does not depend on the chart. -/
 def smallEtaleStalkCoeff : R →+* ↥(smallEtaleStalkRing B S hS p) :=
   (smallEtaleGermHom B S hS p
-      (Classical.choice (IsCofiltered.nonempty (C := p.fiber.Elements))).1
-      (Classical.choice (IsCofiltered.nonempty (C := p.fiber.Elements))).2).comp
+      (Classical.choice (IsCofiltered.nonempty (C := p.fiber.Elements))).obj
+      (Classical.choice (IsCofiltered.nonempty (C := p.fiber.Elements))).val).comp
     (smallEtaleCoeff B S hS ψ
-      (Classical.choice (IsCofiltered.nonempty (C := p.fiber.Elements))).1)
+      (Classical.choice (IsCofiltered.nonempty (C := p.fiber.Elements))).obj)
 
 /-- The coefficient map of any chart, followed by the germ map at a point of the site lying over
 that chart, is `AlgebraicGeometry.smallEtaleStalkCoeff`. -/
@@ -248,15 +248,15 @@ variable {B : BigEtaleSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 solution of the presented system in the stalk ring. -/
 theorem isSolution_germ_equiv (U : SmallEtale B S hS) (x : p.fiber.obj U) (f : U ⟶ pres.obj) :
     MvPolynomial.IsSolution P (smallEtaleStalkCoeff B S hS p ψ)
-      (fun i => smallEtaleGermHom B S hS p U x ((pres.equiv U f).1 i)) :=
+      (fun i => smallEtaleGermHom B S hS p U x ((pres.equiv U f).val i)) :=
   (smallEtaleGermHom_comp_smallEtaleCoeff B S hS p ψ U x) ▸
-    MvPolynomial.isSolution_comp _ (smallEtaleGermHom B S hS p U x) (pres.equiv U f).2
+    MvPolynomial.isSolution_comp _ (smallEtaleGermHom B S hS p U x) (pres.equiv U f).property
 
 /-- The germs of the coordinates of a chart-valued point of `W`, as a solution in the stalk
 ring. -/
 def stalkSolutionFamily (U : SmallEtale B S hS) (x : p.fiber.obj U) :
     pres.sheaf.obj.obj (op U) ⟶ stalkSolutionSet B S hS p ψ P :=
-  TypeCat.ofHom fun f => ⟨fun i => smallEtaleGermHom B S hS p U x ((pres.equiv U f).1 i),
+  TypeCat.ofHom fun f => ⟨fun i => smallEtaleGermHom B S hS p U x ((pres.equiv U f).val i),
     pres.isSolution_germ_equiv p U x f⟩
 
 /-- The `i`-th coordinate of `stalkSolutionFamily` at `f` is the germ of the `i`-th coordinate of
@@ -264,8 +264,8 @@ def stalkSolutionFamily (U : SmallEtale B S hS) (x : p.fiber.obj U) :
 @[simp]
 theorem stalkSolutionFamily_apply (U : SmallEtale B S hS) (x : p.fiber.obj U)
     (f : U ⟶ pres.obj) (i : Fin n) :
-    (pres.stalkSolutionFamily p U x f).1 i =
-      smallEtaleGermHom B S hS p U x ((pres.equiv U f).1 i) :=
+    (pres.stalkSolutionFamily p U x f).val i =
+      smallEtaleGermHom B S hS p U x ((pres.equiv U f).val i) :=
   rfl
 
 /-- The germs of the coordinates are compatible with restriction of the chart. -/
@@ -274,8 +274,8 @@ theorem stalkSolutionFamily_compat ⦃U U' : SmallEtale B S hS⦄ (k : U ⟶ U')
     pres.sheaf.obj.map k.op ≫ pres.stalkSolutionFamily p U x =
       pres.stalkSolutionFamily p U' (p.fiber.map k x) := by
   refine TypeCat.homEquiv.injective (funext fun f => Subtype.ext (funext fun i => ?_))
-  show smallEtaleGermHom B S hS p U x ((pres.equiv U (k ≫ f)).1 i) =
-    smallEtaleGermHom B S hS p U' (p.fiber.map k x) ((pres.equiv U' f).1 i)
+  change smallEtaleGermHom B S hS p U x ((pres.equiv U (k ≫ f)).val i) =
+    smallEtaleGermHom B S hS p U' (p.fiber.map k x) ((pres.equiv U' f).val i)
   rw [pres.equiv_naturality k f i]
   exact smallEtaleGermHom_restrict_apply B S hS p k x _
 
@@ -304,8 +304,8 @@ theorem stalkSolution_toPresheafFiber (U : SmallEtale B S hS) (x : p.fiber.obj U
 is the germ of the `i`-th coordinate of `f`. -/
 theorem stalkSolution_toPresheafFiber_coe (U : SmallEtale B S hS) (x : p.fiber.obj U)
     (f : U ⟶ pres.obj) (i : Fin n) :
-    (pres.stalkSolution p (p.toPresheafFiber U x pres.sheaf.obj f)).1 i =
-      smallEtaleGermHom B S hS p U x ((pres.equiv U f).1 i) := by
+    (pres.stalkSolution p (p.toPresheafFiber U x pres.sheaf.obj f)).val i =
+      smallEtaleGermHom B S hS p U x ((pres.equiv U f).val i) := by
   rw [pres.stalkSolution_toPresheafFiber p U x f, pres.stalkSolutionFamily_apply p U x f i]
 
 /-- The map of `AlgebraicGeometry.SolutionPresentation.stalkSolution` is injective: two germs of
@@ -318,15 +318,15 @@ theorem injective_stalkSolution : Function.Injective (pres.stalkSolution p) := b
     p.toPresheafFiber_jointly_surjective₂ (P := pres.sheaf.obj) t₁ t₂
   let f₁ : U ⟶ pres.obj := e₁
   let f₂ : U ⟶ pres.obj := e₂
-  have hco : ∀ i, smallEtaleGermHom B S hS p U x ((pres.equiv U f₁).1 i) =
-      smallEtaleGermHom B S hS p U x ((pres.equiv U f₂).1 i) := by
+  have hco : ∀ i, smallEtaleGermHom B S hS p U x ((pres.equiv U f₁).val i) =
+      smallEtaleGermHom B S hS p U x ((pres.equiv U f₂).val i) := by
     intro i
     rw [← pres.stalkSolution_toPresheafFiber_coe p U x f₁ i,
       ← pres.stalkSolution_toPresheafFiber_coe p U x f₂ i]
     exact congrFun (congrArg Subtype.val h) i
   obtain ⟨W, k, z, hz, hk⟩ :=
     exists_restrict_eq_of_forall_germ_eq p (SmallEtale.commRingStructureSheaf B S hS).obj n U x
-      (fun i => (pres.equiv U f₁).1 i) (fun i => (pres.equiv U f₂).1 i) hco
+      (fun i => (pres.equiv U f₁).val i) (fun i => (pres.equiv U f₂).val i) hco
   have hcomp : k ≫ f₁ = k ≫ f₂ :=
     (pres.equiv W).injective (Subtype.ext (funext fun i => by
       rw [pres.equiv_naturality k f₁ i, pres.equiv_naturality k f₂ i]
@@ -369,7 +369,7 @@ theorem surjective_stalkSolution : Function.Surjective (pres.stalkSolution p) :=
   refine ⟨p.toPresheafFiber W y pres.sheaf.obj ((pres.equiv W).symm ⟨_, hsol⟩), ?_⟩
   refine Subtype.ext (funext fun i => ?_)
   rw [pres.stalkSolution_toPresheafFiber_coe p W y _ i, (pres.equiv W).apply_symm_apply]
-  show smallEtaleGermHom B S hS p W y (smallEtaleRestrict B S hS k (z i)) = α i
+  change smallEtaleGermHom B S hS p W y (smallEtaleRestrict B S hS k (z i)) = α i
   rw [smallEtaleGermHom_restrict_apply, hy]
   exact hzg i
 

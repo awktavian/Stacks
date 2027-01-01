@@ -140,7 +140,7 @@ theorem isNoetherian_puncturedSpectrum (A : Type u) [CommRing A] [IsLocalRing A]
     [IsNoetherianRing A] :
     AlgebraicGeometry.IsNoetherian (Stacks.Divisors.puncturedSpectrum A).toScheme := by
   have hns : NoetherianSpace (Stacks.Divisors.puncturedSpectrum A).toScheme :=
-    NoetherianSpace.set ((Stacks.Divisors.puncturedSpectrum A).1 : Set (PrimeSpectrum A))
+    NoetherianSpace.set ((Stacks.Divisors.puncturedSpectrum A).carrier : Set (PrimeSpectrum A))
   have : CompactSpace (Stacks.Divisors.puncturedSpectrum A).toScheme := inferInstance
   exact (AlgebraicGeometry.isNoetherian_iff _).2 ⟨inferInstance, inferInstance⟩
 

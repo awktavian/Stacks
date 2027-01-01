@@ -18,8 +18,10 @@ isomorphism classes is.
 ## Main results
 
 * `AlgebraicGeometry.Stack.isoClassMap_isRepresentableByAlgebraicSpaces_iff`: a 1-morphism `f`
-  of categories fibred in setoids is representable by algebraic spaces exactly when the induced
-  map of presheaves of isomorphism classes is.
+  of categories fibred in setoids with total objects in `Type u` is representable by algebraic
+  spaces exactly when the induced map of presheaves of isomorphism classes is. This is the
+  special case of Stacks 04SY with total objects in `Type u`; the general statement is
+  `AlgebraicGeometry.Stack.isoClassMap_isRepresentableByAlgebraicSpacesULift_iff`.
 
 ## References
 
@@ -136,7 +138,7 @@ theorem isoClassComparison_obj_eq
             (CatFiberedInGroupoids.homFunctor_comp_p f) U).obj x))
     (x : 𝒳.val.obj) :
     (BasedFunctor.comp (isoClassBasedFunctor B S hS 𝒳)
-        (associatedMap B S hS a).1.hom).obj x =
+        (associatedMap B S hS a).val.hom).obj x =
       (BasedFunctor.comp (CatFiberedInSetoids.inclusion.map f).hom
         (isoClassBasedFunctor B S hS 𝒴)).obj x := by
   let pX := 𝒳.val.p
@@ -144,7 +146,7 @@ theorem isoClassComparison_obj_eq
   let F := pX.isoClassPresheaf
   let G := pY.isoClassPresheaf
   let f' := CatFiberedInSetoids.inclusion.map f
-  let f'' := (AlgebraicGeometry.Stack.associatedMap B S hS a).1
+  let f'' := (AlgebraicGeometry.Stack.associatedMap B S hS a).val
   let XF := fibredCategory B S hS F
   let YG := fibredCategory B S hS G
   let ax := isoClassBasedFunctor B S hS 𝒳
@@ -152,7 +154,7 @@ theorem isoClassComparison_obj_eq
   let rhs := BasedFunctor.comp f'.hom (isoClassBasedFunctor B S hS 𝒴)
   apply (PresheafOfCategories.objEquiv (G ⋙ typeToCat)).injective
   apply Sigma.ext
-  · show YG.val.p.obj (lhs.obj x) = YG.val.p.obj (rhs.obj x)
+  · change YG.val.p.obj (lhs.obj x) = YG.val.p.obj (rhs.obj x)
     calc
       YG.val.p.obj (lhs.obj x) = 𝒳.val.p.obj x := BasedFunctor.w_obj lhs x
       _ = (CatFiberedInSetoids.inclusion.obj 𝒳).val.p.obj x := rfl
@@ -185,7 +187,7 @@ theorem isoClassComparison_obj_eq
     have hrbase : (rhs.obj x).base = z.base := by
       calc
         (rhs.obj x).base = (CatFiberedInSetoids.inclusion.obj 𝒳).val.p.obj x := by
-          show YG.val.p.obj (rhs.obj x) = _
+          change YG.val.p.obj (rhs.obj x) = _
           exact BasedFunctor.w_obj rhs x
         _ = pX.obj x := rfl
         _ = z.base := hzbase.symm
@@ -203,7 +205,7 @@ theorem isoClassComparison_obj_eq
         have htype' := congrArg
           (fun U => Discrete (G.obj (Opposite.op U))) (hxU.symm.trans hxV)
         rw [hrhsfiber]
-        show cast htype (Discrete.mk (Functor.isoClassMk pY
+        change cast htype (Discrete.mk (Functor.isoClassMk pY
             (⟨f'.hom.obj x, hxU⟩ : pY.Fiber ((rhs.obj x).base)))) = _
         calc
           _ = cast htype' (Discrete.mk (Functor.isoClassMk pY
@@ -224,10 +226,10 @@ noncomputable def isoClassComparisonIso
             (CatFiberedInGroupoids.homFunctor f)
             (CatFiberedInGroupoids.homFunctor_comp_p f) U).obj x)) :
     BasedFunctor.comp (isoClassBasedFunctor B S hS 𝒳)
-        (associatedMap B S hS a).1.hom ≅
+        (associatedMap B S hS a).val.hom ≅
       BasedFunctor.comp (CatFiberedInSetoids.inclusion.map f).hom
         (isoClassBasedFunctor B S hS 𝒴) := by
-  let lhs := BasedFunctor.comp (isoClassBasedFunctor B S hS 𝒳) (associatedMap B S hS a).1.hom
+  let lhs := BasedFunctor.comp (isoClassBasedFunctor B S hS 𝒳) (associatedMap B S hS a).val.hom
   let rhs := BasedFunctor.comp (CatFiberedInSetoids.inclusion.map f).hom
     (isoClassBasedFunctor B S hS 𝒴)
   let q := (fibredCategory B S hS 𝒴.val.p.isoClassPresheaf).val.p
@@ -249,10 +251,12 @@ noncomputable def isoClassComparisonIso
 end IsoClassComparison
 
 
-/-- For categories fibred in setoids, representability by algebraic spaces of
-the induced map of isomorphism-class presheaves is equivalent to
-representability of the original morphism. -/
-@[stacks 04SY]
+/-- For categories fibred in setoids whose total objects lie in `Type u`, representability by
+algebraic spaces of the induced map of isomorphism-class presheaves is equivalent to
+representability of the original morphism. This is the special case of Stacks 04SY in which the
+total objects lie in the universe `u` of the schemes, so that the presheaves of isomorphism
+classes take values in `Type u`; Stacks 04SY itself, for total objects in an arbitrary universe,
+is `AlgebraicGeometry.Stack.isoClassMap_isRepresentableByAlgebraicSpacesULift_iff`. -/
 public theorem isoClassMap_isRepresentableByAlgebraicSpaces_iff
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {𝒳 𝒴 : CatFiberedInSetoids.{u, v, u + 1, u}
@@ -273,7 +277,7 @@ public theorem isoClassMap_isRepresentableByAlgebraicSpaces_iff
     (fibredCategory B S hS 𝒳.val.p.isoClassPresheaf)
     (CatFiberedInSetoids.inclusion.obj 𝒴)
     (fibredCategory B S hS 𝒴.val.p.isoClassPresheaf)
-    (CatFiberedInSetoids.inclusion.map f).hom (associatedMap B S hS a).1.hom
+    (CatFiberedInSetoids.inclusion.map f).hom (associatedMap B S hS a).val.hom
     (isoClassBasedFunctor B S hS 𝒳) (isoClassBasedFunctor B S hS 𝒴)
     (isoClassComparisonIso B S hS f a ha)
     (show Functor.IsEquivalence (isoClassBasedFunctor B S hS 𝒳).toFunctor from

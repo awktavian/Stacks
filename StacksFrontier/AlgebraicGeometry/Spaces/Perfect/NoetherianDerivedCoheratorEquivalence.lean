@@ -51,9 +51,9 @@ than asked for.  That such data exist is
 `AlgebraicGeometry.Space.exists_coheratorAdjunction_smallEtale` and
 `AlgebraicGeometry.Space.exists_rightDerivedCoherator`.
 
-`SheafOfModules.instAbelian` is raised and the chaotic-comparison model of the derived category
-of modules is removed locally, so that the derived categories of modules are elaborated at the
-standard model in which Stacks 09TG and Stacks 09TM are stated.
+The chaotic-comparison model of the derived category of modules is removed locally, so that the
+derived categories of modules are elaborated at the standard model in which Stacks 09TG and
+Stacks 09TM are stated.
 
 ## References
 
@@ -63,14 +63,21 @@ standard model in which Stacks 09TG and Stacks 09TM are stated.
 * [Stacks Project, Tag 08F1](https://stacks.math.columbia.edu/tag/08F1)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.abelian_quasicoherentSheaves_algebraicSpace
+attribute [local instance]
+  AlgebraicGeometry.Space.isClosedUnderCokernels_quasicoherentSheaves_algebraicSpace
+attribute [local instance]
+  AlgebraicGeometry.Space.isClosedUnderKernels_quasicoherentSheaves_algebraicSpace
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 attribute [-instance] Stacks.ModulesOnACategory.ChaoticComparison.sheafOfModules_hasDerivedCategory
-  Stacks.ModulesOnACategory.ChaoticComparison.sheafOfModules_isGrothendieckAbelian
 
 universe u
 
@@ -85,19 +92,19 @@ section Equivalence
 
 attribute [local instance] HasDerivedCategory.standard
 
-variable (X : AlgebraicSpaces B S hS) (hN : IsNoetherian B S hS hZ X.1)
+variable (X : AlgebraicSpaces B S hS) (hN : IsNoetherian B S hS hZ X.obj)
 
 /-- **[Stacks, Tag 09TM], read on K-injective complexes.**  For a morphism `j : V ⟶ W` of
 Noetherian algebraic spaces, every right derived functor `Rj_*` of the direct image of all modules
 is computed by `j_*` on the K-injective complexes of quasi-coherent `𝒪_V`-modules. -/
 theorem derivedPushforwardComputedOnKInjectives_of_isNoetherian {V W : AlgebraicSpaces B S hS}
-    (hV : IsNoetherian B S hS hZ V.1) (hW : IsNoetherian B S hS hZ W.1) (j : V ⟶ W)
-    (Rj : DerivedCategory (Modules.{u, u} B S hS V.1 V.2) ⥤
-      DerivedCategory (Modules.{u, u} B S hS W.1 W.2))
+    (hV : IsNoetherian B S hS hZ V.obj) (hW : IsNoetherian B S hS hZ W.obj) (j : V ⟶ W)
+    (Rj : DerivedCategory (Modules.{u, u} B S hS V.obj V.property) ⥤
+      DerivedCategory (Modules.{u, u} B S hS W.obj W.property))
     (βj : (modulePushforward B S hS j).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
       DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ Rj)
     (hRj : Rj.IsRightDerivedFunctor βj
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS V.1 V.2) (ComplexShape.up ℤ))) :
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS V.obj V.property) (ComplexShape.up ℤ))) :
     DerivedPushforwardComputedOnKInjectives B S hS j Rj βj := by
   intro I hI
   have h := fun K => NatTrans.isIso_app_iff_of_iso βj
@@ -114,7 +121,7 @@ Then the comparison functor `i_X : D(QCoh(𝒪_X)) ⥤ D_QCoh(𝒪_X)` of Stacks
 equivalence. -/
 @[stacks 09TN "equivalence"]
 theorem quasicoherentDerivedComparison_isEquivalence_of_isNoetherian :
-    (quasicoherentDerivedComparison B S hS X.1 X.2).IsEquivalence :=
+    (quasicoherentDerivedComparison B S hS X.obj X.property).IsEquivalence :=
   quasicoherentDerivedComparison_isEquivalence_of_affineEtaleDerivedPushforwardSquareCommutes
     B S hS X hZ hN.1 hN.2.1
     (affineEtaleDerivedPushforwardSquareCommutes_of_isNoetherian_of_computedOnKInjectives
@@ -130,46 +137,51 @@ restricted to `D_QCoh(𝒪_X)`: this is an equivalence whose functor is `i_X`
 inverse is `RQ_X` on `D_QCoh(𝒪_X)`
 (`AlgebraicGeometry.Space.quasicoherentDerivedEquivalenceOfIsNoetherian_inverse`). -/
 def quasicoherentDerivedEquivalenceOfIsNoetherian
-    (CF : Modules.{u, u} B S hS X.1 X.2 ⥤ QuasicoherentSheaves.{u, u} B S hS X.1 X.2)
+    (CF : Modules.{u, u} B S hS X.obj X.property ⥤ QuasicoherentSheaves.{u, u} B S hS X.obj
+        X.property)
     (adjF : (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))).ι ⊣ CF)
-    (RQ : DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤
-      DerivedCategory (QuasicoherentSheaves.{u, u} B S hS X.1 X.2))
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O))).ι ⊣ CF)
+    (RQ : DerivedCategory (Modules.{u, u} B S hS X.obj X.property) ⥤
+      DerivedCategory (QuasicoherentSheaves.{u, u} B S hS X.obj X.property))
     (RQUnit : letI := adjF.right_adjoint_additive
       CF.mapHomologicalComplex (ComplexShape.up ℤ) ⋙
-        DerivedCategory.Q (C := QuasicoherentSheaves.{u, u} B S hS X.1 X.2) ⟶
-      DerivedCategory.Q (C := Modules.{u, u} B S hS X.1 X.2) ⋙ RQ)
+        DerivedCategory.Q (C := QuasicoherentSheaves.{u, u} B S hS X.obj X.property) ⟶
+      DerivedCategory.Q (C := Modules.{u, u} B S hS X.obj X.property) ⋙ RQ)
     (hRQ : letI := adjF.right_adjoint_additive
       RQ.IsRightDerivedFunctor RQUnit
-        (HomologicalComplex.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ))) :
-    DerivedCategory (QuasicoherentSheaves.{u, u} B S hS X.1 X.2) ≌
-      QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2 :=
+        (HomologicalComplex.quasiIso (Modules.{u, u} B S hS X.obj X.property)
+            (ComplexShape.up ℤ))) :
+    DerivedCategory (QuasicoherentSheaves.{u, u} B S hS X.obj X.property) ≌
+      QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property :=
   let := adjF.right_adjoint_additive
   have := hRQ
   have := quasicoherentDerivedComparison_isEquivalence_of_isNoetherian B S hS hZ X hN
-  (quasicoherentDerivedComparison B S hS X.1 X.2).asEquivalence.changeInverse
-    (derivedCoherator_isoInv B S hS X.1 X.2 CF adjF RQ RQUnit).symm
+  (quasicoherentDerivedComparison B S hS X.obj X.property).asEquivalence.changeInverse
+    (derivedCoherator_isoInv B S hS X.obj X.property CF adjF RQ RQUnit).symm
 
 section
 
-variable (CF : Modules.{u, u} B S hS X.1 X.2 ⥤ QuasicoherentSheaves.{u, u} B S hS X.1 X.2)
+variable (CF : Modules.{u, u} B S hS X.obj X.property ⥤ QuasicoherentSheaves.{u, u} B S hS X.obj
+    X.property)
   (adjF : (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))).ι ⊣ CF)
-  (RQ : DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤
-    DerivedCategory (QuasicoherentSheaves.{u, u} B S hS X.1 X.2))
+    ((Stacks.SheafOfModules.Tensor.ringSheaf
+        (smallEtaleRingedSite B S hS X.obj X.property).O))).ι ⊣ CF)
+  (RQ : DerivedCategory (Modules.{u, u} B S hS X.obj X.property) ⥤
+    DerivedCategory (QuasicoherentSheaves.{u, u} B S hS X.obj X.property))
   (RQUnit : letI := adjF.right_adjoint_additive
     CF.mapHomologicalComplex (ComplexShape.up ℤ) ⋙
-      DerivedCategory.Q (C := QuasicoherentSheaves.{u, u} B S hS X.1 X.2) ⟶
-    DerivedCategory.Q (C := Modules.{u, u} B S hS X.1 X.2) ⋙ RQ)
+      DerivedCategory.Q (C := QuasicoherentSheaves.{u, u} B S hS X.obj X.property) ⟶
+    DerivedCategory.Q (C := Modules.{u, u} B S hS X.obj X.property) ⋙ RQ)
   (hRQ : letI := adjF.right_adjoint_additive
     RQ.IsRightDerivedFunctor RQUnit
-      (HomologicalComplex.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ)))
+      (HomologicalComplex.quasiIso (Modules.{u, u} B S hS X.obj X.property) (ComplexShape.up ℤ)))
 
 /-- The functor of the equivalence of Stacks 09TN is the comparison functor `i_X` of
 Stacks 08F1. -/
 lemma quasicoherentDerivedEquivalenceOfIsNoetherian_functor :
     (quasicoherentDerivedEquivalenceOfIsNoetherian B S hS hZ X hN CF adjF RQ RQUnit
-      hRQ).functor = quasicoherentDerivedComparison B S hS X.1 X.2 :=
+      hRQ).functor = quasicoherentDerivedComparison B S hS X.obj X.property :=
   rfl
 
 /-- The inverse of the equivalence of Stacks 09TN is `RQ_X` on `D_QCoh(𝒪_X)`. -/
@@ -178,7 +190,8 @@ lemma quasicoherentDerivedEquivalenceOfIsNoetherian_inverse :
       hRQ).inverse =
       (DerivedCategoryB.derivedCategoryB
         (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-          ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)))).ι ⋙
+          ((Stacks.SheafOfModules.Tensor.ringSheaf
+              (smallEtaleRingedSite B S hS X.obj X.property).O)))).ι ⋙
         RQ :=
   rfl
 
@@ -200,27 +213,30 @@ restricted to `D_QCoh(𝒪_X)`: there is an equivalence whose functor is `i_X` a
 `J ⋙ RQ_X`, for `J : D_QCoh(𝒪_X) ⥤ D(𝒪_X)` the inclusion. -/
 @[stacks 09TN "equivalence with quasi-inverse RQ_X"]
 theorem exists_equivalence_functor_eq_and_inverse_eq_derivedCoherator_of_isNoetherian
-    (X : AlgebraicSpaces B S hS) (hN : IsNoetherian B S hS hZ X.1)
-    (CF : Modules.{u, u} B S hS X.1 X.2 ⥤ QuasicoherentSheaves.{u, u} B S hS X.1 X.2)
+    (X : AlgebraicSpaces B S hS) (hN : IsNoetherian B S hS hZ X.obj)
+    (CF : Modules.{u, u} B S hS X.obj X.property ⥤ QuasicoherentSheaves.{u, u} B S hS X.obj
+        X.property)
     (adjF : (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))).ι ⊣ CF)
-    (RQ : DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤
-      DerivedCategory (QuasicoherentSheaves.{u, u} B S hS X.1 X.2))
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O))).ι ⊣ CF)
+    (RQ : DerivedCategory (Modules.{u, u} B S hS X.obj X.property) ⥤
+      DerivedCategory (QuasicoherentSheaves.{u, u} B S hS X.obj X.property))
     (RQUnit : letI := adjF.right_adjoint_additive
       CF.mapHomologicalComplex (ComplexShape.up ℤ) ⋙
-        DerivedCategory.Q (C := QuasicoherentSheaves.{u, u} B S hS X.1 X.2) ⟶
-      DerivedCategory.Q (C := Modules.{u, u} B S hS X.1 X.2) ⋙ RQ)
+        DerivedCategory.Q (C := QuasicoherentSheaves.{u, u} B S hS X.obj X.property) ⟶
+      DerivedCategory.Q (C := Modules.{u, u} B S hS X.obj X.property) ⋙ RQ)
     (hRQ : letI := adjF.right_adjoint_additive
       RQ.IsRightDerivedFunctor RQUnit
-        (HomologicalComplex.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ))) :
-    ∃ e : DerivedCategory (QuasicoherentSheaves.{u, u} B S hS X.1 X.2) ≌
-        QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2,
-      e.functor = quasicoherentDerivedComparison B S hS X.1 X.2 ∧
+        (HomologicalComplex.quasiIso (Modules.{u, u} B S hS X.obj X.property)
+            (ComplexShape.up ℤ))) :
+    ∃ e : DerivedCategory (QuasicoherentSheaves.{u, u} B S hS X.obj X.property) ≌
+        QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property,
+      e.functor = quasicoherentDerivedComparison B S hS X.obj X.property ∧
         e.inverse =
           (DerivedCategoryB.derivedCategoryB
             (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
               ((Stacks.SheafOfModules.Tensor.ringSheaf
-                (smallEtaleRingedSite B S hS X.1 X.2).O)))).ι ⋙ RQ :=
+                (smallEtaleRingedSite B S hS X.obj X.property).O)))).ι ⋙ RQ :=
   ⟨quasicoherentDerivedEquivalenceOfIsNoetherian B S hS hZ X hN CF adjF RQ RQUnit hRQ,
     quasicoherentDerivedEquivalenceOfIsNoetherian_functor B S hS hZ X hN CF adjF RQ RQUnit hRQ,
     quasicoherentDerivedEquivalenceOfIsNoetherian_inverse B S hS hZ X hN CF adjF RQ RQUnit hRQ⟩

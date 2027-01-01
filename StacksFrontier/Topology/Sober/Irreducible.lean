@@ -33,6 +33,7 @@ public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
 import StacksCore.Tactic.EgaSgaAttribute
+import StacksCore.Tactic.StacksAttribute
 
 /-!
 # Irreducible subsets of a Hausdorff space
@@ -44,8 +45,8 @@ it is Kolmogorov, and the unique point of an irreducible closed subset is its ge
 ## Main results
 
 * `t2Space_iff_stacks`: `T2Space` is separation of distinct points by disjoint opens.
-* `isIrreducible_iff_singleton_of_t2`: a subset of a Hausdorff space is irreducible iff it is
-  a singleton.
+* Mathlib's `isIrreducible_iff_singleton`, tagged here: a subset of a Hausdorff space is
+  irreducible iff it is a singleton.
 * `irreducibleSpace_iff_univ_singleton_of_t2`: a Hausdorff space is irreducible iff it has
   exactly one point.
 * `quasiSober_of_t2`, `sober_of_t2`: a Hausdorff space is quasi-sober, hence sober.
@@ -61,13 +62,7 @@ theorem t2Space_iff_stacks (X : Type*) [TopologicalSpace X] :
         IsOpen U ∧ IsOpen V ∧ x ∈ U ∧ y ∈ V ∧ Disjoint U V :=
   ⟨fun _ _ _ hxy => T2Space.t2 hxy, fun h => ⟨fun _ _ hxy => h _ _ hxy⟩⟩
 
-/-- **Stacks 004Y** (subset irreducible iff singleton).
-A subset `s` of a Hausdorff space `X` is irreducible if and only if `s` is a singleton. -/
-@[stacks 004Y "subset irreducible iff singleton"]
-theorem isIrreducible_iff_singleton_of_t2 (X : Type*) [TopologicalSpace X]
-    [T2Space X] (s : Set X) :
-    IsIrreducible s ↔ ∃ x : X, s = {x} :=
-  isIrreducible_iff_singleton
+add_to_stacks 004Y "subset irreducible iff singleton" isIrreducible_iff_singleton
 
 /-- **Stacks 004Y** (space irreducible iff singleton).
 A Hausdorff space `X` is irreducible as a space if and only if its underlying set is a
@@ -76,10 +71,8 @@ singleton. -/
 theorem irreducibleSpace_iff_univ_singleton_of_t2 (X : Type*)
     [TopologicalSpace X] [T2Space X] :
     IrreducibleSpace X ↔ ∃ x : X, (Set.univ : Set X) = {x} := by
-  refine ⟨fun h => (isIrreducible_iff_singleton_of_t2 X Set.univ).mp
-    h.isIrreducible_univ, fun hx => ?_⟩
-  have hirr : IsIrreducible (Set.univ : Set X) :=
-    (isIrreducible_iff_singleton_of_t2 X Set.univ).mpr hx
+  refine ⟨fun h => isIrreducible_iff_singleton.mp h.isIrreducible_univ, fun hx => ?_⟩
+  have hirr : IsIrreducible (Set.univ : Set X) := isIrreducible_iff_singleton.mpr hx
   have : PreirreducibleSpace X := ⟨hirr.isPreirreducible⟩
   exact ⟨⟨hirr.nonempty.choose⟩⟩
 
@@ -89,7 +82,7 @@ theorem quasiSober_of_t2 (X : Type*) [TopologicalSpace X] [T2Space X] :
     QuasiSober X := by
   refine ⟨?_⟩
   intro S hirr _
-  obtain ⟨x, rfl⟩ := (isIrreducible_iff_singleton_of_t2 X S).mp hirr
+  obtain ⟨x, rfl⟩ := isIrreducible_iff_singleton.mp hirr
   exact ⟨x, isClosed_singleton.closure_eq⟩
 
 /-- **Stacks 004Y** (Hausdorff implies sober).

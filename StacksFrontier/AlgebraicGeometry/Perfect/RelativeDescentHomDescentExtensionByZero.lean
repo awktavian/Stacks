@@ -158,7 +158,7 @@ section IsoFst
 variable {K K' L :
   DerivedCategory (SheafOfModules.{u} (structureSheafRing D.X₀.left.toRingedSpace))}
 
-private theorem homTransition_precomp {i j : D.LaterIndex} (h : i.1 ≤ j.1) (a : K' ⟶ K)
+private theorem homTransition_precomp {i j : D.LaterIndex} (h : i.val ≤ j.val) (a : K' ⟶ K)
     (φ : (derivedPullback (D.toFixedStage i).toLRSHom.toShHom).obj K ⟶
       (derivedPullback (D.toFixedStage i).toLRSHom.toShHom).obj L) :
     D.homTransition K' L h ((derivedPullback (D.toFixedStage i).toLRSHom.toShHom).map a ≫ φ) =

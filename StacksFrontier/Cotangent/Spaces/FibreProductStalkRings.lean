@@ -52,7 +52,7 @@ theorem towerBaseULiftIso_inv_comp_towerBaseMap (k : W ⟶ Y) (l : Y ⟶ Z) :
         RingedToposHom.towerBaseMap.{u, u + 1, u, u, u + 1, u, u, u + 1, u + 1}
           (smallEtaleRingedToposHomULift l) (smallEtaleRingedToposHomULift k) ≫
         (smallEtaleInverseImageRingULiftIso k).inv.app (smallEtaleRingedTopos B S hS Y).O =
-      (SheafOfModules.sheafULift.{u, u + 1, u} (SmallEtale.topology B S hS W.1)).map
+      (SheafOfModules.sheafULift.{u, u + 1, u} (SmallEtale.topology B S hS W.obj)).map
         ((smallEtaleRingedToposHom_compInverseImageRingIso B S hS k l).inv.app
             (smallEtaleRingedTopos B S hS Z).O ≫
           (smallEtaleInverseImageRing B S hS k).map
@@ -72,7 +72,7 @@ theorem towerBaseULiftIso_inv_comp_towerBaseMap (k : W ⟶ Y) (l : Y ⟶ Z) :
       (inverseImageCommRingFunctor.{u + 1, u + 1, u, u + 1, u, u + 1}
         (smallToposMorphism B S hS k)).map
         ((smallEtaleInverseImageRingULiftIso l).inv.app (smallEtaleRingedTopos B S hS Z).O ≫
-          (SheafOfModules.sheafULift.{u, u + 1, u} (SmallEtale.topology B S hS Y.1)).map
+          (SheafOfModules.sheafULift.{u, u + 1, u} (SmallEtale.topology B S hS Y.obj)).map
             (smallEtaleRingedToposHom B S hS l).fSharpInverseImage) ≫
       (smallEtaleInverseImageRingULiftIso k).inv.app (smallEtaleRingedTopos B S hS Y).O = _
   rw [← Functor.map_comp_assoc, Iso.hom_inv_id_app_assoc]
@@ -86,11 +86,11 @@ For `l : W ⟶ X` and a geometric point `w̄` of `W`, the stalk of the lifted ba
 `𝒪_{X, l(w̄)}`: the stalk of a lifted sheaf is the lift of the stalk, the stalk of an inverse
 image is the stalk at the image point (Stacks 04K2, part (4)), and the stalk of the structure
 sheaf is the étale local ring. -/
-def liftedBaseRingStalkEquiv (l : W ⟶ X) (w : GeometricPoint B S hS W.1) :
+def liftedBaseRingStalkEquiv (l : W ⟶ X) (w : GeometricPoint B S hS W.obj) :
     ((geometricSitePoint B S hS W w).presheafFiber (A := CommRingCat.{u + 1})).obj
         (liftedBaseRing (B := B) (S := S) (hS := hS) l).obj ≃+*
-      etaleLocalRing B S hS X.1 (geometricPointMap l.hom w) :=
-  (Stacks.uliftRingFiberIso' (etaleSitePoint B S hS W.1 w W.2)
+      etaleLocalRing B S hS X.obj (geometricPointMap l.hom w) :=
+  (Stacks.uliftRingFiberIso' (etaleSitePoint B S hS W.obj w W.property)
       ((smallEtaleInverseImageRing B S hS l).obj (smallEtaleRingedTopos B S hS X).O).obj
     ).commRingCatIsoToRingEquiv.trans
     (ULift.ringEquiv.trans
@@ -100,11 +100,11 @@ def liftedBaseRingStalkEquiv (l : W ⟶ X) (w : GeometricPoint B S hS W.1) :
 
 /-- The stalk at `w̄` of the structure map of `l` is the homomorphism of étale local rings induced
 by `l`, read through `pointStalkRingEquiv`. -/
-private theorem pointStalkRingEquiv_stalkStructureMap (l : W ⟶ X) (w : GeometricPoint B S hS W.1)
-    (z : ((etaleSitePoint B S hS X.1 (geometricPointMap l.hom w) X.2).presheafFiber
+private theorem pointStalkRingEquiv_stalkStructureMap (l : W ⟶ X) (w : GeometricPoint B S hS W.obj)
+    (z : ((etaleSitePoint B S hS X.obj (geometricPointMap l.hom w) X.property).presheafFiber
       (A := CommRingCat.{u})).obj (smallEtaleRingedTopos B S hS X).O.obj) :
     pointStalkRingEquiv B S hS W w ((stalkStructureMap B S hS l w).hom z) =
-      etaleLocalRingMap W.2 l.hom w
+      etaleLocalRingMap W.property l.hom w
         (pointStalkRingEquiv B S hS X (geometricPointMap l.hom w) z) := by
   rw [← RingHom.congr_fun (stalkStructureMapAsEtaleLocalRingMap_eq B S hS l w)]
   exact congrArg (fun t => pointStalkRingEquiv B S hS W w ((stalkStructureMap B S hS l w).hom t))
@@ -112,30 +112,31 @@ private theorem pointStalkRingEquiv_stalkStructureMap (l : W ⟶ X) (w : Geometr
 
 /-- **The stalk of the structure map of `L_{W/X}` is the homomorphism of étale local rings of
 Stacks 04NG.** -/
-theorem liftedStructureMap_stalk_apply (l : W ⟶ X) (w : GeometricPoint B S hS W.1)
+theorem liftedStructureMap_stalk_apply (l : W ⟶ X) (w : GeometricPoint B S hS W.obj)
     (x : ((geometricSitePoint B S hS W w).presheafFiber (A := CommRingCat.{u + 1})).obj
         (liftedBaseRing (B := B) (S := S) (hS := hS) l).obj) :
     smallEtaleStructureSheafULiftStalkEquiv B S hS W w
         (((geometricSitePoint B S hS W w).presheafFiber (A := CommRingCat.{u + 1})).map
           (liftedStructureMap l).hom x) =
-      etaleLocalRingMap W.2 l.hom w (liftedBaseRingStalkEquiv B S hS l w x) := by
+      etaleLocalRingMap W.property l.hom w (liftedBaseRingStalkEquiv B S hS l w x) := by
   have h1 := ConcreteCategory.congr_hom (Stacks.uliftRingFiberIso'_naturality
-    (etaleSitePoint B S hS W.1 w W.2) (smallEtaleRingedToposHom B S hS l).fSharpInverseImage.hom) x
+    (etaleSitePoint B S hS W.obj w W.property)
+        (smallEtaleRingedToposHom B S hS l).fSharpInverseImage.hom) x
   refine Eq.trans ?_ (pointStalkRingEquiv_stalkStructureMap l w _)
-  have h1' : ((Stacks.uliftRingFiberIso' (etaleSitePoint B S hS W.1 w W.2)
+  have h1' : ((Stacks.uliftRingFiberIso' (etaleSitePoint B S hS W.obj w W.property)
       (smallEtaleRingedTopos B S hS W).O.obj).hom
         (((geometricSitePoint B S hS W w).presheafFiber (A := CommRingCat.{u + 1})).map
           (liftedStructureMap l).hom x)).down =
-      ((etaleSitePoint B S hS W.1 w W.2).presheafFiber.map
+      ((etaleSitePoint B S hS W.obj w W.property).presheafFiber.map
         (smallEtaleRingedToposHom B S hS l).fSharpInverseImage.hom).hom
-        ((Stacks.uliftRingFiberIso' (etaleSitePoint B S hS W.1 w W.2)
+        ((Stacks.uliftRingFiberIso' (etaleSitePoint B S hS W.obj w W.property)
           ((smallEtaleInverseImageRing B S hS l).obj (smallEtaleRingedTopos B S hS X).O).obj).hom
             x).down :=
     congrArg ULift.down h1
   have h4 : ∀ y, (stalkStructureMap B S hS l w).hom
       (((smallEtaleInverseImageFiberRingIso B S hS l w).inv.app
         (smallEtaleRingedTopos B S hS X).O).hom y) =
-      (((etaleSitePoint B S hS W.1 w W.2).sheafFiber (A := CommRingCat.{u})).map
+      (((etaleSitePoint B S hS W.obj w W.property).sheafFiber (A := CommRingCat.{u})).map
         (smallEtaleRingedToposHom B S hS l).fSharpInverseImage).hom y := by
     intro y
     rw [stalkStructureMap, ConcreteCategory.comp_apply]
@@ -150,10 +151,10 @@ theorem liftedStructureMap_stalk_apply (l : W ⟶ X) (w : GeometricPoint B S hS 
 /-- **The fibre at `w̄` of the inverse image along `k` of the structure map of `l`**, read through
 the fibre comparisons of Stacks 04K2 (4) for `k ≫ l` and for `k`, is the fibre of the structure
 map of `l` at `k(w̄)`. -/
-theorem fiberRingIso_comp_sheafFiber_map (k : W ⟶ Y) (l : Y ⟶ Z) (w : GeometricPoint B S hS W.1) :
+theorem fiberRingIso_comp_sheafFiber_map (k : W ⟶ Y) (l : Y ⟶ Z) (w : GeometricPoint B S hS W.obj) :
     (smallEtaleInverseImageFiberRingIso B S hS (k ≫ l) w).hom.app (smallEtaleRingedTopos B S hS
         Z).O ≫
-        ((etaleSitePoint B S hS W.1 w W.2).sheafFiber (A := CommRingCat.{u})).map
+        ((etaleSitePoint B S hS W.obj w W.property).sheafFiber (A := CommRingCat.{u})).map
           ((smallEtaleRingedToposHom_compInverseImageRingIso B S hS k l).inv.app
               (smallEtaleRingedTopos B S hS Z).O ≫
             (smallEtaleInverseImageRing B S hS k).map
@@ -164,25 +165,25 @@ theorem fiberRingIso_comp_sheafFiber_map (k : W ⟶ Y) (l : Y ⟶ Z) (w : Geomet
     (smallEtaleRingedToposHom B S hS l).fSharpInverseImage
   rw [← smallEtaleInverseImageFiberRingIso_comp B S hS k l w]
   simp only [Functor.comp_map] at hn
-  have e1 : ((etaleSitePoint B S hS W.1 w W.2).sheafFiber (A := CommRingCat.{u})).map
+  have e1 : ((etaleSitePoint B S hS W.obj w W.property).sheafFiber (A := CommRingCat.{u})).map
         ((smallEtaleRingedToposHom_compInverseImageRingIso B S hS k l).hom.app
           (smallEtaleRingedTopos B S hS Z).O) ≫
-      ((etaleSitePoint B S hS W.1 w W.2).sheafFiber (A := CommRingCat.{u})).map
+      ((etaleSitePoint B S hS W.obj w W.property).sheafFiber (A := CommRingCat.{u})).map
         ((smallEtaleRingedToposHom_compInverseImageRingIso B S hS k l).inv.app
             (smallEtaleRingedTopos B S hS Z).O ≫
           (smallEtaleInverseImageRing B S hS k).map
             (smallEtaleRingedToposHom B S hS l).fSharpInverseImage) =
-      ((etaleSitePoint B S hS W.1 w W.2).sheafFiber (A := CommRingCat.{u})).map
+      ((etaleSitePoint B S hS W.obj w W.property).sheafFiber (A := CommRingCat.{u})).map
         ((smallEtaleInverseImageRing B S hS k).map
           (smallEtaleRingedToposHom B S hS l).fSharpInverseImage) :=
     (Functor.map_comp _ _ _).symm.trans (congrArg _ (Iso.hom_inv_id_app_assoc _ _ _))
   have e2 : (smallEtaleInverseImageFiberRingIso B S hS k w).hom.app
         ((smallEtaleInverseImageRing B S hS l).obj (smallEtaleRingedTopos B S hS Z).O) ≫
-      ((etaleSitePoint B S hS W.1 w W.2).sheafFiber (A := CommRingCat.{u})).map
+      ((etaleSitePoint B S hS W.obj w W.property).sheafFiber (A := CommRingCat.{u})).map
         ((smallEtaleInverseImageRing B S hS k).map
           (smallEtaleRingedToposHom B S hS l).fSharpInverseImage) ≫
       (smallEtaleInverseImageFiberRingIso B S hS k w).inv.app (smallEtaleRingedTopos B S hS Y).O =
-      ((etaleSitePoint B S hS Y.1 (geometricPointMap k.hom w) Y.2).sheafFiber
+      ((etaleSitePoint B S hS Y.obj (geometricPointMap k.hom w) Y.property).sheafFiber
         (A := CommRingCat.{u})).map (smallEtaleRingedToposHom B S hS l).fSharpInverseImage :=
     (Category.assoc _ _ _).symm.trans
       ((Iso.comp_inv_eq ((smallEtaleInverseImageFiberRingIso B S hS k w).app _)).mpr hn.symm)
@@ -192,30 +193,31 @@ theorem fiberRingIso_comp_sheafFiber_map (k : W ⟶ Y) (l : Y ⟶ Z) (w : Geomet
 
 /-- Under the identifications of stalks with étale local rings, the stalk at `ȳ` of the structure
 map of `l` is the homomorphism of étale local rings `𝒪_{Z, l(ȳ)} → 𝒪_{Y, ȳ}` induced by `l`. -/
-theorem pointStalkRingEquiv_stalkStructureMap_apply (l : Y ⟶ Z) (y : GeometricPoint B S hS Y.1)
-    (z : ((etaleSitePoint B S hS Z.1 (geometricPointMap l.hom y) Z.2).presheafFiber
+theorem pointStalkRingEquiv_stalkStructureMap_apply (l : Y ⟶ Z) (y : GeometricPoint B S hS Y.obj)
+    (z : ((etaleSitePoint B S hS Z.obj (geometricPointMap l.hom y) Z.property).presheafFiber
       (A := CommRingCat.{u})).obj (smallEtaleRingedTopos B S hS Z).O.obj) :
     pointStalkRingEquiv B S hS Y y ((stalkStructureMap B S hS l y).hom z) =
-      etaleLocalRingMap Y.2 l.hom y (pointStalkRingEquiv B S hS Z (geometricPointMap l.hom y) z) :=
+      etaleLocalRingMap Y.property l.hom y (pointStalkRingEquiv B S hS Z
+          (geometricPointMap l.hom y) z) :=
   pointStalkRingEquiv_stalkStructureMap l y z
 
 /-- **The stalk of the lifted inverse image along `k` of the structure map of `l` is the
 homomorphism of étale local rings of Stacks 04NG of `l` at `k(w̄)`.** -/
 theorem liftedInverseImageStructureMap_stalk_apply (k : W ⟶ Y) (l : Y ⟶ Z)
-    (w : GeometricPoint B S hS W.1)
+    (w : GeometricPoint B S hS W.obj)
     (x : ((geometricSitePoint B S hS W w).presheafFiber (A := CommRingCat.{u + 1})).obj
         (liftedBaseRing (B := B) (S := S) (hS := hS) (k ≫ l)).obj) :
     liftedBaseRingStalkEquiv B S hS k w
         (((geometricSitePoint B S hS W w).presheafFiber (A := CommRingCat.{u + 1})).map
-          ((SheafOfModules.sheafULift.{u, u + 1, u} (SmallEtale.topology B S hS W.1)).map
+          ((SheafOfModules.sheafULift.{u, u + 1, u} (SmallEtale.topology B S hS W.obj)).map
             ((smallEtaleRingedToposHom_compInverseImageRingIso B S hS k l).inv.app
                 (smallEtaleRingedTopos B S hS Z).O ≫
               (smallEtaleInverseImageRing B S hS k).map
                 (smallEtaleRingedToposHom B S hS l).fSharpInverseImage)).hom x) =
-      etaleLocalRingMap Y.2 l.hom (geometricPointMap k.hom w)
+      etaleLocalRingMap Y.property l.hom (geometricPointMap k.hom w)
         (liftedBaseRingStalkEquiv B S hS (k ≫ l) w x) := by
   have h1 := ConcreteCategory.congr_hom (Stacks.uliftRingFiberIso'_naturality
-    (etaleSitePoint B S hS W.1 w W.2)
+    (etaleSitePoint B S hS W.obj w W.property)
     ((smallEtaleRingedToposHom_compInverseImageRingIso B S hS k l).inv.app
         (smallEtaleRingedTopos B S hS Z).O ≫
       (smallEtaleInverseImageRing B S hS k).map
@@ -223,7 +225,7 @@ theorem liftedInverseImageStructureMap_stalk_apply (k : W ⟶ Y) (l : Y ⟶ Z)
   have h3 := ConcreteCategory.congr_hom ((Iso.inv_comp_eq
     ((smallEtaleInverseImageFiberRingIso B S hS (k ≫ l) w).app
       (smallEtaleRingedTopos B S hS Z).O)).mpr (fiberRingIso_comp_sheafFiber_map k l w).symm)
-    ((Stacks.uliftRingFiberIso' (etaleSitePoint B S hS W.1 w W.2)
+    ((Stacks.uliftRingFiberIso' (etaleSitePoint B S hS W.obj w W.property)
       ((smallEtaleInverseImageRing B S hS (k ≫ l)).obj (smallEtaleRingedTopos B S hS Z).O).obj).hom
         x).down
   refine Eq.trans ?_ (pointStalkRingEquiv_stalkStructureMap_apply l (geometricPointMap k.hom w) _)
@@ -234,8 +236,8 @@ theorem liftedInverseImageStructureMap_stalk_apply (k : W ⟶ Y) (l : Y ⟶ Z)
 variable (B S hS) in
 /-- The isomorphism of stalks at a geometric point induced by an isomorphism of sheaves of rings
 on the small étale site. -/
-abbrev stalkRingEquivOfIso (w : GeometricPoint B S hS W.1)
-    {F G : Sheaf (SmallEtale.topology B S hS W.1) CommRingCat.{u + 1}} (e : F ≅ G) :
+abbrev stalkRingEquivOfIso (w : GeometricPoint B S hS W.obj)
+    {F G : Sheaf (SmallEtale.topology B S hS W.obj) CommRingCat.{u + 1}} (e : F ≅ G) :
     ((geometricSitePoint B S hS W w).presheafFiber (A := CommRingCat.{u + 1})).obj F.obj ≃+*
       ((geometricSitePoint B S hS W w).presheafFiber (A := CommRingCat.{u + 1})).obj G.obj :=
   (((geometricSitePoint B S hS W w).presheafFiber (A := CommRingCat.{u + 1})).mapIso
@@ -243,13 +245,13 @@ abbrev stalkRingEquivOfIso (w : GeometricPoint B S hS W.1)
 
 /-- Transport along an equality of morphisms commutes with the stalk identifications. -/
 theorem liftedBaseRingStalkEquiv_eqToHom {k₁ k₂ : W ⟶ Z} (e : k₁ = k₂)
-    (w : GeometricPoint B S hS W.1)
+    (w : GeometricPoint B S hS W.obj)
     (y : ((geometricSitePoint B S hS W w).presheafFiber (A := CommRingCat.{u + 1})).obj
         (liftedBaseRing (B := B) (S := S) (hS := hS) k₁).obj) :
     liftedBaseRingStalkEquiv B S hS k₂ w
         (((geometricSitePoint B S hS W w).presheafFiber (A := CommRingCat.{u + 1})).map
           (eqToHom (congrArg (fun k => liftedBaseRing (B := B) (S := S) (hS := hS) k) e)).hom y) =
-      (eqToHom (congrArg (fun k : W ⟶ Z => etaleLocalRing B S hS Z.1 (geometricPointMap k.hom w))
+      (eqToHom (congrArg (fun k : W ⟶ Z => etaleLocalRing B S hS Z.obj (geometricPointMap k.hom w))
         e)).hom (liftedBaseRingStalkEquiv B S hS k₁ w y) := by
   subst e
   simp
@@ -266,24 +268,24 @@ variable {f : X ⟶ Z} {g : Y ⟶ Z} {p : W ⟶ X} {q : W ⟶ Y}
 
 variable (B S hS) in
 /-- The stalk of `q⁻¹𝒪_Y` (at the universe of the site) at `w̄` is `𝒪_{Y, q(w̄)}`. -/
-def inverseImageStalkEquiv (q : W ⟶ Y) (w : GeometricPoint B S hS W.1) :
+def inverseImageStalkEquiv (q : W ⟶ Y) (w : GeometricPoint B S hS W.obj) :
     ((geometricSitePoint B S hS W w).presheafFiber (A := CommRingCat.{u + 1})).obj
         ((inverseImageCommRingFunctor.{u + 1, u + 1, u, u + 1, u, u + 1}
         (smallToposMorphism B S hS q)).obj (smallEtaleStructureSheafULift B S hS Y)).obj ≃+*
-      etaleLocalRing B S hS Y.1 (geometricPointMap q.hom w) :=
+      etaleLocalRing B S hS Y.obj (geometricPointMap q.hom w) :=
   (stalkRingEquivOfIso B S hS w ((smallEtaleInverseImageRingULiftIso q).app
     (smallEtaleRingedTopos B S hS Y).O).symm).trans (liftedBaseRingStalkEquiv B S hS q w)
 
 variable (B S hS) in
 /-- The stalk of the base `q⁻¹g⁻¹𝒪_Z` of the tower of the second projection at `w̄` is
 `𝒪_{Z, f(p(w̄))}`. -/
-def towerBaseStalkEquiv (h : p ≫ f = q ≫ g) (w : GeometricPoint B S hS W.1) :
+def towerBaseStalkEquiv (h : p ≫ f = q ≫ g) (w : GeometricPoint B S hS W.obj) :
     ((geometricSitePoint B S hS W w).presheafFiber (A := CommRingCat.{u + 1})).obj
         ((inverseImageCommRingFunctor.{u + 1, u + 1, u, u + 1, u, u + 1}
         (smallToposMorphism B S hS q)).obj
         ((inverseImageCommRingFunctor.{u + 1, u + 1, u, u + 1, u, u + 1}
           (smallToposMorphism B S hS g)).obj (smallEtaleStructureSheafULift B S hS Z))).obj ≃+*
-      etaleLocalRing B S hS Z.1 (geometricPointMap f.hom (geometricPointMap p.hom w)) :=
+      etaleLocalRing B S hS Z.obj (geometricPointMap f.hom (geometricPointMap p.hom w)) :=
   (stalkRingEquivOfIso B S hS w (towerBaseULiftIso q g ≪≫
     eqToIso (congrArg (fun k => liftedBaseRing (B := B) (S := S) (hS := hS) k) h.symm))).trans
     (liftedBaseRingStalkEquiv B S hS (p ≫ f) w)
@@ -291,14 +293,14 @@ def towerBaseStalkEquiv (h : p ≫ f = q ≫ g) (w : GeometricPoint B S hS W.1) 
 /-- Under the identifications of stalks with étale local rings, the stalk at `w̄` of the map
 `q⁻¹𝒪_Y → 𝒪_W` is the homomorphism of étale local rings `𝒪_{Y, q(w̄)} → 𝒪_{W, w̄}` induced by `q`.
 -/
-theorem fSharpInverseImageULift_stalk_apply (w : GeometricPoint B S hS W.1)
+theorem fSharpInverseImageULift_stalk_apply (w : GeometricPoint B S hS W.obj)
     (x : ((geometricSitePoint B S hS W w).presheafFiber (A := CommRingCat.{u + 1})).obj
         ((inverseImageCommRingFunctor.{u + 1, u + 1, u, u + 1, u, u + 1}
         (smallToposMorphism B S hS q)).obj (smallEtaleStructureSheafULift B S hS Y)).obj) :
     smallEtaleStructureSheafULiftStalkEquiv B S hS W w
         (((geometricSitePoint B S hS W w).presheafFiber (A := CommRingCat.{u + 1})).map
             (smallEtaleRingedToposHomULift q).fSharpInverseImage.hom x) =
-      etaleLocalRingMap W.2 q.hom w (inverseImageStalkEquiv B S hS q w x) := by
+      etaleLocalRingMap W.property q.hom w (inverseImageStalkEquiv B S hS q w x) := by
   have hA : (((geometricSitePoint B S hS W w).presheafFiber (A := CommRingCat.{u + 1})).map
       (smallEtaleRingedToposHomULift q).fSharpInverseImage.hom) x =
       (((geometricSitePoint B S hS W w).presheafFiber (A := CommRingCat.{u + 1})).map
@@ -317,7 +319,7 @@ theorem fSharpInverseImageULift_stalk_apply (w : GeometricPoint B S hS W.1)
 /-- Under the identifications of stalks with étale local rings, the stalk at `w̄` of the map
 `q⁻¹g⁻¹𝒪_Z → p⁻¹𝒪_X` is the homomorphism of étale local rings `𝒪_{Z, f(p(w̄))} → 𝒪_{X, p(w̄)}`
 induced by `f`. -/
-theorem columnBaseMap_stalk_apply (h : p ≫ f = q ≫ g) (w : GeometricPoint B S hS W.1)
+theorem columnBaseMap_stalk_apply (h : p ≫ f = q ≫ g) (w : GeometricPoint B S hS W.obj)
     (x : ((geometricSitePoint B S hS W w).presheafFiber (A := CommRingCat.{u + 1})).obj
         ((inverseImageCommRingFunctor.{u + 1, u + 1, u, u + 1, u, u + 1}
         (smallToposMorphism B S hS q)).obj
@@ -331,7 +333,8 @@ theorem columnBaseMap_stalk_apply (h : p ≫ f = q ≫ g) (w : GeometricPoint B 
       RingedToposHom.towerBaseMap.{u, u + 1, u, u, u + 1, u, u, u + 1, u + 1}
         (smallEtaleRingedToposHomULift f) (smallEtaleRingedToposHomULift p) ≫
       (smallEtaleInverseImageRingULiftIso p).inv.app (smallEtaleRingedTopos B S hS X).O).hom x) =
-      etaleLocalRingMap X.2 f.hom (geometricPointMap p.hom w) (towerBaseStalkEquiv B S hS h w x) :=
+      etaleLocalRingMap X.property f.hom (geometricPointMap p.hom w) (towerBaseStalkEquiv B S hS
+          h w x) :=
           by
   have e : ((towerBaseULiftIso q g).hom ≫
       eqToHom (congrArg (fun k => liftedBaseRing (B := B) (S := S) (hS := hS) k) h.symm) ≫
@@ -341,7 +344,7 @@ theorem columnBaseMap_stalk_apply (h : p ≫ f = q ≫ g) (w : GeometricPoint B 
       (smallEtaleInverseImageRingULiftIso p).inv.app (smallEtaleRingedTopos B S hS X).O) =
           ((towerBaseULiftIso q g).hom ≫
       eqToHom (congrArg (fun k => liftedBaseRing (B := B) (S := S) (hS := hS) k) h.symm)) ≫
-      (SheafOfModules.sheafULift.{u, u + 1, u} (SmallEtale.topology B S hS W.1)).map
+      (SheafOfModules.sheafULift.{u, u + 1, u} (SmallEtale.topology B S hS W.obj)).map
         ((smallEtaleRingedToposHom_compInverseImageRingIso B S hS p f).inv.app
             (smallEtaleRingedTopos B S hS Z).O ≫
           (smallEtaleInverseImageRing B S hS p).map
@@ -354,7 +357,7 @@ theorem columnBaseMap_stalk_apply (h : p ≫ f = q ≫ g) (w : GeometricPoint B 
       (((geometricSitePoint B S hS W w).presheafFiber (A := CommRingCat.{u + 1})).map_comp
           ((towerBaseULiftIso q g).hom ≫
         eqToHom (congrArg (fun k => liftedBaseRing (B := B) (S := S) (hS := hS) k) h.symm)).hom
-    ((SheafOfModules.sheafULift.{u, u + 1, u} (SmallEtale.topology B S hS W.1)).map
+    ((SheafOfModules.sheafULift.{u, u + 1, u} (SmallEtale.topology B S hS W.obj)).map
         ((smallEtaleRingedToposHom_compInverseImageRingIso B S hS p f).inv.app
             (smallEtaleRingedTopos B S hS Z).O ≫
           (smallEtaleInverseImageRing B S hS p).map
@@ -364,7 +367,7 @@ theorem columnBaseMap_stalk_apply (h : p ≫ f = q ≫ g) (w : GeometricPoint B 
 /-- Under the identifications of stalks with étale local rings, the stalk at `w̄` of the map
 `q⁻¹g⁻¹𝒪_Z → q⁻¹𝒪_Y` is the transport `𝒪_{Z, f(p(w̄))} = 𝒪_{Z, g(q(w̄))}` along `h` followed by
 the homomorphism of étale local rings `𝒪_{Z, g(q(w̄))} → 𝒪_{Y, q(w̄)}` induced by `g`. -/
-theorem towerBaseMap_stalk_apply (h : p ≫ f = q ≫ g) (w : GeometricPoint B S hS W.1)
+theorem towerBaseMap_stalk_apply (h : p ≫ f = q ≫ g) (w : GeometricPoint B S hS W.obj)
     (x : ((geometricSitePoint B S hS W w).presheafFiber (A := CommRingCat.{u + 1})).obj
         ((inverseImageCommRingFunctor.{u + 1, u + 1, u, u + 1, u, u + 1}
         (smallToposMorphism B S hS q)).obj
@@ -374,9 +377,9 @@ theorem towerBaseMap_stalk_apply (h : p ≫ f = q ≫ g) (w : GeometricPoint B S
         CommRingCat.{u + 1})).map
         (RingedToposHom.towerBaseMap.{u, u + 1, u, u, u + 1, u, u, u + 1, u + 1}
           (smallEtaleRingedToposHomULift g) (smallEtaleRingedToposHomULift q)).hom x) =
-      (eqToHom (congrArg (etaleLocalRing B S hS Z.1)
+      (eqToHom (congrArg (etaleLocalRing B S hS Z.obj)
           (congrArg (fun k : W ⟶ Z => geometricPointMap k.hom w) h)) ≫
-        CommRingCat.ofHom (etaleLocalRingMap Y.2 g.hom (geometricPointMap q.hom w))).hom
+        CommRingCat.ofHom (etaleLocalRingMap Y.property g.hom (geometricPointMap q.hom w))).hom
         (towerBaseStalkEquiv B S hS h w x) := by
   have hL2 := (Iso.inv_comp_eq (towerBaseULiftIso q g)).mp (towerBaseULiftIso_inv_comp_towerBaseMap
       q g)
@@ -386,7 +389,7 @@ theorem towerBaseMap_stalk_apply (h : p ≫ f = q ≫ g) (w : GeometricPoint B S
               (RingedToposHom.towerBaseMap.{u, u + 1, u, u, u + 1, u, u, u + 1, u + 1}
           (smallEtaleRingedToposHomULift g) (smallEtaleRingedToposHomULift q)).hom x) =
       ((geometricSitePoint B S hS W w).presheafFiber (A := CommRingCat.{u + 1})).map
-          ((SheafOfModules.sheafULift.{u, u + 1, u} (SmallEtale.topology B S hS W.1)).map
+          ((SheafOfModules.sheafULift.{u, u + 1, u} (SmallEtale.topology B S hS W.obj)).map
           ((smallEtaleRingedToposHom_compInverseImageRingIso B S hS q g).inv.app
               (smallEtaleRingedTopos B S hS Z).O ≫
             (smallEtaleInverseImageRing B S hS q).map
@@ -402,7 +405,7 @@ theorem towerBaseMap_stalk_apply (h : p ≫ f = q ≫ g) (w : GeometricPoint B S
                   Y).O).hom) x
     have e2 := ConcreteCategory.congr_hom (((geometricSitePoint B S hS W w).presheafFiber (A :=
         CommRingCat.{u + 1})).map_comp (towerBaseULiftIso q g).hom.hom
-      ((SheafOfModules.sheafULift.{u, u + 1, u} (SmallEtale.topology B S hS W.1)).map
+      ((SheafOfModules.sheafULift.{u, u + 1, u} (SmallEtale.topology B S hS W.obj)).map
           ((smallEtaleRingedToposHom_compInverseImageRingIso B S hS q g).inv.app
               (smallEtaleRingedTopos B S hS Z).O ≫
             (smallEtaleInverseImageRing B S hS q).map
@@ -425,7 +428,7 @@ theorem towerBaseMap_stalk_apply (h : p ≫ f = q ≫ g) (w : GeometricPoint B S
           CommRingCat.{u + 1})).map_comp (towerBaseULiftIso q g).hom.hom (eqToHom (congrArg (fun k
               => liftedBaseRing (B := B) (S := S) (hS := hS) k) h.symm)).hom) x)
   refine (congrArg (liftedBaseRingStalkEquiv B S hS q w) s1).trans (s2.trans ?_)
-  refine congrArg (etaleLocalRingMap Y.2 g.hom (geometricPointMap q.hom w)) ?_
+  refine congrArg (etaleLocalRingMap Y.property g.hom (geometricPointMap q.hom w)) ?_
   rw [s4, s3]
   exact (eqToHom_hom_apply_eqToHom _ _ _).symm
 

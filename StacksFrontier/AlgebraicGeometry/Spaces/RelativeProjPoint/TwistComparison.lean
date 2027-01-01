@@ -322,7 +322,7 @@ variable (s : RelativeProjSituation.{u, m})
 /-- The comparison morphism of Stacks 084B (3) lies over `h`: it commutes with the structure
 morphisms of the two relative homogeneous spectra. -/
 theorem projComparison_comp_toBase {Z Z' : BigFppfOver s.site s.base s.containsBase}
-    (g : yoneda.obj Z ⟶ s.space.1) (h : Z' ⟶ Z) :
+    (g : yoneda.obj Z ⟶ s.space.obj) (h : Z' ⟶ Z) :
     (BigFppfOver.toScheme s.site s.base s.containsBase).map
         (s.quadrupleRestriction.projComparison s.shrink.contains_relativeProj_pointAlgebra g h) ≫
         (relativeProj (s.shrink.pointAlgebra Z g)).toBase =
@@ -348,7 +348,7 @@ theorem projComparison_comp_toBase {Z Z' : BigFppfOver s.site s.base s.containsB
 section PointComparison
 
 variable {U V : BigFppfOver s.site s.base s.containsBase} (k : V ⟶ U)
-  (u : yoneda.obj U ⟶ s.space.1) (v : yoneda.obj V ⟶ s.space.1) (hv : yoneda.map k ≫ u = v)
+  (u : yoneda.obj U ⟶ s.space.obj) (v : yoneda.obj V ⟶ s.space.obj) (hv : yoneda.map k ≫ u = v)
   (pc : (relativeProj (s.shrink.pointAlgebra V v)).scheme ⟶
     (relativeProj (s.shrink.pointAlgebra U u)).scheme)
   (hpc : pc = (relativeProjCongr (A₁ := s.shrink.pointAlgebra V v)
@@ -417,7 +417,7 @@ points `u`, `v = u ∘ k`, `w = v ∘ k'` and morphisms `pc`, `pc'`, `pc''` lyin
 `k' ≫ k` with `pc'' = pc' ≫ pc`, the comparison of twists along `pc''` is the comparison along
 `pc` pulled back along `pc'`, followed by the comparison along `pc'`. -/
 theorem pointTwistComparison_comp {W : BigFppfOver s.site s.base s.containsBase} (k' : W ⟶ V)
-    (w : yoneda.obj W ⟶ s.space.1) (hw : yoneda.map k' ≫ v = w)
+    (w : yoneda.obj W ⟶ s.space.obj) (hw : yoneda.map k' ≫ v = w)
     (hw'' : yoneda.map (k' ≫ k) ≫ u = w)
     (pc' : (relativeProj (s.shrink.pointAlgebra W w)).scheme ⟶
       (relativeProj (s.shrink.pointAlgebra V v)).scheme)
@@ -470,7 +470,7 @@ theorem pointTwistComparison_comp {W : BigFppfOver s.site s.base s.containsBase}
 Stacks 084B (3) precomposed with the identification of the two fibres is the identification of
 the restrictions followed by the base-change morphism of Tag 01O3. -/
 theorem toScheme_map_eqToHom_projComparison {Z Z' : BigFppfOver s.site s.base s.containsBase}
-    (g : yoneda.obj Z ⟶ s.space.1) (h : Z' ⟶ Z) (f' : yoneda.obj Z' ⟶ s.space.1)
+    (g : yoneda.obj Z ⟶ s.space.obj) (h : Z' ⟶ Z) (f' : yoneda.obj Z' ⟶ s.space.obj)
     (hf : yoneda.map h ≫ g = f') :
     (BigFppfOver.toScheme s.site s.base s.containsBase).map
         (eqToHom (congrArg (s.relativeProjPoints.fibre Z') hf).symm ≫
@@ -489,7 +489,7 @@ theorem toScheme_map_eqToHom_projComparison {Z Z' : BigFppfOver s.site s.base s.
 /-- The comparison morphism read at an equal point commutes with the structure morphisms. -/
 theorem toScheme_map_eqToHom_projComparison_comp_toBase
     {Z Z' : BigFppfOver s.site s.base s.containsBase}
-    (g : yoneda.obj Z ⟶ s.space.1) (h : Z' ⟶ Z) (f' : yoneda.obj Z' ⟶ s.space.1)
+    (g : yoneda.obj Z ⟶ s.space.obj) (h : Z' ⟶ Z) (f' : yoneda.obj Z' ⟶ s.space.obj)
     (hf : yoneda.map h ≫ g = f') :
     (BigFppfOver.toScheme s.site s.base s.containsBase).map
         (eqToHom (congrArg (s.relativeProjPoints.fibre Z') hf).symm ≫

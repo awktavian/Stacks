@@ -116,7 +116,7 @@ theorem isEffectiveCartierDivisor_comap_of_support_le {Z T : Scheme.{u}} (k : T 
     exact Ideal.map_radical_le _ (Ideal.map_mono (Scheme.IdealSheafData.le_def.1 hrad V) hyF)
   obtain ⟨r, hr⟩ := Ideal.mem_span_singleton'.1 hn
   have hreg : IsRegular (r * (k.appLE V W hWV).hom a) := hr ▸ hy.pow n
-  exact ⟨W, W.2, htW, _, (isRegular_mul_iff.1 hreg).2, hJW⟩
+  exact ⟨W, W.property, htW, _, (isRegular_mul_iff.1 hreg).2, hJW⟩
 
 end Stacks.Divisors
 
@@ -171,7 +171,7 @@ theorem IsGoodBlowup.isEffectiveCartierDivisor_comap_of_isGoodOver {X' : Scheme.
     rw [Scheme.Opens.range_ι]
     change b (κ x) ∈ W
     rw [← Scheme.Hom.comp_apply, hκ, Scheme.Hom.comp_apply]
-    exact (t x).2
+    exact (t x).property
   have hl : (IsOpenImmersion.lift (b ⁻¹ᵁ W).ι κ hrange ≫ e.inv) ≫ blowUpToBase I = t := by
     rw [← cancel_mono W.ι, Category.assoc, Category.assoc, ← he, Iso.inv_hom_id_assoc,
       reassoc_of% (IsOpenImmersion.lift_fac (b ⁻¹ᵁ W).ι κ hrange), hκ]

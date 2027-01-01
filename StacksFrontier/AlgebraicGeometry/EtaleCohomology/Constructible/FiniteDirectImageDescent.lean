@@ -53,6 +53,10 @@ images, and applies Stacks 095G and Stacks 09BH (2) there.
 * [Stacks Project, Tag 0A5D](https://stacks.math.columbia.edu/tag/0A5D)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits

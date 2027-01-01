@@ -77,7 +77,7 @@ private theorem exists_definingIdeal_section_germ_of_stalkMap_eq_zero
   obtain ⟨W, w, hzW, hw⟩ :=
     Z.toRingedSpace.exists_res_eq_zero_of_germ_eq_zero (i ⁻¹ᵁ U)
       (i.app U s) ⟨z, hxpre⟩ hzero
-  obtain ⟨T, hT, hTW⟩ := i.isClosedEmbedding.isInducing.isOpen_iff.mp W.2
+  obtain ⟨T, hT, hTW⟩ := i.isClosedEmbedding.isInducing.isOpen_iff.mp W.is_open'
   let V : X.Opens := U ⊓ ⟨T, hT⟩
   have hxV : i z ∈ V := ⟨hxU, by
     change z ∈ i.base ⁻¹' T
@@ -87,7 +87,7 @@ private theorem exists_definingIdeal_section_germ_of_stalkMap_eq_zero
   have hVpre : i ⁻¹ᵁ V ≤ W := by
     intro z' hz'
     change i.base z' ∈ V at hz'
-    change z' ∈ W.1
+    change z' ∈ W.carrier
     rw [← hTW]
     exact hz'.2
   let sV := X.presheaf.map (homOfLE hVleU).op s

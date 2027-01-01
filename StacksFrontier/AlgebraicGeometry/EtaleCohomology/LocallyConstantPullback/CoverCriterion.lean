@@ -55,12 +55,12 @@ omit [HasPullbacks C] [∀ U : C, HasWeakSheafify (J.over U) (Type w)] in
 /-- The family of all arrows of a covering sieve is a covering family. -/
 public lemma sieve_ofArrows_arrows_mem {U : C} (R : Sieve U) (hR : R ∈ J U) :
     Sieve.ofArrows (fun p : Σ V : C, {g : V ⟶ U // R.arrows g} => p.1)
-      (fun p => p.2.1) ∈ J U := by
+      (fun p => p.2.val) ∈ J U := by
   convert hR using 1
   refine le_antisymm ?_ ?_
   · intro V g hg
     obtain ⟨p, h, rfl⟩ := (Sieve.mem_ofArrows_iff _ _ _).mp hg
-    exact R.downward_closed p.2.2 h
+    exact R.downward_closed p.2.property h
   · intro V g hg
     exact (Sieve.mem_ofArrows_iff _ _ _).mpr ⟨⟨V, g, hg⟩, 𝟙 _, by simp⟩
 
@@ -72,9 +72,9 @@ private theorem exists_cover_over_of_cover {C : Type u} [Category.{v} C]
     ∃ (ι : Type (max u v)) (Y : ι → C) (g : ∀ j, Y j ⟶ U), Sieve.ofArrows Y g ∈ J U ∧
       ∀ j, ∃ i, Nonempty (Y j ⟶ X i) := by
   refine ⟨Σ V : C, {g : V ⟶ U // (Sieve.pullback (hT.from U) (Sieve.ofArrows X f)).arrows g},
-    fun p => p.1, fun p => p.2.1,
+    fun p => p.1, fun p => p.2.val,
     sieve_ofArrows_arrows_mem J _ (J.pullback_stable (hT.from U) hf), fun p => ?_⟩
-  obtain ⟨i, h, -⟩ := (Sieve.mem_ofArrows_iff _ _ _).mp p.2.2
+  obtain ⟨i, h, -⟩ := (Sieve.mem_ofArrows_iff _ _ _).mp p.2.property
   exact ⟨i, ⟨h⟩⟩
 
 /-- A sheaf trivialized on a covering `{X i ⟶ T}` of the final object is trivialized over every

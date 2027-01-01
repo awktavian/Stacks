@@ -81,12 +81,12 @@ public lemma exists_eq_kernelInclusion {x : X.B'} (hx : X.toB x = 0) :
 public def relationSmul (p : MvPolynomial S.B S.A')
     (x : RingHom.ker (problemPresentationToB S)) :
     RingHom.ker (problemPresentationToB S) :=
-  ⟨p * x.1, Ideal.mul_mem_left _ p x.2⟩
+  ⟨p * x.val, Ideal.mul_mem_left _ p x.property⟩
 
 /-- The product of two relations of `A'[B] → B` is again a relation. -/
 public def relationMul (x y : RingHom.ker (problemPresentationToB S)) :
     RingHom.ker (problemPresentationToB S) :=
-  ⟨x.1 * y.1, Ideal.mul_mem_right _ _ x.2⟩
+  ⟨x.val * y.val, Ideal.mul_mem_right _ _ x.property⟩
 
 variable (S) in
 /-- A set-theoretic section of `A'[B] → B` normalised so that `0` lifts to `0`. -/
@@ -130,7 +130,7 @@ public noncomputable def relationFunctional :
   map_add' x y := by
     have h : reducedRelationOf S (x + y) =
         reducedRelationOf S x + reducedRelationOf S y :=
-      Subtype.ext (map_add (reduceCoefficients S) x.1 y.1)
+      Subtype.ext (map_add (reduceCoefficients S) x.val y.val)
     change δ (Algebra.Extension.Cotangent.mk (reducedRelationOf S (x + y))) = _
     rw [h, map_add, map_add]
 
@@ -142,7 +142,7 @@ public lemma relationFunctional_apply (x : RingHom.ker (problemPresentationToB S
 
 /-- The relation functional only depends on the underlying polynomial of a relation. -/
 public lemma relationFunctional_congr {x y : RingHom.ker (problemPresentationToB S)}
-    (h : x.1 = y.1) : relationFunctional δ x = relationFunctional δ y :=
+    (h : x.val = y.val) : relationFunctional δ x = relationFunctional δ y :=
   congrArg (relationFunctional δ) (Subtype.ext h)
 
 /-- The functional vanishes on a product of two relations. -/
@@ -151,9 +151,9 @@ public lemma relationFunctional_relationMul
     relationFunctional δ (relationMul x y) = 0 := by
   have h : Algebra.Extension.Cotangent.mk (reducedRelationOf S (relationMul x y)) = 0 := by
     rw [Algebra.Extension.Cotangent.mk_eq_zero_iff]
-    change reduceCoefficients S (x.1 * y.1) ∈ _ ^ 2
+    change reduceCoefficients S (x.val * y.val) ∈ _ ^ 2
     rw [map_mul, pow_two]
-    exact Ideal.mul_mem_mul (reducedRelationOf S x).2 (reducedRelationOf S y).2
+    exact Ideal.mul_mem_mul (reducedRelationOf S x).property (reducedRelationOf S y).property
   rw [relationFunctional_apply, h, map_zero]
 
 /-- The functional is semilinear for multiplication of a relation by a polynomial. -/
@@ -163,7 +163,7 @@ public lemma relationFunctional_relationSmul (p : MvPolynomial S.B S.A')
       problemPresentationToB S p • relationFunctional δ x := by
   have h1 : reducedRelationOf S (relationSmul p x) =
       reduceCoefficients S p • reducedRelationOf S x :=
-    Subtype.ext (map_mul (reduceCoefficients S) p x.1)
+    Subtype.ext (map_mul (reduceCoefficients S) p x.val)
   have h2 : (algebraMap (Algebra.Generators.self S.A S.B).toExtension.Ring S.B)
       (reduceCoefficients S p) = problemPresentationToB S p :=
     DFunLike.congr_fun (problemPresentationToB_factor S) p

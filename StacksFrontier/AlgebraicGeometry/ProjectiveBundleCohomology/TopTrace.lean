@@ -39,12 +39,12 @@ variable {X : Scheme.{u}}
 /-- **An object whose tensor product with an invertible module is the structure sheaf is the
 dual of that module**: `R ⊗ N ≅ 𝒪` gives `R ≅ SheafHom(N, 𝒪)`. -/
 public def isoDualSheaf_of_tensor_iso_unit (N R : X.Modules)
-    [Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 N]
+    [Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property N]
     (e : (Stacks.ProjectionFormula.tensorRightInvertible X N).obj R ≅ SheafOfModules.unit _) :
-    R ≅ Stacks.SheafOfModules.dualSheaf X.presheaf X.ringCatSheaf.2 N :=
-  haveI := Stacks.SheafOfModules.Invertible.isIso_evaluation X.presheaf X.ringCatSheaf.2 N
+    R ≅ Stacks.SheafOfModules.dualSheaf X.presheaf X.ringCatSheaf.property N :=
+  haveI := Stacks.SheafOfModules.Invertible.isIso_evaluation X.presheaf X.ringCatSheaf.property N
   (Stacks.ProjectionFormula.tensorRightInvertible X N).preimageIso
-    (e ≪≫ (asIso (Stacks.SheafOfModules.evaluation X.presheaf X.ringCatSheaf.2 N)).symm)
+    (e ≪≫ (asIso (Stacks.SheafOfModules.evaluation X.presheaf X.ringCatSheaf.property N)).symm)
 
 end Dual
 
@@ -89,10 +89,10 @@ public def topTraceIso :
       SheafOfModules.unit S.ringCatSheaf :=
   (koszulTopIso E hqc D hn hfree).symm ≪≫ koszulBottomIso E hqc D hn hfree
 
-omit [E.IsQuasicoherent] in
+omit [E.IsQuasicoherent] hn in
 /-- The determinant `⋀ⁿ⁺¹ E` is invertible. -/
 public theorem isInvertible_det :
-    Stacks.SheafOfModules.IsInvertible S.presheaf S.ringCatSheaf.2
+    Stacks.SheafOfModules.IsInvertible S.presheaf S.ringCatSheaf.property
       (Scheme.Modules.exteriorPower E ((n + 1 : ℕ) : ℤ)) :=
   have := (Scheme.Modules.isFiniteLocallyFreeOfRank_iff E (n + 1)).mp hfree
   Scheme.Modules.isInvertible_exteriorPower_self E (n + 1)
@@ -100,9 +100,9 @@ public theorem isInvertible_det :
 /-- **`Rⁿ π_* 𝒪(-n-1) ≅ (⋀ⁿ⁺¹ E)^∨`**, in the indexing by injective resolutions. -/
 public def topTwistIsoDualDet :
     ((bundlePushforward E hqc).rightDerived n).obj (negTwist E hqc D (n + 1)) ≅
-      Stacks.SheafOfModules.dualSheaf S.presheaf S.ringCatSheaf.2
+      Stacks.SheafOfModules.dualSheaf S.presheaf S.ringCatSheaf.property
         (Scheme.Modules.exteriorPower E ((n + 1 : ℕ) : ℤ)) :=
-  haveI := isInvertible_det E hn hfree
+  haveI := isInvertible_det E hfree
   isoDualSheaf_of_tensor_iso_unit _ _ (topTraceIso E hqc D hn hfree)
 
 end Trace

@@ -29,7 +29,7 @@ affine case enters as the explicit hypothesis `hAffineCase`.
 
 ## Implementation notes
 
-The library's other form of Stacks 05ZR,
+The library's form of Stacks 05ZR through Stacks 07VV for an integral morphism,
 `AlgebraicGeometry.Space.isRepresentable_of_isThickeningHom`, runs through Stacks 07VV and so
 through Stacks 07VT, with that proposition's hypotheses `h09YA`, `h07SQ` and `hFinitePresentation`.
 The affine case used here is weaker: it is about a closed immersion rather than an arbitrary
@@ -61,6 +61,16 @@ namespace AlgebraicGeometry.Space
 attribute [local instance] pointTopology
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
+
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+private instance hasPullbacks_presheaf_schemeOfAffineCase :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+private instance (priority := high) hasPullback_presheaf_schemeOfAffineCase
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
 
 /-- **The target of a closed immersion bijective on points out of a scheme is a scheme, given the
 affine case.** Let `f : F ⟶ G` be a closed immersion of algebraic spaces over `S` which is
@@ -181,11 +191,11 @@ algebraic spaces over `S`. If `X` is (representable by) a scheme, then so is `X'
 algebraic space receiving a surjective closed immersion from an affine algebraic space is affine
 (`hAffineCase`, the closed-immersion case of **Stacks 07VS**). -/
 theorem isRepresentable_of_isThickeningHom_of_affineCase {X X' : AlgebraicSpaces B S hS}
-    (i : X ⟶ X') (hi : IsThickeningHom B S hS i) (hXrep : X.1.IsRepresentable)
+    (i : X ⟶ X') (hi : IsThickeningHom B S hS i) (hXrep : X.obj.IsRepresentable)
     (hAffineCase : ∀ {P W : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (j : P ⟶ W),
       IsAlgebraicSpace B S hS P → IsAlgebraicSpace B S hS W → IsClosedImmersion B S hS j →
       IsSurjective B S hS j → IsAffineSpace B S hS P → IsAffineSpace B S hS W) :
-    X'.1.IsRepresentable := by
+    X'.obj.IsRepresentable := by
   have := hi.mono
   exact isRepresentable_of_isClosedImmersion_of_bijective_of_affineCase B S hS X.property
     X'.property i.hom hi.isClosedImmersion

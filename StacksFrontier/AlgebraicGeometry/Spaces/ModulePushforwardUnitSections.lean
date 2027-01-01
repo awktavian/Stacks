@@ -66,7 +66,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 chart `W` of `Q` along a representable morphism `g : P ⟶ Q`, read as a `Γ(W)`-module by
 pullback of regular functions along the cartesian projection `P ×_Q W ⟶ W`. -/
 def baseChangeChartSections (g : P ⟶ Q) (hg : yoneda.relativelyRepresentable g.hom)
-    (W : SmallEtale B S hS Q.1) : ModuleCat (chartRing B S hS Q.1 Q.2 W) :=
+    (W : SmallEtale B S hS Q.obj) : ModuleCat (chartRing B S hS Q.obj Q.property W) :=
   (ModuleCat.restrictScalars ((smallBaseChangeSharp B S hS g hg).hom.app (op W)).hom).obj
     (ModuleCat.of ((structureRingSheaf B S hS P).obj.obj
         (op ((smallBaseChange B S hS g hg).obj W)))
@@ -75,9 +75,9 @@ def baseChangeChartSections (g : P ⟶ Q) (hg : yoneda.relativelyRepresentable g
 /-- The underlying type of `AlgebraicGeometry.Space.baseChangeChartSections` is the ring of
 global regular functions on the scheme underlying the base-changed chart `W ×_Q P`. -/
 theorem baseChangeChartSections_carrier (g : P ⟶ Q) (hg : yoneda.relativelyRepresentable g.hom)
-    (W : SmallEtale B S hS Q.1) :
+    (W : SmallEtale B S hS Q.obj) :
     (baseChangeChartSections B S hS g hg W : Type u) =
-      Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS P.1).obj
+      Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS P.obj).obj
         ((smallBaseChange B S hS g hg).obj W)), ⊤) :=
   rfl
 
@@ -91,7 +91,7 @@ It is `AlgebraicGeometry.Space.modulePushforwardChartIso` at the structure sheaf
 `W`; on sections it is the chart projection, by
 `AlgebraicGeometry.Space.modulePushforwardChartIso_hom_app_val_app`. -/
 def modulePushforwardUnitSectionsIso (g : P ⟶ Q) (hg : yoneda.relativelyRepresentable g.hom)
-    (W : SmallEtale B S hS Q.1) :
+    (W : SmallEtale B S hS Q.obj) :
     ((modulePushforward B S hS g).obj
         (SheafOfModules.unit (structureRingSheaf B S hS P))).val.obj (op W) ≅
       baseChangeChartSections B S hS g hg W :=
@@ -102,7 +102,7 @@ def modulePushforwardUnitSectionsIso (g : P ⟶ Q) (hg : yoneda.relativelyRepres
 /-- The forward map of `AlgebraicGeometry.Space.modulePushforwardUnitSectionsIso` is the value
 at `W` of the comparison `AlgebraicGeometry.Space.modulePushforwardChartIso`. -/
 theorem modulePushforwardUnitSectionsIso_hom_apply (g : P ⟶ Q)
-    (hg : yoneda.relativelyRepresentable g.hom) (W : SmallEtale B S hS Q.1)
+    (hg : yoneda.relativelyRepresentable g.hom) (W : SmallEtale B S hS Q.obj)
     (x : ((modulePushforward B S hS g).obj
         (SheafOfModules.unit (structureRingSheaf B S hS P))).val.obj (op W)) :
     (modulePushforwardUnitSectionsIso B S hS g hg W).hom.hom x =
@@ -113,18 +113,18 @@ theorem modulePushforwardUnitSectionsIso_hom_apply (g : P ⟶ Q)
 /-- **The sections of `g_*𝒪_P` over an étale chart `W` of `Q` are `Γ(P ×_Q W)`**, as a linear
 equivalence over `Γ(W)`; see `AlgebraicGeometry.Space.modulePushforwardUnitSectionsIso`. -/
 def modulePushforwardUnitSectionsLinearEquiv (g : P ⟶ Q)
-    (hg : yoneda.relativelyRepresentable g.hom) (W : SmallEtale B S hS Q.1) :
+    (hg : yoneda.relativelyRepresentable g.hom) (W : SmallEtale B S hS Q.obj) :
     ((modulePushforward B S hS g).obj
         (SheafOfModules.unit (structureRingSheaf B S hS P))).val.obj (op W) ≃ₗ[
-        chartRing B S hS Q.1 Q.2 W]
+        chartRing B S hS Q.obj Q.property W]
       baseChangeChartSections B S hS g hg W :=
   (modulePushforwardUnitSectionsIso B S hS g hg W).toLinearEquiv
 
 /-- The `Γ(W)`-module structure of `Γ(P ×_Q W)` is multiplication after pullback of regular
 functions along the cartesian projection `P ×_Q W ⟶ W`. -/
 theorem baseChangeChartSections_smul (g : P ⟶ Q)
-    (hg : yoneda.relativelyRepresentable g.hom) (W : SmallEtale B S hS Q.1)
-    (r : chartRing B S hS Q.1 Q.2 W) (x : baseChangeChartSections B S hS g hg W) :
+    (hg : yoneda.relativelyRepresentable g.hom) (W : SmallEtale B S hS Q.obj)
+    (r : chartRing B S hS Q.obj Q.property W) (x : baseChangeChartSections B S hS g hg W) :
     r • x = (show (structureRingSheaf B S hS P).obj.obj
         (op ((smallBaseChange B S hS g hg).obj W)) from
       ((smallBaseChangeSharp B S hS g hg).hom.app (op W)).hom r) *
@@ -137,7 +137,7 @@ identification `AlgebraicGeometry.Space.modulePushforwardUnitSectionsIso` carrie
 sections of `g_*𝒪_P` along `k` to pullback of regular functions along the base-changed morphism
 `W' ×_Q P ⟶ W ×_Q P`. -/
 theorem modulePushforwardUnitSectionsIso_naturality (g : P ⟶ Q)
-    (hg : yoneda.relativelyRepresentable g.hom) {W' W : SmallEtale B S hS Q.1} (k : W' ⟶ W)
+    (hg : yoneda.relativelyRepresentable g.hom) {W' W : SmallEtale B S hS Q.obj} (k : W' ⟶ W)
     (x : ((modulePushforward B S hS g).obj
         (SheafOfModules.unit (structureRingSheaf B S hS P))).val.obj (op W)) :
     (modulePushforwardUnitSectionsIso B S hS g hg W').hom.hom

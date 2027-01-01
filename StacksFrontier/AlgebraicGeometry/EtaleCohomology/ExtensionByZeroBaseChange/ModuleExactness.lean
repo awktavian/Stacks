@@ -105,16 +105,16 @@ preserves both, so Tag 04BH for module coefficients applies. -/
 @[stacks 03S5 "left exactness of j_! for sheaves of modules on the small etale sites of Tag 021B"]
 public instance moduleExtensionByZero_preservesFiniteLimits :
     PreservesFiniteLimits (moduleExtensionByZero B X hX U Λ) := by
-  have := hasEqualizers_smallEtale B U.obj.left.1 U.obj.left.property
+  have := hasEqualizers_smallEtale B U.obj.left.obj U.obj.left.property
   have := preservesEqualizers_smallEtalePostcompose B X hX U
   have := moduleSheaf_hasSheafify.{u, v} B X hX Λ
   change PreservesFiniteLimits (Functor.sheafPullbackConstruction.sheafPullback
     (smallEtalePostcompose B X hX U) (ModuleCat.{max (u + 1) v} Λ)
-    (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
+    (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
     (SmallEtale.topology B X hX))
   exact Stacks.Sites.LowerShriek.gShriek_preservesFiniteLimits_module
     (smallEtalePostcompose B X hX U) Λ
-    (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
+    (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
     (SmallEtale.topology B X hX)
 
 end AlgebraicGeometry

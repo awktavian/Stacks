@@ -110,11 +110,11 @@ which is surjective and étale and whose source is separated over `S`.
 statement for a presheaf carrying the algebraic space property as a hypothesis. -/
 theorem Space.exists_isSeparatedOver_etale_surjective_cover (X : AlgebraicSpaces B S hS) :
     ∃ (V : AlgebraicSpaces B S hS) (a : V ⟶ X),
-      Space.IsSeparatedOver B S hS V.1 ∧
+      Space.IsSeparatedOver B S hS V.obj ∧
       Space.IsEtale B S hS a.hom ∧
       Space.IsSurjective B S hS a.hom := by
   obtain ⟨V, a, hV, hVsep, haE, haS⟩ :=
-    IsAlgebraicSpace.exists_isSeparatedOver_etale_surjective_cover B S hS X.1 X.2
+    IsAlgebraicSpace.exists_isSeparatedOver_etale_surjective_cover B S hS X.obj X.property
   exact ⟨⟨V, hV⟩, ObjectProperty.homMk a, hVsep, haE, haS⟩
 
 end AlgebraicGeometry

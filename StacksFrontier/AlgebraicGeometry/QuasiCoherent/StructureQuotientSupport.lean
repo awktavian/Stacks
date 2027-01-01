@@ -159,7 +159,7 @@ theorem surjective_stalkMap_ι_iff (J : (_root_.SheafOfModules.unit O).Submodule
       (J.ι.val.app (op U) t) (1 : O.obj.obj (op (⊤ : Opens Y))) ha'
     refine ⟨W, hxW, ?_⟩
     have h2 : ((_root_.SheafOfModules.unit O).val.presheaf.map iU.op).hom
-        (J.ι.val.app (op U) t) ∈ J.obj (op W) := J.toSubmodule.map_mem iU.op t.2
+        (J.ι.val.app (op U) t) ∈ J.obj (op W) := J.toSubmodule.map_mem iU.op t.property
     have hone : ((_root_.SheafOfModules.unit O).val.presheaf.map iTop.op).hom
         (1 : O.obj.obj (op (⊤ : Opens Y))) = (1 : O.obj.obj (op W)) :=
       map_one (O.obj.map iTop.op).hom
@@ -227,7 +227,7 @@ theorem one_mem_unitSubmodule_iff_notMem_support (I : X.IdealSheafData) (x : X) 
     have hmem : (X.presheaf.map (homOfLE (X.basicOpen_le a)).op).hom a ∈
         I.unitSubmodule.obj (op (X.basicOpen a)) :=
       I.unitSubmodule.toSubmodule.map_mem (homOfLE (X.basicOpen_le a)).op
-        (show a ∈ I.unitSubmodule.obj (op U.1) from (I.unitSubmodule_obj_affine U).ge ha)
+        (show a ∈ I.unitSubmodule.obj (op U.val) from (I.unitSubmodule_obj_affine U).ge ha)
     exact (Ideal.eq_top_iff_one _).mp
       (Ideal.eq_top_of_isUnit_mem _ hmem (X.toRingedSpace.isUnit_res_basicOpen a))
 

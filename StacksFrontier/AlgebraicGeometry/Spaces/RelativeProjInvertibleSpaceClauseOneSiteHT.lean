@@ -44,8 +44,9 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 `θ : x^*L ≅ L'`, the transport along `x = p ≫ ι` and the inverse comparison
 `p^*ι^*L ≅ (p ≫ ι)^*L` of Stacks 03LU — is the composite of their `.hom`s, read at variables. -/
 theorem eq_symm_hom_comp_eqToIso_hom_comp_compIso_symm_hom {R U X : AlgebraicSpaces B S hS}
-    {p : R ⟶ U} {ι : U ⟶ X} {x : R ⟶ X} (hx : x = p ≫ ι) {Lx : Modules.{u, u} B S hS X.1 X.2}
-    {Lr : Modules.{u, u} B S hS R.1 R.2} {θT : (modulePullback B S hS x).obj Lx ≅ Lr}
+    {p : R ⟶ U} {ι : U ⟶ X} {x : R ⟶ X} (hx : x = p ≫
+        ι) {Lx : Modules.{u, u} B S hS X.obj X.property}
+    {Lr : Modules.{u, u} B S hS R.obj R.property} {θT : (modulePullback B S hS x).obj Lx ≅ Lr}
     {T : Lr ⟶ (modulePullback B S hS p).obj ((modulePullback B S hS ι).obj Lx)}
     (h : T = (θT.symm ≪≫ eqToIso (congrArg (fun k => (modulePullback B S hS k).obj Lx) hx) ≪≫
       ((modulePullbackCompIso B S hS p ι).app Lx).symm).hom) :
@@ -77,9 +78,6 @@ variable {s : RelativeProjSituation.{u, m}}
   {W : BigFppfOver s.shrink.site s.shrink.base s.shrink.containsBase}
   (w : yoneda.obj W ⟶ (locusSpaceOfUnitalHom s f L ψ).obj) (d : ℤ)
 
-set_option maxHeartbeats 0 in
--- Checking the `type_of%` statement against the defining equation of `chartTargetIso` over
--- `s.site` times out in `isDefEq` at the default limit.
 /-- The target identification of the chart map is the composite of its three factors, over the
 site of `s`: `chartTargetIso` is the inverse of `AlgebraicGeometry.Space.pointTargetIso`, the
 transport along `pointHom_locusPoint` and the inverse comparison of Stacks 03LU for `w` and the

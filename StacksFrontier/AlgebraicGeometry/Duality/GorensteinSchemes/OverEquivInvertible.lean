@@ -88,6 +88,10 @@ hold along any equivalence.
 * [Stacks Project, Tag 0FPT](https://stacks.math.columbia.edu/tag/0FPT)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
@@ -279,10 +283,12 @@ theorem isInvertible_of_isInvertible_overEquiv_obj
       (Stacks.SheafOfModules.DerivedMonoidal.Mod (openRingSheaf X U))))
     (bS : letI := mS; BraidedCategory (DerivedCategory
       (Stacks.SheafOfModules.DerivedMonoidal.Mod (sliceRingSheaf X U))))
-    (cmpS : letI := mS; ∀ A B : DerivedCategory
+    (cmpS : letI := mS
+      ∀ A B : DerivedCategory
         (Stacks.SheafOfModules.DerivedMonoidal.Mod (sliceRingSheaf X U)),
       A ⊗ B ≅ ((derivedBifunctor (sheafTensor.{u, u, u, u, u} (sliceRingSheaf X U))).obj A).obj B)
-    (cmpU : letI := mU; ∀ A B : DerivedCategory
+    (cmpU : letI := mU
+      ∀ A B : DerivedCategory
         (Stacks.SheafOfModules.DerivedMonoidal.Mod (openRingSheaf X U)),
       A ⊗ B ≅ ((derivedBifunctor (sheafTensor.{u, u, u, u, u} (openRingSheaf X U))).obj A).obj B)
     (unitε : letI := mS; letI := mU;

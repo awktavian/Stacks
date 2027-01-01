@@ -82,7 +82,7 @@ theorem chartsBounded_const {I : Type u} [Category.{u} I] {D : I ⥤ (BigFppfOve
     refine ⟨max ((2 : Cardinal) ^ (2 : Cardinal) ^ s) s, max_lt (hstrong (hstrong hs)) hs, ?_⟩
     intro j a W e
     have : IsIso (pullback.snd (((Functor.const I).obj F).map a) f₀) := by
-      show IsIso (pullback.snd (𝟙 F) f₀)
+      change IsIso (pullback.snd (𝟙 F) f₀)
       infer_instance
     let e' : yoneda.obj W ≅ yoneda.obj ((BigAffineFppf.inclusion B S hS).obj U₀) :=
       e ≪≫ asIso (pullback.snd (((Functor.const I).obj F).map a) f₀)
@@ -114,7 +114,7 @@ abbrev subfunctorIInfCone : Cone (subfunctorSystem Z hZ) where
 /-- In a cone over a decreasing family of subfunctors indexed by a cofiltered category, all the
 legs pick the same element of the ambient functor. -/
 theorem val_π_app_eq (s : Cone (subfunctorSystem Z hZ)) (j k : J) (U : C) (x : s.pt.obj U) :
-    ((s.π.app j).app U x).1 = ((s.π.app k).app U x).1 := by
+    ((s.π.app j).app U x).val = ((s.π.app k).app U x).val := by
   obtain ⟨m, a', b', -⟩ := IsCofilteredOrEmpty.cone_objs j k
   have h1 := ConcreteCategory.congr_hom (congr_app (s.w a') U) x
   have h2 := ConcreteCategory.congr_hom (congr_app (s.w b') U) x
@@ -129,9 +129,9 @@ def isLimitSubfunctorIInfCone : IsLimit (subfunctorIInfCone Z hZ) where
     rintro U _ ⟨x, rfl⟩
     simp only [Subfunctor.iInf_obj, Set.mem_iInter]
     intro j
-    change ((s.π.app _).app U x).1 ∈ _
+    change ((s.π.app _).app U x).val ∈ _
     rw [← val_π_app_eq Z hZ s j]
-    exact ((s.π.app j).app U x).2)
+    exact ((s.π.app j).app U x).property)
   fac s j := by
     rw [← cancel_mono (Z j).ι]
     dsimp only [subfunctorIInfCone, subfunctorSystem]
@@ -173,39 +173,40 @@ theorem QuotientApproximation.isNoetherian_obj {X : (BigFppfOver B (⊤_ Scheme.
 
 /-- **A thickening of an affine algebraic space over the terminal scheme is affine.** -/
 theorem isAffineSpace_of_isThickening_of_terminal {X : AlgebraicSpaces B (⊤_ Scheme.{u}) hZ}
-    {G : Subfunctor X.1} (hG : IsThickening B (⊤_ Scheme.{u}) hZ X G)
+    {G : Subfunctor X.obj} (hG : IsThickening B (⊤_ Scheme.{u}) hZ X G)
     (hGa : IsAffineSpace B (⊤_ Scheme.{u}) hZ G.toFunctor) :
-    IsAffineSpace B (⊤_ Scheme.{u}) hZ X.1 := by
+    IsAffineSpace B (⊤_ Scheme.{u}) hZ X.obj := by
   classical
   -- `X` is quasi-compact and quasi-separated
-  have hqc : IsQuasiCompactSpace B (⊤_ Scheme.{u}) hZ X.1 :=
+  have hqc : IsQuasiCompactSpace B (⊤_ Scheme.{u}) hZ X.obj :=
     isQuasiCompactSpace_of_isThickening B _ hZ hG hGa.isQuasiCompactSpace
   have hGqs : IsAbsolutelyQuasiSeparated B (⊤_ Scheme.{u}) hZ hZ G.toFunctor := by
     let Gs : AlgebraicSpaces B (⊤_ Scheme.{u}) hZ := ⟨G.toFunctor, hG.1.1⟩
     let V : SpacesEtale B (⊤_ Scheme.{u}) hZ Gs := ⟨Over.mk (𝟙 Gs), fun U φ hφ ↦ hφ⟩
     exact isAbsolutelyQuasiSeparated_of_isAbsolutelySeparated B (⊤_ Scheme.{u}) hZ hZ _
       (isQuasiCompactSeparated_of_isAffineSpace B (⊤_ Scheme.{u}) hZ hZ Gs V hGa).2
-  have hqs : IsAbsolutelyQuasiSeparated B (⊤_ Scheme.{u}) hZ hZ X.1 :=
+  have hqs : IsAbsolutelyQuasiSeparated B (⊤_ Scheme.{u}) hZ hZ X.obj :=
     isAbsolutelyQuasiSeparated_of_isSurjective_of_universallyClosed B (⊤_ Scheme.{u}) hZ hZ hG.1.1
-      X.2 G.ι hG.2
-      (universallyClosed_of_isClosedImmersion B (⊤_ Scheme.{u}) hZ hG.1.1 X.2 G.ι hG.1.2) hGqs
+      X.property G.ι hG.2
+      (universallyClosed_of_isClosedImmersion B (⊤_ Scheme.{u}) hZ hG.1.1 X.property G.ι
+          hG.1.2) hGqs
   -- Stacks 07SU: a presentation by a small system of étale quotients
-  obtain ⟨A, hAsmall⟩ := (nonempty_quotientApproximation X.2 hqc hqs).some.exists_small
+  obtain ⟨A, hAsmall⟩ := (nonempty_quotientApproximation X.property hqc hqs).some.exists_small
   let := A.preorder
   have := A.nonempty
   have := A.isDirected
   have : ∀ {i j : A.Iᵒᵖ} (g : i ⟶ j), _root_.AlgebraicGeometry.IsAffineHom
       ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).map (A.E.obj.map g)) := fun g => A.hobj g
-  obtain ⟨e, he⟩ := A.exists_iso_limit X.2.isSheaf
+  obtain ⟨e, he⟩ := A.exists_iso_limit X.property.isSheaf
   let Q := A.E.quotient
   let hQ : ∀ j, IsAlgebraicSpace B (⊤_ Scheme.{u}) hZ (Q.obj j) := fun j =>
     A.E.isAlgebraicSpace_quotient_obj j
-  let π : ∀ j, X.1 ⟶ Q.obj j := fun j => e.hom ≫ limit.π Q j
+  let π : ∀ j, X.obj ⟶ Q.obj j := fun j => e.hom ≫ limit.π Q j
   have hπw : ∀ {i j : A.Iᵒᵖ} (g : i ⟶ j), π i ≫ Q.map g = π j := fun {i j} g => by
-    show (e.hom ≫ limit.π Q i) ≫ Q.map g = e.hom ≫ limit.π Q j
+    change (e.hom ≫ limit.π Q i) ≫ Q.map g = e.hom ≫ limit.π Q j
     rw [Category.assoc, limit.w]
   have hfπ : ∀ j, A.f ≫ π j = yoneda.map (A.cV.π.app j) ≫ A.E.toQuotient.app j := fun j => by
-    show A.f ≫ e.hom ≫ limit.π Q j = _
+    change A.f ≫ e.hom ≫ limit.π Q j = _
     rw [← Category.assoc, he, EtaleRelationSystem.limitToQuotient_π]
   -- the reductions of the stages, and their inverse images
   let R : ∀ j, Subfunctor (Q.obj j) := fun j =>
@@ -230,7 +231,7 @@ theorem isAffineSpace_of_isThickening_of_terminal {X : AlgebraicSpaces B (⊤_ S
       (A.E.toQuotient.app j)
       (quotientMap_surjective_unconditional B _ hZ (A.E.s.app j) (A.E.t.app j))
       (quotientMap_etale_unconditional B _ hZ (A.E.s.app j) (A.E.t.app j))
-  let Z : A.Iᵒᵖ → Subfunctor X.1 := fun j => (R j).preimage (π j)
+  let Z : A.Iᵒᵖ → Subfunctor X.obj := fun j => (R j).preimage (π j)
   have hZfin : ∀ j, IsFiniteOrderThickening B (⊤_ Scheme.{u}) hZ X (Z j) := fun j =>
     isFiniteOrderThickening_preimage B (⊤_ Scheme.{u}) hZ (R j)
       (ObjectProperty.homMk (π j) : X ⟶ ⟨Q.obj j, hQ j⟩) (hRfin j)
@@ -243,17 +244,18 @@ theorem isAffineSpace_of_isThickening_of_terminal {X : AlgebraicSpaces B (⊤_ S
         rw [hRpts j]
         exact Set.subset_univ _)
     intro U x hx
-    show (π j).app U x ∈ (R j).obj U
+    change (π j).app U x ∈ (R j).obj U
     rw [← hπw g]
-    have h2 : (Q.map g).app U ((π i).app U x) = (h.app U ⟨(π i).app U x, hx⟩).1 :=
+    have h2 : (Q.map g).app U ((π i).app U x) = (h.app U ⟨(π i).app U x, hx⟩).val :=
       (ConcreteCategory.congr_hom (congr_app hh U) ⟨(π i).app U x, hx⟩).symm
-    show (Q.map g).app U ((π i).app U x) ∈ (R j).obj U
+    change (Q.map g).app U ((π i).app U x) ∈ (R j).obj U
     rw [h2]
-    exact (h.app U _).2
+    exact (h.app U _).property
   -- the intersection `W` of the `Zⱼ` lies in `G`, hence is affine
-  let W : Subfunctor X.1 := ⨅ j, Z j
+  let W : Subfunctor X.obj := ⨅ j, Z j
   have hWc : IsClosedSubspace B (⊤_ Scheme.{u}) hZ W :=
-    isClosedSubspace_sInf B (⊤_ Scheme.{u}) hZ X.2 _ (by rintro _ ⟨j, rfl⟩; exact (hZthick j).1)
+    isClosedSubspace_sInf B (⊤_
+        Scheme.{u}) hZ X.property _ (by rintro _ ⟨j, rfl⟩; exact (hZthick j).1)
   have hWG : W ≤ G := by
     refine le_of_isThickening_of_isLimit hG W A.E.obj A.cV A.hV A.f A.hsurj A.hetale ?_
     intro T v hv j U _ t ht
@@ -273,7 +275,7 @@ theorem isAffineSpace_of_isThickening_of_terminal {X : AlgebraicSpaces B (⊤_ S
         ((R j).preimage (A.E.toQuotient.app j)).toFunctor (fun Y : Scheme.{u} => IsReduced Y) := by
       have heq := preimage_reducedClosedSubspace_of_isSmooth B (⊤_ Scheme.{u}) hZ (hQ j) hVj
         (A.E.toQuotient.app j) (isSmooth_of_isEtale B _ hZ (hQ j) hqE) Set.univ isClosed_univ
-      show HasEtaleLocalProperty B (⊤_ Scheme.{u}) hZ
+      change HasEtaleLocalProperty B (⊤_ Scheme.{u}) hZ
         ((reducedClosedSubspace B (⊤_ Scheme.{u}) hZ (Q.obj j) (hQ j) Set.univ
           isClosed_univ).preimage (A.E.toQuotient.app j)).toFunctor _
       rw [heq]
@@ -300,18 +302,18 @@ theorem isAffineSpace_of_isThickening_of_terminal {X : AlgebraicSpaces B (⊤_ S
       isLimit := isLimitSubfunctorIInfCone Z hZm
       limitAlgebraicSpace := hWc.1
       base := Classical.arbitrary A.I }
-  let η : subfunctorSystem Z hZm ⟶ (Functor.const A.Iᵒᵖ).obj X.1 :=
+  let η : subfunctorSystem Z hZm ⟶ (Functor.const A.Iᵒᵖ).obj X.obj :=
     { app := fun j => (Z j).ι
       naturality := fun i j g => by
         dsimp only [subfunctorSystem, Functor.const_obj_map]
         rw [Subfunctor.homOfLe_ι]
         exact (Category.comp_id _).symm }
   have hb : ChartsBounded B (⊤_ Scheme.{u}) hZ D.system :=
-    ChartsBounded.of_mono (chartsBounded_const (A.chartsBounded_of_small hAsmall) X.1) η
+    ChartsBounded.of_mono (chartsBounded_const (A.chartsBounded_of_small hAsmall) X.obj) η
       (fun j => presheaf_monomorphisms_of_le
         (fun _ _ f (hf : _root_.AlgebraicGeometry.IsClosedImmersion f) => (inferInstance : Mono f))
         (hZthick j).1.2)
-      (fun _ => isAffineHom_id X.1)
+      (fun _ => isAffineHom_id X.obj)
   obtain ⟨j, -, hj⟩ := hasAffineStageDescent_of_chartsBounded B (⊤_ Scheme.{u}) hZ hZ D hb hWa
   exact isAffineSpace_of_isFiniteOrderThickening B _ hZ (hZfin (op j)) hj
 

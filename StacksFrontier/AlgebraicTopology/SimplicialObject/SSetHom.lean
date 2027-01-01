@@ -5,9 +5,11 @@ public import Mathlib.AlgebraicTopology.SimplicialSet.Basic
 public import Mathlib.AlgebraicTopology.SimplicialSet.Finite
 public import Mathlib.AlgebraicTopology.SimplicialSet.FiniteProd
 public import Mathlib.Basic.Countable.Basic
+public import Mathlib.Basic.Finite.Sigma
 public import Mathlib.CategoryTheory.Limits.Final
 public import Mathlib.CategoryTheory.Limits.Shapes.Countable
 public import StacksFrontier.AlgebraicTopology.SimplicialObject.Copower
+import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
 import StacksCore.Tactic.EgaSgaAttribute
 
 /-!
@@ -179,15 +181,17 @@ instance instCountableCategoryElements (U : SSet.{0}) [∀ n, Finite (U.obj n)] 
   have hHomOp : ∀ a b : SimplexCategoryᵒᵖ, Finite (a ⟶ b) := fun a b =>
     have := hHom b.unop a.unop
     Finite.of_equiv _ (opEquiv a b).symm
-  refine ⟨inferInstanceAs (Countable (Σ n : SimplexCategoryᵒᵖ, U.obj n)), ?_⟩
+  refine ⟨Countable.of_equiv (Σ n : SimplexCategoryᵒᵖ, U.obj n)
+    ⟨fun p => .mk p.2, fun x => ⟨x.obj, x.val⟩, fun _ => rfl, fun _ => rfl⟩, ?_⟩
   intro x y
-  have := hHomOp ((CategoryOfElements.π U).obj x) ((CategoryOfElements.π U).obj y)
-  exact Subtype.countable
+  have := hHomOp ((Functor.Elements.π U).obj x) ((Functor.Elements.π U).obj y)
+  exact Function.Injective.countable (f := fun f : x ⟶ y => f.hom)
+    fun _ _ h => Functor.Elements.Hom.ext h
 
 /-- The diagram `U.Elements ⥤ C` sending `⟨n, u⟩` to `V_n` and a morphism lying over
 `f : n ⟶ n'` to `V(f)`. -/
 noncomputable abbrev simpHomDiagram (U : SSet.{0}) (V : SimplicialObject C) : U.Elements ⥤ C :=
-  CategoryOfElements.π U ⋙ V
+  Functor.Elements.π U ⋙ V
 
 /-- The limit of `simpHomDiagram U V`, which exists because `U.Elements` is a countable category
 and `C` has countable limits. -/
@@ -229,26 +233,28 @@ noncomputable def simpHomFamilyEquiv
     (V : SimplicialObject C) (X : C) :
     SimpHomConeFamily U V X ≃ ((prodConstSSet U).obj X ⟶ V) where
   toFun s :=
-    { app := fun n => Sigma.desc (fun u => s.leg (U.elementsMk n u))
+    { app := fun n => Sigma.desc (fun u => show X ⟶ V.obj n from s.leg (U.elementsMk n u))
       naturality := fun n n' f => Sigma.hom_ext _ _ fun u => by
         rw [← Category.assoc, show Sigma.ι
               (fun (_ : U.obj n) => ((SimplicialObject.const C).obj X).obj n) u
               ≫ ((prodConstSSet U).obj X).map f
             = Sigma.ι (fun (_ : U.obj n') => X) (U.map f u) from
-          prodConstSSet_ι_map U X f u, Sigma.ι_desc, ← Category.assoc, Sigma.ι_desc]
-        have h := s.leg_comp (CategoryOfElements.homMk (U.elementsMk n u)
-          (U.elementsMk n' (U.map f u)) f rfl)
-        rw [Functor.comp_map, CategoryOfElements.π_map, CategoryOfElements.homMk_coe] at h
+          prodConstSSet_ι_map U X f u, Sigma.ι_comp_desc, ← Category.assoc, Sigma.ι_comp_desc]
+        have h := s.leg_comp (Functor.Elements.homMk (x := U.elementsMk n u)
+          (y := U.elementsMk n' (U.map f u)) f rfl)
         exact h.symm }
   invFun θ :=
-    { leg := fun p => Sigma.ι (fun (_ : U.obj p.fst) => X) p.snd ≫ θ.app p.fst
+    { leg := fun p => Sigma.ι (fun (_ : U.obj p.obj) => X) p.val ≫ θ.app p.obj
       leg_comp := fun {p q} f => by
-        have hmap : (simpHomDiagram U V).map f = V.map f.val := rfl
-        rw [hmap, Category.assoc, ← θ.naturality f.val, ← Category.assoc, prodConstSSet_ι_map,
-          f.property] }
-  left_inv s := by ext p; exact Sigma.ι_desc _ _
+        have hmap : (simpHomDiagram U V).map f = V.map f.hom := rfl
+        rw [hmap]
+        change (Sigma.ι (fun (_ : U.obj p.obj) => X) p.val ≫ θ.app p.obj) ≫ V.map f.hom =
+          Sigma.ι (fun (_ : U.obj q.obj) => X) q.val ≫ θ.app q.obj
+        rw [Category.assoc, ← θ.naturality f.hom, ← Category.assoc, prodConstSSet_ι_map,
+          f.map_val] }
+  left_inv s := SimpHomConeFamily.ext (funext fun p => Sigma.ι_comp_desc _ _)
   right_inv θ :=
-    SimplicialObject.hom_ext _ _ fun n => Sigma.hom_ext _ _ fun u => Sigma.ι_desc _ _
+    SimplicialObject.hom_ext _ _ fun n => Sigma.hom_ext _ _ fun u => Sigma.ι_comp_desc _ _
 
 /-- The bijection assembled from `simpHomLimitEquiv` and `simpHomFamilyEquiv` is natural in `X`:
 precomposing `g : X' ⟶ lim 𝒱` with `α : X ⟶ X'` corresponds to precomposing the unwound
@@ -263,9 +269,9 @@ theorem simpHomEquiv_naturality
   rw [simpHomFromSSet_map]
   refine SimplicialObject.hom_ext _ _ fun n => Sigma.hom_ext _ _ fun u => ?_
   dsimp only [simpHomFamilyEquiv, simpHomLimitEquiv, Equiv.coe_fn_mk, NatTrans.comp_app]
-  rw [← Category.assoc, Sigma.ι_desc]
+  rw [← Category.assoc, Sigma.ι_comp_desc]
   dsimp only [Functor.comp_map, prodSSetFunctor]
-  rw [Functor.ι_copowerMap_app, Category.assoc (((const C).map α).app n), Sigma.ι_desc]
+  rw [Functor.ι_copowerMap_app, Category.assoc (((const C).map α).app n), Sigma.ι_comp_desc]
   simp
 
 /-- The object `simpHomRepObj U V` represents `simpHomFromSSet U V`. -/
@@ -305,14 +311,18 @@ with finite limits. Then every diagram indexed by the category `U.Elements` of s
 subcategory of `U.Elements` whenever every simplex of dimension `≥ d` is degenerate.
 
 For a simplicial object `V` of `C` this makes the functor `Cᵒᵖ ⥤ Set`,
-`X ↦ Mor_{Simp(C)}(X × U, V)`, representable by `limit (CategoryOfElements.π U ⋙ V)`, since a
+`X ↦ Mor_{Simp(C)}(X × U, V)`, representable by `limit (Functor.Elements.π U ⋙ V)`, since a
 morphism `X × U ⟶ V` of simplicial objects is exactly a cone with vertex `X` over
-`CategoryOfElements.π U ⋙ V : U.Elements ⥤ C`, `(n, u) ↦ V_n`.
+`Functor.Elements.π U ⋙ V : U.Elements ⥤ C`, `(n, u) ↦ V_n`.
 
 ### Main results
 
 * `SSet.hasLimitsOfShape_elements`: every diagram indexed by the simplices of a finite
   simplicial set has a limit in a category with finite limits.
+* `CategoryTheory.SimplicialObject.simpHomFromSSet_isRepresentable_of_finite`: for `C` with
+  binary coproducts and finite limits, `U` with `U_n` finite nonempty and finitely many
+  nondegenerate simplices, and `V` a simplicial object of `C`, the functor
+  `X ↦ Mor_{Simp(C)}(X × U, V)` is representable.
 
 ### References
 
@@ -390,44 +400,44 @@ section
 variable (U : SSet.{w}) (N : ℕ)
 
 /-- The simplices of `U` of dimension `≤ N`. -/
-private abbrev dimLE : ObjectProperty U.Elements := fun x => x.1.unop.len ≤ N
+private abbrev dimLE : ObjectProperty U.Elements := fun x => x.obj.unop.len ≤ N
 
 variable (z : U.Elements)
 
 /-- The object of `CostructuredArrow (dimLE U N).ι z` given by a simplex `v` of dimension
 `k ≤ N` presenting the simplex `z` as `U(φ)(v)`. -/
-private def costructuredArrowMk {k : ℕ} (hk : k ≤ N) (v : U _⦋k⦌) (φ : ⦋z.1.unop.len⦌ ⟶ ⦋k⦌)
-    (h : U.map φ.op v = z.2) : CostructuredArrow (dimLE U N).ι z :=
+private def costructuredArrowMk {k : ℕ} (hk : k ≤ N) (v : U _⦋k⦌) (φ : ⦋z.obj.unop.len⦌ ⟶ ⦋k⦌)
+    (h : U.map φ.op v = z.val) : CostructuredArrow (dimLE U N).ι z :=
   CostructuredArrow.mk (Y := (⟨U.elementsMk (op ⦋k⦌) v, hk⟩ : (dimLE U N).FullSubcategory))
     (show U.elementsMk (op ⦋k⦌) v ⟶ z from ⟨φ.op, h⟩)
 
 /-- Every object of `CostructuredArrow (dimLE U N).ι z` is of the form `costructuredArrowMk`. -/
 private lemma eq_costructuredArrowMk (x : CostructuredArrow (dimLE U N).ι z) :
-    x = costructuredArrowMk U N z x.left.property x.left.obj.2 x.hom.val.unop x.hom.property := rfl
+    x = costructuredArrowMk U N z x.left.property x.left.obj.val x.hom.hom.unop x.hom.map_val := rfl
 
 /-- A morphism between two such objects: the target simplex `v'` is the image `U(ψ)(v)` of
 the source simplex and the presentation `φ` of `z` factors as `φ' ≫ ψ`. -/
 private lemma nonempty_hom {k k' : ℕ} (hk : k ≤ N) (hk' : k' ≤ N) (v : U _⦋k⦌) (v' : U _⦋k'⦌)
-    (φ : ⦋z.1.unop.len⦌ ⟶ ⦋k⦌) (φ' : ⦋z.1.unop.len⦌ ⟶ ⦋k'⦌) (h : U.map φ.op v = z.2)
-    (h' : U.map φ'.op v' = z.2) (ψ : ⦋k'⦌ ⟶ ⦋k⦌) (hv : U.map ψ.op v = v')
+    (φ : ⦋z.obj.unop.len⦌ ⟶ ⦋k⦌) (φ' : ⦋z.obj.unop.len⦌ ⟶ ⦋k'⦌) (h : U.map φ.op v = z.val)
+    (h' : U.map φ'.op v' = z.val) (ψ : ⦋k'⦌ ⟶ ⦋k⦌) (hv : U.map ψ.op v = v')
     (hφ : φ' ≫ ψ = φ) :
     Nonempty (costructuredArrowMk U N z hk v φ h ⟶ costructuredArrowMk U N z hk' v' φ' h') :=
   ⟨CostructuredArrow.homMk (ObjectProperty.homMk (P := dimLE U N)
       (show U.elementsMk (op ⦋k⦌) v ⟶ U.elementsMk (op ⦋k'⦌) v' from ⟨ψ.op, hv⟩))
-    (Subtype.ext (op_comp.symm.trans (congrArg Quiver.Hom.op hφ)))⟩
+    (Functor.Elements.Hom.ext (op_comp.symm.trans (congrArg Quiver.Hom.op hφ)))⟩
 
 /-- The homomorphisms of `U.Elements` between two simplices form a finite set. -/
 private lemma finite_elements_hom (x y : U.Elements) : Finite (x ⟶ y) := by
-  have : Finite (x.1 ⟶ y.1) :=
-    Finite.of_equiv _ (Opposite.equivToOpposite (α := (y.1.unop ⟶ x.1.unop)))
-  exact Finite.of_injective (fun f : x ⟶ y => f.1) fun a b h => Subtype.ext h
+  have : Finite (x.obj ⟶ y.obj) :=
+    Finite.of_equiv _ (Opposite.equivToOpposite (α := (y.obj.unop ⟶ x.obj.unop)))
+  exact Finite.of_injective (fun f : x ⟶ y => f.hom) fun a b h => Functor.Elements.Hom.ext h
 
 /-- The simplices of dimension `≤ N` of a simplicial set with finitely many simplices in
 each dimension form a finite set. -/
 private lemma finite_dimLE [U.Finite] : Finite (dimLE U N).FullSubcategory :=
   Finite.of_surjective (α := Σ k : Fin (N + 1), U _⦋(k : ℕ)⦌)
     (fun p => ⟨U.elementsMk (op ⦋(p.1 : ℕ)⦌) p.2, p.1.is_le⟩)
-    fun x => ⟨⟨⟨x.obj.1.unop.len, Nat.lt_succ_of_le x.property⟩, x.obj.2⟩, rfl⟩
+    fun x => ⟨⟨⟨x.obj.obj.unop.len, Nat.lt_succ_of_le x.property⟩, x.obj.val⟩, rfl⟩
 
 /-- Limits indexed by the simplices of dimension `≤ N` exist in any category with finite
 limits. -/
@@ -461,9 +471,9 @@ private lemma lt_of_nonDegenerate {m : ℕ} (y : U.nonDegenerate m) : m < d := b
 /-- Every object of `CostructuredArrow (dimLE U (2 * d)).ι z` receives a morphism from an
 object whose simplex is nondegenerate, hence of dimension `< d`. -/
 private lemma exists_nonDegenerate_hom (z : U.Elements) {k : ℕ} (hk : k ≤ 2 * d) (v : U _⦋k⦌)
-    (φ : ⦋z.1.unop.len⦌ ⟶ ⦋k⦌) (h : U.map φ.op v = z.2) :
-    ∃ (m : ℕ) (hm : m ≤ 2 * d) (_ : m < d) (y : U _⦋m⦌) (ψ : ⦋z.1.unop.len⦌ ⟶ ⦋m⦌)
-      (h' : U.map ψ.op y = z.2),
+    (φ : ⦋z.obj.unop.len⦌ ⟶ ⦋k⦌) (h : U.map φ.op v = z.val) :
+    ∃ (m : ℕ) (hm : m ≤ 2 * d) (_ : m < d) (y : U _⦋m⦌) (ψ : ⦋z.obj.unop.len⦌ ⟶ ⦋m⦌)
+      (h' : U.map ψ.op y = z.val),
       Nonempty (costructuredArrowMk U (2 * d) z hm y ψ h' ⟶
         costructuredArrowMk U (2 * d) z hk v φ h) := by
   obtain ⟨m, e, -, y, hy⟩ := U.exists_nonDegenerate (n := k) v
@@ -477,16 +487,16 @@ private lemma exists_nonDegenerate_hom (z : U.Elements) {k : ℕ} (hk : k ≤ 2 
 /-- Any two objects of `CostructuredArrow (dimLE U (2 * d)).ι z` are connected by a
 zigzag. -/
 private lemma zigzag_obj (z : U.Elements) {k₁ k₂ : ℕ} (hk₁ : k₁ ≤ 2 * d) (hk₂ : k₂ ≤ 2 * d)
-    (v₁ : U _⦋k₁⦌) (v₂ : U _⦋k₂⦌) (φ₁ : ⦋z.1.unop.len⦌ ⟶ ⦋k₁⦌) (φ₂ : ⦋z.1.unop.len⦌ ⟶ ⦋k₂⦌)
-    (h₁ : U.map φ₁.op v₁ = z.2) (h₂ : U.map φ₂.op v₂ = z.2) :
+    (v₁ : U _⦋k₁⦌) (v₂ : U _⦋k₂⦌) (φ₁ : ⦋z.obj.unop.len⦌ ⟶ ⦋k₁⦌) (φ₂ : ⦋z.obj.unop.len⦌ ⟶ ⦋k₂⦌)
+    (h₁ : U.map φ₁.op v₁ = z.val) (h₂ : U.map φ₂.op v₂ = z.val) :
     Zigzag (costructuredArrowMk U (2 * d) z hk₁ v₁ φ₁ h₁)
       (costructuredArrowMk U (2 * d) z hk₂ v₂ φ₂ h₂) := by
   obtain ⟨m₁, hm₁, hmd₁, y₁, ψ₁, hy₁, ⟨g₁⟩⟩ := exists_nonDegenerate_hom U d z hk₁ v₁ φ₁ h₁
   obtain ⟨m₂, hm₂, hmd₂, y₂, ψ₂, hy₂, ⟨g₂⟩⟩ := exists_nonDegenerate_hom U d z hk₂ v₂ φ₂ h₂
   obtain ⟨j, hj, l, χ₁, χ₂, e₁, e₂, e₃⟩ :=
-    exists_mediator U y₁ y₂ z.1.unop.len ψ₁ ψ₂ (hy₁.trans hy₂.symm)
+    exists_mediator U y₁ y₂ z.obj.unop.len ψ₁ ψ₂ (hy₁.trans hy₂.symm)
   have hj' : j ≤ 2 * d := by lia
-  have hw : U.map l.op (U.map χ₁.op y₁) = z.2 := by
+  have hw : U.map l.op (U.map χ₁.op y₁) = z.val := by
     simp only [← Functor.map_comp_apply, ← op_comp, e₁]
     exact hy₁
   obtain ⟨w₁⟩ := nonempty_hom U (2 * d) z hm₁ hj' y₁ (U.map χ₁.op y₁) ψ₁ l hy₁ hw χ₁ rfl e₁
@@ -501,22 +511,21 @@ functor. -/
 private lemma initial_ι : (dimLE U (2 * d)).ι.Initial where
   out z := by
     have : Nonempty (CostructuredArrow (dimLE U (2 * d)).ι z) := by
-      obtain ⟨m, e, -, y, hy⟩ := U.exists_nonDegenerate (n := z.1.unop.len) z.2
+      obtain ⟨m, e, -, y, hy⟩ := U.exists_nonDegenerate (n := z.obj.unop.len) z.val
       have : m < d := lt_of_nonDegenerate U d y
       exact ⟨costructuredArrowMk U (2 * d) z (by lia) (y : U _⦋m⦌) e hy.symm⟩
     refine zigzag_isConnected fun x y => ?_
     rw [eq_costructuredArrowMk U (2 * d) z x, eq_costructuredArrowMk U (2 * d) z y]
-    exact zigzag_obj U d z x.left.property y.left.property x.left.obj.2 y.left.obj.2
-      x.hom.val.unop y.hom.val.unop x.hom.property y.hom.property
+    exact zigzag_obj U d z x.left.property y.left.property x.left.obj.val y.left.obj.val
+      x.hom.hom.unop y.hom.hom.unop x.hom.map_val y.hom.map_val
 
 end
 
-/-- **Stacks 017K**.
-Let `U` be a simplicial set with finitely many nondegenerate simplices, i.e. with `U_n`
+/-- Let `U` be a simplicial set with finitely many nondegenerate simplices, i.e. with `U_n`
 finite for all `n` and with all `n`-simplices degenerate for `n ≫ 0`, and let `C` be a
 category with finite limits. Then every diagram indexed by the category `U.Elements` of
-simplices of `U` has a limit in `C`. -/
-@[stacks 017K]
+simplices of `U` has a limit in `C`. This is the main step of the proof of [Stacks, Tag 017K],
+whose statement is `CategoryTheory.SimplicialObject.simpHomFromSSet_isRepresentable_of_finite`. -/
 public instance hasLimitsOfShape_elements (U : SSet.{w}) [U.Finite] (C : Type u)
     [Category.{v} C] [HasFiniteLimits C] : HasLimitsOfShape U.Elements C := by
   obtain ⟨d, hd⟩ := U.hasDimensionLT_of_finite
@@ -527,6 +536,67 @@ public instance hasLimitsOfShape_elements (U : SSet.{w}) [U.Finite] (C : Type u)
   exact Functor.Initial.hasLimitsOfShape_of_initial (dimLE U (2 * d)).ι
 
 end SSet
+
+end
+
+section
+
+open CategoryTheory CategoryTheory.Limits
+
+universe v u
+
+namespace CategoryTheory.SimplicialObject
+
+variable {C : Type u} [Category.{v} C]
+
+/-- Morphisms `X ⟶ lim 𝒱` into a chosen limit of `simpHomDiagram U V` correspond bijectively to
+compatible families with apex `X`, by the universal property of the limit. -/
+public noncomputable def simpHomLimitEquivOfHasLimit (U : SSet.{0}) (V : SimplicialObject C)
+    [HasLimit (simpHomDiagram U V)] (X : C) :
+    (X ⟶ limit (simpHomDiagram U V)) ≃ SimpHomConeFamily U V X where
+  toFun g :=
+    { leg := fun p => g ≫ limit.π (simpHomDiagram U V) p
+      leg_comp := fun {_ _} f => by rw [Category.assoc, limit.w] }
+  invFun s := limit.lift (simpHomDiagram U V) ⟨X, ⟨s.leg, fun {_ _} f => by
+    simp only [Functor.const_obj_obj, Functor.const_obj_map, Category.id_comp]
+    exact (s.leg_comp f).symm⟩⟩
+  left_inv g := limit.hom_ext fun p => by simp
+  right_inv s := by ext p; simp
+
+/-- Whenever the diagram `simpHomDiagram U V` has a limit, that limit represents
+`simpHomFromSSet U V`, i.e. the functor `X ↦ Mor_{Simp(C)}(X × U, V)`. -/
+public noncomputable def simpHomRepresentableByOfHasLimit [HasBinaryCoproducts C]
+    (U : SSet.{0}) [∀ n, Finite (U.obj n)] [∀ n, Nonempty (U.obj n)]
+    (V : SimplicialObject C) [HasLimit (simpHomDiagram U V)] :
+    (simpHomFromSSet U V).RepresentableBy (limit (simpHomDiagram U V)) where
+  homEquiv {X} := (simpHomLimitEquivOfHasLimit U V X).trans (simpHomFamilyEquiv U V X)
+  homEquiv_comp {X X'} α g := by
+    rw [simpHomFromSSet_map]
+    refine SimplicialObject.hom_ext _ _ fun n => Sigma.hom_ext _ _ fun u => ?_
+    dsimp only [Equiv.trans_apply, simpHomFamilyEquiv, simpHomLimitEquivOfHasLimit,
+      Equiv.coe_fn_mk, NatTrans.comp_app]
+    rw [← Category.assoc, Sigma.ι_comp_desc]
+    dsimp only [Functor.comp_map, prodSSetFunctor]
+    rw [Functor.ι_copowerMap_app, Category.assoc (((const C).map α).app n), Sigma.ι_comp_desc]
+    simp
+
+/-- **Stacks 017K**. Let `C` be a category with coproducts of any two objects and with finite
+limits, let `U` be a simplicial set with `U_n` finite and nonempty for all `n ≥ 0` and with all
+`n`-simplices of `U` degenerate for `n ≫ 0` (`[U.Finite]`: finitely many nondegenerate
+simplices), and let `V` be a simplicial object of `C`. Then the functor `Cᵒᵖ ⥤ Sets`,
+`X ↦ Mor_{Simp(C)}(X × U, V)`, is representable. It is represented by the limit of
+`simpHomDiagram U V` over the simplices of `U`, which exists by
+`SSet.hasLimitsOfShape_elements`. -/
+@[stacks 017K "C with binary coproducts and finite limits; U_n finite nonempty, U with finitely \
+many nondegenerate simplices; the functor X ↦ Mor(X × U, V) is representable"]
+public theorem simpHomFromSSet_isRepresentable_of_finite
+    [HasBinaryCoproducts C] [HasFiniteLimits C]
+    (U : SSet.{0}) [∀ n, Finite (U.obj n)] [∀ n, Nonempty (U.obj n)] [U.Finite]
+    (V : SimplicialObject C) :
+    (simpHomFromSSet U V).IsRepresentable :=
+  (simpHomRepresentableByOfHasLimit U V).isRepresentable
+
+end CategoryTheory.SimplicialObject
 
 end
 
@@ -589,7 +659,7 @@ variable {C : Type u} [Category.{v} C] [HasFiniteLimits C]
 /-- The diagram of simplices of `A` in `C` attached to a simplicial object `V`, sending an
 `m`-simplex of `A` to `V_m`. -/
 private abbrev diag (V : SimplicialObject C) (A : SSet.{v}) : A.Elements ⥤ C :=
-  CategoryOfElements.π A ⋙ V
+  Functor.Elements.π A ⋙ V
 
 section
 
@@ -628,14 +698,14 @@ private noncomputable def limπ (m : SimplexCategoryᵒᵖ) (a : A.obj m) : limO
 private lemma limObj_hom_ext {X : C} {f g : X ⟶ limObj V A}
     (h : ∀ (m : SimplexCategoryᵒᵖ) (a : A.obj m), f ≫ limπ V A m a = g ≫ limπ V A m a) :
     f = g :=
-  limit.hom_ext fun p ↦ h p.1 p.2
+  limit.hom_ext fun p ↦ h p.obj p.val
 
 /-- The projections of `limObj V A` are compatible with the structure maps of `V`:
 `π_a ≫ V(θ) = π_{A(θ)(a)}`. -/
 private lemma limπ_comp_map {m m' : SimplexCategoryᵒᵖ} (θ : m ⟶ m') (a : A.obj m) :
     limπ V A m a ≫ V.map θ = limπ V A m' (A.map θ a) :=
-  limit.w (diag V A) (CategoryOfElements.homMk (A.elementsMk m a)
-    (A.elementsMk m' (A.map θ a)) θ rfl)
+  limit.w (diag V A) (Functor.Elements.homMk (x := A.elementsMk m a)
+    (y := A.elementsMk m' (A.map θ a)) θ rfl)
 
 /-- The object `limObj V A` represents `X ↦ Mor(X × A, V)`: a morphism `X ⟶ limObj V A` is the
 same thing as a family of morphisms `X ⟶ V_m` indexed by the `m`-simplices of `A` and compatible
@@ -650,11 +720,11 @@ private noncomputable def limObjEquiv (X : C) :
     limit.lift (diag V A)
       { pt := X
         π :=
-          { app := fun p ↦ y.app p.1 p.2
+          { app := fun p ↦ y.app p.obj p.val
             naturality := fun {p q} θ ↦ by
               rw [Functor.const_obj_map]
               exact (Category.id_comp _).trans
-                ((app_comp_map V A y θ.1 p.2).trans (by rw [θ.2])).symm } }
+                ((app_comp_map V A y θ.hom p.val).trans (by rw [θ.map_val])).symm } }
   left_inv f := limObj_hom_ext V A fun m a ↦ limit.lift_π (F := diag V A) _ (A.elementsMk m a)
   right_inv y :=
     by ext m a; exact limit.lift_π (F := diag V A) _ (A.elementsMk m a)
@@ -675,7 +745,7 @@ variable (V : SimplicialObject C)
 /-- Restriction of `limObj V` along a morphism of simplicial sets. -/
 private noncomputable def limRestr {A B : SSet.{v}} [A.Finite] [B.Finite] (f : A ⟶ B) :
     limObj V B ⟶ limObj V A :=
-  limit.pre (diag V B) (CategoryOfElements.map f)
+  limit.pre (diag V B) (NatTrans.mapElements f)
 
 /-- The projection of `limRestr V f` at an `m`-simplex `a` of `A` is the projection of
 `limObj V B` at `f(a)`. -/
@@ -969,6 +1039,8 @@ An `X`-point of the fibre product is a pair of morphisms `V ⟶ T ⋙ coyoneda.o
   simplicial sets and a simplicial object `T`, the objects representing
   `X ↦ Mor(X × K, T)` for the four simplicial sets `K` in the square form a pullback square,
   along the canonically induced morphisms.
+* `CategoryTheory.SimplicialObject.isPullback_homFromSSet_of_isPushout`: under the hypotheses
+  of [Stacks, Tag 017N], the simplicial objects `Hom(K, T)` exist and form a pullback square.
 
 ### References
 
@@ -1070,7 +1142,8 @@ end IsPushout
 
 end InducedHom
 
-/-- **Stacks 017N**.
+/-- The degree-`0` form of [Stacks, Tag 017N], whose complete statement, as simplicial objects,
+is `isPullback_homFromSSet_of_isPushout`.
 Let `T` be a simplicial object of a category `C`, let `a : U ⟶ V` and `b : U ⟶ W` be morphisms
 of simplicial sets, and let `P = V ⨿_U W` be their pushout, with structure morphisms
 `f : V ⟶ P`, `g : W ⟶ P`. Assume that for each of the four simplicial sets `K = U, V, W, P` the
@@ -1080,7 +1153,6 @@ coproducts of any two objects and finite limits, the `U_n`, `V_n`, `W_n` are fin
 all simplices of `U`, `V`, `W` in high enough degree are degenerate. Then
 `Hom(P, T)₀ = Hom(V, T)₀ ×_{Hom(U, T)₀} Hom(W, T)₀`
 via the morphisms induced by `f`, `g`, `a` and `b`. -/
-@[stacks 017N "stated in degree 0, for the representing objects of `X ↦ Mor(X × K, T)`"]
 public theorem isPullback_hom_of_isPushout {C : Type u} [Category.{v} C]
     (T : SimplicialObject C) {U V W P : SSet.{v}}
     {a : U ⟶ V} {b : U ⟶ W} {f : V ⟶ P} {g : W ⟶ P} (h : IsPushout a b f g)
@@ -1099,6 +1171,111 @@ public theorem isPullback_hom_of_isPushout {C : Type u} [Category.{v} C]
       (hU.homEquiv.symm (b ≫ hW.homEquiv (𝟙 HW))) :=
   isPullback_inducedHom_of_isPushout
     (coyoneda ⋙ (Functor.whiskeringLeft SimplexCategoryᵒᵖ C (Type v)).obj T) h hU hV hW hP
+
+end CategoryTheory.SimplicialObject
+
+end
+
+/-!
+## The complete statement of Tag 017N
+
+Under the hypotheses of [Stacks, Tag 017N] the four simplicial objects `Hom(U, T)`, `Hom(V, T)`,
+`Hom(W, T)` and `Hom(V ⨿_U W, T)` exist (by [Stacks, Tag 017L], which needs the pushout
+`V ⨿_U W` to be a finite simplicial set as well), and for any choice of them the square of
+simplicial objects induced by the pushout square is cartesian in `Simp(C)`.
+-/
+
+section
+
+open CategoryTheory CategoryTheory.Limits Opposite Simplicial
+
+universe w v u
+
+namespace SSet
+
+/-- A simplicial set `X` with `X_n` finite for all `n` and all of whose `n`-simplices are
+degenerate for `n ≫ 0` is finite, i.e. has finitely many nondegenerate simplices. -/
+private lemma finite_of_degenerate (X : SSet.{w}) [∀ n : ℕ, Finite (X _⦋n⦌)]
+    (hX : ∃ d : ℕ, ∀ n : ℕ, d ≤ n → ∀ x : X _⦋n⦌, x ∈ X.degenerate n) : X.Finite := by
+  obtain ⟨d, hd⟩ := hX
+  have : X.HasDimensionLT d := ⟨fun n hn ↦ Set.eq_univ_of_forall (hd n hn)⟩
+  exact X.finite_of_hasDimensionLT d fun _ _ ↦ inferInstance
+
+/-- The pushout `V ⨿_U W` of two finite simplicial sets `V`, `W` is finite: it is the union of
+the images of `V` and `W`. -/
+private lemma finite_of_isPushout {U V W P : SSet.{w}} {a : U ⟶ V} {b : U ⟶ W} {f : V ⟶ P}
+    {g : W ⟶ P} (h : IsPushout a b f g) [V.Finite] [W.Finite] : P.Finite := by
+  have htop : (⊤ : P.Subcomplex) =
+      ⨆ i : Bool, cond i (Subcomplex.range f) (Subcomplex.range g) := by
+    refine le_antisymm (fun n x _ ↦ ?_) le_top
+    obtain ⟨j, y, rfl⟩ :=
+      Types.jointly_surjective_of_isColimit (h.map ((evaluation _ _).obj n)).isColimit x
+    obtain (_ | _ | _) := j
+    · exact (le_iSup (fun i : Bool ↦ cond i (Subcomplex.range f) (Subcomplex.range g)) true) n
+        ⟨a.app n y, by simp; rfl⟩
+    · exact (le_iSup (fun i : Bool ↦ cond i (Subcomplex.range f) (Subcomplex.range g)) true) n
+        ⟨y, rfl⟩
+    · exact (le_iSup (fun i : Bool ↦ cond i (Subcomplex.range f) (Subcomplex.range g)) false) n
+        ⟨y, rfl⟩
+  rw [← finite_subcomplex_top_iff, htop, finite_iSup_iff]
+  rintro (_ | _) <;> dsimp only [cond] <;> infer_instance
+
+end SSet
+
+namespace CategoryTheory.SimplicialObject
+
+/-- Under the hypotheses of `exists_representableBy_sHom` ([Stacks, Tag 017L]), the simplicial
+object `Hom(U, T)` exists. -/
+private lemma exists_isHomFromSSet {C : Type u} [Category.{v} C] [HasFiniteLimits C]
+    (U : SSet.{v}) [U.Finite] (T : SimplicialObject C) :
+    ∃ H : SimplicialObject C, Nonempty (IsHomFromSSet U T H) := by
+  obtain ⟨H, ⟨e⟩, -⟩ := exists_representableBy_sHom U T
+  exact ⟨H, ⟨e⟩⟩
+
+/-- **Stacks 017N**.
+Let `C` be a category with finite limits, let `a : U ⟶ V` and `b : U ⟶ W` be morphisms of
+simplicial sets with `U_n`, `V_n`, `W_n` finite for all `n ≥ 0` and all `n`-simplices of `U`,
+`V`, `W` degenerate for `n ≫ 0`, let `P = V ⨿_U W` be their pushout, with structure morphisms
+`f : V ⟶ P` and `g : W ⟶ P`, and let `T` be a simplicial object of `C`. Then
+1. the simplicial objects `Hom(U, T)`, `Hom(V, T)`, `Hom(W, T)` and `Hom(V ⨿_U W, T)` of
+   [Stacks, Tag 017I] exist (`IsHomFromSSet K T H`: `H` represents `X ↦ Mor(X × K, T)` on
+   `Simp(C)`), and
+2. for any choice of them,
+   `Hom(V, T) ×_{Hom(U, T)} Hom(W, T) = Hom(V ⨿_U W, T)`: the square of simplicial objects formed
+   by the morphisms induced by `f`, `g`, `a` and `b` is a pullback square in `Simp(C)`, i.e. the
+   fibre product on the left is represented by the `Hom` object on the right.
+
+The source also assumes that `C` has coproducts of any two objects and that the `U_n`, `V_n`,
+`W_n` are nonempty, so that the products `X × K` of [Stacks, Tag 017C] are defined; here
+`Mor(X × K, T)` is expressed as `K ⟶ sHom X T` (see `IsHomFromSSet`), which needs neither, so
+those hypotheses are not needed. The degree-`0` form of part 2, for objects of `C`
+representing `X ↦ Mor(X × K, T)`, is `isPullback_hom_of_isPushout`. -/
+@[stacks 017N "both the existence of the four `Hom` objects (via 017L) and the identification \
+of `Hom(V ⨿_U W, T)` with the fibre product, as simplicial objects; the source's binary \
+coproducts and nonemptiness of `U_n`, `V_n`, `W_n` are not needed"]
+public theorem isPullback_homFromSSet_of_isPushout {C : Type u} [Category.{v} C]
+    [HasFiniteLimits C] (T : SimplicialObject C) {U V W P : SSet.{v}}
+    [∀ n : ℕ, Finite (U _⦋n⦌)] [∀ n : ℕ, Finite (V _⦋n⦌)] [∀ n : ℕ, Finite (W _⦋n⦌)]
+    (hUdeg : ∃ d : ℕ, ∀ n : ℕ, d ≤ n → ∀ x : U _⦋n⦌, x ∈ U.degenerate n)
+    (hVdeg : ∃ d : ℕ, ∀ n : ℕ, d ≤ n → ∀ x : V _⦋n⦌, x ∈ V.degenerate n)
+    (hWdeg : ∃ d : ℕ, ∀ n : ℕ, d ≤ n → ∀ x : W _⦋n⦌, x ∈ W.degenerate n)
+    {a : U ⟶ V} {b : U ⟶ W} {f : V ⟶ P} {g : W ⟶ P} (h : IsPushout a b f g) :
+    ((∃ H, Nonempty (IsHomFromSSet U T H)) ∧ (∃ H, Nonempty (IsHomFromSSet V T H)) ∧
+      (∃ H, Nonempty (IsHomFromSSet W T H)) ∧ (∃ H, Nonempty (IsHomFromSSet P T H))) ∧
+    ∀ {HU HV HW HP : SimplicialObject C} (hU : IsHomFromSSet U T HU)
+      (hV : IsHomFromSSet V T HV) (hW : IsHomFromSSet W T HW) (hP : IsHomFromSSet P T HP),
+      IsPullback (hV.homEquiv.symm (f ≫ hP.homEquiv (𝟙 HP)))
+        (hW.homEquiv.symm (g ≫ hP.homEquiv (𝟙 HP)))
+        (hU.homEquiv.symm (a ≫ hV.homEquiv (𝟙 HV)))
+        (hU.homEquiv.symm (b ≫ hW.homEquiv (𝟙 HW))) := by
+  have := U.finite_of_degenerate hUdeg
+  have := V.finite_of_degenerate hVdeg
+  have := W.finite_of_degenerate hWdeg
+  have := SSet.finite_of_isPushout h
+  exact ⟨⟨exists_isHomFromSSet U T, exists_isHomFromSSet V T, exists_isHomFromSSet W T,
+    exists_isHomFromSSet P T⟩, fun hU hV hW hP ↦
+      isPullback_inducedHom_of_isPushout
+        ((SimplicialCategory.sHomFunctor (SimplicialObject C)).flip.obj T) h hU hV hW hP⟩
 
 end CategoryTheory.SimplicialObject
 

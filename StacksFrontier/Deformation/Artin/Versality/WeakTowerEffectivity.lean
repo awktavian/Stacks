@@ -61,7 +61,7 @@ theorem ker_limitBase_sq (hsq : ∀ n, RingHom.ker (toBase f n) ^ 2 = ⊥) :
       ∀ n, (c : ∀ n, R n) n ∈ RingHom.ker (toBase f n) := by
     intro c hc n
     rw [RingHom.mem_ker] at hc ⊢
-    rwa [limit_le_sameBase f c.2 n]
+    rwa [limit_le_sameBase f c.property n]
   refine Subtype.ext (funext fun n => ?_)
   exact mul_eq_zero_of_sq (hsq n) (hmem a ha n) (hmem b hb n)
 
@@ -143,7 +143,8 @@ theorem exists_cocone_of_isSquareZeroTowerEffectiveOnClasses
     rw [htoBase]
     exact ker_appTop_sq_of_isFirstOrderThickening _ (hthick m)
   have hR : ∀ m, B.Contains (Spec (.of (R m))) := fun m =>
-    lt_of_le_of_lt (Scheme.size_le_of_isOpenImmersion (VS.obj (Y m)).isoSpec.inv) (Y m).left.2
+    lt_of_le_of_lt (Scheme.size_le_of_isOpenImmersion (VS.obj (Y m)).isoSpec.inv) (Y
+        m).left.property
   -- the structure morphisms factor through `W`
   have hw : ∀ {P P' : AlgebraicGeometry.BigFppfOver B S hS} (g : P ⟶ P'),
       VS.map g ≫ B.inclusion.map P'.hom = B.inclusion.map P.hom := fun g => by
@@ -264,9 +265,9 @@ theorem exists_cocone_of_isSquareZeroTowerEffectiveOnClasses
     change AugmentedSiteRing.map p x' hx' hp _ (Quotient.mk _ ⟨Q, hQ⟩) = Quotient.mk _ (D m) at h
     rw [hmap] at h
     obtain ⟨ε⟩ := Quotient.exact h
-    refine ⟨ε.inv.1.right ≫ φ, ?_⟩
-    have hw := Under.w ε.inv.1
-    change d m ≫ ε.inv.1.right = e.1.hom at hw
+    refine ⟨ε.inv.val.right ≫ φ, ?_⟩
+    have hw := Under.w ε.inv.val
+    change d m ≫ ε.inv.val.right = e.val.hom at hw
     rw [← Category.assoc, hw, hφ]
   choose μ hμ using hm
   have h₀ : inv (ψ 0) ≫ μ 0 = inv φx ≫ Q.hom := by

@@ -98,7 +98,7 @@ of morphisms `f i : X i ⟶ Y` of a big étale site. For a one-member family thi
 of [Stacks, Tag 0GEY], `AlgebraicGeometry.smallEtaleSheafDescentFunctor`. -/
 public noncomputable def smallEtaleSheafFamilyDescentFunctor (B : BigEtaleSite.{u})
     {I : Type t} {X : I → B.Scheme} {Y : B.Scheme} (f : ∀ i, X i ⟶ Y) :
-    Sheaf (SmallEtale.topology B Y.1 Y.property) (Type (u + 1)) ⥤
+    Sheaf (SmallEtale.topology B Y.obj Y.property) (Type (u + 1)) ⥤
       (smallEtaleSheafPullbackSystem B).pseudofunctor.DescentData f :=
   (eqToHom ((smallEtaleSheafPullbackSystem B).fiber Y).symm).toFunctor ⋙
     (smallEtaleSheafPullbackSystem B).pseudofunctor.toDescentData f
@@ -228,7 +228,7 @@ public theorem familyFiniteDominationBySections_of_exists (B : BigEtaleSite.{u})
   · have hz : z ∈ ⨆ c, U c := by rw [hUtop]; exact Opens.mem_top z
     obtain ⟨c, hc⟩ := Opens.mem_iSup.mp hz
     refine ⟨c, ?_⟩
-    show z ∈ Set.range (U c).ι
+    change z ∈ Set.range (U c).ι
     rwa [Scheme.Opens.range_ι]
   · obtain ⟨i, t, ht⟩ := hUfac c
     exact ⟨i, ObjectProperty.homMk t, ObjectProperty.hom_ext _ ht⟩

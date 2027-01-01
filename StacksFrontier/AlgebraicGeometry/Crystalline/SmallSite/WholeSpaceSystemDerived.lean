@@ -57,6 +57,16 @@ consider the double complex `(n, a) ↦ lim_e I^a(T(n)_e)` (`...SmallSite.cechDo
 * [Stacks Project, Tag 0133](https://stacks.math.columbia.edu/tag/0133)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyBigAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyOpensAddCommGrpCat
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite Simplicial
@@ -103,6 +113,7 @@ theorem hasAffineMonoLevels_wholeSpaceSystem : HasAffineMonoLevels (wholeSpaceSy
 def zariskiTopSectionsIso :
     zariskiDirectImage S ⋙ (sheafSections (opensTopology S) AddCommGrpCat.{u + 1}).obj (op ⊤) ≅
       globalSections S :=
+  haveI := instHasSheafifyOpensAddCommGrpCat S
   Functor.isoWhiskerLeft (zariskiDirectImage S)
       (Sheaf.ΓNatIsoSheafSections (opensTopology S) AddCommGrpCat.{u + 1}
         Limits.isTerminalTop).symm ≪≫

@@ -125,7 +125,7 @@ theorem exists_eq_picardClass_of_genus_le_ofSchemeDegree [IsAlgClosed k] [IsProp
   have : IsIso ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop) :=
     isIso_globalSections_of_isAlgClosed k f
   set L := (picardRepresentative X.toRingedSpace x).obj
-  let hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L :=
+  let hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L :=
     isInvertible_ringCatSheaf_of_isInvertible L (picardRepresentative X.toRingedSpace x).property
   have hdegx : ofSchemeDegree k f hdim x = invertibleCurveDegree k f hdim L := rfl
   obtain ⟨D, d, hD, ⟨e⟩, hrank, hd⟩ :=

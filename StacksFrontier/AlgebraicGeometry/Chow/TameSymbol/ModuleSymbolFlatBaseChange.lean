@@ -205,7 +205,7 @@ theorem map_moduleSymbol_of_flat
         moduleLength A (A ⧸ LinearMap.range (LinearMap.lsmul A A (x : A))) := by
     rw [moduleLength_quotient_range_lsmul, moduleLength_quotient_range_lsmul,
       ord_toNat_algebraMap_eq_ord_toNat_mul
-        (length_quotient_extendedMaximalIdeal_eq_one hmax) x.2, mul_one]
+        (length_quotient_extendedMaximalIdeal_eq_one hmax) x.property, mul_one]
   rw [moduleSymbol_eq_symbolOfPeriodicMaps, moduleSymbol_eq_symbolOfPeriodicMaps]
   unfold symbolOfPeriodicMaps
   exact map_periodicDeterminant_of_map hmax.ge _ _ _ _ _ _ _ _ _ _
@@ -236,8 +236,8 @@ theorem map_regularModuleSymbol_of_flat
     Units.map (ResidueField.map (algebraMap A A')).toMonoidHom (regularModuleSymbol hdim a b) =
       regularModuleSymbol hdim' (flatNonZeroDivisor A' a) (flatNonZeroDivisor A' b) :=
   map_moduleSymbol_of_flat hmax hdim a b _ _
-    (isRegular_iff_mem_nonZeroDivisors.mpr (flatNonZeroDivisor A' a).2).isSMulRegular
-    (isRegular_iff_mem_nonZeroDivisors.mpr (flatNonZeroDivisor A' b).2).isSMulRegular _
+    (isRegular_iff_mem_nonZeroDivisors.mpr (flatNonZeroDivisor A' a).property).isSMulRegular
+    (isRegular_iff_mem_nonZeroDivisors.mpr (flatNonZeroDivisor A' b).property).isSMulRegular _
     ((Module.supportDim_self_eq_ringKrullDim A').trans hdim')
 
 omit [IsNoetherianRing A] [IsLocalRing A] [IsNoetherianRing A'] [IsLocalRing A']

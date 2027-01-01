@@ -109,10 +109,10 @@ theorem isCoherent_extSheafOf (F : X.Modules) [hF : _root_.SheafOfModules.IsCohe
     (R := X.ringCatSheaf) (V : X.Opens)
   have _ := Stacks.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteColimits
     (R := X.ringCatSheaf) (V : X.Opens)
-  have _ : IsAffine (V : X.Opens).toScheme := V.2
+  have _ : IsAffine (V : X.Opens).toScheme := V.property
   have hE' := derivedCategoryBMinus_isCoherent_restrictFunctor_mapDerivedCategory
     (V : X.Opens).ι ((DerivedCategory.singleFunctor X.Modules 0).obj F) hE
-  have hK' := derivedCategoryBPlus_restrict_of_isDualizingComplex hK V.2
+  have hK' := derivedCategoryBPlus_restrict_of_isDualizingComplex hK V.property
   have hres := isCoherent_homology_derivedSheafHom_of_isAffine (V : X.Opens).toScheme
     ((Scheme.Modules.restrictFunctor (V : X.Opens).ι).mapDerivedCategory.obj
       ((DerivedCategory.singleFunctor X.Modules 0).obj F))

@@ -52,20 +52,20 @@ noncomputable def kernelPointsEquivSections (d : ℤ) :
     {p : 𝟙_ (Over (Spec (.of k))) ⟶ A // p ≫ (𝟙 A : A ⟶ A) ^ d = η[A]} ≃
       {σ : Spec (.of k) ⟶ pullback ((𝟙 A : A ⟶ A) ^ d).left (η[A]).left //
         σ ≫ pullback.snd ((𝟙 A : A ⟶ A) ^ d).left (η[A]).left = 𝟙 _} where
-  toFun p := ⟨pullback.lift p.1.left (𝟙 _) (by
-      rw [Category.id_comp, ← Over.comp_left, p.2]), pullback.lift_snd _ _ _⟩
-  invFun σ := ⟨Over.homMk (σ.1 ≫ pullback.fst _ _) (by
+  toFun p := ⟨pullback.lift p.val.left (𝟙 _) (by
+      rw [Category.id_comp, ← Over.comp_left, p.property]), pullback.lift_snd _ _ _⟩
+  invFun σ := ⟨Over.homMk (σ.val ≫ pullback.fst _ _) (by
       have h1 : ((𝟙 A : A ⟶ A) ^ d).left ≫ A.hom = A.hom := Over.w _
       have h2 : (η[A]).left ≫ A.hom = 𝟙 _ := Over.w (η[A])
-      change (σ.1 ≫ pullback.fst _ _) ≫ A.hom = 𝟙 _
+      change (σ.val ≫ pullback.fst _ _) ≫ A.hom = 𝟙 _
       rw [← h1, Category.assoc, reassoc_of% (pullback.condition (f := ((𝟙 A : A ⟶ A) ^ d).left)
-        (g := (η[A]).left)), h2, Category.comp_id, σ.2]), by
+        (g := (η[A]).left)), h2, Category.comp_id, σ.property]), by
       ext1
-      change (σ.1 ≫ pullback.fst _ _) ≫ ((𝟙 A : A ⟶ A) ^ d).left = (η[A]).left
-      rw [Category.assoc, pullback.condition, reassoc_of% σ.2]⟩
+      change (σ.val ≫ pullback.fst _ _) ≫ ((𝟙 A : A ⟶ A) ^ d).left = (η[A]).left
+      rw [Category.assoc, pullback.condition, reassoc_of% σ.property]⟩
   left_inv p := Subtype.ext (Over.OverMorphism.ext (pullback.lift_fst _ _ _))
   right_inv σ := Subtype.ext (pullback.hom_ext (pullback.lift_fst _ _ _)
-    ((pullback.lift_snd _ _ _).trans σ.2.symm))
+    ((pullback.lift_snd _ _ _).trans σ.property.symm))
 
 /-- **The number of `k`-points killed by an étale multiplication is its rank.** Let `k` be
 algebraically closed, `A` an abelian variety over `k` and `d` an integer invertible in `k`.  If

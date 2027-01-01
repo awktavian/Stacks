@@ -89,10 +89,12 @@ piece, to be hit, and for `-m ≤ i < 0` it is a nonzero group with nothing mapp
 exactly the discrepancy, and `N₀ = 0` in the eventual-bijectivity hypothesis.
 
 **No `@[stacks]` attribute is attached here.** The identification is a parenthetical step inside
-Stacks Tag 01QK, not one of that Remark's two assertions; assertion (ii) is registered once, at
-`Stacks.SectionRingProjTheta.pullbackComparison_tensorHom` of
-`StacksFrontier/AlgebraicGeometry/SectionRingProjTheta/TwistSquare.lean`, and nothing here is a
-second registration of it.
+Stacks Tag 01QK, not one of that Remark's two assertions; assertion (ii) is registered at
+`Stacks.SectionRingProjTheta.twistSquareInt` of
+`StacksFrontier/AlgebraicGeometry/SectionRingProjTheta/TwistRemarkSquareInt.lean` and assertion (i)
+at `Stacks.SectionRingProjTheta.projTheta_app_eq_twistThetaInt` of
+`StacksFrontier/AlgebraicGeometry/SectionRingProjTheta/TwistRemarkNormalization.lean`, and nothing
+here is a second registration of either.
 
 ## References
 
@@ -294,7 +296,7 @@ trivial subgroup in every negative degree, not only at `Int.negSucc`. -/
 theorem moduleGrading_eq_bot_of_neg (F L : C) {i : ℤ} (hi : i < 0) :
     moduleGrading F L i = ⊥ := by
   obtain ⟨k⟩ | ⟨k⟩ := i
-  · exact absurd hi (not_lt.mpr (Int.ofNat_nonneg k))
+  · exact absurd hi (not_lt.mpr (Int.natCast_nonneg k))
   · exact moduleGrading_negSucc k
 
 /-- A homogeneous element of negative degree is zero. -/
@@ -378,7 +380,7 @@ theorem moduleGrading_shift_neg_one (m : ℕ) (t : twistSections F L m) (ht : t 
   have hidx : (-1 : ℤ) + ((m : ℤ) + 1) = ((m : ℕ) : ℤ) := by ring
   have hmem : DirectSum.of (twistSections F L) m t ∈
       Stacks.GradedModule.shiftedGrading (moduleGrading F L) ((m : ℤ) + 1) (-1) := by
-    show DirectSum.of (twistSections F L) m t ∈
+    change DirectSum.of (twistSections F L) m t ∈
       moduleGrading F L ((-1 : ℤ) + ((m : ℤ) + 1))
     rw [hidx, moduleGrading_natCast]
     exact Stacks.ExternalGrading.of_mem_summand _ _

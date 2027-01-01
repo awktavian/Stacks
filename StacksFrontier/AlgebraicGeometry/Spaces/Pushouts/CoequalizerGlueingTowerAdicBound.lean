@@ -174,14 +174,14 @@ theorem chartFunctions_val_congr {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.
 
 /-- A point of an algebraic space, as a morphism from the represented algebraic space. -/
 abbrev pointHom {b : BigFppfOver T.B T.S T.hS} {Q : AlgebraicSpaces T.B T.S T.hS}
-    (y : yoneda.obj b ⟶ Q.1) : schemeSpace b ⟶ Q :=
+    (y : yoneda.obj b ⟶ Q.obj) : schemeSpace b ⟶ Q :=
   ObjectProperty.homMk y
 
 /-- A point of `X' ×_X U` over `Z_{k+1}`, as a point of `X' ×_X Z_{k+1}`. -/
 def crossChartLiftCross (k : ℕ) (U : SmallEtale T.B T.S T.hS T.X) {b : BigFppfOver T.B T.S T.hS}
-    (y : yoneda.obj b ⟶ (chartBaseChangeSpace T.B T.S T.hS T.modificationHom U).1)
-    (z : yoneda.obj b ⟶ (T.neighbourhood k).1.toFunctor)
-    (hz : z ≫ (T.neighbourhood k).1.ι =
+    (y : yoneda.obj b ⟶ (chartBaseChangeSpace T.B T.S T.hS T.modificationHom U).obj)
+    (z : yoneda.obj b ⟶ (T.neighbourhood k).val.toFunctor)
+    (hz : z ≫ (T.neighbourhood k).val.ι =
       y ≫ (chartBaseChangeInclusion T.B T.S T.hS T.modificationHom U).hom ≫ T.f) :
     schemeSpace b ⟶ T.crossSpace k :=
   ObjectProperty.homMk (pullback.lift
@@ -192,9 +192,9 @@ def crossChartLiftCross (k : ℕ) (U : SmallEtale T.B T.S T.hS T.X) {b : BigFppf
 `X' ×_X U` followed by its inclusion into `X'`. -/
 theorem crossChartLiftCross_comp (k : ℕ) (U : SmallEtale T.B T.S T.hS T.X)
     {b : BigFppfOver T.B T.S T.hS}
-    (y : yoneda.obj b ⟶ (chartBaseChangeSpace T.B T.S T.hS T.modificationHom U).1)
-    (z : yoneda.obj b ⟶ (T.neighbourhood k).1.toFunctor)
-    (hz : z ≫ (T.neighbourhood k).1.ι =
+    (y : yoneda.obj b ⟶ (chartBaseChangeSpace T.B T.S T.hS T.modificationHom U).obj)
+    (z : yoneda.obj b ⟶ (T.neighbourhood k).val.toFunctor)
+    (hz : z ≫ (T.neighbourhood k).val.ι =
       y ≫ (chartBaseChangeInclusion T.B T.S T.hS T.modificationHom U).hom ≫ T.f) :
     T.crossChartLiftCross k U y z hz ≫ T.crossFst k =
       T.pointHom y ≫ chartBaseChangeInclusion T.B T.S T.hS T.modificationHom U :=
@@ -204,9 +204,9 @@ theorem crossChartLiftCross_comp (k : ℕ) (U : SmallEtale T.B T.S T.hS T.X)
 of `X' ×_X U` followed by the projection to `U` and the chart `U ⟶ X`. -/
 theorem crossChartLiftCross_w (k : ℕ) (U : SmallEtale T.B T.S T.hS T.X)
     {b : BigFppfOver T.B T.S T.hS}
-    (y : yoneda.obj b ⟶ (chartBaseChangeSpace T.B T.S T.hS T.modificationHom U).1)
-    (z : yoneda.obj b ⟶ (T.neighbourhood k).1.toFunctor)
-    (hz : z ≫ (T.neighbourhood k).1.ι =
+    (y : yoneda.obj b ⟶ (chartBaseChangeSpace T.B T.S T.hS T.modificationHom U).obj)
+    (z : yoneda.obj b ⟶ (T.neighbourhood k).val.toFunctor)
+    (hz : z ≫ (T.neighbourhood k).val.ι =
       y ≫ (chartBaseChangeInclusion T.B T.S T.hS T.modificationHom U).hom ≫ T.f) :
     T.crossChartLiftCross k U y z hz ≫ (T.crossOver k).hom =
       (T.pointHom y ≫ chartBaseChangeProjection T.B T.S T.hS T.modificationHom U) ≫
@@ -221,9 +221,9 @@ theorem crossChartLiftCross_w (k : ℕ) (U : SmallEtale T.B T.S T.hS T.X)
 
 /-- A point of `X' ×_X U` over `Z_{k+1}` lifts to `(X' ×_X Z_{k+1}) ×_X U`. -/
 def crossChartLift (k : ℕ) (U : SmallEtale T.B T.S T.hS T.X) {b : BigFppfOver T.B T.S T.hS}
-    (y : yoneda.obj b ⟶ (chartBaseChangeSpace T.B T.S T.hS T.modificationHom U).1)
-    (z : yoneda.obj b ⟶ (T.neighbourhood k).1.toFunctor)
-    (hz : z ≫ (T.neighbourhood k).1.ι =
+    (y : yoneda.obj b ⟶ (chartBaseChangeSpace T.B T.S T.hS T.modificationHom U).obj)
+    (z : yoneda.obj b ⟶ (T.neighbourhood k).val.toFunctor)
+    (hz : z ≫ (T.neighbourhood k).val.ι =
       y ≫ (chartBaseChangeInclusion T.B T.S T.hS T.modificationHom U).hom ≫ T.f) :
     schemeSpace b ⟶ chartBaseChangeSpace T.B T.S T.hS (T.crossOver k).hom U :=
   (isPullback_chartBaseChangeInclusion T.B T.S T.hS (T.crossOver k).hom U).lift
@@ -235,9 +235,9 @@ def crossChartLift (k : ℕ) (U : SmallEtale T.B T.S T.hS T.X) {b : BigFppfOver 
 given point of `X' ×_X U`. -/
 theorem crossChartLift_comp (k : ℕ) (U : SmallEtale T.B T.S T.hS T.X)
     {b : BigFppfOver T.B T.S T.hS}
-    (y : yoneda.obj b ⟶ (chartBaseChangeSpace T.B T.S T.hS T.modificationHom U).1)
-    (z : yoneda.obj b ⟶ (T.neighbourhood k).1.toFunctor)
-    (hz : z ≫ (T.neighbourhood k).1.ι =
+    (y : yoneda.obj b ⟶ (chartBaseChangeSpace T.B T.S T.hS T.modificationHom U).obj)
+    (z : yoneda.obj b ⟶ (T.neighbourhood k).val.toFunctor)
+    (hz : z ≫ (T.neighbourhood k).val.ι =
       y ≫ (chartBaseChangeInclusion T.B T.S T.hS T.modificationHom U).hom ≫ T.f) :
     T.crossChartLift k U y z hz ≫
         chartBaseChangeSpaceMap T.B T.S T.hS (T.crossToModification k).left
@@ -261,9 +261,9 @@ theorem globalFunctionsChartEquiv_eq_zero_of_crossToModification (k : ℕ)
     (a : (pushforwardAlgebra T.B T.S T.hS T.modificationOver).right.obj.obj (op U))
     (ha : (pushforwardRingMap T.B T.S T.hS (T.crossToModification k)).hom.app (op U) a = 0)
     {b : BigFppfOver T.B T.S T.hS}
-    (y : yoneda.obj b ⟶ (chartBaseChangeSpace T.B T.S T.hS T.modificationHom U).1)
-    (z : yoneda.obj b ⟶ (T.neighbourhood k).1.toFunctor)
-    (hz : z ≫ (T.neighbourhood k).1.ι =
+    (y : yoneda.obj b ⟶ (chartBaseChangeSpace T.B T.S T.hS T.modificationHom U).obj)
+    (z : yoneda.obj b ⟶ (T.neighbourhood k).val.toFunctor)
+    (hz : z ≫ (T.neighbourhood k).val.ι =
       y ≫ (chartBaseChangeInclusion T.B T.S T.hS T.modificationHom U).hom ≫ T.f) :
     ((globalFunctionsChartEquiv T.B T.S T.hS
         (chartBaseChangeSpace T.B T.S T.hS T.modificationHom U)).val
@@ -294,7 +294,7 @@ theorem directImageSectionsToGlobalFunctions_comp_algebraMap (U : SmallEtale T.B
     (directImageSectionsToGlobalFunctions T.B T.S T.hS T.modificationHom U).comp
         ((pushforwardAlgebra T.B T.S T.hS T.modificationOver).algebraMap (op U)) =
       pullbackToGlobalFunctions T.B T.S T.hS (chartBaseChangeSpace T.B T.S T.hS T.modificationHom U)
-        U.1.left (chartBaseChangeToScheme T.modificationHom U) := by
+        U.obj.left (chartBaseChangeToScheme T.modificationHom U) := by
   refine RingHom.ext fun r => Subtype.ext (funext fun c => ?_)
   exact (directImageSectionsToGlobalFunctions_algebraMap T.B T.S T.hS T.modificationHom U c.unop
     r).trans (pullbackToGlobalFunctions_chartBaseChange_val T.modificationHom U c.unop r).symm
@@ -310,8 +310,8 @@ theorem exists_mem_map_algebraMap_of_crossToModification_eq_zero (U : SmallEtale
         (pushforwardRingMap T.B T.S T.hS (T.crossToModification k)).hom.app (op U) a = 0 →
         a ∈ Ideal.map ((pushforwardAlgebra T.B T.S T.hS T.modificationOver).algebraMap (op U))
           (chartSectionIdeal T.B T.S T.hS T.X T.hX T.closedIdeal U ^ (k + 1 - c₁)) := by
-  have : IsAffine ((BigFppfOver.toScheme T.B T.S T.hS).obj U.1.left) := hU.1
-  have : IsLocallyNoetherian ((BigFppfOver.toScheme T.B T.S T.hS).obj U.1.left) :=
+  have : IsAffine ((BigFppfOver.toScheme T.B T.S T.hS).obj U.obj.left) := hU.1
+  have : IsLocallyNoetherian ((BigFppfOver.toScheme T.B T.S T.hS).obj U.obj.left) :=
     isLocallyNoetherian_chart T.B T.S T.hS (Y := T.targetSpace) T.locallyNoetherian U
   obtain ⟨c, hc⟩ := exists_mem_map_pow_of_forall_eq_zero T.modificationHom U T.hf
     (chartSectionIdeal T.B T.S T.hS T.X T.hX T.closedIdeal U)
@@ -338,7 +338,8 @@ landing in `U`, agree. -/
 theorem eq_of_comp_f_eq_comp_ι {P : (BigFppfOver T.B T.S T.hS)ᵒᵖ ⥤ Type u} (a a' : P ⟶ T.X')
     (t : P ⟶ T.U.toFunctor) (ha : a ≫ T.f = t ≫ T.U.ι) (ha' : a' ≫ T.f = t ≫ T.U.ι) :
     a = a' := by
-  have := T.f_iso_over_U
+  have hiso : IsIso (pullback.snd T.f T.U.ι) := T.f_iso_over_U
+  have : Mono (pullback.snd T.f T.U.ι) := @IsIso.mono_of_iso _ _ _ _ _ hiso
   have h : pullback.lift a t ha = pullback.lift a' t ha' :=
     (cancel_mono (pullback.snd T.f T.U.ι)).1 (by rw [pullback.lift_snd, pullback.lift_snd])
   have h' := congrArg (· ≫ pullback.fst T.f T.U.ι) h
@@ -352,25 +353,25 @@ theorem surjective_algebraMap_of_closedIdeal_obj_eq_top (V : SmallEtale T.B T.S 
     Function.Surjective
       ((pushforwardAlgebra T.B T.S T.hS T.modificationOver).algebraMap (op V)) := by
   obtain ⟨g, hg⟩ := (factorsThrough_openSubspace_iff_points T.B T.S T.hS T.hX
-    (isAlgebraicSpace_yoneda T.B T.S T.hS _) T.U T.hU V.1.hom).2
+    (isAlgebraicSpace_yoneda T.B T.S T.hS _) T.U T.hU V.obj.hom).2
       (T.range_subset_open_of_closedIdeal_obj_eq_top V hV)
-  let σ : yoneda.obj V.1.left ⟶ T.X' := g ≫ T.sectionOverU
-  have hσ : σ ≫ T.f = V.1.hom := by
-    change (g ≫ T.sectionOverU) ≫ T.f = V.1.hom
+  let σ : yoneda.obj V.obj.left ⟶ T.X' := g ≫ T.sectionOverU
+  have hσ : σ ≫ T.f = V.obj.hom := by
+    change (g ≫ T.sectionOverU) ≫ T.f = V.obj.hom
     rw [Category.assoc, T.sectionOverU_comp_f, hg]
-  let s : schemeSpace V.1.left ⟶ chartBaseChangeSpace T.B T.S T.hS T.modificationHom V :=
+  let s : schemeSpace V.obj.left ⟶ chartBaseChangeSpace T.B T.S T.hS T.modificationHom V :=
     (isPullback_chartBaseChangeInclusion T.B T.S T.hS T.modificationHom V).lift (T.pointHom σ)
-      (𝟙 (schemeSpace V.1.left)) (ObjectProperty.hom_ext _ (hσ.trans (Category.id_comp _).symm))
+      (𝟙 (schemeSpace V.obj.left)) (ObjectProperty.hom_ext _ (hσ.trans (Category.id_comp _).symm))
   have hsp : s ≫ chartBaseChangeProjection T.B T.S T.hS T.modificationHom V =
-      𝟙 (schemeSpace V.1.left) := IsPullback.lift_snd _ _ _ _
+      𝟙 (schemeSpace V.obj.left) := IsPullback.lift_snd _ _ _ _
   have hsi : s ≫ chartBaseChangeInclusion T.B T.S T.hS T.modificationHom V = T.pointHom σ :=
     IsPullback.lift_fst _ _ _ _
-  have hw : (chartBaseChangeProjection T.B T.S T.hS T.modificationHom V).hom ≫ V.1.hom =
+  have hw : (chartBaseChangeProjection T.B T.S T.hS T.modificationHom V).hom ≫ V.obj.hom =
       (chartBaseChangeInclusion T.B T.S T.hS T.modificationHom V).hom ≫ T.f :=
     congrArg (fun k => k.hom)
       (isPullback_chartBaseChangeInclusion T.B T.S T.hS T.modificationHom V).w.symm
   have hsec : ∀ {b : BigFppfOver T.B T.S T.hS}
-      (y : yoneda.obj b ⟶ (chartBaseChangeSpace T.B T.S T.hS T.modificationHom V).1),
+      (y : yoneda.obj b ⟶ (chartBaseChangeSpace T.B T.S T.hS T.modificationHom V).obj),
       (y ≫ (chartBaseChangeProjection T.B T.S T.hS T.modificationHom V).hom) ≫ s.hom = y := by
     intro b y
     have hsp' : s.hom ≫ (chartBaseChangeProjection T.B T.S T.hS T.modificationHom V).hom =
@@ -403,19 +404,19 @@ theorem surjective_algebraMap_of_closedIdeal_obj_eq_top (V : SmallEtale T.B T.S 
   obtain ⟨c⟩ := c
   refine (directImageSectionsToGlobalFunctions_algebraMap T.B T.S T.hS T.modificationHom V c
     _).trans ?_
-  have hval : x.val (op (CostructuredArrow.mk c.1.hom)) =
-      (directImageSectionsToGlobalFunctions T.B T.S T.hS T.modificationHom V b).1 (op c) :=
-    congrArg (fun z => z.1 (op c)) ((globalFunctionsChartEquiv T.B T.S T.hS
+  have hval : x.val (op (CostructuredArrow.mk c.obj.hom)) =
+      (directImageSectionsToGlobalFunctions T.B T.S T.hS T.modificationHom V b).val (op c) :=
+    congrArg (fun z => z.val (op c)) ((globalFunctionsChartEquiv T.B T.S T.hS
       (chartBaseChangeSpace T.B T.S T.hS T.modificationHom V)).property
         (directImageSectionsToGlobalFunctions T.B T.S T.hS T.modificationHom V b))
   refine Eq.trans ?_ hval
   let k := smallEtaleChartMapToBase T.B T.S T.hS
     (chartBaseChangeProjection T.B T.S T.hS T.modificationHom V).hom c
-  have hk : yoneda.map k ≫ s.hom = c.1.hom := by
-    rw [show yoneda.map k = c.1.hom ≫
+  have hk : yoneda.map k ≫ s.hom = c.obj.hom := by
+    rw [show yoneda.map k = c.obj.hom ≫
       (chartBaseChangeProjection T.B T.S T.hS T.modificationHom V).hom from
         yoneda_map_smallEtaleChartMapToBase T.B T.S T.hS _ c]
-    exact hsec c.1.hom
+    exact hsec c.obj.hom
   refine Eq.trans ?_ (chartFunctions_val_congr x hk)
   exact x.property (CostructuredArrow.homMk k rfl :
     CostructuredArrow.mk (yoneda.map k ≫ s.hom) ⟶ CostructuredArrow.mk s.hom).op
@@ -556,11 +557,12 @@ abbrev crossRestriction (k : ℕ) : T.modificationModule ⟶ T.crossModule k :=
 /-- The morphism `X' ×_X Z_{k+1} ⟶ X` is proper. -/
 theorem isProper_crossOver_hom (k : ℕ) : IsProper T.B T.S T.hS (T.crossOver k).hom.hom := by
   have h1 : IsProper T.B T.S T.hS (T.crossFst k).hom :=
-    isProper_of_isPullback T.B T.S T.hS (T.crossSpace k).2 (T.neighbourhoodSystem.space k).2
+    isProper_of_isPullback T.B T.S T.hS (T.crossSpace k).property (T.neighbourhoodSystem.space
+        k).property
       T.hX' T.hX (IsPullback.of_hasPullback T.f (T.neighbourhoodSystem.toTarget k).hom).flip
-      (isProper_of_isClosedImmersion T.B T.S T.hS (T.neighbourhoodSystem.space k).2 T.hX _
+      (isProper_of_isClosedImmersion T.B T.S T.hS (T.neighbourhoodSystem.space k).property T.hX _
         (T.neighbourhoodSystem.isClosedImmersion_toTarget k))
-  exact isProper_comp T.B T.S T.hS (T.crossSpace k).2 T.hX' T.hX _ _ h1 T.hf
+  exact isProper_comp T.B T.S T.hS (T.crossSpace k).property T.hX' T.hX _ _ h1 T.hf
 
 /-- `(X' ×_X Z_{k+1} ⟶ X)_* 𝒪` is cartesian on affine charts. -/
 theorem isCartesianOnAffineCharts_crossModule (k : ℕ) :
@@ -593,11 +595,7 @@ theorem exists_eq_algebraMap_of_chartHom (k j : ℕ) {U A : SmallEtale T.B T.S T
   obtain ⟨t, rfl⟩ := hK.2 κ
   clear ha
   let := chartAlgebra (hF := T.hX) e
-  induction t using TensorProduct.induction_on with
-  | zero =>
-    refine ⟨0, Ideal.zero_mem _, ?_⟩
-    rw [map_zero, map_zero]
-    exact map_zero _
+  induction t using TensorProduct.inductionOn with
   | tmul c κ' =>
     have h1 : φ.val.app (op U) ((kernel.ι φ).val.app (op U) κ') = 0 :=
       congrArg (fun m => (m.val.app (op U)) κ') (kernel.condition φ)

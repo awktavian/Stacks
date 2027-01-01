@@ -83,11 +83,11 @@ theorem isSheafForLiftedFppfFamily (hcoc : LiftedSectionsCocycle B E h S hS p hp
   obtain ⟨d⟩ := nonempty_quasicoherentBelow B E h S hS p hp F hlqc x
   obtain ⟨I, z, φ, hRe⟩ :
       ∃ (I : Type (max v w)) (z : I → 𝒳) (φ : ∀ i, z i ⟶ x), Presieve.ofArrows z φ = R := by
-    refine ⟨(y : 𝒳) × {f : y ⟶ x // R f}, fun i ↦ i.1, fun i ↦ i.2.1, ?_⟩
+    refine ⟨(y : 𝒳) × {f : y ⟶ x // R f}, fun i ↦ i.1, fun i ↦ i.2.val, ?_⟩
     funext Z g
     refine propext ⟨?_, fun hg ↦ ?_⟩
     · rintro ⟨i⟩
-      exact i.2.2
+      exact i.2.property
     · exact Presieve.ofArrows.mk (⟨Z, g, hg⟩ : (y : 𝒳) × {f : y ⟶ x // R f})
   have hmem : ∀ i, R (φ i) := fun i ↦ hRe ▸ Presieve.ofArrows.mk i
   have hflat : ∀ i, Flat (B.inclusion.map (p.map (φ i)).left) := fun i ↦ (hfl (φ i) (hmem i)).1

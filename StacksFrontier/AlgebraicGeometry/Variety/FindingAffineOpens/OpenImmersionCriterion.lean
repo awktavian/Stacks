@@ -54,7 +54,7 @@ public lemma exists_genericPoint_specializes {X : Scheme.{u}} (x : X) :
     exists_mem_irreducibleComponents_subset_of_isIrreducible (closure ({x} : Set X))
       isIrreducible_singleton.closure
   let η : genericPoints X := genericPoints.ofComponent ⟨Z, hZ⟩
-  refine ⟨η, η.2, ?_⟩
+  refine ⟨η, η.property, ?_⟩
   rw [specializes_iff_mem_closure, genericPoints.isGenericPoint_ofComponent ⟨Z, hZ⟩]
   exact hxZ (subset_closure (Set.mem_singleton x))
 

@@ -135,9 +135,9 @@ theorem isQuasicoherentOnSite_restrictModuleToSmallEtale_image
     (⟨restrictModuleToSmallEtale B E h S hS q hq (g.obj z) (etaleTopology B)
         (etaleTopology_le_topology B) F,
       restrictModuleToSmallEtale_isSheaf B E h S hS q hq (g.obj z) F hF⟩ :
-      SheafOfModules (SmallEtale.structureSheaf E (q.obj (g.obj z)).left.1
+      SheafOfModules (SmallEtale.structureSheaf E (q.obj (g.obj z)).left.obj
         (contains_base B E h S hS q (g.obj z)))).IsQuasicoherentOnSite := by
-  let Rsmall := SmallEtale.structureSheaf E (q.obj (g.obj z)).left.1
+  let Rsmall := SmallEtale.structureSheaf E (q.obj (g.obj z)).left.obj
     (contains_base B E h S hS q (g.obj z))
   let eModule := restrictModuleToSmallEtaleInverseImageIso.{u, v, w, v', w', m}
     B E h S hS q hq g hp F hF hg z

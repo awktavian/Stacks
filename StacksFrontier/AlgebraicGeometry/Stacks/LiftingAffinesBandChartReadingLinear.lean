@@ -5,8 +5,8 @@ public import StacksFrontier.AlgebraicGeometry.Stacks.LiftingAffinesBandChartRea
 /-!
 # The reading of the band on the charts of a frame is additive, bijective and linear
 
-Continuation of `StacksFrontier.AlgebraicGeometry.Stacks.LiftingAffinesBandChartReading`: the reading
-of the band of the gerbe of smooth lifts (Stacks 0CJY) on the étale charts of the base of an
+Continuation of `StacksFrontier.AlgebraicGeometry.Stacks.LiftingAffinesBandChartReading`: the
+reading of the band of the gerbe of smooth lifts (Stacks 0CJY) on the étale charts of the base of an
 object `ξ`, through the datum of Stacks 0CK6, is an additive bijection onto the morphisms of the
 pullbacks of `Δ^*Ω_{I/U'}` and `𝒞_{U/U'}`, linear over the functions on the chart. With the
 naturality of the reading this identifies the band module with an internal Hom, which proves that
@@ -46,17 +46,18 @@ variable (hι₁ : AlgebraicStacks.IsFirstOrderThickening B S hS ι)
 inverse image (the spelling of `AlgebraicGeometry.Space.QuasiCoherentDescent.restrictForm`). -/
 theorem readEdgeX_eq (θ : LiftsActingGroup hι₁ η) :
     (Iso.homCongr (((Space.modulePullbackCompIso B S hS
-        (Z := ⟨(liftsW₀ hι₁ ξ).1.toFunctor, (liftsW₀ hι₁ ξ).2.1⟩) (liftsZMap hι₁ (m))
+        (Z := ⟨(liftsW₀ hι₁ ξ).val.toFunctor, (liftsW₀ hι₁ ξ).property.1⟩) (liftsZMap hι₁ (m))
         (diagonalRestriction hι₁ ξ)).app (Space.sheafOfDifferentials B S hS
           (Space.subspaceInclusion B S hS ξ.selfIntersection.pt (liftsW₀ hι₁ ξ) ≫
             ξ.selfIntersection.fst)))) (conormalRestrictionAlongFinal hι₁ (m))).symm
                 (postcompParamEdge hι₁ m θ) =
       (Iso.homCongr (X := (Space.modulePullback B S hS (liftsZMap hι₁ (m))).obj
-          ((Space.modulePullback B S hS (Y := ⟨(liftsW₀ hι₁ ξ).1.toFunctor, (liftsW₀ hι₁ ξ).2.1⟩)
+          ((Space.modulePullback B S hS
+              (Y := ⟨(liftsW₀ hι₁ ξ).val.toFunctor, (liftsW₀ hι₁ ξ).property.1⟩)
           (diagonalRestriction hι₁ ξ)).obj (Space.sheafOfDifferentials B S hS
           (Space.subspaceInclusion B S hS ξ.selfIntersection.pt (liftsW₀ hι₁ ξ) ≫
             ξ.selfIntersection.fst)))) (((Space.modulePullbackCompIso B S hS
-        (Z := ⟨(liftsW₀ hι₁ ξ).1.toFunctor, (liftsW₀ hι₁ ξ).2.1⟩) (liftsZMap hι₁ (m))
+        (Z := ⟨(liftsW₀ hι₁ ξ).val.toFunctor, (liftsW₀ hι₁ ξ).property.1⟩) (liftsZMap hι₁ (m))
         (diagonalRestriction hι₁ ξ)).app (Space.sheafOfDifferentials B S hS
           (Space.subspaceInclusion B S hS ξ.selfIntersection.pt (liftsW₀ hι₁ ξ) ≫
             ξ.selfIntersection.fst))) ≪≫ eqToIso
@@ -70,11 +71,12 @@ theorem readEdgeX_eq (θ : LiftsActingGroup hι₁ η) :
 /-- The reading of the datum of Stacks 0CK6 over the edge is additive. -/
 theorem readEdgeX_add (θ₁ θ₂ : LiftsActingGroup hι₁ η) :
     (Iso.homCongr (X := (Space.modulePullback B S hS (liftsZMap hι₁ (m))).obj
-        ((Space.modulePullback B S hS (Y := ⟨(liftsW₀ hι₁ ξ).1.toFunctor, (liftsW₀ hι₁ ξ).2.1⟩)
+        ((Space.modulePullback B S hS
+            (Y := ⟨(liftsW₀ hι₁ ξ).val.toFunctor, (liftsW₀ hι₁ ξ).property.1⟩)
         (diagonalRestriction hι₁ ξ)).obj (Space.sheafOfDifferentials B S hS
           (Space.subspaceInclusion B S hS ξ.selfIntersection.pt (liftsW₀ hι₁ ξ) ≫
             ξ.selfIntersection.fst)))) (((Space.modulePullbackCompIso B S hS
-        (Z := ⟨(liftsW₀ hι₁ ξ).1.toFunctor, (liftsW₀ hι₁ ξ).2.1⟩) (liftsZMap hι₁ (m))
+        (Z := ⟨(liftsW₀ hι₁ ξ).val.toFunctor, (liftsW₀ hι₁ ξ).property.1⟩) (liftsZMap hι₁ (m))
         (diagonalRestriction hι₁ ξ)).app (Space.sheafOfDifferentials B S hS
           (Space.subspaceInclusion B S hS ξ.selfIntersection.pt (liftsW₀ hι₁ ξ) ≫
             ξ.selfIntersection.fst))) ≪≫ eqToIso
@@ -84,11 +86,12 @@ theorem readEdgeX_add (θ₁ θ₂ : LiftsActingGroup hι₁ η) :
             ξ.selfIntersection.fst))) (liftsZMap_comp_diagonalRestriction_liftsW₀ hι₁ ξ (m))))
                 (conormalRestrictionAlongFinal hι₁ (m))).symm (postcompParam hι₁ m (θ₁ + θ₂)) =
       (Iso.homCongr (X := (Space.modulePullback B S hS (liftsZMap hι₁ (m))).obj
-          ((Space.modulePullback B S hS (Y := ⟨(liftsW₀ hι₁ ξ).1.toFunctor, (liftsW₀ hι₁ ξ).2.1⟩)
+          ((Space.modulePullback B S hS
+              (Y := ⟨(liftsW₀ hι₁ ξ).val.toFunctor, (liftsW₀ hι₁ ξ).property.1⟩)
           (diagonalRestriction hι₁ ξ)).obj (Space.sheafOfDifferentials B S hS
           (Space.subspaceInclusion B S hS ξ.selfIntersection.pt (liftsW₀ hι₁ ξ) ≫
             ξ.selfIntersection.fst)))) (((Space.modulePullbackCompIso B S hS
-        (Z := ⟨(liftsW₀ hι₁ ξ).1.toFunctor, (liftsW₀ hι₁ ξ).2.1⟩) (liftsZMap hι₁ (m))
+        (Z := ⟨(liftsW₀ hι₁ ξ).val.toFunctor, (liftsW₀ hι₁ ξ).property.1⟩) (liftsZMap hι₁ (m))
         (diagonalRestriction hι₁ ξ)).app (Space.sheafOfDifferentials B S hS
           (Space.subspaceInclusion B S hS ξ.selfIntersection.pt (liftsW₀ hι₁ ξ) ≫
             ξ.selfIntersection.fst))) ≪≫ eqToIso
@@ -99,11 +102,11 @@ theorem readEdgeX_add (θ₁ θ₂ : LiftsActingGroup hι₁ η) :
                 (conormalRestrictionAlongFinal hι₁ (m))).symm (postcompParam hι₁ m θ₁) +
                 (Iso.homCongr (X := (Space.modulePullback B S hS (liftsZMap hι₁ (m))).obj
                 ((Space.modulePullback B S hS
-                (Y := ⟨(liftsW₀ hι₁ ξ).1.toFunctor, (liftsW₀ hι₁ ξ).2.1⟩)
+                (Y := ⟨(liftsW₀ hι₁ ξ).val.toFunctor, (liftsW₀ hι₁ ξ).property.1⟩)
                 (diagonalRestriction hι₁ ξ)).obj (Space.sheafOfDifferentials B S hS
           (Space.subspaceInclusion B S hS ξ.selfIntersection.pt (liftsW₀ hι₁ ξ) ≫
             ξ.selfIntersection.fst)))) (((Space.modulePullbackCompIso B S hS
-        (Z := ⟨(liftsW₀ hι₁ ξ).1.toFunctor, (liftsW₀ hι₁ ξ).2.1⟩) (liftsZMap hι₁ (m))
+        (Z := ⟨(liftsW₀ hι₁ ξ).val.toFunctor, (liftsW₀ hι₁ ξ).property.1⟩) (liftsZMap hι₁ (m))
         (diagonalRestriction hι₁ ξ)).app (Space.sheafOfDifferentials B S hS
           (Space.subspaceInclusion B S hS ξ.selfIntersection.pt (liftsW₀ hι₁ ξ) ≫
             ξ.selfIntersection.fst))) ≪≫ eqToIso
@@ -117,13 +120,14 @@ theorem readEdgeX_add (θ₁ θ₂ : LiftsActingGroup hι₁ η) :
 /-- The reading of the datum of Stacks 0CK6 over the edge is linear over the functions on the
 closed image `i(V)`. -/
 theorem readEdgeX_smul (θ : LiftsActingGroup hι₁ η)
-    (t : Space.globalFunctions' B S hS (liftsZSpace hι₁ η).1) :
+    (t : Space.globalFunctions' B S hS (liftsZSpace hι₁ η).obj) :
     (Iso.homCongr (X := (Space.modulePullback B S hS (liftsZMap hι₁ (m))).obj
-        ((Space.modulePullback B S hS (Y := ⟨(liftsW₀ hι₁ ξ).1.toFunctor, (liftsW₀ hι₁ ξ).2.1⟩)
+        ((Space.modulePullback B S hS
+            (Y := ⟨(liftsW₀ hι₁ ξ).val.toFunctor, (liftsW₀ hι₁ ξ).property.1⟩)
         (diagonalRestriction hι₁ ξ)).obj (Space.sheafOfDifferentials B S hS
           (Space.subspaceInclusion B S hS ξ.selfIntersection.pt (liftsW₀ hι₁ ξ) ≫
             ξ.selfIntersection.fst)))) (((Space.modulePullbackCompIso B S hS
-        (Z := ⟨(liftsW₀ hι₁ ξ).1.toFunctor, (liftsW₀ hι₁ ξ).2.1⟩) (liftsZMap hι₁ (m))
+        (Z := ⟨(liftsW₀ hι₁ ξ).val.toFunctor, (liftsW₀ hι₁ ξ).property.1⟩) (liftsZMap hι₁ (m))
         (diagonalRestriction hι₁ ξ)).app (Space.sheafOfDifferentials B S hS
           (Space.subspaceInclusion B S hS ξ.selfIntersection.pt (liftsW₀ hι₁ ξ) ≫
             ξ.selfIntersection.fst))) ≪≫ eqToIso
@@ -136,11 +140,12 @@ theorem readEdgeX_smul (θ : LiftsActingGroup hι₁ η)
                 t
           (Space.conormalModule B S hS η.ambient (liftsZ hι₁ η)))) =
       (Iso.homCongr (X := (Space.modulePullback B S hS (liftsZMap hι₁ (m))).obj
-          ((Space.modulePullback B S hS (Y := ⟨(liftsW₀ hι₁ ξ).1.toFunctor, (liftsW₀ hι₁ ξ).2.1⟩)
+          ((Space.modulePullback B S hS
+              (Y := ⟨(liftsW₀ hι₁ ξ).val.toFunctor, (liftsW₀ hι₁ ξ).property.1⟩)
           (diagonalRestriction hι₁ ξ)).obj (Space.sheafOfDifferentials B S hS
           (Space.subspaceInclusion B S hS ξ.selfIntersection.pt (liftsW₀ hι₁ ξ) ≫
             ξ.selfIntersection.fst)))) (((Space.modulePullbackCompIso B S hS
-        (Z := ⟨(liftsW₀ hι₁ ξ).1.toFunctor, (liftsW₀ hι₁ ξ).2.1⟩) (liftsZMap hι₁ (m))
+        (Z := ⟨(liftsW₀ hι₁ ξ).val.toFunctor, (liftsW₀ hι₁ ξ).property.1⟩) (liftsZMap hι₁ (m))
         (diagonalRestriction hι₁ ξ)).app (Space.sheafOfDifferentials B S hS
           (Space.subspaceInclusion B S hS ξ.selfIntersection.pt (liftsW₀ hι₁ ξ) ≫
             ξ.selfIntersection.fst))) ≪≫ eqToIso
@@ -163,21 +168,23 @@ attribute [local irreducible] Space.modulePullback Space.smallEtaleRingedToposHo
 variable (hι₁ : AlgebraicStacks.IsFirstOrderThickening B S hS ι)
   (ξ : EtaleSmoothLift B S hS ι hι W x hx)
   {U : Space.SpacesEtale B S hS W}
-    (ζ : (proj : EtaleSmoothLift B S hS ι hι W x hx ⥤ _).Fiber U) (m : Hom ζ.1 ξ)
+    (ζ : (proj : EtaleSmoothLift B S hS ι hι W x hx ⥤ _).Fiber U) (m : Hom ζ.val ξ)
     {Y' : AlgebraicSpaces B S hS} (zs : Y' ⟶
-        (⟨(liftsZ hι₁ ζ.1).1.toFunctor, (liftsZ hι₁ ζ.1).2.1⟩ : AlgebraicSpaces B S hS))
-    (φ : Y' ⟶ ⟨(baseSubspace hι₁ ξ).1.toFunctor, (baseSubspace hι₁ ξ).2.1⟩)
+        (⟨(liftsZ hι₁ ζ.val).val.toFunctor,
+            (liftsZ hι₁ ζ.val).property.1⟩ : AlgebraicSpaces B S hS))
+    (φ : Y' ⟶ ⟨(baseSubspace hι₁ ξ).val.toFunctor, (baseSubspace hι₁ ξ).property.1⟩)
     (hφ : zs ≫ liftsZMap hι₁ m = φ)
 
 /-- **The reading of the parameters of a fibre object along a morphism to `ξ` is additive.** -/
 theorem readG_comp (α β : ζ ⟶ ζ) :
     Space.QuasiCoherentDescent.restrictForm B S hS (zs) (liftsZMap hι₁ (m)) (φ) (hφ)
       ((Iso.homCongr (X := (Space.modulePullback B S hS (liftsZMap hι₁ (m))).obj
-          ((Space.modulePullback B S hS (Y := ⟨(liftsW₀ hι₁ ξ).1.toFunctor, (liftsW₀ hι₁ ξ).2.1⟩)
+          ((Space.modulePullback B S hS
+              (Y := ⟨(liftsW₀ hι₁ ξ).val.toFunctor, (liftsW₀ hι₁ ξ).property.1⟩)
           (diagonalRestriction hι₁ ξ)).obj (Space.sheafOfDifferentials B S hS
           (Space.subspaceInclusion B S hS ξ.selfIntersection.pt (liftsW₀ hι₁ ξ) ≫
             ξ.selfIntersection.fst)))) (((Space.modulePullbackCompIso B S hS
-        (Z := ⟨(liftsW₀ hι₁ ξ).1.toFunctor, (liftsW₀ hι₁ ξ).2.1⟩) (liftsZMap hι₁ (m))
+        (Z := ⟨(liftsW₀ hι₁ ξ).val.toFunctor, (liftsW₀ hι₁ ξ).property.1⟩) (liftsZMap hι₁ (m))
         (diagonalRestriction hι₁ ξ)).app (Space.sheafOfDifferentials B S hS
           (Space.subspaceInclusion B S hS ξ.selfIntersection.pt (liftsW₀ hι₁ ξ) ≫
             ξ.selfIntersection.fst))) ≪≫ eqToIso
@@ -189,11 +196,12 @@ theorem readG_comp (α β : ζ ⟶ ζ) :
                 (postcompParam hι₁ (m) (paramOf hι₁ (α ≫ β)))) =
       Space.QuasiCoherentDescent.restrictForm B S hS (zs) (liftsZMap hι₁ (m)) (φ) (hφ)
       ((Iso.homCongr (X := (Space.modulePullback B S hS (liftsZMap hι₁ (m))).obj
-          ((Space.modulePullback B S hS (Y := ⟨(liftsW₀ hι₁ ξ).1.toFunctor, (liftsW₀ hι₁ ξ).2.1⟩)
+          ((Space.modulePullback B S hS
+              (Y := ⟨(liftsW₀ hι₁ ξ).val.toFunctor, (liftsW₀ hι₁ ξ).property.1⟩)
           (diagonalRestriction hι₁ ξ)).obj (Space.sheafOfDifferentials B S hS
           (Space.subspaceInclusion B S hS ξ.selfIntersection.pt (liftsW₀ hι₁ ξ) ≫
             ξ.selfIntersection.fst)))) (((Space.modulePullbackCompIso B S hS
-        (Z := ⟨(liftsW₀ hι₁ ξ).1.toFunctor, (liftsW₀ hι₁ ξ).2.1⟩) (liftsZMap hι₁ (m))
+        (Z := ⟨(liftsW₀ hι₁ ξ).val.toFunctor, (liftsW₀ hι₁ ξ).property.1⟩) (liftsZMap hι₁ (m))
         (diagonalRestriction hι₁ ξ)).app (Space.sheafOfDifferentials B S hS
           (Space.subspaceInclusion B S hS ξ.selfIntersection.pt (liftsW₀ hι₁ ξ) ≫
             ξ.selfIntersection.fst))) ≪≫ eqToIso
@@ -205,11 +213,12 @@ theorem readG_comp (α β : ζ ⟶ ζ) :
                 (postcompParam hι₁ (m) (paramOf hι₁ (α)))) +
       Space.QuasiCoherentDescent.restrictForm B S hS (zs) (liftsZMap hι₁ (m)) (φ) (hφ)
       ((Iso.homCongr (X := (Space.modulePullback B S hS (liftsZMap hι₁ (m))).obj
-          ((Space.modulePullback B S hS (Y := ⟨(liftsW₀ hι₁ ξ).1.toFunctor, (liftsW₀ hι₁ ξ).2.1⟩)
+          ((Space.modulePullback B S hS
+              (Y := ⟨(liftsW₀ hι₁ ξ).val.toFunctor, (liftsW₀ hι₁ ξ).property.1⟩)
           (diagonalRestriction hι₁ ξ)).obj (Space.sheafOfDifferentials B S hS
           (Space.subspaceInclusion B S hS ξ.selfIntersection.pt (liftsW₀ hι₁ ξ) ≫
             ξ.selfIntersection.fst)))) (((Space.modulePullbackCompIso B S hS
-        (Z := ⟨(liftsW₀ hι₁ ξ).1.toFunctor, (liftsW₀ hι₁ ξ).2.1⟩) (liftsZMap hι₁ (m))
+        (Z := ⟨(liftsW₀ hι₁ ξ).val.toFunctor, (liftsW₀ hι₁ ξ).property.1⟩) (liftsZMap hι₁ (m))
         (diagonalRestriction hι₁ ξ)).app (Space.sheafOfDifferentials B S hS
           (Space.subspaceInclusion B S hS ξ.selfIntersection.pt (liftsW₀ hι₁ ξ) ≫
             ξ.selfIntersection.fst))) ≪≫ eqToIso
@@ -222,11 +231,12 @@ theorem readG_comp (α β : ζ ⟶ ζ) :
   refine (congrArg (fun t => Space.QuasiCoherentDescent.restrictForm B S hS (zs)
       (liftsZMap hι₁ (m)) (φ) (hφ)
       ((Iso.homCongr (X := (Space.modulePullback B S hS (liftsZMap hι₁ (m))).obj
-          ((Space.modulePullback B S hS (Y := ⟨(liftsW₀ hι₁ ξ).1.toFunctor, (liftsW₀ hι₁ ξ).2.1⟩)
+          ((Space.modulePullback B S hS
+            (Y := ⟨(liftsW₀ hι₁ ξ).val.toFunctor, (liftsW₀ hι₁ ξ).property.1⟩)
           (diagonalRestriction hι₁ ξ)).obj (Space.sheafOfDifferentials B S hS
           (Space.subspaceInclusion B S hS ξ.selfIntersection.pt (liftsW₀ hι₁ ξ) ≫
             ξ.selfIntersection.fst)))) (((Space.modulePullbackCompIso B S hS
-        (Z := ⟨(liftsW₀ hι₁ ξ).1.toFunctor, (liftsW₀ hι₁ ξ).2.1⟩) (liftsZMap hι₁ (m))
+        (Z := ⟨(liftsW₀ hι₁ ξ).val.toFunctor, (liftsW₀ hι₁ ξ).property.1⟩) (liftsZMap hι₁ (m))
         (diagonalRestriction hι₁ ξ)).app (Space.sheafOfDifferentials B S hS
           (Space.subspaceInclusion B S hS ξ.selfIntersection.pt (liftsW₀ hι₁ ξ) ≫
             ξ.selfIntersection.fst))) ≪≫ eqToIso
@@ -242,17 +252,18 @@ theorem readG_comp (α β : ζ ⟶ ζ) :
 
 /-- **The reading of the parameters of a fibre object along a morphism to `ξ` is bijective**,
 along an isomorphism `zs`. -/
-theorem readG_bijective (d : (⟨(liftsZ hι₁ ζ.1).1.toFunctor, (liftsZ hι₁ ζ.1).2.1⟩ :
+theorem readG_bijective (d : (⟨(liftsZ hι₁ ζ.val).val.toFunctor, (liftsZ hι₁ ζ.val).property.1⟩ :
     AlgebraicSpaces B S hS) ⟶ Y')
     (hcd : zs ≫ d = 𝟙 Y') (hdc : d ≫ zs = 𝟙 _) :
     Function.Bijective (fun α : ζ ⟶ ζ => Space.QuasiCoherentDescent.restrictForm B S hS (zs)
         (liftsZMap hι₁ (m)) (φ) (hφ)
       ((Iso.homCongr (X := (Space.modulePullback B S hS (liftsZMap hι₁ (m))).obj
-          ((Space.modulePullback B S hS (Y := ⟨(liftsW₀ hι₁ ξ).1.toFunctor, (liftsW₀ hι₁ ξ).2.1⟩)
+          ((Space.modulePullback B S hS
+            (Y := ⟨(liftsW₀ hι₁ ξ).val.toFunctor, (liftsW₀ hι₁ ξ).property.1⟩)
           (diagonalRestriction hι₁ ξ)).obj (Space.sheafOfDifferentials B S hS
           (Space.subspaceInclusion B S hS ξ.selfIntersection.pt (liftsW₀ hι₁ ξ) ≫
             ξ.selfIntersection.fst)))) (((Space.modulePullbackCompIso B S hS
-        (Z := ⟨(liftsW₀ hι₁ ξ).1.toFunctor, (liftsW₀ hι₁ ξ).2.1⟩) (liftsZMap hι₁ (m))
+        (Z := ⟨(liftsW₀ hι₁ ξ).val.toFunctor, (liftsW₀ hι₁ ξ).property.1⟩) (liftsZMap hι₁ (m))
         (diagonalRestriction hι₁ ξ)).app (Space.sheafOfDifferentials B S hS
           (Space.subspaceInclusion B S hS ξ.selfIntersection.pt (liftsW₀ hι₁ ξ) ≫
             ξ.selfIntersection.fst))) ≪≫ eqToIso
@@ -269,14 +280,15 @@ theorem readG_bijective (d : (⟨(liftsZ hι₁ ζ.1).1.toFunctor, (liftsZ hι�
 /-- **The reading of the parameters is linear** over the functions on the closed image of `ζ`,
 along an étale `zs`. -/
 theorem readG_smul (hzs : Space.IsEtale B S hS zs.hom) (α : ζ ⟶ ζ)
-    (t : Space.globalFunctions' B S hS (liftsZSpace hι₁ ζ.1).1) :
+    (t : Space.globalFunctions' B S hS (liftsZSpace hι₁ ζ.val).obj) :
     Space.QuasiCoherentDescent.restrictForm B S hS (zs) (liftsZMap hι₁ (m)) (φ) (hφ)
       ((Iso.homCongr (X := (Space.modulePullback B S hS (liftsZMap hι₁ (m))).obj
-          ((Space.modulePullback B S hS (Y := ⟨(liftsW₀ hι₁ ξ).1.toFunctor, (liftsW₀ hι₁ ξ).2.1⟩)
+          ((Space.modulePullback B S hS
+              (Y := ⟨(liftsW₀ hι₁ ξ).val.toFunctor, (liftsW₀ hι₁ ξ).property.1⟩)
           (diagonalRestriction hι₁ ξ)).obj (Space.sheafOfDifferentials B S hS
           (Space.subspaceInclusion B S hS ξ.selfIntersection.pt (liftsW₀ hι₁ ξ) ≫
             ξ.selfIntersection.fst)))) (((Space.modulePullbackCompIso B S hS
-        (Z := ⟨(liftsW₀ hι₁ ξ).1.toFunctor, (liftsW₀ hι₁ ξ).2.1⟩) (liftsZMap hι₁ (m))
+        (Z := ⟨(liftsW₀ hι₁ ξ).val.toFunctor, (liftsW₀ hι₁ ξ).property.1⟩) (liftsZMap hι₁ (m))
         (diagonalRestriction hι₁ ξ)).app (Space.sheafOfDifferentials B S hS
           (Space.subspaceInclusion B S hS ξ.selfIntersection.pt (liftsW₀ hι₁ ξ) ≫
             ξ.selfIntersection.fst))) ≪≫ eqToIso
@@ -286,15 +298,16 @@ theorem readG_smul (hzs : Space.IsEtale B S hS zs.hom) (α : ζ ⟶ ζ)
             ξ.selfIntersection.fst))) (liftsZMap_comp_diagonalRestriction_liftsW₀ hι₁ ξ (m))))
                 (conormalRestrictionAlongFinal hι₁ (m))).symm
                 (postcompParam hι₁ (m) (paramOf hι₁ α ≫ Space.globalFunctionsSmul B S hS
-                (X := liftsZSpace hι₁ ζ.1) t
-                (Space.conormalModule B S hS ζ.1.ambient (liftsZ hι₁ ζ.1))))) =
+                (X := liftsZSpace hι₁ ζ.val) t
+                (Space.conormalModule B S hS ζ.val.ambient (liftsZ hι₁ ζ.val))))) =
       Space.QuasiCoherentDescent.restrictForm B S hS (zs) (liftsZMap hι₁ (m)) (φ) (hφ)
       ((Iso.homCongr (X := (Space.modulePullback B S hS (liftsZMap hι₁ (m))).obj
-          ((Space.modulePullback B S hS (Y := ⟨(liftsW₀ hι₁ ξ).1.toFunctor, (liftsW₀ hι₁ ξ).2.1⟩)
+          ((Space.modulePullback B S hS
+              (Y := ⟨(liftsW₀ hι₁ ξ).val.toFunctor, (liftsW₀ hι₁ ξ).property.1⟩)
           (diagonalRestriction hι₁ ξ)).obj (Space.sheafOfDifferentials B S hS
           (Space.subspaceInclusion B S hS ξ.selfIntersection.pt (liftsW₀ hι₁ ξ) ≫
             ξ.selfIntersection.fst)))) (((Space.modulePullbackCompIso B S hS
-        (Z := ⟨(liftsW₀ hι₁ ξ).1.toFunctor, (liftsW₀ hι₁ ξ).2.1⟩) (liftsZMap hι₁ (m))
+        (Z := ⟨(liftsW₀ hι₁ ξ).val.toFunctor, (liftsW₀ hι₁ ξ).property.1⟩) (liftsZMap hι₁ (m))
         (diagonalRestriction hι₁ ξ)).app (Space.sheafOfDifferentials B S hS
           (Space.subspaceInclusion B S hS ξ.selfIntersection.pt (liftsW₀ hι₁ ξ) ≫
             ξ.selfIntersection.fst))) ≪≫ eqToIso
@@ -324,12 +337,17 @@ over `ξ` commuting with two endomorphisms, the reading of the first is the rest
 Stacks 03LU of the reading of the second. -/
 theorem readG_naturality {U' U : Space.SpacesEtale B S hS W}
     (ζ' : (proj : EtaleSmoothLift B S hS ι hι W x hx ⥤ _).Fiber U')
-    (ζ : (proj : EtaleSmoothLift B S hS ι hι W x hx ⥤ _).Fiber U) (m' : Hom ζ'.1 ξ) (m : Hom ζ.1 ξ)
-    (n : Hom ζ'.1 ζ.1) (hn : n.comp m = m') {Y'' Y' : AlgebraicSpaces B S hS}
-    (zs' : Y'' ⟶ (⟨(liftsZ hι₁ ζ'.1).1.toFunctor, (liftsZ hι₁ ζ'.1).2.1⟩ : AlgebraicSpaces B S hS))
-    (zs : Y' ⟶ (⟨(liftsZ hι₁ ζ.1).1.toFunctor, (liftsZ hι₁ ζ.1).2.1⟩ : AlgebraicSpaces B S hS))
-    (φ' : Y'' ⟶ ⟨(baseSubspace hι₁ ξ).1.toFunctor, (baseSubspace hι₁ ξ).2.1⟩)
-    (φ : Y' ⟶ ⟨(baseSubspace hι₁ ξ).1.toFunctor, (baseSubspace hι₁ ξ).2.1⟩)
+    (ζ : (proj : EtaleSmoothLift B S hS ι hι W x hx ⥤ _).Fiber U) (m' : Hom ζ'.val
+        ξ) (m : Hom ζ.val ξ)
+    (n : Hom ζ'.val ζ.val) (hn : n.comp m = m') {Y'' Y' : AlgebraicSpaces B S hS}
+    (zs' : Y'' ⟶
+        (⟨(liftsZ hι₁ ζ'.val).val.toFunctor,
+        (liftsZ hι₁ ζ'.val).property.1⟩ : AlgebraicSpaces B S hS))
+    (zs : Y' ⟶
+        (⟨(liftsZ hι₁ ζ.val).val.toFunctor,
+        (liftsZ hι₁ ζ.val).property.1⟩ : AlgebraicSpaces B S hS))
+    (φ' : Y'' ⟶ ⟨(baseSubspace hι₁ ξ).val.toFunctor, (baseSubspace hι₁ ξ).property.1⟩)
+    (φ : Y' ⟶ ⟨(baseSubspace hι₁ ξ).val.toFunctor, (baseSubspace hι₁ ξ).property.1⟩)
     (hφ' : zs' ≫ liftsZMap hι₁ m' = φ')
     (hφ : zs ≫ liftsZMap hι₁ m = φ) (c : Y'' ⟶ Y') (hc : c ≫ φ = φ')
     (hzs : zs' ≫ liftsZRestriction hι₁ n = c ≫ zs) (α' : ζ' ⟶ ζ') (α : ζ ⟶ ζ)
@@ -337,11 +355,12 @@ theorem readG_naturality {U' U : Space.SpacesEtale B S hS W}
         (Functor.Fiber.fiberInclusion.map α)) :
     Space.QuasiCoherentDescent.restrictForm B S hS (zs') (liftsZMap hι₁ (m')) (φ') (hφ')
       ((Iso.homCongr (X := (Space.modulePullback B S hS (liftsZMap hι₁ (m'))).obj
-          ((Space.modulePullback B S hS (Y := ⟨(liftsW₀ hι₁ ξ).1.toFunctor, (liftsW₀ hι₁ ξ).2.1⟩)
+          ((Space.modulePullback B S hS
+              (Y := ⟨(liftsW₀ hι₁ ξ).val.toFunctor, (liftsW₀ hι₁ ξ).property.1⟩)
           (diagonalRestriction hι₁ ξ)).obj (Space.sheafOfDifferentials B S hS
           (Space.subspaceInclusion B S hS ξ.selfIntersection.pt (liftsW₀ hι₁ ξ) ≫
             ξ.selfIntersection.fst)))) (((Space.modulePullbackCompIso B S hS
-        (Z := ⟨(liftsW₀ hι₁ ξ).1.toFunctor, (liftsW₀ hι₁ ξ).2.1⟩) (liftsZMap hι₁ (m'))
+        (Z := ⟨(liftsW₀ hι₁ ξ).val.toFunctor, (liftsW₀ hι₁ ξ).property.1⟩) (liftsZMap hι₁ (m'))
         (diagonalRestriction hι₁ ξ)).app (Space.sheafOfDifferentials B S hS
           (Space.subspaceInclusion B S hS ξ.selfIntersection.pt (liftsW₀ hι₁ ξ) ≫
             ξ.selfIntersection.fst))) ≪≫ eqToIso
@@ -354,11 +373,12 @@ theorem readG_naturality {U' U : Space.SpacesEtale B S hS W}
       Space.QuasiCoherentDescent.restrictForm B S hS c φ φ' hc
         (Space.QuasiCoherentDescent.restrictForm B S hS (zs) (liftsZMap hι₁ (m)) (φ) (hφ)
       ((Iso.homCongr (X := (Space.modulePullback B S hS (liftsZMap hι₁ (m))).obj
-          ((Space.modulePullback B S hS (Y := ⟨(liftsW₀ hι₁ ξ).1.toFunctor, (liftsW₀ hι₁ ξ).2.1⟩)
+          ((Space.modulePullback B S hS
+              (Y := ⟨(liftsW₀ hι₁ ξ).val.toFunctor, (liftsW₀ hι₁ ξ).property.1⟩)
           (diagonalRestriction hι₁ ξ)).obj (Space.sheafOfDifferentials B S hS
           (Space.subspaceInclusion B S hS ξ.selfIntersection.pt (liftsW₀ hι₁ ξ) ≫
             ξ.selfIntersection.fst)))) (((Space.modulePullbackCompIso B S hS
-        (Z := ⟨(liftsW₀ hι₁ ξ).1.toFunctor, (liftsW₀ hι₁ ξ).2.1⟩) (liftsZMap hι₁ (m))
+        (Z := ⟨(liftsW₀ hι₁ ξ).val.toFunctor, (liftsW₀ hι₁ ξ).property.1⟩) (liftsZMap hι₁ (m))
         (diagonalRestriction hι₁ ξ)).app (Space.sheafOfDifferentials B S hS
           (Space.subspaceInclusion B S hS ξ.selfIntersection.pt (liftsW₀ hι₁ ξ) ≫
             ξ.selfIntersection.fst))) ≪≫ eqToIso
@@ -433,21 +453,23 @@ variable (hι₁ : AlgebraicStacks.IsFirstOrderThickening B S hS ι)
           (Functor.pullbackFiberIdIso (Functor.pullbackFiber
             (proj : EtaleSmoothLift B S hS ι hι W x hx ⥤ _) ξ g.hom)).hom)
   {U : Space.SpacesEtale B S hS W}
-    (ζ : (proj : EtaleSmoothLift B S hS ι hι W x hx ⥤ _).Fiber U) (m : Hom ζ.1 ξ)
+    (ζ : (proj : EtaleSmoothLift B S hS ι hι W x hx ⥤ _).Fiber U) (m : Hom ζ.val ξ)
     {Y' : AlgebraicSpaces B S hS} (zs : Y' ⟶
-        (⟨(liftsZ hι₁ ζ.1).1.toFunctor, (liftsZ hι₁ ζ.1).2.1⟩ : AlgebraicSpaces B S hS))
-    (φ : Y' ⟶ ⟨(baseSubspace hι₁ ξ).1.toFunctor, (baseSubspace hι₁ ξ).2.1⟩)
+        (⟨(liftsZ hι₁ ζ.val).val.toFunctor,
+            (liftsZ hι₁ ζ.val).property.1⟩ : AlgebraicSpaces B S hS))
+    (φ : Y' ⟶ ⟨(baseSubspace hι₁ ξ).val.toFunctor, (baseSubspace hι₁ ξ).property.1⟩)
     (hφ : zs ≫ liftsZMap hι₁ m = φ)
 
 include h₁ in
 /-- **The reading of the band along a morphism to `ξ` is an additive bijection** onto the
 morphisms of the pullbacks of `Δ^*Ω_{I/U'}` and `𝒞_{U/U'}`, along an isomorphism `zs`. -/
-theorem exists_readEquiv (d : (⟨(liftsZ hι₁ ζ.1).1.toFunctor, (liftsZ hι₁ ζ.1).2.1⟩ :
+theorem exists_readEquiv (d : (⟨(liftsZ hι₁ ζ.val).val.toFunctor, (liftsZ hι₁ ζ.val).property.1⟩ :
     AlgebraicSpaces B S hS) ⟶ Y')
     (hcd : zs ≫ d = 𝟙 Y') (hdc : d ≫ zs = 𝟙 _) :
-    ∃ e : Additive (𝒢.val.obj (op U)) ≃+
+    ∃ e : Additive (𝒢.obj.obj (op U)) ≃+
         ((Space.modulePullback B S hS φ).obj
-        ((Space.modulePullback B S hS (Y := ⟨(liftsW₀ hι₁ ξ).1.toFunctor, (liftsW₀ hι₁ ξ).2.1⟩)
+        ((Space.modulePullback B S hS
+            (Y := ⟨(liftsW₀ hι₁ ξ).val.toFunctor, (liftsW₀ hι₁ ξ).property.1⟩)
         (diagonalRestriction hι₁ ξ)).obj (Space.sheafOfDifferentials B S hS
           (Space.subspaceInclusion B S hS ξ.selfIntersection.pt (liftsW₀ hι₁ ξ) ≫
             ξ.selfIntersection.fst))) ⟶
@@ -455,11 +477,12 @@ theorem exists_readEquiv (d : (⟨(liftsZ hι₁ ζ.1).1.toFunctor, (liftsZ hι�
         (Space.conormalModule B S hS ξ.ambient (baseSubspace hι₁ ξ))),
       ∀ a, e a = Space.QuasiCoherentDescent.restrictForm B S hS (zs) (liftsZMap hι₁ (m)) (φ) (hφ)
       ((Iso.homCongr (X := (Space.modulePullback B S hS (liftsZMap hι₁ (m))).obj
-          ((Space.modulePullback B S hS (Y := ⟨(liftsW₀ hι₁ ξ).1.toFunctor, (liftsW₀ hι₁ ξ).2.1⟩)
+          ((Space.modulePullback B S hS
+              (Y := ⟨(liftsW₀ hι₁ ξ).val.toFunctor, (liftsW₀ hι₁ ξ).property.1⟩)
           (diagonalRestriction hι₁ ξ)).obj (Space.sheafOfDifferentials B S hS
           (Space.subspaceInclusion B S hS ξ.selfIntersection.pt (liftsW₀ hι₁ ξ) ≫
             ξ.selfIntersection.fst)))) (((Space.modulePullbackCompIso B S hS
-        (Z := ⟨(liftsW₀ hι₁ ξ).1.toFunctor, (liftsW₀ hι₁ ξ).2.1⟩) (liftsZMap hι₁ (m))
+        (Z := ⟨(liftsW₀ hι₁ ξ).val.toFunctor, (liftsW₀ hι₁ ξ).property.1⟩) (liftsZMap hι₁ (m))
         (diagonalRestriction hι₁ ξ)).app (Space.sheafOfDifferentials B S hS
           (Space.subspaceInclusion B S hS ξ.selfIntersection.pt (liftsW₀ hι₁ ξ) ≫
             ξ.selfIntersection.fst))) ≪≫ eqToIso
@@ -473,11 +496,12 @@ theorem exists_readEquiv (d : (⟨(liftsZ hι₁ ζ.1).1.toFunctor, (liftsZ hι�
   ⟨AddEquiv.ofBijective (AddMonoidHom.mk'
       (fun a => Space.QuasiCoherentDescent.restrictForm B S hS (zs) (liftsZMap hι₁ (m)) (φ) (hφ)
       ((Iso.homCongr (X := (Space.modulePullback B S hS (liftsZMap hι₁ (m))).obj
-          ((Space.modulePullback B S hS (Y := ⟨(liftsW₀ hι₁ ξ).1.toFunctor, (liftsW₀ hι₁ ξ).2.1⟩)
+          ((Space.modulePullback B S hS
+            (Y := ⟨(liftsW₀ hι₁ ξ).val.toFunctor, (liftsW₀ hι₁ ξ).property.1⟩)
           (diagonalRestriction hι₁ ξ)).obj (Space.sheafOfDifferentials B S hS
           (Space.subspaceInclusion B S hS ξ.selfIntersection.pt (liftsW₀ hι₁ ξ) ≫
             ξ.selfIntersection.fst)))) (((Space.modulePullbackCompIso B S hS
-        (Z := ⟨(liftsW₀ hι₁ ξ).1.toFunctor, (liftsW₀ hι₁ ξ).2.1⟩) (liftsZMap hι₁ (m))
+        (Z := ⟨(liftsW₀ hι₁ ξ).val.toFunctor, (liftsW₀ hι₁ ξ).property.1⟩) (liftsZMap hι₁ (m))
         (diagonalRestriction hι₁ ξ)).app (Space.sheafOfDifferentials B S hS
           (Space.subspaceInclusion B S hS ξ.selfIntersection.pt (liftsW₀ hι₁ ξ) ≫
             ξ.selfIntersection.fst))) ≪≫ eqToIso
@@ -490,11 +514,12 @@ theorem exists_readEquiv (d : (⟨(liftsZ hι₁ ζ.1).1.toFunctor, (liftsZ hι�
     (fun a b => (congrArg (fun α => Space.QuasiCoherentDescent.restrictForm B S hS (zs)
         (liftsZMap hι₁ (m)) (φ) (hφ)
       ((Iso.homCongr (X := (Space.modulePullback B S hS (liftsZMap hι₁ (m))).obj
-          ((Space.modulePullback B S hS (Y := ⟨(liftsW₀ hι₁ ξ).1.toFunctor, (liftsW₀ hι₁ ξ).2.1⟩)
+          ((Space.modulePullback B S hS
+            (Y := ⟨(liftsW₀ hι₁ ξ).val.toFunctor, (liftsW₀ hι₁ ξ).property.1⟩)
           (diagonalRestriction hι₁ ξ)).obj (Space.sheafOfDifferentials B S hS
           (Space.subspaceInclusion B S hS ξ.selfIntersection.pt (liftsW₀ hι₁ ξ) ≫
             ξ.selfIntersection.fst)))) (((Space.modulePullbackCompIso B S hS
-        (Z := ⟨(liftsW₀ hι₁ ξ).1.toFunctor, (liftsW₀ hι₁ ξ).2.1⟩) (liftsZMap hι₁ (m))
+        (Z := ⟨(liftsW₀ hι₁ ξ).val.toFunctor, (liftsW₀ hι₁ ξ).property.1⟩) (liftsZMap hι₁ (m))
         (diagonalRestriction hι₁ ξ)).app (Space.sheafOfDifferentials B S hS
           (Space.subspaceInclusion B S hS ξ.selfIntersection.pt (liftsW₀ hι₁ ξ) ≫
             ξ.selfIntersection.fst))) ≪≫ eqToIso
@@ -512,14 +537,15 @@ theorem exists_readEquiv (d : (⟨(liftsZ hι₁ ζ.1).1.toFunctor, (liftsZ hι�
 /-- **The reading of the band is linear**: the descended product by a function `c` on `U` is read
 as multiplication by `c` restricted along `zs` (an étale morphism). -/
 theorem readG_bandSmul (hzs : Space.IsEtale B S hS zs.hom) (c : (bandRing B S hS W).obj (op U))
-    (a : 𝒢.val.obj (op U)) :
+    (a : 𝒢.obj.obj (op U)) :
     Space.QuasiCoherentDescent.restrictForm B S hS (zs) (liftsZMap hι₁ (m)) (φ) (hφ)
       ((Iso.homCongr (X := (Space.modulePullback B S hS (liftsZMap hι₁ (m))).obj
-          ((Space.modulePullback B S hS (Y := ⟨(liftsW₀ hι₁ ξ).1.toFunctor, (liftsW₀ hι₁ ξ).2.1⟩)
+          ((Space.modulePullback B S hS
+              (Y := ⟨(liftsW₀ hι₁ ξ).val.toFunctor, (liftsW₀ hι₁ ξ).property.1⟩)
           (diagonalRestriction hι₁ ξ)).obj (Space.sheafOfDifferentials B S hS
           (Space.subspaceInclusion B S hS ξ.selfIntersection.pt (liftsW₀ hι₁ ξ) ≫
             ξ.selfIntersection.fst)))) (((Space.modulePullbackCompIso B S hS
-        (Z := ⟨(liftsW₀ hι₁ ξ).1.toFunctor, (liftsW₀ hι₁ ξ).2.1⟩) (liftsZMap hι₁ (m))
+        (Z := ⟨(liftsW₀ hι₁ ξ).val.toFunctor, (liftsW₀ hι₁ ξ).property.1⟩) (liftsZMap hι₁ (m))
         (diagonalRestriction hι₁ ξ)).app (Space.sheafOfDifferentials B S hS
           (Space.subspaceInclusion B S hS ξ.selfIntersection.pt (liftsW₀ hι₁ ξ) ≫
             ξ.selfIntersection.fst))) ≪≫ eqToIso
@@ -532,11 +558,12 @@ theorem readG_bandSmul (hzs : Space.IsEtale B S hS zs.hom) (c : (bandRing B S hS
                 (Functor.bandFrame θ U ζ (bandSmul hι₁ hne hlc 𝒢 θ h₁ h₂ h₃ U c a))))) =
       Space.QuasiCoherentDescent.restrictForm B S hS (zs) (liftsZMap hι₁ (m)) (φ) (hφ)
       ((Iso.homCongr (X := (Space.modulePullback B S hS (liftsZMap hι₁ (m))).obj
-          ((Space.modulePullback B S hS (Y := ⟨(liftsW₀ hι₁ ξ).1.toFunctor, (liftsW₀ hι₁ ξ).2.1⟩)
+          ((Space.modulePullback B S hS
+              (Y := ⟨(liftsW₀ hι₁ ξ).val.toFunctor, (liftsW₀ hι₁ ξ).property.1⟩)
           (diagonalRestriction hι₁ ξ)).obj (Space.sheafOfDifferentials B S hS
           (Space.subspaceInclusion B S hS ξ.selfIntersection.pt (liftsW₀ hι₁ ξ) ≫
             ξ.selfIntersection.fst)))) (((Space.modulePullbackCompIso B S hS
-        (Z := ⟨(liftsW₀ hι₁ ξ).1.toFunctor, (liftsW₀ hι₁ ξ).2.1⟩) (liftsZMap hι₁ (m))
+        (Z := ⟨(liftsW₀ hι₁ ξ).val.toFunctor, (liftsW₀ hι₁ ξ).property.1⟩) (liftsZMap hι₁ (m))
         (diagonalRestriction hι₁ ξ)).app (Space.sheafOfDifferentials B S hS
           (Space.subspaceInclusion B S hS ξ.selfIntersection.pt (liftsW₀ hι₁ ξ) ≫
             ξ.selfIntersection.fst))) ≪≫ eqToIso
@@ -547,15 +574,16 @@ theorem readG_bandSmul (hzs : Space.IsEtale B S hS zs.hom) (c : (bandRing B S hS
                 (conormalRestrictionAlongFinal hι₁ (m))).symm
                 (postcompParam hι₁ (m) (paramOf hι₁ (Functor.bandFrame θ U ζ a)))) ≫
                 Space.globalFunctionsSmul B S hS
-        (Space.globalFunctionsMap B S hS zs (liftsScalar hι₁ ζ.1 (frameScalar ζ c))) _ :=
+        (Space.globalFunctionsMap B S hS zs (liftsScalar hι₁ ζ.val (frameScalar ζ c))) _ :=
   (congrArg (fun t => Space.QuasiCoherentDescent.restrictForm B S hS (zs) (liftsZMap hι₁ (m)) (φ)
       (hφ)
       ((Iso.homCongr (X := (Space.modulePullback B S hS (liftsZMap hι₁ (m))).obj
-          ((Space.modulePullback B S hS (Y := ⟨(liftsW₀ hι₁ ξ).1.toFunctor, (liftsW₀ hι₁ ξ).2.1⟩)
+          ((Space.modulePullback B S hS
+            (Y := ⟨(liftsW₀ hι₁ ξ).val.toFunctor, (liftsW₀ hι₁ ξ).property.1⟩)
           (diagonalRestriction hι₁ ξ)).obj (Space.sheafOfDifferentials B S hS
           (Space.subspaceInclusion B S hS ξ.selfIntersection.pt (liftsW₀ hι₁ ξ) ≫
             ξ.selfIntersection.fst)))) (((Space.modulePullbackCompIso B S hS
-        (Z := ⟨(liftsW₀ hι₁ ξ).1.toFunctor, (liftsW₀ hι₁ ξ).2.1⟩) (liftsZMap hι₁ (m))
+        (Z := ⟨(liftsW₀ hι₁ ξ).val.toFunctor, (liftsW₀ hι₁ ξ).property.1⟩) (liftsZMap hι₁ (m))
         (diagonalRestriction hι₁ ξ)).app (Space.sheafOfDifferentials B S hS
           (Space.subspaceInclusion B S hS ξ.selfIntersection.pt (liftsW₀ hι₁ ξ) ≫
             ξ.selfIntersection.fst))) ≪≫ eqToIso
@@ -570,36 +598,40 @@ theorem readG_bandSmul (hzs : Space.IsEtale B S hS zs.hom) (c : (bandRing B S hS
 /-- **The chosen reading of the band is linear**
 (`AlgebraicGeometry.Stack.EtaleSmoothLift.readG_bandSmul` for the equivalence of
 `AlgebraicGeometry.Stack.EtaleSmoothLift.exists_readEquiv`). -/
-theorem readEquiv_bandSmul (d : (⟨(liftsZ hι₁ ζ.1).1.toFunctor, (liftsZ hι₁ ζ.1).2.1⟩ :
+theorem readEquiv_bandSmul (d : (⟨(liftsZ hι₁ ζ.val).val.toFunctor, (liftsZ hι₁ ζ.val).property.1⟩ :
     AlgebraicSpaces B S hS) ⟶ Y')
     (hcd : zs ≫ d = 𝟙 Y') (hdc : d ≫ zs = 𝟙 _) (hzs : Space.IsEtale B S hS zs.hom)
-    (c : (bandRing B S hS W).obj (op U)) (a : 𝒢.val.obj (op U)) :
+    (c : (bandRing B S hS W).obj (op U)) (a : 𝒢.obj.obj (op U)) :
     (exists_readEquiv hι₁ ξ 𝒢 θ h₁ ζ m zs φ hφ d hcd hdc).choose
     (Additive.ofMul (bandSmul hι₁ hne hlc 𝒢 θ h₁ h₂ h₃ U c a)) =
       (exists_readEquiv hι₁ ξ 𝒢 θ h₁ ζ m zs φ hφ d hcd hdc).choose (Additive.ofMul a) ≫
           Space.globalFunctionsSmul B S hS
-        (Space.globalFunctionsMap B S hS zs (liftsScalar hι₁ ζ.1 (frameScalar ζ c))) _ :=
+        (Space.globalFunctionsMap B S hS zs (liftsScalar hι₁ ζ.val (frameScalar ζ c))) _ :=
   ((exists_readEquiv hι₁ ξ 𝒢 θ h₁ ζ m zs φ hφ d hcd hdc).choose_spec _).trans
     ((readG_bandSmul hι₁ ξ hne hlc 𝒢 θ h₁ h₂ h₃ ζ m zs φ hφ hzs c a).trans
       (congrArg (fun u => u ≫ Space.globalFunctionsSmul B S hS
-        (Space.globalFunctionsMap B S hS zs (liftsScalar hι₁ ζ.1 (frameScalar ζ c))) _)
+        (Space.globalFunctionsMap B S hS zs (liftsScalar hι₁ ζ.val (frameScalar ζ c))) _)
         ((exists_readEquiv hι₁ ξ 𝒢 θ h₁ ζ m zs φ hφ d hcd hdc).choose_spec _).symm))
 
 /-- **The chosen reading of the band is natural** along a morphism `n : ζ' ⟶ ζ` of fibre objects
 over `ξ` commuting with the bandings of `a'` and `a`. -/
-theorem readEquiv_naturality (d : (⟨(liftsZ hι₁ ζ.1).1.toFunctor, (liftsZ hι₁ ζ.1).2.1⟩ :
+theorem readEquiv_naturality (d : (⟨(liftsZ hι₁ ζ.val).val.toFunctor,
+    (liftsZ hι₁ ζ.val).property.1⟩ :
     AlgebraicSpaces B S hS) ⟶ Y')
     (hcd : zs ≫ d = 𝟙 Y') (hdc : d ≫ zs = 𝟙 _) {U' : Space.SpacesEtale B S hS W}
-    (ζ' : (proj : EtaleSmoothLift B S hS ι hι W x hx ⥤ _).Fiber U') (m' : Hom ζ'.1 ξ)
-    (n : Hom ζ'.1 ζ.1) (hn : n.comp m = m') {Y'' : AlgebraicSpaces B S hS}
-    (zs' : Y'' ⟶ (⟨(liftsZ hι₁ ζ'.1).1.toFunctor, (liftsZ hι₁ ζ'.1).2.1⟩ : AlgebraicSpaces B S hS))
-    (φ' : Y'' ⟶ ⟨(baseSubspace hι₁ ξ).1.toFunctor, (baseSubspace hι₁ ξ).2.1⟩)
+    (ζ' : (proj : EtaleSmoothLift B S hS ι hι W x hx ⥤ _).Fiber U') (m' : Hom ζ'.val ξ)
+    (n : Hom ζ'.val ζ.val) (hn : n.comp m = m') {Y'' : AlgebraicSpaces B S hS}
+    (zs' : Y'' ⟶
+        (⟨(liftsZ hι₁ ζ'.val).val.toFunctor,
+        (liftsZ hι₁ ζ'.val).property.1⟩ : AlgebraicSpaces B S hS))
+    (φ' : Y'' ⟶ ⟨(baseSubspace hι₁ ξ).val.toFunctor, (baseSubspace hι₁ ξ).property.1⟩)
     (hφ' : zs' ≫ liftsZMap hι₁ m' = φ')
-    (d' : (⟨(liftsZ hι₁ ζ'.1).1.toFunctor, (liftsZ hι₁ ζ'.1).2.1⟩ : AlgebraicSpaces B S hS) ⟶ Y'')
+    (d' : (⟨(liftsZ hι₁ ζ'.val).val.toFunctor, (liftsZ hι₁ ζ'.val).property.1⟩ : AlgebraicSpaces B S
+        hS) ⟶ Y'')
     (hcd' : zs' ≫ d' = 𝟙 Y'') (hdc' : d' ≫ zs' = 𝟙 _)
     (c : Y'' ⟶ Y') (hc : c ≫ φ = φ')
-    (hzs : zs' ≫ liftsZRestriction hι₁ n = c ≫ zs) (a' : Additive (𝒢.val.obj (op U')))
-    (a : Additive (𝒢.val.obj (op U)))
+    (hzs : zs' ≫ liftsZRestriction hι₁ n = c ≫ zs) (a' : Additive (𝒢.obj.obj (op U')))
+    (a : Additive (𝒢.obj.obj (op U)))
     (hcomm : (Functor.Fiber.fiberInclusion.map
         (Functor.bandFrame θ U' ζ' (Additive.toMul a'))).comp n =
       n.comp (Functor.Fiber.fiberInclusion.map (Functor.bandFrame θ U ζ (Additive.toMul a)))) :
@@ -633,17 +665,17 @@ the base `U` of `ξ`, read as a function on the algebraic space `T` through the 
 Stacks 03G1 for `W` (`AlgebraicGeometry.Stack.EtaleSmoothLift.chartScalar`) or through the
 localization of `U_étale` at `T` (`AlgebraicGeometry.Space.chartRingMap`), is the same global
 function. -/
-theorem chartScalar_postcomp (T : Space.SmallEtale B S hS ξ.base.obj.left.1)
-    (r : (Space.structureRingSheaf B S hS ξ.base.obj.left).val.obj (op T)) :
+theorem chartScalar_postcomp (T : Space.SmallEtale B S hS ξ.base.obj.left.obj)
+    (r : (Space.structureRingSheaf B S hS ξ.base.obj.left).obj.obj (op T)) :
     (chartScalar B S hS W ((Space.smallEtalePostcomp B S hS ξ.base.obj.hom ξ.base.property).obj T)
         r :
-      Space.globalFunctions' B S hS (Space.chartSpace B S hS ξ.base.obj.left T).1) =
+      Space.globalFunctions' B S hS (Space.chartSpace B S hS ξ.base.obj.left T).obj) =
       Space.chartRingMap B S hS T r := by
   apply (Space.globalFunctionsYonedaRingEquiv B S hS _).injective
   refine ((Space.globalFunctionsYonedaRingEquiv B S hS _).apply_symm_apply _).trans ?_
   symm
-  show ((Oforget (Space.smallEtaleStructurePresheaf B S hS ξ.base.obj.left.1
-      ξ.base.obj.left.2)).map
+  change ((Oforget (Space.smallEtaleStructurePresheaf B S hS ξ.base.obj.left.obj
+      ξ.base.obj.left.property)).map
     (𝟙 (op T))).hom r = r
   rw [CategoryTheory.Functor.map_id]
   rfl

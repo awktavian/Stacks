@@ -66,15 +66,13 @@ open RingedSpaceModuleAdjunction
 open scoped AlgebraicGeometry
 
 attribute [local implicit_reducible] SheafOfModules.unit PresheafOfModules.unit
-  PresheafOfModules.presheaf TopCat.Sheaf Scheme.Modules
+  PresheafOfModules.presheaf Scheme.Modules
 
 -- The different is a submodule of the unit of `structureSheafRing Y.toRingedSpace`, while
 -- `Y.Modules` is indexed by `Y.ringCatSheaf = (sheafCompose _ (forget₂ _ _)).obj Y.sheaf`. The
 -- two sheaves of rings are equal by `rfl`, and instance search has to see that: the coherence
 -- of the different is proved at the first index and consumed at the second. Reaching one from
 -- the other needs these two Mathlib definitions unfoldable during instance search.
-attribute [local instance_reducible] CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf
 
 universe u
 

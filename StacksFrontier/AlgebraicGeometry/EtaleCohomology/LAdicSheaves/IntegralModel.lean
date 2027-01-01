@@ -1,6 +1,7 @@
 module
 
-public import Mathlib.Algebra.Module.Lattice
+public import Mathlib.Algebra.Module.Lattice.Basic
+public import Mathlib.Algebra.Module.Lattice.Full
 public import Mathlib.Analysis.Normed.Group.Ultra
 public import Mathlib.LinearAlgebra.Matrix.Basis
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
@@ -33,8 +34,8 @@ sheaves are the levels of `ℱ_ρ`.
 
 ## Main results
 
-* `Stacks.EtaleCohomology.isLattice_stableLattice`: the stable lattice is a lattice; it is
-  finitely generated because the integral stabiliser has finite index.
+* `Stacks.EtaleCohomology.isFullLattice_stableLattice`: the stable lattice is a full lattice;
+  it is finitely generated because the integral stabiliser has finite index.
 * `Stacks.EtaleCohomology.exists_conj_integral`: some conjugate of `ρ` by `GL_r(ℚ_ℓ)` has
   integral entries everywhere.
 * `Stacks.EtaleCohomology.map_integralModel`: the integral model is that conjugate.
@@ -188,12 +189,12 @@ public theorem standardLattice_le_stableLattice : standardLattice ℓ r ≤ stab
   refine (le_iSup (fun g => (standardLattice ℓ r).map (reprLinear ρ g)) 1) ⟨v, hv, ?_⟩
   simp
 
-/-- **The stable lattice is a lattice.**  It is finitely generated: it is the finite sum of the
-translates by representatives of the cosets of the open, hence finite-index, integral
+/-- **The stable lattice is a full lattice.**  It is finitely generated: it is the finite sum of
+the translates by representatives of the cosets of the open, hence finite-index, integral
 stabiliser, each of which is finitely generated; and it contains `ℤ_ℓ^r`, which spans. -/
-public theorem isLattice_stableLattice [IsTopologicalGroup G] [CompactSpace G]
-    (hρ : Continuous ρ) : Submodule.IsLattice ℚ_[ℓ] (stableLattice ρ) where
-  fg := by
+public theorem isFullLattice_stableLattice [IsTopologicalGroup G] [CompactSpace G]
+    (hρ : Continuous ρ) : Submodule.IsFullLattice ℚ_[ℓ] (stableLattice ρ) where
+  toIsLattice := .of_fg ℚ_[ℓ] <| by
     have hfin : Finite (G ⧸ integralStabiliser ρ) :=
       Subgroup.quotient_finite_of_isOpen _ (isOpen_integralStabiliser ρ hρ)
     have hle : stableLattice ρ ≤
@@ -219,15 +220,15 @@ public theorem isLattice_stableLattice [IsTopologicalGroup G] [CompactSpace G]
 
 /-- The coordinates in the extended basis of a lattice vector are the images of its integral
 coordinates. -/
-public theorem repr_extendOfIsLattice_coe {L : Submodule ℤ_[ℓ] (Fin r → ℚ_[ℓ])}
-    [Submodule.IsLattice ℚ_[ℓ] L] (b : Basis (Fin r) ℤ_[ℓ] L) (m : L) (i : Fin r) :
-    (b.extendOfIsLattice ℚ_[ℓ]).repr (m : Fin r → ℚ_[ℓ]) i = (b.repr m i : ℚ_[ℓ]) := by
-  set bK := b.extendOfIsLattice ℚ_[ℓ]
+public theorem repr_extendOfIsFullLattice_coe {L : Submodule ℤ_[ℓ] (Fin r → ℚ_[ℓ])}
+    [Submodule.IsFullLattice ℚ_[ℓ] L] (b : Basis (Fin r) ℤ_[ℓ] L) (m : L) (i : Fin r) :
+    (b.extendOfIsFullLattice ℚ_[ℓ]).repr (m : Fin r → ℚ_[ℓ]) i = (b.repr m i : ℚ_[ℓ]) := by
+  set bK := b.extendOfIsFullLattice ℚ_[ℓ]
   have hm : (m : Fin r → ℚ_[ℓ]) = ∑ j, ((b.repr m j : ℤ_[ℓ]) : ℚ_[ℓ]) • bK j := by
     conv_lhs => rw [← b.sum_repr m]
     rw [Submodule.coe_sum]
     refine Finset.sum_congr rfl fun j _ => ?_
-    rw [Submodule.coe_smul_of_tower, Basis.extendOfIsLattice_apply, ← PadicInt.algebraMap_apply,
+    rw [Submodule.coe_smul_of_tower, Basis.extendOfIsFullLattice_apply, ← PadicInt.algebraMap_apply,
       algebraMap_smul]
   rw [hm, ← bK.equivFun_apply, map_sum]
   simp only [map_smul, Basis.equivFun_self, Finset.sum_apply, Pi.smul_apply,
@@ -240,11 +241,13 @@ of `P` a `ℤ_ℓ`-basis of the stable lattice, which is free of rank `r` becaus
 principal ideal domain. -/
 public theorem exists_conj_integral [IsTopologicalGroup G] [CompactSpace G] (hρ : Continuous ρ) :
     ∃ P : GL (Fin r) ℚ_[ℓ], ∀ g, IsIntegralMatrix (P⁻¹ * ρ g * P).val := by
-  have := isLattice_stableLattice ρ hρ
+  have := isFullLattice_stableLattice ρ hρ
+  have := Submodule.IsLattice.free ℚ_[ℓ] (stableLattice ρ)
+  have := Submodule.IsLattice.finite ℚ_[ℓ] (stableLattice ρ)
   have hrank : finrank ℤ_[ℓ] (stableLattice ρ) = r := by
-    rw [Submodule.IsLattice.finrank_of_pi ℚ_[ℓ], Fintype.card_fin]
+    rw [Submodule.IsFullLattice.finrank_eq ℚ_[ℓ], Module.finrank_fin_fun]
   let b : Basis (Fin r) ℤ_[ℓ] (stableLattice ρ) := Module.finBasisOfFinrankEq _ _ hrank
-  let bK := b.extendOfIsLattice ℚ_[ℓ]
+  let bK := b.extendOfIsFullLattice ℚ_[ℓ]
   let e := Pi.basisFun ℚ_[ℓ] (Fin r)
   let P : GL (Fin r) ℚ_[ℓ] :=
     ⟨e.toMatrix bK, bK.toMatrix e, Basis.toMatrix_mul_toMatrix_flip _ _,
@@ -255,10 +258,10 @@ public theorem exists_conj_integral [IsTopologicalGroup G] [CompactSpace G] (hρ
     rw [← basis_toMatrix_mul_linearMap_toMatrix_mul_basis_toMatrix bK e bK e,
       LinearMap.toMatrix_eq_toMatrix', LinearMap.toMatrix'_toLin']
     rfl
-  rw [hconj, LinearMap.toMatrix_apply, Matrix.toLin'_apply, Basis.extendOfIsLattice_apply]
+  rw [hconj, LinearMap.toMatrix_apply, Matrix.toLin'_apply, Basis.extendOfIsFullLattice_apply]
   have hmem : (ρ g).val *ᵥ (b j : Fin r → ℚ_[ℓ]) ∈ stableLattice ρ :=
-    mulVec_mem_stableLattice ρ g (b j).2
-  have := repr_extendOfIsLattice_coe b ⟨_, hmem⟩ i
+    mulVec_mem_stableLattice ρ g (b j).property
+  have := repr_extendOfIsFullLattice_coe b ⟨_, hmem⟩ i
   simp only at this
   rw [this]
   exact (b.repr ⟨_, hmem⟩ i).norm_le_one

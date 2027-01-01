@@ -85,9 +85,9 @@ variable {s : PicardSituation B S hS} {H : AlgebraicSpaces B S hS} {p : H ⟶ s.
 `e` of the functor of points of `H` over `B` with `Pic_{X/B}` gives, in the form of the model
 data of `AlgebraicGeometry.Space.PicardSituation.picardFunctorToModelFunctor`. -/
 def picardEquivPoints (T : s.SchemesOver) :
-    s.picardFunctor.obj (op T) ≃ {x : H.1.obj (op T.left) //
+    s.picardFunctor.obj (op T) ≃ {x : H.obj.obj (op T.left) //
       p.hom.app (op T.left) x =
-        yonedaEquiv (show yoneda.obj T.left ⟶ s.base.1 from T.hom.hom)} where
+        yonedaEquiv (show yoneda.obj T.left ⟶ s.base.obj from T.hom.hom)} where
   toFun ξ := (e.inv.app (op T) ξ).down
   invFun x := e.hom.app (op T) (ULift.up x)
   left_inv ξ := (e.app (op T)).inv_hom_id_apply ξ
@@ -101,8 +101,8 @@ test scheme. -/
 theorem picardEquivPoints_map (T U : s.SchemesOver) (g : T ⟶ U)
     (ξ : s.picardFunctor.obj (op U)) :
     (picardEquivPoints e T (s.picardFunctor.map g.op ξ)).val =
-      H.1.map g.left.op (picardEquivPoints e U ξ).val := by
-  show (e.inv.app (op T) (s.picardFunctor.map g.op ξ)).down.1 = _
+      H.obj.map g.left.op (picardEquivPoints e U ξ).val := by
+  change (e.inv.app (op T) (s.picardFunctor.map g.op ξ)).down.val = _
   rw [NatTrans.naturality_apply]
   rfl
 
@@ -114,10 +114,10 @@ section Model
 
 attribute [local instance] picardObjectCategory
 
-variable (D : CoherentSituation B S hS) (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (q : F ⟶ D.Y.1)
+variable (D : CoherentSituation B S hS) (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (q : F ⟶ D.Y.obj)
   (e : ∀ T : D.toPicardSituation.SchemesOver, D.toPicardSituation.picardFunctor.obj (op T) ≃
     {x : F.obj (op T.left) //
-      q.app (op T.left) x = yonedaEquiv (show yoneda.obj T.left ⟶ D.Y.1 from T.hom.hom)})
+      q.app (op T.left) x = yonedaEquiv (show yoneda.obj T.left ⟶ D.Y.obj from T.hom.hom)})
   (he : ∀ (T U : D.toPicardSituation.SchemesOver) (g : T ⟶ U)
     (x : D.toPicardSituation.picardFunctor.obj (op U)),
     (e T (D.toPicardSituation.picardFunctor.map g.op x)).val = F.map g.left.op (e U x).val)
@@ -131,7 +131,7 @@ def picardToModelAlgebraicCompIso
     (h : Stack.IsAlgebraicStack.{u, w} B S hS
       (picardCFG (modulePushforwardCoherence B S hS) D.toPicardSituation).val) :
     D.toPicardSituation.picardToModelAlgebraic F q e he h hF ≫
-        Stack.algebraicSpaceStackMap.{u, w} B S hS hF D.Y.2 q ≅
+        Stack.algebraicSpaceStackMap.{u, w} B S hS hF D.Y.property q ≅
       picardStructureMorphism D h :=
   letI : LocallySmall.{u}
       (picardBasedCategory (modulePushforwardCoherence B S hS) D.toPicardSituation).obj :=
@@ -144,7 +144,7 @@ def picardToModelAlgebraicCompIso
               ((ShrinkHoms.inverse.{u} (picardBasedCategory
                 (modulePushforwardCoherence B S hS) D.toPicardSituation).obj).obj z)
             change q.app (op A.base.left) (e A.base A.fiber.as).val =
-              D.Y.1.map (𝟙 A.base.left).op (testPoint A.base)
+              D.Y.obj.map (𝟙 A.base.left).op (testPoint A.base)
             rw [(e A.base A.fiber.as).property]
             simp
             rfl)⟩,
@@ -153,7 +153,7 @@ def picardToModelAlgebraicCompIso
               ((ShrinkHoms.inverse.{u} (picardBasedCategory
                 (modulePushforwardCoherence B S hS) D.toPicardSituation).obj).obj z)
             change testPoint A.base =
-              D.Y.1.map (𝟙 A.base.left).op (q.app (op A.base.left) (e A.base A.fiber.as).val)
+              D.Y.obj.map (𝟙 A.base.left).op (q.app (op A.base.left) (e A.base A.fiber.as).val)
             rw [(e A.base A.fiber.as).property]
             simp
             rfl)⟩,
@@ -165,7 +165,7 @@ def picardToModelAlgebraicCompIso
           ((Category.comp_id _).trans (Category.id_comp _).symm) (by apply Discrete.hom_eq)))
       (fun z => IsHomLift.of_fac' _ _ _
         (Functor.congr_obj (D.toPicardSituation.picardToModelAlgebraic F q e he h hF ≫
-          Stack.algebraicSpaceStackMap.{u, w} B S hS hF D.Y.2 q).hom.hom.w z)
+          Stack.algebraicSpaceStackMap.{u, w} B S hS hF D.Y.property q).hom.hom.w z)
         (Functor.congr_obj (picardStructureMorphism D h).hom.hom.w z)
         (by
           simp only [Bicategory.InducedBicategory.categoryStruct_comp_hom,
@@ -183,7 +183,7 @@ theorem isSmooth_of_picardFunctorModel (hflat : IsFlat B S hS D.f.hom)
     (hproper : IsProper B S hS D.f.hom) (hd : HasRelativeDimensionLE 1 B S hS D.f.hom) :
     IsSmooth B S hS q :=
   let h := isAlgebraicStack_picardCFG.{u, u} D hflat hproper
-  Stack.AlgebraicStacks.isSmooth_of_isGerbeOver_of_twoIso.{u, u} B S hS hF D.Y.2
+  Stack.AlgebraicStacks.isSmooth_of_isGerbeOver_of_twoIso.{u, u} B S hS hF D.Y.property
     (D.toPicardSituation.picardToModelAlgebraic F q e he h hF)
     (D.toPicardSituation.isGerbeOver_picardToModelAlgebraic F q e he h hF)
     (picardStructureMorphism D h) (isSmooth_picardStructureMorphism.{u, u} D hflat hproper hd) q
@@ -217,9 +217,9 @@ theorem isAlgebraicSpaceOver_and_isSmooth_picardFunctor {X Y : AlgebraicSpaces B
         IsSmooth B S hS p.hom := by
   refine ⟨isAlgebraicSpaceOver_picardFunctor f hflat hfp hproper hstr, fun H p ⟨e⟩ => ?_⟩
   let D : CoherentSituation B S hS := ⟨X, Y, f, hfp⟩
-  exact PicardSituation.isSmooth_of_picardFunctorModel D H.1 p.hom
+  exact PicardSituation.isSmooth_of_picardFunctorModel D H.obj p.hom
     (PicardSituation.picardEquivPoints (s := D.toPicardSituation) e)
-    (PicardSituation.picardEquivPoints_map (s := D.toPicardSituation) e) H.2 hflat hproper hd
+    (PicardSituation.picardEquivPoints_map (s := D.toPicardSituation) e) H.property hflat hproper hd
 
 end AlgebraicGeometry.Space
 

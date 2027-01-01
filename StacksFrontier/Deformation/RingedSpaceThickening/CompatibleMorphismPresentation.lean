@@ -230,10 +230,10 @@ theorem conormalPushMap_comp_conormalToIdeal :
   refine (Q.idealRestriction_app _ _).trans ?_
   refine Eq.trans ?_ (congrArg (c.val.app U) (P.idealRestriction_app U x)).symm
   have hx := congrArg (fun t : _ ⟶ (TopCat.Sheaf.pushforward CommRingCat.{u} g.hom.base).obj
-      Q.sheaf ↦ (t.hom.app U).hom x.1) h.freeAlgebraPushMap_comp_lift
-  have hP := P.incl_ideal U ⟨(P.lift.hom.app U).hom x.1, P.lift_mem_kernelIdeal U x⟩
+      Q.sheaf ↦ (t.hom.app U).hom x.val) h.freeAlgebraPushMap_comp_lift
+  have hP := P.incl_ideal U ⟨(P.lift.hom.app U).hom x.val, P.lift_mem_kernelIdeal U x⟩
   have key := (congrArg (h.hom.hom.app U).hom hP.symm).trans
-    (h.ideal_comm U.unop (P.ideal.app U ⟨(P.lift.hom.app U).hom x.1,
+    (h.ideal_comm U.unop (P.ideal.app U ⟨(P.lift.hom.app U).hom x.val,
       P.lift_mem_kernelIdeal U x⟩))
   refine (congrArg (Q.ideal.app ((Opens.map g.hom.base).op.obj U))
     (Subtype.ext (hx.trans key))).trans ?_

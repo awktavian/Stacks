@@ -52,10 +52,10 @@ noncomputable def smallBaseChangeModulePushforwardCompIsoOfRepresentable (f : X 
         smallBaseChangeModulePushforward.{m, u} B S hS g hg ≅
       smallBaseChangeModulePushforward.{m, u} B S hS (f ≫ g) hfg :=
   letI : (smallBaseChange B S hS g hg ⋙ smallBaseChange B S hS f hf).IsContinuous
-      (SmallEtale.topology B S hS Z.1) (SmallEtale.topology B S hS X.1) :=
+      (SmallEtale.topology B S hS Z.obj) (SmallEtale.topology B S hS X.obj) :=
     Functor.isContinuous_comp (smallBaseChange B S hS g hg) (smallBaseChange B S hS f hf)
-      (SmallEtale.topology B S hS Z.1) (SmallEtale.topology B S hS Y.1)
-      (SmallEtale.topology B S hS X.1)
+      (SmallEtale.topology B S hS Z.obj) (SmallEtale.topology B S hS Y.obj)
+      (SmallEtale.topology B S hS X.obj)
   SheafOfModules.pushforwardComp.{m} (smallBaseChangeSharp B S hS g hg)
       (smallBaseChangeSharp B S hS f hf) ≪≫
     SheafOfModules.pushforwardCongr₂.{m} _ (smallBaseChange_comp B S hS f g hf hg hfg).symm (by
@@ -68,8 +68,8 @@ acts on sections by restriction along the comparison of the base-changed charts.
 theorem smallBaseChangeModulePushforwardCompIso_hom_app_val_app (f : X ⟶ Y) (g : Y ⟶ Z)
     (hf : yoneda.relativelyRepresentable f.hom) (hg : yoneda.relativelyRepresentable g.hom)
     (hfg : yoneda.relativelyRepresentable (f ≫ g).hom)
-    (M : SheafOfModules.{m} (smallEtaleRingSheaf B S hS X.1 X.2))
-    (W : (SmallEtale B S hS Z.1)ᵒᵖ)
+    (M : SheafOfModules.{m} (smallEtaleRingSheaf B S hS X.obj X.property))
+    (W : (SmallEtale B S hS Z.obj)ᵒᵖ)
     (x : ((smallBaseChangeModulePushforward.{m, u} B S hS f hf ⋙
       smallBaseChangeModulePushforward.{m, u} B S hS g hg).obj M).val.obj W) :
     ((smallBaseChangeModulePushforwardCompIsoOfRepresentable.{m, u} B S hS f g hf hg hfg).hom.app

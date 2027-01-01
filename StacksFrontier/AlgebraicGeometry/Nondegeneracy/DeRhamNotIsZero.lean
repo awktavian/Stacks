@@ -47,7 +47,8 @@ operators are equal. -/
 private theorem eq_of_isZero {F : FiniteOrderDifferentialOperatorCategory a} (h : IsZero F)
     {U : (X.Opens)ᵒᵖ} (x y : F.module.val.obj U) : x = y := by
   have he : (𝟙 F : F ⟶ F) = 0 := (IsZero.iff_id_eq_zero F).mp h
-  exact (congrArg (fun f : F ⟶ F => f.1 U x) he).trans (congrArg (fun f : F ⟶ F => f.1 U y) he).symm
+  exact (congrArg (fun f : F ⟶ F => f.val U x) he).trans (congrArg
+      (fun f : F ⟶ F => f.val U y) he).symm
 
 /-- **An object of the category of finite-order differential operators with a nonzero local
 section is not a zero object.**  A morphism of that category is an additive map on local

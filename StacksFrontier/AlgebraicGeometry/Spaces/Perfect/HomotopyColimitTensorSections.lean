@@ -34,6 +34,16 @@ contains `Eₙ ⊗^L K`. This is the formal step of the proof of Stacks 0CRW.
 * [Stacks Project, Tag 090Z](https://stacks.math.columbia.edu/tag/090Z)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_representedAffineSections
+attribute [local instance] AlgebraicGeometry.Space.hasRightDerivedFunctor_representedAffineSections
+attribute [local instance] AlgebraicGeometry.Space.isTriangulated_representedAffineDerivedSections
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -42,10 +52,7 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SmallEtale.instHasSheafify SmallEtale.instWEqualsLocallyBijective
   isGrothendieckAbelian_ringedToposStructureRingSheaf
@@ -62,11 +69,11 @@ theorem isHomotopyColimitCocone_representedAffineDerivedSections_tensor
     [IsAffine ((BigFppfOver.toScheme B S hS).obj T)]
     (p : X ⟶ ⟨yoneda.obj T, isAlgebraicSpace_yoneda B S hS T⟩)
     (hpqc : IsQuasiCompact B S hS p.hom) (hpqs : IsQuasiSeparated B S hS p.hom)
-    (E : ℕ ⥤ DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (hE : ∀ n, (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect (E.obj n))
-    {P : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)} {c : ∀ n, E.obj n ⟶ P}
+    (E : ℕ ⥤ DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (hE : ∀ n, (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect (E.obj n))
+    {P : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)} {c : ∀ n, E.obj n ⟶ P}
     (hc : IsHomotopyColimitCocone E c)
-    (K : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (hK : QcohDerived B S hS X K) :
+    (K : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) (hK : QcohDerived B S hS X K) :
     IsHomotopyColimitCocone
       (E ⋙ (smallEtaleDerivedTensor B S hS X).flip.obj K ⋙ derivedModulePushforward B S hS p ⋙
         representedAffineDerivedSections B S hS T)
@@ -76,8 +83,8 @@ theorem isHomotopyColimitCocone_representedAffineDerivedSections_tensor
   let Tt := smallEtaleDerivedTensorProduct B S hS X
   let : ((smallEtaleDerivedTensor B S hS X).flip.obj K).CommShift ℤ := Tt.commShift_left K
   have : ((smallEtaleDerivedTensor B S hS X).flip.obj K).IsTriangulated := Tt.exact_left K
-  let G₁ : DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤
-      DerivedCategory (Modules.{u, u} B S hS X.1 X.2) :=
+  let G₁ : DerivedCategory (Modules.{u, u} B S hS X.obj X.property) ⥤
+      DerivedCategory (Modules.{u, u} B S hS X.obj X.property) :=
     (smallEtaleDerivedTensor B S hS X).flip.obj K
   have : PreservesColimitsOfShape (Discrete (ULift.{u} ℕ)) G₁ :=
     Stacks.SheafOfModules.DerivedTensorProduct.preservesColimitsOfShape_tensor_flip_obj Tt K _
@@ -116,8 +123,8 @@ theorem exists_isHomotopyColimitCocone_derivedSections_pullback_of_isHomotopyCol
     (q : U ⟶ ⟨yoneda.obj T, isAlgebraicSpace_yoneda B S hS T⟩) (hq : f ≫ p = q)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
     (hpqc : IsQuasiCompact B S hS p.hom) (hpqs : IsQuasiSeparated B S hS p.hom)
-    (E : ℕ ⥤ DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (hE : ∀ n, (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect (E.obj n))
+    (E : ℕ ⥤ DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (hE : ∀ n, (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect (E.obj n))
     (hP : IsHomotopyColimit E ((derivedModulePushforward B S hS f).obj (structureDerived U))) :
     ∃ ι : ∀ n, (smallEtaleDerivedTensor B S hS X).obj (E.obj n) ⋙
         derivedModulePushforward B S hS p ⋙ representedAffineDerivedSections B S hS T ⟶
@@ -145,7 +152,7 @@ theorem exists_isHomotopyColimitCocone_derivedSections_pullback_of_isHomotopyCol
   refine ⟨fun n ↦ Functor.whiskerRight ((smallEtaleDerivedTensor B S hS X).map (c n))
     (derivedModulePushforward B S hS p ⋙ RΓ) ≫ π, fun K hK ↦ ?_⟩
   have hO : QcohDerived B S hS U (structureDerived U) :=
-    qcohDerived_singleFunctor_structureModule (X := U.1) (hX := U.2)
+    qcohDerived_singleFunctor_structureModule (X := U.obj) (hX := U.property)
   have hφ := isIso_smallEtaleProjectionFormulaMap B S hS f hfqc hfqs _ hO _ hK
   have hρ : IsIso (ρ.app K) := IsIso.comp_isIso' hφ inferInstance
   have : IsIso (π.app K) :=

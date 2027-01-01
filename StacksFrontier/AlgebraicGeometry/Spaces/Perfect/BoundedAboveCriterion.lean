@@ -33,6 +33,15 @@ membership in `D⁻(ℤ)` is the vanishing of their cohomology in all sufficient
 * [Stacks Project, Tag 0GFH](https://stacks.math.columbia.edu/tag/0GFH)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.derivedCategoryB_isQuasicoherentOnSite_isStableUnderShift
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 -- This file uses the locally small derived-category models below, which are not
 -- global instances (see `StacksFrontier.Homology.DerivedCategory.LocallySmall`):
 -- `D(R)` for `R`-modules.
@@ -41,10 +50,6 @@ attribute [local instance] ModuleCat.hasDerivedCategory
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Pretriangulated
-
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 universe u
 
@@ -67,8 +72,8 @@ theorem exists_isLE_iff_exists_isZero_homology {R : Type (u + 1)} [Ring R]
 
 /-- `RHom_X(P, E)` is bounded above exactly when `Ext^i(P, E) = 0` for `i ≫ 0`. -/
 theorem exists_isLE_globalDerivedHom_iff (X : AlgebraicSpaces B S hS)
-    (P E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) :
-    (∃ a : ℤ, ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS X.1 X.2).obj
+    (P E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) :
+    (∃ a : ℤ, ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS X.obj X.property).obj
         (((smallEtaleDerivedSheafHom B S hS X).obj (op P)).obj E)).IsLE a) ↔
       ∃ N : ℤ, ∀ i : ℤ, N ≤ i → Subsingleton (P ⟶ E⟦i⟧) := by
   rw [exists_isLE_iff_exists_isZero_homology]
@@ -77,7 +82,7 @@ theorem exists_isLE_globalDerivedHom_iff (X : AlgebraicSpaces B S hS)
 
 /-- If `M` lies in degrees `≤ a` and `a + N ≤ i`, then `M⟦i⟧` lies in degrees `≤ -N`. -/
 private theorem isLE_shift_neg_of_isLE (X : AlgebraicSpaces B S hS)
-    (M : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (a i N : ℤ) [M.IsLE a]
+    (M : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) (a i N : ℤ) [M.IsLE a]
     (h : a + N ≤ i) : (M⟦i⟧).IsLE (-N) :=
   have : (M⟦i⟧).IsLE (a - i) := DerivedCategory.TStructure.t.isLE_shift M a i (a - i) (by omega)
   DerivedCategory.TStructure.t.isLE_of_le _ (a - i) (-N) (by omega)
@@ -86,13 +91,14 @@ private theorem isLE_shift_neg_of_isLE (X : AlgebraicSpaces B S hS)
 quasi-separated: there is `N` with `H^i(X, M) = 0` for `i ≥ a + N` whenever `M` in `D_QCoh(𝒪_X)`
 lies in degrees `≤ a`. -/
 theorem exists_isZero_homology_derivedModuleGlobalSectionsSmallEtale_of_isLE
-    (X : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS X.1)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1) :
-    ∃ N : ℤ, ∀ (M : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)), QcohDerived B S hS X M →
+    (X : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS X.obj)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.obj) :
+    ∃ N : ℤ, ∀ (M : DerivedCategory
+        (Modules.{u, u} B S hS X.obj X.property)), QcohDerived B S hS X M →
       ∀ a : ℤ, M.IsLE a → ∀ i : ℤ, a + N ≤ i →
         IsZero ((DerivedCategory.homologyFunctor
-          (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS X.1 X.2)) i).obj
-            ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS X.1 X.2).obj M)) := by
+          (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS X.obj X.property)) i).obj
+            ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS X.obj X.property).obj M)) := by
   obtain ⟨N, hN⟩ := exists_hom_eq_zero_of_isCompactObject X hqc hqs _
     (isCompactObject_unitQuasicoherent_of_qcqs B.contains_terminal X hqc hqs)
   refine ⟨N, fun M hM a ha i hi => ?_⟩
@@ -113,40 +119,40 @@ following are equivalent:
    `i ≫ 0`, and `RΓ(X, P ⊗^L E)` is bounded above. -/
 @[stacks 0GFH]
 theorem tfae_isLE_of_isPerfect_generator (X : AlgebraicSpaces B S hS)
-    (hqc : IsQuasiCompactSpace B S hS X.1)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1)
-    (G : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (hG : (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect G)
-    (hgen : ∀ E : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2,
+    (hqc : IsQuasiCompactSpace B S hS X.obj)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.obj)
+    (G : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (hG : (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect G)
+    (hgen : ∀ E : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property,
       (∀ n : ℤ, Subsingleton (G⟦n⟧ ⟶ E.obj)) → IsZero E.obj)
-    (E : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) :
+    (E : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property) :
     List.TFAE [
       ∃ a : ℤ, E.obj.IsLE a,
       ∃ N : ℤ, ∀ i : ℤ, N ≤ i → Subsingleton (G⟦-i⟧ ⟶ E.obj),
       ∃ N : ℤ, ∀ i : ℤ, N ≤ i → Subsingleton (G ⟶ E.obj⟦i⟧),
-      ∃ a : ℤ, ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS X.1 X.2).obj
+      ∃ a : ℤ, ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS X.obj X.property).obj
         (((smallEtaleDerivedSheafHom B S hS X).obj (op G)).obj E.obj)).IsLE a,
       ∃ N : ℤ, ∀ i : ℤ, N ≤ i → IsZero ((DerivedCategory.homologyFunctor
-        (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS X.1 X.2)) i).obj
-          ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS X.1 X.2).obj
+        (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS X.obj X.property)) i).obj
+          ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS X.obj X.property).obj
             (((smallEtaleDerivedTensor B S hS X).obj
               (smallEtaleDerivedDual B S hS X G)).obj E.obj))),
-      ∃ a : ℤ, ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS X.1 X.2).obj
+      ∃ a : ℤ, ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS X.obj X.property).obj
           (((smallEtaleDerivedTensor B S hS X).obj
             (smallEtaleDerivedDual B S hS X G)).obj E.obj)).IsLE a,
-      ∀ P : DerivedCategory (Modules.{u, u} B S hS X.1 X.2),
-        (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect P →
+      ∀ P : DerivedCategory (Modules.{u, u} B S hS X.obj X.property),
+        (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect P →
           (∃ N : ℤ, ∀ i : ℤ, N ≤ i → Subsingleton (P⟦-i⟧ ⟶ E.obj)) ∧
           (∃ N : ℤ, ∀ i : ℤ, N ≤ i → Subsingleton (P ⟶ E.obj⟦i⟧)) ∧
-          (∃ a : ℤ, ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS X.1 X.2).obj
+          (∃ a : ℤ, ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS X.obj X.property).obj
             (((smallEtaleDerivedSheafHom B S hS X).obj (op P)).obj E.obj)).IsLE a) ∧
           (∃ N : ℤ, ∀ i : ℤ, N ≤ i → IsZero ((DerivedCategory.homologyFunctor
-            (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS X.1 X.2)) i).obj
-              ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS X.1 X.2).obj
+            (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS X.obj X.property)) i).obj
+              ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS X.obj X.property).obj
                 (((smallEtaleDerivedTensor B S hS X).obj P).obj E.obj)))) ∧
-          (∃ a : ℤ, ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS X.1 X.2).obj
+          (∃ a : ℤ, ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS X.obj X.property).obj
               (((smallEtaleDerivedTensor B S hS X).obj P).obj E.obj)).IsLE a)] := by
-  have h23 : ∀ P : DerivedCategory (Modules.{u, u} B S hS X.1 X.2),
+  have h23 : ∀ P : DerivedCategory (Modules.{u, u} B S hS X.obj X.property),
       (∃ N : ℤ, ∀ i : ℤ, N ≤ i → Subsingleton (P⟦-i⟧ ⟶ E.obj)) ↔
         ∃ N : ℤ, ∀ i : ℤ, N ≤ i → Subsingleton (P ⟶ E.obj⟦i⟧) := fun P =>
     exists_congr fun _ => forall_congr' fun i => imp_congr_right fun _ =>
@@ -165,8 +171,8 @@ theorem tfae_isLE_of_isPerfect_generator (X : AlgebraicSpaces B S hS)
     obtain ⟨N₀, hN₀⟩ := exists_isZero_homology_derivedModuleGlobalSectionsSmallEtale_of_isLE
       X hqc hqs
     have h5 : ∃ N : ℤ, ∀ i : ℤ, N ≤ i → IsZero ((DerivedCategory.homologyFunctor
-        (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS X.1 X.2)) i).obj
-          ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS X.1 X.2).obj
+        (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS X.obj X.property)) i).obj
+          ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS X.obj X.property).obj
             (((smallEtaleDerivedTensor B S hS X).obj P).obj E.obj))) :=
       ⟨m + N₀, hN₀ _ (qcohDerived_smallEtaleDerivedTensor X _ _ hPq E.property) m hm'⟩
     exact ⟨(h23 P).2 h3, h3, (exists_isLE_globalDerivedHom_iff X P E.obj).2 h3, h5,

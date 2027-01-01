@@ -37,6 +37,9 @@ groups is exact, conservative and commutes with direct sums.
 * [Stacks Project, Tag 08IN](https://stacks.math.columbia.edu/tag/08IN)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -46,10 +49,8 @@ universe u
 namespace AlgebraicGeometry.Space
 
 attribute [local instance] AlgebraicGeometry.RingedSite.hasSheafCompose_forget₂_ringCat
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance] HasDerivedCategory.standard
-attribute [-instance] SheafOfModules.hasColimitsOfShape_discrete_derivedCategory
+attribute [-instance] SheafOfModules.hasCoproducts_derivedCategory
 attribute [local instance] hasCoproducts_derivedCategory_modules
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : AlgebraicSpaces B S hS)
@@ -79,65 +80,27 @@ def mapHomotopyCategoryIsoOfIso {V W : Type*} [Category* V] [Preadditive V] [Cat
 
 section Instances
 
-/-- The inverse of the equivalence of the modules on the model with the `𝒪_X`-modules is left
-exact. -/
-instance preservesFiniteLimits_spacesEtaleModelModulesEquiv_inverse :
-    PreservesFiniteLimits (spacesEtaleModelModulesEquiv B S hS X).inverse :=
-  @PreservesLimitsOfSize.preservesFiniteLimits.{0, 0} _ _ _ _ _
-    (spacesEtaleModelModulesEquiv B S hS X).toAdjunction.rightAdjoint_preservesLimits
-
-/-- The inverse of the equivalence of the modules on the model with the `𝒪_X`-modules is right
-exact. -/
-instance preservesFiniteColimits_spacesEtaleModelModulesEquiv_inverse :
-    PreservesFiniteColimits (spacesEtaleModelModulesEquiv B S hS X).inverse :=
-  @PreservesColimitsOfSize.preservesFiniteColimits.{0, 0} _ _ _ _ _
-    (spacesEtaleModelModulesEquiv B S hS X).symm.toAdjunction.leftAdjoint_preservesColimits
-
 /-- The inverse of the equivalence of the modules on the model with the `𝒪_X`-modules is
 additive. -/
-instance additive_spacesEtaleModelModulesEquiv_inverse :
+theorem additive_spacesEtaleModelModulesEquiv_inverse :
     (spacesEtaleModelModulesEquiv B S hS X).inverse.Additive :=
   haveI : PreservesBinaryBiproducts (spacesEtaleModelModulesEquiv B S hS X).inverse :=
     preservesBinaryBiproducts_of_preservesBinaryCoproducts _
   Functor.additive_of_preservesBinaryBiproducts _
 
-/-- The equivalence of the modules on the model with the `𝒪_X`-modules is left exact. -/
-instance preservesFiniteLimits_spacesEtaleModelModulesEquiv_functor :
-    PreservesFiniteLimits (spacesEtaleModelModulesEquiv B S hS X).functor :=
-  @PreservesLimitsOfSize.preservesFiniteLimits.{0, 0} _ _ _ _ _
-    (spacesEtaleModelModulesEquiv B S hS X).symm.toAdjunction.rightAdjoint_preservesLimits
-
-/-- The equivalence of the modules on the model with the `𝒪_X`-modules is right exact. -/
-instance preservesFiniteColimits_spacesEtaleModelModulesEquiv_functor :
-    PreservesFiniteColimits (spacesEtaleModelModulesEquiv B S hS X).functor :=
-  @PreservesColimitsOfSize.preservesFiniteColimits.{0, 0} _ _ _ _ _
-    (spacesEtaleModelModulesEquiv B S hS X).toAdjunction.leftAdjoint_preservesColimits
+attribute [local instance] AlgebraicGeometry.Space.additive_spacesEtaleModelModulesEquiv_inverse
 
 /-- The equivalence of the modules on the model with the `𝒪_X`-modules is additive. -/
-instance additive_spacesEtaleModelModulesEquiv_functor :
+theorem additive_spacesEtaleModelModulesEquiv_functor :
     (spacesEtaleModelModulesEquiv B S hS X).functor.Additive :=
   haveI : PreservesBinaryBiproducts (spacesEtaleModelModulesEquiv B S hS X).functor :=
     preservesBinaryBiproducts_of_preservesBinaryCoproducts _
   Functor.additive_of_preservesBinaryBiproducts _
 
-/-- The abelian group at the point is a left exact functor. -/
-instance preservesFiniteLimits_pointAddCommGrp :
-    PreservesFiniteLimits (pointAddCommGrp (R := R)) :=
-  haveI : PreservesFiniteLimits (baseRingPointModulesEquiv (R := R)).functor :=
-    @PreservesLimitsOfSize.preservesFiniteLimits.{0, 0} _ _ _ _ _
-      (baseRingPointModulesEquiv (R := R)).symm.toAdjunction.rightAdjoint_preservesLimits
-  comp_preservesFiniteLimits _ _
-
-/-- The abelian group at the point is a right exact functor. -/
-instance preservesFiniteColimits_pointAddCommGrp :
-    PreservesFiniteColimits (pointAddCommGrp (R := R)) :=
-  haveI : PreservesFiniteColimits (baseRingPointModulesEquiv (R := R)).functor :=
-    @PreservesColimitsOfSize.preservesFiniteColimits.{0, 0} _ _ _ _ _
-      (baseRingPointModulesEquiv (R := R)).toAdjunction.leftAdjoint_preservesColimits
-  comp_preservesFiniteColimits _ _
+attribute [local instance] AlgebraicGeometry.Space.additive_spacesEtaleModelModulesEquiv_functor
 
 /-- The abelian group at the point is additive. -/
-instance additive_pointAddCommGrp : (pointAddCommGrp (R := R)).Additive :=
+theorem additive_pointAddCommGrp : (pointAddCommGrp (R := R)).Additive :=
   haveI : PreservesBinaryBiproducts (baseRingPointModulesEquiv (R := R)).functor :=
     preservesBinaryBiproducts_of_preservesBinaryCoproducts _
   haveI : (baseRingPointModulesEquiv (R := R)).functor.Additive :=
@@ -145,6 +108,12 @@ instance additive_pointAddCommGrp : (pointAddCommGrp (R := R)).Additive :=
   inferInstance
 
 end Instances
+
+attribute [local instance] AlgebraicGeometry.Space.additive_pointAddCommGrp
+
+attribute [local instance] AlgebraicGeometry.Space.additive_spacesEtaleModelModulesEquiv_functor
+
+attribute [local instance] AlgebraicGeometry.Space.additive_spacesEtaleModelModulesEquiv_inverse
 
 /-- Direct image to the point followed by the abelian group at the point is global sections of
 the corresponding `𝒪_X`-module (`AlgebraicGeometry.Space.pushforwardToBaseRingIso`). -/
@@ -197,9 +166,9 @@ theorem isRightDerivedFunctor_pointTransport
     ((spacesEtaleModelModulesEquiv B S hS X).inverse.mapDerivedCategory ⋙
         Rf ⋙ (pointAddCommGrp (R := R)).mapDerivedCategory).IsRightDerivedFunctor
       (pointTransportUnit B S hS X φ Rf αf)
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ)) := by
-  have hgr : IsGrothendieckAbelian.{u} (Modules.{u, u} B S hS X.1 X.2) :=
-    isGrothendieckAbelian_modules B S hS X.1 X.2
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.obj X.property) (ComplexShape.up ℤ)) := by
+  have hgr : IsGrothendieckAbelian.{u} (Modules.{u, u} B S hS X.obj X.property) :=
+    isGrothendieckAbelian_modules B S hS X.obj X.property
   have hgrM : IsGrothendieckAbelian.{u} (spacesEtaleModelRingedTopos B S hS X).Modules :=
     SheafOfModules.isGrothendieckAbelianU _
   refine Stacks.Cohomology.UnboundedComplexes.isRightDerivedFunctor_of_isIso_app_isKInjective
@@ -230,7 +199,7 @@ point `(pt, R)`, on the spaces-étale model.** Every right derived functor `Rf_*
 image along `AlgebraicGeometry.Space.spacesEtaleModelToBaseRing` commutes with the direct sum of
 every family of objects whose images in `D(𝒪_X)` have quasi-coherent cohomology. -/
 theorem isIso_sigmaComparison_spacesEtaleModelToBaseRing (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hXqc : IsQuasiCompactSpace B S hS X.obj) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
     [Rf.IsRightDerivedFunctor αf (HomotopyCategory.quasiIso
       (spacesEtaleModelRingedTopos B S hS X).Modules (ComplexShape.up ℤ))]
     {J : Type u} (K : J → DerivedCategory (spacesEtaleModelRingedTopos B S hS X).Modules)
@@ -267,7 +236,7 @@ theorem isIso_sigmaComparison_spacesEtaleModelToBaseRing (hZ : B.Contains (⊤_ 
     IsIso.of_isIso_comp_right _ ((Rf ⋙ Wd).map
       (sigmaComparison Ed fun j ↦ E.functor.mapDerivedCategory.obj (K j)))
   have h₃ : IsIso (sigmaComparison (Rf ⋙ Wd) K) := by
-    have := preservesColimit_discreteFunctor_of_isIso_sigmaComparison _ _ h₂
+    have := PreservesCoproduct.of_iso_comparison _ _ (i := h₂)
     exact isIso_sigmaComparison_of_preservesColimit _ K
       (preservesColimit_of_iso_diagram (Rf ⋙ Wd)
         (K₁ := Discrete.functor fun j ↦ Ed.obj (E.functor.mapDerivedCategory.obj (K j)))

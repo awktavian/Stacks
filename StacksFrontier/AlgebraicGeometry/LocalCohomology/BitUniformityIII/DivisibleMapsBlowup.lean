@@ -39,10 +39,10 @@ variable {A : Type u} [CommRing A] [IsNoetherianRing A] (I : Ideal A)
 `M → Iⁿ/I^{2n} → I^f/I^{f+n}` is of the form `∑ aᵢψᵢ` with `aᵢ ∈ I^c` and
 `ψᵢ : M → I^g/I^{g+n}`. -/
 theorem exists_sum_powQuotSmul_blowup_of_eq {n c : ℕ} (M : ANCModule I n c)
-    (φ : resModule I n M.1 →ₗ[A] powQuot I n n) {g f : ℕ}
+    (φ : resModule I n M.val →ₗ[A] powQuot I n n) {g f : ℕ}
     (hgf : g + c = f) (hf : f + (1 + fibreDim I) * c = n) (hq : qS I ≤ f) :
     ∃ (N : ℕ) (a : Fin N → A) (ha : ∀ i, a i ∈ I ^ c)
-      (ψ : Fin N → (resModule I n M.1 →ₗ[A] powQuot I g n)),
+      (ψ : Fin N → (resModule I n M.val →ₗ[A] powQuot I g n)),
       (powQuotLe I (Nat.le.intro hf)).comp φ =
         ∑ i, (powQuotSmul I (ha i) hgf).comp (ψ i) := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
@@ -64,10 +64,10 @@ form `∑ aᵢψᵢ` with `aᵢ ∈ I^c` and `ψᵢ : M → I^{n-(2+d)c}/I^{2n-(
 `n ≥ q₀ + 2c` is imposed when `d = 0`. -/
 @[stacks 0GAC]
 theorem exists_sum_powQuotSmul_blowup {n c : ℕ} (M : ANCModule I n c)
-    (φ : resModule I n M.1 →ₗ[A] powQuot I n n)
+    (φ : resModule I n M.val →ₗ[A] powQuot I n n)
     (hn₁ : qS I + (1 + fibreDim I) * c ≤ n) (hn₂ : (2 + fibreDim I) * c ≤ n) :
     ∃ (N : ℕ) (a : Fin N → A) (ha : ∀ i, a i ∈ I ^ c)
-      (ψ : Fin N → (resModule I n M.1 →ₗ[A] powQuot I (n - (2 + fibreDim I) * c) n)),
+      (ψ : Fin N → (resModule I n M.val →ₗ[A] powQuot I (n - (2 + fibreDim I) * c) n)),
       (powQuotLe I (Nat.sub_le n ((1 + fibreDim I) * c))).comp φ =
         ∑ i, (powQuotSmul I (ha i) (show n - (2 + fibreDim I) * c + c =
           n - (1 + fibreDim I) * c by

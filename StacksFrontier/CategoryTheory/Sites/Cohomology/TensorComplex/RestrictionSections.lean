@@ -75,7 +75,6 @@ namespace AlgebraicGeometry.RingedSite
 
 attribute [local implicit_reducible]
   Stacks.SheafOfModules.Tensor.tensorComplex
-  CategoryTheory.sheafCompose
   CategoryTheory.Functor.sheafPushforwardContinuous
   ModuleCat.restrictScalars
   ModuleCat.RestrictScalars.obj'
@@ -95,11 +94,52 @@ attribute [local instance] ringSheafSectionsCommRing presheafOfModulesMonoidalCa
   curriedTensorPreservesZeroMorphisms curriedTensorObjPreservesZeroMorphisms
   ringSheafOverSectionsCommRing
 
+section ForgetUnit
+
+variable (Y : RingedSite.{u, u, u})
+  [HasWeakSheafify Y.J AddCommGrpCat.{u}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+  [(sheafTensor.{u, u, u, u, u} Y.O).Additive]
+  [∀ M, ((sheafTensor.{u, u, u, u, u} Y.O).obj M).Additive]
+  [∀ (K₁ K₂ : CochainComplex
+      (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)) ℤ),
+    HomologicalComplex.HasMapBifunctor K₁ K₂ (sheafTensor.{u, u, u, u, u} Y.O) (ComplexShape.up ℤ)]
+  {K L : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)) ℤ}
+
+/-- The local pure tensor is the inclusion of the summand applied to the image of the pure tensor
+under the unit of `Stacks.SheafOfModules.Tensor.sheafificationAdjunction`: this is its
+definition. -/
+private lemma tensorComplexSection_eq_unit (t r c : ℤ) (htr : t + r = c) {W : Y.C}
+    (k : (K.X t).val.obj (op W)) (l : (L.X r).val.obj (op W)) :
+    tensorComplexSection Y t r c htr k l =
+      (HomologicalComplex.ιMapBifunctor K L (sheafTensor Y.O) (ComplexShape.up ℤ) t r c
+          (by simpa using htr)).val.app (op W)
+        (((sheafificationAdjunction Y.O).unit.app ((K.X t).val ⊗ (L.X r).val)).app (op W)
+          (k ⊗ₜ[(ringSheaf Y.O).obj.obj (op W)] l)) := rfl
+
+/-- The local pure tensor is the inclusion of the summand applied to the image of the pure tensor
+under the unit of `Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction`, the form in
+which the unit of the restriction comparison is phrased. -/
+private lemma tensorComplexSection_eq_forgetUnit (t r c : ℤ) (htr : t + r = c) {W : Y.C}
+    (k : (K.X t).val.obj (op W)) (l : (L.X r).val.obj (op W)) :
+    tensorComplexSection Y t r c htr k l =
+      (HomologicalComplex.ιMapBifunctor K L (sheafTensor Y.O) (ComplexShape.up ℤ) t r c
+          (by simpa using htr)).val.app (op W)
+        (((sheafificationForgetAdjunction Y.O).unit.app ((K.X t).val ⊗ (L.X r).val)).app (op W)
+          (k ⊗ₜ[(ringSheaf Y.O).obj.obj (op W)] l)) :=
+  (tensorComplexSection_eq_unit Y t r c htr k l).trans
+    (congrArg ((HomologicalComplex.ιMapBifunctor K L (sheafTensor Y.O) (ComplexShape.up ℤ)
+      t r c (by simpa using htr)).val.app (op W))
+      (sheafificationForgetAdjunction_unit_app_app_apply Y.O ((K.X t).val ⊗ (L.X r).val) (op W)
+        (k ⊗ₜ[(ringSheaf Y.O).obj.obj (op W)] l))).symm
+
+end ForgetUnit
+
 variable (X : RingedSite.{u, u, u}) (U : X.C)
   [HasWeakSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
   [sliceSheafify : HasWeakSheafify (X.J.over U) AddCommGrpCat.{u}]
   [sliceLocallyBijective : (X.J.over U).WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [(sheafTensor.{u, u, u, u, u} X.O).Additive] [∀ M, ((sheafTensor.{u, u, u, u, u} X.O).obj M).Additive]
+  [(sheafTensor.{u, u, u, u, u} X.O).Additive]
+  [∀ M, ((sheafTensor.{u, u, u, u, u} X.O).obj M).Additive]
   [∀ (K₁ K₂ : CochainComplex
       (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) ℤ),
     HomologicalComplex.HasMapBifunctor K₁ K₂ (sheafTensor.{u, u, u, u, u} X.O) (ComplexShape.up ℤ)]
@@ -109,7 +149,8 @@ variable (X : RingedSite.{u, u, u}) (U : X.C)
       ((sheafTensor.{u, u, u, u, u} (X.O.over U)).obj M).Additive]
   [sliceTensorHasMap : ∀ (K₁ K₂ : CochainComplex
       (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf (X.O.over U))) ℤ),
-    HomologicalComplex.HasMapBifunctor K₁ K₂ (sheafTensor.{u, u, u, u, u} (X.O.over U)) (ComplexShape.up ℤ)]
+    HomologicalComplex.HasMapBifunctor K₁ K₂ (sheafTensor.{u, u, u, u, u} (X.O.over U))
+      (ComplexShape.up ℤ)]
   (A B : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) ℤ)
 
 /-- **The restriction comparison, unfolded.** Its inverse is the map of total complexes induced
@@ -121,7 +162,8 @@ lemma tensorComplexOverIso_inv_f (c : ℤ) :
     (tensorComplexOverIso X U A B).inv.f c =
       (HomologicalComplex₂.total.map (overSheafTensorBicomplexIso X U A B).inv
           (ComplexShape.up ℤ)).f c ≫
-        HomologicalComplex₂.TotalMap.totalMapf (SheafOfModules.overFunctor.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O) U)
+        HomologicalComplex₂.TotalMap.totalMapf
+          (SheafOfModules.overFunctor.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O) U)
           (sheafTensorBicomplex X A B) c :=
   rfl
 
@@ -136,26 +178,31 @@ lemma ι_tensorComplexOverIso_inv (t r c : ℤ)
       (sheafTensorOverIso X U (A.X t) (B.X r)).inv ≫
         (SheafOfModules.overFunctor.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O) U).map
           ((sheafTensorBicomplex X A B).ιTotal (ComplexShape.up ℤ) t r c h) := by
-  have hpc : PreservesColimitsOfSize.{u, u} (SheafOfModules.overFunctor.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O) U) :=
+  have hpc : PreservesColimitsOfSize.{u, u}
+      (SheafOfModules.overFunctor.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O) U) :=
     Stacks.SheafOfModules.pushforward_preservesColimits (J := X.J.over U) (K := X.J)
       (Over.forget U) (𝟙 ((Stacks.SheafOfModules.Tensor.ringSheaf X.O).over U))
-  have hpc0 : PreservesColimitsOfSize.{0, 0} (SheafOfModules.overFunctor.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O) U) :=
+  have hpc0 : PreservesColimitsOfSize.{0, 0}
+      (SheafOfModules.overFunctor.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O) U) :=
     preservesColimitsOfSize_shrink _
   have hht : HomologicalComplex₂.HasTotal
       (HomologicalComplex₂.TotalMap.mapBicomplex
-        (SheafOfModules.overFunctor.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O) U) (sheafTensorBicomplex X A B))
+        (SheafOfModules.overFunctor.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O) U)
+        (sheafTensorBicomplex X A B))
       (ComplexShape.up ℤ) :=
     HomologicalComplex₂.hasTotal_of_iso (overSheafTensorBicomplexIso X U A B).symm _
   have e1 := HomologicalComplex₂.ιTotal_map _ _
     (overSheafTensorBicomplexIso X U A B).inv (ComplexShape.up ℤ) t r c h
   have e2 := HomologicalComplex₂.TotalMap.ι_totalMapf
-    (SheafOfModules.overFunctor.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O) U) (sheafTensorBicomplex X A B) c t r h
+    (SheafOfModules.overFunctor.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O) U)
+    (sheafTensorBicomplex X A B) c t r h
   refine Eq.trans (congrArg
     (fun z => (overSheafTensorBicomplex X U A B).ιTotal (ComplexShape.up ℤ) t r c h ≫ z)
     (tensorComplexOverIso_inv_f X U A B c)) ?_
   exact ((Category.assoc _ _ _).symm.trans
     (congrArg (fun z => z ≫ HomologicalComplex₂.TotalMap.totalMapf
-      (SheafOfModules.overFunctor.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O) U) (sheafTensorBicomplex X A B) c) e1)).trans
+      (SheafOfModules.overFunctor.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O) U)
+      (sheafTensorBicomplex X A B) c) e1)).trans
     ((Category.assoc _ _ _).trans (congrArg
       (fun z => (((overSheafTensorBicomplexIso X U A B).inv.f t).f r) ≫ z) e2))
 
@@ -172,23 +219,21 @@ lemma tensorComplexOverIso_inv_tensorComplexSection
           sliceTensorAdditive sliceTensorObjAdditive sliceTensorHasMap
           (restrictComplex X A U) (restrictComplex X B U) t r c h W a b) =
       tensorComplexSection X t r c h a b := by
-  have := isLocallyInjective_sheafifyUnit (R := (Stacks.SheafOfModules.Tensor.ringSheaf X.O).over U)
-    (overTensorPresheaf X U (A.X t) (B.X r))
-  have := isLocallySurjective_sheafifyUnit (R := (Stacks.SheafOfModules.Tensor.ringSheaf X.O).over U)
-    (overTensorPresheaf X U (A.X t) (B.X r))
-  refine Eq.trans (congrArg (fun z => z.val.app (op W)
-    ((sheafifyUnit (R := (Stacks.SheafOfModules.Tensor.ringSheaf X.O).over U)
-      (overTensorPresheaf X U (A.X t) (B.X r))).app (op W)
-        (a ⊗ₜ[((Stacks.SheafOfModules.Tensor.ringSheaf X.O).over U).obj.obj (op W)] b)))
-    (ι_tensorComplexOverIso_inv X U A B t r c (by simpa using h))) ?_
-  exact congrArg (fun z => ((SheafOfModules.overFunctor.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O) U).map
+  refine (congrArg (((tensorComplexOverIso X U A B).inv.f c).val.app (op W))
+    (@tensorComplexSection_eq_forgetUnit (X.over U) sliceSheafify sliceLocallyBijective
+      sliceTensorAdditive sliceTensorObjAdditive sliceTensorHasMap
+      (restrictComplex X A U) (restrictComplex X B U) t r c h W a b)).trans ?_
+  refine (congrArg (fun z => z.val.app (op W) ((overTensorUnit X U (A.X t) (B.X r)).app (op W)
+      (a ⊗ₜ[((ringSheaf X.O).over U).obj.obj (op W)] b)))
+    (ι_tensorComplexOverIso_inv X U A B t r c (by simpa using h))).trans ?_
+  refine (congrArg (((SheafOfModules.overFunctor.{u} (ringSheaf X.O) U).map
       ((sheafTensorBicomplex X A B).ιTotal (ComplexShape.up ℤ) t r c
-        (by simpa using h))).val.app (op W) z)
-    (congrArg (fun z => z.app (op W) (a ⊗ₜ[((Stacks.SheafOfModules.Tensor.ringSheaf X.O).over U).obj.obj (op W)] b))
-      (comp_liftOfUnit (sheafifyUnit (R := (Stacks.SheafOfModules.Tensor.ringSheaf X.O).over U)
-          (overTensorPresheaf X U (A.X t) (B.X r)))
+        (by simpa using h))).val.app (op W))
+    (congrArg (fun z => z.app (op W) (a ⊗ₜ[((ringSheaf X.O).over U).obj.obj (op W)] b))
+      (comp_liftOfUnit (overTensorUnit X U (A.X t) (B.X r))
         ((overPresheafTensorIso X U (A.X t) (B.X r)).inv ≫
-          overSheafifyUnit X U (PresheafOfModules.tensorObj (A.X t).val (B.X r).val))))
+          overSheafificationUnit X U (globalTensorPresheaf X (A.X t) (B.X r)))))).trans ?_
+  exact (tensorComplexSection_eq_forgetUnit X t r c h a b).symm
 
 /-! ### The comparison in the `tensorTotal` spelling -/
 

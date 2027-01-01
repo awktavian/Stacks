@@ -497,22 +497,22 @@ public theorem isConservativeFamilyOfPoints_uliftGeometricSitePoint_over
     (B : BigEtaleSite.{u}) (X : B.Scheme) (V : SmallEtale B X.obj X.property) :
     ObjectProperty.IsConservativeFamilyOfPoints
       (ObjectProperty.ofObj (fun ψ : Σ Φ : (ObjectProperty.ofObj (fun x : ↥X.obj =>
-            (geometricSitePoint B X (.ofPoint X.obj x)).ulift.{max (u + 1) w r})).FullSubcategory,
+            (geometricSitePoint B X (.ofPoint X.obj x)).ulift.{max (u + 1) w})).FullSubcategory,
           Φ.obj.fiber.obj V => ψ.1.obj.over ψ.2)) := by
   let : (SmallEtale.topology B X.obj X.property).WEqualsLocallyBijective (Type u) :=
     GrothendieckTopology.WEqualsLocallyBijective.ofEssentiallySmall _
   let : HasSheafify (SmallEtale.topology B X.obj X.property)
-      (Type (max (u + 1) w r)) :=
+      (Type (max (u + 1) w)) :=
     hasSheafifyEssentiallySmallSite _ _
-  let : EssentiallySmall.{max (u + 1) w r} (SmallEtale B X.obj X.property) :=
-    essentiallySmall_lift.{max (u + 1) w r, u, u + 1, u} _
+  let : EssentiallySmall.{max (u + 1) w} (SmallEtale B X.obj X.property) :=
+    essentiallySmall_lift.{max (u + 1) w, u, u + 1, u} _
   let : (SmallEtale.topology B X.obj X.property).WEqualsLocallyBijective
-      (Type (max (u + 1) w r)) :=
-    GrothendieckTopology.wEqualsLocallyBijective_type.{max (u + 1) w r, u + 1, u} _
+      (Type (max (u + 1) w)) :=
+    GrothendieckTopology.wEqualsLocallyBijective_type.{max (u + 1) w, u + 1, u} _
   let : HasSheafify ((SmallEtale.topology B X.obj X.property).over V)
-      (Type (max (u + 1) w r)) :=
+      (Type (max (u + 1) w)) :=
     hasSheafifyEssentiallySmallSite _ _
-  exact (isConservativeFamilyOfPoints_uliftGeometricSitePoint.{u, w, r} B X).over V
+  exact (isConservativeFamilyOfPoints_uliftGeometricSitePoint.{u, w} B X).over V
 
 end AlgebraicGeometry
 
@@ -545,7 +545,8 @@ variable [HasDerivedCategory.{d} (RingedSite.Modules.{u, v, w} Z)]
 attribute [local instance] RingedSite.sliceHasDerivedCategory sliceDerived
 
 variable
-  [∀ U : Z.C, (Stacks.SheafOfModules.Tensor.sheafTensor.{max u v, v, w, w, w} (Z.over U).O).Additive]
+  [∀ U : Z.C,
+    (Stacks.SheafOfModules.Tensor.sheafTensor.{max u v, v, w, w, w} (Z.over U).O).Additive]
   [∀ (U : Z.C) M,
     ((Stacks.SheafOfModules.Tensor.sheafTensor.{max u v, v, w, w, w} (Z.over U).O).obj M).Additive]
   [∀ (U : Z.C) (K L : CochainComplex (RingedSite.Modules.{max u v, v, w} (Z.over U)) ℤ),

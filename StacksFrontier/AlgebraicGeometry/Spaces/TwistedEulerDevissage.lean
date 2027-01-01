@@ -79,11 +79,12 @@ only defined for coherent ones.  The bound `d` is a parameter; the tag takes it 
 * [Stacks Project, Tag 0DN2](https://stacks.math.columbia.edu/tag/0DN2)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory Limits
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u w
 
@@ -97,14 +98,14 @@ proper over `Spec A` is Noetherian
 (`AlgebraicGeometry.Space.isNoetherian_of_isProper_baseObject`). -/
 theorem isNoetherian_of_isClosedImmersion_of_isProper (A : Type u) [CommRing A]
     [IsNoetherianRing A] (B : BigFppfSite.{u}) (hA : B.Contains (Spec (.of A)))
-    {Z X : AlgebraicSpaces B (Spec (.of A)) hA} (f : X.1 ⟶ yoneda.obj (baseObject A B hA))
+    {Z X : AlgebraicSpaces B (Spec (.of A)) hA} (f : X.obj ⟶ yoneda.obj (baseObject A B hA))
     (hf : IsProper B (Spec (.of A)) hA f) (i : Z ⟶ X)
     (hi : IsClosedImmersion B (Spec (.of A)) hA i.hom) :
-    IsNoetherian B (Spec (.of A)) hA B.contains_terminal Z.1 :=
-  isNoetherian_of_isProper_baseObject A B hA Z.1 Z.2 (i.hom ≫ f)
-    (isProper_comp B (Spec (.of A)) hA Z.2 X.2
+    IsNoetherian B (Spec (.of A)) hA B.contains_terminal Z.obj :=
+  isNoetherian_of_isProper_baseObject A B hA Z.obj Z.property (i.hom ≫ f)
+    (isProper_comp B (Spec (.of A)) hA Z.property X.property
       (isAlgebraicSpace_yoneda B (Spec (.of A)) hA (baseObject A B hA)) i.hom f
-      (isProper_of_isClosedImmersion B (Spec (.of A)) hA Z.2 X.2 i.hom hi) hf)
+      (isProper_of_isClosedImmersion B (Spec (.of A)) hA Z.property X.property i.hom hi) hf)
 
 /-! ### Split sequences of direct sums of copies -/
 
@@ -151,11 +152,11 @@ end Biproducts
 
 variable (k : Type u) [Field k] (B : BigFppfSite.{u}) (hk : B.Contains (Spec (.of k)))
     (X : AlgebraicSpaces B (Spec (.of k)) hk) {r : ℕ}
-    (f : X.1 ⟶ yoneda.obj (baseObject k B hk)) (hf : IsProper B (Spec (.of k)) hk f)
-    (L : Fin r → Modules.{u, u} B (Spec (.of k)) hk X.1 X.2)
-    [∀ j, Stacks.SheafOfModules.IsInvertible (structurePresheaf B (Spec (.of k)) hk X.1)
+    (f : X.obj ⟶ yoneda.obj (baseObject k B hk)) (hf : IsProper B (Spec (.of k)) hk f)
+    (L : Fin r → Modules.{u, u} B (Spec (.of k)) hk X.obj X.property)
+    [∀ j, Stacks.SheafOfModules.IsInvertible (structurePresheaf B (Spec (.of k)) hk X.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B (Spec (.of k)) hk X.1 X.2).O)).property (L j)]
+        (smallEtaleRingedSite B (Spec (.of k)) hk X.obj X.property).O)).property (L j)]
 
 /-! ### Coherence of the twists -/
 
@@ -164,14 +165,14 @@ include hf in
 A proper algebraic space over a field is locally Noetherian, which is the hypothesis of
 `AlgebraicGeometry.Space.isCoherent_twistedModuleUlift`. -/
 theorem isCoherent_twistedModuleUlift_of_isProper
-    (M : Modules.{u, u} B (Spec (.of k)) hk X.1 X.2)
-    (hM : IsCoherent B (Spec (.of k)) hk X.1 X.2 M) (n : Fin r → ℤ) :
-    IsCoherent B (Spec (.of k)) hk X.1 X.2
-      (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.1 X.2 M L n) :=
-  have : Fact (HasEtaleLocalProperty B (Spec (.of k)) hk X.1
+    (M : Modules.{u, u} B (Spec (.of k)) hk X.obj X.property)
+    (hM : IsCoherent B (Spec (.of k)) hk X.obj X.property M) (n : Fin r → ℤ) :
+    IsCoherent B (Spec (.of k)) hk X.obj X.property
+      (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.obj X.property M L n) :=
+  have : Fact (HasEtaleLocalProperty B (Spec (.of k)) hk X.obj
       (fun T : Scheme.{u} => IsLocallyNoetherian T)) :=
-    ⟨hasEtaleLocalProperty_isLocallyNoetherian_of_isProper k B hk X.1 X.2 f hf⟩
-  isCoherent_twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.1 X.2 M L n hM
+    ⟨hasEtaleLocalProperty_isLocallyNoetherian_of_isProper k B hk X.obj X.property f hf⟩
+  isCoherent_twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.obj X.property M L n hM
 
 /-! ### Additivity along short exact sequences of coherent modules -/
 
@@ -182,10 +183,10 @@ coherent `𝒪_X`-modules.**  For `0 ⟶ F₁ ⟶ F₂ ⟶ F₃ ⟶ 0` short exa
 This is Stacks 0DN2 at the twisted sequences; it is the input of conditions (1) and (2) of the
 dévissage, and it is a named hypothesis here. -/
 def HasAdditiveTwistedEulerOnCoherent : Prop :=
-  ∀ E : ShortComplex (Modules.{u, u} B (Spec (.of k)) hk X.1 X.2), E.ShortExact →
-    ∀ (h₁ : IsCoherent B (Spec (.of k)) hk X.1 X.2 E.X₁)
-      (h₂ : IsCoherent B (Spec (.of k)) hk X.1 X.2 E.X₂)
-      (h₃ : IsCoherent B (Spec (.of k)) hk X.1 X.2 E.X₃),
+  ∀ E : ShortComplex (Modules.{u, u} B (Spec (.of k)) hk X.obj X.property), E.ShortExact →
+    ∀ (h₁ : IsCoherent B (Spec (.of k)) hk X.obj X.property E.X₁)
+      (h₂ : IsCoherent B (Spec (.of k)) hk X.obj X.property E.X₂)
+      (h₃ : IsCoherent B (Spec (.of k)) hk X.obj X.property E.X₃),
       haveI := isCoherent_twistedModuleUlift_of_isProper.{u, w} k B hk X f hf L E.X₁ h₁
       haveI := isCoherent_twistedModuleUlift_of_isProper.{u, w} k B hk X f hf L E.X₂ h₂
       haveI := isCoherent_twistedModuleUlift_of_isProper.{u, w} k B hk X f hf L E.X₃ h₃
@@ -194,10 +195,10 @@ def HasAdditiveTwistedEulerOnCoherent : Prop :=
 /-- The twisted Euler characteristic `χ(X, M ⊗ L^{⊗ n})` of a coherent module `M`, the coherence
 of the twist being supplied by `AlgebraicGeometry.Space.isCoherent_twistedModuleUlift_of_isProper`.
 A private name for the term, so that `omega` sees one atom for it. -/
-private def chiTwist (M : Modules.{u, u} B (Spec (.of k)) hk X.1 X.2)
-    (hM : IsCoherent B (Spec (.of k)) hk X.1 X.2 M) (n : Fin r → ℤ) : ℤ :=
-  @eulerCharacteristic.{u, w} k _ B hk X.1 X.2 f hf
-    (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.1 X.2 M L n)
+private def chiTwist (M : Modules.{u, u} B (Spec (.of k)) hk X.obj X.property)
+    (hM : IsCoherent B (Spec (.of k)) hk X.obj X.property M) (n : Fin r → ℤ) : ℤ :=
+  @eulerCharacteristic.{u, w} k _ B hk X.obj X.property f hf
+    (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.obj X.property M L n)
     (isCoherent_twistedModuleUlift_of_isProper.{u, w} k B hk X f hf L M hM n)
 
 variable {k B hk X f hf L}
@@ -207,13 +208,13 @@ sequence `0 ⟶ M ⟶ M ⟶ M ⟶ 0` with maps `𝟙` and `0` is short exact whe
 additivity along it reads `χ = χ + χ`. -/
 theorem eulerCharacteristic_twistedModuleUlift_eq_zero_of_isZero
     (hadd : HasAdditiveTwistedEulerOnCoherent.{u, w} k B hk X f hf L)
-    {M : Modules.{u, u} B (Spec (.of k)) hk X.1 X.2} (hM : IsZero M) (n : Fin r → ℤ) :
-    @eulerCharacteristic.{u, w} k _ B hk X.1 X.2 f hf
-      (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.1 X.2 M L n)
+    {M : Modules.{u, u} B (Spec (.of k)) hk X.obj X.property} (hM : IsZero M) (n : Fin r → ℤ) :
+    @eulerCharacteristic.{u, w} k _ B hk X.obj X.property f hf
+      (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.obj X.property M L n)
       (isCoherent_twistedModuleUlift_of_isProper.{u, w} k B hk X f hf L M
         (isCoherent_of_isZero B (Spec (.of k)) hk X hM) n) = 0 := by
   have hc := isCoherent_of_isZero B (Spec (.of k)) hk X hM
-  let E : ShortComplex (Modules.{u, u} B (Spec (.of k)) hk X.1 X.2) :=
+  let E : ShortComplex (Modules.{u, u} B (Spec (.of k)) hk X.obj X.property) :=
     ShortComplex.mk (𝟙 M) (0 : M ⟶ M) (by simp)
   have hE : E.ShortExact :=
     { exact := ShortComplex.exact_of_isZero_X₂ _ hM
@@ -230,16 +231,17 @@ additivity: the sequence `0 ⟶ M ⟶ N ⟶ 0 ⟶ 0` built from an isomorphism `
 exact, so the twisted Euler characteristics of `M` and `N` agree. -/
 theorem HasTwistedEulerPolynomialOfDegreeLE.of_iso
     (hadd : HasAdditiveTwistedEulerOnCoherent.{u, w} k B hk X f hf L)
-    {M N : Modules.{u, u} B (Spec (.of k)) hk X.1 X.2} (e : M ≅ N)
-    (hM : IsCoherent B (Spec (.of k)) hk X.1 X.2 M) (hN : IsCoherent B (Spec (.of k)) hk X.1 X.2 N)
+    {M N : Modules.{u, u} B (Spec (.of k)) hk X.obj X.property} (e : M ≅ N)
+    (hM : IsCoherent B (Spec (.of k)) hk X.obj X.property M) (hN : IsCoherent B (Spec (.of k)) hk
+        X.obj X.property N)
     {d : WithBot ℕ∞}
     (h : @HasTwistedEulerPolynomialOfDegreeLE.{u, w} k _ B hk X r f hf N L _
       (isCoherent_twistedModuleUlift_of_isProper.{u, w} k B hk X f hf L N hN) d) :
     @HasTwistedEulerPolynomialOfDegreeLE.{u, w} k _ B hk X r f hf M L _
       (isCoherent_twistedModuleUlift_of_isProper.{u, w} k B hk X f hf L M hM) d := by
   have h0 : IsZero (⨁ fun _ : Fin 0 => N) := isZero_biproduct_fin_zero N
-  have : HasZeroObject (Modules.{u, u} B (Spec (.of k)) hk X.1 X.2) := ⟨⟨_, h0⟩⟩
-  let E : ShortComplex (Modules.{u, u} B (Spec (.of k)) hk X.1 X.2) :=
+  have : HasZeroObject (Modules.{u, u} B (Spec (.of k)) hk X.obj X.property) := ⟨⟨_, h0⟩⟩
+  let E : ShortComplex (Modules.{u, u} B (Spec (.of k)) hk X.obj X.property) :=
     ShortComplex.mk e.hom (0 : N ⟶ ⨁ fun _ : Fin 0 => N) (by simp)
   let σ : E.Splitting :=
     { r := e.inv
@@ -260,14 +262,15 @@ theorem HasTwistedEulerPolynomialOfDegreeLE.of_iso
 additivity, by induction on `s` along `biproductSuccShortComplex`. -/
 private theorem eulerCharacteristic_twistedModuleUlift_biproduct
     (hadd : HasAdditiveTwistedEulerOnCoherent.{u, w} k B hk X f hf L)
-    (M : Modules.{u, u} B (Spec (.of k)) hk X.1 X.2) (hM : IsCoherent B (Spec (.of k)) hk X.1 X.2 M)
+    (M : Modules.{u, u} B (Spec (.of k)) hk X.obj X.property) (hM : IsCoherent B (Spec (.of k)) hk
+        X.obj X.property M)
     (n : Fin r → ℤ) (s : ℕ) :
-    @eulerCharacteristic.{u, w} k _ B hk X.1 X.2 f hf
-        (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.1 X.2 (⨁ fun _ : Fin s => M) L n)
+    @eulerCharacteristic.{u, w} k _ B hk X.obj X.property f hf
+        (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.obj X.property (⨁ fun _ : Fin s => M) L n)
         (isCoherent_twistedModuleUlift_of_isProper.{u, w} k B hk X f hf L _
-          (isCoherent_biproductConst B (Spec (.of k)) hk X.1 X.2 M hM s) n) =
-      s * @eulerCharacteristic.{u, w} k _ B hk X.1 X.2 f hf
-        (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.1 X.2 M L n)
+          (isCoherent_biproductConst B (Spec (.of k)) hk X.obj X.property M hM s) n) =
+      s * @eulerCharacteristic.{u, w} k _ B hk X.obj X.property f hf
+        (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.obj X.property M L n)
         (isCoherent_twistedModuleUlift_of_isProper.{u, w} k B hk X f hf L M hM n) := by
   induction s with
   | zero =>
@@ -275,11 +278,11 @@ private theorem eulerCharacteristic_twistedModuleUlift_biproduct
     simpa using eulerCharacteristic_twistedModuleUlift_eq_zero_of_isZero hadd hz n
   | succ s ih =>
     let χ := chiTwist.{u, w} k B hk X f hf L
-    have hc := isCoherent_biproductConst B (Spec (.of k)) hk X.1 X.2 M hM
+    have hc := isCoherent_biproductConst B (Spec (.of k)) hk X.obj X.property M hM
     have h : χ _ (hc (s + 1)) n = χ M hM n + χ _ (hc s) n :=
       hadd _ (biproductSuccSplitting M s).shortExact hM (hc (s + 1)) (hc s) n
     have ih' : χ _ (hc s) n = s * χ M hM n := ih
-    show χ _ (hc (s + 1)) n = ((s + 1 : ℕ) : ℤ) * χ M hM n
+    change χ _ (hc (s + 1)) n = ((s + 1 : ℕ) : ℤ) * χ M hM n
     rw [h, ih']
     push_cast
     ring
@@ -289,11 +292,12 @@ if the conclusion of Stacks 0DN4 holds for `⨁_{Fin s} M` with `s ≥ 1` then i
 representing polynomial being divided by `s`. -/
 theorem HasTwistedEulerPolynomialOfDegreeLE.of_biproduct
     (hadd : HasAdditiveTwistedEulerOnCoherent.{u, w} k B hk X f hf L)
-    {M : Modules.{u, u} B (Spec (.of k)) hk X.1 X.2} (hM : IsCoherent B (Spec (.of k)) hk X.1 X.2 M)
+    {M : Modules.{u, u} B (Spec (.of k)) hk X.obj X.property} (hM : IsCoherent B (Spec (.of k)) hk
+        X.obj X.property M)
     {s : ℕ} (hs : 1 ≤ s) {d : WithBot ℕ∞}
     (h : @HasTwistedEulerPolynomialOfDegreeLE.{u, w} k _ B hk X r f hf (⨁ fun _ : Fin s => M) L _
       (isCoherent_twistedModuleUlift_of_isProper.{u, w} k B hk X f hf L _
-        (isCoherent_biproductConst B (Spec (.of k)) hk X.1 X.2 M hM s)) d) :
+        (isCoherent_biproductConst B (Spec (.of k)) hk X.obj X.property M hM s)) d) :
     @HasTwistedEulerPolynomialOfDegreeLE.{u, w} k _ B hk X r f hf M L _
       (isCoherent_twistedModuleUlift_of_isProper.{u, w} k B hk X f hf L M hM) d := by
   obtain ⟨P, hP, hdeg⟩ := h
@@ -322,13 +326,14 @@ on a closed subspace `i : Z ⟶ X` has it when `𝒢` is coherent and the twiste
 characteristics `χ(X, i_*𝒢 ⊗ L₁^{⊗ n₁} ⊗ ⋯ ⊗ L_r^{⊗ n_r})` are the values at the integral
 tuples of a rational polynomial which is zero or of total degree at most `d`. -/
 def HasTwistedEulerPolynomialAlong (d : WithBot ℕ∞)
-    (G : Modules.{u, u} B (Spec (.of k)) hk Z.1 Z.2) : Prop :=
-  ∃ hG : IsCoherent B (Spec (.of k)) hk Z.1 Z.2 G,
+    (G : Modules.{u, u} B (Spec (.of k)) hk Z.obj Z.property) : Prop :=
+  ∃ hG : IsCoherent B (Spec (.of k)) hk Z.obj Z.property G,
     @HasTwistedEulerPolynomialOfDegreeLE.{u, w} k _ B hk X r f hf
       ((modulePushforward B (Spec (.of k)) hk i).obj G) L _
       (isCoherent_twistedModuleUlift_of_isProper.{u, w} k B hk X f hf L _
         (isCoherent_modulePushforward_of_isClosedImmersion B (Spec (.of k)) hk
-          (hasEtaleLocalProperty_isLocallyNoetherian_of_isProper k B hk X.1 X.2 f hf) i hi G hG))
+          (hasEtaleLocalProperty_isLocallyNoetherian_of_isProper k B hk X.obj X.property f hf) i
+              hi G hG))
       d
 
 variable {k B hk X f hf L Z i hi}
@@ -347,29 +352,30 @@ conditions (1) and (2) are proved here from additivity: the direct image along a
 immersion is exact, so a short exact sequence on `Z` gives one on `X`. -/
 theorem hasTwistedEulerPolynomialAlong_of_isCoherent
     (hadd : HasAdditiveTwistedEulerOnCoherent.{u, w} k B hk X f hf L)
-    (hZ : IsNoetherian B (Spec (.of k)) hk B.contains_terminal Z.1) {d : WithBot ℕ∞}
+    (hZ : IsNoetherian B (Spec (.of k)) hk B.contains_terminal Z.obj) {d : WithBot ℕ∞}
     (hwit : HasCoherentWitnessOnIntegralSubspaces B (Spec (.of k)) hk Z
       (HasTwistedEulerPolynomialAlong.{u, w} k B hk X f hf L Z i hi d))
-    (G : Modules.{u, u} B (Spec (.of k)) hk Z.1 Z.2)
-    (hG : IsCoherent B (Spec (.of k)) hk Z.1 Z.2 G) :
+    (G : Modules.{u, u} B (Spec (.of k)) hk Z.obj Z.property)
+    (hG : IsCoherent B (Spec (.of k)) hk Z.obj Z.property G) :
     HasTwistedEulerPolynomialAlong.{u, w} k B hk X f hf L Z i hi d G := by
-  have hXN := hasEtaleLocalProperty_isLocallyNoetherian_of_isProper k B hk X.1 X.2 f hf
-  have hcoh : ∀ M, IsCoherent B (Spec (.of k)) hk Z.1 Z.2 M →
-      IsCoherent B (Spec (.of k)) hk X.1 X.2 ((modulePushforward B (Spec (.of k)) hk i).obj M) :=
+  have hXN := hasEtaleLocalProperty_isLocallyNoetherian_of_isProper k B hk X.obj X.property f hf
+  have hcoh : ∀ M, IsCoherent B (Spec (.of k)) hk Z.obj Z.property M →
+      IsCoherent B (Spec
+          (.of k)) hk X.obj X.property ((modulePushforward B (Spec (.of k)) hk i).obj M) :=
     fun M hM => isCoherent_modulePushforward_of_isClosedImmersion B (Spec (.of k)) hk hXN i hi M hM
   have hexact := (exactFunctor_iff _).1
     (exactFunctor_modulePushforward_of_isClosedImmersion_viaAlmostCocontinuity B (Spec (.of k)) hk
       i hi)
   have := hexact.1
   have := hexact.2
-  have : HasFiniteProducts (Modules.{u, u} B (Spec (.of k)) hk Z.1 Z.2) :=
+  have : HasFiniteProducts (Modules.{u, u} B (Spec (.of k)) hk Z.obj Z.property) :=
     Abelian.has_finite_products
   have : (modulePushforward B (Spec (.of k)) hk i).IsRightAdjoint :=
     ⟨_, ⟨modulePullbackAdjunction B (Spec (.of k)) hk i⟩⟩
   have : (modulePushforward B (Spec (.of k)) hk i).PreservesZeroMorphisms :=
     Functor.preservesZeroMorphisms_of_isRightAdjoint _
-  have : HasBinaryProducts (Modules.{u, u} B (Spec (.of k)) hk Z.1 Z.2) :=
-    hasLimitsOfShape_discrete (Modules.{u, u} B (Spec (.of k)) hk Z.1 Z.2) WalkingPair
+  have : HasBinaryProducts (Modules.{u, u} B (Spec (.of k)) hk Z.obj Z.property) :=
+    hasLimitsOfShape_discrete (Modules.{u, u} B (Spec (.of k)) hk Z.obj Z.property) WalkingPair
   have : (modulePushforward B (Spec (.of k)) hk i).Additive :=
     Functor.additive_of_preserves_binary_products _
   refine property_of_integralWitness_and_twoOutOfThree' B (Spec (.of k)) hk B.contains_terminal Z hZ
@@ -403,7 +409,8 @@ theorem hasTwistedEulerPolynomialAlong_of_isCoherent
     refine ⟨hM, HasTwistedEulerPolynomialOfDegreeLE.of_biproduct hadd (hcoh M hM) hs ?_⟩
     exact HasTwistedEulerPolynomialOfDegreeLE.of_iso hadd
       ((modulePushforward B (Spec (.of k)) hk i).mapBiproduct fun _ : Fin s => M).symm
-      (isCoherent_biproductConst B (Spec (.of k)) hk X.1 X.2 _ (hcoh M hM) s) (hcoh _ hc) hp
+      (isCoherent_biproductConst B (Spec (.of k)) hk X.obj X.property _ (hcoh M hM)
+          s) (hcoh _ hc) hp
 
 /-- **Stacks 0DN4, granted its two remaining inputs.**  For a coherent `𝒪_X`-module `F` on a
 proper algebraic space over a field, every closed subspace `i : Z ⟶ X` with `F ≅ i_*𝒢` for a
@@ -424,9 +431,9 @@ theorem isTwistedEulerNumericalPolynomial_of_witness
       (hi : IsClosedImmersion B (Spec (.of k)) hk i.hom),
         HasCoherentWitnessOnIntegralSubspaces B (Spec (.of k)) hk Z
           (HasTwistedEulerPolynomialAlong.{u, w} k B hk X f hf L Z i hi
-            (dimension B (Spec (.of k)) hk Z.1 Z.2)))
-    (F : Modules.{u, u} B (Spec (.of k)) hk X.1 X.2)
-    (hF : IsCoherent B (Spec (.of k)) hk X.1 X.2 F) :
+            (dimension B (Spec (.of k)) hk Z.obj Z.property)))
+    (F : Modules.{u, u} B (Spec (.of k)) hk X.obj X.property)
+    (hF : IsCoherent B (Spec (.of k)) hk X.obj X.property F) :
     @IsTwistedEulerNumericalPolynomial.{u, w} k _ B hk X r f hf F L _
       (isCoherent_twistedModuleUlift_of_isProper.{u, w} k B hk X f hf L F hF) := by
   intro Z i hi G hG e
@@ -434,7 +441,8 @@ theorem isTwistedEulerNumericalPolynomial_of_witness
     (isNoetherian_of_isClosedImmersion_of_isProper k B hk f hf i hi) (hwit Z i hi) G hG
   exact HasTwistedEulerPolynomialOfDegreeLE.of_iso hadd e hF
     (isCoherent_modulePushforward_of_isClosedImmersion B (Spec (.of k)) hk
-      (hasEtaleLocalProperty_isLocallyNoetherian_of_isProper k B hk X.1 X.2 f hf) i hi G hG) h
+      (hasEtaleLocalProperty_isLocallyNoetherian_of_isProper k B hk X.obj X.property f hf) i
+          hi G hG) h
 
 end Devissage
 

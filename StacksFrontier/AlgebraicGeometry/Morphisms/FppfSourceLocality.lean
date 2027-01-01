@@ -126,7 +126,7 @@ theorem exists_finite_affine_fppf_refinement {T : Scheme.{u}} [IsAffine T]
     simpa only [g, Scheme.Hom.comp_apply, hh'] using hy t
   obtain ⟨s, hs₀⟩ := CompactSpace.elim_nhds_subcover
     (fun t : T => Set.range (g t)) fun t => (hopen t).mem_nhds (hmemrange t)
-  have hs : ∀ t : T, ∃ q : s, t ∈ Set.range (g q.1) := by
+  have hs : ∀ t : T, ∃ q : s, t ∈ Set.range (g q.val) := by
     intro t
     have ht : t ∈ (⊤ : Set T) := trivial
     rw [← hs₀, Set.mem_iUnion] at ht
@@ -134,17 +134,17 @@ theorem exists_finite_affine_fppf_refinement {T : Scheme.{u}} [IsAffine T]
     exact ⟨⟨q, hq⟩, hqt⟩
   let V : T.AffineCover.{u} (@Flat.{u} ⊓ @LocallyOfFinitePresentation.{u}) :=
     { I₀ := s
-      X q := Γ(U.X (i q.1), W q.1)
-      f q := g q.1
+      X q := Γ(U.X (i q.val), W q.val)
+      f q := g q.val
       idx t := (hs t).choose
       covers t := (hs t).choose_spec
       map_prop q := by
         dsimp only [g]
         exact ⟨inferInstance, inferInstance⟩ }
-  exact ⟨V, { s₀ q := i q.1
-              h₀ q := (hW q.1).fromSpec
+  exact ⟨V, { s₀ q := i q.val
+              h₀ q := (hW q.val).fromSpec
               w₀ q := rfl },
-    inferInstanceAs (Finite s), fun q => inferInstanceAs (IsOpenImmersion (hW q.1).fromSpec)⟩
+    inferInstanceAs (Finite s), fun q => inferInstanceAs (IsOpenImmersion (hW q.val).fromSpec)⟩
 
 /-- **Stacks Project, Tag 036H, fppf case.** A property of morphisms of schemes which is
 Zariski local on the source and on the target, which is preserved by precomposition with flat

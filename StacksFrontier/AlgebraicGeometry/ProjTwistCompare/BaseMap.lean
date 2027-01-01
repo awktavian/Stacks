@@ -99,7 +99,6 @@ open Stacks.AlgebraicGeometry.ProjShared Stacks.AlgebraicGeometry.ProjTwistChain
 
 namespace Stacks.AlgebraicGeometry.ProjTwistCompare
 
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 universe u w w'
 
@@ -115,10 +114,10 @@ point of `U(ψ)` omits `ψ f` exactly when its image omits `f`. -/
 public theorem notMem_mapHom_base_iff_of_pos (ψ : 𝒜 →+*ᵍ ℬ)
     (y : (mapDomain 𝒜 ℬ ψ).toScheme) {k : ℕ} (hk : 0 < k) {f : A} (hf : f ∈ 𝒜 k) :
     f ∉ ((mapHom 𝒜 ℬ ψ).base y).asHomogeneousIdeal ↔
-      ψ f ∉ (y.1 : ProjectiveSpectrum ℬ).asHomogeneousIdeal := by
+      ψ f ∉ (y.val : ProjectiveSpectrum ℬ).asHomogeneousIdeal := by
   have h := mapHom_preimage_basicOpen 𝒜 ℬ ψ f k hf hk
   have h1 : ((mapHom 𝒜 ℬ ψ).base y ∈ Proj.basicOpen 𝒜 f) ↔
-      (y.1 ∈ Proj.basicOpen ℬ (ψ f)) := by
+      (y.val ∈ Proj.basicOpen ℬ (ψ f)) := by
     refine ⟨fun hm => ?_, fun hm => ?_⟩
     · have hm' : y ∈ mapHom 𝒜 ℬ ψ ⁻¹ᵁ Proj.basicOpen 𝒜 f := hm
       rw [h] at hm'
@@ -134,8 +133,8 @@ positive-degree element that the prime at `y` omits, which exists because `y ∈
 public theorem notMem_mapHom_base_iff (ψ : 𝒜 →+*ᵍ ℬ) (y : (mapDomain 𝒜 ℬ ψ).toScheme)
     {k : ℕ} {f : A} (hf : f ∈ 𝒜 k) :
     f ∉ ((mapHom 𝒜 ℬ ψ).base y).asHomogeneousIdeal ↔
-      ψ f ∉ (y.1 : ProjectiveSpectrum ℬ).asHomogeneousIdeal := by
-  obtain ⟨e, g, he, hg, hgy⟩ := (mem_mapDomain_iff 𝒜 ℬ ψ y.1).mp y.2
+      ψ f ∉ (y.val : ProjectiveSpectrum ℬ).asHomogeneousIdeal := by
+  obtain ⟨e, g, he, hg, hgy⟩ := (mem_mapDomain_iff 𝒜 ℬ ψ y.val).mp y.property
   have hgx : g ∉ ((mapHom 𝒜 ℬ ψ).base y).asHomogeneousIdeal :=
     (notMem_mapHom_base_iff_of_pos 𝒜 ℬ ψ y he hg).mpr hgy
   have h2 := notMem_mapHom_base_iff_of_pos 𝒜 ℬ ψ y (k := k + e) (by omega)
@@ -150,7 +149,7 @@ public theorem notMem_mapHom_base_iff (ψ : 𝒜 →+*ᵍ ℬ) (y : (mapDomain �
     · exact absurd h hfx
     · exact h
   · refine hgy ?_
-    rcases (y.1 : ProjectiveSpectrum ℬ).isPrime.mem_or_mem
+    rcases (y.val : ProjectiveSpectrum ℬ).isPrime.mem_or_mem
       (show ψ f * ψ g ∈ _ from by
         by_contra hh
         exact (h2.mpr hh) (Ideal.mul_mem_right _ _ hfx)) with h | h
@@ -165,7 +164,7 @@ attached to `y`. Compare `ProjectiveSpectrum.comapFun`, which Mathlib states onl
 public theorem mapHom_base_asHomogeneousIdeal (ψ : 𝒜 →+*ᵍ ℬ)
     (y : (mapDomain 𝒜 ℬ ψ).toScheme) :
     ((mapHom 𝒜 ℬ ψ).base y).asHomogeneousIdeal =
-      (y.1 : ProjectiveSpectrum ℬ).asHomogeneousIdeal.comap ψ :=
+      (y.val : ProjectiveSpectrum ℬ).asHomogeneousIdeal.comap ψ :=
   HomogeneousIdeal.ext' fun _ a ha => by
     have h := notMem_mapHom_base_iff 𝒜 ℬ ψ y ha
     exact ⟨fun hm => by by_contra hh; exact (h.mpr hh) hm,
@@ -175,13 +174,13 @@ public theorem mapHom_base_asHomogeneousIdeal (ψ : 𝒜 →+*ᵍ ℬ)
 `HomogeneousLocalization.localRingHom` and `Localization.localRingHom` ask for. -/
 public theorem mapHom_base_toIdeal (ψ : 𝒜 →+*ᵍ ℬ) (y : (mapDomain 𝒜 ℬ ψ).toScheme) :
     ((mapHom 𝒜 ℬ ψ).base y).asHomogeneousIdeal.toIdeal =
-      Ideal.comap (ψ : A →+* B) (y.1 : ProjectiveSpectrum ℬ).asHomogeneousIdeal.toIdeal :=
+      Ideal.comap (ψ : A →+* B) (y.val : ProjectiveSpectrum ℬ).asHomogeneousIdeal.toIdeal :=
   congrArg HomogeneousIdeal.toIdeal (mapHom_base_asHomogeneousIdeal 𝒜 ℬ ψ y)
 
 /-- `mapHom_base_asHomogeneousIdeal` as an equality of points of `Proj 𝒜`. -/
 public theorem mapHom_base_eq (ψ : 𝒜 →+*ᵍ ℬ) (y : (mapDomain 𝒜 ℬ ψ).toScheme) :
     ((mapHom 𝒜 ℬ ψ).base y : ProjectiveSpectrum 𝒜) =
-      { asHomogeneousIdeal := (y.1 : ProjectiveSpectrum ℬ).asHomogeneousIdeal.comap ψ
+      { asHomogeneousIdeal := (y.val : ProjectiveSpectrum ℬ).asHomogeneousIdeal.comap ψ
         isPrime := (mapHom_base_asHomogeneousIdeal 𝒜 ℬ ψ y) ▸
           ((mapHom 𝒜 ℬ ψ).base y).isPrime
         not_irrelevant_le := (mapHom_base_asHomogeneousIdeal 𝒜 ℬ ψ y) ▸
@@ -194,7 +193,7 @@ at every point of `V`. -/
 public theorem notMem_of_notMem (ψ : 𝒜 →+*ᵍ ℬ) {k : ℕ} {s : A} (hs : s ∈ 𝒜 k)
     (y : (mapDomain 𝒜 ℬ ψ).toScheme)
     (h : s ∉ ((mapHom 𝒜 ℬ ψ).base y).asHomogeneousIdeal) :
-    ψ s ∉ (y.1 : ProjectiveSpectrum ℬ).asHomogeneousIdeal :=
+    ψ s ∉ (y.val : ProjectiveSpectrum ℬ).asHomogeneousIdeal :=
   (notMem_mapHom_base_iff 𝒜 ℬ ψ y hs).mp h
 
 /-! ### Degree preservation on the twisting gradings -/

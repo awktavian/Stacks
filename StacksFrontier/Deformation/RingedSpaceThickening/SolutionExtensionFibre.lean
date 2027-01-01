@@ -161,7 +161,7 @@ def ExtensionOverBase.IsSolutionFor {t : S ⟶ S'} (ht : IsFirstOrderThickening 
   (MorphismOfThickenings.firstOrderIdealMap
       { X := X, X' := P.X', S := S, S' := S', i := P.i, t := t, f := f, f' := P.f',
         i_isThickening := P.i_firstOrder.1, t_isThickening := ht.1,
-        comm := P.comm.trans (Category.comp_id _) } P.i_firstOrder ht).1 ≫ P.kernelIso.hom =
+        comm := P.comm.trans (Category.comp_id _) } P.i_firstOrder ht).val ≫ P.kernelIso.hom =
     (modulePushforward P.i).map c
 
 /-- The square-zero extension of `f^{-1}𝒪_{S'}`-algebras underlying a solution of the problem
@@ -369,7 +369,7 @@ def solutionsEquivExtFibre
 theorem solutionsEquivExtFibre_apply
     (hcrit : ∀ p : Quotient r, ExtensionOverBase.IsSolutionClass ht c r p ↔ rho (E p) = eps)
     (s : Quotient (solutionSetoid ht c r)) :
-    (solutionsEquivExtFibre ht c rho eps r E hcrit s).1 =
+    (solutionsEquivExtFibre ht c rho eps r E hcrit s).val =
       solutionClassToExtClass ht c r E s :=
   rfl
 

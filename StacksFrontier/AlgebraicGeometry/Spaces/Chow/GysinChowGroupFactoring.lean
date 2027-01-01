@@ -144,7 +144,7 @@ variable (D : BaseSpaceDimensionSituation.{u})
 section Factoring
 
 variable (p : X ⟶ D.space) (hp : D.IsGood p)
-    (E : ClosedSubspaces D.site D.base D.base_mem X) (hE : D.IsGood (E.1.ι ≫ p)) (k : ℤ)
+    (E : ClosedSubspaces D.site D.base D.base_mem X) (hE : D.IsGood (E.val.ι ≫ p)) (k : ℤ)
     (rule : GysinComponentRule D p E k)
 
 /-- The assertion of **Stacks 0ERA** at the level of cycles: the Gysin cycle map
@@ -159,17 +159,17 @@ arbitrary component rule, which is why it is a named assertion and not a propert
 `(ℒ, s)`. -/
 def GysinCycleMapFactorsThroughRationalEquivalence : Prop :=
   ∀ α : CycleGroup D p (k + 1), IsRationallyEquivalentToZero.{v} D p hp (k + 1) α →
-    IsRationallyEquivalentToZero.{v} D (E.1.ι ≫ p) hE k (gysinCycleMap D p E hE k rule α)
+    IsRationallyEquivalentToZero.{v} D (E.val.ι ≫ p) hE k (gysinCycleMap D p E hE k rule α)
 
 /-- The Gysin homomorphism on Chow groups, `i^* : CH_{k+1}(X) ⟶ CH_k(E)`: the Gysin cycle map of
 Stacks 0ER1 descended through the quotients of Stacks 0EQ6 part (4), given that it factors
 through rational equivalence. -/
 def gysinChowGroupMap
     (hfac : GysinCycleMapFactorsThroughRationalEquivalence.{v} D p hp E hE k rule) :
-    chowGroup.{v} D p hp (k + 1) →+ chowGroup.{v} D (E.1.ι ≫ p) hE k :=
+    chowGroup.{v} D p hp (k + 1) →+ chowGroup.{v} D (E.val.ι ≫ p) hE k :=
   chowGroupLift D p hp (k + 1)
-    ((chowClass.{v} D (E.1.ι ≫ p) hE k).comp (gysinCycleMap D p E hE k rule))
-    fun α hα => (chowClass_eq_zero_iff.{v} D (E.1.ι ≫ p) hE k _).2 (hfac α hα)
+    ((chowClass.{v} D (E.val.ι ≫ p) hE k).comp (gysinCycleMap D p E hE k rule))
+    fun α hα => (chowClass_eq_zero_iff.{v} D (E.val.ι ≫ p) hE k _).2 (hfac α hα)
 
 /-- The descended Gysin map sends the class of a cycle `α` to the class of `i^*α`. -/
 @[simp]
@@ -177,7 +177,7 @@ theorem gysinChowGroupMap_chowClass
     (hfac : GysinCycleMapFactorsThroughRationalEquivalence.{v} D p hp E hE k rule)
     (α : CycleGroup D p (k + 1)) :
     gysinChowGroupMap.{v} D p hp E hE k rule hfac (chowClass.{v} D p hp (k + 1) α) =
-      chowClass.{v} D (E.1.ι ≫ p) hE k (gysinCycleMap D p E hE k rule α) :=
+      chowClass.{v} D (E.val.ι ≫ p) hE k (gysinCycleMap D p E hE k rule α) :=
   rfl
 
 /-- The descended Gysin map, composed with the class map of `X`, is the class map of `E` after
@@ -185,16 +185,16 @@ the Gysin cycle map.  This is the factorization asserted by Stacks 0ERA. -/
 theorem gysinChowGroupMap_comp_chowClass
     (hfac : GysinCycleMapFactorsThroughRationalEquivalence.{v} D p hp E hE k rule) :
     (gysinChowGroupMap.{v} D p hp E hE k rule hfac).comp (chowClass.{v} D p hp (k + 1)) =
-      (chowClass.{v} D (E.1.ι ≫ p) hE k).comp (gysinCycleMap D p E hE k rule) :=
+      (chowClass.{v} D (E.val.ι ≫ p) hE k).comp (gysinCycleMap D p E hE k rule) :=
   rfl
 
 /-- The descended Gysin map is the only homomorphism of Chow groups sending the class of `α` to
 the class of `i^*α`: the class map of `X` is surjective. -/
 theorem eq_gysinChowGroupMap
     (hfac : GysinCycleMapFactorsThroughRationalEquivalence.{v} D p hp E hE k rule)
-    (F : chowGroup.{v} D p hp (k + 1) →+ chowGroup.{v} D (E.1.ι ≫ p) hE k)
+    (F : chowGroup.{v} D p hp (k + 1) →+ chowGroup.{v} D (E.val.ι ≫ p) hE k)
     (hF : F.comp (chowClass.{v} D p hp (k + 1)) =
-      (chowClass.{v} D (E.1.ι ≫ p) hE k).comp (gysinCycleMap D p E hE k rule)) :
+      (chowClass.{v} D (E.val.ι ≫ p) hE k).comp (gysinCycleMap D p E hE k rule)) :
     F = gysinChowGroupMap.{v} D p hp E hE k rule hfac :=
   QuotientAddGroup.addMonoidHom_ext _ hF
 
@@ -207,14 +207,14 @@ So the content of Stacks 0ERA is the vanishing and nothing else: the map it prod
 the vanishing is known, and unique by `AlgebraicGeometry.Space.eq_gysinChowGroupMap`. -/
 theorem gysinCycleMapFactorsThroughRationalEquivalence_iff :
     GysinCycleMapFactorsThroughRationalEquivalence.{v} D p hp E hE k rule ↔
-      ∃ F : chowGroup.{v} D p hp (k + 1) →+ chowGroup.{v} D (E.1.ι ≫ p) hE k,
+      ∃ F : chowGroup.{v} D p hp (k + 1) →+ chowGroup.{v} D (E.val.ι ≫ p) hE k,
         F.comp (chowClass.{v} D p hp (k + 1)) =
-          (chowClass.{v} D (E.1.ι ≫ p) hE k).comp (gysinCycleMap D p E hE k rule) := by
+          (chowClass.{v} D (E.val.ι ≫ p) hE k).comp (gysinCycleMap D p E hE k rule) := by
   refine ⟨fun hfac => ⟨gysinChowGroupMap.{v} D p hp E hE k rule hfac,
     gysinChowGroupMap_comp_chowClass.{v} D p hp E hE k rule hfac⟩, fun ⟨F, hF⟩ α hα => ?_⟩
-  refine (chowClass_eq_zero_iff.{v} D (E.1.ι ≫ p) hE k _).1 ?_
+  refine (chowClass_eq_zero_iff.{v} D (E.val.ι ≫ p) hE k _).1 ?_
   have h : F (chowClass.{v} D p hp (k + 1) α) =
-      chowClass.{v} D (E.1.ι ≫ p) hE k (gysinCycleMap D p E hE k rule α) :=
+      chowClass.{v} D (E.val.ι ≫ p) hE k (gysinCycleMap D p E hE k rule α) :=
     DFunLike.congr_fun hF α
   rw [← h, (chowClass_eq_zero_iff.{v} D p hp (k + 1) α).2 hα, map_zero]
 
@@ -230,14 +230,14 @@ theorem gysinCycleMapFactorsThroughRationalEquivalence_of_cycleFamilySum
       (c : ∀ j, CycleGroup D ((W j).subspace.ι ≫ p) (k + 1)),
       (∀ j, deltaDimension D p (W j) = k + 1 + 1) →
       (∀ j, IsPrincipalDivisorCycle D ((W j).subspace.ι ≫ p) (k + 1) (c j)) →
-      IsRationallyEquivalentToZero.{v} D (E.1.ι ≫ p) hE k
+      IsRationallyEquivalentToZero.{v} D (E.val.ι ≫ p) hE k
         (gysinCycleMap D p E hE k rule (cycleFamilySum D p hp W hWfin (k + 1) c))) :
     GysinCycleMapFactorsThroughRationalEquivalence.{v} D p hp E hE k rule := fun α hα =>
-  (chowClass_eq_zero_iff.{v} D (E.1.ι ≫ p) hE k _).1
+  (chowClass_eq_zero_iff.{v} D (E.val.ι ≫ p) hE k _).1
     (eq_zero_of_isRationallyEquivalentToZero D p hp (k + 1)
-      ((chowClass.{v} D (E.1.ι ≫ p) hE k).comp (gysinCycleMap D p E hE k rule))
+      ((chowClass.{v} D (E.val.ι ≫ p) hE k).comp (gysinCycleMap D p E hE k rule))
       (fun J W hWfin c hWdim hWprin =>
-        (chowClass_eq_zero_iff.{v} D (E.1.ι ≫ p) hE k _).2 (h J W hWfin c hWdim hWprin))
+        (chowClass_eq_zero_iff.{v} D (E.val.ι ≫ p) hE k _).2 (h J W hWfin c hWdim hWprin))
       α hα)
 
 end Factoring
@@ -248,7 +248,7 @@ section ZeroScheme
 
 variable (p : X ⟶ D.space) (hp : D.IsGood p)
     (L : Modules.{u, u} D.site D.base D.base_mem X hp.1) (s : L.sections) (k : ℤ)
-    (hE : D.IsGood ((vanishingLocus D p hp L s).1.ι ≫ p)) (hL : IsInvertibleSheaf D p hp L)
+    (hE : D.IsGood ((vanishingLocus D p hp L s).val.ι ≫ p)) (hL : IsInvertibleSheaf D p hp L)
     (rule : GysinComponentRule D p (vanishingLocus D p hp L s) k)
 
 /-- At the constructed Chow group of Stacks 0EQ6 part (4) the refined Gysin homomorphism of
@@ -256,8 +256,8 @@ Stacks 0ER1 is the class map after the Gysin cycle map: the two readings of `i^*
 map, so a statement about either is a statement about the other. -/
 theorem refinedGysin_chowTarget :
     refinedGysin D p hp L s k hE hL rule
-        (chowTarget.{v} D ((vanishingLocus D p hp L s).1.ι ≫ p) hE k) =
-      (chowClass.{v} D ((vanishingLocus D p hp L s).1.ι ≫ p) hE k).comp
+        (chowTarget.{v} D ((vanishingLocus D p hp L s).val.ι ≫ p) hE k) =
+      (chowClass.{v} D ((vanishingLocus D p hp L s).val.ι ≫ p) hE k).comp
         (gysinCycleMap D p (vanishingLocus D p hp L s) hE k rule) :=
   rfl
 
@@ -268,7 +268,7 @@ once it kills the cycles rationally equivalent to zero.
 At the constructed Chow group of Stacks 0EQ6 part (4) the hypothesis is the assertion of Stacks
 0ERA, by `AlgebraicGeometry.Space.refinedGysin_chowTarget_eq_zero_iff`. -/
 def refinedGysinChowGroupMap {CH : Type w} [AddCommGroup CH]
-    (chow : ChowTarget.{u, w, v} D ((vanishingLocus D p hp L s).1.ι ≫ p) hE k CH)
+    (chow : ChowTarget.{u, w, v} D ((vanishingLocus D p hp L s).val.ι ≫ p) hE k CH)
     (hfac : ∀ α : CycleGroup D p (k + 1), IsRationallyEquivalentToZero.{v} D p hp (k + 1) α →
       refinedGysin D p hp L s k hE hL rule chow α = 0) :
     chowGroup.{v} D p hp (k + 1) →+ CH :=
@@ -278,7 +278,7 @@ def refinedGysinChowGroupMap {CH : Type w} [AddCommGroup CH]
 0ER1 on the class of a cycle. -/
 @[simp]
 theorem refinedGysinChowGroupMap_chowClass {CH : Type w} [AddCommGroup CH]
-    (chow : ChowTarget.{u, w, v} D ((vanishingLocus D p hp L s).1.ι ≫ p) hE k CH)
+    (chow : ChowTarget.{u, w, v} D ((vanishingLocus D p hp L s).val.ι ≫ p) hE k CH)
     (hfac : ∀ α : CycleGroup D p (k + 1), IsRationallyEquivalentToZero.{v} D p hp (k + 1) α →
       refinedGysin D p hp L s k hE hL rule chow α = 0)
     (α : CycleGroup D p (k + 1)) :
@@ -290,7 +290,7 @@ theorem refinedGysinChowGroupMap_chowClass {CH : Type w} [AddCommGroup CH]
 /-- The descended refined Gysin homomorphism is the only homomorphism out of `CH_{k+1}(X)` which
 computes the refined Gysin homomorphism of Stacks 0ER1 on the class of a cycle. -/
 theorem eq_refinedGysinChowGroupMap {CH : Type w} [AddCommGroup CH]
-    (chow : ChowTarget.{u, w, v} D ((vanishingLocus D p hp L s).1.ι ≫ p) hE k CH)
+    (chow : ChowTarget.{u, w, v} D ((vanishingLocus D p hp L s).val.ι ≫ p) hE k CH)
     (hfac : ∀ α : CycleGroup D p (k + 1), IsRationallyEquivalentToZero.{v} D p hp (k + 1) α →
       refinedGysin D p hp L s k hE hL rule chow α = 0)
     (F : chowGroup.{v} D p hp (k + 1) →+ CH)
@@ -303,11 +303,11 @@ theorem eq_refinedGysinChowGroupMap {CH : Type w} [AddCommGroup CH]
 theorem refinedGysin_chowTarget_eq_zero_iff :
     (∀ α : CycleGroup D p (k + 1), IsRationallyEquivalentToZero.{v} D p hp (k + 1) α →
         refinedGysin D p hp L s k hE hL rule
-          (chowTarget.{v} D ((vanishingLocus D p hp L s).1.ι ≫ p) hE k) α = 0) ↔
+          (chowTarget.{v} D ((vanishingLocus D p hp L s).val.ι ≫ p) hE k) α = 0) ↔
       GysinCycleMapFactorsThroughRationalEquivalence.{v} D p hp (vanishingLocus D p hp L s) hE k
         rule :=
   forall_congr' fun _ => forall_congr' fun _ =>
-    chowClass_eq_zero_iff.{v} D ((vanishingLocus D p hp L s).1.ι ≫ p) hE k _
+    chowClass_eq_zero_iff.{v} D ((vanishingLocus D p hp L s).val.ι ≫ p) hE k _
 
 end ZeroScheme
 

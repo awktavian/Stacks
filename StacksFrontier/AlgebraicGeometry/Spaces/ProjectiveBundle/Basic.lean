@@ -54,7 +54,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 the big fppf site, as Situation 0849 requires of its graded algebra. -/
 def SymmetricAlgebraBounded (X : AlgebraicSpaces B S hS)
     (E : SheafOfModules.{u} (structureRingSheaf B S hS X)) : Prop :=
-  ∀ (n : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ),
+  ∀ (n : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ),
     HasCardinalLT ↥(((symmetricAlgebra B S hS X E).piece n).val.obj U) B.cutoff
 
 /-- **Situation 0849 for the symmetric algebra** of a quasi-coherent `𝒪_X`-module `ℰ`. -/

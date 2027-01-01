@@ -86,9 +86,9 @@ variable (B : BigZariskiSite.{u}) {S T : B.Schemes} (f : T ⟶ S)
 /-- The inclusion of the small Zariski site of `S` into the big Zariski site over `S` preserves
 finite limits: it preserves the terminal object and fibre products. -/
 public instance preservesFiniteLimits_smallZariskiInclusion :
-    PreservesFiniteLimits (SmallZariski.inclusion B S.1 S.property) :=
+    PreservesFiniteLimits (SmallZariski.inclusion B S.obj S.property) :=
   have : PreservesLimitsOfShape (Discrete.{0} PEmpty)
-      (SmallZariski.inclusion B S.1 S.property) :=
+      (SmallZariski.inclusion B S.obj S.property) :=
     preservesLimitsOfShape_pempty_of_preservesTerminal _
   preservesFiniteLimits_of_preservesTerminal_and_pullbacks _
 
@@ -120,26 +120,26 @@ public instance preservesFiniteLimits_smallSiteInSchemesOver :
 
 /-- The canonical functor from the small Zariski site of `S` to the schemes over `S` is full. -/
 public instance full_smallSiteInSchemesOver : (smallSiteInSchemesOver B S).Full :=
-  inferInstanceAs ((SmallZariski.inclusion B S.1 S.property ⋙
+  inferInstanceAs ((SmallZariski.inclusion B S.obj S.property ⋙
     Over.post (X := S) B.inclusion).Full)
 
 /-- The canonical functor from the small Zariski site of `S` to the schemes over `S` is
 faithful. -/
 public instance faithful_smallSiteInSchemesOver : (smallSiteInSchemesOver B S).Faithful :=
-  inferInstanceAs ((SmallZariski.inclusion B S.1 S.property ⋙
+  inferInstanceAs ((SmallZariski.inclusion B S.obj S.property ⋙
     Over.post (X := S) B.inclusion).Faithful)
 
 /-- **The small Zariski site of `S` is essentially small at the universe of its morphisms.**  It
 is a full subcategory of the big Zariski site over `S`, which is a localized big site. -/
 public instance essentiallySmall_smallZariski :
-    EssentiallySmall.{u} (SmallZariski B S.1 S.property) :=
-  have : EssentiallySmall.{u} (BigZariskiOver B S.1 S.property) :=
-    essentiallySmall_overBase (τ := .zariski) B S.1 S.property
-  essentiallySmall_of_fully_faithful (SmallZariski.inclusion B S.1 S.property)
+    EssentiallySmall.{u} (SmallZariski B S.obj S.property) :=
+  have : EssentiallySmall.{u} (BigZariskiOver B S.obj S.property) :=
+    essentiallySmall_overBase (τ := .zariski) B S.obj S.property
+  essentiallySmall_of_fully_faithful (SmallZariski.inclusion B S.obj S.property)
 
 /-- The small Zariski site of `S` has finite limits. -/
 public instance hasFiniteLimits_smallZariski :
-    HasFiniteLimits (SmallZariski B S.1 S.property) :=
+    HasFiniteLimits (SmallZariski B S.obj S.property) :=
   hasFiniteLimits_of_hasTerminal_and_pullbacks
 
 /-! ### Left exactness of small Zariski base change -/
@@ -170,7 +170,7 @@ stated for sheaves of sets in `Type (u + 1)`, the universe of the objects of the
 @[stacks 0211 "f_small on small Zariski sites, at the universe of the structure rings"]
 public instance smallZariskiBaseChange_isMorphismOfSites_ringUniverse :
     IsMorphismOfSites.{u} (smallZariskiBaseChange B f)
-      (SmallZariski.topology B S.1 S.property) (SmallZariski.topology B T.1 T.property) :=
+      (SmallZariski.topology B S.obj S.property) (SmallZariski.topology B T.obj T.property) :=
   isMorphismOfSites_of_essentiallySmall _ _ _
 
 /-! ### `(f_small, f_small^♯)` on the small Zariski sites -/
@@ -179,9 +179,9 @@ public instance smallZariskiBaseChange_isMorphismOfSites_ringUniverse :
 Stacks 03DU is `AlgebraicGeometry.smallZariskiRingedSite`: both have the presheaf of
 global functions as structure sheaf. -/
 public theorem changeOfSites_ringedSite_eq_smallZariskiRingedSite :
-    ChangeOfSites.ringedSite S.1 (SmallZariski.topology B S.1 S.property)
-        (smallSiteInSchemesOver B S) (SmallZariski.structure_isSheaf B S.1 S.property) =
-      smallZariskiRingedSite B S.1 S.property := rfl
+    ChangeOfSites.ringedSite S.obj (SmallZariski.topology B S.obj S.property)
+        (smallSiteInSchemesOver B S) (SmallZariski.structure_isSheaf B S.obj S.property) =
+      smallZariskiRingedSite B S.obj S.property := rfl
 
 /-- **Stacks 070R, part (2): the structure map `f_small^♯ : 𝒪_S ⟶ f_{small, *}𝒪_T`** on the
 small Zariski sites.  On an open `V/S` it is the map on global functions induced by the
@@ -189,22 +189,22 @@ projection `T ×_S V ⟶ V`, through the identification of small Zariski base ch
 fibre product. -/
 @[stacks 070R "part (2): `f_small^♯` for the small Zariski sites"]
 public noncomputable def smallZariskiStructureSharp :
-    (smallZariskiRingedSite B S.1 S.property).O ⟶
+    (smallZariskiRingedSite B S.obj S.property).O ⟶
       ((smallZariskiBaseChange B f).sheafPushforwardContinuous CommRingCat.{u}
-          (SmallZariski.topology B S.1 S.property)
-          (SmallZariski.topology B T.1 T.property)).obj
-        (smallZariskiRingedSite B T.1 T.property).O :=
-  ChangeOfSites.structureSharpOfBaseChange (SmallZariski.topology B S.1 S.property)
-    (SmallZariski.topology B T.1 T.property) (smallSiteInSchemesOver B S)
+          (SmallZariski.topology B S.obj S.property)
+          (SmallZariski.topology B T.obj T.property)).obj
+        (smallZariskiRingedSite B T.obj T.property).O :=
+  ChangeOfSites.structureSharpOfBaseChange (SmallZariski.topology B S.obj S.property)
+    (SmallZariski.topology B T.obj T.property) (smallSiteInSchemesOver B S)
     (smallSiteInSchemesOver B T) (smallZariskiBaseChange B f) (B.inclusion.map f)
-    (smallZariskiBaseChangeIso B f) (SmallZariski.structure_isSheaf B S.1 S.property)
-    (SmallZariski.structure_isSheaf B T.1 T.property)
+    (smallZariskiBaseChangeIso B f) (SmallZariski.structure_isSheaf B S.obj S.property)
+    (SmallZariski.structure_isSheaf B T.obj T.property)
 
 /-- The component of `f_small^♯` at an open `V` of the small Zariski site of `S` is the map on
 global sections of the first projection `V ×_S T ⟶ V`, precomposed with the identification of
 the base change of `V` with that fibre product. -/
 @[simp]
-public theorem smallZariskiStructureSharp_hom_app (V : SmallZariski B S.1 S.property) :
+public theorem smallZariskiStructureSharp_hom_app (V : SmallZariski B S.obj S.property) :
     (smallZariskiStructureSharp B f).hom.app (op V) =
       Scheme.Γ.map (op (((smallZariskiBaseChangeIso B f).hom.app V).left ≫
         pullback.fst ((smallSiteInSchemesOver B S).obj V).hom (B.inclusion.map f))) := rfl
@@ -221,8 +221,8 @@ in the sense of Stacks 03AD.  This is the "similarly for the small Zariski site"
 and item (27) of the change-of-topologies list of Topologies, Section 03FE. -/
 @[stacks 070R "part (2): `(f_small, f_small^♯)` for the small Zariski sites"]
 public noncomputable def smallZariskiRingedSiteHom :
-    RingedSite.HomGeneral (smallZariskiRingedSite B T.1 T.property)
-      (smallZariskiRingedSite B S.1 S.property) where
+    RingedSite.HomGeneral (smallZariskiRingedSite B T.obj T.property)
+      (smallZariskiRingedSite B S.obj S.property) where
   u := smallZariskiBaseChange B f
   isMorphismOfSites := smallZariskiBaseChange_isMorphismOfSites_ringUniverse B f
   fsharp := smallZariskiStructureSharp B f

@@ -173,12 +173,12 @@ Surjectivity and étaleness of `p` are not restated in the conclusion: nothing b
 and the consumer that does — the exact sequence of Stacks 03M8 — takes them from the same
 existence statement. -/
 theorem exists_affine_chart_relation_quasiCompact_quasiSeparated (f : X ⟶ Y)
-    (V : SmallEtale B S hS Y.1)
-    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj V)))
+    (V : SmallEtale B S hS Y.obj)
+    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj V)))
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom) :
     ∃ (W : BigFppfOver B S hS)
       (p : yoneda.obj W ⟶
-        ((SpacesEtale.toSpaces B S hS X).obj (chartBaseChange B S hS f V)).1),
+        ((SpacesEtale.toSpaces B S hS X).obj (chartBaseChange B S hS f V)).obj),
       IsAffine ((BigFppfOver.toScheme B S hS).obj W) ∧
       IsQuasiCompact B S hS (p ≫ (chartBaseChangeProjection B S hS f V).hom) ∧
       IsQuasiSeparated B S hS (p ≫ (chartBaseChangeProjection B S hS f V).hom) ∧
@@ -200,7 +200,7 @@ theorem exists_affine_chart_relation_quasiCompact_quasiSeparated (f : X ⟶ Y)
   · exact isQuasiSeparated_selfPullback_comp B S hS p
       (chartBaseChangeProjection B S hS f V).hom
       (isAlgebraicSpace_yoneda B S hS W)
-      ((SpacesEtale.toSpaces B S hS X).obj (chartBaseChange B S hS f V)).2
+      ((SpacesEtale.toSpaces B S hS X).obj (chartBaseChange B S hS f V)).property
       (isAlgebraicSpace_yoneda B S hS _) haqs
 
 end AlgebraicGeometry.Space

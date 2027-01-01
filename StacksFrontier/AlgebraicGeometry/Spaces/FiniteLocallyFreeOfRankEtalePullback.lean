@@ -25,6 +25,9 @@ rank `r` (Stacks 0409) to one of rank `r`, and carries the structure sheaf `𝒪
 * [Stacks Project, Tag 03LW](https://stacks.math.columbia.edu/tag/03LW)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_isContinuous_smallEtalePostcomp
+
 @[expose] public section
 
 open CategoryTheory
@@ -40,13 +43,13 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 the small étale site of the source, and over each of them étale restriction is the reindexing of
 the restriction of the module to the corresponding chart of the target. -/
 theorem isFiniteLocallyFreeOfRank_etaleModulePullback (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
-    (M : Modules.{u, u} B S hS Y.1 Y.2) {r : ℕ}
-    (hM : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS Y.1 Y.2) M r) :
-    RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.1 X.2)
+    (M : Modules.{u, u} B S hS Y.obj Y.property) {r : ℕ}
+    (hM : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS Y.obj Y.property) M r) :
+    RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.obj X.property)
       ((etaleModulePullback B S hS f hf).obj M) r :=
   (RingedSite.isFiniteLocallyFreeOfRank_iff_exists_cover _ _ r).2
-    ⟨ULift.{u + 1} (smallEtaleRingedSite B S hS X.1 X.2).C, fun i => i.down,
-      Stacks.SheafOfModules.coversTop_ulift_self (smallEtaleRingedSite B S hS X.1 X.2).J,
+    ⟨ULift.{u + 1} (smallEtaleRingedSite B S hS X.obj X.property).C, fun i => i.down,
+      Stacks.SheafOfModules.coversTop_ulift_self (smallEtaleRingedSite B S hS X.obj X.property).J,
       fun i => (isFiniteLocallyFreeOfRank_over_etaleModulePullback_iff B S hS f hf M i.down r).2
         (RingedSite.IsFiniteLocallyFreeOfRank.over _ _ hM _)⟩
 

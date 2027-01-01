@@ -38,8 +38,8 @@ into a linear equivalence by assembling it into a `CategoryTheory.Iso` in `Modul
 The `congrArg` is written with no type ascription on its lambda: ascribing `_ ⟶ _` leaves the
 two objects as metavariables and the field projection `k.val` then has no constant head.
 
-No `@[stacks]` attribute is carried: both halves are identifications proved elsewhere and this is their
-composite.
+No `@[stacks]` attribute is carried: both halves are identifications proved elsewhere and this is
+their composite.
 
 ## References
 
@@ -66,8 +66,8 @@ functions on the open, the scalars on the target being restricted along
 This is `AlgebraicGeometry.Space.chartSectionsLinearEquiv` preceded by the component at `W` of
 `AlgebraicGeometry.Space.chartSchemeModuleIsoRestrictModule`, which is what carries the consumers'
 spelling of the chart restriction to the three-pushforward spelling the former is stated at. -/
-noncomputable def chartSchemeModuleSectionsLinearEquiv (M : Modules.{u, u} B S hS X.1 X.2)
-    (hM : M.IsQuasicoherentOnSite) (A : SmallEtale B S hS X.1)
+noncomputable def chartSchemeModuleSectionsLinearEquiv (M : Modules.{u, u} B S hS X.obj X.property)
+    (hM : M.IsQuasicoherentOnSite) (A : SmallEtale B S hS X.obj)
     (W : (chartScheme A).Opens) :
     (chartSchemeModule B S hS X M hM A).val.obj (op W)
       ≃ₗ[(chartScheme A).ringCatSheaf.obj.obj (op W)]

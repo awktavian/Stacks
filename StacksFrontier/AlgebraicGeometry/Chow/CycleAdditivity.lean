@@ -71,7 +71,7 @@ def IsRationallyEquivalentToZeroWithin (C : ChowSituation.{u}) {X : Scheme.{u}} 
     (_ : ∀ j, schemeDeltaDimension C ((W j).subschemeι ≫ p) = ((k + 1 : ℤ) : EInt)),
     (LocallyFinite fun j ↦ ((W j).support : Set X)) ∧ (∀ j, ((W j).support : Set X) ⊆ T) ∧
       ∃ g : ∀ j, (rationalFunctions (W j).subscheme)ˣ,
-        ∀ x : X, α.1 x = principalDivisorFamilyCoefficient C p W hW g x
+        ∀ x : X, α.val x = principalDivisorFamilyCoefficient C p W hW g x
 
 /-- The zero cycle is rationally equivalent to zero within any subset, via the empty family. -/
 theorem isRationallyEquivalentToZeroWithin_zero (C : ChowSituation.{u}) {X : Scheme.{u}}
@@ -80,7 +80,7 @@ theorem isRationallyEquivalentToZeroWithin_zero (C : ChowSituation.{u}) {X : Sch
   refine ⟨PEmpty.{u + 1}, (fun j ↦ nomatch j), (fun j ↦ nomatch j), (fun j ↦ nomatch j),
     (fun _ ↦ ⟨Set.univ, Filter.univ_mem, Set.toFinite _⟩), (fun j ↦ nomatch j),
     (fun j ↦ nomatch j), fun x ↦ ?_⟩
-  show (0 : AlgebraicCycle X ℤ) x = _
+  change (0 : AlgebraicCycle X ℤ) x = _
   simp [principalDivisorFamilyCoefficient, finsum_of_isEmpty]
 
 /-- Enlarging the carrier preserves rational equivalence to zero within it. -/
@@ -123,7 +123,7 @@ theorem rationallyEquivalentToZeroWithin_of_sigma_presentation (C : ChowSituatio
     (g : ∀ j i, (rationalFunctions (W j i).subscheme)ˣ) (T : Set X)
     (hT : ∀ j i, ((W j i).support : Set X) ⊆ T) {α : CycleGroup C p k}
     (hα : ∀ x : X,
-      α.1 x = ∑ᶠ j : J, principalDivisorFamilyCoefficient C p (W j) (hW j) (g j) x) :
+      α.val x = ∑ᶠ j : J, principalDivisorFamilyCoefficient C p (W j) (hW j) (g j) x) :
     IsRationallyEquivalentToZeroWithin C p k α T := by
   have hsub : ∀ s : (j : J) × I j,
       Function.support (principalDivisorPushforward C p (W s.1 s.2) (hW s.1 s.2) (g s.1 s.2)) ⊆
@@ -149,7 +149,7 @@ theorem rationallyEquivalentToZero_of_sigma_presentation (C : ChowSituation.{u})
     (hLocal : LocallyFinite fun s : (j : J) × I j ↦ ((W s.1 s.2).support : Set X))
     (g : ∀ j i, (rationalFunctions (W j i).subscheme)ˣ) {α : CycleGroup C p k}
     (hα : ∀ x : X,
-      α.1 x = ∑ᶠ j : J, principalDivisorFamilyCoefficient C p (W j) (hW j) (g j) x) :
+      α.val x = ∑ᶠ j : J, principalDivisorFamilyCoefficient C p (W j) (hW j) (g j) x) :
     IsRationallyEquivalentToZero C p k α :=
   (rationallyEquivalentToZeroWithin_of_sigma_presentation C p k W hW hDim hLocal g Set.univ
     (fun _ _ ↦ Set.subset_univ _) hα).isRationallyEquivalentToZero
@@ -163,7 +163,7 @@ theorem rationallyEquivalentToZeroWithin_finsum (C : ChowSituation.{u}) {X : Sch
     (p : X ⟶ C.S) [LocallyOfFiniteType p] (k : ℤ) {J : Type u} (D : J → CycleGroup C p k)
     (E : J → Set X) (hE : LocallyFinite E)
     (hD : ∀ j, IsRationallyEquivalentToZeroWithin C p k (D j) (E j))
-    {α : CycleGroup C p k} (hα : ∀ x : X, α.1 x = ∑ᶠ j : J, (D j).1 x) :
+    {α : CycleGroup C p k} (hα : ∀ x : X, α.val x = ∑ᶠ j : J, (D j).val x) :
     IsRationallyEquivalentToZeroWithin C p k α (⋃ j, E j) := by
   choose I W hW hDim hLocal hsub g hg using hD
   have hsigma : LocallyFinite fun s : (j : J) × I j ↦ ((W s.1 s.2).support : Set X) := by
@@ -187,7 +187,7 @@ theorem rationallyEquivalentToZero_finsum (C : ChowSituation.{u}) {X : Scheme.{u
     (p : X ⟶ C.S) [LocallyOfFiniteType p] (k : ℤ) {J : Type u} (D : J → CycleGroup C p k)
     (E : J → Set X) (hE : LocallyFinite E)
     (hD : ∀ j, IsRationallyEquivalentToZeroWithin C p k (D j) (E j))
-    {α : CycleGroup C p k} (hα : ∀ x : X, α.1 x = ∑ᶠ j : J, (D j).1 x) :
+    {α : CycleGroup C p k} (hα : ∀ x : X, α.val x = ∑ᶠ j : J, (D j).val x) :
     IsRationallyEquivalentToZero C p k α :=
   (rationallyEquivalentToZeroWithin_finsum C p k D E hE hD hα).isRationallyEquivalentToZero
 

@@ -85,7 +85,7 @@ variable {A : AlgebraicSpaces B S hS} (G : GroupoidInAlgebraicSpaces B S hS A)
 /-- A reindexing of the canonical transition morphism is the unflattened transport along the
 equality of the two composites with `φ`. -/
 theorem reindex_spaceBaseDescent_eq_unflatten (φ : G.objects ⟶ X)
-    (hφ : G.target ≫ φ = G.source ≫ φ) (M : Modules.{u, u} B S hS X.1 X.2)
+    (hφ : G.target ≫ φ = G.source ≫ φ) (M : Modules.{u, u} B S hS X.obj X.property)
     {P : AlgebraicSpaces B S hS} (v : P ⟶ G.arrows)
     (h' : (v ≫ G.target) ≫ φ = (v ≫ G.source) ≫ φ) :
     modulePullbackReindex v (spaceBaseDescent B S hS G φ hφ M) =
@@ -96,7 +96,7 @@ theorem reindex_spaceBaseDescent_eq_unflatten (φ : G.objects ⟶ X)
 /-- The canonical comparison of Stacks 04W5 at a pair of morphisms dominated by the arrow space is
 the reindexing of the canonical transition morphism. -/
 theorem canonicalComparison_hom_eq_reindex_spaceBaseDescent (φ : G.objects ⟶ X)
-    (hφ : G.target ≫ φ = G.source ≫ φ) (M : Modules.{u, u} B S hS X.1 X.2)
+    (hφ : G.target ≫ φ = G.source ≫ φ) (M : Modules.{u, u} B S hS X.obj X.property)
     {P : AlgebraicSpaces B S hS} (v : P ⟶ G.arrows)
     (hab : (v ≫ G.target) ≫ φ = (v ≫ G.source) ≫ φ) :
     (QuasiCoherentDescent.canonicalComparison (v ≫ G.target) (v ≫ G.source) φ φ hab M).hom =
@@ -108,7 +108,7 @@ theorem canonicalComparison_hom_eq_reindex_spaceBaseDescent (φ : G.objects ⟶ 
 the pairwise condition of Stacks 04W3 at every pair of morphisms `a`, `b` out of a space which are
 the composites of a morphism into the arrow space with the target and the source projections. -/
 theorem map_comp_canonicalComparison_hom (φ : G.objects ⟶ X)
-    (hφ : G.target ≫ φ = G.source ≫ φ) {M N : Modules.{u, u} B S hS X.1 X.2}
+    (hφ : G.target ≫ φ = G.source ≫ φ) {M N : Modules.{u, u} B S hS X.obj X.property}
     (ψ : (modulePullback B S hS φ).obj M ⟶ (modulePullback B S hS φ).obj N)
     (hψ : spaceBaseDescent B S hS G φ hφ M ≫ (modulePullback B S hS G.source).map ψ =
       (modulePullback B S hS G.target).map ψ ≫ spaceBaseDescent B S hS G φ hφ N)
@@ -183,18 +183,18 @@ theorem exists_comp_target_comp_source_eq
 /-- A morphism of algebraic spaces whose source is isomorphic to a represented presheaf is
 relatively representable. -/
 theorem relativelyRepresentable_of_representableSource {P Z : AlgebraicSpaces B S hS}
-    (ψ : P ⟶ Z) (W : BigFppfOver B S hS) (e : yoneda.obj W ≅ P.1) :
+    (ψ : P ⟶ Z) (W : BigFppfOver B S hS) (e : yoneda.obj W ≅ P.obj) :
     yoneda.relativelyRepresentable ψ.hom := by
   have key : yoneda.relativelyRepresentable (e.inv ≫ e.hom ≫ ψ.hom) :=
     MorphismProperty.comp_mem _ _ _
       (Functor.relativelyRepresentable.of_isIso yoneda e.inv)
-      (relativelyRepresentable_of_isAlgebraicSpace B S hS Z.2 (e.hom ≫ ψ.hom))
+      (relativelyRepresentable_of_isAlgebraicSpace B S hS Z.property (e.hom ≫ ψ.hom))
   simpa using key
 
 /-- The functor from the base to the groupoid is faithful when `{φ}` is an étale covering
 of `X`. -/
 theorem faithful_quasicoherentFromSpaceBase_of_isEtaleCovering
-    (hcov : IsEtaleCovering B S hS (fun _ : Unit => G.objects.1) (fun _ => φ.hom)) :
+    (hcov : IsEtaleCovering B S hS (fun _ : Unit => G.objects.obj) (fun _ => φ.hom)) :
     (quasicoherentFromSpaceBase B S hS G φ hφ).Faithful :=
   have : (modulePullback B S hS φ).Faithful :=
     ⟨fun {_ _} χ χ' h =>
@@ -206,7 +206,7 @@ theorem faithful_quasicoherentFromSpaceBase_of_isEtaleCovering
 `𝒪_X`-modules along `φ`: a morphism of the inverse images satisfying the pairwise condition at
 every morphism into the arrow space is the inverse image of a morphism of `𝒪_X`-modules. -/
 theorem full_quasicoherentFromSpaceBase
-    (hdesc : ∀ (M N : Modules.{u, u} B S hS X.1 X.2)
+    (hdesc : ∀ (M N : Modules.{u, u} B S hS X.obj X.property)
       (ψ : (modulePullback B S hS φ).obj M ⟶ (modulePullback B S hS φ).obj N),
       (∀ (P : AlgebraicSpaces B S hS) (v : P ⟶ G.arrows)
           (hab : (v ≫ G.target) ≫ φ = (v ≫ G.source) ≫ φ),
@@ -233,7 +233,7 @@ representable, is an étale covering, and has the arrow space as its kernel pair
 theorem full_quasicoherentFromSpaceBase_of_isPullback
     (hrep : yoneda.relativelyRepresentable φ.hom)
     (hpb : IsPullback G.target.hom G.source.hom φ.hom φ.hom)
-    (hcov : IsEtaleCovering B S hS (fun _ : Unit => G.objects.1) (fun _ => φ.hom)) :
+    (hcov : IsEtaleCovering B S hS (fun _ : Unit => G.objects.obj) (fun _ => φ.hom)) :
     (quasicoherentFromSpaceBase B S hS G φ hφ).Full :=
   full_quasicoherentFromSpaceBase B S hS G φ hφ fun _ _ ψ hψ =>
     QuasiCoherentDescent.exists_modulePullback_map_eq_of_dominated B S hS φ hφet hrep hcov ψ
@@ -250,7 +250,7 @@ arrow space the kernel pair `R = U ×_X U` with `t`, `s` the two projections. -/
 a target which is an algebraic space: full faithfulness and essential surjectivity at the \
 hypotheses of the source"]
 theorem isEquivalence_quasicoherentFromSpaceBase
-    (hcov : IsEtaleCovering B S hS (fun _ : Unit => G.objects.1) (fun _ => φ.hom))
+    (hcov : IsEtaleCovering B S hS (fun _ : Unit => G.objects.obj) (fun _ => φ.hom))
     (hrep : yoneda.relativelyRepresentable φ.hom)
     (hpb : IsPullback G.target.hom G.source.hom φ.hom φ.hom) :
     (quasicoherentFromSpaceBase B S hS G φ hφ).IsEquivalence := by
@@ -267,7 +267,7 @@ include hφet in
 @[stacks 03M3 "the equivalence QCoh(𝒪_X) ≌ QCoh(U, R, s, t, c) itself, for a target which is an \
 algebraic space, at the hypotheses of the source"]
 def equivalenceQuasicoherentFromSpaceBase
-    (hcov : IsEtaleCovering B S hS (fun _ : Unit => G.objects.1) (fun _ => φ.hom))
+    (hcov : IsEtaleCovering B S hS (fun _ : Unit => G.objects.obj) (fun _ => φ.hom))
     (hrep : yoneda.relativelyRepresentable φ.hom)
     (hpb : IsPullback G.target.hom G.source.hom φ.hom φ.hom) :
     QuasicoherentSheaves.{u, u} B S hS X.obj X.property ≌ QuasicoherentModule B S hS G :=

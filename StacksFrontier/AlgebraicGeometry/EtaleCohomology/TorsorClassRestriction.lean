@@ -106,10 +106,10 @@ variable [HasExt.{w} (Sheaf J AddCommGrpCat.{t})] [HasExt.{w} (Sheaf K AddCommGr
   [P.Additive] [PreservesFiniteLimits P] [PreservesFiniteColimits P]
   (HY : Sheaf J AddCommGrpCat.{t}) (HX : Sheaf K AddCommGrpCat.{t}) (c : P.obj HY ⟶ HX)
   (TY : AbelianTorsor HY) (TX : AbelianTorsor HX)
-  (α : TY.1.presheaf ⟶ G.op ⋙ TX.1.presheaf)
-  (hα : ∀ (U : Cᵒᵖ) (h : HY.obj.obj U) (s : TY.1.presheaf.obj U),
-    α.app U (TY.1.act U (Multiplicative.ofAdd h) s) =
-      TX.1.act (G.op.obj U)
+  (α : TY.val.presheaf ⟶ G.op ⋙ TX.val.presheaf)
+  (hα : ∀ (U : Cᵒᵖ) (h : HY.obj.obj U) (s : TY.val.presheaf.obj U),
+    α.app U (TY.val.act U (Multiplicative.ofAdd h) s) =
+      TX.val.act (G.op.obj U)
         (Multiplicative.ofAdd ((adj.homEquiv HY HX c).hom.app U h)) (α.app U s))
 
 /-- The morphism from `P` of the extension of `TY` to the extension of `TX`: `c` on the
@@ -125,17 +125,17 @@ def torsorPushoutComplexMap :
   let q : (Functor.const Cᵒᵖ).obj (AddCommGrpCat.of (ULift.{t} ℤ)) ⟶ A.X₃.obj :=
     Functor.whiskerLeft G.op (toSheafify K
       ((Functor.const Dᵒᵖ).obj (AddCommGrpCat.of (ULift.{t} ℤ))))
-  let i : TY.1.presheaf ⟶ A.X₂.obj ⋙ forget AddCommGrpCat.{t} :=
+  let i : TY.val.presheaf ⟶ A.X₂.obj ⋙ forget AddCommGrpCat.{t} :=
     α ≫ Functor.whiskerLeft G.op (torsorPushoutGenerator HX TX)
-  have hi : ∀ (U : Cᵒᵖ) (h : HY.obj.obj U) (s : TY.1.presheaf.obj U),
-      let iU : TY.1.presheaf.obj U → A.X₂.obj.obj U := i.app U
-      iU (TY.1.act U (Multiplicative.ofAdd h) s) = A.f.hom.app U h + iU s := by
+  have hi : ∀ (U : Cᵒᵖ) (h : HY.obj.obj U) (s : TY.val.presheaf.obj U),
+      let iU : TY.val.presheaf.obj U → A.X₂.obj.obj U := i.app U
+      iU (TY.val.act U (Multiplicative.ofAdd h) s) = A.f.hom.app U h + iU s := by
     intro U h s
     change (torsorPushoutGenerator HX TX).app _
-      (α.app U (TY.1.act U (Multiplicative.ofAdd h) s)) = _
+      (α.app U (TY.val.act U (Multiplicative.ofAdd h) s)) = _
     rw [hα]
     exact torsorPushoutGenerator_act HX TX _ _ _
-  have hiFiber : ∀ (U : Cᵒᵖ) (s : TY.1.presheaf.obj U),
+  have hiFiber : ∀ (U : Cᵒᵖ) (s : TY.val.presheaf.obj U),
       A.g.hom.app U (i.app U s) = q.app U ⟨1⟩ := fun U s =>
     torsorPushoutGenerator_projection HX TX _ _
   let φ := torsorPushoutComparison A q TY i hi hiFiber
@@ -155,12 +155,14 @@ def torsorPushoutComplexMap :
           Equiv.apply_symm_apply]
         exact φ.comm₂₃ }
 
-omit [PreservesFiniteLimits P] [PreservesFiniteColimits P] in
+omit [HasExt.{w} (Sheaf J AddCommGrpCat.{t})] [HasExt.{w} (Sheaf K AddCommGrpCat.{t})]
+  [PreservesFiniteLimits P] [PreservesFiniteColimits P] in
 /-- The component of `torsorPushoutComplexMap` on the subobjects is `c`. -/
 theorem torsorPushoutComplexMap_τ₁ :
     (torsorPushoutComplexMap J K G adj HY HX c TY TX α hα).τ₁ = c := rfl
 
-omit [PreservesFiniteLimits P] [PreservesFiniteColimits P] in
+omit [HasExt.{w} (Sheaf J AddCommGrpCat.{t})] [HasExt.{w} (Sheaf K AddCommGrpCat.{t})]
+  [PreservesFiniteLimits P] [PreservesFiniteColimits P] in
 /-- The component of `torsorPushoutComplexMap` on the quotients is the comparison
 `constantIntComparison J K G adj` of constant sheaves. -/
 theorem torsorPushoutComplexMap_τ₃ :
@@ -171,16 +173,16 @@ theorem torsorPushoutComplexMap_τ₃ :
 transpose of `c : P HY ⟶ HX`, then `P` carries the class of `TY` to a class whose image under `c`
 is the image of the class of `TX` under the comparison of constant sheaves. -/
 theorem extClass_torsorPushoutComplex_map_comp
-    (α : TY.1.presheaf ⟶ G.op ⋙ TX.1.presheaf)
-    (hα : ∀ (U : Cᵒᵖ) (h : HY.obj.obj U) (s : TY.1.presheaf.obj U),
-      α.app U (TY.1.act U (Multiplicative.ofAdd h) s) =
-        TX.1.act (G.op.obj U)
+    (α : TY.val.presheaf ⟶ G.op ⋙ TX.val.presheaf)
+    (hα : ∀ (U : Cᵒᵖ) (h : HY.obj.obj U) (s : TY.val.presheaf.obj U),
+      α.app U (TY.val.act U (Multiplicative.ofAdd h) s) =
+        TX.val.act (G.op.obj U)
           (Multiplicative.ofAdd ((adj.homEquiv HY HX c).hom.app U h)) (α.app U s)) :
     ((torsorIsoClassesEquivH1 HY (Quotient.mk _ TY)).mapExactFunctor P).comp
         (Abelian.Ext.mk₀ c) (add_zero 1) =
       (Abelian.Ext.mk₀ (constantIntComparison J K G adj)).comp
         (torsorIsoClassesEquivH1 HX (Quotient.mk _ TX)) (zero_add 1) := by
-  show ((torsorPushoutClass HY TY).mapExactFunctor P).comp _ _ =
+  change ((torsorPushoutClass HY TY).mapExactFunctor P).comp _ _ =
     (Abelian.Ext.mk₀ _).comp (torsorPushoutClass HX TX) _
   have hS := torsorPushoutComplex_shortExact HY TY
   refine (congrArg (fun z => z.comp (Abelian.Ext.mk₀ c) (add_zero 1))
@@ -209,10 +211,10 @@ restriction of the class of `T`, read out of `ℤ_C` through `ℤ_C ⟶ G^s ℤ_
 theorem constantIntRestriction_comp_mapExactFunctor_torsorClass
     (H : Sheaf K AddCommGrpCat.{t}) (T : AbelianTorsor H)
     (T' : AbelianTorsor ((G.sheafPushforwardContinuous AddCommGrpCat.{t} J K).obj H))
-    (β : T'.1.presheaf ⟶ G.op ⋙ T.1.presheaf) (hβ : ∀ U, Function.Bijective (β.app U))
-    (hact : ∀ (U : Cᵒᵖ) (h : H.obj.obj (G.op.obj U)) (s : T'.1.presheaf.obj U),
-      β.app U (T'.1.act U (Multiplicative.ofAdd h) s) =
-        T.1.act (G.op.obj U) (Multiplicative.ofAdd h) (β.app U s)) :
+    (β : T'.val.presheaf ⟶ G.op ⋙ T.val.presheaf) (hβ : ∀ U, Function.Bijective (β.app U))
+    (hact : ∀ (U : Cᵒᵖ) (h : H.obj.obj (G.op.obj U)) (s : T'.val.presheaf.obj U),
+      β.app U (T'.val.act U (Multiplicative.ofAdd h) s) =
+        T.val.act (G.op.obj U) (Multiplicative.ofAdd h) (β.app U s)) :
     (Abelian.Ext.mk₀ (constantIntRestriction J K G)).comp
         ((torsorIsoClassesEquivH1 H (Quotient.mk _ T)).mapExactFunctor
           (G.sheafPushforwardContinuous AddCommGrpCat.{t} J K)) (zero_add 1) =
@@ -322,22 +324,21 @@ restriction** (`Stacks.Cohomology.DenseSubsite.hAddEquiv`, Tag 00XU), given a to
 subsite with an equivariant bijection `T' ≅ G^s T`. -/
 theorem hAddEquiv_torsorClass (H : Sheaf K AddCommGrpCat.{t}) (T : AbelianTorsor H)
     (T' : AbelianTorsor ((G.sheafPushforwardContinuous AddCommGrpCat.{t} J K).obj H))
-    (β : T'.1.presheaf ⟶ G.op ⋙ T.1.presheaf) (hβ : ∀ U, Function.Bijective (β.app U))
-    (hact : ∀ (U : Cᵒᵖ) (h : H.obj.obj (G.op.obj U)) (s : T'.1.presheaf.obj U),
-      β.app U (T'.1.act U (Multiplicative.ofAdd h) s) =
-        T.1.act (G.op.obj U) (Multiplicative.ofAdd h) (β.app U s)) :
+    (β : T'.val.presheaf ⟶ G.op ⋙ T.val.presheaf) (hβ : ∀ U, Function.Bijective (β.app U))
+    (hact : ∀ (U : Cᵒᵖ) (h : H.obj.obj (G.op.obj U)) (s : T'.val.presheaf.obj U),
+      β.app U (T'.val.act U (Multiplicative.ofAdd h) s) =
+        T.val.act (G.op.obj U) (Multiplicative.ofAdd h) (β.app U s)) :
     Stacks.Cohomology.DenseSubsite.hAddEquiv J K G H 1
         (torsorIsoClassesEquivH1 H (Quotient.mk _ T)) =
       torsorIsoClassesEquivH1 _ (Quotient.mk _ T') := by
   refine Eq.trans ?_
     (constantIntRestriction_comp_mapExactFunctor_torsorClass J K G H T T' β hβ hact)
-  show (Abelian.Ext.mk₀
+  change (Abelian.Ext.mk₀
     ((Stacks.Cohomology.DenseSubsite.constantSheafRestrictionIso.{t, u₁, v₁, u₂, v₂}
       J K G).app (AddCommGrpCat.of (ULift.{t} ℤ))).inv).comp
       ((torsorIsoClassesEquivH1 H (Quotient.mk _ T)).mapExactFunctor
         (G.sheafPushforwardContinuous AddCommGrpCat.{t} J K)) (zero_add 1) = _
   rw [constantSheafRestrictionIso_inv_app_eq_constantIntRestriction]
-  rfl
 
 end DenseSubsiteClass
 
@@ -348,19 +349,28 @@ namespace Stacks.EtaleCohomology
 open Stacks.Cohomology.Torsors
 
 variable {X Y : Scheme.{u}} (π : X ⟶ Y)
-  [HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v₁})]
-  [HasExt.{w} (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v₁})]
+  [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v₁} X;
+    HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v₁})]
+  [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v₁} Y;
+    HasExt.{w} (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v₁})]
 
-omit [HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v₁})]
-  [HasExt.{w} (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v₁})] in
+omit [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v₁} X;
+    HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v₁})]
+  [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v₁} Y;
+    HasExt.{w} (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v₁})] in
 /-- On the small étale sites, the comparison of constant integer sheaves attached to the
 inverse image adjunction is the canonical identification `π^{-1} ℤ_Y ≅ ℤ_X`. -/
 theorem constantIntComparison_etaleAbelianInverseImageDirectImageAdj :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v₁} X
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v₁} Y
     ((etaleAbelianInverseImageConstantIso.{u, v₁} π).app
         (AddCommGrpCat.of (ULift.{max (u + 1) v₁} ℤ))).inv ≫
       constantIntComparison (P := etaleAbelianInverseImage.{u, v₁} π)
         Y.smallEtaleTopology X.smallEtaleTopology (smallEtaleBaseChange π)
-        (etaleAbelianInverseImageDirectImageAdj.{u, v₁} π) = 𝟙 _ := by
+        (etaleAbelianInverseImageDirectImageAdj.{u, v₁} π) = 𝟙 _ :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v₁} X
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v₁} Y
+  by
   have h : constantIntComparison (P := etaleAbelianInverseImage.{u, v₁} π)
       Y.smallEtaleTopology X.smallEtaleTopology (smallEtaleBaseChange π)
       (etaleAbelianInverseImageDirectImageAdj.{u, v₁} π) =
@@ -384,18 +394,25 @@ of `TX`: `c_*(π^*[TY]) = [TX]` in `H¹(X_étale, HX)`. -/
 theorem sheafHMap_etaleCohomologyRestrictionMap_torsorClass
     (HY : Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v₁})
     (HX : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v₁})
-    (c : (etaleAbelianInverseImage.{u, v₁} π).obj HY ⟶ HX)
+    (c : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v₁} X
+      (etaleAbelianInverseImage.{u, v₁} π).obj HY ⟶ HX)
     (TY : AbelianTorsor HY) (TX : AbelianTorsor HX)
-    (α : TY.1.presheaf ⟶ (smallEtaleBaseChange π).op ⋙ TX.1.presheaf)
-    (hα : ∀ (U : (Y.Etale)ᵒᵖ) (h : HY.obj.obj U) (s : TY.1.presheaf.obj U),
-      α.app U (TY.1.act U (Multiplicative.ofAdd h) s) =
-        TX.1.act ((smallEtaleBaseChange π).op.obj U)
+    (α : TY.val.presheaf ⟶ (smallEtaleBaseChange π).op ⋙ TX.val.presheaf)
+    (hα : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v₁} X
+      ∀ (U : (Y.Etale)ᵒᵖ) (h : HY.obj.obj U) (s : TY.val.presheaf.obj U),
+      α.app U (TY.val.act U (Multiplicative.ofAdd h) s) =
+        TX.val.act ((smallEtaleBaseChange π).op.obj U)
           (Multiplicative.ofAdd
             (((etaleAbelianInverseImageDirectImageAdj.{u, v₁} π).homEquiv HY HX c).hom.app U h))
           (α.app U s)) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v₁} X
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v₁} Y
     Sheaf.H.map c 1 (etaleCohomologyRestrictionMap.{u, v₁, w} π HY 1
         (torsorIsoClassesEquivH1 HY (Quotient.mk _ TY))) =
-      torsorIsoClassesEquivH1 HX (Quotient.mk _ TX) := by
+      torsorIsoClassesEquivH1 HX (Quotient.mk _ TX) :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v₁} X
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v₁} Y
+  by
   rw [Sheaf.H.map_apply, etaleCohomologyRestrictionMap_apply,
     Abelian.Ext.comp_assoc_of_third_deg_zero,
     extClass_torsorPushoutComplex_map_comp Y.smallEtaleTopology X.smallEtaleTopology

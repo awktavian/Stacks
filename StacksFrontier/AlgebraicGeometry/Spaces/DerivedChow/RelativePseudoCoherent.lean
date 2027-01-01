@@ -30,6 +30,14 @@ pseudo-coherence of the derived pushforward along a flat proper morphism of fini
 * `DerivedCategory.isZero_of_subsingleton`: a complex of modules over the zero ring is zero.
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -42,9 +50,6 @@ attribute [local instance] MvPolynomial.gradedAlgebra
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SmallEtale.instHasSheafify SmallEtale.instWEqualsLocallyBijective
   SmallEtale.instHasSheafifyOver SmallEtale.instWEqualsLocallyBijectiveOver
@@ -74,20 +79,20 @@ theorem isRelativelyPseudoCoherent_of_isPseudoCoherent_derivedSections_tensor
     {X : AlgebraicSpaces B (Spec (CommRingCat.of A)) hA}
     (hsep : IsSeparated B _ hA (toBase B _ hA X).hom)
     (hfp : IsFinitePresentation B _ hA (toBase B _ hA X).hom)
-    (K : DerivedCategory (Modules.{u, u} B _ hA X.1 X.2)) (hK : QcohDerived B _ hA X K)
-    (h : ∀ E : DerivedCategory (Modules.{u, u} B _ hA X.1 X.2),
-      (smallEtaleRingedSite B _ hA X.1 X.2).IsPseudoCoherent E →
+    (K : DerivedCategory (Modules.{u, u} B _ hA X.obj X.property)) (hK : QcohDerived B _ hA X K)
+    (h : ∀ E : DerivedCategory (Modules.{u, u} B _ hA X.obj X.property),
+      (smallEtaleRingedSite B _ hA X.obj X.property).IsPseudoCoherent E →
         StacksDraft.PseudoCoherence.IsPseudoCoherent
           ((representedAffineDerivedSections B _ hA (baseSiteObj B _ hA)).obj
             ((derivedModulePushforward B _ hA (toBase B _ hA X)).obj
               (((smallEtaleDerivedTensor B _ hA X).obj E).obj K)))) :
-    IsRelativelyPseudoCoherent B _ hA X.1 X.2 (toBase B _ hA X).hom
+    IsRelativelyPseudoCoherent B _ hA X.obj X.property (toBase B _ hA X).hom
       (isLocallyOfFiniteType_of_isLocallyOfFinitePresentation B _ hA hfp.1) ⟨K, hK⟩ := by
   intro m U V g hc hU hV
   let Q := BigFppfOver.toScheme B (Spec (CommRingCat.of A)) hA
-  let U₀ := (SmallEtale.toOver B _ hA X.1).obj U
+  let U₀ := (SmallEtale.toOver B _ hA X.obj).obj U
   let V₁ := (SmallEtale.toOver B _ hA _).obj V
-  let RU := (structurePresheaf B _ hA X.1).obj (op U)
+  let RU := (structurePresheaf B _ hA X.obj).obj (op U)
   let RV := (structurePresheaf B _ hA (yoneda.obj (Over.mk (𝟙 (B.obj hA))))).obj (op V)
   let RA := Γ(Q.obj (baseSiteObj B _ hA), ⊤)
   have : IsAffine (Q.obj U₀) := hU
@@ -98,8 +103,8 @@ theorem isRelativelyPseudoCoherent_of_isPseudoCoherent_derivedSections_tensor
       V.obj.hom g U.property V.property hc
   have : Algebra.FiniteType RV RU :=
     HasRingHomProperty.appTop (@LocallyOfFiniteType) (Q.map g) inferInstance
-  let M := chartDerivedSections B _ hA X.1 X.2 U ⟨K, hK⟩
-  show _root_.PseudoCoherence.IsRelativelyPseudoCoherentFrom (R := RV) M m
+  let M := chartDerivedSections B _ hA X.obj X.property U ⟨K, hK⟩
+  change _root_.PseudoCoherence.IsRelativelyPseudoCoherentFrom (R := RV) M m
   by_cases hE : IsEmpty (Q.obj U₀)
   · have : Subsingleton RU := inferInstanceAs (Subsingleton Γ(Q.obj U₀, ⊤))
     intro n f _
@@ -166,7 +171,7 @@ theorem isRelativelyPseudoCoherent_of_isPseudoCoherent_derivedSections_tensor
     HasRingHomProperty.appTop @LocallyOfFinitePresentation (Q.map tV) inferInstance
   obtain ⟨hft, hAV⟩ :=
     Algebra.pseudoCoherent_iff_exists_isModuleRelativelyPseudoCoherent.mp
-      (RingHom.isPerfectRingMap_of_flat_of_finitePresentation RA RV).1
+      (Algebra.PseudoCoherent.of_flat_of_finitePresentation RA RV)
   exact ((_root_.PseudoCoherence.relativelyPseudoCoherent_iff_of_comp (R := RA) (A := RV)
     (B := RU) hAV M m).1).2 h₆
 

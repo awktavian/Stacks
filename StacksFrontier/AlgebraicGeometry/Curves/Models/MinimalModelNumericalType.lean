@@ -113,7 +113,7 @@ cohomology groups, on which `k` acts through `κ`. -/
 theorem invertibleCurveDegree_eq_finrank_globalSections_mul_toSpecΓ (k : Type u) [Field k]
     {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f] [IsProper X.toSpecΓ]
     (hdim : topologicalKrullDim X ≤ 1) (hκ : IsField Γ(X, ⊤)) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] :
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] :
     letI : Field Γ(X, ⊤) := hκ.toField
     letI : Algebra k Γ(X, ⊤) := ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop).hom.toAlgebra
     invertibleCurveDegree k f hdim L =
@@ -143,7 +143,7 @@ degree over `k` of an invertible module equals its degree over `Γ(X, 𝒪_X)`. 
 private theorem invertibleCurveDegree_eq_toSpecΓ_of_isIso (k : Type u) [Field k] {X : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) [IsProper f] [IsProper X.toSpecΓ] (hdim : topologicalKrullDim X ≤ 1)
     (hκ : IsField Γ(X, ⊤)) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     [IsIso ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop)] :
     letI : Field Γ(X, ⊤) := hκ.toField
     invertibleCurveDegree k f hdim L = invertibleCurveDegree Γ(X, ⊤) X.toSpecΓ hdim L := by
@@ -156,8 +156,8 @@ private theorem invertibleCurveDegree_eq_toSpecΓ_of_isIso (k : Type u) [Field k
 private theorem invertibleCurveDegree_pullback_of_isIso (k : Type u) [Field k] {X Y : Scheme.{u}}
     (e : Y ⟶ X) [IsIso e] (f : X ⟶ Spec (.of k)) [IsProper f] [IsProper (e ≫ f)]
     (hX : topologicalKrullDim X ≤ 1) (hY : topologicalKrullDim Y ≤ 1) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
-    [SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
+    [SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property
       ((Scheme.Modules.pullback e).obj L)] :
     invertibleCurveDegree k (e ≫ f) hY ((Scheme.Modules.pullback e).obj L) =
       invertibleCurveDegree k f hX L := by
@@ -259,7 +259,7 @@ theorem range_subschemeι_subset_range_specialFiberι_of_iso_projectiveLineProj
     (Spec.map (CommRingCat.ofHom (algebraMap S.R S.k))).isClosedEmbedding.isClosedMap pt
     fun z => congrArg _ (Subsingleton.elim z pt)
   rintro _ ⟨a, rfl⟩
-  show D.subschemeι.base a ∈ Set.range (pullback.fst S.X_to_R _).base
+  change D.subschemeι.base a ∈ Set.range (pullback.fst S.X_to_R _).base
   rw [Scheme.Pullback.range_fst S.X_to_R (Spec.map (CommRingCat.ofHom (algebraMap S.R S.k))),
     Set.mem_preimage, hrange₀]
   exact (hconst a _).trans (eq_of_isClosed_singleton_of_isLocalRing hpcl hq₀cl)
@@ -273,7 +273,7 @@ private theorem coe_support_specialFiberComponentIdeal_subset_of_iso_projectiveL
     (D : S.X.IdealSheafData) (κ : Type u) [Field κ] (e : projectiveLineProj κ ≅ D.subscheme)
     (Z : irreducibleComponents S.specialFiber) {η : S.X}
     (hDsupp : ((D.support : Closeds S.X) : Set S.X) = closure {η})
-    (hηZ : η ∈ S.specialFiberι.base '' (Z.1 : Set _))
+    (hηZ : η ∈ S.specialFiberι.base '' (Z.val : Set _))
     (hle : ((D.support : Closeds S.X) : Set S.X) ⊆ (S.specialFiberComponentIdeal Z).support) :
     (((S.specialFiberComponentIdeal Z).support : Closeds S.X) : Set S.X) ⊆ D.support := by
   set CZ := S.specialFiberComponentIdeal Z
@@ -308,7 +308,7 @@ private theorem coe_support_specialFiberComponentIdeal_subset_of_iso_projectiveL
       exact ⟨z, show CZ.subschemeι.base z ∈ (D.support : Set S.X) from hz ▸ hc, hz⟩
     obtain ⟨za, hzaT, hza⟩ := hmem a
     obtain ⟨zb, hzbT, hzb⟩ := hmem b
-    show D.subschemeι.base (e.hom.base a) = D.subschemeι.base (e.hom.base b)
+    change D.subschemeι.base (e.hom.base a) = D.subschemeι.base (e.hom.base b)
     rw [← hza, ← hzb, hss hzaT hzbT]
 
 /-- **A closed subscheme of the model presented as a projective line over a field is an
@@ -331,17 +331,17 @@ theorem exists_eq_specialFiberComponentIdeal_of_iso_projectiveLineProj
     ⟨irreducibleComponent y, irreducibleComponent_mem_irreducibleComponents y⟩
   refine ⟨Z, ?_⟩
   set CZ := S.specialFiberComponentIdeal Z
-  have hCZ : ((CZ.support : Closeds S.X) : Set S.X) = S.specialFiberι.base '' (Z.1 : Set _) :=
+  have hCZ : ((CZ.support : Closeds S.X) : Set S.X) = S.specialFiberι.base '' (Z.val : Set _) :=
     S.coe_support_specialFiberComponentIdeal Z
   have hDsupp : ((D.support : Closeds S.X) : Set S.X) = closure {η} := by
     rw [← D.range_subschemeι, hη, ← Set.image_singleton,
       D.subschemeι.isClosedEmbedding.closure_image_eq, genericPoint_closure, Set.image_univ]
-  have hηZ : η ∈ S.specialFiberι.base '' (Z.1 : Set _) := ⟨y, mem_irreducibleComponent, hy⟩
+  have hηZ : η ∈ S.specialFiberι.base '' (Z.val : Set _) := ⟨y, mem_irreducibleComponent, hy⟩
   have hle : ((D.support : Closeds S.X) : Set S.X) ⊆ CZ.support := by
     rw [hDsupp, hCZ]
     exact closure_minimal (Set.singleton_subset_iff.2 hηZ)
       (S.isClosed_image_specialFiberComponent Z)
-  have hsupp : D.support = Closeds.closure (S.specialFiberι.base '' (Z.1 : Set _)) := by
+  have hsupp : D.support = Closeds.closure (S.specialFiberι.base '' (Z.val : Set _)) := by
     apply SetLike.coe_injective
     rw [Closeds.coe_closure, (S.isClosed_image_specialFiberComponent Z).closure_eq, ← hCZ]
     exact hle.antisymm
@@ -411,7 +411,7 @@ private theorem specialFiberIntersectionMatrix_self_eq_weight_mul_invertibleCurv
     (Z : irreducibleComponents S.specialFiber) (κ : Type u) [Field κ]
     (e : projectiveLineProj κ ≅ (S.specialFiberComponentIdeal Z).subscheme)
     [AlgebraicGeometry.SheafOfModules.IsInvertible (projectiveLineProj κ).presheaf
-      (projectiveLineProj κ).ringCatSheaf.2 ((Scheme.Modules.pullback e.hom).obj
+      (projectiveLineProj κ).ringCatSheaf.property ((Scheme.Modules.pullback e.hom).obj
         ((Scheme.Modules.pullback (S.specialFiberComponentIdeal Z).subschemeι).obj
           (Stacks.Divisors.invertibleSheaf' (S.specialFiberComponentIdeal Z))))] :
     S.specialFiberIntersectionMatrix Z Z = (S.specialFiberComponentWeight Z : ℤ) *
@@ -426,7 +426,7 @@ private theorem specialFiberIntersectionMatrix_self_eq_weight_mul_invertibleCurv
     (Stacks.Divisors.invertibleSheaf' (S.specialFiberComponentIdeal Z))
   have hM : AlgebraicGeometry.SheafOfModules.IsInvertible
       (S.specialFiberComponentIdeal Z).subscheme.presheaf
-      (S.specialFiberComponentIdeal Z).subscheme.ringCatSheaf.2 M :=
+      (S.specialFiberComponentIdeal Z).subscheme.ringCatSheaf.property M :=
     (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).1
       (S.isInvertible_pullback_invertibleSheaf'_specialFiberComponentIdeal Z)
   set P := (Scheme.Modules.pullback e.hom).obj M
@@ -483,7 +483,7 @@ theorem isExceptionalCurveOfFirstKind_specialFiberComponentIdeal_of_iso
   have hdimP := (topologicalKrullDim_projectiveLineProj κ).le
   have := S.isInvertible_pullback_invertibleSheaf'_specialFiberComponentIdeal Z
   have hP : AlgebraicGeometry.SheafOfModules.IsInvertible (projectiveLineProj κ).presheaf
-      (projectiveLineProj κ).ringCatSheaf.2 ((Scheme.Modules.pullback e.hom).obj
+      (projectiveLineProj κ).ringCatSheaf.property ((Scheme.Modules.pullback e.hom).obj
         ((Scheme.Modules.pullback (S.specialFiberComponentIdeal Z).subschemeι).obj
           (Stacks.Divisors.invertibleSheaf' (S.specialFiberComponentIdeal Z)))) :=
     (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).1

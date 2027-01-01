@@ -107,7 +107,7 @@ private theorem eq_transport_of_evaluationArrowEquiv_eq {C : Type u} [Category.{
     (H : GroupoidInFunctors.{u, v, w} C) (T : C)
     {x x' y y' : H.Evaluation T} (hx : x = x') (hy : y' = y)
     (a : x ⟶ y) (b : x' ⟶ y')
-    (h : (H.evaluationArrowEquiv T x y a).1 = (H.evaluationArrowEquiv T x' y' b).1) :
+    (h : (H.evaluationArrowEquiv T x y a).val = (H.evaluationArrowEquiv T x' y' b).val) :
     a = eqToHom hx ≫ b ≫ eqToHom hy := by
   subst hx hy
   simp only [eqToHom_refl, Category.id_comp, Category.comp_id]
@@ -233,9 +233,9 @@ public theorem Hom.mapArrows_app_bijective {C : Type u} [Category.{v} C]
     let y : G.Evaluation T := G.target.app T a
     let αa : x ⟶ y := (G.evaluationArrowEquiv T x y).symm ⟨a, rfl, rfl⟩
     let αb : x ⟶ y := (G.evaluationArrowEquiv T x y).symm ⟨b, hs.symm, ht.symm⟩
-    have hαa : (G.evaluationArrowEquiv T x y αa).1 = a :=
+    have hαa : (G.evaluationArrowEquiv T x y αa).val = a :=
       G.evaluationArrowEquiv_symm_val T ⟨a, rfl, rfl⟩
-    have hαb : (G.evaluationArrowEquiv T x y αb).1 = b :=
+    have hαb : (G.evaluationArrowEquiv T x y αb).val = b :=
       G.evaluationArrowEquiv_symm_val T ⟨b, hs.symm, ht.symm⟩
     have hmap : (F.evaluation T).map αa = (F.evaluation T).map αb := by
       refine (H.evaluationArrowEquiv T _ _).injective (Subtype.ext ?_)
@@ -246,7 +246,7 @@ public theorem Hom.mapArrows_app_bijective {C : Type u} [Category.{v} C]
     obtain ⟨α, hα⟩ := (F.evaluation T).map_surjective
       ((H.evaluationArrowEquiv T ((F.evaluation T).obj x) ((F.evaluation T).obj y)).symm
         ⟨b, hx.symm, hy.symm⟩)
-    refine ⟨(G.evaluationArrowEquiv T x y α).1, ?_⟩
+    refine ⟨(G.evaluationArrowEquiv T x y α).val, ?_⟩
     rw [← Hom.evaluation_map_arrow F T α, hα]
     exact H.evaluationArrowEquiv_symm_val T ⟨b, hx.symm, hy.symm⟩
 
@@ -319,8 +319,8 @@ public theorem classOf_quotientFiberObject_of_full {C : Type u} [Category.{v} C]
     ((G.evaluationArrowEquiv A ((Hom.evaluation f A).obj x)
       ((Hom.evaluation f A).obj y)).symm ⟨r, hrs, hrt⟩)
   exact classOf_eq_of_isIsomorphic _ (quotientProjection_cofibered G) _ _
-    ⟨quotientFiberIsoOfArrow G A (G.evaluationArrowEquiv A x y a).1
-      (G.evaluationArrowEquiv A x y a).2.1 (G.evaluationArrowEquiv A x y a).2.2⟩
+    ⟨quotientFiberIsoOfArrow G A (G.evaluationArrowEquiv A x y a).val
+      (G.evaluationArrowEquiv A x y a).property.1 (G.evaluationArrowEquiv A x y a).property.2⟩
 
 end GroupoidInFunctors
 
@@ -345,45 +345,34 @@ private theorem mapObjects_app_eq_of_mem_derivationRange
       (ArtinianLocalAlgCat.{u, max v w, w} Λ k))
     (hpro : IsProrepresentable G) (f : G ⟶ G)
     (x : G.objects.obj (artinianDualNumbers.{u, w, v} Λ k))
-    (hx : classOf (BasedCategory.ofFunctor (CategoryOfElements.π G.objects))
+    (hx : classOf (BasedCategory.ofFunctor (Functor.Elements.π G.objects))
         (categoryOfElements_projection_isCofibered G.objects)
         (objectFiber (artinianDualNumbers.{u, w, v} Λ k) x) ∈
-      Set.range (derivationToTangentSpace (CategoryOfElements.π G.objects)
+      Set.range (derivationToTangentSpace (Functor.Elements.π G.objects)
         (objects_isPredeformationCategory_of_isProrepresentable G hpro))) :
     (Hom.mapObjects f).app (artinianDualNumbers.{u, w, v} Λ k) x = x := by
   obtain ⟨D, hD⟩ := hx
   refine classOf_objectFiber_injective G.objects _ ?_
-  calc classOf (BasedCategory.ofFunctor (CategoryOfElements.π G.objects))
-          (categoryOfElements_projection_isCofibered G.objects)
-          (objectFiber (artinianDualNumbers.{u, w, v} Λ k)
-            ((Hom.mapObjects f).app (artinianDualNumbers.{u, w, v} Λ k) x))
-      = classOf (BasedCategory.ofFunctor (CategoryOfElements.π G.objects))
-          (categoryOfElements_projection_isCofibered G.objects)
-          ((fiberFunctor (elementsBasedFunctor (Hom.mapObjects f))
-            (artinianDualNumbers.{u, w, v} Λ k)).obj
-            (objectFiber (artinianDualNumbers.{u, w, v} Λ k) x)) :=
-        congrArg _ (Subtype.ext rfl)
-    _ = mapIsomorphismClasses (categoryOfElements_projection_isCofibered G.objects)
-          (categoryOfElements_projection_isCofibered G.objects)
-          (elementsBasedFunctor (Hom.mapObjects f)) (artinianDualNumbers.{u, w, v} Λ k)
-          (classOf (BasedCategory.ofFunctor (CategoryOfElements.π G.objects))
-            (categoryOfElements_projection_isCofibered G.objects)
-            (objectFiber (artinianDualNumbers.{u, w, v} Λ k) x)) :=
-        (mapIsomorphismClasses_classOf _ _ _ _).symm
-    _ = mapIsomorphismClasses (categoryOfElements_projection_isCofibered G.objects)
-          (categoryOfElements_projection_isCofibered G.objects)
-          (elementsBasedFunctor (Hom.mapObjects f)) (artinianDualNumbers.{u, w, v} Λ k)
-          (derivationToTangentSpace (CategoryOfElements.π G.objects)
-            (objects_isPredeformationCategory_of_isProrepresentable G hpro) D) := by
-        rw [hD]
-    _ = derivationToTangentSpace (CategoryOfElements.π G.objects)
-          (objects_isPredeformationCategory_of_isProrepresentable G hpro) D :=
-        derivationToTangentSpace_naturality (CategoryOfElements.π G.objects)
-          (objects_isPredeformationCategory_of_isProrepresentable G hpro)
-          (CategoryOfElements.π G.objects)
-          (objects_isPredeformationCategory_of_isProrepresentable G hpro)
-          (elementsBasedFunctor (Hom.mapObjects f)) D
-    _ = _ := hD
+  refine Eq.trans (congrArg _ (Subtype.ext rfl) :
+    classOf (BasedCategory.ofFunctor (Functor.Elements.π G.objects))
+        (categoryOfElements_projection_isCofibered G.objects)
+        (objectFiber (artinianDualNumbers.{u, w, v} Λ k)
+          ((Hom.mapObjects f).app (artinianDualNumbers.{u, w, v} Λ k) x))
+    = classOf (BasedCategory.ofFunctor (Functor.Elements.π G.objects))
+        (categoryOfElements_projection_isCofibered G.objects)
+        ((fiberFunctor (elementsBasedFunctor (Hom.mapObjects f))
+          (artinianDualNumbers.{u, w, v} Λ k)).obj
+          (objectFiber (artinianDualNumbers.{u, w, v} Λ k) x))) ?_
+  exact (mapIsomorphismClasses_classOf _ _ _ _).symm.trans <|
+    (congrArg (mapIsomorphismClasses (categoryOfElements_projection_isCofibered G.objects)
+      (categoryOfElements_projection_isCofibered G.objects)
+      (elementsBasedFunctor (Hom.mapObjects f)) (artinianDualNumbers.{u, w, v} Λ k))
+        hD.symm).trans <|
+    (derivationToTangentSpace_naturality (Functor.Elements.π G.objects)
+      (objects_isPredeformationCategory_of_isProrepresentable G hpro)
+      (Functor.Elements.π G.objects)
+      (objects_isPredeformationCategory_of_isProrepresentable G hpro)
+      (elementsBasedFunctor (Hom.mapObjects f)) D).trans hD
 
 variable (G : GroupoidInFunctors.{_, max v w, max v w}
   (ArtinianLocalAlgCat.{u, max v w, w} Λ k))
@@ -420,9 +409,9 @@ private theorem bijective_mapObjects_app_dualNumbers [IsNoetherianRing Λ] [Modu
   have _ : FiniteDimensional k (tangentSpaceArtinian Λ k (restrictedCoyoneda R)) :=
     tangentSpace_finiteDimensional R
   obtain ⟨X₀, hX₀⟩ := classOf_surjective
-    (BasedCategory.ofFunctor (CategoryOfElements.π G.objects))
+    (BasedCategory.ofFunctor (Functor.Elements.π G.objects))
     (categoryOfElements_projection_isCofibered G.objects) (artinianDualNumbers.{u, w, v} Λ k)
-    (derivationToTangentSpace (CategoryOfElements.π G.objects)
+    (derivationToTangentSpace (Functor.Elements.π G.objects)
       (objects_isPredeformationCategory_of_isProrepresentable G hpro) 0)
   obtain ⟨u₀, rfl⟩ := objectFiber_surjective (artinianDualNumbers.{u, w, v} Λ k) X₀
   have hu₀ : (Hom.mapObjects f).app (artinianDualNumbers.{u, w, v} Λ k) u₀ = u₀ :=
@@ -439,12 +428,12 @@ private theorem bijective_mapObjects_app_dualNumbers [IsNoetherianRing Λ] [Modu
         (e.inv.app (artinianDualNumbers.{u, w, v} Λ k) (y - y' + z)) = u₀ := by
       rw [← hL, hw, hz, hei]
     have hker : quotientDifferential.{u, v, w} G
-          (classOf (BasedCategory.ofFunctor (CategoryOfElements.π G.objects))
+          (classOf (BasedCategory.ofFunctor (Functor.Elements.π G.objects))
             (categoryOfElements_projection_isCofibered G.objects)
             (objectFiber (artinianDualNumbers.{u, w, v} Λ k)
               (e.inv.app (artinianDualNumbers.{u, w, v} Λ k) (y - y' + z)))) =
         quotientDifferential.{u, v, w} G
-          (derivationToTangentSpace (CategoryOfElements.π G.objects)
+          (derivationToTangentSpace (Functor.Elements.π G.objects)
             (objects_isPredeformationCategory_of_isProrepresentable G hpro) 0) := by
       rw [← hX₀, quotientDifferential_classOf, quotientDifferential_classOf]
       exact classOf_quotientFiberObject_of_full f (artinianDualNumbers.{u, w, v} Λ k) _ u₀

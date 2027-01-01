@@ -35,6 +35,8 @@ point is flat when its sections are), so `K' ⊗^L N[0]` is the total tensor com
 * [Stacks Project, Tag 0CTM](https://stacks.math.columbia.edu/tag/0CTM)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_baseRingPointModulesEquiv_functor
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory
@@ -44,11 +46,8 @@ universe u
 namespace AlgebraicGeometry.Space
 
 attribute [local instance] AlgebraicGeometry.RingedSite.hasSheafCompose_forget₂_ringCat
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance] HasDerivedCategory.standard
-attribute [-instance] SheafOfModules.hasColimitsOfShape_discrete_derivedCategory
+attribute [-instance] SheafOfModules.hasCoproducts_derivedCategory
 attribute [local instance high] sheafTensor_additive_ringedSite sheafTensor_obj_additive_ringedSite
   hasMapBifunctor_sheafTensor_ringedSite
 
@@ -58,7 +57,7 @@ variable {R : Type u} [CommRing R]
 terms are flat sheaves of modules, their sections being flat modules. -/
 theorem kFlat_pointModules_of_flat (K : CochainComplex (ModuleCat.{u} R) ℤ) (b : ℤ)
     [K.IsStrictlyLE b] (hK : ∀ i, Module.Flat R (K.X i)) :
-    Stacks.SheafOfModules.KFlat.KFlat (pointRingedTopos (CommRingCat.of R)).O
+    Stacks.SheafOfModules.IsKFlat (pointRingedTopos (CommRingCat.of R)).O
       (((baseRingPointModulesEquiv (R := R)).inverse.mapHomologicalComplex
         (ComplexShape.up ℤ)).obj K) := by
   refine Stacks.SheafOfModules.kFlat_of_boundedAbove_of_flat _ _ ⟨b, ?_⟩
@@ -220,7 +219,7 @@ abbrev pointDerivedTensor :=
 complex**, naturally in the other factor (Stacks 06YU). -/
 def pointDerivedTensorQIso
     (L : CochainComplex (pointRingedTopos (CommRingCat.of R)).Modules ℤ)
-    (hL : Stacks.SheafOfModules.KFlat.KFlat (pointRingedTopos (CommRingCat.of R)).O L) :
+    (hL : Stacks.SheafOfModules.IsKFlat (pointRingedTopos (CommRingCat.of R)).O L) :
     (Stacks.SheafOfModules.Tensor.tensorComplex (pointRingedTopos (CommRingCat.of R)).O).obj L ⋙
         DerivedCategory.Q ≅
       DerivedCategory.Q ⋙ (pointDerivedTensor (R := R)).obj (DerivedCategory.Q.obj L) :=

@@ -18,6 +18,8 @@ specializes `AlgebraicGeometry.Space.exists_baseChange_extAddEquiv_of_stages` to
 * `AlgebraicGeometry.Space.exists_baseChange_extAddEquiv_of_extPerfectDualTower`.
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -26,7 +28,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance] HasDerivedCategory.standard
 attribute [local instance] pointTopology
 
@@ -38,15 +39,17 @@ Then for every cartesian square `X' = X ×_Y Y'` there are isomorphisms
 `Ext^i_{Y'}(Lg^*L, ℱ') ≅ Ext^i_{X'}(L(g')^*E, (g')^*𝒢^• ⊗ (f')^*ℱ')` for `ℱ'` quasi-coherent on
 `Y'`, natural in `ℱ'`. -/
 theorem exists_baseChange_extAddEquiv_of_extPerfectDualTower (hTop : B.Contains (⊤_ Scheme.{u}))
-    (f : X ⟶ Y) (hY : IsNoetherian B S hS hTop Y.1)
+    (f : X ⟶ Y) (hY : IsNoetherian B S hS hTop Y.obj)
     (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
     (a₀ b₀ : ℤ) (hGb : ∀ q : ℤ, q < a₀ ∨ b₀ < q → IsZero (G.X q))
-    (hGq : ∀ q, (G.X q).IsQuasicoherentOnSite) (hGfl : ∀ q, IsFlatOver B S hS X.2 f.hom (G.X q))
-    (Z : Set (points B S hS X.1)) (hZ : IsClosed Z)
-    (hGZ : ∀ q : ℤ, supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj (G.X q)) ⊆ Z)
-    (V : Subfunctor X.1) (hV : IsOpenSubspace B S hS V)
+    (hGq : ∀ q, (G.X q).IsQuasicoherentOnSite) (hGfl : ∀ q,
+        IsFlatOver B S hS X.property f.hom (G.X q))
+    (Z : Set (points B S hS X.obj)) (hZ : IsClosed Z)
+    (hGZ : ∀ q : ℤ, supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj (G.X q)) ⊆ Z)
+    (V : Subfunctor X.obj) (hV : IsOpenSubspace B S hS V)
     (hZV : Z ⊆ Set.range (pointsMap B S hS V.toFunctor V.ι))
-    (hsq : IsElementaryDistinguishedSquare B S hS X.2 (openSubspaceOfPoints B S hS X.1 Zᶜ) V.ι)
+    (hsq : IsElementaryDistinguishedSquare B S hS X.property
+        (openSubspaceOfPoints B S hS X.obj Zᶜ) V.ι)
     (hfV : IsLocallyOfFiniteType B S hS (edsEtaleHom B S hS hsq ≫ f).hom)
     (hfqc : IsQuasiCompact B S hS (edsEtaleHom B S hS hsq ≫ f).hom)
     (hfqs : IsQuasiSeparated B S hS (edsEtaleHom B S hS hsq ≫ f).hom)
@@ -66,16 +69,17 @@ theorem exists_baseChange_extAddEquiv_of_extPerfectDualTower (hTop : B.Contains 
       IsIso ((DerivedCategory.homologyFunctor _ j).map (ι n)))
     {X' Y' : AlgebraicSpaces B S hS} {g : Y' ⟶ Y} {g' : X' ⟶ X} {f' : X' ⟶ Y'}
     (sq : IsPullback g' f' f g) :
-    ∃ Φ : ∀ (F' : Modules.{u, u} B S hS Y'.1 Y'.2) (_ : F'.IsQuasicoherentOnSite) (i : ℤ),
+    ∃ Φ : ∀ (F' : Modules.{u, u} B S hS Y'.obj Y'.property) (_ : F'.IsQuasicoherentOnSite) (i : ℤ),
         (asModulesObj Y' ((smallEtaleDerivedModulePullback B S hS g).obj L) ⟶
-          ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y'.1 Y'.2) 0).obj F')⟦i⟧) ≃+
+          ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y'.obj Y'.property) 0).obj
+              F')⟦i⟧) ≃+
         (asModulesObj X' ((smallEtaleDerivedModulePullback B S hS g').obj E) ⟶
           (tensorPullbackComplexDerived f' ((pullbackComplexSmallEtale g').obj G)
             ((CochainComplex.singleFunctor _ 0).obj F'))⟦i⟧),
-      ∀ {F' F'' : Modules.{u, u} B S hS Y'.1 Y'.2} (hF' : F'.IsQuasicoherentOnSite)
+      ∀ {F' F'' : Modules.{u, u} B S hS Y'.obj Y'.property} (hF' : F'.IsQuasicoherentOnSite)
         (hF'' : F''.IsQuasicoherentOnSite) (q : F' ⟶ F'') (i : ℤ)
         (e : asModulesObj Y' ((smallEtaleDerivedModulePullback B S hS g).obj L) ⟶
-          ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y'.1 Y'.2) 0).obj F')⟦i⟧),
+          ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y'.obj Y'.property) 0).obj F')⟦i⟧),
         Φ F'' hF'' i (e ≫ ((DerivedCategory.singleFunctor _ 0).map q)⟦i⟧') =
           Φ F' hF' i e ≫ (DerivedCategory.Q.map ((tensorPullbackComplex f'
             ((pullbackComplexSmallEtale g').obj G)).map

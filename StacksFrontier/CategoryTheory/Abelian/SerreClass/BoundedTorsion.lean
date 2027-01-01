@@ -278,7 +278,7 @@ is already a unit of `ℤ_ℓ`. -/
 public instance isLocalizedModule_mapIntLinearMap (X Y : C) :
     IsLocalizedModule (Submonoid.powers (ℓ : ℤ)) (mapIntLinearMap L X Y) where
   map_units x := by
-    obtain ⟨k, hk⟩ := x.2
+    obtain ⟨k, hk⟩ := x.property
     have := isIso_map_nsmul_id ℓ L X k
     have hsmul : ∀ φ : L.obj X ⟶ L.obj Y, (x : ℤ) • φ = L.map ((ℓ ^ k) • 𝟙 X) ≫ φ := by
       intro φ

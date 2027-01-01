@@ -59,9 +59,9 @@ through the identification of the sections of `f_*𝒪_X` over the chart with th
 `X ×_Y C`, is that pullback (Stacks 03G8, part (2)), and the identification is an isomorphism
 of sheaves of rings, hence injective on sections, so the two kernels agree. -/
 theorem ker_structureSharp_app_eq_ker_appTop (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) (C : SmallEtale B S hS Y.1) :
+    (hf : yoneda.relativelyRepresentable f.hom) (C : SmallEtale B S hS Y.obj) :
     RingHom.ker ((structureSharp B S hS f).hom.app (op C)).hom =
-      RingHom.ker ((BigFppfOver.toScheme B S hS).map (hf.snd C.1.hom)).appTop.hom := by
+      RingHom.ker ((BigFppfOver.toScheme B S hS).map (hf.snd C.obj.hom)).appTop.hom := by
   let := isContinuous_smallBaseChange B S hS f hf
   have hinj : Function.Injective
       ((chartProjectionSharpDirectImage B S hS f hf).hom.app (op C)).hom :=
@@ -69,11 +69,11 @@ theorem ker_structureSharp_app_eq_ker_appTop (f : X ⟶ Y)
       (asIso (chartProjectionSharpDirectImage B S hS f hf)) (op C)
   have happ : ∀ x, ((chartProjectionSharpDirectImage B S hS f hf).hom.app (op C)).hom
         (((structureSharp B S hS f).hom.app (op C)).hom x)
-      = ((BigFppfOver.toScheme B S hS).map (hf.snd C.1.hom)).appTop.hom x := fun x =>
+      = ((BigFppfOver.toScheme B S hS).map (hf.snd C.obj.hom)).appTop.hom x := fun x =>
     congrArg
       (fun t : structureRingSheaf B S hS Y ⟶
           ((smallBaseChange B S hS f hf).sheafPushforwardContinuous RingCat.{u}
-            (SmallEtale.topology B S hS Y.1) (SmallEtale.topology B S hS X.1)).obj
+            (SmallEtale.topology B S hS Y.obj) (SmallEtale.topology B S hS X.obj)).obj
             (structureRingSheaf B S hS X) => (t.hom.app (op C)).hom x)
       (structureSharp_comp_chartProjectionSharpDirectImage B S hS f hf)
   refine Ideal.ext fun a =>
@@ -85,7 +85,7 @@ theorem ker_structureSharp_app_eq_ker_appTop (f : X ⟶ Y)
 
 /-- Finiteness of the ideal of sections of the kernel ideal sheaf over a chart, as a module
 over the functions on that chart, is finite generation of that ideal. -/
-theorem moduleFinite_ker_structureSharp_iff_fg (f : X ⟶ Y) (C : SmallEtale B S hS Y.1) :
+theorem moduleFinite_ker_structureSharp_iff_fg (f : X ⟶ Y) (C : SmallEtale B S hS Y.obj) :
     Module.Finite ((structureRingSheaf B S hS Y).obj.obj (op C))
         (RingHom.ker ((structureSharp B S hS f).hom.app (op C)).hom) ↔
       (RingHom.ker ((structureSharp B S hS f).hom.app (op C)).hom).FG :=
@@ -96,10 +96,10 @@ the affine étale charts.** -/
 theorem isFiniteTypeOnSite_kernelIdealSheaf_iff_forall_affine_fg (f : X ⟶ Y)
     (hqc : IsQuasiCompact B S hS f.hom) :
     SheafOfModules.IsFiniteTypeOnSite (kernelIdealSheaf B S hS f).toSheafOfModules ↔
-      ∀ C : (smallEtaleRingedSite B S hS Y.1 Y.2).C,
-        IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj C) →
+      ∀ C : (smallEtaleRingedSite B S hS Y.obj Y.property).C,
+        IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj C) →
           (RingHom.ker ((structureSharp B S hS f).hom.app (op C)).hom).FG :=
-  Iff.trans (isFiniteTypeOnSite_iff_forall_affine_moduleFinite B S hS Y.1 Y.2 _
+  Iff.trans (isFiniteTypeOnSite_iff_forall_affine_moduleFinite B S hS Y.obj Y.property _
       (isCartesianOnAffineCharts_kernelIdealSheaf B S hS f hqc))
     (forall_congr' fun C => imp_congr_right fun _ =>
       moduleFinite_ker_structureSharp_iff_fg B S hS f C)
@@ -110,10 +110,10 @@ cartesian projection `X ×_Y C ⟶ C`.** -/
 theorem isFiniteTypeOnSite_kernelIdealSheaf_iff_forall_affine_fg_ker (f : X ⟶ Y)
     (hqc : IsQuasiCompact B S hS f.hom) (hf : yoneda.relativelyRepresentable f.hom) :
     SheafOfModules.IsFiniteTypeOnSite (kernelIdealSheaf B S hS f).toSheafOfModules ↔
-      ∀ C : (smallEtaleRingedSite B S hS Y.1 Y.2).C,
-        IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj C) →
+      ∀ C : (smallEtaleRingedSite B S hS Y.obj Y.property).C,
+        IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj C) →
           (RingHom.ker
-            ((BigFppfOver.toScheme B S hS).map (hf.snd C.1.hom)).appTop.hom).FG :=
+            ((BigFppfOver.toScheme B S hS).map (hf.snd C.obj.hom)).appTop.hom).FG :=
   Iff.trans (isFiniteTypeOnSite_kernelIdealSheaf_iff_forall_affine_fg B S hS f hqc)
     (forall_congr' fun C => imp_congr_right fun _ =>
       iff_of_eq (congrArg Submodule.FG (ker_structureSharp_app_eq_ker_appTop B S hS f hf C)))
@@ -132,18 +132,18 @@ theorem isFiniteTypeOnSite_kernelIdealSheaf_of_isFinitePresentation (i : X ⟶ Y
     SheafOfModules.IsFiniteTypeOnSite (kernelIdealSheaf B S hS i).toSheafOfModules := by
   refine (isFiniteTypeOnSite_kernelIdealSheaf_iff_forall_affine_fg_ker B S hS i
     (isQuasiCompact_of_isClosedImmersion' B S hS hi) hi.rep).2 fun C hC => ?_
-  have : IsAffine ((BigFppfOver.toScheme B S hS).obj C.1.left) := hC
+  have : IsAffine ((BigFppfOver.toScheme B S hS).obj C.obj.left) := hC
   have hqEtale : (MorphismProperty.inverseImage
       (@_root_.AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme B S hS)).presheaf (hi.rep.fst C.1.hom) :=
+      (BigFppfOver.toScheme B S hS)).presheaf (hi.rep.fst C.obj.hom) :=
     (MorphismProperty.relative_isStableUnderBaseChange _).of_isPullback
-      (hi.rep.isPullback C.1.hom).flip C.property
+      (hi.rep.isPullback C.obj.hom).flip C.property
   have hq : _root_.AlgebraicGeometry.LocallyOfFinitePresentation
-      ((BigFppfOver.toScheme B S hS).map (hi.rep.snd C.1.hom)) :=
-    h.1 _ C.1.left (hi.rep.fst C.1.hom) C.1.hom (hi.rep.snd C.1.hom) hqEtale C.property
-      ((hi.rep.isPullback C.1.hom).w).symm
+      ((BigFppfOver.toScheme B S hS).map (hi.rep.snd C.obj.hom)) :=
+    h.1 _ C.obj.left (hi.rep.fst C.obj.hom) C.obj.hom (hi.rep.snd C.obj.hom) hqEtale C.property
+      ((hi.rep.isPullback C.obj.hom).w).symm
   have hclosed : _root_.AlgebraicGeometry.IsClosedImmersion
-      ((BigFppfOver.toScheme B S hS).map (hi.rep.snd C.1.hom)) := hi.property_snd C.1.hom
+      ((BigFppfOver.toScheme B S hS).map (hi.rep.snd C.obj.hom)) := hi.property_snd C.obj.hom
   have hfg := (_root_.AlgebraicGeometry.locallyOfFinitePresentation_iff_fg_ker _).1 hq
     ⟨⊤, isAffineOpen_top _⟩
   rwa [Scheme.Hom.ker_apply] at hfg

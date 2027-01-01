@@ -71,7 +71,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 thickening.** For `f : X' ⟶ Y'` étale and `Y ⊂ Y'` an `n`th-order thickening, the inverse image
 `Y ×_{Y'} X' ⊂ X'` is an `n`th-order thickening. -/
 theorem isNthOrderThickening_preimage_of_isEtale {n : ℕ} {Y' X' : AlgebraicSpaces B S hS}
-    (Y : Subfunctor Y'.1) (f : X' ⟶ Y') (hf : IsEtale B S hS f.hom)
+    (Y : Subfunctor Y'.obj) (f : X' ⟶ Y') (hf : IsEtale B S hS f.hom)
     (hY : IsNthOrderThickening B S hS n Y' Y) :
     IsNthOrderThickening B S hS n X' (Y.preimage f.hom) := by
   refine ⟨isThickening_preimage B S hS Y f hY.1, fun V ↦ ?_⟩
@@ -82,7 +82,7 @@ theorem isNthOrderThickening_preimage_of_isEtale {n : ℕ} {Y' X' : AlgebraicSpa
 thickening.** The case `n = 1` of
 `AlgebraicGeometry.Space.isNthOrderThickening_preimage_of_isEtale`. -/
 theorem isFirstOrderThickening_preimage_of_isEtale {Y' X' : AlgebraicSpaces B S hS}
-    (Y : Subfunctor Y'.1) (f : X' ⟶ Y') (hf : IsEtale B S hS f.hom)
+    (Y : Subfunctor Y'.obj) (f : X' ⟶ Y') (hf : IsEtale B S hS f.hom)
     (hY : IsFirstOrderThickening B S hS Y' Y) :
     IsFirstOrderThickening B S hS X' (Y.preimage f.hom) :=
   isNthOrderThickening_preimage_of_isEtale B S hS Y f hf hY
@@ -136,27 +136,27 @@ theorem isStableUnderComposition_presheaf_surjective :
 
 section Criterion
 
-variable {X Z' : AlgebraicSpaces B S hS} (Z : Subfunctor Z'.1) (p : Z' ⟶ X)
+variable {X Z' : AlgebraicSpaces B S hS} (Z : Subfunctor Z'.obj) (p : Z' ⟶ X)
 
 /-- The lifting property of the diagrams of Stacks 0602 whose ambient test object `T'` is a
 scheme, that is, whose underlying presheaf is representable. -/
 @[stacks 0603 "part (2), the lifting property tested on schemes"]
 def HasRepresentableLiftingProperty : Prop :=
-  ∀ {T' : AlgebraicSpaces B S hS}, T'.1.IsRepresentable → ∀ T : Subfunctor T'.1,
+  ∀ {T' : AlgebraicSpaces B S hS}, T'.obj.IsRepresentable → ∀ T : Subfunctor T'.obj,
     IsFirstOrderThickening B S hS T' T →
-    ∀ (a : T.toFunctor ⟶ Z.toFunctor) (b : T'.1 ⟶ X.1),
+    ∀ (a : T.toFunctor ⟶ Z.toFunctor) (b : T'.obj ⟶ X.obj),
       T.ι ≫ b = a ≫ Z.ι ≫ p.hom →
-      ∃! c : T'.1 ⟶ Z'.1, T.ι ≫ c = a ≫ Z.ι ∧ c ≫ p.hom = b
+      ∃! c : T'.obj ⟶ Z'.obj, T.ι ≫ c = a ≫ Z.ι ∧ c ≫ p.hom = b
 
 /-- The lifting property of the diagrams of Stacks 0602 whose ambient test object `T'` is an
 affine scheme. -/
 @[stacks 0603 "part (3), the lifting property tested on affine schemes"]
 def HasAffineLiftingProperty : Prop :=
-  ∀ {T' : AlgebraicSpaces B S hS}, IsAffineSpace B S hS T'.1 → ∀ T : Subfunctor T'.1,
+  ∀ {T' : AlgebraicSpaces B S hS}, IsAffineSpace B S hS T'.obj → ∀ T : Subfunctor T'.obj,
     IsFirstOrderThickening B S hS T' T →
-    ∀ (a : T.toFunctor ⟶ Z.toFunctor) (b : T'.1 ⟶ X.1),
+    ∀ (a : T.toFunctor ⟶ Z.toFunctor) (b : T'.obj ⟶ X.obj),
       T.ι ≫ b = a ≫ Z.ι ≫ p.hom →
-      ∃! c : T'.1 ⟶ Z'.1, T.ι ≫ c = a ≫ Z.ι ∧ c ≫ p.hom = b
+      ∃! c : T'.obj ⟶ Z'.obj, T.ι ≫ c = a ≫ Z.ι ∧ c ≫ p.hom = b
 
 variable {Z p}
 
@@ -170,12 +170,12 @@ private theorem preimage_ι_comp_comp {P Q G W : (BigFppfOver B S hS)ᵒᵖ ⥤ 
 /-- Given `AlgebraicGeometry.Space.HasRepresentableLiftingProperty`, the restriction of a solid
 diagram along an étale morphism `φ : V ⟶ T'` from a scheme has a unique dotted arrow. -/
 private theorem exists_lift_along_etale (h : HasRepresentableLiftingProperty B S hS Z p)
-    {T' : AlgebraicSpaces B S hS} (T : Subfunctor T'.1)
+    {T' : AlgebraicSpaces B S hS} (T : Subfunctor T'.obj)
     (hT : IsFirstOrderThickening B S hS T' T)
-    (a : T.toFunctor ⟶ Z.toFunctor) (b : T'.1 ⟶ X.1)
+    (a : T.toFunctor ⟶ Z.toFunctor) (b : T'.obj ⟶ X.obj)
     (comm : T.ι ≫ b = a ≫ Z.ι ≫ p.hom)
-    {V : BigFppfOver B S hS} (φ : yoneda.obj V ⟶ T'.1) (hφ : IsEtale B S hS φ) :
-    ∃! c : yoneda.obj V ⟶ Z'.1,
+    {V : BigFppfOver B S hS} (φ : yoneda.obj V ⟶ T'.obj) (hφ : IsEtale B S hS φ) :
+    ∃! c : yoneda.obj V ⟶ Z'.obj,
       (T.preimage φ).ι ≫ c = (T.fromPreimage φ ≫ a) ≫ Z.ι ∧ c ≫ p.hom = φ ≫ b := by
   exact h (T' := ⟨yoneda.obj V, isAlgebraicSpace_yoneda B S hS V⟩) inferInstance
     (T.preimage φ) (isFirstOrderThickening_preimage_of_isEtale B S hS T _ hφ hT)
@@ -186,18 +186,18 @@ the dotted arrow over an étale chart `f : U ⟶ T'` of the ambient test space a
 are the two projections of the kernel pair of `f`, then `s ≫ l = t ≫ l`. -/
 private theorem comp_eq_comp_of_representableLifting
     (h : HasRepresentableLiftingProperty B S hS Z p)
-    {T' : AlgebraicSpaces B S hS} (T : Subfunctor T'.1)
+    {T' : AlgebraicSpaces B S hS} (T : Subfunctor T'.obj)
     (hT : IsFirstOrderThickening B S hS T' T)
-    (a : T.toFunctor ⟶ Z.toFunctor) (b : T'.1 ⟶ X.1)
+    (a : T.toFunctor ⟶ Z.toFunctor) (b : T'.obj ⟶ X.obj)
     (comm : T.ι ≫ b = a ≫ Z.ι ≫ p.hom)
-    {U R : BigFppfOver B S hS} (f : yoneda.obj U ⟶ T'.1) (s t : R ⟶ U)
+    {U R : BigFppfOver B S hS} (f : yoneda.obj U ⟶ T'.obj) (s t : R ⟶ U)
     (hpb : IsPullback (yoneda.map s) (yoneda.map t) f f)
     (hsEtale : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS))) (yoneda.map s))
     (hfEtale : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Etale.{u} : MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme B S hS))) f) {l : yoneda.obj U ⟶ Z'.1}
+      (BigFppfOver.toScheme B S hS))) f) {l : yoneda.obj U ⟶ Z'.obj}
     (hl₁ : (T.preimage f).ι ≫ l = (T.fromPreimage f ≫ a) ≫ Z.ι)
     (hl₂ : l ≫ p.hom = f ≫ b) :
     yoneda.map s ≫ l = yoneda.map t ≫ l := by
@@ -251,12 +251,12 @@ private theorem comp_eq_comp_of_representableLifting
 over a first-order thickening `T ⊂ T'` of algebraic spaces has a dotted arrow. -/
 private theorem exists_lift_of_representableLifting
     (h : HasRepresentableLiftingProperty B S hS Z p)
-    {T' : AlgebraicSpaces B S hS} (T : Subfunctor T'.1)
+    {T' : AlgebraicSpaces B S hS} (T : Subfunctor T'.obj)
     (hT : IsFirstOrderThickening B S hS T' T)
-    (a : T.toFunctor ⟶ Z.toFunctor) (b : T'.1 ⟶ X.1)
+    (a : T.toFunctor ⟶ Z.toFunctor) (b : T'.obj ⟶ X.obj)
     (comm : T.ι ≫ b = a ≫ Z.ι ≫ p.hom) :
-    ∃ c : T'.1 ⟶ Z'.1, T.ι ≫ c = a ≫ Z.ι ∧ c ≫ p.hom = b := by
-  obtain ⟨U, f, hsurj, hetale⟩ := T'.2.exists_atlas
+    ∃ c : T'.obj ⟶ Z'.obj, T.ι ≫ c = a ≫ Z.ι ∧ c ≫ p.hom = b := by
+  obtain ⟨U, f, hsurj, hetale⟩ := T'.property.exists_atlas
   have hrep : yoneda.relativelyRepresentable f := hetale.1
   have hfEtale : IsEtale B S hS f := isEtale_of_presheaf_etale B S hS hetale
   obtain ⟨R, s, t, hpb, hsEtale⟩ :
@@ -273,12 +273,12 @@ private theorem exists_lift_of_representableLifting
   have hcompat := comp_eq_comp_of_representableLifting B S hS h T hT a b comm f s t hpb
     hsEtale hetale hl₁ hl₂
   obtain ⟨hRsh, hUsh, ⟨hcoeq⟩⟩ :=
-    isCoequalizer_of_surjectiveEtale B S hS f s t hpb T'.2 hsurj hetale
+    isCoequalizer_of_surjectiveEtale B S hS f s t hpb T'.property hsurj hetale
   let J := BigFppfOver.topology B S hS
   let UF : Sheaf J (Type u) := ⟨yoneda.obj U, hUsh⟩
   let RF : Sheaf J (Type u) := ⟨yoneda.obj R, hRsh⟩
-  let TF : Sheaf J (Type u) := ⟨T'.1, T'.2.isSheaf⟩
-  let ZF : Sheaf J (Type u) := ⟨Z'.1, Z'.2.isSheaf⟩
+  let TF : Sheaf J (Type u) := ⟨T'.obj, T'.property.isSheaf⟩
+  let ZF : Sheaf J (Type u) := ⟨Z'.obj, Z'.property.isSheaf⟩
   let sf : RF ⟶ UF := ObjectProperty.homMk (yoneda.map s)
   let tf : RF ⟶ UF := ObjectProperty.homMk (yoneda.map t)
   let ff : UF ⟶ TF := ObjectProperty.homMk f
@@ -306,7 +306,7 @@ private theorem exists_lift_of_representableLifting
         (Subfunctor.isPullback_preimage f T).flip hetale
     have hcompS := isStableUnderComposition_presheaf_surjective B S hS
     have hcompE := (isMultiplicative_presheaf_etale B S hS).toIsStableUnderComposition
-    refine eq_of_comp_eq_of_surjectiveEtale B S hS hT.1.1.1 Z'.2.isSheaf
+    refine eq_of_comp_eq_of_surjectiveEtale B S hS hT.1.1.1 Z'.property.isSheaf
       (e ≫ T.fromPreimage f) (MorphismProperty.comp_mem _ _ _ heSurj hqSurj)
       (MorphismProperty.comp_mem _ _ _ heEtale hqEtale) ?_
     calc (e ≫ T.fromPreimage f) ≫ T.ι ≫
@@ -318,7 +318,7 @@ private theorem exists_lift_of_representableLifting
       _ = (e ≫ T.fromPreimage f) ≫ a ≫ Z.ι := by
           rw [hl₁]
           simp only [Category.assoc]
-  · refine eq_of_comp_eq_of_surjectiveEtale B S hS T'.2 X.2.isSheaf f hsurj hetale ?_
+  · refine eq_of_comp_eq_of_surjectiveEtale B S hS T'.property X.property.isSheaf f hsurj hetale ?_
     rw [← Category.assoc, hfac, hl₂]
 
 /-- **The dotted arrow is unique, given part (2) of Stacks 0603.** Under
@@ -326,21 +326,21 @@ private theorem exists_lift_of_representableLifting
 of Stacks 0602 over a first-order thickening `T ⊂ T'` of algebraic spaces are equal. -/
 private theorem lift_unique_of_representableLifting
     (h : HasRepresentableLiftingProperty B S hS Z p)
-    {T' : AlgebraicSpaces B S hS} (T : Subfunctor T'.1)
+    {T' : AlgebraicSpaces B S hS} (T : Subfunctor T'.obj)
     (hT : IsFirstOrderThickening B S hS T' T)
-    (a : T.toFunctor ⟶ Z.toFunctor) (b : T'.1 ⟶ X.1)
-    (comm : T.ι ≫ b = a ≫ Z.ι ≫ p.hom) (c d : T'.1 ⟶ Z'.1)
+    (a : T.toFunctor ⟶ Z.toFunctor) (b : T'.obj ⟶ X.obj)
+    (comm : T.ι ≫ b = a ≫ Z.ι ≫ p.hom) (c d : T'.obj ⟶ Z'.obj)
     (hc : T.ι ≫ c = a ≫ Z.ι ∧ c ≫ p.hom = b)
     (hd : T.ι ≫ d = a ≫ Z.ι ∧ d ≫ p.hom = b) : c = d := by
-  obtain ⟨U, f, hsurj, hetale⟩ := T'.2.exists_atlas
+  obtain ⟨U, f, hsurj, hetale⟩ := T'.property.exists_atlas
   have hfEtale : IsEtale B S hS f := isEtale_of_presheaf_etale B S hS hetale
   obtain ⟨c₀, -, huniq⟩ := exists_lift_along_etale B S hS h T hT a b comm f hfEtale
-  have key : ∀ w : T'.1 ⟶ Z'.1, T.ι ≫ w = a ≫ Z.ι → w ≫ p.hom = b →
+  have key : ∀ w : T'.obj ⟶ Z'.obj, T.ι ≫ w = a ≫ Z.ι → w ≫ p.hom = b →
       (T.preimage f).ι ≫ (f ≫ w) = (T.fromPreimage f ≫ a) ≫ Z.ι ∧
         (f ≫ w) ≫ p.hom = f ≫ b := by
     intro w h₁ h₂
     exact ⟨preimage_ι_comp_comp B S hS T f w a _ h₁, by rw [Category.assoc, h₂]⟩
-  exact eq_of_comp_eq_of_surjectiveEtale B S hS T'.2 Z'.2.isSheaf f hsurj hetale
+  exact eq_of_comp_eq_of_surjectiveEtale B S hS T'.property Z'.property.isSheaf f hsurj hetale
     ((huniq _ (key c hc.1 hc.2)).trans (huniq _ (key d hd.1 hd.2)).symm)
 
 /-! ### Stacks 0603 -/

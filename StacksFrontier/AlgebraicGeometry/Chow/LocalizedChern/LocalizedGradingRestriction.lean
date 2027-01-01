@@ -382,7 +382,7 @@ def localizedGradingRestriction {p : ℕ}
     (a : localizedBivariantGrading C (gysinSystemOfInvertible C) sZ sX i hi p) :
     localizedBivariantGrading C (gysinSystemOfInvertible C) (pullback.snd i f ≫ (f ≫ sX))
       (f ≫ sX) (pullback.snd i f) rfl p :=
-  (fun n => chowCohomologyRestriction C (gysinSystemOfInvertible C) sX f n.1
+  (fun n => chowCohomologyRestriction C (gysinSystemOfInvertible C) sX f n.val
       (gysinSystemOfInvertible_isNaturalUnderBaseChangeIso C) (a.1 n),
     fun n => supportedRestriction C sZ sX i hi f (a.2 n))
 
@@ -394,7 +394,7 @@ theorem localizedGradingRestriction_fst {p : ℕ}
     (a : localizedBivariantGrading C (gysinSystemOfInvertible C) sZ sX i hi p)
     (n : {n : ℤ // n < (p : ℤ)}) :
     (localizedGradingRestriction C sZ sX i hi f a).1 n =
-      chowCohomologyRestriction C (gysinSystemOfInvertible C) sX f n.1
+      chowCohomologyRestriction C (gysinSystemOfInvertible C) sX f n.val
         (gysinSystemOfInvertible_isNaturalUnderBaseChangeIso C) (a.1 n) :=
   rfl
 
@@ -526,7 +526,7 @@ theorem localizedGradingRestriction_injective_of_isEnvelope (hf : IsEnvelope f) 
     Function.Injective (localizedGradingRestriction C sZ sX i hi f (p := p)) := by
   intro a b hab
   refine Prod.ext (funext fun n => ?_) (funext fun n => ?_)
-  · exact chowCohomologyRestriction_injective_of_isEnvelope C (gysinSystemOfInvertible C) sX f n.1
+  · exact chowCohomologyRestriction_injective_of_isEnvelope C (gysinSystemOfInvertible C) sX f n.val
       (gysinSystemOfInvertible_isNaturalUnderBaseChangeIso C) hf
       (congrFun (congrArg Prod.fst hab) n)
   · exact supportedRestriction_injective_of_isEnvelope hf (congrFun (congrArg Prod.snd hab) n)

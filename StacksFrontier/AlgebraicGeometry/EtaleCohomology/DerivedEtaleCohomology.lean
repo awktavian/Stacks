@@ -72,7 +72,11 @@ public theorem toSpecULiftZ_eq_comp {X Y : Scheme.{u}} (f : Y ⟶ X) :
 the inverse image along `Y ⟶ Spec ℤ` of the constant sheaf `ℤ` on `Spec ℤ` placed in degree
 `p`. -/
 public def etaleConstantIntegers (Y : Scheme.{u}) (p : ℤ) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
     DerivedCategory (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v}
+    (Spec (CommRingCat.of (ULift.{u} ℤ)))
   (etaleAbelianDerivedInverseImage.{u, v} (toSpecULiftZ Y)).obj
     ((DerivedCategory.singleFunctor _ p).obj
       ((constantSheaf (Spec (CommRingCat.of (ULift.{u} ℤ))).smallEtaleTopology
@@ -81,7 +85,9 @@ public def etaleConstantIntegers (Y : Scheme.{u}) (p : ℤ) :
 /-- **The `p`-th étale cohomology group of an object of the derived category**,
 `H^p(Y, M) = Hom(ℤ_Y[-p], M)` for `M` in `D(Y_étale)`. -/
 public abbrev etaleDerivedCohomology (Y : Scheme.{u}) (p : ℤ)
-    (M : DerivedCategory (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})) :=
+    (M : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+      DerivedCategory (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})) :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
   etaleConstantIntegers.{u, v} Y p ⟶ M
 
 variable {X Y : Scheme.{u}}
@@ -89,27 +95,44 @@ variable {X Y : Scheme.{u}}
 /-- The identification `ℤ_Y[-p] ≅ f⁻¹ ℤ_X[-p]` for `f : Y ⟶ X`: the comparison of the derived
 inverse image along `Y ⟶ Spec ℤ` with the composite of those along `f` and `X ⟶ Spec ℤ`. -/
 public def etaleConstantIntegersIso (f : Y ⟶ X) (p : ℤ) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
     etaleConstantIntegers.{u, v} Y p ≅
       (etaleAbelianDerivedInverseImage.{u, v} f).obj (etaleConstantIntegers.{u, v} X p) :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v}
+    (Spec (CommRingCat.of (ULift.{u} ℤ)))
   (etaleAbelianDerivedInverseImageCompIso'.{u, v} f (toSpecULiftZ X) (toSpecULiftZ Y)
     (toSpecULiftZ_eq_comp f)).app _
 
 /-- **The restriction map** `H^p(X, K) ⟶ H^p(Y, f⁻¹ K)` along `f : Y ⟶ X`: apply `f⁻¹` and
 identify `f⁻¹ ℤ_X[-p]` with `ℤ_Y[-p]`. -/
 public def etaleDerivedCohomologyRestriction (f : Y ⟶ X) (p : ℤ)
-    (K : DerivedCategory (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})) :
+    (K : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+      DerivedCategory (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
     etaleDerivedCohomology.{u, v} X p K →+
       etaleDerivedCohomology.{u, v} Y p ((etaleAbelianDerivedInverseImage.{u, v} f).obj K) :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
   (Preadditive.leftComp _ (etaleConstantIntegersIso.{u, v} f p).hom).comp
     (etaleAbelianDerivedInverseImage.{u, v} f).mapAddHom
 
 /-- The restriction map, written out. -/
 public theorem etaleDerivedCohomologyRestriction_apply (f : Y ⟶ X) (p : ℤ)
-    {K : DerivedCategory (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})}
-    (x : etaleDerivedCohomology.{u, v} X p K) :
+    {K : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+      DerivedCategory (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})}
+    (x : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+      etaleDerivedCohomology.{u, v} X p K) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
     etaleDerivedCohomologyRestriction.{u, v} f p K x =
       (etaleConstantIntegersIso.{u, v} f p).hom ≫
         (etaleAbelianDerivedInverseImage.{u, v} f).map x :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
   rfl
 
 end Definitions
@@ -123,12 +146,21 @@ variable {E Z X : Scheme.{u}} (π : E ⟶ Z) (i : Z ⟶ X) (c : E ⟶ X) (hc : c
 with `π⁻¹ ℤ_Z[-p]` and then with `π⁻¹ i⁻¹ ℤ_X[-p]`: this is the associativity of the comparisons
 of derived inverse images for `E ⟶ Z ⟶ X ⟶ Spec ℤ`. -/
 public theorem etaleConstantIntegersIso_comp (p : ℤ) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} E
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Z
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
     (etaleConstantIntegersIso.{u, v} c p).hom ≫
         (etaleAbelianDerivedInverseImageCompIso'.{u, v} π i c hc).hom.app
           (etaleConstantIntegers.{u, v} X p) =
       (etaleConstantIntegersIso.{u, v} π p).hom ≫
         (etaleAbelianDerivedInverseImage.{u, v} π).map
-          (etaleConstantIntegersIso.{u, v} i p).hom := by
+          (etaleConstantIntegersIso.{u, v} i p).hom :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} E
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Z
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v}
+    (Spec (CommRingCat.of (ULift.{u} ℤ)))
+  by
   have h := congrArg (fun e ↦ e.hom.app ((DerivedCategory.singleFunctor _ p).obj
       ((constantSheaf (Spec (CommRingCat.of (ULift.{u} ℤ))).smallEtaleTopology
         AddCommGrpCat.{max (u + 1) v}).obj (AddCommGrpCat.of (ULift ℤ)))))
@@ -155,9 +187,14 @@ variable {X Y : Scheme.{u}}
 /-- **`H^p(X, Rf_* N) ≅ H^p(Y, N)`** for `f : Y ⟶ X`, with `H^p` read as morphisms out of
 `ℤ[-p]`: the adjunction `f⁻¹ ⊣ Rf_*` and the identification `ℤ_Y[-p] ≅ f⁻¹ ℤ_X[-p]`. -/
 public def etaleDerivedCohomologyDirectImageEquiv (f : Y ⟶ X) (p : ℤ)
-    (N : DerivedCategory (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})) :
+    (N : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+      DerivedCategory (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
     etaleDerivedCohomology.{u, v} X p ((etaleAbelianDerivedDirectImage.{u, v} f).obj N) ≃+
       etaleDerivedCohomology.{u, v} Y p N :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
   ((etaleAbelianDerivedAdjunction.{u, v} f).homAddEquiv _ _).symm.trans
     (AddEquiv.ofBijective (Preadditive.leftComp N (etaleConstantIntegersIso.{u, v} f p).hom)
       ⟨fun _ _ h ↦ (cancel_epi _).mp h, fun x ↦ ⟨(etaleConstantIntegersIso.{u, v} f p).inv ≫ x,
@@ -165,32 +202,55 @@ public def etaleDerivedCohomologyDirectImageEquiv (f : Y ⟶ X) (p : ℤ)
 
 /-- The identification `H^p(X, Rf_* N) ≅ H^p(Y, N)`, written out. -/
 public theorem etaleDerivedCohomologyDirectImageEquiv_apply (f : Y ⟶ X) (p : ℤ)
-    {N : DerivedCategory (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})}
-    (w : etaleDerivedCohomology.{u, v} X p ((etaleAbelianDerivedDirectImage.{u, v} f).obj N)) :
+    {N : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+      DerivedCategory (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})}
+    (w : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+      haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+      etaleDerivedCohomology.{u, v} X p ((etaleAbelianDerivedDirectImage.{u, v} f).obj N)) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
     etaleDerivedCohomologyDirectImageEquiv.{u, v} f p N w =
       (etaleConstantIntegersIso.{u, v} f p).hom ≫
         ((etaleAbelianDerivedAdjunction.{u, v} f).homEquiv _ _).symm w :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
   rfl
 
 /-- The identification `H^p(X, Rf_* N) ≅ H^p(Y, N)` is natural in `N`. -/
 public theorem etaleDerivedCohomologyDirectImageEquiv_comp (f : Y ⟶ X) (p : ℤ)
-    {N N' : DerivedCategory (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})}
-    (w : etaleDerivedCohomology.{u, v} X p ((etaleAbelianDerivedDirectImage.{u, v} f).obj N))
-    (h : N ⟶ N') :
+    {N N' : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+      DerivedCategory (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})}
+    (w : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+      haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+      etaleDerivedCohomology.{u, v} X p ((etaleAbelianDerivedDirectImage.{u, v} f).obj N))
+    (h : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+      N ⟶ N') :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
     etaleDerivedCohomologyDirectImageEquiv.{u, v} f p N'
         (w ≫ (etaleAbelianDerivedDirectImage.{u, v} f).map h) =
-      etaleDerivedCohomologyDirectImageEquiv.{u, v} f p N w ≫ h := by
+      etaleDerivedCohomologyDirectImageEquiv.{u, v} f p N w ≫ h :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+  by
   rw [etaleDerivedCohomologyDirectImageEquiv_apply, etaleDerivedCohomologyDirectImageEquiv_apply,
     Adjunction.homEquiv_naturality_right_symm, Category.assoc]
 
 /-- **Under `H^p(X, Rf_* f⁻¹ K) ≅ H^p(Y, f⁻¹ K)`, the unit `K ⟶ Rf_* f⁻¹ K` induces the
 restriction map.** -/
 public theorem etaleDerivedCohomologyDirectImageEquiv_comp_unit (f : Y ⟶ X) (p : ℤ)
-    {K : DerivedCategory (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})}
-    (x : etaleDerivedCohomology.{u, v} X p K) :
+    {K : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+      DerivedCategory (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})}
+    (x : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+      etaleDerivedCohomology.{u, v} X p K) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
     etaleDerivedCohomologyDirectImageEquiv.{u, v} f p _
         (x ≫ (etaleAbelianDerivedAdjunction.{u, v} f).unit.app K) =
-      etaleDerivedCohomologyRestriction.{u, v} f p K x := by
+      etaleDerivedCohomologyRestriction.{u, v} f p K x :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+  by
   rw [etaleDerivedCohomologyDirectImageEquiv_apply, etaleDerivedCohomologyRestriction_apply,
     Adjunction.homEquiv_naturality_left_symm, Adjunction.homEquiv_counit]
   simp
@@ -198,7 +258,11 @@ public theorem etaleDerivedCohomologyDirectImageEquiv_comp_unit (f : Y ⟶ X) (p
 /-- The identification `ℤ_X[-(p+1)] ≅ ℤ_X[-p][-1]`: the shift of a single complex, through the
 commutation of the derived inverse image along `X ⟶ Spec ℤ` with the shift. -/
 public def etaleConstantIntegersShiftIso (X : Scheme.{u}) (p : ℤ) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
     etaleConstantIntegers.{u, v} X (p + 1) ≅ (etaleConstantIntegers.{u, v} X p)⟦(-1 : ℤ)⟧ :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v}
+    (Spec (CommRingCat.of (ULift.{u} ℤ)))
   (etaleAbelianDerivedInverseImage.{u, v} (toSpecULiftZ X)).mapIso
       (((DerivedCategory.singleFunctors _).shiftIso (-1) (p + 1) p (by omega)).app _).symm ≪≫
     ((etaleAbelianDerivedInverseImage.{u, v} (toSpecULiftZ X)).commShiftIso (-1 : ℤ)).app _
@@ -206,25 +270,35 @@ public def etaleConstantIntegersShiftIso (X : Scheme.{u}) (p : ℤ) :
 /-- The map `Hom(ℤ_X[-p], M[1]) ⟶ H^{p+1}(X, M)`: shift by `-1`, then identify
 `ℤ_X[-(p+1)] ≅ ℤ_X[-p][-1]` and `M[1][-1] ≅ M`. -/
 public def etaleDerivedCohomologyShiftHom (X : Scheme.{u}) (p : ℤ)
-    (M : DerivedCategory (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})) :
+    (M : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+      DerivedCategory (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
     (etaleConstantIntegers.{u, v} X p ⟶ M⟦(1 : ℤ)⟧) →+ etaleDerivedCohomology.{u, v} X (p + 1) M :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
   (Preadditive.leftComp _ (etaleConstantIntegersShiftIso.{u, v} X p).hom).comp
     ((Preadditive.rightComp _ ((shiftFunctorCompIsoId _ (1 : ℤ) (-1) (by omega)).hom.app M)).comp
       (shiftFunctor _ (-1 : ℤ)).mapAddHom)
 
 /-- The map `Hom(ℤ_X[-p], M[1]) ⟶ H^{p+1}(X, M)`, written out. -/
 public theorem etaleDerivedCohomologyShiftHom_apply (X : Scheme.{u}) (p : ℤ)
-    {M : DerivedCategory (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})}
-    (y : etaleConstantIntegers.{u, v} X p ⟶ M⟦(1 : ℤ)⟧) :
+    {M : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+      DerivedCategory (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})}
+    (y : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+      etaleConstantIntegers.{u, v} X p ⟶ M⟦(1 : ℤ)⟧) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
     etaleDerivedCohomologyShiftHom.{u, v} X p M y =
       (etaleConstantIntegersShiftIso.{u, v} X p).hom ≫ y⟦(-1 : ℤ)⟧' ≫
         (shiftFunctorCompIsoId _ (1 : ℤ) (-1) (by omega)).hom.app M :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
   rfl
 
 /-- **`Hom(ℤ_X[-p], M[1]) ≅ H^{p+1}(X, M)`**: the shift is an equivalence. -/
 public def etaleDerivedCohomologyShiftEquiv (X : Scheme.{u}) (p : ℤ)
-    (M : DerivedCategory (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})) :
+    (M : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+      DerivedCategory (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
     (etaleConstantIntegers.{u, v} X p ⟶ M⟦(1 : ℤ)⟧) ≃+ etaleDerivedCohomology.{u, v} X (p + 1) M :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
   AddEquiv.ofBijective (etaleDerivedCohomologyShiftHom.{u, v} X p M) (by
     refine ⟨fun y y' h ↦ ?_, fun x ↦ ?_⟩
     · simp only [etaleDerivedCohomologyShiftHom_apply, cancel_epi, cancel_mono] at h
@@ -236,10 +310,17 @@ public def etaleDerivedCohomologyShiftEquiv (X : Scheme.{u}) (p : ℤ)
 
 /-- The identification `Hom(ℤ_X[-p], M[1]) ≅ H^{p+1}(X, M)` is natural in `M`. -/
 public theorem etaleDerivedCohomologyShiftEquiv_comp (X : Scheme.{u}) (p : ℤ)
-    {M M' : DerivedCategory (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})}
-    (y : etaleConstantIntegers.{u, v} X p ⟶ M⟦(1 : ℤ)⟧) (h : M ⟶ M') :
+    {M M' : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+      DerivedCategory (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})}
+    (y : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+      etaleConstantIntegers.{u, v} X p ⟶ M⟦(1 : ℤ)⟧)
+    (h : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+      M ⟶ M') :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
     etaleDerivedCohomologyShiftEquiv.{u, v} X p M' (y ≫ h⟦(1 : ℤ)⟧') =
-      etaleDerivedCohomologyShiftEquiv.{u, v} X p M y ≫ h := by
+      etaleDerivedCohomologyShiftEquiv.{u, v} X p M y ≫ h :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+  by
   have hn := (shiftFunctorCompIsoId (DerivedCategory (Sheaf X.smallEtaleTopology
     AddCommGrpCat.{max (u + 1) v})) (1 : ℤ) (-1) (by omega)).hom.naturality h
   simp only [Functor.comp_map, Functor.id_map] at hn
@@ -249,9 +330,13 @@ public theorem etaleDerivedCohomologyShiftEquiv_comp (X : Scheme.{u}) (p : ℤ)
 /-- The identification `ℤ_Y[-p] ≅ ℤ_Y[0][-p]` of the constant sheaf placed in degree `p` with the
 shift of the constant sheaf placed in degree `0`, `ℤ_Y` being Mathlib's constant sheaf on `ℤ`. -/
 public def etaleConstantIntegersIsoShift (Y : Scheme.{u}) (p : ℤ) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
     etaleConstantIntegers.{u, v} Y p ≅
       ((DerivedCategory.singleFunctor _ 0).obj ((constantSheaf Y.smallEtaleTopology
         AddCommGrpCat.{max (u + 1) v}).obj (AddCommGrpCat.of (ULift ℤ))))⟦-p⟧ :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v}
+    (Spec (CommRingCat.of (ULift.{u} ℤ)))
   (etaleAbelianDerivedInverseImage.{u, v} (toSpecULiftZ Y)).mapIso
       (((DerivedCategory.singleFunctors _).shiftIso (-p) p 0 (by omega)).app _).symm ≪≫
     ((etaleAbelianDerivedInverseImage.{u, v} (toSpecULiftZ Y)).commShiftIso (-p)).app _ ≪≫
@@ -265,10 +350,13 @@ public def etaleConstantIntegersIsoShift (Y : Scheme.{u}) (p : ℤ) :
 constant sheaf `ℤ_Y` placed in degree `0`; for `M` a sheaf `F` placed in degree `0` this is the
 description of Mathlib's `Sheaf.H F p = Ext^p(ℤ_Y, F)` in the derived category. -/
 public def etaleDerivedCohomologyEquivShiftedHom (Y : Scheme.{u}) (p : ℤ)
-    (M : DerivedCategory (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})) :
+    (M : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+      DerivedCategory (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
     etaleDerivedCohomology.{u, v} Y p M ≃+
       ShiftedHom ((DerivedCategory.singleFunctor _ 0).obj ((constantSheaf Y.smallEtaleTopology
         AddCommGrpCat.{max (u + 1) v}).obj (AddCommGrpCat.of (ULift ℤ)))) M p :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
   (AddEquiv.ofBijective (Preadditive.leftComp M (etaleConstantIntegersIsoShift.{u, v} Y p).inv)
       ⟨fun _ _ h ↦ (cancel_epi _).mp h, fun x ↦ ⟨(etaleConstantIntegersIsoShift.{u, v} Y p).hom ≫ x,
         by simp [Preadditive.leftComp]⟩⟩).trans

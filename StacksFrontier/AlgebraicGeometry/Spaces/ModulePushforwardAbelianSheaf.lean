@@ -112,7 +112,7 @@ def modulePushforwardCompToSheafIso (f : X ⟶ Y)
         smallEtaleAbelianPushforward.{u} B S hS f hf :=
   letI := (smallBaseChange_isMorphismOfSites B S hS f hf).toIsContinuous
   Stacks.Sheaves.ToposPullback.pullbackModuleCompToSheafIso
-    (SmallEtale.topology B S hS Y.1) (SmallEtale.topology B S hS X.1)
+    (SmallEtale.topology B S hS Y.obj) (SmallEtale.topology B S hS X.obj)
     (smallBaseChange B S hS f hf) (structureRingSheaf B S hS X)
     (smallEtaleDirectImage B S hS f) (smallEtaleDirectImageIsoSheafPushforward B S hS f hf)
 
@@ -125,7 +125,7 @@ def modulePullbackCompToSheafIso (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) :
     modulePullback B S hS f ⋙ SheafOfModules.toSheaf.{u} (structureRingSheaf B S hS X) ≅
       SheafOfModules.toSheaf.{u} (structureRingSheaf B S hS Y) ⋙
         (smallEtalePostcomp B S hS f hf).sheafPushforwardContinuous AddCommGrpCat.{u}
-          (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Y.1) :=
+          (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS Y.obj) :=
   Functor.isoWhiskerRight (modulePullbackIsoEtaleModulePullback B S hS f hf)
     (SheafOfModules.toSheaf.{u} (structureRingSheaf B S hS X))
 

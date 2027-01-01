@@ -175,10 +175,10 @@ def Hom.pullbackModulesToposIso :
 is a morphism of the associated ringed sites: a `RingedToposSiteHom` asks only for continuity
 of `u`, and a morphism of ringed sites is the same two data together with the stronger
 property. -/
-def Hom.ofRingedToposSiteHom {X' Y' : AlgebraicGeometry.RingedTopos.{u, u, u}}
+def Hom.ofRingedToposSiteHom {X' Y' : AlgebraicGeometry.RingedSite.{u, u, u}}
     (g : AlgebraicGeometry.RingedToposSiteHom X' Y')
     (hmos : g.u.IsMorphismOfSites Y'.J X'.J) :
-    RingedSite.Hom X'.toRingedSite Y'.toRingedSite where
+    RingedSite.Hom X' Y' where
   u := g.u
   isMorphismOfSites := hmos
   fsharp := g.fSharp
@@ -187,7 +187,7 @@ def Hom.ofRingedToposSiteHom {X' Y' : AlgebraicGeometry.RingedTopos.{u, u, u}}
 `AlgebraicGeometry.RingedSite.Hom.ofRingedToposSiteHom g hmos` is `g`. -/
 @[simp]
 theorem Hom.toRingedToposSiteHom_ofRingedToposSiteHom
-    {X' Y' : AlgebraicGeometry.RingedTopos.{u, u, u}}
+    {X' Y' : AlgebraicGeometry.RingedSite.{u, u, u}}
     (g : AlgebraicGeometry.RingedToposSiteHom X' Y')
     (hmos : g.u.IsMorphismOfSites Y'.J X'.J) :
     (Hom.ofRingedToposSiteHom g hmos).toRingedToposSiteHom = g :=

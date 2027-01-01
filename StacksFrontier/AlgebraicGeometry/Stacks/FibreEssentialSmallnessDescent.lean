@@ -94,7 +94,7 @@ theorem essentiallySmall_fiber_of_localEssSurj (f : 𝒱 ⟶ 𝒳)
     (hlift : ∀ (V : BigFppfOver B S hS) (y : 𝒳.val.p.Fiber V),
       ∃ R ∈ BigFppfOver.topology B S hS V,
         ∀ ⦃T : BigFppfOver B S hS⦄ ⦃k : T ⟶ V⦄, R.arrows k →
-          ∃ (z : 𝒱.val.obj) (φ : (CatFiberedInGroupoids.homFunctor f).obj z ⟶ y.1),
+          ∃ (z : 𝒱.val.obj) (φ : (CatFiberedInGroupoids.homFunctor f).obj z ⟶ y.val),
             𝒳.val.p.IsHomLift k φ)
     (U : BigFppfOver B S hS) : EssentiallySmall.{u} (𝒳.val.p.Fiber U) := by
   classical
@@ -119,7 +119,7 @@ theorem essentiallySmall_fiber_of_localEssSurj (f : 𝒱 ⟶ 𝒳)
   set zT : 𝒱.val.p.Fiber T := Functor.Fiber.mk ((Functor.congr_obj hG z).symm.trans hzb)
   have hmk : (Functor.Fiber.mapOfComp 𝒱.val.p 𝒳.val.p G hG T).obj zT
       = (Functor.Fiber.mk hzb : 𝒳.val.p.Fiber T) := rfl
-  exact ⟨toSkeleton zT, ⟨(Functor.Restriction.ofCartesian hzb x.2 φ hcart).fiberIso ≪≫
+  exact ⟨toSkeleton zT, ⟨(Functor.Restriction.ofCartesian hzb x.property φ hcart).fiberIso ≪≫
     eqToIso hmk.symm ≪≫
     ((Functor.Fiber.mapOfComp 𝒱.val.p 𝒳.val.p G hG T).mapIso
       (fromSkeletonToSkeletonIso zT)).symm⟩⟩
@@ -137,16 +137,16 @@ theorem essentiallySmall_fiber_of_flatPresentation (f : 𝒱 ⟶ 𝒳)
     (hess : ∀ V : BigFppfOver B S hS, EssentiallySmall.{u} (𝒱.val.p.Fiber V))
     (hf : IsRepresentableByAlgebraicSpaces B S hS f.hom)
     (hprop : ∀ (V : BigFppfOver B S hS)
-      (y : BigFppfOver B V.left.1 V.left.2 ⥤ 𝒳.val.obj)
+      (y : BigFppfOver B V.left.obj V.left.property ⥤ 𝒳.val.obj)
       (_hy : y ⋙ 𝒳.val.p = Over.map V.hom)
-      (F : (BigFppfOver B V.left.1 V.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B V.left.1 V.left.2 F),
+      (F : (BigFppfOver B V.left.obj V.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B V.left.obj V.left.property F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map V.hom) 𝒱.val.p 𝒳.val.p y
           (CatFiberedInGroupoids.homFunctor f))
         (presheafOfCategories (F ⋙ typeToCat)).p) →
       (let g := (algebraicSpaceMap B S hS V
-        ((spacesOverSmallerBaseFunctor B V.left.1 S V.left.2 hS V.hom).obj ⟨F, hF⟩)).hom
+        ((spacesOverSmallerBaseFunctor B V.left.obj S V.left.property hS V.hom).obj ⟨F, hF⟩)).hom
        Space.IsSurjective B S hS g ∧ Space.IsFlat B S hS g ∧
          Space.IsLocallyOfFinitePresentation B S hS g))
     (U : BigFppfOver B S hS) : EssentiallySmall.{u} (𝒳.val.p.Fiber U) :=

@@ -90,7 +90,7 @@ attribute [local instance] HasDerivedCategory.standard
 
 namespace Stacks.Sheaves.DerivedPullback
 
-variable {X Y : RingedTopos.{u, u, u}}
+variable {X Y : RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
@@ -184,7 +184,7 @@ variable (K : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.r
 `HomologicalComplex.mapBifunctor`. -/
 def singleTensorComparisonTarget :
     ((canonicalDerivedTensorProduct Y.O).tensor.obj (DerivedCategory.Q.obj K)).obj
-        (DerivedTensorProduct.singleUnitObject Y.toRingedSite q) ≅
+        (DerivedTensorProduct.singleUnitObject Y q) ≅
       DerivedCategory.Q.obj (HomologicalComplex.mapBifunctor K (singleUnitComplex Y.O q)
         (Stacks.SheafOfModules.Tensor.sheafTensor Y.O) (ComplexShape.up ℤ)) :=
   (canonicalDerivedTensorProduct Y.O).comparison K (singleUnitComplex Y.O q) hK
@@ -225,7 +225,7 @@ def singleTensorComparisonSource :
 def singleComparisonSource :
     ((canonicalDerivedTensorProduct X.O).tensor.obj
           (DerivedCategory.Q.obj ((pullbackComplex f).obj K))).obj
-        (DerivedTensorProduct.singleUnitObject X.toRingedSite q) ≅
+        (DerivedTensorProduct.singleUnitObject X q) ≅
       DerivedCategory.Q.obj (HomologicalComplex.mapBifunctor ((pullbackComplex f).obj K)
         (singleUnitComplex X.O q)
         (Stacks.SheafOfModules.Tensor.sheafTensor X.O) (ComplexShape.up ℤ)) :=
@@ -236,7 +236,7 @@ def singleComparisonSource :
 def singleModelLeft :
     (derivedPullback f).obj
         (((canonicalDerivedTensorProduct Y.O).tensor.obj (DerivedCategory.Q.obj K)).obj
-          (DerivedTensorProduct.singleUnitObject Y.toRingedSite q)) ≅
+          (DerivedTensorProduct.singleUnitObject Y q)) ≅
       DerivedCategory.Q.obj ((pullbackComplex f).obj
         (HomologicalComplex.mapBifunctor K (singleUnitComplex Y.O q)
           (Stacks.SheafOfModules.Tensor.sheafTensor Y.O) (ComplexShape.up ℤ))) :=
@@ -247,7 +247,7 @@ def singleModelLeft :
 def singleModelRight :
     ((canonicalDerivedTensorProduct X.O).tensor.obj
           ((derivedPullback f).obj (DerivedCategory.Q.obj K))).obj
-        ((derivedPullback f).obj (DerivedTensorProduct.singleUnitObject Y.toRingedSite q)) ≅
+        ((derivedPullback f).obj (DerivedTensorProduct.singleUnitObject Y q)) ≅
       DerivedCategory.Q.obj ((pullbackComplex f).obj
         (HomologicalComplex.mapBifunctor K (singleUnitComplex Y.O q)
           (Stacks.SheafOfModules.Tensor.sheafTensor Y.O) (ComplexShape.up ℤ))) :=
@@ -276,7 +276,7 @@ theorem singleModelRight_hom :
               (singleUnitFlatPullbackIso f hmos q).hom) :
             (((derivedPullback f).obj (DerivedCategory.Q.obj K),
                 (derivedPullback f).obj
-                  (DerivedTensorProduct.singleUnitObject Y.toRingedSite q)) : _ × _) ⟶
+                  (DerivedTensorProduct.singleUnitObject Y q)) : _ × _) ⟶
               (DerivedCategory.Q.obj ((pullbackComplex f).obj K),
                 DerivedCategory.Q.obj
                   ((pullbackComplex f).obj (singleUnitComplex Y.O q)))) ≫
@@ -288,7 +288,7 @@ theorem singleModelRight_hom :
 omit [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
 /-- **The twisted unitor of `⊗^𝐋_{𝒪_D}` at `QK`**, in the ascribed spellings. -/
 theorem singleUnitorIso_target_eq :
-    (DerivedTensorProduct.singleUnitorIso Y.toRingedSite
+    (DerivedTensorProduct.singleUnitorIso Y
         (canonicalDerivedTensorProduct Y.O) q).hom.app (DerivedCategory.Q.obj K) =
       (singleTensorComparisonTarget K hK q).hom ≫
         DerivedCategory.Q.map (mapBifunctorSingleUnitIso Y.O K q).hom ≫
@@ -312,13 +312,13 @@ omit [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
       (ComplexShape.up ℤ))] in
 /-- **The twisted unitor of `⊗^𝐋_{𝒪_C}` at `Q(f^*K)`**, in the ascribed spellings. -/
 theorem singleUnitorIso_source_eq :
-    (DerivedTensorProduct.singleUnitorIso X.toRingedSite
+    (DerivedTensorProduct.singleUnitorIso X
           (canonicalDerivedTensorProduct X.O) q).hom.app
         (DerivedCategory.Q.obj ((pullbackComplex f).obj K)) =
       (singleComparisonSource f K q).hom ≫
         DerivedCategory.Q.map (mapBifunctorSingleUnitIso X.O ((pullbackComplex f).obj K) q).hom ≫
           (DerivedCategory.Q.commShiftIso (-q)).hom.app ((pullbackComplex f).obj K) :=
-  DerivedTensorProduct.singleUnitorIso_hom_app_q X.toRingedSite
+  DerivedTensorProduct.singleUnitorIso_hom_app_q X
     (canonicalDerivedTensorProduct X.O) q ((pullbackComplex f).obj K)
 
 omit [(pullbackOnHomotopy f).HasLeftDerivedFunctor
@@ -334,7 +334,7 @@ theorem singleComparisonSource_naturality :
               DerivedCategory.Q.obj
                 ((pullbackComplex f).obj (singleUnitComplex Y.O q))) : _ × _) ⟶
             (DerivedCategory.Q.obj ((pullbackComplex f).obj K),
-              DerivedTensorProduct.singleUnitObject X.toRingedSite q)) ≫
+              DerivedTensorProduct.singleUnitObject X q)) ≫
       (singleComparisonSource f K q).hom =
     (singleTensorComparisonSource f hmos K hK hflatK q).hom ≫
       DerivedCategory.Q.map (HomologicalComplex.mapBifunctorMap
@@ -433,7 +433,7 @@ target followed by the commutation of `Lf^*` with the shift.** -/
 theorem singleModelLeft_inv_singleUnitor :
     (singleModelLeft f hmos K hK hflatK q).inv ≫
         ((derivedPullback f).map
-            ((DerivedTensorProduct.singleUnitorIso Y.toRingedSite
+            ((DerivedTensorProduct.singleUnitorIso Y
               (canonicalDerivedTensorProduct Y.O) q).hom.app (DerivedCategory.Q.obj K)) ≫
           ((derivedPullback f).commShiftIso (-q)).hom.app (DerivedCategory.Q.obj K)) =
       DerivedCategory.Q.map
@@ -458,10 +458,10 @@ theorem singleModelRight_hom_singleUnitor :
               derivedPullbackSingleUnitMap f hmos q) :
             (((derivedPullback f).obj (DerivedCategory.Q.obj K),
                 (derivedPullback f).obj
-                  (DerivedTensorProduct.singleUnitObject Y.toRingedSite q)) : _ × _) ⟶
+                  (DerivedTensorProduct.singleUnitObject Y q)) : _ × _) ⟶
               ((derivedPullback f).obj (DerivedCategory.Q.obj K),
-                DerivedTensorProduct.singleUnitObject X.toRingedSite q)) ≫
-        (DerivedTensorProduct.singleUnitorIso X.toRingedSite
+                DerivedTensorProduct.singleUnitObject X q)) ≫
+        (DerivedTensorProduct.singleUnitorIso X
             (canonicalDerivedTensorProduct X.O) q).hom.app
           ((derivedPullback f).obj (DerivedCategory.Q.obj K)) =
       (singleModelRight f hmos K hK hflatK q).hom ≫
@@ -475,14 +475,14 @@ theorem singleModelRight_hom_singleUnitor :
             derivedPullbackSingleUnitMap f hmos q) :
           (((derivedPullback f).obj (DerivedCategory.Q.obj K),
               (derivedPullback f).obj
-                (DerivedTensorProduct.singleUnitObject Y.toRingedSite q)) : _ × _) ⟶
+                (DerivedTensorProduct.singleUnitObject Y q)) : _ × _) ⟶
             ((derivedPullback f).obj (DerivedCategory.Q.obj K),
-              DerivedTensorProduct.singleUnitObject X.toRingedSite q)) =
+              DerivedTensorProduct.singleUnitObject X q)) =
         (((flatPullbackIso f hmos K hK hflatK).hom ×ₘ
             (singleUnitFlatPullbackIso f hmos q).hom) :
             (((derivedPullback f).obj (DerivedCategory.Q.obj K),
                 (derivedPullback f).obj
-                  (DerivedTensorProduct.singleUnitObject Y.toRingedSite q)) : _ × _) ⟶
+                  (DerivedTensorProduct.singleUnitObject Y q)) : _ × _) ⟶
               (DerivedCategory.Q.obj ((pullbackComplex f).obj K),
                 DerivedCategory.Q.obj
                   ((pullbackComplex f).obj (singleUnitComplex Y.O q)))) ≫
@@ -492,19 +492,19 @@ theorem singleModelRight_hom_singleUnitor :
                   DerivedCategory.Q.obj
                     ((pullbackComplex f).obj (singleUnitComplex Y.O q))) : _ × _) ⟶
                 (DerivedCategory.Q.obj ((pullbackComplex f).obj K),
-                  DerivedTensorProduct.singleUnitObject X.toRingedSite q)) ≫
+                  DerivedTensorProduct.singleUnitObject X q)) ≫
             (((flatPullbackIso f hmos K hK hflatK).inv ×ₘ
-                𝟙 (DerivedTensorProduct.singleUnitObject X.toRingedSite q)) :
+                𝟙 (DerivedTensorProduct.singleUnitObject X q)) :
               ((DerivedCategory.Q.obj ((pullbackComplex f).obj K),
-                  DerivedTensorProduct.singleUnitObject X.toRingedSite q) : _ × _) ⟶
+                  DerivedTensorProduct.singleUnitObject X q) : _ × _) ⟶
                 ((derivedPullback f).obj (DerivedCategory.Q.obj K),
-                  DerivedTensorProduct.singleUnitObject X.toRingedSite q))) := by
+                  DerivedTensorProduct.singleUnitObject X q))) := by
     rw [derivedPullbackSingleUnitMap]
     apply Prod.ext <;> simp
   rw [hsplit, CategoryTheory.Functor.map_comp, CategoryTheory.Functor.map_comp,
     singleModelRight_hom]
   simp only [Category.assoc]
-  rw [DerivedTensorProduct.singleUnitorIso_uncurry_naturality X.toRingedSite
+  rw [DerivedTensorProduct.singleUnitorIso_uncurry_naturality X
       (canonicalDerivedTensorProduct X.O) q (flatPullbackIso f hmos K hK hflatK).inv,
     singleUnitorIso_source_eq f K q]
   simp only [Category.assoc]
@@ -529,25 +529,25 @@ five-step chain are then `singleModelLeft_inv_singleUnitor` and
 theorem derivedPullbackTensorIso_singleUnitor_model :
     (derivedPullbackTensorIso f hmos).hom.app
           (DerivedCategory.Q.obj K,
-            DerivedTensorProduct.singleUnitObject Y.toRingedSite q) ≫
+            DerivedTensorProduct.singleUnitObject Y q) ≫
         (Functor.uncurry.obj (canonicalDerivedTensorProduct X.O).tensor).map
             ((𝟙 ((derivedPullback f).obj (DerivedCategory.Q.obj K)) ×ₘ
                 derivedPullbackSingleUnitMap f hmos q) :
               (((derivedPullback f).obj (DerivedCategory.Q.obj K),
                   (derivedPullback f).obj
-                    (DerivedTensorProduct.singleUnitObject Y.toRingedSite q)) : _ × _) ⟶
+                    (DerivedTensorProduct.singleUnitObject Y q)) : _ × _) ⟶
                 ((derivedPullback f).obj (DerivedCategory.Q.obj K),
-                  DerivedTensorProduct.singleUnitObject X.toRingedSite q)) ≫
-          (DerivedTensorProduct.singleUnitorIso X.toRingedSite
+                  DerivedTensorProduct.singleUnitObject X q)) ≫
+          (DerivedTensorProduct.singleUnitorIso X
               (canonicalDerivedTensorProduct X.O) q).hom.app
             ((derivedPullback f).obj (DerivedCategory.Q.obj K)) =
       (derivedPullback f).map
-          ((DerivedTensorProduct.singleUnitorIso Y.toRingedSite
+          ((DerivedTensorProduct.singleUnitorIso Y
             (canonicalDerivedTensorProduct Y.O) q).hom.app (DerivedCategory.Q.obj K)) ≫
         ((derivedPullback f).commShiftIso (-q)).hom.app (DerivedCategory.Q.obj K) := by
   have hmodel : (derivedPullbackTensorIso f hmos).hom.app
         (DerivedCategory.Q.obj K,
-          DerivedTensorProduct.singleUnitObject Y.toRingedSite q) =
+          DerivedTensorProduct.singleUnitObject Y q) =
       (singleModelLeft f hmos K hK hflatK q).hom ≫
         (singleModelRight f hmos K hK hflatK q).inv :=
     derivedPullbackTensorIso_hom_app_q_models f hmos
@@ -578,18 +578,18 @@ localization functor of the K-flat complexes with flat terms. -/
 theorem derivedPullbackTensorIso_singleUnitor (q : ℤ)
     (Z : DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))) :
     (derivedPullbackTensorIso f hmos).hom.app
-          (Z, DerivedTensorProduct.singleUnitObject Y.toRingedSite q) ≫
+          (Z, DerivedTensorProduct.singleUnitObject Y q) ≫
         (Functor.uncurry.obj (canonicalDerivedTensorProduct X.O).tensor).map
             ((𝟙 ((derivedPullback f).obj Z) ×ₘ derivedPullbackSingleUnitMap f hmos q) :
               (((derivedPullback f).obj Z,
                   (derivedPullback f).obj
-                    (DerivedTensorProduct.singleUnitObject Y.toRingedSite q)) : _ × _) ⟶
+                    (DerivedTensorProduct.singleUnitObject Y q)) : _ × _) ⟶
                 ((derivedPullback f).obj Z,
-                  DerivedTensorProduct.singleUnitObject X.toRingedSite q)) ≫
-          (DerivedTensorProduct.singleUnitorIso X.toRingedSite
+                  DerivedTensorProduct.singleUnitObject X q)) ≫
+          (DerivedTensorProduct.singleUnitorIso X
               (canonicalDerivedTensorProduct X.O) q).hom.app ((derivedPullback f).obj Z) =
       (derivedPullback f).map
-          ((DerivedTensorProduct.singleUnitorIso Y.toRingedSite
+          ((DerivedTensorProduct.singleUnitorIso Y
             (canonicalDerivedTensorProduct Y.O) q).hom.app Z) ≫
         ((derivedPullback f).commShiftIso (-q)).hom.app Z := by
   have := flatKFlatModelsQ_isLocalization Y
@@ -601,15 +601,15 @@ theorem derivedPullbackTensorIso_singleUnitor (q : ℤ)
     (Functor.uncurry.obj (canonicalDerivedTensorProduct Y.O).tensor)
     (Functor.uncurry.obj (canonicalDerivedTensorProduct X.O).tensor)
     (derivedPullbackTensorIso f hmos).hom
-    (fun W => (DerivedTensorProduct.singleUnitorIso Y.toRingedSite
+    (fun W => (DerivedTensorProduct.singleUnitorIso Y
       (canonicalDerivedTensorProduct Y.O) q).app W)
-    (fun W => (DerivedTensorProduct.singleUnitorIso X.toRingedSite
+    (fun W => (DerivedTensorProduct.singleUnitorIso X
       (canonicalDerivedTensorProduct X.O) q).app W)
     ((derivedPullback f).commShiftIso (-q)).hom
     (derivedPullbackSingleUnitMap f hmos q)
-    (fun u => DerivedTensorProduct.singleUnitorIso_uncurry_naturality Y.toRingedSite
+    (fun u => DerivedTensorProduct.singleUnitorIso_uncurry_naturality Y
       (canonicalDerivedTensorProduct Y.O) q u)
-    (fun u => DerivedTensorProduct.singleUnitorIso_uncurry_naturality X.toRingedSite
+    (fun u => DerivedTensorProduct.singleUnitorIso_uncurry_naturality X
       (canonicalDerivedTensorProduct X.O) q u) i h
   refine key ((flatKFlatModelsQ Y).objObjPreimageIso Z).symm ?_
   set e := (flatKFlatModelsQ Y).objPreimage Z
@@ -623,7 +623,7 @@ end Stacks.Sheaves.DerivedPullback
 
 namespace Stacks.Cohomology.ProjectionFormulaOnRingedTopoi
 
-variable {X Y : RingedTopos.{u, u, u}}
+variable {X Y : RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
@@ -658,7 +658,7 @@ theorem isIso_projectionFormulaMap_singleUnitComplex (q : ℤ)
     (E : DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))) :
     IsIso (projectionFormulaMap f hmos E
       (Stacks.DerivedTensor.RingedSite.DerivedTensorProduct.singleUnitObject
-        Y.toRingedSite q)) := by
+        Y q)) := by
   have := Stacks.Sheaves.DerivedPullback.isIso_derivedPullbackSingleUnitMap f hmos q
   exact Stacks.AlgebraicGeometry.ProjectionFormula.isIso_adjunctionTensorMap_shiftedUnitObj
     (Stacks.Cohomology.DerivedPullbackOnRingedTopoi.derivedAdjunction f hmos)
@@ -666,13 +666,13 @@ theorem isIso_projectionFormulaMap_singleUnitComplex (q : ℤ)
     (Functor.uncurry.obj (canonicalDerivedTensorProduct X.O).tensor)
     (Stacks.Sheaves.DerivedPullback.derivedPullbackTensorIso f hmos).hom (-q)
     (fun W => (Stacks.DerivedTensor.RingedSite.DerivedTensorProduct.singleUnitorIso
-      Y.toRingedSite (canonicalDerivedTensorProduct Y.O) q).app W)
+      Y (canonicalDerivedTensorProduct Y.O) q).app W)
     (fun W => (Stacks.DerivedTensor.RingedSite.DerivedTensorProduct.singleUnitorIso
-      X.toRingedSite (canonicalDerivedTensorProduct X.O) q).app W)
+      X (canonicalDerivedTensorProduct X.O) q).app W)
     (asIso (Stacks.Sheaves.DerivedPullback.derivedPullbackSingleUnitMap f hmos q))
     (fun u =>
       Stacks.DerivedTensor.RingedSite.DerivedTensorProduct.singleUnitorIso_uncurry_naturality
-        X.toRingedSite (canonicalDerivedTensorProduct X.O) q u)
+        X (canonicalDerivedTensorProduct X.O) q u)
     (fun Z => Stacks.Sheaves.DerivedPullback.derivedPullbackTensorIso_singleUnitor f hmos q Z) E
 
 /-- **The base case of [Stacks, Tag 0944]: Equation 21.50.0.1 is invertible at the structure

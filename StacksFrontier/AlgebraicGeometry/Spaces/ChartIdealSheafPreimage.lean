@@ -77,41 +77,41 @@ cut out by the affine opens of `A` (`AlgebraicGeometry.Space.idealSheafDataOfCha
 base changing the closed immersion `Z ⟶ X` along `A ⟶ X` and taking the kernel of pullback of
 regular functions. -/
 theorem ker_rep_snd_eq_idealSheafDataOfChart (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.1) (A : SmallEtale B S hS X.1) :
-    ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd A.1.hom)).ker =
+    (Z : ClosedSubspaces B S hS X.obj) (A : SmallEtale B S hS X.obj) :
+    ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd A.obj.hom)).ker =
       idealSheafDataOfChart B S hS X (definingIdealSheaf B S hS X Z)
         (definingIdealSheaf_isCartesianOnAffineCharts B S hS X Z) A := by
   refine Scheme.IdealSheafData.ext (funext fun V ↦ ?_)
   have hVaff : IsAffine ((BigFppfOver.toScheme B S hS).obj
-      (openChart B S hS X.1 A V.1).1.left) := V.2
+      (openChart B S hS X.obj A V.val).obj.left) := V.property
   have hTop : IsAffineOpen (⊤ : ((BigFppfOver.toScheme B S hS).obj
-      (openChart B S hS X.1 A V.1).1.left).Opens) := isAffineOpen_top _
+      (openChart B S hS X.obj A V.val).obj.left).Opens) := isAffineOpen_top _
   have haff : ((BigFppfOver.toScheme B S hS).map
-        (Z.2.2.rep.snd (openChart B S hS X.1 A V.1).1.hom)).ker =
+        (Z.property.2.rep.snd (openChart B S hS X.obj A V.val).obj.hom)).ker =
       Scheme.IdealSheafData.ofIdealTop
-        (definingIdealAt B S hS X Z (op (openChart B S hS X.1 A V.1))) :=
-    ker_rep_snd_eq_ofIdealTop_definingIdealAt B S hS X Z (openChart B S hS X.1 A V.1)
+        (definingIdealAt B S hS X Z (op (openChart B S hS X.obj A V.val))) :=
+    ker_rep_snd_eq_ofIdealTop_definingIdealAt B S hS X Z (openChart B S hS X.obj A V.val)
   have hcomap : ((BigFppfOver.toScheme B S hS).map
-        (Z.2.2.rep.snd (openChart B S hS X.1 A V.1).1.hom)).ker =
-      (((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd A.1.hom)).ker).comap V.1.ι := by
-    have h := schemeKer_snd_comp B S hS Z A.1.hom (openSubHom A.1.left V.1)
-    rwa [toScheme_map_openSubHom B S hS _ V.1] at h
-  have hsec : definingIdealAt B S hS X Z (op (openChart B S hS X.1 A V.1)) =
-      Ideal.map (V.1.topIso.inv.hom)
-        ((((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd A.1.hom)).ker).ideal V) := by
+        (Z.property.2.rep.snd (openChart B S hS X.obj A V.val).obj.hom)).ker =
+      (((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd A.obj.hom)).ker).comap V.val.ι := by
+    have h := schemeKer_snd_comp B S hS Z A.obj.hom (openSubHom A.obj.left V.val)
+    rwa [toScheme_map_openSubHom B S hS _ V.val] at h
+  have hsec : definingIdealAt B S hS X Z (op (openChart B S hS X.obj A V.val)) =
+      Ideal.map (V.val.topIso.inv.hom)
+        ((((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd A.obj.hom)).ker).ideal V) := by
     refine (Stacks.Divisors.ideal_ofIdealTop_top hTop _).symm.trans ?_
     refine (congrArg (fun J ↦ Scheme.IdealSheafData.ideal J ⟨⊤, hTop⟩)
       (haff.symm.trans hcomap)).trans ?_
     refine Eq.trans (Stacks.IdealSheaf.ideal_comap_appLE
-      (((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd A.1.hom)).ker) V.1.ι V
-      ⟨⊤, hTop⟩ V.1.ι_preimage_self.ge) ?_
+      (((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd A.obj.hom)).ker) V.val.ι V
+      ⟨⊤, hTop⟩ V.val.ι_preimage_self.ge) ?_
     exact congrArg (fun φ ↦ Ideal.map (CommRingCat.Hom.hom φ) _)
-      (appLE_ι_top_eq_topIso_inv V.1)
-  show (((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd A.1.hom)).ker).ideal V =
-    Ideal.map (openChartTopRingHom B S hS X A V.1)
-      (definingIdealAt B S hS X Z (op (openChart B S hS X.1 A V.1)))
+      (appLE_ι_top_eq_topIso_inv V.val)
+  change (((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd A.obj.hom)).ker).ideal V =
+    Ideal.map (openChartTopRingHom B S hS X A V.val)
+      (definingIdealAt B S hS X Z (op (openChart B S hS X.obj A V.val)))
   rw [hsec]
-  exact (map_topIso_hom_map_topIso_inv V.1 _).symm
+  exact (map_topIso_hom_map_topIso_inv V.val _).symm
 
 /-! ### The inverse image along a morphism of algebraic spaces -/
 
@@ -123,9 +123,9 @@ morphism of the big fppf category over `S` from the scheme of `A` to the scheme 
 `f`. Then the inverse image along `g` of the sheaf of ideals that `𝓘_Z` induces on `A'` is the
 sheaf of ideals that `𝓘_{f⁻¹(Z)}` induces on `A`. -/
 theorem comap_idealSheafDataOfChart_of_hom {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (Z : ClosedSubspaces B S hS X.1) (A : SmallEtale B S hS Y.1)
-    (A' : SmallEtale B S hS X.1) (g : A.1.left ⟶ A'.1.left)
-    (hg : yoneda.map g ≫ A'.1.hom = A.1.hom ≫ f.hom) :
+    (Z : ClosedSubspaces B S hS X.obj) (A : SmallEtale B S hS Y.obj)
+    (A' : SmallEtale B S hS X.obj) (g : A.obj.left ⟶ A'.obj.left)
+    (hg : yoneda.map g ≫ A'.obj.hom = A.obj.hom ≫ f.hom) :
     (idealSheafDataOfChart B S hS X (definingIdealSheaf B S hS X Z)
         (definingIdealSheaf_isCartesianOnAffineCharts B S hS X Z) A').comap
         ((BigFppfOver.toScheme B S hS).map g) =
@@ -134,11 +134,11 @@ theorem comap_idealSheafDataOfChart_of_hom {X Y : AlgebraicSpaces B S hS} (f : Y
         (definingIdealSheaf_isCartesianOnAffineCharts B S hS Y
           (preimageClosedSubspace f Z)) A := by
   have key : ((BigFppfOver.toScheme B S hS).map
-        ((preimageClosedSubspace f Z).2.2.rep.snd A.1.hom)).ker =
-      (((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd A'.1.hom)).ker).comap
+        ((preimageClosedSubspace f Z).property.2.rep.snd A.obj.hom)).ker =
+      (((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd A'.obj.hom)).ker).comap
         ((BigFppfOver.toScheme B S hS).map g) := by
     have h := schemeKer_snd_preimage B S hS f Z A
-    rwa [← hg, schemeKer_snd_comp B S hS Z A'.1.hom g] at h
+    rwa [← hg, schemeKer_snd_comp B S hS Z A'.obj.hom g] at h
   rw [← ker_rep_snd_eq_idealSheafDataOfChart B S hS Y (preimageClosedSubspace f Z) A,
     ← ker_rep_snd_eq_idealSheafDataOfChart B S hS X Z A', key]
 

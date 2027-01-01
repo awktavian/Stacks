@@ -64,9 +64,9 @@ structure CartesianLocallyFiniteTypeMorphismOfThickenings
   /-- The ambient target algebraic space `Y'`. -/
   Y' : AlgebraicSpaces B S hS
   /-- The smaller source algebraic space `X ⊂ X'`. -/
-  X : Subfunctor X'.1
+  X : Subfunctor X'.obj
   /-- The smaller target algebraic space `Y ⊂ Y'`. -/
-  Y : Subfunctor Y'.1
+  Y : Subfunctor Y'.obj
   /-- The source inclusion is a thickening. -/
   sourceThickening : IsThickening B S hS X' X
   /-- The target inclusion is a thickening. -/
@@ -90,7 +90,7 @@ abbrev f (T : CartesianLocallyFiniteTypeMorphismOfThickenings B S hS) :
 
 /-- The map between the ambient algebraic spaces. -/
 abbrev f' (T : CartesianLocallyFiniteTypeMorphismOfThickenings B S hS) :
-    T.X'.1 ⟶ T.Y'.1 := T.morphism.right
+    T.X'.obj ⟶ T.Y'.obj := T.morphism.right
 
 end CartesianLocallyFiniteTypeMorphismOfThickenings
 

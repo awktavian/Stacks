@@ -81,7 +81,7 @@ smaller one into all of `ι`. -/
 private theorem rename_rename_inclusion {s t : Finset ι} (hst : s ⊆ t)
     (p : MvPolynomial {x // x ∈ s} R₀) :
     MvPolynomial.rename (Subtype.val : {x // x ∈ t} → ι)
-        (MvPolynomial.rename (fun x : {x // x ∈ s} ↦ (⟨x.1, hst x.2⟩ : {x // x ∈ t})) p) =
+        (MvPolynomial.rename (fun x : {x // x ∈ s} ↦ (⟨x.val, hst x.property⟩ : {x // x ∈ t})) p) =
       MvPolynomial.rename (Subtype.val : {x // x ∈ s} → ι) p := by
   rw [MvPolynomial.rename_rename]
   rfl
@@ -91,7 +91,7 @@ with the inclusion of the smaller set into the larger. -/
 private theorem comp_rename_inclusion {s t : Finset ι} (hst : s ⊆ t) :
     (φ.comp (MvPolynomial.rename (Subtype.val : {x // x ∈ t} → ι)).toRingHom).comp
         (MvPolynomial.rename
-          (fun x : {x // x ∈ s} ↦ (⟨x.1, hst x.2⟩ : {x // x ∈ t}))).toRingHom =
+          (fun x : {x // x ∈ s} ↦ (⟨x.val, hst x.property⟩ : {x // x ∈ t}))).toRingHom =
       φ.comp (MvPolynomial.rename (Subtype.val : {x // x ∈ s} → ι)).toRingHom := by
   refine RingHom.ext fun p ↦ ?_
   have h := rename_rename_inclusion hst p
@@ -111,7 +111,7 @@ private theorem exists_rename_eq_and_mem_ker_pow_of_subset {s t : Finset ι} (hs
         q ∈ RingHom.ker
           (φ.comp (MvPolynomial.rename (Subtype.val : {x // x ∈ t} → ι)).toRingHom) ^ n := by
   refine ⟨MvPolynomial.rename
-    (fun x : {x // x ∈ s} ↦ (⟨x.1, hst x.2⟩ : {x // x ∈ t})) p, ?_, ?_⟩
+    (fun x : {x // x ∈ s} ↦ (⟨x.val, hst x.property⟩ : {x // x ∈ t})) p, ?_, ?_⟩
   · exact (rename_rename_inclusion hst p).trans hpz
   · rw [← comp_rename_inclusion φ hst] at hpk
     exact map_mem_ker_pow_of_comp _ _ hpk

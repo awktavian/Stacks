@@ -4,6 +4,7 @@ public import Mathlib.Algebra.Homology.ShortComplex.ShortExact
 import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.Basic
 public import Mathlib.CategoryTheory.Filtered.Final
 public import Mathlib.CategoryTheory.Functor.OfSequence
+import Mathlib.CategoryTheory.Limits.Preserves.FunctorCategory
 public import Mathlib.CategoryTheory.Preadditive.AdditiveFunctor
 
 /-!
@@ -226,18 +227,18 @@ split monomorphism, the retraction telescoping the transition maps (`isSplitMono
 
 /-- The `n`-th partial sum `Pₙ = ∐_{i < n} Aᵢ` of a system over `ℕ`. -/
 private noncomputable def psObj (F : SystemOverNat A) (n : ℕ) : A :=
-  ∐ fun i : Fin n => F.obj i.1
+  ∐ fun i : Fin n => F.obj i.val
 
 /-- The canonical inclusion `Pₙ ⟶ Pₙ₊₁` of partial sums, taking the summand `i` to the summand
 `i.castSucc`. -/
 private noncomputable def psStep (F : SystemOverNat A) (n : ℕ) : psObj F n ⟶ psObj F (n + 1) :=
   Sigma.desc fun i : Fin n =>
-    Sigma.ι (fun j : Fin (n + 1) => F.obj j.1) ⟨i.1, by omega⟩
+    Sigma.ι (fun j : Fin (n + 1) => F.obj j.val) ⟨i.val, by omega⟩
 
 @[simp]
 private lemma ι_psStep (F : SystemOverNat A) {n : ℕ} (i : Fin n) :
-    Sigma.ι (fun i : Fin n => F.obj i.1) i ≫ psStep F n
-      = Sigma.ι (fun j : Fin (n + 1) => F.obj j.1) ⟨i.1, by omega⟩ :=
+    Sigma.ι (fun i : Fin n => F.obj i.val) i ≫ psStep F n
+      = Sigma.ι (fun j : Fin (n + 1) => F.obj j.val) ⟨i.val, by omega⟩ :=
   Sigma.ι_comp_desc _ _
 
 /-- The system of partial sums `P : ℕ ⥤ A`, with objects `psObj` and transition maps `psStep`;
@@ -259,8 +260,8 @@ private lemma psStep_comp_ι (F : SystemOverNat A) [HasColimitsOfShape ℕ A] (n
 for `k < m` the summand `k` of `Pₘ` and the top summand of `Pₖ₊₁` have the same image. -/
 private lemma ι_comp_ι_psSystem (F : SystemOverNat A) [HasColimitsOfShape ℕ A] (k : ℕ) :
     ∀ (m : ℕ) (h : k < m),
-      Sigma.ι (fun j : Fin m => F.obj j.1) ⟨k, h⟩ ≫ colimit.ι (psSystem F) m
-        = Sigma.ι (fun j : Fin (k + 1) => F.obj j.1) ⟨k, Nat.lt_succ_self k⟩
+      Sigma.ι (fun j : Fin m => F.obj j.val) ⟨k, h⟩ ≫ colimit.ι (psSystem F) m
+        = Sigma.ι (fun j : Fin (k + 1) => F.obj j.val) ⟨k, Nat.lt_succ_self k⟩
             ≫ colimit.ι (psSystem F) (k + 1) := by
   intro m
   induction m with
@@ -268,10 +269,10 @@ private lemma ι_comp_ι_psSystem (F : SystemOverNat A) [HasColimitsOfShape ℕ 
   | succ p ih =>
     intro h
     rcases Nat.lt_or_ge k p with hlt | hge
-    · calc Sigma.ι (fun j : Fin (p + 1) => F.obj j.1) ⟨k, h⟩ ≫ colimit.ι (psSystem F) (p + 1)
-          = (Sigma.ι (fun j : Fin p => F.obj j.1) ⟨k, hlt⟩ ≫ psStep F p)
+    · calc Sigma.ι (fun j : Fin (p + 1) => F.obj j.val) ⟨k, h⟩ ≫ colimit.ι (psSystem F) (p + 1)
+          = (Sigma.ι (fun j : Fin p => F.obj j.val) ⟨k, hlt⟩ ≫ psStep F p)
               ≫ colimit.ι (psSystem F) (p + 1) := by rw [ι_psStep]
-        _ = Sigma.ι (fun j : Fin p => F.obj j.1) ⟨k, hlt⟩ ≫ colimit.ι (psSystem F) p := by
+        _ = Sigma.ι (fun j : Fin p => F.obj j.val) ⟨k, hlt⟩ ≫ colimit.ι (psSystem F) p := by
               rw [Category.assoc, psStep_comp_ι]
         _ = _ := ih hlt
     · obtain rfl : k = p := by omega
@@ -280,11 +281,11 @@ private lemma ι_comp_ι_psSystem (F : SystemOverNat A) [HasColimitsOfShape ℕ 
 /-- The cocone leg `Pₙ ⟶ ∐ₙ Aₙ`, taking the summand `i` by the coprojection `σᵢ`. -/
 private noncomputable def psLeg (F : SystemOverNat A) [HasColimitsOfShape (Discrete ℕ) A]
     (n : ℕ) : psObj F n ⟶ (∐ F.obj) :=
-  Sigma.desc fun i : Fin n => Sigma.ι F.obj i.1
+  Sigma.desc fun i : Fin n => Sigma.ι F.obj i.val
 
 @[simp]
 private lemma ι_psLeg (F : SystemOverNat A) [HasColimitsOfShape (Discrete ℕ) A] {n : ℕ}
-    (i : Fin n) : Sigma.ι (fun i : Fin n => F.obj i.1) i ≫ psLeg F n = Sigma.ι F.obj i.1 :=
+    (i : Fin n) : Sigma.ι (fun i : Fin n => F.obj i.val) i ≫ psLeg F n = Sigma.ι F.obj i.val :=
   Sigma.ι_comp_desc _ _
 
 /-- The cocone on a system over `ℕ` with legs `f n`, given compatibility of consecutive legs. -/
@@ -311,14 +312,14 @@ private noncomputable def psColimIso (F : SystemOverNat A)
     [HasColimitsOfShape ℕ A] [HasColimitsOfShape (Discrete ℕ) A] :
     colimit (psSystem F) ≅ (∐ F.obj) where
   hom := colimit.desc (psSystem F) (psCocone F)
-  inv := Sigma.desc fun n => Sigma.ι (fun j : Fin (n + 1) => F.obj j.1) ⟨n, Nat.lt_succ_self n⟩
+  inv := Sigma.desc fun n => Sigma.ι (fun j : Fin (n + 1) => F.obj j.val) ⟨n, Nat.lt_succ_self n⟩
     ≫ colimit.ι (psSystem F) (n + 1)
   hom_inv_id := by
     refine colimit.hom_ext fun n => ?_
     rw [← Category.assoc, colimit.ι_desc, psCocone_ι_app, Category.comp_id]
     refine Sigma.hom_ext _ _ fun i => ?_
     rw [← Category.assoc, ι_psLeg, Sigma.ι_comp_desc]
-    exact (ι_comp_ι_psSystem F i.1 n i.2).symm
+    exact (ι_comp_ι_psSystem F i.val n i.isLt).symm
   inv_hom_id := by
     refine Sigma.hom_ext _ _ fun n => ?_
     rw [← Category.assoc, Sigma.ι_comp_desc, Category.assoc, colimit.ι_desc, psCocone_ι_app,
@@ -334,7 +335,7 @@ private lemma ι_comp_psColimIso_hom (F : SystemOverNat A)
 private lemma ι_comp_psColimIso_inv (F : SystemOverNat A)
     [HasColimitsOfShape ℕ A] [HasColimitsOfShape (Discrete ℕ) A] (n : ℕ) :
     Sigma.ι F.obj n ≫ (psColimIso F).inv
-      = Sigma.ι (fun j : Fin (n + 1) => F.obj j.1) ⟨n, Nat.lt_succ_self n⟩
+      = Sigma.ι (fun j : Fin (n + 1) => F.obj j.val) ⟨n, Nat.lt_succ_self n⟩
           ≫ colimit.ι (psSystem F) (n + 1) :=
   Sigma.ι_comp_desc _ _
 
@@ -342,16 +343,16 @@ private lemma ι_comp_psColimIso_inv (F : SystemOverNat A)
 `i + 1` of the released term is a legitimate summand of `Pₙ₊₁`. -/
 private noncomputable def psLadder (F : SystemOverNat A) (n : ℕ) : psObj F n ⟶ psObj F (n + 1) :=
   Sigma.desc fun i : Fin n =>
-    Sigma.ι (fun j : Fin (n + 1) => F.obj j.1) ⟨i.1, by omega⟩
-      - F.map (homOfLE (Nat.le_succ i.1))
-          ≫ Sigma.ι (fun j : Fin (n + 1) => F.obj j.1) ⟨i.1 + 1, by omega⟩
+    Sigma.ι (fun j : Fin (n + 1) => F.obj j.val) ⟨i.val, by omega⟩
+      - F.map (homOfLE (Nat.le_succ i.val))
+          ≫ Sigma.ι (fun j : Fin (n + 1) => F.obj j.val) ⟨i.val + 1, by omega⟩
 
 @[simp]
 private lemma ι_psLadder (F : SystemOverNat A) {n : ℕ} (i : Fin n) :
-    Sigma.ι (fun i : Fin n => F.obj i.1) i ≫ psLadder F n
-      = Sigma.ι (fun j : Fin (n + 1) => F.obj j.1) ⟨i.1, by omega⟩
-        - F.map (homOfLE (Nat.le_succ i.1))
-            ≫ Sigma.ι (fun j : Fin (n + 1) => F.obj j.1) ⟨i.1 + 1, by omega⟩ :=
+    Sigma.ι (fun i : Fin n => F.obj i.val) i ≫ psLadder F n
+      = Sigma.ι (fun j : Fin (n + 1) => F.obj j.val) ⟨i.val, by omega⟩
+        - F.map (homOfLE (Nat.le_succ i.val))
+            ≫ Sigma.ι (fun j : Fin (n + 1) => F.obj j.val) ⟨i.val + 1, by omega⟩ :=
   Sigma.ι_comp_desc _ _
 
 /-- The retraction `Pₙ₊₁ ⟶ Pₙ` of the ladder map: the summand `j` maps by the sum, over the
@@ -359,39 +360,39 @@ indices `k < n` with `j ≤ k`, of the transition composite `A_j ⟶ A_k` follow
 private noncomputable def psRetraction (F : SystemOverNat A) (n : ℕ) :
     psObj F (n + 1) ⟶ psObj F n :=
   Sigma.desc fun j : Fin (n + 1) =>
-    ∑ k : Fin n, if h : j.1 ≤ k.1 then
-      F.map (homOfLE h) ≫ Sigma.ι (fun i : Fin n => F.obj i.1) k else 0
+    ∑ k : Fin n, if h : j.val ≤ k.val then
+      F.map (homOfLE h) ≫ Sigma.ι (fun i : Fin n => F.obj i.val) k else 0
 
 @[simp]
 private lemma ι_psRetraction (F : SystemOverNat A) {n : ℕ} (j : Fin (n + 1)) :
-    Sigma.ι (fun j : Fin (n + 1) => F.obj j.1) j ≫ psRetraction F n
-      = ∑ k : Fin n, if h : j.1 ≤ k.1 then
-          F.map (homOfLE h) ≫ Sigma.ι (fun i : Fin n => F.obj i.1) k else 0 :=
+    Sigma.ι (fun j : Fin (n + 1) => F.obj j.val) j ≫ psRetraction F n
+      = ∑ k : Fin n, if h : j.val ≤ k.val then
+          F.map (homOfLE h) ≫ Sigma.ι (fun i : Fin n => F.obj i.val) k else 0 :=
   Sigma.ι_comp_desc _ _
 
 /-- The telescoping identity that makes `psRetraction` a retraction of `psLadder`:
 `ρᵢ - fᵢ ≫ ρᵢ₊₁ = σᵢ`, all the terms of the two sums cancelling in pairs except the `k = i` term
 of the first, which is `σᵢ`. -/
 private lemma psRetraction_telescope (F : SystemOverNat A) {n : ℕ} (i : Fin n) :
-    (Sigma.ι (fun j : Fin (n + 1) => F.obj j.1) ⟨i.1, by omega⟩ ≫ psRetraction F n)
-      - F.map (homOfLE (Nat.le_succ i.1))
-          ≫ (Sigma.ι (fun j : Fin (n + 1) => F.obj j.1) ⟨i.1 + 1, by omega⟩ ≫ psRetraction F n)
-      = Sigma.ι (fun i : Fin n => F.obj i.1) i := by
+    (Sigma.ι (fun j : Fin (n + 1) => F.obj j.val) ⟨i.val, by omega⟩ ≫ psRetraction F n)
+      - F.map (homOfLE (Nat.le_succ i.val))
+          ≫ (Sigma.ι (fun j : Fin (n + 1) => F.obj j.val) ⟨i.val + 1, by omega⟩ ≫ psRetraction F n)
+      = Sigma.ι (fun i : Fin n => F.obj i.val) i := by
   rw [ι_psRetraction, ι_psRetraction, Preadditive.comp_sum, ← Finset.sum_sub_distrib,
     Finset.sum_eq_single i]
-  · have hii : i.1 ≤ i.1 := le_refl _
-    have hnii : ¬ (i.1 + 1 ≤ i.1) := by omega
+  · have hii : i.val ≤ i.val := le_refl _
+    have hnii : ¬ (i.val + 1 ≤ i.val) := by omega
     rw [dite_eq_left hii, dite_eq_right hnii, comp_zero, sub_zero,
-      show F.map (homOfLE hii) = 𝟙 (F.obj i.1) by
-        rw [show (homOfLE hii : i.1 ⟶ i.1) = 𝟙 i.1 from Subsingleton.elim _ _, F.map_id],
+      show F.map (homOfLE hii) = 𝟙 (F.obj i.val) by
+        rw [show (homOfLE hii : i.val ⟶ i.val) = 𝟙 i.val from Subsingleton.elim _ _, F.map_id],
       Category.id_comp]
   · intro k _ hk
-    by_cases hik : i.1 ≤ k.1
-    · have hik1 : i.1 + 1 ≤ k.1 := Nat.lt_of_le_of_ne hik fun h => hk (Fin.ext h.symm)
+    by_cases hik : i.val ≤ k.val
+    · have hik1 : i.val + 1 ≤ k.val := Nat.lt_of_le_of_ne hik fun h => hk (Fin.ext h.symm)
       rw [dite_eq_left hik, dite_eq_left hik1, ← Category.assoc, ← F.map_comp,
-        show (homOfLE (Nat.le_succ i.1) ≫ homOfLE hik1 : i.1 ⟶ k.1) = homOfLE hik from
+        show (homOfLE (Nat.le_succ i.val) ≫ homOfLE hik1 : i.val ⟶ k.val) = homOfLE hik from
           Subsingleton.elim _ _, sub_self]
-    · have hik1 : ¬ (i.1 + 1 ≤ k.1) := by omega
+    · have hik1 : ¬ (i.val + 1 ≤ k.val) := by omega
       rw [dite_eq_right hik, dite_eq_right hik1, comp_zero, sub_zero]
   · exact fun h => absurd (Finset.mem_univ i) h
 
@@ -476,17 +477,17 @@ private lemma tMap_eq_oneSubShift (F : SystemOverNat A)
   refine colimit.hom_ext fun n => ?_
   rw [ι_comp_tMap, ← Category.assoc, ι_comp_psColimIso_hom]
   refine Sigma.hom_ext _ _ fun i => ?_
-  have hR : Sigma.ι (fun i : Fin n => F.obj i.1) i
+  have hR : Sigma.ι (fun i : Fin n => F.obj i.val) i
         ≫ psLadder F n ≫ colimit.ι (psSystem F) (n + 1)
-      = (Sigma.ι (fun j : Fin (i.1 + 1) => F.obj j.1) ⟨i.1, Nat.lt_succ_self i.1⟩
-            ≫ colimit.ι (psSystem F) (i.1 + 1))
-        - F.map (homOfLE (Nat.le_succ i.1))
-            ≫ (Sigma.ι (fun j : Fin (i.1 + 1 + 1) => F.obj j.1)
-                  ⟨i.1 + 1, Nat.lt_succ_self (i.1 + 1)⟩
-                ≫ colimit.ι (psSystem F) (i.1 + 1 + 1)) := by
+      = (Sigma.ι (fun j : Fin (i.val + 1) => F.obj j.val) ⟨i.val, Nat.lt_succ_self i.val⟩
+            ≫ colimit.ι (psSystem F) (i.val + 1))
+        - F.map (homOfLE (Nat.le_succ i.val))
+            ≫ (Sigma.ι (fun j : Fin (i.val + 1 + 1) => F.obj j.val)
+                  ⟨i.val + 1, Nat.lt_succ_self (i.val + 1)⟩
+                ≫ colimit.ι (psSystem F) (i.val + 1 + 1)) := by
     rw [← Category.assoc, ι_psLadder, Preadditive.sub_comp, Category.assoc,
-      ι_comp_ι_psSystem F i.1 (n + 1) (Nat.lt_succ_of_lt i.2),
-      ι_comp_ι_psSystem F (i.1 + 1) (n + 1) (Nat.succ_lt_succ i.2)]
+      ι_comp_ι_psSystem F i.val (n + 1) (Nat.lt_succ_of_lt i.isLt),
+      ι_comp_ι_psSystem F (i.val + 1) (n + 1) (Nat.succ_lt_succ i.isLt)]
   rw [hR, ← Category.assoc, ι_psLeg, ← Category.assoc, ι_oneSubShift, Preadditive.sub_comp,
     Category.assoc, ι_comp_psColimIso_inv, ι_comp_psColimIso_inv]
 

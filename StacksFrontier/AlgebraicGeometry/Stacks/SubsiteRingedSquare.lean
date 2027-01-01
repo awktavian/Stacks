@@ -147,7 +147,7 @@ end Restriction
 /-- If the inverse-image structure map of a morphism of ringed topoi is a given morphism, whose
 image under `forgetRing` is a transport, then the forgotten structure map is a transport. -/
 private theorem isTransport_fSharpInverseImageForget_of_fSharpInverseImage_eq
-    {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', w', w}}
+    {X : RingedSite.{u, v, w}} {Y : RingedSite.{w', v', w}}
     [X.J.HasSheafCompose (forget CommRingCat.{w})] [Y.J.HasSheafCompose (forget CommRingCat.{w})]
     (φ : RingedToposHom X Y) {m : (inverseImageCommRingFunctor φ.toToposHom).obj Y.O ⟶ X.O}
     (h : φ.fSharpInverseImage = m) (hm : Stacks.IsTransport (X.forgetRing.map m)) :

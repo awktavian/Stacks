@@ -114,7 +114,7 @@ theorem isBasis_commonChartOfSubPresentedChart
     Opens.IsBasis (Set.range fun a : {a : PresentedChart p T₀ C eC // P a} =>
       Stacks.Conormal.commonChartOpens j j'
         (commonChartOfPresentedChart p t b b' hfst hsnd hfst' hsnd' hT₀ hW₀ hW₀' hW₀T hW₀'T
-          hrW hrW' eC a.1)) := by
+          hrW hrW' eC a.val)) := by
   rw [Opens.isBasis_iff_nbhd]
   intro Ω x hx
   obtain ⟨a, hPa, hxa, haΩ⟩ := hbasis Ω x hx
@@ -139,47 +139,47 @@ def commonChartAssociatedGradedEquivOfSubPresentedCharts
     (hrefine : IsRefinementClosed p t eC P)
     (e : ∀ a : {a : PresentedChart p T₀ C eC // P a},
       AssociatedGraded.GradedAlgEquiv
-        (I.map (MvPolynomial.C : D →+* MvPolynomial (Fin a.1.n) D))
-        (MvPolynomial (Fin a.1.n) D ⧸ LinearMap.range (relationMapOfHom sigma a.1.relation))
-        (MvPolynomial (Fin a.1.n) D ⧸ LinearMap.range (relationMapOfHom sigma' a.1.relation)))
+        (I.map (MvPolynomial.C : D →+* MvPolynomial (Fin a.val.n) D))
+        (MvPolynomial (Fin a.val.n) D ⧸ LinearMap.range (relationMapOfHom sigma a.val.relation))
+        (MvPolynomial (Fin a.val.n) D ⧸ LinearMap.range (relationMapOfHom sigma' a.val.relation)))
     (hind : ∀ a, (e a).IsInducedByIdentity) :
     Stacks.Conormal.CommonChartAssociatedGradedEquiv j j'
       (fun a : {a : PresentedChart p T₀ C eC // P a} =>
         commonChartOfPresentedChart p t b b' hfst hsnd hfst' hsnd' hT₀ hW₀ hW₀' hW₀T hW₀'T
-          hrW hrW' eC a.1) :=
+          hrW hrW' eC a.val) :=
   Stacks.Conormal.commonChartAssociatedGradedEquivOfPresentations j j' _
     (isBasis_commonChartOfSubPresentedChart p t b b' hfst hsnd hfst' hsnd' hT₀ hW₀ hW₀' hW₀T
       hW₀'T hrW hrW' eC P hbasis)
-    (fun a => MvPolynomial (Fin a.1.n) D)
-    (fun a => I.map (MvPolynomial.C : D →+* MvPolynomial (Fin a.1.n) D))
-    (fun a => LinearMap.range (relationMapOfHom sigma a.1.relation))
-    (fun a => LinearMap.range (relationMapOfHom sigma' a.1.relation))
+    (fun a => MvPolynomial (Fin a.val.n) D)
+    (fun a => I.map (MvPolynomial.C : D →+* MvPolynomial (Fin a.val.n) D))
+    (fun a => LinearMap.range (relationMapOfHom sigma a.val.relation))
+    (fun a => LinearMap.range (relationMapOfHom sigma' a.val.relation))
     (fun a => chartPresentationOfHom p t b hr hfst hsnd hT₀ hW₀ hW₀T hrW eC sigma eD hD
-      I hI hsurj a.1)
+      I hI hsurj a.val)
     (fun a => chartPresentationOfHom p t b' hr' hfst' hsnd' hT₀ hW₀' hW₀'T hrW' eC sigma' eD' hD'
-      I hI' hsurj' a.1)
+      I hI' hsurj' a.val)
     e hind
     (fun a z => toSourceHom_cast_eq p t b b' hr hr' hfst hsnd hfst' hsnd' hT₀ hW₀ hW₀' hW₀T hW₀'T
-      hrW hrW' eC sigma sigma' eD eD' hD hD' I hI hI' hsurj hsurj' hsource a.1 z)
+      hrW hrW' eC sigma sigma' eD eD' hD hD' I hI hI' hsurj hsurj' hsource a.val z)
     (fun a₁ a₂ x hx₁ hx₂ => by
       rw [commonChartOpens_commonChartOfPresentedChart] at hx₁ hx₂
       obtain ⟨k, hPk, hxk, h₁, h₂, ι₁, ι₂, hι₁, hι₂⟩ :=
-        hrefine a₁.1 a₂.1 a₁.2 a₂.2 x hx₁ hx₂
+        hrefine a₁.val a₂.val a₁.property a₂.property x hx₁ hx₂
       refine ⟨⟨k, hPk⟩, ?_,
-        pullbackChart_mono p b hT₀ hW₀ a₁.1.isAffineOpen k.isAffineOpen hW₀T a₁.1.le_preimage
+        pullbackChart_mono p b hT₀ hW₀ a₁.val.isAffineOpen k.isAffineOpen hW₀T a₁.val.le_preimage
           k.le_preimage h₁,
-        pullbackChart_mono p b' hT₀ hW₀' a₁.1.isAffineOpen k.isAffineOpen hW₀'T a₁.1.le_preimage
+        pullbackChart_mono p b' hT₀ hW₀' a₁.val.isAffineOpen k.isAffineOpen hW₀'T a₁.val.le_preimage
           k.le_preimage h₁,
-        pullbackChart_mono p b hT₀ hW₀ a₂.1.isAffineOpen k.isAffineOpen hW₀T a₂.1.le_preimage
+        pullbackChart_mono p b hT₀ hW₀ a₂.val.isAffineOpen k.isAffineOpen hW₀T a₂.val.le_preimage
           k.le_preimage h₂,
-        pullbackChart_mono p b' hT₀ hW₀' a₂.1.isAffineOpen k.isAffineOpen hW₀'T a₂.1.le_preimage
+        pullbackChart_mono p b' hT₀ hW₀' a₂.val.isAffineOpen k.isAffineOpen hW₀'T a₂.val.le_preimage
           k.le_preimage h₂,
         ⟨chartQuotientPresentationHomOfPresentedCharts p t b b' hr hr' hfst hsnd hfst' hsnd'
           hT₀ hW₀ hW₀' hW₀T hW₀'T hrW hrW' eC sigma sigma' eD eD' hD hD' I hI hI' hsurj hsurj'
-          a₁.1 k h₁ ι₁ hι₁⟩,
+          a₁.val k h₁ ι₁ hι₁⟩,
         ⟨chartQuotientPresentationHomOfPresentedCharts p t b b' hr hr' hfst hsnd hfst' hsnd'
           hT₀ hW₀ hW₀' hW₀T hW₀'T hrW hrW' eC sigma sigma' eD eD' hD hD' I hI hI' hsurj hsurj'
-          a₂.1 k h₂ ι₂ hι₂⟩⟩
+          a₂.val k h₂ ι₂ hι₂⟩⟩
       rw [commonChartOpens_commonChartOfPresentedChart]
       exact hxk)
 
@@ -194,9 +194,9 @@ theorem nonempty_conormalAlgebra_iso_of_subPresentedCharts_of_eq_on
     (hrefine : IsRefinementClosed p t eC P)
     (e : ∀ a : {a : PresentedChart p T₀ C eC // P a},
       AssociatedGraded.GradedAlgEquiv
-        (I.map (MvPolynomial.C : D →+* MvPolynomial (Fin a.1.n) D))
-        (MvPolynomial (Fin a.1.n) D ⧸ LinearMap.range (relationMapOfHom sigma a.1.relation))
-        (MvPolynomial (Fin a.1.n) D ⧸ LinearMap.range (relationMapOfHom sigma' a.1.relation)))
+        (I.map (MvPolynomial.C : D →+* MvPolynomial (Fin a.val.n) D))
+        (MvPolynomial (Fin a.val.n) D ⧸ LinearMap.range (relationMapOfHom sigma a.val.relation))
+        (MvPolynomial (Fin a.val.n) D ⧸ LinearMap.range (relationMapOfHom sigma' a.val.relation)))
     (hind : ∀ a, (e a).IsInducedByIdentity) :
     Nonempty ((Stacks.Conormal.conormalAlgebra j).algebra ≅
       (Stacks.Conormal.conormalAlgebra j').algebra) :=
@@ -253,7 +253,7 @@ theorem hasChartSameDenominator_of_basicOpen (hσ : ∀ c, sigma c - sigma' c �
         k.presentation.val j * algebraMap Γ(Y, a.U) Γ(Y, k.U) f ^ d := by
     intro j
     obtain ⟨xs, hxs⟩ := IsLocalization.surj (Submonoid.powers f) (k.presentation.val j)
-    obtain ⟨d, hd⟩ := xs.2.2
+    obtain ⟨d, hd⟩ := xs.2.property
     refine ⟨a.presentation.σ xs.1, d, ?_⟩
     rw [a.presentation.aeval_val_σ, ← hxs, ← hd, map_pow]
   choose Yf dd hYf using hgen
@@ -315,7 +315,7 @@ theorem isRichPredicate_hasChartSameDenominator_of_cover (hσ : ∀ c, sigma c -
     IsRichPredicate p t eC (HasChartSameDenominator p eC sigma sigma' I) := by
   intro Ω x hx
   obtain ⟨i, hxi⟩ := hcover x
-  obtain ⟨O, hO, hpre⟩ := (p.fiberι t).isEmbedding.isInducing.isOpen_iff.mp Ω.2
+  obtain ⟨O, hO, hpre⟩ := (p.fiberι t).isEmbedding.isInducing.isOpen_iff.mp Ω.is_open'
   have hmem : ∀ z : p.fiber t, p.fiberι t z ∈ O ↔ z ∈ Ω := fun z => Set.ext_iff.1 hpre z
   obtain ⟨k, -, h, hk, hxk, -⟩ := exists_hasChartSameDenominator_basicOpen p eC sigma sigma'
     I hT₀ hσ (a i) (ha i) (y := p.fiberι t x) (V := ⟨O, hO⟩) hxi ((hmem x).2 hx)
@@ -339,7 +339,7 @@ theorem exists_finite_presentedChart_cover [QuasiCompact p] (ht : t ∈ T₀) :
     exact Set.mem_iUnion.2 ⟨⟨U, hU, hUT, n, m, P⟩, hxU⟩
   obtain ⟨sf, hsf⟩ := isCompact_univ.elim_finite_subcover
     (fun a : PresentedChart p T₀ C eC => (p.fiberι t ⁻¹ᵁ a.U : Set (p.fiber t)))
-    (fun a => (p.fiberι t ⁻¹ᵁ a.U).2) hsub
+    (fun a => (p.fiberι t ⁻¹ᵁ a.U).is_open') hsub
   refine ⟨sf.card, fun i => (sf.equivFin.symm i : PresentedChart p T₀ C eC), fun x => ?_⟩
   obtain ⟨a, ha, hxa⟩ := Set.mem_iUnion₂.1 (hsf (Set.mem_univ x))
   exact ⟨sf.equivFin ⟨a, ha⟩, by simpa using hxa⟩
@@ -386,11 +386,11 @@ theorem hasConormalIso_of_subChartGradedAlgEquiv
       AssociatedGraded.GradedAlgEquiv
         ((IsLocalRing.maximalIdeal (completedStalk S s)).map
           (MvPolynomial.C : completedStalk S s →+*
-            MvPolynomial (Fin a.1.n) (completedStalk S s)))
-        (MvPolynomial (Fin a.1.n) (completedStalk S s) ⧸
-          LinearMap.range (relationMapOfHom (completedChartHom t ht sigma) a.1.relation))
-        (MvPolynomial (Fin a.1.n) (completedStalk S s) ⧸
-          LinearMap.range (relationMapOfHom (completedChartHom t ht sigma') a.1.relation)))
+            MvPolynomial (Fin a.val.n) (completedStalk S s)))
+        (MvPolynomial (Fin a.val.n) (completedStalk S s) ⧸
+          LinearMap.range (relationMapOfHom (completedChartHom t ht sigma) a.val.relation))
+        (MvPolynomial (Fin a.val.n) (completedStalk S s) ⧸
+          LinearMap.range (relationMapOfHom (completedChartHom t ht sigma') a.val.relation)))
     (hind : ∀ a, (e a).IsInducedByIdentity) :
     HasConormalIso p t (Spec.map (CommRingCat.ofHom sigma) ≫ T.fromSpecStalk t)
       (Spec.map (CommRingCat.ofHom sigma') ≫ T.fromSpecStalk t) := by
@@ -455,7 +455,7 @@ theorem hasConormalBoundAlongExtension_of_subChartGradedAlgEquiv
     fun tau' hcongr => ?_⟩
   obtain ⟨P, hb, hre, hcomp⟩ := hchart tau' hcongr
   choose e hind using fun a : {a : PresentedChart p T₀ Γ(T, T₀) (RingEquiv.refl Γ(T, T₀)) // P a} =>
-    hcomp a.1 a.2
+    hcomp a.val a.property
   exact hasConormalIso_of_subChartGradedAlgEquiv p s t hT₀ ht sigma
     (tau'.comp (pointedStalkMap g hgt))
     (sub_comp_pointedStalkMap_mem_maximalIdeal s t g hgt hfact hN hcongr) P hb hre e hind

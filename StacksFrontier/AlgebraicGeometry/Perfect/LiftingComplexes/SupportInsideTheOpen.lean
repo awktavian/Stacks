@@ -90,7 +90,7 @@ theorem isPerfect_jShriek_of_cohomologySupportedOn
     (P : DerivedCategory.{u + 1} (U : Scheme.{u}).Modules)
     (hP : RingedSpace.IsPerfect (X := (U : Scheme.{u}).toRingedSpace) P)
     (hPT : CohomologySupportedOn (U : Scheme.{u}).ringCatSheaf
-      ((fun x : U ↦ (x.1 : X)) ⁻¹' T) P) :
+      ((fun x : U ↦ (x.val : X)) ⁻¹' T) P) :
     RingedSpace.IsPerfect (X := X.toRingedSpace)
       ((ExtensionByZeroModules.jShriek U X.ringCatSheaf).mapDerivedCategory.obj P) := by
   classical
@@ -114,9 +114,9 @@ theorem isPerfect_jShriek_of_cohomologySupportedOn
   let αj := J.totalRightDerivedUnit (DerivedCategory.Qh (C := C)) W
   have hRj : Rj.IsRightDerivedFunctor αj W := inferInstance
   have hTimage : IsClosed ((X.toRingedSpace.ofRestrict U.isOpenEmbedding).hom.base ''
-      ((fun x : U ↦ (x.1 : X)) ⁻¹' T)) := by
+      ((fun x : U ↦ (x.val : X)) ⁻¹' T)) := by
     have heq : (X.toRingedSpace.ofRestrict U.isOpenEmbedding).hom.base ''
-        ((fun x : U ↦ (x.1 : X)) ⁻¹' T) = T := by
+        ((fun x : U ↦ (x.val : X)) ⁻¹' T) = T := by
       ext x
       refine ⟨?_, fun hx => ⟨⟨x, hTU hx⟩, hx, rfl⟩⟩
       rintro ⟨y, hy, rfl⟩
@@ -125,7 +125,7 @@ theorem isPerfect_jShriek_of_cohomologySupportedOn
   have : IsIso ((extensionByZeroToDerivedPushforward O U Rj αj).app P) :=
     isIso_extensionByZeroToDerivedPushforward_app_of_supported' O U T hT hTU Rj αj hRj P hPT
   exact (isPerfect_derivedPushforward_of_closedSupport X.toRingedSpace U
-      ((fun x : U ↦ (x.1 : X)) ⁻¹' T) hTimage Rj αj P hP hPT (hRj := hRj)).of_iso
+      ((fun x : U ↦ (x.val : X)) ⁻¹' T) hTimage Rj αj P hP hPT (hRj := hRj)).of_iso
     (asIso ((extensionByZeroToDerivedPushforward O U Rj αj).app P)).symm
 
 /-- **The unit of the derived extension-by-zero adjunction is invertible.** The underived unit
@@ -161,7 +161,7 @@ theorem exists_isPerfect_lift_of_isClosed_subset
     (P : DerivedCategory.{u + 1} (U : Scheme.{u}).Modules)
     (hP : RingedSpace.IsPerfect (X := (U : Scheme.{u}).toRingedSpace) P)
     (hPT : CohomologySupportedOn (U : Scheme.{u}).ringCatSheaf
-      ((fun x : U ↦ (x.1 : X)) ⁻¹' T) P)
+      ((fun x : U ↦ (x.val : X)) ⁻¹' T) P)
     (α : P ⟶ (RingedSpace.restrictModules.{u, u} X.toRingedSpace U).mapDerivedCategory.obj E) :
     ∃ (R : DerivedCategory.{u + 1} X.Modules) (β : R ⟶ E),
       RingedSpace.IsPerfect (X := X.toRingedSpace) R ∧

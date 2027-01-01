@@ -62,6 +62,7 @@ injective abelian sheaf on the small étale site of `X`, then `I|_U` is an injec
 sheaf on the small étale site of `U`. -/
 instance etaleRestriction_preservesInjectiveObjects :
     (etaleRestriction.{u, v} j).PreservesInjectiveObjects :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
   Functor.preservesInjectiveObjects_of_adjunction_of_preservesMonomorphisms
     (extensionByZeroAdj.{u, v} j)
 

@@ -225,11 +225,11 @@ def modificationTotalChernClass (p : ℕ)
           (DerivedCategory.singleFunctor _ 0).obj M)) :
     localizedBivariantGrading C (gysinSystemOfInvertible C) (z ≫ f) f z rfl p :=
   (fun i => TotalChowClass.intComponent C f (perfectChernClass C f (hQ.derivedPullback
-      (modificationSectionAtZero f b (isIso_modificationFibreAtZeroProjection f b hA)))) i.1,
+      (modificationSectionAtZero f b (isIso_modificationFibreAtZeroProjection f b hA)))) i.val,
     fun i => bivariantClassDegreeCongr C _ (z ≫ f) f z rfl
-      (Int.toNat_of_nonneg (le_trans (Int.natCast_nonneg p) i.2))
-      (modificationChernClass C f b hA z t hQ i.1.toNat hT
-        (hrank.imp fun _ hM => ⟨hM.1.mono (by have := i.2; omega), hM.2⟩)))
+      (Int.toNat_of_nonneg (le_trans (Int.natCast_nonneg p) i.property))
+      (modificationChernClass C f b hA z t hQ i.val.toNat hT
+        (hrank.imp fun _ hM => ⟨hM.1.mono (by have := i.property; omega), hM.2⟩)))
 
 variable {C f b hA z t hQ} {p : ℕ}
   {hT : ∀ w, modificationProjectionAtInfinity f b w ∉ Set.range z → w ∈ Set.range t}
@@ -243,7 +243,7 @@ theorem modificationTotalChernClass_fst
     (i : {i : ℤ // i < (p : ℤ)}) :
     (modificationTotalChernClass C f b hA z t hQ p hT hrank).1 i =
       TotalChowClass.intComponent C f (perfectChernClass C f (hQ.derivedPullback
-        (modificationSectionAtZero f b (isIso_modificationFibreAtZeroProjection f b hA)))) i.1 :=
+        (modificationSectionAtZero f b (isIso_modificationFibreAtZeroProjection f b hA)))) i.val :=
   rfl
 
 /-- **The components of `c^{(p)}(Q)` from the cutoff on are localized classes**: in a degree
@@ -255,14 +255,14 @@ theorem isLocalizedModificationClass_modificationTotalChernClass_snd
           (DerivedCategory.singleFunctor _ 0).obj M))
     (i : {i : ℤ // (p : ℤ) ≤ i}) :
     IsLocalizedModificationClass (gysinAtInfinityData C f b hA) z t hT
-      ((perfectChernClass C (modificationProjection f b ≫ f) hQ).intComponent C _ i.1)
+      ((perfectChernClass C (modificationProjection f b ≫ f) hQ).intComponent C _ i.val)
       ((modificationTotalChernClass C f b hA z t hQ p hT hrank).2 i) := by
-  rw [TotalChowClass.intComponent, dif_pos (le_trans (Int.natCast_nonneg p) i.2)]
+  rw [TotalChowClass.intComponent, dite_eq_left (le_trans (Int.natCast_nonneg p) i.property)]
   exact IsLocalizedModificationClass.bivariantClassDegreeCongr _
     (IsLocalizedModificationClass.of_vanishesOver
       (vanishesOver_perfectChernClass_of_rankLT C (modificationProjection f b ≫ f)
         (t ≫ modificationInclusionAtInfinity f b) hQ _
-        (hrank.imp fun _ hM => ⟨hM.1.mono (by have := i.2; omega), hM.2⟩)))
+        (hrank.imp fun _ hM => ⟨hM.1.mono (by have := i.property; omega), hM.2⟩)))
 
 /-- **The pushed components of `c^{(p)}(Q)` are the Chern classes of `Q|_{X × {0}}`**: in a
 degree `i ≥ p`, `(Z ⟶ X)_* ∘ c'_i(Q) = c_i(Q|_{X × {0}})` by Stacks 0F9K. -/
@@ -279,11 +279,11 @@ theorem localizedGradingPush_modificationTotalChernClass
   · rw [localizedGradingPush_of_lt _ h]
     rfl
   · rw [localizedGradingPush_of_le _ h]
-    show properPushforwardChowCohomology C f (z ≫ f) z rfl
+    change properPushforwardChowCohomology C f (z ≫ f) z rfl
       (bivariantClassDegreeCongr C _ (z ≫ f) f z rfl _ _) = _
     rw [properPushforwardChowCohomology_bivariantClassDegreeCongr,
       properPushforwardChowCohomology_modificationChernClass, TotalChowClass.intComponent,
-      dif_pos (by omega)]
+      dite_eq_left (by omega)]
 
 variable {Q' : DerivedCategory W.Modules} (hQ' : HasDefinedChernClasses Q') {p' : ℕ}
 
@@ -337,10 +337,10 @@ theorem modificationTotalChernClass_biprod
     rw [localizedGradingPush_modificationTotalChernClass,
       localizedGradingPush_modificationTotalChernClass]
   · -- From the cutoff on: both sides are localized classes of `c_n(Q ⊕ Q')`.
-    have hn := n.2
+    have hn := n.property
     push_cast at hn
     have key : IsLocalizedModificationClass (gysinAtInfinityData C f b hA) z t hT
-        ((perfectChernClass C (modificationProjection f b ≫ f) hEF).intComponent C _ n.1)
+        ((perfectChernClass C (modificationProjection f b ≫ f) hEF).intComponent C _ n.val)
         ((localizedGradingMul C (z ≫ f) f z rfl
           (modificationTotalChernClass C f b hA z t hQ p hT hrank)
           (modificationTotalChernClass C f b hA z t hQ' p' hT hrank')).2 n) := by
@@ -350,24 +350,24 @@ theorem modificationTotalChernClass_biprod
       have hi' := Finset.mem_Icc.mp hi
       refine IsLocalizedModificationClass.bivariantClassDegreeCongr _ ?_
       by_cases hpi : (p : ℤ) ≤ i
-      · by_cases hqi : (p' : ℤ) ≤ n.1 - i
+      · by_cases hqi : (p' : ℤ) ≤ n.val - i
         · rw [localizedGradingHighTerm_of_le_of_le _ _ _ hpi hqi]
           exact (isLocalizedModificationClass_modificationTotalChernClass_snd hrank
             ⟨i, hpi⟩).supportedMul
-            (isLocalizedModificationClass_modificationTotalChernClass_snd hrank' ⟨n.1 - i, hqi⟩)
+            (isLocalizedModificationClass_modificationTotalChernClass_snd hrank' ⟨n.val - i, hqi⟩)
             (commutesAtInfinity_gysinAtInfinityData C f b hA _)
         · rw [localizedGradingHighTerm_of_le_of_lt _ _ _ hpi (not_le.mp hqi),
             modificationTotalChernClass_fst,
             intComponent_perfectChernClass_derivedPullback C _ hs hQ']
           exact (isLocalizedModificationClass_modificationTotalChernClass_snd hrank
             ⟨i, hpi⟩).supportedRightComp _ (commutesAtInfinity_gysinAtInfinityData C f b hA _)
-      · have hqi : (p' : ℤ) ≤ n.1 - i := by omega
+      · have hqi : (p' : ℤ) ≤ n.val - i := by omega
         rw [localizedGradingHighTerm_of_lt _ _ _ (not_le.mp hpi) hqi,
           modificationTotalChernClass_fst]
         obtain ⟨m, rfl⟩ := Int.eq_ofNat_of_zero_le hi'.1
         rw [TotalChowClass.intComponent_natCast, TotalChowClass.intComponent_natCast]
         refine ((isLocalizedModificationClass_modificationTotalChernClass_snd hrank'
-          ⟨n.1 - m, hqi⟩).supportedRightComp _
+          ⟨n.val - m, hqi⟩).supportedRightComp _
             (commutesAtInfinity_gysinAtInfinityData C f b hA
               (perfectChernClass C (modificationProjection f b ≫ f) hQ m))).of_heq
           (add_comm _ _) (BivariantClass.heq_mulId_perfectChernClass _ hQ m) ?_

@@ -149,7 +149,7 @@ theorem ambientToClosedSubscheme_app_apply {S : Scheme.{u}} (I : S.IdealSheafDat
 
 /-- A morphism of modules which vanishes on sections over every affine open is zero. -/
 lemma hom_eq_zero_of_app_affineOpens {S : Scheme.{u}} {M N : S.Modules} (f : M ⟶ N)
-    (h : ∀ (U : S.affineOpens) (m : Γ(M, U.1)), f.app U.1 m = 0) : f = 0 := by
+    (h : ∀ (U : S.affineOpens) (m : Γ(M, U.val)), f.app U.val m = 0) : f = 0 := by
   apply Scheme.Modules.hom_ext
   intro U
   ext m
@@ -199,30 +199,31 @@ private alias epi_ambientToClosedSubscheme := ambientToClosedSubscheme_epi
 /-- Over an affine open, a section of the ambient structure sheaf dies in the structure
 sheaf of the closed subscheme exactly when it lies in the defining ideal. -/
 lemma ambientToClosedSubscheme_app_eq_zero_iff_mem_ideal {S : Scheme.{u}} (I : S.IdealSheafData)
-    (U : S.affineOpens) (a : Γ(S, U.1)) :
-    (ambientToClosedSubscheme I).app U.1 a = 0 ↔ a ∈ I.ideal U := by
+    (U : S.affineOpens) (a : Γ(S, U.val)) :
+    (ambientToClosedSubscheme I).app U.val a = 0 ↔ a ∈ I.ideal U := by
   rw [← I.ker_subschemeι_app U]
   exact Iff.rfl
 
-private alias ambientToClosedSubscheme_app_eq_zero_iff := ambientToClosedSubscheme_app_eq_zero_iff_mem_ideal
+private alias ambientToClosedSubscheme_app_eq_zero_iff :=
+  ambientToClosedSubscheme_app_eq_zero_iff_mem_ideal
 
 /-- Sections of the ambient structure sheaf lying in `I.ideal U` die under any map out of
 `ambientToClosedSubscheme I`. -/
 private lemma app_comp_ambientToClosedSubscheme_eq_zero_of_mem_ideal {S : Scheme.{u}}
     (I : S.IdealSheafData) {T : S.Modules} (f : closedSubschemeStructureSheaf I ⟶ T)
-    (U : S.affineOpens) {b : Γ(S, U.1)} (hb : b ∈ I.ideal U) :
-    (ambientToClosedSubscheme I ≫ f).app U.1 b = 0 := by
-  refine (comp_app_apply (ambientToClosedSubscheme I) f U.1 b).trans ?_
+    (U : S.affineOpens) {b : Γ(S, U.val)} (hb : b ∈ I.ideal U) :
+    (ambientToClosedSubscheme I ≫ f).app U.val b = 0 := by
+  refine (comp_app_apply (ambientToClosedSubscheme I) f U.val b).trans ?_
   rw [(ambientToClosedSubscheme_app_eq_zero_iff I U b).2 hb]
   exact map_zero _
 
 /-- If `a ≫ ambientToClosedSubscheme I = 0`, every section of `a` lies in `I.ideal U`. -/
 private lemma mem_ideal_of_comp_ambientToClosedSubscheme_eq_zero {S : Scheme.{u}}
     {I : S.IdealSheafData} {T : S.Modules} {a : T ⟶ ambientStructureSheaf S}
-    (h : a ≫ ambientToClosedSubscheme I = 0) (U : S.affineOpens) (m : Γ(T, U.1)) :
-    a.app U.1 m ∈ I.ideal U :=
+    (h : a ≫ ambientToClosedSubscheme I = 0) (U : S.affineOpens) (m : Γ(T, U.val)) :
+    a.app U.val m ∈ I.ideal U :=
   (ambientToClosedSubscheme_app_eq_zero_iff I U _).1
-    ((comp_app_apply a _ U.1 m).symm.trans (app_apply_eq_zero h U.1 m))
+    ((comp_app_apply a _ U.val m).symm.trans (app_apply_eq_zero h U.val m))
 
 /-- The canonical restriction map on pushed-forward structure sheaves associated to
 `I ≤ J`, equivalently to the closed immersion of the subscheme cut out by `J` into the
@@ -273,7 +274,8 @@ lemma ambientToClosedSubscheme_comp_closedSubschemeRestriction {S : Scheme.{u}}
     (Scheme.IdealSheafData.inclusion h) I.subschemeι U) a).symm).trans
     (heq_scheme_app (Scheme.IdealSheafData.inclusion_subschemeι h) U a)
 
-private alias ambientToClosedSubscheme_comp_restriction := ambientToClosedSubscheme_comp_closedSubschemeRestriction
+private alias ambientToClosedSubscheme_comp_restriction :=
+  ambientToClosedSubscheme_comp_closedSubschemeRestriction
 
 /-- `ambientToClosedSubscheme_comp_closedSubschemeRestriction`, followed by a further morphism. -/
 lemma ambientToClosedSubscheme_comp_closedSubschemeRestriction_assoc {S : Scheme.{u}}
@@ -283,7 +285,8 @@ lemma ambientToClosedSubscheme_comp_closedSubschemeRestriction_assoc {S : Scheme
       ambientToClosedSubscheme J ≫ g := by
   rw [← Category.assoc, ambientToClosedSubscheme_comp_restriction]
 
-private alias ambientToClosedSubscheme_comp_restriction_assoc := ambientToClosedSubscheme_comp_closedSubschemeRestriction_assoc
+private alias ambientToClosedSubscheme_comp_restriction_assoc :=
+  ambientToClosedSubscheme_comp_closedSubschemeRestriction_assoc
 
 /-- The pair of canonical maps from the structure sheaf of the scheme-theoretic union to
 the two pushed-forward structure sheaves. -/
@@ -313,7 +316,8 @@ lemma ambientToClosedSubscheme_inf_comp_unionToBiprod {S : Scheme.{u}}
     simp only [unionToBiprod, Category.assoc, biprod.lift_fst, biprod.lift_snd,
       ambientToClosedSubscheme_comp_restriction]
 
-private alias ambientToClosedSubscheme_comp_unionToBiprod := ambientToClosedSubscheme_inf_comp_unionToBiprod
+private alias ambientToClosedSubscheme_comp_unionToBiprod :=
+  ambientToClosedSubscheme_inf_comp_unionToBiprod
 
 private lemma unionToBiprod_comp_biprodToIntersection {S : Scheme.{u}} (I J : S.IdealSheafData) :
     unionToBiprod I J ≫ biprodToIntersection I J = 0 := by
@@ -367,7 +371,7 @@ lemma unionToBiprod_mono {S : Scheme.{u}} (I J : S.IdealSheafData) :
     simpa only [Category.assoc, biprod.lift_snd, zero_comp] using h₂
   apply module_hom_eq_zero_of_affine
   intro U m
-  refine (comp_app_apply a (ambientToClosedSubscheme (I ⊓ J)) U.1 m).trans ?_
+  refine (comp_app_apply a (ambientToClosedSubscheme (I ⊓ J)) U.val m).trans ?_
   refine (ambientToClosedSubscheme_app_eq_zero_iff (I ⊓ J) U _).2 ?_
   rw [Scheme.IdealSheafData.ideal_inf]
   exact ⟨mem_ideal_of_comp_ambientToClosedSubscheme_eq_zero hy U m,
@@ -395,26 +399,26 @@ private lemma exists_desc_biprodToIntersection {S : Scheme.{u}} (I J : S.IdealSh
       (ambientToClosedSubscheme I ≫ biprod.inl ≫ r) = 0 := by
     apply module_hom_eq_zero_of_affine
     intro U m
-    have key : ∀ b : Γ(S, U.1), b ∈ (I ⊔ J).ideal U →
-        (ambientToClosedSubscheme I ≫ biprod.inl ≫ r).app U.1 b = 0 := by
+    have key : ∀ b : Γ(S, U.val), b ∈ (I ⊔ J).ideal U →
+        (ambientToClosedSubscheme I ≫ biprod.inl ≫ r).app U.val b = 0 := by
       intro b hbmem
       rw [Scheme.IdealSheafData.ideal_sup] at hbmem
       obtain ⟨c, hc, d, hd, hcd⟩ := Submodule.mem_sup.mp hbmem
       have htc := app_comp_ambientToClosedSubscheme_eq_zero_of_mem_ideal I (biprod.inl ≫ r) U hc
       have hd1 := app_comp_ambientToClosedSubscheme_eq_zero_of_mem_ideal J (biprod.inr ≫ r) U hd
-      have htd : (ambientToClosedSubscheme I ≫ biprod.inl ≫ r).app U.1 d = 0 := by
+      have htd : (ambientToClosedSubscheme I ≫ biprod.inl ≫ r).app U.val d = 0 := by
         rw [ht]
-        refine (neg_app_apply (ambientToClosedSubscheme J ≫ biprod.inr ≫ r) U.1 d).trans ?_
+        refine (neg_app_apply (ambientToClosedSubscheme J ≫ biprod.inr ≫ r) U.val d).trans ?_
         rw [hd1, neg_zero]
-      have hsplit : ∀ x y : Γ(ambientStructureSheaf S, U.1),
-          (ambientToClosedSubscheme I ≫ biprod.inl ≫ r).app U.1 (x + y) =
-            (ambientToClosedSubscheme I ≫ biprod.inl ≫ r).app U.1 x +
-              (ambientToClosedSubscheme I ≫ biprod.inl ≫ r).app U.1 y := fun x y => by simp
-      refine (congrArg ((ambientToClosedSubscheme I ≫ biprod.inl ≫ r).app U.1)
+      have hsplit : ∀ x y : Γ(ambientStructureSheaf S, U.val),
+          (ambientToClosedSubscheme I ≫ biprod.inl ≫ r).app U.val (x + y) =
+            (ambientToClosedSubscheme I ≫ biprod.inl ≫ r).app U.val x +
+              (ambientToClosedSubscheme I ≫ biprod.inl ≫ r).app U.val y := fun x y => by simp
+      refine (congrArg ((ambientToClosedSubscheme I ≫ biprod.inl ≫ r).app U.val)
         hcd).symm.trans ((hsplit c d).trans ?_)
       rw [htc, htd, add_zero]
     refine (comp_app_apply (kernel.ι (ambientToClosedSubscheme (I ⊔ J)))
-      (ambientToClosedSubscheme I ≫ biprod.inl ≫ r) U.1 m).trans (key _ ?_)
+      (ambientToClosedSubscheme I ≫ biprod.inl ≫ r) U.val m).trans (key _ ?_)
     exact mem_ideal_of_comp_ambientToClosedSubscheme_eq_zero (kernel.condition _) U m
   refine ⟨Abelian.epiDesc (ambientToClosedSubscheme (I ⊔ J))
     (ambientToClosedSubscheme I ≫ biprod.inl ≫ r) hn, ?_⟩
@@ -501,7 +505,7 @@ theorem isIso_ambientToPushforward {Z S : Scheme.{u}} (i : Z ⟶ S) [IsIso i] :
     IsIso (ambientToPushforward i) := by
   apply Scheme.Modules.Hom.isIso_iff_isIso_app.mpr
   intro U
-  show IsIso (((forget₂ CommRingCat RingCat) ⋙ forget₂ RingCat AddCommGrpCat).map (i.app U))
+  change IsIso (((forget₂ CommRingCat RingCat) ⋙ forget₂ RingCat AddCommGrpCat).map (i.app U))
   infer_instance
 
 /-- **The structure sheaf of the closed subscheme cut out by the zero ideal sheaf is the ambient

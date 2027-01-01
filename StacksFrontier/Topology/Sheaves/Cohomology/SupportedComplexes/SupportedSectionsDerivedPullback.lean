@@ -186,7 +186,7 @@ theorem inverseImageRingedSpaceLift_comp_c (S : RingedSpace.{u, u}) {T : TopCat.
       ((TopCat.Sheaf.pushforward CommRingCat.{u} k).obj Y.sheaf)) :
     (inverseImageRingedSpaceLift S j k φ ≫
         AlgebraicGeometry.RingedSpace.inverseImageProjection S j).hom.c = φ.hom := by
-  show (((TopCat.Sheaf.pullbackPushforwardAdjunction CommRingCat.{u} j).unit.app
+  change (((TopCat.Sheaf.pullbackPushforwardAdjunction CommRingCat.{u} j).unit.app
     S.sheaf).hom ≫ _) = _
   exact congrArg (fun a => a.hom)
     (((TopCat.Sheaf.pullbackPushforwardAdjunction CommRingCat.{u} j).homEquiv S.sheaf
@@ -208,8 +208,8 @@ theorem isClosed_closedSubsetPreimage (hZ : IsClosed Z) :
 
 /-- The continuous map `Z' ⟶ Z` underlying the restriction of `f`. -/
 def closedSubsetRestrictionBase : TopCat.of (closedSubsetPreimage f Z) ⟶ TopCat.of Z :=
-  TopCat.ofHom ⟨fun z' => ⟨f.hom.base z'.1, z'.2⟩,
-    Continuous.subtype_mk (f.hom.base.hom.continuous.comp continuous_subtype_val) _⟩
+  TopCat.ofHom ⟨fun z' => ⟨f.hom.base z'.val, z'.property⟩,
+    Continuous.subtype_mk (f.hom.base.hom.continuous.comp continuous_subtypeVal) _⟩
 
 /-- The structure-sheaf datum of the restriction of `f`: the one of the composite `i' ≫ f`, read
 through the strict functoriality `i_*(f|_{Z'})_* = (i' ≫ f)_*` of pushforward of sheaves. -/
@@ -304,7 +304,7 @@ theorem isZero_modulePullback_closedSubsetInclusion_of_stalk_isZero
   refine IsZero.of_iso ?_ ((Stacks.RingedSpace.stalkModulePullbackFunctorIso
     (closedSubsetInclusion Y W) w).app N)
   exact Functor.map_isZero (Stacks.RingedSpace.stalkBaseChange (closedSubsetInclusion Y W) w)
-    (hN _ w.2)
+    (hN _ w.property)
 
 /-- Conversely, if a sheaf of `𝒪_Y`-modules restricts to zero on `(W, 𝒪_Y|_W)` then all its
 stalks on `W` vanish: the restriction has stalk the base change of the stalk, and base change
@@ -401,7 +401,7 @@ theorem cohomologySupportedOn_derivedPullback
     (Stacks.DerivedPullback.Composition.derivedPullbackCompIsoCanonical
       (closedSubsetRestriction f Zᶜ) (closedSubsetInclusion X Zᶜ)).symm
   refine IsZero.of_iso ?_ (cmp.app E)
-  show IsZero ((derivedPullback (closedSubsetRestriction f Zᶜ)).obj
+  change IsZero ((derivedPullback (closedSubsetRestriction f Zᶜ)).obj
     ((derivedPullback (closedSubsetInclusion X Zᶜ)).obj E))
   refine Functor.map_isZero (derivedPullback (closedSubsetRestriction f Zᶜ))
     (isZero_derivedPullback_closedSubsetInclusion_of_supported X Zᶜ E ?_)

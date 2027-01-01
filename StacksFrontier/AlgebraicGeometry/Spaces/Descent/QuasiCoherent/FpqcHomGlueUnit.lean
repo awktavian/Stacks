@@ -74,7 +74,8 @@ theorem modulePullbackUnitIso_inv_comp_triangle_hom {P X' X : AlgebraicSpaces B 
 along `f` and then along `p`, is its pullback along `k = p ≫ f`, read through the composition
 comparison of Stacks 03LU. -/
 theorem modulePullbackUnitIso_inv_comp_map_comp {P X' X : AlgebraicSpaces B S hS}
-    (p : P ⟶ X') (f : X' ⟶ X) {k : P ⟶ X} (hk : p ≫ f = k) {N : Modules.{u, u} B S hS X.1 X.2}
+    (p : P ⟶ X') (f : X' ⟶ X) {k : P ⟶ X} (hk : p ≫ f =
+        k) {N : Modules.{u, u} B S hS X.obj X.property}
     (σ : SheafOfModules.unit (structureRingSheaf B S hS X) ⟶ N) :
     (modulePullbackUnitIso B S hS p).inv ≫ (modulePullback B S hS p).map
         ((modulePullbackUnitIso B S hS f).inv ≫ (modulePullback B S hS f).map σ) =
@@ -92,7 +93,8 @@ theorem modulePullbackUnitIso_inv_comp_map_comp {P X' X : AlgebraicSpaces B S hS
 along `f` and then along `p` is pulling it back along `k = p ≫ f`, read through the composition
 comparison of Stacks 03LU. -/
 theorem sectionsMap_modulePullbackSections_triangle {P X' X : AlgebraicSpaces B S hS}
-    (p : P ⟶ X') (f : X' ⟶ X) {k : P ⟶ X} (hk : p ≫ f = k) (N : Modules.{u, u} B S hS X.1 X.2)
+    (p : P ⟶ X') (f : X' ⟶ X) {k : P ⟶ X} (hk : p ≫ f =
+        k) (N : Modules.{u, u} B S hS X.obj X.property)
     (σ : N.sections) :
     SheafOfModules.sectionsMap ((modulePullbackTriangle B S hS hk).hom.app N)
         (modulePullbackSections B S hS k N σ) =

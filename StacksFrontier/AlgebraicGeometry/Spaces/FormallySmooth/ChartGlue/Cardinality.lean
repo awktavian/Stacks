@@ -46,7 +46,7 @@ theorem mk_tensorProduct_le {R : Type u} [CommSemiring R] {M N : Type u} [AddCom
     AddCon.mk'_surjective
   refine (mk_le_of_surjective hsurj).trans ?_
   have hlist : #(FreeAddMonoid (M × N)) = #(List (M × N)) :=
-    Cardinal.mk_congr FreeAddMonoid.toList
+    Cardinal.mk_congr FreeAddMonoid.toListEquiv
   rw [hlist]
   refine (mk_list_le_max _).trans (max_le hκ ?_)
   exact mk_prod_le_of_le hκ hM hN

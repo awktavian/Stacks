@@ -94,24 +94,24 @@ free of rank `r`. -/
 theorem exists_free_open_of_chart_at
     {S X : Scheme.{u}} [IsAffine X] (f : X ⟶ S)
     (F : X.Modules) [F.IsQuasicoherent] (ℐ : S.IdealSheafData) (r : ℕ)
-    (U : S.affineOpens) {a : Γ(S, U.1)} [haF : Fact (a ∈ ℐ.ideal U)]
-    (hUX : (⊤ : X.Opens) ≤ f ⁻¹ᵁ U.1)
+    (U : S.affineOpens) {a : Γ(S, U.val)} [haF : Fact (a ∈ ℐ.ideal U)]
+    (hUX : (⊤ : X.Opens) ≤ f ⁻¹ᵁ U.val)
     (z : Stacks.Blowup.blowUp ℐ) (hzO : z ∈ Stacks.Blowup.blowUpChartImage ℐ U (a := a))
-    (I : Ideal Γ(S, U.1)) (hI : ℐ.ideal U = I) :
-    letI : Algebra Γ(S, U.1) Γ(X, ⊤) := (f.appLE U.1 (⊤ : X.Opens) hUX).hom.toAlgebra
-    Module.Flat Γ(S, U.1) Γ(X, ⊤) →
-    (∀ (p : Ideal Γ(S, U.1)) (hp : p.IsPrime), letI := hp
+    (I : Ideal Γ(S, U.val)) (hI : ℐ.ideal U = I) :
+    letI : Algebra Γ(S, U.val) Γ(X, ⊤) := (f.appLE U.val (⊤ : X.Opens) hUX).hom.toAlgebra
+    Module.Flat Γ(S, U.val) Γ(X, ⊤) →
+    (∀ (p : Ideal Γ(S, U.val)) (hp : p.IsPrime), letI := hp
       Algebra.IsGeometricallyIntegral p.ResidueField (p.Fiber Γ(X, ⊤))) →
     letI : Fact (a ∈ I) := ⟨hI ▸ haF.out⟩
     (∀ (p' : Ideal (Blowup I a)), p'.IsPrime →
-        ∃ g : Γ(X, ⊤) ⊗[Γ(S, U.1)] Blowup I a,
+        ∃ g : Γ(X, ⊤) ⊗[Γ(S, U.val)] Blowup I a,
           g ∉ Ideal.map Algebra.TensorProduct.includeRight p' ∧
           Nonempty (LocalizedModule (Submonoid.powers g)
-            (((Γ(X, ⊤) ⊗[Γ(S, U.1)] Blowup I a) ⊗[Γ(X, ⊤)] Γ(F, ⊤)) ⧸
-              Submodule.torsion' (Γ(X, ⊤) ⊗[Γ(S, U.1)] Blowup I a)
-                ((Γ(X, ⊤) ⊗[Γ(S, U.1)] Blowup I a) ⊗[Γ(X, ⊤)] Γ(F, ⊤))
-                (Submonoid.powers (algebraMap Γ(X, ⊤) (Γ(X, ⊤) ⊗[Γ(S, U.1)] Blowup I a)
-                  (algebraMap Γ(S, U.1) Γ(X, ⊤) a))))
+            (((Γ(X, ⊤) ⊗[Γ(S, U.val)] Blowup I a) ⊗[Γ(X, ⊤)] Γ(F, ⊤)) ⧸
+              Submodule.torsion' (Γ(X, ⊤) ⊗[Γ(S, U.val)] Blowup I a)
+                ((Γ(X, ⊤) ⊗[Γ(S, U.val)] Blowup I a) ⊗[Γ(X, ⊤)] Γ(F, ⊤))
+                (Submonoid.powers (algebraMap Γ(X, ⊤) (Γ(X, ⊤) ⊗[Γ(S, U.val)] Blowup I a)
+                  (algebraMap Γ(S, U.val) Γ(X, ⊤) a))))
             ≃ₗ[Localization.Away g] (Fin r → Localization.Away g))) →
       ∃ (W : (Limits.pullback f (Stacks.Blowup.blowUpToBase ℐ)).Opens)
         (x : ↥(Limits.pullback f (Stacks.Blowup.blowUpToBase ℐ))),
@@ -120,7 +120,7 @@ theorem exists_free_open_of_chart_at
           (Stacks.Blowup.exceptionalIdeal ℐ) F).restrict W.ι ≅
             SheafOfModules.free.{u} (ULift.{u} (Fin r))) := by
   subst hI
-  let : Algebra Γ(S, U.1) Γ(X, ⊤) := (f.appLE U.1 (⊤ : X.Opens) hUX).hom.toAlgebra
+  let : Algebra Γ(S, U.val) Γ(X, ⊤) := (f.appLE U.val (⊤ : X.Opens) hUX).hom.toAlgebra
   intro hflat hfibre hchart
   have hOaff : IsAffineOpen (Stacks.Blowup.blowUpChartImage ℐ U (a := a)) :=
     Stacks.Blowup.isAffineOpen_blowUpChartImage ℐ U
@@ -135,7 +135,7 @@ theorem exists_free_open_of_chart_at
         (UX := (⊤ : X.Opens)))).hom.toAlgebra
   have hc1 := Stacks.Blowup.chartBaseChangeSectionAlgEquiv_includeRight f ℐ U (a := a)
     (isAffineOpen_top X) hUX
-  let : Algebra (Blowup (ℐ.ideal U) a) (Γ(X, ⊤) ⊗[Γ(S, U.1)] Blowup (ℐ.ideal U) a) :=
+  let : Algebra (Blowup (ℐ.ideal U) a) (Γ(X, ⊤) ⊗[Γ(S, U.val)] Blowup (ℐ.ideal U) a) :=
     Algebra.TensorProduct.rightAlgebra
   have := hflat
   have hp₀prime : ((hOaff.primeIdealOf ⟨z, hzO⟩).asIdeal).IsPrime :=
@@ -144,7 +144,7 @@ theorem exists_free_open_of_chart_at
       (hOaff.primeIdealOf ⟨z, hzO⟩).asIdeal).IsPrime := hp₀prime.comap _
   obtain ⟨g, hgq, hfree⟩ := hchart _ hp'prime
   clear hchart
-  obtain ⟨hqBprime, hqBcomap⟩ := Ideal.isPrime_map_comap_includeRight (R := Γ(S, U.1))
+  obtain ⟨hqBprime, hqBcomap⟩ := Ideal.isPrime_map_comap_includeRight (R := Γ(S, U.val))
     (A := Γ(X, ⊤)) hfibre (Blowup (ℐ.ideal U) a)
     (Ideal.comap (Stacks.Blowup.chartSectionRingIsoBlowup ℐ U (a := a)).inv.hom
       (hOaff.primeIdealOf ⟨z, hzO⟩).asIdeal)
@@ -181,7 +181,7 @@ theorem exists_free_open_of_chart_at
       (Stacks.Blowup.chartBaseChangeOpen_le_preimage_snd f ℐ U (a := a)
         (UX := (⊤ : X.Opens)))).hom
     (Algebra.TensorProduct.includeRight :
-      Blowup (ℐ.ideal U) a →ₐ[Γ(S, U.1)] Γ(X, ⊤) ⊗[Γ(S, U.1)] Blowup (ℐ.ideal U) a)
+      Blowup (ℐ.ideal U) a →ₐ[Γ(S, U.val)] Γ(X, ⊤) ⊗[Γ(S, U.val)] Blowup (ℐ.ideal U) a)
     (Stacks.Blowup.chartSectionRingIsoBlowup ℐ U (a := a)).hom.hom
     (Stacks.Blowup.chartSectionRingIsoBlowup ℐ U (a := a)).inv.hom
     hcomp hικ (hOaff.primeIdealOf ⟨z, hzO⟩).asIdeal hqBcomap hqBprime g hgq
@@ -414,16 +414,16 @@ public theorem exists_idealSheafData_forall_blowUp_exists_free_of_rank
   · intro z
     obtain ⟨a', hza⟩ : ∃ t : (Scheme.IdealSheafData.ofIdealTop J).ideal ⟨⊤, isAffineOpen_top S⟩,
         z ∈ (Stacks.Blowup.blowUpAffineChart (Scheme.IdealSheafData.ofIdealTop J)
-          ⟨⊤, isAffineOpen_top S⟩ t.2).opensRange := by
+          ⟨⊤, isAffineOpen_top S⟩ t.property).opensRange := by
       refine TopologicalSpace.Opens.mem_iSup.mp ?_
       rw [Stacks.Blowup.iSup_opensRange_blowUpAffineChart
         (Scheme.IdealSheafData.ofIdealTop J) ⟨⊤, isAffineOpen_top S⟩]
       exact trivial
     have haF : Fact ((a' : Γ(S, ⊤)) ∈ (Scheme.IdealSheafData.ofIdealTop J).ideal
-      ⟨⊤, isAffineOpen_top S⟩) := ⟨a'.2⟩
+      ⟨⊤, isAffineOpen_top S⟩) := ⟨a'.property⟩
     obtain ⟨w, hw⟩ := hza
     have ha' : (a' : Γ(S, ⊤)) ∈ J :=
-      (Stacks.Coherent.ofIdealTop_ideal_top S J).le a'.2
+      (Stacks.Coherent.ofIdealTop_ideal_top S J).le a'.property
     exact exists_free_open_of_chart_at f F _ r ⟨⊤, isAffineOpen_top S⟩ le_top z
       ⟨w, trivial, hw⟩ J (Stacks.Coherent.ofIdealTop_ideal_top S J) hflat hfibre
       (hchart (a' : Γ(S, ⊤)) ha')

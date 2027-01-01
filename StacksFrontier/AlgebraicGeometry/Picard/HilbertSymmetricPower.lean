@@ -394,7 +394,7 @@ theorem pullbackPicardClass_normInvertible_symmetricPowerMap {k : Type u} [Field
     pullbackPicardClass (symmetricPowerMap hH n).left
         (Stacks.Divisors.normInvertible (symmetricPowerMap hH n).left
           (Stacks.Divisors.finiteLocallyFreeNormOfRank (symmetricPowerMap hH n).left n !
-            (factorial_pos n)).1.toMorphismNormMap
+            (factorial_pos n)).val.toMorphismNormMap
           (L i₀))
         (Stacks.Divisors.isInvertible_normInvertible (symmetricPowerMap hH n).left _ (L i₀)
           (Stacks.Divisors.hasTrivializingTargetCover_of_isFinite_of_isInvertible

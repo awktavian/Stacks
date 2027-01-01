@@ -209,7 +209,7 @@ theorem fiberHomOfArrow_comp {Z : BigFppfOver B S hS} (ε₁ ε₂ ε₃ : Z ⟶
   have hcongr : ∀ u v : (Deformation.composableArrows (objectSpace B S hS U₀).obj Rsp.obj
       (relationSourceMap (U := objectSpace B S hS U₀) (representedChart B S hS U₀) eR)
       (relationTargetMap (U := objectSpace B S hS U₀) (representedChart B S hS U₀) eR)).obj (op Z),
-      u.1 = v.1 →
+      u.val = v.val →
       (compositionLaw (U := objectSpace B S hS U₀) (representedChart B S hS U₀) eR
           (isFiberedInSetoids_represented U₀)).app (op Z) u =
         (compositionLaw (U := objectSpace B S hS U₀) (representedChart B S hS U₀) eR

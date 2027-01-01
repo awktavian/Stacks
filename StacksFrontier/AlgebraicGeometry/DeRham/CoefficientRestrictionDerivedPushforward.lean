@@ -44,8 +44,7 @@ open Stacks.Cohomology.ClosedEmbeddingProjectionFormulaComplexes (derivedPushfor
 universe u
 
 attribute [local instance 2000] HasDerivedCategory.standard
-attribute [local implicit_reducible] structureSheafRing CategoryTheory.sheafCompose
-attribute [local instance_reducible] AlgebraicGeometry.SheafedSpace.sheaf
+attribute [local implicit_reducible] structureSheafRing
 
 namespace Stacks.DeRhamSmooth
 

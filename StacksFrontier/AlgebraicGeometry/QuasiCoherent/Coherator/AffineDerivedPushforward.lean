@@ -169,8 +169,8 @@ all modules. -/
 public instance quasicoherentPushforward_preservesEpimorphisms {X Y : Scheme.{u}} (f : X ⟶ Y)
     [IsAffineHom f] : (quasicoherentPushforward f).PreservesEpimorphisms := by
   refine ⟨fun {A B} g _ => ?_⟩
-  have hA : A.obj.IsQuasicoherent := A.2
-  have hB : B.obj.IsQuasicoherent := B.2
+  have hA : A.obj.IsQuasicoherent := A.property
+  have hB : B.obj.IsQuasicoherent := B.property
   have hg : @Epi X.Modules _ A.obj B.obj g.hom :=
     (SheafOfModules.isQuasicoherent X.ringCatSheaf).ι.map_epi g
   have hpf : Epi ((Scheme.Modules.pushforward f).map g.hom) :=
@@ -236,7 +236,7 @@ public theorem isIso_whiskerLeft_derivedPushforwardUnit {X Y : Scheme.{u}} (f : 
       (ComplexShape.up ℤ)).app M)).2
     (AnyModel.isIso_derivedPushforwardUnit_app_of_isAffineHom f
       (((SheafOfModules.isQuasicoherent X.ringCatSheaf).ι.mapHomologicalComplex
-        (ComplexShape.up ℤ)).obj M) (fun n => (M.X n).2))
+        (ComplexShape.up ℤ)).obj M) (fun n => (M.X n).property))
 
 /-- **[Stacks, Tag 0G9N] for an affine morphism, as an isomorphism of functors on
 `D(QCoh(𝒪_X))`.** Deriving the inclusion of the quasi-coherent modules and then taking the
@@ -299,7 +299,8 @@ public def derivedQuasicoherentPushforward {X Y : Scheme.{u}} (f : X ⟶ Y) [IsA
     ((DerivedCategoryB.derivedCategoryB (SheafOfModules.isQuasicoherent X.ringCatSheaf)).ι ⋙
       derivedPushforward.{u} f)
     (fun E n =>
-      AnyModel.isQuasicoherent_homologyFunctor_derivedPushforward_of_isAffineHom f E.1 E.2 n)
+      AnyModel.isQuasicoherent_homologyFunctor_derivedPushforward_of_isAffineHom f E.obj
+          E.property n)
 
 /-- **Stacks 08D7, the commuting square.** For `f : X ⟶ Y` an affine morphism of schemes the
 square
@@ -368,8 +369,8 @@ public def derivedAffinePushforwardTildeEquivIso :
         (quasicoherentPushforward (Spec.map φ)).mapDerivedCategory ≅
       (ModuleCat.restrictScalars φ.hom).mapDerivedCategory ⋙
         (Stacks.DerivedQCoh.derivedTildeEquiv.{u, u} R).functor :=
-  Functor.mapDerivedCategoryCompIso (affinePushforwardTildeEquivIso φ) ≪≫
-    (Functor.mapDerivedCategoryCompIso
+  Functor.mapDerivedCategoryCompIsoOfCompIso (affinePushforwardTildeEquivIso φ) ≪≫
+    (Functor.mapDerivedCategoryCompIsoOfCompIso
       (Iso.refl (ModuleCat.restrictScalars φ.hom ⋙ (tildeEquiv (R := R)).functor))).symm
 
 /-- **Derived sheafification carries a derived pushforward satisfying the square of

@@ -57,7 +57,7 @@ noncomputable abbrev zeroScheme (X : Scheme.{u}) (L : X.Modules)
     [AlgebraicGeometry.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L]
     (s : Γ(L, ⊤)) : X.IdealSheafData :=
   Scheme.IdealSheafData.ofIdeals (fun U =>
-    Ideal.span {a : Γ(X, U.1) | ∃ φ : Γ(L, U.1) →ₗ[Γ(X, U.1)] Γ(X, U.1),
+    Ideal.span {a : Γ(X, U.val) | ∃ φ : Γ(L, U.val) →ₗ[Γ(X, U.val)] Γ(X, U.val),
       a = φ (L.presheaf.map (homOfLE le_top).op s)})
 
 end Stacks.Divisors

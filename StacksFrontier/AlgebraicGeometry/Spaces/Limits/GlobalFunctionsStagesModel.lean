@@ -87,19 +87,19 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- The `u`-model of the ring of global regular functions of a stage of a limit situation. -/
 abbrev stageModel (i : A.Stages) : Type u :=
-  globalFunctionsModel B S hS (A.stage i.1)
+  globalFunctionsModel B S hS (A.stage i.val)
 
 /-- The identification of the model of a stage with the ring of global functions of that
 stage. -/
 abbrev stageModelEquiv (i : A.Stages) :
-    A.stageModel i ≃+* globalFunctions B S hS (A.stage i.1).obj :=
-  globalFunctionsModelEquiv B S hS (A.stage i.1)
+    A.stageModel i ≃+* globalFunctions B S hS (A.stage i.val).obj :=
+  globalFunctionsModelEquiv B S hS (A.stage i.val)
 
 /-- The transition homomorphism of the system of models: the pullback of global functions along
 the transition morphism of the situation, conjugated by the identifications. -/
 def stageModelTransition (i j : A.Stages) (h : i ≤ j) : A.stageModel i →+* A.stageModel j :=
   (A.stageModelEquiv j).symm.toRingHom.comp
-    ((globalFunctionsMap B S hS (A.transition (show i.1 ≤ j.1 from h))).comp
+    ((globalFunctionsMap B S hS (A.transition (show i.val ≤ j.val from h))).comp
       (A.stageModelEquiv i).toRingHom)
 
 /-- The transition homomorphism of the system of models sends `x` to the image under the inverse
@@ -108,14 +108,14 @@ identification of the pullback of the global function corresponding to `x`. -/
 theorem stageModelTransition_apply (i j : A.Stages) (h : i ≤ j) (x : A.stageModel i) :
     A.stageModelTransition i j h x =
       (A.stageModelEquiv j).symm
-        (globalFunctionsMap B S hS (A.transition (show i.1 ≤ j.1 from h))
+        (globalFunctionsMap B S hS (A.transition (show i.val ≤ j.val from h))
           (A.stageModelEquiv i x)) :=
   rfl
 
 /-- The transition morphism of a limit situation at a reflexivity proof is the identity. -/
 theorem transition_self (i : A.I) : A.transition (le_refl i) = 𝟙 (A.stage i) := by
   apply ObjectProperty.hom_ext
-  show A.system.map (homOfLE (le_refl i)).op = 𝟙 _
+  change A.system.map (homOfLE (le_refl i)).op = 𝟙 _
   rw [show (homOfLE (le_refl i)).op = 𝟙 (op i) from rfl, A.system.map_id]
 
 /-- **The models of the stages form a directed system of `u`-rings.** The laws are the
@@ -140,14 +140,14 @@ the pullback of global functions along the projection of the limiting cone, conj
 identifications. -/
 def modelProjection (i : A.Stages) : A.stageModel i →+* Alim :=
   eA.symm.toRingHom.comp
-    ((globalFunctionsMap B S hS (A.projection hX i.1)).comp (A.stageModelEquiv i).toRingHom)
+    ((globalFunctionsMap B S hS (A.projection hX i.val)).comp (A.stageModelEquiv i).toRingHom)
 
 /-- The homomorphism `modelProjection` sends `x` to the image under `eA.symm` of the pullback,
 along the projection of the limiting cone, of the global function corresponding to `x`. -/
 @[simp]
 theorem modelProjection_apply (i : A.Stages) (x : A.stageModel i) :
     A.modelProjection hX eA i x =
-      eA.symm (globalFunctionsMap B S hS (A.projection hX i.1) (A.stageModelEquiv i x)) :=
+      eA.symm (globalFunctionsMap B S hS (A.projection hX i.val) (A.stageModelEquiv i x)) :=
   rfl
 
 variable {U₀ R₀ : BigAffineFppf B S hS}

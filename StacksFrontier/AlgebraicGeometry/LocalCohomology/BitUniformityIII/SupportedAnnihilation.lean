@@ -82,7 +82,7 @@ theorem exists_resScalarRetraction (P : ANCPresentation I n c M) {a : A} (ha : a
     exact (P.range_incl_eq_ker_proj.le ⟨x, rfl⟩ : _)
   obtain ⟨h, hh⟩ := AlgebraicGeometry.exists_scalar_retraction_of_projective_factorization
     P.incl P.proj hzero P.range_incl_eq_ker_proj P.proj_surjective P.incl_injective
-    (Ideal.Quotient.mk (I ^ n) a) (M.2.2 _ (Ideal.mem_map_of_mem _ ha))
+    (Ideal.Quotient.mk (I ^ n) a) (M.property.2 _ (Ideal.mem_map_of_mem _ ha))
   refine ⟨(ModuleCat.restrictScalars (Ideal.Quotient.mk (I ^ n))).map (ModuleCat.ofHom h), ?_⟩
   ext x
   exact congrArg (fun φ => φ x) hh
@@ -103,7 +103,7 @@ theorem smul_twistedPullbackSupported_eq_zero (P : ANCPresentation I n c M) (q :
   obtain ⟨h, hfac⟩ := exists_resScalarRetraction P ha
   refine smul_eq_zero_of_mono_comp_map_eq_zero (twistedPullbackFunctor I q)
     P.resShortComplex.f h a hfac (kernel.ι _) ?_
-  show kernel.ι (P.resShortComplex.map (twistedPullbackFunctor I q)).toCycles ≫
+  change kernel.ι (P.resShortComplex.map (twistedPullbackFunctor I q)).toCycles ≫
       (P.resShortComplex.map (twistedPullbackFunctor I q)).f = 0
   rw [← ShortComplex.toCycles_i, ← Category.assoc, kernel.condition, zero_comp]
 

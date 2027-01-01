@@ -98,11 +98,11 @@ as the hypothesis `h0D3D`. For a scheme-valued point `y` of `Picardstack_{X/Y}` 
 if the invertible module of `y(T)` is ample on `X_T/T`. -/
 theorem hasOpenObjectPropertyLocus_picardAmple (hproper : IsProper B S hS s.f.hom)
     (h0D3D : ∀ {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y}, IsProper B S hS f.hom →
-      ∀ {L : Modules.{u, u} B S hS X.1 X.2}, IsInvertibleModule X L →
-        ∃ V : Subfunctor Y.1, IsOpenSubspace B S hS V ∧
+      ∀ {L : Modules.{u, u} B S hS X.obj X.property}, IsInvertibleModule X L →
+        ∃ V : Subfunctor Y.obj, IsOpenSubspace B S hS V ∧
           ∀ ⦃X' Y' : AlgebraicSpaces B S hS⦄ (g : Y' ⟶ Y) (p : X' ⟶ X) (f' : X' ⟶ Y'),
             IsPullback p f' f g →
-              ((∃ l : Y'.1 ⟶ V.toFunctor, l ≫ V.ι = g.hom) ↔
+              ((∃ l : Y'.obj ⟶ V.toFunctor, l ≫ V.ι = g.hom) ↔
                 IsRelativelyAmple B S hS f' ((modulePullback B S hS p).obj L))) :
     Stack.HasOpenObjectPropertyLocus B S hS (picardCFG hc s).val (picardAmple hc s) := by
   intro U y hy
@@ -116,7 +116,7 @@ theorem hasOpenObjectPropertyLocus_picardAmple (hproper : IsProper B S hS s.f.ho
   have hW : A.T.left = (Over.map U.hom).obj (Over.mk (𝟙 U.left)) := Functor.congr_obj hy _
   refine ⟨Over.mk (v.left ≫ (eqToHom hW).left), ?_, fun T => ?_⟩
   · have := hv
-    show AlgebraicGeometry.IsOpenImmersion ((BigFppfOver.toScheme B S hS).map v ≫
+    change AlgebraicGeometry.IsOpenImmersion ((BigFppfOver.toScheme B S hS).map v ≫
       (BigFppfOver.toScheme B S hS).map (eqToHom hW))
     infer_instance
   · let t : T ⟶ Over.mk (𝟙 U.left) := Over.homMk T.hom (Category.comp_id _)

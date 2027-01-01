@@ -53,15 +53,15 @@ variable {B : Type u} [CommRing B] {X : Scheme.{u}} (f : X ⟶ Spec (.of B))
 def kerBaseEquivKerAlternating :
     LinearMap.ker ((baseAlternatingCechComplex f U hU F).d 0 1).hom ≃ₗ[B]
       LinearMap.ker ((Stacks.Cech.alternatingCechModuleComplex f U F).d 0 1).hom where
-  toFun x := ⟨(baseAlternatingCechComplexXIso f U hU F 0).hom x.1, by
-    have hx : (baseAlternatingCechComplex f U hU F).d ((0 : ℕ) : ℤ) ((0 + 1 : ℕ) : ℤ) x.1 = 0 :=
-      x.2
-    have h := congr($(d_comp_baseAlternatingCechComplexXIso_hom f U hU F 0) x.1)
+  toFun x := ⟨(baseAlternatingCechComplexXIso f U hU F 0).hom x.val, by
+    have hx : (baseAlternatingCechComplex f U hU F).d ((0 : ℕ) : ℤ) ((0 + 1 : ℕ) : ℤ) x.val = 0 :=
+      x.property
+    have h := congr($(d_comp_baseAlternatingCechComplexXIso_hom f U hU F 0) x.val)
     rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, hx, map_zero] at h
     exact h.symm⟩
-  invFun y := ⟨(baseAlternatingCechComplexXIso f U hU F 0).inv y.1, by
-    have hy : (Stacks.Cech.alternatingCechModuleComplex f U F).d 0 (0 + 1) y.1 = 0 := y.2
-    have h := congr($(baseAlternatingCechComplexXIso_inv_comp_d f U hU F 0) y.1)
+  invFun y := ⟨(baseAlternatingCechComplexXIso f U hU F 0).inv y.val, by
+    have hy : (Stacks.Cech.alternatingCechModuleComplex f U F).d 0 (0 + 1) y.val = 0 := y.property
+    have h := congr($(baseAlternatingCechComplexXIso_inv_comp_d f U hU F 0) y.val)
     rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, hy, map_zero] at h
     exact h⟩
   map_add' x y := Subtype.ext (map_add _ _ _)
@@ -212,7 +212,7 @@ theorem alternatingCochainBaseChange_pullback (m : ℕ)
   exact Stacks.Cech.pullbackSquareIso_pullbackSections a q q' a₀ hcomm F
     (V := CechCochains.inter U (π ∘ k)) (V₀ := CechCochains.inter (fun i => q ⁻¹ᵁ U i) (π ∘ k))
     (V' := CechCochains.inter W k) (T := CechCochains.inter (fun k => q' ⁻¹ᵁ W k) k)
-    _ _ _ _ (s.1 (π ∘ k))
+    _ _ _ _ (s.val (π ∘ k))
 
 variable [F.IsQuasicoherent] [((Scheme.Modules.pullback a).obj F).IsQuasicoherent]
 
@@ -263,8 +263,8 @@ theorem fibreTransport_cechModelPullbackMap (m : ℕ)
 theorem isAlternating_zero {Y : TopCat.{u}} {J : Type u} (V : J → Opens Y)
     (G : TopCat.Presheaf AddCommGrpCat.{u} Y) (s : CechCochains.Cochain V G 0) :
     CechCochains.IsAlternating V G s :=
-  ⟨fun i hi => absurd (fun a b _ => Fin.ext (by have := a.2; have := b.2; omega)) hi,
-    fun _ a b hab => absurd (Fin.ext (by have := a.2; have := b.2; omega)) hab⟩
+  ⟨fun i hi => absurd (fun a b _ => Fin.ext (by have := a.isLt; have := b.isLt; omega)) hi,
+    fun _ a b hab => absurd (Fin.ext (by have := a.isLt; have := b.isLt; omega)) hab⟩
 
 include hsq hsq' hUaff hWaff ha₀ hcomm in
 /-- **Injectivity on `H¹` of the fibre of the chain map of Čech models.** If the map
@@ -289,7 +289,7 @@ theorem mono_homologyMap_one_cechModelPullbackMap
   set T' := fibreTransport χ hsq' ((Scheme.Modules.pullback a).obj F) W hW hWaff
   -- the cocycle `Z` on the fibre
   set Z := (T 1).hom x
-  have hZ : CechCochains.cechD U₀ F₀.presheaf 1 Z.1 = 0 := by
+  have hZ : CechCochains.cechD U₀ F₀.presheaf 1 Z.val = 0 := by
     have h := fibreTransport_d_apply χ hsq F U hU hUaff 1 x
     have hx' : (StacksDraft.Perfect.extendScalarsCx χ (baseAlternatingCechComplex f U hU F)).d
         ((1 : ℕ) : ℤ) ((1 + 1 : ℕ) : ℤ) x = 0 := hx
@@ -306,22 +306,22 @@ theorem mono_homologyMap_one_cechModelPullbackMap
     have h := fibreTransport_d_apply χ hsq' ((Scheme.Modules.pullback a).obj F) W hW hWaff 0 y
     refine Eq.trans ?_ h
     exact congrArg (T' 1).hom hy
-  set t := (Stacks.Cech.alternatingCechModuleObjMap f'₀ W₀ e.inv 0 Y).1
+  set t := (Stacks.Cech.alternatingCechModuleObjMap f'₀ W₀ e.inv 0 Y).val
   have ht : CechCochains.cechD W₀ ((Scheme.Modules.pullback a₀).obj F₀).presheaf 0 t =
-      Stacks.Cech.cochainPullback a₀ U₀ W₀ π hW₀U₀ F₀ 1 Z.1 := by
+      Stacks.Cech.cochainPullback a₀ U₀ W₀ π hW₀U₀ F₀ 1 Z.val := by
     have hc := congr($((Stacks.Cech.alternatingCechModuleComplexMap f'₀ W₀ e.inv).comm 0 1) Y)
     simp only at hc
     have h1 : CechCochains.cechD W₀ ((Scheme.Modules.pullback a₀).obj F₀).presheaf 0 t =
         ((Stacks.Cech.alternatingCechModuleComplexMap f'₀ W₀ e.inv).f 1
           ((Stacks.Cech.alternatingCechModuleComplex f'₀ W₀
             ((Scheme.Modules.pullback q').obj
-              ((Scheme.Modules.pullback a).obj F))).d 0 1 Y)).1 :=
+              ((Scheme.Modules.pullback a).obj F))).d 0 1 Y)).val :=
       congrArg Subtype.val hc
     rw [h1, ← hY]
     funext k
     exact Stacks.Cech.iso_inv_app_hom_app e _ _
   obtain ⟨t', ht'⟩ := Stacks.Cech.exists_cechD_eq_of_cechD_eq_cochainPullback a₀ U₀ W₀ π hW₀U₀
-    F₀ (top_eq_iSup_preimage q U hU) (top_eq_iSup_preimage q' W hW) hinj Z.1 hZ t ht
+    F₀ (top_eq_iSup_preimage q U hU) (top_eq_iSup_preimage q' W hW) hinj Z.val hZ t ht
   refine ⟨(T 0).inv ⟨t', isAlternating_zero U₀ F₀.presheaf t'⟩, ?_⟩
   apply (ModuleCat.mono_iff_injective (T 1).hom).1 inferInstance
   refine (fibreTransport_d_apply χ hsq F U hU hUaff 0 _).trans ?_

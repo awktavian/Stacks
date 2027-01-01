@@ -109,16 +109,16 @@ rings: the identification of the spaces-étale topos of an algebraic space with 
 topos. -/
 noncomputable abbrev smallEtaleComparisonRestriction (X : AlgebraicSpaces B S hS) :
     Sheaf (SpacesEtale.topology B S hS X) (Type u) ⥤
-      Sheaf (SmallEtale.topology B S hS X.1) (Type u) :=
+      Sheaf (SmallEtale.topology B S hS X.obj) (Type u) :=
   (comparisonFunctor B S hS X).sheafPushforwardContinuous (Type u)
-    (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X)
+    (SmallEtale.topology B S hS X.obj) (SpacesEtale.topology B S hS X)
 
 /-- The direct image of sheaves of sets along `f : X ⟶ Y` on the small étale sites, at the
 universe of the structure rings: the spaces-étale direct image of Stacks 03G2, part (1),
 conjugated by the comparison equivalences of Stacks 03G1. -/
 noncomputable def smallEtaleDirectImage (f : X ⟶ Y) :
-    Sheaf (SmallEtale.topology B S hS X.1) (Type u) ⥤
-      Sheaf (SmallEtale.topology B S hS Y.1) (Type u) :=
+    Sheaf (SmallEtale.topology B S hS X.obj) (Type u) ⥤
+      Sheaf (SmallEtale.topology B S hS Y.obj) (Type u) :=
   (smallEtaleComparisonRestriction B S hS X).asEquivalence.inverse ⋙
     (spacesBaseChange B S hS f).functor.sheafPushforwardContinuous (Type u)
       (SpacesEtale.topology B S hS Y) (SpacesEtale.topology B S hS X) ⋙
@@ -147,27 +147,29 @@ noncomputable def smallEtaleDirectImage_comparison (f : X ⟶ Y) :
 étale site of `Y`.  This is the target of the structure map `f♯ : 𝒪_Y ⟶ f_*𝒪_X` of
 Stacks 03G8. -/
 noncomputable abbrev structureRingSheafDirectImage (f : X ⟶ Y) :=
-  pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS Y.1)
+  pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS Y.obj)
     (smallEtaleDirectImage B S hS f)
-    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
+    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))
 
 /-- **Stacks 03D1** for the small étale sites of algebraic spaces: the direct image of
 `𝒪_X`-modules along `f : X ⟶ Y`, taken over the direct-image sheaf of rings `f_*𝒪_X`.  Its
 scalar action is the direct image of the scalar action of the original module, read through the
 product comparison of the direct image. -/
 noncomputable def moduleDirectImage (f : X ⟶ Y) :
-    Modules.{u, u} B S hS X.1 X.2 ⥤ SheafOfModules.{u} (structureRingSheafDirectImage B S hS f) :=
-  pullbackModuleFunctor (SmallEtale.topology B S hS Y.1) (smallEtaleDirectImage B S hS f)
-    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
+    Modules.{u, u} B S hS X.obj X.property ⥤ SheafOfModules.{u} (structureRingSheafDirectImage B
+        S hS f) :=
+  pullbackModuleFunctor (SmallEtale.topology B S hS Y.obj) (smallEtaleDirectImage B S hS f)
+    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))
 
 /-- The sheaf of sets underlying the direct image of a module is the direct image of the sheaf of
 sets underlying the module: the direct image of modules only adds algebraic structure. -/
-theorem moduleSheaf_moduleDirectImage (f : X ⟶ Y) (M : Modules.{u, u} B S hS X.1 X.2) :
+theorem moduleSheaf_moduleDirectImage (f : X ⟶ Y) (M : Modules.{u, u} B S hS X.obj X.property) :
     Sheaf.moduleSheaf (structureRingSheafDirectImage B S hS f)
         ((moduleDirectImage B S hS f).obj M) =
       (smallEtaleDirectImage B S hS f).obj
         (Sheaf.moduleSheaf.{u, u, u + 1}
-          ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)) M) :=
+          ((Stacks.SheafOfModules.Tensor.ringSheaf
+              (smallEtaleRingedSite B S hS X.obj X.property).O)) M) :=
   rfl
 
 /-- **Stacks 03D6, part (1)** for the small étale sites of algebraic spaces, and the direct-image
@@ -187,9 +189,10 @@ of `AlgebraicGeometry.Space.smallEtaleRingedToposHom`
 image of modules of that morphism of ringed topoi with `modulePushforward` itself. -/
 @[sga "4 IV 13.2.1" "special case"]
 noncomputable def modulePushforwardOfStructureMap (f : X ⟶ Y)
-    (fSharp : (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O) ⟶
+    (fSharp : (Stacks.SheafOfModules.Tensor.ringSheaf
+        (smallEtaleRingedSite B S hS Y.obj Y.property).O) ⟶
       structureRingSheafDirectImage B S hS f) :
-    Modules.{u, u} B S hS X.1 X.2 ⥤ Modules.{u, u} B S hS Y.1 Y.2 :=
+    Modules.{u, u} B S hS X.obj X.property ⥤ Modules.{u, u} B S hS Y.obj Y.property :=
   moduleDirectImage B S hS f ⋙ SheafOfModules.restrictScalars fSharp
 
 end AlgebraicGeometry.Space

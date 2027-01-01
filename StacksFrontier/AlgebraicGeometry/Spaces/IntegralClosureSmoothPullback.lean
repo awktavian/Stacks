@@ -172,14 +172,14 @@ algebra over the chart ring of its target.**  The vertical scheme morphism of a 
 over `f` is smooth when `f` is, and a smooth morphism of affine schemes is a smooth ring map on
 global sections. -/
 theorem smooth_chartDiagramRestrict (f : Y ⟶ X) (hf : IsSmooth B S hS f.hom)
-    (d : ChartDiagram B S hS Y.1 X.1 f.hom)
-    (hU : IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj d.U))
-    (hV : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V)) :
+    (d : ChartDiagram B S hS Y.obj X.obj f.hom)
+    (hU : IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj d.U))
+    (hV : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj d.V)) :
     (chartDiagramRestrict B S hS f d).Smooth := by
   let _ : IsAffine ((BigFppfOver.toScheme B S hS).obj
-    ((SmallEtale.toOver B S hS Y.1).obj d.U)) := hU
+    ((SmallEtale.toOver B S hS Y.obj).obj d.U)) := hU
   let _ : IsAffine ((BigFppfOver.toScheme B S hS).obj
-    ((SmallEtale.toOver B S hS X.1).obj d.V)) := hV
+    ((SmallEtale.toOver B S hS X.obj).obj d.V)) := hV
   have hg : Smooth ((BigFppfOver.toScheme B S hS).map d.g) :=
     hf _ _ _ _ d.g d.U.property d.V.property d.comm.symm
   exact HasRingHomProperty.appTop (P := @Smooth) ((BigFppfOver.toScheme B S hS).map d.g) hg
@@ -187,11 +187,12 @@ theorem smooth_chartDiagramRestrict (f : Y ⟶ X) (hf : IsSmooth B S hS f.hom)
 /-- The chart ring of the source of an affine chart diagram over a smooth morphism, as a smooth
 algebra over the chart ring of its target. -/
 theorem smooth_chartDiagramAlgebra (f : Y ⟶ X) (hf : IsSmooth B S hS f.hom)
-    (d : ChartDiagram B S hS Y.1 X.1 f.hom)
-    (hU : IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj d.U))
-    (hV : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V)) :
+    (d : ChartDiagram B S hS Y.obj X.obj f.hom)
+    (hU : IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj d.U))
+    (hV : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj d.V)) :
     letI := chartDiagramAlgebra B S hS f d
-    Algebra.Smooth (chartRing B S hS X.1 X.2 d.V) (chartRing B S hS Y.1 Y.2 d.U) :=
+    Algebra.Smooth (chartRing B S hS X.obj X.property d.V) (chartRing B S hS Y.obj
+        Y.property d.U) :=
   (smooth_chartDiagramRestrict B S hS f hf d hU hV).toAlgebra
 
 /-! ### Integral closure under a smooth base change, through two presentations -/
@@ -231,8 +232,7 @@ theorem injective_and_range_eq_integralClosure_of_tensor {R T A A' C C' : Type*}
   have hcomp : ∀ z : TensorProduct R T A',
       j (eA' z) = eA (LinearMap.lTensor T i.toLinearMap z) := by
     intro z
-    induction z using TensorProduct.induction_on with
-    | zero => simp
+    induction z using TensorProduct.inductionOn with
     | add x y hx hy => rw [map_add, map_add, hx, hy, map_add, map_add]
     | tmul t a' =>
       rw [LinearMap.lTensor_tmul, AlgHom.toLinearMap_apply, tmul_eq_smul_one_tmul t,
@@ -360,20 +360,22 @@ This is Descent, Proposition 03DX(2) read across `f`, the algebra counterpart of
 `AlgebraicGeometry.Space.IsCartesianOnAffineChartDiagrams`; it is Stacks 03GA for algebras, which
 this library does not prove, and it is therefore carried as a hypothesis. -/
 def HasAffineTensorPresentation (f : Y ⟶ X) : Prop :=
-  ∀ {A C : AlgebraSheaf.{u, u} B S hS X.1 X.2} (φ : A ⟶ C)
-    (d : ChartDiagram B S hS Y.1 X.1 f.hom),
-    IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj d.U) →
-    IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V) →
+  ∀ {A C : AlgebraSheaf.{u, u} B S hS X.obj X.property} (φ : A ⟶ C)
+    (d : ChartDiagram B S hS Y.obj X.obj f.hom),
+    IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj d.U) →
+    IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj d.V) →
       letI := chartDiagramAlgebra B S hS f d
       letI := chartSectionsAlgebra A d.V
       letI := chartSectionsAlgebra C d.V
       letI := chartSectionsAlgebra ((algebraPullback B S hS f).obj A) d.U
       letI := chartSectionsAlgebra ((algebraPullback B S hS f).obj C) d.U
-      ∃ (eA : TensorProduct (chartRing B S hS X.1 X.2 d.V) (chartRing B S hS Y.1 Y.2 d.U)
-                (A.right.obj.obj (op d.V)) ≃ₐ[chartRing B S hS Y.1 Y.2 d.U]
+      ∃ (eA : TensorProduct (chartRing B S hS X.obj X.property d.V)
+          (chartRing B S hS Y.obj Y.property d.U)
+                (A.right.obj.obj (op d.V)) ≃ₐ[chartRing B S hS Y.obj Y.property d.U]
               ((algebraPullback B S hS f).obj A).right.obj.obj (op d.U))
-        (eC : TensorProduct (chartRing B S hS X.1 X.2 d.V) (chartRing B S hS Y.1 Y.2 d.U)
-                (C.right.obj.obj (op d.V)) ≃ₐ[chartRing B S hS Y.1 Y.2 d.U]
+        (eC : TensorProduct (chartRing B S hS X.obj X.property d.V)
+            (chartRing B S hS Y.obj Y.property d.U)
+                (C.right.obj.obj (op d.V)) ≃ₐ[chartRing B S hS Y.obj Y.property d.U]
               ((algebraPullback B S hS f).obj C).right.obj.obj (op d.U)),
         ∀ a, (((algebraPullback B S hS f).map φ).right.hom.app (op d.U)).hom (eA (1 ⊗ₜ a)) =
           eC (1 ⊗ₜ ((φ.right.hom.app (op d.V)).hom a))
@@ -387,16 +389,16 @@ are the integral closure there by Stacks 0820, and the two tensor presentations 
 into the assertion over the chart of `Y`. -/
 theorem algebraPullback_integralClosure_affine_range (f : Y ⟶ X)
     (hf : IsSmooth B S hS f.hom) (hpres : HasAffineTensorPresentation B S hS f)
-    (A : AlgebraSheaf.{u, u} B S hS X.1 X.2) (hA : A.IsQuasicoherent)
-    (d : ChartDiagram B S hS Y.1 X.1 f.hom)
-    (hU : IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj d.U))
-    (hV : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V)) :
+    (A : AlgebraSheaf.{u, u} B S hS X.obj X.property) (hA : A.IsQuasicoherent)
+    (d : ChartDiagram B S hS Y.obj X.obj f.hom)
+    (hU : IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj d.U))
+    (hV : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj d.V)) :
     letI := chartSectionsAlgebra ((algebraPullback B S hS f).obj A) d.U
     Function.Injective ((((algebraPullback B S hS f).map
           (AlgebraSheaf.integralClosureInclusion A)).right.hom.app (op d.U)).hom) ∧
       Set.range ((((algebraPullback B S hS f).map
           (AlgebraSheaf.integralClosureInclusion A)).right.hom.app (op d.U)).hom) =
-        (integralClosure (chartRing B S hS Y.1 Y.2 d.U)
+        (integralClosure (chartRing B S hS Y.obj Y.property d.U)
           (((algebraPullback B S hS f).obj A).right.obj.obj (op d.U)) : Set _) := by
   let _ := chartDiagramAlgebra B S hS f d
   let _ := chartSectionsAlgebra A d.V
@@ -408,7 +410,8 @@ theorem algebraPullback_integralClosure_affine_range (f : Y ⟶ X)
   obtain ⟨eD, eA, he⟩ := hpres (AlgebraSheaf.integralClosureInclusion A) d hU hV
   have _ := AlgebraSheaf.mono_integralClosureInclusion_right A
   have hr : Set.range (AlgebraSheaf.sectionsAlgHom (AlgebraSheaf.integralClosureInclusion A) d.V) =
-      (integralClosure (chartRing B S hS X.1 X.2 d.V) (A.right.obj.obj (op d.V)) : Set _) :=
+      (integralClosure (chartRing B S hS X.obj X.property d.V)
+          (A.right.obj.obj (op d.V)) : Set _) :=
     AlgebraSheaf.range_integralClosureInclusion_app_eq_integralClosure' A hA d.V hV
   exact Stacks.injective_and_range_eq_integralClosure_of_tensor
     (AlgebraSheaf.sectionsAlgHom (AlgebraSheaf.integralClosureInclusion A) d.V)

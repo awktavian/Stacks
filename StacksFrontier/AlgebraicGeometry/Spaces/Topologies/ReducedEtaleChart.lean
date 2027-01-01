@@ -66,11 +66,11 @@ theorem exists_reduced_etale_chart_injective_globalSections
     ∃ V : SmallEtale B S hS F,
       (MorphismProperty.presheaf (MorphismProperty.inverseImage
         (@Surjective.{u} : MorphismProperty Scheme.{u})
-        (BigFppfOver.toScheme B S hS))) V.1.hom ∧
+        (BigFppfOver.toScheme B S hS))) V.obj.hom ∧
       IsReduced ((BigFppfOver.toScheme B S hS).obj
         ((SmallEtale.toOver B S hS F).obj V)) ∧
       Function.Injective (fun s : (structurePresheaf B S hS F ⋙
-        forget CommRingCat.{u}).sections => s.1 (op V)) := by
+        forget CommRingCat.{u}).sections => s.val (op V)) := by
   classical
   obtain ⟨A, q, hqSurj, hqEtale, hredA⟩ := hred
   let Tscheme := BigFppfOver.toScheme B S hS
@@ -79,13 +79,13 @@ theorem exists_reduced_etale_chart_injective_globalSections
   intro s t hst
   refine Functor.sections_ext_iff.mpr ?_
   intro cop
-  obtain ⟨P, α, p, hpb⟩ := hqEtale.1 cop.unop.1.hom
+  obtain ⟨P, α, p, hpb⟩ := hqEtale.1 cop.unop.obj.hom
   let pHom : P ⟶ A := Yoneda.fullyFaithful.preimage p
   have hpHom : yoneda.map pHom = p := Yoneda.fullyFaithful.map_preimage p
-  have hpb' : IsPullback (yoneda.map pHom) (yoneda.map α) q cop.unop.1.hom := by
+  have hpb' : IsPullback (yoneda.map pHom) (yoneda.map α) q cop.unop.obj.hom := by
     rw [hpHom]; exact hpb
-  have hαEtale : Etale (Tscheme.map α) := hqEtale.2 cop.unop.1.hom p α hpb
-  have hαSurj : Surjective (Tscheme.map α) := hqSurj.2 cop.unop.1.hom p α hpb
+  have hαEtale : Etale (Tscheme.map α) := hqEtale.2 cop.unop.obj.hom p α hpb
+  have hαSurj : Surjective (Tscheme.map α) := hqSurj.2 cop.unop.obj.hom p α hpb
   have hpEtale : Etale (Tscheme.map pHom) :=
     cop.unop.property.2 q (yoneda.map α) pHom hpb'.flip
   let PChart : SmallEtale B S hS F :=
@@ -93,15 +93,15 @@ theorem exists_reduced_etale_chart_injective_globalSections
       etale_comp_of_scheme B S hS pHom q hpEtale hqEtale⟩
   let gα : PChart ⟶ cop.unop := ObjectProperty.homMk <|
     CostructuredArrow.homMk α (by
-      show yoneda.map α ≫ cop.unop.1.hom = yoneda.map pHom ≫ q
+      change yoneda.map α ≫ cop.unop.obj.hom = yoneda.map pHom ≫ q
       rw [hpHom]; exact hpb.w.symm)
   let gp : PChart ⟶ AChart := ObjectProperty.homMk <| CostructuredArrow.homMk pHom rfl
   refine gamma_injective_of_etale_surjection B S hS α hαSurj hαEtale ?_
   have key : ∀ u : (structurePresheaf B S hS F ⋙ forget CommRingCat.{u}).sections,
-      (Scheme.Γ.map (Tscheme.map α).op).hom (u.1 cop) =
-        (Scheme.Γ.map (Tscheme.map pHom).op).hom (u.1 (op AChart)) :=
+      (Scheme.Γ.map (Tscheme.map α).op).hom (u.val cop) =
+        (Scheme.Γ.map (Tscheme.map pHom).op).hom (u.val (op AChart)) :=
     fun u => (u.property gα.op).trans (u.property gp.op).symm
-  rw [key s, key t, show s.1 (op AChart) = t.1 (op AChart) from hst]
+  rw [key s, key t, show s.val (op AChart) = t.val (op AChart) from hst]
 
 end AlgebraicGeometry.Space
 

@@ -33,6 +33,13 @@ which Stacks 0DNF uses to see the substack `Coh^{P, L}_{X/B}` as a case of Situa
 * [Stacks Project, Tag 08G5](https://stacks.math.columbia.edu/tag/08G5)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory
@@ -62,13 +69,13 @@ theorem isPerfect_invertibleTwistObject (L : Modules.{u, u} B S hS F hF)
 `D(𝒪_X)` and the prescribed invariants `P`. -/
 def NumericalSituation.ofHilbertPolynomial (D : CoherentSituation B S hS)
     (separated : IsSeparated B S hS D.f.hom)
-    (L : Modules.{u, u} B S hS D.X.1 D.X.2)
-    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.1)
+    (L : Modules.{u, u} B S hS D.X.obj D.X.property)
+    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS D.X.1 D.X.2).O)).property L]
+        (smallEtaleRingedSite B S hS D.X.obj D.X.property).O)).property L]
     (P : ℤ → ℤ) : NumericalSituation.{u, 0, u} B S hS D :=
   NumericalSituation.ofInvertibleTwists B S hS D separated L
-    (isPerfect_invertibleTwistObject B S hS D.X.1 D.X.2 L) P
+    (isPerfect_invertibleTwistObject B S hS D.X.obj D.X.property L) P
 
 end AlgebraicGeometry.Space
 

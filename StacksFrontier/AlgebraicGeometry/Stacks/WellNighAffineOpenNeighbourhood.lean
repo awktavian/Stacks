@@ -70,7 +70,7 @@ theorem preimage_le_of_subspaceOfOpens_preimage_le {V W : BigFppfOver B S hS} (s
     rw [Space.mem_subspaceOfOpens_iff]
     intro y
     rw [Functor.map_comp, hi, Scheme.Hom.comp_apply]
-    exact y.2
+    exact y.property
   have ht : i ∈ ((Space.subspaceOfOpens B S hS W Z).preimage (yoneda.map t)).obj (op _) :=
     h (op _) (show i ∈ ((Space.subspaceOfOpens B S hS W Z).preimage (yoneda.map s)).obj (op _)
       from hmem)
@@ -137,7 +137,7 @@ theorem exists_openSubstack_isWellNighAffine_of_mem (𝒰 : AlgebraicStacks.{u, 
     (FlatChart.canonical_comp_p eU eR)
   let ZP := presentationSubfunctor hP π
   have hZP : Space.IsOpenSubspace B S hS ZP :=
-    isSubspaceWith_presentationSubfunctor hP π (OpenSubstack.equivIsSubstackWith 𝒰 𝒰').2
+    isSubspaceWith_presentationSubfunctor hP π (OpenSubstack.equivIsSubstackWith 𝒰 𝒰').property
       (isAlgebraicSpace_yoneda B S hS W)
   let Z := Space.opensOfOpenSubspace B S hS W ZP hZP
   have hZ : Space.subspaceOfOpens B S hS W Z = ZP :=
@@ -146,7 +146,7 @@ theorem exists_openSubstack_isWellNighAffine_of_mem (𝒰 : AlgebraicStacks.{u, 
       𝒰'.property (f.hom.hom.obj z) ↔
         ∀ y, ((BigFppfOver.toScheme B S hS).map z.hom).base y ∈ Z := by
     intro z
-    rw [← 𝒰'.property.prop_iff_of_iso ((FlatChart.presentation eU eR).extends_f.1.app z),
+    rw [← 𝒰'.property.prop_iff_of_iso ((FlatChart.presentation eU eR).extends_f.val.app z),
       ← Space.mem_subspaceOfOpens_iff B S hS W Z z.hom, hZ]
     rfl
   have hinvZ : (Space.subspaceOfOpens B S hS W Z).preimage (yoneda.map t) =

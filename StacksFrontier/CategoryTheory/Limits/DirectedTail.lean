@@ -60,8 +60,8 @@ dominates `lam`. -/
 instance isDirectedOrder_directedTail [IsDirected Λ (· ≤ ·)] (lam : Λ) :
     IsDirectedOrder {μ : Λ // lam ≤ μ} :=
   ⟨fun i j ↦ by
-    obtain ⟨k, hik, hjk⟩ := exists_ge_ge i.1 j.1
-    exact ⟨⟨k, i.2.trans hik⟩, hik, hjk⟩⟩
+    obtain ⟨k, hik, hjk⟩ := exists_ge_ge i.val j.val
+    exact ⟨⟨k, i.property.trans hik⟩, hik, hjk⟩⟩
 
 /-- **The inclusion of the tail of a directed preorder is final.** For a monotone map out of a
 directed preorder finality is the cofinality condition of `Monotone.final_functor_iff`, and
@@ -86,7 +86,7 @@ insertion at `μ` over the whole preorder. -/
 theorem ι_colimitDirectedTailIso_hom [IsDirected Λ (· ≤ ·)] (lam : Λ)
     {C : Type*} [Category.{v} C] (G : Λ ⥤ C) [HasColimit G] (μ : {μ : Λ // lam ≤ μ}) :
     colimit.ι (directedTailInclusion lam ⋙ G) μ ≫ (colimitDirectedTailIso lam G).hom
-      = colimit.ι G μ.1 :=
+      = colimit.ι G μ.val :=
   Functor.Final.ι_colimitIso_hom (directedTailInclusion lam) G μ
 
 end CategoryTheory

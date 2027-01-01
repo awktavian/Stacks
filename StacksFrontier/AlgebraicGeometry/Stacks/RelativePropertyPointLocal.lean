@@ -2,6 +2,7 @@ module
 
 public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.AlgebraicGeometry.Stacks.RelativePropertyDescent
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # A relative property is local on the scheme-valued points of the target
@@ -64,25 +65,26 @@ theorem prop_algebraicSpaceMap_of_forall_point_local
     [P.IsLocalAtTarget (Space.Topology.fppf.precoverage.{u, u} B S hS)]
     {𝒳 𝒴 : CatFiberedInGroupoids.{u, u, u + 1, u + 1} (BigFppfOver B S hS)}
     (f : 𝒳.val ⥤ᵇ 𝒴.val)
-    (U : BigFppfOver B S hS) (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj)
+    (U : BigFppfOver B S hS) (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj)
     (hy : y ⋙ 𝒴.val.p = Over.map U.hom)
     (hloc : ∀ t : (BigFppfOver.toScheme B S hS).obj U,
       ∃ (W : B.Schemes) (m : W ⟶ U.left), Flat (B.inclusion.map m) ∧
         LocallyOfFinitePresentation (B.inclusion.map m) ∧ t ∈ Set.range (B.inclusion.map m) ∧
-        ∀ (F : (BigFppfOver B W.1 W.2)ᵒᵖ ⥤ Type u) (hF : IsAlgebraicSpace B W.1 W.2 F),
+        ∀ (F : (BigFppfOver B W.obj W.property)ᵒᵖ ⥤ Type u)
+            (hF : IsAlgebraicSpace B W.obj W.property F),
           Nonempty (StacksRepresentableCFG.EquivalenceOver
             (TwoFibreProductOver.fst (Over.map (m ≫ U.hom)) 𝒳.val.p 𝒴.val.p (Over.map m ⋙ y)
               f.toFunctor)
             (presheafOfCategories (F ⋙ typeToCat)).p) →
           P (algebraicSpaceMap B S hS (Over.mk (m ≫ U.hom))
-            ((spacesOverSmallerBaseFunctor B W.1 S W.2 hS (m ≫ U.hom)).obj ⟨F, hF⟩)))
-    (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-    (hF : IsAlgebraicSpace B U.left.1 U.left.2 F)
+            ((spacesOverSmallerBaseFunctor B W.obj S W.property hS (m ≫ U.hom)).obj ⟨F, hF⟩)))
+    (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+    (hF : IsAlgebraicSpace B U.left.obj U.left.property F)
     (hE : Nonempty (StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒴.val.p y f.toFunctor)
       (presheafOfCategories (F ⋙ typeToCat)).p)) :
     P (algebraicSpaceMap B S hS U
-      ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)) := by
+      ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩)) := by
   classical
   obtain ⟨E⟩ := hE
   choose W m hflat hlfp hsurj hP using hloc
@@ -98,8 +100,9 @@ theorem prop_algebraicSpaceMap_of_forall_point_local
     (P := P) (K := Space.Topology.fppf.precoverage.{u, u} B S hS) hcov).2 ?_
   intro T q hpb hq
   obtain ⟨x⟩ := hq
-  have hFx : IsAlgebraicSpace B (W x).1 (W x).2 ((relocalizeRestrict (m x)).obj F) :=
-    isAlgebraicSpace_relocalizeRestrict B (W x).1 U.left.1 (W x).2 U.left.2 (m x) F hF
+  have hFx : IsAlgebraicSpace B (W x).obj (W x).property ((relocalizeRestrict (m x)).obj F) :=
+    isAlgebraicSpace_relocalizeRestrict B (W x).obj U.left.obj (W
+        x).property U.left.property (m x) F hF
   have hΛF := Space.isAlgebraicSpace_relocalizePresheaf B S hS U F hF
   have hΛFx := Space.isAlgebraicSpace_relocalizePresheaf B S hS (V' x)
     ((relocalizeRestrict (m x)).obj F) hFx

@@ -4,6 +4,7 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.ChangeOfBigSiteAffine
 public import StacksFrontier.AlgebraicGeometry.Spaces.ChangeOfBigSitePullback
 public import StacksFrontier.AlgebraicGeometry.Spaces.ChangeOfBigSiteSmallEtale
 public import StacksFrontier.AlgebraicGeometry.Spaces.ChangeOfBigSiteUnconditional
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Charts of algebraic spaces under enlarging the big fppf site

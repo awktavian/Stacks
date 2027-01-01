@@ -96,7 +96,7 @@ lemma continuous_desc_colimitRingTopology (hc : IsColimit c) (s : Cocone K) :
     -- where the map is typed by `K.obj j`, and that is not type-correct at the `implicit`
     -- transparency level, so no rewrite fires on it.
     refine sInf_le (continuous_iff_coinduced_le.mp ?_)
-    refine continuous_induced_rng.mpr ((s.ι.app j).2.congr fun x => ?_)
+    refine continuous_induced_rng.mpr ((s.ι.app j).property.congr fun x => ?_)
     exact (congrFun (congrArg DFunLike.coe (congrArg ConcreteCategory.hom
       (hc.fac ((forget₂ TopCommRingCat CommRingCat).mapCocone s) j))) x).symm
   exact continuous_le_dom (isOpen_implies_isOpen_iff.mp hle) continuous_induced_dom

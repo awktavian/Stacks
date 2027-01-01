@@ -354,7 +354,7 @@ public theorem torsionCokernelEquiv_discriminantGroup_range
       rw [Submodule.mem_torsion_iff] at hx
       obtain ⟨n, hn⟩ := hx
       rw [← Submodule.Quotient.mk_smul, Submodule.Quotient.mk_eq_zero] at hn
-      have hnx : n.1 • x ∈ LinearMap.range p := by
+      have hnx : n.val • x ∈ LinearMap.range p := by
         rw [← hrange] at hn
         rcases hn with ⟨a, ha⟩
         exact ⟨g a, ha⟩
@@ -362,13 +362,13 @@ public theorem torsionCokernelEquiv_discriminantGroup_range
       have hzero : ∀ y ∈ LinearMap.ker r, form₀ x y = 0 := by
         intro y hy
         have hh := LinearMap.congr_fun (congr_arg e₀ ha) y
-        have hmul : n.1 * form₀ x y = 0 := by
+        have hmul : n.val * form₀ x y = 0 := by
           calc
-            n.1 * form₀ x y = a (r y) := by
+            n.val * form₀ x y = a (r y) := by
               simpa [p, e₀, LinearMap.dualMap_apply] using hh.symm
             _ = 0 := by rw [show r y = 0 from hy]; simp
         exact (mul_eq_zero.mp hmul).resolve_left
-          (mem_nonZeroDivisors_iff_ne_zero.mp n.2)
+          (mem_nonZeroDivisors_iff_ne_zero.mp n.property)
       have hdual : form₀ x ∈ LinearMap.range r.dualMap := by
         rwa [LinearMap.range_dualMap_eq_dualAnnihilator_ker_of_surjective r hr,
           Submodule.mem_dualAnnihilator]

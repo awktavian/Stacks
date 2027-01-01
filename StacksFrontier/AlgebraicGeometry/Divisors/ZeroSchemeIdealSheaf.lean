@@ -206,19 +206,19 @@ theorem exists_app_eq_of_locally {T : TopCat.{u}} {O : (Opens T)ᵒᵖ ⥤ RingC
   classical
   choose W hWV hyW m hm using hloc
   set K : Type u := {y : T // y ∈ V} with hK
-  set W' : K → Opens T := fun k => W k.1 k.2 with hW'
-  have hW'V : ∀ k, W' k ≤ V := fun k => hWV k.1 k.2
+  set W' : K → Opens T := fun k => W k.val k.property with hW'
+  have hW'V : ∀ k, W' k ≤ V := fun k => hWV k.val k.property
   have hcov : V ≤ ⨆ k, W' k := fun y hy =>
     TopologicalSpace.Opens.mem_iSup.2 ⟨⟨y, hy⟩, hyW y hy⟩
-  have hcompat : ∀ k l : K, M.resLE (inf_le_left : W' k ⊓ W' l ≤ W' k) (m k.1 k.2) =
-      M.resLE (inf_le_right : W' k ⊓ W' l ≤ W' l) (m l.1 l.2) :=
+  have hcompat : ∀ k l : K, M.resLE (inf_le_left : W' k ⊓ W' l ≤ W' k) (m k.val k.property) =
+      M.resLE (inf_le_right : W' k ⊓ W' l ≤ W' l) (m l.val l.property) :=
     fun k l => hinj (W' k ⊓ W' l)
-      ((app_resLE_of_app_eq φ (hW'V k) (hm k.1 k.2) inf_le_left).trans
-        (app_resLE_of_app_eq φ (hW'V l) (hm l.1 l.2) inf_le_right).symm)
+      ((app_resLE_of_app_eq φ (hW'V k) (hm k.val k.property) inf_le_left).trans
+        (app_resLE_of_app_eq φ (hW'V l) (hm l.val l.property) inf_le_right).symm)
   obtain ⟨t, ht, -⟩ := TopCat.Sheaf.existsUnique_gluing_of_isSheafPresheaf hM
-    W' hW'V hcov (fun k => m k.1 k.2) hcompat
+    W' hW'V hcov (fun k => m k.val k.property) hcompat
   refine ⟨t, TopCat.Sheaf.eq_of_locally_eq_of_isSheafPresheaf hN W' hW'V hcov fun k => ?_⟩
-  rw [← PresheafOfModules.app_resLE φ (hW'V k) t, ht k, hm k.1 k.2]
+  rw [← PresheafOfModules.app_resLE φ (hW'V k) t, ht k, hm k.val k.property]
 
 /-! ### Rank-one dual bases -/
 

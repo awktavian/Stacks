@@ -85,7 +85,7 @@ theorem locallySmall_cartesianProperFlatSpaces :
     have : Small.{u} (X.obj.obj.left.obj ⟶ Y.obj.obj.left.obj) := small_hom_presheaf _ _
     let F : (X ⟶ Y) →
         (X.obj.obj.left.obj ⟶ Y.obj.obj.left.obj) × (X.obj.obj.right ⟶ Y.obj.obj.right) :=
-      fun f => (f.1.hom.left.hom, f.1.hom.right)
+      fun f => (f.hom.hom.left.hom, f.hom.hom.right)
     exact small_of_injective (f := F) fun f g h => WideSubcategory.hom_ext _ <|
       ObjectProperty.hom_ext _ <| Comma.hom_ext _ _
         (ObjectProperty.hom_ext _ (congrArg Prod.fst h)) (congrArg Prod.snd h)
@@ -245,7 +245,7 @@ private theorem isLimitPreservingOnObjects_of_full_of_exists_isHomLift_id
   let inc := BigAffineFppf.inclusion B S hS
   let F := CatFiberedInGroupoids.homFunctor e
   have hFcomp : F ⋙ 𝒴.val.p = 𝒳.val.p := CatFiberedInGroupoids.homFunctor_comp_p e
-  obtain ⟨x', hx', t, ht⟩ := hess (inc.obj (D.obj i)) y.1 y.2
+  obtain ⟨x', hx', t, ht⟩ := hess (inc.obj (D.obj i)) y.val y.property
   have := ht
   have : IsIso t := by
     have := 𝒴.isFiberedInGroupoids.isStronglyCartesian_homLift (𝟙 (inc.obj (D.obj i))) t
@@ -255,7 +255,7 @@ private theorem isLimitPreservingOnObjects_of_full_of_exists_isHomLift_id
   have htinv : 𝒴.val.p.IsHomLift (𝟙 (inc.obj (D.obj i))) (inv t) := by
     have h := IsHomLift.inv 𝒴.val.p (𝟙 (inc.obj (D.obj i))) t
     rwa [IsIso.inv_id] at h
-  let δ : x.1 ⟶ x' := F.preimage (γ ≫ inv t)
+  let δ : x.val ⟶ x' := F.preimage (γ ≫ inv t)
   have hδ : F.map δ = γ ≫ inv t := F.map_preimage _
   have hFδ : 𝒴.val.p.IsHomLift (inc.map (c.π.app i)) (F.map δ) := by
     rw [hδ]
@@ -265,9 +265,9 @@ private theorem isLimitPreservingOnObjects_of_full_of_exists_isHomLift_id
   have htD : 𝒴.val.p.IsHomLift (inc.map (D.map (𝟙 i))) t := by
     rw [D.map_id, CategoryTheory.Functor.map_id]
     exact ht
-  refine ⟨i, 𝟙 i, ⟨x', hx'⟩, x, δ, 𝟙 x.1, t, ?_, ?_, inferInstance, ?_, ?_⟩
+  refine ⟨i, 𝟙 i, ⟨x', hx'⟩, x, δ, 𝟙 x.val, t, ?_, ?_, inferInstance, ?_, ?_⟩
   · exact 𝒳.isFiberedInGroupoids.isStronglyCartesian_homLift _ δ
-  · exact IsHomLift.id x.2
+  · exact IsHomLift.id x.property
   · exact 𝒴.isFiberedInGroupoids.isStronglyCartesian_homLift _ t
   · rw [hδ, CategoryTheory.Functor.map_id, Category.id_comp, Category.assoc, IsIso.inv_hom_id,
       Category.comp_id]
@@ -499,7 +499,7 @@ and locally of finite presentation, which follows from limit preservation on obj
 (`AlgebraicGeometry.C1783.isLimitPreservingOnObjects_polarizedCurvesSmallToCurvesSmall`). -/
 theorem hasPropertyOnSomeSmoothDiagram_baseChange_polarizedCurvesSmall
     (Z : BigFppfOver B integerBase hZ)
-    (z : BigFppfOver B Z.left.1 Z.left.2 ⥤ (curvesSmall B hZ).val.obj)
+    (z : BigFppfOver B Z.left.obj Z.left.property ⥤ (curvesSmall B hZ).val.obj)
     (hz : z ⋙ (curvesSmall B hZ).val.p = Over.map Z.hom)
     (halg : Stack.IsAlgebraicStack.{u, w₀} B integerBase hZ
       (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1}

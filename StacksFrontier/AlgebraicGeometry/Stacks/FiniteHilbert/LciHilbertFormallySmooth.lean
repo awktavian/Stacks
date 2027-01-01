@@ -44,7 +44,9 @@ produced over the thickening is placed in the locus because the inclusion of the
 
 The open locus is carried as `AlgebraicGeometry.Stack.FiniteHilbert.HasOpenLciLocus`, the output
 of steps 1-3 of the source of Stacks 06CL, and is taken as an explicit argument here exactly as
-it is in `AlgebraicGeometry.Stack.isFiberedInGroupoids_lciFiniteHilbertCategory`. The witness
+it is in `AlgebraicGeometry.Stack.isFiberedInGroupoids_lciFiniteHilbertCategory`; at the
+hypotheses of Stacks 06CL it is proved, from Stacks 05X8 and Stacks 06CE, by
+`AlgebraicGeometry.Stack.FiniteHilbert.hasOpenLciLocus`. The witness
 that the projection of the locus is fibred in groupoids is likewise an argument, as in
 `AlgebraicGeometry.Stack.lciFiniteHilbertFibered`: the predicate
 `AlgebraicGeometry.Stack.IsFormallySmoothOnObjects` is stated of a 1-morphism of the 2-category
@@ -94,10 +96,11 @@ and the terminal object maps to it as well; the value of the point there is `y`.
 theorem prop_of_hom_of_surjective_of_openSliceLocus {B : BigFppfSite.{u}} {S : Scheme.{u}}
     {hS : B.Contains S} {Z : Type u₂} [Category.{v₂} Z] (p : Z ⥤ BigFppfOver B S hS)
     (hp : p.IsFiberedInGroupoids) (P : ObjectProperty Z) [P.IsClosedUnderIsomorphisms]
-    (hloc : ∀ (U : BigFppfOver B S hS) (W : BigFppfOver B U.left.1 U.left.2 ⥤ Z),
+    (hloc : ∀ (U : BigFppfOver B S hS) (W : BigFppfOver B U.left.obj U.left.property ⥤ Z),
       W ⋙ p = Over.map U.hom →
-        ∃ V : BigFppfOver B U.left.1 U.left.2, AlgebraicGeometry.IsOpenImmersion V.hom.hom ∧
-          ∀ T : BigFppfOver B U.left.1 U.left.2, Nonempty (T ⟶ V) ↔ P (W.obj T))
+        ∃ V : BigFppfOver B U.left.obj U.left.property,
+            AlgebraicGeometry.IsOpenImmersion V.hom.hom ∧
+          ∀ T : BigFppfOver B U.left.obj U.left.property, Nonempty (T ⟶ V) ↔ P (W.obj T))
     {x y : Z} (φ : x ⟶ y)
     (hsurj : Function.Surjective ((BigFppfOver.toScheme B S hS).map (p.map φ)))
     (hx : P x) : P y := by
@@ -235,13 +238,15 @@ theorem hasFirstOrderObjectLifts_lciFiniteHilbertInclusion
     HasFirstOrderObjectLifts B S hS (lciFiniteHilbertInclusionFibered h) := by
   intro U U' i hU hU' hi x y' a ha
   have ha' : (finiteHilbertProjection (B := B) (S := S) (hS := hS) (𝒳 := 𝒳) (𝒴 := 𝒴) (F := F)
-      (d := d)).IsHomLift i (a : x.1.obj ⟶ y'.1) := ha
+      (d := d)).IsHomLift i (a : x.val.obj ⟶ y'.val) := ha
   have hQ : FiniteHilbert.lciLocus (B := B) (S := S) (hS := hS) (𝒳 := 𝒳) (𝒴 := 𝒴) (F := F)
-      (d := d) y'.1 :=
-    FiniteHilbert.lciLocus_of_isHomLift_of_surjective hopen (a : x.1.obj ⟶ y'.1) i ha'
-      hi.isThickening.2 x.1.property
-  exact ⟨⟨⟨y'.1, hQ⟩, y'.2⟩, ObjectProperty.homMk (X := x.1) (Y := ⟨y'.1, hQ⟩) (a : x.1.obj ⟶ y'.1),
-    𝟙 y'.1, (Functor.isHomLift_restrict_iff _ _ _ _).2 ha', CategoryTheory.IsHomLift.id y'.2,
+      (d := d) y'.val :=
+    FiniteHilbert.lciLocus_of_isHomLift_of_surjective hopen (a : x.val.obj ⟶ y'.val) i ha'
+      hi.isThickening.2 x.val.property
+  exact ⟨⟨⟨y'.val, hQ⟩, y'.property⟩,
+      ObjectProperty.homMk (X := x.val) (Y := ⟨y'.val, hQ⟩) (a : x.val.obj ⟶ y'.val),
+    𝟙 y'.val, (Functor.isHomLift_restrict_iff _ _ _ _).2 ha',
+        CategoryTheory.IsHomLift.id y'.property,
     Category.comp_id a⟩
 
 /-- **The inclusion `ℋ_{d,lci}(𝒳/𝒴) ⊂ ℋ_d(𝒳/𝒴)` of Stacks 06CJ is formally smooth on objects**
@@ -296,13 +301,13 @@ theorem isFormallySmoothOnObjects_lciFiniteHilbertToTarget_of_lifts
       ∀ (x : (lciFiniteHilbertFibered h).val.p.Fiber U)
         (z' : (stackFibered B S hS 𝒴).val.p.Fiber U')
         (a : (CatFiberedInGroupoids.homFunctor (lciFiniteHilbertInclusionFibered h ≫
-          forgetTargetFibered B S hS d 𝒳 𝒴 F)).obj x.1 ⟶ z'.1),
+          forgetTargetFibered B S hS d 𝒳 𝒴 F)).obj x.val ⟶ z'.val),
         (stackFibered B S hS 𝒴).val.p.IsHomLift i a →
         ∃ (y' : (finiteHilbertFibered B S hS d 𝒳 𝒴 F).val.p.Fiber U')
           (b : (CatFiberedInGroupoids.homFunctor
-            (lciFiniteHilbertInclusionFibered h)).obj x.1 ⟶ y'.1)
+            (lciFiniteHilbertInclusionFibered h)).obj x.val ⟶ y'.val)
           (c : (CatFiberedInGroupoids.homFunctor
-            (forgetTargetFibered B S hS d 𝒳 𝒴 F)).obj y'.1 ⟶ z'.1),
+            (forgetTargetFibered B S hS d 𝒳 𝒴 F)).obj y'.val ⟶ z'.val),
           (finiteHilbertFibered B S hS d 𝒳 𝒴 F).val.p.IsHomLift i b ∧
             (stackFibered B S hS 𝒴).val.p.IsHomLift (𝟙 U') c ∧
             (CatFiberedInGroupoids.homFunctor

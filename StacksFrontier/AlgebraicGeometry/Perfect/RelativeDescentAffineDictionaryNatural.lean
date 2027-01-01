@@ -402,7 +402,8 @@ isomorphism of arrows with `Spec Γ(V₀) ⟶ Spec Γ(W₀)`, where it is Stacks
 theorem hasFiniteTorDimension_of_isAvatarOver
     (hL₀tor : RingedSpace.LocallyHasFiniteTorDimension
       (RingedSpace.inverseImage W₀.toScheme.toRingedSpace (D.X₀.hom.resLE W₀ V₀ hVW).base)
-      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _)
+      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+        (RingedSpace.inverseImage W₀.toScheme.toRingedSpace (D.X₀.hom.resLE W₀ V₀ hVW).base))
       ((Scheme.Hom.derivedScalarRestriction (D.X₀.hom.resLE W₀ V₀ hVW)).obj
         ((derivedPullback V₀.ι.toLRSHom.toShHom).obj L₀)))
     (𝕃 : DerivedCategory (ModuleCat.{u} Γ(V₀.toScheme, ⊤)))
@@ -460,7 +461,8 @@ theorem affineRingTranslation_of_isAffineOpen_resLE
       ((DerivedCategory.homologyFunctor D.X₀.left.Modules n).obj L₀).IsQuasicoherent)
     (hL₀tor : RingedSpace.LocallyHasFiniteTorDimension
       (RingedSpace.inverseImage W₀.toScheme.toRingedSpace (D.X₀.hom.resLE W₀ V₀ hVW).base)
-      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _)
+      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+        (RingedSpace.inverseImage W₀.toScheme.toRingedSpace (D.X₀.hom.resLE W₀ V₀ hVW).base))
       ((Scheme.Hom.derivedScalarRestriction (D.X₀.hom.resLE W₀ V₀ hVW)).obj
         ((derivedPullback V₀.ι.toLRSHom.toShHom).obj L₀))) :
     D.AffineRingTranslation W₀ V₀ hV₀ hVW K₀ L₀ := by
@@ -485,7 +487,8 @@ theorem restrictHomDescent_of_isAffineOpen_resLE
       ((DerivedCategory.homologyFunctor D.X₀.left.Modules n).obj L₀).IsQuasicoherent)
     (hL₀tor : RingedSpace.LocallyHasFiniteTorDimension
       (RingedSpace.inverseImage W₀.toScheme.toRingedSpace (D.X₀.hom.resLE W₀ V₀ hVW).base)
-      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _)
+      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+        (RingedSpace.inverseImage W₀.toScheme.toRingedSpace (D.X₀.hom.resLE W₀ V₀ hVW).base))
       ((Scheme.Hom.derivedScalarRestriction (D.X₀.hom.resLE W₀ V₀ hVW)).obj
         ((derivedPullback V₀.ι.toLRSHom.toShHom).obj L₀))) :
     D.RestrictHomDescent K₀ L₀ V₀ hV₀.isCompact :=

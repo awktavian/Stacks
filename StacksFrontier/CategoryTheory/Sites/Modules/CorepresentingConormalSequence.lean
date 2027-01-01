@@ -156,7 +156,6 @@ open AlgebraicGeometry.SheafOfModules (underlyingRingHomOfSite moduleOfDifferent
 -- structure instance; without this, instance search cannot see that the sections of the
 -- underlying sheaf of rings are the sections of the sheaf of commutative rings, and the
 -- scalar action of `B` on a sheaf of `B`-modules is not found.
-attribute [local implicit_reducible] CategoryTheory.sheafCompose
 
 variable {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)
   [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -947,7 +946,7 @@ theorem differentialSequence_f_class (X : Cᵒᵖ) (x : kernelIdeal φ.hom X) :
       ((_root_.SheafOfModules.pullbackPushforwardAdjunction
         (underlyingRingHomForPullback J A B φ)).unit.app
           (moduleOfDifferentialsOfSite.{v, u, w, z} R A a)).val.app X
-        ((universalDerivationOfSite.{v, u, w, z} R A a).d x.1) := by
+        ((universalDerivationOfSite.{v, u, w, z} R A a).d x.val) := by
   change ((tensorDifferentialsIso.{v, u, w, z} J R A B a φ).hom.val.app X)
       (((conormalSequence.{v, u, w, z} J R A B a φ).f.val.app X)
         (conormalClass.{v, u, w, z} J R A B a φ X x)) = _
@@ -1013,7 +1012,7 @@ theorem differentialSequence_f_unique
         ((_root_.SheafOfModules.pullbackPushforwardAdjunction
           (underlyingRingHomForPullback J A B φ)).unit.app
             (moduleOfDifferentialsOfSite.{v, u, w, z} R A a)).val.app X
-          ((universalDerivationOfSite.{v, u, w, z} R A a).d x.1)) :
+          ((universalDerivationOfSite.{v, u, w, z} R A a).d x.val)) :
     g = (differentialSequence.{v, u, w, z} J R A B a φ).f := by
   have h : g ≫ (tensorDifferentialsIso.{v, u, w, z} J R A B a φ).inv =
       (conormalSequence.{v, u, w, z} J R A B a φ).f := by
@@ -1022,7 +1021,7 @@ theorem differentialSequence_f_unique
     change ((tensorDifferentialsIso.{v, u, w, z} J R A B a φ).inv.val.app X)
       (g.val.app X (conormalClass.{v, u, w, z} J R A B a φ X x)) = _
     rw [hg]
-    exact tensorDifferentialsIso_inv_d J R A B a φ X x.1
+    exact tensorDifferentialsIso_inv_d J R A B a φ X x.val
   have h2 : (conormalSequence.{v, u, w, z} J R A B a φ).f ≫
       (tensorDifferentialsIso.{v, u, w, z} J R A B a φ).hom = g := by
     rw [← h, Category.assoc, Iso.inv_hom_id, Category.comp_id]
@@ -1094,7 +1093,7 @@ maps. Then the induced morphism on the cokernels of the left-hand maps is an iso
 theorem isIso_cokernel_map_of_g_comp_eq {S₁ S₂ : ShortComplex D}
     (h₁ : S₁.Exact) (h₂ : S₂.Exact) [Epi S₁.g] [Epi S₂.g] {Ω : D}
     (e₁ : S₁.X₃ ≅ Ω) (e₂ : S₂.X₃ ≅ Ω)
-    (p : S₁.X₁ ⟶ S₂.X₁) (q : S₁.X₂ ⟶ S₂.X₂) (hpq : S₁.f ≫ q = p ≫ S₂.f)
+    (p : S₁.X₁ ⟶ S₂.X₁) (q : S₁.X₂ ⟶ S₂.X₂) (hpq : p ≫ S₂.f = S₁.f ≫ q)
     (hsq : q ≫ S₂.g ≫ e₂.hom = S₁.g ≫ e₁.hom) :
     IsIso (Limits.cokernel.map S₁.f S₂.f p q hpq) := by
   have : IsIso (Limits.cokernel.desc S₁.f S₁.g S₁.zero) := isIso_cokernelDesc_g h₁
@@ -1102,8 +1101,8 @@ theorem isIso_cokernel_map_of_g_comp_eq {S₁ S₂ : ShortComplex D}
   have hr : S₁.g ≫ e₁.hom ≫ e₂.inv = q ≫ S₂.g := by
     rw [← Category.assoc, ← hsq, Category.assoc, Category.assoc, Iso.hom_inv_id,
       Category.comp_id]
-  have hmap := Limits.cokernel.map_desc S₁.f S₁.g S₁.zero S₂.f S₂.g S₂.zero p q
-    (e₁.hom ≫ e₂.inv) hpq hr
+  have hmap := Limits.cokernel.map_desc S₂.g S₂.f S₂.zero S₁.g S₁.f S₁.zero
+    (e₁.hom ≫ e₂.inv) q p hr.symm hpq
   have hfin : Limits.cokernel.map S₁.f S₂.f p q hpq =
       (Limits.cokernel.desc S₁.f S₁.g S₁.zero ≫ e₁.hom ≫ e₂.inv) ≫
         inv (Limits.cokernel.desc S₂.f S₂.g S₂.zero) := by
@@ -1284,12 +1283,12 @@ theorem tensorDifferentialsDesc_conormalClass
     (X : Cᵒᵖ) (x : kernelIdeal φ.hom X) :
     (tensorDifferentialsDesc.{v, u, w, z} J R A B a φ N δ hadd hmul hbase hnat).val.app X
         ((conormalSequence.{v, u, w, z} J R A B a φ).f.val.app X
-          (conormalClass.{v, u, w, z} J R A B a φ X x)) = δ X x.1 :=
+          (conormalClass.{v, u, w, z} J R A B a φ X x)) = δ X x.val :=
   (congrArg (fun t ↦ (tensorDifferentialsDesc.{v, u, w, z} J R A B a φ N
       δ hadd hmul hbase hnat).val.app X t)
     (conormalSequence_f_class.{v, u, w, z} J R A B a φ X x)).trans
     (tensorDifferentialsDesc_tensorDifferential.{v, u, w, z} J R A B a φ N
-      δ hadd hmul hbase hnat X x.1)
+      δ hadd hmul hbase hnat X x.val)
 
 /-- **A morphism out of the conormal sheaf induced by a derivation factors through the degree
 `0` term.**  If `ξ` sends the conormal class of every local section `g` of the kernel to `δ g`,
@@ -1307,7 +1306,7 @@ theorem conormalSequence_f_comp_tensorDifferentialsDesc
       δ Y (A.obj.map f x) = N.val.map f (δ X x))
     (ξ : (conormalSequence.{v, u, w, z} J R A B a φ).X₁ ⟶ N)
     (hξ : ∀ (X : Cᵒᵖ) (x : kernelIdeal φ.hom X),
-      ξ.val.app X (conormalClass.{v, u, w, z} J R A B a φ X x) = δ X x.1) :
+      ξ.val.app X (conormalClass.{v, u, w, z} J R A B a φ X x) = δ X x.val) :
     (conormalSequence.{v, u, w, z} J R A B a φ).f ≫
         tensorDifferentialsDesc.{v, u, w, z} J R A B a φ N δ hadd hmul hbase hnat = ξ := by
   refine sheafify_hom_ext.{v, u, w, z} J A B φ (conormalPresheaf φ.hom) N (fun X y ↦ ?_)
@@ -1396,7 +1395,7 @@ theorem isIso_cokernel_map_conormalSequence_f
       (conormalSequence.{v, u, w, z} J R A₂ B a₂ φ₂).f
       (conormalSheafMapOfFac.{v, u, w, z} J B A₁ A₂ φ₁ φ₂ ψ hψ)
       (tensorSheafMapOfFac.{v, u, w, z} J R B A₁ A₂ a₁ a₂ φ₁ φ₂ ψ hψ ha)
-      (conormalSequence_f_naturality.{v, u, w, z} J R B A₁ A₂ a₁ a₂ φ₁ φ₂ ψ hψ ha)) := by
+      (conormalSequence_f_naturality.{v, u, w, z} J R B A₁ A₂ a₁ a₂ φ₁ φ₂ ψ hψ ha).symm) := by
   have hc₂ : a₂ ≫ φ₂ = a₁ ≫ φ₁ := by rw [← ha, Category.assoc, hψ]
   obtain ⟨e₁, he₁⟩ := exists_imageDifferentialsIso.{v, u, w, z} J R A₁ B a₁ φ₁
   obtain ⟨e₂, he₂⟩ := exists_iso_moduleOfDifferentialsOfSite.{v, u, w, z} J R A₂ B a₂ φ₂

@@ -95,17 +95,17 @@ theorem IsAffineOpen.exists_basicOpen_cover_bijective_awayMap {A W : X.Opens}
   classical
   obtain ⟨t, ht⟩ :=
     Stacks.AlgebraicGeometry.InductionPrinciple.exists_finset_basicOpen_of_isCompact hA hW hWA
-  have hmem : ∀ l : Fin t.card, X.basicOpen ((t.equivFin.symm l).1 : Γ(X, A)) ≤ W := by
+  have hmem : ∀ l : Fin t.card, X.basicOpen ((t.equivFin.symm l).val : Γ(X, A)) ≤ W := by
     intro l
     rw [ht]
     exact le_iSup₂ (f := fun (g : Γ(X, A)) (_ : g ∈ t) => X.basicOpen g) _
-      (t.equivFin.symm l).2
-  refine ⟨t.card, fun l => (t.equivFin.symm l).1, hmem, ?_,
+      (t.equivFin.symm l).property
+  refine ⟨t.card, fun l => (t.equivFin.symm l).val, hmem, ?_,
     fun l => hA.bijective_awayMap_res hW hWA (hmem l)⟩
   refine ht.trans (le_antisymm (iSup₂_le fun x hx => ?_)
     (iSup_le fun l => (hmem l).trans ht.le))
-  have hx' : ((t.equivFin.symm (t.equivFin ⟨x, hx⟩)).1 : Γ(X, A)) = x := by simp
-  exact hx' ▸ le_iSup (fun l => X.basicOpen ((t.equivFin.symm l).1 : Γ(X, A)))
+  have hx' : ((t.equivFin.symm (t.equivFin ⟨x, hx⟩)).val : Γ(X, A)) = x := by simp
+  exact hx' ▸ le_iSup (fun l => X.basicOpen ((t.equivFin.symm l).val : Γ(X, A)))
     (t.equivFin ⟨x, hx⟩)
 
 end AlgebraicGeometry

@@ -86,11 +86,15 @@ of [Stacks, Tag 08F1] that the square of [Stacks, Tag 08GY] has for its rows —
 * [Stacks Project, Tag 0G9N](https://stacks.math.columbia.edu/tag/0G9N)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.abelian_quasicoherentSheaves_algebraicSpace
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.quasicoherentPushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 
@@ -139,7 +143,7 @@ theorem isRightDerivedFunctor_quasicoherentPushforwardMapDerivedCategory (f : X 
       (quasicoherentPushforward B S hS f
           (pushforwardPreservesQuasicoherence_of_isAffineHom B S hS f
             hf)).mapDerivedCategoryFactorsh.inv
-      (HomotopyCategory.quasiIso (QuasicoherentSheaves.{u, u} B S hS X.1 X.2)
+      (HomotopyCategory.quasiIso (QuasicoherentSheaves.{u, u} B S hS X.obj X.property)
         (ComplexShape.up ℤ)) :=
   isRightDerivedFunctor_quasicoherentPushforward_mapDerivedCategory_of_isAffineHom B S hS f hf
     fun M hM ↦ rightAcyclic_modulePushforward_of_isQuasicoherentOnSite B S hS f hf M hM
@@ -149,12 +153,12 @@ theorem isRightDerivedFunctor_quasicoherentPushforwardMapDerivedCategory (f : X 
 section Square
 
 variable (f : X ⟶ Y) (hf : IsAffineHom B S hS f.hom)
-  (Rf : DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤
-    DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2))
+  (Rf : DerivedCategory (Modules.{u, u} B S hS X.obj X.property) ⥤
+    DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property))
   (α : (modulePushforward B S hS f).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
     DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ Rf)
   [Rf.IsRightDerivedFunctor α
-    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ))]
+    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.obj X.property) (ComplexShape.up ℤ))]
 
 include hf in
 /-- **[Stacks, Tag 0G9N] for an affine morphism of algebraic spaces.**  A cochain complex of
@@ -168,9 +172,9 @@ of its hypotheses supplied — termwise acyclicity by
 `AlgebraicGeometry.Space.isLE_derivedModulePushforward_obj_of_isAffineHom`, which is part (2) of
 [Stacks, Tag 08D5] for an affine morphism, where `N = 1`. -/
 theorem isIso_derivedModulePushforwardUnit_app_of_isQuasicoherentOnSite
-    (K : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ)
+    (K : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ)
     (hqc : ∀ n, (K.X n).IsQuasicoherentOnSite) :
-    IsIso (α.app ((HomotopyCategory.quotient (Modules.{u, u} B S hS X.1 X.2)
+    IsIso (α.app ((HomotopyCategory.quotient (Modules.{u, u} B S hS X.obj X.property)
       (ComplexShape.up ℤ)).obj K)) :=
   isIso_to_rightDerived_of_termwise_acyclic B S hS f K hqc
     (fun n ↦ rightAcyclic_modulePushforward_of_isQuasicoherentOnSite B S hS f hf _ (hqc n))
@@ -199,14 +203,16 @@ noncomputable def derivedQuasicoherentComparisonSquareOfIsAffineHom :
     letI := preservesFiniteColimitsQuasicoherentPushforwardOfIsAffineHom B S hS f hf
     (quasicoherentPushforward B S hS f
           (pushforwardPreservesQuasicoherence_of_isAffineHom B S hS f hf)).mapDerivedCategory ⋙
-        quasicoherentDerivedComparisonSchemeUniverse B S hS Y.1 Y.2 ⋙
+        quasicoherentDerivedComparisonSchemeUniverse B S hS Y.obj Y.property ⋙
           (DerivedCategoryB.derivedCategoryB
             (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-              (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))).ι ≅
-      quasicoherentDerivedComparisonSchemeUniverse B S hS X.1 X.2 ⋙
+              (Stacks.SheafOfModules.Tensor.ringSheaf
+                  (smallEtaleRingedSite B S hS Y.obj Y.property).O))).ι ≅
+      quasicoherentDerivedComparisonSchemeUniverse B S hS X.obj X.property ⋙
         (DerivedCategoryB.derivedCategoryB
           (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-            (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))).ι ⋙
+            (Stacks.SheafOfModules.Tensor.ringSheaf
+                (smallEtaleRingedSite B S hS X.obj X.property).O))).ι ⋙
         Rf :=
   letI := preservesFiniteColimitsQuasicoherentPushforwardOfIsAffineHom B S hS f hf
   derivedQuasicoherentComparisonSquare B S hS f Rf α

@@ -263,16 +263,16 @@ previous covering map thereafter. -/
 def state : ℕ → {M : (pullback f f).Modules // M.IsCoherent}
   | 0 => ⟨M₀, hM₀⟩
   | n + 1 =>
-      let C := cover (state n).1 (state n).2
+      let C := cover (state n).val (state n).property
       haveI : (externalTensorProduct f f C.left C.right).IsCoherent :=
         isCoherent_externalTensorProduct f C.left C.right
           C.left_finiteLocallyFree C.right_finiteLocallyFree
-      haveI : (state n).1.IsCoherent := (state n).2
+      haveI : (state n).val.IsCoherent := (state n).property
       ⟨kernel C.map, SheafOfModules.kernel_isCoherent C.map⟩
 
 /-- The cover chosen at stage `n`. -/
-def coverAt (n : ℕ) : ExternalTensorCover f (state f cover M₀ hM₀ n).1 :=
-  cover (state f cover M₀ hM₀ n).1 (state f cover M₀ hM₀ n).2
+def coverAt (n : ℕ) : ExternalTensorCover f (state f cover M₀ hM₀ n).val :=
+  cover (state f cover M₀ hM₀ n).val (state f cover M₀ hM₀ n).property
 
 /-- The term of the augmented resolution in degree `n`. -/
 def obj : ℕ → (pullback f f).Modules
@@ -350,7 +350,7 @@ theorem complexOf_acyclic : (complexOf f cover M₀ hM₀).Acyclic := by
       | zero =>
           change (ShortComplex.mk
             ((coverAt f cover M₀ hM₀ 1).map ≫ kernel.ι (coverAt f cover M₀ hM₀ 0).map)
-            ((coverAt f cover M₀ hM₀ 0).map ≫ 𝟙 ((state f cover M₀ hM₀ 0).1))
+            ((coverAt f cover M₀ hM₀ 0).map ≫ 𝟙 ((state f cover M₀ hM₀ 0).val))
             (differential_comp f cover M₀ hM₀ 0)).Exact
           exact shortComplex_exact_of_epi_to_kernel (coverAt f cover M₀ hM₀ 0).map _
             (by infer_instance) _ (coverAt f cover M₀ hM₀ 1).epi

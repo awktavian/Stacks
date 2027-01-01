@@ -71,11 +71,11 @@ structure AffineBaseChangeRepresentation (Z : BigAffineFppf B S hS)
   /-- The cone representing the base change of the limit. -/
   c : Cone W
   /-- The projection of a base change to its stage. -/
-  p : ∀ i : D.LaterIndex, yoneda.obj (W.obj (op i)) ⟶ D.Y.obj (op i.1)
+  p : ∀ i : D.LaterIndex, yoneda.obj (W.obj (op i)) ⟶ D.Y.obj (op i.val)
   /-- The projection of a base change to `Z`. -/
   q : ∀ i : D.LaterIndex, W.obj (op i) ⟶ (BigAffineFppf.inclusion B S hS).obj Z
   /-- Each `yoneda (W i)` is the base change `Yᵢ ×_{Y₀} Z`. -/
-  isPullback : ∀ i, IsPullback (p i) (yoneda.map (q i)) (D.Y.map (homOfLE i.2).op) z
+  isPullback : ∀ i, IsPullback (p i) (yoneda.map (q i)) (D.Y.map (homOfLE i.property).op) z
   /-- The projections to the stages are compatible with the transitions. -/
   map_p : ∀ (i j : D.LaterIndex) (h : i ≤ j),
     yoneda.map (W.map (homOfLE h).op) ≫ p i = p j ≫ D.Y.map (homOfLE h).op
@@ -88,7 +88,7 @@ structure AffineBaseChangeRepresentation (Z : BigAffineFppf B S hS)
   /-- The vertex is the base change `Y ×_{Y₀} Z`. -/
   isPullback_pt : IsPullback pc (yoneda.map qc) (D.limitCone.π.app (op D.i₀)) z
   /-- The legs of the cone are compatible with the projections to the stages. -/
-  π_p : ∀ i, yoneda.map (c.π.app (op i)) ≫ p i = pc ≫ D.limitCone.π.app (op i.1)
+  π_p : ∀ i, yoneda.map (c.π.app (op i)) ≫ p i = pc ≫ D.limitCone.π.app (op i.val)
   /-- The legs of the cone are compatible with the projections to `Z`. -/
   π_q : ∀ i, c.π.app (op i) ≫ q i = qc
 

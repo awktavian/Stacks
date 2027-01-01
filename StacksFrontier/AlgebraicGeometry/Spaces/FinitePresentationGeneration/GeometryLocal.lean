@@ -21,6 +21,12 @@ together.
 * `AlgebraicGeometry.Space.isFinitePresentation_over_etaleModulePullback_iff`.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over_over
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
@@ -37,16 +43,17 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 `𝒪_X`-module to the slice at `V` is of finite presentation exactly when the restriction of the
 module itself to the slice at the composite chart is. -/
 theorem isFinitePresentation_over_etaleModulePullback_iff (f : Y ⟶ X)
-    (hf : IsEtale B S hS f.hom) (G : Modules.{u, u} B S hS X.1 X.2)
-    (V : (smallEtaleRingedSite B S hS Y.1 Y.2).C) :
+    (hf : IsEtale B S hS f.hom) (G : Modules.{u, u} B S hS X.obj X.property)
+    (V : (smallEtaleRingedSite B S hS Y.obj Y.property).C) :
     (G.over ((smallEtaleRingedSitePostcomp B S hS f hf).obj V)).IsFinitePresentation ↔
       (((etaleModulePullback B S hS f hf).obj G).over V).IsFinitePresentation := by
   let (U : Over ((smallEtaleRingedSitePostcomp B S hS f hf).obj V)) :
-      HasSheafify (((smallEtaleRingedSite B S hS X.1 X.2).J.over
+      HasSheafify (((smallEtaleRingedSite B S hS X.obj X.property).J.over
         ((smallEtaleRingedSitePostcomp B S hS f hf).obj V)).over U) AddCommGrpCat.{u} :=
     AlgebraicGeometry.SheafOfModules.hasSheafify_of_locallyBijective
   let (U : Over V) :
-      HasSheafify (((smallEtaleRingedSite B S hS Y.1 Y.2).J.over V).over U) AddCommGrpCat.{u} :=
+      HasSheafify (((smallEtaleRingedSite B S hS Y.obj Y.property).J.over V).over
+          U) AddCommGrpCat.{u} :=
     AlgebraicGeometry.SheafOfModules.hasSheafify_of_locallyBijective
   have hF := smallEtaleRingedSite_isContinuous_postcompOverEquivalence_functor B S hS f hf V
   have hG := smallEtaleRingedSite_isContinuous_postcompOverEquivalence_inverse B S hS f hf V
@@ -55,9 +62,10 @@ theorem isFinitePresentation_over_etaleModulePullback_iff (f : Y ⟶ X)
   have := isDenseSubsite_inverse_of_isContinuous _ _
     (smallEtaleRingedSitePostcompOverEquivalence B S hS f hf V).symm hG hF
   exact Stacks.SheafOfModules.isFinitePresentation_reindex_iff
-    (J' := (smallEtaleRingedSite B S hS Y.1 Y.2).J.over V)
+    (J' := (smallEtaleRingedSite B S hS Y.obj Y.property).J.over V)
     (smallEtaleRingedSitePostcompOverEquivalence B S hS f hf V)
-    (((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).over
+    (((Stacks.SheafOfModules.Tensor.ringSheaf
+        (smallEtaleRingedSite B S hS X.obj X.property).O)).over
       ((smallEtaleRingedSitePostcomp B S hS f hf).obj V))
     (G.over ((smallEtaleRingedSitePostcomp B S hS f hf).obj V))
 

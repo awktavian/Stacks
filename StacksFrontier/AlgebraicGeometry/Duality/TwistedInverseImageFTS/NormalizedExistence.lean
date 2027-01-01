@@ -378,8 +378,8 @@ theorem exists_localIso_ofCompactifications
       (isDualizingComplex_shriekOf_obj c hp ωS hωS _ (𝒰.shriekable i))
   let K : quasiCoherentDerivedCategoryPlusOfModel X :=
     ⟨⟨F, fun i => isQuasicoherent_homology_of_hasDualizingModelOn_cover
-      (fun V : X.affineOpens => (V : X.Opens)) (fun V => V.2) (iSup_affineOpens_eq_top X)
-      (fun V => hF V V.2) i⟩, isBoundedBelow_of_isDualizingComplex _ hF⟩
+      (fun V : X.affineOpens => (V : X.Opens)) (fun V => V.property) (iSup_affineOpens_eq_top X)
+      (fun V => hF V V.property) i⟩, isBoundedBelow_of_isDualizingComplex _ hF⟩
   refine ⟨K, fun W hW => plusIsoMk (pullbackOpenIso c W.ι (hp.isShriekable_ι W) K ≪≫ a W hW),
     fun {W' W} h hW hW' => ?_⟩
   have hh := hp.isShriekable_homOfLE h
@@ -495,12 +495,12 @@ theorem exists_nonempty {X S : Scheme.{u}} {p : X ⟶ S} (hp : IsFiniteTypeOverN
       obtain ⟨_, ⟨V, hV, rfl⟩, hxV, -⟩ :=
         X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
       exact Set.mem_iUnion.mpr ⟨⟨V, hV⟩, hxV⟩)
-  refine ⟨t, ⟨⟨fun V => (V.1 : X.Opens), inferInstance, ?_, fun V => ?_⟩⟩⟩
+  refine ⟨t, ⟨⟨fun V => (V.val : X.Opens), inferInstance, ?_, fun V => ?_⟩⟩⟩
   · refine top_le_iff.mp fun x _ => ?_
     obtain ⟨V, hV, hx⟩ := Set.mem_iUnion₂.mp (ht (Set.mem_univ x))
     exact (TopologicalSpace.Opens.mem_iSup).mpr ⟨⟨V, hV⟩, hx⟩
-  · have : IsAffine (V.1 : X.Opens).toScheme := V.1.2
-    have := hp.opens_noetherian (V.1 : X.Opens)
+  · have : IsAffine (V.val : X.Opens).toScheme := V.val.property
+    have := hp.opens_noetherian (V.val : X.Opens)
     exact { target_noetherian := hp.base_noetherian
             separatedFiniteType := ⟨⟨inferInstance, inferInstance⟩,
               quasiCompact_of_noetherianSpace_source _⟩ }

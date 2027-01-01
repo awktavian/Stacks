@@ -77,11 +77,12 @@ presentation.
 * [Stacks Project, Tag 08JT](https://stacks.math.columbia.edu/tag/08JT)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 namespace AlgebraicGeometry.Space
 
@@ -91,9 +92,11 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- The inverse image of `𝒪`-modules along any morphism of algebraic spaces preserves
 epimorphisms. -/
-instance modulePullback_preservesEpimorphisms {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) :
+theorem modulePullback_preservesEpimorphisms {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) :
     (modulePullback B S hS f).PreservesEpimorphisms :=
   Functor.preservesEpimorphisms_of_adjunction (modulePullbackAdjunction B S hS f)
+
+attribute [local instance] AlgebraicGeometry.Space.modulePullback_preservesEpimorphisms
 
 namespace QuotientSituation
 
@@ -209,10 +212,10 @@ theorem quotientPullback_comp (hc : ModulePushforwardCoherence B S hS)
 flat over `T'`. -/
 def PullbackPreservesFlatOver : Prop :=
   ∀ {T' T : SchemesOver D.Y} (h : T' ⟶ T)
-    (Q : Modules.{u, u} B S hS (D.space T).1 (D.space T).2),
+    (Q : Modules.{u, u} B S hS (D.space T).obj (D.space T).property),
       Q.IsQuasicoherentOnSite →
-        IsFlatOver B S hS (D.space T).2 (D.projection T).hom Q →
-          IsFlatOver B S hS (D.space T').2 (D.projection T').hom
+        IsFlatOver B S hS (D.space T).property (D.projection T).hom Q →
+          IsFlatOver B S hS (D.space T').property (D.projection T').hom
             ((modulePullback B S hS (D.relativeMap h)).obj Q)
 
 /-- The inverse image along `X_{T'} ⟶ X_T` of a quasi-coherent module flat over `T` is flat over
@@ -227,16 +230,16 @@ theorem pullbackPreservesFlatOver : D.PullbackPreservesFlatOver := by
 presentation. -/
 def PullbackPreservesFinitePresentation : Prop :=
   ∀ {T' T : SchemesOver D.Y} (h : T' ⟶ T)
-    (Q : Modules.{u, u} B S hS (D.space T).1 (D.space T).2),
+    (Q : Modules.{u, u} B S hS (D.space T).obj (D.space T).property),
       Q.IsFinitePresentationOnSite →
         ((modulePullback B S hS (D.relativeMap h)).obj Q).IsFinitePresentationOnSite
 
 /-- The quotient by the pullback of a subobject in `Q_{F/X/Y}(T)` is flat over `T'`. -/
 private theorem isFlatOver_quotientModule_quotientPullback {T' T : SchemesOver D.Y} (h : T' ⟶ T)
     (K : Subobject (D.baseChangeModule T)) (hK : K ∈ D.quotients T) :
-    IsFlatOver B S hS (D.space T').2 (D.projection T').hom
+    IsFlatOver B S hS (D.space T').property (D.projection T').hom
       (D.quotientModule T' (D.quotientPullback h K)) :=
-  IsFlatOver.of_iso B S hS (D.space T').2 (D.quotientPullbackCokernelIso h K).symm
+  IsFlatOver.of_iso B S hS (D.space T').property (D.quotientPullbackCokernelIso h K).symm
     (D.pullbackPreservesFlatOver h (D.quotientModule T K) hK.1 hK.2)
 
 /-- The pullback of a quotient of `F_T` which is quasi-coherent and flat over `T` is
@@ -289,7 +292,7 @@ theorem isQuasicoherentOnSite_quotientPullback {T' T : SchemesOver D.Y} (h : T' 
 over `T'`. -/
 theorem isFlatOver_quotientPullback {T' T : SchemesOver D.Y} (h : T' ⟶ T)
     (K : Subobject (D.baseChangeModule T)) (hK : K ∈ D.finitePresentationQuotients T) :
-    IsFlatOver B S hS (D.space T').2 (D.projection T').hom
+    IsFlatOver B S hS (D.space T').property (D.projection T').hom
       (D.quotientModule T' (D.quotientPullback h K)) :=
   D.isFlatOver_quotientModule_quotientPullback h K hK.1
 
@@ -305,12 +308,12 @@ stability of the quotients of the source under pullback along a morphism of test
 def quotientsFunctor : (SchemesOver D.Y)ᵒᵖ ⥤ Type (u + 1) where
   obj T := D.quotients T.unop
   map {_ _} m := ↾fun K ↦
-    ⟨D.quotientPullback m.unop K.1,
-      D.quotientPullback_mem_quotients' m.unop K.1 K.2⟩
+    ⟨D.quotientPullback m.unop K.val,
+      D.quotientPullback_mem_quotients' m.unop K.val K.property⟩
   map_id T := congrArg TypeCat.ofHom (funext fun K ↦
-    Subtype.ext (D.quotientPullback_id (modulePushforwardCoherence B S hS) T.unop K.1))
+    Subtype.ext (D.quotientPullback_id (modulePushforwardCoherence B S hS) T.unop K.val))
   map_comp m n := congrArg TypeCat.ofHom (funext fun K ↦
-    Subtype.ext (D.quotientPullback_comp (modulePushforwardCoherence B S hS) n.unop m.unop K.1))
+    Subtype.ext (D.quotientPullback_comp (modulePushforwardCoherence B S hS) n.unop m.unop K.val))
 
 /-- The value of the functor of quotients at a test scheme `T` over `Y` is the set
 `Q_{F/X/Y}(T)`. -/
@@ -327,7 +330,7 @@ through its transition maps, which are the pullback Q ↦ (X_{T'} ⟶ X_T)^*Q of
 theorem quotientsFunctor_map {T' T : SchemesOver D.Y} (h : T' ⟶ T)
     (K : Subobject (D.baseChangeModule T)) (hK : K ∈ D.quotients T) :
     (D.quotientsFunctor.map (Opposite.op h)
-      ⟨K, hK⟩ : D.quotients T').1 = D.quotientPullback h K :=
+      ⟨K, hK⟩ : D.quotients T').val = D.quotientPullback h K :=
   rfl
 
 /-- The finite-presentation subfunctor `Q^{fp}_{F/X/Y} : (Sch/Y)ᵒᵖ ⥤ Sets` of the functor of
@@ -338,15 +341,15 @@ pullback of quotients. -/
 def finitePresentationQuotientsFunctor : (SchemesOver D.Y)ᵒᵖ ⥤ Type (u + 1) where
   obj T := D.finitePresentationQuotients T.unop
   map {_ _} m := ↾fun K ↦
-    ⟨D.quotientPullback m.unop K.1,
-      ⟨⟨D.isQuasicoherentOnSite_quotientPullback m.unop K.1 K.2,
-        D.isFlatOver_quotientPullback m.unop K.1 K.2⟩,
-        D.isFinitePresentationOnSite_quotientPullback m.unop K.1 K.2⟩⟩
+    ⟨D.quotientPullback m.unop K.val,
+      ⟨⟨D.isQuasicoherentOnSite_quotientPullback m.unop K.val K.property,
+        D.isFlatOver_quotientPullback m.unop K.val K.property⟩,
+        D.isFinitePresentationOnSite_quotientPullback m.unop K.val K.property⟩⟩
   map_id T := congrArg TypeCat.ofHom (funext fun K ↦
-    Subtype.ext (D.quotientPullback_id (modulePushforwardCoherence B S hS) T.unop K.1))
+    Subtype.ext (D.quotientPullback_id (modulePushforwardCoherence B S hS) T.unop K.val))
   map_comp m n := congrArg TypeCat.ofHom (funext fun K ↦
     Subtype.ext (D.quotientPullback_comp (modulePushforwardCoherence B S hS)
-      n.unop m.unop K.1))
+      n.unop m.unop K.val))
 
 /-- The finite-presentation subfunctor is a subfunctor of the functor of
 quotients: at every test scheme its value is a subset of the value of
@@ -355,7 +358,7 @@ quotients: at every test scheme its value is a subset of the value of
 of the finitely presented quotients into all of them is a morphism of functors"]
 def finitePresentationQuotientsFunctorToQuotientsFunctor :
     D.finitePresentationQuotientsFunctor ⟶ D.quotientsFunctor where
-  app T := ↾fun K ↦ ⟨K.1, D.finitePresentationQuotients_subset_quotients T.unop K.2⟩
+  app T := ↾fun K ↦ ⟨K.val, D.finitePresentationQuotients_subset_quotients T.unop K.property⟩
 
 end QuotientSituation
 

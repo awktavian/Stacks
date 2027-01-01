@@ -42,10 +42,8 @@ module over an affine chart vanishes in positive degree
 The degree is a natural number `n` with `0 < n`, in the injective-resolution convention
 `CategoryTheory.Functor.rightDerived`; in degree zero the derived functor is the direct image
 itself, which does not vanish.  The module universe is the universe `u` of the structure rings,
-because `AlgebraicGeometry.Space.modulePushforward` exists only there.  The local priority raise
-of `SheafOfModules.instAbelian` is the one of
-`StacksFrontier/AlgebraicGeometry/Spaces/AffineHigherPushforwardVanishing.lean`; enough injectives at
-the module universe `u` is supplied by name, `AlgebraicGeometry.Space.enoughInjectives_modules`,
+because `AlgebraicGeometry.Space.modulePushforward` exists only there.  Enough injectives
+at the module universe `u` is supplied by name, `AlgebraicGeometry.Space.enoughInjectives_modules`,
 since instance search otherwise commits to a candidate at the module universe `max (u + 1) w`.
 
 ## References
@@ -56,11 +54,13 @@ since instance search otherwise commits to a candidate at the module universe `m
 * [Stacks Project, Tag 03DW](https://stacks.math.columbia.edu/tag/03DW)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance] AlgebraicGeometry.Space.isContinuous_smallBaseChange
 
@@ -97,27 +97,28 @@ each chart of `Y`; the affine charts form such a family, their base changes are 
 cohomology. -/
 @[stacks 073H]
 theorem isZero_rightDerived_modulePushforward_of_isAffineHom_of_isQuasicoherent (f : X ⟶ Y)
-    (hf : IsAffineHom B S hS f.hom) (F : Modules.{u, u} B S hS X.1 X.2)
+    (hf : IsAffineHom B S hS f.hom) (F : Modules.{u, u} B S hS X.obj X.property)
     (hF : F.IsQuasicoherentOnSite) (n : ℕ) (hn : 0 < n) :
-    have := hasInjectiveResolutions_modules B S hS X.1 X.2
+    have := hasInjectiveResolutions_modules B S hS X.obj X.property
     IsZero (((modulePushforward B S hS f).rightDerived n).obj F) := by
-  have := hasInjectiveResolutions_modules B S hS X.1 X.2
-  have : EnoughInjectives (SheafOfModules.{u} (smallEtaleRingSheaf B S hS X.1 X.2)) :=
-    enoughInjectives_modules B S hS X.1 X.2
+  have := hasInjectiveResolutions_modules B S hS X.obj X.property
+  have : EnoughInjectives (SheafOfModules.{u} (smallEtaleRingSheaf B S hS X.obj X.property)) :=
+    enoughInjectives_modules B S hS X.obj X.property
   have hrep := relativelyRepresentable_of_isAffineHom B S hS f hf
   have hadd : (smallBaseChangeModulePushforward.{u, u} B S hS f hrep).Additive :=
     Stacks.SheafOfModules.pushforward_additive _
   refine IsZero.of_iso ?_
-    ((@Functor.rightDerivedIsoOfNatIso (Modules.{u, u} B S hS X.1 X.2) _ _
-      (hasInjectiveResolutions_modules B S hS X.1 X.2) (Modules.{u, u} B S hS Y.1 Y.2) _ _ _ _
+    ((@Functor.rightDerivedIsoOfNatIso (Modules.{u, u} B S hS X.obj X.property) _ _
+      (hasInjectiveResolutions_modules B S hS X.obj X.property)
+          (Modules.{u, u} B S hS Y.obj Y.property) _ _ _ _
       (modulePushforward_additive B S hS f) hadd (modulePushforwardChartIso B S hS f hrep)
       n).app F)
   refine Stacks.Cohomology.ModuleDirectImageOnACover.isZero_rightDerived_pushforward_of_presieve.{
       u, u + 1, u, u + 1, u, u}
     (smallBaseChange B S hS f hrep) _ _ (smallBaseChangeSharp B S hS f hrep) n F
-    (fun V ↦ ⟨_, generate_isAffineChart_mem_topology_of_isAlgebraicSpace B S hS Y.1 Y.2 V,
+    (fun V ↦ ⟨_, generate_isAffineChart_mem_topology_of_isAlgebraicSpace B S hS Y.obj Y.property V,
       fun W _ hW ↦ ?_⟩)
-  exact isZero_rightDerived_evaluation_of_isAffineChart B S hS X.1 X.2 F hF _
+  exact isZero_rightDerived_evaluation_of_isAffineChart B S hS X.obj X.property F hF _
     (isAffine_smallBaseChange_obj B S hS f hrep hf W hW) n hn
 
 end AlgebraicGeometry.Space

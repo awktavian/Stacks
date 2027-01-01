@@ -25,10 +25,11 @@ source's earlier paragraphs supply left as hypotheses.
 * `AlgebraicGeometry.Space.discreteTopology_points_pullback_of_universallyInjective`: the fibre
   of a universally injective morphism over a field-valued point of its target has discrete
   point space — indeed at most one point.
-* `AlgebraicGeometry.Space.isLocallyQuasiFinite_of_universallyInjective`: a universally
-  injective morphism of algebraic spaces which is locally of finite type is locally
-  quasi-finite.  This is the step the source performs with Stacks 07V4 and Stacks 06RW.
-* `AlgebraicGeometry.Space.isRepresentable_of_isSeparated_of_universallyInjective`: such a
+* `AlgebraicGeometry.Space.isRepresentable_of_isSeparated_of_universallyInjective`: a
+  universally injective morphism locally of finite type is locally quasi-finite,
+  `AlgebraicGeometry.Space.isLocallyQuasiFinite_of_universallyInjective` (in
+  `StacksFrontier/AlgebraicGeometry/Spaces/CohomologyVanishingAffineness.lean`), the step the source
+  performs with Stacks 07V4 and Stacks 06RW; such a
   morphism with separated source over a representable target has representable source, so `X`
   is a scheme.
 * `AlgebraicGeometry.Space.isAffineSpace_of_isSeparated_of_universallyInjective`: and that
@@ -48,12 +49,11 @@ source's earlier paragraphs supply left as hypotheses.
 and not the tag.  Four assertions about `X` are hypotheses below, and none of them is available
 in this development for a general situation as in Stacks 07UY:
 
-* `hsep`, separatedness of `p`, is the assertion of Stacks 07V5.  It is proved as
+* `hsep`, separatedness of `p`, is the assertion of Stacks 07V5, proved as
   `…CohomologyVanishingSituation.isSeparated_toSpecGlobalFunctions` in
-  `StacksFrontier/AlgebraicGeometry/Spaces/CohomologyVanishingSeparatedMorphism.lean`, but only
-  with two hypotheses of its own carried: clause (1) of Stacks 09YB, the existence of a scheme
-  with a surjective integral morphism onto `X`, which has no carrier anywhere in this
-  development, and the Zariski-cohomology form of clause (1) of Stacks 07V0 below.
+  `StacksFrontier/AlgebraicGeometry/Spaces/CohomologyVanishingSeparatedMorphism.lean` for a
+  situation at the module universe of the structure sheaf; the declaration below keeps a
+  general module universe.
 * `hinj`, universal injectivity of `p`, is the assertion of Stacks 07V4.  The two declarations
   carrying that tag are in
   `StacksFrontier/AlgebraicGeometry/Spaces/CohomologyVanishingClosedPoints.lean`: one proves the
@@ -134,6 +134,16 @@ attribute [local instance] pointTopology
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out
+without this shortcut). -/
+local instance hasPullbacks_presheaf_CohomologyVanishingAffineScheme :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+local instance (priority := high) hasPullback_presheaf_CohomologyVanishingAffineScheme
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-! ### Separatedness over an affine object from an affine integral cover -/
 
 /-- **An algebraic space admitting a surjective integral morphism from an affine object of the
@@ -145,8 +155,9 @@ Both of that statement's carried hypotheses, and its quasi-compactness assumptio
 there for the single purpose of making the cover affine: clause (1) of Stacks 07V0 feeds Serre's
 criterion Stacks 01XF, and quasi-compactness of `X` is what makes the cover quasi-compact so
 that the criterion applies.  With the cover affine from the start none of the three is needed,
-so in particular no cohomology-vanishing hypothesis of any kind enters, and Stacks 09YB — which
-has no carrier in this development — is not appealed to.
+so in particular no cohomology-vanishing hypothesis of any kind enters, and Stacks 09YB
+(`AlgebraicGeometry.Space.existsIntegralSurjectiveSchemeCover_and_refining`) is not appealed
+to.
 
 This is the shape in which the separatedness step of the proof of Stacks 07V6 is available to
 Stacks 07VP, whose hypotheses hand over exactly such a cover: a surjection onto `X` from an
@@ -195,20 +206,6 @@ theorem discreteTopology_points_pullback_of_universallyInjective
   Subsingleton.discreteTopology
 
 /-! ### Local quasi-finiteness, representability and affineness -/
-
-/-- **A universally injective morphism of algebraic spaces which is locally of finite type is
-locally quasi-finite.**  Each of its fibres over a field-valued point of the target has at most
-one point, so condition (2) of Stacks 06RW holds.
-
-This is the step the proof of Stacks 07V6 performs with Stacks 07V4 and Stacks 06RW. -/
-theorem isLocallyQuasiFinite_of_universallyInjective
-    {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hX : IsAlgebraicSpace B S hS X)
-    (hY : IsAlgebraicSpace B S hS Y) (f : X ⟶ Y)
-    (hft : IsLocallyOfFiniteType B S hS f)
-    (hf : UniversallyInjective B S hS f) :
-    IsLocallyQuasiFinite B S hS f :=
-  (isLocallyQuasiFinite_iff_forall_discreteTopology_fibre B S hS hX hY f hft).2
-    (discreteTopology_points_pullback_of_universallyInjective B S hS f hf)
 
 /-- **An algebraic space separated, universally injective and locally of finite type over an
 affine object of the site is a scheme.**  The morphism is locally quasi-finite, hence
@@ -264,7 +261,7 @@ variable (T : CohomologyVanishingSituation.{u, m}) (hterminal : IsTerminal T.bas
     (V : BigFppfOver T.site T.base T.containsBase)
     [IsAffine ((BigFppfOver.toScheme T.site T.base T.containsBase).obj V)]
     (e : Γ((BigFppfOver.toScheme T.site T.base T.containsBase).obj V, ⊤) ≃+*
-      _root_.AlgebraicGeometry.Space.globalFunctions T.site T.base T.containsBase T.space.1)
+      _root_.AlgebraicGeometry.Space.globalFunctions T.site T.base T.containsBase T.space.obj)
 
 /-- **The assertion of Stacks 07V6 for a situation as in Stacks 07UY whose base is terminal**,
 with the four inputs of the source's proof that this development does not have carried as named
@@ -284,10 +281,10 @@ theorem isAffineSpace_of_isSeparated_of_universallyInjective
     (hinj : _root_.AlgebraicGeometry.Space.UniversallyInjective T.site T.base T.containsBase
       (toSpecGlobalFunctions T hterminal V e).hom)
     (h07V0 : SchemeAffineOverFirstZariskiCohomologyVanishing T.site T.base T.containsBase
-      T.space.1) :
-    IsAffineSpace T.site T.base T.containsBase T.space.1 :=
+      T.space.obj) :
+    IsAffineSpace T.site T.base T.containsBase T.space.obj :=
   _root_.AlgebraicGeometry.Space.isAffineSpace_of_isSeparated_of_universallyInjective
-    T.site T.base T.containsBase T.space.2 T.quasiCompact V _ hsep hft hinj h07V0
+    T.site T.base T.containsBase T.space.property T.quasiCompact V _ hsep hft hinj h07V0
 
 end CohomologyVanishingSituation
 

@@ -53,16 +53,16 @@ private theorem small_setFamilies_of_indices {D : Type u} (A : Set ZFSet.{w})
     Small.{s} {U : SetFamily.{w} D // ∀ i ∈ U.I, i ∈ A} := by
   let S := {I : ZFSet.{w} // ∀ i ∈ I, i ∈ A}
   have : Small.{s} S := by
-    apply small_of_injective (f := fun I : S => {a : A | a.1 ∈ I.1})
+    apply small_of_injective (f := fun I : S => {a : A | a.val ∈ I.val})
     intro I J h; apply Subtype.ext; apply ZFSet.ext; intro i
     constructor <;> intro hi
-    · exact (Set.ext_iff.mp h ⟨i, I.2 i hi⟩).mp hi
-    · exact (Set.ext_iff.mp h ⟨i, J.2 i hi⟩).mpr hi
-  have (I : S) : Small.{s} I.1 :=
-    small_of_injective (f := fun i : I.1 => (⟨i.1, I.2 i.1 i.2⟩ : A))
-      (fun _ _ h => Subtype.ext (congrArg (fun x : A => x.1) h))
+    · exact (Set.ext_iff.mp h ⟨i, I.property i hi⟩).mp hi
+    · exact (Set.ext_iff.mp h ⟨i, J.property i hi⟩).mpr hi
+  have (I : S) : Small.{s} I.val :=
+    small_of_injective (f := fun i : I.val => (⟨i.val, I.property i.val i.property⟩ : A))
+      (fun _ _ h => Subtype.ext (congrArg (fun x : A => x.val) h))
   apply small_of_injective (f := fun U : {U : SetFamily.{w} D // ∀ i ∈ U.I, i ∈ A} =>
-    (⟨⟨U.1.I, U.2⟩, U.1.obj⟩ : Σ I : S, I.1 → D))
+    (⟨⟨U.val.I, U.property⟩, U.val.obj⟩ : Σ I : S, I.val → D))
   rintro ⟨⟨I, f⟩, hI⟩ ⟨⟨J, g⟩, hJ⟩ h
   cases h; rfl
 
@@ -73,12 +73,12 @@ private theorem small_functors_of_objects {J : Type u} [Category.{v} J]
     [Small.{s} J] [∀ i j : J, Small.{s} (i ⟶ j)]
     [Small.{s} {d // P d}] [∀ d e : D, Small.{s} (d ⟶ e)] :
     Small.{s} {F : J ⥤ D // ∀ j, P (F.obj j)} := by
-  let Code := Σ o : J → {d // P d}, ∀ i j, (i ⟶ j) → ((o i).1 ⟶ (o j).1)
+  let Code := Σ o : J → {d // P d}, ∀ i j, (i ⟶ j) → ((o i).val ⟶ (o j).val)
   apply small_of_injective (f :=
     fun F : {F : J ⥤ D // ∀ j, P (F.obj j)} =>
-      (⟨fun j => ⟨F.1.obj j, F.2 j⟩, fun _ _ f => F.1.map f⟩ : Code))
+      (⟨fun j => ⟨F.val.obj j, F.property j⟩, fun _ _ f => F.val.map f⟩ : Code))
   rintro ⟨⟨fo, fm, fi, fc⟩, hf⟩ ⟨⟨go, gm, gi, gc⟩, hg⟩ h
-  have ho : fo = go := congrArg (fun o => fun j => (o j).1) (congrArg Sigma.fst h)
+  have ho : fo = go := congrArg (fun o => fun j => (o j).val) (congrArg Sigma.fst h)
   cases ho
   have hm := eq_of_heq (Sigma.mk.inj_iff.mp h).2
   have hfm : @fm = @gm := by funext i j f; exact congrFun (congrFun (congrFun hm i) j) f
@@ -94,14 +94,14 @@ public theorem small_hypercoverings (Cov : CoveringFamilies.{s, w} C) (X : C) :
       {K : SimplicialObject (SetFamily.{w} (Over X)) //
         CoveringFamilies.IsHypercovering Cov K} := by
   -- Collect the index elements of all covering families over all objects.
-  let ι := Σ Y : C, Σ U : Cov.families Y, U.1.I
+  let ι := Σ Y : C, Σ U : Cov.families Y, U.val.I
   have : Small.{max s u v w} C := small_max.{max s v w} _
   have (Y : C) : Small.{max s u v w} (Cov.families Y) := by
     have := Cov.small Y; exact small_lift.{_, max u v w, s} _
-  have (Y : C) (U : Cov.families Y) : Small.{max s u v w} U.1.I :=
+  have (Y : C) (U : Cov.families Y) : Small.{max s u v w} U.val.I :=
     small_lift.{_, max s u v, w} _
   have : Small.{max s u v w} ι := inferInstance
-  let A := Set.range (fun a : ι => a.2.2.1)
+  let A := Set.range (fun a : ι => a.2.2.val)
   have : Small.{max s u v w} A := inferInstance
   have : Small.{max s u v w} (Over X) := small_max.{max s w} _
   have hhom (U V : SetFamily.{w} (Over X)) : Small.{max s u v w} (U ⟶ V) := by
@@ -134,8 +134,8 @@ public theorem small_hypercoverings (Cov : CoveringFamilies.{s, w} C) (X : C) :
           exact ZFSet.mem_sep.mpr ⟨hi, fun _ => rfl⟩⟩⟩, rfl⟩
   exact small_of_injective
     (f := fun K : {K : SimplicialObject (SetFamily.{w} (Over X)) //
-        CoveringFamilies.IsHypercovering Cov K} => (⟨K.1, hbound K.1 K.2⟩ : Q))
-    (fun _ _ h => Subtype.ext (congrArg (fun K : Q => K.1) h))
+        CoveringFamilies.IsHypercovering Cov K} => (⟨K.val, hbound K.val K.property⟩ : Q))
+    (fun _ _ h => Subtype.ext (congrArg (fun K : Q => K.val) h))
 
 
 end Stacks.CategoryTheory.Hypercovering

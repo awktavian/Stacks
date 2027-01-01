@@ -77,6 +77,16 @@ per-stage annihilation to the composite's is a theorem, and so is the factorisat
 * [Stacks Project, Proposition 60.21.3, Tag 07LG](https://stacks.math.columbia.edu/tag/07LG)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyBigAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyOpensAddCommGrpCat
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated AlgebraicGeometry
@@ -93,8 +103,10 @@ variable (S S' : GlobalCrystallineSituation.{u}) (fS : S.S ⟶ S'.S) (fX : S.X �
   (hf : S.toClosedFiber ≫ DividedPowerScheme.closedFiberMap fS = fX ≫ S'.toClosedFiber)
   [HasDerivedCategory.{w} (Sheaf (smallTopology S) AddCommGrpCat.{u + 1})]
   [HasDerivedCategory.{w} (Sheaf (smallTopology S') AddCommGrpCat.{u + 1})]
-  [HasDerivedCategory.{w'} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})]
-  [HasDerivedCategory.{w'} (Sheaf (opensTopology S') AddCommGrpCat.{u + 1})]
+  [haveI := instHasSheafifyOpensAddCommGrpCat S;
+    HasDerivedCategory.{w'} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})]
+  [haveI := instHasSheafifyOpensAddCommGrpCat S';
+    HasDerivedCategory.{w'} (Sheaf (opensTopology S') AddCommGrpCat.{u + 1})]
   [HasDerivedCategory.{w'} AddCommGrpCat.{u + 1}]
 
 include hf
@@ -115,7 +127,8 @@ factorisation `hfact` is the composition functoriality of the comparison map, pr
 form as `...SmallSite.derivedZariskiComparison_comp'`. -/
 theorem annihilation07Q9_derivedZariskiComparison_of_tower (p n : ℕ)
     (F : Sheaf (smallTopology S') AddCommGrpCat.{u + 1})
-    (Y : ℕ → DerivedCategory.Plus (Sheaf (opensTopology S') AddCommGrpCat.{u + 1}))
+    (Y : haveI := instHasSheafifyOpensAddCommGrpCat S';
+      ℕ → DerivedCategory.Plus (Sheaf (opensTopology S') AddCommGrpCat.{u + 1}))
     (α : ∀ j : ℕ, Y j ⟶ Y (j + 1)) (hα : ∀ j : ℕ, Annihilation07Q9 S' p (α j))
     (e₁ : (derivedZariskiDirectImage S').obj F ≅ Y 0)
     (e₂ : Y n ≅ (derivedZariskiPushforwardFunctor S S' fX).obj
@@ -146,7 +159,8 @@ Tag 07QA] is `...SmallSite.annihilated_ker_coker_crisModuleCohomologyMap_of_isIt
 -/
 theorem pow_smul_eq_zero_of_crisCohomologyMap_eq_zero_07QA_of_tower (p n i : ℕ)
     (F : Sheaf (smallTopology S') AddCommGrpCat.{u + 1})
-    (Y : ℕ → DerivedCategory.Plus (Sheaf (opensTopology S') AddCommGrpCat.{u + 1}))
+    (Y : haveI := instHasSheafifyOpensAddCommGrpCat S';
+      ℕ → DerivedCategory.Plus (Sheaf (opensTopology S') AddCommGrpCat.{u + 1}))
     (α : ∀ j : ℕ, Y j ⟶ Y (j + 1)) (hα : ∀ j : ℕ, Annihilation07Q9 S' p (α j))
     (e₁ : (derivedZariskiDirectImage S').obj F ≅ Y 0)
     (e₂ : Y n ≅ (derivedZariskiPushforwardFunctor S S' fX).obj
@@ -175,7 +189,8 @@ the passage from that to the site, for a crystal in quasi-coherent modules, is
 attribute is placed on this lemma. -/
 theorem exists_crisCohomologyMap_eq_pow_smul_07QA_of_tower (p n i : ℕ)
     (F : Sheaf (smallTopology S') AddCommGrpCat.{u + 1})
-    (Y : ℕ → DerivedCategory.Plus (Sheaf (opensTopology S') AddCommGrpCat.{u + 1}))
+    (Y : haveI := instHasSheafifyOpensAddCommGrpCat S';
+      ℕ → DerivedCategory.Plus (Sheaf (opensTopology S') AddCommGrpCat.{u + 1}))
     (α : ∀ j : ℕ, Y j ⟶ Y (j + 1)) (hα : ∀ j : ℕ, Annihilation07Q9 S' p (α j))
     (e₁ : (derivedZariskiDirectImage S').obj F ≅ Y 0)
     (e₂ : Y n ≅ (derivedZariskiPushforwardFunctor S S' fX).obj

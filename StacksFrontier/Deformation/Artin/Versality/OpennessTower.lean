@@ -36,7 +36,6 @@ namespace Deformation.Artin
 universe u v w
 
 attribute [local implicit_reducible] CategoryTheory.Bicategory.InducedBicategory
-  CategoryTheory.Over.post
 
 variable (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
@@ -46,7 +45,7 @@ theorem specAlgSiteHom_id {Λ T : Type u} [CommRing Λ] [CommRing T] [Algebra Λ
     specAlgSiteHom B S hS iΛ hT hT (AlgHom.id Λ T) = 𝟙 _ := by
   apply (AlgebraicGeometry.BigFppfOver.toScheme B S hS).map_injective
   rw [CategoryTheory.Functor.map_id]
-  show Spec.map (CommRingCat.ofHom (RingHom.id T)) = 𝟙 _
+  change Spec.map (CommRingCat.ofHom (RingHom.id T)) = 𝟙 _
   exact Spec.map_id _
 
 /-- Composition of arrows lying over morphisms of the site induced by algebra maps. -/
@@ -331,19 +330,20 @@ theorem exists_tower (hRS : SatisfiesRSStar B S hS 𝒳.val.p 𝒳.isFiberedInGr
   obtain ⟨x0, hx0, t0, ht0⟩ := exists_stageZero_object B S hS 𝒳 iΛ hR₀ x P hx (hRn 0)
   let s0 : St 0 := ⟨⟨x0, t0⟩, hx0, ht0⟩
   -- the glueing step
-  have hnext : ∀ n (s : St n), ∃ (s' : St (n + 1)) (st : s.1.1 ⟶ s'.1.1) (sz : (P n).z ⟶ s'.1.1),
+  have hnext : ∀ n (s : St n),
+      ∃ (s' : St (n + 1)) (st : s.val.1 ⟶ s'.val.1) (sz : (P n).z ⟶ s'.val.1),
       IsTowerStepLift P n (hRn n) (hRn (n + 1)) st ∧
-      s'.1.2 = s.1.2 ≫ st ∧ IsTowerLastLift P n (hRn (n + 1)) sz ∧
-      (P n).a ≫ s'.1.2 = (P n).i ≫ sz := by
+      s'.val.2 = s.val.2 ≫ st ∧ IsTowerLastLift P n (hRn (n + 1)) sz ∧
+      (P n).a ≫ s'.val.2 = (P n).i ≫ sz := by
     intro n s
     obtain ⟨e, he, st, sz, hst, hfx, hsz, hcomm⟩ :=
-      exists_tower_step B S hS 𝒳 iΛ hR₀ x P hRS hRn n s.2.1 s.1.2 s.2.2
-    exact ⟨⟨⟨e, s.1.2 ≫ st⟩, he, hfx⟩, st, sz, hst, rfl, hsz, hcomm⟩
+      exists_tower_step B S hS 𝒳 iΛ hR₀ x P hRS hRn n s.property.1 s.val.2 s.property.2
+    exact ⟨⟨⟨e, s.val.2 ≫ st⟩, he, hfx⟩, st, sz, hst, rfl, hsz, hcomm⟩
   choose nxt st sz h1 h2 h3 h4 using hnext
   let stages : ∀ n, St n := fun n => Nat.rec (motive := St) s0 (fun n s => nxt n s) n
-  refine ⟨fun n => (stages n).1.1, fun n => (stages n).2.1, fun n => st n (stages n),
-    fun n => (stages n).1.2, fun n => sz n (stages n), fun n => h1 n (stages n),
-    fun n => (stages n).2.2, fun n => h2 n (stages n), fun n => h3 n (stages n),
+  refine ⟨fun n => (stages n).val.1, fun n => (stages n).property.1, fun n => st n (stages n),
+    fun n => (stages n).val.2, fun n => sz n (stages n), fun n => h1 n (stages n),
+    fun n => (stages n).property.2, fun n => h2 n (stages n), fun n => h3 n (stages n),
     fun n => h4 n (stages n)⟩
 
 end Tower
@@ -386,7 +386,7 @@ theorem contains_spec_compatibleTuples_limit (hR₀ : B.Contains (Spec (.of R₀
           rw [Cardinal.prod_const, Cardinal.lift_uzero, Cardinal.mk_nat, Cardinal.lift_aleph0]
       _ = μ ^ Cardinal.aleph0 := by
           rw [← Cardinal.power_add, Cardinal.aleph0_add_aleph0]
-  show (Spec (.of (Stacks.CompatibleTuples.limit φ f))).size < B.cutoff
+  change (Spec (.of (Stacks.CompatibleTuples.limit φ f))).size < B.cutoff
   rw [Scheme.size_Spec]
   exact max_lt B.aleph0_lt_cutoff (hmk.trans_lt
     (Cardinal.power_aleph0_lt_of_isStrongPrelimit B.aleph0_lt_cutoff B.cutoff_isStrongPrelimit hμ))
@@ -497,7 +497,7 @@ theorem exists_limit_object
         { app := fun n => eqToHom (hobj' n) ≫ specAlgSiteHom B S hS iΛ (hRn n) hRlim
             (Stacks.CompatibleTuples.proj φ f n)
           naturality := fun i j g => by
-            show p.map (ξ.map g) ≫ _ = _ ≫ 𝟙 _
+            change p.map (ξ.map g) ≫ _ = _ ≫ 𝟙 _
             simp only [hfac, Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp,
               Category.comp_id]
             rw [specAlgSiteHom_comp, Stacks.CompatibleTuples.restrict_comp_proj] } }
@@ -508,7 +508,8 @@ theorem exists_limit_object
           Scheme.Spec.map (CommRingCat.ofHom
             ((Stacks.CompatibleTuples.diagram φ f).map g.op).hom.toRingHom).op := by
     intro i j g
-    show (AlgebraicGeometry.BigFppfOver.toScheme B S hS).map (p.map (ξ.map g)) ≫ _ = _ ≫ Spec.map _
+    change (AlgebraicGeometry.BigFppfOver.toScheme B S hS).map (p.map (ξ.map g)) ≫ _ =
+      _ ≫ Spec.map _
     simp only [hfac, CategoryTheory.Functor.map_comp, eqToHom_map, Category.assoc, eqToHom_trans,
       eqToHom_refl, Category.comp_id]
     rfl
@@ -517,7 +518,7 @@ theorem exists_limit_object
         (hobj' n)) ≫ Scheme.Spec.map (CommRingCat.ofHom
           ((Stacks.CompatibleTuples.cone φ f).π.app (.op n)).hom.toRingHom).op := by
     intro n
-    show (AlgebraicGeometry.BigFppfOver.toScheme B S hS).map (eqToHom (hobj' n) ≫ _) ≫ 𝟙 _ = _
+    change (AlgebraicGeometry.BigFppfOver.toScheme B S hS).map (eqToHom (hobj' n) ≫ _) ≫ 𝟙 _ = _
     rw [CategoryTheory.Functor.map_comp, eqToHom_map, Category.comp_id]
     rfl
   obtain ⟨d, hd⟩ := heff Λ iΛ (Stacks.CompatibleTuples.diagram φ f)
@@ -573,7 +574,7 @@ abbrev IsFailedLiftZArrow {𝒳 : CatFiberedInGroupoids.{u, v, u + 1, w}
   𝒳.val.p.IsHomLift (specAlgSiteHom B S hS iΛ P.memA' hR' g) ζ
 
 /-- A diagram chase in a category: the compatibility of the glued arrows passes to a cocone. -/
-theorem comp_cocone_eq {C : Type*} [Category C] {y z x o o₀ o₁ ξ x' : C} (a : y ⟶ x) (i : y ⟶ z)
+theorem comp_cocone_eq {C : Type*} [Category C] {y z x o₀ o₁ ξ x' : C} (a : y ⟶ x) (i : y ⟶ z)
     (t₀ : x ⟶ o₀) (t₁ : x ⟶ o₁) (ι₀ : o₀ ⟶ ξ) (ι₁ : o₁ ⟶ ξ) (s : z ⟶ o₁) (δ : ξ ⟶ x')
     (hι : t₁ ≫ ι₁ = t₀ ≫ ι₀) (hc : a ≫ t₁ = i ≫ s) :
     a ≫ t₀ ≫ ι₀ ≫ δ = i ≫ s ≫ ι₁ ≫ δ := by

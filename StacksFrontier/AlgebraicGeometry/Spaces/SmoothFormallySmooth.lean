@@ -180,8 +180,8 @@ complete** — `AlgebraicGeometry.Space.ChartLiftPresentation.actionSectionEquiv
 remains before this is an action of sheaves is the glueing of the chartwise actions alone, a lift
 over an arbitrary chart factoring through an affine chart of `Y` only locally.
 
-**The two geometric halves and the two passages of that comparison are all proved.**  Reading a section of
-`AlgebraicGeometry.Space.smallEtaleInternalHom` on a chart is
+**The two geometric halves and the two passages of that comparison are all proved.**  Reading a
+section of `AlgebraicGeometry.Space.smallEtaleInternalHom` on a chart is
 `AlgebraicGeometry.Space.liftActionSheafChartEval`, and with
 `AlgebraicGeometry.Space.firstOrderConormalModuleIso` for the conormal side the *target* is
 identified by `AlgebraicGeometry.Space.liftActionSheafChartKerEval`.  For the *source*:
@@ -237,8 +237,9 @@ compares structure maps whose targets are the two different direct images `(a')_
 `AlgebraicGeometry.Space.structureRingSheafDirectImageIsoOfRestrictEq`
 (`StacksFrontier.AlgebraicGeometry.Spaces.Thickenings.StructureSheafEquivalence`), beside the
 equivalence of spaces-étale sheaf topoi
-`AlgebraicGeometry.Space.spacesEtaleSheafEquiv_of_isThickening`. So the two structure maps of two lifts are parallel
-homomorphisms of sheaves of rings — `AlgebraicGeometry.Space.structureSharpOfRestrictEq` and
+`AlgebraicGeometry.Space.spacesEtaleSheafEquiv_of_isThickening`. So the two structure maps of two
+lifts are parallel homomorphisms of sheaves of rings —
+`AlgebraicGeometry.Space.structureSharpOfRestrictEq` and
 the structure map of the second lift — and their difference can be formed.
 
 **That the two agree after `i^♯` is proved**, as
@@ -462,7 +463,7 @@ theorem exists_appLE_section_of_exists_lift {X S : Scheme.{u}} (f : X ⟶ S) {V�
   have hτW : (⊤ : (Spec Q).Opens) ≤ τ ⁻¹ᵁ W := by
     intro x _
     obtain ⟨y, rfl⟩ := hsurjbase x
-    show τ.base ((Spec.map θ).base y) ∈ W
+    change τ.base ((Spec.map θ).base y) ∈ W
     rw [← Scheme.Hom.comp_apply, hτg]
     exact hg (Set.mem_univ y)
   refine ⟨τ.appLE W ⊤ hτW ≫ (Scheme.ΓSpecIso Q).hom, ?_, ?_⟩
@@ -502,15 +503,15 @@ theorem smooth_of_exists_lift_of_size_lt {κ : Cardinal.{u}} (hκ : ℵ₀ < κ)
       (Scheme.ΓSpecIso Rr).commRingCatIsoToRingEquiv.toEquiv)) hRr)
   rw [HasRingHomProperty.iff_appLE (P := @AlgebraicGeometry.Smooth) (Q := @RingHom.Smooth)]
   intro V₀ W e
-  let instAlg : Algebra Γ(S, V₀.1) Γ(X, W.1) := (f.appLE V₀.1 W.1 e).hom.toAlgebra
+  let instAlg : Algebra Γ(S, V₀.val) Γ(X, W.val) := (f.appLE V₀.val W.val e).hom.toAlgebra
   refine ⟨?_, HasRingHomProperty.appLE (@LocallyOfFinitePresentation) f inferInstance V₀ W e⟩
   refine formallySmooth_of_exists_section_of_mk_lt hκ
     (lt_of_le_of_lt (S.mk_sections_le_size V₀) hS)
     (lt_of_le_of_lt (X.mk_sections_le_size W) hX) ?_
   intro Q _ _ π hπ hπ2 hQ
-  obtain ⟨s, hs₁, hs₂⟩ := exists_appLE_section_of_exists_lift f V₀.2 W.2 e
+  obtain ⟨s, hs₁, hs₂⟩ := exists_appLE_section_of_exists_lift f V₀.property W.property e
     (Q := CommRingCat.of Q) (CommRingCat.ofHom π.toRingHom) hπ hπ2
-    (CommRingCat.ofHom (algebraMap Γ(S, V₀.1) Q))
+    (CommRingCat.ofHom (algebraMap Γ(S, V₀.val) Q))
     (CommRingCat.hom_ext (RingHom.ext fun r => π.commutes r))
     (fun g k hgk => H _ _ inferInstance inferInstance
       (hspec _ (lt_of_le_of_lt (X.mk_sections_le_size W) hX)) (hspec _ hQ) _

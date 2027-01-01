@@ -177,58 +177,58 @@ section
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   (U : AlgebraicSpaces B S hS)
   {𝒳 : Type v} [Category.{w} 𝒳] (p : 𝒳 ⥤ BigFppfOver B S hS)
-  (e : StacksRepresentableCFG.EquivalenceOver p (presheafOfCategories (U.1 ⋙ typeToCat)).p)
+  (e : StacksRepresentableCFG.EquivalenceOver p (presheafOfCategories (U.obj ⋙ typeToCat)).p)
 
 /-- The small étale inclusion of Stacks 06W1 at the object of `𝒳` attached to an étale chart `W`
 of `U`: the small étale site of the scheme below that object, inside the big fppf slice at it. -/
-noncomputable abbrev chartLocalInclusion (W : SmallEtale B S hS U.1) :=
+noncomputable abbrev chartLocalInclusion (W : SmallEtale B S hS U.obj) :=
   Stack.smallEtaleInclusion B (associatedBigEtaleSite B) rfl
-    (p.obj (restrictionChartObject B S hS U p e W)).left.1
+    (p.obj (restrictionChartObject B S hS U p e W)).left.obj
     (Stack.contains_base B (associatedBigEtaleSite B) rfl S hS p
       (restrictionChartObject B S hS U p e W))
 
 /-- The canonical localization functor of Stacks 06W0 at the object of `𝒳` attached to an étale
 chart `W` of `U`. -/
-noncomputable abbrev chartLocalOverPost (W : SmallEtale B S hS U.1) :=
+noncomputable abbrev chartLocalOverPost (W : SmallEtale B S hS U.obj) :=
   Over.post (X := restrictionChartObject B S hS U p e W) (p ⋙ Over.forget (B.obj hS))
 
 /-- The chart-local equivalence of sites followed by `CategoryTheory.Over.post u_U`: the small
 étale site of the scheme below `u_U W`, read as a slice of `𝒳` at `u_U W`. -/
-noncomputable abbrev chartLocalSliceFunctor (W : SmallEtale B S hS U.1) :=
+noncomputable abbrev chartLocalSliceFunctor (W : SmallEtale B S hS U.obj) :=
   (chartLocalSiteEquivalence B S hS U p e W).functor ⋙
-    Over.post (X := W) (restrictionFunctor B S hS U.1 p e)
+    Over.post (X := W) (restrictionFunctor B S hS U.obj p e)
 
 /-- The functor `W_étale ⥤ 𝒳` along which equation 075K restricts an `𝒪_𝒳`-module and then
 localizes at an étale chart `W` of `U`. -/
-noncomputable abbrev chartLocalMidFunctor (W : SmallEtale B S hS U.1) :=
+noncomputable abbrev chartLocalMidFunctor (W : SmallEtale B S hS U.obj) :=
   Over.forget W ⋙ etaleChartToFibred B S hS p e (𝟭 𝒳)
 
 /-- The index functor of the equation 075K side: the chart-local equivalence of sites followed by
 the slice projection and the functor `u_U : U_étale ⥤ 𝒳` of Stacks 073M. -/
-noncomputable abbrev chartLocalIndexFunctor (W : SmallEtale B S hS U.1) :=
+noncomputable abbrev chartLocalIndexFunctor (W : SmallEtale B S hS U.obj) :=
   (chartLocalSiteEquivalence B S hS U p e W).functor ⋙ chartLocalMidFunctor B S hS U p e W
 
 /-- The small étale topology on the site below the object of `𝒳` attached to an étale chart. -/
-noncomputable abbrev chartLocalTopology (W : SmallEtale B S hS U.1) :=
+noncomputable abbrev chartLocalTopology (W : SmallEtale B S hS U.obj) :=
   _root_.AlgebraicGeometry.SmallEtale.topology (associatedBigEtaleSite B)
-    (p.obj (restrictionChartObject B S hS U p e W)).left.1
+    (p.obj (restrictionChartObject B S hS U p e W)).left.obj
     (Stack.contains_base B (associatedBigEtaleSite B) rfl S hS p
       (restrictionChartObject B S hS U p e W))
 
 /-- The functor `u_U : U_étale ⥤ 𝒳` of Stacks 073M is over the base, read after forgetting down to
 the underlying category of schemes. -/
 theorem restrictionFunctor_comp_forget :
-    restrictionFunctor B S hS U.1 p e ⋙ (p ⋙ Over.forget (B.obj hS)) =
-      SmallEtale.toOver B S hS U.1 ⋙ Over.forget (B.obj hS) :=
-  congrArg (fun k : SmallEtale B S hS U.1 ⥤ BigFppfOver B S hS =>
-    k ⋙ Over.forget (B.obj hS)) (restrictionFunctor_comp B S hS U.1 p e)
+    restrictionFunctor B S hS U.obj p e ⋙ (p ⋙ Over.forget (B.obj hS)) =
+      SmallEtale.toOver B S hS U.obj ⋙ Over.forget (B.obj hS) :=
+  congrArg (fun k : SmallEtale B S hS U.obj ⥤ BigFppfOver B S hS =>
+    k ⋙ Over.forget (B.obj hS)) (restrictionFunctor_comp B S hS U.obj p e)
 
 /-- **The two restrictions of the chart-local identification agree on the nose after
 localization.** The chart-local equivalence of sites, followed by `CategoryTheory.Over.post u_U`
 and by the localization functor of Stacks 06W0, is the small étale inclusion of Stacks 06W1.
 
 This is the object-level half of Remark 0GQA. -/
-theorem chartLocalSliceFunctor_comp_overPost (W : SmallEtale B S hS U.1) :
+theorem chartLocalSliceFunctor_comp_overPost (W : SmallEtale B S hS U.obj) :
     chartLocalSliceFunctor B S hS U p e W ⋙ chartLocalOverPost B S hS U p e W =
       chartLocalInclusion B S hS U p e W :=
   transportSmallEtale_post_eq B (associatedBigEtaleSite B) rfl W
@@ -245,9 +245,9 @@ include hp
 /-- The index functor of the Stacks 06W1 side: the small étale inclusion, the chosen quasi-inverse
 of the localization equivalence of Stacks 06W0, and the slice projection. This is the functor
 `AlgebraicGeometry.Stack.restrictModuleToSmallEtale` restricts along. -/
-noncomputable def localRestrictionIndexFunctor (W : SmallEtale B S hS U.1) :
+noncomputable def localRestrictionIndexFunctor (W : SmallEtale B S hS U.obj) :
     _root_.AlgebraicGeometry.SmallEtale (associatedBigEtaleSite B)
-      (p.obj (restrictionChartObject B S hS U p e W)).left.1
+      (p.obj (restrictionChartObject B S hS U p e W)).left.obj
       (Stack.contains_base B (associatedBigEtaleSite B) rfl S hS p
         (restrictionChartObject B S hS U p e W)) ⥤ 𝒳 :=
   letI := Stack.isEquivalence_overPost B S hS p hp (restrictionChartObject B S hS U p e W)
@@ -265,7 +265,7 @@ evaluate an `𝒪_𝒳`-module at two objects of `𝒳` which are not definition
 the chosen quasi-inverse of the localization equivalence of Stacks 06W0 and the other by the
 chosen inverse of the equivalence over the site of Stacks 073M. This is the isomorphism between
 them, natural in the étale chart of the scheme below `u_U W`. -/
-noncomputable def chartRestrictionSliceIso (W : SmallEtale B S hS U.1) :
+noncomputable def chartRestrictionSliceIso (W : SmallEtale B S hS U.obj) :
     letI := Stack.isEquivalence_overPost B S hS p hp (restrictionChartObject B S hS U p e W)
     chartLocalSliceFunctor B S hS U p e W ≅
       chartLocalInclusion B S hS U p e W ⋙ (chartLocalOverPost B S hS U p e W).inv :=
@@ -273,7 +273,7 @@ noncomputable def chartRestrictionSliceIso (W : SmallEtale B S hS U.1) :
   Functor.isoWhiskerLeft (chartLocalSliceFunctor B S hS U p e W)
       (chartLocalOverPost B S hS U p e W).asEquivalence.unitIso ≪≫
     eqToIso (congrArg (fun F : _root_.AlgebraicGeometry.SmallEtale (associatedBigEtaleSite B)
-        (p.obj (restrictionChartObject B S hS U p e W)).left.1
+        (p.obj (restrictionChartObject B S hS U p e W)).left.obj
         (Stack.contains_base B (associatedBigEtaleSite B) rfl S hS p
           (restrictionChartObject B S hS U p e W)) ⥤
         Over ((p ⋙ Over.forget (B.obj hS)).obj (restrictionChartObject B S hS U p e W)) =>
@@ -282,7 +282,7 @@ noncomputable def chartRestrictionSliceIso (W : SmallEtale B S hS U.1) :
 
 /-- `AlgebraicGeometry.Space.chartRestrictionSliceIso` after the slice projection: the comparison
 of the two index functors into `𝒳`. -/
-noncomputable def chartRestrictionIndexIso (W : SmallEtale B S hS U.1) :
+noncomputable def chartRestrictionIndexIso (W : SmallEtale B S hS U.obj) :
     chartLocalIndexFunctor B S hS U p e W ≅ localRestrictionIndexFunctor B S hS U p e hp W :=
   Functor.isoWhiskerRight (chartRestrictionSliceIso B S hS U p e hp W)
     (Over.forget (restrictionChartObject B S hS U p e W))
@@ -290,27 +290,27 @@ noncomputable def chartRestrictionIndexIso (W : SmallEtale B S hS U.1) :
 /-! ### Continuity of the two index functors -/
 
 /-- The slice projection followed by `u_U` is continuous for the étale topologies. -/
-theorem isContinuous_chartLocalMidFunctor (W : SmallEtale B S hS U.1) :
+theorem isContinuous_chartLocalMidFunctor (W : SmallEtale B S hS U.obj) :
     (chartLocalMidFunctor B S hS U p e W).IsContinuous
-      ((SmallEtale.topology B S hS U.1).over W)
+      ((SmallEtale.topology B S hS U.obj).over W)
       (BigFppfOver.associatedTopology B S hS p SiteKind.etale) :=
   let := etaleChartToFibred_isContinuous B S hS p p hp e (𝟭 𝒳)
     (Functor.IsFibredOneMorphism.id p)
-  Functor.isContinuous_comp _ _ ((SmallEtale.topology B S hS U.1).over W)
-    (SmallEtale.topology B S hS U.1)
+  Functor.isContinuous_comp _ _ ((SmallEtale.topology B S hS U.obj).over W)
+    (SmallEtale.topology B S hS U.obj)
     (BigFppfOver.associatedTopology B S hS p SiteKind.etale)
 
 /-- The index functor of the equation 075K side is continuous for the étale topologies. -/
-theorem isContinuous_chartLocalIndexFunctor (W : SmallEtale B S hS U.1) :
+theorem isContinuous_chartLocalIndexFunctor (W : SmallEtale B S hS U.obj) :
     (chartLocalIndexFunctor B S hS U p e W).IsContinuous (chartLocalTopology B S hS U p e W)
       (BigFppfOver.associatedTopology B S hS p SiteKind.etale) :=
   let := isContinuous_chartLocalMidFunctor B S hS U p e hp W
   Functor.isContinuous_comp _ _ (chartLocalTopology B S hS U p e W)
-    ((SmallEtale.topology B S hS U.1).over W)
+    ((SmallEtale.topology B S hS U.obj).over W)
     (BigFppfOver.associatedTopology B S hS p SiteKind.etale)
 
 /-- **The index functor of the Stacks 06W1 side is continuous for the étale topologies.** -/
-theorem isContinuous_localRestrictionIndexFunctor (W : SmallEtale B S hS U.1) :
+theorem isContinuous_localRestrictionIndexFunctor (W : SmallEtale B S hS U.obj) :
     (localRestrictionIndexFunctor B S hS U p e hp W).IsContinuous
       (chartLocalTopology B S hS U p e W)
       (BigFppfOver.associatedTopology B S hS p SiteKind.etale) :=
@@ -323,10 +323,10 @@ theorem isContinuous_localRestrictionIndexFunctor (W : SmallEtale B S hS U.1) :
 `AlgebraicGeometry.Stack.localStructurePresheafIso` of the structure sheaf of the small étale site
 of the scheme below `u_U W` with the restriction there of the structure sheaf of `𝒳`, read as a
 morphism of sheaves of rings. -/
-noncomputable def localRestrictionCoefficient (W : SmallEtale B S hS U.1) :
+noncomputable def localRestrictionCoefficient (W : SmallEtale B S hS U.obj) :
     letI := isContinuous_localRestrictionIndexFunctor B S hS U p e hp W
     _root_.AlgebraicGeometry.SmallEtale.structureSheaf (associatedBigEtaleSite B)
-        (p.obj (restrictionChartObject B S hS U p e W)).left.1
+        (p.obj (restrictionChartObject B S hS U p e W)).left.obj
         (Stack.contains_base B (associatedBigEtaleSite B) rfl S hS p
           (restrictionChartObject B S hS U p e W)) ⟶
       ((localRestrictionIndexFunctor B S hS U p e hp W).sheafPushforwardContinuous RingCat.{u}
@@ -344,7 +344,7 @@ chart is the pushforward of `ℱ` along the Stacks 06W1 index functor with
 `AlgebraicGeometry.Space.localRestrictionCoefficient` as coefficient homomorphism. -/
 theorem restrictionChartModule_eq_pushforward (ℱ : inheritedEtaleModules B S hS p hp)
     (hℱ : Stack.IsLocallyQuasicoherent B (associatedBigEtaleSite B) rfl S hS p hp ℱ.val)
-    (W : SmallEtale B S hS U.1) :
+    (W : SmallEtale B S hS U.obj) :
     letI := isContinuous_localRestrictionIndexFunctor B S hS U p e hp W
     (SheafOfModules.pushforward.{m} (localRestrictionCoefficient B S hS U p e hp W)).obj ℱ =
       restrictionChartModule B (associatedBigEtaleSite B) rfl S hS U p hp e ℱ hℱ W := rfl
@@ -354,11 +354,11 @@ noncomputable abbrev chartRestrictionBaseCoefficient :=
   etaleChartStructureHom B S hS p p hp hp e (𝟭 𝒳) (Functor.IsFibredOneMorphism.id p)
 
 /-- The coefficient homomorphism of equation 075K localized at an étale chart `W` of `U`. -/
-noncomputable abbrev chartRestrictionMidCoefficient (W : SmallEtale B S hS U.1) :
+noncomputable abbrev chartRestrictionMidCoefficient (W : SmallEtale B S hS U.obj) :
     letI := isContinuous_chartLocalMidFunctor B S hS U p e hp W
     (structureRingSheaf B S hS U).over W ⟶
       ((chartLocalMidFunctor B S hS U p e W).sheafPushforwardContinuous RingCat.{u}
-          ((SmallEtale.topology B S hS U.1).over W)
+          ((SmallEtale.topology B S hS U.obj).over W)
           (BigFppfOver.associatedTopology B S hS p SiteKind.etale)).obj
         (FibredSite.ringStructureSheafCore B S hS p hp SiteKind.etale) :=
   letI := isContinuous_chartLocalMidFunctor B S hS U p e hp W
@@ -366,12 +366,12 @@ noncomputable abbrev chartRestrictionMidCoefficient (W : SmallEtale B S hS U.1) 
     (Functor.IsFibredOneMorphism.id p)
   𝟙 ((structureRingSheaf B S hS U).over W) ≫
     ((Over.forget W).sheafPushforwardContinuous RingCat.{u}
-      ((SmallEtale.topology B S hS U.1).over W)
-      (SmallEtale.topology B S hS U.1)).map (chartRestrictionBaseCoefficient B S hS U p e hp)
+      ((SmallEtale.topology B S hS U.obj).over W)
+      (SmallEtale.topology B S hS U.obj)).map (chartRestrictionBaseCoefficient B S hS U p e hp)
 
 /-- The coefficient homomorphism of the equation 075K side, after the three nested pushforwards
 have been merged into one. -/
-noncomputable abbrev chartRestrictionCoefficient (W : SmallEtale B S hS U.1) :
+noncomputable abbrev chartRestrictionCoefficient (W : SmallEtale B S hS U.obj) :
     letI := isContinuous_chartLocalIndexFunctor B S hS U p e hp W
     Stacks.SheafOfModules.reindexRing (chartLocalTopology B S hS U p e W)
         (chartLocalSiteEquivalence B S hS U p e W) ((structureRingSheaf B S hS U).over W) ⟶
@@ -385,7 +385,7 @@ noncomputable abbrev chartRestrictionCoefficient (W : SmallEtale B S hS U.1) :
       (chartLocalSiteEquivalence B S hS U p e W) ((structureRingSheaf B S hS U).over W)) ≫
     (((chartLocalSiteEquivalence B S hS U p e W).functor).sheafPushforwardContinuous
       RingCat.{u} (chartLocalTopology B S hS U p e W)
-      ((SmallEtale.topology B S hS U.1).over W)).map
+      ((SmallEtale.topology B S hS U.obj).over W)).map
       (chartRestrictionMidCoefficient B S hS U p e hp W)
 
 /-- The restriction `ℱ|_{U_étale}` of equation 075K, typed at the structure sheaf of the small
@@ -400,7 +400,7 @@ to the slice at an étale chart `W`, then across the chart-local equivalence of 
 pushforward of `ℱ` along `AlgebraicGeometry.Space.chartLocalIndexFunctor` with
 `AlgebraicGeometry.Space.chartRestrictionCoefficient` as coefficient homomorphism. -/
 noncomputable def chartRestrictionPushforwardIso (ℱ : inheritedEtaleModules B S hS p hp)
-    (W : SmallEtale B S hS U.1) :
+    (W : SmallEtale B S hS U.obj) :
     letI := isContinuous_chartLocalIndexFunctor B S hS U p e hp W
     (SheafOfModules.pushforward.{m} (𝟙 (Stacks.SheafOfModules.reindexRing
         (chartLocalTopology B S hS U p e W) (chartLocalSiteEquivalence B S hS U p e W)
@@ -427,18 +427,18 @@ omit hp in
 /-- `AlgebraicGeometry.Space.chartLocalSiteEquivalence_ringSheaf`, restated with the structure
 sheaf of the small étale site of `U` written in the plain reading
 `AlgebraicGeometry.Space.structureRingSheaf` rather than as the projection of the ringed site. -/
-theorem chartLocalRingSheaf_eq (W : SmallEtale B S hS U.1) :
+theorem chartLocalRingSheaf_eq (W : SmallEtale B S hS U.obj) :
     Stacks.SheafOfModules.reindexRing (chartLocalTopology B S hS U p e W)
         (chartLocalSiteEquivalence B S hS U p e W) ((structureRingSheaf B S hS U).over W) =
       _root_.AlgebraicGeometry.SmallEtale.structureSheaf (associatedBigEtaleSite B)
-        (p.obj (restrictionChartObject B S hS U p e W)).left.1
+        (p.obj (restrictionChartObject B S hS U p e W)).left.obj
         (Stack.contains_base B (associatedBigEtaleSite B) rfl S hS p
           (restrictionChartObject B S hS U p e W)) :=
   chartLocalSiteEquivalence_ringSheaf B S hS U p e W
 
 /-- The coefficient homomorphism of the Stacks 06W1 side, with its source moved across the
 equality of the two structure sheaves of the chart-local identification. -/
-noncomputable abbrev localRestrictionCoefficientShift (W : SmallEtale B S hS U.1) :
+noncomputable abbrev localRestrictionCoefficientShift (W : SmallEtale B S hS U.obj) :
     letI := isContinuous_localRestrictionIndexFunctor B S hS U p e hp W
     Stacks.SheafOfModules.reindexRing (chartLocalTopology B S hS U p e W)
         (chartLocalSiteEquivalence B S hS U p e W) ((structureRingSheaf B S hS U).over W) ⟶
@@ -457,7 +457,7 @@ identifications of the situation correspond under
 Concretely: transporting the coefficient homomorphism of equation 075K along the isomorphism of
 index functors gives the coefficient homomorphism of Stacks 06W1, read through the equality of the
 two structure sheaves. This is the algebraic residue of Remark 0GQA. -/
-noncomputable abbrev ChartRestrictionSemilinear (W : SmallEtale B S hS U.1) : Prop :=
+noncomputable abbrev ChartRestrictionSemilinear (W : SmallEtale B S hS U.obj) : Prop :=
   letI := isContinuous_chartLocalIndexFunctor B S hS U p e hp W
   letI := isContinuous_localRestrictionIndexFunctor B S hS U p e hp W
   chartRestrictionCoefficient B S hS U p e hp W ≫
@@ -472,25 +472,25 @@ noncomputable abbrev ChartRestrictionSemilinear (W : SmallEtale B S hS U.1) : Pr
 
 /-- The opposite of the site of the chart-local identification, the index category of the two
 sheaves of rings the semilinearity compares. -/
-noncomputable abbrev chartLocalSiteOp (W : SmallEtale B S hS U.1) :=
+noncomputable abbrev chartLocalSiteOp (W : SmallEtale B S hS U.obj) :=
   (_root_.AlgebraicGeometry.SmallEtale (associatedBigEtaleSite B)
-    (p.obj (restrictionChartObject B S hS U p e W)).left.1
+    (p.obj (restrictionChartObject B S hS U p e W)).left.obj
     (Stack.contains_base B (associatedBigEtaleSite B) rfl S hS p
       (restrictionChartObject B S hS U p e W)))ᵒᵖ
 
 /-- The structure sheaf of the big fppf site of the scheme below the object of `𝒳` attached to an
 étale chart: the presheaf of rings through which both sides of the semilinearity factor. -/
-noncomputable abbrev chartLocalBaseSheaf (W : SmallEtale B S hS U.1) :=
-  (Stack.baseRingStructureSheaf B (p.obj (restrictionChartObject B S hS U p e W)).left.1
-    (p.obj (restrictionChartObject B S hS U p e W)).left.2 (etaleTopology B)
+noncomputable abbrev chartLocalBaseSheaf (W : SmallEtale B S hS U.obj) :=
+  (Stack.baseRingStructureSheaf B (p.obj (restrictionChartObject B S hS U p e W)).left.obj
+    (p.obj (restrictionChartObject B S hS U p e W)).left.property (etaleTopology B)
     (Stack.etaleTopology_le_topology B)).obj
 
 /-- `AlgebraicGeometry.Space.counitApp_of_comp_eq` at the chart-local identification: the counit of
 the localization equivalence of Stacks 06W0 at the small étale inclusion of an object is the image
 of `AlgebraicGeometry.Space.chartRestrictionSliceIso` inverted. -/
-theorem chartLocal_counit_app (W : SmallEtale B S hS U.1)
+theorem chartLocal_counit_app (W : SmallEtale B S hS U.obj)
     (Z : _root_.AlgebraicGeometry.SmallEtale (associatedBigEtaleSite B)
-      (p.obj (restrictionChartObject B S hS U p e W)).left.1
+      (p.obj (restrictionChartObject B S hS U p e W)).left.obj
       (Stack.contains_base B (associatedBigEtaleSite B) rfl S hS p
         (restrictionChartObject B S hS U p e W))) :
     letI := Stack.isEquivalence_overPost B S hS p hp (restrictionChartObject B S hS U p e W)
@@ -506,7 +506,7 @@ theorem chartLocal_counit_app (W : SmallEtale B S hS U.1)
 
 /-- The coefficient homomorphism of the Stacks 06W1 side, on sections: pullback of regular
 functions along the counit of the localization equivalence of Stacks 06W0. -/
-theorem localRestrictionCoefficient_app (W : SmallEtale B S hS U.1)
+theorem localRestrictionCoefficient_app (W : SmallEtale B S hS U.obj)
     (Y : chartLocalSiteOp B S hS U p e W) :
     letI := isContinuous_localRestrictionIndexFunctor B S hS U p e hp W
     letI := Stack.isEquivalence_overPost B S hS p hp (restrictionChartObject B S hS U p e W)
@@ -520,7 +520,7 @@ theorem localRestrictionCoefficient_app (W : SmallEtale B S hS U.1)
 /-- The coefficient homomorphism of the equation 075K side, on sections: pullback of regular
 functions along the identification of the object of `(Sch/S)_{fppf}` below `u_U V` with the one
 below `V`, for `V` the chart which the chart-local equivalence of sites produces. -/
-theorem chartRestrictionCoefficient_app (W : SmallEtale B S hS U.1)
+theorem chartRestrictionCoefficient_app (W : SmallEtale B S hS U.obj)
     (Y : chartLocalSiteOp B S hS U p e W) :
     letI := isContinuous_chartLocalIndexFunctor B S hS U p e hp W
     (chartRestrictionCoefficient B S hS U p e hp W).hom.app Y =
@@ -534,7 +534,7 @@ theorem chartRestrictionCoefficient_app (W : SmallEtale B S hS U.1)
 /-- Transport along `AlgebraicGeometry.Space.chartRestrictionIndexIso`, on sections: pullback of
 regular functions along the image under the localization functor of Stacks 06W0 of the inverse of
 `AlgebraicGeometry.Space.chartRestrictionSliceIso`. -/
-theorem chartRestrictionIndexIso_natTrans_app (W : SmallEtale B S hS U.1)
+theorem chartRestrictionIndexIso_natTrans_app (W : SmallEtale B S hS U.obj)
     (Y : chartLocalSiteOp B S hS U p e W) :
     letI := isContinuous_chartLocalIndexFunctor B S hS U p e hp W
     letI := isContinuous_localRestrictionIndexFunctor B S hS U p e hp W
@@ -555,7 +555,7 @@ omit hp in
 `CategoryTheory.eqToHom` of `AlgebraicGeometry.Space.chartLocalRingSheaf_eq`, followed by pullback
 along the identification of objects of Stacks 06W1, is pullback along the identification of
 Stacks 073M. -/
-theorem chartLocalRingSheaf_cast_app (W : SmallEtale B S hS U.1)
+theorem chartLocalRingSheaf_cast_app (W : SmallEtale B S hS U.obj)
     (Y : chartLocalSiteOp B S hS U p e W) :
     (BigFppfOver.structureSheaf B S hS).obj.map
         (eqToHom (Functor.congr_obj (etaleChartToFibred_comp B S hS p p e (𝟭 𝒳)
@@ -587,7 +587,7 @@ theorem chartLocalRingSheaf_cast_app (W : SmallEtale B S hS U.1)
   exact Eq.trans (congrArg (fun z => z ≫ _) hA.symm) (congrArg (fun z => _ ≫ z) hB.symm)
 
 /-- `AlgebraicGeometry.Space.ChartRestrictionSemilinear` on sections. -/
-theorem chartRestrictionSemilinear_app (W : SmallEtale B S hS U.1)
+theorem chartRestrictionSemilinear_app (W : SmallEtale B S hS U.obj)
     (Y : chartLocalSiteOp B S hS U p e W) :
     letI := isContinuous_chartLocalIndexFunctor B S hS U p e hp W
     letI := isContinuous_localRestrictionIndexFunctor B S hS U p e hp W
@@ -624,7 +624,7 @@ the structure sheaves: the identification
 `AlgebraicGeometry.Stack.localStructurePresheafIso` of Stacks 06W1 and the identification
 `AlgebraicGeometry.Space.etaleChartStructureHom` of equation 075K correspond under the
 isomorphism `AlgebraicGeometry.Space.chartRestrictionIndexIso` of index functors. -/
-theorem chartRestrictionSemilinear (W : SmallEtale B S hS U.1) :
+theorem chartRestrictionSemilinear (W : SmallEtale B S hS U.obj) :
     ChartRestrictionSemilinear B S hS U p e hp W := by
   ext Y : 3
   exact chartRestrictionSemilinear_app B S hS U p e hp W Y
@@ -642,7 +642,7 @@ two objects of `𝒳` at which `ℱ` is evaluated, and
 with the two structure sheaves. -/
 noncomputable def chartRestriction_iso (ℱ : inheritedEtaleModules B S hS p hp)
     (hℱ : Stack.IsLocallyQuasicoherent B (associatedBigEtaleSite B) rfl S hS p hp ℱ.val)
-    (W : SmallEtale B S hS U.1) :
+    (W : SmallEtale B S hS U.obj) :
     letI := isContinuous_chartLocalIndexFunctor B S hS U p e hp W
     (SheafOfModules.pushforward.{m} (𝟙 (Stacks.SheafOfModules.reindexRing
         (chartLocalTopology B S hS U p e W) (chartLocalSiteEquivalence B S hS U p e W)

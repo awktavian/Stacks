@@ -64,7 +64,7 @@ theorem isAffineHom_of_isEquivalence
   obtain ⟨G, hG, -, ε, -, hε⟩ := Functor.IsFiberedInGroupoids.isEquivalence_over 𝒳.val.p
     𝒴.val.p 𝒳.isFiberedInGroupoids 𝒴.isFiberedInGroupoids (CatFiberedInGroupoids.homFunctor j)
     (CatFiberedInGroupoids.homFunctor_comp_p j) hj
-  have hne : ∀ V : BigFppfOver B U.left.1 U.left.2, Nonempty (F.obj (op V)) := by
+  have hne : ∀ V : BigFppfOver B U.left.obj U.left.property, Nonempty (F.obj (op V)) := by
     intro V
     have h1 : 𝒴.val.p.obj (y.obj V) = (Over.map U.hom).obj V := Functor.congr_obj hy V
     have hlift := hε (y.obj V)
@@ -83,7 +83,7 @@ theorem isAffineHom_of_isEquivalence
         vertical := hinv }
     exact ⟨PresheafOfCategories.elementsFiberEquiv F V
       ((PresheafOfCategories.fiberFunctorOfComp e.hom.w V).obj ⟨P, rfl⟩)⟩
-  let Fy := (spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩
+  let Fy := (spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩
   have hiso : IsIso (algebraicSpaceMap B S hS U Fy).hom := by
     rw [NatTrans.isIso_iff_isIso_app]
     intro W
@@ -91,9 +91,9 @@ theorem isAffineHom_of_isEquivalence
     refine ⟨(mono_iff_injective _).1 ((NatTrans.mono_iff_mono_app _).1
       (mono_hom_algebraicSpaceMap_of_subsingleton B S hS U F hF hsub) W), fun v => ?_⟩
     obtain ⟨t⟩ := hne (Over.mk v.left)
-    refine ⟨((spacesOverSmallerBaseFunctorForgetIso B U.left.1 S U.left.2 hS U.hom).inv.app
-      (⟨F, hF⟩ : AlgebraicSpaces B U.left.1 U.left.2)).app W ⟨⟨v.left, t⟩, Over.w v⟩, ?_⟩
-    exact (spacesOverSmallerBaseFunctor_hom_app_forgetIso_inv_app B U.left.1 S U.left.2 hS
+    refine ⟨((spacesOverSmallerBaseFunctorForgetIso B U.left.obj S U.left.property hS U.hom).inv.app
+      (⟨F, hF⟩ : AlgebraicSpaces B U.left.obj U.left.property)).app W ⟨⟨v.left, t⟩, Over.w v⟩, ?_⟩
+    exact (spacesOverSmallerBaseFunctor_hom_app_forgetIso_inv_app B U.left.obj S U.left.property hS
       U.hom ⟨F, hF⟩ W ⟨⟨v.left, t⟩, Over.w v⟩).trans (Over.OverMorphism.ext rfl)
   exact Space.isAffineHom_of_isIso (algebraicSpaceMap B S hS U Fy).hom
 
@@ -105,7 +105,7 @@ theorem isQuasiCompact_catFibered_of_isAffineHom
     (hf : IsAffineHom B S hS f) : IsQuasiCompact B S hS f :=
   fun U y hy F hF he =>
     Space.isQuasiCompact_of_isAffineHom' B S hS _
-      ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩).property
+      ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩).property
       (isAlgebraicSpace_yoneda B S hS _) (hf U y hy F hF he)
 
 namespace AlgebraicStacks

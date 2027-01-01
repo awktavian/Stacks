@@ -89,7 +89,7 @@ locally constant of finite type. -/
 public theorem exists_stratification_forall {n : ℕ}
     {F : Fin n → Sheaf (Scheme.ProEt.topology X) (ModuleCat.{max (u + 1) v w} Λ)}
     (hF : ∀ j, IsConstructibleModuleSheaf'.{u, v, w} X Λ (F j)) (U : X.affineOpens) :
-    ∃ r : Scheme.ConstructibleStratification X U.1, ∀ k j,
+    ∃ r : Scheme.ConstructibleStratification X U.val, ∀ k j,
       IsFiniteTypeLocallyConstantModuleSheaf.{u, u + 1, max v w, v}
         (Scheme.ProEt.topology (r.piece k)) Λ
         ((proetaleModuleInverseImage.{u, v, w} (r.inclusion k) Λ).obj (F j)) := by
@@ -102,7 +102,7 @@ to the single stratum of any affine open is zero, hence locally constant of fini
 public theorem isConstructibleModuleSheaf'_of_isZero
     {F : Sheaf (Scheme.ProEt.topology X) (ModuleCat.{max (u + 1) v w} Λ)} (hF : IsZero F) :
     IsConstructibleModuleSheaf'.{u, v, w} X Λ F := fun U =>
-  ⟨Scheme.ConstructibleStratification.single X U.1, fun _ =>
+  ⟨Scheme.ConstructibleStratification.single X U.val, fun _ =>
     ObjectProperty.prop_of_isZero _ (Functor.map_isZero _ hF)⟩
 
 variable (X Λ) in

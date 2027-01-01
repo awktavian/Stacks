@@ -72,9 +72,6 @@ attribute [local instance] isContinuous_inclusion_topology isCocontinuous_inclus
   hasPointwiseRightKanExtension_inclusion_ringCat_largeSections
   hasPointwiseRightKanExtension_inclusion_addCommGrpCat_largeSections
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 variable (B : BigFppfSite.{u}) (E : BigEtaleSite.{u}) (h : E.cutoff = B.cutoff)
   (S : Scheme.{u}) (hS : B.Contains S) (𝒳 : AlgebraicStacks.{u, w} B S hS)
 
@@ -98,12 +95,12 @@ theorem isPresentedByGlobalSections_sourceModulesEquivalenceSucc_moduleSubsiteIn
     (schemeStack.{u, w} B S hS (𝒳.val.val.p.obj y.obj))
   exact Stacks.SheafOfModules.isPresentedByGlobalSections_map_pushforward_of_isTerminal.{u, 0,
       u + 1, u}
-    (𝒪 := (structureSheaf B S hS 𝒳).val) (subsiteRingStructureSheaf B S hS 𝒳).cond
+    (𝒪 := (structureSheaf B S hS 𝒳).obj) (subsiteRingStructureSheaf B S hS 𝒳).property
     ((hasSheafCompose_forget_ringCat (topology B S hS 𝒳)).isSheaf _
-      (subsiteRingStructureSheaf B S hS 𝒳).cond)
+      (subsiteRingStructureSheaf B S hS 𝒳).property)
     (topology B S hS (schemeStack.{u, w} B S hS (𝒳.val.val.p.obj y.obj)))
-    (𝒪' := (structureSheaf B S hS (schemeStack.{u, w} B S hS (𝒳.val.val.p.obj y.obj))).val)
-    (subsiteRingStructureSheaf B S hS (schemeStack.{u, w} B S hS (𝒳.val.val.p.obj y.obj))).cond
+    (𝒪' := (structureSheaf B S hS (schemeStack.{u, w} B S hS (𝒳.val.val.p.obj y.obj))).obj)
+    (subsiteRingStructureSheaf B S hS (schemeStack.{u, w} B S hS (𝒳.val.val.p.obj y.obj))).property
     (isTerminalFlatObjectSchemeStackId.{u, w} B S hS _)
     (primedSiteFunctor B S hS (objectStackMap B S hS 𝒳 y.obj) y.property) V
     (primedSiteFunctorTerminalHom B S hS 𝒳 y ≫ g)
@@ -292,9 +289,9 @@ theorem sheafFlatBaseChangeModuleRule_of_affine_presented
       Flat ((BigFppfOver.toScheme B S hS).map (𝒳.val.val.p.map d.2.2.2)) ∧
       LocallyOfFinitePresentation ((BigFppfOver.toScheme B S hS).map (𝒳.val.val.p.map d.2.2.2))}
   refine AlgebraicStacks.sheafFlatBaseChangeModuleRule_of_flatLfp_cover_of_atlas
-    B E h S hS 𝒳 x₀ hsm hsurj (J := J) (fun j => j.1.1.obj) (fun j => j.1.2.2.2)
-    (fun j => j.2.2.2.1) (fun j => j.2.2.2.2) (fun t => ?_) F
-    (fun j => hF j.1.1 j.1.2.1 j.1.2.2.1 j.2.1 j.2.2.1)
+    B E h S hS 𝒳 x₀ hsm hsurj (J := J) (fun j => j.val.1.obj) (fun j => j.val.2.2.2)
+    (fun j => j.property.2.2.1) (fun j => j.property.2.2.2) (fun t => ?_) F
+    (fun j => hF j.val.1 j.val.2.1 j.val.2.2.1 j.property.1 j.property.2.1)
   obtain ⟨y, V, a, g, haff, hpres, hflat, hlfp, s, hs⟩ :=
     exists_flat_lfp_affine_presented B S hS 𝒳 H hH x₀ hx₀ t
   exact ⟨⟨⟨y, V, a, g⟩, haff, hpres, hflat, hlfp⟩, s, hs⟩

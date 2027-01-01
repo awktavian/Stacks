@@ -60,8 +60,8 @@ lemma Germs.mk_eq_mk {𝒢 : Y.Presheaf (Type (max u t))} {V : Opens Y} (s : �
 the family of germs of a single section of `𝒢` defined on an open containing the image. -/
 def pre (g : Z → Y) (𝒢 : Y.Presheaf (Type (max u t))) :
     PrelocalPredicate (fun _ : Z ↦ Germs 𝒢) where
-  pred {W} σ := ∃ (V : Opens Y) (hV : ∀ z : W, g z.1 ∈ V) (s : 𝒢.obj (op V)),
-    ∀ z : W, σ z = ⟨g z.1, 𝒢.germOfSize V (g z.1) (hV z) s⟩
+  pred {W} σ := ∃ (V : Opens Y) (hV : ∀ z : W, g z.val ∈ V) (s : 𝒢.obj (op V)),
+    ∀ z : W, σ z = ⟨g z.val, 𝒢.germOfSize V (g z.val) (hV z) s⟩
   res i σ h := by
     obtain ⟨V, hV, s, hs⟩ := h
     exact ⟨V, fun z ↦ hV (i z), s, fun z ↦ hs (i z)⟩
@@ -76,42 +76,42 @@ variable {g : Z → Y} {𝒢 : Y.Presheaf (Type (max u t))}
 /-- Sections of `g⁻¹𝒢` are functions to `Germs 𝒢`, so two of them agreeing pointwise are
 equal. -/
 lemma ext {W : Opens Z} {σ τ : (sheaf g 𝒢).presheaf.obj (op W)}
-    (h : ∀ z : W, σ.1 z = τ.1 z) : σ = τ :=
+    (h : ∀ z : W, σ.val z = τ.val z) : σ = τ :=
   Subtype.ext (funext h)
 
 /-- Restriction in `g⁻¹𝒢` along an inclusion `i : W' ⟶ W` of opens is computed pointwise: the
 restricted section takes at `z ∈ W'` the value the original takes at `z` viewed in `W`. -/
 @[simp]
 lemma val_map_apply {W W' : Opens Z} (i : W' ⟶ W) (σ : (sheaf g 𝒢).presheaf.obj (op W)) (z : W') :
-    ((sheaf g 𝒢).presheaf.map i.op σ).1 z = σ.1 (i z) := rfl
+    ((sheaf g 𝒢).presheaf.map i.op σ).val z = σ.val (i z) := rfl
 
 /-- Near every point, a section of `g⁻¹𝒢` is the family of germs of a section of `𝒢`. -/
 lemma exists_repr {W : Opens Z} (σ : (sheaf g 𝒢).presheaf.obj (op W)) {z : Z} (hz : z ∈ W) :
-    ∃ (W₀ : Opens Z) (_ : z ∈ W₀) (i : W₀ ⟶ W) (V : Opens Y) (hV : ∀ x : W₀, g x.1 ∈ V)
-      (s : 𝒢.obj (op V)), ∀ x : W₀, σ.1 (i x) = ⟨g x.1, 𝒢.germOfSize V (g x.1) (hV x) s⟩ :=
-  σ.2 ⟨z, hz⟩
+    ∃ (W₀ : Opens Z) (_ : z ∈ W₀) (i : W₀ ⟶ W) (V : Opens Y) (hV : ∀ x : W₀, g x.val ∈ V)
+      (s : 𝒢.obj (op V)), ∀ x : W₀, σ.val (i x) = ⟨g x.val, 𝒢.germOfSize V (g x.val) (hV x) s⟩ :=
+  σ.property ⟨z, hz⟩
 
 /-- The germwise pullback of a section: if `g` maps `W` into `V`, then a section `s ∈ 𝒢(V)`
 determines the section `z ↦ ⟨g z, germ_{g z} s⟩` of `g⁻¹𝒢` over `W`. -/
-def ofSection {W : Opens Z} {V : Opens Y} (hV : ∀ z : W, g z.1 ∈ V) (s : 𝒢.obj (op V)) :
+def ofSection {W : Opens Z} {V : Opens Y} (hV : ∀ z : W, g z.val ∈ V) (s : 𝒢.obj (op V)) :
     (sheaf g 𝒢).presheaf.obj (op W) :=
-  ⟨fun z ↦ ⟨g z.1, 𝒢.germOfSize V (g z.1) (hV z) s⟩,
+  ⟨fun z ↦ ⟨g z.val, 𝒢.germOfSize V (g z.val) (hV z) s⟩,
     PrelocalPredicate.sheafifyOf (P := pre g 𝒢) ⟨V, hV, s, fun _ ↦ rfl⟩⟩
 
 /-- The germwise pullback of `s ∈ 𝒢(V)` takes at `z ∈ W` the value `⟨g z, germ_{g z} s⟩`. -/
 @[simp]
-lemma ofSection_val {W : Opens Z} {V : Opens Y} (hV : ∀ z : W, g z.1 ∈ V) (s : 𝒢.obj (op V))
-    (z : W) : (ofSection hV s).1 z = ⟨g z.1, 𝒢.germOfSize V (g z.1) (hV z) s⟩ := rfl
+lemma ofSection_val {W : Opens Z} {V : Opens Y} (hV : ∀ z : W, g z.val ∈ V) (s : 𝒢.obj (op V))
+    (z : W) : (ofSection hV s).val z = ⟨g z.val, 𝒢.germOfSize V (g z.val) (hV z) s⟩ := rfl
 
 /-! ### Germs determine sections locally -/
 
 /-- A section given on `A` by germs of `s ∈ 𝒢(V)` is also given by germs of any restriction of
 `s` to `V' ⊆ V`, at points of `A` lying over `V'`. -/
 private lemma sigma_apply_eq_germ_map {W A : Opens Z} {σ : ∀ _ : W, Germs 𝒢} {j : A ⟶ W}
-    {V V' : Opens Y} {hV : ∀ x : A, g x.1 ∈ V} {s : 𝒢.obj (op V)}
-    (hs : ∀ x : A, σ (j x) = ⟨g x.1, 𝒢.germOfSize V (g x.1) (hV x) s⟩) (k : V' ⟶ V) (x : A)
-    (hx : g x.1 ∈ V') :
-    σ (j x) = ⟨g x.1, 𝒢.germOfSize V' (g x.1) hx (𝒢.map k.op s)⟩ := by
+    {V V' : Opens Y} {hV : ∀ x : A, g x.val ∈ V} {s : 𝒢.obj (op V)}
+    (hs : ∀ x : A, σ (j x) = ⟨g x.val, 𝒢.germOfSize V (g x.val) (hV x) s⟩) (k : V' ⟶ V) (x : A)
+    (hx : g x.val ∈ V') :
+    σ (j x) = ⟨g x.val, 𝒢.germOfSize V' (g x.val) hx (𝒢.map k.op s)⟩ := by
   rw [hs x, 𝒢.germOfSize_res_apply]
 
 /-- If two locally-germwise functions have the same value — that is, the same germ — at a point,
@@ -135,26 +135,26 @@ lemma eventually_eq_of_apply_eq (hg : Continuous g) {W₁ W₂ : Opens Z}
   refine ⟨A₁ ⊓ A₂ ⊓ ⟨g ⁻¹' (V₃ : Set Y), V₃.isOpen.preimage hg⟩, ⟨⟨hzA₁, hzA₂⟩, hzV₃⟩,
     homOfLE (le_trans inf_le_left inf_le_left) ≫ j₁,
     homOfLE (le_trans inf_le_left inf_le_right) ≫ j₂, fun x ↦ ?_⟩
-  have hxV₃ : g x.1 ∈ V₃ := x.2.2
+  have hxV₃ : g x.val ∈ V₃ := x.property.2
   rw [Opens.comp_apply, Opens.comp_apply, Opens.apply_def (homOfLE _) x,
-    Opens.apply_def (homOfLE _) x, sigma_apply_eq_germ_map hs₁ k₁ ⟨x.1, x.2.1.1⟩ hxV₃,
-    sigma_apply_eq_germ_map hs₂ k₂ ⟨x.1, x.2.1.2⟩ hxV₃, hk]
+    Opens.apply_def (homOfLE _) x, sigma_apply_eq_germ_map hs₁ k₁ ⟨x.val, x.property.1.1⟩ hxV₃,
+    sigma_apply_eq_germ_map hs₂ k₂ ⟨x.val, x.property.1.2⟩ hxV₃, hk]
 
 /-- The locus of points of `Z` lying in `W` at which two sections of `g⁻¹𝒢` have the same germ
 is open in `Z`; equivalently, inside `W` the locus where the germs differ is closed. -/
 lemma isOpen_agreeSet (hg : Continuous g) {W : Opens Z} (σ τ : (sheaf g 𝒢).presheaf.obj (op W)) :
-    IsOpen {z : Z | ∃ hz : z ∈ W, σ.1 ⟨z, hz⟩ = τ.1 ⟨z, hz⟩} := by
+    IsOpen {z : Z | ∃ hz : z ∈ W, σ.val ⟨z, hz⟩ = τ.val ⟨z, hz⟩} := by
   rw [isOpen_iff_forall_mem_open]
   rintro z ⟨hzW, he⟩
-  obtain ⟨W₀, hzW₀, i₁, i₂, hW₀⟩ := eventually_eq_of_apply_eq hg σ.2 τ.2 hzW hzW he
+  obtain ⟨W₀, hzW₀, i₁, i₂, hW₀⟩ := eventually_eq_of_apply_eq hg σ.property τ.property hzW hzW he
   exact ⟨(W₀ ⊓ W : Opens Z), fun x hx ↦ ⟨hx.2, hW₀ ⟨x, hx.1⟩⟩, (W₀ ⊓ W).isOpen, hzW₀, hzW⟩
 
 /-- The locus in `W` on which two sections of `g⁻¹𝒢` have the same germ is open. -/
 lemma isOpen_agree (hg : Continuous g) {W : Opens Z} (σ τ : (sheaf g 𝒢).presheaf.obj (op W)) :
-    IsOpen {z : W | σ.1 z = τ.1 z} := by
-  have h := (isOpen_agreeSet hg σ τ).preimage (continuous_subtype_val (p := (· ∈ W)))
+    IsOpen {z : W | σ.val z = τ.val z} := by
+  have h := (isOpen_agreeSet hg σ τ).preimage (continuous_subtypeVal (p := (· ∈ W)))
   convert h using 1
-  exact Set.ext fun z ↦ ⟨fun hz ↦ ⟨z.2, hz⟩, fun hz ↦ hz.2⟩
+  exact Set.ext fun z ↦ ⟨fun hz ↦ ⟨z.property, hz⟩, fun hz ↦ hz.2⟩
 
 /-! ### Gluing sections -/
 
@@ -164,19 +164,19 @@ lemma exists_glue {W : Opens Z} {ι : Type*} (W' : ι → Opens Z) (hle : ∀ l,
     (hcov : ∀ z ∈ W, ∃ l, z ∈ W' l)
     (σ : ∀ l, (sheaf g 𝒢).presheaf.obj (op (W' l)))
     (hagree : ∀ (l l' : ι) (z : Z) (hz : z ∈ W' l) (hz' : z ∈ W' l'),
-      (σ l).1 ⟨z, hz⟩ = (σ l').1 ⟨z, hz'⟩) :
+      (σ l).val ⟨z, hz⟩ = (σ l').val ⟨z, hz'⟩) :
     ∃ ρ : (sheaf g 𝒢).presheaf.obj (op W),
-      ∀ (l : ι) (z : Z) (hz : z ∈ W' l), ρ.1 ⟨z, hle l hz⟩ = (σ l).1 ⟨z, hz⟩ := by
+      ∀ (l : ι) (z : Z) (hz : z ∈ W' l), ρ.val ⟨z, hle l hz⟩ = (σ l).val ⟨z, hz⟩ := by
   classical
-  have hchoose : ∀ z : W, ∃ l, z.1 ∈ W' l := fun z ↦ hcov z.1 z.2
-  set f : ∀ _ : W, Germs 𝒢 := fun z ↦ (σ (hchoose z).choose).1 ⟨z.1, (hchoose z).choose_spec⟩
+  have hchoose : ∀ z : W, ∃ l, z.val ∈ W' l := fun z ↦ hcov z.val z.property
+  set f : ∀ _ : W, Germs 𝒢 := fun z ↦ (σ (hchoose z).choose).val ⟨z.val, (hchoose z).choose_spec⟩
     with hf
-  have hval : ∀ (z : W) (l : ι) (hz : z.1 ∈ W' l), f z = (σ l).1 ⟨z.1, hz⟩ :=
-    fun z l hz ↦ hagree _ l z.1 _ hz
+  have hval : ∀ (z : W) (l : ι) (hz : z.val ∈ W' l), f z = (σ l).val ⟨z.val, hz⟩ :=
+    fun z l hz ↦ hagree _ l z.val _ hz
   refine ⟨⟨f, fun z ↦ ?_⟩, fun l z hz ↦ hval ⟨z, hle l hz⟩ l hz⟩
   obtain ⟨V₀, hz₀, i₀, V, hV, s, hs⟩ := exists_repr (σ (hchoose z).choose) (hchoose z).choose_spec
   refine ⟨V₀, hz₀, i₀ ≫ homOfLE (hle (hchoose z).choose), V, hV, s, fun x ↦ ?_⟩
-  exact (hval _ (hchoose z).choose (i₀ x).2).trans (hs x)
+  exact (hval _ (hchoose z).choose (i₀ x).property).trans (hs x)
 
 /-! ### Pullback of sections along a further map -/
 
@@ -186,25 +186,25 @@ variable {g' : Z' → Y} {h : Z' → Z}
 precomposition with `h` carries a section of `g⁻¹𝒢` over `W` to a section of `g'⁻¹𝒢` over
 `W'`. -/
 def comap (hh : Continuous h) (hcomp : ∀ z, g' z = g (h z)) {W : Opens Z} {W' : Opens Z'}
-    (hW : ∀ z : W', h z.1 ∈ W) (σ : (sheaf g 𝒢).presheaf.obj (op W)) :
+    (hW : ∀ z : W', h z.val ∈ W) (σ : (sheaf g 𝒢).presheaf.obj (op W)) :
     (sheaf g' 𝒢).presheaf.obj (op W') := by
-  refine ⟨fun z ↦ σ.1 ⟨h z.1, hW z⟩, fun z ↦ ?_⟩
+  refine ⟨fun z ↦ σ.val ⟨h z.val, hW z⟩, fun z ↦ ?_⟩
   obtain ⟨W₀, hz₀, i, V, hV, s, hs⟩ := exists_repr σ (hW z)
-  refine ⟨W' ⊓ ⟨h ⁻¹' (W₀ : Set Z), W₀.isOpen.preimage hh⟩, ⟨z.2, hz₀⟩,
+  refine ⟨W' ⊓ ⟨h ⁻¹' (W₀ : Set Z), W₀.isOpen.preimage hh⟩, ⟨z.property, hz₀⟩,
     homOfLE inf_le_left, V, fun x ↦ ?_, s, fun x ↦ ?_⟩
   · rw [hcomp]
-    exact hV ⟨h x.1, x.2.2⟩
-  · exact (hs ⟨h x.1, x.2.2⟩).trans (Germs.mk_eq_mk s (hcomp x.1).symm _ _)
+    exact hV ⟨h x.val, x.property.2⟩
+  · exact (hs ⟨h x.val, x.property.2⟩).trans (Germs.mk_eq_mk s (hcomp x.val).symm _ _)
 
 /-- `comap` is precomposition with `h`: the pulled-back section takes at `z ∈ W'` the value the
 original section takes at `h z ∈ W`. -/
 @[simp]
 lemma comap_val (hh : Continuous h) (hcomp : ∀ z, g' z = g (h z)) {W : Opens Z} {W' : Opens Z'}
-    (hW : ∀ z : W', h z.1 ∈ W) (σ : (sheaf g 𝒢).presheaf.obj (op W)) (z : W') :
-    (comap hh hcomp hW σ).1 z = σ.1 ⟨h z.1, hW z⟩ := rfl
+    (hW : ∀ z : W', h z.val ∈ W) (σ : (sheaf g 𝒢).presheaf.obj (op W)) (z : W') :
+    (comap hh hcomp hW σ).val z = σ.val ⟨h z.val, hW z⟩ := rfl
 
 /-- `comap` along the identity, with `W' ≤ W`, is restriction. -/
-lemma comap_id {W W' : Opens Z} (hW : ∀ z : W', z.1 ∈ W) (σ : (sheaf g 𝒢).presheaf.obj (op W)) :
+lemma comap_id {W W' : Opens Z} (hW : ∀ z : W', z.val ∈ W) (σ : (sheaf g 𝒢).presheaf.obj (op W)) :
     comap (g' := g) continuous_id (fun _ ↦ rfl) hW σ =
       (sheaf g 𝒢).presheaf.map (homOfLE (fun _ hx ↦ hW ⟨_, hx⟩) : W' ⟶ W).op σ :=
   rfl
@@ -214,32 +214,32 @@ along `h ∘ h''`. -/
 lemma comap_comp {g'' : Z'' → Y} {h'' : Z'' → Z'} (hh : Continuous h) (hh'' : Continuous h'')
     (hcomp : ∀ z, g' z = g (h z)) (hcomp'' : ∀ z, g'' z = g' (h'' z))
     {W : Opens Z} {W' : Opens Z'} {W'' : Opens Z''}
-    (hW : ∀ z : W', h z.1 ∈ W) (hW'' : ∀ z : W'', h'' z.1 ∈ W')
+    (hW : ∀ z : W', h z.val ∈ W) (hW'' : ∀ z : W'', h'' z.val ∈ W')
     (σ : (sheaf g 𝒢).presheaf.obj (op W)) :
     comap hh'' hcomp'' hW'' (comap hh hcomp hW σ) =
       comap (g' := g'') (hh.comp hh'') (fun z ↦ (hcomp'' z).trans (hcomp _))
-        (fun z ↦ hW ⟨h'' z.1, hW'' z⟩) σ :=
+        (fun z ↦ hW ⟨h'' z.val, hW'' z⟩) σ :=
   rfl
 
 /-- `comap` depends only on the underlying map, so pointwise equal maps induce the same
 pullback of sections. -/
 lemma comap_congr {h₁ h₂ : Z' → Z} (hh₁ : Continuous h₁) (hh₂ : Continuous h₂)
     (hcomp₁ : ∀ z, g' z = g (h₁ z)) (hcomp₂ : ∀ z, g' z = g (h₂ z)) {W : Opens Z} {W' : Opens Z'}
-    (hW₁ : ∀ z : W', h₁ z.1 ∈ W) (hW₂ : ∀ z : W', h₂ z.1 ∈ W) (e : ∀ z, h₁ z = h₂ z)
+    (hW₁ : ∀ z : W', h₁ z.val ∈ W) (hW₂ : ∀ z : W', h₂ z.val ∈ W) (e : ∀ z, h₁ z = h₂ z)
     (σ : (sheaf g 𝒢).presheaf.obj (op W)) :
     comap hh₁ hcomp₁ hW₁ σ = comap hh₂ hcomp₂ hW₂ σ := by
   refine ext fun z ↦ ?_
   rw [comap_val, comap_val]
-  exact congrArg σ.1 (Subtype.ext (e z.1))
+  exact congrArg σ.val (Subtype.ext (e z.val))
 
 /-- Pulling back a germwise pullback of a section is the germwise pullback of that section. -/
 lemma comap_ofSection (hh : Continuous h) (hcomp : ∀ z, g' z = g (h z)) {W : Opens Z}
-    {W' : Opens Z'} (hW : ∀ z : W', h z.1 ∈ W) {V : Opens Y} (hV : ∀ z : W, g z.1 ∈ V)
+    {W' : Opens Z'} (hW : ∀ z : W', h z.val ∈ W) {V : Opens Y} (hV : ∀ z : W, g z.val ∈ V)
     (s : 𝒢.obj (op V)) :
     comap hh hcomp hW (ofSection hV s) =
-      ofSection (g := g') (fun z ↦ (hcomp z.1).symm ▸ hV ⟨h z.1, hW z⟩) s := by
+      ofSection (g := g') (fun z ↦ (hcomp z.val).symm ▸ hV ⟨h z.val, hW z⟩) s := by
   refine ext fun z ↦ ?_
   rw [comap_val, ofSection_val, ofSection_val]
-  exact Germs.mk_eq_mk s (hcomp z.1).symm _ _
+  exact Germs.mk_eq_mk s (hcomp z.val).symm _ _
 
 end GermPullback

@@ -122,8 +122,6 @@ universe u w
 
 namespace AlgebraicGeometry.ProjectiveSpectrum.Proj
 
-attribute [local instance_reducible] ProjectiveSpectrum.top
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 variable {S : Type u} {σ : Type w} [CommRing S] [SetLike σ S] [AddSubgroupClass σ S]
   (𝒮 : ℕ → σ) [GradedRing 𝒮]
@@ -131,16 +129,15 @@ variable {S : Type u} {σ : Type w} [CommRing S] [SetLike σ S] [AddSubgroupClas
 /-- The value at a point of the global section of `𝒪(n)` attached to a homogeneous element `a`
 of degree `n` is the fraction `a / 1`. -/
 theorem degreeSection_val (n : ℕ) (a : 𝒮 n) (x : (⊤ : Opens (ProjectiveSpectrum.top 𝒮))) :
-    (degreeSection 𝒮 n a).1 x =
-      LocalizedModule.mk (a : S) (1 : x.1.asHomogeneousIdeal.toIdeal.primeCompl) :=
+    (degreeSection 𝒮 n a).val x =
+      LocalizedModule.mk (a : S) (1 : x.val.asHomogeneousIdeal.toIdeal.primeCompl) :=
   Stacks.AlgebraicGeometry.ProjTwistSections.degreeSection_apply 𝒮 n a x
 
 end AlgebraicGeometry.ProjectiveSpectrum.Proj
 
 namespace Stacks.ProjTwistComparison
 
-attribute [local instance_reducible] ProjectiveSpectrum.top
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
+attribute [local implicit_reducible] AlgebraicGeometry.Proj
 
 variable {A B σ τ : Type u} [CommRing A] [CommRing B] [SetLike σ A] [AddSubgroupClass σ A]
   [SetLike τ B] [AddSubgroupClass τ B] {𝒜 : ℕ → σ} {ℬ : ℕ → τ} [GradedRing 𝒜] [GradedRing ℬ]
@@ -153,16 +150,16 @@ degree-`n` section of `φ a`.** Both families are constant: the first has value 
 point and the comparison sends that to `φ a / φ 1`, which is `φ a / 1`. -/
 theorem sectionsMap_degreeSection (n : ℕ) (a : 𝒜 n) :
     sectionsMap φ hφ (n : ℤ) ⊤ (degreeSection 𝒜 n a) =
-      degreeSection ℬ n ⟨φ (a : A), φ.map_mem a.2⟩ := by
+      degreeSection ℬ n ⟨φ (a : A), φ.map_mem a.property⟩ := by
   refine Subtype.ext (funext fun y => ?_)
-  have h1 : (sectionsMap φ hφ (n : ℤ) ⊤ (degreeSection 𝒜 n a)).1 y =
-      fibreMap φ hφ y.1 ((degreeSection 𝒜 n a).1
-        ⟨ProjectiveSpectrum.comapFun φ hφ y.1, trivial⟩) := rfl
+  have h1 : (sectionsMap φ hφ (n : ℤ) ⊤ (degreeSection 𝒜 n a)).val y =
+      fibreMap φ hφ y.val ((degreeSection 𝒜 n a).val
+        ⟨ProjectiveSpectrum.comapFun φ hφ y.val, trivial⟩) := rfl
   refine h1.trans ?_
-  refine Eq.trans (congrArg (fibreMap φ hφ y.1)
-    (degreeSection_val 𝒜 n a ⟨ProjectiveSpectrum.comapFun φ hφ y.1, trivial⟩)) ?_
-  refine Eq.trans (fibreMap_mk φ hφ y.1 (a : A) 1) ?_
-  refine Eq.trans ?_ (degreeSection_val ℬ n ⟨φ (a : A), φ.map_mem a.2⟩ ⟨y.1, trivial⟩).symm
+  refine Eq.trans (congrArg (fibreMap φ hφ y.val)
+    (degreeSection_val 𝒜 n a ⟨ProjectiveSpectrum.comapFun φ hφ y.val, trivial⟩)) ?_
+  refine Eq.trans (fibreMap_mk φ hφ y.val (a : A) 1) ?_
+  refine Eq.trans ?_ (degreeSection_val ℬ n ⟨φ (a : A), φ.map_mem a.property⟩ ⟨y.val, trivial⟩).symm
   exact congrArg (fun s => LocalizedModule.mk (M := B) (φ (a : A)) s) (Subtype.ext (map_one φ))
 
 /-- The adjoint transpose of the comparison on the `n`-th twist carries the global section of
@@ -170,7 +167,7 @@ theorem sectionsMap_degreeSection (n : ℕ) (a : 𝒜 n) :
 `𝒪(n)` on `Proj ℬ` attached to `φ a`. -/
 theorem pushforwardTwistMap_degreeSection (n : ℕ) (a : 𝒜 n) :
     ((pushforwardTwistMap φ hφ (n : ℤ)).val.app (op ⊤)).hom' (degreeSection 𝒜 n a) =
-      degreeSection ℬ n ⟨φ (a : A), φ.map_mem a.2⟩ :=
+      degreeSection ℬ n ⟨φ (a : A), φ.map_mem a.property⟩ :=
   sectionsMap_degreeSection φ hφ n a
 
 /-! ### The comparison itself -/
@@ -197,7 +194,7 @@ theorem twistMap_degreeSection (n : ℕ) (a : 𝒜 n) :
         ((((Scheme.Modules.pullbackPushforwardAdjunction
             (AlgebraicGeometry.Proj.map φ hφ)).unit.app
               (twistingSheaf 𝒜 (n : ℤ))).val.app (op ⊤)).hom' (degreeSection 𝒜 n a)) =
-      degreeSection ℬ n ⟨φ (a : A), φ.map_mem a.2⟩ :=
+      degreeSection ℬ n ⟨φ (a : A), φ.map_mem a.property⟩ :=
   Eq.trans (congrArg (fun m => ((m : twistingSheaf 𝒜 (n : ℤ) ⟶
       (Scheme.Modules.pushforward (AlgebraicGeometry.Proj.map φ hφ)).obj
         (twistingSheaf ℬ (n : ℤ))).val.app (op ⊤)).hom' (degreeSection 𝒜 n a))
@@ -208,8 +205,7 @@ end Stacks.ProjTwistComparison
 namespace Stacks.ProjectiveCohomology
 
 attribute [local instance] MvPolynomial.gradedAlgebra
-attribute [local instance_reducible] ProjectiveSpectrum.top
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
+attribute [local implicit_reducible] AlgebraicGeometry.Proj
 
 variable {R S : Type u} [CommRing R] [CommRing S] (n : ℕ)
 
@@ -259,7 +255,7 @@ theorem projModelTwistTransport_degreeSection (f : R →+* S) (d : ℕ) (a : pol
           (degreeSection (polyGrading R n) d a))) =
       degreeSection (polyGrading S n) d
         ⟨MvPolynomial.map f (a : MvPolynomial (Fin (n + 1)) R),
-          (polyGradedMap (Fin (n + 1)) f).map_mem a.2⟩ :=
+          (polyGradedMap (Fin (n + 1)) f).map_mem a.property⟩ :=
   Stacks.ProjTwistComparison.twistMap_degreeSection _ _ d a
 
 /-- **Base change on global sections of `𝒪(d)`**, with the action of a
@@ -276,7 +272,7 @@ theorem projModelTwistTransport_app_top_degreeSection (f : R →+* S) (d : ℕ)
           (degreeSection (polyGrading R n) d a)) =
       degreeSection (polyGrading S n) d
         ⟨MvPolynomial.map f (a : MvPolynomial (Fin (n + 1)) R),
-          (polyGradedMap (Fin (n + 1)) f).map_mem a.2⟩ :=
+          (polyGradedMap (Fin (n + 1)) f).map_mem a.property⟩ :=
   projModelTwistTransport_degreeSection n f d a
 
 end Stacks.ProjectiveCohomology

@@ -88,10 +88,10 @@ public def towerLimitRestrictScalars (A B : Type*) [CommRing A] [CommRing B] [Al
     (P : ℕ → Type*) [∀ n, AddCommGroup (P n)] [∀ n, Module A (P n)] [∀ n, Module B (P n)]
     [∀ n, IsScalarTower A B (P n)] (T : ∀ m n : ℕ, m ≤ n → P n →ₗ[B] P m) :
     towerLimit P (fun m n h => (T m n h).restrictScalars A) ≃ₗ[A] towerLimit P T where
-  toFun x := ⟨(x : ∀ k, P k), x.2⟩
+  toFun x := ⟨(x : ∀ k, P k), x.property⟩
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
-  invFun x := ⟨(x : ∀ k, P k), x.2⟩
+  invFun x := ⟨(x : ∀ k, P k), x.property⟩
   left_inv _ := rfl
   right_inv _ := rfl
 

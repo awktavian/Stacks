@@ -48,16 +48,16 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  {X : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
+  {X : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
 
 /-- **The direct image of sheaves of sets along the inclusion of a thickening is an
 equivalence**, at the universe of the structure rings: it is fully faithful for a closed
 immersion (Stacks 04E5) and essentially surjective for a thickening (Stacks 05ZM). -/
 theorem isEquivalence_smallEtalePushforward_subspaceInclusion_of_isThickening
-    (hZ : IsThickening B S hS X Z.1) :
+    (hZ : IsThickening B S hS X Z.val) :
     (smallToposMorphismTypeU B S hS (subspaceInclusion B S hS X Z)).pushforward.IsEquivalence :=
   have hff := fullyFaithfulSmallEtalePushforwardOfIsClosedImmersion B S hS
-    (subspaceInclusion B S hS X Z) Z.2.2
+    (subspaceInclusion B S hS X Z) Z.property.2
   have := hff.full
   have := hff.faithful
   have := essSurj_smallEtalePushforward_of_isThickening B S hS Z hZ
@@ -65,16 +65,17 @@ theorem isEquivalence_smallEtalePushforward_subspaceInclusion_of_isThickening
 
 /-- **A first order thickening of algebraic spaces is a first order thickening of small étale
 ringed topoi.** -/
-noncomputable def smallEtaleFirstOrderThickening (hZ : IsFirstOrderThickening B S hS X Z.1) :
+noncomputable def smallEtaleFirstOrderThickening (hZ : IsFirstOrderThickening B S hS X Z.val) :
     Deformation.ToposThickening.FirstOrderThickening
-      (X := smallEtaleRingedTopos B S hS ⟨Z.1.toFunctor, Z.2.1⟩)
+      (X := smallEtaleRingedTopos B S hS ⟨Z.val.toFunctor, Z.property.1⟩)
       (Y := smallEtaleRingedTopos B S hS X)
       (smallEtaleRingedToposHom B S hS (subspaceInclusion B S hS X Z)) :=
   Deformation.ToposThickening.FirstOrderThickening.ofSquareZeroKernel
     (smallEtaleRingedToposHom B S hS (subspaceInclusion B S hS X Z))
     (isEquivalence_smallEtalePushforward_subspaceInclusion_of_isThickening B S hS Z hZ.1)
     (by
-      have h := isLocallySurjective_structureSharp B S hS (subspaceInclusion B S hS X Z) Z.2.2
+      have h :=
+        isLocallySurjective_structureSharp B S hS (subspaceInclusion B S hS X Z) Z.property.2
       rw [← forgetCommRingSheaf_map_fSharp] at h
       exact ⟨fun {_} x => h.imageSieve_mem x⟩)
     (fun U a b ha hb => by

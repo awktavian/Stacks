@@ -247,7 +247,7 @@ private theorem liftedFiberEquiv_pullbackFiber (X : AlgebraicSpaces C S hS)
       X.obj.map f.op (liftedFiberEquiv X U x) := by
   let pp := PresheafOfCategories.discreteProjection X.obj
   let r := (liftedFibredCategory X).p
-  let ψ := Functor.IsPreFibered.pullbackMap (p := r) x.2 f
+  let ψ := Functor.IsPreFibered.pullbackMap (p := r) x.property f
   have hlift : pp.IsHomLift f ψ.down :=
     IsHomLift.of_fac' pp f ψ.down (IsHomLift.domain_eq r f ψ)
       (IsHomLift.codomain_eq r f ψ) (IsHomLift.fac' r f ψ)
@@ -339,7 +339,7 @@ theorem isEquivalence_quotientStackToQuotientSheaf :
     rwa [liftedFiberEquiv_pullbackFiber X f x,
       show (Functor.fiberFunctorOfCompEq (hL.comp hH).comp_eq V).obj z =
         (⟨⟨V, Discrete.mk (φ.hom.app (op V) t)⟩, rfl⟩ : r.Fiber V) from
-      Subtype.ext (quotientStackOfInvariant_obj_toQuotientStack G φ hφ z.1)]
+      Subtype.ext (quotientStackOfInvariant_obj_toQuotientStack G φ hφ z.val)]
   -- The comparison, read in the enlarged universe, is an equivalence.
   have : H.IsEquivalence :=
     isEquivalence_of_stackification_composite hL hH (isStack_quotientStack G)

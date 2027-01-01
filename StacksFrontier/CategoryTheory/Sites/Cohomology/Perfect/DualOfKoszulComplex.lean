@@ -178,6 +178,7 @@ omit [MonoidalPreadditive C] in
 theorem dualXIsoIn_eq (n : ℤ) (h : n + -n = 0) :
     dualXIsoIn K D D' q q' n (-n) h = dualXIsoAt K D D' q q' n := rfl
 
+omit [MonoidalPreadditive C] in
 /-- **The square comparing the two signed transposes commutes.** -/
 theorem signedTransposeAt_comp_dualXIsoAt (n : ℤ) :
     signedTransposeAt K D q n ≫ (dualXIsoAt K D D' q q' n).hom =
@@ -187,6 +188,7 @@ theorem signedTransposeAt_comp_dualXIsoAt (n : ℤ) :
   exact congrArg _ (mate_comp_mate_id_comm (dualPairing K D q n) (dualPairing K D' q' n)
     (dualPairing K D q (n + 1)) (dualPairing K D' q' (n + 1)) (K.d n (n + 1)))
 
+omit [MonoidalPreadditive C] in
 /-- **The square comparing the two signed transposes, at the degrees of the dual complexes.**
 The three integers are the degree `n` of `K` whose differential is transposed, read off the
 target degree `j'`, and the degrees `j`, `j'` of the dual complexes; the first argument `m` of
@@ -298,16 +300,16 @@ def exactPairingKoszulPowerComplexX (n : ℕ) (p : ℤ) :
   letI : HasFiniteBiproducts (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) :=
     HasFiniteBiproducts.of_hasFiniteProducts
   letI : ∀ S : AlternatingCech.Idx r p,
-      ExactPairing ((koszulPowerFunctor X f n).obj S.1) ((koszulPowerFunctor X f n).obj S.1) :=
+      ExactPairing ((koszulPowerFunctor X f n).obj S.val) ((koszulPowerFunctor X f n).obj S.val) :=
     fun _ => exactPairingUnit
-  letI : ExactPairing (⨁ fun S : AlternatingCech.Idx r p => (koszulPowerFunctor X f n).obj S.1)
-      (⨁ fun S : AlternatingCech.Idx r p => (koszulPowerFunctor X f n).obj S.1) :=
+  letI : ExactPairing (⨁ fun S : AlternatingCech.Idx r p => (koszulPowerFunctor X f n).obj S.val)
+      (⨁ fun S : AlternatingCech.Idx r p => (koszulPowerFunctor X f n).obj S.val) :=
     ExactPairing.biproduct
   exactPairingCongr
     (biproduct.isoProduct fun S : AlternatingCech.Idx r p =>
-      (koszulPowerFunctor X f n).obj S.1).symm
+      (koszulPowerFunctor X f n).obj S.val).symm
     (biproduct.isoProduct fun S : AlternatingCech.Idx r p =>
-      (koszulPowerFunctor X f n).obj S.1).symm
+      (koszulPowerFunctor X f n).obj S.val).symm
 
 /-- The self-duality of the terms of the Koszul complex, indexed by a pair of degrees summing to
 zero: the shape `CochainComplex.dualComplex` asks a family of degreewise duals to carry. -/

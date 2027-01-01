@@ -98,6 +98,10 @@ that free variable where the goal has the closed term, which is invisible to `rw
 * [Stacks Project, Tag 0G85](https://stacks.math.columbia.edu/tag/0G85)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
@@ -279,14 +283,14 @@ theorem fach_comp_factorsh
           (derivedModulePushforwardCompToSheafIso (closedSubsetInclusion X T)).hom.app
             (DerivedCategory.Qh.obj J) ≫
           (abelianPushforward (closedSubsetInclusion X T)).mapDerivedCategory.map
-            ((_root_.SheafOfModules.toSheaf
+            ((_root_.SheafOfModules.toSheaf.{u}
               (structureSheafRing
                 (closedSubsetRingedSpace X T))).mapDerivedCategoryFactorsh.hom.app J)) ≫
         (abelianPushforward (closedSubsetInclusion X T)).mapDerivedCategoryFactorsh.hom.app
-          (((_root_.SheafOfModules.toSheaf
+          (((_root_.SheafOfModules.toSheaf.{u}
             (structureSheafRing (closedSubsetRingedSpace X T))).mapHomotopyCategory
             (ComplexShape.up ℤ)).obj J) =
-      (_root_.SheafOfModules.toSheaf (structureSheafRing X)).mapDerivedCategoryFactorsh.hom.app
+      (_root_.SheafOfModules.toSheaf.{u} (structureSheafRing X)).mapDerivedCategoryFactorsh.hom.app
         (((modulePushforward (closedSubsetInclusion X T)).mapHomotopyCategory
           (ComplexShape.up ℤ)).obj J) := by
   rw [Category.assoc, Category.assoc,
@@ -315,14 +319,14 @@ theorem fach_comp
         (derivedModulePushforwardCompToSheafIso (closedSubsetInclusion X T)).hom.app
           (DerivedCategory.Qh.obj J) ≫
         (abelianClosedPushforward T).mapDerivedCategory.map
-          ((_root_.SheafOfModules.toSheaf
+          ((_root_.SheafOfModules.toSheaf.{u}
             (structureSheafRing
               (closedSubsetRingedSpace X T))).mapDerivedCategoryFactorsh.hom.app J) =
-      (_root_.SheafOfModules.toSheaf (structureSheafRing X)).mapDerivedCategoryFactorsh.hom.app
+      (_root_.SheafOfModules.toSheaf.{u} (structureSheafRing X)).mapDerivedCategoryFactorsh.hom.app
           (((modulePushforward (closedSubsetInclusion X T)).mapHomotopyCategory
             (ComplexShape.up ℤ)).obj J) ≫
         (abelianClosedPushforward T).mapDerivedCategoryFactorsh.inv.app
-          (((_root_.SheafOfModules.toSheaf
+          (((_root_.SheafOfModules.toSheaf.{u}
             (structureSheafRing (closedSubsetRingedSpace X T))).mapHomotopyCategory
             (ComplexShape.up ℤ)).obj J) := by
   let := pushforward_preservesFiniteLimits X T
@@ -343,21 +347,21 @@ theorem derivedAbelianSupportedPushforwardUnit_app_forget
     letI := abelianClosedPushforward_preservesFiniteLimits X T hT
     letI := abelianClosedPushforward_preservesFiniteColimits X T hT
     (derivedAbelianSupportedPushforwardUnit X T hT).app
-        (((_root_.SheafOfModules.toSheaf (structureSheafRing X)).mapHomotopyCategory
+        (((_root_.SheafOfModules.toSheaf.{u} (structureSheafRing X)).mapHomotopyCategory
           (ComplexShape.up ℤ)).obj K) =
       DerivedCategory.Qh.map
           ((Functor.mapHomotopyCategoryCompIso
             (abelianSupportedSectionsRealizedCompPushforwardIso T hT)
             (ComplexShape.up ℤ)).inv.app
-            (((_root_.SheafOfModules.toSheaf (structureSheafRing X)).mapHomotopyCategory
+            (((_root_.SheafOfModules.toSheaf.{u} (structureSheafRing X)).mapHomotopyCategory
               (ComplexShape.up ℤ)).obj K)) ≫
         (abelianClosedPushforward T).mapDerivedCategoryFactorsh.inv.app
-          (((_root_.SheafOfModules.toSheaf (structureSheafRing X) ⋙
+          (((_root_.SheafOfModules.toSheaf.{u} (structureSheafRing X) ⋙
             abelianSupportedSectionsOnClosed X T hT).mapHomotopyCategory
             (ComplexShape.up ℤ)).obj K) ≫
         (abelianClosedPushforward T).mapDerivedCategory.map
           ((derivedAbelianSupportedSectionsOnClosedUnit X T hT).app
-            (((_root_.SheafOfModules.toSheaf (structureSheafRing X)).mapHomotopyCategory
+            (((_root_.SheafOfModules.toSheaf.{u} (structureSheafRing X)).mapHomotopyCategory
               (ComplexShape.up ℤ)).obj K)) := by
   let := abelianClosedPushforward_preservesFiniteLimits X T hT
   let := abelianClosedPushforward_preservesFiniteColimits X T hT
@@ -373,20 +377,21 @@ theorem factorsh_naturality_forget
             ((Functor.mapHomotopyCategoryCompIso
               (supportedSectionsOnClosedFunctor_comp_modulePushforward_iso X T hT)
               (ComplexShape.up ℤ)).inv.app K)) ≫
-        (_root_.SheafOfModules.toSheaf (structureSheafRing X)).mapDerivedCategoryFactorsh.hom.app
+        (_root_.SheafOfModules.toSheaf.{u}
+          (structureSheafRing X)).mapDerivedCategoryFactorsh.hom.app
           (((modulePushforward (closedSubsetInclusion X T)).mapHomotopyCategory
             (ComplexShape.up ℤ)).obj
             (((supportedSectionsOnClosedFunctor X T hT).mapHomotopyCategory
               (ComplexShape.up ℤ)).obj K)) =
-      (_root_.SheafOfModules.toSheaf (structureSheafRing X)).mapDerivedCategoryFactorsh.hom.app
+      (_root_.SheafOfModules.toSheaf.{u} (structureSheafRing X)).mapDerivedCategoryFactorsh.hom.app
           (((supportedSectionsFunctor X T).mapHomotopyCategory (ComplexShape.up ℤ)).obj K) ≫
         DerivedCategory.Qh.map
-          (((_root_.SheafOfModules.toSheaf (structureSheafRing X)).mapHomotopyCategory
+          (((_root_.SheafOfModules.toSheaf.{u} (structureSheafRing X)).mapHomotopyCategory
             (ComplexShape.up ℤ)).map
             ((Functor.mapHomotopyCategoryCompIso
               (supportedSectionsOnClosedFunctor_comp_modulePushforward_iso X T hT)
               (ComplexShape.up ℤ)).inv.app K)) :=
-  (_root_.SheafOfModules.toSheaf
+  (_root_.SheafOfModules.toSheaf.{u}
       (structureSheafRing X)).mapDerivedCategoryFactorsh.hom.naturality
     ((Functor.mapHomotopyCategoryCompIso
       (supportedSectionsOnClosedFunctor_comp_modulePushforward_iso X T hT)
@@ -401,7 +406,7 @@ theorem factorsh_naturality_closedPushforward
     letI := abelianClosedPushforward_preservesFiniteLimits X T hT
     letI := abelianClosedPushforward_preservesFiniteColimits X T hT
     (abelianClosedPushforward T).mapDerivedCategoryFactorsh.inv.app
-          (((_root_.SheafOfModules.toSheaf
+          (((_root_.SheafOfModules.toSheaf.{u}
             (structureSheafRing (closedSubsetRingedSpace X T))).mapHomotopyCategory
             (ComplexShape.up ℤ)).obj
             (((supportedSectionsOnClosedFunctor X T hT).mapHomotopyCategory
@@ -412,7 +417,7 @@ theorem factorsh_naturality_closedPushforward
           (((abelianClosedPushforward T).mapHomotopyCategory (ComplexShape.up ℤ)).map
             ((forgetCompIsoOnClosed X T hT).hom.app K)) ≫
         (abelianClosedPushforward T).mapDerivedCategoryFactorsh.inv.app
-          (((_root_.SheafOfModules.toSheaf (structureSheafRing X) ⋙
+          (((_root_.SheafOfModules.toSheaf.{u} (structureSheafRing X) ⋙
             abelianSupportedSectionsOnClosed X T hT).mapHomotopyCategory
             (ComplexShape.up ℤ)).obj K) := by
   let := abelianClosedPushforward_preservesFiniteLimits X T hT
@@ -425,7 +430,7 @@ theorem Qh_forgetPushforwardSquare
     (K : HomotopyCategory (_root_.SheafOfModules.{u} (structureSheafRing X))
       (ComplexShape.up ℤ)) :
     DerivedCategory.Qh.map
-          (((_root_.SheafOfModules.toSheaf (structureSheafRing X)).mapHomotopyCategory
+          (((_root_.SheafOfModules.toSheaf.{u} (structureSheafRing X)).mapHomotopyCategory
             (ComplexShape.up ℤ)).map
             ((Functor.mapHomotopyCategoryCompIso
               (supportedSectionsOnClosedFunctor_comp_modulePushforward_iso X T hT)
@@ -438,7 +443,7 @@ theorem Qh_forgetPushforwardSquare
           ((Functor.mapHomotopyCategoryCompIso
             (abelianSupportedSectionsRealizedCompPushforwardIso T hT)
             (ComplexShape.up ℤ)).inv.app
-            (((_root_.SheafOfModules.toSheaf (structureSheafRing X)).mapHomotopyCategory
+            (((_root_.SheafOfModules.toSheaf.{u} (structureSheafRing X)).mapHomotopyCategory
               (ComplexShape.up ℤ)).obj K)) :=
   map_pair_eq DerivedCategory.Qh _ _ _ _ (forgetPushforwardSquare_homotopy X T hT K)
 

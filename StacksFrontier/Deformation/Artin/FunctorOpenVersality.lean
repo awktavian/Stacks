@@ -54,8 +54,8 @@ def HasOpenVersality (F : (LocallyNoetherianOver B S hS)ᵒᵖ ⥤ Type w) : Pro
     ∀ (x : F.Elementsᵒᵖ) (hx : (elementsToOver B S hS F).obj x = U) (u₀ : U.left),
       IsFiniteTypePoint u₀ →
       Deformation.Artin.IsVersalAt U (elementsToOver B S hS F) u₀ x hx →
-      ∃ V : U.left.Opens, u₀ ∈ V.1 ∧
-        ∀ (u : U.left), u ∈ V.1 →
+      ∃ V : U.left.Opens, u₀ ∈ V.carrier ∧
+        ∀ (u : U.left), u ∈ V.carrier →
           IsFiniteTypePoint u →
           Deformation.Artin.IsVersalAt U (elementsToOver B S hS F) u x hx
 

@@ -102,7 +102,7 @@ theorem exists_localRationalAction_of_functionFieldAction [IsAlgClosed k] [IsInt
   set D'' := canonicalDomain G X V π hπ D
   have hθD : θ ∈ D'' := ⟨⟨⟨θ, hθE⟩, show onePi G X V π hπ ⟨θ, hθE⟩ ∈ D by
     rwa [hθgen], rfl⟩, hθμ⟩
-  have hdense : Dense (D'' : Set (G ⊗ G).left) := D''.2.dense ⟨θ, hθD⟩
+  have hdense : Dense (D'' : Set (G ⊗ G).left) := D''.is_open'.dense ⟨θ, hθD⟩
   let L : D''.toScheme ⟶ X.left :=
     IsOpenImmersion.lift D.ι _ (canonicalDomain_range G X V π hπ D) ≫ F
   let R : D''.toScheme ⟶ X.left :=
@@ -124,7 +124,7 @@ theorem exists_localRationalAction_of_functionFieldAction [IsAlgClosed k] [IsInt
       IsOpenImmersion.lift_fac, Scheme.Opens.fromSpecStalkOfMem_ι_assoc]
     exact (Scheme.Opens.fromSpecStalkOfMem_ι_assoc _ _ _ _).symm
   have key : Lpm.fromSpecStalkOfMem hθD = Rpm.fromSpecStalkOfMem hθD := by
-    show D''.fromSpecStalkOfMem θ hθD ≫ L = D''.fromSpecStalkOfMem θ hθD ≫ R
+    change D''.fromSpecStalkOfMem θ hθD ≫ L = D''.fromSpecStalkOfMem θ hθD ≫ R
     rw [← Category.assoc, k1, Category.assoc, hφF, hLI, ← Category.assoc, ← k2,
       Category.assoc]
   obtain ⟨W, hW, hWl, hWr, e⟩ :=

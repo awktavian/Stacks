@@ -60,6 +60,9 @@ resp. of a tensor product, being the dual, resp. the tensor product, of the inve
 * [Stacks Project, Tag 0ESC](https://stacks.math.columbia.edu/tag/0ESC)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory MonoidalCategory
@@ -267,7 +270,7 @@ variable {M N : Type*} [AddCommGroup M] [AddCommGroup N] (g : M →+ N)
 theorem intertwines_add {φ ψ : AddMonoid.End M} {φ' ψ' : AddMonoid.End N}
     (hφ : ∀ α, φ' (g α) = g (φ α)) (hψ : ∀ α, ψ' (g α) = g (ψ α)) (α : M) :
     (φ' + ψ') (g α) = g ((φ + ψ) α) := by
-  show φ' (g α) + ψ' (g α) = g (φ α + ψ α)
+  change φ' (g α) + ψ' (g α) = g (φ α + ψ α)
   rw [hφ, hψ, map_add]
 
 /-- Integer multiples of intertwined operations are intertwined. -/
@@ -426,15 +429,15 @@ private theorem totalChernCap_eq_prod_get_of_mk_eq {P : D.Ambient} {sP : P ⟶ D
       IsInvertibleModule (goodSpace hP) L})
     (h : IsFiniteLocallyFreeOfRank D sP hP M Ls.length)
     (hmk : PowerSeries.mk (chernCap.{u, v} M Ls.length h) =
-      (Ls.map fun L => 1 + PowerSeries.C (chernCap.{u, v} (hX := hP) L.1 1
-        (isFiniteLocallyFreeOfRank_one_of_isInvertibleModule (goodSpace hP) L.2) 1) *
+      (Ls.map fun L => 1 + PowerSeries.C (chernCap.{u, v} (hX := hP) L.val 1
+        (isFiniteLocallyFreeOfRank_one_of_isInvertibleModule (goodSpace hP) L.property) 1) *
           PowerSeries.X).prod) :
     totalChernCap.{u, v} M Ls.length h = ((List.finRange Ls.length).map fun i =>
-      1 + chernCap.{u, v} (hX := hP) (Ls.get i).1 1
+      1 + chernCap.{u, v} (hX := hP) (Ls.get i).val 1
         (isFiniteLocallyFreeOfRank_one_of_isInvertibleModule (goodSpace hP)
-          (Ls.get i).2) 1).prod := by
-  rw [totalChernCap_eq_prod_of_mk_eq _ _ _ (Ls.map fun L => chernCap.{u, v} L.1 1
-    (isFiniteLocallyFreeOfRank_one_of_isInvertibleModule (goodSpace hP) L.2) 1)
+          (Ls.get i).property) 1).prod := by
+  rw [totalChernCap_eq_prod_of_mk_eq _ _ _ (Ls.map fun L => chernCap.{u, v} L.val 1
+    (isFiniteLocallyFreeOfRank_one_of_isInvertibleModule (goodSpace hP) L.property) 1)
     (List.length_map _) (hmk.trans (by rw [List.map_map]; rfl)), map_map_one_add]
 
 /-- **Stacks 0ESE, the product formula of the proof, from the properties of the Chern classes and a
@@ -481,10 +484,10 @@ theorem exists_totalChernCap_tensorObj_eq_prod_of_chernCapProperties
     (hC.chernCap_eq_zero_of_lt hP) (hC.chernCap_shortExact hP) (hC.chernCap_one_tensorObj hP)
     hfilE hfilF
   subst hLlen hNlen
-  refine ⟨P, π, hP, d, hflat, hd, hinj, fun i => (Ls.get i).1, fun j => (Ns.get j).1,
-    fun i => isFiniteLocallyFreeOfRank_one_of_isInvertibleModule (goodSpace hP) (Ls.get i).2,
-    fun j => isFiniteLocallyFreeOfRank_one_of_isInvertibleModule (goodSpace hP) (Ns.get j).2,
-    fun i => (Ls.get i).2, fun j => (Ns.get j).2, ?_, ?_, ?_⟩
+  refine ⟨P, π, hP, d, hflat, hd, hinj, fun i => (Ls.get i).val, fun j => (Ns.get j).val,
+    fun i => isFiniteLocallyFreeOfRank_one_of_isInvertibleModule (goodSpace hP) (Ls.get i).property,
+    fun j => isFiniteLocallyFreeOfRank_one_of_isInvertibleModule (goodSpace hP) (Ns.get j).property,
+    fun i => (Ls.get i).property, fun j => (Ns.get j).property, ?_, ?_, ?_⟩
   · exact totalChernCap_eq_prod_get_of_mk_eq _ Ls _ hcE
   · exact totalChernCap_eq_prod_get_of_mk_eq _ Ns _ hcF
   · have hiso := Finset.sum_congr rfl fun n (_ : n ∈ Finset.range (Ls.length * Ns.length + 1)) =>
@@ -504,15 +507,16 @@ theorem exists_totalChernCap_tensorObj_eq_prod_of_chernCapProperties
     refine hiso.trans ?_
     rw [← totalChernCap, totalChernCap_eq_prod_of_mk_eq _ _ _ _
       (length_flatMap_map_add Ls Ns
-        (fun L => chernCap.{u, v} L.1 1
-          (isFiniteLocallyFreeOfRank_one_of_isInvertibleModule (goodSpace hP) L.2) 1)
-        (fun L => chernCap.{u, v} L.1 1
-          (isFiniteLocallyFreeOfRank_one_of_isInvertibleModule (goodSpace hP) L.2) 1))
+        (fun L => chernCap.{u, v} L.val 1
+          (isFiniteLocallyFreeOfRank_one_of_isInvertibleModule (goodSpace hP) L.property) 1)
+        (fun L => chernCap.{u, v} L.val 1
+          (isFiniteLocallyFreeOfRank_one_of_isInvertibleModule (goodSpace hP) L.property) 1))
       (hcEF.trans (congrArg List.prod (map_flatMap_map_add_one_add_C_mul_X Ls Ns
-        (fun L => chernCap.{u, v} L.1 1
-          (isFiniteLocallyFreeOfRank_one_of_isInvertibleModule (goodSpace hP) L.2) 1)
-        (fun L => chernCap.{u, v} L.1 1
-          (isFiniteLocallyFreeOfRank_one_of_isInvertibleModule (goodSpace hP) L.2) 1)).symm)),
+        (fun L => chernCap.{u, v} L.val 1
+          (isFiniteLocallyFreeOfRank_one_of_isInvertibleModule (goodSpace hP) L.property) 1)
+        (fun L => chernCap.{u, v} L.val 1
+          (isFiniteLocallyFreeOfRank_one_of_isInvertibleModule (goodSpace hP) L.property)
+            1)).symm)),
       map_flatMap_map_add_one_add]
 
 end AlgebraicGeometry.Space.PrivateChern

@@ -130,7 +130,7 @@ theorem hasTorAmplitude_of_hasTorAmplitudeOnQuasicoherent {X : Scheme.{u}}
     Stacks.Cohomology.TorAmplitude.HasTorAmplitude X.toRingedSpace E a b :=
   Stacks.Cohomology.TorAmplitude.hasTorAmplitude_of_iSup_eq_top X.toRingedSpace E a b
     (fun U : X.affineOpens => (U : X.Opens)) (iSup_affineOpens_eq_top X)
-    fun U => hasTorAmplitude_derivedRestrictModules_of_tests (U : X.Opens) U.2 E a b hqc h
+    fun U => hasTorAmplitude_derivedRestrictModules_of_tests (U : X.Opens) U.property E a b hqc h
 
 /-- **Stacks 08EA.** Let `X` be a quasi-separated scheme, `E` an object of `D_QCoh(𝒪_X)` and
 `a ≤ b`. The following are equivalent:

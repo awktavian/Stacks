@@ -126,7 +126,7 @@ theorem isLocallyBijective_homEquiv_symm_of_comm (J : GrothendieckTopology D)
   have hc₁ : (adj.homEquiv _ _).symm d₁ =
       (pullback σ).map e.hom ≫ (adj.homEquiv _ _).symm d₂ ≫ e'.inv := by
     rw [← Category.assoc, hmate, Category.assoc, Iso.hom_inv_id, Category.comp_id]
-  show Presheaf.IsLocallyInjective J ((toPresheaf R').map ((adj.homEquiv _ _).symm d₁)) ∧
+  change Presheaf.IsLocallyInjective J ((toPresheaf R').map ((adj.homEquiv _ _).symm d₁)) ∧
     Presheaf.IsLocallySurjective J ((toPresheaf R').map ((adj.homEquiv _ _).symm d₁))
   rw [hc₁]
   obtain ⟨h₂i, h₂s⟩ := h₂
@@ -250,24 +250,24 @@ theorem isLocallyBijective_pullbackComparison_modulePresheafPullback_iff
     (hGsh : Presheaf.IsSheaf (associatedTopology B S hS q (etaleTopology B)) G.presheaf)
     {z z' : 𝒳} (ψ : z ⟶ z') :
     (Presheaf.IsLocallyInjective
-        (SmallEtale.topology E ((f ⋙ q).obj z).left.1 (contains_base B E h S hS (f ⋙ q) z))
+        (SmallEtale.topology E ((f ⋙ q).obj z).left.obj (contains_base B E h S hS (f ⋙ q) z))
         ((PresheafOfModules.toPresheaf _).map
           (restrictModulePullbackComparisonUnivLE B E h S hS (f ⋙ q) hp ψ (etaleTopology B)
             (etaleTopology_le_topology B)
             ((modulePresheafPullback.{u, v, w, v', w', m} B S hS q hq f hp).obj G))) ∧
       Presheaf.IsLocallySurjective
-        (SmallEtale.topology E ((f ⋙ q).obj z).left.1 (contains_base B E h S hS (f ⋙ q) z))
+        (SmallEtale.topology E ((f ⋙ q).obj z).left.obj (contains_base B E h S hS (f ⋙ q) z))
         ((PresheafOfModules.toPresheaf _).map
           (restrictModulePullbackComparisonUnivLE B E h S hS (f ⋙ q) hp ψ (etaleTopology B)
             (etaleTopology_le_topology B)
             ((modulePresheafPullback.{u, v, w, v', w', m} B S hS q hq f hp).obj G)))) ↔
     (Presheaf.IsLocallyInjective
-        (SmallEtale.topology E (q.obj (f.obj z)).left.1 (contains_base B E h S hS q (f.obj z)))
+        (SmallEtale.topology E (q.obj (f.obj z)).left.obj (contains_base B E h S hS q (f.obj z)))
         ((PresheafOfModules.toPresheaf _).map
           (restrictModulePullbackComparisonUnivLE B E h S hS q hq (f.map ψ) (etaleTopology B)
             (etaleTopology_le_topology B) G)) ∧
       Presheaf.IsLocallySurjective
-        (SmallEtale.topology E (q.obj (f.obj z)).left.1 (contains_base B E h S hS q (f.obj z)))
+        (SmallEtale.topology E (q.obj (f.obj z)).left.obj (contains_base B E h S hS q (f.obj z)))
         ((PresheafOfModules.toPresheaf _).map
           (restrictModulePullbackComparisonUnivLE B E h S hS q hq (f.map ψ) (etaleTopology B)
             (etaleTopology_le_topology B) G))) := by
@@ -369,8 +369,10 @@ variable {𝒳 𝒴 : AlgebraicStacks.{u, w} B S hS} (f : 𝒳 ⟶ 𝒴)
 
 /-- **Stacks 0771, part (3)**, on `Mod(𝒳_ét, 𝒪_𝒳)`: the inverse image along a 1-morphism of
 algebraic stacks of the étale sites carries `LQCoh^fbc(𝒪_𝒴)` into `LQCoh^fbc(𝒪_𝒳)`. -/
-@[stacks 0771 "part (3), on Mod(𝒳_ét, 𝒪_𝒳), with the flat base change property of 0762 read on \
-  sheaves; the module sections in the universe of the schemes"]
+@[stacks 0771 "part (3), on Mod(𝒳_ét, 𝒪_𝒳): f^* carries LQCoh^fbc(𝒪_𝒴) into LQCoh^fbc(𝒪_𝒳) for \
+  every 1-morphism f of algebraic stacks, with the flat base change property of 0762 read on \
+  sheaves; the module sections in the universe of the schemes. The induced functor is \
+  lqcohSheafFbcEtaleModulesPullback"]
 theorem lqcohSheafFbcEtaleModules_stackModuleInverseImage (F : StackModules B S hS .etale 𝒴)
     (hF : lqcohSheafFbcEtaleModules.{u, w, u} B E h S hS 𝒴 F) :
     lqcohSheafFbcEtaleModules.{u, w, u} B E h S hS 𝒳
@@ -382,8 +384,10 @@ theorem lqcohSheafFbcEtaleModules_stackModuleInverseImage (F : StackModules B S 
 
 /-- **Stacks 0771, part (3)**, on `Mod(𝒪_𝒳)`: the inverse image along a 1-morphism of algebraic
 stacks of the fppf sites carries `LQCoh^fbc(𝒪_𝒴)` into `LQCoh^fbc(𝒪_𝒳)`. -/
-@[stacks 0771 "part (3), on Mod(𝒪_𝒳), with the flat base change property of 0762 read on \
-  sheaves; the module sections in the universe of the schemes"]
+@[stacks 0771 "part (3), on Mod(𝒪_𝒳): f^* carries LQCoh^fbc(𝒪_𝒴) into LQCoh^fbc(𝒪_𝒳) for every \
+  1-morphism f of algebraic stacks, with the flat base change property of 0762 read on sheaves; \
+  the module sections in the universe of the schemes. The induced functor is \
+  lqcohSheafFbcFppfModulesPullback"]
 theorem lqcohSheafFbcFppfModules_fppfModulesPullback (F : fppfModules B S hS 𝒴)
     (hF : lqcohSheafFbcFppfModules.{u, w, u} B E h S hS 𝒴 F) :
     lqcohSheafFbcFppfModules.{u, w, u} B E h S hS 𝒳 ((fppfModulesPullback B S hS f).obj F) :=

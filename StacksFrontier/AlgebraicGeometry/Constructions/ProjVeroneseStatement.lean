@@ -109,8 +109,6 @@ open Stacks.GradedModule (tensorGrading shiftedGrading)
 
 namespace Stacks.Veronese
 
-attribute [local instance_reducible] TopCat.Sheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 universe u v w
 

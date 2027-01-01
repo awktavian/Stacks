@@ -115,7 +115,7 @@ theorem isClosedImmersion_of_forall_scheme {X Y : FppfSheaf B S hS} (f : X ⟶ Y
     (@AlgebraicGeometry.IsClosedImmersion.{u} : MorphismProperty Scheme.{u})
     (BigFppfOver.toScheme B S hS)
   let R := Q.relative (uliftYoneda.{u + 1})
-  have key : ∀ (U : BigFppfOver B S hS) (ξ : (uliftYoneda.{u + 1}).obj U ⟶ Y.1),
+  have key : ∀ (U : BigFppfOver B S hS) (ξ : (uliftYoneda.{u + 1}).obj U ⟶ Y.obj),
       Space.IsAlgebraicSpaceULift.{u + 1} B S hS (pullback ξ f.hom) ∧
         R (pullback.fst ξ f.hom) := by
     intro U ξ
@@ -124,13 +124,13 @@ theorem isClosedImmersion_of_forall_scheme {X Y : FppfSheaf B S hS} (f : X ⟶ Y
     have hsq : IsPullback (pullback.fst f g).hom (pullback.snd f g).hom f.hom ξ :=
       (IsPullback.of_hasPullback f g).map
         (sheafToPresheaf (BigFppfOver.topology B S hS) (Type (u + 1)))
-    have hid : IsPullback (pullback.snd f g).hom (𝟙 ((pullback f g).1))
-        (𝟙 ((yonedaSheaf B S hS U).1)) (pullback.snd f g).hom := IsPullback.of_id_snd
+    have hid : IsPullback (pullback.snd f g).hom (𝟙 ((pullback f g).obj))
+        (𝟙 ((yonedaSheaf B S hS U).obj)) (pullback.snd f g).hom := IsPullback.of_id_snd
     refine ⟨Space.isAlgebraicSpaceULift_of_iso B S hS
       (hid.isoPullback.symm ≪≫ hsq.flip.isoPullback)
-      (hrep U (𝟙 ((yonedaSheaf B S hS U).1))), ?_⟩
-    have h₀ : R (pullback.fst (𝟙 ((yonedaSheaf B S hS U).1)) (pullback.snd f g).hom) :=
-      hprop U (𝟙 ((yonedaSheaf B S hS U).1))
+      (hrep U (𝟙 ((yonedaSheaf B S hS U).obj))), ?_⟩
+    have h₀ : R (pullback.fst (𝟙 ((yonedaSheaf B S hS U).obj)) (pullback.snd f g).hom) :=
+      hprop U (𝟙 ((yonedaSheaf B S hS U).obj))
     have h₁ : R ((pullback.snd f g).hom) := by
       rw [← hid.isoPullback_hom_fst]
       exact (R.cancel_left_of_respectsIso hid.isoPullback.hom _).mpr h₀

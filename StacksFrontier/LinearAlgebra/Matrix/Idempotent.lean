@@ -24,7 +24,7 @@ lemma LinearMap.free_range_of_isIdempotentElem {V : Type*} [AddCommGroup V] [Mod
   have : Module.Projective K (range f) :=
     Module.Projective.of_split (range f).subtype f.rangeRestrict <| by
       ext x
-      simp [hf.mem_range_iff.1 x.2]
+      simp [hf.mem_range_iff.1 x.property]
   exact Module.free_of_flat_of_isLocalRing
 
 /-- An idempotent matrix `M` admits a basis of `Kⁿ` whose first `rank M` vectors span the image
@@ -41,12 +41,12 @@ lemma exists_basis_mulVecLin_eq_ite_smul {M : Matrix (Fin n) (Fin n) K} (hM : M 
   have : Module.Finite K (ker M.mulVecLin) := by
     rw [hf.ker_eq_range_one_sub]
     infer_instance
-  have hr : finrank K (range M.mulVecLin) = M.rank := by rw [Matrix.rank]
+  have hr : finrank K (range M.mulVecLin) = M.rank := M.finrank_range_mulVecLin
   have hrn : M.rank ≤ n := M.rank_le_width
   have hk : finrank K (ker M.mulVecLin) = n - M.rank := by
     have := (Submodule.prodEquivOfIsCompl _ _ hf.isCompl).finrank_eq
     rw [Module.finrank_prod, Module.finrank_fin_fun] at this
-    rw [Matrix.rank]
+    rw [← hr]
     omega
   let σ : Fin M.rank ⊕ Fin (n - M.rank) ≃ Fin n := finSumFinEquiv.trans (finCongr (by omega))
   let b := (((finBasisOfFinrankEq K (range M.mulVecLin) hr).prod
@@ -57,7 +57,7 @@ lemma exists_basis_mulVecLin_eq_ite_smul {M : Matrix (Fin n) (Fin n) K} (hM : M 
   rcases k with k | k
   · have hlt : ((σ (Sum.inl k)) : ℕ) < M.rank := by simp [σ]
     simpa [b, hlt, Basis.prod_apply, Submodule.coe_prodEquivOfIsCompl'] using
-      hf.mem_range_iff.1 (finBasisOfFinrankEq K (range M.mulVecLin) hr k).2
+      hf.mem_range_iff.1 (finBasisOfFinrankEq K (range M.mulVecLin) hr k).property
   · have hge : ¬((σ (Sum.inr k)) : ℕ) < M.rank := by simp [σ]
     simp [b, hge, Basis.prod_apply, Submodule.coe_prodEquivOfIsCompl']
 
@@ -106,11 +106,17 @@ We record the linear-algebra heart of the example: for idempotent `M, N`,
 
 This holds over every commutative local ring; the field in the example is a special case.
 
+The geometric statements of the example (the orbit loci are the irreducible components of
+`Spec R`, pairwise disjoint, and are separated by polynomial functions: the trace in
+characteristic `0`, `tr(⋀³ T)` for `n = 3`) are in
+`StacksFrontier.RingTheory.Spectrum.Prime.IdempotentMatrices`.
+
 Here `IsConj M N` unfolds to `∃ g : (Matrix (Fin n) (Fin n) K)ˣ, g * M = N * g`,
 i.e. `g * M * g⁻¹ = N`, which is exactly the `GLₙ`-conjugation action of the
 statement.
 -/
-@[stacks 00GG "linear-algebra part: idempotents are classified by rank"]
+@[stacks 00GG "an idempotent matrix is conjugate to diag(1, …, 1, 0, …, 0), and idempotents are \
+conjugate iff they have the same rank"]
 theorem idempotent_matrices_classified_by_rank
     (M N : Matrix (Fin n) (Fin n) K) (hM : M * M = M) (hN : N * N = N) :
     (IsConj M N ↔ M.rank = N.rank) ∧
@@ -124,7 +130,7 @@ theorem idempotent_matrices_classified_by_rank
 
 /-- The trace of an idempotent matrix over a commutative local ring is its rank, cast to the
 ring. In characteristic zero, distinct ranks therefore give distinct traces. -/
-@[stacks 00GG "the trace separates the orbits in characteristic 0"]
+@[stacks 00GG "the trace of an idempotent matrix is its rank"]
 lemma Matrix.trace_eq_rank_of_isIdempotentElem (M : Matrix (Fin n) (Fin n) K)
     (hM : IsIdempotentElem M) : M.trace = (M.rank : K) := by
   have hf : IsIdempotentElem M.mulVecLin := by
@@ -137,6 +143,6 @@ lemma Matrix.trace_eq_rank_of_isIdempotentElem (M : Matrix (Fin n) (Fin n) K)
     rw [hf.ker_eq_range_one_sub]
     infer_instance
   rw [← Matrix.trace_toLin'_eq, Matrix.toLin'_apply',
-    (LinearMap.IsIdempotentElem.isProj_range _ hf).trace, Matrix.rank]
+    (LinearMap.IsIdempotentElem.isProj_range _ hf).trace, Matrix.finrank_range_mulVecLin]
 
 end

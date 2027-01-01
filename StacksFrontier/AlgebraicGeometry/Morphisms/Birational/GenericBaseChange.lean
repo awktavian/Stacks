@@ -56,13 +56,13 @@ private lemma exists_generic_preimage_specializes {X Y : Scheme.{u}} (f : X ⟶ 
     exists_mem_irreducibleComponents_subset_of_isIrreducible (closure {x})
       isIrreducible_singleton.closure
   let g : genericPoints X := genericPoints.ofComponent ⟨Z, hZ⟩
-  have hgx : g.1 ⤳ x := by
+  have hgx : g.val ⤳ x := by
     rw [specializes_iff_mem_closure, (genericPoints.isGenericPoint_ofComponent ⟨Z, hZ⟩).def]
     exact hxZ (subset_closure (Set.mem_singleton x))
-  have hmem : f g.1 ∈ ({y} : Set Y) := by
+  have hmem : f g.val ∈ ({y} : Set Y) := by
     rw [← range_fromSpecStalk_eq_singleton y hy, Scheme.range_fromSpecStalk]
     simpa only [hxy, Set.mem_ofPred_eq] using hgx.map f.continuous
-  exact ⟨g.1, g.2, hmem, hgx⟩
+  exact ⟨g.val, g.property, hmem, hgx⟩
 
 private lemma exists_generic_section {X Y : Scheme.{u}} (f : X ⟶ Y)
     (x : X) (y : Y) (hxy : f x = y) [IsIso (f.stalkMap x)] :

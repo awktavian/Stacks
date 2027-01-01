@@ -124,7 +124,7 @@ public theorem isKInjective_complementPullback
   set V := complementEtaleObj B i with hV
   set P := (SmallEtale.topology B X.obj X.property).overPullback AddCommGrpCat.{u + 1} V with hP
   set E := (smallEtaleEquivalenceOver B X.obj X.property V).sheafCongr
-    (SmallEtale.topology B V.obj.left.1 V.obj.left.property)
+    (SmallEtale.topology B V.obj.left.obj V.obj.left.property)
     ((SmallEtale.topology B X.obj X.property).over V) AddCommGrpCat.{u + 1} with hE
   have h1 : CochainComplex.IsKInjective ((P.mapHomologicalComplex (ComplexShape.up ℤ)).obj I) :=
     CategoryTheory.SemiRepresentable.isKInjective_overPullback_mapHomologicalComplex_obj.{u + 1,

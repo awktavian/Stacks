@@ -36,6 +36,9 @@ is quasi-separated.
 * [Stacks Project, Tag 03M9](https://stacks.math.columbia.edu/tag/03M9)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -62,9 +65,9 @@ quasi-coherent submodule of `ℱ` of finite type. -/
 @[sga "6 0 2.11" "special case"]
 theorem exists_etaleSubmodule_extension_of_isAffineSpace (hZ : B.Contains (⊤_ Scheme.{u}))
     (V : AlgebraicSpaces B S hS)
-    (hVa : IsAffineSpace B S hS V.1) (U : Subfunctor V.1) (hU : IsOpenSubspace B S hS U)
+    (hVa : IsAffineSpace B S hS V.obj) (U : Subfunctor V.obj) (hU : IsOpenSubspace B S hS U)
     (hUqc : IsQuasiCompactSpace B S hS U.toFunctor)
-    (F : Modules.{u, u} B S hS V.1 V.2) (hF : F.IsQuasicoherentOnSite)
+    (F : Modules.{u, u} B S hS V.obj V.property) (hF : F.IsQuasicoherentOnSite)
     (G : ((etaleModulePullback.{u, u} B S hS (openSubspaceHom B S hS U hU)
       (isEtale_openSubspaceHom B S hS U hU)).obj F).Submodule)
     (hGq : G.toSheafOfModules.IsQuasicoherentOnSite) (hGf : G.toSheafOfModules.IsFiniteType) :
@@ -74,7 +77,7 @@ theorem exists_etaleSubmodule_extension_of_isAffineSpace (hZ : B.Contains (⊤_ 
   have hVqs := isAbsolutelyQuasiSeparated_of_isAffineSpace B S hS hZ hVa
   have hj : IsOpenImmersion B S hS (openSubspaceHom B S hS U hU).hom := hU.2
   have hjqc : IsQuasiCompact B S hS (openSubspaceHom B S hS U hU).hom :=
-    isQuasiCompact_of_isQuasiCompactSpace B S hS hZ V.2 hVqs hUqc _
+    isQuasiCompact_of_isQuasiCompactSpace B S hS hZ V.property hVqs hUqc _
   have hjqs : IsQuasiSeparated B S hS (openSubspaceHom B S hS U hU).hom :=
     isQuasiSeparated_of_mono B S hS _ (mono_of_presheaf_isOpenImmersion hj)
   exact exists_etaleSubmodule_extension_of_isColimit B S hS (openSubspaceHom B S hS U hU) hj
@@ -82,7 +85,7 @@ theorem exists_etaleSubmodule_extension_of_isAffineSpace (hZ : B.Contains (⊤_ 
     (fun H hH => by
       have := hH
       exact nonempty_isColimit_finiteTypeQuasicoherentSubobjectCocone_of_isAffineSpace
-        B S hS V.2 hVa H)
+        B S hS V.property hVa H)
     hUqc F hF G hGq hGf
 
 end AlgebraicGeometry.Space

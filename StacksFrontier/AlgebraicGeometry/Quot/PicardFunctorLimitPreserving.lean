@@ -68,6 +68,9 @@ The index categories are taken in the universe of the schemes, as in Stacks 07V7
 * [Stacks Project, Tag 03L6](https://stacks.math.columbia.edu/tag/03L6)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -84,7 +87,7 @@ private theorem tensorFinitePresentationOnSite_smallEtale :
     TensorFinitePresentationOnSite B S hS := by
   intro Z M N hM hN
   exact Stacks.SheafOfModules.TensorLocalProperties.tensorSheaf_isFinitePresentationOnSite
-    (smallEtaleRingedSite B S hS Z.1 Z.2) M N hM hN
+    (smallEtaleRingedSite B S hS Z.obj Z.property) M N hM hN
 
 namespace PicardSituation
 
@@ -147,9 +150,11 @@ private theorem isAffineHom_system {j k : I} (e : j ⟶ k) :
 include hc hD hC hf in
 /-- **Stacks 07V7 for the base changes `X_{T_i}` along a cofiltered limit of affine test
 schemes**, essential surjectivity. -/
-private theorem exists_model (P : Modules.{u, u} B S hS (s.baseChange c.pt).1 (s.baseChange c.pt).2)
+private theorem exists_model (P : Modules.{u, u} B S hS (s.baseChange c.pt).obj
+    (s.baseChange c.pt).property)
     (hP : P.IsFinitePresentationOnSite) :
-    ∃ (k : I) (Q : Modules.{u, u} B S hS (s.baseChange (D.obj k)).1 (s.baseChange (D.obj k)).2),
+    ∃ (k : I) (Q : Modules.{u, u} B S hS (s.baseChange (D.obj k)).obj
+        (s.baseChange (D.obj k)).property),
       Q.IsFinitePresentationOnSite ∧
         Nonempty (P ≅ (modulePullback B S hS (baseChangeMap s.f (c.π.app k))).obj Q) :=
   ((s.coherentSituation hf).finitePresentationModule_isColimit_baseChange D c B.contains_terminal
@@ -167,7 +172,7 @@ include hc hD hC hf in
 on a stage whose inverse images to `X_T` are isomorphic have isomorphic inverse images to a later
 stage. -/
 private theorem exists_stage_iso (j : I)
-    (M N : Modules.{u, u} B S hS (s.baseChange (D.obj j)).1 (s.baseChange (D.obj j)).2)
+    (M N : Modules.{u, u} B S hS (s.baseChange (D.obj j)).obj (s.baseChange (D.obj j)).property)
     (hM : M.IsFinitePresentationOnSite) (hN : N.IsFinitePresentationOnSite)
     (χ : (modulePullback B S hS (baseChangeMap s.f (c.π.app j))).obj M ≅
       (modulePullback B S hS (baseChangeMap s.f (c.π.app j))).obj N) :
@@ -194,7 +199,7 @@ private theorem baseChangeMap_cone_comp {i k : I} (t : k ⟶ i) :
 omit [IsCofiltered I] in
 /-- The inverse image along the projection to a stage, read through a transition morphism. -/
 private def conePullbackIso {i k : I} (t : k ⟶ i)
-    (M : Modules.{u, u} B S hS (s.baseChange (D.obj i)).1 (s.baseChange (D.obj i)).2) :
+    (M : Modules.{u, u} B S hS (s.baseChange (D.obj i)).obj (s.baseChange (D.obj i)).property) :
     (modulePullback B S hS (baseChangeMap s.f (c.π.app i))).obj M ≅
       (modulePullback B S hS (baseChangeMap s.f (c.π.app k))).obj
         ((modulePullback B S hS (baseChangeMap s.f (D.map t))).obj M) :=
@@ -209,10 +214,10 @@ inverse image of an invertible module on some `X_{T_k}`. The argument is the ten
 argument of Stacks 0B8K: descend `L` and a tensor inverse `N` by Stacks 07V7, and descend the
 trivialization of `L ⊗ N`. -/
 private theorem exists_invertible_model
-    (L : Modules.{u, u} B S hS (s.baseChange c.pt).1 (s.baseChange c.pt).2)
+    (L : Modules.{u, u} B S hS (s.baseChange c.pt).obj (s.baseChange c.pt).property)
     (hL : IsInvertibleModule (s.baseChange c.pt) L) :
-    ∃ (k : I) (Lk : Modules.{u, u} B S hS (s.baseChange (D.obj k)).1
-        (s.baseChange (D.obj k)).2),
+    ∃ (k : I) (Lk : Modules.{u, u} B S hS (s.baseChange (D.obj k)).obj
+        (s.baseChange (D.obj k)).property),
       IsInvertibleModule (s.baseChange (D.obj k)) Lk ∧
         Nonempty (L ≅ (modulePullback B S hS (baseChangeMap s.f (c.π.app k))).obj Lk) := by
   classical
@@ -236,11 +241,12 @@ private theorem exists_invertible_model
   set fk := smallEtaleRingedToposModulesHom B S hS (baseChangeMap s.f (c.π.app k))
   let key : (modulePullback B S hS (baseChangeMap s.f (c.π.app k))).obj
         ((((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u}
-          ⟨(structureSheaf B S hS (s.baseChange (D.obj k)).1 (s.baseChange (D.obj k)).2).obj,
-            Presheaf.isSheaf_of_isSheaf_comp _ ((structureSheaf B S hS (s.baseChange (D.obj k)).1
-              (s.baseChange (D.obj k)).2).obj) (forget₂ CommRingCat RingCat)
-              ((structureRingPresheaf_isSheaf B S hS (s.baseChange (D.obj k)).1
-                (s.baseChange (D.obj k)).2))⟩).obj Lk)).obj Nk) ≅
+          ⟨(structureSheaf B S hS (s.baseChange (D.obj k)).obj
+              (s.baseChange (D.obj k)).property).obj,
+            Presheaf.isSheaf_of_isSheaf_comp _ ((structureSheaf B S hS (s.baseChange (D.obj k)).obj
+              (s.baseChange (D.obj k)).property).obj) (forget₂ CommRingCat RingCat)
+              ((structureRingPresheaf_isSheaf B S hS (s.baseChange (D.obj k)).obj
+                (s.baseChange (D.obj k)).property))⟩).obj Lk)).obj Nk) ≅
       (modulePullback B S hS (baseChangeMap s.f (c.π.app k))).obj
         (SheafOfModules.unit (structureRingSheaf B S hS (s.baseChange (D.obj k)))) :=
     (Stacks.SheafOfModules.pullbackTensorIso fk).app (Lk, Nk) ≪≫
@@ -270,7 +276,7 @@ private theorem isColimit_picardPresheaf :
     obtain ⟨L, hL, rfl⟩ := exists_picardClass _ x
     obtain ⟨k, Lk, hLk, ⟨e⟩⟩ := exists_invertible_model D c hD hC hc hf L hL
     refine ⟨k, picardClass _ Lk hLk, ?_⟩
-    show s.picardMap (c.π.app k) _ = _
+    change s.picardMap (c.π.app k) _ = _
     rw [picardMap_eq, picardPullback_picardClass]
     exact (picardClass_eq_picardClass_iff _ _ _ _ _).2 ⟨e.symm⟩
   · intro i x y hxy
@@ -284,7 +290,7 @@ private theorem isColimit_picardPresheaf :
       (Stacks.SheafOfModules.isFinitePresentationOnSite_of_isInvertible _ L hL)
       (Stacks.SheafOfModules.isFinitePresentationOnSite_of_isInvertible _ N hN) χ
     refine ⟨k, e, ?_⟩
-    show s.picardMap (D.map e) _ = s.picardMap (D.map e) _
+    change s.picardMap (D.map e) _ = s.picardMap (D.map e) _
     rw [picardMap_eq, picardPullback_picardClass, picardPullback_picardClass]
     exact (picardClass_eq_picardClass_iff _ _ _ _ _).2 ⟨ψ⟩
 
@@ -316,13 +322,13 @@ private theorem affineCoversDescend_schemesOver :
       BigFppfOver.toScheme B S hS) s.fppfTopology := by
   intro I _ _ D c hc hD hC R
   let P := CostructuredArrow.proj (schemeSpaceFunctor B S hS) s.base
-  have hR : R.1.functorPushforward P ∈ BigFppfOver.topology B S hS c.pt.left :=
-    (CostructuredArrow.mem_restrictedTopology_proj_iff _ _ _ c.pt R.1).1 R.2
+  have hR : R.val.functorPushforward P ∈ BigFppfOver.topology B S hS c.pt.left :=
+    (CostructuredArrow.mem_restrictedTopology_proj_iff _ _ _ c.pt R.val).1 R.property
   obtain ⟨i, E, hfin, haff, hE, hER⟩ := affineCoversDescend_bigFppfOver.{u, u, u} B S hS I
     (D ⋙ P) (P.mapCone c) hc hD hC ⟨_, hR⟩
   refine ⟨i, s.liftHypercover E, hfin, haff, s.liftHypercover_mem E hE, fun k => ?_⟩
   rw [← CostructuredArrow.mem_functorPushforward_proj_iff]
-  show (R.1.functorPushforward P).arrows
+  change (R.val.functorPushforward P).arrows
     (P.map (pullback.fst (c.π.app i) ((s.liftHypercover E).f k)))
   rw [show P.map (pullback.fst (c.π.app i) ((s.liftHypercover E).f k)) =
       (PreservesPullback.iso P (c.π.app i) ((s.liftHypercover E).f k)).hom ≫
@@ -334,10 +340,11 @@ private theorem finiteAffineRefinements_schemesOver :
     FiniteAffineRefinements (CostructuredArrow.proj (schemeSpaceFunctor B S hS) s.base ⋙
       BigFppfOver.toScheme B S hS) s.fppfTopology := by
   intro X hX R
-  have hR := (CostructuredArrow.mem_restrictedTopology_proj_iff _ _ _ X R.1).1 R.2
+  have hR := (CostructuredArrow.mem_restrictedTopology_proj_iff _ _ _ X R.val).1 R.property
   obtain ⟨E, hfin, haff, hE, hER⟩ := finiteAffineRefinements_bigFppfOver B S hS X.left hX ⟨_, hR⟩
   exact ⟨s.liftHypercover E, hfin, haff, s.liftHypercover_mem E hE,
-    fun k => (CostructuredArrow.mem_functorPushforward_proj_liftHom_iff _ _ R.1 (E.f k)).1 (hER k)⟩
+    fun k =>
+        (CostructuredArrow.mem_functorPushforward_proj_liftHom_iff _ _ R.val (E.f k)).1 (hER k)⟩
 
 /-- **The relative Picard functor is limit preserving.** Let `f : X ⟶ B` be a morphism of
 algebraic spaces over `S` which is of finite presentation. For every cofiltered inverse system

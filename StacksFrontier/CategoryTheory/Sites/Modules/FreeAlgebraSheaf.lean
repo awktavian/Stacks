@@ -376,11 +376,11 @@ noncomputable def freeAlgebraSheafHomEquiv (A B : Sheaf J CommRingCat.{w})
     { g : freeAlgebraSheaf J A E ⟶ B // freeAlgebraSheafCoefficientMap J A E ≫ g = a } ≃
       (E ⟶ underlyingPresheaf J B) where
   toFun g := freeAlgebraSheafVariable J A E ≫ Functor.whiskerRight
-    ((sheafToPresheaf J CommRingCat.{w}).map g.1) (forget CommRingCat.{w})
+    ((sheafToPresheaf J CommRingCat.{w}).map g.val) (forget CommRingCat.{w})
   invFun e := ⟨freeAlgebraSheafDesc J A B E a e,
     freeAlgebraSheafCoefficientMap_comp_desc J A B E a e⟩
   left_inv g := Subtype.ext (freeAlgebraSheaf_hom_ext J A B E
-    (by rw [freeAlgebraSheafCoefficientMap_comp_desc, g.2])
+    (by rw [freeAlgebraSheafCoefficientMap_comp_desc, g.property])
     (freeAlgebraSheafVariable_comp_desc J A B E a _))
   right_inv e := freeAlgebraSheafVariable_comp_desc J A B E a e
 

@@ -92,7 +92,7 @@ private theorem isCoherent_pushforward_pointClosure_restrict_of_isAssociatedPoin
     Scheme.Modules.isQuasicoherent_restrictFunctor (j ⁻¹ᵁ V).ι _
   have hover : ∀ y : (j ⁻¹ᵁ V).toScheme,
       y ∈ Stacks.Divisors.associatedPoints
-        ((pointClosureStructureSheaf x).restrict (j ⁻¹ᵁ V).ι) → (y.1 : U) = x := fun y hy =>
+        ((pointClosureStructureSheaf x).restrict (j ⁻¹ᵁ V).ι) → (y.val : U) = x := fun y hy =>
     associatedPoints_pointClosureStructureSheaf_subset x
       ((isAssociatedPoint_restrict_iff (j ⁻¹ᵁ V).ι _ y).mp hy)
   by_cases hxV : x ∈ j ⁻¹ᵁ V
@@ -120,7 +120,7 @@ private theorem isCoherent_pushforward_pointClosure_restrict_of_isAssociatedPoin
   · have hz : Limits.IsZero ((pointClosureStructureSheaf x).restrict (j ⁻¹ᵁ V).ι) := by
       refine (AlgebraicGeometry.isZero_iff_associatedPoints_eq_empty _ _).mpr
         (Set.eq_empty_iff_forall_notMem.mpr fun y hy => hxV ?_)
-      exact hover y hy ▸ y.2
+      exact hover y hy ▸ y.property
     exact CoherentDevissage.isCoherent_of_isZero
       (Functor.map_isZero (Scheme.Modules.pushforward (j ∣_ V)) hz)
 
@@ -139,7 +139,7 @@ theorem isCoherent_pushforward_pointClosure_of_isAssociatedPoint' {U X : Scheme.
     (hF : ((Scheme.Modules.pushforward j).obj F).IsCoherent) :
     ((Scheme.Modules.pushforward j).obj (pointClosureStructureSheaf x)).IsCoherent :=
   isCoherent_pushforward_of_forall_affineOpens j _ fun V =>
-    have : IsAffine (V : X.Opens).toScheme := V.2
+    have : IsAffine (V : X.Opens).toScheme := V.property
     isCoherent_pushforward_pointClosure_restrict_of_isAssociatedPoint j x F hx hF (V : X.Opens)
 
 open PointClosureComparison in

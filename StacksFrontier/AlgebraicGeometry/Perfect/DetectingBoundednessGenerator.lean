@@ -61,27 +61,18 @@ variable {X : Scheme.{u}}
 
 section Reformulations
 
-omit [HasSheafify (Opens.grothendieckTopology X.toPresheafedSpace.carrier) AddCommGrpCat.{u}]
-  [(Opens.grothendieckTopology X.toPresheafedSpace.carrier).WEqualsLocallyBijective
-    AddCommGrpCat.{u}] in
 /-- `Hom(P⟦-i⟧, E)` vanishes exactly when `Ext^i(P, E)` does. -/
 theorem subsingleton_shiftedHom_iff_ext (P E : DerivedCategory (StructureSheafModules X.sheaf))
     (i : ℤ) : Subsingleton (P⟦-i⟧ ⟶ E) ↔ Subsingleton (DerivedCategory.Ext P E i) :=
   ((shiftEquiv' (DerivedCategory (StructureSheafModules X.sheaf)) (-i) i
     (by omega)).toAdjunction.homEquiv P E).subsingleton_congr
 
-omit [HasSheafify (Opens.grothendieckTopology X.toPresheafedSpace.carrier) AddCommGrpCat.{u}]
-  [(Opens.grothendieckTopology X.toPresheafedSpace.carrier).WEqualsLocallyBijective
-    AddCommGrpCat.{u}] in
 /-- `E ∈ D^-(𝒪_X)` exactly when its cohomology sheaves vanish in all large degrees. -/
 theorem minus_iff_bdd (E : DerivedCategory (StructureSheafModules X.sheaf)) :
     (DerivedCategory.TStructure.t (C := StructureSheafModules X.sheaf)).minus E ↔
       Bdd atTop E :=
   (DerivedCategory.minus_iff E).trans eventually_atTop.symm
 
-omit [HasSheafify (Opens.grothendieckTopology X.toPresheafedSpace.carrier) AddCommGrpCat.{u}]
-  [(Opens.grothendieckTopology X.toPresheafedSpace.carrier).WEqualsLocallyBijective
-    AddCommGrpCat.{u}] in
 /-- `E ∈ D^+(𝒪_X)` exactly when its cohomology sheaves vanish in all small degrees. -/
 theorem plus_iff_bdd (E : DerivedCategory (StructureSheafModules X.sheaf)) :
     (DerivedCategory.TStructure.t (C := StructureSheafModules X.sheaf)).plus E ↔
@@ -400,8 +391,12 @@ Generation of `D_QCoh(𝒪_X)` by `G` is the hypothesis that an object of `D(�
 quasi-coherent cohomology receiving only zero morphisms from the shifts of `G` is zero, and
 `E ∈ D_QCoh(𝒪_X)` is quasi-coherence of the cohomology sheaves of `E`. `RHom_X(G, E)` is the
 global derived hom, read in `D(ℤ)`; `D^+(ℤ)` is the property `plus` of the canonical
-t-structure on `D(AddCommGrpCat)`. -/
-@[stacks 0GEQ]
+t-structure on `D(AddCommGrpCat)`.
+
+This is the full statement of Stacks 0GEQ: all seven of its conditions, under exactly its
+hypotheses. -/
+@[stacks 0GEQ "the full statement: the equivalence of conditions (1) to (7), with (7) split \
+into (a), (b) and (c), for every perfect P"]
 theorem tfae_plus_of_isPerfect_generator
     (hqc : CompactSpace X) (hqs : QuasiSeparatedSpace X)
     (G E : DerivedCategory (StructureSheafModules X.sheaf))

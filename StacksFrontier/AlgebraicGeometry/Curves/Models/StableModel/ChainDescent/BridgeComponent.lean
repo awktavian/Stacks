@@ -41,7 +41,7 @@ bridge `C` indexes a one-dimensional irreducible component of `X`, with closure 
 `C`, and `C` is isomorphic over `X` to the reduced component at `ζ`. -/
 theorem exists_genericPointsOne_reducedComponent_iso_of_isRationalBridge
     (hdim : topologicalKrullDim X = 1) {C : X.IdealSheafData} (hC : IsRationalBridge k X C) :
-    ∃ ζ : genericPointsOne X, closure ({ζ.1} : Set X) = (C.support : Set X) ∧
+    ∃ ζ : genericPointsOne X, closure ({ζ.val} : Set X) = (C.support : Set X) ∧
       ∃ ψ : C.subscheme ⟶ reducedComponent X ζ, IsIso ψ ∧
         ψ ≫ reducedComponentι X ζ = C.subschemeι := by
   have : IsIntegral C.subscheme := hC.isIntegral
@@ -56,7 +56,7 @@ restriction of an invertible `𝒪_X`-module `L` to the rational bridge `C` has 
 then `L|_C ≅ 𝒪_C` ([Stacks, Tag 0C6M] over the field `H⁰(C, 𝒪_C)`). -/
 theorem nonempty_pullback_subschemeι_iso_unit_of_isRationalBridge
     (hdim : topologicalKrullDim X = 1) (C : X.IdealSheafData) (hC : IsRationalBridge k X C)
-    (L : X.Modules) [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    (L : X.Modules) [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     (hdeg : haveI := SheafOfModules.isInvertible_pullback C.subschemeι L
       invertibleCurveDegree k (C.subschemeι ≫ (X ↘ Spec (.of k)))
         (topologicalKrullDim_subscheme_eq_one_of_isRationalBridge k X hdim hC).le
@@ -77,7 +77,7 @@ theorem nonempty_pullback_subschemeι_iso_unit_of_isRationalBridge
     infer_instance
   have hf : C.subscheme.toSpecΓ ≫ Spec.map (CommRingCat.ofHom (algebraMap k Γ(C.subscheme, ⊤))) =
       fC := by
-    show C.subscheme.toSpecΓ ≫ Spec.map ((Scheme.ΓSpecIso (.of k)).inv ≫ fC.appTop) = fC
+    change C.subscheme.toSpecΓ ≫ Spec.map ((Scheme.ΓSpecIso (.of k)).inv ≫ fC.appTop) = fC
     rw [Spec.map_comp, ← Category.assoc, ← Scheme.toSpecΓ_naturality]
     simp
   have : Module.Finite k Γ(C.subscheme, ⊤) := (isField_and_finite_globalSections k fC).2

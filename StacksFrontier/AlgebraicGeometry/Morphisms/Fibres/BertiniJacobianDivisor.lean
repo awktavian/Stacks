@@ -126,7 +126,7 @@ theorem isRegularLocalRing_stalk_subscheme_of_eq_comap_zeroScheme
   let e : (Z.comap f).subscheme ≅ Z.subscheme :=
     Z.comapIso f ≪≫ asIso (CategoryTheory.Limits.pullback.snd f Z.subschemeι)
   have hcomp : e.hom ≫ Z.subschemeι = (Z.comap f).subschemeι ≫ f := by
-    show ((Z.comapIso f).hom ≫ CategoryTheory.Limits.pullback.snd f Z.subschemeι) ≫ _ = _
+    change ((Z.comapIso f).hom ≫ CategoryTheory.Limits.pullback.snd f Z.subschemeι) ≫ _ = _
     rw [Scheme.IdealSheafData.comapIso_hom_snd,
       Scheme.IdealSheafData.subschemeMap_subschemeι]
   have hpt : Z.subschemeι.base (e.hom.base z) = f.base ((Z.comap f).subschemeι.base z) := by
@@ -183,7 +183,7 @@ theorem surjective_algebraMap_residueFieldParameterBase [IsAlgClosed D.k]
             ↥(D.parameterBase.residueField ((D.universalFamilyMapOver W).base w)) c) =
         algebraMap D.k ↥((D.universalDivisorSchemeOver W).toScheme.residueField w) c := by
     intro c
-    show (D.universalFamilyMapOver W).residueFieldMap w
+    change (D.universalFamilyMapOver W).residueFieldMap w
         (D.parameterBase.Γevaluation ((D.universalFamilyMapOver W).base w)
           ((𝔸(D.basisIndex; Spec (.of D.k)) ↘ Spec (.of D.k)).appTop
             ((Scheme.ΓSpecIso (.of D.k)).inv c))) = _
@@ -228,7 +228,7 @@ theorem Γevaluation_evalCoordForm (M : D.basisIndex → Fin (n + 1) → D.k) (j
         D.parameterSpace.Γevaluation p
           ((𝔸(D.basisIndex; D.X) ↘ D.X).appTop (D.constSection t)) := by
     intro t
-    show (AffineSpace.map D.basisIndex D.toBase).residueFieldMap p
+    change (AffineSpace.map D.basisIndex D.toBase).residueFieldMap p
         (D.parameterBase.Γevaluation ((AffineSpace.map D.basisIndex D.toBase).base p)
           ((𝔸(D.basisIndex; Spec (.of D.k)) ↘ Spec (.of D.k)).appTop
             ((Scheme.ΓSpecIso (.of D.k)).inv t))) = _
@@ -238,7 +238,7 @@ theorem Γevaluation_evalCoordForm (M : D.basisIndex → Fin (n + 1) → D.k) (j
           (D.residueCoord ((AffineSpace.map D.basisIndex D.toBase).base p) i.down) =
         D.parameterSpace.Γevaluation p (AffineSpace.coord D.X i) := by
     intro i
-    show (AffineSpace.map D.basisIndex D.toBase).residueFieldMap p
+    change (AffineSpace.map D.basisIndex D.toBase).residueFieldMap p
         (D.parameterBase.Γevaluation ((AffineSpace.map D.basisIndex D.toBase).base p)
           (AffineSpace.coord (Spec (.of D.k)) (ULift.up i.down))) = _
     rw [Scheme.Γevaluation_naturality_apply, AffineSpace.map_appTop_coord]
@@ -314,7 +314,7 @@ theorem notMem_maximalSqSmul_constCoeffSection {m : ℕ}
       (fun i : D.basisIndex => baseGerm D.toBase x (c i) •
         (D.L.presheaf.Γgerm x).hom (D.sectionOf (D.basis i.down)))).symm
   rw [evalCoord_apply]
-  show Submodule.Quotient.mk (p := maximalSqSmul D.L x) _ = 0
+  change Submodule.Quotient.mk (p := maximalSqSmul D.L x) _ = 0
   rw [Submodule.Quotient.mk_eq_zero, hsum]
   exact hmem
 
@@ -377,7 +377,7 @@ theorem isRegularLocalRing_stalk_of_smooth [IsAlgClosed D.k] [Smooth D.toBase] (
   let : Algebra D.k ↑(D.X.residueField y) :=
     ((Scheme.ΓSpecIso (.of D.k)).inv ≫ D.toBase.appTop ≫ D.X.Γevaluation y).hom.toAlgebra
   refine (smoothAt_iff_isRegularLocalRing_stalk D.toBase y
-    (Algebra.isSeparableExtension_of_perfectField D.k _)).mp ?_
+    (Algebra.isTranscendentalSeparable_of_perfectField D.k _)).mp ?_
   refine (Stacks.SmoothAtJacobian.condition1_iff_mem_smoothLocus D.toBase y).mpr ?_
   rw [Scheme.Hom.smoothLocus_eq_top]
   trivial
@@ -469,7 +469,7 @@ theorem jacobianAtDivisor [IsAlgClosed D.k] [Smooth D.toBase] {n m : ℕ}
           ((D.universalFamilyMapOver W).base w)).Γevaluation z).hom.toAlgebra
   refine (smoothAt_iff_isRegularLocalRing_stalk
     (D.residueCoordDivisorToBase ((D.universalFamilyMapOver W).base w)) z
-    (Algebra.isSeparableExtension_of_perfectField _ _)).mpr ?_
+    (Algebra.isTranscendentalSeparable_of_perfectField _ _)).mpr ?_
   refine D.isRegularLocalRing_stalk_residueCoordDivisor _ hsurj c hc z ?_ hgerm
   have h1 : (D.universalDivisor.comap (D.fibreParameterMap
           ↥(D.parameterBase.residueField ((D.universalFamilyMapOver W).base w))
@@ -484,7 +484,7 @@ theorem jacobianAtDivisor [IsAlgClosed D.k] [Smooth D.toBase] {n m : ℕ}
         (D.residueCoord ((D.universalFamilyMapOver W).base w)))).w, Category.assoc]
     rfl
   refine (congrArg (fun φ : _ ⟶ D.X => φ.base z) h1).trans ?_
-  show D.parameterProjection.base (D.universalDivisor.subschemeι.base
+  change D.parameterProjection.base (D.universalDivisor.subschemeι.base
     ((D.specializedToUniversal _
       (D.residueCoord ((D.universalFamilyMapOver W).base w))).base z)) = x
   rw [hz]
@@ -523,11 +523,9 @@ dimension exactly `n` at each of its closed points, and `n + 1 ≤ dim V`. The s
 of these — it runs the count on one irreducible component at a time and reads `n + 1 ≤ dim V`
 off the surjectivity of `ev_x` — so `hdim` is an equidimensionality assumption added here and
 `hnr` a numerical one. `[IsAlgClosed D.k]` is the case the source reduces to by
-[Stacks, Tag 02FY], a reduction not formalized here. -/
--- The `@[stacks 0FD6]` registration is deliberately absent here: this statement assumes its
--- own input, and the pointwise carriers (:612, :673) and
--- forGeneral_smooth_specializedDivisor_of_basis (BertiniFieldBaseChangeDescent.lean:276) assume
--- no dimension data.
+[Stacks, Tag 02FY], a reduction carried out in `BertiniFieldBaseChangeDescent`; the tag itself
+is `Stacks.Bertini.FamilyDivisors.forGeneral_smooth_specializedDivisor_of_isImmersion_`
+`canonicalMorphism`. -/
 theorem forGeneral_smooth_specializedDivisor_of_generates [IsAlgClosed D.k] [Smooth D.toBase]
     [QuasiCompact D.toBase] [NoetherianSpace D.universalDivisorScheme]
     (hgen : D.Generates) {m n : ℕ} (hm : Module.finrank D.k D.V = m + 1)
@@ -603,13 +601,11 @@ that theorem, and in addition:
   equidimensionality, no bound on `dim X`, and no numerical hypothesis `n + 1 ≤ dim V` remain.
 
 What remains in the signature and is **not** a hypothesis of the source: `[IsAlgClosed D.k]`,
-the case the source reduces to by [Stacks, Tag 02FY], a reduction not formalized here; and that
-hypothesis (3) is taken at the standing basis of the linear system read through `Fin (m + 1)`
-rather than at an arbitrary basis. -/
-@[stacks 0FD6 "the conclusion from hypotheses (2) and (3) with no proof obligation assumed and \
-no dimension data assumed -- the whole of the source's proof is discharged, the count being run \
-at each closed point with the local dimension of X there -- but over an algebraically closed \
-field, and with (3) taken at the standing basis; the source assumes neither of those two"]
+the case the source reduces to by [Stacks, Tag 02FY], a reduction carried out in
+`BertiniFieldBaseChangeDescent`; and that hypothesis (3) is taken at the standing basis of the
+linear system read through `Fin (m + 1)` rather than at an arbitrary basis. The tag itself is
+`Stacks.Bertini.FamilyDivisors.forGeneral_smooth_specializedDivisor_of_isImmersion_`
+`canonicalMorphism`. -/
 theorem forGeneral_smooth_specializedDivisor_of_generates_pointwise [IsAlgClosed D.k]
     [Smooth D.toBase] [QuasiCompact D.toBase] (hgen : D.Generates) {m : ℕ}
     (hm : Module.finrank D.k D.V = m + 1)
@@ -663,21 +659,9 @@ source's argument is discharged, and so is all the dimension data: no equidimens
 no bound on `dim X`, no inequality `n + 1 ≤ dim V`, and no Noetherianness of `H_univ` is
 assumed, the count being run at each closed point of `X` with the local dimension of `X` there.
 `[IsAlgClosed D.k]` is the case the source reduces to by [Stacks, Tag 02FY]; that reduction is
-**not** formalized here, and it is not a loose end but a development of its own — it needs the
-base change of the standing situation along `k → k̄`, which nothing in the library constructs,
-and above all the transfer of hypothesis (3) itself, for which the base-change compatibility of
-`AlgebraicGeometry.toProjectiveSpaceOfModule` is missing. -/
-@[stacks 0FD6 "the conclusion from hypotheses (2) and (3) with no proof obligation and no \
-dimension data assumed, and with (3) at an arbitrary basis of the linear system -- the whole of \
-the source's proof is discharged, the count being run at each closed point with the local \
-dimension of X there. TWO hypotheses here are not the source's: that k is algebraically closed, \
-the case Tag 02FY reduces to, and [QuasiCompact D.toBase]. Situation 0G47 assumes only that X \
-is a scheme over k and Tag 0FD6 adds only smoothness, so quasi-compactness is an addition; it \
-is NOT clause (1) of this project's Hypotheses bundle, which is Tag 0G4F's hypothesis, not \
-0G47's standing situation. (3) is also still spelled at a basis rather than on the intrinsic \
-morphism phi_(L, psi), but that is now only a spelling: the two agree by \
-Stacks.Bertini.FamilyDivisors.isImmersive_congr_basis, so the hypothesis does not depend on \
-which basis it is read at"]
+carried out in `BertiniFieldBaseChangeImmersion` and `BertiniFieldBaseChangeDescent`, and the tag
+itself is `Stacks.Bertini.FamilyDivisors.forGeneral_smooth_specializedDivisor_of_isImmersion_`
+`canonicalMorphism`. -/
 theorem forGeneral_smooth_specializedDivisor_of_generates_pointwise_of_basis [IsAlgClosed D.k]
     [Smooth D.toBase] [QuasiCompact D.toBase] (hgen : D.Generates) {m : ℕ}
     (b : Module.Basis (Fin (m + 1)) D.k D.V)

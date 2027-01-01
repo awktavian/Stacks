@@ -233,7 +233,7 @@ theorem isLocallySurjective_moduleFMap_of_isLocallySurjective_moduleComparison
   rw [Opens.mem_grothendieckTopology] at hcov
   obtain ⟨Z, i, hZ, hx₀Z⟩ := hcov x₀ (by rwa [Opens.mem_map, hx₀])
   obtain ⟨V₁, hV₁open, hV₁⟩ :=
-    (g.hom.targetHom.hom.isClosedEmbedding).isInducing.isOpen_iff.mp Z.2
+    (g.hom.targetHom.hom.isClosedEmbedding).isInducing.isOpen_iff.mp Z.is_open'
   have hxV₁ : x ∈ (⟨V₁, hV₁open⟩ : B.obj.thickening.target.scheme.Opens) := by
     rw [← hx₀]
     exact hV₁.ge hx₀Z

@@ -240,7 +240,7 @@ theorem exists_basis_residueField_cotangent [Algebra.Smooth R B] [Algebra.Smooth
   have := finite_cotangent_ker_quotientLift I π hπ
   set M := (RingHom.ker (quotientLift I π).toRingHom).Cotangent
   let v : RingHom.ker π.toRingHom → q.ResidueField ⊗[B] M := fun j =>
-    (1 : q.ResidueField) ⊗ₜ[B] Ideal.toCotangent _ ⟨_, mk_mem_ker_quotientLift I π j.2⟩
+    (1 : q.ResidueField) ⊗ₜ[B] Ideal.toCotangent _ ⟨_, mk_mem_ker_quotientLift I π j.property⟩
   have hv : Submodule.span q.ResidueField (Set.range v) = ⊤ := by
     rw [eq_top_iff]
     rintro x -
@@ -256,7 +256,7 @@ theorem exists_basis_residueField_cotangent [Algebra.Smooth R B] [Algebra.Smooth
   obtain ⟨κ', a, -, hspan, hli⟩ := exists_linearIndependent' q.ResidueField v
   have : Finite κ' := hli.finite
   let e := Finite.equivFin κ'
-  refine ⟨Nat.card κ', fun i => (a (e.symm i)).1, fun i => (a (e.symm i)).2, ?_, ?_⟩
+  refine ⟨Nat.card κ', fun i => (a (e.symm i)).val, fun i => (a (e.symm i)).property, ?_, ?_⟩
   · exact hli.comp _ e.symm.injective
   · rw [← hv, ← hspan]
     exact congrArg _ (e.symm.surjective.range_comp (v ∘ a))

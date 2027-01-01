@@ -117,11 +117,11 @@ private theorem isPerfect_derivedPushforward_of_baseChange {X S X' S' : Scheme.{
     (isQuasicoherent_homology_derivedPushforward_of_qcqs g)
     (isQuasicoherent_homology_derivedPullback' g) (isQuasicoherent_homology_derivedPullback' g')
     sq.w
-  have : IsIso T.natTrans := isIso_quasiCoherentDerivedBaseChange_natTrans _ _ _ _ sq
+  have : IsIso T := isIso_quasiCoherentDerivedBaseChange_natTrans _ _ _ _ sq
     (torIndependent_of_flat_left f' g)
   exact isPerfect_of_iso ((ObjectProperty.ι (DerivedCategoryB.derivedCategoryB (A := S.Modules)
       (SheafOfModules.isQuasicoherent S.ringCatSheaf))).mapIso
-      (asIso (T.natTrans.app ⟨E', hqc⟩)) ≪≫ (derivedPushforward f).mapIso eE)
+      (asIso (NatTrans.app T ⟨E', hqc⟩)) ≪≫ (derivedPushforward f).mapIso eE)
     (RingedSpace.KFlatDerivedPullback.isPerfect_derivedPullback
       (hX := Scheme.Modules.hasDerivedCategory S)
       (hY := Scheme.Modules.hasDerivedCategory S') g.toLRSHom.toShHom _ hN)
@@ -234,7 +234,10 @@ finite presentation, and let `E ∈ D(𝒪_X)` be `S`-perfect. Then `Rf_*E` is a
 `D(𝒪_S)` and its formation commutes with arbitrary base change: for every cartesian square
 `X' = X ×_S S'` the base change map `Lg^*Rf_*E ⟶ Rf'_*L(g')^*E` of [Stacks, Tag 08HY] is an
 isomorphism. -/
-@[stacks 0DJT]
+@[stacks 0DJT "f flat, proper and locally of finite presentation (finite presentation, as \
+IsProper gives quasi-compact and quasi-separated) over an arbitrary base, E S-perfect: Rf_*E is \
+perfect, and for every cartesian square X' = X ×_S S' the base change map \
+Lg^*Rf_*E → Rf'_*L(g')^*E of Tag 08HY is an isomorphism"]
 theorem isPerfect_derivedPushforward_and_isIso_derivedBaseChangeMap {X S : Scheme.{u}}
     (f : X ⟶ S) [Flat f] [IsProper f] [LocallyOfFinitePresentation f]
     (E : DerivedCategory (StrictlyPerfect.OXMod.{u, u} X.toRingedSpace))

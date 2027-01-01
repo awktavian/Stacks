@@ -31,9 +31,9 @@ condition `(α)` of Stacks 03JX, which is what the argument uses; see the implem
 of `StacksFrontier/AlgebraicGeometry/Spaces/Decent/Specializations.lean` for the relation
 between that predicate, condition `(γ)` and `AlgebraicGeometry.Space.IsDecentSpace`.
 
-The Kolmogorov property is Mathlib's `T0Space`, which is the first half of
-`StacksSober` — soberness in the sense of Stacks 004X — through
-`stacksSober_iff_t0_and_quasiSober`.
+The Kolmogorov property is Mathlib's `T0Space`, which is the first half of soberness in the
+sense of Stacks 004X, `T0Space` together with `QuasiSober` by
+`sober_iff_t0Space_and_quasiSober`.
 
 ## References
 

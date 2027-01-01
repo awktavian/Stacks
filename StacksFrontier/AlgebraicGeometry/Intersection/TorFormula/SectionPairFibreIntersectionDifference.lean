@@ -63,15 +63,15 @@ component of which is contained in the section `s₁` or the section `s₂`. -/
 def IsSectionPairFibreIntersectionDifference (s₁ s₂ : X ⟶ projectiveLineProduct p)
     (β : CycleGroup C p k) : Prop :=
   ∃ (α : CycleGroup C (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) (k + 1))
-    (_ : ∀ x ∈ Function.support α.1,
+    (_ : ∀ x ∈ Function.support α.val,
       ¬ Set.range (integralComponentAt x).subschemeι ⊆ Set.range s₁)
-    (_ : ∀ x ∈ Function.support α.1,
+    (_ : ∀ x ∈ Function.support α.val,
       ¬ Set.range (integralComponentAt x).subschemeι ⊆ Set.range s₂)
     (m₁ : haveI : IsLocallyNoetherian (projectiveLineProduct p) :=
             LocallyOfFiniteType.isLocallyNoetherian
               (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p)
           torFormulaCycleIntersectionProduct C
-              (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) hY k α.1
+              (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) hY k α.val
               (@Function.locallyFinsuppWithin.single (projectiveLineProduct p) _ ℤ
                 (Classical.decEq _) _ (s₁ (genericPoint X)) (1 : ℤ)) ∈
             cyclesOfDimension C (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) k)
@@ -79,7 +79,7 @@ def IsSectionPairFibreIntersectionDifference (s₁ s₂ : X ⟶ projectiveLinePr
             LocallyOfFiniteType.isLocallyNoetherian
               (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p)
           torFormulaCycleIntersectionProduct C
-              (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) hY k α.1
+              (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) hY k α.val
               (@Function.locallyFinsuppWithin.single (projectiveLineProduct p) _ ℤ
                 (Classical.decEq _) _ (s₂ (genericPoint X)) (1 : ℤ)) ∈
             cyclesOfDimension C (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) k),

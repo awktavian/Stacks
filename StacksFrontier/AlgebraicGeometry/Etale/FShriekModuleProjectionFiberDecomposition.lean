@@ -103,37 +103,37 @@ public def modFiniteSupportFiberIso (F : ModuleSheaf.{u, v, max (u + 1) v} B X �
       Stacks.ModuleCatLift.presheafFiber_map_presheafModuleSmul] at hnat
     exact Stacks.comp_intertwine _ _ _ _ _ hnat
       (finiteSupportStalkToFiberStalks_natural.{u, max (u + 1) v} B f s (fun _ => inferInstance)
-        (Stacks.ModuleCatLift.sheafScalarEnd Λ (SmallEtale.topology B X.obj X.property) F r))
+        (Stacks.ModuleCatLift.sheafScalarEnd Λ (SmallEtale.topology B X.obj X.property) F r).asHom)
 
 /-- **The `Λ`-linear germ decomposition on a generator** is the family of germs of the supported
 section: this is `AlgebraicGeometry.SmallEtale.modFiniteSupportGenerator_comp_presheafFiber`,
 read through the `Λ`-linear lift. -/
 public theorem modFiniteSupportGenerator_comp_modFiniteSupportFiberIso
     (F : ModuleSheaf.{u, v, max (u + 1) v} B X Λ) (s : GeometricPoint Y.obj)
-    (U : (geometricPointFiber B Y.obj Y.property s).Elements) (E : FiniteSupport B f U.1) :
-    modFiniteSupportGenerator B Λ f F U.1 E ≫
+    (U : (geometricPointFiber B Y.obj Y.property s).Elements) (E : FiniteSupport B f U.obj) :
+    modFiniteSupportGenerator B Λ f F U.obj E ≫
         (forget₂ (ModuleCat.{max (u + 1) v} Λ) AddCommGrpCat.{max (u + 1) v}).map
-          ((geometricPointSitePoint B Y.obj Y.property s).toPresheafFiber U.1 U.2
+          ((geometricPointSitePoint B Y.obj Y.property s).toPresheafFiber U.obj U.val
             ((modFiniteSupportPresheaf.{u, v, max (u + 1) v} B Λ f).obj F)) ≫
         (forget₂ (ModuleCat.{max (u + 1) v} Λ) AddCommGrpCat.{max (u + 1) v}).map
           (modFiniteSupportFiberIso B Λ f F s).hom =
       fiberStalkHom.{u, max (u + 1) v} B f s
-        ((forgetModuleSheaf.{u, v, max (u + 1) v} B X Λ).obj F) U.1 U.2 E :=
+        ((forgetModuleSheaf.{u, v, max (u + 1) v} B X Λ).obj F) U.obj U.val E :=
   modFiniteSupportGenerator_comp_presheafFiber B Λ f F s U E
 
 /-- **The `Λ`-linear germ decomposition on a generator**, on elements: the germ of the generator
 `(Z, a)` goes to the family of germs of `a` over the geometric fibre. -/
 public theorem modFiniteSupportFiberIso_generator
     (F : ModuleSheaf.{u, v, max (u + 1) v} B X Λ) (s : GeometricPoint Y.obj)
-    (U : (geometricPointFiber B Y.obj Y.property s).Elements) (E : FiniteSupport B f U.1)
+    (U : (geometricPointFiber B Y.obj Y.property s).Elements) (E : FiniteSupport B f U.obj)
     (a : (finiteSupportDiagram B f ((forgetModuleSheaf.{u, v, max (u + 1) v} B X Λ).obj F)
-      U.1).obj E) :
+      U.obj).obj E) :
     (modFiniteSupportFiberIso B Λ f F s).hom
-        ((geometricPointSitePoint B Y.obj Y.property s).toPresheafFiber U.1 U.2
+        ((geometricPointSitePoint B Y.obj Y.property s).toPresheafFiber U.obj U.val
           ((modFiniteSupportPresheaf.{u, v, max (u + 1) v} B Λ f).obj F)
-          (modFiniteSupportGenerator B Λ f F U.1 E a)) =
+          (modFiniteSupportGenerator B Λ f F U.obj E a)) =
       fiberStalkSum.{u, max (u + 1) v} B f s
-        ((forgetModuleSheaf.{u, v, max (u + 1) v} B X Λ).obj F) U.1 U.2 E a :=
+        ((forgetModuleSheaf.{u, v, max (u + 1) v} B X Λ).obj F) U.obj U.val E a :=
   ConcreteCategory.congr_hom
     (modFiniteSupportGenerator_comp_modFiniteSupportFiberIso B Λ f F s U E) a
 

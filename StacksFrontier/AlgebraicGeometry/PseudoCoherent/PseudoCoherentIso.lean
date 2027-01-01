@@ -234,7 +234,7 @@ public theorem isIso_homologyMap_of_left_fac {C : Type u₁} [Category.{v₁} C]
     have := hf
     infer_instance
   refine (NatIso.isIso_map_iff (DerivedCategory.homologyFunctorFactors C j) γ).mp ?_
-  show IsIso ((DerivedCategory.homologyFunctor C j).map (DerivedCategory.Q.map γ))
+  change IsIso ((DerivedCategory.homologyFunctor C j).map (DerivedCategory.Q.map γ))
   rw [homologyFunctor_map_Q_map_eq_of_left_fac α γ f hf hfac j]
   infer_instance
 
@@ -251,7 +251,7 @@ public theorem epi_homologyMap_of_left_fac {C : Type u₁} [Category.{v₁} C] [
     have := hf
     infer_instance
   refine (NatIso.epi_map_iff (DerivedCategory.homologyFunctorFactors C j) γ).mp ?_
-  show Epi ((DerivedCategory.homologyFunctor C j).map (DerivedCategory.Q.map γ))
+  change Epi ((DerivedCategory.homologyFunctor C j).map (DerivedCategory.Q.map γ))
   rw [homologyFunctor_map_Q_map_eq_of_left_fac α γ f hf hfac j]
   have : Epi ((DerivedCategory.homologyFunctor C j).map (DerivedCategory.Q.map f)) :=
     IsIso.epi_of_iso _
@@ -420,7 +420,7 @@ public theorem isStrictlyPerfect_restrictModulesOfLE {U V : Opens X.carrier} (h 
     (hP : IsStrictlyPerfect P) :
     IsStrictlyPerfect (((restrictModulesOfLE X h).mapHomologicalComplex
       (ComplexShape.up ℤ)).obj P) where
-  bounded := hP.bounded.subset fun _ hi hz => hi ((restrictModulesOfLE X h).isZero_obj hz)
+  bounded := hP.bounded.subset fun _ hi hz => hi ((restrictModulesOfLE X h).map_isZero hz)
   directSummand i := isDirectSummandOfFiniteFree_restrictModulesOfLE h (hP.directSummand i)
 
 /-! ### Carrying a local lift from the slice idiom to a smaller open subspace -/
@@ -430,7 +430,7 @@ subspace `U`, for `W ≤ U` an open of `X` contained in the open `V` of `U`.
 
 An open `Z` of `W` is sent to its image in `X`, viewed as an open of `U` contained in `V`. -/
 public def localOverFunctor (U W : Opens X.carrier) (hWU : W ≤ U)
-    (V : Opens (X.restrict U.isOpenEmbedding).carrier) (hWV : ∀ p : U, p.1 ∈ W → p ∈ V) :
+    (V : Opens (X.restrict U.isOpenEmbedding).carrier) (hWV : ∀ p : U, p.val ∈ W → p ∈ V) :
     Opens W ⥤ Over V where
   obj Z := Over.mk (homOfLE (show
       U.overEquivalence.functor.obj
@@ -448,7 +448,7 @@ This is pure reindexing: the sections over an open `Z` of `W` of the restriction
 `W` are its sections over the image of `Z`, which is the value at `Z` of
 `AlgebraicGeometry.RingedSpace.localOverFunctor`. -/
 public def restrictOverHom (hWU : W ≤ U) (V : Opens (X.restrict U.isOpenEmbedding).carrier)
-    (hWV : ∀ p : U, p.1 ∈ W → p ∈ V)
+    (hWV : ∀ p : U, p.val ∈ W → p ∈ V)
     {P Q : OXMod.{u, u} (X.restrict U.isOpenEmbedding)}
     (f : (SheafOfModules.overFunctor
         (structureSheafOfRings (X.restrict U.isOpenEmbedding)) V).obj P ⟶
@@ -476,7 +476,7 @@ public def restrictOverHom (hWU : W ≤ U) (V : Opens (X.restrict U.isOpenEmbedd
           (f.val.naturality ((localOverFunctor U W hWU V hWV).op.map g)) }
 
 variable (hWU : W ≤ U) (V : Opens (X.restrict U.isOpenEmbedding).carrier)
-  (hWV : ∀ p : U, p.1 ∈ W → p ∈ V)
+  (hWV : ∀ p : U, p.val ∈ W → p ∈ V)
 
 /-- Reindexing a composite is the composite of the reindexings. -/
 public theorem restrictOverHom_comp {P Q R : OXMod.{u, u} (X.restrict U.isOpenEmbedding)}
@@ -621,7 +621,7 @@ public theorem exists_local_lift_homotopy_of_le
   obtain ⟨V, hxV, β, ⟨H⟩⟩ := exists_local_lift_homotopy α f a hP hPa hf_gt hf_a ⟨x, hxU⟩
   have hWU : (U.overEquivalence.inverse.obj V).left ≤ U :=
     leOfHom (U.overEquivalence.inverse.obj V).hom
-  have hWV (p : U) (hp : p.1 ∈ (U.overEquivalence.inverse.obj V).left) : p ∈ V :=
+  have hWV (p : U) (hp : p.val ∈ (U.overEquivalence.inverse.obj V).left) : p ∈ V :=
     Subtype.val_injective.mem_set_image.1 hp
   exact ⟨_, hWU, ⟨⟨x, hxU⟩, hxV, rfl⟩, restrictOverComplexHom hWU V hWV β,
     ⟨(Homotopy.ofEq (by rw [restrictOverComplexHom_comp, restrictOverComplexHom_map])).trans

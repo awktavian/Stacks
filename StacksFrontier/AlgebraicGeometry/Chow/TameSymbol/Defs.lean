@@ -174,8 +174,8 @@ theorem skew (a b : nonZeroDivisors A) : symb a b * symb b a = 1 := by
   have hord : (Ring.ord A ((a * b : nonZeroDivisors A) : A)).toNat =
       (Ring.ord A (a : A)).toNat + (Ring.ord A (b : A)).toNat := by
     rw [show (((a * b : nonZeroDivisors A) : A)) = (a : A) * (b : A) from rfl,
-      Ring.ord_mul A b.2]
-    exact ENat.toNat_add (Ring.ord_ne_top a.2) (Ring.ord_ne_top b.2)
+      Ring.ord_mul A b.property]
+    exact ENat.toNat_add (Ring.ord_ne_top a.property) (Ring.ord_ne_top b.property)
   have hdiag : symb (a * b) (a * b) = symb a a * symb b b := by
     rw [symb.self, symb.self, symb.self, hord, pow_add]
   rw [symb.map_mul_left, symb.map_mul_right, symb.map_mul_right] at hdiag

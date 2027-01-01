@@ -86,12 +86,12 @@ variable {𝒴 : CatFiberedInGroupoids.{u, u, u + 1, u + 1} (BigFppfOver B S hS)
 
 /-- A scheme-valued point of `𝒴`, read as a 1-morphism from the big fppf site of `U` viewed as a
 category fibred in groupoids over the big fppf site of `S`. -/
-def schemeSliceMap (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj)
+def schemeSliceMap (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj)
     (hy : y ⋙ 𝒴.val.p = Over.map U.hom) : schemeSlice B S hS U ⟶ 𝒴 :=
   Bicategory.InducedBicategory.mkHom ⟨y, hy⟩
 
 /-- The functor underlying `AlgebraicGeometry.Stack.schemeSliceMap` is the given point. -/
-@[simp] lemma homFunctor_schemeSliceMap (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj)
+@[simp] lemma homFunctor_schemeSliceMap (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj)
     (hy : y ⋙ 𝒴.val.p = Over.map U.hom) :
     CatFiberedInGroupoids.homFunctor (schemeSliceMap B S hS U y hy) = y :=
   rfl
@@ -112,9 +112,9 @@ to `a`. -/
 noncomputable def schemePointMap (a : yoneda.obj U ⟶ G) : schemeSlice B S hS U ⟶ 𝒵 :=
   Bicategory.InducedBicategory.mkHom
     ⟨(Quotient.out ((morphismSpaceEquiv B S hS (schemeSlice B S hS U) 𝒵 (yoneda.obj U) G
-        (schemeSliceEquivalenceOver B S hS U) eG).symm a)).1,
+        (schemeSliceEquivalenceOver B S hS U) eG).symm a)).val,
       (Quotient.out ((morphismSpaceEquiv B S hS (schemeSlice B S hS U) 𝒵 (yoneda.obj U) G
-        (schemeSliceEquivalenceOver B S hS U) eG).symm a)).2⟩
+        (schemeSliceEquivalenceOver B S hS U) eG).symm a)).property⟩
 
 /-- **The scheme-valued points of a represented stack are the sections of its representing
 presheaf.** The morphism of representing presheaves induced by the point named by `a` is `a`. -/
@@ -128,7 +128,7 @@ theorem representingMap_schemePointMap (a : yoneda.obj U ⟶ G) :
       {H : (schemeSlice B S hS U).val.obj ⥤ 𝒵.val.obj //
         H ⋙ 𝒵.val.p = (schemeSlice B S hS U).val.p}) = Quotient.out (e.symm a) :=
     Subtype.ext rfl
-  show e (Quotient.mk _ _) = a
+  change e (Quotient.mk _ _) = a
   rw [hout, Quotient.out_eq]
   exact e.apply_symm_apply a
 
@@ -137,8 +137,8 @@ end SchemePoint
 section RelocalizeFibre
 
 variable {𝒳 𝒴 : CatFiberedInGroupoids.{u, u, u + 1, u + 1} (BigFppfOver B S hS)} (f : 𝒳 ⟶ 𝒴)
-  (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj)
-  (T : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
+  (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj)
+  (T : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
   (e : StacksRepresentableCFG.EquivalenceOver
     (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒴.val.p y
       (CatFiberedInGroupoids.homFunctor f))

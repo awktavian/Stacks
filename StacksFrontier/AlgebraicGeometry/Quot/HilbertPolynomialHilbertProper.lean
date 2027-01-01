@@ -37,8 +37,6 @@ the finitely presented module `F = 𝒪_X`.
 
 open CategoryTheory CategoryTheory.Limits
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 universe u
 
 namespace AlgebraicGeometry.Space
@@ -52,9 +50,10 @@ variable {B : BigFppfSite.{u}}
 (Stacks 0D00). -/
 theorem exists_hilbertPolynomialHilbert_isProper_model_of_quot {S : Scheme.{u}} {hS : B.Contains S}
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsFinitePresentation B S hS f.hom)
-    (L : Modules.{u, u} B S hS X.1 X.2)
-    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).property L]
+    (L : Modules.{u, u} B S hS X.obj X.property)
+    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O)).property L]
     (P : ℤ → ℤ)
     (h : (structureSheafQuotSituation f hf).IsProperAlgebraicSpaceOver
       ((structureSheafQuotSituation f hf).hilbertPolynomialQuot L (hL := hL) P)) :
@@ -89,11 +88,11 @@ theorem exists_hilbertPolynomialHilbert_isProper
     {X Y : AlgebraicSpaces B integerBase B.contains_integerBase} (f : X ⟶ Y)
     (hprop : IsProper B integerBase B.contains_integerBase f.hom)
     (hf : IsFinitePresentation B integerBase B.contains_integerBase f.hom)
-    (L : Modules.{u, u} B integerBase B.contains_integerBase X.1 X.2)
+    (L : Modules.{u, u} B integerBase B.contains_integerBase X.obj X.property)
     [hL : Stacks.SheafOfModules.IsInvertible
-      (structurePresheaf B integerBase B.contains_integerBase X.1)
+      (structurePresheaf B integerBase B.contains_integerBase X.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B integerBase B.contains_integerBase X.1 X.2).O)).property L]
+        (smallEtaleRingedSite B integerBase B.contains_integerBase X.obj X.property).O)).property L]
     (hamp : IsRelativelyAmple B integerBase B.contains_integerBase f L)
     {P : ℤ → ℤ} {p : Polynomial ℚ} (hP : ∀ m : ℤ, p.eval (m : ℚ) = (P m : ℚ)) :
     ∃ (M : (BigFppfOver B integerBase B.contains_integerBase)ᵒᵖ ⥤ Type u)

@@ -340,7 +340,7 @@ theorem isArtinian_homology_puncturedSpectrumDerivedSections [IsNoetherianRing A
   set V := Stacks.Divisors.puncturedSpectrum A with hVdef
   have hV : V = zeroLocusCompl (A := CommRingCat.of A) (IsLocalRing.maximalIdeal A) :=
     TopologicalSpace.Opens.ext (congrArg compl zeroLocus_maximalIdeal.symm)
-  have hcpt : IsCompact V.1 := by
+  have hcpt : IsCompact V.carrier := by
     rw [hV]
     exact isCompact_zeroLocusCompl _
   -- [Stacks, Tag 0BK0] part (1): the coherent module is `M̃|_U` for a finite `M`.
@@ -562,12 +562,12 @@ theorem exists_milnorTriangle_isIso_toLimit_homology_puncturedSpectrumSections_o
     (hπ_epi : ∀ n : ℕᵒᵖ, Epi (π n))
     (hπ_nat : ∀ {m n : ℕᵒᵖ} (h : m ⟶ n), π m ≫ S.map h = π n)
     (hπ_smul : ∀ (n : ℕ) (a : A), a ∈ I ^ n →
-      (baseSmul (puncturedSpectrumRingedSpace A) (puncturedSpectrumScalars A) a).app F ≫
+      (baseSmul (puncturedSpectrumRingedSpace A) (puncturedSpectrumScalars A) a).asHom.app F ≫
         π (op n) = 0)
     (hπ_univ : ∀ (n : ℕ)
       (G : SheafOfModules.{u} (structureSheafRing (puncturedSpectrumRingedSpace A))) (f : F ⟶ G),
       (∀ a ∈ I ^ n,
-        (baseSmul (puncturedSpectrumRingedSpace A) (puncturedSpectrumScalars A) a).app F ≫
+        (baseSmul (puncturedSpectrumRingedSpace A) (puncturedSpectrumScalars A) a).asHom.app F ≫
           f = 0) →
       ∃ g : S.obj (op n) ⟶ G, π (op n) ≫ g = f)
     (L : DerivedCategory (SheafOfModules.{u} (structureSheafRing (puncturedSpectrumRingedSpace A))))
@@ -614,12 +614,12 @@ theorem exists_homologyIso_limit_puncturedSpectrumSections_of_two_le
     (hπ_epi : ∀ n : ℕᵒᵖ, Epi (π n))
     (hπ_nat : ∀ {m n : ℕᵒᵖ} (h : m ⟶ n), π m ≫ S.map h = π n)
     (hπ_smul : ∀ (n : ℕ) (a : A), a ∈ I ^ n →
-      (baseSmul (puncturedSpectrumRingedSpace A) (puncturedSpectrumScalars A) a).app F ≫
+      (baseSmul (puncturedSpectrumRingedSpace A) (puncturedSpectrumScalars A) a).asHom.app F ≫
         π (op n) = 0)
     (hπ_univ : ∀ (n : ℕ)
       (G : SheafOfModules.{u} (structureSheafRing (puncturedSpectrumRingedSpace A))) (f : F ⟶ G),
       (∀ a ∈ I ^ n,
-        (baseSmul (puncturedSpectrumRingedSpace A) (puncturedSpectrumScalars A) a).app F ≫
+        (baseSmul (puncturedSpectrumRingedSpace A) (puncturedSpectrumScalars A) a).asHom.app F ≫
           f = 0) →
       ∃ g : S.obj (op n) ⟶ G, π (op n) ≫ g = f)
     (L : DerivedCategory (SheafOfModules.{u} (structureSheafRing (puncturedSpectrumRingedSpace A))))
@@ -647,7 +647,8 @@ theorem exists_homologyIso_limit_puncturedSpectrumSections_of_two_le
       A I F S hScoherent π hπ_epi hπ_nat hπ_smul hπ_univ L hL i hi
   exact ⟨a, b, hT, asIso q, hq⟩
 
-/-- **Stacks Project, Tag 0DXI in degrees `i ≥ 2`, with no Mittag-Leffler hypothesis.** Let
+/-- **The comparison of [Stacks, Tag 0DXI] at a derived limit, in degrees `i ≥ 2`, without the
+Milnor triangle.** Let
 `(A, 𝔪)` be a Noetherian local ring, let `U = Spec A ∖ {𝔪}` be its punctured spectrum, let `ℱ` be
 a coherent `𝒪_U`-module and let `I ⊆ A` be an ideal. Let `S` be the adic quotient tower
 `n ↦ ℱ/Iⁿℱ`, pinned down by the quotient maps `π` through the universal property of killing
@@ -661,14 +662,14 @@ hypothesis `hML` discharged by
 `Stacks.Algebraization.isMittagLefflerCategorical_puncturedSpectrumCohomologySystem`, which is
 [Stacks, Tag 0DX1] part (2). The degree restriction is the one that lemma imposes: the Milnor
 sequence in degree `i` consumes the Mittag-Leffler condition in degree `i - 1`, and Tag 0DX1 part
-(2) supplies it for `i - 1 > 0`. As in that earlier statement the left-hand side is named by
-`ℒ`, which is `RΓ(U, ℱ)^∧` only by [Stacks, Tag 0BLX]; see the module documentation. The form
-recording the Milnor triangle that `a` fits into is
+(2) supplies it for `i - 1 > 0`. The form recording the Milnor triangle that `a` fits into is
 `Stacks.Algebraization`
-`.exists_milnorTriangle_isIso_toLimit_homology_puncturedSpectrumSections_of_two_le`. -/
-@[stacks 0DXI "degrees `i ≥ 2`, for `RΓ(U, ℒ)` with `ℒ` a derived limit of `ℱ/Iⁿℱ` in `D(𝒪_U)`, \
-which is `RΓ(U, ℱ)^∧` only by [Stacks, Tag 0BLX] + [Stacks, Tag 0A0K]; the Mittag-Leffler input \
-of [Stacks, Tag 0DX1] part (2) is proved here, not assumed"]
+`.exists_milnorTriangle_isIso_toLimit_homology_puncturedSpectrumSections_of_two_le`.
+
+The left-hand side is named by a derived limit `ℒ`, so this carries no tag; [Stacks, Tag 0DXI]
+itself, in every degree and with the derived completion `RΓ(U, ℱ)^∧` on the left, is
+`Stacks.Algebraization.isIso_toLimit_homology_derivedCompletion_puncturedSpectrumSections` of
+`PuncturedSpectrumDerivedCompletion.lean`. -/
 theorem isIso_toLimit_homology_puncturedSpectrumSections_of_two_le
     [IsNoetherianRing A] (I : Ideal A)
     (F : SheafOfModules.{u} (structureSheafRing (puncturedSpectrumRingedSpace A)))
@@ -679,12 +680,12 @@ theorem isIso_toLimit_homology_puncturedSpectrumSections_of_two_le
     (hπ_epi : ∀ n : ℕᵒᵖ, Epi (π n))
     (hπ_nat : ∀ {m n : ℕᵒᵖ} (h : m ⟶ n), π m ≫ S.map h = π n)
     (hπ_smul : ∀ (n : ℕ) (a : A), a ∈ I ^ n →
-      (baseSmul (puncturedSpectrumRingedSpace A) (puncturedSpectrumScalars A) a).app F ≫
+      (baseSmul (puncturedSpectrumRingedSpace A) (puncturedSpectrumScalars A) a).asHom.app F ≫
         π (op n) = 0)
     (hπ_univ : ∀ (n : ℕ)
       (G : SheafOfModules.{u} (structureSheafRing (puncturedSpectrumRingedSpace A))) (f : F ⟶ G),
       (∀ a ∈ I ^ n,
-        (baseSmul (puncturedSpectrumRingedSpace A) (puncturedSpectrumScalars A) a).app F ≫
+        (baseSmul (puncturedSpectrumRingedSpace A) (puncturedSpectrumScalars A) a).asHom.app F ≫
           f = 0) →
       ∃ g : S.obj (op n) ⟶ G, π (op n) ≫ g = f)
     (L : DerivedCategory (SheafOfModules.{u} (structureSheafRing (puncturedSpectrumRingedSpace A))))
@@ -707,7 +708,8 @@ theorem isIso_toLimit_homology_puncturedSpectrumSections_of_two_le
     (isMittagLefflerCategorical_puncturedSpectrumCohomologySystem_of_one_le A S hScoherent
       (by omega))
 
-/-- **Stacks Project, Tag 0DXI in degrees `i ≥ 2`, read as an isomorphism of `A`-modules.** In
+/-- **The comparison of [Stacks, Tag 0DXI] at a derived limit, in degrees `i ≥ 2`, read as an
+isomorphism of `A`-modules.** In
 the situation of
 `Stacks.Algebraization.isIso_toLimit_homology_puncturedSpectrumSections_of_two_le`, the degree-`i`
 cohomology of `RΓ(U, ℒ)` is isomorphic to the inverse limit of the `A`-modules
@@ -722,12 +724,12 @@ theorem nonempty_homologyIso_limit_puncturedSpectrumSections_of_two_le
     (hπ_epi : ∀ n : ℕᵒᵖ, Epi (π n))
     (hπ_nat : ∀ {m n : ℕᵒᵖ} (h : m ⟶ n), π m ≫ S.map h = π n)
     (hπ_smul : ∀ (n : ℕ) (a : A), a ∈ I ^ n →
-      (baseSmul (puncturedSpectrumRingedSpace A) (puncturedSpectrumScalars A) a).app F ≫
+      (baseSmul (puncturedSpectrumRingedSpace A) (puncturedSpectrumScalars A) a).asHom.app F ≫
         π (op n) = 0)
     (hπ_univ : ∀ (n : ℕ)
       (G : SheafOfModules.{u} (structureSheafRing (puncturedSpectrumRingedSpace A))) (f : F ⟶ G),
       (∀ a ∈ I ^ n,
-        (baseSmul (puncturedSpectrumRingedSpace A) (puncturedSpectrumScalars A) a).app F ≫
+        (baseSmul (puncturedSpectrumRingedSpace A) (puncturedSpectrumScalars A) a).asHom.app F ≫
           f = 0) →
       ∃ g : S.obj (op n) ⟶ G, π (op n) ≫ g = f)
     (L : DerivedCategory (SheafOfModules.{u} (structureSheafRing (puncturedSpectrumRingedSpace A))))
@@ -779,12 +781,12 @@ theorem isIso_toLimit_homology_puncturedSpectrumSections_of_isCoherent
     (hπ_epi : ∀ n : ℕᵒᵖ, Epi (π n))
     (hπ_nat : ∀ {m n : ℕᵒᵖ} (h : m ⟶ n), π m ≫ S.map h = π n)
     (hπ_smul : ∀ (n : ℕ) (a : A), a ∈ I ^ n →
-      (baseSmul (puncturedSpectrumRingedSpace A) (puncturedSpectrumScalars A) a).app F ≫
+      (baseSmul (puncturedSpectrumRingedSpace A) (puncturedSpectrumScalars A) a).asHom.app F ≫
         π (op n) = 0)
     (hπ_univ : ∀ (n : ℕ)
       (G : SheafOfModules.{u} (structureSheafRing (puncturedSpectrumRingedSpace A))) (f : F ⟶ G),
       (∀ a ∈ I ^ n,
-        (baseSmul (puncturedSpectrumRingedSpace A) (puncturedSpectrumScalars A) a).app F ≫
+        (baseSmul (puncturedSpectrumRingedSpace A) (puncturedSpectrumScalars A) a).asHom.app F ≫
           f = 0) →
       ∃ g : S.obj (op n) ⟶ G, π (op n) ≫ g = f)
     (L : DerivedCategory (SheafOfModules.{u} (structureSheafRing (puncturedSpectrumRingedSpace A))))
@@ -830,12 +832,12 @@ theorem exists_homologyIso_limit_puncturedSpectrumSections_of_isCoherent
     (hπ_epi : ∀ n : ℕᵒᵖ, Epi (π n))
     (hπ_nat : ∀ {m n : ℕᵒᵖ} (h : m ⟶ n), π m ≫ S.map h = π n)
     (hπ_smul : ∀ (n : ℕ) (a : A), a ∈ I ^ n →
-      (baseSmul (puncturedSpectrumRingedSpace A) (puncturedSpectrumScalars A) a).app F ≫
+      (baseSmul (puncturedSpectrumRingedSpace A) (puncturedSpectrumScalars A) a).asHom.app F ≫
         π (op n) = 0)
     (hπ_univ : ∀ (n : ℕ)
       (G : SheafOfModules.{u} (structureSheafRing (puncturedSpectrumRingedSpace A))) (f : F ⟶ G),
       (∀ a ∈ I ^ n,
-        (baseSmul (puncturedSpectrumRingedSpace A) (puncturedSpectrumScalars A) a).app F ≫
+        (baseSmul (puncturedSpectrumRingedSpace A) (puncturedSpectrumScalars A) a).asHom.app F ≫
           f = 0) →
       ∃ g : S.obj (op n) ⟶ G, π (op n) ≫ g = f)
     (L : DerivedCategory (SheafOfModules.{u} (structureSheafRing (puncturedSpectrumRingedSpace A))))

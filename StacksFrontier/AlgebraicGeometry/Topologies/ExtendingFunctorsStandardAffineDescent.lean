@@ -154,17 +154,17 @@ part of the subcategory. This is condition (2) of Stacks 0EUW in the form in whi
 the object produced by condition (2) is locally of finite presentation over `S` because it is
 isomorphic, over `S`, to an object which is. -/
 lemma exists_lfpPart_iso {P : ObjectProperty (Over S)} (hP : HasFinitePresentationAffines P)
-    (U : S.affineOpens) (Z : Over S) (hZaff : IsAffine Z.left) (g : Z.left ⟶ U.1.toScheme)
-    (hg : g ≫ U.1.ι = Z.hom) (hfp : FinitePresentation g) :
+    (U : S.affineOpens) (Z : Over S) (hZaff : IsAffine Z.left) (g : Z.left ⟶ U.val.toScheme)
+    (hg : g ≫ U.val.ι = Z.hom) (hfp : FinitePresentation g) :
     ∃ Y : Over S, lfpPart P Y ∧ Nonempty (Z ≅ Y) := by
   obtain ⟨Y, hPY, ⟨i⟩⟩ := hP U Z.left g hZaff hfp
-  have hZ : Z ≅ Over.mk (g ≫ U.1.ι) := Over.isoMk (Iso.refl Z.left) (by simpa using hg)
+  have hZ : Z ≅ Over.mk (g ≫ U.val.ι) := Over.isoMk (Iso.refl Z.left) (by simpa using hg)
   refine ⟨Y, ⟨hPY, ?_⟩, ⟨hZ ≪≫ i⟩⟩
-  have hw : i.inv.left ≫ (Over.mk (g ≫ U.1.ι)).hom = Y.hom := Over.w i.inv
+  have hw : i.inv.left ≫ (Over.mk (g ≫ U.val.ι)).hom = Y.hom := Over.w i.inv
   have hiso : IsIso i.inv.left := inferInstanceAs (IsIso ((Over.forget S).map i.inv))
   have hlfpg : LocallyOfFinitePresentation g := hfp.1
   rw [← hw]
-  exact inferInstanceAs (LocallyOfFinitePresentation (i.inv.left ≫ g ≫ U.1.ι))
+  exact inferInstanceAs (LocallyOfFinitePresentation (i.inv.left ≫ g ≫ U.val.ι))
 
 /-! ### Presentations by objects of finite presentation over a fixed affine open -/
 
@@ -183,17 +183,17 @@ theorem exists_lfpPresentation_finitePresentation {P : ObjectProperty (Over S)}
     ∃ (Λ : Type u) (_ : PartialOrder Λ) (_ : Nonempty Λ) (_ : IsDirectedOrder Λ)
       (D : Λᵒᵖ ⥤ (lfpPart P).FullSubcategory)
       (π : (Functor.const Λᵒᵖ).obj X ⟶ D ⋙ (lfpPart P).ι) (_ : IsLimit (Cone.mk X π))
-      (U : S.affineOpens) (g : ∀ l, (D.obj l).obj.left ⟶ U.1.toScheme),
-      (∀ l, IsAffine (D.obj l).obj.left) ∧ (∀ l, g l ≫ U.1.ι = (D.obj l).obj.hom) ∧
+      (U : S.affineOpens) (g : ∀ l, (D.obj l).obj.left ⟶ U.val.toScheme),
+      (∀ l, IsAffine (D.obj l).obj.left) ∧ (∀ l, g l ≫ U.val.ι = (D.obj l).obj.hom) ∧
         ∀ l, FinitePresentation (g l) := by
   classical
   obtain ⟨hXaff, U, gX, hgX⟩ := hX
   have : IsAffine X.left := hXaff
-  have hUaff : IsAffine U.1.toScheme := U.2
+  have hUaff : IsAffine U.val.toScheme := U.property
   obtain ⟨Λ, _, _, _, D₀, c₀, hc₀, e, b, hDaff, hbfp, hfac⟩ :=
     Stacks.AlgebraicGeometry.Tag05JXGeneral.exists_directedOrder_affine_limit_presentation gX
   let t : D₀ ⟶ (Functor.const Λᵒᵖ).obj S :=
-    { app l := b.app l ≫ U.1.ι
+    { app l := b.app l ≫ U.val.ι
       naturality := by
         intro l m h
         have hb := b.naturality h
@@ -204,12 +204,12 @@ theorem exists_lfpPresentation_finitePresentation {P : ObjectProperty (Over S)}
     intro l
     have h1 : e.inv ≫ gX = c₀.π.app l ≫ b.app l := by
       rw [hfac l, ← Category.assoc, e.inv_hom_id, Category.id_comp]
-    show c₀.π.app l ≫ b.app l ≫ U.1.ι = e.inv ≫ X.hom
+    change c₀.π.app l ≫ b.app l ≫ U.val.ι = e.inv ≫ X.hom
     rw [← Category.assoc, ← h1, Category.assoc, hgX]
   have hfpb : ∀ l, FinitePresentation (b.app l) := by
     intro l
     have := hDaff l
-    exact finitePresentation_of_isAffine (X := D₀.obj l) (Y := U.1.toScheme) (b.app l) (hbfp l)
+    exact finitePresentation_of_isAffine (X := D₀.obj l) (Y := U.val.toScheme) (b.app l) (hbfp l)
   have hmem : ∀ l, ∃ Y : Over S, lfpPart P Y ∧
       Nonempty ((Over.lift D₀ t).obj l ≅ Y) := fun l =>
     exists_lfpPart_iso hP U ((Over.lift D₀ t).obj l) (hDaff l) (b.app l) rfl (hfpb l)
@@ -229,7 +229,7 @@ theorem exists_lfpPresentation_finitePresentation {P : ObjectProperty (Over S)}
   · have hl : IsAffine ((Over.lift D₀ t).obj l).left := hDaff l
     have eiso : (Y l).left ≅ ((Over.lift D₀ t).obj l).left :=
       ((Over.forget S).mapIso (ei l)).symm
-    show IsAffine (Y l).left
+    change IsAffine (Y l).left
     exact IsAffine.of_isIso eiso.hom
   · exact Over.w (ei l).inv
   · have hiso : IsIso (ei l).inv.left :=
@@ -391,17 +391,17 @@ lemma isAffine_baseChange_obj (E : Λᵒᵖ ⥤ Over S) (hE : ∀ m, IsAffine (E
 a base-changed system: the projection to the stage of the original system, followed by its own
 factorization. -/
 noncomputable def baseChangeToAffineOpen (E : Λᵒᵖ ⥤ Over S) {U : S.affineOpens}
-    (g : ∀ m, (E.obj m).left ⟶ U.1.toScheme) {T : Over S} (t : T ⟶ E.obj (op (⊥ : Λ)))
-    (m : Λᵒᵖ) : ((baseChange E t).obj m).left ⟶ U.1.toScheme :=
+    (g : ∀ m, (E.obj m).left ⟶ U.val.toScheme) {T : Over S} (t : T ⟶ E.obj (op (⊥ : Λ)))
+    (m : Λᵒᵖ) : ((baseChange E t).obj m).left ⟶ U.val.toScheme :=
   (Limits.pullback.fst ((toBottom E).app m) t).left ≫ g m
 
 /-- The factorization `baseChangeToAffineOpen E g t m`, followed by the inclusion of `U`, is the
 structure morphism of the stage `m` of the base-changed system. -/
 lemma baseChangeToAffineOpen_comp_ι (E : Λᵒᵖ ⥤ Over S) {U : S.affineOpens}
-    (g : ∀ m, (E.obj m).left ⟶ U.1.toScheme) (hgU : ∀ m, g m ≫ U.1.ι = (E.obj m).hom)
+    (g : ∀ m, (E.obj m).left ⟶ U.val.toScheme) (hgU : ∀ m, g m ≫ U.val.ι = (E.obj m).hom)
     {T : Over S} (t : T ⟶ E.obj (op (⊥ : Λ))) (m : Λᵒᵖ) :
-    baseChangeToAffineOpen E g t m ≫ U.1.ι = ((baseChange E t).obj m).hom := by
-  show ((Limits.pullback.fst ((toBottom E).app m) t).left ≫ g m) ≫ U.1.ι
+    baseChangeToAffineOpen E g t m ≫ U.val.ι = ((baseChange E t).obj m).hom := by
+  change ((Limits.pullback.fst ((toBottom E).app m) t).left ≫ g m) ≫ U.val.ι
       = ((baseChange E t).obj m).hom
   rw [Category.assoc, hgU m]
   exact Over.w (Limits.pullback.fst ((toBottom E).app m) t)
@@ -409,7 +409,7 @@ lemma baseChangeToAffineOpen_comp_ι (E : Λᵒᵖ ⥤ Over S) {U : S.affineOpen
 /-- If each `g m` and `t` are of finite presentation, then so is the factorization
 `baseChangeToAffineOpen E g t m` through `U`. -/
 lemma finitePresentation_baseChangeToAffineOpen (E : Λᵒᵖ ⥤ Over S) {U : S.affineOpens}
-    (g : ∀ m, (E.obj m).left ⟶ U.1.toScheme) (hgfp : ∀ m, FinitePresentation (g m))
+    (g : ∀ m, (E.obj m).left ⟶ U.val.toScheme) (hgfp : ∀ m, FinitePresentation (g m))
     {T : Over S} (t : T ⟶ E.obj (op (⊥ : Λ))) (htfp : FinitePresentation t.left) (m : Λᵒᵖ) :
     FinitePresentation (baseChangeToAffineOpen E g t m) :=
   have hpb := (isPullback_left ((toBottom E).app m) t).flip
@@ -425,7 +425,7 @@ stages of the presentation, so condition (2) of Stacks 0EUW applies to each of t
 theorem exists_lfpPart_iso_baseChange {P : ObjectProperty (Over S)}
     (hP : HasFinitePresentationAffines P) (E : Λᵒᵖ ⥤ Over S)
     (hE : ∀ m, IsAffine (E.obj m).left) (U : S.affineOpens)
-    (g : ∀ m, (E.obj m).left ⟶ U.1.toScheme) (hgU : ∀ m, g m ≫ U.1.ι = (E.obj m).hom)
+    (g : ∀ m, (E.obj m).left ⟶ U.val.toScheme) (hgU : ∀ m, g m ≫ U.val.ι = (E.obj m).hom)
     (hgfp : ∀ m, FinitePresentation (g m)) {T : Over S} (t : T ⟶ E.obj (op (⊥ : Λ)))
     (hT : IsAffine T.left) (htfp : FinitePresentation t.left) (m : Λᵒᵖ) :
     ∃ Y : Over S, lfpPart P Y ∧ Nonempty ((baseChange E t).obj m ≅ Y) :=
@@ -483,9 +483,9 @@ theorem exists_baseChangePresentation_of_isStandardCovering (τ : CoveringTopolo
     ∃ (M : Type u) (_ : PartialOrder M) (_ : OrderBot M) (_ : IsDirectedOrder M)
       (E : Mᵒᵖ ⥤ Over S) (haff : ∀ m, IsAffine (E.obj m).left)
       (π : (Functor.const Mᵒᵖ).obj V ⟶ E) (_ : IsLimit (Cone.mk V π)) (U : S.affineOpens)
-      (g : ∀ m, (E.obj m).left ⟶ U.1.toScheme) (T : ι → Over S)
+      (g : ∀ m, (E.obj m).left ⟶ U.val.toScheme) (T : ι → Over S)
       (s : ∀ i, T i ⟶ E.obj (op (⊥ : M))),
-      (∀ m, lfpPart P (E.obj m)) ∧ (∀ m, g m ≫ U.1.ι = (E.obj m).hom) ∧
+      (∀ m, lfpPart P (E.obj m)) ∧ (∀ m, g m ≫ U.val.ι = (E.obj m).hom) ∧
         (∀ m, FinitePresentation (g m)) ∧
         (@IsStandardCovering τ (E.obj (op (⊥ : M))).left (haff _) ι (fun i => (T i).left)
           (fun i => (s i).left)) ∧

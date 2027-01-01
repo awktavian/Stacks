@@ -252,9 +252,9 @@ subsheaf on one neighbourhood. -/
 private lemma exists_sections_of_stalkIdeal (x : X) {r : ℕ}
     (f : Fin r → Stacks.RingedSpace.stalkIdeal J x) :
     ∃ (U : Opens X) (hx : x ∈ U) (fU : Fin r → X.presheaf.obj (op U)),
-      (∀ i, fU i ∈ J.obj (op U)) ∧ ∀ i, X.presheaf.germ U x hx (fU i) = (f i).1 := by
+      (∀ i, fU i ∈ J.obj (op U)) ∧ ∀ i, X.presheaf.germ U x hx (fU i) = (f i).val := by
   obtain ⟨U, hx, σ, hσJ, hσ⟩ :=
-    exists_mem_sections_germ_eq J x (fun i => (f i).1) (fun i => (f i).2) Finset.univ
+    exists_mem_sections_germ_eq J x (fun i => (f i).val) (fun i => (f i).property) Finset.univ
   exact ⟨U, hx, σ, hσJ, fun i => hσ i (Finset.mem_univ i)⟩
 
 /-- At a point where an ideal of a local ring is the unit ideal, every lift of a basis of
@@ -264,11 +264,11 @@ private lemma exists_isUnit_of_basis_of_eq_top {R : Type*} [CommRing R] [IsLocal
     (I : Ideal R) (hI : I = ⊤) {r : ℕ} (f : Fin r → I)
     (b : Module.Basis (Fin r) (R ⧸ IsLocalRing.maximalIdeal R)
       (I ⧸ (IsLocalRing.maximalIdeal R • (⊤ : Submodule R I))))
-    (hf : ∀ i, b i = Submodule.Quotient.mk (f i)) : ∃ i, IsUnit (f i).1 := by
+    (hf : ∀ i, b i = Submodule.Quotient.mk (f i)) : ∃ i, IsUnit (f i).val := by
   have hone : (1 : R) ∈ I := by rw [hI]; trivial
   have hle : IsLocalRing.maximalIdeal R • (⊤ : Submodule R I) ≤
       Submodule.comap I.subtype (IsLocalRing.maximalIdeal R) :=
-    Submodule.smul_le.mpr fun a ha z _ => Ideal.mul_mem_right z.1 _ ha
+    Submodule.smul_le.mpr fun a ha z _ => Ideal.mul_mem_right z.val _ ha
   have hn : IsLocalRing.maximalIdeal R • (⊤ : Submodule R I) ≠ ⊤ := by
     intro hh
     have h1 : (1 : R) ∈ IsLocalRing.maximalIdeal R :=
@@ -280,9 +280,9 @@ private lemma exists_isUnit_of_basis_of_eq_top {R : Type*} [CommRing R] [IsLocal
   obtain ⟨i⟩ := b.index_nonempty
   refine ⟨i, ?_⟩
   by_contra hi
-  have hm : (f i).1 ∈ IsLocalRing.maximalIdeal R := (IsLocalRing.mem_maximalIdeal _).mpr hi
+  have hm : (f i).val ∈ IsLocalRing.maximalIdeal R := (IsLocalRing.mem_maximalIdeal _).mpr hi
   have hfi : f i ∈ IsLocalRing.maximalIdeal R • (⊤ : Submodule R I) := by
-    have he : (f i).1 • (⟨1, hone⟩ : I) = f i := Subtype.ext (by simp)
+    have he : (f i).val • (⟨1, hone⟩ : I) = f i := Subtype.ext (by simp)
     rw [← he]
     exact Submodule.smul_mem_smul hm Submodule.mem_top
   exact b.ne_zero i ((hf i).trans ((Submodule.Quotient.mk_eq_zero _).mpr hfi))
@@ -298,7 +298,7 @@ private lemma exists_unit_sections_of_stalkIdeal_eq_top (x : X)
     (hf : ∀ i, b i = Submodule.Quotient.mk (f i)) :
     ∃ (U : Opens X) (hxU : x ∈ U) (fU : Fin r → X.presheaf.obj (op U)),
       (∀ i, fU i ∈ J.obj (op U)) ∧
-        (∀ i, X.presheaf.germ U x hxU (fU i) = (f i).1) ∧ ∃ i, IsUnit (fU i) := by
+        (∀ i, X.presheaf.germ U x hxU (fU i) = (f i).val) ∧ ∃ i, IsUnit (fU i) := by
   obtain ⟨i, hi⟩ := exists_isUnit_of_basis_of_eq_top _ htop f b hf
   obtain ⟨V, hxV, fV, hfVJ, hfV⟩ := exists_sections_of_stalkIdeal J x f
   have hiV : IsUnit (X.presheaf.germ V x hxV (fV i)) := by rw [hfV i]; exact hi
@@ -344,10 +344,10 @@ private lemma exists_change_of_local_generators (x : X) {r : ℕ}
     (hqr : ∀ (y : X) (hy : y ∈ V), IsQuasiRegular (X.presheaf.stalk y)
       (List.ofFn (germFamily X.toRingedSpace V g y hy))) :
     ∃ (hrs : r = s) (U : Opens X) (hxU : x ∈ U) (hUV : U ≤ V) (fU : Fin r → J.obj (op U)),
-      (∀ i, X.presheaf.germ U x hxU (fU i).1 = (f i).1) ∧
-      IsGeneratedByOn X.toRingedSpace J U (fun i => (fU i).1) ∧
+      (∀ i, X.presheaf.germ U x hxU (fU i).val = (f i).val) ∧
+      IsGeneratedByOn X.toRingedSpace J U (fun i => (fU i).val) ∧
       (∀ (y : X) (hy : y ∈ U),
-        Jid (germFamily X.toRingedSpace U (fun i => (fU i).1) y hy)
+        Jid (germFamily X.toRingedSpace U (fun i => (fU i).val) y hy)
           = Jid (fun j : Fin r =>
               germFamily X.toRingedSpace V g y (hUV hy) (Fin.cast hrs j))) := by
   obtain ⟨hrs, U, hxU, iUV, fU, A, hA, hfU, hchange⟩ :=
@@ -393,8 +393,8 @@ private lemma exists_generators_of_basis_of_germwise (x : X) {r : ℕ}
       ∃ (U : Opens X) (_ : y ∈ U) (s : ℕ) (g : Fin s → X.presheaf.obj (op U)),
         Q U g ∧ IsGeneratedByOn X.toRingedSpace J U g) :
     ∃ (U : Opens X) (hxU : x ∈ U) (fU : Fin r → J.obj (op U)),
-      (∀ i, X.presheaf.germ U x hxU (fU i).1 = (f i).1) ∧ Q U (fun i => (fU i).1) ∧
-      IsGeneratedByOn X.toRingedSpace J U (fun i => (fU i).1) := by
+      (∀ i, X.presheaf.germ U x hxU (fU i).val = (f i).val) ∧ Q U (fun i => (fU i).val) ∧
+      IsGeneratedByOn X.toRingedSpace J U (fun i => (fU i).val) := by
   by_cases htop : Stacks.RingedSpace.stalkIdeal J x = ⊤
   · obtain ⟨U, hxU, fU, hfUJ, hfU, i, hi⟩ :=
       exists_unit_sections_of_stalkIdeal_eq_top J x htop f b hf
@@ -426,10 +426,10 @@ theorem exists_quasiRegular_generators_of_basis (x : X) {r : ℕ}
     (hf : ∀ i, b i = Submodule.Quotient.mk (f i))
     (hJ : IsQuasiRegularIdealSheaf X.toRingedSpace J) :
     ∃ (U : Opens X) (hxU : x ∈ U) (fU : Fin r → J.obj (op U)),
-      (∀ i, X.presheaf.germ U x hxU (fU i).1 = (f i).1) ∧
+      (∀ i, X.presheaf.germ U x hxU (fU i).val = (f i).val) ∧
       IsIso (quasiRegularMap (X.toRingedSpace.restrict U.isOpenEmbedding)
-        (fun i => sectionOnRestriction X.toRingedSpace U (fU i).1)).hom ∧
-      IsGeneratedByOn X.toRingedSpace J U (fun i => (fU i).1) := by
+        (fun i => sectionOnRestriction X.toRingedSpace U (fU i).val)).hom ∧
+      IsGeneratedByOn X.toRingedSpace J U (fun i => (fU i).val) := by
   exact exists_generators_of_basis_of_germwise J x
     (fun U _ f => IsIso (quasiRegularMap (X.toRingedSpace.restrict U.isOpenEmbedding)
       (fun i => sectionOnRestriction X.toRingedSpace U (f i))).hom)
@@ -454,9 +454,9 @@ theorem exists_h1Regular_generators_of_basis (x : X) {r : ℕ}
     (hf : ∀ i, b i = Submodule.Quotient.mk (f i))
     (hJ : IsH1RegularIdealSheaf X.toRingedSpace J) :
     ∃ (U : Opens X) (hxU : x ∈ U) (fU : Fin r → J.obj (op U)),
-      (∀ i, X.presheaf.germ U x hxU (fU i).1 = (f i).1) ∧
-      IsKoszulSequenceExactOn X.toRingedSpace U (fun i => (fU i).1) (fun j => j = 1) ∧
-      IsGeneratedByOn X.toRingedSpace J U (fun i => (fU i).1) := by
+      (∀ i, X.presheaf.germ U x hxU (fU i).val = (f i).val) ∧
+      IsKoszulSequenceExactOn X.toRingedSpace U (fun i => (fU i).val) (fun j => j = 1) ∧
+      IsGeneratedByOn X.toRingedSpace J U (fun i => (fU i).val) := by
   exact exists_generators_of_basis_of_germwise J x
     (fun U _ f => IsKoszulSequenceExactOn X.toRingedSpace U f (fun j => j = 1))
     (fun _ _ _ g => Koszul.IsH1Regular g)
@@ -480,9 +480,9 @@ theorem exists_koszulRegular_generators_of_basis (x : X) {r : ℕ}
     (hf : ∀ i, b i = Submodule.Quotient.mk (f i))
     (hJ : IsKoszulRegularIdealSheaf X.toRingedSpace J) :
     ∃ (U : Opens X) (hxU : x ∈ U) (fU : Fin r → J.obj (op U)),
-      (∀ i, X.presheaf.germ U x hxU (fU i).1 = (f i).1) ∧
-      IsKoszulSequenceExactOn X.toRingedSpace U (fun i => (fU i).1) (fun j => 0 < j) ∧
-      IsGeneratedByOn X.toRingedSpace J U (fun i => (fU i).1) := by
+      (∀ i, X.presheaf.germ U x hxU (fU i).val = (f i).val) ∧
+      IsKoszulSequenceExactOn X.toRingedSpace U (fun i => (fU i).val) (fun j => 0 < j) ∧
+      IsGeneratedByOn X.toRingedSpace J U (fun i => (fU i).val) := by
   exact exists_generators_of_basis_of_germwise J x
     (fun U _ f => IsKoszulSequenceExactOn X.toRingedSpace U f (fun j => 0 < j))
     (fun _ _ _ g => Koszul.IsKoszulRegular g)

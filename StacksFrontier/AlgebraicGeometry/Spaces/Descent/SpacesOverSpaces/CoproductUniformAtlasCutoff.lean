@@ -137,7 +137,7 @@ public theorem mk_shrink_Iio_omega_one :
     #(Shrink.{u} (Set.Iio (ω₁ : Ordinal.{u}))) = ℵ₁ := by
   have h : Cardinal.lift.{u + 1} #(Shrink.{u} (Set.Iio (ω₁ : Ordinal.{u}))) =
       Cardinal.lift.{u + 1} (ℵ₁ : Cardinal.{u}) := by
-    rw [Cardinal.lift_mk_shrink'', Cardinal.mk_Iio_ordinal, Ordinal.card_omega]
+    rw [Cardinal.lift_mk_shrink'', Ordinal.cardinalMk_Iio, Ordinal.card_omega]
   exact Cardinal.lift_inj.mp h
 
 /-- **The cardinal axioms of a big fppf site permit a singular cutoff.** There is a cardinal

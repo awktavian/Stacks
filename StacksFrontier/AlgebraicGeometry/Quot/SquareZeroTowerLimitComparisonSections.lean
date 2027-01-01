@@ -28,11 +28,6 @@ open CategoryTheory CategoryTheory.Limits Opposite
 
 universe u
 
-/- The global instance `Abelian (SheafOfModules.{max u v r w} O)` leaves a stuck universe
-constraint against the `𝒪_X`-modules at the universe of the schemes. -/
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 namespace CategoryTheory
 
 /-- **A section read through the inverse of a composite of four isomorphisms**, one isomorphism at
@@ -95,9 +90,9 @@ through `Ker(Γ(Y) → Γ(Y₀)) ≅ lim Iₙ` (`AlgebraicGeometry.ProperFlatFib
 def towerLimitKernelFunction (m : ↑(limit (towerBaseKernelSystem ξ hsurj hsq e))) :
     Space.closedSubspaceBaseIdeal B S hS (limitBaseSubspace ξ hsurj hsq e cR hcR c eLimit hc) :=
   ⟨((towerLimitKernelIso ξ hsurj hsq e cR hcR c eLimit hc).inv.hom m :
-      RingHom.ker (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (c.ι.app 0)).op).hom).1, by
+      RingHom.ker (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (c.ι.app 0)).op).hom).val, by
     rw [Space.closedSubspaceBaseIdeal_rangeSubspace]
-    exact ((towerLimitKernelIso ξ hsurj hsq e cR hcR c eLimit hc).inv.hom m).2⟩
+    exact ((towerLimitKernelIso ξ hsurj hsq e cR hcR c eLimit hc).inv.hom m).property⟩
 
 /-- `AlgebraicGeometry.ProperFlatFibre.towerProblemKernelIso` as the composite it is defined by,
 with `Y₀ ≅ (Y₀ ⊆ Y)` spelled `AlgebraicGeometry.Space.rangeSpaceIso`. -/

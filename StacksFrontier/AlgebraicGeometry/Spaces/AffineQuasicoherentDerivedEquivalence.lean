@@ -58,14 +58,17 @@ is an equivalence of triangulated categories, with quasi-inverse the derived sec
 * [Stacks Project, Tag 06Z0](https://stacks.math.columbia.edu/tag/06Z0)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_ι_quasicoherentSheaves
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
 universe u
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace AlgebraicGeometry.Space
 
@@ -182,18 +185,18 @@ def representedAffineAssociatedIso :
 
 section Derived
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 attribute [local instance 10000] HasDerivedCategory.standard
 
 attribute [local instance] hasProductsOfShape_nat_modules_ringUniverse
   enoughInjectives_modules_ringUniverse isGrothendieckAbelian_modules_ringUniverse
 
 /-- The sections functor is additive. -/
-instance additive_representedAffineSections :
+theorem additive_representedAffineSections :
     (representedAffineSections B S hS U).Additive :=
   have := (representedAffineAssociatedAdjunction B S hS U).rightAdjoint_preservesLimits
   Functor.additive_of_preserves_binary_products _
+
+attribute [local instance] AlgebraicGeometry.Space.additive_representedAffineSections
 
 /-- The associated-module functor is additive. -/
 instance additive_representedAffineAssociated :
@@ -201,19 +204,24 @@ instance additive_representedAffineAssociated :
   (representedAffineAssociatedAdjunction B S hS U).left_adjoint_additive
 
 /-- The associated-module functor preserves finite colimits. -/
-instance preservesFiniteColimits_representedAffineAssociated :
+theorem preservesFiniteColimits_representedAffineAssociated :
     PreservesFiniteColimits (representedAffineAssociated B S hS U) :=
   have := (representedAffineAssociatedAdjunction B S hS U).leftAdjoint_preservesColimits
   PreservesColimitsOfSize.preservesFiniteColimits.{0, 0} _
 
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteColimits_representedAffineAssociated
+
 /-- The associated-module functor preserves finite limits. -/
-instance preservesFiniteLimits_representedAffineAssociated :
+theorem preservesFiniteLimits_representedAffineAssociated :
     PreservesFiniteLimits (representedAffineAssociated B S hS U) :=
   letI := isClosedUnderKernels_quasicoherentSheaves_schemeUniverse B S hS (yoneda.obj U)
     (isAlgebraicSpace_yoneda B S hS U)
   letI := isClosedUnderCokernels_quasicoherentSheaves B S hS (yoneda.obj U)
     (isAlgebraicSpace_yoneda B S hS U)
   preservesFiniteLimits_of_natIso (representedAffineAssociatedIso B S hS U)
+
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_representedAffineAssociated
 
 /-- **`Φ : D(R) ⥤ D(𝒪_{yoneda.obj U})`**, the functor induced on derived categories by the exact
 associated-module functor. -/
@@ -237,7 +245,7 @@ def representedAffineAssociatedObjUnitIso :
 
 /-- The sections functor has a total right derived functor, computed on K-injective
 resolutions. -/
-instance hasRightDerivedFunctor_representedAffineSections :
+theorem hasRightDerivedFunctor_representedAffineSections :
     ((representedAffineSections B S hS U).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
         DerivedCategory.Qh).HasRightDerivedFunctor
       (HomotopyCategory.quasiIso
@@ -249,6 +257,8 @@ instance hasRightDerivedFunctor_representedAffineSections :
     (exists_quasiIso_isKInjective_modules B S hS (yoneda.obj U)
       (isAlgebraicSpace_yoneda B S hS U))
   Functor.hasRightDerivedFunctor_of_hasPointwiseRightDerivedFunctor _ _
+
+attribute [local instance] AlgebraicGeometry.Space.hasRightDerivedFunctor_representedAffineSections
 
 /-- **`RΓ : D(𝒪_{yoneda.obj U}) ⥤ D(R)`**, the total right derived functor of the sections
 functor `AlgebraicGeometry.Space.representedAffineSections`. -/
@@ -262,12 +272,14 @@ abbrev representedAffineDerivedSections :
       (ComplexShape.up ℤ))
 
 /-- `RΓ` is a triangulated functor. -/
-instance isTriangulated_representedAffineDerivedSections :
+theorem isTriangulated_representedAffineDerivedSections :
     (representedAffineDerivedSections B S hS U).IsTriangulated :=
   Stacks.DerivedFunctor.isTriangulated_of_isRightDerivedFunctor
     (exists_quasiIso_isKInjective_modules B S hS (yoneda.obj U)
       (isAlgebraicSpace_yoneda B S hS U))
     _ (representedAffineDerivedSections B S hS U) (Functor.totalRightDerivedUnit _ _ _)
+
+attribute [local instance] AlgebraicGeometry.Space.isTriangulated_representedAffineDerivedSections
 
 /-- **`Φ ⊣ RΓ`**, Stacks 09T5 for the exact associated-module functor. -/
 def representedAffineDerivedAdjunction :
@@ -279,11 +291,20 @@ def representedAffineDerivedAdjunction :
 
 end Derived
 
+attribute [local instance] AlgebraicGeometry.Space.additive_representedAffineSections
+
+attribute [local instance] AlgebraicGeometry.Space.hasRightDerivedFunctor_representedAffineSections
+
+attribute [local instance] AlgebraicGeometry.Space.isTriangulated_representedAffineDerivedSections
+
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteColimits_representedAffineAssociated
+
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_representedAffineAssociated
+
 /-! ### Morphisms out of `𝒪[q]` -/
 
 section Generator
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
@@ -350,14 +371,12 @@ theorem exists_retract_sigma_of_finite_projective {R : Type u} [CommRing R]
     conv_rhs => rw [hv]
     rw [map_sum]
     refine Finset.sum_congr rfl fun i _ => ?_
-    rw [← ModuleCat.comp_apply, Sigma.ι_desc, map_smul]
+    rw [← ModuleCat.comp_apply, Sigma.ι_comp_desc, map_smul]
     simp
   have : Projective M := M.projective_of_categoryTheory_projective
   exact ⟨n, Projective.factorThru (𝟙 M) t, t, Projective.factorThru_comp _ _⟩
 
 section StrictlyPerfect
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 /-- The associated module of a finite projective `R`-module is a direct summand of a finite free
 module. -/
@@ -417,8 +436,6 @@ end StrictlyPerfect
 /-! ### The unit of `Φ ⊣ RΓ` is invertible -/
 
 section Unit
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
@@ -500,7 +517,7 @@ theorem bijective_representedAffineDerivedAssociated_map_single (q : ℤ)
       (isTerminalChartOfIso U (Iso.refl _)) (isAffineChart_representedAffineFinalChart B S hS U) q
       _ (qcohDerived_representedAffineDerivedAssociated_obj B S hS U M)
       (a₁ := i.inv ≫ a) (a₂ := i.inv ≫ b) (by
-        show (DerivedCategory.homologyFunctor _ q).map (i.inv ≫ a) =
+        change (DerivedCategory.homologyFunctor _ q).map (i.inv ≫ a) =
           (DerivedCategory.homologyFunctor _ q).map (i.inv ≫ b)
         rw [Functor.map_comp, Functor.map_comp, hab'])
     exact (cancel_epi i.inv).mp this
@@ -584,14 +601,20 @@ def representedAffineDerivedAssociatedQcoh :
     (qcohDerived_representedAffineDerivedAssociated_obj B S hS U)
 
 /-- `Φ : D(R) ⥤ D_QCoh(𝒪_{yoneda.obj U})` commutes with shifts. -/
-instance commShift_representedAffineDerivedAssociatedQcoh :
+@[instance_reducible]
+def commShift_representedAffineDerivedAssociatedQcoh :
     (representedAffineDerivedAssociatedQcoh B S hS U).CommShift ℤ :=
   inferInstanceAs ((ObjectProperty.lift _ _ _).CommShift ℤ)
 
+attribute [local instance] AlgebraicGeometry.Space.commShift_representedAffineDerivedAssociatedQcoh
+
 /-- `Φ : D(R) ⥤ D_QCoh(𝒪_{yoneda.obj U})` is a triangulated functor. -/
-instance isTriangulated_representedAffineDerivedAssociatedQcoh :
+theorem isTriangulated_representedAffineDerivedAssociatedQcoh :
     (representedAffineDerivedAssociatedQcoh B S hS U).IsTriangulated :=
   inferInstanceAs (ObjectProperty.lift _ _ _).IsTriangulated
+
+attribute [local instance]
+  AlgebraicGeometry.Space.isTriangulated_representedAffineDerivedAssociatedQcoh
 
 /-- `RΓ`, restricted to `D_QCoh(𝒪_{yoneda.obj U})`. -/
 abbrev representedAffineDerivedSectionsQcoh :
@@ -615,20 +638,24 @@ def representedAffineDerivedAssociatedFullyFaithful :
   Adjunction.fullyFaithfulLOfIsIsoUnit (representedAffineDerivedAdjunction B S hS U)
 
 /-- `Φ : D(R) ⥤ D_QCoh(𝒪_{yoneda.obj U})` is faithful. -/
-instance faithful_representedAffineDerivedAssociatedQcoh :
+theorem faithful_representedAffineDerivedAssociatedQcoh :
     (representedAffineDerivedAssociatedQcoh B S hS U).Faithful :=
   have := (representedAffineDerivedAssociatedFullyFaithful B S hS U).faithful
   have : (representedAffineDerivedAssociatedQcoh B S hS U ⋙ ObjectProperty.ι _).Faithful :=
     inferInstanceAs (representedAffineDerivedAssociated B S hS U).Faithful
   Functor.Faithful.of_comp _ (ObjectProperty.ι _)
 
+attribute [local instance] AlgebraicGeometry.Space.faithful_representedAffineDerivedAssociatedQcoh
+
 /-- `Φ : D(R) ⥤ D_QCoh(𝒪_{yoneda.obj U})` is full. -/
-instance full_representedAffineDerivedAssociatedQcoh :
+theorem full_representedAffineDerivedAssociatedQcoh :
     (representedAffineDerivedAssociatedQcoh B S hS U).Full :=
   have := (representedAffineDerivedAssociatedFullyFaithful B S hS U).full
   have : (representedAffineDerivedAssociatedQcoh B S hS U ⋙ ObjectProperty.ι _).Full :=
     inferInstanceAs (representedAffineDerivedAssociated B S hS U).Full
   Functor.Full.of_comp_faithful _ (ObjectProperty.ι _)
+
+attribute [local instance] AlgebraicGeometry.Space.full_representedAffineDerivedAssociatedQcoh
 
 /-- **`RΓ` has zero kernel on `D_QCoh`.** -/
 theorem isZero_of_isZero_representedAffineDerivedSectionsQcoh_obj
@@ -651,11 +678,14 @@ theorem isZero_of_isZero_representedAffineDerivedSectionsQcoh_obj
   simpa using congrArg (i.inv ≫ ·) h1
 
 /-- **`Φ : D(R) ⥤ D_QCoh(𝒪_{yoneda.obj U})` is an equivalence.** -/
-instance isEquivalence_representedAffineDerivedAssociatedQcoh :
+theorem isEquivalence_representedAffineDerivedAssociatedQcoh :
     (representedAffineDerivedAssociatedQcoh B S hS U).IsEquivalence :=
   isEquivalence_of_fullyFaithful_of_adjunction_of_ker_eq_zero _ _
     (representedAffineDerivedQcohAdjunction B S hS U)
     (isZero_of_isZero_representedAffineDerivedSectionsQcoh_obj B S hS U)
+
+attribute [local instance]
+  AlgebraicGeometry.Space.isEquivalence_representedAffineDerivedAssociatedQcoh
 
 /-- **`D(R) ≌ D_QCoh(𝒪_{yoneda.obj U})`** for `U` with affine underlying scheme `Spec R`. -/
 def representedAffineDerivedEquivalence :

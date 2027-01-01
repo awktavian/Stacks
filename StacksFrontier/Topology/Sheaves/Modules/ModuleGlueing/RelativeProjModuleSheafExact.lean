@@ -106,8 +106,6 @@ open Stacks.SheafOfModules Stacks.AlgebraicGeometry.ProjSheafFunctoriality
 
 universe u
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-attribute [local instance_reducible] ProjectiveSpectrum.top
 attribute [local instance] Stacks.RelativeProj.Situation.sectionModuleDecomposition
 
 namespace Stacks.RelativeProj.Situation
@@ -121,29 +119,29 @@ variable {s : Situation.{u}}
 of the category of graded modules over the graded ring of sections of the algebra over `W`. -/
 public def sectionGradedModule
     (ℳ : SheafOfModules.LeftGradedModule.{u, u, u, u, u} s.algebra)
-    (W : s.base.affineOpens) : GradedModuleCat.{u, u, u} (s.sectionRingGrading W.1) where
-  carrier := sectionModule ℳ W.1
-  grade := sectionModuleGrading ℳ W.1
+    (W : s.base.affineOpens) : GradedModuleCat.{u, u, u} (s.sectionRingGrading W.val) where
+  carrier := sectionModule ℳ W.val
+  grade := sectionModuleGrading ℳ W.val
 
 /-- **The morphism of graded modules of local sections** induced by a homomorphism of graded
 modules, as a morphism in the category of graded modules. -/
 public def sectionGradedModuleMap (f : ℳ ⟶ 𝒩) (W : s.base.affineOpens) :
     sectionGradedModule ℳ W ⟶ sectionGradedModule 𝒩 W :=
-  ⟨sectionModuleMapₗ f W.1, sectionModuleMapₗ_mem_grading f W.1⟩
+  ⟨sectionModuleMapₗ f W.val, sectionModuleMapₗ_mem_grading f W.val⟩
 
 /-- The sheaf attached to `ℳ` on the chart over `W` is the sheaf the associated-sheaf functor of
 Tag 01M7 attaches to the graded module of sections of `ℳ` over `W`. -/
 public theorem associatedModuleSheafFunctor_obj_sectionGradedModule
     (ℳ : SheafOfModules.LeftGradedModule.{u, u, u, u, u} s.algebra)
     (W : s.base.affineOpens) :
-    (associatedModuleSheafFunctor (s.sectionRingGrading W.1)).obj (sectionGradedModule ℳ W) =
+    (associatedModuleSheafFunctor (s.sectionRingGrading W.val)).obj (sectionGradedModule ℳ W) =
       moduleChart ℳ W := rfl
 
 /-- The morphism of the chart sheaves over `W` is the morphism the associated-sheaf functor of
 Tag 01M7 attaches to the morphism of the graded modules of sections over `W`. -/
 public theorem associatedModuleSheafFunctor_map_sectionGradedModuleMap (f : ℳ ⟶ 𝒩)
     (W : s.base.affineOpens) :
-    (associatedModuleSheafFunctor (s.sectionRingGrading W.1)).map (sectionGradedModuleMap f W) =
+    (associatedModuleSheafFunctor (s.sectionRingGrading W.val)).map (sectionGradedModuleMap f W) =
       moduleChartMap f W := rfl
 
 /-! ### The charts cover -/
@@ -152,7 +150,7 @@ public theorem associatedModuleSheafFunctor_map_sectionGradedModuleMap (f : ℳ 
 base.** This is `Stacks.RelativeProj.Situation.iSup_opensRange_relativeProjChart` read at a
 point. -/
 public theorem exists_relativeProjChart_eq (s : Situation.{u}) (x : relativeProj s) :
-    ∃ (W : s.base.affineOpens) (y : AlgebraicGeometry.Proj (s.sectionRingGrading W.1)),
+    ∃ (W : s.base.affineOpens) (y : AlgebraicGeometry.Proj (s.sectionRingGrading W.val)),
       (relativeProjChart s W) y = x := by
   have hx : x ∈ (⨆ W : s.base.affineOpens, (relativeProjChart s W).opensRange) := by
     rw [iSup_opensRange_relativeProjChart s]; trivial
@@ -171,8 +169,8 @@ module of sections over an affine open `W` of the base induces a complex of the 
 `W`.** This is Tag 01M7's statement that the associated-sheaf construction carries a vanishing
 composite to a complex. -/
 public theorem moduleChartMap_comp_eq_zero (f : ℳ ⟶ 𝒩) (g : 𝒩 ⟶ 𝒬) (W : s.base.affineOpens)
-    (hz : ∀ z : sectionModule ℳ W.1,
-      sectionModuleMapₗ g W.1 (sectionModuleMapₗ f W.1 z) = 0) :
+    (hz : ∀ z : sectionModule ℳ W.val,
+      sectionModuleMapₗ g W.val (sectionModuleMapₗ f W.val z) = 0) :
     moduleChartMap f W ≫ moduleChartMap g W = 0 :=
   associatedModuleSheafFunctor_map_comp_eq_zero (sectionGradedModuleMap f W)
     (sectionGradedModuleMap g W) hz
@@ -183,9 +181,9 @@ omit [∀ n : ℤ, (ℳ.piece n).IsQuasicoherent] [∀ n : ℤ, (𝒩.piece n).I
 modules of sections over `W` is. This is the exactness of the associated-sheaf construction on an
 absolute projective spectrum, [Stacks, Tag 01M7]. -/
 public theorem shortExact_moduleChartMap (f : ℳ ⟶ 𝒩) (g : 𝒩 ⟶ 𝒬) (W : s.base.affineOpens)
-    (hinj : Function.Injective (sectionModuleMapₗ f W.1))
-    (hsurj : Function.Surjective (sectionModuleMapₗ g W.1))
-    (hexact : Function.Exact (sectionModuleMapₗ f W.1) (sectionModuleMapₗ g W.1))
+    (hinj : Function.Injective (sectionModuleMapₗ f W.val))
+    (hsurj : Function.Surjective (sectionModuleMapₗ g W.val))
+    (hexact : Function.Exact (sectionModuleMapₗ f W.val) (sectionModuleMapₗ g W.val))
     (hcomp : moduleChartMap f W ≫ moduleChartMap g W = 0) :
     (ShortComplex.mk (moduleChartMap f W) (moduleChartMap g W) hcomp).ShortExact :=
   associatedModuleSheafFunctor_shortExact (sectionGradedModuleMap f W)
@@ -195,8 +193,8 @@ public theorem shortExact_moduleChartMap (f : ℳ ⟶ 𝒩) (g : 𝒩 ⟶ 𝒬) 
 module of sections over every affine open of the base induces a complex of the attached
 sheaves.** -/
 public theorem moduleSheafMap_comp_eq_zero (f : ℳ ⟶ 𝒩) (g : 𝒩 ⟶ 𝒬)
-    (hz : ∀ (W : s.base.affineOpens) (z : sectionModule ℳ W.1),
-      sectionModuleMapₗ g W.1 (sectionModuleMapₗ f W.1 z) = 0) :
+    (hz : ∀ (W : s.base.affineOpens) (z : sectionModule ℳ W.val),
+      sectionModuleMapₗ g W.val (sectionModuleMapₗ f W.val z) = 0) :
     moduleSheafMap f ≫ moduleSheafMap g = 0 :=
   ((modulesDirectedGlueHom f).glued_comp (modulesDirectedGlueHom g)).symm.trans
     (((modulesDirectedGlueHom f).comp (modulesDirectedGlueHom g)).glued_eq_zero
@@ -211,12 +209,12 @@ chart sheaves, by `Stacks.SheafOfModules.ModulesDirectedGlueData.shortExact_glue
 chart over an affine open `W` the complex is the one the associated-sheaf construction of Tag
 01M7 attaches to the complex of graded modules of sections over `W`. -/
 public theorem shortExact_moduleSheafMap (f : ℳ ⟶ 𝒩) (g : 𝒩 ⟶ 𝒬)
-    (hinj : ∀ W : s.base.affineOpens, Function.Injective (sectionModuleMapₗ f W.1))
-    (hsurj : ∀ W : s.base.affineOpens, Function.Surjective (sectionModuleMapₗ g W.1))
+    (hinj : ∀ W : s.base.affineOpens, Function.Injective (sectionModuleMapₗ f W.val))
+    (hsurj : ∀ W : s.base.affineOpens, Function.Surjective (sectionModuleMapₗ g W.val))
     (hexact : ∀ W : s.base.affineOpens,
-      Function.Exact (sectionModuleMapₗ f W.1) (sectionModuleMapₗ g W.1))
-    (hz : ∀ (W : s.base.affineOpens) (z : sectionModule ℳ W.1),
-      sectionModuleMapₗ g W.1 (sectionModuleMapₗ f W.1 z) = 0) :
+      Function.Exact (sectionModuleMapₗ f W.val) (sectionModuleMapₗ g W.val))
+    (hz : ∀ (W : s.base.affineOpens) (z : sectionModule ℳ W.val),
+      sectionModuleMapₗ g W.val (sectionModuleMapₗ f W.val z) = 0) :
     (ShortComplex.mk (moduleSheafMap f) (moduleSheafMap g)
       (moduleSheafMap_comp_eq_zero f g hz)).ShortExact :=
   ModulesDirectedGlueData.shortExact_glued (modulesDirectedGlueHom f) (modulesDirectedGlueHom g)

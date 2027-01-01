@@ -114,7 +114,7 @@ def modulePushforwardInvIsoModulePullback {X Y : AlgebraicSpaces B S hS} (e : X 
 By `AlgebraicGeometry.Space.modulePushforwardInvIsoModulePullback` this is the inverse image
 `e^*F`, and an isomorphism is étale, so Stacks 03GA along an étale morphism applies. -/
 theorem isQuasicoherentOnSite_modulePushforward_of_isIso {X Y : AlgebraicSpaces B S hS}
-    (e : X ≅ Y) (F : Modules.{u, u} B S hS Y.1 Y.2) (hF : F.IsQuasicoherentOnSite) :
+    (e : X ≅ Y) (F : Modules.{u, u} B S hS Y.obj Y.property) (hF : F.IsQuasicoherentOnSite) :
     ((modulePushforward B S hS e.inv).obj F).IsQuasicoherentOnSite :=
   SheafOfModules.IsQuasicoherentOnSite.of_iso
     ((modulePushforwardInvIsoModulePullback B S hS e).app F).symm
@@ -174,7 +174,7 @@ hypothesis supplied by
 `AlgebraicGeometry.Space.schemeTargetAffinePushforwardQuasicoherent`. -/
 @[stacks 07U8 "quasi-coherence of the direct image"]
 theorem isQuasicoherentOnSite_modulePushforward_isAffineHom {X Y : AlgebraicSpaces B S hS}
-    (f : X ⟶ Y) (hf : IsAffineHom B S hS f.hom) (F : Modules.{u, u} B S hS X.1 X.2)
+    (f : X ⟶ Y) (hf : IsAffineHom B S hS f.hom) (F : Modules.{u, u} B S hS X.obj X.property)
     (hF : F.IsQuasicoherentOnSite) :
     ((modulePushforward B S hS f).obj F).IsQuasicoherentOnSite :=
   isQuasicoherentOnSite_modulePushforward_of_isAffineHom B S hS

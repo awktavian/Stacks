@@ -144,7 +144,7 @@ theorem isFiniteType_homology_restrict_of_isPseudoCoherentFromAfterPushforward {
     fun j hj => ((Scheme.Modules.pushforward i).map_isZero (hv j hj)).of_iso
       (homologyPushforwardRestrictIso U i E j)
   rw [← Scheme.Modules.isFiniteType_pushforward_iff i]
-  exact SheafOfModules.IsFiniteType.of_iso hft (homologyPushforwardRestrictIso U i E t)
+  exact SheafOfModules.IsFiniteType.of_iso.{u, u, u} hft (homologyPushforwardRestrictIso U i E t)
 
 namespace ExistenceSituation
 
@@ -274,7 +274,7 @@ theorem isZero_restrict_of_disjoint_supp {X : Scheme.{u}} (M : X.Modules) (V : X
   refine isZero_of_forall_isZero_stalk _ fun y => ?_
   have hy : y ∉ SheafOfModules.supp (M.restrict V.ι) := by
     rw [Scheme.Modules.supp_restrict V.ι M]
-    exact h _ y.2
+    exact h _ y.property
   rw [AddCommGrpCat.isZero_iff_subsingleton]
   exact ⟨fun a b => sub_eq_zero.mp (not_not.mp fun hab => hy ⟨a - b, hab⟩)⟩
 
@@ -537,7 +537,7 @@ theorem isFinitePresentation_restrict_iSup {X : Scheme.{u}} (M : X.Modules) [M.I
   have := isQuasicoherent_restrict M W
   refine isFinitePresentation_of_isOpenCover (M.restrict W.ι) (fun i => W.ι ⁻¹ᵁ U i) ?_
     fun i => ?_
-  · exact top_unique fun x _ => Opens.mem_iSup.2 ((Opens.mem_iSup (s := U)).1 x.2)
+  · exact top_unique fun x _ => Opens.mem_iSup.2 ((Opens.mem_iSup (s := U)).1 x.property)
   · have := hU i
     exact isFinitePresentation_restrict_preimage M (le_iSup U i)
 
@@ -556,7 +556,7 @@ theorem exists_open_isZero_homology_restrict_and_isFinitePresentation (d : S.Der
       (((DerivedCategory.homologyFunctor S.X.left.Modules 0).obj d.K).restrict
         W.ι).IsFinitePresentation := by
   choose U hU hxU hvan using fun x : Set.range (S.closedImmersion 0) =>
-    S.exists_isAffineOpen_isZero_homology_restrict d p hpc hG x.1 x.2
+    S.exists_isAffineOpen_isZero_homology_restrict d p hpc hG x.val x.property
   have : ((DerivedCategory.homologyFunctor S.X.left.Modules 0).obj d.K).IsQuasicoherent :=
     d.quasicoherent 0
   refine ⟨⨆ x, U x, fun x hx => Opens.mem_iSup.2 ⟨⟨x, hx⟩, hxU _⟩,

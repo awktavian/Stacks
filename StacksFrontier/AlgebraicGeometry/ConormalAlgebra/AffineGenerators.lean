@@ -354,13 +354,13 @@ image. -/
 theorem cotangentComapIso_hom_toCotangent {R R' : CommRingCat.{u}} (α : R ≅ R') (K : Ideal R')
     (z : K.comap α.hom.hom) :
     (cotangentComapIso α K).hom.hom ((K.comap α.hom.hom).toCotangent z)
-      = K.toCotangent ⟨α.hom.hom z, z.2⟩ := rfl
+      = K.toCotangent ⟨α.hom.hom z, z.property⟩ := rfl
 
 /-- The inverse of `Stacks.Conormal.cotangentComapIso` on generators: it sends the class of
 `α z` to the class of `z`. -/
 theorem cotangentComapIso_inv_toCotangent {R R' : CommRingCat.{u}} (α : R ≅ R') (K : Ideal R')
     (z : K.comap α.hom.hom) :
-    (cotangentComapIso α K).inv.hom (K.toCotangent ⟨α.hom.hom z, z.2⟩)
+    (cotangentComapIso α K).inv.hom (K.toCotangent ⟨α.hom.hom z, z.property⟩)
       = (K.comap α.hom.hom).toCotangent z := by
   rw [← cotangentComapIso_hom_toCotangent]
   exact ConcreteCategory.congr_hom (cotangentComapIso α K).hom_inv_id _
@@ -397,7 +397,7 @@ private theorem factoredAffineConormalIsoCotangent_hom_pullbackSection_comp
   have hkerI : Ideal.comap (C.ι.app U).hom (RingHom.ker (a.app (C.ι ⁻¹ᵁ U)).hom) = I := by
     rw [RingHom.comap_ker, ← hker]; rfl
   have hmem : ((C.ι.app U).hom (b : Γ(X, U))) ∈ RingHom.ker (a.app (C.ι ⁻¹ᵁ U)).hom := by
-    rw [hx]; exact ((idealSheafSectionsIso a (C.ι ⁻¹ᵁ U)).hom.hom x).2
+    rw [hx]; exact ((idealSheafSectionsIso a (C.ι ⁻¹ᵁ U)).hom.hom x).property
   have hbmem : (b : Γ(X, U)) ∈ Ideal.comap (C.ι.app U).hom
       (RingHom.ker (a.app (C.ι ⁻¹ᵁ U)).hom) := hmem
   rw [show factoredAffineConormalIsoCotangent C a (a ≫ C.ι) rfl U hUC hU I hV hker hsurj

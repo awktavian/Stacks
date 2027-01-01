@@ -163,7 +163,7 @@ theorem isFiniteType_kernel_free (Y : Scheme.{u}) [IsLocallyNoetherian Y]
   have := hI
   refine isFiniteType_of_cover_isFiniteTildeOn (kernel φ)
     (fun V : Y.affineOpens => (V : Y.Opens)) (IsOpenCover.mk (iSup_affineOpens_eq_top Y))
-    (fun V => V.2) (fun V => ?_)
+    (fun V => V.property) (fun V => ?_)
   obtain ⟨W, hW⟩ := V
   have : IsNoetherianRing Γ(Y, W) := IsLocallyNoetherian.component_noetherian ⟨W, hW⟩
   -- restrict first to the open subscheme `W`, then to `Spec Γ(Y, W)`

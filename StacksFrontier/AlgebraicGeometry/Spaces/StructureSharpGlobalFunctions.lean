@@ -72,7 +72,7 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
+    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj)
 
 /-! ### The structure map is bijective on sections -/
 
@@ -95,7 +95,7 @@ theorem bijective_structureMapApp (hf : IsIso (structureSharp B S hS f)) :
 
 /-! ### A chart of `Y` which is the identity -/
 
-variable (hV : IsIso ((comparisonFunctor B S hS Y).obj V).1.hom)
+variable (hV : IsIso ((comparisonFunctor B S hS Y).obj V).obj.hom)
 
 /-- **The cartesian base change of an identity chart is terminal.**  If the algebraic space over
 `Y` attached to the étale chart `V` by Stacks 03G1 has an invertible structure morphism, then its
@@ -110,7 +110,7 @@ noncomputable def isTerminal_chartBaseChange_of_isIso :
 /-- The index of the limit computing the sections of the direct image over `V` attached to an
 étale chart `U` of `X`: the unique arrow from `U` into the terminal object `X ×_Y V` of the
 spaces-étale site of `X`. -/
-noncomputable def terminalChartIndex (U : SmallEtale B S hS X.1) :
+noncomputable def terminalChartIndex (U : SmallEtale B S hS X.obj) :
     StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op :=
   StructuredArrow.mk ((isTerminal_chartBaseChange_of_isIso B S hS f V hV).from
     ((comparisonFunctor B S hS X).obj U)).op
@@ -143,7 +143,7 @@ theorem chartPullback_terminalChartIndex
 functions of `X`**: a function on `V` goes to the family of its pullbacks along the morphisms of
 schemes `U ⟶ V` induced by the étale charts `U` of `X`. -/
 noncomputable def terminalChartPullback :
-    ToType ((structureRingSheaf B S hS Y).obj.obj (op V)) →+* globalFunctions B S hS X.1 where
+    ToType ((structureRingSheaf B S hS Y).obj.obj (op V)) →+* globalFunctions B S hS X.obj where
   toFun a := ⟨fun U ↦ chartPullbackRingHom B S hS f V
       (terminalChartIndex B S hS f V hV U.unop) a, by
     intro U W h
@@ -186,7 +186,7 @@ theorem bijective_terminalChartPullback (hf : IsIso (structureSharp B S hS f)) :
 rings**: if the structure map of `f` is an isomorphism then the regular functions on an identity
 chart `V` of `Y` are the global regular functions of `X`. -/
 noncomputable def terminalChartPullbackRingEquiv (hf : IsIso (structureSharp B S hS f)) :
-    ToType ((structureRingSheaf B S hS Y).obj.obj (op V)) ≃+* globalFunctions B S hS X.1 :=
+    ToType ((structureRingSheaf B S hS Y).obj.obj (op V)) ≃+* globalFunctions B S hS X.obj :=
   RingEquiv.ofBijective _ (bijective_terminalChartPullback B S hS f V hV hf)
 
 /-! ### The case of a morphism to the algebraic space of a scheme -/
@@ -201,7 +201,7 @@ noncomputable def schemeChartGlobalFunctionsRingEquiv {X : AlgebraicSpaces B S h
     (U₀ : BigFppfOver B S hS) (f : X ⟶ (schemeSpaceFunctor B S hS).obj U₀)
     (hf : IsIso (structureSharp B S hS f)) :
     ToType (Scheme.Γ.obj (op ((BigFppfOver.toScheme B S hS).obj U₀))) ≃+*
-      globalFunctions B S hS X.1 :=
+      globalFunctions B S hS X.obj :=
   terminalChartPullbackRingEquiv B S hS f (idEtaleChart B S hS U₀)
     (by change IsIso (𝟙 ((schemeSpaceFunctor B S hS).obj U₀)); infer_instance) hf
 

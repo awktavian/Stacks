@@ -226,21 +226,26 @@ abbrev constantFunctorOver_general :
 `AlgebraicGeometry.RingedSite.preservesFiniteColimits_constantFunctorOver`: the constant sheaf
 of modules functor into sheaves of modules over the restricted structure sheaf preserves finite
 colimits. -/
-instance preservesFiniteColimits_constantFunctorOver_general :
+theorem preservesFiniteColimits_constantFunctorOver_general :
     PreservesFiniteColimits (constantFunctorOver_general J Λ U) :=
   @comp_preservesFiniteColimits _ _ _ _ _ _
     (constantModuleSheafFunctor (J.over U) (R := Λ)) (constantRestrict_general J Λ U)
     (preservesFiniteColimits_constantModuleSheafFunctor (J.over U) (R := Λ))
     (preservesFiniteColimits_restrictScalars_inv (constantRingSheafOverIso_general J Λ U))
 
+attribute [local instance]
+  AlgebraicGeometry.RingedSite.preservesFiniteColimits_constantFunctorOver_general
+
 /-- The general form of `AlgebraicGeometry.RingedSite.additive_constantFunctorOver`: the
 constant sheaf of modules functor into sheaves of modules over the restricted structure sheaf
 is additive. -/
-instance additive_constantFunctorOver_general :
+theorem additive_constantFunctorOver_general :
     (constantFunctorOver_general J Λ U).Additive :=
   letI _h :=
     preservesBinaryBiproducts_of_preservesBinaryCoproducts (constantFunctorOver_general J Λ U)
   Functor.additive_of_preservesBinaryBiproducts (constantFunctorOver_general J Λ U)
+
+attribute [local instance] AlgebraicGeometry.RingedSite.additive_constantFunctorOver_general
 
 /-- The constant sheaf of modules on `Λ` itself is the unit object.
 
@@ -314,6 +319,11 @@ theorem exists_coveringSieve_complexMap_constant_general
 
 end ConstantRingedSiteGeneral
 
+attribute [local instance] AlgebraicGeometry.RingedSite.additive_constantFunctorOver_general
+
+attribute [local instance]
+  AlgebraicGeometry.RingedSite.preservesFiniteColimits_constantFunctorOver_general
+
 variable {C : Type} [SmallCategory C] (J : GrothendieckTopology C) (Λ : Type) [CommRing Λ]
   [HasWeakSheafify J CommRingCat.{0}] [HasWeakSheafify J RingCat.{0}]
 
@@ -364,18 +374,22 @@ abbrev constantFunctorOver :
 
 /-- The constant sheaf of modules functor into sheaves of modules over the restricted structure
 sheaf preserves finite colimits. -/
-instance preservesFiniteColimits_constantFunctorOver :
+theorem preservesFiniteColimits_constantFunctorOver :
     PreservesFiniteColimits (constantFunctorOver J Λ U) :=
   @comp_preservesFiniteColimits _ _ _ _ _ _
     (constantModuleSheafFunctor (J.over U) (R := Λ)) (constantRestrict J Λ U)
     (preservesFiniteColimits_constantModuleSheafFunctor (J.over U) (R := Λ))
     (preservesFiniteColimits_restrictScalars_inv (constantRingSheafOverIso J Λ U))
 
+attribute [local instance] AlgebraicGeometry.RingedSite.preservesFiniteColimits_constantFunctorOver
+
 /-- The constant sheaf of modules functor into sheaves of modules over the restricted structure
 sheaf is additive. -/
-instance additive_constantFunctorOver : (constantFunctorOver J Λ U).Additive :=
+theorem additive_constantFunctorOver : (constantFunctorOver J Λ U).Additive :=
   letI _h := preservesBinaryBiproducts_of_preservesBinaryCoproducts (constantFunctorOver J Λ U)
   Functor.additive_of_preservesBinaryBiproducts (constantFunctorOver J Λ U)
+
+attribute [local instance] AlgebraicGeometry.RingedSite.additive_constantFunctorOver
 
 /-- The constant sheaf of modules on `Λ` itself is the unit object. -/
 def constantFunctorOverUnitIso :

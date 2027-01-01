@@ -86,7 +86,7 @@ them. -/
 noncomputable def arrowIsoRelocalizeFibrePullbackOfPullback
     (U : BigFppfOver B S hS)
     {𝒜 𝒞 : CatFiberedInGroupoids.{u, u, u + 1, u + 1} (BigFppfOver B S hS)} (a : 𝒜 ⟶ 𝒞)
-    (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒞.val.obj) (hy : y ⋙ 𝒞.val.p = Over.map U.hom)
+    (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒞.val.obj) (hy : y ⋙ 𝒞.val.p = Over.map U.hom)
     (F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
     (eF : StacksRepresentableCFG.EquivalenceOver
       𝒜.val.p (presheafOfCategories (F ⋙ typeToCat)).p)
@@ -97,18 +97,18 @@ noncomputable def arrowIsoRelocalizeFibrePullbackOfPullback
       (schemeSliceEquivalenceOver B S hS U) eG (schemeSliceMap B S hS U y hy) = b)
     (m : F ⟶ G) (hm : representingMap B S hS 𝒜 𝒞 F G eF eG a = m)
     (hFG : IsAlgebraicSpace B S hS (pullback b m))
-    (T : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
+    (T : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
     (eT : StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map U.hom) 𝒜.val.p 𝒞.val.p y
         (CatFiberedInGroupoids.homFunctor a))
       (presheafOfCategories (T ⋙ typeToCat)).p)
-    (hT : IsAlgebraicSpace B U.left.1 U.left.2 T) :
+    (hT : IsAlgebraicSpace B U.left.obj U.left.property T) :
     Arrow.mk (ObjectProperty.homMk (pullback.fst b m) :
         (⟨pullback b m, hFG⟩ : AlgebraicSpaces B S hS) ⟶
         (⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩ : AlgebraicSpaces B S hS)) ≅
       Arrow.mk (ObjectProperty.homMk (OverShriek.relocalizeToYoneda U.hom T) :
         (⟨(OverShriek.relocalizePresheafFunctor U.hom).obj T,
-            isAlgebraicSpace_viewOver B U.left.1 S U.left.2 hS U.hom T hT⟩ :
+            isAlgebraicSpace_viewOver B U.left.obj S U.left.property hS U.hom T hT⟩ :
           AlgebraicSpaces B S hS) ⟶
         (⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩ : AlgebraicSpaces B S hS)) := by
   subst hb
@@ -197,19 +197,19 @@ corresponds to under Stacks 04SD for represented stacks. -/
 noncomputable def arrowIsoRelocalizeFibrePullback
     (U : BigFppfOver B S hS)
     {𝒜 𝒞 : CatFiberedInGroupoids.{u, u, u + 1, u + 1} (BigFppfOver B S hS)} (a : 𝒜 ⟶ 𝒞)
-    (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒞.val.obj) (hy : y ⋙ 𝒞.val.p = Over.map U.hom)
+    (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒞.val.obj) (hy : y ⋙ 𝒞.val.p = Over.map U.hom)
     (F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
     (eF : StacksRepresentableCFG.EquivalenceOver
       𝒜.val.p (presheafOfCategories (F ⋙ typeToCat)).p)
     (eG : StacksRepresentableCFG.EquivalenceOver
       𝒞.val.p (presheafOfCategories (G ⋙ typeToCat)).p)
     (hF : IsAlgebraicSpace B S hS F) (hG : IsAlgebraicSpace B S hS G)
-    (T : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
+    (T : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
     (eT : StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map U.hom) 𝒜.val.p 𝒞.val.p y
         (CatFiberedInGroupoids.homFunctor a))
       (presheafOfCategories (T ⋙ typeToCat)).p)
-    (hT : IsAlgebraicSpace B U.left.1 U.left.2 T) :
+    (hT : IsAlgebraicSpace B U.left.obj U.left.property T) :
     Arrow.mk (ObjectProperty.homMk (pullback.fst
           (representingMap B S hS (schemeSlice B S hS U) 𝒞 (yoneda.obj U) G
             (schemeSliceEquivalenceOver B S hS U) eG (schemeSliceMap B S hS U y hy))
@@ -223,7 +223,7 @@ noncomputable def arrowIsoRelocalizeFibrePullback
         (⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩ : AlgebraicSpaces B S hS)) ≅
       Arrow.mk (ObjectProperty.homMk (OverShriek.relocalizeToYoneda U.hom T) :
         (⟨(OverShriek.relocalizePresheafFunctor U.hom).obj T,
-            isAlgebraicSpace_viewOver B U.left.1 S U.left.2 hS U.hom T hT⟩ :
+            isAlgebraicSpace_viewOver B U.left.obj S U.left.property hS U.hom T hT⟩ :
           AlgebraicSpaces B S hS) ⟶
         (⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩ : AlgebraicSpaces B S hS)) :=
   arrowIsoRelocalizeFibrePullbackOfPullback B S hS U a y hy F G eF eG _ rfl _ rfl

@@ -152,17 +152,17 @@ abbrev TotIndex (n : ℤ) : Type := {pa : ℕ × ℕ // (pa.1 : ℤ) + pa.2 = n}
 /-- There are finitely many pairs `(p, a)` in each total degree. -/
 theorem finite_totIndex (n : ℤ) : Finite (TotIndex n) := by
   refine Finite.of_injective
-    (fun i : TotIndex n => (⟨i.1.1, by have := i.2; omega⟩ : Fin (n.toNat + 1))) ?_
+    (fun i : TotIndex n => (⟨i.val.1, by have := i.property; omega⟩ : Fin (n.toNat + 1))) ?_
   intro i j hij
-  have h₁ : i.1.1 = j.1.1 := congrArg Fin.val hij
-  have hi := i.2
-  have hj := j.2
+  have h₁ : i.val.1 = j.val.1 := congrArg Fin.val hij
+  have hi := i.property
+  have hj := j.property
   exact Subtype.ext (Prod.ext h₁ (by omega))
 
 variable (P : CochainComplex (Cᵒᵖ ⥤ ModuleCat.{w} R) ℕ)
 
 /-- The degree-`n` term `∏_{p + a = n} Č^p(U, P^a)` of the total Čech complex. -/
-abbrev TotX (n : ℤ) : Type w := ∀ i : TotIndex n, Cochain U (P.X i.1.2) i.1.1
+abbrev TotX (n : ℤ) : Type w := ∀ i : TotIndex n, Cochain U (P.X i.val.2) i.val.1
 
 /-- The Čech half of the total differential, landing in the summand `(p, a)` of degree `n + 1`: `δ`
 of the component `(p - 1, a)`, and zero when `p = 0`. -/
@@ -219,8 +219,8 @@ theorem totDCoef_smul {n : ℤ} (c : R) (x : TotX U P n) (p a : ℕ) (h) :
 /-- The differential `Tot^n ⟶ Tot^m` for `n + 1 = m`: on the summand `(p, a)` it is
 `δ + (-1)^p d_P`. -/
 def totDTo (n m : ℤ) (hm : n + 1 = m) : TotX U P n →ₗ[R] TotX U P m where
-  toFun x i := totDCech U P x i.1.1 i.1.2 (i.2.trans hm.symm) +
-    totDCoef U P x i.1.1 i.1.2 (i.2.trans hm.symm)
+  toFun x i := totDCech U P x i.val.1 i.val.2 (i.property.trans hm.symm) +
+    totDCoef U P x i.val.1 i.val.2 (i.property.trans hm.symm)
   map_add' x y := by
     funext i
     simp only [Pi.add_apply, totDCech_add, totDCoef_add]
@@ -231,8 +231,8 @@ def totDTo (n m : ℤ) (hm : n + 1 = m) : TotX U P n →ₗ[R] TotX U P m where
 
 /-- The component of `totDTo` in the summand `(p, a)` is the sum of its two halves. -/
 theorem totDTo_apply (n m : ℤ) (hm : n + 1 = m) (x : TotX U P n) (i : TotIndex m) :
-    totDTo U P n m hm x i = totDCech U P x i.1.1 i.1.2 (i.2.trans hm.symm) +
-      totDCoef U P x i.1.1 i.1.2 (i.2.trans hm.symm) :=
+    totDTo U P n m hm x i = totDCech U P x i.val.1 i.val.2 (i.property.trans hm.symm) +
+      totDCoef U P x i.val.1 i.val.2 (i.property.trans hm.symm) :=
   rfl
 
 /-- The differential `Tot^n ⟶ Tot^{n+1}`: on the summand `(p, a)` it is `δ + (-1)^p d_P`. -/
@@ -240,7 +240,8 @@ abbrev totD (n : ℤ) : TotX U P n →ₗ[R] TotX U P (n + 1) := totDTo U P n (n
 
 /-- The component of `totD` in the summand `(p, a)` is the sum of its two halves. -/
 theorem totD_apply (n : ℤ) (x : TotX U P n) (i : TotIndex (n + 1)) :
-    totD U P n x i = totDCech U P x i.1.1 i.1.2 i.2 + totDCoef U P x i.1.1 i.1.2 i.2 :=
+    totD U P n x i =
+      totDCech U P x i.val.1 i.val.2 i.property + totDCoef U P x i.val.1 i.val.2 i.property :=
   rfl
 
 /-- `d_P` applied twice to a cochain vanishes. -/
@@ -303,14 +304,14 @@ variable {U P} in
 /-- The degreewise map of total Čech complexes induced by a morphism of complexes of presheaves. -/
 def totMap {Q : CochainComplex (Cᵒᵖ ⥤ ModuleCat.{w} R) ℕ} (φ : P ⟶ Q) (n : ℤ) :
     TotX U P n →ₗ[R] TotX U Q n where
-  toFun x i := cochainMap U (φ.f i.1.2) i.1.1 (x i)
+  toFun x i := cochainMap U (φ.f i.val.2) i.val.1 (x i)
   map_add' _ _ := by funext i; simp
   map_smul' _ _ := by funext i; simp
 
 /-- The component of `totMap φ` in the summand `(p, a)` is the action of `φ` in degree `a` on
 `p`-cochains. -/
 theorem totMap_apply {Q : CochainComplex (Cᵒᵖ ⥤ ModuleCat.{w} R) ℕ} (φ : P ⟶ Q) (n : ℤ)
-    (x : TotX U P n) (i : TotIndex n) : totMap φ n x i = cochainMap U (φ.f i.1.2) i.1.1 (x i) :=
+    (x : TotX U P n) (i : TotIndex n) : totMap φ n x i = cochainMap U (φ.f i.val.2) i.val.1 (x i) :=
   rfl
 
 /-- The degreewise map induced by a morphism of complexes commutes with the total differential. -/

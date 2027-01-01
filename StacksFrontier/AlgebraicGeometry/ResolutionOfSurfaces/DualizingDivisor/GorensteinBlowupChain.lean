@@ -79,7 +79,7 @@ theorem isNormalDomain_adicCompletion_of_isResolution (A : Type u) [CommRing A]
       (algebraMap A ↥(integralClosure A (FractionRing A))) := by
     refine ⟨fun x y hxy => IsFractionRing.injective A (FractionRing A) ?_, fun b => ?_⟩
     · simpa using congrArg Subtype.val hxy
-    · obtain ⟨a, ha⟩ := IsIntegrallyClosed.isIntegral_iff.mp b.2
+    · obtain ⟨a, ha⟩ := IsIntegrallyClosed.isIntegral_iff.mp b.property
       exact ⟨a, Subtype.ext ha⟩
   let e : A ≃+* ↥(integralClosure A (FractionRing A)) := RingEquiv.ofBijective _ hbij
   have hN' : IsNormalRing (AdicCompletion (maximalIdeal A) A) :=

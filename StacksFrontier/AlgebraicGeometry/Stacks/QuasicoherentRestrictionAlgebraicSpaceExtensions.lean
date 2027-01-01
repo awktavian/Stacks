@@ -54,7 +54,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {𝒳 : Type v} [Category.{w} 𝒳] (p : 𝒳 ⥤ BigFppfOver B S hS)
   (hp : p.IsFiberedInGroupoids)
   (e : StacksRepresentableCFG.EquivalenceOver p
-    (presheafOfCategories (X.1 ⋙ typeToCat)).p)
+    (presheafOfCategories (X.obj ⋙ typeToCat)).p)
 
 /-! ### Restriction of modules to the small étale site of the representing space -/
 
@@ -65,7 +65,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 section Equivalence
 
 variable (hres : RestrictionPreservesQuasicoherent.{u, v, w, m} B S hS X p hp e)
-  {P : Modules.{u, m} B S hS X.1 X.2 ⥤
+  {P : Modules.{u, m} B S hS X.obj X.property ⥤
     SheafOfModules.{m} (FibredSite.ringStructureSheafCore B S hS p hp .etale)}
   (adj : P ⊣ moduleRestriction B S hS X p hp e)
 
@@ -128,15 +128,15 @@ module universe, which is the generality
 `SheafOfModules.pushforward_isRightAdjoint_of_essentiallySmall_univLE` is stated at. -/
 theorem isRightAdjoint_moduleRestriction' :
     (moduleRestriction.{u, v, w, max u m} B S hS X p hp e).IsRightAdjoint := by
-  let _ := restrictionFunctor_isContinuous B S hS X.1 p hp e
-  let _ : EssentiallySmall.{u} 𝒳 := essentiallySmall_of_equivalenceOver B S hS X.1 p e
+  let _ := restrictionFunctor_isContinuous B S hS X.obj p hp e
+  let _ : EssentiallySmall.{u} 𝒳 := essentiallySmall_of_equivalenceOver B S hS X.obj p e
   let _ : EssentiallySmall.{max u m} 𝒳 :=
     (essentiallySmall_congr (equivSmallModel.{u} 𝒳)).mpr inferInstance
-  let _ : EssentiallySmall.{max u m} (SmallEtale B S hS X.1) :=
-    (essentiallySmall_congr (equivSmallModel.{u} (SmallEtale B S hS X.1))).mpr inferInstance
+  let _ : EssentiallySmall.{max u m} (SmallEtale B S hS X.obj) :=
+    (essentiallySmall_congr (equivSmallModel.{u} (SmallEtale B S hS X.obj))).mpr inferInstance
   let _ : HasWeakSheafify (BigFppfOver.associatedTopology B S hS p .etale)
       AddCommGrpCat.{max u m} :=
-    (hasSheafifyEssentiallySmallSite.{_, _, _, _, max u m} _ _).1
+    (hasSheafifyEssentiallySmallSite.{_, _, _, _, max u m} _ _).isRightAdjoint
   let _ : (BigFppfOver.associatedTopology B S hS p .etale).WEqualsLocallyBijective
       AddCommGrpCat.{max u m} :=
     .ofEssentiallySmall.{_, _, _, _, max u m} _
@@ -183,23 +183,23 @@ the hypothesis of this statement is satisfiable; and
 of Descent, Proposition 03DX are theorems at `u`, which is what makes this the universe the
 clauses of Stacks 0GQD want. -/
 theorem isIso_unit_moduleRestriction'
-    {P : Modules.{u, u} B S hS X.1 X.2 ⥤
+    {P : Modules.{u, u} B S hS X.obj X.property ⥤
       SheafOfModules.{u} (FibredSite.ringStructureSheafCore B S hS p hp .etale)}
     (adj : P ⊣ moduleRestriction.{u, v, w, u} B S hS X p hp e) :
     IsIso adj.unit := by
-  let _ := restrictionFunctor_isContinuous B S hS X.1 p hp e
-  let _ := restrictionFunctor_isCocontinuous B S hS X.1 p hp e
+  let _ := restrictionFunctor_isContinuous B S hS X.obj p hp e
+  let _ := restrictionFunctor_isCocontinuous B S hS X.obj p hp e
   let _ := isIso_restrictionStructureHom B S hS X p hp e
-  let _ : EssentiallySmall.{u} 𝒳 := essentiallySmall_of_equivalenceOver B S hS X.1 p e
-  let _ : ∀ F : (SmallEtale B S hS X.1)ᵒᵖ ⥤ Type u,
-      (restrictionFunctor B S hS X.1 p e).op.HasPointwiseRightKanExtension F := fun _ Y =>
+  let _ : EssentiallySmall.{u} 𝒳 := essentiallySmall_of_equivalenceOver B S hS X.obj p e
+  let _ : ∀ F : (SmallEtale B S hS X.obj)ᵒᵖ ⥤ Type u,
+      (restrictionFunctor B S hS X.obj p e).op.HasPointwiseRightKanExtension F := fun _ Y =>
     let := CategoryTheory.Limits.hasLimitsOfShape_of_essentiallySmall.{u}
-      (CategoryTheory.StructuredArrow Y (restrictionFunctor B S hS X.1 p e).op) (Type u)
+      (CategoryTheory.StructuredArrow Y (restrictionFunctor B S hS X.obj p e).op) (Type u)
     inferInstance
   exact SheafOfModules.isIso_unit_of_fullyFaithful_rightAdjoint
     (restrictionStructureHom B S hS X p hp e)
     (SheafOfModules.pushforwardToposDirectImageAdjunction.{u}
-      (restrictionFunctor B S hS X.1 p e) (SmallEtale.topology B S hS X.1)
+      (restrictionFunctor B S hS X.obj p e) (SmallEtale.topology B S hS X.obj)
       (BigFppfOver.associatedTopology B S hS p .etale)
       (FibredSite.ringStructureSheafCore B S hS p hp .etale)
       (restrictionStructureHom B S hS X p hp e)) adj

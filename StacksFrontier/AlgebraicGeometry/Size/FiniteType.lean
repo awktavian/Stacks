@@ -61,17 +61,17 @@ namespace AlgebraicGeometry
 locally of finite type. -/
 private lemma mk_sections_le_of_locallyOfFiniteType {X S : Scheme.{u}} (f : X ⟶ S)
     [LocallyOfFiniteType f] (V : S.affineOpens) (U : X.affineOpens)
-    (e : U.1 ≤ f ⁻¹ᵁ V.1) :
-    #Γ(X, U.1) ≤ max ℵ₀ #Γ(S, V.1) := by
-  have hFT := f.finiteType_appLE V.2 U.2 e
-  let : Algebra Γ(S, V.1) Γ(X, U.1) := (f.appLE V.1 U.1 e).hom.toAlgebra
-  have : Algebra.FiniteType Γ(S, V.1) Γ(X, U.1) := hFT
-  exact mk_le_of_algebra_finiteType Γ(S, V.1) Γ(X, U.1)
+    (e : U.val ≤ f ⁻¹ᵁ V.val) :
+    #Γ(X, U.val) ≤ max ℵ₀ #Γ(S, V.val) := by
+  have hFT := f.finiteType_appLE V.property U.property e
+  let : Algebra Γ(S, V.val) Γ(X, U.val) := (f.appLE V.val U.val e).hom.toAlgebra
+  have : Algebra.FiniteType Γ(S, V.val) Γ(X, U.val) := hFT
+  exact mk_le_of_algebra_finiteType Γ(S, V.val) Γ(X, U.val)
 
 /-- For any morphism `f : X ⟶ S` and any point `x : X`, there exist an affine open
 `U : X.affineOpens` containing `x` and an affine open `V : S.affineOpens` with `U ≤ f⁻¹ᵁ V`. -/
 private lemma exists_subordinate_affineOpen {X S : Scheme.{u}} (f : X ⟶ S) (x : X) :
-    ∃ (U : X.affineOpens) (V : S.affineOpens), x ∈ U.1 ∧ U.1 ≤ f ⁻¹ᵁ V.1 := by
+    ∃ (U : X.affineOpens) (V : S.affineOpens), x ∈ U.val ∧ U.val ≤ f ⁻¹ᵁ V.val := by
   obtain ⟨V₀, hV_aff, hxV, -⟩ :=
     exists_isAffineOpen_mem_and_subset (X := S) (x := f.base x) (U := (⊤ : S.Opens)) trivial
   obtain ⟨U₀, hU_aff, hxU, hUsub⟩ :=
@@ -101,7 +101,7 @@ private lemma exists_fin_subcover {X : Type*} [TopologicalSpace X] {ι : Type*} 
     (hK : IsCompact K) (O : ι → Set X) (hO : ∀ i, IsOpen (O i)) (hcov : K ⊆ ⋃ i, O i) :
     ∃ (m : ℕ) (i : Fin m → ι), K ⊆ ⋃ l, O (i l) := by
   obtain ⟨t, ht⟩ := hK.elim_finite_subcover O hO hcov
-  refine ⟨t.card, fun l => (t.equivFin.symm l).1, fun x hx => ?_⟩
+  refine ⟨t.card, fun l => (t.equivFin.symm l).val, fun x hx => ?_⟩
   obtain ⟨y, hyt, hxy⟩ := Set.mem_iUnion₂.mp (ht hx)
   exact Set.mem_iUnion.mpr ⟨t.equivFin ⟨y, hyt⟩, by simpa using hxy⟩
 
@@ -109,12 +109,12 @@ private lemma exists_fin_subcover {X : Type*} [TopologicalSpace X] {ι : Type*} 
 preimage of an affine open `V x` of `S`, then finitely many of the `U x` cover `X`. -/
 private lemma exists_finite_subordinate_cover {X S : Scheme.{u}} (f : X ⟶ S)
     [CompactSpace X] (U : X → X.affineOpens) (V : X → S.affineOpens)
-    (hx_mem : ∀ x, x ∈ (U x).1)
-    (hUV : ∀ x, (U x).1 ≤ f ⁻¹ᵁ (V x).1) :
+    (hx_mem : ∀ x, x ∈ (U x).val)
+    (hUV : ∀ x, (U x).val ≤ f ⁻¹ᵁ (V x).val) :
     ∃ (n : ℕ) (U' : Fin n → X.affineOpens) (V' : Fin n → S.affineOpens),
-      (⨆ k, (U' k).1) = ⊤ ∧ ∀ k, (U' k).1 ≤ f ⁻¹ᵁ (V' k).1 := by
-  obtain ⟨n, i, hi⟩ := exists_fin_subcover isCompact_univ (fun x => ((U x).1 : Set X))
-    (fun x => (U x).1.isOpen) fun x _ => Set.mem_iUnion.mpr ⟨x, hx_mem x⟩
+      (⨆ k, (U' k).val) = ⊤ ∧ ∀ k, (U' k).val ≤ f ⁻¹ᵁ (V' k).val := by
+  obtain ⟨n, i, hi⟩ := exists_fin_subcover isCompact_univ (fun x => ((U x).val : Set X))
+    (fun x => (U x).val.isOpen) fun x _ => Set.mem_iUnion.mpr ⟨x, hx_mem x⟩
   exact ⟨n, U ∘ i, V ∘ i, iSup_eq_top_of_carrier_cover _ hi, fun k => hUV _⟩
 
 /-- A finite affine cover of `X` subordinate to `f : X ⟶ S`, for `f` locally of finite type and `X`
@@ -122,40 +122,40 @@ quasi-compact. -/
 private lemma exists_finite_subordinate_cover_of_locallyOfFiniteType
     {X S : Scheme.{u}} (f : X ⟶ S) [LocallyOfFiniteType f] [CompactSpace X] :
     ∃ (n : ℕ) (U : Fin n → X.affineOpens) (V : Fin n → S.affineOpens),
-      (⨆ k, (U k).1) = ⊤ ∧ ∀ k, (U k).1 ≤ f ⁻¹ᵁ (V k).1 := by
+      (⨆ k, (U k).val) = ⊤ ∧ ∀ k, (U k).val ≤ f ⁻¹ᵁ (V k).val := by
   choose U V hxU hUV using exists_subordinate_affineOpen f
   exact exists_finite_subordinate_cover f U V hxU hUV
 
 /-- Inside an affine open `U`, every point of an arbitrary open `W` lies in a basic open `D(g)`
 with `g ∈ Γ(X, U)` that is contained in both `W` and `U`. -/
 private lemma exists_basicOpen_subset_of_mem {X : Scheme.{u}} (U : X.affineOpens)
-    (W : X.Opens) {x : X.toPresheafedSpace} (hxU : x ∈ U.1) (hxW : x ∈ W) :
-    ∃ g : Γ(X, U.1),
-      x ∈ X.basicOpen g ∧ X.basicOpen g ≤ W ∧ X.basicOpen g ≤ U.1 := by
+    (W : X.Opens) {x : X.toPresheafedSpace} (hxU : x ∈ U.val) (hxW : x ∈ W) :
+    ∃ g : Γ(X, U.val),
+      x ∈ X.basicOpen g ∧ X.basicOpen g ≤ W ∧ X.basicOpen g ≤ U.val := by
   obtain ⟨g, hg_le, hxg⟩ :=
-    U.2.exists_basicOpen_le (V := W ⊓ U.1) ⟨x, hxW, hxU⟩ hxU
+    U.property.exists_basicOpen_le (V := W ⊓ U.val) ⟨x, hxW, hxU⟩ hxU
   exact ⟨g, hxg, hg_le.trans inf_le_left, hg_le.trans inf_le_right⟩
 
 /-- Given a finite affine cover `U k` of `X` and any affine open `W ⊆ X`, `W` is the union of
 finitely many basic opens drawn from the `U k`, each contained in `W`. -/
 private lemma exists_finite_basicOpen_subcover {X : Scheme.{u}} {n : ℕ}
-    (U : Fin n → X.affineOpens) (hU : (⨆ k, (U k).1) = ⊤) (W : X.affineOpens) :
-    ∃ (m : ℕ) (k : Fin m → Fin n) (g : (l : Fin m) → Γ(X, (U (k l)).1)),
-      W.1 = (⨆ l, X.basicOpen (g l)) ∧ ∀ l, X.basicOpen (g l) ≤ W.1 := by
-  have h_pt : ∀ x : (W.1.carrier : Set X),
-      ∃ (k : Fin n) (g : Γ(X, (U k).1)),
-        (x : X) ∈ X.basicOpen g ∧ X.basicOpen g ≤ W.1 := by
+    (U : Fin n → X.affineOpens) (hU : (⨆ k, (U k).val) = ⊤) (W : X.affineOpens) :
+    ∃ (m : ℕ) (k : Fin m → Fin n) (g : (l : Fin m) → Γ(X, (U (k l)).val)),
+      W.val = (⨆ l, X.basicOpen (g l)) ∧ ∀ l, X.basicOpen (g l) ≤ W.val := by
+  have h_pt : ∀ x : (W.val.carrier : Set X),
+      ∃ (k : Fin n) (g : Γ(X, (U k).val)),
+        (x : X) ∈ X.basicOpen g ∧ X.basicOpen g ≤ W.val := by
     rintro ⟨x, hxW⟩
-    obtain ⟨k, hxk⟩ := Opens.mem_iSup.mp (by rw [hU]; trivial : x ∈ ⨆ k, (U k).1)
-    obtain ⟨g, hxg, hgW, -⟩ := exists_basicOpen_subset_of_mem (U k) W.1 hxk hxW
+    obtain ⟨k, hxk⟩ := Opens.mem_iSup.mp (by rw [hU]; trivial : x ∈ ⨆ k, (U k).val)
+    obtain ⟨g, hxg, hgW, -⟩ := exists_basicOpen_subset_of_mem (U k) W.val hxk hxW
     exact ⟨k, g, hxg, hgW⟩
   choose k_fn g_fn h_mem h_sub using h_pt
-  obtain ⟨m, i, hi⟩ := exists_fin_subcover W.2.isCompact
-    (fun y : W.1.carrier => ((X.basicOpen (g_fn y)).carrier : Set X))
+  obtain ⟨m, i, hi⟩ := exists_fin_subcover W.property.isCompact
+    (fun y : W.val.carrier => ((X.basicOpen (g_fn y)).carrier : Set X))
     (fun _ => (X.basicOpen _).isOpen)
     fun x hx => Set.mem_iUnion.mpr ⟨⟨x, hx⟩, h_mem ⟨x, hx⟩⟩
   exact ⟨m, fun l => k_fn (i l), fun l => g_fn (i l),
-    opens_eq_iSup_of_carrier_cover W.1 (fun l => X.basicOpen (g_fn (i l)))
+    opens_eq_iSup_of_carrier_cover W.val (fun l => X.basicOpen (g_fn (i l)))
       (fun l => h_sub (i l)) hi, fun l => h_sub (i l)⟩
 
 /-- For a finite cover `V` of `W`, the product of the restriction maps `Γ(X, W) → ∏ l, Γ(X, V l)`
@@ -169,26 +169,26 @@ private lemma mk_sections_le_pi_of_cover {X : Scheme.{u}} {m : ℕ} (W : X.Opens
 
 /-- For an affine open `U` and a section `g` over `U`, `#Γ(X, D(g)) ≤ max ℵ₀ #Γ(X, U)`. -/
 private lemma mk_sections_basicOpen_le {X : Scheme.{u}} (U : X.affineOpens)
-    (g : Γ(X, U.1)) :
-    #Γ(X, X.basicOpen g) ≤ max ℵ₀ #Γ(X, U.1) := by
-  have : IsLocalization.Away g Γ(X, X.basicOpen g) := U.2.isLocalization_basicOpen g
-  have : Algebra.FiniteType Γ(X, U.1) Γ(X, X.basicOpen g) :=
+    (g : Γ(X, U.val)) :
+    #Γ(X, X.basicOpen g) ≤ max ℵ₀ #Γ(X, U.val) := by
+  have : IsLocalization.Away g Γ(X, X.basicOpen g) := U.property.isLocalization_basicOpen g
+  have : Algebra.FiniteType Γ(X, U.val) Γ(X, X.basicOpen g) :=
     IsLocalization.finiteType_of_monoid_fg (Submonoid.powers g) _
   exact mk_le_of_algebra_finiteType _ _
 
 /-- Sections over an affine open `W` with a finite cover whose pieces are all bounded by an
 infinite cardinal `c` are themselves bounded by `c`. -/
 private lemma mk_sections_le_of_finiteCover {X : Scheme.{u}} {m : ℕ} (W : X.affineOpens)
-    (V : Fin m → X.Opens) (hVle : ∀ l, V l ≤ W.1) (hVcov : W.1 = ⨆ l, V l)
+    (V : Fin m → X.Opens) (hVle : ∀ l, V l ≤ W.val) (hVcov : W.val = ⨆ l, V l)
     (c : Cardinal) (hc0 : ℵ₀ ≤ c) (hcV : ∀ l, #Γ(X, V l) ≤ c) :
-    #Γ(X, W.1) ≤ c :=
-  (mk_sections_le_pi_of_cover W.1 V hVle hVcov).trans (mk_pi_fin_le _ c hc0 hcV)
+    #Γ(X, W.val) ≤ c :=
+  (mk_sections_le_pi_of_cover W.val V hVle hVcov).trans (mk_pi_fin_le _ c hc0 hcV)
 
 /-- For any affine open `W` of `X`, `#Γ(X, W) ≤ c` given a finite affine cover by `U k` with each
 `#Γ(X, U k) ≤ c` and `ℵ₀ ≤ c`. -/
 private lemma mk_sections_le_of_cover {X : Scheme.{u}} {n : ℕ}
-    (U : Fin n → X.affineOpens) (hU : (⨆ k, (U k).1) = ⊤) (c : Cardinal) (hc0 : ℵ₀ ≤ c)
-    (hcU : ∀ k, #Γ(X, (U k).1) ≤ c) (W : X.affineOpens) : #Γ(X, W.1) ≤ c := by
+    (U : Fin n → X.affineOpens) (hU : (⨆ k, (U k).val) = ⊤) (c : Cardinal) (hc0 : ℵ₀ ≤ c)
+    (hcU : ∀ k, #Γ(X, (U k).val) ≤ c) (W : X.affineOpens) : #Γ(X, W.val) ≤ c := by
   obtain ⟨m, k, g, hgcov, hgleW⟩ := exists_finite_basicOpen_subcover U hU W
   refine mk_sections_le_of_finiteCover W (fun l => X.basicOpen (g l)) hgleW hgcov c hc0
     fun l => (mk_sections_basicOpen_le (U (k l)) (g l)).trans (max_le hc0 (hcU (k l)))
@@ -196,15 +196,15 @@ private lemma mk_sections_le_of_cover {X : Scheme.{u}} {n : ℕ}
 /-- If `X` is covered by finitely many affine opens `U k` with each `#Γ(X, U k) ≤ c` and `ℵ₀ ≤ c`,
 then `#X.affineOpens ≤ c`. -/
 private lemma mk_affineOpens_le_of_cover {X : Scheme.{u}} {n : ℕ}
-    (U : Fin n → X.affineOpens) (hU : (⨆ k, (U k).1) = ⊤) (c : Cardinal.{u})
-    (hc0 : ℵ₀ ≤ c) (hcU : ∀ k, #Γ(X, (U k).1) ≤ c) :
+    (U : Fin n → X.affineOpens) (hU : (⨆ k, (U k).val) = ⊤) (c : Cardinal.{u})
+    (hc0 : ℵ₀ ≤ c) (hcU : ∀ k, #Γ(X, (U k).val) ≤ c) :
     #X.affineOpens ≤ c := by
-  let D : Type u := Σ k : Fin n, Γ(X, (U k).1)
+  let D : Type u := Σ k : Fin n, Γ(X, (U k).val)
   choose mFun kFun gFun hcovEq _ using
     fun W : X.affineOpens => exists_finite_basicOpen_subcover U hU W
   let enc : X.affineOpens → List D := fun W =>
     List.ofFn fun l : Fin (mFun W) => (⟨kFun W l, gFun W l⟩ : D)
-  have hrec : ∀ W : X.affineOpens, (⨆ d ∈ enc W, X.basicOpen d.2) = W.1 := fun W => by
+  have hrec : ∀ W : X.affineOpens, (⨆ d ∈ enc W, X.basicOpen d.2) = W.val := fun W => by
     rw [hcovEq W]
     refine le_antisymm (iSup_le fun d => iSup_le fun hd => ?_)
       (iSup_le fun l => le_iSup_of_le ⟨kFun W l, gFun W l⟩ <|
@@ -217,7 +217,7 @@ private lemma mk_affineOpens_le_of_cover {X : Scheme.{u}} {n : ℕ}
   calc #(List D) ≤ max ℵ₀ #D := mk_list_le_max D
     _ ≤ c := by
         refine max_le hc0 ?_
-        rw [show #D = Cardinal.sum fun k : Fin n => #Γ(X, (U k).1) from mk_sigma _]
+        rw [show #D = Cardinal.sum fun k : Fin n => #Γ(X, (U k).val) from mk_sigma _]
         refine (sum_le_sum _ (fun _ => c) hcU).trans ?_
         rw [sum_const, lift_uzero, mk_fin, lift_natCast]
         exact (mul_le_max_of_aleph0_le_right hc0).trans
@@ -226,8 +226,8 @@ private lemma mk_affineOpens_le_of_cover {X : Scheme.{u}} {n : ℕ}
 /-- If `X` is covered by finitely many affine opens `U k` and each `#Γ(X, U k) ≤ c` with `ℵ₀ ≤ c`,
 then `Scheme.size X ≤ c`. -/
 lemma Scheme.size_le_of_finite_affine_cover {X : Scheme.{u}} {n : ℕ}
-    (U : Fin n → X.affineOpens) (hU : (⨆ k, (U k).1) = ⊤)
-    (c : Cardinal.{u}) (hc0 : ℵ₀ ≤ c) (hcU : ∀ k, #Γ(X, (U k).1) ≤ c) :
+    (U : Fin n → X.affineOpens) (hU : (⨆ k, (U k).val) = ⊤)
+    (c : Cardinal.{u}) (hc0 : ℵ₀ ≤ c) (hcU : ∀ k, #Γ(X, (U k).val) ≤ c) :
     Scheme.size X ≤ c :=
   max_le hc0 (max_le (mk_affineOpens_le_of_cover U hU c hc0 hcU)
     (ciSup_le' (mk_sections_le_of_cover U hU c hc0 hcU)))

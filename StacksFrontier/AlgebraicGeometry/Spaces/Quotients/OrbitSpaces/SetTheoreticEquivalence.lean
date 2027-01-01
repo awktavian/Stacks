@@ -108,9 +108,9 @@ abbrev PreRelation.SetTheoreticRel (j : PreRelation R U) (k : Type u) [Field k]
   ∃ (r : FieldValuedPoint B S hS R.left)
     (f : r.siteObject B S hS R.left ⟶ fieldObject (hS := hS) k hk b),
     (j.source.left.app (op (r.siteObject B S hS R.left)) r.value =
-        U.left.map f.op x.1) ∧
+        U.left.map f.op x.val) ∧
       (j.target.left.app (op (r.siteObject B S hS R.left)) r.value =
-        U.left.map f.op y.1)
+        U.left.map f.op y.val)
 
 /-- The relation on one fibre of `U(k)` cut out by the arrows of the pre-relation already
 present in `R(k)`, with no extension of `k` allowed. -/
@@ -120,8 +120,8 @@ abbrev PreRelation.GeometricRel (j : PreRelation R U) (k : Type u) [Field k]
     (x y : {v : U.left.obj (op (fieldObject (hS := hS) k hk b)) //
       U.hom.app (op (fieldObject (hS := hS) k hk b)) v = β}) : Prop :=
   ∃ r : R.left.obj (op (fieldObject (hS := hS) k hk b)),
-    (j.source.left.app (op (fieldObject (hS := hS) k hk b)) r = x.1) ∧
-      (j.target.left.app (op (fieldObject (hS := hS) k hk b)) r = y.1)
+    (j.source.left.app (op (fieldObject (hS := hS) k hk b)) r = x.val) ∧
+      (j.target.left.app (op (fieldObject (hS := hS) k hk b)) r = y.val)
 
 /-- **Stacks 0490, part (1).** A pre-relation is a *set-theoretic pre-equivalence relation*
 when the relation it induces on the fibres of the points over every algebraically closed
@@ -145,14 +145,14 @@ abbrev IsSetTheoreticEquivalenceRelation (j : PreRelation R U) : Prop :=
 private abbrev restrictFibre {T T' : BigFppfOver B S hS} (g : T' ⟶ T) {γ : Z.obj (op T)}
     (x : {v : U.left.obj (op T) // U.hom.app (op T) v = γ}) :
     {v : U.left.obj (op T') // U.hom.app (op T') v = Z.map g.op γ} :=
-  ⟨U.left.map g.op x.1, by rw [NatTrans.naturality_apply, x.2]⟩
+  ⟨U.left.map g.op x.val, by rw [NatTrans.naturality_apply, x.property]⟩
 
 /-- A point of `U` lying over a section of `Z` on an object of the site, read as a test
 point of `U` over that object. -/
 private abbrev fibreTestPoint {T : BigFppfOver B S hS} {γ : Z.obj (op T)}
     (x : {v : U.left.obj (op T) // U.hom.app (op T) v = γ}) :
     TestPoint T (yonedaEquiv.symm γ) U :=
-  ⟨yonedaEquiv.symm x.1, by rw [yonedaEquiv_symm_naturality_right, x.2]⟩
+  ⟨yonedaEquiv.symm x.val, by rw [yonedaEquiv_symm_naturality_right, x.property]⟩
 
 /-- The relation a pre-relation induces on the test points of an object of the site, read on
 the points of `U` lying over a section of `Z`: two of them are related exactly when a section
@@ -160,17 +160,17 @@ of `R` has them as its target and its source. -/
 private theorem rel_fibreTestPoint_iff (j : PreRelation R U) {T : BigFppfOver B S hS}
     {γ : Z.obj (op T)} (x y : {v : U.left.obj (op T) // U.hom.app (op T) v = γ}) :
     j.Rel (yonedaEquiv.symm γ) (fibreTestPoint x) (fibreTestPoint y) ↔
-      ∃ ρ : R.left.obj (op T), j.target.left.app (op T) ρ = x.1 ∧
-        j.source.left.app (op T) ρ = y.1 := by
+      ∃ ρ : R.left.obj (op T), j.target.left.app (op T) ρ = x.val ∧
+        j.source.left.app (op T) ρ = y.val := by
   constructor
   · rintro ⟨r, hrt, hrs⟩
-    exact ⟨yonedaEquiv r.1, by simpa [yonedaEquiv_comp] using congrArg yonedaEquiv hrt,
+    exact ⟨yonedaEquiv r.val, by simpa [yonedaEquiv_comp] using congrArg yonedaEquiv hrt,
       by simpa [yonedaEquiv_comp] using congrArg yonedaEquiv hrs⟩
   · rintro ⟨ρ, hrt, hrs⟩
     have hbase : R.hom.app (op T) ρ = γ := by
       rw [← Over.w j.target]
-      show U.hom.app (op T) (j.target.left.app (op T) ρ) = γ
-      rw [hrt, x.2]
+      change U.hom.app (op T) (j.target.left.app (op T) ρ) = γ
+      rw [hrt, x.property]
     refine ⟨⟨yonedaEquiv.symm ρ, ?_⟩, ?_, ?_⟩ <;>
       simp only [yonedaEquiv_symm_naturality_right, hbase, hrt, hrs]
 
@@ -189,11 +189,11 @@ theorem isSetTheoreticPreEquivalenceRelation_of_isPreEquivalenceRelation
     obtain ⟨ρ, hrt, hrs⟩ := (rel_fibreTestPoint_iff j x x).mp
       ((hj (fieldObject (hS := hS) k hk b) (yonedaEquiv.symm β)).refl (fibreTestPoint x))
     refine ⟨⟨k, hk, b, ρ⟩, 𝟙 _, ?_, ?_⟩
-    · show j.source.left.app (op (fieldObject (hS := hS) k hk b)) ρ =
-        U.left.map (𝟙 (fieldObject (hS := hS) k hk b)).op x.1
+    · change j.source.left.app (op (fieldObject (hS := hS) k hk b)) ρ =
+        U.left.map (𝟙 (fieldObject (hS := hS) k hk b)).op x.val
       simpa only [op_id, Functor.map_id_apply] using hrs
-    · show j.target.left.app (op (fieldObject (hS := hS) k hk b)) ρ =
-        U.left.map (𝟙 (fieldObject (hS := hS) k hk b)).op x.1
+    · change j.target.left.app (op (fieldObject (hS := hS) k hk b)) ρ =
+        U.left.map (𝟙 (fieldObject (hS := hS) k hk b)).op x.val
       simpa only [op_id, Functor.map_id_apply] using hrt
   · -- Symmetry: reverse the arrow over the same extension field.
     intro x y hxy
@@ -222,16 +222,16 @@ theorem isSetTheoreticPreEquivalenceRelation_of_isPreEquivalenceRelation
       Over.homMk (⟨c₂⟩ : B.obj hΩ ⟶ B.obj r₂.contained) (by ext; exact hbase)
     have hg : g₂ ≫ f₂ = g₁ ≫ f₁ := by ext; exact key.symm
     have e₁s : j.source.left.app _ (R.left.map g₁.op r₁.value) =
-        U.left.map (g₁ ≫ f₁).op x.1 := by
+        U.left.map (g₁ ≫ f₁).op x.val := by
       rw [NatTrans.naturality_apply, hs₁, ← Functor.map_comp_apply, ← op_comp]
     have e₁t : j.target.left.app _ (R.left.map g₁.op r₁.value) =
-        U.left.map (g₁ ≫ f₁).op y.1 := by
+        U.left.map (g₁ ≫ f₁).op y.val := by
       rw [NatTrans.naturality_apply, ht₁, ← Functor.map_comp_apply, ← op_comp]
     have e₂s : j.source.left.app _ (R.left.map g₂.op r₂.value) =
-        U.left.map (g₁ ≫ f₁).op y.1 := by
+        U.left.map (g₁ ≫ f₁).op y.val := by
       rw [NatTrans.naturality_apply, hs₂, ← Functor.map_comp_apply, ← op_comp, hg]
     have e₂t : j.target.left.app _ (R.left.map g₂.op r₂.value) =
-        U.left.map (g₁ ≫ f₁).op z.1 := by
+        U.left.map (g₁ ≫ f₁).op z.val := by
       rw [NatTrans.naturality_apply, ht₂, ← Functor.map_comp_apply, ← op_comp, hg]
     obtain ⟨ρ, hρt, hρs⟩ :=
       (rel_fibreTestPoint_iff j (restrictFibre (g₁ ≫ f₁) z)

@@ -29,9 +29,9 @@ of `StacksFrontier.AlgebraicGeometry.Spaces.RelativeProjF1Generated`, which impl
 ## The proof
 
 The source's proof is "see Constructions, Lemma 01O4 for the case of schemes". By
-`StacksFrontier.AlgebraicGeometry.Spaces.RelativeProjF1Functor` the natural map `F₁ ⟶ P` is injective
-with no hypothesis; it remains to see that it is surjective at every test object `T`, that is,
-that every section over `T` of `Proj_T(f^*𝒜) = T ×_X P` lies in the degree-one open `U₁` of
+`StacksFrontier.AlgebraicGeometry.Spaces.RelativeProjF1Functor` the natural map `F₁ ⟶ P` is
+injective with no hypothesis; it remains to see that it is surjective at every test object `T`,
+that is, that every section over `T` of `Proj_T(f^*𝒜) = T ×_X P` lies in the degree-one open `U₁` of
 Tag 01NU, where the degree-one classifying morphism of Tag 01NZ is a bijection
 (`Stacks.AlgebraicGeometry.RelativeProjQcohSheaf.Fd.degreeOpenEquiv`). So the content is
 `U₁ = Proj_T(f^*𝒜)` for every scheme point `f : T → X`
@@ -125,7 +125,7 @@ variable (s : RelativeProjSituation.{u, m})
 graded algebra to `U` is generated in degree one over every affine open of the scheme `U`, in the
 sense of the case of schemes, Stacks 01O4. -/
 def IsGeneratedInDegreeOneOnCharts : Prop :=
-  ∀ V : SmallEtale s.site s.base s.containsBase s.space.1,
+  ∀ V : SmallEtale s.site s.base s.containsBase s.space.obj,
     IsGeneratedInDegreeOne (s.shrink.pointAlgebra V.obj.left V.obj.hom)
 
 /-! ### The comparison morphism of Stacks 084B and the classifying morphisms -/
@@ -135,7 +135,7 @@ For `h : Z' ⟶ Z` and a point `x` of `F` of `(g ∘ h)^*𝒜` over a test schem
 morphism of `x` followed by the comparison `Proj_{Z'}((g ∘ h)^*𝒜) ⟶ Proj_Z(g^*𝒜)` is the
 classifying morphism of the base change along `h` of the transport of `x` to `h^*(g^*𝒜)`. -/
 theorem classifyingMorphism_comp_projComparison {Z Z' : BigFppfOver s.site s.base s.containsBase}
-    (g : yoneda.obj Z ⟶ s.space.1) (h : Z' ⟶ Z) {W : Scheme.{u}}
+    (g : yoneda.obj Z ⟶ s.space.obj) (h : Z' ⟶ Z) {W : Scheme.{u}}
     (x : F (situationAlgebra (s.shrink.pointAlgebra Z' (yoneda.map h ≫ g))) W) :
     F.classifyingMorphism _ x ≫ (BigFppfOver.toScheme s.site s.base s.containsBase).map
         (s.quadrupleRestriction.projComparison s.shrink.contains_relativeProj_pointAlgebra g h) =
@@ -169,7 +169,7 @@ comparison.** A class `x` over `a ≫ h` of `F` of `g^*𝒜` is, through the com
 classifying morphism of a class over `a` of `F` of `(g ∘ h)^*𝒜` of the same degree. -/
 theorem exists_classifyingMorphism_comp_projComparison
     {Z Z' : BigFppfOver s.site s.base s.containsBase}
-    (g : yoneda.obj Z ⟶ s.space.1) (h : Z' ⟶ Z) {W : Scheme.{u}}
+    (g : yoneda.obj Z ⟶ s.space.obj) (h : Z' ⟶ Z) {W : Scheme.{u}}
     (a : W ⟶ (BigFppfOver.toScheme s.site s.base s.containsBase).obj Z')
     (Q : Quadruple (a ≫ (BigFppfOver.toScheme s.site s.base s.containsBase).map h)
       (situationAlgebra (s.shrink.pointAlgebra Z g)) 1) :
@@ -211,7 +211,7 @@ everything, so is that of `Proj_{Z'}((g ∘ h)^*𝒜)`, for every `h : Z' ⟶ Z`
 `Proj_{Z'}((g ∘ h)^*𝒜)` lifts, through the cartesian comparison square of Stacks 084B, the
 comparison morphism, which factors through `U₁`. -/
 theorem degreeOpen_one_eq_top_comp {Z Z' : BigFppfOver s.site s.base s.containsBase}
-    (g : yoneda.obj Z ⟶ s.space.1) (h : Z' ⟶ Z)
+    (g : yoneda.obj Z ⟶ s.space.obj) (h : Z' ⟶ Z)
     (htop : (relativeProj (s.shrink.pointAlgebra Z g)).degreeOpen 1 = ⊤) :
     (relativeProj (s.shrink.pointAlgebra Z' (yoneda.map h ≫ g))).degreeOpen 1 = ⊤ := by
   have hsq := (s.quadrupleRestriction.isPullback_baseChangeHom_restrictProjIso
@@ -240,7 +240,7 @@ degree-one open of `Proj_{Z'}((g ∘ h)^*𝒜)` is everything, so is that of `Pr
 comparison morphism of Stacks 084B is surjective, being a base change of `h`, and it factors
 through `U₁`. -/
 theorem degreeOpen_one_eq_top_of_comp {Z Z' : BigFppfOver s.site s.base s.containsBase}
-    (g : yoneda.obj Z ⟶ s.space.1) (h : Z' ⟶ Z)
+    (g : yoneda.obj Z ⟶ s.space.obj) (h : Z' ⟶ Z)
     (hh : Surjective ((BigFppfOver.toScheme s.site s.base s.containsBase).map h))
     (htop : (relativeProj (s.shrink.pointAlgebra Z' (yoneda.map h ≫ g))).degreeOpen 1 = ⊤) :
     (relativeProj (s.shrink.pointAlgebra Z g)).degreeOpen 1 = ⊤ := by
@@ -265,9 +265,9 @@ over the surjective base change `T ×_X U ⟶ T` of an étale atlas `U ⟶ X`, t
 `degreeOpen_one_eq_top_comp` and `degreeOpen_one_eq_top_of_comp` carry the equality there and
 back. -/
 theorem degreeOpen_one_eq_top (hgen : s.IsGeneratedInDegreeOneOnCharts)
-    (T : BigFppfOver s.site s.base s.containsBase) (f : yoneda.obj T ⟶ s.space.1) :
+    (T : BigFppfOver s.site s.base s.containsBase) (f : yoneda.obj T ⟶ s.space.obj) :
     (relativeProj (s.shrink.pointAlgebra T f)).degreeOpen 1 = ⊤ := by
-  obtain ⟨U, u, huS, huE⟩ := s.space.2.exists_atlas
+  obtain ⟨U, u, huS, huE⟩ := s.space.property.exists_atlas
   have hU : (relativeProj (s.shrink.pointAlgebra U u)).degreeOpen 1 = ⊤ :=
     Stacks.AlgebraicGeometry.ProjRepresentsF1.degreeOpen_one_eq_top _ _
       (hgen ⟨CostructuredArrow.mk u, huE⟩)
@@ -295,10 +295,10 @@ theorem f1ToPoint_surjective (hgen : s.IsGeneratedInDegreeOneOnCharts)
   set σ := s.relativeProjPoints.pointEquivProjOver T (v ≫ s.relativeProjπ) (𝟙 T) ⟨v, hv⟩
   obtain ⟨⟨g₀, q⟩, hξ⟩ := exists_classifyingHom_eq_of_eq_top _
     (relativeProj (s.shrink.pointAlgebra T (v ≫ s.relativeProjπ)))
-    (s.degreeOpen_one_eq_top hgen T (v ≫ s.relativeProjπ)) σ.1
+    (s.degreeOpen_one_eq_top hgen T (v ≫ s.relativeProjπ)) σ.val
   have hg₀ : g₀ = 𝟙 _ :=
     (classifyingHom_comp_toBase (s.shrink.pointAlgebra T (v ≫ s.relativeProjπ)) (relativeProj _)
-      ⟨g₀, q⟩).symm.trans ((congrArg (· ≫ _) hξ).trans (σ.2.trans
+      ⟨g₀, q⟩).symm.trans ((congrArg (· ≫ _) hξ).trans (σ.property.trans
         ((BigFppfOver.toScheme s.site s.base s.containsBase).map_id T)))
   subst hg₀
   obtain ⟨c, rfl⟩ := quadrupleClass_surjective (s.shrink.pointAlgebra T (v ≫ s.relativeProjπ)) TA

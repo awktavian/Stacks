@@ -360,9 +360,9 @@ def compatibleLiftsPresheafIsoLiftsOverBasePresheafOfBase (sq : IsPullback j h h
   NatIso.ofComponents
     (fun V =>
       { hom := TypeCat.ofHom fun c =>
-          ⟨c.1, (isCompatibleLift_iff_of_isBaseCompatible sq ci hA V.unop c.1).mp c.2⟩
+          ⟨c.val, (isCompatibleLift_iff_of_isBaseCompatible sq ci hA V.unop c.val).mp c.property⟩
         inv := TypeCat.ofHom fun c =>
-          ⟨c.1, (isCompatibleLift_iff_of_isBaseCompatible sq ci hA V.unop c.1).mpr c.2⟩
+          ⟨c.val, (isCompatibleLift_iff_of_isBaseCompatible sq ci hA V.unop c.val).mpr c.property⟩
         hom_inv_id := by ext c; exact Subtype.ext rfl
         inv_hom_id := by ext c; exact Subtype.ext rfl })
     fun f => by ext c; exact Subtype.ext rfl
@@ -374,8 +374,8 @@ theorem compatibleLiftsPresheafIsoLiftsOverBasePresheafOfBase_hom_coe
       immersionConormalSheaf i}
     (hA : IsBaseCompatibleConormalMap i j k h h' g' a sq.w ci A) (V : X'.Opens)
     (c : compatibleLifts g' h' a A V) :
-    (((compatibleLiftsPresheafIsoLiftsOverBasePresheafOfBase sq ci hA).hom.app (op V)) c).1
-      = c.1 := rfl
+    (((compatibleLiftsPresheafIsoLiftsOverBasePresheafOfBase sq ci hA).hom.app (op V)) c).val
+      = c.val := rfl
 
 end
 

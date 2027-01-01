@@ -1,6 +1,6 @@
 module
 
-public import Mathlib.Data.Int.LeastGreatest
+public import Mathlib.Order.Int.LeastGreatest
 public import StacksCore.Algebra.Homology.SpectralSequence.EdgeStep
 
 /-!
@@ -31,7 +31,7 @@ otherwise, where Stacks' `E_∞` may still exist; the general `Z_∞/B_∞` with
 not given a separate definition.
 
 Everything in upstream's file is ported except the root-level `Set.has_min_of_ℤ`, replaced by
-Mathlib's `Int.exists_least_of_bdd` (hence the import `Mathlib.Data.Int.LeastGreatest`).
+Mathlib's `Int.exists_least_of_bdd` (hence the import `Mathlib.Order.Int.LeastGreatest`).
 Other divergences: `attribute [local instance] epi_comp` is dropped (`epi_comp` is an instance
 at the pin); the deprecated `dif_pos`/`dif_neg` become `dite_eq_left`/`dite_eq_right`; the lemma
 `rMin_LE` is new (it gives the proof stored in `pageInfinityIso` the syntactic type
@@ -94,12 +94,12 @@ noncomputable def rToMin : ℤ :=
 
 /-- `E.rToMin pq` belongs to `E.hasEdgeMonoSet pq`. -/
 lemma rToMin_mem : E.rToMin pq ∈ E.hasEdgeMonoSet pq :=
-  (choose_least_spec _ (fun _ hx ↦ hx.1) (E.nonempty_hasEdgeMonoSet pq)).1
+  (choose_least_spec (E.hasEdgeMonoSet pq) (fun _ hx ↦ hx.1) (E.nonempty_hasEdgeMonoSet pq)).1
 
 /-- `E.rToMin pq` is the least element of `E.hasEdgeMonoSet pq`. -/
 lemma rToMin_LE (r : ℤ) (hr : r ∈ E.hasEdgeMonoSet pq) :
     E.rToMin pq ≤ r :=
-  (choose_least_spec _ (fun _ hx ↦ hx.1) (E.nonempty_hasEdgeMonoSet pq)).2 r hr
+  (choose_least_spec (E.hasEdgeMonoSet pq) (fun _ hx ↦ hx.1) (E.nonempty_hasEdgeMonoSet pq)).2 r hr
 
 /-- `E.rToMin pq` is at least the starting page `r₀`. -/
 lemma LE_rToMin :
@@ -113,12 +113,12 @@ noncomputable def rFromMin : ℤ :=
 
 /-- `E.rFromMin pq` belongs to `E.hasEdgeEpiSet pq`. -/
 lemma rFromMin_mem : E.rFromMin pq ∈ E.hasEdgeEpiSet pq :=
-  (choose_least_spec _ (fun _ hx ↦ hx.1) (E.nonempty_hasEdgeEpiSet pq)).1
+  (choose_least_spec (E.hasEdgeEpiSet pq) (fun _ hx ↦ hx.1) (E.nonempty_hasEdgeEpiSet pq)).1
 
 /-- `E.rFromMin pq` is the least element of `E.hasEdgeEpiSet pq`. -/
 lemma rFromMin_LE (r : ℤ) (hr : r ∈ E.hasEdgeEpiSet pq) :
     E.rFromMin pq ≤ r :=
-  (choose_least_spec _ (fun _ hx ↦ hx.1) (E.nonempty_hasEdgeEpiSet pq)).2 r hr
+  (choose_least_spec (E.hasEdgeEpiSet pq) (fun _ hx ↦ hx.1) (E.nonempty_hasEdgeEpiSet pq)).2 r hr
 
 /-- `E.rFromMin pq` is at least the starting page `r₀`. -/
 lemma LE_rFromMin :

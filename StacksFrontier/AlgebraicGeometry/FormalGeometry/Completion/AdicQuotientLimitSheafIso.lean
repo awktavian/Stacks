@@ -98,6 +98,9 @@ types spelled out in full, and only their assembly is left to the compatibility 
 * [Stacks Project, Tag 0BKV](https://stacks.math.columbia.edu/tag/0BKV)
 -/
 
+attribute [local instance]
+  Stacks.Algebraization.isRightAdjoint_ι_isDerivedComplete_idealSheafSiteSubmodule
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
@@ -186,26 +189,26 @@ read over the open. -/
 theorem adicCompletionHomologyLimitSectionsEquiv_of (V : X.affineOpens)
     (x : (DerivedCategory.homologyFunctor
           (PresheafOfModules.{u} (structureSheafRing X.toRingedSpace).obj) q).obj
-        ((derivedSectionsPresheaf (structureSheafRing X.toRingedSpace)).obj K) |>.obj (op V.1)) :
+        ((derivedSectionsPresheaf (structureSheafRing X.toRingedSpace)).obj K) |>.obj (op V.val)) :
     adicCompletionHomologyLimitSectionsEquiv 𝓘 K V hK q
         (AdicCompletion.of (𝓘.ideal V) _
-          ((sectionsEvaluationIso (structureSheafRing X.toRingedSpace) V.1 q).hom.app K x)) =
-      (homologyToAdicQuotientLimitPresheaf 𝓘 K hK q).app (op V.1) x := by
+          ((sectionsEvaluationIso (structureSheafRing X.toRingedSpace) V.val q).hom.app K x)) =
+      (homologyToAdicQuotientLimitPresheaf 𝓘 K hK q).app (op V.val) x := by
   have hqcK : ∀ j : ℤ, ((DerivedCategory.homologyFunctor X.Modules j).obj K).IsQuasicoherent := by
     obtain ⟨P, hP, e⟩ := hK
     exact AlgebraicGeometry.isQuasicoherentDerived_of_isPseudoCoherent X K ⟨P, hP, e⟩
-  have hsev : (sectionsEvaluationIso (structureSheafRing X.toRingedSpace) V.1 q).inv.app K
-      ((sectionsEvaluationIso (structureSheafRing X.toRingedSpace) V.1 q).hom.app K x) = x :=
-    ((sectionsEvaluationIso (structureSheafRing X.toRingedSpace) V.1 q).app K).hom_inv_id_apply x
-  show (adicQuotientLimitSectionsEquiv X 𝓘 (homologyCoherentModule K hK q) V)
+  have hsev : (sectionsEvaluationIso (structureSheafRing X.toRingedSpace) V.val q).inv.app K
+      ((sectionsEvaluationIso (structureSheafRing X.toRingedSpace) V.val q).hom.app K x) = x :=
+    ((sectionsEvaluationIso (structureSheafRing X.toRingedSpace) V.val q).app K).hom_inv_id_apply x
+  change (adicQuotientLimitSectionsEquiv X 𝓘 (homologyCoherentModule K hK q) V)
       (AdicCompletion.of (𝓘.ideal V) _
         ((homologyIso_derivedSections_of_isAffineOpen X K hqcK V q).toLinearEquiv
-          ((sectionsEvaluationIso (structureSheafRing X.toRingedSpace) V.1 q).hom.app K x))) = _
+          ((sectionsEvaluationIso (structureSheafRing X.toRingedSpace) V.val q).hom.app K x))) = _
   refine Eq.trans
     (adicQuotientLimitSectionsEquiv_of X 𝓘 (homologyCoherentModule K hK q) V _) ?_
   exact congrArg (fun y => Scheme.Modules.Hom.app
-    (adicQuotientLimitComparison X 𝓘 (homologyCoherentModule K hK q)) V.1
-      ((cohomologyPresheafUnitToSheaf (X := X) q K).app (op V.1) y)) hsev
+    (adicQuotientLimitComparison X 𝓘 (homologyCoherentModule K hK q)) V.val
+      ((cohomologyPresheafUnitToSheaf (X := X) q K).app (op V.val) y)) hsev
 
 /-! ### The affine comparison as a family of maps into the hypercohomology presheaf -/
 
@@ -216,18 +219,18 @@ extending `H^q(RΓ(V, η_K))` over the completion, of
 identification of `H^q(V, K^∧)` with the value over `V` of the degree-`q` hypercohomology presheaf
 of `K^∧`. -/
 def adicQuotientLimitSectionsComparison (V : X.affineOpens) :
-    ModuleCat.of Γ(X, V.1)
+    ModuleCat.of Γ(X, V.val)
         Γ((limit (C := X.Modules)
-          (adicQuotientSystem 𝓘 (homologyCoherentModule K hK q).obj)), V.1) ⟶
+          (adicQuotientSystem 𝓘 (homologyCoherentModule K hK q).obj)), V.val) ⟶
       ((DerivedCategory.homologyFunctor
           (PresheafOfModules.{u} (structureSheafRing X.toRingedSpace).obj) q).obj
         ((derivedSectionsPresheaf (structureSheafRing X.toRingedSpace)).obj
           ((AlgebraicGeometry.RingedSite.derivedCompletion (opensRingedSite X.sheaf)
-            (idealSheafSiteSubmodule 𝓘)).obj K))).obj (op V.1) :=
+            (idealSheafSiteSubmodule 𝓘)).obj K))).obj (op V.val) :=
   ModuleCat.ofHom
       (existsUnique_bijective_adicQuotientLimitSections_homology_derivedCompletion
         𝓘 K V hK q).choose ≫
-    (sectionsEvaluationIso (structureSheafRing X.toRingedSpace) V.1 q).inv.app _
+    (sectionsEvaluationIso (structureSheafRing X.toRingedSpace) V.val q).inv.app _
 
 /-- **The affine comparison restricts along the completion map to `H^q` of the derived
 completion unit** — in the presheaf spelling, where both sides are components of morphisms of
@@ -235,34 +238,38 @@ presheaves. -/
 theorem adicQuotientLimitSectionsComparison_comp_of (V : X.affineOpens)
     (x : ((DerivedCategory.homologyFunctor
           (PresheafOfModules.{u} (structureSheafRing X.toRingedSpace).obj) q).obj
-        ((derivedSectionsPresheaf (structureSheafRing X.toRingedSpace)).obj K)).obj (op V.1)) :
+        ((derivedSectionsPresheaf (structureSheafRing X.toRingedSpace)).obj K)).obj (op V.val)) :
     adicQuotientLimitSectionsComparison 𝓘 K hK q V
-        ((homologyToAdicQuotientLimitPresheaf 𝓘 K hK q).app (op V.1) x) =
+        ((homologyToAdicQuotientLimitPresheaf 𝓘 K hK q).app (op V.val) x) =
       ((DerivedCategory.homologyFunctor
           (PresheafOfModules.{u} (structureSheafRing X.toRingedSpace).obj) q).map
         ((derivedSectionsPresheaf (structureSheafRing X.toRingedSpace)).map
           ((AlgebraicGeometry.RingedSite.derivedCompletionUnit (opensRingedSite X.sheaf)
-            (idealSheafSiteSubmodule 𝓘)).app K))).app (op V.1) x := by
-  have hnat := (sectionsEvaluationIso (structureSheafRing X.toRingedSpace) V.1 q).hom.naturality
+            (idealSheafSiteSubmodule 𝓘)).app K))).app (op V.val) x := by
+  have hnat := (sectionsEvaluationIso (structureSheafRing X.toRingedSpace) V.val q).hom.naturality
     ((AlgebraicGeometry.RingedSite.derivedCompletionUnit (opensRingedSite X.sheaf)
       (idealSheafSiteSubmodule 𝓘)).app K)
   have hspec := (existsUnique_bijective_adicQuotientLimitSections_homology_derivedCompletion
     𝓘 K V hK q).choose_spec.1
-    ((sectionsEvaluationIso (structureSheafRing X.toRingedSpace) V.1 q).hom.app K x)
-  show (sectionsEvaluationIso (structureSheafRing X.toRingedSpace) V.1 q).inv.app _
+    ((sectionsEvaluationIso (structureSheafRing X.toRingedSpace) V.val q).hom.app K x)
+  change (sectionsEvaluationIso (structureSheafRing X.toRingedSpace) V.val q).inv.app _
       ((existsUnique_bijective_adicQuotientLimitSections_homology_derivedCompletion
         𝓘 K V hK q).choose
-          ((homologyToAdicQuotientLimitPresheaf 𝓘 K hK q).app (op V.1) x)) = _
-  rw [← adicCompletionHomologyLimitSectionsEquiv_of 𝓘 K hK q V x, hspec]
+          ((homologyToAdicQuotientLimitPresheaf 𝓘 K hK q).app (op V.val) x)) = _
   refine Eq.trans (congrArg
-    ((sectionsEvaluationIso (structureSheafRing X.toRingedSpace) V.1 q).inv.app _)
-    (ConcreteCategory.congr_hom hnat.symm x)) ?_
-  exact ((sectionsEvaluationIso (structureSheafRing X.toRingedSpace) V.1 q).app _).hom_inv_id_apply
+    ((sectionsEvaluationIso (structureSheafRing X.toRingedSpace) V.val q).inv.app _)
+    (((congrArg (fun y =>
+          (existsUnique_bijective_adicQuotientLimitSections_homology_derivedCompletion
+            𝓘 K V hK q).choose y)
+        (adicCompletionHomologyLimitSectionsEquiv_of 𝓘 K hK q V x).symm).trans hspec).trans
+      (ConcreteCategory.congr_hom hnat.symm x))) ?_
+  exact ((sectionsEvaluationIso (structureSheafRing X.toRingedSpace) V.val q).app
+      _).hom_inv_id_apply
     (((DerivedCategory.homologyFunctor
         (PresheafOfModules.{u} (structureSheafRing X.toRingedSpace).obj) q).map
       ((derivedSectionsPresheaf (structureSheafRing X.toRingedSpace)).map
         ((AlgebraicGeometry.RingedSite.derivedCompletionUnit (opensRingedSite X.sheaf)
-          (idealSheafSiteSubmodule 𝓘)).app K))).app (op V.1) x)
+          (idealSheafSiteSubmodule 𝓘)).app K))).app (op V.val) x)
 
 /-- The affine comparison is bijective. -/
 theorem bijective_adicQuotientLimitSectionsComparison (V : X.affineOpens) :
@@ -270,10 +277,10 @@ theorem bijective_adicQuotientLimitSectionsComparison (V : X.affineOpens) :
   have hb := (existsUnique_bijective_adicQuotientLimitSections_homology_derivedCompletion
     𝓘 K V hK q).choose_spec.2.1
   have hiso : Function.Bijective
-      ((sectionsEvaluationIso (structureSheafRing X.toRingedSpace) V.1 q).inv.app
+      ((sectionsEvaluationIso (structureSheafRing X.toRingedSpace) V.val q).inv.app
         ((AlgebraicGeometry.RingedSite.derivedCompletion (opensRingedSite X.sheaf)
           (idealSheafSiteSubmodule 𝓘)).obj K)) :=
-    ConcreteCategory.bijective_of_isIso ((sectionsEvaluationIso _ V.1 q).app _).symm.hom
+    ConcreteCategory.bijective_of_isIso ((sectionsEvaluationIso _ V.val q).app _).symm.hom
   exact hiso.comp hb
 
 /-! ### An ingredient of the compatibility with restriction -/
@@ -328,12 +335,12 @@ theorem isAdicComplete_cohomologyPresheaf_derivedCompletion (V : X.affineOpens) 
           (PresheafOfModules.{u} (structureSheafRing X.toRingedSpace).obj) q).obj
         ((derivedSectionsPresheaf (structureSheafRing X.toRingedSpace)).obj
           ((AlgebraicGeometry.RingedSite.derivedCompletion (opensRingedSite X.sheaf)
-            (idealSheafSiteSubmodule 𝓘)).obj K))).obj (op V.1)) := by
+            (idealSheafSiteSubmodule 𝓘)).obj K))).obj (op V.val)) := by
   refine Stacks.Coherent.isAdicComplete_of_linearEquiv (𝓘.ideal V)
     ((LinearEquiv.ofBijective (adicQuotientLimitSectionsComparison 𝓘 K hK q V).hom
         (bijective_adicQuotientLimitSectionsComparison 𝓘 K hK q V)).symm.trans
       (adicCompletionHomologyLimitSectionsEquiv 𝓘 K V hK q).symm) ?_
-  have : IsNoetherianRing Γ(X, V.1) := IsLocallyNoetherian.component_noetherian V
+  have : IsNoetherianRing Γ(X, V.val) := IsLocallyNoetherian.component_noetherian V
   exact AdicCompletion.isAdicComplete (𝓘.ideal V).fg_of_isNoetherianRing
 
 /-- **The two sides of the compatibility agree on the image of the completion map.** Both are
@@ -344,21 +351,21 @@ restricts along it to `H^q(RΓ(-, η_K))` by
 component of a morphism of presheaves as well. So the agreement is two naturality squares and no
 calculation. -/
 theorem adicQuotientLimitSectionsComparison_restrict_comp_of (V W : X.affineOpens)
-    (h : W.1 ≤ V.1)
+    (h : W.val ≤ V.val)
     (x : ((DerivedCategory.homologyFunctor
           (PresheafOfModules.{u} (structureSheafRing X.toRingedSpace).obj) q).obj
-        ((derivedSectionsPresheaf (structureSheafRing X.toRingedSpace)).obj K)).obj (op V.1)) :
+        ((derivedSectionsPresheaf (structureSheafRing X.toRingedSpace)).obj K)).obj (op V.val)) :
     ((DerivedCategory.homologyFunctor
           (PresheafOfModules.{u} (structureSheafRing X.toRingedSpace).obj) q).obj
         ((derivedSectionsPresheaf (structureSheafRing X.toRingedSpace)).obj
           ((AlgebraicGeometry.RingedSite.derivedCompletion (opensRingedSite X.sheaf)
             (idealSheafSiteSubmodule 𝓘)).obj K))).map (homOfLE h).op
         (adicQuotientLimitSectionsComparison 𝓘 K hK q V
-          ((homologyToAdicQuotientLimitPresheaf 𝓘 K hK q).app (op V.1) x)) =
+          ((homologyToAdicQuotientLimitPresheaf 𝓘 K hK q).app (op V.val) x)) =
       adicQuotientLimitSectionsComparison 𝓘 K hK q W
         ((limit (C := X.Modules)
             (adicQuotientSystem 𝓘 (homologyCoherentModule K hK q).obj)).val.map (homOfLE h).op
-          ((homologyToAdicQuotientLimitPresheaf 𝓘 K hK q).app (op V.1) x)) := by
+          ((homologyToAdicQuotientLimitPresheaf 𝓘 K hK q).app (op V.val) x)) := by
   refine Eq.trans (congrArg _ (adicQuotientLimitSectionsComparison_comp_of 𝓘 K hK q V x)) ?_
   refine Eq.trans (PresheafOfModules.naturality_apply _ (homOfLE h).op x).symm ?_
   refine Eq.trans ?_ (congrArg _
@@ -388,15 +395,15 @@ theorem isCompatibleOnBasisPresheaf_adicQuotientLimitSectionsComparison :
         ((derivedSectionsPresheaf (structureSheafRing X.toRingedSpace)).obj
           ((AlgebraicGeometry.RingedSite.derivedCompletion (opensRingedSite X.sheaf)
             (idealSheafSiteSubmodule 𝓘)).obj K)))
-      (fun V : X.affineOpens => V.1)
+      (fun V : X.affineOpens => V.val)
       (fun V => adicQuotientLimitSectionsComparison 𝓘 K hK q V) := by
   intro V W h s
   have := (isAdicComplete_cohomologyPresheaf_derivedCompletion 𝓘 K hK q W).toIsHausdorff
-  have : IsNoetherianRing Γ(X, V.1) := IsLocallyNoetherian.component_noetherian V
+  have : IsNoetherianRing Γ(X, V.val) := IsLocallyNoetherian.component_noetherian V
   obtain ⟨z, rfl⟩ := (adicCompletionHomologyLimitSectionsEquiv 𝓘 K V hK q).surjective s
   have hIJ : Ideal.map (X.presheaf.map (homOfLE h).op).hom (𝓘.ideal V) ≤ 𝓘.ideal W :=
     le_of_eq (Scheme.IdealSheafData.map_ideal 𝓘 (show W ≤ V from h))
-  have hs₁ : ∀ (a : Γ(X, V.1)) (y : AdicCompletion (𝓘.ideal V) _),
+  have hs₁ : ∀ (a : Γ(X, V.val)) (y : AdicCompletion (𝓘.ideal V) _),
       ((DerivedCategory.homologyFunctor _ q).obj
           ((derivedSectionsPresheaf (structureSheafRing X.toRingedSpace)).obj
             ((AlgebraicGeometry.RingedSite.derivedCompletion (opensRingedSite X.sheaf)
@@ -411,9 +418,15 @@ theorem isCompatibleOnBasisPresheaf_adicQuotientLimitSectionsComparison :
                 (adicQuotientLimitSectionsComparison 𝓘 K hK q V
                   (adicCompletionHomologyLimitSectionsEquiv 𝓘 K V hK q y)) := by
     intro a y
-    rw [map_smul, map_smul]
+    refine Eq.trans (congrArg (fun w => ((DerivedCategory.homologyFunctor _ q).obj
+        ((derivedSectionsPresheaf (structureSheafRing X.toRingedSpace)).obj
+          ((AlgebraicGeometry.RingedSite.derivedCompletion (opensRingedSite X.sheaf)
+            (idealSheafSiteSubmodule 𝓘)).obj K))).map (homOfLE h).op w)
+      ((congrArg (fun z => adicQuotientLimitSectionsComparison 𝓘 K hK q V z)
+          (map_smul (adicCompletionHomologyLimitSectionsEquiv 𝓘 K V hK q) a y)).trans
+        (map_smul (adicQuotientLimitSectionsComparison 𝓘 K hK q V).hom _ _))) ?_
     exact PresheafOfModules.map_smul _ _ _ _
-  have hs₂ : ∀ (a : Γ(X, V.1)) (y : AdicCompletion (𝓘.ideal V) _),
+  have hs₂ : ∀ (a : Γ(X, V.val)) (y : AdicCompletion (𝓘.ideal V) _),
       adicQuotientLimitSectionsComparison 𝓘 K hK q W
           ((limit (C := X.Modules)
               (adicQuotientSystem 𝓘 (homologyCoherentModule K hK q).obj)).val.map (homOfLE h).op
@@ -425,7 +438,10 @@ theorem isCompatibleOnBasisPresheaf_adicQuotientLimitSectionsComparison :
               (homOfLE h).op
               (adicCompletionHomologyLimitSectionsEquiv 𝓘 K V hK q y)) := by
     intro a y
-    rw [map_smul]
+    refine Eq.trans (congrArg (fun w => adicQuotientLimitSectionsComparison 𝓘 K hK q W
+      ((limit (C := X.Modules)
+          (adicQuotientSystem 𝓘 (homologyCoherentModule K hK q).obj)).val.map (homOfLE h).op w))
+      (map_smul (adicCompletionHomologyLimitSectionsEquiv 𝓘 K V hK q) a y)) ?_
     refine Eq.trans (congrArg _ (PresheafOfModules.map_smul _ _ _ _)) ?_
     exact map_smul (adicQuotientLimitSectionsComparison 𝓘 K hK q W).hom _ _
   have hof : ∀ m, ((DerivedCategory.homologyFunctor _ q).obj
@@ -441,31 +457,34 @@ theorem isCompatibleOnBasisPresheaf_adicQuotientLimitSectionsComparison :
             (adicCompletionHomologyLimitSectionsEquiv 𝓘 K V hK q
               (AdicCompletion.of (𝓘.ideal V) _ m))) := by
     intro m
-    have hm : (sectionsEvaluationIso (structureSheafRing X.toRingedSpace) V.1 q).hom.app K
-        ((sectionsEvaluationIso (structureSheafRing X.toRingedSpace) V.1 q).inv.app K m) = m :=
-      ((sectionsEvaluationIso (structureSheafRing X.toRingedSpace) V.1 q).app K).inv_hom_id_apply m
+    have hm : (sectionsEvaluationIso (structureSheafRing X.toRingedSpace) V.val q).hom.app K
+        ((sectionsEvaluationIso (structureSheafRing X.toRingedSpace) V.val q).inv.app K m) = m :=
+      ((sectionsEvaluationIso (structureSheafRing X.toRingedSpace) V.val q).app
+          K).inv_hom_id_apply m
     have he : adicCompletionHomologyLimitSectionsEquiv 𝓘 K V hK q
           (AdicCompletion.of (𝓘.ideal V) _ m) =
-        (homologyToAdicQuotientLimitPresheaf 𝓘 K hK q).app (op V.1)
-          ((sectionsEvaluationIso (structureSheafRing X.toRingedSpace) V.1 q).inv.app K m) := by
-      rw [← adicCompletionHomologyLimitSectionsEquiv_of 𝓘 K hK q V
-        ((sectionsEvaluationIso (structureSheafRing X.toRingedSpace) V.1 q).inv.app K m), hm]
+        (homologyToAdicQuotientLimitPresheaf 𝓘 K hK q).app (op V.val)
+          ((sectionsEvaluationIso (structureSheafRing X.toRingedSpace) V.val q).inv.app K m) := by
+      exact (congrArg (fun y => adicCompletionHomologyLimitSectionsEquiv 𝓘 K V hK q
+          (AdicCompletion.of (𝓘.ideal V) _ y)) hm).symm.trans
+        (adicCompletionHomologyLimitSectionsEquiv_of 𝓘 K hK q V
+          ((sectionsEvaluationIso (structureSheafRing X.toRingedSpace) V.val q).inv.app K m))
     rw [he]
     exact adicQuotientLimitSectionsComparison_restrict_comp_of 𝓘 K hK q V W h _
   refine (DFunLike.congr_fun (eq_of_separated_filtration_of_comp_eq (𝓘.ideal V)
     (𝓘.ideal V).fg_of_isNoetherianRing
-    (fun n => ((𝓘.ideal W) ^ n • (⊤ : Submodule Γ(X, W.1)
+    (fun n => ((𝓘.ideal W) ^ n • (⊤ : Submodule Γ(X, W.val)
         (((DerivedCategory.homologyFunctor _ q).obj
           ((derivedSectionsPresheaf (structureSheafRing X.toRingedSpace)).obj
             ((AlgebraicGeometry.RingedSite.derivedCompletion (opensRingedSite X.sheaf)
-              (idealSheafSiteSubmodule 𝓘)).obj K))).obj (op W.1)))).toAddSubgroup)
+              (idealSheafSiteSubmodule 𝓘)).obj K))).obj (op W.val)))).toAddSubgroup)
     (AddMonoidHom.mk' (fun y => ((DerivedCategory.homologyFunctor _ q).obj
         ((derivedSectionsPresheaf (structureSheafRing X.toRingedSpace)).obj
           ((AlgebraicGeometry.RingedSite.derivedCompletion (opensRingedSite X.sheaf)
             (idealSheafSiteSubmodule 𝓘)).obj K))).map (homOfLE h).op
           (adicQuotientLimitSectionsComparison 𝓘 K hK q V
             (adicCompletionHomologyLimitSectionsEquiv 𝓘 K V hK q y)))
-      (fun a b => by simp only [map_add]; try rfl))
+      (fun a b => by simp only [map_add]; rfl))
     (AddMonoidHom.mk' (fun y => adicQuotientLimitSectionsComparison 𝓘 K hK q W
         ((limit (C := X.Modules)
             (adicQuotientSystem 𝓘 (homologyCoherentModule K hK q).obj)).val.map (homOfLE h).op
@@ -515,7 +534,7 @@ theorem nonempty_iso_homology_derivedCompletion_limit_adicQuotientSystem :
             (idealSheafSiteSubmodule 𝓘)).obj K) ≅
         limit (C := X.Modules)
           (adicQuotientSystem 𝓘 (homologyCoherentModule K hK q).obj)) := by
-  have hb : Opens.IsBasis (Set.range (fun V : X.affineOpens => V.1)) := by
+  have hb : Opens.IsBasis (Set.range (fun V : X.affineOpens => V.val)) := by
     rw [Subtype.range_coe]
     exact X.isBasis_affineOpens
   have hli : Presheaf.IsLocallyInjective (Opens.grothendieckTopology X.carrier)
@@ -543,7 +562,7 @@ theorem nonempty_iso_homology_derivedCompletion_limit_adicQuotientSystem :
   refine ⟨(Iso.trans (Stacks.BasisRestriction.moduleSheafIsoOfBasisSectionsIso _ _ _
       ((PresheafOfModules.sheafificationAdjunction
         (𝟙 (structureSheafRing X.toRingedSpace).obj)).unit.app _)
-      (fun V : X.affineOpens => V.1)
+      (fun V : X.affineOpens => V.val)
       (fun V => adicQuotientLimitSectionsComparison 𝓘 K hK q V) hb
       (isCompatibleOnBasisPresheaf_adicQuotientLimitSectionsComparison 𝓘 K hK q)
       (fun V => bijective_adicQuotientLimitSectionsComparison 𝓘 K hK q V) hli hls)

@@ -49,6 +49,8 @@ reaches this through finiteness, Stacks 0A4W), and the scheme case Stacks 0D2N a
   form consumed by the proof of Stacks 0D3D.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.isCoherent_structureSheaf
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite MonoidalCategory
@@ -64,9 +66,9 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- The value at a terminal chart of the global section with a prescribed value there. -/
 theorem spaceModuleSections_sectionsEvalAddEquiv_symm_val {Z : AlgebraicSpaces B S hS}
-    (M : Modules.{u, u} B S hS Z.1 Z.2) {V : SmallEtale B S hS Z.1} (hV : IsTerminal V)
+    (M : Modules.{u, u} B S hS Z.obj Z.property) {V : SmallEtale B S hS Z.obj} (hV : IsTerminal V)
     (z : M.val.obj (op V)) :
-    (((sectionsEvalAddEquiv M hV).symm z : spaceModuleSections Z M)).1 (op V) = z :=
+    (((sectionsEvalAddEquiv M hV).symm z : spaceModuleSections Z M)).val (op V) = z :=
   (sectionsEvalAddEquiv_apply M hV _).symm.trans (AddEquiv.apply_symm_apply _ _)
 
 /-- **A residue-field point through an open immersion.**  If `g : K ⟶ A` followed by an open
@@ -93,8 +95,8 @@ theorem exists_iso_comp_fromSpecResidueField_of_isOpenImmersion {A B K : Scheme.
 of them lift. -/
 theorem exists_open_restrictSectionAlong_eq_of_forall {Y : BigFppfOver B S hS}
     {X : AlgebraicSpaces B S hS} (f : X ⟶ representedAlgebraicSpace B S hS Y)
-    (y : (BigFppfOver.toScheme B S hS).obj Y) (U : BigFppfOver B S hS) (p : yoneda.obj U ⟶ X.1)
-    (G : Modules.{u, u} B S hS X.1 X.2)
+    (y : (BigFppfOver.toScheme B S hS).obj Y) (U : BigFppfOver B S hS) (p : yoneda.obj U ⟶ X.obj)
+    (G : Modules.{u, u} B S hS X.obj X.property)
     (hconc : ∀ t : spaceModuleSections (representedAlgebraicSpace B S hS U)
         ((modulePullback B S hS (ObjectProperty.homMk p :
           representedAlgebraicSpace B S hS U ⟶ X)).obj G),
@@ -104,7 +106,7 @@ theorem exists_open_restrictSectionAlong_eq_of_forall {Y : BigFppfOver B S hS}
           (fW : XW ⟶ representedAlgebraicSpace B S hS (openSiteObject B S hS Y W)),
           IsPullback pW fW f
             (ObjectProperty.homMk (yoneda.map (openSiteObjectHom B S hS Y W))) →
-          ∀ (jW : yoneda.obj U ⟶ XW.1) (h : jW ≫ pW.hom = p),
+          ∀ (jW : yoneda.obj U ⟶ XW.obj) (h : jW ≫ pW.hom = p),
             ∃ s : spaceModuleSections XW ((modulePullback B S hS pW).obj G),
               restrictSectionAlong pW U jW p h G s = t)
     {r : ℕ} (t' : Fin (r + 1) → spaceModuleSections (representedAlgebraicSpace B S hS U)
@@ -112,16 +114,16 @@ theorem exists_open_restrictSectionAlong_eq_of_forall {Y : BigFppfOver B S hS}
           representedAlgebraicSpace B S hS U ⟶ X)).obj G))
     (z : Fin (r + 1) → ((modulePullback B S hS (ObjectProperty.homMk p :
           representedAlgebraicSpace B S hS U ⟶ X)).obj G).val.obj (op (idEtaleChart B S hS U)))
-    (ht' : ∀ i, (t' i).1 (op (idEtaleChart B S hS U)) = z i) :
+    (ht' : ∀ i, (t' i).val (op (idEtaleChart B S hS U)) = z i) :
     ∃ V₀ : ((BigFppfOver.toScheme B S hS).obj Y).Opens, y ∈ V₀ ∧
       ∀ W : ((BigFppfOver.toScheme B S hS).obj Y).Opens, W ≤ V₀ → y ∈ W →
       ∀ ⦃XW : AlgebraicSpaces B S hS⦄ (pW : XW ⟶ X)
         (fW : XW ⟶ representedAlgebraicSpace B S hS (openSiteObject B S hS Y W)),
         IsPullback pW fW f
           (ObjectProperty.homMk (yoneda.map (openSiteObjectHom B S hS Y W))) →
-        ∀ (jW : yoneda.obj U ⟶ XW.1) (h : jW ≫ pW.hom = p),
+        ∀ (jW : yoneda.obj U ⟶ XW.obj) (h : jW ≫ pW.hom = p),
           ∃ s : Fin (r + 1) → spaceModuleSections XW ((modulePullback B S hS pW).obj G),
-            ∀ i, (restrictSectionAlong pW U jW p h G (s i)).1 (op (idEtaleChart B S hS U)) =
+            ∀ i, (restrictSectionAlong pW U jW p h G (s i)).val (op (idEtaleChart B S hS U)) =
               z i := by
   choose V hyV hV using fun i ↦ hconc (t' i)
   let V₀ : ((BigFppfOver.toScheme B S hS).obj Y).Opens :=
@@ -140,22 +142,22 @@ theorem exists_fibreSections_lift (h0D39 : AmpleSchemeFibreTwistStatement B S hS
     {Y : BigFppfOver B S hS}
     [_root_.AlgebraicGeometry.IsNoetherian ((BigFppfOver.toScheme B S hS).obj Y)]
     {X : AlgebraicSpaces B S hS} (f : X ⟶ representedAlgebraicSpace B S hS Y)
-    (hf : IsProper B S hS f.hom) (L : Modules.{u, u} B S hS X.1 X.2)
-    [Stacks.SheafOfModules.IsInvertible (structureSheaf B S hS X.1 X.2).obj
-      (structureRingPresheaf_isSheaf B S hS X.1 X.2) L]
-    (y : (BigFppfOver.toScheme B S hS).obj Y) (U : BigFppfOver B S hS) (p : yoneda.obj U ⟶ X.1)
+    (hf : IsProper B S hS f.hom) (L : Modules.{u, u} B S hS X.obj X.property)
+    [Stacks.SheafOfModules.IsInvertible (structureSheaf B S hS X.obj X.property).obj
+      (structureRingPresheaf_isSheaf B S hS X.obj X.property) L]
+    (y : (BigFppfOver.toScheme B S hS).obj Y) (U : BigFppfOver B S hS) (p : yoneda.obj U ⟶ X.obj)
     (q : U ⟶ residuePointObject Y y)
     (hsq : IsPullback p (yoneda.map q) f.hom (yoneda.map (residuePointHom Y y)))
     (hamp : ∃ hL : Stacks.Ample.IsInvertibleModule ((BigFppfOver.toScheme B S hS).obj U)
       (baseChangeModule B S hS L U p), @Stacks.Ample.IsAmple _ _ hL) :
     ∃ (_ : Stacks.Ample.IsInvertibleModule ((BigFppfOver.toScheme B S hS).obj U)
         (baseChangeModule B S hS L U p)) (d r : ℕ)
-      (E : restrictToChartSchemeModules B S hS (representedAlgebraicSpace B S hS U).1
-        (representedAlgebraicSpace B S hS U).2
+      (E : restrictToChartSchemeModules B S hS (representedAlgebraicSpace B S hS U).obj
+        (representedAlgebraicSpace B S hS U).property
         ((modulePullback B S hS (ObjectProperty.homMk p :
           representedAlgebraicSpace B S hS U ⟶ X)).obj
               (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS X.1 X.2).O) ⊗ tensorPow B S hS L (d + 1)))
+            (smallEtaleRingedSite B S hS X.obj X.property).O) ⊗ tensorPow B S hS L (d + 1)))
           (idEtaleChart B S hS U) ≅
         Stacks.Ample.tensorPowModule ((BigFppfOver.toScheme B S hS).obj U)
           (baseChangeModule B S hS L U p) ((d + 1 : ℕ) : ℤ))
@@ -170,26 +172,27 @@ theorem exists_fibreSections_lift (h0D39 : AmpleSchemeFibreTwistStatement B S hS
           (fW : XW ⟶ representedAlgebraicSpace B S hS (openSiteObject B S hS Y W)),
           IsPullback pW fW f
             (ObjectProperty.homMk (yoneda.map (openSiteObjectHom B S hS Y W))) →
-          ∀ (jW : yoneda.obj U ⟶ XW.1) (h : jW ≫ pW.hom = p),
+          ∀ (jW : yoneda.obj U ⟶ XW.obj) (h : jW ≫ pW.hom = p),
             ∃ s : Fin (r + 1) → spaceModuleSections XW
                 ((modulePullback B S hS pW).obj
                     (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS X.1 X.2).O) ⊗ tensorPow B S hS L (d + 1))),
+            (smallEtaleRingedSite B S hS X.obj X.property).O) ⊗ tensorPow B S hS L (d + 1))),
               ∀ i, (restrictSectionAlong pW U jW p h
                   (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS X.1 X.2).O) ⊗ tensorPow B S hS L (d + 1)) (s i)).1
+            (smallEtaleRingedSite B S hS X.obj X.property).O) ⊗ tensorPow B S hS L (d + 1))
+                (s i)).val
                   (op (idEtaleChart B S hS U)) =
                 restrictToChartSchemeTopSectionsAddEquiv B S hS
                   (representedAlgebraicSpace B S hS U)
                   ((modulePullback B S hS (ObjectProperty.homMk p :
                     representedAlgebraicSpace B S hS U ⟶ X)).obj
                         (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS X.1 X.2).O) ⊗ tensorPow B S hS L (d + 1)))
+            (smallEtaleRingedSite B S hS X.obj X.property).O) ⊗ tensorPow B S hS L (d + 1)))
                   (idEtaleChart B S hS U) (Scheme.Modules.Hom.app E.inv ⊤ (t i)) := by
   obtain ⟨hN, hampN⟩ := hamp
   -- the fibre `U ⟶ Spec κ(y)` is proper
   have hpq : IsProper B S hS (yoneda.map q) :=
-    isProper_of_isPullback B S hS (isAlgebraicSpace_yoneda B S hS U) X.2
+    isProper_of_isPullback B S hS (isAlgebraicSpace_yoneda B S hS U) X.property
       (isAlgebraicSpace_yoneda B S hS _) (isAlgebraicSpace_yoneda B S hS Y) hsq hf
   have : _root_.AlgebraicGeometry.IsProper ((BigFppfOver.toScheme B S hS).map q) :=
     isProper_toScheme_map_of_isProper B S hS q hpq
@@ -199,13 +202,14 @@ theorem exists_fibreSections_lift (h0D39 : AmpleSchemeFibreTwistStatement B S hS
     exists_generatesStalks_isImmersion_toProjectiveSpaceOver_of_isAmple
       ((BigFppfOver.toScheme B S hS).map q) (baseChangeModule B S hS L U p) hampN
   -- Stacks 0D39 for the structure sheaf
-  have : Fact (HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} => IsLocallyNoetherian V)) :=
-    ⟨isLocallyNoetherian_of_isLocallyOfFiniteType B S hS X.2 (isAlgebraicSpace_yoneda B S hS Y)
+  have : Fact (HasEtaleLocalProperty B S hS X.obj (fun V : Scheme.{u} => IsLocallyNoetherian V)) :=
+    ⟨isLocallyNoetherian_of_isLocallyOfFiniteType B S hS X.property
+        (isAlgebraicSpace_yoneda B S hS Y)
       f.hom hf.2.1.1 (hasEtaleLocalProperty_of_representable B S hS _ _ Y (Iso.refl _)
         inferInstance)⟩
   obtain ⟨d₁, hd₁⟩ := h0D39 Y X f hf L
     (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X.1 X.2).O))
+        (smallEtaleRingedSite B S hS X.obj X.property).O))
     inferInstance y U p q hsq ⟨hN, hampN⟩
   obtain ⟨r, t, ht, himm'⟩ := himm (max d₀ d₁ + 1) (by omega)
   obtain ⟨E⟩ := nonempty_restrictToChartScheme_unit_tensor_tensorPow_iso L U p (max d₀ d₁)
@@ -214,13 +218,13 @@ theorem exists_fibreSections_lift (h0D39 : AmpleSchemeFibreTwistStatement B S hS
       ((modulePullback B S hS (ObjectProperty.homMk p :
         representedAlgebraicSpace B S hS U ⟶ X)).obj
             (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS X.1 X.2).O) ⊗ tensorPow B S hS L (max d₀ d₁ + 1))),
-      ∀ i, (t' i).1 (op (idEtaleChart B S hS U)) =
+          (smallEtaleRingedSite B S hS X.obj X.property).O) ⊗ tensorPow B S hS L (max d₀ d₁ + 1))),
+      ∀ i, (t' i).val (op (idEtaleChart B S hS U)) =
         restrictToChartSchemeTopSectionsAddEquiv B S hS (representedAlgebraicSpace B S hS U)
           ((modulePullback B S hS (ObjectProperty.homMk p :
             representedAlgebraicSpace B S hS U ⟶ X)).obj
                 (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS X.1 X.2).O) ⊗ tensorPow B S hS L (max d₀ d₁ + 1)))
+          (smallEtaleRingedSite B S hS X.obj X.property).O) ⊗ tensorPow B S hS L (max d₀ d₁ + 1)))
           (idEtaleChart B S hS U) (Scheme.Modules.Hom.app E.inv ⊤ (t i)) :=
     ⟨fun i ↦ (sectionsEvalAddEquiv _ (isTerminalIdEtaleChart B S hS U)).symm
       (restrictToChartSchemeTopSectionsAddEquiv B S hS (representedAlgebraicSpace B S hS U) _
@@ -230,7 +234,8 @@ theorem exists_fibreSections_lift (h0D39 : AmpleSchemeFibreTwistStatement B S hS
   refine ⟨hN, max d₀ d₁, r, E, t, ht, himm', ?_⟩
   exact exists_open_restrictSectionAlong_eq_of_forall f y U p
     (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS X.1 X.2).O) ⊗ tensorPow B S hS L (max d₀ d₁ + 1)) hconc t'
+      (smallEtaleRingedSite B S hS X.obj X.property).O) ⊗
+          tensorPow B S hS L (max d₀ d₁ + 1)) hconc t'
     (fun i ↦ restrictToChartSchemeTopSectionsAddEquiv B S hS (representedAlgebraicSpace B S hS U)
       _ (idEtaleChart B S hS U) (Scheme.Modules.Hom.app E.inv ⊤ (t i))) ht'
 
@@ -242,20 +247,20 @@ construction of `φ`).  Over `V₀` the lifted sections define `φ : U ⟶ ℙʳ
 of `X_{V₀}` to an open neighbourhood of the image of the fibre is representable. -/
 theorem exists_mem_isRepresentable_of_fibreSections {Y : BigFppfOver B S hS}
     {X : AlgebraicSpaces B S hS} (f : X ⟶ representedAlgebraicSpace B S hS Y)
-    (hf : IsProper B S hS f.hom) (L : Modules.{u, u} B S hS X.1 X.2)
-    [Stacks.SheafOfModules.IsInvertible (structureSheaf B S hS X.1 X.2).obj
-      (structureRingPresheaf_isSheaf B S hS X.1 X.2) L]
-    (y : (BigFppfOver.toScheme B S hS).obj Y) (U : BigFppfOver B S hS) (p : yoneda.obj U ⟶ X.1)
+    (hf : IsProper B S hS f.hom) (L : Modules.{u, u} B S hS X.obj X.property)
+    [Stacks.SheafOfModules.IsInvertible (structureSheaf B S hS X.obj X.property).obj
+      (structureRingPresheaf_isSheaf B S hS X.obj X.property) L]
+    (y : (BigFppfOver.toScheme B S hS).obj Y) (U : BigFppfOver B S hS) (p : yoneda.obj U ⟶ X.obj)
     (q : U ⟶ residuePointObject Y y)
     (hsq : IsPullback p (yoneda.map q) f.hom (yoneda.map (residuePointHom Y y)))
     [Stacks.Ample.IsInvertibleModule ((BigFppfOver.toScheme B S hS).obj U)
       (baseChangeModule B S hS L U p)] {d r : ℕ}
-    (E : restrictToChartSchemeModules B S hS (representedAlgebraicSpace B S hS U).1
-      (representedAlgebraicSpace B S hS U).2
+    (E : restrictToChartSchemeModules B S hS (representedAlgebraicSpace B S hS U).obj
+      (representedAlgebraicSpace B S hS U).property
       ((modulePullback B S hS (ObjectProperty.homMk p :
         representedAlgebraicSpace B S hS U ⟶ X)).obj
             (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS X.1 X.2).O) ⊗ tensorPow B S hS L (d + 1)))
+      (smallEtaleRingedSite B S hS X.obj X.property).O) ⊗ tensorPow B S hS L (d + 1)))
         (idEtaleChart B S hS U) ≅
       Stacks.Ample.tensorPowModule ((BigFppfOver.toScheme B S hS).obj U)
         (baseChangeModule B S hS L U p) ((d + 1 : ℕ) : ℤ))
@@ -269,20 +274,20 @@ theorem exists_mem_isRepresentable_of_fibreSections {Y : BigFppfOver B S hS}
     {XV : AlgebraicSpaces B S hS} (pV : XV ⟶ X) (fV : XV ⟶ representedAlgebraicSpace B S hS T₀)
     (hV : IsPullback pV fV f (ObjectProperty.homMk (yoneda.map ι₀)))
     (κ₀ : residuePointObject Y y ⟶ T₀) (hκ₀ : κ₀ ≫ ι₀ = residuePointHom Y y)
-    (x₀ : XV.1.obj (op U)) (h : yonedaEquiv.symm x₀ ≫ pV.hom = p)
+    (x₀ : XV.obj.obj (op U)) (h : yonedaEquiv.symm x₀ ≫ pV.hom = p)
     (hfx : yonedaEquiv.symm x₀ ≫ fV.hom = yoneda.map (q ≫ κ₀))
     (s : Fin (r + 1) → spaceModuleSections XV
         ((modulePullback B S hS pV).obj (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS X.1 X.2).O) ⊗ tensorPow B S hS L (d + 1))))
+      (smallEtaleRingedSite B S hS X.obj X.property).O) ⊗ tensorPow B S hS L (d + 1))))
     (hs : ∀ i, (restrictSectionAlong pV U (yonedaEquiv.symm x₀) p h
         (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS X.1 X.2).O) ⊗ tensorPow B S hS L (d + 1)) (s i)).1
+      (smallEtaleRingedSite B S hS X.obj X.property).O) ⊗ tensorPow B S hS L (d + 1)) (s i)).val
         (op (idEtaleChart B S hS U)) =
       restrictToChartSchemeTopSectionsAddEquiv B S hS (representedAlgebraicSpace B S hS U)
         ((modulePullback B S hS (ObjectProperty.homMk p :
           representedAlgebraicSpace B S hS U ⟶ X)).obj
               (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS X.1 X.2).O) ⊗ tensorPow B S hS L
+      (smallEtaleRingedSite B S hS X.obj X.property).O) ⊗ tensorPow B S hS L
           (d + 1))) (idEtaleChart B S hS U)
         (Scheme.Modules.Hom.app E.inv ⊤ (t i)))
     (k : (BigFppfOver.toScheme B S hS).obj (residuePointObject Y y)) :
@@ -291,15 +296,16 @@ theorem exists_mem_isRepresentable_of_fibreSections {Y : BigFppfOver B S hS}
       ∀ ⦃X₁ : AlgebraicSpaces B S hS⦄ (p₁ : X₁ ⟶ XV)
         (f₁ : X₁ ⟶ representedAlgebraicSpace B S hS (openSub T₀ V)),
         IsPullback p₁ f₁ fV (ObjectProperty.homMk (yoneda.map (openSubHom T₀ V))) →
-        X₁.1.IsRepresentable := by
+        X₁.obj.IsRepresentable := by
   have hV' := AlgebraicSpaces.isPullback_hom B S hS hV
-  have hfV : IsProper B S hS fV.hom := isProper_of_isPullback B S hS XV.2 X.2
+  have hfV : IsProper B S hS fV.hom := isProper_of_isPullback B S hS XV.property X.property
     (isAlgebraicSpace_yoneda B S hS T₀) (isAlgebraicSpace_yoneda B S hS Y) hV' hf
   -- the module, its invertibility, and the generation locus
-  have hinv : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS XV.1)
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS XV.1 XV.2).O)).property
+  have hinv : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS XV.obj)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS XV.obj XV.property).O)).property
         ((modulePullback B S hS pV).obj (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS X.1 X.2).O) ⊗ tensorPow B S hS L (d + 1))) :=
+      (smallEtaleRingedSite B S hS X.obj X.property).O) ⊗ tensorPow B S hS L (d + 1))) :=
     have := isInvertible_unit_tensor_tensorPow L (d + 1)
     isInvertible_modulePullback_stacks pV _
   obtain ⟨hx, hcl⟩ := exists_mem_sectionsGenerationLocus_pointClassifyingMap_eq pV U p _ hinv s x₀
@@ -365,7 +371,7 @@ out by an open `V'` of `V₀` containing `t`, then `ℒ` is ample over the open 
 open of `Y` containing the image of `t`. -/
 theorem exists_mem_isRelativelyAmpleOver_of_openSub {Y : BigFppfOver B S hS}
     {X : AlgebraicSpaces B S hS} {f : X ⟶ schemeSpace Y}
-    (L : Modules.{u, u} B S hS X.1 X.2) {V₀ : ((BigFppfOver.toScheme B S hS).obj Y).Opens}
+    (L : Modules.{u, u} B S hS X.obj X.property) {V₀ : ((BigFppfOver.toScheme B S hS).obj Y).Opens}
     {XV : AlgebraicSpaces B S hS} {pV : XV ⟶ X} {fV : XV ⟶ schemeSpace (openSub Y V₀)}
     (hV : IsPullback pV fV f (schemeSpaceMap (openSubHom Y V₀)))
     (V' : ((BigFppfOver.toScheme B S hS).obj (openSub Y V₀)).Opens)
@@ -413,8 +419,9 @@ theorem exists_mem_isRelativelyAmpleOver_of_openSub {Y : BigFppfOver B S hS}
 
 /-- Ampleness of `ℒ` over `U` through `j' ≫ p` is ampleness of `p^*ℒ` over `U` through `j'`. -/
 private theorem exists_isAmple_baseChangeModule_iff {X X' : AlgebraicSpaces B S hS} (p : X' ⟶ X)
-    (L : Modules.{u, u} B S hS X.1 X.2) (U : BigFppfOver B S hS) (j' : yoneda.obj U ⟶ X'.1)
-    (j : yoneda.obj U ⟶ X.1) (h : j' ≫ p.hom = j) :
+    (L : Modules.{u, u} B S hS X.obj X.property) (U : BigFppfOver B S hS) (j' : yoneda.obj U
+        ⟶ X'.obj)
+    (j : yoneda.obj U ⟶ X.obj) (h : j' ≫ p.hom = j) :
     (∃ hL : Stacks.Ample.IsInvertibleModule ((BigFppfOver.toScheme B S hS).obj U)
       (baseChangeModule B S hS L U j), @Stacks.Ample.IsAmple _ _ hL) ↔
     ∃ hL : Stacks.Ample.IsInvertibleModule ((BigFppfOver.toScheme B S hS).obj U)
@@ -441,10 +448,10 @@ is ample over the open subspace cut out by an open of `T₀` containing `κ₀ k
 theorem exists_mem_isRelativelyAmpleOver_of_isRepresentable_openSub {T₀ : BigFppfOver B S hS}
     [_root_.AlgebraicGeometry.IsNoetherian ((BigFppfOver.toScheme B S hS).obj T₀)]
     {XV : AlgebraicSpaces B S hS} (fV : XV ⟶ schemeSpace T₀)
-    (hfV : IsProper B S hS fV.hom) (LV : Modules.{u, u} B S hS XV.1 XV.2)
-    [Stacks.SheafOfModules.IsInvertible (structureSheaf B S hS XV.1 XV.2).obj
-      (structureRingPresheaf_isSheaf B S hS XV.1 XV.2) LV]
-    {K U : BigFppfOver B S hS} (κ₀ : K ⟶ T₀) (j : yoneda.obj U ⟶ XV.1) (q : U ⟶ K)
+    (hfV : IsProper B S hS fV.hom) (LV : Modules.{u, u} B S hS XV.obj XV.property)
+    [Stacks.SheafOfModules.IsInvertible (structureSheaf B S hS XV.obj XV.property).obj
+      (structureRingPresheaf_isSheaf B S hS XV.obj XV.property) LV]
+    {K U : BigFppfOver B S hS} (κ₀ : K ⟶ T₀) (j : yoneda.obj U ⟶ XV.obj) (q : U ⟶ K)
     (hsq : IsPullback j (yoneda.map q) fV.hom (yoneda.map κ₀))
     (k : (BigFppfOver.toScheme B S hS).obj K)
     (eK : (BigFppfOver.toScheme B S hS).obj K ≅
@@ -459,7 +466,7 @@ theorem exists_mem_isRelativelyAmpleOver_of_isRepresentable_openSub {T₀ : BigF
     (hrep : ∀ ⦃X₁ : AlgebraicSpaces B S hS⦄ (p₁ : X₁ ⟶ XV)
         (f₁ : X₁ ⟶ schemeSpace (openSub T₀ VQ)),
         IsPullback p₁ f₁ fV (schemeSpaceMap (openSubHom T₀ VQ)) →
-        X₁.1.IsRepresentable) :
+        X₁.obj.IsRepresentable) :
     ∃ V : ((BigFppfOver.toScheme B S hS).obj T₀).Opens,
       (BigFppfOver.toScheme B S hS).map κ₀ k ∈ V ∧
       IsRelativelyAmpleOver fV LV (Subfunctor.range (yoneda.map (openSubHom T₀ V))) := by
@@ -471,7 +478,7 @@ theorem exists_mem_isRelativelyAmpleOver_of_isRepresentable_openSub {T₀ : BigF
   let p₁ : X₁ ⟶ XV := ObjectProperty.homMk (pullback.fst fV.hom ι₁.hom)
   let f₁ : X₁ ⟶ schemeSpace (openSub T₀ VQ) :=
     ObjectProperty.homMk (pullback.snd fV.hom ι₁.hom)
-  have : X₁.1.IsRepresentable := hrep p₁ f₁ hsq₁
+  have : X₁.obj.IsRepresentable := hrep p₁ f₁ hsq₁
   -- every point of `K` maps to `κ₀ k`, so `κ₀` factors through `V_Q`
   have hall : ∀ x, (BigFppfOver.toScheme B S hS).map κ₀ x ∈ VQ := by
     intro x
@@ -481,7 +488,7 @@ theorem exists_mem_isRelativelyAmpleOver_of_isRepresentable_openSub {T₀ : BigF
   have hκ₁ : κ₁ ≫ openSubHom T₀ VQ = κ₀ := openSubLift_comp_openSubHom T₀ VQ κ₀ hall
   have hι₁ : yoneda.map κ₁ ≫ ι₁.hom = yoneda.map κ₀ :=
     (yoneda.map_comp κ₁ (openSubHom T₀ VQ)).symm.trans (congrArg (fun g => yoneda.map g) hκ₁)
-  let j₁ : yoneda.obj U ⟶ X₁.1 := pullback.lift j (yoneda.map (q ≫ κ₁))
+  let j₁ : yoneda.obj U ⟶ X₁.obj := pullback.lift j (yoneda.map (q ≫ κ₁))
     (hsq.w.trans ((congrArg (yoneda.map q ≫ ·) hι₁.symm).trans
       ((Category.assoc _ _ _).symm.trans
         (congrArg (· ≫ ι₁.hom) (yoneda.map_comp q κ₁).symm))))
@@ -496,10 +503,11 @@ theorem exists_mem_isRelativelyAmpleOver_of_isRepresentable_openSub {T₀ : BigF
       ((BigFppfOver.toScheme B S hS).obj (openSub T₀ VQ)) :=
     Stacks.AmpleRestrict.isNoetherian_opens_toScheme VQ
   have hf₁ : IsProper B S hS f₁.hom :=
-    isProper_of_isPullback B S hS X₁.2 XV.2 (isAlgebraicSpace_yoneda B S hS _)
+    isProper_of_isPullback B S hS X₁.property XV.property (isAlgebraicSpace_yoneda B S hS _)
       (isAlgebraicSpace_yoneda B S hS T₀) (IsPullback.of_hasPullback fV.hom ι₁.hom) hfV
-  have hL₁ : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X₁.1)
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X₁.1 X₁.2).O)).property
+  have hL₁ : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X₁.obj)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X₁.obj X₁.property).O)).property
         ((modulePullback B S hS p₁).obj LV) :=
     isInvertible_modulePullback_stacks p₁ LV
   have hamp₁ : ∃ hL : Stacks.Ample.IsInvertibleModule ((BigFppfOver.toScheme B S hS).obj U)
@@ -574,10 +582,10 @@ theorem exists_mem_isRelativelyAmple_openSub_of_fibreSquare
     (h0D39 : AmpleSchemeFibreTwistStatement B S hS) {Y : BigFppfOver B S hS}
     [_root_.AlgebraicGeometry.IsNoetherian ((BigFppfOver.toScheme B S hS).obj Y)]
     {X : AlgebraicSpaces B S hS} (f : X ⟶ representedAlgebraicSpace B S hS Y)
-    (hf : IsProper B S hS f.hom) (L : Modules.{u, u} B S hS X.1 X.2)
-    [Stacks.SheafOfModules.IsInvertible (structureSheaf B S hS X.1 X.2).obj
-      (structureRingPresheaf_isSheaf B S hS X.1 X.2) L]
-    (y : (BigFppfOver.toScheme B S hS).obj Y) (U : BigFppfOver B S hS) (p : yoneda.obj U ⟶ X.1)
+    (hf : IsProper B S hS f.hom) (L : Modules.{u, u} B S hS X.obj X.property)
+    [Stacks.SheafOfModules.IsInvertible (structureSheaf B S hS X.obj X.property).obj
+      (structureRingPresheaf_isSheaf B S hS X.obj X.property) L]
+    (y : (BigFppfOver.toScheme B S hS).obj Y) (U : BigFppfOver B S hS) (p : yoneda.obj U ⟶ X.obj)
     (q : U ⟶ residuePointObject Y y)
     (hsq : IsPullback p (yoneda.map q) f.hom (yoneda.map (residuePointHom Y y)))
     (hamp : ∃ hL : Stacks.Ample.IsInvertibleModule ((BigFppfOver.toScheme B S hS).obj U)
@@ -609,7 +617,7 @@ theorem exists_mem_isRelativelyAmple_openSub_of_fibreSquare
   have hκ₀ : κ₀ ≫ openSubHom Y V₀ = residuePointHom Y y :=
     openSubLift_comp_openSubHom Y V₀ (residuePointHom Y y) hall
   -- the fibre inside `X_{V₀}`
-  let j₀ : yoneda.obj U ⟶ XV.1 := pullback.lift p (yoneda.map (q ≫ κ₀)) (by
+  let j₀ : yoneda.obj U ⟶ XV.obj := pullback.lift p (yoneda.map (q ≫ κ₀)) (by
     change p ≫ f.hom = yoneda.map (q ≫ κ₀) ≫ yoneda.map (openSubHom Y V₀)
     rw [← Functor.map_comp, Category.assoc, hκ₀, hsq.w, Functor.map_comp])
   have h : yonedaEquiv.symm (yonedaEquiv j₀) ≫ pV.hom = p :=
@@ -650,7 +658,7 @@ theorem exists_mem_isRelativelyAmple_openSub_of_fibreSquare
       ((BigFppfOver.toScheme B S hS).obj (openSub Y V₀)) :=
     Stacks.AmpleRestrict.isNoetherian_opens_toScheme V₀
   have hfV : IsProper B S hS fV.hom :=
-    isProper_of_isPullback B S hS XV.2 X.2 (isAlgebraicSpace_yoneda B S hS _)
+    isProper_of_isPullback B S hS XV.property X.property (isAlgebraicSpace_yoneda B S hS _)
       (isAlgebraicSpace_yoneda B S hS Y) (IsPullback.of_hasPullback f.hom ι₀.hom) hf
   have := isInvertible_modulePullback_stacks pV L
   have hamp₀ : ∃ hL : Stacks.Ample.IsInvertibleModule ((BigFppfOver.toScheme B S hS).obj U)
@@ -671,9 +679,10 @@ theorem exists_mem_isRelativelyAmple_openSub_of_isRelativelyAmple_residueField
     (h0D39 : AmpleSchemeFibreTwistStatement B S hS) {Y : BigFppfOver B S hS}
     [_root_.AlgebraicGeometry.IsNoetherian ((BigFppfOver.toScheme B S hS).obj Y)]
     {X : AlgebraicSpaces B S hS} (f : X ⟶ representedAlgebraicSpace B S hS Y)
-    (hf : IsProper B S hS f.hom) (L : Modules.{u, u} B S hS X.1 X.2)
-    (hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).property
+    (hf : IsProper B S hS f.hom) (L : Modules.{u, u} B S hS X.obj X.property)
+    (hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O)).property
         L)
     (y : (BigFppfOver.toScheme B S hS).obj Y)
     (hy : ∀ ⦃X₀ : AlgebraicSpaces B S hS⦄ (p₀ : X₀ ⟶ X)
@@ -687,8 +696,8 @@ theorem exists_mem_isRelativelyAmple_openSub_of_isRelativelyAmple_residueField
         (f₁ : X₁ ⟶ representedAlgebraicSpace B S hS (openSub Y V)),
         IsPullback p₁ f₁ f (ObjectProperty.homMk (yoneda.map (openSubHom Y V))) →
         IsRelativelyAmple B S hS f₁ ((modulePullback B S hS p₁).obj L) := by
-  have : Stacks.SheafOfModules.IsInvertible (structureSheaf B S hS X.1 X.2).obj
-      (structureRingPresheaf_isSheaf B S hS X.1 X.2) L := hL
+  have : Stacks.SheafOfModules.IsInvertible (structureSheaf B S hS X.obj X.property).obj
+      (structureRingPresheaf_isSheaf B S hS X.obj X.property) L := hL
   let ι : representedAlgebraicSpace B S hS (residuePointObject Y y) ⟶
       representedAlgebraicSpace B S hS Y :=
     ObjectProperty.homMk (yoneda.map (residuePointHom Y y))

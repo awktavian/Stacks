@@ -45,11 +45,12 @@ invertible and ample relative to `U_V ⟶ V`, then
 `AlgebraicGeometry.Space.IsAmpleOnBaseChange` holds at `g`: every other presenting scheme is
 isomorphic to `U_V` over `V`, and ampleness passes along that isomorphism by Stacks 0893. -/
 theorem isAmpleOnBaseChange_of_isPullback_of_isRelativelyAmple {X Y : AlgebraicSpaces B S hS}
-    {f : X ⟶ Y} {L : Modules.{u, u} B S hS X.1 X.2}
-    (hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).property L)
-    {V UV : BigFppfOver B S hS} {g : yoneda.obj V ⟶ Y.1} {qV : UV ⟶ V}
-    {pV : yoneda.obj UV ⟶ X.1} (hsqV : IsPullback pV (yoneda.map qV) f.hom g)
+    {f : X ⟶ Y} {L : Modules.{u, u} B S hS X.obj X.property}
+    (hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O)).property L)
+    {V UV : BigFppfOver B S hS} {g : yoneda.obj V ⟶ Y.obj} {qV : UV ⟶ V}
+    {pV : yoneda.obj UV ⟶ X.obj} (hsqV : IsPullback pV (yoneda.map qV) f.hom g)
     (hinvV : Stacks.Ample.IsInvertibleModule ((BigFppfOver.toScheme B S hS).obj UV)
       (baseChangeModule B S hS L UV pV))
     (hamplV : @Stacks.RelativeAmple.IsRelativelyAmple _ _ ((BigFppfOver.toScheme B S hS).map qV)

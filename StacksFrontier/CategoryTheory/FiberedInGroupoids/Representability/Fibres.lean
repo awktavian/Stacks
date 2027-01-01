@@ -82,27 +82,27 @@ section
 variable (A : (fst (Over.forget U) p𝒳 p𝒴 G F).Fiber f)
 
 /-- The first component of an object of the fibre of `π₁` over `f` is `f` itself. -/
-lemma x_eq : A.1.x = f := A.2
+lemma x_eq : A.val.x = f := A.property
 
 /-- The base object of an object of the fibre of `π₁` over `f` is the source `V` of `f`. -/
-lemma base_eq : A.1.base = f.left := by
-  rw [← A.1.hx, x_eq A]
+lemma base_eq : A.val.base = f.left := by
+  rw [← A.val.hx, x_eq A]
   rfl
 
 /-- The `𝒳`-component of an object of the fibre of `π₁` over `f` is an object of `𝒳_V`. -/
-lemma obj_mem : p𝒳.obj A.1.y = f.left :=
-  A.1.hy.trans (base_eq A)
+lemma obj_mem : p𝒳.obj A.val.y = f.left :=
+  A.val.hy.trans (base_eq A)
 
 /-- The comparison isomorphism `φ : G(f) ≅ F(x)` of an object of the fibre of `π₁` over `f`: the
 comparison isomorphism of the underlying object of the 2-fibre product, whose source `G(P.x)` is
 transported to `G(f)` along `P.x = f`. -/
-def phiIso : G.obj f ≅ F.obj A.1.y :=
-  eqToIso (congrArg G.obj (x_eq A).symm) ≪≫ A.1.iso
+def phiIso : G.obj f ≅ F.obj A.val.y :=
+  eqToIso (congrArg G.obj (x_eq A).symm) ≪≫ A.val.iso
 
 /-- The comparison isomorphism of an object of the fibre of `π₁` over `f` is a morphism of the
 fibre `𝒴_V`, i.e. it lies over `id_V`. -/
 lemma isHomLift_phiIso_hom : p𝒴.IsHomLift (𝟙 f.left) (phiIso A).hom := by
-  have h := A.1.vertical
+  have h := A.val.vertical
   rw [base_eq A] at h
   rw [phiIso, Iso.trans_hom, eqToIso.hom]
   infer_instance
@@ -116,8 +116,8 @@ pairs `(x, φ)` consisting of an object `x` of the fibre `𝒳_V` and a morphism
 @[stacks 02Y5 "(1)"]
 noncomputable def objEquiv (h𝒴 : p𝒴.IsFiberedInGroupoids) :
     (fst (Over.forget U) p𝒳 p𝒴 G F).Fiber f ≃
-      Σ x : p𝒳.Fiber f.left, {φ : G.obj f ⟶ F.obj x.1 // p𝒴.IsHomLift (𝟙 f.left) φ} where
-  toFun A := ⟨⟨A.1.y, obj_mem A⟩, ⟨(phiIso A).hom, isHomLift_phiIso_hom A⟩⟩
+      Σ x : p𝒳.Fiber f.left, {φ : G.obj f ⟶ F.obj x.val // p𝒴.IsHomLift (𝟙 f.left) φ} where
+  toFun A := ⟨⟨A.val.y, obj_mem A⟩, ⟨(phiIso A).hom, isHomLift_phiIso_hom A⟩⟩
   invFun := fun ⟨⟨y, hy⟩, φ, hφ⟩ =>
     ⟨{ base := f.left
        x := f
@@ -150,28 +150,28 @@ variable {A B : (fst (Over.forget U) p𝒳 p𝒴 G F).Fiber f} (u : A ⟶ B)
 
 /-- The `𝒞/U`-component of a morphism of the fibre of `π₁` over `f` is the identity of `f`,
 transported along the equalities identifying the first components with `f`. -/
-lemma hom_a_eq : u.1.a = eqToHom (x_eq A) ≫ eqToHom (x_eq B).symm := by
-  have := u.2
-  simpa using IsHomLift.fac' (fst (Over.forget U) p𝒳 p𝒴 G F) (𝟙 f) u.1
+lemma hom_a_eq : u.val.a = eqToHom (x_eq A) ≫ eqToHom (x_eq B).symm := by
+  have := u.property
+  simpa using IsHomLift.fac' (fst (Over.forget U) p𝒳 p𝒴 G F) (𝟙 f) u.val
 
 /-- The base component of a morphism of the fibre of `π₁` over `f` is the identity of `V`,
 transported along the equalities identifying the base objects with `V`. -/
-lemma hom_hbase_eq : u.1.hbase = eqToHom ((base_eq A).trans (base_eq B).symm) := by
+lemma hom_hbase_eq : u.val.hbase = eqToHom ((base_eq A).trans (base_eq B).symm) := by
   rw [Hom.hbase_eq, hom_a_eq]
   simp
 
 /-- The `𝒳`-component of a morphism of the fibre of `π₁` over `f` is a morphism of the fibre
 `𝒳_V`. -/
-lemma isHomLift_hom_b : p𝒳.IsHomLift (𝟙 f.left) u.1.b := by
-  have h := u.1.hb
+lemma isHomLift_hom_b : p𝒳.IsHomLift (𝟙 f.left) u.val.b := by
+  have h := u.val.hb
   rw [hom_hbase_eq] at h
   exact IsHomLift.of_fac' p𝒳 _ _ (obj_mem A) (obj_mem B)
-    (by rw [IsHomLift.fac' p𝒳 (eqToHom ((base_eq A).trans (base_eq B).symm)) u.1.b]; simp)
+    (by rw [IsHomLift.fac' p𝒳 (eqToHom ((base_eq A).trans (base_eq B).symm)) u.val.b]; simp)
 
 /-- The comparison square of a morphism of the fibre of `π₁` over `f`, in terms of the
 comparison isomorphisms `φ` of its source and target: `F(ψ) = φ' ∘ φ⁻¹`. -/
-lemma map_hom_b_eq : F.map u.1.b = (phiIso A).inv ≫ (phiIso B).hom := by
-  have h := u.1.w
+lemma map_hom_b_eq : F.map u.val.b = (phiIso A).inv ≫ (phiIso B).hom := by
+  have h := u.val.w
   rw [hom_a_eq] at h
   simp only [phiIso, Iso.trans_hom, Iso.trans_inv, eqToIso.hom, eqToIso.inv, eqToHom_map,
     Category.assoc, eqToHom_trans] at h ⊢
@@ -186,18 +186,18 @@ two objects `(x, φ)` and `(x', φ')` are exactly the morphisms `ψ : x ⟶ x'` 
 with `F(ψ) = φ' ∘ φ⁻¹`. -/
 @[stacks 02Y5 "(2)"]
 def homEquiv (A B : (fst (Over.forget U) p𝒳 p𝒴 G F).Fiber f) :
-    (A ⟶ B) ≃ {ψ : A.1.y ⟶ B.1.y // p𝒳.IsHomLift (𝟙 f.left) ψ ∧
+    (A ⟶ B) ≃ {ψ : A.val.y ⟶ B.val.y // p𝒳.IsHomLift (𝟙 f.left) ψ ∧
       F.map ψ = (phiIso A).inv ≫ (phiIso B).hom} where
-  toFun u := ⟨u.1.b, isHomLift_hom_b u, map_hom_b_eq u⟩
+  toFun u := ⟨u.val.b, isHomLift_hom_b u, map_hom_b_eq u⟩
   invFun := fun ⟨ψ, hψ⟩ =>
     ⟨{ hbase := eqToHom ((base_eq A).trans (base_eq B).symm)
        a := eqToHom ((x_eq A).trans (x_eq B).symm)
        b := ψ
-       ha := IsHomLift.of_fac' (Over.forget U) _ _ A.1.hx B.1.hx (by
+       ha := IsHomLift.of_fac' (Over.forget U) _ _ A.val.hx B.val.hx (by
         simp)
        hb :=
         have := hψ.1
-        IsHomLift.of_fac' p𝒳 _ _ A.1.hy B.1.hy (by
+        IsHomLift.of_fac' p𝒳 _ _ A.val.hy B.val.hy (by
           rw [IsHomLift.fac' p𝒳 (𝟙 f.left) ψ]
           simp [obj_mem])
        w := by
@@ -214,11 +214,11 @@ def homEquiv (A B : (fst (Over.forget U) p𝒳 p𝒴 G F).Fiber f) :
 
 /-- The bijection of Stacks 02Y5 (2) takes the identity to the identity. -/
 lemma homEquiv_id (A : (fst (Over.forget U) p𝒳 p𝒴 G F).Fiber f) :
-    (homEquiv A A (𝟙 A)).1 = 𝟙 A.1.y := rfl
+    (homEquiv A A (𝟙 A)).val = 𝟙 A.val.y := rfl
 
 /-- The bijection of Stacks 02Y5 (2) takes composition to composition. -/
 lemma homEquiv_comp {A B C : (fst (Over.forget U) p𝒳 p𝒴 G F).Fiber f} (u : A ⟶ B)
     (v : B ⟶ C) :
-    (homEquiv A C (u ≫ v)).1 = (homEquiv A B u).1 ≫ (homEquiv B C v).1 := rfl
+    (homEquiv A C (u ≫ v)).val = (homEquiv A B u).val ≫ (homEquiv B C v).val := rfl
 
 end CategoryTheory.TwoFibreProductOver.FstFiber

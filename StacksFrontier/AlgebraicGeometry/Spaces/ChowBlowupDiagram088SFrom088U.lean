@@ -70,7 +70,7 @@ theorem exists_denseOpen_hasChowBlowupDiagram_of_isAbsolutelySeparated
   have hPqs : IsAbsolutelyQuasiSeparated B S hS hZ (projectiveSpaceOver B S hS Y n) :=
     isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ hP hYnoeth.2.1
       (isQuasiSeparated_of_isSeparated B S hS hPY.1)
-  set m : X'.1 ⟶ projectiveSpaceOver B S hS Y n :=
+  set m : X'.obj ⟶ projectiveSpaceOver B S hS Y n :=
     iP ≫ (prodIsoPullback Y (projectiveSpaceFunctor B S hS n)).inv with hmdef
   have hmfst : m ≫ prod.fst = π.hom ≫ f := by
     rw [hmdef, Category.assoc, prodIsoPullback_inv_fst]
@@ -82,13 +82,13 @@ theorem exists_denseOpen_hasChowBlowupDiagram_of_isAbsolutelySeparated
     isQuasiCompactSpace_of_iso B S hS (asIso (pullback.snd (𝟙 Y) f))
       (hft.2 Y hY hYnoeth.1 (𝟙 Y))
   have hπproper : IsProper B S hS π.hom := IsAdmissibleBlowup.isProper B S hS hadm
-  have hX'qc : IsQuasiCompactSpace B S hS X'.1 :=
+  have hX'qc : IsQuasiCompactSpace B S hS X'.obj :=
     isQuasiCompactSpace_of_iso B S hS (asIso (pullback.snd (𝟙 X) π.hom))
       (hπproper.2.1.2 X hX hXqc (𝟙 X))
   have hmqc : IsQuasiCompact B S hS m :=
     isQuasiCompact_of_isQuasiCompactSpace B S hS hZ hP hPqs hX'qc m
   obtain ⟨hjopen, -, -, -, -⟩ :=
-    isOpenImmersion_and_dense_toSchemeTheoreticImage_of_qc_or_reduced B S hS X'.2 hP m hmimm
+    isOpenImmersion_and_dense_toSchemeTheoreticImage_of_qc_or_reduced B S hS X'.property hP m hmimm
       (Or.inl hmqc)
   set Zs := schemeTheoreticImageSubfunctor B S hS m
   have hZcl : IsClosedSubspace B S hS Zs :=
@@ -97,39 +97,39 @@ theorem exists_denseOpen_hasChowBlowupDiagram_of_isAbsolutelySeparated
   have hjmk : jm ≫ Zs.ι = m := toSchemeTheoreticImage_ι B S hS m
   obtain ⟨Zc, hZcfp, hZcdisj, hZcbl⟩ := hadm
   set OZ := openComplementOfClosedSubspace B S hS ⟨X, hX⟩ Zc
-  have hUOZ : U.1 ≤ OZ.1 := by
-    refine le_of_range_pointsMap_ι_subset B S hS OZ.2 ?_
-    change subspacePointSet B S hS X U.1 ⊆ subspacePointSet B S hS X OZ.1
+  have hUOZ : U.val ≤ OZ.val := by
+    refine le_of_range_pointsMap_ι_subset B S hS OZ.property ?_
+    change subspacePointSet B S hS X U.val ⊆ subspacePointSet B S hS X OZ.val
     rw [subspacePointSet_openComplement B S hS ⟨X, hX⟩ Zc]
     exact Set.disjoint_left.1 hZcdisj
-  have hiso : IsIso (OZ.1.fromPreimage π.hom) := isIso_fromPreimage_openComplement hZcbl
-  have hrangeU : Subfunctor.range U.1.ι ≤ OZ.1 := by
+  have hiso : IsIso (OZ.val.fromPreimage π.hom) := isIso_fromPreimage_openComplement hZcbl
+  have hrangeU : Subfunctor.range U.val.ι ≤ OZ.val := by
     rw [Subfunctor.range_ι]; exact hUOZ
-  set s₀ : U.1.toFunctor ⟶ OZ.1.toFunctor := Subfunctor.lift U.1.ι hrangeU
-  have hs₀ι : s₀ ≫ OZ.1.ι = U.1.ι := Subfunctor.lift_ι _ _
+  set s₀ : U.val.toFunctor ⟶ OZ.val.toFunctor := Subfunctor.lift U.val.ι hrangeU
+  have hs₀ι : s₀ ≫ OZ.val.ι = U.val.ι := Subfunctor.lift_ι _ _
   have hs₀open : IsOpenImmersion B S hS s₀ := by
-    refine isOpenImmersion_of_comp_mono B S hS s₀ OZ.1.ι ?_
-    rw [hs₀ι]; exact U.2.2
-  have hpreopen : IsOpenSubspace B S hS (OZ.1.preimage π.hom) :=
-    isOpenSubspace_preimage B S hS π.hom OZ.1 hX X'.2 OZ.2
-  set sU : U.1.toFunctor ⟶ X'.1 :=
-    s₀ ≫ inv (OZ.1.fromPreimage π.hom) ≫ (OZ.1.preimage π.hom).ι with hsUdef
-  have hsUπ : sU ≫ π.hom = U.1.ι := by
-    rw [hsUdef, Category.assoc, Category.assoc, ← Subfunctor.fromPreimage_ι OZ.1 π.hom,
+    refine isOpenImmersion_of_comp_mono B S hS s₀ OZ.val.ι ?_
+    rw [hs₀ι]; exact U.property.2
+  have hpreopen : IsOpenSubspace B S hS (OZ.val.preimage π.hom) :=
+    isOpenSubspace_preimage B S hS π.hom OZ.val hX X'.property OZ.property
+  set sU : U.val.toFunctor ⟶ X'.obj :=
+    s₀ ≫ inv (OZ.val.fromPreimage π.hom) ≫ (OZ.val.preimage π.hom).ι with hsUdef
+  have hsUπ : sU ≫ π.hom = U.val.ι := by
+    rw [hsUdef, Category.assoc, Category.assoc, ← Subfunctor.fromPreimage_ι OZ.val π.hom,
       IsIso.inv_hom_id_assoc, hs₀ι]
   have hsUopen : IsOpenImmersion B S hS sU :=
     isOpenImmersion_comp B S hS _ _ hs₀open
       (isOpenImmersion_comp B S hS _ _ (isOpenImmersion_of_isIso B S hS _) hpreopen.2)
-  set uZ : U.1.toFunctor ⟶ Zs.toFunctor := sU ≫ jm with huZdef
+  set uZ : U.val.toFunctor ⟶ Zs.toFunctor := sU ≫ jm with huZdef
   have huZopen : IsOpenImmersion B S hS uZ :=
     isOpenImmersion_comp B S hS _ _ hsUopen hjopen
   have : Mono uZ := mono_of_isOpenImmersion B S hS _ huZopen
   have hUZ : IsOpenSubspace B S hS (Subfunctor.range uZ) :=
-    isOpenSubspace_range_of_open B S hS uZ U.2.1 huZopen
+    isOpenSubspace_range_of_open B S hS uZ U.property.1 huZopen
   have hiimm : IsImmersion B S hS (uZ ≫ Zs.ι) :=
     isImmersion_comp B S hS _ _ (isImmersion_of_isOpenImmersion B S hS huZopen)
       (isImmersion_of_isClosedImmersion B S hS hZcl.2)
-  have hifac : (uZ ≫ Zs.ι) ≫ prod.fst = U.1.ι ≫ f := by
+  have hifac : (uZ ≫ Zs.ι) ≫ prod.fst = U.val.ι ≫ f := by
     rw [huZdef, Category.assoc, Category.assoc, ← Category.assoc jm Zs.ι prod.fst, hjmk, hmfst,
       ← Category.assoc, hsUπ]
   have hZY : IsProper B S hS (Zs.ι ≫ prod.fst) :=
@@ -138,7 +138,7 @@ theorem exists_denseOpen_hasChowBlowupDiagram_of_isAbsolutelySeparated
   have hZYrep : yoneda.relativelyRepresentable (Zs.ι ≫ prod.fst) :=
     MorphismProperty.comp_mem _ _ _ hZcl.2.rep
       (relativelyRepresentable_projectiveSpaceOver_fst B S hS Y n)
-  refine ⟨U.1, U.2, hdense, n, uZ ≫ Zs.ι, hiimm, hifac, X', ⟨Zs.toFunctor, hZcl.1⟩,
+  refine ⟨U.val, U.property, hdense, n, uZ ≫ Zs.ι, hiimm, hifac, X', ⟨Zs.toFunctor, hZcl.1⟩,
     ⟨Zs.toFunctor, hZcl.1⟩, π, ObjectProperty.homMk jm, 𝟙 _, Zs.ι, sU, uZ, uZ, hUZ,
     hsUopen, huZopen, huZopen, ⟨Zc, hZcfp, hZcdisj, hZcbl⟩, hjopen, ?_, ?_,
     isAdmissibleBlowup_id_emptyClosedSubspace ⟨Zs.toFunctor, hZcl.1⟩ ⟨Subfunctor.range uZ, hUZ⟩,

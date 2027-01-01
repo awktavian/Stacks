@@ -62,29 +62,29 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The sections over `U` of the direct image along `f` of the inverse image along `f` of a
 sheaf of sets on the small étale site of `Y`. -/
 noncomputable abbrev directInverseSectionsOfHom (f : X ⟶ Y)
-    (U : (SmallEtale B S hS Y.1)ᵒᵖ)
-    (G : Sheaf (SmallEtale.topology B S hS Y.1) (Type u)) : Type u :=
-  (Sheaf.sectionsFunctor (SmallEtale.topology B S hS Y.1) U).obj
+    (U : (SmallEtale B S hS Y.obj)ᵒᵖ)
+    (G : Sheaf (SmallEtale.topology B S hS Y.obj) (Type u)) : Type u :=
+  (Sheaf.sectionsFunctor (SmallEtale.topology B S hS Y.obj) U).obj
     ((smallEtaleRingedToposHom B S hS f).toToposHom.pushforward.obj
       ((smallEtaleRingedToposHom B S hS f).toToposHom.inverseImage.obj G))
 
 /-- The sections over `U` of `f_*f⁻¹` of a homomorphism of sheaves of rings on the small étale
 site of `Y` out of the structure sheaf. -/
 noncomputable def ringDirectInverseSectionOfHom (f : X ⟶ Y)
-    {Rt : Sheaf (SmallEtale.topology B S hS Y.1) RingCat.{u}}
+    {Rt : Sheaf (SmallEtale.topology B S hS Y.obj) RingCat.{u}}
     (t : structureRingSheaf B S hS Y ⟶ Rt)
-    (U : (SmallEtale B S hS Y.1)ᵒᵖ)
+    (U : (SmallEtale B S hS Y.obj)ᵒᵖ)
     (z : ToType ((directImageInverseImageStructureSheaf B S hS f).obj.obj U)) :
     directInverseSectionsOfHom B S hS f U (Sheaf.ringSheaf Rt) :=
-  (Sheaf.sectionsFunctor (SmallEtale.topology B S hS Y.1) U).map
+  (Sheaf.sectionsFunctor (SmallEtale.topology B S hS Y.obj) U).map
     ((smallEtaleRingedToposHom B S hS f).toToposHom.pushforward.map
       ((smallEtaleRingedToposHom B S hS f).toToposHom.inverseImage.map
-        ((sheafCompose (SmallEtale.topology B S hS Y.1) (forget RingCat.{u})).map t))) z
+        ((sheafCompose (SmallEtale.topology B S hS Y.obj) (forget RingCat.{u})).map t))) z
 
 /-- The third map of `AlgebraicGeometry.Space.directImageKernelIdealComplex`, read on sections,
 is `f_*f⁻¹` of the `RingCat`-valued structure map. -/
 theorem directImageKernelIdealComplex_g_val_app (f : X ⟶ Y)
-    (U : (SmallEtale B S hS Y.1)ᵒᵖ)
+    (U : (SmallEtale B S hS Y.obj)ᵒᵖ)
     (z : ToType ((directImageInverseImageStructureSheaf B S hS f).obj.obj U)) :
     ((directImageKernelIdealComplex B S hS f).g.val.app U).hom z =
       ringDirectInverseSectionOfHom B S hS f (structureSharp B S hS f) U z := rfl
@@ -95,62 +95,62 @@ theorem pushforwardInverseImageCommRingOfHom_val_app (f : X ⟶ Y)
     (h : (smallEtaleRingedTopos B S hS Y).O ⟶
       (pushforwardCommRingFunctor (smallEtaleRingedToposHom B S hS f).toToposHom).obj
         (smallEtaleRingedTopos B S hS X).O)
-    (U : (SmallEtale B S hS Y.1)ᵒᵖ)
+    (U : (SmallEtale B S hS Y.obj)ᵒᵖ)
     (z : ToType ((directImageInverseImageStructureSheaf B S hS f).obj.obj U)) :
     ((((pushforwardCommRingFunctor (smallEtaleRingedToposHom B S hS f).toToposHom).map
         ((inverseImageCommRingFunctor
           (smallEtaleRingedToposHom B S hS f).toToposHom).map h)).hom.app U).hom) z =
       ringDirectInverseSectionOfHom B S hS f
-        ((sheafCompose (SmallEtale.topology B S hS Y.1)
+        ((sheafCompose (SmallEtale.topology B S hS Y.obj)
           (forget₂ CommRingCat.{u} RingCat.{u})).map h) U z := by
-  have key : (sheafCompose (SmallEtale.topology B S hS Y.1) (forget RingCat.{u})).map
-        ((Stacks.forgetCommRingSheaf.{u, u + 1, u} (SmallEtale.topology B S hS Y.1)).map
+  have key : (sheafCompose (SmallEtale.topology B S hS Y.obj) (forget RingCat.{u})).map
+        ((Stacks.forgetCommRingSheaf.{u, u + 1, u} (SmallEtale.topology B S hS Y.obj)).map
           ((pushforwardCommRingFunctor (smallEtaleRingedToposHom B S hS f).toToposHom).map
             ((inverseImageCommRingFunctor
               (smallEtaleRingedToposHom B S hS f).toToposHom).map h))) =
       (smallEtaleRingedToposHom B S hS f).toToposHom.pushforward.map
         ((smallEtaleRingedToposHom B S hS f).toToposHom.inverseImage.map
-          ((sheafCompose (SmallEtale.topology B S hS Y.1) (forget RingCat.{u})).map
+          ((sheafCompose (SmallEtale.topology B S hS Y.obj) (forget RingCat.{u})).map
             ((Stacks.forgetCommRingSheaf.{u, u + 1, u}
-              (SmallEtale.topology B S hS Y.1)).map h))) := by
+              (SmallEtale.topology B S hS Y.obj)).map h))) := by
     have e0 : (pushforwardCommRingFunctor (smallEtaleRingedToposHom B S hS f).toToposHom).map
           ((inverseImageCommRingFunctor
             (smallEtaleRingedToposHom B S hS f).toToposHom).map h) =
-        pullbackCommRingSheafMap (SmallEtale.topology B S hS Y.1)
+        pullbackCommRingSheafMap (SmallEtale.topology B S hS Y.obj)
           (smallEtaleRingedToposHom B S hS f).toToposHom.pushforward
-          (pullbackCommRingSheafMap (SmallEtale.topology B S hS X.1)
+          (pullbackCommRingSheafMap (SmallEtale.topology B S hS X.obj)
             (smallEtaleRingedToposHom B S hS f).toToposHom.inverseImage h) := rfl
     rw [e0]
     refine Eq.trans (congrArg
-      (sheafCompose (SmallEtale.topology B S hS Y.1) (forget RingCat.{u})).map
+      (sheafCompose (SmallEtale.topology B S hS Y.obj) (forget RingCat.{u})).map
       (Eq.trans
-        (forgetCommRingSheaf_map_pullbackCommRingSheafMap (SmallEtale.topology B S hS Y.1)
+        (forgetCommRingSheaf_map_pullbackCommRingSheafMap (SmallEtale.topology B S hS Y.obj)
           (smallEtaleRingedToposHom B S hS f).toToposHom.pushforward
-          (pullbackCommRingSheafMap (SmallEtale.topology B S hS X.1)
+          (pullbackCommRingSheafMap (SmallEtale.topology B S hS X.obj)
             (smallEtaleRingedToposHom B S hS f).toToposHom.inverseImage h))
-        (congrArg (pullbackRingSheafMap (SmallEtale.topology B S hS Y.1)
+        (congrArg (pullbackRingSheafMap (SmallEtale.topology B S hS Y.obj)
             (smallEtaleRingedToposHom B S hS f).toToposHom.pushforward)
-          (forgetCommRingSheaf_map_pullbackCommRingSheafMap (SmallEtale.topology B S hS X.1)
+          (forgetCommRingSheaf_map_pullbackCommRingSheafMap (SmallEtale.topology B S hS X.obj)
             (smallEtaleRingedToposHom B S hS f).toToposHom.inverseImage h)))) ?_
-    refine Eq.trans (ringSheafMap_pullbackRingSheafMap (SmallEtale.topology B S hS Y.1)
+    refine Eq.trans (ringSheafMap_pullbackRingSheafMap (SmallEtale.topology B S hS Y.obj)
       (smallEtaleRingedToposHom B S hS f).toToposHom.pushforward
-      (pullbackRingSheafMap (SmallEtale.topology B S hS X.1)
+      (pullbackRingSheafMap (SmallEtale.topology B S hS X.obj)
         (smallEtaleRingedToposHom B S hS f).toToposHom.inverseImage
         ((Stacks.forgetCommRingSheaf.{u, u + 1, u}
-          (SmallEtale.topology B S hS Y.1)).map h))) ?_
+          (SmallEtale.topology B S hS Y.obj)).map h))) ?_
     exact congrArg (smallEtaleRingedToposHom B S hS f).toToposHom.pushforward.map
-      (ringSheafMap_pullbackRingSheafMap (SmallEtale.topology B S hS X.1)
+      (ringSheafMap_pullbackRingSheafMap (SmallEtale.topology B S hS X.obj)
         (smallEtaleRingedToposHom B S hS f).toToposHom.inverseImage
-        ((Stacks.forgetCommRingSheaf.{u, u + 1, u} (SmallEtale.topology B S hS Y.1)).map h))
+        ((Stacks.forgetCommRingSheaf.{u, u + 1, u} (SmallEtale.topology B S hS Y.obj)).map h))
   exact congrArg
-    (fun m ↦ (Sheaf.sectionsFunctor (SmallEtale.topology B S hS Y.1) U).map m z) key
+    (fun m ↦ (Sheaf.sectionsFunctor (SmallEtale.topology B S hS Y.obj) U).map m z) key
 
 /-! ### The counit, and the inverse-image form of the structure map on sections -/
 
 /-- `f_*f⁻¹f_*𝒪_X`, the third term of the direct image of the inverse image of the sequence
 `𝓘_f ⟶ 𝒪_Y ⟶ f_*𝒪_X`, as a sheaf of commutative rings. -/
 noncomputable abbrev directInverseDirectStructureSheafOfHom (f : X ⟶ Y) :
-    Sheaf (SmallEtale.topology B S hS Y.1) CommRingCat.{u} :=
+    Sheaf (SmallEtale.topology B S hS Y.obj) CommRingCat.{u} :=
   (pushforwardCommRingFunctor (smallEtaleRingedToposHom B S hS f).toToposHom).obj
     ((inverseImageCommRingFunctor (smallEtaleRingedToposHom B S hS f).toToposHom).obj
       ((pushforwardCommRingFunctor (smallEtaleRingedToposHom B S hS f).toToposHom).obj
@@ -186,7 +186,7 @@ theorem directImageStructureSharpInverseImageOfHom_eq (f : X ⟶ Y) :
 the third map of `AlgebraicGeometry.Space.directImageKernelIdealComplex` followed by the direct
 image of the counit.  No hypothesis on `f`. -/
 theorem directImageStructureSharpInverseImageOfHom_val_app (f : X ⟶ Y)
-    (U : (SmallEtale B S hS Y.1)ᵒᵖ)
+    (U : (SmallEtale B S hS Y.obj)ᵒᵖ)
     (z : ToType ((directImageInverseImageStructureSheaf B S hS f).obj.obj U)) :
     ((directImageStructureSharpInverseImage B S hS f).hom.app U).hom z =
       (((pushforwardCommRingFunctor (smallEtaleRingedToposHom B S hS f).toToposHom).map
@@ -213,7 +213,7 @@ algebraic spaces: the third map of
 `AlgebraicGeometry.Space.directImageKernelIdealComplex` already kills it, and the direct image
 of the counit is additive. -/
 theorem directImageInverseImageKernelIdealIota_eq_zero (f : X ⟶ Y)
-    (U : (SmallEtale B S hS Y.1)ᵒᵖ)
+    (U : (SmallEtale B S hS Y.obj)ᵒᵖ)
     (y : ToType ((directImageInverseImageKernelIdeal B S hS f).val.obj U)) :
     ((directImageStructureSharpInverseImage B S hS f).hom.app U).hom
       (directImageInverseImageKernelIdealIota B S hS f U y) = 0 := by
@@ -271,7 +271,7 @@ instead makes the elaborator project `.hom.app U` out of a composite of morphism
 which it can only do by unfolding the two sheaf morphisms themselves, and that exhausts the
 heartbeat budget. -/
 theorem injective_directImageCommRingCounitIsoOfHom_hom_app (f : X ⟶ Y)
-    (hf : IsClosedImmersion B S hS f.hom) (U : (SmallEtale B S hS Y.1)ᵒᵖ)
+    (hf : IsClosedImmersion B S hS f.hom) (U : (SmallEtale B S hS Y.obj)ᵒᵖ)
     (a b : ToType ((directInverseDirectStructureSheafOfHom B S hS f).obj.obj U))
     (hab : ((directImageCommRingCounitIsoOfHom B S hS f hf).hom.hom.app U).hom a =
       ((directImageCommRingCounitIsoOfHom B S hS f hf).hom.hom.app U).hom b) : a = b := by
@@ -299,7 +299,7 @@ This is the free-morphism form of
 consumer hand a section of the presheaf of commutative rings `f_*f⁻¹𝒪_Y` to
 `AlgebraicGeometry.Space.mem_range_directImageKernelIdeal_f_val_app`. -/
 theorem directImageKernelIdealComplex_X₂_val_obj_eq (f : X ⟶ Y)
-    (U : (SmallEtale B S hS Y.1)ᵒᵖ) :
+    (U : (SmallEtale B S hS Y.obj)ᵒᵖ) :
     ((directImageKernelIdealComplex B S hS f).X₂.val.obj U : Type u) =
       ToType ((directImageInverseImageStructureSheaf B S hS f).obj.obj U) :=
   rfl
@@ -320,7 +320,7 @@ naming only the membership and then applying `LinearMap.mem_range` — deciding 
 `(deterministic) timeout at `isDefEq`` and at `whnf` respectively, at a variable morphism.
 Written out, the elaborator has the type on both sides and each of the two steps is cheap. -/
 theorem exists_directImageInverseImageKernelIdealIota_of_g_eq_zero (f : X ⟶ Y)
-    (U : (SmallEtale B S hS Y.1)ᵒᵖ)
+    (U : (SmallEtale B S hS Y.obj)ᵒᵖ)
     (x : ToType ((directImageInverseImageStructureSheaf B S hS f).obj.obj U))
     (hx : (directImageKernelIdealComplex B S hS f).g.val.app U x = 0) :
     ∃ y : ToType ((directImageInverseImageKernelIdeal B S hS f).val.obj U),
@@ -343,7 +343,7 @@ counit; the counit of a closed immersion is invertible, hence injective on secti
 kernels coincide, and the kernel of the third map is `f_*f⁻¹𝓘_f` at an arbitrary morphism by
 `AlgebraicGeometry.Space.exists_directImageInverseImageKernelIdealIota_of_g_eq_zero`. -/
 theorem exists_directImageInverseImageKernelIdealIota (f : X ⟶ Y)
-    (hf : IsClosedImmersion B S hS f.hom) (U : (SmallEtale B S hS Y.1)ᵒᵖ)
+    (hf : IsClosedImmersion B S hS f.hom) (U : (SmallEtale B S hS Y.obj)ᵒᵖ)
     (x : ToType ((directImageInverseImageStructureSheaf B S hS f).obj.obj U))
     (hx : ((directImageStructureSharpInverseImage B S hS f).hom.app U).hom x = 0) :
     ∃ y : ToType ((directImageInverseImageKernelIdeal B S hS f).val.obj U),

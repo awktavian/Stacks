@@ -71,8 +71,8 @@ variable (X : RingedSite.{u, v, w})
     [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
     [HasWeakSheafify X.J AddCommGrpCat.{w}]
     (L M : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L]
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 M] (n : ℕ)
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L]
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property M] (n : ℕ)
     (al : tpow X L n ≅ SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
     (bl : tpow X M n ≅ SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) (e : L ≅ M)
 
@@ -151,9 +151,9 @@ variable {C : Type v} [Category.{u} C] (J : GrothendieckTopology C) (F : C ⥤ S
     (L M : SheafOfModules.{u}
       (Stacks.SheafOfModules.Tensor.ringSheaf (schemeFunctionsRingedSite J F hO).O))
     (hL : IsInvertible (schemeFunctionsRingedSite J F hO).O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf (schemeFunctionsRingedSite J F hO).O).2 L)
+      (Stacks.SheafOfModules.Tensor.ringSheaf (schemeFunctionsRingedSite J F hO).O).property L)
     (hM : IsInvertible (schemeFunctionsRingedSite J F hO).O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf (schemeFunctionsRingedSite J F hO).O).2 M)
+      (Stacks.SheafOfModules.Tensor.ringSheaf (schemeFunctionsRingedSite J F hO).O).property M)
     (al : tpow (schemeFunctionsRingedSite J F hO) L n ≅
       SheafOfModules.unit
         (Stacks.SheafOfModules.Tensor.ringSheaf (schemeFunctionsRingedSite J F hO).O))
@@ -164,8 +164,8 @@ variable {C : Type v} [Category.{u} C] (J : GrothendieckTopology C) (F : C ⥤ S
 /-- The isomorphism of pairs read as a morphism of the two torsors of trivializations. -/
 def trivializationTorsorHomOfIso (e : L ≅ M)
     (hcompat : powerMap (schemeFunctionsRingedSite J F hO) e n ≪≫ bl = al) :
-    (trivializationTorsor J F hO h n hX hroot L hL al).1.Hom
-      (trivializationTorsor J F hO h n hX hroot M hM bl).1 where
+    (trivializationTorsor J F hO h n hX hroot L hL al).val.Hom
+      (trivializationTorsor J F hO h n hX hroot M hM bl).val where
   hom := (normalizedIsoOfIso (schemeFunctionsRingedSite J F hO) L M n al bl e hcompat).hom
   map_act U _ s := Subtype.ext <|
     (congrArg (e.hom.val.app (op U.unop)).hom (rootAct_val J F hO h n L al U _ s)).trans

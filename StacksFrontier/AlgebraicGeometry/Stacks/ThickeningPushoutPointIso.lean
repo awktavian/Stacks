@@ -58,7 +58,7 @@ def ovHom {X : 𝒞} (h : Over X) : h.left ⟶ X := h.hom
 
 /-- The chosen cartesian morphism from the value of the 2-Yoneda point of `y` at `a` to `y`. -/
 noncomputable def liftπ {Y : 𝒞} (y : p.Fiber Y) (a : Over Y) :
-    (TwoYoneda.liftFunctor p hp Y y).obj a ⟶ y.1 :=
+    (TwoYoneda.liftFunctor p hp Y y).obj a ⟶ y.val :=
   (TwoYoneda.chosenLift p hp Y y a).φ
 
 /-- The chosen lift of `y` at an object of the slice lies over its structure morphism. -/
@@ -86,7 +86,7 @@ variable {X X' Y : 𝒞} (f : X ⟶ Y) (i : X ⟶ X') (y : p.Fiber Y) (x' : p.Fi
 /-- The factorisation through `f^* y ⟶ y` of the chosen lift of `y` along `h ≫ f`; it lies over
 `h`. -/
 noncomputable def pointFactor (h : Over X) :
-    (TwoYoneda.liftFunctor p hp Y y).obj ((Over.map f).obj h) ⟶ (c.obj f y).1 :=
+    (TwoYoneda.liftFunctor p hp Y y).obj ((Over.map f).obj h) ⟶ (c.obj f y).val :=
   have := isStronglyCartesian_liftπ_map p hp f y h
   IsStronglyCartesian.map p f (c.map f y) (f' := ovHom h ≫ f) (g := ovHom h) rfl
     (liftπ p hp y ((Over.map f).obj h))
@@ -107,16 +107,16 @@ lemma pointFactor_fac (h : Over X) :
 
 /-- The morphism from the lift of `y` along `h ≫ f` to `x'` through `α`; it lies over `h ≫ i`. -/
 noncomputable def pointTransfer (h : Over X) :
-    (TwoYoneda.liftFunctor p hp Y y).obj ((Over.map f).obj h) ⟶ x'.1 :=
-  pointFactor p hp c f y h ≫ α.hom.1 ≫ c.map i x'
+    (TwoYoneda.liftFunctor p hp Y y).obj ((Over.map f).obj h) ⟶ x'.val :=
+  pointFactor p hp c f y h ≫ α.hom.val ≫ c.map i x'
 
 /-- `pointTransfer` lies over `h ≫ i`. -/
 lemma isHomLift_pointTransfer (h : Over X) :
     p.IsHomLift (ovHom h ≫ i) (pointTransfer p hp c f i y x' α h) := by
-  have : p.IsHomLift (𝟙 X) (α.hom.1) := α.hom.2
+  have : p.IsHomLift (𝟙 X) (α.hom.val) := α.hom.property
   have := isHomLift_pointFactor p hp c f y h
   have : p.IsHomLift i (c.map i x') := (c.isStronglyCartesian i x').toIsHomLift
-  have : p.IsHomLift i (α.hom.1 ≫ c.map i x') :=
+  have : p.IsHomLift i (α.hom.val ≫ c.map i x') :=
     IsHomLift.comp_lift_id_left' p X _ i _
   exact IsHomLift.comp p (ovHom h) i _ _
 

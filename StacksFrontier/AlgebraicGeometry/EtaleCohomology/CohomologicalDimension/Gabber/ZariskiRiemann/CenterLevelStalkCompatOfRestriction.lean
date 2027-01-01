@@ -92,7 +92,7 @@ theorem isSepRootAlong_of_isSeparable {k Ω : Type*} [Field k] [Field Ω] [Algeb
 theorem IsSepRootAlong.map {k Ω Ω' : Type*} [Field k] [Field Ω] [Field Ω'] {g : k →+* Ω}
     (f : Ω →+* Ω') {z : Ω} (h : IsSepRootAlong g z) : IsSepRootAlong (f.comp g) (f z) := by
   obtain ⟨P, hP, hz⟩ := h
-  exact ⟨P, hP, by simpa only [Polynomial.map_map] using hz.map⟩
+  exact ⟨P, hP, by simpa only [Polynomial.map_map] using hz.map f⟩
 
 end SepRoot
 
@@ -384,7 +384,7 @@ theorem centerStalkToRange_bijective (hv : v (closedPoint Ω) = closedPoint V)
 `AlgebraicGeometry.Scheme.ZariskiRiemann.centerRanges` (the same map, typed as it is used with the
 system of strict henselizations). -/
 def centerStalkToRangeMem (hv : v (closedPoint Ω) = closedPoint V) :
-    M.Y.presheaf.stalk (M.centerImagePoint V hV v) →+* (M.centerRangeMem V hV).1 :=
+    M.Y.presheaf.stalk (M.centerImagePoint V hV v) →+* (M.centerRangeMem V hV).val :=
   M.centerStalkToRange V hV v hv
 
 /-- `specMap_toFractionRing_comp_centerStalkToRange` for `centerStalkToRangeMem`. -/
@@ -452,8 +452,8 @@ variable {B : Type u} [CommRing B] [IsDomain B] {V : ValuationSubring (FractionR
   (hv : v (closedPoint Ω) = closedPoint V) {w : V →+* Ω}
   (hw : Spec.map (CommRingCat.ofHom w) = v)
   (S : CenterRangeSystem V hV) [Algebra V S.colimit]
-  (hpin : ∀ (a : centerRanges V hV) (x : a.1), algebraMap V S.colimit x =
-      Ring.DirectLimit.of S.R (fun a b h => S.f a b h) a (algebraMap a.1 (S.R a) x))
+  (hpin : ∀ (a : centerRanges V hV) (x : a.val), algebraMap V S.colimit x =
+      Ring.DirectLimit.of S.R (fun a b h => S.f a b h) a (algebraMap a.val (S.R a) x))
   (ε : S.colimit →+* Ω) (hε : ε.comp (algebraMap V S.colimit) = w)
 
 /-- The étale local ring `𝒪^{sh}_{Y, v̄ ≫ c_Y}` at the geometric point `v̄ ≫ c_Y` of a model. -/
@@ -484,7 +484,7 @@ include hpin hε hw in
 `𝒪^{sh}_{Y, v̄ ≫ c_Y}`. -/
 theorem centerLevel_comm (M : ProperModel B) :
     (ε.comp (Ring.DirectLimit.of S.R (fun a b h => S.f a b h) (M.centerRangeMem V hV))).comp
-        ((algebraMap (M.centerRangeMem V hV).1 (S.R (M.centerRangeMem V hV))).comp
+        ((algebraMap (M.centerRangeMem V hV).val (S.R (M.centerRangeMem V hV))).comp
           (M.centerStalkToRangeMem V hV v hv)) =
       (M.centerEtaleEval V hV v).comp
         (algebraMap (M.Y.presheaf.stalk (M.centerImagePoint V hV v))
@@ -496,20 +496,20 @@ theorem centerLevel_comm (M : ProperModel B) :
   have h₂ := congrArg (fun φ => φ.hom x) (M.stalkClosedPointTo_comp_center V hV v w hw hv)
   simp only [CommRingCat.hom_ofHom, RingHom.comp_apply] at h₁ h₂
   calc ε (Ring.DirectLimit.of S.R (fun a b h => S.f a b h) (M.centerRangeMem V hV)
-        (algebraMap (M.centerRangeMem V hV).1 (S.R (M.centerRangeMem V hV))
+        (algebraMap (M.centerRangeMem V hV).val (S.R (M.centerRangeMem V hV))
           (M.centerStalkToRangeMem V hV v hv x)))
       = ε (algebraMap V S.colimit
-          ((M.centerStalkToRangeMem V hV v hv x : (M.centerRangeMem V hV).1) : V)) :=
+          ((M.centerStalkToRangeMem V hV v hv x : (M.centerRangeMem V hV).val) : V)) :=
       congrArg ε (hpin (M.centerRangeMem V hV) (M.centerStalkToRangeMem V hV v hv x)).symm
-    _ = w ((M.centerStalkToRangeMem V hV v hv x : (M.centerRangeMem V hV).1) : V) :=
+    _ = w ((M.centerStalkToRangeMem V hV v hv x : (M.centerRangeMem V hV).val) : V) :=
       congrArg (fun f : V →+* Ω =>
-        f ((M.centerStalkToRangeMem V hV v hv x : (M.centerRangeMem V hV).1) : V)) hε
+        f ((M.centerStalkToRangeMem V hV v hv x : (M.centerRangeMem V hV).val) : V)) hε
     _ = _ := (h₁.trans h₂).symm
 
 variable {κsep : centerRanges V hV → Type u} [∀ a, Field (κsep a)]
-  [∀ a, Algebra (maximalIdeal a.1).ResidueField (κsep a)]
-  [∀ a, IsSepClosure (maximalIdeal a.1).ResidueField (κsep a)] [∀ a, IsLocalRing (S.R a)]
-  (hsh : ∀ a, Stacks.StrictHenselization.IsStrictHenselization a.1 (κsep a) (S.R a))
+  [∀ a, Algebra (maximalIdeal a.val).ResidueField (κsep a)]
+  [∀ a, IsSepClosure (maximalIdeal a.val).ResidueField (κsep a)] [∀ a, IsLocalRing (S.R a)]
+  (hsh : ∀ a, Stacks.StrictHenselization.IsStrictHenselization a.val (κsep a) (S.R a))
   (hof : ∀ a, IsLocalHom (Ring.DirectLimit.of S.R (fun a b h => S.f a b h) a))
 
 include hpin hε hw hsh hof in
@@ -519,20 +519,20 @@ theorem exists_centerLevelRho [IsLocalHom ε] (M : ProperModel B) :
     ∃ ρ : M.centerEtaleLocalRing V hV v →+* S.R (M.centerRangeMem V hV),
       ρ.comp (algebraMap (M.Y.presheaf.stalk (M.centerImagePoint V hV v))
           (M.centerEtaleLocalRing V hV v)) =
-        (algebraMap (M.centerRangeMem V hV).1 (S.R (M.centerRangeMem V hV))).comp
+        (algebraMap (M.centerRangeMem V hV).val (S.R (M.centerRangeMem V hV))).comp
           (M.centerStalkToRangeMem V hV v hv) ∧
       (ε.comp (Ring.DirectLimit.of S.R (fun a b h => S.f a b h) (M.centerRangeMem V hV))).comp ρ =
         M.centerEtaleEval V hV v := by
   let a := M.centerRangeMem V hV
   have hSH := strictlyHenselianLocalRing_of_isStrictHenselization _ _ _ (hsh a)
-  have h₁ : IsLocalHom (algebraMap a.1 (S.R a)) := (hsh a).isLocalHom
+  have h₁ : IsLocalHom (algebraMap a.val (S.R a)) := (hsh a).isLocalHom
   have h₂ := hof a
   have h₃ : IsLocalHom (M.centerStalkToRangeMem V hV v hv) :=
     IsLocalHom.of_surjective _ (M.centerStalkToRange_surjective V hV v hv :
       Function.Surjective (M.centerStalkToRangeMem V hV v hv))
   have h₄ := structureSheafStalkToGeometricField_isLocalHom (BigEtaleSite.containing M.Y) M.Y
     (BigEtaleSite.contains_containing M.Y) (geometricPointOf (v ≫ M.center V hV))
-  have h₅ : IsLocalHom ((algebraMap a.1 (S.R a)).comp (M.centerStalkToRangeMem V hV v hv)) :=
+  have h₅ : IsLocalHom ((algebraMap a.val (S.R a)).comp (M.centerStalkToRangeMem V hV v hv)) :=
     isLocalHom_comp_of _ _ h₁ h₃
   have h₆ : IsLocalHom (ε.comp (Ring.DirectLimit.of S.R (fun a b h => S.f a b h) a)) :=
     isLocalHom_comp_of _ _ inferInstance h₂
@@ -550,44 +550,44 @@ the center, over `A_{Y'} ≅ 𝒪_{Y', c_{Y'}(v̄)}` and compatible with the map
 theorem exists_centerLevelSigma [IsLocalHom ε] (M : ProperModel B)
     (hinj : Function.Injective (M.centerStalkMap V hV).hom) :
     ∃ σ : S.R (M.centerRangeMem V hV) →+* M.centerEtaleLocalRing V hV v,
-      (σ.comp (algebraMap (M.centerRangeMem V hV).1 (S.R (M.centerRangeMem V hV)))).comp
+      (σ.comp (algebraMap (M.centerRangeMem V hV).val (S.R (M.centerRangeMem V hV)))).comp
           (M.centerStalkToRangeMem V hV v hv) =
         algebraMap (M.Y.presheaf.stalk (M.centerImagePoint V hV v))
           (M.centerEtaleLocalRing V hV v) ∧
       (M.centerEtaleEval V hV v).comp σ =
         ε.comp (Ring.DirectLimit.of S.R (fun a b h => S.f a b h) (M.centerRangeMem V hV)) := by
   let a := M.centerRangeMem V hV
-  let e : M.Y.presheaf.stalk (M.centerImagePoint V hV v) ≃+* a.1 :=
+  let e : M.Y.presheaf.stalk (M.centerImagePoint V hV v) ≃+* a.val :=
     RingEquiv.ofBijective (M.centerStalkToRangeMem V hV v hv)
       (M.centerStalkToRange_bijective V hV v hv hinj :
         Function.Bijective (M.centerStalkToRangeMem V hV v hv))
   have hSH := etaleLocalRing_strictHenselian (BigEtaleSite.containing M.Y) M.Y
     (BigEtaleSite.contains_containing M.Y) (geometricPointOf (v ≫ M.center V hV))
-  have h₁ : IsLocalHom (algebraMap a.1 (S.R a)) := (hsh a).isLocalHom
+  have h₁ : IsLocalHom (algebraMap a.val (S.R a)) := (hsh a).isLocalHom
   have h₂ := hof a
   have h₃ := structureSheafStalkToGeometricField_isLocalHom (BigEtaleSite.containing M.Y) M.Y
     (BigEtaleSite.contains_containing M.Y) (geometricPointOf (v ≫ M.center V hV))
   have h₄ : IsLocalHom (algebraMap (M.Y.presheaf.stalk (M.centerImagePoint V hV v))
       (M.centerEtaleLocalRing V hV v)) :=
     isLocalHom_algebraMap_etaleLocalRing _ _ _ _
-  have h₅ : IsLocalHom (e.symm : a.1 →+* M.Y.presheaf.stalk (M.centerImagePoint V hV v)) :=
+  have h₅ : IsLocalHom (e.symm : a.val →+* M.Y.presheaf.stalk (M.centerImagePoint V hV v)) :=
     IsLocalHom.of_surjective _ e.symm.surjective
-  let ψ : a.1 →+* M.centerEtaleLocalRing V hV v :=
+  let ψ : a.val →+* M.centerEtaleLocalRing V hV v :=
     (algebraMap (M.Y.presheaf.stalk (M.centerImagePoint V hV v))
       (M.centerEtaleLocalRing V hV v)).comp
-        (e.symm : a.1 →+* M.Y.presheaf.stalk (M.centerImagePoint V hV v))
+        (e.symm : a.val →+* M.Y.presheaf.stalk (M.centerImagePoint V hV v))
   have h₆ : IsLocalHom ψ := isLocalHom_comp_of _ _ h₄ h₅
   have h₇ : IsLocalHom (ε.comp (Ring.DirectLimit.of S.R (fun a b h => S.f a b h) a)) :=
     isLocalHom_comp_of _ _ inferInstance h₂
   have hcomm : (M.centerEtaleEval V hV v).comp ψ =
       (ε.comp (Ring.DirectLimit.of S.R (fun a b h => S.f a b h) a)).comp
-        (algebraMap a.1 (S.R a)) := by
+        (algebraMap a.val (S.R a)) := by
     refine RingHom.ext fun x => ?_
     have hx : M.centerStalkToRangeMem V hV v hv (e.symm x) = x := e.apply_symm_apply x
     have h := congrArg (fun f => f (e.symm x)) (centerLevel_comm hv hw S hpin ε hε M)
     exact h.symm.trans
       (congrArg (fun t => ε (Ring.DirectLimit.of S.R (fun a b h => S.f a b h) a
-        (algebraMap a.1 (S.R a) t))) hx)
+        (algebraMap a.val (S.R a) t))) hx)
   obtain ⟨σ, hσ₁, hσ₂⟩ := exists_ringHom_comp_eq_of_isSepRootAlong (hsh a).isFilteredColimitEtale
     (ε.comp (Ring.DirectLimit.of S.R (fun a b h => S.f a b h) a)) ψ (M.centerEtaleEval V hV v)
     hcomm (fun y => isSepRootAlong_lift_congr hcomm.symm
@@ -611,7 +611,7 @@ theorem centerLevel_lam_cond (M : ProperModel B)
     (ρ : M.centerEtaleLocalRing V hV v →+* S.R (M.centerRangeMem V hV))
     (hρ₁ : ρ.comp (algebraMap (M.Y.presheaf.stalk (M.centerImagePoint V hV v))
         (M.centerEtaleLocalRing V hV v)) =
-      (algebraMap (M.centerRangeMem V hV).1 (S.R (M.centerRangeMem V hV))).comp
+      (algebraMap (M.centerRangeMem V hV).val (S.R (M.centerRangeMem V hV))).comp
         (M.centerStalkToRangeMem V hV v hv)) :
     S.levelToGeneric (M.centerRangeMem V hV) ≫ M.j =
       (pullback.snd _ _ ≫ Spec.map (CommRingCat.ofHom ρ)) ≫
@@ -633,7 +633,7 @@ def centerLevelToBaseChange (M : ProperModel B)
     (ρ : M.centerEtaleLocalRing V hV v →+* S.R (M.centerRangeMem V hV))
     (hρ₁ : ρ.comp (algebraMap (M.Y.presheaf.stalk (M.centerImagePoint V hV v))
         (M.centerEtaleLocalRing V hV v)) =
-      (algebraMap (M.centerRangeMem V hV).1 (S.R (M.centerRangeMem V hV))).comp
+      (algebraMap (M.centerRangeMem V hV).val (S.R (M.centerRangeMem V hV))).comp
         (M.centerStalkToRangeMem V hV v hv)) :
     S.level (M.centerRangeMem V hV) ⟶ strictHenselizationBaseChange
       (BigEtaleSite.containing M.Y) (BigEtaleSite.contains_containing M.Y) M.j
@@ -647,7 +647,7 @@ over `A_{Y'} ≅ 𝒪_{Y', c_{Y'}(v̄)}`: the projection to `η` and `Spec σ_{Y
 theorem centerLevel_mu_cond (M : ProperModel B)
     (hinj : Function.Injective (M.centerStalkMap V hV).hom)
     (σ : S.R (M.centerRangeMem V hV) →+* M.centerEtaleLocalRing V hV v)
-    (hσ₁ : (σ.comp (algebraMap (M.centerRangeMem V hV).1 (S.R (M.centerRangeMem V hV)))).comp
+    (hσ₁ : (σ.comp (algebraMap (M.centerRangeMem V hV).val (S.R (M.centerRangeMem V hV)))).comp
         (M.centerStalkToRangeMem V hV v hv) =
       algebraMap (M.Y.presheaf.stalk (M.centerImagePoint V hV v))
         (M.centerEtaleLocalRing V hV v)) :
@@ -655,7 +655,7 @@ theorem centerLevel_mu_cond (M : ProperModel B)
         (BigEtaleSite.contains_containing M.Y) (geometricPointOf (v ≫ M.center V hV))) ≫
         Spec.map (CommRingCat.ofHom (CenterRangeSystem.toFractionRing (M.centerRangeMem V hV))) =
       (pullback.snd _ _ ≫ Spec.map (CommRingCat.ofHom σ)) ≫
-        Spec.map (CommRingCat.ofHom (algebraMap (M.centerRangeMem V hV).1
+        Spec.map (CommRingCat.ofHom (algebraMap (M.centerRangeMem V hV).val
           (S.R (M.centerRangeMem V hV)))) := by
   have := M.isIso_ofHom_centerStalkToRangeMem V hV v hv hinj
   rw [← cancel_mono (Spec.map (CommRingCat.ofHom (M.centerStalkToRangeMem V hV v hv)) ≫
@@ -670,7 +670,7 @@ theorem centerLevel_mu_cond (M : ProperModel B)
 def centerBaseChangeToLevel (M : ProperModel B)
     (hinj : Function.Injective (M.centerStalkMap V hV).hom)
     (σ : S.R (M.centerRangeMem V hV) →+* M.centerEtaleLocalRing V hV v)
-    (hσ₁ : (σ.comp (algebraMap (M.centerRangeMem V hV).1 (S.R (M.centerRangeMem V hV)))).comp
+    (hσ₁ : (σ.comp (algebraMap (M.centerRangeMem V hV).val (S.R (M.centerRangeMem V hV)))).comp
         (M.centerStalkToRangeMem V hV v hv) =
       algebraMap (M.Y.presheaf.stalk (M.centerImagePoint V hV v))
         (M.centerEtaleLocalRing V hV v)) :
@@ -688,7 +688,7 @@ theorem centerStalkToRangeMem_comp_stalkMap {M' M : ProperModel B}
     (M'.centerStalkToRangeMem V hV v hv).comp
         ((φ.π.stalkMap (M'.centerImagePoint V hV v)).hom.comp
           (M.Y.presheaf.stalkSpecializes hk).hom) =
-      (subringInclusion (fun a : centerRanges V hV => a.1) (centerRanges_monotone V hV)
+      (subringInclusion (fun a : centerRanges V hV => a.val) (centerRanges_monotone V hV)
         (M.centerRangeMem V hV) (M'.centerRangeMem V hV) (φ.centerRangeMem_mono hV)).comp
         (M.centerStalkToRangeMem V hV v hv) := by
   have hX₁ : Spec.map (CommRingCat.ofHom ((M'.centerRange V hV).subtype.comp
@@ -699,7 +699,7 @@ theorem centerStalkToRangeMem_comp_stalkMap {M' M : ProperModel B}
     rw [Scheme.SpecMap_stalkSpecializes_fromSpecStalk, Scheme.SpecMap_stalkMap_fromSpecStalk,
       M'.specMap_subtype_specMap_centerStalkToRange_assoc V hV v hv, ← φ.center_eq hV]
   have hX₂ : Spec.map (CommRingCat.ofHom ((M'.centerRange V hV).subtype.comp
-      ((subringInclusion (fun a : centerRanges V hV => a.1) (centerRanges_monotone V hV)
+      ((subringInclusion (fun a : centerRanges V hV => a.val) (centerRanges_monotone V hV)
         (M.centerRangeMem V hV) (M'.centerRangeMem V hV) (φ.centerRangeMem_mono hV)).comp
         (M.centerStalkToRangeMem V hV v hv)))) ≫
         M.Y.fromSpecStalk (M.centerImagePoint V hV v) = M.center V hV :=
@@ -717,10 +717,10 @@ theorem centerLevel_over {M' M : ProperModel B} (φ : ProperModel.Refinement M' 
     (ρ : M.centerEtaleLocalRing V hV v →+* S.R (M.centerRangeMem V hV))
     (hρ₁ : ρ.comp (algebraMap (M.Y.presheaf.stalk (M.centerImagePoint V hV v))
         (M.centerEtaleLocalRing V hV v)) =
-      (algebraMap (M.centerRangeMem V hV).1 (S.R (M.centerRangeMem V hV))).comp
+      (algebraMap (M.centerRangeMem V hV).val (S.R (M.centerRangeMem V hV))).comp
         (M.centerStalkToRangeMem V hV v hv))
     (σ : S.R (M'.centerRangeMem V hV) →+* M'.centerEtaleLocalRing V hV v)
-    (hσ₁ : (σ.comp (algebraMap (M'.centerRangeMem V hV).1 (S.R (M'.centerRangeMem V hV)))).comp
+    (hσ₁ : (σ.comp (algebraMap (M'.centerRangeMem V hV).val (S.R (M'.centerRangeMem V hV)))).comp
         (M'.centerStalkToRangeMem V hV v hv) =
       algebraMap (M'.Y.presheaf.stalk (M'.centerImagePoint V hV v))
         (M'.centerEtaleLocalRing V hV v)) :
@@ -732,7 +732,7 @@ theorem centerLevel_over {M' M : ProperModel B} (φ : ProperModel.Refinement M' 
   let a := M.centerRangeMem V hV
   let a' := M'.centerRangeMem V hV
   have hab : a ≤ a' := φ.centerRangeMem_mono hV
-  let e' : M'.Y.presheaf.stalk (M'.centerImagePoint V hV v) ≃+* a'.1 :=
+  let e' : M'.Y.presheaf.stalk (M'.centerImagePoint V hV v) ≃+* a'.val :=
     RingEquiv.ofBijective _ (M'.centerStalkToRange_bijective V hV v hv hinj :
       Function.Bijective (M'.centerStalkToRangeMem V hV v hv))
   have := M'.isIso_ofHom_centerStalkToRangeMem V hV v hv hinj
@@ -741,7 +741,7 @@ theorem centerLevel_over {M' M : ProperModel B} (φ : ProperModel.Refinement M' 
   have hk : φ.π (M'.centerImagePoint V hV v) ⤳ M.centerImagePoint V hV v := hpp ▸ specializes_rfl
   let g : M.Y.presheaf.stalk (M.centerImagePoint V hV v) →+*
       M'.Y.presheaf.stalk (M'.centerImagePoint V hV v) :=
-    (e'.symm : a'.1 →+* _).comp ((subringInclusion (fun a : centerRanges V hV => a.1)
+    (e'.symm : a'.val →+* _).comp ((subringInclusion (fun a : centerRanges V hV => a.val)
       (centerRanges_monotone V hV) a a' hab).comp (M.centerStalkToRangeMem V hV v hv))
   have hmg : (σ.comp ((S.f a a' hab).comp ρ)).comp
       (algebraMap (M.Y.presheaf.stalk (M.centerImagePoint V hV v))
@@ -749,7 +749,7 @@ theorem centerLevel_over {M' M : ProperModel B} (φ : ProperModel.Refinement M' 
           (M'.centerImagePoint V hV v)) (M'.centerEtaleLocalRing V hV v)).comp g := by
     refine RingHom.ext fun x => ?_
     have h₁ := congrArg (fun f => f x) hρ₁
-    have h₂ := congrArg (fun f => f (e'.symm ((subringInclusion (fun a : centerRanges V hV => a.1)
+    have h₂ := congrArg (fun f => f (e'.symm ((subringInclusion (fun a : centerRanges V hV => a.val)
       (centerRanges_monotone V hV) a a' hab) (M.centerStalkToRangeMem V hV v hv x)))) hσ₁
     simp only [RingHom.comp_apply] at h₁ h₂ ⊢
     rw [h₁, S.f_algebraMap]
@@ -761,7 +761,7 @@ theorem centerLevel_over {M' M : ProperModel B} (φ : ProperModel.Refinement M' 
     rw [← cancel_epi (Spec.map (CommRingCat.ofHom (M'.centerStalkToRangeMem V hV v hv))),
       ← Spec.map_comp_assoc, ← CommRingCat.ofHom_comp]
     have hrg : (M'.centerStalkToRangeMem V hV v hv).comp g =
-        (subringInclusion (fun a : centerRanges V hV => a.1) (centerRanges_monotone V hV) a a'
+        (subringInclusion (fun a : centerRanges V hV => a.val) (centerRanges_monotone V hV) a a'
           hab).comp (M.centerStalkToRangeMem V hV v hv) :=
       RingHom.ext fun x => e'.apply_symm_apply _
     rw [hrg, ← centerStalkToRangeMem_comp_stalkMap hv φ hk,
@@ -809,10 +809,10 @@ theorem centerLevel_fac {M' M : ProperModel B} (φ : ProperModel.Refinement M' M
     (ρ : M.centerEtaleLocalRing V hV v →+* S.R (M.centerRangeMem V hV))
     (hρ₁ : ρ.comp (algebraMap (M.Y.presheaf.stalk (M.centerImagePoint V hV v))
         (M.centerEtaleLocalRing V hV v)) =
-      (algebraMap (M.centerRangeMem V hV).1 (S.R (M.centerRangeMem V hV))).comp
+      (algebraMap (M.centerRangeMem V hV).val (S.R (M.centerRangeMem V hV))).comp
         (M.centerStalkToRangeMem V hV v hv))
     (σ : S.R (M'.centerRangeMem V hV) →+* M'.centerEtaleLocalRing V hV v)
-    (hσ₁ : (σ.comp (algebraMap (M'.centerRangeMem V hV).1 (S.R (M'.centerRangeMem V hV)))).comp
+    (hσ₁ : (σ.comp (algebraMap (M'.centerRangeMem V hV).val (S.R (M'.centerRangeMem V hV)))).comp
         (M'.centerStalkToRangeMem V hV v hv) =
       algebraMap (M'.Y.presheaf.stalk (M'.centerImagePoint V hV v))
         (M'.centerEtaleLocalRing V hV v)) :
@@ -908,7 +908,7 @@ theorem centerLevelStalkCompat_of_restriction
   let S : CenterRangeSystem V hV :=
     { R := Rsh, f := fsh, directedSystem := hds, f_algebraMap := hcomm }
   have hloctr := isLocalHom_transition
-    (subringInclusion (fun a : centerRanges V hV => a.1) (fun _ _ h => h)) fsh
+    (subringInclusion (fun a : centerRanges V hV => a.val) (fun _ _ h => h)) fsh
     (isLocalHom_subringInclusion_centerRanges V hV) (fun a => (hsh a).some) hcomm
   have hof : ∀ a, IsLocalHom (Ring.DirectLimit.of S.R (fun a b h => S.f a b h) a) :=
     fun a => part1_of_isLocalHom Rsh fsh hloctr a

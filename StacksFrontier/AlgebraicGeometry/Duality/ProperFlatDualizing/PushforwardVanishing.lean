@@ -39,9 +39,8 @@ namespace Stacks.Duality.StandardModel
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-attribute [local implicit_reducible] structureSheafRing
-  StrictlyPerfect.structureSheafOfRings StrictlyPerfect.structureModule
-  Stacks.SheafOfModules.Tensor.ringSheaf TopCat.Presheaf.IsSheaf TopCat.Sheaf
+attribute [local implicit_reducible] structureSheafRing StrictlyPerfect.structureSheafOfRings
+  StrictlyPerfect.structureModule Stacks.SheafOfModules.Tensor.ringSheaf
 
 attribute [local instance] Stacks.Topology.SheafTensorAdditiveOnOpens.sheafTensorAdditive
   Stacks.Topology.SheafTensorAdditiveOnOpens.sheafTensorObjAdditive

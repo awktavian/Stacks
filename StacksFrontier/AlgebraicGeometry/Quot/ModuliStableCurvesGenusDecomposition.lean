@@ -89,9 +89,10 @@ family of curves and `R¹f_*𝒪_X` is a locally free `𝒪_U`-module of rank `g
 `y` of `Curves` over `U` lifts to the full subcategory of stable families with every fibre of
 genus `g` exactly when the family `y(U)` it classifies is stable of genus `g`. -/
 theorem factors_moduliStableCurvesOfGenus_iff_isStableCurveFamily_and_hasGenus (g : ℕ)
-    (U : BigFppfOver B integerBase hZ) (y : BigFppfOver B U.left.1 U.left.2 ⥤ CurveFamily B hZ)
+    (U : BigFppfOver B integerBase hZ) (y : BigFppfOver B U.left.obj U.left.property ⥤
+        CurveFamily B hZ)
     (_hy : y ⋙ curvesProjectionOver B hZ = Over.map U.hom) :
-    (∃ z : BigFppfOver B U.left.1 U.left.2 ⥤
+    (∃ z : BigFppfOver B U.left.obj U.left.property ⥤
         ObjectProperty.FullSubcategory (IsStableCurveFamilyOfFibreGenus B hZ g),
         z ⋙ ObjectProperty.ι (IsStableCurveFamilyOfFibreGenus B hZ g) = y) ↔
       IsStableCurveFamily B hZ (y.obj (Over.mk (𝟙 U.left))) ∧
@@ -138,9 +139,9 @@ theorem moduliStableCurves_decomposition_moduliStableCurvesOfGenus :
             Set.range (Space.pointsMap B integerBase hZ (schemeSpace F.base).obj
               (schemeSpaceMap a.baseMap).hom) ⊆ CurveFamily.fibreGenusLocus B hZ G g)) ∧
     (∀ (g : ℕ) (U : BigFppfOver B integerBase hZ)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤ CurveFamily B hZ),
+      (y : BigFppfOver B U.left.obj U.left.property ⥤ CurveFamily B hZ),
       y ⋙ curvesProjectionOver B hZ = Over.map U.hom →
-      ((∃ z : BigFppfOver B U.left.1 U.left.2 ⥤
+      ((∃ z : BigFppfOver B U.left.obj U.left.property ⥤
           ObjectProperty.FullSubcategory (IsStableCurveFamilyOfFibreGenus B hZ g),
           z ⋙ ObjectProperty.ι (IsStableCurveFamilyOfFibreGenus B hZ g) = y) ↔
         IsStableCurveFamily B hZ (y.obj (Over.mk (𝟙 U.left))) ∧
@@ -148,10 +149,10 @@ theorem moduliStableCurves_decomposition_moduliStableCurvesOfGenus :
     ∀ {g : ℕ} (_hg : 2 ≤ g) {k : Type u} [Field k] (hk : B.Contains (Spec (.of k)))
       (X : Over (Spec (.of k))) [IsProper X.hom] (hdim : topologicalKrullDim X.left ≤ 1),
       (∀ (U : BigFppfOver B integerBase hZ)
-        (y : BigFppfOver B U.left.1 U.left.2 ⥤ CurveFamily B hZ),
+        (y : BigFppfOver B U.left.obj U.left.property ⥤ CurveFamily B hZ),
         y ⋙ curvesProjectionOver B hZ = Over.map U.hom →
         (y.obj (Over.mk (𝟙 U.left)) ≅ curveFamilyOfScheme X B hZ hk hdim) →
-        ((∃ z : BigFppfOver B U.left.1 U.left.2 ⥤
+        ((∃ z : BigFppfOver B U.left.obj U.left.property ⥤
             ObjectProperty.FullSubcategory (IsStableCurveFamilyOfFibreGenus B hZ g),
             z ⋙ ObjectProperty.ι (IsStableCurveFamilyOfFibreGenus B hZ g) = y) ↔
           letI : X.left.Over (Spec (.of k)) := ⟨X.hom⟩

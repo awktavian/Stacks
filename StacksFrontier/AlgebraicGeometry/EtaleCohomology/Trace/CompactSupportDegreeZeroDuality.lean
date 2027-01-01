@@ -184,7 +184,7 @@ namespace AlgebraicGeometry
 
 section Duality
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.1 ⟶ Spec (.of k))
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k))
   [IsCurve k f] [Smooth f] [GeometricallyConnected f] (kbar : Type u) [Field kbar]
   [Algebra k kbar] [IsAlgClosed kbar] [Algebra.IsAlgebraic k kbar] [Algebra.IsSeparable k kbar]
   (Λ : Type) [Ring Λ] [Fintype Λ]
@@ -198,7 +198,7 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.1 �
 def geometricCyclotomicDualInvariants :
     letI := connectedSpace_of_isCurve B X f
     letI := connectedSpace_fieldBaseChange f kbar
-    (FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
+    (FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom)))ᵒᵖ ⥤ ModuleCat.{u + 1} Λᵐᵒᵖ :=
   letI := connectedSpace_of_isCurve B X f
@@ -213,17 +213,18 @@ def geometricCyclotomicDualInvariants :
 /-- The additive map `M → μ_n` underlying an element of `Hom_N(M, μ_n)`. -/
 def geometricCyclotomicDualInvariantsToHom
     (ρ : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom)))
     (b : (geometricCyclotomicDualInvariants B X f kbar Λ y).obj (Opposite.op ρ)) :
     ρ.obj.obj.obj.V →+ ULift.{u + 1} (Additive (_root_.rootsOfUnity (Fintype.card Λ) kbar)) :=
-  b.1
+  b.val
 
+omit [Smooth f] in
 /-- An element of `Hom_N(M, μ_n)` is invariant under the image of `π₁(X_k̄)`. -/
 theorem geometricCyclotomicDualInvariantsToHom_apply_eq
     (ρ : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom)))
     (b : (geometricCyclotomicDualInvariants B X f kbar Λ y).obj (Opposite.op ρ))
@@ -234,23 +235,23 @@ theorem geometricCyclotomicDualInvariantsToHom_apply_eq
     (m : ρ.obj.obj.obj.V) :
     letI := connectedSpace_of_isCurve B X f
     geometricCyclotomicDualInvariantsToHom B X f kbar Λ y ρ b
-        ((finiteTypeContinuousModuleRepresentation Λ _ ρ) g.1 m) =
+        ((finiteTypeContinuousModuleRepresentation Λ _ ρ) g.val m) =
       geometricCyclotomicDualInvariantsToHom B X f kbar Λ y ρ b m := by
   let := connectedSpace_of_isCurve B X f
   let := connectedSpace_fieldBaseChange f kbar
   have : NeZero (Fintype.card Λ) := ⟨Fintype.card_ne_zero⟩
   obtain ⟨γ, h, rfl⟩ := g
   have hb := congrArg (fun φ : ρ.obj.obj.obj.V →+
-      ULift.{u + 1} (Additive (_root_.rootsOfUnity (Fintype.card Λ) kbar)) ↦ φ m) (b.2 h⁻¹)
+      ULift.{u + 1} (Additive (_root_.rootsOfUnity (Fintype.card Λ) kbar)) ↦ φ m) (b.property h⁻¹)
   have htriv := cyclotomicContinuousModule_ρ_eq_one_of_mem_range B X f kbar y (Fintype.card Λ)
     ((etaleFundamentalGroupMap (fieldBaseChangeObjProj B X f kbar
       (contains_fieldBaseChange_of_isCurve B X f kbar)).hom y) h⁻¹) ⟨h⁻¹, rfl⟩
   change ((cyclotomicContinuousModule B X f kbar y (Fintype.card Λ)).obj.obj.obj.ρ
       ((etaleFundamentalGroupMap (fieldBaseChangeObjProj B X f kbar
-        (contains_fieldBaseChange_of_isCurve B X f kbar)).hom y) h⁻¹)).hom
+        (contains_fieldBaseChange_of_isCurve B X f kbar)).hom y) h⁻¹)).asHom.hom
       (geometricCyclotomicDualInvariantsToHom B X f kbar Λ y ρ b
         ((ρ.obj.obj.obj.ρ (((etaleFundamentalGroupMap (fieldBaseChangeObjProj B X f kbar
-          (contains_fieldBaseChange_of_isCurve B X f kbar)).hom y) h⁻¹)⁻¹)).hom m)) =
+          (contains_fieldBaseChange_of_isCurve B X f kbar)).hom y) h⁻¹)⁻¹)).asHom.hom m)) =
     geometricCyclotomicDualInvariantsToHom B X f kbar Λ y ρ b m at hb
   rwa [htriv, map_inv (etaleFundamentalGroupMap (fieldBaseChangeObjProj B X f kbar
     (contains_fieldBaseChange_of_isCurve B X f kbar)).hom y) h, inv_inv] at hb
@@ -261,7 +262,7 @@ acts trivially, factors through the coinvariants `M_N` (the module of `ρ_N`,
 and `M_N`. -/
 def geometricCyclotomicDualInvariantsLift
     (ρ : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))) :
     (geometricCyclotomicDualInvariants B X f kbar Λ y).obj (Opposite.op ρ) →ₗ[Λᵐᵒᵖ]
@@ -289,10 +290,11 @@ def geometricCyclotomicDualInvariantsLift
     obtain ⟨m, rfl⟩ := Stacks.Trace.coinvariantsMk_surjective _ z
     rfl
 
+omit [Smooth f] in
 /-- The map `M_N → μ_n` induced by `b` sends the class of `m` to `b m`. -/
 theorem geometricCyclotomicDualInvariantsLift_mk
     (ρ : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom)))
     (b : (geometricCyclotomicDualInvariants B X f kbar Λ y).obj (Opposite.op ρ))
@@ -304,10 +306,11 @@ theorem geometricCyclotomicDualInvariantsLift_mk
       (geometricCyclotomicDualInvariantsToHom B X f kbar Λ y ρ b m).down :=
   rfl
 
+omit [Smooth f] in
 /-- `b ↦ b̄` is injective: the coinvariants map is surjective. -/
 theorem injective_geometricCyclotomicDualInvariantsLift
     (ρ : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))) :
     Function.Injective (geometricCyclotomicDualInvariantsLift B X f kbar Λ y ρ) := by
@@ -317,14 +320,15 @@ theorem injective_geometricCyclotomicDualInvariantsLift
   apply Subtype.ext
   have e : geometricCyclotomicDualInvariantsToHom B X f kbar Λ y ρ b =
       geometricCyclotomicDualInvariantsToHom B X f kbar Λ y ρ b' :=
-    AddMonoidHom.ext fun m ↦ ULift.ext _ _ (DFunLike.congr_fun h (Stacks.Trace.coinvariantsMk _ m))
+    AddMonoidHom.ext fun m ↦ ULift.ext (DFunLike.congr_fun h (Stacks.Trace.coinvariantsMk _ m))
   exact e
 
+omit [Smooth f] in
 /-- `b ↦ b̄` is surjective: `m ↦ c(m̄)` is `N`-equivariant for every `c : M_N → μ_n`, since `N`
 acts trivially on `μ_n`. -/
 theorem surjective_geometricCyclotomicDualInvariantsLift
     (ρ : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))) :
     Function.Surjective (geometricCyclotomicDualInvariantsLift B X f kbar Λ y ρ) := by
@@ -344,11 +348,11 @@ theorem surjective_geometricCyclotomicDualInvariantsLift
       ((etaleFundamentalGroupMap (fieldBaseChangeObjProj B X f kbar
       (contains_fieldBaseChange_of_isCurve B X f kbar)).hom y) g) ⟨g, rfl⟩
     refine AddMonoidHom.ext fun m ↦ ?_
-    show ((cyclotomicContinuousModule B X f kbar y (Fintype.card Λ)).obj.obj.obj.ρ
+    change ((cyclotomicContinuousModule B X f kbar y (Fintype.card Λ)).obj.obj.obj.ρ
         ((etaleFundamentalGroupMap (fieldBaseChangeObjProj B X f kbar
-      (contains_fieldBaseChange_of_isCurve B X f kbar)).hom y) g)).hom (φ ((ρ.obj.obj.obj.ρ
+      (contains_fieldBaseChange_of_isCurve B X f kbar)).hom y) g)).asHom.hom (φ ((ρ.obj.obj.obj.ρ
         ((etaleFundamentalGroupMap (fieldBaseChangeObjProj B X f kbar
-          (contains_fieldBaseChange_of_isCurve B X f kbar)).hom y) g)⁻¹).hom m)) = φ m
+          (contains_fieldBaseChange_of_isCurve B X f kbar)).hom y) g)⁻¹).asHom.hom m)) = φ m
     rw [htriv]
     exact congrArg (fun z ↦ ULift.up (c z)) (Stacks.Trace.coinvariantsMk_group_action
       ((finiteTypeContinuousModuleRepresentation Λ _ ρ).comp
@@ -360,10 +364,11 @@ theorem surjective_geometricCyclotomicDualInvariantsLift
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom y) g⟩ m)
   · exact Stacks.Trace.coinvariants_addMonoidHom_ext fun m ↦ rfl
 
+omit [Smooth f] in
 /-- `b ↦ b̄` is natural: `b̄' ∘ v_N` is the lift of `b' ∘ v`. -/
 theorem geometricCyclotomicDualInvariantsLift_naturality
     {ρ ρ' : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))} (v : ρ ⟶ ρ')
     (b' : (geometricCyclotomicDualInvariants B X f kbar Λ y).obj (Opposite.op ρ')) :
@@ -393,7 +398,7 @@ endomorphism (`Stacks.CharacterModule.cyclicEndScalar`) divided by `n`. No root 
 chosen. The formula is `AlgebraicGeometry.compactSupportDegreeZeroPairing_apply`. -/
 def compactSupportDegreeZeroPairing
     (ρ : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))) :
     letI := connectedSpace_of_isCurve B X f
@@ -410,7 +415,7 @@ def compactSupportDegreeZeroPairing
 /-- **The formula**: the pairing of `α` with `b` is `tr(b̄ ∘ Ψ(α))`. -/
 theorem compactSupportDegreeZeroPairing_apply
     (ρ : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom)))
     (α : letI := connectedSpace_of_isCurve B X f
@@ -431,7 +436,7 @@ theorem compactSupportDegreeZeroPairing_apply
 `α ↦ (b ↦ tr(b_* α))`. -/
 theorem bijective_compactSupportDegreeZeroPairing
     (ρ : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))) :
     Function.Bijective (compactSupportDegreeZeroPairing B X f kbar Λ y j hn ρ) := by
@@ -455,7 +460,7 @@ theorem bijective_compactSupportDegreeZeroPairing
 /-- **The pairing is natural in `ρ`**: for `v : ρ ⟶ ρ'`, the pairing of `T₀(v) α` with `b'` is
 the pairing of `α` with `b' ∘ v`. -/
 theorem compactSupportDegreeZeroPairing_naturality {ρ ρ' : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))} (v : ρ ⟶ ρ')
     (α : letI := connectedSpace_of_isCurve B X f
@@ -481,7 +486,7 @@ theorem compactSupportDegreeZeroPairing_naturality {ρ ρ' : letI := connectedSp
 
 /-- The component at `ρ` of degree-zero duality: the pairing, an isomorphism of `Λ`-modules. -/
 def compactSupportDegreeZeroDualityIsoApp (ρ : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))) :
     letI := connectedSpace_of_isCurve B X f
@@ -495,7 +500,7 @@ def compactSupportDegreeZeroDualityIsoApp (ρ : letI := connectedSpace_of_isCurv
 /-- The forward map of `compactSupportDegreeZeroDualityIsoApp` is
 `compactSupportDegreeZeroPairing`. -/
 theorem compactSupportDegreeZeroDualityIsoApp_hom_apply (ρ : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom)))
     (α : letI := connectedSpace_of_isCurve B X f
@@ -527,7 +532,7 @@ def compactSupportDegreeZeroDualityIso :
 pairing `AlgebraicGeometry.compactSupportDegreeZeroPairing`. -/
 theorem compactSupportDegreeZeroDualityIso_hom_app_apply
     (ρ : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom)))
     (α : letI := connectedSpace_of_isCurve B X f

@@ -21,6 +21,10 @@ degree-one element `aᵢ t` of the Rees algebra, which preserves the Rees module
 * `AlgebraicGeometry.Space.exists_comp_eq_idealPowSmul_homOfLE_comp`.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -31,20 +35,20 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
 
 /-- **The products `IᵐN₀`, mapped to `V` and multiplied by `ρ m`, factor through `ι`.** -/
-theorem exists_comp_eq_idealPowSmul_homOfLE_comp {F : Modules.{u, u} B S hS X.1 X.2}
-    (N₀ : F.Submodule) (I : IdealSheaves B S hS X.1 X.2) {r : ℕ}
-    (a : Fin r → RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).obj)
-    (ha : ∀ i (W : SmallEtale B S hS X.1), (a i).1 (op W) ∈ I.obj (op W))
-    (hgen : ∀ A : SmallEtale B S hS X.1,
-      IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj A) →
-      ∀ b ∈ I.obj (op A), ∃ c : Fin r → (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).obj.obj
-        (op A), b = ∑ i, c i * (a i).1 (op A))
-    {V E : Modules.{u, u} B S hS X.1 X.2} (η : N₀.toSheafOfModules ⟶ V) (ρ : ℕ → (V ⟶ V))
+theorem exists_comp_eq_idealPowSmul_homOfLE_comp {F : Modules.{u, u} B S hS X.obj X.property}
+    (N₀ : F.Submodule) (I : IdealSheaves B S hS X.obj X.property) {r : ℕ}
+    (a : Fin r →
+        RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O).obj)
+    (ha : ∀ i (W : SmallEtale B S hS X.obj), (a i).val (op W) ∈ I.obj (op W))
+    (hgen : ∀ A : SmallEtale B S hS X.obj,
+      IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj A) →
+      ∀ b ∈ I.obj (op A),
+          ∃ c : Fin r → (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O).obj.obj
+        (op A), b = ∑ i, c i * (a i).val (op A))
+    {V E : Modules.{u, u} B S hS X.obj X.property} (η : N₀.toSheafOfModules ⟶ V) (ρ : ℕ → (V ⟶ V))
     (ι : E ⟶ V) [hι : Mono ι] (σ : Fin r → (V ⟶ V)) (e : Fin r → (E ⟶ E))
     (h₀ : ∃ w, w ≫ ι = Stacks.SheafOfModules.Submodule.homOfLE
       (Stacks.Sites.idealPowSmul_le_self I 0 N₀) ≫ η ≫ ρ 0)

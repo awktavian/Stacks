@@ -214,7 +214,8 @@ are pinned by the same presentations** `p : F_T ⟶ 𝒢` of the module of the t
 `p' : F_{T'} ⟶ 𝒢'` of the module of the source, for an `𝒪_X`-module `F`, with `p` an
 epimorphism: the module comparisons then agree, the inverse image of an epimorphism being one by
 the adjunction of Stacks 03LU. -/
-theorem mk_eq_mk_of_isPinned (F : Modules.{u, u} B S hS D.X.1 D.X.2) {A' A : CoherentObject D}
+theorem mk_eq_mk_of_isPinned (F : Modules.{u, u} B S hS D.X.obj
+    D.X.property) {A' A : CoherentObject D}
     (h : A'.T ⟶ A.T) {φ ψ : (modulePullback B S hS (D.relativeMap h)).obj A.F ⟶ A'.F}
     (hφ : IsIso φ) (hψ : IsIso ψ)
     {p : (modulePullback B S hS (baseChangeProjection D.f A.T)).obj F ⟶ A.F} (hp : Epi p)
@@ -227,8 +228,8 @@ theorem mk_eq_mk_of_isPinned (F : Modules.{u, u} B S hS D.X.1 D.X.2) {A' A : Coh
   rfl
 
 /-- **The unit law of Stacks 03LU is pinned by any presentation.** -/
-theorem isPinned_idComparison (F : Modules.{u, u} B S hS D.X.1 D.X.2) (T : SchemesOver D.Y)
-    {Q : Modules.{u, u} B S hS (D.space T).1 (D.space T).2}
+theorem isPinned_idComparison (F : Modules.{u, u} B S hS D.X.obj D.X.property) (T : SchemesOver D.Y)
+    {Q : Modules.{u, u} B S hS (D.space T).obj (D.space T).property}
     (p : (modulePullback B S hS (baseChangeProjection D.f T)).obj F ⟶ Q) :
     Functor.IsPinned (D.presentationComparison (𝟙 T))
       ((D.idComparison (modulePushforwardCoherence B S hS) T).hom.app Q) p p :=
@@ -238,11 +239,11 @@ theorem isPinned_idComparison (F : Modules.{u, u} B S hS D.X.1 D.X.2) (T : Schem
 
 /-- **A composite of pinned module comparisons is pinned**, by the associativity coherence of
 the comparisons of inverse images of Stacks 03LU. -/
-theorem isPinned_fibreComp {F : Modules.{u, u} B S hS D.X.1 D.X.2}
+theorem isPinned_fibreComp {F : Modules.{u, u} B S hS D.X.obj D.X.property}
     {T'' T' T : SchemesOver D.Y} {h : T'' ⟶ T'} {k : T' ⟶ T}
-    {Q : Modules.{u, u} B S hS (D.space T).1 (D.space T).2}
-    {Q' : Modules.{u, u} B S hS (D.space T').1 (D.space T').2}
-    {Q'' : Modules.{u, u} B S hS (D.space T'').1 (D.space T'').2}
+    {Q : Modules.{u, u} B S hS (D.space T).obj (D.space T).property}
+    {Q' : Modules.{u, u} B S hS (D.space T').obj (D.space T').property}
+    {Q'' : Modules.{u, u} B S hS (D.space T'').obj (D.space T'').property}
     {φ : (modulePullback B S hS (D.relativeMap h)).obj Q' ⟶ Q''}
     {ψ : (modulePullback B S hS (D.relativeMap k)).obj Q ⟶ Q'}
     {p : (modulePullback B S hS (baseChangeProjection D.f T)).obj F ⟶ Q}

@@ -149,7 +149,7 @@ theorem Scheme.Hom.ker_app_pow_eq_bot {X Y : Scheme.{u}} [IsAffine X] [IsAffine 
       Y.presheaf.map (homOfLE hBV).op x = 0 := by
     intro p
     obtain ⟨_, ⟨r, rfl⟩, hpB, hBV⟩ :=
-      (Opens.isBasis_iff_nbhd.mp (isBasis_basicOpen Y)) p.2
+      (Opens.isBasis_iff_nbhd.mp (isBasis_basicOpen Y)) p.property
     refine ⟨Y.basicOpen r, hBV, hpB, ?_⟩
     let := (isAffineOpen_top Y).isLocalization_basicOpen r
     let := (isAffineOpen_top X).isLocalization_basicOpen (f.appLE ⊤ ⊤ le_top r)
@@ -198,35 +198,35 @@ components form a directed family because the transition maps are continuous. -/
 theorem exists_forall_π_app_eq_zero_mem_of_isLimit {J : Type u} [Preorder J] [Nonempty J]
     (hdir : ∀ a b : J, ∃ c, c ≤ a ∧ c ≤ b) {F : J ⥤ TopCommRingCat.{u}} {c : Cone F}
     (hc : IsLimit c) {N : Set c.pt.α} (hN : N ∈ nhds (0 : c.pt.α)) :
-    ∃ j, ∀ x : c.pt.α, (c.π.app j).1 x = 0 → x ∈ N := by
+    ∃ j, ∀ x : c.pt.α, (c.π.app j).val x = 0 → x ∈ N := by
   have ht : (inferInstance : TopologicalSpace c.pt.α) =
-      ⨅ j, TopologicalSpace.induced ((c.π.app j).1 : c.pt.α → (F.obj j).α) inferInstance :=
+      ⨅ j, TopologicalSpace.induced ((c.π.app j).val : c.pt.α → (F.obj j).α) inferInstance :=
     TopCat.induced_of_isLimit ((forget₂ TopCommRingCat TopCat).mapCone c)
       (isLimitOfPreserves (forget₂ TopCommRingCat TopCat) hc)
   have hnhds : nhds (0 : c.pt.α) =
-      ⨅ j, Filter.comap ((c.π.app j).1 : c.pt.α → (F.obj j).α) (nhds 0) := by
+      ⨅ j, Filter.comap ((c.π.app j).val : c.pt.α → (F.obj j).α) (nhds 0) := by
     rw [congrArg (fun t : TopologicalSpace c.pt.α => @nhds _ t (0 : c.pt.α)) ht, nhds_iInf]
     exact iInf_congr fun j => by rw [nhds_induced, map_zero]
   have hdirected : Directed (fun F G : Filter c.pt.α => F ≥ G)
-      fun j : J => Filter.comap ((c.π.app j).1 : c.pt.α → (F.obj j).α) (nhds 0) := by
+      fun j : J => Filter.comap ((c.π.app j).val : c.pt.α → (F.obj j).α) (nhds 0) := by
     intro a b
     obtain ⟨d, hda, hdb⟩ := hdir a b
     have hmono : ∀ {a : J} (h : d ≤ a),
-        Filter.comap ((c.π.app d).1 : c.pt.α → (F.obj d).α) (nhds 0) ≤
-          Filter.comap ((c.π.app a).1 : c.pt.α → (F.obj a).α) (nhds 0) := by
+        Filter.comap ((c.π.app d).val : c.pt.α → (F.obj d).α) (nhds 0) ≤
+          Filter.comap ((c.π.app a).val : c.pt.α → (F.obj a).α) (nhds 0) := by
       intro a h
-      have hw : ((c.π.app a).1 : c.pt.α → (F.obj a).α) =
-          (F.map (homOfLE h)).1 ∘ (c.π.app d).1 := by
+      have hw : ((c.π.app a).val : c.pt.α → (F.obj a).α) =
+          (F.map (homOfLE h)).val ∘ (c.π.app d).val := by
         funext x
-        exact (congrArg (fun g : c.pt ⟶ F.obj a => g.1 x) (c.w (homOfLE h))).symm
+        exact (congrArg (fun g : c.pt ⟶ F.obj a => g.val x) (c.w (homOfLE h))).symm
       rw [hw, ← Filter.comap_comap]
       exact Filter.comap_mono (Filter.tendsto_iff_comap.mp
-        ((F.map (homOfLE h)).2.tendsto' 0 0 (map_zero _)))
+        ((F.map (homOfLE h)).property.tendsto' 0 0 (map_zero _)))
     exact ⟨d, hmono hda, hmono hdb⟩
   rw [hnhds, Filter.mem_iInf_of_directed hdirected] at hN
   obtain ⟨j, hj⟩ := hN
   obtain ⟨t, ht0, htN⟩ := Filter.mem_comap.mp hj
-  exact ⟨j, fun x hx => htN (show (c.π.app j).1 x ∈ t from hx ▸ mem_of_mem_nhds ht0)⟩
+  exact ⟨j, fun x hx => htN (show (c.π.app j).val x ∈ t from hx ▸ mem_of_mem_nhds ht0)⟩
 
 end TopCommRingCat
 
@@ -244,11 +244,11 @@ theorem exists_forall_spfProjection_app_eq_zero_mem (hA : TopologicalRing.IsPreA
     (V : Opens (spfSpace A)) {N : Set ((spfPresheaf A).obj (op V)).α}
     (hN : N ∈ nhds (0 : ((spfPresheaf A).obj (op V)).α)) :
     ∃ J : IdealsOfDefinition A,
-      ∀ s, ((spfProjection A J).app (op V)).1 s = 0 → s ∈ N := by
+      ∀ s, ((spfProjection A J).app (op V)).val s = 0 → s ∈ N := by
   have : Nonempty (IdealsOfDefinition A) := ⟨preAdmissibleSpfIndex A hA⟩
   exact TopCommRingCat.exists_forall_π_app_eq_zero_mem_of_isLimit
-    (fun I J => ⟨spfIndexMeet A I J, show (I.1 ⊓ J.1) ≤ I.1 from inf_le_left,
-      show (I.1 ⊓ J.1) ≤ J.1 from inf_le_right⟩) (spfObjIsLimit A V) hN
+    (fun I J => ⟨spfIndexMeet A I J, show (I.val ⊓ J.val) ≤ I.val from inf_le_left,
+      show (I.val ⊓ J.val) ≤ J.val from inf_le_right⟩) (spfObjIsLimit A V) hN
 
 /-- **A power of the kernel of one projection lies in the kernel of another.** Over any open `V`
 of `Spf A` and for ideals of definition `J` and `L` of `A`, some power of the kernel of the
@@ -258,21 +258,21 @@ With `μ = J ∩ L` and `J^m ⊆ μ`, the projection onto `𝒪_J` factors throu
 of the transition map `𝒪_μ(V) → 𝒪_J(V)` has vanishing `m`-th power, the kernel of `A/μ → A/J`
 having it (`AlgebraicGeometry.Scheme.Hom.ker_app_pow_eq_bot`). -/
 theorem exists_ker_spfProjection_pow_le (V : Opens (spfSpace A)) (J L : IdealsOfDefinition A) :
-    ∃ m : ℕ, (RingHom.ker ((spfProjection A J).app (op V)).1) ^ m ≤
-      RingHom.ker ((spfProjection A L).app (op V)).1 := by
-  obtain ⟨n, hn⟩ := J.2.2 (L.1 : Set A) (L.2.1.mem_nhds L.1.zero_mem)
+    ∃ m : ℕ, (RingHom.ker ((spfProjection A J).app (op V)).val) ^ m ≤
+      RingHom.ker ((spfProjection A L).app (op V)).val := by
+  obtain ⟨n, hn⟩ := J.property.2 (L.val : Set A) (L.property.1.mem_nhds L.val.zero_mem)
   let μ : IdealsOfDefinition A := spfIndexMeet A J L
-  have hμJ : μ.1 ≤ J.1 := inf_le_left
-  have hμL : μ.1 ≤ L.1 := inf_le_right
-  have hpow : J.1 ^ (n + 1) ≤ μ.1 :=
+  have hμJ : μ.val ≤ J.val := inf_le_left
+  have hμL : μ.val ≤ L.val := inf_le_right
+  have hpow : J.val ^ (n + 1) ≤ μ.val :=
     le_inf (Ideal.pow_le_self (Nat.succ_ne_zero n))
       ((Ideal.pow_le_pow_right (Nat.le_succ n)).trans hn)
   have hnil : (RingHom.ker ((spfTransition A hμJ).app (op V)).hom) ^ (n + 1) = ⊥ :=
     Scheme.Hom.ker_app_pow_eq_bot _
       (ker_appTop_Spec_map_pow_eq_bot _ (Ideal.Quotient.ker_factor_pow_eq_bot hμJ hpow)) _
   let ψ : ((spfPresheaf A).obj (op V)).α →+* ((spfComponent A μ).obj (op V)) :=
-    ((spfProjection A μ).app (op V)).1
-  have hker : RingHom.ker ((spfProjection A J).app (op V)).1 =
+    ((spfProjection A μ).app (op V)).val
+  have hker : RingHom.ker ((spfProjection A J).app (op V)).val =
       Ideal.comap ψ (RingHom.ker ((spfTransition A hμJ).app (op V)).hom) := by
     ext s
     rw [Ideal.mem_comap, RingHom.mem_ker, RingHom.mem_ker]
@@ -283,7 +283,7 @@ theorem exists_ker_spfProjection_pow_le (V : Opens (spfSpace A)) (J L : IdealsOf
     have hmem := Ideal.le_comap_pow ψ (n + 1) hx
     rwa [hnil, Ideal.mem_comap, Ideal.mem_bot] at hmem
   rw [RingHom.mem_ker, ← spfProjection_app_spfTransition_app A hμL (op V) x]
-  show ((spfTransition A hμL).app (op V)).hom (ψ x) = 0
+  change ((spfTransition A hμL).app (op V)).hom (ψ x) = 0
   rw [hzero, map_zero]
 
 end Spf
@@ -322,9 +322,9 @@ noncomputable def spfChartPoint (J : IdealsOfDefinition A.α) :
 its image in the sections of `𝒪_{Spf A}` over the preimage of `W` projects to zero in `𝒪_J`. -/
 theorem ker_spfChartPoint_ideal_eq (J : IdealsOfDefinition A.α) (W : Opens X) :
     (IdealSheaf.ker (spfChartPoint hA e J)).ideal W =
-      Ideal.comap ((spfChartHom hA e).toHom.c.app (op W)).1
+      Ideal.comap ((spfChartHom hA e).toHom.c.app (op W)).val
         (RingHom.ker ((spfProjection A.α J).app
-          (op ((Opens.map (spfChartHom hA e).toHom.base).obj W))).1) :=
+          (op ((Opens.map (spfChartHom hA e).toHom.base).obj W))).val) :=
   Ideal.ext fun _ => Iff.rfl
 
 /-- Over an open inside the chart, the chart identifies the sections of `𝒪_X` with those of
@@ -383,12 +383,12 @@ theorem exists_ker_spfChartPoint_subset {W : Opens X} (hW : W ≤ U)
       ∀ s ∈ (IdealSheaf.ker (spfChartPoint hA e J)).ideal W, s ∈ N := by
   have := isIso_spfChartHom_c_app hA e hW
   set φ := (spfChartHom hA e).toHom.c.app (op W) with hφ
-  have hinv : ∀ s, (inv φ).1 (φ.1 s) = s := fun s =>
-    congrArg (fun g : X.presheaf.obj (op W) ⟶ X.presheaf.obj (op W) => g.1 s)
+  have hinv : ∀ s, (inv φ).val (φ.val s) = s := fun s =>
+    congrArg (fun g : X.presheaf.obj (op W) ⟶ X.presheaf.obj (op W) => g.val s)
       (IsIso.hom_inv_id φ)
-  have hN' := (inv φ).2.tendsto' 0 0 (map_zero _) hN
+  have hN' := (inv φ).property.tendsto' 0 0 (map_zero _) hN
   obtain ⟨J, hJ⟩ := exists_forall_spfProjection_app_eq_zero_mem A.α hA _ hN'
-  exact ⟨J, fun s hs => hinv s ▸ hJ (φ.1 s) hs⟩
+  exact ⟨J, fun s hs => hinv s ▸ hJ (φ.val s) hs⟩
 
 /-- Over an open meeting the chart in a quasi-compact set, the kernel ideal of `Spec (A/J) ⟶ X`
 is open: the preimage of the open in `Spec (A/J)` is quasi-compact, so the sections of the
@@ -403,8 +403,8 @@ theorem isOpen_ker_spfChartPoint (J : IdealsOfDefinition A.α) {W : Opens X}
       rw [Opens.set_range_inclusion']
       exact Set.inter_subset_right)
     rwa [Set.preimage_inter, show U.inclusion' ⁻¹' (U : Set X) = Set.univ from
-      Set.eq_univ_of_forall fun x => x.2, Set.inter_univ] at h
-  have hV : IsCompact ((Opens.map (spfChartHom hA e).toHom.base).obj W).1 :=
+      Set.eq_univ_of_forall fun x => x.property, Set.inter_univ] at h
+  have hV : IsCompact ((Opens.map (spfChartHom hA e).toHom.base).obj W).carrier :=
     (TopCat.homeoOfIso ((PresheafedSpace.forget _).mapIso e).symm).isCompact_preimage.mpr hU
   have hcompact : IsCompact ((((Opens.map f.toHom.base).obj W :
       Opens ↥(schemeToLTRSObj (Spec (spfQuotient A.α J))))) :
@@ -414,12 +414,12 @@ theorem isOpen_ker_spfChartPoint (J : IdealsOfDefinition A.α) {W : Opens X}
       (op ((Opens.map f.toHom.base).obj W))).α :=
     ⟨pseudoDiscreteTopology_eq_bot (Spec (spfQuotient A.α J)).presheaf hcompact⟩
   have hpre : ((IdealSheaf.ker f).ideal W : Set (X.presheaf.obj (op W)).α) =
-      (f.toHom.c.app (op W)).1 ⁻¹' {0} :=
+      (f.toHom.c.app (op W)).val ⁻¹' {0} :=
     Set.ext fun _ => IdealSheaf.mem_ker_iff
   have hzero : IsOpen ({0} : Set ((schemeToLTRSObj (Spec (spfQuotient A.α J))).presheaf.obj
       (op ((Opens.map f.toHom.base).obj W))).α) := isOpen_discrete _
   rw [hpre]
-  exact hzero.preimage (f.toHom.c.app (op W)).2
+  exact hzero.preimage (f.toHom.c.app (op W)).property
 
 /-- **The closed subschemes of a chart cut out ideals of definition.** Over a quasi-compact open
 inside an affine formal chart `Spf A`, the kernel ideal of `Spec (A/J) ⟶ X` is an ideal of
@@ -435,7 +435,7 @@ theorem isIdealOfDefinition_ker_spfChartPoint (J : IdealsOfDefinition A.α) {W :
 
 /-- A smaller ideal of definition cuts out a larger closed subscheme of the chart, hence a smaller
 kernel ideal. -/
-theorem ker_spfChartPoint_le {J L : IdealsOfDefinition A.α} (h : J.1 ≤ L.1) (W : Opens X) :
+theorem ker_spfChartPoint_le {J L : IdealsOfDefinition A.α} (h : J.val ≤ L.val) (W : Opens X) :
     (IdealSheaf.ker (spfChartPoint hA e J)).ideal W ≤
       (IdealSheaf.ker (spfChartPoint hA e L)).ideal W := by
   have hcomp : spfQuotientTransition A.α h ≫ spfChartPoint hA e J = spfChartPoint hA e L := by

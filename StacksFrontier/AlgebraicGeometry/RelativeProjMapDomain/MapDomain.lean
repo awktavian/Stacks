@@ -57,7 +57,6 @@ open Stacks.AlgebraicGeometry.RelativeTwistRigidity
 
 namespace Stacks.AlgebraicGeometry.RelativeProjMapDomain
 
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 universe u w w' w''
 
@@ -84,8 +83,8 @@ public theorem mapDomain_comp_eq_of_generates (ρ : 𝒜₁ →+*ᵍ 𝒜₂) (�
     hgen k ⟨a, ha⟩ ((mapHom 𝒜₂ ℬ ψ).base (⟨z, hz⟩ : (mapDomain 𝒜₂ ℬ ψ).toScheme))
   have hψd : ψ (ρ (d : A₁)) ∉ (z : ProjectiveSpectrum ℬ).asHomogeneousIdeal :=
     (notMem_mapHom_base_iff 𝒜₂ ℬ ψ (⟨z, hz⟩ : (mapDomain 𝒜₂ ℬ ψ).toScheme)
-      (ρ.map_mem d.2)).mp hd
-  refine (mem_mapDomain_iff 𝒜₁ ℬ (ψ.comp ρ) z).mpr ⟨k, (c : A₁), hk, c.2, ?_⟩
+      (ρ.map_mem d.property)).mp hd
+  refine (mem_mapDomain_iff 𝒜₁ ℬ (ψ.comp ρ) z).mpr ⟨k, (c : A₁), hk, c.property, ?_⟩
   have hprod : (ψ.comp ρ) (c : A₁) = ψ a * ψ (ρ (d : A₁)) := by
     change ψ (ρ (c : A₁)) = ψ a * ψ (ρ (d : A₁))
     rw [← map_mul, ← hac]

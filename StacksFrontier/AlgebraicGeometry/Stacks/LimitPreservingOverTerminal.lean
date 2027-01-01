@@ -63,14 +63,14 @@ public def IsLimitPreservingOverTerminal
       (y : (𝟭 (BigFppfOver B S hS)).Fiber
         ((BigAffineFppf.inclusion B S hS).obj (D.obj i)))
       (x : 𝒳.val.p.Fiber ((BigAffineFppf.inclusion B S hS).obj c.pt))
-      (γ : 𝒳.val.p.obj x.1 ⟶ y.1),
+      (γ : 𝒳.val.p.obj x.val ⟶ y.val),
       (𝟭 (BigFppfOver B S hS)).IsStronglyCartesian
         ((BigAffineFppf.inclusion B S hS).map (c.π.app i)) γ →
       ∃ (i' : I) (j : i' ⟶ i)
         (x' : 𝒳.val.p.Fiber ((BigAffineFppf.inclusion B S hS).obj (D.obj i')))
         (xU : 𝒳.val.p.Fiber ((BigAffineFppf.inclusion B S hS).obj c.pt))
-        (δ : xU.1 ⟶ x'.1) (β : xU.1 ⟶ x.1)
-        (γ' : 𝒳.val.p.obj x'.1 ⟶ y.1),
+        (δ : xU.val ⟶ x'.val) (β : xU.val ⟶ x.val)
+        (γ' : 𝒳.val.p.obj x'.val ⟶ y.val),
         𝒳.val.p.IsStronglyCartesian
           ((BigAffineFppf.inclusion B S hS).map (c.π.app i')) δ ∧
         𝒳.val.p.IsHomLift

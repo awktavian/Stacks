@@ -188,8 +188,7 @@ theorem mul_aeval_eq_coeff_zero_smul {k : Type u} {A : Type v} [CommRing k] [Com
     cases n with
     | zero => simp [Algebra.smul_def, mul_comm]
     | succ n =>
-      rw [Polynomial.coeff_monomial, ite_eq_right (by omega), zero_smul, Polynomial.aeval_monomial,
-        pow_succ]
+      rw [Polynomial.coeff_monomial_succ, zero_smul, Polynomial.aeval_monomial, pow_succ]
       linear_combination (z ^ n * algebraMap k A a) * hyz
 
 /-- If every subalgebra is `⊥` or `⊤`, an element outside `⊥` generates the whole algebra. -/

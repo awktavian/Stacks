@@ -58,12 +58,6 @@ namespace Stacks.AlgebraicGeometry.ModuleDescentBaseChange
 
 variable {X Y Z S : Scheme.{u}}
 
-/-- The functor a prelax functor induces on a hom-category acts on objects as the prelax
-functor does on 1-morphisms. -/
-lemma mapFunctor_obj {B : Type*} [Bicategory B] {C : Type*} [Bicategory C]
-    (F : PrelaxFunctor B C) {a b : B} (x : a ⟶ b) :
-    (F.mapFunctor a b).obj x = F.map x := rfl
-
 /-- The compositor of the inverse-image pseudofunctor is the inverse of
 `AlgebraicGeometry.Scheme.Modules.pullbackComp`. -/
 lemma mapComp_hom_toNatTrans (a : Z ⟶ Y) (b : Y ⟶ X) :
@@ -98,7 +92,6 @@ lemma descentSquare_eq (sq : ChosenPullback f f) :
   simp only [Pseudofunctor.descentSquare, op_comp, Quiver.Hom.comp_toLoc,
     Cat.Hom.comp_toFunctor, Pseudofunctor.descentPullbackIso₁, Pseudofunctor.mapComp',
     Cat.Hom.toNatIso_inv, Iso.trans_inv, Functor.mapIso_inv, Discrete.functor_map_id,
-    mapFunctor_obj, Category.comp_id, mapComp_inv_toNatTrans,
     Pseudofunctor.descentPullbackIso₂, Cat.Hom.toNatIso_hom, Iso.trans_hom,
     Functor.mapIso_hom, PrelaxFunctor.mapFunctor_map, Cat.Hom.toNatTrans_comp,
     mapComp_hom_toNatTrans]

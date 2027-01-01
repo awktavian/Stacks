@@ -105,7 +105,7 @@ theorem existsUnique_lift_toReflexiveHull_relativeDifferentialForms {S X Y : Sch
         ((TopCat.Presheaf.stalkFunctor Ab (genericPoint X)).map
           (Scheme.Modules.Hom.mapPresheaf (X := X)
             (toReflexiveHull (Scheme.Hom.relativeDifferentialForms p
-              ((t + 1 : ℕ) : ℤ))).1)) (T m) :=
+              ((t + 1 : ℕ) : ℤ))).val)) (T m) :=
   existsUnique_lift_toReflexiveHull_of_codimension_one X _ _ T hT
 
 /-- Transport an exterior power along a linear equivalence of the underlying modules. -/

@@ -79,7 +79,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : Algebra
 /-- Restriction of a section of an `𝒪_X`-module along the identity of an étale chart is the
 section. -/
 theorem restrictₛₗ_id_apply (M : SheafOfModules.{u} (structureRingSheaf B S hS X))
-    (U : SmallEtale B S hS X.1) (x : M.val.obj (op U)) :
+    (U : SmallEtale B S hS X.obj) (x : M.val.obj (op U)) :
     M.val.restrictₛₗ (𝟙 U).op x = x := by
   simp only [PresheafOfModules.restrictₛₗ_apply]
   exact congrFun (congrArg (fun φ => (ModuleCat.Hom.hom φ).toFun) (M.val.map_id (op U))) x
@@ -93,28 +93,30 @@ theorem exists_covering_unitIso_of_isInvertible
     (M : SheafOfModules.{u} (structureRingSheaf B S hS X))
     (hM : AlgebraicGeometry.SheafOfModules.IsInvertible (structureCommRings B S hS X)
       (structureRingSheaf B S hS X).property M)
-    (U : SmallEtale B S hS X.1) :
-    ∃ T : Sieve U, T ∈ SmallEtale.topology B S hS X.1 U ∧
-      ∀ ⦃V : SmallEtale B S hS X.1⦄ (g : V ⟶ U), T.arrows g →
+    (U : SmallEtale B S hS X.obj) :
+    ∃ T : Sieve U, T ∈ SmallEtale.topology B S hS X.obj U ∧
+      ∀ ⦃V : SmallEtale B S hS X.obj⦄ (g : V ⟶ U), T.arrows g →
         Nonempty (SheafOfModules.unit ((structureRingSheaf B S hS X).over V) ≅ M.over V) := by
-  have hweak : HasWeakSheafify (smallEtaleRingedSite B S hS X.1 X.2).J AddCommGrpCat.{u} :=
-    inferInstanceAs (HasWeakSheafify (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u})
-  have hloc : (smallEtaleRingedSite B S hS X.1 X.2).J.WEqualsLocallyBijective AddCommGrpCat.{u} :=
-    inferInstanceAs ((SmallEtale.topology B S hS X.1).WEqualsLocallyBijective AddCommGrpCat.{u})
+  have hweak : HasWeakSheafify (smallEtaleRingedSite B S hS X.obj X.property).J AddCommGrpCat.{u} :=
+    inferInstanceAs (HasWeakSheafify (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u})
+  have hloc : (smallEtaleRingedSite B S hS X.obj
+      X.property).J.WEqualsLocallyBijective AddCommGrpCat.{u} :=
+    inferInstanceAs ((SmallEtale.topology B S hS X.obj).WEqualsLocallyBijective AddCommGrpCat.{u})
   have hinv : Stacks.SheafOfModules.IsInvertible
-      (smallEtaleRingedSite B S hS X.1 X.2).O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).property M :=
+      (smallEtaleRingedSite B S hS X.obj X.property).O.obj
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O).property M :=
     Stacks.SheafOfModules.IsInvertible.ofAlgebraicGeometry _ _ _ hM
   obtain ⟨T, hT, hiso⟩ := Stacks.SheafOfModules.locallyOnCovering_nonempty_over_iso_unit
-    (smallEtaleRingedSite B S hS X.1 X.2).O (structureRingSheaf B S hS X).property M
-    (smallEtaleRingedSite_isLocallyRinged B S hS X.1 X.2).2 U
+    (smallEtaleRingedSite B S hS X.obj X.property).O (structureRingSheaf B S hS X).property M
+    (smallEtaleRingedSite_isLocallyRinged B S hS X.obj X.property).2 U
   refine ⟨T, hT, ?_⟩
   intro V g hg
   exact ⟨(hiso g hg).some.symm⟩
 
 /-! ### The generator exhibited by a trivialization -/
 
-variable (M : SheafOfModules.{u} (structureRingSheaf B S hS X)) (U : SmallEtale B S hS X.1)
+variable (M : SheafOfModules.{u} (structureRingSheaf B S hS X)) (U : SmallEtale B S hS X.obj)
     (e : SheafOfModules.unit ((structureRingSheaf B S hS X).over U) ≅ M.over U)
 
 /-- The section of `M` over a chart which a trivialization of `M` there exhibits: the image of the
@@ -126,7 +128,7 @@ def unitIsoGenerator : M.val.obj (op U) :=
 /-- **On a chart below the trivializing chart the trivialization takes the unit section to the
 restriction of the generator**, because it is a morphism of sheaves of modules and the unit
 section restricts to the unit section. -/
-theorem unitIso_app_one (W : SmallEtale B S hS X.1) (f : W ⟶ U) :
+theorem unitIso_app_one (W : SmallEtale B S hS X.obj) (f : W ⟶ U) :
     (e.hom.val.app (op (Over.mk f))).hom
         (1 : ToType ((structureRingSheaf B S hS X).obj.obj (op W))) =
       M.val.restrictₛₗ f.op (unitIsoGenerator B S hS X M U e) := by
@@ -144,7 +146,7 @@ theorem unitIso_app_one (W : SmallEtale B S hS X.1) (f : W ⟶ U) :
 /-- **Every section of a trivialized module over a chart below the trivializing chart is a
 multiple of the restricted generator**: it is the image of a regular function under the
 trivialization, and the trivialization is linear. -/
-theorem exists_smul_unitIsoGenerator (W : SmallEtale B S hS X.1) (f : W ⟶ U)
+theorem exists_smul_unitIsoGenerator (W : SmallEtale B S hS X.obj) (f : W ⟶ U)
     (t : M.val.obj (op W)) :
     ∃ r : ToType ((structureRingSheaf B S hS X).obj.obj (op W)),
       t = r • M.val.restrictₛₗ f.op (unitIsoGenerator B S hS X M U e) := by

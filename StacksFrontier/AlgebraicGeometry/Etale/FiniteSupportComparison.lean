@@ -99,7 +99,7 @@ private theorem baseChangeProjection_of_property (P : MorphismProperty Scheme.{u
 finite over `V`, because the projection `X_V ⟶ V` is separated, and a finite immersion is a
 closed immersion. -/
 public theorem finiteSupport_isClosed [IsSeparated (B.inclusion.map f)]
-    (V : SmallEtale B Y.obj Y.property) (E : FiniteSupport B f V) : IsClosed E.1 := by
+    (V : SmallEtale B Y.obj Y.property) (E : FiniteSupport B f V) : IsClosed E.val := by
   obtain ⟨Z, i, hi, hfin, hrange⟩ := E.property
   have hsep : IsSeparated (B.inclusion.map (pullback.fst V.obj.hom f)) :=
     baseChangeProjection_of_property B f @IsSeparated inferInstance V
@@ -115,7 +115,7 @@ public theorem isProperOver_finiteSupport [IsSeparated (B.inclusion.map f)]
     [LocallyOfFiniteType (B.inclusion.map f)]
     (V : SmallEtale B Y.obj Y.property) (E : FiniteSupport B f V) :
     IsProper ((Scheme.IdealSheafData.vanishingIdeal
-        (⟨E.1, finiteSupport_isClosed B f V E⟩ :
+        (⟨E.val, finiteSupport_isClosed B f V E⟩ :
           Closeds ((SmallEtale.toScheme B X.obj X.property).obj
             (baseChange B f V)))).subschemeι ≫
       B.inclusion.map (pullback.fst V.obj.hom f)) := by
@@ -123,14 +123,14 @@ public theorem isProperOver_finiteSupport [IsSeparated (B.inclusion.map f)]
       B.inclusion.obj V.obj.left := B.inclusion.map (pullback.fst V.obj.hom f)
   have : LocallyOfFiniteType p := locallyOfFiniteType_baseChangeProjection B f V
   have hsep : IsSeparated p := baseChangeProjection_of_property B f @IsSeparated inferInstance V
-  have hclosed : IsClosed E.1 := finiteSupport_isClosed B f V E
+  have hclosed : IsClosed E.val := finiteSupport_isClosed B f V E
   let Eclosed : Closeds ((SmallEtale.toScheme B X.obj X.property).obj
-    (baseChange B f V)) := ⟨E.1, hclosed⟩
+    (baseChange B f V)) := ⟨E.val, hclosed⟩
   obtain ⟨Z, i, hi, hfin, hrange⟩ := E.property
   let : IsImmersion i := hi
   have := isClosedImmersion_of_isFinite_comp i hfin hsep
   let I := i.ker
-  have hIsupportSet : (I.support : Set _) = E.1 := by
+  have hIsupportSet : (I.support : Set _) = E.val := by
     rw [Scheme.Hom.support_ker, hrange, hclosed.closure_eq]
   have hiProper : IsProper (i ≫ p) := by
     let : IsFinite (i ≫ p) := hfin
@@ -139,7 +139,7 @@ public theorem isProperOver_finiteSupport [IsSeparated (B.inclusion.map f)]
     have hsurj : Surjective i.toImage := by
       refine ⟨?_⟩
       rintro ⟨x, hx⟩
-      have hx' : x ∈ E.1 := by rwa [← hIsupportSet]
+      have hx' : x ∈ E.val := by rwa [← hIsupportSet]
       obtain ⟨z, hz⟩ := hrange ▸ hx'
       exact ⟨z, I.subschemeι.isClosedEmbedding.injective <|
         congrArg I.subschemeι (Subtype.ext hz : i.toImage z = ⟨x, hx⟩)⟩
@@ -147,7 +147,7 @@ public theorem isProperOver_finiteSupport [IsSeparated (B.inclusion.map f)]
       (isIso_iff_isOpenImmersion_and_surjective i.toImage).2 ⟨inferInstance, hsurj⟩
     let e : Z ≅ I.subscheme := @asIso _ _ _ _ i.toImage hiso
     have heq : e.hom ≫ (I.subschemeι ≫ p) = i ≫ p := by
-      show i.toImage ≫ (I.subschemeι ≫ p) = i ≫ p
+      change i.toImage ≫ (I.subschemeι ≫ p) = i ≫ p
       rw [← Category.assoc, Scheme.Hom.toImage_imageι]
     have hArrow : Arrow.mk (i ≫ p) ≅ Arrow.mk (I.subschemeι ≫ p) :=
       Arrow.isoMk e (Iso.refl _) heq
@@ -162,14 +162,14 @@ public theorem properSupportSections_of_supportSection_subset
     (F : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{v})
     (V : SmallEtale B Y.obj Y.property) (E : FiniteSupport B f V)
     (s : F.obj.obj (op (baseChange B f V)))
-    (hs : supportSection B X.obj X.property F (baseChange B f V) s ⊆ E.1) :
+    (hs : supportSection B X.obj X.property F (baseChange B f V) s ⊆ E.val) :
     properSupportSections B f F V s := by
   let p : (SmallEtale.toScheme B X.obj X.property).obj (baseChange B f V) ⟶
       B.inclusion.obj V.obj.left := B.inclusion.map (pullback.fst V.obj.hom f)
   have : LocallyOfFiniteType p := locallyOfFiniteType_baseChangeProjection B f V
   exact isProperOver_of_le p
     (show (zeroOpen B X.obj X.property F (baseChange B f V) s).compl ≤
-      (⟨E.1, finiteSupport_isClosed B f V E⟩ : Closeds _) from hs)
+      (⟨E.val, finiteSupport_isClosed B f V E⟩ : Closeds _) from hs)
     (isProperOver_finiteSupport B f V E)
 
 /-- A closed subset of `X_V` proper over `V` is an eligible support: it is proper and locally
@@ -209,21 +209,21 @@ the finite-support direct image is therefore filtered. -/
 public theorem exists_finiteSupport_union [IsSeparated (B.inclusion.map f)]
     [LocallyOfFiniteType (B.inclusion.map f)] [LocallyQuasiFinite (B.inclusion.map f)]
     (V : SmallEtale B Y.obj Y.property) (E E' : FiniteSupport B f V) :
-    ∃ E'' : FiniteSupport B f V, E.1 ⊆ E''.1 ∧ E'.1 ⊆ E''.1 ∧ E''.1 = E.1 ∪ E'.1 := by
+    ∃ E'' : FiniteSupport B f V, E.val ⊆ E''.val ∧ E'.val ⊆ E''.val ∧ E''.val = E.val ∪ E'.val := by
   let p : (SmallEtale.toScheme B X.obj X.property).obj (baseChange B f V) ⟶
       B.inclusion.obj V.obj.left := B.inclusion.map (pullback.fst V.obj.hom f)
   have : LocallyOfFiniteType p := locallyOfFiniteType_baseChangeProjection B f V
   let Z : Closeds ((SmallEtale.toScheme B X.obj X.property).obj (baseChange B f V)) :=
-    ⟨E.1, finiteSupport_isClosed B f V E⟩
+    ⟨E.val, finiteSupport_isClosed B f V E⟩
   let Z' : Closeds ((SmallEtale.toScheme B X.obj X.property).obj (baseChange B f V)) :=
-    ⟨E'.1, finiteSupport_isClosed B f V E'⟩
+    ⟨E'.val, finiteSupport_isClosed B f V E'⟩
   have hZ''proper : IsProperOver p (Z ⊔ Z') := by
     have h := isProperOver_iSup p (fun b : Bool => if b then Z else Z') (by
       intro b
       cases b
-      · show IsProperOver p Z'
+      · change IsProperOver p Z'
         exact isProperOver_finiteSupport B f V E'
-      · show IsProperOver p Z
+      · change IsProperOver p Z
         exact isProperOver_finiteSupport B f V E)
     rwa [iSup_bool_eq] at h
   exact ⟨⟨(Z ⊔ Z' : Closeds _), isFiniteSupport_of_isProper B f V (Z ⊔ Z') hZ''proper⟩,
@@ -273,7 +273,7 @@ variable (F : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{v})
 /-- A section supported on an eligible support, read as a section of `F` over the whole of
 `X_V` through the isomorphism `AlgebraicGeometry.SmallEtale.finiteSupportOpenIso`. -/
 public def finiteSupportExtension (V : SmallEtale B Y.obj Y.property) (E : FiniteSupport B f V)
-    (s : supportedSections B X.obj X.property F (baseChange B f V) E.1
+    (s : supportedSections B X.obj X.property F (baseChange B f V) E.val
       (finiteSupport_isLocallyClosed B f V E)) :
     F.obj.obj (op (baseChange B f V)) :=
   (F.obj.map (finiteSupportOpenIso B f V E).inv.op).hom s.val
@@ -289,7 +289,7 @@ private theorem map_hom_map_inv_apply {C : Type*} [Category C] (G : Cᵒᵖ ⥤ 
 section one started with. -/
 public theorem finiteSupportExtension_restrict (V : SmallEtale B Y.obj Y.property)
     (E : FiniteSupport B f V)
-    (s : supportedSections B X.obj X.property F (baseChange B f V) E.1
+    (s : supportedSections B X.obj X.property F (baseChange B f V) E.val
       (finiteSupport_isLocallyClosed B f V E)) :
     (F.obj.map (openObjectι B X.obj X.property (baseChange B f V)
       (finiteSupportOpen B f V E)).op).hom (finiteSupportExtension B f F V E s) = s.val := by
@@ -299,7 +299,7 @@ public theorem finiteSupportExtension_restrict (V : SmallEtale B Y.obj Y.propert
 open of the support. -/
 private theorem finiteSupportExtension_eq_of_restrict_eq (V : SmallEtale B Y.obj Y.property)
     (E : FiniteSupport B f V)
-    (s : supportedSections B X.obj X.property F (baseChange B f V) E.1
+    (s : supportedSections B X.obj X.property F (baseChange B f V) E.val
       (finiteSupport_isLocallyClosed B f V E))
     (x : F.obj.obj (op (baseChange B f V)))
     (h : (F.obj.map (openObjectι B X.obj X.property (baseChange B f V)
@@ -311,10 +311,10 @@ private theorem finiteSupportExtension_eq_of_restrict_eq (V : SmallEtale B Y.obj
 /-- The support of the extension of a supported section is contained in that support. -/
 public theorem supportSection_finiteSupportExtension_subset
     (V : SmallEtale B Y.obj Y.property) (E : FiniteSupport B f V)
-    (s : supportedSections B X.obj X.property F (baseChange B f V) E.1
+    (s : supportedSections B X.obj X.property F (baseChange B f V) E.val
       (finiteSupport_isLocallyClosed B f V E)) :
     supportSection B X.obj X.property F (baseChange B f V)
-      (finiteSupportExtension B f F V E s) ⊆ E.1 := by
+      (finiteSupportExtension B f F V E s) ⊆ E.val := by
   have hsupp := supportSection_map B X.obj X.property F (finiteSupportOpenObject B f V E)
     (baseChange B f V) (finiteSupportOpenIso B f V E).inv s.val
   have hcomp : (SmallEtale.toScheme B X.obj X.property).map
@@ -330,7 +330,7 @@ public theorem supportSection_finiteSupportExtension_subset
     rwa [hsupp] at hx
   have hxE : (finiteSupportOpen B f V E).ι.base
       (((SmallEtale.toScheme B X.obj X.property).map
-        (finiteSupportOpenIso B f V E).inv).base x) ∈ E.1 := s.property hxS
+        (finiteSupportOpenIso B f V E).inv).base x) ∈ E.val := s.property hxS
   have hι : (finiteSupportOpen B f V E).ι =
       (SmallEtale.toScheme B X.obj X.property).map (finiteSupportOpenIso B f V E).hom :=
     (openObjectι_map B X.obj X.property (baseChange B f V) (finiteSupportOpen B f V E)).symm
@@ -342,14 +342,14 @@ public theorem supportSection_finiteSupportExtension_subset
   rw [hι] at hxE
   change ((SmallEtale.toScheme B X.obj X.property).map (finiteSupportOpenIso B f V E).hom)
     (((SmallEtale.toScheme B X.obj X.property).map (finiteSupportOpenIso B f V E).inv) x)
-      ∈ E.1 at hxE
+      ∈ E.val at hxE
   rwa [hxId] at hxE
 
 /-- The extension of a supported section has proper support over `V`. -/
 public theorem properSupportSections_finiteSupportExtension
     [LocallyOfFiniteType (B.inclusion.map f)] (V : SmallEtale B Y.obj Y.property)
     (E : FiniteSupport B f V)
-    (s : supportedSections B X.obj X.property F (baseChange B f V) E.1
+    (s : supportedSections B X.obj X.property F (baseChange B f V) E.val
       (finiteSupport_isLocallyClosed B f V E)) :
     properSupportSections B f F V (finiteSupportExtension B f F V E s) :=
   properSupportSections_of_supportSection_subset B f F V E _
@@ -367,13 +367,13 @@ omit [LocallyOfFiniteType (B.inclusion.map f)] in
 /-- Enlarging an eligible support and then restricting the extension to the canonical open of
 the larger support is the transition map of Stacks 0F6F on supported sections. -/
 public theorem finiteSupportExtension_transition (V : SmallEtale B Y.obj Y.property)
-    (E E' : FiniteSupport B f V) (h : E.1 ⊆ E'.1)
-    (hc : IsClosed ((Subtype.val : E'.1 → _) ⁻¹' E.1))
-    (s : supportedSections B X.obj X.property F (baseChange B f V) E.1
+    (E E' : FiniteSupport B f V) (h : E.val ⊆ E'.val)
+    (hc : IsClosed ((Subtype.val : E'.val → _) ⁻¹' E.val))
+    (s : supportedSections B X.obj X.property F (baseChange B f V) E.val
       (finiteSupport_isLocallyClosed B f V E)) :
     (F.obj.map (openObjectι B X.obj X.property (baseChange B f V)
       (finiteSupportOpen B f V E')).op).hom (finiteSupportExtension B f F V E s) =
-      (supportedSectionsMap B X.obj X.property F (baseChange B f V) E.1 E'.1
+      (supportedSectionsMap B X.obj X.property F (baseChange B f V) E.val E'.val
         (finiteSupport_isLocallyClosed B f V E) (finiteSupport_isLocallyClosed B f V E')
         h hc s).val := by
   let U := finiteSupportOpen B f V E
@@ -381,7 +381,7 @@ public theorem finiteSupportExtension_transition (V : SmallEtale B Y.obj Y.prope
   let j' := openObjectι B X.obj X.property (baseChange B f V) U'
   let e := finiteSupportOpenIso B f V E
   let a := openObjectHomOfLE B X.obj X.property (baseChange B f V)
-    (supportOpen_antitone B X.obj X.property (baseChange B f V) E.1 E'.1
+    (supportOpen_antitone B X.obj X.property (baseChange B f V) E.val E'.val
       (finiteSupport_isLocallyClosed B f V E) (finiteSupport_isLocallyClosed B f V E') h hc)
   have hpath : j' ≫ e.inv = a := by
     apply (SmallEtale.toScheme B X.obj X.property).map_injective
@@ -404,7 +404,7 @@ public theorem finiteSupportExtension_transition (V : SmallEtale B Y.obj Y.prope
             rw [openObjectHomOfLE_map, Scheme.homOfLE_ι]
   calc
     _ = (F.obj.map (j' ≫ e.inv).op).hom s.val := by
-      show (F.obj.map j'.op).hom ((F.obj.map e.inv.op).hom s.val) = _
+      change (F.obj.map j'.op).hom ((F.obj.map e.inv.op).hom s.val) = _
       rw [← ConcreteCategory.comp_apply, ← F.obj.map_comp, ← op_comp]
     _ = (F.obj.map a.op).hom s.val := by rw [hpath]
     _ = _ := by rw [supportedSectionsMap_apply]
@@ -438,7 +438,7 @@ omit [LocallyOfFiniteType (B.inclusion.map f)] in
 /-- Extension of supported sections to `X_V` is additive. -/
 public theorem finiteSupportExtension_add (V : SmallEtale B Y.obj Y.property)
     (E : FiniteSupport B f V)
-    (s t : supportedSections B X.obj X.property F (baseChange B f V) E.1
+    (s t : supportedSections B X.obj X.property F (baseChange B f V) E.val
       (finiteSupport_isLocallyClosed B f V E)) :
     finiteSupportExtension B f F V E (s + t) =
       finiteSupportExtension B f F V E s + finiteSupportExtension B f F V E t :=
@@ -449,7 +449,7 @@ the same test object: a supported section is sent to its extension to `X_V`, whi
 support over `V`. -/
 public def finiteSupportStageMap (V : SmallEtale B Y.obj Y.property)
     (E : FiniteSupport B f V) :
-    supportedSections B X.obj X.property F (baseChange B f V) E.1
+    supportedSections B X.obj X.property F (baseChange B f V) E.val
         (finiteSupport_isLocallyClosed B f V E) →+
       (properSupportSheaf B f F).obj.obj (op V) where
   toFun s := ⟨finiteSupportExtension B f F V E s,
@@ -461,7 +461,7 @@ public def finiteSupportStageMap (V : SmallEtale B Y.obj Y.property)
 to `X_V`. -/
 public theorem finiteSupportStageMap_arrow (V : SmallEtale B Y.obj Y.property)
     (E : FiniteSupport B f V)
-    (s : supportedSections B X.obj X.property F (baseChange B f V) E.1
+    (s : supportedSections B X.obj X.property F (baseChange B f V) E.val
       (finiteSupport_isLocallyClosed B f V E)) :
     ((fShriekSubsheaf B f F).val.arrow.hom.app (op V)).hom
         (finiteSupportStageMap B f F V E s) =
@@ -471,7 +471,7 @@ public theorem finiteSupportStageMap_arrow (V : SmallEtale B Y.obj Y.property)
 /-- A section of `f_!F` is the image of a supported section once their extensions agree. -/
 private theorem finiteSupportStageMap_eq_of_extension_eq (V : SmallEtale B Y.obj Y.property)
     (E : FiniteSupport B f V)
-    (s : supportedSections B X.obj X.property F (baseChange B f V) E.1
+    (s : supportedSections B X.obj X.property F (baseChange B f V) E.val
       (finiteSupport_isLocallyClosed B f V E))
     (y : (properSupportSheaf B f F).obj.obj (op V))
     (h : finiteSupportExtension B f F V E s =
@@ -490,7 +490,7 @@ public def finiteSupportStageHom (V : SmallEtale B Y.obj Y.property)
 in `f_!F`. -/
 public theorem finiteSupportStageHom_apply (V : SmallEtale B Y.obj Y.property)
     (E : FiniteSupport B f V)
-    (s : supportedSections B X.obj X.property F (baseChange B f V) E.1
+    (s : supportedSections B X.obj X.property F (baseChange B f V) E.val
       (finiteSupport_isLocallyClosed B f V E)) :
     (finiteSupportStageHom B f F V E).hom s = finiteSupportStageMap B f F V E s :=
   rfl
@@ -516,7 +516,7 @@ public theorem finiteSupportStageMap_compatible (V : SmallEtale B Y.obj Y.proper
       finiteSupportStageHom B f F V E := by
   apply AddCommGrpCat.hom_ext
   ext s
-  show finiteSupportStageMap B f F V E'
+  change finiteSupportStageMap B f F V E'
       (((finiteSupportDiagram B f F V).map h).hom s) = finiteSupportStageMap B f F V E s
   apply finiteSupportStageMap_eq_of_extension_eq
   refine finiteSupportExtension_eq_of_restrict_eq B f F V E' _
@@ -532,7 +532,7 @@ public theorem exists_finiteSupportStageMap_eq [LocallyQuasiFinite (B.inclusion.
     (V : SmallEtale B Y.obj Y.property)
     (y : (properSupportSheaf B f F).obj.obj (op V)) :
     ∃ (E : FiniteSupport B f V)
-      (s : supportedSections B X.obj X.property F (baseChange B f V) E.1
+      (s : supportedSections B X.obj X.property F (baseChange B f V) E.val
         (finiteSupport_isLocallyClosed B f V E)),
       finiteSupportStageMap B f F V E s = y := by
   have ht : properSupportSections B f F V
@@ -541,16 +541,16 @@ public theorem exists_finiteSupportStageMap_eq [LocallyQuasiFinite (B.inclusion.
   set t : F.obj.obj (op (baseChange B f V)) :=
     ((fShriekSubsheaf B f F).val.arrow.hom.app (op V)).hom y
   let E : FiniteSupport B f V := finiteSupportOfProperSupport B f F V t ht
-  have hE : E.1 = supportSection B X.obj X.property F (baseChange B f V) t := rfl
+  have hE : E.val = supportSection B X.obj X.property F (baseChange B f V) t := rfl
   have hsupp := supportSection_map B X.obj X.property F (baseChange B f V)
     (finiteSupportOpenObject B f V E) (finiteSupportOpenIso B f V E).hom t
   refine ⟨E, ⟨(F.obj.map (finiteSupportOpenIso B f V E).hom.op).hom t, ?_⟩, ?_⟩
   · have hι : (SmallEtale.toScheme B X.obj X.property).map
         (finiteSupportOpenIso B f V E).hom = (finiteSupportOpen B f V E).ι :=
       openObjectι_map B X.obj X.property (baseChange B f V) (finiteSupportOpen B f V E)
-    show supportSection B X.obj X.property F (finiteSupportOpenObject B f V E)
+    change supportSection B X.obj X.property F (finiteSupportOpenObject B f V E)
       ((F.obj.map (finiteSupportOpenIso B f V E).hom.op).hom t) ⊆
-        (finiteSupportOpen B f V E).ι.base ⁻¹' E.1
+        (finiteSupportOpen B f V E).ι.base ⁻¹' E.val
     rw [hsupp, hι, hE]
   · apply finiteSupportStageMap_eq_of_extension_eq
     exact map_hom_map_inv_apply F.obj (finiteSupportOpenIso B f V E).symm t
@@ -559,14 +559,14 @@ public theorem exists_finiteSupportStageMap_eq [LocallyQuasiFinite (B.inclusion.
 the small étale site of `Y`. -/
 public theorem finiteSupportStageMap_restrict {V V' : SmallEtale B Y.obj Y.property}
     (g : V' ⟶ V) (E : FiniteSupport B f V)
-    (s : supportedSections B X.obj X.property F (baseChange B f V) E.1
+    (s : supportedSections B X.obj X.property F (baseChange B f V) E.val
       (finiteSupport_isLocallyClosed B f V E)) :
     letI d := finiteSupportBaseChange B f F g E
     finiteSupportStageMap B f F V' d.support (d.sectionsMap s) =
       (((properSupportFunctor B f).obj F).obj.map g.op).hom
         (finiteSupportStageMap B f F V E s) := by
   let d := finiteSupportBaseChange B f F g E
-  show finiteSupportStageMap B f F V' d.support (d.sectionsMap s) =
+  change finiteSupportStageMap B f F V' d.support (d.sectionsMap s) =
     (((properSupportFunctor B f).obj F).obj.map g.op).hom
       (finiteSupportStageMap B f F V E s)
   let c := (smallEtaleBaseChange B f).map g
@@ -598,10 +598,10 @@ public theorem finiteSupportStageMap_restrict {V V' : SmallEtale B Y.obj Y.prope
 public theorem finiteSupportStageMap_sheaf
     {F G : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{v}}
     (φ : F ⟶ G) (V : SmallEtale B Y.obj Y.property) (E : FiniteSupport B f V)
-    (s : supportedSections B X.obj X.property F (baseChange B f V) E.1
+    (s : supportedSections B X.obj X.property F (baseChange B f V) E.val
       (finiteSupport_isLocallyClosed B f V E)) :
     finiteSupportStageMap B f G V E
-        (supportedSectionsSheafMap B X.obj X.property φ (baseChange B f V) E.1
+        (supportedSectionsSheafMap B X.obj X.property φ (baseChange B f V) E.val
           (finiteSupport_isLocallyClosed B f V E) s) =
       (((properSupportFunctor B f).map φ).hom.app (op V)).hom
         (finiteSupportStageMap B f F V E s) := by

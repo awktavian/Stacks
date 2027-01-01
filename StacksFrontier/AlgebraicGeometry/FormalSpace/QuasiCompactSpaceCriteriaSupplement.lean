@@ -71,7 +71,6 @@ presentation; joint surjectivity on points is surjectivity on points of it, whic
 representable by algebraic spaces is surjectivity in the sense of Stacks 03XZ by
 `AlgebraicGeometry.FormalSpace.hasPropertyULift_isSurjectiveULift_iff`; and Stacks 05VM turns a
 representable surjective flat cover into a surjection of sheaves. -/
-@[stacks 0AJ9 "the implication (1) ⇒ (2)"]
 theorem hasFiniteFormalAtlas_of_isQuasiCompactSpaceULift_of_isReduction
     {X Xred : FppfSheaf B S hS} {i : Xred ⟶ X} (hX : IsFormalAlgebraicSpace B S hS X)
     (hi : IsReduction B S hS X Xred i)
@@ -81,27 +80,27 @@ theorem hasFiniteFormalAtlas_of_isQuasiCompactSpaceULift_of_isReduction
   obtain ⟨hset, I, Xi, f, haffine, hetale, hsurjective⟩ := hX
   obtain ⟨t, ht⟩ := exists_finite_jointly_surjective_of_isQuasiCompactSpaceULift B S hS hi h
     hetale hsurjective
-  refine ⟨hset, {j : I // j ∈ t}, fun j ↦ Xi j.1, fun j ↦ f j.1, inferInstance,
-    fun j ↦ haffine j.1, fun j ↦ hetale j.1, ?_⟩
+  refine ⟨hset, {j : I // j ∈ t}, fun j ↦ Xi j.val, fun j ↦ f j.val, inferInstance,
+    fun j ↦ haffine j.val, fun j ↦ hetale j.val, ?_⟩
   obtain ⟨hrep, hetale'⟩ := coproductsRepresentableEtale' B S hS {j : I // j ∈ t}
-    (fun j ↦ Xi j.1) X (fun j ↦ f j.1) inferInstance fun j ↦ hetale j.1
+    (fun j ↦ Xi j.val) X (fun j ↦ f j.val) inferInstance fun j ↦ hetale j.val
   refine isLocallySurjective_of_surjective_flat B S hS _ hrep ?_
     (hasPropertyULift_flat_of_isEtale B S hS _ hrep hetale')
     (hasPropertyULift_locallyOfFinitePresentation_of_isEtale B S hS _ hrep hetale')
   refine (hasPropertyULift_isSurjectiveULift_iff
-    (Sigma.desc fun j : {j : I // j ∈ t} ↦ f j.1).hom hrep).mpr fun p ↦ ?_
+    (Sigma.desc fun j : {j : I // j ∈ t} ↦ f j.val).hom hrep).mpr fun p ↦ ?_
   obtain ⟨j, hjt, z, hz⟩ := ht p
-  have hι : (Sigma.ι (fun j : {j : I // j ∈ t} ↦ Xi j.1) ⟨j, hjt⟩).hom ≫
-      (Sigma.desc fun j : {j : I // j ∈ t} ↦ f j.1).hom = (f j).hom := by
-    have hcomp : (Sigma.ι (fun j : {j : I // j ∈ t} ↦ Xi j.1) ⟨j, hjt⟩ ≫
-        Sigma.desc fun j : {j : I // j ∈ t} ↦ f j.1).hom = (f j).hom := by
-      rw [Sigma.ι_desc]
+  have hι : (Sigma.ι (fun j : {j : I // j ∈ t} ↦ Xi j.val) ⟨j, hjt⟩).hom ≫
+      (Sigma.desc fun j : {j : I // j ∈ t} ↦ f j.val).hom = (f j).hom := by
+    have hcomp : (Sigma.ι (fun j : {j : I // j ∈ t} ↦ Xi j.val) ⟨j, hjt⟩ ≫
+        Sigma.desc fun j : {j : I // j ∈ t} ↦ f j.val).hom = (f j).hom := by
+      rw [Sigma.ι_comp_desc]
     exact hcomp
   refine ⟨Space.pointsMapULift.{u + 1} B S hS (Xi j).obj
-    (Sigma.ι (fun j : {j : I // j ∈ t} ↦ Xi j.1) ⟨j, hjt⟩).hom z, ?_⟩
+    (Sigma.ι (fun j : {j : I // j ∈ t} ↦ Xi j.val) ⟨j, hjt⟩).hom z, ?_⟩
   refine ((Space.pointsMapULift_comp_apply B S hS
-    (Sigma.ι (fun j : {j : I // j ∈ t} ↦ Xi j.1) ⟨j, hjt⟩).hom
-    (Sigma.desc fun j : {j : I // j ∈ t} ↦ f j.1).hom z).symm.trans ?_)
+    (Sigma.ι (fun j : {j : I // j ∈ t} ↦ Xi j.val) ⟨j, hjt⟩).hom
+    (Sigma.desc fun j : {j : I // j ∈ t} ↦ f j.val).hom z).symm.trans ?_)
   rw [hι]
   exact hz
 
@@ -115,7 +114,6 @@ formal algebraic space being the source's own hypothesis on `X` and being implie
 other reduction is canonically isomorphic to this one by
 `AlgebraicGeometry.FormalSpace.Reduction.iso`, and the general statement applies to it directly,
 so nothing depends on the choice. -/
-@[stacks 0AJ9 "the implication (3) ⇒ (1)"]
 theorem IsQuasiCompactSpace.isQuasiCompactSpaceULift_reduction_space {X : FppfSheaf B S hS}
     (h : IsQuasiCompactSpace B S hS X) :
     Space.IsQuasiCompactSpaceULift.{u + 1} B S hS
@@ -231,7 +229,7 @@ theorem quasiCompactSpaceAgreesOnAlgebraicSpaces :
       have hc : Epi c := (Sheaf.isLocallySurjective_iff_epi c).mp hls
       have hcomp : Epi (Sigma.ι (fun _ : PUnit.{u + 2} ↦ Z) PUnit.unit ≫
           Sigma.desc (fun _ : PUnit.{u + 2} ↦ c)) := by
-        rw [Sigma.ι_desc]
+        rw [Sigma.ι_comp_desc]
         exact hc
       exact (Sheaf.isLocallySurjective_iff_epi _).mpr
         (epi_of_epi (Sigma.ι (fun _ : PUnit.{u + 2} ↦ Z) PUnit.unit) _)
@@ -242,15 +240,11 @@ theorem quasiCompactSpaceAgreesOnAlgebraicSpaces :
 /-! ### Stacks 0AJA, the definition
 
 A formal algebraic space is *quasi-compact* when the equivalent conditions of Stacks 0AJ9 hold.
-This notion is `AlgebraicGeometry.FormalSpace.IsQuasiCompactSpace`, condition (3) of that lemma;
-its equivalence with conditions (1) and (2), which is what makes the choice of condition
-immaterial and so makes this a definition rather than a choice, is `tfae_isQuasiCompactSpace`. -/
-
-add_to_stacks 0AJA "the definition, realized by condition (3) of Stacks 0AJ9, \
-`AlgebraicGeometry.FormalSpace.IsQuasiCompactSpace`; the equivalence with conditions (1) and \
-(2) that makes the choice of condition immaterial is `tfae_isQuasiCompactSpace`, which is \
-unconditional"
-  AlgebraicGeometry.FormalSpace.IsQuasiCompactSpace
+This notion is `AlgebraicGeometry.FormalSpace.IsQuasiCompactSpace`, condition (3) of that lemma,
+which carries the Stacks tag 0AJA in
+`StacksFrontier.AlgebraicGeometry.FormalSpace.QuasiCompactSpaceCriteria`. Its equivalence with
+conditions (1) and (2), with no hypothesis standing for a step of the proof of Stacks 0AJ9, is
+`tfae_isQuasiCompactSpace_of_isFormalAlgebraicSpace` above. -/
 
 end AlgebraicGeometry.FormalSpace
 

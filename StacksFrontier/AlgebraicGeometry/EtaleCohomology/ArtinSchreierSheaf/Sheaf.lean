@@ -70,24 +70,26 @@ variable {ℓ : ℕ} [Fact ℓ.Prime] [Algebra ℤ_[ℓ] O] {d : ℕ} (b : Modul
   [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B f).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.1 S.property)
-      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B (specObject A B hX).1 (specObject A B hX).2)
+  [∀ n : ℕ,
+      HasWeakSheafify (SmallEtale.topology B (specObject A B hX).obj (specObject A B hX).property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
   [IsNoetherian (Spec (.of A))]
 
 omit [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B f).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.1 S.property)
-      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B (specObject A B hX).1 (specObject A B hX).2)
+  [∀ n : ℕ,
+      HasWeakSheafify (SmallEtale.topology B (specObject A B hX).obj (specObject A B hX).property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
   [AlgebraicGeometry.IsNoetherian (Spec (.of A))] in
 /-- The `ℤ_ℓ`-representation of the Artin–Schreier character is continuous: it factors through
@@ -134,22 +136,22 @@ arithmetic one, which moves the fibre of the cover by `Tr(g(y))`, and `L_ψ(g)` 
 `ψ(-χ)`. -/
 public theorem artinSchreierSheaf_stalkEnd_frobenius (x : GeometricPoint (Spec (.of A)))
     (p₀ : (finiteEtaleFiberFunctor x).obj (cover k A g)) (y : closedPoints (Spec (.of A)))
-    [Finite ((Spec (.of A)).residueField y.1)]
-    (t : finiteEtaleFiberFunctor (geometricPointAt _ y.1) ≅ finiteEtaleFiberFunctor x) :
-    (artinSchreierSheaf k A g ψ B hX b x p₀).stalkEnd (frobeniusPointHom _ y.1) =
-      ψ (letI := residueAlgebra k A y.1; Algebra.trace k _ (residueRingHom A y.1 g)) •
+    [Finite ((Spec (.of A)).residueField y.val)]
+    (t : finiteEtaleFiberFunctor (geometricPointAt _ y.val) ≅ finiteEtaleFiberFunctor x) :
+    (artinSchreierSheaf k A g ψ B hX b x p₀).stalkEnd (frobeniusPointHom _ y.val) =
+      ψ (letI := residueAlgebra k A y.val; Algebra.trace k _ (residueRingHom A y.val g)) •
         LinearMap.id := by
-  let := residueAlgebra k A y.1
-  set q₀ : (finiteEtaleFiberFunctor (geometricPointAt _ y.1)).obj (cover k A g) :=
+  let := residueAlgebra k A y.val
+  set q₀ : (finiteEtaleFiberFunctor (geometricPointAt _ y.val)).obj (cover k A g) :=
     (t.inv.app (cover k A g)).hom p₀
   have h1 := (torsorCover k A g).character_etaleFundamentalGroupMulEquiv t q₀ p₀
     (frobeniusDataOfPath x y t).localElement⁻¹
   have h2 := character_localElement y x t q₀ (g := g)
-  have h3 := MonoidHom.map_inv ((torsorCover k A g).character (geometricPointAt _ y.1) q₀)
+  have h3 := MonoidHom.map_inv ((torsorCover k A g).character (geometricPointAt _ y.val) q₀)
     (frobeniusDataOfPath x y t).localElement
   replace h1 := h1.trans h3
   rw [artinSchreierSheaf, characterSheaf_stalkEnd_eq_smul B (specObject A B hX) x b _ _ t
-    (frobeniusPointHom _ y.1) _ (inv_localElement_hom x y t), artinSchreierCharacter_apply]
+    (frobeniusPointHom _ y.val) _ (inv_localElement_hom x y t), artinSchreierCharacter_apply]
   congr 2
   refine (congrArg (fun m => -Multiplicative.toAdd m) h1).trans ?_
   rw [toAdd_inv, neg_neg]

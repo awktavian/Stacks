@@ -149,6 +149,28 @@ private noncomputable def schemePullback₃
 
 end SitePullbacks
 
+/-! ### Isomorphisms of descent data -/
+
+/-- `CategoryTheory.Pseudofunctor.DescentData.isoMk` with the compatibility condition stated at the
+given proofs `hf₁ hf₂` that `f₁` and `f₂` lie over `q`.
+
+In the statement of `Pseudofunctor.DescentData.isoMk` these proofs are auto-params, elaborated to
+auxiliary theorems of `CategoryTheory.Pseudofunctor.DescentData`, so a compatibility condition
+proved over the hypotheses spells the gluing morphism `D₂.hom q f₁ f₂` with other proofs. The
+kernel meets the two spellings under `≫`, an abbreviation it unfolds without comparing arguments
+first, and for concrete descent data of sheaves of modules it then evaluates both sides down to
+sections. Here the two statements agree syntactically, and `isoMk` is applied once over variable
+descent data, where that comparison is cheap. -/
+private noncomputable def descentDataIsoMk {C : Type*} [Category C]
+    {F : Pseudofunctor (LocallyDiscrete Cᵒᵖ) Cat} {ι : Type*} {T : C} {Z : ι → C}
+    {g : ∀ i, Z i ⟶ T} {D₁ D₂ : F.DescentData g} (e : ∀ i, D₁.obj i ≅ D₂.obj i)
+    (comm : ∀ ⦃Y : C⦄ (q : Y ⟶ T) ⦃i₁ i₂ : ι⦄ (f₁ : Y ⟶ Z i₁) (f₂ : Y ⟶ Z i₂)
+      (hf₁ : f₁ ≫ g i₁ = q) (hf₂ : f₂ ≫ g i₂ = q),
+      (F.map f₁.op.toLoc).toFunctor.map (e i₁).hom ≫ D₂.hom q f₁ f₂ hf₁ hf₂ =
+        D₁.hom q f₁ f₂ hf₁ hf₂ ≫ (F.map f₂.op.toLoc).toFunctor.map (e i₂).hom) :
+    D₁ ≅ D₂ :=
+  Pseudofunctor.DescentData.isoMk e comm
+
 /-! ### Quasi-coherent descent data on schemes read on the site -/
 
 section SchemeRestriction
@@ -310,12 +332,12 @@ private lemma schemeRestrictionExtend_obj (D : restrictedQCohData f) (i : I) :
 /-- Restricting `extendDescentData f D` to the site returns `D`. -/
 private noncomputable def schemeRestrictionExtendIso (D : restrictedQCohData f) :
     (schemeDescentRestriction f).obj (extendDescentData f D) ≅ D := by
-  refine ObjectProperty.isoMk _ (Pseudofunctor.DescentData.isoMk
+  refine ObjectProperty.isoMk _ (descentDataIsoMk
     (fun i => eqToIso (schemeRestrictionExtend_obj f D i)) ?_)
   intro Y q i j a b ha hb
   exact descentData_comm_of_eq (schemeRestrictionExtend_obj f D i)
     (schemeRestrictionExtend_obj f D j) _ _
-    (heq_of_eq (schemeRestrictionExtend_hom f D q a b ha hb))
+    (congrArg Arrow.mk (schemeRestrictionExtend_hom f D q a b ha hb))
 
 private lemma schemeDescentRestriction_essSurj :
     (schemeDescentRestriction f).EssSurj :=
@@ -340,60 +362,133 @@ variable {U : AlgebraicGeometry.BigFppfOver B S hS}
   {I : Type v} {X : I → AlgebraicGeometry.BigFppfOver B S hS}
   (f : ∀ i, X i ⟶ U)
 
+/-- The gluing morphism of the canonical descent datum of an object `M` of a pseudofunctor `F` at
+two morphisms `a` and `b` over `q`: the comparison isomorphisms of `F` for the factorisations
+`h₁` and `h₂` of `q`.
+
+It is a definition so that two spellings of `M`, or two proofs of `h₁` and `h₂`, meet at its
+arguments, which the kernel compares first; spelled out, they meet under `≫`, which the kernel
+unfolds, and for sheaves of modules it then evaluates the comparison isomorphisms. -/
+private noncomputable def pullbackTransition {C : Type*} [Category C]
+    (F : Pseudofunctor (LocallyDiscrete Cᵒᵖ) Cat) {T Y Z₁ Z₂ : C}
+    (M : F.obj (.mk (Opposite.op T))) (g₁ : Z₁ ⟶ T) (g₂ : Z₂ ⟶ T) (a : Y ⟶ Z₁) (b : Y ⟶ Z₂)
+    (q : Y ⟶ T) (h₁ : g₁.op.toLoc ≫ a.op.toLoc = q.op.toLoc)
+    (h₂ : g₂.op.toLoc ≫ b.op.toLoc = q.op.toLoc) :
+    (F.map a.op.toLoc).toFunctor.obj ((F.map g₁.op.toLoc).toFunctor.obj M) ⟶
+      (F.map b.op.toLoc).toFunctor.obj ((F.map g₂.op.toLoc).toFunctor.obj M) :=
+  (F.mapComp' g₁.op.toLoc a.op.toLoc q.op.toLoc h₁).inv.toNatTrans.app M ≫
+    (F.mapComp' g₂.op.toLoc b.op.toLoc q.op.toLoc h₂).hom.toNatTrans.app M
+
+/-- The gluing morphisms of `CategoryTheory.Pseudofunctor.DescentData.ofObj` are the
+`pullbackTransition`s. -/
+private lemma ofObj_hom_eq_pullbackTransition {C : Type*} [Category C]
+    {F : Pseudofunctor (LocallyDiscrete Cᵒᵖ) Cat} {ι : Type*} {T : C} {Z : ι → C}
+    (g : ∀ i, Z i ⟶ T) (M : F.obj (.mk (Opposite.op T))) {Y : C} (q : Y ⟶ T) {i j : ι}
+    (a : Y ⟶ Z i) (b : Y ⟶ Z j) (ha : a ≫ g i = q) (hb : b ≫ g j = q)
+    (h₁ : (g i).op.toLoc ≫ a.op.toLoc = q.op.toLoc)
+    (h₂ : (g j).op.toLoc ≫ b.op.toLoc = q.op.toLoc) :
+    (Pseudofunctor.DescentData.ofObj (F := F) (f := g) M).hom q a b ha hb =
+      pullbackTransition F M (g i) (g j) a b q h₁ h₂ :=
+  Pseudofunctor.DescentData.ofObj_hom (F := F) (f := g) M Y q i j a b ha hb
+
 /-- The transition morphisms of the canonical descent datum of a quasi-coherent module are the
 comparison isomorphisms of `AlgebraicGeometry.modulePullbackPseudofunctor`.
 
-The one crossing performed here is that of `AlgebraicGeometry.canonicalDescentFunctor` with
-`CategoryTheory.Pseudofunctor.DescentData.ofObj`, and it is routed through the
-`@[simps]`-generated `CategoryTheory.Pseudofunctor.DescentData.ofObj_hom` rather than decided by
-`whnf`. -/
+`ofObj_hom_eq_pullbackTransition` is instantiated at the object of the canonical descent datum;
+that object, whose quasi-coherence property carries the proofs of
+`AlgebraicGeometry.canonicalDescentFunctor`, then meets `M.obj` as an argument of
+`pullbackTransition`. -/
 private lemma canonicalDescentFunctor_obj_hom {J : Type v} {T : Scheme.{u}} {Z : J → Scheme.{u}}
     (g : ∀ i, Z i ⟶ T) (M : (qcohProp T).FullSubcategory)
     {Y : Scheme.{u}} (q : Y ⟶ T) {i j : J} (a : Y ⟶ Z i) (b : Y ⟶ Z j)
-    (ha : a ≫ g i = q) (hb : b ≫ g j = q) :
+    (ha : a ≫ g i = q) (hb : b ≫ g j = q) (h₁ : (g i).op.toLoc ≫ a.op.toLoc = q.op.toLoc)
+    (h₂ : (g j).op.toLoc ≫ b.op.toLoc = q.op.toLoc) :
     ((AlgebraicGeometry.canonicalDescentFunctor g).obj M).obj.hom q a b ha hb =
-      (AlgebraicGeometry.modulePullbackPseudofunctor.mapComp' (g i).op.toLoc a.op.toLoc
-          q.op.toLoc (by rw [← Quiver.Hom.comp_toLoc, ← op_comp, ha])).inv.toNatTrans.app M.obj ≫
-        (AlgebraicGeometry.modulePullbackPseudofunctor.mapComp' (g j).op.toLoc b.op.toLoc
-            q.op.toLoc
-            (by rw [← Quiver.Hom.comp_toLoc, ← op_comp, hb])).hom.toNatTrans.app M.obj :=
-  Pseudofunctor.DescentData.ofObj_hom (F := AlgebraicGeometry.modulePullbackPseudofunctor)
-    (f := g) M.obj Y q i j a b ha hb
+      pullbackTransition AlgebraicGeometry.modulePullbackPseudofunctor M.obj (g i) (g j) a b q
+        h₁ h₂ :=
+  ofObj_hom_eq_pullbackTransition g _ q a b ha hb h₁ h₂
 
 /-- The transition morphism that the canonical descent datum of `M` attaches to a pair of
 morphisms of the site, read off the comparison isomorphisms of
 `AlgebraicGeometry.modulePullbackPseudofunctor`.
 
 The two spelling crossings — the restriction to the site and the canonical descent datum — are
-performed one per declaration and chained here; deciding both in a single `rfl` exhausts the
-heartbeat budget inside `whnf`. -/
+performed one per declaration and chained here. -/
 private lemma canonicalRestriction_hom (M : modulesOn U)
     {Y : AlgebraicGeometry.BigFppfOver B S hS} (q : Y ⟶ U) {i j : I}
-    (a : Y ⟶ X i) (b : Y ⟶ X j) (ha : a ≫ f i = q) (hb : b ≫ f j = q) :
+    (a : Y ⟶ X i) (b : Y ⟶ X j) (ha : a ≫ f i = q) (hb : b ≫ f j = q)
+    (h₁ : (schemeFunctor.map (f i)).op.toLoc ≫ (schemeFunctor.map a).op.toLoc =
+      (schemeFunctor.map q).op.toLoc)
+    (h₂ : (schemeFunctor.map (f j)).op.toLoc ≫ (schemeFunctor.map b).op.toLoc =
+      (schemeFunctor.map q).op.toLoc) :
     ((schemeDescentRestriction f).obj
         ((AlgebraicGeometry.canonicalDescentFunctor
           (fun i => schemeFunctor.map (f i))).obj M)).obj.hom q a b ha hb =
-      (AlgebraicGeometry.modulePullbackPseudofunctor.mapComp'
-          (schemeFunctor.map (f i)).op.toLoc (schemeFunctor.map a).op.toLoc
-          (schemeFunctor.map q).op.toLoc
-          (by rw [← Quiver.Hom.comp_toLoc, ← op_comp, ← Functor.map_comp,
-            ha])).inv.toNatTrans.app M.obj ≫
-      (AlgebraicGeometry.modulePullbackPseudofunctor.mapComp'
-          (schemeFunctor.map (f j)).op.toLoc (schemeFunctor.map b).op.toLoc
-          (schemeFunctor.map q).op.toLoc
-          (by rw [← Quiver.Hom.comp_toLoc, ← op_comp, ← Functor.map_comp,
-            hb])).hom.toNatTrans.app M.obj := by
-  -- The two equalities are chained by rewriting, not by `Eq.trans`: each of `h₁` and `h₂` is
-  -- cheap on its own, and so is each rewrite, whereas transitivity asks the unifier to cross the
-  -- two spellings of the hom-set a second time inside one elaboration and exhausts the budget.
-  have h₁ := schemeDescentRestriction_obj_hom f
-    ((AlgebraicGeometry.canonicalDescentFunctor
-      (fun i => schemeFunctor.map (f i))).obj M) q a b ha hb
-  have h₂ := canonicalDescentFunctor_obj_hom (fun i => schemeFunctor.map (f i)) M
-    (schemeFunctor.map q) (schemeFunctor.map a) (schemeFunctor.map b)
-    (schemeFunctor_map_eq ha)
-    (schemeFunctor_map_eq hb)
-  rw [h₁, h₂]
+      pullbackTransition AlgebraicGeometry.modulePullbackPseudofunctor M.obj
+        (schemeFunctor.map (f i)) (schemeFunctor.map (f j)) (schemeFunctor.map a)
+        (schemeFunctor.map b) (schemeFunctor.map q) h₁ h₂ :=
+  (schemeDescentRestriction_obj_hom f _ q a b ha hb).trans
+    (canonicalDescentFunctor_obj_hom (fun i => schemeFunctor.map (f i)) M (schemeFunctor.map q)
+      (schemeFunctor.map a) (schemeFunctor.map b) _ _ h₁ h₂)
+
+/-- `toPseudofunctor_comp_mapComp'` at arbitrary proofs of the two factorisations: rewriting with
+it then abstracts the occurrence in the goal as it stands, proofs included. -/
+private lemma toPseudofunctor_comp_mapComp'_of {C : Type*} [Category C] {D : Type*}
+    [Category D] (G : C ⥤ D) (F : Pseudofunctor (LocallyDiscrete Dᵒᵖ) Cat) {X₀ X₁ X₂ : C}
+    (f : X₁ ⟶ X₀) (g : X₂ ⟶ X₁) (fg : X₂ ⟶ X₀) (h : g ≫ f = fg)
+    (h₁ : f.op.toLoc ≫ g.op.toLoc = fg.op.toLoc)
+    (h₂ : (G.map f).op.toLoc ≫ (G.map g).op.toLoc = (G.map fg).op.toLoc) :
+    (G.op.toPseudofunctor.comp F).mapComp' f.op.toLoc g.op.toLoc fg.op.toLoc h₁ =
+      F.mapComp' (G.map f).op.toLoc (G.map g).op.toLoc (G.map fg).op.toLoc h₂ :=
+  toPseudofunctor_comp_mapComp' G F f g fg h
+
+/-- `pullbackTransition` of the restriction `G.op.toPseudofunctor.comp F` of a pseudofunctor `F`
+along a functor `G` is `pullbackTransition` of `F` at the images under `G`.
+
+It is stated over a variable functor and a variable pseudofunctor, where unfolding the restriction
+is cheap, and used by instantiation. -/
+private lemma pullbackTransition_toPseudofunctor_comp {C : Type*} [Category C] {D : Type*}
+    [Category D] (G : C ⥤ D) (F : Pseudofunctor (LocallyDiscrete Dᵒᵖ) Cat) {T Y Z₁ Z₂ : C}
+    (M : F.obj (.mk (Opposite.op (G.obj T)))) (g₁ : Z₁ ⟶ T) (g₂ : Z₂ ⟶ T) (a : Y ⟶ Z₁)
+    (b : Y ⟶ Z₂) (q : Y ⟶ T) (ha : a ≫ g₁ = q) (hb : b ≫ g₂ = q)
+    (h₁ : g₁.op.toLoc ≫ a.op.toLoc = q.op.toLoc) (h₂ : g₂.op.toLoc ≫ b.op.toLoc = q.op.toLoc)
+    (h₁' : (G.map g₁).op.toLoc ≫ (G.map a).op.toLoc = (G.map q).op.toLoc)
+    (h₂' : (G.map g₂).op.toLoc ≫ (G.map b).op.toLoc = (G.map q).op.toLoc) :
+    pullbackTransition (G.op.toPseudofunctor.comp F) M g₁ g₂ a b q h₁ h₂ =
+      pullbackTransition F M (G.map g₁) (G.map g₂) (G.map a) (G.map b) (G.map q) h₁' h₂' := by
+  unfold pullbackTransition
+  rw [toPseudofunctor_comp_mapComp'_of G F g₁ a q ha h₁ h₁',
+    toPseudofunctor_comp_mapComp'_of G F g₂ b q hb h₂ h₂']
+  rfl
+
+/-- `modulePullbackCompIso'_hom_comp_inv`, with the comparison of the two iterated pullbacks read
+as a `pullbackTransition` of `AlgebraicGeometry.modulePullbackPseudofunctor`.
+
+The middle term of the `calc` is a `pullbackTransition` of `restrictedModules`. Once
+`pullbackTransition` is unfolded, it is the right-hand side of `modulePullbackCompIso'_hom_comp_inv`
+as written there. It differs from the left-hand side of `pullbackTransition_toPseudofunctor_comp`
+only by the abbreviation `restrictedModules`, in an argument of `pullbackTransition`, which the
+kernel compares first. The pullbacks spelled through `restrictedModules` and through
+`AlgebraicGeometry.modulePullbackPseudofunctor` at the images under `schemeFunctor` therefore meet
+only in `pullbackTransition_toPseudofunctor_comp`, over variable data. Without the middle term they
+meet under `≫`, and the kernel evaluates the comparison isomorphisms of sheaves of modules. -/
+private lemma modulePullbackCompIso'_hom_comp_inv_eq
+    {V W Z : AlgebraicGeometry.BigFppfOver B S hS} (M : modulesOn U) (g₁ : V ⟶ U) (g₂ : W ⟶ U)
+    (a : Z ⟶ V) (b : Z ⟶ W) (q : Z ⟶ U) (ha : a ≫ g₁ = q) (hb : b ≫ g₂ = q)
+    (h₁ : (schemeFunctor.map g₂).op.toLoc ≫ (schemeFunctor.map b).op.toLoc =
+      (schemeFunctor.map q).op.toLoc)
+    (h₂ : (schemeFunctor.map g₁).op.toLoc ≫ (schemeFunctor.map a).op.toLoc =
+      (schemeFunctor.map q).op.toLoc) :
+    ((modulePullbackCompIso' g₂ b q hb).app M).hom ≫
+        ((modulePullbackCompIso' g₁ a q ha).app M).inv =
+      ObjectProperty.homMk (pullbackTransition AlgebraicGeometry.modulePullbackPseudofunctor
+        M.obj (schemeFunctor.map g₂) (schemeFunctor.map g₁) (schemeFunctor.map b)
+        (schemeFunctor.map a) (schemeFunctor.map q) h₁ h₂) :=
+  calc _ = ObjectProperty.homMk (pullbackTransition restrictedModules M.obj g₂ g₁ b a q _ _) :=
+        modulePullbackCompIso'_hom_comp_inv g₁ g₂ a b q ha hb M
+    _ = _ := congrArg ObjectProperty.homMk
+        (pullbackTransition_toPseudofunctor_comp (schemeFunctor (B := B) (S := S) (hS := hS))
+          AlgebraicGeometry.modulePullbackPseudofunctor M.obj g₂ g₁ b a q hb ha _ _ h₁ h₂)
 
 private lemma canonicalSchemeTransition (M : modulesOn U)
     {Y : AlgebraicGeometry.BigFppfOver B S hS} (q : Y ⟶ U) {i j : I}
@@ -406,20 +501,13 @@ private lemma canonicalSchemeTransition (M : modulesOn U)
     moduleTransition ((modulePullback (f i)).obj M) ((modulePullback (f j)).obj M) a b
       (((modulePullbackCompIso' (f j) b q hb).app M).hom ≫
         ((modulePullbackCompIso' (f i) a q ha).app M).inv) := by
-  rw [modulePullbackCompIso'_hom_comp_inv]
+  rw [modulePullbackCompIso'_hom_comp_inv_eq M (f i) (f j) a b q ha hb
+    (by rw [← Quiver.Hom.comp_toLoc, ← op_comp, ← Functor.map_comp, hb])
+    (by rw [← Quiver.Hom.comp_toLoc, ← op_comp, ← Functor.map_comp, ha])]
   refine congrArg (moduleTransition ((modulePullback (f i)).obj M)
     ((modulePullback (f j)).obj M) a b) ?_
   apply ObjectProperty.hom_ext
-  -- The comparison isomorphisms of `restrictedModules` are those of
-  -- `AlgebraicGeometry.modulePullbackPseudofunctor` at the images of the morphisms, which is the
-  -- content of `toPseudofunctor_comp_mapComp'`.  Rewriting with it first leaves a `rfl` that
-  -- unfolds only the restriction and the canonical descent datum; deciding the whole crossing in
-  -- one `rfl` instead exhausts the heartbeat budget inside `whnf`.
-  rw [toPseudofunctor_comp_mapComp' (schemeFunctor (B := B) (S := S) (hS := hS))
-      AlgebraicGeometry.modulePullbackPseudofunctor (f j) b q hb,
-    toPseudofunctor_comp_mapComp' (schemeFunctor (B := B) (S := S) (hS := hS))
-      AlgebraicGeometry.modulePullbackPseudofunctor (f i) a q ha]
-  exact canonicalRestriction_hom f M q b a hb ha
+  exact canonicalRestriction_hom f M q b a hb ha _ _
 
 private noncomputable def canonicalComparisonIso (M : modulesOn U) :
     moduleDescentToFiber
@@ -428,8 +516,7 @@ private noncomputable def canonicalComparisonIso (M : modulesOn U) :
           (fun i => schemeFunctor.map (f i))).obj M)) ≅
       ((Functor.IsFibered.pullbackPseudofunctor rawProjection).toDescentData f).obj
         (ofModule M) := by
-  refine Pseudofunctor.DescentData.isoMk
-    (fun i => modulePullbackComparison (f i) M) ?_
+  refine descentDataIsoMk (fun i => modulePullbackComparison (f i) M) ?_
   intro Y q i j a b ha hb
   -- The canonical descent datum glues the chosen pullbacks by the canonical comparison, and that
   -- comparison is the contraction of one iterated chosen pullback followed by the expansion of

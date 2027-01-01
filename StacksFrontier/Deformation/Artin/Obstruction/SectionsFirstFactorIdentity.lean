@@ -83,8 +83,9 @@ through a definitional unfolding that `rw` will not make.
 `tildePullbackIso_id_hom_app` is the uniqueness of left adjoints, used the way
 `Stacks.AlgebraicGeometry.AffineBaseChange.tildePullbackIso_unit` uses it:
 `CategoryTheory.Adjunction.unit_leftAdjointUniq_hom_app` says what the comparison is after the
-unit of `tildePullbackAdjunction`, and the claim follows by `eq_of_unit_comp`, which is that
-unit's injectivity on morphisms out of a left adjoint's value. Four computations feed it, each
+unit of `tildePullbackAdjunction`, and the claim follows by
+`Stacks.Conormal.eq_of_unit_comp_map`, which is that unit's injectivity on morphisms out of a
+left adjoint's value. Four computations feed it, each
 made at the level where the two spellings agree: the identity law for `u_*` is the identity *on
 sections over the whole space* (`pushforwardSpecIdIso_inv_app_app_top`, where `u ⁻¹ᵁ ⊤` and `⊤`
 are the same open), hence on global sections it is the comparison of the two `A`-module
@@ -107,6 +108,16 @@ spellings of one functor, and `exact` and `rw` recover from the abort along a ch
 with no budget the elaborator pursues the unfolding to the end. So `#count_heartbeats` is not a
 cost model for these three, and raising their budget would make them *slower*, not safer; the
 split into separate declarations is what keeps the recovery local.
+
+**The kernel and the identity ring map.** Where a step identifies the two spellings
+`(tilde.functor A ⋙ (Spec (𝟙 A))^*).obj M` and `(Spec (𝟙 A))^*.obj M̃` of one object (or the two
+spellings of the target of the comparison), the kernel does not finish at `φ = 𝟙 A`: there
+`Spec.map (𝟙 A)` and the sections of its direct image can be evaluated, and the kernel evaluates
+them instead of comparing the spellings. For a variable ring map nothing evaluates and the check
+is cheap. So `tildePullbackAdjunction_unit_comp_map` and `tildePullbackIso_id_hom_app` are
+instances at `𝟙 A` of lemmas stated for an arbitrary `φ`
+(`tildePullbackAdjunction_unit_comp_map_of_comp`, `tildePullbackIso_hom_app_eq_comp_of_unit`),
+whose statements instantiate to theirs on the nose.
 
 ## References
 
@@ -352,6 +363,53 @@ theorem unit_comp_pushforward_tildeMap_unit_app (M : ModuleCat.{u} A) :
     ← Category.assoc, unit_comp_pushforwardSpecIdIso]
   exact pushforwardSpecIdIso_inv_naturality ((tilde.functor A).map (extendUnitId M))
 
+/-- The transpose of a morphism `h` out of `(Spec φ)^* M̃` under `tildePullbackAdjunction φ`, for an
+arbitrary ring map `φ : R ⟶ T`: the unit of the tilde--global-sections adjunction followed by the
+global sections of the transpose of `h` under the pullback--pushforward adjunction. -/
+theorem tildePullbackAdjunction_unit_comp_map_of {R T : CommRingCat.{u}} (φ : R ⟶ T)
+    (M : ModuleCat.{u} R) {W : (Spec T).Modules}
+    (h : (Scheme.Modules.pullback (Spec.map φ)).obj ((tilde.functor R).obj M) ⟶ W) :
+    (tildePullbackAdjunction φ).unit.app M ≫ (pullbackSections φ).map h =
+      tilde.toTildeΓNatIso.hom.app M ≫
+        moduleSpecΓFunctor.map
+          ((Scheme.Modules.pullbackPushforwardAdjunction (Spec.map φ)).unit.app
+              ((tilde.functor R).obj M) ≫
+            (Scheme.Modules.pushforward (Spec.map φ)).map h) := by
+  rw [show (pullbackSections φ).map h =
+      moduleSpecΓFunctor.map ((Scheme.Modules.pushforward (Spec.map φ)).map h) from rfl,
+    show (tildePullbackAdjunction φ).unit.app M = tilde.toTildeΓNatIso.hom.app M ≫
+      moduleSpecΓFunctor.map ((Scheme.Modules.pullbackPushforwardAdjunction (Spec.map φ)).unit.app
+        ((tilde.functor R).obj M)) by rw [tildePullbackAdjunction, Adjunction.comp_unit_app]; rfl,
+    CategoryTheory.Functor.map_comp moduleSpecΓFunctor]
+  exact Category.assoc _ _ _
+
+/-- `tildePullbackAdjunction_unit_comp_map_of` for a composite `(c ≫ d) ≫ b`, read on the left as
+a morphism out of `(tilde.functor R ⋙ (Spec φ)^*).obj M`, the target of the unit, and on the right
+as a morphism out of `(Spec φ)^*.obj M̃`.  These are the two readings in which
+`tildePullbackAdjunction_unit_comp_map` elaborates its two sides; for a variable `φ` the kernel
+identifies them cheaply, whereas at `φ = 𝟙 A` it does not finish. -/
+private theorem tildePullbackAdjunction_unit_comp_map_of_comp {R T : CommRingCat.{u}}
+    (φ : R ⟶ T) (M : ModuleCat.{u} R) {P Q W : (Spec T).Modules}
+    (c : (Scheme.Modules.pullback (Spec.map φ)).obj ((tilde.functor R).obj M) ⟶ P)
+    (d : P ⟶ Q) (b : Q ⟶ W) :
+    (tildePullbackAdjunction φ).unit.app M ≫
+        (pullbackSections φ).map
+          ((c ≫ d) ≫ b : (tilde.functor R ⋙ Scheme.Modules.pullback (Spec.map φ)).obj M ⟶ W) =
+      tilde.toTildeΓNatIso.hom.app M ≫
+        moduleSpecΓFunctor.map
+          ((Scheme.Modules.pullbackPushforwardAdjunction (Spec.map φ)).unit.app
+              ((tilde.functor R).obj M) ≫
+            (Scheme.Modules.pushforward (Spec.map φ)).map ((c ≫ d) ≫ b)) :=
+  tildePullbackAdjunction_unit_comp_map_of φ M ((c ≫ d) ≫ b)
+
+/-- A morphism `t` followed by `F.map U` is `t ≫ F.map a` followed by `F.map b` when
+`U = a ≫ b`.  Used where the factors are concrete enough that rewriting with `U = a ≫ b` in place
+does not finish in the kernel. -/
+private theorem comp_map_eq_comp_map_comp_map_of_eq {C D : Type*} [Category* C] [Category* D]
+    (F : C ⥤ D) {W : D} {P Q R : C} (t : W ⟶ F.obj P) {U : P ⟶ R} {a : P ⟶ Q} {b : Q ⟶ R}
+    (e : U = a ≫ b) : t ≫ F.map U = (t ≫ F.map a) ≫ F.map b := by
+  rw [e, F.map_comp, Category.assoc]
+
 /-- The transpose, under `tildePullbackAdjunction (𝟙 A)`, of the composite that
 `tildePullbackIso_id_hom_app` claims the comparison of Tag 01I9 is. -/
 theorem tildePullbackAdjunction_unit_comp_map (M : ModuleCat.{u} A) :
@@ -370,10 +428,8 @@ theorem tildePullbackAdjunction_unit_comp_map (M : ModuleCat.{u} A) :
                     ((tilde.functor A).obj M) ≫
                   (Scheme.Modules.pullbackId (Spec A)).hom.app
                     ((tilde.functor A).obj M)) ≫
-                (tilde.functor A).map (extendUnitId M))) := by
-  rw [pullbackSections_map, tildePullbackAdjunction_unit_app,
-    CategoryTheory.Functor.map_comp moduleSpecΓFunctor]
-  exact Category.assoc _ _ _
+                (tilde.functor A).map (extendUnitId M))) :=
+  tildePullbackAdjunction_unit_comp_map_of_comp (𝟙 A) M _ _ _
 
 /-- That transpose, rewritten by `unit_comp_pushforward_tildeMap_unit_app` and split at the
 identity law for the direct image. -/
@@ -393,15 +449,9 @@ theorem tildePullbackAdjunction_unit_comp_map_eq (M : ModuleCat.{u} A) :
         moduleSpecΓFunctor.map
           ((pushforwardSpecIdIso A).inv.app
             ((tilde.functor A).obj
-              ((ModuleCat.extendScalars (𝟙 A : A ⟶ A).hom).obj M))) := by
-  rw [unit_comp_pushforward_tildeMap_unit_app]
-  refine Eq.trans ?_ (Category.assoc _ _ _).symm
-  exact congrArg (fun z => tilde.toTildeΓNatIso.hom.app M ≫ z)
-    (CategoryTheory.Functor.map_comp moduleSpecΓFunctor
-      ((tilde.functor A).map (extendUnitId M))
-      ((pushforwardSpecIdIso A).inv.app
-        ((tilde.functor A).obj
-          ((ModuleCat.extendScalars (𝟙 A : A ⟶ A).hom).obj M))))
+              ((ModuleCat.extendScalars (𝟙 A : A ⟶ A).hom).obj M))) :=
+  comp_map_eq_comp_map_comp_map_of_eq moduleSpecΓFunctor _
+    (unit_comp_pushforward_tildeMap_unit_app M)
 
 /-- And that is the unit of `extendScalarsTildeAdjunction (𝟙 A)`: the naturality of the unit of
 the tilde--global-sections adjunction moves the associated sheaf of `m ↦ 1 ⊗ m` across, and
@@ -428,6 +478,24 @@ theorem tildePullbackAdjunction_unit_comp_map_eq_unit (M : ModuleCat.{u} A) :
           (Category.assoc _ _ _))).trans
     (extendScalarsTildeAdjunction_unit_app M).symm
 
+/-- The comparison `tildePullbackIso φ` at `M` is a composite `(c ≫ d) ≫ b` as soon as the
+transpose of `(c ≫ d) ≫ b` under `tildePullbackAdjunction φ` is the unit of
+`extendScalarsTildeAdjunction φ`: by `Adjunction.unit_leftAdjointUniq_hom_app` the comparison
+has that transpose too, and a morphism out of the value of a left adjoint is determined by its
+transpose. Stated for an arbitrary ring map `φ`, where the kernel identifies the two spellings
+`(tilde.functor R ⋙ (Spec φ)^*).obj M` and `(Spec φ)^*.obj M̃` of the source (and the two of the
+target) cheaply; at `φ = 𝟙 A` it does not finish, so `tildePullbackIso_id_hom_app` is the
+instance of this lemma there. -/
+private theorem tildePullbackIso_hom_app_eq_comp_of_unit {R T : CommRingCat.{u}} (φ : R ⟶ T)
+    (M : ModuleCat.{u} R) {P Q : (Spec T).Modules}
+    (c : (Scheme.Modules.pullback (Spec.map φ)).obj ((tilde.functor R).obj M) ⟶ P) (d : P ⟶ Q)
+    (b : Q ⟶ (tilde.functor T).obj ((ModuleCat.extendScalars φ.hom).obj M))
+    (h : (tildePullbackAdjunction φ).unit.app M ≫ (pullbackSections φ).map ((c ≫ d) ≫ b) =
+      (extendScalarsTildeAdjunction φ).unit.app M) :
+    (tildePullbackIso φ).hom.app M = (c ≫ d) ≫ b :=
+  Stacks.Conormal.eq_of_unit_comp_map (tildePullbackAdjunction φ)
+    ((Adjunction.unit_leftAdjointUniq_hom_app _ _ M).trans h.symm)
+
 /-- **The affine base-change comparison of [Stacks, Tag 01I9] at the identity ring map.** The
 isomorphism `(Spec (𝟙 A))^* M̃ ≅ (A ⊗_A M)~` is the identity law for pullback followed by the
 associated sheaf of the unit `m ↦ 1 ⊗ m` of extension of scalars.
@@ -438,9 +506,10 @@ adjoints and so has no formula, *is* the composite of the two canonical maps tha
 
 The proof is the uniqueness itself:
 `CategoryTheory.Adjunction.unit_leftAdjointUniq_hom_app` evaluates the comparison after the unit
-of `tildePullbackAdjunction (𝟙 A)`, and `eq_of_unit_comp` says that this determines a morphism
-out of `(tilde.functor A ⋙ (Spec (𝟙 A))^*).obj M`; the four lemmas above evaluate the
-right-hand side there. -/
+of `tildePullbackAdjunction (𝟙 A)`, and `Stacks.Conormal.eq_of_unit_comp_map` says that this
+determines a morphism out of `(tilde.functor A ⋙ (Spec (𝟙 A))^*).obj M`. Both steps are taken
+for an arbitrary ring map in `tildePullbackIso_hom_app_eq_comp_of_unit`, of which this is the
+instance at `𝟙 A`; the three lemmas above evaluate the transpose of the right-hand side. -/
 @[stacks 01I9 "the affine base-change comparison at the identity ring map: the pullback of the
 associated sheaf along Spec of the identity ring map is the identity law for pullback followed
 by the associated sheaf of m ↦ 1 ⊗ m"]
@@ -448,15 +517,11 @@ theorem tildePullbackIso_id_hom_app (M : ModuleCat.{u} A) :
     (tildePullbackIso (𝟙 A)).hom.app M =
       ((Scheme.Modules.pullbackCongr (Spec.map_id A)).hom.app ((tilde.functor A).obj M) ≫
           (Scheme.Modules.pullbackId (Spec A)).hom.app ((tilde.functor A).obj M)) ≫
-        (tilde.functor A).map (extendUnitId M) := by
-  have key : (tildePullbackAdjunction (𝟙 A)).unit.app M ≫
-      (pullbackSections (𝟙 A)).map ((tildePullbackIso (𝟙 A)).hom.app M) =
-      (extendScalarsTildeAdjunction (𝟙 A)).unit.app M :=
-    Adjunction.unit_leftAdjointUniq_hom_app _ _ M
-  exact Stacks.Conormal.eq_of_unit_comp_map (tildePullbackAdjunction (𝟙 A))
-    (key.trans ((tildePullbackAdjunction_unit_comp_map M).trans
+        (tilde.functor A).map (extendUnitId M) :=
+  tildePullbackIso_hom_app_eq_comp_of_unit (𝟙 A) M _ _ _
+    ((tildePullbackAdjunction_unit_comp_map M).trans
       ((tildePullbackAdjunction_unit_comp_map_eq M).trans
-        (tildePullbackAdjunction_unit_comp_map_eq_unit M))).symm)
+        (tildePullbackAdjunction_unit_comp_map_eq_unit M)))
 
 end SpecIdTilde
 

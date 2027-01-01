@@ -88,7 +88,7 @@ when the corresponding family of natural transformations is a ph covering in the
 Stacks 0DFG. -/
 abbrev IsPHCoveringFamily (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (E : Covering (AlgebraicSpaces B S hS)) : Prop :=
-  IsPHCovering B S hS (fun i => (E.2.X i).1) (fun i => (E.2.f i).hom)
+  IsPHCovering B S hS (fun i => (E.2.X i).obj) (fun i => (E.2.f i).hom)
 
 end Space
 
@@ -153,7 +153,7 @@ abbrev Spaces (T : BigPHSpaceSite S) :=
 
 /-- The identity-on-schemes functor between the two sites' common cutoff categories. -/
 def schemesToFppf (T : BigPHSpaceSite S) : T.schemeSite.Schemes ⥤ T.fppfSite.Schemes where
-  obj X := ⟨X.1, by rw [← T.cutoff_eq]; exact X.2⟩
+  obj X := ⟨X.obj, by rw [← T.cutoff_eq]; exact X.property⟩
   map f := ObjectProperty.homMk f.hom
   map_id X := by ext; rfl
   map_comp f g := by ext; rfl
@@ -166,7 +166,7 @@ def schemeToSpace (T : BigPHSpaceSite S) : T.Schemes ⥤ T.Spaces :=
 /-- On objects, the canonical inclusion is the algebraic space represented by the scheme. -/
 @[simp]
 theorem schemeToSpace_obj_val (T : BigPHSpaceSite S) (X : T.Schemes) :
-    ((T.schemeToSpace).obj X).1 = yoneda.obj ((Over.post (schemesToFppf T)).obj X) := rfl
+    ((T.schemeToSpace).obj X).obj = yoneda.obj ((Over.post (schemesToFppf T)).obj X) := rfl
 
 /-- On morphisms, the canonical inclusion is the Yoneda image of the morphism. -/
 @[simp]

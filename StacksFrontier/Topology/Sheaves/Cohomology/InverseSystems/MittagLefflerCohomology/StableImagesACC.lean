@@ -56,10 +56,7 @@ attribute [local instance] Stacks.Cohomology.QuotientTowers.moduleFiltered
 
 attribute [local implicit_reducible] CategoryTheory.SingleFunctors.lift
   DerivedCategory.Plus.singleFunctors
-attribute [local implicit_reducible] DerivedCategory.Plus.Qh
 attribute [local implicit_reducible] DerivedCategory.Plus.homologyFunctor
-attribute [local implicit_reducible] HomologicalComplex.homologyFunctor
-attribute [local implicit_reducible] ComplexShape.embeddingUpNat
 attribute [local implicit_reducible] CategoryTheory.InjectiveResolution.cochainComplex
 attribute [local implicit_reducible] CategoryTheory.Functor.rightDerivedPlus
 
@@ -83,9 +80,9 @@ private theorem idealMultiple_map_epi (J : Ideal A)
     have hmap : (J • (⊤ : Submodule A (P.obj U))).map f =
         J • (⊤ : Submodule A (Q.obj U)) := by
       rw [Submodule.map_smul'', Submodule.map_top, LinearMap.range_eq_top.mpr hf]
-    have hy : y.1 ∈ (J • (⊤ : Submodule A (P.obj U))).map f := by
+    have hy : y.val ∈ (J • (⊤ : Submodule A (P.obj U))).map f := by
       rw [hmap]
-      exact y.2
+      exact y.property
     obtain ⟨x, hx, hfx⟩ := Submodule.mem_map.mp hy
     exact ⟨⟨x, hx⟩, Subtype.ext hfx⟩
   exact NatTrans.epi_of_epi_app β
@@ -129,11 +126,11 @@ private theorem powerSheafCompare_ι
     (idealMultipleInclusion (I ^ m) (I ^ n) (Ideal.pow_le_pow_right hnm))
   let αn := Functor.whiskerLeft F.obj (idealMultipleι (I ^ n))
   let αm := Functor.whiskerLeft F.obj (idealMultipleι (I ^ m))
-  show (presheafToSheaf J (ModuleCat.{v} A)).map β ≫
+  change (presheafToSheaf J (ModuleCat.{v} A)).map β ≫
       (adj.homEquiv _ F).symm αn = (adj.homEquiv _ F).symm αm
   apply (adj.homEquiv _ F).injective
   simp only [adj.homEquiv_naturality_left, Equiv.apply_symm_apply]
-  show (Functor.whiskerLeft F.obj
+  change (Functor.whiskerLeft F.obj
       (idealMultipleInclusion (I ^ m) (I ^ n) (Ideal.pow_le_pow_right hnm)) ≫
         Functor.whiskerLeft F.obj (idealMultipleι (I ^ n))) =
       Functor.whiskerLeft F.obj (idealMultipleι (I ^ m))
@@ -395,19 +392,19 @@ private def quotientScalarIntervalMap
     (hF : IsQuotientTower I F) (j k : ℕ) (a : ↥(I ^ k))
     (g : F.obj (op j) ⟶ F.obj (op (k + j)))
     (hg : F.map (homOfLE (Nat.le_add_left j k)).op ≫ g =
-      a.1 • 𝟙 (F.obj (op (k + j)))) :
+      a.val • 𝟙 (F.obj (op (k + j)))) :
     quotientTowerInterval I F hF j (k + j + 1)
         ((Nat.le_add_left j k).trans (Nat.le_succ (k + j))) ⟶
       quotientTowerInterval I F hF (k + j) (k + j + 1) (Nat.le_succ _) := by
   let h := (Nat.le_add_left j k).trans (Nat.le_succ (k + j))
   exact
     { τ₁ := powerSheafSMul I k (j + 1) a (F.obj (op (k + j + 1)))
-      τ₂ := a.1 • 𝟙 _
+      τ₂ := a.val • 𝟙 _
       τ₃ := g
       comm₁₂ := powerSheafSMul_ι I k (j + 1) a _
       comm₂₃ := by
         symm
-        change F.map (homOfLE h).op ≫ g = (a.1 • 𝟙 _) ≫ F.map _
+        change F.map (homOfLE h).op ≫ g = (a.val • 𝟙 _) ≫ F.map _
         rw [map_homOfLE_trans F (Nat.le_add_left j k) (Nat.le_succ (k + j)), Category.assoc, hg,
           Linear.comp_smul, Linear.smul_comp, Category.comp_id, Category.id_comp] }
 
@@ -429,11 +426,11 @@ private lemma quotientBoundary_smul
     (x : (cohomology p).obj (F.obj (op j)))
     (g : F.obj (op j) ⟶ F.obj (op (k + j)))
     (hg : F.map (homOfLE (Nat.le_add_left j k)).op ≫ g =
-      a.1 • 𝟙 (F.obj (op (k + j)))) :
+      a.val • 𝟙 (F.obj (op (k + j)))) :
     stableImageSumι I F (p + 1)
       (DirectSum.of (fun i => AssociatedGraded.piece (M := A) I i) k
         (AssociatedGraded.mk I k
-          ⟨a.1, by simpa only [AssociatedGraded.ring_power_eq] using a.2⟩) •
+          ⟨a.val, by simpa only [AssociatedGraded.ring_power_eq] using a.property⟩) •
         DirectSum.of (fun i => stableImage I F (p + 1) i) (j + 1)
           ⟨(δ (quotientTowerInterval I F hF j (j + 1) (Nat.le_succ j))
             (quotientTowerInterval_shortExact I F hF j (j + 1) (Nat.le_succ j))).hom x,
@@ -485,14 +482,14 @@ private noncomputable def derivedCohomologyBoundary
     (G.rightDerivedPlus (p : ℤ)).obj S.X₃ ⟶
       (G.rightDerivedPlus ((p + 1 : ℕ) : ℤ)).obj S.X₁ := by
   letI : G.rightDerivedFunctorPlus.CommShift ℤ :=
-    Functor.IsRightDerivedFunctor.commShift _ G.rightDerivedFunctorPlusUnit
+    Functor.IsRightDerivedFunctor.commShift _ G.rightDerivedFunctorPlusUnith
       (HomotopyCategory.Plus.quasiIso C) ℤ
-  letI : NatTrans.CommShift G.rightDerivedFunctorPlusUnit ℤ :=
-    Functor.IsRightDerivedFunctor.natTrans_commShift _ G.rightDerivedFunctorPlusUnit
+  letI : NatTrans.CommShift G.rightDerivedFunctorPlusUnith ℤ :=
+    Functor.IsRightDerivedFunctor.natTrans_commShift _ G.rightDerivedFunctorPlusUnith
       (HomotopyCategory.Plus.quasiIso C) ℤ
   letI : G.rightDerivedFunctorPlus.IsTriangulated :=
     Functor.isTriangulated_of_isRightDerivedFunctor_mapHomotopyCategoryPlus
-      G _ G.rightDerivedFunctorPlusUnit
+      G _ G.rightDerivedFunctorPlusUnith
   let d := (singleFunctorPlusDelta (C := C)).comp G.rightDerivedFunctorPlus
   let T := Triangle.mk ((DerivedCategory.Plus.singleFunctor C 0 ⋙
       G.rightDerivedFunctorPlus).map S.f)
@@ -515,14 +512,14 @@ private theorem derivedCohomologyBoundary_exact_and_naturality
           (G.rightDerivedPlus ((p + 1 : ℕ) : ℤ)).map φ.τ₁ := by
   let RF := G.rightDerivedFunctorPlus
   let : G.rightDerivedFunctorPlus.CommShift ℤ :=
-    Functor.IsRightDerivedFunctor.commShift _ G.rightDerivedFunctorPlusUnit
+    Functor.IsRightDerivedFunctor.commShift _ G.rightDerivedFunctorPlusUnith
       (HomotopyCategory.Plus.quasiIso C) ℤ
-  let : NatTrans.CommShift G.rightDerivedFunctorPlusUnit ℤ :=
-    Functor.IsRightDerivedFunctor.natTrans_commShift _ G.rightDerivedFunctorPlusUnit
+  let : NatTrans.CommShift G.rightDerivedFunctorPlusUnith ℤ :=
+    Functor.IsRightDerivedFunctor.natTrans_commShift _ G.rightDerivedFunctorPlusUnith
       (HomotopyCategory.Plus.quasiIso C) ℤ
   let : G.rightDerivedFunctorPlus.IsTriangulated :=
     Functor.isTriangulated_of_isRightDerivedFunctor_mapHomotopyCategoryPlus
-      G _ G.rightDerivedFunctorPlusUnit
+      G _ G.rightDerivedFunctorPlusUnith
   let d := (singleFunctorPlusDelta (C := C)).comp RF
   let δ : ∀ {T : ShortComplex C}, T.ShortExact → ∀ i : ℕ,
       (G.rightDerivedPlus (i : ℤ)).obj T.X₃ ⟶
@@ -601,9 +598,9 @@ private def resolutionDerivedIso
       DerivedCategory.Plus.Qh.obj ((F.mapHomotopyCategoryPlus).obj (resolutionPlus I)) := by
   have : ∀ n : ℤ, Injective ((resolutionPlus I).obj.as.X n) := fun n =>
     inferInstanceAs (Injective (I.cochainComplex.X n))
-  have : IsIso (F.rightDerivedFunctorPlusUnit.app (resolutionPlus I)) := inferInstance
+  have : IsIso (F.rightDerivedFunctorPlusUnith.app (resolutionPlus I)) := inferInstance
   exact F.rightDerivedFunctorPlus.mapIso (resolutionSingleIso I) ≪≫
-    (asIso (F.rightDerivedFunctorPlusUnit.app (resolutionPlus I))).symm
+    (asIso (F.rightDerivedFunctorPlusUnith.app (resolutionPlus I))).symm
 
 private lemma resolutionDerivedIso_naturality
     {C D : Type*} [Category C] [Abelian C] [HasDerivedCategory C]
@@ -617,19 +614,19 @@ private lemma resolutionDerivedIso_naturality
         DerivedCategory.Plus.Qh.map (F.mapHomotopyCategoryPlus.map (resolutionPlusMap φ)) := by
   have : ∀ n : ℤ, Injective ((resolutionPlus J).obj.as.X n) := fun n =>
     inferInstanceAs (Injective (J.cochainComplex.X n))
-  have : IsIso (F.rightDerivedFunctorPlusUnit.app (resolutionPlus J)) := inferInstance
+  have : IsIso (F.rightDerivedFunctorPlusUnith.app (resolutionPlus J)) := inferInstance
   dsimp only [resolutionDerivedIso, Iso.trans_hom, Functor.mapIso_hom, Iso.symm_hom,
     asIso_inv]
   rw [← Category.assoc, ← Functor.map_comp, resolutionSingleIso_naturality φ,
     Functor.map_comp]
   simp only [Category.assoc]
   apply congrArg (fun t => F.rightDerivedFunctorPlus.map (resolutionSingleIso I).hom ≫ t)
-  apply (cancel_mono (F.rightDerivedFunctorPlusUnit.app (resolutionPlus J))).mp
+  apply (cancel_mono (F.rightDerivedFunctorPlusUnith.app (resolutionPlus J))).mp
   simp only [Category.assoc, IsIso.inv_hom_id, Category.comp_id]
-  have hnat := F.rightDerivedFunctorPlusUnit.naturality (resolutionPlusMap φ)
+  have hnat := F.rightDerivedFunctorPlusUnith.naturality (resolutionPlusMap φ)
   change DerivedCategory.Plus.Qh.map (F.mapHomotopyCategoryPlus.map (resolutionPlusMap φ)) ≫
-    F.rightDerivedFunctorPlusUnit.app (resolutionPlus J) =
-      F.rightDerivedFunctorPlusUnit.app (resolutionPlus I) ≫
+    F.rightDerivedFunctorPlusUnith.app (resolutionPlus J) =
+      F.rightDerivedFunctorPlusUnith.app (resolutionPlus I) ≫
         F.rightDerivedFunctorPlus.map (DerivedCategory.Plus.Qh.map (resolutionPlusMap φ)) at hnat
   rw [hnat]
   simp
@@ -740,7 +737,7 @@ private lemma mappedResolutionHomologyIso_naturality
         HomologicalComplex.homologyMap ((F.mapHomologicalComplex _).map φ.hom) p := by
   dsimp only [mappedResolutionHomologyIso, Iso.trans_hom, Functor.mapIso_hom]
   simp only [Functor.map_comp, Category.assoc]
-  show (DerivedCategory.homologyFunctor D (p : ℤ)).map
+  change (DerivedCategory.homologyFunctor D (p : ℤ)).map
     (DerivedCategory.Qh.map ((HomotopyCategory.Plus.ι D).map
       (F.mapHomotopyCategoryPlus.map (resolutionPlusMap φ)))) ≫ _ = _
   rw [← Functor.map_comp_assoc, ← Functor.map_comp, mappedResolutionQuotientIso_naturality F φ,
@@ -999,13 +996,13 @@ private lemma tower_range_eq_of_boundary_correction
     obtain ⟨y, hy, hδ⟩ := hc i n hn x
     have hx : x - y ∈ LinearMap.range t := by
       rw [hex]
-      show δ n (x - y) = 0
+      change δ n (x - y) = 0
       rw [map_sub, hδ, sub_self]
     obtain ⟨w, hw⟩ := hx
     refine ⟨w, ?_⟩
-    show g (t w) = g x
+    change g (t w) = g x
     rw [hw, map_sub]
-    show g x - (M.map _).hom y = g x
+    change g x - (M.map _).hom y = g x
     rw [hy, sub_zero]
 
 private lemma rightDerived_map_zero
@@ -1060,7 +1057,7 @@ private lemma uniform_correction_of_boundary
     if h : i ≤ n then LinearMap.ker (H.map (F.map (homOfLE h).op)).hom else ⊤
   have hπι : ∀ n x, π n (ι n x) = x := by
     intro n x
-    show (DirectSum.of (fun i => stableImage I F (p + 1) i) (n + 1) x) (n + 1) = x
+    change (DirectSum.of (fun i => stableImage I F (p + 1) i) (n + 1) x) (n + 1) = x
     exact DirectSum.of_eq_same _ _
   have hkill : ∀ (c i n j : ℕ), c + i + 1 ≤ n → j ≤ c →
       ∀ (x : M j) (a : AssociatedGraded.gradedRing I),
@@ -1078,13 +1075,14 @@ private lemma uniform_correction_of_boundary
     | of k a =>
       induction a using Quotient.inductionOn with
       | h a =>
-        let a' : ↥(I ^ k) := ⟨a.1, by simpa only [AssociatedGraded.ring_power_eq] using a.2⟩
+        let a' : ↥(I ^ k) :=
+          ⟨a.val, by simpa only [AssociatedGraded.ring_power_eq] using a.property⟩
         obtain ⟨g, hg⟩ := quotientTower_exists_scalar_lift I F hF j (k + j)
-          (Nat.le_add_left j k) a'.1 (by simp)
+          (Nat.le_add_left j k) a'.val (by simp)
         have he := quotientBoundary_smul I F hF p δ hδ haction j k a' x g hg
         have heval := congrArg (fun z => z (n + 1)) he
         rw [stableImageSumι_apply] at heval
-        change (π n (DirectSum.of _ k (AssociatedGraded.mk I k a) • ι j (d j x))).1 =
+        change (π n (DirectSum.of _ k (AssociatedGraded.mk I k a) • ι j (d j x))).val =
           (DirectSum.of (fun i => (cohomology (p + 1)).obj
             (powerSheaf I i (F.obj (op i)))) (k + j + 1)
               (b (k + j) ((H.map g).hom x))) (n + 1) at heval
@@ -1093,24 +1091,24 @@ private lemma uniform_correction_of_boundary
           refine Submodule.mem_map.mpr ⟨(H.map g).hom x, ?_, ?_⟩
           · dsimp only [K]
             rw [dite_eq_left (by omega)]
-            show (H.map (F.map (homOfLE (show i ≤ k + j by omega)).op)).hom
+            change (H.map (F.map (homOfLE (show i ≤ k + j by omega)).op)).hom
               ((H.map g).hom x) = 0
             have hz := quotientTower_scalar_lift_comp_eq_zero I F hF j (k + j) i
-              (Nat.le_add_left j k) (by omega) a'.1
-              (Ideal.pow_le_pow_right (by omega : i + 1 ≤ k) a'.2) g hg
-            show (H.map g ≫ H.map (F.map (homOfLE (show i ≤ k + j by omega)).op)).hom x = 0
+              (Nat.le_add_left j k) (by omega) a'.val
+              (Ideal.pow_le_pow_right (by omega : i + 1 ≤ k) a'.property) g hg
+            change (H.map g ≫ H.map (F.map (homOfLE (show i ≤ k + j by omega)).op)).hom x = 0
             rw [← H.map_comp, hz]
             have hz' : H.map (0 : F.obj (op j) ⟶ F.obj (op i)) = 0 :=
               rightDerived_map_zero ((sheafSections (Opens.grothendieckTopology X)
                 (ModuleCat.{v} A)).obj (op ⊤)) p _ _
             exact congrArg (fun t => t.hom x) hz'
           · apply Subtype.ext
-            show b (k + j) ((H.map g).hom x) =
-              (π (k + j) (DirectSum.of _ k (AssociatedGraded.mk I k a) • ι j (d j x))).1
+            change b (k + j) ((H.map g).hom x) =
+              (π (k + j) (DirectSum.of _ k (AssociatedGraded.mk I k a) • ι j (d j x))).val
             simpa only [DirectSum.of_eq_same] using heval.symm
         · have hz : π n (DirectSum.of _ k (AssociatedGraded.mk I k a) • ι j (d j x)) = 0 := by
             apply Subtype.ext
-            show (π n (DirectSum.of _ k (AssociatedGraded.mk I k a) • ι j (d j x))).1 = 0
+            change (π n (DirectSum.of _ k (AssociatedGraded.mk I k a) • ι j (d j x))).val = 0
             simpa [DirectSum.of_apply, hkn] using heval
           rw [show (⟦a⟧ : AssociatedGraded.piece (M := A) I k) =
             AssociatedGraded.mk I k a from rfl, hz]

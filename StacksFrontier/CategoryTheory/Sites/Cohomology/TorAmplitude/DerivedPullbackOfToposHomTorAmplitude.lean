@@ -122,7 +122,7 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 attribute [local instance] hasLeftDerivedFunctor_pullbackOnHomotopy
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
@@ -140,8 +140,8 @@ A complex `K` of flat `O'`-modules concentrated in `[a, b]` is bounded above, he
 Stacks 06YQ, so `Lf^* K ≅ f^* K` by the computation clause of Stacks 06YY; `f^* K` has flat
 terms by Stacks 05VD and still vanishes outside `[a, b]`. -/
 theorem hasTorAmplitude_derivedPullbackOfToposHom (f : RingedToposHom X Y)
-    (T : DerivedTensorProduct Y.toRingedSite) (T' : DerivedTensorProduct X.toRingedSite)
-    (E : RingedSite.DerivedModules Y.toRingedSite) (a b : ℤ)
+    (T : DerivedTensorProduct Y) (T' : DerivedTensorProduct X)
+    (E : RingedSite.DerivedModules Y) (a b : ℤ)
     (hamp : HasTorAmplitude T E a b) :
     HasTorAmplitude T' ((derivedPullback f).obj E) a b := by
   refine hasTorAmplitude_obj_of_preservesFlatRepresentatives (derivedPullback f)
@@ -170,8 +170,8 @@ theorem hasTorAmplitude_derivedPullbackOfToposHom (f : RingedToposHom X Y)
 /-- **Finite Tor dimension is preserved by derived pullback along an arbitrary morphism of
 ringed topoi**, Stacks 08H5 for the predicate of Stacks 08FZ (2). -/
 theorem hasFiniteTorDimension_derivedPullbackOfToposHom (f : RingedToposHom X Y)
-    (T : DerivedTensorProduct Y.toRingedSite) (T' : DerivedTensorProduct X.toRingedSite)
-    (E : RingedSite.DerivedModules Y.toRingedSite) (h : HasFiniteTorDimension T E) :
+    (T : DerivedTensorProduct Y) (T' : DerivedTensorProduct X)
+    (E : RingedSite.DerivedModules Y) (h : HasFiniteTorDimension T E) :
     HasFiniteTorDimension T' ((derivedPullback f).obj E) := by
   obtain ⟨a, b, hamp⟩ := h
   exact ⟨a, b, hasTorAmplitude_derivedPullbackOfToposHom f T T' E a b hamp⟩

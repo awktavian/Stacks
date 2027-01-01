@@ -3,8 +3,7 @@ public import StacksCore.Algebra.Homology.SpectralSequence.Tower
 public import StacksFrontier.AlgebraicGeometry.Descent.SectionsPullbackComparison.Comparison
 public import StacksFrontier.AlgebraicGeometry.Descent.SectionsPullbackComparison.PullbackSection
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.ArtinSchreierSequence.AdditiveSheaf
-public import
-  StacksFrontier.AlgebraicGeometry.EtaleCohomology.CechComparison.SmallEtaleAssociatedSheafRestriction
+public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.CechComparison.SmallEtaleAssociatedSheafRestriction
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.Comparison.ZariskiRestriction
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.EtaleZariskiCohomology
 public import StacksFrontier.AlgebraicGeometry.EulerCharAdditivity.Basic
@@ -51,6 +50,10 @@ the image of `a` in `Γ(X, 𝒪_X)`. When `k` is algebraically closed of charact
 * `Stacks.ArtinSchreier.surjective_sheafH_map_artinSchreierMap`: `F - 1` is surjective on
   `Hᵈ(X_étale, 𝐆_a)`.
 -/
+
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
 
 @[expose] public noncomputable section
 
@@ -157,7 +160,8 @@ section OverField
 open Stacks.Sheaves.UniverseLift
 
 variable (k : Type u) [Field k] {X} (f : X ⟶ Spec (.of k))
-  [HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+  [haveI := AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X;
+    HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
 
 /-- **The comparison of `Hⁿ⁺¹(X, 𝒪_X)` with the étale cohomology of `𝐆_a`**, for a scheme over
 a field, with the `k`-vector space structure on the source. -/
@@ -304,7 +308,8 @@ whose cohomology `Hᵈ(X, 𝒪_X)` is a finite-dimensional `k`-vector space. -/
 theorem surjective_sheafH_map_artinSchreierMap {p : ℕ} (hp : p.Prime) (k : Type u) [Field k]
     [IsAlgClosed k] [CharP k p] {X : Scheme.{u}} (f : X ⟶ Spec (.of k))
     (hX : (p : Γ(X, ⊤)) = 0)
-    [HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})] (d : ℕ)
+    [haveI := AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X;
+      HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})] (d : ℕ)
     (hfin : FiniteDimensional k
       (cohomologyOverField k f (SheafOfModules.unit X.ringCatSheaf) d)) :
     Function.Surjective (Sheaf.H.map (artinSchreierMap.{u, v} X hp hX) d) := by

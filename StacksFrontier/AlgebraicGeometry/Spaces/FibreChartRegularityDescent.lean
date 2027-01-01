@@ -91,8 +91,8 @@ consumes a regular sequence, so the two together are the last three steps of the
 proof. -/
 theorem isRegular_chartFiber_of_isRegular_etaleLocalRing
     {Xs Fs : AlgebraicSpaces B S hS} (ξ : Fs ⟶ Xs)
-    {z : GeometricPoint B S hS Fs.1} (N : SmallEtaleNeighborhood z)
-    (Uch : SmallEtale B S hS Xs.1) (gNU : N.chart.obj.left ⟶ Uch.obj.left)
+    {z : GeometricPoint B S hS Fs.obj} (N : SmallEtaleNeighborhood z)
+    (Uch : SmallEtale B S hS Xs.obj) (gNU : N.chart.obj.left ⟶ Uch.obj.left)
     (hsq : N.chart.obj.hom ≫ ξ.hom = yoneda.map gNU ≫ Uch.obj.hom)
     {V : BigFppfOver B S hS} (gUV : Uch.obj.left ⟶ V)
     {k' : Type u} [Field k'] {v : (BigFppfOver.toScheme B S hS).obj V}
@@ -104,29 +104,29 @@ theorem isRegular_chartFiber_of_isRegular_etaleLocalRing
           ((BigFppfOver.toScheme B S hS).map gUV).fiberι v =
         (BigFppfOver.toScheme B S hS).map gNU)
     {r : ℕ} (fs : Fin r → (SheafOfModules.unit (structureRingSheaf B S hS Xs)).sections)
-    (hreg : RingTheory.Sequence.IsRegular (etaleLocalRing B S hS Fs.1 z)
-      (List.ofFn fun i : Fin r => etaleLocalRingMap Fs.2 ξ.hom z
-        (etaleLocalRingGerm B S hS Xs.1 (geometricPointMap ξ.hom z)
+    (hreg : RingTheory.Sequence.IsRegular (etaleLocalRing B S hS Fs.obj z)
+      (List.ofFn fun i : Fin r => etaleLocalRingMap Fs.property ξ.hom z
+        (etaleLocalRingGerm B S hS Xs.obj (geometricPointMap ξ.hom z)
           (op (targetNeighborhood B S hS N Uch gNU hsq)) ((fs i).eval (op Uch))))) :
     RingTheory.Sequence.IsRegular
       ((((BigFppfOver.toScheme B S hS).map gUV).fiber
           ((BigFppfOver.toScheme B S hS).map gUV
             ((BigFppfOver.toScheme B S hS).map gNU
-              (chartPoint B S hS Fs.1 N)))).presheaf.stalk
+              (chartPoint B S hS Fs.obj N)))).presheaf.stalk
         (((BigFppfOver.toScheme B S hS).map gUV).asFiber
-          ((BigFppfOver.toScheme B S hS).map gNU (chartPoint B S hS Fs.1 N))))
+          ((BigFppfOver.toScheme B S hS).map gNU (chartPoint B S hS Fs.obj N))))
       (List.ofFn fun i : Fin r =>
         ((((BigFppfOver.toScheme B S hS).map gUV).fiberι
               ((BigFppfOver.toScheme B S hS).map gUV
                 ((BigFppfOver.toScheme B S hS).map gNU
-                  (chartPoint B S hS Fs.1 N)))).stalkMap
+                  (chartPoint B S hS Fs.obj N)))).stalkMap
             (((BigFppfOver.toScheme B S hS).map gUV).asFiber
-              ((BigFppfOver.toScheme B S hS).map gNU (chartPoint B S hS Fs.1 N)))).hom
+              ((BigFppfOver.toScheme B S hS).map gNU (chartPoint B S hS Fs.obj N)))).hom
           ((((BigFppfOver.toScheme B S hS).map gUV).fiberι_asFiber
                 ((BigFppfOver.toScheme B S hS).map gNU
-                  (chartPoint B S hS Fs.1 N))).symm ▸
+                  (chartPoint B S hS Fs.obj N))).symm ▸
             ((chartScheme Uch).presheaf.germ ⊤
-              ((BigFppfOver.toScheme B S hS).map gNU (chartPoint B S hS Fs.1 N)) trivial
+              ((BigFppfOver.toScheme B S hS).map gNU (chartPoint B S hS Fs.obj N)) trivial
               ((fs i).eval (op Uch))))) := by
   have he2 : (e.hom ≫ pullback.fst
         (((BigFppfOver.toScheme B S hS).map gUV).fiberToSpecResidueField v) (Spec.map φ)) ≫
@@ -137,16 +137,16 @@ theorem isRegular_chartFiber_of_isRegular_etaleLocalRing
   have hfib : ((BigFppfOver.toScheme B S hS).map gUV).fiberι v
       ((e.hom ≫ pullback.fst
         (((BigFppfOver.toScheme B S hS).map gUV).fiberToSpecResidueField v) (Spec.map φ))
-          (chartPoint B S hS Fs.1 N)) =
-      (BigFppfOver.toScheme B S hS).map gNU (chartPoint B S hS Fs.1 N) := by
-    exact congrArg (· (chartPoint B S hS Fs.1 N)) he2
+          (chartPoint B S hS Fs.obj N)) =
+      (BigFppfOver.toScheme B S hS).map gNU (chartPoint B S hS Fs.obj N) := by
+    exact congrArg (· (chartPoint B S hS Fs.obj N)) he2
   have hcv : (BigFppfOver.toScheme B S hS).map gUV
-      ((BigFppfOver.toScheme B S hS).map gNU (chartPoint B S hS Fs.1 N)) = v := by
+      ((BigFppfOver.toScheme B S hS).map gNU (chartPoint B S hS Fs.obj N)) = v := by
     rw [← hfib]
     have hmem : ((BigFppfOver.toScheme B S hS).map gUV).fiberι v
         ((e.hom ≫ pullback.fst
           (((BigFppfOver.toScheme B S hS).map gUV).fiberToSpecResidueField v) (Spec.map φ))
-            (chartPoint B S hS Fs.1 N)) ∈
+            (chartPoint B S hS Fs.obj N)) ∈
         ((BigFppfOver.toScheme B S hS).map gUV) ⁻¹' {v} :=
       ((BigFppfOver.toScheme B S hS).map gUV).range_fiberι v ▸ Set.mem_range_self _
     simpa using hmem
@@ -156,10 +156,10 @@ theorem isRegular_chartFiber_of_isRegular_etaleLocalRing
   have hasF : (e.hom ≫ pullback.fst
         (((BigFppfOver.toScheme B S hS).map gUV).fiberToSpecResidueField
           ((BigFppfOver.toScheme B S hS).map gUV
-            ((BigFppfOver.toScheme B S hS).map gNU (chartPoint B S hS Fs.1 N))))
-        (Spec.map φ)) (chartPoint B S hS Fs.1 N) =
+            ((BigFppfOver.toScheme B S hS).map gNU (chartPoint B S hS Fs.obj N))))
+        (Spec.map φ)) (chartPoint B S hS Fs.obj N) =
       ((BigFppfOver.toScheme B S hS).map gUV).asFiber
-        ((BigFppfOver.toScheme B S hS).map gNU (chartPoint B S hS Fs.1 N)) := by
+        ((BigFppfOver.toScheme B S hS).map gNU (chartPoint B S hS Fs.obj N)) := by
     refine (((BigFppfOver.toScheme B S hS).map gUV).fiberι _).isEmbedding.injective ?_
     rw [Scheme.Hom.fiberι_asFiber]
     exact hfib
@@ -167,37 +167,37 @@ theorem isRegular_chartFiber_of_isRegular_etaleLocalRing
   -- the statement becomes a reflexivity
   suffices hgen : ∀ (y : ((BigFppfOver.toScheme B S hS).map gUV).fiber
         ((BigFppfOver.toScheme B S hS).map gUV
-          ((BigFppfOver.toScheme B S hS).map gNU (chartPoint B S hS Fs.1 N))))
+          ((BigFppfOver.toScheme B S hS).map gNU (chartPoint B S hS Fs.obj N))))
       (p : chartScheme Uch)
       (hp : ((BigFppfOver.toScheme B S hS).map gUV).fiberι
         ((BigFppfOver.toScheme B S hS).map gUV
-          ((BigFppfOver.toScheme B S hS).map gNU (chartPoint B S hS Fs.1 N))) y = p)
+          ((BigFppfOver.toScheme B S hS).map gNU (chartPoint B S hS Fs.obj N))) y = p)
       (_ : (e.hom ≫ pullback.fst
         (((BigFppfOver.toScheme B S hS).map gUV).fiberToSpecResidueField
           ((BigFppfOver.toScheme B S hS).map gUV
-            ((BigFppfOver.toScheme B S hS).map gNU (chartPoint B S hS Fs.1 N))))
-        (Spec.map φ)) (chartPoint B S hS Fs.1 N) = y)
-      (_ : p = (BigFppfOver.toScheme B S hS).map gNU (chartPoint B S hS Fs.1 N)),
+            ((BigFppfOver.toScheme B S hS).map gNU (chartPoint B S hS Fs.obj N))))
+        (Spec.map φ)) (chartPoint B S hS Fs.obj N) = y)
+      (_ : p = (BigFppfOver.toScheme B S hS).map gNU (chartPoint B S hS Fs.obj N)),
       RingTheory.Sequence.IsRegular
         ((((BigFppfOver.toScheme B S hS).map gUV).fiber
             ((BigFppfOver.toScheme B S hS).map gUV
               ((BigFppfOver.toScheme B S hS).map gNU
-                (chartPoint B S hS Fs.1 N)))).presheaf.stalk y)
+                (chartPoint B S hS Fs.obj N)))).presheaf.stalk y)
         (List.ofFn fun i : Fin r =>
           ((((BigFppfOver.toScheme B S hS).map gUV).fiberι
                 ((BigFppfOver.toScheme B S hS).map gUV
                   ((BigFppfOver.toScheme B S hS).map gNU
-                    (chartPoint B S hS Fs.1 N)))).stalkMap y).hom
+                    (chartPoint B S hS Fs.obj N)))).stalkMap y).hom
             (hp.symm ▸ ((chartScheme Uch).presheaf.germ ⊤ p trivial ((fs i).eval (op Uch))))) by
     exact hgen _ _ (((BigFppfOver.toScheme B S hS).map gUV).fiberι_asFiber _) hasF rfl
   intro y p hp hy hpu
   subst hy
   subst hp
-  refine (isRegular_map_etaleLocalRing_iff_fiber_extendResidueField B S hS Fs.1 Fs.2 N
+  refine (isRegular_map_etaleLocalRing_iff_fiber_extendResidueField B S hS Fs.obj Fs.property N
     ((BigFppfOver.toScheme B S hS).map gUV) _ φ e.hom _).mp ?_
   rw [List.map_ofFn]
-  refine (iff_of_eq (congrArg (fun l : List ↥(etaleLocalRing B S hS Fs.1 z) =>
-    RingTheory.Sequence.IsRegular ↥(etaleLocalRing B S hS Fs.1 z) l)
+  refine (iff_of_eq (congrArg (fun l : List ↥(etaleLocalRing B S hS Fs.obj z) =>
+    RingTheory.Sequence.IsRegular ↥(etaleLocalRing B S hS Fs.obj z) l)
     (congrArg List.ofFn (funext fun i => ?_)))).mpr hreg
   have hsec : (Scheme.Γ.map (e.hom ≫ pullback.fst
           (((BigFppfOver.toScheme B S hS).map gUV).fiberToSpecResidueField _)
@@ -213,21 +213,21 @@ theorem isRegular_chartFiber_of_isRegular_etaleLocalRing
       rw [← Functor.map_comp, ← op_comp, he2]
     exact ConcreteCategory.congr_hom h ((fs i).eval (op Uch))
   simp only [RingHom.coe_comp, Function.comp_apply]
-  refine Eq.trans (congrArg (chartLocalRingToEtaleLocalRing B S hS Fs.1 Fs.2 N)
+  refine Eq.trans (congrArg (chartLocalRingToEtaleLocalRing B S hS Fs.obj Fs.property N)
     (Eq.trans (congrArg (fun y => ((e.hom ≫ pullback.fst
             (((BigFppfOver.toScheme B S hS).map gUV).fiberToSpecResidueField _)
-            (Spec.map φ)).stalkMap (chartPoint B S hS Fs.1 N)).hom y)
+            (Spec.map φ)).stalkMap (chartPoint B S hS Fs.obj N)).hom y)
         (Scheme.Hom.germ_stalkMap_apply (((BigFppfOver.toScheme B S hS).map gUV).fiberι _) ⊤ _
           trivial ((fs i).eval (op Uch))))
       (Eq.trans (Scheme.Hom.germ_stalkMap_apply (e.hom ≫ pullback.fst
             (((BigFppfOver.toScheme B S hS).map gUV).fiberToSpecResidueField _)
-            (Spec.map φ)) ⊤ (chartPoint B S hS Fs.1 N) trivial _)
-        (congrArg ((chartScheme N.chart).presheaf.germ ⊤ (chartPoint B S hS Fs.1 N) trivial)
+            (Spec.map φ)) ⊤ (chartPoint B S hS Fs.obj N) trivial _)
+        (congrArg ((chartScheme N.chart).presheaf.germ ⊤ (chartPoint B S hS Fs.obj N) trivial)
           hsec)))) ?_
   refine Eq.trans (etaleLocalRingMap_chartLocalRingToEtaleLocalRing_germ B S hS ξ z N
     (targetNeighborhood B S hS N Uch gNU hsq) gNU hsq rfl ((fs i).eval (op Uch))).symm ?_
-  exact congrArg (etaleLocalRingMap Fs.2 ξ.hom z)
-    (chartLocalRingToEtaleLocalRing_germ B S hS Xs.1 Xs.2
+  exact congrArg (etaleLocalRingMap Fs.property ξ.hom z)
+    (chartLocalRingToEtaleLocalRing_germ B S hS Xs.obj Xs.property
       (targetNeighborhood B S hS N Uch gNU hsq) ((fs i).eval (op Uch)))
 
 end AlgebraicGeometry.Space

@@ -50,11 +50,11 @@ contraction onto `a` from `f` and the chosen cartesian lift of `g`, is the gluin
 `a` and `f` read at `(ε, ε ≫ g)`, followed by the chosen cartesian lift of `ε ≫ g`. -/
 lemma pullbackMap_contract_inv_pullbackMap {V W Z : 𝒮} {f : V ⟶ U} (hf : R f) (g : W ⟶ V)
     {a : W ⟶ U} (ha : R a) (hga : g ≫ f = a) (ε : Z ⟶ W) :
-    IsPreFibered.pullbackMap (D.obj a ha).2 ε ≫
+    IsPreFibered.pullbackMap (D.obj a ha).property ε ≫
         Fiber.fiberInclusion.map (D.contract hf g ha hga).inv ≫
-          IsPreFibered.pullbackMap (D.obj f hf).2 g =
+          IsPreFibered.pullbackMap (D.obj f hf).property g =
       Fiber.fiberInclusion.map (D.iso ha hf ε (ε ≫ g) (by rw [assoc, hga])).hom ≫
-        IsPreFibered.pullbackMap (D.obj f hf).2 (ε ≫ g) := by
+        IsPreFibered.pullbackMap (D.obj f hf).property (ε ≫ g) := by
   have h := D.pullbackFiberHom_contract hf g ha hga ε
   have hinv : pullbackFiberHom (D.contract hf g ha hga).inv ε =
       (D.iso hf ha (ε ≫ g) ε (by rw [assoc, hga])).inv ≫
@@ -73,12 +73,12 @@ theorem isEffective_pullback_of_singleArrow (hp : p.IsFiberedInGroupoids)
     {K : GrothendieckTopology 𝒮} (hmor : ∀ (V : 𝒮) (x y : p.Fiber V), IsMorSheaf p K V x y)
     {V E : 𝒮} (v : V ⟶ U) (e : E ⟶ V) (he : Sieve.generate (Presieve.singleton e) ∈ K V)
     {b₀ : E ⟶ U} (hb₀ : e ≫ v = b₀) (hRb : R.arrows b₀) (y : p.Fiber V)
-    (ζ₀ : (D.obj b₀ hRb).1 ⟶ y.1) (hζ₀ : p.IsHomLift e ζ₀)
+    (ζ₀ : (D.obj b₀ hRb).val ⟶ y.val) (hζ₀ : p.IsHomLift e ζ₀)
     (hcompat : ∀ ⦃Z : 𝒮⦄ (k₁ k₂ : Z ⟶ E) (hk : k₁ ≫ e = k₂ ≫ e),
       Fiber.fiberInclusion.map (D.iso hRb hRb k₁ k₂
           (by rw [← hb₀, ← assoc, hk, assoc])).hom ≫
-        IsPreFibered.pullbackMap (D.obj b₀ hRb).2 k₂ ≫ ζ₀ =
-      IsPreFibered.pullbackMap (D.obj b₀ hRb).2 k₁ ≫ ζ₀) :
+        IsPreFibered.pullbackMap (D.obj b₀ hRb).property k₂ ≫ ζ₀ =
+      IsPreFibered.pullbackMap (D.obj b₀ hRb).property k₁ ≫ ζ₀) :
     (D.pullback v).IsEffective := by
   have hT : Sieve.generate (Presieve.singleton e) ≤ R.pullback v := by
     intro Y h hh
@@ -94,9 +94,9 @@ theorem isEffective_pullback_of_singleArrow (hp : p.IsFiberedInGroupoids)
       k Y h hh ≫ b₀ = h ≫ v := by
     intro Y h hh; rw [← hb₀, ← assoc, hk]
   let ζ : ∀ ⦃Y : 𝒮⦄ (h : Y ⟶ V) (hh : (Sieve.generate (Presieve.singleton e)).arrows h),
-      (((D.pullback v).restrict hT).obj h hh).1 ⟶ y.1 := fun Y h hh =>
+      (((D.pullback v).restrict hT).obj h hh).val ⟶ y.val := fun Y h hh =>
     Fiber.fiberInclusion.map (D.contract hRb (k Y h hh) (hT _ hh) (hkb Y h hh)).inv ≫
-      IsPreFibered.pullbackMap (D.obj b₀ hRb).2 (k Y h hh) ≫ ζ₀
+      IsPreFibered.pullbackMap (D.obj b₀ hRb).property (k Y h hh) ≫ ζ₀
   have hlift : ∀ ⦃Y : 𝒮⦄ (h : Y ⟶ V) (hh : (Sieve.generate (Presieve.singleton e)).arrows h),
       p.IsHomLift h (ζ h hh) := by
     intro Y h hh
@@ -130,35 +130,35 @@ theorem isEffective_pullback_of_singleArrow (hp : p.IsFiberedInGroupoids)
     have e₁k : ε₁ ≫ (h₁ ≫ v) = (ε₁ ≫ k Y₁ h₁ hh₁) ≫ b₀ := by rw [assoc, hkb]
     have ekk : (ε₁ ≫ k Y₁ h₁ hh₁) ≫ b₀ = (ε₂ ≫ k Y₂ h₂ hh₂) ≫ b₀ := e₁k.symm.trans (heqv.trans e₂k)
     change Fiber.fiberInclusion.map (D.iso hm₁ hm₂ ε₁ ε₂ heqv).hom ≫
-        IsPreFibered.pullbackMap (D.obj (h₂ ≫ v) hm₂).2 ε₂ ≫
+        IsPreFibered.pullbackMap (D.obj (h₂ ≫ v) hm₂).property ε₂ ≫
           (Fiber.fiberInclusion.map (D.contract hRb (k Y₂ h₂ hh₂) hm₂ (hkb Y₂ h₂ hh₂)).inv ≫
-            IsPreFibered.pullbackMap (D.obj b₀ hRb).2 (k Y₂ h₂ hh₂) ≫ ζ₀) =
-      IsPreFibered.pullbackMap (D.obj (h₁ ≫ v) hm₁).2 ε₁ ≫
+            IsPreFibered.pullbackMap (D.obj b₀ hRb).property (k Y₂ h₂ hh₂) ≫ ζ₀) =
+      IsPreFibered.pullbackMap (D.obj (h₁ ≫ v) hm₁).property ε₁ ≫
           (Fiber.fiberInclusion.map (D.contract hRb (k Y₁ h₁ hh₁) hm₁ (hkb Y₁ h₁ hh₁)).inv ≫
-            IsPreFibered.pullbackMap (D.obj b₀ hRb).2 (k Y₁ h₁ hh₁) ≫ ζ₀)
+            IsPreFibered.pullbackMap (D.obj b₀ hRb).property (k Y₁ h₁ hh₁) ≫ ζ₀)
     calc _ = Fiber.fiberInclusion.map (D.iso hm₁ hm₂ ε₁ ε₂ heqv).hom ≫
-          (IsPreFibered.pullbackMap (D.obj (h₂ ≫ v) hm₂).2 ε₂ ≫
+          (IsPreFibered.pullbackMap (D.obj (h₂ ≫ v) hm₂).property ε₂ ≫
             Fiber.fiberInclusion.map (D.contract hRb (k Y₂ h₂ hh₂) hm₂ (hkb Y₂ h₂ hh₂)).inv ≫
-            IsPreFibered.pullbackMap (D.obj b₀ hRb).2 (k Y₂ h₂ hh₂)) ≫ ζ₀ := by
+            IsPreFibered.pullbackMap (D.obj b₀ hRb).property (k Y₂ h₂ hh₂)) ≫ ζ₀ := by
           simp only [Category.assoc]
       _ = Fiber.fiberInclusion.map (D.iso hm₁ hm₂ ε₁ ε₂ heqv).hom ≫
           (Fiber.fiberInclusion.map (D.iso hm₂ hRb ε₂ (ε₂ ≫ k Y₂ h₂ hh₂) e₂k).hom ≫
-            IsPreFibered.pullbackMap (D.obj b₀ hRb).2 (ε₂ ≫ k Y₂ h₂ hh₂)) ≫ ζ₀ := by
+            IsPreFibered.pullbackMap (D.obj b₀ hRb).property (ε₂ ≫ k Y₂ h₂ hh₂)) ≫ ζ₀ := by
           rw [F₂]
       _ = Fiber.fiberInclusion.map (D.iso hm₁ hRb ε₁ (ε₂ ≫ k Y₂ h₂ hh₂) (heqv.trans e₂k)).hom ≫
-            IsPreFibered.pullbackMap (D.obj b₀ hRb).2 (ε₂ ≫ k Y₂ h₂ hh₂) ≫ ζ₀ := by
+            IsPreFibered.pullbackMap (D.obj b₀ hRb).property (ε₂ ≫ k Y₂ h₂ hh₂) ≫ ζ₀ := by
           rw [← hcoc₁']; simp only [Category.assoc]
       _ = Fiber.fiberInclusion.map (D.iso hm₁ hRb ε₁ (ε₁ ≫ k Y₁ h₁ hh₁) e₁k).hom ≫
             Fiber.fiberInclusion.map (D.iso hRb hRb (ε₁ ≫ k Y₁ h₁ hh₁)
               (ε₂ ≫ k Y₂ h₂ hh₂) ekk).hom ≫
-            IsPreFibered.pullbackMap (D.obj b₀ hRb).2 (ε₂ ≫ k Y₂ h₂ hh₂) ≫ ζ₀ := by
+            IsPreFibered.pullbackMap (D.obj b₀ hRb).property (ε₂ ≫ k Y₂ h₂ hh₂) ≫ ζ₀ := by
           rw [← hcoc₂']; simp only [Category.assoc]
       _ = Fiber.fiberInclusion.map (D.iso hm₁ hRb ε₁ (ε₁ ≫ k Y₁ h₁ hh₁) e₁k).hom ≫
-            IsPreFibered.pullbackMap (D.obj b₀ hRb).2 (ε₁ ≫ k Y₁ h₁ hh₁) ≫ ζ₀ := by
+            IsPreFibered.pullbackMap (D.obj b₀ hRb).property (ε₁ ≫ k Y₁ h₁ hh₁) ≫ ζ₀ := by
           rw [hc]
-      _ = (IsPreFibered.pullbackMap (D.obj (h₁ ≫ v) hm₁).2 ε₁ ≫
+      _ = (IsPreFibered.pullbackMap (D.obj (h₁ ≫ v) hm₁).property ε₁ ≫
             Fiber.fiberInclusion.map (D.contract hRb (k Y₁ h₁ hh₁) hm₁ (hkb Y₁ h₁ hh₁)).inv ≫
-            IsPreFibered.pullbackMap (D.obj b₀ hRb).2 (k Y₁ h₁ hh₁)) ≫ ζ₀ := by
+            IsPreFibered.pullbackMap (D.obj b₀ hRb).property (k Y₁ h₁ hh₁)) ≫ ζ₀ := by
           rw [F₁, Category.assoc]
       _ = _ := by simp only [Category.assoc]
 
@@ -166,7 +166,7 @@ theorem isEffective_pullback_of_singleArrow (hp : p.IsFiberedInGroupoids)
 the object at `f`, is the gluing isomorphism followed by the restriction map of the slice. -/
 lemma pullbackMap_contract_inv {V W Z : 𝒮} {f : W ⟶ U} (hf : R f) (ε : V ⟶ W)
     (hRb : R (ε ≫ f)) (k : Z ⟶ V) :
-    IsPreFibered.pullbackMap (D.obj (ε ≫ f) hRb).2 k ≫
+    IsPreFibered.pullbackMap (D.obj (ε ≫ f) hRb).property k ≫
         Fiber.fiberInclusion.map (D.contract hf ε hRb rfl).inv =
       Fiber.fiberInclusion.map (D.iso hRb hf k (k ≫ ε) (by rw [assoc])).hom ≫
         pullbackFiberMap p (D.obj f hf) (Over.homMk k rfl : Over.mk (k ≫ ε) ⟶ Over.mk ε) := by
@@ -177,12 +177,12 @@ lemma pullbackMap_contract_inv {V W Z : 𝒮} {f : W ⟶ U} (hf : R f) (ε : V �
           pullbackFiberMap p (D.obj f hf) (Over.homMk k rfl : Over.mk (k ≫ ε) ⟶ Over.mk ε)) :=
       inferInstance
     simpa using this
-  have : p.IsHomLift k (IsPreFibered.pullbackMap (D.obj (ε ≫ f) hRb).2 k ≫
+  have : p.IsHomLift k (IsPreFibered.pullbackMap (D.obj (ε ≫ f) hRb).property k ≫
       Fiber.fiberInclusion.map (D.contract hf ε hRb rfl).inv) := by
-    have : p.IsHomLift (k ≫ 𝟙 V) (IsPreFibered.pullbackMap (D.obj (ε ≫ f) hRb).2 k ≫
+    have : p.IsHomLift (k ≫ 𝟙 V) (IsPreFibered.pullbackMap (D.obj (ε ≫ f) hRb).property k ≫
         Fiber.fiberInclusion.map (D.contract hf ε hRb rfl).inv) := inferInstance
     simpa using this
-  refine IsStronglyCartesian.ext p ε (IsPreFibered.pullbackMap (D.obj f hf).2 ε) k ?_
+  refine IsStronglyCartesian.ext p ε (IsPreFibered.pullbackMap (D.obj f hf).property ε) k ?_
   rw [assoc, D.pullbackMap_contract_inv_pullbackMap hf ε hRb rfl k, assoc]
   exact congrArg _ (pullbackFiberMap_fac p (D.obj f hf)
     (Over.homMk k rfl : Over.mk (k ≫ ε) ⟶ Over.mk ε)).symm
@@ -195,7 +195,7 @@ theorem isEffective_pullback_of_singleArrow_slice (hp : p.IsFiberedInGroupoids)
     {K : GrothendieckTopology 𝒮} (hmor : ∀ (V : 𝒮) (x y : p.Fiber V), IsMorSheaf p K V x y)
     {V E W : 𝒮} (v : V ⟶ U) (e : E ⟶ V) (he : Sieve.generate (Presieve.singleton e) ∈ K V)
     {f : W ⟶ U} (hf : R f) (ε : E ⟶ W) (hb : e ≫ v = ε ≫ f) (y : p.Fiber V)
-    (ζ₁ : (pullbackFiber p (D.obj f hf) ε).1 ⟶ y.1) (hζ₁ : p.IsHomLift e ζ₁)
+    (ζ₁ : (pullbackFiber p (D.obj f hf) ε).val ⟶ y.val) (hζ₁ : p.IsHomLift e ζ₁)
     (hcompat : ∀ ⦃Z : 𝒮⦄ (k₁ k₂ : Z ⟶ E) (_hk : k₁ ≫ e = k₂ ≫ e) (a₁ a₂ : Z ⟶ W)
       (ha₁ : k₁ ≫ ε = a₁) (ha₂ : k₂ ≫ ε = a₂),
       Fiber.fiberInclusion.map (D.iso hf hf a₁ a₂
@@ -219,7 +219,7 @@ theorem isEffective_pullback_of_singleArrow_slice (hp : p.IsFiberedInGroupoids)
     (hkε.trans (assoc _ _ _).symm))
   simp only [Functor.map_comp] at hcoc₁ hcoc₂
   calc _ = Fiber.fiberInclusion.map (D.iso hRb hRb k₁ k₂ hkε).hom ≫
-        (IsPreFibered.pullbackMap (D.obj (ε ≫ f) hRb).2 k₂ ≫
+        (IsPreFibered.pullbackMap (D.obj (ε ≫ f) hRb).property k₂ ≫
           Fiber.fiberInclusion.map (D.contract hf ε hRb rfl).inv) ≫ ζ₁ := by
         simp only [assoc]
     _ = _ := by

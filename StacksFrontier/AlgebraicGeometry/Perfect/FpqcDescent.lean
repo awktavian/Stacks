@@ -74,11 +74,6 @@ attribute [local instance 2000] HasDerivedCategory.standard
 
 section Forward
 
--- `forall_isPerfect_derivedPullback_of_isPerfect` is stated at the standard `Abelian` instance
--- `SheafOfModules.instAbelian` on sheaves of modules, not at the second instance
--- `Stacks.Cohomology.SiteModules.moduleSheavesAbelian` the imports below bring.
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 /-- **Derived pullback preserves perfectness, member by member.** If `E ∈ D(𝒪_X)` is perfect
 then the derived pullback `Lf_i^*E` is perfect for every member of a family of morphisms of
 schemes `{f_i : Y_i ⟶ X}`, in particular for every member of an fpqc covering.
@@ -99,15 +94,15 @@ end Forward
 
 /-- A perfect object of `D(𝒪_X)` is pseudo-coherent, as a ringed-space object. -/
 private theorem isPseudoCoherent'_of_isPerfect {X : RingedSpace.{u, u}}
-    (E : DerivedCategory (OXMod.{u, u} X)) (hE : IsPerfect E) :
-    AlgebraicGeometry.RingedSpace.IsPseudoCoherent E :=
+    (E : DerivedCategory (OXMod.{u, u} X)) (hE : IsPerfect (X := X) E) :
+    AlgebraicGeometry.RingedSpace.IsPseudoCoherent (X := X) E :=
   (Stacks.Cohomology.TorAmplitude.isPseudoCoherent_iff_isPseudoCoherent' E).1
     (Stacks.Cohomology.TorAmplitude.isPseudoCoherent_of_isPerfect E hE)
 
 /-- A perfect object of `D(𝒪_X)` is `m`-pseudo-coherent for every `m`. -/
 public theorem isPseudoCoherentFrom_of_isPerfect {X : RingedSpace.{u, u}}
-    (E : DerivedCategory (OXMod.{u, u} X)) (hE : IsPerfect E) (m : ℤ) :
-    AlgebraicGeometry.RingedSpace.IsPseudoCoherentFrom E m :=
+    (E : DerivedCategory (OXMod.{u, u} X)) (hE : IsPerfect (X := X) E) (m : ℤ) :
+    AlgebraicGeometry.RingedSpace.IsPseudoCoherentFrom (X := X) E m :=
   (AlgebraicGeometry.RingedSpace.isPseudoCoherent_iff_forall E).1
     (isPseudoCoherent'_of_isPerfect E hE) m
 

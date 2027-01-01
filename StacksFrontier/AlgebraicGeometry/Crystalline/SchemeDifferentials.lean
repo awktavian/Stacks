@@ -213,7 +213,7 @@ def dpDesc {f : A ⟶ B} {hJ : DividedPowers J} {M : ModuleCat.{u} B} (D : M.Der
       change (D : _root_.Derivation A B M).liftKaehlerDifferential
         (dividedPowerDifferentialRelation hJ x n) = 0
       simp only [dividedPowerDifferentialRelation, map_sub, map_smul, hdA]
-      rw [hD n x x.2, sub_self]))
+      rw [hD n x x.property, sub_self]))
 
 /-- The descended map sends the universal divided power differential `dpd hJ b` to `D.d b`. -/
 @[simp]

@@ -172,7 +172,7 @@ theorem F.bijective_toBaseChange (T : BigFppfOver B S hS) :
   constructor
   · rintro ⟨f, q⟩ ⟨f', q'⟩ hfull
     obtain rfl : f = f' := congrArg Sigma.fst hfull
-    have h2 : (⟨f ≫ g, q⟩ : r.F T) = ⟨f ≫ g, q'⟩ := congrArg (fun p => p.2.1) hfull
+    have h2 : (⟨f ≫ g, q⟩ : r.F T) = ⟨f ≫ g, q'⟩ := congrArg (fun p => p.2.val) hfull
     exact congrArg (Sigma.mk f) (eq_of_heq (Sigma.mk.inj h2).2)
   · rintro ⟨f, ⟨⟨k, q⟩, hk⟩⟩
     obtain rfl : k = f ≫ g := hk
@@ -194,7 +194,7 @@ then that of `g` to the resulting point of `(g^*𝒜)`'s functor leaves the clas
 untouched and records the composite point of the base. -/
 theorem F.toBaseChange_comp {W : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (g' : W ⟶ Z)
     {T : BigFppfOver B S hS} (ξ : ((r.comap g).comap g').F T) :
-    F.toBaseChange r g (F.toBaseChange (r.comap g) g' ξ).2.1 =
+    F.toBaseChange r g (F.toBaseChange (r.comap g) g' ξ).2.val =
       ⟨ξ.1 ≫ g', ⟨⟨(ξ.1 ≫ g') ≫ g, ξ.2⟩, rfl⟩⟩ :=
   rfl
 
@@ -202,7 +202,7 @@ theorem F.toBaseChange_comp {W : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (g' : W 
 the point the comparison map of `g' ≫ g` records. -/
 theorem F.point_toBaseChange_comp {W : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (g' : W ⟶ Z)
     {T : BigFppfOver B S hS} (ξ : ((r.comap g).comap g').F T) :
-    F.point r (F.toBaseChange r g (F.toBaseChange (r.comap g) g' ξ).2.1).2.1 =
+    F.point r (F.toBaseChange r g (F.toBaseChange (r.comap g) g' ξ).2.val).2.val =
       ξ.1 ≫ g' ≫ g :=
   Category.assoc ξ.1 g' g
 

@@ -134,14 +134,14 @@ variable {X : Scheme.{u}} (I : X.IdealSheafData)
 /-- Over an affine open, the sections of the ideal sheaf of `I` are `I`'s own ideal there, in the
 `SheafOfModules.idealAt` spelling that the powers of a sheaf of ideals are stated in. -/
 public theorem idealAt_unitSubmodule_affine (V : X.affineOpens) :
-    SheafOfModules.idealAt I.unitSubmodule (op V.1) = I.ideal V :=
+    SheafOfModules.idealAt I.unitSubmodule (op V.val) = I.ideal V :=
   I.unitSubmodule_obj_affine V
 
 /-- **Over an affine open, the sections of the ideal sheaf of `Iⁿ` are the `n`-th power of the
 sections of the ideal sheaf of `I`.** -/
 public theorem idealAt_unitSubmodule_pow_affine (n : ℕ) (V : X.affineOpens) :
-    SheafOfModules.idealAt (I ^ n).unitSubmodule (op V.1) =
-      SheafOfModules.idealAt I.unitSubmodule (op V.1) ^ n := by
+    SheafOfModules.idealAt (I ^ n).unitSubmodule (op V.val) =
+      SheafOfModules.idealAt I.unitSubmodule (op V.val) ^ n := by
   rw [idealAt_unitSubmodule_affine (I ^ n) V, idealAt_unitSubmodule_affine I V]
   exact congrFun (Scheme.IdealSheafData.ideal_pow I n) V
 
@@ -154,7 +154,7 @@ public theorem pow_idealAt_unitSubmodule_le (n : ℕ) (U : (Opens X)ᵒᵖ) :
   intro a ha
   refine Stacks.Algebraization.mem_submodule_of_affine (I ^ n).unitSubmodule U.unop a
     fun V i ↦ ?_
-  change _ ∈ SheafOfModules.idealAt (I ^ n).unitSubmodule (op V.1)
+  change _ ∈ SheafOfModules.idealAt (I ^ n).unitSubmodule (op V.val)
   rw [idealAt_unitSubmodule_pow_affine I n V]
   exact SheafOfModules.map_mem_idealAt_pow i.op n ha
 
@@ -168,7 +168,7 @@ public theorem unitSubmodule_pow (n : ℕ) :
     (SheafOfModules.idealSheaf_le fun U a ha ↦ ?_)
   · refine Stacks.Algebraization.mem_submodule_of_affine
       (SheafOfModules.idealSheafPow I.unitSubmodule n) U.unop a fun V i ↦ ?_
-    change _ ∈ SheafOfModules.idealAt (SheafOfModules.idealSheafPow I.unitSubmodule n) (op V.1)
+    change _ ∈ SheafOfModules.idealAt (SheafOfModules.idealSheafPow I.unitSubmodule n) (op V.val)
     refine SheafOfModules.mem_idealSheafPow_of_mem_pow I.unitSubmodule n ?_
     rw [← idealAt_unitSubmodule_pow_affine I n V]
     exact SheafOfModules.map_mem_idealAt (I := (I ^ n).unitSubmodule) i.op ha
@@ -221,8 +221,8 @@ be substituted. -/
 public theorem val_eqToIso_hom_val_app
     {N M : (SheafOfModules.unit.{u} X.ringCatSheaf).Submodule} (h : N = M)
     (U : (Opens X)ᵒᵖ) (z : N.toSheafOfModules.val.obj U) :
-    ((eqToIso (congrArg SheafOfModules.Submodule.toSheafOfModules h)).hom.val.app U z).1
-      = z.1 := by
+    ((eqToIso (congrArg SheafOfModules.Submodule.toSheafOfModules h)).hom.val.app U z).val
+      = z.val := by
   subst h
   rfl
 
@@ -319,7 +319,6 @@ public theorem reesPieceIso_hom_reesMul (i j : ℤ) (U : (Opens X)ᵒᵖ)
     reesPieceAmbient_reesPieceIso_hom_of_nonneg I hi U,
     reesPieceAmbient_reesPieceIso_hom_of_nonneg I hj U,
     SheafOfModules.reesVal_reesMul_app]
-  rfl
 
 /-! ### The two Rees algebras -/
 

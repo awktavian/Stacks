@@ -125,9 +125,9 @@ local instance (priority := 3000) etaleModules_hasSheafify_compactSupportCoeffac
     [Ring Λ] (Y : Scheme.{u}) : HasSheafify Y.smallEtaleTopology (ModuleCat.{u + 1} Λ) :=
   etaleModules_hasSheafify.{u, 0} Λ Y
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1]
-  (x : GeometricPoint X.1) (Λ : Type) [Ring Λ] [Finite Λ]
-  {k : Type u} [Field k] (f : X.1 ⟶ Spec (.of k)) [IsCurve k f] [Smooth f]
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj]
+  (x : GeometricPoint X.obj) (Λ : Type) [Ring Λ] [Finite Λ]
+  {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k)) [IsCurve k f] [Smooth f]
   [GeometricallyConnected f] (j : CompactificationOf (Over.mk f)) (kbar : Type u) [Field kbar]
   [Algebra k kbar] [IsAlgClosed kbar]
 
@@ -145,7 +145,7 @@ private theorem eq_zero_iff_of_comp_isIso_eq_comp {C : Type*} [Category C] [Prea
 `RΓ(X̄_k̄, (j_! -)|_{X̄_k̄})`: if `Tᵢ(π) = 0` then `π` induces zero on
 `galoisCompactSupportCohomologyGroup` in degree `2 - i`. -/
 theorem galoisCompactSupportCohomologyMap_representationSheaf_eq_zero (i : ℕ) (hi : i ≤ 2)
-    {M N : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 x)}
+    {M N : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj x)}
     (π : M ⟶ N)
     (h : ((compactSupportRepresentationHomology B X x Λ f j kbar).functor i).map π = 0) :
     (DerivedCategory.Plus.homologyFunctor (ModuleCat.{u + 1} Λ) ((2 - i : ℕ) : ℤ)).map
@@ -170,7 +170,7 @@ theorem galoisCompactSupportCohomologyMap_representationSheaf_eq_zero (i : ℕ) 
 `j_! ℱ_π`, the map `Γ(X̄_k̄, φ|)` is zero on `H^{2-i}`. -/
 theorem homologyMap_compactSupportResolution_eq_zero [Algebra.IsSeparable k kbar] (i : ℕ)
     (hi : i ≤ 2)
-    {M N : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 x)}
+    {M N : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj x)}
     (π : M ⟶ N)
     (h : ((compactSupportRepresentationHomology B X x Λ f j kbar).functor i).map π = 0)
     (I : CochainComplex.InjectiveResolution ((CochainComplex.singleFunctor _ 0).obj

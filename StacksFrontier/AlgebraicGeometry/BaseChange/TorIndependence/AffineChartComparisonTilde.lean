@@ -147,7 +147,7 @@ theorem comparison_naturality (ch : BaseChangeChart f g f' g')
       (CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u}
         ch.b.hom).isLeftDerived
       (CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u}
-        ch.c.hom).isLeftDerived).2.1
+        ch.c.hom).isLeftDerived).2.val
     ch.sectionsBaseChangeMap (fun e => ch.sectionsBaseChangeMap_naturality e) e e' φ φ₂ h
 
 /-- **Condition (2) of Stacks 0DJ8 is invariant under isomorphism of the data.** Given
@@ -275,7 +275,7 @@ theorem isIso_comparison_tilde_iff (ch : BaseChangeChart f g f' g') [IsIso ch.in
           (CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u}
             ch.b.hom).isLeftDerived
           (CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u}
-            ch.c.hom).isLeftDerived).2.1.app N ≫
+            ch.c.hom).isLeftDerived).2.val.app N ≫
         (ModuleCat.restrictScalars ch.d.hom).mapDerivedCategory.map ψ) := by
   obtain ⟨ι, hιr, -⟩ := Stacks.Duality.exists_derivedPullbackIdIso_unit_laws (Spec ch.A)
   obtain ⟨ι', -, hι'l⟩ := Stacks.Duality.exists_derivedPullbackIdIso_unit_laws (Spec ch.A')

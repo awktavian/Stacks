@@ -84,11 +84,11 @@ with `⊤`. -/
 lemma isSchemeTheoreticallyDense_iff_forall_chart (U : Subfunctor X) :
     IsSchemeTheoreticallyDense B S hS U ↔
       ∀ V : SmallEtale B S hS X,
-        schemeTheoreticImageSubfunctor B S hS (U.preimage V.1.hom).ι = ⊤ := by
+        schemeTheoreticImageSubfunctor B S hS (U.preimage V.obj.hom).ι = ⊤ := by
   constructor
   · intro h V
-    exact h (isAlgebraicSpace_yoneda B S hS V.1.left) V.1.hom
-      (isEtale_of_presheafEtale B S hS V.1.hom V.2)
+    exact h (isAlgebraicSpace_yoneda B S hS V.obj.left) V.obj.hom
+      (isEtale_of_presheafEtale B S hS V.obj.hom V.property)
   · intro h W hW φ hφ
     obtain ⟨V, ψ, hsurj, hetale⟩ := hW.exists_atlas
     have hcomp : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
@@ -130,23 +130,23 @@ theorem isSchemeTheoreticallyDense_iff_mono_fSharp (hX : IsAlgebraicSpace B S hS
             (⟨U.toFunctor, hU.1⟩ : AlgebraicSpaces B S hS) ⟶
             (⟨X, hX⟩ : AlgebraicSpaces B S hS)) V) ↔
         Function.Injective ((BigFppfOver.toScheme B S hS).map
-          (hU.2.rep.snd V.1.hom)).appTop.hom) := by
+          (hU.2.rep.snd V.obj.hom)).appTop.hom) := by
     intro V
     exact injective_structureMapApp_iff_appTop B S hS
       (X := (⟨U.toFunctor, hU.1⟩ : AlgebraicSpaces B S hS))
       (Y := (⟨X, hX⟩ : AlgebraicSpaces B S hS)) (ObjectProperty.homMk U.ι) hU.2.rep V
   calc
     (∀ V : SmallEtale B S hS X,
-          schemeTheoreticImageSubfunctor B S hS (U.preimage V.1.hom).ι = ⊤) ↔
+          schemeTheoreticImageSubfunctor B S hS (U.preimage V.obj.hom).ι = ⊤) ↔
         ∀ V : SmallEtale B S hS X, IsSchemeTheoreticallyDominant
-          ((BigFppfOver.toScheme B S hS).map (hU.2.rep.snd V.1.hom)) :=
+          ((BigFppfOver.toScheme B S hS).map (hU.2.rep.snd V.obj.hom)) :=
       forall_congr' fun V =>
-        schemeTheoreticImageSubfunctor_preimage_eq_top_iff B S hS hU.2 V.1.hom
+        schemeTheoreticImageSubfunctor_preimage_eq_top_iff B S hS hU.2 V.obj.hom
     _ ↔ ∀ V : SmallEtale B S hS X,
-        Mono ((BigFppfOver.toScheme B S hS).map (hU.2.rep.snd V.1.hom)).c :=
+        Mono ((BigFppfOver.toScheme B S hS).map (hU.2.rep.snd V.obj.hom)).c :=
       (forall_mono_c_iff_forall_isSchemeTheoreticallyDominant B S hS hU.2).symm
     _ ↔ ∀ V : SmallEtale B S hS X, Function.Injective
-        ((BigFppfOver.toScheme B S hS).map (hU.2.rep.snd V.1.hom)).appTop.hom :=
+        ((BigFppfOver.toScheme B S hS).map (hU.2.rep.snd V.obj.hom)).appTop.hom :=
       (forall_injective_appTop_iff_forall_mono_c B S hS hU.2).symm
     _ ↔ _ := forall_congr' fun V => (hchart V).symm
 
@@ -165,11 +165,11 @@ theorem isSchemeTheoreticallyDense_iff_forall_chart_mono_c (U : Subfunctor X)
     (hU : IsOpenImmersion B S hS U.ι) :
     IsSchemeTheoreticallyDense B S hS U ↔
       ∀ V : SmallEtale B S hS X,
-        Mono ((BigFppfOver.toScheme B S hS).map (hU.rep.snd V.1.hom)).c := by
+        Mono ((BigFppfOver.toScheme B S hS).map (hU.rep.snd V.obj.hom)).c := by
   rw [isSchemeTheoreticallyDense_iff_forall_chart,
     forall_mono_c_iff_forall_isSchemeTheoreticallyDominant B S hS hU]
   exact forall_congr' fun V =>
-    schemeTheoreticImageSubfunctor_preimage_eq_top_iff B S hS hU V.1.hom
+    schemeTheoreticImageSubfunctor_preimage_eq_top_iff B S hS hU V.obj.hom
 
 /-! ### Intersections of scheme-theoretically dense open subspaces -/
 
@@ -202,7 +202,7 @@ private lemma eq_top_of_preimage_inf_le (hX : IsAlgebraicSpace B S hS X) (U V : 
       Z.preimage (V.preimage φ).ι := by
     rw [Subfunctor.range_ι]
     intro T z hz
-    exact hle T ⟨hz, z.2⟩
+    exact hle T ⟨hz, z.property⟩
   have hZVtop : Z.preimage (V.preimage φ).ι = ⊤ := by
     refine le_antisymm le_top ?_
     calc (⊤ : Subfunctor (V.preimage φ).toFunctor)

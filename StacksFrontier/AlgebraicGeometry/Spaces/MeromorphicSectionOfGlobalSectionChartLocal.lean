@@ -51,6 +51,8 @@ is the form Stacks 0846 needs in order to recognise it as a local equation for t
 * [Stacks Project, Tag 0EQF](https://stacks.math.columbia.edu/tag/0EQF)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_commRingCat
+
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite TensorProduct
@@ -118,23 +120,23 @@ variable (X : AlgebraicSpaces B S hS)
 /-- **The canonical meromorphic section of an invertible module determines the global section.**
 Being injective over every chart (`AlgebraicGeometry.Space.injective_toMeromorphicSectionValue`,
 where invertibility of `ℒ` is used), the canonical map is injective on global sections. -/
-theorem injective_toMeromorphicSection (L : Modules.{u, u} B S hS X.1 X.2)
+theorem injective_toMeromorphicSection (L : Modules.{u, u} B S hS X.obj X.property)
     (hL : IsInvertibleModule X L) :
-    Function.Injective (toMeromorphicSection B S hS X.1 X.2 L) := by
+    Function.Injective (toMeromorphicSection B S hS X.obj X.property L) := by
   intro m m' hmm
   refine PresheafOfModules.sections_ext (M := L.val) m m' fun V ↦ ?_
   refine injective_toMeromorphicSectionValue B S hS X L
     (Stacks.SheafOfModules.IsInvertible.toAlgebraicGeometry _ _ _ hL) V.unop ?_
-  exact congrArg (fun z : MeromorphicSection.{u, u} B S hS X.1 X.2 L ↦ z.eval V) hmm
+  exact congrArg (fun z : MeromorphicSection.{u, u} B S hS X.obj X.property L ↦ z.eval V) hmm
 
 /-- **A nonzero global section of an invertible module has a nonzero canonical meromorphic
 section.**  This is `AlgebraicGeometry.Space.injective_toMeromorphicSection`, and it is what
 feeds the identification "regular (i.e., nonzero)" of Stacks 0EPS. -/
-theorem toMeromorphicSection_ne_zero (L : Modules.{u, u} B S hS X.1 X.2)
+theorem toMeromorphicSection_ne_zero (L : Modules.{u, u} B S hS X.obj X.property)
     (hL : IsInvertibleModule X L) (s : L.sections) (hs : s ≠ 0) :
-    toMeromorphicSection B S hS X.1 X.2 L s ≠ 0 :=
+    toMeromorphicSection B S hS X.obj X.property L s ≠ 0 :=
   ((injective_toMeromorphicSection B S hS X L hL).ne_iff'
-    (toMeromorphicSection_zero B S hS X.1 X.2 L)).mpr hs
+    (toMeromorphicSection_zero B S hS X.obj X.property L)).mpr hs
 
 end Invertible
 
@@ -264,8 +266,9 @@ identification below is definitional, so either name may be used. -/
 /-- The two constructions of the meromorphic section of a global section agree: this one is
 `AlgebraicGeometry.Space.globalSectionMeromorphic`. -/
 theorem toMeromorphicSection_eq_globalSectionMeromorphic
-    (X : AlgebraicSpaces B S hS) (L : Modules.{u, u} B S hS X.1 X.2) (s : L.sections) :
-    toMeromorphicSection B S hS X.1 X.2 L s = globalSectionMeromorphic B S hS X.2 L s :=
+    (X : AlgebraicSpaces B S hS) (L : Modules.{u, u} B S hS X.obj X.property) (s : L.sections) :
+    toMeromorphicSection B S hS X.obj X.property L s =
+      globalSectionMeromorphic B S hS X.property L s :=
   rfl
 
 end AlgebraicGeometry.Space

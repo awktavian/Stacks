@@ -339,7 +339,7 @@ theorem bijective_toHodgeGrade {m m' : ℤ} (h : m = m') :
   let _ := hodgeAlgebraAlgebra B σ
   subst h
   refine ⟨fun x y hxy => DirectSum.of_injective m (congrArg Subtype.val hxy), fun a => ?_⟩
-  obtain ⟨y, hy⟩ := (mem_hodgeGrade B σ m a).1 a.2
+  obtain ⟨y, hy⟩ := (mem_hodgeGrade B σ m a).1 a.property
   exact ⟨y, Subtype.ext hy.symm⟩
 
 /-- An element of the degree-`m` part of `H^*_{Hodge}(X/S)` is its component of degree `m`. -/
@@ -422,19 +422,20 @@ theorem hodgeAlgebraPullback_hodgeFirstChernClass_eq {P P' T Q S S' : Scheme.{u}
     (α : P' ⟶ T) (q : T ⟶ Q) (πP : P ⟶ S) (πP' : P' ⟶ S') (πT : T ⟶ S) (πQ : Q ⟶ S)
     (γ : S' ⟶ S) (wι : ι ≫ πP = πP' ≫ γ) (wα : α ≫ πT = πP' ≫ γ) (wq : q ≫ πQ = πT ≫ 𝟙 S)
     (L : P.Modules)
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible P.presheaf P.ringCatSheaf.2 L)
+    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible P.presheaf P.ringCatSheaf.property L)
     (M : Q.Modules)
-    (hM : AlgebraicGeometry.SheafOfModules.IsInvertible Q.presheaf Q.ringCatSheaf.2 M)
+    (hM : AlgebraicGeometry.SheafOfModules.IsInvertible Q.presheaf Q.ringCatSheaf.property M)
     (h : pullbackPicardHom (α ≫ q) (picardClassOf Q M hM) =
       pullbackPicardHom ι (picardClassOf P L hL)) :
     hodgeAlgebraPullback ι πP' πP γ wι (DirectSum.of (hodgePiece (formsAlgebras πP)) 2
         (DirectSum.of (fun i : HodgeBidegreeInt 2 =>
-          (hodgeCohomologyComponent (formsAlgebras πP) i.1.1 (i.1.2 : ℤ) : Type u)) bidegreeOneOne
+          (hodgeCohomologyComponent (formsAlgebras πP) i.val.1 (i.val.2 : ℤ) : Type u))
+              bidegreeOneOne
           (hodgeFirstChernClassModule πP (picardClassOf P L hL)))) =
       hodgeAlgebraPullback α πP' πT γ wα (hodgeAlgebraPullback q πT πQ (𝟙 S) wq
         (DirectSum.of (hodgePiece (formsAlgebras πQ)) 2
           (DirectSum.of (fun i : HodgeBidegreeInt 2 =>
-            (hodgeCohomologyComponent (formsAlgebras πQ) i.1.1 (i.1.2 : ℤ) : Type u))
+            (hodgeCohomologyComponent (formsAlgebras πQ) i.val.1 (i.val.2 : ℤ) : Type u))
             bidegreeOneOne (hodgeFirstChernClassModule πQ (picardClassOf Q M hM))))) := by
   have h₁ := hodgePullback_hodgeFirstChernClassModule_picardClassOf ι πP' πP γ wι L hL
   have h₂ := hodgePullback_hodgeFirstChernClassModule_picardClassOf q πT πQ (𝟙 S) wq M hM
@@ -458,7 +459,8 @@ theorem hodgeAlgebraPullback_hodgeFirstChernClass_eq {P P' T Q S S' : Scheme.{u}
       (hodgePiecePullback_of α πP' πT γ wα 2 bidegreeOneOne _))).symm
   exact congrArg (fun c : hodgeCohomologyComponent (formsAlgebras πP') 1 1 =>
     DirectSum.of (hodgePiece (formsAlgebras πP')) 2 (DirectSum.of (fun i : HodgeBidegreeInt 2 =>
-      (hodgeCohomologyComponent (formsAlgebras πP') i.1.1 (i.1.2 : ℤ) : Type u)) bidegreeOneOne c))
+      (hodgeCohomologyComponent (formsAlgebras πP') i.val.1 (i.val.2 : ℤ) : Type u))
+        bidegreeOneOne c))
     hc
 
 /-- **The projective bundle formula over an open on which the module is free**, granted the
@@ -489,7 +491,7 @@ theorem bijective_hodgeLerayHirschSum_restrict_of_trivial
           (specScalars k) (projToSpecCoeff k r)
           (pullback.fst (projToSpecCoeff k r) t ≫ projToSpecCoeff k r) (Category.comp_id _).symm 2
           _ (of_mem_hodgeGrade _ _ 2 (DirectSum.of (fun i : HodgeBidegreeInt 2 =>
-            (hodgeCohomologyComponent (formsAlgebras (projToSpecCoeff k r)) i.1.1 (i.1.2 : ℤ) :
+            (hodgeCohomologyComponent (formsAlgebras (projToSpecCoeff k r)) i.val.1 (i.val.2 : ℤ) :
               Type u)) bidegreeOneOne
             (hodgeFirstChernClassModule (projToSpecCoeff k r)
               (picardClassOf _ (projectiveTwistOne k r) (isInvertible_projectiveTwistOne k r))))))
@@ -575,7 +577,7 @@ theorem bijective_degreewiseMap_hodgeBundleClass_of_trivial
           (specScalars k) (projToSpecCoeff k r)
           (pullback.fst (projToSpecCoeff k r) t ≫ projToSpecCoeff k r) (Category.comp_id _).symm 2
           _ (of_mem_hodgeGrade _ _ 2 (DirectSum.of (fun i : HodgeBidegreeInt 2 =>
-            (hodgeCohomologyComponent (formsAlgebras (projToSpecCoeff k r)) i.1.1 (i.1.2 : ℤ) :
+            (hodgeCohomologyComponent (formsAlgebras (projToSpecCoeff k r)) i.val.1 (i.val.2 : ℤ) :
               Type u)) bidegreeOneOne
             (hodgeFirstChernClassModule (projToSpecCoeff k r)
               (picardClassOf _ (projectiveTwistOne k r) (isInvertible_projectiveTwistOne k r))))))
@@ -655,7 +657,7 @@ theorem bijective_degreewiseMap_bundle_of_trivial
           (specScalars k) (projToSpecCoeff k r)
           (pullback.fst (projToSpecCoeff k r) t ≫ projToSpecCoeff k r) (Category.comp_id _).symm 2
           _ (of_mem_hodgeGrade _ _ 2 (DirectSum.of (fun i : HodgeBidegreeInt 2 =>
-            (hodgeCohomologyComponent (formsAlgebras (projToSpecCoeff k r)) i.1.1 (i.1.2 : ℤ) :
+            (hodgeCohomologyComponent (formsAlgebras (projToSpecCoeff k r)) i.val.1 (i.val.2 : ℤ) :
               Type u)) bidegreeOneOne
             (hodgeFirstChernClassModule (projToSpecCoeff k r)
               (picardClassOf _ (projectiveTwistOne k r) (isInvertible_projectiveTwistOne k r))))))

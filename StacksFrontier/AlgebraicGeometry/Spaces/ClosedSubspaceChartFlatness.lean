@@ -56,38 +56,39 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- The chart `Z ×_X U ⟶ Z` of a closed subspace `Z ⊆ X` obtained by base changing an étale
 chart `U` of `X` along the closed immersion. -/
-abbrev chartBaseChangeToSubspace (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.1)
-    (U : SmallEtale B S hS X.1) :
-    yoneda.obj (Z.2.2.rep.pullback U.1.hom) ⟶ Z.1.toFunctor :=
-  Z.2.2.rep.fst U.1.hom
+abbrev chartBaseChangeToSubspace (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.obj)
+    (U : SmallEtale B S hS X.obj) :
+    yoneda.obj (Z.property.2.rep.pullback U.obj.hom) ⟶ Z.val.toFunctor :=
+  Z.property.2.rep.fst U.obj.hom
 
 /-- The base change of an étale chart to a closed subspace is étale. -/
 theorem isEtale_chartBaseChangeToSubspace (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.1) (U : SmallEtale B S hS X.1) :
+    (Z : ClosedSubspaces B S hS X.obj) (U : SmallEtale B S hS X.obj) :
     IsEtale B S hS (chartBaseChangeToSubspace B S hS X Z U) :=
-  isEtale_of_isPullback_yoneda B S hS (Z.2.2.rep.isPullback U.1.hom).flip
-    ((isEtale_iff_presheaf_of_yoneda B S hS U.1.hom).2 U.2)
+  isEtale_of_isPullback_yoneda B S hS (Z.property.2.rep.isPullback U.obj.hom).flip
+    ((isEtale_iff_presheaf_of_yoneda B S hS U.obj.hom).2 U.property)
 
 /-- The base change of a surjective étale chart to a closed subspace is surjective. -/
 theorem isSurjective_chartBaseChangeToSubspace (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.1) (U : SmallEtale B S hS X.1)
-    (hU : IsSurjective B S hS U.1.hom) :
+    (Z : ClosedSubspaces B S hS X.obj) (U : SmallEtale B S hS X.obj)
+    (hU : IsSurjective B S hS U.obj.hom) :
     IsSurjective B S hS (chartBaseChangeToSubspace B S hS X Z U) := by
   have sq : IsPullback
-      (ObjectProperty.homMk (yoneda.map (Z.2.2.rep.snd U.1.hom)) :
-        (⟨yoneda.obj (Z.2.2.rep.pullback U.1.hom),
+      (ObjectProperty.homMk (yoneda.map (Z.property.2.rep.snd U.obj.hom)) :
+        (⟨yoneda.obj (Z.property.2.rep.pullback U.obj.hom),
             isAlgebraicSpace_yoneda B S hS _⟩ : AlgebraicSpaces B S hS) ⟶
-          ⟨yoneda.obj ((SmallEtale.toOver B S hS X.1).obj U),
+          ⟨yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj U),
             isAlgebraicSpace_yoneda B S hS _⟩)
-      (ObjectProperty.homMk (Z.2.2.rep.fst U.1.hom) :
-        (⟨yoneda.obj (Z.2.2.rep.pullback U.1.hom),
+      (ObjectProperty.homMk (Z.property.2.rep.fst U.obj.hom) :
+        (⟨yoneda.obj (Z.property.2.rep.pullback U.obj.hom),
             isAlgebraicSpace_yoneda B S hS _⟩ : AlgebraicSpaces B S hS) ⟶
-          ⟨Z.1.toFunctor, Z.2.1⟩)
-      (ObjectProperty.homMk U.1.hom :
-        (⟨yoneda.obj ((SmallEtale.toOver B S hS X.1).obj U),
+          ⟨Z.val.toFunctor, Z.property.1⟩)
+      (ObjectProperty.homMk U.obj.hom :
+        (⟨yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj U),
             isAlgebraicSpace_yoneda B S hS _⟩ : AlgebraicSpaces B S hS) ⟶ X)
-      (ObjectProperty.homMk Z.1.ι : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶ X) :=
-    IsPullback.of_map_of_faithful (ObjectProperty.ι _) (Z.2.2.rep.isPullback U.1.hom).flip
+      (ObjectProperty.homMk
+          Z.val.ι : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶ X) :=
+    IsPullback.of_map_of_faithful (ObjectProperty.ι _) (Z.property.2.rep.isPullback U.obj.hom).flip
   exact isSurjective_of_isPullback B S hS sq hU
 
 /-! ### Flatness over the target read off one surjective étale chart -/
@@ -99,32 +100,32 @@ Let `g : X ⟶ Y` be a morphism of algebraic spaces over `S`, let `Z ⊆ X` be a
 let `U` be a surjective étale chart of `X`, let `V` be an étale chart of `Y` and let
 `b : U ⟶ V` be a morphism of the site with `U ⟶ X ⟶ Y` equal to `U ⟶ V ⟶ Y`.  If the morphism
 of schemes `Z ×_X U ⟶ V` is flat, then `Z ⟶ Y` is flat. -/
-theorem isFlat_ι_comp_of_surjective_chart (X Y : AlgebraicSpaces B S hS) (g : X.1 ⟶ Y.1)
-    (Z : ClosedSubspaces B S hS X.1) (U : SmallEtale B S hS X.1)
-    (hU : IsSurjective B S hS U.1.hom) (V : BigFppfOver B S hS) (q : yoneda.obj V ⟶ Y.1)
-    (hq : IsEtale B S hS q) (b : (SmallEtale.toOver B S hS X.1).obj U ⟶ V)
-    (hcomm : U.1.hom ≫ g = yoneda.map b ≫ q)
+theorem isFlat_ι_comp_of_surjective_chart (X Y : AlgebraicSpaces B S hS) (g : X.obj ⟶ Y.obj)
+    (Z : ClosedSubspaces B S hS X.obj) (U : SmallEtale B S hS X.obj)
+    (hU : IsSurjective B S hS U.obj.hom) (V : BigFppfOver B S hS) (q : yoneda.obj V ⟶ Y.obj)
+    (hq : IsEtale B S hS q) (b : (SmallEtale.toOver B S hS X.obj).obj U ⟶ V)
+    (hcomm : U.obj.hom ≫ g = yoneda.map b ≫ q)
     (hflat : AlgebraicGeometry.Flat
       (chartBaseChangeHom B S hS X Z U ≫ (BigFppfOver.toScheme B S hS).map b)) :
-    IsFlat B S hS (Z.1.ι ≫ g) := by
-  refine ((isFlat_tfae B S hS Z.2.1 Y.2 (Z.1.ι ≫ g)).out 8 1).1 ?_
-  refine ⟨Z.2.2.rep.pullback U.1.hom, V, chartBaseChangeToSubspace B S hS X Z U, q,
-    Z.2.2.rep.snd U.1.hom ≫ b, isEtale_chartBaseChangeToSubspace B S hS X Z U, hq,
+    IsFlat B S hS (Z.val.ι ≫ g) := by
+  refine ((isFlat_tfae B S hS Z.property.1 Y.property (Z.val.ι ≫ g)).out 8 1).1 ?_
+  refine ⟨Z.property.2.rep.pullback U.obj.hom, V, chartBaseChangeToSubspace B S hS X Z U, q,
+    Z.property.2.rep.snd U.obj.hom ≫ b, isEtale_chartBaseChangeToSubspace B S hS X Z U, hq,
     isSurjective_chartBaseChangeToSubspace B S hS X Z U hU, ?_, ?_⟩
-  · rw [← Category.assoc, (Z.2.2.rep.isPullback U.1.hom).w, Category.assoc, hcomm,
+  · rw [← Category.assoc, (Z.property.2.rep.isPullback U.obj.hom).w, Category.assoc, hcomm,
       Functor.map_comp, Category.assoc]
   · exact isFlat_yoneda_map B S hS _ (by rwa [Functor.map_comp])
 
 /-- The zero locus `V(f₁, …, f_r)` is flat over the target as soon as the zero scheme of the
 restricted functions on one surjective affine étale chart is flat over a chart of the target. -/
 theorem isFlat_ι_vanishingSubfunctor_comp_of_zeroScheme (X Y : AlgebraicSpaces B S hS)
-    (g : X.1 ⟶ Y.1) {r : ℕ}
+    (g : X.obj ⟶ Y.obj) {r : ℕ}
     (f : Fin r → (SheafOfModules.unit (structureRingSheaf B S hS X)).sections)
-    (U : SmallEtale B S hS X.1)
-    (hUaff : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj U))
-    (hU : IsSurjective B S hS U.1.hom) (V : BigFppfOver B S hS) (q : yoneda.obj V ⟶ Y.1)
-    (hq : IsEtale B S hS q) (b : (SmallEtale.toOver B S hS X.1).obj U ⟶ V)
-    (hcomm : U.1.hom ≫ g = yoneda.map b ≫ q)
+    (U : SmallEtale B S hS X.obj)
+    (hUaff : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj U))
+    (hU : IsSurjective B S hS U.obj.hom) (V : BigFppfOver B S hS) (q : yoneda.obj V ⟶ Y.obj)
+    (hq : IsEtale B S hS q) (b : (SmallEtale.toOver B S hS X.obj).obj U ⟶ V)
+    (hcomm : U.obj.hom ≫ g = yoneda.map b ≫ q)
     (hflat : AlgebraicGeometry.Flat
       ((Scheme.IdealSheafData.ofIdealTop
           (Ideal.ofList (List.ofFn fun i => (f i).eval (op U)))).subschemeι ≫

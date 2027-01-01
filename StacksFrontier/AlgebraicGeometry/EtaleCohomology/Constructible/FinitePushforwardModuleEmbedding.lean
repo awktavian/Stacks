@@ -123,22 +123,22 @@ def moduleShriekConstantTransportIso (X : B.Scheme) (U : SmallEtale B X.obj X.pr
   let A := ModuleCat.{u + 1} Λ
   letI := SmallEtale.hasSheafify_moduleCat.{u, u + 1, u + 1} B X Λ
   letI := SmallEtale.hasSheafify_moduleCat.{u, u + 1, u + 1} B U.obj.left Λ
-  let eW := SmallEtale.sheafEquiv B U.obj.left.1 U.obj.left.property A
+  let eW := SmallEtale.sheafEquiv B U.obj.left.obj U.obj.left.property A
   let T := SmallEtale.sheafEquivExtensionByZeroIso B X.obj X.property U A
     (Stacks.EtaleCohomology.etaleModuleExtensionByZeroAdj.{u, u + 1} Λ
       (B.inclusion.map U.obj.hom))
     (Functor.sheafPullbackConstruction.sheafAdjunctionContinuous
       (smallEtalePostcompose B X.obj X.property U) A
-      (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
+      (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
       (SmallEtale.topology B X.obj X.property))
   let r := (Stacks.Cohomology.DenseSubsiteGlobal.constantSheafRestrictionIso
-    (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
-    U.obj.left.1.smallEtaleTopology
-    (SmallEtale.toEtaleSite B U.obj.left.1 U.obj.left.property) A).app
+    (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
+    U.obj.left.obj.smallEtaleTopology
+    (SmallEtale.toEtaleSite B U.obj.left.obj U.obj.left.property) A).app
       (ModuleCat.of Λ Λ)
-  let d : eW.functor.obj ((constantSheaf (SmallEtale.topology B U.obj.left.1
+  let d : eW.functor.obj ((constantSheaf (SmallEtale.topology B U.obj.left.obj
         U.obj.left.property) A).obj (ModuleCat.of Λ (ULift.{u + 1} Λ))) ≅
-      (constantSheaf U.obj.left.1.smallEtaleTopology A).obj (ModuleCat.of Λ Λ) :=
+      (constantSheaf U.obj.left.obj.smallEtaleTopology A).obj (ModuleCat.of Λ Λ) :=
     eW.functor.mapIso ((constantSheaf _ A).mapIso
         (ULift.moduleEquiv : ULift.{u + 1} Λ ≃ₗ[Λ] Λ).toModuleIso ≪≫ r.symm) ≪≫
       eW.counitIso.app _
@@ -184,9 +184,9 @@ theorem exists_presentation_sheafEquiv (X : B.Scheme)
   let p := cs.hom ≫ eX.functor.map f
   let k : eX.functor.obj (kernel f) ≅ kernel p :=
     PreservesKernel.iso eX.functor f ≪≫ (kernelIsIsoComp cs.hom (eX.functor.map f)).symm
-  exact ⟨n, fun i ↦ (V i).obj.left.1, fun i ↦ B.inclusion.map (V i).obj.hom,
+  exact ⟨n, fun i ↦ (V i).obj.left.obj, fun i ↦ B.inclusion.map (V i).obj.hom,
     fun i ↦ (V i).property, fun i ↦ hV i, p, epi_comp' inferInstance (hE f hf),
-    m, fun i ↦ (V' i).obj.left.1, fun i ↦ B.inclusion.map (V' i).obj.hom,
+    m, fun i ↦ (V' i).obj.left.obj, fun i ↦ B.inclusion.map (V' i).obj.hom,
     fun i ↦ (V' i).property, fun i ↦ hV' i, cs'.hom ≫ eX.functor.map g ≫ k.hom,
     epi_comp' inferInstance (epi_comp' (hE g hg) inferInstance)⟩
 
@@ -238,7 +238,7 @@ theorem module_finite_globalSections_inverseImage_sheafEquiv (X : B.Scheme)
   let Ωb := AlgebraicClosure Ω
   let a : Spec (.of Ωb) ⟶ Spec (.of Ω) := Spec.map (CommRingCat.ofHom (algebraMap Ω Ωb))
   let t : GeometricPoint X.obj := ⟨Ωb, a ≫ s⟩
-  have : HasProducts.{u} (ModuleCat.{u + 1} Λ) := fun _ => ModuleCat.hasLimitsOfShape
+  have : HasProducts.{u} (ModuleCat.{u + 1} Λ) := ⟨fun _ => ModuleCat.hasLimitsOfShape⟩
   let e₁ : (Scheme.pointSmallEtale a).sheafFiber.obj G ≅ M :=
     (Scheme.pointSmallEtale a).sheafFiber.mapIso α.symm ≪≫ constantSheafPointFiberIso _ M
   let e₂ : (Scheme.pointSmallEtale a).sheafFiber.obj G ≅

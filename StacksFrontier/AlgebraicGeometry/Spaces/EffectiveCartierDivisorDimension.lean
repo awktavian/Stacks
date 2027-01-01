@@ -70,7 +70,7 @@ private theorem isPullback_yoneda_map_of_preimage_eq_range
     obtain ⟨w, hw⟩ := hz
     refine ⟨w, ?_⟩
     apply Subtype.ext
-    show (yoneda.map j).app t w = z.val
+    change (yoneda.map j).app t w = z.val
     simpa using hw
   have hmono : Mono k := by
     refine ⟨fun {_} f₁ f₂ h => ?_⟩
@@ -87,16 +87,16 @@ an effective Cartier divisor on every étale scheme chart of `X`.  At a point `x
 which the dimension of `X` is finite, the dimension of `D` is strictly smaller than the
 dimension of `X`. -/
 theorem dimensionAtPoint_closedSubspace_lt (B : BigFppfSite.{u}) (S : Scheme.{u})
-    (hS : B.Contains S) (X : AlgebraicSpaces B S hS) (D : ClosedSubspaces B S hS X.1)
+    (hS : B.Contains S) (X : AlgebraicSpaces B S hS) (D : ClosedSubspaces B S hS X.obj)
     (hD : HasEffectiveCartierEtalePullbacks B S hS X D)
-    (x : points B S hS D.1.toFunctor)
-    (hfin : dimensionAtPoint B S hS X.1 X.2
-      (pointsMap B S hS D.1.toFunctor D.1.ι x) < ⊤) :
-    dimensionAtPoint B S hS D.1.toFunctor D.2.1 x <
-      dimensionAtPoint B S hS X.1 X.2 (pointsMap B S hS D.1.toFunctor D.1.ι x) := by
+    (x : points B S hS D.val.toFunctor)
+    (hfin : dimensionAtPoint B S hS X.obj X.property
+      (pointsMap B S hS D.val.toFunctor D.val.ι x) < ⊤) :
+    dimensionAtPoint B S hS D.val.toFunctor D.property.1 x <
+      dimensionAtPoint B S hS X.obj X.property (pointsMap B S hS D.val.toFunctor D.val.ι x) := by
   set T := BigFppfOver.toScheme B S hS with hT
-  set y := pointsMap B S hS D.1.toFunctor D.1.ι x with hy
-  obtain ⟨U, g, hgChart, p, hp⟩ := exists_etale_chart_at_point B S hS X.1 X.2 y
+  set y := pointsMap B S hS D.val.toFunctor D.val.ι x with hy
+  obtain ⟨U, g, hgChart, p, hp⟩ := exists_etale_chart_at_point B S hS X.obj X.property y
   obtain ⟨I, R, j, e, hI, hmap, hpre⟩ := hD U g (isEtale_of_presheaf_etale B S hS hgChart)
   have hmonoj : Mono j := by
     have : _root_.AlgebraicGeometry.IsClosedImmersion (T.map j) := by
@@ -104,15 +104,15 @@ theorem dimensionAtPoint_closedSubspace_lt (B : BigFppfSite.{u}) (S : Scheme.{u}
     exact Functor.mono_of_mono_map T inferInstance
   have : Mono (yoneda.map j) := Functor.map_mono yoneda j
   obtain ⟨a, hcart⟩ :=
-    isPullback_yoneda_map_of_preimage_eq_range B S hS D.1 g j hpre
+    isPullback_yoneda_map_of_preimage_eq_range B S hS D.val g j hpre
   obtain ⟨w, hwU, hwD⟩ := exists_point_of_isPullback_presheaf B S hS hcart
     (p.class B S hS (yoneda.obj U)) x hp
   obtain ⟨q, rfl⟩ := Quot.exists_rep w
   set qU := FieldValuedPoint.map B S hS (yoneda.obj R) (yoneda.map j) q with hqU
   have hqUclass : qU.class B S hS (yoneda.obj U) = p.class B S hS (yoneda.obj U) := hwU
-  have hdimXU : dimensionAtPoint B S hS X.1 X.2 y =
+  have hdimXU : dimensionAtPoint B S hS X.obj X.property y =
       topologicalKrullDimAt (T.obj U) (schemePoint B S hS U qU) :=
-    dimensionAtPoint_eq_of_etale_chart B S hS X.1 X.2 y U g hgChart qU
+    dimensionAtPoint_eq_of_etale_chart B S hS X.obj X.property y U g hgChart qU
       (by rw [hqUclass]; exact hp)
   set yR := schemePoint B S hS R q with hyR
   set yI := e.hom yR with hyI
@@ -121,32 +121,32 @@ theorem dimensionAtPoint_closedSubspace_lt (B : BigFppfSite.{u}) (S : Scheme.{u}
     exact (schemePoint_map_yoneda B S hS j q).symm
   have hdrop := topologicalKrullDimAt_subscheme_lt I hI yI
     (by rw [hpointI, ← hdimXU]; exact hfin)
-  have hdimD : dimensionAtPoint B S hS D.1.toFunctor D.2.1 x =
+  have hdimD : dimensionAtPoint B S hS D.val.toFunctor D.property.1 x =
       topologicalKrullDimAt (T.obj R) yR :=
-    dimensionAtPoint_eq_of_etale_chart B S hS D.1.toFunctor D.2.1 x R a
+    dimensionAtPoint_eq_of_etale_chart B S hS D.val.toFunctor D.property.1 x R a
       (presheaf_etale_of_isEtale B S hS
         (isEtale_of_isPullback_yoneda B S hS hcart
           (isEtale_of_presheaf_etale B S hS hgChart))) q hwD
   calc
-    dimensionAtPoint B S hS D.1.toFunctor D.2.1 x
+    dimensionAtPoint B S hS D.val.toFunctor D.property.1 x
         = topologicalKrullDimAt (T.obj R) yR := hdimD
     _ = topologicalKrullDimAt I.subscheme yI :=
       topologicalKrullDimAt_eq_of_homeomorph e.hom.homeomorph yR
     _ < topologicalKrullDimAt (T.obj U) (I.subschemeι yI) := hdrop
-    _ = dimensionAtPoint B S hS X.1 X.2 y := by rw [hpointI, ← hdimXU]
+    _ = dimensionAtPoint B S hS X.obj X.property y := by rw [hpointI, ← hdimXU]
 
 /-- Let `D ⊆ X` be an effective Cartier divisor on an algebraic space `X` over a scheme `S`, and
 let `x` be a point of `|D|` at which the dimension of `X` is finite.  Then the dimension of `D`
 at `x` is strictly smaller than the dimension of `X` at the image of `x`. -/
 @[stacks 083T]
 theorem dimensionAtPoint_lt_of_isEffectiveCartierDivisor (B : BigFppfSite.{u}) (S : Scheme.{u})
-    (hS : B.Contains S) (X : AlgebraicSpaces B S hS) (D : ClosedSubspaces B S hS X.1)
+    (hS : B.Contains S) (X : AlgebraicSpaces B S hS) (D : ClosedSubspaces B S hS X.obj)
     (hD : IsEffectiveCartierDivisor B S hS X D)
-    (x : points B S hS D.1.toFunctor)
-    (hfin : dimensionAtPoint B S hS X.1 X.2
-      (pointsMap B S hS D.1.toFunctor D.1.ι x) < ⊤) :
-    dimensionAtPoint B S hS D.1.toFunctor D.2.1 x <
-      dimensionAtPoint B S hS X.1 X.2 (pointsMap B S hS D.1.toFunctor D.1.ι x) :=
+    (x : points B S hS D.val.toFunctor)
+    (hfin : dimensionAtPoint B S hS X.obj X.property
+      (pointsMap B S hS D.val.toFunctor D.val.ι x) < ⊤) :
+    dimensionAtPoint B S hS D.val.toFunctor D.property.1 x <
+      dimensionAtPoint B S hS X.obj X.property (pointsMap B S hS D.val.toFunctor D.val.ι x) :=
   dimensionAtPoint_closedSubspace_lt B S hS X D
     (hasEffectiveCartierEtalePullbacks_of_isEffectiveCartier B S hS X D hD) x hfin
 

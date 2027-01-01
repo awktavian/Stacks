@@ -190,7 +190,7 @@ theorem isQuasiIso_twoTermMap (φ : K ⟶ L) [QuasiIso φ]
     exact fun y hy => ⟨y, hy⟩
   refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩⟩
   · refine (injective_iff_map_eq_zero (twoTermMap φ).onH₁).mpr fun x hx => ?_
-    obtain ⟨a, ha⟩ := hcyc K x.1 x.2
+    obtain ⟨a, ha⟩ := hcyc K x.val x.property
     have h0 : HomologicalComplex.cyclesMap φ (-1) a = 0 := by
       refine hi L ?_
       rw [hmap, ha, map_zero]
@@ -200,7 +200,7 @@ theorem isQuasiIso_twoTermMap (φ : K ⟶ L) [QuasiIso φ]
     rw [← ha, ha0, map_zero]
     rfl
   · intro y
-    obtain ⟨b, hb⟩ := hcyc L y.1 y.2
+    obtain ⟨b, hb⟩ := hcyc L y.val y.property
     obtain ⟨a, rfl⟩ := hcb.2 b
     refine ⟨⟨K.iCycles (-1) a, hKd a⟩, Subtype.ext ?_⟩
     exact (hmap a).symm.trans hb
@@ -555,7 +555,7 @@ theorem pulled_conormalDifferentialComplex_d :
           (Stacks.ConormalSequenceRight.conormalDifferential i h) ≫
         ((RingedSpaceModuleAdjunction.twoStepPullback g'.toLRSHom.toShHom).mapIso
           (Stacks.ConormalSequenceRight.conormalDifferentialComplexXIsoZero i h)).inv := by
-  show (RingedSpaceModuleAdjunction.twoStepPullback g'.toLRSHom.toShHom).map
+  change (RingedSpaceModuleAdjunction.twoStepPullback g'.toLRSHom.toShHom).map
     ((Stacks.ConormalSequenceRight.conormalDifferentialComplex i h).d (-1) 0) = _
   rw [Stacks.ConormalSequenceRight.conormalDifferentialComplex_d_negOne_zero]
   exact map_comp_comp _ _ _ _

@@ -64,9 +64,9 @@ variable {Bb X' Y : AlgebraicSpaces C S hS}
 
 namespace ChartLiftPresentation
 
-variable {p : X' ⟶ Bb} {q : Y ⟶ Bb} {Z : ClosedSubspaces C S hS X'.1}
-  {a : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS) ⟶ Y}
-  {U' : SmallEtale C S hS X'.1}
+variable {p : X' ⟶ Bb} {q : Y ⟶ Bb} {Z : ClosedSubspaces C S hS X'.obj}
+  {a : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS) ⟶ Y}
+  {U' : SmallEtale C S hS X'.obj}
   (P : ChartLiftPresentation C S hS p q a.hom U')
 
 /-- **The source comparison at a presented chart, factored at the represented chart space.**
@@ -86,9 +86,9 @@ theorem chartSourceIso_eq_represented
       (@Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme C S hS)).presheaf P.bseChart) :
     (modulePullbackCompIso C S hS
-            (X := schemeSpace ((SmallEtale.toOver C S hS Z.1.toFunctor).obj
+            (X := schemeSpace ((SmallEtale.toOver C S hS Z.val.toFunctor).obj
               (P.subEtaleChart (Z := Z) (a := a))))
-            (chartToSpace C S hS (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS)
+            (chartToSpace C S hS (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS)
               (P.subEtaleChart (Z := Z) (a := a))) a).app
           (sheafOfDifferentials C S hS q) ≪≫
         chartCompositeDifferentialsAssociatedIso C S hS q
@@ -96,11 +96,11 @@ theorem chartSourceIso_eq_represented
           ((isEtale_iff_presheaf_of_yoneda C S hS P.tgtChart).2 hw)
           ((isEtale_iff_presheaf_of_yoneda C S hS P.bseChart).2 hv)
           P.chartSq' (P.incl ≫ P.liftHom)
-          (chartToSpace C S hS (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS)
+          (chartToSpace C S hS (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS)
             (P.subEtaleChart (Z := Z) (a := a)) ≫ a) P.subChart_comp ≪≫
         (representedAssociatedModule C S hS
-          ((SmallEtale.toOver C S hS Z.1.toFunctor).obj (P.subEtaleChart (Z := Z) (a := a)))
-          (schemeSpace ((SmallEtale.toOver C S hS Z.1.toFunctor).obj
+          ((SmallEtale.toOver C S hS Z.val.toFunctor).obj (P.subEtaleChart (Z := Z) (a := a)))
+          (schemeSpace ((SmallEtale.toOver C S hS Z.val.toFunctor).obj
             (P.subEtaleChart (Z := Z) (a := a)))).property).mapIso
             ((Scheme.Modules.pullback
                 ((BigFppfOver.toScheme C S hS).map (P.incl ≫ P.liftHom))).mapIso
@@ -131,9 +131,9 @@ theorem chartSourceIso_hom_represented
       (@Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme C S hS)).presheaf P.bseChart) :
     ((modulePullbackCompIso C S hS
-              (X := schemeSpace ((SmallEtale.toOver C S hS Z.1.toFunctor).obj
+              (X := schemeSpace ((SmallEtale.toOver C S hS Z.val.toFunctor).obj
                 (P.subEtaleChart (Z := Z) (a := a))))
-              (chartToSpace C S hS (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS)
+              (chartToSpace C S hS (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS)
                 (P.subEtaleChart (Z := Z) (a := a))) a).app
           (sheafOfDifferentials C S hS q)).hom ≫
         (chartCompositeDifferentialsAssociatedIso C S hS q
@@ -141,11 +141,11 @@ theorem chartSourceIso_hom_represented
             ((isEtale_iff_presheaf_of_yoneda C S hS P.tgtChart).2 hw)
             ((isEtale_iff_presheaf_of_yoneda C S hS P.bseChart).2 hv)
             P.chartSq' (P.incl ≫ P.liftHom)
-            (chartToSpace C S hS (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS)
+            (chartToSpace C S hS (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS)
               (P.subEtaleChart (Z := Z) (a := a)) ≫ a) P.subChart_comp).hom ≫
           (representedAssociatedModule C S hS
-              ((SmallEtale.toOver C S hS Z.1.toFunctor).obj (P.subEtaleChart (Z := Z) (a := a)))
-              (schemeSpace ((SmallEtale.toOver C S hS Z.1.toFunctor).obj
+              ((SmallEtale.toOver C S hS Z.val.toFunctor).obj (P.subEtaleChart (Z := Z) (a := a)))
+              (schemeSpace ((SmallEtale.toOver C S hS Z.val.toFunctor).obj
                 (P.subEtaleChart (Z := Z) (a := a)))).property).map
             ((Scheme.Modules.pullback
                 ((BigFppfOver.toScheme C S hS).map (P.incl ≫ P.liftHom))).map

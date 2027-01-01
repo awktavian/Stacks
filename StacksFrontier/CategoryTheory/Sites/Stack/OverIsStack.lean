@@ -111,25 +111,26 @@ instance isFibered_forget : (Over.forget U).IsFibered :=
 
 /-- The structure morphism of an object of the fibre of `𝒞/U ⥤ 𝒞` over `V`, read as an element
 `V ⟶ U` of the representable presheaf `h_U`. -/
-def fiberSec {V : 𝒞} (x : (Over.forget U).Fiber V) : V ⟶ U := eqToHom x.2.symm ≫ x.1.hom
+def fiberSec {V : 𝒞} (x : (Over.forget U).Fiber V) : V ⟶ U := eqToHom x.property.symm ≫ x.val.hom
 
 /-- A morphism of `𝒞/U` between objects of the fibres over `V` and `W` lying over `f : V ⟶ W`
 witnesses that the section of `h_U` attached to its source is the restriction along `f` of the one
 attached to its target. -/
 lemma fiberSec_eq_of_isHomLift {V W : 𝒞} {x : (Over.forget U).Fiber V}
-    {y : (Over.forget U).Fiber W} (f : V ⟶ W) (φ : x.1 ⟶ y.1)
+    {y : (Over.forget U).Fiber W} (f : V ⟶ W) (φ : x.val ⟶ y.val)
     (hlift : (Over.forget U).IsHomLift f φ) : fiberSec x = f ≫ fiberSec y := by
-  have hφ : φ.left = eqToHom x.2 ≫ f ≫ eqToHom y.2.symm := left_eq_of_isHomLift f φ hlift
+  have hφ : φ.left = eqToHom x.property ≫ f ≫ eqToHom y.property.symm :=
+    left_eq_of_isHomLift f φ hlift
   simp only [fiberSec, ← Over.w φ, hφ]
   simp
 
 /-- Conversely, an equality of sections of `h_U` produces a morphism of `𝒞/U` over `f`. -/
 def homOfFiberSec {V W : 𝒞} {x : (Over.forget U).Fiber V} {y : (Over.forget U).Fiber W}
-    (f : V ⟶ W) (h : fiberSec x = f ≫ fiberSec y) : x.1 ⟶ y.1 :=
-  Over.homMk (eqToHom x.2 ≫ f ≫ eqToHom y.2.symm) (by
+    (f : V ⟶ W) (h : fiberSec x = f ≫ fiberSec y) : x.val ⟶ y.val :=
+  Over.homMk (eqToHom x.property ≫ f ≫ eqToHom y.property.symm) (by
     simp only [fiberSec] at h
-    have hassoc : (eqToHom x.2 ≫ f ≫ eqToHom y.2.symm) ≫ y.1.hom
-        = eqToHom x.2 ≫ f ≫ eqToHom y.2.symm ≫ y.1.hom := by simp
+    have hassoc : (eqToHom x.property ≫ f ≫ eqToHom y.property.symm) ≫ y.val.hom
+        = eqToHom x.property ≫ f ≫ eqToHom y.property.symm ≫ y.val.hom := by simp
     rw [hassoc, ← h]
     simp)
 
@@ -138,7 +139,7 @@ along which the two sections of `h_U` were compared. -/
 instance isHomLift_homOfFiberSec {V W : 𝒞} {x : (Over.forget U).Fiber V}
     {y : (Over.forget U).Fiber W} (f : V ⟶ W) (h : fiberSec x = f ≫ fiberSec y) :
     (Over.forget U).IsHomLift f (homOfFiberSec f h) :=
-  (isHomLift_forget_iff _ f x.2 y.2).2 (by simp [homOfFiberSec])
+  (isHomLift_forget_iff _ f x.property y.property).2 (by simp [homOfFiberSec])
 
 /-- There is at most one morphism of `𝒞/U` over a given morphism of `𝒞` between two given
 objects. -/
@@ -152,14 +153,14 @@ lemma hom_ext_of_isHomLift {A B : Over U} {V W : 𝒞} (f : V ⟶ W) {φ ψ : A 
 morphisms are the (unique) witnesses that two of them are equal. -/
 instance fiber_hom_subsingleton {V : 𝒞} (x y : (Over.forget U).Fiber V) :
     Subsingleton (x ⟶ y) :=
-  ⟨fun φ ψ ↦ Functor.Fiber.hom_ext (hom_ext_of_isHomLift (𝟙 V) φ.2 ψ.2)⟩
+  ⟨fun φ ψ ↦ Functor.Fiber.hom_ext (hom_ext_of_isHomLift (𝟙 V) φ.property ψ.property)⟩
 
 /-- Two objects of the fibre over `V` are connected by a morphism exactly when they are the same
 element of `h_U(V)`. -/
 lemma fiber_nonempty_hom_iff {V : 𝒞} (x y : (Over.forget U).Fiber V) :
     Nonempty (x ⟶ y) ↔ fiberSec x = fiberSec y := by
   refine ⟨fun ⟨φ⟩ ↦ ?_, fun h ↦ ⟨⟨homOfFiberSec (𝟙 V) (by simpa using h), inferInstance⟩⟩⟩
-  simpa using fiberSec_eq_of_isHomLift (𝟙 V) φ.1 φ.2
+  simpa using fiberSec_eq_of_isHomLift (𝟙 V) φ.val φ.property
 
 /-- The object of the fibre of `𝒞/U ⥤ 𝒞` over `V` attached to a section `a : V ⟶ U` of `h_U`. -/
 def fiberOfSec {V : 𝒞} (a : V ⟶ U) : (Over.forget U).Fiber V := ⟨Over.mk a, rfl⟩
@@ -172,7 +173,7 @@ lemma fiberSec_fiberOfSec {V : 𝒞} (a : V ⟶ U) : fiberSec (fiberOfSec a) = a
 /-- The chosen pullback of an object of a fibre of `𝒞/U ⥤ 𝒞` restricts its section of `h_U`. -/
 lemma fiberSec_pullbackFiber {V W : 𝒞} (x : (Over.forget U).Fiber V) (f : W ⟶ V) :
     fiberSec (Functor.pullbackFiber (Over.forget U) x f) = f ≫ fiberSec x := by
-  exact fiberSec_eq_of_isHomLift f (Functor.IsPreFibered.pullbackMap x.2 f) inferInstance
+  exact fiberSec_eq_of_isHomLift f (Functor.IsPreFibered.pullbackMap x.property f) inferInstance
 
 /-! ### The morphism presheaves of `𝒞/U ⥤ 𝒞` -/
 
@@ -298,11 +299,11 @@ lemma hasEffectiveDescent_forget {J : GrothendieckTopology 𝒞}
     refine hom_ext_of_isHomLift (ε' ≫ g) ?_ ?_
     · have hL : (Over.forget U).IsHomLift (𝟙 Z ≫ ε' ≫ g)
           (Functor.Fiber.fiberInclusion.map (D.iso hf hg ε ε' heq).hom ≫
-            Functor.IsPreFibered.pullbackMap (D.obj g hg).2 ε' ≫
+            Functor.IsPreFibered.pullbackMap (D.obj g hg).property ε' ≫
               homOfFiberSec g (hsec g hg)) := inferInstance
       simpa using hL
     · have hR' : (Over.forget U).IsHomLift (ε ≫ f)
-          (Functor.IsPreFibered.pullbackMap (D.obj f hf).2 ε ≫
+          (Functor.IsPreFibered.pullbackMap (D.obj f hf).property ε ≫
             homOfFiberSec f (hsec f hf)) := inferInstance
       rwa [heq] at hR'
 

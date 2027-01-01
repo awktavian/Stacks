@@ -51,9 +51,6 @@ namespace AlgebraicGeometry.Stack.FlatFppf
 
 universe u w
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 attribute [local instance] Stacks.hasSheafCompose_forget₂_commRingCat
   isContinuous_inclusion_topology isCocontinuous_inclusion_topology Stacks.essentiallySmall_over
   preservesCoveringPullbacks_inclusion_topology

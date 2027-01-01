@@ -97,14 +97,14 @@ theorem isConstructibleEtaleComplex_derivedDirectImage_of_nsmul_eq_zero_of_pos_o
       Module.IsNoetherian.finite Λ (LinearMap.ker K.mkQ)
     refine isConstructibleEtaleComplex_derivedDirectImage_of_nsmul_eq_zero f ℓ
       (h ℓ (Nat.minFac_dvd m)) (ModuleCat.of Λ (LinearMap.ker K.mkQ)) fun x ↦ Subtype.ext ?_
-    have := x.2
+    have := x.property
     rw [LinearMap.mem_ker, Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero] at this
     exact this
   · refine ih m' hm'lt (fun ℓ' _ hℓ' k ↦ h ℓ' (hℓ'.trans ⟨ℓ, by rw [hm', mul_comm]⟩) k) hm'0
       (ModuleCat.of Λ (M ⧸ K)) fun x ↦ ?_
     obtain ⟨y, rfl⟩ := K.mkQ_surjective x
     rw [← map_nsmul, Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
-    show (ℓ : ℕ) • (m' • y) = 0
+    change (ℓ : ℕ) • (m' • y) = 0
     rw [← mul_nsmul', ← hm', hM]
 
 end Stacks.EtaleCohomology.FiniteCoefficients

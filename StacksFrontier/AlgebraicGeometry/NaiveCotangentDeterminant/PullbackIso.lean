@@ -62,16 +62,16 @@ theorem pushforwardMap_app_top_eq (T : MapData D S S') (s : Γ(S.sheaf, ⊤)) (s
     T.pushforwardMap.app ⊤ s = S'.sheaf.presheaf.map (homOfLE le_top).op s' := by
   refine S'.section_ext fun e he => ?_
   let J := {p : I'.ι × I.ι // D.Over p.1 p.2 ∧ I'.Refines p.1 e}
-  refine S'.eq_of_ρ_eq (d := e) (fun j : J => j.1.1) (fun j => j.2.2) (fun y hy => ?_)
+  refine S'.eq_of_ρ_eq (d := e) (fun j : J => j.val.1) (fun j => j.property.2) (fun y hy => ?_)
     fun j => ?_
   · obtain ⟨c, hc⟩ := I.exists_mem (b y)
-    obtain ⟨e', he', hee', hye'⟩ := D.exists_over_refines (show y ∈ b ⁻¹ᵁ (I.V c).1 from hc) hy
+    obtain ⟨e', he', hee', hye'⟩ := D.exists_over_refines (show y ∈ b ⁻¹ᵁ (I.V c).val from hc) hy
     exact ⟨⟨(e', c), he', hee'⟩, hye'⟩
   · obtain ⟨⟨e', c⟩, he', hee'⟩ := j
     rw [← sectionsEquiv_restrict, ← sectionsEquiv_restrict]
     have key := T.sectionsEquiv_pushforwardMap_app he'
       (S.sheaf.presheaf.map (homOfLE le_top).op s)
-    rw [T.pushforwardMap.app_presheaf_map (homOfLE (le_top : (I.V c).1 ≤ ⊤)) s] at key
+    rw [T.pushforwardMap.app_presheaf_map (homOfLE (le_top : (I.V c).val ≤ ⊤)) s] at key
     refine Eq.trans ?_ (key.trans ((h he').trans ?_))
     · rfl
     · rfl
@@ -92,7 +92,7 @@ def detNLChartMapData : f'.chartIndex.MapData b f.chartIndex where
   over_of_refines h h' := h.of_refines w hf hf' h'
   exists_over {c y'} hy {W} hyW := by
     obtain ⟨U', V', e', hU, hV, hsq, hyV', hV'W⟩ :=
-      exists_isGoodChartSquare w hf c.1.1 c.1.2 c.2 hy hyW
+      exists_isGoodChartSquare w hf c.val.1 c.val.2 c.property hy hyW
     exact ⟨⟨(U', V'), e'⟩, ⟨hU, hV, hsq⟩, hyV', hV'W⟩
 
 /-- The base change maps of determinants along the charts of `f'` lying over the charts of `f`,
@@ -124,10 +124,10 @@ section of `det(NL_{Y/X})` over `V` is carried, through the adjoint transpose of
 `detNLPullbackIso` and restriction to `V'`, to its image under the base change map
 `det(NL_{Γ(V)/Γ(U)}) → det(NL_{Γ(V')/Γ(U')})`. -/
 theorem detNLSectionsEquiv_homEquiv_detNLPullbackIso_hom {c' : f'.chartIndex.ι}
-    {c : f.chartIndex.ι} (h : ChartOver w c' c) (s : Γ(f.detNL hf, c.1.2.1)) :
+    {c : f.chartIndex.ι} (h : ChartOver w c' c) (s : Γ(f.detNL hf, c.val.2.val)) :
     f'.detNLSectionsEquiv hf' c' ((f'.detNL hf').presheaf.map (homOfLE h.snd.fst).op
       (((Scheme.Modules.pullbackPushforwardAdjunction b).homEquiv _ _
-        (detNLPullbackIso w hf hf').hom).app c.1.2.1 s)) =
+        (detNLPullbackIso w hf hf').hom).app c.val.2.val s)) =
       h.map w hf hf' (f.detNLSectionsEquiv hf c s) := by
   rw [homEquiv_detNLPullbackIso_hom]
   exact (detNLMapData w hf hf').sectionsEquiv_pushforwardMap_app (D := detNLChartMapData w hf hf')

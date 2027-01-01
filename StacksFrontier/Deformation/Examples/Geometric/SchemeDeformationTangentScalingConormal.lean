@@ -190,9 +190,9 @@ theorem exists_tangentScaling_base_generator
     change TrivSqZeroExt.fst (e.symm (TrivSqZeroExt.inl c)) = c
     rw [hfst, TrivSqZeroExt.fst_inl]
   have hbase : (P.map σ).base = eqToHom (P.obj (dualNumbersUnder
-        (p := schemeDeformationCategoryProjection (Λ := Λ) (k := k) X) (x := x₀))).2 ≫
+        (p := schemeDeformationCategoryProjection (Λ := Λ) (k := k) X) (x := x₀))).property ≫
       σ.right ≫ eqToHom (P.obj (dualNumbersUnder
-        (p := schemeDeformationCategoryProjection (Λ := Λ) (k := k) X) (x := x₀))).2.symm :=
+        (p := schemeDeformationCategoryProjection (Λ := Λ) (k := k) X) (x := x₀))).property.symm :=
     CategoryTheory.IsHomLift.fac'
       (p := schemeDeformationCategoryProjection (Λ := Λ) (k := k) X) (f := σ.right) (φ := P.map σ)
   rw [hbase]

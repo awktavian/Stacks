@@ -45,8 +45,14 @@ section Abelian
 variable (S : Scheme.{u})
 
 /-- Presheaves of abelian groups with sections in `max (u + 1) m` on the opens of a scheme admit
-sheafification, the site of opens being essentially small. -/
-instance opens_hasSheafify_addCommGrpCat :
+sheafification, the site of opens being essentially small.
+
+Not an instance: instance search takes sheafification from Mathlib's plus construction
+(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover`)
+where it applies, and it does not reach this coefficient universe here: above the universe of the
+site it needs the forgetful functor of `AddCommGrpCat` to preserve filtered colimits of a smaller
+size, which Mathlib does not provide. Use this theorem explicitly, with its universes written. -/
+theorem opens_hasSheafify_addCommGrpCat :
     HasSheafify (Opens.grothendieckTopology S.carrier) AddCommGrpCat.{max (u + 1) m} :=
   haveI : EssentiallySmall.{max (u + 1) m} S.Opens := essentiallySmall_lift.{max (u + 1) m, u} _
   GrothendieckTopology.hasSheafify_addCommGrpCat_of_essentiallySmall.{max (u + 1) m} _
@@ -63,23 +69,18 @@ instance opens_wEqualsLocallyBijective_addCommGrpCat :
     hasLimitsOfShape_of_essentiallySmall.{max (u + 1) m} _ _
   exact GrothendieckTopology.WEqualsLocallyBijective.ofEssentiallySmall _
 
-/-- **`O_S`-modules with sections in `max (u + 1) m` form an abelian category**: the abelian
-structure of sheaves of modules, recorded at this universe so that it is found before the
-instances stated at a `max` pattern of universes, whose universe constraints would otherwise be
-left unsolved here. -/
-noncomputable instance schemeModules_abelian :
-    Abelian (SheafOfModules.{max (u + 1) m} S.ringCatSheaf) :=
-  SheafOfModules.instAbelian S.ringCatSheaf
-
 end Abelian
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- The functor of the equivalence of module categories with the lifted chart site is
 additive. -/
-instance zariskiChartModulesEquivalence_functor_additive :
+theorem zariskiChartModulesEquivalence_functor_additive :
     (zariskiChartModulesEquivalence.{u, m} B S hS).functor.Additive :=
   Functor.additive_of_preserves_binary_products _
+
+attribute [local instance]
+  AlgebraicGeometry.ZariskiCharts.zariskiChartModulesEquivalence_functor_additive
 
 /-- **The subcategory of Stacks 0GZS on the lifted chart site of `S` is `D_QCoh(O_S)`.** For
 module sections in `max (u + 1) m` and any model of the derived category of `O_S`-modules, the
@@ -88,7 +89,15 @@ full subcategory of the derived category of sheaves of modules on
 cartesian is equivalent to the full subcategory of the derived category of `O_S`-modules of the
 objects with quasi-coherent cohomology sheaves. -/
 noncomputable def zariskiChartCartesianEquivalenceQuasicoherentDerived
-    [HasDerivedCategory (SheafOfModules.{max (u + 1) m} S.ringCatSheaf)] :
+    [haveI := Stacks.SheafOfModules.coefficientSheafification.{u, u, max (u + 1) m}
+        (Opens.grothendieckTopology S);
+      haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, u, max (u + 1) m}
+        (Opens.grothendieckTopology S);
+      HasDerivedCategory (SheafOfModules.{max (u + 1) m} S.ringCatSheaf)] :
+    haveI := Stacks.SheafOfModules.coefficientSheafification.{u, u, max (u + 1) m}
+      (Opens.grothendieckTopology S)
+    haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, u, max (u + 1) m}
+      (Opens.grothendieckTopology S)
     letI := Stacks.ModulesOnACategory.TildePullback.commSections_ringSheaf
       (zariskiChartLiftedSite.{u, m} B S hS)
     (IsCartesianPushforward.{max (u + 1) m}
@@ -98,6 +107,10 @@ noncomputable def zariskiChartCartesianEquivalenceQuasicoherentDerived
           Stacks.TerminalBaseChange.CommSections.mul_comm)).FullSubcategory ≌
       (DerivedCategoryB.derivedCategoryB (SheafOfModules.isQuasicoherentOnSite S.ringCatSheaf :
         ObjectProperty (SheafOfModules.{max (u + 1) m} S.ringCatSheaf))).FullSubcategory :=
+  haveI := Stacks.SheafOfModules.coefficientSheafification.{u, u, max (u + 1) m}
+    (Opens.grothendieckTopology S)
+  haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, u, max (u + 1) m}
+    (Opens.grothendieckTopology S)
   letI := Stacks.ModulesOnACategory.TildePullback.commSections_ringSheaf
     (zariskiChartLiftedSite.{u, m} B S hS)
   letI : (cartesianSheaves.{max (u + 1) m}

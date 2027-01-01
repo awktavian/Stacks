@@ -60,7 +60,7 @@ theorem exists_eq_smul_of_divOf_eq {f f' : C.functionField} (hf : f ≠ 0) (hf' 
   let := ffAlg g
   have hq : f * f'⁻¹ ≠ 0 := mul_ne_zero hf (inv_ne_zero hf')
   obtain ⟨c, hc, hcq⟩ := exists_eq_algebraMap_of_ord_nonneg g hq fun x => by
-    have h1 := Scheme.ord_mul (x := x.1) hq hf'
+    have h1 := Scheme.ord_mul (x := x.val) hq hf'
     rw [mul_assoc, inv_mul_cancel₀ hf', mul_one] at h1
     have h2 := congrArg (fun D : ClosedPoint C →₀ ℤ => D x) h
     simp only [divOf_apply] at h2
@@ -120,7 +120,7 @@ theorem natCard_stableDivisors_mul (c : Stacks.Picard.ofScheme C)
   have hne : ∀ v : V, v ≠ 0 → (v : C.functionField) ≠ 0 := fun v hv h =>
     hv (Subtype.ext h)
   let ψ : Projectivization Ω V → (ClosedPoint C →₀ ℤ) := fun x =>
-    D + divOf g (hne _ x.rep_nonzero)
+    D + divOf g (hne _ x.rep_ne_zero)
   have hψmk : ∀ (v : V) (hv : v ≠ 0), ψ (Projectivization.mk Ω v hv) = D + divOf g (hne v hv) :=
     fun v hv => by
       obtain ⟨a, ha⟩ := Projectivization.exists_smul_eq_mk_rep Ω v hv
@@ -129,20 +129,20 @@ theorem natCard_stableDivisors_mul (c : Stacks.Picard.ofScheme C)
         rw [← ha]; rfl
       have ha0 : algebraMap Ω C.functionField a ≠ 0 :=
         (map_ne_zero_iff _ (algebraMap Ω C.functionField).injective).2 a.ne_zero
-      show D + divOf g _ = _
+      change D + divOf g _ = _
       rw [divOf_congr g h' _ (mul_ne_zero ha0 (hne v hv)), divOf_mul g ha0 (hne v hv),
         divOf_algebraMap g a.ne_zero, zero_add]
   have hψnonneg : ∀ x y, 0 ≤ ψ x y := fun x y => by
-    rcases (mem_rrSpace g).1 x.rep.2 with h | h
-    · exact absurd h (hne _ x.rep_nonzero)
+    rcases (mem_rrSpace g).1 x.rep.property with h | h
+    · exact absurd h (hne _ x.rep_ne_zero)
     · have := h y
-      show 0 ≤ D y + C.ord _ y.1
+      change 0 ≤ D y + C.ord _ y.val
       omega
   have hψclass : ∀ x, divisorClass g (ψ x) = divisorClass g D := fun x => by
-    show divisorClass g (D + divOf g _) = _
+    change divisorClass g (D + divOf g _) = _
     rw [map_add, divisorClass_divOf, add_zero]
   have hψinj : Function.Injective ψ := fun x x' h => by
-    have h' : divOf g (hne _ x.rep_nonzero) = divOf g (hne _ x'.rep_nonzero) :=
+    have h' : divOf g (hne _ x.rep_ne_zero) = divOf g (hne _ x'.rep_ne_zero) :=
       add_left_cancel h
     obtain ⟨a, -, ha⟩ := exists_eq_smul_of_divOf_eq g _ _ h'
     rw [← Projectivization.mk_rep x, ← Projectivization.mk_rep x',
@@ -160,14 +160,14 @@ theorem natCard_stableDivisors_mul (c : Stacks.Picard.ofScheme C)
     have hv : (⟨f, hfV⟩ : V) ≠ 0 := fun h => hf (congrArg Subtype.val h)
     refine ⟨Projectivization.mk Ω ⟨f, hfV⟩ hv, ?_⟩
     rw [hψmk]
-    show D + divOf g hf = E
+    change D + divOf g hf = E
     rw [hfE]; abel
   have hψT : ∀ x, ψ (Projectivization.map T hT x) = (ψ x).mapDomain σ.symm := fun x => by
     conv_lhs => rw [← Projectivization.mk_rep x, Projectivization.map_mk, hψmk]
     have h' : ((T x.rep : V) : C.functionField) = u * tau Ψ x.rep :=
       twistMap_apply g p n Ψ hΨ D hu hD _
     have hτ0 : tau Ψ (x.rep : C.functionField) ≠ 0 :=
-      (map_ne_zero_iff _ (tau Ψ).injective).2 (hne _ x.rep_nonzero)
+      (map_ne_zero_iff _ (tau Ψ).injective).2 (hne _ x.rep_ne_zero)
     rw [divOf_congr g h' _ (mul_ne_zero hu hτ0), divOf_mul g hu hτ0, divOf_tau g Ψ,
       ← add_assoc, ← hD, ← Finsupp.mapDomain_add]
   have hstable : ∀ x, Stacks.Lang.IsStablePoint p n T hT x ↔ ∀ y, ψ x (σ y) = ψ x y :=
@@ -180,13 +180,13 @@ theorem natCard_stableDivisors_mul (c : Stacks.Picard.ofScheme C)
     rw [natDivisor_apply, Finsupp.mapRange_apply, Int.toNat_of_nonneg (hE y)]
   let Φ : {x : Projectivization Ω V // Stacks.Lang.IsStablePoint p n T hT x} →
       stableDivisors g Ψ (divisorClass g D) := fun x =>
-    ⟨Finsupp.mapRange Int.toNat Int.toNat_zero (ψ x.1), fun y => by
+    ⟨Finsupp.mapRange Int.toNat Int.toNat_zero (ψ x.val), fun y => by
       simp only [Finsupp.mapRange_apply]
-      exact congrArg Int.toNat (((hstable x.1).1 x.2) y), by
-      rw [hcast _ (hψnonneg x.1), hψclass]⟩
+      exact congrArg Int.toNat (((hstable x.val).1 x.property) y), by
+      rw [hcast _ (hψnonneg x.val), hψclass]⟩
   refine (Nat.card_congr (Equiv.ofBijective Φ ⟨?_, ?_⟩)).symm
   · intro x x' h
-    have h' := congrArg (fun E : stableDivisors g Ψ (divisorClass g D) => natDivisor E.1) h
+    have h' := congrArg (fun E : stableDivisors g Ψ (divisorClass g D) => natDivisor E.val) h
     simp only [Φ, hcast _ (hψnonneg _)] at h'
     exact Subtype.ext (hψinj h')
   · rintro ⟨E, hEσ, hEc⟩
@@ -194,7 +194,7 @@ theorem natCard_stableDivisors_mul (c : Stacks.Picard.ofScheme C)
     have hxs : Stacks.Lang.IsStablePoint p n T hT x := (hstable x).2 fun y => by
       rw [hx, natDivisor_apply, natDivisor_apply, hEσ]
     refine ⟨⟨x, hxs⟩, Subtype.ext ?_⟩
-    show Finsupp.mapRange Int.toNat Int.toNat_zero (ψ x) = E
+    change Finsupp.mapRange Int.toNat Int.toNat_zero (ψ x) = E
     ext y
     rw [Finsupp.mapRange_apply, hx, natDivisor_apply, Int.toNat_natCast]
 

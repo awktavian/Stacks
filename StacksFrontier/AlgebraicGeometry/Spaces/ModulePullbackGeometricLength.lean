@@ -82,26 +82,28 @@ The stalk of `f^*G` at `x̄` is the base change of the stalk of `G` at `f ∘ x�
 homomorphism `𝒪_{Y, f ∘ x̄} ⟶ 𝒪_{X, x̄}` of étale local rings, by Stacks 05VQ; that
 homomorphism is local and, `f` being flat, flat; so this is Algebra, Lemma 10.52.13. -/
 theorem geometricLength_mul_length_quotient_extendedMaximalIdeal (f : X ⟶ Y)
-    (hf : IsFlat B S hS f.hom) (x : GeometricPoint B S hS X.1)
-    (G : Modules.{u, u} B S hS Y.1 Y.2) :
-    letI : IsLocalRing ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom x)) :=
-      isLocalRing_etaleLocalRing B S hS Y.1 Y.2 (geometricPointMap f.hom x)
+    (hf : IsFlat B S hS f.hom) (x : GeometricPoint B S hS X.obj)
+    (G : Modules.{u, u} B S hS Y.obj Y.property) :
+    letI : IsLocalRing ↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom x)) :=
+      isLocalRing_etaleLocalRing B S hS Y.obj Y.property (geometricPointMap f.hom x)
     geometricLength B S hS Y (geometricPointMap f.hom x) G *
-        Module.length ↥(etaleLocalRing B S hS X.1 x)
-          (↥(etaleLocalRing B S hS X.1 x) ⧸
-            Ideal.map (etaleLocalRingMap X.2 f.hom x)
-              (maximalIdeal ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom x)))) =
+        Module.length ↥(etaleLocalRing B S hS X.obj x)
+          (↥(etaleLocalRing B S hS X.obj x) ⧸
+            Ideal.map (etaleLocalRingMap X.property f.hom x)
+              (maximalIdeal ↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom x)))) =
       geometricLength B S hS X x ((modulePullback B S hS f).obj G) := by
-  have : IsLocalRing ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom x)) :=
-    isLocalRing_etaleLocalRing B S hS Y.1 Y.2 (geometricPointMap f.hom x)
-  have : IsLocalRing ↥(etaleLocalRing B S hS X.1 x) :=
-    isLocalRing_etaleLocalRing B S hS X.1 X.2 x
-  let : Algebra ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom x))
-      ↥(etaleLocalRing B S hS X.1 x) := (etaleLocalRingMap X.2 f.hom x).toAlgebra
-  have : Module.Flat ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom x))
-      ↥(etaleLocalRing B S hS X.1 x) := flat_etaleLocalRingMap B S hS X.2 Y.2 f.hom hf x
-  have : IsLocalHom (algebraMap ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom x))
-      ↥(etaleLocalRing B S hS X.1 x)) := isLocalHom_etaleLocalRingMap B S hS X.2 Y.2 f.hom x
+  have : IsLocalRing ↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom x)) :=
+    isLocalRing_etaleLocalRing B S hS Y.obj Y.property (geometricPointMap f.hom x)
+  have : IsLocalRing ↥(etaleLocalRing B S hS X.obj x) :=
+    isLocalRing_etaleLocalRing B S hS X.obj X.property x
+  let : Algebra ↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom x))
+      ↥(etaleLocalRing B S hS X.obj x) := (etaleLocalRingMap X.property f.hom x).toAlgebra
+  have : Module.Flat ↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom x))
+      ↥(etaleLocalRing B S hS X.obj
+          x) := flat_etaleLocalRingMap B S hS X.property Y.property f.hom hf x
+  have : IsLocalHom (algebraMap ↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom x))
+      ↥(etaleLocalRing B S hS X.obj
+          x)) := isLocalHom_etaleLocalRingMap B S hS X.property Y.property f.hom x
   rw [geometricLength, geometricLength,
     ModuleCat.length_eq_of_iso (geometricModuleStalkPullbackIso B S hS f x G)]
   exact length_baseChange_eq_length_mul_length_quotient _ _ _

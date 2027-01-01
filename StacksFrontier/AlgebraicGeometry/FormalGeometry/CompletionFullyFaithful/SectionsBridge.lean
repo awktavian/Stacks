@@ -317,7 +317,7 @@ public theorem moduleLimitTowerEquiv_globalSectionsToLimit (hf : f ∈ a) (M : M
           ((completionFunctor (complementZeroLocus A a : Scheme)
             (principalIdealOnOpen hf)).obj (coherentPrincipalTilde hf M))))
         (ConcreteCategory.hom (globalSectionsToLimit (principalIdealOnOpen hf)
-          (coherentPrincipalTilde hf M)) x)).1 n =
+          (coherentPrincipalTilde hf M)) x)).val n =
       (complementGlobalSectionsFunctor A a).map
         (completionProjection (complementZeroLocus A a : Scheme) (principalIdealOnOpen hf)
           (coherentPrincipalTilde hf M) n) x :=
@@ -351,10 +351,10 @@ public theorem eq_of_forall_completionProjection_eq (hf : f ∈ a) (M : ModuleCa
   cases n with
   | zero =>
     exact ((ComplementTower.sectionsToLimit A a f M
-        ((complementSectionsEquiv a M).hom x)).2 0).symm.trans
+        ((complementSectionsEquiv a M).hom x)).property 0).symm.trans
       ((congrArg (ComplementTower.sectionsTransition A a f M 0) (hq 0)).trans
         ((ComplementTower.sectionsToLimit A a f M
-          ((complementSectionsEquiv a M).hom y)).2 0))
+          ((complementSectionsEquiv a M).hom y)).property 0))
   | succ k => exact hq k
 
 /-- **Stacks 0EII read as the theorem on formal functions in degree zero.** If the comparison
@@ -376,18 +376,18 @@ public theorem isIso_globalSectionsToLimit_coherentPrincipalTilde (hf : f ∈ a)
   · intro x y hxy
     exact eq_of_forall_completionProjection_eq hf M hbij.1 fun n =>
       (moduleLimitTowerEquiv_globalSectionsToLimit hf M x n).symm.trans
-        ((congrArg (fun z => z.1 n) hxy).trans
+        ((congrArg (fun z => z.val n) hxy).trans
           (moduleLimitTowerEquiv_globalSectionsToLimit hf M y n))
   · intro t
     have hcomp : ∀ n : ℕ, ComplementTower.sectionsTransition A a f M (n + 1)
-          ((gammaCompare hf M (n + 1)).hom (t.1 (n + 1))) =
-        (gammaCompare hf M n).hom (t.1 n) := fun n =>
-      (gammaCompare_transition hf M n (t.1 (n + 1))).symm.trans
-        (congrArg (gammaCompare hf M n).hom (t.2 n))
+          ((gammaCompare hf M (n + 1)).hom (t.val (n + 1))) =
+        (gammaCompare hf M n).hom (t.val n) := fun n =>
+      (gammaCompare_transition hf M n (t.val (n + 1))).symm.trans
+        (congrArg (gammaCompare hf M n).hom (t.property n))
     let u : ∀ n : ℕ, ComplementTower.sectionsModPower A a f M n := fun n =>
       match n with
-      | 0 => ComplementTower.sectionsTransition A a f M 0 ((gammaCompare hf M 0).hom (t.1 0))
-      | (k + 1) => (gammaCompare hf M k).hom (t.1 k)
+      | 0 => ComplementTower.sectionsTransition A a f M 0 ((gammaCompare hf M 0).hom (t.val 0))
+      | (k + 1) => (gammaCompare hf M k).hom (t.val k)
     have hu : ∀ n : ℕ, ComplementTower.sectionsTransition A a f M n (u (n + 1)) = u n
       | 0 => rfl
       | k + 1 => hcomp k
@@ -398,9 +398,9 @@ public theorem isIso_globalSectionsToLimit_coherentPrincipalTilde (hf : f ∈ a)
           ((complementGlobalSectionsFunctor A a).map
             (completionProjection (complementZeroLocus A a : Scheme) (principalIdealOnOpen hf)
               (coherentPrincipalTilde hf M) n) x) =
-        (gammaCompare hf M n).hom (t.1 n) := by
+        (gammaCompare hf M n).hom (t.val n) := by
       rw [gammaCompare_completionProjection hf M n x, hx]
-      exact congrArg (fun w => w.1 (n + 1)) hz
+      exact congrArg (fun w => w.val (n + 1)) hz
     exact (moduleLimitTowerEquiv_globalSectionsToLimit hf M x n).trans
       ((ConcreteCategory.bijective_of_isIso (gammaCompare hf M n).hom).1 key)
 

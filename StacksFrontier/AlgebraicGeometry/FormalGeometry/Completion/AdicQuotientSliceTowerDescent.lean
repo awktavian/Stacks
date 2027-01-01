@@ -139,6 +139,9 @@ over `ℕ` not being found by unification from the components alone.
 * [Stacks Project, Tag 0942](https://stacks.math.columbia.edu/tag/0942)
 -/
 
+attribute [local instance]
+  Stacks.Algebraization.isRightAdjoint_ι_isDerivedComplete_idealSheafSiteSubmodule
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -287,28 +290,28 @@ and part (3) registered by
 theorem isIso_comparison_of_affineOpens_sliceTower
     (hq : ∀ U : X.affineOpens, ∃ h : HasProduct (fun n : ℕ =>
         (Stacks.Sites.idealSmulQuotientTower
-              ((restrictModulesToSlice (opensRingedSite X.sheaf) U.1).obj ℱ)
-              (overIdeal (idealSheafSiteSubmodule I) U.1) ⋙
+              ((restrictModulesToSlice (opensRingedSite X.sheaf) U.val).obj ℱ)
+              (overIdeal (idealSheafSiteSubmodule I) U.val) ⋙
             DerivedCategory.singleFunctor
               (AlgebraicGeometry.RingedSite.Modules.{u, u, u}
-                ((opensRingedSite X.sheaf).over U.1)) 0).obj ⟨n⟩),
+                ((opensRingedSite X.sheaf).over U.val)) 0).obj ⟨n⟩),
       @NoetherianAdicCompletion.IsDerivedLimitWithProjections _ _ _ _ _ _ _
         (Stacks.Sites.idealSmulQuotientTower
-            ((restrictModulesToSlice (opensRingedSite X.sheaf) U.1).obj ℱ)
-            (overIdeal (idealSheafSiteSubmodule I) U.1) ⋙
+            ((restrictModulesToSlice (opensRingedSite X.sheaf) U.val).obj ℱ)
+            (overIdeal (idealSheafSiteSubmodule I) U.val) ⋙
           DerivedCategory.singleFunctor
             (AlgebraicGeometry.RingedSite.Modules.{u, u, u}
-              ((opensRingedSite X.sheaf).over U.1)) 0) h
-        ((derivedCompletion ((opensRingedSite X.sheaf).over U.1)
-          (overIdeal (idealSheafSiteSubmodule I) U.1)).obj
+              ((opensRingedSite X.sheaf).over U.val)) 0) h
+        ((derivedCompletion ((opensRingedSite X.sheaf).over U.val)
+          (overIdeal (idealSheafSiteSubmodule I) U.val)).obj
           ((SheafOfModules.overFunctor.{u}
               ((Stacks.SheafOfModules.Tensor.ringSheaf (opensRingedSite X.sheaf).O))
-            U.1).mapDerivedCategory.obj
+            U.val).mapDerivedCategory.obj
             ((DerivedCategory.singleFunctor (SheafOfModules.{u}
                 ((Stacks.SheafOfModules.Tensor.ringSheaf (opensRingedSite X.sheaf).O))) 0).obj
               (ℱ : SheafOfModules.{u}
                   ((Stacks.SheafOfModules.Tensor.ringSheaf (opensRingedSite X.sheaf).O))))))
-        (completionToAdicQuotientSliceTower I ℱ U.1)) :
+        (completionToAdicQuotientSliceTower I ℱ U.val)) :
     IsIso (comparisonDerivedCompletionLimitAdicQuotient I ℱ) := by
   refine isIso_comparison_of_affineOpens I ℱ fun U => ?_
   obtain ⟨hp, hlim⟩ := hq U
@@ -319,19 +322,19 @@ theorem isIso_comparison_of_affineOpens_sliceTower
                 ((Stacks.SheafOfModules.Tensor.ringSheaf (opensRingedSite X.sheaf).O))) 0) ⋙
           (SheafOfModules.overFunctor.{u}
               ((Stacks.SheafOfModules.Tensor.ringSheaf (opensRingedSite X.sheaf).O))
-            U.1).mapDerivedCategory).obj ⟨n⟩) :=
+            U.val).mapDerivedCategory).obj ⟨n⟩) :=
     hasLimit_of_iso (F := Discrete.functor fun n : ℕ =>
         (Stacks.Sites.idealSmulQuotientTower
-              ((restrictModulesToSlice (opensRingedSite X.sheaf) U.1).obj ℱ)
-              (overIdeal (idealSheafSiteSubmodule I) U.1) ⋙
+              ((restrictModulesToSlice (opensRingedSite X.sheaf) U.val).obj ℱ)
+              (overIdeal (idealSheafSiteSubmodule I) U.val) ⋙
             DerivedCategory.singleFunctor
               (AlgebraicGeometry.RingedSite.Modules.{u, u, u}
-                ((opensRingedSite X.sheaf).over U.1)) 0).obj ⟨n⟩)
+                ((opensRingedSite X.sheaf).over U.val)) 0).obj ⟨n⟩)
       (Discrete.natIso fun j =>
-        ((adicQuotientSliceDerivedTowerIso I ℱ U.1).app ⟨j.as⟩).symm)
-  exact ⟨hp', completionToAdicQuotientSliceTower_comp_inv_app I ℱ U.1 ▸
+        ((adicQuotientSliceDerivedTowerIso I ℱ U.val).app ⟨j.as⟩).symm)
+  exact ⟨hp', completionToAdicQuotientSliceTower_comp_inv_app I ℱ U.val ▸
     NoetherianAdicCompletion.IsDerivedLimitWithProjections.ofNatIso
-      (adicQuotientSliceDerivedTowerIso I ℱ U.1).symm hlim⟩
+      (adicQuotientSliceDerivedTowerIso I ℱ U.val).symm hlim⟩
 
 end Stacks.Algebraization
 

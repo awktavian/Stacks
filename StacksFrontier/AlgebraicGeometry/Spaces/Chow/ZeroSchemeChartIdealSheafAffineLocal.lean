@@ -59,8 +59,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The evaluation ideal `AlgebraicGeometry.Space.sectionEvaluationIdealAt` of a global section at
 an étale chart, read as an ideal of `AlgebraicGeometry.Space.chartRing`. -/
 noncomputable abbrev chartSectionEvaluationIdeal (X : AlgebraicSpaces B S hS)
-    (L : Modules.{u, u} B S hS X.1 X.2) (s : L.sections) (U : SmallEtale B S hS X.1) :
-    Ideal (chartRing B S hS X.1 X.2 U) :=
+    (L : Modules.{u, u} B S hS X.obj X.property) (s : L.sections) (U : SmallEtale B S hS X.obj) :
+    Ideal (chartRing B S hS X.obj X.property U) :=
   sectionEvaluationIdealAt B S hS X L s U
 
 /-- The ideal of the chart ideal sheaf of a zero scheme over an affine open of an arbitrary
@@ -70,52 +70,52 @@ Then the ideal which the kernel of the closed immersion `V ×_X Z(s) ⟶ V` atta
 evaluation ideal `AlgebraicGeometry.Space.sectionEvaluationIdealAt` of `s` at the affine étale
 chart `O` cuts out, transported along the comparison `Γ(O, ⊤) ≅ Γ(V, O)`. -/
 theorem ideal_ker_closedSubspaceBaseChangeChartProj_zeroScheme (X : AlgebraicSpaces B S hS)
-    (L : Modules.{u, u} B S hS X.1 X.2)
+    (L : Modules.{u, u} B S hS X.obj X.property)
     (hinv : AlgebraicGeometry.SheafOfModules.IsInvertible (structureCommRings B S hS X)
       (structureRingSheaf B S hS X).property L)
-    (s : L.sections) (V : SmallEtale B S hS X.1) (O : (chartScheme V).affineOpens) :
-    (closedSubspaceBaseChangeChartProj B S hS X.2 (zeroScheme B S hS X L s).1
-          (zeroScheme B S hS X L s).2 V).ker.ideal O =
-      Ideal.map (openChartTopRingHom B S hS X V O.1)
-        (chartSectionEvaluationIdeal B S hS X L s (openChart B S hS X.1 V O.1)) := by
+    (s : L.sections) (V : SmallEtale B S hS X.obj) (O : (chartScheme V).affineOpens) :
+    (closedSubspaceBaseChangeChartProj B S hS X.property (zeroScheme B S hS X L s).val
+          (zeroScheme B S hS X L s).property V).ker.ideal O =
+      Ideal.map (openChartTopRingHom B S hS X V O.val)
+        (chartSectionEvaluationIdeal B S hS X L s (openChart B S hS X.obj V O.val)) := by
   obtain ⟨Z, hZ⟩ :=
     exists_definingIdealAt_eq_sectionEvaluationIdealAt_of_isInvertible B S hS X L s hinv
   rw [ker_closedSubspaceBaseChangeChartProj B S hS X (zeroScheme B S hS X L s) V, chartKer_eq,
     ker_rep_snd_eq_idealSheafDataOfChart B S hS X (zeroScheme B S hS X L s) V,
     ideal_idealSheafDataOfChart]
-  exact congrArg (Ideal.map (openChartTopRingHom B S hS X V O.1))
-    (definingIdealAt_zeroScheme_eq B S hS X L s Z hZ (openChart B S hS X.1 V O.1)
-      (isAffine_chartScheme_openChart B S hS X.1 V O))
+  exact congrArg (Ideal.map (openChartTopRingHom B S hS X V O.val))
+    (definingIdealAt_zeroScheme_eq B S hS X L s Z hZ (openChart B S hS X.obj V O.val)
+      (isAffine_chartScheme_openChart B S hS X.obj V O))
 
 /-- The ideal sheaf of a zero scheme, restricted to an affine open of an arbitrary chart, is
 induced by the evaluation ideal: on the affine open subscheme `O`, the inverse image of the chart
 ideal sheaf of `Z(s)` is `AlgebraicGeometry.Scheme.IdealSheafData.ofIdealTop` of the evaluation
 ideal of `s` at the chart `O` cuts out. -/
 theorem comap_ker_closedSubspaceBaseChangeChartProj_zeroScheme (X : AlgebraicSpaces B S hS)
-    (L : Modules.{u, u} B S hS X.1 X.2)
+    (L : Modules.{u, u} B S hS X.obj X.property)
     (hinv : AlgebraicGeometry.SheafOfModules.IsInvertible (structureCommRings B S hS X)
       (structureRingSheaf B S hS X).property L)
-    (s : L.sections) (V : SmallEtale B S hS X.1) (O : (chartScheme V).affineOpens) :
-    (closedSubspaceBaseChangeChartProj B S hS X.2 (zeroScheme B S hS X L s).1
-          (zeroScheme B S hS X L s).2 V).ker.comap O.1.ι =
+    (s : L.sections) (V : SmallEtale B S hS X.obj) (O : (chartScheme V).affineOpens) :
+    (closedSubspaceBaseChangeChartProj B S hS X.property (zeroScheme B S hS X L s).val
+          (zeroScheme B S hS X L s).property V).ker.comap O.val.ι =
       Scheme.IdealSheafData.ofIdealTop
-        (sectionEvaluationIdealAt B S hS X L s (openChart B S hS X.1 V O.1)) := by
-  have : IsAffine O.1.toScheme := O.2
-  have hι : O.1.ι.appLE O.1 ⊤ O.1.ι_preimage_self.ge = O.1.topIso.inv := by
+        (sectionEvaluationIdealAt B S hS X L s (openChart B S hS X.obj V O.val)) := by
+  have : IsAffine O.val.toScheme := O.property
+  have hι : O.val.ι.appLE O.val ⊤ O.val.ι_preimage_self.ge = O.val.topIso.inv := by
     rw [Scheme.Opens.ι_appLE, Scheme.Opens.topIso_inv]
     exact congrArg (chartScheme V).presheaf.map (Subsingleton.elim _ _)
-  have key : ∀ hT : (⊤ : O.1.toScheme.Opens) ∈ O.1.toScheme.affineOpens,
-      ((closedSubspaceBaseChangeChartProj B S hS X.2 (zeroScheme B S hS X L s).1
-            (zeroScheme B S hS X L s).2 V).ker.comap O.1.ι).ideal ⟨⊤, hT⟩ =
+  have key : ∀ hT : (⊤ : O.val.toScheme.Opens) ∈ O.val.toScheme.affineOpens,
+      ((closedSubspaceBaseChangeChartProj B S hS X.property (zeroScheme B S hS X L s).val
+            (zeroScheme B S hS X L s).property V).ker.comap O.val.ι).ideal ⟨⊤, hT⟩ =
         (Scheme.IdealSheafData.ofIdealTop
           (sectionEvaluationIdealAt B S hS X L s
-            (openChart B S hS X.1 V O.1))).ideal ⟨⊤, hT⟩ := by
+            (openChart B S hS X.obj V O.val))).ideal ⟨⊤, hT⟩ := by
     intro hT
-    rw [Stacks.IdealSheaf.ideal_comap_appLE _ O.1.ι O ⟨⊤, hT⟩ O.1.ι_preimage_self.ge,
+    rw [Stacks.IdealSheaf.ideal_comap_appLE _ O.val.ι O ⟨⊤, hT⟩ O.val.ι_preimage_self.ge,
       ideal_ker_closedSubspaceBaseChangeChartProj_zeroScheme B S hS X L hinv s V O, hι,
       Ideal.map_map,
-      show (O.1.topIso.inv.hom).comp (openChartTopRingHom B S hS X V O.1) =
-        RingHom.id _ from congrArg CommRingCat.Hom.hom O.1.topIso.hom_inv_id]
+      show (O.val.topIso.inv.hom).comp (openChartTopRingHom B S hS X V O.val) =
+        RingHom.id _ from congrArg CommRingCat.Hom.hom O.val.topIso.hom_inv_id]
     exact (Ideal.map_id _).trans (Stacks.Divisors.ideal_ofIdealTop_top hT _).symm
   exact Scheme.IdealSheafData.ext_of_isAffine (key _)
 
@@ -128,30 +128,30 @@ that `ℒ` has a free generator over the affine étale chart `O` cuts out.  Then
 For an invertible module such a free generator exists over a covering family of every chart
 (`AlgebraicGeometry.Space.exists_generator_cover_smul_of_isInvertible`). -/
 theorem exists_isRegular_ideal_ker_closedSubspaceBaseChangeChartProj_zeroScheme_eq_span
-    (X : AlgebraicSpaces B S hS) (L : Modules.{u, u} B S hS X.1 X.2)
+    (X : AlgebraicSpaces B S hS) (L : Modules.{u, u} B S hS X.obj X.property)
     (hinv : AlgebraicGeometry.SheafOfModules.IsInvertible (structureCommRings B S hS X)
       (structureRingSheaf B S hS X).property L)
     (s : L.sections)
     (hsreg : AlgebraicGeometry.IsRegularSection (structureCommRings B S hS X)
       (structureRingSheaf B S hS X).property s)
-    (V : SmallEtale B S hS X.1) (O : (chartScheme V).affineOpens)
-    (t : ToType (L.val.obj (op (openChart B S hS X.1 V O.1))))
+    (V : SmallEtale B S hS X.obj) (O : (chartScheme V).affineOpens)
+    (t : ToType (L.val.obj (op (openChart B S hS X.obj V O.val))))
     (hfree : Function.Bijective
-      fun r : chartRing B S hS X.1 X.2 (openChart B S hS X.1 V O.1) => r • t) :
-    ∃ a : Γ(chartScheme V, O.1), _root_.IsRegular a ∧
-      (closedSubspaceBaseChangeChartProj B S hS X.2 (zeroScheme B S hS X L s).1
-          (zeroScheme B S hS X L s).2 V).ker.ideal O = Ideal.span {a} := by
+      fun r : chartRing B S hS X.obj X.property (openChart B S hS X.obj V O.val) => r • t) :
+    ∃ a : Γ(chartScheme V, O.val), _root_.IsRegular a ∧
+      (closedSubspaceBaseChangeChartProj B S hS X.property (zeroScheme B S hS X L s).val
+          (zeroScheme B S hS X L s).property V).ker.ideal O = Ideal.span {a} := by
   obtain ⟨g, hgreg, hgspan⟩ :=
     exists_isRegular_sectionEvaluationIdealAt_eq_span_of_free_generator B S hS X L s hsreg
-      (openChart B S hS X.1 V O.1) t hfree
-  set e := O.1.topIso.commRingCatIsoToRingEquiv
-  refine ⟨openChartTopRingHom B S hS X V O.1 g, ?_, ?_⟩
+      (openChart B S hS X.obj V O.val) t hfree
+  set e := O.val.topIso.commRingCatIsoToRingEquiv
+  refine ⟨openChartTopRingHom B S hS X V O.val g, ?_, ?_⟩
   · refine isRegular_of_injective_mul_right fun x y hxy => e.symm.injective (hgreg.right ?_)
     have h := congrArg e.symm hxy
-    rwa [map_mul, map_mul, show e.symm (openChartTopRingHom B S hS X V O.1 g) = g from
+    rwa [map_mul, map_mul, show e.symm (openChartTopRingHom B S hS X V O.val g) = g from
       e.symm_apply_apply g] at h
   · rw [ideal_ker_closedSubspaceBaseChangeChartProj_zeroScheme B S hS X L hinv s V O,
-      show chartSectionEvaluationIdeal B S hS X L s (openChart B S hS X.1 V O.1) =
+      show chartSectionEvaluationIdeal B S hS X L s (openChart B S hS X.obj V O.val) =
         Ideal.span {g} from hgspan]
     exact (Ideal.map_span _ _).trans (congrArg Ideal.span Set.image_singleton)
 

@@ -211,8 +211,8 @@ theorem isRepresentable_of_presheafSurjective_presheafEtale_of_isFiniteLocallyFr
     GroupoidScheme.exists_schemeQuotient_of_isFiniteLocallyFree_relation B S hS
       ((Over.post (X := B.obj hS) B.inclusion).map t)
       ((Over.post (X := B.obj hS) B.inclusion).map s) hflft hflfs
-      (isEquivalenceRelation_of_isPullback B S hS ψ t s hR) V.left.2 haffine'
-  have hM : B.Contains M.left := lt_of_le_of_lt hsize V.left.2
+      (isEquivalenceRelation_of_isPullback B S hS ψ t s hR) V.left.property haffine'
+  have hM : B.Contains M.left := lt_of_le_of_lt hsize V.left.property
   set U' : BigFppfOver B S hS := Over.mk (⟨M.hom⟩ : B.obj hM ⟶ B.obj hS) with hU'def
   obtain ⟨m, d, hmπ, hmono, hfd⟩ :=
     exists_mono_yoneda_of_isPullback B S hS hZ.isSheaf ψ t s hR (U' := U') π

@@ -103,7 +103,7 @@ theorem isIso_restrictFunctor_map_of_subset {F G : X.Modules} (α : F ⟶ G) (U 
     IsIso ((Scheme.Modules.restrictFunctor U.ι).map α) := by
   refine ExtensionByZeroModules.isIso_of_stalk_isIso _ _ fun y => ?_
   exact (NatIso.isIso_map_iff
-    (Scheme.Modules.restrictStalkNatIso U.ι y) α).mpr (hU y.2)
+    (Scheme.Modules.restrictStalkNatIso U.ι y) α).mpr (hU y.property)
 
 /-- **A morphism which is a stalkwise isomorphism at every point of a subset restricts to an
 isomorphism over an open neighbourhood of that subset.**

@@ -172,7 +172,7 @@ theorem isScalarTower_sections_stalkAlgebraOver {U : X.Opens} (_hU : IsAffineOpe
   let : Algebra k (X.presheaf.stalk x) := stalkAlgebraOver (Over.mk f) x
   let := TopCat.Presheaf.algebra_section_stalk X.presheaf ⟨x, hx⟩
   refine IsScalarTower.of_algebraMap_eq fun a => ?_
-  show (f.stalkMap x) (StructureSheaf.toStalk k (f.base x) a) =
+  change (f.stalkMap x) (StructureSheaf.toStalk k (f.base x) a) =
     X.presheaf.germ U x hx ((f.appLE ⊤ U _) ((Scheme.ΓSpecIso (.of k)).inv a))
   rw [Scheme.Hom.appLE, CommRingCat.comp_apply, TopCat.Presheaf.germ_res_apply]
   refine Eq.trans ?_ (Scheme.Hom.germ_stalkMap_apply f ⊤ x trivial
@@ -219,7 +219,7 @@ theorem fittingIdeal_kaehler_stalk_eq_top_of_mem_smoothLocus [LocallyOfFiniteTyp
           unfold topologicalKrullDimAt
           let W : {W : Set (PrimeSpectrum Γ(X, U)) // P ∈ W ∧ IsOpen W} :=
             ⟨Set.univ, ⟨Set.mem_univ _, isOpen_univ⟩⟩
-          calc _ ≤ topologicalKrullDim (↥W.1) := iInf_le _ W
+          calc _ ≤ topologicalKrullDim (↥W.val) := iInf_le _ W
             _ = _ := IsHomeomorph.topologicalKrullDim_eq _ (Homeomorph.Set.univ _).isHomeomorph
       _ = topologicalKrullDim U := (IsHomeomorph.topologicalKrullDim_eq _
           hU.isoSpec.hom.homeomorph.isHomeomorph).symm
@@ -263,37 +263,37 @@ are the localizations of those of `Ω_{Γ(Y, U)/Γ(Spec A, ⊤)}` on an affine n
 module of differentials of the local ring is finite. -/
 @[sga "7 VI 5.3" "(2), special case"]
 theorem moduleFinite_kaehler_stalkAlgebra_and_fittingIdeal_eq [LocallyOfFiniteType g]
-    (U : Y.affineOpens) (y : Y) (hy : y ∈ U.1) :
+    (U : Y.affineOpens) (y : Y) (hy : y ∈ U.val) :
     letI := stalkAlgebra A g y
-    letI := Stacks.Smooth.algebraAppLE g (SmoothingCriterion.le_preimage_top g U.1)
-    letI := moduleFinite_kaehlerDifferential_appLE g U.2 (isAffineOpen_top _)
-      (SmoothingCriterion.le_preimage_top g U.1)
+    letI := Stacks.Smooth.algebraAppLE g (SmoothingCriterion.le_preimage_top g U.val)
+    letI := moduleFinite_kaehlerDifferential_appLE g U.property (isAffineOpen_top _)
+      (SmoothingCriterion.le_preimage_top g U.val)
     ∃ _ : Module.Finite (Y.presheaf.stalk y) Ω[Y.presheaf.stalk y⁄A], ∀ d : ℕ,
       fittingIdeal (R := Y.presheaf.stalk y) (M := Ω[Y.presheaf.stalk y⁄A]) (d : ℤ) =
-        (fittingIdeal (R := Γ(Y, U.1)) (M := Ω[Γ(Y, U.1)⁄Γ(Spec (.of A), ⊤)]) (d : ℤ)).map
-          (Y.presheaf.germ U.1 y hy).hom := by
+        (fittingIdeal (R := Γ(Y, U.val)) (M := Ω[Γ(Y, U.val)⁄Γ(Spec (.of A), ⊤)]) (d : ℤ)).map
+          (Y.presheaf.germ U.val y hy).hom := by
   let := stalkAlgebra A g y
-  let := Stacks.Smooth.algebraAppLE g (SmoothingCriterion.le_preimage_top g U.1)
-  have := moduleFinite_kaehlerDifferential_appLE g U.2 (isAffineOpen_top _)
-    (SmoothingCriterion.le_preimage_top g U.1)
+  let := Stacks.Smooth.algebraAppLE g (SmoothingCriterion.le_preimage_top g U.val)
+  have := moduleFinite_kaehlerDifferential_appLE g U.property (isAffineOpen_top _)
+    (SmoothingCriterion.le_preimage_top g U.val)
   let K := Γ(Spec (.of A), ⊤)
-  let : Algebra Γ(Y, U.1) (Y.presheaf.stalk y) :=
+  let : Algebra Γ(Y, U.val) (Y.presheaf.stalk y) :=
     TopCat.Presheaf.algebra_section_stalk Y.presheaf ⟨y, hy⟩
   let : Algebra K (Y.presheaf.stalk y) :=
-    (g.appLE ⊤ U.1 (SmoothingCriterion.le_preimage_top g U.1) ≫
-      Y.presheaf.germ U.1 y hy).hom.toAlgebra
-  have : IsScalarTower K Γ(Y, U.1) (Y.presheaf.stalk y) := IsScalarTower.of_algebraMap_eq' rfl
-  have := U.2.isLocalization_stalk ⟨y, hy⟩
-  have hloc := fittingIdeal_kaehler_of_isLocalization (R := K) (C := Γ(Y, U.1))
-    (Cₘ := Y.presheaf.stalk y) (U.2.primeIdealOf ⟨y, hy⟩).asIdeal.primeCompl
+    (g.appLE ⊤ U.val (SmoothingCriterion.le_preimage_top g U.val) ≫
+      Y.presheaf.germ U.val y hy).hom.toAlgebra
+  have : IsScalarTower K Γ(Y, U.val) (Y.presheaf.stalk y) := IsScalarTower.of_algebraMap_eq' rfl
+  have := U.property.isLocalization_stalk ⟨y, hy⟩
+  have hloc := fittingIdeal_kaehler_of_isLocalization (R := K) (C := Γ(Y, U.val))
+    (Cₘ := Y.presheaf.stalk y) (U.property.primeIdealOf ⟨y, hy⟩).asIdeal.primeCompl
   let : Module.Finite (Y.presheaf.stalk y) Ω[Y.presheaf.stalk y⁄K] :=
-    Module.Finite.of_isLocalizedModule (U.2.primeIdealOf ⟨y, hy⟩).asIdeal.primeCompl
-      (KaehlerDifferential.map K K Γ(Y, U.1) (Y.presheaf.stalk y))
+    Module.Finite.of_isLocalizedModule (U.property.primeIdealOf ⟨y, hy⟩).asIdeal.primeCompl
+      (KaehlerDifferential.map K K Γ(Y, U.val) (Y.presheaf.stalk y))
   let ρ : K ≃+* A := (Scheme.ΓSpecIso (.of A)).commRingCatIsoToRingEquiv
   let : Algebra K A := ρ.toRingHom.toAlgebra
   have : IsScalarTower K A (Y.presheaf.stalk y) := by
     refine IsScalarTower.of_algebraMap_eq fun r => ?_
-    show ((g.appLE ⊤ U.1 _ ≫ Y.presheaf.germ U.1 y hy)).hom r =
+    change ((g.appLE ⊤ U.val _ ≫ Y.presheaf.germ U.val y hy)).hom r =
       ((Scheme.ΓSpecIso (.of A)).inv ≫ g.appTop ≫ Y.presheaf.germ ⊤ y (by simp)).hom
         ((Scheme.ΓSpecIso (.of A)).hom r)
     rw [appTop_germ_eq_appLE_germ A g y hy, ← CommRingCat.comp_apply, Iso.hom_inv_id_assoc]
@@ -323,20 +323,20 @@ theorem appLE_mem_fittingIdeal_relativeDifferentials_of_forall_stalk [LocallyOfF
       algebraMap A (Y.presheaf.stalk y) a ∈
         fittingIdeal (R := Y.presheaf.stalk y) (M := Ω[Y.presheaf.stalk y⁄A]) (d : ℤ))
     (U : Y.affineOpens) :
-    g.appLE ⊤ U.1 (SmoothingCriterion.le_preimage_top g U.1) ((Scheme.ΓSpecIso (.of A)).inv a) ∈
+    g.appLE ⊤ U.val (SmoothingCriterion.le_preimage_top g U.val) ((Scheme.ΓSpecIso (.of A)).inv a) ∈
       (AlgebraicGeometry.fittingIdeal (Scheme.Hom.relativeDifferentials g) (d : ℤ)).ideal U := by
-  refine U.2.mem_ideal_iff.mpr fun y hy => ?_
+  refine U.property.mem_ideal_iff.mpr fun y hy => ?_
   let := stalkAlgebra A g y
   obtain ⟨hfin, hfit⟩ := moduleFinite_kaehler_stalkAlgebra_and_fittingIdeal_eq A g U y hy
   have hst := stalk_fittingIdeal_relativeDifferentials g (d : ℤ) y U hy (isAffineOpen_top _)
-    (SmoothingCriterion.le_preimage_top g U.1)
+    (SmoothingCriterion.le_preimage_top g U.val)
   rw [← IdealSheafData.stalk_eq_map_germ _ y U hy, hst, ← hfit d]
   have hy' := h y
-  have hga : (Y.presheaf.germ U.1 y hy).hom
-      ((g.appLE ⊤ U.1 (SmoothingCriterion.le_preimage_top g U.1))
+  have hga : (Y.presheaf.germ U.val y hy).hom
+      ((g.appLE ⊤ U.val (SmoothingCriterion.le_preimage_top g U.val))
         ((Scheme.ΓSpecIso (.of A)).inv a)) =
       algebraMap A (Y.presheaf.stalk y) a := by
-    show _ = ((Scheme.ΓSpecIso (.of A)).inv ≫ g.appTop ≫ Y.presheaf.germ ⊤ y (by simp)).hom a
+    change _ = ((Scheme.ΓSpecIso (.of A)).inv ≫ g.appTop ≫ Y.presheaf.germ ⊤ y (by simp)).hom a
     rw [appTop_germ_eq_appLE_germ A g y hy]
     rfl
   rw [hga]
@@ -363,7 +363,7 @@ theorem essFiniteType_stalk [LocallyOfFiniteType g] (y : Y) :
   let := stalkAlgebra A g y
   rw [← RingHom.essFiniteType_algebraMap]
   convert h using 1
-  show ((Scheme.ΓSpecIso (.of A)).inv ≫ g.appTop ≫ Y.presheaf.germ ⊤ y (by simp)).hom = _
+  change ((Scheme.ΓSpecIso (.of A)).inv ≫ g.appTop ≫ Y.presheaf.germ ⊤ y (by simp)).hom = _
   rw [appTop_germ_eq_appLE_germ A g y hyU]
   rfl
 
@@ -385,7 +385,7 @@ theorem algebraMap_stalkAlgebra_comp_specMap {L A : Type u} [CommRing L] [CommRi
   have hnat := congrArg (fun φ => φ.hom a)
     (Scheme.ΓSpecIso_inv_naturality (CommRingCat.ofHom ψ))
   simp only [CommRingCat.hom_comp, RingHom.comp_apply, CommRingCat.hom_ofHom] at hnat
-  show (Y.presheaf.germ ⊤ y _) ((f ≫ Spec.map (CommRingCat.ofHom ψ)).appTop
+  change (Y.presheaf.germ ⊤ y _) ((f ≫ Spec.map (CommRingCat.ofHom ψ)).appTop
     ((Scheme.ΓSpecIso (.of A)).inv a)) = _
   rw [Scheme.Hom.comp_appTop, CommRingCat.comp_apply, ← hnat]
   refine (Scheme.Hom.germ_stalkMap_apply f ⊤ y trivial _).symm.trans ?_
@@ -399,7 +399,7 @@ equal. -/
 theorem stalkAlgebraOver_eq_stalkAlgebra (x : X) :
     (stalkAlgebraOver (Over.mk f) x : Algebra k (X.presheaf.stalk x)) = stalkAlgebra k f x := by
   refine Algebra.algebra_ext _ _ fun a => ?_
-  show (f.stalkMap x) (StructureSheaf.toStalk k (f.base x) a) =
+  change (f.stalkMap x) (StructureSheaf.toStalk k (f.base x) a) =
     (X.presheaf.germ ⊤ x _) (f.appTop ((Scheme.ΓSpecIso (.of k)).inv a))
   refine Eq.trans ?_ (Scheme.Hom.germ_stalkMap_apply f ⊤ x trivial
     ((Scheme.ΓSpecIso (.of k)).inv a))

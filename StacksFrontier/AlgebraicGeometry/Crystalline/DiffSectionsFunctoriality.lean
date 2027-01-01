@@ -39,6 +39,13 @@ carries the square-zero summand to the square-zero summand by it.
 * [Stacks Project, Lemma 60.17.3, Tag 07JG](https://stacks.math.columbia.edu/tag/07JG)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+
 @[expose] public noncomputable section
 
 open CategoryTheory AlgebraicGeometry Opposite PresheafOfModules
@@ -84,7 +91,7 @@ theorem crysSheafRingMap_siteMap_diffSection (g : A ⟶ B) (ω : crysDiffSection
     crysSheafRingMap (firstOrderThickeningSiteMap g) (firstOrderThickeningDiffSection B ω) =
       firstOrderThickeningDiffSection A (crysDiffSectionsMap g ω) := by
   refine sqZeroExt_ext ?_ rfl
-  show (ambientHom g).app ⊤ (0 : crysSheafRing S B) = 0
+  change (ambientHom g).app ⊤ (0 : crysSheafRing S B) = 0
   exact map_zero ((ambientHom g).app ⊤).hom
 
 /-- The map on differentials of the identity is the identity. -/

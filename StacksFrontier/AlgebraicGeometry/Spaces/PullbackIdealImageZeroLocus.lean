@@ -81,6 +81,10 @@ this file: with it in scope the cokernels below are stuck at an undetermined uni
 * [Stacks Project, Tag 0GV2](https://stacks.math.columbia.edu/tag/0GV2)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -88,8 +92,6 @@ open CategoryTheory CategoryTheory.Limits Opposite
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
@@ -107,42 +109,44 @@ geometric point over the given point, so the unit section of `𝒪_X` dies in th
 that is, lies in `ℐ`, and `ℐ` is the unit ideal on that neighbourhood. -/
 theorem supportOfSheaf_cokernel_ι_eq_idealZeroLocus (X : AlgebraicSpaces B S hS)
     (I : (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS X.1 X.2).O))).Submodule) :
-    supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).obj
+      (smallEtaleRingedSite B S hS X.obj X.property).O))).Submodule) :
+    supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf
+        (Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS X.obj X.property).O)).obj
           (cokernel I.ι)) =
       idealZeroLocus B S hS X I := by
   refine Set.Subset.antisymm
     (supportOfSheaf_cokernel_subset_idealZeroLocus_of_surjective B S hS X I I.ι fun W hW s =>
       ⟨⟨s, hW.ge Submodule.mem_top⟩, rfl⟩) fun x hx => ?_
   by_contra hxs
-  obtain ⟨p, hpx⟩ := exists_geometricRepresentative B S hS X.1 x
+  obtain ⟨p, hpx⟩ := exists_geometricRepresentative B S hS X.obj x
   have hpzero : Subsingleton (stalkSet p
       (((SheafOfModules.toSheaf _).obj (cokernel I.ι)).obj ⋙ forget AddCommGrpCat)) := by
     by_contra h
     exact hxs ⟨p, hpx, h⟩
-  obtain ⟨U, hU⟩ := @exists_zero_neighborhood_of_isFiniteTypeOnSite B S hS X.1 X.2 _ _
+  obtain ⟨U, hU⟩ := @exists_zero_neighborhood_of_isFiniteTypeOnSite B S hS X.obj X.property _ _
     (isFiniteTypeOnSite_unit_structureRingSheaf B S hS X) (cokernel.π I.ι)
     (Stacks.SheafOfModules.EpiMono.isLocallySurjective_of_epi (cokernel.π I.ι)) p hpzero
   have hsub := hU U.chart (𝟙 _)
   have h1 : SheafOfModules.unitOf (1 : ToType ((Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS X.1 X.2).O).obj.obj (op U.chart))) ∈ I.obj (op U.chart) :=
-    (cokernel_π_app_eq_zero_iff B S hS X.1 X.2 I (op U.chart) _).1 (@Subsingleton.elim _ hsub _ _)
+      (smallEtaleRingedSite B S hS X.obj X.property).O).obj.obj (op U.chart))) ∈ I.obj (op
+          U.chart) :=
+    (cokernel_π_app_eq_zero_iff B S hS X.obj X.property I (op U.chart) _).1 (hsub.elim _ _)
   have htop : I.obj (op U.chart) = ⊤ := by
     refine eq_top_iff.2 fun s _ ↦ ?_
     have h3 := Submodule.smul_mem (I.obj (op U.chart)) (SheafOfModules.unitVal s) h1
     rwa [show SheafOfModules.unitVal s • SheafOfModules.unitOf
         (1 : ToType ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS X.1 X.2).O).obj.obj (op U.chart))) = s from
+          (smallEtaleRingedSite B S hS X.obj X.property).O).obj.obj (op U.chart))) = s from
       mul_one (SheafOfModules.unitVal s)] at h3
   exact (mem_idealZeroLocus_iff B S hS X I x).1 hx U.chart htop
-    ⟨(neighborhoodPoint B S hS X.1 U).image, (neighborhoodPoint_image B S hS X.1 U).trans hpx⟩
+    ⟨(neighborhoodPoint B S hS X.obj U).image, (neighborhoodPoint_image B S hS X.obj U).trans hpx⟩
 
 /-! ### Finiteness of the inverse-image ideal -/
 
 variable {X X' : AlgebraicSpaces B S hS} (g : X ⟶ X')
     (𝓘 : (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS X'.1 X'.2).O))).Submodule)
+      (smallEtaleRingedSite B S hS X'.obj X'.property).O))).Submodule)
 
 /-- **The inverse image of a sheaf of ideals of finite type is of finite type**: it is a quotient
 of `g^*𝓘`, which is of finite type by Stacks 03DO. -/
@@ -150,7 +154,7 @@ theorem isFiniteTypeOnSite_pullbackIdealImage
     (h : SheafOfModules.IsFiniteTypeOnSite 𝓘.toSheafOfModules) :
     SheafOfModules.IsFiniteTypeOnSite (pullbackIdealImage B S hS g 𝓘).toSheafOfModules :=
   have := epi_toPullbackIdealImage B S hS g 𝓘
-  isFiniteTypeOnSite_of_epi B S hS X.1 X.2 (toPullbackIdealImage B S hS g 𝓘)
+  isFiniteTypeOnSite_of_epi B S hS X.obj X.property (toPullbackIdealImage B S hS g 𝓘)
     (isFiniteTypeOnSite_modulePullback B S hS g 𝓘.toSheafOfModules h)
 
 /-- **The inverse image of a finite type quasi-coherent sheaf of ideals is a finite type
@@ -189,10 +193,10 @@ def cokernelPullbackIdealImageIso :
       (modulePullback B S hS g).obj (cokernel 𝓘.ι) :=
   haveI := epi_toPullbackIdealImage B S hS g 𝓘
   haveI := (modulePullbackAdjunction B S hS g).isLeftAdjoint
-  (cokernelEpiComp (toPullbackIdealImage B S hS g 𝓘) (pullbackIdealImage B S hS g 𝓘).ι).symm ≪≫
+  (cokernelEpiComp (pullbackIdealImage B S hS g 𝓘).ι (toPullbackIdealImage B S hS g 𝓘)).symm ≪≫
     cokernelIsoOfEq ((toPullbackIdealImage_ι B S hS g 𝓘).trans
       (pullbackIdealHom_eq_map_comp_modulePullbackUnitIso_hom B S hS g 𝓘)) ≪≫
-    cokernelCompIsIso ((modulePullback B S hS g).map 𝓘.ι) (modulePullbackUnitIso B S hS g).hom ≪≫
+    cokernelCompIsIso (modulePullbackUnitIso B S hS g).hom ((modulePullback B S hS g).map 𝓘.ι) ≪≫
     (PreservesCokernel.iso (modulePullback B S hS g) 𝓘.ι).symm
 
 /-- **The comparison of quotients is compatible with the projections**: the projection
@@ -238,21 +242,21 @@ finite type quasi-coherent module `𝒪_{X'} / 𝓘` is the inverse image of its
 Stacks 07TZ. -/
 theorem idealZeroLocus_pullbackIdealImage (h : 𝓘.toSheafOfModules.IsQuasicoherentOnSite) :
     idealZeroLocus B S hS X (pullbackIdealImage B S hS g 𝓘) =
-      pointsMap B S hS X.1 g.hom ⁻¹' idealZeroLocus B S hS X' 𝓘 := by
+      pointsMap B S hS X.obj g.hom ⁻¹' idealZeroLocus B S hS X' 𝓘 := by
   have hO : (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS X'.1 X'.2).O))).IsQuasicoherentOnSite :=
+      (smallEtaleRingedSite B S hS X'.obj X'.property).O))).IsQuasicoherentOnSite :=
     isQuasicoherentOnSite_of_isCartesianOnAffineCharts _ isCartesianOnAffineCharts_unit
   have hqc : (cokernel 𝓘.ι).IsQuasicoherentOnSite :=
-    have := isClosedUnderCokernels_quasicoherentSheaves B S hS X'.1 X'.2
+    have := isClosedUnderCokernels_quasicoherentSheaves B S hS X'.obj X'.property
     ObjectProperty.prop_cokernel _ 𝓘.ι h hO
   have hft : SheafOfModules.IsFiniteTypeOnSite (cokernel 𝓘.ι) :=
-    isFiniteTypeOnSite_of_epi B S hS X'.1 X'.2 (cokernel.π 𝓘.ι)
+    isFiniteTypeOnSite_of_epi B S hS X'.obj X'.property (cokernel.π 𝓘.ι)
       (isFiniteTypeOnSite_unit_structureRingSheaf B S hS X')
   exact (supportOfSheaf_cokernel_ι_eq_idealZeroLocus B S hS X
       (pullbackIdealImage B S hS g 𝓘)).symm.trans
     ((supportOfSheaf_eq_of_iso B S hS X (cokernelPullbackIdealImageIso B S hS g 𝓘)).trans
       ((supportOfSheaf_modulePullback_eq B S hS g _ hqc hft).trans
-        (congrArg (pointsMap B S hS X.1 g.hom ⁻¹' ·)
+        (congrArg (pointsMap B S hS X.obj g.hom ⁻¹' ·)
           (supportOfSheaf_cokernel_ι_eq_idealZeroLocus B S hS X' 𝓘))))
 
 end AlgebraicGeometry.Space

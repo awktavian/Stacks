@@ -63,17 +63,17 @@ scheme `V₀` of the site has a surjective étale chart `φ : schemeSpace W₀ �
 together with a morphism `α₀ : W₀ ⟶ V₀` of the site such that `φ ≫ f = schemeSpaceMap α₀`. -/
 theorem exists_affine_etale_surjective_schemeSpace_chart {X : AlgebraicSpaces B S hS}
     (V₀ : BigFppfOver B S hS) (f : X ⟶ schemeSpace V₀)
-    (hXqc : IsQuasiCompactSpace B S hS X.1) :
+    (hXqc : IsQuasiCompactSpace B S hS X.obj) :
     ∃ (W₀ : BigFppfOver B S hS) (φ : schemeSpace W₀ ⟶ X) (α₀ : W₀ ⟶ V₀),
       IsAffine ((BigFppfOver.toScheme B S hS).obj W₀) ∧
         IsEtale B S hS φ.hom ∧
-          Function.Surjective (pointsMap B S hS (schemeSpace W₀).1 φ.hom) ∧
+          Function.Surjective (pointsMap B S hS (schemeSpace W₀).obj φ.hom) ∧
             φ ≫ f = schemeSpaceMap α₀ := by
   obtain ⟨W₀, a, haff, hasurj, haetale⟩ :=
-    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS X.1 X.2).1 hXqc
+    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS X.obj X.property).1 hXqc
   obtain ⟨α₀, hα₀⟩ := (yoneda (C := BigFppfOver B S hS)).map_surjective (a ≫ f.hom)
   refine ⟨W₀, ObjectProperty.homMk a, α₀, haff, haetale,
-    (surjective_iff_surjective_pointsMap B S hS X.1 X.2 W₀ a).1 hasurj, ?_⟩
+    (surjective_iff_surjective_pointsMap B S hS X.obj X.property W₀ a).1 hasurj, ?_⟩
   exact ObjectProperty.hom_ext _ hα₀.symm
 
 /-- **Over an affine base, the open subscheme of an affine étale chart reading a quasi-compact
@@ -87,21 +87,22 @@ theorem quasiCompact_chartOpenOfOpenPoints_comp {X : AlgebraicSpaces B S hS}
     (hW : IsAffine ((BigFppfOver.toScheme B S hS).obj W))
     (f : X ⟶ schemeSpace V) (hfqs : IsQuasiSeparated B S hS f.hom)
     (φ : schemeSpace W ⟶ X) (α : W ⟶ V)
-    (U : Set (points B S hS X.1)) (hUopen : IsOpen U) (hUcpt : IsCompact U) :
+    (U : Set (points B S hS X.obj)) (hUopen : IsOpen U) (hUcpt : IsCompact U) :
     QuasiCompact ((chartOpenOfOpenPoints B S hS W φ U hUopen).ι ≫
       (BigFppfOver.toScheme B S hS).map α) := by
   have := hV
   have := hW
-  have hXqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1 :=
-    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal X.2
+  have hXqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.obj :=
+    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal X.property
       (isAbsolutelyQuasiSeparated_of_isQuasiSeparatedScheme B S hS (yoneda.obj V)
         B.contains_terminal ⟨V, inferInstance, ⟨Functor.RepresentableBy.yoneda V⟩⟩) hfqs
   have hφqc : IsQuasiCompact B S hS φ.hom :=
-    isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal X.2 hXqs
+    isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal X.property hXqs
       (isQuasiCompactSpace_yoneda_of_isAffine B S hS W hW) φ.hom
   have himg : IsCompact (pointsToScheme B S hS W ''
-      (pointsMap B S hS (schemeSpace W).1 φ.hom ⁻¹' U)) :=
-    (isQuasiCompactMap_pointsMap B S hS (schemeSpace W).2 X.2 φ.hom hφqc hUopen hUcpt).image
+      (pointsMap B S hS (schemeSpace W).obj φ.hom ⁻¹' U)) :=
+    (isQuasiCompactMap_pointsMap B S hS (schemeSpace W).property X.property φ.hom hφqc hUopen
+        hUcpt).image
       (schemePointsHomeomorph B S hS W).continuous
   have : CompactSpace ↥(chartOpenOfOpenPoints B S hS W φ U hUopen).toScheme :=
     isCompact_iff_compactSpace.mp himg
@@ -123,7 +124,7 @@ presentation on the small étale site of `X` and an affine scheme `W` of the sit
 `φ : schemeSpace W ⟶ X`, the `AlgebraicGeometry.Scheme.Modules` which `F` becomes on `W` is of
 finite presentation. -/
 theorem isFinitePresentation_baseChangeModule_of_isFinitePresentationOnSite
-    {X : AlgebraicSpaces B S hS} (F : Modules.{u, u} B S hS X.1 X.2)
+    {X : AlgebraicSpaces B S hS} (F : Modules.{u, u} B S hS X.obj X.property)
     (hF : F.IsQuasicoherentOnSite) (hFfp : SheafOfModules.IsFinitePresentationOnSite F)
     (W : BigFppfOver B S hS) (hW : IsAffine ((BigFppfOver.toScheme B S hS).obj W))
     (φ : schemeSpace W ⟶ X) :
@@ -158,13 +159,13 @@ theorem isLocallyConstructible_relativeAssassinContainmentLocus_of_isAffine
     {X : AlgebraicSpaces B S hS} (V : BigFppfOver B S hS)
     (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V))
     (f : X ⟶ schemeSpace V) (hf : IsFinitePresentation B S hS f.hom)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite)
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : F.IsQuasicoherentOnSite)
     (hFfp : SheafOfModules.IsFinitePresentationOnSite F)
-    (U : Set (points B S hS X.1)) (hUopen : IsOpen U) (hUcpt : IsCompact U) :
+    (U : Set (points B S hS X.obj)) (hUopen : IsOpen U) (hUcpt : IsCompact U) :
     IsLocallyConstructible (relativeAssassinContainmentLocus B S hS V f F U) := by
   have := hV
-  have hXqc : IsQuasiCompactSpace B S hS X.1 :=
-    isQuasiCompactSpace_of_isFinitePresentation B S hS f.hom (schemeSpace V).2
+  have hXqc : IsQuasiCompactSpace B S hS X.obj :=
+    isQuasiCompactSpace_of_isFinitePresentation B S hS f.hom (schemeSpace V).property
       (isQuasiCompactSpace_yoneda_of_isAffine B S hS V hV) hf
   obtain ⟨W, φ, α, hWaff, hφ, hsurj, hα⟩ :=
     exists_affine_etale_surjective_schemeSpace_chart B S hS V f hXqc

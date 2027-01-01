@@ -29,14 +29,14 @@ theorem cycleComap_torFormulaCycleIntersectionProduct_of_isOpenImmersion (K : Ty
     (hdU : topologicalKrullDim U = topologicalKrullDim X) (hrs : r + s = dX + n)
     (α : CycleGroup (fieldChowSituation K) sX (r : ℤ))
     (β : CycleGroup (fieldChowSituation K) sX (s : ℤ))
-    (hαβ : AlgebraicCycle.IntersectProperly α.1 β.1) :
+    (hαβ : AlgebraicCycle.IntersectProperly α.val β.val) :
     letI : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian sX
     letI : IsLocallyNoetherian U := LocallyOfFiniteType.isLocallyNoetherian sU
     cycleComap j j.isOpenEmbedding.injective
-        (torFormulaCycleIntersectionProduct (fieldChowSituation K) sX hX (n : ℤ) α.1 β.1) =
+        (torFormulaCycleIntersectionProduct (fieldChowSituation K) sX hX (n : ℤ) α.val β.val) =
       torFormulaCycleIntersectionProduct (fieldChowSituation K) sU hU (n : ℤ)
-        (cycleComap j j.isOpenEmbedding.injective α.1)
-        (cycleComap j j.isOpenEmbedding.injective β.1) := by
+        (cycleComap j j.isOpenEmbedding.injective α.val)
+        (cycleComap j j.isOpenEmbedding.injective β.val) := by
   let : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian sX
   let : IsLocallyNoetherian U := LocallyOfFiniteType.isLocallyNoetherian sU
   have he : topologicalKrullDim U = topologicalKrullDim X + ((0 : ℕ) : WithBot ℕ∞) := by

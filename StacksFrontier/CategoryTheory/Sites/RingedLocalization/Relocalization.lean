@@ -100,7 +100,7 @@ however, is a statement about a *composite* of morphisms of ringed topoi, and co
 Stacks 01D3 part (3), `AlgebraicGeometry.RingedToposHom.comp` — exists only for the canonical
 two-field structure `AlgebraicGeometry.RingedToposHom` of Stacks 01D3 part (2), whose structure
 map lives at the `CommRingCat` level, which is also the level that
-`AlgebraicGeometry.RingedTopos.forgetRing` forgets from. `localizationRingedToposHom` and
+`AlgebraicGeometry.RingedSite.forgetRing` forgets from. `localizationRingedToposHom` and
 `relocalizationRingedToposHom` are therefore the same two geometric morphisms presented as that
 structure; their underlying morphisms of topoi are the same objects on the nose
 (`localizationRingedToposHom_toToposHom`, `relocalizationRingedToposHom_toToposHom`), so

@@ -94,9 +94,9 @@ theorem subspacePointSet_subset_of_bundleFormulaCycle_ne_zero (N : ℤ) (d : Fin
     (hd : ∀ i, d i + (n : ℤ) = N + (i : ℕ)) (α : ∀ i, CycleGroup D sX (d i))
     (S : Set (points D.site D.base D.base_mem X))
     (hS : ∀ (i : Fin (n + 1)) (Z : IntegralClosedSubspace D.site D.base D.base_mem X),
-      (α i).1 Z ≠ 0 → subspacePointSet D.site D.base D.base_mem X Z.subspace ⊆ S)
+      (α i).val Z ≠ 0 → subspacePointSet D.site D.base D.base_mem X Z.subspace ⊆ S)
     (A : IntegralClosedSubspace D.site D.base D.base_mem P)
-    (hA : (bundleFormulaCycle D sX hX sP hP π hπB n hflat hrel L hL N d hd α).1 A ≠ 0) :
+    (hA : (bundleFormulaCycle D sX hX sP hP π hπB n hflat hrel L hL N d hd α).val A ≠ 0) :
     subspacePointSet D.site D.base D.base_mem P A.subspace ⊆
       pointsMap D.site D.base D.base_mem P π ⁻¹' S := by
   unfold bundleFormulaCycle at hA
@@ -204,9 +204,9 @@ theorem surjective_bundleFormulaMap_of_forall_integralClosedSubspace (N : ℤ)
   obtain ⟨β, rfl⟩ := QuotientAddGroup.mk_surjective b
   have hXdec := D.isDecentSpace_of_isGood sX hX
   have hPdec := D.isDecentSpace_of_isGood sP hP
-  let I := {W : IntegralClosedSubspace D.site D.base D.base_mem P // β.1 W ≠ 0}
+  let I := {W : IntegralClosedSubspace D.site D.base D.base_mem P // β.val W ≠ 0}
   let ZW : I → IntegralClosedSubspace D.site D.base D.base_mem X := fun W =>
-    IntegralClosedSubspace.closureImage D.site D.base D.base_mem hX.1 hXdec π W.1
+    IntegralClosedSubspace.closureImage D.site D.base D.base_mem hX.1 hXdec π W.val
   have hPc : ∀ W : I, IsClosedSubspace D.site D.base D.base_mem ((ZW W).subspace.preimage π) :=
     fun W => isClosedSubspace_preimage_of_isClosedSubspace D sP hP sX hX π _
       (ZW W).isClosedSubspace
@@ -216,20 +216,20 @@ theorem surjective_bundleFormulaMap_of_forall_integralClosedSubspace (N : ℤ)
       ((ZW W).subspace.preimage π) = pointsMap D.site D.base D.base_mem P π ⁻¹'
         subspacePointSet D.site D.base D.base_mem X (ZW W).subspace := fun W =>
     subspacePointSet_preimage D.site D.base D.base_mem π _
-  have hsubW : ∀ W : I, subspacePointSet D.site D.base D.base_mem P W.1.subspace ⊆
+  have hsubW : ∀ W : I, subspacePointSet D.site D.base D.base_mem P W.val.subspace ⊆
       Set.range (pointsMap D.site D.base D.base_mem _ ((ZW W).subspace.preimage π).ι) := by
     intro W x hx
     change x ∈ subspacePointSet D.site D.base D.base_mem P ((ZW W).subspace.preimage π)
     rw [hPpts W, Set.mem_preimage, IntegralClosedSubspace.subspacePointSet_closureImage]
     exact subset_closure ⟨x, hx, rfl⟩
   choose W' hW' using fun W : I => IntegralClosedSubspace.exists_pushforward_eq D.site D.base
-    D.base_mem hP.1 (hPc W).1 hPdec (D.isDecentSpace_of_isGood _ (hPgood W)) (hPc W).2 W.1
+    D.base_mem hP.1 (hPc W).1 hPdec (D.isDecentSpace_of_isGood _ (hPgood W)) (hPc W).2 W.val
     (hsubW W)
   have hW'dim : ∀ W : I, deltaDimension D (((ZW W).subspace.preimage π).ι ≫ sP) (W' W) = N :=
     fun W => by
       rw [← IntegralClosedSubspace.deltaDimension_pushforward D sP hP.2.2 hP.1 (hPc W).1 hPdec
         (hPc W).2 (W' W), hW' W]
-      exact β.2.2 W.1 W.2
+      exact β.property.2 W.val W.property
   choose αW hαW using fun W : I =>
     exists_isRationallyEquivalentToZeroWithinCanonical_of_surjective_closedBaseChange D sX hX sP
       hP π hπB n hflat hrel L hL (ZW W).subspace (ZW W).isClosedSubspace N d hd (hZ (ZW W))
@@ -239,7 +239,7 @@ theorem surjective_bundleFormulaMap_of_forall_integralClosedSubspace (N : ℤ)
       (fun i => cycleGroupClosedPushforward D hX.1 (ZW W).isClosedSubspace.1 hXdec
         (ZW W).isClosedSubspace.2 sX hX.2.2 ((ZW W).subspace.ι ≫ sX) rfl (d i) (αW W i)) with hG
   have hRW : ∀ W : I, IsCanonicallyRationallyEquivalentToZeroWithin.{u, u + 1} D sP hP N
-      (G W - integralCycle D sP N W.1 (β.2.2 W.1 W.2))
+      (G W - integralCycle D sP N W.val (β.property.2 W.val W.property))
       (subspacePointSet D.site D.base D.base_mem P ((ZW W).subspace.preimage π)) := by
     intro W
     refine IsRationallyEquivalentToZeroWithinCanonical.isCanonicallyRationallyEquivalentToZeroWithin
@@ -249,15 +249,16 @@ theorem surjective_bundleFormulaMap_of_forall_integralClosedSubspace (N : ℤ)
     rw [cycleGroupClosedPushforward_integralCycle_coe D _ (hPgood W) sP hP (hPc W).2 rfl N (W' W)
       (hW'dim W), hW' W]
     rfl
-  let γ : ∀ i : Fin (n + 1), I → CycleGroup D sX (d i) := fun i W => β.1 W.1 •
+  let γ : ∀ i : Fin (n + 1), I → CycleGroup D sX (d i) := fun i W => β.val W.val •
     cycleGroupClosedPushforward D hX.1 (ZW W).isClosedSubspace.1 hXdec (ZW W).isClosedSubspace.2
       sX hX.2.2 ((ZW W).subspace.ι ≫ sX) rfl (d i) (αW W i)
   have hγT : ∀ (i : Fin (n + 1)) (W : I) (Z : IntegralClosedSubspace D.site D.base D.base_mem X),
-      (γ i W).1 Z ≠ 0 → subspacePointSet D.site D.base D.base_mem X Z.subspace ⊆
+      (γ i W).val Z ≠ 0 → subspacePointSet D.site D.base D.base_mem X Z.subspace ⊆
         subspacePointSet D.site D.base D.base_mem X (ZW W).subspace := by
     intro i W Z hZne
     have hne : (cycleGroupClosedPushforward D hX.1 (ZW W).isClosedSubspace.1 hXdec
-        (ZW W).isClosedSubspace.2 sX hX.2.2 ((ZW W).subspace.ι ≫ sX) rfl (d i) (αW W i)).1 Z ≠ 0 :=
+        (ZW W).isClosedSubspace.2 sX hX.2.2 ((ZW W).subspace.ι ≫ sX) rfl (d i)
+        (αW W i)).val Z ≠ 0 :=
       by
         intro h0
         apply hZne
@@ -270,16 +271,17 @@ theorem surjective_bundleFormulaMap_of_forall_integralClosedSubspace (N : ℤ)
       exact ⟨y, rfl⟩
     · exact absurd (cycleClosedPushforward_apply_of_forall_ne D hX.1 _ hXdec _ _ Z
         fun T0 hT0 => hT ⟨T0, hT0⟩) hne
-  have hβlf : LocallyFinite fun W : I => subspacePointSet D.site D.base D.base_mem P W.1.subspace :=
+  have hβlf :
+      LocallyFinite fun W : I => subspacePointSet D.site D.base D.base_mem P W.val.subspace :=
     by
-      have h := β.2.1.comp_injective (Subtype.val_injective (p := fun W => β.1 W ≠ 0))
+      have h := β.property.1.comp_injective (Subtype.val_injective (p := fun W => β.val W ≠ 0))
       refine h.subset fun W => ?_
-      simp only [Function.comp_apply, if_neg W.2, subset_refl]
+      simp only [Function.comp_apply, ite_eq_right W.property, subset_refl]
   have hlf : LocallyFinite fun W : I => subspacePointSet D.site D.base D.base_mem X
       (ZW W).subspace := by
     have h := (locallyFinite_closure_image_pointsMap D sP hP sX hX hπB hp.2.1.2
-      (fun W : I => subspacePointSet D.site D.base D.base_mem P W.1.subspace)
-      (fun W => isClosed_range_pointsMap_integralClosedSubspace D.site D.base D.base_mem hP.1 W.1)
+      (fun W : I => subspacePointSet D.site D.base D.base_mem P W.val.subspace)
+      (fun W => isClosed_range_pointsMap_integralClosedSubspace D.site D.base D.base_mem hP.1 W.val)
       hβlf).1
     refine h.subset fun W => ?_
     rw [IntegralClosedSubspace.subspacePointSet_closureImage]
@@ -296,44 +298,46 @@ theorem surjective_bundleFormulaMap_of_forall_integralClosedSubspace (N : ℤ)
     refine h.subset fun W => ?_
     rw [hPpts W]
   have hrat := isCycleFamilySumWithin_finsum D sP hP N _ hfam
-    (fun W => β.1 W.1 • (G W - integralCycle D sP N W.1 (β.2.2 W.1 W.2)))
-    (fun W => (hRW W).zsmul neg_mem_canonicalPrincipalDivisors (β.1 W.1))
+    (fun W => β.val W.val • (G W - integralCycle D sP N W.val (β.property.2 W.val W.property)))
+    (fun W => (hRW W).zsmul neg_mem_canonicalPrincipalDivisors (β.val W.val))
     (α := bundleFormulaCycle D sX hX sP hP π hπB n hflat hrel L hL N d hd α - β) (fun A => ?_)
   · exact IsCanonicallyRationallyEquivalentToZeroWithin.isRationallyEquivalentToZeroCanonical hrat
   have hsum := bundleFormulaCycle_apply_of_locallyFinite D sX hX sP hP π hπB n hflat hrel L hL _
     hlf N d hd γ hγT α (fun i Z => locallyFiniteCycleSum_apply D sX (d i) _ hlf (γ i) (hγT i) Z) A
   have hγW : ∀ W : I, bundleFormulaCycle D sX hX sP hP π hπB n hflat hrel L hL N d hd
-      (fun i => γ i W) = β.1 W.1 • G W := fun W =>
-    bundleFormulaCycle_zsmul D sX hX sP hP π hπB n hflat hrel L hL N d hd (β.1 W.1) _
+      (fun i => γ i W) = β.val W.val • G W := fun W =>
+    bundleFormulaCycle_zsmul D sX hX sP hP π hπB n hflat hrel L hL N d hd (β.val W.val) _
   have hT' : LocallyFinite fun W : I => pointsMap D.site D.base D.base_mem P π ⁻¹'
       subspacePointSet D.site D.base D.base_mem X (ZW W).subspace :=
     hlf.preimage_continuous (continuous_pointsMap D.site D.base D.base_mem π)
-  have hfin₁ : (Function.support fun W : I => (β.1 W.1 • G W).1 A).Finite :=
-    finite_support_locallyFiniteCycleCoeff D sP N _ hT' (fun W => β.1 W.1 • G W)
+  have hfin₁ : (Function.support fun W : I => (β.val W.val • G W).val A).Finite :=
+    finite_support_locallyFiniteCycleCoeff D sP N _ hT' (fun W => β.val W.val • G W)
       (fun W Z hZ => by
         rw [← hγW W] at hZ
         exact subspacePointSet_subset_of_bundleFormulaCycle_ne_zero D sX hX sP hP π hπB n hflat hrel
           L hL N d hd _ _ (fun i => hγT i W) Z hZ) A
-  have hβA : β.1 A = ∑ᶠ W : I, β.1 W.1 * integralCycleCoeff D W.1 A := by
-    by_cases hA : β.1 A = 0
+  have hβA : β.val A = ∑ᶠ W : I, β.val W.val * integralCycleCoeff D W.val A := by
+    by_cases hA : β.val A = 0
     · rw [hA]
       refine (finsum_eq_zero_of_forall_eq_zero fun W => ?_).symm
-      have hWA : A ≠ W.1 := fun h => W.2 (h ▸ hA)
-      rw [integralCycleCoeff_eq_zero D W.1 hWA, mul_zero]
+      have hWA : A ≠ W.val := fun h => W.property (h ▸ hA)
+      rw [integralCycleCoeff_eq_zero D W.val hWA, mul_zero]
     · rw [finsum_eq_single _ ⟨A, hA⟩ (fun W hW => by
-        have hWA : A ≠ W.1 := fun h => hW (Subtype.ext h.symm)
-        rw [integralCycleCoeff_eq_zero D W.1 hWA, mul_zero]),
+        have hWA : A ≠ W.val := fun h => hW (Subtype.ext h.symm)
+        rw [integralCycleCoeff_eq_zero D W.val hWA, mul_zero]),
         integralCycleCoeff_self, mul_one]
-  have hfin₂ : (Function.support fun W : I => β.1 W.1 * integralCycleCoeff D W.1 A).Finite := by
+  have hfin₂ :
+      (Function.support fun W : I => β.val W.val * integralCycleCoeff D W.val A).Finite := by
     refine Set.Subsingleton.finite fun W₁ hW₁ W₂ hW₂ => Subtype.ext ?_
-    have key : ∀ W : I, W ∈ Function.support (fun W : I => β.1 W.1 * integralCycleCoeff D W.1 A) →
-        W.1 = A := fun W hW => by
+    have key : ∀ W : I,
+        W ∈ Function.support (fun W : I => β.val W.val * integralCycleCoeff D W.val A) →
+          W.val = A := fun W hW => by
       by_contra hWA
-      exact hW (show β.1 W.1 * integralCycleCoeff D W.1 A = 0 by
-        rw [integralCycleCoeff_eq_zero D W.1 (Ne.symm hWA), mul_zero])
+      exact hW (show β.val W.val * integralCycleCoeff D W.val A = 0 by
+        rw [integralCycleCoeff_eq_zero D W.val (Ne.symm hWA), mul_zero])
     rw [key W₁ hW₁, key W₂ hW₂]
   rw [AddSubgroupClass.coe_sub, Pi.sub_apply, hsum, hβA,
-    finsum_congr fun W => congrArg (fun c : CycleGroup D sP N => c.1 A) (hγW W),
+    finsum_congr fun W => congrArg (fun c : CycleGroup D sP N => c.val A) (hγW W),
     ← finsum_sub_distrib hfin₁ hfin₂]
   refine finsum_congr fun W => ?_
   simp only [AddSubgroup.coe_zsmul, AddSubgroupClass.coe_sub, Pi.smul_apply, Pi.sub_apply,
@@ -477,7 +481,6 @@ def HasGenericallySurjectiveBundleFormula : Prop :=
           (ObjectProperty.homMk j' : (⟨PU, hPU.1⟩ : AlgebraicSpaces D.site D.base D.base_mem) ⟶
             ⟨P, hP.1⟩) L hL)
 
-include hp in
 /-- **The hypothesis passes to closed subspaces of the base**: a base change of
 `π^{-1}(Z) → Z` along `j ≫ g : U → Z` is one of `π` along `j ≫ g ≫ (Z → X)`, and the two
 pullbacks of `ℒ` agree. -/
@@ -514,8 +517,6 @@ theorem HasGenericallySurjectiveBundleFormula.closedSubspace
     IsPullback.of_right (by rw [h1, Category.assoc]; exact sq) h2 t
   have hj''B : j'' ≫ (Z.preimage π).ι ≫ sP = sPU := by rw [← Category.assoc, h1, hj'B]
   refine ⟨U, PU, sU, hU, sPU, hPU, j, hj, hjB, hne, j'', πU, hj''B, hπUB, sq', ?_⟩
-  have hprop : IsProper D.site D.base D.base_mem πU :=
-    isProper_of_isPullback D.site D.base D.base_mem hPU.1 hP.1 hU.1 hX.1 sq hp
   have hmod : (modulePullback D.site D.base D.base_mem
         (ObjectProperty.homMk j' : (⟨PU, hPU.1⟩ : AlgebraicSpaces D.site D.base D.base_mem) ⟶
           ⟨P, hP.1⟩)).obj L =
@@ -525,8 +526,8 @@ theorem HasGenericallySurjectiveBundleFormula.closedSubspace
           closedSubspaceHom D.site D.base D.base_mem hP.1 (Z.preimage π) hc)).obj L := by
     rw [← h1]
     rfl
-  exact BundleFormulaSurjective.of_iso D sU hU sPU hPU sPU hPU πU hπUB πU hπUB n _ _ hprop _ _
-    hprop _ _ _ _ (𝟙 PU) (Category.id_comp _) (Category.id_comp _)
+  exact BundleFormulaSurjective.of_iso D sU hU sPU hPU sPU hPU πU hπUB πU hπUB n _ _ _ _ _ _ _ _
+    (𝟙 PU) (Category.id_comp _) (Category.id_comp _)
     ((modulePullbackIdIso D.site D.base D.base_mem ⟨PU, hPU.1⟩).app _ ≪≫ eqToIso hmod ≪≫
       ((modulePullbackCompIso D.site D.base D.base_mem
         (ObjectProperty.homMk j'' : (⟨PU, hPU.1⟩ : AlgebraicSpaces D.site D.base D.base_mem) ⟶
@@ -577,7 +578,7 @@ theorem surjective_bundleFormulaMap_of_forall_deltaValue_le_add (m : ℕ) :
     have hZgood := isGood_ι_of_isClosedSubspace D sX hX Z.subspace Z.isClosedSubspace
     have hpZ := isProper_fromPreimage_of_isClosedSubspace D sX hX sP hP π hp Z.subspace
       Z.isClosedSubspace
-    have hZgen := hgen.closedSubspace D sX hX sP hP π hπB n hflat hrel hp L hL Z.subspace
+    have hZgen := hgen.closedSubspace D sX hX sP hP π hπB n hflat hrel L hL Z.subspace
       Z.isClosedSubspace
     obtain ⟨U, PU, sU, hU, sPU, hPU, j, hj, hjB, hne, j', πU, hj'B, hπUB, sq, hsurj⟩ :=
       hZgen (Z.subspace.ι ≫ sX) hZgood (𝟙 _) (Category.id_comp _) Z.isIntegralSpace
@@ -640,7 +641,7 @@ theorem surjective_bundleFormulaMap_of_forall_deltaValue_le_add (m : ℕ) :
       (isProper_fromPreimage_of_isClosedSubspace D _ hZgood ((Z.subspace.preimage π).ι ≫ sP)
         (isGood_ι_of_isClosedSubspace D sP hP _ hZc) _ hpZ Y hYc) _ _
       (hZgen.closedSubspace D _ hZgood ((Z.subspace.preimage π).ι ≫ sP)
-        (isGood_ι_of_isClosedSubspace D sP hP _ hZc) _ _ n _ _ hpZ _ _ Y hYc) hδY
+        (isGood_ι_of_isClosedSubspace D sP hP _ hZc) _ _ n _ _ _ _ Y hYc) hδY
 
 end Induction
 
@@ -675,7 +676,7 @@ theorem bundleFormulaSurjective_of_hasGenericallySurjectiveBundleFormula
   refine surjective_bundleFormulaMap_of_forall_deltaValue_le_add D n N d hd
     (dZ - (N - n - 1)).toNat _ _ _ _ _ _ _ _
     (isProper_fromPreimage_of_isClosedSubspace D sX hX sP hP π hp Z.subspace Z.isClosedSubspace)
-    _ _ (h.closedSubspace D sX hX sP hP π hπB n hflat hrel hp L hL Z.subspace Z.isClosedSubspace)
+    _ _ (h.closedSubspace D sX hX sP hP π hπB n hflat hrel L hL Z.subspace Z.isClosedSubspace)
     fun z => ?_
   have hle : D.deltaValue (Z.subspace.ι ≫ sX) z ≤ dZ := by
     by_cases hz : z = Z.genericPoint D.site D.base D.base_mem

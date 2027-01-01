@@ -43,6 +43,10 @@ last step of Lemma 03SD
 (`Stacks.EtaleCohomology.curveStatements_extensionByZero_of_hasConstantFiltration`).
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry

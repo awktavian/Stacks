@@ -40,8 +40,6 @@ open Stacks.Cohomology.DerivedInternalHomPullback
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-attribute [local implicit_reducible] CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf
 
 variable (X : RingedSpace.{u, u}) (x : X.carrier)
 

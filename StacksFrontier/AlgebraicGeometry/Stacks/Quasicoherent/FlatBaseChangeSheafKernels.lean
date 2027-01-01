@@ -66,7 +66,7 @@ quasi-coherent modules on the small étale site of the scheme below `y` preserve
 theorem preservesFiniteLimits_ι_qcohOnSite_comp_sheafifiedPullbackComparison
     (hflat : Flat (B.inclusion.map (p.map φ).left)) :
     PreservesFiniteLimits
-      ((SmallEtale.qcohOnSite E (p.obj y).left.1 (contains_base B E h S hS p y)).ι ⋙
+      ((SmallEtale.qcohOnSite E (p.obj y).left.obj (contains_base B E h S hS p y)).ι ⋙
         sheafifiedPullbackComparison B E h S hS p hp τ hτ φ) := by
   let : Flat (SmallEtale.schemeHom E (smallEtaleBaseMorphism B E h S hS p φ)) := hflat
   let := SmallEtale.preservesFiniteLimits_ι_qcohOnSite_comp_pullback E
@@ -77,7 +77,7 @@ theorem preservesFiniteLimits_ι_qcohOnSite_comp_sheafifiedPullbackComparison
 section Cone
 
 variable {J : Type} [SmallCategory J] [FinCategory J]
-  {K : J ⥤ SheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj y).left.1
+  {K : J ⥤ SheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj y).left.obj
     (contains_base B E h S hS p y))}
   (hK : ∀ j, (K.obj j).IsQuasicoherentOnSite)
   {c : Cone K} (hpt : c.pt.IsQuasicoherentOnSite)
@@ -85,7 +85,7 @@ variable {J : Type} [SmallCategory J] [FinCategory J]
 /-- A cone of quasi-coherent modules on the small étale site of the scheme below `y`, read in
 the full subcategory of quasi-coherent modules. -/
 def qcohOnSiteCone :
-    Cone ((SmallEtale.qcohOnSite E (p.obj y).left.1
+    Cone ((SmallEtale.qcohOnSite E (p.obj y).left.obj
       (contains_base B E h S hS p y)).lift K hK) where
   pt := ⟨c.pt, hpt⟩
   π :=
@@ -104,13 +104,13 @@ def isLimit_mapCone_sheafifiedPullbackComparison_of_isQuasicoherentOnSite
     IsLimit ((sheafifiedPullbackComparison B E h S hS p hp τ hτ φ).mapCone c) :=
   letI := preservesFiniteLimits_ι_qcohOnSite_comp_sheafifiedPullbackComparison
     B E h S hS p hp τ hτ φ hflat
-  letI h₁ : IsLimit ((SmallEtale.qcohOnSite E (p.obj y).left.1
+  letI h₁ : IsLimit ((SmallEtale.qcohOnSite E (p.obj y).left.obj
       (contains_base B E h S hS p y)).ι.mapCone
         (qcohOnSiteCone B E h S hS p hK hpt)) := hc
-  isLimitOfPreserves ((SmallEtale.qcohOnSite E (p.obj y).left.1
+  isLimitOfPreserves ((SmallEtale.qcohOnSite E (p.obj y).left.obj
       (contains_base B E h S hS p y)).ι ⋙
     sheafifiedPullbackComparison B E h S hS p hp τ hτ φ)
-    (isLimitOfReflects (SmallEtale.qcohOnSite E (p.obj y).left.1
+    (isLimitOfReflects (SmallEtale.qcohOnSite E (p.obj y).left.obj
       (contains_base B E h S hS p y)).ι h₁)
 
 end Cone

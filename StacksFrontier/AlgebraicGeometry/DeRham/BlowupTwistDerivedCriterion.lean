@@ -842,7 +842,7 @@ theorem isIso_twistDerivedMap_of_bijective [IsAffine X] [QuasiCompact b] [QuasiS
     (E : X.Modules) [hE : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u} E] :
     IsIso (twistDerivedMap b D E) :=
   have : SheafOfModules.IsLocallyFree.{u, u, u} E :=
-    hE.exists_isFiniteLocallyFreeData.elim fun q hq => ⟨q, hq.1⟩
+    by constructor; exact hE.exists_isFiniteLocallyFreeData.elim fun q hq => ⟨q, hq.1⟩
   isIso_twistDerivedMap_of_isLocallyFree_of_bijective b D h hq E
 
 end Stacks.DeRham.TwistDerived

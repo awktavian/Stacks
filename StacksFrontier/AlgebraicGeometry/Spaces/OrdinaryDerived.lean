@@ -89,6 +89,18 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-! ### Sheaves of sets -/
 
+/-- The small étale direct image of sheaves of sets along a representable morphism is a right
+adjoint, as an instance. This is Mathlib's `Functor.sheafPullbackConstruction` instance
+specialised to the small étale base change; instance search no longer finds Mathlib's own
+instance while elaborating the public statements below. -/
+instance smallBaseChange_sheafPushforwardContinuous_isRightAdjoint
+    [(smallBaseChange B S hS f hr).IsContinuous (SmallEtale.topology B S hS X.obj)
+      (SmallEtale.topology B S hS Y.obj)] :
+    ((smallBaseChange B S hS f hr).sheafPushforwardContinuous
+      (Type (max (u + 1) v)) (SmallEtale.topology B S hS X.obj)
+      (SmallEtale.topology B S hS Y.obj)).IsRightAdjoint :=
+  (Functor.sheafPullbackConstruction.sheafAdjunctionContinuous _ _ _ _).isRightAdjoint
+
 /-- The counit of an adjunction is objectwise an isomorphism iff the right adjoint is full and
 faithful. -/
 private theorem counit_app_isIso_iff_full_and_faithful {C D : Type*} [Category C] [Category D]
@@ -106,8 +118,8 @@ algebraic spaces is a right adjoint, its left adjoint being the inverse image. -
 theorem smallEtalePushforward_isRightAdjoint :
     letI := (smallBaseChange_isMorphismOfSites B S hS f hr).toIsContinuous
     Nonempty (((smallBaseChange B S hS f hr).sheafPushforwardContinuous
-      (Type (max (u + 1) v)) (SmallEtale.topology B S hS X.1)
-      (SmallEtale.topology B S hS Y.1)).IsRightAdjoint) :=
+      (Type (max (u + 1) v)) (SmallEtale.topology B S hS X.obj)
+      (SmallEtale.topology B S hS Y.obj)).IsRightAdjoint) :=
   let _ := (smallBaseChange_isMorphismOfSites B S hS f hr).toIsContinuous
   ⟨inferInstance⟩
 
@@ -117,43 +129,43 @@ right is the one by which Stacks 0AEH derives full faithfulness from its left-in
 assertion; the converse holds for any adjunction. -/
 theorem smallEtalePushforward_counit_isIso_iff_fullyFaithful :
     letI := (smallBaseChange_isMorphismOfSites B S hS f hr).toIsContinuous
-    (∀ F : Sheaf (SmallEtale.topology B S hS Y.1) (Type (max (u + 1) v)),
+    (∀ F : Sheaf (SmallEtale.topology B S hS Y.obj) (Type (max (u + 1) v)),
         IsIso (((smallBaseChange B S hS f hr).sheafAdjunctionContinuous
-          (Type (max (u + 1) v)) (SmallEtale.topology B S hS X.1)
-          (SmallEtale.topology B S hS Y.1)).counit.app F)) ↔
+          (Type (max (u + 1) v)) (SmallEtale.topology B S hS X.obj)
+          (SmallEtale.topology B S hS Y.obj)).counit.app F)) ↔
       (((smallBaseChange B S hS f hr).sheafPushforwardContinuous
-          (Type (max (u + 1) v)) (SmallEtale.topology B S hS X.1)
-          (SmallEtale.topology B S hS Y.1)).Full ∧
+          (Type (max (u + 1) v)) (SmallEtale.topology B S hS X.obj)
+          (SmallEtale.topology B S hS Y.obj)).Full ∧
         ((smallBaseChange B S hS f hr).sheafPushforwardContinuous
-          (Type (max (u + 1) v)) (SmallEtale.topology B S hS X.1)
-          (SmallEtale.topology B S hS Y.1)).Faithful) := by
+          (Type (max (u + 1) v)) (SmallEtale.topology B S hS X.obj)
+          (SmallEtale.topology B S hS Y.obj)).Faithful) := by
   let _ := (smallBaseChange_isMorphismOfSites B S hS f hr).toIsContinuous
   exact counit_app_isIso_iff_full_and_faithful _
 
 /-- **Stacks 0AEH, part (1), fullness, reduced to the left-inverse assertion.** -/
 theorem smallEtalePushforward_full_of_counit_isIso
     (hc : letI := (smallBaseChange_isMorphismOfSites B S hS f hr).toIsContinuous
-      ∀ F : Sheaf (SmallEtale.topology B S hS Y.1) (Type (max (u + 1) v)),
+      ∀ F : Sheaf (SmallEtale.topology B S hS Y.obj) (Type (max (u + 1) v)),
         IsIso (((smallBaseChange B S hS f hr).sheafAdjunctionContinuous
-          (Type (max (u + 1) v)) (SmallEtale.topology B S hS X.1)
-          (SmallEtale.topology B S hS Y.1)).counit.app F)) :
+          (Type (max (u + 1) v)) (SmallEtale.topology B S hS X.obj)
+          (SmallEtale.topology B S hS Y.obj)).counit.app F)) :
     letI := (smallBaseChange_isMorphismOfSites B S hS f hr).toIsContinuous
     ((smallBaseChange B S hS f hr).sheafPushforwardContinuous
-      (Type (max (u + 1) v)) (SmallEtale.topology B S hS X.1)
-      (SmallEtale.topology B S hS Y.1)).Full :=
+      (Type (max (u + 1) v)) (SmallEtale.topology B S hS X.obj)
+      (SmallEtale.topology B S hS Y.obj)).Full :=
   ((smallEtalePushforward_counit_isIso_iff_fullyFaithful.{v} B S hS f hr).mp hc).1
 
 /-- **Stacks 0AEH, part (1), faithfulness, reduced to the left-inverse assertion.** -/
 theorem smallEtalePushforward_faithful_of_counit_isIso
     (hc : letI := (smallBaseChange_isMorphismOfSites B S hS f hr).toIsContinuous
-      ∀ F : Sheaf (SmallEtale.topology B S hS Y.1) (Type (max (u + 1) v)),
+      ∀ F : Sheaf (SmallEtale.topology B S hS Y.obj) (Type (max (u + 1) v)),
         IsIso (((smallBaseChange B S hS f hr).sheafAdjunctionContinuous
-          (Type (max (u + 1) v)) (SmallEtale.topology B S hS X.1)
-          (SmallEtale.topology B S hS Y.1)).counit.app F)) :
+          (Type (max (u + 1) v)) (SmallEtale.topology B S hS X.obj)
+          (SmallEtale.topology B S hS Y.obj)).counit.app F)) :
     letI := (smallBaseChange_isMorphismOfSites B S hS f hr).toIsContinuous
     ((smallBaseChange B S hS f hr).sheafPushforwardContinuous
-      (Type (max (u + 1) v)) (SmallEtale.topology B S hS X.1)
-      (SmallEtale.topology B S hS Y.1)).Faithful :=
+      (Type (max (u + 1) v)) (SmallEtale.topology B S hS X.obj)
+      (SmallEtale.topology B S hS Y.obj)).Faithful :=
   ((smallEtalePushforward_counit_isIso_iff_fullyFaithful.{v} B S hS f hr).mp hc).2
 
 /-! ### Abelian sheaves -/
@@ -170,12 +182,12 @@ instance, so it is supplied by hand. -/
 theorem smallEtalePushforwardAb_isRightAdjoint :
     letI := (smallBaseChange_isMorphismOfSites B S hS f hr).toIsContinuous
     Nonempty (((smallBaseChange B S hS f hr).sheafPushforwardContinuous
-      AddCommGrpCat.{max (u + 1) v} (SmallEtale.topology B S hS X.1)
-      (SmallEtale.topology B S hS Y.1)).IsRightAdjoint) := by
+      AddCommGrpCat.{max (u + 1) v} (SmallEtale.topology B S hS X.obj)
+      (SmallEtale.topology B S hS Y.obj)).IsRightAdjoint) := by
   let _ := (smallBaseChange_isMorphismOfSites B S hS f hr).toIsContinuous
-  have : HasSheafify (SmallEtale.topology B S hS Y.1) AddCommGrpCat.{max (u + 1) v} :=
+  have : HasSheafify (SmallEtale.topology B S hS Y.obj) AddCommGrpCat.{max (u + 1) v} :=
     GrothendieckTopology.hasSheafify_addCommGrpCat.{max (u + 1) v, u, u + 1}
-      (SmallEtale.topology B S hS Y.1)
+      (SmallEtale.topology B S hS Y.obj)
   exact ⟨inferInstance⟩
 
 /-- The counit of the inverse-image/direct-image adjunction on abelian sheaves is an
@@ -185,16 +197,16 @@ right-adjointness hypothesis is needed. -/
 theorem smallEtalePushforwardAb_counit_isIso_iff_fullyFaithful :
     letI := (smallBaseChange_isMorphismOfSites B S hS f hr).toIsContinuous
     letI := Classical.choice (smallEtalePushforwardAb_isRightAdjoint.{v} B S hS f hr)
-    (∀ F : Sheaf (SmallEtale.topology B S hS Y.1) AddCommGrpCat.{max (u + 1) v},
+    (∀ F : Sheaf (SmallEtale.topology B S hS Y.obj) AddCommGrpCat.{max (u + 1) v},
         IsIso (((smallBaseChange B S hS f hr).sheafAdjunctionContinuous
-          AddCommGrpCat.{max (u + 1) v} (SmallEtale.topology B S hS X.1)
-          (SmallEtale.topology B S hS Y.1)).counit.app F)) ↔
+          AddCommGrpCat.{max (u + 1) v} (SmallEtale.topology B S hS X.obj)
+          (SmallEtale.topology B S hS Y.obj)).counit.app F)) ↔
       (((smallBaseChange B S hS f hr).sheafPushforwardContinuous
-          AddCommGrpCat.{max (u + 1) v} (SmallEtale.topology B S hS X.1)
-          (SmallEtale.topology B S hS Y.1)).Full ∧
+          AddCommGrpCat.{max (u + 1) v} (SmallEtale.topology B S hS X.obj)
+          (SmallEtale.topology B S hS Y.obj)).Full ∧
         ((smallBaseChange B S hS f hr).sheafPushforwardContinuous
-          AddCommGrpCat.{max (u + 1) v} (SmallEtale.topology B S hS X.1)
-          (SmallEtale.topology B S hS Y.1)).Faithful) := by
+          AddCommGrpCat.{max (u + 1) v} (SmallEtale.topology B S hS X.obj)
+          (SmallEtale.topology B S hS Y.obj)).Faithful) := by
   let _ := (smallBaseChange_isMorphismOfSites B S hS f hr).toIsContinuous
   let _ := Classical.choice (smallEtalePushforwardAb_isRightAdjoint.{v} B S hS f hr)
   exact counit_app_isIso_iff_full_and_faithful _
@@ -203,28 +215,28 @@ theorem smallEtalePushforwardAb_counit_isIso_iff_fullyFaithful :
 theorem smallEtalePushforwardAb_full_of_counit_isIso
     (hc : letI := (smallBaseChange_isMorphismOfSites B S hS f hr).toIsContinuous
       letI := Classical.choice (smallEtalePushforwardAb_isRightAdjoint.{v} B S hS f hr)
-      ∀ F : Sheaf (SmallEtale.topology B S hS Y.1) AddCommGrpCat.{max (u + 1) v},
+      ∀ F : Sheaf (SmallEtale.topology B S hS Y.obj) AddCommGrpCat.{max (u + 1) v},
         IsIso (((smallBaseChange B S hS f hr).sheafAdjunctionContinuous
-          AddCommGrpCat.{max (u + 1) v} (SmallEtale.topology B S hS X.1)
-          (SmallEtale.topology B S hS Y.1)).counit.app F)) :
+          AddCommGrpCat.{max (u + 1) v} (SmallEtale.topology B S hS X.obj)
+          (SmallEtale.topology B S hS Y.obj)).counit.app F)) :
     letI := (smallBaseChange_isMorphismOfSites B S hS f hr).toIsContinuous
     ((smallBaseChange B S hS f hr).sheafPushforwardContinuous
-      AddCommGrpCat.{max (u + 1) v} (SmallEtale.topology B S hS X.1)
-      (SmallEtale.topology B S hS Y.1)).Full :=
+      AddCommGrpCat.{max (u + 1) v} (SmallEtale.topology B S hS X.obj)
+      (SmallEtale.topology B S hS Y.obj)).Full :=
   ((smallEtalePushforwardAb_counit_isIso_iff_fullyFaithful.{v} B S hS f hr).mp hc).1
 
 /-- **Stacks 0AEH, part (2), faithfulness, reduced to the left-inverse assertion.** -/
 theorem smallEtalePushforwardAb_faithful_of_counit_isIso
     (hc : letI := (smallBaseChange_isMorphismOfSites B S hS f hr).toIsContinuous
       letI := Classical.choice (smallEtalePushforwardAb_isRightAdjoint.{v} B S hS f hr)
-      ∀ F : Sheaf (SmallEtale.topology B S hS Y.1) AddCommGrpCat.{max (u + 1) v},
+      ∀ F : Sheaf (SmallEtale.topology B S hS Y.obj) AddCommGrpCat.{max (u + 1) v},
         IsIso (((smallBaseChange B S hS f hr).sheafAdjunctionContinuous
-          AddCommGrpCat.{max (u + 1) v} (SmallEtale.topology B S hS X.1)
-          (SmallEtale.topology B S hS Y.1)).counit.app F)) :
+          AddCommGrpCat.{max (u + 1) v} (SmallEtale.topology B S hS X.obj)
+          (SmallEtale.topology B S hS Y.obj)).counit.app F)) :
     letI := (smallBaseChange_isMorphismOfSites B S hS f hr).toIsContinuous
     ((smallBaseChange B S hS f hr).sheafPushforwardContinuous
-      AddCommGrpCat.{max (u + 1) v} (SmallEtale.topology B S hS X.1)
-      (SmallEtale.topology B S hS Y.1)).Faithful :=
+      AddCommGrpCat.{max (u + 1) v} (SmallEtale.topology B S hS X.obj)
+      (SmallEtale.topology B S hS Y.obj)).Faithful :=
   ((smallEtalePushforwardAb_counit_isIso_iff_fullyFaithful.{v} B S hS f hr).mp hc).2
 
 end AlgebraicGeometry.Space

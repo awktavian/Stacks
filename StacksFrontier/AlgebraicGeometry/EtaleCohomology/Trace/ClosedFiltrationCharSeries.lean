@@ -215,7 +215,7 @@ theorem compactSupportCharSeriesInverts_of_closedFiltration (G : EtaleModules.{u
       (Set.range (B.inclusion.map (Φ.stageInclusion 0)).base)ᶜ := by
     rw [Φ.range_stageInclusion 0, Φ.zero, Set.compl_univ, Scheme.Opens.range_ι]
     rfl
-  have : IsEmpty (⊥ : X.obj.Opens).toScheme := ⟨fun x => by simpa using x.2⟩
+  have : IsEmpty (⊥ : X.obj.Opens).toScheme := ⟨fun x => by simpa using x.property⟩
   have h := CompactSupportCharSeriesInverts.excision f J (B.inclusion.map (Φ.stageInclusion 0))
     (⊥ : X.obj.Opens).ι hrange G (L₁ := 1)
     (compactSupportCharSeriesInverts_of_isEmpty _ _ _)

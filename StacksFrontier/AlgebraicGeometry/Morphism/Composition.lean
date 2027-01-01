@@ -215,12 +215,12 @@ public theorem le_of_chart_preimage_le {B : SheafGradedAlgebra S}
     W ≤ W' := by
   intro x hx
   obtain ⟨V, hxV⟩ := TopologicalSpace.Opens.mem_iSup.mp
-    (show x ∈ ⨆ V : AffineOpen S, (relativeProj B).toBase ⁻¹ᵁ V.1 by
+    (show x ∈ ⨆ V : AffineOpen S, (relativeProj B).toBase ⁻¹ᵁ V.val by
       rw [iSup_toBase_preimage_eq_top' B (relativeProj B)]; trivial)
-  rw [← chart_image_top (relativeProj B) V.1 V.2] at hxV
+  rw [← chart_image_top (relativeProj B) V.val V.property] at hxV
   obtain ⟨y, -, hyx⟩ := hxV
   subst hyx
-  exact h V.1 V.2 hx
+  exact h V.val V.property hx
 
 /-- The inverse image of the open of Tag 07ZG under a chart of the base is the domain of definition
 of the induced homomorphism of graded rings of sections. -/
@@ -275,22 +275,22 @@ public theorem relativeMapHom_preimage_relativeMapDomain :
       ψ.relativeMapDomain.ι ⁻¹ᵁ (ψ.comp φ).relativeMapDomain := by
   refine TopologicalSpace.Opens.ext (Set.ext fun w => ?_)
   obtain ⟨U, hU⟩ := TopologicalSpace.Opens.mem_iSup.mp
-    (show ψ.relativeMapDomain.ι w ∈ ⨆ U : AffineOpen S, chartImage ψ U from w.2)
+    (show ψ.relativeMapDomain.ι w ∈ ⨆ U : AffineOpen S, chartImage ψ U from w.property)
   obtain ⟨x, hx, hxw⟩ := hU
-  have hr := relativeMapHom_apply ψ U.1 U.2
-    (⟨x, hx⟩ : (mapDomain (B.grading U.1) (C.grading U.1) (ψ.sectionHom U.1)).toScheme) w hxw
-  have key := mapHom_preimage_mapDomain_of_eq (A.grading U.1) (B.grading U.1) (C.grading U.1)
-    (φ.sectionHom U.1) (ψ.sectionHom U.1) (SheafGradedAlgebraHom.sectionHom_comp ψ φ U.1)
+  have hr := relativeMapHom_apply ψ U.val U.property
+    (⟨x, hx⟩ : (mapDomain (B.grading U.val) (C.grading U.val) (ψ.sectionHom U.val)).toScheme) w hxw
+  have key := mapHom_preimage_mapDomain_of_eq (A.grading U.val) (B.grading U.val) (C.grading U.val)
+    (φ.sectionHom U.val) (ψ.sectionHom U.val) (SheafGradedAlgebraHom.sectionHom_comp ψ φ U.val)
   have h1 : relativeMapHom ψ w ∈ φ.relativeMapDomain ↔
-      (⟨x, hx⟩ : (mapDomain (B.grading U.1) (C.grading U.1) (ψ.sectionHom U.1)).toScheme) ∈
-        mapHom (B.grading U.1) (C.grading U.1) (ψ.sectionHom U.1) ⁻¹ᵁ
-          mapDomain (A.grading U.1) (B.grading U.1) (φ.sectionHom U.1) := by
+      (⟨x, hx⟩ : (mapDomain (B.grading U.val) (C.grading U.val) (ψ.sectionHom U.val)).toScheme) ∈
+        mapHom (B.grading U.val) (C.grading U.val) (ψ.sectionHom U.val) ⁻¹ᵁ
+          mapDomain (A.grading U.val) (B.grading U.val) (φ.sectionHom U.val) := by
     rw [hr, ← chart_preimage_relativeMapDomain_eq_mapDomain φ]
     exact Iff.rfl
   have h2 : ψ.relativeMapDomain.ι w ∈ (ψ.comp φ).relativeMapDomain ↔
-      (⟨x, hx⟩ : (mapDomain (B.grading U.1) (C.grading U.1) (ψ.sectionHom U.1)).toScheme) ∈
-        mapHom (B.grading U.1) (C.grading U.1) (ψ.sectionHom U.1) ⁻¹ᵁ
-          mapDomain (A.grading U.1) (B.grading U.1) (φ.sectionHom U.1) := by
+      (⟨x, hx⟩ : (mapDomain (B.grading U.val) (C.grading U.val) (ψ.sectionHom U.val)).toScheme) ∈
+        mapHom (B.grading U.val) (C.grading U.val) (ψ.sectionHom U.val) ⁻¹ᵁ
+          mapDomain (A.grading U.val) (B.grading U.val) (φ.sectionHom U.val) := by
     rw [← hxw, key, ← chart_preimage_relativeMapDomain_eq_mapDomain (ψ.comp φ)]
     exact Iff.rfl
   exact h1.trans h2.symm
@@ -337,29 +337,29 @@ public theorem relativeMapHom_comp'
       (relativeProj C).scheme.homOfLE (relativeMapDomain_comp_le φ ψ) ≫ relativeMapHom ψ) :
     relativeMapHom (ψ.comp φ) = q ≫ relativeMapHom φ := by
   refine (relativeMapHom_unique (ψ.comp φ) (q ≫ relativeMapHom φ) fun U => ?_).symm
-  have hle := mapDomain_comp_le_of_eq (A.grading U.1) (B.grading U.1) (C.grading U.1)
-    (φ.sectionHom U.1) (ψ.sectionHom U.1) (SheafGradedAlgebraHom.sectionHom_comp ψ φ U.1)
-  obtain ⟨qU, hqU, hqU'⟩ := mapHom_comp_of_eq (A.grading U.1) (B.grading U.1) (C.grading U.1)
-    (φ.sectionHom U.1) (ψ.sectionHom U.1) (SheafGradedAlgebraHom.sectionHom_comp ψ φ U.1) hle
-  have hcomm : (((relativeProj C).chart U.1 U.2).isoImage
-          (mapDomain (A.grading U.1) (C.grading U.1) ((ψ.comp φ).sectionHom U.1))).hom ≫
+  have hle := mapDomain_comp_le_of_eq (A.grading U.val) (B.grading U.val) (C.grading U.val)
+    (φ.sectionHom U.val) (ψ.sectionHom U.val) (SheafGradedAlgebraHom.sectionHom_comp ψ φ U.val)
+  obtain ⟨qU, hqU, hqU'⟩ := mapHom_comp_of_eq (A.grading U.val) (B.grading U.val) (C.grading U.val)
+    (φ.sectionHom U.val) (ψ.sectionHom U.val) (SheafGradedAlgebraHom.sectionHom_comp ψ φ U.val) hle
+  have hcomm : (((relativeProj C).chart U.val U.property).isoImage
+          (mapDomain (A.grading U.val) (C.grading U.val) ((ψ.comp φ).sectionHom U.val))).hom ≫
         (relativeProj C).scheme.homOfLE (chartImage_le (ψ.comp φ) U) ≫
           (relativeProj C).scheme.homOfLE (relativeMapDomain_comp_le φ ψ) =
-      (AlgebraicGeometry.Proj (C.grading U.1)).homOfLE hle ≫
-        (((relativeProj C).chart U.1 U.2).isoImage
-            (mapDomain (B.grading U.1) (C.grading U.1) (ψ.sectionHom U.1))).hom ≫
+      (AlgebraicGeometry.Proj (C.grading U.val)).homOfLE hle ≫
+        (((relativeProj C).chart U.val U.property).isoImage
+            (mapDomain (B.grading U.val) (C.grading U.val) (ψ.sectionHom U.val))).hom ≫
           (relativeProj C).scheme.homOfLE (chartImage_le ψ U) := by
     rw [← cancel_mono ψ.relativeMapDomain.ι]
     simp only [Category.assoc, Scheme.homOfLE_ι, Scheme.homOfLE_ι_assoc,
       Scheme.Hom.isoImage_hom_ι]
-  have hmid : (((relativeProj C).chart U.1 U.2).isoImage
-          (mapDomain (A.grading U.1) (C.grading U.1) ((ψ.comp φ).sectionHom U.1))).hom ≫
+  have hmid : (((relativeProj C).chart U.val U.property).isoImage
+          (mapDomain (A.grading U.val) (C.grading U.val) ((ψ.comp φ).sectionHom U.val))).hom ≫
         (relativeProj C).scheme.homOfLE (chartImage_le (ψ.comp φ) U) ≫ q =
-      qU ≫ (((relativeProj B).chart U.1 U.2).isoImage
-          (mapDomain (A.grading U.1) (B.grading U.1) (φ.sectionHom U.1))).hom ≫
+      qU ≫ (((relativeProj B).chart U.val U.property).isoImage
+          (mapDomain (A.grading U.val) (B.grading U.val) (φ.sectionHom U.val))).hom ≫
         (relativeProj B).scheme.homOfLE (chartImage_le φ U) := by
     have hcomm' := congrArg (fun m => m ≫ relativeMapHom ψ) hcomm
-    have hqU'' := congrArg (fun m => m ≫ (relativeProj B).chart U.1 U.2) hqU
+    have hqU'' := congrArg (fun m => m ≫ (relativeProj B).chart U.val U.property) hqU
     simp only [Category.assoc] at hcomm' hqU''
     rw [← cancel_mono φ.relativeMapDomain.ι]
     simp only [Category.assoc, Scheme.homOfLE_ι, Scheme.Hom.isoImage_hom_ι]

@@ -63,9 +63,9 @@ theorem exists_lift_invertibleModule_of_subsingleton_preimage {X Y : AlgebraicSp
     (h2 : Subsingleton (Sheaf.H.{u + 1} (thickeningUnitsShortComplex B S hS
       (isFirstOrderThickening_preimage_squareZeroSubspace B S hS g.left hg
         (baseChangeInclusion f T'))).X₁ 2))
-    (L : Modules.{u, u} B S hS (baseChangeSpace f T).1 (baseChangeSpace f T).2)
+    (L : Modules.{u, u} B S hS (baseChangeSpace f T).obj (baseChangeSpace f T).property)
     (hL : IsInvertibleModule (baseChangeSpace f T) L) :
-    ∃ (L' : Modules.{u, u} B S hS (baseChangeSpace f T').1 (baseChangeSpace f T').2)
+    ∃ (L' : Modules.{u, u} B S hS (baseChangeSpace f T').obj (baseChangeSpace f T').property)
       (_ : IsInvertibleModule (baseChangeSpace f T') L'),
       Nonempty ((modulePullback B S hS (baseChangeMap f g)).obj L' ≅ L) := by
   let e := baseChangeSpaceIsoSquareZeroPreimageSpace f g hg
@@ -110,7 +110,7 @@ theorem isSmooth_picardStructureMorphism_of_preimageH2Vanishes (D : CoherentSitu
       (picardCFG (modulePushforwardCoherence B S hS) D.toPicardSituation).val)
     (h : PicardPreimageH2Vanishes D.toPicardSituation) :
     Stack.AlgebraicStacks.IsSmooth B S hS (picardStructureMorphism D h0D04) := by
-  have := Stack.faithful_fibredCategory_projection (C := B) (S := S) (hS := hS) D.Y.1
+  have := Stack.faithful_fibredCategory_projection (C := B) (S := S) (hS := hS) D.Y.obj
   exact
     (Stack.AlgebraicStacks.isSmooth_iff_isLocallyOfFinitePresentation_and_isFormallySmoothOnObjects
       B S hS _).2

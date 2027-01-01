@@ -68,7 +68,7 @@ variable [LocallyOfFiniteType p]
 relative dimension zero. -/
 theorem rationalPointCycle_val (x : (fieldChowSituation k).S ⟶ X)
     [IsClosedImmersion x] (hx : x ≫ p = 𝟙 (fieldChowSituation k).S) :
-    (cycleAssociatedToClosedSubscheme (fieldChowSituation k) p x 0).1 =
+    (cycleAssociatedToClosedSubscheme (fieldChowSituation k) p x 0).val =
       @Function.locallyFinsuppWithin.single X _ ℤ (Classical.decEq X) _
         (rationalPointLocus x) 1 := by
   classical
@@ -77,7 +77,7 @@ theorem rationalPointCycle_val (x : (fieldChowSituation k).S ⟶ X)
   ext y
   by_cases hy : y = rationalPointLocus x
   · subst hy
-    rw [show rationalPointLocus x = x.base (⟨_, hmem⟩ : genericPoints _).1 from rfl,
+    rw [show rationalPointLocus x = x.base (⟨_, hmem⟩ : genericPoints _).val from rfl,
       cycleAssociatedToClosedSubscheme_apply (fieldChowSituation k) p x 0 ⟨_, hmem⟩
       (relativeDimension_rationalPointLocus p x hx), componentMultiplicity_eq_one x hmem]
     simp
@@ -90,7 +90,7 @@ theorem rationalPointCycle_val (x : (fieldChowSituation k).S ⟶ X)
 theorem rationalPointChowClass_val (x : (fieldChowSituation k).S ⟶ X)
     (hx : x ≫ p = 𝟙 (fieldChowSituation k).S) :
     ∃ α : CycleGroup (fieldChowSituation k) p 0,
-      α.1 = @Function.locallyFinsuppWithin.single X _ ℤ (Classical.decEq X) _
+      α.val = @Function.locallyFinsuppWithin.single X _ ℤ (Classical.decEq X) _
         (rationalPointLocus x) 1 ∧
       rationalPointChowClass k p x hx =
         QuotientAddGroup.mk' (rationalEquivalences (fieldChowSituation k) p 0) α := by
@@ -115,7 +115,7 @@ private theorem opensDegree_rationalPointChowClass_eq (U : X.Opens) [IsProper (U
     (x : (fieldChowSituation k).S ⟶ X) (hx : x ≫ p = 𝟙 (fieldChowSituation k).S) :
     ∃ α : CycleGroup (fieldChowSituation k) p 0,
       (∀ z : (U : Scheme.{u}),
-        (cycleGroupOpensRestrict (fieldChowSituation k) p U 0 α).1 z =
+        (cycleGroupOpensRestrict (fieldChowSituation k) p U 0 α).val z =
           (@Function.locallyFinsuppWithin.single X _ ℤ (Classical.decEq X) _
             (rationalPointLocus x) 1) (U.ι.base z)) ∧
       opensDegree p U (rationalPointChowClass k p x hx) =
@@ -134,7 +134,7 @@ theorem opensDegree_rationalPointChowClass_of_mem (U : X.Opens) [IsProper (U.ι 
   obtain ⟨α, hα, hdeg⟩ := opensDegree_rationalPointChowClass_eq p U x hx
   rw [hdeg]
   set y : (U : Scheme.{u}) := ⟨rationalPointLocus x, hU⟩
-  have hres : (cycleGroupOpensRestrict (fieldChowSituation k) p U 0 α).1 =
+  have hres : (cycleGroupOpensRestrict (fieldChowSituation k) p U 0 α).val =
       @Function.locallyFinsuppWithin.single (U : Scheme.{u}) _ ℤ (Classical.decEq _) _ y 1 := by
     ext z
     rw [hα, Function.locallyFinsuppWithin.single_apply, Function.locallyFinsuppWithin.single_apply]
@@ -155,7 +155,7 @@ theorem opensDegree_rationalPointChowClass_of_notMem (U : X.Opens) [IsProper (U.
   have hres : cycleGroupOpensRestrict (fieldChowSituation k) p U 0 α = 0 := by
     ext z
     rw [hα]
-    have : U.ι.base z ≠ rationalPointLocus x := fun h ↦ hU (h ▸ z.2)
+    have : U.ι.base z ≠ rationalPointLocus x := fun h ↦ hU (h ▸ z.property)
     simp [this]
   rw [hres, map_zero]
 

@@ -42,11 +42,13 @@ naturality in the module of the comparison of readings along `ℙⁿ_{T'} ⟶ �
   on both sides.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 -- As in `StacksFrontier/AlgebraicGeometry/Quot/ProjectiveQuot/SiteBridgeNaturality.lean`: the
 -- represented and the `schemeSpace` spellings of the reading are compared through this unfolding.
@@ -90,8 +92,8 @@ theorem nonempty_cokernel_map_hom_iso [Abelian C] {G G' : C} (ρ : G ≅ G') (K 
     rfl
   refine ⟨cokernelArrowIsoOfEq h ≪≫ ?_⟩
   exact cokernelIsoOfEq ((Iso.inv_comp_eq _).1 (Subobject.underlyingIso_arrow (K.arrow ≫ ρ.hom))) ≪≫
-    cokernelEpiComp (Subobject.underlyingIso (K.arrow ≫ ρ.hom)).hom _ ≪≫
-    cokernelCompIsIso K.arrow ρ.hom
+    cokernelEpiComp _ (Subobject.underlyingIso (K.arrow ≫ ρ.hom)).hom ≪≫
+    cokernelCompIsIso ρ.hom K.arrow
 
 end Transport
 
@@ -175,7 +177,8 @@ theorem reading_eq_yReading (T : Space.SchemesOver D.Y) : reading E T = yReading
 
 /-- `AlgebraicGeometry.C1590Private.yReading` on a morphism, written out factor by factor. -/
 theorem yReading_map_eq (T : Space.SchemesOver D.Y)
-    {M M' : Space.Modules.{u, u} B integerBase B.contains_integerBase (D.space T).1 (D.space T).2}
+    {M M' : Space.Modules.{u, u} B integerBase B.contains_integerBase (D.space T).obj (D.space
+        T).property}
     (f : M ⟶ M') :
     (_root_.AlgebraicGeometry.SmallEtale.restrictModule (associatedBigEtaleSite B)
         ((𝒯).obj (projectiveSite B n T.left)) (projectiveSite B n T.left).left.property).map
@@ -250,8 +253,8 @@ theorem exists_ySubobject_eq (T : Space.SchemesOver D.Y) :
       IsFlatFamily (n := n) (T := (𝒯).obj T.left) (cokernel K'.arrow) →
         ∃ K ∈ D.properlySupportedQuotients T,
           kernelSubobject ((reading E T).map (cokernel.π K.arrow)) = K' := fun K' hK' =>
-    ⟨((properlySupportedQuotientsEquiv E T).symm ⟨K', hK'⟩).1,
-      ((properlySupportedQuotientsEquiv E T).symm ⟨K', hK'⟩).2,
+    ⟨((properlySupportedQuotientsEquiv E T).symm ⟨K', hK'⟩).val,
+      ((properlySupportedQuotientsEquiv E T).symm ⟨K', hK'⟩).property,
       congrArg Subtype.val ((properlySupportedQuotientsEquiv E T).apply_symm_apply ⟨K', hK'⟩)⟩
   simp only [reading_eq_yReading] at h
   exact h
@@ -304,10 +307,10 @@ theorem nonempty_quotient_quotKernel_iso (T : Space.SchemesOver D.Y)
 /-- For a member `K` of `Quot_{F/X/B}(T)`, the submodule `quotKernel hE T K` of `𝒪^{⊕ 1}` is a
 member of `Quot_{𝒪/ℙⁿ/ℤ}(T)`. -/
 theorem quotKernel_mem_families (T : Space.SchemesOver D.Y) (K : D.properlySupportedQuotients T) :
-    quotKernel hE T K.1 ∈ families n 1 ((𝒯).obj T.left) := by
-  obtain ⟨e⟩ := nonempty_quotient_quotKernel_iso hE T K.1
+    quotKernel hE T K.val ∈ families n 1 ((𝒯).obj T.left) := by
+  obtain ⟨e⟩ := nonempty_quotient_quotKernel_iso hE T K.val
   exact ProjectiveQuotOverSpace.isFlatFamily_of_iso e.symm
-    ((mem_properlySupportedQuotients_iff_yReading E T K.1 K.2.1.1.1).1 K.2)
+    ((mem_properlySupportedQuotients_iff_yReading E T K.val K.property.1.1.1).1 K.property)
 
 /-- **The correspondence matches `Quot^P` on both sides.** -/
 theorem mem_hilbertQuotients_iff_quotKernel_mem (P : Polynomial ℚ) (T : Space.SchemesOver D.Y)
@@ -323,17 +326,17 @@ theorem mem_hilbertQuotients_iff_quotKernel_mem (P : Polynomial ℚ) (T : Space.
 /-- **The members of `Quot_{F/X/B}(T)` are the members of `Quot_{𝒪/ℙⁿ/ℤ}(T)`.** -/
 def properlySupportedQuotientsFamiliesEquiv (T : Space.SchemesOver D.Y) :
     D.properlySupportedQuotients T ≃ families n 1 ((𝒯).obj T.left) :=
-  Equiv.ofBijective (fun K => ⟨quotKernel hE T K.1, quotKernel_mem_families hE T K⟩) ⟨
-    fun K₁ K₂ h => Subtype.ext (ySubobject_injective E T K₁.2.1.1.1 K₂.2.1.1.1
+  Equiv.ofBijective (fun K => ⟨quotKernel hE T K.val, quotKernel_mem_families hE T K⟩) ⟨
+    fun K₁ K₂ h => Subtype.ext (ySubobject_injective E T K₁.property.1.1.1 K₂.property.1.1.1
       ((Subobject.mapIsoToOrderIso (unitReadingIso hE T)).injective
-        (show quotKernelReading hE T K₁.1 = quotKernelReading hE T K₂.1 from
+        (show quotKernelReading hE T K₁.val = quotKernelReading hE T K₂.val from
           congrArg Subtype.val h))),
     fun K'' => by
-      obtain ⟨K', hK'K⟩ := (Subobject.mapIsoToOrderIso (unitReadingIso hE T)).surjective K''.1
+      obtain ⟨K', hK'K⟩ := (Subobject.mapIsoToOrderIso (unitReadingIso hE T)).surjective K''.val
       obtain ⟨e⟩ := nonempty_cokernel_map_hom_iso (unitReadingIso hE T) K'
       have h :
           Subobject.mapIsoToOrderIso (unitReadingIso hE T) K' ∈ families n 1 ((𝒯).obj T.left) :=
-        hK'K ▸ K''.2
+        hK'K ▸ K''.property
       have hfl : IsFlatFamily (n := n) (T := (𝒯).obj T.left) (cokernel K'.arrow) :=
         ProjectiveQuotOverSpace.isFlatFamily_of_iso e h
       obtain ⟨K, hK, hKK⟩ := exists_ySubobject_eq E T K' hfl
@@ -342,7 +345,7 @@ def properlySupportedQuotientsFamiliesEquiv (T : Space.SchemesOver D.Y) :
 /-- `properlySupportedQuotientsFamiliesEquiv hE T` sends `K` to `quotKernel hE T K`. -/
 theorem properlySupportedQuotientsFamiliesEquiv_apply_coe (T : Space.SchemesOver D.Y)
     (K : D.properlySupportedQuotients T) :
-    (properlySupportedQuotientsFamiliesEquiv hE T K).1 = quotKernel hE T K.1 :=
+    (properlySupportedQuotientsFamiliesEquiv hE T K).val = quotKernel hE T K.val :=
   rfl
 
 /-! ### Naturality -/

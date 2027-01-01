@@ -191,7 +191,7 @@ theorem extClassDiff_eq_zero_of_hom (P₁ P₂ : AlgebraSquareZeroExtension f G)
     (hred : θ ≫ P₂.reduction = P₁.reduction)
     (hideal : ∀ (V : (Opens X.carrier)ᵒᵖ) (y : ↥(kernelIdeal P₁.reduction.hom V)),
       P₂.ideal.app V ⟨θ.hom.app V y, kernelIdeal_le_comap P₁.reduction.hom P₂.reduction.hom
-        θ.hom (hom_of_comp_eq hred) V y.2⟩ = P₁.ideal.app V y) :
+        θ.hom (hom_of_comp_eq hred) V y.property⟩ = P₁.ideal.app V y) :
     extClassDiff P₁ P₂ = 0 :=
   (extClassDiff_eq_zero_iff P₁ P₂).2
     (AlgebraSquareZeroExtension.extClass_eq_extClass_of_hom P₁ P₂ θ hbase hred hideal)
@@ -259,8 +259,8 @@ def extClassObstruction
         PresentedSquareZeroExtension.shiftedSingleObj G) where
   o := extClassDiff
   o_add := extClassDiff_add
-  twist P ξ := (realize P ξ).1
-  o_twist P ξ := (realize P ξ).2
+  twist P ξ := (realize P ξ).val
+  o_twist P ξ := (realize P ξ).property
 
 /-- The cocycle of `extClassObstruction realize` is `extClassDiff`. -/
 @[simp]

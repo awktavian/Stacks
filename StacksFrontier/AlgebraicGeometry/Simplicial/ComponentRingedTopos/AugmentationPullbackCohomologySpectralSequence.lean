@@ -47,7 +47,7 @@ All names below are in the namespace `CategoryTheory.SimplicialSiteSituation`.
 
 Cohomology `H^q(C, -)` of a sheaf of modules is the `q`-th right derived functor, in Mathlib's
 sense, of global sections of the underlying abelian sheaf,
-`AlgebraicGeometry.RingedTopos.moduleGlobalSections`, so that no model of the derived category
+`AlgebraicGeometry.RingedSite.moduleGlobalSections`, so that no model of the derived category
 enters the statements. The abutment is indexed by all integers and is zero in negative degrees.
 
 ## References

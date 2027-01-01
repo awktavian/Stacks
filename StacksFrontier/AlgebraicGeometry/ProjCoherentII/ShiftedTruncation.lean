@@ -73,8 +73,7 @@ namespace Stacks.AlgebraicGeometry.ProjShiftedSections
 universe u w t
 
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local instance_reducible] ProjectiveSpectrum.top
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
+attribute [local implicit_reducible] AlgebraicGeometry.Proj
 
 variable {S : Type u} {M : Type u} {σ : Type w} {τ : Type t}
   [CommRing S] [AddCommGroup M] [Module S M]
@@ -105,7 +104,8 @@ public theorem GlobalSectionsModuleMap.smul_of (D : GlobalSectionsModuleMap 𝒮
   have hsm : ((a : S) • (DirectSum.of (fun k : ℤ => shiftedSectionsComponent 𝒮 𝒨 k) n s :
       shiftedModuleGlobalSections 𝒮 𝒨)) ∈
       shiftedModuleGlobalSectionsGrading 𝒮 𝒨 ((i : ℤ) + n) :=
-    SetLike.GradedSMul.smul_mem (A := 𝒮) (B := shiftedModuleGlobalSectionsGrading 𝒮 𝒨) a.2 hmem
+    SetLike.GradedSMul.smul_mem (A := 𝒮) (B :=
+        shiftedModuleGlobalSectionsGrading 𝒮 𝒨) a.property hmem
   obtain ⟨y, hy⟩ :=
     (DirectSum.mem_rangeGrading ℤ (fun k : ℤ => shiftedSectionsComponent 𝒮 𝒨 k)
       ((i : ℤ) + n) _).mp hsm

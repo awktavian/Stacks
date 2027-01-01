@@ -85,12 +85,12 @@ which is surjective on points is of finite type, then so is the module.
 The étale pullback along the chart is the restriction to the slice at `V` read through the
 comparison of Stacks 04M0, and finite type is tested on the slice at a surjective chart. -/
 theorem isFiniteTypeOnSite_of_etaleModulePullback_chartToSpace
-    (X : AlgebraicSpaces B S hS) (M : Modules.{u, u} B S hS X.1 X.2)
-    (V : SmallEtale B S hS X.1) (hsurj : IsSurjective B S hS V.1.hom)
+    (X : AlgebraicSpaces B S hS) (M : Modules.{u, u} B S hS X.obj X.property)
+    (V : SmallEtale B S hS X.obj) (hsurj : IsSurjective B S hS V.obj.hom)
     (h : ((etaleModulePullback B S hS (chartToSpace B S hS X V)
       (isEtale_chartToSpace B S hS X V)).obj M).IsFiniteTypeOnSite) :
     M.IsFiniteTypeOnSite :=
-  (isFiniteTypeOnSite_iff_over_of_isSurjective B S hS X.1 X.2 M V hsurj).2
+  (isFiniteTypeOnSite_iff_over_of_isSurjective B S hS X.obj X.property M V hsurj).2
     ((isFiniteTypeOnSite_chartSmallEtaleRestriction_iff B S hS X M V).1
       (Stacks.SheafOfModules.FiniteTypeTransport.isFiniteTypeOnSite_of_iso
         (chartSmallEtaleRestrictionFunctorObjIso X M V).symm h))
@@ -110,7 +110,7 @@ theorem isFiniteTypeOnSite_sheafOfDifferentials_of_isLocallyOfFiniteType_hom
   obtain ⟨V, q, hqS, hqE⟩ := Y.property.exists_atlas
   obtain ⟨U, p, α, hdiag, hpS, hpE⟩ :=
     exists_surjective_etale_presentation_lift B S hS X.property Y.property f.hom V q hqS hqE
-  let W : SmallEtale B S hS X.1 := ⟨CostructuredArrow.mk p, hpE⟩
+  let W : SmallEtale B S hS X.obj := ⟨CostructuredArrow.mk p, hpE⟩
   let a : chartSpace B S hS X W ⟶ X := chartToSpace B S hS X W
   let ψ : schemeSpace U ⟶ schemeSpace V := schemeSpaceMap α
   let bb : schemeSpace V ⟶ Y := ObjectProperty.homMk q

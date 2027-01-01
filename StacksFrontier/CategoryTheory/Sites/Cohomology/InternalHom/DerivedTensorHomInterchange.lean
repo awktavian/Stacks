@@ -119,14 +119,6 @@ induced maps of one spelling into those of the other; stating it needs
 the `HomologicalComplex.mapBifunctor` it is defined to be are equal only by unfolding a
 semireducible definition, and the two appear as the endpoints of one composite.
 
-The `HasMapBifunctor` hypothesis of the section is spelled with
-`HomologicalComplex.HasMapBifunctorReg`, the copy of Mathlib's `abbrev` with a regular kernel
-reducibility hint, as in `Stacks.SheafOfModules.Tensor.tensorComplex` and
-`Stacks.SheafOfModules.IsKFlat`. The value of a definition carries the hypothesis with its nested
-proofs abstracted into auxiliary lemmas; the kernel compares it with the hypothesis in the type of
-the definition, and in the hypotheses of `tensorComplex` and `IsKFlat`, argument by argument
-instead of evaluating `Stacks.SheafOfModules.Tensor.sheafTensor`.
-
 The universes are the diagonal `RingedSite.{u, u, u}` of the whole derived internal Hom
 cluster; see the implementation notes of
 `StacksFrontier.CategoryTheory.Sites.Cohomology.InternalHom.DerivedCurrying`.
@@ -163,7 +155,7 @@ variable (X : RingedSite.{u, u, u})
   [∀ (K₁ K₂ : HomologicalComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf.{u, u,
     u} X.O))
       (ComplexShape.up ℤ)),
-    HomologicalComplex.HasMapBifunctorReg K₁ K₂ (Stacks.SheafOfModules.Tensor.sheafTensor X.O)
+    HomologicalComplex.HasMapBifunctor K₁ K₂ (Stacks.SheafOfModules.Tensor.sheafTensor X.O)
       (ComplexShape.up ℤ)]
 
 /-- Triples of objects of `D(O)`, covariant in the tensor factor and in the target of the
@@ -300,12 +292,12 @@ theorem tensorTotalKFlatComparison_natural
     a b hA hA'
   have hb := congrArg DerivedCategory.Q.map (tensorTotalIsoTensorComplex_naturality X a b)
   dsimp only [Stacks.SheafOfModules.Tensor.tensorComplex,
-    CategoryTheory.Functor.map₂HomologicalComplexReg] at hc hb
+    CategoryTheory.Functor.map₂HomologicalComplex] at hc hb
   simp only [CategoryTheory.Functor.map_comp] at hb
   dsimp only [tensorTotalKFlatComparison, Iso.trans_hom, Iso.symm_hom,
     CategoryTheory.Functor.mapIso_inv]
   dsimp only [Stacks.SheafOfModules.Tensor.tensorComplex,
-    CategoryTheory.Functor.map₂HomologicalComplexReg]
+    CategoryTheory.Functor.map₂HomologicalComplex]
   simp only [Category.assoc]
   rw [reassoc_of% hc, hb]
 
@@ -425,7 +417,7 @@ omit [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrp
   [∀ (K₁ K₂ : HomologicalComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf.{u,
     u, u} X.O))
       (ComplexShape.up ℤ)),
-    HomologicalComplex.HasMapBifunctorReg K₁ K₂ (Stacks.SheafOfModules.Tensor.sheafTensor X.O)
+    HomologicalComplex.HasMapBifunctor K₁ K₂ (Stacks.SheafOfModules.Tensor.sheafTensor X.O)
       (ComplexShape.up ℤ)] in
 /-- The morphism of complexes underlying Stacks 0BYU is natural in the three complexes: the
 interchange morphism of Stacks 0BYT followed by the resolution augmentation commutes with the
@@ -472,14 +464,14 @@ abbrev interchangeModels :=
 
 /-- The triple of objects of `D(O)` represented by a model. -/
 abbrev interchangeModelObject (m : interchangeModels X) : interchangeTriples X :=
-  interchangeModelTriple X m.1.1 m.2.1.1 m.2.2
+  interchangeModelTriple X m.1.val m.2.1.val m.2.2
 
 /-- The interchange morphism of Stacks 0BYU at a model. -/
 def modelInterchange (m : interchangeModels X) :
     (tensorIntoHomFunctor X).obj (interchangeModelObject X m) ⟶
       (homOfTensorFunctor X).obj (interchangeModelObject X m) :=
-  haveI := m.2.1.2
-  representativeInterchange X m.1.1 m.2.1.1 m.2.2 m.1.2
+  haveI := m.2.1.property
+  representativeInterchange X m.1.val m.2.1.val m.2.2 m.1.property
 
 /-- **Naturality of the interchange morphism between models, for an arbitrary morphism of
 `D(O)`.** The three components are factored through a single third triple of complexes: the
@@ -493,16 +485,16 @@ lemma model_interchange_natural (m n : interchangeModels X)
     (f : interchangeModelObject X m ⟶ interchangeModelObject X n) :
     (tensorIntoHomFunctor X).map f ≫ modelInterchange X n =
       modelInterchange X m ≫ (homOfTensorFunctor X).map f := by
-  have := m.2.1.2
-  have := n.2.1.2
+  have := m.2.1.property
+  have := n.2.1.property
   obtain ⟨A₀, sa, hsa, ga, ha⟩ := DerivedCategory.right_fac f.1
   obtain ⟨AF, qa, hAF, hqa⟩ := Stacks.SheafOfModules.exists_kFlat_quasiIso X A₀
   have hqa' : IsIso (DerivedCategory.Q.map qa) :=
     (DerivedCategory.isIso_Q_map_iff_quasiIso _ _).2 hqa
   obtain ⟨ti, hti⟩ := exists_Q_map_eq_of_isKInjective X f.2.1
   obtain ⟨C₀, gc, sc, hsc, hcf⟩ := DerivedCategory.left_fac f.2.2.unop
-  set p : interchangeModels X := (⟨AF, hAF⟩, ⟨m.2.1.1, m.2.1.2⟩, C₀) with hpdef
-  set s := interchangeModelMap X (qa ≫ sa) (𝟙 m.2.1.1) sc with hsdef
+  set p : interchangeModels X := (⟨AF, hAF⟩, ⟨m.2.1.val, m.2.1.property⟩, C₀) with hpdef
+  set s := interchangeModelMap X (qa ≫ sa) (𝟙 m.2.1.val) sc with hsdef
   set t := interchangeModelMap X (qa ≫ ga) ti gc with htdef
   have hsIso : IsIso s := by
     rw [hsdef]
@@ -515,16 +507,16 @@ lemma model_interchange_natural (m n : interchangeModels X)
     ext
     · change DerivedCategory.Q.map (qa ≫ sa) ≫ f.1 = DerivedCategory.Q.map (qa ≫ ga)
       simp only [ha, CategoryTheory.Functor.map_comp, Category.assoc, IsIso.hom_inv_id_assoc]
-    · change DerivedCategory.Q.map (𝟙 m.2.1.1) ≫ f.2.1 = DerivedCategory.Q.map ti
+    · change DerivedCategory.Q.map (𝟙 m.2.1.val) ≫ f.2.1 = DerivedCategory.Q.map ti
       simp only [hti, CategoryTheory.Functor.map_id, Category.id_comp]
     · change f.2.2.unop ≫ DerivedCategory.Q.map sc = DerivedCategory.Q.map gc
       simp only [hcf, Category.assoc, IsIso.inv_hom_id, Category.comp_id]
   have hs : (tensorIntoHomFunctor X).map s ≫ modelInterchange X m =
       modelInterchange X p ≫ (homOfTensorFunctor X).map s :=
-    representativeInterchange_natural X hAF m.1.2 (qa ≫ sa) (𝟙 m.2.1.1) sc
+    representativeInterchange_natural X hAF m.1.property (qa ≫ sa) (𝟙 m.2.1.val) sc
   have ht : (tensorIntoHomFunctor X).map t ≫ modelInterchange X n =
       modelInterchange X p ≫ (homOfTensorFunctor X).map t :=
-    representativeInterchange_natural X hAF n.1.2 (qa ≫ ga) ti gc
+    representativeInterchange_natural X hAF n.1.property (qa ≫ ga) ti gc
   apply (cancel_epi ((tensorIntoHomFunctor X).map s)).1
   rw [← CategoryTheory.Functor.map_comp_assoc, hsf, ht, ← Category.assoc, hs, Category.assoc,
     ← CategoryTheory.Functor.map_comp, hsf]

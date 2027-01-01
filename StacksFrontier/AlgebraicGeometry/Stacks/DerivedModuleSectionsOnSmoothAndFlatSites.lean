@@ -63,12 +63,6 @@ sheaves `ambientRingStructureSheaf` are used here.
 open CategoryTheory CategoryTheory.Limits Opposite
 open Stacks.Cohomology.DerivedLowerShriek.BigSite
 
-/- The global instances `Abelian (SheafOfModules.{max u v r w} O)` and its Grothendieck
-counterpart leave a stuck universe constraint against modules in the pinned universe `u + 1`;
-the instances used here are Mathlib's, from sheafification in that universe. -/
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 universe u w
 
 namespace AlgebraicGeometry.Stack

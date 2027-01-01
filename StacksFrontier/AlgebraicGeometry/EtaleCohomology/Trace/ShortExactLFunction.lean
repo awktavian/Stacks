@@ -96,20 +96,20 @@ public theorem finiteProjectiveLocalCharSeries_X₂_eq_mul (x : closedPoints X.o
     finiteProjectiveLocalCharSeries.{u, max (u + 1) r, r} B X Λ S.X₂ f hfin₂ hproj₂ x =
       finiteProjectiveLocalCharSeries.{u, max (u + 1) r, r} B X Λ S.X₁ f hfin₁ hproj₁ x *
         finiteProjectiveLocalCharSeries.{u, max (u + 1) r, r} B X Λ S.X₃ f hfin₃ hproj₃ x := by
-  have := finite_residueField f x.1 x.2
-  have hE := shortExact_map_sheafEquiv_sheafFiber B X Λ S hS (geometricPointAt X.obj x.1)
-  have := finite_sheafFiber_sheafEquiv B X Λ (geometricPointAt X.obj x.1) S.X₁ (hfin₁ _)
-  have := projective_sheafFiber_sheafEquiv B X Λ S.X₁ (geometricPointAt X.obj x.1) (hproj₁ _)
-  have := finite_sheafFiber_sheafEquiv B X Λ (geometricPointAt X.obj x.1) S.X₂ (hfin₂ _)
-  have := projective_sheafFiber_sheafEquiv B X Λ S.X₂ (geometricPointAt X.obj x.1) (hproj₂ _)
-  have := finite_sheafFiber_sheafEquiv B X Λ (geometricPointAt X.obj x.1) S.X₃ (hfin₃ _)
-  have := projective_sheafFiber_sheafEquiv B X Λ S.X₃ (geometricPointAt X.obj x.1) (hproj₃ _)
-  have h₁ := frobeniusStalk_naturality (ModuleCat.{max (u + 1) r} Λ) X.obj x.1
+  have := finite_residueField f x.val x.property
+  have hE := shortExact_map_sheafEquiv_sheafFiber B X Λ S hS (geometricPointAt X.obj x.val)
+  have := finite_sheafFiber_sheafEquiv B X Λ (geometricPointAt X.obj x.val) S.X₁ (hfin₁ _)
+  have := projective_sheafFiber_sheafEquiv B X Λ S.X₁ (geometricPointAt X.obj x.val) (hproj₁ _)
+  have := finite_sheafFiber_sheafEquiv B X Λ (geometricPointAt X.obj x.val) S.X₂ (hfin₂ _)
+  have := projective_sheafFiber_sheafEquiv B X Λ S.X₂ (geometricPointAt X.obj x.val) (hproj₂ _)
+  have := finite_sheafFiber_sheafEquiv B X Λ (geometricPointAt X.obj x.val) S.X₃ (hfin₃ _)
+  have := projective_sheafFiber_sheafEquiv B X Λ S.X₃ (geometricPointAt X.obj x.val) (hproj₃ _)
+  have h₁ := frobeniusStalk_naturality (ModuleCat.{max (u + 1) r} Λ) X.obj x.val
     ((SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{max (u + 1) r} Λ)).functor.map S.f)
-  have h₂ := frobeniusStalk_naturality (ModuleCat.{max (u + 1) r} Λ) X.obj x.1
+  have h₂ := frobeniusStalk_naturality (ModuleCat.{max (u + 1) r} Λ) X.obj x.val
     ((SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{max (u + 1) r} Λ)).functor.map S.g)
   let L := (SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{max (u + 1) r} Λ)).functor
-  let Φ := (Scheme.pointSmallEtale (geometricPointAt X.obj x.1).hom).sheafFiber
+  let Φ := (Scheme.pointSmallEtale (geometricPointAt X.obj x.val).hom).sheafFiber
     (A := ModuleCat.{max (u + 1) r} Λ)
   let i : Φ.obj (L.obj S.X₁) →ₗ[Λ] Φ.obj (L.obj S.X₂) := (Φ.map (L.map S.f)).hom
   let q : Φ.obj (L.obj S.X₂) →ₗ[Λ] Φ.obj (L.obj S.X₃) := (Φ.map (L.map S.g)).hom
@@ -117,11 +117,11 @@ public theorem finiteProjectiveLocalCharSeries_X₂_eq_mul (x : closedPoints X.o
   have hex : Function.Exact i q :=
     (ShortComplex.ShortExact.moduleCat_exact_iff_function_exact _).1 hE.exact
   have hq : Function.Surjective q := hE.moduleCat_surjective_g
-  have hα : (frobeniusStalk (ModuleCat.{max (u + 1) r} Λ) X.obj x.1 (L.obj S.X₂)).hom.comp i =
-      i.comp (frobeniusStalk (ModuleCat.{max (u + 1) r} Λ) X.obj x.1 (L.obj S.X₁)).hom := by
+  have hα : (frobeniusStalk (ModuleCat.{max (u + 1) r} Λ) X.obj x.val (L.obj S.X₂)).hom.comp i =
+      i.comp (frobeniusStalk (ModuleCat.{max (u + 1) r} Λ) X.obj x.val (L.obj S.X₁)).hom := by
     simpa only [ModuleCat.hom_comp] using congrArg ModuleCat.Hom.hom h₁
-  have hβ : q.comp (frobeniusStalk (ModuleCat.{max (u + 1) r} Λ) X.obj x.1 (L.obj S.X₂)).hom =
-      (frobeniusStalk (ModuleCat.{max (u + 1) r} Λ) X.obj x.1 (L.obj S.X₃)).hom.comp q := by
+  have hβ : q.comp (frobeniusStalk (ModuleCat.{max (u + 1) r} Λ) X.obj x.val (L.obj S.X₂)).hom =
+      (frobeniusStalk (ModuleCat.{max (u + 1) r} Λ) X.obj x.val (L.obj S.X₃)).hom.comp q := by
     simpa only [ModuleCat.hom_comp] using congrArg ModuleCat.Hom.hom h₂.symm
   exact ProjectiveDeterminant.charSeries_of_exact hi hex hq _ _ _ hα hβ _
 

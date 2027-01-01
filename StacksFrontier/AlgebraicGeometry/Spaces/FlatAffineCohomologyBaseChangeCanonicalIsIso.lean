@@ -41,6 +41,9 @@ isomorphism.
 * [Stacks Project, Tag 0732](https://stacks.math.columbia.edu/tag/0732)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite TensorProduct
@@ -50,7 +53,6 @@ open Stacks.SheafOfModules.Tensor (ringSheaf)
 open Stacks.TensorByBaseModule hiding ringSheaf
 open scoped ChangeOfRings
 
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] AlgebraicGeometry.RingedSite.globalSectionsCommRing
 
 noncomputable section
@@ -68,23 +70,23 @@ variable (D : BaseChangeDiagram B S hS)
 /-- The comparison map `H^i(X, 𝓕) ⊗_A B ⟶ H^i(X', 𝓕')` sends `s ⊗ h` to `s` acting on the
 pullback map's value at `h`. -/
 theorem affineCohomologyBaseChangeMap_hom_tmul (hg : IsFlat B S hS D.g.hom)
-    (hY : IsAffineSpace B S hS D.Y.1) (hY' : IsAffineSpace B S hS D.Y'.1) (i : ℕ)
+    (hY : IsAffineSpace B S hS D.Y.obj) (hY' : IsAffineSpace B S hS D.Y'.obj) (i : ℕ)
     (s : RingCat.sectionsSubring
-      (ringSheaf (smallEtaleRingedSite B S hS D.Y'.1 D.Y'.2).O).obj)
-    (h : have := hasInjectiveResolutions_modules B S hS D.X.1 D.X.2
+      (ringSheaf (smallEtaleRingedSite B S hS D.Y'.obj D.Y'.property).O).obj)
+    (h : have := hasInjectiveResolutions_modules B S hS D.X.obj D.X.property
       ↥(D.affineCohomologyOverBase i)) :
-    have := hasInjectiveResolutions_modules B S hS D.X.1 D.X.2
-    have := hasInjectiveResolutions_modules B S hS D.X'.1 D.X'.2
-    have := enoughInjectives_modules B S hS D.X.1 D.X.2
+    have := hasInjectiveResolutions_modules B S hS D.X.obj D.X.property
+    have := hasInjectiveResolutions_modules B S hS D.X'.obj D.X'.property
+    have := enoughInjectives_modules B S hS D.X.obj D.X.property
     (D.affineCohomologyBaseChangeMap hg hY hY' i).hom
         (s ⊗ₜ[RingCat.sectionsSubring
-            (ringSheaf (smallEtaleRingedSite B S hS D.Y.1 D.Y.2).O).obj,
+            (ringSheaf (smallEtaleRingedSite B S hS D.Y.obj D.Y.property).O).obj,
           globalSectionsRingHomSite B S hS D.g] h) =
       s • (D.affineCohomologyPullbackOverBase hg hY hY' i).hom h :=
   rfl
 
-variable (V₀ : SmallEtale B S hS D.Y.1) [IsIso V₀.obj.hom]
-  (V₀' : SmallEtale B S hS D.Y'.1) [IsIso V₀'.obj.hom]
+variable (V₀ : SmallEtale B S hS D.Y.obj) [IsIso V₀.obj.hom]
+  (V₀' : SmallEtale B S hS D.Y'.obj) [IsIso V₀'.obj.hom]
 
 /-- The `A`-linear isomorphism `H^i(X, 𝓕) ⊗_A B ≅ H^i(X', 𝓕')` sends `h ⊗ b` to the image of
 `b` in `Γ(Y', 𝒪_{Y'})` acting on the pullback map's value at `h`. -/
@@ -93,20 +95,20 @@ theorem affineCohomologyBaseChangeIso_hom_tmul (hZ : B.Contains (⊤_ Scheme.{u}
     (hqs : IsQuasiSeparated B S hS D.f.hom)
     [IsAffine (chartScheme V₀)] [IsAffine (chartScheme V₀')] (i : ℕ)
     (h : D.affineCohomologyOverBaseChart V₀ i) (b : baseChartRing B S hS D.Y' V₀') :
-    have := hasInjectiveResolutions_modules B S hS D.X.1 D.X.2
-    have := hasInjectiveResolutions_modules B S hS D.X'.1 D.X'.2
-    have := enoughInjectives_modules B S hS D.X.1 D.X.2
+    have := hasInjectiveResolutions_modules B S hS D.X.obj D.X.property
+    have := hasInjectiveResolutions_modules B S hS D.X'.obj D.X'.property
+    have := enoughInjectives_modules B S hS D.X.obj D.X.property
     (D.affineCohomologyBaseChangeIso hZ hg hqc hqs V₀ V₀' i).hom.hom
         (h ⊗ₜ[baseChartRing B S hS D.Y V₀] b) =
       baseChartBaseRingHom B S hS D.Y' (isTerminal_of_isIso_chart B S hS D.Y' V₀') b •
         (D.affineCohomologyPullbackOverBase hg
           (isAffineSpace_of_isIso_chart B S hS D.Y V₀)
           (isAffineSpace_of_isIso_chart B S hS D.Y' V₀') i).hom h := by
-  have := hasInjectiveResolutions_modules B S hS D.X.1 D.X.2
-  have := hasInjectiveResolutions_modules B S hS D.X'.1 D.X'.2
-  have := enoughInjectives_modules B S hS D.X.1 D.X.2
-  have hY : IsAffineSpace B S hS D.Y.1 := isAffineSpace_of_isIso_chart B S hS D.Y V₀
-  have hY' : IsAffineSpace B S hS D.Y'.1 := isAffineSpace_of_isIso_chart B S hS D.Y' V₀'
+  have := hasInjectiveResolutions_modules B S hS D.X.obj D.X.property
+  have := hasInjectiveResolutions_modules B S hS D.X'.obj D.X'.property
+  have := enoughInjectives_modules B S hS D.X.obj D.X.property
+  have hY : IsAffineSpace B S hS D.Y.obj := isAffineSpace_of_isIso_chart B S hS D.Y V₀
+  have hY' : IsAffineSpace B S hS D.Y'.obj := isAffineSpace_of_isIso_chart B S hS D.Y' V₀'
   refine Eq.trans ?_ (Eq.trans
     (D.affineCohomologyBaseChangeIso_hom_tmul_mul V₀ V₀' hZ hg hqc hqs i b 1 h) ?_)
   · exact congrArg (fun z : baseChartRing B S hS D.Y' V₀' =>
@@ -124,28 +126,25 @@ theorem affineCohomologyBaseChangeMap_chartTensorToSource (hZ : B.Contains (⊤_
     (hg : IsFlat B S hS D.g.hom) (hqc : IsQuasiCompact B S hS D.f.hom)
     (hqs : IsQuasiSeparated B S hS D.f.hom)
     [IsAffine (chartScheme V₀)] [IsAffine (chartScheme V₀')] (i : ℕ)
-    (z : have := hasInjectiveResolutions_modules B S hS D.X.1 D.X.2
+    (z : have := hasInjectiveResolutions_modules B S hS D.X.obj D.X.property
       ↥((tensorLeftFunctor.{u, u + 1, u} (D.affineCohomologyOverBaseChart V₀ i)).obj
         (D.baseModule V₀ V₀'))) :
-    have := hasInjectiveResolutions_modules B S hS D.X.1 D.X.2
-    have := hasInjectiveResolutions_modules B S hS D.X'.1 D.X'.2
-    have := enoughInjectives_modules B S hS D.X.1 D.X.2
+    have := hasInjectiveResolutions_modules B S hS D.X.obj D.X.property
+    have := hasInjectiveResolutions_modules B S hS D.X'.obj D.X'.property
+    have := enoughInjectives_modules B S hS D.X.obj D.X.property
     (D.affineCohomologyBaseChangeMap hg
           (isAffineSpace_of_isIso_chart B S hS D.Y V₀)
           (isAffineSpace_of_isIso_chart B S hS D.Y' V₀') i).hom
         (D.chartTensorToSource V₀ V₀' i z) =
       (D.affineCohomologyBaseChangeIso hZ hg hqc hqs V₀ V₀' i).hom.hom z := by
-  have := hasInjectiveResolutions_modules B S hS D.X.1 D.X.2
-  have := hasInjectiveResolutions_modules B S hS D.X'.1 D.X'.2
-  have := enoughInjectives_modules B S hS D.X.1 D.X.2
-  have hY : IsAffineSpace B S hS D.Y.1 := isAffineSpace_of_isIso_chart B S hS D.Y V₀
-  have hY' : IsAffineSpace B S hS D.Y'.1 := isAffineSpace_of_isIso_chart B S hS D.Y' V₀'
-  refine TensorProduct.induction_on (motive := fun z =>
+  have := hasInjectiveResolutions_modules B S hS D.X.obj D.X.property
+  have := hasInjectiveResolutions_modules B S hS D.X'.obj D.X'.property
+  have := enoughInjectives_modules B S hS D.X.obj D.X.property
+  have hY : IsAffineSpace B S hS D.Y.obj := isAffineSpace_of_isIso_chart B S hS D.Y V₀
+  have hY' : IsAffineSpace B S hS D.Y'.obj := isAffineSpace_of_isIso_chart B S hS D.Y' V₀'
+  refine TensorProduct.inductionOn (motive := fun z =>
     (D.affineCohomologyBaseChangeMap hg hY hY' i).hom (D.chartTensorToSource V₀ V₀' i z) =
-      (D.affineCohomologyBaseChangeIso hZ hg hqc hqs V₀ V₀' i).hom.hom z) z ?_ ?_ ?_
-  · exact ((congrArg (D.affineCohomologyBaseChangeMap hg hY hY' i).hom
-      (map_zero (D.chartTensorToSource V₀ V₀' i))).trans
-      (map_zero _)).trans (map_zero _).symm
+      (D.affineCohomologyBaseChangeIso hZ hg hqc hqs V₀ V₀' i).hom.hom z) z ?_ ?_
   · intro h b
     refine Eq.trans (congrArg (D.affineCohomologyBaseChangeMap hg hY hY' i).hom
       ((D.chartTensorToSource_tmul V₀ V₀' i h b).trans
@@ -166,15 +165,15 @@ theorem isIso_affineCohomologyBaseChangeMap (hZ : B.Contains (⊤_ Scheme.{u}))
     (hg : IsFlat B S hS D.g.hom) (hqc : IsQuasiCompact B S hS D.f.hom)
     (hqs : IsQuasiSeparated B S hS D.f.hom)
     [IsAffine (chartScheme V₀)] [IsAffine (chartScheme V₀')] (i : ℕ) :
-    have := hasInjectiveResolutions_modules B S hS D.X.1 D.X.2
-    have := hasInjectiveResolutions_modules B S hS D.X'.1 D.X'.2
-    have := enoughInjectives_modules B S hS D.X.1 D.X.2
+    have := hasInjectiveResolutions_modules B S hS D.X.obj D.X.property
+    have := hasInjectiveResolutions_modules B S hS D.X'.obj D.X'.property
+    have := enoughInjectives_modules B S hS D.X.obj D.X.property
     IsIso (D.affineCohomologyBaseChangeMap hg
       (isAffineSpace_of_isIso_chart B S hS D.Y V₀)
       (isAffineSpace_of_isIso_chart B S hS D.Y' V₀') i) := by
-  have := hasInjectiveResolutions_modules B S hS D.X.1 D.X.2
-  have := hasInjectiveResolutions_modules B S hS D.X'.1 D.X'.2
-  have := enoughInjectives_modules B S hS D.X.1 D.X.2
+  have := hasInjectiveResolutions_modules B S hS D.X.obj D.X.property
+  have := hasInjectiveResolutions_modules B S hS D.X'.obj D.X'.property
+  have := enoughInjectives_modules B S hS D.X.obj D.X.property
   have hstep := D.affineCohomologyBaseChangeMap_chartTensorToSource V₀ V₀' hZ hg hqc hqs i
   have hsurj := D.chartTensorToSource_surjective V₀ V₀' i
   have hbij : Function.Bijective

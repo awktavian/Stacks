@@ -45,17 +45,17 @@ space `V` is an isomorphism, then `φ` is an isomorphism. -/
 theorem isIso_of_forall_covering_isIso_smallEtaleDerivedModulePullback_chartToSpace
     {M N : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))}
     (φ : M ⟶ N)
-    (h : ∀ U : SmallEtale B S hS X.1,
-      ∃ R : Presieve U, Sieve.generate R ∈ SmallEtale.topology B S hS X.1 U ∧
-        ∀ ⦃V : SmallEtale B S hS X.1⦄ (g : V ⟶ U), R g →
+    (h : ∀ U : SmallEtale B S hS X.obj,
+      ∃ R : Presieve U, Sieve.generate R ∈ SmallEtale.topology B S hS X.obj U ∧
+        ∀ ⦃V : SmallEtale B S hS X.obj⦄ (g : V ⟶ U), R g →
           IsIso ((smallEtaleDerivedModulePullback B S hS (chartToSpace B S hS X V)).map φ)) :
     IsIso φ := by
   classical
   choose R hR hφ using h
   refine isIso_of_isIso_smallEtaleDerivedModulePullback_chartToSpace B S hS
-    (V := fun k : Σ U : SmallEtale B S hS X.1, Σ V : SmallEtale B S hS X.1,
-      { g : V ⟶ U // R U g } => k.2.1) (fun W => ?_) φ fun k => hφ k.1 k.2.2.1 k.2.2.2
-  refine (SmallEtale.topology B S hS X.1).superset_covering ?_ (hR W)
+    (V := fun k : Σ U : SmallEtale B S hS X.obj, Σ V : SmallEtale B S hS X.obj,
+      { g : V ⟶ U // R U g } => k.2.1) (fun W => ?_) φ fun k => hφ k.1 k.2.2.val k.2.2.property
+  refine (SmallEtale.topology B S hS X.obj).superset_covering ?_ (hR W)
   rintro Z g ⟨V, a, f, hf, rfl⟩
   exact ⟨⟨W, V, f, hf⟩, ⟨a⟩⟩
 

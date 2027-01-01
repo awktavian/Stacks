@@ -29,8 +29,12 @@ and the admissible blowup of Stacks 0ESR, exactly as in
 
 ## Main results
 
-* `Stacks.Chow.powerSumComplex_eq_of_iso` — **Stacks 0ESZ for `P_p`**.
-* `Stacks.Chow.chernCharacterComplex_eq_of_iso` — **Stacks 0ESZ for `ch_p`**.
+* `Stacks.Chow.powerSumComplex_eq_of_iso` — **Stacks 0ESZ for `P_p`**: two locally bounded
+  complexes of finite locally free modules, of arbitrary ranks, isomorphic in `D(𝒪_Y)`, have equal
+  classes `P_p(ℰ^•) = ∑_n (-1)^n P_p(ℰ^n)`, the power sums of Stacks 0F9B being constructed, not
+  carried.
+* `Stacks.Chow.chernCharacterComplex_eq_of_iso` — **Stacks 0ESZ for `ch`**, in every degree `p`,
+  that is, for the family `ch(ℰ^•) ∈ ∏_{p ≥ 0} A^p(Y) ⊗ 𝐐` read componentwise.
 
 ## References
 
@@ -68,15 +72,14 @@ theorem powerSumKFun_eq (p : ℕ) (M : Y.Modules)
     [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u} M] :
     powerSumKFun C sY p M = powerSumOfFiniteLocallyFree C sY M p := by
   have h : Stacks.FiniteLocallyFree.IsFiniteLocallyFree.{u, u, u} (R := Y.ringCatSheaf) M :=
-    ⟨(‹AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u} M›
-      ).exists_isFiniteLocallyFreeData⟩
-  rw [powerSumKFun, dif_pos h]
+    ‹AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u} M›
+  rw [powerSumKFun, dite_eq_left h]
 
 /-- The homomorphism `P_p : K_0(Vect(Y)) → ∏_q A^q(Y)` sending the class of a finite locally free
 module `ℰ` to `P_p(ℰ)`, well defined since `P_p` is additive on short exact sequences. -/
 def powerSumKHom (p : ℕ) : AlgebraicGeometry.VectorBundleKZero Y →+ TotalChowClass C sY :=
   AlgebraicGeometry.VectorBundleKZero.liftAddHom (powerSumKFun C sY p)
-    (fun M hM => dif_neg hM)
+    (fun M hM => dite_eq_right hM)
     (fun {E F G} f g w hE hF hG hmono hepi hex => by
       rw [powerSumKFun_eq, powerSumKFun_eq, powerSumKFun_eq]
       exact powerSumOfFiniteLocallyFree_eq_add_of_shortExact C sY (ShortComplex.mk f g w)

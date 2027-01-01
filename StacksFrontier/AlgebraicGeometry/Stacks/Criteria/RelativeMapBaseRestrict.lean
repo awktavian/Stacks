@@ -83,8 +83,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {𝒳 : BasedCategory.{v₁, w₁} (BigFppfOver B S hS)}
   {𝒴 : BasedCategory.{v₂, w₂} (BigFppfOver B S hS)}
   (F : 𝒳 ⥤ᵇ 𝒴) {U U' : BigFppfOver B S hS}
-  (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.obj)
-  {Xy : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u}
+  (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.obj)
+  {Xy : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u}
   (e : StacksRepresentableCFG.EquivalenceOver
     (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.p 𝒴.p y F.toFunctor)
     (discreteProjection Xy))
@@ -293,7 +293,7 @@ data at the image object.** Both sides are sections of `X_y` over `j Z`, since a
 theorem relativeSection_relocalizeRestrict (hι : ι ≫ U.hom = U'.hom)
     (h𝒳 : 𝒳.p.IsFiberedInGroupoids) (h𝒴 : 𝒴.p.IsFiberedInGroupoids)
     (hy : y ⋙ 𝒴.p = Over.map U.hom)
-    (Z : BigFppfOver B U'.left.1 U'.left.2) (x : 𝒳.obj)
+    (Z : BigFppfOver B U'.left.obj U'.left.property) (x : 𝒳.obj)
     (hx : 𝒳.p.obj x = (Over.map U'.hom).obj Z)
     (hx' : 𝒳.p.obj x = (Over.map U.hom).obj ((Over.map ι).obj Z))
     (α : y.obj ((Over.map ι).obj Z) ≅ F.toFunctor.obj x)
@@ -310,7 +310,7 @@ theorem relativeSection_relocalizeRestrict (hι : ι ≫ U.hom = U'.hom)
     sectionOfObj_of_hom_functor_eq _ _
       (relativeSpaceRestrictEquivalence_hom_functor F y e ι hι h𝒳 h𝒴 hy) _ rfl rfl
   refine hstep.trans ?_
-  show sectionOfObj e ((relativeFibreProductRestrict F y ι hι).obj
+  change sectionOfObj e ((relativeFibreProductRestrict F y ι hι).obj
       (relativeObj F (Over.map ι ⋙ y) Z x hx α hα)) rfl =
     sectionOfObj e (relativeObj F y ((Over.map ι).obj Z) x hx' α hα') rfl
   refine sectionOfObj_eq_of_hom e
@@ -320,10 +320,10 @@ theorem relativeSection_relocalizeRestrict (hι : ι ≫ U.hom = U'.hom)
     (TwoFibreProductOver.isoMkVertical
       (U := (Over.map U.hom).obj ((Over.map ι).obj Z))
       (Iso.refl ((Over.map ι).obj Z)) (Iso.refl x) (IsHomLift.id rfl) (IsHomLift.id hx') ?_).hom ?_
-  · show y.map (𝟙 ((Over.map ι).obj Z)) ≫ α.hom = α.hom ≫ F.toFunctor.map (𝟙 x)
+  · change y.map (𝟙 ((Over.map ι).obj Z)) ≫ α.hom = α.hom ≫ F.toFunctor.map (𝟙 x)
     simp
   · refine CategoryTheory.IsHomLift.of_fac' _ (𝟙 ((Over.map ι).obj Z)) _ rfl rfl ?_
-    show 𝟙 ((Over.map ι).obj Z) =
+    change 𝟙 ((Over.map ι).obj Z) =
       eqToHom rfl ≫ 𝟙 ((Over.map ι).obj Z) ≫ eqToHom rfl
     simp
 
@@ -333,7 +333,7 @@ morphism `a` of `𝒳` over it compatible with the two comparison isomorphisms. 
 theorem relativeSection_relocalizeRestrict_map (hι : ι ≫ U.hom = U'.hom)
     (h𝒳 : 𝒳.p.IsFiberedInGroupoids) (h𝒴 : 𝒴.p.IsFiberedInGroupoids)
     (hy : y ⋙ 𝒴.p = Over.map U.hom)
-    (Z : BigFppfOver B U'.left.1 U'.left.2) (W : BigFppfOver B U.left.1 U.left.2)
+    (Z : BigFppfOver B U'.left.obj U'.left.property) (W : BigFppfOver B U.left.obj U.left.property)
     (κ : (Over.map ι).obj Z ⟶ W) {x x' : 𝒳.obj} (a : x ⟶ x')
     (hx : 𝒳.p.obj x = (Over.map U'.hom).obj Z)
     (hxi : 𝒳.p.obj x = (Over.map U.hom).obj ((Over.map ι).obj Z))

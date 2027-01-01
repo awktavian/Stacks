@@ -59,7 +59,7 @@ public lemma exists_comap_appTop_eq {R : Scheme.{u}} [IsAffine R] {I : Type v}
     R.isoSpec.hom.base ((g i).base z) at hnat
   rw [hz] at hnat
   have hp : R.isoSpec.hom.base (R.isoSpec.inv.base p) = p := by
-    show ((R.isoSpec.inv ≫ R.isoSpec.hom) p) = p
+    change ((R.isoSpec.inv ≫ R.isoSpec.hom) p) = p
     rw [R.isoSpec.inv_hom_id]
     rfl
   rwa [hp] at hnat
@@ -73,15 +73,15 @@ covering members is faithfully flat. -/
 public theorem exists_standardFpqcCovering_over_affineOpen {S : Scheme.{u}}
     (U : PreZeroHypercover.{v} S) (hU : U.presieve₀ ∈ Scheme.fpqcPrecoverage S)
     (V : S.affineOpens) :
-    ∃ (n : ℕ) (A : Fin n → CommRingCat.{u}) (g : ∀ k, Spec (A k) ⟶ V.1.toScheme)
+    ∃ (n : ℕ) (A : Fin n → CommRingCat.{u}) (g : ∀ k, Spec (A k) ⟶ V.val.toScheme)
       (a : Fin n → U.I₀) (t : ∀ k, Spec (A k) ⟶ U.X (a k)),
       (∀ k, Flat (g k)) ∧
       (⋃ k, Set.range (g k)) = Set.univ ∧
       (∀ k, IsOpenImmersion (t k)) ∧
-      (∀ k, t k ≫ U.f (a k) = g k ≫ V.1.ι) ∧
+      (∀ k, t k ≫ U.f (a k) = g k ≫ V.val.ι) ∧
       (RingHom.pi fun k ↦ (g k).appTop.hom).FaithfullyFlat := by
   classical
-  have hVaff : IsAffine (V.1.toScheme) := V.2
+  have hVaff : IsAffine (V.val.toScheme) := V.property
   obtain ⟨W, refinement, hWfin, -, hWopen⟩ :=
     exists_finite_affineCover_flat_refinement_over_affineOpen U hU V
   obtain ⟨n, ⟨e⟩⟩ := Finite.exists_equiv_fin W.I₀
@@ -90,28 +90,28 @@ public theorem exists_standardFpqcCovering_over_affineOpen {S : Scheme.{u}}
   have hcov : (⋃ k : Fin n, Set.range (W.f (e.symm k))) = Set.univ :=
     (W.reindex e.symm).cover.iUnion_range
   have hhopen : ∀ k : Fin n, @IsOpenImmersion (Spec (W.X (e.symm k)))
-      (pullback V.1.ι (U.f (refinement.s₀ (e.symm k)))) (refinement.h₀ (e.symm k)) :=
+      (pullback V.val.ι (U.f (refinement.s₀ (e.symm k)))) (refinement.h₀ (e.symm k)) :=
     fun k ↦ hWopen (e.symm k)
   have hheq : ∀ k : Fin n,
       (refinement.h₀ (e.symm k) :
-          Spec (W.X (e.symm k)) ⟶ pullback V.1.ι (U.f (refinement.s₀ (e.symm k)))) ≫
-        pullback.fst V.1.ι (U.f (refinement.s₀ (e.symm k))) = W.f (e.symm k) :=
+          Spec (W.X (e.symm k)) ⟶ pullback V.val.ι (U.f (refinement.s₀ (e.symm k)))) ≫
+        pullback.fst V.val.ι (U.f (refinement.s₀ (e.symm k))) = W.f (e.symm k) :=
     fun k ↦ refinement.w₀ (e.symm k)
   refine ⟨n, fun k ↦ W.X (e.symm k), fun k ↦ W.f (e.symm k),
     fun k ↦ refinement.s₀ (e.symm k),
     fun k ↦ (refinement.h₀ (e.symm k) :
-        Spec (W.X (e.symm k)) ⟶ pullback V.1.ι (U.f (refinement.s₀ (e.symm k)))) ≫
-      pullback.snd V.1.ι (U.f (refinement.s₀ (e.symm k))),
+        Spec (W.X (e.symm k)) ⟶ pullback V.val.ι (U.f (refinement.s₀ (e.symm k)))) ≫
+      pullback.snd V.val.ι (U.f (refinement.s₀ (e.symm k))),
     fun k ↦ W.map_prop _, hcov, fun k ↦ ?_, fun k ↦ ?_, ?_⟩
   · exact @IsOpenImmersion.comp (Spec (W.X (e.symm k)))
-      (pullback V.1.ι (U.f (refinement.s₀ (e.symm k)))) (U.X (refinement.s₀ (e.symm k)))
-      (refinement.h₀ (e.symm k)) (pullback.snd V.1.ι (U.f (refinement.s₀ (e.symm k))))
+      (pullback V.val.ι (U.f (refinement.s₀ (e.symm k)))) (U.X (refinement.s₀ (e.symm k)))
+      (refinement.h₀ (e.symm k)) (pullback.snd V.val.ι (U.f (refinement.s₀ (e.symm k))))
       (hhopen k) inferInstance
   · exact (Category.assoc _ _ _).trans
       ((congrArg (fun m ↦ (refinement.h₀ (e.symm k) :
-          Spec (W.X (e.symm k)) ⟶ pullback V.1.ι (U.f (refinement.s₀ (e.symm k)))) ≫ m)
+          Spec (W.X (e.symm k)) ⟶ pullback V.val.ι (U.f (refinement.s₀ (e.symm k)))) ≫ m)
           pullback.condition.symm).trans
-        ((Category.assoc _ _ _).symm.trans (congrArg (fun m ↦ m ≫ V.1.ι) (hheq k))))
+        ((Category.assoc _ _ _).symm.trans (congrArg (fun m ↦ m ≫ V.val.ι) (hheq k))))
   · have hflat : ∀ k : Fin n, ((W.f (e.symm k)).appTop.hom).Flat := fun k ↦ by
       have : Flat (W.f (e.symm k)) := W.map_prop _
       exact Scheme.Hom.flat_appTop (W.f (e.symm k))

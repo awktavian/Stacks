@@ -87,8 +87,8 @@ This is the missing input to the descent of a "for general `v`" assertion from `
 `𝔸^n_k`. -/
 theorem exists_nonempty_preimage_map_le {n : Type u} (k K : Type u) [Field k] [Field K]
     [Algebra k K] [Algebra.IsAlgebraic k K] (U : (𝔸(n; Spec (.of K))).Opens)
-    (hU : U.1.Nonempty) :
-    ∃ U₀ : (𝔸(n; Spec (.of k))).Opens, U₀.1.Nonempty ∧
+    (hU : U.carrier.Nonempty) :
+    ∃ U₀ : (𝔸(n; Spec (.of k))).Opens, U₀.carrier.Nonempty ∧
       map n (Spec.map (CommRingCat.ofHom (algebraMap k K))) ⁻¹ᵁ U₀ ≤ U := by
   classical
   set eK := SpecIso n (CommRingCat.of K) with heK
@@ -96,14 +96,15 @@ theorem exists_nonempty_preimage_map_le {n : Type u} (k K : Type u) [Field k] [F
   have hKid : ∀ y, eK.inv.base (eK.hom.base y) = y := fun y =>
     (Scheme.homeoOfIso eK).symm_apply_apply y
   -- `U` read as an open subset of `Spec (MvPolynomial n K)`, which is nonempty.
-  have hWne : (eK.inv ⁻¹ᵁ U).1.Nonempty := by
+  have hWne : (eK.inv ⁻¹ᵁ U).carrier.Nonempty := by
     obtain ⟨x, hx⟩ := hU
     refine ⟨eK.hom.base x, ?_⟩
     change eK.inv.base (eK.hom.base x) ∈ U
     rw [hKid]
     exact hx
   obtain ⟨h, hh0, hsub⟩ :=
-    exists_ne_zero_forall_mem_of_isAlgebraic k K (W := (eK.inv ⁻¹ᵁ U).1) (eK.inv ⁻¹ᵁ U).2 hWne
+    exists_ne_zero_forall_mem_of_isAlgebraic k K (W := (eK.inv ⁻¹ᵁ U).carrier)
+        (eK.inv ⁻¹ᵁ U).is_open' hWne
   -- `π` is the spectrum of `MvPolynomial.map`, conjugated by the two identifications.
   have hcomp : map n (Spec.map (CommRingCat.ofHom (algebraMap k K))) ≫ ek.hom =
       eK.hom ≫ Spec.map (CommRingCat.ofHom (MvPolynomial.map (algebraMap k K))) := by
@@ -127,7 +128,7 @@ theorem exists_nonempty_preimage_map_le {n : Type u} (k K : Type u) [Field k] [F
     have hnot : MvPolynomial.map (algebraMap k K) h ∉ (eK.hom p).asIdeal := by
       have := (PrimeSpectrum.mem_basicOpen _ _).mp hp
       exact fun hc => this hc
-    have hmemW : eK.hom.base p ∈ (eK.inv ⁻¹ᵁ U).1 := hsub _ hnot
+    have hmemW : eK.hom.base p ∈ (eK.inv ⁻¹ᵁ U).carrier := hsub _ hnot
     have : eK.inv.base (eK.hom.base p) ∈ U := hmemW
     rwa [hKid] at this
 

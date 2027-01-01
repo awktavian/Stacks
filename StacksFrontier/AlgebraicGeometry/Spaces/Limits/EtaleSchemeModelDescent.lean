@@ -94,17 +94,17 @@ theorem BigFppfSite.contains_of_isLimit_of_isAffineHom (B : BigFppfSite.{u}) {J 
   set ν : Cardinal.{u} := ⨆ j : J, (G.obj j).size
   have hνlt : ν < B.cutoff := Cardinal.iSup_lt_of_lt_cof_ord hJ hG
   have hpreim : ∀ U : (G.obj k₀).affineOpens,
-      (↑(c.π.app k₀ ⁻¹ᵁ U.1) : Scheme.{u}).size ≤ max ℵ₀ (#(Over k₀) * ν) := by
+      (↑(c.π.app k₀ ⁻¹ᵁ U.val) : Scheme.{u}).size ≤ max ℵ₀ (#(Over k₀) * ν) := by
     intro U
-    have haff : ∀ j : Over k₀, IsAffine ((opensDiagram G k₀ U.1).obj j) := fun j =>
-      U.2.preimage (G.map j.hom)
-    have hsize : ∀ j : Over k₀, ((opensDiagram G k₀ U.1).obj j).size ≤ ν := fun j =>
-      (Scheme.size_coe_opens_le (G.obj j.left) (G.map j.hom ⁻¹ᵁ U.1)).trans
+    have haff : ∀ j : Over k₀, IsAffine ((opensDiagram G k₀ U.val).obj j) := fun j =>
+      U.property.preimage (G.map j.hom)
+    have hsize : ∀ j : Over k₀, ((opensDiagram G k₀ U.val).obj j).size ≤ ν := fun j =>
+      (Scheme.size_coe_opens_le (G.obj j.left) (G.map j.hom ⁻¹ᵁ U.val)).trans
         (le_ciSup Cardinal.bddAbove_of_small j.left)
     have hlim := Scheme.size_le_of_isLimit_of_isAffine _ haff hsize
-      (isLimitOpensCone G c hc k₀ U.1)
+      (isLimitOpensCone G c hc k₀ U.val)
     rwa [opensCone_pt] at hlim
-  have hcov : (⨆ U : (G.obj k₀).affineOpens, c.π.app k₀ ⁻¹ᵁ U.1) = ⊤ := by
+  have hcov : (⨆ U : (G.obj k₀).affineOpens, c.π.app k₀ ⁻¹ᵁ U.val) = ⊤ := by
     refine eq_top_iff.2 fun x _ => ?_
     have hx : (c.π.app k₀).base x ∈ (⊤ : (G.obj k₀).Opens) := trivial
     rw [← iSup_affineOpens_eq_top] at hx
@@ -112,7 +112,7 @@ theorem BigFppfSite.contains_of_isLimit_of_isAffineHom (B : BigFppfSite.{u}) {J 
     exact TopologicalSpace.Opens.mem_iSup.2 ⟨U, hU⟩
   have _ : Nonempty (G.obj k₀).affineOpens := ⟨⟨⊥, isAffineOpen_bot _⟩⟩
   have hbound := Scheme.size_le_of_iSup_eq_top
-    (fun U : (G.obj k₀).affineOpens => c.π.app k₀ ⁻¹ᵁ U.1) hcov
+    (fun U : (G.obj k₀).affineOpens => c.π.app k₀ ⁻¹ᵁ U.val) hcov
   refine lt_of_le_of_lt hbound (max_lt ((G.obj k₀).mk_affineOpens_le_size.trans_lt (hG k₀))
     ((ciSup_le' hpreim).trans_lt ?_))
   exact max_lt B.aleph0_lt_cutoff (Cardinal.mul_lt_of_lt B.aleph0_lt_cutoff.le
@@ -241,7 +241,7 @@ private theorem exists_etale_scheme_models_of_stage {I : Type u} [Preorder I]
         IsPullback (yoneda.map (Ws.map g)) (ws.app a) (ws.app b)
           (((Subtype.mono_coe (fun i : I => i₀ ≤ i)).functor.op ⋙ D).map g)) ∧
       (∀ i : {i : I // i₀ ≤ i}ᵒᵖ,
-        IsPullback (yoneda.map (πW.app i)) w (ws.app i) (π.app (op i.unop.1))) ∧
+        IsPullback (yoneda.map (πW.app i)) w (ws.app i) (π.app (op i.unop.val))) ∧
       (∀ {a b : {i : I // i₀ ≤ i}ᵒᵖ} (g : a ⟶ b),
         _root_.AlgebraicGeometry.IsAffineHom
           ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).map (Ws.map g))) ∧
@@ -263,7 +263,7 @@ private theorem exists_etale_scheme_models_of_stage {I : Type u} [Preorder I]
   let Dres := ι.op ⋙ D
   -- the transition morphisms to the stage `i₀`
   let tn : Dres ⟶ (Functor.const Jᵒᵖ).obj (D.obj (op i₀)) :=
-    { app := fun k => D.map (homOfLE k.unop.2).op
+    { app := fun k => D.map (homOfLE k.unop.property).op
       naturality := fun a b g => by
         simp only [Functor.const_obj_obj, Functor.const_obj_map, Category.comp_id, Dres,
           Functor.comp_map]
@@ -275,7 +275,7 @@ private theorem exists_etale_scheme_models_of_stage {I : Type u} [Preorder I]
   let c : Cone Dres := (Cone.mk U π).whisker ι.op
   have hc : IsLimit c := (Functor.Initial.isLimitWhiskerEquiv ι.op (Cone.mk U π)).symm hπ
   have hcg : ∀ k, c.π.app k ≫ tn.app k = π.app (op i₀) := fun k => by
-    have h := π.naturality (homOfLE k.unop.2).op
+    have h := π.naturality (homOfLE k.unop.property).op
     simp only [Functor.const_obj_obj, Functor.const_obj_map, Category.id_comp] at h
     exact h.symm
   let cE := baseChangeOverCone B _ hZ Dres tn t c (π.app (op i₀)) hcg
@@ -324,7 +324,7 @@ private theorem exists_etale_scheme_models_of_stage {I : Type u} [Preorder I]
       (c.π.app k) := fun k =>
     isPullback_baseChangeOverMap B _ hZ (π.app (op i₀)) (tn.app k) (c.π.app k) (hcg k) t
   have hUsq : ∀ k : Jᵒᵖ,
-      IsPullback (yoneda.map (πW.app k)) w (ws.app k) (π.app (op k.unop.1)) := by
+      IsPullback (yoneda.map (πW.app k)) w (ws.app k) (π.app (op k.unop.val)) := by
     intro k
     refine (hC k).of_iso ew.symm (hiso.app k).symm (Iso.refl _) (Iso.refl _) ?_ ?_ ?_ ?_
     · simp [πW]
@@ -355,7 +355,7 @@ private theorem exists_etale_scheme_models_of_stage {I : Type u} [Preorder I]
   · -- the scheme limit
     obtain ⟨hJ, hJhom⟩ := mk_op_lt_and_mk_hom_lt B (I := J) ((mk_subtype_le _).trans_lt hI)
     have h₁ : IsLimit ((Cone.postcompose hiso.hom).obj (yoneda.mapCone (Cone.mk W πW))) :=
-      hcE.ofIsoLimit (Cones.ext ew (fun k => by simp [πW]; rfl)).symm
+      hcE.ofIsoLimit (Cone.ext ew (fun k => by simp [πW]; rfl)).symm
     exact isLimitToSchemeMapConeOfIsLimitYoneda B hZ hJ hJhom Ws
       (fun g => (hAff _).property (ws.app _) (ws.app _) (Ws.map g) (hW g).flip)
       (Cone.mk W πW) ((IsLimit.postcomposeHomEquiv hiso _) h₁)
@@ -400,7 +400,7 @@ theorem exists_etale_scheme_models {I : Type u} [Preorder I] [Nonempty I]
         IsPullback (yoneda.map (Ws.map g)) (ws.app a) (ws.app b)
           (((Subtype.mono_coe (fun i : I => i₀ ≤ i)).functor.op ⋙ D).map g)) ∧
       (∀ i : {i : I // i₀ ≤ i}ᵒᵖ,
-        IsPullback (yoneda.map (πW.app i)) w (ws.app i) (π.app (op i.unop.1))) ∧
+        IsPullback (yoneda.map (πW.app i)) w (ws.app i) (π.app (op i.unop.val))) ∧
       (∀ {a b : {i : I // i₀ ≤ i}ᵒᵖ} (g : a ⟶ b),
         _root_.AlgebraicGeometry.IsAffineHom
           ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).map (Ws.map g))) ∧
@@ -496,7 +496,7 @@ theorem exists_etale_scheme_models {I : Type u} [Preorder I] [Nonempty I]
     isRepresentable_of_natIso (yoneda.obj W) e0
   obtain ⟨k₁, hk₁⟩ := DS.exists_isRepresentable_system_obj_of_mk_lt
     (MorphismDescentSystem.mk_stages_lt M) hDSrep
-  obtain ⟨i₀, hji₀, hk₁i₀⟩ := exists_ge_ge j k₁.1
+  obtain ⟨i₀, hji₀, hk₁i₀⟩ := exists_ge_ge j k₁.val
   have hi₀ : i ≤ i₀ := hij.trans hji₀
   let k₀ : MorphismDescentSystem.Stages M := ⟨i₀, hi₀⟩
   have hk : k₁ ≤ k₀ := hk₁i₀

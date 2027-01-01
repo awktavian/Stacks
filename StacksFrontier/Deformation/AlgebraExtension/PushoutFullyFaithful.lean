@@ -61,48 +61,49 @@ variable (P : AlgebraExtension a M) (Q : AlgebraExtension a N)
 noncomputable def fibreGenerators : Cᵒᵖ ⥤ Type u where
   obj U := {p : P.extension.obj.obj U × Q.extension.obj.obj U //
     P.reduction.hom.app U p.1 = Q.reduction.hom.app U p.2}
-  map {U V} f := TypeCat.ofHom fun p => ⟨(P.extension.obj.map f p.1.1, Q.extension.obj.map f p.1.2),
+  map {U V} f := TypeCat.ofHom fun p => ⟨(P.extension.obj.map f p.val.1,
+      Q.extension.obj.map f p.val.2),
     by rw [NatTrans.naturality_apply P.reduction.hom f, NatTrans.naturality_apply Q.reduction.hom f,
-      p.2]⟩
+      p.property]⟩
   map_id U := by
     ext p
-    · change (P.extension.obj.map (𝟙 U)).hom p.1.1 = p.1.1
+    · change (P.extension.obj.map (𝟙 U)).hom p.val.1 = p.val.1
       rw [CategoryTheory.Functor.map_id]
       rfl
-    · change (Q.extension.obj.map (𝟙 U)).hom p.1.2 = p.1.2
+    · change (Q.extension.obj.map (𝟙 U)).hom p.val.2 = p.val.2
       rw [CategoryTheory.Functor.map_id]
       rfl
   map_comp f g := by
     ext p
-    · change (P.extension.obj.map (f ≫ g)).hom p.1.1 = _
+    · change (P.extension.obj.map (f ≫ g)).hom p.val.1 = _
       rw [CategoryTheory.Functor.map_comp]
       rfl
-    · change (Q.extension.obj.map (f ≫ g)).hom p.1.2 = _
+    · change (Q.extension.obj.map (f ≫ g)).hom p.val.2 = _
       rw [CategoryTheory.Functor.map_comp]
       rfl
 
 /-- The map `𝒪'_P ×_𝒪 𝒪'_Q ⟶ 𝒪`. -/
 noncomputable def fibreMap : fibreGenerators P Q ⟶ underlyingPresheaf J O where
-  app U := TypeCat.ofHom fun p => P.reduction.hom.app U p.1.1
+  app U := TypeCat.ofHom fun p => P.reduction.hom.app U p.val.1
   naturality U V f := by
     ext p
-    exact NatTrans.naturality_apply P.reduction.hom f p.1.1
+    exact NatTrans.naturality_apply P.reduction.hom f p.val.1
 
 /-- The first projection, a lift of the generators to `P`. -/
 noncomputable def fibreFst : GeneratorLift (fibreMap P Q) P where
   lift :=
-    { app := fun _ => TypeCat.ofHom fun p => p.1.1
+    { app := fun _ => TypeCat.ofHom fun p => p.val.1
       naturality := fun _ _ _ => rfl }
   lift_comp := rfl
 
 /-- The second projection, a lift of the generators to `Q`. -/
 noncomputable def fibreSnd : GeneratorLift (fibreMap P Q) Q where
   lift :=
-    { app := fun U => TypeCat.ofHom fun p => p.1.2
+    { app := fun U => TypeCat.ofHom fun p => p.val.2
       naturality := fun _ _ _ => rfl }
   lift_comp := by
     ext U p
-    exact p.2.symm
+    exact p.property.symm
 
 omit [HasWeakSheafify J CommRingCat.{u}] in
 /-- The map `𝒪'_P ×_𝒪 𝒪'_Q ⟶ 𝒪` is locally surjective. -/
@@ -201,7 +202,7 @@ theorem faithful
       rw [presentationConormalSequence_f_comp_eq_sub hθ, GeneratorLift.conormalHom_comp,
         GeneratorLift.conormalHom_comp, sub_self]
     have h2 : (β.comp k₂).comp (hF.ι P') = (β.comp k₁).comp (hF.ι P') := by
-      show β.comp (MapAlong.comp k₂ (hF.ι P') (Category.id_comp φ)) =
+      change β.comp (MapAlong.comp k₂ (hF.ι P') (Category.id_comp φ)) =
         β.comp (MapAlong.comp k₁ (hF.ι P') (Category.id_comp φ))
       rw [hF.comp_ι, hF.comp_ι, hk]
     have hφ : θ ≫ tensorMap φ = 0 := by
@@ -250,7 +251,7 @@ theorem full
       (GeneratorLift.restriction_eq_of_conormalHom_eq hc)
     refine ⟨k, ?_⟩
     have hkj : MapAlong.comp k (hF.ι P') (Category.id_comp φ) = h := MapAlong.ext_of_comp β (by
-      show (β.comp k).comp (hF.ι P') = β.comp h
+      change (β.comp k).comp (hF.ι P') = β.comp h
       rw [hk, GeneratorLift.shift_comp, hθ₁]
       congr 1
       rw [Preadditive.add_comp, hθ₃φ]

@@ -84,8 +84,8 @@ theorem ideal_comap_appLE {X Y : Scheme.{u}} (I : X.IdealSheafData) (f : Y ⟶ X
     (U : X.affineOpens) (V : Y.affineOpens) (hVU : (V : Y.Opens) ≤ f ⁻¹ᵁ (U : X.Opens)) :
     (I.comap f).ideal V = (I.ideal U).map (f.appLE U V hVU).hom := by
   suffices key : ∀ (U' : X.affineOpens) (V' : Y.affineOpens),
-      U' = ⟨(U : X.Opens).ι ''ᵁ ⊤, by simpa only [Scheme.Opens.ι_image_top] using U.2⟩ →
-      V' = ⟨(V : Y.Opens).ι ''ᵁ ⊤, by simpa only [Scheme.Opens.ι_image_top] using V.2⟩ →
+      U' = ⟨(U : X.Opens).ι ''ᵁ ⊤, by simpa only [Scheme.Opens.ι_image_top] using U.property⟩ →
+      V' = ⟨(V : Y.Opens).ι ''ᵁ ⊤, by simpa only [Scheme.Opens.ι_image_top] using V.property⟩ →
       ∀ (e : (V' : Y.Opens) ≤ f ⁻¹ᵁ (U' : X.Opens)),
         (I.comap f).ideal V' = (I.ideal U').map (f.appLE U' V' e).hom from
     key U V (Subtype.ext (U : X.Opens).ι_image_top.symm)

@@ -178,7 +178,7 @@ public theorem exists_open_restrict_isClosedImmersion_of_finite_unramified_fiber
   let qpt : PrimeSpectrum B := hW.primeIdealOf ⟨x, hxW⟩
   let q : Ideal B := qpt.asIdeal
   let ppt : PrimeSpectrum A := hV.primeIdealOf ⟨f x, hxW⟩
-  let : q.IsPrime := qpt.2
+  let : q.IsPrime := qpt.isPrime
   let pI : Ideal A := ppt.asIdeal
   have hqOver : q.LiesOver pI := by
     have hcomap := IsAffineOpen.comap_primeIdealOf_appLE V hV W hW le_rfl hxW
@@ -193,8 +193,8 @@ public theorem exists_open_restrict_isClosedImmersion_of_finite_unramified_fiber
     rintro q' ⟨hq', hqOver'⟩
     let qpt' : PrimeSpectrum B := ⟨q', hq'⟩
     let yW : W := hW.isoSpec.inv qpt'
-    let y : X := yW.1
-    have hyW : y ∈ W := yW.2
+    let y : X := yW.val
+    have hyW : y ∈ W := yW.property
     have hySpec : hW.isoSpec.hom.base yW = qpt' :=
       (TopCat.homeoOfIso (Scheme.forgetToTop.mapIso hW.isoSpec)).apply_symm_apply qpt'
     have hqy : (hW.primeIdealOf ⟨y, hyW⟩).comap φ = qpt'.comap φ := by
@@ -214,7 +214,7 @@ public theorem exists_open_restrict_isClosedImmersion_of_finite_unramified_fiber
       have htmp := (congrArg hW.isoSpec.hom.base hyW_eq).symm.trans hySpec
       apply PrimeSpectrum.ext
       simpa only [IsAffineOpen.primeIdealOf] using
-        congrArg (fun z : ↥(Spec B) => z.1) htmp
+        congrArg (fun z : ↥(Spec B) => z.asIdeal) htmp
     have hpoint : (⟨f y, hyW⟩ : V) = ⟨f x, hxW⟩ := by
       have hinv := congrArg hV.fromSpec hprimeY
       apply Subtype.ext

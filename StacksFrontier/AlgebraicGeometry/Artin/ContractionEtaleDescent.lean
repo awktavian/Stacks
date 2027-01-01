@@ -68,7 +68,7 @@ presentation, hence universally open by Stacks 01UA. -/
 @[sga "3 X 4.7" "étale morphisms are open"]
 theorem isOpenMap_of_etale {X Y : Scheme.{u}} (f : X ⟶ Y) (hf : Etale f) : IsOpenMap ⇑f := by
   obtain ⟨_, -, _⟩ := Etale.iff_flat_and_formallyUnramified.mp hf
-  have : UniversallyOpen f := universallyOpen_of_flat_of_locallyOfFinitePresentation f
+  have : UniversallyOpen f := UniversallyOpen.of_flat f
   exact f.isOpenMap
 
 namespace Space
@@ -151,7 +151,7 @@ of the open complements `|V_i| ∖ Z_i`.
 This is the only possible choice: by
 `AlgebraicGeometry.Artin.ContractionSituation.Z_eq_of_mapTriple_eq` a triple's first
 component is determined by its pullbacks along a jointly surjective family. -/
-def descendZ {E : Covering (LocallyNoetherianOver B S hS)}
+noncomputable def descendZ {E : Covering (LocallyNoetherianOver B S hS)}
     (t : (i : E.2.I₀) → Triple c (E.2.X i).obj) :
     Set (Space.points B S hS (yoneda.obj E.1.obj)) :=
   (⋃ i, Space.pointsMap B S hS (yoneda.obj (E.2.X i).obj)

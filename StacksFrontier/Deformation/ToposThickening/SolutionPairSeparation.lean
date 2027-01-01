@@ -80,6 +80,7 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (ρ : IdealRestriction (ψ ≫ φ) G)
   (hρ : ∀ (U : Cᵒᵖ) (k : kernelIdeal (ψ ≫ φ).hom U), ψ.hom.app U k = 0 → ρ.app U k = 0)
 
+omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] in
 /-- A restriction datum that vanishes descends to the vanishing restriction datum. -/
 theorem descend_app_eq_zero (h0 : ∀ (U : Cᵒᵖ) (k : kernelIdeal (ψ ≫ φ).hom U), ρ.app U k = 0)
     {U : Cᵒᵖ} (p : kernelIdeal φ.hom U) : (descend ρ hρ).app U p = 0 :=
@@ -91,13 +92,13 @@ end Stacks.Sites.Conormal.IdealRestriction
 
 namespace Deformation.ToposThickening.RingedToposExtensionProblem.CompatibleFirstOrderThickening
 
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (inverseImageCommRingFunctor)
 open Stacks.Sites.FreeAlgebra (underlyingPresheaf freeAlgebraSheaf freeAlgebraSheafDesc
   freeAlgebraSheafCoefficientMap freeAlgebraSheafVariable baseChange)
 open Stacks.Sites.Conormal (IdealRestriction kernelIdeal)
 
-variable {X : RingedTopos.{v, u, max u v w}} {B : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, v, max u v w}} {B : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget RingCat.{max u v w})]
   [B.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{max u v w} RingCat.{max u v w})]
@@ -164,11 +165,17 @@ theorem ofHom_conormalMap (h : CompatibleFirstOrderThickening.Hom Q₁ Q₂) :
   exact (Stacks.Sites.Conormal.IdealRestriction.descend_app_eq_zero (ofHom h).difference _
     (fun _ k ↦ ofHom_difference_app h k) x).trans rfl
 
-variable [HasDerivedCategory.{t} (Sheaf.targetModules.{u, v, w} X.J X.O)]
+variable [haveI := Sheaf.hasSheafifyAddCommGrpCat.{u, v, w} X.J;
+    haveI := Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} X.J;
+    HasDerivedCategory.{t} (Sheaf.targetModules.{u, v, w} X.J X.O)]
 
 /-- The obstruction class of the pair datum of a morphism of solutions vanishes. -/
 theorem ofHom_obstruction (h : CompatibleFirstOrderThickening.Hom Q₁ Q₂) :
+    haveI := Sheaf.hasSheafifyAddCommGrpCat.{u, v, w} X.J
+    haveI := Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} X.J
     (ofHom h).obstruction = 0 := by
+  have := Sheaf.hasSheafifyAddCommGrpCat.{u, v, w} X.J
+  have := Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} X.J
   have hc : (ofHom h).extClass = 0 :=
     (Stacks.SheafOfModules.presentationConormalExtClass_eq_zero_iff X.J _ X.O _ _ _ _ _).2
       ⟨0, by rw [Limits.comp_zero, ofHom_conormalMap]⟩
@@ -193,7 +200,9 @@ noncomputable def thetaDerivation {U : X.Cᵒᵖ}
     (freeAlgebraSheaf X.J ((inverseImageCommRingFunctor S.f.toToposHom).obj B.O) d.E) X.O
     (freeAlgebraSheafCoefficientMap X.J _ d.E) d.presentation U y)
 
-omit [HasDerivedCategory (Sheaf.targetModules X.J X.O)] in
+omit [haveI := Sheaf.hasSheafifyAddCommGrpCat.{u, v, w} X.J;
+    haveI := Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} X.J;
+    HasDerivedCategory (Sheaf.targetModules X.J X.O)] in
 /-- The derivation of `θ` is additive. -/
 theorem thetaDerivation_add {U : X.Cᵒᵖ}
     (x y : (freeAlgebraSheaf X.J ((inverseImageCommRingFunctor S.f.toToposHom).obj B.O)
@@ -202,6 +211,9 @@ theorem thetaDerivation_add {U : X.Cᵒᵖ}
   rw [thetaDerivation, Stacks.Sites.Conormal.tensorDifferential_add, map_add]
   rfl
 
+omit [haveI := Sheaf.hasSheafifyAddCommGrpCat.{u, v, w} X.J;
+    haveI := Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} X.J;
+    HasDerivedCategory (Sheaf.targetModules X.J X.O)] in
 /-- The derivation of `θ` vanishes at `0`. -/
 theorem thetaDerivation_map_zero {U : X.Cᵒᵖ} :
     thetaDerivation d θ (0 : (freeAlgebraSheaf X.J
@@ -210,14 +222,18 @@ theorem thetaDerivation_map_zero {U : X.Cᵒᵖ} :
   rw [add_zero] at h
   exact add_left_cancel (h.symm.trans (add_zero _).symm)
 
-omit [HasDerivedCategory (Sheaf.targetModules X.J X.O)] in
+omit [haveI := Sheaf.hasSheafifyAddCommGrpCat.{u, v, w} X.J;
+    haveI := Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} X.J;
+    HasDerivedCategory (Sheaf.targetModules X.J X.O)] in
 /-- The derivation of `θ` vanishes on the coefficients `f⁻¹𝒪_B`. -/
 theorem thetaDerivation_coefficient {U : X.Cᵒᵖ}
     (r : ((inverseImageCommRingFunctor S.f.toToposHom).obj B.O).obj.obj U) :
     thetaDerivation d θ ((freeAlgebraSheafCoefficientMap X.J _ d.E).hom.app U r) = 0 := by
   rw [thetaDerivation, Stacks.Sites.Conormal.tensorDifferential_coefficient, map_zero]
 
-omit [HasDerivedCategory (Sheaf.targetModules X.J X.O)] in
+omit [haveI := Sheaf.hasSheafifyAddCommGrpCat.{u, v, w} X.J;
+    haveI := Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} X.J;
+    HasDerivedCategory (Sheaf.targetModules X.J X.O)] in
 /-- The derivation of `θ` satisfies the Leibniz rule, with scalars acting through the
 presentation. -/
 theorem thetaDerivation_mul {U : X.Cᵒᵖ}
@@ -230,7 +246,9 @@ theorem thetaDerivation_mul {U : X.Cᵒᵖ}
     map_smul]
   rfl
 
-omit [HasDerivedCategory (Sheaf.targetModules X.J X.O)] in
+omit [haveI := Sheaf.hasSheafifyAddCommGrpCat.{u, v, w} X.J;
+    haveI := Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} X.J;
+    HasDerivedCategory (Sheaf.targetModules X.J X.O)] in
 /-- The derivation of `θ` commutes with the restriction maps of the site. -/
 theorem thetaDerivation_map {U V : X.Cᵒᵖ} (g : U ⟶ V)
     (y : (freeAlgebraSheaf X.J ((inverseImageCommRingFunctor S.f.toToposHom).obj B.O)
@@ -245,7 +263,9 @@ variable {d θ}
     ((inverseImageCommRingFunctor S.f.toToposHom).obj B.O) X.O S.f.fSharpInverseImage d.E
       d.generatorsMap).f ≫ θ = d.conormalMap)
 
-omit [HasDerivedCategory (Sheaf.targetModules X.J X.O)] in
+omit [haveI := Sheaf.hasSheafifyAddCommGrpCat.{u, v, w} X.J;
+    haveI := Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} X.J;
+    HasDerivedCategory (Sheaf.targetModules X.J X.O)] in
 include hθ in
 /-- **On `ℐ'` the derivation of a trivialization `θ` of `D̄₁₂` is the difference of the two
 lifts**: if `φ₁(p)` and `φ₂(p)` are the inclusions of `g₁` and `g₂`, the derivation takes the
@@ -262,13 +282,15 @@ theorem thetaDerivation_baseChange {U : X.Cᵒᵖ}
     (freeAlgebraSheaf X.J ((inverseImageCommRingFunctor S.f.toToposHom).obj B.O) d.E) X.O
     (freeAlgebraSheafCoefficientMap X.J _ d.E) d.presentation U
     ⟨(baseChange X.J ((inverseImageCommRingFunctor S.f.toToposHom).map S.baseReduction)
-      d.E).hom.app U p, p.2⟩
+      d.E).hom.app U p, p.property⟩
   exact (congrArg (θ.val.app U) hf.symm).trans
     ((congrArg (fun m : (Stacks.SheafOfModules.presentationConormalSequence.{v, u, max u v w, w}
       X.J ((inverseImageCommRingFunctor S.f.toToposHom).obj B.O) X.O S.f.fSharpInverseImage d.E
         d.generatorsMap).X₁ ⟶ targetG S ↦ m.val.app U _) hθ).trans h)
 
-omit [HasDerivedCategory (Sheaf.targetModules X.J X.O)] in
+omit [haveI := Sheaf.hasSheafifyAddCommGrpCat.{u, v, w} X.J;
+    haveI := Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} X.J;
+    HasDerivedCategory (Sheaf.targetModules X.J X.O)] in
 variable (d θ) in
 /-- The second lift followed by the reduction is the presentation, read on sections. -/
 theorem reduction_lift₂_apply {U : X.Cᵒᵖ}
@@ -346,6 +368,9 @@ noncomputable def thetaLift :
         rw [map_sub, sheafHom_naturality_apply X.J d.lift₂, sheafHom_naturality_apply X.J,
           thetaDerivation_map, Q₂.incl_naturality] }
 
+omit [haveI := Sheaf.hasSheafifyAddCommGrpCat.{u, v, w} X.J;
+    haveI := Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} X.J;
+    HasDerivedCategory (Sheaf.targetModules X.J X.O)] in
 variable (d θ) in
 /-- The homomorphism `x ↦ φ₂(x) − D(x)` lies over the presentation. -/
 theorem thetaLift_comp_reduction : thetaLift d θ ≫ Q₂.reduction = d.restrictedPresentation := by
@@ -354,7 +379,9 @@ theorem thetaLift_comp_reduction : thetaLift d θ ≫ Q₂.reduction = d.restric
   rw [map_sub, Q₂.reduction_incl, sub_zero, reduction_lift₂_apply]
   rfl
 
-omit [HasDerivedCategory (Sheaf.targetModules X.J X.O)] in
+omit [haveI := Sheaf.hasSheafifyAddCommGrpCat.{u, v, w} X.J;
+    haveI := Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} X.J;
+    HasDerivedCategory (Sheaf.targetModules X.J X.O)] in
 variable (d) in
 /-- A local section of `f⁻¹𝒪_{B'}[ℰ]` whose first lift is killed by the reduction lies in
 `ℐ'`. -/
@@ -366,6 +393,9 @@ theorem mem_kernelIdeal_of_reduction_lift₁ {U : X.Cᵒᵖ}
   (congrArg (fun t : freeAlgebraSheaf X.J _ d.E ⟶ X.O ↦ t.hom.app U x)
     (desc_comp_reduction Q₁ d.generatorsMap d.β₁ d.β₁_comp_reduction)).symm.trans hx
 
+omit [haveI := Sheaf.hasSheafifyAddCommGrpCat.{u, v, w} X.J;
+    haveI := Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} X.J;
+    HasDerivedCategory (Sheaf.targetModules X.J X.O)] in
 include hθ in
 /-- **On `ℐ'` the homomorphism `x ↦ φ₂(x) − D(x)` is the first lift, read in `G`**: if `φ₁(p)` is
 the inclusion of `g₁`, then `p` goes to the inclusion of `g₁` in `𝒪'₂`. -/
@@ -381,6 +411,9 @@ theorem thetaLift_app_eq_incl {U : X.Cᵒᵖ} (p : kernelIdeal d.restrictedPrese
   rw [h]
   abel
 
+omit [haveI := Sheaf.hasSheafifyAddCommGrpCat.{u, v, w} X.J;
+    haveI := Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} X.J;
+    HasDerivedCategory (Sheaf.targetModules X.J X.O)] in
 include hθ in
 /-- The homomorphism `x ↦ φ₂(x) − D(x)` kills the kernel of the first lift. -/
 theorem thetaLift_app_eq_zero (U : X.Cᵒᵖ)
@@ -465,7 +498,9 @@ instance isLocallySurjective_pairDatum_lift₁ :
       (Stacks.Sites.FreeAlgebra.freeAlgebraSheafVariable_comp_desc X.J _ Q₁.extension
         (pairDatum Q₁ Q₂).E Q₁.baseMap (pairDatum Q₁ Q₂).β₁))
 
-variable [HasDerivedCategory.{t} (Sheaf.targetModules.{u, v, w} X.J X.O)]
+variable [haveI := Sheaf.hasSheafifyAddCommGrpCat.{u, v, w} X.J;
+    haveI := Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} X.J;
+    HasDerivedCategory.{t} (Sheaf.targetModules.{u, v, w} X.J X.O)]
 
 variable (Q₁ Q₂) in
 /-- **The obstruction class of two solutions vanishes exactly when there is a morphism of
@@ -474,7 +509,11 @@ solutions between them**, which is then an isomorphism (`Hom.isIso`). This is th
 [Stacks Project, Tag 08UG] obstructs the existence of a morphism `𝒪'₁ ⟶ 𝒪'₂` fitting into the
 diagram. -/
 theorem pairDatumObstruction_eq_zero_iff :
+    haveI := Sheaf.hasSheafifyAddCommGrpCat.{u, v, w} X.J
+    haveI := Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} X.J
     pairDatumObstruction Q₁ Q₂ = 0 ↔ Nonempty (CompatibleFirstOrderThickening.Hom Q₁ Q₂) := by
+  have := Sheaf.hasSheafifyAddCommGrpCat.{u, v, w} X.J
+  have := Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} X.J
   constructor
   · intro h0
     have hc : (pairDatum Q₁ Q₂).extClass = 0 := by
@@ -491,9 +530,9 @@ end Deformation.ToposThickening.RingedToposExtensionProblem.CompatibleFirstOrder
 
 namespace Deformation.ToposThickening.RingedToposExtensionProblem.CompatibleFirstOrderThickening
 
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 
-variable {X : RingedTopos.{v, u, max u v}} {B : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, v, max u v}} {B : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget RingCat.{max u v})]
   [B.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{max u v} RingCat.{max u v})]

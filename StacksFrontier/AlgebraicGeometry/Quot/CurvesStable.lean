@@ -89,17 +89,29 @@ the fibrewise conditions transfer.
 * [Stacks Project, Tag 0409](https://stacks.math.columbia.edu/tag/0409)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 5000] CategoryTheory.IsGrothendieckAbelian.enoughInjectives
 
 namespace AlgebraicGeometry
 
 universe u
+
+/- Instance search for pullbacks of presheaves on `BigFppfOver B S hS` times out under Lean
+v4.35.0; supply the functor-category instance. -/
+local instance (priority := high) {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  functorCategoryHasLimitsOfShape
+
+local instance (priority := high) {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+    {Y Z W : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : Y ⟶ W) (g : Z ⟶ W) : HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit (cospan f g)
 
 variable (B : BigFppfSite.{u}) (hZ : B.Contains integerBase)
 
@@ -110,8 +122,8 @@ namespace CurveFamily
 /-- The first higher direct image `R¹f_*𝒪_X` of the structure sheaf along the structure morphism
 `f : X ⟶ S` of a family of curves, as a module on the small étale site of the base. -/
 noncomputable def firstDirectImage (X : CurveFamily B hZ) :
-    Space.Modules.{u, u} B integerBase hZ (schemeSpace X.base).1 (schemeSpace X.base).2 :=
-  have := Space.hasInjectiveResolutions_modules B integerBase hZ X.total.1 X.total.2
+    Space.Modules.{u, u} B integerBase hZ (schemeSpace X.base).obj (schemeSpace X.base).property :=
+  have := Space.hasInjectiveResolutions_modules B integerBase hZ X.total.obj X.total.property
   ((Space.modulePushforward B integerBase hZ X.toBase).rightDerived 1).obj
     (Space.structureSheafModule B integerBase hZ X.total)
 
@@ -119,7 +131,8 @@ noncomputable def firstDirectImage (X : CurveFamily B hZ) :
 `𝒪_S`-module of rank `g`. -/
 abbrev HasGenus (X : CurveFamily B hZ) (g : ℕ) : Prop :=
   RingedSite.IsFiniteLocallyFreeOfRank
-    (Space.smallEtaleRingedSite B integerBase hZ (schemeSpace X.base).1 (schemeSpace X.base).2)
+    (Space.smallEtaleRingedSite B integerBase hZ (schemeSpace X.base).obj
+        (schemeSpace X.base).property)
     (firstDirectImage B hZ X) g
 
 /-- **The genus of a family of curves over a nonempty base is unique**: if `R¹f_*𝒪_X` is locally
@@ -131,7 +144,7 @@ theorem hasGenus_unique {X : CurveFamily B hZ} {g g' : ℕ} (h : HasGenus B hZ X
     (fun W ⟨x⟩ _ hT => Space.exists_mem_nonempty_of_mem_topology B integerBase hZ _ W hT x)
     (fun W ⟨x⟩ => by
       have : Nonempty (⊤ : (Space.chartScheme W).Opens) := ⟨⟨x, trivial⟩⟩
-      show Nontrivial Γ(Space.chartScheme W, ⊤)
+      change Nontrivial Γ(Space.chartScheme W, ⊤)
       infer_instance)
     (U := Space.selfChart B integerBase hZ X.base) ⟨s⟩
 
@@ -242,8 +255,8 @@ noncomputable def firstDirectImageIsoOfIsEtale {X Y : CurveFamily B hZ} (φ : X 
     firstDirectImage B hZ X ≅
       (Space.etaleModulePullback B integerBase hZ (schemeSpaceMap φ.baseMap) hφ).obj
         (firstDirectImage B hZ Y) :=
-  have := Space.hasInjectiveResolutions_modules B integerBase hZ X.total.1 X.total.2
-  have := Space.hasInjectiveResolutions_modules B integerBase hZ Y.total.1 Y.total.2
+  have := Space.hasInjectiveResolutions_modules B integerBase hZ X.total.obj X.total.property
+  have := Space.hasInjectiveResolutions_modules B integerBase hZ Y.total.obj Y.total.property
   ((Space.modulePushforward B integerBase hZ X.toBase).rightDerived 1).mapIso
       (Space.etaleModulePullbackStructureSheafModuleIso B integerBase hZ φ.totalMap
         (Space.isEtale_of_isPullback B integerBase hZ X.toBase φ.totalMap

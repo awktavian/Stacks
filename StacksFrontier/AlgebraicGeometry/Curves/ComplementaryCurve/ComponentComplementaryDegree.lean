@@ -89,22 +89,22 @@ theorem complementaryCurveIdeal_vanishingIdeal_eq_inf
     hne (eq_of_mem_irreducibleComponents_subset hC hZ₀comp (hsupp ▸ h))
   have hcomp (J : X.IdealSheafData) : complementaryCurveIdeal J =
       vanishingIdeal (⨆ C : {C : Set X // C ∈ irreducibleComponents X ∧
-        ¬ C ⊆ (J.support : Set X)}, Closeds.closure C.1) :=
+        ¬ C ⊆ (J.support : Set X)}, Closeds.closure C.val) :=
     complementaryCurveIdeal_eq_union_irreducibleComponents hX_nodal J
   rw [hcomp, hcomp, finsetInf_vanishingIdeal_closure, ← vanishingIdeal_sup]
   congr 1
   refine le_antisymm (iSup_le fun C => ?_)
     (sup_le (iSup_le fun C => ?_) (iSup_le fun Z => iSup_le fun hZ => ?_))
-  · obtain ⟨hC, hCsub⟩ := C.2
-    by_cases hmem : C.1 ∈ Λ
-    · refine le_sup_of_le_right (le_iSup_of_le C.1 (le_iSup_of_le ?_ le_rfl))
+  · obtain ⟨hC, hCsub⟩ := C.property
+    by_cases hmem : C.val ∈ Λ
+    · refine le_sup_of_le_right (le_iSup_of_le C.val (le_iSup_of_le ?_ le_rfl))
       refine Finset.mem_erase.mpr ⟨?_, hmem⟩
       intro hCZ
       exact hCsub (by rw [hCZ]; exact hsupp.ge)
     · exact le_sup_of_le_left
-        (le_iSup_of_le ⟨C.1, hC, fun h => hmem ((hΛ C.1).mpr ⟨hC, h⟩)⟩ le_rfl)
-  · obtain ⟨hC, hCsub⟩ := C.2
-    exact le_iSup_of_le ⟨C.1, hC, hnsub _ hC fun hCZ => hCsub (hCZ ▸ ((hΛ Z₀).mp hZ₀).2)⟩ le_rfl
+        (le_iSup_of_le ⟨C.val, hC, fun h => hmem ((hΛ C.val).mpr ⟨hC, h⟩)⟩ le_rfl)
+  · obtain ⟨hC, hCsub⟩ := C.property
+    exact le_iSup_of_le ⟨C.val, hC, hnsub _ hC fun hCZ => hCsub (hCZ ▸ ((hΛ Z₀).mp hZ₀).2)⟩ le_rfl
   · obtain ⟨hne, hmem⟩ := Finset.mem_erase.mp hZ
     have hZcomp : Z ∈ irreducibleComponents X := ((hΛ Z).mp hmem).1
     exact le_iSup_of_le ⟨Z, hZcomp, hnsub Z hZcomp hne⟩ le_rfl

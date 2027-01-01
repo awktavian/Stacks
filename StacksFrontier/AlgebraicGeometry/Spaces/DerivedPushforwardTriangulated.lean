@@ -41,11 +41,19 @@ part of what the source means by a derived functor between derived categories.
 * [Stacks Project, Tag 08GZ](https://stacks.math.columbia.edu/tag/08GZ)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.abelian_quasicoherentSheaves_algebraicSpace
+attribute [local instance] AlgebraicGeometry.Space.derivedCoherator_isRightDerivedFunctor
+attribute [local instance]
+  AlgebraicGeometry.Space.derivedQuasicoherentPushforward_isRightDerivedFunctor
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.quasicoherentPushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 
@@ -61,10 +69,10 @@ variable {X Y : AlgebraicSpaces B S hS}
 instance derivedQuasicoherentPushforward_commShift (f : X ⟶ Y)
     (hpush : PushforwardPreservesQuasicoherence B S hS f) :
     (derivedQuasicoherentPushforward B S hS f hpush).CommShift ℤ := by
-  letI := HasDerivedCategory.standard (QuasicoherentSheaves.{u, u} B S hS X.1 X.2)
-  letI := HasDerivedCategory.standard (QuasicoherentSheaves.{u, u} B S hS Y.1 Y.2)
-  letI : IsGrothendieckAbelian.{u} (QuasicoherentSheaves.{u, u} B S hS X.1 X.2) :=
-    quasicoherentSheaves_isGrothendieckAbelian B S hS X.1 X.2
+  letI := HasDerivedCategory.standard (QuasicoherentSheaves.{u, u} B S hS X.obj X.property)
+  letI := HasDerivedCategory.standard (QuasicoherentSheaves.{u, u} B S hS Y.obj Y.property)
+  letI : IsGrothendieckAbelian.{u} (QuasicoherentSheaves.{u, u} B S hS X.obj X.property) :=
+    quasicoherentSheaves_isGrothendieckAbelian B S hS X.obj X.property
   exact Stacks.Injectives.commShiftOfComplexUnit (quasicoherentPushforward B S hS f hpush)
     (derivedQuasicoherentPushforward B S hS f hpush)
     (derivedQuasicoherentPushforwardUnit B S hS f hpush)
@@ -73,10 +81,10 @@ instance derivedQuasicoherentPushforward_commShift (f : X ⟶ Y)
 instance derivedQuasicoherentPushforward_isTriangulated (f : X ⟶ Y)
     (hpush : PushforwardPreservesQuasicoherence B S hS f) :
     (derivedQuasicoherentPushforward B S hS f hpush).IsTriangulated := by
-  let := HasDerivedCategory.standard (QuasicoherentSheaves.{u, u} B S hS X.1 X.2)
-  let := HasDerivedCategory.standard (QuasicoherentSheaves.{u, u} B S hS Y.1 Y.2)
-  let : IsGrothendieckAbelian.{u} (QuasicoherentSheaves.{u, u} B S hS X.1 X.2) :=
-    quasicoherentSheaves_isGrothendieckAbelian B S hS X.1 X.2
+  let := HasDerivedCategory.standard (QuasicoherentSheaves.{u, u} B S hS X.obj X.property)
+  let := HasDerivedCategory.standard (QuasicoherentSheaves.{u, u} B S hS Y.obj Y.property)
+  let : IsGrothendieckAbelian.{u} (QuasicoherentSheaves.{u, u} B S hS X.obj X.property) :=
+    quasicoherentSheaves_isGrothendieckAbelian B S hS X.obj X.property
   exact Stacks.Injectives.isTriangulated_of_complexUnit (quasicoherentPushforward B S hS f hpush)
     (derivedQuasicoherentPushforward B S hS f hpush)
     (derivedQuasicoherentPushforwardUnit B S hS f hpush)

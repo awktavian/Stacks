@@ -207,11 +207,13 @@ theorem fSharpRing_localized :
   ext W x
   rfl
 
-/-- **The underived identity behind Stacks 0D6G:** the direct image of a sheaf of modules along
-a morphism of ringed sites, restricted to the site localized at an object `V` of the target, is
-the direct image along the localized morphism of the restriction to the localization at `u(V)`.
-As in the source this is an equality of functors, not merely an isomorphism: the functor identity
-`u' ∘ j_V = j_U ∘ u` of Stacks 03CF is strict. -/
+/-- **Stacks 04J0, the identity `f'_* j_U^* = j_V^* f_*` on sheaves of modules**, which is also
+the underived identity behind Stacks 0D6G: the direct image of a sheaf of modules along a morphism
+of ringed sites, restricted to the site localized at an object `V` of the target, is the direct
+image along the localized morphism `f.localized V` of the restriction to the localization at
+`U = u(V)`. As in the source this is an equality of functors, not merely an isomorphism: the
+functor identity `u' ∘ j_V = j_U ∘ u` of Stacks 03CF is strict. -/
+@[stacks 04J0 "(3): the identity `f'_* j_U^* = j_V^* f_*` on sheaves of modules"]
 theorem pushforwardTopos_comp_overFunctor :
     f.toRingedToposSiteHom.pushforwardTopos ⋙
         SheafOfModules.overFunctor.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O) V =
@@ -268,7 +270,7 @@ noncomputable def restrictionPushforwardUnit :
 degreewise direct image followed by degreewise restriction. On a K-injective complex the
 comparison for the direct image is invertible, and the one for the restriction is invertible
 everywhere because restriction is exact. -/
-instance isRightDerivedFunctor_pushforwardRestrictionUnit :
+theorem isRightDerivedFunctor_pushforwardRestrictionUnit :
     letI : (DerivedCategory.Qh
           (C := SheafOfModules.{u}
             (Stacks.SheafOfModules.Tensor.ringSheaf X.ringedTopos.O))).IsLocalization
@@ -313,12 +315,15 @@ instance isRightDerivedFunctor_pushforwardRestrictionUnit :
         ((f.toRingedToposSiteHom.pushforwardTopos.mapHomotopyCategory (ComplexShape.up ℤ)).obj
           ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj I)))
 
+attribute [local instance]
+  Stacks.Cohomology.Localization.isRightDerivedFunctor_pushforwardRestrictionUnit
+
 /-- The derived restriction followed by the derived direct image along the localized morphism is
 a right derived functor of degreewise restriction followed by degreewise direct image. The
 restriction of a K-injective complex is K-injective (Stacks 08FI), so the comparison for the
 direct image is invertible on it; the one for the restriction is invertible everywhere because
 restriction is exact. -/
-instance isRightDerivedFunctor_restrictionPushforwardUnit :
+theorem isRightDerivedFunctor_restrictionPushforwardUnit :
     letI := DerivedCategory.instIsLocalizationHomotopyCategoryIntUpQhQuasiIso
       (C := SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
     (derivedRestriction X (f.u.obj V) ⋙
@@ -344,6 +349,9 @@ instance isRightDerivedFunctor_restrictionPushforwardUnit :
       isIso_derivedPushforwardUnit_app_of_isKInjective.{u}
         (f.localized V).toRingedToposSiteHom _
         (isKInjective_over X.J (Stacks.SheafOfModules.Tensor.ringSheaf X.O) (f.u.obj V) I))
+
+attribute [local instance]
+  Stacks.Cohomology.Localization.isRightDerivedFunctor_restrictionPushforwardUnit
 
 /-- The underived identity, read on the homotopy categories of cochain complexes. -/
 noncomputable def homotopyPushforwardRestrictionIso :

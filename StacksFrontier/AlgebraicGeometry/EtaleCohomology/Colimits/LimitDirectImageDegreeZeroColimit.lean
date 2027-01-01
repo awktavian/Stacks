@@ -57,6 +57,10 @@ the `h_{i, *}χ` of a unique `χ`.
 Tags covered: none.
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Scheme Opposite
@@ -108,7 +112,7 @@ theorem mapTranspose_hom_app (F : EtaleSheafSystem D AddCommGrpCat.{max u v + 1}
     z.hom.app (op Z)) ((congrArg ((smallEtaleAdjunctionAb (D.map a)).homEquiv _ _) h1).trans h2)
 
 variable {cX : Cone D} (E : PresentedSystem (c := cX) IsColimitPresentation)
-  [IsDirected I (· ≤ ·)] (i₀ : I) (W : (D.obj (op i₀)).Etale)
+  (i₀ : I) (W : (D.obj (op i₀)).Etale)
 
 /-- **The shifted transposed leg on sections over `W` is the leg on sections of
 `Stacks.EtaleCohomology.SmallEtaleLimitCohomology.qcqsSectionsLeg`.** -/
@@ -221,9 +225,10 @@ theorem existsUnique_levelMap (hσ : IsDirectImageFamily γ cS E σ) (i₀ : I) 
         (geIndexToBase i₀ j) (geIndexToBase i₀ k) (Subsingleton.elim _ _)))
     _ ?_ ?_ ?_ ?_ _ ?_
   · intro j j'
-    obtain ⟨m, h₁, h₂⟩ := directed_of (· ≤ ·) j.unop.1 j'.unop.1
-    exact ⟨op ⟨m, j.unop.2.trans h₁⟩, (homOfLE (show j.unop ≤ ⟨m, j.unop.2.trans h₁⟩ from h₁)).op,
-      (homOfLE (show j'.unop ≤ ⟨m, j.unop.2.trans h₁⟩ from h₂)).op, trivial⟩
+    obtain ⟨m, h₁, h₂⟩ := directed_of (· ≤ ·) j.unop.val j'.unop.val
+    exact ⟨op ⟨m, j.unop.property.trans h₁⟩,
+        (homOfLE (show j.unop ≤ ⟨m, j.unop.property.trans h₁⟩ from h₁)).op,
+      (homOfLE (show j'.unop ≤ ⟨m, j.unop.property.trans h₁⟩ from h₂)).op, trivial⟩
   · intro j k b
     refine ((smallEtalePushforward (γ.app (op i₀)) AddCommGrpCat.{max u v + 1}).map_comp _
       _).symm.trans (congrArg (smallEtalePushforward (γ.app (op i₀))
@@ -359,7 +364,7 @@ theorem existsUnique_directImage_desc [∀ {i j : Iᵒᵖ} (a : i ⟶ j), IsAffi
     exact (congrArg (directTransition γ AddCommGrpCat.{max u v + 1} E.sys (𝟙 i) ≫ ·)
       (hρ i.unop (𝟙 i))).trans (hσ (𝟙 i)).symm
   · refine hρu i.unop _ fun {m} a => ?_
-    show shiftLeg (c := cS) (legProjection γ cS hcS E) a ≫
+    change shiftLeg (c := cS) (legProjection γ cS hcS E) a ≫
         (smallEtalePushforward (cS.π.app (op i.unop)) AddCommGrpCat.{max u v + 1}).map χ' =
       shiftLeg (c := cS) σ a
     have hn := (coneProjectionComp AddCommGrpCat.{max u v + 1} cS a).hom.naturality χ'

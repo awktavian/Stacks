@@ -46,11 +46,11 @@ theorem integralClosedSubspacePushforward_apply_pushforward
     (W : IntegralClosedSubspace D.site D.base D.base_mem X) {k : ℤ}
     (c : CycleGroup D (W.subspace.ι ≫ sX) k)
     (Y' : IntegralClosedSubspace D.site D.base D.base_mem W.subspace.toFunctor) :
-    (integralClosedSubspacePushforward D sX hX W k c).1
+    (integralClosedSubspacePushforward D sX hX W k c).val
         (IntegralClosedSubspace.pushforward D.site D.base D.base_mem hX.1 W.isClosedSubspace.1
-          (D.isDecentSpace_of_isGood sX hX) W.isClosedSubspace.2 Y') = c.1 Y' :=
+          (D.isDecentSpace_of_isGood sX hX) W.isClosedSubspace.2 Y') = c.val Y' :=
   cycleClosedPushforward_apply_pushforward D hX.1 W.isClosedSubspace.1
-    (D.isDecentSpace_of_isGood sX hX) W.isClosedSubspace.2 c.1 Y'
+    (D.isDecentSpace_of_isGood sX hX) W.isClosedSubspace.2 c.val Y'
 
 /-- The coefficient of a pushforward along `W → X` vanishes at an integral closed subspace which
 is not the image of one of `W`. -/
@@ -59,9 +59,9 @@ theorem integralClosedSubspacePushforward_apply_of_forall_ne
     (c : CycleGroup D (W.subspace.ι ≫ sX) k) (Y : IntegralClosedSubspace D.site D.base D.base_mem X)
     (hY : ∀ Y', IntegralClosedSubspace.pushforward D.site D.base D.base_mem hX.1
       W.isClosedSubspace.1 (D.isDecentSpace_of_isGood sX hX) W.isClosedSubspace.2 Y' ≠ Y) :
-    (integralClosedSubspacePushforward D sX hX W k c).1 Y = 0 :=
+    (integralClosedSubspacePushforward D sX hX W k c).val Y = 0 :=
   cycleClosedPushforward_apply_of_forall_ne D hX.1 W.isClosedSubspace.1
-    (D.isDecentSpace_of_isGood sX hX) W.isClosedSubspace.2 c.1 Y hY
+    (D.isDecentSpace_of_isGood sX hX) W.isClosedSubspace.2 c.val Y hY
 
 /-- An integral closed subspace `Y'` of an integral closed subspace `W ⊆ X` of δ-dimension
 `k + 1` whose image in `X` has δ-dimension `k` is a prime divisor of `W`. -/
@@ -99,7 +99,7 @@ theorem canonicalDivisorCycleAt_apply_of_codimension_eq_one
     (hk : deltaDimensionClosed D sY hY Set.univ isClosed_univ = ((k + 1 : ℤ) : EInt))
     (P : IntegralClosedSubspace D.site D.base D.base_mem Y)
     (hP : codimension (integralClosedSubspaceSupport D.site D.base D.base_mem hY.1 P) = 1) :
-    (canonicalDivisorCycleAt D sY hY hintY M hM τ hτ hk).1 P =
+    (canonicalDivisorCycleAt D sY hY hintY M hM τ hτ hk).val P =
       haveI := fun W : PrimeDivisor D.site D.base D.base_mem Y =>
         W.nontrivial_genericHenselianLocalRing D.site D.base D.base_mem hY.1
           (isDecentSpace_of_isGood D sY hY) hintY
@@ -138,13 +138,13 @@ theorem canonicalPrincipalDivisorCycleAt_apply_of_codimension_eq_one
     (hk : deltaDimensionClosed D sY hY Set.univ isClosed_univ = ((k + 1 : ℤ) : EInt))
     (P : IntegralClosedSubspace D.site D.base D.base_mem Y)
     (hP : codimension (integralClosedSubspaceSupport D.site D.base D.base_mem hY.1 P) = 1) :
-    (canonicalPrincipalDivisorCycleAt D sY hY hintY f hk).1 P =
+    (canonicalPrincipalDivisorCycleAt D sY hY hintY f hk).val P =
       ordRationalFunction D.site D.base D.base_mem hY.1 hintY
         (hasEtaleLocalProperty_isLocallyNoetherian_of_isGood D sY hY) f
         (P.toPrimeDivisor D.site D.base D.base_mem hY.1 hP) := by
   unfold canonicalPrincipalDivisorCycleAt
   simp only
-  rw [principalDivisorCycleCoefficients, dif_pos hP]
+  rw [principalDivisorCycleCoefficients, dite_eq_left hP]
   rfl
 
 end Divisors

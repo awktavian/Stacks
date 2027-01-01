@@ -157,8 +157,8 @@ theorem properPushforward_flatPullback_apply (C : ChowSituation.{u}) {X Y : Sche
     (f : X ⟶ Y) [Flat f] [IsProper f] (hbase : f ≫ sY = sX)
     (hf : AlgebraicGeometry.RelativeDimension f 0) (k : ℤ) (α : CycleGroup C sY k) (y : Y) :
     (properPushforward C sX sY f hbase (k + ((0 : ℕ) : ℤ))
-          (flatPullback C sX sY f hbase 0 hf k α)).1 y =
-      α.1 y * ∑ᶠ x ∈ f.base ⁻¹' {y},
+          (flatPullback C sX sY f hbase 0 hf k α)).val y =
+      α.val y * ∑ᶠ x ∈ f.base ⁻¹' {y},
         flatPullbackWeight C sX f (k + ((0 : ℕ) : ℤ)) x * (f.residueDegree x : ℤ) := by
   rw [properPushforward_apply, mul_finsum_mem]
   refine finsum_mem_congr rfl fun x hx ↦ ?_
@@ -207,12 +207,12 @@ theorem properPushforward_flatPullback (C : ChowSituation.{u}) {X Y : Scheme.{u}
   apply Subtype.ext
   apply Function.locallyFinsuppWithin.ext
   intro y
-  have hsmul : ((d : ℤ) • α : CycleGroup C sY k).1 y = (d : ℤ) * α.1 y := rfl
+  have hsmul : ((d : ℤ) • α : CycleGroup C sY k).val y = (d : ℤ) * α.val y := rfl
   rw [val_cycleGroup_cast C sY hcast,
     properPushforward_flatPullback_apply C sX sY f hbase hf k α y, hsmul]
-  by_cases hy : α.1 y = 0
+  by_cases hy : α.val y = 0
   · rw [hy, zero_mul, mul_zero]
-  · rw [hdeg y ((mem_cyclesOfDimension_iff_forall_point C sY k α.1).1 α.2 y hy), mul_comm]
+  · rw [hdeg y ((mem_cyclesOfDimension_iff_forall_point C sY k α.val).1 α.property y hy), mul_comm]
 
 end Stacks.Chow
 

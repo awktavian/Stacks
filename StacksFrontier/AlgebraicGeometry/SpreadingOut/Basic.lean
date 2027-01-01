@@ -210,15 +210,15 @@ theorem exists_opens_cover_trivialization_of_fiber_subset_singleton {X Y : Schem
       (U : Set Y) ∩ (V : Set Y)ᶜ = {(t : Y)} ∧ (t : Y) ∈ U ∧
       Nonempty (Stacks.SheafDescent.Trivialization X.presheaf L.val (f ⁻¹ᵁ U)) := by
     intro t
-    obtain ⟨x, hx⟩ := hfib t t.2
-    obtain ⟨U₁, hU₁⟩ := exists_opens_inter_compl_eq_singleton V t.2
+    obtain ⟨x, hx⟩ := hfib t t.property
+    obtain ⟨U₁, hU₁⟩ := exists_opens_inter_compl_eq_singleton V t.property
     obtain ⟨U₂, htU₂, ⟨tw⟩⟩ :=
       exists_opens_trivialization_preimage_of_fiber_subset_singleton f L hL (t : Y) x hx
     have htU₁ : (t : Y) ∈ U₁ := (hU₁.ge rfl).1
     refine ⟨U₁ ⊓ U₂, ?_, ⟨htU₁, htU₂⟩, ⟨tw.comp (homOfLE ?_)⟩⟩
     · refine subset_antisymm (fun y hy ↦ hU₁.le ⟨hy.1.1, hy.2⟩) ?_
       rintro y rfl
-      exact ⟨⟨htU₁, htU₂⟩, t.2⟩
+      exact ⟨⟨htU₁, htU₂⟩, t.property⟩
     · exact f.preimage_mono inf_le_right
   choose U hUinter hUmem hUtriv using key
   refine ⟨U, hUmem, hUinter, ?_, hUtriv⟩

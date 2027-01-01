@@ -116,7 +116,7 @@ Then the following are equivalent:
 * (c) `X → S` is syntomic. -/
 @[stacks 0DZV "part (1)"]
 theorem factorsThrough_curvesSubstack_lci_tfae (S : BigFppfOver B integerBase hZ)
-    (z : BigFppfOver B S.left.1 S.left.2 ⥤ (curvesFiberedCategory B hZ).val.obj)
+    (z : BigFppfOver B S.left.obj S.left.property ⥤ (curvesFiberedCategory B hZ).val.obj)
     (hz : z ⋙ (curvesFiberedCategory B hZ).val.p = Over.map S.hom)
     (X : CurveFamily B hZ) (ξ : z.obj (Over.mk (𝟙 S.left)) ≅ X) :
     List.TFAE
@@ -144,7 +144,7 @@ theorem factorsThrough_curvesSubstack_lci_over_field_iff
     (hW : (BigFppfOver.toScheme B integerBase hZ).obj W = Spec (.of k))
     (hproper : IsProper ((BigFppfOver.toScheme B integerBase hZ).map g))
     (hdim : topologicalKrullDim ((BigFppfOver.toScheme B integerBase hZ).obj T) ≤ 1)
-    (z : BigFppfOver B W.left.1 W.left.2 ⥤ (curvesFiberedCategory B hZ).val.obj)
+    (z : BigFppfOver B W.left.obj W.left.property ⥤ (curvesFiberedCategory B hZ).val.obj)
     (hz : z ⋙ (curvesFiberedCategory B hZ).val.p = Over.map W.hom)
     (ξ : z.obj (Over.mk (𝟙 W.left)) ≅ curveFamilyOfSchemeMorphism B hZ g
       (flat_of_eq_spec_field _ k hW) hproper
@@ -193,7 +193,7 @@ are equivalent:
 * `X → S` is a local complete intersection morphism;
 * `X → S` is syntomic. -/
 theorem factorsThrough_curvesLciOpenSubstack_tfae (S : BigFppfOver B integerBase hZ)
-    (z : BigFppfOver B S.left.1 S.left.2 ⥤ 𝒳.val.val.obj)
+    (z : BigFppfOver B S.left.obj S.left.property ⥤ 𝒳.val.val.obj)
     (hz : z ⋙ 𝒳.val.val.p = Over.map S.hom)
     (X : CurveFamily B hZ) (ξ : F.obj (z.obj (Over.mk (𝟙 S.left))) ≅ X) :
     List.TFAE
@@ -220,7 +220,7 @@ theorem factorsThrough_curvesLciOpenSubstack_over_field_iff
     (hk : (BigFppfOver.toScheme B integerBase hZ).obj W = Spec (.of k))
     (hproper : IsProper ((BigFppfOver.toScheme B integerBase hZ).map g))
     (hdim : topologicalKrullDim ((BigFppfOver.toScheme B integerBase hZ).obj T) ≤ 1)
-    (z : BigFppfOver B W.left.1 W.left.2 ⥤ 𝒳.val.val.obj)
+    (z : BigFppfOver B W.left.obj W.left.property ⥤ 𝒳.val.val.obj)
     (hz : z ⋙ 𝒳.val.val.p = Over.map W.hom)
     (ξ : F.obj (z.obj (Over.mk (𝟙 W.left))) ≅
       curveFamilyOfSchemeMorphism B hZ g (flat_of_eq_spec_field _ k hk) hproper

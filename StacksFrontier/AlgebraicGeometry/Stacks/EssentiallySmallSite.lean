@@ -192,7 +192,7 @@ theorem essentiallySmall_obj
     (h : ∀ U : BigFppfOver B S hS, EssentiallySmall.{u} (𝒳.val.p.Fiber U)) :
     EssentiallySmall.{u} 𝒳.val.obj :=
   have := essentiallySmall_bigFppfOver B S hS
-  𝒳.2.essentiallySmall h
+  𝒳.property.essentiallySmall h
 
 /-- Every full subsite of the fppf site of a category fibred in groupoids over a big fppf
 category is essentially small once that site is.
@@ -214,7 +214,7 @@ theorem essentiallySmall_over_obj
     [EssentiallySmall.{u} B.Schemes] (x : 𝒳.val.obj) :
     EssentiallySmall.{u} (Over x) :=
   have := essentiallySmall_bigFppfOver B S hS
-  𝒳.2.essentiallySmall_over x
+  𝒳.property.essentiallySmall_over x
 
 /-- **Every slice of a full subsite of the fppf site is essentially small**, again with no
 hypothesis on the fibres.
@@ -231,4 +231,23 @@ theorem essentiallySmall_over_fullSubsite
 
 end AlgebraicGeometry.Stack
 
+end
+
+@[expose] public section
+open CategoryTheory CategoryTheory.Limits
+
+namespace AlgebraicGeometry.Stack
+universe u v w
+variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
+  {X : Type v} [Category.{w} X] (p : X ⥤ BigFppfOver B S hS) (hp : p.IsFiberedInGroupoids)
+  (τ : GrothendieckTopology B.Schemes) (hτ : τ ≤ B.topology) (P : ObjectProperty X)
+section
+variable [EssentiallySmall.{u} X]
+
+/-- A full subcategory of an essentially small category is essentially small. -/
+instance essentiallySmall_subsite : EssentiallySmall.{u} P.FullSubcategory :=
+  essentiallySmall_fullSubcategory P
+
+end
+end AlgebraicGeometry.Stack
 end

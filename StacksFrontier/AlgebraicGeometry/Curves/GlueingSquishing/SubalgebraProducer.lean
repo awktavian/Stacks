@@ -86,7 +86,7 @@ theorem isFinite_genSubalg {X : Scheme.{u}} (A : AlgebraSheaf X)
     (M : (AlgebraSheaf.underlyingModule A).Submodule)
     (hM : Stacks.AlgebraicGeometry.GabberColimit.IsCompatible
       (AlgebraSheaf.underlyingModule A)
-      fun U : X.affineOpens => Stacks.AlgebraicGeometry.SubmoduleGlueOpens.sections M U.1)
+      fun U : X.affineOpens => Stacks.AlgebraicGeometry.SubmoduleGlueOpens.sections M U.val)
     (hMqc : (M.toSheafOfModules : X.Modules).IsQuasicoherent)
     (hMft : (M.toSheafOfModules : X.Modules).IsFiniteType) :
     (AlgebraSheaf.Subalg.toAlgebraSheaf (genSubalg A M hM)).IsFinite :=

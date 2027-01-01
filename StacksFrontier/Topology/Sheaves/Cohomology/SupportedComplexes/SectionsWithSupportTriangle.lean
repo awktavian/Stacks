@@ -160,8 +160,8 @@ private noncomputable abbrev kInjectiveQ (X : RingedSpace.{u, u}) :
 private lemma kInjectiveQ_map_bijective (X : RingedSpace.{u, u})
     (I J : (kInjectiveObjects X).FullSubcategory) :
     Function.Bijective ((kInjectiveQ X).map : (I ⟶ J) → _) := by
-  let _ : CochainComplex.IsKInjective J.1.as := J.property.1
-  exact (CochainComplex.IsKInjective.Qh_map_bijective I.obj J.1.as).comp
+  let _ : CochainComplex.IsKInjective J.obj.as := J.property.1
+  exact (CochainComplex.IsKInjective.Qh_map_bijective I.obj J.obj.as).comp
     (Functor.FullyFaithful.ofFullyFaithful (kInjectiveObjects X).ι).homEquiv.bijective
 
 private lemma kInjectiveQ_full (X : RingedSpace.{u, u}) : (kInjectiveQ X).Full where
@@ -261,7 +261,7 @@ private lemma mapHomotopyQObjIso_naturalityNatTrans
           (G.mapHomotopyCategoryFactors c).hom.app K =
           (F.mapHomotopyCategoryFactors c).hom.app K ≫ qB.map τK := by
     dsimp [NatTrans.mapHomotopyCategory]
-    show qB.map τK ≫ 𝟙 _ = 𝟙 _ ≫ qB.map τK
+    change qB.map τK ≫ 𝟙 _ = 𝟙 _ ≫ qB.map τK
     cat_disch
   rw [mapHomotopyQObjIso_hom_app, mapHomotopyQObjIso_hom_app]
   calc
@@ -345,8 +345,8 @@ private noncomputable def sectionsWithSupportBoundaryOnKInjectives
     supportOnComplementKI X Z hZ ⟶
       sectionsWithSupportKI X Z hZ ⋙ shiftFunctor (DerivedGlobalModules X) (1 : ℤ) := by
   refine { app := fun I => ?_, naturality := ?_ }
-  · letI : ∀ n, Injective (I.1.as.X n) := I.property.2
-    let K : CochainComplex (ModuleSheaves X) ℤ := CategoryTheory.Quotient.as I.1
+  · letI : ∀ n, Injective (I.obj.as.X n) := I.property.2
+    let K : CochainComplex (ModuleSheaves X) ℤ := CategoryTheory.Quotient.as I.obj
     let hS := sectionsWithSupport_complex_shortExact X Z hZ K
     exact (mapHomotopyQObjIso (sectionsOnComplement X Z hZ) K).hom ≫
       DerivedCategory.triangleOfSESδ hS ≫
@@ -490,7 +490,7 @@ private noncomputable def canonicalRightDerivedOnKInjectivesIso
       (kInjectiveObjects X).ι ⋙ F := by
   let η := Functor.whiskerLeft (kInjectiveObjects X).ι (canonicalRightDerivedUnit X F)
   have (I : (kInjectiveObjects X).FullSubcategory) : IsIso (η.app I) :=
-    canonicalRightDerivedUnit_isIso X F I.1.as I.property.1
+    canonicalRightDerivedUnit_isIso X F I.obj.as I.property.1
   exact NatIso.ofComponents (fun I => (asIso (η.app I)).symm) (by
     intro I J f
     apply (cancel_mono (η.app J)).1
@@ -587,22 +587,22 @@ private lemma canonicalRightDerivedComparisonIso_naturality
       (canonicalRightDerivedUnit X F)
     let ηG := Functor.whiskerLeft (kInjectiveObjects X).ι
       (canonicalRightDerivedUnit X G)
-    have : IsIso (ηF.app I) := canonicalRightDerivedUnit_isIso X F I.1.as I.property.1
-    have : IsIso (ηG.app I) := canonicalRightDerivedUnit_isIso X G I.1.as I.property.1
+    have : IsIso (ηF.app I) := canonicalRightDerivedUnit_isIso X F I.obj.as I.property.1
+    have : IsIso (ηG.app I) := canonicalRightDerivedUnit_isIso X G I.obj.as I.property.1
     have hfac : ηF.app I ≫ δ.app ((kInjectiveQ X).obj I) =
-        τ.app I.1 ≫ ηG.app I := NatTrans.congr_app hδ I.1
-    show δ.app ((kInjectiveQ X).obj I) ≫ (asIso (ηG.app I)).inv =
-      (asIso (ηF.app I)).inv ≫ τ.app I.1
+        τ.app I.obj ≫ ηG.app I := NatTrans.congr_app hδ I.obj
+    change δ.app ((kInjectiveQ X).obj I) ≫ (asIso (ηG.app I)).inv =
+      (asIso (ηF.app I)).inv ≫ τ.app I.obj
     apply (cancel_epi (ηF.app I)).1
     apply (cancel_mono (ηG.app I)).1
     simpa [Category.assoc] using hfac
   ext K
   have hEi : δ.app ((kInjectiveQ X).obj (E.inverse.obj K)) ≫
       eG.hom.app (E.inverse.obj K) =
-      eF.hom.app (E.inverse.obj K) ≫ τ.app (E.inverse.obj K).1 :=
+      eF.hom.app (E.inverse.obj K) ≫ τ.app (E.inverse.obj K).obj :=
     NatTrans.congr_app hE (E.inverse.obj K)
-  show δ.app K ≫ (canonicalRightDerivedComparisonIso X G).hom.app K =
-    (canonicalRightDerivedComparisonIso X F).hom.app K ≫ τ.app (E.inverse.obj K).1
+  change δ.app K ≫ (canonicalRightDerivedComparisonIso X G).hom.app K =
+    (canonicalRightDerivedComparisonIso X F).hom.app K ≫ τ.app (E.inverse.obj K).obj
   rw [canonicalRightDerivedComparisonIso_hom_app,
     canonicalRightDerivedComparisonIso_hom_app]
   calc
@@ -613,7 +613,7 @@ private lemma canonicalRightDerivedComparisonIso_naturality
             comp_assoc_subst (δ.naturality (E.counitIso.inv.app K)).symm
               (eG.hom.app (E.inverse.obj K))
     _ = (canonicalRightDerived X F).map (E.counitIso.inv.app K) ≫
-          eF.hom.app (E.inverse.obj K) ≫ τ.app (E.inverse.obj K).1 :=
+          eF.hom.app (E.inverse.obj K) ≫ τ.app (E.inverse.obj K).obj :=
             congrArg ((canonicalRightDerived X F).map (E.counitIso.inv.app K) ≫ ·) hEi
     _ = _ := (Category.assoc _ _ _).symm
 
@@ -657,7 +657,7 @@ private lemma sectionsWithSupportTriangleOnKInjectives_distinguished
   | mk K =>
       let I : (kInjectiveObjects X).FullSubcategory :=
         ⟨(HomotopyCategory.quotient (ModuleSheaves X) (ComplexShape.up ℤ)).obj K, hI'⟩
-      show Triangle.mk
+      change Triangle.mk
           ((Functor.whiskerLeft (kInjectiveObjects X).ι
             (Functor.whiskerRight
               ((show sectionsWithSupport X Z hZ ⟶

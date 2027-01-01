@@ -65,7 +65,7 @@ theorem Functor.toRightDerivedZero_naturality_app {F G : C ⥤ D} [F.Additive] [
       InjectiveResolution.toRightDerivedZero'_comp_iCycles,
       InjectiveResolution.toRightDerivedZero'_comp_iCycles_assoc,
       NatTrans.mapHomologicalComplex_app_f, φ]
-    simpa using α.naturality (P.ι.f 0)
+    simp
   have hmap : (CochainComplex.isoHomologyπ₀
         ((F.mapHomologicalComplex (ComplexShape.up ℕ)).obj P.cocomplex)).hom ≫
         HomologicalComplex.homologyMap φ 0 =

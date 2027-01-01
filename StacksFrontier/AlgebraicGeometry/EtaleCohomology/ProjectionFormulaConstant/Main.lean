@@ -63,6 +63,17 @@ smaller universe entering through `ULift`.
 * [Stacks Project, Tag 0F11](https://stacks.math.columbia.edu/tag/0F11)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance] Stacks.EtaleCohomology.EtaleCoefficients.additive_pointModuleEquivalence
+attribute [local instance]
+  Stacks.EtaleCohomology.EtaleCoefficients.hasLeftDerivedFunctor_pullbackOnHomotopy_toPoint
+attribute [local instance] Stacks.EtaleCohomology.EtaleCoefficients.isEquivalence_pointDerived
+attribute [local instance]
+  Stacks.EtaleCohomology.EtaleCoefficients.isGrothendieckAbelian_ringedTopos
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite

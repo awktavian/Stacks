@@ -110,7 +110,7 @@ theorem isSumOfCharts_fracFG
         convert hs using 2
         omega
       obtain ⟨p, hp, q, hq, rfl⟩ := hred (a + b + 1) (by omega) s hs'
-      have hp' : p ∈ 𝒜 (a + (b + 1)) := by convert hp using 2; omega
+      have hp' : p ∈ 𝒜 (a + (b + 1)) := by convert hp using 2
       have hq' : q ∈ 𝒜 ((a + 1) + b) := by convert hq using 2; omega
       have key : fracFG 𝒜 hf hg (a + 1) (b + 1) (f * p + g * q) hs =
           fracFG 𝒜 hf hg a (b + 1) p hp' + fracFG 𝒜 hf hg (a + 1) b q hq' := by
@@ -150,7 +150,7 @@ variable {R : Type u} [CommRing R] (I : Ideal R)
 /-- A homogeneous element of degree `k` of the Rees algebra is `monomial k r` with `r ∈ Iᵏ`. -/
 theorem exists_eq_reesMonomial {k : ℕ} {s : reesAlgebra I} (hs : s ∈ reesGrading I k) :
     ∃ r : (I ^ k : Ideal R), s = (reesMonomial I k r : reesAlgebra I) :=
-  ⟨⟨((s : Polynomial R)).coeff k, s.2 k⟩, Subtype.ext (coe_eq_monomial I hs)⟩
+  ⟨⟨((s : Polynomial R)).coeff k, s.property k⟩, Subtype.ext (coe_eq_monomial I hs)⟩
 
 /-- If `I² ≤ (a, b) I`, then `Iᵏ⁺¹ ≤ (a, b) Iᵏ` for every `k ≥ 1`. -/
 theorem pow_succ_le_span_mul_pow {a b : R} (hsq : I ^ 2 ≤ Ideal.span {a, b} * I) :
@@ -176,13 +176,15 @@ theorem reesGrading_reduction {a b : R} (ha : a ∈ I) (hb : b ∈ I)
   obtain ⟨r₁, hr₁, r₂, hr₂, rfl⟩ := hr'
   obtain ⟨t₁, ht₁, rfl⟩ := Ideal.mem_span_singleton_mul.1 hr₁
   obtain ⟨t₂, ht₂, rfl⟩ := Ideal.mem_span_singleton_mul.1 hr₂
-  refine ⟨reesMonomial I k ⟨t₁, ht₁⟩, (reesMonomial I k ⟨t₁, ht₁⟩).2,
-    reesMonomial I k ⟨t₂, ht₂⟩, (reesMonomial I k ⟨t₂, ht₂⟩).2, ?_⟩
+  refine ⟨reesMonomial I k ⟨t₁, ht₁⟩, (reesMonomial I k ⟨t₁, ht₁⟩).property,
+    reesMonomial I k ⟨t₂, ht₂⟩, (reesMonomial I k ⟨t₂, ht₂⟩).property, ?_⟩
   apply Subtype.ext
   simp only [coe_reesMonomial, Subalgebra.coe_add, Subalgebra.coe_mul, coe_reesDegOne,
     Polynomial.monomial_mul_monomial, ← map_add]
   rw [add_comm 1 k]
 
+set_option maxHeartbeats 400000 in
+-- long chain of `rw`/`change` steps through sections of `Proj` of the Rees algebra
 open Stacks.Cohomology.CechSheaf Stacks.Cohomology.Basis in
 /-- **`H¹(Proj(⨁ Iᵏ), 𝒪) = 0` for an ideal with a two-generated reduction of reduction number
 one.** If `a, b ∈ I` and `I² ≤ (a, b) I`, then the two charts `D₊(a⁽¹⁾)`, `D₊(b⁽¹⁾)` cover the
@@ -202,15 +204,15 @@ theorem isZero_Hgroup_one_proj_reesGrading_of_sq_le {a b : R} (ha : a ∈ I) (hb
   let U₀ : (AlgebraicGeometry.Proj (reesGrading I)).Opens := Proj.basicOpen (reesGrading I) f
   let U₁ : (AlgebraicGeometry.Proj (reesGrading I)).Opens := Proj.basicOpen (reesGrading I) g
   have htop : U₀ ⊔ U₁ = ⊤ := by
-    have hgen := adjoin_range_reesDegOne_eq_top I (g := fun x : I => (x : R)) (fun x => x.2)
+    have hgen := adjoin_range_reesDegOne_eq_top I (g := fun x : I => (x : R)) (fun x => x.property)
       (by simp)
     have h := Proj.iSup_basicOpen_eq_top' (reesGrading I)
-      (fun x : I => (reesDegOne I x.2 : reesAlgebra I))
+      (fun x : I => (reesDegOne I x.property : reesAlgebra I))
       (fun x => ⟨1, reesDegOne_mem_reesGrading I _⟩) hgen
     refine top_le_iff.mp (h.symm.le.trans (iSup_le fun x => ?_))
     -- the square of a degree-one element lies in `(f, g)`
-    obtain ⟨p, -, q, -, hpq⟩ := hred 1 le_rfl ((reesDegOne I x.2) ^ 2)
-      (by simpa using SetLike.pow_mem_graded 2 (reesDegOne_mem_reesGrading I x.2))
+    obtain ⟨p, -, q, -, hpq⟩ := hred 1 le_rfl ((reesDegOne I x.property) ^ 2)
+      (by simpa using SetLike.pow_mem_graded 2 (reesDegOne_mem_reesGrading I x.property))
     intro z hz
     rw [← Proj.basicOpen_pow (reesGrading I) _ 2 two_pos, Proj.mem_basicOpen, hpq] at hz
     by_contra hcon
@@ -249,7 +251,7 @@ theorem isZero_Hgroup_one_proj_reesGrading_of_sq_le {a b : R} (ha : a ∈ I) (hb
   rw [e0, e1] at hd
   have hc : secToΓ c =
       (AlgebraicGeometry.Proj (reesGrading I)).presheaf.map (homOfLE hint.le).op d := by
-    show secToΓ c = ((AlgebraicGeometry.Proj (reesGrading I)).presheaf.map (homOfLE hint.ge).op ≫
+    change secToΓ c = ((AlgebraicGeometry.Proj (reesGrading I)).presheaf.map (homOfLE hint.ge).op ≫
       (AlgebraicGeometry.Proj (reesGrading I)).presheaf.map (homOfLE hint.le).op) (secToΓ c)
     rw [← Functor.map_comp]
     exact (ConcreteCategory.congr_hom
@@ -294,11 +296,11 @@ theorem nodalCenter_sq_le (π : R) {n : ℕ} (hn : 2 ≤ n) :
     omega
   have hc : p * p ^ (n - 1) ∈ J * I := Ideal.mul_mem_mul hpJ hpowI
   rw [pow_two]
-  show Ideal.span {p, x, y} * Ideal.span {p, x, y} ≤ J * I
+  change Ideal.span {p, x, y} * Ideal.span {p, x, y} ≤ J * I
   rw [Ideal.span_mul_span, Ideal.span_le]
   rintro _ ⟨s, hs, t, ht, rfl⟩
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hs ht
-  show s * t ∈ J * I
+  change s * t ∈ J * I
   rcases hs with rfl | rfl | rfl <;> rcases ht with rfl | rfl | rfl
   · exact Ideal.mul_mem_mul hpJ hpI
   · exact Ideal.mul_mem_mul hpJ hxI

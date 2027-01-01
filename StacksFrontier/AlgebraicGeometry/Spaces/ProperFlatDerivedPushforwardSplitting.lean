@@ -33,14 +33,21 @@ Let `f : X ⟶ Y` be a morphism of algebraic spaces over a scheme `S`.
 * [Stacks Project, Tag 0E6B](https://stacks.math.columbia.edu/tag/0E6B)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.isIso_representedAffineAssociatedAdjunction_unit
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
 universe u
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace AlgebraicGeometry.Space
 
@@ -54,13 +61,11 @@ def structureModuleIsoModulePushforward {X Y : AlgebraicSpaces B S hS} (f : X �
   Stacks.SheafOfModules.ChangeOfRings.unitRestrictScalarsIsoOfIsoAnySite
     (asIso (structureSharp B S hS f))
     ≪≫ (SheafOfModules.restrictScalars (structureSharp B S hS f)).mapIso
-      (Stacks.Sheaves.ToposPullback.pullbackModuleUnitIso (SmallEtale.topology B S hS Y.1)
+      (Stacks.Sheaves.ToposPullback.pullbackModuleUnitIso (SmallEtale.topology B S hS Y.obj)
         (smallEtaleDirectImage B S hS f)
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)))
+        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)))
 
 section Affine
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 -- global `HasDerivedCategory` instances in scope here (`Homology/DerivedCategory/LocallySmall` and
 -- others) compete with the standard model in which the derived functors used here are stated
@@ -82,7 +87,8 @@ theorem qcohDerived_derivedModulePushforward_structureModule
       ((derivedModulePushforward B S hS f).obj
         ((DerivedCategory.singleFunctor _ 0).obj (structureModule X))) :=
   qcohDerived_derivedModulePushforward_obj B S hS f hqc hqs _
-    (qcohDerived_singleFunctor_structureModule (B := B) (S := S) (hS := hS) (X := X.1) (hX := X.2))
+    (qcohDerived_singleFunctor_structureModule (B := B) (S := S) (hS := hS) (X := X.obj)
+        (hX := X.property))
 
 /-- **`RΓ(V, Rf_*𝒪_X)` lies in degrees `≥ 0`**, over `V = Spec A`. -/
 theorem isGE_representedAffineDerivedSections_derivedModulePushforward :
@@ -114,8 +120,6 @@ def homologyZeroDerivedSectionsDerivedModulePushforwardIso
 end Affine
 
 section BaseChange
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 -- global `HasDerivedCategory` instances in scope here (`Homology/DerivedCategory/LocallySmall` and
 -- others) compete with the standard model in which the derived functors used here are stated
@@ -212,8 +216,6 @@ end BaseChange
 
 section Charts
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 -- global `HasDerivedCategory` instances in scope here (`Homology/DerivedCategory/LocallySmall` and
 -- others) compete with the standard model in which the derived functors used here are stated
 attribute [-instance] Stacks.ModulesOnACategory.QuasiCoherentEquivalence.derivedPresheafCategory
@@ -241,7 +243,7 @@ variable {X Y : AlgebraicSpaces B S hS}
 
 /-- The base change of `f` to the basic-open chart `D(a)` of a chart `V` is the base change to
 `D(a)` of the base change of `f` to `V`. -/
-theorem isPullback_pullback_openChartInclusion (f : X ⟶ Y) {V W : SmallEtale B S hS Y.1}
+theorem isPullback_pullback_openChartInclusion (f : X ⟶ Y) {V W : SmallEtale B S hS Y.obj}
     (ι : W ⟶ V) :
     IsPullback (pullback.lift (pullback.fst f (chartToSpace B S hS Y W))
         (pullback.snd f (chartToSpace B S hS Y W) ≫ chartMap B S hS Y ι)
@@ -259,33 +261,34 @@ its base change `f_V` to every étale chart `V` of `Y` is quasi-compact and quas
 surjective.  Then every chart `U` of `Y` has a covering family of charts `V` over which
 `Rf_{V*}𝒪 ≅ 𝒪 ⊕ P` with `P` strictly perfect in degrees `≥ 1`. -/
 theorem exists_presieve_isStrictlyPerfect_iso_derivedModulePushforward_of_affine (f : X ⟶ Y)
-    (hqc : ∀ V : SmallEtale B S hS Y.1,
+    (hqc : ∀ V : SmallEtale B S hS Y.obj,
       IsQuasiCompact B S hS (pullback.snd f (chartToSpace B S hS Y V)).hom)
-    (hqs : ∀ V : SmallEtale B S hS Y.1,
+    (hqs : ∀ V : SmallEtale B S hS Y.obj,
       IsQuasiSeparated B S hS (pullback.snd f (chartToSpace B S hS Y V)).hom)
-    (hsharp : ∀ V : SmallEtale B S hS Y.1,
+    (hsharp : ∀ V : SmallEtale B S hS Y.obj,
       IsIso (structureSharp B S hS (pullback.snd f (chartToSpace B S hS Y V))))
-    (hperf : ∀ (V : SmallEtale B S hS Y.1),
-      (smallEtaleRingedSite B S hS (chartSpace B S hS Y V).1 (chartSpace B S hS Y V).2).IsPerfect
+    (hperf : ∀ (V : SmallEtale B S hS Y.obj),
+      (smallEtaleRingedSite B S hS (chartSpace B S hS Y V).obj
+          (chartSpace B S hS Y V).property).IsPerfect
         ((derivedModulePushforward B S hS (pullback.snd f (chartToSpace B S hS Y V))).obj
           ((DerivedCategory.singleFunctor _ 0).obj
             (structureModule (pullback f (chartToSpace B S hS Y V))))))
-    (hbase : ∀ (V : SmallEtale B S hS Y.1) [IsAffine (chartScheme V)]
+    (hbase : ∀ (V : SmallEtale B S hS Y.obj) [IsAffine (chartScheme V)]
       (p : Ideal Γ(chartScheme V, ⊤)) [p.IsPrime],
         StacksDraft.Perfect.CohomologyBaseChangeSurjective.{u, u} p
-          ((representedAffineDerivedSections B S hS ((SmallEtale.toOver B S hS Y.1).obj V)).obj
+          ((representedAffineDerivedSections B S hS ((SmallEtale.toOver B S hS Y.obj).obj V)).obj
             ((derivedModulePushforward B S hS (pullback.snd f (chartToSpace B S hS Y V))).obj
               ((DerivedCategory.singleFunctor _ 0).obj
                 (structureModule (pullback f (chartToSpace B S hS Y V)))))) 0)
-    (U : SmallEtale B S hS Y.1) :
-    ∃ R : Presieve U, Sieve.generate R ∈ SmallEtale.topology B S hS Y.1 U ∧
-      ∀ ⦃V : SmallEtale B S hS Y.1⦄ (g : V ⟶ U), R g →
-        ∃ P : CochainComplex (Modules.{u, u} B S hS (chartSpace B S hS Y V).1
-            (chartSpace B S hS Y V).2) ℤ,
+    (U : SmallEtale B S hS Y.obj) :
+    ∃ R : Presieve U, Sieve.generate R ∈ SmallEtale.topology B S hS Y.obj U ∧
+      ∀ ⦃V : SmallEtale B S hS Y.obj⦄ (g : V ⟶ U), R g →
+        ∃ P : CochainComplex (Modules.{u, u} B S hS (chartSpace B S hS Y V).obj
+            (chartSpace B S hS Y V).property) ℤ,
           IsStrictlyPerfect.{u + 1, u, u, u}
             ((Stacks.SheafOfModules.Tensor.ringSheaf
-              (smallEtaleRingedSite B S hS (chartSpace B S hS Y V).1
-                (chartSpace B S hS Y V).2).O)) P ∧ P.IsStrictlyGE 1 ∧
+              (smallEtaleRingedSite B S hS (chartSpace B S hS Y V).obj
+                (chartSpace B S hS Y V).property).O)) P ∧ P.IsStrictlyGE 1 ∧
           Nonempty ((derivedModulePushforward B S hS
               (pullback.snd f (chartToSpace B S hS Y V))).obj
                 ((DerivedCategory.singleFunctor _ 0).obj
@@ -298,31 +301,31 @@ theorem exists_presieve_isStrictlyPerfect_iso_derivedModulePushforward_of_affine
   obtain ⟨W, hW, hxW, -⟩ :=
     TopologicalSpace.Opens.isBasis_iff_nbhd.mp (chartScheme U).isBasis_affineOpens
       (show x ∈ (⊤ : (chartScheme U).Opens) from trivial)
-  let VW := openChart B S hS Y.1 U W
+  let VW := openChart B S hS Y.obj U W
   have : IsAffine (chartScheme VW) := hW
   have : IsIso (structureSharp B S hS (X := pullback f (chartToSpace B S hS Y VW))
-      (Y := ⟨yoneda.obj ((SmallEtale.toOver B S hS Y.1).obj VW),
-        isAlgebraicSpace_yoneda B S hS ((SmallEtale.toOver B S hS Y.1).obj VW)⟩)
+      (Y := ⟨yoneda.obj ((SmallEtale.toOver B S hS Y.obj).obj VW),
+        isAlgebraicSpace_yoneda B S hS ((SmallEtale.toOver B S hS Y.obj).obj VW)⟩)
       (pullback.snd f (chartToSpace B S hS Y VW))) := hsharp VW
   let x' : chartScheme VW := ⟨x, hxW⟩
   let p := ((chartScheme VW).toSpecΓ x').asIdeal
   have hK := StacksDraft.Perfect.isPseudoCoherent_of_isPerfect.{u, u} _
-    (isPerfect_representedAffineDerivedSections_obj B S hS ((SmallEtale.toOver B S hS Y.1).obj VW)
+    (isPerfect_representedAffineDerivedSections_obj B S hS ((SmallEtale.toOver B S hS Y.obj).obj VW)
       _ (hperf VW))
   obtain ⟨a, ha, h⟩ := exists_notMem_forall_isStrictlyPerfect_iso_derivedModulePushforward B S hS
-    (U := (SmallEtale.toOver B S hS Y.1).obj VW) (pullback.snd f (chartToSpace B S hS Y VW))
+    (U := (SmallEtale.toOver B S hS Y.obj).obj VW) (pullback.snd f (chartToSpace B S hS Y VW))
     (hqc VW) (hqs VW) p hK (hbase VW p)
-  let ι := openChartInclusion B S hS Y.1 VW ((chartScheme VW).basicOpen a)
-  have : IsAffine (chartScheme (openChart B S hS Y.1 VW ((chartScheme VW).basicOpen a))) :=
-    isAffine_chartScheme_openChart_basicOpen B S hS Y.1 VW inferInstance a
-  obtain ⟨P, hP, hP1, ⟨e⟩⟩ := h _ ((SmallEtale.toOver B S hS Y.1).map ι)
+  let ι := openChartInclusion B S hS Y.obj VW ((chartScheme VW).basicOpen a)
+  have : IsAffine (chartScheme (openChart B S hS Y.obj VW ((chartScheme VW).basicOpen a))) :=
+    isAffine_chartScheme_openChart_basicOpen B S hS Y.obj VW inferInstance a
+  obtain ⟨P, hP, hP1, ⟨e⟩⟩ := h _ ((SmallEtale.toOver B S hS Y.obj).map ι)
     (isEtale_chartMap B S hS Y ι)
     (isLocalization_away_representedAffineRingHom_openChartInclusion B S hS VW a)
     (pullback.snd f (chartToSpace B S hS Y _)) _
     (isPullback_pullback_openChartInclusion B S hS f ι)
   have hxa : x' ∈ (chartScheme VW).basicOpen a := by
     rwa [← Scheme.toSpecΓ_preimage_basicOpen]
-  refine ⟨_, ι ≫ openChartInclusion B S hS Y.1 U W,
+  refine ⟨_, ι ≫ openChartInclusion B S hS Y.obj U W,
     Sieve.le_generate _ _ _ ⟨P, hP, hP1, ⟨e⟩⟩, ⟨⟨x', hxa⟩, ?_⟩⟩
   rw [Functor.map_comp, Functor.map_comp, toScheme_map_toOver_map_openChartInclusion,
     toScheme_map_toOver_map_openChartInclusion]
@@ -333,7 +336,7 @@ quasi-compact and quasi-separated with invertible structure map. -/
 theorem isQuasiCompact_and_isQuasiSeparated_and_isIso_structureSharp_pullback_snd (f : X ⟶ Y)
     (hf : IsProper B S hS f.hom) (hfl : IsFlat B S hS f.hom)
     (hfp : IsFinitePresentation B S hS f.hom)
-    (h : ∀ p : FieldValuedPoint B S hS Y.1, Function.Bijective (algebraMap p.carrier
+    (h : ∀ p : FieldValuedPoint B S hS Y.obj, Function.Bijective (algebraMap p.carrier
       (globalFunctions B (Spec (.of p.carrier)) p.contained
         (fibreOverFieldValuedPoint B S hS f.hom p))))
     {Y' : AlgebraicSpaces B S hS} (g : Y' ⟶ Y) :

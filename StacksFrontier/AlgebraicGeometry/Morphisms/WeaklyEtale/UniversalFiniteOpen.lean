@@ -58,7 +58,7 @@ namespace AlgebraicGeometry
 bridge from an open subset of a fibre product to an idempotent of its coordinate algebra. -/
 private lemma isClopen_of_isFinite_opens {Z T : Scheme.{u}} (p : Z ⟶ T)
     [IsSeparated p] (U : Z.Opens) (hU : IsFinite (U.ι ≫ p)) : IsClopen (U : Set Z) := by
-  refine ⟨?_, U.2⟩
+  refine ⟨?_, U.is_open'⟩
   let : IsFinite (U.ι ≫ p) := hU
   let : IsFinite U.ι := IsFinite.of_comp U.ι p
   let : IsClosedImmersion U.ι :=
@@ -108,7 +108,7 @@ private lemma isOpenImmersion_specMap_of_isOpenEmbedding_comap
     refine ⟨⟨(Spec.map f).base (iU.base y), ?_⟩, rfl⟩
     change iU.base y ∈ (Spec.map f) ⁻¹ᵁ V
     rw [SpecMap_preimage_basicOpen]
-    exact y.2
+    exact y.property
   let j : U.toScheme ⟶ V.toScheme := IsOpenImmersion.lift iV (iU ≫ Spec.map f) hrange
   let ρ : CommRingCat.of (Localization.Away g) ⟶
       CommRingCat.of (Localization.Away (f.hom g)) :=
@@ -316,7 +316,7 @@ theorem exists_universal_finite_open_subscheme
   let Vbar : Zbar.Opens := eZbar.hom ⁻¹ᵁ PrimeSpectrum.basicOpen eUniv
   have hVbarClopen : IsClopen (Vbar : Set Zbar) := by
     have hBasic : IsClopen
-        (PrimeSpectrum.basicOpen eUniv).1 :=
+        (PrimeSpectrum.basicOpen eUniv).carrier :=
       PrimeSpectrum.isClopen_iff.mpr ⟨eUniv, hUnivIdem, rfl⟩
     exact hBasic.preimage (Scheme.homeoOfIso eZbar).continuous
   let fZbar : Zbar ⟶ Spec (CommRingCat.of Auniv) := pullback.snd fCA fUA
@@ -326,7 +326,7 @@ theorem exists_universal_finite_open_subscheme
   let badZ : Set Zbar :=
     (Vbar : Set Zbar) ∩ (iCBbar.opensRange : Set Zbar)ᶜ
   have hbadZ : IsClosed badZ :=
-    hVbarClopen.1.inter iCBbar.opensRange.2.isClosed_compl
+    hVbarClopen.1.inter iCBbar.opensRange.is_open'.isClosed_compl
   let bad : Set (Spec (CommRingCat.of Auniv)) := fZbar.base '' badZ
   have hbad : IsClosed bad := fZbar.isClosedMap badZ hbadZ
   let W : (Spec (CommRingCat.of Auniv)).Opens := ⟨badᶜ, hbad.isOpen_compl⟩

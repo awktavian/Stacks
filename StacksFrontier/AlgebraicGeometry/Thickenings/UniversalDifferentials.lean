@@ -108,17 +108,17 @@ private lemma isUniversalFirstOrderThickening_specMap_appLE
     {Z X Z' : Scheme.{u}} {h : Z ⟶ X} {i : Z ⟶ Z'} {h' : Z' ⟶ X}
     (hi : IsUniversalFirstOrderThickening h i h')
     (U : Z.affineOpens) (V : X.affineOpens) {O : Z'.Opens} (hO : IsAffineOpen O)
-    (hUO : i ⁻¹ᵁ O = U.1) (hOV : O ≤ h' ⁻¹ᵁ V.1) (hUV : U.1 ≤ h ⁻¹ᵁ V.1) :
-    IsUniversalFirstOrderThickening (Spec.map (h.appLE V.1 U.1 hUV))
-      (Spec.map (i.appLE O U.1 hUO.ge)) (Spec.map (h'.appLE V.1 O hOV)) := by
-  have := U.2
+    (hUO : i ⁻¹ᵁ O = U.val) (hOV : O ≤ h' ⁻¹ᵁ V.val) (hUV : U.val ≤ h ⁻¹ᵁ V.val) :
+    IsUniversalFirstOrderThickening (Spec.map (h.appLE V.val U.val hUV))
+      (Spec.map (i.appLE O U.val hUO.ge)) (Spec.map (h'.appLE V.val O hOV)) := by
+  have := U.property
   exact isUniversalFirstOrderThickening_transport
     (isUniversalFirstOrderThickening_resLE hi hUO hOV hUV)
-    U.2.isoSpec V.2.isoSpec hO.isoSpec _ _ _
-    (Scheme.Opens.toSpecΓ_SpecMap_appLE h V.1 U.1 hUV)
-    (Scheme.Opens.toSpecΓ_SpecMap_appLE i O U.1 hUO.ge)
-    (Scheme.Opens.toSpecΓ_SpecMap_appLE h' V.1 O hOV)
-    (isFirstOrderThickening_specMap_appLE i hi.isFirstOrderThickening U.1 O hO hUO.symm)
+    U.property.isoSpec V.property.isoSpec hO.isoSpec _ _ _
+    (Scheme.Opens.toSpecΓ_SpecMap_appLE h V.val U.val hUV)
+    (Scheme.Opens.toSpecΓ_SpecMap_appLE i O U.val hUO.ge)
+    (Scheme.Opens.toSpecΓ_SpecMap_appLE h' V.val O hOV)
+    (isFirstOrderThickening_specMap_appLE i hi.isFirstOrderThickening U.val O hO hUO.symm)
 
 /-! ### From the scheme-theoretic universal property to the ring-theoretic one -/
 
@@ -190,7 +190,7 @@ private theorem isUniversalFirstOrderThickening_extension
     ext r
     simp
   have hkerQ : RingHom.ker (Ideal.Quotient.mkₐ R I).toRingHom ^ 2 = ⊥ := by
-    show RingHom.ker (Ideal.Quotient.mk I) ^ 2 = ⊥
+    change RingHom.ker (Ideal.Quotient.mk I) ^ 2 = ⊥
     rw [Ideal.mk_ker, hI]
   have hjThick := isFirstOrderThickening_specMap
     (CommRingCat.ofHom (Ideal.Quotient.mkₐ R I).toRingHom)
@@ -242,7 +242,7 @@ private theorem isUniversalFirstOrderThickening_extension
           (Spec.map (CommRingCat.ofHom k.toRingHom) ≫ hB) =
             (CommRingCat.ofHom (algebraMap R P.Ring)) ≫
               CommRingCat.ofHom k.toRingHom := by
-        show Spec.preimage
+        change Spec.preimage
           (Spec.map (CommRingCat.ofHom k.toRingHom) ≫
             Spec.map (CommRingCat.ofHom (algebraMap R P.Ring))) = _
         rw [Spec.preimage_comp]
@@ -290,7 +290,7 @@ private lemma bijective_baseChange_of_bijective_liftBaseChange
     simp [he', LinearMap.liftBaseChange_tmul]
   have hb : Function.Bijective ((LinearMap.baseChange A
       ((KaehlerDifferential.map T T R B).liftBaseChange B)) ∘ e.symm) := by
-    show Function.Bijective ((LinearMap.baseChange A
+    change Function.Bijective ((LinearMap.baseChange A
       ((KaehlerDifferential.map T T R B).liftBaseChange B)).comp e.symm.toLinearMap)
     rw [he]
     exact hbij
@@ -351,8 +351,8 @@ private lemma isIso_of_isIso_app_basis {Z : Scheme.{u}} {ι : Type*} (B : ι →
 of the target and of the base containing its images, is a member of a basis of the topology. -/
 private lemma isBasis_compatibleAffineOpens {Z X S : Scheme.{u}} (h : Z ⟶ X) (p : X ⟶ S) :
     Opens.IsBasis (Set.range (fun U : { U : Z.affineOpens //
-      ∃ (V : X.affineOpens) (W : S.affineOpens), U.1 ≤ h ⁻¹ᵁ V.1 ∧ V.1 ≤ p ⁻¹ᵁ W.1 } =>
-      U.1.1)) := by
+      ∃ (V : X.affineOpens) (W : S.affineOpens), U.val ≤ h ⁻¹ᵁ V.val ∧ V.val ≤ p ⁻¹ᵁ W.val } =>
+      U.val.val)) := by
   rw [Opens.isBasis_iff_nbhd]
   intro O z hz
   obtain ⟨W, hW, hzW, -⟩ := Opens.isBasis_iff_nbhd.mp S.isBasis_affineOpens
@@ -390,45 +390,45 @@ private lemma bijective_app_pullback_relativeDifferentialsMap
     {Z X Z' S : Scheme.{u}} {h : Z ⟶ X} {i : Z ⟶ Z'} {h' : Z' ⟶ X}
     (hi : IsUniversalFirstOrderThickening h i h') (p : X ⟶ S)
     (U : Z.affineOpens) (V : X.affineOpens) (W : S.affineOpens)
-    {O : Z'.Opens} (hO : IsAffineOpen O) (hUO : i ⁻¹ᵁ O = U.1) (hOV : O ≤ h' ⁻¹ᵁ V.1)
-    (hUV : U.1 ≤ h ⁻¹ᵁ V.1) (hVW : V.1 ≤ p ⁻¹ᵁ W.1) :
+    {O : Z'.Opens} (hO : IsAffineOpen O) (hUO : i ⁻¹ᵁ O = U.val) (hOV : O ≤ h' ⁻¹ᵁ V.val)
+    (hUV : U.val ≤ h ⁻¹ᵁ V.val) (hVW : V.val ≤ p ⁻¹ᵁ W.val) :
     Function.Bijective (((Scheme.Modules.pullback i).map
-      (Scheme.Hom.relativeDifferentialsMap h' p (h' ≫ p) (𝟙 S) (by simp))).app U.1) := by
+      (Scheme.Hom.relativeDifferentialsMap h' p (h' ≫ p) (𝟙 S) (by simp))).app U.val) := by
   have hcomm : h' ≫ p = (h' ≫ p) ≫ 𝟙 S := by simp
   have hcommi : i ≫ h' = h ≫ 𝟙 X := by rw [hi.inclusion_toBase, Category.comp_id]
   have hcommh : h ≫ p = (h ≫ p) ≫ 𝟙 S := by simp
-  have hOW : O ≤ (h' ≫ p) ⁻¹ᵁ W.1 := hOV.trans (Scheme.Hom.preimage_mono h' hVW)
-  have hUW : U.1 ≤ (h ≫ p) ⁻¹ᵁ W.1 := hUV.trans (Scheme.Hom.preimage_mono h hVW)
-  let : Algebra Γ(S, W.1) Γ(X, V.1) := (p.appLE W.1 V.1 hVW).hom.toAlgebra
-  let : Algebra Γ(X, V.1) Γ(Z', O) := (h'.appLE V.1 O hOV).hom.toAlgebra
-  let : Algebra Γ(S, W.1) Γ(Z', O) := ((h' ≫ p).appLE W.1 O hOW).hom.toAlgebra
-  let : Algebra Γ(X, V.1) Γ(Z, U.1) := (h.appLE V.1 U.1 hUV).hom.toAlgebra
-  let : Algebra Γ(Z', O) Γ(Z, U.1) := (i.appLE O U.1 hUO.ge).hom.toAlgebra
-  let : Algebra Γ(S, W.1) Γ(Z, U.1) := ((h ≫ p).appLE W.1 U.1 hUW).hom.toAlgebra
-  have : IsScalarTower Γ(S, W.1) Γ(X, V.1) Γ(Z', O) :=
-    AffineDifferentials.isScalarTower_appLE h' p (h' ≫ p) hcomm W.1 V.1 O hVW hOV hOW
-  have : IsScalarTower Γ(S, W.1) Γ(X, V.1) Γ(Z, U.1) :=
-    AffineDifferentials.isScalarTower_appLE h p (h ≫ p) hcommh W.1 V.1 U.1 hVW hUV hUW
-  have : IsScalarTower Γ(X, V.1) Γ(Z', O) Γ(Z, U.1) :=
-    AffineDifferentials.isScalarTower_appLE i h' h hcommi V.1 O U.1 hOV hUO.ge hUV
-  let q : Γ(Z', O) →ₐ[Γ(X, V.1)] Γ(Z, U.1) :=
-    { toRingHom := (i.appLE O U.1 hUO.ge).hom
+  have hOW : O ≤ (h' ≫ p) ⁻¹ᵁ W.val := hOV.trans (Scheme.Hom.preimage_mono h' hVW)
+  have hUW : U.val ≤ (h ≫ p) ⁻¹ᵁ W.val := hUV.trans (Scheme.Hom.preimage_mono h hVW)
+  let : Algebra Γ(S, W.val) Γ(X, V.val) := (p.appLE W.val V.val hVW).hom.toAlgebra
+  let : Algebra Γ(X, V.val) Γ(Z', O) := (h'.appLE V.val O hOV).hom.toAlgebra
+  let : Algebra Γ(S, W.val) Γ(Z', O) := ((h' ≫ p).appLE W.val O hOW).hom.toAlgebra
+  let : Algebra Γ(X, V.val) Γ(Z, U.val) := (h.appLE V.val U.val hUV).hom.toAlgebra
+  let : Algebra Γ(Z', O) Γ(Z, U.val) := (i.appLE O U.val hUO.ge).hom.toAlgebra
+  let : Algebra Γ(S, W.val) Γ(Z, U.val) := ((h ≫ p).appLE W.val U.val hUW).hom.toAlgebra
+  have : IsScalarTower Γ(S, W.val) Γ(X, V.val) Γ(Z', O) :=
+    AffineDifferentials.isScalarTower_appLE h' p (h' ≫ p) hcomm W.val V.val O hVW hOV hOW
+  have : IsScalarTower Γ(S, W.val) Γ(X, V.val) Γ(Z, U.val) :=
+    AffineDifferentials.isScalarTower_appLE h p (h ≫ p) hcommh W.val V.val U.val hVW hUV hUW
+  have : IsScalarTower Γ(X, V.val) Γ(Z', O) Γ(Z, U.val) :=
+    AffineDifferentials.isScalarTower_appLE i h' h hcommi V.val O U.val hOV hUO.ge hUV
+  let q : Γ(Z', O) →ₐ[Γ(X, V.val)] Γ(Z, U.val) :=
+    { toRingHom := (i.appLE O U.val hUO.ge).hom
       commutes' := fun r =>
-        (congrArg (fun g : Γ(X, V.1) →+* Γ(Z, U.1) => g r)
-          (AffineDifferentials.appLE_eq_comp_appLE i h' h hcommi V.1 O U.1
+        (congrArg (fun g : Γ(X, V.val) →+* Γ(Z, U.val) => g r)
+          (AffineDifferentials.appLE_eq_comp_appLE i h' h hcommi V.val O U.val
             hOV hUO.ge hUV)).symm }
   have hq : Function.Surjective q := by
     have : IsClosedImmersion i := hi.isFirstOrderThickening.1
-    have : IsIso (homOfLE hUO.ge : U.1 ⟶ i ⁻¹ᵁ O) := by
-      rw [show (homOfLE hUO.ge : U.1 ⟶ i ⁻¹ᵁ O) = eqToHom hUO.symm from
+    have : IsIso (homOfLE hUO.ge : U.val ⟶ i ⁻¹ᵁ O) := by
+      rw [show (homOfLE hUO.ge : U.val ⟶ i ⁻¹ᵁ O) = eqToHom hUO.symm from
         Subsingleton.elim _ _]
       infer_instance
     exact (ConcreteCategory.bijective_of_isIso (Z.presheaf.map (homOfLE hUO.ge).op)).2.comp
       (i.app_surjective O hO)
-  have hbase : Function.Bijective (LinearMap.baseChange Γ(Z, U.1)
-      (KaehlerDifferential.mapBaseChange Γ(S, W.1) Γ(X, V.1) Γ(Z', O))) :=
+  have hbase : Function.Bijective (LinearMap.baseChange Γ(Z, U.val)
+      (KaehlerDifferential.mapBaseChange Γ(S, W.val) Γ(X, V.val) Γ(Z', O))) :=
     bijective_baseChange_mapBaseChange q hq rfl
-      (AffineDifferentials.appLE_eq_comp_appLE h' p (h' ≫ p) hcomm W.1 V.1 O hVW hOV hOW)
+      (AffineDifferentials.appLE_eq_comp_appLE h' p (h' ≫ p) hcomm W.val V.val O hVW hOV hOW)
       (isUniversalFirstOrderThickening_specMap_appLE hi U V hO hUO hOV hUV)
   have hMqc : (Scheme.Hom.relativeDifferentials p).IsQuasicoherent :=
     Scheme.Hom.isQuasicoherent_relativeDifferentials p
@@ -438,124 +438,123 @@ private lemma bijective_app_pullback_relativeDifferentialsMap
       (Scheme.Hom.relativeDifferentials p)).IsQuasicoherent :=
     AffineBaseChange.isQuasicoherent_pullback h' (Scheme.Hom.relativeDifferentials p)
   have hkO : Function.Bijective
-      (AffineDifferentials.kaehlerToSections (h' ≫ p) W.1 O hOW).hom := by
-    have := AffineDifferentialsIso.isIso_kaehlerToSections (h' ≫ p) hO hOW W.2
+      (AffineDifferentials.kaehlerToSections (h' ≫ p) W.val O hOW).hom := by
+    have := AffineDifferentialsIso.isIso_kaehlerToSections (h' ≫ p) hO hOW W.property
     exact ConcreteCategory.bijective_of_isIso _
   have hkV : Function.Bijective
-      (AffineDifferentials.kaehlerToSections p W.1 V.1 hVW).hom := by
-    have := AffineDifferentialsIso.isIso_kaehlerToSections p V.2 hVW W.2
+      (AffineDifferentials.kaehlerToSections p W.val V.val hVW).hom := by
+    have := AffineDifferentialsIso.isIso_kaehlerToSections p V.property hVW W.property
     exact ConcreteCategory.bijective_of_isIso _
-  let kOeq : Ω[Γ(Z', O)⁄Γ(S, W.1)] ≃ₗ[Γ(Z', O)]
+  let kOeq : Ω[Γ(Z', O)⁄Γ(S, W.val)] ≃ₗ[Γ(Z', O)]
       Γ(Scheme.Hom.relativeDifferentials (h' ≫ p), O) :=
     LinearEquiv.ofBijective
-      (AffineDifferentials.kaehlerToSections (h' ≫ p) W.1 O hOW).hom hkO
-  let kVeq : Ω[Γ(X, V.1)⁄Γ(S, W.1)] ≃ₗ[Γ(X, V.1)]
-      Γ(Scheme.Hom.relativeDifferentials p, V.1) :=
+      (AffineDifferentials.kaehlerToSections (h' ≫ p) W.val O hOW).hom hkO
+  let kVeq : Ω[Γ(X, V.val)⁄Γ(S, W.val)] ≃ₗ[Γ(X, V.val)]
+      Γ(Scheme.Hom.relativeDifferentials p, V.val) :=
     LinearEquiv.ofBijective
-      (AffineDifferentials.kaehlerToSections p W.1 V.1 hVW).hom hkV
-  let : Module Γ(X, V.1) Γ((Scheme.Modules.pullback h').obj
+      (AffineDifferentials.kaehlerToSections p W.val V.val hVW).hom hkV
+  let : Module Γ(X, V.val) Γ((Scheme.Modules.pullback h').obj
       (Scheme.Hom.relativeDifferentials p), O) :=
-    Module.compHom _ (algebraMap Γ(X, V.1) Γ(Z', O))
-  have : IsScalarTower Γ(X, V.1) Γ(Z', O) Γ((Scheme.Modules.pullback h').obj
+    Module.compHom _ (algebraMap Γ(X, V.val) Γ(Z', O))
+  have : IsScalarTower Γ(X, V.val) Γ(Z', O) Γ((Scheme.Modules.pullback h').obj
       (Scheme.Hom.relativeDifferentials p), O) :=
     IsScalarTower.of_algebraMap_smul (fun _ _ => rfl)
-  let ρ : Γ(Scheme.Hom.relativeDifferentials p, V.1) →ₗ[Γ(X, V.1)]
+  let ρ : Γ(Scheme.Hom.relativeDifferentials p, V.val) →ₗ[Γ(X, V.val)]
       Γ((Scheme.Modules.pullback h').obj (Scheme.Hom.relativeDifferentials p), O) :=
-    { toFun := pullbackSectionHom h' (Scheme.Hom.relativeDifferentials p) V.1 O hOV
+    { toFun := pullbackSectionHom h' (Scheme.Hom.relativeDifferentials p) V.val O hOV
       map_add' := fun a b => map_add _ a b
       map_smul' := fun r a =>
-        pullbackSectionHom_smul h' (Scheme.Hom.relativeDifferentials p) V.1 O hOV r a }
+        pullbackSectionHom_smul h' (Scheme.Hom.relativeDifferentials p) V.val O hOV r a }
   have hbc : IsBaseChange Γ(Z', O) ρ :=
-    ModuleCat.isBaseChange_of_extendScalarsIso (h'.appLE V.1 O hOV).hom rfl
-      (affinePullbackSectionsBaseChangeIso h' (Scheme.Hom.relativeDifferentials p) V.2 hO hOV)
+    ModuleCat.isBaseChange_of_extendScalarsIso (h'.appLE V.val O hOV).hom rfl
+      (affinePullbackSectionsBaseChangeIso h' (Scheme.Hom.relativeDifferentials p)
+          V.property hO hOV)
       ρ (fun m => affinePullbackSectionsBaseChangeIso_one_tmul h'
-        (Scheme.Hom.relativeDifferentials p) V.2 hO hOV m)
+        (Scheme.Hom.relativeDifferentials p) V.property hO hOV m)
   let Teq := (TensorProduct.AlgebraTensorModule.congr
     (LinearEquiv.refl Γ(Z', O) Γ(Z', O)) kVeq).trans hbc.equiv
-  have hTeq : ∀ x : Ω[Γ(X, V.1)⁄Γ(S, W.1)],
+  have hTeq : ∀ x : Ω[Γ(X, V.val)⁄Γ(S, W.val)],
       Teq ((1 : Γ(Z', O)) ⊗ₜ x) = ρ (kVeq x) := by
     intro x
-    show hbc.equiv ((1 : Γ(Z', O)) ⊗ₜ kVeq x) = ρ (kVeq x)
+    change hbc.equiv ((1 : Γ(Z', O)) ⊗ₜ kVeq x) = ρ (kVeq x)
     rw [hbc.equiv_tmul, one_smul]
   have hmatrix := AffineDifferentials.relativeDifferentialsMap_app_eq_mapBaseChange
-    h' p (h' ≫ p) hcomm W.1 V.1 O hVW hOV hOW Teq.toLinearMap kOeq.toLinearMap
-    (fun a => (hTeq (KaehlerDifferential.D Γ(S, W.1) Γ(X, V.1) a)).trans
-      (congrArg ρ (AffineDifferentials.kaehlerToSections_d p W.1 V.1 hVW a)))
-    (fun c => AffineDifferentials.kaehlerToSections_d (h' ≫ p) W.1 O hOW c)
+    h' p (h' ≫ p) hcomm W.val V.val O hVW hOV hOW Teq.toLinearMap kOeq.toLinearMap
+    (fun a => (hTeq (KaehlerDifferential.D Γ(S, W.val) Γ(X, V.val) a)).trans
+      (congrArg ρ (AffineDifferentials.kaehlerToSections_d p W.val V.val hVW a)))
+    (fun c => AffineDifferentials.kaehlerToSections_d (h' ≫ p) W.val O hOW c)
   set c := Scheme.Hom.relativeDifferentialsMap h' p (h' ≫ p) (𝟙 S) hcomm with hc
   let Φ := TensorProduct.AlgebraTensorModule.congr
-    (LinearEquiv.refl Γ(Z, U.1) Γ(Z, U.1)) Teq
+    (LinearEquiv.refl Γ(Z, U.val) Γ(Z, U.val)) Teq
   let Ψ := TensorProduct.AlgebraTensorModule.congr
-    (LinearEquiv.refl Γ(Z, U.1) Γ(Z, U.1)) kOeq
-  have hsq : ∀ z, LinearMap.baseChange Γ(Z, U.1) (sectionsLinearMap c O) (Φ z) =
-      Ψ (LinearMap.baseChange Γ(Z, U.1)
-        (KaehlerDifferential.mapBaseChange Γ(S, W.1) Γ(X, V.1) Γ(Z', O)) z) := by
+    (LinearEquiv.refl Γ(Z, U.val) Γ(Z, U.val)) kOeq
+  have hsq : ∀ z, LinearMap.baseChange Γ(Z, U.val) (sectionsLinearMap c O) (Φ z) =
+      Ψ (LinearMap.baseChange Γ(Z, U.val)
+        (KaehlerDifferential.mapBaseChange Γ(S, W.val) Γ(X, V.val) Γ(Z', O)) z) := by
     intro z
-    induction z using TensorProduct.induction_on with
-    | zero => simp only [map_zero]
+    induction z using TensorProduct.inductionOn with
     | tmul a t =>
-        show LinearMap.baseChange Γ(Z, U.1) (sectionsLinearMap c O) (a ⊗ₜ Teq t) = _
+        change LinearMap.baseChange Γ(Z, U.val) (sectionsLinearMap c O) (a ⊗ₜ Teq t) = _
         rw [LinearMap.baseChange_tmul, show sectionsLinearMap c O (Teq t) = kOeq
-          (KaehlerDifferential.mapBaseChange Γ(S, W.1) Γ(X, V.1) Γ(Z', O) t) from hmatrix t]
+          (KaehlerDifferential.mapBaseChange Γ(S, W.val) Γ(X, V.val) Γ(Z', O) t) from hmatrix t]
         rfl
     | add z₁ z₂ h₁ h₂ => simp only [map_add, h₁, h₂]
-  have hbij : Function.Bijective (LinearMap.baseChange Γ(Z, U.1) (sectionsLinearMap c O)) := by
+  have hbij : Function.Bijective (LinearMap.baseChange Γ(Z, U.val) (sectionsLinearMap c O)) := by
     have hcomp : Function.Bijective
-        ((LinearMap.baseChange Γ(Z, U.1) (sectionsLinearMap c O)) ∘ Φ) := by
-      have hfe : ((LinearMap.baseChange Γ(Z, U.1) (sectionsLinearMap c O)) ∘ Φ) =
-          Ψ ∘ (LinearMap.baseChange Γ(Z, U.1)
-            (KaehlerDifferential.mapBaseChange Γ(S, W.1) Γ(X, V.1) Γ(Z', O))) :=
+        ((LinearMap.baseChange Γ(Z, U.val) (sectionsLinearMap c O)) ∘ Φ) := by
+      have hfe : ((LinearMap.baseChange Γ(Z, U.val) (sectionsLinearMap c O)) ∘ Φ) =
+          Ψ ∘ (LinearMap.baseChange Γ(Z, U.val)
+            (KaehlerDifferential.mapBaseChange Γ(S, W.val) Γ(X, V.val) Γ(Z', O))) :=
         funext hsq
       rw [hfe]
       exact Ψ.bijective.comp hbase
     exact (EquivLike.bijective_comp Φ _).mp hcomp
   let : Module Γ(Z', O) Γ((Scheme.Modules.pullback i).obj ((Scheme.Modules.pullback h').obj
-      (Scheme.Hom.relativeDifferentials p)), U.1) :=
-    Module.compHom _ (algebraMap Γ(Z', O) Γ(Z, U.1))
-  have : IsScalarTower Γ(Z', O) Γ(Z, U.1) Γ((Scheme.Modules.pullback i).obj
-      ((Scheme.Modules.pullback h').obj (Scheme.Hom.relativeDifferentials p)), U.1) :=
+      (Scheme.Hom.relativeDifferentials p)), U.val) :=
+    Module.compHom _ (algebraMap Γ(Z', O) Γ(Z, U.val))
+  have : IsScalarTower Γ(Z', O) Γ(Z, U.val) Γ((Scheme.Modules.pullback i).obj
+      ((Scheme.Modules.pullback h').obj (Scheme.Hom.relativeDifferentials p)), U.val) :=
     IsScalarTower.of_algebraMap_smul (fun _ _ => rfl)
   let : Module Γ(Z', O) Γ((Scheme.Modules.pullback i).obj
-      (Scheme.Hom.relativeDifferentials (h' ≫ p)), U.1) :=
-    Module.compHom _ (algebraMap Γ(Z', O) Γ(Z, U.1))
-  have : IsScalarTower Γ(Z', O) Γ(Z, U.1) Γ((Scheme.Modules.pullback i).obj
-      (Scheme.Hom.relativeDifferentials (h' ≫ p)), U.1) :=
+      (Scheme.Hom.relativeDifferentials (h' ≫ p)), U.val) :=
+    Module.compHom _ (algebraMap Γ(Z', O) Γ(Z, U.val))
+  have : IsScalarTower Γ(Z', O) Γ(Z, U.val) Γ((Scheme.Modules.pullback i).obj
+      (Scheme.Hom.relativeDifferentials (h' ≫ p)), U.val) :=
     IsScalarTower.of_algebraMap_smul (fun _ _ => rfl)
   let ρ₂ : Γ((Scheme.Modules.pullback h').obj (Scheme.Hom.relativeDifferentials p), O)
       →ₗ[Γ(Z', O)] Γ((Scheme.Modules.pullback i).obj ((Scheme.Modules.pullback h').obj
-        (Scheme.Hom.relativeDifferentials p)), U.1) :=
+        (Scheme.Hom.relativeDifferentials p)), U.val) :=
     { toFun := pullbackSectionHom i ((Scheme.Modules.pullback h').obj
-        (Scheme.Hom.relativeDifferentials p)) O U.1 hUO.ge
+        (Scheme.Hom.relativeDifferentials p)) O U.val hUO.ge
       map_add' := fun a b => map_add _ a b
       map_smul' := fun r a => pullbackSectionHom_smul i ((Scheme.Modules.pullback h').obj
-        (Scheme.Hom.relativeDifferentials p)) O U.1 hUO.ge r a }
+        (Scheme.Hom.relativeDifferentials p)) O U.val hUO.ge r a }
   let ρ₃ : Γ(Scheme.Hom.relativeDifferentials (h' ≫ p), O) →ₗ[Γ(Z', O)]
       Γ((Scheme.Modules.pullback i).obj
-        (Scheme.Hom.relativeDifferentials (h' ≫ p)), U.1) :=
-    { toFun := pullbackSectionHom i (Scheme.Hom.relativeDifferentials (h' ≫ p)) O U.1 hUO.ge
+        (Scheme.Hom.relativeDifferentials (h' ≫ p)), U.val) :=
+    { toFun := pullbackSectionHom i (Scheme.Hom.relativeDifferentials (h' ≫ p)) O U.val hUO.ge
       map_add' := fun a b => map_add _ a b
       map_smul' := fun r a => pullbackSectionHom_smul i
-        (Scheme.Hom.relativeDifferentials (h' ≫ p)) O U.1 hUO.ge r a }
-  have hbc₂ : IsBaseChange Γ(Z, U.1) ρ₂ :=
+        (Scheme.Hom.relativeDifferentials (h' ≫ p)) O U.val hUO.ge r a }
+  have hbc₂ : IsBaseChange Γ(Z, U.val) ρ₂ :=
     isBaseChange_pullbackSection i ((Scheme.Modules.pullback h').obj
-      (Scheme.Hom.relativeDifferentials p)) hO U.2 hUO.ge rfl ρ₂ (fun _ => rfl)
-  have hbc₃ : IsBaseChange Γ(Z, U.1) ρ₃ :=
-    isBaseChange_pullbackSection i (Scheme.Hom.relativeDifferentials (h' ≫ p)) hO U.2
+      (Scheme.Hom.relativeDifferentials p)) hO U.property hUO.ge rfl ρ₂ (fun _ => rfl)
+  have hbc₃ : IsBaseChange Γ(Z, U.val) ρ₃ :=
+    isBaseChange_pullbackSection i (Scheme.Hom.relativeDifferentials (h' ≫ p)) hO U.property
       hUO.ge rfl ρ₃ (fun _ => rfl)
-  have hkey : ∀ z, sectionsLinearMap ((Scheme.Modules.pullback i).map c) U.1 (hbc₂.equiv z) =
-      hbc₃.equiv (LinearMap.baseChange Γ(Z, U.1) (sectionsLinearMap c O) z) := by
+  have hkey : ∀ z, sectionsLinearMap ((Scheme.Modules.pullback i).map c) U.val (hbc₂.equiv z) =
+      hbc₃.equiv (LinearMap.baseChange Γ(Z, U.val) (sectionsLinearMap c O) z) := by
     intro z
-    induction z using TensorProduct.induction_on with
-    | zero => simp only [map_zero]
+    induction z using TensorProduct.inductionOn with
     | tmul a m =>
         rw [hbc₂.equiv_tmul, LinearMap.baseChange_tmul, hbc₃.equiv_tmul, map_smul]
         exact congrArg (fun y => a • y)
-          (Scheme.Modules.pullbackSection_naturality i c O U.1 hUO.ge m)
+          (Scheme.Modules.pullbackSection_naturality i c O U.val hUO.ge m)
     | add z₁ z₂ h₁ h₂ => simp only [map_add, h₁, h₂]
   refine (EquivLike.bijective_comp hbc₂.equiv
-    (sectionsLinearMap ((Scheme.Modules.pullback i).map c) U.1)).mp ?_
-  rw [show (sectionsLinearMap ((Scheme.Modules.pullback i).map c) U.1) ∘ hbc₂.equiv =
-      hbc₃.equiv ∘ (LinearMap.baseChange Γ(Z, U.1) (sectionsLinearMap c O)) from funext hkey]
+    (sectionsLinearMap ((Scheme.Modules.pullback i).map c) U.val)).mp ?_
+  rw [show (sectionsLinearMap ((Scheme.Modules.pullback i).map c) U.val) ∘ hbc₂.equiv =
+      hbc₃.equiv ∘ (LinearMap.baseChange Γ(Z, U.val) (sectionsLinearMap c O)) from funext hkey]
   exact hbc₃.equiv.bijective.comp hbij
 
 /-! ### The main result -/
@@ -574,16 +573,16 @@ public theorem isIso_thickeningRelativeDifferentialsMap {Z X Z' S : Scheme.{u}} 
     {i : Z ⟶ Z'} {h' : Z' ⟶ X} (hi : IsUniversalFirstOrderThickening h i h') (p : X ⟶ S) :
     IsIso (Scheme.Hom.thickeningRelativeDifferentialsMap i h' p) := by
   refine isIso_of_isIso_app_basis _ (isBasis_compatibleAffineOpens h p) _ (fun U => ?_)
-  obtain ⟨V, W, hUV, hVW⟩ := U.2
+  obtain ⟨V, W, hUV, hVW⟩ := U.property
   let t : UniversalFirstOrderThickening h := ⟨Z', i, h', hi⟩
-  have hUO : i ⁻¹ᵁ t.ambientOpens U.1.1 = U.1.1 := t.preimage_ambientOpens U.1.1
-  have hOV : t.ambientOpens U.1.1 ≤ h' ⁻¹ᵁ V.1 := t.ambientOpens_le_preimage hUV
-  have : IsAffine U.1.1.toScheme := U.1.2
-  have hO : IsAffineOpen (t.ambientOpens U.1.1) :=
+  have hUO : i ⁻¹ᵁ t.ambientOpens U.val.val = U.val.val := t.preimage_ambientOpens U.val.val
+  have hOV : t.ambientOpens U.val.val ≤ h' ⁻¹ᵁ V.val := t.ambientOpens_le_preimage hUV
+  have : IsAffine U.val.val.toScheme := U.val.property
+  have hO : IsAffineOpen (t.ambientOpens U.val.val) :=
     isAffine_of_isFirstOrderThickening
       (isUniversalFirstOrderThickening_resLE hi hUO hOV hUV).isFirstOrderThickening
   exact (ConcreteCategory.isIso_iff_bijective _).2
-    (bijective_app_pullback_relativeDifferentialsMap hi p U.1 V W hO hUO hOV hUV hVW)
+    (bijective_app_pullback_relativeDifferentialsMap hi p U.val V W hO hUO hOV hUV hVW)
 
 /-! ### The ring-level universal property on global sections -/
 

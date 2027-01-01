@@ -38,8 +38,8 @@ theorem exists_le_of_le_iSup_of_directed {X : Scheme.{u}} [CompactSpace X]
   classical
   have hloc : ∀ U : X.affineOpens, ∃ i, K.ideal U ≤ (J i).ideal U := by
     intro U
-    have hc := (CompleteLattice.isCompactElement_iff_le_of_directed_sSup_le
-      (α := Ideal Γ(X, U.1)) (K.ideal U)).mp
+    have hc := (isCompactElement_iff_le_of_directed_sSup_le
+      (α := Ideal Γ(X, U.val)) (K.ideal U)).mp
       ((Submodule.fg_iff_compact _).mp (hK U))
     obtain ⟨_, ⟨i, rfl⟩, hi⟩ := hc (Set.range fun i => (J i).ideal U) (Set.range_nonempty _)
       (by
@@ -54,10 +54,10 @@ theorem exists_le_of_le_iSup_of_directed {X : Scheme.{u}} [CompactSpace X]
   obtain ⟨s, hs, hcov⟩ := (isCompact_iff_finite_and_eq_biUnion_affineOpens (U := ⊤)).mp
     (by simpa using (isCompact_univ : IsCompact (Set.univ : Set X)))
   obtain ⟨z, hz⟩ := hJ.finset_le (hs.toFinset.image iU)
-  refine ⟨z, le_of_iSup_eq_top (fun V : s => V.1) ?_ fun V => ?_⟩
+  refine ⟨z, le_of_iSup_eq_top (fun V : s => V.val) ?_ fun V => ?_⟩
   · rw [hcov, iSup_subtype']
-  · exact (hiU V.1).trans
-      (hz (iU V.1) (Finset.mem_image_of_mem _ (hs.mem_toFinset.mpr V.2)) V.1)
+  · exact (hiU V.val).trans
+      (hz (iU V.val) (Finset.mem_image_of_mem _ (hs.mem_toFinset.mpr V.property)) V.val)
 
 end AlgebraicGeometry.Scheme.IdealSheafData
 

@@ -63,7 +63,7 @@ def pushforwardPullbackToBaseRingIsoOfComparison
     (eP : (spacesEtaleModelHom B S hS g).pushforwardTopos ⋙
         (spacesEtaleModelModulesEquiv B S hS X₀).functor ≅
       (spacesEtaleModelModulesEquiv B S hS X).functor ⋙ modulePushforward B S hS g)
-    (hbc : ∀ F : Modules.{u, u} B S hS (schemeSpace T).1 (schemeSpace T).2,
+    (hbc : ∀ F : Modules.{u, u} B S hS (schemeSpace T).obj (schemeSpace T).property,
       F.IsQuasicoherentOnSite → IsIso ((moduleBaseChangeMap (schemeSpaceMap j) f₀ g f w).app F)) :
     ((baseRingPointModulesEquiv (R := baseRing B S hS T)).inverse ⋙
         (spacesEtaleModelToBaseRing B S hS X (baseRingHomOfMap f)).pullbackTopos) ⋙

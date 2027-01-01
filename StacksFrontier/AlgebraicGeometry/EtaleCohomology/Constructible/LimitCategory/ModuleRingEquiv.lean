@@ -71,25 +71,26 @@ finitely generated modules. -/
 private theorem isConstructibleModuleSheaf_functor_obj_of_isFG {R₁ R₂ : Type*} [CommRing R₁]
     [CommRing R₂] (e : ModuleCat.{u + 1} R₁ ≌ ModuleCat.{u + 1} R₂) (X : B.Scheme)
     (hfg : ∀ M, ModuleCat.isFG R₁ M → ModuleCat.isFG R₂ (e.functor.obj M))
-    (F : Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{u + 1} R₁))
+    (F : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} R₁))
     (hF : IsConstructibleModuleSheaf B X R₁ F) :
     IsConstructibleModuleSheaf B X R₂
-      ((Sheaf.coefficientEquivalence (SmallEtale.topology B X.1 X.property) e).functor.obj F) := by
+      ((Sheaf.coefficientEquivalence (SmallEtale.topology B X.obj X.property)
+          e).functor.obj F) := by
   intro U
   obtain ⟨s, hs⟩ := hF U
   exact ⟨s, fun i => Stacks.ConstantSheaf.isFiniteTypeLocallyConstant_of_coefficientEquivalence _
     e _ hfg _ (hs i) _
     ((Sheaf.sheafPullbackCoefficientIso (smallEtaleBaseChange B (s.inclusion i))
-      (SmallEtale.topology B X.1 X.property)
-      (SmallEtale.topology B (s.piece i).1 (s.piece i).property) e).app F)⟩
+      (SmallEtale.topology B X.obj X.property)
+      (SmallEtale.topology B (s.piece i).obj (s.piece i).property) e).app F)⟩
 
 /-- **Constructibility is carried to `Λ₀`-modules** by restriction of scalars along a ring
 isomorphism `φ : Λ₀ ≃+* Λ`. -/
 theorem isConstructibleModuleSheaf_restrictScalars_ringEquiv (X : B.Scheme)
-    (F : Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{u + 1} Λ))
+    (F : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} Λ))
     (hF : IsConstructibleModuleSheaf B X Λ F) :
     IsConstructibleModuleSheaf B X Λ₀
-      ((Sheaf.coefficientEquivalence (SmallEtale.topology B X.1 X.property)
+      ((Sheaf.coefficientEquivalence (SmallEtale.topology B X.obj X.property)
         (moduleCatSiteRingEquivalence.{u} Λ φ)).functor.obj F) :=
   isConstructibleModuleSheaf_functor_obj_of_isFG B _ X
     (fun M hM => (ModuleCat.isFG_iff _).2 (by
@@ -98,10 +99,10 @@ theorem isConstructibleModuleSheaf_restrictScalars_ringEquiv (X : B.Scheme)
 
 /-- **Constructibility is carried back to `Λ`-modules** by restriction of scalars. -/
 theorem isConstructibleModuleSheaf_of_restrictScalars_ringEquiv (X : B.Scheme)
-    (F : Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{u + 1} Λ₀))
+    (F : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} Λ₀))
     (hF : IsConstructibleModuleSheaf B X Λ₀ F) :
     IsConstructibleModuleSheaf B X Λ
-      ((Sheaf.coefficientEquivalence (SmallEtale.topology B X.1 X.property)
+      ((Sheaf.coefficientEquivalence (SmallEtale.topology B X.obj X.property)
         (moduleCatSiteRingEquivalence.{u} Λ φ)).inverse.obj F) :=
   isConstructibleModuleSheaf_functor_obj_of_isFG B (moduleCatSiteRingEquivalence.{u} Λ φ).symm X
     (fun M hM => (ModuleCat.isFG_iff _).2 (by

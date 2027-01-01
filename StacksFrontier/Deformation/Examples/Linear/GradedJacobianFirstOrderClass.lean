@@ -98,7 +98,7 @@ variable {k : Type w} [CommRing k]
 def gradedPiece (hsmul : ∀ (a : A) (q : Q), red (a • q) = algebraMap A k a • red q)
     (hmem : ∀ (d : ℕ) (q : Q), q ∈ 𝒬 d → red q ∈ 𝒜 d) (d : ℕ) :
     ↥(𝒬 d) →ₗ[A] ↥(𝒜 d) where
-  toFun q := ⟨red (q : Q), hmem d (q : Q) q.2⟩
+  toFun q := ⟨red (q : Q), hmem d (q : Q) q.property⟩
   map_add' x z := Subtype.ext (map_add red (x : Q) (z : Q))
   map_smul' a q := by
     apply Subtype.ext
@@ -258,8 +258,7 @@ theorem relationComponent_rTensor
     relationComponent pres eV' j
         (LinearMap.rTensor ↥(𝒜 (pres.relDegree j)) (SquareZeroRetraction.kerMap φ hφ) t) =
       LinearMap.lTensor pres.jacobianCokernel f (relationComponent pres eV j t) := by
-  induction t using TensorProduct.induction_on with
-  | zero => simp
+  induction t using TensorProduct.inductionOn with
   | tmul i p =>
       rw [LinearMap.rTensor_tmul, relationComponent_tmul, relationComponent_tmul,
         LinearMap.lTensor_tmul, hf]
@@ -332,7 +331,7 @@ variable {k : Type w} [CommRing k]
 /-- A morphism of deformations, restricted to the `d`-th graded piece. -/
 def mapGradedPiece (g : Q →+* Q') (hgmem : ∀ (d : ℕ) (q : Q), q ∈ 𝒬 d → g q ∈ 𝒬' d) (d : ℕ) :
     ↥(𝒬 d) →+ ↥(𝒬' d) where
-  toFun q := ⟨g (q : Q), hgmem d (q : Q) q.2⟩
+  toFun q := ⟨g (q : Q), hgmem d (q : Q) q.property⟩
   map_zero' := Subtype.ext (map_zero g)
   map_add' x z := Subtype.ext (map_add g (x : Q) (z : Q))
 

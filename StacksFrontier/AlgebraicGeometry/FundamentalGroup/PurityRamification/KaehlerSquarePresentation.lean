@@ -54,12 +54,12 @@ theorem Ideal.exists_span_range_fin_eq_of_spanFinrank_le {R : Type*} [CommSemiri
     rintro _ ⟨i, rfl⟩
     dsimp only [g]
     split_ifs with h
-    · exact Submodule.subset_span (e.symm ⟨i, h⟩).2
+    · exact Submodule.subset_span (e.symm ⟨i, h⟩).property
     · exact zero_mem _
   · rw [← hspan, Submodule.span_le]
     intro r hr
-    refine Ideal.subset_span ⟨⟨e ⟨r, hr⟩, (e ⟨r, hr⟩).2.trans_le (hcard ▸ hn)⟩, ?_⟩
-    simp only [g, (e ⟨r, hr⟩).2, dite_true, Fin.eta, Equiv.symm_apply_apply]
+    refine Ideal.subset_span ⟨⟨e ⟨r, hr⟩, (e ⟨r, hr⟩).isLt.trans_le (hcard ▸ hn)⟩, ?_⟩
+    simp only [g, (e ⟨r, hr⟩).isLt, dite_true, Fin.eta, Equiv.symm_apply_apply]
 
 namespace IsLocalRing
 
@@ -130,7 +130,7 @@ theorem formallyUnramified_of_extension {R : Type u} {B : Type v} [CommRing R]
     Module.notMem_support_iff'.mpr fun m => by
       obtain ⟨r, hr, hrm⟩ := hall m
       exact ⟨r, hr, hrm⟩
-  rw [Module.mem_support_iff_of_finite, SetLike.not_le_iff_exists] at hns
+  rw [Module.mem_support_iff_of_finite, IsConcreteLE.not_le_iff_exists] at hns
   obtain ⟨s, hs, hsq⟩ := hns
   exact ⟨s, hsq, Module.mem_annihilator.mp hs⟩
 

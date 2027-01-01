@@ -81,7 +81,8 @@ The dense-subsite property of the *inverse* of that identification, which
 hypotheses are the one a dense subsite inclusion already has and, for the inverse, cover
 preservation of the functor read through the adjunction
 `CategoryTheory.Adjunction.isCocontinuous_iff_coverPreserving`.  That is the route
-`StacksFrontier.AlgebraicGeometry.Spaces.ChartRestrictionQuasicoherent` takes for [Stacks, Tag 04M0].
+`StacksFrontier.AlgebraicGeometry.Spaces.ChartRestrictionQuasicoherent` takes for [Stacks, Tag
+04M0].
 
 Sheafification of `AddCommGrpCat.{u}`-valued presheaves on the slice is transported along that
 same identification by `CategoryTheory.Equivalence.hasSheafify`; the `Ext`-groups are the
@@ -188,7 +189,7 @@ This is the comparison of [Stacks, Tag 03G1] for that algebraic space followed b
 identification of [Stacks, Tag 04LY] of its spaces-étale site with the slice at `U`.  Both are
 equivalences of topoi. -/
 abbrev spacesEtaleSliceSheaf :
-    Sheaf (SmallEtale.topology B S hS U.obj.left.1) AddCommGrpCat.{u} ⥤
+    Sheaf (SmallEtale.topology B S hS U.obj.left.obj) AddCommGrpCat.{u} ⥤
       Sheaf ((SpacesEtale.topology B S hS X).over U) AddCommGrpCat.{u} :=
   (spacesEtaleSheafEquiv B S hS U.obj.left).functor ⋙ (sliceSheafCongr B S hS X U).inverse
 
@@ -205,7 +206,7 @@ isomorphism in the category of algebraic spaces and
 `AlgebraicGeometry.Space.IsAffineSpace` records it on the underlying presheaves; the inclusion of
 the algebraic spaces into the presheaves carries one to the other. -/
 theorem isAffineSpace_of_isAffineScheme (hU : SpacesEtale.IsAffineScheme B S hS X U) :
-    IsAffineSpace B S hS U.obj.left.1 := by
+    IsAffineSpace B S hS U.obj.left.obj := by
   obtain ⟨W, hW, ⟨e⟩⟩ := hU
   exact ⟨W, hW, ⟨((ObjectProperty.ι (IsAlgebraicSpace B S hS)).mapIso e).symm⟩⟩
 
@@ -228,8 +229,8 @@ spaces-étale site at `U`, and `K` is read there by
 This is the positive-degree clause of Descent, Proposition 03DW on the spaces-étale site, the
 input that [Stacks, Tag 072C] takes from [Stacks, Tag 01XB] through [Stacks, Tag 071Y]. -/
 theorem subsingleton_sheafH_slice_of_isQuasicoherentOnSite
-    (hU : IsAffineSpace B S hS U.obj.left.1)
-    (K : Modules.{u, u} B S hS U.obj.left.1 U.obj.left.2)
+    (hU : IsAffineSpace B S hS U.obj.left.obj)
+    (K : Modules.{u, u} B S hS U.obj.left.obj U.obj.left.property)
     (hK : K.IsQuasicoherentOnSite) (q : ℕ) (hq : 0 < q) :
     Subsingleton (Sheaf.H.{u + 1}
       ((spacesEtaleSliceSheaf B S hS X U).obj
@@ -249,7 +250,7 @@ the affine objects of the spaces-étale site are shown to be cover-dense in
 `AlgebraicGeometry.Space.SpacesEtale.generate_affineSchemePresieve_mem`. -/
 theorem subsingleton_sheafH_slice_of_isQuasicoherentOnSite_of_isAffineScheme
     (hU : SpacesEtale.IsAffineScheme B S hS X U)
-    (K : Modules.{u, u} B S hS U.obj.left.1 U.obj.left.2)
+    (K : Modules.{u, u} B S hS U.obj.left.obj U.obj.left.property)
     (hK : K.IsQuasicoherentOnSite) (q : ℕ) (hq : 0 < q) :
     Subsingleton (Sheaf.H.{u + 1}
       ((spacesEtaleSliceSheaf B S hS X U).obj
@@ -261,8 +262,8 @@ theorem subsingleton_sheafH_slice_of_isQuasicoherentOnSite_of_isAffineScheme
 slice isomorphic to the reading of a quasi-coherent module: nothing in the conclusion depends on
 how that reading is spelled. -/
 theorem subsingleton_sheafH_slice_of_iso_of_isQuasicoherentOnSite
-    (hU : IsAffineSpace B S hS U.obj.left.1)
-    (K : Modules.{u, u} B S hS U.obj.left.1 U.obj.left.2)
+    (hU : IsAffineSpace B S hS U.obj.left.obj)
+    (K : Modules.{u, u} B S hS U.obj.left.obj U.obj.left.property)
     (hK : K.IsQuasicoherentOnSite)
     (F : Sheaf ((SpacesEtale.topology B S hS X).over U) AddCommGrpCat.{u})
     (e : F ≅ (spacesEtaleSliceSheaf B S hS X U).obj

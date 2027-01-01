@@ -192,17 +192,17 @@ theorem isWeaklyAssociatedPoint_of_fieldBaseChange_represented (k K : Type u) [F
     (eK : (BigFppfOver.toScheme B S hS).obj Tk' ≅ Spec (CommRingCat.of K))
     (hgk : (BigFppfOver.toScheme B S hS).map gk =
       eK.hom ≫ Spec.map (CommRingCat.ofHom (algebraMap k K)) ≫ ek.inv)
-    (eY : Y.1 ≅ yoneda.obj Tk) (eY' : Y'.1 ≅ yoneda.obj Tk')
+    (eY : Y.obj ≅ yoneda.obj Tk) (eY' : Y'.obj ≅ yoneda.obj Tk')
     (hg : g.hom ≫ eY.hom = eY'.hom ≫ yoneda.map gk)
     (fV : (⟨yoneda.obj T, isAlgebraicSpace_yoneda B S hS T⟩ : AlgebraicSpaces B S hS) ⟶ Y)
     (fV' : V' ⟶ Y')
     (p : V' ⟶ (⟨yoneda.obj T, isAlgebraicSpace_yoneda B S hS T⟩ : AlgebraicSpaces B S hS))
     (sqV : IsPullback p fV' fV g)
     (G : Modules.{u, u} B S hS (yoneda.obj T) (isAlgebraicSpace_yoneda B S hS T))
-    (hG : G.IsQuasicoherentOnSite) (w : points B S hS V'.1)
+    (hG : G.IsQuasicoherentOnSite) (w : points B S hS V'.obj)
     (hw : IsWeaklyAssociatedPoint B S hS V' ((modulePullback B S hS p).obj G) w) :
     IsWeaklyAssociatedPoint B S hS ⟨yoneda.obj T, isAlgebraicSpace_yoneda B S hS T⟩ G
-      (pointsMap B S hS V'.1 p.hom w) := by
+      (pointsMap B S hS V'.obj p.hom w) := by
   let : HasPullbacks (BigFppfOver B S hS) := inferInstance
   -- The morphism of the site under the structure morphism of the source.
   set tk : T ⟶ Tk := yoneda.preimage (fV.hom ≫ eY.hom) with htkdef
@@ -230,13 +230,13 @@ theorem isWeaklyAssociatedPoint_of_fieldBaseChange_represented (k K : Type u) [F
     ((ObjectProperty.ι fun F ↦ IsAlgebraicSpace B S hS F).mapIso ι).isIso_hom
   have hιet : IsEtale B S hS ι.hom.hom := isEtale_of_isIso B S hS ι.hom.hom
   -- The point of the represented base change named by `w`.
-  set w' := pointsMap B S hS V'.1 ι.inv.hom w with hw'def
+  set w' := pointsMap B S hS V'.obj ι.inv.hom w with hw'def
   have hww' : pointsMap B S hS (yoneda.obj (pullback tk gk)) ι.hom.hom w' = w := by
     rw [hw'def, ← pointsMap_comp_apply]
-    have : ι.inv.hom ≫ ι.hom.hom = 𝟙 V'.1 :=
+    have : ι.inv.hom ≫ ι.hom.hom = 𝟙 V'.obj :=
       congrArg InducedCategory.Hom.hom ι.inv_hom_id
     rw [this]
-    exact congrFun (pointsMap_id B S hS V'.1) w
+    exact congrFun (pointsMap_id B S hS V'.obj) w
   have hwpull : IsWeaklyAssociatedPoint B S hS
       ⟨yoneda.obj (pullback tk gk), isAlgebraicSpace_yoneda B S hS (pullback tk gk)⟩
       ((modulePullback B S hS (representedSpaceMap B S hS (pullback.fst tk gk))).obj G) w' := by
@@ -248,7 +248,7 @@ theorem isWeaklyAssociatedPoint_of_fieldBaseChange_represented (k K : Type u) [F
   have hmain := isWeaklyAssociatedPoint_of_siteBaseChange B S hS k K tk gk
     (pullback.fst tk gk) (pullback.snd tk gk) sq0 ek eK hgk G hG w' hwpull
   have hpt : pointsMap B S hS (yoneda.obj (pullback tk gk))
-      (yoneda.map (pullback.fst tk gk)) w' = pointsMap B S hS V'.1 p.hom w := by
+      (yoneda.map (pullback.fst tk gk)) w' = pointsMap B S hS V'.obj p.hom w := by
     have hcomp : ι.hom.hom ≫ p.hom = yoneda.map (pullback.fst tk gk) :=
       congrArg InducedCategory.Hom.hom hιp
     rw [← hcomp, pointsMap_comp_apply, hww']

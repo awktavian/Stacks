@@ -46,20 +46,21 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   (t : ∀ n, Z n ⟶ Z (n + 1)) (hι : ∀ n, t n ≫ ι (n + 1) = ι n)
   (hi : ∀ n, IsClosedImmersion B S hS (ι n).hom)
   {𝓘 : (SheafOfModules.unit
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))).Submodule}
-  [hX : Fact (HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} => IsLocallyNoetherian V))]
-  (hZ : ∀ n, HasEtaleLocalProperty B S hS (Z n).1 (fun V : Scheme.{u} => IsLocallyNoetherian V))
-  (hker : ∀ n (M : Modules.{u, u} B S hS X.1 X.2),
-    kerIdealSmul B S hS (ι n) M = idealPowerMultiple B S hS X.1 X.2 𝓘 (n + 1) M)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O))).Submodule}
+  [hX : Fact (HasEtaleLocalProperty B S hS X.obj (fun V : Scheme.{u} => IsLocallyNoetherian V))]
+  (hZ : ∀ n, HasEtaleLocalProperty B S hS (Z n).obj (fun V : Scheme.{u} => IsLocallyNoetherian V))
+  (hker : ∀ n (M : Modules.{u, u} B S hS X.obj X.property),
+    kerIdealSmul B S hS (ι n) M = idealPowerMultiple B S hS X.obj X.property 𝓘 (n + 1) M)
   (hI : 𝓘.toSheafOfModules.IsQuasicoherentOnSite)
 
 include hi hker in
 /-- **Full faithfulness on one pair, from the completion functor to the tower.** If the
 completion functor is bijective on `Hom(M, N)`, so is the restriction `Φ` to the thickenings. -/
 theorem bijective_thickeningRestriction_map_of_bijective
-    {M N : CoherentModules.{u, u} B S hS X.1 X.2}
+    {M N : CoherentModules.{u, u} B S hS X.obj X.property}
     (h : Function.Bijective
-      (fun a : M ⟶ N => (completionFunctor B S hS X.1 X.2 𝓘 hI).map a)) :
+      (fun a : M ⟶ N => (completionFunctor B S hS X.obj X.property 𝓘 hI).map a)) :
     Function.Bijective
       (fun a : M ⟶ N => (thickeningRestriction B S hS ι t hι hZ).map a) := by
   let Φ := thickeningRestriction B S hS ι t hι hZ
@@ -69,7 +70,7 @@ theorem bijective_thickeningRestriction_map_of_bijective
   have hcomp : Function.Bijective (fun a : M ⟶ N => Ψ.map (Φ.map a)) := by
     have hconj : (fun a : M ⟶ N => Ψ.map (Φ.map a)) =
         (Iso.homCongr (e.app M).symm (e.app N).symm) ∘
-          (fun a : M ⟶ N => (completionFunctor B S hS X.1 X.2 𝓘 hI).map a) := by
+          (fun a : M ⟶ N => (completionFunctor B S hS X.obj X.property 𝓘 hI).map a) := by
       funext a
       simp only [Function.comp_apply, Iso.homCongr_apply, Iso.symm_inv, Iso.symm_hom,
         Iso.app_hom, Iso.app_inv]
@@ -82,8 +83,8 @@ theorem bijective_thickeningRestriction_map_of_bijective
 include hi hker in
 /-- **A system whose direct image to `Coh(X, 𝓘)` is a completion is a restriction.** -/
 theorem exists_iso_thickeningRestriction_of_mem_essImage
-    (A : ThickeningCoherentSystem B S hS Z t) (M : CoherentModules.{u, u} B S hS X.1 X.2)
-    (e : (completionFunctor B S hS X.1 X.2 𝓘 hI).obj M ≅
+    (A : ThickeningCoherentSystem B S hS Z t) (M : CoherentModules.{u, u} B S hS X.obj X.property)
+    (e : (completionFunctor B S hS X.obj X.property 𝓘 hI).obj M ≅
       (thickeningPushforward B S hS ι t hι hi hX.out hker).obj A) :
     Nonempty ((thickeningRestriction B S hS ι t hι hZ).obj M ≅ A) :=
   ⟨(thickeningPushforwardFullyFaithful B S hS ι t hι hi hX.out hker).preimageIso
@@ -105,18 +106,18 @@ coherent adic systems whose lowest term has support proper over `Y`. Then a syst
 tower such that `(ι 0)_* F_0` has support proper over `Y` is the restriction of a coherent
 `𝒪_X`-module with support proper over `Y`. -/
 theorem exists_hasProperSupport_iso_thickeningRestriction {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    (hY : IsAlgebraicSpace B S hS Y) (g : X.1 ⟶ Y) (hg : IsLocallyOfFiniteType B S hS g)
-    [(completionFunctorProperOver B S hS X.1 Y X.2 hY g hg 𝓘 hI).EssSurj]
+    (hY : IsAlgebraicSpace B S hS Y) (g : X.obj ⟶ Y) (hg : IsLocallyOfFiniteType B S hS g)
+    [(completionFunctorProperOver B S hS X.obj Y X.property hY g hg 𝓘 hI).EssSurj]
     (A : ThickeningCoherentSystem B S hS Z t)
-    (hA : HasProperSupport B S hS X.2 hY g hg
+    (hA : HasProperSupport B S hS X.property hY g hg
       ((SheafOfModules.toSheaf _).obj ((modulePushforward B S hS (ι 0)).obj (A.term 0).obj))) :
-    ∃ M : CoherentModules.{u, u} B S hS X.1 X.2,
-      HasProperSupport B S hS X.2 hY g hg ((SheafOfModules.toSheaf _).obj M.obj) ∧
+    ∃ M : CoherentModules.{u, u} B S hS X.obj X.property,
+      HasProperSupport B S hS X.property hY g hg ((SheafOfModules.toSheaf _).obj M.obj) ∧
         Nonempty ((thickeningRestriction B S hS ι t hι hZ).obj M ≅ A) := by
-  let E : CoherentAdicSystemsProperOver B S hS X.2 hY g hg 𝓘 :=
+  let E : CoherentAdicSystemsProperOver B S hS X.property hY g hg 𝓘 :=
     ⟨(thickeningPushforward B S hS ι t hι hi hX.out hker).obj A, hA⟩
-  let G := (completionFunctorProperOver B S hS X.1 Y X.2 hY g hg 𝓘 hI).objPreimage E
-  let eG := (completionFunctorProperOver B S hS X.1 Y X.2 hY g hg 𝓘 hI).objObjPreimageIso E
+  let G := (completionFunctorProperOver B S hS X.obj Y X.property hY g hg 𝓘 hI).objPreimage E
+  let eG := (completionFunctorProperOver B S hS X.obj Y X.property hY g hg 𝓘 hI).objObjPreimageIso E
   exact ⟨G.obj, G.property, exists_iso_thickeningRestriction_of_mem_essImage B S hS ι t hι hi hZ
     hker hI A G.obj ((ObjectProperty.ι _).mapIso eG)⟩
 

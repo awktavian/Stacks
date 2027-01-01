@@ -254,7 +254,7 @@ theorem isQuasicoherent_homology_derivedPushforward_of_qcqs
     ((@DerivedCategory.homologyFunctor Y.Modules _ _ hY i).obj
       ((@derivedPushforward X Y f hX hY).obj K.obj)).IsQuasicoherent :=
   @AlgebraicGeometry.AnyModel.isQuasicoherent_homologyFunctor_derivedPushforward_of_qcqs
-    X Y f hX hY _ _ _ K.obj K.2 i
+    X Y f hX hY _ _ _ K.obj K.property i
 
 /-- **The restriction of `Rf_*` to `D_QCoh` at an arbitrary chosen model**, with the
 quasi-coherence of its values discharged: this is the functor

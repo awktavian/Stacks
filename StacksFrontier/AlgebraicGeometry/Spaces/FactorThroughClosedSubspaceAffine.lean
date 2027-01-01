@@ -135,7 +135,7 @@ theorem BigFppfOver.exists_openCover_lift_of_isOpenImmersion
     (BigFppfOver.toScheme B S hS).map φ ⁻¹ᵁ
       ((BigFppfOver.toScheme B S hS).map (j i)).opensRange with hVo
   set Q : I → BigFppfOver B S hS := fun i =>
-    BigFppfOver.mk B S hS (B.contains_coe_opens P.left.2 (Vo i))
+    BigFppfOver.mk B S hS (B.contains_coe_opens P.left.property (Vo i))
       ((Vo i).ι ≫ B.inclusion.map P.hom) with hQ
   have hw : ∀ {A A' : BigFppfOver B S hS} (m : A ⟶ A'),
       (BigFppfOver.toScheme B S hS).map m ≫ B.inclusion.map A'.hom = B.inclusion.map A.hom :=
@@ -146,7 +146,7 @@ theorem BigFppfOver.exists_openCover_lift_of_isOpenImmersion
   have hrange : ∀ i, Set.range ((Vo i).ι ≫ (BigFppfOver.toScheme B S hS).map φ) ⊆
       Set.range ((BigFppfOver.toScheme B S hS).map (j i)) := by
     rintro i _ ⟨y, rfl⟩
-    exact y.2
+    exact y.property
   set χ : ∀ i, (↑(Vo i) : Scheme.{u}) ⟶ (BigFppfOver.toScheme B S hS).obj (W i) := fun i =>
     IsOpenImmersion.lift ((BigFppfOver.toScheme B S hS).map (j i))
       ((Vo i).ι ≫ (BigFppfOver.toScheme B S hS).map φ) (hrange i) with hχ
@@ -209,35 +209,35 @@ chart.  The converse replaces the atlas of
 of a point of `X` by the affine summands, using
 `AlgebraicGeometry.BigFppfOver.exists_openCover_lift_of_isOpenImmersion`. -/
 theorem exists_comp_eq_iff_forall_isAffine_definingIdealAt_le
-    (X Y : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.1) (h : Y ⟶ X) :
-    (∃ g : Y ⟶ (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS),
-        g ≫ ObjectProperty.homMk Z.1.ι = h) ↔
-      ∀ (U : SmallEtale B S hS X.1),
-        IsAffine ((BigFppfOver.toScheme B S hS).obj U.1.left) →
-        ∀ (a : BigFppfOver B S hS) (k : a ⟶ U.1.left) (y : yoneda.obj a ⟶ Y.1),
-          yoneda.map k ≫ U.1.hom = y ≫ h.hom →
+    (X Y : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.obj) (h : Y ⟶ X) :
+    (∃ g : Y ⟶ (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS),
+        g ≫ ObjectProperty.homMk Z.val.ι = h) ↔
+      ∀ (U : SmallEtale B S hS X.obj),
+        IsAffine ((BigFppfOver.toScheme B S hS).obj U.obj.left) →
+        ∀ (a : BigFppfOver B S hS) (k : a ⟶ U.obj.left) (y : yoneda.obj a ⟶ Y.obj),
+          yoneda.map k ≫ U.obj.hom = y ≫ h.hom →
             definingIdealAt B S hS X Z (op U) ≤
               RingHom.ker (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map k).op).hom := by
   refine ⟨fun ⟨g, hg⟩ U _ a k y hy =>
     definingIdealAt_le_ker_of_comp_eq B S hS X Y Z h g hg U k y hy, fun hker => ?_⟩
-  have hrange : Subfunctor.range h.hom ≤ Z.1 := by
+  have hrange : Subfunctor.range h.hom ≤ Z.val := by
     rintro T _ ⟨x₀, rfl⟩
     obtain ⟨UX, f, I, W, jj, e, hfS, hfE, hWaff, hje, hjimm, hjetale, -⟩ :=
-      IsAlgebraicSpace.exists_affine_coproduct_atlas B S hS X.1 X.2
+      IsAlgebraicSpace.exists_affine_coproduct_atlas B S hS X.obj X.property
     have hjcov : ∀ x : (BigFppfOver.toScheme B S hS).obj UX,
         ∃ i, x ∈ Set.range ((BigFppfOver.toScheme B S hS).map (jj i)) :=
       Scheme.exists_mem_range_of_coproductIso _ _ e _ hje
-    set τ : yoneda.obj T.unop ⟶ X.1 := yonedaEquiv.symm (h.hom.app T x₀) with hτ
+    set τ : yoneda.obj T.unop ⟶ X.obj := yonedaEquiv.symm (h.hom.app T x₀) with hτ
     have hτ' : τ = yonedaEquiv.symm x₀ ≫ h.hom := by
       rw [hτ]
       exact yonedaEquiv.injective (by rw [yonedaEquiv_comp, Equiv.apply_symm_apply,
         Equiv.apply_symm_apply])
-    refine mem_obj_of_surjective_etale B S hS X.2.isSheaf Z.1 Z.2.1.isSheaf
+    refine mem_obj_of_surjective_etale B S hS X.property.isSheaf Z.val Z.property.1.isSheaf
       (hfE.rep.snd τ) (hfS.property_snd τ) (hfE.property_snd τ) _ ?_
     have hw : yoneda.map (hfE.rep.fst' τ) ≫ f = yoneda.map (hfE.rep.snd τ) ≫ τ := by
       rw [hfE.rep.map_fst' τ]
       exact hfE.rep.w τ
-    have hval : X.1.map (hfE.rep.snd τ).op (h.hom.app T x₀) =
+    have hval : X.obj.map (hfE.rep.snd τ).op (h.hom.app T x₀) =
         f.app (op (hfE.rep.pullback τ)) (hfE.rep.fst' τ) := by
       rw [← yonedaEquiv_yoneda_map_comp B S hS f (hfE.rep.fst' τ), hw,
         ← yonedaEquiv_naturality, hτ, Equiv.apply_symm_apply]
@@ -245,23 +245,23 @@ theorem exists_comp_eq_iff_forall_isAffine_definingIdealAt_le
     obtain ⟨Q, π, ψ, hπimm, hsieve, hcomm⟩ :=
       BigFppfOver.exists_openCover_lift_of_isOpenImmersion B S hS jj hjimm hjcov
         (hfE.rep.fst' τ)
-    refine mem_obj_of_sieve_le B S hS X.2.isSheaf Z.1 Z.2.1.isSheaf _ _ hsieve ?_
+    refine mem_obj_of_sieve_le B S hS X.property.isSheaf Z.val Z.property.1.isSheaf _ _ hsieve ?_
     rintro V m ⟨_, l, p, ⟨i⟩, rfl⟩
-    set Uaff : SmallEtale B S hS X.1 :=
+    set Uaff : SmallEtale B S hS X.obj :=
       ⟨CostructuredArrow.mk (yoneda.map (jj i) ≫ f), hjetale i⟩
-    have haff : IsAffine ((BigFppfOver.toScheme B S hS).obj Uaff.1.left) := hWaff i
+    have haff : IsAffine ((BigFppfOver.toScheme B S hS).obj Uaff.obj.left) := hWaff i
     have hkey : (l ≫ π i) ≫ hfE.rep.fst' τ = (l ≫ ψ i) ≫ jj i := by
       rw [Category.assoc, ← hcomm i, Category.assoc]
     rw [map_op_app_eq_app_comp, hkey]
-    show Uaff.1.hom.app (op V) (l ≫ ψ i) ∈ Z.1.obj (op V)
+    change Uaff.obj.hom.app (op V) (l ≫ ψ i) ∈ Z.val.obj (op V)
     rw [mem_obj_iff_definingIdealAt_le]
     refine hker Uaff haff V (l ≫ ψ i)
       (yoneda.map (l ≫ π i) ≫ yoneda.map (hfE.rep.snd τ) ≫ yonedaEquiv.symm x₀) ?_
-    have h1 : yoneda.map (l ≫ ψ i) ≫ Uaff.1.hom =
+    have h1 : yoneda.map (l ≫ ψ i) ≫ Uaff.obj.hom =
         yoneda.map (l ≫ π i) ≫ yoneda.map (hfE.rep.snd τ) ≫ τ := by
-      rw [show Uaff.1.hom = yoneda.map (jj i) ≫ f from rfl, ← Category.assoc,
+      rw [show Uaff.obj.hom = yoneda.map (jj i) ≫ f from rfl, ← Category.assoc,
         ← Functor.map_comp, ← hkey, Functor.map_comp, Category.assoc, hw]
-    refine h1.trans ((congrArg (fun t : yoneda.obj T.unop ⟶ X.1 =>
+    refine h1.trans ((congrArg (fun t : yoneda.obj T.unop ⟶ X.obj =>
         yoneda.map (l ≫ π i) ≫ yoneda.map (hfE.rep.snd τ) ≫ t) hτ').trans ?_)
     simp only [Category.assoc]
   refine ⟨ObjectProperty.homMk (Subfunctor.lift h.hom hrange), ?_⟩

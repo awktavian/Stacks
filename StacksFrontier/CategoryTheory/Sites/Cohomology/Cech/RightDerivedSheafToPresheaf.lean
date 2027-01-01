@@ -135,7 +135,7 @@ theorem homologyAddEquiv_postcomp {A : Type u} [Category.{v} A] [Abelian A]
     refine h1.trans ?_
     refine h2.trans ?_
     change ((HomologicalComplex.iCycles (K.HomComplex L) n) z).comp _ (add_zero n) =
-      a.1.comp _ (add_zero n)
+      a.val.comp _ (add_zero n)
     congr 1
   have hnat := ConcreteCategory.congr_hom
     (HomologicalComplex.homologyπ_naturality (homComplexPostcomp K g) n) z

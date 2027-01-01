@@ -64,6 +64,16 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out
+without this shortcut). -/
+local instance hasPullbacks_presheaf_BirationalEtaleLocalization :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+local instance (priority := high) hasPullback_presheaf_BirationalEtaleLocalization
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 private theorem chartEtale_of_isEtale (U : BigFppfOver B S hS)
     {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     {f : yoneda.obj U ⟶ F} (hf : IsEtale B S hS f) :
@@ -193,12 +203,12 @@ private theorem pointsMap_genericStalkFieldPoint
   let q : G.left ⟶ U.left := B.inclusion.preimage (T.fromSpecStalk z)
   have hqMap : B.inclusion.map q = T.fromSpecStalk z := B.inclusion.map_preimage _
   let s : B.inclusion.obj P.left ⟶ B.inclusion.obj G.left := by
-    show Spec (.of p.carrier) ⟶ Spec R
+    change Spec (.of p.carrier) ⟶ Spec R
     let : Field p.carrier := p.field
     exact Spec.map (Scheme.stalkClosedPointTo a)
   let qOver : G ⟶ U := Over.homMk q rfl
   have hfactor : Spec.map (Scheme.stalkClosedPointTo a) ≫ T.fromSpecStalk z = a := by
-    show Spec.map (Scheme.stalkClosedPointTo a) ≫
+    change Spec.map (Scheme.stalkClosedPointTo a) ≫
       T.fromSpecStalk (a (IsLocalRing.closedPoint p.carrier)) = a
     let : Field p.carrier := p.field
     exact Scheme.Spec_stalkClosedPointTo_fromSpecStalk (R := .of p.carrier) (f := a)
@@ -206,7 +216,7 @@ private theorem pointsMap_genericStalkFieldPoint
       (genericStalkFieldPoint B S hS hY hdenseY hfiniteY y hy).value.left ≫ q =
         p.value.left := by
     apply B.inclusion.map_injective
-    show B.inclusion.map (B.inclusion.preimage s ≫ q) = B.inclusion.map p.value.left
+    change B.inclusion.map (B.inclusion.preimage s ≫ q) = B.inclusion.map p.value.left
     rw [Functor.map_comp, B.inclusion.map_preimage, hqMap]
     exact hfactor
   have hvalue :
@@ -220,13 +230,13 @@ private theorem pointsMap_genericStalkFieldPoint
         (FieldValuedPoint.map B S hS (yoneda.obj G) (yoneda.map qOver)
           (genericStalkFieldPoint B S hS hY hdenseY hfiniteY y hy)) p := by
       refine ⟨𝟙 p.siteObject, ?_⟩
-      show p.value = _
+      change p.value = _
       exact hvalue.symm
     exact (FieldValuedPoint.class_eq_class_iff B S hS (yoneda.obj U)
       (FieldValuedPoint.map B S hS (yoneda.obj G) (yoneda.map qOver)
         (genericStalkFieldPoint B S hS hY hdenseY hfiniteY y hy)) p).2
       ⟨_, FieldValuedPoint.dominates_refl B S hS (yoneda.obj U) _, hdom⟩
-  show pointsMap B S hS (yoneda.obj G)
+  change pointsMap B S hS (yoneda.obj G)
     (yoneda.map qOver ≫ schematicChart B S hS hY) _ = y
   rw [pointsMap_comp_apply, pointsMap_class, hmapped]
   exact (exists_schematicRepresentative B S hS hY hdenseY hfiniteY y hy).choose_spec
@@ -248,7 +258,7 @@ private theorem genericStalkFieldPoint_closedPoint
   let a := (BigFppfOver.toScheme B S hS).map p.value
   let s : B.inclusion.obj (p.siteObject B S hS (yoneda.obj U)).left ⟶
       B.inclusion.obj G.left := Spec.map (Scheme.stalkClosedPointTo a)
-  show B.inclusion.map (B.inclusion.preimage s) _ = _
+  change B.inclusion.map (B.inclusion.preimage s) _ = _
   rw [B.inclusion.map_preimage]
   exact @Spec_closedPoint _ _ _ _ (Scheme.stalkClosedPointTo a)
     (Scheme.isLocalHom_stalkClosedPointTo (R := .of p.carrier) a)
@@ -302,6 +312,7 @@ private theorem pointsMap_injective_over_isIso_pullback
     (hxx' : pointsMap B S hS F f x = pointsMap B S hS F f x') : x = x' := by
   obtain ⟨w, hw, hwy⟩ := exists_point_pullback B S hS f g x y hx
   obtain ⟨w', hw', hw'y⟩ := exists_point_pullback B S hS f g x' y (hxx'.symm.trans hx)
+  have : Mono (pullback.snd f g) := IsIso.mono_of_iso _
   have heq : w = w' :=
     pointsMap_injective_of_mono B S hS _ (hwy.trans hw'y.symm)
   exact hw.symm.trans ((congrArg (pointsMap B S hS _ (pullback.fst f g)) heq).trans hw')
@@ -344,7 +355,7 @@ private theorem lift_open_of_local
   have : IsIso r := isIso_of_reflects_iso r Q
   refine ⟨inv r ≫ hj.1.fst' f, ?_⟩
   rw [Functor.map_comp, Category.assoc, hj.1.map_fst', hj.1.w]
-  show yoneda.map (inv r) ≫ yoneda.map r ≫ f = f
+  change yoneda.map (inv r) ≫ yoneda.map r ≫ f = f
   rw [← Functor.map_comp_assoc, IsIso.inv_hom_id, CategoryTheory.Functor.map_id, Category.id_comp]
 
 /-- The schematic locus of a representable presheaf is everything, so its schematic chart is
@@ -405,7 +416,7 @@ theorem eq_top_of_mem_of_iso_spec_closedPoint {X : Scheme.{u}} {R : CommRingCat.
     [IsLocalRing R] (e : X ≅ Spec R) {x : X} (hx : e.hom x = IsLocalRing.closedPoint R)
     {O : X.Opens} (hO : x ∈ O) : O = ⊤ := by
   have hpre : IsLocalRing.closedPoint R ∈ O.comap e.inv.base.hom := by
-    show e.inv (IsLocalRing.closedPoint R) ∈ O
+    change e.inv (IsLocalRing.closedPoint R) ∈ O
     rw [← hx]
     simpa using hO
   have heq := (IsLocalRing.closedPoint_mem_iff _).mp hpre
@@ -458,7 +469,7 @@ private theorem exists_factor_genericStalk_of_local
   let t₀ : Q.obj T ⟶ Q.obj G := e.hom ≫ n
   have ht₀ : t₀ ≫ Q.map qG = Q.map l := by
     rw [toScheme_map_genericStalkInclusion]
-    show (e.hom ≫ n) ≫ _ = _
+    change (e.hom ≫ n) ≫ _ = _
     rw [Category.assoc, hnfac]
     simp [m]
   let tL : T.left ⟶ G.left := B.inclusion.preimage t₀
@@ -471,7 +482,7 @@ private theorem exists_factor_genericStalk_of_local
     exact l.w)
   have ht : t ≫ qG = l := Over.OverMorphism.ext hleft
   refine ⟨t, ?_⟩
-  show yoneda.map t ≫ yoneda.map qG ≫ j = f
+  change yoneda.map t ≫ yoneda.map qG ≫ j = f
   rw [← Functor.map_comp_assoc, ht]
   exact hl
 
@@ -542,7 +553,7 @@ private theorem t0_and_quasiSober_points {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Typ
     letI := pointTopology B S hS F
     T0Space (points B S hS F) ∧ QuasiSober (points B S hS F) := by
   let := pointTopology B S hS F
-  exact stacksSober_iff_t0_and_quasiSober.mp (stacksSober_points_of_isDecentSpace B S hS hF hd)
+  exact t0Space_and_quasiSober_points_of_isDecentSpace B S hS hF hd
 
 /-- **Stacks 0B4D, decency.** The base change of a decent algebraic space along an étale
 morphism from a representable presheaf is decent. -/
@@ -582,16 +593,16 @@ theorem finite_irreducibleComponents_of_isEtale_of_isAffine
   have hfiniteYgp : (genericPoints Ypts).Finite := genericPoints.finite hfiniteY
   have : Finite (genericPoints Ypts) := hfiniteYgp.to_subtype
   have hmapGeneric (v : genericPoints Vpts) :
-      pointsMap B S hS (yoneda.obj V) g v.1 ∈ genericPoints Ypts :=
+      pointsMap B S hS (yoneda.obj V) g v.val ∈ genericPoints Ypts :=
     genericPoints_map_of_isEtale B S hS (isAlgebraicSpace_yoneda B S hS V) hY hdecentY hg
-      v.1 v.2
+      v.val v.property
   let m : genericPoints Vpts → genericPoints Ypts := fun v =>
-    ⟨pointsMap B S hS (yoneda.obj V) g v.1, hmapGeneric v⟩
+    ⟨pointsMap B S hS (yoneda.obj V) g v.val, hmapGeneric v⟩
   have hgChart := chartEtale_of_isEtale B S hS V hg
   have hfiber (y : genericPoints Ypts) :
-      (pointsMap B S hS (yoneda.obj V) g ⁻¹' {y.1}).Finite :=
+      (pointsMap B S hS (yoneda.obj V) g ⁻¹' {y.val}).Finite :=
     ((hasFiniteChartAndRelationFibersAt_iff_hasQuasiCompactMonomorphicFieldRepresentative
-      B S hS Y hY y.1).2 (hdecentY y.1) V (by assumption) g hgChart).1
+      B S hS Y hY y.val).2 (hdecentY y.val) V (by assumption) g hgChart).1
   have himage : (m '' (Set.univ : Set (genericPoints Vpts))).Finite := Set.toFinite _
   have hfiniteVgp : (Set.univ : Set (genericPoints Vpts)).Finite :=
     Set.Finite.of_finite_fibers m himage (by
@@ -674,16 +685,16 @@ private theorem bijOn_genericPoints_pullback_snd
   have hp : IsEtale B S hS p := isEtale_pullback_fst B S hS hX hV hY f g hg
   have hbijection := hf.bijOn B S hS hX hY hdecentX hdecentY hfiniteX hfiniteY
   have hmapGeneric (w : genericPoints (points B S hS W)) :
-      pointsMap B S hS W q w.1 ∈ genericPoints (points B S hS V) :=
+      pointsMap B S hS W q w.val ∈ genericPoints (points B S hS V) :=
     pointsMap_pullback_snd_mem_genericPoints B S hS hX hV hY hdecentX hdecentY hfiniteX
-      hfiniteY f hf g hg w.1 w.2
+      hfiniteY f hf g hg w.val w.property
   let m : genericPoints (points B S hS W) → genericPoints (points B S hS V) := fun w =>
-    ⟨pointsMap B S hS W q w.1, hmapGeneric w⟩
+    ⟨pointsMap B S hS W q w.val, hmapGeneric w⟩
   have hinj : Function.Injective m := by
     intro w w' heq
-    have hqeq : pointsMap B S hS W q w.1 = pointsMap B S hS W q w'.1 :=
+    have hqeq : pointsMap B S hS W q w.val = pointsMap B S hS W q w'.val :=
       congrArg Subtype.val heq
-    let v := pointsMap B S hS W q w.1
+    let v := pointsMap B S hS W q w.val
     let y := pointsMap B S hS V g v
     have hy : y ∈ genericPoints (points B S hS Y) :=
       genericPoints_map_of_isEtale B S hS hV hY hdecentY hg v (hmapGeneric w)
@@ -697,7 +708,7 @@ private theorem bijOn_genericPoints_pullback_snd
         B S hS hY hfiniteY y hy hdecentY hX hdecentX hfiniteX f hf
     have : IsIso (pullback.snd q (pullback.fst g a)) := isIso_pullback_snd_pullback_fst f a g
     exact Subtype.ext <| pointsMap_injective_over_isIso_pullback B S hS q (pullback.fst g a)
-      w.1 w'.1 v' hv'.symm hqeq
+      w.val w'.val v' hv'.symm hqeq
   refine ⟨fun w hw => hmapGeneric ⟨w, hw⟩, ?_, ?_⟩
   · intro w hw w' hw' heq
     exact congrArg Subtype.val (hinj (a₁ := ⟨w, hw⟩) (a₂ := ⟨w', hw'⟩) (Subtype.ext heq))
@@ -707,7 +718,7 @@ private theorem bijOn_genericPoints_pullback_snd
     obtain ⟨w, hwx, hwv⟩ := exists_point_pullback B S hS f g x v hxy
     refine ⟨w, ?_, hwv⟩
     apply genericPoints_preimage_of_isEtale B S hS hW hX hdecentX hp
-    show pointsMap B S hS _ (pullback.fst f g) w ∈ _
+    change pointsMap B S hS _ (pullback.fst f g) w ∈ _
     rw [hwx]
     exact hx
 
@@ -747,9 +758,9 @@ theorem finite_irreducibleComponents_pullback_of_isEtale
     (genericPoints.finite hVfinite).to_subtype
   have : Finite (genericPoints (points B S hS W)) :=
     Finite.of_injective (fun w : genericPoints (points B S hS W) =>
-      (⟨pointsMap B S hS _ (pullback.snd f g) w.1, hbij.mapsTo w.2⟩ :
+      (⟨pointsMap B S hS _ (pullback.snd f g) w.val, hbij.mapsTo w.property⟩ :
         genericPoints (points B S hS (yoneda.obj V))))
-      (fun w w' h => Subtype.ext (hbij.injOn w.2 w'.2 (congrArg Subtype.val h)))
+      (fun w w' h => Subtype.ext (hbij.injOn w.property w'.property (congrArg Subtype.val h)))
   have : Finite (irreducibleComponents (points B S hS W)) :=
     Finite.of_equiv _ (genericPoints.equiv (α := points B S hS W))
   exact Set.toFinite _
@@ -869,7 +880,7 @@ theorem isIso_genericLocalRingMap_of_isPullback
     (schematicGenericChart B S hS hY hdenseY hfiniteY _ hy) r hr.symm hpoint
   unfold genericLocalRingMap
   rw [hformula]
-  show IsIso (_ ≫ _ ≫ (Q.map r).stalkMap zC ≫ _)
+  change IsIso (_ ≫ _ ≫ (Q.map r).stalkMap zC ≫ _)
   exact IsIso.comp_isIso' (Iso.isIso_inv _) (IsIso.comp_isIso'
     (eqToIso (congrArg (fun z => (Q.obj D).presheaf.stalk z) hpoint.symm)).isIso_hom
     (IsIso.comp_isIso' hstalk (Iso.isIso_hom _)))
@@ -923,6 +934,7 @@ private theorem isIso_genericLocalRingMap_of_isPullback_fromGenericStalk
   have hr : yoneda.map r ≫ jD = jC ≫ q := by
     rw [Functor.map_preimage]
     simp only [Category.assoc, IsIso.inv_hom_id, Category.comp_id]
+  have : Mono jD := IsIso.mono_of_iso _
   have hpoint : Q.map r (schemePoint B S hS _ pC) = schemePoint B S hS _ pD := by
     exact map_schemePoint_eq_of_pointsMap_eq B S hS jD r pC pD (by
       rw [← pointsMap_comp_apply, hr, pointsMap_comp_apply, hpC, hpD])
@@ -988,7 +1000,7 @@ theorem isBirational_pullback_snd_of_isEtale
     · rw [← pointsMap_comp_apply, hs]
     · rw [← pointsMap_comp_apply, hs, hpGDmap]
   have : IsIso (schematicChart B S hS hV) := isIso_schematicChart_yoneda B S hS V
-  show IsIso (genericLocalRingMap B S hS hW hV hDW hDV hnW hnV q w hw hv)
+  change IsIso (genericLocalRingMap B S hS hW hV hDW hDV hnW hnV q w hw hv)
   exact isIso_genericLocalRingMap_of_isPullback_fromGenericStalk B S hS hW hV hDW hDV hnW hnV q
     w hw hv s sq hsp
 

@@ -4,6 +4,7 @@ public import Mathlib.CategoryTheory.Monoidal.Cartesian.Over
 public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.GroupoidInSpacesOfComposable
 public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.Stabilizer.ActionGroupoid
 public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.Stabilizer.GroupStructure
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # A groupoid with equal source and target is the trivial-action groupoid of its stabilizer

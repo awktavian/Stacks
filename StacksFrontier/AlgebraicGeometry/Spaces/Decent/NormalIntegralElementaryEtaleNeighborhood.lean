@@ -87,7 +87,7 @@ theorem exists_isAffine_isNormal_isIntegral_elementaryEtaleNeighborhood
     (hnormal : HasEtaleLocalProperty B S hS X (fun Y : Scheme.{u} ↦ IsNormal Y))
     (hintegral : IsIntegralSpace B S hS X) (x : points B S hS X) :
     ∃ E : ElementaryEtaleNeighborhood B S hS X hX x,
-      IsAffine E.scheme.left.1 ∧ IsNormal E.scheme.left.1 ∧ IsIntegral E.scheme.left.1 := by
+      IsAffine E.scheme.left.obj ∧ IsNormal E.scheme.left.obj ∧ IsIntegral E.scheme.left.obj := by
   have hdec : IsDecentSpace B S hS X := IsIntegralSpace.isDecentSpace B S hS X hintegral
   obtain ⟨E, hEaff, -, -⟩ := exists_affine_elementaryEtaleNeighborhood' B S hS hX hdec x
   obtain ⟨W, hW, hWaff, hWnormal, hWintegral⟩ :=
@@ -154,8 +154,8 @@ theorem exists_isNormal_isIntegral_coheight_eq_one_elementaryEtaleNeighborhood
     (hnoeth : HasEtaleLocalProperty B S hS X (fun Y : Scheme.{u} ↦ IsLocallyNoetherian Y))
     (hintegral : IsIntegralSpace B S hS X) (Z : PrimeDivisor B S hS X) :
     ∃ E : ElementaryEtaleNeighborhood B S hS X hX (Z.genericPoint B S hS X),
-      IsAffine E.scheme.left.1 ∧ IsNormal E.scheme.left.1 ∧ IsIntegral E.scheme.left.1 ∧
-        IsLocallyNoetherian E.scheme.left.1 ∧ Order.coheight E.point = 1 := by
+      IsAffine E.scheme.left.obj ∧ IsNormal E.scheme.left.obj ∧ IsIntegral E.scheme.left.obj ∧
+        IsLocallyNoetherian E.scheme.left.obj ∧ Order.coheight E.point = 1 := by
   have hdec : IsDecentSpace B S hS X := IsIntegralSpace.isDecentSpace B S hS X hintegral
   obtain ⟨E, hEaff, hEnormal, hEintegral⟩ :=
     exists_isAffine_isNormal_isIntegral_elementaryEtaleNeighborhood B S hS hX hnormal hintegral

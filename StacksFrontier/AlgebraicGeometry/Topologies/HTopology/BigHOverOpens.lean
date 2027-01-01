@@ -66,7 +66,7 @@ public def opensObj {X : BigHOver B S hS} (W : ((toScheme B S hS).obj X).Opens) 
     BigHOver B S hS :=
   Over.mk
     ((ObjectProperty.homMk W.ι :
-      B.obj (W : Scheme.{u}) (contains_opens B ((forget B S hS).obj X).2 W) ⟶
+      B.obj (W : Scheme.{u}) (contains_opens B ((forget B S hS).obj X).property W) ⟶
         (forget B S hS).obj X) ≫ X.hom)
 
 /-- The structure morphism of `opensObj B S hS W` is the inclusion of `W` followed by the structure
@@ -117,8 +117,8 @@ public noncomputable def opensHom {X : BigHOver B S hS}
     opensObj B S hS W ⟶ opensObj B S hS W' :=
   Over.homMk
     (ObjectProperty.homMk
-      (X := B.obj (W : Scheme.{u}) (contains_opens B ((forget B S hS).obj X).2 W))
-      (Y := B.obj (W' : Scheme.{u}) (contains_opens B ((forget B S hS).obj X).2 W'))
+      (X := B.obj (W : Scheme.{u}) (contains_opens B ((forget B S hS).obj X).property W))
+      (Y := B.obj (W' : Scheme.{u}) (contains_opens B ((forget B S hS).obj X).property W'))
       (((toScheme B S hS).obj X).homOfLE h))
     (by
       apply ObjectProperty.hom_ext

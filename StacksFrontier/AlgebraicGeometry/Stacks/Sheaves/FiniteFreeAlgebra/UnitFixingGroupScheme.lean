@@ -88,7 +88,7 @@ variable (d : ℕ) [NeZero d]
 
 /-- The relations cutting the unit-fixing subgroup out of `GL_d`: the first column of the
 generic matrix is the first standard basis vector. -/
-def unitFixingRelations : Set (generalLinearCoordinateRing.{u} d) :=
+noncomputable def unitFixingRelations : Set (generalLinearCoordinateRing.{u} d) :=
   Set.range fun k : Fin d =>
     generalLinearCoordinate.{u} d k 0 - (if k = 0 then 1 else 0)
 
@@ -138,13 +138,13 @@ noncomputable def unitFixingHomEquiv (A : Type u) [CommRing A] :
       rw [quotientMk_generalLinearCoordinate]
       split <;> simp⟩
   invFun g :=
-    Ideal.Quotient.lift _ ((localizedPolynomialHomEquiv d A).symm g.1) (by
+    Ideal.Quotient.lift _ ((localizedPolynomialHomEquiv d A).symm g.val) (by
       have hmem : localizedPolynomialHomEquiv d A
-          ((localizedPolynomialHomEquiv d A).symm g.1) ∈ unitFixingSubgroup A d := by
+          ((localizedPolynomialHomEquiv d A).symm g.val) ∈ unitFixingSubgroup A d := by
         rw [(localizedPolynomialHomEquiv d A).apply_symm_apply]
-        exact g.2
+        exact g.property
       have hle : Ideal.span (unitFixingRelations.{u} d) ≤
-          RingHom.ker ((localizedPolynomialHomEquiv d A).symm g.1) := by
+          RingHom.ker ((localizedPolynomialHomEquiv d A).symm g.val) := by
         refine Ideal.span_le.2 ?_
         rintro p ⟨k, rfl⟩
         rw [SetLike.mem_coe, RingHom.mem_ker, map_sub, (mem_unitFixingSubgroup_iff d _).1 hmem k]
@@ -156,7 +156,7 @@ noncomputable def unitFixingHomEquiv (A : Type u) [CommRing A] :
     apply Subtype.ext
     change localizedPolynomialHomEquiv d A
       ((Ideal.Quotient.lift _ _ _).comp
-        (Ideal.Quotient.mk (Ideal.span (unitFixingRelations.{u} d)))) = g.1
+        (Ideal.Quotient.mk (Ideal.span (unitFixingRelations.{u} d)))) = g.val
     rw [Ideal.Quotient.lift_comp_mk, Equiv.apply_symm_apply]
 
 /-- Extension of scalars of a unit-fixing matrix is a group homomorphism. -/
@@ -164,7 +164,7 @@ def UnitFixingMatrix.mapMonoidHom {R S : Type u} [CommRing R] [CommRing S] {d : 
     (f : R →+* S) : UnitFixingMatrix R d →* UnitFixingMatrix S d where
   toFun := UnitFixingMatrix.map f
   map_one' := Subtype.ext (Matrix.GeneralLinearGroup.map_one f)
-  map_mul' g h := Subtype.ext (Matrix.GeneralLinearGroup.map_mul f g.1 h.1)
+  map_mul' g h := Subtype.ext (Matrix.GeneralLinearGroup.map_mul f g.val h.val)
 
 /-- `AlgebraicGeometry.FiniteFreeAlgebra.unitFixingHomEquiv` is compatible with postcomposition
 by a ring homomorphism, which on matrices is extension of scalars. -/
@@ -173,7 +173,7 @@ theorem unitFixingHomEquiv_comp {A B : Type u} [CommRing A] [CommRing B]
     unitFixingHomEquiv d B (ρ.comp f) =
       UnitFixingMatrix.map ρ (unitFixingHomEquiv d A f) := by
   apply Subtype.ext
-  show localizedPolynomialHomEquiv d B ((ρ.comp f).comp (Ideal.Quotient.mk _)) =
+  change localizedPolynomialHomEquiv d B ((ρ.comp f).comp (Ideal.Quotient.mk _)) =
     Matrix.GeneralLinearGroup.map ρ
       (localizedPolynomialHomEquiv d A (f.comp (Ideal.Quotient.mk _)))
   rw [← localizedPolynomialHomEquiv_comp]
@@ -202,7 +202,7 @@ theorem unitFixingSchemeHomEquiv_comp {X Y : Scheme.{u}} (f : X ⟶ Y)
     (g : Y ⟶ unitFixingScheme.{u} d) :
     unitFixingSchemeHomEquiv d X (f ≫ g) =
       UnitFixingMatrix.map (Scheme.Γ.map f.op).hom (unitFixingSchemeHomEquiv d Y g) := by
-  show unitFixingHomEquiv d _ (specRingHomEquiv _ X (f ≫ g)) = _
+  change unitFixingHomEquiv d _ (specRingHomEquiv _ X (f ≫ g)) = _
   rw [specRingHomEquiv_comp, unitFixingHomEquiv_comp]
   rfl
 

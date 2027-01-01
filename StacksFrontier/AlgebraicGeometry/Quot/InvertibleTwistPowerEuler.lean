@@ -27,6 +27,12 @@ invertible module `L^{⊗ n}` are those with respect to `L`, read at the multipl
 * [Stacks Project, Tag 01CU](https://stacks.math.columbia.edu/tag/01CU)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.isInvertible_invertibleTensorPower
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory
@@ -76,31 +82,32 @@ with respect to `L^{⊗ n}` are those with respect to `L` at the multiples of `n
 
 `χ(X, 𝓕 ⊗ (L^{⊗ n})^{⊗ m}) = χ(X, 𝓕 ⊗ L^{⊗ n m})`. -/
 theorem eulerCharacteristic_twistedModuleUlift_tensorPower
-    (f : X.1 ⟶ yoneda.obj (baseObject k B hk)) (hf : IsProper B (Spec (.of k)) hk f)
-    (M : Modules.{u, u} B (Spec (.of k)) hk X.1 X.2)
-    (L : Modules.{u, u} B (Spec (.of k)) hk X.1 X.2)
-    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B (Spec (.of k)) hk X.1)
+    (f : X.obj ⟶ yoneda.obj (baseObject k B hk)) (hf : IsProper B (Spec (.of k)) hk f)
+    (M : Modules.{u, u} B (Spec (.of k)) hk X.obj X.property)
+    (L : Modules.{u, u} B (Spec (.of k)) hk X.obj X.property)
+    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B (Spec (.of k)) hk X.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B (Spec (.of k)) hk X.1 X.2).O)).property L]
+        (smallEtaleRingedSite B (Spec (.of k)) hk X.obj X.property).O)).property L]
     (n m : ℤ)
-    [IsCoherent B (Spec (.of k)) hk X.1 X.2
-      (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.1 X.2 M
-        (fun _ : Fin 1 => invertibleTensorPower B (Spec (.of k)) hk X.1 X.2 L n) (fun _ => m))]
-    [IsCoherent B (Spec (.of k)) hk X.1 X.2
-      (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.1 X.2 M (fun _ : Fin 1 => L)
+    [IsCoherent B (Spec (.of k)) hk X.obj X.property
+      (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.obj X.property M
+        (fun _ : Fin 1 => invertibleTensorPower B (Spec (.of k)) hk X.obj X.property L n)
+            (fun _ => m))]
+    [IsCoherent B (Spec (.of k)) hk X.obj X.property
+      (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.obj X.property M (fun _ : Fin 1 => L)
         (fun _ => n * m))] :
-      eulerCharacteristic.{u, w} k B hk X.1 X.2 f hf
-          (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.1 X.2 M
-            (fun _ : Fin 1 => invertibleTensorPower B (Spec (.of k)) hk X.1 X.2 L n)
+      eulerCharacteristic.{u, w} k B hk X.obj X.property f hf
+          (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.obj X.property M
+            (fun _ : Fin 1 => invertibleTensorPower B (Spec (.of k)) hk X.obj X.property L n)
             (fun _ => m)) =
-        eulerCharacteristic.{u, w} k B hk X.1 X.2 f hf
-          (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.1 X.2 M (fun _ : Fin 1 => L)
+        eulerCharacteristic.{u, w} k B hk X.obj X.property f hf
+          (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.obj X.property M (fun _ : Fin 1 => L)
             (fun _ => n * m)) :=
-  eulerCharacteristic_congr.{u, w} k B hk X.1 X.2 f hf
-    (twistedModuleUliftIsoOfIso.{u, w} B (Spec (.of k)) hk X.1 X.2 M
-      (fun _ : Fin 1 => invertibleTensorPower B (Spec (.of k)) hk X.1 X.2 L n) (fun _ => m)
+  eulerCharacteristic_congr.{u, w} k B hk X.obj X.property f hf
+    (twistedModuleUliftIsoOfIso.{u, w} B (Spec (.of k)) hk X.obj X.property M
+      (fun _ : Fin 1 => invertibleTensorPower B (Spec (.of k)) hk X.obj X.property L n) (fun _ => m)
       (fun _ : Fin 1 => L) (fun _ => n * m)
-      (twistStepTensorPowerIso B (Spec (.of k)) hk X.1 X.2 L n m M))
+      (twistStepTensorPowerIso B (Spec (.of k)) hk X.obj X.property L n m M))
 
 end Euler
 

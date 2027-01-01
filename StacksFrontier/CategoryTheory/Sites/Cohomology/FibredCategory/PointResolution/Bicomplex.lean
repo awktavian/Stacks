@@ -249,14 +249,6 @@ private lemma isZero_pointBicomplex_X_X_of_or [P.IsStrictlyLE 0] (p q : ℤ)
       (isZero_pointBicomplex_X s A P p (CochainComplex.isZero_of_isStrictlyLE P 0 p hp))
   · exact isZero_pointBicomplex_X_X s A P p q hq
 
-/-- The double complex of a complex concentrated in degrees `≤ 0` has a total complex. -/
-instance hasTotal_pointBicomplex [P.IsStrictlyLE 0] :
-    (pointBicomplex s A P).HasTotal (ComplexShape.up ℤ) :=
-  hasTotal_of_upperBound _ 0 0
-    (fun p hp => isZero_pointBicomplex_X s A P p
-      (CochainComplex.isZero_of_isStrictlyLE P 0 p hp))
-    (fun p q hq => isZero_pointBicomplex_X_X s A P p q hq)
-
 /-- Evaluating the extended complex in a fixed degree is exact in the presheaf: in degree `-n` it
 is restriction along `V ↦ A_{n,V}`. -/
 instance preservesHomology_pointMooreCochain_comp_eval (q : ℤ) :
@@ -283,16 +275,6 @@ abbrev pointBicomplexColumnMap :
     pointBicomplex s A P ⟶
       singleRowZero (((pointZero s A).mapHomologicalComplex (ComplexShape.up ℤ)).obj P) :=
   (NatTrans.mapHomologicalComplex (pointMooreCochainAugmentation s A) (ComplexShape.up ℤ)).app P
-
-/-- The single-row double complex `H_0(P^•(A_{•,•}))` of a complex concentrated in degrees `≤ 0`
-has a total complex. -/
-instance hasTotal_singleRowZero_pointZero [P.IsStrictlyLE 0] :
-    (singleRowZero (((pointZero s A).mapHomologicalComplex
-      (ComplexShape.up ℤ)).obj P)).HasTotal (ComplexShape.up ℤ) :=
-  hasTotal_of_upperBound _ 0 0
-    (fun p hp => Functor.map_isZero (HomologicalComplex.single _ (ComplexShape.up ℤ) 0)
-      (Functor.map_isZero (pointZero s A) (CochainComplex.isZero_of_isStrictlyLE P 0 p hp)))
-    (fun p q hq => HomologicalComplex.isZero_single_obj_X (ComplexShape.up ℤ) 0 _ q (by omega))
 
 /-- If the augmentation is a quasi-isomorphism on every column, then it induces a
 quasi-isomorphism `Tot(Z) ⟶ H_0(P^•(A_{•,•}))`. -/

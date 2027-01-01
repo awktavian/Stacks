@@ -51,17 +51,17 @@ variable {U : Scheme.{u}} (N : ℕ) [NeZero N] (V : U.Etale) {K : Type u} [Field
 over `V`: it is a left adjoint, so it commutes with sheafification. -/
 def restrictScalarsConstantSliceIso :
     (constantSheaf (U.smallEtaleTopology.over V) (ModuleCat.{u + 1} (ZMod N))).obj
-        ((zmodRestrict.{u, 0} ℓ n N hn).obj (ModuleCat.of (ZMod n) (ULift.{u + 1} (ZMod n)))) ≅
-      (sheafCompose (U.smallEtaleTopology.over V) (zmodRestrict.{u, 0} ℓ n N hn)).obj
+        ((zmodRestrict.{u + 1} ℓ n N hn).obj (ModuleCat.of (ZMod n) (ULift.{u + 1} (ZMod n)))) ≅
+      (sheafCompose (U.smallEtaleTopology.over V) (zmodRestrict.{u + 1} ℓ n N hn)).obj
         ((constantSheaf (U.smallEtaleTopology.over V) (ModuleCat.{u + 1} (ZMod n))).obj
           (ModuleCat.of (ZMod n) (ULift.{u + 1} (ZMod n)))) := by
   haveI := Stacks.ConstantSheaf.hasSheafify_over_moduleCat_of_univLE.{u + 1, u, 0, u + 1}
     U.smallEtaleTopology (ZMod N) V
   haveI := Stacks.ConstantSheaf.hasSheafify_over_moduleCat_of_univLE.{u + 1, u, 0, u + 1}
     U.smallEtaleTopology (ZMod n) V
-  letI : Limits.PreservesLimitsOfSize.{u, u + 1} (zmodRestrict.{u, 0} ℓ n N hn) :=
+  letI : Limits.PreservesLimitsOfSize.{u, u + 1} (zmodRestrict.{u + 1} ℓ n N hn) :=
     (ModuleCat.extendRestrictScalarsAdj.{u + 1} _).rightAdjoint_preservesLimits
-  letI : (U.smallEtaleTopology.over V).HasSheafCompose (zmodRestrict.{u, 0} ℓ n N hn) :=
+  letI : (U.smallEtaleTopology.over V).HasSheafCompose (zmodRestrict.{u + 1} ℓ n N hn) :=
     ⟨fun P hP => Presheaf.isSheaf_comp_of_isSheaf _ P _ hP⟩
   letI : Limits.PreservesLimitsOfSize.{u, u + 1}
       (ModuleCat.coextendScalars.{0, 0, u + 1} (ZMod.castHom (dvd_of_mul_eq hn) (ZMod n))) :=
@@ -69,18 +69,18 @@ def restrictScalarsConstantSliceIso :
   letI : (U.smallEtaleTopology.over V).HasSheafCompose
       (ModuleCat.coextendScalars.{0, 0, u + 1} (ZMod.castHom (dvd_of_mul_eq hn) (ZMod n))) :=
     ⟨fun P hP => Presheaf.isSheaf_comp_of_isSheaf _ P _ hP⟩
-  haveI : (U.smallEtaleTopology.over V).PreservesSheafification (zmodRestrict.{u, 0} ℓ n N hn) :=
+  haveI : (U.smallEtaleTopology.over V).PreservesSheafification (zmodRestrict.{u + 1} ℓ n N hn) :=
     Sheaf.preservesSheafification_of_adjunction _
       (ModuleCat.restrictCoextendScalarsAdj.{u + 1} (ZMod.castHom (dvd_of_mul_eq hn) (ZMod n)))
   exact ((constantCommuteCompose (U.smallEtaleTopology.over V)
-    (zmodRestrict.{u, 0} ℓ n N hn)).app (ModuleCat.of (ZMod n) (ULift.{u + 1} (ZMod n)))).symm
+    (zmodRestrict.{u + 1} ℓ n N hn)).app (ModuleCat.of (ZMod n) (ULift.{u + 1} (ZMod n)))).symm
 
 /-- **On a neighbourhood carrying a primitive `n`-th root `ζ'`, the constant sheaf `ℤ/n` is
 `μ_n`**, as sheaves of `ℤ/N`-modules on the slice: `1 ↦ ζ'`. -/
 def constantSliceRootIso :
     (U.smallEtaleTopology.overPullback (ModuleCat.{u + 1} (ZMod N)) V).obj
         ((constantSheaf U.smallEtaleTopology (ModuleCat.{u + 1} (ZMod N))).obj
-          ((zmodRestrict.{u, 0} ℓ n N hn).obj (ModuleCat.of (ZMod n) (ULift.{u + 1} (ZMod n))))) ≅
+          ((zmodRestrict.{u + 1} ℓ n N hn).obj (ModuleCat.of (ZMod n) (ULift.{u + 1} (ZMod n))))) ≅
       (U.smallEtaleTopology.overPullback (ModuleCat.{u + 1} (ZMod N)) V).obj
         (restrictRootsOfUnityModule U N ℓ n hn) := by
   haveI := Stacks.ConstantSheaf.hasSheafify_over_moduleCat_of_univLE.{u + 1, u, 0, u + 1}
@@ -90,7 +90,7 @@ def constantSliceRootIso :
   exact ((Stacks.ConstantSheaf.overPullbackConstantSheafIso U.smallEtaleTopology
       (ModuleCat.{u + 1} (ZMod N)) V).app _).symm ≪≫
     restrictScalarsConstantSliceIso N V hn ≪≫
-    (sheafCompose (U.smallEtaleTopology.over V) (zmodRestrict.{u, 0} ℓ n N hn)).mapIso
+    (sheafCompose (U.smallEtaleTopology.over V) (zmodRestrict.{u + 1} ℓ n N hn)).mapIso
       (sliceRootSheafIso.{u, 0} V κ hζ')
 
 end SliceIso
@@ -152,9 +152,9 @@ theorem bijective_classMapGermMap_constantSheaf
         hn0).ne' (Nat.div_dvd_of_dvd hn)
       rwa [Nat.div_div_self hn (NeZero.ne N)] at h
     rw [ConcreteCategory.isIso_iff_bijective]
-    show Function.Bijective (classMapGermMap g q N s (Scheme.pointSmallEtale x) v κ hζ
+    change Function.Bijective (classMapGermMap g q N s (Scheme.pointSmallEtale x) v κ hζ
       ((constantSheaf U.smallEtaleTopology (ModuleCat.{u + 1} (ZMod N))).obj
-        ((zmodRestrict.{u, 0} (N / n) n N hℓ).obj
+        ((zmodRestrict.{u + 1} (N / n) n N hℓ).obj
           (ModuleCat.of (ZMod n) (ULift.{u + 1} (ZMod n))))))
     rw [bijective_classMapGermMap_iff_of_slice_iso g q N s (Scheme.pointSmallEtale x) v κ hζ v
       (constantSliceRootIso N V κ hℓ hζ')]

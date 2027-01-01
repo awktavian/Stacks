@@ -89,8 +89,8 @@ def normalizedChart (i : NormalizedChartIndex Λ B hS X) : PolynomialChart Λ B 
   variableIndex := i.2.1
   affineSpace := Spec (CommRingCat.of (MvPolynomial i.2.1 Λ))
   affineEquiv := Iso.refl _
-  toAffine := i.2.2.1
-  comm := (congrArg (fun g => i.2.2.1 ≫ g) (Category.id_comp _)).trans i.2.2.2
+  toAffine := i.2.2.val
+  comm := (congrArg (fun g => i.2.2.val ≫ g) (Category.id_comp _)).trans i.2.2.property
 
 /-- The triple attached to a polynomial chart by composing its arrow to the affine space with
 its presentation. -/
@@ -180,14 +180,24 @@ abbrev smallChartTopology : GrothendieckTopology (SmallChartSite Λ B hS X hX) :
   (smallChartFunctor Λ B hS X hX).inducedTopology (topology Λ B hS X hX)
 
 /-- Abelian presheaves on the small model admit sheafification with sections in the universe
-`u + 1` of the model. -/
-instance hasSheafify_smallChartTopology :
+`u + 1` of the model.
+
+Not an instance: instance search finds this through Mathlib's plus construction
+(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover` and
+the generic `WEqualsLocallyBijective` instance), so that the abelian structures built on it have one
+elaborated form; use it by name only where a term is wanted. -/
+theorem hasSheafify_smallChartTopology :
     HasSheafify (smallChartTopology Λ B hS X hX) AddCommGrpCat.{u + 1} :=
   CategoryTheory.Sheaf.hasSheafifyAddCommGrpCat.{u + 1, u + 1, u + 1} _
 
 /-- On the small model, the maps that sheafification of abelian presheaves inverts in the
-universe `u + 1` of the model are the locally bijective ones. -/
-instance wEqualsLocallyBijective_smallChartTopology :
+universe `u + 1` of the model are the locally bijective ones.
+
+Not an instance: instance search finds this through Mathlib's plus construction
+(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover` and
+the generic `WEqualsLocallyBijective` instance), so that the abelian structures built on it have one
+elaborated form; use it by name only where a term is wanted. -/
+theorem wEqualsLocallyBijective_smallChartTopology :
     (smallChartTopology Λ B hS X hX).WEqualsLocallyBijective AddCommGrpCat.{u + 1} :=
   CategoryTheory.Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u + 1, u + 1, u + 1} _
 

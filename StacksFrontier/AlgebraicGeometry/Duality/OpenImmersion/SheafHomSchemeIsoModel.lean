@@ -88,19 +88,23 @@ def schemeIsoOpensEquivalence : (ringedSite A.sheaf).C ≌ (ringedSite B.sheaf).
 
 /-- Taking images along `g` is continuous for the open-cover topologies, in the spelling of the
 two ringed sites. -/
-instance schemeIsoFunctorIsContinuous :
+theorem schemeIsoFunctorIsContinuous :
     (schemeIsoOpensEquivalence g).functor.IsContinuous
       (ringedSite A.sheaf).J (ringedSite B.sheaf).J :=
   inferInstanceAs ((Scheme.Hom.opensFunctor g).IsContinuous
     (Opens.grothendieckTopology ↥A) (Opens.grothendieckTopology ↥B))
 
+attribute [local instance] Stacks.SheafOfModules.schemeIsoFunctorIsContinuous
+
 /-- Taking images along `g⁻¹` is continuous for the open-cover topologies, in the spelling of
 the two ringed sites. -/
-instance schemeIsoInverseIsContinuous :
+theorem schemeIsoInverseIsContinuous :
     (schemeIsoOpensEquivalence g).inverse.IsContinuous
       (ringedSite B.sheaf).J (ringedSite A.sheaf).J :=
   inferInstanceAs ((Scheme.Hom.opensFunctor (inv g)).IsContinuous
     (Opens.grothendieckTopology ↥B) (Opens.grothendieckTopology ↥A))
+
+attribute [local instance] Stacks.SheafOfModules.schemeIsoInverseIsContinuous
 
 /-- **The structure map of `AlgebraicGeometry.Scheme.Modules.restrictFunctor g`**, read as the
 structure map of an equivalence of ringed sites: on an open `U` of `A` it is the inverse of

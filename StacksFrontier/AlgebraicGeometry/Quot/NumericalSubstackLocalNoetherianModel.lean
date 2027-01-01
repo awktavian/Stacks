@@ -48,6 +48,15 @@ how it is inherited, proves it when the base `Y` is locally Noetherian, and show
 * [Stacks Project, Tag 0DND](https://stacks.math.columbia.edu/tag/0DND)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory Topology
@@ -124,7 +133,7 @@ pulled back from one over a locally Noetherian test scheme
 (`AlgebraicGeometry.Space.CoherentSituation.exists_noetherianDescent_of_isLocallyNoetherian`),
 and the invariants are compatible with pullback and locally constant. -/
 theorem isLocallyNoetherianPullbackAt_of_isLocallyNoetherian
-    (hY : IsLocallyNoetherian B S hS D.Y.1) (A : CoherentObject D) (t : A.testScheme) :
+    (hY : IsLocallyNoetherian B S hS D.Y.obj) (A : CoherentObject D) (t : A.testScheme) :
     IsLocallyNoetherianPullbackAt (schemePointsFunction N.numericalEuler A) t := by
   obtain ⟨A', A₀, p, q, t', hpt, hp, hA₀⟩ :=
     D.exists_noetherianDescent_of_isLocallyNoetherian hY A t
@@ -152,10 +161,10 @@ theorem isOpenAndClosedCondition_of_isLocallyNoetherianPullbackAt
 section EtaleLocalization
 
 variable (hf : IsSeparated B S hS D.f.hom) {r : ℕ}
-  (E : Fin r → @DerivedCategory (Modules.{u, u} B S hS D.X.1 D.X.2) _ _
+  (E : Fin r → @DerivedCategory (Modules.{u, u} B S hS D.X.obj D.X.property) _ _
     (HasDerivedCategory.standard _))
-  (hE : ∀ j, letI := HasDerivedCategory.standard (Modules.{u, u} B S hS D.X.1 D.X.2)
-    (smallEtaleRingedSite B S hS D.X.1 D.X.2).IsPerfect (E j))
+  (hE : ∀ j, letI := HasDerivedCategory.standard (Modules.{u, u} B S hS D.X.obj D.X.property)
+    (smallEtaleRingedSite B S hS D.X.obj D.X.property).IsPerfect (E j))
   (P : (Fin r → ℤ) → ℤ)
 
 /-- **The numerical invariants are étale locally on the base those of a base change to an
@@ -181,8 +190,8 @@ theorem exists_affine_baseChange_numericalEuler (A : CoherentObject D) (t : A.te
   classical
   let G := BigFppfOver.toScheme B S hS
   obtain ⟨U, f, ι, W, j, e, hfS, hfE, hWaff, hιe, hjopen, hjf, -⟩ :=
-    IsAlgebraicSpace.exists_affine_coproduct_atlas B S hS D.Y.1 D.Y.2
-  let x : D.Y.1.obj (Opposite.op A.T.left) := yonedaEquiv A.T.hom.hom
+    IsAlgebraicSpace.exists_affine_coproduct_atlas B S hS D.Y.obj D.Y.property
+  let x : D.Y.obj.obj (Opposite.op A.T.left) := yonedaEquiv A.T.hom.hom
   obtain ⟨V, ev, i, m, -, hev, ht, hfac⟩ :=
     exists_affine_etale_nbhd_through_atlas f hfS hfE j hjopen
       (isOpenImmersion_cover_disjoint_of_iso_sigma e hιe).2.1 x t
@@ -193,7 +202,7 @@ theorem exists_affine_baseChange_numericalEuler (A : CoherentObject D) (t : A.te
   have hw : (schemeSpaceFunctor B S hS).map ev ≫ A.T.hom =
       ((D.overBase gW).obj T₀).hom := by
     apply ObjectProperty.hom_ext
-    show yoneda.map ev ≫ A.T.hom.hom = yoneda.map m ≫ (yoneda.map (j i) ≫ f)
+    change yoneda.map ev ≫ A.T.hom.hom = yoneda.map m ≫ (yoneda.map (j i) ≫ f)
     apply yonedaEquiv.injective
     exact ((yonedaEquiv_comp _ _).trans (congrArg _ (yonedaEquiv_yoneda_map ev))).trans
       ((yonedaEquiv_naturality _ _).symm.trans (hfac.symm.trans

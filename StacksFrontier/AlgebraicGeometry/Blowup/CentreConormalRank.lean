@@ -85,7 +85,8 @@ theorem isFiniteLocallyFree_centreConormal :
     (isQuasiRegularImmersion_of_smooth_of_smooth f i.ker.subschemeι)
   have : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u}
       (Stacks.Conormal.conormalSheafDegreeOne i.ker.subschemeι) :=
-    isFiniteLocallyFree_of_iso (h := this) (Stacks.Conormal.conormalDegreeOneIso i.ker.subschemeι)
+    isFiniteLocallyFree_of_iso.{u, u, u} (h := this)
+      (Stacks.Conormal.conormalDegreeOneIso i.ker.subschemeι)
   exact AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.pullback_scheme i.toImage _
     inferInstance
 

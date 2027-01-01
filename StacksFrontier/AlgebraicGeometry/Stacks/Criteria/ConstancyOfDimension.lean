@@ -73,12 +73,12 @@ private lemma exists_immediate_specialization_in_open
   obtain ⟨t, ht⟩ : η ∈ Set.range f := by rwa [Scheme.range_fromSpecStalk]
   have htm : t ≠ m := fun e => hxU (ht.symm.trans ((congrArg f e).trans hm) ▸ hηU)
   let V : Set S := Subtype.val ⁻¹' (f ⁻¹' U)
-  have hVopen : IsOpen V := (hU.preimage f.continuous).preimage continuous_subtype_val
+  have hVopen : IsOpen V := (hU.preimage f.continuous).preimage continuous_subtypeVal
   have hVne : V.Nonempty := ⟨⟨t, htm⟩, show f t ∈ U from ht ▸ hηU⟩
   obtain ⟨z, hzV, hzclosed⟩ :=
     nonempty_inter_closedPoints (X := ↥S) hVne hVopen.isLocallyClosed
-  let z₀ : PrimeSpectrum R := z.1
-  have hzS : z₀ ∈ S := z.2
+  let z₀ : PrimeSpectrum R := z.val
+  have hzS : z₀ ∈ S := z.property
   have hzclosed' : IsClosed ({z} : Set S) := hzclosed
   have hzU : f z₀ ∈ U := hzV
   have hno_intermediate : ∀ w : PrimeSpectrum R, z₀ ⤳ w → w ≠ m → w = z₀ := by
@@ -252,7 +252,7 @@ theorem isConstant_topologicalKrullDimAt
     apply le_antisymm
     · exact (iInf_le _ ⟨Set.univ, Set.mem_univ z, isOpen_univ⟩).trans_eq hUniv
     · exact le_iInf fun V => (hX.symm.trans (topologicalKrullDim_eq_of_isOpen_of_catenary X hcat d
-        hX V.1 V.2.2 ⟨z, V.2.1⟩)).le
+        hX V.val V.property.2 ⟨z, V.property.1⟩)).le
   rw [hlocal x, hlocal y]
 
 

@@ -47,10 +47,16 @@ variable (Λ : Type r) [CommRing Λ] {X Y : Scheme.{u}} (f : X ⟶ Y)
 K-injective complex of `Λ`-modules to a quasi-isomorphism. -/
 theorem quasiIso_etaleAbelianDirectImage_map_of_isKInjective
     (I : CochainComplex (EtaleModules.{u, r} Λ X) ℤ) [I.IsKInjective]
-    {Jc : CochainComplex (EtaleAbelianSheaves.{u, r} X) ℤ} [Jc.IsKInjective]
+    {Jc : CochainComplex (EtaleAbelianSheaves.{u, r} X) ℤ}
+    [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X; Jc.IsKInjective]
     (q : ((etaleModuleForgetToAbelian.{u, r} Λ X).mapHomologicalComplex (.up ℤ)).obj I ⟶ Jc)
-    [QuasiIso q] :
-    QuasiIso (((etaleAbelianDirectImage.{u, r} f).mapHomologicalComplex (.up ℤ)).map q) := by
+    [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X; QuasiIso q] :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} Y
+    QuasiIso (((etaleAbelianDirectImage.{u, r} f).mapHomologicalComplex (.up ℤ)).map q) :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} Y
+  by
   apply Stacks.Cohomology.sheafQuasiIso_of_presheafQuasiIso Y.smallEtaleTopology
   rw [HomologicalComplex.quasiIso_iff_evaluation]
   intro t
@@ -82,6 +88,8 @@ theorem etaleAbelianDerivedDirectImageUnit_isIso_at_underlying_kInjective
     IsIso ((etaleAbelianDerivedDirectImageUnit.{u, r} f).app
       ((HomotopyCategory.quotient (EtaleAbelianSheaves.{u, r} X) (.up ℤ)).obj
         (((etaleModuleForgetToAbelian.{u, r} Λ X).mapHomologicalComplex (.up ℤ)).obj I))) :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} Y
   Stacks.Cohomology.ForgetModule.rightDerivedUnit_isIso_of_quasiIso_degreewise
     (etaleAbelianDirectImage.{u, r} f) (etaleAbelianDerivedDirectImage.{u, r} f)
     (etaleAbelianDerivedDirectImageUnit.{u, r} f) _

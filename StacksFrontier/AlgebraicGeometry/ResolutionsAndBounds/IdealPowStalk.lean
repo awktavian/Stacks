@@ -118,7 +118,7 @@ theorem germIdeal_idealPowerMultiple (I : X.IdealSheafData) (n : ℕ) (x : X) :
   refine le_antisymm ?_ ?_
   · rintro a ⟨U, hxU, s, hs, rfl⟩
     obtain ⟨V, hxV, hVU⟩ := exists_affineOpen_mem_le x U hxU
-    have hres : X.presheaf.map (homOfLE hVU).op s ∈ ((I ^ n).ideal V : Ideal Γ(X, V.1)) := by
+    have hres : X.presheaf.map (homOfLE hVU).op s ∈ ((I ^ n).ideal V : Ideal Γ(X, V.val)) := by
       rw [← obj_idealPow_affineOpen_eq_ideal_pow I n V]
       exact (idealPowerMultiple I n (structureModule X)).toSubmodule.map_mem _ hs
     rw [AlgebraicGeometry.IdealSheafData.stalk_eq_map_germ _ x V hxV,
@@ -127,7 +127,7 @@ theorem germIdeal_idealPowerMultiple (I : X.IdealSheafData) (n : ℕ) (x : X) :
   · obtain ⟨V, hxV⟩ := exists_affineOpen_mem_le x ⊤ trivial |>.imp fun _ h ↦ h.1
     rw [AlgebraicGeometry.IdealSheafData.stalk_eq_map_germ _ x V hxV, Ideal.map_le_iff_le_comap]
     intro b hb
-    refine germ_mem_germIdeal _ x V.1 hxV b ?_
+    refine germ_mem_germIdeal _ x V.val hxV b ?_
     rw [obj_idealPow_affineOpen_eq_ideal_pow I n V]
     exact hb
 
@@ -144,16 +144,16 @@ theorem mem_stalk_pow_iff (I : X.IdealSheafData) (n : ℕ) (x : X) (a : X.preshe
 `Iⁿ`.** -/
 theorem germ_mem_stalk_pow (I : X.IdealSheafData) (n : ℕ) (U : X.Opens) (x : X) (hx : x ∈ U)
     (s : Γ(idealPow I n, U)) :
-    (X.presheaf.germ U x hx).hom (s.1 : Γ(X, U)) ∈
+    (X.presheaf.germ U x hx).hom (s.val : Γ(X, U)) ∈
       AlgebraicGeometry.IdealSheafData.stalk (I ^ n) x :=
-  (mem_stalk_pow_iff I n x _).2 ⟨U, hx, s.1, s.2, rfl⟩
+  (mem_stalk_pow_iff I n x _).2 ⟨U, hx, s.val, s.property, rfl⟩
 
 /-- **Every element of the stalk of the ideal sheaf `Iⁿ` is the germ of a section of the sheaf
 of modules `Iⁿ`.** -/
 theorem exists_section_idealPow_germ_eq (I : X.IdealSheafData) (n : ℕ) (x : X)
     {a : X.presheaf.stalk x} (ha : a ∈ AlgebraicGeometry.IdealSheafData.stalk (I ^ n) x) :
     ∃ (U : X.Opens) (hx : x ∈ U) (s : Γ(idealPow I n, U)),
-      (X.presheaf.germ U x hx).hom (s.1 : Γ(X, U)) = a := by
+      (X.presheaf.germ U x hx).hom (s.val : Γ(X, U)) = a := by
   obtain ⟨U, hx, s, hs, hgerm⟩ := (mem_stalk_pow_iff I n x a).1 ha
   exact ⟨U, hx, ⟨s, hs⟩, hgerm⟩
 

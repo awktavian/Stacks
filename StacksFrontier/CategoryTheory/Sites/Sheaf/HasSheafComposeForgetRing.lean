@@ -1,60 +1,31 @@
 module
 
-public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.ToposPushforwardModules.HasSheafComposeForget
-public import StacksFrontier.CategoryTheory.Sites.Modules.RingedSite
 public import Mathlib.Algebra.Category.Ring.FilteredColimits
 public import Mathlib.CategoryTheory.Sites.PreservesSheafification
-public import Mathlib.RingTheory.FreeRing
+public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.ToposPushforwardModules.HasSheafComposeForget
+public import StacksFrontier.CategoryTheory.Sites.Modules.RingedSite
 
 /-!
-# Forgetting a ring to its underlying set preserves the sheaf condition, on any site
+# Forgetting commutativity of rings commutes with sheafification
 
-Mathlib proves that the forgetful functor of `MonCat`, `CommMonCat`, `AddMonCat`,
-`AddCommMonCat`, `GrpCat`, `CommGrpCat`, `AddGrpCat` and `AddCommGrpCat` is corepresentable,
-and derives from each that the corresponding sheaf condition is preserved on an arbitrary site.
-The `RingCat` member of that family is missing, and the topos-level ring theory of this
-development needs it: `AlgebraicGeometry.RingedToposHom`,
-`Stacks.Sheaves.RingedToposModules.pushforwardModules` and
-`Stacks.Sheaves.RingedToposModules.pullbackModules` all take
-`CategoryTheory.GrothendieckTopology.HasSheafCompose (forget RingCat)` as a hypothesis, which
-every caller then has to discharge by hand.
+On every site whose universes the universe of sections dominates, `forget₂ CommRingCat RingCat`
+preserves sheafification. Together with the sheaf condition for that functor this identifies the
+sheaf of rings underlying a sheafified presheaf of commutative rings with the sheafification of
+the underlying presheaf of rings.
 
-This module supplies the missing corepresentability — `forget RingCat` is corepresented by the
-free ring on one generator — and registers the two sheaf-condition facts it yields as
-instances, so that a caller writing a statement about ringed topoi no longer has to carry them.
+The sheaf-condition facts for the forgetful functors of rings are in
+`StacksFrontier/Algebra/Category/ModuleCat/Sheaf/ToposPushforwardModules/HasSheafComposeForget.lean`:
+the corepresentability of `forget RingCat` (`RingCat.forgetCorepresentableBy`,
+`RingCat.forget_isCorepresentable`), and the global instances
+`Stacks.instHasSheafComposeForgetRingCat` and `Stacks.hasSheafCompose_forget₂_commRingCat`.
 
 ## Main results
 
-* `RingCat.forgetCorepresentableBy`: the free ring `FreeRing PUnit` corepresents
-  `forget RingCat`.
-* `RingCat.forget_isCorepresentable`: hence `forget RingCat` is corepresentable.
-* `Stacks.instHasSheafComposeForgetRingCat`: on any site, and for any universe of sections,
-  the sheaf condition for `RingCat`-valued presheaves is preserved by `forget RingCat`.
-* `Stacks.instHasSheafComposeForget₂CommRingCatRingCat`: the same for
-  `forget₂ CommRingCat RingCat`.
 * `Stacks.preservesSheafification_forget₂_commRingCat` and the instance
   `Stacks.instPreservesSheafificationForget₂CommRingCatRingCat`: on every site whose universes
   the universe of sections dominates, `forget₂ CommRingCat RingCat` preserves sheafification.
 
 ## Implementation notes
-
-`Stacks.hasSheafCompose_forget₂_commRingCat` is deliberately a `theorem` and not an `instance`,
-because the structures of that stack — `AlgebraicGeometry.RingedToposHom`,
-`AlgebraicGeometry.ClosedRingedImmersion`, `AlgebraicGeometry.RingedSite` — carry their own
-witness of the class, and a second globally applicable instance in scope at those declarations
-is the standard source of `synthesized instance is not definitionally equal to expression
-inferred by typing rules`. That decision is not disturbed: the instances live here, in a module
-those files do not import, and are picked up only by a consumer that asks for them. Where a
-witness is in scope as a hypothesis it still wins, since a local instance is tried first.
-
-Both instances pin all three universes to the site and to the universe of sections, with no
-universe argument left to be solved for. That is what makes them usable in a *named*
-declaration about a morphism of ringed topoi. Reaching the same facts through
-`CategoryTheory.hasSheafCompose_of_preservesLimitsOfSize` at the use site instead leaves
-`CategoryTheory.Limits.PreservesLimitsOfSize` with an unassigned universe argument, and the
-`UnivLE` side conditions of the sheafification instances downstream of it are then postponed as
-universe constraints that a named declaration cannot discharge when it abstracts its universe
-parameters.
 
 **Why `PreservesSheafification` had to be registered.** Three places in this development record
 that `J.PreservesSheafification (forget₂ CommRingCat RingCat)` "does not resolve" and exhausts
@@ -91,48 +62,7 @@ open CategoryTheory CategoryTheory.Limits
 
 universe w v u
 
-/-- The free ring on one generator corepresents the underlying-set functor on rings: a ring
-homomorphism out of `FreeRing PUnit` is exactly the image of the generator. -/
-noncomputable def RingCat.forgetCorepresentableBy :
-    (forget RingCat.{w}).CorepresentableBy (RingCat.of (FreeRing PUnit.{w + 1})) where
-  homEquiv :=
-    { toFun := fun f ↦ f.hom (FreeRing.of PUnit.unit)
-      invFun := fun r ↦ RingCat.ofHom (FreeRing.lift fun _ ↦ r)
-      left_inv := by
-        intro f
-        apply RingCat.hom_ext
-        apply FreeRing.hom_ext
-        intro x
-        cases x
-        simp
-      right_inv := fun r ↦ FreeRing.lift_of _ _ }
-  homEquiv_comp := by intros; rfl
-
-/-- The forgetful functor `RingCat.{w} ⥤ Type w` is corepresentable, by the free ring on one
-generator. This is the `RingCat` member of Mathlib's family of corepresentability results for
-the forgetful functors of the algebraic categories. -/
-instance RingCat.forget_isCorepresentable : (forget RingCat.{w}).IsCorepresentable :=
-  RingCat.forgetCorepresentableBy.isCorepresentable
-
 namespace Stacks
-
-/-- On any site, and for any universe of sections, the sheaf condition for `RingCat`-valued
-presheaves is preserved by `forget RingCat`. No size hypothesis relating the site to the
-universe of sections is needed: the forgetful functor is corepresentable, hence preserves
-limits in every size. -/
-instance instHasSheafComposeForgetRingCat {C : Type u} [Category.{v} C]
-    (J : GrothendieckTopology C) :
-    J.HasSheafCompose (forget RingCat.{w}) :=
-  letI : PreservesLimitsOfSize.{v, max u v} (forget RingCat.{w}) := inferInstance
-  hasSheafCompose_of_preservesLimitsOfSize J
-
-/-- On any site, and for any universe of sections, the sheaf condition for `CommRingCat`-valued
-presheaves is preserved by `forget₂ CommRingCat RingCat`. This is
-`Stacks.hasSheafCompose_forget₂_commRingCat`, registered as an instance. -/
-instance instHasSheafComposeForget₂CommRingCatRingCat {C : Type u} [Category.{v} C]
-    (J : GrothendieckTopology C) :
-    J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w}) :=
-  hasSheafCompose_forget₂_commRingCat J
 
 /-- **Forgetting commutativity commutes with sheafification**, on every site whose universes the
 universe of sections dominates: a morphism of presheaves of commutative rings that becomes an

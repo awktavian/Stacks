@@ -181,16 +181,16 @@ theorem associatedPrimes_eq_image_associatedPoints [IsLocallyNoetherian X]
       = (fun y : U => (hU.primeIdealOf y).asIdeal) '' {y : U | (y : X) ∈ associatedPoints F} := by
   ext q
   refine ⟨fun hq => ?_, ?_⟩
-  · have hqp : q.IsPrime := hq.1
+  · have hqp : q.IsPrime := hq.toIsPrime
     set u : U := hU.isoSpec.inv ⟨q, hqp⟩ with hu
     have hpq : hU.primeIdealOf u = ⟨q, hqp⟩ := primeIdealOf_isoSpec_inv hU _
-    have hqu : (hU.primeIdealOf ⟨(u : X), u.2⟩).asIdeal = q :=
+    have hqu : (hU.primeIdealOf ⟨(u : X), u.property⟩).asIdeal = q :=
       congrArg PrimeSpectrum.asIdeal hpq
-    refine ⟨u, isAssociatedPoint_of_mem_associatedPrimes F hU u.2 ?_, hqu⟩
+    refine ⟨u, isAssociatedPoint_of_mem_associatedPrimes F hU u.property ?_, hqu⟩
     rw [hqu]
     exact hq
   · rintro ⟨y, hy, rfl⟩
-    exact mem_associatedPrimes_of_isAssociatedPoint F hU y.2 hy
+    exact mem_associatedPrimes_of_isAssociatedPoint F hU y.property hy
 
 /-- **The structure-sheaf case.** A point of an affine open is an associated point of a scheme —
 in the sense of `Stacks.AlgebraicGeometry.EmbeddedPoints.IsSchemeAssociatedPoint`, which is the

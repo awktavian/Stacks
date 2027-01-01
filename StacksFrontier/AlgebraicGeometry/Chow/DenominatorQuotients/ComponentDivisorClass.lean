@@ -78,7 +78,7 @@ private theorem val_meromorphicDivisorCycle_eq_val_chernComponentCycle (C : Chow
     ((meromorphicDivisorCycle C q hm hM t).val : AlgebraicCycle V ℤ) =
       ((chernComponentCycle C q hm hM t : CycleGroup C q m) : AlgebraicCycle V ℤ) := by
   refine Function.locallyFinsuppWithin.ext fun x => ?_
-  by_cases hx : ∃ Z : Stacks.Divisors.PrimeDivisor V, Z.genericPoint = x
+  by_cases hx : ∃ Z : AlgebraicGeometry.PrimeDivisor V, Z.genericPoint = x
   · obtain ⟨Z, rfl⟩ := hx
     rw [meromorphicDivisorCycle_genericPoint, chernComponentCycle_genericPoint]
   · push Not at hx

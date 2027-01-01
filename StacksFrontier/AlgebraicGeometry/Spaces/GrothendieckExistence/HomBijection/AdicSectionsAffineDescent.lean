@@ -100,8 +100,8 @@ variable (X Y : ℕ → Modules.{u, m} B S hS F hF) (trX : ∀ n, X (n + 1) ⟶ 
 /-- The restriction of a compatible family of sections along a morphism of charts. -/
 def adicSectionsRes {U V : ((smallEtaleRingedSite B S hS F hF).C)ᵒᵖ} (g : U ⟶ V)
     (t : adicSectionsAt B S hS F hF X trX U) : adicSectionsAt B S hS F hF X trX V :=
-  ⟨fun n => (X n).val.map g (t.1 n), fun n => by
-    rw [PresheafOfModules.naturality_apply (trX n).val g, t.2 n]⟩
+  ⟨fun n => (X n).val.map g (t.val n), fun n => by
+    rw [PresheafOfModules.naturality_apply (trX n).val g, t.property n]⟩
 
 /-- Restricting a compatible family of sections along `g` and then along `g'` is restricting it
 along `g ≫ g'`. -/
@@ -119,7 +119,7 @@ theorem adicSectionsMapAt_adicSectionsRes {U V : ((smallEtaleRingedSite B S hS F
     (g : U ⟶ V) (t : adicSectionsAt B S hS F hF X trX U) :
     adicSectionsMapAt B S hS F hF X Y trX trY β hβ V (adicSectionsRes B S hS F hF X trX g t) =
       adicSectionsRes B S hS F hF Y trY g (adicSectionsMapAt B S hS F hF X Y trX trY β hβ U t) :=
-  Subtype.ext (funext fun n => PresheafOfModules.naturality_apply (β n).val g (t.1 n))
+  Subtype.ext (funext fun n => PresheafOfModules.naturality_apply (β n).val g (t.val n))
 
 private theorem isSheaf_forget_modules (M : Modules.{u, m} B S hS F hF) :
     Presieve.IsSheaf (SmallEtale.topology B S hS F)
@@ -151,7 +151,7 @@ theorem bijective_adicSectionsMapAt_of_bijective_affineCharts
     intro t t' htt
     refine Subtype.ext (funext fun n => ?_)
     refine eq_of_forall_isAffine_modules B S hS F hF (X n) fun V g hV => ?_
-    exact congrArg (fun z : adicSectionsAt B S hS F hF X trX (op V) => z.1 n) (htt V g hV)
+    exact congrArg (fun z : adicSectionsAt B S hS F hF X trX (op V) => z.val n) (htt V g hV)
   refine ⟨fun t t' htt => hres fun V g hV => (h V hV).1 ?_, fun s => ?_⟩
   · rw [adicSectionsMapAt_adicSectionsRes, adicSectionsMapAt_adicSectionsRes, htt]
   · let e : ∀ V : (smallEtaleRingedSite B S hS F hF).C, IsAffine (chartScheme V) →
@@ -176,22 +176,23 @@ theorem bijective_adicSectionsMapAt_of_bijective_affineCharts
         htV V₂ g₂ h₂, adicSectionsRes_comp, adicSectionsRes_comp, ← op_comp, ← op_comp, ha]
     have hglue : ∀ n : ℕ, ∃ x : (X n).val.obj (op U),
         ∀ (V : (smallEtaleRingedSite B S hS F hF).C) (g : V ⟶ U)
-          (hV : IsAffine (chartScheme V)), (X n).val.map g.op x = (tV V g hV).1 n := fun n =>
+          (hV : IsAffine (chartScheme V)), (X n).val.map g.op x = (tV V g hV).val n := fun n =>
       SmallEtale.C1573.exists_eq_of_forall_isAffine B S hS F hF
-        (isSheaf_forget_modules B S hS F hF (X n)) (fun V g hV => (tV V g hV).1 n)
+        (isSheaf_forget_modules B S hS F hF (X n)) (fun V g hV => (tV V g hV).val n)
         fun V₁ V₂ g₁ g₂ h₁ h₂ W hW a₁ a₂ ha =>
-          congrArg (fun z : adicSectionsAt B S hS F hF X trX (op W) => z.1 n)
+          congrArg (fun z : adicSectionsAt B S hS F hF X trX (op W) => z.val n)
             (hcompat V₁ V₂ g₁ g₂ h₁ h₂ W hW a₁ a₂ ha)
     choose x hx using hglue
     refine ⟨⟨x, fun n => ?_⟩, ?_⟩
     · refine eq_of_forall_isAffine_modules B S hS F hF (X n) fun V g hV => ?_
       refine (PresheafOfModules.naturality_apply (trX n).val g.op (x (n + 1))).symm.trans ?_
-      exact (congrArg _ (hx (n + 1) V g hV)).trans (((tV V g hV).2 n).trans (hx n V g hV).symm)
+      exact (congrArg _ (hx (n + 1) V g hV)).trans (((tV V g hV).property n).trans
+          (hx n V g hV).symm)
     · refine Subtype.ext (funext fun n => ?_)
       refine eq_of_forall_isAffine_modules B S hS F hF (Y n) fun V g hV => ?_
       refine (PresheafOfModules.naturality_apply (β n).val g.op (x n)).symm.trans ?_
       exact (congrArg _ (hx n V g hV)).trans
-        (congrArg (fun z : adicSectionsAt B S hS F hF Y trY (op V) => z.1 n) (htV V g hV))
+        (congrArg (fun z : adicSectionsAt B S hS F hF Y trY (op V) => z.val n) (htV V g hV))
 
 end Sections
 

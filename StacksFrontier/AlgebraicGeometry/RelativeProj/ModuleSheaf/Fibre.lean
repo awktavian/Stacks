@@ -57,7 +57,6 @@ open Stacks.GradedLocalization
 
 universe u
 
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 namespace Stacks.ProjModuleComparison
 
@@ -72,6 +71,7 @@ variable {A B M N : Type u} {σ τ μ ν : Type u}
 
 /-! ### The comparison of localized modules -/
 
+omit [AddSubgroupClass σ A] [AddSubgroupClass τ B] [GradedRing 𝒜] [GradedRing ℬ] in
 /-- A denominator stays a denominator: an element of `A` avoiding `I = φ⁻¹ J` has image avoiding
 `J`. -/
 public theorem map_notMem_of_comap_eq {I : Ideal A} {J : Ideal B}
@@ -84,10 +84,11 @@ variable (I : Ideal A) [I.IsPrime] (J : Ideal B) [J.IsPrime]
 /-- The multiplicative map on denominators: an element of `A` avoiding `I = φ⁻¹ J` goes to its
 image in `B`, which avoids `J`. -/
 public def localizedDenomMap (hIJ : I = J.comap φ.toRingHom) : I.primeCompl →* J.primeCompl where
-  toFun s := ⟨φ s, map_notMem_of_comap_eq φ hIJ s.2⟩
+  toFun s := ⟨φ s, map_notMem_of_comap_eq φ hIJ s.property⟩
   map_one' := Subtype.ext (map_one φ)
   map_mul' _ _ := Subtype.ext (map_mul φ _ _)
 
+omit [AddSubgroupClass σ A] [AddSubgroupClass τ B] [GradedRing 𝒜] [GradedRing ℬ] in
 /-- The underlying element of a transported denominator is the image of the denominator. -/
 @[simp] public theorem coe_localizedDenomMap (hIJ : I = J.comap φ.toRingHom)
     (s : I.primeCompl) : (localizedDenomMap φ I J hIJ s : B) = φ s := rfl
@@ -103,6 +104,7 @@ public def localizedModuleMap (hIJ : I = J.comap φ.toRingHom)
       simpa only [Submonoid.smul_def, coe_localizedDenomMap, map_smulₛₗ,
         GradedRingHom.coe_toRingHom] using congrArg f hu)
 
+omit [AddSubgroupClass σ A] [AddSubgroupClass τ B] [GradedRing 𝒜] [GradedRing ℬ] in
 /-- The comparison on a fraction: apply `f` to the numerator and `φ` to the denominator. -/
 @[simp] public theorem localizedModuleMap_mk (hIJ : I = J.comap φ.toRingHom) (m : M)
     (s : I.primeCompl) :
@@ -110,6 +112,7 @@ public def localizedModuleMap (hIJ : I = J.comap φ.toRingHom)
       LocalizedModule.mk (f m) (localizedDenomMap φ I J hIJ s) :=
   LocalizedModule.liftOn_mk _ m s
 
+omit [AddSubgroupClass σ A] [AddSubgroupClass μ M] [GradedRing 𝒜] [DirectSum.Decomposition 𝒨] in
 /-- **The comparison of localized modules is surjective.** -/
 public theorem surjective_localizedModuleMap (h : IsAwayDegreewise φ g)
     (hmod : IsAwayDegreewiseModule φ 𝒨 𝒩 f g) (hIJ : I = J.comap φ.toRingHom) :
@@ -119,7 +122,7 @@ public theorem surjective_localizedModuleMap (h : IsAwayDegreewise φ g)
   | h b t =>
     obtain ⟨k, a, hak⟩ := hmod.exists_pow_smul_eq_map b
     obtain ⟨m, s, hms⟩ := h.exists_pow_mul_eq_map (t : B)
-    have hs : s ∈ I.primeCompl := h.mem_primeCompl_of_map_eq I J hIJ t.2 hms
+    have hs : s ∈ I.primeCompl := h.mem_primeCompl_of_map_eq I J hIJ t.property hms
     have hg : g ∈ I.primeCompl := h.mem_primeCompl I J hIJ
     have hfa : f (g ^ m • a) = φ g ^ m • (φ g ^ k • b) := by
       rw [map_smulₛₗ, hak]
@@ -133,6 +136,7 @@ public theorem surjective_localizedModuleMap (h : IsAwayDegreewise φ g)
     refine congrArg (fun c : B => c • b) ?_
     ring
 
+omit [AddSubgroupClass σ A] [GradedRing 𝒜] in
 /-- **The comparison of localized modules is injective.** -/
 public theorem injective_localizedModuleMap (h : IsAwayDegreewise φ g)
     (hmod : IsAwayDegreewiseModule φ 𝒨 𝒩 f g) (hIJ : I = J.comap φ.toRingHom) :
@@ -145,7 +149,7 @@ public theorem injective_localizedModuleMap (h : IsAwayDegreewise φ g)
     rw [localizedModuleMap_mk, localizedModuleMap_mk, LocalizedModule.mk_eq] at hzw
     obtain ⟨c, hc⟩ := hzw
     obtain ⟨m, s, hms⟩ := h.exists_pow_mul_eq_map (c : B)
-    have hs : s ∈ I.primeCompl := h.mem_primeCompl_of_map_eq I J hIJ c.2 hms
+    have hs : s ∈ I.primeCompl := h.mem_primeCompl_of_map_eq I J hIJ c.property hms
     have hg : g ∈ I.primeCompl := h.mem_primeCompl I J hIJ
     have hc' : (c : B) • (φ (p' : A) • f a) = (c : B) • (φ (p : A) • f a') := by
       simpa only [Submonoid.smul_def, coe_localizedDenomMap,
@@ -168,6 +172,7 @@ public theorem injective_localizedModuleMap (h : IsAwayDegreewise φ g)
     induction w using LocalizedModule.induction_on with
     | h a' p' => exact key a a' p p'
 
+omit [AddSubgroupClass σ A] [GradedRing 𝒜] in
 /-- **The localized modules of a degreewise localization agree with those of its source.** For a
 prime `J` of `ℬ` and `I = φ⁻¹ J`, the comparison `M_I ⟶ N_J` is bijective. -/
 public theorem bijective_localizedModuleMap (h : IsAwayDegreewise φ g)

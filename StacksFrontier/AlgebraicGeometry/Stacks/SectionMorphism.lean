@@ -83,7 +83,8 @@ Parts (3), (4) and (5) are read at the notions of Properties of Stacks, Section 
 in Stacks 050I and Stacks 050H. Part (4) is not read at Stacks 0CL5 — properness of `s` as a
 1-morphism of algebraic stacks, i.e. separated, of finite type and universally closed — which
 would need Stacks 0512, the diagonal conditions of Stacks 04YS and the locally-of-finite-type
-half of part (1). That is a different statement from the one Stacks 050I supplies, and since the source proves Stacks 050J by specialising
+half of part (1). That is a different statement from the one Stacks 050I supplies, and since the
+source proves Stacks 050J by specialising
 Stacks 050I its conclusions are the conclusions of Stacks 050I; part (4) is therefore
 `AlgebraicGeometry.Stack.isRelativelyProper_section`. The locally-of-finite-type half of part (1)
 is in the library in any case, by way of the same half of Stacks 050H in
@@ -156,9 +157,9 @@ theorem isIso_identityFstGraphUnitHom (pA : A ⥤ C) (pX : X ⥤ C) (F : X ⥤ A
     (hF : F ⋙ pA = pX) (P : TwoFibreProductOver pA pX pA (𝟭 A) F) :
     IsIso (identityFstGraphUnitHom pA pX F hF P) := by
   apply isIso_of_isIso_components pA pX pA (𝟭 A) F (identityFstGraphUnitHom pA pX F hF P)
-  · show IsIso P.iso.hom
+  · change IsIso P.iso.hom
     infer_instance
-  · show IsIso (𝟙 P.y)
+  · change IsIso (𝟙 P.y)
     infer_instance
 
 /-- **The 2-fibre product along an identity first leg is its second factor.** The second
@@ -258,29 +259,29 @@ nor locality at the target has to be in scope. -/
 theorem relativeProperty_section_of_graph (P : MorphismProperty (AlgebraicSpaces B S hS))
     (f : 𝒳 ⟶ 𝒯) (s : 𝒯 ⟶ 𝒳) (η : s ≫ f ≅ 𝟙 𝒯)
     (hg : ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤
+      (y : BigFppfOver B U.left.obj U.left.property ⥤
         (twoFibreProductAlgebraicStack B S hS (𝟙 𝒯) f).val.val.obj)
       (_hy : y ⋙ (twoFibreProductAlgebraicStack B S hS (𝟙 𝒯) f).val.val.p = Over.map U.hom)
-      (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+      (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map U.hom) 𝒯.val.val.p
           (twoFibreProductAlgebraicStack B S hS (𝟙 𝒯) f).val.val.p y
           (graph B S hS s (𝟙 𝒯) f η.symm).hom.hom.toFunctor)
         (presheafOfCategories (F ⋙ typeToCat)).p) →
       P (algebraicSpaceMap B S hS U
-        ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩))) :
+        ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩))) :
     ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒳.val.val.obj)
+      (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒳.val.val.obj)
       (_hy : y ⋙ 𝒳.val.val.p = Over.map U.hom)
-      (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+      (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map U.hom) 𝒯.val.val.p 𝒳.val.val.p y
           s.hom.hom.toFunctor)
         (presheafOfCategories (F ⋙ typeToCat)).p) →
       P (algebraicSpaceMap B S hS U
-        ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)) := by
+        ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩)) := by
   obtain ⟨F, hF, u, c, hu, _hc⟩ := Functor.IsFiberedInGroupoids.isEquivalence_over
     (twoFibreProductAlgebraicStack B S hS (𝟙 𝒯) f).val.val.p 𝒳.val.val.p
     (twoFibreProductAlgebraicStack B S hS (𝟙 𝒯) f).val.property 𝒳.val.property

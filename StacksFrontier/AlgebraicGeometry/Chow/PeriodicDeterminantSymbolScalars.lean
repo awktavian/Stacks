@@ -57,7 +57,7 @@ private theorem tmul_ne_zero_of_span_eq_top {k : Type u} [Field k] {A B : Type v
     exact ⟨c, rfl⟩
   let e : k ≃ₗ[k] A := LinearEquiv.ofBijective _ ⟨hinj, hsurj⟩
   have hea : e 1 = a := by
-    show LinearMap.toSpanSingleton k A a 1 = a
+    change LinearMap.toSpanSingleton k A a 1 = a
     simp
   intro hz
   apply hb
@@ -78,8 +78,8 @@ theorem periodicDeterminant_mul_eq_mul_of_symbol_smul
     (hN : IsFiniteLength A N)
     (xs ss : AdmissibleSequence A (LinearMap.range ψ))
     (ts ys : AdmissibleSequence A (LinearMap.range φ))
-    (hxs : Submodule.span A (Set.range xs.1) = ⊤)
-    (hts : Submodule.span A (Set.range ts.1) = ⊤)
+    (hxs : Submodule.span A (Set.range xs.val) = ⊤)
+    (hts : Submodule.span A (Set.range ts.val) = ⊤)
     (g h fφ fψ : IsLocalRing.ResidueField A)
     (hys : symbol ys = h • symbol ts)
     (hss : symbol ss = g • symbol xs)

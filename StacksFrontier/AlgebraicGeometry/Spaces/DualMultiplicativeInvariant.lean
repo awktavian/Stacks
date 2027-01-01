@@ -48,6 +48,12 @@ modules, the form in which the splitting principle produces them.
 * [Stacks Project, Tag 0ESE](https://stacks.math.columbia.edu/tag/0ESE)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory MonoidalCategory Limits
@@ -80,9 +86,9 @@ variable {Z : AlgebraicSpaces B S hS}
 locally free of rank `r`**: each step of the filtration is an extension by an invertible module,
 of rank one. -/
 theorem isFiniteLocallyFreeOfRank_of_hasFiltrationOfLength {r : ℕ}
-    {E : Modules.{u, u} B S hS Z.1 Z.2}
+    {E : Modules.{u, u} B S hS Z.obj Z.property}
     (hE : (PrivateChern.invertibleModules B S hS Z).HasFiltrationOfLength r E) :
-    RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS Z.1 Z.2) E r := by
+    RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS Z.obj Z.property) E r := by
   induction hE with
   | zero hE => exact RingedSite.isFiniteLocallyFreeOfRank_zero_of_isZero _ hE
   | @succ r A E ι hι hA hq ih =>
@@ -95,20 +101,22 @@ theorem isFiniteLocallyFreeOfRank_of_hasFiltrationOfLength {r : ℕ}
 section Invariant
 
 variable {R : Type v} [Ring R]
-  (c : ∀ (r : ℕ) (E : Modules.{u, u} B S hS Z.1 Z.2),
-    RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS Z.1 Z.2) E r → R)
+  (c : ∀ (r : ℕ) (E : Modules.{u, u} B S hS Z.obj Z.property),
+    RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS Z.obj Z.property) E r → R)
 
 omit [Ring R] in
 /-- The value of a rank-indexed invariant does not depend on how the rank is written. -/
-theorem invariant_congr {r r' : ℕ} (hrr' : r = r') {E : Modules.{u, u} B S hS Z.1 Z.2}
-    (h : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS Z.1 Z.2) E r)
-    (h' : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS Z.1 Z.2) E r') :
+theorem invariant_congr {r r' : ℕ} (hrr' : r = r') {E : Modules.{u, u} B S hS Z.obj Z.property}
+    (h : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS Z.obj Z.property) E r)
+    (h' : RingedSite.IsFiniteLocallyFreeOfRank
+        (smallEtaleRingedSite B S hS Z.obj Z.property) E r') :
     c r E h = c r' E h' := by
   subst hrr'
   rfl
 
 /-- The short exact sequence `0 ⟶ 𝒜 ⟶ ℰ ⟶ ℰ/𝒜 ⟶ 0` of a monomorphism. -/
-private theorem shortExact_cokernel {A E : Modules.{u, u} B S hS Z.1 Z.2} (ι : A ⟶ E) [Mono ι] :
+private theorem shortExact_cokernel {A E : Modules.{u, u} B S hS Z.obj Z.property} (ι : A ⟶
+    E) [Mono ι] :
     (ShortComplex.mk ι (cokernel.π ι) (cokernel.condition ι)).ShortExact :=
   ShortComplex.ShortExact.mk' (ShortComplex.exact_of_g_is_cokernel _ (cokernelIsCokernel ι))
     inferInstance inferInstance
@@ -121,22 +129,22 @@ quotients, and the class of each step of the filtration commutes with that of it
 `c(ℰ^∨) = σ(c(ℰ))`. -/
 theorem map_dual_of_hasFiltrationOfLength (σ : R →+* R)
     (hzero : ∀ E h, c 0 E h = 1)
-    (hmul : ∀ (T : ShortComplex (Modules.{u, u} B S hS Z.1 Z.2)), T.ShortExact →
+    (hmul : ∀ (T : ShortComplex (Modules.{u, u} B S hS Z.obj Z.property)), T.ShortExact →
       ∀ (r₁ r₃ : ℕ) h₁ h₂ h₃, c (r₁ + r₃) T.X₂ h₂ = c r₁ T.X₁ h₁ * c r₃ T.X₃ h₃)
-    (hinv : ∀ (L : Modules.{u, u} B S hS Z.1 Z.2) (hL : IsInvertibleModule Z L),
+    (hinv : ∀ (L : Modules.{u, u} B S hS Z.obj Z.property) (hL : IsInvertibleModule Z L),
       c 1 ((ihom L).obj (𝟙_ _))
-          (isFiniteLocallyFreeOfRank_dual B S hS Z.1 Z.2 L
+          (isFiniteLocallyFreeOfRank_dual B S hS Z.obj Z.property L
             (isFiniteLocallyFreeOfRank_one_of_isInvertibleModule Z hL)) =
         σ (c 1 L (isFiniteLocallyFreeOfRank_one_of_isInvertibleModule Z hL)))
-    (hcomm : ∀ (r : ℕ) (A L : Modules.{u, u} B S hS Z.1 Z.2)
+    (hcomm : ∀ (r : ℕ) (A L : Modules.{u, u} B S hS Z.obj Z.property)
       (hA : (PrivateChern.invertibleModules B S hS Z).HasFiltrationOfLength r A)
       (hL : IsInvertibleModule Z L),
       Commute (c r A (isFiniteLocallyFreeOfRank_of_hasFiltrationOfLength hA))
         (c 1 L (isFiniteLocallyFreeOfRank_one_of_isInvertibleModule Z hL)))
-    {r : ℕ} {E : Modules.{u, u} B S hS Z.1 Z.2}
+    {r : ℕ} {E : Modules.{u, u} B S hS Z.obj Z.property}
     (hE : (PrivateChern.invertibleModules B S hS Z).HasFiltrationOfLength r E) :
     c r ((ihom E).obj (𝟙_ _))
-        (isFiniteLocallyFreeOfRank_dual B S hS Z.1 Z.2 E
+        (isFiniteLocallyFreeOfRank_dual B S hS Z.obj Z.property E
           (isFiniteLocallyFreeOfRank_of_hasFiltrationOfLength hE)) =
       σ (c r E (isFiniteLocallyFreeOfRank_of_hasFiltrationOfLength hE)) := by
   induction hE with
@@ -147,13 +155,14 @@ theorem map_dual_of_hasFiltrationOfLength (σ : R →+* R)
     have h₁ := isFiniteLocallyFreeOfRank_of_hasFiltrationOfLength hA
     have h₃ := isFiniteLocallyFreeOfRank_one_of_isInvertibleModule Z hq'
     have h₂ := isFiniteLocallyFreeOfRank_of_hasFiltrationOfLength (.succ ι hA hq)
-    obtain ⟨a, b, w, hab⟩ := exists_shortExact_dual B S hS Z.1 Z.2 hT h₁.isFiniteLocallyFreeOnSite
+    obtain ⟨a, b, w, hab⟩ := exists_shortExact_dual B S hS Z.obj Z.property hT
+      h₁.isFiniteLocallyFreeOnSite
       h₂.isFiniteLocallyFreeOnSite h₃.isFiniteLocallyFreeOnSite
-    have hd₂ := isFiniteLocallyFreeOfRank_dual B S hS Z.1 Z.2 E h₂
-    have hd₂' : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS Z.1 Z.2)
+    have hd₂ := isFiniteLocallyFreeOfRank_dual B S hS Z.obj Z.property E h₂
+    have hd₂' : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS Z.obj Z.property)
         ((ihom E).obj (𝟙_ _)) (1 + r) := add_comm r 1 ▸ hd₂
-    have key₁ := hmul _ hab 1 r (isFiniteLocallyFreeOfRank_dual B S hS Z.1 Z.2 _ h₃) hd₂'
-      (isFiniteLocallyFreeOfRank_dual B S hS Z.1 Z.2 _ h₁)
+    have key₁ := hmul _ hab 1 r (isFiniteLocallyFreeOfRank_dual B S hS Z.obj Z.property _ h₃) hd₂'
+      (isFiniteLocallyFreeOfRank_dual B S hS Z.obj Z.property _ h₁)
     have key₂ := hmul _ hT r 1 h₁ h₂ h₃
     have hL := hinv _ hq'
     calc c (r + 1) ((ihom E).obj (𝟙_ _)) _ = c (1 + r) ((ihom E).obj (𝟙_ _)) hd₂' :=
@@ -172,19 +181,23 @@ invertible successive quotients, there is a list `ℒ_1, …, ℒ_r` of invertib
 quotients from the bottom up, with `c(ℰ) = c(ℒ_1) ⋯ c(ℒ_r)` and
 `c(ℳ ⊗ ℰ) = c(ℳ ⊗ ℒ_1) ⋯ c(ℳ ⊗ ℒ_r)` for every finite locally free `ℳ`. -/
 theorem exists_list_of_hasFiltrationOfLength (hzero : ∀ E h, c 0 E h = 1)
-    (hmul : ∀ (T : ShortComplex (Modules.{u, u} B S hS Z.1 Z.2)), T.ShortExact →
+    (hmul : ∀ (T : ShortComplex (Modules.{u, u} B S hS Z.obj Z.property)), T.ShortExact →
       ∀ (r₁ r₃ : ℕ) h₁ h₂ h₃, c (r₁ + r₃) T.X₂ h₂ = c r₁ T.X₁ h₁ * c r₃ T.X₃ h₃)
-    {r : ℕ} {E : Modules.{u, u} B S hS Z.1 Z.2}
+    {r : ℕ} {E : Modules.{u, u} B S hS Z.obj Z.property}
     (hE : (PrivateChern.invertibleModules B S hS Z).HasFiltrationOfLength r E) :
-    ∃ Ls : List {L : Modules.{u, u} B S hS Z.1 Z.2 // IsInvertibleModule Z L}, Ls.length = r ∧
+    ∃ Ls : List {L : Modules.{u, u} B S hS Z.obj Z.property // IsInvertibleModule Z L},
+      Ls.length = r ∧
       c r E (isFiniteLocallyFreeOfRank_of_hasFiltrationOfLength hE) =
-        (Ls.map fun L => c 1 L.1 (isFiniteLocallyFreeOfRank_one_of_isInvertibleModule Z L.2)).prod ∧
-      ∀ (m : ℕ) (M : Modules.{u, u} B S hS Z.1 Z.2)
-        (hM : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS Z.1 Z.2) M m),
-        c (m * r) (M ⊗ E) (isFiniteLocallyFreeOfRank_tensorObj B S hS Z.1 Z.2 hM
+        (Ls.map fun L =>
+            c 1 L.val (isFiniteLocallyFreeOfRank_one_of_isInvertibleModule Z L.property)).prod ∧
+      ∀ (m : ℕ) (M : Modules.{u, u} B S hS Z.obj Z.property)
+        (hM : RingedSite.IsFiniteLocallyFreeOfRank
+            (smallEtaleRingedSite B S hS Z.obj Z.property) M m),
+        c (m * r) (M ⊗ E) (isFiniteLocallyFreeOfRank_tensorObj B S hS Z.obj Z.property hM
             (isFiniteLocallyFreeOfRank_of_hasFiltrationOfLength hE)) =
-          (Ls.map fun L => c (m * 1) (M ⊗ L.1) (isFiniteLocallyFreeOfRank_tensorObj B S hS Z.1 Z.2
-            hM (isFiniteLocallyFreeOfRank_one_of_isInvertibleModule Z L.2))).prod := by
+          (Ls.map fun L =>
+              c (m * 1) (M ⊗ L.val) (isFiniteLocallyFreeOfRank_tensorObj B S hS Z.obj Z.property
+            hM (isFiniteLocallyFreeOfRank_one_of_isInvertibleModule Z L.property))).prod := by
   induction hE with
   | @zero E hE =>
     refine ⟨[], rfl, hzero _ _, fun m M hM => ?_⟩
@@ -204,14 +217,14 @@ theorem exists_list_of_hasFiltrationOfLength (hzero : ∀ E h, c 0 E h = 1)
     refine ⟨Ls ++ [⟨cokernel ι, hq'⟩], by simp [hlen], ?_, fun m M hM => ?_⟩
     · rw [hmul _ hT r 1 h₁ h₂ h₃, hcA]
       simp
-    · have hM₁ := isFiniteLocallyFreeOfRank_tensorObj B S hS Z.1 Z.2 hM h₁
-      have hM₃ := isFiniteLocallyFreeOfRank_tensorObj B S hS Z.1 Z.2 hM h₃
-      have hM₂ : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS Z.1 Z.2)
+    · have hM₁ := isFiniteLocallyFreeOfRank_tensorObj B S hS Z.obj Z.property hM h₁
+      have hM₃ := isFiniteLocallyFreeOfRank_tensorObj B S hS Z.obj Z.property hM h₃
+      have hM₂ : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS Z.obj Z.property)
           (M ⊗ E) (m * r + m * 1) :=
-        Nat.mul_add m r 1 ▸ isFiniteLocallyFreeOfRank_tensorObj B S hS Z.1 Z.2 hM h₂
+        Nat.mul_add m r 1 ▸ isFiniteLocallyFreeOfRank_tensorObj B S hS Z.obj Z.property hM h₂
       have key : c (m * r + m * 1) (M ⊗ E) hM₂ = c (m * r) (M ⊗ A) hM₁ *
           c (m * 1) (M ⊗ cokernel ι) hM₃ :=
-        hmul _ (shortExact_map_tensorLeft B S hS Z.1 Z.2 hT M hM.isFiniteLocallyFreeOnSite)
+        hmul _ (shortExact_map_tensorLeft B S hS Z.obj Z.property hT M hM.isFiniteLocallyFreeOnSite)
           (m * r) (m * 1) hM₁ hM₂ hM₃
       rw [invariant_congr c (Nat.mul_add m r 1) _ hM₂, key, hMA m M hM]
       simp
@@ -223,36 +236,39 @@ there are lists `ℒ_1, …, ℒ_r` and `𝒩_1, …, 𝒩_s` of invertible modu
 `c(ℰ) = ∏ c(ℒ_i)`, `c(ℱ) = ∏ c(𝒩_j)` and `c(ℰ ⊗ ℱ) = ∏_{i, j} c(ℒ_i ⊗ 𝒩_j)`, the pairs ordered
 lexicographically. This is the reduction of Stacks 0ESE to invertible modules. -/
 theorem exists_lists_tensor_of_hasFiltrationOfLength (hzero : ∀ E h, c 0 E h = 1)
-    (hmul : ∀ (T : ShortComplex (Modules.{u, u} B S hS Z.1 Z.2)), T.ShortExact →
+    (hmul : ∀ (T : ShortComplex (Modules.{u, u} B S hS Z.obj Z.property)), T.ShortExact →
       ∀ (r₁ r₃ : ℕ) h₁ h₂ h₃, c (r₁ + r₃) T.X₂ h₂ = c r₁ T.X₁ h₁ * c r₃ T.X₃ h₃)
-    {r s : ℕ} {E F' : Modules.{u, u} B S hS Z.1 Z.2}
+    {r s : ℕ} {E F' : Modules.{u, u} B S hS Z.obj Z.property}
     (hE : (PrivateChern.invertibleModules B S hS Z).HasFiltrationOfLength r E)
     (hF : (PrivateChern.invertibleModules B S hS Z).HasFiltrationOfLength s F') :
-    ∃ Ls Ns : List {L : Modules.{u, u} B S hS Z.1 Z.2 // IsInvertibleModule Z L},
+    ∃ Ls Ns : List {L : Modules.{u, u} B S hS Z.obj Z.property // IsInvertibleModule Z L},
       Ls.length = r ∧ Ns.length = s ∧
       c r E (isFiniteLocallyFreeOfRank_of_hasFiltrationOfLength hE) =
-        (Ls.map fun L => c 1 L.1 (isFiniteLocallyFreeOfRank_one_of_isInvertibleModule Z L.2)).prod ∧
+        (Ls.map fun L =>
+            c 1 L.val (isFiniteLocallyFreeOfRank_one_of_isInvertibleModule Z L.property)).prod ∧
       c s F' (isFiniteLocallyFreeOfRank_of_hasFiltrationOfLength hF) =
-        (Ns.map fun N => c 1 N.1 (isFiniteLocallyFreeOfRank_one_of_isInvertibleModule Z N.2)).prod ∧
-      c (r * s) (E ⊗ F') (isFiniteLocallyFreeOfRank_tensorObj B S hS Z.1 Z.2
+        (Ns.map fun N =>
+            c 1 N.val (isFiniteLocallyFreeOfRank_one_of_isInvertibleModule Z N.property)).prod ∧
+      c (r * s) (E ⊗ F') (isFiniteLocallyFreeOfRank_tensorObj B S hS Z.obj Z.property
           (isFiniteLocallyFreeOfRank_of_hasFiltrationOfLength hE)
           (isFiniteLocallyFreeOfRank_of_hasFiltrationOfLength hF)) =
-        (Ls.flatMap fun L => Ns.map fun N => c (1 * 1) (L.1 ⊗ N.1)
-          (isFiniteLocallyFreeOfRank_tensorObj B S hS Z.1 Z.2
-            (isFiniteLocallyFreeOfRank_one_of_isInvertibleModule Z L.2)
-            (isFiniteLocallyFreeOfRank_one_of_isInvertibleModule Z N.2))).prod := by
+        (Ls.flatMap fun L => Ns.map fun N => c (1 * 1) (L.val ⊗ N.val)
+          (isFiniteLocallyFreeOfRank_tensorObj B S hS Z.obj Z.property
+            (isFiniteLocallyFreeOfRank_one_of_isInvertibleModule Z L.property)
+            (isFiniteLocallyFreeOfRank_one_of_isInvertibleModule Z N.property))).prod := by
   obtain ⟨Ns, hNlen, hcF, hMF⟩ := exists_list_of_hasFiltrationOfLength c hzero hmul hF
   have hF' := isFiniteLocallyFreeOfRank_of_hasFiltrationOfLength hF
-  suffices h : ∃ Ls : List {L : Modules.{u, u} B S hS Z.1 Z.2 // IsInvertibleModule Z L},
+  suffices h : ∃ Ls : List {L : Modules.{u, u} B S hS Z.obj Z.property // IsInvertibleModule Z L},
       Ls.length = r ∧
       c r E (isFiniteLocallyFreeOfRank_of_hasFiltrationOfLength hE) =
-        (Ls.map fun L => c 1 L.1 (isFiniteLocallyFreeOfRank_one_of_isInvertibleModule Z L.2)).prod ∧
-      c (r * s) (E ⊗ F') (isFiniteLocallyFreeOfRank_tensorObj B S hS Z.1 Z.2
+        (Ls.map fun L =>
+            c 1 L.val (isFiniteLocallyFreeOfRank_one_of_isInvertibleModule Z L.property)).prod ∧
+      c (r * s) (E ⊗ F') (isFiniteLocallyFreeOfRank_tensorObj B S hS Z.obj Z.property
           (isFiniteLocallyFreeOfRank_of_hasFiltrationOfLength hE) hF') =
-        (Ls.flatMap fun L => Ns.map fun N => c (1 * 1) (L.1 ⊗ N.1)
-          (isFiniteLocallyFreeOfRank_tensorObj B S hS Z.1 Z.2
-            (isFiniteLocallyFreeOfRank_one_of_isInvertibleModule Z L.2)
-            (isFiniteLocallyFreeOfRank_one_of_isInvertibleModule Z N.2))).prod by
+        (Ls.flatMap fun L => Ns.map fun N => c (1 * 1) (L.val ⊗ N.val)
+          (isFiniteLocallyFreeOfRank_tensorObj B S hS Z.obj Z.property
+            (isFiniteLocallyFreeOfRank_one_of_isInvertibleModule Z L.property)
+            (isFiniteLocallyFreeOfRank_one_of_isInvertibleModule Z N.property))).prod by
     obtain ⟨Ls, hlen, hcE, hcEF⟩ := h
     exact ⟨Ls, Ns, hlen, hNlen, hcE, hcF, hcEF⟩
   induction hE with
@@ -274,14 +290,15 @@ theorem exists_lists_tensor_of_hasFiltrationOfLength (hzero : ∀ E h, c 0 E h =
     refine ⟨Ls ++ [⟨cokernel ι, hq'⟩], by simp [hlen], ?_, ?_⟩
     · rw [hmul _ hT r 1 h₁ h₂ h₃, hcA]
       simp
-    · have h₁F := isFiniteLocallyFreeOfRank_tensorObj B S hS Z.1 Z.2 h₁ hF'
-      have h₃F := isFiniteLocallyFreeOfRank_tensorObj B S hS Z.1 Z.2 h₃ hF'
-      have h₂F : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS Z.1 Z.2)
+    · have h₁F := isFiniteLocallyFreeOfRank_tensorObj B S hS Z.obj Z.property h₁ hF'
+      have h₃F := isFiniteLocallyFreeOfRank_tensorObj B S hS Z.obj Z.property h₃ hF'
+      have h₂F : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS Z.obj Z.property)
           (E ⊗ F') (r * s + 1 * s) :=
-        Nat.add_mul r 1 s ▸ isFiniteLocallyFreeOfRank_tensorObj B S hS Z.1 Z.2 h₂ hF'
+        Nat.add_mul r 1 s ▸ isFiniteLocallyFreeOfRank_tensorObj B S hS Z.obj Z.property h₂ hF'
       have key : c (r * s + 1 * s) (E ⊗ F') h₂F = c (r * s) (A ⊗ F') h₁F *
           c (1 * s) (cokernel ι ⊗ F') h₃F :=
-        hmul _ (shortExact_map_tensorRight B S hS Z.1 Z.2 hT F' hF'.isFiniteLocallyFreeOnSite)
+        hmul _ (shortExact_map_tensorRight B S hS Z.obj Z.property hT F'
+            hF'.isFiniteLocallyFreeOnSite)
           (r * s) (1 * s) h₁F h₂F h₃F
       rw [invariant_congr c (Nat.add_mul r 1 s) _ h₂F, key, hAF, hMF 1 (cokernel ι) h₃]
       simp

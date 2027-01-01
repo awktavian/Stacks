@@ -48,12 +48,21 @@ through `RΓ(U, -)`, and Stacks 0655.
 * [Stacks Project, Tag 0655](https://stacks.math.columbia.edu/tag/0655)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_representedAffineSections
+attribute [local instance] AlgebraicGeometry.Space.hasRightDerivedFunctor_representedAffineSections
+attribute [local instance] AlgebraicGeometry.Space.isTriangulated_representedAffineDerivedSections
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Pretriangulated
 open CategoryTheory.PushforwardMayerVietoris
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe u
 
@@ -145,8 +154,8 @@ a complex whose derived sections over the affine `U` have finite Tor dimension o
 def PreservesFiniteTorDimensionSections {W : AlgebraicSpaces B S hS}
     (g : W ⟶ (⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩ : AlgebraicSpaces B S hS)) : Prop :=
   letI := additive_modulePushforward B S hS g
-  ∀ I : CochainComplex (Modules.{u, u} B S hS W.1 W.2) ℤ, I.IsKInjective →
-    (smallEtaleRingedSite B S hS W.1 W.2).IsPerfect (DerivedCategory.Q.obj I) →
+  ∀ I : CochainComplex (Modules.{u, u} B S hS W.obj W.property) ℤ, I.IsKInjective →
+    (smallEtaleRingedSite B S hS W.obj W.property).IsPerfect (DerivedCategory.Q.obj I) →
     StacksDraft.TorAmplitude.HasFiniteTorDimensionCanonical
       Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)
       ((representedAffineDerivedSections B S hS U).obj (DerivedCategory.Q.obj
@@ -160,8 +169,8 @@ attribute [local instance] smallEtaleRingedSite_hasSheafify_addCommGrpCat
   smallEtaleRingedSite_wEqualsLocallyBijective_addCommGrpCat
 
 variable {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
-  (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
+  {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
+  (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
 
 include hsq in
 /-- **The Mayer–Vietoris step.**  Let `(U₀ ⊆ W, V → W)` be an elementary distinguished square and
@@ -192,12 +201,12 @@ theorem preservesFiniteTorDimensionSections_of_isElementaryDistinguishedSquare
   have := hasRightDerivedFunctor_modulePushforward B S hS g
   let RF := ((modulePushforward B S hS g).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
     DerivedCategory.Qh).totalRightDerived DerivedCategory.Qh
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ))
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ))
   let α := ((modulePushforward B S hS g).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
     DerivedCategory.Qh).totalRightDerivedUnit DerivedCategory.Qh
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ))
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ))
   let _ := Functor.IsRightDerivedFunctor.commShift RF α
-    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)) ℤ
+    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ)) ℤ
   have : RF.IsTriangulated :=
     Stacks.Perfect.CechAugmentation.isTriangulated_of_isRightDerivedFunctor
       (modulePushforward B S hS g) RF α
@@ -229,7 +238,8 @@ theorem preservesFiniteTorDimensionSections_of_isElementaryDistinguishedSquare
         ((modulePushforward B S hS (j ≫ g)).mapHomologicalComplex (ComplexShape.up ℤ)).obj J :=
       (Functor.mapHomologicalComplexCompIso (modulePushforwardCompIso B S hS j g)
         (ComplexShape.up ℤ)).app J
-    have hJperf : (smallEtaleRingedSite B S hS Z.1 Z.2).IsPerfect (DerivedCategory.Q.obj J) :=
+    have hJperf : (smallEtaleRingedSite B S hS Z.obj
+        Z.property).IsPerfect (DerivedCategory.Q.obj J) :=
       RingedSite.IsPerfect.of_iso _ (isPerfect_etaleModulePullback B S hS W j hj _ hperf)
         ((etaleModulePullback.{u, u} B S hS j hj).mapDerivedCategoryFactors.app I)
     exact StacksDraft.TorAmplitude.hasFiniteTorDimensionCanonical_of_iso
@@ -267,11 +277,11 @@ def modulePushforwardIsoEtaleModulePullbackOfIso {Y Y' : AlgebraicSpaces B S hS}
     (ι : Y' ⟶ Y) (hκι : κ ≫ ι = 𝟙 Y) (hικ : ι ≫ κ = 𝟙 Y') (hκ : IsEtale B S hS κ.hom)
     (hι : IsEtale B S hS ι.hom) :
     modulePushforward B S hS κ ≅ etaleModulePullback.{u, u} B S hS ι hι :=
-  have hid : IsEtale B S hS (𝟙 Y : Y ⟶ Y).hom := isEtale_of_isIso B S hS (𝟙 Y.1)
-  have hid' : IsEtale B S hS (𝟙 Y' : Y' ⟶ Y').hom := isEtale_of_isIso B S hS (𝟙 Y'.1)
+  have hid : IsEtale B S hS (𝟙 Y : Y ⟶ Y).hom := isEtale_of_isIso B S hS (𝟙 Y.obj)
+  have hid' : IsEtale B S hS (𝟙 Y' : Y' ⟶ Y').hom := isEtale_of_isIso B S hS (𝟙 Y'.obj)
   have hικ' : IsEtale B S hS (ι ≫ κ : Y' ⟶ Y').hom := isEtale_comp B S hS hι hκ
   have hκι' : IsEtale B S hS (κ ≫ ι : Y ⟶ Y).hom := isEtale_comp B S hS hκ hι
-  let eq : Modules.{u, u} B S hS Y'.1 Y'.2 ≌ Modules.{u, u} B S hS Y.1 Y.2 :=
+  let eq : Modules.{u, u} B S hS Y'.obj Y'.property ≌ Modules.{u, u} B S hS Y.obj Y.property :=
     CategoryTheory.Equivalence.mk (etaleModulePullback.{u, u} B S hS κ hκ)
       (etaleModulePullback.{u, u} B S hS ι hι)
       ((etaleModulePullbackIdIso B S hS hid').symm ≪≫
@@ -288,7 +298,7 @@ variable {U}
 from an affine algebraic space to `yoneda.obj U` preserves finite Tor dimension of derived
 sections of perfect objects. -/
 theorem preservesFiniteTorDimensionSections_of_isAffineSpace {Y : AlgebraicSpaces B S hS}
-    (hY : IsAffineSpace B S hS Y.1)
+    (hY : IsAffineSpace B S hS Y.obj)
     (m : Y ⟶ (⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩ : AlgebraicSpaces B S hS))
     (hm : IsPerfect B S hS m.hom) : PreservesFiniteTorDimensionSections B S hS U m := by
   obtain ⟨T, hT, ⟨e⟩⟩ := hY
@@ -324,7 +334,8 @@ theorem preservesFiniteTorDimensionSections_of_isAffineSpace {Y : AlgebraicSpace
     preservesFiniteLimits_etaleModulePullback B S hS _ _
   have : PreservesFiniteColimits (etaleModulePullback.{u, u} B S hS ι hι) :=
     preservesFiniteColimits_etaleModulePullback B S hS _ _
-  have hJperf : (smallEtaleRingedSite B S hS Y'.1 Y'.2).IsPerfect (DerivedCategory.Q.obj J) :=
+  have hJperf : (smallEtaleRingedSite B S hS Y'.obj
+      Y'.property).IsPerfect (DerivedCategory.Q.obj J) :=
     RingedSite.IsPerfect.of_iso _ (isPerfect_etaleModulePullback B S hS Y ι hι _ hperf)
       ((etaleModulePullback.{u, u} B S hS ι hι).mapDerivedCategoryFactors.app I ≪≫
         DerivedCategory.Q.mapIso ((NatIso.mapHomologicalComplex eκ (ComplexShape.up ℤ)).symm.app I))
@@ -368,39 +379,39 @@ theorem preservesFiniteTorDimensionSections_of_isPerfect (hZ : B.Contains (⊤_ 
     {X : AlgebraicSpaces B S hS}
     (f : X ⟶ (⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩ : AlgebraicSpaces B S hS))
     (hf : IsPerfect B S hS f.hom)
-    (hqc : IsQuasiCompactSpace B S hS X.1) (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) :
+    (hqc : IsQuasiCompactSpace B S hS X.obj) (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj) :
     PreservesFiniteTorDimensionSections B S hS U f := by
   have key := qcqs_induction_on_self B S hS hZ X hqc hqs
     (fun Z z => IsEtale B S hS z → ∀ hZ' : IsAlgebraicSpace B S hS Z,
       PreservesFiniteTorDimensionSections B S hS U
         ((ObjectProperty.homMk z : (⟨Z, hZ'⟩ : AlgebraicSpaces B S hS) ⟶ X) ≫ f))
     (fun V hV _ hV' => preservesFiniteTorDimensionSections_of_isAffineSpace B S hS hV _
-      (isPerfect_comp_of_isEtale B S hS V.2 hf))
+      (isPerfect_comp_of_isEtale B S hS V.property hf))
     (fun W V U₀ f₀ hf₀ hsq _ _ _ _ hPU hPV hPP _ hW' => by
       refine preservesFiniteTorDimensionSections_of_isElementaryDistinguishedSquare B S hS U hsq _
         ?_ ?_ ?_
-      · have e : edsOpenHom B S hS hsq ≫ (ObjectProperty.homMk W.1.hom.hom ≫ f) =
-            ObjectProperty.homMk (U₀.ι ≫ W.1.hom.hom) ≫ f :=
+      · have e : edsOpenHom B S hS hsq ≫ (ObjectProperty.homMk W.obj.hom.hom ≫ f) =
+            ObjectProperty.homMk (U₀.ι ≫ W.obj.hom.hom) ≫ f :=
           ObjectProperty.hom_ext _ (by
             simp only [ObjectProperty.FullSubcategory.comp_hom]; rfl)
         rw [e]
-        exact hPU (isEtale_comp B S hS (isEtale_edsOpenHom B S hS hsq) W.2) _
-      · have e : edsEtaleHom B S hS hsq ≫ (ObjectProperty.homMk W.1.hom.hom ≫ f) =
-            ObjectProperty.homMk V.1.hom.hom ≫ f :=
+        exact hPU (isEtale_comp B S hS (isEtale_edsOpenHom B S hS hsq) W.property) _
+      · have e : edsEtaleHom B S hS hsq ≫ (ObjectProperty.homMk W.obj.hom.hom ≫ f) =
+            ObjectProperty.homMk V.obj.hom.hom ≫ f :=
           ObjectProperty.hom_ext _ (by
             simp only [ObjectProperty.FullSubcategory.comp_hom, ← hf₀]; rfl)
         rw [e]
-        exact hPV V.2 _
-      · have e : edsInterHom B S hS hsq ≫ (ObjectProperty.homMk W.1.hom.hom ≫ f) =
-            ObjectProperty.homMk (pullback.fst U₀.ι f₀ ≫ U₀.ι ≫ W.1.hom.hom) ≫ f :=
+        exact hPV V.property _
+      · have e : edsInterHom B S hS hsq ≫ (ObjectProperty.homMk W.obj.hom.hom ≫ f) =
+            ObjectProperty.homMk (pullback.fst U₀.ι f₀ ≫ U₀.ι ≫ W.obj.hom.hom) ≫ f :=
           ObjectProperty.hom_ext _ (by
             simp only [ObjectProperty.FullSubcategory.comp_hom]; rfl)
         rw [e]
         have hint : IsEtale B S hS (pullback.fst U₀.ι f₀ ≫ U₀.ι) := isEtale_edsInterHom B S hS hsq
-        exact hPP (by simpa only [Category.assoc] using isEtale_comp B S hS hint W.2) _)
-  have e : (ObjectProperty.homMk (𝟙 X.1) : X ⟶ X) ≫ f = f :=
+        exact hPP (by simpa only [Category.assoc] using isEtale_comp B S hS hint W.property) _)
+  have e : (ObjectProperty.homMk (𝟙 X.obj) : X ⟶ X) ≫ f = f :=
     ObjectProperty.hom_ext _ (by simp)
-  have h := key (isEtale_of_isIso B S hS _) X.2
+  have h := key (isEtale_of_isIso B S hS _) X.property
   rwa [e] at h
 
 end AlgebraicGeometry.Space

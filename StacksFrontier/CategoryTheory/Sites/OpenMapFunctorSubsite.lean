@@ -26,7 +26,6 @@ only if the sieve it generates on `f(U)` covers `f(U)`.
   faithful.
 * `StacksOpenMapSite.essImage_functor_iff`: for an open map `f`, an open `V ⊆ Y` lies in the
   essential image of `v` exactly when `V ⊆ f(X)`.
-* `StacksOpenMapSite.coverPreserving_functor`: `v` is cover-preserving for the Zariski topologies.
 * `StacksOpenMapSite.mem_grothendieckTopology_iff_functorPushforward_mem`: for an open embedding
   `f`, a sieve `T` on `U` is covering if and only if `v(T)` is a covering sieve on `f(U)`.
 -/
@@ -95,21 +94,11 @@ theorem essImage_functor_iff_exists_eq (hf : IsOpenMap f) (V : Opens Y) :
 
 /-! ### Compatibility with the Zariski topologies -/
 
-/-- For an open map `f : X ⟶ Y` the functor `v : Opens X ⥤ Opens Y`, `U ↦ f(U)`, is
-cover-preserving for the Zariski topologies of Stacks 00VJ: the images of the members of an open
-covering of `U` form an open covering of `f(U)`.
-
-This is Mathlib's `IsOpenMap.coverPreserving`, restated here in the notation of this file. -/
-theorem coverPreserving_functor (hf : IsOpenMap f) :
-    CoverPreserving (Opens.grothendieckTopology X) (Opens.grothendieckTopology Y)
-      (IsOpenMap.functor hf) :=
-  hf.coverPreserving
-
 /-- **The subsite comparison.** For an open embedding `f : X ⟶ Y` and an open `U ⊆ X`, a sieve `T`
 on `U` is a covering sieve for the Zariski topology on `X` if and only if the sieve it generates
 on `f(U)` is a covering sieve for the Zariski topology on `Y`.
 
-The forward implication is cover-preservation (`StacksOpenMapSite.coverPreserving_functor`).  The
+The forward implication is cover-preservation (Mathlib's `IsOpenMap.coverPreserving`).  The
 converse is cocontinuity of `v` (Stacks 00XQ, `StacksOpenMapSite.isCocontinuous_isOpenMapFunctor`),
 which pulls the covering sieve `v(T)` back to a covering sieve on `U`, combined with the identity
 `v⁻¹(v(T)) = T` valid for a fully faithful `v`. -/
@@ -120,7 +109,7 @@ theorem mem_grothendieckTopology_iff_functorPushforward_mem (hf : Topology.IsOpe
         Opens.grothendieckTopology Y ((IsOpenMap.functor hf.isOpenMap).obj V) := by
   have := full_functor hf
   have := isCocontinuous_isOpenMapFunctor hf.isOpenMap
-  refine ⟨fun hT => (coverPreserving_functor hf.isOpenMap).cover_preserve hT, fun hT => ?_⟩
+  refine ⟨fun hT => hf.isOpenMap.coverPreserving.cover_preserve hT, fun hT => ?_⟩
   simpa only [Sieve.functorPullback_functorPushforward_eq] using
     Functor.cover_lift (IsOpenMap.functor hf.isOpenMap) (Opens.grothendieckTopology X)
       (Opens.grothendieckTopology Y) hT

@@ -258,7 +258,7 @@ theorem exists_model_section {R : CommRingCat.{u}} (I : Ideal R) (a : I) :
       ((Scheme.ΓSpecIso R).inv (a : R)) =
       (Scheme.ΓSpecIso (CommRingCat.of (R ⧸ I))).inv (Ideal.Quotient.mk I (a : R)) :=
     (congr($(h).hom (a : R))).symm
-  rw [h2, show Ideal.Quotient.mk I (a : R) = 0 from (Ideal.Quotient.eq_zero_iff_mem).2 a.2]
+  rw [h2, show Ideal.Quotient.mk I (a : R) = 0 from (Ideal.Quotient.eq_zero_iff_mem).2 a.property]
   exact map_zero _
 
 /-! ### The engine's hypothesis `hc`, at the part (1) shape -/

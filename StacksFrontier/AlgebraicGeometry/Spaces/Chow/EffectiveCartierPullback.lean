@@ -103,23 +103,24 @@ locus `E = Z(s)`. -/
 in the sense of Stacks 083Q; its identification with Z(s') is
 AlgebraicGeometry.Space.pullbackDivisor_eq_vanishingLocus"]
 def pullbackDivisor : ClosedSubspaces D.site D.base D.base_mem X' :=
-  ⟨(vanishingLocus D p hp L s).1.preimage f.hom,
-    isClosedSubspace_preimage D.site D.base D.base_mem f.hom (vanishingLocus D p hp L s).1
-      hp.1 hp'.1 (vanishingLocus D p hp L s).2⟩
+  ⟨(vanishingLocus D p hp L s).val.preimage f.hom,
+    isClosedSubspace_preimage D.site D.base D.base_mem f.hom (vanishingLocus D p hp L s).val
+      hp.1 hp'.1 (vanishingLocus D p hp L s).property⟩
 
 /-- The projection `g : E' → E` of the inverse image of the vanishing locus onto that vanishing
 locus. -/
 def pullbackDivisorProjection :
-    (pullbackDivisor D p hp p' hp' f L s).1.toFunctor ⟶ (vanishingLocus D p hp L s).1.toFunctor :=
-  (vanishingLocus D p hp L s).1.fromPreimage f.hom
+    (pullbackDivisor D p hp p' hp' f L s).val.toFunctor ⟶ (vanishingLocus D p hp L
+        s).val.toFunctor :=
+  (vanishingLocus D p hp L s).val.fromPreimage f.hom
 
 /-- The diagram commutes: `g ≫ i = i' ≫ f`, for `i' : E' → X'` the inclusion of the closed
 subspace `E'` and `i : E → X` the inclusion of the vanishing locus. -/
 @[stacks 0ER3 "commutativity of the diagram, g ≫ i = i' ≫ f"]
 theorem pullbackDivisor_comm :
-    pullbackDivisorProjection D p hp p' hp' f L s ≫ (vanishingLocus D p hp L s).1.ι =
-      (pullbackDivisor D p hp p' hp' f L s).1.ι ≫ f.hom :=
-  Subfunctor.fromPreimage_ι (vanishingLocus D p hp L s).1 f.hom
+    pullbackDivisorProjection D p hp p' hp' f L s ≫ (vanishingLocus D p hp L s).val.ι =
+      (pullbackDivisor D p hp p' hp' f L s).val.ι ≫ f.hom :=
+  Subfunctor.fromPreimage_ι (vanishingLocus D p hp L s).val f.hom
 
 /-- The square with legs `g : E' → E` and `i' : E' → X'` is cartesian, which is the
 identification `E' = X' ×_X E`. -/
@@ -127,8 +128,8 @@ identification `E' = X' ×_X E`. -/
 and i' : D' → X'"]
 theorem pullbackDivisor_isPullback :
     IsPullback (pullbackDivisorProjection D p hp p' hp' f L s)
-      (pullbackDivisor D p hp p' hp' f L s).1.ι (vanishingLocus D p hp L s).1.ι f.hom :=
-  Subfunctor.isPullback_preimage f.hom (vanishingLocus D p hp L s).1
+      (pullbackDivisor D p hp p' hp' f L s).val.ι (vanishingLocus D p hp L s).val.ι f.hom :=
+  Subfunctor.isPullback_preimage f.hom (vanishingLocus D p hp L s).val
 
 /-- The identification `E' = Z(s')`: for an invertible `ℒ`, the inverse image along `f` of the
 vanishing locus of `s` is the vanishing locus of the pulled-back section `s' = f^*s`. -/
@@ -142,8 +143,8 @@ theorem pullbackDivisor_eq_vanishingLocus (hL : IsInvertibleSheaf D p hp L) :
 /-- The projection `g : E' → E` is a morphism over the base: composing it with the structure
 morphism of `E` gives the structure morphism of `E'`. -/
 theorem pullbackDivisorProjection_comp_structure (hf : f.hom ≫ p = p') :
-    pullbackDivisorProjection D p hp p' hp' f L s ≫ ((vanishingLocus D p hp L s).1.ι ≫ p) =
-      (pullbackDivisor D p hp p' hp' f L s).1.ι ≫ p' := by
+    pullbackDivisorProjection D p hp p' hp' f L s ≫ ((vanishingLocus D p hp L s).val.ι ≫ p) =
+      (pullbackDivisor D p hp p' hp' f L s).val.ι ≫ p' := by
   rw [← Category.assoc, pullbackDivisor_comm, Category.assoc, hf]
 
 end Pullback

@@ -50,13 +50,13 @@ curve over `k` with `H⁰(X, 𝒪_X) = k` and genus `0`, an invertible module `�
 theorem isRelativelyVeryAmple_tensorPower_neg_one_of_genus_eq_zero [IsProper f] [IsIntegral X]
     [IsIso ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop)] (hdim : topologicalKrullDim X ≤ 1)
     (hgenus : genus f = 0) (N : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 N]
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property N]
     (hN : invertibleCurveDegree k f hdim N = -2) :
-    letI := tensorPower_isInvertible X.presheaf X.ringCatSheaf.2 N (-1)
+    letI := tensorPower_isInvertible X.presheaf X.ringCatSheaf.property N (-1)
     Stacks.Tag01VMVeryAmple.IsRelativelyVeryAmple f
-      (tensorPower X.presheaf X.ringCatSheaf.2 N (-1)) := by
-  let hL := tensorPower_isInvertible X.presheaf X.ringCatSheaf.2 N (-1)
-  set L := tensorPower X.presheaf X.ringCatSheaf.2 N (-1)
+      (tensorPower X.presheaf X.ringCatSheaf.property N (-1)) := by
+  let hL := tensorPower_isInvertible X.presheaf X.ringCatSheaf.property N (-1)
+  set L := tensorPower X.presheaf X.ringCatSheaf.property N (-1)
   have hdeg : invertibleCurveDegree k f hdim L = 2 := by
     rw [invertibleCurveDegree_tensorPower k f hdim N (-1), hN]
     norm_num
@@ -79,14 +79,15 @@ On a proper integral curve over `k` with `H⁰(X, 𝒪_X) = k` and genus `g ≥ 
 theorem isGeneratedByGlobalSections_tensorPower_of_two_le_genus [IsProper f] [IsIntegral X]
     [IsIso ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop)] (hdim : topologicalKrullDim X = 1)
     (hgenus : 2 ≤ genus f) (N : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 N]
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property N]
     (hN : invertibleCurveDegree k f hdim.le N = 2 * (genus f : ℤ) - 2) (m : ℕ) (hm : 2 ≤ m) :
-    SheafOfModules.IsGeneratedByGlobalSections (tensorPower X.presheaf X.ringCatSheaf.2 N m) := by
-  let := tensorPower_isInvertible X.presheaf X.ringCatSheaf.2 N m
+    SheafOfModules.IsGeneratedByGlobalSections (tensorPower X.presheaf X.ringCatSheaf.property
+        N m) := by
+  let := tensorPower_isInvertible X.presheaf X.ringCatSheaf.property N m
   let S : CohenMacaulayCurveSituation.{u} := ⟨k, X, f, hdim⟩
   refine CohenMacaulayCurveSituation.isGeneratedByGlobalSections_of_two_mul_genus_le (S := S)
-    (tensorPower X.presheaf X.ringCatSheaf.2 N m) ?_
-  show 2 * (genus f : ℤ) ≤ invertibleCurveDegree k f hdim.le _
+    (tensorPower X.presheaf X.ringCatSheaf.property N m) ?_
+  change 2 * (genus f : ℤ) ≤ invertibleCurveDegree k f hdim.le _
   rw [invertibleCurveDegree_tensorPower k f hdim.le N m, hN]
   have hg : (2 : ℤ) ≤ genus f := by exact_mod_cast hgenus
   have hm' : (2 : ℤ) ≤ m := by exact_mod_cast hm
@@ -105,7 +106,7 @@ read `2g - 2 < m(2g - 2)` and `2g < m(2g - 2) + 1`. -/
 theorem isGeneratedByGlobalSections_tensorPower_of_subcurve_bound [IsProper f] [IsReduced X]
     [IsIso ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop)] (hdim : topologicalKrullDim X = 1)
     (hgenus : 2 ≤ genus f) (N : X.Modules)
-    [hN : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 N]
+    [hN : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property N]
     (hdeg : invertibleCurveDegree k f hdim.le N = 2 * (genus f : ℤ) - 2)
     (hsub : ∀ (Y : X.IdealSheafData) [IsReduced Y.subscheme] [ConnectedSpace Y.subscheme]
       (hY : topologicalKrullDim Y.subscheme = 1), Y ≠ ⊥ →
@@ -115,22 +116,24 @@ theorem isGeneratedByGlobalSections_tensorPower_of_subcurve_bound [IsProper f] [
         invertibleCurveDegree k (Y.subschemeι ≫ f) hY.le
           ((Scheme.Modules.pullback Y.subschemeι).obj N))
     (m : ℕ) (hm : 2 ≤ m) :
-    SheafOfModules.IsGeneratedByGlobalSections (tensorPower X.presheaf X.ringCatSheaf.2 N m) := by
-  let hNm := tensorPower_isInvertible X.presheaf X.ringCatSheaf.2 N m
+    SheafOfModules.IsGeneratedByGlobalSections (tensorPower X.presheaf X.ringCatSheaf.property
+        N m) := by
+  let hNm := tensorPower_isInvertible X.presheaf X.ringCatSheaf.property N m
   have hg : (2 : ℤ) ≤ genus f := by exact_mod_cast hgenus
   have hm' : (2 : ℤ) ≤ m := by exact_mod_cast hm
-  have hdegm : invertibleCurveDegree k f hdim.le (tensorPower X.presheaf X.ringCatSheaf.2 N m) =
+  have hdegm : invertibleCurveDegree k f hdim.le (tensorPower X.presheaf
+      X.ringCatSheaf.property N m) =
       m * (2 * (genus f : ℤ) - 2) := by
     rw [invertibleCurveDegree_tensorPower k f hdim.le N m, hdeg]
   have h0 := finrank_cohomologyOverField_unit_zero_eq_one f
   have h1 := finrank_cohomologyOverField_one_unit_eq_genus k f
   refine isGeneratedByGlobalSections_of_subcurve_bounds f hdim.le _ ?_ ?_ ?_
   · intro Y _ _ hY hY0
-    have hP : SheafOfModules.IsInvertible Y.subscheme.presheaf Y.subscheme.ringCatSheaf.2
+    have hP : SheafOfModules.IsInvertible Y.subscheme.presheaf Y.subscheme.ringCatSheaf.property
         ((Scheme.Modules.pullback Y.subschemeι).obj
-          (tensorPower X.presheaf X.ringCatSheaf.2 N m)) :=
+          (tensorPower X.presheaf X.ringCatSheaf.property N m)) :=
       Stacks.AlgebraicGeometry.Tag09NY.isInvertible_modulePullback Y.subschemeι _ hNm
-    have hQ : SheafOfModules.IsInvertible Y.subscheme.presheaf Y.subscheme.ringCatSheaf.2
+    have hQ : SheafOfModules.IsInvertible Y.subscheme.presheaf Y.subscheme.ringCatSheaf.property
         ((Scheme.Modules.pullback Y.subschemeι).obj N) :=
       Stacks.AlgebraicGeometry.Tag09NY.isInvertible_modulePullback Y.subschemeι N hN
     have hb := hsub Y hY hY0

@@ -64,7 +64,6 @@ namespace Stacks.AlgebraicGeometry.ProjF1Normalisation
 
 universe u
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 variable {S : Scheme.{u}} (A : SheafGradedAlgebra.{u} S) (TA : TensorAlgebras.{u})
   {ι : TensorAlgebraPullbackIsos.{u} TA}
@@ -77,7 +76,7 @@ The twist datum is an ordinary argument and may be any one; none of its properti
 public theorem twistData_isInvertible_of_f1Bundle (B : F1Bundle A TA ι) (D : TwistData A)
     (n : ℤ) :
     AlgebraicGeometry.SheafOfModules.IsInvertible (relativeProj A).scheme.presheaf
-      (relativeProj A).scheme.ringCatSheaf.2 (D.algebra.piece n) :=
+      (relativeProj A).scheme.ringCatSheaf.property (D.algebra.piece n) :=
   Stacks.AlgebraicGeometry.TwistMapsInvertible.twistData_isInvertible D B.generated n
 
 /-- The same conclusion for the repository's other class realising Tag 01CS, the one Tags 0B8K
@@ -85,7 +84,7 @@ and 0B8L are stated for. -/
 public theorem twistData_stacksIsInvertible_of_f1Bundle (B : F1Bundle A TA ι) (D : TwistData A)
     (n : ℤ) :
     Stacks.SheafOfModules.IsInvertible (relativeProj A).scheme.presheaf
-      (relativeProj A).scheme.ringCatSheaf.2 (D.algebra.piece n) :=
+      (relativeProj A).scheme.ringCatSheaf.property (D.algebra.piece n) :=
   Stacks.AlgebraicGeometry.TwistMapsInvertible.twistData_stacksIsInvertible D B.generated n
 
 /-- **The tautological surjection onto the degree-one twist, together with the invertibility of
@@ -97,7 +96,7 @@ public theorem exists_epi_isInvertible_twistPieceOne (B : F1Bundle A TA ι) (D :
     (∃ q : (Scheme.Modules.pullback (relativeProj A).toBase).obj (A.piece 1) ⟶
         D.algebra.piece 1, Epi q) ∧
       AlgebraicGeometry.SheafOfModules.IsInvertible (relativeProj A).scheme.presheaf
-        (relativeProj A).scheme.ringCatSheaf.2 (D.algebra.piece 1) :=
+        (relativeProj A).scheme.ringCatSheaf.property (D.algebra.piece 1) :=
   ⟨exists_epi_to_twistPieceOne_twistData A TA B D hB,
     twistData_isInvertible_of_f1Bundle A TA B D 1⟩
 

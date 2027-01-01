@@ -39,12 +39,12 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- `eq_zero_of_forall_pow_smul_eq_zero_modulePushforward_openSubspace` for an inclusion known
 only up to the definitional identification with the inclusion of `W`. -/
 theorem eq_zero_of_forall_pow_smul_eq_zero_modulePushforward_of_heq {X : AlgebraicSpaces B S hS}
-    (W : Subfunctor X.1) (hW : IsOpenSubspace B S hS W) {U : AlgebraicSpaces B S hS} (j : U ⟶ X)
+    (W : Subfunctor X.obj) (hW : IsOpenSubspace B S hS W) {U : AlgebraicSpaces B S hS} (j : U ⟶ X)
     (hU : U = ⟨W.toFunctor, hW.1⟩)
     (hj : HEq j (ObjectProperty.homMk W.ι : (⟨W.toFunctor, hW.1⟩ : AlgebraicSpaces B S hS) ⟶ X))
-    (H : Modules.{u, u} B S hS U.1 U.2)
-    (M : SmallEtale B S hS X.1) (hM : IsAffine (chartScheme M))
-    {r : ℕ} (g : Fin r → chartRing B S hS X.1 X.2 M)
+    (H : Modules.{u, u} B S hS U.obj U.property)
+    (M : SmallEtale B S hS X.obj) (hM : IsAffine (chartScheme M))
+    {r : ℕ} (g : Fin r → chartRing B S hS X.obj X.property M)
     (hcov : ∀ x : chartScheme M, chartPointsMap M x ∈
       Set.range (pointsMap B S hS W.toFunctor W.ι) → ∃ i, x ∈ (chartScheme M).basicOpen (g i))
     (s : ((modulePushforward B S hS j).obj H).val.obj (op M))
@@ -57,13 +57,13 @@ theorem eq_zero_of_forall_pow_smul_eq_zero_modulePushforward_of_heq {X : Algebra
 /-- `cechGlueingElementary_modulePushforward_openSubspace` for an inclusion known only up to the
 definitional identification with the inclusion of `W`. -/
 theorem cechGlueingElementary_modulePushforward_of_heq {X : AlgebraicSpaces B S hS}
-    (W : Subfunctor X.1) (hW : IsOpenSubspace B S hS W) {U : AlgebraicSpaces B S hS} (j : U ⟶ X)
+    (W : Subfunctor X.obj) (hW : IsOpenSubspace B S hS W) {U : AlgebraicSpaces B S hS} (j : U ⟶ X)
     (hU : U = ⟨W.toFunctor, hW.1⟩)
     (hj : HEq j (ObjectProperty.homMk W.ι : (⟨W.toFunctor, hW.1⟩ : AlgebraicSpaces B S hS) ⟶ X))
-    (H : Modules.{u, u} B S hS U.1 U.2)
+    (H : Modules.{u, u} B S hS U.obj U.property)
     (hF : ((modulePushforward B S hS j).obj H).IsQuasicoherentOnSite)
-    (M : SmallEtale B S hS X.1) (hM : IsAffine (chartScheme M))
-    {r : ℕ} (g : Fin r → chartRing B S hS X.1 X.2 M)
+    (M : SmallEtale B S hS X.obj) (hM : IsAffine (chartScheme M))
+    {r : ℕ} (g : Fin r → chartRing B S hS X.obj X.property M)
     (hcov : ∀ x : chartScheme M, chartPointsMap M x ∈
       Set.range (pointsMap B S hS W.toFunctor W.ι) → ∃ i, x ∈ (chartScheme M).basicOpen (g i)) :
     FormalGlueing.CechGlueingElementary g

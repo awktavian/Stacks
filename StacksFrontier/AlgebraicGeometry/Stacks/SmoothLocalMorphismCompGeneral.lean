@@ -259,33 +259,33 @@ theorem hasPropertyOnSomeSmoothDiagram_comp_of_precomp
     prop_of_isPullback B S hS P hprecomp hU₁ hV₁ hW hA h₁ nsnd qA pA
       (IsPullback.of_hasPullback nsnd h₁).flip hPh₁
   -- the left vertical 1-morphism of the new diagram
-  have hqARep : IsRepresentableByAlgebraicSpaces B S hS (associatedMap B S hS qA).1.hom :=
+  have hqARep : IsRepresentableByAlgebraicSpaces B S hS (associatedMap B S hS qA).val.hom :=
     isRepresentableByAlgebraicSpaces_of_isRepresentableByAlgebraicSpace B S hS
-      (associatedMap B S hS qA).1
+      (associatedMap B S hS qA).val
       (isRepresentableByAlgebraicSpace_fibredCategory B S hS (pullback nsnd h₁) hA)
       (isRepresentableByAlgebraicSpace_fibredCategory B S hS U₁ hU₁)
-  have hqAmSm : IsRelativelySmooth B S hS (associatedMap B S hS qA).1 :=
-    (isRelativelySmooth_iff_isSmooth_representingMap B S hS (associatedMap B S hS qA).1 hqARep
+  have hqAmSm : IsRelativelySmooth B S hS (associatedMap B S hS qA).val :=
+    (isRelativelySmooth_iff_isSmooth_representingMap B S hS (associatedMap B S hS qA).val hqARep
       (pullback nsnd h₁) U₁ hA hU₁ (StacksRepresentableCFG.EquivalenceOver.refl _)
       (StacksRepresentableCFG.EquivalenceOver.refl _)).2
       (by rw [representingMap_associatedMap]; exact hqASm)
   have hqAmSu : IsSurjectiveOnObjects B S hS
       (fibredCategory B S hS (pullback nsnd h₁)).val.p (fibredCategory B S hS U₁).val.p
-      (CatFiberedInGroupoids.homFunctor (associatedMap B S hS qA).1) :=
+      (CatFiberedInGroupoids.homFunctor (associatedMap B S hS qA).val) :=
     (isSurjectiveOnObjects_iff_isRelativelySurjective.{u, u, u + 1, u} B S hS
-      (associatedMap B S hS qA).1 hqARep).2
+      (associatedMap B S hS qA).val hqARep).2
       ((hasRelativeProperty_iff_prop_representingMap.{u, u} B S hS
-        (Space.surjectiveMorphismProperty B S hS) (associatedMap B S hS qA).1 hqARep
+        (Space.surjectiveMorphismProperty B S hS) (associatedMap B S hS qA).val hqARep
         (pullback nsnd h₁) U₁ hA hU₁ (StacksRepresentableCFG.EquivalenceOver.refl _)
         (StacksRepresentableCFG.EquivalenceOver.refl _)).2
         (by rw [representingMap_associatedMap]; exact hqASu))
   -- the two comparisons of a 1-morphism with the one attached to its morphism of presheaves
-  have ψ₁ : Nonempty ((associatedMap B S hS nfst).1 ≅ ι ≫ R.fst) :=
+  have ψ₁ : Nonempty ((associatedMap B S hS nfst).val ≅ ι ≫ R.fst) :=
     nonempty_iso_of_representingMap_eq B S hS W U₂
       ((representingMap_associatedMap B S hS W U₂ nfst).trans
         (representingMap_equivalenceOverInvMap_comp B S hS W U₂ eW _ R.fst).symm)
-  have ψ₂ : Nonempty ((associatedMap B S hS pA).1 ≫ (ι ≫ R.snd) ≅
-      (associatedMap B S hS qA).1 ≫ (associatedMap B S hS h₁).1) :=
+  have ψ₂ : Nonempty ((associatedMap B S hS pA).val ≫ (ι ≫ R.snd) ≅
+      (associatedMap B S hS qA).val ≫ (associatedMap B S hS h₁).val) :=
     nonempty_iso_of_representingMap_eq B S hS (pullback nsnd h₁) V₁ (by
       rw [representingMap_comp (𝒜 := fibredCategory B S hS (pullback nsnd h₁))
         (ℬ := fibredCategory B S hS W) (𝒞 := fibredCategory B S hS V₁) B S hS
@@ -295,38 +295,38 @@ theorem hasPropertyOnSomeSmoothDiagram_comp_of_precomp
         hιdef, representingMap_equivalenceOverInvMap_comp B S hS W V₁ eW
           (StacksRepresentableCFG.EquivalenceOver.refl _) R.snd,
         ← associatedMap_comp, representingMap_associatedMap, hcond])
-  refine ⟨pullback nsnd h₁, V₂, hA, hV₂, (associatedMap B S hS qA).1 ≫ a₁, b₂,
+  refine ⟨pullback nsnd h₁, V₂, hA, hV₂, (associatedMap B S hS qA).val ≫ a₁, b₂,
     pA ≫ (nfst ≫ h₂), ?_,
-    isRelativelySmooth_comp B S hS (associatedMap B S hS qA).1 a₁ hqAmSm ha₁, ?_, hb₂, ?_⟩
+    isRelativelySmooth_comp B S hS (associatedMap B S hS qA).val a₁ hqAmSm ha₁, ?_, hb₂, ?_⟩
   · obtain ⟨ψ₁⟩ := ψ₁
     obtain ⟨ψ₂⟩ := ψ₂
     -- the 2-cell of the new diagram, over `𝒴` first and then over `𝒵`
-    have key : (associatedMap B S hS pA).1 ≫ ((associatedMap B S hS nfst).1 ≫ a₂) ≅
-        ((associatedMap B S hS qA).1 ≫ a₁) ≫ f :=
+    have key : (associatedMap B S hS pA).val ≫ ((associatedMap B S hS nfst).val ≫ a₂) ≅
+        ((associatedMap B S hS qA).val ≫ a₁) ≫ f :=
       Bicategory.whiskerLeftIso _ (Bicategory.whiskerRightIso ψ₁ a₂) ≪≫
         Bicategory.whiskerLeftIso _ (Bicategory.associator ι R.fst a₂) ≪≫
         Bicategory.whiskerLeftIso _ (Bicategory.whiskerLeftIso ι R.iso) ≪≫
         Bicategory.whiskerLeftIso _ (Bicategory.associator ι R.snd b₁).symm ≪≫
-        (Bicategory.associator (associatedMap B S hS pA).1 (ι ≫ R.snd) b₁).symm ≪≫
+        (Bicategory.associator (associatedMap B S hS pA).val (ι ≫ R.snd) b₁).symm ≪≫
         Bicategory.whiskerRightIso ψ₂ b₁ ≪≫
-        Bicategory.associator (associatedMap B S hS qA).1 (associatedMap B S hS h₁).1 b₁ ≪≫
+        Bicategory.associator (associatedMap B S hS qA).val (associatedMap B S hS h₁).val b₁ ≪≫
         Bicategory.whiskerLeftIso _ η₁ ≪≫
-        (Bicategory.associator (associatedMap B S hS qA).1 a₁ f).symm
+        (Bicategory.associator (associatedMap B S hS qA).val a₁ f).symm
     rw [associatedMap_comp, associatedMap_comp]
-    exact ⟨Bicategory.associator (associatedMap B S hS pA).1
-        ((associatedMap B S hS nfst).1 ≫ (associatedMap B S hS h₂).1) b₂ ≪≫
+    exact ⟨Bicategory.associator (associatedMap B S hS pA).val
+        ((associatedMap B S hS nfst).val ≫ (associatedMap B S hS h₂).val) b₂ ≪≫
       Bicategory.whiskerLeftIso _ (Bicategory.associator
-        (associatedMap B S hS nfst).1 (associatedMap B S hS h₂).1 b₂) ≪≫
+        (associatedMap B S hS nfst).val (associatedMap B S hS h₂).val b₂) ≪≫
       Bicategory.whiskerLeftIso _ (Bicategory.whiskerLeftIso _ η₂) ≪≫
       Bicategory.whiskerLeftIso _
-        (Bicategory.associator (associatedMap B S hS nfst).1 a₂ g).symm ≪≫
-      (Bicategory.associator (associatedMap B S hS pA).1
-        ((associatedMap B S hS nfst).1 ≫ a₂) g).symm ≪≫
+        (Bicategory.associator (associatedMap B S hS nfst).val a₂ g).symm ≪≫
+      (Bicategory.associator (associatedMap B S hS pA).val
+        ((associatedMap B S hS nfst).val ≫ a₂) g).symm ≪≫
       Bicategory.whiskerRightIso key g ≪≫
-      Bicategory.associator ((associatedMap B S hS qA).1 ≫ a₁) f g⟩
+      Bicategory.associator ((associatedMap B S hS qA).val ≫ a₁) f g⟩
   · exact isSurjectiveOnObjects_comp B S hS
       (fibredCategory B S hS (pullback nsnd h₁)).val.p (fibredCategory B S hS U₁).val.p 𝒳.val.p
-      (CatFiberedInGroupoids.homFunctor (associatedMap B S hS qA).1)
+      (CatFiberedInGroupoids.homFunctor (associatedMap B S hS qA).val)
       (CatFiberedInGroupoids.homFunctor a₁)
       (CatFiberedInGroupoids.homFunctor_comp_p a₁) hqAmSu ha₁surj
   · exact hcomp hA hW hV₂ pA (nfst ≫ h₂) hPpA

@@ -53,8 +53,8 @@ cosimplicial direction, rests on the connections alone.
 ## What is and is not proved
 
 **No `@[stacks …]` attribute is placed here.**  [Stacks, Tag 07LG] is
-`...SmallSite.crystalPairDeRhamComplex_computesCohomology` of
-`SmallSite/CrystalDeRhamComputesCohomology.lean`.  The three connection fields are parameters of
+`...SmallSite.crystalPairDeRhamDerivedPlusIso` of
+`SmallSite/CrystalDeRhamDerived07LG.lean`.  The three connection fields are parameters of
 every definition below; nothing in this module constructs a connection.  For a crystal, the pair on
 the same cosimplicial module with the base-change connections is
 `...SmallSite.crystalCosimplicialPair` of `SmallSite/CrystalCosimplicialPair.lean`.  What falls is
@@ -66,6 +66,13 @@ the column half of the double complex hypotheses of the reduction.
 * [Stacks Project, Lemma 60.19.3, Tag 07LF](https://stacks.math.columbia.edu/tag/07LF)
 * [Stacks Project, Proposition 60.20.1, Tag 07JN](https://stacks.math.columbia.edu/tag/07JN)
 -/
+
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
 
 @[expose] public noncomputable section
 

@@ -36,11 +36,11 @@ latter is computed by
 * [Stacks Project, Tag 0DLG](https://stacks.math.columbia.edu/tag/0DLG)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe u
 
@@ -57,13 +57,13 @@ attribute [local instance] complexesCategory
 /-- The morphism `T ⟶ Y` of an object of the fibre of `Complexes_{X/Y}` over `T`. -/
 def fibreHom {U : BigFppfOver B S hS} (x : (complexesFunctor D).Fiber U) :
     (schemeSpaceFunctor B S hS).obj U ⟶ D.Y :=
-  (schemeSpaceFunctor B S hS).map (eqToHom x.2.symm) ≫ x.1.T.hom
+  (schemeSpaceFunctor B S hS).map (eqToHom x.property.symm) ≫ x.val.T.hom
 
 /-- A morphism of `Complexes_{X/Y}` lying over `h : V ⟶ W` relates the morphisms to `Y` of its
 source and target: `g_a = g_b ∘ h`. -/
 theorem map_comp_fibreHom_of_isHomLift {V W : BigFppfOver B S hS}
     (a : (complexesFunctor D).Fiber V) (b : (complexesFunctor D).Fiber W) (h : V ⟶ W)
-    (φ : a.1 ⟶ b.1) (hφ : (complexesFunctor D).IsHomLift h φ) :
+    (φ : a.val ⟶ b.val) (hφ : (complexesFunctor D).IsHomLift h φ) :
     (schemeSpaceFunctor B S hS).map h ≫ fibreHom b = fibreHom a := by
   obtain ⟨a, rfl⟩ := a
   obtain ⟨b, rfl⟩ := b
@@ -81,9 +81,9 @@ theorem map_comp_fibreHom_eq_of_isomPresheaf {U : BigFppfOver B S hS}
       (schemeSpaceFunctor B S hS).map g.hom ≫ fibreHom y := by
   have key (z) := map_comp_fibreHom_of_isHomLift
     (Functor.pullbackFiber (complexesFunctor D) z g.hom) z g.hom
-    (Functor.IsPreFibered.pullbackMap z.2 g.hom) inferInstance
+    (Functor.IsPreFibered.pullbackMap z.property g.hom) inferInstance
   have hm := map_comp_fibreHom_of_isHomLift (Functor.pullbackFiber (complexesFunctor D) x g.hom)
-    (Functor.pullbackFiber (complexesFunctor D) y g.hom) (𝟙 g.left) m.1.1 m.1.2
+    (Functor.pullbackFiber (complexesFunctor D) y g.hom) (𝟙 g.left) m.val.val m.val.property
   rw [key x, key y, ← hm, CategoryTheory.Functor.map_id, Category.id_comp]
 
 /-- The test scheme `Z ⟶ T ⟶ Y` of a morphism `j : Z ⟶ T` into the base of an object of the
@@ -97,8 +97,8 @@ and `g'`. -/
 def restrictTestHom {U Z : BigFppfOver B S hS} (x y : (complexesFunctor D).Fiber U) (j : Z ⟶ U)
     (hj : (schemeSpaceFunctor B S hS).map j ≫ fibreHom x =
       (schemeSpaceFunctor B S hS).map j ≫ fibreHom y) :
-    restrictTest x j ⟶ y.1.T :=
-  CostructuredArrow.homMk (j ≫ eqToHom y.2.symm) (by
+    restrictTest x j ⟶ y.val.T :=
+  CostructuredArrow.homMk (j ≫ eqToHom y.property.symm) (by
     change _ = (schemeSpaceFunctor B S hS).map j ≫ fibreHom x
     rw [hj, fibreHom, CategoryTheory.Functor.map_comp, Category.assoc]
     rfl)
@@ -108,20 +108,20 @@ def restrictTestHom {U Z : BigFppfOver B S hS} (x y : (complexesFunctor D).Fiber
 abbrev restrictObject {U Z : BigFppfOver B S hS} (x y : (complexesFunctor D).Fiber U)
     (j : Z ⟶ U) (hj : (schemeSpaceFunctor B S hS).map j ≫ fibreHom x =
       (schemeSpaceFunctor B S hS).map j ≫ fibreHom y) : ComplexesObject D :=
-  pullbackObject y.1 (restrictTestHom x y j hj)
-    (relativelyPerfectBaseChange D _ y.1.E y.1.relativelyPerfect)
+  pullbackObject y.val (restrictTestHom x y j hj)
+    (relativelyPerfectBaseChange D _ y.val.E y.val.relativelyPerfect)
 
 /-- The explicit pullback `(Z, j^*E)` lies over `j`, and is a cartesian lift of `j`. -/
 theorem isHomLift_restrictObject {U Z : BigFppfOver B S hS} (x y : (complexesFunctor D).Fiber U)
     (j : Z ⟶ U) (hj : (schemeSpaceFunctor B S hS).map j ≫ fibreHom x =
       (schemeSpaceFunctor B S hS).map j ≫ fibreHom y) :
     (complexesFunctor D).IsHomLift j
-      (pullbackHom y.1 (restrictTestHom x y j hj)
-        (relativelyPerfectBaseChange D _ y.1.E y.1.relativelyPerfect) :
-          restrictObject x y j hj ⟶ y.1) := by
+      (pullbackHom y.val (restrictTestHom x y j hj)
+        (relativelyPerfectBaseChange D _ y.val.E y.val.relativelyPerfect) :
+          restrictObject x y j hj ⟶ y.val) := by
   obtain ⟨y, rfl⟩ := y
   refine IsHomLift.of_fac _ _ _ rfl rfl ?_
-  show j = 𝟙 _ ≫ (j ≫ eqToHom rfl)
+  change j = 𝟙 _ ≫ (j ≫ eqToHom rfl)
   simp
 
 /-- The isomorphism in the fibre over `Z` between the chosen pullback of `y` along `j` and the
@@ -132,14 +132,14 @@ def restrictFiberIso {U Z : BigFppfOver B S hS} (x y : (complexesFunctor D).Fibe
     Functor.pullbackFiber (complexesFunctor D) y j ≅ ⟨restrictObject x y j hj, rfl⟩ := by
   haveI := isHomLift_restrictObject x y j hj
   haveI : (complexesFunctor D).IsStronglyCartesian j
-      (pullbackHom y.1 (restrictTestHom x y j hj)
-        (relativelyPerfectBaseChange D _ y.1.E y.1.relativelyPerfect) :
-          restrictObject x y j hj ⟶ y.1) :=
+      (pullbackHom y.val (restrictTestHom x y j hj)
+        (relativelyPerfectBaseChange D _ y.val.E y.val.relativelyPerfect) :
+          restrictObject x y j hj ⟶ y.val) :=
     (complexesFunctor_isFiberedInGroupoids D).isStronglyCartesian_homLift j _
   let e := Functor.IsCartesian.domainUniqueUpToIso (complexesFunctor D) j
-    (pullbackHom y.1 (restrictTestHom x y j hj)
-      (relativelyPerfectBaseChange D _ y.1.E y.1.relativelyPerfect) :
-        restrictObject x y j hj ⟶ y.1) (Functor.IsPreFibered.pullbackMap y.2 j)
+    (pullbackHom y.val (restrictTestHom x y j hj)
+      (relativelyPerfectBaseChange D _ y.val.E y.val.relativelyPerfect) :
+        restrictObject x y j hj ⟶ y.val) (Functor.IsPreFibered.pullbackMap y.property j)
   exact
     { hom := ⟨e.hom, inferInstance⟩
       inv := ⟨e.inv, inferInstance⟩

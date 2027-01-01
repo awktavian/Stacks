@@ -32,7 +32,7 @@ the small étale site of `X`
 geometric points of `X` are a conservative family of points of that site at the universe of the
 sections (`AlgebraicGeometry.isConservativeFamilyOfPoints_geometricSitePoints`), and a square of
 sheaves of sets which is cartesian at every member of a conservative family is cartesian
-(`AlgebraicGeometry.RingedTopos.isPullback_unitsSquare_of_family`).
+(`AlgebraicGeometry.RingedSite.isPullback_unitsSquare_of_family`).
 
 What is left is exactly the one step of the source's proof with mathematical content, condition
 (3) of Stacks 04H9: at each geometric point the induced map of étale local rings
@@ -49,10 +49,10 @@ Stacks 04I5.
 ## Implementation notes
 
 The hypothesis of the reduction is phrased as
-`AlgebraicGeometry.RingedTopos.ReflectsUnitsObj` for the stalk functor at a geometric point,
+`AlgebraicGeometry.RingedSite.ReflectsUnitsObj` for the stalk functor at a geometric point,
 which mentions no ring structure: it asks that a germ of `a⁻¹𝒪_Y` at a geometric point lift
 through the stalk of the units subsheaf of `a⁻¹𝒪_Y` as soon as its image in `(𝒪_X)_x̄` lifts
-through the stalk of `𝒪_X^*`.  By `AlgebraicGeometry.RingedTopos.isUnit_stalk_iff` that is
+through the stalk of `𝒪_X^*`.  By `AlgebraicGeometry.RingedSite.isUnit_stalk_iff` that is
 reflection of units for the ring structures transported along the stalk functor, so it is
 condition (3) of Stacks 04H9 — stated for the *transported* stalk rings rather than for the
 étale local rings of Stacks 03PS, the two being identified by
@@ -106,7 +106,7 @@ Stacks 04HA to it uses Stacks 04KR, the conservativity of the geometric points o
 and nothing else. -/
 public theorem smallEtaleRingedSiteHom_isLocallyRinged_of_reflectsUnitsStalk
     (h : ∀ Φ : (geometricSitePoints B X.obj X.property).FullSubcategory,
-      RingedTopos.ReflectsUnitsObj (geometricSitePointStalk B (X := X) Φ)
+      RingedSite.ReflectsUnitsObj (geometricSitePointStalk B (X := X) Φ)
         (smallEtaleRingedSiteHom B a).fSharpRingMap) :
     (smallEtaleRingedSiteHom B a).IsLocallyRinged :=
   RingedSite.HomGeneral.isLocallyRinged_of_reflectsUnitsObj (smallEtaleRingedSiteHom B a)

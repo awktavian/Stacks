@@ -79,7 +79,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 Stacks 03LU along `f ≫ g` and `f ≫ g'`, is the transport along `f ≫ g = f ≫ g'`. -/
 theorem modulePullback_map_pullbackTransport_comp_modulePullbackCompIso_hom
     {T Y X : AlgebraicSpaces B S hS} (f : T ⟶ Y) {g g' : Y ⟶ X} (h : g = g')
-    (M : Modules.{u, u} B S hS X.1 X.2) :
+    (M : Modules.{u, u} B S hS X.obj X.property) :
     (modulePullback B S hS f).map (pullbackTransport M h) ≫
         (modulePullbackCompIso B S hS f g').hom.app M =
       (modulePullbackCompIso B S hS f g).hom.app M ≫
@@ -93,7 +93,7 @@ along `f ≫ g'`.  The intermediate object is spelled `f^*(g^*M)`, as the source
 transport. -/
 theorem modulePullbackCompIso_inv_app_comp_modulePullback_map_pullbackTransport
     {T Y X : AlgebraicSpaces B S hS} (f : T ⟶ Y) {g g' : Y ⟶ X} (h : g = g')
-    (M : Modules.{u, u} B S hS X.1 X.2) :
+    (M : Modules.{u, u} B S hS X.obj X.property) :
     CategoryStruct.comp (Y := (modulePullback B S hS f).obj ((modulePullback B S hS g).obj M))
         ((modulePullbackCompIso B S hS f g).inv.app M)
         ((modulePullback B S hS f).map (pullbackTransport M h)) =
@@ -106,7 +106,7 @@ theorem modulePullbackCompIso_inv_app_comp_modulePullback_map_pullbackTransport
 `f ≫ (g ≫ h)` and `(f ≫ g) ≫ h` identified by the transport along `Category.assoc`. -/
 theorem modulePullback_map_modulePullbackCompIso_hom_comp_eq_comp_pullbackTransport
     {W X Y Z : AlgebraicSpaces B S hS} (f : W ⟶ X) (g : X ⟶ Y) (h : Y ⟶ Z)
-    (M : Modules.{u, u} B S hS Z.1 Z.2) :
+    (M : Modules.{u, u} B S hS Z.obj Z.property) :
     (modulePullback B S hS f).map ((modulePullbackCompIso B S hS g h).hom.app M) ≫
         (modulePullbackCompIso B S hS f (g ≫ h)).hom.app M =
       (modulePullbackCompIso B S hS f g).hom.app ((modulePullback B S hS h).obj M) ≫
@@ -145,7 +145,7 @@ private theorem comp_comp_eq_of_contractions {C : Type*} [Category C]
 theorem modulePullback_map_inv_comp_pullbackTransport_comp_eq
     {W V U R X : AlgebraicSpaces B S hS} (y : W ⟶ V) (fU : V ⟶ U) (pu : U ⟶ X) (fR : W ⟶ R)
     (k : R ⟶ U) (e : y ≫ fU = fR ≫ k) (e' : y ≫ fU ≫ pu = fR ≫ k ≫ pu)
-    (M : Modules.{u, u} B S hS X.1 X.2) :
+    (M : Modules.{u, u} B S hS X.obj X.property) :
     (modulePullback B S hS y).map ((modulePullbackCompIso B S hS fU pu).inv.app M) ≫
         (modulePullbackCompIso B S hS y fU).hom.app ((modulePullback B S hS pu).obj M) ≫
           pullbackTransport ((modulePullback B S hS pu).obj M) e ≫
@@ -217,7 +217,7 @@ theorem modulePullback_map_comp_modulePullbackCompIso_eq_of_squares
     {W V P X U R : AlgebraicSpaces B S hS} (y : W ⟶ V) (c : V ⟶ P) (π : P ⟶ X) (fU : V ⟶ U)
     (pu : U ⟶ X) (fR : W ⟶ R) (k : R ⟶ U) (pr : R ⟶ X) (hc : c ≫ π = fU ≫ pu)
     (e : y ≫ fU = fR ≫ k) (hk : k ≫ pu = pr) (ht : (y ≫ c) ≫ π = fR ≫ pr)
-    (M : Modules.{u, u} B S hS X.1 X.2) :
+    (M : Modules.{u, u} B S hS X.obj X.property) :
     comp₂ ((modulePullback B S hS y).map ((modulePullbackCompIso B S hS c π).hom.app M))
       (comp₂ ((modulePullback B S hS y).map (pullbackTransport M hc))
         (comp₂ ((modulePullback B S hS y).map ((modulePullbackCompIso B S hS fU pu).inv.app M))
@@ -324,7 +324,7 @@ theorem modulePullbackCompIso_trans_eqToIso_hom_app_eq_comp_pullbackTransport
     {T V U : AlgebraicSpaces B S hS} (a : T ⟶ V) (b : V ⟶ U) {ab : T ⟶ U}
     (hab : CategoryStruct.comp (obj := ObjectProperty.FullSubcategory
       (fun F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u => IsAlgebraicSpace B S hS F)) a b = ab)
-    (hab' : a ≫ b = ab) (G : Modules.{u, u} B S hS U.1 U.2) :
+    (hab' : a ≫ b = ab) (G : Modules.{u, u} B S hS U.obj U.property) :
     (modulePullbackCompIso B S hS a b ≪≫
         eqToIso (congrArg (modulePullback B S hS) hab)).hom.app G =
       (modulePullbackCompIso B S hS a b).hom.app G ≫ pullbackTransport G hab' := by
@@ -337,7 +337,7 @@ theorem modulePullbackCompIso_trans_eqToIso_inv_app_eq_pullbackTransport_comp
     {T V U : AlgebraicSpaces B S hS} (a : T ⟶ V) (b : V ⟶ U) {ab : T ⟶ U}
     (hab : CategoryStruct.comp (obj := ObjectProperty.FullSubcategory
       (fun F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u => IsAlgebraicSpace B S hS F)) a b = ab)
-    (hab' : a ≫ b = ab) (G : Modules.{u, u} B S hS U.1 U.2) :
+    (hab' : a ≫ b = ab) (G : Modules.{u, u} B S hS U.obj U.property) :
     (modulePullbackCompIso B S hS a b ≪≫
         eqToIso (congrArg (modulePullback B S hS) hab)).inv.app G =
       pullbackTransport G hab'.symm ≫ (modulePullbackCompIso B S hS a b).inv.app G := by
@@ -355,7 +355,7 @@ theorem modulePullbackCompIso_trans_eqToIso_hom_app_comp_pullbackTransport_comp_
       (fun F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u => IsAlgebraicSpace B S hS F)) a b = ab)
     (hcd : CategoryStruct.comp (obj := ObjectProperty.FullSubcategory
       (fun F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u => IsAlgebraicSpace B S hS F)) c d = cd)
-    (e : ab = cd) (e' : a ≫ b = c ≫ d) (G : Modules.{u, u} B S hS U.1 U.2) :
+    (e : ab = cd) (e' : a ≫ b = c ≫ d) (G : Modules.{u, u} B S hS U.obj U.property) :
     (modulePullbackCompIso B S hS a b ≪≫
         eqToIso (congrArg (modulePullback B S hS) hab)).hom.app G ≫
       pullbackTransport G e ≫

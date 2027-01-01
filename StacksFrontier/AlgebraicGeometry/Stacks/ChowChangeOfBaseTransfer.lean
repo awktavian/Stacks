@@ -280,7 +280,7 @@ theorem representingMap_changeBaseHom_eq_relocalizeMap (W Y : (BigFppfOver B S h
         ((OverShriek.relocalizePresheafFunctor g).obj Y)
         (PresheafOfCategories.relocalizeElementsEquivalenceOver g W)
         (PresheafOfCategories.relocalizeElementsEquivalenceOver g Y)
-        (changeBaseHom B S S' hS hS' g (associatedMap B S hS m).1) =
+        (changeBaseHom B S S' hS hS' g (associatedMap B S hS m).val) =
       representingMap B S' hS'
         (changeBaseFiberedInGroupoids B S S' hS hS' g (fibredCategory B S hS W))
         (changeBaseFiberedInGroupoids B S S' hS hS' g (fibredCategory B S hS Y))
@@ -294,7 +294,7 @@ theorem representingMap_changeBaseHom_eq_relocalizeMap (W Y : (BigFppfOver B S h
     exact ⟨e, fun x =>
       (Functor.isHomLift_overMap_iff (fibredCategory B S hS Y).val.p g
         (𝟙 ((fibredCategory B S hS W).val.p.obj x)) _
-        (BasedFunctor.w_obj (associatedMap B S hS m).1.hom x)
+        (BasedFunctor.w_obj (associatedMap B S hS m).val.hom x)
         (BasedFunctor.w_obj q.hom x)).2 (θ.hom.hom.isHomLift' x)⟩
   rw [← h1]
   exact morphismSpaceEquiv_eq_of_comp_eq B S' hS' _ _ _ _ _ _ _ _ rfl

@@ -108,7 +108,7 @@ theorem modulePullback_map_attachedSource_target_reading_eq_spaces (c₁ : Tt' �
     (b'₁ : (⟨yoneda.obj Ff', isAlgebraicSpace_yoneda B S hS Ff'⟩ : AlgebraicSpaces B S hS) ⟶ P)
     (hfy : @CategoryStruct.comp (AlgebraicSpaces B S hS) _ _ _ _
       (representedSpaceMap B S hS y) b' = b'₁)
-    (Tm : Modules.{u, u} B S hS P.1 P.2)
+    (Tm : Modules.{u, u} B S hS P.obj P.property)
     {N : (SheafOfModules.isQuasicoherent
       ((BigFppfOver.toScheme B S hS).obj Ff).ringCatSheaf).FullSubcategory}
     {N' : (SheafOfModules.isQuasicoherent
@@ -144,7 +144,7 @@ theorem modulePullback_map_attachedSource_target_reading_eq_spaces (c₁ : Tt' �
 /-- The comparison `f^*g^*M ≅ (f ≫ g)^*M` of Stacks 03LU at a module, read as
 `AlgebraicGeometry.Space.modulePullbackCompHom`, with its source spelled `f^*(g^*M)`. -/
 theorem modulePullbackCompIso_app_hom_eq {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (g : Y ⟶ Z) (M : Modules.{u, u} B S hS Z.1 Z.2) :
+    (g : Y ⟶ Z) (M : Modules.{u, u} B S hS Z.obj Z.property) :
     @Iso.hom _ _ ((modulePullback B S hS f).obj ((modulePullback B S hS g).obj M))
         ((modulePullback B S hS (f ≫ g)).obj M) ((modulePullbackCompIso B S hS f g).app M) =
       modulePullbackCompHom B S hS f g M :=
@@ -153,14 +153,14 @@ theorem modulePullbackCompIso_app_hom_eq {X Y Z : AlgebraicSpaces B S hS} (f : X
 /-- `AlgebraicGeometry.Space.modulePullbackCompHom` is the component of the comparison of
 Stacks 03LU. -/
 theorem modulePullbackCompHom_eq_hom_app {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (g : Y ⟶ Z) (M : Modules.{u, u} B S hS Z.1 Z.2) :
+    (g : Y ⟶ Z) (M : Modules.{u, u} B S hS Z.obj Z.property) :
     modulePullbackCompHom B S hS f g M = (modulePullbackCompIso B S hS f g).hom.app M :=
   rfl
 
 /-- The inverse comparison `(f ≫ g)^*M ≅ f^*g^*M` of Stacks 03LU at a module, read as
 `AlgebraicGeometry.Space.modulePullbackCompInv`, with its target spelled `f^*(g^*M)`. -/
 theorem modulePullbackCompIso_app_symm_hom_eq {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (g : Y ⟶ Z) (M : Modules.{u, u} B S hS Z.1 Z.2) :
+    (g : Y ⟶ Z) (M : Modules.{u, u} B S hS Z.obj Z.property) :
     @Iso.hom _ _ ((modulePullback B S hS (f ≫ g)).obj M)
         ((modulePullback B S hS f).obj ((modulePullback B S hS g).obj M))
         ((modulePullbackCompIso B S hS f g).app M).symm =
@@ -222,7 +222,7 @@ for the comparison `σ : τ^*c^*N ⟶ c₁^*N'` of the two pullbacks, is the com
 for `τ` and `A` followed by `J'`. -/
 theorem chartSourceShaped_square {Tt Ff : BigFppfOver B S hS} {L P : AlgebraicSpaces B S hS}
     {A : (⟨yoneda.obj Tt, isAlgebraicSpace_yoneda B S hS Tt⟩ : AlgebraicSpaces B S hS) ⟶ L}
-    {r : L ⟶ P} {Tm : Modules.{u, u} B S hS P.1 P.2} {c : Tt ⟶ Ff}
+    {r : L ⟶ P} {Tm : Modules.{u, u} B S hS P.obj P.property} {c : Tt ⟶ Ff}
     {N : (SheafOfModules.isQuasicoherent
       ((BigFppfOver.toScheme B S hS).obj Ff).ringCatSheaf).FullSubcategory}
     (J : (modulePullback B S hS A).obj ((modulePullback B S hS r).obj Tm) ≅
@@ -361,7 +361,7 @@ theorem pullbackTransportSquare_source_of_heq {B₁ B₂ : BigFppfSite.{u}} (hB 
       X₁}
     {h₁ : @CategoryStruct.comp (AlgebraicSpaces B₁ S₁ hS₁) _ _ _ _
       (representedSpaceMap B₁ S₁ hS₁ τ₁) x₁ = x₁'}
-    {G₁ : Modules.{u, u} B₁ S₁ hS₁ X₁.1 X₁.2}
+    {G₁ : Modules.{u, u} B₁ S₁ hS₁ X₁.obj X₁.property}
     {M₁ : (SheafOfModules.isQuasicoherent
       ((BigFppfOver.toScheme B₁ S₁ hS₁).obj T₁).ringCatSheaf).FullSubcategory}
     {M₁' : (SheafOfModules.isQuasicoherent
@@ -377,8 +377,9 @@ theorem pullbackTransportSquare_source_of_heq {B₁ B₂ : BigFppfSite.{u}} (hB 
       ((modulePullbackCompIso B₁ S₁ hS₁ (representedSpaceMap B₁ S₁ hS₁ τ₁) x₁).hom.app G₁ ≫
         pullbackTransport G₁ h₁) ≫ s₁')
     {X₂ Y₂ Z₂ : AlgebraicSpaces B₂ S₂ hS₂} (f₂ : Z₂ ⟶ Y₂) (x₂ : Y₂ ⟶ X₂) (x₂' : Z₂ ⟶ X₂)
-    (h₂ : f₂ ≫ x₂ = x₂') (G₂ : Modules.{u, u} B₂ S₂ hS₂ X₂.1 X₂.2)
-    {A₂ : Modules.{u, u} B₂ S₂ hS₂ Y₂.1 Y₂.2} {A₂' : Modules.{u, u} B₂ S₂ hS₂ Z₂.1 Z₂.2}
+    (h₂ : f₂ ≫ x₂ = x₂') (G₂ : Modules.{u, u} B₂ S₂ hS₂ X₂.obj X₂.property)
+    {A₂ : Modules.{u, u} B₂ S₂ hS₂ Y₂.obj Y₂.property}
+    {A₂' : Modules.{u, u} B₂ S₂ hS₂ Z₂.obj Z₂.property}
     (s₂ : (modulePullback B₂ S₂ hS₂ x₂).obj G₂ ⟶ A₂)
     (s₂' : (modulePullback B₂ S₂ hS₂ x₂').obj G₂ ⟶ A₂')
     (β₂ : (modulePullback B₂ S₂ hS₂ f₂).obj A₂ ⟶ A₂')

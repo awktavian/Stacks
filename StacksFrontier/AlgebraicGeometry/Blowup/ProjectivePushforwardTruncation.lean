@@ -112,8 +112,7 @@ universe u w
 namespace Stacks.Blowup
 
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local instance_reducible] ProjectiveSpectrum.top
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
+attribute [local implicit_reducible] AlgebraicGeometry.Proj
   Stacks.SheafOfModules.TensorSheafification.structureSheaf
 
 section StructureMorphism
@@ -142,14 +141,14 @@ theorem ΓSpecIso_inv_comp_toSpec_appTop :
 `Stacks.Blowup.blowUpCoeffScalar I a` at every point of the blowup is the fraction `a / 1`, the
 numerator being `a` read in the degree-zero part of the Rees algebra. -/
 theorem blowUpCoeffScalar_val (a : R) (x : ProjectiveSpectrum.top (reesGrading I)) :
-    HomogeneousLocalization.val ((blowUpCoeffScalar I a).1 ⟨x, trivial⟩) =
+    HomogeneousLocalization.val ((blowUpCoeffScalar I a).val ⟨x, trivial⟩) =
       algebraMap (reesAlgebra I) (Localization x.asHomogeneousIdeal.toIdeal.primeCompl)
         ((reesGradingZeroEquiv I a : reesGrading I 0) : reesAlgebra I) := by
   have h := DFunLike.congr_fun
     (CommRingCat.hom_ext_iff.mp (ΓSpecIso_inv_comp_toSpec_appTop I)) a
   refine Eq.trans (congrArg
     (fun s : Γ(AlgebraicGeometry.Proj (reesGrading I), ⊤) =>
-      HomogeneousLocalization.val (s.1 ⟨x, trivial⟩)) h) ?_
+      HomogeneousLocalization.val (s.val ⟨x, trivial⟩)) h) ?_
   exact Stacks.AlgebraicGeometry.ProjEulerSequence.toSpecZero_appTop_val
     (reesGrading I) (reesGradingZeroEquiv I a) x
 

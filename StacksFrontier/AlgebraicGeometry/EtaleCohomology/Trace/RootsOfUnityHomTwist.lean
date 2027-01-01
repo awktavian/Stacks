@@ -48,7 +48,7 @@ theorem rootsOfUnityLog_ofMul_of_pow_eq (b : ℕ) (z : rootsOfUnity n K)
     rootsOfUnityLog hζ (Additive.ofMul z) = b := by
   have hu : (z : Kˣ) = (hζ.isUnit (NeZero.ne n)).unit ^ b := Units.ext (by simp [hz])
   rw [rootsOfUnityLog, AddEquiv.trans_apply, AddEquiv.symm_apply_eq,
-    ← Int.cast_natCast, IsPrimitiveRoot.zmodEquivZPowers_apply_coe_int]
+    ← Int.cast_natCast, IsPrimitiveRoot.zmodEquivZPowers_apply_intCast]
   exact congrArg Additive.ofMul (Subtype.ext (hu.trans (zpow_natCast _ _).symm))
 
 /-- `rootsOfUnityLog` sends `ζ` itself to `1`. -/
@@ -91,7 +91,7 @@ def rootsOfUnityHomRepresentation (τ : Representation Λ (ksep ≃ₐ[k] ksep) 
     rfl
   map_mul' σ σ' := by
     refine LinearMap.ext fun g => AddMonoidHom.ext fun z => ?_
-    simp only [rootsOfUnityHomMap_apply, Module.End.mul_apply, map_mul]
+    simp only [rootsOfUnityHomMap_apply, mul_apply_eq_comp, map_mul]
     have h2 : galoisRootsOfUnity k ksep n (σ * σ')⁻¹ (Additive.toMul z) =
         galoisRootsOfUnity k ksep n σ'⁻¹ (galoisRootsOfUnity k ksep n σ⁻¹ (Additive.toMul z)) :=
       rootsOfUnity.coe_injective (by simp [mul_inv_rev, AlgEquiv.mul_apply])

@@ -62,18 +62,18 @@ public theorem compose_congr' (G : GroupoidInFunctors.{u, v, w} C) (T : C)
 /-- The identity arrow of an object has that object as source. -/
 public theorem identity_source_eq (G : GroupoidInFunctors.{u, v, w} C) (T : C)
     (x : G.objects.obj T) : G.source.app T (G.identity T x) = x :=
-  (G.evaluationArrowEquiv T x x (𝟙 (show G.Evaluation T from x))).2.1
+  (G.evaluationArrowEquiv T x x (𝟙 (show G.Evaluation T from x))).property.1
 
 /-- The identity arrow of an object has that object as target. -/
 public theorem identity_target_eq (G : GroupoidInFunctors.{u, v, w} C) (T : C)
     (x : G.objects.obj T) : G.target.app T (G.identity T x) = x :=
-  (G.evaluationArrowEquiv T x x (𝟙 (show G.Evaluation T from x))).2.2
+  (G.evaluationArrowEquiv T x x (𝟙 (show G.Evaluation T from x))).property.2
 
 /-- An arrow with source `x` and target `y` is represented by a morphism `x ⟶ y` of the
 evaluated groupoid. -/
 private theorem exists_evaluation_hom (G : GroupoidInFunctors.{u, v, w} C) (T : C)
     (a : G.arrows.obj T) (x y : G.Evaluation T) (hs : G.source.app T a = x)
-    (ht : G.target.app T a = y) : ∃ α : x ⟶ y, (G.evaluationArrowEquiv T x y α).1 = a :=
+    (ht : G.target.app T a = y) : ∃ α : x ⟶ y, (G.evaluationArrowEquiv T x y α).val = a :=
   ⟨(G.evaluationArrowEquiv T x y).symm ⟨a, hs, ht⟩, by rw [Equiv.apply_symm_apply]⟩
 
 /-- **The inverse law.** An arrow composed with its inverse is the identity of its target. -/
@@ -81,7 +81,7 @@ public theorem compose_inverseArrow (G : GroupoidInFunctors.{u, v, w} C) (T : C)
     (a : G.arrows.obj T) (h : G.source.app T a = G.target.app T (inverseArrow G T a)) :
     G.compose T a (inverseArrow G T a) h = G.identity T (G.target.app T a) := by
   let α := (G.evaluationArrowEquiv T (G.source.app T a) (G.target.app T a)).symm ⟨a, rfl, rfl⟩
-  have hα : (G.evaluationArrowEquiv T _ _ α).1 = a := by rw [Equiv.apply_symm_apply]
+  have hα : (G.evaluationArrowEquiv T _ _ α).val = a := by rw [Equiv.apply_symm_apply]
   have hc := G.evaluationArrowEquiv_comp T (Groupoid.inv α) α
   rw [Groupoid.inv_comp, G.evaluationArrowEquiv_id] at hc
   rw [hc]
@@ -107,7 +107,7 @@ public theorem eq_inverseArrow_of_compose_eq_identity (G : GroupoidInFunctors.{u
     (hbc : G.compose T b c h = G.identity T (G.target.app T b)) :
     c = inverseArrow G T b := by
   let β := (G.evaluationArrowEquiv T (G.source.app T b) (G.target.app T b)).symm ⟨b, rfl, rfl⟩
-  have hβ : (G.evaluationArrowEquiv T _ _ β).1 = b := by rw [Equiv.apply_symm_apply]
+  have hβ : (G.evaluationArrowEquiv T _ _ β).val = b := by rw [Equiv.apply_symm_apply]
   obtain ⟨γ, hγ⟩ := G.exists_evaluation_hom T c _ _ hcs hct
   have hcomp : γ ≫ β = 𝟙 _ := by
     refine (G.evaluationArrowEquiv T _ _).injective (Subtype.ext ?_)
@@ -129,8 +129,8 @@ public theorem Hom.exists_arrow_of_full {G H : GroupoidInFunctors.{u, v, w} C} (
   obtain ⟨β, hβ⟩ := H.exists_evaluation_hom T b ((F.evaluation T).obj x) ((F.evaluation T).obj y)
     hs ht
   obtain ⟨α, hα⟩ := (F.evaluation T).map_surjective β
-  refine ⟨(G.evaluationArrowEquiv T x y α).1, (G.evaluationArrowEquiv T x y α).2.1,
-    (G.evaluationArrowEquiv T x y α).2.2, ?_⟩
+  refine ⟨(G.evaluationArrowEquiv T x y α).val, (G.evaluationArrowEquiv T x y α).property.1,
+    (G.evaluationArrowEquiv T x y α).property.2, ?_⟩
   rw [← Hom.evaluation_map_arrow, hα, hβ]
 
 /-- **Arrows are determined by their endpoints and image** along a morphism of groupoids in
@@ -157,9 +157,9 @@ public theorem Hom.exists_arrow_of_essSurj {G H : GroupoidInFunctors.{u, v, w} C
   let β : X.base ⟶ T := i.hom.base
   let φ : (show H.Evaluation T from H.objects.map β (F.mapObjects.app X.base X.fiber)) ⟶
       (show H.Evaluation T from z) := i.hom.fiber
-  refine ⟨G.objects.map β X.fiber, (H.evaluationArrowEquiv T _ _ φ).1, ?_,
-    (H.evaluationArrowEquiv T _ _ φ).2.2⟩
-  rw [(H.evaluationArrowEquiv T _ _ φ).2.1]
+  refine ⟨G.objects.map β X.fiber, (H.evaluationArrowEquiv T _ _ φ).val, ?_,
+    (H.evaluationArrowEquiv T _ _ φ).property.2⟩
+  rw [(H.evaluationArrowEquiv T _ _ φ).property.1]
   exact (NatTrans.naturality_apply F.mapObjects β X.fiber).symm
 
 end GroupoidInFunctors

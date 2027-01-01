@@ -40,6 +40,10 @@ products of the `Rf_*Ω^p_{X/S}` of [Stacks, Tag 0G8I] live in the same `D(𝒪_
 * [Stacks Project, Tag 0FU6](https://stacks.math.columbia.edu/tag/0FU6)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
@@ -83,7 +87,8 @@ def formsDirectImageIso (p : ℤ) :
           ((RingedSpaceModuleAdjunction.modulePushforward
             (Stacks.DeRhamDirectImage.toInverseImageBase f)).obj
               (relativeDifferentialForms f p))) :=
-  eqToIso (congrArg (fun g => (derivedPushforward g).obj (f.formsInDegreeZero p))
+  eqToIso (congrArg (fun g : X.toRingedSpace ⟶ S.toRingedSpace =>
+      (derivedPushforward g).obj (f.formsInDegreeZero p))
       (Stacks.DeRhamDirectImage.toInverseImageBase_comp f).symm) ≪≫
     (Stacks.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPushforwardCompIso
       (Stacks.DeRhamDirectImage.toInverseImageBase f)

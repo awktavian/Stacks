@@ -86,8 +86,6 @@ open Stacks.ProjTwistComparison
 
 universe u
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 namespace Stacks.RelativeProj.Situation
 
@@ -96,29 +94,70 @@ open Stacks.AlgebraicGeometry.ModuleHomGlue
 variable {s t : Situation.{u}} (c : relativeProj s ⟶ relativeProj t)
   (κ : s.base.affineOpens → t.base.affineOpens)
   (hκ : ∀ {W W' : s.base.affineOpens}, W' ≤ W → κ W' ≤ κ W)
-  (ι : ∀ W : s.base.affineOpens, t.sectionRingGrading (κ W).1 →+*ᵍ s.sectionRingGrading W.1)
+  (ι : ∀ W : s.base.affineOpens, t.sectionRingGrading (κ W).val →+*ᵍ s.sectionRingGrading W.val)
   (hι : ∀ W : s.base.affineOpens,
-    (s.sectionRingGrading W.1)₊ ≤ (t.sectionRingGrading (κ W).1)₊.map (ι W))
+    (s.sectionRingGrading W.val)₊ ≤ (t.sectionRingGrading (κ W).val)₊.map (ι W))
   (hfac : ∀ W : s.base.affineOpens, relativeProjChart s W ≫ c
     = AlgebraicGeometry.Proj.map (ι W) (hι W) ≫ relativeProjChart t (κ W))
   (n : ℤ)
 
 /-! ### The chart component -/
 
+/-- **The middle of the chart component over an affine open `W` of the base of `s`**: the chart
+description of the inverse image of `𝒪_{Proj(t)}(n)` along the chart followed by `c`, then the
+twist comparison of `ι W`. -/
+public def twistChartComparisonChartHom (W : s.base.affineOpens) :
+    (Scheme.Modules.pullback (relativeProjChart s W ≫ c)).obj (twistSheaf t n)
+      ⟶ twistChart s n W :=
+  (Scheme.Modules.pullbackIsoOfRestrictIso (relativeProjChart t (κ W))
+      (twistSheafChartIso t n (κ W)) (AlgebraicGeometry.Proj.map (ι W) (hι W)) (hfac W)).hom
+    ≫ twistMap (ι W) (hι W) n
+
+/-- `Stacks.RelativeProj.Situation.twistChartComparisonChartHom` at the spelling of the statements
+of this file. The factors are read off its defining equation. -/
+public theorem twistChartComparisonChartHom_eq (W : s.base.affineOpens) :
+    twistChartComparisonChartHom c κ ι hι hfac n W
+      = (Scheme.Modules.pullbackIsoOfRestrictIso (relativeProjChart t (κ W))
+            (twistSheafChartIso t n (κ W)) (AlgebraicGeometry.Proj.map (ι W) (hι W))
+            (hfac W)).hom
+        ≫ twistMap (ι W) (hι W) n :=
+  eq_hom_comp_of_eq (twistChartComparisonChartHom.eq_1 c κ ι hι hfac n W) rfl rfl
+
 /-- **The chart component of the transport of `𝒪_{Proj(t)}(n)` over an affine open `W` of the base
 of `s`**, as a morphism of inverse images along the chart: the chart description of the inverse
 image of `𝒪_{Proj(t)}(n)` along the chart followed by `c`, then the twist comparison of `ι W`,
-then the chart description of `𝒪_{Proj(s)}(n)` read backwards. -/
+then the chart description of `𝒪_{Proj(s)}(n)` read backwards.
+
+It is written through `Stacks.AlgebraicGeometry.ModuleHomGlue.comp₃ToPullback`, with its middle
+factor `Stacks.RelativeProj.Situation.twistChartComparisonChartHom`: its value spells the proofs
+among the implicit arguments of the chart's `Proj` by auxiliary theorems of its own, and the
+statements below are compared with it factor by factor, through
+`Stacks.RelativeProj.Situation.twistChartComparisonHom_eq`, rather than by evaluating the
+composite. -/
 public def twistChartComparisonHom (W : s.base.affineOpens) :
     (Scheme.Modules.pullback (relativeProjChart s W)).obj
         ((Scheme.Modules.pullback c).obj (twistSheaf t n))
       ⟶ (Scheme.Modules.pullback (relativeProjChart s W)).obj (twistSheaf s n) :=
-  (Scheme.Modules.pullbackComp (relativeProjChart s W) c).hom.app (twistSheaf t n)
-    ≫ (Scheme.Modules.pullbackIsoOfRestrictIso (relativeProjChart t (κ W))
-        (twistSheafChartIso t n (κ W)) (AlgebraicGeometry.Proj.map (ι W) (hι W)) (hfac W)).hom
-    ≫ twistMap (ι W) (hι W) n
-    ≫ (((Scheme.Modules.restrictFunctorIsoPullback (relativeProjChart s W)).app
-        (twistSheaf s n)).symm ≪≫ twistSheafChartIso s n W).inv
+  comp₃ToPullback (relativeProjChart s W)
+    ((Scheme.Modules.pullbackComp (relativeProjChart s W) c).app (twistSheaf t n)).hom
+    (twistChartComparisonChartHom c κ ι hι hfac n W) (twistSheafChartIso s n W).inv
+
+/-- **The chart component as the composite of its four factors**, at the spelling of the
+statements of this file. -/
+public theorem twistChartComparisonHom_eq (W : s.base.affineOpens) :
+    twistChartComparisonHom c κ ι hι hfac n W
+      = (Scheme.Modules.pullbackComp (relativeProjChart s W) c).hom.app (twistSheaf t n)
+        ≫ (Scheme.Modules.pullbackIsoOfRestrictIso (relativeProjChart t (κ W))
+            (twistSheafChartIso t n (κ W)) (AlgebraicGeometry.Proj.map (ι W) (hι W))
+            (hfac W)).hom
+        ≫ twistMap (ι W) (hι W) n
+        ≫ (((Scheme.Modules.restrictFunctorIsoPullback (relativeProjChart s W)).app
+            (twistSheaf s n)).symm ≪≫ twistSheafChartIso s n W).inv :=
+  -- The chart, the chart identification and the first factor are given explicitly, so that the
+  -- implicit arguments are read off this statement rather than off the definition's value.
+  comp₃ToPullback_inv_eq (relativeProjChart s W) (twistSheafChartIso s n W)
+    (Iso.app_hom (Scheme.Modules.pullbackComp (relativeProjChart s W) c) (twistSheaf t n))
+    (twistChartComparisonChartHom_eq c κ ι hι hfac n W)
 
 /-- The chart component is an isomorphism as soon as the twist comparison of `ι W` is: the three
 chart descriptions always are. -/
@@ -126,7 +165,7 @@ public theorem isIso_twistChartComparisonHom
     (hinv : ∀ W : s.base.affineOpens, IsIso (twistMap (ι W) (hι W) n))
     (W : s.base.affineOpens) : IsIso (twistChartComparisonHom c κ ι hι hfac n W) := by
   have := hinv W
-  unfold twistChartComparisonHom
+  rw [twistChartComparisonHom_eq]
   infer_instance
 
 /-- The chart component on the restrictions is an isomorphism as well. -/
@@ -146,10 +185,10 @@ of the mixed homomorphism of a nested pair: the comparison over the larger open 
 restriction to the smaller one. -/
 public theorem irrelevant_le_gradedSectionRestriction_comp {W W' : s.base.affineOpens}
     (h : W' ≤ W) :
-    (s.sectionRingGrading W'.1)₊ ≤ (t.sectionRingGrading (κ W).1)₊.map
-      ((gradedSectionRestriction s W'.1 W.1 h).comp (ι W)) :=
+    (s.sectionRingGrading W'.val)₊ ≤ (t.sectionRingGrading (κ W).val)₊.map
+      ((gradedSectionRestriction s W'.val W.val h).comp (ι W)) :=
   HomogeneousIdeal.irrelevant_le_map_comp (hι W)
-    (irrelevant_le_map_gradedSectionRestriction s W'.1 W.1 h W'.2 W.2)
+    (irrelevant_le_map_gradedSectionRestriction s W'.val W.val h W'.property W.property)
 
 include hfac in
 /-- The chart of `s` over the smaller affine open, followed by `c`, factors through the chart of
@@ -159,12 +198,12 @@ and the chartwise factorization of `c` composed through
 public theorem relativeProjChart_comp_eq_projMap_gradedSectionRestriction_comp
     {W W' : s.base.affineOpens} (h : W' ≤ W) :
     relativeProjChart s W' ≫ c
-      = AlgebraicGeometry.Proj.map ((gradedSectionRestriction s W'.1 W.1 h).comp (ι W))
+      = AlgebraicGeometry.Proj.map ((gradedSectionRestriction s W'.val W.val h).comp (ι W))
           (irrelevant_le_gradedSectionRestriction_comp κ ι hι h)
         ≫ relativeProjChart t (κ W) := by
   rw [← projMap_comp_relativeProjChart (t := s) h, Category.assoc, hfac W, ← Category.assoc,
-    Stacks.ProjModuleComparison.projMapComp (ι W) (hι W) (gradedSectionRestriction s W'.1 W.1 h)
-      (irrelevant_le_map_gradedSectionRestriction s W'.1 W.1 h W'.2 W.2) _
+    Stacks.ProjModuleComparison.projMapComp (ι W) (hι W) (gradedSectionRestriction s W'.val W.val h)
+      (irrelevant_le_map_gradedSectionRestriction s W'.val W.val h W'.property W.property) _
       (irrelevant_le_gradedSectionRestriction_comp κ ι hι h) rfl]
 
 /-! ### The nested case -/
@@ -172,8 +211,8 @@ public theorem relativeProjChart_comp_eq_projMap_gradedSectionRestriction_comp
 section Nested
 
 variable (hnest : ∀ {W W' : s.base.affineOpens} (h : W' ≤ W),
-    (gradedSectionRestriction s W'.1 W.1 h).comp (ι W)
-      = (ι W').comp (gradedSectionRestriction t (κ W').1 (κ W).1 (hκ h)))
+    (gradedSectionRestriction s W'.val W.val h).comp (ι W)
+      = (ι W').comp (gradedSectionRestriction t (κ W').val (κ W).val (hκ h)))
   {W W' : s.base.affineOpens} (h : W' ≤ W)
 
 include hnest in
@@ -188,18 +227,19 @@ factorization of the mixed homomorphism is the compatibility of `ι` with the re
 public theorem twistChartComparisonComp_eq_of_target_le :
     (Scheme.Modules.pullbackIsoOfRestrictIso (relativeProjChart t (κ W))
           (twistSheafChartIso t n (κ W))
-          (AlgebraicGeometry.Proj.map ((gradedSectionRestriction s W'.1 W.1 h).comp (ι W))
+          (AlgebraicGeometry.Proj.map ((gradedSectionRestriction s W'.val W.val h).comp (ι W))
             (irrelevant_le_gradedSectionRestriction_comp κ ι hι h))
           (relativeProjChart_comp_eq_projMap_gradedSectionRestriction_comp c κ ι hι hfac h)).hom
-        ≫ twistMap ((gradedSectionRestriction s W'.1 W.1 h).comp (ι W))
+        ≫ twistMap ((gradedSectionRestriction s W'.val W.val h).comp (ι W))
             (irrelevant_le_gradedSectionRestriction_comp κ ι hι h) n
       = (Scheme.Modules.pullbackIsoOfRestrictIso (relativeProjChart t (κ W'))
             (twistSheafChartIso t n (κ W')) (AlgebraicGeometry.Proj.map (ι W') (hι W'))
             (hfac W')).hom
         ≫ twistMap (ι W') (hι W') n :=
   twistMap_comp_pullbackChartDesc
-    (gradedSectionRestriction t (κ W').1 (κ W).1 (hκ h))
-    (irrelevant_le_map_gradedSectionRestriction t (κ W').1 (κ W).1 (hκ h) (κ W').2 (κ W).2)
+    (gradedSectionRestriction t (κ W').val (κ W).val (hκ h))
+    (irrelevant_le_map_gradedSectionRestriction t (κ W').val (κ W).val (hκ h) (κ W').property
+        (κ W).property)
     (ι W') (hι W') (irrelevant_le_gradedSectionRestriction_comp κ ι hι h) n
     (relativeProjChart t (κ W)) (twistSheafChartIso t n (κ W))
     (projMap_comp_relativeProjChart (t := t) (hκ h)).symm (twistSheafChartIso t n (κ W'))
@@ -215,18 +255,18 @@ public theorem twistChartComparisonHom_eq_of_target_le :
     (Scheme.Modules.pullbackComp (relativeProjChart s W') c).hom.app (twistSheaf t n)
         ≫ (Scheme.Modules.pullbackIsoOfRestrictIso (relativeProjChart t (κ W))
             (twistSheafChartIso t n (κ W))
-            (AlgebraicGeometry.Proj.map ((gradedSectionRestriction s W'.1 W.1 h).comp (ι W))
+            (AlgebraicGeometry.Proj.map ((gradedSectionRestriction s W'.val W.val h).comp (ι W))
               (irrelevant_le_gradedSectionRestriction_comp κ ι hι h))
             (relativeProjChart_comp_eq_projMap_gradedSectionRestriction_comp
               c κ ι hι hfac h)).hom
-        ≫ twistMap ((gradedSectionRestriction s W'.1 W.1 h).comp (ι W))
+        ≫ twistMap ((gradedSectionRestriction s W'.val W.val h).comp (ι W))
             (irrelevant_le_gradedSectionRestriction_comp κ ι hι h) n
         ≫ (((Scheme.Modules.restrictFunctorIsoPullback (relativeProjChart s W')).app
             (twistSheaf s n)).symm ≪≫ twistSheafChartIso s n W').inv
       = twistChartComparisonHom c κ ι hι hfac n W' :=
-  whisker_eq _ ((Category.assoc _ _ _).symm.trans
+  (whisker_eq _ ((Category.assoc _ _ _).symm.trans
     ((eq_whisker (twistChartComparisonComp_eq_of_target_le c κ hκ ι hι hfac n hnest h) _).trans
-      (Category.assoc _ _ _)))
+      (Category.assoc _ _ _)))).trans (twistChartComparisonHom_eq c κ ι hι hfac n W').symm
 
 /-- **The chart component over `W'` is the inverse image of the one over `W`** along the
 comparison morphism of the charts of `s` attached to `W' ≤ W`, once the chart of `t` is left at
@@ -242,32 +282,36 @@ public theorem twistChartComparisonHom_source_le :
     (Scheme.Modules.pullbackCongr (projMap_comp_relativeProjChart (t := s) h)).inv.app
           ((Scheme.Modules.pullback c).obj (twistSheaf t n))
         ≫ (Scheme.Modules.pullbackComp
-              (AlgebraicGeometry.Proj.map (gradedSectionRestriction s W'.1 W.1 h)
-                (irrelevant_le_map_gradedSectionRestriction s W'.1 W.1 h W'.2 W.2))
+              (AlgebraicGeometry.Proj.map (gradedSectionRestriction s W'.val W.val h)
+                (irrelevant_le_map_gradedSectionRestriction s W'.val W.val h W'.property
+                    W.property))
               (relativeProjChart s W)).inv.app
             ((Scheme.Modules.pullback c).obj (twistSheaf t n))
         ≫ (Scheme.Modules.pullback
-              (AlgebraicGeometry.Proj.map (gradedSectionRestriction s W'.1 W.1 h)
-                (irrelevant_le_map_gradedSectionRestriction s W'.1 W.1 h W'.2 W.2))).map
+              (AlgebraicGeometry.Proj.map (gradedSectionRestriction s W'.val W.val h)
+                (irrelevant_le_map_gradedSectionRestriction s W'.val W.val h W'.property
+                    W.property))).map
             (twistChartComparisonHom c κ ι hι hfac n W)
         ≫ (Scheme.Modules.pullbackComp
-              (AlgebraicGeometry.Proj.map (gradedSectionRestriction s W'.1 W.1 h)
-                (irrelevant_le_map_gradedSectionRestriction s W'.1 W.1 h W'.2 W.2))
+              (AlgebraicGeometry.Proj.map (gradedSectionRestriction s W'.val W.val h)
+                (irrelevant_le_map_gradedSectionRestriction s W'.val W.val h W'.property
+                    W.property))
               (relativeProjChart s W)).hom.app (twistSheaf s n)
         ≫ (Scheme.Modules.pullbackCongr
             (projMap_comp_relativeProjChart (t := s) h)).hom.app (twistSheaf s n)
       = (Scheme.Modules.pullbackComp (relativeProjChart s W') c).hom.app (twistSheaf t n)
         ≫ (Scheme.Modules.pullbackIsoOfRestrictIso (relativeProjChart t (κ W))
             (twistSheafChartIso t n (κ W))
-            (AlgebraicGeometry.Proj.map ((gradedSectionRestriction s W'.1 W.1 h).comp (ι W))
+            (AlgebraicGeometry.Proj.map ((gradedSectionRestriction s W'.val W.val h).comp (ι W))
               (irrelevant_le_gradedSectionRestriction_comp κ ι hι h))
             (relativeProjChart_comp_eq_projMap_gradedSectionRestriction_comp c κ ι hι hfac h)).hom
-        ≫ twistMap ((gradedSectionRestriction s W'.1 W.1 h).comp (ι W))
+        ≫ twistMap ((gradedSectionRestriction s W'.val W.val h).comp (ι W))
             (irrelevant_le_gradedSectionRestriction_comp κ ι hι h) n
         ≫ (((Scheme.Modules.restrictFunctorIsoPullback (relativeProjChart s W')).app
-            (twistSheaf s n)).symm ≪≫ twistSheafChartIso s n W').inv :=
-  twistMap_chartMember_pullback_eq (ι W) (hι W) (gradedSectionRestriction s W'.1 W.1 h)
-    (irrelevant_le_map_gradedSectionRestriction s W'.1 W.1 h W'.2 W.2)
+            (twistSheaf s n)).symm ≪≫ twistSheafChartIso s n W').inv := by
+  rw [twistChartComparisonHom_eq]
+  exact twistMap_chartMember_pullback_eq (ι W) (hι W) (gradedSectionRestriction s W'.val W.val h)
+    (irrelevant_le_map_gradedSectionRestriction s W'.val W.val h W'.property W.property)
     (irrelevant_le_gradedSectionRestriction_comp κ ι hι h) n c (relativeProjChart t (κ W))
     (twistSheafChartIso t n (κ W)) (relativeProjChart s W) (twistSheafChartIso s n W)
     (projMap_comp_relativeProjChart (t := s) h) (twistSheafChartIso s n W') (hfac W)
@@ -282,16 +326,17 @@ open of `Proj(s)` seen by both charts.
 `Stacks.RelativeProj.Situation.twistChartComparisonHom_source_le` shrinks the chart of `s` and
 `twistChartComparisonHom_eq_of_target_le` then shrinks the chart of `t`. -/
 public theorem localApp_twistChartComparisonHom_eq_of_nested {V : (relativeProj s).Opens}
-    {U₁ : (AlgebraicGeometry.Proj (s.sectionRingGrading W.1)).Opens}
-    {U₂ : (AlgebraicGeometry.Proj (s.sectionRingGrading W'.1)).Opens}
+    {U₁ : (AlgebraicGeometry.Proj (s.sectionRingGrading W.val)).Opens}
+    {U₂ : (AlgebraicGeometry.Proj (s.sectionRingGrading W'.val)).Opens}
     (e₁ : relativeProjChart s W ''ᵁ U₁ = V) (e₂ : relativeProjChart s W' ''ᵁ U₂ = V) :
     localApp (relativeProjChart s W)
         (ofPullback (relativeProjChart s W) (twistChartComparisonHom c κ ι hι hfac n W)) e₁
       = localApp (relativeProjChart s W')
         (ofPullback (relativeProjChart s W') (twistChartComparisonHom c κ ι hι hfac n W')) e₂ := by
-  have : IsOpenImmersion (AlgebraicGeometry.Proj.map (gradedSectionRestriction s W'.1 W.1 h)
-      (irrelevant_le_map_gradedSectionRestriction s W'.1 W.1 h W'.2 W.2)) :=
-    projInclusionMap_eq_projMap (t := s) h ▸ isOpenImmersion_projInclusionMap s h W'.2 W.2
+  have : IsOpenImmersion (AlgebraicGeometry.Proj.map (gradedSectionRestriction s W'.val W.val h)
+      (irrelevant_le_map_gradedSectionRestriction s W'.val W.val h W'.property W.property)) :=
+    projInclusionMap_eq_projMap (t :=
+        s) h ▸ isOpenImmersion_projInclusionMap s h W'.property W.property
   exact localApp_ofPullback_eq _ _ (projMap_comp_relativeProjChart (t := s) h) _ _
     ((twistChartComparisonHom_source_le c κ ι hι hfac n h).trans
       (twistChartComparisonHom_eq_of_target_le c κ hκ ι hι hfac n hnest h)) e₁ e₂
@@ -301,8 +346,8 @@ end Nested
 /-! ### The glued comparison -/
 
 variable (hnest : ∀ {W W' : s.base.affineOpens} (h : W' ≤ W),
-  (gradedSectionRestriction s W'.1 W.1 h).comp (ι W)
-    = (ι W').comp (gradedSectionRestriction t (κ W').1 (κ W).1 (hκ h)))
+  (gradedSectionRestriction s W'.val W.val h).comp (ι W)
+    = (ι W').comp (gradedSectionRestriction t (κ W').val (κ W).val (hκ h)))
 
 include hnest in
 /-- **The transport of `𝒪_{Proj(t)}(n)` along `c` exists and is unique** with the given

@@ -47,8 +47,6 @@ open scoped TensorProduct
 
 namespace Stacks.Veronese
 
-attribute [local instance_reducible] TopCat.Sheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 universe u w
 
@@ -64,7 +62,7 @@ public theorem exists_modulesPullbackUnit_eq {X Y : Scheme.{u}} (g : X ⟶ Y) [I
   have h3 : IsIso ((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app G) := inferInstance
   refine ⟨Scheme.Modules.Hom.app
     (inv ((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app G)) W s, ?_⟩
-  show Scheme.Modules.Hom.app (inv ((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app G) ≫
+  change Scheme.Modules.Hom.app (inv ((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app G) ≫
     (Scheme.Modules.pullbackPushforwardAdjunction g).unit.app G) W s = s
   rw [IsIso.inv_hom_id]
   rfl
@@ -96,26 +94,8 @@ public theorem tensorSheaf_hom_ext_right_toTensorSheafSection
           ((((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
             ⟨((X)).presheaf, ((X)).IsSheaf⟩).obj (B)).obj (C))) U
           (x ⊗ₜ toTensorSheafSection X B C U (y ⊗ₜ z)))) :
-    φ = ψ := by
-  have hls : PresheafOfModules.IsLocallySurjective (Opens.grothendieckTopology X.carrier)
-      (Stacks.SheafOfModules.TensorStalkRingedSpace.sheafifyUnit X
-        ((PresheafOfModules.tensorObj (O := (X).presheaf) (B.val) (C.val)))) :=
-    PresheafOfModules.isLocallySurjective_sheafificationAdjunction_unit_app _ _
-  have key := @Stacks.SheafOfModules.TopWedge.tensorObj_hom_ext_of_isLocallySurjective_right
-    _ _ (Opens.grothendieckTopology X.carrier) _ _ _ _ _ _ Q.isSheaf.isSeparated
-    (Stacks.SheafOfModules.TensorStalkRingedSpace.sheafifyUnit X
-      ((PresheafOfModules.tensorObj (O := (X).presheaf) (B.val) (C.val)))) hls
-    (Stacks.SheafOfModules.TensorStalkRingedSpace.sheafifyUnit X
-      ((PresheafOfModules.tensorObj (O := (X).presheaf) (A.val)
-        (((((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-          ⟨((X)).presheaf, ((X)).IsSheaf⟩).obj (B)).obj (C))).val))) ≫ φ.val)
-    (Stacks.SheafOfModules.TensorStalkRingedSpace.sheafifyUnit X
-      ((PresheafOfModules.tensorObj (O := (X).presheaf) (A.val)
-        (((((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-          ⟨((X)).presheaf, ((X)).IsSheaf⟩).obj (B)).obj (C))).val))) ≫ ψ.val)
-    h
-  exact Stacks.SheafOfModules.TensorStalkRingedSpace.hom_ext_toTensorSheafSection X φ ψ
-    fun U x t => PresheafOfModules.hom_congr_apply' key U (x ⊗ₜ t)
+    φ = ψ :=
+  Stacks.SheafOfModules.TopWedge.tensorSheaf_hom_ext_right (φ := φ) (ψ := ψ) h
 
 variable {A B : Type u} {ςA ςB : Type*} [CommRing A] [CommRing B]
   [SetLike ςA A] [AddSubgroupClass ςA A] (𝒜 : ℕ → ςA) [GradedRing 𝒜]
@@ -749,13 +729,13 @@ public theorem veroneseMultiplyHomogeneousSectionsCompatibility (d : ℕ) (hd : 
     (t : (twistSheafOfModules 𝒮 (pullbackProjModule 𝒮 (veroneseGrading 𝒮 d)
       (veroneseProjIso 𝒮 d hd).hom F') (m * d)).val.obj (op ⊤))
     (s' : (twistingSheaf (veroneseGrading 𝒮 d) n).val.obj (op ⊤))
-    (t' : (twistSheafOfModules (veroneseGrading 𝒮 d) F' m).val.obj (op ⊤))
-    (hs : ((veroneseTwistingSheafIso 𝒮 d hd n).hom.val.app (op ⊤)).hom s =
+    (t' : (twistSheafOfModules (veroneseGrading 𝒮 d) F' m).val.obj (op ⊤)),
+    ((veroneseTwistingSheafIso 𝒮 d hd n).hom.val.app (op ⊤)).hom s =
       Stacks.Tag01VSPullbackTensor.modulesPullbackUnit (veroneseProjIso 𝒮 d hd).hom
-        (twistingSheaf (veroneseGrading 𝒮 d) n) ⊤ s')
-    (ht : ((veroneseTwistedModuleIso 𝒮 d hd F' m).hom.val.app (op ⊤)).hom t =
+        (twistingSheaf (veroneseGrading 𝒮 d) n) ⊤ s' →
+    ((veroneseTwistedModuleIso 𝒮 d hd F' m).hom.val.app (op ⊤)).hom t =
       Stacks.Tag01VSPullbackTensor.modulesPullbackUnit (veroneseProjIso 𝒮 d hd).hom
-        (twistSheafOfModules (veroneseGrading 𝒮 d) F' m) ⊤ t'),
+        (twistSheafOfModules (veroneseGrading 𝒮 d) F' m) ⊤ t' →
     ((veroneseTwistedModuleIso 𝒮 d hd F' (n + m)).hom.val.app (op ⊤)).hom
         (((eqToHom (congrArg (twistSheafOfModules 𝒮 (pullbackProjModule 𝒮 (veroneseGrading 𝒮 d)
             (veroneseProjIso 𝒮 d hd).hom F'))

@@ -56,7 +56,6 @@ universe u
 
 namespace Stacks.SymTwistChart
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 variable {X : Scheme.{u}} (E L : X.Modules)
   [E.IsQuasicoherent] [(tensorObj E L).IsQuasicoherent]
@@ -196,7 +195,7 @@ public theorem res_comp_chartGradedHom :
       (chartGradedHom E L hqcE hqcEL (isoUnitOverOfHom L (homOfLE h) e) hU'aff).comp
         ((Stacks.SymGraded.schemeSheafGradedAlgebra E hqcE).res h) := by
   refine gradedRingHom_ext_degree_one E hqcE hUaff (fun r => ?_) (fun m => ?_)
-  · show (Stacks.SymGraded.schemeSheafGradedAlgebra (tensorObj E L) hqcEL).resRingHom h
+  · change (Stacks.SymGraded.schemeSheafGradedAlgebra (tensorObj E L) hqcEL).resRingHom h
         (chartRingEquiv E L hqcE hqcEL e hUaff
           ((Stacks.SymGraded.schemeSheafGradedAlgebra E hqcE).strHom U r)) =
       chartRingEquiv E L hqcE hqcEL (isoUnitOverOfHom L (homOfLE h) e) hU'aff
@@ -204,7 +203,7 @@ public theorem res_comp_chartGradedHom :
           ((Stacks.SymGraded.schemeSheafGradedAlgebra E hqcE).strHom U r))
     rw [chartRingEquiv_strHom, SheafGradedAlgebra.resRingHom_strHom,
       SheafGradedAlgebra.resRingHom_strHom, chartRingEquiv_strHom]
-  · show (Stacks.SymGraded.schemeSheafGradedAlgebra (tensorObj E L) hqcEL).resRingHom h
+  · change (Stacks.SymGraded.schemeSheafGradedAlgebra (tensorObj E L) hqcEL).resRingHom h
         (chartRingEquiv E L hqcE hqcEL e hUaff
           (DirectSum.of ((Stacks.SymGraded.schemeSheafGradedAlgebra E hqcE).sectionPieces U) 1
             (symOne E hqcE m))) =
@@ -233,64 +232,65 @@ affine opens of the base, both carrying trivializations of `L`, the chart isomor
 followed by the transition morphism of the charts of `Sym(E)` is the transition morphism of the
 charts of `Sym(E ⊗ L)` followed by the chart isomorphism over `U`. -/
 public theorem chartProjIso_naturality :
-    (chartProjIso E L hqcE hqcEL e' U'.2).hom ≫
+    (chartProjIso E L hqcE hqcEL e' U'.property).hom ≫
         (chartFunctor
           (Stacks.SymGraded.schemeSheafGradedAlgebra E hqcE).toGradedAlgebra).map φ =
       (chartFunctor (Stacks.SymGraded.schemeSheafGradedAlgebra
           (tensorObj E L) hqcEL).toGradedAlgebra).map φ ≫
-        (chartProjIso E L hqcE hqcEL e U.2).hom := by
+        (chartProjIso E L hqcE hqcEL e U.property).hom := by
   have h : U'.toOpens ≤ U.toOpens := Scheme.AffineZariskiSite.toOpens_mono φ.le
   have hresA := irrelevant_le_map_res_of_le
     (Stacks.SymGraded.schemeSheafGradedAlgebra E hqcE).toGradedAlgebra φ.le h
   have hresB := irrelevant_le_map_res_of_le
     (Stacks.SymGraded.schemeSheafGradedAlgebra (tensorObj E L) hqcEL).toGradedAlgebra φ.le h
-  have hcomp := res_comp_chartGradedHom E L hqcE hqcEL h e U.2 U'.2
+  have hcomp := res_comp_chartGradedHom E L hqcE hqcEL h e U.property U'.property
   have hd1 : mapDomain ((Stacks.SymGraded.schemeSheafGradedAlgebra E hqcE).grading U.toOpens)
       ((Stacks.SymGraded.schemeSheafGradedAlgebra (tensorObj E L) hqcEL).grading U'.toOpens)
-      ((chartGradedHom E L hqcE hqcEL (isoUnitOverOfHom L (homOfLE h) e) U'.2).comp
+      ((chartGradedHom E L hqcE hqcEL (isoUnitOverOfHom L (homOfLE h) e) U'.property).comp
         ((Stacks.SymGraded.schemeSheafGradedAlgebra E hqcE).res h)) = ⊤ :=
     mapDomain_eq_top_of_irrelevant_le_map _ _ _
       (HomogeneousIdeal.irrelevant_le_map_comp hresA
         (irrelevant_le_map_chartGradedHom E L hqcE hqcEL
-          (isoUnitOverOfHom L (homOfLE h) e) U'.2))
+          (isoUnitOverOfHom L (homOfLE h) e) U'.property))
   have hd2 : mapDomain ((Stacks.SymGraded.schemeSheafGradedAlgebra E hqcE).grading U.toOpens)
       ((Stacks.SymGraded.schemeSheafGradedAlgebra (tensorObj E L) hqcEL).grading U'.toOpens)
       (((Stacks.SymGraded.schemeSheafGradedAlgebra (tensorObj E L) hqcEL).res h).comp
-        (chartGradedHom E L hqcE hqcEL e U.2)) = ⊤ :=
+        (chartGradedHom E L hqcE hqcEL e U.property)) = ⊤ :=
     mapDomain_eq_top_of_irrelevant_le_map _ _ _
       (HomogeneousIdeal.irrelevant_le_map_comp
-        (irrelevant_le_map_chartGradedHom E L hqcE hqcEL e U.2) hresB)
+        (irrelevant_le_map_chartGradedHom E L hqcE hqcEL e U.property) hresB)
   have hdomA := mapDomain_res_eq_top_of_le
     (Stacks.SymGraded.schemeSheafGradedAlgebra E hqcE).toGradedAlgebra φ.le h
   have hdomB := mapDomain_res_eq_top_of_le
     (Stacks.SymGraded.schemeSheafGradedAlgebra (tensorObj E L) hqcEL).toGradedAlgebra φ.le h
   have hdome : mapDomain ((Stacks.SymGraded.schemeSheafGradedAlgebra E hqcE).grading U.toOpens)
       ((Stacks.SymGraded.schemeSheafGradedAlgebra (tensorObj E L) hqcEL).grading U.toOpens)
-      (chartGradedHom E L hqcE hqcEL e U.2) = ⊤ :=
+      (chartGradedHom E L hqcE hqcEL e U.property) = ⊤ :=
     mapDomain_eq_top_of_irrelevant_le_map _ _ _
-      (irrelevant_le_map_chartGradedHom E L hqcE hqcEL e U.2)
+      (irrelevant_le_map_chartGradedHom E L hqcE hqcEL e U.property)
   have hdome' : mapDomain ((Stacks.SymGraded.schemeSheafGradedAlgebra E hqcE).grading U'.toOpens)
       ((Stacks.SymGraded.schemeSheafGradedAlgebra (tensorObj E L) hqcEL).grading U'.toOpens)
-      (chartGradedHom E L hqcE hqcEL (isoUnitOverOfHom L (homOfLE h) e) U'.2) = ⊤ :=
+      (chartGradedHom E L hqcE hqcEL (isoUnitOverOfHom L (homOfLE h) e) U'.property) = ⊤ :=
     mapDomain_eq_top_of_irrelevant_le_map _ _ _
-      (irrelevant_le_map_chartGradedHom E L hqcE hqcEL (isoUnitOverOfHom L (homOfLE h) e) U'.2)
-  rw [chartProjIso_eq E L hqcE hqcEL e' (isoUnitOverOfHom L (homOfLE h) e) U'.2]
+      (irrelevant_le_map_chartGradedHom E L hqcE hqcEL (isoUnitOverOfHom L (homOfLE h) e)
+          U'.property)
+  rw [chartProjIso_eq E L hqcE hqcEL e' (isoUnitOverOfHom L (homOfLE h) e) U'.property]
   refine Eq.trans (mapHomOfTop_comp
     ((Stacks.SymGraded.schemeSheafGradedAlgebra E hqcE).grading U.toOpens)
     ((Stacks.SymGraded.schemeSheafGradedAlgebra E hqcE).grading U'.toOpens)
     ((Stacks.SymGraded.schemeSheafGradedAlgebra (tensorObj E L) hqcEL).grading U'.toOpens)
     ((Stacks.SymGraded.schemeSheafGradedAlgebra E hqcE).res h)
-    (chartGradedHom E L hqcE hqcEL (isoUnitOverOfHom L (homOfLE h) e) U'.2) hresA
-    (irrelevant_le_map_chartGradedHom E L hqcE hqcEL (isoUnitOverOfHom L (homOfLE h) e) U'.2)
+    (chartGradedHom E L hqcE hqcEL (isoUnitOverOfHom L (homOfLE h) e) U'.property) hresA
+    (irrelevant_le_map_chartGradedHom E L hqcE hqcEL (isoUnitOverOfHom L (homOfLE h) e) U'.property)
     hdomA hdome' hd1).symm ?_
   refine Eq.trans (mapHomOfTop_congr _ _ hcomp.symm hd1 hd2) ?_
   exact mapHomOfTop_comp
     ((Stacks.SymGraded.schemeSheafGradedAlgebra E hqcE).grading U.toOpens)
     ((Stacks.SymGraded.schemeSheafGradedAlgebra (tensorObj E L) hqcEL).grading U.toOpens)
     ((Stacks.SymGraded.schemeSheafGradedAlgebra (tensorObj E L) hqcEL).grading U'.toOpens)
-    (chartGradedHom E L hqcE hqcEL e U.2)
+    (chartGradedHom E L hqcE hqcEL e U.property)
     ((Stacks.SymGraded.schemeSheafGradedAlgebra (tensorObj E L) hqcEL).res h)
-    (irrelevant_le_map_chartGradedHom E L hqcE hqcEL e U.2) hresB hdome hdomB hd2
+    (irrelevant_le_map_chartGradedHom E L hqcE hqcEL e U.property) hresB hdome hdomB hd2
 
 end NaturalitySite
 

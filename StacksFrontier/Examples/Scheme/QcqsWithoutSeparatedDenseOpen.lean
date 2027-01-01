@@ -270,7 +270,7 @@ private lemma separated_not_contains_both_origins (k : Type u) [Field k]
     intro z _
     have hz := (IsLocalRing.specializes_closedPoint
       (R := ↑(CommRingCat.of A)) z).map (Scheme.Hom.continuous (f ≫ c))
-    apply specializes_iff_forall_open.mp hz (V : Set X) V.2
+    apply specializes_iff_forall_open.mp hz (V : Set X) V.is_open'
     change c (f (IsLocalRing.closedPoint A)) ∈ V
     rwa [hclosed]
   have hlift (c : S ⟶ X) (hc : c (axisOrigin k) ∈ V) : ∃ g : ASpec ⟶ V, g ≫ V.ι = f ≫ c :=
@@ -319,10 +319,10 @@ private lemma no_compact_dense_open_omitting_origin (k : Type u) [Field k]
   let c := chart k i
   let U : Set S := c ⁻¹' (V : Set (scheme k))
   let P : Set S := {x | x ≠ axisOrigin k}
-  let Q : Set P := {x | c x.1 ∈ V}
+  let Q : Set P := {x | c x.val ∈ V}
   have : QuasiSeparatedSpace (scheme k) := scheme_quasiSeparated k
   have hinter : IsCompact ((V : Set (scheme k)) ∩ Set.range c) :=
-    QuasiSeparatedSpace.inter_isCompact _ _ V.2 hVcompact c.isOpenEmbedding.isOpen_range
+    QuasiSeparatedSpace.inter_isCompact _ _ V.is_open' hVcompact c.isOpenEmbedding.isOpen_range
       (isCompact_range (Scheme.Hom.continuous c))
   have himageCompact : IsCompact (c '' U) := by
     rwa [show c '' U = (V : Set (scheme k)) ∩ Set.range c by
@@ -337,8 +337,8 @@ private lemma no_compact_dense_open_omitting_origin (k : Type u) [Field k]
       exact hy
     · exact ⟨⟨x, fun heq => hmiss' (heq ▸ hx)⟩, hx, rfl⟩
   have hQopen : IsOpen Q := by
-    change IsOpen ((fun x : P => c x.1) ⁻¹' (V : Set (scheme k)))
-    exact V.2.preimage (by fun_prop)
+    change IsOpen ((fun x : P => c x.val) ⁻¹' (V : Set (scheme k)))
+    exact V.is_open'.preimage (by fun_prop)
   have hQcompact : IsCompact Q := by rwa [Subtype.isCompact_iff, himage]
   have hQdense : Dense Q := by
     rw [Subtype.dense_iff, himage]

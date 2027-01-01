@@ -28,6 +28,12 @@ Noetherian base used in the proof of Stacks 0A1P.
 * `AlgebraicGeometry.Space.isPerfect_derivedModulePushforward_tensor_of_isNoetherian`
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -35,8 +41,6 @@ open CategoryTheory CategoryTheory.Limits
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
@@ -46,25 +50,27 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : Algeb
 quasi-compact and quasi-separated, `E` perfect and `𝒢^•` a bounded complex of coherent modules
 flat over `Y` with support proper over `Y`. -/
 theorem isPerfect_derivedModulePushforward_tensor_of_isNoetherian (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hY : IsNoetherian B S hS hZ Y.1) (f : X ⟶ Y) (hft : IsLocallyOfFiniteType B S hS f.hom)
+    (hY : IsNoetherian B S hS hZ Y.obj) (f : X ⟶ Y) (hft : IsLocallyOfFiniteType B S hS f.hom)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) E)
+    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) E)
     (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
-    (hGb : {i : ℤ | ¬ IsZero (G.X i)}.Finite) (hGcoh : ∀ n, IsCoherent B S hS X.1 X.2 (G.X n))
-    (hGflat : ∀ n, IsFlatOver B S hS X.2 f.hom (G.X n))
-    (hGsupp : ∀ n, HasProperSupport B S hS X.2 Y.2 f.hom hft
+    (hGb : {i : ℤ | ¬ IsZero (G.X i)}.Finite) (hGcoh : ∀ n,
+        IsCoherent B S hS X.obj X.property (G.X n))
+    (hGflat : ∀ n, IsFlatOver B S hS X.property f.hom (G.X n))
+    (hGsupp : ∀ n, HasProperSupport B S hS X.property Y.property f.hom hft
       ((SheafOfModules.toSheaf _).obj (G.X n))) :
-    RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.1 Y.2)
+    RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.obj Y.property)
       ((derivedModulePushforward B S hS f).obj
         (((smallEtaleDerivedTensor B S hS X).obj E).obj (DerivedCategory.Q.obj G))) := by
   set M := ((smallEtaleDerivedTensor B S hS X).obj E).obj (DerivedCategory.Q.obj G)
   set K := (derivedModulePushforward B S hS f).obj M
-  have hXN : HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} ↦ IsLocallyNoetherian V) :=
-    hasEtaleLocalProperty_isLocallyNoetherian_of_isLocallyOfFiniteType B S hS X.2 Y.2 f.hom hft
+  have hXN : HasEtaleLocalProperty B S hS X.obj (fun V : Scheme.{u} ↦ IsLocallyNoetherian V) :=
+    hasEtaleLocalProperty_isLocallyNoetherian_of_isLocallyOfFiniteType B S hS X.property Y.property
+      f.hom hft
       hY.2.2
-  have hXqc : IsQuasiCompactSpace B S hS X.1 :=
-    isQuasiCompactSpace_source_of_isQuasiCompact B S hS Y.2 hY.1 hfqc
+  have hXqc : IsQuasiCompactSpace B S hS X.obj :=
+    isQuasiCompactSpace_source_of_isQuasiCompact B S hS Y.property hY.1 hfqc
   have hflat : ∀ n x, IsFlatOverAtGeometricPoint B S hS f (G.X n) x := fun n => by
     have := (hGcoh n).toIsQuasicoherentOnSite
     exact (isFlatOver_iff_forall_isFlatOverAtGeometricPoint B S hS f (G.X n)).1 (hGflat n)
@@ -79,7 +85,8 @@ theorem isPerfect_derivedModulePushforward_tensor_of_isNoetherian (hZ : B.Contai
     (fun i hi => hz i (.inl hi)) hflat
   obtain ⟨m₂, hm₂⟩ := exists_isLE_smallEtaleDerivedTensor_of_isPerfect hXqc E hE G b
     (fun i hi => hz i (.inr hi))
-  have hMb : DerivedCategoryB.derivedCategoryBBounded (isCoherent.{u, u} B S hS X.1 X.2) M :=
+  have hMb : DerivedCategoryB.derivedCategoryBBounded (isCoherent.{u, u} B S hS X.obj
+      X.property) M :=
     ⟨⟨⟨m₁, (DerivedCategory.isGE_iff M m₁).1 hm₁⟩, ⟨m₂, (DerivedCategory.isLE_iff M m₂).1 hm₂⟩⟩,
       hMcoh⟩
   -- its direct image is bounded with coherent cohomology

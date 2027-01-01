@@ -103,16 +103,20 @@ theorem isAlgebraicSpace_quotSitePresheafModel_of_existence
     (hsep : IsSeparated B S hS D.f.hom)
     (hF : ∃ μ < B.cutoff, IsEtaleLocallyGeneratedBelow B S hS μ D.F)
     (h0CXB : ∀ s : InverseSystemExistenceSituation.{u},
-      ∃ F : Modules.{u, u} s.B (limitBase s.system) s.containsLimitBase s.X.left.1 s.X.left.2,
+      ∃ F : Modules.{u, u} s.B (limitBase s.system) s.containsLimitBase s.X.left.obj
+          s.X.left.property,
           F.IsFinitePresentationOnSite ∧
-            IsFlatOver s.B (limitBase s.system) s.containsLimitBase s.X.left.2 s.X.hom.hom F ∧
-            ∃ hcl : IsClosed (supportOfSheaf s.B (limitBase s.system) s.containsLimitBase s.X.left.1
+            IsFlatOver s.B (limitBase s.system) s.containsLimitBase s.X.left.property
+                s.X.hom.hom F ∧
+            ∃ hcl : IsClosed
+                (supportOfSheaf s.B (limitBase s.system) s.containsLimitBase s.X.left.obj
                 ((SheafOfModules.toSheaf _).obj F)),
-              IsProperOver s.B (limitBase s.system) s.containsLimitBase s.X.left.2
-                (schemeSpace (limitBaseObject s.system s.B s.containsLimitBase)).2 s.X.hom.hom
+              IsProperOver s.B (limitBase s.system) s.containsLimitBase s.X.left.property
+                (schemeSpace (limitBaseObject s.system s.B s.containsLimitBase)).property
+                    s.X.hom.hom
                 (isLocallyOfFiniteType_of_isLocallyOfFinitePresentation s.B (limitBase s.system)
                   s.containsLimitBase s.finitePresentation.1)
-                (supportOfSheaf s.B (limitBase s.system) s.containsLimitBase s.X.left.1
+                (supportOfSheaf s.B (limitBase s.system) s.containsLimitBase s.X.left.obj
                   ((SheafOfModules.toSheaf _).obj F)) hcl ∧
               ∃ α : ∀ n : ℕ, (modulePullback s.B (limitBase s.system) s.containsLimitBase
                   (spaceProjection s.system s.B s.containsLimitBase s.containsBaseAt s.X n)).obj F ≅
@@ -145,16 +149,20 @@ Stacks 0CXB (`h0CXB`, as in
 theorem isLocallyOfFinitePresentation_toBase_of_existence
     (hsep : IsSeparated B S hS D.f.hom) (hF : D.F.IsFinitePresentationOnSite)
     (h0CXB : ∀ s : InverseSystemExistenceSituation.{u},
-      ∃ F : Modules.{u, u} s.B (limitBase s.system) s.containsLimitBase s.X.left.1 s.X.left.2,
+      ∃ F : Modules.{u, u} s.B (limitBase s.system) s.containsLimitBase s.X.left.obj
+          s.X.left.property,
           F.IsFinitePresentationOnSite ∧
-            IsFlatOver s.B (limitBase s.system) s.containsLimitBase s.X.left.2 s.X.hom.hom F ∧
-            ∃ hcl : IsClosed (supportOfSheaf s.B (limitBase s.system) s.containsLimitBase s.X.left.1
+            IsFlatOver s.B (limitBase s.system) s.containsLimitBase s.X.left.property
+                s.X.hom.hom F ∧
+            ∃ hcl : IsClosed
+                (supportOfSheaf s.B (limitBase s.system) s.containsLimitBase s.X.left.obj
                 ((SheafOfModules.toSheaf _).obj F)),
-              IsProperOver s.B (limitBase s.system) s.containsLimitBase s.X.left.2
-                (schemeSpace (limitBaseObject s.system s.B s.containsLimitBase)).2 s.X.hom.hom
+              IsProperOver s.B (limitBase s.system) s.containsLimitBase s.X.left.property
+                (schemeSpace (limitBaseObject s.system s.B s.containsLimitBase)).property
+                    s.X.hom.hom
                 (isLocallyOfFiniteType_of_isLocallyOfFinitePresentation s.B (limitBase s.system)
                   s.containsLimitBase s.finitePresentation.1)
-                (supportOfSheaf s.B (limitBase s.system) s.containsLimitBase s.X.left.1
+                (supportOfSheaf s.B (limitBase s.system) s.containsLimitBase s.X.left.obj
                   ((SheafOfModules.toSheaf _).obj F)) hcl ∧
               ∃ α : ∀ n : ℕ, (modulePullback s.B (limitBase s.system) s.containsLimitBase
                   (spaceProjection s.system s.B s.containsLimitBase s.containsBaseAt s.X n)).obj F ≅

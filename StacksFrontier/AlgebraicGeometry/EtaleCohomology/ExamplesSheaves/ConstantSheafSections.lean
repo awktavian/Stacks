@@ -135,9 +135,9 @@ public theorem smallEtaleScheme_openCoverData (X : Scheme.{u}) {T : X.Etale}
     refine Set.eq_univ_of_forall fun x => ?_
     obtain ⟨i, hi⟩ := hsurj x
     refine Set.mem_iUnion.2 ⟨ULift.up i, ?_⟩
-    show x ∈ Set.range (U i).ι.base
+    change x ∈ Set.range (U i).ι.base
     rwa [Scheme.Opens.range_ι]
-  · exact fun i y => y.2
+  · exact fun i y => y.property
 
 /-- Every open cover of an étale `X`-scheme, viewed as a scheme through the forgetful functor,
 is a covering family of the small étale site of `X`. -/
@@ -214,11 +214,11 @@ public theorem constantToSmallEtaleLocallyConstantMapsAb_isLocallySurjective (X 
   refine (Presheaf.imageSieve
     (constantToSmallEtaleLocallyConstantMapsAb.{u, v} X A) s).downward_closed ?_ g
   refine ⟨s₀ (r i), ?_⟩
-  show LocallyConstant.const (W i).left (s₀ (r i)) =
+  change LocallyConstant.const (W i).left (s₀ (r i)) =
     LocallyConstant.comapAddMonoidHom
       ((Scheme.Etale.forget X ⋙ Over.forget X).map (a i)).base.hom s₀
   refine LocallyConstant.ext fun y => ?_
-  show s₀ (r i) = s₀ ((Scheme.Etale.forget X ⋙ Over.forget X).map (a i) y)
+  change s₀ (r i) = s₀ ((Scheme.Etale.forget X ⋙ Over.forget X).map (a i) y)
   exact (hconst (r i) _ (hmaps i y)).symm
 
 /-! ### The constant abelian sheaf -/
@@ -230,9 +230,12 @@ on `V`. -/
   sga "4 XII 5.6" "special case"]
 public def smallEtaleConstantSheafIsoLocallyConstantMapsAb (X : Scheme.{u})
     (A : Type (max (u + 1) v)) [AddCommGroup A] :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
     ((constantSheaf (Scheme.smallEtaleTopology X)
         AddCommGrpCat.{max (u + 1) v}).obj (AddCommGrpCat.of A)).obj ≅
       smallEtaleLocallyConstantMapsAb.{u, max (u + 1) v} X A := by
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+  haveI := Scheme.wEqualsLocallyBijective_smallEtaleTopology.{u, v} X
   let J := Scheme.smallEtaleTopology X
   let α := constantToSmallEtaleLocallyConstantMapsAb.{u, v} X A
   let hP : Presheaf.IsSheaf J (smallEtaleLocallyConstantMapsAb.{u, max (u + 1) v} X A) :=
@@ -262,15 +265,18 @@ constant maps sends the sheafification-unit image of `a : A` to the constant map
 @[stacks 03P5 "constant sections on Scheme.smallEtaleTopology, AddCommGrpCat coefficients"]
 public theorem smallEtaleConstantSheafIsoLocallyConstantMapsAb_unit (X : Scheme.{u})
     (A : Type (max (u + 1) v)) [AddCommGroup A] (T : (X.Etale)ᵒᵖ) (a : A) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
     ((smallEtaleConstantSheafIsoLocallyConstantMapsAb.{u, v} X A).hom.app T)
       ((toSheafify (Scheme.smallEtaleTopology X)
         ((Functor.const (X.Etale)ᵒᵖ).obj (AddCommGrpCat.of A))).app T a) =
-      LocallyConstant.const T.unop.left a := by
+      LocallyConstant.const T.unop.left a :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+  by
   let J := Scheme.smallEtaleTopology X
   let α := constantToSmallEtaleLocallyConstantMapsAb.{u, v} X A
   let hP : Presheaf.IsSheaf J (smallEtaleLocallyConstantMapsAb.{u, max (u + 1) v} X A) :=
     smallEtaleLocallyConstantMapsAb_isSheaf.{u, v} X A
-  show (sheafifyLift J α hP).app T
+  change (sheafifyLift J α hP).app T
     (((toSheafify J ((Functor.const (X.Etale)ᵒᵖ).obj (AddCommGrpCat.of A))).app T) a) = _
   exact congrArg (fun f => f.app T a) (toSheafify_sheafifyLift J α hP)
 
@@ -279,6 +285,7 @@ public theorem smallEtaleConstantSheafIsoLocallyConstantMapsAb_unit (X : Scheme.
 @[sga "4 XII 5.6" "special case"]
 public def smallEtaleConstantSheafSectionsIsoLocallyConstantMapsAb (X : Scheme.{u})
     (A : Type (max (u + 1) v)) [AddCommGroup A] (V : X.Etale) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
     ((constantSheaf (Scheme.smallEtaleTopology X)
         AddCommGrpCat.{max (u + 1) v}).obj (AddCommGrpCat.of A)).obj.obj (op V) ≅
       AddCommGrpCat.of (LocallyConstant V.left A) :=

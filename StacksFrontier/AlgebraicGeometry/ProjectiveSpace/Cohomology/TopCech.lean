@@ -61,21 +61,21 @@ source's description of the top cohomology. -/
 def negativeLaurentMonomialsEquiv (n : ℕ) (d : ℤ) :
     negativeLaurentMonomials n d ≃
       laurentMonomials n (-d - ((n : ℤ) + 1)) (∅ : Set (Fin (n + 1))) where
-  toFun e := ⟨fun i => -(e.1 i) - 1, by
+  toFun e := ⟨fun i => -(e.val i) - 1, by
     refine ⟨?_, fun i _ => ?_⟩
-    · rw [sum_neg_sub_one, (mem_negativeLaurentMonomials.1 e.2).1]
-    · have := (mem_negativeLaurentMonomials.1 e.2).2 i
+    · rw [sum_neg_sub_one, (mem_negativeLaurentMonomials.1 e.property).1]
+    · have := (mem_negativeLaurentMonomials.1 e.property).2 i
       dsimp only
       omega⟩
-  invFun e := ⟨fun i => -(e.1 i) - 1, by
+  invFun e := ⟨fun i => -(e.val i) - 1, by
     refine ⟨?_, fun i => ?_⟩
-    · rw [sum_neg_sub_one, (mem_laurentMonomials.1 e.2).1]
+    · rw [sum_neg_sub_one, (mem_laurentMonomials.1 e.property).1]
       ring
-    · have := (mem_laurentMonomials.1 e.2).2 i (by simp)
+    · have := (mem_laurentMonomials.1 e.property).2 i (by simp)
       dsimp only
       omega⟩
-  left_inv e := Subtype.ext (funext fun i => by change -(-(e.1 i) - 1) - 1 = e.1 i; ring)
-  right_inv e := Subtype.ext (funext fun i => by change -(-(e.1 i) - 1) - 1 = e.1 i; ring)
+  left_inv e := Subtype.ext (funext fun i => by change -(-(e.val i) - 1) - 1 = e.val i; ring)
+  right_inv e := Subtype.ext (funext fun i => by change -(-(e.val i) - 1) - 1 = e.val i; ring)
 
 variable (R n d)
 

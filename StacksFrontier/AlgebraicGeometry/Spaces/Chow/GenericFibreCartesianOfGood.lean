@@ -137,10 +137,10 @@ theorem exists_isPullback_residueFieldMorphism_genericPoint
         (genericPoint D.site D.base D.base_mem hX.1 hintX) =
       genericPoint D.site D.base D.base_mem hY.1 hintY) :
     ∃ g : (residueFieldRepresentative D.site D.base D.base_mem X hintX.2.1
-          (genericPoint D.site D.base D.base_mem hX.1 hintX)).1.siteObject
+          (genericPoint D.site D.base D.base_mem hX.1 hintX)).val.siteObject
           D.site D.base D.base_mem X ⟶
         (residueFieldRepresentative D.site D.base D.base_mem Y hintY.2.1
-          (genericPoint D.site D.base D.base_mem hY.1 hintY)).1.siteObject
+          (genericPoint D.site D.base D.base_mem hY.1 hintY)).val.siteObject
           D.site D.base D.base_mem Y,
       IsPullback
         (residueFieldMorphism D.site D.base D.base_mem X hintX.2.1

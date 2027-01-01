@@ -35,8 +35,8 @@ theorem topologicalKrullDim_le_sub_of_le_ringKrullDim_stalk {X : Scheme.{u}} {d 
   rw [topologicalKrullDim, Order.krullDim_eq_iSup_height]
   refine iSup_le fun C => ?_
   let g : IrreducibleCloseds Z → IrreducibleCloseds X := fun A =>
-    ⟨Subtype.val '' (A : Set Z), A.isIrreducible.image _ continuous_subtype_val.continuousOn,
-      hZ.isClosedMap_subtype_val _ A.isClosed⟩
+    ⟨Subtype.val '' (A : Set Z), A.isIrreducible.image _ continuous_subtypeVal.continuousOn,
+      hZ.isClosedMap_subtypeVal _ A.isClosed⟩
   have hg : StrictMono g := by
     intro A B hAB
     rw [← SetLike.coe_ssubset_coe] at hAB ⊢
@@ -46,7 +46,7 @@ theorem topologicalKrullDim_le_sub_of_le_ringKrullDim_stalk {X : Scheme.{u}} {d 
   have hηZ : η ∈ Z := by
     obtain ⟨z, -, hz⟩ : η ∈ (g C : Set X) :=
       ((g C).isIrreducible.isGenericPoint_genericPoint (g C).isClosed).mem
-    exact hz ▸ z.2
+    exact hz ▸ z.property
   have hc : (q : ℕ∞) ≤ coheight η :=
     WithBot.coe_le_coe.1 (by rw [← ringKrullDim_stalk_eq_coheight]; exact hq η hηZ)
   have hsum : ((height η + coheight η : ℕ∞) : WithBot ℕ∞) ≤ d := by

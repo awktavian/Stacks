@@ -46,7 +46,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- **The universe lift of a coherent `𝒪_F`-module is coherent**: quasi-coherence and coherence on
 the site are unchanged by raising the universe of the sections. -/
-instance isCoherent_uliftForPresentation (M : Modules.{u, u} B S hS F hF)
+theorem isCoherent_uliftForPresentation (M : Modules.{u, u} B S hS F hF)
     [hM : IsCoherent B S hS F hF M] :
     IsCoherent B S hS F hF
       (SheafOfModules.uliftForPresentation.{u + 1, u, u, u, max (u + 1) w} M) where
@@ -55,6 +55,8 @@ instance isCoherent_uliftForPresentation (M : Modules.{u, u} B S hS F hF)
   toIsCoherentOnSite :=
     SheafOfModules.isCoherentOnSite_uliftForPresentation M hM.toIsCoherentOnSite
 
+attribute [local instance] AlgebraicGeometry.Space.isCoherent_uliftForPresentation
+
 /-- **Every coherent `𝒪_F`-module is the universe lift of a coherent module with sections in the
 universe of the structure sheaf.** -/
 theorem exists_iso_uliftForPresentation_of_isCoherent
@@ -62,7 +64,7 @@ theorem exists_iso_uliftForPresentation_of_isCoherent
     ∃ M' : Modules.{u, u} B S hS F hF, IsCoherent B S hS F hF M' ∧
       Nonempty (SheafOfModules.uliftForPresentation.{u + 1, u, u, u, max (u + 1) w} M' ≅ M) := by
   have : EssentiallySmall.{u} (smallEtaleRingedSite B S hS F hF).C := by
-    show EssentiallySmall.{u} (SmallEtale B S hS F)
+    change EssentiallySmall.{u} (SmallEtale B S hS F)
     infer_instance
   have : ∀ X, Small.{u} (M.val.obj X) :=
     SheafOfModules.small_sections_of_isFiniteType.{u} M
@@ -78,7 +80,7 @@ theorem exists_iso_uliftForPresentation_of_isCoherent
     map_smul (SheafOfModules.shrinkSectionsEquiv.{u + 1, u, u, u, max (u + 1) w} M V).symm a x
   have hn {V W} (f : V ⟶ W) (x : M.val.obj V) :
       eM W (M.val.restrictₛₗ f x) = M'.val.restrictₛₗ f (eM V x) := by
-    show _ = (SheafOfModules.shrinkSectionsEquiv.{u + 1, u, u, u, max (u + 1) w} M W).symm
+    change _ = (SheafOfModules.shrinkSectionsEquiv.{u + 1, u, u, u, max (u + 1) w} M W).symm
       (M.val.restrictₛₗ f (SheafOfModules.shrinkSectionsEquiv.{u + 1, u, u, u, max (u + 1) w} M V
         ((SheafOfModules.shrinkSectionsEquiv.{u + 1, u, u, u, max (u + 1) w} M V).symm x)))
     rw [LinearEquiv.apply_symm_apply]

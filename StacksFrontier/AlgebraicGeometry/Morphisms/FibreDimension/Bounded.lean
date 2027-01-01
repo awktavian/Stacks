@@ -58,7 +58,7 @@ theorem exists_topologicalKrullDimAt_le (Z : Scheme.{u}) (k : Type u) [Field k]
     g.finiteType_appLE (isAffineOpen_top _) hV (by simp)
   algebraize [φ.hom]
   have hlocal : topologicalKrullDimAt Z z ≤ ringKrullDim Γ(Z, V) := by
-    refine (topologicalKrullDimAt_isLeast Z z).2 ⟨V, hzV, V.2, ?_⟩
+    refine (topologicalKrullDimAt_isLeast Z z).2 ⟨V, hzV, V.is_open', ?_⟩
     rw [← PrimeSpectrum.topologicalKrullDim_eq_ringKrullDim]
     exact (IsHomeomorph.topologicalKrullDim_eq _
       hV.isoSpec.hom.homeomorph.isHomeomorph).symm

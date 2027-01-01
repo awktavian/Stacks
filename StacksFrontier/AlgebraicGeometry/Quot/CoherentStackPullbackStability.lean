@@ -89,7 +89,8 @@ finite presentation on the small étale site.
 This is `Stacks.Sheaves.FinitePresentation.pullbackModules_isFinitePresentationOnSite` at the
 morphism of small étale ringed topoi of Stacks 03G8. -/
 theorem isFinitePresentationOnSite_modulePullback (g : X' ⟶ X)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : SheafOfModules.IsFinitePresentationOnSite F) :
+    (F : Modules.{u, u} B S hS X.obj
+        X.property) (hF : SheafOfModules.IsFinitePresentationOnSite F) :
     SheafOfModules.IsFinitePresentationOnSite ((modulePullback B S hS g).obj F) :=
   Stacks.Sheaves.FinitePresentation.pullbackModules_isFinitePresentationOnSite
     (smallEtaleRingedToposModulesHom B S hS g) F hF
@@ -107,9 +108,9 @@ hypothesis is the remaining assertion: in a cartesian square of algebraic spaces
 image of a quasi-coherent module flat over the target is flat over the new target. -/
 theorem modulePullbackStability
     (hflat : ∀ {X Y X' Y' : AlgebraicSpaces B S hS} {g' : X' ⟶ X} {f' : X' ⟶ Y'} {f : X ⟶ Y}
-      {g : Y' ⟶ Y}, IsPullback g' f' f g → ∀ F : Modules.{u, u} B S hS X.1 X.2,
-        F.IsQuasicoherentOnSite → IsFlatOver B S hS X.2 f.hom F →
-        IsFlatOver B S hS X'.2 f'.hom ((modulePullback B S hS g').obj F)) :
+      {g : Y' ⟶ Y}, IsPullback g' f' f g → ∀ F : Modules.{u, u} B S hS X.obj X.property,
+        F.IsQuasicoherentOnSite → IsFlatOver B S hS X.property f.hom F →
+        IsFlatOver B S hS X'.property f'.hom ((modulePullback B S hS g').obj F)) :
     ModulePullbackStability B S hS where
   finitePresentation := fun g F hF => isFinitePresentationOnSite_modulePullback B S hS g F hF
   flat := hflat

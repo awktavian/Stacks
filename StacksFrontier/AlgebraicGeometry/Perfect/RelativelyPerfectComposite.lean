@@ -104,9 +104,12 @@ theorem isPerfectRelativeTo_comp_derivedTensor_of_stalkBound (g : X ⟶ S) (f : 
     (hT : RelativeStalkTensorBound g f T)
     (K : DerivedCategory (OXMod.{u, u} X.toRingedSpace))
     (M : DerivedCategory (OXMod.{u, u} Y.toRingedSpace))
-    (hK : g.IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _) K)
-    (hM : f.IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _) M) :
-    (f ≫ g).IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _)
+    (hK : g.IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+      (RingedSpace.inverseImage S.toRingedSpace g.base)) K)
+    (hM : f.IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+      (RingedSpace.inverseImage X.toRingedSpace f.base)) M) :
+    (f ≫ g).IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+        (RingedSpace.inverseImage S.toRingedSpace (f ≫ g).base))
       ((T.tensor.obj M).obj ((derivedPullback f.toLRSHom.toShHom).obj K)) := by
   refine ⟨RingedSpace.isPseudoCoherent_derivedTensorProduct Y.toRingedSpace T M _ hM.1
     (Scheme.Hom.isPseudoCoherent_derivedPullback f K hK.1), ?_⟩
@@ -116,7 +119,8 @@ theorem isPerfectRelativeTo_comp_derivedTensor_of_stalkBound (g : X ⟶ S) (f : 
     f _ (isGenuineRelativeTensorFamily_canonical f) M).1 hM.2
   refine (locallyHasFiniteTorDimension_derivedScalarRestriction_iff_exists_cover (f ≫ g) _
     (isGenuineRelativeTensorFamily_canonical (f ≫ g)) _).2
-    ⟨I × J, fun ij => (⟨f.base ⁻¹' (U ij.1).1, (U ij.1).2.preimage f.base.hom.continuous⟩ :
+    ⟨I × J, fun ij =>
+        (⟨f.base ⁻¹' (U ij.1).carrier, (U ij.1).is_open'.preimage f.base.hom.continuous⟩ :
       Opens Y) ⊓ V ij.2, ?_, fun ij => ?_⟩
   · refine top_unique fun y _ => ?_
     have hxU : f.base y ∈ iSup U := by rw [hU]; trivial

@@ -53,6 +53,8 @@ self-extensions.
 * [Stacks Project, Tag 0D6D](https://stacks.math.columbia.edu/tag/0D6D)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -106,11 +108,14 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- The derived pullback along a morphism of algebraic spaces commutes with the shift
 (Stacks 06YY). -/
-instance smallEtaleDerivedPullbackData_pull_commShift {Z W : AlgebraicSpaces B S hS}
+@[instance_reducible]
+def smallEtaleDerivedPullbackData_pull_commShift {Z W : AlgebraicSpaces B S hS}
     (g : Z ⟶ W) : ((smallEtaleDerivedPullbackData B S hS).pull g).CommShift ℤ :=
   haveI := hasDerivedModulePullbacks B S hS g
   Stacks.Cohomology.DerivedPullbackOfToposHom.derivedPullback_commShift
     (smallEtaleRingedToposHom B S hS g)
+
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleDerivedPullbackData_pull_commShift
 
 /-- The derived pullback along an isomorphism of algebraic spaces preserves the vanishing of the
 morphisms from an object to its `i`-th shift. -/

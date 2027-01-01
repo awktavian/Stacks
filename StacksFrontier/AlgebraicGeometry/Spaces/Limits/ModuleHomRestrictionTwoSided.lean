@@ -38,8 +38,8 @@ namespace AlgebraicGeometry.Space
 open QuasiCoherentDescent
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-variable {Z₁ Z₂ Z₃ : AlgebraicSpaces B S hS} (M : Modules.{u, u} B S hS Z₁.1 Z₁.2)
-  (N : Modules.{u, u} B S hS Z₂.1 Z₂.2)
+variable {Z₁ Z₂ Z₃ : AlgebraicSpaces B S hS} (M : Modules.{u, u} B S hS Z₁.obj Z₁.property)
+  (N : Modules.{u, u} B S hS Z₂.obj Z₂.property)
 
 /-- The restriction of a morphism `p^*M ⟶ p'^*N` along `g : Q ⟶ P`, as a morphism
 `q^*M ⟶ q'^*N` for `q = g ≫ p`, `q' = g ≫ p'`. -/
@@ -54,7 +54,8 @@ variable {M N}
 
 /-- When both inverse images are along the same morphism, `moduleHomRestrict₂` is
 `moduleHomRestrict`. -/
-theorem moduleHomRestrict₂_self {N : Modules.{u, u} B S hS Z₁.1 Z₁.2} {P Q : AlgebraicSpaces B S hS}
+theorem moduleHomRestrict₂_self {N : Modules.{u, u} B S hS Z₁.obj Z₁.property}
+    {P Q : AlgebraicSpaces B S hS}
     (g : Q ⟶ P) (p : P ⟶ Z₁) (q : Q ⟶ Z₁) (h : g ≫ p = q)
     (x : (modulePullback B S hS p).obj M ⟶ (modulePullback B S hS p).obj N) :
     moduleHomRestrict₂ M N g p p q q h h x = moduleHomRestrict M N g p q h x := rfl
@@ -101,7 +102,7 @@ theorem moduleHomRestrict₂_moduleHomRestrict₂ {P Q R : AlgebraicSpaces B S h
         (by rw [← hk, Category.assoc, h', hr']) x := by
   subst hk h h' hr hr'
   rw [moduleHomRestrict₂_rfl, moduleHomRestrict₂_rfl]
-  show _ = moduleHomRestrict₂ M N (g' ≫ g) p p' ((g' ≫ g) ≫ p) ((g' ≫ g) ≫ p') rfl rfl x
+  change _ = moduleHomRestrict₂ M N (g' ≫ g) p p' ((g' ≫ g) ≫ p) ((g' ≫ g) ≫ p') rfl rfl x
   rw [moduleHomRestrict₂_rfl]
   have hnat := (modulePullbackCompIso B S hS g' g).hom.naturality x
   simp only [Functor.comp_map] at hnat
@@ -110,7 +111,8 @@ theorem moduleHomRestrict₂_moduleHomRestrict₂ {P Q R : AlgebraicSpaces B S h
   rw [key, reassoc_of% hnat, Iso.inv_hom_id_app_assoc]
 
 /-- **Two-sided restriction is compatible with composition.** -/
-theorem moduleHomRestrict₂_comp {K : Modules.{u, u} B S hS Z₃.1 Z₃.2} {P Q : AlgebraicSpaces B S hS}
+theorem moduleHomRestrict₂_comp {K : Modules.{u, u} B S hS Z₃.obj Z₃.property}
+    {P Q : AlgebraicSpaces B S hS}
     (g : Q ⟶ P) (p : P ⟶ Z₁) (p' : P ⟶ Z₂) (p'' : P ⟶ Z₃) (q : Q ⟶ Z₁) (q' : Q ⟶ Z₂)
     (q'' : Q ⟶ Z₃) (h : g ≫ p = q) (h' : g ≫ p' = q') (h'' : g ≫ p'' = q'')
     (x : (modulePullback B S hS p).obj M ⟶ (modulePullback B S hS p').obj N)
@@ -171,7 +173,8 @@ theorem moduleIsoRestrict₂_inv {P Q : AlgebraicSpaces B S hS} (g : Q ⟶ P) (p
   rfl
 
 /-- **Restriction of an inverse image along the same morphism is the inverse image.** -/
-theorem moduleHomRestrict₂_map {N : Modules.{u, u} B S hS Z₁.1 Z₁.2} {P Q : AlgebraicSpaces B S hS}
+theorem moduleHomRestrict₂_map {N : Modules.{u, u} B S hS Z₁.obj Z₁.property}
+    {P Q : AlgebraicSpaces B S hS}
     (g : Q ⟶ P) (p : P ⟶ Z₁) (q : Q ⟶ Z₁) (h : g ≫ p = q) (χ : M ⟶ N) :
     moduleHomRestrict₂ M N g p p q q h h ((modulePullback B S hS p).map χ) =
       (modulePullback B S hS q).map χ :=
@@ -186,7 +189,7 @@ theorem moduleHomRestrict₂_pullbackComparison_hom {V P T : AlgebraicSpaces B S
         (pullbackComparison B S hS f p fp hfp M).hom =
       (pullbackComparison B S hS t p tp htp' M).hom := by
   subst hfp ht htp
-  show _ = (pullbackComparison B S hS (s ≫ f) p ((s ≫ f) ≫ p) rfl M).hom
+  change _ = (pullbackComparison B S hS (s ≫ f) p ((s ≫ f) ≫ p) rfl M).hom
   rw [moduleHomRestrict₂_rfl, pullbackComparison_rfl, pullbackComparison_rfl]
   have hM := (modulePullbackCompIsoAssoc B S hS).inv_app s f p M
   simp only [Iso.symm_hom, Iso.app_inv]
@@ -258,7 +261,8 @@ theorem homConjL_homConjLInv {V P : AlgebraicSpaces B S hS} (a b : P ⟶ V) (f�
   simp [homConjL, homConjLInv]
 
 /-- `homConjLInv` is compatible with composition. -/
-theorem homConjLInv_comp {K : Modules.{u, u} B S hS Z₃.1 Z₃.2} {V P : AlgebraicSpaces B S hS}
+theorem homConjLInv_comp {K : Modules.{u, u} B S hS Z₃.obj Z₃.property}
+    {V P : AlgebraicSpaces B S hS}
     (a b c : P ⟶ V) (f₁ : V ⟶ Z₁) (f₂ : V ⟶ Z₂) (f₃ : V ⟶ Z₃)
     (x : (modulePullback B S hS a).obj ((modulePullback B S hS f₁).obj M) ⟶
       (modulePullback B S hS b).obj ((modulePullback B S hS f₂).obj N))
@@ -268,7 +272,7 @@ theorem homConjLInv_comp {K : Modules.{u, u} B S hS Z₃.1 Z₃.2} {V P : Algebr
   simp [homConjLInv]
 
 /-- `homConjL` is compatible with composition. -/
-theorem homConjL_comp {K : Modules.{u, u} B S hS Z₃.1 Z₃.2} {V P : AlgebraicSpaces B S hS}
+theorem homConjL_comp {K : Modules.{u, u} B S hS Z₃.obj Z₃.property} {V P : AlgebraicSpaces B S hS}
     (a b c : P ⟶ V) (f₁ : V ⟶ Z₁) (f₂ : V ⟶ Z₂) (f₃ : V ⟶ Z₃)
     (x : (modulePullback B S hS (a ≫ f₁)).obj M ⟶ (modulePullback B S hS (b ≫ f₂)).obj N)
     (y : (modulePullback B S hS (b ≫ f₂)).obj N ⟶ (modulePullback B S hS (c ≫ f₃)).obj K) :

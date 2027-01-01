@@ -128,8 +128,8 @@ public def pieceLeg (V : S.Opens) (hV : IsAffineOpen V) :
 by `r_{ℒ,ψ}`.** This is `…GradedPowerMap.ι_globalMorphism` read as a factorisation of the
 composite through the chart over `V`; it is what computes the source of `θ` over the piece. -/
 public theorem pieceLeg_comp_chart (V : S.affineOpens) :
-    P.pieceLeg (V.1 : S.Opens) V.2 ≫ rp.chart (V.1 : S.Opens) V.2
-      = (P.toBase ⁻¹ᵁ (V.1 : S.Opens)).ι ≫ P.globalMorphism rp := by
+    P.pieceLeg (V.val : S.Opens) V.property ≫ rp.chart (V.val : S.Opens) V.property
+      = (P.toBase ⁻¹ᵁ (V.val : S.Opens)).ι ≫ P.globalMorphism rp := by
   rw [P.ι_globalMorphism rp V]
   simp only [pieceLeg, pieceIso, Iso.trans_hom, Iso.symm_hom, Category.assoc]
   rfl
@@ -156,17 +156,17 @@ image along `r_{ℒ,ψ}` is the inverse image along the composite, which
 the chart of the relative twist is the absolute twist, by [Stacks, Tag 01NR]'s chart
 identification `…Tag07ZGTwist.chartTwistIso`. -/
 public def chartSourceLegIso (V : S.affineOpens) (n : ℤ) :
-    (Scheme.Modules.pullback (P.toBase ⁻¹ᵁ (V.1 : S.Opens)).ι).obj
+    (Scheme.Modules.pullback (P.toBase ⁻¹ᵁ (V.val : S.Opens)).ι).obj
         ((Scheme.Modules.pullback (P.globalMorphism (relativeProj A))).obj (relativeTwist A n))
-      ≅ (Scheme.Modules.pullback (P.pieceLeg (V.1 : S.Opens) V.2)).obj
-          (twistM (A.grading (V.1 : S.Opens)) n) :=
-  (Scheme.Modules.pullbackComp (P.toBase ⁻¹ᵁ (V.1 : S.Opens)).ι
+      ≅ (Scheme.Modules.pullback (P.pieceLeg (V.val : S.Opens) V.property)).obj
+          (twistM (A.grading (V.val : S.Opens)) n) :=
+  (Scheme.Modules.pullbackComp (P.toBase ⁻¹ᵁ (V.val : S.Opens)).ι
         (P.globalMorphism (relativeProj A))).app (relativeTwist A n)
     ≪≫ (Scheme.Modules.pullbackCongr
           (P.pieceLeg_comp_chart (relativeProj A) V)).symm.app (relativeTwist A n)
-    ≪≫ (Scheme.Modules.pullbackComp (P.pieceLeg (V.1 : S.Opens) V.2)
-          ((relativeProj A).chart (V.1 : S.Opens) V.2)).symm.app (relativeTwist A n)
-    ≪≫ (Scheme.Modules.pullback (P.pieceLeg (V.1 : S.Opens) V.2)).mapIso
+    ≪≫ (Scheme.Modules.pullbackComp (P.pieceLeg (V.val : S.Opens) V.property)
+          ((relativeProj A).chart (V.val : S.Opens) V.property)).symm.app (relativeTwist A n)
+    ≪≫ (Scheme.Modules.pullback (P.pieceLeg (V.val : S.Opens) V.property)).mapIso
           (chartTwistIso A n V)
 
 /-- **The underlying morphism of the four-fold composite of identifications that the source of the
@@ -201,21 +201,21 @@ the congruence of the two readings of that composite, the pseudofunctoriality fa
 and the chart, and the inverse image along the leg of [Stacks, Tag 01NR]'s chart identification. -/
 public theorem chartSourceLegIso_hom (V : S.affineOpens) (n : ℤ) :
     (P.chartSourceLegIso V n).hom
-      = (Scheme.Modules.pullbackComp (P.toBase ⁻¹ᵁ (V.1 : S.Opens)).ι
+      = (Scheme.Modules.pullbackComp (P.toBase ⁻¹ᵁ (V.val : S.Opens)).ι
             (P.globalMorphism (relativeProj A))).hom.app (relativeTwist A n)
         ≫ ((Scheme.Modules.pullbackCongr
               (P.pieceLeg_comp_chart (relativeProj A) V)).inv.app (relativeTwist A n)
-          ≫ (Scheme.Modules.pullbackComp (P.pieceLeg (V.1 : S.Opens) V.2)
-                ((relativeProj A).chart (V.1 : S.Opens) V.2)).inv.app (relativeTwist A n)
-          ≫ (Scheme.Modules.pullback (P.pieceLeg (V.1 : S.Opens) V.2)).map
+          ≫ (Scheme.Modules.pullbackComp (P.pieceLeg (V.val : S.Opens) V.property)
+                ((relativeProj A).chart (V.val : S.Opens) V.property)).inv.app (relativeTwist A n)
+          ≫ (Scheme.Modules.pullback (P.pieceLeg (V.val : S.Opens) V.property)).map
                 (chartTwistIso A n V).hom) :=
-  natIso_four_hom (Scheme.Modules.pullback (P.pieceLeg (V.1 : S.Opens) V.2))
-    (Scheme.Modules.pullback ((relativeProj A).chart (V.1 : S.Opens) V.2))
-    (Scheme.Modules.pullbackComp (P.toBase ⁻¹ᵁ (V.1 : S.Opens)).ι
+  natIso_four_hom (Scheme.Modules.pullback (P.pieceLeg (V.val : S.Opens) V.property))
+    (Scheme.Modules.pullback ((relativeProj A).chart (V.val : S.Opens) V.property))
+    (Scheme.Modules.pullbackComp (P.toBase ⁻¹ᵁ (V.val : S.Opens)).ι
       (P.globalMorphism (relativeProj A)))
     (Scheme.Modules.pullbackCongr (P.pieceLeg_comp_chart (relativeProj A) V))
-    (Scheme.Modules.pullbackComp (P.pieceLeg (V.1 : S.Opens) V.2)
-      ((relativeProj A).chart (V.1 : S.Opens) V.2))
+    (Scheme.Modules.pullbackComp (P.pieceLeg (V.val : S.Opens) V.property)
+      ((relativeProj A).chart (V.val : S.Opens) V.property))
     (relativeTwist A n) (chartTwistIso A n V)
 
 /-- **The source of `θ` over the piece, identified with the inverse image of the absolute twist
@@ -223,15 +223,15 @@ along the two steps of the leg.** This is `…GradedPowerMap.chartSourceLegIso` 
 pseudofunctoriality factor splitting the leg into the identification of the piece and
 [Stacks, Tag 01NK]'s morphism, which is the shape the chart datum consumes. -/
 public def chartSourceIso (V : S.affineOpens) (n : ℤ) :
-    (Scheme.Modules.pullback (P.toBase ⁻¹ᵁ (V.1 : S.Opens)).ι).obj
+    (Scheme.Modules.pullback (P.toBase ⁻¹ᵁ (V.val : S.Opens)).ι).obj
         ((Scheme.Modules.pullback (P.globalMorphism (relativeProj A))).obj (relativeTwist A n))
-      ≅ (Scheme.Modules.pullback ((P.pieceIso (V.1 : S.Opens) V.2).hom)).obj
-          ((Scheme.Modules.pullback (P.affineDatum (V.1 : S.Opens)).glued).obj
-            (twistM (A.grading (V.1 : S.Opens)) n)) :=
+      ≅ (Scheme.Modules.pullback ((P.pieceIso (V.val : S.Opens) V.property).hom)).obj
+          ((Scheme.Modules.pullback (P.affineDatum (V.val : S.Opens)).glued).obj
+            (twistM (A.grading (V.val : S.Opens)) n)) :=
   P.chartSourceLegIso V n
-    ≪≫ (Scheme.Modules.pullbackComp ((P.pieceIso (V.1 : S.Opens) V.2).hom)
-          (P.affineDatum (V.1 : S.Opens)).glued).symm.app
-          (twistM (A.grading (V.1 : S.Opens)) n)
+    ≪≫ (Scheme.Modules.pullbackComp ((P.pieceIso (V.val : S.Opens) V.property).hom)
+          (P.affineDatum (V.val : S.Opens)).glued).symm.app
+          (twistM (A.grading (V.val : S.Opens)) n)
 
 /-- **The target of `θ` over the piece, identified with the inverse image along the leg into
 `f^{-1}(V)` of the tensor powers of `ℒ|_{f^{-1}(V)}`.**
@@ -316,14 +316,14 @@ This is the local datum the degreewise family of the relative `θ` is glued from
 `Stacks.AlgebraicGeometry.ModuleHomGlue.localApp_ofPullback_eq` consume it — the same shape
 [Stacks, Tag 07ZG]'s `…Tag07ZGTwist.relativeTwistChart` takes. -/
 public def thetaChart (V : S.affineOpens) (n : ℤ) :
-    (Scheme.Modules.pullback (P.toBase ⁻¹ᵁ (V.1 : S.Opens)).ι).obj
+    (Scheme.Modules.pullback (P.toBase ⁻¹ᵁ (V.val : S.Opens)).ι).obj
         ((Scheme.Modules.pullback (P.globalMorphism (relativeProj A))).obj (relativeTwist A n))
-      ⟶ (Scheme.Modules.pullback (P.toBase ⁻¹ᵁ (V.1 : S.Opens)).ι).obj
+      ⟶ (Scheme.Modules.pullback (P.toBase ⁻¹ᵁ (V.val : S.Opens)).ι).obj
           ((tensorPowerModule T P.L n).restrict P.coveringOpen.ι) :=
   (P.chartSourceIso V n).hom
-    ≫ (Scheme.Modules.pullback ((P.pieceIso (V.1 : S.Opens) V.2).hom)).map
-        ((theta (A.grading (V.1 : S.Opens)) (P.affineDatum (V.1 : S.Opens))).app n)
-    ≫ (P.chartTargetIso (V.1 : S.Opens) V.2 n).inv
+    ≫ (Scheme.Modules.pullback ((P.pieceIso (V.val : S.Opens) V.property).hom)).map
+        ((theta (A.grading (V.val : S.Opens)) (P.affineDatum (V.val : S.Opens))).app n)
+    ≫ (P.chartTargetIso (V.val : S.Opens) V.property n).inv
 
 /-! ### The nested compatibility, and the degreewise family it glues to -/
 
@@ -356,19 +356,19 @@ This is the one remaining obligation of the gluing of the relative `θ`. It is t
   (`…ProjShared.exists_basicOpen_homogeneous_le`), which is the relative counterpart of
   `…ProjChartGradedThetaBuild.nested_localApp_eq` and does not exist. -/
 public def IsNestedThetaChart (n : ℤ) : Prop :=
-  ∀ (Z V : S.affineOpens) (h : (Z.1 : S.Opens) ≤ (V.1 : S.Opens)),
+  ∀ (Z V : S.affineOpens) (h : (Z.val : S.Opens) ≤ (V.val : S.Opens)),
     (Scheme.Modules.pullbackCongr
           (P.coveringOpen.toScheme.homOfLE_ι (P.toBase.preimage_mono h))).inv.app
         ((Scheme.Modules.pullback (P.globalMorphism (relativeProj A))).obj (relativeTwist A n))
       ≫ (Scheme.Modules.pullbackComp
             (P.coveringOpen.toScheme.homOfLE (P.toBase.preimage_mono h))
-            (P.toBase ⁻¹ᵁ (V.1 : S.Opens)).ι).inv.app
+            (P.toBase ⁻¹ᵁ (V.val : S.Opens)).ι).inv.app
           ((Scheme.Modules.pullback (P.globalMorphism (relativeProj A))).obj (relativeTwist A n))
       ≫ (Scheme.Modules.pullback
             (P.coveringOpen.toScheme.homOfLE (P.toBase.preimage_mono h))).map (P.thetaChart V n)
       ≫ (Scheme.Modules.pullbackComp
             (P.coveringOpen.toScheme.homOfLE (P.toBase.preimage_mono h))
-            (P.toBase ⁻¹ᵁ (V.1 : S.Opens)).ι).hom.app
+            (P.toBase ⁻¹ᵁ (V.val : S.Opens)).ι).hom.app
           ((tensorPowerModule T P.L n).restrict P.coveringOpen.ι)
       ≫ (Scheme.Modules.pullbackCongr
             (P.coveringOpen.toScheme.homOfLE_ι (P.toBase.preimage_mono h))).hom.app
@@ -380,17 +380,17 @@ compatibility. The arbitrary pair is reduced to the nested one by
 `…RelativeProjChartGlue.localApp_eq_of_nested_affineOpens`, and the nested pair is read on
 sections by `Stacks.AlgebraicGeometry.ModuleHomGlue.localApp_ofPullback_eq`. -/
 public theorem localApp_thetaChart_eq (n : ℤ) (hnest : P.IsNestedThetaChart n)
-    (V Z : S.affineOpens) (h : (Z.1 : S.Opens) ≤ (V.1 : S.Opens))
-    {W₁ : (P.toBase ⁻¹ᵁ (V.1 : S.Opens)).toScheme.Opens}
-    {W₂ : (P.toBase ⁻¹ᵁ (Z.1 : S.Opens)).toScheme.Opens}
+    (V Z : S.affineOpens) (h : (Z.val : S.Opens) ≤ (V.val : S.Opens))
+    {W₁ : (P.toBase ⁻¹ᵁ (V.val : S.Opens)).toScheme.Opens}
+    {W₂ : (P.toBase ⁻¹ᵁ (Z.val : S.Opens)).toScheme.Opens}
     {U : P.coveringOpen.toScheme.Opens}
-    (h₁ : (P.toBase ⁻¹ᵁ (V.1 : S.Opens)).ι ''ᵁ W₁ = U)
-    (h₂ : (P.toBase ⁻¹ᵁ (Z.1 : S.Opens)).ι ''ᵁ W₂ = U) :
-    localApp (P.toBase ⁻¹ᵁ (V.1 : S.Opens)).ι
-        (ofPullback (P.toBase ⁻¹ᵁ (V.1 : S.Opens)).ι (P.thetaChart V n)) h₁
-      = localApp (P.toBase ⁻¹ᵁ (Z.1 : S.Opens)).ι
-          (ofPullback (P.toBase ⁻¹ᵁ (Z.1 : S.Opens)).ι (P.thetaChart Z n)) h₂ :=
-  localApp_ofPullback_eq (P.toBase ⁻¹ᵁ (V.1 : S.Opens)).ι
+    (h₁ : (P.toBase ⁻¹ᵁ (V.val : S.Opens)).ι ''ᵁ W₁ = U)
+    (h₂ : (P.toBase ⁻¹ᵁ (Z.val : S.Opens)).ι ''ᵁ W₂ = U) :
+    localApp (P.toBase ⁻¹ᵁ (V.val : S.Opens)).ι
+        (ofPullback (P.toBase ⁻¹ᵁ (V.val : S.Opens)).ι (P.thetaChart V n)) h₁
+      = localApp (P.toBase ⁻¹ᵁ (Z.val : S.Opens)).ι
+          (ofPullback (P.toBase ⁻¹ᵁ (Z.val : S.Opens)).ι (P.thetaChart Z n)) h₂ :=
+  localApp_ofPullback_eq (P.toBase ⁻¹ᵁ (V.val : S.Opens)).ι
     (P.coveringOpen.toScheme.homOfLE (P.toBase.preimage_mono h))
     (P.coveringOpen.toScheme.homOfLE_ι (P.toBase.preimage_mono h))
     (P.thetaChart V n) (P.thetaChart Z n) (hnest Z V h) h₁ h₂
@@ -411,11 +411,11 @@ public theorem existsUnique_relTheta (n : ℤ) (hnest : P.IsNestedThetaChart n) 
     ∃! φ : (Scheme.Modules.pullback (P.globalMorphism (relativeProj A))).obj (relativeTwist A n)
         ⟶ (tensorPowerModule T P.L n).restrict P.coveringOpen.ι,
       ∀ V : S.affineOpens,
-        (Scheme.Modules.restrictFunctor (P.toBase ⁻¹ᵁ (V.1 : S.Opens)).ι).map φ
-          = ofPullback (P.toBase ⁻¹ᵁ (V.1 : S.Opens)).ι (P.thetaChart V n) :=
+        (Scheme.Modules.restrictFunctor (P.toBase ⁻¹ᵁ (V.val : S.Opens)).ι).map φ
+          = ofPullback (P.toBase ⁻¹ᵁ (V.val : S.Opens)).ι (P.thetaChart V n) :=
   RelativeProjChartGlue.existsUnique_hom_of_preimage_nested P.toBase
     (fun V : S.affineOpens =>
-      ofPullback (P.toBase ⁻¹ᵁ (V.1 : S.Opens)).ι (P.thetaChart V n))
+      ofPullback (P.toBase ⁻¹ᵁ (V.val : S.Opens)).ι (P.thetaChart V n))
     (fun V Z h _ _ _ h₁ h₂ => P.localApp_thetaChart_eq n hnest V Z h h₁ h₂)
 
 end GradedPowerMap

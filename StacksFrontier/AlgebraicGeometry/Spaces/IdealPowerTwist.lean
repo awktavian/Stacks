@@ -22,6 +22,10 @@ images to images (`Stacks.Abelian.subobjectIsoOfJointlyEpi`).
 * `AlgebraicGeometry.Space.idealPowGradedPieceTwistIso`: `Φ (IⁿM/Iⁿ⁺¹M) ≅ Iⁿ(Φ M)/Iⁿ⁺¹(Φ M)`.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -32,24 +36,26 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
 
 section
 
-variable (I : IdealSheaves B S hS X.1 X.2) {r : ℕ}
-  (x : Fin r → RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).obj)
-  (hx : ∀ i (W : SmallEtale B S hS X.1), (x i).1 (op W) ∈ I.obj (op W))
-  (hgen : ∀ A : SmallEtale B S hS X.1,
-    IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj A) →
-    ∀ b ∈ I.obj (op A), ∃ c : Fin r → (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).obj.obj
-      (op A), b = ∑ i, c i * (x i).1 (op A))
-  (Φ : Modules.{u, u} B S hS X.1 X.2 ⥤ Modules.{u, u} B S hS X.1 X.2) [Φ.Additive]
+variable (I : IdealSheaves B S hS X.obj X.property) {r : ℕ}
+  (x : Fin r →
+      RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O).obj)
+  (hx : ∀ i (W : SmallEtale B S hS X.obj), (x i).val (op W) ∈ I.obj (op W))
+  (hgen : ∀ A : SmallEtale B S hS X.obj,
+    IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj A) →
+    ∀ b ∈ I.obj (op A),
+        ∃ c : Fin r → (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O).obj.obj
+      (op A), b = ∑ i, c i * (x i).val (op A))
+  (Φ : Modules.{u, u} B S hS X.obj X.property ⥤ Modules.{u, u} B S hS X.obj X.property) [Φ.Additive]
   [Φ.PreservesEpimorphisms] [Φ.PreservesMonomorphisms]
-  (hΦ : ∀ (a : RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).obj)
-    (M : Modules.{u, u} B S hS X.1 X.2), Φ.map (globalSmul _ a M) = globalSmul _ a (Φ.obj M))
-  (M : Modules.{u, u} B S hS X.1 X.2)
+  (hΦ : ∀ (a : RingCat.sectionsSubring
+      (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O).obj)
+    (M : Modules.{u, u} B S hS X.obj X.property),
+        Φ.map (globalSmul _ a M) = globalSmul _ a (Φ.obj M))
+  (M : Modules.{u, u} B S hS X.obj X.property)
 
 /-- The inclusion of `I⁰ M = M` has a section. -/
 def idealPowZeroSection : M ⟶ (idealPowSubmodule I 0 M).toSheafOfModules :=
@@ -96,8 +102,8 @@ def idealPowTwistIsoAux : (n : ℕ) →
       (idealPowSubmodule I (n + 1) (Φ.obj M)).ι
       (fun Q g hg => eq_zero_of_comp_idealSmulHom_eq_zero I x hx hgen _ _
         (idealSmul_idealPowSubmodule I (Φ.obj M) n) g hg)
-      (fun _ => (idealPowTwistIsoAux n).1) (fun i => by
-        have h2 := (idealPowTwistIsoAux n).2
+      (fun _ => (idealPowTwistIsoAux n).val) (fun i => by
+        have h2 := (idealPowTwistIsoAux n).property
         simp only [idealSmulHom_ι, Φ.map_comp, hΦ]
         rw [← Category.assoc, h2]),
       Stacks.Abelian.subobjectIsoOfJointlyEpi_hom_comp _ _ _ _ _ _ _ _ _⟩
@@ -105,7 +111,7 @@ def idealPowTwistIsoAux : (n : ℕ) →
 /-- **`Φ (Iⁿ M) ≅ Iⁿ (Φ M)`.** -/
 def idealPowTwistIso (n : ℕ) : Φ.obj (idealPowSubmodule I n M).toSheafOfModules ≅
     (idealPowSubmodule I n (Φ.obj M)).toSheafOfModules :=
-  (idealPowTwistIsoAux I x hx hgen Φ hΦ M n).1
+  (idealPowTwistIsoAux I x hx hgen Φ hΦ M n).val
 
 /-- The isomorphism `idealPowTwistIso` is compatible with the inclusions `Iⁿ (Φ M) ⟶ Φ M` and
 `Φ (Iⁿ M) ⟶ Φ M`. -/
@@ -113,7 +119,7 @@ def idealPowTwistIso (n : ℕ) : Φ.obj (idealPowSubmodule I n M).toSheafOfModul
 theorem idealPowTwistIso_hom_ι (n : ℕ) :
     (idealPowTwistIso I x hx hgen Φ hΦ M n).hom ≫ (idealPowSubmodule I n (Φ.obj M)).ι =
       Φ.map (idealPowSubmodule I n M).ι :=
-  (idealPowTwistIsoAux I x hx hgen Φ hΦ M n).2
+  (idealPowTwistIsoAux I x hx hgen Φ hΦ M n).property
 
 /-- The isomorphisms `idealPowTwistIso` for `n + 1` and `n` commute with the inclusions
 `Iⁿ⁺¹ ⊆ Iⁿ` on `M` and on `Φ M`. -/

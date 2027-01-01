@@ -118,8 +118,8 @@ instance isRightAdjoint_pushforward_smallBaseChangeSharp (f : X ⟶ Y)
 left adjoint of `AlgebraicGeometry.Space.smallBaseChangeModulePushforward`. -/
 noncomputable def smallBaseChangeModulePullback (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom) :
-    SheafOfModules.{u} (smallEtaleRingSheaf B S hS Y.1 Y.2) ⥤
-      SheafOfModules.{u} (smallEtaleRingSheaf B S hS X.1 X.2) :=
+    SheafOfModules.{u} (smallEtaleRingSheaf B S hS Y.obj Y.property) ⥤
+      SheafOfModules.{u} (smallEtaleRingSheaf B S hS X.obj X.property) :=
   SheafOfModules.pullback.{u} (smallBaseChangeSharp B S hS f hf)
 
 /-- Pullback along base change of charts is left adjoint to the direct image along base change of
@@ -247,19 +247,19 @@ theorem representedStructureMapRing_square :
   apply Sheaf.hom_ext
   refine NatTrans.ext (funext fun V ↦ ?_)
   have key : (representedSmallEtaleBaseChangeComponent B S hS g hg V.unop).hom.hom.left ≫
-      pullback.fst (yonedaEquiv V.unop.1.hom).left g.left = (hg.snd V.unop.1.hom).left := by
+      pullback.fst (yonedaEquiv V.unop.obj.hom).left g.left = (hg.snd V.unop.obj.hom).left := by
     rw [representedSmallEtaleBaseChangeComponent_hom]
     exact (isPullback_representedChart_schemes B S hS g hg V.unop).isoIsPullback_hom_fst _ _ _
   have hcomp : B.inclusion.map
           (representedSmallEtaleBaseChangeComponent B S hS g hg V.unop).hom.hom.left ≫
-        B.inclusion.map (pullback.fst (yonedaEquiv V.unop.1.hom).left g.left) =
-      (BigFppfOver.toScheme B S hS).map (hg.snd V.unop.1.hom) :=
+        B.inclusion.map (pullback.fst (yonedaEquiv V.unop.obj.hom).left g.left) =
+      (BigFppfOver.toScheme B S hS).map (hg.snd V.unop.obj.hom) :=
     (B.inclusion.map_comp _ _).symm.trans (congrArg B.inclusion.map key)
   have hΓ : Scheme.Γ.map
-          (B.inclusion.map (pullback.fst (yonedaEquiv V.unop.1.hom).left g.left)).op ≫
+          (B.inclusion.map (pullback.fst (yonedaEquiv V.unop.obj.hom).left g.left)).op ≫
         Scheme.Γ.map (B.inclusion.map
           (representedSmallEtaleBaseChangeComponent B S hS g hg V.unop).hom.hom.left).op =
-      Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (hg.snd V.unop.1.hom)).op :=
+      Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (hg.snd V.unop.obj.hom)).op :=
     (Scheme.Γ.map_comp _ _).symm.trans
       (congrArg Scheme.Γ.map (op_comp.symm.trans (congrArg Quiver.Hom.op hcomp)))
   exact (((forget₂ CommRingCat.{u} RingCat.{u}).map_comp _ _).symm.trans

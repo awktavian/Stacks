@@ -41,6 +41,7 @@ variable (X : RingedSite.{u, u, u}) (U : X.C)
   [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
   (L I : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) ℤ)
 
+omit [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- **The section over `U` of the global section attached to `f` is the cochain of `f|_U`.** -/
 theorem sectionsIso_globalHomSection_val (f : L ⟶ I) :
     ((sheafHomComplex X L I).sectionsIso U).hom.f 0 ((globalHomSection X L I f).val (op U)) =
@@ -61,7 +62,6 @@ theorem sectionsIso_globalHomSection_val (f : L ⟶ I) :
   simp only [Cochain.ofHom_v]
   rfl
 
-omit [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- **Stacks 0A94 over an object at the class of a cocycle.** The class of a degree-zero cycle of
 the sections over `U` of `SheafHom(L, I)` whose cochain is `Cochain.ofHom g` corresponds to
 `Q(g)`. -/
@@ -91,7 +91,7 @@ theorem sheafHomSectionHomologyEquivDerivedCategoryHom_homologyπ_of_eq_ofHom [I
     ConcreteCategory.congr_hom
       (ShortComplex.LeftHomologyData.homologyπ_comp_homologyIso_hom ((K.HomComplex M).sc 0)
         (leftHomologyData K M 0)) w
-  have h6 : ((leftHomologyData K M 0).cyclesIso.hom w).1 = Cochain.ofHom g :=
+  have h6 : ((leftHomologyData K M 0).cyclesIso.hom w).val = Cochain.ofHom g :=
     (ConcreteCategory.congr_hom (leftHomologyData K M 0).cyclesIso_hom_comp_i w).trans hi
   have hcl : homologyAddEquiv K M 0 (HomologicalComplex.homologyMap φ.hom 0
       ((sectionComplex X (sheafHomComplex X L I).obj U).homologyπ 0 z)) =

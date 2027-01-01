@@ -80,10 +80,6 @@ namespace Stacks.AlgebraicGeometry.ProjTwistCommonMultiple
 variable {S : Type u} [CommRing S] {σ : Type w} [SetLike σ S] [AddSubgroupClass σ S]
   (𝒮 : ℕ → σ) [GradedRing 𝒮]
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-  Stacks.SheafOfModules.TensorSheafification.structureSheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
-
 /-- **A family of standard opens covering `Proj 𝒮` is a covering of the terminal object** of the
 site of opens, which is the shape the descent criterion for invertibility consumes. -/
 public theorem coversTop_basicOpen {ι : Type*} (f : ι → S)

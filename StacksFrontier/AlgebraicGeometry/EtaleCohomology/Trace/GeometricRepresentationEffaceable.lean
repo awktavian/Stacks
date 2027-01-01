@@ -48,18 +48,18 @@ local instance (priority := 3000) etaleModules_enoughInjectives_objectUniverse_e
     (Λ : Type) [Ring Λ] (Y : Scheme.{u}) : EnoughInjectives (EtaleModules.{u, 0} Λ Y) :=
   etaleModules_enoughInjectives.{u, 0} Λ Y
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1] (x : GeometricPoint X.1)
-  (Λ : Type) [Ring Λ] [Finite Λ] {k : Type u} [Field k] (f : X.1 ⟶ Spec (.of k)) (K : Type u)
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj] (x : GeometricPoint X.obj)
+  (Λ : Type) [Ring Λ] [Finite Λ] {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k)) (K : Type u)
   [Field K] [Algebra k K]
 
 /-- **The effacement hypothesis on an affine curve**: in degree two `H²(X_K, ℱ_ρ) = 0`. -/
 theorem exists_unit_map_eq_zero_of_eq_two_of_isAffine (hcurve : IsCurve k f) [IsAlgClosed K]
     [IsAffine (Stacks.Frobenius.fieldBaseChange (Over.mk f) K)]
-    (M : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 x))
+    (M : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj x))
     (ξ : ((etaleModuleGlobalSections.{u, 0} Λ
         (Stacks.Frobenius.fieldBaseChange (Over.mk f) K)).rightDerived (1 + 1)).obj
           ((geometricRepresentationSheaf B X x Λ f K).obj M)) :
-    ∃ (Y : Scheme.{u}) (π : Y ⟶ X.1) (_ : IsFinite π) (_ : Etale π) (_ : Surjective π),
+    ∃ (Y : Scheme.{u}) (π : Y ⟶ X.obj) (_ : IsFinite π) (_ : Etale π) (_ : Surjective π),
       ((etaleModuleGlobalSections.{u, 0} Λ
         (Stacks.Frobenius.fieldBaseChange (Over.mk f) K)).rightDerived (1 + 1)).map
         ((etaleModuleInverseImage.{u, 0} Λ
@@ -69,13 +69,13 @@ theorem exists_unit_map_eq_zero_of_eq_two_of_isAffine (hcurve : IsCurve k f) [Is
   have hz := isZero_rightDerived_fieldBaseChange_of_isAffine Λ f K hcurve
     ((geometricRepresentationSheaf B X x Λ f K).obj M) (q := 1 + 1) (by omega)
   rw [ModuleCat.isZero_iff_subsingleton] at hz
-  refine ⟨X.1, 𝟙 _, inferInstance, inferInstance, inferInstance, ?_⟩
+  refine ⟨X.obj, 𝟙 _, inferInstance, inferInstance, inferInstance, ?_⟩
   rw [Subsingleton.elim ξ 0]
   exact map_zero _
 
 /-- **`ρ ↦ H^i(X_K, ℱ_ρ)` is elementwise effaceable for `X_K` affine.** -/
-theorem elementwiseEffaceable_geometricRepresentationCohomology_of_isAffine [CompactSpace X.1]
-    [QuasiSeparatedSpace X.1] (hcurve : IsCurve k f) [Algebra.IsAlgebraic k K] [IsAlgClosed K]
+theorem elementwiseEffaceable_geometricRepresentationCohomology_of_isAffine [CompactSpace X.obj]
+    [QuasiSeparatedSpace X.obj] (hcurve : IsCurve k f) [Algebra.IsAlgebraic k K] [IsAlgClosed K]
     [ConnectedSpace (Stacks.Frobenius.fieldBaseChange (Over.mk f) K)]
     [IsAffine (Stacks.Frobenius.fieldBaseChange (Over.mk f) K)] :
     (geometricRepresentationCohomology.{u, 0} B X x Λ f K).ElementwiseEffaceable := by
@@ -88,8 +88,8 @@ theorem elementwiseEffaceable_geometricRepresentationCohomology_of_isAffine [Com
 
 /-- **`ρ ↦ H^i(X_K, ℱ_ρ)` is elementwise effaceable for `X_K` a smooth proper curve of genus
 `≥ 1`**, `K` an algebraic closure of `k` and `#Λ` invertible in `K`. -/
-theorem elementwiseEffaceable_geometricRepresentationCohomology_of_genus [CompactSpace X.1]
-    [QuasiSeparatedSpace X.1] (hcurve : IsCurve k f) [IsAlgClosure k K]
+theorem elementwiseEffaceable_geometricRepresentationCohomology_of_genus [CompactSpace X.obj]
+    [QuasiSeparatedSpace X.obj] (hcurve : IsCurve k f) [IsAlgClosure k K]
     [ConnectedSpace (Stacks.Frobenius.fieldBaseChange (Over.mk f) K)]
     (hK : B.Contains (Stacks.Frobenius.fieldBaseChange (Over.mk f) K))
     [IsCurve K (pullback.snd (Over.mk f).hom (Stacks.Frobenius.specAlgebraMap k K))]

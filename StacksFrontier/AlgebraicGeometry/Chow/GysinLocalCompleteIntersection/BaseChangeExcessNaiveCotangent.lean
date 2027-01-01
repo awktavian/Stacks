@@ -225,7 +225,7 @@ theorem isFiniteLocallyFree_kernel_homologyMap_baseChangeMapOfComparison
           (AlgebraicGeometry.BaseChangeStalk.baseRingComparison f f' g' g hsq.w)
           (AlgebraicGeometry.BaseChangeStalk.baseRingComparison_comp f f' g' g hsq.w)) (-1))) := by
   obtain ⟨F⟩ := (gysinMapExists_iff_nonempty f).1 hG
-  exact Stacks.FiniteLocallyFree.IsFiniteLocallyFree.of_iso
+  exact Stacks.FiniteLocallyFree.IsFiniteLocallyFree.of_iso.{u, u, u}
       (F.kernelHomologyMapNegOneBaseChangeMapIso hsq).symm
       (h := (F.isFiniteLocallyFree_baseChangeExcessConormal hsq hf hf'))
 

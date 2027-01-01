@@ -104,12 +104,12 @@ def supportedSectionsForgetAppIso (F : _root_.SheafOfModules.{u} (structureSheaf
       ((ClosedImmersionSheaves.supportedSectionsFunctor Z).obj
         ((_root_.SheafOfModules.toSheaf (structureSheafRing X)).obj F)).obj.obj U where
   hom := AddCommGrpCat.ofHom (AddMonoidHom.mk'
-    (fun s => ⟨s.1, (AlgebraicGeometry.SheafOfModules.mem_supportedSections_moduleSheaf_iff
-      (AlgebraicGeometry.SheafOfModules.moduleSheafOfModules F) Z (unop U) s.1).2 s.2⟩)
+    (fun s => ⟨s.val, (AlgebraicGeometry.SheafOfModules.mem_supportedSections_moduleSheaf_iff
+      (AlgebraicGeometry.SheafOfModules.moduleSheafOfModules F) Z (unop U) s.val).2 s.property⟩)
     (fun _ _ => rfl))
   inv := AddCommGrpCat.ofHom (AddMonoidHom.mk'
-    (fun s => ⟨s.1, (AlgebraicGeometry.SheafOfModules.mem_supportedSections_moduleSheaf_iff
-      (AlgebraicGeometry.SheafOfModules.moduleSheafOfModules F) Z (unop U) s.1).1 s.2⟩)
+    (fun s => ⟨s.val, (AlgebraicGeometry.SheafOfModules.mem_supportedSections_moduleSheaf_iff
+      (AlgebraicGeometry.SheafOfModules.moduleSheafOfModules F) Z (unop U) s.val).1 s.property⟩)
     (fun _ _ => rfl))
   hom_inv_id := by ext s; rfl
   inv_hom_id := by ext s; rfl

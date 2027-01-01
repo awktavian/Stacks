@@ -138,8 +138,6 @@ namespace Stacks.AlgebraicGeometry.TwistMapsInvertible
 
 universe u u₁ v₁ w₁ t₁
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 /-- The inverse of an isomorphism of sheaves of modules undoes it on local sections. -/
 private theorem inv_val_app_hom_val_app {C : Type u₁} [Category.{v₁} C]
@@ -250,7 +248,7 @@ theorem isIso_mulSheaf_piece (D : RelativeProjTwists.ChartData A algebra)
     (n m : ℤ) :
     IsIso (SheafOfModules.GradedAlgebra.mulSheaf algebra n m) := by
   refine isIso_of_isIso_restrict (SheafOfModules.GradedAlgebra.mulSheaf algebra n m)
-    (fun U : S.affineOpens => (relativeProj A).toBase ⁻¹ᵁ (U.1 : S.Opens))
+    (fun U : S.affineOpens => (relativeProj A).toBase ⁻¹ᵁ (U.val : S.Opens))
     (iSup_toBase_preimage_eq_top (relativeProj A)) ?_
   intro ⟨U, hU⟩
   have := D.chart_isOpenImmersion U hU
@@ -356,7 +354,7 @@ theorem twistDataOfGradedAlgebra_isInvertible
       Algebra.adjoin (A.grading U 0) ((A.grading U 1 : Set (A.sectionRing U))) = ⊤)
     (n : ℤ) :
     AlgebraicGeometry.SheafOfModules.IsInvertible (relativeProj A).scheme.presheaf
-      (relativeProj A).scheme.ringCatSheaf.2
+      (relativeProj A).scheme.ringCatSheaf.property
       ((GluedTwistAlgebra.twistDataOfGradedAlgebra A).algebra.piece n) :=
   twistData_isInvertible (GluedTwistAlgebra.twistDataOfGradedAlgebra A) hgen n
 

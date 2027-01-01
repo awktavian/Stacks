@@ -44,6 +44,16 @@ dominating pair `(A, A', k)`, of the limit computing `(u_{X/S, *}f_{cris, *}G)(V
 * [Stacks Project, Tag 00XK](https://stacks.math.columbia.edu/tag/00XK)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyBigAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyOpensAddCommGrpCat
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
@@ -86,7 +96,7 @@ theorem zariskiDirectImageEval_naturality {V : S.X.Opens} {A : CrystallineThicke
     {G H : Sheaf (smallTopology S) AddCommGrpCat.{u + 1}} (φ : G ⟶ H) :
     ((zariskiDirectImage S).map φ).hom.app (op V) ≫ zariskiDirectImageEval S h H =
       zariskiDirectImageEval S h G ≫ φ.hom.app (op A) := by
-  show ((forgetToOpens S).op.ran.map φ.hom).app (op V) ≫
+  change ((forgetToOpens S).op.ran.map φ.hom).app (op V) ≫
       ((forgetToOpens S).op.ran.obj H.obj).map (homOfLE h).op ≫
         ((forgetToOpens S).op.ranCounit.app H.obj).app (op A) =
     (((forgetToOpens S).op.ran.obj G.obj).map (homOfLE h).op ≫
@@ -102,7 +112,7 @@ theorem zariskiDirectImageEval_restrict {V W : S.X.Opens} (hWV : W ≤ V)
     (G : Sheaf (smallTopology S) AddCommGrpCat.{u + 1}) :
     ((zariskiDirectImage S).obj G).obj.map (homOfLE hWV).op ≫ zariskiDirectImageEval S h G =
       zariskiDirectImageEval S (h.trans hWV) G := by
-  show ((forgetToOpens S).op.ran.obj G.obj).map (homOfLE hWV).op ≫
+  change ((forgetToOpens S).op.ran.obj G.obj).map (homOfLE hWV).op ≫
       ((forgetToOpens S).op.ran.obj G.obj).map (homOfLE h).op ≫
         ((forgetToOpens S).op.ranCounit.app G.obj).app (op A) =
     ((forgetToOpens S).op.ran.obj G.obj).map (homOfLE (h.trans hWV)).op ≫
@@ -127,7 +137,7 @@ theorem zariskiDirectImageEval_comp {V : S.X.Opens} {A₁ A₂ : CrystallineThic
       ((forgetToOpens S).op.ran.obj G.obj).map (homOfLE h₁).op :=
     (((forgetToOpens S).op.ran.obj G.obj).map_comp _ _).symm.trans
       (congrArg (((forgetToOpens S).op.ran.obj G.obj).map ·) (Subsingleton.elim _ _))
-  show (((forgetToOpens S).op.ran.obj G.obj).map (homOfLE h₂).op ≫
+  change (((forgetToOpens S).op.ran.obj G.obj).map (homOfLE h₂).op ≫
       ((forgetToOpens S).op.ranCounit.app G.obj).app (op A₂)) ≫ G.obj.map g.op =
     ((forgetToOpens S).op.ran.obj G.obj).map (homOfLE h₁).op ≫
       ((forgetToOpens S).op.ranCounit.app G.obj).app (op A₁)

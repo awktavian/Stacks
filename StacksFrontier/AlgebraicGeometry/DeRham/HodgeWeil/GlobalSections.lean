@@ -79,6 +79,10 @@ are exact on a one-point space. The argument is an induction on the number of po
 * [Stacks Project, Tag 03WS](https://stacks.math.columbia.edu/tag/03WS)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace AlgebraicGeometry
@@ -91,9 +95,8 @@ open Stacks.DeRhamDirectImage (inverseImageBase)
 
 universe u
 
-attribute [local implicit_reducible] TopCat.Sheaf CategoryTheory.sheafCompose structureSheafRing
-  AlgebraicGeometry.SheafedSpace.sheaf AlgebraicGeometry.SheafOfModules.baseRingedSpace
-  Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local implicit_reducible] structureSheafRing
+  AlgebraicGeometry.SheafOfModules.baseRingedSpace Stacks.SheafOfModules.Tensor.ringSheaf
 
 namespace Stacks.HodgeWeil
 
@@ -232,9 +235,9 @@ total degree `0` is `(0, 0)`. For `X' ⟶ X = Spec Γ(X', 𝒪_{X'})` this is th
 `H^0(Spec k') ⟶ H^0(X')` be an isomorphism for `k' = Γ(X', 𝒪_{X'})`. -/
 theorem bijective_hodgePiece_zero_map (h : Function.Bijective (g'.app ⊤).hom) :
     Function.Bijective (DirectSum.map fun i : HodgeBidegreeInt 0 =>
-      (hodgePullback g' f' f g w i.1.1 (i.1.2 : ℤ)).toAddMonoidHom) := by
+      (hodgePullback g' f' f g w i.val.1 (i.val.2 : ℤ)).toAddMonoidHom) := by
   have hi : ∀ i : HodgeBidegreeInt 0,
-      Function.Bijective (hodgePullback g' f' f g w i.1.1 (i.1.2 : ℤ)) := by
+      Function.Bijective (hodgePullback g' f' f g w i.val.1 (i.val.2 : ℤ)) := by
     rintro ⟨⟨p, q⟩, hpq⟩
     obtain ⟨rfl, rfl⟩ : p = 0 ∧ q = 0 := by omega
     exact bijective_hodgePullback_zero g' f' f g w h

@@ -67,8 +67,8 @@ variable {C : Type*} [Category C] {J : GrothendieckTopology C} {R : Sheaf J Ring
 underlying section of the structure sheaf. -/
 theorem eqToHom_congrArg_toSheafOfModules_val_app_coe {I K : (unit R).Submodule} (h : I = K)
     (W : Cᵒᵖ) (x : I.toSheafOfModules.val.obj W) :
-    ((eqToHom (congrArg (fun N : (unit R).Submodule ↦ N.toSheafOfModules) h)).val.app W x).1 =
-      x.1 := by
+    ((eqToHom (congrArg (fun N : (unit R).Submodule ↦ N.toSheafOfModules) h)).val.app W x).val =
+      x.val := by
   subst h
   rfl
 
@@ -91,21 +91,21 @@ of regular functions along the vertical morphism of a chart diagram. -/
 def kernelIdealSheafZPowSquareFMap (hsq : iU ≫ φ = p ≫ i) (n : ℤ) :
     ModuleFMap B S hS φ (kernelIdealSheafZPow B S hS iU n).toSheafOfModules
       (kernelIdealSheafZPow B S hS i n).toSheafOfModules where
-  app d s := ⟨(chartDiagramPullback B S hS φ d).hom s.1,
+  app d s := ⟨(chartDiagramPullback B S hS φ d).hom s.val,
     mem_idealSheafZPow_kernelIdealSheaf_chartDiagramPullback B S hS iU φ d n
-      (kernelIdealSheafZPow_le_comp B S hS p iU i φ hsq n (op d.V) s.2)⟩
+      (kernelIdealSheafZPow_le_comp B S hS p iU i φ hsq n (op d.V) s.property)⟩
   naturality d d' k j hkj s := by
     have hcc : Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
-          ((SmallEtale.toOver B S hS X.1).map j)).op ≫
+          ((SmallEtale.toOver B S hS X.obj).map j)).op ≫
           Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map d'.g).op =
         Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map d.g).op ≫
           Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
-            ((SmallEtale.toOver B S hS U.1).map k)).op := by
+            ((SmallEtale.toOver B S hS U.obj).map k)).op := by
       rw [← Functor.map_comp, ← Functor.map_comp, ← op_comp, ← op_comp, ← Functor.map_comp,
         ← Functor.map_comp, hkj]
-    exact Subtype.ext (ConcreteCategory.congr_hom hcc s.1)
-  map_add d s t := Subtype.ext (map_add (chartDiagramPullback B S hS φ d).hom s.1 t.1)
-  map_smul d r s := Subtype.ext (map_mul (chartDiagramPullback B S hS φ d).hom r s.1)
+    exact Subtype.ext (ConcreteCategory.congr_hom hcc s.val)
+  map_add d s t := Subtype.ext (map_add (chartDiagramPullback B S hS φ d).hom s.val t.val)
+  map_smul d r s := Subtype.ext (map_mul (chartDiagramPullback B S hS φ d).hom r s.val)
 
 /-- **The map `φ^*(𝓘ⁿ) ⟶ 𝓘_Uⁿ` of a commutative square**: the transpose of
 `AlgebraicGeometry.Space.kernelIdealSheafZPowSquareFMap` along the chartwise universal property of
@@ -131,12 +131,12 @@ theorem modulePullbackHomFMap_kernelIdealSheafZPowSquareMap (hsq : iU ≫ φ = p
 /-- **The map of a commutative square carries a unit section to a pullback of regular
 functions.** -/
 theorem kernelIdealSheafZPowSquareMap_unitSection_coe (hsq : iU ≫ φ = p ≫ i) (n : ℤ)
-    (d : ChartDiagram B S hS U.1 X.1 φ.hom)
+    (d : ChartDiagram B S hS U.obj X.obj φ.hom)
     (s : (kernelIdealSheafZPow B S hS i n).toSheafOfModules.val.obj (op d.V)) :
     ((kernelIdealSheafZPowSquareMap B S hS p iU i φ hsq n).val.app (op d.U)
         (modulePullbackUnitSection B S hS φ
-          (kernelIdealSheafZPow B S hS i n).toSheafOfModules d s)).1 =
-      chartDiagramPullback B S hS φ d s.1 := by
+          (kernelIdealSheafZPow B S hS i n).toSheafOfModules d s)).val =
+      chartDiagramPullback B S hS φ d s.val := by
   rw [← modulePullbackHomFMap_app B S hS φ (kernelIdealSheafZPow B S hS i n).toSheafOfModules
       (kernelIdealSheafZPow B S hS iU n).toSheafOfModules
       (kernelIdealSheafZPowSquareMap B S hS p iU i φ hsq n) d s,
@@ -250,7 +250,7 @@ end Paste
 /-- The backward comparison of Stacks 03LW carries a section over the composite chart to the
 unit section of the identity-vertical chart diagram. -/
 private theorem inv_app_etaleUnit (hφ : IsEtale B S hS φ.hom)
-    (M : Modules.{u, u} B S hS X.1 X.2) (W : SmallEtale B S hS U.1)
+    (M : Modules.{u, u} B S hS X.obj X.property) (W : SmallEtale B S hS U.obj)
     (t : M.val.obj (op ((smallEtalePostcomp B S hS φ hφ).obj W))) :
     ((modulePullbackIsoEtaleModulePullback B S hS φ hφ).inv.app M).val.app (op W) t =
       modulePullbackUnitSection B S hS φ M (ChartDiagram.etaleUnit B S hS φ hφ W) t :=
@@ -266,7 +266,7 @@ private theorem inv_app_etaleUnit (hφ : IsEtale B S hS φ.hom)
       (ChartDiagram.etaleUnit B S hS φ hφ W) t).symm
 
 private theorem inv_comp_kernelIdealSheafZPowSquareMap_app (sq : IsPullback p iU i φ)
-    (hφ : IsEtale B S hS φ.hom) (n : ℤ) (W : SmallEtale B S hS U.1)
+    (hφ : IsEtale B S hS φ.hom) (n : ℤ) (W : SmallEtale B S hS U.obj)
     (x : ((etaleModulePullback.{u, u} B S hS φ hφ).obj
       (kernelIdealSheafZPow B S hS i n).toSheafOfModules).val.obj (op W)) :
     ((modulePullbackIsoEtaleModulePullback B S hS φ hφ).inv.app
@@ -276,10 +276,10 @@ private theorem inv_comp_kernelIdealSheafZPowSquareMap_app (sq : IsPullback p iU
         (op W) x := by
   refine (comp_val_app_apply B S hS _ _ (op W) x).trans (Subtype.ext ?_)
   refine (congrArg (fun y ↦ ((kernelIdealSheafZPowSquareMap B S hS p iU i φ sq.w.symm n).val.app
-      (op W) y).1) (inv_app_etaleUnit B S hS φ hφ _ W x)).trans ?_
+      (op W) y).val) (inv_app_etaleUnit B S hS φ hφ _ W x)).trans ?_
   refine (kernelIdealSheafZPowSquareMap_unitSection_coe B S hS p iU i φ sq.w.symm n
     (ChartDiagram.etaleUnit B S hS φ hφ W) x).trans ?_
-  refine (chartDiagramPullback_etaleUnit_apply B S hS φ hφ W x.1).trans ?_
+  refine (chartDiagramPullback_etaleUnit_apply B S hS φ hφ W x.val).trans ?_
   exact (SheafOfModules.eqToHom_congrArg_toSheafOfModules_val_app_coe
     (etaleRestrictionIdealSheafZPowSheaf_eq B S hS φ hφ (kernelIdealSheaf B S hS i)
       (kernelIdealSheaf B S hS iU)
@@ -326,7 +326,7 @@ theorem conormalAlgebraPieceSquareMap_eq_etaleRestrictionPieceIso (sq : IsPullba
 /-- The degree-`n` map of conormal algebras of a commutative square, precomposed with the inverse
 image along `p` of an isomorphism `ℳ ≅ (𝒞_{Z/X,*})_n`. -/
 def conormalAlgebraPieceSquareMapOfIso (hsq : iU ≫ φ = p ≫ i) (n : ℤ)
-    {M : Modules.{u, u} B S hS Z.1 Z.2} (e : M ≅ (conormalAlgebra B S hS i).piece n) :
+    {M : Modules.{u, u} B S hS Z.obj Z.property} (e : M ≅ (conormalAlgebra B S hS i).piece n) :
     (modulePullback B S hS p).obj M ⟶ (conormalAlgebra B S hS iU).piece n :=
   (modulePullback B S hS p).map e.hom ≫ conormalAlgebraPieceSquareMap B S hS p iU i φ hsq n
 
@@ -334,7 +334,7 @@ def conormalAlgebraPieceSquareMapOfIso (hsq : iU ≫ φ = p ≫ i) (n : ℤ)
 `AlgebraicGeometry.Space.conormalAlgebraPieceSquareMapOfIso` is the inverse image of the
 isomorphism followed by the isomorphism of Stacks 09RR. -/
 theorem conormalAlgebraPieceSquareMapOfIso_eq (sq : IsPullback p iU i φ)
-    (hφ : IsEtale B S hS φ.hom) (n : ℤ) {M : Modules.{u, u} B S hS Z.1 Z.2}
+    (hφ : IsEtale B S hS φ.hom) (n : ℤ) {M : Modules.{u, u} B S hS Z.obj Z.property}
     (e : M ≅ (conormalAlgebra B S hS i).piece n) :
     conormalAlgebraPieceSquareMapOfIso B S hS p iU i φ sq.w.symm n e =
       ((modulePullback B S hS p).mapIso e ≪≫

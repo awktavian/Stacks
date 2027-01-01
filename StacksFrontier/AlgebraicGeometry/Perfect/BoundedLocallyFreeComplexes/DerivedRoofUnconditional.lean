@@ -145,8 +145,8 @@ theorem exists_boundedFiniteLocallyFree_roof_twistingSheaf_projectiveSpace
     (projectiveSpaceOver n S) (projectiveSpaceTwistingSheaf n S)
   have hflf : IsFiniteLocallyFree.{u, u, u}
       (R := (projectiveSpaceOver n S).ringCatSheaf) (projectiveSpaceTwistingSheaf n S) :=
-    ⟨(SheafOfModules.IsFiniteLocallyFreeOfRank.isFiniteLocallyFree
-      (M := projectiveSpaceTwistingSheaf n S) (r := 1) (hM := hrk)).exists_isFiniteLocallyFreeData⟩
+    SheafOfModules.IsFiniteLocallyFreeOfRank.isFiniteLocallyFree.{u, u, u}
+      (M := projectiveSpaceTwistingSheaf n S) (r := 1) (hM := hrk)
   exact exists_boundedFiniteLocallyFree_roof_of_isAmple (projectiveSpaceOver n S)
     (projectiveSpaceTwistingSheaf n S) (isAmple_projectiveSpaceTwistingSheaf n S) _ _
     (boundedFiniteLocallyFreeComplex_single _ _ hflf)

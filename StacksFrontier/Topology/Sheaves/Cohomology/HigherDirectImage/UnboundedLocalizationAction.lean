@@ -25,6 +25,10 @@ shift.
 * `Stacks.Cohomology.HigherDirectImage.restrictedHigherDirectImageAction_of_global`.
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace AlgebraicGeometry
@@ -69,10 +73,6 @@ theorem additive_totalDerivedPushforward {X' Y' : RingedSpace.{u, u}} (ψ : X' �
   exact Functor.IsTriangulated.instAdditive (F := totalDerivedPushforward ψ)
 
 section Linear
-
--- `hasSheafifyOpensMax` leaves its second universe undetermined; instance search can pick it and
--- the kernel then rejects the resulting term.
-attribute [-instance] Stacks.Cohomology.SpectralLimit.hasSheafifyOpensMax
 
 /-- `restrictedDerivedAction` is additive in the morphism. -/
 theorem restrictedDerivedAction_add
@@ -222,8 +222,9 @@ theorem restrictedHigherDirectImageAction_of_global
       ((moduleRestriction X (preimageOpen φ U)).mapDerivedCategoryFactors.inv.app K₂)⟦p⟧'
     simp only [Category.assoc, ← Functor.map_comp, Iso.hom_inv_id_app,
       CategoryTheory.Functor.map_id] at hsh'
-    rw [reassoc_of% hτc, reassoc_of% hQ, ← reassoc_of% hτa, ← hsh', Functor.map_comp]
-    simp only [Category.assoc, Functor.comp_obj, Category.comp_id]
+    simp only [reassoc_of% hτc, reassoc_of% hQ]
+    simp only [← reassoc_of% hτa]
+    simp only [← hsh', Functor.map_comp, Category.assoc, Functor.comp_obj, Category.comp_id]
   dsimp only [restrictedHigherDirectImageAction]
   rw [← restrictedDerivedAction_map_comp, inner, restrictedDerivedAction_global]
 

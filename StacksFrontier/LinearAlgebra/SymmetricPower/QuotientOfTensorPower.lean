@@ -138,7 +138,7 @@ end
 variable (R) in
 /-- The multilinear map `f ↦ ⨂ₜ (insTwo j₁ j₂ a b f)`. -/
 noncomputable def insTwoTprod (j₁ j₂ : Fin (n + 2)) (hlt : j₁ < j₂) (a b : M) :
-    MultilinearMap R (fun _ : Fin n => M) (⨂[R]^(n + 2) M) :=
+    (Fin n → M) →ₘₗ[R] ⨂[R]^(n + 2) M :=
   ((PiTensorProduct.tprod R (s := fun _ : Fin (n + 2) => M)).curryMid j₂ b).curryMid
     (j₁.castPred (Fin.ne_last_of_lt hlt)) a
 
@@ -158,13 +158,13 @@ noncomputable def insTwoBil (j₁ j₂ : Fin (n + 2)) (hlt : j₁ < j₂) (f : F
         MultilinearMap.map_update_add])
     (fun c a b => by
       rw [insTwo_eq_update_fst (c • a) 0, insTwo_eq_update_fst a 0,
-        MultilinearMap.map_update_smul])
+        MultilinearMap.map_update_smul, RingHom.id_apply])
     (fun a b b' => by
       rw [insTwo_eq_update_snd a (b + b') 0, insTwo_eq_update_snd a b 0,
         insTwo_eq_update_snd a b' 0, MultilinearMap.map_update_add])
     (fun c a b => by
       rw [insTwo_eq_update_snd a (c • b) 0, insTwo_eq_update_snd a b 0,
-        MultilinearMap.map_update_smul])
+        MultilinearMap.map_update_smul, RingHom.id_apply])
 
 /-- The value of `insTwoBil R j₁ j₂ hlt f` at `(a, b)` is `⨂ₜ (insTwo j₁ j₂ hlt a b f)`. -/
 @[simp]
@@ -193,10 +193,10 @@ pure tensor with two equal entries. -/
 lemma tprod_mem_of_apply_eq (hx : Submodule.span R (Set.range x) = ⊤)
     (P : Submodule R (⨂[R]^(n + 2) M))
     (hsym : ∀ (jp : SlotPair n) (i₁ i₂ : I) (g : Fin n → M),
-      (⨂ₜ[R] k, insTwo jp.1.1 jp.1.2 jp.2 (x i₁) (x i₂) g k)
-        + (⨂ₜ[R] k, insTwo jp.1.1 jp.1.2 jp.2 (x i₂) (x i₁) g k) ∈ P)
+      (⨂ₜ[R] k, insTwo jp.val.1 jp.val.2 jp.property (x i₁) (x i₂) g k)
+        + (⨂ₜ[R] k, insTwo jp.val.1 jp.val.2 jp.property (x i₂) (x i₁) g k) ∈ P)
     (hdiag : ∀ (jp : SlotPair n) (i : I) (g : Fin n → M),
-      (⨂ₜ[R] k, insTwo jp.1.1 jp.1.2 jp.2 (x i) (x i) g k) ∈ P)
+      (⨂ₜ[R] k, insTwo jp.val.1 jp.val.2 jp.property (x i) (x i) g k) ∈ P)
     (f : Fin (n + 2) → M) {i j : Fin (n + 2)} (hf : f i = f j) (hij : i ≠ j) :
     (⨂ₜ[R] k, f k) ∈ P := by
   wlog hlt : i < j generalizing i j
@@ -253,8 +253,8 @@ every pure tensor and its permutation. -/
 lemma tprod_sub_tprod_perm_mem (hx : Submodule.span R (Set.range x) = ⊤)
     (P : Submodule R (⨂[R]^(n + 2) M))
     (hanti : ∀ (jp : SlotPair n) (i₁ i₂ : I) (g : Fin n → M),
-      (⨂ₜ[R] k, insTwo jp.1.1 jp.1.2 jp.2 (x i₁) (x i₂) g k)
-        - (⨂ₜ[R] k, insTwo jp.1.1 jp.1.2 jp.2 (x i₂) (x i₁) g k) ∈ P)
+      (⨂ₜ[R] k, insTwo jp.val.1 jp.val.2 jp.property (x i₁) (x i₂) g k)
+        - (⨂ₜ[R] k, insTwo jp.val.1 jp.val.2 jp.property (x i₂) (x i₁) g k) ∈ P)
     (e : Equiv.Perm (Fin (n + 2))) (f : Fin (n + 2) → M) :
     (⨂ₜ[R] k, f k) - (⨂ₜ[R] k, f (e k)) ∈ P := by
   have hlt_swap (f : Fin (n + 2) → M) {i j : Fin (n + 2)} (hlt : i < j) :
@@ -287,16 +287,17 @@ section symmetric
 -- `Sym[R]^(n + 2) M` needs `R : Type`: Mathlib's `SymmetricPower` takes `(R ι : Type u)`.
 variable {R : Type} [CommRing R] {M : Type*} [AddCommGroup M] [Module R M]
 
-/-- **Stacks Tag 00DP.** Let `M` be a module over a commutative ring `R` with a
-generating system `x : I → M`, and let `n + 2 ≥ 2`. There are canonical exact
-sequences
+/-- The two presentations of Stacks Tag 00DP for a ring `R : Type` in universe `0`. Let `M` be
+a module over a commutative ring `R : Type` with a generating system `x : I → M`, and let
+`n + 2 ≥ 2`. There are canonical exact sequences
 
   `(⊕ relators) → Tⁿ⁺²(M) → ⋀ⁿ⁺²(M) → 0`   and
   `(⊕ relators) → Tⁿ⁺²(M) → Symⁿ⁺²(M) → 0`,
 
 with the relator maps and projections determined by their values on pure tensors
-as described in the module docstring. -/
-@[stacks 00DP]
+as described in the module docstring. The statement of Tag 00DP for a ring in any universe is
+`exists_presentation_exteriorPower_and_symmetricPower_univ`
+(`StacksFrontier.LinearAlgebra.SymmetricPower.TensorPowerPresentation`). -/
 theorem exists_presentation_exteriorPower_and_symmetricPower {I : Type*} [DecidableEq I] (x : I → M)
     (hx : Submodule.span R (Set.range x) = ⊤) (n : ℕ) :
     -- exterior power presentation
@@ -305,11 +306,11 @@ theorem exists_presentation_exteriorPower_and_symmetricPower {I : Type*} [Decida
        (π : ⨂[R]^(n + 2) M →ₗ[R] ⋀[R]^(n + 2) M),
         (∀ (jp : SlotPair n) (i₁ i₂ : I) (f : Fin n → M),
           Φ (DirectSum.lof R _ _ (Sum.inl (jp, i₁, i₂)) (⨂ₜ[R] k, f k))
-            = (⨂ₜ[R] k, insTwo jp.1.1 jp.1.2 jp.2 (x i₁) (x i₂) f k)
-              + (⨂ₜ[R] k, insTwo jp.1.1 jp.1.2 jp.2 (x i₂) (x i₁) f k)) ∧
+            = (⨂ₜ[R] k, insTwo jp.val.1 jp.val.2 jp.property (x i₁) (x i₂) f k)
+              + (⨂ₜ[R] k, insTwo jp.val.1 jp.val.2 jp.property (x i₂) (x i₁) f k)) ∧
         (∀ (jp : SlotPair n) (i : I) (f : Fin n → M),
           Φ (DirectSum.lof R _ _ (Sum.inr (jp, i)) (⨂ₜ[R] k, f k))
-            = (⨂ₜ[R] k, insTwo jp.1.1 jp.1.2 jp.2 (x i) (x i) f k)) ∧
+            = (⨂ₜ[R] k, insTwo jp.val.1 jp.val.2 jp.property (x i) (x i) f k)) ∧
         (∀ f : Fin (n + 2) → M, π (⨂ₜ[R] k, f k) = exteriorPower.ιMulti R (n + 2) f) ∧
         Function.Exact Φ π ∧ Function.Surjective π) ∧
     -- symmetric power presentation
@@ -317,8 +318,8 @@ theorem exists_presentation_exteriorPower_and_symmetricPower {I : Type*} [Decida
        (ρ : ⨂[R]^(n + 2) M →ₗ[R] Sym[R]^(n + 2) M),
         (∀ (jp : SlotPair n) (i₁ i₂ : I) (f : Fin n → M),
           Ψ (DirectSum.lof R _ _ (jp, i₁, i₂) (⨂ₜ[R] k, f k))
-            = (⨂ₜ[R] k, insTwo jp.1.1 jp.1.2 jp.2 (x i₁) (x i₂) f k)
-              - (⨂ₜ[R] k, insTwo jp.1.1 jp.1.2 jp.2 (x i₂) (x i₁) f k)) ∧
+            = (⨂ₜ[R] k, insTwo jp.val.1 jp.val.2 jp.property (x i₁) (x i₂) f k)
+              - (⨂ₜ[R] k, insTwo jp.val.1 jp.val.2 jp.property (x i₂) (x i₁) f k)) ∧
         (∀ f : Fin (n + 2) → M, ρ (⨂ₜ[R] k, f k) = ⨂ₛ[R] k, f k) ∧
         Function.Exact Ψ ρ ∧ Function.Surjective ρ) := by
   refine ⟨?_, ?_⟩
@@ -326,20 +327,20 @@ theorem exists_presentation_exteriorPower_and_symmetricPower {I : Type*} [Decida
         →ₗ[R] ⨂[R]^(n + 2) M :=
       DirectSum.toModule R _ _ fun c => Sum.elim
         (fun p : SlotPair n × I × I => PiTensorProduct.lift
-          (insTwoTprod R p.1.1.1 p.1.1.2 p.1.2 (x p.2.1) (x p.2.2)
-            + insTwoTprod R p.1.1.1 p.1.1.2 p.1.2 (x p.2.2) (x p.2.1)))
+          (insTwoTprod R p.1.val.1 p.1.val.2 p.1.property (x p.2.1) (x p.2.2)
+            + insTwoTprod R p.1.val.1 p.1.val.2 p.1.property (x p.2.2) (x p.2.1)))
         (fun p : SlotPair n × I => PiTensorProduct.lift
-          (insTwoTprod R p.1.1.1 p.1.1.2 p.1.2 (x p.2) (x p.2))) c
+          (insTwoTprod R p.1.val.1 p.1.val.2 p.1.property (x p.2) (x p.2))) c
     let π : ⨂[R]^(n + 2) M →ₗ[R] ⋀[R]^(n + 2) M :=
       PiTensorProduct.lift (exteriorPower.ιMulti R (n + 2)).toMultilinearMap
     have hΦ₁ (jp : SlotPair n) (i₁ i₂ : I) (f : Fin n → M) :
         Φ (DirectSum.lof R _ _ (Sum.inl (jp, i₁, i₂)) (⨂ₜ[R] k, f k))
-          = (⨂ₜ[R] k, insTwo jp.1.1 jp.1.2 jp.2 (x i₁) (x i₂) f k)
-            + (⨂ₜ[R] k, insTwo jp.1.1 jp.1.2 jp.2 (x i₂) (x i₁) f k) := by
+          = (⨂ₜ[R] k, insTwo jp.val.1 jp.val.2 jp.property (x i₁) (x i₂) f k)
+            + (⨂ₜ[R] k, insTwo jp.val.1 jp.val.2 jp.property (x i₂) (x i₁) f k) := by
       simp [Φ]
     have hΦ₂ (jp : SlotPair n) (i : I) (f : Fin n → M) :
         Φ (DirectSum.lof R _ _ (Sum.inr (jp, i)) (⨂ₜ[R] k, f k))
-          = (⨂ₜ[R] k, insTwo jp.1.1 jp.1.2 jp.2 (x i) (x i) f k) := by
+          = (⨂ₜ[R] k, insTwo jp.val.1 jp.val.2 jp.property (x i) (x i) f k) := by
       simp [Φ]
     have hπ (f : Fin (n + 2) → M) : π (⨂ₜ[R] k, f k) = exteriorPower.ιMulti R (n + 2) f := by
       simp [π]
@@ -360,25 +361,25 @@ theorem exists_presentation_exteriorPower_and_symmetricPower {I : Type*} [Decida
         exact (Submodule.Quotient.mk_eq_zero _).1 hz'.symm
       · rintro (⟨jp, i₁, i₂⟩ | ⟨jp, i⟩) g
         · have := (exteriorPower.ιMulti R (n + 2)).map_swap_add
-            (v := insTwo jp.1.1 jp.1.2 jp.2 (x i₁) (x i₂) g) jp.2.ne
+            (v := insTwo jp.val.1 jp.val.2 jp.property (x i₁) (x i₂) g) jp.property.ne
           rw [insTwo_comp_swap] at this
           simpa [hΦ₁, hπ, add_comm] using this
         · simpa [hΦ₂, hπ] using (exteriorPower.ιMulti R (n + 2)).map_eq_zero_of_eq
-            (insTwo jp.1.1 jp.1.2 jp.2 (x i) (x i) g)
-            ((insTwo_apply_fst _ _ _).trans (insTwo_apply_snd _ _ _).symm) jp.2.ne
+            (insTwo jp.val.1 jp.val.2 jp.property (x i) (x i) g)
+            ((insTwo_apply_fst _ _ _).trans (insTwo_apply_snd _ _ _).symm) jp.property.ne
     · rw [← LinearMap.range_eq_top, eq_top_iff, ← exteriorPower.ιMulti_span R (n + 2) M,
         Submodule.span_le]
       rintro _ ⟨f, rfl⟩
       exact LinearMap.mem_range.2 ⟨_, hπ f⟩
   · let Ψ : DirectSum (SlotPair n × I × I) (fun _ => ⨂[R]^n M) →ₗ[R] ⨂[R]^(n + 2) M :=
       DirectSum.toModule R _ _ fun p => PiTensorProduct.lift
-        (insTwoTprod R p.1.1.1 p.1.1.2 p.1.2 (x p.2.1) (x p.2.2)
-          - insTwoTprod R p.1.1.1 p.1.1.2 p.1.2 (x p.2.2) (x p.2.1))
+        (insTwoTprod R p.1.val.1 p.1.val.2 p.1.property (x p.2.1) (x p.2.2)
+          - insTwoTprod R p.1.val.1 p.1.val.2 p.1.property (x p.2.2) (x p.2.1))
     let ρ := SymmetricPower.mk R (Fin (n + 2)) M
     have hΨ (jp : SlotPair n) (i₁ i₂ : I) (f : Fin n → M) :
         Ψ (DirectSum.lof R _ _ (jp, i₁, i₂) (⨂ₜ[R] k, f k))
-          = (⨂ₜ[R] k, insTwo jp.1.1 jp.1.2 jp.2 (x i₁) (x i₂) f k)
-            - (⨂ₜ[R] k, insTwo jp.1.1 jp.1.2 jp.2 (x i₂) (x i₁) f k) := by
+          = (⨂ₜ[R] k, insTwo jp.val.1 jp.val.2 jp.property (x i₁) (x i₂) f k)
+            - (⨂ₜ[R] k, insTwo jp.val.1 jp.val.2 jp.property (x i₂) (x i₁) f k) := by
       simp [Ψ]
     have hρ (f : Fin (n + 2) → M) : ρ (⨂ₜ[R] k, f k) = ⨂ₛ[R] k, f k := by
       simp [ρ, SymmetricPower.tprod]
@@ -396,9 +397,9 @@ theorem exists_presentation_exteriorPower_and_symmetricPower {I : Type*} [Decida
         SymmetricPower.mk_eq_mk_iff.1 ((LinearMap.mem_ker.1 hz).trans (map_zero ρ).symm)
       simpa using (AddCon.ker_rel _).1 (hle hrel)
     · rintro ⟨jp, i₁, i₂⟩ g
-      have := SymmetricPower.tprod_equiv (R := R) (Equiv.swap jp.1.1 jp.1.2)
-        (insTwo jp.1.1 jp.1.2 jp.2 (x i₁) (x i₂) g)
-      simp only [← Function.comp_apply (f := insTwo jp.1.1 jp.1.2 jp.2 (x i₁) (x i₂) g),
+      have := SymmetricPower.tprod_equiv (R := R) (Equiv.swap jp.val.1 jp.val.2)
+        (insTwo jp.val.1 jp.val.2 jp.property (x i₁) (x i₂) g)
+      simp only [← Function.comp_apply (f := insTwo jp.val.1 jp.val.2 jp.property (x i₁) (x i₂) g),
         insTwo_comp_swap] at this
       simpa [hΨ, hρ, sub_eq_zero] using this.symm
 

@@ -83,8 +83,7 @@ theorem _root_.LinearMap.bijective_liftBaseChange_of_isPushout {R S M N : Type u
   have hb := (Algebra.IsPushout.out (R := R) (R' := M) (S := S) (S' := N))
   have heq : (τ.liftBaseChange S : TensorProduct R S M → N) = hb.equiv := by
     funext x
-    induction x using TensorProduct.induction_on with
-    | zero => simp
+    induction x using TensorProduct.inductionOn with
     | tmul a m =>
       rw [LinearMap.liftBaseChange_tmul, IsBaseChange.equiv_tmul, hτ]
       rfl
@@ -152,8 +151,8 @@ theorem _root_.LinearMap.bijective_liftBaseChange_of_isPushout_of_ringEquiv {R S
 structure sheaf of `W`: an auxiliary statement with that sheaf a variable, so that the two
 spellings are only ever compared as sheaves. -/
 theorem squareChartMap_heq_aux (g : Y ⟶ X) (Zo : Over X) (Wo : Over Y)
-    (d : ChartDiagram B S hS Y.1 X.1 g.hom)
-    (R : Sheaf (SmallEtale.topology B S hS Y.1) CommRingCat.{u}) (hR : R =
+    (d : ChartDiagram B S hS Y.obj X.obj g.hom)
+    (R : Sheaf (SmallEtale.topology B S hS Y.obj) CommRingCat.{u}) (hR : R =
         (pushforwardCommRingFunctor (smallEtaleRingedToposHom B S hS Wo.hom).toToposHom).obj
         (smallEtaleRingedTopos B S hS Wo.left).O)
     (Φ : (pushforwardAlgebra B S hS Zo).right ⟶
@@ -187,7 +186,7 @@ For `Yo` over `X` with representable structure morphism and a chart `V` of `X`, 
 section of `Yo_* 𝒪` over `V` at the chart `Yo ×_X V` is
 `AlgebraicGeometry.Space.pushforwardAlgebraSectionsIso`. -/
 theorem directImageChartProjection_chartBaseChangeArrow_apply (Yo : Over X)
-    (hY : yoneda.relativelyRepresentable Yo.hom.hom) (V : SmallEtale B S hS X.1)
+    (hY : yoneda.relativelyRepresentable Yo.hom.hom) (V : SmallEtale B S hS X.obj)
     (t : (pushforwardAlgebra B S hS Yo).right.obj.obj (op V)) :
     (directImageChartProjection B S hS Yo.hom V (chartBaseChangeArrow B S hS Yo.hom hY V)).app
         ((sheafCompose _ (forget CommRingCat.{u})).obj (smallEtaleRingedTopos B S hS Yo.left).O) t =
@@ -207,39 +206,40 @@ section Chart
 
 variable (g : Y ⟶ X) (Zo : Over X) (Wo : Over Y) (p : Wo.left ⟶ Zo.left)
   (hw : p ≫ Zo.hom = Wo.hom ≫ g) (hZ : yoneda.relativelyRepresentable Zo.hom.hom)
-  (hW : yoneda.relativelyRepresentable Wo.hom.hom) (d : ChartDiagram B S hS Y.1 X.1 g.hom)
+  (hW : yoneda.relativelyRepresentable Wo.hom.hom) (d : ChartDiagram B S hS Y.obj X.obj g.hom)
 
 include hw in
 /-- The compatibility defining `AlgebraicGeometry.Space.squareChartSchemeMap`. -/
 theorem squareChartSchemeMap_cond :
-    (hW.fst d.U.1.hom ≫ p.hom) ≫ Zo.hom.hom = yoneda.map (hW.snd d.U.1.hom ≫ d.g) ≫ d.V.1.hom := by
+    (hW.fst d.U.obj.hom ≫ p.hom) ≫ Zo.hom.hom = yoneda.map (hW.snd d.U.obj.hom ≫
+        d.g) ≫ d.V.obj.hom := by
   have hw' : p.hom ≫ Zo.hom.hom = Wo.hom.hom ≫ g.hom := congrArg (fun r ↦ r.hom) hw
-  rw [Category.assoc, hw', ← Category.assoc, hW.w d.U.1.hom, Category.assoc, d.comm,
+  rw [Category.assoc, hw', ← Category.assoc, hW.w d.U.obj.hom, Category.assoc, d.comm,
     Functor.map_comp, Category.assoc]
 
 /-- **The morphism of base-changed charts** `W ×_Y U ⟶ Z ×_X V` attached to a chart diagram
 `U ⟶ V` over `g` and a square `p : W ⟶ Z` over `g`: the morphism covering `p` and the vertical
 morphism `U ⟶ V` of the diagram. -/
-def squareChartSchemeMap : hW.pullback d.U.1.hom ⟶ hZ.pullback d.V.1.hom :=
+def squareChartSchemeMap : hW.pullback d.U.obj.hom ⟶ hZ.pullback d.V.obj.hom :=
   hZ.lift _ _ (squareChartSchemeMap_cond B S hS g Zo Wo p hw hW d)
 
 /-- The first projection of `AlgebraicGeometry.Space.squareChartSchemeMap` to `Z` is the first
 projection of `W ×_Y U` followed by `p`. -/
 theorem squareChartSchemeMap_fst :
-    yoneda.map (squareChartSchemeMap B S hS g Zo Wo p hw hZ hW d) ≫ hZ.fst d.V.1.hom =
-      hW.fst d.U.1.hom ≫ p.hom :=
+    yoneda.map (squareChartSchemeMap B S hS g Zo Wo p hw hZ hW d) ≫ hZ.fst d.V.obj.hom =
+      hW.fst d.U.obj.hom ≫ p.hom :=
   hZ.lift_fst _ _ _
 
 /-- The second projection of `AlgebraicGeometry.Space.squareChartSchemeMap` to `V` is the second
 projection of `W ×_Y U` followed by the morphism `U ⟶ V` of the chart diagram. -/
 theorem squareChartSchemeMap_snd :
-    squareChartSchemeMap B S hS g Zo Wo p hw hZ hW d ≫ hZ.snd d.V.1.hom =
-      hW.snd d.U.1.hom ≫ d.g :=
+    squareChartSchemeMap B S hS g Zo Wo p hw hZ hW d ≫ hZ.snd d.V.obj.hom =
+      hW.snd d.U.obj.hom ≫ d.g :=
   hZ.lift_snd _ _ _
 
 /-- The chart diagram over `p` formed by the two base-changed charts and
 `AlgebraicGeometry.Space.squareChartSchemeMap`. -/
-def squareChartDiagram : ChartDiagram B S hS Wo.left.1 Zo.left.1 p.hom where
+def squareChartDiagram : ChartDiagram B S hS Wo.left.obj Zo.left.obj p.hom where
   U := (smallBaseChange B S hS Wo.hom hW).obj d.U
   V := (smallBaseChange B S hS Zo.hom hZ).obj d.V
   g := squareChartSchemeMap B S hS g Zo Wo p hw hZ hW d
@@ -321,16 +321,16 @@ include hw in
 `W ×_Y U ⟶ Z ×_X V`, the two projections and `U ⟶ V` is a fibre square, in the big fppf
 category: `W ×_Y U = (Z ×_X Y) ×_Y U = Z ×_X U = (Z ×_X V) ×_V U`. -/
 theorem isPullback_squareChartSchemeMap (hsq : IsPullback p Wo.hom Zo.hom g) :
-    IsPullback (squareChartSchemeMap B S hS g Zo Wo p hw hZ hW d) (hW.snd d.U.1.hom)
-      (hZ.snd d.V.1.hom) d.g := by
-  have outer := (hW.isPullback d.U.1.hom).paste_horiz (AlgebraicSpaces.isPullback_hom B S hS hsq)
+    IsPullback (squareChartSchemeMap B S hS g Zo Wo p hw hZ hW d) (hW.snd d.U.obj.hom)
+      (hZ.snd d.V.obj.hom) d.g := by
+  have outer := (hW.isPullback d.U.obj.hom).paste_horiz (AlgebraicSpaces.isPullback_hom B S hS hsq)
   have outer' : IsPullback (yoneda.map (squareChartSchemeMap B S hS g Zo Wo p hw hZ hW d) ≫
-      hZ.fst d.V.1.hom) (yoneda.map (hW.snd d.U.1.hom)) Zo.hom.hom
-      (yoneda.map d.g ≫ d.V.1.hom) :=
+      hZ.fst d.V.obj.hom) (yoneda.map (hW.snd d.U.obj.hom)) Zo.hom.hom
+      (yoneda.map d.g ≫ d.V.obj.hom) :=
     outer.of_eq (squareChartSchemeMap_fst B S hS g Zo Wo p hw hZ hW d).symm rfl rfl d.comm
   have hy := outer'.of_right (by
       rw [← Functor.map_comp, ← Functor.map_comp, squareChartSchemeMap_snd])
-    (hZ.isPullback d.V.1.hom)
+    (hZ.isPullback d.V.obj.hom)
   exact IsPullback.of_map_of_faithful yoneda
     (hy.of_eq rfl rfl rfl rfl)
 

@@ -156,6 +156,8 @@ open Stacks.Sheaves.ToposPullback
 universe u
 
 attribute [local instance] AlgebraicGeometry.Space.isContinuous_smallBaseChange
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteProducts_smallBaseChange_sheafPushforwardContinuous
 
 namespace AlgebraicGeometry.Space
 
@@ -169,7 +171,7 @@ commutative `𝒪_Y`-algebras: over an étale chart `V` of `Y` its sections are 
 functions on the base-changed chart `V ×_Y X`, and its structure-algebra map is pullback of
 regular functions along the cartesian projection `V ×_Y X ⟶ V`. -/
 def chartBaseChangeAlgebra (f : X ⟶ Y) (hf : yoneda.relativelyRepresentable f.hom) :
-    AlgebraSheaf.{u, u} B S hS Y.1 Y.2 :=
+    AlgebraSheaf.{u, u} B S hS Y.obj Y.property :=
   AlgebraSheaf.ofHom (smallBaseChangeSharpCommRingCat B S hS f hf)
 
 /-- The underlying sheaf of commutative rings of `AlgebraicGeometry.Space.chartBaseChangeAlgebra`
@@ -179,16 +181,16 @@ theorem chartBaseChangeAlgebra_right (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom) :
     (chartBaseChangeAlgebra B S hS f hf).right =
       ((smallBaseChange B S hS f hf).sheafPushforwardContinuous CommRingCat.{u}
-        (SmallEtale.topology B S hS Y.1) (SmallEtale.topology B S hS X.1)).obj
-        (structureSheaf B S hS X.1 X.2) :=
+        (SmallEtale.topology B S hS Y.obj) (SmallEtale.topology B S hS X.obj)).obj
+        (structureSheaf B S hS X.obj X.property) :=
   rfl
 
 /-- The sections of `AlgebraicGeometry.Space.chartBaseChangeAlgebra` over an étale chart `V` of
 `Y` are the sections of `𝒪_X` over the base-changed chart `V ×_Y X`. -/
 theorem chartBaseChangeAlgebra_sections (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.1) :
+    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.obj) :
     (chartBaseChangeAlgebra B S hS f hf).right.obj.obj (op V) =
-      (structureSheaf B S hS X.1 X.2).obj.obj (op ((smallBaseChange B S hS f hf).obj V)) :=
+      (structureSheaf B S hS X.obj X.property).obj.obj (op ((smallBaseChange B S hS f hf).obj V)) :=
   rfl
 
 /-! ### The comparison -/
@@ -206,14 +208,14 @@ def pushforwardAlgebraChartRingIso (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom) :
     (pushforwardAlgebra B S hS (Over.mk f)).right ≅
       ((smallBaseChange B S hS f hf).sheafPushforwardContinuous CommRingCat.{u}
-        (SmallEtale.topology B S hS Y.1) (SmallEtale.topology B S hS X.1)).obj
-        (structureSheaf B S hS X.1 X.2) :=
-  pullbackCommRingSheafCongr.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS Y.1)
+        (SmallEtale.topology B S hS Y.obj) (SmallEtale.topology B S hS X.obj)).obj
+        (structureSheaf B S hS X.obj X.property) :=
+  pullbackCommRingSheafCongr.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS Y.obj)
       (smallEtaleDirectImageRanIso B S hS f ≪≫ chartRanIso B S hS f hf)
-      (structureSheaf B S hS X.1 X.2) ≪≫
-    restrictionCommRingIso.{u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS Y.1)
-      (SmallEtale.topology B S hS X.1)
-      (smallBaseChange B S hS f hf) (structureSheaf B S hS X.1 X.2)
+      (structureSheaf B S hS X.obj X.property) ≪≫
+    restrictionCommRingIso.{u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS Y.obj)
+      (SmallEtale.topology B S hS X.obj)
+      (smallBaseChange B S hS f hf) (structureSheaf B S hS X.obj X.property)
 
 /-- Forgetting commutativity, the comparison is the ring-level comparison
 `AlgebraicGeometry.Space.chartRingSheafMap` followed by
@@ -221,12 +223,12 @@ def pushforwardAlgebraChartRingIso (f : X ⟶ Y)
 underlying sheaves of sets, so nothing is lost in forgetting commutativity. -/
 theorem forgetCommRingSheaf_map_pushforwardAlgebraChartRingIso_hom (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom) :
-    (sheafCompose (SmallEtale.topology B S hS Y.1)
+    (sheafCompose (SmallEtale.topology B S hS Y.obj)
           (forget₂ CommRingCat.{u} RingCat.{u})).map
         (pushforwardAlgebraChartRingIso B S hS f hf).hom =
       chartRingSheafMap B S hS f hf ≫
-        (restrictionRingIso (SmallEtale.topology B S hS Y.1)
-          (SmallEtale.topology B S hS X.1) (smallBaseChange B S hS f hf)
+        (restrictionRingIso (SmallEtale.topology B S hS Y.obj)
+          (SmallEtale.topology B S hS X.obj) (smallBaseChange B S hS f hf)
           (structureRingSheaf B S hS X)).hom :=
   rfl
 
@@ -252,11 +254,11 @@ theorem hom_comp_pushforwardAlgebraChartRingIso (f : X ⟶ Y)
     (pushforwardAlgebra B S hS (Over.mk f)).hom ≫
         (pushforwardAlgebraChartRingIso B S hS f hf).hom =
       smallBaseChangeSharpCommRingCat B S hS f hf := by
-  have : (sheafCompose (SmallEtale.topology B S hS Y.1)
+  have : (sheafCompose (SmallEtale.topology B S hS Y.obj)
       (forget₂ CommRingCat.{u} RingCat.{u})).Faithful :=
     (fullyFaithfulForgetCommRingSheaf.{u, u, u + 1}
-      (SmallEtale.topology B S hS Y.1)).faithful
-  refine (sheafCompose (SmallEtale.topology B S hS Y.1)
+      (SmallEtale.topology B S hS Y.obj)).faithful
+  refine (sheafCompose (SmallEtale.topology B S hS Y.obj)
     (forget₂ CommRingCat.{u} RingCat.{u})).map_injective ?_
   rw [Functor.map_comp, forgetCommRingSheaf_map_pushforwardAlgebraChartRingIso_hom]
   exact (congrArg (· ≫ _) (forgetCommRingSheaf_map_fSharp B S hS f)).trans
@@ -266,16 +268,16 @@ theorem hom_comp_pushforwardAlgebraChartRingIso (f : X ⟶ Y)
 `AlgebraicGeometry.Space.hom_comp_pushforwardAlgebraChartRingIso`, read on sections over an
 étale chart of `Y`. -/
 theorem pushforwardAlgebraChartRingIso_algebraMap (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) (U : (SmallEtale B S hS Y.1)ᵒᵖ)
-    (r : (structureSheaf B S hS Y.1 Y.2).obj.obj U) :
+    (hf : yoneda.relativelyRepresentable f.hom) (U : (SmallEtale B S hS Y.obj)ᵒᵖ)
+    (r : (structureSheaf B S hS Y.obj Y.property).obj.obj U) :
     ((pushforwardAlgebraChartRingIso B S hS f hf).hom.hom.app U).hom
         ((pushforwardAlgebra B S hS (Over.mk f)).algebraMap U r) =
       (chartBaseChangeAlgebra B S hS f hf).algebraMap U r :=
   ConcreteCategory.congr_hom
-    (congrArg (fun m : structureSheaf B S hS Y.1 Y.2 ⟶
+    (congrArg (fun m : structureSheaf B S hS Y.obj Y.property ⟶
         ((smallBaseChange B S hS f hf).sheafPushforwardContinuous CommRingCat.{u}
-          (SmallEtale.topology B S hS Y.1) (SmallEtale.topology B S hS X.1)).obj
-          (structureSheaf B S hS X.1 X.2) => m.hom.app U)
+          (SmallEtale.topology B S hS Y.obj) (SmallEtale.topology B S hS X.obj)).obj
+          (structureSheaf B S hS X.obj X.property) => m.hom.app U)
       (hom_comp_pushforwardAlgebraChartRingIso B S hS f hf)) r
 
 /-- **The direct-image algebra of a representable morphism of algebraic spaces is the
@@ -309,7 +311,7 @@ def pushforwardAlgebraChartIso (f : X ⟶ Y) (hf : yoneda.relativelyRepresentabl
 This is `AlgebraicGeometry.Space.pushforwardAlgebraChartIso` restricted to the Zariski site of
 an étale scheme chart `V` of `Y`. -/
 def chartSchemeDirectImageAlgebraChartIso (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.1) :
+    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.obj) :
     chartSchemeDirectImageAlgebra B S hS Y (Over.mk f) V ≅
       chartSchemeAlgebra B S hS Y (chartBaseChangeAlgebra B S hS f hf) V :=
   (chartSchemeAlgebraFunctor B S hS Y V).mapIso (pushforwardAlgebraChartIso B S hS f hf)
@@ -322,11 +324,11 @@ This is the computation `AlgebraicGeometry.Space.chartSchemeAlgebra_sections` at
 side of `AlgebraicGeometry.Space.chartSchemeDirectImageAlgebraChartIso`; see the implementation
 notes for what still separates it from the scheme-level `w_*𝒪_W` of a morphism of schemes. -/
 theorem chartSchemeDirectImageAlgebraChartIso_sections (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.1)
+    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.obj)
     (O : (chartScheme V).Opens) :
     (chartSchemeAlgebra B S hS Y (chartBaseChangeAlgebra B S hS f hf) V).sections O =
-      (structureSheaf B S hS X.1 X.2).obj.obj
-        (op ((smallBaseChange B S hS f hf).obj (openChart B S hS Y.1 V O))) :=
+      (structureSheaf B S hS X.obj X.property).obj.obj
+        (op ((smallBaseChange B S hS f hf).obj (openChart B S hS Y.obj V O))) :=
   rfl
 
 end AlgebraicGeometry.Space

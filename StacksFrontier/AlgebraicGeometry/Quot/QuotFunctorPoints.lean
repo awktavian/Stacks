@@ -107,6 +107,9 @@ site, so no morphism is added or lost.
 * [Stacks Project, Tag 060V](https://stacks.math.columbia.edu/tag/060V)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -144,8 +147,8 @@ the sense of Stacks 0CZD.  This is
 `AlgebraicGeometry.Space.QuotSituation.IsProperlySupportedOver` with the structure morphism of a
 test scheme replaced by an arbitrary morphism of algebraic spaces. -/
 abbrev SpaceIsProperlySupportedOver {T : AlgebraicSpaces B S hS} (h : T ⟶ D.Y)
-    (G : Modules.{u, u} B S hS (D.spaceBaseChange h).1 (D.spaceBaseChange h).2) : Prop :=
-  HasProperSupport B S hS (D.spaceBaseChange h).2 T.2 (D.spaceBaseToSpace h).hom
+    (G : Modules.{u, u} B S hS (D.spaceBaseChange h).obj (D.spaceBaseChange h).property) : Prop :=
+  HasProperSupport B S hS (D.spaceBaseChange h).property T.property (D.spaceBaseToSpace h).hom
     (D.isLocallyOfFiniteType_spaceBaseToSpace h) ((SheafOfModules.toSheaf _).obj G)
 
 /-- **Stacks 09TR over an algebraic-space base.**  The quotients of `F_T` which are

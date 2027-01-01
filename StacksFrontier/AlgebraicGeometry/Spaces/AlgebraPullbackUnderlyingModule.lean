@@ -73,9 +73,9 @@ available:
   SheafOfModules.restrictScalars α ⋙ pullbackModuleFunctor J Φ S'`, for arbitrary sheaves of
   rings and arbitrary `α`.  This is the semilinear statement, and it is proved.
 * *The two extensions of scalars agree.*
-  `Stacks.Sheaves.RingedToposModules.extendScalarsFSharp_eq_changeOfRings` says
-  `extendScalarsFSharp f = Stacks.FlatChangeOfRings.extendScalars (fSharpCommRingSheaf f)`, by
-  `rfl`, which is exactly the functor appearing on the right-hand side here.
+  `Stacks.Sheaves.RingedToposModules.extendScalarsFSharpIsoChangeOfRings` is an isomorphism
+  `extendScalarsFSharp f ≅ Stacks.FlatChangeOfRings.extendScalars (fSharpCommRingSheaf f)`, and
+  the second functor is exactly the one appearing on the right-hand side here.
 
 Three of the four comparisons that chain these at the small étale site hold by `rfl`:
 `structurePullbackMap B S hS g = fSharpCommRingSheaf f`; the sheaf of rings underlying the
@@ -121,20 +121,20 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The inverse image `g⁻¹A` of a sheaf of commutative `𝒪_X`-algebras, read as a sheaf of
 commutative algebras over `g⁻¹𝒪_X`.  This is the object the pushout defining
 `AlgebraicGeometry.Space.algebraPullback` is taken of. -/
-def inverseImageAlgebra (g : Y ⟶ X) (A : AlgebraSheaf.{u, u} B S hS X.1 X.2) :
-    Under ((ringSheafPullback B S hS g).obj (structureSheaf B S hS X.1 X.2)) :=
+def inverseImageAlgebra (g : Y ⟶ X) (A : AlgebraSheaf.{u, u} B S hS X.obj X.property) :
+    Under ((ringSheafPullback B S hS g).obj (structureSheaf B S hS X.obj X.property)) :=
   Under.mk ((ringSheafPullback B S hS g).map A.hom)
 
 /-- The sheaf of rings underlying `g⁻¹A` is the inverse image of the sheaf of rings underlying
 `A`. -/
 @[simp]
-theorem inverseImageAlgebra_right (g : Y ⟶ X) (A : AlgebraSheaf.{u, u} B S hS X.1 X.2) :
+theorem inverseImageAlgebra_right (g : Y ⟶ X) (A : AlgebraSheaf.{u, u} B S hS X.obj X.property) :
     (inverseImageAlgebra B S hS g A).right = (ringSheafPullback B S hS g).obj A.right :=
   rfl
 
 /-- The sheaf of rings underlying the pullback algebra is the pushout of `g⁻¹A` along
 `g♯ : g⁻¹𝒪_X ⟶ 𝒪_Y`, at the spelling `CategoryTheory.Under.pushout` produces. -/
-theorem algebraPullback_obj_right_eq (g : Y ⟶ X) (A : AlgebraSheaf.{u, u} B S hS X.1 X.2) :
+theorem algebraPullback_obj_right_eq (g : Y ⟶ X) (A : AlgebraSheaf.{u, u} B S hS X.obj X.property) :
     ((algebraPullback B S hS g).obj A).right =
       ((Under.pushout (structurePullbackMap B S hS g)).obj
         (inverseImageAlgebra B S hS g A)).right :=
@@ -146,7 +146,8 @@ two are the same term: `CategoryTheory.Under.pushout` sends an object to
 builds, and the module underlying an algebra sheaf is by
 `AlgebraicGeometry.Space.AlgebraSheaf.underlyingModule_eq_restrictScalars` the restriction of
 scalars along its structure morphism of the free module of rank one. -/
-theorem underlyingModule_algebraPullback (g : Y ⟶ X) (A : AlgebraSheaf.{u, u} B S hS X.1 X.2) :
+theorem underlyingModule_algebraPullback (g : Y ⟶
+    X) (A : AlgebraSheaf.{u, u} B S hS X.obj X.property) :
     ((algebraPullback B S hS g).obj A).underlyingModule =
       Stacks.SheafOfModules.AlgebraPushout.underlyingModule_anySite.{u, u + 1, u}
         ((Under.pushout (structurePullbackMap B S hS g)).obj
@@ -160,7 +161,8 @@ This is the extension-of-scalars half of the identification of the module underl
 with the pullback of the module underlying `A`, which is what quasi-coherence of `g^*A` needs;
 the inverse-image half is not available, and the module docstring of this file says precisely
 what it would be. -/
-def underlyingModuleAlgebraPullbackIso (g : Y ⟶ X) (A : AlgebraSheaf.{u, u} B S hS X.1 X.2) :
+def underlyingModuleAlgebraPullbackIso (g : Y ⟶
+    X) (A : AlgebraSheaf.{u, u} B S hS X.obj X.property) :
     ((algebraPullback B S hS g).obj A).underlyingModule ≅
       (Stacks.FlatChangeOfRings.extendScalars (structurePullbackMap B S hS g)).obj
         (Stacks.SheafOfModules.AlgebraPushout.underlyingModule_anySite.{u, u + 1, u}

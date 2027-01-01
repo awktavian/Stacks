@@ -75,7 +75,7 @@ theorem isAffineHom_algebraicSpaceStackMap_of_isAffineSpace {T : BigFppfOver B S
     (hM : Space.IsAffineSpace B S hS M.obj) (a : yoneda.obj T ⟶ M.obj) :
     AlgebraicStacks.IsAffineHom B S hS
       (algebraicSpaceStackMap.{u, w} B S hS (isAlgebraicSpace_yoneda B S hS T) M.property a) := by
-  have hrep : IsRepresentableByAlgebraicSpaces B S hS (associatedMap B S hS a).1.hom :=
+  have hrep : IsRepresentableByAlgebraicSpaces B S hS (associatedMap B S hS a).val.hom :=
     (isRepresentableByAlgebraicSpaces_iff_associatedMap B S hS a).1
       (Space.isRepresentableByAlgebraicSpaces_of_isAlgebraicSpace B S hS
         (isAlgebraicSpace_yoneda B S hS T) M.property a)
@@ -89,7 +89,7 @@ theorem isAffineHom_algebraicSpaceStackMap_of_isAffineSpace {T : BigFppfOver B S
       Space.isLocalAtTarget_isAffineHom_fpqc.{u, u} B S hS
     .of_le (Space.fppfPrecoverage_le_fpqcPrecoverage B S hS)
   refine (hasRelativeProperty_iff_prop_representingMap B S hS (Space.affineMorphismProperty B S hS)
-    (associatedMap B S hS a).1 hrep (yoneda.obj T) M.obj (isAlgebraicSpace_yoneda B S hS T)
+    (associatedMap B S hS a).val hrep (yoneda.obj T) M.obj (isAlgebraicSpace_yoneda B S hS T)
     M.property (StacksRepresentableCFG.EquivalenceOver.refl _)
     (StacksRepresentableCFG.EquivalenceOver.refl _)).2 ?_
   change Space.IsAffineHom B S hS (representingMap B S hS _ _ _ _ _ _ _)
@@ -120,7 +120,7 @@ theorem isUniformCategoricalModuliSpace_of_isWellNighAffine_of
   let Q := twoFibreProductSquareAlgebraicStacks B S hS aS fS
   have hQ₀ : Bicategory.IsTwoFibreProduct
       (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1}
-        (associatedMap B S hS a.hom).1 f) :=
+        (associatedMap B S hS a.hom).val f) :=
     CatFiberedInGroupoids.isTwoFibreProduct_twoFibreProductSquare.{u, u, u + 1, u + 1} _ _
   refine isCategoricalModuliSpace_of_isTwoFibreProduct B S hS hP hQ₀ ?_
   have hwn : IsWellNighAffine.{u, w} B S hS Q.pt :=
@@ -130,7 +130,7 @@ theorem isUniformCategoricalModuliSpace_of_isWellNighAffine_of
         (isAffineHom_algebraicSpaceStackMap_of_isAffineSpace.{u, w} B S hS M hf.1 a.hom)) h𝒳
   exact H Q.pt hwn ⟨yoneda.obj T, isAlgebraicSpace_yoneda B S hS T⟩
     (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1}
-      (associatedMap B S hS a.hom).1 f).fst
+      (associatedMap B S hS a.hom).val f).fst
     (hf.2 _ (Space.isAffineSpace_yoneda B S hS T hT) a ha _ hQ₀)
 
 end AlgebraicGeometry.Stack

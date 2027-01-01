@@ -22,7 +22,14 @@ comparison, the identity-chart identification, the transport along
 by heterogeneous equality of sheafification units over the two equal Zariski presheaves.  The
 general case follows from the unit case by the linearity of θ over the functions on the chart
 (`AlgebraicGeometry.Space.chartSectionsReadingEquiv_smul`).
+
+The steps that compare sections of the reading with sections over the top chart are elaborated
+with `AlgebraicGeometry.Space.representedSmallEtaleEquivalence` locally irreducible: the sections
+of the inverse images involved are sealed, and none of those comparisons needs the construction of
+the equivalence, which the unifier otherwise unfolds while it compares the charts.
 -/
+
+attribute [local instance] AlgebraicGeometry.Space.moduleChartSections
 
 @[expose] public noncomputable section
 
@@ -230,13 +237,16 @@ theorem restrictModule_mapIso_inverse_mapIso_hom_app_top (T : BigFppfOver B S hS
         T.left.property).mapIso
       ((representedSmallEtaleModuleEquivalence B S hS T).inverse.mapIso φ)).hom.app ⊤
         (φ.inv.val.app (op (readingTopChart T)) z) = z :=
-  (readingTopSectionsAddEquiv_map T φ.hom _).trans
+  (readingTopSectionsAddEquiv_naturality T φ.hom
+      (φ.inv.val.app (op (readingTopChart T)) z)).symm.trans
     (congrArg (fun m : P' ⟶ P' => m.val.app (op (readingTopChart T)) z) φ.inv_hom_id)
 
 
+attribute [local irreducible] AlgebraicGeometry.Space.representedSmallEtaleEquivalence in
 /-- θ, unfolded. -/
 theorem chartSectionsReadingEquiv_eq_inv {Y : AlgebraicSpaces B S hS}
-    (N : Modules.{u, u} B S hS Y.1 Y.2) (W : SmallEtale B S hS Y.1) (x : N.val.obj (op W)) :
+    (N : Modules.{u, u} B S hS Y.obj Y.property) (W : SmallEtale B S hS Y.obj) (x : N.val.obj
+        (op W)) :
     chartSectionsReadingEquiv N W x =
       (chartEtaleComparison N W).inv.val.app (op (readingTopChart (chartFppfObject B S hS Y W)))
         (chartEtaleTopSection N W x) :=
@@ -246,8 +256,8 @@ attribute [local irreducible] AlgebraicGeometry.Space.representedSmallEtaleEquiv
 /-- `restrictModule_mapIso_inverse_mapIso_hom_app_top` for modules on the chart space of a
 chart. -/
 theorem restrictModule_mapIso_inverse_mapIso_hom_app_top_chart {Y : AlgebraicSpaces B S hS}
-    (W : SmallEtale B S hS Y.1)
-    {P P' : Modules.{u, u} B S hS (chartSpace B S hS Y W).1 (chartSpace B S hS Y W).2}
+    (W : SmallEtale B S hS Y.obj)
+    {P P' : Modules.{u, u} B S hS (chartSpace B S hS Y W).obj (chartSpace B S hS Y W).property}
     (φ : P ≅ P') (z : P'.val.obj (op (readingTopChart (chartFppfObject B S hS Y W)))) :
     ((SmallEtale.restrictModule (associatedBigEtaleSite B)
         ((BigFppfOver.toScheme B S hS).obj (chartFppfObject B S hS Y W))
@@ -301,8 +311,8 @@ attribute [local irreducible] AlgebraicGeometry.Space.representedSmallEtaleEquiv
 /-- The first two factors of `schemeReadingChartIso`, on the global section of the reading which
 comes from a section over the top chart: the sheafification unit of its lift to the identity
 chart. -/
-theorem schemeReadingChartIso_firstTwo_app_etaleTop (N : Modules.{u, u} B S hS Y.1 Y.2)
-    (W : SmallEtale B S hS Y.1)
+theorem schemeReadingChartIso_firstTwo_app_etaleTop (N : Modules.{u, u} B S hS Y.obj Y.property)
+    (W : SmallEtale B S hS Y.obj)
     [HasSheafify (Opens.grothendieckTopology (chartScheme W)) AddCommGrpCat.{u}]
     [(Opens.grothendieckTopology (chartScheme W)).WEqualsLocallyBijective AddCommGrpCat.{u}]
     (z : ((etaleModulePullback B S hS (chartToSpace B S hS Y W)
@@ -340,23 +350,23 @@ theorem schemeReadingChartIso_firstTwo_app_etaleTop (N : Modules.{u, u} B S hS Y
         (isEtale_chartToSpace B S hS Y W)).obj N) z
 
 /-- The unit section over the top chart, restricted to the top open chart. -/
-theorem etale_unit_top_one (W : SmallEtale B S hS Y.1) :
+theorem etale_unit_top_one (W : SmallEtale B S hS Y.obj) :
     ((etaleModulePullback B S hS (chartToSpace B S hS Y W)
         (isEtale_chartToSpace B S hS Y W)).obj (SheafOfModules.unit
           ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS Y.1 Y.2).O)))).val.map
+            (smallEtaleRingedSite B S hS Y.obj Y.property).O)))).val.map
         (eqToHom (selfOpensFunctor_obj B S hS (chartFppfObject B S hS Y W) ⊤).symm).op
         (chartEtaleTopSection _ W (1 : (structureRingSheaf B S hS Y).obj.obj (op W))) =
       (1 : ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS Y.1 Y.2).O)).obj.obj
+        (smallEtaleRingedSite B S hS Y.obj Y.property).O)).obj.obj
         (op ((smallEtalePostcomp B S hS (chartToSpace B S hS Y W)
           (isEtale_chartToSpace B S hS Y W)).obj
-          ((openChartFunctor B S hS (chartSpace B S hS Y W).1
+          ((openChartFunctor B S hS (chartSpace B S hS Y W).obj
             (idEtaleChart B S hS (chartFppfObject B S hS Y W))).obj ⊤)))) :=
   (congrArg (fun z => ((etaleModulePullback B S hS (chartToSpace B S hS Y W)
         (isEtale_chartToSpace B S hS Y W)).obj (SheafOfModules.unit
           ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS Y.1 Y.2).O)))).val.map
+            (smallEtaleRingedSite B S hS Y.obj Y.property).O)))).val.map
         (eqToHom (selfOpensFunctor_obj B S hS (chartFppfObject B S hS Y W) ⊤).symm).op z)
       (Stacks.SheafOfModules.SheafificationUnit.unit_val_map_one
         (readingTopChartPostcomp W).op)).trans
@@ -364,61 +374,62 @@ theorem etale_unit_top_one (W : SmallEtale B S hS Y.1) :
 
 /-- The presheaf of the restriction of the étale pullback to the identity chart of the chart space
 is the presheaf of the restriction to the chart. -/
-theorem chartZariskiPresheaf_etale_eq (N : Modules.{u, u} B S hS Y.1 Y.2)
-    (W : SmallEtale B S hS Y.1) :
+theorem chartZariskiPresheaf_etale_eq (N : Modules.{u, u} B S hS Y.obj Y.property)
+    (W : SmallEtale B S hS Y.obj) :
     (PresheafOfModules.pushforward (chartSchemeRestrictionRingHom B S hS
         (yoneda.obj (chartFppfObject B S hS Y W))
         (idEtaleChart B S hS (chartFppfObject B S hS Y W)))).obj
       (SheafOfModules.uliftForPresentation.{u + 1, u, u, u, u}
         ((etaleModulePullback B S hS (chartToSpace B S hS Y W)
         (isEtale_chartToSpace B S hS Y W)).obj N)).val =
-    (PresheafOfModules.pushforward (chartSchemeRestrictionRingHom B S hS Y.1 W)).obj
+    (PresheafOfModules.pushforward (chartSchemeRestrictionRingHom B S hS Y.obj W)).obj
       (SheafOfModules.uliftForPresentation.{u + 1, u, u, u, u} N).val :=
   chartZariskiPresheafOf_etalePresheafPullback B S hS Y W
     (SheafOfModules.uliftForPresentation.{u + 1, u, u, u, u} N).val
 
 /-- Lifted unit sections over equal charts are heterogeneously equal. -/
-theorem ulift_one_heq {A A' : SmallEtale B S hS Y.1} (h : A = A') :
+theorem ulift_one_heq {A A' : SmallEtale B S hS Y.obj} (h : A = A') :
     HEq (ULift.up.{u} (1 : ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS Y.1 Y.2).O)).obj.obj (op A)))
+        (smallEtaleRingedSite B S hS Y.obj Y.property).O)).obj.obj (op A)))
       (ULift.up.{u} (1 : ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS Y.1 Y.2).O)).obj.obj (op A'))) := by
+        (smallEtaleRingedSite B S hS Y.obj Y.property).O)).obj.obj (op A'))) := by
   subst h
   rfl
 
 /-- The top Zariski open of the identity chart of the chart space, pushed to `Y`, is the top
 Zariski open of the chart. -/
-theorem smallEtalePostcomp_obj_openChartFunctor_idEtaleChart_top (W : SmallEtale B S hS Y.1) :
+theorem smallEtalePostcomp_obj_openChartFunctor_idEtaleChart_top (W : SmallEtale B S hS Y.obj) :
     (smallEtalePostcomp B S hS (chartToSpace B S hS Y W) (isEtale_chartToSpace B S hS Y W)).obj
-      ((openChartFunctor B S hS (chartSpace B S hS Y W).1
+      ((openChartFunctor B S hS (chartSpace B S hS Y W).obj
         (idEtaleChart B S hS (chartFppfObject B S hS Y W))).obj ⊤) =
-      (openChartFunctor B S hS Y.1 W).obj ⊤ :=
+      (openChartFunctor B S hS Y.obj W).obj ⊤ :=
   Functor.congr_obj (openChartFunctor_idEtaleChart_comp_smallEtalePostcomp B S hS Y W) ⊤
 
 attribute [local irreducible] AlgebraicGeometry.Space.openChart AlgebraicGeometry.Space.openSub
   AlgebraicGeometry.Space.idEtaleChart in
 /-- The lift of the unit section is heterogeneously the lifted unit section. -/
-theorem readingIdChartLift_one_heq (W : SmallEtale B S hS Y.1) :
+theorem readingIdChartLift_one_heq (W : SmallEtale B S hS Y.obj) :
     HEq (readingIdChartLift (chartFppfObject B S hS Y W) ((etaleModulePullback B S hS
         (chartToSpace B S hS Y W) (isEtale_chartToSpace B S hS Y W)).obj
           (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS Y.1 Y.2).O))))
+            (smallEtaleRingedSite B S hS Y.obj Y.property).O))))
         (chartEtaleTopSection _ W (1 : (structureRingSheaf B S hS Y).obj.obj (op W))))
       (ULift.up.{u} (1 : ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS Y.1 Y.2).O)).obj.obj
-          (op ((openChartFunctor B S hS Y.1 W).obj ⊤)))) :=
+        (smallEtaleRingedSite B S hS Y.obj Y.property).O)).obj.obj
+          (op ((openChartFunctor B S hS Y.obj W).obj ⊤)))) :=
   (heq_of_eq (congrArg ULift.up (etale_unit_top_one W))).trans
     (ulift_one_heq (smallEtalePostcomp_obj_openChartFunctor_idEtaleChart_top W))
 
 /-- The transport along `restrictToChartScheme_eq_atIdEtaleChart`, for `𝒪`, carries the
 sheafification unit of the lifted unit section over the identity chart to the sheafification unit
 of the lifted unit section over the chart. -/
-theorem eqToHom_restrictToChartScheme_eq_atIdEtaleChart_unit_toSheafify (W : SmallEtale B S hS Y.1)
+theorem eqToHom_restrictToChartScheme_eq_atIdEtaleChart_unit_toSheafify (W : SmallEtale B S
+    hS Y.obj)
     [HasSheafify (Opens.grothendieckTopology (chartScheme W)) AddCommGrpCat.{u}]
     [(Opens.grothendieckTopology (chartScheme W)).WEqualsLocallyBijective AddCommGrpCat.{u}] :
     (eqToHom (restrictToChartScheme_eq_atIdEtaleChart B S hS Y W (SheafOfModules.unit
         ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS Y.1 Y.2).O)))).symm).val.app
+          (smallEtaleRingedSite B S hS Y.obj Y.property).O)))).symm).val.app
         (op ⊤)
       ((CategoryTheory.toSheafify (Opens.grothendieckTopology (chartScheme
           (idEtaleChart B S hS (chartFppfObject B S hS Y W))))
@@ -429,30 +440,32 @@ theorem eqToHom_restrictToChartScheme_eq_atIdEtaleChart_unit_toSheafify (W : Sma
             ((etaleModulePullback B S hS (chartToSpace B S hS Y W)
             (isEtale_chartToSpace B S hS Y W)).obj (SheafOfModules.unit
               ((Stacks.SheafOfModules.Tensor.ringSheaf
-                (smallEtaleRingedSite B S hS Y.1 Y.2).O))))).val).presheaf).app
+                (smallEtaleRingedSite B S hS Y.obj Y.property).O))))).val).presheaf).app
         (op ⊤)
         (readingIdChartLift (chartFppfObject B S hS Y W) ((etaleModulePullback B S hS
           (chartToSpace B S hS Y W) (isEtale_chartToSpace B S hS Y W)).obj (SheafOfModules.unit
-            ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))))
+            ((Stacks.SheafOfModules.Tensor.ringSheaf
+                (smallEtaleRingedSite B S hS Y.obj Y.property).O))))
           (chartEtaleTopSection _ W (1 : (structureRingSheaf B S hS Y).obj.obj (op W))))) =
       (CategoryTheory.toSheafify (Opens.grothendieckTopology (chartScheme W))
-        ((PresheafOfModules.pushforward (chartSchemeRestrictionRingHom B S hS Y.1 W)).obj
+        ((PresheafOfModules.pushforward (chartSchemeRestrictionRingHom B S hS Y.obj W)).obj
           (SheafOfModules.uliftForPresentation (SheafOfModules.unit
             ((Stacks.SheafOfModules.Tensor.ringSheaf
-              (smallEtaleRingedSite B S hS Y.1 Y.2).O)))).val).presheaf).app
+              (smallEtaleRingedSite B S hS Y.obj Y.property).O)))).val).presheaf).app
         (op ⊤) (ULift.up (1 : ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS Y.1 Y.2).O)).obj.obj
-            (op ((openChartFunctor B S hS Y.1 W).obj ⊤)))) :=
+          (smallEtaleRingedSite B S hS Y.obj Y.property).O)).obj.obj
+            (op ((openChartFunctor B S hS Y.obj W).obj ⊤)))) :=
   eqToHom_val_app_of_heq (chartScheme W)
     (restrictToChartScheme_eq_atIdEtaleChart B S hS Y W _).symm ⊤ _ _
     (toSheafify_heq (chartScheme W) (chartZariskiPresheaf_etale_eq _ W) ⊤ _ _
       (readingIdChartLift_one_heq W))
 
+attribute [local irreducible] AlgebraicGeometry.Space.representedSmallEtaleEquivalence in
 /-- `chartSectionsReadingEquiv_unit_one`, at the unfolded θ. -/
-theorem schemeReadingChartIso_unitIso_etaleTop_one (W : SmallEtale B S hS Y.1) :
+theorem schemeReadingChartIso_unitIso_etaleTop_one (W : SmallEtale B S hS Y.obj) :
     (schemeReadingChartIso (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS Y.1 Y.2).O))) W ≪≫
-      restrictToChartSchemeUnitIso B S hS Y.1 Y.2 W).hom.app ⊤
+        (smallEtaleRingedSite B S hS Y.obj Y.property).O))) W ≪≫
+      restrictToChartSchemeUnitIso B S hS Y.obj Y.property W).hom.app ⊤
         ((chartEtaleComparison _ W).inv.val.app (op (readingTopChart (chartFppfObject B S hS Y W)))
           (chartEtaleTopSection _ W (1 : (structureRingSheaf B S hS Y).obj.obj (op W)))) =
       (1 : Γ(chartScheme W, ⊤)) := by
@@ -463,53 +476,55 @@ theorem schemeReadingChartIso_unitIso_etaleTop_one (W : SmallEtale B S hS Y.1) :
   refine scheme_modules_iso_trans₂₂_hom_app_eq _ _ _ _ ⊤ _ (y₂ := ?y₂) (y₃ := ?y₃) ?h₁₂ ?h₃ ?h₄
   case h₁₂ => exact schemeReadingChartIso_firstTwo_app_etaleTop _ W _
   case h₄ =>
-    exact restrictToChartSchemeUnitIso_hom_toSheafify_one (B := B) (S := S) (hS := hS) (F := Y.1)
-      (hF := Y.2) (U := W)
+    exact restrictToChartSchemeUnitIso_hom_toSheafify_one (B := B) (S := S) (hS := hS) (F := Y.obj)
+      (hF := Y.property) (U := W)
   case h₃ =>
     exact eqToHom_restrictToChartScheme_eq_atIdEtaleChart_unit_toSheafify W
 
+attribute [local irreducible] AlgebraicGeometry.Space.representedSmallEtaleEquivalence in
 /-- **θ carries the unit to the unit**: the reading of the unit section of `𝒪` on a chart,
 under the identification of the reading of `𝒪` with `𝒪`, is `1`. -/
-theorem chartSectionsReadingEquiv_unit_one (W : SmallEtale B S hS Y.1)
+theorem chartSectionsReadingEquiv_unit_one (W : SmallEtale B S hS Y.obj)
     (o : (structureRingSheaf B S hS Y).obj.obj (op W)) (ho : o = 1) :
     (schemeReadingChartIso (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS Y.1 Y.2).O))) W ≪≫
-      restrictToChartSchemeUnitIso B S hS Y.1 Y.2 W).hom.app ⊤
+        (smallEtaleRingedSite B S hS Y.obj Y.property).O))) W ≪≫
+      restrictToChartSchemeUnitIso B S hS Y.obj Y.property W).hom.app ⊤
         (chartSectionsReadingEquiv (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS Y.1 Y.2).O))) W o) = (1 : Γ(chartScheme W, ⊤)) := by
+        (smallEtaleRingedSite B S hS Y.obj Y.property).O))) W o) = (1 : Γ(chartScheme W, ⊤)) := by
   subst ho
   exact (congrArg _ (chartSectionsReadingEquiv_eq_inv _ W _)).trans
     (schemeReadingChartIso_unitIso_etaleTop_one W)
 
 /-- θ on `𝒪`, on a function times the unit section, read through the identification of the
 reading of `𝒪` with `𝒪`, is that function. -/
-theorem chartSectionsReadingEquiv_unit_smul (W : SmallEtale B S hS Y.1)
+theorem chartSectionsReadingEquiv_unit_smul (W : SmallEtale B S hS Y.obj)
     (c : Γ(chartScheme W, ⊤)) (o : (structureRingSheaf B S hS Y).obj.obj (op W)) (ho : o = 1) :
     (schemeReadingChartIso (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS Y.1 Y.2).O))) W ≪≫
-      restrictToChartSchemeUnitIso B S hS Y.1 Y.2 W).hom.app ⊤
+        (smallEtaleRingedSite B S hS Y.obj Y.property).O))) W ≪≫
+      restrictToChartSchemeUnitIso B S hS Y.obj Y.property W).hom.app ⊤
         (chartSectionsReadingEquiv (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS Y.1 Y.2).O))) W
+        (smallEtaleRingedSite B S hS Y.obj Y.property).O))) W
       (HSMul.hSMul (α := Γ(chartScheme W, ⊤))
         (β := (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS Y.1 Y.2).O))).val.obj (op W)) c o)) = c := by
+        (smallEtaleRingedSite B S hS Y.obj Y.property).O))).val.obj (op W)) c o)) = c := by
   refine (congrArg _ (chartSectionsReadingEquiv_smul (SheafOfModules.unit _) W c _)).trans ?_
   have h := scheme_modules_hom_app_smul_of_eq_one
-    (X := (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj W)) _ c _
+    (X := (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj W)) _ c _
     (chartSectionsReadingEquiv_unit_one W o ho)
   with_reducible exact h
 
 /-- **θ on `𝒪` is the identity**: every function on a chart, read through θ and the
 identification of the reading of `𝒪` with `𝒪`, is itself. -/
-theorem chartSectionsReadingEquiv_unit_apply (W : SmallEtale B S hS Y.1)
+theorem chartSectionsReadingEquiv_unit_apply (W : SmallEtale B S hS Y.obj)
     (r : (structureRingSheaf B S hS Y).obj.obj (op W)) :
     (schemeReadingChartIso (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS Y.1 Y.2).O))) W ≪≫
-      restrictToChartSchemeUnitIso B S hS Y.1 Y.2 W).hom.app ⊤
+        (smallEtaleRingedSite B S hS Y.obj Y.property).O))) W ≪≫
+      restrictToChartSchemeUnitIso B S hS Y.obj Y.property W).hom.app ⊤
         (chartSectionsReadingEquiv (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS Y.1 Y.2).O))) W r) = r := by
+        (smallEtaleRingedSite B S hS Y.obj Y.property).O))) W r) = r := by
   have h : r = HSMul.hSMul (α := Γ(chartScheme W, ⊤)) (β := (SheafOfModules.unit
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))).val.obj
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS Y.obj Y.property).O))).val.obj
         (op W)) r (1 : (structureRingSheaf B S hS Y).obj.obj (op W)) := (mul_one r).symm
   exact (congrArg _ (congrArg (chartSectionsReadingEquiv _ W) h)).trans
     (chartSectionsReadingEquiv_unit_smul W r 1 rfl)

@@ -46,6 +46,11 @@ uses no boundedness.
 * [Stacks Project, Tag 0DC9](https://stacks.math.columbia.edu/tag/0DC9)
 -/
 
+attribute [local instance]
+  CategoryTheory.SimplicialSemiRepresentable.hasLeftDerivedFunctor_transition
+open CategoryTheory.SimplicialSemiRepresentable in
+attribute [local instance] isIso_structureAugmentation_fSharpInverseImage_pretopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite

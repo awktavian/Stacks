@@ -207,7 +207,7 @@ theorem locallyFinite_codimensionZeroPoints_of_hasLocallyFiniteIrreducibleCompon
     {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hX : IsAlgebraicSpace B S hS X)
     (hfin : HasLocallyFiniteIrreducibleComponents B S hS X) :
     LocallyFinite (fun η : {x : points B S hS X // localRingDimension B S hS x = 0} =>
-      ({η.1} : Set (points B S hS X))) := by
+      ({η.val} : Set (points B S hS X))) := by
   intro x
   obtain ⟨W, b, hWaff, hbEt, w, hw⟩ := exists_affine_etale_chart_at_point B S hS X hX x
   have hb : IsEtale B S hS b := isEtale_of_presheaf_etale B S hS hbEt
@@ -226,7 +226,7 @@ theorem locallyFinite_codimensionZeroPoints_of_hasLocallyFiniteIrreducibleCompon
     (hkey.preimage (Subtype.val_injective.injOn)).subset ?_⟩
   rintro η ⟨z, hz, hzR⟩
   rw [Set.mem_singleton_iff] at hz
-  exact ⟨hz ▸ hzR, η.2⟩
+  exact ⟨hz ▸ hzR, η.property⟩
 
 /-! ### The presentation of the schematic locus at the codimension-zero points -/
 

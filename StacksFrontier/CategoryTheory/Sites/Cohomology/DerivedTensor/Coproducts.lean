@@ -103,9 +103,9 @@ theorem tensorComplexObj_map (K : CochainComplex (Modules R) ℤ)
       (CochainComplex.KFlatBifunctor.totFunctor
         (Stacks.SheafOfModules.Tensor.sheafTensor R) K).map g := by
   simp only [CochainComplex.KFlatBifunctor.totFunctor,
-    Stacks.SheafOfModules.Tensor.tensorComplex, Functor.map₂HomologicalComplexReg_obj_map,
-    HomologicalComplex.mapBifunctorMapReg, HomologicalComplex.mapBifunctorMap,
-    Functor.comp_map, CategoryTheory.Functor.map_id, NatTrans.id_app, Category.id_comp]
+    Stacks.SheafOfModules.Tensor.tensorComplex, HomologicalComplex.mapBifunctorMap,
+    Functor.comp_map, Functor.map₂HomologicalComplex_obj_map,
+    CategoryTheory.Functor.map_id, NatTrans.id_app, Category.id_comp]
   rfl
 
 /-- The identification of the previous lemma, read as an isomorphism of functors with identity

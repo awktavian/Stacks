@@ -120,10 +120,10 @@ limit-preservation condition of Stacks 07XL provides it. -/
 private theorem exists_descent_of_essSurj (p : X ⥤ 𝒞) [p.IsFibered]
     {I : Type v} [Category.{w} I] [IsCofiltered I] (E : I ⥤ 𝒞) (d : Cone E)
     (hes : (Deformation.Artin.colimitComparison p E d).EssSurj)
-    (i : I) (y : (𝟭 𝒞).Fiber (E.obj i)) (x : p.Fiber d.pt) (γ : p.obj x.1 ⟶ y.1)
+    (i : I) (y : (𝟭 𝒞).Fiber (E.obj i)) (x : p.Fiber d.pt) (γ : p.obj x.val ⟶ y.val)
     (hγ : (𝟭 𝒞).IsStronglyCartesian (d.π.app i) γ) :
     ∃ (i' : I) (j : i' ⟶ i) (x' : p.Fiber (E.obj i')) (xU : p.Fiber d.pt)
-      (δ : xU.1 ⟶ x'.1) (β : xU.1 ⟶ x.1) (γ' : p.obj x'.1 ⟶ y.1),
+      (δ : xU.val ⟶ x'.val) (β : xU.val ⟶ x.val) (γ' : p.obj x'.val ⟶ y.val),
       p.IsStronglyCartesian (d.π.app i') δ ∧
         p.IsHomLift (𝟙 d.pt) β ∧ IsIso β ∧
         (𝟭 𝒞).IsStronglyCartesian (E.map j) γ' ∧
@@ -141,22 +141,23 @@ private theorem exists_descent_of_essSurj (p : X ⥤ 𝒞) [p.IsFibered]
     ((Functor.chosenPullbacks p).objCompIso (d.π.app i') (E.map j₀) x₀).symm ≪≫
       eqToIso (congrArg (fun g => (Functor.chosenPullbacks p).obj g x₀) (d.w j₀)) ≪≫ ex
   have hγ' : (𝟭 𝒞).IsHomLift (E.map j)
-      (eqToHom ((Functor.chosenPullbacks p).obj (E.map j₀) x₀).2 ≫
-        E.map j ≫ eqToHom y.2.symm) :=
+      (eqToHom ((Functor.chosenPullbacks p).obj (E.map j₀) x₀).property ≫
+        E.map j ≫ eqToHom y.property.symm) :=
     IsHomLift.of_fac' (𝟭 𝒞) (E.map j) _
-      ((Functor.chosenPullbacks p).obj (E.map j₀) x₀).2 y.2 rfl
+      ((Functor.chosenPullbacks p).obj (E.map j₀) x₀).property y.property rfl
   have hδ : p.IsHomLift (d.π.app i')
       ((Functor.chosenPullbacks p).map (d.π.app i')
         ((Functor.chosenPullbacks p).obj (E.map j₀) x₀)) :=
     ((Functor.chosenPullbacks p).isStronglyCartesian _ _).toIsHomLift
-  have hβ : p.IsHomLift (𝟙 d.pt) (Functor.Fiber.fiberInclusion.map βf.hom) := βf.hom.2
+  have hβ : p.IsHomLift (𝟙 d.pt) (Functor.Fiber.fiberInclusion.map βf.hom) := βf.hom.property
   refine ⟨i', j, (Functor.chosenPullbacks p).obj (E.map j₀) x₀,
     (Functor.chosenPullbacks p).obj (d.π.app i')
       ((Functor.chosenPullbacks p).obj (E.map j₀) x₀),
     (Functor.chosenPullbacks p).map (d.π.app i')
       ((Functor.chosenPullbacks p).obj (E.map j₀) x₀),
     Functor.Fiber.fiberInclusion.map βf.hom,
-    eqToHom ((Functor.chosenPullbacks p).obj (E.map j₀) x₀).2 ≫ E.map j ≫ eqToHom y.2.symm,
+    eqToHom ((Functor.chosenPullbacks p).obj (E.map j₀) x₀).property ≫ E.map j ≫
+        eqToHom y.property.symm,
     (Functor.chosenPullbacks p).isStronglyCartesian _ _, hβ,
     ⟨Functor.Fiber.fiberInclusion.map βf.inv,
       by rw [← CategoryTheory.Functor.map_comp, Iso.hom_inv_id,
@@ -169,8 +170,8 @@ private theorem exists_descent_of_essSurj (p : X ⥤ 𝒞) [p.IsFibered]
     · have hcomp : (𝟭 𝒞).IsHomLift (d.π.app i' ≫ E.map j)
           (p.map ((Functor.chosenPullbacks p).map (d.π.app i')
               ((Functor.chosenPullbacks p).obj (E.map j₀) x₀)) ≫
-            (eqToHom ((Functor.chosenPullbacks p).obj (E.map j₀) x₀).2 ≫
-              E.map j ≫ eqToHom y.2.symm)) :=
+            (eqToHom ((Functor.chosenPullbacks p).obj (E.map j₀) x₀).property ≫
+              E.map j ≫ eqToHom y.property.symm)) :=
         have := hγ'
         have := hlift hδ
         inferInstance
@@ -196,7 +197,7 @@ theorem isLimitPreservingOnObjects_toTerminalCFG_of_isLimitPreserving
     BigFppfOver.IsLimitPreservingOnObjects.{u, v, w, u, u + 1} B S hS 𝒳
       (terminalCFG B S hS)
       (Bicategory.InducedBicategory.mkHom (toTerminalCFG B S hS 𝒳)) := by
-  have hfib : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
+  have hfib : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
   intro I _ _ D c hc i y x γ hγ
   have hEq : (Deformation.Artin.colimitComparison 𝒳.val.p
       (D ⋙ BigAffineFppf.inclusion B S hS)

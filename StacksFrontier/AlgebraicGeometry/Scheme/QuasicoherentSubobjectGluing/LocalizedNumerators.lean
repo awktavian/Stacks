@@ -111,7 +111,7 @@ theorem localized₀_eq_top_of_le {R : Type u} [CommRing R] {M : Type v} [AddCom
   have hcancel : (t : R) • IsLocalizedModule.mk' b x t = b x :=
     IsLocalizedModule.mk'_cancel' (S := q) (f := b) x t
   have hqmem : (u : R) * (s : R) * (t : R) ∈ q :=
-    mul_mem (mul_mem (hpq u.2) (hpq s.2)) t.2
+    mul_mem (mul_mem (hpq u.property) (hpq s.property)) t.property
   refine ⟨(u : R) • m, M'.smul_mem _ hm, ⟨_, hqmem⟩, ?_⟩
   change IsLocalizedModule.mk' b ((u : R) • m) (⟨_, hqmem⟩ : q)
       = IsLocalizedModule.mk' b x t

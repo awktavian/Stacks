@@ -48,8 +48,8 @@ The descent lemma is stated for a finite family of algebras rather than for a si
 flat algebra, because that is the shape a covering family of an affine chart comes in; the proof
 splits the unit of the product into the units of the factors, exactly as
 `Ideal.eq_of_le_of_forall_map_le`
-(`StacksFrontier/AlgebraicGeometry/Spaces/ClosedSubspaceFromQuasicoherentIdeal.lean`) does for a pair
-of nested ideals.  That lemma is the case of a submodule of the structure sheaf; the one here
+(`StacksFrontier/AlgebraicGeometry/Spaces/ClosedSubspaceFromQuasicoherentIdeal.lean`) does for a
+pair of nested ideals.  That lemma is the case of a submodule of the structure sheaf; the one here
 needs the base change presentation of the sections because the ambient module is arbitrary, and
 that is what `Module.Descent.mem_range_of_one_tmul_mem_range` supplies.
 
@@ -116,7 +116,7 @@ theorem Submodule.mem_of_forall_mem_span_image_of_bijective_liftBaseChange
     obtain ⟨s, hs⟩ := htL
     exact ⟨s, by
       rw [← hs]
-      exact (congrFun (LinearMap.baseChange_eq_ltensor (A := D i) N.subtype) s).symm⟩
+      exact (congrFun (LinearMap.baseChange_eq_lTensor (A := D i) N.subtype) s).symm⟩
   have step2 : (1 : ∀ i, D i) ⊗ₜ[C] x ∈
       LinearMap.range (LinearMap.lTensor (∀ i, D i) N.subtype) := by
     have h1 : (1 : ∀ i, D i) = ∑ i, Pi.single i (1 : D i) := by
@@ -145,9 +145,9 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 variable (X : AlgebraicSpaces B S hS)
 
 /-- Restriction of regular functions along a chart morphism. -/
-abbrev chartSectionsRestrict {U V : SmallEtale B S hS X.1} (mm : V ⟶ U) :
+abbrev chartSectionsRestrict {U V : SmallEtale B S hS X.obj} (mm : V ⟶ U) :
     chartSectionsRing B S hS X U →+* chartSectionsRing B S hS X V :=
-  ((smallEtaleRingSheaf B S hS X.1 X.2).obj.map mm.op).hom
+  ((smallEtaleRingSheaf B S hS X.obj X.property).obj.map mm.op).hom
 
 /-- Restriction of sections of an `𝒪_X`-module along a chart morphism, as a plain function.
 
@@ -155,26 +155,28 @@ The restriction map of a presheaf of modules lands in the restriction of scalars
 over the smaller chart, which has the same carrier; this is that map with its codomain spelled
 as the sections themselves. -/
 abbrev chartSectionsRestrictFun
-    (M : SheafOfModules.{m} (smallEtaleRingSheaf B S hS X.1 X.2))
-    {U V : SmallEtale B S hS X.1} (mm : V ⟶ U) :
+    (M : SheafOfModules.{m} (smallEtaleRingSheaf B S hS X.obj X.property))
+    {U V : SmallEtale B S hS X.obj} (mm : V ⟶ U) :
     M.val.obj (op U) → M.val.obj (op V) := fun v => M.val.map mm.op v
 
 /-- The algebra structure given by restriction along a chart morphism. -/
 @[instance_reducible]
-def chartSectionsRestrictAlgebra {U V : SmallEtale B S hS X.1} (mm : V ⟶ U) :
+def chartSectionsRestrictAlgebra {U V : SmallEtale B S hS X.obj} (mm : V ⟶ U) :
     Algebra (chartSectionsRing B S hS X U) (chartSectionsRing B S hS X V) :=
   (chartSectionsRestrict B S hS X mm).toAlgebra
 
 /-- The `𝒪_X(U)`-module structure on the sections over a smaller chart. -/
 @[instance_reducible]
-def chartSectionsRestrictModule (M : SheafOfModules.{m} (smallEtaleRingSheaf B S hS X.1 X.2))
-    {U V : SmallEtale B S hS X.1} (mm : V ⟶ U) :
+def chartSectionsRestrictModule (M : SheafOfModules.{m}
+    (smallEtaleRingSheaf B S hS X.obj X.property))
+    {U V : SmallEtale B S hS X.obj} (mm : V ⟶ U) :
     Module (chartSectionsRing B S hS X U) (M.val.obj (op V)) :=
   Module.compHom _ (chartSectionsRestrict B S hS X mm)
 
 /-- Restriction of sections along a chart morphism, as an `𝒪_X(U)`-linear map. -/
-def chartSectionsRestrictLinear (M : SheafOfModules.{m} (smallEtaleRingSheaf B S hS X.1 X.2))
-    {U V : SmallEtale B S hS X.1} (mm : V ⟶ U) :
+def chartSectionsRestrictLinear (M : SheafOfModules.{m}
+    (smallEtaleRingSheaf B S hS X.obj X.property))
+    {U V : SmallEtale B S hS X.obj} (mm : V ⟶ U) :
     letI := chartSectionsRestrictModule B S hS X M mm
     M.val.obj (op U) →ₗ[chartSectionsRing B S hS X U] M.val.obj (op V) :=
   (M.val.map mm.op).hom
@@ -182,21 +184,21 @@ def chartSectionsRestrictLinear (M : SheafOfModules.{m} (smallEtaleRingSheaf B S
 /-- `AlgebraicGeometry.Space.chartSections_isScalarTower` in the spelling of
 `AlgebraicGeometry.Space.chartSectionsRing`. -/
 theorem chartSectionsRestrict_isScalarTower
-    (M : SheafOfModules.{m} (smallEtaleRingSheaf B S hS X.1 X.2))
-    {U V : SmallEtale B S hS X.1} (mm : V ⟶ U) :
+    (M : SheafOfModules.{m} (smallEtaleRingSheaf B S hS X.obj X.property))
+    {U V : SmallEtale B S hS X.obj} (mm : V ⟶ U) :
     letI := chartSectionsRestrictAlgebra B S hS X mm
     letI := chartSectionsRestrictModule B S hS X M mm
     IsScalarTower (chartSectionsRing B S hS X U) (chartSectionsRing B S hS X V)
       (M.val.obj (op V)) :=
-  chartSections_isScalarTower (hF := X.2) M mm
+  chartSections_isScalarTower (hF := X.property) M mm
 
 /-- **A module cartesian on affine charts has, over a morphism of affine charts, a bijective
 base change comparison**, in the spelling of `AlgebraicGeometry.Space.chartSectionsRing`. -/
 theorem bijective_liftBaseChange_chartSectionsRestrictLinear
-    (M : SheafOfModules.{m} (smallEtaleRingSheaf B S hS X.1 X.2))
-    (hM : IsCartesianOnAffineCharts (hF := X.2) M) {U V : SmallEtale B S hS X.1}
-    (hU : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj U))
-    (hV : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj V))
+    (M : SheafOfModules.{m} (smallEtaleRingSheaf B S hS X.obj X.property))
+    (hM : IsCartesianOnAffineCharts (hF := X.property) M) {U V : SmallEtale B S hS X.obj}
+    (hU : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj U))
+    (hV : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj V))
     (mm : V ⟶ U) :
     letI := chartSectionsRestrictAlgebra B S hS X mm
     letI := chartSectionsRestrictModule B S hS X M mm
@@ -209,11 +211,11 @@ theorem bijective_liftBaseChange_chartSectionsRestrictLinear
 two affine charts is generated by the restrictions of the sections over the larger one**, in the
 spelling of `AlgebraicGeometry.Space.chartSectionsRing`. -/
 theorem chartSectionsIdeal_le_map_of_isCartesianOnAffineCharts
-    (I : (SheafOfModules.unit (smallEtaleRingSheaf B S hS X.1 X.2)).Submodule)
-    (hI : IsCartesianOnAffineCharts (hF := X.2) I.toSheafOfModules)
-    {U V : SmallEtale B S hS X.1}
-    (hU : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj U))
-    (hV : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj V))
+    (I : (SheafOfModules.unit (smallEtaleRingSheaf B S hS X.obj X.property)).Submodule)
+    (hI : IsCartesianOnAffineCharts (hF := X.property) I.toSheafOfModules)
+    {U V : SmallEtale B S hS X.obj}
+    (hU : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj U))
+    (hV : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj V))
     (mm : V ⟶ U) :
     chartSectionsIdeal B S hS X I V ≤
       Ideal.map (chartSectionsRestrict B S hS X mm) (chartSectionsIdeal B S hS X I U) :=
@@ -222,10 +224,10 @@ theorem chartSectionsIdeal_le_map_of_isCartesianOnAffineCharts
 /-- Every section over a chart lies in the span of the restrictions of the sections over a larger
 affine chart, as soon as the module is cartesian on affine charts. -/
 theorem mem_span_range_restrict_of_isCartesianOnAffineCharts
-    (M : SheafOfModules.{m} (smallEtaleRingSheaf B S hS X.1 X.2))
-    (hM : IsCartesianOnAffineCharts (hF := X.2) M) {U V : SmallEtale B S hS X.1}
-    (hU : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj U))
-    (hV : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj V))
+    (M : SheafOfModules.{m} (smallEtaleRingSheaf B S hS X.obj X.property))
+    (hM : IsCartesianOnAffineCharts (hF := X.property) M) {U V : SmallEtale B S hS X.obj}
+    (hU : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj U))
+    (hV : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj V))
     (mm : V ⟶ U) (w : M.val.obj (op V)) :
     w ∈ Submodule.span (chartSectionsRing B S hS X V)
       (Set.range (chartSectionsRestrictFun B S hS X M mm)) :=
@@ -240,22 +242,22 @@ larger one, a section of the module over the smaller chart is a combination of r
 sections over the larger one, and the product of two restrictions is the restriction of the
 product. -/
 theorem mem_span_image_restrict_of_mem_presheafIdealSmul
-    (I : (SheafOfModules.unit (smallEtaleRingSheaf B S hS X.1 X.2)).Submodule)
-    (M : SheafOfModules.{m} (smallEtaleRingSheaf B S hS X.1 X.2))
-    (hI : IsCartesianOnAffineCharts (hF := X.2) I.toSheafOfModules)
-    (hM : IsCartesianOnAffineCharts (hF := X.2) M) {U V : SmallEtale B S hS X.1}
-    (hU : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj U))
-    (hV : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj V))
+    (I : (SheafOfModules.unit (smallEtaleRingSheaf B S hS X.obj X.property)).Submodule)
+    (M : SheafOfModules.{m} (smallEtaleRingSheaf B S hS X.obj X.property))
+    (hI : IsCartesianOnAffineCharts (hF := X.property) I.toSheafOfModules)
+    (hM : IsCartesianOnAffineCharts (hF := X.property) M) {U V : SmallEtale B S hS X.obj}
+    (hU : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj U))
+    (hV : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj V))
     (mm : V ⟶ U) {y : M.val.obj (op V)}
-    (hy : y ∈ (Stacks.Sites.presheafIdealSmul (O := structureSheaf B S hS X.1 X.2) I
+    (hy : y ∈ (Stacks.Sites.presheafIdealSmul (O := structureSheaf B S hS X.obj X.property) I
       (⊤ : M.Submodule).toSubmodule).obj (op V)) :
     y ∈ Submodule.span (chartSectionsRing B S hS X V)
       (chartSectionsRestrictFun B S hS X M mm ''
-        ((Stacks.Sites.presheafIdealSmul (O := structureSheaf B S hS X.1 X.2) I
+        ((Stacks.Sites.presheafIdealSmul (O := structureSheaf B S hS X.obj X.property) I
           (⊤ : M.Submodule).toSubmodule).obj (op U) : Set (M.val.obj (op U)))) := by
   let P := Submodule.span (chartSectionsRing B S hS X V)
     (chartSectionsRestrictFun B S hS X M mm ''
-      ((Stacks.Sites.presheafIdealSmul (O := structureSheaf B S hS X.1 X.2) I
+      ((Stacks.Sites.presheafIdealSmul (O := structureSheaf B S hS X.obj X.property) I
         (⊤ : M.Submodule).toSubmodule).obj (op U) : Set (M.val.obj (op U))))
   have hQ : ∀ b : chartSectionsRing B S hS X U, b ∈ chartSectionsIdeal B S hS X I U →
       ∀ w : M.val.obj (op V), chartSectionsRestrict B S hS X mm b • w ∈ P := by
@@ -304,30 +306,30 @@ This is
 `AlgebraicGeometry.Space.SmallEtale.faithfullyFlat_pi_gamma_of_ofArrows_mem_fppfPrecoverage`
 at the slice over the chart, with the étale covering family read as an fppf one. -/
 theorem faithfullyFlat_pi_chartSectionsRing_of_ofArrows_mem_etalePrecoverage
-    {U : SmallEtale B S hS X.1} {ι : Type*} [Finite ι]
+    {U : SmallEtale B S hS X.obj} {ι : Type*} [Finite ι]
     (hU : IsAffine ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS X.1).obj U)))
-    (z : ι → SmallEtale B S hS X.1) (φ : ∀ i, z i ⟶ U)
+      ((SmallEtale.toOver B S hS X.obj).obj U)))
+    (z : ι → SmallEtale B S hS X.obj) (φ : ∀ i, z i ⟶ U)
     (hzaff : ∀ i, IsAffine ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS X.1).obj (z i))))
+      ((SmallEtale.toOver B S hS X.obj).obj (z i))))
     (hzet : Presieve.ofArrows
-        (fun i ↦ (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj (z i)))
+        (fun i ↦ (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj (z i)))
         (fun i ↦ (BigFppfOver.toScheme B S hS).map
-          ((SmallEtale.toOver B S hS X.1).map (φ i))) ∈
+          ((SmallEtale.toOver B S hS X.obj).map (φ i))) ∈
       Scheme.etalePrecoverage
-        ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj U))) :
+        ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj U))) :
     letI : ∀ i, Algebra (chartSectionsRing B S hS X U) (chartSectionsRing B S hS X (z i)) :=
       fun i ↦ chartSectionsRestrictAlgebra B S hS X (φ i)
     Module.FaithfullyFlat (chartSectionsRing B S hS X U)
       (∀ i, chartSectionsRing B S hS X (z i)) := by
   let algΓ : ∀ i, Algebra Γ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS X.1).obj (Over.mk (𝟙 U) : Over U).left), ⊤)
+      ((SmallEtale.toOver B S hS X.obj).obj (Over.mk (𝟙 U) : Over U).left), ⊤)
       Γ((BigFppfOver.toScheme B S hS).obj
-        ((SmallEtale.toOver B S hS X.1).obj (Over.mk (φ i) : Over U).left), ⊤) := fun i ↦
+        ((SmallEtale.toOver B S hS X.obj).obj (Over.mk (φ i) : Over U).left), ⊤) := fun i ↦
     ((BigFppfOver.toScheme B S hS).map
-      ((SmallEtale.toOver B S hS X.1).map (φ i))).appTop.hom.toAlgebra
+      ((SmallEtale.toOver B S hS X.obj).map (φ i))).appTop.hom.toAlgebra
   exact SmallEtale.faithfullyFlat_pi_gamma_of_ofArrows_mem_fppfPrecoverage
-    B S hS X.1 (fun i ↦ (Over.mk (φ i) : Over U))
+    B S hS X.obj (fun i ↦ (Over.mk (φ i) : Over U))
     (fun i ↦ (Over.homMk (φ i) (by simp) : (Over.mk (φ i) : Over U) ⟶ Over.mk (𝟙 U)))
     hU hzaff (Scheme.etalePrecoverage_le_fppfPrecoverage _ hzet) fun _ ↦ rfl
 
@@ -347,21 +349,21 @@ over `U` (`AlgebraicGeometry.Space.mem_span_image_restrict_of_mem_presheafIdealS
 sections over each member are the base change of the sections over `U`, so
 `Submodule.mem_of_forall_mem_span_image_of_bijective_liftBaseChange` descends the membership. -/
 theorem mem_presheafIdealSmul_of_mem_idealSmul_of_isAffine
-    (I : (SheafOfModules.unit (smallEtaleRingSheaf B S hS X.1 X.2)).Submodule)
-    (M : SheafOfModules.{u} (smallEtaleRingSheaf B S hS X.1 X.2))
-    (hI : IsCartesianOnAffineCharts (hF := X.2) I.toSheafOfModules)
-    (hM : IsCartesianOnAffineCharts (hF := X.2) M) (U : SmallEtale B S hS X.1)
-    (hU : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj U))
+    (I : (SheafOfModules.unit (smallEtaleRingSheaf B S hS X.obj X.property)).Submodule)
+    (M : SheafOfModules.{u} (smallEtaleRingSheaf B S hS X.obj X.property))
+    (hI : IsCartesianOnAffineCharts (hF := X.property) I.toSheafOfModules)
+    (hM : IsCartesianOnAffineCharts (hF := X.property) M) (U : SmallEtale B S hS X.obj)
+    (hU : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj U))
     {x : M.val.obj (op U)}
-    (hx : x ∈ (Stacks.Sites.idealSmul (O := structureSheaf B S hS X.1 X.2) I
+    (hx : x ∈ (Stacks.Sites.idealSmul (O := structureSheaf B S hS X.obj X.property) I
       (⊤ : M.Submodule)).obj (op U)) :
-    x ∈ (Stacks.Sites.presheafIdealSmul (O := structureSheaf B S hS X.1 X.2) I
+    x ∈ (Stacks.Sites.presheafIdealSmul (O := structureSheaf B S hS X.obj X.property) I
       (⊤ : M.Submodule).toSubmodule).obj (op U) := by
   obtain ⟨T, hT, hmem⟩ := (Stacks.Sites.mem_idealSmul_iff
-    (O := structureSheaf B S hS X.1 X.2) (M := M) (I := I) (N := (⊤ : M.Submodule))
+    (O := structureSheaf B S hS X.obj X.property) (M := M) (I := I) (N := (⊤ : M.Submodule))
     (Z := op U) (x := x)).1 hx
   obtain ⟨_, z, φ, hzaff, hzT, -, hzet⟩ :=
-    SmallEtale.exists_finite_affine_etale_ofArrows_le B S hS X.1 hU hT
+    SmallEtale.exists_finite_affine_etale_ofArrows_le B S hS X.obj hU hT
   let algz : ∀ i, Algebra (chartSectionsRing B S hS X U) (chartSectionsRing B S hS X (z i)) :=
     fun i ↦ chartSectionsRestrictAlgebra B S hS X (φ i)
   let modz : ∀ i, Module (chartSectionsRing B S hS X U) (M.val.obj (op (z i))) :=
@@ -381,15 +383,15 @@ theorem mem_presheafIdealSmul_of_mem_idealSmul_of_isAffine
 /-- **Membership in the product of a sheaf of ideals with a module is objectwise over an affine
 chart**, for a sheaf of ideals and a module cartesian on affine charts. -/
 theorem mem_idealSmul_iff_mem_presheafIdealSmul_of_isAffine
-    (I : (SheafOfModules.unit (smallEtaleRingSheaf B S hS X.1 X.2)).Submodule)
-    (M : SheafOfModules.{u} (smallEtaleRingSheaf B S hS X.1 X.2))
-    (hI : IsCartesianOnAffineCharts (hF := X.2) I.toSheafOfModules)
-    (hM : IsCartesianOnAffineCharts (hF := X.2) M) (U : SmallEtale B S hS X.1)
-    (hU : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj U))
+    (I : (SheafOfModules.unit (smallEtaleRingSheaf B S hS X.obj X.property)).Submodule)
+    (M : SheafOfModules.{u} (smallEtaleRingSheaf B S hS X.obj X.property))
+    (hI : IsCartesianOnAffineCharts (hF := X.property) I.toSheafOfModules)
+    (hM : IsCartesianOnAffineCharts (hF := X.property) M) (U : SmallEtale B S hS X.obj)
+    (hU : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj U))
     (x : M.val.obj (op U)) :
-    x ∈ (Stacks.Sites.idealSmul (O := structureSheaf B S hS X.1 X.2) I
+    x ∈ (Stacks.Sites.idealSmul (O := structureSheaf B S hS X.obj X.property) I
         (⊤ : M.Submodule)).obj (op U) ↔
-      x ∈ (Stacks.Sites.presheafIdealSmul (O := structureSheaf B S hS X.1 X.2) I
+      x ∈ (Stacks.Sites.presheafIdealSmul (O := structureSheaf B S hS X.obj X.property) I
         (⊤ : M.Submodule).toSubmodule).obj (op U) :=
   ⟨mem_presheafIdealSmul_of_mem_idealSmul_of_isAffine B S hS X I M hI hM U hU,
     fun hx => Stacks.SheafOfModules.le_sheafifySubmodule _ (op U) hx⟩
@@ -401,19 +403,20 @@ Quasi-coherence gives cartesianness on affine charts by the forward implication 
 Proposition 03DX (2) — `AlgebraicGeometry.Space.isCartesianOnAffineCharts_of_isQuasicoherentOnSite`
 — which is unconditional. -/
 theorem mem_presheafIdealSmul_of_mem_idealSmul_of_isQuasicoherentOnSite
-    (I : (SheafOfModules.unit (smallEtaleRingSheaf B S hS X.1 X.2)).Submodule)
-    (M : SheafOfModules.{u} (smallEtaleRingSheaf B S hS X.1 X.2))
+    (I : (SheafOfModules.unit (smallEtaleRingSheaf B S hS X.obj X.property)).Submodule)
+    (M : SheafOfModules.{u} (smallEtaleRingSheaf B S hS X.obj X.property))
     (hI : I.toSheafOfModules.IsQuasicoherentOnSite) (hM : M.IsQuasicoherentOnSite)
-    (U : SmallEtale B S hS X.1)
-    (hU : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj U))
+    (U : SmallEtale B S hS X.obj)
+    (hU : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj U))
     {x : M.val.obj (op U)}
-    (hx : x ∈ (Stacks.Sites.idealSmul (O := structureSheaf B S hS X.1 X.2) I
+    (hx : x ∈ (Stacks.Sites.idealSmul (O := structureSheaf B S hS X.obj X.property) I
       (⊤ : M.Submodule)).obj (op U)) :
-    x ∈ (Stacks.Sites.presheafIdealSmul (O := structureSheaf B S hS X.1 X.2) I
+    x ∈ (Stacks.Sites.presheafIdealSmul (O := structureSheaf B S hS X.obj X.property) I
       (⊤ : M.Submodule).toSubmodule).obj (op U) :=
   mem_presheafIdealSmul_of_mem_idealSmul_of_isAffine B S hS X I M
-    (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.1 X.2 I.toSheafOfModules hI)
-    (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.1 X.2 M hM) U hU hx
+    (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.obj X.property
+        I.toSheafOfModules hI)
+    (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.obj X.property M hM) U hU hx
 
 end
 

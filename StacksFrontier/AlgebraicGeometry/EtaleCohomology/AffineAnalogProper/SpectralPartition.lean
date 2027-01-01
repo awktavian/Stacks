@@ -39,7 +39,7 @@ open Set
 private lemma compact_piece {X : Type*} [TopologicalSpace X] {Z E : Set X}
     [CompactSpace Z] (h : IsClosed ((Subtype.val : Z → X) ⁻¹' E))
     (hEZ : E ⊆ Z) : IsCompact E := by
-  have him := h.isCompact.image continuous_subtype_val
+  have him := h.isCompact.image continuous_subtypeVal
   rwa [Set.image_preimage_eq_inter_range, Subtype.range_coe, inter_eq_left.mpr hEZ] at him
 
 private lemma generalizations_closed_constructible {X : Type*}
@@ -50,7 +50,7 @@ private lemma generalizations_closed_constructible {X : Type*}
       ⟨E, hE, rfl⟩
   rw [hS]
   exact @isClosed_sInter X (constructibleTopology X) S (fun U hU =>
-    ((hScompact U hU).2.isClopen_constructibleTopology (hScompact U hU).1).1)
+    ((hScompact U hU).2.isClopen_constructibleTopology_of_isOpen (hScompact U hU).1).1)
 
 private lemma piece_inter_generalizations {X : Type*} [TopologicalSpace X]
     {Z E F : Set X} (hunion : E ∪ F = Z) (hdisjoint : Disjoint E F)
@@ -101,7 +101,7 @@ private lemma disjoint_generalizationsOf_of_isConnected {X : Type*} [Topological
   have hAB : Aᶜ = B := by
     ext y
     simp only [A, B, Set.mem_compl_iff, Set.mem_preimage]
-    exact ⟨fun hy => (hunion.symm ▸ y.2.1 : (y : X) ∈ Z₁ ∪ Z₂).resolve_left hy,
+    exact ⟨fun hy => (hunion.symm ▸ y.property.1 : (y : X) ∈ Z₁ ∪ Z₂).resolve_left hy,
       fun hy hy₁ => Set.disjoint_left.mp hdisjoint hy₁ hy⟩
   have : ConnectedSpace C := isConnected_iff_connectedSpace.mp (hconnected x)
   have hAclopen : IsClopen A :=

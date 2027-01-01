@@ -65,7 +65,7 @@ def SheafDerivation.Fixes {k : Type u} [Field k] {X : Scheme.{u}} [X.Over (Spec 
     (D : SheafDerivation k X) (x : X) (hx : IsClosed ({x} : Set X)) : Prop :=
   ∀ (U : X.affineOpens) (s : Γ(X, U)),
     s ∈ (Scheme.IdealSheafData.vanishingIdeal ⟨{x}, hx⟩).ideal U →
-      D.d (X := Opposite.op U.1) s ∈ (Scheme.IdealSheafData.vanishingIdeal ⟨{x}, hx⟩).ideal U
+      D.d (X := Opposite.op U.val) s ∈ (Scheme.IdealSheafData.vanishingIdeal ⟨{x}, hx⟩).ideal U
 
 end Stacks.Curves
 

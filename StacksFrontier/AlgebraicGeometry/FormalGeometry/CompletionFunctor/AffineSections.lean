@@ -242,17 +242,18 @@ public theorem completionProjection_app_ker (X : Scheme.{u}) [IsLocallyNoetheria
     (I : X.IdealSheafData)
     (F : AlgebraicGeometry.SheafOfModules.CoherentModules X.ringCatSheaf) (n : ℕ)
     (U : X.affineOpens) :
-    LinearMap.ker ((completionProjection X I F n).val.app (op U.1)).hom =
+    LinearMap.ker ((completionProjection X I F n).val.app (op U.val)).hom =
       I.ideal U ^ (n + 1) • (⊤ : Submodule Γ(X, U) Γ(F.obj, U)) := by
   have : F.obj.IsCoherent := F.property
   have := isQuasicoherent_of_isCoherent F.obj
   ext s
-  show (completionProjection X I F n).val.app (op U.1) s = 0 ↔ _
+  change (completionProjection X I F n).val.app (op U.val) s = 0 ↔ _
   rw [completionProjection]
-  show (eqToHom (completionFunctor_obj X I F n).symm).val.app (op U.1)
-    ((cokernel.π (idealPowerMultiple I (n + 1) F.obj).ι).val.app (op U.1) s) = 0 ↔ _
-  refine Iff.trans (eqToHom_val_app_eq_zero_iff (completionFunctor_obj X I F n).symm U.1 _) ?_
-  refine Iff.trans (cokernel_π_app_eq_zero_iff F.obj (idealPowerMultiple I (n + 1) F.obj) U.1 s) ?_
+  change (eqToHom (completionFunctor_obj X I F n).symm).val.app (op U.val)
+    ((cokernel.π (idealPowerMultiple I (n + 1) F.obj).ι).val.app (op U.val) s) = 0 ↔ _
+  refine Iff.trans (eqToHom_val_app_eq_zero_iff (completionFunctor_obj X I F n).symm U.val _) ?_
+  refine Iff.trans (cokernel_π_app_eq_zero_iff F.obj (idealPowerMultiple I (n + 1) F.obj)
+      U.val s) ?_
   exact Iff.of_eq (congrArg (fun S => s ∈ S)
     (idealPowerMultiple_toSubmodule_obj_affine I (n + 1) F.obj U))
 
@@ -262,7 +263,7 @@ public theorem completionProjection_app_surjective (X : Scheme.{u}) [IsLocallyNo
     (I : X.IdealSheafData)
     (F : AlgebraicGeometry.SheafOfModules.CoherentModules X.ringCatSheaf) (n : ℕ)
     (U : X.affineOpens) :
-    Function.Surjective ((completionProjection X I F n).val.app (op U.1)) := by
+    Function.Surjective ((completionProjection X I F n).val.app (op U.val)) := by
   have : F.obj.IsCoherent := F.property
   have := isQuasicoherent_of_isCoherent F.obj
   have : (((completionFunctor X I).obj F).obj.obj (op n)).IsCoherent :=
@@ -278,9 +279,9 @@ public noncomputable def completionQuotientSectionsEquiv (X : Scheme.{u}) [IsLoc
     (F : AlgebraicGeometry.SheafOfModules.CoherentModules X.ringCatSheaf) (n : ℕ)
     (U : X.affineOpens) :
     (Γ(F.obj, U) ⧸ I.ideal U ^ (n + 1) • (⊤ : Submodule Γ(X, U) Γ(F.obj, U))) ≃ₗ[Γ(X, U)]
-      (((completionFunctor X I).obj F).obj.obj (op n)).val.obj (op U.1) :=
+      (((completionFunctor X I).obj F).obj.obj (op n)).val.obj (op U.val) :=
   let p : Γ(F.obj, U) →ₗ[Γ(X, U)] Γ(((completionFunctor X I).obj F).obj.obj (op n), U) :=
-    ((completionProjection X I F n).val.app (op U.1)).hom
+    ((completionProjection X I F n).val.app (op U.val)).hom
   have hker : I.ideal U ^ (n + 1) • (⊤ : Submodule Γ(X, U) Γ(F.obj, U)) = LinearMap.ker p :=
     (completionProjection_app_ker X I F n U).symm
   (Submodule.quotEquivOfEq _ _ hker).trans
@@ -293,7 +294,7 @@ public theorem completionQuotientSectionsEquiv_mk (X : Scheme.{u}) [IsLocallyNoe
     (F : AlgebraicGeometry.SheafOfModules.CoherentModules X.ringCatSheaf) (n : ℕ)
     (U : X.affineOpens) (x : Γ(F.obj, U)) :
     completionQuotientSectionsEquiv X I F n U (Submodule.Quotient.mk x) =
-      (completionProjection X I F n).val.app (op U.1) x := by
+      (completionProjection X I F n).val.app (op U.val) x := by
   simp only [completionQuotientSectionsEquiv]
   rfl
 
@@ -304,16 +305,16 @@ public theorem completionQuotientSectionsEquiv_naturality (X : Scheme.{u})
     (F : AlgebraicGeometry.SheafOfModules.CoherentModules X.ringCatSheaf) (U : X.affineOpens)
     {m n : ℕ} (h : m ≤ n)
     (x : Γ(F.obj, U) ⧸ I.ideal U ^ (n + 1) • (⊤ : Submodule Γ(X, U) Γ(F.obj, U))) :
-    (((completionFunctor X I).obj F).obj.map (homOfLE h).op).val.app (op U.1)
+    (((completionFunctor X I).obj F).obj.map (homOfLE h).op).val.app (op U.val)
         (completionQuotientSectionsEquiv X I F n U x) =
       completionQuotientSectionsEquiv X I F m U
         (Submodule.factorPow (I.ideal U) Γ(F.obj, U) (Nat.add_le_add_right h 1) x) := by
   induction x using Submodule.Quotient.induction_on with
   | H x =>
-    show _ = completionQuotientSectionsEquiv X I F m U (Submodule.Quotient.mk x)
+    change _ = completionQuotientSectionsEquiv X I F m U (Submodule.Quotient.mk x)
     rw [completionQuotientSectionsEquiv_mk, completionQuotientSectionsEquiv_mk]
     exact congrArg (fun f : F.obj ⟶ ((completionFunctor X I).obj F).obj.obj (op m) =>
-      f.val.app (op U.1) x) (completionProjection_naturality_le X I F h)
+      f.val.app (op U.val) x) (completionProjection_naturality_le X I F h)
 
 /-! ### The map to the limit of the completion -/
 

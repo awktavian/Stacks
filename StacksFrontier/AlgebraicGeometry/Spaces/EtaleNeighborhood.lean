@@ -196,12 +196,12 @@ theorem exists_common_refinement (U V : EtaleNeighborhood B S hS F hF x) :
         (V.toBase.app (Opposite.op x.val.siteObject))).inv
       ⟨⟨U.point, V.point⟩, by rw [U.point_comp, V.point_comp]⟩)
   have hpU_point : pU.hom.app (Opposite.op x.val.siteObject) point = U.point := by
-    show (pullback.fst U.toBase V.toBase).app (Opposite.op x.val.siteObject) point = _
+    change (pullback.fst U.toBase V.toBase).app (Opposite.op x.val.siteObject) point = _
     dsimp only [point]
     rw [← CategoryTheory.comp_apply, pullbackObjIso_inv_comp_fst]
     simp
   have hpV_point : pV.hom.app (Opposite.op x.val.siteObject) point = V.point := by
-    show (pullback.snd U.toBase V.toBase).app (Opposite.op x.val.siteObject) point = _
+    change (pullback.snd U.toBase V.toBase).app (Opposite.op x.val.siteObject) point = _
     dsimp only [point]
     rw [← CategoryTheory.comp_apply, pullbackObjIso_inv_comp_snd]
     simp
@@ -213,7 +213,7 @@ theorem exists_common_refinement (U V : EtaleNeighborhood B S hS F hF x) :
         (isEtale_of_isPullback B S hS pU pV f g hpb U.etale_toBase) V.etale_toBase
       point := point
       point_comp := by
-        show V.toBase.app (Opposite.op x.val.siteObject)
+        change V.toBase.app (Opposite.op x.val.siteObject)
           (pV.hom.app (Opposite.op x.val.siteObject) point) = x.val.value
         rw [hpV_point, V.point_comp] }
   refine ⟨W, ⟨⟨pU.hom, ?_, ?_⟩, ⟨pV.hom, rfl, ?_⟩⟩⟩
@@ -270,9 +270,9 @@ theorem exists_equalizing_refinement {U V : EtaleNeighborhood B S hS F hF x} (h�
   have hδ₂ : δ.hom ≫ t₂.hom = 𝟙 V.space := pullback.lift_snd _ _ _
   have hpointCone : pU ≫ m.hom = pV ≫ δ.hom := by
     apply pullback.hom_ext
-    · show pU ≫ m.hom ≫ t₁.hom = pV ≫ δ.hom ≫ t₁.hom
+    · change pU ≫ m.hom ≫ t₁.hom = pV ≫ δ.hom ≫ t₁.hom
       simp only [hmt₁, hδ₁, Category.comp_id, hpU]
-    · show pU ≫ m.hom ≫ t₂.hom = pV ≫ δ.hom ≫ t₂.hom
+    · change pU ≫ m.hom ≫ t₂.hom = pV ≫ δ.hom ≫ t₂.hom
       simp only [hmt₂, hδ₂, Category.comp_id, hpU]
   let pW : yoneda.obj A ⟶ W₀.obj := pullback.lift pU pV hpointCone
   have hpW₁ : pW ≫ w₁.hom = pU := pullback.lift_fst _ _ _
@@ -292,7 +292,7 @@ theorem exists_equalizing_refinement {U V : EtaleNeighborhood B S hS F hF x} (h�
       etale_toBase := hw₂base
       point := yonedaEquiv (X := A) (F := W₀.obj) pW
       point_comp := by
-        show (w₂.hom ≫ V.toBase).app (Opposite.op A)
+        change (w₂.hom ≫ V.toBase).app (Opposite.op A)
           (yonedaEquiv (X := A) (F := W₀.obj) pW) = x.val.value
         calc
           (w₂.hom ≫ V.toBase).app (Opposite.op A)
@@ -307,7 +307,7 @@ theorem exists_equalizing_refinement {U V : EtaleNeighborhood B S hS F hF x} (h�
   · calc
       w₁.hom ≫ U.toBase = w₁.hom ≫ (h₁.hom ≫ V.toBase) := by rw [← h₁.over]
       _ = w₂.hom ≫ V.toBase := by rw [← Category.assoc, hw₁h₁]
-  · show w₁.hom.app (Opposite.op A) (yonedaEquiv (X := A) (F := W₀.obj) pW) = U.point
+  · change w₁.hom.app (Opposite.op A) (yonedaEquiv (X := A) (F := W₀.obj) pW) = U.point
     rw [← yonedaEquiv_comp pW w₁.hom, hpW₁]
     exact Equiv.apply_symm_apply _ _
   · exact Hom.ext (hw₁h₁.trans hw₁h₂.symm)
@@ -358,7 +358,7 @@ theorem exists_smallEtaleNeighborhood_refinement (U : EtaleNeighborhood B S hS F
               U.etale_toBase V atlas hatlas_etale⟩
             point := pointV
             point_comp := ?_ }, ⟨{ hom := atlas, over := rfl, point_comp := hpointV }⟩⟩
-  show U.toBase.app (Opposite.op P) (atlas.app (Opposite.op P) pointV) = x.val.value
+  change U.toBase.app (Opposite.op P) (atlas.app (Opposite.op P) pointV) = x.val.value
   rw [hpointV]
   exact U.point_comp
 
@@ -397,8 +397,8 @@ private theorem fieldValue_map_eq {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B
 geometric point of `X`: the neighbourhood's algebraic space, with its étale structure
 morphism to `X`. -/
 def etaleSiteObjectOfNeighborhood (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (X : AlgebraicSpaces B S hS) (x : GeometricPoint B S hS X.1)
-    (U : EtaleNeighborhood B S hS X.1 X.2 x) :
+    (X : AlgebraicSpaces B S hS) (x : GeometricPoint B S hS X.obj)
+    (U : EtaleNeighborhood B S hS X.obj X.property x) :
     SpacesEtale B S hS X :=
   ⟨Over.mk (ObjectProperty.homMk U.toBase :
     (⟨U.space, U.isAlgebraicSpace⟩ : AlgebraicSpaces B S hS) ⟶ X),
@@ -408,14 +408,14 @@ def etaleSiteObjectOfNeighborhood (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B
 point `x`, regarded as an étale neighbourhood of `x`. This is inverse to
 `AlgebraicGeometry.Space.etaleSiteObjectOfNeighborhood` on the data. -/
 def etaleNeighborhoodOfSitePoint (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (X : AlgebraicSpaces B S hS) (x : GeometricPoint B S hS X.1)
+    (X : AlgebraicSpaces B S hS) (x : GeometricPoint B S hS X.obj)
     (V : SpacesEtale B S hS X)
-    (v : ((SpacesEtale.toSpaces B S hS X).obj V).1.obj (Opposite.op x.val.siteObject))
+    (v : ((SpacesEtale.toSpaces B S hS X).obj V).obj.obj (Opposite.op x.val.siteObject))
     (hv : (((SpacesEtale.inclusion B S hS X).obj V).hom.hom).app
       (Opposite.op x.val.siteObject) v = x.val.value) :
-    EtaleNeighborhood B S hS X.1 X.2 x where
-  space := ((SpacesEtale.toSpaces B S hS X).obj V).1
-  isAlgebraicSpace := ((SpacesEtale.toSpaces B S hS X).obj V).2
+    EtaleNeighborhood B S hS X.obj X.property x where
+  space := ((SpacesEtale.toSpaces B S hS X).obj V).obj
+  isAlgebraicSpace := ((SpacesEtale.toSpaces B S hS X).obj V).property
   toBase := (((SpacesEtale.inclusion B S hS X).obj V).hom).hom
   etale_toBase := V.property
   point := v
@@ -427,13 +427,13 @@ lift, is again an étale neighbourhood of `x`, and the covering arrow is a morph
 neighbourhoods. -/
 @[stacks 04JX]
 theorem exists_lift_to_etaleCovering (B : BigFppfSite.{u}) (S : Scheme.{u})
-    (hS : B.Contains S) (X : AlgebraicSpaces B S hS) (x : GeometricPoint B S hS X.1)
-    (U : EtaleNeighborhood B S hS X.1 X.2 x)
+    (hS : B.Contains S) (X : AlgebraicSpaces B S hS) (x : GeometricPoint B S hS X.obj)
+    (U : EtaleNeighborhood B S hS X.obj X.property x)
     (E : PreZeroHypercover.{u + 1} (etaleSiteObjectOfNeighborhood B S hS X x U))
     (hE : SpacesEtale.IsCovering B S hS X
       ⟨etaleSiteObjectOfNeighborhood B S hS X x U, E⟩) :
     ∃ i : E.I₀,
-      ∃ uiBar : ((SpacesEtale.toSpaces B S hS X).obj (E.X i)).1.obj
+      ∃ uiBar : ((SpacesEtale.toSpaces B S hS X).obj (E.X i)).obj.obj
         (Opposite.op x.val.siteObject),
       ∃ huiBar : (((SpacesEtale.inclusion B S hS X).obj (E.X i)).hom.hom).app
           (Opposite.op x.val.siteObject) uiBar = x.val.value,
@@ -461,9 +461,9 @@ theorem exists_lift_to_etaleCovering (B : BigFppfSite.{u}) (S : Scheme.{u})
       f uiToX U.toBase (E.X i).property U.etale_toBase hfg
   obtain ⟨ubar, _, hmap⟩ :=
     exists_geometricPoint_lift_of_isEtale B S hS
-      ((SpacesEtale.toSpaces B S hS X).obj (E.X i)).2
+      ((SpacesEtale.toSpaces B S hS X).obj (E.X i)).property
       ((SpacesEtale.toSpaces B S hS X).obj
-        (etaleSiteObjectOfNeighborhood B S hS X x U)).2
+        (etaleSiteObjectOfNeighborhood B S hS X x U)).property
       f hf xbarU y hpoint
   let hmapSite :=
     congrArg (fun q : FieldValuedPoint B S hS U.space ↦ Opposite.op q.siteObject) hmap
@@ -475,7 +475,7 @@ theorem exists_lift_to_etaleCovering (B : BigFppfSite.{u}) (S : Scheme.{u})
     simpa [xbarU, uval, FieldValuedPoint.siteObject] using hvalue
   have hUiToXPoint : uiToX.app (Opposite.op x.val.siteObject) uiBar = x.val.value := by
     rw [← hfg]
-    show U.toBase.app (Opposite.op x.val.siteObject)
+    change U.toBase.app (Opposite.op x.val.siteObject)
       (f.app (Opposite.op x.val.siteObject) uiBar) = x.val.value
     exact hvalueAtX ▸ U.point_comp
   exact ⟨i, uiBar, hUiToXPoint, ⟨f, hfg, hvalueAtX⟩, rfl⟩

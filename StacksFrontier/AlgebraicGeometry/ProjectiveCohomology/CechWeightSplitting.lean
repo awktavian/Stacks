@@ -102,7 +102,8 @@ as terms rather than rewritten with. No heartbeat option is raised anywhere in t
 `inter_coverObject_left` — rather than rebuilt. That layer was
 written for the Čech acyclicity of an injective sheaf of modules, and it is model-free: nothing
 in it mentions projective space.
-`StacksFrontier/AlgebraicGeometry/Cohomology/Cech/StandardCoverVanishing.lean` is the same crossing at
+`StacksFrontier/AlgebraicGeometry/Cohomology/Cech/StandardCoverVanishing.lean` is the same crossing
+at
 an affine cover, done with an isomorphism of terms instead of elementwise; the elementwise route is
 taken here because the weight splitting of `WeightSplitting.lean` is a statement about elements
 of the localizations.
@@ -220,7 +221,7 @@ def chartTransitionWeight {q r : ℕ} (s : Fin (r + 1) → Fin (n + 1))
     (t : Fin (q + 1) → Fin (n + 1)) (hst : Set.range s ⊆ Set.range t) :
     twistWeightSpan R s d →+ twistWeightSpan R t d where
   toFun z := ⟨chartTransition R s t hst (z : chartRing R s),
-    chartTransition_mem_twistWeightSpan R s t hst d z.2⟩
+    chartTransition_mem_twistWeightSpan R s t hst d z.property⟩
   map_zero' := Subtype.ext (map_zero (chartTransition R s t hst))
   map_add' _ _ := Subtype.ext (map_add (chartTransition R s t hst) _ _)
 

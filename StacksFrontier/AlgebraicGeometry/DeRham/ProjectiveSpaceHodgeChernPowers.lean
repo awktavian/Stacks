@@ -72,7 +72,6 @@ open Stacks.Cohomology.CechSheaf (SectionRing)
 universe u
 
 attribute [local instance] MvPolynomial.gradedAlgebra
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 namespace Stacks.AlgebraicGeometry.ProjectiveSpaceHodge
 

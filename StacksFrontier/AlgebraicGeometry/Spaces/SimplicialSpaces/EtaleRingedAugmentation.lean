@@ -94,8 +94,7 @@ theorem forget_map_commRingHomOfInjective {P Q R : Sheaf J CommRingCat.{u}} (i :
     (h : ∀ U x, i.hom.app U (f.hom.app U x) = g.hom.app U x) :
     (sheafCompose J (forget CommRingCat.{u})).map (commRingHomOfInjective i g f hi h) = f :=
   Sheaf.hom_ext (NatTrans.ext (funext fun _ => ConcreteCategory.hom_ext _ _ fun _ => by
-    dsimp [commRingHomOfInjective]
-    rfl))
+    dsimp [commRingHomOfInjective]))
 
 omit [J.HasSheafCompose (forget CommRingCat.{u})] in
 /-- The components of an isomorphism of sheaves of commutative rings are injective. -/
@@ -456,7 +455,7 @@ def etaleAugmentationSharp :
     (etaleComponentStructureSharp A (SimplexCategory.mk 0)) (etaleAugmentationSharpSet A)
     (etaleProjectionRing_zero_injective A)
     (fun U x => (etaleProjectionRing_apply A _ U _).trans
-      ((sheaf_comp_hom_app_apply _ _ U x).symm.trans
+      ((Sheaf.comp_hom_app_apply _ _ U x).symm.trans
         (ConcreteCategory.congr_hom (NatTrans.congr_app (congrArg InducedCategory.Hom.hom
           (etaleAugmentationSharpSet_comp_projection A (SimplexCategory.mk 0))) U) x)))
 
@@ -476,7 +475,7 @@ theorem etaleAugmentationSharp_comp_projectionRing (n : SimplexCategory) :
     (RingHom.ext fun x => ?_)))
   refine (Sheaf.commRing_comp_hom_app_apply _ _ U x).trans
     ((etaleProjectionRing_apply A n U _).trans ?_)
-  exact (sheaf_comp_hom_app_apply (etaleAugmentationSharpSet A)
+  exact (Sheaf.comp_hom_app_apply (etaleAugmentationSharpSet A)
       (pushforwardProjection (etaleSimplicialSite A).situation
         (Cat.of (SpacesEtale B S hS A.right)) (SpacesEtale.topology B S hS A.right)
         (etaleAugmentation A)

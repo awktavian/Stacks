@@ -86,9 +86,9 @@ lemma map_comp_preimageIsoPullback_inv (f : T ⟶ S) {U V : S.Opens} (h : U ≤ 
 
 section
 
-variable (f : T ⟶ S) (g : ∀ U : S.affineOpens, pullback f U.1.ι ⟶ Y)
-  (hg : ∀ (U V : S.affineOpens) (h : U.1 ≤ V.1),
-    pullback.map f U.1.ι f V.1.ι (𝟙 T) (S.homOfLE h) (𝟙 S) (by simp) (by simp) ≫ g V = g U)
+variable (f : T ⟶ S) (g : ∀ U : S.affineOpens, pullback f U.val.ι ⟶ Y)
+  (hg : ∀ (U V : S.affineOpens) (h : U.val ≤ V.val),
+    pullback.map f U.val.ι f V.val.ι (𝟙 T) (S.homOfLE h) (𝟙 S) (by simp) (by simp) ≫ g V = g U)
 
 include hg
 
@@ -103,7 +103,7 @@ noncomputable def glueOverAffinePullbacks : T ⟶ Y :=
 `g U`. -/
 @[reassoc]
 lemma fst_comp_glueOverAffinePullbacks (U : S.affineOpens) :
-    pullback.fst f U.1.ι ≫ glueOverAffinePullbacks f g hg = g U :=
+    pullback.fst f U.val.ι ≫ glueOverAffinePullbacks f g hg = g U :=
   Scheme.OpenCover.map_glueMorphismsOfLocallyDirected
     (S.directedAffineCover.pullback₁ f : T.OpenCover) g
     (fun {i j} hij => hg i j (leOfHom hij)) U
@@ -113,29 +113,29 @@ end
 /-- Two morphisms out of `T` which agree on the fibre product `T ×_S U` for every affine open
 `U` of `S` are equal. -/
 lemma hom_ext_of_affinePullbacks (f : T ⟶ S) {a b : T ⟶ Y}
-    (h : ∀ U : S.affineOpens, pullback.fst f U.1.ι ≫ a = pullback.fst f U.1.ι ≫ b) : a = b :=
+    (h : ∀ U : S.affineOpens, pullback.fst f U.val.ι ≫ a = pullback.fst f U.val.ι ≫ b) : a = b :=
   Scheme.Cover.hom_ext (S.directedAffineCover.pullback₁ f : T.OpenCover) a b h
 
 /-! ### Gluing over the preimages -/
 
 section
 
-variable (f : T ⟶ S) (g : ∀ U : S.affineOpens, (f ⁻¹ᵁ U.1).toScheme ⟶ Y)
-  (hg : ∀ (U V : S.affineOpens) (h : U.1 ≤ V.1), T.homOfLE (f.preimage_mono h) ≫ g V = g U)
+variable (f : T ⟶ S) (g : ∀ U : S.affineOpens, (f ⁻¹ᵁ U.val).toScheme ⟶ Y)
+  (hg : ∀ (U V : S.affineOpens) (h : U.val ≤ V.val), T.homOfLE (f.preimage_mono h) ≫ g V = g U)
 
 include hg
 
 /-- A morphism out of `T` assembled from morphisms on the preimages of the affine opens of `S`
 that are compatible with the inclusions between those preimages. -/
 noncomputable def glueOverAffinePreimages : T ⟶ Y :=
-  glueOverAffinePullbacks f (fun U => (preimageIsoPullback f U.1).inv ≫ g U) <| by
+  glueOverAffinePullbacks f (fun U => (preimageIsoPullback f U.val).inv ≫ g U) <| by
     intro U V h
     rw [← Category.assoc, map_comp_preimageIsoPullback_inv, Category.assoc, hg U V h]
 
 /-- The restriction of `glueOverAffinePreimages f g hg` to the preimage `f⁻¹(U)` is `g U`. -/
 @[reassoc]
 lemma ι_glueOverAffinePreimages (U : S.affineOpens) :
-    (f ⁻¹ᵁ U.1).ι ≫ glueOverAffinePreimages f g hg = g U := by
+    (f ⁻¹ᵁ U.val).ι ≫ glueOverAffinePreimages f g hg = g U := by
   rw [← preimageIsoPullback_hom_fst, Category.assoc, glueOverAffinePreimages,
     fst_comp_glueOverAffinePullbacks, Iso.hom_inv_id_assoc]
 
@@ -144,7 +144,7 @@ end
 /-- Two morphisms out of `T` which agree on the preimage of every affine open of `S` are
 equal. -/
 lemma hom_ext_of_affinePreimages (f : T ⟶ S) {a b : T ⟶ Y}
-    (h : ∀ U : S.affineOpens, (f ⁻¹ᵁ U.1).ι ≫ a = (f ⁻¹ᵁ U.1).ι ≫ b) : a = b := by
+    (h : ∀ U : S.affineOpens, (f ⁻¹ᵁ U.val).ι ≫ a = (f ⁻¹ᵁ U.val).ι ≫ b) : a = b := by
   refine hom_ext_of_affinePullbacks f fun U => ?_
   rw [← preimageIsoPullback_inv_comp_ι, Category.assoc, Category.assoc, h]
 

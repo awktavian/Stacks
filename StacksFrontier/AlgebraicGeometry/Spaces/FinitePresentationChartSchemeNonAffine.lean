@@ -106,24 +106,24 @@ sections with those of `M` over the étale chart
 `AlgebraicGeometry.Space.isAffine_chartScheme_openChartOfComparison`. -/
 theorem finitePresentation_sections_chartSchemeModule
     (hM : M.IsQuasicoherentOnSite) (hfp : SheafOfModules.IsFinitePresentationOnSite M)
-    (V : SmallEtale B S hS X.1) {W : (chartScheme V).Opens} (hW : IsAffineOpen W) :
+    (V : SmallEtale B S hS X.obj) {W : (chartScheme V).Opens} (hW : IsAffineOpen W) :
     Module.FinitePresentation ((chartScheme V).ringCatSheaf.obj.obj (op W))
       ((chartSchemeModule B S hS X M hM V).val.obj (op W)) := by
   let U := _root_.AlgebraicGeometry.SmallEtale.opensObj (associatedBigEtaleSite B) (chartScheme V)
     (chartFppfObject B S hS X V).left.property W
   have h0 := module_finitePresentation_sections_of_isFinitePresentationOnSite
-    (B := B) (S := S) (hS := hS) (F := X.1) (hF := X.2) M
+    (B := B) (S := S) (hS := hS) (F := X.obj) (hF := X.property) M
     hM hfp (openChartOfComparison B S hS X V W)
     (isAffine_chartScheme_openChartOfComparison B S hS X V hW)
   have h1 := Stacks.SheafOfModules.finitePresentation_sections_pushforward
     (𝟙 ((structureRingSheaf B S hS X).over V)) M
-    ((SmallEtale.chartLocalizationEquivalence B S hS X.1 V).functor.obj
+    ((SmallEtale.chartLocalizationEquivalence B S hS X.obj V).functor.obj
       ((representedSmallEtaleEquivalence B S hS (chartFppfObject B S hS X V)).inverse.obj
         U))
     Function.bijective_id h0
-  have hcont : (SmallEtale.chartLocalizationEquivalence B S hS X.1 V).functor.IsContinuous
-      (SmallEtale.topology B S hS (chartSpace B S hS X V).1)
-      ((SmallEtale.topology B S hS X.1).over V) :=
+  have hcont : (SmallEtale.chartLocalizationEquivalence B S hS X.obj V).functor.IsContinuous
+      (SmallEtale.topology B S hS (chartSpace B S hS X V).obj)
+      ((SmallEtale.topology B S hS X.obj).over V) :=
     isContinuous_chartLocalization_chartSpace B S hS X V
   have h2 := Stacks.SheafOfModules.finitePresentation_sections_pushforward
     (𝟙 (chartStructureRingSheaf B S hS X V)) (M.over V)
@@ -153,7 +153,7 @@ over each of them the sections of the chart restriction form a finitely presente
 implication (5) ⇒ (3) of Stacks 01XZ applies. -/
 theorem isFinitePresentation_chartSchemeModule
     (hM : M.IsQuasicoherentOnSite) (hfp : SheafOfModules.IsFinitePresentationOnSite M)
-    (V : SmallEtale B S hS X.1) :
+    (V : SmallEtale B S hS X.obj) :
     SheafOfModules.IsFinitePresentation (chartSchemeModule B S hS X M hM V) :=
   have _hq : SheafOfModules.IsQuasicoherent (chartSchemeModule B S hS X M hM V) :=
     isQuasicoherent_chartSchemeModule B S hS X M hM V
@@ -161,8 +161,8 @@ theorem isFinitePresentation_chartSchemeModule
     (fun W : (chartScheme V).affineOpens => (W : (chartScheme V).Opens))
     (TopologicalSpace.IsOpenCover.mk
       (_root_.AlgebraicGeometry.iSup_affineOpens_eq_top (chartScheme V)))
-    (fun W => W.2)
-    (fun W => finitePresentation_sections_chartSchemeModule B S hS X M hM hfp V W.2)
+    (fun W => W.property)
+    (fun W => finitePresentation_sections_chartSchemeModule B S hS X M hM hfp V W.property)
 
 end AlgebraicGeometry.Space
 

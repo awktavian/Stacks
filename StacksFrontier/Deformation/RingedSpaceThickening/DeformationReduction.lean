@@ -428,7 +428,7 @@ theorem back_sections (W : Opens D.cube.S₂'.carrier)
 abbrev baseIdealTranspose :
     AlgebraicGeometry.SheafOfModules.idealSheaf D.cube.t₁ ⟶
       (modulePushforward D.cube.h').obj (AlgebraicGeometry.SheafOfModules.idealSheaf D.cube.t₂) :=
-  (modulePullbackPushforwardAdjunction D.cube.h').homEquiv _ _ D.baseSq.idealMap.1
+  (modulePullbackPushforwardAdjunction D.cube.h').homEquiv _ _ D.baseSq.idealMap.val
 
 /-- The transposed ideal map of the square of bases, on sections. -/
 theorem idealι_baseIdealTranspose (W : Opens D.cube.S₁'.carrier)
@@ -486,9 +486,9 @@ theorem tripleTranspose_baseIdealMap :
   rw [homEquiv_homEquiv_modulePullbackCompUniq_inv, homEquiv_eqToHom_comp D.cube.base_comm,
     homEquiv_comp_modulePullbackCompUniq_hom]
   have e1 := (modulePullbackPushforwardAdjunction D.cube.t₂).homEquiv_naturality_left
-    D.baseSq.idealMap.1 ((modulePullbackPushforwardAdjunction D.cube.f₂).homEquiv _ _ D.c₂)
+    D.baseSq.idealMap.val ((modulePullbackPushforwardAdjunction D.cube.f₂).homEquiv _ _ D.c₂)
   have e2 := (modulePullbackPushforwardAdjunction D.cube.h').homEquiv_naturality_right
-    D.baseSq.idealMap.1 (doubleTranspose D.cube.f₂ D.cube.t₂ D.c₂)
+    D.baseSq.idealMap.val (doubleTranspose D.cube.f₂ D.cube.t₂ D.c₂)
   have e3 := (congrArg ((modulePullbackPushforwardAdjunction D.cube.h').homEquiv _ _) e1).trans e2
   simp only [Category.assoc]
   exact (congrArg (fun x => x ≫ _) e3).trans (Category.assoc _ _ _)

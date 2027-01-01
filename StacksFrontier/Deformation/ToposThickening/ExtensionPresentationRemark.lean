@@ -52,7 +52,7 @@ bijection of **Stacks 0GQ5**.
 @[expose] public noncomputable section
 
 open CategoryTheory
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (inverseImageCommRingFunctor)
 open Stacks.Sheaves.Differentials (sqZeroExtSheafInl)
 open Stacks.Sites.Conormal (IdealRestriction conormalDesc kernelIdeal kernelIdeal_le_comap
@@ -61,8 +61,6 @@ open Stacks.Sites.FreeAlgebra (underlyingPresheaf freeAlgebraSheaf freeAlgebraSh
   baseChange)
 
 universe t u v' u' w'
-
-attribute [local instance 5000] _root_.SheafOfModules.instAbelian
 
 /-! ### Composing a map out of a free algebra sheaf -/
 
@@ -121,7 +119,7 @@ namespace CompatibleFirstOrderThickening
 
 section Generators
 
-variable {X : RingedTopos.{u, u, u}} {B : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, u, u}} {B : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget RingCat.{u})]
   [B.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -163,9 +161,9 @@ include hα hbase in
 ideal. -/
 theorem generatorsLift_mem_kernelIdeal (U : X.Cᵒᵖ)
     (h : kernelIdeal (Stacks.SheafOfModules.presentation X.J A X.O a E α).hom U) :
-    ((P.generatorsLift E α' base).hom.app U).hom h.1 ∈ kernelIdeal P.reduction.hom U :=
+    ((P.generatorsLift E α' base).hom.app U).hom h.val ∈ kernelIdeal P.reduction.hom U :=
   kernelIdeal_le_comap _ P.reduction.hom (P.generatorsLift E α' base).hom
-    (hom_of_comp_eq (P.generatorsLift_comp_reduction hα hbase)) U h.2
+    (hom_of_comp_eq (P.generatorsLift_comp_reduction hα hbase)) U h.property
 
 /-- The map `𝒥(U) ⟶ 𝒢(U)` on sections determined by `α'`: apply the map `A[ℰ] ⟶ 𝒪'`, then
 read the result in the square-zero ideal, identified with `𝒢`. -/
@@ -173,7 +171,7 @@ def generatorsIdealRestriction :
     IdealRestriction.{u, u, u, u} (Stacks.SheafOfModules.presentation X.J A X.O a E α) S.G where
   app U :=
     { toFun := fun h ↦ P.kernelIdentification.app U
-        ⟨((P.generatorsLift E α' base).hom.app U).hom h.1,
+        ⟨((P.generatorsLift E α' base).hom.app U).hom h.val,
           P.generatorsLift_mem_kernelIdeal hα hbase U h⟩
       map_zero' :=
         Eq.trans
@@ -188,22 +186,22 @@ def generatorsIdealRestriction :
   app_smul U r h :=
     Eq.trans
       (congrArg (P.kernelIdentification.app U)
-        (Subtype.ext (map_mul ((P.generatorsLift E α' base).hom.app U).hom r h.1)))
+        (Subtype.ext (map_mul ((P.generatorsLift E α' base).hom.app U).hom r h.val)))
       (Eq.trans (P.kernelIdentification.app_smul U
           (((P.generatorsLift E α' base).hom.app U).hom r) _)
         (congrArg
           (· • P.kernelIdentification.app U
-            ⟨((P.generatorsLift E α' base).hom.app U).hom h.1,
+            ⟨((P.generatorsLift E α' base).hom.app U).hom h.val,
               P.generatorsLift_mem_kernelIdeal hα hbase U h⟩)
           (congrArg (fun t : _ ⟶ X.O ↦ (t.hom.app U).hom r)
             (P.generatorsLift_comp_reduction hα hbase))))
   app_map {U V} i h := by
     refine Eq.trans ?_
       (P.kernelIdentification.app_map i
-        ⟨((P.generatorsLift E α' base).hom.app U).hom h.1,
+        ⟨((P.generatorsLift E α' base).hom.app U).hom h.val,
           P.generatorsLift_mem_kernelIdeal hα hbase U h⟩)
     refine congrArg (P.kernelIdentification.app V) (Subtype.ext ?_)
-    exact NatTrans.naturality_apply (P.generatorsLift E α' base).hom i h.1
+    exact NatTrans.naturality_apply (P.generatorsLift E α' base).hom i h.val
 
 /-- On a local relation `h` of the presentation the restriction datum is `α'(h)`, read in the
 square-zero ideal and carried to `𝒢`. -/
@@ -211,7 +209,7 @@ theorem generatorsIdealRestriction_app (U : X.Cᵒᵖ)
     (h : kernelIdeal (Stacks.SheafOfModules.presentation X.J A X.O a E α).hom U) :
     (P.generatorsIdealRestriction hα hbase).app U h =
       P.kernelIdentification.app U
-        ⟨((P.generatorsLift E α' base).hom.app U).hom h.1,
+        ⟨((P.generatorsLift E α' base).hom.app U).hom h.val,
           P.generatorsLift_mem_kernelIdeal hα hbase U h⟩ :=
   rfl
 
@@ -231,7 +229,7 @@ end Generators
 
 section TrivialSolution
 
-variable {X : RingedTopos.{u, u, u}} {B : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, u, u}} {B : RingedSite.{u', v', w'}}
   [B.J.HasSheafCompose (forget RingCat.{w'})]
   [B.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
   {S : RingedToposExtensionProblem X B} (h : IsIso S.baseReduction)
@@ -256,7 +254,7 @@ end CompatibleFirstOrderThickening
 
 section Remark
 
-variable {X : RingedTopos.{u, u, u}} {B : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, u, u}} {B : RingedSite.{u', v', w'}}
   [B.J.HasSheafCompose (forget RingCat.{w'})]
   [B.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
   {f : RingedToposHom X B}
@@ -345,24 +343,24 @@ theorem generatorsPairDatum_conormalMap :
   refine Stacks.Sites.Conormal.conormal_hom_ext _ _ (fun U x ↦ ?_)
   refine (Stacks.Sites.Conormal.conormalDesc_toAssociatedModule _ _ _ U x).trans
     (Eq.trans ?_ (Stacks.Sites.Conormal.conormalDesc_toAssociatedModule _ _ _ U x).symm)
-  have hψ := baseChange_inverseImage_map_id_apply (f := f) E U x.1
+  have hψ := baseChange_inverseImage_map_id_apply (f := f) E U x.val
   let k : kernelIdeal (generatorsPairDatum Q E α α' hα).restrictedPresentation.hom U :=
-    ⟨x.1, (congrArg ((Stacks.SheafOfModules.presentation X.J
+    ⟨x.val, (congrArg ((Stacks.SheafOfModules.presentation X.J
       ((inverseImageCommRingFunctor f.toToposHom).obj B.O) X.O f.fSharpInverseImage E
-        α).hom.app U) hψ).trans x.2⟩
+        α).hom.app U) hψ).trans x.property⟩
   have hk : (baseChange X.J ((inverseImageCommRingFunctor f.toToposHom).map (𝟙 B.O))
-      E).hom.app U x.1 ∈ kernelIdeal (generatorsPairDatum Q E α α' hα).presentation.hom U :=
-    hψ.symm ▸ x.2
+      E).hom.app U x.val ∈ kernelIdeal (generatorsPairDatum Q E α α' hα).presentation.hom U :=
+    hψ.symm ▸ x.property
   have hx : x = ⟨_, hk⟩ := Subtype.ext hψ.symm
   rw [hx]
   refine (Stacks.Sites.Conormal.IdealRestriction.descend_app_mk
     (generatorsPairDatum Q E α α' hα).difference _ k hk).trans ?_
   refine ((generatorsPairDatum Q E α α' hα).difference_app_eq k 0 _ ?_ ?_).trans (sub_zero _)
   · refine ((ofTrivialBase f G).trivialSolution (IsIso.id B.O)).incl_zero.trans ?_
-    refine Eq.trans ?_ (congrArg (fun φ ↦ (φ.hom.app U).hom k.1)
+    refine Eq.trans ?_ (congrArg (fun φ ↦ (φ.hom.app U).hom k.val)
       (CompatibleFirstOrderThickening.PairDatum.lift₁_eq_of_trivialSolution
         (S := ofTrivialBase f G) (IsIso.id B.O) (generatorsPairDatum Q E α α' hα) rfl)).symm
-    exact ((congrArg (fun y ↦ ((sqZeroExtSheafInl X.O G).hom.app U).hom y) k.2).trans
+    exact ((congrArg (fun y ↦ ((sqZeroExtSheafInl X.O G).hom.app U).hom y) k.property).trans
       (map_zero _)).symm
   · exact (Q.incl_kernelPreimage _).trans
       (congrArg ((Q.generatorsLift E α' Q.baseMap).hom.app U) hψ)

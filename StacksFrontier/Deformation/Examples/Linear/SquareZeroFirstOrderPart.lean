@@ -105,7 +105,7 @@ theorem isScalarTower_ker (hret : ∀ r : k, algebraMap A k (algebraMap k A r) =
     IsScalarTower A k ↥(RingHom.ker (algebraMap A k)) := by
   refine IsScalarTower.of_algebraMap_smul fun a i => Subtype.ext ?_
   rw [Submodule.coe_smul_of_tower, Submodule.coe_smul, Algebra.smul_def, Algebra.smul_def]
-  exact (mul_mem_ker_eq_algebraMap_mul hret hsq a i.2).symm
+  exact (mul_mem_ker_eq_algebraMap_mul hret hsq a i.property).symm
 
 variable (N : Type v) [AddCommGroup N] [Module k N] [Module A N] [IsScalarTower A k N]
 
@@ -156,7 +156,7 @@ the scalar acts on the special fibre through the retraction, which kills it. -/
 theorem apply_smul_eq_zero (i : ↥(RingHom.ker (algebraMap A k))) (m : M) :
     f ((i : A) • m) = 0 := by
   rw [map_smul, ← IsScalarTower.algebraMap_smul k (i : A) (f m),
-    RingHom.mem_ker.mp i.2, zero_smul]
+    RingHom.mem_ker.mp i.property, zero_smul]
 
 variable [Module k M] [IsScalarTower k A M] [Module.Flat A M]
 
@@ -238,7 +238,7 @@ variable {k : Type w} [CommRing k]
 with the two retractions onto `k`. -/
 def kerMap (φ : A →ₐ[k] B) (hφ : ∀ a : A, algebraMap B k (φ a) = algebraMap A k a) :
     ↥(RingHom.ker (algebraMap A k)) →ₗ[k] ↥(RingHom.ker (algebraMap B k)) where
-  toFun i := ⟨φ (i : A), by rw [RingHom.mem_ker, hφ, RingHom.mem_ker.mp i.2]⟩
+  toFun i := ⟨φ (i : A), by rw [RingHom.mem_ker, hφ, RingHom.mem_ker.mp i.property]⟩
   map_add' i j := Subtype.ext (map_add φ (i : A) (j : A))
   map_smul' r i := Subtype.ext (map_smul φ r (i : A))
 
@@ -273,8 +273,7 @@ theorem coe_kerEquiv_map
     ((kerEquiv hretB hsqB hf' (LinearMap.rTensor N (kerMap φ hφ) t) :
         ↥(LinearMap.ker f')) : M') =
       g ((kerEquiv hretA hsqA hf t : ↥(LinearMap.ker f)) : M) := by
-  induction t using TensorProduct.induction_on with
-  | zero => simp
+  induction t using TensorProduct.inductionOn with
   | tmul i n =>
       obtain ⟨m, rfl⟩ := surjective_of_isBaseChange hretA hf n
       rw [coe_kerEquiv_tmul hretA hsqA hf i m, hg, LinearMap.rTensor_tmul, ← hcomm m,

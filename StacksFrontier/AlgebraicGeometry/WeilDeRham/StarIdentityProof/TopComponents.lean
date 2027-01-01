@@ -41,9 +41,8 @@ open scoped Stacks.StandardDerivedModel
 
 universe u
 
-attribute [local implicit_reducible] TopCat.Sheaf CategoryTheory.sheafCompose structureSheafRing
-  AlgebraicGeometry.SheafedSpace.sheaf AlgebraicGeometry.SheafOfModules.baseRingedSpace
-  Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local implicit_reducible] structureSheafRing
+  AlgebraicGeometry.SheafOfModules.baseRingedSpace Stacks.SheafOfModules.Tensor.ringSheaf
 
 namespace Stacks.WeilDeRham
 
@@ -80,28 +79,29 @@ abbrev fstProjection (n : ℤ) :
     (pullback.fst f f) (IsPullback.of_hasPullback f f) n
 
 /-- `Stacks.WeilDeRham.sndProjection` kills the Künneth summands `(p, q)` with `p > 0`. -/
-theorem sndProjection_kunnethIncl_of_pos (n : ℕ) (k : deRhamBoxIndex n) (hk : 0 < k.1.1)
+theorem sndProjection_kunnethIncl_of_pos (n : ℕ) (k : deRhamBoxIndex n) (hk : 0 < k.val.1)
     (U : (pullback f f).Opensᵒᵖ)
     (y : ((Scheme.Modules.pullback (pullback.fst f f)).obj
-      (relativeDifferentialForms f (k.1.1 : ℤ))).val.obj U)
+      (relativeDifferentialForms f (k.val.1 : ℤ))).val.obj U)
     (z : ((Scheme.Modules.pullback (pullback.snd f f)).obj
-      (relativeDifferentialForms f (k.1.2 : ℤ))).val.obj U) :
+      (relativeDifferentialForms f (k.val.2 : ℤ))).val.obj U) :
     (sndProjection f (n : ℤ)).val.app U
-      ((kunnethIncl f n k).val.app U (kunnethTmul f k.1.1 k.1.2 U y z)) = 0 := by
+      ((kunnethIncl f n k).val.app U (kunnethTmul f k.val.1 k.val.2 U y z)) = 0 := by
   have hT : (formsToRelativeOverApp f (pullback.fst f f) (pullback.fst f f ≫ f) rfl
-      (n : ℤ)).val.app U ((kunnethIncl f n k).val.app U (kunnethTmul f k.1.1 k.1.2 U y z)) = 0 := by
+      (n : ℤ)).val.app U ((kunnethIncl f n k).val.app U
+          (kunnethTmul f k.val.1 k.val.2 U y z)) = 0 := by
     have h₁ := kunnethIncl_apply f n k U y z
     have hz : (formsToRelativeOverApp f (pullback.fst f f) (pullback.fst f f ≫ f) rfl
-        (k.1.1 : ℤ)).val.app U ((fstForms f (k.1.1 : ℤ)).val.app U y) = 0 :=
+        (k.val.1 : ℤ)).val.app U ((fstForms f (k.val.1 : ℤ)).val.app U y) = 0 :=
       congrArg (fun φ => φ.val.app U y)
         (relativeDifferentialFormsMap_comp_formsToRelativeOver_self f (pullback.fst f f)
-          (pullback.fst f f ≫ f) rfl (Category.comp_id _).symm k.1.1 hk)
-    refine eq_of_heq ((unitalHom_app_heq _ _ (show (n : ℤ) = (k.1.1 : ℤ) + (k.1.2 : ℤ) by
-      have : k.1.1 + k.1.2 = n := k.2; omega)
-      (by rw [h₁]; exact eqToHom_val_app_heq_nat _ k.2 _ _)).trans ?_)
+          (pullback.fst f f ≫ f) rfl (Category.comp_id _).symm k.val.1 hk)
+    refine eq_of_heq ((unitalHom_app_heq _ _ (show (n : ℤ) = (k.val.1 : ℤ) + (k.val.2 : ℤ) by
+      have : k.val.1 + k.val.2 = n := k.property; omega)
+      (by rw [h₁]; exact eqToHom_val_app_heq_nat _ k.property _ _)).trans ?_)
     refine (heq_of_eq (((formsToRelativeOver f (pullback.fst f f) (pullback.fst f f ≫ f)
       rfl).map_mul _ _ U _ _).trans ?_)).trans
-        (zero_heq_zero _ (by have : k.1.1 + k.1.2 = n := k.2; omega))
+        (zero_heq_zero _ (by have : k.val.1 + k.val.2 = n := k.property; omega))
     rw [hz, map_zero]
     rfl
   have := isIso_relativeDifferentialFormsMap_of_isPullback f (pullback.fst f f) (pullback.snd f f)
@@ -212,7 +212,7 @@ theorem kunnethProj_wedge_fstForms_zero (e n : ℕ) (U : (pullback f f).Opensᵒ
       (kunnethTmul f 0 n U y z) = r • (sndForms f (n : ℤ)).val.app U z := by
     refine eq_of_heq ((heq_of_eq (kunnethIncl_apply f n (deRhamBoxIndexMk 0 n n (zero_add n))
       U y z)).trans ((eqToHom_val_app_heq_nat _ (zero_add n) _ _).trans ?_))
-    show HEq (wedgeW f ((0 : ℕ) : ℤ) (n : ℤ) U ((fstForms f ((0 : ℕ) : ℤ)).val.app U y)
+    change HEq (wedgeW f ((0 : ℕ) : ℤ) (n : ℤ) U ((fstForms f ((0 : ℕ) : ℤ)).val.app U y)
       ((sndForms f (n : ℤ)).val.app U z)) _
     rw [hrΩ, Stacks.BilinearMap.map_smul_left]
     exact smul_heq_smul _ (by push_cast; ring) r
@@ -267,14 +267,14 @@ theorem kunnethProj_wedge_fstForms (e n : ℕ) (k : deRhamBoxIndex n) (U : (pull
     (x : ((Scheme.Modules.pullback (pullback.fst f f)).obj
       (relativeDifferentialForms f (e : ℤ))).val.obj U)
     (y : ((Scheme.Modules.pullback (pullback.fst f f)).obj
-      (relativeDifferentialForms f (k.1.1 : ℤ))).val.obj U)
+      (relativeDifferentialForms f (k.val.1 : ℤ))).val.obj U)
     (z : ((Scheme.Modules.pullback (pullback.snd f f)).obj
-      (relativeDifferentialForms f (k.1.2 : ℤ))).val.obj U) :
+      (relativeDifferentialForms f (k.val.2 : ℤ))).val.obj U) :
     (kunnethProj f (e + n) (deRhamBoxIndexMk e n (e + n) rfl)).val.app U
         (wedgeW f (e : ℤ) (n : ℤ) U ((fstForms f (e : ℤ)).val.app U x)
-          ((kunnethIncl f n k).val.app U (kunnethTmul f k.1.1 k.1.2 U y z))) =
+          ((kunnethIncl f n k).val.app U (kunnethTmul f k.val.1 k.val.2 U y z))) =
       kunnethTmul f e n U x ((sndProjection f (n : ℤ)).val.app U
-        ((kunnethIncl f n k).val.app U (kunnethTmul f k.1.1 k.1.2 U y z))) := by
+        ((kunnethIncl f n k).val.app U (kunnethTmul f k.val.1 k.val.2 U y z))) := by
   obtain ⟨⟨p, q⟩, hpq⟩ := k
   have hpq' : p + q = n := hpq
   rcases Nat.eq_zero_or_pos p with rfl | hp
@@ -284,7 +284,7 @@ theorem kunnethProj_wedge_fstForms (e n : ℕ) (k : deRhamBoxIndex n) (U : (pull
     have hne :
         deRhamBoxIndexMk (e + p) q (e + n) (by omega) ≠ deRhamBoxIndexMk e n (e + n) rfl := by
       intro h
-      have := congrArg (fun k : deRhamBoxIndex (e + n) => k.1.1) h
+      have := congrArg (fun k : deRhamBoxIndex (e + n) => k.val.1) h
       simp at this
       omega
     refine (kunnethProj_kunnethIncl_apply_of_ne f (e + n) hne U _).trans ?_
@@ -307,18 +307,18 @@ theorem fstForms_mul_kunnethProj (e n : ℕ) :
   refine Stacks.SheafOfModules.TopWedge.tensorSheaf_hom_ext_right (Osharp := (pullback f f).sheaf)
     (F := (Scheme.Modules.pullback (pullback.fst f f)).obj (relativeDifferentialForms f (e : ℤ)))
     (G := (Scheme.Modules.pullback (pullback.fst f f)).obj
-      (relativeDifferentialForms f (k.1.1 : ℤ)))
+      (relativeDifferentialForms f (k.val.1 : ℤ)))
     (H := (Scheme.Modules.pullback (pullback.snd f f)).obj
-      (relativeDifferentialForms f (k.1.2 : ℤ))) fun U x y z => ?_
+      (relativeDifferentialForms f (k.val.2 : ℤ))) fun U x y z => ?_
   have l1 := sheafTensor_obj_map_val_app_unit (pullback f f).sheaf
     ((Scheme.Modules.pullback (pullback.fst f f)).obj (relativeDifferentialForms f (e : ℤ)))
-    (kunnethIncl f n k) U x (kunnethTmul f k.1.1 k.1.2 U y z)
+    (kunnethIncl f n k) U x (kunnethTmul f k.val.1 k.val.2 U y z)
   have l4 := sheafTensor_obj_map_val_app_unit (pullback f f).sheaf
     ((Scheme.Modules.pullback (pullback.fst f f)).obj (relativeDifferentialForms f (e : ℤ)))
     (sndProjection f (n : ℤ)) U x
-    ((kunnethIncl f n k).val.app U (kunnethTmul f k.1.1 k.1.2 U y z))
+    ((kunnethIncl f n k).val.app U (kunnethTmul f k.val.1 k.val.2 U y z))
   refine (kunnethProj_mulSheaf_apply f e n _ (fstForms f (e : ℤ)) (kunnethIncl f n k) U x
-    (kunnethTmul f k.1.1 k.1.2 U y z)).trans ?_
+    (kunnethTmul f k.val.1 k.val.2 U y z)).trans ?_
   refine (kunnethProj_wedge_fstForms f e n k U x y z).trans ?_
   refine Eq.trans ?_ (congrArg (fun t => (((sheafTensor (pullback f f).sheaf).obj
     ((Scheme.Modules.pullback (pullback.fst f f)).obj (relativeDifferentialForms f (e : ℤ)))).map
@@ -326,30 +326,31 @@ theorem fstForms_mul_kunnethProj (e n : ℕ) :
   exact l4.symm
 
 /-- `Stacks.WeilDeRham.fstProjection` kills the Künneth summands `(p, q)` with `q > 0`. -/
-theorem fstProjection_kunnethIncl_of_pos (n : ℕ) (k : deRhamBoxIndex n) (hk : 0 < k.1.2)
+theorem fstProjection_kunnethIncl_of_pos (n : ℕ) (k : deRhamBoxIndex n) (hk : 0 < k.val.2)
     (U : (pullback f f).Opensᵒᵖ)
     (y : ((Scheme.Modules.pullback (pullback.fst f f)).obj
-      (relativeDifferentialForms f (k.1.1 : ℤ))).val.obj U)
+      (relativeDifferentialForms f (k.val.1 : ℤ))).val.obj U)
     (z : ((Scheme.Modules.pullback (pullback.snd f f)).obj
-      (relativeDifferentialForms f (k.1.2 : ℤ))).val.obj U) :
+      (relativeDifferentialForms f (k.val.2 : ℤ))).val.obj U) :
     (fstProjection f (n : ℤ)).val.app U
-      ((kunnethIncl f n k).val.app U (kunnethTmul f k.1.1 k.1.2 U y z)) = 0 := by
+      ((kunnethIncl f n k).val.app U (kunnethTmul f k.val.1 k.val.2 U y z)) = 0 := by
   have hT : (formsToRelativeOverApp f (pullback.snd f f) (pullback.fst f f ≫ f)
       pullback.condition.symm (n : ℤ)).val.app U
-      ((kunnethIncl f n k).val.app U (kunnethTmul f k.1.1 k.1.2 U y z)) = 0 := by
+      ((kunnethIncl f n k).val.app U (kunnethTmul f k.val.1 k.val.2 U y z)) = 0 := by
     have h₁ := kunnethIncl_apply f n k U y z
     have hz : (formsToRelativeOverApp f (pullback.snd f f) (pullback.fst f f ≫ f)
-        pullback.condition.symm (k.1.2 : ℤ)).val.app U ((sndForms f (k.1.2 : ℤ)).val.app U z) = 0 :=
+        pullback.condition.symm (k.val.2 : ℤ)).val.app U ((sndForms f (k.val.2 : ℤ)).val.app U
+            z) = 0 :=
       congrArg (fun φ => φ.val.app U z)
         (relativeDifferentialFormsMap_comp_formsToRelativeOver_self f (pullback.snd f f)
           (pullback.fst f f ≫ f) pullback.condition.symm
-          (pullback.condition.symm.trans (Category.comp_id _).symm) k.1.2 hk)
-    refine eq_of_heq ((unitalHom_app_heq _ _ (show (n : ℤ) = (k.1.1 : ℤ) + (k.1.2 : ℤ) by
-      have : k.1.1 + k.1.2 = n := k.2; omega)
-      (by rw [h₁]; exact eqToHom_val_app_heq_nat _ k.2 _ _)).trans ?_)
+          (pullback.condition.symm.trans (Category.comp_id _).symm) k.val.2 hk)
+    refine eq_of_heq ((unitalHom_app_heq _ _ (show (n : ℤ) = (k.val.1 : ℤ) + (k.val.2 : ℤ) by
+      have : k.val.1 + k.val.2 = n := k.property; omega)
+      (by rw [h₁]; exact eqToHom_val_app_heq_nat _ k.property _ _)).trans ?_)
     refine (heq_of_eq (((formsToRelativeOver f (pullback.snd f f) (pullback.fst f f ≫ f)
       pullback.condition.symm).map_mul _ _ U _ _).trans ?_)).trans
-        (zero_heq_zero _ (by have : k.1.1 + k.1.2 = n := k.2; omega))
+        (zero_heq_zero _ (by have : k.val.1 + k.val.2 = n := k.property; omega))
     rw [hz, map_zero]
   have := isIso_relativeDifferentialFormsMap_of_isPullback f (pullback.snd f f) (pullback.fst f f)
     (IsPullback.of_hasPullback f f) (n : ℤ)
@@ -379,7 +380,7 @@ theorem kunnethIncl_right_zero (n : ℕ) (U : (pullback f f).Opensᵒᵖ)
     (kunnethIncl f n (deRhamBoxIndexMk n 0 n rfl)).val.app U (kunnethTmul f n 0 U y z) =
       r • (fstForms f (n : ℤ)).val.app U y := by
   refine (kunnethIncl_apply f n (deRhamBoxIndexMk n 0 n rfl) U y z).trans ?_
-  show wedgeW f (n : ℤ) ((0 : ℕ) : ℤ) U ((fstForms f (n : ℤ)).val.app U y)
+  change wedgeW f (n : ℤ) ((0 : ℕ) : ℤ) U ((fstForms f (n : ℤ)).val.app U y)
     ((sndForms f ((0 : ℕ) : ℤ)).val.app U z) = _
   rw [hr, Stacks.BilinearMap.map_smul_right]
   exact congrArg (r • ·) (eq_of_heq
@@ -393,17 +394,17 @@ theorem kunnethProj_wedge_sndForms (e n : ℕ) (k : deRhamBoxIndex n) (U : (pull
     (x : ((Scheme.Modules.pullback (pullback.snd f f)).obj
       (relativeDifferentialForms f (e : ℤ))).val.obj U)
     (y : ((Scheme.Modules.pullback (pullback.fst f f)).obj
-      (relativeDifferentialForms f (k.1.1 : ℤ))).val.obj U)
+      (relativeDifferentialForms f (k.val.1 : ℤ))).val.obj U)
     (z : ((Scheme.Modules.pullback (pullback.snd f f)).obj
-      (relativeDifferentialForms f (k.1.2 : ℤ))).val.obj U) :
+      (relativeDifferentialForms f (k.val.2 : ℤ))).val.obj U) :
     (kunnethProj f (e + n) (deRhamBoxIndexMk n e (e + n) (Nat.add_comm n e))).val.app U
         (wedgeW f (e : ℤ) (n : ℤ) U ((sndForms f (e : ℤ)).val.app U x)
-          ((kunnethIncl f n k).val.app U (kunnethTmul f k.1.1 k.1.2 U y z))) =
+          ((kunnethIncl f n k).val.app U (kunnethTmul f k.val.1 k.val.2 U y z))) =
       ((-1 : ℤ) ^ (e * n)) • kunnethTmul f n e U ((fstProjection f (n : ℤ)).val.app U
-        ((kunnethIncl f n k).val.app U (kunnethTmul f k.1.1 k.1.2 U y z))) x := by
+        ((kunnethIncl f n k).val.app U (kunnethTmul f k.val.1 k.val.2 U y z))) x := by
   have hcomm := AlgebraicGeometry.SheafOfModules.formProduct_comm
     (deRhamAlgebras (pullback.fst f f ≫ f)) e n U ((sndForms f (e : ℤ)).val.app U x)
-    ((kunnethIncl f n k).val.app U (kunnethTmul f k.1.1 k.1.2 U y z))
+    ((kunnethIncl f n k).val.app U (kunnethTmul f k.val.1 k.val.2 U y z))
   refine (congrArg (fun t => (kunnethProj f (e + n)
     (deRhamBoxIndexMk n e (e + n) (Nat.add_comm n e))).val.app U t) hcomm).trans ?_
   refine (map_zsmul ((kunnethProj f (e + n) (deRhamBoxIndexMk n e (e + n)
@@ -424,7 +425,7 @@ theorem kunnethProj_wedge_sndForms (e n : ℕ) (k : deRhamBoxIndex n) (U : (pull
         r • (kunnethIncl f (e + p) (deRhamBoxIndexMk p e (e + p) (Nat.add_comm p e))).val.app U
           (kunnethTmul f p e U y x) := by
       refine eq_of_heq ((AlgebraicGeometry.SheafOfModules.reindexForm_heq _ _ U _).trans ?_)
-      show HEq (wedgeW f (p : ℤ) (e : ℤ) U (r • (fstForms f (p : ℤ)).val.app U y)
+      change HEq (wedgeW f (p : ℤ) (e : ℤ) U (r • (fstForms f (p : ℤ)).val.app U y)
         ((sndForms f (e : ℤ)).val.app U x)) _
       rw [Stacks.BilinearMap.map_smul_left]
       refine smul_heq_smul _ (by push_cast; ring) r ?_
@@ -453,7 +454,7 @@ theorem kunnethProj_wedge_sndForms (e n : ℕ) (k : deRhamBoxIndex n) (U : (pull
     have hne : deRhamBoxIndexMk p (q + e) (e + n) (by omega) ≠
         deRhamBoxIndexMk n e (e + n) (Nat.add_comm n e) := by
       intro h
-      have := congrArg (fun k : deRhamBoxIndex (e + n) => k.1.2) h
+      have := congrArg (fun k : deRhamBoxIndex (e + n) => k.val.2) h
       simp at this
       omega
     refine (congrArg (fun t => (kunnethProj f (e + n)
@@ -509,24 +510,24 @@ theorem sndForms_mul_kunnethProj (e n : ℕ) :
   refine Stacks.SheafOfModules.TopWedge.tensorSheaf_hom_ext_right (Osharp := (pullback f f).sheaf)
     (F := (Scheme.Modules.pullback (pullback.snd f f)).obj (relativeDifferentialForms f (e : ℤ)))
     (G := (Scheme.Modules.pullback (pullback.fst f f)).obj
-      (relativeDifferentialForms f (k.1.1 : ℤ)))
+      (relativeDifferentialForms f (k.val.1 : ℤ)))
     (H := (Scheme.Modules.pullback (pullback.snd f f)).obj
-      (relativeDifferentialForms f (k.1.2 : ℤ))) fun U x y z => ?_
+      (relativeDifferentialForms f (k.val.2 : ℤ))) fun U x y z => ?_
   have l1 := sheafTensor_obj_map_val_app_unit (pullback f f).sheaf
     ((Scheme.Modules.pullback (pullback.snd f f)).obj (relativeDifferentialForms f (e : ℤ)))
-    (kunnethIncl f n k) U x (kunnethTmul f k.1.1 k.1.2 U y z)
+    (kunnethIncl f n k) U x (kunnethTmul f k.val.1 k.val.2 U y z)
   have l4 := sheafTensor_obj_map_val_app_unit (pullback f f).sheaf
     ((Scheme.Modules.pullback (pullback.snd f f)).obj (relativeDifferentialForms f (e : ℤ)))
     (fstProjection f (n : ℤ)) U x
-    ((kunnethIncl f n k).val.app U (kunnethTmul f k.1.1 k.1.2 U y z))
+    ((kunnethIncl f n k).val.app U (kunnethTmul f k.val.1 k.val.2 U y z))
   have l5 := Stacks.SheafOfModules.Tensor.sheafTensorBraiding_hom_app_sheafifyUnit_tmul
     (pullback f f).sheaf
     ((Scheme.Modules.pullback (pullback.snd f f)).obj (relativeDifferentialForms f (e : ℤ)))
     ((Scheme.Modules.pullback (pullback.fst f f)).obj (relativeDifferentialForms f (n : ℤ))) U x
     ((fstProjection f (n : ℤ)).val.app U
-      ((kunnethIncl f n k).val.app U (kunnethTmul f k.1.1 k.1.2 U y z)))
+      ((kunnethIncl f n k).val.app U (kunnethTmul f k.val.1 k.val.2 U y z)))
   refine (kunnethProj_mulSheaf_apply f e n _ (sndForms f (e : ℤ)) (kunnethIncl f n k) U x
-    (kunnethTmul f k.1.1 k.1.2 U y z)).trans ?_
+    (kunnethTmul f k.val.1 k.val.2 U y z)).trans ?_
   refine (kunnethProj_wedge_sndForms f e n k U x y z).trans ?_
   refine Eq.trans ?_ (congrArg (fun t => (signedTranspose f e n).val.app U
     ((((sheafTensor (pullback f f).sheaf).obj
@@ -575,7 +576,7 @@ theorem sndForms_fstForms_mul_kunnethProj (e n : ℕ) (h : n ≠ e) :
   have hne :
       deRhamBoxIndexMk n e (e + n) (Nat.add_comm n e) ≠ deRhamBoxIndexMk e n (e + n) rfl := by
     intro h'
-    exact h (congrArg (fun k : deRhamBoxIndex (e + n) => k.1.1) h')
+    exact h (congrArg (fun k : deRhamBoxIndex (e + n) => k.val.1) h')
   refine ((kunnethProj_mulSheaf_apply f e n _ (sndForms f (e : ℤ)) (fstForms f (n : ℤ)) U x
     y).trans (congrArg (fun t => (kunnethProj f (e + n)
       (deRhamBoxIndexMk e n (e + n) rfl)).val.app U t) hcomm)).trans ?_
@@ -611,7 +612,7 @@ theorem fstForms_sndForms_mul_kunnethProj (e n : ℕ) (h : n ≠ e) :
   have hne :
       deRhamBoxIndexMk e n (e + n) rfl ≠ deRhamBoxIndexMk n e (e + n) (Nat.add_comm n e) := by
     intro h'
-    exact h (congrArg (fun k : deRhamBoxIndex (e + n) => k.1.1) h').symm
+    exact h (congrArg (fun k : deRhamBoxIndex (e + n) => k.val.1) h').symm
   refine ((kunnethProj_mulSheaf_apply f e n _ (fstForms f (e : ℤ)) (sndForms f (n : ℤ)) U x
     y).trans (congrArg (fun t => (kunnethProj f (e + n)
       (deRhamBoxIndexMk n e (e + n) (Nat.add_comm n e))).val.app U t)

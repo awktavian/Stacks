@@ -61,7 +61,7 @@ theorem satisfiesRSStar_of_isAlgebraicStack
     BigFppfOver.isFormallySmoothOnObjects_of_isRelativelyFormallySmooth B S hS P hrep
       fun V y hy F hF hE => by
         refine Space.formallySmooth_of_isSmooth_unconditional ?_ ?_ _ (hprop V y hy F hF hE).2
-        · exact ((spacesOverSmallerBaseFunctor B V.left.1 S V.left.2 hS V.hom).obj
+        · exact ((spacesOverSmallerBaseFunctor B V.left.obj S V.left.property hS V.hom).obj
             ⟨F, hF⟩).property
         · exact isAlgebraicSpace_yoneda B S hS _
   exact satisfiesRSStar_of_atlas B S hS 𝒳' hst hdiag P hrep hprop hFS

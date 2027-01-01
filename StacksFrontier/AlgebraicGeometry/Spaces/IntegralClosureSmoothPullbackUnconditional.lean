@@ -112,21 +112,23 @@ the chart of `X`, compatibly with a morphism `A ⟶ C` of quasi-coherent algebra
 This is `AlgebraicGeometry.Space.HasAffineTensorPresentation` with both algebra sheaves required
 to be quasi-coherent. -/
 def HasAffineTensorPresentationOfQuasicoherent (f : Y ⟶ X) : Prop :=
-  ∀ {A C : AlgebraSheaf.{u, u} B S hS X.1 X.2} (φ : A ⟶ C),
+  ∀ {A C : AlgebraSheaf.{u, u} B S hS X.obj X.property} (φ : A ⟶ C),
     A.IsQuasicoherent → C.IsQuasicoherent →
-    ∀ d : ChartDiagram B S hS Y.1 X.1 f.hom,
-    IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj d.U) →
-    IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V) →
+    ∀ d : ChartDiagram B S hS Y.obj X.obj f.hom,
+    IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj d.U) →
+    IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj d.V) →
       let _ := chartDiagramAlgebra B S hS f d
       let _ := chartSectionsAlgebra A d.V
       let _ := chartSectionsAlgebra C d.V
       let _ := chartSectionsAlgebra ((algebraPullback B S hS f).obj A) d.U
       let _ := chartSectionsAlgebra ((algebraPullback B S hS f).obj C) d.U
-      ∃ (eA : TensorProduct (chartRing B S hS X.1 X.2 d.V) (chartRing B S hS Y.1 Y.2 d.U)
-                (A.right.obj.obj (op d.V)) ≃ₐ[chartRing B S hS Y.1 Y.2 d.U]
+      ∃ (eA : TensorProduct (chartRing B S hS X.obj X.property d.V)
+          (chartRing B S hS Y.obj Y.property d.U)
+                (A.right.obj.obj (op d.V)) ≃ₐ[chartRing B S hS Y.obj Y.property d.U]
               ((algebraPullback B S hS f).obj A).right.obj.obj (op d.U))
-        (eC : TensorProduct (chartRing B S hS X.1 X.2 d.V) (chartRing B S hS Y.1 Y.2 d.U)
-                (C.right.obj.obj (op d.V)) ≃ₐ[chartRing B S hS Y.1 Y.2 d.U]
+        (eC : TensorProduct (chartRing B S hS X.obj X.property d.V)
+            (chartRing B S hS Y.obj Y.property d.U)
+                (C.right.obj.obj (op d.V)) ≃ₐ[chartRing B S hS Y.obj Y.property d.U]
               ((algebraPullback B S hS f).obj C).right.obj.obj (op d.U)),
         ∀ a, (((algebraPullback B S hS f).map φ).right.hom.app (op d.U)).hom (eA (1 ⊗ₜ a)) =
           eC (1 ⊗ₜ ((φ.right.hom.app (op d.V)).hom a))
@@ -144,10 +146,10 @@ charts.**  Over every such diagram the canonical `𝒪_Y(d.U)`-algebra homomorph
 `𝒪_Y(d.U) ⊗_{𝒪_X(d.V)} A(d.V) ⟶ (f^*A)(d.U)` is bijective, for every quasi-coherent algebra
 sheaf `A`. -/
 def HasBijectiveAffineChartComparison (f : Y ⟶ X) : Prop :=
-  ∀ (A : AlgebraSheaf.{u, u} B S hS X.1 X.2), A.IsQuasicoherent →
-    ∀ d : ChartDiagram B S hS Y.1 X.1 f.hom,
-    IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj d.U) →
-    IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V) →
+  ∀ (A : AlgebraSheaf.{u, u} B S hS X.obj X.property), A.IsQuasicoherent →
+    ∀ d : ChartDiagram B S hS Y.obj X.obj f.hom,
+    IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj d.U) →
+    IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj d.V) →
       let _ := chartDiagramAlgebra B S hS f d
       let _ := chartSectionsAlgebra A d.V
       let _ := chartSectionsAlgebra ((algebraPullback B S hS f).obj A) d.U
@@ -193,16 +195,16 @@ integral-closure inclusion is injective with image the integral closure**, for a
 algebra sheaf `A`. -/
 theorem algebraPullback_integralClosure_affine_range_unconditional (f : Y ⟶ X)
     (hf : IsSmooth B S hS f.hom)
-    (A : AlgebraSheaf.{u, u} B S hS X.1 X.2) (hA : A.IsQuasicoherent)
-    (d : ChartDiagram B S hS Y.1 X.1 f.hom)
-    (hU : IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj d.U))
-    (hV : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V)) :
+    (A : AlgebraSheaf.{u, u} B S hS X.obj X.property) (hA : A.IsQuasicoherent)
+    (d : ChartDiagram B S hS Y.obj X.obj f.hom)
+    (hU : IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj d.U))
+    (hV : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj d.V)) :
     letI := chartSectionsAlgebra ((algebraPullback B S hS f).obj A) d.U
     Function.Injective ((((algebraPullback B S hS f).map
           (AlgebraSheaf.integralClosureInclusion A)).right.hom.app (op d.U)).hom) ∧
       Set.range ((((algebraPullback B S hS f).map
           (AlgebraSheaf.integralClosureInclusion A)).right.hom.app (op d.U)).hom) =
-        (integralClosure (chartRing B S hS Y.1 Y.2 d.U)
+        (integralClosure (chartRing B S hS Y.obj Y.property d.U)
           (((algebraPullback B S hS f).obj A).right.obj.obj (op d.U)) : Set _) := by
   let _ := chartDiagramAlgebra B S hS f d
   let _ := chartSectionsAlgebra A d.V
@@ -216,19 +218,20 @@ theorem algebraPullback_integralClosure_affine_range_unconditional (f : Y ⟶ X)
     (AlgebraSheaf.isQuasicoherent_integralClosureSheaf A hA) hA d hU hV
   have _ := AlgebraSheaf.mono_integralClosureInclusion_right A
   let iR : (AlgebraSheaf.integralClosureSheaf A).right.obj.obj (op d.V)
-      →ₐ[chartRing B S hS X.1 X.2 d.V] A.right.obj.obj (op d.V) :=
+      →ₐ[chartRing B S hS X.obj X.property d.V] A.right.obj.obj (op d.V) :=
     { __ := (((AlgebraSheaf.integralClosureInclusion A).right.hom.app (op d.V)).hom)
       commutes' := (AlgebraSheaf.integralClosureInclusion A).comm (op d.V) }
   let jT : ((algebraPullback B S hS f).obj
         (AlgebraSheaf.integralClosureSheaf A)).right.obj.obj (op d.U)
-      →ₐ[chartRing B S hS Y.1 Y.2 d.U]
+      →ₐ[chartRing B S hS Y.obj Y.property d.U]
         ((algebraPullback B S hS f).obj A).right.obj.obj (op d.U) :=
     { __ := ((((algebraPullback B S hS f).map
                 (AlgebraSheaf.integralClosureInclusion A)).right.hom.app (op d.U)).hom)
       commutes' := ((algebraPullback B S hS f).map
         (AlgebraSheaf.integralClosureInclusion A)).comm (op d.U) }
   have hr : Set.range iR =
-      (integralClosure (chartRing B S hS X.1 X.2 d.V) (A.right.obj.obj (op d.V)) : Set _) :=
+      (integralClosure (chartRing B S hS X.obj X.property d.V)
+          (A.right.obj.obj (op d.V)) : Set _) :=
     AlgebraSheaf.range_integralClosureInclusion_app_eq_integralClosure' A hA d.V hV
   exact Stacks.injective_and_range_eq_integralClosure_of_tensor iR
     (Stacks.Sites.injective_app_of_mono _ (AlgebraSheaf.integralClosureInclusion A).right _)
@@ -242,7 +245,7 @@ isomorphism `f^*A' ≅ (f^*A)'` of algebra sheaves on `Y` whose composite with t
 @[stacks 082E, sga "3 X 8.9" "partial"]
 theorem exists_iso_algebraPullback_integralClosureSheaf_unconditional (f : Y ⟶ X)
     (hf : IsSmooth B S hS f.hom)
-    (A : AlgebraSheaf.{u, u} B S hS X.1 X.2) (hA : A.IsQuasicoherent) :
+    (A : AlgebraSheaf.{u, u} B S hS X.obj X.property) (hA : A.IsQuasicoherent) :
     ∃ e : (algebraPullback B S hS f).obj (AlgebraSheaf.integralClosureSheaf A) ≅
         AlgebraSheaf.integralClosureSheaf ((algebraPullback B S hS f).obj A),
       e.hom ≫ AlgebraSheaf.integralClosureInclusion ((algebraPullback B S hS f).obj A) =
@@ -251,9 +254,9 @@ theorem exists_iso_algebraPullback_integralClosureSheaf_unconditional (f : Y ⟶
     algebraPullback_isQuasicoherent B S hS f A hA
   set j := (algebraPullback B S hS f).map (AlgebraSheaf.integralClosureInclusion A)
   set k := AlgebraSheaf.integralClosureInclusion ((algebraPullback B S hS f).obj A)
-  have hlocal : ∀ U : SmallEtale B S hS Y.1, ∃ R : Presieve U,
-      Sieve.generate R ∈ SmallEtale.topology B S hS Y.1 U ∧
-        ∀ (V : SmallEtale B S hS Y.1) (g : V ⟶ U), R g →
+  have hlocal : ∀ U : SmallEtale B S hS Y.obj, ∃ R : Presieve U,
+      Sieve.generate R ∈ SmallEtale.topology B S hS Y.obj U ∧
+        ∀ (V : SmallEtale B S hS Y.obj) (g : V ⟶ U), R g →
           Function.Injective ((j.right.hom.app (op V)).hom) ∧
             Set.range ((j.right.hom.app (op V)).hom) =
               Set.range ((k.right.hom.app (op V)).hom) := by
@@ -262,11 +265,11 @@ theorem exists_iso_algebraPullback_integralClosureSheaf_unconditional (f : Y ⟶
     · exact mem_topology_of_hasAffineChartDiagram B S hS f U _ fun {W} a hW =>
         ⟨W, 𝟙 W, a, hW, Category.id_comp a⟩
     · rintro V g ⟨hVaff, V', q, hcomm, hV'aff⟩
-      let d : ChartDiagram B S hS Y.1 X.1 f.hom := ⟨V, V', q, hcomm.symm⟩
+      let d : ChartDiagram B S hS Y.obj X.obj f.hom := ⟨V, V', q, hcomm.symm⟩
       have hdU : IsAffine
-          ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj d.U) := hVaff
+          ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj d.U) := hVaff
       have hdV : IsAffine
-          ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V) := hV'aff
+          ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj d.V) := hV'aff
       obtain ⟨hinj, hrange⟩ :=
         algebraPullback_integralClosure_affine_range_unconditional B S hS f hf A hA d hdU hdV
       exact ⟨hinj, hrange.trans (AlgebraSheaf.range_integralClosureInclusion_app_eq_integralClosure'

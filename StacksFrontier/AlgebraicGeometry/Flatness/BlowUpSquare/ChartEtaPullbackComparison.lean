@@ -232,14 +232,15 @@ theorem isIso_pullbackComparison_idealPower_specTildeComplex (C : AffineChart S)
     (φ : Γ(S.X, C.U) ⟶ B) (hφ : IsRegular (φ.hom C.f)) (n : ℤ) :
     IsIso (pullbackComparison (Scheme.Modules.pullback (Spec.map φ))
       (Stacks.IdealTorsion.Eta.idealPowerMap (Spec Γ(S.X, C.U)).toRingedSpace
-        (idealSheaf (S.D.comap C.U.2.fromSpec)) n (C.specTildeComplex.d n (n + 1)))
+        (idealSheaf (S.D.comap C.U.property.fromSpec)) n (C.specTildeComplex.d n (n + 1)))
       (Stacks.IdealTorsion.Eta.idealPowerIncl (Spec Γ(S.X, C.U)).toRingedSpace
-        (idealSheaf (S.D.comap C.U.2.fromSpec)) (idealSheafι (S.D.comap C.U.2.fromSpec)) n
+        (idealSheaf (S.D.comap C.U.property.fromSpec))
+            (idealSheafι (S.D.comap C.U.property.fromSpec)) n
         (C.specTildeComplex.X (n + 1)))) := by
   let R := Γ(S.X, C.U)
   let X' := (Spec R).toRingedSpace
-  let I := idealSheaf (S.D.comap C.U.2.fromSpec)
-  let ι := idealSheafι (S.D.comap C.U.2.fromSpec)
+  let I := idealSheaf (S.D.comap C.U.property.fromSpec)
+  let ι := idealSheafι (S.D.comap C.U.property.fromSpec)
   let F := C.specTildeComplex
   obtain ⟨g, hg, hgf⟩ := C.exists_generatesIdealOn_fromSpec
   let σ := (Scheme.ΓSpecIso R).inv.hom
@@ -318,47 +319,52 @@ theorem isIso_derivedPullbackEtaCore_specTildeComplex (C : AffineChart S)
     (hI : ∀ i : ℤ, (C.determinantalIdeal i).IsPrincipal) {B : CommRingCat.{u}}
     (φ : Γ(S.X, C.U) ⟶ B) (hφ : IsRegular (φ.hom C.f))
     (hm : Mono (Stacks.IdealTorsion.Eta.pullbackIdealIncl (Spec.map φ).toLRSHom.toShHom
-      ((Stacks.RingedSpace.pullbackFunctor C.U.2.fromSpec.toLRSHom.toShHom).obj (idealSheaf S.D))
-      (Stacks.IdealTorsion.Eta.pullbackIdealIncl C.U.2.fromSpec.toLRSHom.toShHom
+      ((Stacks.RingedSpace.pullbackFunctor C.U.property.fromSpec.toLRSHom.toShHom).obj
+          (idealSheaf S.D))
+      (Stacks.IdealTorsion.Eta.pullbackIdealIncl C.U.property.fromSpec.toLRSHom.toShHom
         (idealSheaf S.D) (idealSheafι S.D))))
     (hF : ∀ n : ℤ, Stacks.IdealTorsion.IsIdealTorsionFree (Spec Γ(S.X, C.U)).toRingedSpace
-      (Stacks.IdealTorsion.Eta.pullbackIdealIncl C.U.2.fromSpec.toLRSHom.toShHom
+      (Stacks.IdealTorsion.Eta.pullbackIdealIncl C.U.property.fromSpec.toLRSHom.toShHom
         (idealSheaf S.D) (idealSheafι S.D)) (C.specTildeComplex.X n))
     (hF' : ∀ n : ℤ, Stacks.IdealTorsion.IsIdealTorsionFree (Spec B).toRingedSpace
       (Stacks.IdealTorsion.Eta.pullbackIdealIncl (Spec.map φ).toLRSHom.toShHom
-        ((Stacks.RingedSpace.pullbackFunctor C.U.2.fromSpec.toLRSHom.toShHom).obj
+        ((Stacks.RingedSpace.pullbackFunctor C.U.property.fromSpec.toLRSHom.toShHom).obj
           (idealSheaf S.D))
-        (Stacks.IdealTorsion.Eta.pullbackIdealIncl C.U.2.fromSpec.toLRSHom.toShHom
+        (Stacks.IdealTorsion.Eta.pullbackIdealIncl C.U.property.fromSpec.toLRSHom.toShHom
           (idealSheaf S.D) (idealSheafι S.D)))
       ((Stacks.IdealTorsion.Eta.pullbackComplex (Spec.map φ).toLRSHom.toShHom
         C.specTildeComplex).X n)) :
     IsIso (@Stacks.IdealTorsion.Eta.derivedPullbackEtaCore _ _ (Spec.map φ).toLRSHom.toShHom
-      ((Stacks.RingedSpace.pullbackFunctor C.U.2.fromSpec.toLRSHom.toShHom).obj (idealSheaf S.D))
-      (Stacks.IdealTorsion.Eta.pullbackIdealIncl C.U.2.fromSpec.toLRSHom.toShHom
+      ((Stacks.RingedSpace.pullbackFunctor C.U.property.fromSpec.toLRSHom.toShHom).obj
+          (idealSheaf S.D))
+      (Stacks.IdealTorsion.Eta.pullbackIdealIncl C.U.property.fromSpec.toLRSHom.toShHom
         (idealSheaf S.D) (idealSheafι S.D))
-      (@Stacks.IdealTorsion.Eta.mono_pullbackIdealIncl _ _ C.U.2.fromSpec.toLRSHom.toShHom
+      (@Stacks.IdealTorsion.Eta.mono_pullbackIdealIncl _ _ C.U.property.fromSpec.toLRSHom.toShHom
         C.isFlat_fromSpec (idealSheaf S.D) (idealSheafι S.D)
         (Stacks.Divisors.Eta.mono_idealSheafι S.D))
-      (Stacks.IdealTorsion.Eta.isInvertible_pullbackIdeal C.U.2.fromSpec.toLRSHom.toShHom
+      (Stacks.IdealTorsion.Eta.isInvertible_pullbackIdeal C.U.property.fromSpec.toLRSHom.toShHom
         (idealSheaf S.D)) hm C.specTildeComplex hF hF') := by
-  have hm₀ := @Stacks.IdealTorsion.Eta.mono_pullbackIdealIncl _ _ C.U.2.fromSpec.toLRSHom.toShHom
+  have hm₀ := @Stacks.IdealTorsion.Eta.mono_pullbackIdealIncl _ _
+    C.U.property.fromSpec.toLRSHom.toShHom
     C.isFlat_fromSpec (idealSheaf S.D) (idealSheafι S.D) (Stacks.Divisors.Eta.mono_idealSheafι S.D)
   have hD := C.isPullbackDefined_fromSpec
-  let e := Stacks.Divisors.pullbackIdealSheafComapIso C.U.2.fromSpec S.D hD
-  have he := Stacks.Divisors.pullbackIdealSheafComapIso_hom_comp_idealSheafι C.U.2.fromSpec S.D hD
+  let e := Stacks.Divisors.pullbackIdealSheafComapIso C.U.property.fromSpec S.D hD
+  have he :=
+    Stacks.Divisors.pullbackIdealSheafComapIso_hom_comp_idealSheafι C.U.property.fromSpec S.D hD
   have hinv := Stacks.IdealTorsion.Eta.isInvertible_pullbackIdeal
-    C.U.2.fromSpec.toLRSHom.toShHom (idealSheaf S.D)
+    C.U.property.fromSpec.toLRSHom.toShHom (idealSheaf S.D)
   refine @Stacks.IdealTorsion.Eta.isIso_derivedPullbackEtaCore_of_kFlat_of_isIso_pullbackComparison
     _ _ _ _ _ hm₀ hinv hm _ hF hF' ?_ fun n => ?_
   · exact CochainComplex.KFlatBifunctor.KFlat.of_iso _
       (Stacks.TildeStalk.kFlatComplex_tilde Γ(S.X, C.U) C.etaComplex (C.kFlat_etaComplex hI))
       ((@Stacks.IdealTorsion.Eta.IdealCongr.etaIso (Spec Γ(S.X, C.U)).toRingedSpace _
-        (idealSheaf (S.D.comap C.U.2.fromSpec)) hinv _ _ (idealSheafι (S.D.comap C.U.2.fromSpec))
+        (idealSheaf (S.D.comap C.U.property.fromSpec)) hinv _ _
+            (idealSheafι (S.D.comap C.U.property.fromSpec))
         e he _ hm₀ _ hF C.isIdealTorsionFree_specTildeComplex) ≪≫
           C.etaObjSpecTildeComplexIso).symm
   · exact (Stacks.IdealTorsion.Eta.isIso_pullbackComparison_idealCongr_iff
       (Stacks.RingedSpace.pullbackFunctor (Spec.map φ).toLRSHom.toShHom) _ _ _
-      (idealSheafι (S.D.comap C.U.2.fromSpec)) e he C.specTildeComplex n).2
+      (idealSheafι (S.D.comap C.U.property.fromSpec)) e he C.specTildeComplex n).2
       (C.isIso_pullbackComparison_idealPower_specTildeComplex hI φ hφ n)
 
 end AlgebraicGeometry.ComplexAndDivisorSituation.AffineChart

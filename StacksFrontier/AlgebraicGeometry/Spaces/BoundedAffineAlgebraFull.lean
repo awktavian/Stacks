@@ -176,10 +176,10 @@ every rewrite downstream build a motive that is not type-correct at implicit tra
 defeq is discharged once, here, by `CategoryTheory.Functor.relativelyRepresentable.hom_ext`. -/
 theorem pushforwardAlgebraSectionsIso_naturality {X : AlgebraicSpaces B S hS} (Y : Over X)
     (hY : yoneda.relativelyRepresentable Y.hom.hom)
-    {V W : SmallEtale B S hS X.1} (k : V ⟶ W)
-    (a : hY.pullback V.1.hom ⟶ hY.pullback W.1.hom)
-    (ha₁ : yoneda.map a ≫ hY.fst W.1.hom = hY.fst V.1.hom)
-    (ha₂ : a ≫ hY.snd W.1.hom = hY.snd V.1.hom ≫ k.hom.left) :
+    {V W : SmallEtale B S hS X.obj} (k : V ⟶ W)
+    (a : hY.pullback V.obj.hom ⟶ hY.pullback W.obj.hom)
+    (ha₁ : yoneda.map a ≫ hY.fst W.obj.hom = hY.fst V.obj.hom)
+    (ha₂ : a ≫ hY.snd W.obj.hom = hY.snd V.obj.hom ≫ k.hom.left) :
     (pushforwardAlgebra B S hS Y).right.obj.map k.op ≫
         (pushforwardAlgebraSectionsIso B S hS Y hY V).hom =
       (pushforwardAlgebraSectionsIso B S hS Y hY W).hom ≫
@@ -187,7 +187,7 @@ theorem pushforwardAlgebraSectionsIso_naturality {X : AlgebraicSpaces B S hS} (Y
   let := isContinuous_smallBaseChange B S hS Y.hom hY
   refine Eq.trans (((smallEtaleRingedToposHom_representableRing B S hS Y.hom hY).app
     (smallEtaleRingedTopos B S hS Y.left).O).hom.hom.naturality k.op) ?_
-  refine congrArg (fun m : hY.pullback V.1.hom ⟶ hY.pullback W.1.hom =>
+  refine congrArg (fun m : hY.pullback V.obj.hom ⟶ hY.pullback W.obj.hom =>
     (pushforwardAlgebraSectionsIso B S hS Y hY W).hom ≫
       ((BigFppfOver.toScheme B S hS).map m).appTop) ?_
   exact hY.hom_ext ((smallBaseChange_map_fst B S hS Y.hom hY k).trans ha₁.symm)
@@ -221,24 +221,24 @@ theorem chartHom_smallBaseChange_naturality {X : AlgebraicSpaces B S hS} {Y : Ov
     (hY : yoneda.relativelyRepresentable Y.hom.hom)
     (hZ : yoneda.relativelyRepresentable Z.obj.hom.hom)
     (φ : pushforwardAlgebra B S hS Z.obj ⟶ pushforwardAlgebra B S hS Y)
-    {V W : SmallEtale B S hS X.1} (k : W ⟶ V)
-    (hV : IsAffineOver B S hS ((SmallEtale.toOver B S hS X.1).obj V))
-    (mV : hY.pullback V.1.hom ⟶ hZ.pullback V.1.hom)
+    {V W : SmallEtale B S hS X.obj} (k : W ⟶ V)
+    (hV : IsAffineOver B S hS ((SmallEtale.toOver B S hS X.obj).obj V))
+    (mV : hY.pullback V.obj.hom ⟶ hZ.pullback V.obj.hom)
     (hmV : ((BigFppfOver.toScheme B S hS).map mV).appTop =
       (pushforwardAlgebraSectionsIso B S hS Z.obj hZ V).inv ≫
         φ.right.hom.app (op V) ≫ (pushforwardAlgebraSectionsIso B S hS Y hY V).hom)
-    (mW : hY.pullback W.1.hom ⟶ hZ.pullback W.1.hom)
+    (mW : hY.pullback W.obj.hom ⟶ hZ.pullback W.obj.hom)
     (hmW : ((BigFppfOver.toScheme B S hS).map mW).appTop =
       (pushforwardAlgebraSectionsIso B S hS Z.obj hZ W).inv ≫
         φ.right.hom.app (op W) ≫ (pushforwardAlgebraSectionsIso B S hS Y hY W).hom)
-    (a : hY.pullback W.1.hom ⟶ hY.pullback V.1.hom)
-    (ha₁ : yoneda.map a ≫ hY.fst V.1.hom = hY.fst W.1.hom)
-    (ha₂ : a ≫ hY.snd V.1.hom = hY.snd W.1.hom ≫ k.hom.left)
-    (b : hZ.pullback W.1.hom ⟶ hZ.pullback V.1.hom)
-    (hb₁ : yoneda.map b ≫ hZ.fst V.1.hom = hZ.fst W.1.hom)
-    (hb₂ : b ≫ hZ.snd V.1.hom = hZ.snd W.1.hom ≫ k.hom.left) :
+    (a : hY.pullback W.obj.hom ⟶ hY.pullback V.obj.hom)
+    (ha₁ : yoneda.map a ≫ hY.fst V.obj.hom = hY.fst W.obj.hom)
+    (ha₂ : a ≫ hY.snd V.obj.hom = hY.snd W.obj.hom ≫ k.hom.left)
+    (b : hZ.pullback W.obj.hom ⟶ hZ.pullback V.obj.hom)
+    (hb₁ : yoneda.map b ≫ hZ.fst V.obj.hom = hZ.fst W.obj.hom)
+    (hb₂ : b ≫ hZ.snd V.obj.hom = hZ.snd W.obj.hom ≫ k.hom.left) :
     mW ≫ b = a ≫ mV := by
-  have : IsAffine ((BigFppfOver.toScheme B S hS).obj (hZ.pullback V.1.hom)) :=
+  have : IsAffine ((BigFppfOver.toScheme B S hS).obj (hZ.pullback V.obj.hom)) :=
     isAffine_smallBaseChange_obj B S hS Z.obj.hom hZ Z.property V hV
   refine (BigFppfOver.toScheme B S hS).map_injective (AlgebraicGeometry.ext_of_isAffine ?_)
   refine Eq.trans ((congrArg (fun m => Scheme.Hom.appTop m)
@@ -270,27 +270,27 @@ theorem chartPoint_eq_of_chartMap {X : AlgebraicSpaces B S hS} {Y : Over X}
     (hY : yoneda.relativelyRepresentable Y.hom.hom)
     (hZ : yoneda.relativelyRepresentable Z.obj.hom.hom)
     (φ : pushforwardAlgebra B S hS Z.obj ⟶ pushforwardAlgebra B S hS Y)
-    {V Vj : SmallEtale B S hS X.1} (κ : Vj ⟶ V)
-    (hV : IsAffineOver B S hS ((SmallEtale.toOver B S hS X.1).obj V))
-    (m : hY.pullback V.1.hom ⟶ hZ.pullback V.1.hom)
+    {V Vj : SmallEtale B S hS X.obj} (κ : Vj ⟶ V)
+    (hV : IsAffineOver B S hS ((SmallEtale.toOver B S hS X.obj).obj V))
+    (m : hY.pullback V.obj.hom ⟶ hZ.pullback V.obj.hom)
     (hm : ((BigFppfOver.toScheme B S hS).map m).appTop =
       (pushforwardAlgebraSectionsIso B S hS Z.obj hZ V).inv ≫
         φ.right.hom.app (op V) ≫ (pushforwardAlgebraSectionsIso B S hS Y hY V).hom)
-    (mj : hY.pullback Vj.1.hom ⟶ hZ.pullback Vj.1.hom)
+    (mj : hY.pullback Vj.obj.hom ⟶ hZ.pullback Vj.obj.hom)
     (hmj : ((BigFppfOver.toScheme B S hS).map mj).appTop =
       (pushforwardAlgebraSectionsIso B S hS Z.obj hZ Vj).inv ≫
         φ.right.hom.app (op Vj) ≫ (pushforwardAlgebraSectionsIso B S hS Y hY Vj).hom)
-    (a : hY.pullback Vj.1.hom ⟶ hY.pullback V.1.hom)
-    (ha₁ : yoneda.map a ≫ hY.fst V.1.hom = hY.fst Vj.1.hom)
-    (ha₂ : a ≫ hY.snd V.1.hom = hY.snd Vj.1.hom ≫ κ.hom.left)
-    (b : hZ.pullback Vj.1.hom ⟶ hZ.pullback V.1.hom)
-    (hb₁ : yoneda.map b ≫ hZ.fst V.1.hom = hZ.fst Vj.1.hom)
-    (hb₂ : b ≫ hZ.snd V.1.hom = hZ.snd Vj.1.hom ≫ κ.hom.left)
-    {T : BigFppfOver B S hS} (c : T ⟶ hY.pullback V.1.hom) (cj : T ⟶ hY.pullback Vj.1.hom)
-    (hfst : yoneda.map cj ≫ hY.fst Vj.1.hom = yoneda.map c ≫ hY.fst V.1.hom)
-    (hsnd : cj ≫ hY.snd Vj.1.hom ≫ κ.hom.left = c ≫ hY.snd V.1.hom) :
-    yoneda.map c ≫ yoneda.map m ≫ hZ.fst V.1.hom =
-      yoneda.map cj ≫ yoneda.map mj ≫ hZ.fst Vj.1.hom := by
+    (a : hY.pullback Vj.obj.hom ⟶ hY.pullback V.obj.hom)
+    (ha₁ : yoneda.map a ≫ hY.fst V.obj.hom = hY.fst Vj.obj.hom)
+    (ha₂ : a ≫ hY.snd V.obj.hom = hY.snd Vj.obj.hom ≫ κ.hom.left)
+    (b : hZ.pullback Vj.obj.hom ⟶ hZ.pullback V.obj.hom)
+    (hb₁ : yoneda.map b ≫ hZ.fst V.obj.hom = hZ.fst Vj.obj.hom)
+    (hb₂ : b ≫ hZ.snd V.obj.hom = hZ.snd Vj.obj.hom ≫ κ.hom.left)
+    {T : BigFppfOver B S hS} (c : T ⟶ hY.pullback V.obj.hom) (cj : T ⟶ hY.pullback Vj.obj.hom)
+    (hfst : yoneda.map cj ≫ hY.fst Vj.obj.hom = yoneda.map c ≫ hY.fst V.obj.hom)
+    (hsnd : cj ≫ hY.snd Vj.obj.hom ≫ κ.hom.left = c ≫ hY.snd V.obj.hom) :
+    yoneda.map c ≫ yoneda.map m ≫ hZ.fst V.obj.hom =
+      yoneda.map cj ≫ yoneda.map mj ≫ hZ.fst Vj.obj.hom := by
   have hc : cj ≫ a = c :=
     hY.hom_ext (by rw [yoneda.map_comp, Category.assoc, ha₁, hfst])
       (by rw [Category.assoc, ha₂, hsnd])
@@ -313,15 +313,15 @@ spelling of the fibre product — the representing object of the base change of 
 other — does not enter the statements downstream.  That matters here: a `rw` whose motive mixes
 that spelling with `AlgebraicGeometry.Space.SmallEtale.prodObj`'s own is not type-correct at
 implicit transparency. -/
-theorem exists_chart_pair_factor {X : AlgebraicSpaces B S hS} (V₁ V₂ : SmallEtale B S hS X.1)
-    {T : BigFppfOver B S hS} (g₁ : T ⟶ (SmallEtale.toOver B S hS X.1).obj V₁)
-    (g₂ : T ⟶ (SmallEtale.toOver B S hS X.1).obj V₂)
-    (hg : yoneda.map g₁ ≫ V₁.1.hom = yoneda.map g₂ ≫ V₂.1.hom) :
-    ∃ (V₀ : SmallEtale B S hS X.1) (p₁ : V₀ ⟶ V₁) (p₂ : V₀ ⟶ V₂)
-      (τ : T ⟶ (SmallEtale.toOver B S hS X.1).obj V₀),
+theorem exists_chart_pair_factor {X : AlgebraicSpaces B S hS} (V₁ V₂ : SmallEtale B S hS X.obj)
+    {T : BigFppfOver B S hS} (g₁ : T ⟶ (SmallEtale.toOver B S hS X.obj).obj V₁)
+    (g₂ : T ⟶ (SmallEtale.toOver B S hS X.obj).obj V₂)
+    (hg : yoneda.map g₁ ≫ V₁.obj.hom = yoneda.map g₂ ≫ V₂.obj.hom) :
+    ∃ (V₀ : SmallEtale B S hS X.obj) (p₁ : V₀ ⟶ V₁) (p₂ : V₀ ⟶ V₂)
+      (τ : T ⟶ (SmallEtale.toOver B S hS X.obj).obj V₀),
       τ ≫ p₁.hom.left = g₁ ∧ τ ≫ p₂.hom.left = g₂ :=
-  ⟨SmallEtale.prodObj B S hS X.1 V₁ V₂, SmallEtale.prodFst B S hS X.1 V₁ V₂,
-    SmallEtale.prodSnd B S hS X.1 V₁ V₂, V₁.property.rep.lift' g₁ g₂ hg,
+  ⟨SmallEtale.prodObj B S hS X.obj V₁ V₂, SmallEtale.prodFst B S hS X.obj V₁ V₂,
+    SmallEtale.prodSnd B S hS X.obj V₁ V₂, V₁.property.rep.lift' g₁ g₂ hg,
     Functor.relativelyRepresentable.lift'_fst _ _ _ _,
     Functor.relativelyRepresentable.lift'_snd _ _ _ _⟩
 
@@ -335,22 +335,22 @@ be affine: the chart `V₀` is covered by the affine opens of its scheme, each o
 étale chart of `X` — being an open immersion followed by an étale chart — and the covering sieve
 is the pullback along `τ` of the cover those opens generate. -/
 theorem exists_covering_affineChart_factor {X : AlgebraicSpaces B S hS}
-    (V₀ : SmallEtale B S hS X.1) {T : BigFppfOver B S hS}
-    (τ : T ⟶ (SmallEtale.toOver B S hS X.1).obj V₀) :
+    (V₀ : SmallEtale B S hS X.obj) {T : BigFppfOver B S hS}
+    (τ : T ⟶ (SmallEtale.toOver B S hS X.obj).obj V₀) :
     ∃ R ∈ BigFppfOver.topology B S hS T,
       ∀ ⦃T' : BigFppfOver B S hS⦄ (h : T' ⟶ T), R.arrows h →
-        ∃ (Vj : SmallEtale B S hS X.1) (κ : Vj ⟶ V₀)
-          (_ : IsAffineOver B S hS ((SmallEtale.toOver B S hS X.1).obj Vj))
-          (k : T' ⟶ (SmallEtale.toOver B S hS X.1).obj Vj),
+        ∃ (Vj : SmallEtale B S hS X.obj) (κ : Vj ⟶ V₀)
+          (_ : IsAffineOver B S hS ((SmallEtale.toOver B S hS X.obj).obj Vj))
+          (k : T' ⟶ (SmallEtale.toOver B S hS X.obj).obj Vj),
           h ≫ τ = k ≫ κ.hom.left := by
   obtain ⟨J, Wm, π, hWaff, hπ, hcov⟩ := BigFppfOver.exists_affine_open_cover B S hS
-    ((SmallEtale.toOver B S hS X.1).obj V₀)
+    ((SmallEtale.toOver B S hS X.obj).obj V₀)
   refine ⟨_, (BigFppfOver.topology B S hS).pullback_stable τ hcov, ?_⟩
   intro T' h hmem
   obtain ⟨j, k, hk⟩ := (Sieve.mem_ofArrows_iff _ _ _).1 hmem
   have hπj := hπ j
-  exact ⟨⟨CostructuredArrow.mk (yoneda.map (π j) ≫ V₀.1.hom),
-      etale_comp_of_scheme B S hS (π j) V₀.1.hom inferInstance V₀.property⟩,
+  exact ⟨⟨CostructuredArrow.mk (yoneda.map (π j) ≫ V₀.obj.hom),
+      etale_comp_of_scheme B S hS (π j) V₀.obj.hom inferInstance V₀.property⟩,
     ObjectProperty.homMk (CostructuredArrow.homMk (π j) rfl), hWaff j, k, hk⟩
 
 
@@ -382,29 +382,29 @@ theorem chartPoint_eq {X : AlgebraicSpaces B S hS} {Y : Over X}
     (hY : yoneda.relativelyRepresentable Y.hom.hom)
     (hZ : yoneda.relativelyRepresentable Z.obj.hom.hom)
     (φ : pushforwardAlgebra B S hS Z.obj ⟶ pushforwardAlgebra B S hS Y)
-    {V₁ V₂ : SmallEtale B S hS X.1}
-    (hV₁ : IsAffineOver B S hS ((SmallEtale.toOver B S hS X.1).obj V₁))
-    (hV₂ : IsAffineOver B S hS ((SmallEtale.toOver B S hS X.1).obj V₂))
-    (m₁ : hY.pullback V₁.1.hom ⟶ hZ.pullback V₁.1.hom)
+    {V₁ V₂ : SmallEtale B S hS X.obj}
+    (hV₁ : IsAffineOver B S hS ((SmallEtale.toOver B S hS X.obj).obj V₁))
+    (hV₂ : IsAffineOver B S hS ((SmallEtale.toOver B S hS X.obj).obj V₂))
+    (m₁ : hY.pullback V₁.obj.hom ⟶ hZ.pullback V₁.obj.hom)
     (hm₁ : ((BigFppfOver.toScheme B S hS).map m₁).appTop =
       (pushforwardAlgebraSectionsIso B S hS Z.obj hZ V₁).inv ≫
         φ.right.hom.app (op V₁) ≫ (pushforwardAlgebraSectionsIso B S hS Y hY V₁).hom)
-    (m₂ : hY.pullback V₂.1.hom ⟶ hZ.pullback V₂.1.hom)
+    (m₂ : hY.pullback V₂.obj.hom ⟶ hZ.pullback V₂.obj.hom)
     (hm₂ : ((BigFppfOver.toScheme B S hS).map m₂).appTop =
       (pushforwardAlgebraSectionsIso B S hS Z.obj hZ V₂).inv ≫
         φ.right.hom.app (op V₂) ≫ (pushforwardAlgebraSectionsIso B S hS Y hY V₂).hom)
-    {T : BigFppfOver B S hS} (c₁ : T ⟶ hY.pullback V₁.1.hom) (c₂ : T ⟶ hY.pullback V₂.1.hom)
-    (hc : yoneda.map c₁ ≫ hY.fst V₁.1.hom = yoneda.map c₂ ≫ hY.fst V₂.1.hom) :
-    yoneda.map c₁ ≫ yoneda.map m₁ ≫ hZ.fst V₁.1.hom =
-      yoneda.map c₂ ≫ yoneda.map m₂ ≫ hZ.fst V₂.1.hom := by
-  have hcond : yoneda.map (c₁ ≫ hY.snd V₁.1.hom) ≫ V₁.1.hom =
-      yoneda.map (c₂ ≫ hY.snd V₂.1.hom) ≫ V₂.1.hom := by
+    {T : BigFppfOver B S hS} (c₁ : T ⟶ hY.pullback V₁.obj.hom) (c₂ : T ⟶ hY.pullback V₂.obj.hom)
+    (hc : yoneda.map c₁ ≫ hY.fst V₁.obj.hom = yoneda.map c₂ ≫ hY.fst V₂.obj.hom) :
+    yoneda.map c₁ ≫ yoneda.map m₁ ≫ hZ.fst V₁.obj.hom =
+      yoneda.map c₂ ≫ yoneda.map m₂ ≫ hZ.fst V₂.obj.hom := by
+  have hcond : yoneda.map (c₁ ≫ hY.snd V₁.obj.hom) ≫ V₁.obj.hom =
+      yoneda.map (c₂ ≫ hY.snd V₂.obj.hom) ≫ V₂.obj.hom := by
     rw [yoneda.map_comp, yoneda.map_comp, Category.assoc, Category.assoc,
-      ← hY.w V₁.1.hom, ← hY.w V₂.1.hom, ← Category.assoc, ← Category.assoc, hc]
+      ← hY.w V₁.obj.hom, ← hY.w V₂.obj.hom, ← Category.assoc, ← Category.assoc, hc]
   obtain ⟨V₀, p₁, p₂, τ, hτ₁, hτ₂⟩ := exists_chart_pair_factor B S hS V₁ V₂
-    (c₁ ≫ hY.snd V₁.1.hom) (c₂ ≫ hY.snd V₂.1.hom) hcond
+    (c₁ ≫ hY.snd V₁.obj.hom) (c₂ ≫ hY.snd V₂.obj.hom) hcond
   obtain ⟨R, hR, hfac⟩ := exists_covering_affineChart_factor B S hS V₀ τ
-  have hZt : Presieve.IsSheaf (BigFppfOver.topology B S hS) Z.obj.left.1 :=
+  have hZt : Presieve.IsSheaf (BigFppfOver.topology B S hS) Z.obj.left.obj :=
     (isSheaf_iff_isSheaf_of_type _ _).mp Z.obj.left.property.isSheaf
   refine yonedaEquiv.injective ?_
   refine (hZt _ hR).isSeparatedFor.ext ?_
@@ -413,28 +413,28 @@ theorem chartPoint_eq {X : AlgebraicSpaces B S hS} {Y : Over X}
   refine congrArg _ ?_
   obtain ⟨Vj, κ, hVjaff, k, hk⟩ := hfac h hmem
   obtain ⟨mj, hmj, hmjsnd⟩ := exists_chartHom_of_algebraHom B S hS Z hY hZ φ Vj hVjaff
-  have hbase : ∀ {V : SmallEtale B S hS X.1} (p : V₀ ⟶ V) (c : T ⟶ hY.pullback V.1.hom),
-      τ ≫ p.hom.left = c ≫ hY.snd V.1.hom →
-        (h ≫ c) ≫ hY.snd V.1.hom = k ≫ (κ ≫ p).hom.left := fun p c hτ => by
+  have hbase : ∀ {V : SmallEtale B S hS X.obj} (p : V₀ ⟶ V) (c : T ⟶ hY.pullback V.obj.hom),
+      τ ≫ p.hom.left = c ≫ hY.snd V.obj.hom →
+        (h ≫ c) ≫ hY.snd V.obj.hom = k ≫ (κ ≫ p).hom.left := fun p c hτ => by
     rw [show (κ ≫ p).hom.left = κ.hom.left ≫ p.hom.left from rfl, Category.assoc, ← hτ,
       ← Category.assoc h τ _, hk, Category.assoc]
-  have hconej : (yoneda.map (h ≫ c₁) ≫ hY.fst V₁.1.hom) ≫ Y.hom.hom =
-      yoneda.map k ≫ Vj.1.hom := by
-    rw [Category.assoc, hY.w V₁.1.hom, ← Category.assoc, ← yoneda.map_comp, hbase p₁ c₁ hτ₁,
+  have hconej : (yoneda.map (h ≫ c₁) ≫ hY.fst V₁.obj.hom) ≫ Y.hom.hom =
+      yoneda.map k ≫ Vj.obj.hom := by
+    rw [Category.assoc, hY.w V₁.obj.hom, ← Category.assoc, ← yoneda.map_comp, hbase p₁ c₁ hτ₁,
       yoneda.map_comp k _, Category.assoc, ← CostructuredArrow.w (κ ≫ p₁).hom]
-  set cj := hY.lift (yoneda.map (h ≫ c₁) ≫ hY.fst V₁.1.hom) k hconej with hcj
-  have hcjfst : yoneda.map cj ≫ hY.fst Vj.1.hom = yoneda.map (h ≫ c₁) ≫ hY.fst V₁.1.hom :=
+  set cj := hY.lift (yoneda.map (h ≫ c₁) ≫ hY.fst V₁.obj.hom) k hconej with hcj
+  have hcjfst : yoneda.map cj ≫ hY.fst Vj.obj.hom = yoneda.map (h ≫ c₁) ≫ hY.fst V₁.obj.hom :=
     hY.lift_fst _ _ hconej
-  have hcjsnd : cj ≫ hY.snd Vj.1.hom = k := hY.lift_snd _ _ hconej
-  have step : ∀ {V : SmallEtale B S hS X.1} (hV : IsAffineOver B S hS
-      ((SmallEtale.toOver B S hS X.1).obj V)) (m : hY.pullback V.1.hom ⟶ hZ.pullback V.1.hom)
+  have hcjsnd : cj ≫ hY.snd Vj.obj.hom = k := hY.lift_snd _ _ hconej
+  have step : ∀ {V : SmallEtale B S hS X.obj} (hV : IsAffineOver B S hS
+      ((SmallEtale.toOver B S hS X.obj).obj V)) (m : hY.pullback V.obj.hom ⟶ hZ.pullback V.obj.hom)
       (hm : ((BigFppfOver.toScheme B S hS).map m).appTop =
         (pushforwardAlgebraSectionsIso B S hS Z.obj hZ V).inv ≫
           φ.right.hom.app (op V) ≫ (pushforwardAlgebraSectionsIso B S hS Y hY V).hom)
-      (p : V₀ ⟶ V) (c : T ⟶ hY.pullback V.1.hom) (hτ : τ ≫ p.hom.left = c ≫ hY.snd V.1.hom),
-      yoneda.map cj ≫ hY.fst Vj.1.hom = yoneda.map (h ≫ c) ≫ hY.fst V.1.hom →
-        yoneda.map (h ≫ c) ≫ yoneda.map m ≫ hZ.fst V.1.hom =
-          yoneda.map cj ≫ yoneda.map mj ≫ hZ.fst Vj.1.hom := fun hV m hm p c hτ hfst =>
+      (p : V₀ ⟶ V) (c : T ⟶ hY.pullback V.obj.hom) (hτ : τ ≫ p.hom.left = c ≫ hY.snd V.obj.hom),
+      yoneda.map cj ≫ hY.fst Vj.obj.hom = yoneda.map (h ≫ c) ≫ hY.fst V.obj.hom →
+        yoneda.map (h ≫ c) ≫ yoneda.map m ≫ hZ.fst V.obj.hom =
+          yoneda.map cj ≫ yoneda.map mj ≫ hZ.fst Vj.obj.hom := fun hV m hm p c hτ hfst =>
     chartPoint_eq_of_chartMap B S hS Z hY hZ φ (κ ≫ p) hV m hm mj hmj
       ((smallBaseChange B S hS Y.hom hY).map (κ ≫ p)).hom.left
       (smallBaseChange_map_fst B S hS Y.hom hY (κ ≫ p))

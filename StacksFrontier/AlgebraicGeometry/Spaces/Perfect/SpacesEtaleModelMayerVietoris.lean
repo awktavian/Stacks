@@ -31,6 +31,15 @@ homomorphisms out of `j_{Y!}Lj_Y^*E` are homomorphisms out of `Lj_Y^*E` by
   Mayer–Vietoris triangle on the spaces-étale models.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_spacesEtaleModelModulesEquiv_functor
+attribute [local instance] AlgebraicGeometry.Space.etaleModuleLowerShriek_additive
+attribute [local instance]
+  AlgebraicGeometry.Space.hasLeftDerivedFunctor_pullbackOnHomotopy_spacesEtaleModelHom
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_etaleModuleLowerShriek
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 universe u
@@ -116,8 +125,8 @@ attribute [local instance] etaleModulePullback_additive preservesFiniteLimits_et
   smallEtaleRingedSite_wEqualsLocallyBijective_addCommGrpCat
 
 variable {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
-  (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
+  {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
+  (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
 
 /-- **The Mayer–Vietoris triangle of Stacks 08GV, part (2), on the spaces-étale models.** For an
 elementary distinguished square `W = U ∪ V` with intersection `P` and an object `E` of the derived
@@ -159,7 +168,7 @@ theorem exists_mem_distTriang_spacesEtaleModelMayerVietoris
     (spacesEtaleModelDerivedLowerShriekPullbackTransportIso B S hS _ _ E)
     (biprod.mapIso (spacesEtaleModelDerivedLowerShriekPullbackTransportIso B S hS _ _ E)
         (spacesEtaleModelDerivedLowerShriekPullbackTransportIso B S hS _ _ E) ≪≫ ?_)
-    ((Functor.mapDerivedCategoryIdIso.app E).symm ≪≫
+    (((Functor.mapDerivedCategoryIdIso _).app E).symm ≪≫
       (Stacks.DerivedCategoryComparisons.mapDerivedCategoryIsoOfNatIso _ _
         (spacesEtaleModelModulesEquiv B S hS W).unitIso).app E ≪≫
       (Functor.mapDerivedCategoryComp _ _).app E)

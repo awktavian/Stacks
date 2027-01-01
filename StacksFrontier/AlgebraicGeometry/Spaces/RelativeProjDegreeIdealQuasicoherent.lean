@@ -48,6 +48,9 @@ So the quotient situation `s.quotient (s.degreeIdeal ℱ) _` of
 * [Stacks Project, Tag 03M1](https://stacks.math.columbia.edu/tag/03M1)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Stacks.SheafOfModules.ImageSubsheaf
@@ -56,9 +59,6 @@ open scoped TensorProduct
 universe u
 
 namespace AlgebraicGeometry.Space.RelativeProjSituation
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable (s : RelativeProjSituation.{u, u}) {d : ℤ} (ℱ : (s.algebra.piece d).Submodule) (e : ℤ)
 
@@ -78,7 +78,7 @@ def degreeProductsPresheafHom :
 /-- On a pure tensor `x ⊗ₜ y`, the objectwise products are the product of `x`, as a section of
 `𝒜_d`, with `y`. -/
 theorem degreeProductsPresheafHom_app_tmul
-    (X : (SmallEtale s.site s.base s.containsBase s.space.1)ᵒᵖ)
+    (X : (SmallEtale s.site s.base s.containsBase s.space.obj)ᵒᵖ)
     (x : ℱ.toSheafOfModules.val.obj X) (y : (s.algebra.piece e).val.obj X) :
     (s.degreeProductsPresheafHom ℱ e).app X (x ⊗ₜ y) =
       (s.algebra.mul d e).app X (ℱ.ι.val.app X x) y :=
@@ -86,14 +86,13 @@ theorem degreeProductsPresheafHom_app_tmul
 
 /-- The objectwise products land in the objectwise span of the products. -/
 theorem degreeProductsPresheafHom_app_mem
-    (X : (SmallEtale s.site s.base s.containsBase s.space.1)ᵒᵖ)
+    (X : (SmallEtale s.site s.base s.containsBase s.space.obj)ᵒᵖ)
     (t : (PresheafOfModules.tensorObj ℱ.toSheafOfModules.val (s.algebra.piece e).val).obj X) :
     (s.degreeProductsPresheafHom ℱ e).app X t ∈ (presheafDegreeProducts s d e ℱ).obj X := by
   have key : ∀ t, t ∈ ((presheafDegreeProducts s d e ℱ).obj X).toAddSubmonoid.comap
       (ConcreteCategory.hom ((s.degreeProductsPresheafHom ℱ e).app X)).toAddMonoidHom := by
     intro t
-    induction t using TensorProduct.induction_on with
-    | zero => exact AddSubmonoid.zero_mem _
+    induction t using TensorProduct.inductionOn with
     | tmul x y => exact Submodule.subset_span ⟨_, s.ι_app_mem ℱ X x, y, rfl⟩
     | add t t' ht ht' => exact AddSubmonoid.add_mem _ ht ht'
   exact key t
@@ -103,37 +102,37 @@ theorem degreeProductsPresheafHom_app_mem
 product: the morphism induced by `degreeProductsPresheafHom` by the universal property of the
 sheafification. -/
 def degreeProductsHom :
-    tensorModule s.site s.base s.containsBase s.space.1 s.space.2 ℱ.toSheafOfModules
+    tensorModule s.site s.base s.containsBase s.space.obj s.space.property ℱ.toSheafOfModules
         (s.algebra.piece e) ⟶ s.algebra.piece (d + e) :=
   letI := SheafOfModules.isLocallyInjective_id_structure
     (R := (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite s.site s.base s.containsBase s.space.1 s.space.2).O))
+      (smallEtaleRingedSite s.site s.base s.containsBase s.space.obj s.space.property).O))
   letI := SheafOfModules.isLocallySurjective_id_structure
     (R := (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite s.site s.base s.containsBase s.space.1 s.space.2).O))
+      (smallEtaleRingedSite s.site s.base s.containsBase s.space.obj s.space.property).O))
   (PresheafOfModules.sheafificationHomEquiv _).symm
     ((PresheafOfModules.uliftSectionsSelfIso _).hom ≫ s.degreeProductsPresheafHom ℱ e)
 
 /-- On the sections of the objectwise tensor product, the multiplication map is the objectwise
 product. -/
 theorem degreeProductsHom_app_toSheafify
-    (X : (SmallEtale s.site s.base s.containsBase s.space.1)ᵒᵖ)
+    (X : (SmallEtale s.site s.base s.containsBase s.space.obj)ᵒᵖ)
     (t : (PresheafOfModules.tensorObj ℱ.toSheafOfModules.val (s.algebra.piece e).val).obj X) :
     (s.degreeProductsHom ℱ e).val.app X
         ((CategoryTheory.toSheafify
-          (SmallEtale.topology s.site s.base s.containsBase s.space.1)
+          (SmallEtale.topology s.site s.base s.containsBase s.space.obj)
           (PresheafOfModules.tensorObj ℱ.toSheafOfModules.val
             (s.algebra.piece e).val).uliftSections.{u}.presheaf).app X (ULift.up t)) =
       (s.degreeProductsPresheafHom ℱ e).app X t := by
   let := SheafOfModules.isLocallyInjective_id_structure
     (R := (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite s.site s.base s.containsBase s.space.1 s.space.2).O))
+      (smallEtaleRingedSite s.site s.base s.containsBase s.space.obj s.space.property).O))
   let := SheafOfModules.isLocallySurjective_id_structure
     (R := (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite s.site s.base s.containsBase s.space.1 s.space.2).O))
+      (smallEtaleRingedSite s.site s.base s.containsBase s.space.obj s.space.property).O))
   have h := PresheafOfModules.toPresheaf_map_sheafificationHomEquiv_def
     (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite s.site s.base s.containsBase s.space.1 s.space.2).O).obj)
+      (smallEtaleRingedSite s.site s.base s.containsBase s.space.obj s.space.property).O).obj)
     (s.degreeProductsHom ℱ e)
   rw [degreeProductsHom, Equiv.apply_symm_apply] at h
   exact (congrArg (fun φ => (ConcreteCategory.hom (φ.app X)) (ULift.up t)) h).symm
@@ -141,13 +140,13 @@ theorem degreeProductsHom_app_toSheafify
 /-- Every section in the range of the multiplication map lies in the ideal `ℱ𝒜`: locally it is
 the image of a section of the objectwise tensor product, whose image is a sum of products. -/
 theorem degreeProductsHom_app_mem
-    (X : (SmallEtale s.site s.base s.containsBase s.space.1)ᵒᵖ)
-    (t : (tensorModule s.site s.base s.containsBase s.space.1 s.space.2 ℱ.toSheafOfModules
+    (X : (SmallEtale s.site s.base s.containsBase s.space.obj)ᵒᵖ)
+    (t : (tensorModule s.site s.base s.containsBase s.space.obj s.space.property ℱ.toSheafOfModules
       (s.algebra.piece e)).val.obj X) :
     (s.degreeProductsHom ℱ e).val.app X t ∈ (closedSubspaceDegreeProducts s d e ℱ).obj X := by
   refine Stacks.SheafOfModules.mem_sheafifySubmodule_of_mem
-    (Presheaf.imageSieve_mem (SmallEtale.topology s.site s.base s.containsBase s.space.1)
-      (CategoryTheory.toSheafify (SmallEtale.topology s.site s.base s.containsBase s.space.1)
+    (Presheaf.imageSieve_mem (SmallEtale.topology s.site s.base s.containsBase s.space.obj)
+      (CategoryTheory.toSheafify (SmallEtale.topology s.site s.base s.containsBase s.space.obj)
         (PresheafOfModules.tensorObj ℱ.toSheafOfModules.val
           (s.algebra.piece e).val).uliftSections.{u}.presheaf) t) ?_
   rintro Y g ⟨⟨τ⟩, hτ⟩
@@ -159,7 +158,7 @@ theorem degreeProductsHom_app_mem
 `ℱ𝒜` in the source of Stacks 085M and 085N. -/
 theorem imageSubmodule_degreeProductsHom :
     imageSubmodule (s.degreeProductsHom ℱ e) = closedSubspaceDegreeProducts s d e ℱ := by
-  have h₁ : ∀ (X : (SmallEtale s.site s.base s.containsBase s.space.1)ᵒᵖ)
+  have h₁ : ∀ (X : (SmallEtale s.site s.base s.containsBase s.space.obj)ᵒᵖ)
       (x : (s.algebra.piece (d + e)).val.obj X),
       x ∈ (imageSubmodule (s.degreeProductsHom ℱ e)).obj X →
         x ∈ (closedSubspaceDegreeProducts s d e ℱ).obj X := by
@@ -173,7 +172,7 @@ theorem imageSubmodule_degreeProductsHom :
   have h₂ := closedSubspaceDegreeProducts_le (K := imageSubmodule (s.degreeProductsHom ℱ e))
     fun U a ha b => by
       have h := apply_mem_imageSubmodule (s.degreeProductsHom ℱ e)
-        ((CategoryTheory.toSheafify (SmallEtale.topology s.site s.base s.containsBase s.space.1)
+        ((CategoryTheory.toSheafify (SmallEtale.topology s.site s.base s.containsBase s.space.obj)
           (PresheafOfModules.tensorObj ℱ.toSheafOfModules.val
             (s.algebra.piece e).val).uliftSections.{u}.presheaf).app U
           (ULift.up (show (PresheafOfModules.tensorObj ℱ.toSheafOfModules.val
@@ -191,7 +190,8 @@ theorem isQuasicoherentOnSite_closedSubspaceDegreeProducts
     (closedSubspaceDegreeProducts s d e ℱ).toSheafOfModules.IsQuasicoherentOnSite := by
   rw [← s.imageSubmodule_degreeProductsHom ℱ e]
   exact isQuasicoherentOnSite_imageSubmodule _
-    (isQuasicoherentOnSite_tensorModule s.site s.base s.containsBase s.space.1 s.space.2 _ _ hℱ
+    (isQuasicoherentOnSite_tensorModule s.site s.base s.containsBase s.space.obj
+        s.space.property _ _ hℱ
       (s.isQuasicoherent e))
     (s.isQuasicoherent (d + e))
 
@@ -201,7 +201,7 @@ theorem isQuasicoherentOnSite_closedSubspaceDegreeProducts
 theorem isQuasicoherentOnSite_degreeIdeal_piece (hℱ : ℱ.toSheafOfModules.IsQuasicoherentOnSite)
     (n : ℤ) : ((s.degreeIdeal ℱ).piece n).toSheafOfModules.IsQuasicoherentOnSite := by
   obtain ⟨e, rfl⟩ : ∃ e, n = d + e := ⟨n - d, by omega⟩
-  show (s.generatedByDegree ℱ (d + e)).toSheafOfModules.IsQuasicoherentOnSite
+  change (s.generatedByDegree ℱ (d + e)).toSheafOfModules.IsQuasicoherentOnSite
   rw [s.generatedByDegree_add_eq_closedSubspaceDegreeProducts]
   exact s.isQuasicoherentOnSite_closedSubspaceDegreeProducts ℱ e hℱ
 

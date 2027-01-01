@@ -67,16 +67,16 @@ universe u v
 the closed points onto the space of connected components. -/
 def closedPointsHomeomorphConnectedComponents (X : Type*) [TopologicalSpace X] [WLocalSpace X] :
     closedPoints X ≃ₜ ConnectedComponents X := by
-  have hunique (x : X) : ∃! x₀ : closedPoints X, Specializes x x₀.1 := by
+  have hunique (x : X) : ∃! x₀ : closedPoints X, Specializes x x₀.val := by
     obtain ⟨c, hc, huniq⟩ := WLocalSpace.existsUnique_closedPoint_specializes x
-    exact ⟨⟨c, hc.1⟩, hc.2, fun c' hc' => Subtype.ext (huniq c'.1 ⟨c'.2, hc'⟩)⟩
+    exact ⟨⟨c, hc.1⟩, hc.2, fun c' hc' => Subtype.ext (huniq c'.val ⟨c'.property, hc'⟩)⟩
   have hbij := closedPoints_to_connectedComponents_bijective_of_unique_specialization
     (WLocalSpace.isClosed_closedPoints (X := X)) hunique
   have : CompactSpace (closedPoints X) :=
     isCompact_iff_compactSpace.mp (WLocalSpace.isClosed_closedPoints (X := X)).isCompact
   have : T2Space (ConnectedComponents X) := (connectedComponents_isProfinite X).1
   exact (isHomeomorph_iff_continuous_bijective.mpr
-    ⟨ConnectedComponents.continuous_coe.comp continuous_subtype_val, hbij⟩).homeomorph
+    ⟨ConnectedComponents.continuous_coe.comp continuous_subtypeVal, hbij⟩).homeomorph
 
 /-- A continuous surjection onto an extremally disconnected quasi-compact Hausdorff space from a
 quasi-compact Hausdorff space in another universe has a continuous section. This is Tag 08YN with
@@ -130,13 +130,13 @@ theorem nonempty_algHom_of_wLocal_extremallyDisconnected (A : Type u) [CommRing 
   let fCC : ConnectedComponents (PrimeSpectrum C) → ConnectedComponents (PrimeSpectrum A) :=
     (PrimeSpectrum.continuous_comap (algebraMap A C)).connectedComponentsMap
   have hclosedLift : ∀ a : closedPoints (PrimeSpectrum A),
-      ∃ c : closedPoints (PrimeSpectrum C), PrimeSpectrum.comap (algebraMap A C) c.1 = a.1 := by
+      ∃ c : closedPoints (PrimeSpectrum C), PrimeSpectrum.comap (algebraMap A C) c.val = a.val := by
     intro a
     obtain ⟨qB, hqBspec⟩ :=
-      (RingHom.FaithfullyFlat.iff_flat_and_comap_surjective.mp hffAB).2 a.1
-    have hIa : I ≤ a.1.asIdeal :=
-      (PrimeSpectrum.mem_zeroLocus a.1 (I : Set A)).mp (by rw [← hzero]; exact a.2)
-    have hqBcon : qB.asIdeal.comap (algebraMap A B) = a.1.asIdeal :=
+      (RingHom.FaithfullyFlat.iff_flat_and_comap_surjective.mp hffAB).2 a.val
+    have hIa : I ≤ a.val.asIdeal :=
+      (PrimeSpectrum.mem_zeroLocus a.val (I : Set A)).mp (by rw [← hzero]; exact a.property)
+    have hqBcon : qB.asIdeal.comap (algebraMap A B) = a.val.asIdeal :=
       congrArg PrimeSpectrum.asIdeal hqBspec
     have hJq : Ideal.map (algebraMap A B) I ≤ qB.asIdeal := by
       rwa [Ideal.map_le_iff_le_comap, hqBcon]
@@ -165,19 +165,19 @@ theorem nonempty_algHom_of_wLocal_extremallyDisconnected (A : Type u) [CommRing 
         (algebraMap (B ⧸ J) (C ⧸ K)).comp
           ((Ideal.Quotient.mk J).comp (algebraMap A B)) :=
       RingHom.ext fun _ => rfl
-    have hcontract : qC.comap (algebraMap A C) = a.1.asIdeal := by
+    have hcontract : qC.comap (algebraMap A C) = a.val.asIdeal := by
       rw [show qC = qbarC.comap (Ideal.Quotient.mk K) from rfl, Ideal.comap_comap, hquotFactor,
         ← Ideal.comap_comap, hqbarCcomap, ← Ideal.comap_comap, hqbarBcomap, hqBcon]
-    have hcspec : PrimeSpectrum.comap (algebraMap A C) ⟨qC, ‹qC.IsPrime›⟩ = a.1 :=
+    have hcspec : PrimeSpectrum.comap (algebraMap A C) ⟨qC, ‹qC.IsPrime›⟩ = a.val :=
       PrimeSpectrum.ext hcontract
-    exact ⟨⟨⟨qC, ‹qC.IsPrime›⟩, by rw [hclosedC]; exact Set.mem_preimage.mpr (hcspec ▸ a.2)⟩,
+    exact ⟨⟨⟨qC, ‹qC.IsPrime›⟩, by rw [hclosedC]; exact Set.mem_preimage.mpr (hcspec ▸ a.property)⟩,
       hcspec⟩
   have hfCCsurj : Function.Surjective fCC := by
     intro x
     obtain ⟨a, ha⟩ := eA.surjective x
     obtain ⟨c, hc⟩ := hclosedLift a
     exact ⟨eC c, by
-      show ConnectedComponents.mk (PrimeSpectrum.comap (algebraMap A C) c.1) = x
+      change ConnectedComponents.mk (PrimeSpectrum.comap (algebraMap A C) c.val) = x
       rw [hc]; exact ha⟩
   obtain ⟨s, hscont, hs⟩ := exists_continuousSection_of_extremallyDisconnected fCC
     (PrimeSpectrum.continuous_comap (algebraMap A C)).connectedComponentsMap_continuous hfCCsurj
@@ -206,39 +206,39 @@ theorem nonempty_algHom_of_wLocal_extremallyDisconnected (A : Type u) [CommRing 
     refine ⟨PrimeSpectrum.isSpectralMap_comap (algebraMap A D), fun q hq => ?_⟩
     have hspec : PrimeSpectrum.comap (algebraMap A D) q =
         PrimeSpectrum.comap (algebraMap A C) (PrimeSpectrum.comap (algebraMap C D) q) := rfl
-    show IsClosed ({PrimeSpectrum.comap (algebraMap A D) q} : Set (PrimeSpectrum A))
+    change IsClosed ({PrimeSpectrum.comap (algebraMap A D) q} : Set (PrimeSpectrum A))
     rw [hspec]
     exact hWMapC.closedPoints_subset_preimage_closedPoints (hCclosedOfD q hq)
   let eD := closedPointsHomeomorphConnectedComponents (PrimeSpectrum D)
   let F : closedPoints (PrimeSpectrum D) → closedPoints (PrimeSpectrum A) := fun q =>
-    ⟨PrimeSpectrum.comap (algebraMap A D) q.1,
-      hWMapAD.closedPoints_subset_preimage_closedPoints q.2⟩
+    ⟨PrimeSpectrum.comap (algebraMap A D) q.val,
+      hWMapAD.closedPoints_subset_preimage_closedPoints q.property⟩
   let cOf : closedPoints (PrimeSpectrum D) → closedPoints (PrimeSpectrum C) := fun q =>
-    ⟨PrimeSpectrum.comap (algebraMap C D) q.1, hCclosedOfD q.1 q.2⟩
+    ⟨PrimeSpectrum.comap (algebraMap C D) q.val, hCclosedOfD q.val q.property⟩
   have hFformula (q : closedPoints (PrimeSpectrum D)) : eA (F q) = fCC (eC (cOf q)) := by
-    show ConnectedComponents.mk (PrimeSpectrum.comap (algebraMap A D) q.1) =
+    change ConnectedComponents.mk (PrimeSpectrum.comap (algebraMap A D) q.val) =
       (PrimeSpectrum.continuous_comap (algebraMap A C)).connectedComponentsMap
-        (ConnectedComponents.mk (PrimeSpectrum.comap (algebraMap C D) q.1))
+        (ConnectedComponents.mk (PrimeSpectrum.comap (algebraMap C D) q.val))
     rw [Continuous.connectedComponentsMap_mk]
     rfl
   have hcomponentInT (d : closedPoints (PrimeSpectrum D)) : eC (cOf d) ∈ Set.range s := by
-    have hr : PrimeSpectrum.comap (algebraMap C D) d.1 ∈
-        Set.range (PrimeSpectrum.comap (algebraMap C D)) := ⟨d.1, rfl⟩
+    have hr : PrimeSpectrum.comap (algebraMap C D) d.val ∈
+        Set.range (PrimeSpectrum.comap (algebraMap C D)) := ⟨d.val, rfl⟩
     rwa [hDRange] at hr
   have hFsurj : Function.Surjective F := by
     intro a
     let c : closedPoints (PrimeSpectrum C) := eC.symm (s (eA a))
-    have hcR : c.1 ∈ Set.range (PrimeSpectrum.comap (algebraMap C D)) := by
+    have hcR : c.val ∈ Set.range (PrimeSpectrum.comap (algebraMap C D)) := by
       rw [hDRange]
-      show eC c ∈ Set.range s
+      change eC c ∈ Set.range s
       rw [eC.apply_symm_apply]
       exact ⟨eA a, rfl⟩
-    let d : PrimeSpectrum D := hCDembed.toHomeomorph.symm ⟨c.1, hcR⟩
-    have hd : PrimeSpectrum.comap (algebraMap C D) d = c.1 :=
-      congrArg Subtype.val (hCDembed.toHomeomorph.apply_symm_apply ⟨c.1, hcR⟩)
+    let d : PrimeSpectrum D := hCDembed.toHomeomorph.symm ⟨c.val, hcR⟩
+    have hd : PrimeSpectrum.comap (algebraMap C D) d = c.val :=
+      congrArg Subtype.val (hCDembed.toHomeomorph.apply_symm_apply ⟨c.val, hcR⟩)
     have hdclosed : d ∈ closedPoints (PrimeSpectrum D) := by
-      have hpre := c.2.preimage (PrimeSpectrum.continuous_comap (algebraMap C D))
-      show IsClosed ({d} : Set (PrimeSpectrum D))
+      have hpre := c.property.preimage (PrimeSpectrum.continuous_comap (algebraMap C D))
+      change IsClosed ({d} : Set (PrimeSpectrum D))
       convert hpre using 1
       refine Set.eq_of_subset_of_subset (fun z hz => ?_) (fun z hz => ?_)
       · rw [Set.mem_singleton_iff] at hz

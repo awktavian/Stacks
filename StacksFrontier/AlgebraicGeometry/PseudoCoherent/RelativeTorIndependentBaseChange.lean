@@ -155,13 +155,13 @@ space over an affine open `V` of `S` factoring `f|_U`, and every affine open `V'
 the schemes `U` and `𝔸ⁿ_{V'}` are Tor independent over `𝔸ⁿ_V`. -/
 public abbrev Scheme.Hom.ChartTorIndependence {X S S' : Scheme.{u}} (f : X ⟶ S)
     (g : S' ⟶ S) : Prop :=
-  ∀ (V : S.affineOpens) (V' : S'.affineOpens) (hV' : V'.1 ≤ g ⁻¹ᵁ V.1) (U : X.affineOpens)
-    (hUV : U.1 ≤ f ⁻¹ᵁ V.1) (n : ℕ)
-    (i : (U.1 : Scheme.{u}) ⟶ 𝔸(ULift.{u} (Fin n); (V.1 : Scheme.{u}))),
+  ∀ (V : S.affineOpens) (V' : S'.affineOpens) (hV' : V'.val ≤ g ⁻¹ᵁ V.val) (U : X.affineOpens)
+    (hUV : U.val ≤ f ⁻¹ᵁ V.val) (n : ℕ)
+    (i : (U.val : Scheme.{u}) ⟶ 𝔸(ULift.{u} (Fin n); (V.val : Scheme.{u}))),
     IsClosedImmersion i →
-      i ≫ 𝔸(ULift.{u} (Fin n); (V.1 : Scheme.{u})) ↘ (V.1 : Scheme.{u}) =
-        f.resLE V.1 U.1 hUV →
-        TorIndependent i (AffineSpace.map (ULift.{u} (Fin n)) (g.resLE V.1 V'.1 hV'))
+      i ≫ 𝔸(ULift.{u} (Fin n); (V.val : Scheme.{u})) ↘ (V.val : Scheme.{u}) =
+        f.resLE V.val U.val hUV →
+        TorIndependent i (AffineSpace.map (ULift.{u} (Fin n)) (g.resLE V.val V'.val hV'))
 
 /-! ### Base change of a chart -/
 
@@ -265,7 +265,7 @@ public theorem Scheme.Hom.isPseudoCoherentFrom_derivedPullback_of_torIndependent
     (pullback.snd f g).IsPseudoCoherentFrom
       ((derivedPullback (pullback.fst f g).toLRSHom.toShHom).obj E) m := by
   classical
-  refine ⟨Σ V : S.affineOpens, {V' : S'.affineOpens // V'.1 ≤ g ⁻¹ᵁ V.1}, fun a => a.2.1,
+  refine ⟨Σ V : S.affineOpens, {V' : S'.affineOpens // V'.val ≤ g ⁻¹ᵁ V.val}, fun a => a.2.val,
     ?_, fun a => ?_⟩
   · refine le_antisymm le_top fun y _ => ?_
     obtain ⟨V₀, hV₀, hyV₀, -⟩ :=
@@ -274,37 +274,37 @@ public theorem Scheme.Hom.isPseudoCoherentFrom_derivedPullback_of_torIndependent
       exists_isAffineOpen_mem_and_subset (X := S') (x := y) (U := g ⁻¹ᵁ V₀) hyV₀
     exact Opens.mem_iSup.mpr ⟨⟨⟨V₀, hV₀⟩, ⟨⟨V'₀, hV'₀⟩, hV'sub⟩⟩, hyV'₀⟩
   · set V : S.affineOpens := a.1 with hV
-    set V' : S'.affineOpens := a.2.1 with hV'def
-    have hV' : V'.1 ≤ g ⁻¹ᵁ V.1 := a.2.2
-    have : IsAffine (V.1 : Scheme.{u}) := V.2
-    have : IsAffine (V'.1 : Scheme.{u}) := V'.2
-    refine ⟨{U : X.affineOpens // U.1 ≤ f ⁻¹ᵁ V.1},
-      fun p => ⟨pullback.fst f g ⁻¹ᵁ p.1.1 ⊓ pullback.snd f g ⁻¹ᵁ V'.1,
-        have : IsAffine (p.1.1 : Scheme.{u}) := p.1.2
-        isAffineOpen_inf_preimage f g p.2 hV'⟩, ?_, fun p => ?_⟩
+    set V' : S'.affineOpens := a.2.val with hV'def
+    have hV' : V'.val ≤ g ⁻¹ᵁ V.val := a.2.property
+    have : IsAffine (V.val : Scheme.{u}) := V.property
+    have : IsAffine (V'.val : Scheme.{u}) := V'.property
+    refine ⟨{U : X.affineOpens // U.val ≤ f ⁻¹ᵁ V.val},
+      fun p => ⟨pullback.fst f g ⁻¹ᵁ p.val.val ⊓ pullback.snd f g ⁻¹ᵁ V'.val,
+        have : IsAffine (p.val.val : Scheme.{u}) := p.val.property
+        isAffineOpen_inf_preimage f g p.property hV'⟩, ?_, fun p => ?_⟩
     · refine le_antisymm (iSup_le fun p => inf_le_right) fun z hz => ?_
       have hxy : f.base ((pullback.fst f g).base z) = g.base ((pullback.snd f g).base z) := by
         simpa [Scheme.Hom.comp_base] using
           congrArg (fun k : pullback f g ⟶ S => k.base z) (pullback.condition (f := f) (g := g))
-      have hfxV : f.base ((pullback.fst f g).base z) ∈ V.1 := hxy ▸ hV' hz
+      have hfxV : f.base ((pullback.fst f g).base z) ∈ V.val := hxy ▸ hV' hz
       obtain ⟨U₀, hU₀, hzU₀, hU₀sub⟩ :=
         exists_isAffineOpen_mem_and_subset (X := X) (x := (pullback.fst f g).base z)
-          (U := f ⁻¹ᵁ V.1) hfxV
+          (U := f ⁻¹ᵁ V.val) hfxV
       exact Opens.mem_iSup.mpr ⟨⟨⟨U₀, hU₀⟩, hU₀sub⟩, ⟨hzU₀, hz⟩⟩
     · obtain ⟨n, i, hi, hio, hafter⟩ :=
-        Scheme.Hom.isPseudoCoherentFromOnAffinePair_of_isPseudoCoherentFrom f hE p.1 V p.2
+        Scheme.Hom.isPseudoCoherentFromOnAffinePair_of_isPseudoCoherentFrom f hE p.val V p.property
       obtain ⟨e, he, hebase, hSq⟩ :=
-        exists_isClosedImmersion_baseChange_affineSpace f g p.2 hV' (ULift.{u} (Fin n)) i hio
-      have hTorChart := hchart V V' hV' p.1 p.2 n i hi hio
+        exists_isClosedImmersion_baseChange_affineSpace f g p.property hV' (ULift.{u} (Fin n)) i hio
+      have hTorChart := hchart V V' hV' p.val p.property n i hi hio
       have hbase := Scheme.Modules.isPseudoCoherentFromAfterPushforward_baseChange i e
-        ((pullback.fst f g).resLE p.1.1 _ inf_le_left) (AffineSpace.map (ULift.{u} (Fin n))
-          (g.resLE V.1 V'.1 hV')) _ m
+        ((pullback.fst f g).resLE p.val.val _ inf_le_left) (AffineSpace.map (ULift.{u} (Fin n))
+          (g.resLE V.val V'.val hV')) _ m
         (Stacks.Cohomology.ClosedImmersionBaseChange.comp_toShHom_of_isPullback hSq.flip)
         hafter (derivedBaseChangeIsoOfTorIndependent hSq.flip hi hTorChart _)
       refine ⟨inf_le_right, n, e, he, hebase, hbase.of_iso e ?_⟩
       exact (Scheme.Modules.openRestrictionDerivedPullbackIso
-        (pullback.fst f g ⁻¹ᵁ p.1.1 ⊓ pullback.snd f g ⁻¹ᵁ V'.1 : (pullback f g).Opens).ι
-        (pullback.fst f g) p.1.1.ι ((pullback.fst f g).resLE p.1.1 _ inf_le_left)
+        (pullback.fst f g ⁻¹ᵁ p.val.val ⊓ pullback.snd f g ⁻¹ᵁ V'.val : (pullback f g).Opens).ι
+        (pullback.fst f g) p.val.val.ι ((pullback.fst f g).resLE p.val.val _ inf_le_left)
         (Scheme.Hom.resLE_comp_ι (pullback.fst f g) inf_le_left).symm E).symm
 
 end AlgebraicGeometry

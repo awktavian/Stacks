@@ -86,19 +86,19 @@ theorem isRegularLocalRing_stalk_zeroScheme_of_notMem_maximalSqSmul (s : L.secti
     IsRegularLocalRing ((zeroScheme X L (s.eval (op ⊤))).subscheme.presheaf.stalk z) := by
   set y := (zeroScheme X L (s.eval (op ⊤))).subschemeι z with hy
   obtain ⟨U, eU, -, hyU, -⟩ := exists_affine_frame_subset X L y ⊤ trivial
-  set a : Γ(X, U.1) := frameSections X L eU
-    (L.presheaf.map (homOfLE (le_top : U.1 ≤ ⊤)).op (s.eval (op ⊤))) with ha
+  set a : Γ(X, U.val) := frameSections X L eU
+    (L.presheaf.map (homOfLE (le_top : U.val ≤ ⊤)).op (s.eval (op ⊤))) with ha
   have hrange : y ∈ Set.range (zeroScheme X L (s.eval (op ⊤))).subschemeι :=
     Set.mem_range_self z
   rw [Scheme.IdealSheafData.range_subschemeι] at hrange
   have hsupp : y ∈ (zeroScheme X L (s.eval (op ⊤))).support := hrange
-  have hmem : (X.presheaf.germ U.1 y hyU).hom a ∈ maximalIdeal (X.presheaf.stalk y) :=
+  have hmem : (X.presheaf.germ U.val y hyU).hom a ∈ maximalIdeal (X.presheaf.stalk y) :=
     frame_coordinate_mem_maximalIdeal X L s U eU y hyU hsupp
   have hker : RingHom.ker
       ((zeroScheme X L (s.eval (op ⊤))).subschemeι.stalkMap z).hom =
-      Ideal.span {(X.presheaf.germ U.1 y hyU).hom a} :=
+      Ideal.span {(X.presheaf.germ U.val y hyU).hom a} :=
     ker_zeroScheme_stalkMap_of_frame X L s U eU z hyU
-  have hnot : (X.presheaf.germ U.1 y hyU).hom a ∉ maximalIdeal (X.presheaf.stalk y) ^ 2 :=
+  have hnot : (X.presheaf.germ U.val y hyU).hom a ∉ maximalIdeal (X.presheaf.stalk y) ^ 2 :=
     fun h => hs ((Γgerm_mem_maximalSqSmul_iff (frameTrivialization eU) hyU
       (s.eval (op ⊤))).mpr h)
   exact isRegularLocalRing_stalk_of_ker_stalkMap_eq_span_singleton _ z hmem hnot hker
@@ -124,7 +124,7 @@ theorem smoothAt_zeroScheme_of_notMem_maximalSqSmul {k : Type u} [Field k] (s : 
     (hsep : letI : Algebra k ((zeroScheme X L (s.eval (op ⊤))).subscheme.residueField z) :=
         ((Scheme.ΓSpecIso (.of k)).inv ≫ g.appTop ≫
           (zeroScheme X L (s.eval (op ⊤))).subscheme.Γevaluation z).hom.toAlgebra
-      Algebra.IsSeparableExtension k
+      Algebra.IsTranscendentalSeparable k
         ((zeroScheme X L (s.eval (op ⊤))).subscheme.residueField z)) :
     InfinitesimalLifting.SmoothAt g z :=
   (smoothAt_iff_isRegularLocalRing_stalk g z hsep).mpr
@@ -132,7 +132,7 @@ theorem smoothAt_zeroScheme_of_notMem_maximalSqSmul {k : Type u} [Field k] (s : 
 
 /-- **The Jacobian criterion over a perfect field**, with no separability side condition: over a
 perfect field every residue field extension is separable
-(`Algebra.isSeparableExtension_of_perfectField`). This is the situation of the proof of
+(`Algebra.isTranscendentalSeparable_of_perfectField`). This is the situation of the proof of
 [Stacks, Tag 0FD6] after the base field has been enlarged to an algebraic closure, an
 algebraically closed field being perfect.
 
@@ -156,7 +156,7 @@ theorem smoothAt_zeroScheme_of_notMem_maximalSqSmul_of_perfectField {k : Type u}
     ((Scheme.ΓSpecIso (.of k)).inv ≫ g.appTop ≫
       (zeroScheme X L (s.eval (op ⊤))).subscheme.Γevaluation z).hom.toAlgebra
   exact smoothAt_zeroScheme_of_notMem_maximalSqSmul L s g z hs
-    (Algebra.isSeparableExtension_of_perfectField k _)
+    (Algebra.isTranscendentalSeparable_of_perfectField k _)
 
 /-- **The Jacobian criterion over an algebraically closed field**, with no separability side
 condition: over a perfect field every residue field extension is separable, and an
@@ -206,7 +206,7 @@ theorem smoothAt_fiberι_of_notMem_maximalSqSmul {Y S : Scheme.{u}} (g : Y ⟶ S
         ((Scheme.ΓSpecIso (S.residueField s)).inv ≫
           (g.fiberToSpecResidueField s).appTop ≫
             (g.fiber s).Γevaluation (e.hom.base z)).hom.toAlgebra
-      Algebra.IsSeparableExtension (S.residueField s)
+      Algebra.IsTranscendentalSeparable (S.residueField s)
         ((g.fiber s).residueField (e.hom.base z))) :
     InfinitesimalLifting.SmoothAt g (g.fiberι s (e.hom.base z)) :=
   have := isRegularLocalRing_stalk_zeroScheme_of_notMem_maximalSqSmul L σ z hσ

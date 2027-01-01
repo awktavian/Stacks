@@ -61,11 +61,16 @@ The step from fibres to stalks is carried as the explicit hypothesis
 * [Stacks Project, Tag 0BCC](https://stacks.math.columbia.edu/tag/0BCC)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe u
 
@@ -100,7 +105,7 @@ this is Stacks 0BCC applied at the local rings, after identifying the negative e
 `L ⊗^L κ(y)` into `κ(y)` with the duals of its positive cohomology. -/
 def FieldFibreDualVanishingIsLE : Prop :=
   ∀ (Y : AlgebraicSpaces B S hS) (L : derivedModules B S hS Y),
-    (smallEtaleRingedSite B S hS Y.1 Y.2).IsPseudoCoherent L →
+    (smallEtaleRingedSite B S hS Y.obj Y.property).IsPseudoCoherent L →
     (∀ T₀ : SchemesOver Y, Stack.IsFieldObject B S hS T₀.left → ∀ i : ℤ, i < 0 →
       Subsingleton (((smallEtaleDerivedPullbackData B S hS).pull T₀.hom).obj L ⟶
         (structureObject B S hS ((schemeSpaceFunctor B S hS).obj T₀.left))⟦i⟧)) →
@@ -138,11 +143,11 @@ condition read through `AlgebraicGeometry.Space.hasNoNegativeExtAt_iff_of_dual`;
 `AlgebraicGeometry.Space.subsingleton_pull_hom_structureObject_shift`. -/
 theorem negativeExtVanishesOfFibres_of_quasiCompact_of_quasiSeparated
     (h0DKY : RelativeDerivedHomDualExists B S hS) (hLE : FieldFibreDualVanishingIsLE B S hS)
-    (hZ : B.Contains (⊤_ Scheme.{u})) (f : X ⟶ Y) (hqc : IsQuasiCompactSpace B S hS Y.1)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1) (hp : IsProper B S hS f.hom)
+    (hZ : B.Contains (⊤_ Scheme.{u})) (f : X ⟶ Y) (hqc : IsQuasiCompactSpace B S hS Y.obj)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.obj) (hp : IsProper B S hS f.hom)
     (hflat : IsFlat B S hS f.hom) (hfp : IsFinitePresentation B S hS f.hom)
     (K E : derivedModules B S hS X)
-    (hK : (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent K)
+    (hK : (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherent K)
     (hE : IsPerfectRelativeToCanonical B S hS f hflat hfp.1 E)
     (hfib : ∀ T₀ : SchemesOver Y, Stack.IsFieldObject B S hS T₀.left → HasNoNegativeExtAt f K E T₀)
     (V : Over Y) (i : ℤ) (hi : i < 0) :
@@ -172,13 +177,14 @@ further base change, which the source's construction of `L` provides and which
 `AlgebraicGeometry.Space.RelativeDerivedHomDualExists` does not record. -/
 def RelativeDerivedHomDualExistsNatural : Prop :=
   ∀ (hZ : B.Contains (⊤_ Scheme.{u})) {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y),
-    IsQuasiCompactSpace B S hS Y.1 → IsAbsolutelyQuasiSeparated B S hS hZ Y.1 →
+    IsQuasiCompactSpace B S hS Y.obj → IsAbsolutelyQuasiSeparated B S hS hZ Y.obj →
     IsProper B S hS f.hom →
     ∀ (hflat : IsFlat B S hS f.hom) (hfp : IsFinitePresentation B S hS f.hom)
       (K E : derivedModules B S hS X),
       IsPerfectRelativeToCanonical B S hS f hflat hfp.1 E →
-      (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent K →
-      ∃ L : derivedModules B S hS Y, (smallEtaleRingedSite B S hS Y.1 Y.2).IsPseudoCoherent L ∧
+      (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherent K →
+      ∃ L : derivedModules B S hS Y, (smallEtaleRingedSite B S hS Y.obj
+          Y.property).IsPseudoCoherent L ∧
         Nonempty (relativeDerivedHom f K E ≅
           (smallEtaleDerivedPullbackData B S hS).relHomFunctor
             (smallEtaleDerivedPullbackData_isCoherent B S hS) (schemesOverCone Y) L

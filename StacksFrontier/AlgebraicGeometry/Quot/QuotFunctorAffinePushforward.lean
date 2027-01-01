@@ -92,12 +92,14 @@ instead of finding `SheafOfModules.instAbelian`.
 * [Stacks Project, Tag 09TR](https://stacks.math.columbia.edu/tag/09TR)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.modulePullback_preservesEpimorphisms
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace AlgebraicGeometry.Space
 
@@ -114,7 +116,7 @@ theorem moduleBaseChangeMap_paste_triangle {X X' X'' Y Y' Y'' : AlgebraicSpaces 
     (f : X ⟶ Y) (g : Y' ⟶ Y) (f' : X' ⟶ Y') (g' : X' ⟶ X) (h : Y'' ⟶ Y') (f'' : X'' ⟶ Y'')
     (h' : X'' ⟶ X') {k : Y'' ⟶ Y} {k' : X'' ⟶ X} (hk : h ≫ g = k) (hk' : h' ≫ g' = k')
     (comm₁ : g' ≫ f = f' ≫ g) (comm₂ : h' ≫ f' = f'' ≫ h) (w : k' ≫ f = f'' ≫ k)
-    (K : Modules.{u, u} B S hS X.1 X.2) :
+    (K : Modules.{u, u} B S hS X.obj X.property) :
     (modulePullbackTriangle B S hS hk).hom.app ((modulePushforward B S hS f).obj K) ≫
         (modulePullback B S hS h).map ((moduleBaseChangeMap f g f' g' comm₁).app K) ≫
         (moduleBaseChangeMap f' h f'' h' comm₂).app ((modulePullback B S hS g').obj K) =
@@ -134,9 +136,9 @@ theorem moduleBaseChangeMap_paste_triangle {X X' X'' Y Y' Y'' : AlgebraicSpaces 
 epimorphism. -/
 theorem epi_conjQuotientProjectionOfHom_moduleBaseChangeMap {X Y X' Y' : AlgebraicSpaces B S hS}
     {f : X ⟶ Y} {g : Y' ⟶ Y} {f' : X' ⟶ Y'} {g' : X' ⟶ X} (sq : IsPullback g' f' f g)
-    (hf : IsAffineHom B S hS f.hom) (F : Modules.{u, u} B S hS X.1 X.2)
+    (hf : IsAffineHom B S hS f.hom) (F : Modules.{u, u} B S hS X.obj X.property)
     (hF : F.IsQuasicoherentOnSite) (K : Subobject ((modulePullback B S hS g').obj F))
-    (hK : (cokernel K.arrow : Modules.{u, u} B S hS X'.1 X'.2).IsQuasicoherentOnSite) :
+    (hK : (cokernel K.arrow : Modules.{u, u} B S hS X'.obj X'.property).IsQuasicoherentOnSite) :
     Epi (Functor.conjQuotientProjectionOfHom (moduleBaseChangeMap f g f' g' sq.w) K) := by
   have h1 := isIso_moduleBaseChangeMap_app_of_isAffineHom sq hf F hF
   have hf' := isAffineHom_hom_of_isPullback sq hf
@@ -152,9 +154,9 @@ theorem conjSubobjectOfHom_moduleBaseChangeMap_conjSubobject
     {g' : X' ⟶ X} {h : Y'' ⟶ Y'} {f'' : X'' ⟶ Y''} {h' : X'' ⟶ X'} {k : Y'' ⟶ Y}
     {k' : X'' ⟶ X} (sq₁ : IsPullback g' f' f g) (sq₂ : IsPullback h' f'' f' h)
     (hk : h ≫ g = k) (hk' : h' ≫ g' = k') (w : k' ≫ f = f'' ≫ k)
-    (hf : IsAffineHom B S hS f.hom) (F : Modules.{u, u} B S hS X.1 X.2)
+    (hf : IsAffineHom B S hS f.hom) (F : Modules.{u, u} B S hS X.obj X.property)
     (hF : F.IsQuasicoherentOnSite) (K : Subobject ((modulePullback B S hS g').obj F))
-    (hK : (cokernel K.arrow : Modules.{u, u} B S hS X'.1 X'.2).IsQuasicoherentOnSite) :
+    (hK : (cokernel K.arrow : Modules.{u, u} B S hS X'.obj X'.property).IsQuasicoherentOnSite) :
     Functor.conjSubobjectOfHom (moduleBaseChangeMap f k f'' k' w)
         (Functor.conjSubobject (modulePullbackTriangle B S hS hk') K) =
       Functor.conjSubobject (modulePullbackTriangle B S hS hk)
@@ -294,7 +296,7 @@ theorem isQuotModule_modulePushforward_of_isCoherentModule
       D.toCoherentPushforwardSituation.target.IsCoherentModule A.T
         ((modulePushforward B S hS (D.toCoherentPushforwardSituation.mapAt A.T)).obj A.F))
     (T : SchemesOver D.base)
-    (Q : Modules.{u, u} B S hS (D.sourceSituation.space T).1 (D.sourceSituation.space T).2)
+    (Q : Modules.{u, u} B S hS (D.sourceSituation.space T).obj (D.sourceSituation.space T).property)
     (hQ : D.sourceSituation.IsQuotModule T Q) :
     D.directImageSituation.IsQuotModule T
       ((modulePushforward B S hS (D.baseChangeOfMap T)).obj Q) := by
@@ -327,9 +329,10 @@ granted claim (a) of the proof of Stacks 0DN9: over a test scheme it sends a quo
 to `G_T ⟶ π_{T,*}Q`. -/
 def directImageQuotFunctorMap (H : D.PushforwardIsCoherent) :
     D.sourceSituation.quotFunctor ⟶ D.directImageSituation.quotFunctor where
-  app T := ↾fun K ↦ ⟨D.directImageQuotient T.unop K.1, D.directImageQuotient_mem H T.unop K.1 K.2⟩
+  app T := ↾fun K ↦ ⟨D.directImageQuotient T.unop K.val,
+      D.directImageQuotient_mem H T.unop K.val K.property⟩
   naturality _ _ m := ConcreteCategory.hom_ext _ _ fun K ↦
-    Subtype.ext (D.directImageQuotient_quotientPullback m.unop K.1 K.2.1.1.1)
+    Subtype.ext (D.directImageQuotient_quotientPullback m.unop K.val K.property.1.1.1)
 
 end QuotPushforwardSituation
 
@@ -367,7 +370,7 @@ def pushforwardQuotFunctorMap :
 theorem pushforwardQuotFunctorMap_app_val (T : SchemesOver D.base)
     (K : Subobject (D.sourceSituation.baseChangeModule T))
     (hK : K ∈ D.sourceSituation.properlySupportedQuotients T) :
-    (D.pushforwardQuotFunctorMap.app (Opposite.op T) ⟨K, hK⟩).1 = D.directImageQuotient T K :=
+    (D.pushforwardQuotFunctorMap.app (Opposite.op T) ⟨K, hK⟩).val = D.directImageQuotient T K :=
   rfl
 
 end QuotPushforwardSituation

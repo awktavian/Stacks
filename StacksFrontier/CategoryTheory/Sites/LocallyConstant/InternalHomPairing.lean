@@ -146,7 +146,7 @@ def internalHomPresheafPairingEquiv :
       {β : T ⊗ (G ⋙ forget AddCommGrpCat) ⟶ F ⋙ forget AddCommGrpCat //
         IsAddRightPairing T G F β} where
   toFun φ := ⟨pairingOfHom φ, isAddRightPairing_pairingOfHom φ⟩
-  invFun β := pairingTransposeHom β.1 β.2
+  invFun β := pairingTransposeHom β.val β.property
   left_inv φ := by
     ext X t
     refine NatTrans.ext (funext fun Y ↦ ?_)
@@ -165,7 +165,7 @@ def internalHomPresheafPairingEquiv :
   right_inv β := by
     refine Subtype.ext ?_
     ext X ⟨t, g⟩
-    change β.1.app (op X.unop) (T.map (𝟙 X.unop).op t, g) = β.1.app X (t, g)
+    change β.val.app (op X.unop) (T.map (𝟙 X.unop).op t, g) = β.val.app X (t, g)
     rw [op_id, Functor.map_id_apply]
 
 /-- The bijection `internalHomPresheafPairingEquiv` is natural in the presheaf of sets. -/

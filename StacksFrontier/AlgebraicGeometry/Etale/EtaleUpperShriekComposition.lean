@@ -102,7 +102,7 @@ public theorem compFiberStalksMap_fiberStalkOf (y : GeometricFiberPoint B g s)
   subst hx
   refine ConcreteCategory.hom_ext _ _ fun b => ?_
   let := Classical.decEq (GeometricFiberPoint B (f ≫ g) s)
-  show compFiberStalksMap.{u, v} B f g s F
+  change compFiberStalksMap.{u, v} B f g s F
     (DirectSum.of (fun r : GeometricFiberPoint B (f ≫ g) s =>
       ↑(etaleStalk B X.obj X.property (r.toGeometricPoint B (f ≫ g) s) F.obj))
       (compFiberPointOf B f g s _ _) b) = _
@@ -116,19 +116,19 @@ end SmallEtale
 section Restriction
 
 variable (B : BigEtaleSite.{u}) (X : Scheme.{u}) (hX : B.Contains X)
-  (U : SmallEtale B X hX) (V : SmallEtale B U.obj.left.1 U.obj.left.property)
+  (U : SmallEtale B X hX) (V : SmallEtale B U.obj.left.obj U.obj.left.property)
 
 /-- **Inverse image of abelian étale sheaves composes.** Restricting from `X` to `U` and then from
 `U` to `V` is restricting from `X` to the composite `V ⟶ X`: the identification
 `(j ∘ j')^{-1} ≅ (j')^{-1} ∘ j^{-1}` induced by the associativity of composition of the small
 étale sites. -/
 public def abelianRestrictionCompIso :
-    abelianRestriction B X hX U ⋙ abelianRestriction B U.obj.left.1 U.obj.left.property V ≅
+    abelianRestriction B X hX U ⋙ abelianRestriction B U.obj.left.obj U.obj.left.property V ≅
       abelianRestriction B X hX (smallEtaleCompObject B X hX U V) :=
   Functor.sheafPushforwardContinuousComp' (smallEtalePostcomposeCompIso B X hX U V)
     AddCommGrpCat.{u + 1}
-    (SmallEtale.topology B V.obj.left.1 V.obj.left.property)
-    (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
+    (SmallEtale.topology B V.obj.left.obj V.obj.left.property)
+    (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
     (SmallEtale.topology B X hX)
 
 /-- The composition isomorphism of the inverse images on sections: over an étale `N ⟶ V`, it is
@@ -136,13 +136,13 @@ the restriction along the identification of `N` viewed over `X` through `U` with
 `X` directly. -/
 public theorem abelianRestrictionCompIso_hom_app_hom_app
     (H : Sheaf (SmallEtale.topology B X hX) AddCommGrpCat.{u + 1})
-    (N : SmallEtale B V.obj.left.1 V.obj.left.property) :
+    (N : SmallEtale B V.obj.left.obj V.obj.left.property) :
     ((abelianRestrictionCompIso B X hX U V).hom.app H).hom.app (op N) =
       H.obj.map ((smallEtalePostcomposeCompIso B X hX U V).inv.app N).op :=
   rfl
 
 variable (s : GeometricPoint X) (x : geometricPointLifts B X hX U s)
-  (y : geometricPointLifts B U.obj.left.1 U.obj.left.property V
+  (y : geometricPointLifts B U.obj.left.obj U.obj.left.property V
     (geometricPointOfLift B X hX U s x))
 
 /-- **The stalk maps along two composable étale morphisms compose.** For `α : F ⟶ j'^{-1} G` and
@@ -151,38 +151,40 @@ by the stalk map induced by `β` at `x`, is the stalk map induced at the composi
 composite `F ⟶ j'^{-1} j^{-1} H ≅ (j ∘ j')^{-1} H`. -/
 public theorem pushStalkMap_comp_pushStalkMap
     (H : Sheaf (SmallEtale.topology B X hX) AddCommGrpCat.{u + 1})
-    (G : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property) AddCommGrpCat.{u + 1})
-    (F : Sheaf (SmallEtale.topology B V.obj.left.1 V.obj.left.property) AddCommGrpCat.{u + 1})
-    (α : F ⟶ (abelianRestriction B U.obj.left.1 U.obj.left.property V).obj G)
+    (G : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property) AddCommGrpCat.{u + 1})
+    (F : Sheaf (SmallEtale.topology B V.obj.left.obj V.obj.left.property) AddCommGrpCat.{u + 1})
+    (α : F ⟶ (abelianRestriction B U.obj.left.obj U.obj.left.property V).obj G)
     (β : G ⟶ (abelianRestriction B X hX U).obj H) :
-    pushStalkMap B U.obj.left.1 U.obj.left.property V (geometricPointOfLift B X hX U s x) y G F
+    pushStalkMap B U.obj.left.obj U.obj.left.property V (geometricPointOfLift B X hX U s x) y G F
         α ≫ pushStalkMap B X hX U s x H G β =
       pushStalkMap B X hX (smallEtaleCompObject B X hX U V) s
         (pushLift B X hX U s V x y) H F
-        (α ≫ (abelianRestriction B U.obj.left.1 U.obj.left.property V).map β ≫
+        (α ≫ (abelianRestriction B U.obj.left.obj U.obj.left.property V).map β ≫
           (abelianRestrictionCompIso B X hX U V).hom.app H) := by
   refine colimit.hom_ext fun N => ?_
-  have h1 := pushStalkMap_germ B U.obj.left.1 U.obj.left.property V
-    (geometricPointOfLift B X hX U s x) y G F α N.unop.1 N.unop.2
+  have h1 := pushStalkMap_germ B U.obj.left.obj U.obj.left.property V
+    (geometricPointOfLift B X hX U s x) y G F α N.unop.obj N.unop.val
   have h2 := pushStalkMap_germ B X hX U s x H G β
-    ((smallEtalePostcompose B U.obj.left.1 U.obj.left.property V).obj N.unop.1)
-    (pushLift B U.obj.left.1 U.obj.left.property V _ N.unop.1 y N.unop.2)
+    ((smallEtalePostcompose B U.obj.left.obj U.obj.left.property V).obj N.unop.obj)
+    (pushLift B U.obj.left.obj U.obj.left.property V _ N.unop.obj y N.unop.val)
   have h3 := pushStalkMap_germ B X hX (smallEtaleCompObject B X hX U V) s
     (pushLift B X hX U s V x y) H F
-    (α ≫ (abelianRestriction B U.obj.left.1 U.obj.left.property V).map β ≫
-      (abelianRestrictionCompIso B X hX U V).hom.app H) N.unop.1 N.unop.2
+    (α ≫ (abelianRestriction B U.obj.left.obj U.obj.left.property V).map β ≫
+      (abelianRestrictionCompIso B X hX U V).hom.app H) N.unop.obj N.unop.val
   let A₁ : (geometricPointFiber B X hX s).Elements :=
-    ⟨(smallEtalePostcompose B X hX (smallEtaleCompObject B X hX U V)).obj N.unop.1,
-      pushLift B X hX (smallEtaleCompObject B X hX U V) s N.unop.1
-        (pushLift B X hX U s V x y) N.unop.2⟩
+    (geometricPointFiber B X hX s).elementsMk
+      ((smallEtalePostcompose B X hX (smallEtaleCompObject B X hX U V)).obj N.unop.obj)
+      (pushLift B X hX (smallEtaleCompObject B X hX U V) s N.unop.obj
+        (pushLift B X hX U s V x y) N.unop.val)
   let A₂ : (geometricPointFiber B X hX s).Elements :=
-    ⟨(smallEtalePostcompose B X hX U).obj
-        ((smallEtalePostcompose B U.obj.left.1 U.obj.left.property V).obj N.unop.1),
-      pushLift B X hX U s _ x
-        (pushLift B U.obj.left.1 U.obj.left.property V _ N.unop.1 y N.unop.2)⟩
+    (geometricPointFiber B X hX s).elementsMk
+      ((smallEtalePostcompose B X hX U).obj
+        ((smallEtalePostcompose B U.obj.left.obj U.obj.left.property V).obj N.unop.obj))
+      (pushLift B X hX U s _ x
+        (pushLift B U.obj.left.obj U.obj.left.property V _ N.unop.obj y N.unop.val))
   let m : A₁ ⟶ A₂ :=
-    ⟨(smallEtalePostcomposeCompIso B X hX U V).inv.app N.unop.1,
-      Subtype.ext (Category.comp_id _)⟩
+    Functor.Elements.homMk ((smallEtalePostcomposeCompIso B X hX U V).inv.app N.unop.obj)
+      (Subtype.ext (Category.comp_id _))
   have hw := colimit.w (SmallEtale.etaleStalkDiagram B X hX s H.obj) m.op
   refine (Category.assoc _ _ _).symm.trans ?_
   refine ((congrArg (· ≫ pushStalkMap B X hX U s x H G β) h1).trans
@@ -198,11 +200,11 @@ and then from `U` to `X` is extending by zero from the composite `V ⟶ X`: the 
 left adjoint to the two sides of `AlgebraicGeometry.abelianRestrictionCompIso`, and this is the
 isomorphism of left adjoints conjugate to it. -/
 public def abelianExtensionByZeroCompIso :
-    abelianExtensionByZero B U.obj.left.1 U.obj.left.property V ⋙
+    abelianExtensionByZero B U.obj.left.obj U.obj.left.property V ⋙
         abelianExtensionByZero B X hX U ≅
       abelianExtensionByZero B X hX (smallEtaleCompObject B X hX U V) :=
   Adjunction.leftAdjointCompIso
-    (abelianExtensionByZeroAdjunction B U.obj.left.1 U.obj.left.property V)
+    (abelianExtensionByZeroAdjunction B U.obj.left.obj U.obj.left.property V)
     (abelianExtensionByZeroAdjunction B X hX U)
     (abelianExtensionByZeroAdjunction B X hX (smallEtaleCompObject B X hX U V))
     (abelianRestrictionCompIso B X hX U V)
@@ -211,7 +213,7 @@ public def abelianExtensionByZeroCompIso :
 composition isomorphism of the inverse images. -/
 public theorem conjugateEquiv_abelianExtensionByZeroCompIso_hom :
     conjugateEquiv (abelianExtensionByZeroAdjunction B X hX (smallEtaleCompObject B X hX U V))
-        ((abelianExtensionByZeroAdjunction B U.obj.left.1 U.obj.left.property V).comp
+        ((abelianExtensionByZeroAdjunction B U.obj.left.obj U.obj.left.property V).comp
           (abelianExtensionByZeroAdjunction B X hX U))
         (abelianExtensionByZeroCompIso B X hX U V).hom =
       (abelianRestrictionCompIso B X hX U V).inv :=
@@ -223,18 +225,18 @@ along `V ⟶ U` followed by the restriction of the unit along `U ⟶ X` and the 
 isomorphism of the inverse images is the unit along `V ⟶ X`, followed by the restriction of the
 composition isomorphism of the extensions by zero. -/
 public theorem abelianExtensionByZeroAdjunction_unit_comp
-    (F : Sheaf (SmallEtale.topology B V.obj.left.1 V.obj.left.property) AddCommGrpCat.{u + 1}) :
-    (abelianExtensionByZeroAdjunction B U.obj.left.1 U.obj.left.property V).unit.app F ≫
-        (abelianRestriction B U.obj.left.1 U.obj.left.property V).map
+    (F : Sheaf (SmallEtale.topology B V.obj.left.obj V.obj.left.property) AddCommGrpCat.{u + 1}) :
+    (abelianExtensionByZeroAdjunction B U.obj.left.obj U.obj.left.property V).unit.app F ≫
+        (abelianRestriction B U.obj.left.obj U.obj.left.property V).map
           ((abelianExtensionByZeroAdjunction B X hX U).unit.app
-            ((abelianExtensionByZero B U.obj.left.1 U.obj.left.property V).obj F)) ≫
+            ((abelianExtensionByZero B U.obj.left.obj U.obj.left.property V).obj F)) ≫
         (abelianRestrictionCompIso B X hX U V).hom.app _ ≫
         (abelianRestriction B X hX (smallEtaleCompObject B X hX U V)).map
           ((abelianExtensionByZeroCompIso B X hX U V).hom.app F) =
       (abelianExtensionByZeroAdjunction B X hX (smallEtaleCompObject B X hX U V)).unit.app F := by
   have h := unit_conjugateEquiv
     (abelianExtensionByZeroAdjunction B X hX (smallEtaleCompObject B X hX U V))
-    ((abelianExtensionByZeroAdjunction B U.obj.left.1 U.obj.left.property V).comp
+    ((abelianExtensionByZeroAdjunction B U.obj.left.obj U.obj.left.property V).comp
       (abelianExtensionByZeroAdjunction B X hX U))
     (abelianExtensionByZeroCompIso B X hX U V).hom F
   rw [conjugateEquiv_abelianExtensionByZeroCompIso_hom, Adjunction.comp_unit_app] at h
@@ -247,32 +249,32 @@ public theorem abelianExtensionByZeroAdjunction_unit_comp
 /-- The stalk map induced by a morphism `G ⟶ j^{-1} H` is natural in `G`. -/
 public theorem pushStalkMap_precomp
     (H : Sheaf (SmallEtale.topology B X hX) AddCommGrpCat.{u + 1})
-    {G G' : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
+    {G G' : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
       AddCommGrpCat.{u + 1}}
     (α : G ⟶ G') (β : G' ⟶ (abelianRestriction B X hX U).obj H) :
     pushStalkMap B X hX U s x H G (α ≫ β) =
-      colim.map (Functor.whiskerLeft (CategoryOfElements.π (geometricPointFiber
-          B U.obj.left.1 U.obj.left.property (geometricPointOfLift B X hX U s x))).op α.1) ≫
+      colim.map (Functor.whiskerLeft (Functor.Elements.π (geometricPointFiber
+          B U.obj.left.obj U.obj.left.property (geometricPointOfLift B X hX U s x))).op α.hom) ≫
         pushStalkMap B X hX U s x H G' β := by
   refine colimit.hom_ext fun N => ?_
-  refine (pushStalkMap_germ B X hX U s x H G (α ≫ β) N.unop.1 N.unop.2).trans ?_
+  refine (pushStalkMap_germ B X hX U s x H G (α ≫ β) N.unop.obj N.unop.val).trans ?_
   refine Eq.trans ?_ (Category.assoc _ _ _)
   refine Eq.trans ?_ (congrArg (· ≫ pushStalkMap B X hX U s x H G' β)
     (colimit.ι_map _ N).symm)
   refine Eq.trans ?_ (Category.assoc _ _ _).symm
   exact (Category.assoc _ _ _).trans (congrArg (α.hom.app _ ≫ ·)
-    (pushStalkMap_germ B X hX U s x H G' β N.unop.1 N.unop.2).symm)
+    (pushStalkMap_germ B X hX U s x H G' β N.unop.obj N.unop.val).symm)
 
 /-- The summand inclusion `G_x̄ ⟶ (j_! G)_s̄` of the stalk decomposition of extension by zero,
 given by the unit of `j_! ⊣ j^{-1}`, is natural in the sheaf `G` on `U`. -/
 public theorem extensionUnitStalkMap_naturality
-    {G G' : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
+    {G G' : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
       AddCommGrpCat.{u + 1}} (α : G ⟶ G') :
     extensionUnitStalkMap B X hX U s x G ≫
-        colim.map (Functor.whiskerLeft (CategoryOfElements.π (geometricPointFiber B X hX s)).op
-          ((abelianExtensionByZero B X hX U).map α).1) =
-      colim.map (Functor.whiskerLeft (CategoryOfElements.π (geometricPointFiber
-          B U.obj.left.1 U.obj.left.property (geometricPointOfLift B X hX U s x))).op α.1) ≫
+        colim.map (Functor.whiskerLeft (Functor.Elements.π (geometricPointFiber B X hX s)).op
+          ((abelianExtensionByZero B X hX U).map α).hom) =
+      colim.map (Functor.whiskerLeft (Functor.Elements.π (geometricPointFiber
+          B U.obj.left.obj U.obj.left.property (geometricPointOfLift B X hX U s x))).op α.hom) ≫
         extensionUnitStalkMap B X hX U s x G' := by
   refine (pushStalkMap_comp B X hX U s x G _ _).trans ?_
   rw [(abelianExtensionByZeroAdjunction B X hX U).unit_naturality]
@@ -283,13 +285,13 @@ extension by zero along `V ⟶ U`, at a lift `y` of a lift `x` of `s̄`, followe
 inclusion along `U ⟶ X` at `x` and the composition isomorphism of extensions by zero, is the
 summand inclusion along the composite at the composite lift. -/
 public theorem extensionUnitStalkMap_comp_extensionUnitStalkMap
-    (F : Sheaf (SmallEtale.topology B V.obj.left.1 V.obj.left.property) AddCommGrpCat.{u + 1}) :
-    extensionUnitStalkMap B U.obj.left.1 U.obj.left.property V
+    (F : Sheaf (SmallEtale.topology B V.obj.left.obj V.obj.left.property) AddCommGrpCat.{u + 1}) :
+    extensionUnitStalkMap B U.obj.left.obj U.obj.left.property V
           (geometricPointOfLift B X hX U s x) y F ≫
         extensionUnitStalkMap B X hX U s x
-          ((abelianExtensionByZero B U.obj.left.1 U.obj.left.property V).obj F) ≫
-        colim.map (Functor.whiskerLeft (CategoryOfElements.π (geometricPointFiber B X hX s)).op
-          ((abelianExtensionByZeroCompIso B X hX U V).hom.app F).1) =
+          ((abelianExtensionByZero B U.obj.left.obj U.obj.left.property V).obj F) ≫
+        colim.map (Functor.whiskerLeft (Functor.Elements.π (geometricPointFiber B X hX s)).op
+          ((abelianExtensionByZeroCompIso B X hX U V).hom.app F).hom) =
       extensionUnitStalkMap B X hX (smallEtaleCompObject B X hX U V) s
         (pushLift B X hX U s V x y) F := by
   refine ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ _)
@@ -302,7 +304,7 @@ public theorem extensionUnitStalkMap_comp_extensionUnitStalkMap
 /-- The summand inclusion of the stalk decomposition of extension by zero, followed by the
 comparison with `j_!`, is the summand of the geometric fibre of `j` read in the stalk of `j_! G`. -/
 private theorem extensionUnitStalkMap_comp_fShriekStalkIso_inv
-    (G : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property) AddCommGrpCat.{u + 1}) :
+    (G : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property) AddCommGrpCat.{u + 1}) :
     extensionUnitStalkMap B X hX U s x G ≫
         (etaleStalkPresheafFunctor B X hX s AddCommGrpCat.{u + 1}).map
           ((sheafToPresheaf _ _).map
@@ -315,7 +317,7 @@ private theorem extensionUnitStalkMap_comp_fShriekStalkIso_inv
 soon as they agree on the summand of every lift of `s̄`, the summand inclusions being given by the
 unit of `j_! ⊣ j^{-1}`. -/
 public theorem extensionStalk_hom_ext
-    {G : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property) AddCommGrpCat.{u + 1}}
+    {G : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property) AddCommGrpCat.{u + 1}}
     {M : AddCommGrpCat.{u + 1}}
     {a b : etaleStalk B X hX s ((abelianExtensionByZero B X hX U).obj G).obj ⟶ M}
     (h : ∀ x : geometricPointLifts B X hX U s,
@@ -345,7 +347,7 @@ namespace SmallEtale
 section Etale
 
 variable (B : BigEtaleSite.{u}) (X : Scheme.{u}) (hX : B.Contains X)
-  (U : SmallEtale B X hX) (V : SmallEtale B U.obj.left.1 U.obj.left.property)
+  (U : SmallEtale B X hX) (V : SmallEtale B U.obj.left.obj U.obj.left.property)
 
 /-- For étale morphisms, the composition isomorphism `(j ∘ j')_! ≅ j_! ∘ j'_!` of Stacks 0F6T
 and the composition isomorphism of extensions by zero agree under the identifications of
@@ -354,36 +356,36 @@ public theorem abelianExtensionByZeroCompIso_hom_comp_fShriekCompIso_hom :
     (abelianExtensionByZeroCompIso B X hX U V).hom ≫
         (abelianExtensionByZeroIsoFShriek B X hX (smallEtaleCompObject B X hX U V)).hom ≫
           (fShriekCompIso.{u, u + 1} B V.obj.hom U.obj.hom).hom =
-      whiskerRight (abelianExtensionByZeroIsoFShriek B U.obj.left.1 U.obj.left.property V).hom
+      whiskerRight (abelianExtensionByZeroIsoFShriek B U.obj.left.obj U.obj.left.property V).hom
           (abelianExtensionByZero B X hX U) ≫
         whiskerLeft (fShriekFunctor.{u, u + 1} B V.obj.hom)
           (abelianExtensionByZeroIsoFShriek B X hX U).hom := by
   ext F : 2
   refine (jointlyFaithful_etaleStalkSheafFiber.{u, u + 1} B X hX).map_injective fun s => ?_
   refine extensionStalk_hom_ext B X hX U s fun x => ?_
-  refine extensionStalk_hom_ext B U.obj.left.1 U.obj.left.property V
+  refine extensionStalk_hom_ext B U.obj.left.obj U.obj.left.property V
     (geometricPointOfLift B X hX U s x) fun y => ?_
   simp only [NatTrans.comp_app, Functor.map_comp, whiskerRight_app, whiskerLeft_app]
   let Φ := (geometricPointSitePoint B X hX s).sheafFiber (A := AddCommGrpCat.{u + 1})
   let t := geometricPointOfLift B X hX U s x
-  let Ψ := (geometricPointSitePoint B U.obj.left.1 U.obj.left.property t).sheafFiber
+  let Ψ := (geometricPointSitePoint B U.obj.left.obj U.obj.left.property t).sheafFiber
     (A := AddCommGrpCat.{u + 1})
   let eU := abelianExtensionByZeroIsoFShriek B X hX U
-  let eV := abelianExtensionByZeroIsoFShriek B U.obj.left.1 U.obj.left.property V
+  let eV := abelianExtensionByZeroIsoFShriek B U.obj.left.obj U.obj.left.property V
   let eW := abelianExtensionByZeroIsoFShriek B X hX (smallEtaleCompObject B X hX U V)
   have hR1 : extensionUnitStalkMap B X hX U s x
-        ((abelianExtensionByZero B U.obj.left.1 U.obj.left.property V).obj F) ≫
+        ((abelianExtensionByZero B U.obj.left.obj U.obj.left.property V).obj F) ≫
         Φ.map ((abelianExtensionByZero B X hX U).map (eV.hom.app F)) =
       Ψ.map (eV.hom.app F) ≫
         extensionUnitStalkMap B X hX U s x ((fShriekFunctor.{u, u + 1} B V.obj.hom).obj F) :=
     extensionUnitStalkMap_naturality B X hX U s x _
   have hR2 := extensionUnitStalkMap_comp_fShriekStalkIso_inv B X hX U s x
     ((fShriekFunctor.{u, u + 1} B V.obj.hom).obj F)
-  have hR3 := extensionUnitStalkMap_comp_fShriekStalkIso_inv B U.obj.left.1
+  have hR3 := extensionUnitStalkMap_comp_fShriekStalkIso_inv B U.obj.left.obj
     U.obj.left.property V t y F
-  have hL1 : extensionUnitStalkMap B U.obj.left.1 U.obj.left.property V t y F ≫
+  have hL1 : extensionUnitStalkMap B U.obj.left.obj U.obj.left.property V t y F ≫
         extensionUnitStalkMap B X hX U s x
-          ((abelianExtensionByZero B U.obj.left.1 U.obj.left.property V).obj F) ≫
+          ((abelianExtensionByZero B U.obj.left.obj U.obj.left.property V).obj F) ≫
         Φ.map ((abelianExtensionByZeroCompIso B X hX U V).hom.app F) =
       extensionUnitStalkMap B X hX (smallEtaleCompObject B X hX U V) s
         (pushLift B X hX U s V x y) F :=
@@ -422,14 +424,14 @@ composition isomorphism of the inverse images.** Under the adjunctions `j_! ⊣ 
 `(j ∘ j')^{-1} ≅ (j')^{-1} ∘ j^{-1}`. -/
 public theorem conjugateEquiv_fShriekCompIso_inv :
     conjugateEquiv (fShriekAdjunctionRestriction B X hX (smallEtaleCompObject B X hX U V))
-        ((fShriekAdjunctionRestriction B U.obj.left.1 U.obj.left.property V).comp
+        ((fShriekAdjunctionRestriction B U.obj.left.obj U.obj.left.property V).comp
           (fShriekAdjunctionRestriction B X hX U))
         (fShriekCompIso.{u, u + 1} B V.obj.hom U.obj.hom).inv =
       (abelianRestrictionCompIso B X hX U V).inv := by
   have hc : (fShriekCompIso.{u, u + 1} B V.obj.hom U.obj.hom).inv =
       whiskerLeft (fShriekFunctor.{u, u + 1} B V.obj.hom)
           (abelianExtensionByZeroIsoFShriek B X hX U).inv ≫
-        whiskerRight (abelianExtensionByZeroIsoFShriek B U.obj.left.1 U.obj.left.property V).inv
+        whiskerRight (abelianExtensionByZeroIsoFShriek B U.obj.left.obj U.obj.left.property V).inv
           (abelianExtensionByZero B X hX U) ≫
         (abelianExtensionByZeroCompIso B X hX U V).hom ≫
         (abelianExtensionByZeroIsoFShriek B X hX (smallEtaleCompObject B X hX U V)).hom := by
@@ -440,10 +442,10 @@ public theorem conjugateEquiv_fShriekCompIso_inv :
     simp
   rw [hc]
   simp only [fShriekAdjunctionRestriction]
-  rw [← conjugateEquiv_comp _ ((abelianExtensionByZeroAdjunction B U.obj.left.1
-      U.obj.left.property V).ofNatIsoLeft (abelianExtensionByZeroIsoFShriek B U.obj.left.1
+  rw [← conjugateEquiv_comp _ ((abelianExtensionByZeroAdjunction B U.obj.left.obj
+      U.obj.left.property V).ofNatIsoLeft (abelianExtensionByZeroIsoFShriek B U.obj.left.obj
       U.obj.left.property V) |>.comp (abelianExtensionByZeroAdjunction B X hX U)),
-    ← conjugateEquiv_comp _ ((abelianExtensionByZeroAdjunction B U.obj.left.1
+    ← conjugateEquiv_comp _ ((abelianExtensionByZeroAdjunction B U.obj.left.obj
       U.obj.left.property V).comp (abelianExtensionByZeroAdjunction B X hX U)),
     ← conjugateEquiv_comp _
       (abelianExtensionByZeroAdjunction B X hX (smallEtaleCompObject B X hX U V)),
@@ -468,11 +470,11 @@ public theorem upperShriekCompIso_etaleUpperShriekIsoRestriction :
         isoWhiskerRight (etaleUpperShriekIsoRestriction B X hX U)
           (fUpperShriekFunctor.{u, u + 1} B V.obj.hom) ≪≫
         isoWhiskerLeft (abelianRestriction B X hX U)
-          (etaleUpperShriekIsoRestriction B U.obj.left.1 U.obj.left.property V) =
+          (etaleUpperShriekIsoRestriction B U.obj.left.obj U.obj.left.property V) =
       etaleUpperShriekIsoRestriction B X hX (smallEtaleCompObject B X hX U V) ≪≫
         (abelianRestrictionCompIso B X hX U V).symm := by
   ext1
-  show conjugateEquiv _ _ _ ≫ whiskerRight (conjugateEquiv _ _ (𝟙 _)) _ ≫
+  change conjugateEquiv _ _ _ ≫ whiskerRight (conjugateEquiv _ _ (𝟙 _)) _ ≫
       whiskerLeft _ (conjugateEquiv _ _ (𝟙 _)) = conjugateEquiv _ _ (𝟙 _) ≫ _
   rw [← conjugateEquiv_whiskerLeft _ _ (fShriekAdjunction.{u, u + 1} B V.obj.hom),
     ← conjugateEquiv_whiskerRight _ _ (fShriekAdjunctionRestriction B X hX U),

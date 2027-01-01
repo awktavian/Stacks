@@ -100,17 +100,17 @@ theorem ker_inclusion_pow_eq_bot {K I : X.IdealSheafData} (h : K ≤ I) {m : ℕ
     (Scheme.IdealSheafData.inclusion h).ker ^ m = ⊥ := by
   refine Scheme.IdealSheafData.ext_of_iSup_eq_top
     (fun V : X.affineOpens ↦
-      (⟨K.subschemeι ⁻¹ᵁ V.1, V.2.preimage K.subschemeι⟩ : K.subscheme.affineOpens))
+      (⟨K.subschemeι ⁻¹ᵁ V.val, V.property.preimage K.subschemeι⟩ : K.subscheme.affineOpens))
     (by simpa using congrArg (fun V : X.Opens ↦ K.subschemeι ⁻¹ᵁ V) (iSup_affineOpens_eq_top X))
     fun V ↦ ?_
-  have hkerV : RingHom.ker (K.subschemeι.app V.1).hom = K.ideal V := K.ker_subschemeι_app V
-  have hmV : I.ideal V ^ m ≤ RingHom.ker (K.subschemeι.app V.1).hom := by
+  have hkerV : RingHom.ker (K.subschemeι.app V.val).hom = K.ideal V := K.ker_subschemeι_app V
+  have hmV : I.ideal V ^ m ≤ RingHom.ker (K.subschemeι.app V.val).hom := by
     rw [hkerV]
     exact Scheme.IdealSheafData.le_def.mp hm V
-  have hzero : Ideal.map (K.subschemeι.app V.1).hom (I.ideal V ^ m) = ⊥ :=
+  have hzero : Ideal.map (K.subschemeι.app V.val).hom (I.ideal V ^ m) = ⊥ :=
     le_bot_iff.mp (Ideal.map_le_iff_le_comap.mpr
       (hmV.trans_eq (RingHom.ker_eq_comap_bot _)))
-  show ((Scheme.IdealSheafData.inclusion h).ker ^ m).ideal _ = ⊥
+  change ((Scheme.IdealSheafData.inclusion h).ker ^ m).ideal _ = ⊥
   rw [Scheme.IdealSheafData.ideal_pow, Pi.pow_apply,
     Stacks.ClosedImmersion.ker_inclusion_ideal h V, ← Ideal.map_pow, hzero]
 
@@ -214,18 +214,19 @@ theorem nthOrderSucc_isThickening (n : ℕ) : IsThickening (nthOrderSucc i n) :=
 This is `Stacks.ClosedImmersion.ker_inclusion_ideal` for the containment
 `K ^ (n + 2) ≤ K ^ (n + 1)`. -/
 theorem ker_ideal_nthOrderSucc (n : ℕ) (V : i.coborderRange.toScheme.affineOpens) :
-    (nthOrderSucc i n).ker.ideal ⟨nthOrderι i (n + 1) ⁻¹ᵁ V.1, V.2.preimage _⟩ =
-      Ideal.map ((nthOrderι i (n + 1)).app V.1).hom (i.liftCoborder.ker.ideal V ^ (n + 1)) := by
+    (nthOrderSucc i n).ker.ideal ⟨nthOrderι i (n + 1) ⁻¹ᵁ V.val, V.property.preimage _⟩ =
+      Ideal.map ((nthOrderι i (n + 1)).app V.val).hom (i.liftCoborder.ker.ideal V ^ (n + 1)) := by
   rw [nthOrderSucc_eq, Stacks.ClosedImmersion.ker_inclusion_ideal]
   rfl
 
 /-- **The defining ideal sheaf of `Zₙ ⊆ Zₙ₊₁`, as a kernel on sections.** The section map of the
 stage `Zₙ ⟶ Zₙ₊₁` over a chart of `Zₙ₊₁` has the image of `K(V) ^ (n + 1)` as its kernel. -/
 theorem ker_app_nthOrderSucc (n : ℕ) (V : i.coborderRange.toScheme.affineOpens) :
-    RingHom.ker ((nthOrderSucc i n).app (nthOrderι i (n + 1) ⁻¹ᵁ V.1)).hom =
-      Ideal.map ((nthOrderι i (n + 1)).app V.1).hom (i.liftCoborder.ker.ideal V ^ (n + 1)) :=
+    RingHom.ker ((nthOrderSucc i n).app (nthOrderι i (n + 1) ⁻¹ᵁ V.val)).hom =
+      Ideal.map ((nthOrderι i (n + 1)).app V.val).hom (i.liftCoborder.ker.ideal V ^ (n + 1)) :=
   (Scheme.Hom.ker_apply (nthOrderSucc i n)
-    ⟨nthOrderι i (n + 1) ⁻¹ᵁ V.1, V.2.preimage _⟩).symm.trans (ker_ideal_nthOrderSucc i n V)
+    ⟨nthOrderι i (n + 1) ⁻¹ᵁ V.val,
+        V.property.preimage _⟩).symm.trans (ker_ideal_nthOrderSucc i n V)
 
 end Stacks.Thickenings
 

@@ -36,15 +36,15 @@ variable {Z : RingedSite.{u, u, u}} [HasSheafify Z.J AddCommGrpCat.{u}]
 
 /-- Evaluation of a global section of the localized site at the terminal object. -/
 abbrev evalTop {W : Z.C} (r : GammaRing (Z.over W)) : (Z.O.obj.obj (op W) : Type u) :=
-  r.1 (op (Over.mk (𝟙 W)))
+  r.val (op (Over.mk (𝟙 W)))
 
 omit [HasSheafify Z.J AddCommGrpCat.{u}] [Z.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
   [∀ W : Z.C, HasSheafify (Z.J.over W) AddCommGrpCat.{u}]
   [∀ W : Z.C, (Z.J.over W).WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- Restricting the value at the terminal object along `g` is the value at `g`. -/
 theorem map_evalTop {W W' : Z.C} (g : W' ⟶ W) (r : GammaRing (Z.over W)) :
-    Z.O.obj.map g.op (evalTop r) = r.1 (op (Over.mk g)) :=
-  r.2 (Over.homMk g (by simp) : Over.mk g ⟶ Over.mk (𝟙 W)).op
+    Z.O.obj.map g.op (evalTop r) = r.val (op (Over.mk g)) :=
+  r.property (Over.homMk g (by simp) : Over.mk g ⟶ Over.mk (𝟙 W)).op
 
 /-- `evalTop` is a ring homomorphism. -/
 def evalTopHom (W : Z.C) : GammaRing (Z.over W) →+* (Z.O.obj.obj (op W) : Type u) :=
@@ -58,19 +58,28 @@ module, multiplication by its value. -/
 theorem smul_of_smulHom_eq {W : Z.C} {G : Mod (Z.over W).O} {r : GammaRing (Z.over W)}
     {p : Prop} [Decidable p] (h : smulHom (toGS r) G = if p then 𝟙 _ else 0) {W' : Z.C}
     (g : W' ⟶ W) (m : G.val.obj (op (Over.mk g))) :
-    ringSec (r.1 (op (Over.mk g))) • m = if p then m else 0 := by
+    ringSec (r.val (op (Over.mk g))) • m = if p then m else 0 := by
   refine (congrArg (fun φ : G ⟶ G => φ.val.app (op (Over.mk g)) m) h).trans ?_
   split_ifs <;> rfl
 
+omit [HasSheafify Z.J AddCommGrpCat.{u}] [Z.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+    [∀ W : Z.C, (Z.J.over W).WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- Presheaves of abelian groups on the localized ringed site `Z.over W` admit sheafification. -/
-instance hasSheafify_over' (W : Z.C) : HasSheafify (Z.over W).J AddCommGrpCat.{u} :=
+theorem hasSheafify_over' (W : Z.C) : HasSheafify (Z.over W).J AddCommGrpCat.{u} :=
   inferInstanceAs (HasSheafify (Z.J.over W) AddCommGrpCat.{u})
 
+attribute [local instance] AlgebraicGeometry.RingedSite.InvertibleDerived.hasSheafify_over'
+
+omit [HasSheafify Z.J AddCommGrpCat.{u}] [Z.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+    [∀ W : Z.C, HasSheafify (Z.J.over W) AddCommGrpCat.{u}] in
 /-- On the localized ringed site `Z.over W`, the morphisms of abelian-group presheaves inverted
 by sheafification are exactly the locally bijective ones. -/
-instance wEqualsLocallyBijective_over' (W : Z.C) :
+theorem wEqualsLocallyBijective_over' (W : Z.C) :
     (Z.over W).J.WEqualsLocallyBijective AddCommGrpCat.{u} :=
   inferInstanceAs ((Z.J.over W).WEqualsLocallyBijective AddCommGrpCat.{u})
+
+attribute [local instance]
+  AlgebraicGeometry.RingedSite.InvertibleDerived.wEqualsLocallyBijective_over'
 
 variable (Z) in
 /-- Restriction of `O`-modules to the localized ringed site `(C/W, O|_W)`, written with the
@@ -78,15 +87,22 @@ structure sheaf of the localized site. -/
 abbrev ovF (W : Z.C) : Mod Z.O ⥤ Mod (Z.over W).O :=
   SheafOfModules.overFunctor (Stacks.SheafOfModules.Tensor.ringSheaf Z.O) W
 
+omit [HasSheafify Z.J AddCommGrpCat.{u}] [Z.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+    [∀ W : Z.C, HasSheafify (Z.J.over W) AddCommGrpCat.{u}]
+    [∀ W : Z.C, (Z.J.over W).WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- Restriction of `O`-modules to the localized ringed site is additive. -/
-instance ovF_additive (W : Z.C) : (ovF Z W).Additive :=
+theorem ovF_additive (W : Z.C) : (ovF Z W).Additive :=
   inferInstanceAs
     (SheafOfModules.overFunctor (Stacks.SheafOfModules.Tensor.ringSheaf Z.O) W).Additive
 
+attribute [local instance] AlgebraicGeometry.RingedSite.InvertibleDerived.ovF_additive
+
 /-- Restriction of `O`-modules to the localized ringed site preserves homology of short
 complexes. -/
-instance ovF_preservesHomology (W : Z.C) : (ovF Z W).PreservesHomology :=
+theorem ovF_preservesHomology (W : Z.C) : (ovF Z W).PreservesHomology :=
   preservesHomology_overFunctor' (X := Z) W
+
+attribute [local instance] AlgebraicGeometry.RingedSite.InvertibleDerived.ovF_preservesHomology
 
 /-- The restriction of a complex of `O`-modules to the localized ringed site. -/
 abbrev restrictMod (E : CochainComplex (Mod Z.O) ℤ) (W : Z.C) :
@@ -101,7 +117,7 @@ def restrictModHomologyIso (E : CochainComplex (Mod Z.O) ℤ) (W : Z.C) (k : ℤ
 /-- An isomorphism of sheaves of modules followed by its inverse is the identity on sections. -/
 private theorem inv_val_app_hom_val_app {Y : RingedSite.{u, u, u}} {G H : Mod Y.O} (e : G ≅ H)
     (U : Y.Cᵒᵖ) (x : G.val.obj U) : e.inv.val.app U (e.hom.val.app U x) = x := by
-  show (e.hom ≫ e.inv).val.app U x = x
+  change (e.hom ≫ e.inv).val.app U x = x
   rw [Iso.hom_inv_id]
   rfl
 
@@ -109,7 +125,7 @@ private theorem inv_val_app_hom_val_app {Y : RingedSite.{u, u, u}} {G H : Mod Y.
 sections. -/
 private theorem hom_val_app_inv_val_app {Y : RingedSite.{u, u, u}} {G H : Mod Y.O} (e : G ≅ H)
     (U : Y.Cᵒᵖ) (x : H.val.obj U) : e.hom.val.app U (e.inv.val.app U x) = x := by
-  show (e.inv ≫ e.hom).val.app U x = x
+  change (e.inv ≫ e.hom).val.app U x = x
   rw [Iso.inv_hom_id]
   rfl
 
@@ -180,7 +196,7 @@ theorem nonempty_pairedSplitting_of_homotopyEquiv (E F : CochainComplex (Mod Z.O
         ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} (Z.over W).O).obj _).mapIso
           (Θ' (-n)).symm
     have hs : toGS (f n) * toGS (f n) = toGS (f n) :=
-      GlobalSection.ext fun U => congrArg (fun r : GammaRing (Z.over W) => r.1 U) (fidem n).eq
+      GlobalSection.ext fun U => congrArg (fun r : GammaRing (Z.over W) => r.val U) (fidem n).eq
     obtain ⟨t, ht⟩ := exists_gen_of_iso_splitObj (Y := Z.over W) (G := (ovF Z W).obj
       (pairingTensor E F n)) (toGS (f n)) hs (e1 ≪≫ e2 ≪≫ Classical.choice (pair n))
       (Over.mk (𝟙 W))
@@ -291,7 +307,7 @@ def PairedSplitting.transport {Y : RingedSite.{u, u, u}} [HasSheafify Y.J AddCom
         ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O).obj _).mapIso (β (-n))
     refine ⟨ψ.hom.val.app (op W) t, fun W' g => ?_⟩
     refine bijective_of_comp_eq (bijective_app_of_iso ψ (op W')) (ht g) fun c => ?_
-    exact (congrArg (ringSec c.1 • ·)
+    exact (congrArg (ringSec c.val • ·)
       (PresheafOfModules.naturality_apply ψ.hom.val g.op t).symm).trans
       ((ψ.hom.val.app (op W')).hom.map_smul _ _).symm
 
@@ -358,7 +374,7 @@ def PairedSplitting.descend {K K' : CochainComplex (Mod Z.O) ℤ} {V : Z.C} {W :
             (Z.over V).O.obj.map g'.op (A.f n) * a = a} := Equiv.subtypeEquivRight fun a => Iff.rfl
       refine bijective_of_comp_eq (bijective_app_of_iso ψ (op (Over.mk (g ≫ W.hom))))
         ((ht g').comp eq.bijective) fun c => ?_
-      exact (congrArg (ringSec c.1 • ·)
+      exact (congrArg (ringSec c.val • ·)
         (PresheafOfModules.naturality_apply ψ.hom.val g'.op t).symm).trans
         ((ψ.hom.val.app _).hom.map_smul _ _).symm }
 

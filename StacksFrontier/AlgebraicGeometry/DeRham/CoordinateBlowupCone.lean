@@ -140,7 +140,7 @@ theorem truncation_le_coordinateRingIdeal_pow (d : ℕ) {a : MvPolynomial (Fin m
     refine Ideal.sum_mem _ fun s hs => ?_
     have hw : Finsupp.weight (yWeight m n) s = e := hx (mem_support_iff.mp hs)
     exact Ideal.pow_le_pow_right (hw ▸ hde)
-      (monomial_mem_coordinateRingIdeal_pow R m n s (coeff s x))
+      (monomial_mem_coordinateRingIdeal_pow R m n s (x.coeff s))
   | zero => exact zero_mem _
   | add x y _ _ hx hy => exact add_mem hx hy
   | neg x _ hx => exact neg_mem hx
@@ -201,7 +201,7 @@ theorem coeff_truncToPoly (x : TruncationRing (yGrading R m n)) (i : ℕ) :
   induction x using DirectSum.induction_on with
   | zero => simp
   | of d a =>
-    rw [truncToPoly_of, Polynomial.coeff_monomial]
+    rw [truncToPoly_of, Polynomial.coeff_monomial_apply]
     obtain rfl | h := eq_or_ne d i
     · simp
     · rw [ite_eq_right h, DirectSum.of_eq_of_ne _ _ _ (Ne.symm h)]
@@ -211,7 +211,7 @@ theorem coeff_truncToPoly (x : TruncationRing (yGrading R m n)) (i : ℕ) :
 /-- `truncToPoly` is injective. -/
 theorem truncToPoly_injective : Function.Injective (truncToPoly R m n) := fun x y hxy =>
   DFinsupp.ext fun i => Subtype.ext <| (gammaEquiv R m n).injective <| by
-    simpa only [coeff_truncToPoly] using congrArg (Polynomial.coeff · i) hxy
+    simpa only [coeff_truncToPoly] using congrArg (·.coeff i) hxy
 
 /-- `truncToPoly` takes values in the Rees algebra `Γ(X, 𝒪_X)[I t]` of the centre. -/
 theorem truncToPoly_mem_reesAlgebra (x : TruncationRing (yGrading R m n)) :
@@ -219,7 +219,7 @@ theorem truncToPoly_mem_reesAlgebra (x : TruncationRing (yGrading R m n)) :
   rw [mem_reesAlgebra_iff]
   intro i
   rw [coeff_truncToPoly, mem_topIdeal_pow_iff, RingEquiv.symm_apply_apply]
-  exact (x i).2
+  exact (x i).property
 
 /-- **The truncation ring is the Rees algebra of the centre, on global sections**: the ring map
 `a⁽ᵈ⁾ ↦ a tᵈ` is an isomorphism `⨁_d A_{≥ d} ≅ Γ(X, 𝒪_X)[I t]`. -/
@@ -263,14 +263,15 @@ theorem truncReesEquiv_mem (d : ℕ) {x : TruncationRing (yGrading R m n)}
     truncReesEquiv R m n x ∈ Stacks.Blowup.reesGrading (topIdeal R m n) d := by
   obtain ⟨a, rfl⟩ := hx
   intro i hi
-  rw [coe_truncReesEquiv, truncToPoly_of, Polynomial.coeff_monomial, ite_eq_right (Ne.symm hi)]
+  rw [coe_truncReesEquiv, truncToPoly_of, Polynomial.coeff_monomial_apply,
+    ite_eq_right (Ne.symm hi)]
 
 /-- The inverse of `truncReesEquiv` preserves degrees. -/
 theorem truncReesEquiv_symm_mem (d : ℕ) {f : reesAlgebra (topIdeal R m n)}
     (hf : f ∈ Stacks.Blowup.reesGrading (topIdeal R m n) d) :
     (truncReesEquiv R m n).symm f ∈ grading (yGrading R m n) d := by
   refine ⟨⟨(gammaEquiv R m n).symm ((f : Polynomial _).coeff d),
-    (mem_topIdeal_pow_iff R m n d _).mp ((mem_reesAlgebra_iff _ _).mp f.2 d)⟩, ?_⟩
+    (mem_topIdeal_pow_iff R m n d _).mp ((mem_reesAlgebra_iff _ _).mp f.property d)⟩, ?_⟩
   rw [RingEquiv.eq_symm_apply]
   refine Subtype.ext ?_
   rw [coe_truncReesEquiv, truncToPoly_of, RingEquiv.apply_symm_apply]
@@ -291,7 +292,7 @@ def truncReesGradedHomInv :
 /-- The graded ring of homogeneous sections of the Rees algebra of the centre over `X` is the
 truncation ring: the comparison of the two, as a homomorphism of graded rings. -/
 def sectionTruncGradedHom :
-    (reesSituation (coordinateIdeal R m n)).sectionRingGrading (topAffineOpen R m n).1 →+*ᵍ
+    (reesSituation (coordinateIdeal R m n)).sectionRingGrading (topAffineOpen R m n).val →+*ᵍ
       grading (yGrading R m n) :=
   (truncReesGradedHomInv R m n).comp (reesSectionGradedHom _ (topAffineOpen R m n))
 
@@ -299,7 +300,7 @@ def sectionTruncGradedHom :
 sections of the Rees algebra of the centre over `X`, inverse to `sectionTruncGradedHom`. -/
 def truncSectionGradedHom :
     grading (yGrading R m n) →+*ᵍ
-      (reesSituation (coordinateIdeal R m n)).sectionRingGrading (topAffineOpen R m n).1 :=
+      (reesSituation (coordinateIdeal R m n)).sectionRingGrading (topAffineOpen R m n).val :=
   (reesSectionGradedHomInv _ (topAffineOpen R m n)).comp (truncReesGradedHom R m n)
 
 /-- `sectionTruncGradedHom` is a left inverse of `truncSectionGradedHom`. -/
@@ -312,7 +313,7 @@ theorem sectionTruncGradedHom_truncSectionGradedHom (x : TruncationRing (yGradin
 
 /-- `truncSectionGradedHom` is a left inverse of `sectionTruncGradedHom`. -/
 theorem truncSectionGradedHom_sectionTruncGradedHom
-    (x : (reesSituation (coordinateIdeal R m n)).sectionRing (topAffineOpen R m n).1) :
+    (x : (reesSituation (coordinateIdeal R m n)).sectionRing (topAffineOpen R m n).val) :
     truncSectionGradedHom R m n (sectionTruncGradedHom R m n x) = x := by
   simp only [sectionTruncGradedHom, truncSectionGradedHom, GradedRingHom.comp_apply]
   change (reesSectionRingEquiv _ (topAffineOpen R m n)).symm (truncReesEquiv R m n
@@ -338,7 +339,7 @@ theorem irrelevant_le_map_sectionTruncGradedHom :
 ring under `truncSectionGradedHom`. -/
 theorem irrelevant_le_map_truncSectionGradedHom :
     HomogeneousIdeal.irrelevant
-        ((reesSituation (coordinateIdeal R m n)).sectionRingGrading (topAffineOpen R m n).1) ≤
+        ((reesSituation (coordinateIdeal R m n)).sectionRingGrading (topAffineOpen R m n).val) ≤
       (HomogeneousIdeal.irrelevant _).map (truncSectionGradedHom R m n) :=
   irrelevant_le_map_of_rightInverse _ _ (truncSectionGradedHom_sectionTruncGradedHom R m n)
 
@@ -354,7 +355,7 @@ theorem proj_map_eq_id {A : Type u} [CommRing A] {σ' : Type u} [SetLike σ' A]
 `Proj(⨁_d A_{≥ d})`.** -/
 def reesProjConeIso :
     AlgebraicGeometry.Proj
-        ((reesSituation (coordinateIdeal R m n)).sectionRingGrading (topAffineOpen R m n).1) ≅
+        ((reesSituation (coordinateIdeal R m n)).sectionRingGrading (topAffineOpen R m n).val) ≅
       AlgebraicGeometry.Proj (grading (yGrading R m n)) where
   hom := Proj.map (truncSectionGradedHom R m n) (irrelevant_le_map_truncSectionGradedHom R m n)
   inv := Proj.map (sectionTruncGradedHom R m n) (irrelevant_le_map_sectionTruncGradedHom R m n)
@@ -388,7 +389,7 @@ ring by `sectionTruncGradedHom` is the map `σ` of the cone data. -/
 theorem sectionRingZeroMap_comp_zeroHom :
     (Scheme.ΓSpecIso (.of (MvPolynomial (Fin m ⊕ Fin n) R))).inv ≫
         Stacks.RelativeProj.Situation.sectionRingZeroMap (reesSituation (coordinateIdeal R m n))
-          (topAffineOpen R m n).1 ≫
+          (topAffineOpen R m n).val ≫
         CommRingCat.ofHom (Stacks.AlgebraicGeometry.RelativeProj.zeroHom _ _
           (sectionTruncGradedHom R m n)) =
       CommRingCat.ofHom (Stacks.AlgebraicGeometry.ProjAndSpecTruncation.truncationConeData
@@ -398,7 +399,7 @@ theorem sectionRingZeroMap_comp_zeroHom :
     Function.comp_apply, Stacks.AlgebraicGeometry.RelativeProj.coe_zeroHom_apply]
   rw [coe_sectionRingZeroMap (coordinateIdeal R m n) (topAffineOpen R m n)]
   change (truncReesEquiv R m n).symm (reesSectionGradedHom _ (topAffineOpen R m n)
-    ((reesSituation (coordinateIdeal R m n)).sectionRingBaseMap (topAffineOpen R m n).1
+    ((reesSituation (coordinateIdeal R m n)).sectionRingBaseMap (topAffineOpen R m n).val
       ((Scheme.ΓSpecIso (.of (MvPolynomial (Fin m ⊕ Fin n) R))).inv.hom a))) = _
   rw [RingEquiv.symm_apply_eq]
   refine Subtype.ext ?_
@@ -413,7 +414,7 @@ theorem sectionRingZeroMap_comp_zeroHom :
 /-- The inverse of `IsAffineOpen.isoSpec` for the top open of `X`, followed by the inclusion of
 that open, is `Spec` of the inverse of `Scheme.ΓSpecIso`. -/
 theorem isoSpec_inv_ι_topAffineOpen :
-    (IsAffineOpen.isoSpec (topAffineOpen R m n).2).inv ≫ (topAffineOpen R m n).1.ι =
+    (IsAffineOpen.isoSpec (topAffineOpen R m n).property).inv ≫ (topAffineOpen R m n).val.ι =
       Spec.map (Scheme.ΓSpecIso (.of (MvPolynomial (Fin m ⊕ Fin n) R))).inv := by
   have h : (isAffineOpen_top (Spec (.of (MvPolynomial (Fin m ⊕ Fin n) R)))).isoSpec.inv ≫
       (⊤ : (Spec (.of (MvPolynomial (Fin m ⊕ Fin n) R))).Opens).ι =
@@ -440,7 +441,7 @@ theorem coneBlowupIso_hom_comp :
     (reesSituation (coordinateIdeal R m n)).relativeProjToBase = _
   rw [hw]
   change Proj.map (sectionTruncGradedHom R m n) _ ≫ (Proj.toSpecZero _ ≫ Spec.map _ ≫
-    (topAffineOpen R m n).2.isoSpec.inv) ≫ (topAffineOpen R m n).1.ι = _
+    (topAffineOpen R m n).property.isoSpec.inv) ≫ (topAffineOpen R m n).val.ι = _
   rw [← Category.assoc, ← Category.assoc, hmap]
   simp only [Category.assoc]
   rw [isoSpec_inv_ι_topAffineOpen, ← Spec.map_comp, ← Spec.map_comp,

@@ -55,10 +55,10 @@ The forward map is the factorization through the open immersion, the inverse is 
 the inclusion. -/
 public def opensHomEquiv (U : Y.Opens) :
     {g : X ⟶ Y // g ⁻¹ᵁ U = ⊤} ≃ (X ⟶ U.toScheme) where
-  toFun g := IsOpenImmersion.lift U.ι g.1 (by
+  toFun g := IsOpenImmersion.lift U.ι g.val (by
     rw [Scheme.Opens.range_ι]
     rintro _ ⟨y, rfl⟩
-    exact show y ∈ g.1 ⁻¹ᵁ U by rw [g.2]; trivial)
+    exact show y ∈ g.val ⁻¹ᵁ U by rw [g.property]; trivial)
   invFun h := ⟨h ≫ U.ι, by
     rw [Scheme.Hom.comp_preimage, U.ι_preimage_self]
     simp⟩
@@ -109,7 +109,7 @@ public theorem exists_hom_chartHomEquiv_eq {r : R} {d : ℕ} (hr : r ∈ 𝒜 d)
     (ρ : CommRingCat.of (HomogeneousLocalization.Away 𝒜 r) ⟶ Γ(X, ⊤)) :
     ∃ (g : X ⟶ Proj 𝒜) (hg : g ⁻¹ᵁ Proj.basicOpen 𝒜 r = ⊤),
       chartHomEquiv 𝒜 hr hd X ⟨g, hg⟩ = ρ :=
-  ⟨((chartHomEquiv 𝒜 hr hd X).symm ρ).1, ((chartHomEquiv 𝒜 hr hd X).symm ρ).2,
+  ⟨((chartHomEquiv 𝒜 hr hd X).symm ρ).val, ((chartHomEquiv 𝒜 hr hd X).symm ρ).property,
     (chartHomEquiv 𝒜 hr hd X).apply_symm_apply ρ⟩
 
 variable (φ : R →+* Γ(X, ⊤)) {r : R} {d : ℕ}

@@ -53,7 +53,7 @@ theorem eq_finalGeometricPointLift
     (p : (geometricPointFiber B (Spec (.of K)) hK sbar).obj
       (SmallEtale.final B (Spec (.of K)) hK)) :
     p = finalGeometricPointLift B K hK sbar :=
-  Subtype.ext (by simpa [SmallEtale.final, finalGeometricPointLift] using p.2)
+  Subtype.ext (by simpa [SmallEtale.final, finalGeometricPointLift] using p.property)
 
 /-- A geometric point of the spectrum of a field has at most one lift to the final object of the
 small étale site. -/
@@ -66,7 +66,7 @@ instance subsingleton_geometricPointFiber_final :
 /-- The final object of the small étale site, pointed by the unique lift of the geometric
 point. -/
 def finalPointedNeighborhood : (geometricPointFiber B (Spec (.of K)) hK sbar).Elements :=
-  ⟨SmallEtale.final B (Spec (.of K)) hK, finalGeometricPointLift B K hK sbar⟩
+  Functor.elementsMk _ (SmallEtale.final B (Spec (.of K)) hK) (finalGeometricPointLift B K hK sbar)
 
 /-- The germ at a geometric point of a global section of a sheaf of sets on the small étale site
 of the spectrum of a field. -/
@@ -95,7 +95,7 @@ theorem etaleStalkSmul_etaleGlobalSectionGerm
   (etaleStalkSmul_germ.{u, v} B K hK sbar F σ
       (finalPointedNeighborhood B K hK sbar) t).trans
     (congrArg (fun p ↦ etaleStalkGerm.{u, v} B (Spec (.of K)) hK sbar F
-      ⟨SmallEtale.final B (Spec (.of K)) hK, p⟩ t) (Subsingleton.elim _ _))
+      (Functor.elementsMk _ (SmallEtale.final B (Spec (.of K)) hK) p) t) (Subsingleton.elim _ _))
 
 /-- For a geometric point of the spectrum of a field, taking the germ at that point is a bijection
 from the global sections of a sheaf of sets on the small étale site onto the elements of its stalk
@@ -114,7 +114,7 @@ theorem bijective_etaleGlobalSectionGerm
   · obtain rfl := Subsingleton.elim p (finalGeometricPointLift B K hK sbar)
     exact congrArg Subtype.val h
   · obtain ⟨t, ht⟩ := exists_section_etaleStalkGerm.{u, v} B K hK sbar F
-      (SmallEtale.final B (Spec (.of K)) hK) (fun _ ↦ x.1) (fun σ _ ↦ (x.2 σ).symm)
+      (SmallEtale.final B (Spec (.of K)) hK) (fun _ ↦ x.val) (fun σ _ ↦ (x.property σ).symm)
     exact ⟨t, Subtype.ext (ht (finalGeometricPointLift B K hK sbar))⟩
 
 /-- The bijection between the global sections of a sheaf of sets on the small étale site of the
@@ -132,7 +132,7 @@ germ. -/
 theorem etaleGlobalSectionsEquivGaloisFixedPoints_apply_coe
     (F : smallEtaleTopos.{u, max u v} B (Spec (.of K)) hK)
     (t : ((sheafToPresheaf _ _).obj F).obj (op (SmallEtale.final B (Spec (.of K)) hK))) :
-    (etaleGlobalSectionsEquivGaloisFixedPoints.{u, v} B K hK sbar F t).1 =
+    (etaleGlobalSectionsEquivGaloisFixedPoints.{u, v} B K hK sbar F t).val =
       etaleGlobalSectionGerm.{u, v} B K hK sbar F t :=
   rfl
 

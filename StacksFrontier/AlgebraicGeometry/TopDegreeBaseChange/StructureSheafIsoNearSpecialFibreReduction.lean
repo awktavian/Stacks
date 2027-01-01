@@ -185,10 +185,10 @@ theorem exists_isOpen_bijective_stalk_of_isLocallyNoetherian (f : X ⟶ Y) (q : 
   refine ⟨V₁.ι ''ᵁ W, fun y hy => ?_, fun y hy => ?_, ?_, fun y hy => ?_⟩
   · exact ⟨⟨y, hV₁ y hy⟩, hWs _ hy, rfl⟩
   · obtain ⟨w, -, rfl⟩ := hy
-    exact hdim₁ _ w.2
+    exact hdim₁ _ w.property
   · refine isZero_restrict_of_forall_notMem_supp _ _ fun y hy => ?_
     obtain ⟨w, -, rfl⟩ := hy
-    exact notMem_supp_of_isZero_restrict _ V₁ hR₁ _ w.2
+    exact notMem_supp_of_isZero_restrict _ V₁ hR₁ _ w.property
   · obtain ⟨w, hw, rfl⟩ := hy
     exact bijective_stalk_unitToPushforwardUnit_of_isPullback'
       (isPullback_morphismRestrict f V₁).flip w (hW w hw)
@@ -238,7 +238,7 @@ private theorem bijective_stalk_of_isPullback_of_model {X₀ Y₀ S₀ : Scheme.
       ((πY ∣_ V₀) w')).map (Scheme.Modules.unitToPushforwardUnit (f₀ ∣_ V₀))) := by
     refine bijective_stalk_unitToPushforwardUnit_of_isPullback
       (isPullback_morphismRestrict f₀ V₀).flip _ ?_
-    exact hbijV₀ _ ((πY ∣_ V₀) w').2
+    exact hbijV₀ _ ((πY ∣_ V₀) w').property
   have h2 := (bijective_stalk_unitToPushforwardUnit_iff_of_isPullback hw w').2
     (bijective_modulesStalkFunctor_map_pullback _ _ w' h1)
   exact bijective_stalk_unitToPushforwardUnit_of_isPullback'
@@ -467,7 +467,7 @@ theorem exists_isOpen_isIso_unitToPushforwardUnit_of_specialFibre (f : X ⟶ Y) 
     exists_isOpen_flat_fibreDimension_le_one_isZero_firstDirectImage_of_specialFibre f q s hflat
       hdim hR
   choose W hyW hW using fun (y : {y : Y // q y = s}) =>
-    exists_isOpen_bijective_stalk_of_mem_fiber f q s hflat hdim hR hiso y.1 y.2
+    exists_isOpen_bijective_stalk_of_mem_fiber f q s hflat hdim hR hiso y.val y.property
   set V : Y.Opens := V₁ ⊓ ⨆ y, W y
   have hVs : ∀ y : Y, q y = s → y ∈ V := fun y hy =>
     ⟨hV₁ y hy, TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨y, hy⟩, hyW _⟩⟩

@@ -80,7 +80,7 @@ exterior algebra restricted to its graded pieces. -/
 def wedgeMul (p q : ℕ) : ⋀[R]^p M →ₗ[R] ⋀[R]^q M →ₗ[R] ⋀[R]^(p + q) M :=
   LinearMap.mk₂ R
     (fun x y ↦ ⟨(x : ExteriorAlgebra R M) * (y : ExteriorAlgebra R M),
-      SetLike.mul_mem_graded x.2 y.2⟩)
+      SetLike.mul_mem_graded x.property y.property⟩)
     (fun x₁ x₂ y ↦ Subtype.ext (by simpa using add_mul (x₁ : ExteriorAlgebra R M) x₂ y))
     (fun c x y ↦ Subtype.ext (by simp))
     (fun x y₁ y₂ ↦ Subtype.ext (by simpa using mul_add (x : ExteriorAlgebra R M) y₁ y₂))
@@ -137,7 +137,7 @@ theorem mul_comm_of_mem {p q : ℕ} {a b : ExteriorAlgebra R M}
 theorem coe_wedgeMul_comm (p q : ℕ) (x : ⋀[R]^p M) (y : ⋀[R]^q M) :
     ((wedgeMul p q x y : ⋀[R]^(p + q) M) : ExteriorAlgebra R M) =
       (-1) ^ (p * q) * ((wedgeMul q p y x : ⋀[R]^(q + p) M) : ExteriorAlgebra R M) :=
-  mul_comm_of_mem x.2 y.2
+  mul_comm_of_mem x.property y.property
 
 /-- Graded commutativity of the wedge product, `ω ∧ η = (-1)^{p q} η ∧ ω`, in the exterior power
 `⋀^{p+q} M`. -/

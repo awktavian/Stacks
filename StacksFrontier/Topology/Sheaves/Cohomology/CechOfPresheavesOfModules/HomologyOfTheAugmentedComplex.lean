@@ -69,7 +69,7 @@ private theorem extZeroVal_inj {V W : Opens X.carrier} {x y : (extZeroOX X V).ob
 
 private theorem extZeroVal_eq_zero {V W : Opens X.carrier} (hW : ¬ W ≤ V)
     (x : (extZeroOX X V).obj W) : extZeroVal V W x = 0 :=
-  mem_extZeroSub_of_not_le hW (extZeroVal V W x) x.2
+  mem_extZeroSub_of_not_le hW (extZeroVal V W x) x.property
 
 private theorem extZeroVal_res (V : Opens X.carrier) {W W' : Opens X.carrier} (h : W ≤ W')
     (x : (extZeroOX X V).obj W') :
@@ -150,24 +150,24 @@ public noncomputable def imagePresheaf (U : Cover X I) : ModPresheaf X where
   obj W := LinearMap.range (augmentationApp U W)
   addCommGroup W := inferInstance
   module W := inferInstance
-  res {W W'} h x := ⟨(X.presheaf.map (homOfLE h).op) x.1, by
-    obtain ⟨y, hy⟩ := x.2
+  res {W W'} h x := ⟨(X.presheaf.map (homOfLE h).op) x.val, by
+    obtain ⟨y, hy⟩ := x.property
     exact ⟨(Kterm U 0).res h y, by rw [augmentation_naturality U h y, hy]⟩⟩
   map_smul {W W'} h r x := by
     apply Subtype.ext
-    change (X.presheaf.map (homOfLE h).op) (r * x.1) =
-      (X.presheaf.map (homOfLE h).op r) * (X.presheaf.map (homOfLE h).op) x.1
+    change (X.presheaf.map (homOfLE h).op) (r * x.val) =
+      (X.presheaf.map (homOfLE h).op r) * (X.presheaf.map (homOfLE h).op) x.val
     exact map_mul _ _ _
   map_add {W W'} h x y := Subtype.ext (map_add _ _ _)
   res_id {W} x := by
     apply Subtype.ext
-    change (X.presheaf.map (homOfLE (le_refl W)).op) x.1 = x.1
+    change (X.presheaf.map (homOfLE (le_refl W)).op) x.val = x.val
     simp
   res_comp {W W' W''} h h' x := by
     apply Subtype.ext
-    change (X.presheaf.map (homOfLE (h.trans h')).op) x.1 =
+    change (X.presheaf.map (homOfLE (h.trans h')).op) x.val =
       (X.presheaf.map (homOfLE h).op)
-        ((X.presheaf.map (homOfLE h').op) x.1)
+        ((X.presheaf.map (homOfLE h').op) x.val)
     rw [← CategoryTheory.comp_apply, ← X.presheaf.map_comp]
     rfl
 
@@ -545,14 +545,14 @@ of homology presheaves, not merely a family of isomorphisms. -/
 @[stacks 01EM "naturality of degree-zero identification"]
 public theorem homologyZeroIsoImage_naturality (U : Cover X I)
     {W W' : Opens X.carrier} (h : W ≤ W') (x : (Kterm U 0).obj W') :
-    (homologyZeroIsoImage U W).1
+    (homologyZeroIsoImage U W).val
         ((LinearMap.range ((Kdiff U 0).app W)).mkQ ((Kterm U 0).res h x)) =
       (imagePresheaf U).res h
-        ((homologyZeroIsoImage U W').1
+        ((homologyZeroIsoImage U W').val
           ((LinearMap.range ((Kdiff U 0).app W')).mkQ x)) := by
   apply Subtype.ext
-  rw [(homologyZeroIsoImage U W).2 ((Kterm U 0).res h x),
-    (homologyZeroIsoImage U W').2 x]
+  rw [(homologyZeroIsoImage U W).property ((Kterm U 0).res h x),
+    (homologyZeroIsoImage U W').property x]
   simpa [imagePresheaf] using augmentation_naturality U h x
 
 end Stacks.Cohomology.CechImagePresheaf

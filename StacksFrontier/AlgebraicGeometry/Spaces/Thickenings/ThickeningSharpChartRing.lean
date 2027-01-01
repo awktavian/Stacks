@@ -93,7 +93,7 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  {X W : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
+  {X W : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
 
 /-! ### The chart reading as a ring homomorphism -/
 
@@ -102,7 +102,7 @@ rings.**  Transport back across the comparison of iterated direct images, then p
 étale scheme chart `j` of `X` above `X ×_W V`.  Both factors are ring homomorphisms: the first
 is a morphism of sheaves of rings on sections, and the second is the chart projection recorded
 as a ring homomorphism by `Stacks.Sheaves.ToposPullback.pullbackRingSectionsHom`. -/
-noncomputable def thickeningLiftChartRingHom (c : X ⟶ W) (V : SmallEtale B S hS W.1)
+noncomputable def thickeningLiftChartRingHom (c : X ⟶ W) (V : SmallEtale B S hS W.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS c V)) (comparisonFunctor B S hS X).op) :
     (thickeningLiftRingSheaf B S hS Z c).obj.obj (op V) ⟶
       ((pushforwardRingFunctor (smallToposMorphismTypeU B S hS
@@ -112,20 +112,20 @@ noncomputable def thickeningLiftChartRingHom (c : X ⟶ W) (V : SmallEtale B S h
   (pushforwardRingSheafCompInv B S hS (subspaceInclusion B S hS X Z) c
         (structureRingSheafInverseImage B S hS
           (subspaceInclusion B S hS X Z))).hom.app (op V) ≫
-    pullbackRingSectionsHom (SmallEtale.topology B S hS W.1)
-      (SmallEtale.topology B S hS X.1) (smallEtaleDirectImage B S hS c)
+    pullbackRingSectionsHom (SmallEtale.topology B S hS W.obj)
+      (SmallEtale.topology B S hS X.obj) (smallEtaleDirectImage B S hS c)
       ((pushforwardRingFunctor (smallToposMorphismTypeU B S hS
         (subspaceInclusion B S hS X Z))).obj
         (structureRingSheafInverseImage B S hS (subspaceInclusion B S hS X Z)))
       (op V) j.right (directImageChartProjection B S hS c V j)
 
 /-- On sections the ring homomorphism is the transport followed by the chart projection. -/
-theorem thickeningLiftChartRingHom_apply (c : X ⟶ W) (V : SmallEtale B S hS W.1)
+theorem thickeningLiftChartRingHom_apply (c : X ⟶ W) (V : SmallEtale B S hS W.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS c V)) (comparisonFunctor B S hS X).op)
     (z : ToType ((thickeningLiftRingSheaf B S hS Z c).obj.obj (op V))) :
     (thickeningLiftChartRingHom B S hS Z c V j).hom z =
       (directImageChartProjection B S hS c V j).app
-        ((sheafCompose (SmallEtale.topology B S hS X.1)
+        ((sheafCompose (SmallEtale.topology B S hS X.obj)
           (CategoryTheory.forget RingCat.{u})).obj
           ((pushforwardRingFunctor (smallToposMorphismTypeU B S hS
             (subspaceInclusion B S hS X Z))).obj
@@ -141,8 +141,8 @@ a ring isomorphism.**  It is a morphism of sheaves of rings, hence a ring homomo
 sections, and bijective by `AlgebraicGeometry.Space.bijective_thickeningRingUnit_app`: this is
 the identification of the sections of `i^{-1}𝒪_X` over a chart with the regular functions on
 that chart. -/
-noncomputable def thickeningRingUnitChartRingEquiv (hZ : IsThickening B S hS X Z.1)
-    (V : (SmallEtale B S hS X.1)ᵒᵖ) :
+noncomputable def thickeningRingUnitChartRingEquiv (hZ : IsThickening B S hS X Z.val)
+    (V : (SmallEtale B S hS X.obj)ᵒᵖ) :
     ToType ((structureRingSheaf B S hS X).obj.obj V) ≃+*
       ToType (((pushforwardRingFunctor (smallToposMorphismTypeU B S hS
         (subspaceInclusion B S hS X Z))).obj
@@ -152,8 +152,8 @@ noncomputable def thickeningRingUnitChartRingEquiv (hZ : IsThickening B S hS X Z
     (bijective_thickeningRingUnit_app B S hS Z hZ V)
 
 /-- `AlgebraicGeometry.Space.thickeningRingUnitChartRingEquiv` is the unit. -/
-theorem thickeningRingUnitChartRingEquiv_apply (hZ : IsThickening B S hS X Z.1)
-    (V : (SmallEtale B S hS X.1)ᵒᵖ)
+theorem thickeningRingUnitChartRingEquiv_apply (hZ : IsThickening B S hS X Z.val)
+    (V : (SmallEtale B S hS X.obj)ᵒᵖ)
     (x : ToType ((structureRingSheaf B S hS X).obj.obj V)) :
     thickeningRingUnitChartRingEquiv B S hS Z hZ V x =
       (thickeningRingUnit B S hS Z).hom.app V x := rfl
@@ -165,9 +165,9 @@ theorem thickeningRingUnitChartRingEquiv_apply (hZ : IsThickening B S hS X Z.1)
 value of `a` over `V`, read on the chart by
 `AlgebraicGeometry.Space.thickeningLiftChartRingHom` and brought back to the regular functions
 on the chart by the inverse of the unit of the thickening. -/
-noncomputable def thickeningLiftChartAppTop (hZ : IsThickening B S hS X Z.1) (c : X ⟶ W)
+noncomputable def thickeningLiftChartAppTop (hZ : IsThickening B S hS X Z.val) (c : X ⟶ W)
     (a : structureRingSheaf B S hS W ⟶ thickeningLiftRingSheaf B S hS Z c)
-    (V : SmallEtale B S hS W.1)
+    (V : SmallEtale B S hS W.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS c V)) (comparisonFunctor B S hS X).op) :
     ToType ((structureRingSheaf B S hS W).obj.obj (op V)) →+*
       ToType ((structureRingSheaf B S hS X).obj.obj j.right) :=
@@ -176,15 +176,15 @@ noncomputable def thickeningLiftChartAppTop (hZ : IsThickening B S hS X Z.1) (c 
 
 /-- The value of `AlgebraicGeometry.Space.thickeningLiftChartAppTop`: the unit at it is the
 chart reading. -/
-theorem thickeningRingUnit_thickeningLiftChartAppTop (hZ : IsThickening B S hS X Z.1)
+theorem thickeningRingUnit_thickeningLiftChartAppTop (hZ : IsThickening B S hS X Z.val)
     (c : X ⟶ W) (a : structureRingSheaf B S hS W ⟶ thickeningLiftRingSheaf B S hS Z c)
-    (V : SmallEtale B S hS W.1)
+    (V : SmallEtale B S hS W.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS c V)) (comparisonFunctor B S hS X).op)
     (b : ToType ((structureRingSheaf B S hS W).obj.obj (op V))) :
     (thickeningRingUnit B S hS Z).hom.app j.right
         (thickeningLiftChartAppTop B S hS Z hZ c a V j b) =
       (directImageChartProjection B S hS c V j).app
-        ((sheafCompose (SmallEtale.topology B S hS X.1)
+        ((sheafCompose (SmallEtale.topology B S hS X.obj)
           (CategoryTheory.forget RingCat.{u})).obj
           ((pushforwardRingFunctor (smallToposMorphismTypeU B S hS
             (subspaceInclusion B S hS X Z))).obj
@@ -203,7 +203,7 @@ with the unit cancelled, and it is the form a deformation-theoretic statement ab
 affine schemes consumes: `Stacks.Thickenings.homOfAppTop` builds a morphism of schemes from a map
 of global sections. -/
 theorem thickeningLiftChartAppTop_structureSharpThroughThickening
-    (hZ : IsThickening B S hS X Z.1) (c : X ⟶ W) (V : SmallEtale B S hS W.1)
+    (hZ : IsThickening B S hS X Z.val) (c : X ⟶ W) (V : SmallEtale B S hS W.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS c V)) (comparisonFunctor B S hS X).op) :
     thickeningLiftChartAppTop B S hS Z hZ c
         (structureSharpThroughThickening B S hS Z c) V j =
@@ -226,9 +226,9 @@ With `AlgebraicGeometry.Space.thickeningLiftChartAppTop_structureSharpThroughThi
 a complete description of the comorphism read through the thickening by maps of regular
 functions of étale scheme charts, in both directions. -/
 theorem eq_structureSharpThroughThickening_of_thickeningLiftChartAppTop
-    (hZ : IsThickening B S hS X Z.1) (c : X ⟶ W)
+    (hZ : IsThickening B S hS X Z.val) (c : X ⟶ W)
     (a : structureRingSheaf B S hS W ⟶ thickeningLiftRingSheaf B S hS Z c)
-    (h : ∀ (V : SmallEtale B S hS W.1)
+    (h : ∀ (V : SmallEtale B S hS W.obj)
         (j : StructuredArrow (op (chartBaseChange B S hS c V))
           (comparisonFunctor B S hS X).op),
       thickeningLiftChartAppTop B S hS Z hZ c a V j = chartPullbackRingHom B S hS c V j) :

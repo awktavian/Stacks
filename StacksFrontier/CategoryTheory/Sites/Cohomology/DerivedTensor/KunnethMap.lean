@@ -131,7 +131,7 @@ attribute [local instance] HasDerivedCategory.standard
 
 universe u
 
-variable {W X Y S : RingedTopos.{u, u, u}}
+variable {W X Y S : RingedSite.{u, u, u}}
   [W.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]

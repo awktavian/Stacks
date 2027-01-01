@@ -64,9 +64,9 @@ subspace, so the pushforward of Stacks 0EP1 along it is
 equivalence is defined. -/
 theorem componentDivisorPushforward_eq_integralClosedSubspacePushforward :
     data.toEtaleComponentDivisorData.componentDivisorPushforward W =
-      integralClosedSubspacePushforward D sX hX W.1 (n - 1)
+      integralClosedSubspacePushforward D sX hX W.val (n - 1)
         (data.toEtaleComponentDivisorData.componentDivisorCycle W) :=
-  properCyclePushforward_ι_eq_integralClosedSubspacePushforward D sX hX W.1 (n - 1)
+  properCyclePushforward_ι_eq_integralClosedSubspacePushforward D sX hX W.val (n - 1)
     (data.toEtaleComponentDivisorData.componentDivisorCycle W)
 
 /-- **The coefficient of `(X' → X)_* div_{X'}(g ∘ f|_{X'})` at the image of an integral closed
@@ -74,25 +74,25 @@ subspace `Z' ⊆ X'`** is the coefficient of `div_{X'}(g ∘ f|_{X'})` at `Z'`. 
 cases of the coefficient of a pushforward along a closed immersion, which is the extension by
 zero of the coefficient family along the injection of integral closed subspaces. -/
 theorem componentDivisorPushforward_apply_pushforward
-    (Z' : IntegralClosedSubspace D.site D.base D.base_mem W.1.subspace.toFunctor) :
-    (data.toEtaleComponentDivisorData.componentDivisorPushforward W).1
+    (Z' : IntegralClosedSubspace D.site D.base D.base_mem W.val.subspace.toFunctor) :
+    (data.toEtaleComponentDivisorData.componentDivisorPushforward W).val
         (IntegralClosedSubspace.pushforward D.site D.base D.base_mem hX.1
-          W.1.isClosedSubspace.1 (D.isDecentSpace_of_isGood sX hX) W.1.isClosedSubspace.2 Z') =
-      (data.toEtaleComponentDivisorData.componentDivisorCycle W).1 Z' := by
+          W.val.isClosedSubspace.1 (D.isDecentSpace_of_isGood sX hX) W.val.isClosedSubspace.2 Z') =
+      (data.toEtaleComponentDivisorData.componentDivisorCycle W).val Z' := by
   rw [data.componentDivisorPushforward_eq_integralClosedSubspacePushforward W]
-  exact integralClosedSubspacePushforward_apply_pushforward D sX hX W.1
+  exact integralClosedSubspacePushforward_apply_pushforward D sX hX W.val
     (data.toEtaleComponentDivisorData.componentDivisorCycle W) Z'
 
 /-- **The coefficient of `(X' → X)_* div_{X'}(g ∘ f|_{X'})` vanishes at an integral closed
 subspace of `X` which is the image of none of `X'`.** -/
 theorem componentDivisorPushforward_apply_of_forall_ne
     (Z : IntegralClosedSubspace D.site D.base D.base_mem X)
-    (hZ : ∀ Z' : IntegralClosedSubspace D.site D.base D.base_mem W.1.subspace.toFunctor,
-      IntegralClosedSubspace.pushforward D.site D.base D.base_mem hX.1 W.1.isClosedSubspace.1
-        (D.isDecentSpace_of_isGood sX hX) W.1.isClosedSubspace.2 Z' ≠ Z) :
-    (data.toEtaleComponentDivisorData.componentDivisorPushforward W).1 Z = 0 := by
+    (hZ : ∀ Z' : IntegralClosedSubspace D.site D.base D.base_mem W.val.subspace.toFunctor,
+      IntegralClosedSubspace.pushforward D.site D.base D.base_mem hX.1 W.val.isClosedSubspace.1
+        (D.isDecentSpace_of_isGood sX hX) W.val.isClosedSubspace.2 Z' ≠ Z) :
+    (data.toEtaleComponentDivisorData.componentDivisorPushforward W).val Z = 0 := by
   rw [data.componentDivisorPushforward_eq_integralClosedSubspacePushforward W]
-  exact integralClosedSubspacePushforward_apply_of_forall_ne D sX hX W.1
+  exact integralClosedSubspacePushforward_apply_of_forall_ne D sX hX W.val
     (data.toEtaleComponentDivisorData.componentDivisorCycle W) Z hZ
 
 end EtaleComponentDivisorDataOfGood

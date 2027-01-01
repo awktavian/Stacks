@@ -111,35 +111,37 @@ constant `c` such that a section of a coherent `M` whose image in a coherent `N`
 theorem exists_artinRees_affine (I : X.IdealSheafData) [IsLocallyNoetherian X]
     {M N : X.Modules} [M.IsCoherent] [N.IsCoherent] (f : M ⟶ N)
     (hf : Mono (C := X.Modules) f) (W : X.affineOpens) :
-    ∃ c : ℕ, ∀ (n : ℕ) (t : Γ(M, W.1)),
-      f.app W.1 t ∈ (idealPowerMultiple I (n + c) N).toSubmodule.obj (op W.1) →
-      t ∈ (idealPowerMultiple I n M).toSubmodule.obj (op W.1) := by
+    ∃ c : ℕ, ∀ (n : ℕ) (t : Γ(M, W.val)),
+      f.app W.val t ∈ (idealPowerMultiple I (n + c) N).toSubmodule.obj (op W.val) →
+      t ∈ (idealPowerMultiple I n M).toSubmodule.obj (op W.val) := by
   obtain ⟨hqM, hftM⟩ :=
     Stacks.AlgebraicGeometry.CoherentTFAE.isQuasicoherent_isFiniteType_of_isCoherent M
   obtain ⟨hqN, hftN⟩ :=
     Stacks.AlgebraicGeometry.CoherentTFAE.isQuasicoherent_isFiniteType_of_isCoherent N
-  have hnoeth : IsNoetherianRing Γ(X, W.1) := IsLocallyNoetherian.component_noetherian W
-  have hfinM : Module.Finite Γ(X, W.1) Γ(M, W.1) := moduleFinite_sections_on_affine M W.1 W.2
-  have hfinN : Module.Finite Γ(X, W.1) Γ(N, W.1) := moduleFinite_sections_on_affine N W.1 W.2
+  have hnoeth : IsNoetherianRing Γ(X, W.val) := IsLocallyNoetherian.component_noetherian W
+  have hfinM : Module.Finite Γ(X, W.val) Γ(M,
+      W.val) := moduleFinite_sections_on_affine M W.val W.property
+  have hfinN : Module.Finite Γ(X, W.val) Γ(N,
+      W.val) := moduleFinite_sections_on_affine N W.val W.property
   obtain ⟨c, hc⟩ :=
-    Ideal.exists_pow_inf_eq_pow_smul (I.ideal W) (LinearMap.range (sectionsLinearMap f W.1))
+    Ideal.exists_pow_inf_eq_pow_smul (I.ideal W) (LinearMap.range (sectionsLinearMap f W.val))
   refine ⟨c, fun n t ht => ?_⟩
   rw [idealPowerMultiple_toSubmodule_obj_affine I (n + c) N W] at ht
   rw [idealPowerMultiple_toSubmodule_obj_affine I n M W]
-  have hmem : sectionsLinearMap f W.1 t ∈
-      (I.ideal W ^ (n + c) • (⊤ : Submodule Γ(X, W.1) Γ(N, W.1))) ⊓
-        LinearMap.range (sectionsLinearMap f W.1) := ⟨ht, ⟨t, rfl⟩⟩
+  have hmem : sectionsLinearMap f W.val t ∈
+      (I.ideal W ^ (n + c) • (⊤ : Submodule Γ(X, W.val) Γ(N, W.val))) ⊓
+        LinearMap.range (sectionsLinearMap f W.val) := ⟨ht, ⟨t, rfl⟩⟩
   rw [hc (n + c) (Nat.le_add_left c n), Nat.add_sub_cancel] at hmem
-  have hle2 : I.ideal W ^ n • ((I.ideal W ^ c • (⊤ : Submodule Γ(X, W.1) Γ(N, W.1))) ⊓
-      LinearMap.range (sectionsLinearMap f W.1)) ≤
-      I.ideal W ^ n • LinearMap.range (sectionsLinearMap f W.1) :=
+  have hle2 : I.ideal W ^ n • ((I.ideal W ^ c • (⊤ : Submodule Γ(X, W.val) Γ(N, W.val))) ⊓
+      LinearMap.range (sectionsLinearMap f W.val)) ≤
+      I.ideal W ^ n • LinearMap.range (sectionsLinearMap f W.val) :=
     smul_mono_right _ inf_le_right
-  have hmem2 : sectionsLinearMap f W.1 t ∈
-      I.ideal W ^ n • LinearMap.range (sectionsLinearMap f W.1) := hle2 hmem
-  rw [← Submodule.map_top (sectionsLinearMap f W.1), ← Submodule.map_smul'',
+  have hmem2 : sectionsLinearMap f W.val t ∈
+      I.ideal W ^ n • LinearMap.range (sectionsLinearMap f W.val) := hle2 hmem
+  rw [← Submodule.map_top (sectionsLinearMap f W.val), ← Submodule.map_smul'',
     Submodule.mem_map] at hmem2
   obtain ⟨t', ht', hφ⟩ := hmem2
-  exact app_injective_of_mono f hf W.1 hφ ▸ ht'
+  exact app_injective_of_mono f hf W.val hφ ▸ ht'
 
 /-- **Sheaf-level Artin–Rees.** On a quasi-compact locally Noetherian scheme there is a single
 constant `c` and a finite cover by affine opens on each of which a section of the coherent `M`
@@ -147,27 +149,27 @@ whose image in the coherent `N` lies in `I ^ (n + c) N` already lies in `I ^ n M
 theorem exists_artinRees_affineCover (I : X.IdealSheafData) [IsLocallyNoetherian X]
     [CompactSpace X] {M N : X.Modules} [M.IsCoherent] [N.IsCoherent] (f : M ⟶ N)
     (hf : Mono (C := X.Modules) f) :
-    ∃ (c : ℕ) (s : Finset X.affineOpens), (∀ x : X, ∃ W ∈ s, x ∈ W.1) ∧
-      ∀ W ∈ s, ∀ (n : ℕ) (t : Γ(M, W.1)),
-        f.app W.1 t ∈ (idealPowerMultiple I (n + c) N).toSubmodule.obj (op W.1) →
-        t ∈ (idealPowerMultiple I n M).toSubmodule.obj (op W.1) := by
+    ∃ (c : ℕ) (s : Finset X.affineOpens), (∀ x : X, ∃ W ∈ s, x ∈ W.val) ∧
+      ∀ W ∈ s, ∀ (n : ℕ) (t : Γ(M, W.val)),
+        f.app W.val t ∈ (idealPowerMultiple I (n + c) N).toSubmodule.obj (op W.val) →
+        t ∈ (idealPowerMultiple I n M).toSubmodule.obj (op W.val) := by
   classical
   choose cst hcst using fun W : X.affineOpens => exists_artinRees_affine I f hf W
-  have hcov : (Set.univ : Set X) ⊆ ⋃ W : X.affineOpens, (W.1 : Set X) := by
+  have hcov : (Set.univ : Set X) ⊆ ⋃ W : X.affineOpens, (W.val : Set X) := by
     intro x _
     obtain ⟨V, hVaff, hxV, -⟩ :=
       Opens.isBasis_iff_nbhd.mp X.isBasis_affineOpens (U := ⊤) (x := x) trivial
     exact Set.mem_iUnion.2 ⟨⟨V, hVaff⟩, hxV⟩
   obtain ⟨s, hs⟩ := isCompact_univ.elim_finite_subcover
-    (fun W : X.affineOpens => (W.1 : Set X)) (fun W => W.1.2) hcov
-  have hcover : ∀ x : X, ∃ W ∈ s, x ∈ W.1 := fun x => by simpa using hs (Set.mem_univ x)
+    (fun W : X.affineOpens => (W.val : Set X)) (fun W => W.val.is_open') hcov
+  have hcover : ∀ x : X, ∃ W ∈ s, x ∈ W.val := fun x => by simpa using hs (Set.mem_univ x)
   refine ⟨s.sup cst, s, hcover, fun W hW n t ht => ?_⟩
   have hle : cst W ≤ s.sup cst := Finset.le_sup hW
   have he : n + (s.sup cst - cst W) + cst W = n + s.sup cst := by omega
-  have ht' : f.app W.1 t ∈
-      (idealPowerMultiple I (n + (s.sup cst - cst W) + cst W) N).toSubmodule.obj (op W.1) := by
+  have ht' : f.app W.val t ∈
+      (idealPowerMultiple I (n + (s.sup cst - cst W) + cst W) N).toSubmodule.obj (op W.val) := by
     rwa [he]
-  exact idealPowerMultiple_antitone I M (Nat.le_add_right n (s.sup cst - cst W)) (op W.1)
+  exact idealPowerMultiple_antitone I M (Nat.le_add_right n (s.sup cst - cst W)) (op W.val)
     (hcst W (n + (s.sup cst - cst W)) t ht')
 
 /-! ### Killing a compatible family of global sections -/
@@ -181,27 +183,28 @@ theorem app_comp_apply {M N P : X.Modules} (α : M ⟶ N) (β : N ⟶ P) (U : X.
 image in `N / I ^ (n + c) N` vanishes already vanishes in `M / I ⁿ M`. -/
 theorem quotientMapOfLE_app_eq_zero_of_affine (I : X.IdealSheafData)
     {M N : X.Modules} [M.IsCoherent] [N.IsCoherent] (f : M ⟶ N) (W : X.affineOpens) {c n : ℕ}
-    (hAR : ∀ t : Γ(M, W.1),
-      f.app W.1 t ∈ (idealPowerMultiple I (n + c) N).toSubmodule.obj (op W.1) →
-      t ∈ (idealPowerMultiple I n M).toSubmodule.obj (op W.1))
-    (sW : Γ(idealPowerQuotient I (n + c) M, W.1))
-    (hsW : (idealPowerQuotientMap I I (n + c) (n + c) le_rfl f).app W.1 sW = 0) :
-    (quotientMapOfLE (idealPowerMultiple_antitone I M (Nat.le_add_right n c))).app W.1 sW = 0 := by
+    (hAR : ∀ t : Γ(M, W.val),
+      f.app W.val t ∈ (idealPowerMultiple I (n + c) N).toSubmodule.obj (op W.val) →
+      t ∈ (idealPowerMultiple I n M).toSubmodule.obj (op W.val))
+    (sW : Γ(idealPowerQuotient I (n + c) M, W.val))
+    (hsW : (idealPowerQuotientMap I I (n + c) (n + c) le_rfl f).app W.val sW = 0) :
+    (quotientMapOfLE
+        (idealPowerMultiple_antitone I M (Nat.le_add_right n c))).app W.val sW = 0 := by
   obtain ⟨hqM, -⟩ :=
     Stacks.AlgebraicGeometry.CoherentTFAE.isQuasicoherent_isFiniteType_of_isCoherent M
   obtain ⟨hqN, -⟩ :=
     Stacks.AlgebraicGeometry.CoherentTFAE.isQuasicoherent_isFiniteType_of_isCoherent N
   obtain ⟨t, ht⟩ := surjective_app_of_epi_of_isAffineOpen
     (cokernel.π (C := X.Modules) (idealPowerMultiple I (n + c) M).ι) W sW
-  have h1 := congrArg (fun k : M ⟶ idealPowerQuotient I (n + c) N => k.app W.1 t)
+  have h1 := congrArg (fun k : M ⟶ idealPowerQuotient I (n + c) N => k.app W.val t)
     (idealPowerQuotientMap_π I I (n + c) (n + c) le_rfl f)
   rw [app_comp_apply, app_comp_apply, ht] at h1
-  have h0 : (cokernel.π (C := X.Modules) (idealPowerMultiple I (n + c) N).ι).app W.1
-      (f.app W.1 t) = 0 := h1.symm.trans hsW
-  have h2 : (cokernel.π (C := X.Modules) (idealPowerMultiple I n M).ι).app W.1 t = 0 :=
-    (adicProj_app_apply_eq_zero_iff I M (op n) W.1 t).2
-      (hAR t ((adicProj_app_apply_eq_zero_iff I N (op (n + c)) W.1 (f.app W.1 t)).1 h0))
-  have h3 := congrArg (fun k : M ⟶ idealPowerQuotient I n M => k.app W.1 t)
+  have h0 : (cokernel.π (C := X.Modules) (idealPowerMultiple I (n + c) N).ι).app W.val
+      (f.app W.val t) = 0 := h1.symm.trans hsW
+  have h2 : (cokernel.π (C := X.Modules) (idealPowerMultiple I n M).ι).app W.val t = 0 :=
+    (adicProj_app_apply_eq_zero_iff I M (op n) W.val t).2
+      (hAR t ((adicProj_app_apply_eq_zero_iff I N (op (n + c)) W.val (f.app W.val t)).1 h0))
+  have h3 := congrArg (fun k : M ⟶ idealPowerQuotient I n M => k.app W.val t)
     (quotientMapOfLE_π (idealPowerMultiple_antitone I M (Nat.le_add_right n c)))
   rw [app_comp_apply, ht] at h3
   exact h3.trans h2
@@ -222,20 +225,20 @@ theorem exists_forall_quotientMapOfLE_app_top_eq_zero (I : X.IdealSheafData)
       TopCat.Sheaf Ab.{u} X) ⊤ _ 0 fun x _ => ?_
   obtain ⟨W, hW, hxW⟩ := hcover x
   have hnat : ∀ {P Q : X.Modules} (g : P ⟶ Q) (y : Γ(P, ⊤)),
-      g.app W.1 (P.presheaf.map (homOfLE (le_top (a := W.1))).op y) =
-        Q.presheaf.map (homOfLE (le_top (a := W.1))).op (g.app ⊤ y) := fun g y =>
-    congrArg (fun k => k y) (g.mapPresheaf.naturality (homOfLE (le_top (a := W.1))).op)
-  have hzW : (idealPowerQuotientMap I I (n + c) (n + c) le_rfl f).app W.1
+      g.app W.val (P.presheaf.map (homOfLE (le_top (a := W.val))).op y) =
+        Q.presheaf.map (homOfLE (le_top (a := W.val))).op (g.app ⊤ y) := fun g y =>
+    congrArg (fun k => k y) (g.mapPresheaf.naturality (homOfLE (le_top (a := W.val))).op)
+  have hzW : (idealPowerQuotientMap I I (n + c) (n + c) le_rfl f).app W.val
       ((idealPowerQuotient I (n + c) M).presheaf.map
-        (homOfLE (le_top (a := W.1))).op z) = 0 := by
+        (homOfLE (le_top (a := W.val))).op z) = 0 := by
     rw [hnat _ z, hz]
     simp
-  have hres : (idealPowerQuotient I n M).presheaf.map (homOfLE (le_top (a := W.1))).op
+  have hres : (idealPowerQuotient I n M).presheaf.map (homOfLE (le_top (a := W.val))).op
       ((quotientMapOfLE
         (idealPowerMultiple_antitone I M (Nat.le_add_right n c))).app ⊤ z) = 0 :=
     (hnat _ z).symm.trans (quotientMapOfLE_app_eq_zero_of_affine I f W (hAR W hW n) _ hzW)
   have hgerm := TopCat.Presheaf.germ_res_apply (idealPowerQuotient I n M).presheaf
-    (homOfLE (le_top (a := W.1))) x hxW
+    (homOfLE (le_top (a := W.val))) x hxW
     ((quotientMapOfLE (idealPowerMultiple_antitone I M (Nat.le_add_right n c))).app ⊤ z)
   rw [hres] at hgerm
   exact hgerm.symm.trans (by simp)
@@ -250,7 +253,7 @@ ideal, and over a Noetherian ring every ideal is finitely generated. -/
 @[ega "I 1.1.10" "(ii), special case"]
 instance compactSpace_complementZeroLocus (A : Type u) [CommRing A] [IsNoetherianRing A]
     (a : Ideal A) : CompactSpace (complementZeroLocus A a : Scheme) := by
-  have h : IsCompact ((complementZeroLocus A a).1 : Set (Spec (CommRingCat.of A))) := by
+  have h : IsCompact ((complementZeroLocus A a).carrier : Set (Spec (CommRingCat.of A))) := by
     change @IsCompact (PrimeSpectrum A) PrimeSpectrum.zariskiTopology
       (PrimeSpectrum.zeroLocus (a : Set A))ᶜ
     exact (PrimeSpectrum.isCompact_isOpen_iff_ideal.mpr ⟨a, IsNoetherian.noetherian a, rfl⟩).1

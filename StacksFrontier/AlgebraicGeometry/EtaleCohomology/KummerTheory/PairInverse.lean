@@ -82,8 +82,8 @@ trivialization `γ` of the `n`-th tensor power of the product and a trivializati
 def tensorTrivSolve (X : RingedSite.{u, u, u})
     [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasWeakSheafify X.J AddCommGrpCat.{u}]
     (K L : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 K]
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L] (n : ℕ)
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property K]
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L] (n : ℕ)
     (α : tpow X L n ≅ SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
     (γ : tpow X (tensorSheafOfModules X K L) n ≅
       SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) :
@@ -96,8 +96,8 @@ trivialization of the second factor returns the given trivialization of the tens
 theorem tensorTriv_tensorTrivSolve (X : RingedSite.{u, u, u})
     [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasWeakSheafify X.J AddCommGrpCat.{u}]
     (K L : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 K]
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L] (n : ℕ)
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property K]
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L] (n : ℕ)
     (α : tpow X L n ≅ SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
     (γ : tpow X (tensorSheafOfModules X K L) n ≅
       SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) :
@@ -134,7 +134,7 @@ def inversePair (S : Scheme.{u}) (n : ℕ) (P : TrivializedPower S n) : Triviali
     Stacks.SheafOfModules.isInvertible_tensorSheaf S.presheaf (ringSheafCond S)
       (tensorPower S.presheaf (ringSheafCond S) P.sheaf (-1)) P.sheaf
   letI : IsInvertible (schemeRingedSite S).O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf (schemeRingedSite S).O).2
+      (Stacks.SheafOfModules.Tensor.ringSheaf (schemeRingedSite S).O).property
       (tensorSheafOfModules (schemeRingedSite S)
         (tensorPower S.presheaf (ringSheafCond S) P.sheaf (-1)) P.sheaf) :=
     Stacks.SheafOfModules.isInvertible_tensorSheaf S.presheaf (ringSheafCond S)
@@ -168,7 +168,7 @@ def pairIsoTensorPairInverse {S : Scheme.{u}} {n : ℕ} (P : TrivializedPower S 
     Stacks.SheafOfModules.isInvertible_tensorSheaf S.presheaf (ringSheafCond S)
       (tensorPower S.presheaf (ringSheafCond S) P.sheaf (-1)) P.sheaf
   letI : IsInvertible (schemeRingedSite S).O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf (schemeRingedSite S).O).2
+      (Stacks.SheafOfModules.Tensor.ringSheaf (schemeRingedSite S).O).property
       (tensorSheafOfModules (schemeRingedSite S)
         (tensorPower S.presheaf (ringSheafCond S) P.sheaf (-1)) P.sheaf) :=
     Stacks.SheafOfModules.isInvertible_tensorSheaf S.presheaf (ringSheafCond S)

@@ -96,7 +96,7 @@ variable {Z₁ Z₂ : AlgebraicSpaces B (Spec (CommRingCat.of (ULift.{u} ℤ))) 
 
 /-- `j⁻¹𝒪_{X'}` restricted to `X` along an isomorphism `θ : X ≅ Z`, for `j : Z ⟶ X'`. -/
 abbrev etaleRestrictedInverseImageStructureSheaf (θ : X ≅ Z₁) (j : Z₁ ⟶ X'₁) :=
-  (Deformation.AlgebraExtension.ringRes (SmallEtale.topology B _ hZ X.1)
+  (Deformation.AlgebraExtension.ringRes (SmallEtale.topology B _ hZ X.obj)
     (smallEtalePostcomp B _ hZ θ.hom (isEtale_hom_of_iso B _ hZ θ))).obj
     (inverseImageStructureSheaf B _ hZ j)
 
@@ -104,7 +104,7 @@ abbrev etaleRestrictedInverseImageStructureSheaf (θ : X ≅ Z₁) (j : Z₁ ⟶
 of `j^♯`, read on `X` through `θ⁻¹𝒪_Z ≅ 𝒪_X`. -/
 abbrev etaleRestrictedInverseImageReduction (θ : X ≅ Z₁) (j : Z₁ ⟶ X'₁) :
     etaleRestrictedInverseImageStructureSheaf B hZ θ j ⟶ (smallEtaleRingedTopos B _ hZ X).O :=
-  (Deformation.AlgebraExtension.ringRes (SmallEtale.topology B _ hZ X.1)
+  (Deformation.AlgebraExtension.ringRes (SmallEtale.topology B _ hZ X.obj)
       (smallEtalePostcomp B _ hZ θ.hom (isEtale_hom_of_iso B _ hZ θ))).map
       (structureSharpInverseImage B _ hZ j) ≫
     (etaleRestrictionStructureSheafIso B _ hZ θ.hom (isEtale_hom_of_iso B _ hZ θ)).hom

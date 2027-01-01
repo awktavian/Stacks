@@ -47,7 +47,7 @@ variable (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (s : Geomet
 /-- The étale neighbourhood of `s` in the small étale site of `S` at a member of the directed
 system. -/
 abbrev directedNeighborhood : S.Etale :=
-  ((etaleNeighborhoodDirectedNeighborhoods B S hS s U hU).obj a).1
+  ((etaleNeighborhoodDirectedNeighborhoods B S hS s U hU).obj a).obj
 
 /-- Its structure morphism to `S` factors through `U` as the structure morphism of `Z_a`. -/
 theorem directedNeighborhood_hom :
@@ -122,12 +122,12 @@ theorem strictHenselizationDirectedLimitCone_π_levelToBaseChange :
       sectionsLift B hS f s (strictHenselizationBaseChangeToSource B hS f s)
         (strictHenselizationBaseChangeToStrictHenselization B hS f s) pullback.condition
         (directedNeighborhood B S hS s U hU a)
-        ((etaleNeighborhoodDirectedNeighborhoods B S hS s U hU).obj a).2 := by
+        ((etaleNeighborhoodDirectedNeighborhoods B S hS s U hU).obj a).val := by
   let e := etaleNeighborhoodDirectedBaseChangeConePtIso B S hS s U hU f
   let π := (strictHenselizationDirectedLimitCone B S hS s U hU f).π.app a
   let coneLeg := (strictHenselizationCone B S hS s).π.app
     ((etaleNeighborhoodAffineInclusion B S hS s).obj
-      ((etaleNeighborhoodDirectedFunctor B S hS s U hU).obj a).1)
+      ((etaleNeighborhoodDirectedFunctor B S hS s U hU).obj a).obj)
   have he :
       e.inv ≫ pullback.fst _ _ = strictHenselizationBaseChangeToStrictHenselization B hS f s :=
     (Iso.inv_comp_eq e).mpr

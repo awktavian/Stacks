@@ -164,7 +164,7 @@ Rees algebra the blowup is the relative `Proj` of.
 This is `AlgebraicGeometry.Space.ker_rep_snd_eq_reesChartIdeal` together with the composition
 rule `AlgebraicGeometry.Space.schemeKer_snd_comp` for inverse images on charts. -/
 theorem ker_rep_snd_comp_presentation_toSpace {V : BigFppfOver B S hS} (w : V ⟶ P.U) :
-    ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd (yoneda.map w ≫ P.toSpace))).ker =
+    ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd (yoneda.map w ≫ P.toSpace))).ker =
       (reesChartIdeal (centreIdeal Z) (isCartesianOnAffineCharts_centreIdeal Z) P).comap
         ((BigFppfOver.toScheme B S hS).map w) :=
   (schemeKer_snd_comp B S hS Z P.toSpace w).trans
@@ -192,19 +192,20 @@ theorem isEffectiveCartierDivisor_comap_reesChartIdeal_of_chart {Y : AlgebraicSp
       ((reesChartIdeal (centreIdeal Z) (isCartesianOnAffineCharts_centreIdeal Z) P).comap
         ((BigFppfOver.toScheme B S hS).map w)) := by
   have hci : _root_.AlgebraicGeometry.IsClosedImmersion
-      ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd (yoneda.map w ≫ P.toSpace))) :=
-    Z.2.2.property_snd _
-  have hj : (Z.1.preimage y.hom).preimage a =
-      Subfunctor.range (yoneda.map (Z.2.2.rep.snd (yoneda.map w ≫ P.toSpace))) := by
+      ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd (yoneda.map w ≫ P.toSpace))) :=
+    Z.property.2.property_snd _
+  have hj : (Z.val.preimage y.hom).preimage a =
+      Subfunctor.range (yoneda.map (Z.property.2.rep.snd (yoneda.map w ≫ P.toSpace))) := by
     rw [← Subfunctor.preimage_comp, ← hsq]
     exact preimage_eq_range_rep_snd B S hS X Z V (yoneda.map w ≫ P.toSpace)
   have hpull : HasEffectiveCartierEtalePullbacks B S hS Y
-      ⟨Z.1.preimage y.hom,
-        isClosedSubspace_preimage B S hS y.hom Z.1 X.2 Y.2 Z.2⟩ :=
+      ⟨Z.val.preimage y.hom,
+        isClosedSubspace_preimage B S hS y.hom Z.val X.property Y.property Z.property⟩ :=
     hasEffectiveCartierEtalePullbacks_of_isEffectiveCartier B S hS Y _ hy
   have hker := (isSchemeEffectiveCartierPullback_iff_ker B S hS Y
-    ⟨Z.1.preimage y.hom, isClosedSubspace_preimage B S hS y.hom Z.1 X.2 Y.2 Z.2⟩ V _ a
-    (Z.2.2.rep.snd (yoneda.map w ≫ P.toSpace)) hj).1 (hpull V a ha)
+    ⟨Z.val.preimage y.hom,
+        isClosedSubspace_preimage B S hS y.hom Z.val X.property Y.property Z.property⟩ V _ a
+    (Z.property.2.rep.snd (yoneda.map w ≫ P.toSpace)) hj).1 (hpull V a ha)
   rwa [ker_rep_snd_comp_presentation_toSpace Z P w] at hker
 
 /-- **The unique lift of a chart adapted to the presentation.**  Let `w : V ⟶ U` be a morphism
@@ -251,7 +252,7 @@ theorem existsUnique_hom_relativeProj_blowUpGlueingData {V : BigFppfOver B S hS}
     ⟨siteHomOfScheme gs hgsS, rfl⟩
   have hwsπ : ws ≫ (blowUpGlueingData Z P hcU hcR hcRR).projChartHom = w := by
     refine BigFppfOver.map_toScheme_injective B S hS ?_
-    show (BigFppfOver.toScheme B S hS).map
+    change (BigFppfOver.toScheme B S hS).map
       (ws ≫ (blowUpGlueingData Z P hcU hcR hcRR).projChartHom) =
       (BigFppfOver.toScheme B S hS).map w
     rw [Functor.map_comp, hwsg, hπ]

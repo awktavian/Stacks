@@ -47,11 +47,11 @@ section TestMaps
 /-- The morphism of spectra induced by a surjection of Artinian local rings, read through
 isomorphisms of schemes, has nilpotent kernel on global sections. -/
 theorem isNilpotent_ker_appTop_of_iso_specMap {R' R : CommRingCat.{u}} [IsArtinianRing R']
-    [IsLocalRing R'] [Nontrivial R] (f : R' ⟶ R) (hf : Function.Surjective f.hom)
+    [IsLocalRing R'] [Nontrivial R] (f : R' ⟶ R)
     {X Y : Scheme.{u}} (e : X ≅ Spec R) (e' : Y ≅ Spec R') (m : X ⟶ Y)
     (hm : m = e.hom ≫ Spec.map f ≫ e'.inv) :
     IsNilpotent (RingHom.ker m.appTop.hom) := by
-  have h₀ := isNilpotent_ker_appTop_of_eq_specMap f hf rfl rfl (Spec.map f)
+  have h₀ := isNilpotent_ker_appTop_of_eq_specMap f rfl rfl (Spec.map f)
     (by simp only [eqToHom_refl, Category.id_comp, Category.comp_id])
   obtain ⟨n, hn⟩ := h₀
   subst hm
@@ -92,7 +92,7 @@ theorem presheafSection_injective {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     congrArg (fun ψ => ψ.app (op U) ⟨ULift.up y, hy⟩) e.inv_hom_id
   have := congrArg (e.hom.app (op U)) h
   rw [hx', hy'] at this
-  exact congrArg (fun s => s.1.down) this
+  exact congrArg (fun s => s.val.down) this
 
 /-- A section over an object of the site with a single point has point-set image in `T` as soon
 as the image of that point lies in `T`. -/
@@ -162,7 +162,7 @@ theorem CompatibilityWitness.liftsAt_x' {V : BigFppfOver B S hS} {t : Triple c V
   have hci : _root_.AlgebraicGeometry.IsClosedImmersion ((BigFppfOver.toScheme B S hS).map i) := by
     have := IsClosedImmersion.spec_of_surjective φ hsurj
     rw [hi]; infer_instance
-  have hnil := isNilpotent_ker_appTop_of_iso_specMap φ hsurj e e' _ hi
+  have hnil := isNilpotent_ker_appTop_of_iso_specMap φ e e' _ hi
   obtain ⟨α₀, rfl⟩ := yonedaEquiv.symm.surjective α
   obtain ⟨β₀, rfl⟩ := yonedaEquiv.symm.surjective β
   let pc := p.class B S hS (yoneda.obj T)
@@ -239,9 +239,9 @@ theorem CompatibilityWitness.liftsAt_x' {V : BigFppfOver B S hS} {t : Triple c V
     (FormalSpace.presheafSection B S hS β₀ hβ) hval
   let E := Space.completionSheafIsoSubfunctor B S hS w.isAlgebraicSpace_V'.isSheaf
     (Space.pointsMap B S hS w.V' w.p ⁻¹' t.Z)
-  let γ₀ := (E.hom.app (op T') s').1.down
+  let γ₀ := (E.hom.app (op T') s').val.down
   have hγ₀ : Space.HasImageIn B S hS w.V' (Space.pointsMap B S hS w.V' w.p ⁻¹' t.Z) T' γ₀ :=
-    (E.hom.app (op T') s').2
+    (E.hom.app (op T') s').property
   have hsγ : FormalSpace.presheafSection B S hS γ₀ hγ₀ = s' :=
     congrArg (fun ψ => ψ.app (op T') s') E.hom_inv_id
   have hx'γ : Space.HasImageIn B S hS c.X' c.T' T' (w.x'.app (op T') γ₀) := by

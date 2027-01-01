@@ -247,7 +247,7 @@ private theorem koszulAt_and_koszulAt_image_aux {X Y S : Scheme.{u}} (f : X ⟶ 
   have hVrreg : IsRegularImmersion (Vr.ι ≫ iY) :=
     isRegularImmersion_of_exists_isRegular_ker_stalkMap (Vr.ι ≫ iY) fun v => by
       rw [ker_stalkMap_comp_of_isOpenImmersion]
-      exact v.2
+      exact v.property
   have hVrkos : IsKoszulRegularImmersion (Vr.ι ≫ iY) :=
     (isRegularImmersion_iff_isKoszulRegularImmersion (Vr.ι ≫ iY)).mp hVrreg
   -- Transport the neighbourhood from `V` to `Y` and assemble.
@@ -271,7 +271,7 @@ private theorem koszulAt_and_koszulAt_image {X Y S : Scheme.{u}} (f : X ⟶ Y) (
   obtain ⟨_, ⟨W, hW, rfl⟩, hhxW, -⟩ := S.isBasis_affineOpens.exists_subset_of_mem_open
     (Set.mem_univ (g.base (f.base x))) isOpen_univ
   obtain ⟨_, ⟨V, hV, rfl⟩, hfxV, hVW⟩ := Y.isBasis_affineOpens.exists_subset_of_mem_open
-    (show f.base x ∈ ((g ⁻¹ᵁ W : Y.Opens) : Set Y) from hhxW) (g ⁻¹ᵁ W).2
+    (show f.base x ∈ ((g ⁻¹ᵁ W : Y.Opens) : Set Y) from hhxW) (g ⁻¹ᵁ W).is_open'
   have : IsAffine (Scheme.Opens.toScheme W) := hW
   have : IsAffine (Scheme.Opens.toScheme V) := hV
   have : IsLocallyNoetherian (Scheme.Opens.toScheme W) :=

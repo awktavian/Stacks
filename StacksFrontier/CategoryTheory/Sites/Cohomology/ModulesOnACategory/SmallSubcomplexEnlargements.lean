@@ -217,7 +217,7 @@ theorem exists_enlargement_containing_sections (O : Cᵒᵖ ⥤ RingCat.{r}) :
       (f := fun p : (Σ i : ℤ, Σ U : C, {x // x ∈ Omega i U}) ⊕
           (Σ i : ℤ, Σ U : C, (S.X i).obj (op U)) =>
         (match p with
-          | Sum.inl q => ⟨q.1, q.2.1, q.2.2.1, Set.mem_union_left _ q.2.2.2⟩
+          | Sum.inl q => ⟨q.1, q.2.1, q.2.2.val, Set.mem_union_left _ q.2.2.property⟩
           | Sum.inr q => ⟨q.1, q.2.1, (g.f q.1).app (op q.2.1) q.2.2,
               Set.mem_union_right _ (Set.mem_range_self _)⟩ :
           Σ i : ℤ, Σ U : C, {x // x ∈ Omega i U ∪

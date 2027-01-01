@@ -53,7 +53,7 @@ theorem commute_segreInverseSeq_of_commute {x : R} {t : ℕ → R} (h : ∀ a, C
     refine (Commute.sum_right _ _ _ fun j _ => ?_).neg_right
     exact (h _).mul_right (commute_segreInverseSeq_of_commute h j)
 termination_by n => n
-decreasing_by exact j.2
+decreasing_by exact j.isLt
 
 /-- An element commuting with every term of a Segre sequence commutes with every term of its
 Chern sequence. -/

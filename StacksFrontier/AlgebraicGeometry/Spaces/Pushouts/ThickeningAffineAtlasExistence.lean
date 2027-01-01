@@ -203,7 +203,6 @@ private theorem isEtaleEquivalenceRelation_relation_of_isPushout
       ((BigFppfOver.toScheme B S hS).map gR) ((BigFppfOver.toScheme B S hS).map aR)
       ((BigFppfOver.toScheme B S hS).map bR))
     (hk : Stacks.Thickenings.IsThickening ((BigFppfOver.toScheme B S hS).map k))
-    (hkR : Stacks.Thickenings.IsThickening ((BigFppfOver.toScheme B S hS).map kR))
     [_root_.AlgebraicGeometry.IsAffineHom ((BigFppfOver.toScheme B S hS).map g)]
     [_root_.AlgebraicGeometry.IsAffineHom ((BigFppfOver.toScheme B S hS).map gR)]
     (hsi : IsPullback kR s₀ s' k) (hti : IsPullback kR t₀ t' k)
@@ -232,13 +231,13 @@ private theorem isEtaleEquivalenceRelation_relation_of_isPushout
   have hsbS := toScheme_map_comp_eq B S hS hsb
   have htaS := toScheme_map_comp_eq B S hS hta
   have htbS := toScheme_map_comp_eq B S hS htb
-  obtain ⟨eRel⟩ := Stacks.Pushout.nonempty_equivalenceRelation_of_isPushout hP hk hRel hkR
+  obtain ⟨eRel⟩ := Stacks.Pushout.nonempty_equivalenceRelation_of_isPushout hP hk hRel
     (hsi.map F) (hsf.map F) (hti.map F) (htf.map F) hsaS hsbS htaS htbS (equiv_of hR').some
     (equiv_of hT).some
   have : AlgebraicGeometry.Etale (F.map s) :=
-    Stacks.Pushout.etale_of_isPushout_relation hP hk hRel hkR (hsi.map F) (hsf.map F) hsaS hsbS
+    Stacks.Pushout.etale_of_isPushout_relation hP hk hRel (hsi.map F) (hsf.map F) hsaS hsbS
   have : AlgebraicGeometry.Etale (F.map t) :=
-    Stacks.Pushout.etale_of_isPushout_relation hP hk hRel hkR (hti.map F) (htf.map F) htaS htbS
+    Stacks.Pushout.etale_of_isPushout_relation hP hk hRel (hti.map F) (htf.map F) htaS htbS
   have : IsEquivalenceRelation (F.map t) (F.map s) := eRel.isEquivalenceRelation
   exact
     { isEquivalenceRelation := by
@@ -264,17 +263,17 @@ squares over `X' ⟶ Y'` and `Y ⟶ Y'` are cartesian; and the span admits a
 `AlgebraicGeometry.Space.ThickeningAffineAtlas`. -/
 theorem exists_chartCube_of_charts
     {X X' Y : AlgebraicSpaces B S hS} (i : X ⟶ X') (f : X ⟶ Y) (hi : IsThickeningHom B S hS i)
-    {V : BigFppfOver B S hS} (q : yoneda.obj V ⟶ Y.1)
+    {V : BigFppfOver B S hS} (q : yoneda.obj V ⟶ Y.obj)
     (hqS : (MorphismProperty.presheaf (MorphismProperty.inverseImage
         (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
         (BigFppfOver.toScheme B S hS))) q)
     (hqE : (MorphismProperty.presheaf (MorphismProperty.inverseImage
         (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
         (BigFppfOver.toScheme B S hS))) q)
-    {U : BigFppfOver B S hS} (p : yoneda.obj U ⟶ X.1) (g : U ⟶ V)
+    {U : BigFppfOver B S hS} (p : yoneda.obj U ⟶ X.obj) (g : U ⟶ V)
     (hpaff : IsPullback p (yoneda.map g) f.hom q)
     [hgaff : _root_.AlgebraicGeometry.IsAffineHom ((BigFppfOver.toScheme B S hS).map g)]
-    {U' : BigFppfOver B S hS} (p' : yoneda.obj U' ⟶ X'.1) (k : U ⟶ U')
+    {U' : BigFppfOver B S hS} (p' : yoneda.obj U' ⟶ X'.obj) (k : U ⟶ U')
     (hp'S : (MorphismProperty.presheaf (MorphismProperty.inverseImage
         (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
         (BigFppfOver.toScheme B S hS))) p')
@@ -284,7 +283,7 @@ theorem exists_chartCube_of_charts
     (hthick : IsPullback (yoneda.map k) p p' i.hom)
     (hk : Stacks.Thickenings.IsThickening ((BigFppfOver.toScheme B S hS).map k)) :
     ∃ (P : BigFppfOver B S hS) (a : U' ⟶ P) (b : V ⟶ P) (E : AlgebraicSpaces B S hS)
-      (aY : X' ⟶ E) (bY : Y ⟶ E) (qm : yoneda.obj P ⟶ E.1),
+      (aY : X' ⟶ E) (bY : Y ⟶ E) (qm : yoneda.obj P ⟶ E.obj),
       IsPushout ((BigFppfOver.toScheme B S hS).map k) ((BigFppfOver.toScheme B S hS).map g)
         ((BigFppfOver.toScheme B S hS).map a) ((BigFppfOver.toScheme B S hS).map b) ∧
       IsPushout i f aY bY ∧
@@ -335,7 +334,7 @@ theorem exists_chartCube_of_charts
       isPushout_chart := hP, isPushout_relation := hRel
       aR_s := hsa, aR_t := hta, bR_s := hsb, bR_t := htb
       etaleRelation := isEtaleEquivalenceRelation_relation_of_isPushout B S hS hp'E hqE hR' hT
-        hP hRel hk hkR hsi hti hsf htf hsa hsb hta htb }
+        hP hRel hk hsi hti hsf htf hsa hsb hta htb }
   obtain ⟨E, aY, bY, qm, hpush, -, hqmS, hqmE, haX', hbY⟩ :=
     exists_pushout_chart_of_thickeningAffineAtlas B S hS A hi
   exact ⟨P, a, b, E, aY, bY, qm, hP, hpush, hqmS, hqmE, haX', hbY, ⟨A⟩⟩
@@ -348,14 +347,14 @@ the span admits a `AlgebraicGeometry.Space.ThickeningAffineAtlas`. -/
 theorem nonempty_thickeningAffineAtlas_of_chartLift
     {X X' Y : AlgebraicSpaces B S hS} (i : X ⟶ X') (f : X ⟶ Y) (hi : IsThickeningHom B S hS i)
     (hf : IsAffineHom B S hS f.hom)
-    (hlift : ∀ {U : BigFppfOver B S hS} (p : yoneda.obj U ⟶ X.1),
+    (hlift : ∀ {U : BigFppfOver B S hS} (p : yoneda.obj U ⟶ X.obj),
       (MorphismProperty.presheaf (MorphismProperty.inverseImage
         (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
         (BigFppfOver.toScheme B S hS))) p →
       (MorphismProperty.presheaf (MorphismProperty.inverseImage
         (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
         (BigFppfOver.toScheme B S hS))) p →
-      ∃ (U' : BigFppfOver B S hS) (p' : yoneda.obj U' ⟶ X'.1) (k : U ⟶ U'),
+      ∃ (U' : BigFppfOver B S hS) (p' : yoneda.obj U' ⟶ X'.obj) (k : U ⟶ U'),
         (MorphismProperty.presheaf (MorphismProperty.inverseImage
         (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
         (BigFppfOver.toScheme B S hS))) p' ∧
@@ -385,14 +384,14 @@ lift across every thickening — the chart form of the essential surjectivity ha
 `AlgebraicGeometry.Space.exists_etaleChart_lift_of_isThickeningHom`. -/
 theorem hasThickeningAffineAtlases_of_chartLift
     (hlift : ∀ {X X' : AlgebraicSpaces B S hS} (i : X ⟶ X'), IsThickeningHom B S hS i →
-      ∀ {U : BigFppfOver B S hS} (p : yoneda.obj U ⟶ X.1),
+      ∀ {U : BigFppfOver B S hS} (p : yoneda.obj U ⟶ X.obj),
       (MorphismProperty.presheaf (MorphismProperty.inverseImage
         (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
         (BigFppfOver.toScheme B S hS))) p →
       (MorphismProperty.presheaf (MorphismProperty.inverseImage
         (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
         (BigFppfOver.toScheme B S hS))) p →
-      ∃ (U' : BigFppfOver B S hS) (p' : yoneda.obj U' ⟶ X'.1) (k : U ⟶ U'),
+      ∃ (U' : BigFppfOver B S hS) (p' : yoneda.obj U' ⟶ X'.obj) (k : U ⟶ U'),
         (MorphismProperty.presheaf (MorphismProperty.inverseImage
           (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
           (BigFppfOver.toScheme B S hS))) p' ∧

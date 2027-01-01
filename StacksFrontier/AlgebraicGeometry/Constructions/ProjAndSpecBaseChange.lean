@@ -190,7 +190,7 @@ theorem specMap_preimage_openU (α : 𝒜 →+*ᵍ 𝒜')
   refine le_antisymm (iSup_le fun d => iSup_le fun hd => iSup_le fun f => ?_)
     (iSup_le fun d => iSup_le fun hd => iSup_le fun f => ?_)
   · exact le_iSup_of_le d (le_iSup_of_le hd
-      (le_iSup_of_le ⟨α (f : A), α.map_mem f.2⟩ le_rfl))
+      (le_iSup_of_le ⟨α (f : A), α.map_mem f.property⟩ le_rfl))
   · obtain ⟨g, hg⟩ := hα d f
     have hgf : α (g : A) = (f : A') := Subtype.ext_iff.mp hg
     exact le_iSup_of_le d (le_iSup_of_le hd (le_iSup_of_le g (by rw [hgf])))
@@ -314,7 +314,7 @@ theorem coneMap_preimage_basicOpen_sigma_mul_psi (f : A) (d : ℕ) (hf : f ∈ �
     h.coneMap ⁻¹ᵁ Proj.basicOpen ℬ ((c.sigma f : B) * c.psi f) =
       Proj.basicOpen ℬ' ((c'.sigma (h.alpha f) : B') * c'.psi (h.alpha f)) := by
   have hmem : (c.sigma f : B) * c.psi f ∈ ℬ d := by
-    simpa using SetLike.mul_mem_graded (c.sigma f).2 (c.psi.map_mem hf)
+    simpa using SetLike.mul_mem_graded (c.sigma f).property (c.psi.map_mem hf)
   have himg : h.beta ((c.sigma f : B) * c.psi f) =
       (c'.sigma (h.alpha f) : B') * c'.psi (h.alpha f) := by
     rw [map_mul, (h.coe_sigma_alpha f).symm,

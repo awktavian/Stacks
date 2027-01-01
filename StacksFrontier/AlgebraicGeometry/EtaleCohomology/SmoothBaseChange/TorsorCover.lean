@@ -210,11 +210,11 @@ theorem bijective_toPresheafFiber_const (M : AddCommGrpCat.{u + 1}) (X : Y.Etale
   let E : Φ.fiber.Elements := IsCofiltered.min (Φ.fiber.elementsMk X' x')
     (Φ.fiber.elementsMk X x)
   have hl := Φ.toPresheafFiber_w_apply (IsCofiltered.minToLeft
-    (Φ.fiber.elementsMk X' x') (Φ.fiber.elementsMk X x)).1 E.2 ((Functor.const _).obj M) z
+    (Φ.fiber.elementsMk X' x') (Φ.fiber.elementsMk X x)).hom E.val ((Functor.const _).obj M) z
   have hr := Φ.toPresheafFiber_w_apply (IsCofiltered.minToRight
-    (Φ.fiber.elementsMk X' x') (Φ.fiber.elementsMk X x)).1 E.2 ((Functor.const _).obj M) z
-  rw [(IsCofiltered.minToLeft (Φ.fiber.elementsMk X' x') (Φ.fiber.elementsMk X x)).2] at hl
-  rw [(IsCofiltered.minToRight (Φ.fiber.elementsMk X' x') (Φ.fiber.elementsMk X x)).2] at hr
+    (Φ.fiber.elementsMk X' x') (Φ.fiber.elementsMk X x)).hom E.val ((Functor.const _).obj M) z
+  rw [(IsCofiltered.minToLeft (Φ.fiber.elementsMk X' x') (Φ.fiber.elementsMk X x)).map_val] at hl
+  rw [(IsCofiltered.minToRight (Φ.fiber.elementsMk X' x') (Φ.fiber.elementsMk X x)).map_val] at hr
   exact ⟨z, hr.symm.trans hl⟩
 
 /-- The canonical map from the constant presheaf to the constant sheaf. -/
@@ -292,8 +292,8 @@ def torsorTranslate (m : M) : torsorSheaf M σ ⟶ torsorSheaf M σ :=
 
 /-- Translation by `m` adds the restriction of `kernelSection Y M m` to each section. -/
 theorem torsorTranslate_app_coe (m : M) (U : Y.Etaleᵒᵖ) (t : (torsorSheaf M σ).obj.obj U) :
-    FibreSheaf.toSec ((torsorTranslate M σ m).hom.app U t).1 =
-      FibreSheaf.toSec t.1 + FibreSheaf.restr (terminalEtaleIsTerminal Y) (kernelSection Y M m)
+    FibreSheaf.toSec ((torsorTranslate M σ m).hom.app U t).val =
+      FibreSheaf.toSec t.val + FibreSheaf.restr (terminalEtaleIsTerminal Y) (kernelSection Y M m)
         U.unop :=
   rfl
 
@@ -321,7 +321,7 @@ theorem nonempty_presheafFiber_torsorSheaf :
   obtain ⟨Z, f, ⟨_, h, _, ⟨i⟩, -⟩, z, -⟩ := (Scheme.pointSmallEtale y).jointly_surjective _
     (FibreSheaf.exists_covering_nonempty.{u + 1} (torsorSES Y M).g (terminalEtaleIsTerminal Y)
       (sectionOfHom σ) (terminalEtale Y)) (terminalFiberPoint y)
-  obtain ⟨t⟩ := i.2.2
+  obtain ⟨t⟩ := i.2.property
   exact ⟨(Scheme.pointSmallEtale y).toPresheafFiber Z z (torsorSheaf M σ).obj
     ((torsorSheaf M σ).obj.map h.op t)⟩
 
@@ -347,10 +347,10 @@ theorem presheafFiber_torsorTranslate_injective
   rw [(Scheme.pointSmallEtale y).toPresheafFiber_naturality_apply,
     (Scheme.pointSmallEtale y).toPresheafFiber_naturality_apply] at h
   obtain ⟨Z, f, z, -, hf⟩ := ((Scheme.pointSmallEtale y).toPresheafFiber_eq_iff' X x _ _).1 h
-  have h1 := congrArg (fun w : (torsorSheaf M σ).obj.obj (op Z) => FibreSheaf.toSec w.1) hf
-  change (torsorSES Y M).X₂.obj.map f.op (FibreSheaf.toSec t.1 +
+  have h1 := congrArg (fun w : (torsorSheaf M σ).obj.obj (op Z) => FibreSheaf.toSec w.val) hf
+  change (torsorSES Y M).X₂.obj.map f.op (FibreSheaf.toSec t.val +
       FibreSheaf.restr (terminalEtaleIsTerminal Y) (kernelSection Y M m) X) =
-    (torsorSES Y M).X₂.obj.map f.op (FibreSheaf.toSec t.1 +
+    (torsorSES Y M).X₂.obj.map f.op (FibreSheaf.toSec t.val +
       FibreSheaf.restr (terminalEtaleIsTerminal Y) (kernelSection Y M m') X) at h1
   rw [map_add, map_add, FibreSheaf.restr_map, FibreSheaf.restr_map, add_right_inj,
     restr_kernelSection, restr_kernelSection] at h1
@@ -376,12 +376,12 @@ theorem existsUnique_presheafFiber_torsorTranslate
     presheafFiber_torsorTranslate_injective M σ y p (hm.trans hm'.symm)
   obtain ⟨X, x, t₁, t₂, rfl, rfl⟩ :=
     (Scheme.pointSmallEtale y).toPresheafFiber_jointly_surjective₂ (P := (torsorSheaf M σ).obj) p q
-  have h₁ : (torsorSES Y M).g.hom.app (op X) (FibreSheaf.toSec t₁.1) =
-      FibreSheaf.restr (terminalEtaleIsTerminal Y) (sectionOfHom σ) X := t₁.2
-  have h₂ : (torsorSES Y M).g.hom.app (op X) (FibreSheaf.toSec t₂.1) =
-      FibreSheaf.restr (terminalEtaleIsTerminal Y) (sectionOfHom σ) X := t₂.2
+  have h₁ : (torsorSES Y M).g.hom.app (op X) (FibreSheaf.toSec t₁.val) =
+      FibreSheaf.restr (terminalEtaleIsTerminal Y) (sectionOfHom σ) X := t₁.property
+  have h₂ : (torsorSES Y M).g.hom.app (op X) (FibreSheaf.toSec t₂.val) =
+      FibreSheaf.restr (terminalEtaleIsTerminal Y) (sectionOfHom σ) X := t₂.property
   obtain ⟨c, hc⟩ := exists_app_eq_of_shortExact hS (op X)
-    (FibreSheaf.toSec t₂.1 - FibreSheaf.toSec t₁.1) (by rw [map_sub, h₁, h₂, sub_self])
+    (FibreSheaf.toSec t₂.val - FibreSheaf.toSec t₁.val) (by rw [map_sub, h₁, h₂, sub_self])
   obtain ⟨m, hm⟩ := (bijective_germ_constSection y M).2
     ((Scheme.pointSmallEtale y).toPresheafFiber X x
       ((constantSheaf Y.smallEtaleTopology AddCommGrpCat.{u + 1}).obj M).obj c)
@@ -399,10 +399,10 @@ theorem existsUnique_presheafFiber_torsorTranslate
     ← (Scheme.pointSmallEtale y).toPresheafFiber_w_apply]
   congr 1
   refine Subtype.ext ?_
-  change (torsorSES Y M).X₂.obj.map f.op (FibreSheaf.toSec t₁.1 +
+  change (torsorSES Y M).X₂.obj.map f.op (FibreSheaf.toSec t₁.val +
       FibreSheaf.restr (terminalEtaleIsTerminal Y) (kernelSection Y M m) X) =
-    (torsorSES Y M).X₂.obj.map f.op (FibreSheaf.toSec t₂.1)
-  rw [show FibreSheaf.toSec t₂.1 = FibreSheaf.toSec t₁.1 + (torsorSES Y M).f.hom.app (op X) c by
+    (torsorSES Y M).X₂.obj.map f.op (FibreSheaf.toSec t₂.val)
+  rw [show FibreSheaf.toSec t₂.val = FibreSheaf.toSec t₁.val + (torsorSES Y M).f.hom.app (op X) c by
     rw [hc, add_sub_cancel], map_add, map_add, restr_kernelSection]
   congr 1
   exact ((NatTrans.naturality_apply (torsorSES Y M).f.hom f.op _).symm.trans
@@ -533,7 +533,7 @@ theorem exists_torsorCover (M : AddCommGrpCat.{u + 1}) [Finite M]
   refine ⟨V, α, hV, ?_, hα, ?_, fun y => ⟨?_, fun l l' => ?_⟩⟩
   · rw [← hσ]
     exact etaleCohomologyRestrictionMap_comp_extClass_eq_zero hS σ V
-      (FibreSheaf.toSec (tautSection e).1) (tautSection e).2
+      (FibreSheaf.toSec (tautSection e).val) (tautSection e).property
   · change toHom e ((torsorTranslate M σ 0).hom.app _ (tautSection e)) = _
     rw [torsorTranslate_zero]
     exact toHom_tautSection e

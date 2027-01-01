@@ -92,7 +92,7 @@ theorem isZero_obj_diagonalComplement_of_isEmpty_points (U : SpacesEtale B S hS 
     (hsep : IsSeparated B S hS U.obj.hom.hom)
     (F : Sheaf (topology B S hS X) AddCommGrpCat.{u + 1})
     (hW : IsEmpty (points B S hS
-      (underlying B S hS X (diagonalComplement B S hS X U n hsep)).1)) :
+      (underlying B S hS X (diagonalComplement B S hS X U n hsep)).obj)) :
     IsZero (F.obj.obj (op (diagonalComplement B S hS X U n hsep))) :=
   Sheaf.isZero_obj_of_bot_mem F
     (bot_mem_topology_of_isEmpty_points B S hS X (diagonalComplement B S hS X U n hsep) hW)

@@ -179,13 +179,13 @@ variable {A : Type u} [CommRing A] [IsDomain A]
 theorem coheight_eq_one_of_comap_eq_bot (q : Spec (CommRingCat.of (Polynomial A)))
     (hq : q.asIdeal.comap (C : A →+* Polynomial A) = ⊥) (hq0 : q.asIdeal ≠ ⊥) :
     Order.coheight q = 1 := by
-  have := q.2
+  have := q.isPrime
   let η : Spec (CommRingCat.of (Polynomial A)) := ⟨⊥, inferInstance⟩
   have hmax : ∀ y : Spec (CommRingCat.of (Polynomial A)), y.asIdeal = ⊥ → IsMax y :=
     fun y hy b _ ↦ (AffineSpace.spec_le_iff _ _ _).mpr (hy ▸ bot_le)
   have hlt : q < η := spec_lt_iff_asIdeal_lt.mpr (bot_lt_iff_ne_bot.mpr hq0)
   refine le_antisymm (Order.coheight_le_coe_iff.mpr fun y hy ↦ ?_) ?_
-  · have := y.2
+  · have := y.isPrime
     by_cases hy0 : y.asIdeal = ⊥
     · exact (Order.coheight_eq_zero.mpr (hmax y hy0)).trans_lt zero_lt_one
     · exact absurd (PrimeSpectrum.ext (eq_of_le_of_comap_eq_bot hq
@@ -224,12 +224,12 @@ theorem ord_germToFunctionField_spec_eq [IsNoetherianRing A]
     (z : Spec (CommRingCat.of A[X])) (hz : C f.leadingCoeff ∉ z.asIdeal) :
     (Spec (CommRingCat.of A[X])).ord ((Spec (CommRingCat.of A[X])).germToFunctionField ⊤
       ((Scheme.ΓSpecIso (CommRingCat.of A[X])).inv f)) z = if z = q then 1 else 0 := by
-  have := q.2
-  have := z.2
+  have := q.isPrime
+  have := z.isPrime
   have hcoq := coheight_eq_one_of_comap_eq_bot q hq hq0
   by_cases hco : Order.coheight z = 1
   swap
-  · rw [Scheme.ord_eq_zero_of_coheight_neq_one hco, if_neg]
+  · rw [Scheme.ord_eq_zero_of_coheight_neq_one hco, ite_eq_right]
     rintro rfl
     exact hco hcoq
   by_cases hfz : f ∈ z.asIdeal
@@ -241,7 +241,7 @@ theorem ord_germToFunctionField_spec_eq [IsNoetherianRing A]
       rw [hco, hcoq] at h
       exact absurd h (by decide)
     subst hzq
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
     refine ord_germToFunctionField_spec hco hf0 (ord_eq_one_of_span_eq_maximalIdeal ?_)
     rw [← IsLocalization.AtPrime.map_eq_maximalIdeal z.asIdeal (Localization.AtPrime z.asIdeal)]
     refine le_antisymm ?_ ?_
@@ -252,13 +252,13 @@ theorem ord_germToFunctionField_spec_eq [IsNoetherianRing A]
       have hu : IsUnit (algebraMap A[X] (Localization.AtPrime z.asIdeal)
           (C f.leadingCoeff ^ N)) :=
         IsLocalization.map_units (Localization.AtPrime z.asIdeal)
-          (⟨C f.leadingCoeff ^ N, fun h ↦ hz (z.2.mem_of_pow_mem _ h)⟩ :
+          (⟨C f.leadingCoeff ^ N, fun h ↦ hz (z.isPrime.mem_of_pow_mem _ h)⟩ :
             z.asIdeal.primeCompl)
       rw [Ideal.mem_comap, ← Ideal.unit_mul_mem_iff_mem _ hu, ← map_mul, hN, map_mul]
       exact Ideal.mul_mem_left _ _ (Ideal.mem_span_singleton_self _)
-  · rw [if_neg (show ¬ z = q by rintro rfl; exact hfz hf)]
+  · rw [ite_eq_right (show ¬ z = q by rintro rfl; exact hfz hf)]
     refine ord_germToFunctionField_spec hco hf0 ?_
-    exact_mod_cast ord_eq_zero_of_isUnit (IsLocalization.map_units
+    exact_mod_cast Ring.ord_of_isUnit (IsLocalization.map_units
       (Localization.AtPrime z.asIdeal) (⟨f, hfz⟩ : z.asIdeal.primeCompl))
 
 /-- **The prime cycle of a point of `𝔸¹` over the generic point of the base is principal over a
@@ -281,7 +281,7 @@ theorem exists_principalCycle_polyBasicOpen_eq_single [IsNoetherianRing A]
         g ≠ 0 ∧ principalCycle (polyBasicOpen s).toScheme g =
           @Function.locallyFinsuppWithin.single _ _ ℤ (Classical.decEq _) _
             (⟨q, hqs⟩ : (polyBasicOpen s).toScheme) 1 := by
-  have := q.2
+  have := q.isPrime
   obtain ⟨f, hf, hf0, hmin⟩ := exists_mem_ne_zero_natDegree_le q.asIdeal hq0
   have hs0 : f.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hf0
   have hqs : C f.leadingCoeff ∉ q.asIdeal := C_notMem_of_comap_eq_bot hq hs0
@@ -299,14 +299,15 @@ theorem exists_principalCycle_polyBasicOpen_eq_single [IsNoetherianRing A]
     (map_ne_zero_iff _ (functionFieldEquiv_openImmersion D.ι).injective).mpr hfX0,
     Function.locallyFinsuppWithin.ext fun y ↦ ?_⟩
   rw [principalCycle_functionFieldEquiv_openImmersion_apply, principalCycle_apply,
-    show D.ι y = y.1 from rfl, ord_germToFunctionField_spec_eq q hq hq0 hf hf0 hmin y.1 y.2]
+    show D.ι y = y.val from rfl,
+        ord_germToFunctionField_spec_eq q hq hq0 hf hf0 hmin y.val y.property]
   refine Eq.trans ?_ (@Function.locallyFinsuppWithin.single_apply D.toScheme _ ℤ
     (Classical.decEq _) _ ⟨q, hqs⟩ y 1).symm
-  by_cases hy : y.1 = q
-  · rw [if_pos hy]
-    exact (@if_pos _ (Classical.decEq _ _ _) (Subtype.ext hy) _ _ _).symm
-  · rw [if_neg hy]
-    exact (@if_neg _ (Classical.decEq _ _ _) (fun h ↦ hy (congrArg Subtype.val h)) _ _ _).symm
+  by_cases hy : y.val = q
+  · rw [ite_eq_left hy]
+    exact (@ite_eq_left _ (Classical.decEq _ _ _) (Subtype.ext hy) _ _ _).symm
+  · rw [ite_eq_right hy]
+    exact (@ite_eq_right _ (Classical.decEq _ _ _) (fun h ↦ hy (congrArg Subtype.val h)) _ _ _).symm
 
 end Scheme
 

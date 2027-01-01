@@ -48,34 +48,34 @@ public lemma reesMultiple_natCast_eq_idealPowerMultiple {X : Scheme.{u}}
   · refine (reesMultiple_le_iff I (n : ℤ) F _).2 fun U r m => ?_
     refine mem_submodule_of_affine _ U _ ?_
     intro V hiV
-    have hle : V.1 ≤ U := leOfHom hiV
+    have hle : V.val ≤ U := leOfHom hiV
     have hgen : I.ideal V ^ n • (⊤ : Submodule Γ(X, V) Γ(F, V)) ≤
-        (idealPowerMultiple I n F).toSubmodule.obj (op V.1) :=
+        (idealPowerMultiple I n F).toSubmodule.obj (op V.val) :=
       (idealPowerMultiple_le_iff I n F _).mp le_rfl V
-    have hmem : reesPieceAmbient I (n : ℤ) V.1
+    have hmem : reesPieceAmbient I (n : ℤ) V.val
         (Stacks.restr (reesPiece I (n : ℤ)).val (homOfLE hle).op r) ∈ I.ideal V ^ n := by
       simpa using reesPieceAmbient_mem_affine I (n : ℤ) (Int.natCast_nonneg n) V
         (Stacks.restr (reesPiece I (n : ℤ)).val (homOfLE hle).op r)
     have hres : Stacks.restr F.val (homOfLE hle).op (reesPieceAmbient I (n : ℤ) U r • m) =
-        reesPieceAmbient I (n : ℤ) V.1
+        reesPieceAmbient I (n : ℤ) V.val
           (Stacks.restr (reesPiece I (n : ℤ)).val (homOfLE hle).op r) •
           Stacks.restr F.val (homOfLE hle).op m :=
       (restr_smul_gamma (F := F) hle (reesPieceAmbient I (n : ℤ) U r) m).trans
-        (congrArg (fun a : Γ(X, V.1) => a • Stacks.restr F.val (homOfLE hle).op m)
+        (congrArg (fun a : Γ(X, V.val) => a • Stacks.restr F.val (homOfLE hle).op m)
           (reesPieceAmbient_restr I (n : ℤ) hle r).symm)
     have hfin := hgen (Submodule.smul_mem_smul hmem
       (Submodule.mem_top (x := Stacks.restr F.val (homOfLE hle).op m)))
     rw [Subsingleton.elim hiV (homOfLE hle)]
-    show Stacks.restr F.val (homOfLE hle).op (reesPieceAmbient I (n : ℤ) U r • m) ∈
-      (idealPowerMultiple I n F).toSubmodule.obj (op V.1)
+    change Stacks.restr F.val (homOfLE hle).op (reesPieceAmbient I (n : ℤ) U r • m) ∈
+      (idealPowerMultiple I n F).toSubmodule.obj (op V.val)
     exact hres ▸ hfin
   · refine (idealPowerMultiple_le_iff I n F _).2 fun U => ?_
     refine Submodule.smul_le.2 fun a ha m _ => ?_
     have hn : (0 : ℤ) ≤ (n : ℤ) := Int.natCast_nonneg n
     set r := (reesPieceAffineEquiv I (n : ℤ) hn U).symm ⟨a, by rwa [Int.toNat_natCast]⟩ with hr
-    have hamb : reesPieceAmbient I (n : ℤ) U.1 r = a := by
+    have hamb : reesPieceAmbient I (n : ℤ) U.val r = a := by
       rw [← reesPieceAffineEquiv_coe I (n : ℤ) hn U r, hr, AddEquiv.apply_symm_apply]
-    exact hamb ▸ smul_mem_reesMultiple I (n : ℤ) F U.1 r m
+    exact hamb ▸ smul_mem_reesMultiple I (n : ℤ) F U.val r m
 
 /-- In nonnegative degrees the piece `ℐⁿF` of the graded module over the Rees algebra is
 quasi-coherent when `F` is. -/

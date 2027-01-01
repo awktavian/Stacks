@@ -57,17 +57,25 @@ transporting that filtration back through the dictionary gives the filtration of
   ring the stalk is a finite *module* and need not be a finite set, so finiteness of `G` cannot be
   read off the automorphism group of the stalk as it is for a prime field; compactness of
   `π₁(S, s̄)` is used instead.
-* `Stacks.EtaleCohomology.exists_primeToEll_finiteEtale_finiteModuleFiltration`: Tag 0GJ0.
+* `Stacks.EtaleCohomology.exists_primeToEll_finiteEtale_finiteModuleFiltration`: the conclusion
+  of Tag 0GJ0 from a monodromy dictionary `FiniteModuleMonodromyDictionary` for `F`.
 
-## The dictionary hypothesis
+Tag 0GJ0 itself is
+`Stacks.EtaleCohomology.exists_finiteEtale_primeToEll_constantModuleFiltration`
+(`StacksFrontier.AlgebraicGeometry.EtaleCohomology.MethodeDeLa.UnibranchConstantModuleFiltration`)
+and
+`Stacks.EtaleCohomology.exists_primeToEll_finiteEtale_finiteModuleFiltration_general`
+(`ConstantModuleFiltrationUnconditional` of
+`StacksFrontier.AlgebraicGeometry.EtaleCohomology.MethodeDeLa`),
+which follow the same proof with the trivialization of `F` by pointed Galois covers and Galois
+descent along them, and so need no dictionary.
 
-The translation between sheaves and modules is Stacks Tag 0GIY, which this library has only in the
-restricted form `AlgebraicGeometry.finiteTypeLocallyConstantEquivContinuousModule`: that
-declaration carries the topological invariance of the small étale site (Tag 04DZ), the equivalence
-of finite étale covers along a universal homeomorphism (Tag 0BQN) and the tag itself for an
-integral normal scheme as hypotheses. None of those is available here either, so the translation is
-carried by the hypothesis `FiniteModuleMonodromyDictionary`, whose fields are exactly the
-statements the proof consumes:
+## The dictionary
+
+The translation between sheaves and modules is Stacks Tag 0GIY, which this library proves as
+`AlgebraicGeometry.finiteTypeLocallyConstantEquivContinuousModuleUniv`. The theorem of this file
+consumes it through the structure `FiniteModuleMonodromyDictionary`, whose fields are exactly the
+statements the proof uses:
 
 * `V`, `ρ`, `isOpen_rho_eq` and `annihilated` are **Tag 0GIY** at the base point: the finite
   `Λ`-module attached to `F`, its continuous monodromy action of `π₁(S, s̄)`, continuity being the
@@ -85,10 +93,9 @@ statements the proof consumes:
   `CategoryTheory.Functor.additive_of_preserves_binary_products`.
 
 The irreducibility and geometric unibranchness of `S` are the hypotheses under which Tag 0GIY
-holds, and they are stated here because the source states them; they are not used again once the
-dictionary is granted. The Noetherian hypothesis on `Λ` is used directly, and is what makes the
-successive quotients finite `Λ`-modules: a submodule of a finite module over a Noetherian ring is
-finite, hence so is every subquotient of the stalk.
+holds; the proof from the dictionary does not use them again. The Noetherian hypothesis on `Λ` is
+used directly, and is what makes the successive quotients finite `Λ`-modules: a submodule of a
+finite module over a Noetherian ring is finite, hence so is every subquotient of the stalk.
 
 ## Implementation notes
 
@@ -218,7 +225,7 @@ theorem exists_sylow_relSeries_trivialGroupRingActionStep {Λ : Type*} [CommRing
   have : Fact ℓ.Prime := ⟨hℓ⟩
   obtain ⟨P⟩ : Nonempty (Sylow ℓ G) := inferInstance
   exact ⟨(P : Subgroup G), P.not_dvd_index,
-    Module.exists_relSeries_trivial_action_subquotient Λ _ _ ℓ n hℓ P.isPGroup'
+    Module.exists_relSeries_trivial_action_subquotient Λ _ _ ℓ n hℓ P.isPGroup
       fun x => hann x⟩
 
 /-- **A continuous representation of a compact group has finite image.** The elements acting by the
@@ -380,21 +387,21 @@ public theorem exists_finiteEtaleOver_fiber_equiv {S : Scheme.{u}} [ConnectedSpa
     (s : GeometricPoint S) (A : ContAction FintypeCat.{u} (EtaleFundamentalGroup S s)) :
     ∃ (T : FiniteEtaleOver S) (e : (finiteEtaleFiberFunctor s).obj T ≃ A.obj.V),
       ∀ (σ : EtaleFundamentalGroup S s) (y : (finiteEtaleFiberFunctor s).obj T),
-        e (σ • y) = (A.obj.ρ σ).hom (e y) := by
+        e (σ • y) = (A.obj.ρ σ).asHom.hom (e y) := by
   obtain ⟨E, α, hα⟩ := exists_finiteEtaleEquivalence S s
   refine ⟨E.inverse.obj A, (α.app (E.inverse.obj A)).toEquiv.symm.trans
     (((forget₂ (ContAction FintypeCat.{u} (EtaleFundamentalGroup S s)) FintypeCat.{u} ⋙
       FintypeCat.incl).mapIso (E.counitIso.app A)).toEquiv), fun σ y ↦ ?_⟩
   have h₁ : (α.app (E.inverse.obj A)).toEquiv.symm (σ • y) =
-      ((E.functor.obj (E.inverse.obj A)).obj.ρ σ).hom
+      ((E.functor.obj (E.inverse.obj A)).obj.ρ σ).asHom.hom
         ((α.app (E.inverse.obj A)).toEquiv.symm y) := by
     apply (α.app (E.inverse.obj A)).toEquiv.symm_apply_eq.2
     refine ((hα (E.inverse.obj A) σ ((α.app (E.inverse.obj A)).toEquiv.symm y)).trans ?_).symm
-    show (σ.app (E.inverse.obj A)).hom
+    change (σ.asIso.hom.app (E.inverse.obj A)).hom
       ((α.app (E.inverse.obj A)).toEquiv ((α.app (E.inverse.obj A)).toEquiv.symm y)) = σ • y
     rw [Equiv.apply_symm_apply]
     rfl
-  show (((forget₂ (ContAction FintypeCat.{u} (EtaleFundamentalGroup S s)) FintypeCat.{u} ⋙
+  change (((forget₂ (ContAction FintypeCat.{u} (EtaleFundamentalGroup S s)) FintypeCat.{u} ⋙
     FintypeCat.incl).mapIso (E.counitIso.app A)).hom)
       ((α.app (E.inverse.obj A)).toEquiv.symm (σ • y)) = _
   rw [h₁]
@@ -412,9 +419,9 @@ public theorem exists_finiteEtaleOver_quotient_fiber_equiv {S : Scheme.{u}} [Con
   have := compactSpace_etaleFundamentalGroup S s
   obtain ⟨T, e, he⟩ := exists_finiteEtaleOver_fiber_equiv s (quotientContActionSwitch U)
   refine ⟨T, e.trans (FintypeCat.uSwitchEquiv _), fun σ y ↦ ?_⟩
-  show FintypeCat.uSwitchEquiv _ (e (σ • y)) = σ • FintypeCat.uSwitchEquiv _ (e y)
+  change FintypeCat.uSwitchEquiv _ (e (σ • y)) = σ • FintypeCat.uSwitchEquiv _ (e y)
   rw [he]
-  exact (FintypeCat.uSwitchEquiv_naturality (((quotientContAction U).obj.ρ σ)) (e y)).symm
+  exact (FintypeCat.uSwitchEquiv_naturality ((quotientContAction U).obj.ρ σ).asHom (e y)).symm
 
 /-- **The cover `Y/H` attached to a subgroup `H` of a discrete quotient of `π₁(S, s̄)`.** Its
 geometric fibre is a single orbit of cardinality the index of `H`, and the stabiliser of its
@@ -438,13 +445,13 @@ private theorem exists_finiteEtaleOver_index_transitive_stabilizer {S : Scheme.{
       EtaleFundamentalGroup S s ⧸ U.toSubgroup) := φ.apply_symm_apply _
   refine ⟨T, y₀, ?_, ?_, ?_⟩
   · rw [Nat.card_congr φ, ← Subgroup.index_eq_card]
-    show (H.comap rb).index = H.index
+    change (H.comap rb).index = H.index
     rw [Subgroup.index_comap_of_surjective _ hrbsurj]
   · intro z
     obtain ⟨a, ha⟩ := QuotientGroup.mk_surjective (φ z)
     refine ⟨a, φ.injective ?_⟩
     rw [hφ, hφy₀, ← ha]
-    show ((a * 1 : EtaleFundamentalGroup S s) : EtaleFundamentalGroup S s ⧸ U.toSubgroup) = _
+    change ((a * 1 : EtaleFundamentalGroup S s) : EtaleFundamentalGroup S s ⧸ U.toSubgroup) = _
     rw [mul_one]
   · intro σ hσ
     have h1 : σ • φ y₀ = φ y₀ := by rw [← hφ, hσ]
@@ -463,7 +470,7 @@ private def stabilizerToSubgroup {S : Scheme.{u}} [ConnectedSpace S] (s : Geomet
     {T : FiniteEtaleOver S} {y : (finiteEtaleFiberFunctor s).obj T}
     (hstab : ∀ σ : EtaleFundamentalGroup S s, σ • y = y → rb σ ∈ H) :
     MulAction.stabilizer (EtaleFundamentalGroup S s) y →* H where
-  toFun σ := ⟨rb σ.1, hstab σ.1 σ.2⟩
+  toFun σ := ⟨rb σ.val, hstab σ.val σ.property⟩
   map_one' := by ext; simp
   map_mul' a b := by ext; simp
 
@@ -488,7 +495,7 @@ private theorem isOpen_comap_subgroup_of_isOpen_rho_eq {Λ : Type v} [CommRing �
     have hσg : ρ.asGroupHom.rangeRestrict σ = (g : ρ.asGroupHom.range) :=
       hinj ((ρ.asGroupHom_apply σ).trans hg)
     rw [hσg]
-    exact g.2
+    exact g.property
   rw [hcover]
   exact isOpen_iUnion fun g ↦ hopen _
 
@@ -530,7 +537,7 @@ structure FiniteModuleMonodromyDictionary (Λ : Type v) [CommRing Λ] (ℓ n : �
     ∀ (K : Type u) [Group K] [Finite K]
       (π : MulAction.stabilizer (EtaleFundamentalGroup S s) y →* K)
       (τ : Representation Λ K V),
-      (∀ σ : MulAction.stabilizer (EtaleFundamentalGroup S s) y, ρ σ.1 = τ (π σ)) →
+      (∀ σ : MulAction.stabilizer (EtaleFundamentalGroup S s) y, ρ σ.val = τ (π σ)) →
       ∃ Φ : ModuleCat.{u} (MonoidAlgebra Λ K) ⥤
           Sheaf (smallEtaleTopology T.left) (ModuleCat.{max (u + 1) v} Λ),
         PreservesFiniteLimits Φ ∧ PreservesFiniteColimits Φ ∧
@@ -544,22 +551,20 @@ structure FiniteModuleMonodromyDictionary (Λ : Type v) [CommRing Λ] (ℓ n : �
                 (constantSheaf (smallEtaleTopology T.left)
                   (ModuleCat.{max (u + 1) v} Λ)).obj M)
 
-/-- **Stacks Project, Tag 0GJ0.** Let `S` be an irreducible, geometrically unibranch scheme, let
-`ℓ` be a prime number, let `n ≥ 1`, let `Λ` be a Noetherian ring and let `F` be a finite type
-locally constant sheaf of `Λ`-modules on `S_étale` annihilated by `ℓ ^ n`. Then there is a finite
-étale morphism `f : T → S` of degree prime to `ℓ` such that `f⁻¹F` has a finite filtration whose
-successive quotients are of the form `M_T` for finite `Λ`-modules `M`.
+/-- **The conclusion of Stacks Tag 0GJ0 from a monodromy dictionary.** Let `S` be an irreducible,
+geometrically unibranch scheme, let `ℓ` be a prime number, let `n ≥ 1`, let `Λ` be a Noetherian
+ring and let `F` be a finite type locally constant sheaf of `Λ`-modules on `S_étale` annihilated by
+`ℓ ^ n`, given together with a dictionary `D` (the content of Tag 0GIY and Remark 0DV6 for `F`).
+Then there is a finite étale morphism `f : T → S` of degree prime to `ℓ` such that `f⁻¹F` has a
+finite filtration whose successive quotients are of the form `M_T` for finite `Λ`-modules `M`.
+
+This is the source's proof read through the dictionary. Tag 0GJ0 itself, with no dictionary, is
+`Stacks.EtaleCohomology.exists_finiteEtale_primeToEll_constantModuleFiltration`.
 
 The filtration is a chain of subobjects of `f⁻¹F` running from the zero subobject to the whole
-sheaf, each step having the constant sheaf of a finite `Λ`-module as its quotient.
-
-The irreducibility and geometric unibranchness of `S` and the local constancy of `F` are the
-hypotheses under which the dictionary `D` of Stacks Tag 0GIY is available. The annihilation of `F`
-by `ℓ ^ n` is stated twice: on the sections of `F`, as `_hann`, because the source states it there,
-and on the module the dictionary attaches to `F`, as the field `D.annihilated`, because that is the
-form Tag 0GIZ consumes. Transporting the first to the second is part of Tag 0GIY and so is part of
-what `D` carries; nothing here derives one from the other. -/
-@[stacks 0GJ0 "granted hypothesis D, the Stacks 0GIY dictionary in finite-module form"]
+sheaf, each step having the constant sheaf of a finite `Λ`-module as its quotient. The annihilation
+of `F` by `ℓ ^ n` is stated on the sections of `F`, as `_hann`, and on the module the dictionary
+attaches to `F`, as the field `D.annihilated`, which is the form Tag 0GIZ consumes. -/
 theorem exists_primeToEll_finiteEtale_finiteModuleFiltration {ℓ n : ℕ} (hℓ : ℓ.Prime)
     (_hn : 1 ≤ n) {Λ : Type v} [CommRing Λ] [IsNoetherianRing Λ]
     {S : Scheme.{u}} [IrreducibleSpace S] (_hS : IsGeometricallyUnibranch S)
@@ -595,8 +600,8 @@ theorem exists_primeToEll_finiteEtale_finiteModuleFiltration {ℓ n : ℕ} (hℓ
       (isOpen_comap_subgroup_of_isOpen_rho_eq D.ρ D.isOpen_rho_eq H)
   -- the dictionary over the cover, for the Sylow subgroup
   have hfac : ∀ σ : MulAction.stabilizer (EtaleFundamentalGroup S s) y₀,
-      D.ρ σ.1 = subgroupRepresentation ρG H (stabilizerToSubgroup s rb hstab σ) :=
-    fun σ ↦ (hrb σ.1).symm
+      D.ρ σ.val = subgroupRepresentation ρG H (stabilizerToSubgroup s rb hstab σ) :=
+    fun σ ↦ (hrb σ.val).symm
   obtain ⟨Φ, _, _, ⟨eTop⟩, hΦconst⟩ := D.exists_pullbackFunctor T y₀ htrans H
     (stabilizerToSubgroup s rb hstab) (subgroupRepresentation ρG H) hfac
   refine ⟨T.left, T.hom, Nat.card ((finiteEtaleFiberFunctor s).obj T), T.prop.1, T.prop.2,

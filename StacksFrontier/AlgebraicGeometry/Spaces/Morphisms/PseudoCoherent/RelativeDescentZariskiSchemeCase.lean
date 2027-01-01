@@ -99,10 +99,10 @@ variable {V : BigAffineFppf B S hS}
 
 /-- The representing object of `Y_{i₀} ×_{Y₀} V` projects isomorphically onto `V`. -/
 theorem isIso_q_laterIndexBase : IsIso (RV.q (laterIndexBase D)) := by
-  have e : D.Y.map (homOfLE (laterIndexBase D).2).op = 𝟙 _ := by
-    rw [show (homOfLE (laterIndexBase D).2).op = 𝟙 (op D.i₀) from Subsingleton.elim _ _]
+  have e : D.Y.map (homOfLE (laterIndexBase D).property).op = 𝟙 _ := by
+    rw [show (homOfLE (laterIndexBase D).property).op = 𝟙 (op D.i₀) from Subsingleton.elim _ _]
     exact D.Y.map_id _
-  have : IsIso (D.Y.map (homOfLE (laterIndexBase D).2).op) := by rw [e]; infer_instance
+  have : IsIso (D.Y.map (homOfLE (laterIndexBase D).property).op) := by rw [e]; infer_instance
   have := (RV.isPullback (laterIndexBase D)).isIso_snd_of_isIso
   exact isIso_of_reflects_iso (RV.q (laterIndexBase D)) yoneda
 
@@ -198,7 +198,7 @@ theorem isPullback_chartStage (j : D.LaterIndex) :
       ((BigFppfOver.toScheme B S hS).map (RV.mapOfComp R t ht j))
       ((BigFppfOver.toScheme B S hS).map (RV.chartMap t))
       ((BigFppfOver.toScheme B S hS).map
-        (RV.W.map (homOfLE (show laterIndexBase D ≤ j from j.2)).op)) := by
+        (RV.W.map (homOfLE (show laterIndexBase D ≤ j from j.property)).op)) := by
   have := RV.isIso_toScheme_q_laterIndexBase
   refine IsPullback.of_comp_isIso_target
     ((BigFppfOver.toScheme B S hS).map (RV.q (laterIndexBase D))) ?_
@@ -221,9 +221,9 @@ theorem isPullback_chartLimit :
 
 /-- **The stages of the chart situation are the schemes representing `Yⱼ ×_{Y₀} Z'`.** -/
 def chartStageIso (j : (RV.chartSituation hRV t hflat hlfp).LaterIndex) :
-    (BigFppfOver.toScheme B S hS).obj (R.W.obj (op j.1)) ≅
+    (BigFppfOver.toScheme B S hS).obj (R.W.obj (op j.val)) ≅
       (RV.chartSituation hRV t hflat hlfp).schemeAt j :=
-  (RV.isPullback_chartStage t ht R j.1).isoPullback
+  (RV.isPullback_chartStage t ht R j.val).isoPullback
 
 /-- **The limit of the chart situation is the scheme representing `Y ×_{Y₀} Z'`.** -/
 def chartLimitIso :
@@ -234,7 +234,7 @@ def chartLimitIso :
 theorem chartStageIso_hom_fst (j : (RV.chartSituation hRV t hflat hlfp).LaterIndex) :
     (RV.chartStageIso hRV t hflat hlfp ht R j).hom ≫
         (RV.chartSituation hRV t hflat hlfp).toFixedStage j =
-      (BigFppfOver.toScheme B S hS).map (R.q j.1) :=
+      (BigFppfOver.toScheme B S hS).map (R.q j.val) :=
   IsPullback.isoPullback_hom_fst _
 
 /-- `chartStageIso` followed by the second projection of the fibre product is the map from the
@@ -243,7 +243,7 @@ theorem chartStageIso_hom_snd (j : (RV.chartSituation hRV t hflat hlfp).LaterInd
     (RV.chartStageIso hRV t hflat hlfp ht R j).hom ≫
         pullback.snd (RV.chartSituation hRV t hflat hlfp).X₀.hom
           ((RV.chartSituation hRV t hflat hlfp).baseMap j) =
-      (BigFppfOver.toScheme B S hS).map (RV.mapOfComp R t ht j.1) :=
+      (BigFppfOver.toScheme B S hS).map (RV.mapOfComp R t ht j.val) :=
   IsPullback.isoPullback_hom_snd _
 
 /-- `chartLimitIso` followed by the map to the fixed stage is the projection `R.qc` of `R`. -/
@@ -265,7 +265,7 @@ theorem chartLimitIso_hom_snd :
 
 /-- The inverse of `chartStageIso` followed by `R.q j` is the map to the fixed stage. -/
 theorem chartStageIso_inv_q (j : (RV.chartSituation hRV t hflat hlfp).LaterIndex) :
-    (RV.chartStageIso hRV t hflat hlfp ht R j).inv ≫ (BigFppfOver.toScheme B S hS).map (R.q j.1) =
+    (RV.chartStageIso hRV t hflat hlfp ht R j).inv ≫ (BigFppfOver.toScheme B S hS).map (R.q j.val) =
       (RV.chartSituation hRV t hflat hlfp).toFixedStage j :=
   (Iso.inv_comp_eq _).2 (RV.chartStageIso_hom_fst hRV t hflat hlfp ht R j).symm
 
@@ -278,7 +278,7 @@ theorem chartLimitIso_inv_qc :
 
 /-- The identifications of the stages are compatible with the transitions. -/
 theorem toScheme_map_comp_chartStageIso {i j : (RV.chartSituation hRV t hflat hlfp).LaterIndex}
-    (h : i.1 ≤ j.1) :
+    (h : i.val ≤ j.val) :
     (BigFppfOver.toScheme B S hS).map (R.W.map (homOfLE h).op) ≫
         (RV.chartStageIso hRV t hflat hlfp ht R i).hom =
       (RV.chartStageIso hRV t hflat hlfp ht R j).hom ≫
@@ -286,7 +286,7 @@ theorem toScheme_map_comp_chartStageIso {i j : (RV.chartSituation hRV t hflat hl
   apply pullback.hom_ext
   · rw [Category.assoc, chartStageIso_hom_fst, Category.assoc,
       (RV.chartSituation hRV t hflat hlfp).transition_comp_toFixedStage h, chartStageIso_hom_fst]
-    exact toScheme_map_comp_eq B S hS _ _ _ (R.map_q i.1 j.1 h)
+    exact toScheme_map_comp_eq B S hS _ _ _ (R.map_q i.val j.val h)
   · rw [Category.assoc, chartStageIso_hom_snd, Category.assoc,
       AlgebraicGeometry.RelativeDescentSituation.transition, pullback.lift_snd,
       ← Category.assoc, chartStageIso_hom_snd]
@@ -296,19 +296,19 @@ theorem toScheme_map_comp_chartStageIso {i j : (RV.chartSituation hRV t hflat hl
 
 /-- The identifications of the stages and of the limit are compatible with the projections. -/
 theorem toScheme_map_π_comp_chartStageIso (j : (RV.chartSituation hRV t hflat hlfp).LaterIndex) :
-    (BigFppfOver.toScheme B S hS).map (R.c.π.app (op j.1)) ≫
+    (BigFppfOver.toScheme B S hS).map (R.c.π.app (op j.val)) ≫
         (RV.chartStageIso hRV t hflat hlfp ht R j).hom =
       (RV.chartLimitIso hRV t hflat hlfp ht R).hom ≫
         (RV.chartSituation hRV t hflat hlfp).projection j := by
   apply pullback.hom_ext
   · rw [Category.assoc, chartStageIso_hom_fst, Category.assoc,
       (RV.chartSituation hRV t hflat hlfp).projection_comp_toFixedStage j, chartLimitIso_hom_fst]
-    exact toScheme_map_comp_eq B S hS _ _ _ (R.π_q j.1)
+    exact toScheme_map_comp_eq B S hS _ _ _ (R.π_q j.val)
   · rw [Category.assoc, chartStageIso_hom_snd, Category.assoc,
       AlgebraicGeometry.RelativeDescentSituation.projection, pullback.lift_snd,
       ← Category.assoc, chartLimitIso_hom_snd]
     exact ((BigFppfOver.toScheme B S hS).map_comp _ _).symm.trans
-      ((congrArg (BigFppfOver.toScheme B S hS).map (RV.mapOfCompPt_π R t ht j.1)).trans
+      ((congrArg (BigFppfOver.toScheme B S hS).map (RV.mapOfCompPt_π R t ht j.val)).trans
         ((BigFppfOver.toScheme B S hS).map_comp _ _))
 
 variable (K L : DerivedCategory (SheafOfModules.{u} (structureSheafRing
@@ -317,13 +317,13 @@ variable (K L : DerivedCategory (SheafOfModules.{u} (structureSheafRing
 /-- The bijection of derived morphism sets at a stage, from the stage of `R` to that of the chart
 situation. -/
 def chartHomStage (j : (RV.chartSituation hRV t hflat hlfp).LaterIndex)
-    (φ : (derivedPullback ((BigFppfOver.toScheme B S hS).map (R.q j.1)).toLRSHom.toShHom).obj K ⟶
-      (derivedPullback ((BigFppfOver.toScheme B S hS).map (R.q j.1)).toLRSHom.toShHom).obj L) :
+    (φ : (derivedPullback ((BigFppfOver.toScheme B S hS).map (R.q j.val)).toLRSHom.toShHom).obj K ⟶
+      (derivedPullback ((BigFppfOver.toScheme B S hS).map (R.q j.val)).toLRSHom.toShHom).obj L) :
     (derivedPullback ((RV.chartSituation hRV t hflat hlfp).toFixedStage j).toLRSHom.toShHom).obj K ⟶
       (derivedPullback ((RV.chartSituation hRV t hflat hlfp).toFixedStage j).toLRSHom.toShHom).obj
         L :=
   Stacks.DerivedPullback.schemeFactorHom (RV.chartStageIso hRV t hflat hlfp ht R j).inv
-    ((BigFppfOver.toScheme B S hS).map (R.q j.1))
+    ((BigFppfOver.toScheme B S hS).map (R.q j.val))
     ((RV.chartSituation hRV t hflat hlfp).toFixedStage j)
     (RV.chartStageIso_inv_q hRV t hflat hlfp ht R j) K L φ
 
@@ -355,7 +355,7 @@ theorem bijective_chartHomLimit : Function.Bijective (RV.chartHomLimit hRV t hfl
 
 /-- The inverses of the identifications of the stages are compatible with the transitions. -/
 theorem chartStageIso_inv_transition {i j : (RV.chartSituation hRV t hflat hlfp).LaterIndex}
-    (h : i.1 ≤ j.1) :
+    (h : i.val ≤ j.val) :
     (RV.chartSituation hRV t hflat hlfp).transition h ≫
         (RV.chartStageIso hRV t hflat hlfp ht R i).inv =
       (RV.chartStageIso hRV t hflat hlfp ht R j).inv ≫
@@ -368,53 +368,53 @@ theorem chartLimitIso_inv_projection (j : (RV.chartSituation hRV t hflat hlfp).L
     (RV.chartSituation hRV t hflat hlfp).projection j ≫
         (RV.chartStageIso hRV t hflat hlfp ht R j).inv =
       (RV.chartLimitIso hRV t hflat hlfp ht R).inv ≫
-        (BigFppfOver.toScheme B S hS).map (R.c.π.app (op j.1)) :=
+        (BigFppfOver.toScheme B S hS).map (R.c.π.app (op j.val)) :=
   (CommSq.vert_inv ⟨RV.toScheme_map_π_comp_chartStageIso hRV t hflat hlfp ht R j⟩).w
 
 /-- The bijections `chartHomStage` are compatible with the transition maps of derived morphism
 sets. -/
 theorem homTransition_chartHomStage {i j : (RV.chartSituation hRV t hflat hlfp).LaterIndex}
-    (h : i.1 ≤ j.1)
-    (φ : (derivedPullback ((BigFppfOver.toScheme B S hS).map (R.q i.1)).toLRSHom.toShHom).obj K ⟶
-      (derivedPullback ((BigFppfOver.toScheme B S hS).map (R.q i.1)).toLRSHom.toShHom).obj L) :
+    (h : i.val ≤ j.val)
+    (φ : (derivedPullback ((BigFppfOver.toScheme B S hS).map (R.q i.val)).toLRSHom.toShHom).obj K ⟶
+      (derivedPullback ((BigFppfOver.toScheme B S hS).map (R.q i.val)).toLRSHom.toShHom).obj L) :
     (RV.chartSituation hRV t hflat hlfp).homTransition K L h
         (RV.chartHomStage hRV t hflat hlfp ht R K L i φ) =
       RV.chartHomStage hRV t hflat hlfp ht R K L j
         (Stacks.DerivedPullback.schemeFactorHom
           ((BigFppfOver.toScheme B S hS).map (R.W.map (homOfLE h).op))
-          ((BigFppfOver.toScheme B S hS).map (R.q i.1))
-          ((BigFppfOver.toScheme B S hS).map (R.q j.1))
-          (toScheme_map_comp_eq B S hS _ _ _ (R.map_q i.1 j.1 h)) K L φ) :=
+          ((BigFppfOver.toScheme B S hS).map (R.q i.val))
+          ((BigFppfOver.toScheme B S hS).map (R.q j.val))
+          (toScheme_map_comp_eq B S hS _ _ _ (R.map_q i.val j.val h)) K L φ) :=
   (Stacks.DerivedPullback.schemeFactorHom_comp _ _ _ _ _ _
       (RV.chartStageIso_inv_q hRV t hflat hlfp ht R i)
       (RV.chartStageIso_inv_transition hRV t hflat hlfp ht R h)
-      (by rw [Category.assoc, toScheme_map_comp_eq B S hS _ _ _ (R.map_q i.1 j.1 h),
+      (by rw [Category.assoc, toScheme_map_comp_eq B S hS _ _ _ (R.map_q i.val j.val h),
         RV.chartStageIso_inv_q hRV t hflat hlfp ht R j])
       _ K L φ).trans
     (Stacks.DerivedPullback.schemeFactorHom_comp _ _ _ _ _ _
-      (toScheme_map_comp_eq B S hS _ _ _ (R.map_q i.1 j.1 h)) rfl _
+      (toScheme_map_comp_eq B S hS _ _ _ (R.map_q i.val j.val h)) rfl _
       (RV.chartStageIso_inv_q hRV t hflat hlfp ht R j) K L φ).symm
 
 /-- The bijections `chartHomStage` and `chartHomLimit` are compatible with the comparison maps
 from a stage to the limit. -/
 theorem homComparison_chartHomStage (j : (RV.chartSituation hRV t hflat hlfp).LaterIndex)
-    (φ : (derivedPullback ((BigFppfOver.toScheme B S hS).map (R.q j.1)).toLRSHom.toShHom).obj K ⟶
-      (derivedPullback ((BigFppfOver.toScheme B S hS).map (R.q j.1)).toLRSHom.toShHom).obj L) :
+    (φ : (derivedPullback ((BigFppfOver.toScheme B S hS).map (R.q j.val)).toLRSHom.toShHom).obj K ⟶
+      (derivedPullback ((BigFppfOver.toScheme B S hS).map (R.q j.val)).toLRSHom.toShHom).obj L) :
     (RV.chartSituation hRV t hflat hlfp).homComparison K L j
         (RV.chartHomStage hRV t hflat hlfp ht R K L j φ) =
       RV.chartHomLimit hRV t hflat hlfp ht R K L
         (Stacks.DerivedPullback.schemeFactorHom
-          ((BigFppfOver.toScheme B S hS).map (R.c.π.app (op j.1)))
-          ((BigFppfOver.toScheme B S hS).map (R.q j.1)) ((BigFppfOver.toScheme B S hS).map R.qc)
-          (toScheme_map_comp_eq B S hS _ _ _ (R.π_q j.1)) K L φ) :=
+          ((BigFppfOver.toScheme B S hS).map (R.c.π.app (op j.val)))
+          ((BigFppfOver.toScheme B S hS).map (R.q j.val)) ((BigFppfOver.toScheme B S hS).map R.qc)
+          (toScheme_map_comp_eq B S hS _ _ _ (R.π_q j.val)) K L φ) :=
   (Stacks.DerivedPullback.schemeFactorHom_comp _ _ _ _ _ _
       (RV.chartStageIso_inv_q hRV t hflat hlfp ht R j)
       (RV.chartLimitIso_inv_projection hRV t hflat hlfp ht R j)
-      (by rw [Category.assoc, toScheme_map_comp_eq B S hS _ _ _ (R.π_q j.1),
+      (by rw [Category.assoc, toScheme_map_comp_eq B S hS _ _ _ (R.π_q j.val),
         RV.chartLimitIso_inv_qc hRV t hflat hlfp ht R])
       _ K L φ).trans
     (Stacks.DerivedPullback.schemeFactorHom_comp _ _ _ _ _ _
-      (toScheme_map_comp_eq B S hS _ _ _ (R.π_q j.1)) rfl _
+      (toScheme_map_comp_eq B S hS _ _ _ (R.π_q j.val)) rfl _
       (RV.chartLimitIso_inv_qc hRV t hflat hlfp ht R) K L φ).symm
 
 /-- `ZariskiModelHomDescent` read with the stages of the chart situation as index. -/
@@ -424,53 +424,57 @@ theorem zariskiModelHomDescent_iff_laterIndex :
             (derivedPullback ((BigFppfOver.toScheme B S hS).map R.qc).toLRSHom.toShHom).obj L,
           ∃ (i : (RV.chartSituation hRV t hflat hlfp).LaterIndex)
             (φ : (derivedPullback
-                  ((BigFppfOver.toScheme B S hS).map (R.q i.1)).toLRSHom.toShHom).obj K ⟶
+                  ((BigFppfOver.toScheme B S hS).map (R.q i.val)).toLRSHom.toShHom).obj K ⟶
               (derivedPullback
-                ((BigFppfOver.toScheme B S hS).map (R.q i.1)).toLRSHom.toShHom).obj L),
+                ((BigFppfOver.toScheme B S hS).map (R.q i.val)).toLRSHom.toShHom).obj L),
             Stacks.DerivedPullback.schemeFactorHom
-              ((BigFppfOver.toScheme B S hS).map (R.c.π.app (op i.1)))
-              ((BigFppfOver.toScheme B S hS).map (R.q i.1)) ((BigFppfOver.toScheme B S hS).map R.qc)
-              (toScheme_map_comp_eq B S hS _ _ _ (R.π_q i.1)) K L φ = ψ) ∧
+              ((BigFppfOver.toScheme B S hS).map (R.c.π.app (op i.val)))
+              ((BigFppfOver.toScheme B S hS).map (R.q i.val))
+                  ((BigFppfOver.toScheme B S hS).map R.qc)
+              (toScheme_map_comp_eq B S hS _ _ _ (R.π_q i.val)) K L φ = ψ) ∧
         ∀ (i : (RV.chartSituation hRV t hflat hlfp).LaterIndex)
           (φ φ' : (derivedPullback
-                ((BigFppfOver.toScheme B S hS).map (R.q i.1)).toLRSHom.toShHom).obj K ⟶
-            (derivedPullback ((BigFppfOver.toScheme B S hS).map (R.q i.1)).toLRSHom.toShHom).obj L),
+                ((BigFppfOver.toScheme B S hS).map (R.q i.val)).toLRSHom.toShHom).obj K ⟶
+            (derivedPullback
+                ((BigFppfOver.toScheme B S hS).map (R.q i.val)).toLRSHom.toShHom).obj L),
           Stacks.DerivedPullback.schemeFactorHom
-              ((BigFppfOver.toScheme B S hS).map (R.c.π.app (op i.1)))
-              ((BigFppfOver.toScheme B S hS).map (R.q i.1)) ((BigFppfOver.toScheme B S hS).map R.qc)
-              (toScheme_map_comp_eq B S hS _ _ _ (R.π_q i.1)) K L φ =
+              ((BigFppfOver.toScheme B S hS).map (R.c.π.app (op i.val)))
+              ((BigFppfOver.toScheme B S hS).map (R.q i.val))
+                  ((BigFppfOver.toScheme B S hS).map R.qc)
+              (toScheme_map_comp_eq B S hS _ _ _ (R.π_q i.val)) K L φ =
             Stacks.DerivedPullback.schemeFactorHom
-              ((BigFppfOver.toScheme B S hS).map (R.c.π.app (op i.1)))
-              ((BigFppfOver.toScheme B S hS).map (R.q i.1)) ((BigFppfOver.toScheme B S hS).map R.qc)
-              (toScheme_map_comp_eq B S hS _ _ _ (R.π_q i.1)) K L φ' →
-            ∃ (j : (RV.chartSituation hRV t hflat hlfp).LaterIndex) (h : i.1 ≤ j.1),
+              ((BigFppfOver.toScheme B S hS).map (R.c.π.app (op i.val)))
+              ((BigFppfOver.toScheme B S hS).map (R.q i.val))
+                  ((BigFppfOver.toScheme B S hS).map R.qc)
+              (toScheme_map_comp_eq B S hS _ _ _ (R.π_q i.val)) K L φ' →
+            ∃ (j : (RV.chartSituation hRV t hflat hlfp).LaterIndex) (h : i.val ≤ j.val),
               Stacks.DerivedPullback.schemeFactorHom
                   ((BigFppfOver.toScheme B S hS).map (R.W.map (homOfLE h).op))
-                  ((BigFppfOver.toScheme B S hS).map (R.q i.1))
-                  ((BigFppfOver.toScheme B S hS).map (R.q j.1))
-                  (toScheme_map_comp_eq B S hS _ _ _ (R.map_q i.1 j.1 h)) K L φ =
+                  ((BigFppfOver.toScheme B S hS).map (R.q i.val))
+                  ((BigFppfOver.toScheme B S hS).map (R.q j.val))
+                  (toScheme_map_comp_eq B S hS _ _ _ (R.map_q i.val j.val h)) K L φ =
                 Stacks.DerivedPullback.schemeFactorHom
                   ((BigFppfOver.toScheme B S hS).map (R.W.map (homOfLE h).op))
-                  ((BigFppfOver.toScheme B S hS).map (R.q i.1))
-                  ((BigFppfOver.toScheme B S hS).map (R.q j.1))
-                  (toScheme_map_comp_eq B S hS _ _ _ (R.map_q i.1 j.1 h)) K L φ') := by
+                  ((BigFppfOver.toScheme B S hS).map (R.q i.val))
+                  ((BigFppfOver.toScheme B S hS).map (R.q j.val))
+                  (toScheme_map_comp_eq B S hS _ _ _ (R.map_q i.val j.val h)) K L φ') := by
   constructor
   · intro H
     refine ⟨fun ψ => ?_, fun i φ φ' hφ => ?_⟩
     · have H1 := H.1 ψ
       obtain ⟨j, φ, hφ⟩ := H1
-      exact ⟨⟨j, j.2⟩, φ, hφ⟩
-    · have H2 := H.2 i.1 φ φ' hφ
+      exact ⟨⟨j, j.property⟩, φ, hφ⟩
+    · have H2 := H.2 i.val φ φ' hφ
       obtain ⟨k, hk, e⟩ := H2
-      exact ⟨⟨k, k.2⟩, hk, e⟩
+      exact ⟨⟨k, k.property⟩, hk, e⟩
   · intro H
     refine ⟨fun ψ => ?_, fun j φ φ' hφ => ?_⟩
     · have H1 := H.1 ψ
       obtain ⟨i, φ, hφ⟩ := H1
-      exact ⟨i.1, φ, hφ⟩
-    · have H2 := H.2 ⟨j, j.2⟩ φ φ' hφ
+      exact ⟨i.val, φ, hφ⟩
+    · have H2 := H.2 ⟨j, j.property⟩ φ φ' hφ
       obtain ⟨k, hk, e⟩ := H2
-      exact ⟨k.1, hk, e⟩
+      exact ⟨k.val, hk, e⟩
 
 include ht in
 /-- **`ZariskiModelHomDescent` for `R` is the conclusion of Stacks 0DI7 for the chart
@@ -479,22 +483,23 @@ theorem zariskiModelHomDescent_iff_chartSituation :
     ZariskiModelHomDescent R K L ↔ (RV.chartSituation hRV t hflat hlfp).HomDescent K L :=
   (RV.zariskiModelHomDescent_iff_laterIndex hRV t hflat hlfp R K L).trans
     (AlgebraicGeometry.RelativeDescentSituation.descent_transfer
-      (fun i j : (RV.chartSituation hRV t hflat hlfp).LaterIndex => i.1 ≤ j.1)
+      (fun i j : (RV.chartSituation hRV t hflat hlfp).LaterIndex => i.val ≤ j.val)
       (A := fun i => (derivedPullback
-          ((BigFppfOver.toScheme B S hS).map (R.q i.1)).toLRSHom.toShHom).obj K ⟶
-        (derivedPullback ((BigFppfOver.toScheme B S hS).map (R.q i.1)).toLRSHom.toShHom).obj L)
+          ((BigFppfOver.toScheme B S hS).map (R.q i.val)).toLRSHom.toShHom).obj K ⟶
+        (derivedPullback ((BigFppfOver.toScheme B S hS).map (R.q i.val)).toLRSHom.toShHom).obj L)
       (B := fun i => (derivedPullback
           ((RV.chartSituation hRV t hflat hlfp).toFixedStage i).toLRSHom.toShHom).obj K ⟶
         (derivedPullback
           ((RV.chartSituation hRV t hflat hlfp).toFixedStage i).toLRSHom.toShHom).obj L)
       (fun {i j} h => Stacks.DerivedPullback.schemeFactorHom
         ((BigFppfOver.toScheme B S hS).map (R.W.map (homOfLE h).op))
-        ((BigFppfOver.toScheme B S hS).map (R.q i.1)) ((BigFppfOver.toScheme B S hS).map (R.q j.1))
-        (toScheme_map_comp_eq B S hS _ _ _ (R.map_q i.1 j.1 h)) K L)
+        ((BigFppfOver.toScheme B S hS).map (R.q i.val))
+            ((BigFppfOver.toScheme B S hS).map (R.q j.val))
+        (toScheme_map_comp_eq B S hS _ _ _ (R.map_q i.val j.val h)) K L)
       (fun i => Stacks.DerivedPullback.schemeFactorHom
-        ((BigFppfOver.toScheme B S hS).map (R.c.π.app (op i.1)))
-        ((BigFppfOver.toScheme B S hS).map (R.q i.1)) ((BigFppfOver.toScheme B S hS).map R.qc)
-        (toScheme_map_comp_eq B S hS _ _ _ (R.π_q i.1)) K L)
+        ((BigFppfOver.toScheme B S hS).map (R.c.π.app (op i.val)))
+        ((BigFppfOver.toScheme B S hS).map (R.q i.val)) ((BigFppfOver.toScheme B S hS).map R.qc)
+        (toScheme_map_comp_eq B S hS _ _ _ (R.π_q i.val)) K L)
       (fun h => (RV.chartSituation hRV t hflat hlfp).homTransition K L h)
       ((RV.chartSituation hRV t hflat hlfp).homComparison K L)
       (RV.chartHomStage hRV t hflat hlfp ht R K L) (RV.chartHomLimit hRV t hflat hlfp ht R K L)
@@ -533,7 +538,11 @@ theorem zariskiModelHomDescent_of_affineChart (hD : D.IsSchemeLimit) {V Z' : Big
       (AlgebraicGeometry.RingedSpace.inverseImage
         ((BigFppfOver.toScheme B S hS).obj ((BigAffineFppf.inclusion B S hS).obj V)).toRingedSpace
         ((BigFppfOver.toScheme B S hS).map t).base)
-      (AlgebraicGeometry.RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _)
+      (AlgebraicGeometry.RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+        (AlgebraicGeometry.RingedSpace.inverseImage
+          ((BigFppfOver.toScheme B S hS).obj
+            ((BigAffineFppf.inclusion B S hS).obj V)).toRingedSpace
+          ((BigFppfOver.toScheme B S hS).map t).base))
       ((Scheme.Hom.derivedScalarRestriction ((BigFppfOver.toScheme B S hS).map t)).obj L)) :
     ZariskiModelHomDescent R K L := by
   let RV := D.affineBaseChangeRepresentation V w hD.1

@@ -129,10 +129,10 @@ private noncomputable def openCoverArrowData (B : BigZariskiSite.{u}) (S : Schem
     change ∀ x ∈ (smallZariskiToOpens B S hS).obj X,
       ∃ (V : S.Opens) (f : V ⟶ (smallZariskiToOpens B S hS).obj X),
         (R.map (smallZariskiToOpens B S hS)) f ∧ x ∈ V at hR
-    obtain ⟨V, q, hq, hu⟩ := hR u.1 u.2
+    obtain ⟨V, q, hq, hu⟩ := hR u.val u.property
     obtain ⟨Z, rfl, g, hg, hmap⟩ := (Presieve.map_iff.mp hq)
     simp only [eqToHom_refl, Category.id_comp] at hmap
-    have hZ : u.1 ∈ (B.inclusion.map Z.obj.hom).opensRange := by
+    have hZ : u.val ∈ (B.inclusion.map Z.obj.hom).opensRange := by
       simpa [smallZariskiToOpens, smallZariskiOpenImmersion] using hu
     obtain ⟨y, hy⟩ := Scheme.Hom.mem_opensRange.mp hZ
     exact ⟨Z, g, hg, y, hy⟩

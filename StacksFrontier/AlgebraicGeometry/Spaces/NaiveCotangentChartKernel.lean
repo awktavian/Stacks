@@ -45,11 +45,7 @@ open CategoryTheory CategoryTheory.Limits CategoryTheory.GrothendieckTopology Op
 
 universe u
 
-attribute [local instance 1]
-  Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Sheaf.hasWeakSheafifyCommRingCat
-  Sheaf.hasSheafifyAddCommGrpCat
-  Sheaf.wEqualsLocallyBijectiveAddCommGrpCat
+attribute [local instance 1] Sheaf.hasWeakSheafifyCommRingCat
 
 namespace AlgebraicGeometry.Space
 
@@ -58,7 +54,7 @@ open Stacks.NaiveCotangentFinitePresentation
 attribute [local instance] chartDiagramAlgebraInst
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (d : ChartDiagram B S hS X.1 Y.1 f.hom)
+  {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (d : ChartDiagram B S hS X.obj Y.obj f.hom)
 
 /-! ### The adjunct of `H ⊗_Γ 𝒪 ≅ 𝒦|_V` -/
 
@@ -91,13 +87,13 @@ def chartH1Inclusion :
 
 /-- The inclusion `H ⟶ I/I²` read over `Γ` is injective. -/
 theorem injective_chartH1Inclusion : Function.Injective (chartH1Inclusion B S hS f d) :=
-  fun _ _ h => ULift.ext _ _ (Extension.h1Cotangentι_injective (congrArg ULift.down h))
+  fun _ _ h => ULift.ext (Extension.h1Cotangentι_injective (congrArg ULift.down h))
 
 /-- The inclusion `H ⟶ I/I²` followed by the differential is zero. -/
 theorem chartH1Inclusion_comp_nlModD :
     chartH1Inclusion B S hS f d ≫
       (chartModuleLift B S hS f d).map (nlModD (chartCanonicalGenerators B S hS f d)) = 0 :=
-  ModuleCat.hom_ext (LinearMap.ext fun m => congrArg ULift.up (chartH1Down B S hS f d m).2)
+  ModuleCat.hom_ext (LinearMap.ext fun m => congrArg ULift.up (chartH1Down B S hS f d m).property)
 
 /-- The short complex `H ⟶ I/I² ⟶ Ω ⊗ A`, read over `Γ`. -/
 abbrev chartH1ShortComplex : ShortComplex (ModuleCat.{u + 1} (chartGlobalRing B S hS f d)) :=
@@ -108,15 +104,15 @@ abbrev chartH1ShortComplex : ShortComplex (ModuleCat.{u + 1} (chartGlobalRing B 
 /-- **`H ⟶ I/I² ⟶ Ω ⊗ A` is exact.** -/
 theorem chartH1ShortComplex_exact : (chartH1ShortComplex B S hS f d).Exact := by
   refine (ShortComplex.ShortExact.moduleCat_exact_iff_function_exact _).2 fun y =>
-    ⟨fun hy => ?_, by rintro ⟨x, rfl⟩; exact congrArg ULift.up (chartH1Down B S hS f d x).2⟩
+    ⟨fun hy => ?_, by rintro ⟨x, rfl⟩; exact congrArg ULift.up (chartH1Down B S hS f d x).property⟩
   obtain ⟨x, hx⟩ := (Extension.exact_hCotangentι_cotangentComplex (ULift.down y)).1
     (congrArg ULift.down hy)
-  exact ⟨ULift.up x, ULift.ext _ _ hx⟩
+  exact ⟨ULift.up x, ULift.ext hx⟩
 
 /-! ### `M ↦ M ⊗_Γ 𝒪` preserves kernels -/
 
-variable (hU : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj d.U))
-  (hW : IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V))
+variable (hU : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj d.U))
+  (hW : IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj d.V))
 
 include hU in
 /-- `M ↦ M ⊗_Γ 𝒪` preserves monomorphisms on the slice at an affine chart. -/

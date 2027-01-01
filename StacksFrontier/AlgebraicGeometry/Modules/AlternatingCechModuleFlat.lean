@@ -99,7 +99,7 @@ theorem sections_flat [F.IsQuasicoherent] (hflat : IsFlatOver f.toLRSHom.toShHom
     (asIso (toSpecΓ (CommRingCat.of A))).commRingCatIsoToRingEquiv
   refine Stacks.RingTheory.Flat.flat_of_ringEquiv e.symm fun b x => ?_
   have key : (toSpecΓ (CommRingCat.of A)).hom (e.symm b) = b := e.apply_symm_apply b
-  show (f.appLE ⊤ W (by simp)).hom b • x =
+  change (f.appLE ⊤ W (by simp)).hom b • x =
     (f.appLE ⊤ W (by simp)).hom ((toSpecΓ (CommRingCat.of A)).hom (e.symm b)) • x
   rw [key]
 
@@ -123,10 +123,10 @@ variable [LinearOrder I]
 /-- Degree-`p` ordered Čech cochains form an `A`-module, tuplewise. -/
 @[instance_reducible]
 def ordCochainModule (p : ℕ) : Module A (CechCochains.OrdCochain U F.presheaf p) :=
-  letI : ∀ i : CechCochains.OrdIndex (I := I) p, Module A Γ(F, CechCochains.inter U i.1) :=
+  letI : ∀ i : CechCochains.OrdIndex (I := I) p, Module A Γ(F, CechCochains.inter U i.val) :=
     fun _ => sectionsModule f F _
   inferInstanceAs
-    (Module A (∀ i : CechCochains.OrdIndex (I := I) p, Γ(F, CechCochains.inter U i.1)))
+    (Module A (∀ i : CechCochains.OrdIndex (I := I) p, Γ(F, CechCochains.inter U i.val)))
 
 /-- Restriction of a cochain to the strictly increasing tuples, as an `A`-linear map out of
 the alternating cochains. -/
@@ -136,7 +136,7 @@ def piLinear (p : ℕ) :
     alternatingSubmodule f U F p →ₗ[A] CechCochains.OrdCochain U F.presheaf p :=
   letI := cochainModule f U F p
   letI := ordCochainModule f U F p
-  { toFun := fun s => CechCochains.pi U F.presheaf p s.1
+  { toFun := fun s => CechCochains.pi U F.presheaf p s.val
     map_add' := fun _ _ => rfl
     map_smul' := fun _ _ => rfl }
 
@@ -168,14 +168,14 @@ theorem alternatingCechModuleComplex_flat [Finite I] [IsSeparated f] [F.IsQuasic
   classical
   let : LinearOrder I := linearOrderOfSTO WellOrderingRel
   let := cochainModule f U F n
-  let : ∀ i : CechCochains.OrdIndex (I := I) n, Module A Γ(F, CechCochains.inter U i.1) :=
+  let : ∀ i : CechCochains.OrdIndex (I := I) n, Module A Γ(F, CechCochains.inter U i.val) :=
     fun _ => sectionsModule f F _
   let := ordCochainModule f U F n
   have hsec : ∀ i : CechCochains.OrdIndex (I := I) n,
-      Module.Flat A Γ(F, CechCochains.inter U i.1) :=
-    fun i => sections_flat f F hflat _ (inter_isAffineOpen f U hU i.1)
+      Module.Flat A Γ(F, CechCochains.inter U i.val) :=
+    fun i => sections_flat f F hflat _ (inter_isAffineOpen f U hU i.val)
   have hord : Module.Flat A (CechCochains.OrdCochain U F.presheaf n) :=
-    flat_pi_of_finite fun i : CechCochains.OrdIndex (I := I) n => Γ(F, CechCochains.inter U i.1)
+    flat_pi_of_finite fun i : CechCochains.OrdIndex (I := I) n => Γ(F, CechCochains.inter U i.val)
   exact Module.Flat.of_linearEquiv (ordLinearEquiv f U F n)
 
 end Stacks.Cech

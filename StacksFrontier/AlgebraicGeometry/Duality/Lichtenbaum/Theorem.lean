@@ -83,7 +83,7 @@ theorem tfae_isZero_cohomologyOverField_of_lichtenbaum (k : Type u) [Field k] {X
        ∀ (F : X.Modules) [F.IsQuasicoherent], IsZero (cohomologyOverField k f F d),
        ∀ Z : irreducibleComponents X,
         let C := Scheme.IdealSheafData.vanishingIdeal (X := X)
-          ⟨Z.1, isClosed_of_mem_irreducibleComponents Z.1 Z.2⟩
+          ⟨Z.val, isClosed_of_mem_irreducibleComponents Z.val Z.property⟩
         topologicalKrullDim C.subscheme = d → ¬ IsProper (C.subschemeι ≫ f)] := by
   have : IsNoetherian X := isNoetherian_of_locallyOfFiniteType f
   tfae_have 1 ↔ 2 := forall_isZero_cohomologyOverField_isCoherent_iff_isQuasicoherent k f d
@@ -112,7 +112,7 @@ theorem tfae_isZero_cohomologyOverField (k : Type u) [Field k] {X : Scheme.{u}}
        ∀ (F : X.Modules) [F.IsQuasicoherent], IsZero (cohomologyOverField k f F d),
        ∀ Z : irreducibleComponents X,
         let C := Scheme.IdealSheafData.vanishingIdeal (X := X)
-          ⟨Z.1, isClosed_of_mem_irreducibleComponents Z.1 Z.2⟩
+          ⟨Z.val, isClosed_of_mem_irreducibleComponents Z.val Z.property⟩
         topologicalKrullDim C.subscheme = d → ¬ IsProper (C.subschemeι ≫ f)] :=
   tfae_isZero_cohomologyOverField_of_lichtenbaum k f d hd fun _ g _ G _ h =>
     le_topologicalKrullDim_and_isProper_of_not_isZero_rightDerived k g G d h

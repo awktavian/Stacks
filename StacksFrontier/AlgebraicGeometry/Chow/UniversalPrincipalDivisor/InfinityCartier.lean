@@ -90,7 +90,7 @@ def affineYChart (S : Scheme.{u}) : affineLineOver S ⟶ relativeProjectiveLine 
 @[simp]
 theorem affineYChart_comp (S : Scheme.{u}) :
     affineYChart S ≫ (relativeProjectiveLine S ↘ S) = pullback.fst _ _ := by
-  show affineYChart S ≫ pullback.fst _ _ = _
+  change affineYChart S ≫ pullback.fst _ _ = _
   exact pullback.lift_fst _ _ _
 
 /-- The second affine chart is the base change of the chart `𝔸¹_ℤ ⟶ ℙ¹_ℤ` with coordinate `y`
@@ -171,26 +171,28 @@ theorem range_lineInfinitySection_subset_range_affineYChart (S : Scheme.{u}) :
 
 /-! ### `D_∞` is an effective Cartier divisor -/
 
-/-- **Stacks Project, Tag 02RQ part (3), the infinity divisor.** `D_∞ ⊆ ℙ¹_S` is an effective
+/-- **Stacks 0F93, `D_∞` is an effective Cartier divisor.** `D_∞ ⊆ ℙ¹_S` is an effective
 Cartier divisor: on the second affine chart it is cut out by the coordinate `T`, which is a
 nonzerodivisor on the inverse image of any affine open of `S`, and away from that chart it is
 the unit ideal. -/
+@[stacks 0F93 "D_∞ is an effective Cartier divisor"]
 theorem lineInfinityDivisor_isEffectiveCartierDivisor (S : Scheme.{u}) :
     Stacks.Divisors.IsEffectiveCartierDivisor (lineInfinityDivisor S) := by
   refine Stacks.Divisors.isEffectiveCartierDivisor_of_forall_exists_affineOpen _ fun p => ?_
   by_cases hp : p ∈ Set.range (affineYChart S)
   · obtain ⟨v, rfl⟩ := hp
     obtain ⟨V, hvV, hreg⟩ := exists_affineOpens_isRegular_affineCoordinate S v
-    refine ⟨affineYChart S ''ᵁ V.1, V.2.image_of_isOpenImmersion _, ⟨v, hvV, rfl⟩,
-      ((affineYChart S).appIso V.1).inv
-        ((affineLineOver S).presheaf.map (homOfLE (le_top (a := V.1))).op
-          (affineCoordinate S)), isRegular_of_iso ((affineYChart S).appIso V.1).symm hreg, ?_⟩
+    refine ⟨affineYChart S ''ᵁ V.val, V.property.image_of_isOpenImmersion _, ⟨v, hvV, rfl⟩,
+      ((affineYChart S).appIso V.val).inv
+        ((affineLineOver S).presheaf.map (homOfLE (le_top (a := V.val))).op
+          (affineCoordinate S)), isRegular_of_iso ((affineYChart S).appIso V.val).symm hreg, ?_⟩
     have h1 := infinityDivisor_ideal_comap_affineYChart S V
     rw [Scheme.IdealSheafData.ideal_comap_of_isOpenImmersion] at h1
-    have hsurj : Function.Surjective ((affineYChart S).appIso V.1).inv.hom :=
+    have hsurj : Function.Surjective ((affineYChart S).appIso V.val).inv.hom :=
       (ConcreteCategory.bijective_of_isIso _).2
     rw [← Ideal.map_comap_of_surjective _ hsurj
-      ((lineInfinityDivisor S).ideal ⟨affineYChart S ''ᵁ V.1, V.2.image_of_isOpenImmersion _⟩),
+      ((lineInfinityDivisor S).ideal
+          ⟨affineYChart S ''ᵁ V.val, V.property.image_of_isOpenImmersion _⟩),
       h1, Ideal.map_span, Set.image_singleton]
   · refine Stacks.Divisors.exists_affineOpen_ideal_eq_span_of_notMem_support _ p
       (fun hps => hp ?_)

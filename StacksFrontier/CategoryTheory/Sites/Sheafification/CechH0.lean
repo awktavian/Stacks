@@ -97,7 +97,7 @@ def H0 (E : PreZeroHypercover.{w} U) : Type _ := { s : ∀ i, F.obj (op (E.X i))
 /-- Two elements of `H⁰(𝒰, F)` agreeing in every section are equal, since being matching is a
 proposition. -/
 @[ext]
-lemma H0.ext {E : PreZeroHypercover.{w} U} {s t : H0 F E} (h : ∀ i, s.1 i = t.1 i) : s = t :=
+lemma H0.ext {E : PreZeroHypercover.{w} U} {s t : H0 F E} (h : ∀ i, s.val i = t.val i) : s = t :=
   Subtype.ext (funext h)
 
 /-! ### Pullback along a morphism of families -/
@@ -109,17 +109,17 @@ That this again matches uses only `φ.w₀` and the matching property of `s` at 
 no fibre products. -/
 def H0.mapOver {E : PreZeroHypercover.{w} U} {G : PreZeroHypercover.{w'} V} {g : U ⟶ V}
     (φ : E.HomOver G g) (s : H0 F G) : H0 F E :=
-  ⟨fun i => F.map (φ.h₀ i).op (s.1 (φ.s₀ i)), by
+  ⟨fun i => F.map (φ.h₀ i).op (s.val (φ.s₀ i)), by
     intro i j T a b hab
     simp only [← Functor.map_comp_apply, ← op_comp]
-    refine s.2 _ _ T (a ≫ φ.h₀ i) (b ≫ φ.h₀ j) ?_
+    refine s.property _ _ T (a ≫ φ.h₀ i) (b ≫ φ.h₀ j) ?_
     rw [Category.assoc, φ.w₀, ← Category.assoc, hab, Category.assoc, ← φ.w₀, Category.assoc]⟩
 
 /-- The `i`-th section of `φ^* s` is `F(φ.h₀ i)(s_{φ.s₀ i})`. -/
 @[simp]
 lemma H0.mapOver_apply {E : PreZeroHypercover.{w} U} {G : PreZeroHypercover.{w'} V} {g : U ⟶ V}
     (φ : E.HomOver G g) (s : H0 F G) (i : E.I₀) :
-    (H0.mapOver F φ s).1 i = F.map (φ.h₀ i).op (s.1 (φ.s₀ i)) :=
+    (H0.mapOver F φ s).val i = F.map (φ.h₀ i).op (s.val (φ.s₀ i)) :=
   rfl
 
 /-- The identity morphism of families induces the identity on `H⁰`. -/
@@ -153,7 +153,7 @@ over `g`. -/
 theorem H0.mapOver_eq_of_homOver {E : PreZeroHypercover.{w} U} {G : PreZeroHypercover.{w'} V}
     {g : U ⟶ V} (φ ψ : E.HomOver G g) : H0.mapOver F φ = H0.mapOver F ψ :=
   funext fun s => H0.ext F fun i =>
-    s.2 (φ.s₀ i) (ψ.s₀ i) (E.X i) (φ.h₀ i) (ψ.h₀ i) (by rw [φ.w₀, ψ.w₀])
+    s.property (φ.s₀ i) (ψ.s₀ i) (E.X i) (φ.h₀ i) (ψ.h₀ i) (by rw [φ.w₀, ψ.w₀])
 
 /-- Mutual refinements induce mutually inverse maps on `H⁰`. This is the content of Stacks 00W8,
 and the whole argument is 00W7 applied to the composite: `φ.comp ψ (Category.comp_id _)` is a

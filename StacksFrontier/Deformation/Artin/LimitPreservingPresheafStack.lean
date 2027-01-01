@@ -89,42 +89,42 @@ public theorem isLimitPreservingOnObjects_fibredCategory (F : (BigFppfOver B S h
     ((BigAffineFppf.inclusion B S hS).map (c.π.app i')) x
     ⟨⟨(BigAffineFppf.inclusion B S hS).obj (D.obj i'), Discrete.mk s⟩, hxbase⟩ hs
   refine ⟨i', j, ⟨⟨(BigAffineFppf.inclusion B S hS).obj (D.obj i'), Discrete.mk s⟩, hxbase⟩,
-    x, δ, 𝟙 x.1,
-    eqToHom hxbase ≫ (BigAffineFppf.inclusion B S hS).map (D.map j) ≫ eqToHom y.2.symm,
+    x, δ, 𝟙 x.val,
+    eqToHom hxbase ≫ (BigAffineFppf.inclusion B S hS).map (D.map j) ≫ eqToHom y.property.symm,
     (fibredCategory B S hS F).isFiberedInGroupoids.isStronglyCartesian_homLift _ δ,
-    IsHomLift.of_fac _ _ _ x.2 x.2 (by simp), inferInstance, ?_, ?_⟩
+    IsHomLift.of_fac _ _ _ x.property x.property (by simp), inferInstance, ?_, ?_⟩
   · have hlift :
         (Deformation.Artin.Approximation.baseFiberedCategory B S hS).based.p.IsHomLift
         ((BigAffineFppf.inclusion B S hS).map (D.map j))
         (eqToHom hxbase ≫ (BigAffineFppf.inclusion B S hS).map (D.map j) ≫
-          eqToHom y.2.symm) := by
-      refine IsHomLift.of_fac _ _ _ hxbase y.2 ?_
-      show (BigAffineFppf.inclusion B S hS).map (D.map j) =
+          eqToHom y.property.symm) := by
+      refine IsHomLift.of_fac _ _ _ hxbase y.property ?_
+      change (BigAffineFppf.inclusion B S hS).map (D.map j) =
         (eqToIso hxbase).inv ≫ ((eqToIso hxbase).hom ≫
-          (BigAffineFppf.inclusion B S hS).map (D.map j) ≫ (eqToIso y.2).inv) ≫
-          (eqToIso y.2).hom
+          (BigAffineFppf.inclusion B S hS).map (D.map j) ≫ (eqToIso y.property).inv) ≫
+          (eqToIso y.property).hom
       simp
     exact Functor.IsFiberedInGroupoids.isStronglyCartesian_homLift
       (Deformation.Artin.Approximation.baseFiberedCategory B S hS).isFiberedInGroupoids
       ((BigAffineFppf.inclusion B S hS).map (D.map j))
       (eqToHom hxbase ≫ (BigAffineFppf.inclusion B S hS).map (D.map j) ≫
-        eqToHom y.2.symm)
+        eqToHom y.property.symm)
   · have hδfac : (fibredCategory B S hS F).based.p.map δ =
-        eqToHom x.2 ≫ (BigAffineFppf.inclusion B S hS).map (c.π.app i') ≫
+        eqToHom x.property ≫ (BigAffineFppf.inclusion B S hS).map (c.π.app i') ≫
           eqToHom hxbase.symm :=
       IsHomLift.fac' (fibredCategory B S hS F).based.p
         ((BigAffineFppf.inclusion B S hS).map (c.π.app i')) δ
-    have hγfac : γ = eqToHom x.2 ≫ (BigAffineFppf.inclusion B S hS).map (c.π.app i) ≫
-        eqToHom y.2.symm :=
+    have hγfac : γ = eqToHom x.property ≫ (BigAffineFppf.inclusion B S hS).map (c.π.app i) ≫
+        eqToHom y.property.symm :=
       IsHomLift.fac' (Deformation.Artin.Approximation.baseFiberedCategory B S hS).based.p
         ((BigAffineFppf.inclusion B S hS).map (c.π.app i)) γ
-    show (fibredCategory B S hS F).based.p.map δ ≫
+    change (fibredCategory B S hS F).based.p.map δ ≫
         eqToHom hxbase ≫ (BigAffineFppf.inclusion B S hS).map (D.map j) ≫
-          eqToHom y.2.symm =
-      (fibredCategory B S hS F).based.p.map (𝟙 x.1) ≫ γ
+          eqToHom y.property.symm =
+      (fibredCategory B S hS F).based.p.map (𝟙 x.val) ≫ γ
     rw [hδfac, hγfac, CategoryTheory.Functor.map_id]
     simp only [Category.assoc]
-    exact eqToHom_paste x.2 hxbase y.2
+    exact eqToHom_paste x.property hxbase y.property
       ((BigAffineFppf.inclusion B S hS).map (c.π.app i'))
       ((BigAffineFppf.inclusion B S hS).map (D.map j))
       ((BigAffineFppf.inclusion B S hS).map (c.π.app i)) hfg

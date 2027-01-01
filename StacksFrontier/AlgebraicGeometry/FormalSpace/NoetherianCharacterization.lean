@@ -321,8 +321,8 @@ theorem isAdicStar_and_hasNoetherianAffinePresentation_of_isNoetherian
   obtain ⟨K, e, -, -, -⟩ := presentation_quotients_cofinal B S hS A hWA X P J D hD eD
   intro i
   have : IsNoetherianRing A := hRing
-  have : IsNoetherianRing (A ⧸ (K i).1) := Ideal.Quotient.isNoetherianRing (K i).1
-  exact isNoetherian_of_isNoetherianRing_of_specIso (A ⧸ (K i).1)
+  have : IsNoetherianRing (A ⧸ (K i).val) := Ideal.Quotient.isNoetherianRing (K i).val
+  exact isNoetherian_of_isNoetherianRing_of_specIso (A ⧸ (K i).val)
     ((BigAffineFppf.toScheme B S hS).mapIso (e i) ≪≫ P.quotientIso (K i))
 
 /-! ### Condition (3) implies condition (1) -/
@@ -344,8 +344,8 @@ theorem isNoetherian_of_isAdicStar {X : FppfSheaf B S hS} (hX : IsAdicStar B S h
   have hIadic : _root_.IsAdic I := Rig.idealOfDefinition_isAdic_of_isAdicRing hAdic I hIdef
   obtain ⟨i, hKI⟩ := hcofinal
     ⟨I, ⟨hIdef.1, fun x ↦ isTopologicallyNilpotent_of_mem_isIdealOfDefinition hIdef⟩⟩
-  have hquot : IsNoetherianRing (A ⧸ (Kstage i).1) :=
-    isNoetherianRing_of_isNoetherian_of_specIso (A ⧸ (Kstage i).1)
+  have hquot : IsNoetherianRing (A ⧸ (Kstage i).val) :=
+    isNoetherianRing_of_isNoetherian_of_specIso (A ⧸ (Kstage i).val)
       ((BigAffineFppf.toScheme B S hS).mapIso (e i) ≪≫ P.quotientIso (Kstage i)) (hstage i)
   have hmodI := isNoetherianRing_quotient_of_le hquot hKI
   let _ : UniformSpace A := IsTopologicalAddGroup.rightUniformSpace A
@@ -397,8 +397,8 @@ theorem isAdicStar_of_isWeaklyAdic {X : FppfSheaf B S hS} (hX : IsWeaklyAdic B S
     presentation_quotients_cofinal B S hS A hWA X P J D hD eD
   obtain ⟨i, hKI₂⟩ := hcofinal ⟨(I ^ 2).topologicalClosure,
     ⟨hI₂open, fun x hx ↦ isTopologicallyNilpotent_of_mem_isIdealOfDefinition hIdef (hI₂le hx)⟩⟩
-  have hquot : IsNoetherianRing (A ⧸ (Kstage i).1) :=
-    isNoetherianRing_of_isNoetherian_of_specIso (A ⧸ (Kstage i).1)
+  have hquot : IsNoetherianRing (A ⧸ (Kstage i).val) :=
+    isNoetherianRing_of_isNoetherian_of_specIso (A ⧸ (Kstage i).val)
       ((BigAffineFppf.toScheme B S hS).mapIso (e i) ≪≫ P.quotientIso (Kstage i)) (hstage i)
   have hmodI₂ := isNoetherianRing_quotient_of_le hquot hKI₂
   -- `I / I₂` is a finite `A`-module: it is the image of `I` in the Noetherian ring `A ⧸ I₂`.

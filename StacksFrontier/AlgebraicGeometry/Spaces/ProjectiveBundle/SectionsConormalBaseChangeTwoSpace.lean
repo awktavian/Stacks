@@ -76,7 +76,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   (X : AlgebraicSpaces B S hS) (E : SheafOfModules.{u} (structureRingSheaf B S hS X))
   (hE : E.IsQuasicoherentOnSite)
   {X' : AlgebraicSpaces B S hS} (g : X' ⟶ X)
-  {T T' : BigFppfOver B S hS} (u : yoneda.obj T ⟶ X.1) (v : yoneda.obj T' ⟶ X'.1) (h : T' ⟶ T)
+  {T T' : BigFppfOver B S hS} (u : yoneda.obj T ⟶ X.obj) (v : yoneda.obj T' ⟶ X'.obj) (h : T' ⟶ T)
   (hvh : v ≫ g.hom = yoneda.map h ≫ u)
 
 /-- **The comparison `v^*g^* ≅ (u ∘ h)^*`** of the inverse images along the two factorizations
@@ -170,23 +170,23 @@ theorem sectionPointConormalIso_twoSpace
       haveI := isQuasicoherent_pointZariskiModule X' ((modulePullback B S hS g).obj E)
           (isQuasicoherentOnSite_modulePullback_projectiveBundle X E hE g) T' v
       (sectionPointBundleSection X' ((modulePullback B S hS g).obj E)
-          (isQuasicoherentOnSite_modulePullback_projectiveBundle X E hE g) hb' σ' hσ' T' v).1 ≫
+          (isQuasicoherentOnSite_modulePullback_projectiveBundle X E hE g) hb' σ' hσ' T' v).val ≫
         Stacks.RelativeProj.projectiveBundleBaseChange ((BigFppfOver.toScheme B S hS).map h)
           (pointZariskiModule X E T u)
               (pointZariskiModule X' ((modulePullback B S hS g).obj E) T' v)
           (pointZariskiModuleTwoSpaceIso X E hE g u v h hvh) =
-      (BigFppfOver.toScheme B S hS).map h ≫ (sectionPointBundleSection X E hE hb σ hσ T u).1) :
+      (BigFppfOver.toScheme B S hS).map h ≫ (sectionPointBundleSection X E hE hb σ hσ T u).val) :
     haveI := isQuasicoherent_pointZariskiModule X E hE T u
     haveI := isQuasicoherent_pointZariskiModule X' ((modulePullback B S hS g).obj E)
         (isQuasicoherentOnSite_modulePullback_projectiveBundle X E hE g) T' v
     haveI := Stacks.RelativeProj.isClosedImmersion_of_section_projectiveBundleToBase _ _
-      (sectionPointBundleSection X E hE hb σ hσ T u).1
-      (sectionPointBundleSection X E hE hb σ hσ T u).2
+      (sectionPointBundleSection X E hE hb σ hσ T u).val
+      (sectionPointBundleSection X E hE hb σ hσ T u).property
     haveI := Stacks.RelativeProj.isClosedImmersion_of_section_projectiveBundleToBase _ _
       (sectionPointBundleSection X' ((modulePullback B S hS g).obj E)
-          (isQuasicoherentOnSite_modulePullback_projectiveBundle X E hE g) hb' σ' hσ' T' v).1
+          (isQuasicoherentOnSite_modulePullback_projectiveBundle X E hE g) hb' σ' hσ' T' v).val
       (sectionPointBundleSection X' ((modulePullback B S hS g).obj E)
-          (isQuasicoherentOnSite_modulePullback_projectiveBundle X E hE g) hb' σ' hσ' T' v).2
+          (isQuasicoherentOnSite_modulePullback_projectiveBundle X E hE g) hb' σ' hσ' T' v).property
     (Stacks.Divisors.conormalSourceBaseChange ((BigFppfOver.toScheme B S hS).map h)
         (pointZariskiModule X E T u) (pointZariskiModule X' ((modulePullback B S hS g).obj E) T' v)
         (pointZariskiModuleTwoSpaceIso X E hE g u v h hvh) (sectionPointQuotient X E hE Q T u)
@@ -212,11 +212,11 @@ theorem sectionPointConormalIso_twoSpace
         (Q.baseChange g (Iso.refl _)) T' v)
     (sectionPointQuotientTwoSpaceL X E hE g u v h hvh Q)
     (sectionPointQuotient_twoSpace_q X E hE g u v h hvh Q)
-    (sectionPointBundleSection X E hE hb σ hσ T u).2
+    (sectionPointBundleSection X E hE hb σ hσ T u).property
     (exists_sectionPointQuotient_iso X E hE hb σ hσ Q hQ T u).choose
     (exists_sectionPointQuotient_iso X E hE hb σ hσ Q hQ T u).choose_spec
     (sectionPointBundleSection X' ((modulePullback B S hS g).obj E)
-        (isQuasicoherentOnSite_modulePullback_projectiveBundle X E hE g) hb' σ' hσ' T' v).2
+        (isQuasicoherentOnSite_modulePullback_projectiveBundle X E hE g) hb' σ' hσ' T' v).property
     (exists_sectionPointQuotient_iso X' ((modulePullback B S hS g).obj E)
         (isQuasicoherentOnSite_modulePullback_projectiveBundle X E hE g) hb' σ' hσ'
         (Q.baseChange g (Iso.refl _)) hQ' T' v).choose
@@ -248,12 +248,12 @@ theorem sectionPointBundleSection_twoSpace
     haveI := isQuasicoherent_pointZariskiModule X' ((modulePullback B S hS g).obj E)
         (isQuasicoherentOnSite_modulePullback_projectiveBundle X E hE g) T' v
     (sectionPointBundleSection X' ((modulePullback B S hS g).obj E)
-        (isQuasicoherentOnSite_modulePullback_projectiveBundle X E hE g) hb' σ' hσ' T' v).1 ≫
+        (isQuasicoherentOnSite_modulePullback_projectiveBundle X E hE g) hb' σ' hσ' T' v).val ≫
         Stacks.RelativeProj.projectiveBundleBaseChange ((BigFppfOver.toScheme B S hS).map h)
           (pointZariskiModule X E T u)
               (pointZariskiModule X' ((modulePullback B S hS g).obj E) T' v)
           (pointZariskiModuleTwoSpaceIso X E hE g u v h hvh) =
-      (BigFppfOver.toScheme B S hS).map h ≫ (sectionPointBundleSection X E hE hb σ hσ T u).1 :=
+      (BigFppfOver.toScheme B S hS).map h ≫ (sectionPointBundleSection X E hE hb σ hσ T u).val :=
   have := isQuasicoherent_pointZariskiModule X E hE T u
   have := isQuasicoherent_pointZariskiModule X' ((modulePullback B S hS g).obj E)
       (isQuasicoherentOnSite_modulePullback_projectiveBundle X E hE g) T' v
@@ -290,23 +290,23 @@ theorem sectionPointConormalFibreIso_twoSpace
       haveI := isQuasicoherent_pointZariskiModule X' ((modulePullback B S hS g).obj E)
           (isQuasicoherentOnSite_modulePullback_projectiveBundle X E hE g) T' v
       (sectionPointBundleSection X' ((modulePullback B S hS g).obj E)
-          (isQuasicoherentOnSite_modulePullback_projectiveBundle X E hE g) hb' σ' hσ' T' v).1 ≫
+          (isQuasicoherentOnSite_modulePullback_projectiveBundle X E hE g) hb' σ' hσ' T' v).val ≫
         Stacks.RelativeProj.projectiveBundleBaseChange ((BigFppfOver.toScheme B S hS).map h)
           (pointZariskiModule X E T u)
               (pointZariskiModule X' ((modulePullback B S hS g).obj E) T' v)
           (pointZariskiModuleTwoSpaceIso X E hE g u v h hvh) =
-      (BigFppfOver.toScheme B S hS).map h ≫ (sectionPointBundleSection X E hE hb σ hσ T u).1) :
+      (BigFppfOver.toScheme B S hS).map h ≫ (sectionPointBundleSection X E hE hb σ hσ T u).val) :
     haveI := isQuasicoherent_pointZariskiModule X E hE T u
     haveI := isQuasicoherent_pointZariskiModule X' ((modulePullback B S hS g).obj E)
         (isQuasicoherentOnSite_modulePullback_projectiveBundle X E hE g) T' v
     haveI := Stacks.RelativeProj.isClosedImmersion_of_section_projectiveBundleToBase _ _
-      (sectionPointBundleSection X E hE hb σ hσ T u).1
-      (sectionPointBundleSection X E hE hb σ hσ T u).2
+      (sectionPointBundleSection X E hE hb σ hσ T u).val
+      (sectionPointBundleSection X E hE hb σ hσ T u).property
     haveI := Stacks.RelativeProj.isClosedImmersion_of_section_projectiveBundleToBase _ _
       (sectionPointBundleSection X' ((modulePullback B S hS g).obj E)
-          (isQuasicoherentOnSite_modulePullback_projectiveBundle X E hE g) hb' σ' hσ' T' v).1
+          (isQuasicoherentOnSite_modulePullback_projectiveBundle X E hE g) hb' σ' hσ' T' v).val
       (sectionPointBundleSection X' ((modulePullback B S hS g).obj E)
-          (isQuasicoherentOnSite_modulePullback_projectiveBundle X E hE g) hb' σ' hσ' T' v).2
+          (isQuasicoherentOnSite_modulePullback_projectiveBundle X E hE g) hb' σ' hσ' T' v).property
     haveI := isClosedImmersion_sectionFibreLift X E hE hb σ hσ T u
     haveI := isClosedImmersion_sectionFibreLift X' ((modulePullback B S hS g).obj E)
         (isQuasicoherentOnSite_modulePullback_projectiveBundle X E hE g) hb' σ' hσ' T' v
@@ -323,19 +323,20 @@ theorem sectionPointConormalFibreIso_twoSpace
   have := isQuasicoherent_pointZariskiModule X' ((modulePullback B S hS g).obj E)
       (isQuasicoherentOnSite_modulePullback_projectiveBundle X E hE g) T' v
   have := Stacks.RelativeProj.isClosedImmersion_of_section_projectiveBundleToBase _ _
-    (sectionPointBundleSection X E hE hb σ hσ T u).1
-    (sectionPointBundleSection X E hE hb σ hσ T u).2
+    (sectionPointBundleSection X E hE hb σ hσ T u).val
+    (sectionPointBundleSection X E hE hb σ hσ T u).property
   have := Stacks.RelativeProj.isClosedImmersion_of_section_projectiveBundleToBase _ _
     (sectionPointBundleSection X' ((modulePullback B S hS g).obj E)
-        (isQuasicoherentOnSite_modulePullback_projectiveBundle X E hE g) hb' σ' hσ' T' v).1
+        (isQuasicoherentOnSite_modulePullback_projectiveBundle X E hE g) hb' σ' hσ' T' v).val
     (sectionPointBundleSection X' ((modulePullback B S hS g).obj E)
-        (isQuasicoherentOnSite_modulePullback_projectiveBundle X E hE g) hb' σ' hσ' T' v).2
+        (isQuasicoherentOnSite_modulePullback_projectiveBundle X E hE g) hb' σ' hσ' T' v).property
   have := isClosedImmersion_sectionFibreLift X E hE hb σ hσ T u
   have := isClosedImmersion_sectionFibreLift X' ((modulePullback B S hS g).obj E)
       (isQuasicoherentOnSite_modulePullback_projectiveBundle X E hE g) hb' σ' hσ' T' v
-  unfold sectionPointConormalFibreIso
-  refine Stacks.Conormal.conormalUnitSquareIso_baseChange _ _ _ _ _ ?_
-  exact hk
+  rw [sectionPointConormalFibreIso_eq X E hE hb u σ hσ,
+    sectionPointConormalFibreIso_eq X' ((modulePullback B S hS g).obj E)
+      (isQuasicoherentOnSite_modulePullback_projectiveBundle X E hE g) hb' v σ' hσ']
+  exact Stacks.Conormal.conormalUnitSquareIso_baseChange _ _ _ _ _ hk
 
 /-- **The compatibility of the source readings along `h` from the two-space squares**: given the
 compatibility of the fibre identifications with the comparison of fibres (`hk`) and the
@@ -348,30 +349,31 @@ theorem conormalChartSourceCompat_of_twoSpace
     (hQ' : projectiveBundleSectionsEquiv X' ((modulePullback B S hS g).obj E)
         (isQuasicoherentOnSite_modulePullback_projectiveBundle X E hE g) hb' ⟨σ', hσ'⟩ = Quotient.mk
         _ (Q.baseChange g (Iso.refl _)))
-    (s : (∀ (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.1),
+    (s : (∀ (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.obj),
       (zariskiReadingFunctor T).obj
           ((modulePullback B S hS (pointHom x)).obj
           (haveI : IsInvertible (structureCommRings B S hS X)
               (structureRingSheaf B S hS X).property Q.L := Q.invertible.toAlgebraicGeometry;
-            (MonoidalCategory.tensorObj (C := Modules.{u, u} B S hS X.1 X.2) (kernel Q.q)
+            (MonoidalCategory.tensorObj (C := Modules.{u, u} B S hS X.obj X.property) (kernel Q.q)
               (Stacks.SheafOfModules.Invertible.tensorPower (structureCommRings B S hS X)
                 (structureRingSheaf B S hS X).property Q.L (-1))))) ⟶
       (letI := (sectionPointQuotient X E hE Q T x).invertible;
         (((Stacks.SheafOfModules.Tensor.sheafTensor ⟨((BigFppfOver.toScheme B S hS).obj T).presheaf,
         Presheaf.isSheaf_of_isSheaf_comp _ ((BigFppfOver.toScheme B S hS).obj T).presheaf
-          (forget₂ CommRingCat RingCat) ((BigFppfOver.toScheme B S hS).obj T).ringCatSheaf.2⟩).obj
+          (forget₂ CommRingCat RingCat)
+          ((BigFppfOver.toScheme B S hS).obj T).ringCatSheaf.property⟩).obj
               (kernel (sectionPointQuotient X E hE Q T x).q)).obj
           (Stacks.SheafOfModules.Invertible.tensorPower
               ((BigFppfOver.toScheme B S hS).obj T).presheaf
-              ((BigFppfOver.toScheme B S hS).obj T).ringCatSheaf.2
+              ((BigFppfOver.toScheme B S hS).obj T).ringCatSheaf.property
             (sectionPointQuotient X E hE Q T x).L (-1))))))
-    (s' : (∀ (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X'.1),
+    (s' : (∀ (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X'.obj),
       (zariskiReadingFunctor T).obj
           ((modulePullback B S hS (pointHom x)).obj
           (haveI : IsInvertible (structureCommRings B S hS X')
               (structureRingSheaf B S hS X').property (Q.baseChange g (Iso.refl _)).L :=
               (Q.baseChange g (Iso.refl _)).invertible.toAlgebraicGeometry;
-            (MonoidalCategory.tensorObj (C := Modules.{u, u} B S hS X'.1 X'.2)
+            (MonoidalCategory.tensorObj (C := Modules.{u, u} B S hS X'.obj X'.property)
               (kernel (Q.baseChange g (Iso.refl _)).q)
               (Stacks.SheafOfModules.Invertible.tensorPower (structureCommRings B S hS X')
                 (structureRingSheaf B S hS X').property (Q.baseChange g (Iso.refl _)).L (-1))))) ⟶
@@ -380,13 +382,14 @@ theorem conormalChartSourceCompat_of_twoSpace
           (Q.baseChange g (Iso.refl _)) T x).invertible;
         (((Stacks.SheafOfModules.Tensor.sheafTensor ⟨((BigFppfOver.toScheme B S hS).obj T).presheaf,
         Presheaf.isSheaf_of_isSheaf_comp _ ((BigFppfOver.toScheme B S hS).obj T).presheaf
-          (forget₂ CommRingCat RingCat) ((BigFppfOver.toScheme B S hS).obj T).ringCatSheaf.2⟩).obj
+          (forget₂ CommRingCat RingCat)
+          ((BigFppfOver.toScheme B S hS).obj T).ringCatSheaf.property⟩).obj
               (kernel (sectionPointQuotient X' ((modulePullback B S hS g).obj E)
               (isQuasicoherentOnSite_modulePullback_projectiveBundle X E hE g)
               (Q.baseChange g (Iso.refl _)) T x).q)).obj
           (Stacks.SheafOfModules.Invertible.tensorPower
               ((BigFppfOver.toScheme B S hS).obj T).presheaf
-              ((BigFppfOver.toScheme B S hS).obj T).ringCatSheaf.2
+              ((BigFppfOver.toScheme B S hS).obj T).ringCatSheaf.property
             (sectionPointQuotient X' ((modulePullback B S hS g).obj E)
                 (isQuasicoherentOnSite_modulePullback_projectiveBundle X E hE g)
                 (Q.baseChange g (Iso.refl _)) T x).L (-1))))))

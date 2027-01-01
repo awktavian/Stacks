@@ -61,7 +61,7 @@ theorem existsUnique_hom_domain [IsReduced X] [Y.IsSeparated] (φ : X ⤏ Y) :
       (PartialMap.mk φ.domain φ.dense_domain f).toRationalMap = φ := by
   refine ⟨φ.toPartialMap.hom, φ.toRationalMap_toPartialMap, fun f hf ↦ ?_⟩
   obtain ⟨e, he⟩ := (PartialMap.ext_iff _ _).mp
-    ((PartialMap.equiv_iff_of_domain_eq_of_isSeparated (S := ⊤_ Scheme)
+    ((PartialMap.equiv_iff_of_domain_eq_of_isSeparated (X ↘ ⊤_ Scheme) (Y ↘ ⊤_ Scheme)
       (f := PartialMap.mk φ.domain φ.dense_domain f) (g := φ.toPartialMap) rfl).mp
       (PartialMap.toRationalMap_eq_iff.mp (hf.trans φ.toRationalMap_toPartialMap.symm)))
   have he' : f = X.homOfLE e.le ≫ φ.toPartialMap.hom := he
@@ -69,18 +69,19 @@ theorem existsUnique_hom_domain [IsReduced X] [Y.IsSeparated] (φ : X ⤏ Y) :
   rw [he', hid]
   exact Category.id_comp _
 
-/-- Let `X` and `Y` be schemes over a separated scheme `S`, with `X` reduced and `Y` separated,
-and let `φ` be an `S`-rational map from `X` to `Y`. Then the morphism on the domain of definition
-of `φ` that represents `φ` is a morphism over `S`. -/
+/-- Let `X` and `Y` be schemes over a separated scheme `S`, via `sX : X ⟶ S` and `sY : Y ⟶ S`,
+with `X` reduced and `Y` separated, and let `φ` be an `S`-rational map from `X` to `Y`. Then the
+morphism on the domain of definition of `φ` that represents `φ` is a morphism over `S`: the
+partial map it defines is an `S`-map. -/
 @[stacks 0A1Y "the morphism on the domain of definition is a morphism over a separated base",
   ega "IV 20.2.5" "special case"]
-theorem isOver_of_toRationalMap_eq [X.Over S] [Y.Over S] [IsReduced X] [Y.IsSeparated]
-    [S.IsSeparated] (φ : X ⤏ Y) [φ.IsOver S] {f : φ.domain.toScheme ⟶ Y}
+theorem isOver_of_toRationalMap_eq [IsReduced X] [Y.IsSeparated] [S.IsSeparated]
+    {sX : X ⟶ S} {sY : Y ⟶ S} (φ : X ⤏ Y) [φ.IsOver sX sY] {f : φ.domain.toScheme ⟶ Y}
     (hf : (PartialMap.mk φ.domain φ.dense_domain f).toRationalMap = φ) :
-    f.IsOver S := by
-  have h : f = φ.toPartialMap.hom :=
+    (PartialMap.mk φ.domain φ.dense_domain f).IsOver sX sY := by
+  obtain rfl : f = φ.toPartialMap.hom :=
     (existsUnique_hom_domain φ).unique hf φ.toRationalMap_toPartialMap
-  exact ⟨(congrArg (· ≫ Y ↘ S) h).trans (comp_over φ.toPartialMap.hom S)⟩
+  exact ⟨φ.toPartialMap.over sX sY⟩
 
 end Scheme.RationalMap
 

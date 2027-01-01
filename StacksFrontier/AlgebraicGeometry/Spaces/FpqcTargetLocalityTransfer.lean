@@ -79,6 +79,17 @@ universe u v
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   (P : MorphismProperty Scheme.{u})
 
+/-- Pullbacks of presheaves on `BigFppfOver B S hS`, given directly: instance search for them
+times out under Lean v4.35.0. -/
+local instance (priority := high) hasPullbacks_presheaf_fpqcTarget :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  Limits.functorCategoryHasLimitsOfShape
+
+local instance (priority := high) hasPullback_presheaf_fpqcTarget
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  (hasPullbacks_presheaf_fpqcTarget B S hS).has_limit _
+
 /-! ### Comparing the two fibre products -/
 
 /-- A property respecting isomorphisms holds for `pullback.snd` iff it holds for the second
@@ -137,9 +148,9 @@ private theorem prop_pullbackSnd_of_chart {X : AlgebraicSpaces B S hS}
   have sqh := AlgebraicSpaces.isPullback_hom B S hS (IsPullback.of_hasPullback f g')
   let pp : yoneda.obj W ⟶ (pullback f g').obj :=
     sqh.lift (yoneda.map r ≫ p) (yoneda.map s) (by
-      show yoneda.map r ≫ (p ≫ f.hom) = yoneda.map s ≫ yoneda.map k
+      change yoneda.map r ≫ (p ≫ f.hom) = yoneda.map s ≫ yoneda.map k
       rw [← hh]
-      show yoneda.map r ≫ yoneda.map h = yoneda.map s ≫ yoneda.map k
+      change yoneda.map r ≫ yoneda.map h = yoneda.map s ≫ yoneda.map k
       simpa only [Functor.map_comp] using
         congrArg yoneda.map (pullback.condition : r ≫ h = s ≫ k))
   have sqW : IsPullback (yoneda.map s) (yoneda.map r) (yoneda.map k) (yoneda.map h) :=

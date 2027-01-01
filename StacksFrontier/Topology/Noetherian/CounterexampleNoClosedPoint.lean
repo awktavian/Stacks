@@ -50,7 +50,7 @@ private lemma isLowerSet_of_isOpen {V : Set ℕ} (hV : @IsOpen ℕ iicTopology V
   induction hV with
   | basic _ hu =>
     obtain ⟨n, rfl⟩ := hu
-    exact isLowerSet_Iic n
+    exact IsLowerSet.Iic n
   | univ => exact isLowerSet_univ
   | inter _ _ _ _ ihu ihv => exact ihu.inter ihv
   | sUnion _ _ ihS => exact isLowerSet_sUnion ihS

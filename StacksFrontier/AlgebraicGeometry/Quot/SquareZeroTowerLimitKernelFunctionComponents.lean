@@ -86,9 +86,9 @@ include hc in
 theorem Γ_map_towerLimitKernelFunction (n : ℕ)
     (m : ↑(limit (towerBaseKernelSystem ξ hsurj hsq e))) :
     (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (c.ι.app n)).op).hom
-        (towerLimitKernelFunction ξ hsurj hsq e cR hcR c eLimit hc m).1 =
+        (towerLimitKernelFunction ξ hsurj hsq e cR hcR c eLimit hc m).val =
       ((towerBaseKernelSystemObjIso ξ hsurj hsq e he n).hom
-        (limit.π (towerBaseKernelSystem ξ hsurj hsq e) (op n) m)).1 := by
+        (limit.π (towerBaseKernelSystem ξ hsurj hsq e) (op n) m)).val := by
   have h3 := ConcreteCategory.congr_hom ((CommAlgCat.isLimitTowerKernelCone hsurj hsq cR
       hcR).conePointUniqueUpToIso_inv_comp (limit.isLimit _) (op n))
     ((preservesLimitIso (ModuleCat.restrictScalars.{u} (towerBaseΓIso ξ e 0).hom.hom)

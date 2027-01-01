@@ -63,7 +63,7 @@ the very ampleness and degree of the inverse image of `ℒ`, the descent of glob
 the inverse images are all discharged; see the module documentation for which tag each is. No
 `@[stacks 0B5H]` attribute is attached, because `e` is carried. -/
 theorem nonempty_generatingSections_dualizing_tensorSheaf_of_isoAlgebraicClosure_of_isFiniteType
-    (L : S.X.Modules) [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 L]
+    (L : S.X.Modules) [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property L]
     (hL : Stacks.Tag01VMVeryAmple.IsRelativelyVeryAmple S.f L)
     (hd : 2 ≤ invertibleCurveDegree S.k S.f (le_of_eq S.dimension_one) L)
     [hFq : ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨S.X.presheaf,
@@ -85,7 +85,7 @@ theorem nonempty_generatingSections_dualizing_tensorSheaf_of_isoAlgebraicClosure
             S.X.ringCatSheaf.property⟩).obj
         (Stacks.Duality.dualizingSheafOverField S.f)).obj L)).GeneratingSections := by
   let : SheafOfModules.IsInvertible S.algebraicClosure.X.presheaf
-      S.algebraicClosure.X.ringCatSheaf.2
+      S.algebraicClosure.X.ringCatSheaf.property
       ((Scheme.Modules.pullback S.algebraicClosureProj).obj L) :=
     S.isInvertible_pullback_baseChangeProj (AlgebraicClosure S.k) L
   obtain ⟨G⟩ := S.algebraicClosure.nonempty_generatingSections_dualizing_tensorSheaf_of_isAlgClosed

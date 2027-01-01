@@ -127,7 +127,7 @@ noncomputable def restrictHom {M N : PresheafOfModules.{w} R} (φ : M ⟶ N)
 theorem restrictHom_app_coe {M N : PresheafOfModules.{w} R} (φ : M ⟶ N)
     {P : M.Submodule} {Q : N.Submodule}
     (h : ∀ (X : Cᵒᵖ) (s : M.obj X), s ∈ P.obj X → φ.app X s ∈ Q.obj X)
-    (X : Cᵒᵖ) (s : P.obj X) : ((restrictHom φ h).app X s).1 = φ.app X s.1 :=
+    (X : Cᵒᵖ) (s : P.obj X) : ((restrictHom φ h).app X s).val = φ.app X s.val :=
   rfl
 
 /-- The restriction of a morphism to submodules is the morphism itself on sections. -/

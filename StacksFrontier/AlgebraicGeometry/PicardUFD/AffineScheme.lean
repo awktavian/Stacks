@@ -59,18 +59,18 @@ Picard group is trivial.** This is
 `Stacks.PicardUFD.isTrivial_of_isInvertible_spec` carried across `Z ≅ Spec Γ(Z, 𝒪_Z)`. -/
 public theorem isTrivial_of_isInvertible_of_isAffine (Z : Scheme.{u}) [IsAffine Z]
     [Subsingleton (CommRing.Pic Γ(Z, ⊤))] (L : Z.Modules)
-    [Stacks.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.2 L] :
+    [Stacks.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property L] :
     AlgebraicGeometry.SheafOfModules.IsTrivial Z.presheaf Z.ringCatSheaf.property L := by
   have hoiH : IsOpenImmersion Z.isoSpec.hom := IsOpenImmersion.of_isIso Z.isoSpec.hom
   have hoiI : IsOpenImmersion Z.isoSpec.inv := IsOpenImmersion.of_isIso Z.isoSpec.inv
   set e : Z.Modules ≌ (Spec Γ(Z, ⊤)).Modules :=
     Stacks.AlgebraicGeometry.CoherenceCriteria.restrictEquiv Z.isoSpec with he
   have hinv : Stacks.SheafOfModules.IsInvertible (Spec Γ(Z, ⊤)).presheaf
-      (Spec Γ(Z, ⊤)).ringCatSheaf.2 (e.functor.obj L) := by
+      (Spec Γ(Z, ⊤)).ringCatSheaf.property (e.functor.obj L) := by
     -- the type ascription pins the spelling of the pullback functor: `Scheme.Modules.pullback`
     -- and `modulePullback` are equal by `rfl` but give `IsInvertible` two instance keys.
     have h1 : Stacks.SheafOfModules.IsInvertible (Spec Γ(Z, ⊤)).presheaf
-        (Spec Γ(Z, ⊤)).ringCatSheaf.2 ((Scheme.Modules.pullback Z.isoSpec.inv).obj L) :=
+        (Spec Γ(Z, ⊤)).ringCatSheaf.property ((Scheme.Modules.pullback Z.isoSpec.inv).obj L) :=
       RingedSpaceModuleAdjunction.modulePullback_isInvertible_scheme Z.isoSpec.inv L
     exact Stacks.SheafOfModules.isInvertible_of_iso _ _
       ((Scheme.Modules.restrictFunctorIsoPullback Z.isoSpec.inv).app L).symm
@@ -82,7 +82,7 @@ public theorem isTrivial_of_isInvertible_of_isAffine (Z : Scheme.{u}) [IsAffine 
 functions has trivial Picard group are free of rank one.** -/
 public theorem nonempty_linearEquiv_appTop_of_isInvertible_of_isAffine (Z : Scheme.{u})
     [IsAffine Z] [Subsingleton (CommRing.Pic Γ(Z, ⊤))] (L : Z.Modules)
-    [Stacks.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.2 L] :
+    [Stacks.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property L] :
     Nonempty (Γ(L, (⊤ : Z.Opens)) ≃ₗ[Γ(Z, ⊤)] Γ(Z, ⊤)) :=
   Stacks.AlgebraicGeometry.PicardBaseChange.nonempty_linearEquiv_appTop_of_isTrivial Z L
     (isTrivial_of_isInvertible_of_isAffine Z L)

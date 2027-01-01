@@ -46,6 +46,16 @@ perfect `G` and of `Ψ G` agree under the bijection of points of Stacks 03I5.
 * [Stacks Project, Tag 03I5](https://stacks.math.columbia.edu/tag/03I5)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.relocalizeModulesEquivalenceSE_functor_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -99,7 +109,7 @@ theorem finrank_restrictScalars_eq {k R R' : Type u} [Field k] [Ring R] [Ring R'
   refine congrArg Cardinal.toNat (rank_eq_of_equiv_equiv i
     (M := (ModuleCat.restrictScalars f).obj M) (M₁ := (ModuleCat.restrictScalars f').obj M')
     j hi fun r m => ?_)
-  show j (f r • m) = f' (e'.symm (ρ (f r))) • j m
+  change j (f r • m) = f' (e'.symm (ρ (f r))) • j m
   exact (hj (f r) m).trans (congrArg (· • j m) (e'.apply_symm_apply (ρ (f r))).symm)
 
 end SemilinearEquivalent
@@ -143,8 +153,8 @@ variable (B : BigFppfSite.{u}) (W S : Scheme.{u}) (hW : B.Contains W) (hS : B.Co
 /-- The morphism of a relocalized field-valued point is the extension of the morphism of the
 point, read through the identification of `Λ_h Spec(k)` with `Spec(k)` over `S`. -/
 theorem FieldValuedPoint.relocalize_toSpace {Y : AlgebraicSpaces B W hW}
-    (p : FieldValuedPoint B W hW Y.1) :
-    (FieldValuedPoint.relocalize B W S hW hS h Y.1 p).toSpace
+    (p : FieldValuedPoint B W hW Y.obj) :
+    (FieldValuedPoint.relocalize B W S hW hS h Y.obj p).toSpace
         (Y := relocalizeSpaceSE B W S hW hS h Y) =
       (CoherentSituation.relocalizeSchemeSpaceIso h p.siteObject).inv ≫
         relocalizeHomSE B W S hW hS h p.toSpace := by
@@ -155,24 +165,27 @@ theorem FieldValuedPoint.relocalize_toSpace {Y : AlgebraicSpaces B W hW}
 /-- **The sections of the cohomology of `Ψ M` over a chart are those of the cohomology of `M` over
 the extended chart.** -/
 theorem semilinearEquivalent_homology_rebaseDerived (X : AlgebraicSpaces B W hW)
-    (M : @DerivedCategory (Modules.{u, u} B S hS _ (relocalizeSpaceSE B W S hW hS h X).2) _ _
-      (HasDerivedCategory.standard _)) (n : ℤ) (U : SmallEtale B W hW X.1) :
+    (M : @DerivedCategory (Modules.{u, u} B S hS _ (relocalizeSpaceSE B W S hW hS h X).property) _ _
+      (HasDerivedCategory.standard _)) (n : ℤ) (U : SmallEtale B W hW X.obj) :
     letI := HasDerivedCategory.standard
-      (Modules.{u, u} B S hS _ (relocalizeSpaceSE B W S hW hS h X).2)
-    letI := HasDerivedCategory.standard (Modules.{u, u} B W hW X.1 X.2)
+      (Modules.{u, u} B S hS _ (relocalizeSpaceSE B W S hW hS h X).property)
+    letI := HasDerivedCategory.standard (Modules.{u, u} B W hW X.obj X.property)
     SemilinearEquivalent
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B W hW X.1 X.2).O).obj.obj
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B W hW X.obj X.property).O).obj.obj
         (op U))
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS _ (relocalizeSpaceSE B W S hW hS h X).2).O).obj.obj
-          (op ((SmallEtale.relocalizeEquivalence B W S hW hS h X.1).functor.obj U)))
+        (smallEtaleRingedSite B S hS _ (relocalizeSpaceSE B W S hW hS h X).property).O).obj.obj
+          (op ((SmallEtale.relocalizeEquivalence B W S hW hS h X.obj).functor.obj U)))
       (((DerivedCategory.homologyFunctor _ n).obj
-        ((rebaseDerived B W S hW hS h X.2 (relocalizeSpaceSE B W S hW hS h X).2).obj M)).val.obj
+        ((rebaseDerived B W S hW hS h X.property (relocalizeSpaceSE B W S hW hS h X).property).obj
+            M)).val.obj
           (op U))
       (((DerivedCategory.homologyFunctor _ n).obj M).val.obj
-        (op ((SmallEtale.relocalizeEquivalence B W S hW hS h X.1).functor.obj U))) := by
-  let := HasDerivedCategory.standard (Modules.{u, u} B S hS _ (relocalizeSpaceSE B W S hW hS h X).2)
-  let := HasDerivedCategory.standard (Modules.{u, u} B W hW X.1 X.2)
+        (op ((SmallEtale.relocalizeEquivalence B W S hW hS h X.obj).functor.obj U))) := by
+  let := HasDerivedCategory.standard (Modules.{u, u} B S hS _
+      (relocalizeSpaceSE B W S hW hS h X).property)
+  let := HasDerivedCategory.standard (Modules.{u, u} B W hW X.obj X.property)
   refine (SheafOfModules.semilinearEquivalent_of_iso
     ((StacksDraft.DerivedCategoryHomology.mapDerivedCategoryHomologyIso
       (rebaseRestriction B W S hW hS h X) n).app M) (op U)).trans ?_
@@ -180,15 +193,12 @@ theorem semilinearEquivalent_homology_rebaseDerived (X : AlgebraicSpaces B W hW)
 
 section Iso
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 variable {X X' : AlgebraicSpaces B S hS} (ι : X ≅ X')
 
 /-- **Direct image of modules along an isomorphism of algebraic spaces is an equivalence**, with
 quasi-inverse the direct image along the inverse isomorphism. -/
 def modulePushforwardEquivalenceOfIso :
-    Modules.{u, u} B S hS X.1 X.2 ≌ Modules.{u, u} B S hS X'.1 X'.2 :=
+    Modules.{u, u} B S hS X.obj X.property ≌ Modules.{u, u} B S hS X'.obj X'.property :=
   CategoryTheory.Equivalence.mk (modulePushforward B S hS ι.hom) (modulePushforward B S hS ι.inv)
     ((modulePushforwardIdIso B S hS X).symm ≪≫
       eqToIso (congrArg (modulePushforward B S hS) ι.hom_inv_id.symm) ≪≫
@@ -199,20 +209,23 @@ def modulePushforwardEquivalenceOfIso :
 
 /-- Direct image of modules along the inverse of an isomorphism of algebraic spaces is an
 equivalence. -/
-instance isEquivalence_modulePushforward_inv_of_algebraicSpacesIso :
+theorem isEquivalence_modulePushforward_inv_of_algebraicSpacesIso :
     (modulePushforward B S hS ι.inv).IsEquivalence :=
   (modulePushforwardEquivalenceOfIso B S hS ι).symm.isEquivalence_functor
+
+attribute [local instance]
+  AlgebraicGeometry.Space.isEquivalence_modulePushforward_inv_of_algebraicSpacesIso
 
 /-- **Derived pullback along an isomorphism is the direct image along the inverse, read on
 derived categories**: `Lι^* ≅ (ι⁻¹)_*`. -/
 def smallEtaleDerivedModulePullbackIsoMapDerivedOfIso :
-    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS X.1 X.2)
-    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS X'.1 X'.2)
+    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS X.obj X.property)
+    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS X'.obj X'.property)
     smallEtaleDerivedModulePullback B S hS ι.hom ≅
       (modulePushforward B S hS ι.inv).mapDerivedCategory :=
-  letI := HasDerivedCategory.standard (Modules.{u, u} B S hS X.1 X.2)
-  letI := HasDerivedCategory.standard (Modules.{u, u} B S hS X'.1 X'.2)
-  letI := isGrothendieckAbelian_modules B S hS X'.1 X'.2
+  letI := HasDerivedCategory.standard (Modules.{u, u} B S hS X.obj X.property)
+  letI := HasDerivedCategory.standard (Modules.{u, u} B S hS X'.obj X'.property)
+  letI := isGrothendieckAbelian_modules B S hS X'.obj X'.property
   ((smallEtaleDerivedAdjunction B S hS ι.inv).rightAdjointUniq
       (smallEtaleDerivedModulePullbackEquivalenceOfIso ι.symm).toAdjunction).symm ≪≫
     smallEtaleDerivedModulePushforwardIso B S hS ι.inv ≪≫
@@ -225,15 +238,15 @@ instance isIso_inv_hom_of_algebraicSpacesIso : IsIso ι.inv.hom :=
 
 /-- The structure map of small-chart base change along an isomorphism is an isomorphism on every
 chart. -/
-theorem bijective_smallBaseChangeSharp_app_of_iso (c : SmallEtale B S hS X.1) :
+theorem bijective_smallBaseChangeSharp_app_of_iso (c : SmallEtale B S hS X.obj) :
     Function.Bijective ((smallBaseChangeSharp B S hS ι.inv
       (Functor.relativelyRepresentable.of_isIso yoneda ι.inv.hom)).hom.app (op c)) := by
   let hrep := Functor.relativelyRepresentable.of_isIso yoneda ι.inv.hom
-  have hpb := hrep.isPullback c.1.hom
-  have : IsIso (yoneda.map (hrep.snd c.1.hom)) := hpb.isIso_snd_of_isIso
-  have : IsIso (hrep.snd c.1.hom) := isIso_of_fully_faithful yoneda _
-  show Function.Bijective ((forget₂ CommRingCat.{u} RingCat.{u}).map
-    (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (hrep.snd c.1.hom)).op))
+  have hpb := hrep.isPullback c.obj.hom
+  have : IsIso (yoneda.map (hrep.snd c.obj.hom)) := hpb.isIso_snd_of_isIso
+  have : IsIso (hrep.snd c.obj.hom) := isIso_of_fully_faithful yoneda _
+  change Function.Bijective ((forget₂ CommRingCat.{u} RingCat.{u}).map
+    (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (hrep.snd c.obj.hom)).op))
   exact (ConcreteCategory.bijective_of_isIso _)
 
 /-- **Sections of the cohomology of a derived pullback along an isomorphism**: over a chart `c` of
@@ -242,7 +255,7 @@ theorem bijective_smallBaseChangeSharp_app_of_iso (c : SmallEtale B S hS X.1) :
 theorem semilinearEquivalent_homology_pullback_of_iso
     (K : @DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X')) _ _
       (HasDerivedCategory.standard (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X'))))
-    (n : ℤ) (c : SmallEtale B S hS X.1) :
+    (n : ℤ) (c : SmallEtale B S hS X.obj) :
     letI := HasDerivedCategory.standard
       (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))
     letI := HasDerivedCategory.standard
@@ -256,8 +269,8 @@ theorem semilinearEquivalent_homology_pullback_of_iso
         (Functor.relativelyRepresentable.of_isIso yoneda ι.inv.hom)).obj c))) := by
   let := HasDerivedCategory.standard (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))
   let := HasDerivedCategory.standard (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X'))
-  let := HasDerivedCategory.standard (Modules.{u, u} B S hS X.1 X.2)
-  let := HasDerivedCategory.standard (Modules.{u, u} B S hS X'.1 X'.2)
+  let := HasDerivedCategory.standard (Modules.{u, u} B S hS X.obj X.property)
+  let := HasDerivedCategory.standard (Modules.{u, u} B S hS X'.obj X'.property)
   let hrep := Functor.relativelyRepresentable.of_isIso yoneda ι.inv.hom
   refine (SheafOfModules.semilinearEquivalent_of_iso ((DerivedCategory.homologyFunctor _ n).mapIso
     ((smallEtaleDerivedModulePullbackIsoMapDerivedOfIso B S hS ι).app K)) (op c)).trans ?_
@@ -271,10 +284,10 @@ theorem semilinearEquivalent_homology_pullback_of_iso
 
 end Iso
 
-section Betti
+attribute [local instance]
+  AlgebraicGeometry.Space.isEquivalence_modulePushforward_inv_of_algebraicSpacesIso
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-attribute [local instance 5000] SheafOfModules.instAbelian
+section Betti
 
 /-- The base change of the identity chart of `Spec(k)` over `S` along `Λ_h Spec(k) ≅ Spec(k)` is
 the extension of the identity chart of `Spec(k)` over `W`. -/
@@ -287,21 +300,21 @@ def rebaseIdChartIso (V : BigFppfOver B W hW) :
         (idChart B W hW V) := by
   let σ := CoherentSituation.relocalizeSchemeSpaceIso h V
   let hrep := Functor.relativelyRepresentable.of_isIso yoneda σ.symm.inv.hom
-  have hpb := hrep.isPullback (idChart B S hS ((Over.map h).obj V)).1.hom
-  haveI : IsIso (yoneda.map (hrep.snd (idChart B S hS ((Over.map h).obj V)).1.hom)) :=
+  have hpb := hrep.isPullback (idChart B S hS ((Over.map h).obj V)).obj.hom
+  haveI : IsIso (yoneda.map (hrep.snd (idChart B S hS ((Over.map h).obj V)).obj.hom)) :=
     hpb.isIso_snd_of_isIso
-  have hiso : IsIso (hrep.snd (idChart B S hS ((Over.map h).obj V)).1.hom) :=
+  have hiso : IsIso (hrep.snd (idChart B S hS ((Over.map h).obj V)).obj.hom) :=
     isIso_of_fully_faithful yoneda _
   refine ObjectProperty.isoMk _ (CostructuredArrow.isoMk
-    (@asIso _ _ _ _ (hrep.snd (idChart B S hS ((Over.map h).obj V)).1.hom) hiso) ?_)
+    (@asIso _ _ _ _ (hrep.snd (idChart B S hS ((Over.map h).obj V)).obj.hom) hiso) ?_)
   have e1 : relocalizeChart B W S hW hS h (𝟙 (yoneda.obj V)) = σ.inv.hom := by
     rw [relocalizeChart, CategoryTheory.Functor.map_id, Category.comp_id]
     rfl
-  have e2 : hrep.fst (idChart B S hS ((Over.map h).obj V)).1.hom ≫ σ.hom.hom =
-      yoneda.map (hrep.snd (idChart B S hS ((Over.map h).obj V)).1.hom) :=
+  have e2 : hrep.fst (idChart B S hS ((Over.map h).obj V)).obj.hom ≫ σ.hom.hom =
+      yoneda.map (hrep.snd (idChart B S hS ((Over.map h).obj V)).obj.hom) :=
     hpb.w.trans (Category.comp_id _)
   have e3 : σ.hom.hom ≫ σ.inv.hom = 𝟙 _ := congrArg (fun f => f.hom) σ.hom_inv_id
-  change yoneda.map (hrep.snd (idChart B S hS ((Over.map h).obj V)).1.hom) ≫
+  change yoneda.map (hrep.snd (idChart B S hS ((Over.map h).obj V)).obj.hom) ≫
     relocalizeChart B W S hW hS h (𝟙 (yoneda.obj V)) = hrep.fst _
   rw [e1, ← e2]
   exact (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) e3).trans (Category.comp_id _))
@@ -309,7 +322,7 @@ def rebaseIdChartIso (V : BigFppfOver B W hW) :
 /-- The map from the field of definition of a field-valued point to the sections of the structure
 sheaf of `Spec(k)` over its identity chart is bijective. -/
 theorem FieldValuedPoint.bijective_fieldToSections {T : Scheme.{u}} {hT : B.Contains T}
-    {Z : AlgebraicSpaces B T hT} (q : FieldValuedPoint B T hT Z.1) :
+    {Z : AlgebraicSpaces B T hT} (q : FieldValuedPoint B T hT Z.obj) :
     Function.Bijective q.fieldToSections.hom :=
   ConcreteCategory.bijective_of_isIso
     ((forget₂ CommRingCat RingCat).map (Scheme.ΓSpecIso (.of q.carrier)).inv)
@@ -322,15 +335,16 @@ theorem derivedFibreBettiAt_rebaseDerived (Y : AlgebraicSpaces B W hW)
       (relocalizeSpaceSE B W S hW hS h Y))) _ _ (HasDerivedCategory.standard
         (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS
           (relocalizeSpaceSE B W S hW hS h Y)))))
-    (n : ℤ) (p : FieldValuedPoint B W hW Y.1) :
+    (n : ℤ) (p : FieldValuedPoint B W hW Y.obj) :
     derivedFibreBettiAt Y
-        ((rebaseDerived B W S hW hS h Y.2 (relocalizeSpaceSE B W S hW hS h Y).2).obj G) n p =
+        ((rebaseDerived B W S hW hS h Y.property
+            (relocalizeSpaceSE B W S hW hS h Y).property).obj G) n p =
       derivedFibreBettiAt (relocalizeSpaceSE B W S hW hS h Y) G n
-        (FieldValuedPoint.relocalize B W S hW hS h Y.1 p) := by
+        (FieldValuedPoint.relocalize B W S hW hS h Y.obj p) := by
   let V := p.siteObject
   let φ : (schemeSpaceFunctor B W hW).obj V ⟶ Y := p.toSpace
   have hφ : yoneda.relativelyRepresentable φ.hom :=
-    Functor.relativelyRepresentable.diag_iff.mp Y.2.diagonal_representable φ.hom
+    Functor.relativelyRepresentable.diag_iff.mp Y.property.diagonal_representable φ.hom
   let σ := CoherentSituation.relocalizeSchemeSpaceIso h V
   let M := (smallEtaleDerivedModulePullback B S hS (relocalizeHomSE B W S hW hS h φ)).obj G
   have a1 := SheafOfModules.semilinearEquivalent_of_iso
@@ -353,7 +367,7 @@ theorem derivedFibreBettiAt_rebaseDerived (Y : AlgebraicSpaces B W hW)
   refine SemilinearEquivalent.finrank_restrictScalars_eq _ _
     (FieldValuedPoint.bijective_fieldToSections B (Z := Y) p)
     (FieldValuedPoint.bijective_fieldToSections B (Z := relocalizeSpaceSE B W S hW hS h Y)
-      (FieldValuedPoint.relocalize B W S hW hS h Y.1 p)) ?_
+      (FieldValuedPoint.relocalize B W S hW hS h Y.obj p)) ?_
   exact a1.trans (a2.trans (b3.trans (b2.symm.trans b1.symm)))
 
 /-- **The derived-fibre Euler characteristic along the change of base scheme**: for a perfect
@@ -366,15 +380,16 @@ theorem derivedFibreEuler_rebaseDerived (Y : AlgebraicSpaces B W hW)
           (relocalizeSpaceSE B W S hW hS h Y)))))
     (hG : letI := HasDerivedCategory.standard
             (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
-              (smallEtaleRingedSite B S hS _ (relocalizeSpaceSE B W S hW hS h Y).2).O))
-      (smallEtaleRingedSite B S hS _ (relocalizeSpaceSE B W S hW hS h Y).2).IsPerfect G)
-    (x : points B W hW Y.1) :
+              (smallEtaleRingedSite B S hS _ (relocalizeSpaceSE B W S hW hS h Y).property).O))
+      (smallEtaleRingedSite B S hS _ (relocalizeSpaceSE B W S hW hS h Y).property).IsPerfect G)
+    (x : points B W hW Y.obj) :
     derivedFibreEuler Y
-        ((rebaseDerived B W S hW hS h Y.2 (relocalizeSpaceSE B W S hW hS h Y).2).obj G) x =
+        ((rebaseDerived B W S hW hS h Y.property
+            (relocalizeSpaceSE B W S hW hS h Y).property).obj G) x =
       derivedFibreEuler (relocalizeSpaceSE B W S hW hS h Y) G
-        (pointsRelocalize B W S hW hS h Y.1 x) := by
-  have hx : pointsRelocalize B W S hW hS h Y.1 x =
-      (FieldValuedPoint.relocalize B W S hW hS h Y.1 (Quot.out x)).class B S hS _ := by
+        (pointsRelocalize B W S hW hS h Y.obj x) := by
+  have hx : pointsRelocalize B W S hW hS h Y.obj x =
+      (FieldValuedPoint.relocalize B W S hW hS h Y.obj (Quot.out x)).class B S hS _ := by
     conv_lhs => rw [← Quot.out_eq x]
     rfl
   rw [hx, derivedFibreEuler_class B S hS (relocalizeSpaceSE B W S hW hS h Y) G

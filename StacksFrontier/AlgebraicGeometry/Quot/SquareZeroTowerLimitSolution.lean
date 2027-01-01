@@ -55,7 +55,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 transitions induced by `A_{n+1} ⟶ Aₙ`. -/
 abbrev towerIdealSystem :=
   Deformation.AlgebraExtension.InverseLimit.idealSystem.{u, u + 1, u}
-    (J := Space.SmallEtale.topology B S hS (towerSpace ξ 0).1) (towerRingSystem ξ)
+    (J := Space.SmallEtale.topology B S hS (towerSpace ξ 0).obj) (towerRingSystem ξ)
     (towerRingReduction ξ)
     (fun n => towerExtension ξ hsurj hsq e he n (𝟙 _))
     (fun n => towerRingSystemExtensionIso ξ hsurj hsq e he n (𝟙 _))
@@ -69,12 +69,12 @@ thickened base and the inclusion of `lim 𝒪_{X₀} ⊗ Iₙ` solves the proble
 def towerLimitSolution
     (φ : (towerProblem ξ hsurj hsq e cR hcR c eLimit hc).G ⟶
       limit (towerIdealSystem ξ hsurj hsq e he))
-    (hφ : ∀ (U : (Space.SmallEtale B S hS (towerSpace ξ 0).1)ᵒᵖ)
+    (hφ : ∀ (U : (Space.SmallEtale B S hS (towerSpace ξ 0).obj)ᵒᵖ)
       (a : (towerProblem ξ hsurj hsq e cR hcR c eLimit hc).I.val.obj U),
       (towerProblemLimitBaseMap ξ c hsurj hsq e cR hcR eLimit hc).hom.app U
           ((towerProblem ξ hsurj hsq e cR hcR c eLimit hc).idealInclusion.val.app U a) =
         (Deformation.AlgebraExtension.InverseLimit.kernelInclusion.{u, u + 1, u}
-          (J := Space.SmallEtale.topology B S hS (towerSpace ξ 0).1) (towerRingSystem ξ)
+          (J := Space.SmallEtale.topology B S hS (towerSpace ξ 0).obj) (towerRingSystem ξ)
           (towerRingReduction ξ) (fun n => towerExtension ξ hsurj hsq e he n (𝟙 _))
           (fun n => towerRingSystemExtensionIso ξ hsurj hsq e he n (𝟙 _))
           (fun n =>
@@ -89,7 +89,7 @@ def towerLimitSolution
   baseMap := towerProblemLimitBaseMap ξ c hsurj hsq e cR hcR eLimit hc
   baseMap_reduction := towerProblemLimitBaseMap_reduction ξ c hsurj hsq e cR hcR eLimit hc
   kernelInclusion := Deformation.AlgebraExtension.InverseLimit.kernelInclusion.{u, u + 1, u}
-          (J := Space.SmallEtale.topology B S hS (towerSpace ξ 0).1) (towerRingSystem ξ)
+          (J := Space.SmallEtale.topology B S hS (towerSpace ξ 0).obj) (towerRingSystem ξ)
     (towerRingReduction ξ) (fun n => towerExtension ξ hsurj hsq e he n (𝟙 _))
     (fun n => towerRingSystemExtensionIso ξ hsurj hsq e he n (𝟙 _))
     (fun n => towerRingSystemExtensionIso_hom_comp_reduction ξ hsurj hsq e he n (𝟙 _))

@@ -60,6 +60,13 @@ statement itself.
 * [Stacks Project, Tag 07MW](https://stacks.math.columbia.edu/tag/07MW)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
@@ -90,8 +97,8 @@ private lemma isIso_cokernelπ_ι_of_obj_eq_bot {X : Scheme.{u}}
     (h : ∀ W, N.obj W = ⊥) : IsIso (cokernel.π N.ι) := by
   refine cokernel.π_of_zero ?_
   ext W s
-  have hs : s.1 ∈ N.obj W := s.2
-  show s.1 = 0
+  have hs : s.val ∈ N.obj W := s.property
+  change s.val = 0
   exact (Submodule.mem_bot _).mp ((h W).le hs)
 
 /-- **The universal relative derivation kills every global section of the base**, restricted to
@@ -149,11 +156,11 @@ section Generated
 
 variable {I : Ideal Γ(Y, ⊤)} (γ : DividedPowers I)
   (hgen : ∀ U : T.scheme.affineOpens,
-    Ideal.map (f.appLE ⊤ U.1 (le_preimage_top f U.1)).hom I =
-      sectionIdeal T.scheme.sheaf T.ideal (op U.1))
+    Ideal.map (f.appLE ⊤ U.val (le_preimage_top f U.val)).hom I =
+      sectionIdeal T.scheme.sheaf T.ideal (op U.val))
   (hdp : ∀ U : T.scheme.affineOpens,
-    DividedPowers.IsDPMorphism γ (T.dividedPowers.dividedPowers (op U.1))
-      (f.appLE ⊤ U.1 (le_preimage_top f U.1)).hom)
+    DividedPowers.IsDPMorphism γ (T.dividedPowers.dividedPowers (op U.val))
+      (f.appLE ⊤ U.val (le_preimage_top f U.val)).hom)
 
 include hgen hdp
 
@@ -163,11 +170,11 @@ derivative of `δ_{n+1} (φ a) = φ (γ_{n+1} a)` vanish, because they are pulle
 the passage from the generators to the whole ideal is
 `Crystalline.dpRelation_mem_of_mem_span`. -/
 theorem dpRelationSection_eq_zero_of_isAffineOpen (U : T.scheme.affineOpens)
-    (x : ↥(sectionIdeal T.scheme.sheaf T.ideal (op U.1))) (n : ℕ) :
-    dpRelationSection T Y f U.1 x n = 0 :=
+    (x : ↥(sectionIdeal T.scheme.sheaf T.ideal (op U.val))) (n : ℕ) :
+    dpRelationSection T Y f U.val x n = 0 :=
   dpRelation_eq_zero_of_isDPMorphism (hdp U) (hgen U)
     (fun a b ↦ (Scheme.Hom.universalRelativeDerivation f).d_mul a b)
-    (universalRelativeDerivation_d_appLE_top T Y f U.1) x.2 n
+    (universalRelativeDerivation_d_appLE_top T Y f U.val) x.property n
 
 /-- **The divided power relations vanish over every open.**  Each affine open of the source is
 covered by the affine case, the relations are stable under restriction, and `Ω_{T/Y}` is a
@@ -177,7 +184,7 @@ theorem dpRelationSection_eq_zero (W : T.scheme.Opens)
     dpRelationSection T Y f W x n = 0 := by
   refine eq_zero_of_locally_eq_zero T Y f W _ fun p hp ↦ ?_
   obtain ⟨_, ⟨U, hU, rfl⟩, hpU, hUW⟩ :=
-    T.scheme.isBasis_affineOpens.exists_subset_of_mem_open hp W.2
+    T.scheme.isBasis_affineOpens.exists_subset_of_mem_open hp W.is_open'
   have hUW' : U ≤ W := hUW
   refine ⟨U, hUW', hpU, ?_⟩
   rw [map_dpRelationSection T Y f (homOfLE hUW').op x n]
@@ -239,13 +246,13 @@ include prime_nilpotent cartesian
 divided power ideal of the base**, at the spelling `Scheme.Hom.appLE` of the map on sections.
 This is `Crystalline.GlobalCrystallineSituation.ideal_map_appTop_restrict`. -/
 theorem smoothLifting_ideal_map_appLE_top (U : Y.affineOpens) :
-    Ideal.map (toBase.appLE ⊤ U.1 (le_preimage_top toBase U.1)).hom
+    Ideal.map (toBase.appLE ⊤ U.val (le_preimage_top toBase U.val)).hom
         (base.S.ideal.obj (op (⊤ : base.S.scheme.Opens))) =
       sectionIdeal
         (smoothLiftingDividedPowerScheme base prime_nilpotent Y toBase toY cartesian).scheme.sheaf
         (smoothLiftingDividedPowerScheme base prime_nilpotent Y toBase toY cartesian).ideal
-        (op U.1) := by
-  rw [appLE_top_hom' toBase U.1]
+        (op U.val) := by
+  rw [appLE_top_hom' toBase U.val]
   exact ideal_map_appTop_restrict base prime_nilpotent Y toBase toY cartesian U
 
 /-- **On a smooth lifting the map on sections from the global sections of the base is a divided
@@ -254,10 +261,10 @@ power morphism**, at the spelling `Scheme.Hom.appLE`.  This is
 theorem smoothLifting_isDPMorphism_appLE_top (U : Y.affineOpens) :
     DividedPowers.IsDPMorphism (base.S.dividedPowers.dividedPowers (op ⊤))
       ((smoothLiftingDividedPowerScheme base prime_nilpotent Y toBase toY
-        cartesian).dividedPowers.dividedPowers (op U.1))
-      (toBase.appLE ⊤ U.1 (le_preimage_top toBase U.1)).hom :=
+        cartesian).dividedPowers.dividedPowers (op U.val))
+      (toBase.appLE ⊤ U.val (le_preimage_top toBase U.val)).hom :=
   isDPMorphism_appLE base prime_nilpotent Y toBase toY cartesian
-    ⟨⊤, isAffineOpen_top base.S.scheme⟩ U (le_preimage_top toBase U.1)
+    ⟨⊤, isAffineOpen_top base.S.scheme⟩ U (le_preimage_top toBase U.val)
 
 /-- **On a smooth lifting the subsheaf of divided power relations is zero.**  The divided power
 ideal is generated over every affine open by the divided power ideal of the affine base, and the

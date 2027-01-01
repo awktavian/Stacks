@@ -118,7 +118,7 @@ variable (D : AlgebraicGeometry.Stack.VersalSituation.{u, w})
       (AlgebraicGeometry.Scheme.completedLocalRing U.left u₀))) ≫
     U.left.fromSpecStalk u₀)
   (hbase : ξ.base.toS = g ≫ U.hom)
-  (r : xR.obj.1 ⟶ x)
+  (r : xR.obj.obj ⟶ x)
   (hr : D.𝒳.val.val.p.IsCartesian (D.𝒳.val.val.p.map r) r)
   (hrbase : HEq ((eqToHom (Deformation.Artin.chosenBase_eq D.B D.S D.hS
       D.𝒳.val.val.p xR.obj).symm ≫ D.𝒳.val.val.p.map r).left.hom ≫
@@ -344,7 +344,7 @@ theorem exists_algebra_of_formalBase_mem_range {S : Scheme.{u}}
       ((Spec.homEquiv (IsOpenImmersion.lift iΛ A.toS hrange)).hom)) =
       IsOpenImmersion.lift iΛ A.toS hrange :=
     Spec.homEquiv.symm_apply_apply _
-  show Spec.map (CommRingCat.ofHom
+  change Spec.map (CommRingCat.ofHom
       ((Spec.homEquiv (IsOpenImmersion.lift iΛ A.toS hrange)).hom)) ≫ iΛ = A.toS
   rw [hg]
   exact IsOpenImmersion.lift_fac iΛ A.toS hrange

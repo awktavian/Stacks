@@ -77,7 +77,6 @@ namespace Stacks.Chow.ProjectiveCompletion
 variable {X : Scheme.{u}} (𝒞 : X.Modules)
   [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u} 𝒞]
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 /-- **Lifting a germ killed by `u` to the kernel.** A germ at `ξ` of a section of
 `π^*(𝒞 ⊕ 𝒪_X)` which `u` sends to zero is the image of a germ of `𝒦`. -/

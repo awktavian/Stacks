@@ -62,22 +62,25 @@ noncomputable def omegaStalkCoconePush :
   ι :=
     { app := fun V => AddCommGrpCat.ofHom (AddMonoidHom.mk'
         (fun ω => (TopCat.Presheaf.germ (C := AddCommGrpCat.{u})
-            (differentialsPresheaf a₂.hom).presheaf ((Opens.map f).obj V.unop.1) y V.unop.2).hom
-          (differentialsMapPush f ψ R R₂ a₁ a₂ ρ ha (op V.unop.1) ω))
+            (differentialsPresheaf a₂.hom).presheaf ((Opens.map f).obj V.unop.val) y
+            V.unop.property).hom
+          (differentialsMapPush f ψ R R₂ a₁ a₂ ρ ha (op V.unop.val) ω))
         (fun ω ω' => (congrArg (TopCat.Presheaf.germ (C := AddCommGrpCat.{u})
-            (differentialsPresheaf a₂.hom).presheaf ((Opens.map f).obj V.unop.1) y V.unop.2).hom
-            (map_add (differentialsMapPush f ψ R R₂ a₁ a₂ ρ ha (op V.unop.1)) ω ω')).trans
+            (differentialsPresheaf a₂.hom).presheaf ((Opens.map f).obj V.unop.val) y
+            V.unop.property).hom
+            (map_add (differentialsMapPush f ψ R R₂ a₁ a₂ ρ ha (op V.unop.val)) ω ω')).trans
           (map_add _ _ _)))
       naturality := by
         intro V W g
         ext ω
         refine Eq.trans (congrArg (TopCat.Presheaf.germ (C := AddCommGrpCat.{u})
-            (differentialsPresheaf a₂.hom).presheaf ((Opens.map f).obj W.unop.1) y W.unop.2).hom
+            (differentialsPresheaf a₂.hom).presheaf ((Opens.map f).obj W.unop.val) y
+            W.unop.property).hom
           (differentialsMapPush_naturality f ψ R R₂ a₁ a₂ ρ ha
             ((OpenNhds.inclusion (f y)).op.map g) ω)) ?_
         exact TopCat.Presheaf.germ_res_apply (C := AddCommGrpCat.{u})
           (differentialsPresheaf a₂.hom).presheaf
-          ((Opens.map f).map ((OpenNhds.inclusion (f y)).map g.unop)) y W.unop.2 _ }
+          ((Opens.map f).map ((OpenNhds.inclusion (f y)).map g.unop)) y W.unop.property _ }
 
 include ha in
 /-- The map `(Ω[A₁/R])_{f y} → (Ω[A₂/R₂])_y` on the stalks of the sectionwise differentials

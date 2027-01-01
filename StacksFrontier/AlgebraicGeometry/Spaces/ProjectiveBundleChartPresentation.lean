@@ -39,7 +39,7 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
-  (E : Modules.{u, u} B S hS X.1 X.2) [hE : E.IsQuasicoherentOnSite]
+  (E : Modules.{u, u} B S hS X.obj X.property) [hE : E.IsQuasicoherentOnSite]
   (hfree : SheafOfModules.IsFiniteLocallyFreeOnSite E)
 
 /-- **The étale presentation `P = P_U/P_R` of the projective bundle by its chart bundles**: the
@@ -47,7 +47,7 @@ presenting scheme is the chart bundle over the presenting chart of `X`, the rela
 chart bundle over the relation chart, and the two projections the morphisms of chart bundles over
 the two legs of the relation. -/
 abbrev projectiveBundleChartPresentation :
-    Presentation B S hS (projectiveBundle E hfree).1 (projectiveBundle E hfree).2 where
+    Presentation B S hS (projectiveBundle E hfree).obj (projectiveBundle E hfree).property where
   U := (projectiveBundleChartFamily E hfree).site
     (presentationChart (projectiveBundlePresentation X))
   R := (projectiveBundleChartFamily E hfree).site

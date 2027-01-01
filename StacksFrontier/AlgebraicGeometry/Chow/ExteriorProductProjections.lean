@@ -85,11 +85,11 @@ theorem flat_pointClosurePullback_fst {S X Y : Scheme.{u}} [Subsingleton S] [IsI
 /-- The image of a generic point of the source of a flat morphism to an irreducible scheme is its
 generic point. -/
 private theorem base_genericPoints_eq_genericPoint {P Z : Scheme.{u}} (p : P ⟶ Z) [Flat p]
-    [IrreducibleSpace Z] (ξ : genericPoints P) : p.base ξ.1 = genericPoint Z := by
+    [IrreducibleSpace Z] (ξ : genericPoints P) : p.base ξ.val = genericPoint Z := by
   have hcomp := map_genericPoint_irreducibleComponent_eq_genericPoint p (genericPoints.component ξ)
-  have hgen : (genericPoints.component ξ).2.1.genericPoint = ξ.1 :=
-    ((genericPoints.component ξ).2.1.isGenericPoint_genericPoint
-      (isClosed_of_mem_irreducibleComponents _ (genericPoints.component ξ).2)).eq
+  have hgen : (genericPoints.component ξ).property.1.genericPoint = ξ.val :=
+    ((genericPoints.component ξ).property.1.isGenericPoint_genericPoint
+      (isClosed_of_mem_irreducibleComponents _ (genericPoints.component ξ).property)).eq
       (genericPoints.isGenericPoint ξ)
   rwa [hgen] at hcomp
 
@@ -101,7 +101,7 @@ theorem snd_genericPoint_pointClosurePullback {S X Y : Scheme.{u}} [Subsingleton
       (Closeds.closure ({x} : Set X))).comap (pullback.fst f g)).subscheme) :
     (pullback.snd f g).base
         (((Scheme.IdealSheafData.vanishingIdeal
-          (Closeds.closure ({x} : Set X))).comap (pullback.fst f g)).subschemeι.base ξ.1) =
+          (Closeds.closure ({x} : Set X))).comap (pullback.fst f g)).subschemeι.base ξ.val) =
       genericPoint Y := by
   let _ := flat_pointClosurePullback_snd f g x
   simpa using base_genericPoints_eq_genericPoint
@@ -117,7 +117,7 @@ theorem fst_genericPoint_pointClosurePullback {S X Y : Scheme.{u}} [Subsingleton
       (Closeds.closure ({y} : Set Y))).comap (pullback.snd f g)).subscheme) :
     (pullback.fst f g).base
         (((Scheme.IdealSheafData.vanishingIdeal
-          (Closeds.closure ({y} : Set Y))).comap (pullback.snd f g)).subschemeι.base ξ.1) =
+          (Closeds.closure ({y} : Set Y))).comap (pullback.snd f g)).subschemeι.base ξ.val) =
       genericPoint X := by
   let _ := flat_pointClosurePullback_fst f g y
   simpa using base_genericPoints_eq_genericPoint
@@ -187,7 +187,7 @@ private theorem flatPullbackWeight_eq_zero_of_ne (C : ChowSituation.{u}) {P X Y 
     (hgen : ∀ ξ : genericPoints ((Scheme.IdealSheafData.vanishingIdeal
       (Closeds.closure ({f.base z} : Set X))).comap f).subscheme,
       q.base (((Scheme.IdealSheafData.vanishingIdeal
-        (Closeds.closure ({f.base z} : Set X))).comap f).subschemeι.base ξ.1) = η)
+        (Closeds.closure ({f.base z} : Set X))).comap f).subschemeι.base ξ.val) = η)
     (hz : q.base z ≠ η) : flatPullbackWeight C sP f j z = 0 := by
   rw [flatPullbackWeight, closedSubschemeCycleCoeff]
   split
@@ -208,27 +208,27 @@ theorem flatPullbackFst_eq_exteriorProduct_fundamentalCycle (C : ChowSituation.{
     (hrel : AlgebraicGeometry.RelativeDimension (pullback.fst f g) d)
     (hd : relativeDimension C.dimensionFunction g (genericPoint Y) = (d : ℤ)) (r : ℤ)
     (α : CycleGroup C f r) :
-    (flatPullback C (pullback.fst f g ≫ f) f (pullback.fst f g) rfl d hrel r α).1 =
+    (flatPullback C (pullback.fst f g ≫ f) f (pullback.fst f g) rfl d hrel r α).val =
       (exteriorProduct C f g r (d : ℤ) α
-        (cycleAssociatedToClosedSubscheme C g (𝟙 Y) (d : ℤ))).1 := by
+        (cycleAssociatedToClosedSubscheme C g (𝟙 Y) (d : ℤ))).val := by
   ext z
-  rw [show (flatPullback C (pullback.fst f g ≫ f) f (pullback.fst f g) rfl d hrel r α).1 z =
-    α.1 ((pullback.fst f g).base z) *
+  rw [show (flatPullback C (pullback.fst f g ≫ f) f (pullback.fst f g) rfl d hrel r α).val z =
+    α.val ((pullback.fst f g).base z) *
       flatPullbackWeight C (pullback.fst f g ≫ f) (pullback.fst f g) (r + (d : ℤ)) z from rfl,
     show (exteriorProduct C f g r (d : ℤ) α
-        (cycleAssociatedToClosedSubscheme C g (𝟙 Y) (d : ℤ))).1 z =
-      α.1 ((pullback.fst f g).base z) *
-        (cycleAssociatedToClosedSubscheme C g (𝟙 Y) (d : ℤ)).1 ((pullback.snd f g).base z) *
+        (cycleAssociatedToClosedSubscheme C g (𝟙 Y) (d : ℤ))).val z =
+      α.val ((pullback.fst f g).base z) *
+        (cycleAssociatedToClosedSubscheme C g (𝟙 Y) (d : ℤ)).val ((pullback.snd f g).base z) *
         exteriorProductWeight C f g (r + (d : ℤ)) ((pullback.fst f g).base z)
           ((pullback.snd f g).base z) z from rfl]
   by_cases hz : (pullback.snd f g).base z = genericPoint Y
-  · have hone : (cycleAssociatedToClosedSubscheme C g (𝟙 Y) (d : ℤ)).1
+  · have hone : (cycleAssociatedToClosedSubscheme C g (𝟙 Y) (d : ℤ)).val
         ((pullback.snd f g).base z) = 1 := by
       rw [hz]
       exact cycleAssociatedToClosedSubscheme_isIntegral_apply_genericPoint C g (𝟙 Y) (d : ℤ)
         (by simpa using hd)
     rw [hone, mul_one, hz, exteriorProductWeight_genericPoint_right]
-  · have hzero : (cycleAssociatedToClosedSubscheme C g (𝟙 Y) (d : ℤ)).1
+  · have hzero : (cycleAssociatedToClosedSubscheme C g (𝟙 Y) (d : ℤ)).val
         ((pullback.snd f g).base z) = 0 :=
       cycleAssociatedToClosedSubscheme_isIntegral_apply_of_ne C g (𝟙 Y) (d : ℤ)
         (by simpa using hz)
@@ -247,28 +247,28 @@ theorem flatPullbackSnd_eq_fundamentalCycle_exteriorProduct (C : ChowSituation.{
     (hd : relativeDimension C.dimensionFunction f (genericPoint X) = (d : ℤ)) (s : ℤ)
     (β : CycleGroup C g s) :
     (flatPullback C (pullback.fst f g ≫ f) g (pullback.snd f g) pullback.condition.symm d hrel s
-        β).1 =
+        β).val =
       (exteriorProduct C f g (d : ℤ) s
-        (cycleAssociatedToClosedSubscheme C f (𝟙 X) (d : ℤ)) β).1 := by
+        (cycleAssociatedToClosedSubscheme C f (𝟙 X) (d : ℤ)) β).val := by
   ext z
   rw [show (flatPullback C (pullback.fst f g ≫ f) g (pullback.snd f g) pullback.condition.symm d
-        hrel s β).1 z =
-    β.1 ((pullback.snd f g).base z) *
+        hrel s β).val z =
+    β.val ((pullback.snd f g).base z) *
       flatPullbackWeight C (pullback.fst f g ≫ f) (pullback.snd f g) (s + (d : ℤ)) z from rfl,
     show (exteriorProduct C f g (d : ℤ) s
-        (cycleAssociatedToClosedSubscheme C f (𝟙 X) (d : ℤ)) β).1 z =
-      (cycleAssociatedToClosedSubscheme C f (𝟙 X) (d : ℤ)).1 ((pullback.fst f g).base z) *
-        β.1 ((pullback.snd f g).base z) *
+        (cycleAssociatedToClosedSubscheme C f (𝟙 X) (d : ℤ)) β).val z =
+      (cycleAssociatedToClosedSubscheme C f (𝟙 X) (d : ℤ)).val ((pullback.fst f g).base z) *
+        β.val ((pullback.snd f g).base z) *
         exteriorProductWeight C f g ((d : ℤ) + s) ((pullback.fst f g).base z)
           ((pullback.snd f g).base z) z from rfl]
   by_cases hz : (pullback.fst f g).base z = genericPoint X
-  · have hone : (cycleAssociatedToClosedSubscheme C f (𝟙 X) (d : ℤ)).1
+  · have hone : (cycleAssociatedToClosedSubscheme C f (𝟙 X) (d : ℤ)).val
         ((pullback.fst f g).base z) = 1 := by
       rw [hz]
       exact cycleAssociatedToClosedSubscheme_isIntegral_apply_genericPoint C f (𝟙 X) (d : ℤ)
         (by simpa using hd)
     rw [hone, one_mul, hz, add_comm (d : ℤ) s, exteriorProductWeight_genericPoint_left]
-  · have hzero : (cycleAssociatedToClosedSubscheme C f (𝟙 X) (d : ℤ)).1
+  · have hzero : (cycleAssociatedToClosedSubscheme C f (𝟙 X) (d : ℤ)).val
         ((pullback.fst f g).base z) = 0 :=
       cycleAssociatedToClosedSubscheme_isIntegral_apply_of_ne C f (𝟙 X) (d : ℤ)
         (by simpa using hz)

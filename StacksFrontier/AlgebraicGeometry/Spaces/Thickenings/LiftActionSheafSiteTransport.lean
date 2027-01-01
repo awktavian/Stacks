@@ -97,9 +97,21 @@ hypothesis of a `True`-valued theorem.  What exceeds the 200,000 heartbeats is t
 proof `map_add φ.hom θ η`, because unifying an application of `Functor.map` of a `Type`-valued
 functor with an application of `FunLike.coe` drives `whnf` through the transport and the
 forgetful functor.  `AlgebraicGeometry.Space.liftActionSheafTransport_map_apply`, which is
-`rfl` and free, is what avoids that: rewriting with it puts all three occurrences in the
+cheap, is what avoids that: rewriting with it puts all three occurrences in the
 `FunLike` spelling before `map_add` is applied, so additivity is indeed one rewrite away at
 whatever spelling the consumer is working in.
+
+`AlgebraicGeometry.Space.liftActionSheafTransport_map_apply` holds by `rfl`, but it is not
+proved by `rfl`.  Its two sides are definitionally equal only through the sections of the acting
+sheaf, which are morphisms out of the inverse image `a^*Ω_{Y/Bb}` into the conormal module, and
+both of those are extensions of scalars, whose sections are sealed.  Checked as one equation of
+sections, the unifier first compares the base-changed charts and the sections of the internal
+hom structurally and unfolds the two extensions of scalars down to the seal again and again
+(about 660,000 heartbeats, against about 120,000 before the seal).  The proof therefore applies
+the morphism-level equation `AlgebraicGeometry.Space.liftActionSheafTransport_map` to the
+section, with the type of the morphisms written at the transported spelling, so that the
+remaining identification is the cheap one between the forgetful functor of abelian groups and
+`FunLike` coercion.
 
 The thickening hypothesis is used only for the equivalence of topoi.  The results about a chart
 presentation use the first-order hypothesis only through the presentation itself, which carries
@@ -143,9 +155,9 @@ variable {Bb X' Y : AlgebraicSpaces C S hS}
 étale site of the closed subspace `X ⊆ X'`: the acting sheaf is a sheaf of `𝒪_X`-modules, and
 forgetting the module structure of its sections leaves a sheaf of sets, because the forgetful
 functor of abelian groups preserves limits. -/
-def liftActionSheafTypeSheaf (Z : ClosedSubspaces C S hS X'.1) (q : Y ⟶ Bb)
-    (a : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS) ⟶ Y) :
-    Sheaf (SmallEtale.topology C S hS Z.1.toFunctor) (Type (u + 1)) :=
+def liftActionSheafTypeSheaf (Z : ClosedSubspaces C S hS X'.obj) (q : Y ⟶ Bb)
+    (a : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS) ⟶ Y) :
+    Sheaf (SmallEtale.topology C S hS Z.val.toFunctor) (Type (u + 1)) :=
   ⟨(liftActionSheaf C S hS Z q a).val.presheaf ⋙ forget AddCommGrpCat.{u + 1},
     Presheaf.isSheaf_comp_of_isSheaf _ _ _ (liftActionSheaf C S hS Z q a).isSheaf⟩
 
@@ -158,10 +170,10 @@ For a thickening `X ⊂ X'` the two small étale sheaf topoi are equivalent, by 
 this is the image of the acting sheaf under the inverse of that equivalence — concretely,
 restriction along base change of étale charts, so its sections over a chart `U'` of `X'` are the
 sections of the acting sheaf over `X ×_{X'} U'`. -/
-def liftActionSheafTransport (Z : ClosedSubspaces C S hS X'.1)
-    (hG : IsThickening C S hS X' Z.1) (q : Y ⟶ Bb)
-    (a : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS) ⟶ Y) :
-    Sheaf (SmallEtale.topology C S hS X'.1) (Type (u + 1)) :=
+def liftActionSheafTransport (Z : ClosedSubspaces C S hS X'.obj)
+    (hG : IsThickening C S hS X' Z.val) (q : Y ⟶ Bb)
+    (a : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS) ⟶ Y) :
+    Sheaf (SmallEtale.topology C S hS X'.obj) (Type (u + 1)) :=
   (smallEtaleSheafEquiv_of_isThickening C S hS hG).inverse.obj
     (liftActionSheafTypeSheaf C S hS Z q a)
 
@@ -169,34 +181,34 @@ def liftActionSheafTransport (Z : ClosedSubspaces C S hS X'.1)
 sections of the acting sheaf over the base-changed chart `X ×_{X'} U'`.**  The inverse of the
 comparison equivalence of a dense subsite is restriction along the functor of sites, so this
 holds on the nose. -/
-theorem liftActionSheafTransport_obj (Z : ClosedSubspaces C S hS X'.1)
-    (hG : IsThickening C S hS X' Z.1) (q : Y ⟶ Bb)
-    (a : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS) ⟶ Y)
-    (U' : SmallEtale C S hS X'.1) :
-    (liftActionSheafTransport C S hS Z hG q a).val.obj (op U') =
+theorem liftActionSheafTransport_obj (Z : ClosedSubspaces C S hS X'.obj)
+    (hG : IsThickening C S hS X' Z.val) (q : Y ⟶ Bb)
+    (a : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS) ⟶ Y)
+    (U' : SmallEtale C S hS X'.obj) :
+    (liftActionSheafTransport C S hS Z hG q a).obj.obj (op U') =
       (liftActionSheaf C S hS Z q a).val.obj
         (op ((thickeningChartBaseChange C S hS hG).obj U')) :=
   rfl
 
 /-- **The restriction maps of the transported acting sheaf are those of the acting sheaf along
 base change of charts**, again on the nose. -/
-theorem liftActionSheafTransport_map (Z : ClosedSubspaces C S hS X'.1)
-    (hG : IsThickening C S hS X' Z.1) (q : Y ⟶ Bb)
-    (a : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS) ⟶ Y)
-    {U' V' : SmallEtale C S hS X'.1} (m : V' ⟶ U') :
-    (liftActionSheafTransport C S hS Z hG q a).val.map m.op =
-      (liftActionSheafTypeSheaf C S hS Z q a).val.map
+theorem liftActionSheafTransport_map (Z : ClosedSubspaces C S hS X'.obj)
+    (hG : IsThickening C S hS X' Z.val) (q : Y ⟶ Bb)
+    (a : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS) ⟶ Y)
+    {U' V' : SmallEtale C S hS X'.obj} (m : V' ⟶ U') :
+    (liftActionSheafTransport C S hS Z hG q a).obj.map m.op =
+      (liftActionSheafTypeSheaf C S hS Z q a).obj.map
         ((thickeningChartBaseChange C S hS hG).map m).op :=
   rfl
 
 /-- The sections of the transported acting sheaf over an étale chart of `X'` are an abelian
 group: by `AlgebraicGeometry.Space.liftActionSheafTransport_obj` they are the sections of a sheaf
 of modules over the base-changed chart. -/
-instance liftActionSheafTransport_addCommGroup (Z : ClosedSubspaces C S hS X'.1)
-    (hG : IsThickening C S hS X' Z.1) (q : Y ⟶ Bb)
-    (a : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS) ⟶ Y)
-    (U' : SmallEtale C S hS X'.1) :
-    AddCommGroup ((liftActionSheafTransport C S hS Z hG q a).val.obj (op U')) :=
+instance liftActionSheafTransport_addCommGroup (Z : ClosedSubspaces C S hS X'.obj)
+    (hG : IsThickening C S hS X' Z.val) (q : Y ⟶ Bb)
+    (a : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS) ⟶ Y)
+    (U' : SmallEtale C S hS X'.obj) :
+    AddCommGroup ((liftActionSheafTransport C S hS Z hG q a).obj.obj (op U')) :=
   inferInstanceAs (AddCommGroup ((liftActionSheaf C S hS Z q a).val.presheaf.obj
     (op ((thickeningChartBaseChange C S hS hG).obj U'))))
 
@@ -204,22 +216,24 @@ instance liftActionSheafTransport_addCommGroup (Z : ClosedSubspaces C S hS X'.1)
 restriction map of the acting sheaf**, so the transport is a sheaf of abelian groups on the small
 étale site of `X'` and not merely a sheaf of sets: additivity of each restriction map is
 `map_add` of the morphism of abelian groups on the right. -/
-theorem liftActionSheafTransport_map_apply (Z : ClosedSubspaces C S hS X'.1)
-    (hG : IsThickening C S hS X' Z.1) (q : Y ⟶ Bb)
-    (a : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS) ⟶ Y)
-    {U' V' : SmallEtale C S hS X'.1} (m : V' ⟶ U')
-    (x : (liftActionSheafTransport C S hS Z hG q a).val.obj (op U')) :
-    (liftActionSheafTransport C S hS Z hG q a).val.map m.op x =
+theorem liftActionSheafTransport_map_apply (Z : ClosedSubspaces C S hS X'.obj)
+    (hG : IsThickening C S hS X' Z.val) (q : Y ⟶ Bb)
+    (a : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS) ⟶ Y)
+    {U' V' : SmallEtale C S hS X'.obj} (m : V' ⟶ U')
+    (x : (liftActionSheafTransport C S hS Z hG q a).obj.obj (op U')) :
+    (liftActionSheafTransport C S hS Z hG q a).obj.map m.op x =
       ((liftActionSheaf C S hS Z q a).val.presheaf.map
         ((thickeningChartBaseChange C S hS hG).map m).op).hom x :=
-  rfl
+  (congrArg (fun k : (liftActionSheafTransport C S hS Z hG q a).obj.obj (op U') ⟶
+      (liftActionSheafTransport C S hS Z hG q a).obj.obj (op V') ↦ k x)
+    (liftActionSheafTransport_map C S hS Z hG q a m)).trans rfl
 
 /-- **The transport loses nothing.**  The comparison equivalence of the two small étale sheaf
 topoi of a thickening carries the transported acting sheaf back to the acting sheaf, because it
 is an equivalence. -/
-def liftActionSheafTransportIso (Z : ClosedSubspaces C S hS X'.1)
-    (hG : IsThickening C S hS X' Z.1) (q : Y ⟶ Bb)
-    (a : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS) ⟶ Y) :
+def liftActionSheafTransportIso (Z : ClosedSubspaces C S hS X'.obj)
+    (hG : IsThickening C S hS X' Z.val) (q : Y ⟶ Bb)
+    (a : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS) ⟶ Y) :
     (smallEtaleSheafEquiv_of_isThickening C S hS hG).functor.obj
         (liftActionSheafTransport C S hS Z hG q a) ≅
       liftActionSheafTypeSheaf C S hS Z q a :=
@@ -230,9 +244,9 @@ def liftActionSheafTransportIso (Z : ClosedSubspaces C S hS X'.1)
 
 namespace ChartLiftPresentation
 
-variable {p : X' ⟶ Bb} {q : Y ⟶ Bb} {Z : ClosedSubspaces C S hS X'.1}
-  {a : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS) ⟶ Y}
-  {U' : SmallEtale C S hS X'.1} (P : ChartLiftPresentation C S hS p q a.hom U')
+variable {p : X' ⟶ Bb} {q : Y ⟶ Bb} {Z : ClosedSubspaces C S hS X'.obj}
+  {a : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS) ⟶ Y}
+  {U' : SmallEtale C S hS X'.obj} (P : ChartLiftPresentation C S hS p q a.hom U')
 
 /-- **The chart of `X` presented by a chart presentation at `U'` is the base change of `U'` along
 the inclusion of `X`.**  Both are étale charts of `X` fitting into a cartesian square over the
@@ -241,12 +255,12 @@ chart morphism of `U'` and the inclusion of `X`, so they are canonically isomorp
 The isomorphism is `CategoryTheory.IsPullback.isoIsPullback` taken in presheaves and pulled back
 along the Yoneda embedding, which is fully faithful; the triangle over `X` making it an
 isomorphism of charts is `CategoryTheory.IsPullback.isoIsPullback_hom_fst`. -/
-def subEtaleChartIso (hG : IsThickening C S hS X' Z.1) :
+def subEtaleChartIso (hG : IsThickening C S hS X' Z.val) :
     P.subEtaleChart ≅ (thickeningChartBaseChange C S hS hG).obj U' :=
-  (IsEtaleChart C S hS Z.1.toFunctor).isoMk
+  (IsEtaleChart C S hS Z.val.toFunctor).isoMk
     (CostructuredArrow.isoMk
       (yoneda.preimageIso (P.isPullback.flip.isoIsPullback _ _
-        ((isClosedImmersion_inclusion_of_isThickening C S hS hG).rep.isPullback U'.1.hom)))
+        ((isClosedImmersion_inclusion_of_isThickening C S hS hG).rep.isPullback U'.obj.hom)))
       (by
         rw [Functor.preimageIso_hom, Functor.map_preimage]
         exact IsPullback.isoIsPullback_hom_fst _ _ _ _))
@@ -260,15 +274,15 @@ at the chart of `X` that the presentation presents, moved to the base-changed ch
 `AlgebraicGeometry.Space.ChartLiftPresentation.subEtaleChartIso`, which is where the transported
 sheaf reads it.  Both sides are now indexed by the chart `U'` of `X'`, the chart over which the
 sheaf of lifts is read. -/
-def transportActionSectionEquiv (hG : IsThickening C S hS X' Z.1)
+def transportActionSectionEquiv (hG : IsThickening C S hS X' Z.val)
     (hw : (MorphismProperty.inverseImage
       (@Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme C S hS)).presheaf P.tgtChart)
     (hv : (MorphismProperty.inverseImage
       (@Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme C S hS)).presheaf P.bseChart) :
-    (liftActionSheafTransport C S hS Z hG q a).val.obj (op U') ≃ P.ActionSection :=
-  (((liftActionSheafTypeSheaf C S hS Z q a).val.mapIso
+    (liftActionSheafTransport C S hS Z hG q a).obj.obj (op U') ≃ P.ActionSection :=
+  (((liftActionSheafTypeSheaf C S hS Z q a).obj.mapIso
     (Iso.op (P.subEtaleChartIso C S hS hG))).toEquiv).trans
       (actionSectionEquiv C S hS P hw hv)
 
@@ -276,14 +290,14 @@ def transportActionSectionEquiv (hG : IsThickening C S hS X' Z.1)
 over `U'`**: the translate of the presented lift by the acting group element the section
 corresponds to.  Both the acting sheaf and the sheaf of lifts are now read at the same chart
 `U'` of the small étale site of `X'`. -/
-def translateTransportSection (hG : IsThickening C S hS X' Z.1)
+def translateTransportSection (hG : IsThickening C S hS X' Z.val)
     (hw : (MorphismProperty.inverseImage
       (@Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme C S hS)).presheaf P.tgtChart)
     (hv : (MorphismProperty.inverseImage
       (@Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme C S hS)).presheaf P.bseChart)
-    (θ : (liftActionSheafTransport C S hS Z hG q a).val.obj (op U')) :
+    (θ : (liftActionSheafTransport C S hS Z hG q a).obj.obj (op U')) :
     (liftsSubfunctor C S hS p q a.hom).toFunctor.obj (op U') :=
   P.translateActionSection (P.transportActionSectionEquiv C S hS hG hw hv θ)
 
@@ -294,7 +308,7 @@ action is free by
 by `AlgebraicGeometry.Space.ChartLiftPresentation.exists_translateActionSection_eq_of_isEtale`,
 and the chart-level identification of the acting group with the transported sheaf's sections is
 a bijection. -/
-theorem translateTransportSection_bijective (hG : IsThickening C S hS X' Z.1)
+theorem translateTransportSection_bijective (hG : IsThickening C S hS X' Z.val)
     (hw : (MorphismProperty.inverseImage
       (@Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme C S hS)).presheaf P.tgtChart)
@@ -312,27 +326,27 @@ theorem translateTransportSection_bijective (hG : IsThickening C S hS X' Z.1)
 /-- **The transported acting sheaf and the sheaf of lifts have the same sections over `U'`**,
 granted that the two charts of `q` of a presentation at `U'` are étale: the bijection is the
 action on the presented lift. -/
-def transportLiftsEquiv (hG : IsThickening C S hS X' Z.1)
+def transportLiftsEquiv (hG : IsThickening C S hS X' Z.val)
     (hw : (MorphismProperty.inverseImage
       (@Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme C S hS)).presheaf P.tgtChart)
     (hv : (MorphismProperty.inverseImage
       (@Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme C S hS)).presheaf P.bseChart) :
-    (liftActionSheafTransport C S hS Z hG q a).val.obj (op U') ≃
+    (liftActionSheafTransport C S hS Z hG q a).obj.obj (op U') ≃
       (liftsSubfunctor C S hS p q a.hom).toFunctor.obj (op U') :=
   Equiv.ofBijective _ (P.translateTransportSection_bijective C S hS hG hw hv)
 
 /-- The bijection of `AlgebraicGeometry.Space.ChartLiftPresentation.transportLiftsEquiv` is the
 action of the transported acting sheaf's sections on the presented lift. -/
-theorem transportLiftsEquiv_apply (hG : IsThickening C S hS X' Z.1)
+theorem transportLiftsEquiv_apply (hG : IsThickening C S hS X' Z.val)
     (hw : (MorphismProperty.inverseImage
       (@Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme C S hS)).presheaf P.tgtChart)
     (hv : (MorphismProperty.inverseImage
       (@Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme C S hS)).presheaf P.bseChart)
-    (θ : (liftActionSheafTransport C S hS Z hG q a).val.obj (op U')) :
+    (θ : (liftActionSheafTransport C S hS Z hG q a).obj.obj (op U')) :
     P.transportLiftsEquiv C S hS hG hw hv θ =
       P.translateTransportSection C S hS hG hw hv θ :=
   rfl
@@ -358,11 +372,11 @@ The thickening hypothesis the transport needs is derived from the first-order hy
 `AlgebraicGeometry.Space.IsNthOrderThickening.isThickening`, so nothing beyond
 `AlgebraicGeometry.Space.IsFirstOrderThickening` is assumed. -/
 theorem exists_chartLiftPresentation_transportSimplyTransitive_ofArrows (p : X' ⟶ Bb)
-    (q : Y ⟶ Bb) (Z : ClosedSubspaces C S hS X'.1)
-    (a : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS) ⟶ Y)
-    (hX : IsFirstOrderThickening C S hS X' Z.1) (U' : SmallEtale C S hS X'.1)
+    (q : Y ⟶ Bb) (Z : ClosedSubspaces C S hS X'.obj)
+    (a : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS) ⟶ Y)
+    (hX : IsFirstOrderThickening C S hS X' Z.val) (U' : SmallEtale C S hS X'.obj)
     (β : (liftsSubfunctor C S hS p q a.hom).toFunctor.obj (op U')) :
-    ∃ (I : Type u) (W : I → SmallEtale C S hS X'.1) (r : ∀ i, W i ⟶ U')
+    ∃ (I : Type u) (W : I → SmallEtale C S hS X'.obj) (r : ∀ i, W i ⟶ U')
       (P : ∀ i, ChartLiftPresentation C S hS p q a.hom (W i))
       (hw : ∀ i, (MorphismProperty.inverseImage
         (@Etale.{u} : MorphismProperty Scheme.{u})
@@ -374,7 +388,7 @@ theorem exists_chartLiftPresentation_transportSimplyTransitive_ofArrows (p : X' 
         (liftsSubfunctor C S hS p q a.hom).toFunctor.map (r i).op β) ∧
       (∀ i, Function.Bijective
         ((P i).translateTransportSection C S hS hX.isThickening (hw i) (hv i))) ∧
-      Sieve.ofArrows W r ∈ SmallEtale.topology C S hS X'.1 U' := by
+      Sieve.ofArrows W r ∈ SmallEtale.topology C S hS X'.obj U' := by
   obtain ⟨I, W, r, P, hval, hw, hv, hcov⟩ :=
     exists_chartLiftPresentation_liftSection_ofArrows C S hS p q a.hom hX U' β
   exact ⟨I, W, r, P, hw, hv, hval,

@@ -33,12 +33,12 @@ namespace Stacks.Drinfeld.SupersingularCurve
 /-- The image of `κ ∈ K` in the completion at `v` is integral if and only if `κ` lies in the
 valuation ring of `v`. -/
 public theorem coeRingHom_mem_integers_iff (v : Place K) (κ : K) :
-    v.coeRingHom κ ∈ v.integers ↔ κ ∈ v.1 := by
+    v.coeRingHom κ ∈ v.integers ↔ κ ∈ v.val := by
   rw [Place.integers, Valuation.mem_valuationSubring_iff, Place.valued_coeRingHom,
     ValuationSubring.valuation_le_one_iff]
 
 /-- A place `P₀` at which `x` vanishes. -/
-public theorem exists_P0 : ∃ v : Place K, x ∈ v.1 ∧ v.1.valuation x < 1 := by
+public theorem exists_P0 : ∃ v : Place K, x ∈ v.val ∧ v.val.valuation x < 1 := by
   obtain ⟨v, hv, hlt⟩ := exists_place_of_prime (f := X) prime_X
   exact ⟨v, hv, by simpa using hlt⟩
 
@@ -46,25 +46,25 @@ public theorem exists_P0 : ∃ v : Place K, x ∈ v.1 ∧ v.1.valuation x < 1 :=
 public def P0 : Place K := exists_P0.choose
 
 /-- `x` is integral at `P₀`. -/
-public theorem x_mem_P0 : x ∈ P0.1 := exists_P0.choose_spec.1
+public theorem x_mem_P0 : x ∈ P0.val := exists_P0.choose_spec.1
 
 /-- `x` lies in the maximal ideal of `P₀`. -/
-public theorem valuation_x_P0 : P0.1.valuation x < 1 := exists_P0.choose_spec.2
+public theorem valuation_x_P0 : P0.val.valuation x < 1 := exists_P0.choose_spec.2
 
 /-- `y` is integral at `P₀`. -/
-public theorem y_mem_P0 : y ∈ P0.1 := y_mem_of_x_mem x_mem_P0
+public theorem y_mem_P0 : y ∈ P0.val := y_mem_of_x_mem x_mem_P0
 
 /-- An element of the valuation ring of `P₀` has valuation at most `1`. -/
-public theorem valuation_le_one_P0 {z : K} (hz : z ∈ P0.1) : P0.1.valuation z ≤ 1 :=
+public theorem valuation_le_one_P0 {z : K} (hz : z ∈ P0.val) : P0.val.valuation z ≤ 1 :=
   (ValuationSubring.valuation_le_one_iff _ _).2 hz
 
 /-- If `m` lies in the maximal ideal of `P₀`, then `1 + m` has valuation `1` at `P₀`. -/
-public theorem valuation_one_add_P0 {m : K} (hm : P0.1.valuation m < 1) :
-    P0.1.valuation (1 + m) = 1 := by
+public theorem valuation_one_add_P0 {m : K} (hm : P0.val.valuation m < 1) :
+    P0.val.valuation (1 + m) = 1 := by
   rw [Valuation.map_add_eq_of_lt_left _ (by rwa [map_one]), map_one]
 
 /-- `x³ + x + 1` has valuation `1` at `P₀`. -/
-public theorem valuation_cub_P0 : P0.1.valuation (x ^ 3 + x + 1) = 1 := by
+public theorem valuation_cub_P0 : P0.val.valuation (x ^ 3 + x + 1) = 1 := by
   rw [add_comm, valuation_one_add_P0]
   refine lt_of_le_of_lt (Valuation.map_add _ _ _) (max_lt ?_ valuation_x_P0)
   rw [map_pow]
@@ -73,15 +73,15 @@ public theorem valuation_cub_P0 : P0.1.valuation (x ^ 3 + x + 1) = 1 := by
 /-- The automorphism `α` moves `P₀`. -/
 public theorem placeComap_alpha_P0_ne : placeComap alpha P0 ≠ P0 := by
   intro h
-  have hlt : ∀ z : K, z ≠ 0 → (P0.1.valuation z < 1 ↔ z⁻¹ ∉ P0.1) := by
+  have hlt : ∀ z : K, z ≠ 0 → (P0.val.valuation z < 1 ↔ z⁻¹ ∉ P0.val) := by
     intro z hz
     rw [← ValuationSubring.valuation_le_one_iff, map_inv₀, not_le,
-      one_lt_inv₀ (zero_lt_iff.2 ((Valuation.ne_zero_iff _).2 hz))]
-  have h1 : P0.1.valuation (x + 1) < 1 := by
+      one_lt_inv₀ (pos_iff_ne_zero.2 ((Valuation.ne_zero_iff _).2 hz))]
+  have h1 : P0.val.valuation (x + 1) < 1 := by
     rw [hlt _ x_add_one_ne_zero, ← alphaHom_x, ← alpha_apply, ← map_inv₀,
       ← mem_placeComap alpha, h]
     exact (hlt x x_ne_zero).1 valuation_x_P0
-  have h2 : P0.1.valuation 1 < 1 := by
+  have h2 : P0.val.valuation 1 < 1 := by
     have := lt_of_le_of_lt (Valuation.map_sub _ (x + 1) x) (max_lt h1 valuation_x_P0)
     rwa [add_sub_cancel_left] at this
   rw [map_one] at h2
@@ -155,8 +155,8 @@ public theorem zmod_two_mul_self_add (t : ZMod 2) : t * t + t = 0 := by revert t
 public theorem infPlace_ne_P0 : infPlace ≠ P0 := fun h => x_notMem_infPlace (h ▸ x_mem_P0)
 
 /-- An element `k` integral away from `P₀` with `x k` integral at `P₀` has `x k ∈ 𝔽₂ + 𝔽₂ x`. -/
-public theorem exists_eq_add_mul_x_of_mul_x_mem {k : K} (hv : ∀ v : Place K, v ≠ P0 → k ∈ v.1)
-    (hP : x * k ∈ P0.1) :
+public theorem exists_eq_add_mul_x_of_mul_x_mem {k : K} (hv : ∀ v : Place K, v ≠ P0 → k ∈ v.val)
+    (hP : x * k ∈ P0.val) :
     ∃ c d : ZMod 2, x * k = algebraMap (ZMod 2) K c + algebraMap (ZMod 2) K d * x := by
   refine eq_add_mul_x_of_mem _ (fun v hxv => ?_) (fun hz => ?_)
   · by_cases hvP : v = P0
@@ -170,7 +170,7 @@ public theorem exists_eq_add_mul_x_of_mul_x_mem {k : K} (hv : ∀ v : Place K, v
 
 /-- If `c y + c₂` lies in `𝔪_{P₀}` for `c, c₂ ∈ 𝔽₂`, then `c = c₂ = 0`. -/
 public theorem eq_zero_of_valuation_P0_lt {c c₂ : ZMod 2}
-    (hval : P0.1.valuation (algebraMap (ZMod 2) K c * y + algebraMap (ZMod 2) K c₂) < 1) :
+    (hval : P0.val.valuation (algebraMap (ZMod 2) K c * y + algebraMap (ZMod 2) K c₂) < 1) :
     c = 0 ∧ c₂ = 0 := by
   have hc : c = 0 := by
     rcases zmod_two_cases c with hc | hc
@@ -184,13 +184,13 @@ public theorem eq_zero_of_valuation_P0_lt {c c₂ : ZMod 2}
     have hprod : (y + algebraMap (ZMod 2) K c₂) * (y + algebraMap (ZMod 2) K c₂ + 1) =
         x ^ 3 + x + 1 := by
       linear_combination y_sq_add_y + hsq + (y * algebraMap (ZMod 2) K c₂) * two_eq_zero
-    have hv := congrArg P0.1.valuation hprod
+    have hv := congrArg P0.val.valuation hprod
     rw [map_mul, valuation_cub_P0] at hv
     have hle := valuation_le_one_P0 (add_mem (add_mem y_mem_P0 (algebraMap_mem_place P0 c₂))
-      P0.1.one_mem)
-    refine lt_irrefl (1 : P0.1.ValueGroup) ?_
-    calc (1 : P0.1.ValueGroup) = _ := hv.symm
-      _ ≤ P0.1.valuation (y + algebraMap (ZMod 2) K c₂) := mul_le_of_le_one_right' hle
+      P0.val.one_mem)
+    refine lt_irrefl (1 : P0.val.ValueGroup) ?_
+    calc (1 : P0.val.ValueGroup) = _ := hv.symm
+      _ ≤ P0.val.valuation (y + algebraMap (ZMod 2) K c₂) := mul_le_of_le_one_right' hle
       _ < 1 := hval
   subst hc
   rw [map_zero, zero_mul, zero_add] at hval
@@ -207,12 +207,12 @@ public theorem isLat_xE_of_forall_eq_algebraMap (κ : Fin 2 → K)
     IsLat xE (fun i => diag (ZMod 2) K (κ i)) := by
   obtain ⟨d₀, hd₀⟩ := h 0
   obtain ⟨d₁, hd₁⟩ := h 1
-  have hP : ∀ i, !![x, 0; y, 1] i 0 * κ 0 + !![x, 0; y, 1] i 1 * κ 1 ∈ P0.1 := by
+  have hP : ∀ i, !![x, 0; y, 1] i 0 * κ 0 + !![x, 0; y, 1] i 1 * κ 1 ∈ P0.val := by
     refine Fin.forall_fin_two.2 ⟨?_, ?_⟩
     · simpa [hd₀] using mul_mem x_mem_P0 (algebraMap_mem_place P0 d₀)
     · simpa [hd₀, hd₁] using add_mem (mul_mem y_mem_P0 (algebraMap_mem_place P0 d₀))
         (algebraMap_mem_place P0 d₁)
-  have hc : ∀ i, ∀ v : Place K, κ i ∈ v.1 := by
+  have hc : ∀ i, ∀ v : Place K, κ i ∈ v.val := by
     refine Fin.forall_fin_two.2 ⟨fun v => ?_, fun v => ?_⟩
     · rw [hd₀]
       exact algebraMap_mem_place v d₀
@@ -231,14 +231,14 @@ public theorem isLat_xE_iff (κ : Fin 2 → K) :
     IsLat xE (fun i => diag (ZMod 2) K (κ i)) ↔
       ∀ i, ∃ d : ZMod 2, κ i = algebraMap (ZMod 2) K d := by
   refine ⟨fun ⟨_, h⟩ => ?_, isLat_xE_of_forall_eq_algebraMap κ⟩
-  have hP : ∀ i, !![x, 0; y, 1] i 0 * κ 0 + !![x, 0; y, 1] i 1 * κ 1 ∈ P0.1 := fun i => by
+  have hP : ∀ i, !![x, 0; y, 1] i 0 * κ 0 + !![x, 0; y, 1] i 1 * κ 1 ∈ P0.val := fun i => by
     have := h i P0
     rwa [mulVec_xE_P0, coeRingHom_mem_integers_iff] at this
-  have hv : ∀ i, ∀ v : Place K, v ≠ P0 → κ i ∈ v.1 := fun i v hv => by
+  have hv : ∀ i, ∀ v : Place K, v ≠ P0 → κ i ∈ v.val := fun i v hv => by
     have := h i v
     rwa [mulVec_xE_ne hv, coeRingHom_mem_integers_iff] at this
-  have h0P : x * κ 0 ∈ P0.1 := by simpa using hP 0
-  have h1P : y * κ 0 + κ 1 ∈ P0.1 := by simpa using hP 1
+  have h0P : x * κ 0 ∈ P0.val := by simpa using hP 0
+  have h1P : y * κ 0 + κ 1 ∈ P0.val := by simpa using hP 1
   obtain ⟨c, d, hcd⟩ := exists_eq_add_mul_x_of_mul_x_mem (hv 0) h0P
   obtain ⟨c₂, d₂, hcd₂⟩ := exists_eq_add_mul_x_of_mul_x_mem (hv 1) (by
     rw [show x * κ 1 = x * (y * κ 0 + κ 1) - y * (x * κ 0) by ring]
@@ -246,7 +246,7 @@ public theorem isLat_xE_iff (κ : Fin 2 → K) :
   have e : algebraMap (ZMod 2) K c * y + algebraMap (ZMod 2) K c₂ =
       x * ((y * κ 0 + κ 1) - (algebraMap (ZMod 2) K d * y + algebraMap (ZMod 2) K d₂)) := by
     linear_combination (-y) * hcd - hcd₂
-  have hval : P0.1.valuation (algebraMap (ZMod 2) K c * y + algebraMap (ZMod 2) K c₂) < 1 := by
+  have hval : P0.val.valuation (algebraMap (ZMod 2) K c * y + algebraMap (ZMod 2) K c₂) < 1 := by
     rw [e, map_mul]
     exact lt_of_le_of_lt (mul_le_of_le_one_right' (valuation_le_one_P0 (sub_mem h1P
       (add_mem (mul_mem (algebraMap_mem_place P0 d) y_mem_P0) (algebraMap_mem_place P0 d₂)))))
@@ -316,7 +316,7 @@ public theorem isLat_scalarGL_mul {o : (AdeleRing K)ˣ} (ho : IsIntUnit o)
 public theorem principal_mulVec_mapK (γ : GL (Fin 2) (principalAdeles K)) {ξ : Fin 2 → AdeleRing K}
     (hξ : ∀ i, ξ i ∈ principalAdeles K) :
     ∀ i, ((mapK γ : Matrix (Fin 2) (Fin 2) (AdeleRing K)) *ᵥ ξ) i ∈ principalAdeles K :=
-  mulVec_mem_of_forall_mem _ (fun i j => by rw [coe_mapK_apply]; exact (γ i j).2) hξ
+  mulVec_mem_of_forall_mem _ (fun i j => by rw [coe_mapK_apply]; exact (γ i j).property) hξ
 
 /-- For `γ ∈ GL₂(K)`, `ξ` lies in the lattice of `g γ` if and only if `γ ξ` lies in the lattice of
 `g`. -/
@@ -447,7 +447,7 @@ public theorem det_mapK_mem (γ : GL (Fin 2) (principalAdeles K)) :
     ((Matrix.GeneralLinearGroup.det (mapK γ) : (AdeleRing K)ˣ) : AdeleRing K) ∈
       principalAdeles K := by
   rw [Matrix.GeneralLinearGroup.val_det_apply]
-  exact det_mem_of_forall_mem _ fun i j => by rw [coe_mapK_apply]; exact (γ i j).2
+  exact det_mem_of_forall_mem _ fun i j => by rw [coe_mapK_apply]; exact (γ i j).property
 
 /-- The determinant of an element of `GL₂(O)` is an integral adele. -/
 public theorem det_mapO_mem (κ : GL (Fin 2) (integralAdeles K)) :
@@ -478,7 +478,7 @@ public theorem cst_mul (d e : ZMod 2) : (cst (d * e) : AdeleRing K) = cst d * cs
 
 /-- The constant adele of a difference is the difference of the constant adeles. -/
 public theorem cst_sub (d e : ZMod 2) : (cst (d - e) : AdeleRing K) = cst d - cst e := by
-  simp only [cst, map_sub]
+  simp only [cst, RingHom.map_sub]
 
 /-- A matrix of `GL₂(A)` mapping the constant vectors to constant vectors has constant
 entries. -/
@@ -557,11 +557,11 @@ public theorem exists_isIntUnit_isPrincUnit_of_divNorm {c : (AdeleRing K)ˣ}
   · have ho0 : idelDiv (ZMod 2) K (c * (diagUnit (ZMod 2) hκ₀)⁻¹) = 0 := by
       rw [idelDiv_mul, idelDiv_inv, idelDiv_diagUnit, hdivc, add_neg_cancel]
     obtain ⟨o', ho'⟩ := exists_integralUnit_of_idelDiv_eq_zero (ZMod 2) ho0
-    refine ⟨ho' ▸ (o' : integralAdeles K).2, ?_⟩
+    refine ⟨ho' ▸ (o' : integralAdeles K).property, ?_⟩
     have : (((c * (diagUnit (ZMod 2) hκ₀)⁻¹)⁻¹ : (AdeleRing K)ˣ) : AdeleRing K) =
         ((o'⁻¹ : (integralAdeles K)ˣ) : integralAdeles K) :=
       Units.inv_eq_of_mul_eq_one_right (by rw [← ho']; exact congrArg Subtype.val o'.mul_inv)
-    rw [this]; exact (o'⁻¹ : (integralAdeles K)ˣ).1.2
+    rw [this]; exact (o'⁻¹ : (integralAdeles K)ˣ).val.property
   · refine ⟨⟨κ₀, fun v => rfl⟩, ⟨κ₀⁻¹, fun v => ?_⟩⟩
     have : (((diagUnit (ZMod 2) hκ₀)⁻¹ : (AdeleRing K)ˣ) : AdeleRing K) = diag (ZMod 2) K κ₀⁻¹ :=
       Units.inv_eq_of_mul_eq_one_right
@@ -584,9 +584,9 @@ public theorem false_of_one_eq_mul {u u' : P0.completion} (hu : Valued.v u ≤ 1
     False := by
   have hv := congrArg Valued.v h
   rw [map_one, map_mul, map_mul, map_mul, Place.valued_coeRingHom] at hv
-  refine lt_irrefl (1 : P0.1.ValueGroup) ?_
-  calc (1 : P0.1.ValueGroup) = _ := hv
-    _ ≤ P0.1.valuation x := by
+  refine lt_irrefl (1 : P0.val.ValueGroup) ?_
+  calc (1 : P0.val.ValueGroup) = _ := hv
+    _ ≤ P0.val.valuation x := by
         rw [← mul_assoc]
         exact mul_le_of_le_one_left' (mul_le_one' (mul_le_one' hu hu) hu')
     _ < 1 := valuation_x_P0

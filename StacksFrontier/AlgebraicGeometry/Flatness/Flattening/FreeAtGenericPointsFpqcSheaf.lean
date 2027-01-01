@@ -197,7 +197,7 @@ theorem finitePresentation_appLE_algebra {X Y : Scheme.{u}} (g : X ⟶ Y) [Smoot
     letI := (g.appLE V U hUV).hom.toAlgebra
     Algebra.FinitePresentation Γ(Y, V) Γ(X, U) := by
   let := (g.appLE V U hUV).hom.toAlgebra
-  exact (algebraSmooth_appLE g hV hU hUV).2
+  exact (algebraSmooth_appLE g hV hU hUV).finitePresentation
 
 /-- The functions on an affine open of the source of a smooth morphism are flat over the functions
 on an affine open of the target it lies over. -/
@@ -291,7 +291,7 @@ theorem freeAtPointOfRank_of_forall_stalkFreeOfRank {X Y : Scheme.{u}} (g : X �
     intro v
     exact (Submodule.mem_span_range_iff_exists_fun Γ(X, U)).mp (hs.ge Submodule.mem_top)
   have : Surjective (g.resLE V U hUV) := ⟨fun w ↦ by
-    obtain ⟨z, hzU, hzw⟩ := hcov w.1 w.2
+    obtain ⟨z, hzU, hzw⟩ := hcov w.val w.property
     exact ⟨⟨z, hzU⟩, Subtype.ext ((Scheme.Hom.coe_resLE_apply g hUV _).trans hzw)⟩⟩
   obtain ⟨bas⟩ := nonempty_basis_sections_of_forall_stalkFreeOfRank g hV hU hUV hcov
     (finitePresentation_appLE_algebra g hV hU hUV) (flat_appLE_algebra g hV hU hUV)

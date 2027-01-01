@@ -101,7 +101,7 @@ theorem eq_of_comp_pointBlowUpToBase_eq {A Z : Scheme.{u}} [IsIntegral Z] {a : A
     exact hy this
   let V : Z.Opens := (g₁ ≫ b) ⁻¹ᵁ Vc
   have hVne : (V : Set Z).Nonempty := ⟨genericPoint Z, hmemVc _ hgen⟩
-  have hVd : Dense (V : Set Z) := V.2.dense hVne
+  have hVd : Dense (V : Set Z) := V.is_open'.dense hVne
   have := AlgebraicGeometry.Opens.isDominant_ι hVd
   have : IsSeparated b := Stacks.RelativeProj.Situation.isSeparated_relativeProjToBase _
   refine ext_of_isDominant_of_isSeparated b h V.ι ?_
@@ -110,8 +110,8 @@ theorem eq_of_comp_pointBlowUpToBase_eq {A Z : Scheme.{u}} [IsIntegral Z] {a : A
     intro g hg
     rintro _ ⟨v, rfl⟩
     rw [Scheme.Opens.range_ι]
-    show b (g (V.ι v)) ∈ Vc
-    have hv : (g₁ ≫ b) (V.ι v) ∈ Vc := v.2
+    change b (g (V.ι v)) ∈ Vc
+    have hv : (g₁ ≫ b) (V.ι v) ∈ Vc := v.property
     rw [← hg] at hv
     simpa using hv
   let h₁ := IsOpenImmersion.lift (b ⁻¹ᵁ Vc).ι (V.ι ≫ g₁) (hrange g₁ rfl)
@@ -250,7 +250,7 @@ theorem exists_mul_of_mem_of_le_prime {B : Type*} [CommRing B] [IsDomain B] [IsL
     exact absurd this (by decide)
   obtain ⟨y, rfl⟩ := Ideal.mem_span_singleton.mp (hheq ▸ hJp hx : x ∈ Ideal.span {h})
   refine ⟨h, y, ?_, ?_, rfl⟩
-  · exact (IsLocalRing.mem_maximalIdeal _).mpr hprime.not_unit
+  · exact (IsLocalRing.mem_maximalIdeal _).mpr hprime.not_isUnit
   · rw [IsLocalRing.mem_maximalIdeal, mem_nonunits_iff]
     intro hy
     refine hJ (h * y) (mem_nonZeroDivisors_of_ne_zero hx0) (le_antisymm ?_ ?_)
@@ -304,7 +304,7 @@ theorem eq_maximalIdeal_of_map_eq_maximalIdeal {B O : Type*} [CommRing B] [IsDom
 /-- If `f` restricts to an isomorphism over `U`, its stalk maps at points over `U` are
 isomorphisms. -/
 private theorem isIso_stalkMap_of_isIso_restrict {X Y : Scheme.{u}} (f : X ⟶ Y) (U : Y.Opens)
-    [IsIso (f ∣_ U)] (x : f ⁻¹ᵁ U) : IsIso (f.stalkMap x.1) :=
+    [IsIso (f ∣_ U)] (x : f ⁻¹ᵁ U) : IsIso (f.stalkMap x.val) :=
   (MorphismProperty.isomorphisms CommRingCat).arrow_mk_iso_iff
     (morphismRestrictStalkMap f U x) |>.mp
     ((AlgebraicGeometry.isIso_iff_isIso_stalkMap (f ∣_ U)).mp ‹_› |>.2 x)
@@ -332,7 +332,7 @@ theorem pointBlowUpToBase_subschemeι_exceptionalIdeal {W : Scheme.{u}} {w : W}
       (⟨{w}, hw⟩ : Closeds W))).subschemeι z) ∈
       (((Scheme.IdealSheafData.vanishingIdeal (⟨{w}, hw⟩ : Closeds W)).comap
         (pointBlowUpToBase hw)).support : Set (pointBlowUp hw)) := by
-    show _ ∈ ((exceptionalIdeal (Scheme.IdealSheafData.vanishingIdeal
+    change _ ∈ ((exceptionalIdeal (Scheme.IdealSheafData.vanishingIdeal
       (⟨{w}, hw⟩ : Closeds W))).support : Set (pointBlowUp hw))
     rw [← Scheme.IdealSheafData.range_subschemeι]
     exact ⟨z, rfl⟩
@@ -357,7 +357,7 @@ theorem ringKrullDim_stalk_eq_one_or_two_of_isClosed {W : Scheme.{u}}
     refine genericPoint_notMem_supportSet
       (Scheme.IdealSheafData.vanishingIdeal (⟨{w}, hw⟩ : Closeds W))
       (vanishingIdeal_singleton_ne_bot hW.topologicalKrullDim_eq w hw) ?_
-    show genericPoint W ∈
+    change genericPoint W ∈
       ((Scheme.IdealSheafData.vanishingIdeal (⟨{w}, hw⟩ : Closeds W)).support : Set W)
     rw [Scheme.IdealSheafData.coe_support_vanishingIdeal]
     simpa using hwη.symm
@@ -422,7 +422,7 @@ theorem exists_comp_eq_pointBlowUpToBase_of_square {A W : Scheme.{u}}
   have hgenA : genericPoint A ≠ a := by
     intro h
     apply genericPoint_notMem_supportSet M hMbot
-    show genericPoint A ∈ (M.support : Set A)
+    change genericPoint A ∈ (M.support : Set A)
     rw [hMdef, Scheme.IdealSheafData.coe_support_vanishingIdeal]
     exact h
   have hgenZ : (g' ≫ b) (genericPoint (pointBlowUp hw)) ≠ a := by
@@ -483,7 +483,7 @@ theorem exists_comp_eq_pointBlowUpToBase_of_square {A W : Scheme.{u}}
       intro h
       apply genericPoint_notMem_supportSet_of_isEffectiveCartierDivisor hD'cart
       rw [← h, Scheme.IdealSheafData.mem_supportSet_iff_mem_support]
-      show ζ ∈ (D'.support : Set (pointBlowUp ha))
+      change ζ ∈ (D'.support : Set (pointBlowUp ha))
       rw [← Scheme.IdealSheafData.range_subschemeι]
       exact ⟨_, rfl⟩
     exact not_lt_lt_lt hA' (lt_of_specializes_of_ne h1 hz)
@@ -540,26 +540,27 @@ theorem exists_comp_eq_pointBlowUpToBase_of_square {A W : Scheme.{u}}
       set Mw := Scheme.IdealSheafData.vanishingIdeal (⟨{w}, hw⟩ : Closeds W) with hMwdef
       let Uw : W.Opens := ⟨Mw.supportᶜ, Mw.support.isClosed.isOpen_compl⟩
       have hxU : x ∈ Uw := by
-        show x ∉ (Mw.support : Set W)
+        change x ∉ (Mw.support : Set W)
         rw [hMwdef, Scheme.IdealSheafData.coe_support_vanishingIdeal]
         exact hxw'
       have hisoU : IsIso (π ∣_ Uw) := isIso_blowUp_restrict_compl_support Mw
       obtain ⟨z, hz⟩ := (Scheme.homeoOfIso (asIso (π ∣_ Uw))).surjective ⟨x, hxU⟩
-      have hπz : π z.1 = x :=
+      have hπz : π z.val = x :=
         (morphismRestrict_base_coe π Uw z).symm.trans (congrArg Subtype.val hz)
-      have hst : IsIso (π.stalkMap z.1) := isIso_stalkMap_of_isIso_restrict π Uw z
+      have hst : IsIso (π.stalkMap z.val) := isIso_stalkMap_of_isIso_restrict π Uw z
       obtain ⟨g', hg', hgs⟩ :=
-        AlgebraicGeometry.exists_isRegular_stalk_eq_span_of_isEffectiveCartierDivisor _ hIZcart z.1
+        AlgebraicGeometry.exists_isRegular_stalk_eq_span_of_isEffectiveCartierDivisor _ hIZcart
+          z.val
       rw [AlgebraicGeometry.stalk_comap] at hgs
       rw [← hπz]
-      let eR := (asIso (π.stalkMap z.1)).commRingCatIsoToRingEquiv
+      let eR := (asIso (π.stalkMap z.val)).commRingCatIsoToRingEquiv
       refine ⟨eR.symm g', mem_nonZeroDivisors_of_ne_zero fun h0 => hg'.ne_zero ?_, ?_⟩
       · have := congrArg eR h0
         simpa using this
-      · have hbij : Function.Bijective (π.stalkMap z.1).hom := eR.bijective
-        calc AlgebraicGeometry.IdealSheafData.stalk IW (π z.1)
-            = ((AlgebraicGeometry.IdealSheafData.stalk IW (π z.1)).map
-                (π.stalkMap z.1).hom).comap (π.stalkMap z.1).hom :=
+      · have hbij : Function.Bijective (π.stalkMap z.val).hom := eR.bijective
+        calc AlgebraicGeometry.IdealSheafData.stalk IW (π z.val)
+            = ((AlgebraicGeometry.IdealSheafData.stalk IW (π z.val)).map
+                (π.stalkMap z.val).hom).comap (π.stalkMap z.val).hom :=
               (Ideal.comap_map_of_bijective _ hbij).symm
           _ = (Ideal.span {g'}).comap (eR : _ →+* _) := by rw [hgs]; rfl
           _ = (Ideal.span {g'}).map (eR.symm : _ →+* _) := (Ideal.map_symm eR).symm
@@ -687,8 +688,8 @@ theorem exists_comp_eq_pointBlowUpToBase_of_not_mem_isomorphismLocus {A B : Sche
   have : IsProper (pointBlowUp ha ↘ A) := (inferInstance : IsProper (pointBlowUpToBase ha))
   have hgen : g (genericPoint B) = genericPoint A := hbg.genericPoint_eq
   have hdense : Dense ((g ⁻¹ᵁ Vc : B.Opens) : Set B) := by
-    refine (g ⁻¹ᵁ Vc : B.Opens).2.dense ⟨genericPoint B, ?_⟩
-    show g (genericPoint B) ∈ Vc
+    refine (g ⁻¹ᵁ Vc : B.Opens).is_open'.dense ⟨genericPoint B, ?_⟩
+    change g (genericPoint B) ∈ Vc
     rw [hgen]
     exact genericPoint_notMem_supportSet _ hMbot
   let fpm : B.PartialMap (pointBlowUp ha) :=
@@ -696,9 +697,9 @@ theorem exists_comp_eq_pointBlowUpToBase_of_not_mem_isomorphismLocus {A B : Sche
       dense_domain := hdense
       hom := (g ∣_ Vc) ≫ (asIso (pointBlowUpToBase ha ∣_ Vc)).inv ≫
         (pointBlowUpToBase ha ⁻¹ᵁ Vc).ι }
-  have : fpm.IsOver A := by
+  have : fpm.IsOver (B ↘ A) (pointBlowUp ha ↘ A) := by
     refine ⟨?_⟩
-    show ((g ∣_ Vc) ≫ (asIso (pointBlowUpToBase ha ∣_ Vc)).inv ≫
+    change ((g ∣_ Vc) ≫ (asIso (pointBlowUpToBase ha ∣_ Vc)).inv ≫
       (pointBlowUpToBase ha ⁻¹ᵁ Vc).ι) ≫ pointBlowUpToBase ha = (g ⁻¹ᵁ Vc).ι ≫ g
     have key : (asIso (pointBlowUpToBase ha ∣_ Vc)).inv ≫
         (pointBlowUpToBase ha ⁻¹ᵁ Vc).ι ≫ pointBlowUpToBase ha = Vc.ι := by
@@ -920,9 +921,9 @@ theorem birationalOver_iff_exists_factorsAsPointBlowups_of_isIntegralRegularSurf
     AlgebraicGeometry.IsRegular.isRegularLocalRing_stalk hX.isRegular x
   set pIso := hbirational.partialIso (X ↘ S) (Y ↘ S)
   have hover := hbirational.partialIso_isOver (X ↘ S) (Y ↘ S)
-  have hpmOver : pIso.toPartialMap.IsOver S := by
+  have hpmOver : pIso.toPartialMap.IsOver (X ↘ S) (Y ↘ S) := by
     refine ⟨?_⟩
-    show (pIso.iso.hom ≫ pIso.target.ι) ≫ (Y ↘ S) = pIso.source.ι ≫ (X ↘ S)
+    change (pIso.iso.hom ≫ pIso.target.ι) ≫ (Y ↘ S) = pIso.source.ι ≫ (X ↘ S)
     rw [Category.assoc]
     exact hover
   obtain ⟨T, Z, p, q, -, -, -, hchain, hqS, hagree⟩ :=

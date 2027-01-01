@@ -43,12 +43,12 @@ theorem not_dvd_of_mem_primeFactors {p : ℕ} (hp : p ∈ N.primeFactors) : ¬ p
 
 /-- A prime factor of `N`, prime to `q`, as an index of `Ẑ^(q)`. -/
 def coprimeFactorIndex (p : N.primeFactors) : CoprimePrimes q :=
-  ⟨p, Nat.prime_of_mem_primeFactors p.2, not_dvd_of_mem_primeFactors q N hcop p.2⟩
+  ⟨p, Nat.prime_of_mem_primeFactors p.property, not_dvd_of_mem_primeFactors q N hcop p.property⟩
 
 /-- **The reduction `Ẑ^(q) → ℤ/N`**, through the Chinese remainder theorem. -/
 def restrictedMod : RestrictedProfiniteIntegers q →+* ZMod N :=
-  (ZMod.equivPi N hN).symm.toRingHom.comp (Pi.ringHom fun p : N.primeFactors ↦
-    (PadicInt.toZModPow (p := (coprimeFactorIndex q N hcop p).1) (N.factorization p)).comp
+  (ZMod.equivPi N hN).symm.toRingHom.comp (RingHom.pi fun p : N.primeFactors ↦
+    (PadicInt.toZModPow (p := (coprimeFactorIndex q N hcop p).val) (N.factorization p)).comp
       (Pi.evalRingHom _ (coprimeFactorIndex q N hcop p)))
 
 /-- The components of the reduction are the reductions modulo `p ^ v_p(N)`. -/
@@ -67,7 +67,7 @@ private theorem castHom_restrictedMod_of_le (z : RestrictedProfiniteIntegers q) 
       PadicInt.toZModPow e (z (coprimeFactorIndex q N hcop p)) := by
   rw [← ZMod.castHom_comp (pow_dvd_pow _ hle) (Nat.ordProj_dvd N p), RingHom.comp_apply,
     castHom_restrictedMod]
-  exact PadicInt.cast_toZModPow (p := (coprimeFactorIndex q N hcop p).1) _ _ hle _
+  exact PadicInt.cast_toZModPow (p := (coprimeFactorIndex q N hcop p).val) _ _ hle _
 
 /-- **The reductions are compatible**: `(z mod N) mod M = z mod M` for `M ∣ N`. -/
 theorem castHom_restrictedMod_of_dvd {M : ℕ} (hM : M ≠ 0) (hMN : M ∣ N)
@@ -76,7 +76,7 @@ theorem castHom_restrictedMod_of_dvd {M : ℕ} (hM : M ≠ 0) (hMN : M ∣ N)
       restrictedMod q M hM (hcop.coprime_dvd_left hMN) z := by
   refine eq_of_castHom_eq M hM fun p ↦ ?_
   rw [castHom_restrictedMod q M hM _ z p, ← RingHom.comp_apply, ZMod.castHom_comp]
-  exact castHom_restrictedMod_of_le q N hN hcop z ⟨p, Nat.primeFactors_mono hMN hN p.2⟩
+  exact castHom_restrictedMod_of_le q N hN hcop z ⟨p, Nat.primeFactors_mono hMN hN p.property⟩
     ((Nat.factorization_le_iff_dvd hM hN).2 hMN p) _
 
 /-- **The reduction is continuous** (for the discrete topology on `ℤ/N`). -/
@@ -90,16 +90,17 @@ theorem continuous_restrictedMod : Continuous (restrictedMod q N hN hcop) := by
         PadicInt.toZModPow (N.factorization p) (z (coprimeFactorIndex q N hcop p))}, ?_, ?_,
     fun p ↦ rfl⟩
   · intro w hw
-    show restrictedMod q N hN hcop w = a
+    change restrictedMod q N hN hcop w = a
     rw [← show restrictedMod q N hN hcop z = a from hz]
     exact eq_of_castHom_eq N hN fun p ↦ by
       rw [castHom_restrictedMod, castHom_restrictedMod, hw p]
-  · rw [Set.setOf_forall]
+  · rw [Set.ofPred_forall]
     refine isOpen_iInter_of_finite fun p ↦ ?_
-    show IsOpen ((fun w : RestrictedProfiniteIntegers q ↦ w (coprimeFactorIndex q N hcop p)) ⁻¹'
+    change IsOpen ((fun w : RestrictedProfiniteIntegers q ↦ w (coprimeFactorIndex q N hcop p)) ⁻¹'
       {y | PadicInt.toZModPow (N.factorization p) y =
         PadicInt.toZModPow (N.factorization p) (z (coprimeFactorIndex q N hcop p))})
-    exact (isOpen_fiber_toZModPow (coprimeFactorIndex q N hcop p).1 (N.factorization p) _).preimage
+    exact (isOpen_fiber_toZModPow (coprimeFactorIndex q N hcop p).val (N.factorization p)
+        _).preimage
       (continuous_apply (coprimeFactorIndex q N hcop p))
 
 end Mod
@@ -108,7 +109,7 @@ end Mod
 every prime power `ℓ^e`, `ℓ ∤ q`, divides some member. Elements of `Ẑ^(q)` with the same
 reductions modulo every member of `S` are equal. -/
 theorem eq_of_forall_restrictedMod_eq (q : ℕ) (S : ℕ → ℕ) (hS0 : ∀ m, S m ≠ 0)
-    (hScop : ∀ m, (S m).Coprime q) (hcof : ∀ (ℓ : CoprimePrimes q) (e : ℕ), ∃ m, ℓ.1 ^ e ∣ S m)
+    (hScop : ∀ m, (S m).Coprime q) (hcof : ∀ (ℓ : CoprimePrimes q) (e : ℕ), ∃ m, ℓ.val ^ e ∣ S m)
     {z w : RestrictedProfiniteIntegers q}
     (h : ∀ m, restrictedMod q (S m) (hS0 m) (hScop m) z =
       restrictedMod q (S m) (hS0 m) (hScop m) w) :
@@ -116,15 +117,15 @@ theorem eq_of_forall_restrictedMod_eq (q : ℕ) (S : ℕ → ℕ) (hS0 : ∀ m, 
   funext ℓ
   refine PadicInt.ext_of_toZModPow.mp fun e ↦ ?_
   rcases Nat.eq_zero_or_pos e with rfl | he
-  · have : Subsingleton (ZMod (ℓ.1 ^ 0)) := by rw [pow_zero]; infer_instance
+  · have : Subsingleton (ZMod (ℓ.val ^ 0)) := by rw [pow_zero]; infer_instance
     exact Subsingleton.elim _ _
   obtain ⟨m, hm⟩ := hcof ℓ e
-  have hℓ : ℓ.1 ∈ (S m).primeFactors :=
-    Nat.mem_primeFactors.mpr ⟨ℓ.2.1, (dvd_pow_self _ he.ne').trans hm, hS0 m⟩
-  have hle : e ≤ (S m).factorization ℓ.1 :=
-    (ℓ.2.1.pow_dvd_iff_le_factorization (hS0 m)).mp hm
-  have h1 := castHom_restrictedMod_of_le q (S m) (hS0 m) (hScop m) z ⟨ℓ.1, hℓ⟩ hle hm
-  have h2 := castHom_restrictedMod_of_le q (S m) (hS0 m) (hScop m) w ⟨ℓ.1, hℓ⟩ hle hm
+  have hℓ : ℓ.val ∈ (S m).primeFactors :=
+    Nat.mem_primeFactors.mpr ⟨ℓ.property.1, (dvd_pow_self _ he.ne').trans hm, hS0 m⟩
+  have hle : e ≤ (S m).factorization ℓ.val :=
+    (ℓ.property.1.pow_dvd_iff_le_factorization (hS0 m)).mp hm
+  have h1 := castHom_restrictedMod_of_le q (S m) (hS0 m) (hScop m) z ⟨ℓ.val, hℓ⟩ hle hm
+  have h2 := castHom_restrictedMod_of_le q (S m) (hS0 m) (hScop m) w ⟨ℓ.val, hℓ⟩ hle hm
   rw [h m] at h1
   exact h1.symm.trans h2
 

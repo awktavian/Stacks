@@ -54,7 +54,7 @@ theorem nonempty_iso_unit_of_pullback_iso_of_stalk {X : Scheme.{u}} [IsLocallyNo
     Stacks.AlgebraicGeometry.FiniteStalkAtPuncture.isCoherent M U hU w hw hfin
   have : (SheafOfModules.unit X.ringCatSheaf).IsCoherent :=
     Stacks.AlgebraicGeometry.CoherentOfFiniteType.isCoherent_unit
-  have : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
+  have : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
       (SheafOfModules.unit X.ringCatSheaf) :=
     Stacks.AlgebraicGeometry.Tag09NY.isInvertible_unit X
   have hM := isIso_unit_restrict_pushforward_of_depth_ge_two X M U fun x hx => by

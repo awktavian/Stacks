@@ -326,7 +326,7 @@ theorem isIso_colimit_post_H'functor_of_isCompact [PrespectralSpace X] [QuasiSep
     {I : Type t} [Category.{s} I] [IsFiltered I] [UnivLE.{t, u}] [UnivLE.{s, u}]
     (U : Opens X) (hU : IsCompact (U : Set X))
     (𝒜 : I ⥤ Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u}) (q : ℕ) :
-    IsIso (colimit.post 𝒜 (Stacks.Cohomology.AbelianColimit.H'functor U q)) :=
+    IsIso (colimit.post 𝒜 (Stacks.Cohomology.AbelianColimit.H'functor.{u} U q)) :=
   Stacks.Cohomology.AbelianBasis.isIso_colimit_post_H'functor_of_isCompact'
     inferInstance inferInstance U hU 𝒜 q
 
@@ -369,7 +369,7 @@ theorem isIso_colimit_post_H'functor_comapProj {I : Type u} [SmallCategory I] [I
     (𝒜 : I ⥤ Sheaf (Opens.grothendieckTopology (D.invLimit : Type u)) AddCommGrpCat.{u})
     (q : ℕ) :
     IsIso (colimit.post 𝒜
-      (Stacks.Cohomology.AbelianColimit.H'functor (D.comapProj i V) q)) :=
+      (Stacks.Cohomology.AbelianColimit.H'functor.{u} (D.comapProj i V) q)) :=
   isIso_colimit_post_H'functor_of_isCompact _ (D.isCompact_comapProj i V hV) 𝒜 q
 
 end SpectralDiagram
@@ -399,11 +399,11 @@ def abelianSliceFunctor : (Over i)ᵒᵖ ⥤ AddCommGrpCat.{u} where
   map_id A := by
     refine ConcreteCategory.hom_ext _ _ fun σ ↦ ?_
     refine GermPullback.ext fun z ↦ ?_
-    exact congrArg σ.1 (Subtype.ext (D.mapFun_id z.1))
+    exact congrArg σ.val (Subtype.ext (D.mapFun_id z.val))
   map_comp {_ _ _} f g := by
     refine ConcreteCategory.hom_ext _ _ fun σ ↦ ?_
     refine GermPullback.ext fun z ↦ ?_
-    exact congrArg σ.1 (Subtype.ext (D.mapFun_comp g.unop.left f.unop.left z.1))
+    exact congrArg σ.val (Subtype.ext (D.mapFun_comp g.unop.left f.unop.left z.val))
 
 /-- The value of the abelian slice diagram at `a : j ⟶ i` is the group of sections of the abelian
 germ model `GermPullback.abelianSheaf` of `ℱ` along `f_a`, over `f_a⁻¹(U)`. -/
@@ -417,8 +417,8 @@ set-level `SpectralDiagram.sliceFunctor_map_val`. -/
 @[simp]
 lemma abelianSliceFunctor_map_val {A A' : (Over i)ᵒᵖ} (f : A ⟶ A')
     (σ : (D.abelianSliceFunctor U ℱ).obj A) (z : D.slicePre U A'.unop) :
-    (((D.abelianSliceFunctor U ℱ).map f) σ).1 z =
-      σ.1 ⟨D.mapFun f.unop.left z.1, D.slice_mem U f.unop z⟩ := rfl
+    (((D.abelianSliceFunctor U ℱ).map f) σ).val z =
+      σ.val ⟨D.mapFun f.unop.left z.val, D.slice_mem U f.unop z⟩ := rfl
 
 /-- **The comparison cocone of Stacks 0A32 with abelian coefficients**: pulling sections back to
 the limit `X` along the projections, which is additive by `GermPullback.comap_add`. -/
@@ -433,7 +433,7 @@ def abelianSliceCocone : Cocone (D.abelianSliceFunctor U ℱ) where
         intro A A' f
         refine ConcreteCategory.hom_ext _ _ fun σ ↦ ?_
         refine GermPullback.ext fun x ↦ ?_
-        exact congrArg σ.1 (Subtype.ext (D.projFun_eq_mapFun f.unop.left x.1).symm) }
+        exact congrArg σ.val (Subtype.ext (D.projFun_eq_mapFun f.unop.left x.val).symm) }
 
 /-- The vertex of the abelian comparison cocone is the group of sections of the abelian germ model
 of `ℱ` along `p_i`, over `p_i⁻¹(U)`. -/
@@ -481,7 +481,7 @@ identifications are definitional: the presheaf at `j` is `typePresheaf` of the a
 def typeSystem : SpectralSheafSystem.{u, u} J where
   E := S.E ⋙ SheafedSpace.forgetToPresheafedSpace ⋙ (forget AddCommGrpCat.{u}).mapPresheaf
   isSheaf j := (TopCat.Presheaf.isSheaf_iff_isSheaf_comp (forget AddCommGrpCat.{u})
-    (S.E.obj j).presheaf).1 (S.E.obj j).2
+    (S.E.obj j).presheaf).1 (S.E.obj j).IsSheaf
   isSpectralSpace j := S.spectralSpace j
   isSpectralMap a := S.spectralMap a
 
@@ -607,16 +607,16 @@ abbrev pullbackMap {j i : J} (a : j ⟶ i) {W : Opens (S.invLim)}
 value is the image under the stalk map of `φ_a` of the stalk value of `σ`. -/
 lemma pullbackMap_val_pushStalk {j i : J} (a : j ⟶ i) {W : Opens (S.invLim)}
     (σ : (S.typePullback i).presheaf.obj (op W)) (z : W) :
-    (S.pullbackMap a σ).1 z = (⟨S.proj j z.1, S.pushStalk a (S.proj j z.1)
-      (germValue (S.stagePresheaf i) (σ.1 z) (S.stageMapFun a (S.proj j z.1)))⟩ :
+    (S.pullbackMap a σ).val z = (⟨S.proj j z.val, S.pushStalk a (S.proj j z.val)
+      (germValue (S.stagePresheaf i) (σ.val z) (S.stageMapFun a (S.proj j z.val)))⟩ :
         Germs (typePresheaf (S.stagePresheaf j))) :=
-  S.pushGerm_eq a (S.proj j z.1) (σ.1 z) _
+  S.pushGerm_eq a (S.proj j z.val) (σ.val z) _
 
 /-- The stalk value of a transported section. -/
 lemma stalkVal_pullbackMap {j i : J} (a : j ⟶ i) {W : Opens (S.invLim)}
     (σ : (S.typePullback i).presheaf.obj (op W)) (z : W) :
-    stalkVal (S.stagePresheaf j) (S.pullbackMap a σ) z = S.pushStalk a (S.proj j z.1)
-      (germValue (S.stagePresheaf i) (σ.1 z) (S.stageMapFun a (S.proj j z.1))) := by
+    stalkVal (S.stagePresheaf j) (S.pullbackMap a σ) z = S.pushStalk a (S.proj j z.val)
+      (germValue (S.stagePresheaf i) (σ.val z) (S.stageMapFun a (S.proj j z.val))) := by
   rw [stalkVal, S.pullbackMap_val_pushStalk a σ z, germValue_mk]
 
 /-- **The transition maps of the pullback system are additive.**  Addition of germ-model sections
@@ -628,11 +628,11 @@ lemma pullbackMap_add {j i : J} (a : j ⟶ i) {W : Opens (S.invLim)}
     (σ τ : (S.typePullback i).presheaf.obj (op W)) :
     S.pullbackMap a (σ + τ) = S.pullbackMap a σ + S.pullbackMap a τ := by
   refine GermPullback.ext fun z ↦ ?_
-  have hR : (S.pullbackMap a σ + S.pullbackMap a τ).1 z =
-      (⟨S.proj j z.1, S.pushStalk a (S.proj j z.1)
-          (germValue (S.stagePresheaf i) (σ.1 z) (S.stageMapFun a (S.proj j z.1))) +
-        S.pushStalk a (S.proj j z.1)
-          (germValue (S.stagePresheaf i) (τ.1 z) (S.stageMapFun a (S.proj j z.1)))⟩ :
+  have hR : (S.pullbackMap a σ + S.pullbackMap a τ).val z =
+      (⟨S.proj j z.val, S.pushStalk a (S.proj j z.val)
+          (germValue (S.stagePresheaf i) (σ.val z) (S.stageMapFun a (S.proj j z.val))) +
+        S.pushStalk a (S.proj j z.val)
+          (germValue (S.stagePresheaf i) (τ.val z) (S.stageMapFun a (S.proj j z.val)))⟩ :
             Germs (typePresheaf (S.stagePresheaf j))) := by
     rw [add_val, S.stalkVal_pullbackMap, S.stalkVal_pullbackMap]
   rw [hR, S.pullbackMap_val_pushStalk a (σ + τ) z, ← S.pushStalk_add,

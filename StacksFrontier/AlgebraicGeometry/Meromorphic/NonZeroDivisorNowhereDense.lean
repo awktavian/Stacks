@@ -88,7 +88,7 @@ theorem isNowhereDense_sdiff_basicOpen_of_mem_nonZeroDivisors {U : X.Opens}
   rw [IsNowhereDense, Set.eq_empty_iff_forall_notMem]
   intro x hx
   have hxU : x ∈ closure (U : Set X) :=
-    closure_mono (fun y hy => hy.1) (interior_subset hx)
+    closure_mono Set.sdiff_subset (interior_subset hx)
   obtain ⟨y, hyInt, hyU⟩ := mem_closure_iff.mp hxU _ isOpen_interior hx
   set W : X.Opens := ⟨interior (closure Z) ∩ (U : Set X),
     isOpen_interior.inter U.isOpen⟩ with hWdef

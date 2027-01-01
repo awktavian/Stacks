@@ -265,7 +265,8 @@ theorem relation_iso_hom_eq_of_sectionOfObj_eq
       eqToHom (congrArg (atlasMap P).hom.toFunctor.obj hy).symm := by
   have i := PresheafOfCategories.fiberIsoOfSectionOfObj_eq (atlasRelationEquivalence P) hρ hρ' hs
   have hlift : (SelfIntersection.relation B S hS (objectStack P) 𝒳
-      (atlasMap P).hom).val.p.IsHomLift (𝟙 W) (Functor.Fiber.fiberInclusion.map i.hom) := i.hom.2
+      (atlasMap P).hom).val.p.IsHomLift (𝟙 W) (Functor.Fiber.fiberInclusion.map
+          i.hom) := i.hom.property
   have key : ∀ {v v' : (objectStack P).val.obj} (φ : v ⟶ v') (h : v = v'),
       (objectStack P).val.p.obj v' = W → (objectStack P).val.p.IsHomLift (𝟙 W) φ →
         φ = eqToHom h := fun φ h hW hφ =>
@@ -291,7 +292,7 @@ theorem basedFunctor_map_pointwiseToQuotientStack_of_base_id
             (evaluationGroupoidFunctor P.groupoid.toGroupoidInFunctors)).obj) ⟶
         ⟨W, P.groupoid.target.hom.app (op W) r⟩)
     (hb : n.base = 𝟙 W)
-    (ha : (P.groupoid.toGroupoidInFunctors.evaluationArrowEquiv (op W) _ _ n.fiber).1 = r) :
+    (ha : (P.groupoid.toGroupoidInFunctors.evaluationArrowEquiv (op W) _ _ n.fiber).val = r) :
     P.basedFunctor.toFunctor.map ((pointwiseToQuotientStack P.groupoid).map n) =
       (atlasRelationTriple P r).iso.inv := by
   obtain ⟨gg, hgb, hga, hgh⟩ := quotientStackTwoArrow_app P.groupoid ⟨W, Discrete.mk r⟩
@@ -306,7 +307,7 @@ theorem evaluationArrow_pointwiseObjectInclusion_splitRestrict
     (bb : P.groupoid.objects.obj.obj (op W₂)) (k : W ⟶ W₂) :
     (P.groupoid.toGroupoidInFunctors.evaluationArrowEquiv (op W) _ _
         ((pointwiseObjectInclusion P.groupoid).map
-          (SelfIntersection.splitRestrict (U := P.groupoid.objects) k bb)).fiber).1 =
+          (SelfIntersection.splitRestrict (U := P.groupoid.objects) k bb)).fiber).val =
       P.groupoid.toGroupoidInFunctors.identity (op W)
         (P.groupoid.objects.obj.map k.op bb) := by
   obtain ⟨h, he⟩ : ∃ h, ((pointwiseObjectInclusion P.groupoid).map
@@ -348,7 +349,7 @@ theorem pointwiseFactorisation_base (hk : n.base = k) :
     (pointwiseEqToHom_base P.groupoid.toGroupoidInFunctors ea).trans (eqToHom_refl W _)
   have hety : (eqToHom ety.symm).base = 𝟙 W :=
     (pointwiseEqToHom_base P.groupoid.toGroupoidInFunctors ety.symm).trans (eqToHom_refl W _)
-  show ((eqToHom ea).base ≫ (directArrowAt P.groupoid
+  change ((eqToHom ea).base ≫ (directArrowAt P.groupoid
       (⟨W, Discrete.mk r⟩ :
         (fibredCategory B S hS P.groupoid.arrows.obj).val.obj)).base ≫
       (eqToHom ety.symm).base) ≫ ((pointwiseObjectInclusion P.groupoid).map
@@ -360,12 +361,12 @@ theorem pointwiseFactorisation_base (hk : n.base = k) :
 canonical restriction contributes an identity and the transports leave the point of the arrow
 space alone. -/
 theorem pointwiseFactorisation_arrow
-    (ha : (P.groupoid.toGroupoidInFunctors.evaluationArrowEquiv (op W) _ _ n.fiber).1 = r) :
-    (P.groupoid.toGroupoidInFunctors.evaluationArrowEquiv (op W) _ _ n.fiber).1 =
+    (ha : (P.groupoid.toGroupoidInFunctors.evaluationArrowEquiv (op W) _ _ n.fiber).val = r) :
+    (P.groupoid.toGroupoidInFunctors.evaluationArrowEquiv (op W) _ _ n.fiber).val =
       (P.groupoid.toGroupoidInFunctors.evaluationArrowEquiv (op W) _ _
         ((eqToHom ea ≫ directArrowAt P.groupoid ⟨W, Discrete.mk r⟩ ≫ eqToHom ety.symm) ≫
           (pointwiseObjectInclusion P.groupoid).map
-            (SelfIntersection.splitRestrict (U := P.groupoid.objects) k bb)).fiber).1 := by
+            (SelfIntersection.splitRestrict (U := P.groupoid.objects) k bb)).fiber).val := by
   have h1 := pointwiseComp_arrow_of_right_identity P.groupoid.toGroupoidInFunctors
     (eqToHom ea ≫ directArrowAt P.groupoid ⟨W, Discrete.mk r⟩ ≫ eqToHom ety.symm)
     ((pointwiseObjectInclusion P.groupoid).map
@@ -388,7 +389,7 @@ theorem pointwiseFactorisation_arrow
 point `r` of the arrow space it names, which lies over the identity of the site, followed by the
 canonical restriction along the morphism of the site. -/
 theorem pointwiseFactorisation (hk : n.base = k)
-    (ha : (P.groupoid.toGroupoidInFunctors.evaluationArrowEquiv (op W) _ _ n.fiber).1 = r) :
+    (ha : (P.groupoid.toGroupoidInFunctors.evaluationArrowEquiv (op W) _ _ n.fiber).val = r) :
     n = (eqToHom ea ≫ directArrowAt P.groupoid ⟨W, Discrete.mk r⟩ ≫ eqToHom ety.symm) ≫
       (pointwiseObjectInclusion P.groupoid).map
         (SelfIntersection.splitRestrict (U := P.groupoid.objects) k bb) :=
@@ -433,7 +434,7 @@ include ea ety in
 presenting groupoid.** The first factor of the factorisation goes to the inverse of the comparison
 isomorphism of Stacks 04M9 at `r` and the second to the canonical restriction of the atlas. -/
 theorem basedFunctor_map_pointwiseToQuotientStack (hk : n.base = k)
-    (ha : (P.groupoid.toGroupoidInFunctors.evaluationArrowEquiv (op W) _ _ n.fiber).1 = r)
+    (ha : (P.groupoid.toGroupoidInFunctors.evaluationArrowEquiv (op W) _ _ n.fiber).val = r)
     (E1 : (atlasMap P).hom.toFunctor.obj (⟨W, Discrete.mk a⟩ : (objectStack P).val.obj) =
       (atlasMap P).hom.toFunctor.obj
         ⟨W, Discrete.mk (P.groupoid.source.hom.app (op W) r)⟩)
@@ -591,7 +592,7 @@ theorem prObjects_app_map :
 groupoid fibration names, read through the arrow part of the pointwise map of `pr`. -/
 theorem quotientPointwiseMap_pr_arrow :
     (P.groupoid.toGroupoidInFunctors.evaluationArrowEquiv (op X.base) _ _
-        ((quotientPointwiseMap (pr P g eU' eR' h𝒳 h𝒳')).toFunctor.map m).fiber).1 =
+        ((quotientPointwiseMap (pr P g eU' eR' h𝒳 h𝒳')).toFunctor.map m).fiber).val =
       (prArrows P g eR').app (op X.base)
         (SelfIntersection.pointwiseSection eU' eR'
           (SelfIntersection.isFiberedInSetoids_source eU') m) :=

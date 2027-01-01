@@ -44,11 +44,15 @@ the comparison of direct images is `AlgebraicGeometry.Space.smallerBasePushforwa
 * [Stacks Project, Tag 0DKX](https://stacks.math.columbia.edu/tag/0DKX)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe u
 
@@ -64,7 +68,7 @@ variable {B h}
 /-- **Properness does not depend on the base** (Stacks 03ZM). -/
 theorem isProper_relocalizeSpaceMap_iff {X Y : AlgebraicSpaces B W hW} (f : X ⟶ Y) :
     IsProper B S hS (relocalizeSpaceMap h f).hom ↔ IsProper B W hW f.hom :=
-  isProper_relocalize_iff B W hW S hS h X.2 Y.2 f.hom
+  isProper_relocalize_iff B W hW S hS h X.property Y.property f.hom
 
 /-- **Flatness does not depend on the base**, being an étale-chart condition. -/
 theorem isFlat_relocalizeSpaceMap_iff {X Y : AlgebraicSpaces B W hW} (f : X ⟶ Y) :
@@ -84,7 +88,6 @@ theorem isFinitePresentation_relocalizeSpaceMap_iff {X Y : AlgebraicSpaces B W h
 
 section Derived
 
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 
 variable (B h)
@@ -93,9 +96,9 @@ variable (B h)
 equivalent: `AlgebraicGeometry.Space.smallerBaseDerivedEquivalence` at the identity of the
 extension. -/
 abbrev relocalizeSpaceDerivedEquivalence (X : AlgebraicSpaces B W hW) :
-    DerivedCategory (Modules.{u, u} B S hS (relocalizeSpace B hW hS h X).1
-        (relocalizeSpace B hW hS h X).2) ≌
-      DerivedCategory (Modules.{u, u} B W hW X.1 X.2) :=
+    DerivedCategory (Modules.{u, u} B S hS (relocalizeSpace B hW hS h X).obj
+        (relocalizeSpace B hW hS h X).property) ≌
+      DerivedCategory (Modules.{u, u} B W hW X.obj X.property) :=
   smallerBaseDerivedEquivalence B h (Z := X) (Y := relocalizeSpace B hW hS h X) (Iso.refl _)
 
 /-- **The derived direct image commutes with the change of base** (Stacks 04SG for `Rf_*`), as a
@@ -113,8 +116,8 @@ maps `f^♯`; on derived categories it follows from the uniqueness of right deri
 change of base being exact. -/
 def SmallerBaseDerivedPushforwardComparison : Prop :=
   ∀ {Z₁ Z₂ : AlgebraicSpaces B W hW} {Y₁ Y₂ : AlgebraicSpaces B S hS}
-    (ε₁ : (OverShriek.relocalizePresheafFunctor h).obj Z₁.1 ≅ Y₁.1)
-    (ε₂ : (OverShriek.relocalizePresheafFunctor h).obj Z₂.1 ≅ Y₂.1)
+    (ε₁ : (OverShriek.relocalizePresheafFunctor h).obj Z₁.obj ≅ Y₁.obj)
+    (ε₂ : (OverShriek.relocalizePresheafFunctor h).obj Z₂.obj ≅ Y₂.obj)
     {f : Z₁ ⟶ Z₂} {g : Y₁ ⟶ Y₂},
     ε₁.hom ≫ g.hom = (OverShriek.relocalizePresheafFunctor h).map f.hom ≫ ε₂.hom →
     Nonempty (derivedModulePushforward B S hS g ⋙ (smallerBaseDerivedEquivalence B h ε₂).functor ≅
@@ -128,11 +131,11 @@ equivalence of ringed sites which carries the structure sheaf to the structure s
 and reflects strictly perfect local models. -/
 def SmallerBasePerfectComparison : Prop :=
   ∀ {Z : AlgebraicSpaces B W hW} {Y : AlgebraicSpaces B S hS}
-    (ε : (OverShriek.relocalizePresheafFunctor h).obj Z.1 ≅ Y.1)
-    (K : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2)),
-    (smallEtaleRingedSite B W hW Z.1 Z.2).IsPerfect
+    (ε : (OverShriek.relocalizePresheafFunctor h).obj Z.obj ≅ Y.obj)
+    (K : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property)),
+    (smallEtaleRingedSite B W hW Z.obj Z.property).IsPerfect
         ((smallerBaseDerivedEquivalence B h ε).functor.obj K) ↔
-      (smallEtaleRingedSite B S hS Y.1 Y.2).IsPerfect K
+      (smallEtaleRingedSite B S hS Y.obj Y.property).IsPerfect K
 
 variable {B h}
 
@@ -141,12 +144,13 @@ comparisons above: if `R(Λ_h f)_*` of the object of `D(𝒪_{Λ_h X})` correspo
 perfect, then `Rf_*E` is perfect. -/
 theorem isPerfect_derivedModulePushforward_of_relocalize
     (hpush : SmallerBaseDerivedPushforwardComparison B h) (hperf : SmallerBasePerfectComparison B h)
-    {X Y : AlgebraicSpaces B W hW} (f : X ⟶ Y) (E : DerivedCategory (Modules.{u, u} B W hW X.1 X.2))
-    (hE : (smallEtaleRingedSite B S hS (relocalizeSpace B hW hS h Y).1
-        (relocalizeSpace B hW hS h Y).2).IsPerfect
+    {X Y : AlgebraicSpaces B W hW} (f : X ⟶
+        Y) (E : DerivedCategory (Modules.{u, u} B W hW X.obj X.property))
+    (hE : (smallEtaleRingedSite B S hS (relocalizeSpace B hW hS h Y).obj
+        (relocalizeSpace B hW hS h Y).property).IsPerfect
       ((derivedModulePushforward B S hS (relocalizeSpaceMap h f)).obj
         ((relocalizeSpaceDerivedEquivalence B h X).inverse.obj E))) :
-    (smallEtaleRingedSite B W hW Y.1 Y.2).IsPerfect
+    (smallEtaleRingedSite B W hW Y.obj Y.property).IsPerfect
       ((derivedModulePushforward B W hW f).obj E) := by
   obtain ⟨φ⟩ := hpush (Iso.refl _) (Iso.refl _) (f := f) (g := relocalizeSpaceMap h f) (by simp)
   have h₁ := (hperf (Z := Y) (Y := relocalizeSpace B hW hS h Y) (Iso.refl _) _).2 hE

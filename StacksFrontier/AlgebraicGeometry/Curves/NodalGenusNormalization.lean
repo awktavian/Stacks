@@ -164,17 +164,17 @@ theorem genus_le_genus_normalization_add_ncard_singularLocus [IsAlgClosed k]
     have hsupp := supp_normalizationQuotient k f
     have hterm : ∀ x : ↥(_root_.SheafOfModules.supp (normalizationQuotient X hX)),
         Module.finrank k ((ModuleCat.restrictScalars ((Scheme.ΓSpecIso (.of k)).inv ≫
-          f.appLE ⊤ ⊤ (by simp) ≫ X.presheaf.germ ⊤ x.1 trivial).hom).obj
-          (OXModule.stalk (normalizationQuotient X hX) x.1)) = 1 := fun x => by
+          f.appLE ⊤ ⊤ (by simp) ≫ X.presheaf.germ ⊤ x.val trivial).hom).obj
+          (OXModule.stalk (normalizationQuotient X hX) x.val)) = 1 := fun x => by
       have hφ : ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ ⊤ (by simp) ≫
-          X.presheaf.germ ⊤ x.1 trivial).hom = ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop ≫
-          X.presheaf.germ ⊤ x.1 trivial).hom :=
+          X.presheaf.germ ⊤ x.val trivial).hom = ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop ≫
+          X.presheaf.germ ⊤ x.val trivial).hom :=
         congrArg (fun t => ((Scheme.ΓSpecIso (.of k)).inv ≫ t ≫
-          X.presheaf.germ ⊤ x.1 trivial).hom) (appLE_top_top_eq_appTop f _)
-      rw [congrArg (fun ψ : k →+* X.presheaf.stalk x.1 => Module.finrank k
-        ((ModuleCat.restrictScalars ψ).obj (OXModule.stalk (normalizationQuotient X hX) x.1))) hφ]
-      have hx : x.1 ∈ singularLocus X := hsupp ▸ x.2
-      exact finrank_normalizationQuotientStalk_eq_one_of_isNode k X hdim1 x.1 (hsing x.1 hx)
+          X.presheaf.germ ⊤ x.val trivial).hom) (appLE_top_top_eq_appTop f _)
+      rw [congrArg (fun ψ : k →+* X.presheaf.stalk x.val => Module.finrank k
+        ((ModuleCat.restrictScalars ψ).obj (OXModule.stalk (normalizationQuotient X hX) x.val))) hφ]
+      have hx : x.val ∈ singularLocus X := hsupp ▸ x.property
+      exact finrank_normalizationQuotientStalk_eq_one_of_isNode k X hdim1 x.val (hsing x.val hx)
     rw [Finset.sum_congr rfl fun x _ => hterm x, Finset.sum_const, smul_eq_mul, mul_one,
       Finset.card_univ, ← Set.toFinset_card, ← Set.ncard_eq_toFinset_card', hsupp]
   have key : (Module.finrank k (cohomologyOverField k f ((Scheme.Modules.pushforward

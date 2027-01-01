@@ -33,16 +33,16 @@ universe u
 
 namespace AlgebraicGeometry
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1] (Λ : Type) [Ring Λ]
-  [Finite Λ] {k : Type u} [Field k] (f : X.1 ⟶ Spec (.of k)) (K : Type u) [Field K]
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj] (Λ : Type) [Ring Λ]
+  [Finite Λ] {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k)) (K : Type u) [Field K]
   [Algebra k K] (hK : B.Contains (Stacks.Frobenius.fieldBaseChange (Over.mk f) K))
   [ConnectedSpace (Stacks.Frobenius.fieldBaseChange (Over.mk f) K)]
   (y : GeometricPoint (Stacks.Frobenius.fieldBaseChange (Over.mk f) K))
-  [IsAlgClosure k K] [CompactSpace X.1] [QuasiSeparatedSpace X.1]
+  [IsAlgClosure k K] [CompactSpace X.obj] [QuasiSeparatedSpace X.obj]
 
-omit [ConnectedSpace X.1] [Finite Λ]
+omit [ConnectedSpace X.obj] [Finite Λ]
   [ConnectedSpace (Stacks.Frobenius.fieldBaseChange (Over.mk f) K)]
-  [IsAlgClosure k K] [CompactSpace X.1] [QuasiSeparatedSpace X.1] in
+  [IsAlgClosure k K] [CompactSpace X.obj] [QuasiSeparatedSpace X.obj] in
 /-- The components of an isomorphism of δ-functors with values in modules are bijective. -/
 theorem bijective_app_of_iso {A : Type*} [Category A] [Abelian A]
     {F G : DeltaFunctor A (ModuleCat.{u + 1} Λ)} (α : F ≅ G) (n : ℕ) (M : A) :
@@ -94,7 +94,7 @@ theorem geometricComparisonIsoOfGenus_hom :
 `X_K` smooth proper of genus `≥ 1`. -/
 theorem bijective_geometricComparison_app_of_genus (n : ℕ)
     (M : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ
-      (EtaleFundamentalGroup X.1 (y.map (fieldBaseChangeObjProj B X f K hK).hom))) :
+      (EtaleFundamentalGroup X.obj (y.map (fieldBaseChangeObjProj B X f K hK).hom))) :
     Function.Bijective (((geometricComparison B X Λ f K hK y).app n).app M) := by
   rw [← geometricComparisonIsoOfGenus_hom B X Λ f K hK y hcurve hg hΛ]
   exact bijective_app_of_iso Λ (geometricComparisonIsoOfGenus B X Λ f K hK y hcurve hg hΛ) n M
@@ -137,7 +137,7 @@ theorem geometricComparisonIsoOfIsAffine_hom :
 `X_K` affine. -/
 theorem bijective_geometricComparison_app_of_isAffine (n : ℕ)
     (M : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ
-      (EtaleFundamentalGroup X.1 (y.map (fieldBaseChangeObjProj B X f K hK).hom))) :
+      (EtaleFundamentalGroup X.obj (y.map (fieldBaseChangeObjProj B X f K hK).hom))) :
     Function.Bijective (((geometricComparison B X Λ f K hK y).app n).app M) := by
   rw [← geometricComparisonIsoOfIsAffine_hom B X Λ f K hK y hcurve]
   exact bijective_app_of_iso Λ (geometricComparisonIsoOfIsAffine B X Λ f K hK y hcurve) n M

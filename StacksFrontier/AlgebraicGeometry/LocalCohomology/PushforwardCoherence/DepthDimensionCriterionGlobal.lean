@@ -128,9 +128,9 @@ public theorem mem_range_morphismRestrict_iff {U X : Scheme.{u}} (j : U ⟶ X) [
       (morphismRestrict_base_coe j V x).symm.trans (congrArg Subtype.val hx)⟩
   · obtain ⟨y, hy⟩ := hz
     have hyV : y ∈ j ⁻¹ᵁ V := by
-      show j.base y ∈ V
+      change j.base y ∈ V
       rw [hy]
-      exact z.2
+      exact z.property
     exact ⟨(⟨y, hyV⟩ : (j ⁻¹ᵁ V).toScheme),
       hVemb.injective ((morphismRestrict_base_coe j V ⟨y, hyV⟩).trans hy)⟩
 
@@ -185,8 +185,8 @@ public theorem ringKrullDim_stalk_vanishingIdeal_closure_eq_topCodim {X : Scheme
     specializes_iff_forall_open.mp (specializes_iff_mem_closure.mpr hzx) _
       (V : X.Opens).isOpen hzV
   rw [Stacks.AlgebraicGeometry.CodimensionOneObstruction.ringKrullDim_stalk_vanishingIdeal_closure
-      V.2 hxV rfl y hzV,
-    topCodim_closureSingleton_eq_height_primeIdealOf V.2 hxV hzV hzx]
+      V.property hxV rfl y hzV,
+    topCodim_closureSingleton_eq_height_primeIdealOf V.property hxV hzV hzx]
 
 end AlgebraicGeometry
 
@@ -249,7 +249,7 @@ public theorem forall_lt_depth_add_topCodim_restrict_iff {U X : Scheme.{u}} (j :
   · have hx' : (j ⁻¹ᵁ V).ι.base x ∈ SheafOfModules.supp F := by
       rw [Scheme.Modules.supp_restrict (j ⁻¹ᵁ V).ι F] at hx
       exact hx
-    have key := hcond ((j ⁻¹ᵁ V).ι.base x) x.2 hx' (V.ι.base z) z.2
+    have key := hcond ((j ⁻¹ᵁ V).ι.base x) x.property hx' (V.ι.base z) z.property
       (fun hc => hz ((mem_range_morphismRestrict_iff j V z).mpr hc))
       (by rw [← hbase x]; exact (hclos ((j ∣_ V).base x) z).mp hzx)
     rw [Scheme.Modules.depth_stalk_restrict (j ⁻¹ᵁ V).ι F x,
@@ -311,7 +311,7 @@ public theorem forall_lt_depth_add_topCodim_iff_forall_isCoherent_rightDerived {
           (((Scheme.Modules.pushforward (j ∣_ (V : X.Opens))).rightDerived p).obj
             (F.restrict (j ⁻¹ᵁ (V : X.Opens)).ι)).IsCoherent) := by
     intro V
-    let hVaff : IsAffine (V : X.Opens).toScheme := V.2
+    let hVaff : IsAffine (V : X.Opens).toScheme := V.property
     let hVN : IsLocallyNoetherian (V : X.Opens).toScheme :=
       isLocallyNoetherian_of_isOpenImmersion (V : X.Opens).ι
     have hVcat : Scheme.IsUniversallyCatenary (V : X.Opens).toScheme := by

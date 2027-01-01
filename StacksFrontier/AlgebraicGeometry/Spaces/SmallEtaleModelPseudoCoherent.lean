@@ -24,6 +24,14 @@ of ringed sites, and it commutes with the cohomology sheaves.
 * [Stacks Project, Tag 08FT](https://stacks.math.columbia.edu/tag/08FT)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleModelModulesEquivalence_functor_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -40,15 +48,16 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : Algebra
 objects.** -/
 theorem isPseudoCoherent_smallEtaleModelDerivedEquivalence_functor_obj
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (hE : RingedSite.IsPseudoCoherent (smallEtaleRingedSite B S hS X.1 X.2) E) :
-    RingedSite.IsPseudoCoherent (smallEtaleModelRingedSite B S hS X.1 X.2)
+    (hE : RingedSite.IsPseudoCoherent (smallEtaleRingedSite B S hS X.obj X.property) E) :
+    RingedSite.IsPseudoCoherent (smallEtaleModelRingedSite B S hS X.obj X.property)
       ((smallEtaleModelDerivedEquivalence B S hS X).functor.obj E) :=
   (RingedSite.isPseudoCoherent_iff_forall_isPseudoCoherentFrom _ _).2 fun n =>
     RingedSite.isPseudoCoherentFrom_mapDerivedCategory_pushforwardEquivalenceOfIsIso
-      (X := smallEtaleModelRingedSite B S hS X.1 X.2) (Y := smallEtaleRingedSite B S hS X.1 X.2)
-      (smallEtaleModelEquivalence B S hS X.1)
-      (hfun := smallEtaleModelRingedSite_functor_isContinuous B S hS X.1 X.2)
-      (hinv := smallEtaleModelRingedSite_inverse_isContinuous B S hS X.1 X.2)
+      (X := smallEtaleModelRingedSite B S hS X.obj X.property) (Y :=
+          smallEtaleRingedSite B S hS X.obj X.property)
+      (smallEtaleModelEquivalence B S hS X.obj)
+      (hfun := smallEtaleModelRingedSite_functor_isContinuous B S hS X.obj X.property)
+      (hinv := smallEtaleModelRingedSite_inverse_isContinuous B S hS X.obj X.property)
       (𝟙 _) (hρ := IsIso.id _) E n
       ((RingedSite.isPseudoCoherent_iff_forall_isPseudoCoherentFrom _ _).1 hE n)
 

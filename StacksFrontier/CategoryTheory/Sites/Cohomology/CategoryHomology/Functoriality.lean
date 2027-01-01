@@ -3,6 +3,8 @@ module
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.CategoryHomology.HomologyOnACategory
 public import StacksFrontier.CategoryTheory.Abelian.Projective.DerivedTransfer
 import StacksCore.Tactic.StacksAttribute
+import Mathlib.CategoryTheory.Abelian.FunctorCategory
+import Mathlib.CategoryTheory.Limits.Preserves.FunctorCategory
 
 /-!
 # Functoriality of the homology of a category
@@ -226,6 +228,13 @@ variable {C : Type u} {C' : Type u'} [SmallCategory C] [SmallCategory C']
   [EnoughProjectives (Cᵒᵖ ⥤ AddCommGrpCat.{max u u' v})]
   [EnoughProjectives (C'ᵒᵖ ⥤ AddCommGrpCat.{max u u' v})]
 
+/-- Restricting the chosen projective resolution of `F` along `f` gives a resolution of
+`f.op ⋙ F`, restriction of presheaves being exact. -/
+instance quasiIso_presheafRestriction_mapAugmentation (f : C' ⥤ C)
+    (F : Cᵒᵖ ⥤ AddCommGrpCat.{max u u' v}) :
+    QuasiIso ((presheafRestriction.{u, u', v} f).mapAugmentation (ProjectiveResolution.of F).π) :=
+  inferInstance
+
 /-- The map on homology induced by `f : C' ⥤ C` and `t : F' ⟶ f.op ⋙ F`, with the
 `EnoughProjectives` instances as hypotheses. -/
 def homologyMapAux (f : C' ⥤ C) {F : Cᵒᵖ ⥤ AddCommGrpCat.{max u u' v}}
@@ -392,7 +401,9 @@ def categoryHomologyMapData (F : Cᵒᵖ ⥤ AddCommGrpCat.{max u u' v})
       map_iso := fun f g e t s h => homologyMapAux_iso.{u, u', v} f g e t s h n }
 
 /-- The canonical map on homology induced by a functor `f : C' ⥤ C` and a
-morphism `t : F' ⟶ f.op ⋙ F` to the inverse-image presheaf. -/
+morphism `t : F' ⟶ f.op ⋙ F` to the inverse-image presheaf, computed on projective resolutions.
+It is the map that Remark 08PD produces on `H_n(C, F) = L_nπ_!F`, by
+`Stacks.ChaoticSite.map_homologyFunctor_map_canonicalDerivedLowerShriekMap'`. -/
 @[stacks 08PH "homology_map"]
 def categoryHomologyMap (f : C' ⥤ C) {F : Cᵒᵖ ⥤ AddCommGrpCat.{max u u' v}}
     {F' : C'ᵒᵖ ⥤ AddCommGrpCat.{max u u' v}} (t : F' ⟶ f.op ⋙ F) (n : ℕ) :

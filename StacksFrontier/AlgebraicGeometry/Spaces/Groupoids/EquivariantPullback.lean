@@ -80,7 +80,7 @@ theorem action_comp_asSpaceHom (G : GroupAlgebraicSpace 𝒞 S hS B hB) {X Y : O
     action (hB := hB) G X hX AX ≫ asSpaceHom hX hY f =
       actionMap (hB := hB) G hX hY f ≫ action (hB := hB) G Y hY AY := by
   refine ObjectProperty.hom_ext _ ?_
-  show (ModObj.smul (M := G.obj.X) (X := X)).left ≫ f.left =
+  change (ModObj.smul (M := G.obj.X) (X := X)).left ≫ f.left =
     (lift (fst G.obj.X X) (snd G.obj.X X ≫ f)).left ≫
       (ModObj.smul (M := G.obj.X) (X := Y)).left
   exact congrArg Over.Hom.left hf.smul_hom
@@ -92,7 +92,7 @@ theorem projection_comp_asSpaceHom (G : GroupAlgebraicSpace 𝒞 S hS B hB) {X Y
     projection (hB := hB) G X hX ≫ asSpaceHom hX hY f =
       actionMap (hB := hB) G hX hY f ≫ projection (hB := hB) G Y hY := by
   refine ObjectProperty.hom_ext _ ?_
-  show (snd G.obj.X X).left ≫ f.left =
+  change (snd G.obj.X X).left ≫ f.left =
     (lift (fst G.obj.X X) (snd G.obj.X X ≫ f)).left ≫ (snd G.obj.X Y).left
   exact congrArg Over.Hom.left
     (lift_snd (fst G.obj.X X) (snd G.obj.X X ≫ f)).symm
@@ -109,7 +109,7 @@ into an action space makes the elaborator unfold that action space through the c
 of the fibre product, and then the composition of
 `AlgebraicGeometry.Space.Modules`, which does not terminate within the budget. -/
 theorem transitionReindex_eq_modulePullbackReindex {U V W : AlgebraicSpaces 𝒞 S hS}
-    (F : Modules.{u, u} 𝒞 S hS U.1 U.2) {a b : V ⟶ U}
+    (F : Modules.{u, u} 𝒞 S hS U.obj U.property) {a b : V ⟶ U}
     (α : (modulePullback 𝒞 S hS a).obj F ⟶ (modulePullback 𝒞 S hS b).obj F) (f : W ⟶ V) :
     transitionReindex 𝒞 S hS F α f = modulePullbackReindex f α :=
   rfl
@@ -119,8 +119,8 @@ the reindexing of Stacks 03LU along the induced morphism of algebraic spaces. -/
 theorem equivariantPullbackTransition_eq_modulePullbackReindex
     (G : GroupAlgebraicSpace 𝒞 S hS B hB) (X : Over B)
     (hX : IsAlgebraicSpace 𝒞 S hS X.left) (A : ModObj G.obj.X X)
-    (F : Modules.{u, u} 𝒞 S hS (underlyingSpace (hS := hS) X hX).1
-      (underlyingSpace (hS := hS) X hX).2)
+    (F : Modules.{u, u} 𝒞 S hS (underlyingSpace (hS := hS) X hX).obj
+      (underlyingSpace (hS := hS) X hX).property)
     (α : (modulePullback 𝒞 S hS (action (hB := hB) G X hX A)).obj F ⟶
       (modulePullback 𝒞 S hS (projection (hB := hB) G X hX)).obj F)
     {T : Over B} (hT : IsAlgebraicSpace 𝒞 S hS T.left) (w : T ⟶ G.obj.X ⊗ X) :
@@ -133,7 +133,7 @@ theorem equivariantPullbackTransition_eq_modulePullbackReindex
 /-- The canonical identification of the inverse images along two equal morphisms is the
 transport along the corresponding equality of functors. -/
 theorem pullbackTransport_eq_eqToHom {T X : AlgebraicSpaces 𝒞 S hS}
-    (F : Modules.{u, u} 𝒞 S hS X.1 X.2) {f g : T ⟶ X} (h : f = g) :
+    (F : Modules.{u, u} 𝒞 S hS X.obj X.property) {f g : T ⟶ X} (h : f = g) :
     pullbackTransport F h =
       eqToHom (congrArg (fun k : T ⟶ X => (modulePullback 𝒞 S hS k).obj F) h) :=
   rfl
@@ -147,8 +147,8 @@ variable (G : GroupAlgebraicSpace 𝒞 S hS B hB) {X Y : Over B}
 /-- Reindexing an equivariant transition morphism on `Y` along the morphism
 `1_G × f : G ×_B X ⟶ G ×_B Y` of action spaces induced by `f : X ⟶ Y`. -/
 theorem equivariantPullbackTransition_lift (f : X ⟶ Y)
-    (F : Modules.{u, u} 𝒞 S hS (underlyingSpace (hS := hS) Y hY).1
-      (underlyingSpace (hS := hS) Y hY).2)
+    (F : Modules.{u, u} 𝒞 S hS (underlyingSpace (hS := hS) Y hY).obj
+      (underlyingSpace (hS := hS) Y hY).property)
     (α : (modulePullback 𝒞 S hS (action (hB := hB) G Y hY AY)).obj F ⟶
       (modulePullback 𝒞 S hS (projection (hB := hB) G Y hY)).obj F) :
     equivariantPullbackTransition G Y hY AY F α (actionSpace (hB := hB) G X hX).property
@@ -166,8 +166,8 @@ def equivariantReindexTransport (f : X ⟶ Y)
       actionMap (hB := hB) G hX hY f ≫ action (hB := hB) G Y hY AY)
     (hp : projection (hB := hB) G X hX ≫ asSpaceHom hX hY f =
       actionMap (hB := hB) G hX hY f ≫ projection (hB := hB) G Y hY)
-    (F : Modules.{u, u} 𝒞 S hS (underlyingSpace (hS := hS) Y hY).1
-      (underlyingSpace (hS := hS) Y hY).2)
+    (F : Modules.{u, u} 𝒞 S hS (underlyingSpace (hS := hS) Y hY).obj
+      (underlyingSpace (hS := hS) Y hY).property)
     (α : (modulePullback 𝒞 S hS (action (hB := hB) G Y hY AY)).obj F ⟶
       (modulePullback 𝒞 S hS (projection (hB := hB) G Y hY)).obj F) :
     (modulePullback 𝒞 S hS
@@ -186,8 +186,8 @@ theorem equivariantReindexTransport_eq (f : X ⟶ Y)
       actionMap (hB := hB) G hX hY f ≫ action (hB := hB) G Y hY AY)
     (hp : projection (hB := hB) G X hX ≫ asSpaceHom hX hY f =
       actionMap (hB := hB) G hX hY f ≫ projection (hB := hB) G Y hY)
-    (F : Modules.{u, u} 𝒞 S hS (underlyingSpace (hS := hS) Y hY).1
-      (underlyingSpace (hS := hS) Y hY).2)
+    (F : Modules.{u, u} 𝒞 S hS (underlyingSpace (hS := hS) Y hY).obj
+      (underlyingSpace (hS := hS) Y hY).property)
     (α : (modulePullback 𝒞 S hS (action (hB := hB) G Y hY AY)).obj F ⟶
       (modulePullback 𝒞 S hS (projection (hB := hB) G Y hY)).obj F) :
     equivariantReindexTransport G hX hY AX AY f ha hp F α =
@@ -204,8 +204,8 @@ theorem equivariantReindexTransport_eq_comp (f : X ⟶ Y)
       actionMap (hB := hB) G hX hY f ≫ action (hB := hB) G Y hY AY)
     (hp : projection (hB := hB) G X hX ≫ asSpaceHom hX hY f =
       actionMap (hB := hB) G hX hY f ≫ projection (hB := hB) G Y hY)
-    (F : Modules.{u, u} 𝒞 S hS (underlyingSpace (hS := hS) Y hY).1
-      (underlyingSpace (hS := hS) Y hY).2)
+    (F : Modules.{u, u} 𝒞 S hS (underlyingSpace (hS := hS) Y hY).obj
+      (underlyingSpace (hS := hS) Y hY).property)
     (α : (modulePullback 𝒞 S hS (action (hB := hB) G Y hY AY)).obj F ⟶
       (modulePullback 𝒞 S hS (projection (hB := hB) G Y hY)).obj F) :
     equivariantReindexTransport G hX hY AX AY f ha hp F α =
@@ -222,8 +222,8 @@ def equivariantModulePullbackTransition (f : X ⟶ Y)
       actionMap (hB := hB) G hX hY f ≫ action (hB := hB) G Y hY AY)
     (hp : projection (hB := hB) G X hX ≫ asSpaceHom hX hY f =
       actionMap (hB := hB) G hX hY f ≫ projection (hB := hB) G Y hY)
-    (F : Modules.{u, u} 𝒞 S hS (underlyingSpace (hS := hS) Y hY).1
-      (underlyingSpace (hS := hS) Y hY).2)
+    (F : Modules.{u, u} 𝒞 S hS (underlyingSpace (hS := hS) Y hY).obj
+      (underlyingSpace (hS := hS) Y hY).property)
     (α : (modulePullback 𝒞 S hS (action (hB := hB) G Y hY AY)).obj F ⟶
       (modulePullback 𝒞 S hS (projection (hB := hB) G Y hY)).obj F) :
     (modulePullback 𝒞 S hS (action (hB := hB) G X hX AX)).obj
@@ -241,8 +241,8 @@ theorem equivariantModulePullbackTransition_eq (f : X ⟶ Y)
       actionMap (hB := hB) G hX hY f ≫ action (hB := hB) G Y hY AY)
     (hp : projection (hB := hB) G X hX ≫ asSpaceHom hX hY f =
       actionMap (hB := hB) G hX hY f ≫ projection (hB := hB) G Y hY)
-    (F : Modules.{u, u} 𝒞 S hS (underlyingSpace (hS := hS) Y hY).1
-      (underlyingSpace (hS := hS) Y hY).2)
+    (F : Modules.{u, u} 𝒞 S hS (underlyingSpace (hS := hS) Y hY).obj
+      (underlyingSpace (hS := hS) Y hY).property)
     (α : (modulePullback 𝒞 S hS (action (hB := hB) G Y hY AY)).obj F ⟶
       (modulePullback 𝒞 S hS (projection (hB := hB) G Y hY)).obj F) :
     equivariantModulePullbackTransition G hX hY AX AY f ha hp F α =
@@ -258,8 +258,8 @@ theorem modulePullbackFlatten_equivariantModulePullbackTransition (f : X ⟶ Y)
       actionMap (hB := hB) G hX hY f ≫ action (hB := hB) G Y hY AY)
     (hp : projection (hB := hB) G X hX ≫ asSpaceHom hX hY f =
       actionMap (hB := hB) G hX hY f ≫ projection (hB := hB) G Y hY)
-    (F : Modules.{u, u} 𝒞 S hS (underlyingSpace (hS := hS) Y hY).1
-      (underlyingSpace (hS := hS) Y hY).2)
+    (F : Modules.{u, u} 𝒞 S hS (underlyingSpace (hS := hS) Y hY).obj
+      (underlyingSpace (hS := hS) Y hY).property)
     (α : (modulePullback 𝒞 S hS (action (hB := hB) G Y hY AY)).obj F ⟶
       (modulePullback 𝒞 S hS (projection (hB := hB) G Y hY)).obj F) :
     modulePullbackFlatten (asSpaceHom hX hY f)

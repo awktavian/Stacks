@@ -105,32 +105,32 @@ products along every arrow to the covered object, and whose fibre products `u` p
 are the coverings to which clause (2) of the continuity of `u` (Sites, Definition 00WV)
 applies. -/
 def continuityCoverings (U : C) : Set { E : PreZeroHypercover.{max u v} U // E.sieve₀ ∈ J U } :=
-  { E | (∀ (j : E.1.I₀) ⦃W : C⦄ (g : W ⟶ U), HasPullback (E.1.f j) g) ∧
-      (∀ (j : E.1.I₀) ⦃W : C⦄ (g : W ⟶ U), PreservesLimit (cospan (E.1.f j) g) u) }
+  { E | (∀ (j : E.val.I₀) ⦃W : C⦄ (g : W ⟶ U), HasPullback (E.val.f j) g) ∧
+      (∀ (j : E.val.I₀) ⦃W : C⦄ (g : W ⟶ U), PreservesLimit (cospan (E.val.f j) g) u) }
 
 variable {J u}
 
 /-- The iterated fibre products of a covering family of `continuityCoverings` exist. -/
 theorem hasProduct_of_continuityCovering {U : C}
     {E : { E : PreZeroHypercover.{max u v} U // E.sieve₀ ∈ J U }}
-    (hE : E ∈ continuityCoverings J u U) (n : ℕ) (i : Fin (n + 1) → E.1.I₀) :
-    HasProduct (fun b ↦ Over.mk (E.1.f (i b))) :=
-  Stacks.Sites.hasProduct_fibreProducts E.1 hE.1 n i
+    (hE : E ∈ continuityCoverings J u U) (n : ℕ) (i : Fin (n + 1) → E.val.I₀) :
+    HasProduct (fun b ↦ Over.mk (E.val.f (i b))) :=
+  Stacks.Sites.hasProduct_fibreProducts E.val hE.1 n i
 
 /-- The iterated fibre products of the image under `u` of a covering family of
 `continuityCoverings` exist: they are the images of the iterated fibre products of the
 family. -/
 theorem hasProduct_map_of_continuityCovering {U : C}
     {E : { E : PreZeroHypercover.{max u v} U // E.sieve₀ ∈ J U }}
-    (hE : E ∈ continuityCoverings J u U) (n : ℕ) (i : Fin (n + 1) → (E.1.map u).I₀) :
-    HasProduct (fun b ↦ Over.mk ((E.1.map u).f (i b))) := by
+    (hE : E ∈ continuityCoverings J u U) (n : ℕ) (i : Fin (n + 1) → (E.val.map u).I₀) :
+    HasProduct (fun b ↦ Over.mk ((E.val.map u).f (i b))) := by
   have := hasProduct_of_continuityCovering hE n i
-  have := Stacks.Sites.preservesLimit_fibreProducts_overPost u E.1 hE.1 hE.2 n i
-  have : HasLimit (Discrete.functor (fun b ↦ Over.mk (E.1.f (i b))) ⋙ Over.post u) :=
+  have := Stacks.Sites.preservesLimit_fibreProducts_overPost u E.val hE.1 hE.2 n i
+  have : HasLimit (Discrete.functor (fun b ↦ Over.mk (E.val.f (i b))) ⋙ Over.post u) :=
     HasLimit.mk ⟨_, isLimitOfPreserves (Over.post u) (limit.isLimit _)⟩
   exact hasLimit_of_iso
-    (F := Discrete.functor (fun b ↦ Over.mk (E.1.f (i b))) ⋙ Over.post u)
-    (G := Discrete.functor (fun b ↦ Over.mk ((E.1.map u).f (i b))))
+    (F := Discrete.functor (fun b ↦ Over.mk (E.val.f (i b))) ⋙ Over.post u)
+    (G := Discrete.functor (fun b ↦ Over.mk ((E.val.map u).f (i b))))
     (Discrete.natIso fun _ => Iso.refl _)
 
 /-- **Step 1 of the proof of Stacks 0D6X.** For a covering family `{U_i → U}` of
@@ -138,17 +138,17 @@ theorem hasProduct_map_of_continuityCovering {U : C}
 `u(U_{i_0} ×_U … ×_U U_{i_n}) ⟶ u(U_{i_0}) ×_{u(U)} … ×_{u(U)} u(U_{i_n})` are isomorphisms. -/
 theorem isIso_cechProductMapOfFunctor_of_continuityCovering {U : C}
     {E : { E : PreZeroHypercover.{max u v} U // E.sieve₀ ∈ J U }}
-    (hE : E ∈ continuityCoverings J u U) (n : ℕ) (i : Fin (n + 1) → E.1.I₀) :
-    letI : ∀ (q : ℕ) (j : Fin (q + 1) → E.1.I₀),
-      HasProduct (fun b ↦ Over.mk (E.1.f (j b))) := hasProduct_of_continuityCovering hE
-    letI : ∀ (q : ℕ) (j : Fin (q + 1) → (E.1.map u).I₀),
-      HasProduct (fun b ↦ Over.mk ((E.1.map u).f (j b))) :=
+    (hE : E ∈ continuityCoverings J u U) (n : ℕ) (i : Fin (n + 1) → E.val.I₀) :
+    letI : ∀ (q : ℕ) (j : Fin (q + 1) → E.val.I₀),
+      HasProduct (fun b ↦ Over.mk (E.val.f (j b))) := hasProduct_of_continuityCovering hE
+    letI : ∀ (q : ℕ) (j : Fin (q + 1) → (E.val.map u).I₀),
+      HasProduct (fun b ↦ Over.mk ((E.val.map u).f (j b))) :=
       hasProduct_map_of_continuityCovering hE
-    IsIso (cechProductMapOfFunctor u E.1 n i) := by
+    IsIso (cechProductMapOfFunctor u E.val n i) := by
   have := hasProduct_of_continuityCovering hE
   have := hasProduct_map_of_continuityCovering hE
-  have := Stacks.Sites.preservesLimit_fibreProducts_overPost u E.1 hE.1 hE.2 n i
-  exact isIso_cechProductMapOfFunctor u E.1 n i
+  have := Stacks.Sites.preservesLimit_fibreProducts_overPost u E.val hE.1 hE.2 n i
+  exact isIso_cechProductMapOfFunctor u E.val n i
 
 variable (J u) in
 /-- Under the covering-pullback clause of continuity, the families of `continuityCoverings` are
@@ -156,7 +156,7 @@ cofinal among the coverings of every object. -/
 theorem exists_continuityCovering_le [Stacks.Sites.PreservesCoveringPullbacks J u]
     (U : C) (R : Sieve U) (hR : R ∈ J U) :
     ∃ E : { E : PreZeroHypercover.{max u v} U // E.sieve₀ ∈ J U },
-      E ∈ continuityCoverings J u U ∧ E.1.sieve₀ ≤ R := by
+      E ∈ continuityCoverings J u U ∧ E.val.sieve₀ ≤ R := by
   obtain ⟨E, hJE, hle, hpb, hpr⟩ := Stacks.Sites.exists_preZeroHypercover_le J u R hR
   exact ⟨⟨E, hJE⟩, ⟨hpb, hpr⟩, hle⟩
 

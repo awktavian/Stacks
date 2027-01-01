@@ -192,7 +192,7 @@ factors. -/
 public theorem localFactor_map (φ : Λ →+* Λ') (D : FrobeniusMatrices f Λ)
     (x : closedPoints X) :
     (D.map φ).localFactor x = PowerSeries.map φ (D.localFactor x) :=
-  (map_localEulerFactor φ (D.matrix x) (residueDegree_pos f x.1 x.2).ne').symm
+  (map_localEulerFactor φ (D.matrix x) (residueDegree_pos f x.val x.property).ne').symm
 
 /-- The L-function commutes with base change of the coefficient ring. -/
 public theorem map_lFunction (φ : Λ →+* Λ') (D : FrobeniusMatrices f Λ) :

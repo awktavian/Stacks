@@ -6,6 +6,7 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.EtaleChartSquares
 public import StacksFrontier.AlgebraicGeometry.Spaces.EtaleMorphisms
 public import StacksFrontier.AlgebraicGeometry.Spaces.Smooth
 public import StacksFrontier.AlgebraicGeometry.Spaces.SurjectiveFpqcLocalAtTarget
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Permanence along a surjective morphism of algebraic spaces

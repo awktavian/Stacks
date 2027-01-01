@@ -412,14 +412,14 @@ def isColimit_of_isColimit_quasicoherentAlgebraInclusion {X : AlgebraicSpaces B 
   isColimitOfReflects _ hc
 
 /-- The sections of a quasi-coherent algebra over a fixed étale chart, as a functor. -/
-def qcohChartSectionsFunctor {X : AlgebraicSpaces B S hS} (U : SmallEtale B S hS X.1) :
+def qcohChartSectionsFunctor {X : AlgebraicSpaces B S hS} (U : SmallEtale B S hS X.obj) :
     QuasicoherentAlgebra B S hS X ⥤ CommRingCat.{u} :=
   quasicoherentAlgebraInclusion B S hS X ⋙ AlgebraSheaf.chartSectionsFunctor U
 
 /-- The value of `qcohChartSectionsFunctor U` at a quasi-coherent algebra is its ring of sections
 over `U`. -/
 @[simp]
-theorem qcohChartSectionsFunctor_obj {X : AlgebraicSpaces B S hS} (U : SmallEtale B S hS X.1)
+theorem qcohChartSectionsFunctor_obj {X : AlgebraicSpaces B S hS} (U : SmallEtale B S hS X.obj)
     (A : QuasicoherentAlgebra B S hS X) :
     (qcohChartSectionsFunctor U).obj A = A.obj.right.obj.obj (op U) :=
   rfl
@@ -427,7 +427,7 @@ theorem qcohChartSectionsFunctor_obj {X : AlgebraicSpaces B S hS} (U : SmallEtal
 /-- The image under `qcohChartSectionsFunctor U` of a morphism of quasi-coherent algebras is its
 component at `U`. -/
 @[simp]
-theorem qcohChartSectionsFunctor_map {X : AlgebraicSpaces B S hS} (U : SmallEtale B S hS X.1)
+theorem qcohChartSectionsFunctor_map {X : AlgebraicSpaces B S hS} (U : SmallEtale B S hS X.obj)
     {A C : QuasicoherentAlgebra B S hS X} (f : A ⟶ C) :
     (qcohChartSectionsFunctor U).map f = f.hom.right.hom.app (op U) :=
   rfl
@@ -442,13 +442,13 @@ only; see the module documentation. -/
 theorem nonempty_isColimit_quasicoherentAlgebra_of_affineChartSections
     {X : AlgebraicSpaces B S hS} {J : Type w} [Category.{v} J] [IsFiltered J]
     {Φ : J ⥤ QuasicoherentAlgebra B S hS X} (c : Cocone Φ)
-    (hsurj : ∀ U : SmallEtale B S hS X.1,
-      IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj U) →
+    (hsurj : ∀ U : SmallEtale B S hS X.obj,
+      IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj U) →
         ∀ x : (qcohChartSectionsFunctor U).obj c.pt,
           ∃ (k : J) (y : (qcohChartSectionsFunctor U).obj (Φ.obj k)),
             (qcohChartSectionsFunctor U).map (c.ι.app k) y = x)
-    (hinj : ∀ U : SmallEtale B S hS X.1,
-      IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj U) →
+    (hinj : ∀ U : SmallEtale B S hS X.obj,
+      IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj U) →
         ∀ (k : J) (x y : (qcohChartSectionsFunctor U).obj (Φ.obj k)),
           (qcohChartSectionsFunctor U).map (c.ι.app k) x =
               (qcohChartSectionsFunctor U).map (c.ι.app k) y →

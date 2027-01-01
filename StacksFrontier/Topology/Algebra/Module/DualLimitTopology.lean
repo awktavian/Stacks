@@ -79,10 +79,10 @@ finitely generated submodules containing every cyclic submodule. -/
 private theorem limitTopology_eq_iInf_of (P : Submodule R V → Prop)
     (hP : ∀ W, P W → W.FG) (hP' : ∀ v, P (R ∙ v)) :
     limitTopology R V = ⨅ W : {W : Submodule R V // P W},
-      TopologicalSpace.induced (fun f : Module.Dual R V => f.domRestrict W.1) ⊥ := by
+      TopologicalSpace.induced (fun f : Module.Dual R V => f.domRestrict W.val) ⊥ := by
   refine le_antisymm (continuous_id_iff_le.1 ?_) (continuous_id_iff_le.1 ?_)
   · refine continuous_iInf_induced_bot_of_finite _ _ id fun W => ?_
-    obtain ⟨S, hSfin, hS⟩ := Submodule.fg_def.1 (hP W.1 W.2)
+    obtain ⟨S, hSfin, hS⟩ := Submodule.fg_def.1 (hP W.val W.property)
     refine ⟨S, hSfin, fun f g hfg => ?_⟩
     ext ⟨w, hw⟩
     rw [← hS] at hw
@@ -95,7 +95,7 @@ private theorem limitTopology_eq_iInf_of (P : Submodule R V → Prop)
 `Hom_R(V_i, R)` discrete. -/
 theorem limitTopology_eq_iInf_fg :
     limitTopology R V = ⨅ W : {W : Submodule R V // W.FG},
-      TopologicalSpace.induced (fun f : Module.Dual R V => f.domRestrict W.1) ⊥ :=
+      TopologicalSpace.induced (fun f : Module.Dual R V => f.domRestrict W.val) ⊥ :=
   limitTopology_eq_iInf_of R V _ (fun _ => id) fun v => Submodule.fg_span_singleton v
 
 /-- **The limit topology on `Hom_R(V, R)` is discrete when `V` is finitely generated**
@@ -170,7 +170,7 @@ variable (k V : Type*) [Field k] [AddCommGroup V] [Module k V]
 limit topology of `Hom_k(V, k) = lim Hom_k(V_i, k)`, each `Hom_k(V_i, k)` discrete. -/
 theorem limitTopology_eq_iInf_finiteDimensional :
     limitTopology k V = ⨅ W : {W : Submodule k V // FiniteDimensional k W},
-      TopologicalSpace.induced (fun f : Module.Dual k V => f.domRestrict W.1) ⊥ :=
+      TopologicalSpace.induced (fun f : Module.Dual k V => f.domRestrict W.val) ⊥ :=
   limitTopology_eq_iInf_of k V _ (fun W => (Submodule.fg_iff_finiteDimensional W).2)
     fun v => (Submodule.fg_iff_finiteDimensional _).1 (Submodule.fg_span_singleton v)
 

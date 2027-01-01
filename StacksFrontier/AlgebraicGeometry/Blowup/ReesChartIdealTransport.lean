@@ -107,7 +107,7 @@ public theorem map_chartΓIso_ideal_eq_specMap
         ⟨⊤, isAffineOpen_top_chartRing I U a⟩ =
       (Z.ideal (Stacks.BlowUpChartCover.chartOpen I U a)).map
         ((Stacks.BlowUpChartCover.chart I U a).appLE
-          (Stacks.BlowUpChartCover.chartOpen I U a).1 ⊤
+          (Stacks.BlowUpChartCover.chartOpen I U a).val ⊤
           (le_of_eq (Scheme.Hom.preimage_opensRange
             (Stacks.BlowUpChartCover.chart I U a)).symm)).hom :=
     Stacks.IdealSheaf.ideal_comap_appLE Z (Stacks.BlowUpChartCover.chart I U a)
@@ -117,7 +117,7 @@ public theorem map_chartΓIso_ideal_eq_specMap
   rw [h1]
   exact Eq.trans
     (congrArg (fun k : Γ(AlgebraicGeometry.blowUp I,
-          (Stacks.BlowUpChartCover.chartOpen I U a).1) ⟶
+          (Stacks.BlowUpChartCover.chartOpen I U a).val) ⟶
         CommRingCat.of (Stacks.BlowUpChartCover.chartRing I U a) =>
       Ideal.map k.hom (Z.ideal (Stacks.BlowUpChartCover.chartOpen I U a)))
       (Stacks.BlowUpChartCover.chartΓIso_hom_eq I U a))

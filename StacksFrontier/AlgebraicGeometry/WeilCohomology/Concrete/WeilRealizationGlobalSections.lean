@@ -79,9 +79,9 @@ values have the same class. -/
 theorem quotient_mk_comap_val_eq_iff {δ : Type*} (r : Setoid δ) (R : δ → Prop)
     (x y : Subtype R) :
     Quotient.mk (r.comap Subtype.val) x = Quotient.mk _ y ↔
-      Quotient.mk r x.1 = Quotient.mk r y.1 :=
-  ⟨fun h ↦ @Quotient.sound _ r x.1 y.1 (@Quotient.exact _ (r.comap Subtype.val) x y h),
-    fun h ↦ @Quotient.sound _ (r.comap Subtype.val) x y (@Quotient.exact _ r x.1 y.1 h)⟩
+      Quotient.mk r x.val = Quotient.mk r y.val :=
+  ⟨fun h ↦ @Quotient.sound _ r x.val y.val (@Quotient.exact _ (r.comap Subtype.val) x y h),
+    fun h ↦ @Quotient.sound _ (r.comap Subtype.val) x y (@Quotient.exact _ r x.val y.val h)⟩
 
 /-- **A bijection of quotients restricts to subtypes.** Let `e : α/s ≃ β/t` and let `P`, `Q` be
 predicates such that `P a ↔ Q b` whenever `e` sends the class of `a` to the class of `b`. Then
@@ -92,21 +92,21 @@ theorem exists_quotientEquiv_restrict {α β : Type*} {s : Setoid α} {t : Setoi
     ∃ e' : Quotient (s.comap (Subtype.val : Subtype P → α)) ≃
         Quotient (t.comap (Subtype.val : Subtype Q → β)),
       ∀ (a : Subtype P) (b : Subtype Q),
-        e' (Quotient.mk _ a) = Quotient.mk _ b ↔ e (Quotient.mk s a.1) = Quotient.mk t b.1 := by
+        e' (Quotient.mk _ a) = Quotient.mk _ b ↔ e (Quotient.mk s a.val) = Quotient.mk t b.val := by
   let φ : Subtype P → Quotient (t.comap (Subtype.val : Subtype Q → β)) := fun a ↦
-    Quotient.mk _ ⟨(e (Quotient.mk s a.1)).out,
-      (hPQ a.1 _ (Quotient.out_eq _).symm).1 a.2⟩
+    Quotient.mk _ ⟨(e (Quotient.mk s a.val)).out,
+      (hPQ a.val _ (Quotient.out_eq _).symm).1 a.property⟩
   let ψ : Subtype Q → Quotient (s.comap (Subtype.val : Subtype P → α)) := fun b ↦
-    Quotient.mk _ ⟨(e.symm (Quotient.mk t b.1)).out,
-      (hPQ _ b.1 (by rw [Quotient.out_eq, Equiv.apply_symm_apply])).2 b.2⟩
+    Quotient.mk _ ⟨(e.symm (Quotient.mk t b.val)).out,
+      (hPQ _ b.val (by rw [Quotient.out_eq, Equiv.apply_symm_apply])).2 b.property⟩
   have hφ : ∀ a a', a ≈ a' → φ a = φ a' := fun a a' h ↦ by
     refine (quotient_mk_comap_val_eq_iff t Q _ _).2 ?_
     simp only [Quotient.out_eq]
-    exact congrArg e (@Quotient.sound _ s a.1 a'.1 h)
+    exact congrArg e (@Quotient.sound _ s a.val a'.val h)
   have hψ : ∀ b b', b ≈ b' → ψ b = ψ b' := fun b b' h ↦ by
     refine (quotient_mk_comap_val_eq_iff s P _ _).2 ?_
     simp only [Quotient.out_eq]
-    exact congrArg e.symm (@Quotient.sound _ t b.1 b'.1 h)
+    exact congrArg e.symm (@Quotient.sound _ t b.val b'.val h)
   have hl : Function.LeftInverse (Quotient.lift ψ hψ) (Quotient.lift φ hφ) := by
     intro q
     induction q using Quotient.inductionOn with
@@ -120,7 +120,7 @@ theorem exists_quotientEquiv_restrict {α β : Type*} {s : Setoid α} {t : Setoi
       refine (quotient_mk_comap_val_eq_iff t Q _ _).2 ?_
       simp only [Quotient.out_eq, Equiv.apply_symm_apply]
   refine ⟨Equiv.mk (Quotient.lift φ hφ) (Quotient.lift ψ hψ) hl hr, fun a b ↦ ?_⟩
-  show φ a = _ ↔ _
+  change φ a = _ ↔ _
   rw [quotient_mk_comap_val_eq_iff, Quotient.out_eq]
 
 /-- Two morphisms of a twisted Karoubi envelope between equal objects are equal (heterogeneously)
@@ -191,7 +191,7 @@ def equivWeilDataAxiomsSubtype :
     WeilCohomologyTheory k F ≃
       {W : WeilDataAxioms k F // W.toWeilData.GlobalSectionsCondition} where
   toFun T := ⟨T.toWeilDataAxioms, T.globalSections⟩
-  invFun W := ofWeilDataAxioms W.1 W.2
+  invFun W := ofWeilDataAxioms W.val W.property
   left_inv _ := rfl
   right_inv _ := rfl
 
@@ -199,7 +199,7 @@ def equivWeilDataAxiomsSubtype :
 `T.toWeilDataAxioms`. -/
 @[simp]
 theorem equivWeilDataAxiomsSubtype_apply (T : WeilCohomologyTheory k F) :
-    (equivWeilDataAxiomsSubtype k F T).1 = T.toWeilDataAxioms :=
+    (equivWeilDataAxiomsSubtype k F T).val = T.toWeilDataAxioms :=
   rfl
 
 variable (k F) in
@@ -217,7 +217,7 @@ theory `ofWeilDataAxioms W.1 W.2`. -/
 theorem isoClassEquivWeilDataAxiomsSubtype_mk
     (W : {W : WeilDataAxioms k F // W.toWeilData.GlobalSectionsCondition}) :
     isoClassEquivWeilDataAxiomsSubtype k F (Quotient.mk _ W) =
-      Quotient.mk _ (ofWeilDataAxioms W.1 W.2) :=
+      Quotient.mk _ (ofWeilDataAxioms W.val W.property) :=
   rfl
 
 end WeilCohomologyTheory
@@ -266,7 +266,7 @@ theorem exists_globalSections_isoClassEquiv_of
         Quotient (WeilCohomologyTheory.isoSetoid k F),
       ∀ (G : {G : WeilRealization k F // G.GlobalSections}) (T : WeilCohomologyTheory k F),
         e' (Quotient.mk _ G) = Quotient.mk _ T ↔
-          (Quotient.mk (WeilDataAxioms.isoSetoid k F) (c G.1) =
+          (Quotient.mk (WeilDataAxioms.isoSetoid k F) (c G.val) =
             Quotient.mk _ T.toWeilDataAxioms) := by
   obtain ⟨e₁, he₁⟩ := exists_quotientEquiv_restrict e GlobalSections
     (fun W : WeilDataAxioms k F ↦ W.toWeilData.GlobalSectionsCondition) fun G W h ↦ by
@@ -274,7 +274,7 @@ theorem exists_globalSections_isoClassEquiv_of
       exact (hcG G).symm.trans (Quotient.exact h).globalSectionsCondition_iff
   refine ⟨e₁.trans (WeilCohomologyTheory.isoClassEquivWeilDataAxiomsSubtype k F), fun G T ↦ ?_⟩
   rw [Equiv.trans_apply, ← Equiv.eq_symm_apply]
-  show e₁ _ = Quotient.mk _ (WeilCohomologyTheory.equivWeilDataAxiomsSubtype k F T) ↔ _
+  change e₁ _ = Quotient.mk _ (WeilCohomologyTheory.equivWeilDataAxiomsSubtype k F T) ↔ _
   rw [he₁, hc]
   rfl
 
@@ -334,7 +334,7 @@ theorem exists_globalSections_isoClassEquiv :
         Quotient (WeilCohomologyTheory.isoSetoid k F),
       ∀ (G : {G : WeilRealization k F // G.GlobalSections}) (T : WeilCohomologyTheory k F),
         e (Quotient.mk _ G) = Quotient.mk _ T ↔
-          (Quotient.mk (WeilDataAxioms.isoSetoid k F) G.1.toWeilDataAxioms =
+          (Quotient.mk (WeilDataAxioms.isoSetoid k F) G.val.toWeilDataAxioms =
             Quotient.mk _ T.toWeilDataAxioms) := by
   obtain ⟨e, -, he⟩ := exists_isoClassEquiv k F
   exact exists_globalSections_isoClassEquiv_of e.symm toWeilDataAxioms he

@@ -128,8 +128,10 @@ theorem topologicalKrullDim_le_zero_of_specializes_imp_eq {T : Type*} [Topologic
     [QuasiSober T] (h : ∀ a b : T, a ⤳ b → a = b) : topologicalKrullDim T ≤ 0 := by
   rw [topologicalKrullDim, Order.krullDim_nonpos_iff_forall_isMax]
   intro Z Y hZY
-  have hz : IsGenericPoint Z.2.genericPoint Z.1 := Z.2.isGenericPoint_genericPoint Z.3
-  have hy : IsGenericPoint Y.2.genericPoint Y.1 := Y.2.isGenericPoint_genericPoint Y.3
+  have hz : IsGenericPoint Z.isIrreducible'.genericPoint Z.carrier :=
+    Z.isIrreducible'.isGenericPoint_genericPoint Z.isClosed'
+  have hy : IsGenericPoint Y.isIrreducible'.genericPoint Y.carrier :=
+    Y.isIrreducible'.isGenericPoint_genericPoint Y.isClosed'
   have hcar : Y.carrier = Z.carrier := by
     rw [← hy.def, ← hz.def, h _ _ (hy.specializes (hZY hz.mem))]
   exact (IrreducibleCloseds.ext hcar).le

@@ -38,11 +38,11 @@ with values in an additive commutative monoid,
 theorem finsum_fieldValuedPoints_eq_sum {M : Type*} [AddCommMonoid M] (F : X → M) :
     ∑ᶠ y : fieldValuedPoints f K, F (fieldValuedPointsEquiv f K y).1 =
       ∑ x ∈ (closedPointsDegreeLE f (Module.finrank k K)).filter
-        (fun x => residueDegree f x.1 ∣ Module.finrank k K), residueDegree f x.1 • F x.1 := by
+        (fun x => residueDegree f x.val ∣ Module.finrank k K), residueDegree f x.val • F x.val := by
   classical
   have hpos : 0 < Module.finrank k K := Module.finrank_pos
   set S := (closedPointsDegreeLE f (Module.finrank k K)).filter
-    (fun x => residueDegree f x.1 ∣ Module.finrank k K)
+    (fun x => residueDegree f x.val ∣ Module.finrank k K)
   have hmem : ∀ (x : X) (σ : residueEmbeddings f K x),
       ∃ h : IsClosed ({x} : Set X), (⟨x, h⟩ : closedPoints X) ∈ S := by
     intro x σ
@@ -50,26 +50,26 @@ theorem finsum_fieldValuedPoints_eq_sum {M : Type*} [AddCommMonoid M] (F : X →
     refine ⟨hc, Finset.mem_filter.2 ⟨?_, hd⟩⟩
     simp only [closedPointsDegreeLE, Set.Finite.mem_toFinset, Set.mem_ofPred_eq]
     exact Nat.le_of_dvd hpos hd
-  let e : (Σ x : X, residueEmbeddings f K x) ≃ Σ y : S, residueEmbeddings f K y.1.1 :=
+  let e : (Σ x : X, residueEmbeddings f K x) ≃ Σ y : S, residueEmbeddings f K y.val.val :=
     { toFun := fun c => ⟨⟨⟨c.1, (hmem c.1 c.2).1⟩, (hmem c.1 c.2).2⟩, c.2⟩
-      invFun := fun c => ⟨c.1.1.1, c.2⟩
+      invFun := fun c => ⟨c.1.val.val, c.2⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }
-  have hcard (y : S) : Nat.card (residueEmbeddings f K y.1.1) = residueDegree f y.1.1 := by
-    rw [natCard_residueEmbeddings, ite_eq_left (Finset.mem_filter.1 y.2).2]
-  let : ∀ y : S, Fintype (residueEmbeddings f K y.1.1) := fun y =>
+  have hcard (y : S) : Nat.card (residueEmbeddings f K y.val.val) = residueDegree f y.val.val := by
+    rw [natCard_residueEmbeddings, ite_eq_left (Finset.mem_filter.1 y.property).2]
+  let : ∀ y : S, Fintype (residueEmbeddings f K y.val.val) := fun y =>
     have := Nat.finite_of_card_ne_zero
-      ((hcard y).symm ▸ (residueDegree_pos f y.1.1 y.1.2).ne')
+      ((hcard y).symm ▸ (residueDegree_pos f y.val.val y.val.property).ne')
     Fintype.ofFinite _
   let e' := (fieldValuedPointsEquiv f K).trans e
   rw [← finsum_comp_equiv e'.symm]
-  have hpt : ∀ c : Σ y : S, residueEmbeddings f K y.1.1,
-      (fieldValuedPointsEquiv f K (e'.symm c)).1 = c.1.1.1 := fun c => by
+  have hpt : ∀ c : Σ y : S, residueEmbeddings f K y.val.val,
+      (fieldValuedPointsEquiv f K (e'.symm c)).1 = c.1.val.val := fun c => by
     simp [e', e]
   simp only [hpt]
   rw [finsum_eq_sum_of_fintype, Fintype.sum_sigma, ← Finset.sum_coe_sort S]
   refine Finset.sum_congr rfl fun y _ => ?_
-  show ∑ _σ : residueEmbeddings f K y.1.1, F y.1.1 = _
+  change ∑ _σ : residueEmbeddings f K y.val.val, F y.val.val = _
   rw [Finset.sum_const, Finset.card_univ, ← Nat.card_eq_fintype_card, hcard]
 
 end Stacks.EtaleCohomology

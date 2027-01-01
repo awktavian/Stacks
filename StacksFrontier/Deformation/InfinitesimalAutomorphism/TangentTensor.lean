@@ -36,6 +36,9 @@ tensoring with its value at a rank-one module, which is the tangent space of Tag
 * `Deformation.infinitesimalAutomorphismLinearLift`: its canonical `k`-linear lift.
 * `Deformation.tangentCarrierLinearEquiv`: the value of the lift at the rank-one module is the
   tangent space at the identity of the automorphism functor.
+* `Deformation.tensorEquivInfinitesimalAutomorphismKernel`,
+  `Deformation.infinitesimalAutomorphismKernelMulEquivTensor`: the identification
+  `T_{id_{x_0}} Aut(x) ⊗_k M = Inf(x[M]/x_0)` itself, in both directions.
 
 ## Main results
 
@@ -209,17 +212,17 @@ private theorem transportAut_red_transportAut_map {M N : FGModuleCat.{max v w} k
 /-- Transport along a linear map of coordinate modules preserves the kernel of reduction. -/
 public theorem transportAut_mem_ker {M N : FGModuleCat.{max v w} k} (f : M ⟶ N)
     (a : infinitesimalAutomorphismKernel P (squareZeroUnderRed p x M)) :
-    P.transportAutHom (squareZeroUnderMap p x f) a.1 ∈
+    P.transportAutHom (squareZeroUnderMap p x f) a.val ∈
       MonoidHom.ker (P.transportAutHom (squareZeroUnderRed p x N)) :=
   MonoidHom.mem_ker.mpr
-    ((transportAut_red_transportAut_map P f a.1).trans (MonoidHom.mem_ker.mp a.2))
+    ((transportAut_red_transportAut_map P f a.val).trans (MonoidHom.mem_ker.mp a.property))
 
 /-- Transport of an infinitesimal automorphism along a coordinate map. -/
 public noncomputable def transportInfinitesimalAutomorphism
     {M N : FGModuleCat.{max v w} k} (f : M ⟶ N)
     (a : infinitesimalAutomorphismKernel P (squareZeroUnderRed p x M)) :
     infinitesimalAutomorphismKernel P (squareZeroUnderRed p x N) :=
-  ⟨P.transportAutHom (squareZeroUnderMap p x f) a.1, transportAut_mem_ker P f a⟩
+  ⟨P.transportAutHom (squareZeroUnderMap p x f) a.val, transportAut_mem_ker P f a⟩
 
 /-- **The automorphism functor of `x` in coordinate form.** The infinitesimal automorphisms,
 relative to the special fibre, of the pushforwards of `x` to the square-zero extensions of the
@@ -232,24 +235,24 @@ public noncomputable def infinitesimalAutomorphismModuleFunctor :
     apply ConcreteCategory.hom_ext
     intro a
     refine Subtype.ext ?_
-    change P.transportAut (squareZeroUnderMap p x (𝟙 M)) a.1 = a.1
+    change P.transportAut (squareZeroUnderMap p x (𝟙 M)) a.val = a.val
     rw [squareZeroUnderMap_id]
     exact P.transportAut_id _ _
   map_comp f g := by
     apply ConcreteCategory.hom_ext
     intro a
     refine Subtype.ext ?_
-    change P.transportAut (squareZeroUnderMap p x (f ≫ g)) a.1 =
+    change P.transportAut (squareZeroUnderMap p x (f ≫ g)) a.val =
       P.transportAut (squareZeroUnderMap p x g)
-        (P.transportAut (squareZeroUnderMap p x f) a.1)
+        (P.transportAut (squareZeroUnderMap p x f) a.val)
     rw [squareZeroUnderMap_comp, P.transportAut_comp]
 
 /-- The transported automorphism underlying a value of the coordinate functor. -/
 public theorem infinitesimalAutomorphismModuleFunctor_map_coe
     {M N : FGModuleCat.{max v w} k} (f : M ⟶ N)
     (a : infinitesimalAutomorphismKernel P (squareZeroUnderRed p x M)) :
-    ((infinitesimalAutomorphismModuleFunctor P).map f a).1 =
-      P.transportAutHom (squareZeroUnderMap p x f) a.1 := rfl
+    ((infinitesimalAutomorphismModuleFunctor P).map f a).val =
+      P.transportAutHom (squareZeroUnderMap p x f) a.val := rfl
 
 /-! ### The zero condition -/
 
@@ -272,8 +275,8 @@ public theorem subsingleton_infinitesimalAutomorphismKernel_zero :
     Subsingleton (infinitesimalAutomorphismKernel P
       (squareZeroUnderRed p x (FGModuleCat.of k PUnit.{max v w + 1}))) :=
   ⟨fun a b => Subtype.ext
-    ((eq_one_of_transportAut_red_zero P a.1 (MonoidHom.mem_ker.mp a.2)).trans
-      (eq_one_of_transportAut_red_zero P b.1 (MonoidHom.mem_ker.mp b.2)).symm)⟩
+    ((eq_one_of_transportAut_red_zero P a.val (MonoidHom.mem_ker.mp a.property)).trans
+      (eq_one_of_transportAut_red_zero P b.val (MonoidHom.mem_ker.mp b.property)).symm)⟩
 
 /-- The identity is an infinitesimal automorphism over the square-zero extension by the zero
 module. -/
@@ -324,10 +327,10 @@ private theorem isPullback_prod_base :
       (p.map (P.map (squareZeroUnderRed p x M)))
       (p.map (P.map (squareZeroUnderRed p x N))) := by
   refine (isPullback_prodUnder (p := p) (x := x) M N).of_iso
-    (eqToIso (P.obj (squareZeroUnder p x (FGModuleCat.of k (↥M × ↥N)))).2.symm)
-    (eqToIso (P.obj (squareZeroUnder p x M)).2.symm)
-    (eqToIso (P.obj (squareZeroUnder p x N)).2.symm)
-    (eqToIso (P.obj (specialFibreUnder (p := p) (x := x))).2.symm) ?_ ?_ ?_ ?_
+    (eqToIso (P.obj (squareZeroUnder p x (FGModuleCat.of k (↥M × ↥N)))).property.symm)
+    (eqToIso (P.obj (squareZeroUnder p x M)).property.symm)
+    (eqToIso (P.obj (squareZeroUnder p x N)).property.symm)
+    (eqToIso (P.obj (specialFibreUnder (p := p) (x := x))).property.symm) ?_ ?_ ?_ ?_
   · rw [p_map_P_map P (squareZeroUnderMap p x (FGModuleCat.ofHom (LinearMap.fst k M N)))]
     simp
   · rw [p_map_P_map P (squareZeroUnderMap p x (FGModuleCat.ofHom (LinearMap.snd k M N)))]
@@ -356,24 +359,24 @@ coordinate transports are prescribed, provided each is trivial after reduction. 
 @[sga "7 VI 2.6(c)" "more general"]
 public theorem existsUnique_prodAut (hp : SatisfiesRS p)
     (α : Aut (P.obj (squareZeroUnder p x M))) (β : Aut (P.obj (squareZeroUnder p x N)))
-    (hα : α.hom.val ≫ P.map (squareZeroUnderRed p x M) = P.map (squareZeroUnderRed p x M))
-    (hβ : β.hom.val ≫ P.map (squareZeroUnderRed p x N) = P.map (squareZeroUnderRed p x N)) :
+    (hα : α.asIso.hom.val ≫ P.map (squareZeroUnderRed p x M) = P.map (squareZeroUnderRed p x M))
+    (hβ : β.asIso.hom.val ≫ P.map (squareZeroUnderRed p x N) = P.map (squareZeroUnderRed p x N)) :
     ∃! γ : Aut (P.obj (squareZeroUnder p x (FGModuleCat.of k (↥M × ↥N)))),
       P.transportAut (squareZeroUnderMap p x (FGModuleCat.ofHom (LinearMap.fst k M N))) γ = α ∧
         P.transportAut (squareZeroUnderMap p x
           (FGModuleCat.ofHom (LinearMap.snd k M N))) γ = β := by
   classical
   obtain ⟨hlim⟩ := isLimit_prodCone P M N hp
-  have huniq : ∀ h h' : (P.obj (squareZeroUnder p x (FGModuleCat.of k (↥M × ↥N)))).1 ⟶
-        (P.obj (squareZeroUnder p x (FGModuleCat.of k (↥M × ↥N)))).1,
+  have huniq : ∀ h h' : (P.obj (squareZeroUnder p x (FGModuleCat.of k (↥M × ↥N)))).val ⟶
+        (P.obj (squareZeroUnder p x (FGModuleCat.of k (↥M × ↥N)))).val,
       h ≫ P.map (squareZeroUnderMap p x (FGModuleCat.ofHom (LinearMap.fst k M N))) =
         h' ≫ P.map (squareZeroUnderMap p x (FGModuleCat.ofHom (LinearMap.fst k M N))) →
       h ≫ P.map (squareZeroUnderMap p x (FGModuleCat.ofHom (LinearMap.snd k M N))) =
         h' ≫ P.map (squareZeroUnderMap p x (FGModuleCat.ofHom (LinearMap.snd k M N))) →
       h = h' :=
     fun h h' e1 e2 => PullbackCone.IsLimit.hom_ext hlim e1 e2
-  have hbase : ∀ g : (P.obj (squareZeroUnder p x (FGModuleCat.of k (↥M × ↥N)))).1 ⟶
-        (P.obj (squareZeroUnder p x (FGModuleCat.of k (↥M × ↥N)))).1,
+  have hbase : ∀ g : (P.obj (squareZeroUnder p x (FGModuleCat.of k (↥M × ↥N)))).val ⟶
+        (P.obj (squareZeroUnder p x (FGModuleCat.of k (↥M × ↥N)))).val,
       p.map g ≫
           p.map (P.map (squareZeroUnderMap p x
             (FGModuleCat.ofHom (LinearMap.fst k M N)))) =
@@ -385,46 +388,46 @@ public theorem existsUnique_prodAut (hp : SatisfiesRS p)
       p.IsHomLift (𝟙 (squareZeroUnder p x (FGModuleCat.of k (↥M × ↥N))).right) g := by
     intro g h1 h2
     have hid : p.map g =
-        𝟙 (p.obj (P.obj (squareZeroUnder p x (FGModuleCat.of k (↥M × ↥N)))).1) := by
+        𝟙 (p.obj (P.obj (squareZeroUnder p x (FGModuleCat.of k (↥M × ↥N)))).val) := by
       refine PullbackCone.IsLimit.hom_ext (isPullback_prod_base P M N).isLimit ?_ ?_
       · exact h1.trans (Category.id_comp _).symm
       · exact h2.trans (Category.id_comp _).symm
     refine IsHomLift.of_fac' p
       (𝟙 (squareZeroUnder p x (FGModuleCat.of k (↥M × ↥N))).right) g
-      (P.obj (squareZeroUnder p x (FGModuleCat.of k (↥M × ↥N)))).2
-      (P.obj (squareZeroUnder p x (FGModuleCat.of k (↥M × ↥N)))).2 ?_
+      (P.obj (squareZeroUnder p x (FGModuleCat.of k (↥M × ↥N)))).property
+      (P.obj (squareZeroUnder p x (FGModuleCat.of k (↥M × ↥N)))).property ?_
     rw [hid]
     simp
   have build : ∀ (a : Aut (P.obj (squareZeroUnder p x M)))
       (b : Aut (P.obj (squareZeroUnder p x N))),
-      a.hom.val ≫ P.map (squareZeroUnderRed p x M) = P.map (squareZeroUnderRed p x M) →
-      b.hom.val ≫ P.map (squareZeroUnderRed p x N) = P.map (squareZeroUnderRed p x N) →
-      ∃ g : (P.obj (squareZeroUnder p x (FGModuleCat.of k (↥M × ↥N)))).1 ⟶
-          (P.obj (squareZeroUnder p x (FGModuleCat.of k (↥M × ↥N)))).1,
+      a.asIso.hom.val ≫ P.map (squareZeroUnderRed p x M) = P.map (squareZeroUnderRed p x M) →
+      b.asIso.hom.val ≫ P.map (squareZeroUnderRed p x N) = P.map (squareZeroUnderRed p x N) →
+      ∃ g : (P.obj (squareZeroUnder p x (FGModuleCat.of k (↥M × ↥N)))).val ⟶
+          (P.obj (squareZeroUnder p x (FGModuleCat.of k (↥M × ↥N)))).val,
         p.IsHomLift (𝟙 (squareZeroUnder p x (FGModuleCat.of k (↥M × ↥N))).right) g ∧
         g ≫ P.map (squareZeroUnderMap p x (FGModuleCat.ofHom (LinearMap.fst k M N))) =
           P.map (squareZeroUnderMap p x (FGModuleCat.ofHom (LinearMap.fst k M N))) ≫
-            a.hom.val ∧
+            a.asIso.hom.val ∧
         g ≫ P.map (squareZeroUnderMap p x (FGModuleCat.ofHom (LinearMap.snd k M N))) =
           P.map (squareZeroUnderMap p x (FGModuleCat.ofHom (LinearMap.snd k M N))) ≫
-            b.hom.val := by
+            b.asIso.hom.val := by
     intro a b ha hb
     have hcond :
         (P.map (squareZeroUnderMap p x (FGModuleCat.ofHom (LinearMap.fst k M N))) ≫
-            a.hom.val) ≫ P.map (squareZeroUnderRed p x M) =
+            a.asIso.hom.val) ≫ P.map (squareZeroUnderRed p x M) =
           (P.map (squareZeroUnderMap p x (FGModuleCat.ofHom (LinearMap.snd k M N))) ≫
-            b.hom.val) ≫ P.map (squareZeroUnderRed p x N) := by
+            b.asIso.hom.val) ≫ P.map (squareZeroUnderRed p x N) := by
       rw [Category.assoc, ha, Category.assoc, hb]
       exact prodCone_condition P M N
     obtain ⟨g, hl1, hl2⟩ :
-        ∃ g : (P.obj (squareZeroUnder p x (FGModuleCat.of k (↥M × ↥N)))).1 ⟶
-          (P.obj (squareZeroUnder p x (FGModuleCat.of k (↥M × ↥N)))).1,
+        ∃ g : (P.obj (squareZeroUnder p x (FGModuleCat.of k (↥M × ↥N)))).val ⟶
+          (P.obj (squareZeroUnder p x (FGModuleCat.of k (↥M × ↥N)))).val,
         g ≫ P.map (squareZeroUnderMap p x (FGModuleCat.ofHom (LinearMap.fst k M N))) =
             P.map (squareZeroUnderMap p x (FGModuleCat.ofHom (LinearMap.fst k M N))) ≫
-              a.hom.val ∧
+              a.asIso.hom.val ∧
           g ≫ P.map (squareZeroUnderMap p x (FGModuleCat.ofHom (LinearMap.snd k M N))) =
             P.map (squareZeroUnderMap p x (FGModuleCat.ofHom (LinearMap.snd k M N))) ≫
-              b.hom.val :=
+              b.asIso.hom.val :=
       ⟨PullbackCone.IsLimit.lift hlim _ _ hcond,
         PullbackCone.IsLimit.lift_fst hlim _ _ hcond,
         PullbackCone.IsLimit.lift_snd hlim _ _ hcond⟩
@@ -432,47 +435,48 @@ public theorem existsUnique_prodAut (hp : SatisfiesRS p)
     · rw [← p.map_comp, hl1, p.map_comp, p_map_aut P a, Category.comp_id]
     · rw [← p.map_comp, hl2, p.map_comp, p_map_aut P b, Category.comp_id]
   have hinv : ∀ (L : FGModuleCat.{max v w} k) (a : Aut (P.obj (squareZeroUnder p x L))),
-      a.hom.val ≫ P.map (squareZeroUnderRed p x L) = P.map (squareZeroUnderRed p x L) →
-      a.inv.val ≫ P.map (squareZeroUnderRed p x L) = P.map (squareZeroUnderRed p x L) := by
+      a.asIso.hom.val ≫ P.map (squareZeroUnderRed p x L) = P.map (squareZeroUnderRed p x L) →
+      a.asIso.inv.val ≫ P.map (squareZeroUnderRed p x L) = P.map (squareZeroUnderRed p x L) := by
     intro L a ha
-    have hii : a.inv.val ≫ a.hom.val = 𝟙 (P.obj (squareZeroUnder p x L)).1 :=
-      congrArg Subtype.val a.inv_hom_id
-    calc a.inv.val ≫ P.map (squareZeroUnderRed p x L)
-        = a.inv.val ≫ a.hom.val ≫ P.map (squareZeroUnderRed p x L) := by rw [ha]
+    have hii : a.asIso.inv.val ≫ a.asIso.hom.val = 𝟙 (P.obj (squareZeroUnder p x L)).val :=
+      congrArg Subtype.val a.asIso.inv_hom_id
+    calc a.asIso.inv.val ≫ P.map (squareZeroUnderRed p x L)
+        = a.asIso.inv.val ≫ a.asIso.hom.val ≫ P.map (squareZeroUnderRed p x L) := by rw [ha]
       _ = P.map (squareZeroUnderRed p x L) := by rw [← Category.assoc, hii, Category.id_comp]
   obtain ⟨g, hgl, hg1, hg2⟩ := build α β hα hβ
-  obtain ⟨g', hgl', hg1', hg2'⟩ := build α.symm β.symm (hinv M α hα) (hinv N β hβ)
+  obtain ⟨g', hgl', hg1', hg2'⟩ := build α⁻¹ β⁻¹ (hinv M α hα) (hinv N β hβ)
   have hcomp : ∀ (a : Aut (P.obj (squareZeroUnder p x M)))
       (b : Aut (P.obj (squareZeroUnder p x N)))
-      (g g' : (P.obj (squareZeroUnder p x (FGModuleCat.of k (↥M × ↥N)))).1 ⟶
-        (P.obj (squareZeroUnder p x (FGModuleCat.of k (↥M × ↥N)))).1),
+      (g g' : (P.obj (squareZeroUnder p x (FGModuleCat.of k (↥M × ↥N)))).val ⟶
+        (P.obj (squareZeroUnder p x (FGModuleCat.of k (↥M × ↥N)))).val),
       g ≫ P.map (squareZeroUnderMap p x (FGModuleCat.ofHom (LinearMap.fst k M N))) =
-        P.map (squareZeroUnderMap p x (FGModuleCat.ofHom (LinearMap.fst k M N))) ≫ a.hom.val →
+        P.map (squareZeroUnderMap p x (FGModuleCat.ofHom (LinearMap.fst k M N))) ≫ a.asIso.hom.val →
       g ≫ P.map (squareZeroUnderMap p x (FGModuleCat.ofHom (LinearMap.snd k M N))) =
-        P.map (squareZeroUnderMap p x (FGModuleCat.ofHom (LinearMap.snd k M N))) ≫ b.hom.val →
+        P.map (squareZeroUnderMap p x (FGModuleCat.ofHom (LinearMap.snd k M N))) ≫ b.asIso.hom.val →
       g' ≫ P.map (squareZeroUnderMap p x (FGModuleCat.ofHom (LinearMap.fst k M N))) =
-        P.map (squareZeroUnderMap p x (FGModuleCat.ofHom (LinearMap.fst k M N))) ≫ a.inv.val →
+        P.map (squareZeroUnderMap p x (FGModuleCat.ofHom (LinearMap.fst k M N))) ≫ a.asIso.inv.val →
       g' ≫ P.map (squareZeroUnderMap p x (FGModuleCat.ofHom (LinearMap.snd k M N))) =
-        P.map (squareZeroUnderMap p x (FGModuleCat.ofHom (LinearMap.snd k M N))) ≫ b.inv.val →
-      g ≫ g' = 𝟙 (P.obj (squareZeroUnder p x (FGModuleCat.of k (↥M × ↥N)))).1 := by
+        P.map (squareZeroUnderMap p x (FGModuleCat.ofHom (LinearMap.snd k M N))) ≫ b.asIso.inv.val →
+      g ≫ g' = 𝟙 (P.obj (squareZeroUnder p x (FGModuleCat.of k (↥M × ↥N)))).val := by
     intro a b g g' h1 h2 h1' h2'
-    have ea : a.hom.val ≫ a.inv.val = 𝟙 (P.obj (squareZeroUnder p x M)).1 :=
-      congrArg Subtype.val a.hom_inv_id
-    have eb : b.hom.val ≫ b.inv.val = 𝟙 (P.obj (squareZeroUnder p x N)).1 :=
-      congrArg Subtype.val b.hom_inv_id
+    have ea : a.asIso.hom.val ≫ a.asIso.inv.val = 𝟙 (P.obj (squareZeroUnder p x M)).val :=
+      congrArg Subtype.val a.asIso.hom_inv_id
+    have eb : b.asIso.hom.val ≫ b.asIso.inv.val = 𝟙 (P.obj (squareZeroUnder p x N)).val :=
+      congrArg Subtype.val b.asIso.hom_inv_id
     refine huniq _ _ ?_ ?_
     · rw [Category.assoc, h1', ← Category.assoc, h1, Category.assoc, ea, Category.comp_id,
         Category.id_comp]
     · rw [Category.assoc, h2', ← Category.assoc, h2, Category.assoc, eb, Category.comp_id,
         Category.id_comp]
   have hgg := hcomp α β g g' hg1 hg2 hg1' hg2'
-  have hgg' := hcomp α.symm β.symm g' g hg1' hg2' hg1 hg2
-  refine ⟨⟨⟨g, hgl⟩, ⟨g', hgl'⟩, Functor.Fiber.hom_ext hgg, Functor.Fiber.hom_ext hgg'⟩,
+  have hgg' := hcomp α⁻¹ β⁻¹ g' g hg1' hg2' hg1 hg2
+  refine ⟨.of ⟨⟨g, hgl⟩, ⟨g', hgl'⟩, Functor.Fiber.hom_ext hgg, Functor.Fiber.hom_ext hgg'⟩,
     ⟨(transportAut_eq_iff P _ _ α).mpr hg1, (transportAut_eq_iff P _ _ β).mpr hg2⟩, ?_⟩
   intro γ' hγ'
   apply Aut.ext
+  apply Iso.ext
   apply Functor.Fiber.hom_ext
-  show γ'.hom.val = g
+  change γ'.asIso.hom.val = g
   refine huniq _ _ ?_ ?_
   · exact ((transportAut_eq_iff P _ γ' α).mp hγ'.1).trans hg1.symm
   · exact ((transportAut_eq_iff P _ γ' β).mp hγ'.2).trans hg2.symm
@@ -492,36 +496,36 @@ public theorem bijective_infinitesimalAutomorphismModuleFunctor_prod (hp : Satis
   · intro z z' hzz
     refine Subtype.ext ?_
     have h1 : P.transportAut (squareZeroUnderMap p x
-        (FGModuleCat.ofHom (LinearMap.fst k M N))) z.1 =
+        (FGModuleCat.ofHom (LinearMap.fst k M N))) z.val =
         P.transportAut (squareZeroUnderMap p x
-          (FGModuleCat.ofHom (LinearMap.fst k M N))) z'.1 :=
+          (FGModuleCat.ofHom (LinearMap.fst k M N))) z'.val :=
       congrArg Subtype.val (congrArg Prod.fst hzz)
     have h2 : P.transportAut (squareZeroUnderMap p x
-        (FGModuleCat.ofHom (LinearMap.snd k M N))) z.1 =
+        (FGModuleCat.ofHom (LinearMap.snd k M N))) z.val =
         P.transportAut (squareZeroUnderMap p x
-          (FGModuleCat.ofHom (LinearMap.snd k M N))) z'.1 :=
+          (FGModuleCat.ofHom (LinearMap.snd k M N))) z'.val :=
       congrArg Subtype.val (congrArg Prod.snd hzz)
     obtain ⟨γ, -, huniq⟩ := existsUnique_prodAut P M N hp
       (P.transportAut (squareZeroUnderMap p x
-        (FGModuleCat.ofHom (LinearMap.fst k M N))) z.1)
+        (FGModuleCat.ofHom (LinearMap.fst k M N))) z.val)
       (P.transportAut (squareZeroUnderMap p x
-        (FGModuleCat.ofHom (LinearMap.snd k M N))) z.1)
+        (FGModuleCat.ofHom (LinearMap.snd k M N))) z.val)
       ((mem_ker_transportAutHom_iff P _ _).mp (transportAut_mem_ker P
         (FGModuleCat.ofHom (LinearMap.fst k M N)) z))
       ((mem_ker_transportAutHom_iff P _ _).mp (transportAut_mem_ker P
         (FGModuleCat.ofHom (LinearMap.snd k M N)) z))
-    exact (huniq z.1 ⟨rfl, rfl⟩).trans (huniq z'.1 ⟨h1.symm, h2.symm⟩).symm
+    exact (huniq z.val ⟨rfl, rfl⟩).trans (huniq z'.val ⟨h1.symm, h2.symm⟩).symm
   · rintro ⟨a, b⟩
-    obtain ⟨γ, ⟨hγ1, hγ2⟩, -⟩ := existsUnique_prodAut P M N hp a.1 b.1
-      ((mem_ker_transportAutHom_iff P _ _).mp a.2)
-      ((mem_ker_transportAutHom_iff P _ _).mp b.2)
+    obtain ⟨γ, ⟨hγ1, hγ2⟩, -⟩ := existsUnique_prodAut P M N hp a.val b.val
+      ((mem_ker_transportAutHom_iff P _ _).mp a.property)
+      ((mem_ker_transportAutHom_iff P _ _).mp b.property)
     have hmem : γ ∈ MonoidHom.ker
         (P.transportAutHom (squareZeroUnderRed p x (FGModuleCat.of k (↥M × ↥N)))) := by
       refine MonoidHom.mem_ker.mpr ?_
-      show P.transportAut (squareZeroUnderRed p x (FGModuleCat.of k (↥M × ↥N))) γ = 1
+      change P.transportAut (squareZeroUnderRed p x (FGModuleCat.of k (↥M × ↥N))) γ = 1
       rw [← transportAut_red_transportAut_map P (FGModuleCat.ofHom (LinearMap.fst k M N)) γ,
         hγ1]
-      exact MonoidHom.mem_ker.mp a.2
+      exact MonoidHom.mem_ker.mp a.property
     exact ⟨⟨γ, hmem⟩, Prod.ext (Subtype.ext hγ1) (Subtype.ext hγ2)⟩
 
 end Prod
@@ -630,12 +634,12 @@ public theorem transportAut_prodSumMap_eq_mul (hp : SatisfiesRS p)
   have key : ∀ s t : infinitesimalAutomorphismKernel P (squareZeroUnderRed p x M),
       ∃! δ : Aut (P.obj (squareZeroUnder p x (FGModuleCat.of k (↥M × ↥M)))),
         P.transportAut (squareZeroUnderMap p x
-            (FGModuleCat.ofHom (LinearMap.fst k M M))) δ = s.1 ∧
+            (FGModuleCat.ofHom (LinearMap.fst k M M))) δ = s.val ∧
           P.transportAut (squareZeroUnderMap p x
-            (FGModuleCat.ofHom (LinearMap.snd k M M))) δ = t.1 :=
-    fun s t => existsUnique_prodAut P M M hp s.1 t.1
-      ((mem_ker_transportAutHom_iff P _ _).mp s.2)
-      ((mem_ker_transportAutHom_iff P _ _).mp t.2)
+            (FGModuleCat.ofHom (LinearMap.snd k M M))) δ = t.val :=
+    fun s t => existsUnique_prodAut P M M hp s.val t.val
+      ((mem_ker_transportAutHom_iff P _ _).mp s.property)
+      ((mem_ker_transportAutHom_iff P _ _).mp t.property)
   choose Γ hΓ hΓu using key
   have hΓmul : ∀ s t s' t' : infinitesimalAutomorphismKernel P (squareZeroUnderRed p x M),
       Γ (s * s') (t * t') = Γ s t * Γ s' t' := by
@@ -662,33 +666,33 @@ public theorem transportAut_prodSumMap_eq_mul (hp : SatisfiesRS p)
         (hΓ s t).2, (hΓ s' t').2]
       rfl
   have hΓone_right : ∀ s : infinitesimalAutomorphismKernel P (squareZeroUnderRed p x M),
-      Γ s 1 = P.transportAut (squareZeroUnderMap p x (prodInlMap M)) s.1 := by
+      Γ s 1 = P.transportAut (squareZeroUnderMap p x (prodInlMap M)) s.val := by
     intro s
     refine (hΓu s 1 _ ⟨?_, ?_⟩).symm
     · rw [← P.transportAut_comp, ← squareZeroUnderMap_comp, prodInlMap_fst,
         squareZeroUnderMap_id, P.transportAut_id]
     · rw [← P.transportAut_comp, ← squareZeroUnderMap_comp, prodInlMap_snd]
-      exact transportAut_zeroMap P s.1 (MonoidHom.mem_ker.mp s.2)
+      exact transportAut_zeroMap P s.val (MonoidHom.mem_ker.mp s.property)
   have hΓone_left : ∀ t : infinitesimalAutomorphismKernel P (squareZeroUnderRed p x M),
-      Γ 1 t = P.transportAut (squareZeroUnderMap p x (prodInrMap M)) t.1 := by
+      Γ 1 t = P.transportAut (squareZeroUnderMap p x (prodInrMap M)) t.val := by
     intro t
     refine (hΓu 1 t _ ⟨?_, ?_⟩).symm
     · rw [← P.transportAut_comp, ← squareZeroUnderMap_comp, prodInrMap_fst]
-      exact transportAut_zeroMap P t.1 (MonoidHom.mem_ker.mp t.2)
+      exact transportAut_zeroMap P t.val (MonoidHom.mem_ker.mp t.property)
     · rw [← P.transportAut_comp, ← squareZeroUnderMap_comp, prodInrMap_snd,
         squareZeroUnderMap_id, P.transportAut_id]
   have hsum_one_right : ∀ s : infinitesimalAutomorphismKernel P (squareZeroUnderRed p x M),
-      P.transportAut (squareZeroUnderMap p x (prodSumMap M)) (Γ s 1) = s.1 := by
+      P.transportAut (squareZeroUnderMap p x (prodSumMap M)) (Γ s 1) = s.val := by
     intro s
     rw [hΓone_right s, ← P.transportAut_comp, ← squareZeroUnderMap_comp, prodInlMap_sum,
       squareZeroUnderMap_id, P.transportAut_id]
   have hsum_one_left : ∀ t : infinitesimalAutomorphismKernel P (squareZeroUnderRed p x M),
-      P.transportAut (squareZeroUnderMap p x (prodSumMap M)) (Γ 1 t) = t.1 := by
+      P.transportAut (squareZeroUnderMap p x (prodSumMap M)) (Γ 1 t) = t.val := by
     intro t
     rw [hΓone_left t, ← P.transportAut_comp, ← squareZeroUnderMap_comp, prodInrMap_sum,
       squareZeroUnderMap_id, P.transportAut_id]
   have hsum_mul : ∀ s t : infinitesimalAutomorphismKernel P (squareZeroUnderRed p x M),
-      P.transportAut (squareZeroUnderMap p x (prodSumMap M)) (Γ s t) = s.1 * t.1 := by
+      P.transportAut (squareZeroUnderMap p x (prodSumMap M)) (Γ s t) = s.val * t.val := by
     intro s t
     have h : Γ s t = Γ s 1 * Γ 1 t := by
       have h' := hΓmul s 1 1 t
@@ -779,9 +783,9 @@ public theorem cast_lift_add (hp : SatisfiesRS p) (M : FGModuleCat.{max v w} k)
   have hmap : ∀ f : FGModuleCat.of k (↥M × ↥M) ⟶ M,
       cM ((Q.map f).hom (cP.symm γ)) = L.map f γ := by
     intro f
-    show cast (infinitesimalAutomorphismLinearLift_carrier P hp M) _ = _
+    change cast (infinitesimalAutomorphismLinearLift_carrier P hp M) _ = _
     rw [cast_lift_map P hp f (cP.symm γ)]
-    show L.map f (cP (cP.symm γ)) = _
+    change L.map f (cP (cP.symm γ)) = _
     rw [cP.apply_symm_apply]
   have hqa : (Q.map (FGModuleCat.ofHom (LinearMap.fst k M M))).hom (cP.symm γ) = a :=
     cM.injective ((hmap _).trans hγ1)
@@ -803,19 +807,19 @@ public theorem cast_lift_add (hp : SatisfiesRS p) (M : FGModuleCat.{max v w} k)
   rw [show cast (infinitesimalAutomorphismLinearLift_carrier P hp M) (a + b) = cM (a + b)
     from rfl, hstep]
   refine Subtype.ext ?_
-  show P.transportAut (squareZeroUnderMap p x (prodSumMap M)) γ.1 = _
-  exact transportAut_prodSumMap_eq_mul P hp M (cM a).1 (cM b).1
-    (MonoidHom.mem_ker.mp (cM a).2) (MonoidHom.mem_ker.mp (cM b).2) γ.1
+  change P.transportAut (squareZeroUnderMap p x (prodSumMap M)) γ.val = _
+  exact transportAut_prodSumMap_eq_mul P hp M (cM a).val (cM b).val
+    (MonoidHom.mem_ker.mp (cM a).property) (MonoidHom.mem_ker.mp (cM b).property) γ.val
     (congrArg Subtype.val hγ1) (congrArg Subtype.val hγ2)
 
 /-- The scalar action in the linear lift is transport along the scaling of the coordinate. -/
 public theorem cast_lift_smul (hp : SatisfiesRS p) (M : FGModuleCat.{max v w} k) (c : k)
     (a : (((infinitesimalAutomorphismLinearLift P hp).functor.obj M : ModuleCat.{v₁} k) :
       Type v₁)) :
-    (cast (infinitesimalAutomorphismLinearLift_carrier P hp M) (c • a)).1 =
+    (cast (infinitesimalAutomorphismLinearLift_carrier P hp M) (c • a)).val =
       P.transportAutHom (squareZeroUnderMap p x
           (FGModuleCat.ofHom (c • LinearMap.id : ↥M →ₗ[k] ↥M)))
-        (cast (infinitesimalAutomorphismLinearLift_carrier P hp M) a).1 := by
+        (cast (infinitesimalAutomorphismLinearLift_carrier P hp M) a).val := by
   let Q := (infinitesimalAutomorphismLinearLift P hp).functor
   have hsm : (Q.map (c • 𝟙 M)).hom a = c • a := by
     rw [Q.map_smul, Q.map_id]
@@ -866,25 +870,52 @@ public noncomputable def tangentCarrierLinearEquiv (hp : SatisfiesRS p) :
     refine E.injective (Subtype.ext ?_)
     have h1 : E (e0 (r • a)) = cc (r • a) := E.apply_symm_apply _
     have h2 : E (e0 a) = cc a := E.apply_symm_apply _
-    have h3 : (E (r • e0 a)).1 =
-        P.transportAutHom (tangentScaling (p := p) (x := x) r) (cc a).1 := by
+    have h3 : (E (r • e0 a)).val =
+        P.transportAutHom (tangentScaling (p := p) (x := x) r) (cc a).val := by
       rw [hsmul r (e0 a), h2]
-    change ((E (e0 (r • a))).1) = (E (r • e0 a)).1
+    change ((E (e0 (r • a))).val) = (E (r • e0 a)).val
     rw [h1, h3]
     exact cast_lift_smul P hp (FGModuleCat.of k (ULift.{v} k)) r a
 
-/-- **Stacks Project, Tag 06IA for the automorphism functor.** The infinitesimal
-automorphisms, relative to the special fibre, of the pushforward of `x` to the square-zero
-extension of the residue field by a finite-dimensional vector space `M` are the tangent space
-at the identity of the automorphism functor of `x`, tensored over the residue field with `M`.
-The identification carries addition of tangent vectors to composition of automorphisms. -/
-public theorem exists_tensorEquiv_infinitesimalAutomorphismKernel (hp : SatisfiesRS p)
+/-- **The identification of Tag 06IA for the automorphism functor, as an equivalence.** The
+tangent space at the identity of the automorphism functor of `x`, tensored over the residue
+field with `M`, is the value at `M` of the canonical linear lift
+`Deformation.infinitesimalAutomorphismLinearLift` (the lift is tensoring with its value at the
+rank-one module, and that value is the tangent space by
+`Deformation.tangentCarrierLinearEquiv`), and the underlying set of that value is the group of
+infinitesimal automorphisms of `x[M]` relative to the special fibre. -/
+public noncomputable def tensorEquivInfinitesimalAutomorphismKernel (hp : SatisfiesRS p)
     (M : FGModuleCat.{max v w} k) :
     letI := naturalLocalizedTangentAddCommGroup P hp
     letI := naturalLocalizedTangentModule P hp
-    ∃ e : TensorProduct k (localizedAutomorphismFunctorTangent P) M ≃
-        infinitesimalAutomorphismKernel P (squareZeroUnderRed p x M),
-      ∀ s t, e (s + t) = e s * e t := by
+    TensorProduct k (localizedAutomorphismFunctorTangent P) M ≃
+      infinitesimalAutomorphismKernel P (squareZeroUnderRed p x M) := by
+  let _ : AddCommGroup (localizedAutomorphismFunctorTangent P) :=
+    naturalLocalizedTangentAddCommGroup P hp
+  let _ : Module k (localizedAutomorphismFunctorTangent P) :=
+    naturalLocalizedTangentModule P hp
+  let Q := (infinitesimalAutomorphismLinearLift P hp).functor
+  let _ : Q.Additive := (infinitesimalAutomorphismLinearLift P hp).additive
+  let _ : Q.Linear k := (infinitesimalAutomorphismLinearLift P hp).linear
+  let T₀ : Type v₁ :=
+    ((Q.obj (FGModuleCat.of k (ULift.{v} k)) : ModuleCat.{v₁} k) : Type v₁)
+  let R : TensorProduct k T₀ ↥M ≃ₗ[k] ((Q.obj M : ModuleCat.{v₁} k) : Type v₁) :=
+    rankOneTensorEquiv k (uliftRankOneCoord.{w, v} k) Q T₀ (LinearEquiv.refl k T₀) M
+  let C : TensorProduct k (localizedAutomorphismFunctorTangent P) ↥M ≃ₗ[k]
+      TensorProduct k T₀ ↥M :=
+    TensorProduct.congr (tangentCarrierLinearEquiv P hp).symm (LinearEquiv.refl k ↥M)
+  exact (C.trans R).toEquiv.trans (Equiv.cast
+    (infinitesimalAutomorphismLinearLift_carrier P hp M))
+
+/-- The identification `Deformation.tensorEquivInfinitesimalAutomorphismKernel` carries
+addition of tangent vectors to composition of infinitesimal automorphisms. -/
+public theorem tensorEquivInfinitesimalAutomorphismKernel_add (hp : SatisfiesRS p)
+    (M : FGModuleCat.{max v w} k) :
+    letI := naturalLocalizedTangentAddCommGroup P hp
+    letI := naturalLocalizedTangentModule P hp
+    ∀ s t, tensorEquivInfinitesimalAutomorphismKernel P hp M (s + t) =
+      tensorEquivInfinitesimalAutomorphismKernel P hp M s *
+        tensorEquivInfinitesimalAutomorphismKernel P hp M t := by
   let _ : AddCommGroup (localizedAutomorphismFunctorTangent P) :=
     naturalLocalizedTangentAddCommGroup P hp
   let _ : Module k (localizedAutomorphismFunctorTangent P) :=
@@ -900,14 +931,49 @@ public theorem exists_tensorEquiv_infinitesimalAutomorphismKernel (hp : Satisfie
       TensorProduct k T₀ ↥M :=
     TensorProduct.congr (tangentCarrierLinearEquiv P hp).symm (LinearEquiv.refl k ↥M)
   let RR := C.trans R
-  refine ⟨RR.toEquiv.trans (Equiv.cast
-    (infinitesimalAutomorphismLinearLift_carrier P hp M)), fun s t => ?_⟩
-  show cast (infinitesimalAutomorphismLinearLift_carrier P hp M) (RR (s + t)) =
+  intro s t
+  change cast (infinitesimalAutomorphismLinearLift_carrier P hp M) (RR (s + t)) =
     cast (infinitesimalAutomorphismLinearLift_carrier P hp M) (RR s) *
       cast (infinitesimalAutomorphismLinearLift_carrier P hp M) (RR t)
   rw [RR.map_add]
   exact cast_lift_add P hp M (RR s) (RR t)
 
+/-- **Stacks Project, Tag 06IA for the automorphism functor.** The infinitesimal
+automorphisms, relative to the special fibre, of the pushforward of `x` to the square-zero
+extension of the residue field by a finite-dimensional vector space `M` are the tangent space
+at the identity of the automorphism functor of `x`, tensored over the residue field with `M`.
+The identification carries addition of tangent vectors to composition of automorphisms. -/
+public theorem exists_tensorEquiv_infinitesimalAutomorphismKernel (hp : SatisfiesRS p)
+    (M : FGModuleCat.{max v w} k) :
+    letI := naturalLocalizedTangentAddCommGroup P hp
+    letI := naturalLocalizedTangentModule P hp
+    ∃ e : TensorProduct k (localizedAutomorphismFunctorTangent P) M ≃
+        infinitesimalAutomorphismKernel P (squareZeroUnderRed p x M),
+      ∀ s t, e (s + t) = e s * e t :=
+  ⟨tensorEquivInfinitesimalAutomorphismKernel P hp M,
+    tensorEquivInfinitesimalAutomorphismKernel_add P hp M⟩
+
+/-- **The identification of Tag 06IA for the automorphism functor, read multiplicatively.**
+Composition of infinitesimal automorphisms of `x[M]` relative to the special fibre is addition
+in the tangent space at the identity of the automorphism functor of `x`, tensored with `M`:
+the inverse of `Deformation.tensorEquivInfinitesimalAutomorphismKernel` as an isomorphism of
+groups onto the multiplicative group of the tensor product. -/
+public noncomputable def infinitesimalAutomorphismKernelMulEquivTensor (hp : SatisfiesRS p)
+    (M : FGModuleCat.{max v w} k) :
+    letI := naturalLocalizedTangentAddCommGroup P hp
+    letI := naturalLocalizedTangentModule P hp
+    infinitesimalAutomorphismKernel P (squareZeroUnderRed p x M) ≃*
+      Multiplicative (TensorProduct k (localizedAutomorphismFunctorTangent P) M) := by
+  let _ : AddCommGroup (localizedAutomorphismFunctorTangent P) :=
+    naturalLocalizedTangentAddCommGroup P hp
+  let _ : Module k (localizedAutomorphismFunctorTangent P) :=
+    naturalLocalizedTangentModule P hp
+  let e := tensorEquivInfinitesimalAutomorphismKernel P hp M
+  have he : ∀ s t, e (s + t) = e s * e t := tensorEquivInfinitesimalAutomorphismKernel_add P hp M
+  refine { toEquiv := e.symm.trans Multiplicative.ofAdd, map_mul' := fun a b => ?_ }
+  change Multiplicative.ofAdd (e.symm (a * b)) = Multiplicative.ofAdd (e.symm a + e.symm b)
+  refine congrArg Multiplicative.ofAdd (e.injective ?_)
+  rw [he, e.apply_symm_apply, e.apply_symm_apply, e.apply_symm_apply]
 
 /-- **Stacks Project, Tag 06IA for the automorphism functor.** The identification of Tag 06IA
 read in the other direction: composition of infinitesimal automorphisms over the square-zero

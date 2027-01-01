@@ -7,6 +7,7 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.DescendingProperties
 public import StacksFrontier.AlgebraicGeometry.Spaces.Diagonal
 public import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.SeparationAxioms
 public import StacksFrontier.AlgebraicGeometry.Spaces.SeparatedCriteria
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Separatedness of an algebraic space through an étale chart and along a limit

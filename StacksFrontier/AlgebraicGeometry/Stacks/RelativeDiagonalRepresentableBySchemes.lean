@@ -98,7 +98,7 @@ theorem exists_iso_yoneda_of_subsingleton {T : C} (hT : IsTerminal T)
     · intro heq
       have hcomm : yoneda.map (hT.from V) ≫ σ₁ = yoneda.map (hT.from V) ≫ σ₂ := by
         ext V' u
-        show s₁ V'.unop = s₂ V'.unop
+        change s₁ V'.unop = s₂ V'.unop
         rw [← hs₁ u, ← hs₂ u, heq]
       exact ⟨yonedaEquiv (hbig.lift (yoneda.map (hT.from V)) (yoneda.map (hT.from V)) hcomm)⟩
   refine ⟨W, ⟨NatIso.ofComponents
@@ -193,11 +193,11 @@ def homOfRelVertHom (hF : F ⋙ q = p) (hY : Y ⋙ RelProdP p q F = p𝒯) (a : 
     (m : RelVertHom p𝒯 Y a) : (fibreSec₁ p𝒯 hF hY).obj a ⟶ (fibreSec₂ p𝒯 hF hY).obj a where
   hbase := 𝟙 (p𝒯.obj a)
   a := 𝟙 a
-  b := m.1.1
+  b := m.val.val
   ha := IsHomLift.id rfl
-  hb := m.1.2
+  hb := m.val.property
   w := (congrArg (fun k => k ≫ (Y.obj a).iso.hom) ((Y₁' Y ⋙ F).map_id a)).trans
-    ((Category.id_comp _).trans (m.2.symm.trans (Category.id_comp (F.map m.1.1)).symm))
+    ((Category.id_comp _).trans (m.property.symm.trans (Category.id_comp (F.map m.val.val)).symm))
 
 /-- `CategoryTheory.TwoFibreProductOver.RelativeDiagonalFibre.homOfRelVertHom` is vertical. -/
 lemma isHomLift_homOfRelVertHom (hF : F ⋙ q = p) (hY : Y ⋙ RelProdP p q F = p𝒯) (a : 𝒯)
@@ -291,7 +291,7 @@ theorem nonempty_relVertHom_iff_fibreSection_eq (hF : F ⋙ q = p)
   · intro heq
     have i := PresheafOfCategories.fiberIsoOfSectionOfObj_eq e
       (z := (fibreSec₁ p𝒯 hF hY).obj V) (z' := (fibreSec₂ p𝒯 hF hY).obj V) (W := V) rfl rfl heq
-    exact ⟨relVertHomOfHom hF hY V (Functor.Fiber.fiberInclusion.map i.hom) i.hom.2⟩
+    exact ⟨relVertHomOfHom hF hY V (Functor.Fiber.fiberInclusion.map i.hom) i.hom.property⟩
 
 end Sections
 

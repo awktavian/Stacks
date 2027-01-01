@@ -49,11 +49,11 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (ℓ : ℕ) [Fact ℓ.Prime]
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
   [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  {k : Type u} [Field k] [Fintype k] (f : X.1 ⟶ Spec (.of k)) [LocallyOfFiniteType f]
-  [QuasiCompact f] [IsSeparated f] (j : CompactificationOf (Over.mk f))
+  {k : Type u} [Field k] [Fintype k] (f : X.obj ⟶ Spec (.of k)) [LocallyOfFiniteType f]
+  [QuasiCompact f] (j : CompactificationOf (Over.mk f))
   (kbar : Type u) [Field kbar] [IsAlgClosed kbar] [Algebra k kbar]
   (p q : ℕ) [Fact p.Prime] [CharP k p] (hcard : Fintype.card k = p ^ q)
-  [IsNoetherian X.1]
+  [IsNoetherian X.obj]
 
 /-- **The trace formula for `(π_X^*)^N` from the trace formula over the finite extensions.** Let
 `F` be an ℓ-adic sheaf on a separated scheme `X` of finite type over a finite field `k` with
@@ -65,24 +65,25 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (ℓ : ℕ) [Fact ℓ.Prime]
 theorem LAdicSheaf.finsum_trace_pow_eq_of_traceFormula (F : LAdicSheaf.{u, u + 1} B X ℓ)
     (htr : ∀ (k' : Type u) [Field k'] [Fintype k'] [Algebra k k'] [Module.Finite k k']
       [Algebra k' kbar] [IsScalarTower k k' kbar] [CharP k' p]
-      [IsNoetherian (fieldExtensionScheme B X f k').1] (q' : ℕ)
+      [IsNoetherian (fieldExtensionScheme B X f k').obj] (q' : ℕ)
       (hcard' : Fintype.card k' = p ^ q'),
-      ∑ᶠ (y : closedPoints (fieldExtensionScheme B X f k').1)
-          (_ : residueDegree (pullback.snd f (specAlgebraMap k k')) y.1 = 1),
+      ∑ᶠ (y : closedPoints (fieldExtensionScheme B X f k').obj)
+          (_ : residueDegree (pullback.snd f (specAlgebraMap k k')) y.val = 1),
           LinearMap.trace ℚ_[ℓ] _
             (LAdicSheaf.rationalStalkFrobenius B (fieldExtensionScheme B X f k') ℓ
-              (LAdicSheaf.inverseImage (fieldExtensionProj B X f k') F) y.1
-              (finite_residueField (pullback.snd f (specAlgebraMap k k')) y.1 y.2)) =
+              (LAdicSheaf.inverseImage (fieldExtensionProj B X f k') F) y.val
+              (finite_residueField (pullback.snd f (specAlgebraMap k k')) y.val y.property)) =
         ∑ᶠ i : ℤ, (if Even i then (1 : ℚ_[ℓ]) else -1) * LinearMap.trace ℚ_[ℓ] _
           (LAdicSheaf.rationalGeometricCompactlySupportedFrobenius B
             (fieldExtensionScheme B X f k') ℓ (pullback.snd f (specAlgebraMap k k'))
             (compactificationFieldBaseChange f j k') kbar p q' hcard'
             (LAdicSheaf.inverseImage (fieldExtensionProj B X f k') F) i).hom)
     (N : ℕ) (hN : N ≠ 0) :
-    ∑ᶠ (x : closedPoints X.1) (_ : residueDegree f x.1 ∣ N),
-        (residueDegree f x.1 : ℚ_[ℓ]) * LinearMap.trace ℚ_[ℓ] _
-          (LAdicSheaf.rationalStalkFrobenius B X ℓ F x.1 (finite_residueField f x.1 x.2) ^
-            (N / residueDegree f x.1)) =
+    ∑ᶠ (x : closedPoints X.obj) (_ : residueDegree f x.val ∣ N),
+        (residueDegree f x.val : ℚ_[ℓ]) * LinearMap.trace ℚ_[ℓ] _
+          (LAdicSheaf.rationalStalkFrobenius B X ℓ F x.val
+              (finite_residueField f x.val x.property) ^
+            (N / residueDegree f x.val)) =
       ∑ᶠ i : ℤ, (if Even i then (1 : ℚ_[ℓ]) else -1) * LinearMap.trace ℚ_[ℓ] _
         ((LAdicSheaf.rationalGeometricCompactlySupportedFrobenius B X ℓ f j kbar p q hcard F
           i).hom ^ N) := by
@@ -113,11 +114,11 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (ℓ : ℕ) [Fact ℓ.Prime]
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
   [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  {k : Type u} [Field k] [Fintype k] (f : X.1 ⟶ Spec (.of k)) [LocallyOfFiniteType f]
-  [QuasiCompact f] [IsSeparated f] (j : CompactificationOf (Over.mk f))
+  {k : Type u} [Field k] [Fintype k] (f : X.obj ⟶ Spec (.of k)) [LocallyOfFiniteType f]
+  [QuasiCompact f] (j : CompactificationOf (Over.mk f))
   (kbar : Type u) [Field kbar] [Algebra k kbar] [IsAlgClosure k kbar]
   (p q : ℕ) [Fact p.Prime] [CharP k p] (hcard : Fintype.card k = p ^ q)
-  [IsNoetherian X.1]
+  [IsNoetherian X.obj]
 
 /-- **On a smooth curve the alternating sum of traces runs over `i ∈ {0, 1, 2}`**: for `X` smooth
 of relative dimension one over `k` and `k̄` an algebraic closure of `k`, `Hⁱ_c(X_k̄, F ⊗ Q_ℓ)`

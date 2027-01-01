@@ -24,7 +24,7 @@ operations, and the fourth is the canonical comparison of inverse images.
 * `AlgebraicGeometry.RingedSite.representableLocalizationStructureSheafIso_hom_forget`: the
   comparison of the two structure sheaves induces the canonical comparison of the two inverse
   images on underlying sheaves of sets.
-* `AlgebraicGeometry.RingedSite.representableLocalizationMorphism_compare`: the two
+* `AlgebraicGeometry.RingedSite.representableSheafLocalizationMorphism_compare`: the two
   localization morphisms have the same structure map under the canonical comparison of their
   inverse images of sheaves of commutative rings.
 
@@ -116,9 +116,9 @@ identification of the inverse image of `O` with the localized structure sheaf is
 underlying sheaves of sets. -/
 theorem inverseImage_map_localizationInverseImageCommRingIso_hom_forget :
     (representableLocalizationToposMorphism X U).inverseImage.map
-        ((sheafCompose (RingedTopos.localizedRingedTopos X.ringedTopos
+        ((sheafCompose (RingedSite.localizedRingedTopos X.ringedTopos
             (representableSheaf X U)).J (forget CommRingCat.{u})).map
-          (RingedTopos.localizationInverseImageCommRingIso X.ringedTopos
+          (RingedSite.localizationInverseImageCommRingIso X.ringedTopos
             (representableSheaf X U)).hom) =
       𝟙 _ := by
   rw [localizationInverseImageCommRingIso_hom_forget]
@@ -127,9 +127,9 @@ theorem inverseImage_map_localizationInverseImageCommRingIso_hom_forget :
 /-- The same for the inverse identification. -/
 theorem inverseImage_map_localizationInverseImageCommRingIso_inv_forget :
     (representableLocalizationToposMorphism X U).inverseImage.map
-        ((sheafCompose (RingedTopos.localizedRingedTopos X.ringedTopos
+        ((sheafCompose (RingedSite.localizedRingedTopos X.ringedTopos
             (representableSheaf X U)).J (forget CommRingCat.{u})).map
-          (RingedTopos.localizationInverseImageCommRingIso X.ringedTopos
+          (RingedSite.localizationInverseImageCommRingIso X.ringedTopos
             (representableSheaf X U)).inv) =
       𝟙 _ := by
   rw [localizationInverseImageCommRingIso_inv_forget]
@@ -139,11 +139,11 @@ theorem inverseImage_map_localizationInverseImageCommRingIso_inv_forget :
 with its codomain spelled as the inverse image along `compToposHom`. -/
 noncomputable def compInverseImageComparison :
     (inverseImageCommRingFunctor (representableLocalizationToposMorphism X U)).obj
-        ((inverseImageCommRingFunctor (RingedTopos.localizationToposMorphism X.ringedTopos
+        ((inverseImageCommRingFunctor (RingedSite.localizationToposMorphism X.ringedTopos
           (representableSheaf X U))).obj X.O) ⟶
       (inverseImageCommRingFunctor (compToposHom X U)).obj X.O :=
   (MorphismOfTopoi.inverseImageCommRingCompIso (representableLocalizationToposMorphism X U)
-    (RingedTopos.localizationToposMorphism X.ringedTopos (representableSheaf X U))).inv.app X.O
+    (RingedSite.localizationToposMorphism X.ringedTopos (representableSheaf X U))).inv.app X.O
 
 /-- The comparison of the inverse image of `O` along the localization at `U` with the
 restriction `O|_U`, with its domain spelled as the inverse image along `siteToposHom`. -/
@@ -163,7 +163,7 @@ the underlying sheaves of sets of the two structure sheaves. -/
 noncomputable def structureSheafInverseImageComparison :
     (sheafCompose (X.J.over U) (forget CommRingCat.{u})).obj
         ((inverseImageCommRingFunctor (representableLocalizationToposMorphism X U)).obj
-          (RingedTopos.localizedRingedTopos X.ringedTopos (representableSheaf X U)).O) ⟶
+          (RingedSite.localizedRingedTopos X.ringedTopos (representableSheaf X U)).O) ⟶
       (sheafCompose (X.J.over U) (forget CommRingCat.{u})).obj (X.over U).ringedTopos.O :=
   (representableLocalizationInverseImageIso X U).hom.app
     ((sheafCompose X.J (forget CommRingCat.{u})).obj X.O)
@@ -183,18 +183,18 @@ theorem forget_map_structureSheafIso_prefix_comp
     (b : (inverseImageCommRingFunctor (compToposHom X U)).obj X.O ⟶ B) :
     (sheafCompose (X.J.over U) (forget CommRingCat.{u})).map
         ((inverseImageCommRingFunctor (representableLocalizationToposMorphism X U)).map
-            (RingedTopos.localizationInverseImageCommRingIso X.ringedTopos
+            (RingedSite.localizationInverseImageCommRingIso X.ringedTopos
               (representableSheaf X U)).inv ≫ compInverseImageComparison X U ≫ b) =
       (sheafCompose (X.J.over U) (forget CommRingCat.{u})).map b := by
   refine (forget_map_inverseImageCommRing_map_comp
     (representableLocalizationToposMorphism X U)
-    (RingedTopos.localizationInverseImageCommRingIso X.ringedTopos
+    (RingedSite.localizationInverseImageCommRingIso X.ringedTopos
       (representableSheaf X U)).inv (compInverseImageComparison X U ≫ b)).trans ?_
   rw [inverseImage_map_localizationInverseImageCommRingIso_inv_forget]
   refine (Category.id_comp _).trans ?_
   exact forget_map_inverseImageCommRingCompIso_inv_app_comp
     (representableLocalizationToposMorphism X U)
-    (RingedTopos.localizationToposMorphism X.ringedTopos (representableSheaf X U)) X.O b
+    (RingedSite.localizationToposMorphism X.ringedTopos (representableSheaf X U)) X.O b
 
 /-- **The comparison of the two structure sheaves induces the canonical comparison of the two
 inverse images**, in the spelling of `structureSheafInverseImageComparison`. -/
@@ -204,7 +204,7 @@ theorem representableLocalizationStructureSheafIso_hom_forget_eq :
       structureSheafInverseImageComparison X U := by
   have key : (sheafCompose (X.J.over U) (forget CommRingCat.{u})).map
         ((inverseImageCommRingFunctor (representableLocalizationToposMorphism X U)).map
-            (RingedTopos.localizationInverseImageCommRingIso X.ringedTopos
+            (RingedSite.localizationInverseImageCommRingIso X.ringedTopos
               (representableSheaf X U)).inv ≫
           compInverseImageComparison X U ≫
             (ringInverseImageIsoCore X U).hom.app X.O ≫ overStructureComparison X U) =
@@ -258,12 +258,12 @@ theorem representableLocalizationRingInverseImageIso_inv_app_forget :
 of the localization at `h_U^#` is the identity on underlying sheaves of sets. -/
 theorem inverseImage_map_localization_fSharpInverseImage_forget :
     (representableLocalizationRingedMorphism X U).toToposHom.inverseImage.map
-        ((RingedTopos.localizedRingedTopos X.ringedTopos
+        ((RingedSite.localizedRingedTopos X.ringedTopos
             (representableSheaf X U)).forgetRing.map
-          (RingedTopos.localizationMorphism X.ringedTopos
+          (RingedSite.sheafLocalizationMorphism X.ringedTopos
             (representableSheaf X U)).fSharpInverseImage) =
       𝟙 _ := by
-  rw [RingedTopos.localization_fSharp_inverseImage]
+  rw [RingedSite.localization_fSharp_inverseImage]
   exact inverseImage_map_localizationInverseImageCommRingIso_hom_forget X U
 
 /-- The structure map of the localization at `U`, read as a morphism of ringed topoi, is the
@@ -278,11 +278,11 @@ theorem localizationCommRingedToposHom_fSharpInverseImage_forget :
 the two localized topoi is, on underlying sheaves of sets, the comparison of inverse images. -/
 theorem comp_representableLocalizationRingedMorphism_fSharpInverseImage_forget :
     (sheafCompose (X.J.over U) (forget CommRingCat.{u})).map
-        ((RingedTopos.localizationMorphism X.ringedTopos (representableSheaf X U)).comp
+        ((RingedSite.sheafLocalizationMorphism X.ringedTopos (representableSheaf X U)).comp
           (representableLocalizationRingedMorphism X U)).fSharpInverseImage =
       (ringInverseImageComparisonApp X U).hom := by
   refine (RingedToposHom.comp_fSharpInverseImage_forget
-    (RingedTopos.localizationMorphism X.ringedTopos (representableSheaf X U))
+    (RingedSite.sheafLocalizationMorphism X.ringedTopos (representableSheaf X U))
     (representableLocalizationRingedMorphism X U)).trans ?_
   rw [inverseImage_map_localization_fSharpInverseImage_forget]
   refine (Category.id_comp _).trans ?_
@@ -295,9 +295,9 @@ their inverse images of sheaves of commutative rings. This is the last compatibi
 04J3: the identification of the two localized ringed topoi is compatible with their structure
 maps, so it is an identification of localizations and not merely of topoi. -/
 @[stacks 04J3 "part (2): compatibility of localization structure maps"]
-theorem representableLocalizationMorphism_compare :
+theorem representableSheafLocalizationMorphism_compare :
     (representableLocalizationRingInverseImageIso X U).inv.app X.O ≫
-        ((RingedTopos.localizationMorphism X.ringedTopos (representableSheaf X U)).comp
+        ((RingedSite.sheafLocalizationMorphism X.ringedTopos (representableSheaf X U)).comp
           (representableLocalizationRingedMorphism X U)).fSharpInverseImage =
       (X.localizationCommRingedToposHom U).fSharpInverseImage := by
   refine (sheafCompose (X.J.over U) (forget CommRingCat.{u})).map_injective ?_

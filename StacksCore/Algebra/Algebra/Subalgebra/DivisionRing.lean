@@ -41,7 +41,7 @@ theorem Subalgebra.isUnit_or_eq_zero_of_finite [FiniteDimensional k D] (L : Suba
     (x : ↥L) : IsUnit x ∨ x = 0 := by
   rcases eq_or_ne x 0 with rfl | hx
   · exact Or.inr rfl
-  · exact Or.inl ⟨⟨x, ⟨(x : D)⁻¹, Subalgebra.inv_mem_of_finite x.2⟩,
+  · exact Or.inl ⟨⟨x, ⟨(x : D)⁻¹, Subalgebra.inv_mem_of_finite x.property⟩,
       Subtype.ext (mul_inv_cancel₀ fun h ↦ hx (Subtype.ext h)),
       Subtype.ext (inv_mul_cancel₀ fun h ↦ hx (Subtype.ext h))⟩, rfl⟩
 
@@ -93,8 +93,8 @@ commutativity and separability. -/
 private lemma exists_ub_S : ∀ c ⊆ S k D, IsChain (fun x1 x2 ↦ x1 ≤ x2) c →
     ∀ y ∈ c, ∃ ub ∈ S k D, ∀ z ∈ c, z ≤ ub := fun c hc hc' L hL ↦ by
   have : Nonempty c := ⟨⟨L, hL⟩⟩
-  have : ∀ i : c, IsMulCommutative (i : Subalgebra k D) := fun i ↦ (hc i.2).1
-  have : ∀ i : c, Algebra.IsSeparable k (i : Subalgebra k D) := fun i ↦ (hc i.2).2
+  have : ∀ i : c, IsMulCommutative (i : Subalgebra k D) := fun i ↦ (hc i.property).1
+  have : ∀ i : c, Algebra.IsSeparable k (i : Subalgebra k D) := fun i ↦ (hc i.property).2
   have dir : Directed (· ≤ ·) (Subtype.val : c → Subalgebra k D) := hc'.directedOn.directed_val
   exact ⟨⨆ i : c, (i : Subalgebra k D),
     ⟨Subalgebra.isMulCommutative_iSup dir, Subalgebra.isSeparable_iSup_of_directed dir⟩,
@@ -127,7 +127,7 @@ private lemma bot_ne_top [IsMulCommutative L]
     rw [hbot]; exact Algebra.mem_top
   obtain ⟨l, hl⟩ := Algebra.mem_bot.1 hmem
   have hval : (l : D) = c := congrArg Subtype.val hl
-  exact hval ▸ l.2
+  exact hval ▸ l.property
 
 /-- The enlargement step of Koethe's theorem: adjoining to `L` an element of its centralizer
 that is separable over `L` produces a strictly larger member of the Zorn family. The key
@@ -139,13 +139,13 @@ private lemma adjoin_insert_mem_S [FiniteDimensional k D] [IsMulCommutative L]
     (hxsep : IsSeparable ↥L x) :
     Algebra.adjoin k (insert (x : D) (L : Set D)) ∈ S k D := by
   have hcomm' : IsMulCommutative (Algebra.adjoin k (insert (x : D) (L : Set D))) :=
-    Subalgebra.isMulCommutative_adjoin_insert_of_mem_centralizer x.2
+    Subalgebra.isMulCommutative_adjoin_insert_of_mem_centralizer x.property
   refine ⟨hcomm', ?_⟩
   have hLL' : L ≤ Algebra.adjoin k (insert (x : D) (L : Set D)) :=
     (Set.subset_insert _ _).trans Algebra.subset_adjoin
   have hL'C : Algebra.adjoin k (insert (x : D) (L : Set D)) ≤
       Subalgebra.centralizer k (L : Set D) :=
-    Algebra.adjoin_le (Set.insert_subset x.2
+    Algebra.adjoin_le (Set.insert_subset x.property
       ((Subalgebra.le_centralizer_iff_isMulCommutative L).2 inferInstance))
   set L' := Algebra.adjoin k (insert (x : D) (L : Set D))
   -- the tower of fields `k ⊆ L ⊆ L'`, with all algebra maps given by inclusions

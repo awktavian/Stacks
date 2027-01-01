@@ -101,7 +101,7 @@ def twistMap (D : ClosedPoint C →₀ ℤ) {u : C.functionField} (hu : u ≠ 0)
     rrSpace g D →ₛₗ[iterateFrobenius Ω p n] rrSpace g D :=
   letI := ffAlg g
   { toFun := fun a => ⟨u * tau Ψ a, (mem_rrSpace_add_divOf_iff g hu _).1
-      (hD ▸ tau_mem_rrSpace g Ψ a.2)⟩
+      (hD ▸ tau_mem_rrSpace g Ψ a.property)⟩
     map_add' := fun a b => Subtype.ext (by
       change u * tau Ψ (a + b) = u * tau Ψ a + u * tau Ψ b
       rw [map_add, mul_add])

@@ -156,9 +156,9 @@ section BaseChange
 
 variable {U X V W : AlgebraicSpaces B S hS} {j : U ⟶ X} {jV : V ⟶ X} {jW : W ⟶ V} {p : W ⟶ U}
   (sq : IsPullback jW p jV j) (hj : IsEtale B S hS j.hom) (hjV : IsEtale B S hS jV.hom)
-  {jShriek : Modules.{u, u} B S hS U.1 U.2 ⥤ Modules.{u, u} B S hS X.1 X.2}
+  {jShriek : Modules.{u, u} B S hS U.obj U.property ⥤ Modules.{u, u} B S hS X.obj X.property}
   (adj : jShriek ⊣ etaleModulePullback.{u, u} B S hS j hj)
-  {jWShriek : Modules.{u, u} B S hS W.1 W.2 ⥤ Modules.{u, u} B S hS V.1 V.2}
+  {jWShriek : Modules.{u, u} B S hS W.obj W.property ⥤ Modules.{u, u} B S hS V.obj V.property}
   (adjW : jWShriek ⊣ etaleModulePullback.{u, u} B S hS jW
     (isEtale_of_isPullback B S hS p jW j jV sq.flip hj))
 
@@ -217,14 +217,14 @@ section Derived
 attribute [local instance] HasDerivedCategory.standard etaleModulePullback_additive
   preservesFiniteLimits_etaleModulePullback preservesFiniteColimits_etaleModulePullback
 
-variable [HasSheafify (smallEtaleRingedSite B S hS U.1 U.2).J AddCommGrpCat.{u}]
-  [(smallEtaleRingedSite B S hS U.1 U.2).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [HasSheafify (smallEtaleRingedSite B S hS X.1 X.2).J AddCommGrpCat.{u}]
-  [(smallEtaleRingedSite B S hS X.1 X.2).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [HasSheafify (smallEtaleRingedSite B S hS V.1 V.2).J AddCommGrpCat.{u}]
-  [(smallEtaleRingedSite B S hS V.1 V.2).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [HasSheafify (smallEtaleRingedSite B S hS W.1 W.2).J AddCommGrpCat.{u}]
-  [(smallEtaleRingedSite B S hS W.1 W.2).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+variable [HasSheafify (smallEtaleRingedSite B S hS U.obj U.property).J AddCommGrpCat.{u}]
+  [(smallEtaleRingedSite B S hS U.obj U.property).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+  [HasSheafify (smallEtaleRingedSite B S hS X.obj X.property).J AddCommGrpCat.{u}]
+  [(smallEtaleRingedSite B S hS X.obj X.property).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+  [HasSheafify (smallEtaleRingedSite B S hS V.obj V.property).J AddCommGrpCat.{u}]
+  [(smallEtaleRingedSite B S hS V.obj V.property).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+  [HasSheafify (smallEtaleRingedSite B S hS W.obj W.property).J AddCommGrpCat.{u}]
+  [(smallEtaleRingedSite B S hS W.obj W.property).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
   [jShriek.Additive] [PreservesFiniteLimits jShriek] [PreservesFiniteColimits jShriek]
   [jWShriek.Additive] [PreservesFiniteLimits jWShriek] [PreservesFiniteColimits jWShriek]
 

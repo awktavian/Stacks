@@ -112,16 +112,16 @@ theorem chowClass_firstChernCapCycleMap_congr (k : ℤ)
   have key := fun c : FirstChernComponentCycleRule D sX k =>
     firstChernCapCycleMap_eq_cycleFamilySum D sX hX k c α Subtype.val
       Subtype.val_injective (locallyFinite_cycleSupport α)
-      (fun i : {W : IntegralClosedSubspace D.site D.base D.base_mem X // α.1 W ≠ 0} =>
-        α.2.2 i.1 i.2) (fun W hW => ⟨⟨W, hW⟩, rfl⟩)
+      (fun i : {W : IntegralClosedSubspace D.site D.base D.base_mem X // α.val W ≠ 0} =>
+        α.property.2 i.val i.property) (fun W hW => ⟨⟨W, hW⟩, rfl⟩)
   rw [key chern, key chern',
     ← sub_eq_zero, ← map_sub, ← cycleFamilySum_sub]
   refine chowClass_cycleFamilySum_eq_zero.{u + 1} D sX hX k Subtype.val
     (locallyFinite_cycleSupport α) _
-    (fun i : {W : IntegralClosedSubspace D.site D.base D.base_mem X // α.1 W ≠ 0} =>
-      α.2.2 i.1 i.2) fun i => ?_
+    (fun i : {W : IntegralClosedSubspace D.site D.base D.base_mem X // α.val W ≠ 0} =>
+      α.property.2 i.val i.property) fun i => ?_
   rw [← smul_sub]
-  exact h i.1 (α.2.2 i.1 i.2) (α.1 i.1)
+  exact h i.val (α.property.2 i.val i.property) (α.val i.val)
 
 /-- **Stacks 0EQJ is computed by any family of regular meromorphic sections.**  Let `𝒩` be an
 invertible `𝒪_X`-module and let `t_W` be a regular meromorphic section of `𝒩|_W` for every

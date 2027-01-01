@@ -162,10 +162,7 @@ theorem exists_mem_nonvanishingLocus_of_isPullback {V T Y W : Scheme.{u}} [IsAff
       ((((Scheme.Modules.pullback pr).obj F).presheaf.Γgerm w)).hom (e z)
         ∈ Stacks.ModuleStalk.maximalSmul ((Scheme.Modules.pullback pr).obj F) w := by
     intro z
-    induction z using TensorProduct.induction_on with
-    | zero =>
-        rw [map_zero, map_zero]
-        exact Submodule.zero_mem _
+    induction z using TensorProduct.inductionOn with
     | tmul b a =>
         rw [he b a]
         have hsm : (b • pullbackSectionsHom pr F ⊤ ⊤ (le_preimage_top pr ⊤) a :
@@ -329,7 +326,7 @@ theorem isRelativelyAmple_of_forall_of_fpqcCover {S : Scheme.{u}} {I : Type v}
     (t := fun j => (g (aidx j)).resLE V (W j) (hle j)) ?_ hsq2 ?_
   · -- the restricted family is jointly surjective
     intro v
-    have hmem : V.ι.base v ∈ (V : Set S) := v.2
+    have hmem : V.ι.base v ∈ (V : Set S) := v.property
     rw [← hWcov] at hmem
     obtain ⟨j, z, hz, hzv⟩ := Set.mem_iUnion.mp hmem
     refine ⟨j, ⟨⟨z, hz⟩, ?_⟩⟩

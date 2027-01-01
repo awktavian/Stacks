@@ -16,6 +16,10 @@ perfect. For `f` smooth of relative dimension `n` this is the case for `p < 0` a
 * `AlgebraicGeometry.Scheme.Hom.isPerfectDerivedPairing_relativeHodgePairing_of_isZero`
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open scoped Stacks.StandardDerivedModel Stacks.Topology.SheafTensorAdditiveOnOpens
@@ -29,9 +33,9 @@ universe u
 theorem Stacks.Cohomology.PerfectTriangulatedSubcategory.isPerfect_of_isZero
     {X : AlgebraicGeometry.RingedSpace.{u, u}}
     {K : DerivedCategory (StrictlyPerfect.OXMod.{u, u} X)} (hK : IsZero K) :
-    Stacks.Cohomology.PerfectComplexes.IsPerfect K :=
-  Stacks.Cohomology.PerfectComplexTriangles.isPerfect_of_iso ((isZero_zero _).iso hK)
-    Stacks.Cohomology.PerfectTriangulatedSubcategory.isPerfect_zero
+    Stacks.Cohomology.PerfectComplexes.IsPerfect (X := X) K :=
+  Stacks.Cohomology.PerfectComplexTriangles.isPerfect_of_iso (X := X) ((isZero_zero _).iso hK)
+    (Stacks.Cohomology.PerfectTriangulatedSubcategory.isPerfect_zero (X := X))
 
 namespace AlgebraicGeometry.Scheme.Hom
 

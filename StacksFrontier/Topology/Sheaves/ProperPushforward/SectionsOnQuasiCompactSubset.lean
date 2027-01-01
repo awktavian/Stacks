@@ -111,7 +111,7 @@ def subspaceInclusion (Z : Set X) : ↥(TopCat.of Z) → ↥X := Subtype.val
 
 /-- The inclusion of a subset with its subspace topology is continuous (Stacks 09V3). -/
 lemma continuous_subspaceInclusion (Z : Set X) : Continuous (subspaceInclusion Z) :=
-  continuous_subtype_val
+  continuous_subtypeVal
 
 /-- The type `Γ(Z, F|_Z)` of sections on a subset `Z ⊆ X` of a presheaf of sets `F` on `X`:
 the global sections of the inverse image of `F` on `Z` with its subspace topology, realised as
@@ -124,14 +124,14 @@ abbrev sectionsOn (F : X.Presheaf (Type u)) (Z : Set X) : Type u :=
 induced by these on the colimit over all opens `U ⊇ Z`. -/
 def restrictToSubset (F : X.Presheaf (Type u)) {Z : Set X} {U : Opens X}
     (hZU : Z ⊆ (U : Set X)) (s : F.obj (op U)) : sectionsOn F Z :=
-  GermPullback.ofSection (fun z ↦ hZU z.1.2) s
+  GermPullback.ofSection (fun z ↦ hZU z.val.property) s
 
 /-- The value of `restrictToSubset F hZU s` at a point of `Z` is the germ of `s` there
 (Stacks 09V3). -/
 @[simp]
 lemma restrictToSubset_val (F : X.Presheaf (Type u)) {Z : Set X} {U : Opens X}
     (hZU : Z ⊆ (U : Set X)) (s : F.obj (op U)) (w : ↥(⊤ : Opens (TopCat.of Z))) :
-    (restrictToSubset F hZU s).1 w = ⟨w.1.1, F.germ U w.1.1 (hZU w.1.2) s⟩ := rfl
+    (restrictToSubset F hZU s).val w = ⟨w.val.val, F.germ U w.val.val (hZU w.val.property) s⟩ := rfl
 
 /-- Two germs of a presheaf at one point are equal as soon as they are equal in the total space
 of germs. -/
@@ -145,7 +145,7 @@ lemma germ_eq_of_restrictToSubset_eq {F : X.Presheaf (Type u)} {Z : Set X} {U U'
     {hZU : Z ⊆ (U : Set X)} {hZU' : Z ⊆ (U' : Set X)} {s : F.obj (op U)} {s' : F.obj (op U')}
     (h : restrictToSubset F hZU s = restrictToSubset F hZU' s') {x : X} (hx : x ∈ Z) :
     F.germ U x (hZU hx) s = F.germ U' x (hZU' hx) s' :=
-  germ_eq_of_germs_eq (congrArg (fun σ ↦ σ.1 ⟨⟨x, hx⟩, trivial⟩) h)
+  germ_eq_of_germs_eq (congrArg (fun σ ↦ σ.val ⟨⟨x, hx⟩, trivial⟩) h)
 
 /-! ### The germ-agreement locus -/
 
@@ -212,7 +212,7 @@ lemma exists_isOpen_apply_eq_germ (F : X.Presheaf (Type u)) {Z : Set X} (σ : se
     {z : X} (hz : z ∈ Z) :
     ∃ (U : Opens X) (_ : z ∈ U) (s : F.obj (op U)),
       ∀ (x : X) (hxZ : x ∈ Z) (hxU : x ∈ U),
-        σ.1 ⟨⟨x, hxZ⟩, trivial⟩ = ⟨x, F.germ U x hxU s⟩ := by
+        σ.val ⟨⟨x, hxZ⟩, trivial⟩ = ⟨x, F.germ U x hxU s⟩ := by
   obtain ⟨W, hzW, i, V, hV, s, hs⟩ :=
     GermPullback.exists_repr σ
       (show (⟨z, hz⟩ : ↥(TopCat.of Z)) ∈ (⊤ : Opens (TopCat.of Z)) from trivial)
@@ -239,7 +239,7 @@ theorem exists_isOpen_restrictToSubset_eq (F : X.Sheaf (Type u)) {Z : Set X} (hZ
       restrictToSubset F.presheaf hZU s = σ := by
   classical
   -- Local representatives of `σ`, indexed by the points of `Z`.
-  choose U hmemU s hs using fun z : Z ↦ exists_isOpen_apply_eq_germ F.presheaf σ z.2
+  choose U hmemU s hs using fun z : Z ↦ exists_isOpen_apply_eq_germ F.presheaf σ z.property
   -- The germ-agreement loci of pairs of representatives, as in Stacks 09V3.
   set W : (Fin 2 → Z) → Set X :=
     fun τ ↦ ((germEqOpens F.presheaf (s (τ 0)) (s (τ 1)) : Opens X) : Set X)
@@ -277,12 +277,12 @@ theorem exists_isOpen_restrictToSubset_eq (F : X.Sheaf (Type u)) {Z : Set X} (hZ
   have hZsup : Z ⊆ ((iSup Vo : Opens X) : Set X) := fun _ hx ↦
     Opens.mem_iSup.2 (Set.mem_iUnion.1 (hVcover hx))
   refine ⟨iSup Vo, hZsup, g, GermPullback.ext fun w ↦ ?_⟩
-  obtain ⟨z, hz⟩ := Set.mem_iUnion.1 (hVcover w.1.2)
-  have hzVo : (w.1.1 : X) ∈ Vo z := hz
+  obtain ⟨z, hz⟩ := Set.mem_iUnion.1 (hVcover w.val.property)
+  have hzVo : (w.val.val : X) ∈ Vo z := hz
   rw [restrictToSubset_val,
-    ← F.presheaf.germ_res_apply (Opens.leSupr Vo z) w.1.1 hzVo g, hg z,
-    F.presheaf.germ_res_apply (homOfLE (hVoU z)) w.1.1 hzVo (s z)]
-  exact (hs z w.1.1 w.1.2 (hVoU z hzVo)).symm
+    ← F.presheaf.germ_res_apply (Opens.leSupr Vo z) w.val.val hzVo g, hg z,
+    F.presheaf.germ_res_apply (homOfLE (hVoU z)) w.val.val hzVo (s z)]
+  exact (hs z w.val.val w.val.property (hVoU z hzVo)).symm
 
 /-! ### The fibres of a closed map -/
 
@@ -327,7 +327,7 @@ theorem exists_isOpen_mem_restrictToSubset_eq_of_isClosedMap (F : X.Sheaf (Type 
   refine ⟨⟨V, hVopen⟩, hyV, F.presheaf.map (homOfLE hle).op t, ?_⟩
   refine GermPullback.ext fun w ↦ ?_
   rw [restrictToSubset_val, restrictToSubset_val,
-    F.presheaf.germ_res_apply (homOfLE hle) w.1.1 _ t]
+    F.presheaf.germ_res_apply (homOfLE hle) w.val.val _ t]
 
 /-- **Stacks 09V5 in degree zero, injectivity.** In the situation of
 `exists_isOpen_mem_restrictToSubset_eq_of_isClosedMap`, two sections of `F` on the preimages

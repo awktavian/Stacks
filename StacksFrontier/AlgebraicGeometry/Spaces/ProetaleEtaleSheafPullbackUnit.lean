@@ -89,7 +89,7 @@ public theorem Scheme.isIso_unit_of_etaleToProetale
     (adj : L ⊣ S.etaleToProetale.sheafPushforwardContinuous (Type (max (u + 1) v))
       S.smallEtaleTopology (Scheme.ProEt.topology S)) :
     IsIso adj.unit :=
-  Stacks.Adjunction.isIso_unit_of_comp_iso_id adj
+  CategoryTheory.Adjunction.isIso_unit_of_iso adj
     (Functor.isoWhiskerRight
         ((Functor.sheafPullbackConstruction.sheafAdjunctionContinuous S.etaleToProetale
           (Type (max (u + 1) v)) S.smallEtaleTopology

@@ -72,6 +72,9 @@ isomorphism carries.
   étale charts.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasSheafify_smallEtaleRingedTopos
+attribute [local instance] AlgebraicGeometry.Space.wEqualsLocallyBijective_smallEtaleRingedTopos
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
@@ -81,8 +84,6 @@ universe u
 namespace AlgebraicGeometry.Space
 
 attribute [local instance 1] Sheaf.hasWeakSheafifyCommRingCat
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
@@ -96,7 +97,7 @@ The restriction of `Ω_{X/Y}` to the chart `U` is `Ω_{U/V}`
 and local projectivity on the one surjective chart is local projectivity on every chart
 (Stacks 060Q). -/
 theorem isLocallyProjective_sheafOfDifferentials_iff_chart {X Y : AlgebraicSpaces B S hS}
-    (f : X ⟶ Y) (U V : BigFppfOver B S hS) (a : yoneda.obj U ⟶ X.1) (b : yoneda.obj V ⟶ Y.1)
+    (f : X ⟶ Y) (U V : BigFppfOver B S hS) (a : yoneda.obj U ⟶ X.obj) (b : yoneda.obj V ⟶ Y.obj)
     (ψ : U ⟶ V)
     (haEtale : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf a)
@@ -105,18 +106,18 @@ theorem isLocallyProjective_sheafOfDifferentials_iff_chart {X Y : AlgebraicSpace
     (haSurj : (MorphismProperty.inverseImage (@Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf a)
     (hdiag : yoneda.map ψ ≫ b = a ≫ f.hom) :
-    IsLocallyProjective B S hS X.2
+    IsLocallyProjective B S hS X.property
         ⟨sheafOfDifferentials B S hS f, isQuasicoherentOnSite_sheafOfDifferentials B S hS f⟩ ↔
       Scheme.Modules.IsLocallyProjective
         (Scheme.Hom.relativeDifferentials ((BigFppfOver.toScheme B S hS).map ψ)) := by
-  let A : SmallEtale B S hS X.1 := ⟨CostructuredArrow.mk a, haEtale⟩
+  let A : SmallEtale B S hS X.obj := ⟨CostructuredArrow.mk a, haEtale⟩
   let e := restrictToChartSchemeSheafOfDifferentialsIso B S hS f U V a b ψ haEtale hbEtale hdiag
   refine ⟨fun h ↦ Scheme.Modules.isLocallyProjective_of_iso e
     (Scheme.Modules.isLocallyProjective_of_iso
-      (restrictToChartIsoRestrictToChartScheme B S hS X.2 _ A) (h A)), fun h W ↦ ?_⟩
+      (restrictToChartIsoRestrictToChartScheme B S hS X.property _ A) (h A)), fun h W ↦ ?_⟩
   exact Scheme.Modules.isLocallyProjective_of_iso
-    (restrictToChartIsoRestrictToChartScheme B S hS X.2 _ W).symm
-    ((exists_surjective_isLocallyProjective_iff_forall B S hS X.1 X.2
+    (restrictToChartIsoRestrictToChartScheme B S hS X.property _ W).symm
+    ((exists_surjective_isLocallyProjective_iff_forall B S hS X.obj X.property
       (sheafOfDifferentials B S hS f) (isQuasicoherentOnSite_sheafOfDifferentials B S hS f)).1
       ⟨A, isSurjective_of_presheafSurjective B S hS a haSurj,
         Scheme.Modules.isLocallyProjective_of_iso e.symm h⟩ W)
@@ -135,12 +136,12 @@ theorem formallySmooth_iff_isZero_homology_negOne_and_isLocallyProjective
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) :
     FormallySmooth f.hom ↔
       (IsZero ((naiveCotangentComplex B S hS f).homology (-1)) ∧
-        IsLocallyProjective B S hS X.2
+        IsLocallyProjective B S hS X.property
           ⟨sheafOfDifferentials B S hS f,
             isQuasicoherentOnSite_sheafOfDifferentials B S hS f⟩) := by
-  obtain ⟨V, b, hbSurj, hbEtale⟩ := Y.2.exists_atlas
+  obtain ⟨V, b, hbSurj, hbEtale⟩ := Y.property.exists_atlas
   obtain ⟨U, a, ψ, hdiag, haSurj, haEtale⟩ :=
-    exists_surjective_etale_presentation_lift B S hS X.2 Y.2 f.hom V b hbSurj hbEtale
+    exists_surjective_etale_presentation_lift B S hS X.property Y.property f.hom V b hbSurj hbEtale
   have haEt : IsEtale B S hS (ObjectProperty.homMk a : schemeSpace U ⟶ X).hom :=
     isEtale_of_presheaf_etale B S hS haEtale
   have hbEt : IsEtale B S hS (ObjectProperty.homMk b : schemeSpace V ⟶ Y).hom :=
@@ -157,9 +158,12 @@ theorem formallySmooth_iff_isZero_homology_negOne_and_isLocallyProjective
     haEtale hbEtale haSurj hdiag.symm
   have hψ : FormallySmooth f.hom ↔
       Stacks.Smooth.FormallySmoothScheme ((BigFppfOver.toScheme B S hS).map ψ) :=
-    ⟨fun hf ↦ (formallySmooth_iff_holdsOnEveryEtaleChart B S hS X.2 Y.2 f.hom).1 hf U V a b ψ
+    ⟨fun hf ↦
+        (formallySmooth_iff_holdsOnEveryEtaleChart B S hS X.property Y.property f.hom).1 hf
+        U V a b ψ
         haEtale hbEtale hdiag.symm,
-      fun h ↦ formallySmooth_of_surjectiveEtaleChart_of_formallySmoothScheme B S hS X.2 Y.2
+      fun h ↦ formallySmooth_of_surjectiveEtaleChart_of_formallySmoothScheme B S hS X.property
+          Y.property
         a b ψ haEtale hbEtale haSurj hdiag h⟩
   exact hψ.trans
     ((Stacks.Smooth.formallySmoothScheme_iff_subsingleton_h1Cotangent_and_isLocallyProjective

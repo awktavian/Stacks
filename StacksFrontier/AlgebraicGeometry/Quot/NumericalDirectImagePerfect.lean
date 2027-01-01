@@ -60,6 +60,15 @@ inverse image is the inverse image of `𝓕` placed in degree `0`.
 * [Stacks Project, Tag 0D1Z](https://stacks.math.columbia.edu/tag/0D1Z)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePullback_additive
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -68,8 +77,6 @@ universe u v
 
 namespace AlgebraicGeometry.Space
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] pointTopology
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {D : CoherentSituation B S hS}
@@ -81,13 +88,16 @@ variable (N : NumericalSituation.{u, v, u} B S hS D)
 /-- **Stacks 0A1P, perfectness of `K_i`.**  For an object `(T, 𝓕)` of `Coh_{X/B}` and `i ∈ I`,
 the object `K_i = Rf_{T,*}(E_{i,T} ⊗^𝐋 𝓕)` of `D(𝒪_T)` is perfect. -/
 theorem isPerfect_numericalDirectImage (A : CoherentObject D) (i : N.I) :
-    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS (testSpace A).1 (testSpace A).2)
-    (smallEtaleRingedSite B S hS (testSpace A).1 (testSpace A).2).IsPerfect
+    letI := HasDerivedCategory.standard
+      (Modules.{u, u} B S hS (testSpace A).obj (testSpace A).property)
+    (smallEtaleRingedSite B S hS (testSpace A).obj (testSpace A).property).IsPerfect
       (N.numericalDirectImage A i) := by
-  let := HasDerivedCategory.standard (Modules.{u, u} B S hS (testSpace A).1 (testSpace A).2)
+  let := HasDerivedCategory.standard
+    (Modules.{u, u} B S hS (testSpace A).obj (testSpace A).property)
   let := HasDerivedCategory.standard
     (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS (testSpace A)))
-  let := HasDerivedCategory.standard (Modules.{u, u} B S hS (D.space A.T).1 (D.space A.T).2)
+  let := HasDerivedCategory.standard
+    (Modules.{u, u} B S hS (D.space A.T).obj (D.space A.T).property)
   let := HasDerivedCategory.standard
     (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS (D.space A.T)))
   obtain ⟨hp, hU, hprop⟩ := A.properSupport
@@ -116,7 +126,7 @@ theorem isPullback_relativeMap_testSpaceMap :
 /-- The module `𝓕` of an object `(T, 𝓕)` of `Coh_{X/B}`, as the complex concentrated in
 degree `0`. -/
 abbrev familyComplex (A : CoherentObject D) :
-    CochainComplex (Modules.{u, u} B S hS (D.space A.T).1 (D.space A.T).2) ℤ :=
+    CochainComplex (Modules.{u, u} B S hS (D.space A.T).obj (D.space A.T).property) ℤ :=
   (HomologicalComplex.single _ (ComplexShape.up ℤ) 0).obj A.F
 
 /-- The terms of `familyComplex A` in nonzero degrees are zero. -/
@@ -133,10 +143,12 @@ read through `L(h')^* E_{i,T} ≅ E_{i,T'}` and `(h')^* 𝓕 ≅ 𝓕'`. -/
 def numericalDirectImagePullbackIso (i : N.I) :
     N.numericalDirectImage A' i ≅
       (smallEtaleDerivedModulePullback B S hS (testSpaceMap φ)).obj (N.numericalDirectImage A i) :=
-  letI := HasDerivedCategory.standard (Modules.{u, u} B S hS (D.space A.T).1 (D.space A.T).2)
+  letI := HasDerivedCategory.standard
+    (Modules.{u, u} B S hS (D.space A.T).obj (D.space A.T).property)
   letI := HasDerivedCategory.standard
     (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS (D.space A.T)))
-  letI := HasDerivedCategory.standard (Modules.{u, u} B S hS (D.space A'.T).1 (D.space A'.T).2)
+  letI := HasDerivedCategory.standard
+    (Modules.{u, u} B S hS (D.space A'.T).obj (D.space A'.T).property)
   letI := HasDerivedCategory.standard
     (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS (D.space A'.T)))
   -- `E_{i,T}` and the base change map of Stacks 0A1K

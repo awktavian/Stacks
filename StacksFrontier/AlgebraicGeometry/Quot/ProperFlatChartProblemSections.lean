@@ -39,20 +39,25 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
+attribute [local instance high]
+  preservesFiniteProducts_smallEtalePostcomp_AlgebraExtensionEtaleRestriction
+  hasLimitsOfShape_discrete_EtaleRestrictionInverseImageGlobalSection
+  hasTerminal_topos_EtaleRestrictionInverseImageGlobalSection
+
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {X Y Z : AlgebraicSpaces B S hS} (g : X ⟶ Y) (ρ : Y ≅ Z)
 
 /-- `(g ≫ ρ)⁻¹F ≅ g⁻¹(F|_Y)` on underlying sheaves of sets: the composition law of inverse
 images followed by `g⁻¹` of the comparison of Stacks 03LQ. -/
 theorem forget_map_inverseImageRestrictionIsoOfCompIso_hom
-    (F : Sheaf (SmallEtale.topology B S hS Z.1) CommRingCat.{u}) :
-    (sheafCompose (SmallEtale.topology B S hS X.1) (forget CommRingCat.{u})).map
+    (F : Sheaf (SmallEtale.topology B S hS Z.obj) CommRingCat.{u}) :
+    (sheafCompose (SmallEtale.topology B S hS X.obj) (forget CommRingCat.{u})).map
       (inverseImageRestrictionIsoOfCompIso g ρ F).hom =
       (smallEtaleRingedToposHom_compInverseImageIso B S hS g ρ.hom).inv.app _ ≫
         (smallEtaleRingedToposHom B S hS g).toToposHom.inverseImage.map
           ((smallToposMorphismTypeU_inverseImageIso B S hS ρ.hom
             (isEtale_hom_of_iso B S hS ρ)).hom.app _) := by
-  have hc : (sheafCompose (SmallEtale.topology B S hS X.1) (forget CommRingCat.{u})).map
+  have hc : (sheafCompose (SmallEtale.topology B S hS X.obj) (forget CommRingCat.{u})).map
       ((smallEtaleRingedToposHom_compInverseImageRingIso B S hS g ρ.hom).inv.app F) =
       (smallEtaleRingedToposHom_compInverseImageIso B S hS g ρ.hom).inv.app _ := by
     rw [smallEtaleRingedToposHom_compInverseImageRingIso, Iso.trans_inv, NatTrans.comp_app,
@@ -62,13 +67,13 @@ theorem forget_map_inverseImageRestrictionIsoOfCompIso_hom
         (smallEtaleRingedToposHom B S hS ρ.hom).toToposHom
         (smallEtaleRingedToposHom B S hS g).toToposHom F)).trans (Category.comp_id _)
   have hr := Stacks.Sheaves.ToposPullback.inverseImageCommRingRestrictionIso_hom_forget
-    (SmallEtale.topology B S hS Y.1) (SmallEtale.topology B S hS Z.1)
+    (SmallEtale.topology B S hS Y.obj) (SmallEtale.topology B S hS Z.obj)
     (smallEtalePostcomp B S hS ρ.hom (isEtale_hom_of_iso B S hS ρ))
     (smallEtaleRingedToposHom B S hS ρ.hom).toToposHom
     (smallToposMorphismTypeU_inverseImageIso B S hS ρ.hom (isEtale_hom_of_iso B S hS ρ)) F
   have hm := Stacks.Sheaves.ToposPushforward.inverseImageCommRingFunctor_map_forget
     (smallEtaleRingedToposHom B S hS g).toToposHom (isoInverseImageRestrictionIso ρ F).hom
-  refine ((sheafCompose (SmallEtale.topology B S hS X.1)
+  refine ((sheafCompose (SmallEtale.topology B S hS X.obj)
     (forget CommRingCat.{u})).map_comp _ _).trans ?_
   refine (congrArg (· ≫ _) hc).trans (congrArg (_ ≫ ·) (hm.trans ?_))
   exact congrArg (smallEtaleRingedToposHom B S hS g).toToposHom.inverseImage.map hr
@@ -77,10 +82,10 @@ theorem forget_map_inverseImageRestrictionIsoOfCompIso_hom
 `F`, pulled back along `g ≫ ρ`, is carried to the inverse image along `g` of the restriction of
 `τ` along `ρ`, on underlying sheaves of sets. -/
 theorem globalSectionMap_comp_forget_map_inverseImageRestrictionIsoOfCompIso_hom
-    (F : Sheaf (SmallEtale.topology B S hS Z.1) CommRingCat.{u})
-    (τ : ⊤_ _ ⟶ (sheafCompose (SmallEtale.topology B S hS Z.1) (forget CommRingCat.{u})).obj F) :
+    (F : Sheaf (SmallEtale.topology B S hS Z.obj) CommRingCat.{u})
+    (τ : ⊤_ _ ⟶ (sheafCompose (SmallEtale.topology B S hS Z.obj) (forget CommRingCat.{u})).obj F) :
     (smallEtaleRingedToposHom B S hS (g ≫ ρ.hom)).toToposHom.inverseImage.globalSectionMap τ ≫
-        (sheafCompose (SmallEtale.topology B S hS X.1) (forget CommRingCat.{u})).map
+        (sheafCompose (SmallEtale.topology B S hS X.obj) (forget CommRingCat.{u})).map
           (inverseImageRestrictionIsoOfCompIso g ρ F).hom =
       (smallEtaleRingedToposHom B S hS g).toToposHom.inverseImage.globalSectionMap
         ((smallEtaleSetRestriction B S hS ρ.hom (isEtale_hom_of_iso B S hS ρ)).globalSectionMap
@@ -109,16 +114,18 @@ the value at `1` of the section `1 ⊗ m` of `AlgebraicGeometry.Space.baseRingTe
 carried by the counit of the Comparison Lemma, is the section `1 ⊗ m` of the base-ring tensor
 module on the model. -/
 theorem counitIso_hom_val_app_baseRingTensorSection (M : ModuleCat.{u} R) (m : M)
-    (U : (SmallModel.{u} (SmallEtale B S hS X.1))ᵒᵖ) :
+    (U : (SmallModel.{u} (SmallEtale B S hS X.obj))ᵒᵖ) :
     ((smallEtaleModelModulesEquiv B S hS X).counitIso.hom.app
         ((baseRingTensorFunctor.{u, u, u, u} φ).obj M)).val.app U
         ((baseRingTensorSection B S hS X φ M m).val.app
           (Opposite.op ((smallEtaleModelEquiv B S hS X).inverse.obj U.unop))
-          (1 : chartRing B S hS X.1 X.2 ((smallEtaleModelEquiv B S hS X).inverse.obj U.unop))) =
+          (1 : chartRing B S hS X.obj X.property
+              ((smallEtaleModelEquiv B S hS X).inverse.obj U.unop))) =
       ((baseRingTensorUnit.{u, u, u, u} φ M).hom m).eval U := by
   have h₀ : (baseRingTensorSection B S hS X φ M m).val.app
         (Opposite.op ((smallEtaleModelEquiv B S hS X).inverse.obj U.unop))
-        (1 : chartRing B S hS X.1 X.2 ((smallEtaleModelEquiv B S hS X).inverse.obj U.unop)) =
+        (1 : chartRing B S hS X.obj X.property
+            ((smallEtaleModelEquiv B S hS X).inverse.obj U.unop)) =
       (((baseRingTensorModuleAdjunction B S hS X φ).unit.app M).hom m).val U := by
     have h := modelSectionsHomEquiv_symm_val B S hS X φ ((baseRingTensorModule B S hS X φ).obj M)
       (baseRingTensorSection B S hS X φ M m) U
@@ -135,12 +142,12 @@ theorem counitIso_hom_val_app_baseRingTensorSection (M : ModuleCat.{u} R) (m : M
         ((baseRingTensorFunctor.{u, u, u, u} φ).obj M) = 𝟙 _ :=
     (smallEtaleModelModulesEquiv B S hS X).counitIso.inv_hom_id_app _
   refine (congrArg _ h₀).trans ?_
-  show ((smallEtaleModelModulesEquiv B S hS X).counitIso.hom.app _).val.app U
+  change ((smallEtaleModelModulesEquiv B S hS X).counitIso.hom.app _).val.app U
     (((((baseRingTensorAdjunction.{u, u, u, u} φ).comp
-      (smallEtaleModelModulesEquiv B S hS X).symm.toAdjunction).unit.app M).hom m).1 U) = _
+      (smallEtaleModelModulesEquiv B S hS X).symm.toAdjunction).unit.app M).hom m).val U) = _
   rw [h₂]
   exact congrArg
-    (fun t => t.val.app U ((((baseRingTensorAdjunction.{u, u, u, u} φ).unit.app M).hom m).1 U)) h₃
+    (fun t => t.val.app U ((((baseRingTensorAdjunction.{u, u, u, u} φ).unit.app M).hom m).val U)) h₃
 
 end Model
 

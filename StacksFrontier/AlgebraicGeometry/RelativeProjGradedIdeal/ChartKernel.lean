@@ -291,7 +291,7 @@ public theorem awayMk_mem_span_degreeOne_add
         (DirectSum.of (𝒜.sectionPieces U) (d + m) y) (of_mem_grading_smul_one 𝒜 U y) ∈
       Ideal.span (Set.range fun s : ℱ.toSubmodule.obj (op U) =>
         HomogeneousLocalization.Away.mk (𝒜.grading U) hf d
-          (DirectSum.of (𝒜.sectionPieces U) d s.1) (of_mem_grading_smul_one 𝒜 U s.1)) := by
+          (DirectSum.of (𝒜.sectionPieces U) d s.val) (of_mem_grading_smul_one 𝒜 U s.val)) := by
   rw [← mulSheafSubmodule_eq_generatedByDegree 𝒜 ℱ hqc (m : ℤ),
     show (mulSheafSubmodule 𝒜 ℱ hqc (m : ℤ)).toSubmodule.obj (op U) =
         Submodule.span Γ(S, U) (mulSet 𝒜 ℱ (m : ℤ) U) from
@@ -341,7 +341,7 @@ public theorem awayMk_mem_span_degreeOne
         (DirectSum.of (𝒜.sectionPieces U) n y) (of_mem_grading_smul_one 𝒜 U y) ∈
       Ideal.span (Set.range fun s : ℱ.toSubmodule.obj (op U) =>
         HomogeneousLocalization.Away.mk (𝒜.grading U) hf d
-          (DirectSum.of (𝒜.sectionPieces U) d s.1) (of_mem_grading_smul_one 𝒜 U s.1)) := by
+          (DirectSum.of (𝒜.sectionPieces U) d s.val) (of_mem_grading_smul_one 𝒜 U s.val)) := by
   rcases Nat.lt_or_ge n d with hlt | hge
   · have hy0 : DirectSum.of (𝒜.sectionPieces U) n y = 0 := by
       rw [eq_zero_of_mem_generatedByDegree_of_lt 𝒜 ℱ (by exact_mod_cast hlt) hy, map_zero]
@@ -367,7 +367,7 @@ public theorem ker_awayMap_sectionHom_eq_span_degreeOne
     RingHom.ker (HomogeneousLocalization.Away.map (ψ.sectionHom U) f) =
       Ideal.span (Set.range fun s : ℱ.toSubmodule.obj (op U) =>
         HomogeneousLocalization.Away.mk (𝒜.grading U) hf d
-          (DirectSum.of (𝒜.sectionPieces U) d s.1) (of_mem_grading_smul_one 𝒜 U s.1)) := by
+          (DirectSum.of (𝒜.sectionPieces U) d s.val) (of_mem_grading_smul_one 𝒜 U s.val)) := by
   refine le_antisymm (fun z hz => ?_) (Ideal.span_le.2 ?_)
   · obtain ⟨k, x, hx, rfl⟩ := Away.mk_surjective _ hf z
     obtain ⟨j, hj⟩ := (Stacks.AlgebraicGeometry.HomogeneousAwayMap.awayMk_mem_ker_awayMap_iff
@@ -392,7 +392,7 @@ public theorem ker_awayMap_sectionHom_eq_span_degreeOne
       (ψ.sectionHom U) hf d _ (of_mem_grading_smul_one 𝒜 U _)).2 ⟨0, ?_⟩
     rw [pow_zero, one_mul]
     exact span_degreeSectionSet_le_ker_sectionHom 𝒜 ℱ ψ hker hU
-      (Ideal.subset_span ⟨s.1, s.2, rfl⟩)
+      (Ideal.subset_span ⟨s.val, s.property, rfl⟩)
 
 end Stacks.AlgebraicGeometry.RelativeProjGradedIdeal
 

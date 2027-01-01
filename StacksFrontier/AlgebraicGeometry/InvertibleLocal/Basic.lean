@@ -126,7 +126,7 @@ private theorem mem_iSup_of_eq_top {Y : Type*} [TopologicalSpace Y] {ι : Type*}
 This is clause 2 of [Stacks, Tag 0B8M], applied on `U.toScheme` and transported back to `X` by
 `restrictIsoUnitOfImage`. -/
 theorem exists_mem_restrict_iso_unit_of_isInvertible_restrict (L : X.Modules) (U : X.Opens)
-    (hL : Stacks.SheafOfModules.IsInvertible U.toScheme.presheaf U.toScheme.ringCatSheaf.2
+    (hL : Stacks.SheafOfModules.IsInvertible U.toScheme.presheaf U.toScheme.ringCatSheaf.property
       (Scheme.Modules.restrict L U.ι))
     (x : X) (hx : x ∈ U) :
     ∃ W : X.Opens, x ∈ W ∧ W ≤ U ∧
@@ -150,8 +150,8 @@ the conclusion. -/
 theorem isInvertible_of_isInvertible_restrict_of_iSup_eq_top (L : X.Modules) {ι : Type*}
     (U : ι → X.Opens) (hU : (⨆ i, U i) = ⊤)
     (hL : ∀ i, Stacks.SheafOfModules.IsInvertible (U i).toScheme.presheaf
-      (U i).toScheme.ringCatSheaf.2 (Scheme.Modules.restrict L (U i).ι)) :
-    Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L := by
+      (U i).toScheme.ringCatSheaf.property (Scheme.Modules.restrict L (U i).ι)) :
+    Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L := by
   have key : ∀ x : X, ∃ W : X.Opens, x ∈ W ∧
       Nonempty (Scheme.Modules.restrict L W.ι ≅
         SheafOfModules.unit W.toScheme.ringCatSheaf) := by
@@ -162,7 +162,7 @@ theorem isInvertible_of_isInvertible_restrict_of_iSup_eq_top (L : X.Modules) {ι
     exact ⟨W, hxW, hW⟩
   choose W hxW hiso using key
   refine Stacks.SheafOfModules.isInvertible_of_coversTop_nonempty_iso_unit
-    X.presheaf X.ringCatSheaf.2 L (X := W) ?_
+    X.presheaf X.ringCatSheaf.property L (X := W) ?_
     fun x => ⟨overIsoUnitOfRestrictIsoUnit L (W x) (hiso x).some⟩
   exact (Opens.coversTop_iff _ _).2
     (IsOpenCover.mk (top_le_iff.1 fun x _ => Opens.mem_iSup.2 ⟨x, hxW x⟩))
@@ -174,8 +174,8 @@ which is the spelling the reconstruction statements of
 theorem isInvertible_of_isInvertible_restrict_isOpenCover (L : X.Modules) {ι : Type*}
     (U : ι → X.Opens) (hU : IsOpenCover U)
     (hL : ∀ i, Stacks.SheafOfModules.IsInvertible (U i).toScheme.presheaf
-      (U i).toScheme.ringCatSheaf.2 (Scheme.Modules.restrict L (U i).ι)) :
-    Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L :=
+      (U i).toScheme.ringCatSheaf.property (Scheme.Modules.restrict L (U i).ι)) :
+    Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L :=
   isInvertible_of_isInvertible_restrict_of_iSup_eq_top L U hU.iSup_eq_top hL
 
 /-- **The restriction of an invertible module to an open subscheme is invertible.**  This is the
@@ -187,13 +187,13 @@ The restriction along an open immersion is the pullback along it
 (`Scheme.Modules.restrictFunctorIsoPullback`), and the pullback of an invertible module is
 invertible by `Stacks.Modules.isInvertible_pullback`. -/
 theorem isInvertible_restrict_of_isInvertible (L : X.Modules) (U : X.Opens)
-    (hL : Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L) :
-    Stacks.SheafOfModules.IsInvertible U.toScheme.presheaf U.toScheme.ringCatSheaf.2
+    (hL : Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L) :
+    Stacks.SheafOfModules.IsInvertible U.toScheme.presheaf U.toScheme.ringCatSheaf.property
       (Scheme.Modules.restrict L U.ι) := by
   have : Stacks.SheafOfModules.IsInvertible X.presheaf
       (structureSheafRing X.toRingedSpace).property L := hL
   have : Stacks.SheafOfModules.IsInvertible U.toScheme.presheaf
-      U.toScheme.ringCatSheaf.2 ((Scheme.Modules.pullback U.ι).obj L) :=
+      U.toScheme.ringCatSheaf.property ((Scheme.Modules.pullback U.ι).obj L) :=
     isInvertible_pullback U.ι L
   exact Stacks.SheafOfModules.isInvertible_of_iso _ _
     ((Scheme.Modules.restrictFunctorIsoPullback U.ι).app L).symm
@@ -204,9 +204,9 @@ members of an open cover.**  The two directions are
 `isInvertible_restrict_of_isInvertible`. -/
 theorem isInvertible_iff_forall_isInvertible_restrict (L : X.Modules) {ι : Type*}
     (U : ι → X.Opens) (hU : IsOpenCover U) :
-    Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L ↔
+    Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L ↔
       ∀ i, Stacks.SheafOfModules.IsInvertible (U i).toScheme.presheaf
-        (U i).toScheme.ringCatSheaf.2 (Scheme.Modules.restrict L (U i).ι) :=
+        (U i).toScheme.ringCatSheaf.property (Scheme.Modules.restrict L (U i).ι) :=
   ⟨fun hL i => isInvertible_restrict_of_isInvertible L (U i) hL,
     isInvertible_of_isInvertible_restrict_isOpenCover L U hU⟩
 

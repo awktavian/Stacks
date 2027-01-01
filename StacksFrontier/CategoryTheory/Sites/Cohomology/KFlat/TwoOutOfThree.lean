@@ -163,7 +163,7 @@ noncomputable abbrev summandsFunctor (T : CochainComplex (ModO X) ℤ) (n : ℤ)
 noncomputable def summandsMap {T T' : CochainComplex (ModO X) ℤ} (f : T ⟶ T')
     (n : ℤ) : summandsFunctor X L T n ⟶ summandsFunctor X L T' n :=
   Discrete.natTrans fun b =>
-    ((Stacks.SheafOfModules.Tensor.sheafTensor X.O).obj (L.X b.as.1.1)).map (f.f b.as.1.2)
+    ((Stacks.SheafOfModules.Tensor.sheafTensor X.O).obj (L.X b.as.val.1)).map (f.f b.as.val.2)
 
 /-- The degree-`n` component of `Tot(L ⊗ -)` applied to a morphism is compatible with the
 inclusions of the summands. -/
@@ -191,20 +191,22 @@ lemma shortExact_summand (hS : S.ShortExact)
     (hflat : ∀ i : ℤ, AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u}
       (O := X.O) (S.X₃.X i))
     (n : ℤ) (b : fibre n) :
-    ((S.map (HomologicalComplex.eval (ModO X) (ComplexShape.up ℤ) b.1.2)).map
-      ((Stacks.SheafOfModules.Tensor.sheafTensor X.O).obj (L.X b.1.1))).ShortExact := by
-  have hq : (S.map (HomologicalComplex.eval (ModO X) (ComplexShape.up ℤ) b.1.2)).ShortExact :=
+    ((S.map (HomologicalComplex.eval (ModO X) (ComplexShape.up ℤ) b.val.2)).map
+      ((Stacks.SheafOfModules.Tensor.sheafTensor X.O).obj (L.X b.val.1))).ShortExact := by
+  have hq : (S.map (HomologicalComplex.eval (ModO X) (ComplexShape.up ℤ) b.val.2)).ShortExact :=
     hS.map_of_exact _
-  exact shortExact_map_sheafTensorObj X _ hq (hflat b.1.2) _
+  exact shortExact_map_sheafTensorObj X _ hq (hflat b.val.2) _
 
 /-- The three-term sequence of diagrams of summands. -/
 noncomputable def summandsShortComplex (n : ℤ) :
     ShortComplex (Discrete (fibre n) ⥤ ModO X) :=
   ShortComplex.mk (summandsMap X L S.f n) (summandsMap X L S.g n) (by
     refine NatTrans.ext (funext fun j => ?_)
-    change ((Stacks.SheafOfModules.Tensor.sheafTensor X.O).obj (L.X j.as.1.1)).map (S.f.f j.as.1.2)
+    change ((Stacks.SheafOfModules.Tensor.sheafTensor X.O).obj (L.X j.as.val.1)).map (S.f.f
+        j.as.val.2)
       ≫
-      ((Stacks.SheafOfModules.Tensor.sheafTensor X.O).obj (L.X j.as.1.1)).map (S.g.f j.as.1.2) = 0
+      ((Stacks.SheafOfModules.Tensor.sheafTensor X.O).obj (L.X j.as.val.1)).map (S.g.f
+          j.as.val.2) = 0
     rw [← Functor.map_comp, ← HomologicalComplex.comp_f, S.zero,
       HomologicalComplex.zero_f, Functor.map_zero])
 
@@ -215,8 +217,8 @@ omit [∀ (K₁ K₂ : CochainComplex
 /-- Exactness in the diagram category is objectwise. -/
 lemma summandsShortComplex_exact (n : ℤ)
     (hb : ∀ b : fibre n,
-      ((S.map (HomologicalComplex.eval (ModO X) (ComplexShape.up ℤ) b.1.2)).map
-        ((Stacks.SheafOfModules.Tensor.sheafTensor X.O).obj (L.X b.1.1))).ShortExact) :
+      ((S.map (HomologicalComplex.eval (ModO X) (ComplexShape.up ℤ) b.val.2)).map
+        ((Stacks.SheafOfModules.Tensor.sheafTensor X.O).obj (L.X b.val.1))).ShortExact) :
     (summandsShortComplex X L S n).Exact := by
   have hjr : JointlyReflectIsomorphisms
       (fun j : Discrete (fibre n) =>
@@ -231,8 +233,8 @@ lemma summandsShortComplex_exact (n : ℤ)
 summand sequence is. -/
 lemma shortExact_degreewise (n : ℤ)
     (hb : ∀ b : fibre n,
-      ((S.map (HomologicalComplex.eval (ModO X) (ComplexShape.up ℤ) b.1.2)).map
-        ((Stacks.SheafOfModules.Tensor.sheafTensor X.O).obj (L.X b.1.1))).ShortExact) :
+      ((S.map (HomologicalComplex.eval (ModO X) (ComplexShape.up ℤ) b.val.2)).map
+        ((Stacks.SheafOfModules.Tensor.sheafTensor X.O).obj (L.X b.val.1))).ShortExact) :
     ((S.map ((Stacks.SheafOfModules.Tensor.tensorComplex X.O).obj L)).map
       (HomologicalComplex.eval (ModO X) (ComplexShape.up ℤ) n)).ShortExact := by
   have : HasExactColimitsOfShape (Discrete (fibre n)) (ModO X) :=
@@ -255,8 +257,8 @@ lemma shortExact_degreewise (n : ℤ)
 /-- The sequence of total complexes is short exact once every summand sequence is. -/
 private theorem shortExact_map_tensorComplex_of_summands
     (hb : ∀ (n : ℤ) (b : fibre n),
-      ((S.map (HomologicalComplex.eval (ModO X) (ComplexShape.up ℤ) b.1.2)).map
-        ((Stacks.SheafOfModules.Tensor.sheafTensor X.O).obj (L.X b.1.1))).ShortExact) :
+      ((S.map (HomologicalComplex.eval (ModO X) (ComplexShape.up ℤ) b.val.2)).map
+        ((Stacks.SheafOfModules.Tensor.sheafTensor X.O).obj (L.X b.val.1))).ShortExact) :
     (S.map ((Stacks.SheafOfModules.Tensor.tensorComplex X.O).obj L)).ShortExact :=
   HomologicalComplex.shortExact_of_degreewise_shortExact _
     fun n => shortExact_degreewise X L S n (hb n)
@@ -285,13 +287,14 @@ never appears. -/
 lemma shortExact_summand_of_isFlat_terms (hS : S.ShortExact)
     (hL : ∀ p : ℤ, AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := X.O) (L.X p))
     (n : ℤ) (b : fibre n) :
-    ((S.map (HomologicalComplex.eval (ModO X) (ComplexShape.up ℤ) b.1.2)).map
-      ((Stacks.SheafOfModules.Tensor.sheafTensor X.O).obj (L.X b.1.1))).ShortExact := by
-  have hex : exactFunctor _ _ ((Stacks.SheafOfModules.Tensor.sheafTensor X.O).obj (L.X b.1.1)) :=
-    exact_sheafTensorObj_of_isFlat.{u, u, u} X.O (hL b.1.1)
-  have : PreservesFiniteLimits ((Stacks.SheafOfModules.Tensor.sheafTensor X.O).obj (L.X b.1.1)) :=
+    ((S.map (HomologicalComplex.eval (ModO X) (ComplexShape.up ℤ) b.val.2)).map
+      ((Stacks.SheafOfModules.Tensor.sheafTensor X.O).obj (L.X b.val.1))).ShortExact := by
+  have hex : exactFunctor _ _ ((Stacks.SheafOfModules.Tensor.sheafTensor X.O).obj (L.X b.val.1)) :=
+    exact_sheafTensorObj_of_isFlat.{u, u, u} X.O (hL b.val.1)
+  have : PreservesFiniteLimits ((Stacks.SheafOfModules.Tensor.sheafTensor X.O).obj (L.X b.val.1)) :=
     ((exactFunctor_iff _).1 hex).1
-  have : PreservesFiniteColimits ((Stacks.SheafOfModules.Tensor.sheafTensor X.O).obj (L.X b.1.1)) :=
+  have : PreservesFiniteColimits ((Stacks.SheafOfModules.Tensor.sheafTensor X.O).obj
+      (L.X b.val.1)) :=
     ((exactFunctor_iff _).1 hex).2
   exact (hS.map_of_exact _).map_of_exact _
 

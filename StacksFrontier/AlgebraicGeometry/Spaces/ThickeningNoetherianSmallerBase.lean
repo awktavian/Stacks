@@ -339,8 +339,8 @@ theorem surjective_pointsMap_relocalizeSubfunctor_ι_iff (Z : Subfunctor X) :
 /-- **Being a thickening of an algebraic space is unchanged by the lower-shriek extension of
 Stacks 03I5 part (2)**, Stacks 05ZK part (1): it is being a closed subspace together with
 surjectivity on points, and both are unchanged. -/
-theorem isThickening_relocalizeSubfunctor_iff (Y : AlgebraicSpaces B T hT) (Z : Subfunctor Y.1) :
-    IsThickening B S hS ⟨_, isAlgebraicSpace_relocalize' B hT hS g Y.1 Y.2⟩
+theorem isThickening_relocalizeSubfunctor_iff (Y : AlgebraicSpaces B T hT) (Z : Subfunctor Y.obj) :
+    IsThickening B S hS ⟨_, isAlgebraicSpace_relocalize' B hT hS g Y.obj Y.property⟩
         (relocalizeSubfunctor B hT hS g Z) ↔
       IsThickening B T hT Y Z :=
   and_congr (isClosedSubspace_relocalizeSubfunctor_iff B hT hS g Z)
@@ -416,9 +416,9 @@ theorem isNoetherian_viewOverIntegers_iff (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Ty
 
 /-- **Being a thickening is unchanged by viewing an algebraic space over the terminal scheme**,
 Stacks 05ZK part (1). -/
-theorem isThickening_viewOverIntegers_iff (Y : AlgebraicSpaces B S hS) (Z : Subfunctor Y.1) :
+theorem isThickening_viewOverIntegers_iff (Y : AlgebraicSpaces B S hS) (Z : Subfunctor Y.obj) :
     IsThickening B (⊤_ Scheme.{u}) hZ
-        ⟨_, isAlgebraicSpace_relocalize' B hS hZ (integersMap B S hS hZ) Y.1 Y.2⟩
+        ⟨_, isAlgebraicSpace_relocalize' B hS hZ (integersMap B S hS hZ) Y.obj Y.property⟩
         (relocalizeSubfunctor B hS hZ (integersMap B S hS hZ) Z) ↔
       IsThickening B S hS Y Z :=
   isThickening_relocalizeSubfunctor_iff B hS hZ (integersMap B S hS hZ) Y Z

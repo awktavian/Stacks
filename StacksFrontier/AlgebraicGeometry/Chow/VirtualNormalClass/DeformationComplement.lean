@@ -117,30 +117,30 @@ theorem complementOpen_inf_preimage (W : X.Opens) :
 /-- The Laurent chart of `D(t⁻¹) ∩ π⁻¹W`: a ring isomorphism with `Γ(X, W)[T, T⁻¹]` carrying the
 structure map to `C` and the restriction of `t⁻¹` to `T⁻¹`. -/
 private theorem exists_ringEquiv_laurent_aux (W : X.affineOpens) :
-    ∃ θ : Γ(deformationSpace I, (deformationSpace I).basicOpen (paramChartOf I W.1)) ≃+*
-        LaurentPolynomial Γ(X, W.1),
-      (∀ a : Γ(X, W.1), θ (((deformationSpaceToBase I).appLE W.1
-          ((deformationSpace I).basicOpen (paramChartOf I W.1))
+    ∃ θ : Γ(deformationSpace I, (deformationSpace I).basicOpen (paramChartOf I W.val)) ≃+*
+        LaurentPolynomial Γ(X, W.val),
+      (∀ a : Γ(X, W.val), θ (((deformationSpaceToBase I).appLE W.val
+          ((deformationSpace I).basicOpen (paramChartOf I W.val))
           ((deformationSpace I).basicOpen_le _)).hom a) = LaurentPolynomial.C a) ∧
       θ (((deformationSpace I).presheaf.map
-        (homOfLE ((deformationSpace I).basicOpen_le (paramChartOf I W.1))).op).hom
-          (paramChartOf I W.1)) = LaurentPolynomial.T (-1) := by
-  have hW' : IsAffineOpen (deformationSpaceToBase I ⁻¹ᵁ W.1) :=
+        (homOfLE ((deformationSpace I).basicOpen_le (paramChartOf I W.val))).op).hom
+          (paramChartOf I W.val)) = LaurentPolynomial.T (-1) := by
+  have hW' : IsAffineOpen (deformationSpaceToBase I ⁻¹ᵁ W.val) :=
     Stacks.RelativeSpec.isAffineOpen_toBase_preimage (extReesSituation I) W
-  have := hW'.isLocalization_basicOpen (paramChartOf I W.1)
-  let : Algebra Γ(deformationSpace I, deformationSpaceToBase I ⁻¹ᵁ W.1)
-      (LaurentPolynomial Γ(X, W.1)) := (chartLaurent I W).toAlgebra
+  have := hW'.isLocalization_basicOpen (paramChartOf I W.val)
+  let : Algebra Γ(deformationSpace I, deformationSpaceToBase I ⁻¹ᵁ W.val)
+      (LaurentPolynomial Γ(X, W.val)) := (chartLaurent I W).toAlgebra
   have := isLocalization_chartLaurent I W
-  let θ := IsLocalization.algEquiv (Submonoid.powers (paramChartOf I W.1))
-    Γ(deformationSpace I, (deformationSpace I).basicOpen (paramChartOf I W.1))
-    (LaurentPolynomial Γ(X, W.1))
+  let θ := IsLocalization.algEquiv (Submonoid.powers (paramChartOf I W.val))
+    Γ(deformationSpace I, (deformationSpace I).basicOpen (paramChartOf I W.val))
+    (LaurentPolynomial Γ(X, W.val))
   refine ⟨θ.toRingEquiv, fun a => ?_, ?_⟩
-  · have h1 : ((deformationSpaceToBase I).appLE W.1
-        ((deformationSpace I).basicOpen (paramChartOf I W.1))
+  · have h1 : ((deformationSpaceToBase I).appLE W.val
+        ((deformationSpace I).basicOpen (paramChartOf I W.val))
         ((deformationSpace I).basicOpen_le _)).hom a =
-        algebraMap Γ(deformationSpace I, deformationSpaceToBase I ⁻¹ᵁ W.1)
-          Γ(deformationSpace I, (deformationSpace I).basicOpen (paramChartOf I W.1))
-          (((deformationSpaceToBase I).app W.1).hom a) := by
+        algebraMap Γ(deformationSpace I, deformationSpaceToBase I ⁻¹ᵁ W.val)
+          Γ(deformationSpace I, (deformationSpace I).basicOpen (paramChartOf I W.val))
+          (((deformationSpaceToBase I).app W.val).hom a) := by
       rw [Scheme.Hom.appLE]
       rfl
     rw [h1]
@@ -155,10 +155,10 @@ private theorem exists_ringEquiv_laurent_aux (W : X.affineOpens) :
 into the Laurent polynomials**: there is a ring isomorphism of the functions on
 `D(t⁻¹) ∩ π⁻¹W` with `Γ(X, W)[T, T⁻¹]` carrying the structure map of the base to `C`. -/
 theorem exists_ringEquiv_laurent (W : X.affineOpens) :
-    ∃ θ : Γ(deformationSpace I, (deformationSpace I).basicOpen (paramChartOf I W.1)) ≃+*
-        LaurentPolynomial Γ(X, W.1),
-      ∀ a : Γ(X, W.1), θ (((deformationSpaceToBase I).appLE W.1
-          ((deformationSpace I).basicOpen (paramChartOf I W.1))
+    ∃ θ : Γ(deformationSpace I, (deformationSpace I).basicOpen (paramChartOf I W.val)) ≃+*
+        LaurentPolynomial Γ(X, W.val),
+      ∀ a : Γ(X, W.val), θ (((deformationSpaceToBase I).appLE W.val
+          ((deformationSpace I).basicOpen (paramChartOf I W.val))
           ((deformationSpace I).basicOpen_le _)).hom a) = LaurentPolynomial.C a :=
   (exists_ringEquiv_laurent_aux I W).imp fun _ h => h.1
 
@@ -172,12 +172,12 @@ abbrev paramBasicOpen (W : X.Opens) :
 functions on `D(t⁻¹) ∩ π⁻¹W` with `Γ(X, W)[T, T⁻¹]` carrying the structure map of the base to `C`
 and `t⁻¹` to `T⁻¹`. -/
 theorem exists_ringEquiv_laurent' (W : X.affineOpens) :
-    ∃ θ : Γ(deformationSpace I, (deformationSpace I).basicOpen (paramChartOf I W.1)) ≃+*
-        LaurentPolynomial Γ(X, W.1),
-      (∀ a : Γ(X, W.1), θ (((deformationSpaceToBase I).appLE W.1
-          ((deformationSpace I).basicOpen (paramChartOf I W.1))
+    ∃ θ : Γ(deformationSpace I, (deformationSpace I).basicOpen (paramChartOf I W.val)) ≃+*
+        LaurentPolynomial Γ(X, W.val),
+      (∀ a : Γ(X, W.val), θ (((deformationSpaceToBase I).appLE W.val
+          ((deformationSpace I).basicOpen (paramChartOf I W.val))
           ((deformationSpace I).basicOpen_le _)).hom a) = LaurentPolynomial.C a) ∧
-      θ (paramBasicOpen I W.1) = LaurentPolynomial.T (-1) :=
+      θ (paramBasicOpen I W.val) = LaurentPolynomial.T (-1) :=
   exists_ringEquiv_laurent_aux I W
 
 end Complement
@@ -210,17 +210,17 @@ theorem prop_resLE_basicOpen (P : MorphismProperty Scheme.{u}) [P.RespectsIso]
     (h : ∀ R : CommRingCat.{u},
       P (Spec.map (CommRingCat.ofHom (LaurentPolynomial.C : R →+* LaurentPolynomial R))))
     (W : X.affineOpens) :
-    P ((deformationSpaceToBase I).resLE W.1
-      ((deformationSpace I).basicOpen (paramChartOf I W.1))
+    P ((deformationSpaceToBase I).resLE W.val
+      ((deformationSpace I).basicOpen (paramChartOf I W.val))
       ((deformationSpace I).basicOpen_le _)) := by
-  have hW' : IsAffineOpen (deformationSpaceToBase I ⁻¹ᵁ W.1) :=
+  have hW' : IsAffineOpen (deformationSpaceToBase I ⁻¹ᵁ W.val) :=
     Stacks.RelativeSpec.isAffineOpen_toBase_preimage (extReesSituation I) W
-  refine prop_resLE_of_spec P _ _ _ W.2 (hW'.basicOpen _) _ ?_
+  refine prop_resLE_of_spec P _ _ _ W.property (hW'.basicOpen _) _ ?_
   obtain ⟨θ, hθ⟩ := exists_ringEquiv_laurent I W
-  have hfac : (deformationSpaceToBase I).appLE W.1
-      ((deformationSpace I).basicOpen (paramChartOf I W.1))
+  have hfac : (deformationSpaceToBase I).appLE W.val
+      ((deformationSpace I).basicOpen (paramChartOf I W.val))
       ((deformationSpace I).basicOpen_le _) =
-      CommRingCat.ofHom (LaurentPolynomial.C : Γ(X, W.1) →+* LaurentPolynomial Γ(X, W.1)) ≫
+      CommRingCat.ofHom (LaurentPolynomial.C : Γ(X, W.val) →+* LaurentPolynomial Γ(X, W.val)) ≫
         θ.symm.toCommRingCatIso.hom := by
     ext a
     change _ = θ.symm (LaurentPolynomial.C a)
@@ -232,7 +232,7 @@ theorem prop_resLE_basicOpen (P : MorphismProperty Scheme.{u}) [P.RespectsIso]
 `D(t⁻¹) ∩ π⁻¹W`. -/
 theorem exists_mem_basicOpen_paramChartOf (x : complementOpen I) :
     ∃ W : X.affineOpens, x ∈ (complementOpen I).ι ⁻¹ᵁ
-      (deformationSpace I).basicOpen (paramChartOf I W.1) := by
+      (deformationSpace I).basicOpen (paramChartOf I W.val) := by
   obtain ⟨W, hW, hxW, -⟩ := Opens.isBasis_iff_nbhd.mp X.isBasis_affineOpens
     (show deformationSpaceToBase I ((complementOpen I).ι x) ∈ (⊤ : X.Opens) from trivial)
   refine ⟨⟨W, hW⟩, ?_⟩
@@ -243,12 +243,12 @@ theorem exists_mem_basicOpen_paramChartOf (x : complementOpen I) :
 /-- Restricting `D(t⁻¹) ⟶ X` to the opens `D(t⁻¹) ∩ π⁻¹W` factors through an open immersion into
 `D(t⁻¹) ∩ π⁻¹W ⊆ D` followed by the restriction of `π` over `W`. -/
 theorem ι_comp_complementOpen_ι_comp (W : X.affineOpens) :
-    ((complementOpen I).ι ⁻¹ᵁ (deformationSpace I).basicOpen (paramChartOf I W.1)).ι ≫
+    ((complementOpen I).ι ⁻¹ᵁ (deformationSpace I).basicOpen (paramChartOf I W.val)).ι ≫
         (complementOpen I).ι ≫ deformationSpaceToBase I =
-      (complementOpen I).ι.resLE ((deformationSpace I).basicOpen (paramChartOf I W.1)) _ le_rfl ≫
-        (deformationSpaceToBase I).resLE W.1
-          ((deformationSpace I).basicOpen (paramChartOf I W.1))
-          ((deformationSpace I).basicOpen_le _) ≫ W.1.ι := by
+      (complementOpen I).ι.resLE ((deformationSpace I).basicOpen (paramChartOf I W.val)) _ le_rfl ≫
+        (deformationSpaceToBase I).resLE W.val
+          ((deformationSpace I).basicOpen (paramChartOf I W.val))
+          ((deformationSpace I).basicOpen_le _) ≫ W.val.ι := by
   rw [Scheme.Hom.resLE_comp_ι, ← Category.assoc ((complementOpen I).ι.resLE _ _ _),
     Scheme.Hom.resLE_comp_ι, Category.assoc]
 
@@ -256,18 +256,18 @@ theorem ι_comp_complementOpen_ι_comp (W : X.affineOpens) :
 `D(t⁻¹) ∩ π⁻¹W` of `D`, is an open immersion. -/
 instance isOpenImmersion_complementOpen_resLE (W : X.affineOpens) :
     IsOpenImmersion ((complementOpen I).ι.resLE
-      ((deformationSpace I).basicOpen (paramChartOf I W.1)) _ le_rfl) := by
+      ((deformationSpace I).basicOpen (paramChartOf I W.val)) _ le_rfl) := by
   have : IsOpenImmersion ((complementOpen I).ι.resLE
-      ((deformationSpace I).basicOpen (paramChartOf I W.1)) _ le_rfl ≫
-        ((deformationSpace I).basicOpen (paramChartOf I W.1)).ι) := by
+      ((deformationSpace I).basicOpen (paramChartOf I W.val)) _ le_rfl ≫
+        ((deformationSpace I).basicOpen (paramChartOf I W.val)).ι) := by
     rw [Scheme.Hom.resLE_comp_ι]
     infer_instance
-  exact IsOpenImmersion.of_comp _ ((deformationSpace I).basicOpen (paramChartOf I W.1)).ι
+  exact IsOpenImmersion.of_comp _ ((deformationSpace I).basicOpen (paramChartOf I W.val)).ι
 
 /-- The opens `D(t⁻¹) ∩ π⁻¹W`, for `W` ranging over the affine opens of `X`, cover `D(t⁻¹)`. -/
 theorem iSup_preimage_basicOpen_paramChartOf :
     ⨆ W : X.affineOpens, (complementOpen I).ι ⁻¹ᵁ
-      (deformationSpace I).basicOpen (paramChartOf I W.1) = ⊤ :=
+      (deformationSpace I).basicOpen (paramChartOf I W.val) = ⊤ :=
   eq_top_iff.mpr fun x _ => by
     obtain ⟨W, hW⟩ := exists_mem_basicOpen_paramChartOf I x
     exact Opens.mem_iSup.mpr ⟨W, hW⟩
@@ -305,22 +305,22 @@ theorem relativeDimension_complementOpen :
     AlgebraicGeometry.RelativeDimension ((complementOpen I).ι ≫ deformationSpaceToBase I) 1 := by
   refine AlgebraicGeometry.RelativeDimension.of_opensCover _
     (fun W : X.affineOpens => (complementOpen I).ι ⁻¹ᵁ
-      (deformationSpace I).basicOpen (paramChartOf I W.1))
+      (deformationSpace I).basicOpen (paramChartOf I W.val))
     (exists_mem_basicOpen_paramChartOf I) fun W => ?_
   have hP := prop_resLE_basicOpen I (AlgebraicGeometry.locallyOfFiniteTypeRelativeDimension 1)
     (fun R => ⟨inferInstance, relativeDimension_specMap_laurentC R⟩) W
   obtain ⟨hft, hrd⟩ := hP
   have : MorphismProperty.RespectsIso (@Flat : MorphismProperty Scheme.{u}) :=
     MorphismProperty.IsStableUnderBaseChange.respectsIso (P := @Flat)
-  have hfl : Flat ((deformationSpaceToBase I).resLE W.1
-      ((deformationSpace I).basicOpen (paramChartOf I W.1))
+  have hfl : Flat ((deformationSpaceToBase I).resLE W.val
+      ((deformationSpace I).basicOpen (paramChartOf I W.val))
       ((deformationSpace I).basicOpen_le _)) :=
     prop_resLE_basicOpen I (@Flat : MorphismProperty Scheme.{u}) (fun _ => inferInstance) W
-  have hι0 : AlgebraicGeometry.RelativeDimension W.1.ι 0 :=
+  have hι0 : AlgebraicGeometry.RelativeDimension W.val.ι 0 :=
     (AlgebraicGeometry.locallyQuasiFinite_iff_relativeDimension_zero _).mp inferInstance
   have h1 := AlgebraicGeometry.RelativeDimension.comp_of_flat _ _ hrd hι0
   have h2 := AlgebraicGeometry.RelativeDimension.comp_isOpenImmersion
-    ((complementOpen I).ι.resLE ((deformationSpace I).basicOpen (paramChartOf I W.1)) _ le_rfl)
+    ((complementOpen I).ι.resLE ((deformationSpace I).basicOpen (paramChartOf I W.val)) _ le_rfl)
     _ h1
   exact AlgebraicGeometry.RelativeDimension.congr (ι_comp_complementOpen_ι_comp I W).symm h2
 

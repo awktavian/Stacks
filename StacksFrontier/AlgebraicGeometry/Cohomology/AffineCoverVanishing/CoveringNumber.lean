@@ -75,7 +75,8 @@ theorem exists_affine_cover_card_eq {X : Scheme.{u}} (U : X.Opens)
     (hU : IsCompact (U : Set X)) :
     ∃ V : Fin (minimalAffineCoverCardinality U) → X.Opens,
       (∀ i, IsAffineOpen (V i)) ∧ iSup V = U :=
-  Nat.sInf_mem (exists_fin_affine_cover_of_isCompact U hU)
+  Nat.sInf_mem (s := {n : ℕ | ∃ V : Fin n → X.Opens, (∀ i, IsAffineOpen (V i)) ∧ iSup V = U})
+    (exists_fin_affine_cover_of_isCompact U hU)
 
 /-- The affine covering number of the empty open subscheme is zero. -/
 @[simp]

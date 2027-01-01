@@ -221,13 +221,13 @@ public theorem admissibleSequence_restrictScalars
     (e : AdmissibleSequence R M) :
     IsAdmissibleSequence (R := R₀)
       (fun i : Fin (moduleLength R₀ M) ↦
-        e.1 (Fin.cast (moduleLength_restrictScalars hκ hM).symm i)) := by
+        e.val (Fin.cast (moduleLength_restrictScalars hκ hM).symm i)) := by
   let hlen := moduleLength_restrictScalars hκ hM
-  let e' : Fin (moduleLength R₀ M) → M := fun i => e.1 (Fin.cast hlen.symm i)
+  let e' : Fin (moduleLength R₀ M) → M := fun i => e.val (Fin.cast hlen.symm i)
   have he' : IsAdmissibleSequence (R := R) e' := by
     intro i r hr
-    have hi := e.2 (Fin.cast hlen.symm i) r hr
-    rw [spanBefore_eq_cast (R := R) hlen e.1 (Fin.cast hlen.symm i)] at hi
+    have hi := e.property (Fin.cast hlen.symm i) r hr
+    rw [spanBefore_eq_cast (R := R) hlen e.val (Fin.cast hlen.symm i)] at hi
     simpa [e'] using hi
   simpa [e'] using admissibleSequence_restrictScalars_aux hκ he'
 
@@ -235,7 +235,7 @@ public theorem admissibleSequence_restrictScalars
 private theorem symbol_ne_zero_of_span_eq_top
     {R : Type u} [CommRing R] [IsLocalRing R] {M : Type w} [AddCommGroup M] [Module R M]
     (hM : IsFiniteLength R M) (e : AdmissibleSequence R M)
-    (he : Submodule.span R (Set.range e.1) = ⊤) : symbol e ≠ 0 := fun hz => by
+    (he : Submodule.span R (Set.range e.val) = ⊤) : symbol e ≠ 0 := fun hz => by
   have : Nontrivial (determinant R M) :=
     Module.nontrivial_of_finrank_pos (by rw [finrank_determinant_eq_one hM]; exact Nat.one_pos)
   simpa [hz] using span_symbol_eq_top hM e he
@@ -245,7 +245,7 @@ multiple of its symbol. -/
 private theorem exists_smul_symbol_eq
     {R : Type u} [CommRing R] [IsLocalRing R] {M : Type w} [AddCommGroup M] [Module R M]
     (hM : IsFiniteLength R M) (e : AdmissibleSequence R M)
-    (he : Submodule.span R (Set.range e.1) = ⊤) (z : determinant R M) :
+    (he : Submodule.span R (Set.range e.val) = ⊤) (z : determinant R M) :
     ∃ c : IsLocalRing.ResidueField R, c • symbol e = z :=
   Submodule.mem_span_singleton.mp (span_symbol_eq_top hM e he ▸ Submodule.mem_top :
     z ∈ (IsLocalRing.ResidueField R) ∙ symbol e)
@@ -259,13 +259,13 @@ private theorem span_restrictScalars_eq_top
     (hκ : Function.Bijective (IsLocalRing.ResidueField.map (algebraMap R₀ R)))
     {M : Type w} [AddCommGroup M] [Module R₀ M] [Module R M]
     [IsScalarTower R₀ R M] (hM : IsFiniteLength R M) (e : AdmissibleSequence R M)
-    (he : Submodule.span R (Set.range e.1) = ⊤) :
+    (he : Submodule.span R (Set.range e.val) = ⊤) :
     Submodule.span R₀ (Set.range fun i : Fin (moduleLength R₀ M) =>
-      e.1 (Fin.cast (moduleLength_restrictScalars hκ hM).symm i)) = ⊤ := by
+      e.val (Fin.cast (moduleLength_restrictScalars hκ hM).symm i)) = ⊤ := by
   rw [show Set.range (fun i : Fin (moduleLength R₀ M) =>
-      e.1 (Fin.cast (moduleLength_restrictScalars hκ hM).symm i)) = Set.range e.1 from
-    (finCongr (moduleLength_restrictScalars hκ hM).symm).surjective.range_comp e.1, eq_top_iff]
-  exact fun x _ => spanRange_le_restrictScalars hκ e.1 e.2 x (he ▸ Submodule.mem_top)
+      e.val (Fin.cast (moduleLength_restrictScalars hκ hM).symm i)) = Set.range e.val from
+    (finCongr (moduleLength_restrictScalars hκ hM).symm).surjective.range_comp e.val, eq_top_iff]
+  exact fun x _ => spanRange_le_restrictScalars hκ e.val e.property x (he ▸ Submodule.mem_top)
 
 /-- Construction data for the canonical determinant comparison, including its action on
 admissible symbols. -/
@@ -281,13 +281,13 @@ public noncomputable def determinantRestrictScalarsComparisonData
         determinant R₀ M //
       ∀ e : AdmissibleSequence R M,
         f (symbol e) = symbol ⟨fun i : Fin (moduleLength R₀ M) ↦
-          e.1 (Fin.cast (moduleLength_restrictScalars hκ hM).symm i),
+          e.val (Fin.cast (moduleLength_restrictScalars hκ hM).symm i),
           admissibleSequence_restrictScalars hκ hM e⟩ } := by
   classical
   let hlen := moduleLength_restrictScalars hκ hM
   let ρ := RingEquiv.ofBijective (IsLocalRing.ResidueField.map (algebraMap R₀ R)) hκ
   let seq : AdmissibleSequence R M → AdmissibleSequence R₀ M := fun e =>
-    ⟨fun i => e.1 (Fin.cast hlen.symm i), admissibleSequence_restrictScalars hκ hM e⟩
+    ⟨fun i => e.val (Fin.cast hlen.symm i), admissibleSequence_restrictScalars hκ hM e⟩
   let freeMap : DeterminantFree R M →ₛₗ[RingHomClass.toRingHom ρ.symm]
       DeterminantFree R₀ M :=
     (Finsupp.mapRange.linearMap (RingHom.toSemilinearMap ρ.symm)).comp
@@ -312,10 +312,10 @@ public noncomputable def determinantRestrictScalarsComparisonData
     change DeterminantRelation z at hz
     cases hz with
     | dependent e a ha =>
-        have ha' : e.1 a ∈ spanBefore (R := R₀) e.1 a :=
-          spanBefore_le_restrictScalars hκ e.1 e.2 a (e.1 a) ha
-        have hseq : (seq e).1 (Fin.cast hlen a) = e.1 a := by simp [seq]
-        have hspan := spanBefore_eq_cast (R := R₀) hlen e.1 a
+        have ha' : e.val a ∈ spanBefore (R := R₀) e.val a :=
+          spanBefore_le_restrictScalars hκ e.val e.property a (e.val a) ha
+        have hseq : (seq e).val (Fin.cast hlen a) = e.val a := by simp [seq]
+        have hspan := spanBefore_eq_cast (R := R₀) hlen e.val a
         have hdep : DeterminantRelation (Finsupp.single (seq e) 1) :=
           DeterminantRelation.dependent (seq e) (Fin.cast hlen a) (by
             rw [← hspan]
@@ -350,38 +350,38 @@ public noncomputable def determinantRestrictScalarsComparisonData
           (IsLocalRing.residue_eq_zero_iff _).mp hdeltares
         let x₀ : M := x +
           ((unit : R) - algebraMap R₀ R (unit₀ : R₀)) • replacement
-        have hbefore : spanBefore (R := R) (Function.update e.1 a replacement) a =
-            spanBefore (R := R) e.1 a :=
+        have hbefore : spanBefore (R := R) (Function.update e.val a replacement) a =
+            spanBefore (R := R) e.val a :=
           congrArg (Submodule.span R)
             (Set.image_congr fun j hj => Function.update_of_ne (Set.mem_Iio.1 hj).ne _ _)
         have hdeltaR :
             ((unit : R) - algebraMap R₀ R (unit₀ : R₀)) • replacement ∈
-              spanBefore (R := R) e.1 a := by
+              spanBefore (R := R) e.val a := by
           rw [← hbefore]
           simpa using hreplacement a _ hdelta
-        have hxR₀ : x ∈ spanBefore (R := R₀) e.1 a :=
-          spanBefore_le_restrictScalars hκ e.1 e.2 a x hx
+        have hxR₀ : x ∈ spanBefore (R := R₀) e.val a :=
+          spanBefore_le_restrictScalars hκ e.val e.property a x hx
         have hdeltaR₀ :
             ((unit : R) - algebraMap R₀ R (unit₀ : R₀)) • replacement ∈
-              spanBefore (R := R₀) e.1 a :=
-          spanBefore_le_restrictScalars hκ e.1 e.2 a _ hdeltaR
-        have hx₀ : x₀ ∈ spanBefore (R := R₀) e.1 a :=
-          (spanBefore (R := R₀) e.1 a).add_mem hxR₀ hdeltaR₀
-        have hspan := spanBefore_eq_cast (R := R₀) hlen e.1 a
+              spanBefore (R := R₀) e.val a :=
+          spanBefore_le_restrictScalars hκ e.val e.property a _ hdeltaR
+        have hx₀ : x₀ ∈ spanBefore (R := R₀) e.val a :=
+          (spanBefore (R := R₀) e.val a).add_mem hxR₀ hdeltaR₀
+        have hspan := spanBefore_eq_cast (R := R₀) hlen e.val a
         let a₀ := Fin.cast hlen a
-        have hx₀' : x₀ ∈ spanBefore (R := R₀) (seq e).1 a₀ := by
+        have hx₀' : x₀ ∈ spanBefore (R := R₀) (seq e).val a₀ := by
           rw [← hspan]
           exact hx₀
         have hreplaceCast :
             (fun j : Fin (moduleLength R₀ M) =>
-              Function.update e.1 a replacement (Fin.cast hlen.symm j)) =
-            Function.update (seq e).1 a₀ replacement :=
-          hupdateCast e.1 a replacement
+              Function.update e.val a replacement (Fin.cast hlen.symm j)) =
+            Function.update (seq e).val a₀ replacement :=
+          hupdateCast e.val a replacement
         have hrepl₀ : IsAdmissibleSequence (R := R₀)
-            (Function.update (seq e).1 a₀ replacement) := by
+            (Function.update (seq e).val a₀ replacement) := by
           simpa [hreplaceCast] using admissibleSequence_restrictScalars hκ hM
-            ⟨Function.update e.1 a replacement, hreplacement⟩
-        have hvalue : e.1 a = (unit₀ : R₀) • replacement + x₀ := by
+            ⟨Function.update e.val a replacement, hreplacement⟩
+        have hvalue : e.val a = (unit₀ : R₀) • replacement + x₀ := by
           rw [ha]
           simp only [x₀, sub_smul, algebraMap_smul]
           abel
@@ -389,13 +389,13 @@ public noncomputable def determinantRestrictScalarsComparisonData
             (Finsupp.single (seq e) 1 -
               IsLocalRing.residue R₀ unit₀ •
                 Finsupp.single
-                  ⟨Function.update (seq e).1 a₀ replacement, hrepl₀⟩ 1) :=
+                  ⟨Function.update (seq e).val a₀ replacement, hrepl₀⟩ 1) :=
           DeterminantRelation.unitChange (seq e) a₀ unit₀ replacement x₀
             (by simpa [seq, a₀] using hvalue) hx₀' hrepl₀
         have htarget :
             Finsupp.single (seq e) 1 - ρ.symm (IsLocalRing.residue R unit) •
               Finsupp.single
-                ⟨Function.update (seq e).1 a₀ replacement, hrepl₀⟩ 1 ∈
+                ⟨Function.update (seq e).val a₀ replacement, hrepl₀⟩ 1 ∈
               determinantRelations R₀ M := by
           have hunitScalar : ρ.symm (IsLocalRing.residue R unit) =
               IsLocalRing.residue R₀ unit₀ := by
@@ -403,9 +403,9 @@ public noncomputable def determinantRestrictScalarsComparisonData
           rw [hunitScalar]
           exact Submodule.subset_span hunitRel
         let heRep : AdmissibleSequence R M :=
-          ⟨Function.update e.1 a replacement, hreplacement⟩
+          ⟨Function.update e.val a replacement, hreplacement⟩
         have hseqRep : seq heRep =
-            ⟨Function.update (seq e).1 a₀ replacement, hrepl₀⟩ :=
+            ⟨Function.update (seq e).val a₀ replacement, hrepl₀⟩ :=
           Subtype.ext hreplaceCast
         have hfree : freeMap
             (Finsupp.single e 1 - IsLocalRing.residue R unit • Finsupp.single heRep 1) ∈
@@ -418,50 +418,50 @@ public noncomputable def determinantRestrictScalarsComparisonData
         let a₀ := Fin.cast hlen a
         let b₀ := Fin.cast hlen b
         let eSwap : AdmissibleSequence R M :=
-          ⟨Function.update (Function.update e.1 b (e.1 a)) a (e.1 b), hswap⟩
+          ⟨Function.update (Function.update e.val b (e.val a)) a (e.val b), hswap⟩
         have hcastInner :
             (fun j : Fin (moduleLength R₀ M) =>
-              Function.update e.1 b (e.1 a) (Fin.cast hlen.symm j)) =
-              Function.update (seq e).1 b₀ ((seq e).1 a₀) := by
+              Function.update e.val b (e.val a) (Fin.cast hlen.symm j)) =
+              Function.update (seq e).val b₀ ((seq e).val a₀) := by
           calc
-            _ = Function.update (fun j => e.1 (Fin.cast hlen.symm j)) b₀ (e.1 a) :=
-              hupdateCast e.1 b (e.1 a)
-            _ = Function.update (seq e).1 b₀ ((seq e).1 a₀) := by
+            _ = Function.update (fun j => e.val (Fin.cast hlen.symm j)) b₀ (e.val a) :=
+              hupdateCast e.val b (e.val a)
+            _ = Function.update (seq e).val b₀ ((seq e).val a₀) := by
               simp [seq, a₀]
         have hcastSwap :
             (fun j : Fin (moduleLength R₀ M) =>
-              Function.update (Function.update e.1 b (e.1 a)) a (e.1 b)
+              Function.update (Function.update e.val b (e.val a)) a (e.val b)
                 (Fin.cast hlen.symm j)) =
-              Function.update (Function.update (seq e).1 b₀ ((seq e).1 a₀))
-                a₀ ((seq e).1 b₀) := by
+              Function.update (Function.update (seq e).val b₀ ((seq e).val a₀))
+                a₀ ((seq e).val b₀) := by
           calc
             _ = Function.update
-                (fun j => Function.update e.1 b (e.1 a) (Fin.cast hlen.symm j))
-                a₀ (e.1 b) := hupdateCast _ a (e.1 b)
-            _ = Function.update (Function.update (seq e).1 b₀ ((seq e).1 a₀))
-                a₀ ((seq e).1 b₀) := by rw [hcastInner]; simp [seq, b₀]
+                (fun j => Function.update e.val b (e.val a) (Fin.cast hlen.symm j))
+                a₀ (e.val b) := hupdateCast _ a (e.val b)
+            _ = Function.update (Function.update (seq e).val b₀ ((seq e).val a₀))
+                a₀ ((seq e).val b₀) := by rw [hcastInner]; simp [seq, b₀]
         have hswap₀ : IsAdmissibleSequence (R := R₀)
-            (Function.update (Function.update (seq e).1 b₀ ((seq e).1 a₀))
-              a₀ ((seq e).1 b₀)) := by
+            (Function.update (Function.update (seq e).val b₀ ((seq e).val a₀))
+              a₀ ((seq e).val b₀)) := by
           rw [← hcastSwap]
           exact admissibleSequence_restrictScalars hκ hM eSwap
         let eSwap₀ : AdmissibleSequence R₀ M :=
-          ⟨Function.update (Function.update (seq e).1 b₀ ((seq e).1 a₀))
-              a₀ ((seq e).1 b₀), hswap₀⟩
+          ⟨Function.update (Function.update (seq e).val b₀ ((seq e).val a₀))
+              a₀ ((seq e).val b₀), hswap₀⟩
         have hseqSwap : seq eSwap = eSwap₀ := Subtype.ext hcastSwap
         have hba₀ : b₀.val + 1 = a₀.val := by
           simpa [a₀, b₀] using hba
         have hcondition₀ : ∀ r₀, r₀ ∈ IsLocalRing.maximalIdeal R₀ →
-            r₀ • (seq e).1 a₀ ∈ spanBefore (R := R₀) (seq e).1 b₀ := by
+            r₀ • (seq e).val a₀ ∈ spanBefore (R := R₀) (seq e).val b₀ := by
           intro r₀ hr₀
           have hr : algebraMap R₀ R r₀ ∈ IsLocalRing.maximalIdeal R :=
             map_nonunit (algebraMap R₀ R) r₀ hr₀
           have hm := ha (algebraMap R₀ R r₀) hr
-          have hm' : (algebraMap R₀ R r₀) • e.1 a ∈
-              spanBefore (R := R₀) e.1 b :=
-            spanBefore_le_restrictScalars hκ e.1 e.2 b
-              ((algebraMap R₀ R r₀) • e.1 a) hm
-          have hspan := spanBefore_eq_cast (R := R₀) hlen e.1 b
+          have hm' : (algebraMap R₀ R r₀) • e.val a ∈
+              spanBefore (R := R₀) e.val b :=
+            spanBefore_le_restrictScalars hκ e.val e.property b
+              ((algebraMap R₀ R r₀) • e.val a) hm
+          have hspan := spanBefore_eq_cast (R := R₀) hlen e.val b
           rw [hspan] at hm'
           simpa [seq, a₀, b₀] using hm'
         have hswapRel : DeterminantRelation
@@ -503,13 +503,13 @@ public noncomputable def determinantRestrictScalarsComparisonData
     is_simple_module_of_finrank_eq_one hdimR₀
   letI : IsSimpleModule (IsLocalRing.ResidueField R₀) (determinant R₀ M) := {}
   let eG := Classical.choose (exists_admissible_generator hM)
-  have heG : Submodule.span R (Set.range eG.1) = ⊤ :=
+  have heG : Submodule.span R (Set.range eG.val) = ⊤ :=
     Classical.choose_spec (exists_admissible_generator hM)
-  have hrange : Set.range (seq eG).1 = Set.range eG.1 :=
-    (finCongr hlen.symm).surjective.range_comp eG.1
-  have htargetGen : Submodule.span R₀ (Set.range (seq eG).1) = ⊤ := by
+  have hrange : Set.range (seq eG).val = Set.range eG.val :=
+    (finCongr hlen.symm).surjective.range_comp eG.val
+  have htargetGen : Submodule.span R₀ (Set.range (seq eG).val) = ⊤ := by
     rw [hrange, eq_top_iff]
-    exact fun x _ => spanRange_le_restrictScalars hκ eG.1 eG.2 x (heG ▸ Submodule.mem_top)
+    exact fun x _ => spanRange_le_restrictScalars hκ eG.val eG.property x (heG ▸ Submodule.mem_top)
   have hdetMapNonzero : detMap (symbol eG) ≠ 0 := by
     rw [hdetSymbol]
     exact fun hz => bot_ne_top (α := Submodule (IsLocalRing.ResidueField R₀) (determinant R₀ M))
@@ -548,7 +548,7 @@ public noncomputable def determinantRestrictScalarsEquiv
     determinant R M ≃ₛₗ[RingHomClass.toRingHom (RingEquiv.ofBijective
       (IsLocalRing.ResidueField.map (algebraMap R₀ R)) hκ).symm]
       determinant R₀ M :=
-  (determinantRestrictScalarsComparisonData hκ hM).1
+  (determinantRestrictScalarsComparisonData hκ hM).val
 
 /-- The canonical comparison takes a determinant symbol to the symbol of the same
 sequence over the smaller local ring. -/
@@ -563,9 +563,9 @@ public theorem determinantRestrictScalarsEquiv_symbol
     (e : AdmissibleSequence R M) :
     determinantRestrictScalarsEquiv hκ hM (symbol e) =
     symbol ⟨fun i : Fin (moduleLength R₀ M) ↦
-      e.1 (Fin.cast (moduleLength_restrictScalars hκ hM).symm i),
+      e.val (Fin.cast (moduleLength_restrictScalars hκ hM).symm i),
       admissibleSequence_restrictScalars hκ hM e⟩ :=
-  (determinantRestrictScalarsComparisonData hκ hM).2 e
+  (determinantRestrictScalarsComparisonData hκ hM).property e
 
 /-- The canonical comparison commutes with symbol-preserving determinant maps induced
 by an isomorphism of modules. -/
@@ -584,11 +584,11 @@ public theorem determinantRestrictScalarsEquiv_natural
     (gR₀ : determinant R₀ M ≃ₗ[IsLocalRing.ResidueField R₀] determinant R₀ N)
     (hgR : ∀ e : AdmissibleSequence R M, ∃ e' : AdmissibleSequence R N,
       (∃ h : moduleLength R M = moduleLength R N,
-        ∀ i, e'.1 (Fin.cast h i) = g (e.1 i)) ∧
+        ∀ i, e'.val (Fin.cast h i) = g (e.val i)) ∧
       gR (symbol e) = symbol e')
     (hgR₀ : ∀ e : AdmissibleSequence R₀ M, ∃ e' : AdmissibleSequence R₀ N,
       (∃ h : moduleLength R₀ M = moduleLength R₀ N,
-        ∀ i, e'.1 (Fin.cast h i) = g (e.1 i)) ∧
+        ∀ i, e'.val (Fin.cast h i) = g (e.val i)) ∧
       gR₀ (symbol e) = symbol e')
     (z : determinant R M) :
     determinantRestrictScalarsEquiv hκ hN (gR z) =
@@ -600,11 +600,11 @@ public theorem determinantRestrictScalarsEquiv_natural
   obtain ⟨c, hc⟩ := exists_smul_symbol_eq hM eG heG z
   obtain ⟨eR, ⟨hR, hRseq⟩, hgRseq⟩ := hgR eG
   let e₀ : AdmissibleSequence R₀ M :=
-    ⟨fun i => eG.1 (Fin.cast hMlen.symm i),
+    ⟨fun i => eG.val (Fin.cast hMlen.symm i),
       admissibleSequence_restrictScalars hκ hM eG⟩
   obtain ⟨eR₀, ⟨hR₀, hR₀seq⟩, hgR₀seq⟩ := hgR₀ e₀
   let eRrestrict : AdmissibleSequence R₀ N :=
-    ⟨fun i => eR.1 (Fin.cast hNlen.symm i),
+    ⟨fun i => eR.val (Fin.cast hNlen.symm i),
       admissibleSequence_restrictScalars hκ hN eR⟩
   have hidx (i : Fin (moduleLength R₀ N)) :
       Fin.cast hR (Fin.cast hMlen.symm (Fin.cast hR₀.symm i)) =
@@ -660,42 +660,42 @@ public theorem determinantRestrictScalarsEquiv_exact
   have hL₀ := isFiniteLength_restrictScalars hκ hL
   have hM₀ := isFiniteLength_restrictScalars hκ hM
   let eK₀ : AdmissibleSequence R₀ K :=
-    ⟨fun j => eK.1 (Fin.cast hKlen.symm j),
+    ⟨fun j => eK.val (Fin.cast hKlen.symm j),
       admissibleSequence_restrictScalars hκ hK eK⟩
   let eM₀ : AdmissibleSequence R₀ M :=
-    ⟨fun j => eM.1 (Fin.cast hMlen.symm j),
+    ⟨fun j => eM.val (Fin.cast hMlen.symm j),
       admissibleSequence_restrictScalars hκ hM eM⟩
-  have heK₀ : Submodule.span R₀ (Set.range eK₀.1) = ⊤ := span_restrictScalars_eq_top hκ hK eK heK
-  have heM₀ : Submodule.span R₀ (Set.range eM₀.1) = ⊤ := span_restrictScalars_eq_top hκ hM eM heM
+  have heK₀ : Submodule.span R₀ (Set.range eK₀.val) = ⊤ := span_restrictScalars_eq_top hκ hK eK heK
+  have heM₀ : Submodule.span R₀ (Set.range eM₀.val) = ⊤ := span_restrictScalars_eq_top hκ hM eM heM
   have hsymK := symbol_ne_zero_of_span_eq_top hK eK heK
   have hsymM := symbol_ne_zero_of_span_eq_top hM eM heM
   obtain ⟨c, hc⟩ := exists_smul_symbol_eq hK eK heK a
   obtain ⟨d, hd⟩ := exists_smul_symbol_eq hM eM heM b
-  let f : Fin (moduleLength R M) → L := fun j => Classical.choose (hp (eM.1 j))
-  have hf : ∀ j, p (f j) = eM.1 j := fun j => Classical.choose_spec (hp (eM.1 j))
+  let f : Fin (moduleLength R M) → L := fun j => Classical.choose (hp (eM.val j))
+  have hf : ∀ j, p (f j) = eM.val j := fun j => Classical.choose_spec (hp (eM.val j))
   obtain ⟨hlenR, hadmR, hvalueR⟩ :=
     determinantExactSequenceMap_spec i p hi hp hip hK hL hM
       eK eM hsymK hsymM f hf
   let eL : AdmissibleSequence R L :=
-    ⟨fun j => Fin.append (fun k => i (eK.1 k)) f (Fin.cast hlenR j), hadmR⟩
+    ⟨fun j => Fin.append (fun k => i (eK.val k)) f (Fin.cast hlenR j), hadmR⟩
   have hvalueR' :
       determinantExactSequenceMap i p hi hp hip hK hL hM
         (symbol eK ⊗ₜ[IsLocalRing.ResidueField R] symbol eM) = symbol eL := hvalueR
   let f₀ : Fin (moduleLength R₀ M) → L :=
     fun j => f (Fin.cast hMlen.symm j)
-  have hf₀ : ∀ j, (p.restrictScalars R₀) (f₀ j) = eM₀.1 j := fun j => hf _
+  have hf₀ : ∀ j, (p.restrictScalars R₀) (f₀ j) = eM₀.val j := fun j => hf _
   obtain ⟨hlenR₀, hadmR₀, hvalueR₀⟩ :=
     determinantExactSequenceMap_spec (i.restrictScalars R₀) (p.restrictScalars R₀)
       hi hp hip hK₀ hL₀ hM₀ eK₀ eM₀ (symbol_ne_zero_of_span_eq_top hK₀ eK₀ heK₀)
       (symbol_ne_zero_of_span_eq_top hM₀ eM₀ heM₀) f₀ hf₀
   let eL₀ : AdmissibleSequence R₀ L :=
-    ⟨fun j => Fin.append (fun k => i (eK₀.1 k)) f₀ (Fin.cast hlenR₀ j), hadmR₀⟩
+    ⟨fun j => Fin.append (fun k => i (eK₀.val k)) f₀ (Fin.cast hlenR₀ j), hadmR₀⟩
   have hvalueR₀' :
       determinantExactSequenceMap (i.restrictScalars R₀) (p.restrictScalars R₀)
         hi hp hip hK₀ hL₀ hM₀
         (symbol eK₀ ⊗ₜ[IsLocalRing.ResidueField R₀] symbol eM₀) = symbol eL₀ := hvalueR₀
   let eLrestrict : AdmissibleSequence R₀ L :=
-    ⟨fun j => eL.1 (Fin.cast hLlen.symm j),
+    ⟨fun j => eL.val (Fin.cast hLlen.symm j),
       admissibleSequence_restrictScalars hκ hL eL⟩
   let hsum : moduleLength R K + moduleLength R M =
       moduleLength R₀ K + moduleLength R₀ M := congrArg₂ Nat.add hKlen hMlen
@@ -705,8 +705,8 @@ public theorem determinantRestrictScalarsEquiv_exact
     apply Fin.ext
     simp only [Fin.val_cast]
   have happend : ∀ q : Fin (moduleLength R₀ K + moduleLength R₀ M),
-      Fin.append (fun k => i (eK.1 k)) f (Fin.cast hsum.symm q) =
-        Fin.append (fun k => i (eK₀.1 k)) f₀ q := by
+      Fin.append (fun k => i (eK.val k)) f (Fin.cast hsum.symm q) =
+        Fin.append (fun k => i (eK₀.val k)) f₀ q := by
     intro q
     induction q using Fin.addCases with
     | left j =>
@@ -727,9 +727,9 @@ public theorem determinantRestrictScalarsEquiv_exact
         rw [hidx]
         simp [f₀, Fin.append_right]
   have hconcat : eLrestrict = eL₀ := Subtype.ext <| funext fun j => by
-    show Fin.append (fun k => i (eK.1 k)) f
+    change Fin.append (fun k => i (eK.val k)) f
         (Fin.cast hlenR (Fin.cast hLlen.symm j)) =
-      Fin.append (fun k => i (eK₀.1 k)) f₀ (Fin.cast hlenR₀ j)
+      Fin.append (fun k => i (eK₀.val k)) f₀ (Fin.cast hlenR₀ j)
     rw [htotal j, happend]
   have htensorR :
       (c • symbol eK) ⊗ₜ[IsLocalRing.ResidueField R] (d • symbol eM) =
@@ -747,7 +747,7 @@ public theorem determinantRestrictScalarsEquiv_exact
         ((ρ.symm c • symbol eK₀) ⊗ₜ[IsLocalRing.ResidueField R₀] symbol eM₀) =
         ρ.symm c • symbol eL₀ := by
     rw [← TensorProduct.smul_tmul', map_smul, hvalueR₀']
-  show (ρ.symm c * ρ.symm d) • symbol eLrestrict =
+  change (ρ.symm c * ρ.symm d) • symbol eLrestrict =
     ρ.symm d •
       determinantExactSequenceMap (i.restrictScalars R₀) (p.restrictScalars R₀)
         hi hp hip hK₀ hL₀ hM₀

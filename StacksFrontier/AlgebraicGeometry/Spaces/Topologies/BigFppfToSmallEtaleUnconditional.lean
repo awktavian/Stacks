@@ -77,7 +77,7 @@ theorem isIso_fppfToSmallEtale_units_and_isZero_rightDerived (X : T.Spaces) :
       IsIso (fppfToSmallEtaleMorphism T E h X).adj.unit) ∧
     ∀ (F : Sheaf (Space.SpacesEtale.topology E.fppfSite S E.fppf_mem (etaleSpace T E h X))
       AddCommGrpCat.{u + 1}) (i : ℕ), 0 < i →
-      IsZero ((((Over.postEquiv (canonicalSpaceEquivalence T E h).1
+      IsZero ((((Over.postEquiv (canonicalSpaceEquivalence T E h).val
         (X := X)).inverse.sheafPushforwardContinuous
         AddCommGrpCat.{u + 1} (E.bigEtaleTopology (etaleSpace T E h X))
         (BigFppfSpaceOver.topology T X)).rightDerived i).obj

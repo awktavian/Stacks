@@ -70,7 +70,7 @@ theorem eq_id_comp {C₀ : Type*} [Category C₀] {A T : C₀} {m : A ⟶ A} (hm
 /-- The structure morphism of a chart pushed forward along an étale morphism is the structure
 morphism of the chart followed by that morphism. -/
 theorem chartToSpace_smallEtalePostcomp {Z' Y : AlgebraicSpaces B S hS} (g : Z' ⟶ Y)
-    (hg : IsEtale B S hS g.hom) (V : SmallEtale B S hS Z'.1) :
+    (hg : IsEtale B S hS g.hom) (V : SmallEtale B S hS Z'.obj) :
     chartToSpace B S hS Y ((smallEtalePostcomp B S hS g hg).obj V) =
       chartToSpace B S hS Z' V ≫ g :=
   ObjectProperty.hom_ext _ rfl
@@ -81,7 +81,7 @@ theorem chartToSpace_smallEtalePostcomp {Z' Y : AlgebraicSpaces B S hS} (g : Z' 
 product `Y i ×_X Y j` induces. Both have the underlying object of the big fppf site of `S`
 of the given chart, and their structure morphisms to `X` agree because the two projections of
 the fibre product do; the morphism carries the identity of that object. -/
-def pairChartConnect {i j : I} (Z : SmallEtale B S hS (pair B S hS Yi f i j).1) :
+def pairChartConnect {i j : I} (Z : SmallEtale B S hS (pair B S hS Yi f i j).obj) :
     (smallEtalePostcomp B S hS (f j) (hf j)).obj
         ((smallEtalePostcomp B S hS (pairSnd B S hS Yi f i j)
           (isEtale_pairSnd B S hS Yi f hf i j)).obj Z) ⟶
@@ -90,22 +90,22 @@ def pairChartConnect {i j : I} (Z : SmallEtale B S hS (pair B S hS Yi f i j).1) 
           (isEtale_pairFst B S hS Yi f hf i j)).obj Z) :=
   ObjectProperty.homMk (CostructuredArrow.homMk (𝟙 _)
     ((SmallEtale.map_id_comp_eq yoneda _).trans
-      ((Category.assoc Z.1.hom _ _).trans
-        ((congrArg (fun q => Z.1.hom ≫ q)
+      ((Category.assoc Z.obj.hom _ _).trans
+        ((congrArg (fun q => Z.obj.hom ≫ q)
             (congrArg (fun m => m.hom) (pair_condition B S hS Yi f i j))).trans
-          (Category.assoc Z.1.hom _ _).symm))))
+          (Category.assoc Z.obj.hom _ _).symm))))
 
 /-- The morphism of the big fppf site of `S` underlying the connecting morphism is the
 identity. -/
 theorem pairChartConnect_hom_left {i j : I}
-    (Z : SmallEtale B S hS (pair B S hS Yi f i j).1) :
+    (Z : SmallEtale B S hS (pair B S hS Yi f i j).obj) :
     (pairChartConnect B S hS Yi f hf Z).hom.left = 𝟙 _ :=
   rfl
 
 /-- The morphism of represented algebraic spaces induced by the connecting morphism is the
 identity of the chart space of the chart of the pairwise fibre product. -/
 theorem chartMap_pairChartConnect {i j : I}
-    (Z : SmallEtale B S hS (pair B S hS Yi f i j).1) :
+    (Z : SmallEtale B S hS (pair B S hS Yi f i j).obj) :
     chartMap B S hS X (pairChartConnect B S hS Yi f hf Z) =
       𝟙 (chartSpace B S hS (pair B S hS Yi f i j) Z) :=
   ObjectProperty.hom_ext _
@@ -116,7 +116,7 @@ theorem chartMap_pairChartConnect {i j : I}
 
 /-- The structure morphism of a chart of the pairwise fibre product followed by the first
 projection is the morphism to the target member of the test space of the connecting morphism. -/
-theorem chartToSpace_comp_pairFst {i j : I} (Z : SmallEtale B S hS (pair B S hS Yi f i j).1) :
+theorem chartToSpace_comp_pairFst {i j : I} (Z : SmallEtale B S hS (pair B S hS Yi f i j).obj) :
     chartToSpace B S hS (pair B S hS Yi f i j) Z ≫ pairFst B S hS Yi f i j =
       memberChartMap B S hS Yi f hf
         ((smallEtalePostcomp B S hS (pairFst B S hS Yi f i j)
@@ -131,7 +131,7 @@ theorem chartToSpace_comp_pairFst {i j : I} (Z : SmallEtale B S hS (pair B S hS 
 /-- The structure morphism of a chart of the pairwise fibre product followed by the second
 projection is the morphism to the target member of the test space of an identity morphism of the
 site of the charts of the members. -/
-theorem chartToSpace_comp_pairSnd {i j : I} (Z : SmallEtale B S hS (pair B S hS Yi f i j).1) :
+theorem chartToSpace_comp_pairSnd {i j : I} (Z : SmallEtale B S hS (pair B S hS Yi f i j).obj) :
     chartToSpace B S hS (pair B S hS Yi f i j) Z ≫ pairSnd B S hS Yi f i j =
       memberChartMap B S hS Yi f hf
         ((smallEtalePostcomp B S hS (pairSnd B S hS Yi f i j)
@@ -150,7 +150,7 @@ theorem chartToSpace_comp_pairSnd {i j : I} (Z : SmallEtale B S hS (pair B S hS 
 /-- The test space of the connecting morphism of a chart of the pairwise fibre product is that
 chart's own chart space, with its own structure morphism to `Y i ×_X Y j`. -/
 theorem memberChartPair_pairChartConnect {i j : I}
-    (Z : SmallEtale B S hS (pair B S hS Yi f i j).1) :
+    (Z : SmallEtale B S hS (pair B S hS Yi f i j).obj) :
     memberChartPair B S hS Yi f hf
         ((smallEtalePostcomp B S hS (pairFst B S hS Yi f i j)
           (isEtale_pairFst B S hS Yi f hf i j)).obj Z)

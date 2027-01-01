@@ -69,8 +69,8 @@ the whole of `V` — does not suffice, and that is the reason Stacks 0ER9 exists
   **the descent of a rational equivalence together with its carrier.**  If `i_*β` is rationally
   equivalent to zero at the canonical embeddings within a subset `S` of `|Y|`, then `β` is
   rationally equivalent to zero at the canonical embeddings within `i^{-1}(S)`.  This
-  refines the descent of
-  `StacksFrontier.AlgebraicGeometry.Spaces.Chow.ClosedPushforwardRationalEquivalenceDescentCanonical`,
+  refines the descent of `StacksDraft.AlgebraicGeometry.`
+  `Spaces.Chow.ClosedPushforwardRationalEquivalenceDescentCanonical`,
   which is the case `S = |Y|` with the carrier of the conclusion forgotten.
 * `AlgebraicGeometry.Space.gysinCycleMapFactorsThroughRationalEquivalenceCanonical_of_within`:
   the reduction of Stacks 0ERA to one member, with the member's obligation stated as
@@ -183,30 +183,30 @@ theorem isRationallyEquivalentToZeroWithinCanonical_image_cycleGroupClosedPushfo
               (hW'good n))
             (isClosedImmersion_of_isIso D.site D.base D.base_mem (asIso (m n)).hom)
             ((closureSubspace D sX hX Y.ι (W n)).subspace.ι ≫ sX) (hW'good n).2.2
-            ((W n).subspace.ι ≫ Y.ι ≫ sX) (hcomp n) k (c n)).1
+            ((W n).subspace.ι ≫ Y.ι ≫ sX) (hcomp n) k (c n)).val
           (IntegralClosedSubspace.closureImage D.site D.base D.base_mem
             (closureSubspace D sX hX Y.ι (W n)).isClosedSubspace.1
-            (closureSubspace D sX hX Y.ι (W n)).isIntegralSpace.2.1 (m n) V) = (c n).1 V := by
+            (closureSubspace D sX hX Y.ι (W n)).isIntegralSpace.2.1 (m n) V) = (c n).val V := by
       intro n V
       rw [IntegralClosedSubspace.closureImage_eq_pushforward D.site D.base D.base_mem
         (closureSubspace D sX hX Y.ι (W n)).isClosedSubspace.1 (W n).isClosedSubspace.1
         (closureSubspace D sX hX Y.ι (W n)).isIntegralSpace.2.1
         (isClosedImmersion_of_isIso D.site D.base D.base_mem (m n)) V]
-      exact cycleClosedPushforward_apply_pushforward D _ _ _ _ (c n).1 V
+      exact cycleClosedPushforward_apply_pushforward D _ _ _ _ (c n).val V
     refine Subtype.ext (funext fun T₀ => ?_)
     rw [cycleFamilySum_apply]
-    have hterm := fun n => congrArg (fun e : CycleGroup D sX k => e.1 T₀)
+    have hterm := fun n => congrArg (fun e : CycleGroup D sX k => e.val T₀)
       (cycleGroupClosedPushforward_integralClosedSubspacePushforward D sX hX Y hY k (W n) (hm n)
         (c n) _ (hcc n))
     rw [← finsum_congr hterm]
-    show cycleClosedPushforward D hX.1 hY.1 (D.isDecentSpace_of_isGood sX hX) hY.2
-        (cycleFamilySum D (Y.ι ≫ sX) hYgood W hWfin k c).1 T₀ = _
+    change cycleClosedPushforward D hX.1 hY.1 (D.isDecentSpace_of_isGood sX hX) hY.2
+        (cycleFamilySum D (Y.ι ≫ sX) hYgood W hWfin k c).val T₀ = _
     by_cases hT : ∃ T1, IntegralClosedSubspace.pushforward D.site D.base D.base_mem hX.1 hY.1
         (D.isDecentSpace_of_isGood sX hX) hY.2 T1 = T₀
     · obtain ⟨T1, rfl⟩ := hT
       rw [cycleClosedPushforward_apply_pushforward, cycleFamilySum_apply]
       refine finsum_congr fun n => ?_
-      show _ = cycleClosedPushforward D hX.1 hY.1 _ hY.2 _ _
+      change _ = cycleClosedPushforward D hX.1 hY.1 _ hY.2 _ _
       rw [cycleClosedPushforward_apply_pushforward]
     · rw [cycleClosedPushforward_apply_of_forall_ne D hX.1 hY.1 _ hY.2 _ T₀
         fun T1 hT1 => hT ⟨T1, hT1⟩]
@@ -273,13 +273,13 @@ theorem isRationallyEquivalentToZeroWithinCanonical_preimage_of_closedPushforwar
   rw [cycleFamilySum_apply]
   have hterm : ∀ j : J, (integralClosedSubspacePushforward D sX hX
         (IntegralClosedSubspace.pushforward D.site D.base D.base_mem hX.1 hY.1
-          (D.isDecentSpace_of_isGood sX hX) hY.2 (V j)) k (c j)).1 T =
+          (D.isDecentSpace_of_isGood sX hX) hY.2 (V j)) k (c j)).val T =
       cycleClosedPushforward D hX.1 hY.1 (D.isDecentSpace_of_isGood sX hX) hY.2
-        (integralClosedSubspacePushforward D (Y.ι ≫ sX) hYgood (V j) k (c' j)).1 T := fun j =>
+        (integralClosedSubspacePushforward D (Y.ι ≫ sX) hYgood (V j) k (c' j)).val T := fun j =>
     (congrFun (hpush j) T).symm
   rw [finsum_congr hterm]
-  show _ = cycleClosedPushforward D hX.1 hY.1 (D.isDecentSpace_of_isGood sX hX) hY.2
-    (cycleFamilySum D (Y.ι ≫ sX) hYgood V hVfin k c').1 T
+  change _ = cycleClosedPushforward D hX.1 hY.1 (D.isDecentSpace_of_isGood sX hX) hY.2
+    (cycleFamilySum D (Y.ι ≫ sX) hYgood V hVfin k c').val T
   by_cases hT : ∃ T0, IntegralClosedSubspace.pushforward D.site D.base D.base_mem hX.1 hY.1
       (D.isDecentSpace_of_isGood sX hX) hY.2 T0 = T
   · obtain ⟨T0, rfl⟩ := hT
@@ -301,7 +301,7 @@ section Within
 variable (D : BaseSpaceDimensionSituation.{u})
     {X : (BigFppfOver D.site D.base D.base_mem)ᵒᵖ ⥤ Type u}
     (p : X ⟶ D.space) (hp : D.IsGood p)
-    (E : ClosedSubspaces D.site D.base D.base_mem X) (hE : D.IsGood (E.1.ι ≫ p)) (k : ℤ)
+    (E : ClosedSubspaces D.site D.base D.base_mem X) (hE : D.IsGood (E.val.ι ≫ p)) (k : ℤ)
     (rule : GysinComponentRule D p E k)
 
 /-- **The reduction of Stacks 0ERA to one member of the presenting family, stated at the carrier
@@ -317,10 +317,10 @@ theorem gysinCycleMapFactorsThroughRationalEquivalenceCanonical_of_within
       ∀ d : CycleGroup D (V.subspace.ι ≫ p) (k + 1),
         IsPrincipalDivisorCycleOfGood D (V.subspace.ι ≫ p)
             (isGood_integralClosedSubspace D p hp V) V.isIntegralSpace (k + 1) d →
-          IsRationallyEquivalentToZeroWithinCanonical.{v} D (E.1.ι ≫ p) hE k
+          IsRationallyEquivalentToZeroWithinCanonical.{v} D (E.val.ι ≫ p) hE k
             (gysinCycleMap D p E hE k rule
               (integralClosedSubspacePushforward D p hp V (k + 1) d))
-            (pointsMap D.site D.base D.base_mem E.1.toFunctor E.1.ι ⁻¹'
+            (pointsMap D.site D.base D.base_mem E.val.toFunctor E.val.ι ⁻¹'
               subspacePointSet D.site D.base D.base_mem X V.subspace)) :
     GysinCycleMapFactorsThroughRationalEquivalenceCanonical.{v} D p hp E hE k rule :=
   gysinCycleMapFactorsThroughRationalEquivalenceCanonical_of_pushforwardDivisor D p hp E hE k rule
@@ -350,9 +350,9 @@ the cap product of Stacks 0EQJ being formed on `V` at the component rule transpo
 theorem cycleGroupClosedPushforward_gysinCycleMap_integralClosedSubspacePushforward
     (V : IntegralClosedSubspace D.site D.base D.base_mem X)
     (d : CycleGroup D (V.subspace.ι ≫ p) (k + 1)) :
-    cycleGroupClosedPushforward D hp.1 (vanishingLocus D p hp L σ).2.1
-        (D.isDecentSpace_of_isGood p hp) (vanishingLocus D p hp L σ).2.2 p hp.2.2
-        ((vanishingLocus D p hp L σ).1.ι ≫ p) rfl k
+    cycleGroupClosedPushforward D hp.1 (vanishingLocus D p hp L σ).property.1
+        (D.isDecentSpace_of_isGood p hp) (vanishingLocus D p hp L σ).property.2 p hp.2.2
+        ((vanishingLocus D p hp L σ).val.ι ≫ p) rfl k
         (gysinCycleMap D p (vanishingLocus D p hp L σ) (isGood_vanishingLocus D p hp L σ) k
           (canonicalGysinComponentRule D p hp (vanishingLocus D p hp L σ)
             (isGood_vanishingLocus D p hp L σ) k chern)
@@ -405,7 +405,7 @@ theorem gysinCycleMapFactorsThroughRationalEquivalenceCanonical_of_firstChernCap
           IsRationallyEquivalentToZeroWithinCanonical.{v} D p hp k
             (firstChernCapCycleMap D p hp k (restrictedSectionChernRule D p hp L σ hL k chern)
               (integralClosedSubspacePushforward D p hp V (k + 1) d))
-            (subspacePointSet D.site D.base D.base_mem X (vanishingLocus D p hp L σ).1 ∩
+            (subspacePointSet D.site D.base D.base_mem X (vanishingLocus D p hp L σ).val ∩
               subspacePointSet D.site D.base D.base_mem X V.subspace)) :
     GysinCycleMapFactorsThroughRationalEquivalenceCanonical.{v} D p hp
       (vanishingLocus D p hp L σ) (isGood_vanishingLocus D p hp L σ) k
@@ -414,13 +414,13 @@ theorem gysinCycleMapFactorsThroughRationalEquivalenceCanonical_of_firstChernCap
   refine gysinCycleMapFactorsThroughRationalEquivalenceCanonical_of_within.{v} D p hp
     (vanishingLocus D p hp L σ) (isGood_vanishingLocus D p hp L σ) k _ fun V hV d hd => ?_
   refine IsRationallyEquivalentToZeroWithinCanonical.mono
-    (T := pointsMap D.site D.base D.base_mem (vanishingLocus D p hp L σ).1.toFunctor
-      (vanishingLocus D p hp L σ).1.ι ⁻¹'
-      (subspacePointSet D.site D.base D.base_mem X (vanishingLocus D p hp L σ).1 ∩
+    (T := pointsMap D.site D.base D.base_mem (vanishingLocus D p hp L σ).val.toFunctor
+      (vanishingLocus D p hp L σ).val.ι ⁻¹'
+      (subspacePointSet D.site D.base D.base_mem X (vanishingLocus D p hp L σ).val ∩
         subspacePointSet D.site D.base D.base_mem X V.subspace)) ?_
     (Set.preimage_mono Set.inter_subset_right)
   refine isRationallyEquivalentToZeroWithinCanonical_preimage_of_closedPushforward.{v} D p hp
-    (vanishingLocus D p hp L σ).1 (vanishingLocus D p hp L σ).2 k Set.inter_subset_left ?_
+    (vanishingLocus D p hp L σ).val (vanishingLocus D p hp L σ).property k Set.inter_subset_left ?_
   rw [cycleClosedPushforward_gysinCycleMap_eq_firstChernCapCycleMap D p hp L σ hL k chern
     (integralClosedSubspacePushforward D p hp V (k + 1) d)]
   exact hcap V hV d hd
@@ -450,7 +450,7 @@ theorem gysinCycleMapFactorsThroughRationalEquivalenceCanonical_of_firstChernCap
               (closedSubspaceChernRule D p hp V.subspace V.isClosedSubspace k
                 (restrictedSectionChernRule D p hp L σ hL k chern)) d)
             (pointsMap D.site D.base D.base_mem V.subspace.toFunctor V.subspace.ι ⁻¹'
-              subspacePointSet D.site D.base D.base_mem X (vanishingLocus D p hp L σ).1)) :
+              subspacePointSet D.site D.base D.base_mem X (vanishingLocus D p hp L σ).val)) :
     GysinCycleMapFactorsThroughRationalEquivalenceCanonical.{v} D p hp
       (vanishingLocus D p hp L σ) (isGood_vanishingLocus D p hp L σ) k
       (canonicalGysinComponentRule D p hp (vanishingLocus D p hp L σ)
@@ -470,7 +470,7 @@ theorem gysinCycleMapFactorsThroughRationalEquivalenceCanonical_of_firstChernCap
   refine IsRationallyEquivalentToZeroWithinCanonical.mono
     (T := pointsMap D.site D.base D.base_mem V.subspace.toFunctor V.subspace.ι ''
       (pointsMap D.site D.base D.base_mem V.subspace.toFunctor V.subspace.ι ⁻¹'
-        subspacePointSet D.site D.base D.base_mem X (vanishingLocus D p hp L σ).1))
+        subspacePointSet D.site D.base D.base_mem X (vanishingLocus D p hp L σ).val))
     (isRationallyEquivalentToZeroWithinCanonical_image_cycleGroupClosedPushforward.{v} D p hp
       V.subspace V.isClosedSubspace k (hcap V hV d hd))
     (Set.subset_inter (Set.image_preimage_subset _ _) (Set.image_subset_range _ _))

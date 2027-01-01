@@ -110,7 +110,7 @@ morphism `f : X ⟶ Y` is the postcomposition of a morphism of those charts.**
 The morphism of the underlying objects of the big fppf site of `S` is the one the given morphism
 already carries; its triangle over `X` is the triangle over `Y` with `f` cancelled. -/
 theorem exists_smallEtalePostcomp_map_eq (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
-    (hmono : Mono f.hom) {P Q : SmallEtale B S hS X.1}
+    (hmono : Mono f.hom) {P Q : SmallEtale B S hS X.obj}
     (a : (smallEtalePostcomp B S hS f hf).obj P ⟶ (smallEtalePostcomp B S hS f hf).obj Q) :
     ∃ l : P ⟶ Q, (smallEtalePostcomp B S hS f hf).map l = a := by
   have := hmono
@@ -128,7 +128,7 @@ theorem full_smallEtalePostcomp (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) (hmono
 
 end Postcomp
 
-variable (X : AlgebraicSpaces B S hS) (I : IdealSheaves B S hS X.1 X.2)
+variable (X : AlgebraicSpaces B S hS) (I : IdealSheaves B S hS X.obj X.property)
 
 /-! ### Lifting a morphism of charts along the inclusion of the open complement -/
 
@@ -139,7 +139,7 @@ theorem mono_idealComplementι_hom : Mono (idealComplementι B S hS X I).hom :=
 
 /-- Postcomposition with `j : U ⟶ X` on a morphism of étale charts of `U = X ∖ V(ℐ)`, the
 morphism-level counterpart of `AlgebraicGeometry.Space.pc`. -/
-abbrev pcMap {P Q : SmallEtale B S hS (idealComplement B S hS X I).1} (l : P ⟶ Q) :
+abbrev pcMap {P Q : SmallEtale B S hS (idealComplement B S hS X I).obj} (l : P ⟶ Q) :
     pc B S hS X I P ⟶ pc B S hS X I Q :=
   (smallEtalePostcomp B S hS (idealComplementι B S hS X I)
     (isEtale_idealComplementι B S hS X I)).map l
@@ -147,7 +147,7 @@ abbrev pcMap {P Q : SmallEtale B S hS (idealComplement B S hS X I).1} (l : P ⟶
 /-- **A morphism of étale charts of `X` between two charts that come from `U = X ∖ V(ℐ)` comes
 from a morphism of charts of `U`**: `AlgebraicGeometry.Space.full_smallEtalePostcomp` at the
 inclusion of the open complement, which is a monomorphism. -/
-theorem exists_pcMap_eq {P Q : SmallEtale B S hS (idealComplement B S hS X I).1}
+theorem exists_pcMap_eq {P Q : SmallEtale B S hS (idealComplement B S hS X I).obj}
     (a : pc B S hS X I P ⟶ pc B S hS X I Q) :
     ∃ l : P ⟶ Q, pcMap B S hS X I l = a :=
   exists_smallEtalePostcomp_map_eq B S hS (idealComplementι B S hS X I)
@@ -160,8 +160,8 @@ The two charts of `X` and the morphism between them are parameters with equation
 consumer spelling those charts in any way — in particular at
 `AlgebraicGeometry.Space.openChartOfComparison`, where the module-level statements live — can use
 this without rewriting inside the `CategoryTheory.eqToHom`s. -/
-theorem exists_pcMap_eq_of_pc_eq {P' P : SmallEtale B S hS (idealComplement B S hS X I).1}
-    {Q' Q : SmallEtale B S hS X.1} (hP' : pc B S hS X I P' = Q')
+theorem exists_pcMap_eq_of_pc_eq {P' P : SmallEtale B S hS (idealComplement B S hS X I).obj}
+    {Q' Q : SmallEtale B S hS X.obj} (hP' : pc B S hS X I P' = Q')
     (hP : pc B S hS X I P = Q) (k : Q' ⟶ Q) :
     ∃ l : P' ⟶ P, pcMap B S hS X I l = eqToHom hP' ≫ k ≫ eqToHom hP.symm :=
   exists_pcMap_eq B S hS X I _
@@ -173,16 +173,16 @@ variable (hI : IsCartesianOnAffineCharts I.toSheafOfModules)
 /-- **The étale chart of `U = X ∖ V(ℐ)` cut out by a Zariski open of a chart's scheme lying off
 the support of the chartwise sheaf of ideals**, chosen out of
 `AlgebraicGeometry.Space.exists_pc_eq_openChart`. -/
-def idealComplementChart (A : SmallEtale B S hS X.1) (V : (chartScheme A).Opens)
+def idealComplementChart (A : SmallEtale B S hS X.obj) (V : (chartScheme A).Opens)
     (hV : V ≤ ((idealSheafDataOfChart B S hS X I hI A).support.compl : (chartScheme A).Opens)) :
-    SmallEtale B S hS (idealComplement B S hS X I).1 :=
+    SmallEtale B S hS (idealComplement B S hS X I).obj :=
   (exists_pc_eq_openChart B S hS X I hI A hV).choose
 
 /-- The chosen chart of `U = X ∖ V(ℐ)` postcomposes with `j : U ⟶ X` to the étale chart of `X`
 which the open cuts out. -/
-theorem pc_idealComplementChart (A : SmallEtale B S hS X.1) (V : (chartScheme A).Opens)
+theorem pc_idealComplementChart (A : SmallEtale B S hS X.obj) (V : (chartScheme A).Opens)
     (hV : V ≤ ((idealSheafDataOfChart B S hS X I hI A).support.compl : (chartScheme A).Opens)) :
-    pc B S hS X I (idealComplementChart B S hS X I hI A V hV) = openChart B S hS X.1 A V :=
+    pc B S hS X I (idealComplementChart B S hS X I hI A V hV) = openChart B S hS X.obj A V :=
   (exists_pc_eq_openChart B S hS X I hI A hV).choose_spec
 
 /-- **The lift to the charts of `U = X ∖ V(ℐ)` of a morphism between two relabellings of the
@@ -192,11 +192,11 @@ Taking `Q' = openChart … A V'`, `Q = openChart … A V` and `k` the inclusion 
 `AlgebraicGeometry.Space.idealComplementChartHom`; taking the relabelling to
 `AlgebraicGeometry.Space.openChartOfComparison` and `k` the induced morphism of charts there
 gives the datum a transport of modules to the chart's scheme needs. -/
-theorem exists_pcMap_idealComplementChartHom_eq (A : SmallEtale B S hS X.1)
+theorem exists_pcMap_idealComplementChartHom_eq (A : SmallEtale B S hS X.obj)
     {V' V : (chartScheme A).Opens} (h : V' ≤ V)
     (hV : V ≤ ((idealSheafDataOfChart B S hS X I hI A).support.compl : (chartScheme A).Opens))
-    {Q' Q : SmallEtale B S hS X.1} (hQ' : openChart B S hS X.1 A V' = Q')
-    (hQ : openChart B S hS X.1 A V = Q) (k : Q' ⟶ Q) :
+    {Q' Q : SmallEtale B S hS X.obj} (hQ' : openChart B S hS X.obj A V' = Q')
+    (hQ : openChart B S hS X.obj A V = Q) (k : Q' ⟶ Q) :
     ∃ l : idealComplementChart B S hS X I hI A V' (h.trans hV) ⟶
         idealComplementChart B S hS X I hI A V hV,
       pcMap B S hS X I l =
@@ -209,25 +209,26 @@ theorem exists_pcMap_idealComplementChartHom_eq (A : SmallEtale B S hS X.1)
 /-- **The morphism of étale charts of `U = X ∖ V(ℐ)` lifting the inclusion of the charts of `X`
 cut out by an inclusion of Zariski opens off the support**: the functoriality in the open of the
 family `AlgebraicGeometry.Space.idealComplementChart`. -/
-def idealComplementChartHom (A : SmallEtale B S hS X.1) {V' V : (chartScheme A).Opens} (h : V' ≤ V)
+def idealComplementChartHom (A : SmallEtale B S hS
+    X.obj) {V' V : (chartScheme A).Opens} (h : V' ≤ V)
     (hV : V ≤ ((idealSheafDataOfChart B S hS X I hI A).support.compl : (chartScheme A).Opens)) :
     idealComplementChart B S hS X I hI A V' (h.trans hV) ⟶
       idealComplementChart B S hS X I hI A V hV :=
   (exists_pcMap_idealComplementChartHom_eq B S hS X I hI A h hV rfl rfl
-    (openChartHomOfLE B S hS X.1 A h)).choose
+    (openChartHomOfLE B S hS X.obj A h)).choose
 
 /-- **Postcomposing the lifted morphism with `j : U ⟶ X` gives
 `AlgebraicGeometry.Space.openChartHomOfLE`**, transported along the two chart equalities of
 `AlgebraicGeometry.Space.pc_idealComplementChart`. -/
-theorem pcMap_idealComplementChartHom (A : SmallEtale B S hS X.1) {V' V : (chartScheme A).Opens}
+theorem pcMap_idealComplementChartHom (A : SmallEtale B S hS X.obj) {V' V : (chartScheme A).Opens}
     (h : V' ≤ V)
     (hV : V ≤ ((idealSheafDataOfChart B S hS X I hI A).support.compl : (chartScheme A).Opens)) :
     pcMap B S hS X I (idealComplementChartHom B S hS X I hI A h hV) =
       eqToHom (pc_idealComplementChart B S hS X I hI A V' (h.trans hV)) ≫
-        openChartHomOfLE B S hS X.1 A h ≫
+        openChartHomOfLE B S hS X.obj A h ≫
           eqToHom (pc_idealComplementChart B S hS X I hI A V hV).symm :=
   (exists_pcMap_idealComplementChartHom_eq B S hS X I hI A h hV rfl rfl
-    (openChartHomOfLE B S hS X.1 A h)).choose_spec
+    (openChartHomOfLE B S hS X.obj A h)).choose_spec
 
 end AlgebraicGeometry.Space
 

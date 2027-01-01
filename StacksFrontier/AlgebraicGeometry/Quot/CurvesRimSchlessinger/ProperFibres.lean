@@ -188,9 +188,9 @@ private noncomputable def siteLiftFunctor :
 private theorem fiberHom_map_eqToHom
     {C : Type*} {E : Type*} [Category C] [Category E]
     (p : E ⥤ C) (U : C) {a b : p.Fiber U} (α : a ⟶ b) :
-    p.map α.1 = eqToHom (a.2.trans b.2.symm) := by
-  let : p.IsHomLift (𝟙 U) α.1 := α.2
-  have h := IsHomLift.fac' p (𝟙 U) α.1
+    p.map α.val = eqToHom (a.property.trans b.property.symm) := by
+  let : p.IsHomLift (𝟙 U) α.val := α.property
+  have h := IsHomLift.fac' p (𝟙 U) α.val
   simpa [Category.assoc] using h
 
 private theorem siteLift_left (U : B.Schemes) :
@@ -198,31 +198,31 @@ private theorem siteLift_left (U : B.Schemes) :
 
 private theorem fiberBase_eq_siteLift {U : B.Schemes}
     (Z : (curvesProjection B hZ).Fiber U) :
-    Z.1.base = siteLift B hZ U := by
+    Z.val.base = siteLift B hZ U := by
   apply CostructuredArrow.obj_ext
   · exact B.inclusion.map_injective (specULiftZIsTerminal.hom_ext _ _)
-  · simpa only [curvesProjection_obj, siteLift_left] using Z.2
+  · simpa only [curvesProjection_obj, siteLift_left] using Z.property
 
 private noncomputable def fiberBaseIso {U : B.Schemes}
     (Z : (curvesProjection B hZ).Fiber U) :
-    Z.1.base ≅ siteLift B hZ U :=
-  Over.isoMk (eqToIso Z.2) (B.inclusion.map_injective (specULiftZIsTerminal.hom_ext _ _))
+    Z.val.base ≅ siteLift B hZ U :=
+  Over.isoMk (eqToIso Z.property) (B.inclusion.map_injective (specULiftZIsTerminal.hom_ext _ _))
 
 private theorem fiberBaseIso_naturality {U : B.Schemes}
     {Z Z' : (curvesProjection B hZ).Fiber U} (α : Z ⟶ Z') :
-    α.1.baseMap ≫ (fiberBaseIso B hZ Z').hom = (fiberBaseIso B hZ Z).hom := by
-  have hm' : α.1.baseMap.left = eqToHom (Z.2.trans Z'.2.symm) :=
+    α.val.baseMap ≫ (fiberBaseIso B hZ Z').hom = (fiberBaseIso B hZ Z).hom := by
+  have hm' : α.val.baseMap.left = eqToHom (Z.property.trans Z'.property.symm) :=
     fiberHom_map_eqToHom (curvesProjection B hZ) U α
   apply Over.OverMorphism.ext
-  change α.1.baseMap.left ≫ eqToHom Z'.2 = eqToHom Z.2
+  change α.val.baseMap.left ≫ eqToHom Z'.property = eqToHom Z.property
   rw [hm']
-  change eqToHom (Z.2.trans Z'.2.symm) ≫ eqToHom Z'.2 = eqToHom Z.2
+  change eqToHom (Z.property.trans Z'.property.symm) ≫ eqToHom Z'.property = eqToHom Z.property
   simp only [eqToHom_trans]
 
 private noncomputable def curveObjectAsOver {U : B.Schemes}
     (Z : (curvesProjection B hZ).Fiber U) :
     Over (schemeSpace (siteLift B hZ U)) :=
-  Over.mk (Z.1.toBase ≫ schemeSpaceMap (fiberBaseIso B hZ Z).hom)
+  Over.mk (Z.val.toBase ≫ schemeSpaceMap (fiberBaseIso B hZ Z).hom)
 
 private theorem schemeSpaceMap_comp_local
     {U V W : BigFppfOver B integerBase hZ}
@@ -260,53 +260,53 @@ private theorem curveObjectAsOver_relativeDimensionLE {U : B.Schemes}
   let e := schemeSpaceMapIso B hZ (fiberBaseIso B hZ Z)
   let : IsIso e.hom := e.isIso_hom
   change Space.HasRelativeDimensionLE 1 B integerBase hZ
-    (Z.1.toBase.hom ≫ e.hom.hom)
+    (Z.val.toBase.hom ≫ e.hom.hom)
   intro x
-  obtain ⟨d, hd, hdim⟩ := Z.1.relativeDimensionLE x
+  obtain ⟨d, hd, hdim⟩ := Z.val.relativeDimensionLE x
   refine ⟨d, hd, ?_⟩
-  have hpull : IsPullback (𝟙 Z.1.total.obj)
-      (Z.1.toBase.hom ≫ e.hom.hom) Z.1.toBase.hom e.inv.hom :=
+  have hpull : IsPullback (𝟙 Z.val.total.obj)
+      (Z.val.toBase.hom ≫ e.hom.hom) Z.val.toBase.hom e.inv.hom :=
     IsPullback.of_horiz_isIso (CommSq.mk (by simp))
   have hfinite : Space.IsLocallyOfFiniteType B integerBase hZ
-      Z.1.toBase.hom :=
+      Z.val.toBase.hom :=
     Space.isLocallyOfFiniteType_of_isLocallyOfFinitePresentation
-      B integerBase hZ Z.1.finitePresentation.1
+      B integerBase hZ Z.val.finitePresentation.1
   have hpoint : Space.pointsMap B integerBase hZ
-      Z.1.total.obj (𝟙 Z.1.total.obj) x = x := by
+      Z.val.total.obj (𝟙 Z.val.total.obj) x = x := by
     refine Quot.inductionOn
       (motive := fun y => Space.pointsMap B integerBase hZ
-        Z.1.total.obj (𝟙 Z.1.total.obj) y = y) x ?_
+        Z.val.total.obj (𝟙 Z.val.total.obj) y = y) x ?_
     intro p
     rfl
   have hdim_id := hpoint.symm ▸ hdim
   simpa using (Space.hasRelativeDimensionAt_iff_of_isPullback
-    B integerBase hZ hpull Z.1.total.property
+    B integerBase hZ hpull Z.val.total.property
     (schemeSpace (siteLift B hZ U)).property
-    (schemeSpace Z.1.base).property hfinite x d).mp hdim_id
+    (schemeSpace Z.val.base).property hfinite x d).mp hdim_id
 
 private noncomputable def curveObjectAsOverFunctor (U : B.Schemes) :
     (curvesProjection B hZ).Fiber U ⥤
       Over (schemeSpace (siteLift B hZ U)) where
   obj := curveObjectAsOver B hZ
-  map := fun {Z Z'} α => Over.homMk α.1.totalMap (by
-    have hcart : α.1.totalMap ≫ Z'.1.toBase =
-        Z.1.toBase ≫ schemeSpaceMap α.1.baseMap :=
-      α.1.cartesian.w
-    change α.1.totalMap ≫ Z'.1.toBase ≫
+  map := fun {Z Z'} α => Over.homMk α.val.totalMap (by
+    have hcart : α.val.totalMap ≫ Z'.val.toBase =
+        Z.val.toBase ≫ schemeSpaceMap α.val.baseMap :=
+      α.val.cartesian.w
+    change α.val.totalMap ≫ Z'.val.toBase ≫
         schemeSpaceMap (fiberBaseIso B hZ Z').hom =
-      Z.1.toBase ≫ schemeSpaceMap (fiberBaseIso B hZ Z).hom
+      Z.val.toBase ≫ schemeSpaceMap (fiberBaseIso B hZ Z).hom
     calc
-      _ = α.1.totalMap ≫ Z'.1.toBase ≫
+      _ = α.val.totalMap ≫ Z'.val.toBase ≫
           schemeSpaceMap (fiberBaseIso B hZ Z').hom := by simp
-      _ = Z.1.toBase ≫ schemeSpaceMap α.1.baseMap ≫
+      _ = Z.val.toBase ≫ schemeSpaceMap α.val.baseMap ≫
           schemeSpaceMap (fiberBaseIso B hZ Z').hom := by
             simpa only [Category.assoc] using
               congrArg (fun q => q ≫
                 schemeSpaceMap (fiberBaseIso B hZ Z').hom) hcart
-      _ = Z.1.toBase ≫
-          schemeSpaceMap (α.1.baseMap ≫ (fiberBaseIso B hZ Z').hom) := by
+      _ = Z.val.toBase ≫
+          schemeSpaceMap (α.val.baseMap ≫ (fiberBaseIso B hZ Z').hom) := by
             rw [schemeSpaceMap_comp_local]
-      _ = Z.1.toBase ≫ schemeSpaceMap (fiberBaseIso B hZ Z).hom := by
+      _ = Z.val.toBase ≫ schemeSpaceMap (fiberBaseIso B hZ Z).hom := by
             rw [fiberBaseIso_naturality B hZ α])
   map_id Z := by
     ext
@@ -342,12 +342,12 @@ private theorem curveObjectAsOverCoreFunctor_faithful (U : B.Schemes) :
     intro Z Z' α β hab
     apply Fiber.hom_ext
     apply CurveFamily.Hom.ext
-    · have hα : α.1.baseMap.left = eqToHom (Z.2.trans Z'.2.symm) :=
+    · have hα : α.val.baseMap.left = eqToHom (Z.property.trans Z'.property.symm) :=
         fiberHom_map_eqToHom (curvesProjection B hZ) U α
-      have hβ : β.1.baseMap.left = eqToHom (Z.2.trans Z'.2.symm) :=
+      have hβ : β.val.baseMap.left = eqToHom (Z.property.trans Z'.property.symm) :=
         fiberHom_map_eqToHom (curvesProjection B hZ) U β
       exact Over.OverMorphism.ext (hα.trans hβ.symm)
-    · exact congrArg (fun k => k.1.left) hab
+    · exact congrArg (fun k => k.hom.left) hab
 
 private theorem curveObjectAsOverCoreFunctor_full (U : B.Schemes) :
     (curveObjectAsOverCoreFunctor B hZ U).Full where
@@ -355,21 +355,21 @@ private theorem curveObjectAsOverCoreFunctor_full (U : B.Schemes) :
     intro Z Z' α
     let : IsIso α.hom := α.property
     let b := fiberBaseIso B hZ Z ≪≫ (fiberBaseIso B hZ Z').symm
-    have hb : b.hom.left = eqToHom (Z.2.trans Z'.2.symm) := by
-      change eqToHom Z.2 ≫ eqToHom Z'.2.symm = _
+    have hb : b.hom.left = eqToHom (Z.property.trans Z'.property.symm) := by
+      change eqToHom Z.property ≫ eqToHom Z'.property.symm = _
       rw [eqToHom_trans]
-    have hcomm : α.1.left ≫ Z'.1.toBase = Z.1.toBase ≫
+    have hcomm : α.hom.left ≫ Z'.val.toBase = Z.val.toBase ≫
         schemeSpaceMap b.hom := by
       let eZ := fiberBaseIso B hZ Z
       let eZ' := fiberBaseIso B hZ Z'
-      have h := α.1.w
-      change α.1.left ≫ (Z'.1.toBase ≫ schemeSpaceMap eZ'.hom) =
-        Z.1.toBase ≫ schemeSpaceMap eZ.hom at h
+      have h := α.hom.w
+      change α.hom.left ≫ (Z'.val.toBase ≫ schemeSpaceMap eZ'.hom) =
+        Z.val.toBase ≫ schemeSpaceMap eZ.hom at h
       let m := schemeSpaceMap eZ'.hom
       let mIso := schemeSpaceMapIso B hZ eZ'
       let : IsIso m := mIso.isIso_hom
-      have h' : α.1.left ≫ (Z'.1.toBase ≫ m) =
-          Z.1.toBase ≫ schemeSpaceMap eZ.hom := by
+      have h' : α.hom.left ≫ (Z'.val.toBase ≫ m) =
+          Z.val.toBase ≫ schemeSpaceMap eZ.hom := by
         simpa only [m] using h
       have hbmap : schemeSpaceMap b.hom ≫ m =
           schemeSpaceMap eZ.hom := by
@@ -380,20 +380,20 @@ private theorem curveObjectAsOverCoreFunctor_full (U : B.Schemes) :
           _ = schemeSpaceMap eZ.hom := by
             congr 1
             simp [b, eZ, eZ']
-      have h'' : α.1.left ≫ (Z'.1.toBase ≫ m) =
-          Z.1.toBase ≫ (schemeSpaceMap b.hom ≫ m) :=
-        h'.trans (congrArg (fun q => Z.1.toBase ≫ q) hbmap.symm)
+      have h'' : α.hom.left ≫ (Z'.val.toBase ≫ m) =
+          Z.val.toBase ≫ (schemeSpaceMap b.hom ≫ m) :=
+        h'.trans (congrArg (fun q => Z.val.toBase ≫ q) hbmap.symm)
       exact (cancel_mono m).1 ((Category.assoc _ _ _).trans
         (h''.trans (Category.assoc _ _ _).symm))
-    let φ : CurveFamily.Hom B hZ Z.1 Z'.1 :=
+    let φ : CurveFamily.Hom B hZ Z.val Z'.val :=
       { baseMap := b.hom
-        totalMap := α.1.left
+        totalMap := α.hom.left
         cartesian := by
           let : IsIso α.hom := α.property
           have hαmap : IsIso ((Over.forget
-              (schemeSpace (siteLift B hZ U))).map α.1) :=
-            Functor.map_isIso _ α.1
-          have hα : IsIso α.1.left := by
+              (schemeSpace (siteLift B hZ U))).map α.hom) :=
+            Functor.map_isIso _ α.hom
+          have hα : IsIso α.hom.left := by
             simpa only [Over.forget_map] using hαmap
           let := hα
           let : IsIso (schemeSpaceMap b.hom) :=
@@ -403,20 +403,21 @@ private theorem curveObjectAsOverCoreFunctor_full (U : B.Schemes) :
     have hlift : (curvesProjection B hZ).IsHomLift
         (𝟙 U) φ := by
       apply IsHomLift.of_fac (p := curvesProjection B hZ)
-        (𝟙 U) φ Z.2 Z'.2
-      change 𝟙 U = eqToHom Z.2.symm ≫ b.hom.left ≫ eqToHom Z'.2
+        (𝟙 U) φ Z.property Z'.property
+      change 𝟙 U = eqToHom Z.property.symm ≫ b.hom.left ≫ eqToHom Z'.property
       rw [hb]
       calc
         𝟙 U = eqToHom rfl := (eqToHom_refl U rfl).symm
-        _ = eqToHom ((Z.2.symm.trans (Z.2.trans Z'.2.symm)).trans Z'.2) := by
+        _ = eqToHom ((Z.property.symm.trans (Z.property.trans Z'.property.symm)).trans
+            Z'.property) := by
           congr 1
-        _ = eqToHom Z.2.symm ≫
-            eqToHom (Z.2.trans Z'.2.symm) ≫ eqToHom Z'.2 := by
+        _ = eqToHom Z.property.symm ≫
+            eqToHom (Z.property.trans Z'.property.symm) ≫ eqToHom Z'.property := by
           calc
-            _ = eqToHom (Z.2.symm.trans (Z.2.trans Z'.2.symm)) ≫
-                eqToHom Z'.2 := (eqToHom_trans _ _).symm
-            _ = (eqToHom Z.2.symm ≫
-                eqToHom (Z.2.trans Z'.2.symm)) ≫ eqToHom Z'.2 := by
+            _ = eqToHom (Z.property.symm.trans (Z.property.trans Z'.property.symm)) ≫
+                eqToHom Z'.property := (eqToHom_trans _ _).symm
+            _ = (eqToHom Z.property.symm ≫
+                eqToHom (Z.property.trans Z'.property.symm)) ≫ eqToHom Z'.property := by
                   rw [(eqToHom_trans _ _).symm]
     refine ⟨⟨φ, hlift⟩, ?_⟩
     apply WideSubcategory.hom_ext
@@ -469,7 +470,7 @@ private theorem fiberBaseIso_hom_eq {U : B.Schemes}
     (Z : (curvesProjection B hZ).Fiber U) :
     (fiberBaseIso B hZ Z).hom = eqToHom (fiberBase_eq_siteLift B hZ Z) := by
   apply Over.OverMorphism.ext
-  change (eqToIso Z.2).hom = _
+  change (eqToIso Z.property).hom = _
   simp only [Over.eqToHom_left]
   rfl
 
@@ -493,9 +494,9 @@ private noncomputable def curveFiberAsProperOver {U : B.Schemes}
     Space.FpFlatProperOver B integerBase hZ (siteLift B hZ U) :=
   ⟨curveObjectAsOver B hZ Z, by
     rw [show (curveObjectAsOver B hZ Z).hom =
-        Z.1.toBase ≫ schemeSpaceMap (eqToHom (fiberBase_eq_siteLift B hZ Z)) by
+        Z.val.toBase ≫ schemeSpaceMap (eqToHom (fiberBase_eq_siteLift B hZ Z)) by
       rw [← fiberBaseIso_hom_eq B hZ Z]; rfl]
-    exact isFpFlatProper_of_eq B hZ _ Z.1.toBase Z.1.finitePresentation Z.1.flat Z.1.proper⟩
+    exact isFpFlatProper_of_eq B hZ _ Z.val.toBase Z.val.finitePresentation Z.val.flat Z.val.proper⟩
 
 private theorem curveFiberAsProperOver_relativeDimensionLE {U : B.Schemes}
     (Z : (curvesProjection B hZ).Fiber U) :

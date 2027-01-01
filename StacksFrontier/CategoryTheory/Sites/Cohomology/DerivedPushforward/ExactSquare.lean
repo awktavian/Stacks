@@ -46,7 +46,7 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 universe v w uu
 
-variable {X X' Y Y' : RingedTopos.{v, uu, w}}
+variable {X X' Y Y' : RingedSite.{uu, v, w}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [X'.J.HasSheafCompose (forget RingCat.{w})]
   [Y.J.HasSheafCompose (forget RingCat.{w})] [Y'.J.HasSheafCompose (forget RingCat.{w})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -82,6 +82,7 @@ abbrev exactThenDerivedUnit :
 
 omit [Fb.Additive] [PreservesFiniteLimits Fb] [PreservesFiniteColimits Fb]
   [X.J.HasSheafCompose (forget RingCat)] [X.J.HasSheafCompose (forget AddCommGrpCat)]
+  [X.J.HasSheafCompose (forget₂ CommRingCat RingCat)]
   [Y'.J.HasSheafCompose (forget AddCommGrpCat)] [HasSheafify X.J (Type w)]
   [HasSheafify Y.J (Type w)] [HasSheafify Y'.J (Type w)] in
 /-- `Fc ⋙ Rd_*` is a right derived functor of `Fc` followed by degreewise `d_*` as soon as `Fc`
@@ -141,6 +142,7 @@ def derivedPushforwardExactSquareIsoOfIsIso
 omit [IsGrothendieckAbelian.{w} X.Modules] [Fb.Additive] [PreservesFiniteLimits Fb]
   [PreservesFiniteColimits Fb] [PreservesFiniteLimits Fc] [PreservesFiniteColimits Fc]
   [X.J.HasSheafCompose (forget RingCat)] [X.J.HasSheafCompose (forget AddCommGrpCat)]
+  [X.J.HasSheafCompose (forget₂ CommRingCat RingCat)]
   [Y'.J.HasSheafCompose (forget AddCommGrpCat)] [HasSheafify X.J (Type w)]
   [HasSheafify Y.J (Type w)] [HasSheafify Y'.J (Type w)] in
 /-- If `Fc` carries K-injective complexes to K-injective complexes, it carries them to complexes

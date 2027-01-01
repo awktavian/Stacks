@@ -72,6 +72,8 @@ as well.
 * [Stacks Project, Tag 0B8Q](https://stacks.math.columbia.edu/tag/0B8Q)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_commRingCat
+
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite TensorProduct
@@ -105,25 +107,26 @@ Both the unit and the family restrict, so the same presentation holds over every
 and `AlgebraicGeometry.Space.bijective_smul_isUnit_smul` applies there. -/
 private theorem forall_bijective_smul_chartRestrictLinear_of_eq_smul
     {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
-    (L : Modules.{u, u} B S hS X.1 X.2) {V₀ W₃ : SmallEtale B S hS X.1}
-    (e₀ : (W : SmallEtale B S hS X.1) → (W ⟶ V₀) → L.val.obj (op W))
-    (hcompat : ∀ (W W' : SmallEtale B S hS X.1) (k : W ⟶ V₀) (g : W' ⟶ W),
+    (L : Modules.{u, u} B S hS X.obj X.property) {V₀ W₃ : SmallEtale B S hS X.obj}
+    (e₀ : (W : SmallEtale B S hS X.obj) → (W ⟶ V₀) → L.val.obj (op W))
+    (hcompat : ∀ (W W' : SmallEtale B S hS X.obj) (k : W ⟶ V₀) (g : W' ⟶ W),
       (L.val.map g.op).hom (e₀ W k) = e₀ W' (g ≫ k))
-    (hbij : ∀ (W : SmallEtale B S hS X.1) (k : W ⟶ V₀),
-      Function.Bijective fun r : chartRing B S hS X.1 X.2 W ↦ r • e₀ W k)
-    (p : W₃ ⟶ V₀) {ρ : chartRing B S hS X.1 X.2 W₃} (hunit : IsUnit ρ)
+    (hbij : ∀ (W : SmallEtale B S hS X.obj) (k : W ⟶ V₀),
+      Function.Bijective fun r : chartRing B S hS X.obj X.property W ↦ r • e₀ W k)
+    (p : W₃ ⟶ V₀) {ρ : chartRing B S hS X.obj X.property W₃} (hunit : IsUnit ρ)
     {e₃ : L.val.obj (op W₃)} (hsplit : e₃ = ρ • e₀ W₃ p) :
-    ∀ (W' : SmallEtale B S hS X.1) (κ : W' ⟶ W₃),
-      Function.Bijective fun r : chartRing B S hS X.1 X.2 W' ↦
+    ∀ (W' : SmallEtale B S hS X.obj) (κ : W' ⟶ W₃),
+      Function.Bijective fun r : chartRing B S hS X.obj X.property W' ↦
         r • chartRestrictLinear L κ e₃ := by
   intro W' κ
   have hrestrict : chartRestrictLinear L κ e₃ =
-      chartRestrict (hF := X.2) κ ρ • e₀ W' (κ ≫ p) := by
+      chartRestrict (hF := X.property) κ ρ • e₀ W' (κ ≫ p) := by
     rw [hsplit, chartRestrictLinear_smul L κ ρ (e₀ W₃ p)]
-    exact congrArg (fun z : L.val.obj (op W') ↦ chartRestrict (hF := X.2) κ ρ • z)
+    exact congrArg (fun z : L.val.obj (op W') ↦ chartRestrict (hF := X.property) κ ρ • z)
       (hcompat W₃ W' p κ)
   rw [hrestrict]
-  exact bijective_smul_isUnit_smul (hbij W' (κ ≫ p)) (hunit.map (chartRestrict (hF := X.2) κ))
+  exact bijective_smul_isUnit_smul (hbij W' (κ ≫ p)) (hunit.map
+      (chartRestrict (hF := X.property) κ))
 
 section Coefficient
 
@@ -187,36 +190,38 @@ Stacks 0EN6(2) makes `𝒦_X(W)` the total ring of fractions of `𝒪_X(W)`, who
 injective, so `r` kills no regular function either. -/
 theorem mem_nonZeroDivisors_of_isRegularMeromorphicSection_of_eval_eq_smul
     (hwa : ∀ z ∈ weaklyAssociatedPointsOfSpace B S hS X, localRingDimension B S hS z = 0)
-    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.1)
-    (L : Modules.{u, u} B S hS X.1 X.2) (s : MeromorphicSection.{u, u} B S hS X.1 X.2 L)
-    (hs : IsRegularMeromorphicSection.{u, u} B S hS X.1 X.2 L s)
-    (W : SmallEtale B S hS X.1) (hW : IsAffine (chartScheme W))
-    (m : L.val.obj (op W)) (r : chartRing B S hS X.1 X.2 W)
-    (he : s.eval (op W) = toMeromorphicSectionValue B S hS X.1 X.2 L W (r • m)) :
-    r ∈ nonZeroDivisors (chartRing B S hS X.1 X.2 W) := by
-  have hpres : s.eval (op W) = toMeromorphicSectionSheaf B S hS X.1 X.2 L W
-      ((algebraMap (chartRing B S hS X.1 X.2 W)
-          ((meromorphicChartSheaf B S hS X.1 X.2).obj.obj (op W)) r) ⊗ₜ[
-        chartRing B S hS X.1 X.2 W] m :
-          (meromorphicSectionModule B S hS X.1 X.2 L).obj (op W)) := by
+    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.obj)
+    (L : Modules.{u, u} B S hS X.obj X.property) (s : MeromorphicSection.{u, u} B S hS X.obj
+        X.property L)
+    (hs : IsRegularMeromorphicSection.{u, u} B S hS X.obj X.property L s)
+    (W : SmallEtale B S hS X.obj) (hW : IsAffine (chartScheme W))
+    (m : L.val.obj (op W)) (r : chartRing B S hS X.obj X.property W)
+    (he : s.eval (op W) = toMeromorphicSectionValue B S hS X.obj X.property L W (r • m)) :
+    r ∈ nonZeroDivisors (chartRing B S hS X.obj X.property W) := by
+  have hpres : s.eval (op W) = toMeromorphicSectionSheaf B S hS X.obj X.property L W
+      ((algebraMap (chartRing B S hS X.obj X.property W)
+          ((meromorphicChartSheaf B S hS X.obj X.property).obj.obj (op W)) r) ⊗ₜ[
+        chartRing B S hS X.obj X.property W] m :
+          (meromorphicSectionModule B S hS X.obj X.property L).obj (op W)) := by
     rw [he, toMeromorphicSectionValue_eq]
-    exact congrArg (toMeromorphicSectionSheaf B S hS X.1 X.2 L W)
-      (pureMeromorphicSection_smul_eq_algebraMap_tmul B S hS X.1 X.2 L W r m)
-  let : Algebra ((structurePresheaf B S hS X.1).obj (op W))
-      ((meromorphicFunctionSheaf B S hS X.1 X.2).obj.obj (op W)) :=
-    ((toMeromorphicFunctionSheaf B S hS X.1 X.2).hom.app (op W)).hom.toAlgebra
+    exact congrArg (toMeromorphicSectionSheaf B S hS X.obj X.property L W)
+      (pureMeromorphicSection_smul_eq_algebraMap_tmul B S hS X.obj X.property L W r m)
+  let : Algebra ((structurePresheaf B S hS X.obj).obj (op W))
+      ((meromorphicFunctionSheaf B S hS X.obj X.property).obj.obj (op W)) :=
+    ((toMeromorphicFunctionSheaf B S hS X.obj X.property).hom.app (op W)).hom.toAlgebra
   have := isFractionRing_meromorphicFunctionSheaf_obj B S hS X hwa hfin W hW
-  have hinj : Function.Injective (algebraMap (chartRing B S hS X.1 X.2 W)
-      ((meromorphicChartSheaf B S hS X.1 X.2).obj.obj (op W))) :=
-    IsFractionRing.injective ((structurePresheaf B S hS X.1).obj (op W))
-      ((meromorphicFunctionSheaf B S hS X.1 X.2).obj.obj (op W))
+  have hinj : Function.Injective (algebraMap (chartRing B S hS X.obj X.property W)
+      ((meromorphicChartSheaf B S hS X.obj X.property).obj.obj (op W))) :=
+    IsFractionRing.injective ((structurePresheaf B S hS X.obj).obj (op W))
+      ((meromorphicFunctionSheaf B S hS X.obj X.property).obj.obj (op W))
   refine mem_nonZeroDivisors_iff_right.mpr fun y hy => ?_
-  have h1 : algebraMap (chartRing B S hS X.1 X.2 W)
-        ((meromorphicChartSheaf B S hS X.1 X.2).obj.obj (op W)) y *
-      algebraMap (chartRing B S hS X.1 X.2 W)
-        ((meromorphicChartSheaf B S hS X.1 X.2).obj.obj (op W)) r = 0 := by
+  have h1 : algebraMap (chartRing B S hS X.obj X.property W)
+        ((meromorphicChartSheaf B S hS X.obj X.property).obj.obj (op W)) y *
+      algebraMap (chartRing B S hS X.obj X.property W)
+        ((meromorphicChartSheaf B S hS X.obj X.property).obj.obj (op W)) r = 0 := by
     rw [← map_mul, hy, map_zero]
-  exact hinj ((eq_zero_of_mul_eq_zero_of_eval_eq_tmul B S hS X.1 X.2 L s hs W m _ hpres _ h1).trans
+  exact hinj ((eq_zero_of_mul_eq_zero_of_eval_eq_tmul B S hS X.obj X.property L s hs W m _ hpres _
+      h1).trans
     (map_zero _).symm)
 
 /-- **Steps 3 and 4 of the generating chart: shrinking an affine chart to where the coefficient
@@ -236,51 +241,53 @@ affine open lies in the basic open of a nonzerodivisor there.  Free generation o
 below is `AlgebraicGeometry.Space.forall_bijective_smul_chartRestrictLinear_of_eq_smul`. -/
 private theorem exists_nonempty_generating_chart_over_openChart
     (hwa : ∀ z ∈ weaklyAssociatedPointsOfSpace B S hS X, localRingDimension B S hS z = 0)
-    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.1)
-    (L : Modules.{u, u} B S hS X.1 X.2) (s : MeromorphicSection.{u, u} B S hS X.1 X.2 L)
-    (hs : IsRegularMeromorphicSection.{u, u} B S hS X.1 X.2 L s)
-    (V₁ : SmallEtale B S hS X.1) (O : (chartScheme V₁).Opens) (hOaff : IsAffineOpen O)
+    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.obj)
+    (L : Modules.{u, u} B S hS X.obj X.property) (s : MeromorphicSection.{u, u} B S hS X.obj
+        X.property L)
+    (hs : IsRegularMeromorphicSection.{u, u} B S hS X.obj X.property L s)
+    (V₁ : SmallEtale B S hS X.obj) (O : (chartScheme V₁).Opens) (hOaff : IsAffineOpen O)
     (x₂ : chartScheme V₁) (hx₂O : x₂ ∈ O)
-    (V₀ : SmallEtale B S hS X.1) (q : V₁ ⟶ V₀)
-    (e₀ : (W : SmallEtale B S hS X.1) → (W ⟶ V₀) → L.val.obj (op W))
-    (hcompat : ∀ (W W' : SmallEtale B S hS X.1) (k : W ⟶ V₀) (g : W' ⟶ W),
+    (V₀ : SmallEtale B S hS X.obj) (q : V₁ ⟶ V₀)
+    (e₀ : (W : SmallEtale B S hS X.obj) → (W ⟶ V₀) → L.val.obj (op W))
+    (hcompat : ∀ (W W' : SmallEtale B S hS X.obj) (k : W ⟶ V₀) (g : W' ⟶ W),
       (L.val.map g.op).hom (e₀ W k) = e₀ W' (g ≫ k))
-    (hbij : ∀ (W : SmallEtale B S hS X.1) (k : W ⟶ V₀),
-      Function.Bijective fun r : chartRing B S hS X.1 X.2 W ↦ r • e₀ W k)
-    (m : L.val.obj (op (openChart B S hS X.1 V₁ O)))
-    (hm : s.eval (op (openChart B S hS X.1 V₁ O)) =
-      toMeromorphicSectionValue B S hS X.1 X.2 L (openChart B S hS X.1 V₁ O) m) :
-    ∃ (W₃ : SmallEtale B S hS X.1) (_ : W₃ ⟶ openChart B S hS X.1 V₁ O)
+    (hbij : ∀ (W : SmallEtale B S hS X.obj) (k : W ⟶ V₀),
+      Function.Bijective fun r : chartRing B S hS X.obj X.property W ↦ r • e₀ W k)
+    (m : L.val.obj (op (openChart B S hS X.obj V₁ O)))
+    (hm : s.eval (op (openChart B S hS X.obj V₁ O)) =
+      toMeromorphicSectionValue B S hS X.obj X.property L (openChart B S hS X.obj V₁ O) m) :
+    ∃ (W₃ : SmallEtale B S hS X.obj) (_ : W₃ ⟶ openChart B S hS X.obj V₁ O)
       (e₃ : L.val.obj (op W₃)),
       Nonempty (chartScheme W₃) ∧
-        s.eval (op W₃) = toMeromorphicSectionValue B S hS X.1 X.2 L W₃ e₃ ∧
-        ∀ (W' : SmallEtale B S hS X.1) (κ : W' ⟶ W₃),
-          Function.Bijective fun r : chartRing B S hS X.1 X.2 W' ↦
+        s.eval (op W₃) = toMeromorphicSectionValue B S hS X.obj X.property L W₃ e₃ ∧
+        ∀ (W' : SmallEtale B S hS X.obj) (κ : W' ⟶ W₃),
+          Function.Bijective fun r : chartRing B S hS X.obj X.property W' ↦
             r • chartRestrictLinear L κ e₃ := by
   classical
-  have hW₂aff : IsAffine (chartScheme (openChart B S hS X.1 V₁ O)) := hOaff
+  have hW₂aff : IsAffine (chartScheme (openChart B S hS X.obj V₁ O)) := hOaff
   obtain ⟨r₀, hr₀raw⟩ :=
-    (hbij (openChart B S hS X.1 V₁ O) (openChartInclusion B S hS X.1 V₁ O ≫ q)).2 m
-  have hr₀ : r₀ • e₀ (openChart B S hS X.1 V₁ O)
-      (openChartInclusion B S hS X.1 V₁ O ≫ q) = m := hr₀raw
+    (hbij (openChart B S hS X.obj V₁ O) (openChartInclusion B S hS X.obj V₁ O ≫ q)).2 m
+  have hr₀ : r₀ • e₀ (openChart B S hS X.obj V₁ O)
+      (openChartInclusion B S hS X.obj V₁ O ≫ q) = m := hr₀raw
   -- Step 3: regularity of `s` makes the coefficient `r₀` a nonzerodivisor.
   have hr₀nzd : r₀ ∈ nonZeroDivisors
-      (chartRing B S hS X.1 X.2 (openChart B S hS X.1 V₁ O)) :=
+      (chartRing B S hS X.obj X.property (openChart B S hS X.obj V₁ O)) :=
     mem_nonZeroDivisors_of_isRegularMeromorphicSection_of_eval_eq_smul B S hS X hwa hfin L s hs
-      (openChart B S hS X.1 V₁ O) hW₂aff
-      (e₀ (openChart B S hS X.1 V₁ O) (openChartInclusion B S hS X.1 V₁ O ≫ q)) r₀
+      (openChart B S hS X.obj V₁ O) hW₂aff
+      (e₀ (openChart B S hS X.obj V₁ O) (openChartInclusion B S hS X.obj V₁ O ≫ q)) r₀
       (hm.trans (congrArg
-        (toMeromorphicSectionValue B S hS X.1 X.2 L (openChart B S hS X.1 V₁ O)) hr₀.symm))
+        (toMeromorphicSectionValue B S hS X.obj X.property L (openChart B S hS X.obj V₁ O))
+            hr₀.symm))
   -- Step 4: shrink to the basic open of `r₀`, which is nonempty and on which `r₀` is a unit.
   set σ := (openChartGlobalSectionsIso V₁ O).commRingCatIsoToRingEquiv with hσdef
   have hσnzd : σ r₀ ∈ nonZeroDivisors Γ(chartScheme V₁, O) := by
     rw [← MulEquivClass.map_nonZeroDivisors σ]
     exact ⟨r₀, hr₀nzd, rfl⟩
   have hDle : (chartScheme V₁).basicOpen (σ r₀) ≤ O := Scheme.basicOpen_le _ _
-  set W₃ : SmallEtale B S hS X.1 :=
-    openChart B S hS X.1 V₁ ((chartScheme V₁).basicOpen (σ r₀)) with hW₃def
-  set j : W₃ ⟶ openChart B S hS X.1 V₁ O :=
-    openChartHomOfLE B S hS X.1 V₁ hDle with hjdef
+  set W₃ : SmallEtale B S hS X.obj :=
+    openChart B S hS X.obj V₁ ((chartScheme V₁).basicOpen (σ r₀)) with hW₃def
+  set j : W₃ ⟶ openChart B S hS X.obj V₁ O :=
+    openChartHomOfLE B S hS X.obj V₁ hDle with hjdef
   obtain ⟨y, hyO, hygen⟩ :=
     (dense_iff_closure_eq.mpr genericPoints.closure :
       Dense (genericPoints (chartScheme V₁))).inter_open_nonempty _ O.isOpen ⟨x₂, hx₂O⟩
@@ -292,26 +299,26 @@ private theorem exists_nonempty_generating_chart_over_openChart
   have hrj : σ.symm (σ r₀) = r₀ := σ.symm_apply_apply r₀
   set σ' := (openChartGlobalSectionsIso V₁
     ((chartScheme V₁).basicOpen (σ r₀))).commRingCatIsoToRingEquiv with hσ'def
-  have hres : ((structurePresheaf B S hS X.1).map j.op).hom (σ.symm (σ r₀)) =
+  have hres : ((structurePresheaf B S hS X.obj).map j.op).hom (σ.symm (σ r₀)) =
       σ'.symm (((chartScheme V₁).presheaf.map (homOfLE hDle).op).hom (σ r₀)) :=
     ConcreteCategory.congr_hom
-      (openChartGlobalSectionsIso_inv_comp B S hS X.1 V₁ hDle) (σ r₀)
-  obtain ⟨ρ, hρdef⟩ : ∃ ρ : chartRing B S hS X.1 X.2 W₃,
-      ρ = ((structurePresheaf B S hS X.1).map j.op).hom r₀ := ⟨_, rfl⟩
+      (openChartGlobalSectionsIso_inv_comp B S hS X.obj V₁ hDle) (σ r₀)
+  obtain ⟨ρ, hρdef⟩ : ∃ ρ : chartRing B S hS X.obj X.property W₃,
+      ρ = ((structurePresheaf B S hS X.obj).map j.op).hom r₀ := ⟨_, rfl⟩
   have hunit : IsUnit ρ := by
     rw [hρdef, ← hrj, hres]
     exact ((chartScheme V₁).toRingedSpace.isUnit_res_basicOpen (σ r₀)).map σ'.symm
   -- Assembling.
   obtain ⟨e₃, he₃⟩ : ∃ e₃ : L.val.obj (op W₃), e₃ = (L.val.map j.op).hom m := ⟨_, rfl⟩
-  have hsplit : e₃ = ρ • e₀ W₃ (j ≫ openChartInclusion B S hS X.1 V₁ O ≫ q) := by
-    rw [he₃, ← hr₀, ← hcompat (openChart B S hS X.1 V₁ O) W₃
-      (openChartInclusion B S hS X.1 V₁ O ≫ q) j, hρdef]
+  have hsplit : e₃ = ρ • e₀ W₃ (j ≫ openChartInclusion B S hS X.obj V₁ O ≫ q) := by
+    rw [he₃, ← hr₀, ← hcompat (openChart B S hS X.obj V₁ O) W₃
+      (openChartInclusion B S hS X.obj V₁ O ≫ q) j, hρdef]
     exact (L.val.map j.op).hom.map_smul r₀
-      (e₀ (openChart B S hS X.1 V₁ O) (openChartInclusion B S hS X.1 V₁ O ≫ q))
+      (e₀ (openChart B S hS X.obj V₁ O) (openChartInclusion B S hS X.obj V₁ O ≫ q))
   exact ⟨W₃, j, e₃, ⟨⟨y, hyD⟩⟩,
-    he₃ ▸ eval_eq_toMeromorphicSectionValue_of_hom B S hS X.1 X.2 L s j m hm,
+    he₃ ▸ eval_eq_toMeromorphicSectionValue_of_hom B S hS X.obj X.property L s j m hm,
     forall_bijective_smul_chartRestrictLinear_of_eq_smul L e₀ hcompat hbij
-      (j ≫ openChartInclusion B S hS X.1 V₁ O ≫ q) hunit hsplit⟩
+      (j ≫ openChartInclusion B S hS X.obj V₁ O ≫ q) hunit hsplit⟩
 
 /-- **A regular meromorphic section of an invertible module freely generates it over some
 nonempty chart.**  Let `X` be an algebraic space over `S` satisfying hypotheses (a) and (b) of
@@ -334,18 +341,18 @@ charts below it.  Taking `W' = W` and the identity recovers the
 statement over `W`. -/
 theorem exists_nonempty_generating_chart_eval_eq_toMeromorphicSectionValue
     (hwa : ∀ z ∈ weaklyAssociatedPointsOfSpace B S hS X, localRingDimension B S hS z = 0)
-    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.1)
-    (L : Modules.{u, u} B S hS X.1 X.2)
+    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.obj)
+    (L : Modules.{u, u} B S hS X.obj X.property)
     (hL : AlgebraicGeometry.SheafOfModules.IsInvertible (structureCommRings B S hS X)
       (structureRingSheaf B S hS X).property L)
-    (s : MeromorphicSection.{u, u} B S hS X.1 X.2 L)
-    (hs : IsRegularMeromorphicSection.{u, u} B S hS X.1 X.2 L s)
-    (C : SmallEtale B S hS X.1) (x : chartScheme C) :
-    ∃ (W : SmallEtale B S hS X.1) (_ : W ⟶ C) (e : L.val.obj (op W)),
+    (s : MeromorphicSection.{u, u} B S hS X.obj X.property L)
+    (hs : IsRegularMeromorphicSection.{u, u} B S hS X.obj X.property L s)
+    (C : SmallEtale B S hS X.obj) (x : chartScheme C) :
+    ∃ (W : SmallEtale B S hS X.obj) (_ : W ⟶ C) (e : L.val.obj (op W)),
       Nonempty (chartScheme W) ∧
-        s.eval (op W) = toMeromorphicSectionValue B S hS X.1 X.2 L W e ∧
-        ∀ (W' : SmallEtale B S hS X.1) (κ : W' ⟶ W),
-          Function.Bijective fun r : chartRing B S hS X.1 X.2 W' ↦
+        s.eval (op W) = toMeromorphicSectionValue B S hS X.obj X.property L W e ∧
+        ∀ (W' : SmallEtale B S hS X.obj) (κ : W' ⟶ W),
+          Function.Bijective fun r : chartRing B S hS X.obj X.property W' ↦
             r • chartRestrictLinear L κ e := by
   classical
   -- Step 1: an honest presentation on a nonempty chart over `C`.
@@ -356,23 +363,23 @@ theorem exists_nonempty_generating_chart_eval_eq_toMeromorphicSectionValue
   -- functions, and an affine open of its scheme through the point.
   obtain ⟨I, V, a, hcov, hfree⟩ := exists_generator_cover_smul_of_isInvertible B S hS X L hL W₁
   obtain ⟨V₁, g₁, hg₁, x₂, -⟩ :=
-    (SmallEtale.mem_topology_iff_exists_mem_range B S hS X.1 (Sieve.ofArrows V a)).1 hcov x₁
+    (SmallEtale.mem_topology_iff_exists_mem_range B S hS X.obj (Sieve.ofArrows V a)).1 hcov x₁
   obtain ⟨i, b, rfl⟩ := (Sieve.mem_ofArrows_iff V a g₁).1 hg₁
   obtain ⟨e₀, hcompat, hbij⟩ := hfree i
   obtain ⟨O, hOaff, hx₂O⟩ : ∃ O : (chartScheme V₁).Opens, IsAffineOpen O ∧ x₂ ∈ O := by
     obtain ⟨O, hO⟩ := TopologicalSpace.Opens.mem_iSup.mp
       (show x₂ ∈ ⨆ O : (chartScheme V₁).affineOpens, (O : (chartScheme V₁).Opens) from
         (iSup_affineOpens_eq_top (chartScheme V₁)).ge trivial)
-    exact ⟨O.1, O.2, hO⟩
+    exact ⟨O.val, O.property, hO⟩
   -- Steps 3 and 4: regularity makes the coefficient a nonzerodivisor, and the chart is shrunk
   -- to the basic open where it becomes a unit.
   obtain ⟨W₃, j, e₃, hne₃, he₃, hfam⟩ :=
     exists_nonempty_generating_chart_over_openChart B S hS X hwa hfin L s hs V₁ O hOaff x₂
       hx₂O (V i) b e₀ hcompat hbij
-      ((L.val.map (openChartInclusion B S hS X.1 V₁ O ≫ b ≫ a i).op).hom e₁)
-      (eval_eq_toMeromorphicSectionValue_of_hom B S hS X.1 X.2 L s
-        (openChartInclusion B S hS X.1 V₁ O ≫ b ≫ a i) e₁ he₁)
-  exact ⟨W₃, j ≫ openChartInclusion B S hS X.1 V₁ O ≫ b ≫ a i ≫ k₁, e₃, hne₃, he₃, hfam⟩
+      ((L.val.map (openChartInclusion B S hS X.obj V₁ O ≫ b ≫ a i).op).hom e₁)
+      (eval_eq_toMeromorphicSectionValue_of_hom B S hS X.obj X.property L s
+        (openChartInclusion B S hS X.obj V₁ O ≫ b ≫ a i) e₁ he₁)
+  exact ⟨W₃, j ≫ openChartInclusion B S hS X.obj V₁ O ≫ b ≫ a i ≫ k₁, e₃, hne₃, he₃, hfam⟩
 
 end AlgebraicGeometry.Space
 

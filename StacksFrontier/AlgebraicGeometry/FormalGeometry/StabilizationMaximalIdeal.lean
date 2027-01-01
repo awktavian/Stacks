@@ -86,7 +86,7 @@ public theorem zeroLocus_maximalIdeal :
     PrimeSpectrum.zeroLocus ((maximalIdeal A : Ideal A) : Set A) = {closedPoint A} := by
   ext p
   simp only [mem_zeroLocus, Set.mem_singleton_iff, SetLike.coe_subset_coe]
-  exact ⟨fun h ↦ PrimeSpectrum.ext (le_antisymm (IsLocalRing.le_maximalIdeal p.2.ne_top) h),
+  exact ⟨fun h ↦ PrimeSpectrum.ext (le_antisymm (IsLocalRing.le_maximalIdeal p.isPrime.ne_top) h),
     fun h ↦ h ▸ le_rfl⟩
 
 /-- For a proper ideal `I` of a local ring, `V(𝔪) ∩ V(I)` is the closed point. -/
@@ -110,7 +110,7 @@ public theorem mem_associatedSubset_maximalIdeal_iff {I : Ideal A} (hI : I ≠ �
   have hmem : {closedPoint A} ⊆ PrimeSpectrum.zeroLocus (p.asIdeal : Set A) ∩
       PrimeSpectrum.zeroLocus (I : Set A) :=
     Set.singleton_subset_iff.2
-      ⟨closedPoint_mem_zeroLocus p.2.ne_top, closedPoint_mem_zeroLocus hI⟩
+      ⟨closedPoint_mem_zeroLocus p.isPrime.ne_top, closedPoint_mem_zeroLocus hI⟩
   rw [hdef, zeroLocus_maximalIdeal_inter hI]
   exact ⟨fun h ↦ Set.Subset.antisymm h hmem, fun h ↦ h.le⟩
 
@@ -205,7 +205,7 @@ public theorem localStabilizationHypotheses_iff (I : Ideal A) (s d : ℤ)
       (PrimeSpectrum.zeroLocus (p.asIdeal : Set A) ∩
         PrimeSpectrum.zeroLocus ((maximalIdeal A : Ideal A) : Set A)) ∩
         PrimeSpectrum.zeroLocus (I : Set A) := fun p hI ↦
-    ⟨⟨closedPoint_mem_zeroLocus p.2.ne_top,
+    ⟨⟨closedPoint_mem_zeroLocus p.isPrime.ne_top,
       closedPoint_mem_zeroLocus (IsLocalRing.maximalIdeal.isMaximal A).ne_top⟩,
       closedPoint_mem_zeroLocus hI⟩
   constructor

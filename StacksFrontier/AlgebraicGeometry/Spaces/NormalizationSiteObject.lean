@@ -162,7 +162,7 @@ generic points to generic points, so it lifts through the normalization of the t
 exactly one way. -/
 theorem existsUnique_normSpaceSchemeMap (k : U₂ ⟶ U₁)
     (hk : ∀ η : genericPoints ((BigFppfOver.toScheme B S hS).obj U₂),
-      (BigFppfOver.toScheme B S hS).map k η.1 ∈
+      (BigFppfOver.toScheme B S hS).map k η.val ∈
         genericPoints ((BigFppfOver.toScheme B S hS).obj U₁)) :
     ∃! g : Scheme.normalizationScheme ((BigFppfOver.toScheme B S hS).obj U₂) hU₂ ⟶
         Scheme.normalizationScheme ((BigFppfOver.toScheme B S hS).obj U₁) hU₁,
@@ -173,7 +173,7 @@ theorem existsUnique_normSpaceSchemeMap (k : U₂ ⟶ U₁)
       (Scheme.normalizationScheme ((BigFppfOver.toScheme B S hS).obj U₂) hU₂) :=
     Scheme.isNormal_normalizationScheme _ hU₂
   exact Scheme.existsUnique_lift_normalization hU₁ _ fun η =>
-    hk ⟨_, Scheme.normalization_mem_genericPoints _ hU₂ η.2⟩
+    hk ⟨_, Scheme.normalization_mem_genericPoints _ hU₂ η.property⟩
 
 /-- **Rigidity of the normalization.** A morphism of normalizations lying over a morphism `k`
 of the bases which carries generic points to generic points, and commuting with the two
@@ -181,7 +181,7 @@ normalization morphisms, is unique. This is the uniqueness half of Tag 035Q, par
 the site. -/
 lemma normSpace_hom_ext (k : U₂ ⟶ U₁)
     (hk : ∀ η : genericPoints ((BigFppfOver.toScheme B S hS).obj U₂),
-      (BigFppfOver.toScheme B S hS).map k η.1 ∈
+      (BigFppfOver.toScheme B S hS).map k η.val ∈
         genericPoints ((BigFppfOver.toScheme B S hS).obj U₁))
     {a b : normSpace B S hS U₂ hU₂ ⟶ normSpace B S hS U₁ hU₁}
     (ha : a ≫ normSpaceProj B S hS U₁ hU₁ = normSpaceProj B S hS U₂ hU₂ ≫ k)
@@ -203,7 +203,7 @@ lemma normSpace_hom_ext (k : U₂ ⟶ U₁)
 generic points to generic points. -/
 def normSpaceSchemeMap (k : U₂ ⟶ U₁)
     (hk : ∀ η : genericPoints ((BigFppfOver.toScheme B S hS).obj U₂),
-      (BigFppfOver.toScheme B S hS).map k η.1 ∈
+      (BigFppfOver.toScheme B S hS).map k η.val ∈
         genericPoints ((BigFppfOver.toScheme B S hS).obj U₁)) :
     Scheme.normalizationScheme ((BigFppfOver.toScheme B S hS).obj U₂) hU₂ ⟶
       Scheme.normalizationScheme ((BigFppfOver.toScheme B S hS).obj U₁) hU₁ :=
@@ -214,7 +214,7 @@ the target it equals the normalization morphism of the source followed by `k`. -
 @[reassoc]
 lemma normSpaceSchemeMap_normalization (k : U₂ ⟶ U₁)
     (hk : ∀ η : genericPoints ((BigFppfOver.toScheme B S hS).obj U₂),
-      (BigFppfOver.toScheme B S hS).map k η.1 ∈
+      (BigFppfOver.toScheme B S hS).map k η.val ∈
         genericPoints ((BigFppfOver.toScheme B S hS).obj U₁)) :
     normSpaceSchemeMap B S hS hU₁ hU₂ k hk ≫
         Scheme.normalization ((BigFppfOver.toScheme B S hS).obj U₁) hU₁ =
@@ -226,7 +226,7 @@ lemma normSpaceSchemeMap_normalization (k : U₂ ⟶ U₁)
 points to generic points.** -/
 def normSpaceMap (k : U₂ ⟶ U₁)
     (hk : ∀ η : genericPoints ((BigFppfOver.toScheme B S hS).obj U₂),
-      (BigFppfOver.toScheme B S hS).map k η.1 ∈
+      (BigFppfOver.toScheme B S hS).map k η.val ∈
         genericPoints ((BigFppfOver.toScheme B S hS).obj U₁)) :
     normSpace B S hS U₂ hU₂ ⟶ normSpace B S hS U₁ hU₁ :=
   siteHom B S hS (normSpaceSchemeMap B S hS hU₁ hU₂ k hk) (by
@@ -242,7 +242,7 @@ def normSpaceMap (k : U₂ ⟶ U₁)
 `normSpaceSchemeMap B S hS hU₁ hU₂ k hk`. -/
 lemma toScheme_map_normSpaceMap (k : U₂ ⟶ U₁)
     (hk : ∀ η : genericPoints ((BigFppfOver.toScheme B S hS).obj U₂),
-      (BigFppfOver.toScheme B S hS).map k η.1 ∈
+      (BigFppfOver.toScheme B S hS).map k η.val ∈
         genericPoints ((BigFppfOver.toScheme B S hS).obj U₁)) :
     (BigFppfOver.toScheme B S hS).map (normSpaceMap B S hS hU₁ hU₂ k hk) =
       normSpaceSchemeMap B S hS hU₁ hU₂ k hk :=
@@ -253,7 +253,7 @@ target it equals the normalization morphism of the source followed by `k`. -/
 @[reassoc]
 lemma normSpaceMap_comp_normSpaceProj (k : U₂ ⟶ U₁)
     (hk : ∀ η : genericPoints ((BigFppfOver.toScheme B S hS).obj U₂),
-      (BigFppfOver.toScheme B S hS).map k η.1 ∈
+      (BigFppfOver.toScheme B S hS).map k η.val ∈
         genericPoints ((BigFppfOver.toScheme B S hS).obj U₁)) :
     normSpaceMap B S hS hU₁ hU₂ k hk ≫ normSpaceProj B S hS U₁ hU₁ =
       normSpaceProj B S hS U₂ hU₂ ≫ k := by
@@ -265,10 +265,10 @@ lemma normSpaceMap_comp_normSpaceProj (k : U₂ ⟶ U₁)
 /-- The induced morphism of normalizations depends on the morphism of the bases alone. -/
 lemma normSpaceMap_congr (k k' : U₂ ⟶ U₁)
     (hk : ∀ η : genericPoints ((BigFppfOver.toScheme B S hS).obj U₂),
-      (BigFppfOver.toScheme B S hS).map k η.1 ∈
+      (BigFppfOver.toScheme B S hS).map k η.val ∈
         genericPoints ((BigFppfOver.toScheme B S hS).obj U₁))
     (hk' : ∀ η : genericPoints ((BigFppfOver.toScheme B S hS).obj U₂),
-      (BigFppfOver.toScheme B S hS).map k' η.1 ∈
+      (BigFppfOver.toScheme B S hS).map k' η.val ∈
         genericPoints ((BigFppfOver.toScheme B S hS).obj U₁))
     (h : k = k') :
     normSpaceMap B S hS hU₁ hU₂ k hk = normSpaceMap B S hS hU₁ hU₂ k' hk' := by
@@ -276,7 +276,7 @@ lemma normSpaceMap_congr (k k' : U₂ ⟶ U₁)
 
 /-- **The normalization of the identity is the identity.** -/
 lemma normSpaceMap_id (hk : ∀ η : genericPoints ((BigFppfOver.toScheme B S hS).obj U₁),
-    (BigFppfOver.toScheme B S hS).map (𝟙 U₁) η.1 ∈
+    (BigFppfOver.toScheme B S hS).map (𝟙 U₁) η.val ∈
       genericPoints ((BigFppfOver.toScheme B S hS).obj U₁)) :
     normSpaceMap B S hS hU₁ hU₁ (𝟙 U₁) hk = 𝟙 (normSpace B S hS U₁ hU₁) :=
   normSpace_hom_ext B S hS hU₁ hU₁ (𝟙 U₁) hk
@@ -288,13 +288,13 @@ cocycle condition of the descent datum formed by the normalizations of the chart
 instance of rigidity, as is every other identity between morphisms of normalizations. -/
 lemma normSpaceMap_comp (k : U₂ ⟶ U₁) (l : U₃ ⟶ U₂)
     (hk : ∀ η : genericPoints ((BigFppfOver.toScheme B S hS).obj U₂),
-      (BigFppfOver.toScheme B S hS).map k η.1 ∈
+      (BigFppfOver.toScheme B S hS).map k η.val ∈
         genericPoints ((BigFppfOver.toScheme B S hS).obj U₁))
     (hl : ∀ η : genericPoints ((BigFppfOver.toScheme B S hS).obj U₃),
-      (BigFppfOver.toScheme B S hS).map l η.1 ∈
+      (BigFppfOver.toScheme B S hS).map l η.val ∈
         genericPoints ((BigFppfOver.toScheme B S hS).obj U₂))
     (hlk : ∀ η : genericPoints ((BigFppfOver.toScheme B S hS).obj U₃),
-      (BigFppfOver.toScheme B S hS).map (l ≫ k) η.1 ∈
+      (BigFppfOver.toScheme B S hS).map (l ≫ k) η.val ∈
         genericPoints ((BigFppfOver.toScheme B S hS).obj U₁)) :
     normSpaceMap B S hS hU₁ hU₃ (l ≫ k) hlk =
       normSpaceMap B S hS hU₂ hU₃ l hl ≫ normSpaceMap B S hS hU₁ hU₂ k hk := by
@@ -310,16 +310,16 @@ morphism of normalizations with no further hypothesis. -/
 lemma mem_genericPoints_toScheme_map_of_flat (k : U₂ ⟶ U₁)
     [Flat ((BigFppfOver.toScheme B S hS).map k)] :
     ∀ η : genericPoints ((BigFppfOver.toScheme B S hS).obj U₂),
-      (BigFppfOver.toScheme B S hS).map k η.1 ∈
+      (BigFppfOver.toScheme B S hS).map k η.val ∈
         genericPoints ((BigFppfOver.toScheme B S hS).obj U₁) := fun η =>
-  Scheme.Hom.mem_genericPoints_of_flat _ η.2
+  Scheme.Hom.mem_genericPoints_of_flat _ η.property
 
 /-- For a flat morphism of the bases the induced morphism of normalizations is the one of
 `AlgebraicGeometry.normalizationSchemeMap`, by rigidity. -/
 lemma normSpaceSchemeMap_eq_normalizationSchemeMap (k : U₂ ⟶ U₁)
     [Flat ((BigFppfOver.toScheme B S hS).map k)]
     (hk : ∀ η : genericPoints ((BigFppfOver.toScheme B S hS).obj U₂),
-      (BigFppfOver.toScheme B S hS).map k η.1 ∈
+      (BigFppfOver.toScheme B S hS).map k η.val ∈
         genericPoints ((BigFppfOver.toScheme B S hS).obj U₁)) :
     normSpaceSchemeMap B S hS hU₁ hU₂ k hk =
       normalizationSchemeMap ((BigFppfOver.toScheme B S hS).map k) hU₂ hU₁ :=
@@ -333,7 +333,7 @@ cartesian. -/
 lemma isPullback_toScheme_map_normSpaceMap_of_etale (k : U₂ ⟶ U₁)
     [Etale ((BigFppfOver.toScheme B S hS).map k)]
     (hk : ∀ η : genericPoints ((BigFppfOver.toScheme B S hS).obj U₂),
-      (BigFppfOver.toScheme B S hS).map k η.1 ∈
+      (BigFppfOver.toScheme B S hS).map k η.val ∈
         genericPoints ((BigFppfOver.toScheme B S hS).obj U₁)) :
     IsPullback ((BigFppfOver.toScheme B S hS).map (normSpaceMap B S hS hU₁ hU₂ k hk))
       ((BigFppfOver.toScheme B S hS).map (normSpaceProj B S hS U₂ hU₂))
@@ -348,7 +348,7 @@ reflects isomorphisms, so it reflects cartesian squares. -/
 lemma isPullback_normSpaceMap_of_etale (k : U₂ ⟶ U₁)
     [Etale ((BigFppfOver.toScheme B S hS).map k)]
     (hk : ∀ η : genericPoints ((BigFppfOver.toScheme B S hS).obj U₂),
-      (BigFppfOver.toScheme B S hS).map k η.1 ∈
+      (BigFppfOver.toScheme B S hS).map k η.val ∈
         genericPoints ((BigFppfOver.toScheme B S hS).obj U₁)) :
     IsPullback (normSpaceMap B S hS hU₁ hU₂ k hk) (normSpaceProj B S hS U₂ hU₂)
       (normSpaceProj B S hS U₁ hU₁) k := by
@@ -363,7 +363,7 @@ lemma isPullback_normSpaceMap_of_etale (k : U₂ ⟶ U₁)
 lemma isPullback_yoneda_map_normSpaceMap_of_etale (k : U₂ ⟶ U₁)
     [Etale ((BigFppfOver.toScheme B S hS).map k)]
     (hk : ∀ η : genericPoints ((BigFppfOver.toScheme B S hS).obj U₂),
-      (BigFppfOver.toScheme B S hS).map k η.1 ∈
+      (BigFppfOver.toScheme B S hS).map k η.val ∈
         genericPoints ((BigFppfOver.toScheme B S hS).obj U₁)) :
     IsPullback (yoneda.map (normSpaceMap B S hS hU₁ hU₂ k hk))
       (yoneda.map (normSpaceProj B S hS U₂ hU₂))
@@ -375,7 +375,7 @@ base change of it. -/
 lemma etale_toScheme_map_normSpaceMap (k : U₂ ⟶ U₁)
     [Etale ((BigFppfOver.toScheme B S hS).map k)]
     (hk : ∀ η : genericPoints ((BigFppfOver.toScheme B S hS).obj U₂),
-      (BigFppfOver.toScheme B S hS).map k η.1 ∈
+      (BigFppfOver.toScheme B S hS).map k η.val ∈
         genericPoints ((BigFppfOver.toScheme B S hS).obj U₁)) :
     Etale ((BigFppfOver.toScheme B S hS).map (normSpaceMap B S hS hU₁ hU₂ k hk)) :=
   MorphismProperty.IsStableUnderBaseChange.of_isPullback
@@ -388,7 +388,7 @@ lemma surjective_toScheme_map_normSpaceMap (k : U₂ ⟶ U₁)
     [Etale ((BigFppfOver.toScheme B S hS).map k)]
     [Surjective ((BigFppfOver.toScheme B S hS).map k)]
     (hk : ∀ η : genericPoints ((BigFppfOver.toScheme B S hS).obj U₂),
-      (BigFppfOver.toScheme B S hS).map k η.1 ∈
+      (BigFppfOver.toScheme B S hS).map k η.val ∈
         genericPoints ((BigFppfOver.toScheme B S hS).obj U₁)) :
     Surjective ((BigFppfOver.toScheme B S hS).map (normSpaceMap B S hS hU₁ hU₂ k hk)) :=
   MorphismProperty.IsStableUnderBaseChange.of_isPullback

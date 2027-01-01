@@ -153,10 +153,10 @@ theorem isIso_twistMap {g : A} (h : Stacks.GradedLocalization.IsAwayDegreewise �
   have hoi := Stacks.ProjAway.isOpenImmersion_map h hg hφ
   refine isIso_twistMap_of_bijective φ hφ n fun V =>
     bijective_sectionsMap φ h hg hφ n _ fun x => ?_
-  obtain ⟨y, -, hy⟩ := x.2
-  have hx : x.1 ∈ (AlgebraicGeometry.Proj.map φ hφ).opensRange := ⟨y, hy⟩
+  obtain ⟨y, -, hy⟩ := x.property
+  have hx : x.val ∈ (AlgebraicGeometry.Proj.map φ hφ).opensRange := ⟨y, hy⟩
   rw [Stacks.ProjAway.opensRange_map h hg hφ] at hx
-  exact (AlgebraicGeometry.Proj.mem_basicOpen 𝒜 g x.1).mp hx
+  exact (AlgebraicGeometry.Proj.mem_basicOpen 𝒜 g x.val).mp hx
 
 end Stacks.ProjTwistComparison
 

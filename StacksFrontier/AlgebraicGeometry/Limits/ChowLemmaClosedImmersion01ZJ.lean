@@ -114,9 +114,9 @@ theorem hasFinitePresentationClosedModel_of_isAffine {X S : Scheme.{u}} [IsAffin
 /-- If `X` is affine and `f : X ⟶ V` is locally of finite type, where `V` is an affine open of a
 quasi-separated scheme `S`, then `f ≫ V.ι` has a finitely presented closed model. -/
 theorem hasFinitePresentationClosedModel_comp_ι_of_isAffine {X S : Scheme.{u}} [IsAffine X]
-    [QuasiSeparatedSpace S] (V : S.affineOpens) (f : X ⟶ (V.1 : Scheme.{u}))
-    [LocallyOfFiniteType f] : HasFinitePresentationClosedModel (f ≫ V.1.ι) :=
-  have : IsAffine (V.1 : Scheme.{u}) := V.2
+    [QuasiSeparatedSpace S] (V : S.affineOpens) (f : X ⟶ (V.val : Scheme.{u}))
+    [LocallyOfFiniteType f] : HasFinitePresentationClosedModel (f ≫ V.val.ι) :=
+  have : IsAffine (V.val : Scheme.{u}) := V.property
   (hasFinitePresentationClosedModel_of_isAffine f).comp
 
 /-- Over a locally Noetherian base, a separated quasi-compact morphism locally of finite type is

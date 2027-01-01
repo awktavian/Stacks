@@ -124,24 +124,24 @@ variable [IsLocalRing Λ] {k : Type u} [Field k] [Finite k] (f : X.obj ⟶ Spec 
 /-- The geometric Frobenius at a closed point, as an endomorphism of the stalk there. -/
 @[sga "4½ Rapport 1.5"]
 public def frobeniusStalkEnd (x : closedPoints X.obj) :
-    ↥(frobeniusStalkModule B X Λ F x.1) →ₗ[Λ] ↥(frobeniusStalkModule B X Λ F x.1) :=
-  haveI := finite_residueField f x.1 x.2
-  (frobeniusStalk (ModuleCat.{w} Λ) X.obj x.1
+    ↥(frobeniusStalkModule B X Λ F x.val) →ₗ[Λ] ↥(frobeniusStalkModule B X Λ F x.val) :=
+  haveI := finite_residueField f x.val x.property
+  (frobeniusStalk (ModuleCat.{w} Λ) X.obj x.val
     ((SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{w} Λ)).functor.obj F)).hom
 
 /-- **The Frobenius matrices of a sheaf.** The rank at a closed point is the rank of the stalk
 there and the matrix is that of the geometric Frobenius acting on it, both read off the sheaf. -/
 public def frobeniusMatricesOfSheaf : FrobeniusMatrices f Λ where
-  rank x := rankOf Λ ↥(frobeniusStalkModule B X Λ F x.1)
+  rank x := rankOf Λ ↥(frobeniusStalkModule B X Λ F x.val)
   matrix x :=
-    haveI := finite_sheafFiber_sheafEquiv B X Λ (geometricPointAt X.obj x.1) F (hfin _)
-    haveI := projective_sheafFiber_sheafEquiv B X Λ F (geometricPointAt X.obj x.1) (hproj _)
-    matrixOf Λ ↥(frobeniusStalkModule B X Λ F x.1) (frobeniusStalkEnd B X Λ F f x)
+    haveI := finite_sheafFiber_sheafEquiv B X Λ (geometricPointAt X.obj x.val) F (hfin _)
+    haveI := projective_sheafFiber_sheafEquiv B X Λ F (geometricPointAt X.obj x.val) (hproj _)
+    matrixOf Λ ↥(frobeniusStalkModule B X Λ F x.val) (frobeniusStalkEnd B X Λ F f x)
 
 /-- The rank of the Frobenius matrix at a closed point is the rank of the stalk there. -/
 public theorem rank_frobeniusMatricesOfSheaf (x : closedPoints X.obj) :
     (frobeniusMatricesOfSheaf B X Λ F f hfin hproj).rank x =
-      rankOf Λ ↥(frobeniusStalkModule B X Λ F x.1) :=
+      rankOf Λ ↥(frobeniusStalkModule B X Λ F x.val) :=
   rfl
 
 /-- The matrix at a closed point has the same local factor as the geometric Frobenius
@@ -149,8 +149,8 @@ endomorphism of the stalk. -/
 public theorem charPowerSeries_frobeniusStalkEnd (x : closedPoints X.obj) (d : ℕ) :
     charPowerSeries (frobeniusStalkEnd B X Λ F f x) d =
       localCharSeries ((frobeniusMatricesOfSheaf B X Λ F f hfin hproj).matrix x) d :=
-  have := finite_sheafFiber_sheafEquiv B X Λ (geometricPointAt X.obj x.1) F (hfin _)
-  have := projective_sheafFiber_sheafEquiv B X Λ F (geometricPointAt X.obj x.1) (hproj _)
+  have := finite_sheafFiber_sheafEquiv B X Λ (geometricPointAt X.obj x.val) F (hfin _)
+  have := projective_sheafFiber_sheafEquiv B X Λ F (geometricPointAt X.obj x.val) (hproj _)
   charPowerSeries_eq_localCharSeries_matrixOf Λ _ (frobeniusStalkEnd B X Λ F f x) d
 
 /-- The L-function of a sheaf: the Euler product of the local factors of the geometric Frobenius

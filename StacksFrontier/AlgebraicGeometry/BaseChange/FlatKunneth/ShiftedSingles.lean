@@ -53,9 +53,8 @@ namespace AlgebraicGeometry.FlatKunneth
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-attribute [local implicit_reducible] TopCat.Sheaf StacksDraft.KFlat.modulePullback
-  StacksDraft.KFlat.modulePushforward CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local implicit_reducible] StacksDraft.KFlat.modulePullback
+  StacksDraft.KFlat.modulePushforward Stacks.SheafOfModules.Tensor.ringSheaf
 
 /-- Dropping an identity factor from the middle of a composite. -/
 private theorem eq_of_comp_id_comp {C : Type*} [Category C] {a b c : C} {x : a ⟶ b}
@@ -268,7 +267,7 @@ theorem isIso_derivedBaseChangeComp_singleObj_of_isQuasicoherent {X X' S S' : Sc
     hGqcoh
     (fun U V hU hV hUV => kFlat_sectionsComplex_pullback_fromSpec f hU hV hUV
       ((HomologicalComplex.single X.Modules (ComplexShape.up ℤ) j).obj F)
-      ((CochainComplex.minus_iff _).2 ⟨j, inferInstance⟩) hGqcoh
+      ((CochainComplex.minus_iff _ _).2 ⟨j, inferInstance⟩) hGqcoh
       (isFlatOver_singleObj_X f F hflat j))
   refine (Stacks.Cohomology.BaseChangeCover.isIso_bc_derivedPullbackNatTrans_iff_of_iso
     g'.toLRSHom.toShHom f'.toLRSHom.toShHom f.toLRSHom.toShHom g.toLRSHom.toShHom
@@ -352,7 +351,7 @@ theorem isIso_kunnethMap_comp_toTensor_singleObj
     ((derivedPullbackNatTrans (pullback.snd a b).toLRSHom.toShHom).app
       ((HomologicalComplex.single Y.Modules (ComplexShape.up ℤ) j).obj G)) h1 h2 h3
   -- Tor vanishing against `q^*𝒢` placed in degree `j`
-  have : SheafOfModules.IsQuasicoherent
+  have : SheafOfModules.IsQuasicoherent.{u, u, u}
       (show SheafOfModules.{u} (structureSheafRing Y.toRingedSpace) from G) :=
     inferInstanceAs G.IsQuasicoherent
   have h4 := isIso_derivedTensor_derivedPullbackNatTrans_toTensor_fibre a b G hG

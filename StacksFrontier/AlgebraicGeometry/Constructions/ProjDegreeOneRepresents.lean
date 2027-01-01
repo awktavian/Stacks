@@ -257,7 +257,7 @@ variable {L : Y.Modules} [Stacks.Ample.IsInvertibleModule Y L]
 
 /-- **`Y_{ψ(f)}`**, the nonvanishing open of the degree-one section `ψ(f)` of `L ^⊗ 1`. -/
 abbrev nvOpen (ψ : VeroneseSections 𝒜 1 L) (f : 𝒜 1) : Y.Opens :=
-  nonvanishingOpen Y (natTensorPow L 1) (ψ.pow f.2 1)
+  nonvanishingOpen Y (natTensorPow L 1) (ψ.pow f.property 1)
 
 /-- **A pair `(φ, α)` as in [Stacks, Tag 01N8], with `φ` a morphism into the whole of
 `Proj A`**: a morphism `φ : Y ⟶ Proj A` together with an isomorphism `φ⁎𝒪_X(1) ≅ L ^⊗ 1`.
@@ -276,12 +276,12 @@ abbrev Pair (L : Y.Modules) : Type u :=
   degrees, in the form the source's proof establishes it and in which it determines `φ`. -/
 def Classifies (ψ : VeroneseSections 𝒜 1 L) (p : Pair 𝒜 L) : Prop :=
   (∀ f : 𝒜 1, p.1 ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 (f : A) = nvOpen 𝒜 ψ f) ∧
-  (∀ f : 𝒜 1, p.2.hom.app ⊤ (pullbackSectionOne 𝒜 p.1 f) = ψ.pow f.2 1) ∧
+  (∀ f : 𝒜 1, p.2.hom.app ⊤ (pullbackSectionOne 𝒜 p.1 f) = ψ.pow f.property 1) ∧
   (∀ (f : 𝒜 1) (hle : nvOpen 𝒜 ψ f ≤ p.1 ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 (f : A))
       (u : Away 𝒜 (f : A)),
     p.1.appLE (AlgebraicGeometry.Proj.basicOpen 𝒜 (f : A)) (nvOpen 𝒜 ψ f) hle
         ((AlgebraicGeometry.Proj.awayToSection 𝒜 (f : A)).hom u) =
-      (ψ.homogeneousRatios f.2 (le_refl (nvOpen 𝒜 ψ f))).lift Nat.one_pos u)
+      (ψ.homogeneousRatios f.property (le_refl (nvOpen 𝒜 ψ f))).lift Nat.one_pos u)
 
 /-! ### Existence -/
 
@@ -296,7 +296,8 @@ construction. -/
 theorem exists_classifies (ψ : VeroneseSections 𝒜 1 L)
     (hcover : ⨆ f : 𝒜 1, nvOpen 𝒜 ψ f = ⊤) :
     ∃ p : Pair 𝒜 L, Classifies 𝒜 ψ p := by
-  have hWle : ∀ g : 𝒜 1, nvOpen 𝒜 ψ g ≤ nonvanishingOpen Y (natTensorPow L 1) (ψ.pow g.2 1) :=
+  have hWle : ∀ g : 𝒜 1,
+      nvOpen 𝒜 ψ g ≤ nonvanishingOpen Y (natTensorPow L 1) (ψ.pow g.property 1) :=
     fun _ => le_rfl
   refine ⟨⟨toProj 𝒜 (ProjChartCocycle.glued 𝒜 ψ Nat.one_pos hWle hcover),
     ProjChartCocycleMatch.alphaGlued 𝒜 ψ Nat.one_pos hWle hcover⟩, ?_, ?_, ?_⟩
@@ -304,7 +305,7 @@ theorem exists_classifies (ψ : VeroneseSections 𝒜 1 L)
   · exact fun f =>
       ProjChartCocycleMatch.alphaGlued_hom_app_top 𝒜 ψ Nat.one_pos hWle hcover f
   · exact fun f hle u =>
-      ProjChartGluing.appLE_awayToSection (ψ.homogeneousRatios f.2 (hWle f)) Nat.one_pos
+      ProjChartGluing.appLE_awayToSection (ψ.homogeneousRatios f.property (hWle f)) Nat.one_pos
         (ProjChartCocycleMatch.ι_comp_toProj 𝒜 ψ Nat.one_pos hWle
           (ProjChartCocycle.ι_glued 𝒜 ψ Nat.one_pos hWle hcover) f) hle u
 
@@ -323,8 +324,8 @@ theorem hom_eq_of_classifies (htop : degreeOpen 𝒜 1 = ⊤) (ψ : VeroneseSect
   obtain ⟨φ₀', rfl⟩ := exists_toProj_eq 𝒜 htop φ'
   refine congrArg (toProj 𝒜) (ProjSectionsUnique.eq_of_appLE_eq_on_away 𝒜 Nat.one_pos
     (W := fun f => nvOpen 𝒜 ψ f) (fun f => hp.1 f) (fun f => hq.1 f) fun f n a ha => ?_)
-  exact (hp.2.2 f (hp.1 f).ge (Away.mk 𝒜 f.2 n a ha)).trans
-    (hq.2.2 f (hq.1 f).ge (Away.mk 𝒜 f.2 n a ha)).symm
+  exact (hp.2.2 f (hp.1 f).ge (Away.mk 𝒜 f.property n a ha)).trans
+    (hq.2.2 f (hq.1 f).ge (Away.mk 𝒜 f.property n a ha)).symm
 
 /-- **The trivialization is determined**, the second uniqueness clause of [Stacks, Tag 01N8]:
 two isomorphisms `φ⁎𝒪_X(1) ≅ L ^⊗ 1` carrying the pulled-back degree-one sections to the
@@ -334,10 +335,10 @@ source omits. -/
 theorem iso_eq_of_classifies (ψ : VeroneseSections 𝒜 1 L)
     (hcover : ⨆ f : 𝒜 1, nvOpen 𝒜 ψ f = ⊤) {φ : Y ⟶ AlgebraicGeometry.Proj 𝒜}
     {α α' : pullbackTwistOne 𝒜 φ ≅ natTensorPow L 1}
-    (hα : ∀ f : 𝒜 1, α.hom.app ⊤ (pullbackSectionOne 𝒜 φ f) = ψ.pow f.2 1)
-    (hα' : ∀ f : 𝒜 1, α'.hom.app ⊤ (pullbackSectionOne 𝒜 φ f) = ψ.pow f.2 1) : α = α' :=
+    (hα : ∀ f : 𝒜 1, α.hom.app ⊤ (pullbackSectionOne 𝒜 φ f) = ψ.pow f.property 1)
+    (hα' : ∀ f : 𝒜 1, α'.hom.app ⊤ (pullbackSectionOne 𝒜 φ f) = ψ.pow f.property 1) : α = α' :=
   ProjSectionsUnique.iso_eq_of_app_eq (m := pullbackSectionOne 𝒜 φ)
-    (t := fun f : 𝒜 1 => ψ.pow f.2 1) hcover α α' hα hα'
+    (t := fun f : 𝒜 1 => ψ.pow f.property 1) hcover α α' hα hα'
 
 /-- **The universal property of `Proj A` of [Stacks, Tag 01NA].** Let `A` be a graded ring
 generated as an `𝒜 0`-algebra by its degree-one part, let `Y` be a scheme, `L` an invertible

@@ -64,12 +64,12 @@ namespace TopCommRingCat
 /-- An isomorphism of topological commutative rings is in particular a ring isomorphism of the
 underlying rings. -/
 def ringEquivOfIso {R S : TopCommRingCat.{u}} (e : R ≅ S) : R.α ≃+* S.α where
-  toFun := e.hom.1
-  invFun := e.inv.1
-  left_inv x := congrFun (congrArg (fun m : R ⟶ R => (m.1 : R.α → R.α)) e.hom_inv_id) x
-  right_inv x := congrFun (congrArg (fun m : S ⟶ S => (m.1 : S.α → S.α)) e.inv_hom_id) x
-  map_mul' := e.hom.1.map_mul
-  map_add' := e.hom.1.map_add
+  toFun := e.hom.val
+  invFun := e.inv.val
+  left_inv x := congrFun (congrArg (fun m : R ⟶ R => (m.val : R.α → R.α)) e.hom_inv_id) x
+  right_inv x := congrFun (congrArg (fun m : S ⟶ S => (m.val : S.α → S.α)) e.inv_hom_id) x
+  map_mul' := e.hom.val.map_mul
+  map_add' := e.hom.val.map_add
 
 end TopCommRingCat
 
@@ -157,16 +157,16 @@ theorem existsUnique_hom_of_openCover {ι : Type*} (U : ι → Opens X) (hU : iS
   obtain ⟨g, hg, huniq⟩ := PresheafedSpace.existsUnique_hom_of_openCover
     (X := X.toPresheafedSpace) (Y := Y.toPresheafedSpace) U hU (fun i => (f i).toHom)
     (fun i j => congrArg Hom.toHom (hf i j)) X.IsSheaf
-  have hloc : ∀ x : X, IsLocalHom (g.stalkMap x).1 := by
+  have hloc : ∀ x : X, IsLocalHom (g.stalkMap x).val := by
     intro x
     obtain ⟨i, hx⟩ := PresheafedSpace.exists_mem_of_openCover U hU x
     set r := X.toPresheafedSpace.ofRestrict (U i).isOpenEmbedding with hr
     set p : (X.toPresheafedSpace.restrict (U i).isOpenEmbedding : TopCat) := ⟨x, hx⟩ with hp
-    have key : IsLocalHom ((r ≫ g).stalkMap p).1 := by
+    have key : IsLocalHom ((r ≫ g).stalkMap p).val := by
       rw [hr, hg i]
       exact (f i).isLocalHom p
     rw [PresheafedSpace.stalkMap.comp r g p] at key
-    exact @isLocalHom_of_comp _ _ _ _ _ _ (g.stalkMap (r.base p)).1 (r.stalkMap p).1 key
+    exact @isLocalHom_of_comp _ _ _ _ _ _ (g.stalkMap (r.base p)).val (r.stalkMap p).val key
   refine ⟨⟨g, hloc⟩, fun i => Hom.ext' (hg i), fun g' hg' => ?_⟩
   exact Hom.ext' (huniq g'.toHom fun i => congrArg Hom.toHom (hg' i))
 

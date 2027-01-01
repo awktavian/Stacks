@@ -37,6 +37,13 @@ sheaves. The following facts on `Lp^* ⊣ Rp_*` do not involve unbounded complex
   `AlgebraicGeometry.BigFppfSpaceSite.isIso_affinePointDerivedAdjunction_counit_app_singleFunctor`.
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.BigFppfSpaceSite.preservesFiniteColimits_affinePointHom_pullbackTopos
+
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -71,7 +78,7 @@ theorem isZero_rightDerived_evaluation_spacesEtale_of_isQuasicoherentOnSite
       (spacesEtaleRingedSite B S hS Y).O))
     (hM : M.IsQuasicoherentOnSite) (U : SpacesEtale B S hS Y)
     (hU : U ∈ SpacesEtale.affineChartImages B S hS Y) (p : ℕ) (hp : 0 < p) :
-    IsZero (((SheafOfModules.evaluation (Stacks.SheafOfModules.Tensor.ringSheaf
+    IsZero (((SheafOfModules.evaluation.{u + 1} (Stacks.SheafOfModules.Tensor.ringSheaf
       (spacesEtaleRingedSite B S hS Y).O) (op U)).rightDerived p).obj M) := by
   obtain ⟨n, rfl⟩ : ∃ n : ℕ, p = n + 1 := ⟨p - 1, by omega⟩
   have h := SpacesEtale.isZero_sheafH'_of_isZero_cechCohomology B S hS Y
@@ -95,7 +102,7 @@ namespace Stacks.Cohomology.DerivedPullbackPushforwardAdjunction
 
 universe w
 
-variable {X Y : AlgebraicGeometry.RingedTopos.{w, w, w}}
+variable {X Y : AlgebraicGeometry.RingedSite.{w, w, w}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [HasSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
@@ -248,17 +255,22 @@ theorem isZero_rightDerived_affinePointHom_pushforward
 section Derived
 
 /-- The direct image along `p` is additive. -/
-instance affinePointHom_pushforwardTopos_additive :
+theorem affinePointHom_pushforwardTopos_additive :
     (affinePointHom T V₀ hV₀ e).pushforwardTopos.Additive :=
   RingedSite.Hom.pushforwardTopos_additive
     (RingedSite.toGlobalPoint (X := Space.spacesEtaleRingedSite T.schemeSite S T.scheme_mem X)
       (isTerminal_affinePoint T V₀ hV₀ e))
 
+attribute [local instance]
+  AlgebraicGeometry.BigFppfSpaceSite.affinePointHom_pushforwardTopos_additive
+
 /-- `Lp^*` exists, `p^*` being exact. -/
-instance affinePointHom_hasLeftDerivedFunctor :
+theorem affinePointHom_hasLeftDerivedFunctor :
     (pullbackOnHomotopy (affinePointHom T V₀ hV₀ e)).HasLeftDerivedFunctor
       (HomotopyCategory.quasiIso _ (ComplexShape.up ℤ)) :=
   pullbackOnHomotopy_hasLeftDerivedFunctor_of_exact (affinePointHom T V₀ hV₀ e)
+
+attribute [local instance] AlgebraicGeometry.BigFppfSpaceSite.affinePointHom_hasLeftDerivedFunctor
 
 /-- **`Lp^* ⊣ Rp_*`.** -/
 abbrev affinePointDerivedAdjunction :=

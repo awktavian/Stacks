@@ -94,7 +94,7 @@ theorem minimalPrimeOrd_eq_ord_of_ringEquiv_stalk (p : minimalPrimes (X.presheaf
     Ring.minimalPrimeOrd p f hf =
       Y.ord (IsFractionRing.ringEquivOfRingEquiv (L := ↥Y.functionField) e
         (Ring.minimalPrimeFractionMap p f)) z := by
-  have hpp : (p : Ideal (X.presheaf.stalk x)).IsPrime := p.2.1.1
+  have hpp : (p : Ideal (X.presheaf.stalk x)).IsPrime := p.property.1.1
   have : Ring.KrullDimLE 1 (X.presheaf.stalk x ⧸ (p : Ideal (X.presheaf.stalk x))) :=
     Ring.krullDimLE_one_quotient _
   have : IsDomain (X.presheaf.stalk x ⧸ (p : Ideal (X.presheaf.stalk x))) :=
@@ -123,15 +123,15 @@ theorem minimalPrimeOrd_eq_ord_integralComponentAt (p : minimalPrimes (X.preshea
     [IsFractionRing (X.presheaf.stalk x) K] (f : K) (hf : IsUnit f) :
     Ring.minimalPrimeOrd p f hf =
       (integralComponentAt (X.fromSpecStalk x
-            ⟨(p : Ideal (X.presheaf.stalk x)), p.2.1.1⟩)).subscheme.ord
+            ⟨(p : Ideal (X.presheaf.stalk x)), p.property.1.1⟩)).subscheme.ord
         (IsFractionRing.ringEquivOfRingEquiv
           (L := ↥(integralComponentAt (X.fromSpecStalk x
-            ⟨(p : Ideal (X.presheaf.stalk x)), p.2.1.1⟩)).subscheme.functionField)
-          (quotStalkEquivClosureStalk x ⟨(p : Ideal (X.presheaf.stalk x)), p.2.1.1⟩)
+            ⟨(p : Ideal (X.presheaf.stalk x)), p.property.1.1⟩)).subscheme.functionField)
+          (quotStalkEquivClosureStalk x ⟨(p : Ideal (X.presheaf.stalk x)), p.property.1.1⟩)
           (Ring.minimalPrimeFractionMap p f))
-        (fromSpecStalkClosurePoint x ⟨(p : Ideal (X.presheaf.stalk x)), p.2.1.1⟩) :=
+        (fromSpecStalkClosurePoint x ⟨(p : Ideal (X.presheaf.stalk x)), p.property.1.1⟩) :=
   minimalPrimeOrd_eq_ord_of_ringEquiv_stalk p hdim
-    (quotStalkEquivClosureStalk x ⟨(p : Ideal (X.presheaf.stalk x)), p.2.1.1⟩) f hf
+    (quotStalkEquivClosureStalk x ⟨(p : Ideal (X.presheaf.stalk x)), p.property.1.1⟩) f hf
 
 /-- **The dictionary at the canonical component, with the dimension of the branch discharged.**
 The identification of the previous statement when the local ring `O` at `x` is one-dimensional,
@@ -142,15 +142,15 @@ theorem minimalPrimeOrd_eq_ord_integralComponentAt_of_ringKrullDim_stalk_eq_one
     [IsFractionRing (X.presheaf.stalk x) K] (f : K) (hf : IsUnit f) :
     Ring.minimalPrimeOrd p f hf =
       (integralComponentAt (X.fromSpecStalk x
-            ⟨(p : Ideal (X.presheaf.stalk x)), p.2.1.1⟩)).subscheme.ord
+            ⟨(p : Ideal (X.presheaf.stalk x)), p.property.1.1⟩)).subscheme.ord
         (IsFractionRing.ringEquivOfRingEquiv
           (L := ↥(integralComponentAt (X.fromSpecStalk x
-            ⟨(p : Ideal (X.presheaf.stalk x)), p.2.1.1⟩)).subscheme.functionField)
-          (quotStalkEquivClosureStalk x ⟨(p : Ideal (X.presheaf.stalk x)), p.2.1.1⟩)
+            ⟨(p : Ideal (X.presheaf.stalk x)), p.property.1.1⟩)).subscheme.functionField)
+          (quotStalkEquivClosureStalk x ⟨(p : Ideal (X.presheaf.stalk x)), p.property.1.1⟩)
           (Ring.minimalPrimeFractionMap p f))
-        (fromSpecStalkClosurePoint x ⟨(p : Ideal (X.presheaf.stalk x)), p.2.1.1⟩) :=
+        (fromSpecStalkClosurePoint x ⟨(p : Ideal (X.presheaf.stalk x)), p.property.1.1⟩) :=
   minimalPrimeOrd_eq_ord_integralComponentAt p
-    (StalkLocalSituation.ringKrullDim_quotient_eq_one_of_mem_minimalPrimes hdim p.2) f hf
+    (StalkLocalSituation.ringKrullDim_quotient_eq_one_of_mem_minimalPrimes hdim p.property) f hf
 
 end Dictionary
 

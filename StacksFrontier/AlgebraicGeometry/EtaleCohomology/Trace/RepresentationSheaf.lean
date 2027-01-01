@@ -43,30 +43,30 @@ universe u r
 
 namespace AlgebraicGeometry
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1]
-  (x : GeometricPoint X.1) (Λ : Type r) [Ring Λ] [Finite Λ]
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj]
+  (x : GeometricPoint X.obj) (Λ : Type r) [Ring Λ] [Finite Λ]
 
 /-- **The sheaf `ℱ_ρ` of a continuous representation of `π₁`.** It sends a finite `Λ`-module
 `M` with a continuous action `ρ` of `π₁(X, x)` to the finite type locally constant sheaf of
 `Λ`-modules on `X_étale` that corresponds to it under Tag 0DV5 (3). The sheaf is read on
 Mathlib's small étale site, with coefficients in `ModuleCat.{max (u + 1) r} Λ`. -/
 public def representationSheaf :
-    FiniteTypeContinuousModule.{r, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 x) ⥤
-      Stacks.EtaleCohomology.EtaleModules.{u, r} Λ X.1 :=
+    FiniteTypeContinuousModule.{r, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj x) ⥤
+      Stacks.EtaleCohomology.EtaleModules.{u, r} Λ X.obj :=
   (finiteTypeLocallyConstantModuleSheafEquivalence B X x Λ).inverse ⋙
     ObjectProperty.ι _ ⋙
-    sheafCompose (SmallEtale.topology B X.1 X.2) (ModuleCat.uliftFunctor.{r, u + 1} Λ) ⋙
-    (@SmallEtale.sheafEquiv B X.1 X.2 (ModuleCat.{max (u + 1) r} Λ) _
+    sheafCompose (SmallEtale.topology B X.obj X.property) (ModuleCat.uliftFunctor.{r, u + 1} Λ) ⋙
+    (@SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{max (u + 1) r} Λ) _
       (Stacks.EtaleCohomology.moduleCat_hasLimitsOfSize.{u, u, r, max (u + 1) r} Λ)).functor
 
-variable {k : Type u} [Field k] (f : X.1 ⟶ Spec (.of k)) (K : Type u) [Field K] [Algebra k K]
+variable {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k)) (K : Type u) [Field K] [Algebra k K]
 
 /-- **The restriction of `ℱ_ρ` to the base change `X_K = X ×_k K`.** It is the inverse image of
 `AlgebraicGeometry.representationSheaf` along the projection `X_K ⟶ X`, for sheaves of
 `Λ`-modules on Mathlib's small étale sites. The source writes `ℱ_ρ` for this sheaf on
 `X_{k̄}` as well. -/
 public def geometricRepresentationSheaf :
-    FiniteTypeContinuousModule.{r, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 x) ⥤
+    FiniteTypeContinuousModule.{r, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj x) ⥤
       Stacks.EtaleCohomology.EtaleModules.{u, r} Λ
         (Stacks.Frobenius.fieldBaseChange (Over.mk f) K) :=
   representationSheaf B X x Λ ⋙

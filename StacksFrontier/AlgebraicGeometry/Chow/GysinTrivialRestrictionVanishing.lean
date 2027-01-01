@@ -107,7 +107,7 @@ theorem gysinChowOfInvertible_chowPushforwardOfIsClosedImmersion_eq_zero
       rw [properPushforward_properPushforward]
       exact congrFun (properPushforward_congr C sY p i
         (e.hom ≫ (Stacks.Divisors.zeroScheme X L s).subschemeι) he.symm hi _ (k + 1)) c
-    show gysinChowOfInvertible C p k L s
+    change gysinChowOfInvertible C p k L s
       (QuotientAddGroup.mk' _ (properPushforward C sY p i hi (k + 1) c)) = 0
     rw [hpush, gysinChowOfInvertible_mk]
     exact gysinHomomorphismOfInvertible_properPushforward_zeroSchemeι_eq_zero C p k L s htriv _
@@ -121,9 +121,9 @@ theorem properPushforward_cycleComap_apply_of_isClosedImmersion [LocallyOfFinite
     {Y : Scheme.{u}} (sY : Y ⟶ C.S) [LocallyOfFiniteType sY] (i : Y ⟶ X) [IsClosedImmersion i]
     (hi : i ≫ p = sY) {m : ℤ} (c : CycleGroup C p m) (y : Y) :
     (properPushforward C sY p i hi m
-        ⟨cycleComap i i.isClosedEmbedding.injective c.1,
-          cycleComap_mem_cyclesOfDimension_of_isClosedImmersion C p sY i hi m c.2⟩).1
-        (i.base y) = c.1 (i.base y) := by
+        ⟨cycleComap i i.isClosedEmbedding.injective c.val,
+          cycleComap_mem_cyclesOfDimension_of_isClosedImmersion C p sY i hi m c.property⟩).val
+        (i.base y) = c.val (i.base y) := by
   have hfibre : i.base ⁻¹' {i.base y} = {y} := by
     ext w
     simp only [Set.mem_preimage, Set.mem_singleton_iff]
@@ -169,35 +169,36 @@ theorem gysinSystemOfInvertible_onChowEqGysinCycleMap (C : ChowSituation.{u}) :
   set D := Stacks.Divisors.zeroScheme T L s with hD
   -- the part of `δ` supported on `D`, pushed forward from `D`
   set δin : CycleGroup C q (k + 1) := properPushforward C (D.subschemeι ≫ q) q D.subschemeι rfl
-    (k + 1) ⟨cycleComap D.subschemeι D.subschemeι.isClosedEmbedding.injective δ.1,
-      cycleComap_mem_cyclesOfDimension_of_isClosedImmersion C q _ D.subschemeι rfl (k + 1) δ.2⟩
+    (k + 1) ⟨cycleComap D.subschemeι D.subschemeι.isClosedEmbedding.injective δ.val,
+      cycleComap_mem_cyclesOfDimension_of_isClosedImmersion C q _ D.subschemeι rfl (k + 1)
+          δ.property⟩
     with hδin
-  have hin_supp : Function.support δin.1 ⊆ Set.range D.subschemeι.base :=
+  have hin_supp : Function.support δin.val ⊆ Set.range D.subschemeι.base :=
     support_properPushforward_subset C _ q D.subschemeι rfl (k + 1) _
-  have hout_supp : Function.support (δ - δin).1 ⊆ (Set.range D.subschemeι.base)ᶜ := by
+  have hout_supp : Function.support (δ - δin).val ⊆ (Set.range D.subschemeι.base)ᶜ := by
     rintro x hx ⟨y, rfl⟩
     refine hx ?_
-    show δ.1 (D.subschemeι.base y) - δin.1 (D.subschemeι.base y) = 0
+    change δ.val (D.subschemeι.base y) - δin.val (D.subschemeι.base y) = 0
     rw [hδin, properPushforward_cycleComap_apply_of_isClosedImmersion, sub_self]
   -- the map on cycles kills the part supported on `D`
   have hcyc_in : gysinCycleMap C q k L s htriv δin = 0 := by
     refine Subtype.ext (Function.locallyFinsuppWithin.ext fun y ↦ ?_)
-    show ((gysinCycleMapRule C q k L s).extendCycleGroup δin).1 y = 0
+    change ((gysinCycleMapRule C q k L s).extendCycleGroup δin).val y = 0
     rw [GysinChernCap.extendCycleGroup_eq_finsum_cycle]
     refine finsum_eq_zero_of_forall_eq_zero fun i ↦ ?_
     rw [show (gysinCycleMapRule C q k L s).cycle = gysinCycleMapComponent C q k L s from rfl,
       gysinCycleMapComponent_of_le C q k L s _ _ _
-        (le_integralComponentAt_of_mem (hin_supp i.2)), smul_zero]
+        (le_integralComponentAt_of_mem (hin_supp i.property)), smul_zero]
     rfl
   -- on the rest the two rules agree
   have hrule_out : (gysinRule C q k L s (firstChernComponentClass C q k L)).extendCycleGroup
       (δ - δin) = gysinCycleMap C q k L s htriv (δ - δin) := by
     refine Subtype.ext (Function.locallyFinsuppWithin.ext fun y ↦ ?_)
-    show _ = ((gysinCycleMapRule C q k L s).extendCycleGroup (δ - δin)).1 y
+    change _ = ((gysinCycleMapRule C q k L s).extendCycleGroup (δ - δin)).val y
     rw [GysinChernCap.extendCycleGroup_eq_finsum_cycle,
       GysinChernCap.extendCycleGroup_eq_finsum_cycle]
     refine finsum_congr fun i ↦ ?_
-    have hnot := not_le_integralComponentAt_of_not_mem (hout_supp i.2)
+    have hnot := not_le_integralComponentAt_of_not_mem (hout_supp i.property)
     rw [show (gysinCycleMapRule C q k L s).cycle = gysinCycleMapComponent C q k L s from rfl,
       show (gysinRule C q k L s (firstChernComponentClass C q k L)).cycle =
         gysinComponentCycle C q k L s (firstChernComponentClass C q k L) from rfl,

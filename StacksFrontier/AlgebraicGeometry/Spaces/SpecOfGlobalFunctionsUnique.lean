@@ -52,14 +52,14 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- **A morphism from an algebraic space into a sheaf is determined on the étale charts.** -/
 theorem hom_ext_of_charts (X : AlgebraicSpaces B S hS)
     {Q : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    (hQ : Presheaf.IsSheaf (BigFppfOver.topology B S hS) Q) {p p' : X.1 ⟶ Q}
-    (h : ∀ V : SmallEtale B S hS X.1, V.1.hom ≫ p = V.1.hom ≫ p') : p = p' := by
+    (hQ : Presheaf.IsSheaf (BigFppfOver.topology B S hS) Q) {p p' : X.obj ⟶ Q}
+    (h : ∀ V : SmallEtale B S hS X.obj, V.obj.hom ≫ p = V.obj.hom ≫ p') : p = p' := by
   let J := BigFppfOver.topology B S hS
   let D := chosenAtlasKernelPair B S hS X
   obtain ⟨hRsh, hUsh, hc⟩ := isCoequalizer_of_surjectiveEtale B S hS D.f D.t D.s D.pullback
     X.property D.surjective D.etale
   let UF : Sheaf J (Type u) := ⟨yoneda.obj D.U, hUsh⟩
-  let XF : Sheaf J (Type u) := ⟨X.1, X.property.isSheaf⟩
+  let XF : Sheaf J (Type u) := ⟨X.obj, X.property.isSheaf⟩
   let QF : Sheaf J (Type u) := ⟨Q, hQ⟩
   let ff : UF ⟶ XF := ⟨D.f⟩
   have _ : Epi ff := Cofork.IsColimit.epi (Classical.choice hc)
@@ -71,11 +71,11 @@ theorem hom_ext_of_charts (X : AlgebraicSpaces B S hS)
 formula.** This is the uniqueness half of
 `AlgebraicGeometry.Space.exists_specMap_of_globalHom`. -/
 theorem specMapOfGlobalHom_unique (X : AlgebraicSpaces B S hS) (A : Type u) [CommRing A]
-    (φ : A →+* globalFunctions B S hS X.1)
-    {p p' : X.1 ⟶ schemePoints B S hS (Spec (CommRingCat.of A))}
-    (hp : ∀ V : SmallEtale B S hS X.1, yonedaEquiv (V.1.hom ≫ p) =
+    (φ : A →+* globalFunctions B S hS X.obj)
+    {p p' : X.obj ⟶ schemePoints B S hS (Spec (CommRingCat.of A))}
+    (hp : ∀ V : SmallEtale B S hS X.obj, yonedaEquiv (V.obj.hom ≫ p) =
       specMapOfGlobalHom A ((globalFunctionsChartRestriction B S hS X V).comp φ))
-    (hp' : ∀ V : SmallEtale B S hS X.1, yonedaEquiv (V.1.hom ≫ p') =
+    (hp' : ∀ V : SmallEtale B S hS X.obj, yonedaEquiv (V.obj.hom ≫ p') =
       specMapOfGlobalHom A ((globalFunctionsChartRestriction B S hS X V).comp φ)) :
     p = p' :=
   hom_ext_of_charts B S hS X (isSheaf_schemePoints B S hS _) fun V =>

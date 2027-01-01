@@ -45,7 +45,7 @@ theorem localEssSurj_twoFibreProductSquare_snd (f : 𝒳 ⟶ 𝒵) (g : 𝒴 ⟶
     (hf : ∀ (U : BigFppfOver B S hS) (t : 𝒵.val.p.Fiber U),
       ∃ R ∈ BigFppfOver.topology B S hS U,
         ∀ ⦃V : BigFppfOver B S hS⦄ ⦃k : V ⟶ U⦄, R.arrows k →
-          ∃ z : 𝒳.val.obj, ∃ φ : (CatFiberedInGroupoids.homFunctor f).obj z ⟶ t.1,
+          ∃ z : 𝒳.val.obj, ∃ φ : (CatFiberedInGroupoids.homFunctor f).obj z ⟶ t.val,
             𝒵.val.p.IsHomLift k φ) :
     ∀ (U : BigFppfOver B S hS) (t : 𝒴.val.p.Fiber U),
       ∃ R ∈ BigFppfOver.topology B S hS U,
@@ -53,15 +53,15 @@ theorem localEssSurj_twoFibreProductSquare_snd (f : 𝒳 ⟶ 𝒵) (g : 𝒴 ⟶
           ∃ z : (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1} f g).pt.val.obj,
             ∃ φ : (CatFiberedInGroupoids.homFunctor
                 (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1} f g).snd).obj z ⟶
-                t.1,
+                t.val,
               𝒴.val.p.IsHomLift k φ := by
   intro U t
-  have hgt : 𝒵.val.p.obj (g.hom.toFunctor.obj t.1) = U :=
-    (Functor.congr_obj g.hom.w t.1).trans t.2
-  obtain ⟨R, hR, hlift⟩ := hf U ⟨g.hom.toFunctor.obj t.1, hgt⟩
+  have hgt : 𝒵.val.p.obj (g.hom.toFunctor.obj t.val) = U :=
+    (Functor.congr_obj g.hom.w t.val).trans t.property
+  obtain ⟨R, hR, hlift⟩ := hf U ⟨g.hom.toFunctor.obj t.val, hgt⟩
   refine ⟨R, hR, fun V k hk => ?_⟩
   obtain ⟨z, φ, hφ⟩ := hlift hk
-  obtain ⟨y', ψ, hψ⟩ := 𝒴.isFiberedInGroupoids.exists_lift k t.1 t.2
+  obtain ⟨y', ψ, hψ⟩ := 𝒴.isFiberedInGroupoids.exists_lift k t.val t.property
   have hgψ : 𝒵.val.p.IsHomLift k (g.hom.toFunctor.map ψ) :=
     BasedFunctor.preserves_isHomLift (F := g.hom) (f := k) (φ := ψ)
   have hcart : 𝒵.val.p.IsStronglyCartesian k (g.hom.toFunctor.map ψ) :=

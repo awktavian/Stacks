@@ -92,10 +92,10 @@ latter is by construction the union of exactly those, so this is `le_sSup`.
 It is needed because the map to the coarse space is not known to reflect the order on opens, so
 `f⁻¹(g W) = W ≤ O = f⁻¹ V` does not by itself give `g W ≤ V`. -/
 theorem exists_preimage_eq_of_sSup_covered' {T Z : TopCat.{u}} (f : T ⟶ Z) (ℬ : Set (Opens T))
-    (g : ℬ → Opens Z) (himage : ∀ W : ℬ, (Opens.map f).obj (g W) = W.1)
+    (g : ℬ → Opens Z) (himage : ∀ W : ℬ, (Opens.map f).obj (g W) = W.val)
     (O : Opens T) (hO : O = sSup {W | W ∈ ℬ ∧ W ≤ O}) :
-    ∃ V : Opens Z, (Opens.map f).obj V = O ∧ ∀ W : ℬ, W.1 ≤ O → g W ≤ V := by
-  refine ⟨sSup {V | ∃ W : ℬ, W.1 ≤ O ∧ g W = V}, ?_, fun W hWO => le_sSup ⟨W, hWO, rfl⟩⟩
+    ∃ V : Opens Z, (Opens.map f).obj V = O ∧ ∀ W : ℬ, W.val ≤ O → g W ≤ V := by
+  refine ⟨sSup {V | ∃ W : ℬ, W.val ≤ O ∧ g W = V}, ?_, fun W hWO => le_sSup ⟨W, hWO, rfl⟩⟩
   refine Opens.ext (Set.ext fun x => ⟨fun hx => ?_, fun hx => ?_⟩)
   · obtain ⟨V, ⟨W, hWO, rfl⟩, hxV⟩ := Opens.mem_sSup.mp hx
     exact hWO ((himage W).le hxV)
@@ -219,45 +219,45 @@ theorem exists_unique_restrictDerivedHom_of_sSup_covered
       (opensMap (pushforwardRingedMap base)).obj V' ≤
         (opensMap (pushforwardRingedMap base)).obj V := fun h => (Opens.map _).monotone h
   have heq : ∀ (V : Opens Z) (hV : V ∈ Set.range imageOpen),
-      (opensMap (pushforwardRingedMap base)).obj V = (hV.choose).1 := fun V hV =>
+      (opensMap (pushforwardRingedMap base)).obj V = (hV.choose).val := fun V hV =>
     (congrArg (opensMap (pushforwardRingedMap base)).obj hV.choose_spec.symm).trans
       (himage hV.choose)
   have hleO : ∀ (V : Opens Z) (hV : V ∈ Set.range imageOpen), V ≤ V₀ →
-      (hV.choose).1 ≤ (Opens.map base).obj V₀ :=
+      (hV.choose).val ≤ (Opens.map base).obj V₀ :=
     fun V hV hVV₀ => (heq V hV).symm.trans_le (hmono hVV₀)
   have hpickle : ∀ (V V' : Opens Z) (hV : V ∈ Set.range imageOpen)
-      (hV' : V' ∈ Set.range imageOpen), V' ≤ V → (hV'.choose).1 ≤ (hV.choose).1 :=
+      (hV' : V' ∈ Set.range imageOpen), V' ≤ V → (hV'.choose).val ≤ (hV.choose).val :=
     fun V V' hV hV' hle => (heq V' hV').symm.trans_le ((hmono hle).trans_eq (heq V hV))
   have hExtB : ∀ V ∈ Set.range imageOpen, ∀ i : ℤ, i < 0 → Subsingleton (ShiftedHom
       ((preimageRestrict (pushforwardRingedMap base) V).obj K)
       ((preimageRestrict (pushforwardRingedMap base) V).obj L) i) := by
     intro V hV i hi
-    have h := hExt (hV.choose).1 (hV.choose).2 i hi
+    have h := hExt (hV.choose).val (hV.choose).property i hi
     rwa [← heq V hV] at h
   have hφB : ∀ (V V' : Opens Z) (hV : V ∈ Set.range imageOpen)
       (hV' : V' ∈ Set.range imageOpen) (hle : V' ≤ V) (hVV₀ : V ≤ V₀),
       RingedSite.restrictDerivedHom (ringedSite X.sheaf)
           ((opensMap (pushforwardRingedMap base)).map hle.hom) K L
           (homCastOpen K L (heq V hV).symm
-            (φ (hV.choose).1 (hV.choose).2 (hleO V hV hVV₀))) =
+            (φ (hV.choose).val (hV.choose).property (hleO V hV hVV₀))) =
         homCastOpen K L (heq V' hV').symm
-          (φ (hV'.choose).1 (hV'.choose).2 (hleO V' hV' (hle.trans hVV₀))) :=
+          (φ (hV'.choose).val (hV'.choose).property (hleO V' hV' (hle.trans hVV₀))) :=
     fun V V' hV hV' hle hVV₀ =>
       (restrictDerivedHom_homCastOpen K L (heq V hV).symm (heq V' hV').symm
         (hpickle V V' hV hV' hle).hom ((opensMap (pushforwardRingedMap base)).map hle.hom)
           _).trans
         (congrArg (homCastOpen K L (heq V' hV').symm)
-          (hφ (hV.choose).1 (hV'.choose).1 (hV.choose).2 (hV'.choose).2
+          (hφ (hV.choose).val (hV'.choose).val (hV.choose).property (hV'.choose).property
             (hpickle V V' hV hV' hle) (hleO V hV hVV₀)))
   obtain ⟨ψ, hψ, huniq⟩ := exists_unique_restrictDerivedHom_of_isBasis
     (pushforwardRingedMap base) hbasis K L hExtB
     (hmap (pushforwardRingedSpace base) (pushforwardRingedMap base)) V₀
     (fun V hV hVV₀ =>
-      homCastOpen K L (heq V hV).symm (φ (hV.choose).1 (hV.choose).2 (hleO V hV hVV₀))) hφB
+      homCastOpen K L (heq V hV).symm (φ (hV.choose).val (hV.choose).property (hleO V hV hVV₀))) hφB
   refine ⟨ψ, fun U hU hUO => ?_, fun ψ' hψ' => huniq ψ' fun V hV hVV₀ =>
     (restrictDerivedHom_homCastOpen K L rfl (heq V hV).symm (hleO V hV hVV₀).hom
       ((opensMap (pushforwardRingedMap base)).map hVV₀.hom) ψ').trans
-      (congrArg (homCastOpen K L (heq V hV).symm) (hψ' _ (hV.choose).2 (hleO V hV hVV₀)))⟩
+      (congrArg (homCastOpen K L (heq V hV).symm) (hψ' _ (hV.choose).property (hleO V hV hVV₀)))⟩
   have hVmem : imageOpen ⟨U, hU⟩ ∈ Set.range imageOpen := ⟨⟨U, hU⟩, rfl⟩
   have hVV₀ : imageOpen ⟨U, hU⟩ ≤ V₀ := hV₀le ⟨U, hU⟩ hUO
   exact (restrictDerivedHom_homCastOpen K L rfl (himage ⟨U, hU⟩)

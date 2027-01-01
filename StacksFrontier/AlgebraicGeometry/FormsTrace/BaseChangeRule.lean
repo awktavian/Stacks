@@ -99,7 +99,7 @@ theorem localTrace_formsMap_of_isPullback [IsAffineHom f] {W : X.Opens} {W' : X'
     IsScalarTower.of_algebraMap_eq fun _ => rfl
   have : IsScalarTower Γ(X, W) Γ(Y, f ⁻¹ᵁ W) Γ(Y', f' ⁻¹ᵁ W') :=
     IsScalarTower.of_algebraMap_eq fun x => by
-      show (a.appLE W W' hW'W ≫ f'.app W').hom x =
+      change (a.appLE W W' hW'W ≫ f'.app W').hom x =
         (f.app W ≫ b.appLE (f ⁻¹ᵁ W) (f' ⁻¹ᵁ W') eW).hom x
       rw [hpo.w]
   have : Algebra.IsPushout Γ(X, W) Γ(Y, f ⁻¹ᵁ W) Γ(X', W') Γ(Y', f' ⁻¹ᵁ W') :=
@@ -190,7 +190,7 @@ theorem IsLocalTrace.isBaseChange (hΘ : Θ.IsLocalTrace) : Θ.IsBaseChange := b
   let ι := {W' : X'.Opens // W' ≤ U' ∧ Stacks.FormsTrace.IsFramedOpen f' W' ∧
     ∃ W : X.Opens, Stacks.FormsTrace.IsFramedOpen f W ∧ W ≤ U ∧ W' ≤ a ⁻¹ᵁ W}
   refine Stacks.BasisRestriction.moduleSheafSection_ext_of_cover
-    (Scheme.absoluteDifferentialForms X' p) (fun i : ι => i.1) (fun i => i.2.1) ?_ _ _ ?_
+    (Scheme.absoluteDifferentialForms X' p) (fun i : ι => i.val) (fun i => i.property.1) ?_ _ _ ?_
   · intro x hx
     obtain ⟨W, hW, hxW, hWU⟩ := (Opens.isBasis_iff_nbhd.mp
       (Stacks.FormsTrace.isBasis_framedOpens f hf)) (hU hx)

@@ -38,7 +38,7 @@ variable {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y} (E : SquareZeroExtension B
 
 /-- The chart thickening `W'` has the underlying space of `W`: the inclusion `W ⟶ W'` is a
 homeomorphism. -/
-theorem isHomeomorph_chartImmersion (W : SmallEtale B S hS X.1) :
+theorem isHomeomorph_chartImmersion (W : SmallEtale B S hS X.obj) :
     IsHomeomorph (chartImmersion B S hS E W) := by
   have hci : _root_.AlgebraicGeometry.IsClosedImmersion (chartImmersion B S hS E W) :=
     (isFirstOrderThickening_chartImmersion B S hS E W).1
@@ -47,7 +47,7 @@ theorem isHomeomorph_chartImmersion (W : SmallEtale B S hS X.1) :
       (isFirstOrderThickening_chartImmersion B S hS E W).isThickening.2⟩
 
 /-- **A site containing `U'` contains `W'` for every étale chart `W ⟶ U`.** -/
-theorem contains_chartThickening_of_hom {U W : SmallEtale B S hS X.1} (g : W ⟶ U)
+theorem contains_chartThickening_of_hom {U W : SmallEtale B S hS X.obj} (g : W ⟶ U)
     (hU : B.Contains (chartThickening B S hS E U)) :
     B.Contains (chartThickening B S hS E W) := by
   have : Etale (chartThickeningMap B S hS E g) := etale_chartThickeningMap B S hS E g
@@ -55,7 +55,7 @@ theorem contains_chartThickening_of_hom {U W : SmallEtale B S hS X.1} (g : W ⟶
     (U := chartScheme W) (chartThickeningMap B S hS E g)
     ((isHomeomorph_chartImmersion E W).homeomorph _).symm
     ((isHomeomorph_chartImmersion E W).homeomorph _).symm.isHomeomorph
-  exact lt_of_le_of_lt hle (max_lt W.obj.left.left.2 hU)
+  exact lt_of_le_of_lt hle (max_lt W.obj.left.left.property hU)
 
 end AlgebraicGeometry.Space.SquareZeroExtension
 

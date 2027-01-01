@@ -81,10 +81,7 @@ noncomputable section
 
 namespace Stacks.SheafOfModules
 
-attribute [local instance 1]
-  Sheaf.hasWeakSheafifyCommRingCat
-  Sheaf.hasSheafifyAddCommGrpCat
-  Sheaf.wEqualsLocallyBijectiveAddCommGrpCat
+attribute [local instance 1] Sheaf.hasWeakSheafifyCommRingCat
 
 variable {T : TopCat.{u}}
   (A B C : CategoryTheory.Sheaf (Opens.grothendieckTopology T) CommRingCat.{u})
@@ -146,12 +143,12 @@ theorem stalk_zigzag_cotangent_mk (z : T)
       (Algebra.Generators.self (ToType (TopCat.Presheaf.stalk B.obj z))
         (ToType (TopCat.Presheaf.stalk C.obj z))).ker)
     (hjf : letI := algebraStalk b.hom z
-      jf.1 = MvPolynomial.C fz)
+      jf.val = MvPolynomial.C fz)
     (x0 : letI := algebraStalk (a ≫ b).hom z
       (Algebra.Generators.self (ToType (TopCat.Presheaf.stalk A.obj z))
         (ToType (TopCat.Presheaf.stalk C.obj z))).ker)
     (hx0 : letI := algebraStalk (a ≫ b).hom z
-      x0.1 = MvPolynomial.X (0 : ToType (TopCat.Presheaf.stalk C.obj z)))
+      x0.val = MvPolynomial.X (0 : ToType (TopCat.Presheaf.stalk C.obj z)))
     (ξ : ToType
       ((stalkAddCommGroupFunctor (Stacks.SheafOfModules.Tensor.ringSheaf.{u, u, u} C) z).obj
         ((naiveCotangentComplex.{u, u, u, u} (Opens.grothendieckTopology T) B C b).cycles
@@ -250,12 +247,12 @@ theorem stalk_connecting_cotangent_mk (z : T)
       (Algebra.Generators.self (ToType (TopCat.Presheaf.stalk B.obj z))
         (ToType (TopCat.Presheaf.stalk C.obj z))).ker)
     (hjf : letI := algebraStalk b.hom z
-      jf.1 = MvPolynomial.C fz)
+      jf.val = MvPolynomial.C fz)
     (x0 : letI := algebraStalk (a ≫ b).hom z
       (Algebra.Generators.self (ToType (TopCat.Presheaf.stalk A.obj z))
         (ToType (TopCat.Presheaf.stalk C.obj z))).ker)
     (hx0 : letI := algebraStalk (a ≫ b).hom z
-      x0.1 = MvPolynomial.X (0 : ToType (TopCat.Presheaf.stalk C.obj z)))
+      x0.val = MvPolynomial.X (0 : ToType (TopCat.Presheaf.stalk C.obj z)))
     (ξ : ToType
       ((stalkAddCommGroupFunctor (Stacks.SheafOfModules.Tensor.ringSheaf.{u, u, u} C) z).obj
         ((naiveCotangentComplex.{u, u, u, u} (Opens.grothendieckTopology T) B C b).cycles

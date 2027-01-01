@@ -264,21 +264,21 @@ private theorem chartAwayEquiv_awayMk_of
           (reesSheafDegreeOne_mem I U a) d
           (DirectSum.of ((reesSheafGradedAlgebra I).sectionPieces (chartSite U).toOpens) d y)
           (of_mem_grading_smul_one (reesSheafGradedAlgebra I) (chartSite U).toOpens y)) =
-      _root_.affineBlowupAlgebra.fraction (S := Localization.Away (a : Γ(X, U.1)))
-        (I.ideal U) (a : Γ(X, U.1)) d
-        ⟨reesPieceAmbient I (d : ℤ) U.1 y,
+      _root_.affineBlowupAlgebra.fraction (S := Localization.Away (a : Γ(X, U.val)))
+        (I.ideal U) (a : Γ(X, U.val)) d
+        ⟨reesPieceAmbient I (d : ℤ) U.val y,
           reesPieceAmbient_mem_affine I (d : ℤ) (Int.natCast_nonneg d) U y⟩ := by
   have hx : reesChartGradedHom I (chartSite U)
       (DirectSum.of ((reesSheafGradedAlgebra I).sectionPieces (chartSite U).toOpens) d y) ∈
-      (AlgebraicGeometry.reesSituation I).sectionRingGrading U.1 d :=
+      (AlgebraicGeometry.reesSituation I).sectionRingGrading U.val d :=
     Graded.map_mem _
       ((reesSheafGradedAlgebra I).of_mem_grading (chartSite U).toOpens y)
   have hx' : reesChartGradedHom I (chartSite U)
       (DirectSum.of ((reesSheafGradedAlgebra I).sectionPieces (chartSite U).toOpens) d y) ∈
-      (AlgebraicGeometry.reesSituation I).sectionRingGrading U.1 (d • 1) := by
+      (AlgebraicGeometry.reesSituation I).sectionRingGrading U.val (d • 1) := by
     simpa using hx
   have h1 := HomogeneousLocalization.Away.map_mk (reesChartGradedInv I (chartSite U))
-    (AlgebraicGeometry.reesDegreeOne I U a).1 (AlgebraicGeometry.reesDegreeOne I U a).2 d
+    (AlgebraicGeometry.reesDegreeOne I U a).val (AlgebraicGeometry.reesDegreeOne I U a).property d
     (reesChartGradedHom I (chartSite U)
       (DirectSum.of ((reesSheafGradedAlgebra I).sectionPieces (chartSite U).toOpens) d y)) hx'
   have h2 := awayMk_reesChartGradedInv_hom I U a y
@@ -287,8 +287,8 @@ private theorem chartAwayEquiv_awayMk_of
   refine Eq.trans (chartAwayEquiv_awayMap I U a _) ?_
   refine Eq.trans (reesToAffineBlowupEquiv_awayMk I U a d _ hx) ?_
   exact congrArg (fun w : ↥(I.ideal U ^ d) =>
-      _root_.affineBlowupAlgebra.fraction (S := Localization.Away (a : Γ(X, U.1)))
-        (I.ideal U) (a : Γ(X, U.1)) d w)
+      _root_.affineBlowupAlgebra.fraction (S := Localization.Away (a : Γ(X, U.val)))
+        (I.ideal U) (a : Γ(X, U.val)) d w)
     (Subtype.ext (reesToBase_reesChartGradedHom_of I U d y))
 
 /-- The image in `Γ(X, U)` of a local section of `ℱ` under `ℱ ⟶ 𝒜_d ⟶ 𝒪_X` is the one
@@ -298,8 +298,8 @@ holds by `rfl`.
 
 This is what makes the two generating families of `map_chartΓIso_ideal_eq_span` agree, the one
 indexed by `↥(ℱ.toSubmodule.obj (op U))` and the one indexed by `Γ(ℱ.toSheafOfModules, U)`. -/
-private theorem reesPieceAmbient_eq_structureAppₗ (s : ℱ.toSubmodule.obj (op U.1)) :
-    reesPieceAmbient I (d : ℤ) U.1 s.1 = structureAppₗ (reesSubmoduleHom I ℱ) U.1 s := rfl
+private theorem reesPieceAmbient_eq_structureAppₗ (s : ℱ.toSubmodule.obj (op U.val)) :
+    reesPieceAmbient I (d : ℤ) U.val s.val = structureAppₗ (reesSubmoduleHom I ℱ) U.val s := rfl
 
 include pres in
 /-- **The second centre, read on the standard blowup chart at `a`.** Its ideal in
@@ -308,14 +308,14 @@ this is the one statement that
 `Stacks.Blowup.comap_reesCentre_eq_exceptionalIdeal_pow_mul_iff` asks of the second centre. -/
 private theorem map_chartΓIso_ideal_eq_span
     (hqc : ((ℱ.toSheafOfModules : X.Modules)).IsQuasicoherent)
-    (hmem : ∀ x : Γ(ℱ.toSheafOfModules, U.1),
-      structureAppₗ (reesSubmoduleHom I ℱ) U.1 x ∈ I.ideal U ^ d) :
+    (hmem : ∀ x : Γ(ℱ.toSheafOfModules, U.val),
+      structureAppₗ (reesSubmoduleHom I ℱ) U.val x ∈ I.ideal U ^ d) :
     Ideal.map (Stacks.BlowUpChartCover.chartΓIso I U a).hom.hom
         (Z.ideal (Stacks.BlowUpChartCover.chartOpen I U a)) =
-      Ideal.span (Set.range fun x : Γ(ℱ.toSheafOfModules, U.1) =>
-        _root_.affineBlowupAlgebra.fraction (S := Localization.Away (a : Γ(X, U.1)))
-          (I.ideal U) (a : Γ(X, U.1)) d
-          ⟨structureAppₗ (reesSubmoduleHom I ℱ) U.1 x, hmem x⟩) := by
+      Ideal.span (Set.range fun x : Γ(ℱ.toSheafOfModules, U.val) =>
+        _root_.affineBlowupAlgebra.fraction (S := Localization.Away (a : Γ(X, U.val)))
+          (I.ideal U) (a : Γ(X, U.val)) d
+          ⟨structureAppₗ (reesSubmoduleHom I ℱ) U.val x, hmem x⟩) := by
   refine Eq.trans (map_chartΓIso_ideal_eq_map_chartAwayEquiv I U a Z) ?_
   refine Eq.trans (congrArg (fun J : Ideal (HomogeneousLocalization.Away
         (((reesSheafGradedAlgebra I).toGradedAlgebra).grading (chartSite U))
@@ -327,10 +327,10 @@ private theorem map_chartΓIso_ideal_eq_span
         (reesSheafDegreeOne_mem I U a)))) ?_
   refine Eq.trans (Ideal.map_span (chartAwayEquiv I U a).toRingHom _) ?_
   exact congrArg Ideal.span ((Set.range_comp _ _).symm.trans
-    (congrArg Set.range (funext fun s => (chartAwayEquiv_awayMk_of I U a s.1).trans
+    (congrArg Set.range (funext fun s => (chartAwayEquiv_awayMk_of I U a s.val).trans
       (congrArg (fun w : ↥(I.ideal U ^ d) =>
-          _root_.affineBlowupAlgebra.fraction (S := Localization.Away (a : Γ(X, U.1)))
-            (I.ideal U) (a : Γ(X, U.1)) d w)
+          _root_.affineBlowupAlgebra.fraction (S := Localization.Away (a : Γ(X, U.val)))
+            (I.ideal U) (a : Γ(X, U.val)) d w)
         (Subtype.ext (reesPieceAmbient_eq_structureAppₗ I ℱ U s))))))
 
 end Chart

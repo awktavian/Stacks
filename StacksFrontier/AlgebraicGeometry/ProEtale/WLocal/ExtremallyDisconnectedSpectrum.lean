@@ -85,7 +85,7 @@ private lemma extremallyDisconnected_subtype_of_isOpen
   have heq : closure U = (Subtype.val : s → X) ⁻¹' closure ((Subtype.val : s → X) '' U) := by
     ext x; exact closure_subtype
   rw [heq]
-  exact hcl.preimage continuous_subtype_val
+  exact hcl.preimage continuous_subtypeVal
 
 private lemma extremallyDisconnected_of_finite_clopen_cover
     {X : Type*} [TopologicalSpace X] {n : ℕ} (s : Fin n → Set X)
@@ -103,7 +103,7 @@ private lemma extremallyDisconnected_of_finite_clopen_cover
     · rintro ⟨i, hx, _⟩; exact hx
   have hclosureopen : ∀ i, IsOpen (closure (U ∩ s i)) := by
     intro i
-    have hUi : IsOpen ((Subtype.val : s i → X) ⁻¹' U) := hU.preimage continuous_subtype_val
+    have hUi : IsOpen ((Subtype.val : s i → X) ⁻¹' U) := hU.preimage continuous_subtypeVal
     have hrel := hed i |>.open_closure ((Subtype.val : s i → X) ⁻¹' U) hUi
     have himage : ((Subtype.val : s i → X) ''
         closure ((Subtype.val : s i → X) ⁻¹' U)) = closure (U ∩ s i) := by
@@ -187,7 +187,7 @@ private lemma pullbackTriplet_tensor_subsingleton
     exact CommRingCat.isPushout_tensorProduct k L K
   let h₀ := (IsPushout.of_hasPushout f₀ g₀).isColimit
   let e : CommRingCat.of (L ⊗[k] K) ≅ T.tensor := by
-    show CommRingCat.of (L ⊗[k] K) ≅ pushout f₀ g₀
+    change CommRingCat.of (L ⊗[k] K) ≅ pushout f₀ g₀
     exact h₀.coconePointUniqueUpToIso hpush.isColimit |>.symm
   exact subsingleton_primeSpectrum_of_ringEquiv e.commRingCatIsoToRingEquiv hTensor
 
@@ -221,10 +221,10 @@ private lemma ulift_quasiFinite_and_finitePresentation
     RingHom.FinitePresentation.of_bijective eB.symm.bijective
   have hfp' : RingHom.FinitePresentation f' := hBfp.comp (hfp.comp hAfp)
   refine ⟨?_, ?_⟩
-  · show Algebra.QuasiFinite A' B'
+  · change Algebra.QuasiFinite A' B'
     rw [← RingHom.quasiFinite_algebraMap, ← hmap]
     exact hqf'
-  · show Algebra.FinitePresentation A' B'
+  · change Algebra.FinitePresentation A' B'
     rw [← RingHom.finitePresentation_algebraMap, ← hmap]
     exact hfp'
 
@@ -421,7 +421,7 @@ private lemma split_reduced_pullback_point_product_homeomorph_snd
       (pullback f g).nilradical.subschemeι ≫ pullback.snd f g)
     (hq₂ : e.hom ≫ Sigma.desc (fun _ : Fin m ↦ 𝟙 X.nilradical.subscheme) = q)
     (p : {p : Y × X // f.base p.1 = g.base p.2}) :
-    (split_reduced_pullback_point_product_homeomorph f g hsub e p).2 = p.1.2 := by
+    (split_reduced_pullback_point_product_homeomorph f g hsub e p).2 = p.val.2 := by
   let hpull := pullback_points_homeomorph_of_residueTensor_subsingleton f g hsub
   let hred := nilradicalSubschemeHomeomorph (pullback f g)
   let he := schemeIsoHomeomorph e
@@ -433,7 +433,7 @@ private lemma split_reduced_pullback_point_product_homeomorph_snd
   let a : ↑((pullback f g).nilradical.subscheme) := hred t
   let b : ↑C := he a
   let z : Σ _ : Fin m, X.nilradical.subscheme := hcoprod.symm b
-  show hnilX.symm z.2 = p.1.2
+  change hnilX.symm z.2 = p.val.2
   have hq : e.hom ≫ (Sigma.desc (fun _ : Fin m ↦ 𝟙 X.nilradical.subscheme) ≫
       X.nilradical.subschemeι) =
       (pullback f g).nilradical.subschemeι ≫ pullback.snd f g := by
@@ -449,32 +449,32 @@ private lemma split_reduced_pullback_point_product_homeomorph_snd
         (fun _ : Fin m ↦ X.nilradical.subscheme) i x
     rw [← hcoprod.apply_symm_apply b, hz]
     rcases z with ⟨i, x⟩
-    show ((Sigma.ι (fun _ : Fin m ↦ X.nilradical.subscheme) i ≫
+    change ((Sigma.ι (fun _ : Fin m ↦ X.nilradical.subscheme) i ≫
       Sigma.desc (fun _ : Fin m ↦ 𝟙 X.nilradical.subscheme) ≫
       X.nilradical.subschemeι).base x) = X.nilradical.subschemeι x
-    rw [← Category.assoc, Sigma.ι_desc]
+    rw [← Category.assoc, Sigma.ι_comp_desc]
     simp
   have hq'' :
       X.nilradical.subschemeι (z.2) =
-        X.nilradical.subschemeι (hnilX p.1.2) := by
+        X.nilradical.subschemeι (hnilX p.val.2) := by
     calc
       X.nilradical.subschemeι (z.2) =
         (Sigma.desc (fun _ : Fin m ↦ 𝟙 X.nilradical.subscheme) ≫
           X.nilradical.subschemeι).base b := hqpoint.symm
       _ = (pullback.snd f g).base t := by
-            show ((e.hom ≫ Sigma.desc (fun _ : Fin m ↦ 𝟙 X.nilradical.subscheme) ≫
+            change ((e.hom ≫ Sigma.desc (fun _ : Fin m ↦ 𝟙 X.nilradical.subscheme) ≫
               X.nilradical.subschemeι).base a) = _
             simpa [a, hred, nilradicalSubschemeHomeomorph_subschemeι] using hq'
-      _ = p.1.2 := by
+      _ = p.val.2 := by
             have hpair := congrArg Subtype.val (hpull.apply_symm_apply p)
-            change ((pullback.fst f g).base t, (pullback.snd f g).base t) = p.1 at hpair
+            change ((pullback.fst f g).base t, (pullback.snd f g).base t) = p.val at hpair
             exact congrArg Prod.snd hpair
-      _ = X.nilradical.subschemeι (hnilX p.1.2) :=
-            (nilradicalSubschemeHomeomorph_subschemeι X p.1.2).symm
-  have hpoints : z.2 = hnilX p.1.2 := X.nilradical.subschemeι.isEmbedding.injective hq''
+      _ = X.nilradical.subschemeι (hnilX p.val.2) :=
+            (nilradicalSubschemeHomeomorph_subschemeι X p.val.2).symm
+  have hpoints : z.2 = hnilX p.val.2 := X.nilradical.subschemeι.isEmbedding.injective hq''
   calc
-    hnilX.symm z.2 = hnilX.symm (hnilX p.1.2) := congrArg hnilX.symm hpoints
-    _ = p.1.2 := hnilX.symm_apply_apply p.1.2
+    hnilX.symm z.2 = hnilX.symm (hnilX p.val.2) := congrArg hnilX.symm hpoints
+    _ = p.val.2 := hnilX.symm_apply_apply p.val.2
 
 private lemma extremallyDisconnected_preimage_of_split
     {Y X S Z : Type*} [TopologicalSpace Y] [TopologicalSpace X]
@@ -483,19 +483,19 @@ private lemma extremallyDisconnected_preimage_of_split
     (f : Y → Z) (g : X → S) (s : S → Z) (hs : Function.Injective s)
     {n : ℕ}
     (e : {p : Y × X // f p.1 = s (g p.2)} ≃ₜ Σ _ : Fin n, X)
-    (he : ∀ p, (e p).2 = p.1.2)
+    (he : ∀ p, (e p).2 = p.val.2)
     (σ : S → X) (hσ : Continuous σ) (hsec : g ∘ σ = id) :
     ExtremallyDisconnected (f ⁻¹' Set.range s) := by
-  have hx (z : Σ _ : Fin n, S) : (e.symm ⟨z.1, σ z.2⟩).1.2 = σ z.2 := by
+  have hx (z : Σ _ : Fin n, S) : (e.symm ⟨z.1, σ z.2⟩).val.2 = σ z.2 := by
     rw [← he, e.apply_symm_apply]
-  have hbase (z : Σ _ : Fin n, S) : f (e.symm ⟨z.1, σ z.2⟩).1.1 = s z.2 := by
-    rw [(e.symm ⟨z.1, σ z.2⟩).2, hx]
+  have hbase (z : Σ _ : Fin n, S) : f (e.symm ⟨z.1, σ z.2⟩).val.1 = s z.2 := by
+    rw [(e.symm ⟨z.1, σ z.2⟩).property, hx]
     exact congrArg s (congrFun hsec z.2)
   let F : (Σ _ : Fin n, S) → (f ⁻¹' Set.range s) := fun z ↦
-    ⟨(e.symm ⟨z.1, σ z.2⟩).1.1, ⟨z.2, (hbase z).symm⟩⟩
+    ⟨(e.symm ⟨z.1, σ z.2⟩).val.1, ⟨z.2, (hbase z).symm⟩⟩
   have hF : Continuous F := by
     apply Continuous.subtype_mk
-    exact continuous_fst.comp (continuous_subtype_val.comp
+    exact continuous_fst.comp (continuous_subtypeVal.comp
       (e.symm.continuous.comp (continuous_sigma fun _ ↦ continuous_sigmaMk.comp hσ)))
   have hbij : Function.Bijective F := by
     constructor
@@ -521,7 +521,7 @@ private lemma extremallyDisconnected_preimage_of_split
         apply Sigma.ext
         · rfl
         · exact heq_of_eq (he p).symm
-      show (e.symm ⟨(e p).1, σ x⟩).1.1 = y
+      change (e.symm ⟨(e p).1, σ x⟩).val.1 = y
       rw [hp, e.symm_apply_apply]
   exact extremallyDisconnected_of_homeo
     (IsHomeomorph.homeomorph F (isHomeomorph_iff_continuous_bijective.mpr ⟨hF, hbij⟩))
@@ -597,7 +597,7 @@ theorem extremallyDisconnected_primeSpectrum_of_quasiFinite
       ((extremallyDisconnected_tfae (S i)).out 1 2
         (a := ExtremallyDisconnected (S i))
         (b := HasContinuousSectionFromCompactT2 (S i))).mp inferInstance
-    obtain ⟨σ, hσ, hσg⟩ := hsec g.base g.continuous hsurj.1
+    obtain ⟨σ, hσ, hσg⟩ := hsec g.base g.continuous hsurj.surj
     exact extremallyDisconnected_preimage_of_split f.base g.base (s i).base
       (s i).isEmbedding.injective ep hep σ hσ hσg
   have hEDY : ExtremallyDisconnected Y := by

@@ -136,21 +136,21 @@ lemma isPullback_id_toSpecΓ_of_isOpenImmersion (U V : Scheme.{u}) (f : U ⟶ V)
   let I := { g : Γ(V, ⊤) // IsAffineOpen (V.basicOpen g) ∧
     V.basicOpen g ≤ f.opensRange }
   let 𝒰 : U.OpenCover := U.openCoverOfIsOpenCover
-    (fun i : I ↦ U.basicOpen (f.appTop i.1)) <| top_le_iff.mp fun x _ ↦ by
+    (fun i : I ↦ U.basicOpen (f.appTop i.val)) <| top_le_iff.mp fun x _ ↦ by
       obtain ⟨_, ⟨_, ⟨g, hg, rfl⟩, rfl⟩, hxg, hgr⟩ :=
         (Scheme.IsQuasiAffine.isBasis_basicOpen V).exists_subset_of_mem_open
-          (show f x ∈ f.opensRange by simp) f.opensRange.2
+          (show f x ∈ f.opensRange by simp) f.opensRange.is_open'
       refine TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨g, hg, hgr⟩, ?_⟩
       rwa [← Scheme.preimage_basicOpen_top]
   apply Scheme.isPullback_of_openCover (𝟙 U) U.toSpecΓ (f ≫ V.toSpecΓ)
     (Spec.map f.appTop) 𝒰
   intro i
-  have hWaff : IsAffine (U.basicOpen (f.appTop i.1)) :=
+  have hWaff : IsAffine (U.basicOpen (f.appTop i.val)) :=
     (IsAffine.iff_of_isIso (f.isoImage _ ≪≫
-      V.isoOfEq (image_basicOpen_appTop_of_le_opensRange f i.2.2)).hom).2 i.2.1
-  have := isIso_toSpecΓ_restrict_basicOpen U (f.appTop i.1) hWaff
-  have hRangeU : ((U.basicOpen (f.appTop i.1)).ι ≫ U.toSpecΓ).opensRange =
-      PrimeSpectrum.basicOpen (f.appTop i.1) :=
+      V.isoOfEq (image_basicOpen_appTop_of_le_opensRange f i.property.2)).hom).2 i.property.1
+  have := isIso_toSpecΓ_restrict_basicOpen U (f.appTop i.val) hWaff
+  have hRangeU : ((U.basicOpen (f.appTop i.val)).ι ≫ U.toSpecΓ).opensRange =
+      PrimeSpectrum.basicOpen (f.appTop i.val) :=
     opensRange_eq_of_isIso_morphismRestrict U.toSpecΓ _
       (U.isoOfEq (U.toSpecΓ_preimage_basicOpen _).symm)
       (by rw [← Category.assoc, Scheme.isoOfEq_hom_ι])
@@ -170,8 +170,8 @@ lemma isPullback_id_toSpecΓ_of_isOpenImmersion (U V : Scheme.{u}) (f : U ⟶ V)
   apply IsOpenImmersion.isPullback
   · simp only [Category.assoc, ← Scheme.toSpecΓ_naturality, hfactor]
   · change Spec.map f.appTop ⁻¹ᵁ
-      ((U.basicOpen (f.appTop i.1)).ι ≫ f ≫ V.toSpecΓ).opensRange = _
-    rw [opensRange_basicOpen_ι_comp_toSpecΓ f i.2.1 i.2.2, SpecMap_preimage_basicOpen]
+      ((U.basicOpen (f.appTop i.val)).ι ≫ f ≫ V.toSpecΓ).opensRange = _
+    rw [opensRange_basicOpen_ι_comp_toSpecΓ f i.property.1 i.property.2, SpecMap_preimage_basicOpen]
     simp only [hfactor, Category.assoc, Scheme.Hom.opensRange_comp_of_isIso]
     exact hRangeU.symm
 

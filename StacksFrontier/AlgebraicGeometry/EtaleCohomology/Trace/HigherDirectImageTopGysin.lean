@@ -54,12 +54,12 @@ variable {B : BigEtaleSite.{u}} {ℓ : ℕ} [Fact ℓ.Prime]
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.1 S.property)
-      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.1 T.property)
+  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 
 /-- **The Gysin map of `R² g_!` along a divisor finite étale over the base** (cohomological
@@ -77,36 +77,36 @@ def LAdicSheaf.HigherDirectImageTopGysinInput (R : LAdicSheaf.HigherDirectImageF
     Prop :=
   ∀ (k : Type u) [Field k] [Fintype k] (p n : ℕ) [Fact p.Prime] [CharP k p],
     Fintype.card k = p ^ n → ℓ ≠ p → ∀ (U W : B.Scheme)
-    [IsNoetherian U.1] [IsNoetherian W.1] [IsReduced W.1] (g : U ⟶ W)
+    [IsNoetherian U.obj] [IsNoetherian W.obj] [IsReduced W.obj] (g : U ⟶ W)
     [LocallyOfFiniteType (B.inclusion.map g)]
     [QuasiCompact (B.inclusion.map g)] [IsSeparated (B.inclusion.map g)]
     [SmoothOfRelativeDimension 1 (B.inclusion.map g)] [IsAffineHom (B.inclusion.map g)]
-    (fW : W.1 ⟶ Spec (.of k)) [LocallyOfFiniteType fW] [QuasiCompact fW] [IsSeparated fW],
-    IrreducibleSpace W.1 → Nonempty U.1 →
-    ∃ (Z : W.1 → Finset (closedPoints U.1)) (d : closedPoints U.1 → ℕ),
-      (∀ (w : W.1) (z : closedPoints U.1), z ∈ Z w → (B.inclusion.map g).base z.1 = w) ∧
+    (fW : W.obj ⟶ Spec (.of k)) [LocallyOfFiniteType fW] [QuasiCompact fW] [IsSeparated fW],
+    IrreducibleSpace W.obj → Nonempty U.obj →
+    ∃ (Z : W.obj → Finset (closedPoints U.obj)) (d : closedPoints U.obj → ℕ),
+      (∀ (w : W.obj) (z : closedPoints U.obj), z ∈ Z w → (B.inclusion.map g).base z.val = w) ∧
       ∀ G : LAdicSheaf.{u, u + 1} B U ℓ, G.IsLisse →
-      ∃ (V : B.Scheme) (jV : V ⟶ W), IsOpenImmersion (B.inclusion.map jV) ∧ Nonempty V.1 ∧
-        ∀ (V' U' : B.Scheme) [IsNoetherian V'.1] [IsNoetherian U'.1] (jV' : V' ⟶ V)
+      ∃ (V : B.Scheme) (jV : V ⟶ W), IsOpenImmersion (B.inclusion.map jV) ∧ Nonempty V.obj ∧
+        ∀ (V' U' : B.Scheme) [IsNoetherian V'.obj] [IsNoetherian U'.obj] (jV' : V' ⟶ V)
           (jU : U' ⟶ U) (g' : U' ⟶ V') [LocallyOfFiniteType (B.inclusion.map g')]
           [QuasiCompact (B.inclusion.map g')] [IsSeparated (B.inclusion.map g')]
           (jg' : CompactificationOf (Over.mk (B.inclusion.map g'))),
           IsOpenImmersion (B.inclusion.map jV') →
           IsPullback (B.inclusion.map jU) (B.inclusion.map g') (B.inclusion.map g)
             (B.inclusion.map (jV' ≫ jV)) →
-          ∀ (fV' : V'.1 ⟶ Spec (.of k)) [LocallyOfFiniteType fV'],
+          ∀ (fV' : V'.obj ⟶ Spec (.of k)) [LocallyOfFiniteType fV'],
           ∃ K : LAdicSheaf.{u, u + 1} B V' ℓ, K.IsLisse ∧
-            ∀ (w : closedPoints V'.1) (m : ℕ), 1 ≤ m →
+            ∀ (w : closedPoints V'.obj) (m : ℕ), 1 ≤ m →
               LinearMap.trace ℚ_[ℓ] _ (LAdicSheaf.rationalStalkFrobenius B V' ℓ
-                  (R g' jg' (LAdicSheaf.inverseImage jU G) 2) w.1
-                  (finite_residueField fV' w.1 w.2) ^ m) +
-                LinearMap.trace ℚ_[ℓ] _ (LAdicSheaf.rationalStalkFrobenius B V' ℓ K w.1
-                  (finite_residueField fV' w.1 w.2) ^ m) =
-              (Nat.card (V'.1.residueField w.1) : ℚ_[ℓ]) ^ m *
-                ∑ z ∈ Z ((B.inclusion.map (jV' ≫ jV)).base w.1),
+                  (R g' jg' (LAdicSheaf.inverseImage jU G) 2) w.val
+                  (finite_residueField fV' w.val w.property) ^ m) +
+                LinearMap.trace ℚ_[ℓ] _ (LAdicSheaf.rationalStalkFrobenius B V' ℓ K w.val
+                  (finite_residueField fV' w.val w.property) ^ m) =
+              (Nat.card (V'.obj.residueField w.val) : ℚ_[ℓ]) ^ m *
+                ∑ z ∈ Z ((B.inclusion.map (jV' ≫ jV)).base w.val),
                   if d z ∣ m then (d z : ℚ_[ℓ]) * LinearMap.trace ℚ_[ℓ] _
-                    (LAdicSheaf.rationalStalkFrobenius B U ℓ G z.1
-                      (finite_residueField (B.inclusion.map g ≫ fW) z.1 z.2) ^ (m / d z))
+                    (LAdicSheaf.rationalStalkFrobenius B U ℓ G z.val
+                      (finite_residueField (B.inclusion.map g ≫ fW) z.val z.property) ^ (m / d z))
                   else 0
 
 /-- If `a + b` and `a' + b'` are `q ^ m · ∑_{z ∈ Z, d z ∣ m} d z · t z (m / d z)` and the same sum
@@ -158,18 +158,18 @@ public theorem LAdicSheaf.higherDirectImageTopRealizableInput_of_gysinInput
   obtain ⟨V₁, j₁, ho₁, hn₁, h₁⟩ := hZ G hG
   obtain ⟨V₂, j₂, ho₂, hn₂, h₂⟩ := hZ G' hG'
   obtain ⟨V₃, j₃, ho₃, hn₃, h₃⟩ :=
-    hL U W g G' hG' ⟨(B.inclusion.map g).base (Classical.arbitrary U.1)⟩
+    hL U W g G' hG' ⟨(B.inclusion.map g).base (Classical.arbitrary U.obj)⟩
   let O : (B.inclusion.obj W).Opens := (B.inclusion.map j₁).opensRange ⊓
     (B.inclusion.map j₂).opensRange ⊓ (B.inclusion.map j₃).opensRange
-  have hOB : B.Contains O.toScheme := (Scheme.size_le_of_isOpenImmersion O.ι).trans_lt W.2
+  have hOB : B.Contains O.toScheme := (Scheme.size_le_of_isOpenImmersion O.ι).trans_lt W.property
   let V : B.Scheme := B.obj O.toScheme hOB
   let jV : V ⟶ W := ObjectProperty.homMk O.ι
   have hjV : B.inclusion.map jV = O.ι := rfl
   have hne : ∀ (X : B.Scheme) (j : X ⟶ W) [IsOpenImmersion (B.inclusion.map j)],
-      Nonempty X.1 → ((B.inclusion.map j).opensRange : Set (B.inclusion.obj W)).Nonempty :=
-    fun X j _ hX => ⟨_, (Classical.arbitrary X.1), rfl⟩
+      Nonempty X.obj → ((B.inclusion.map j).opensRange : Set (B.inclusion.obj W)).Nonempty :=
+    fun X j _ hX => ⟨_, (Classical.arbitrary X.obj), rfl⟩
   have : IrreducibleSpace (B.inclusion.obj W) := hW
-  have hVne : Nonempty V.1 := by
+  have hVne : Nonempty V.obj := by
     obtain ⟨w, hw⟩ := nonempty_preirreducible_inter
       (((B.inclusion.map j₁).opensRange ⊓ (B.inclusion.map j₂).opensRange).isOpen)
       ((B.inclusion.map j₃).opensRange.isOpen)

@@ -49,15 +49,15 @@ variable (B : BigEtaleSite.{u}) (ℓ : ℕ) [Fact ℓ.Prime]
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.1 S.property)
-      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.1 T.property)
+  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  {X : B.Scheme} [IsNoetherian X.1]
-  {k : Type u} [Field k] [Fintype k] (f : X.1 ⟶ Spec (.of k)) [LocallyOfFiniteType f]
+  {X : B.Scheme} [IsNoetherian X.obj]
+  {k : Type u} [Field k] [Fintype k] (f : X.obj ⟶ Spec (.of k)) [LocallyOfFiniteType f]
   [QuasiCompact f] [IsSeparated f] (j : CompactificationOf (Over.mk f)) {kbar₁ kbar₂ : Type u}
   [Field kbar₁] [Algebra k kbar₁] [Field kbar₂] [Algebra k kbar₂] (σ : kbar₁ ≃ₐ[k] kbar₂) (i : ℤ)
 
@@ -82,6 +82,7 @@ private theorem comp_symm_trans_trans_hom_eq {C : Type*} [Category C]
   comp_trans_hom_eq_trans_hom_comp _ _ _ _ _ _ _ (comp_symm_hom_eq_symm_hom_comp _ _ _ _ h₁)
     (comp_trans_hom_eq_trans_hom_comp _ _ _ _ _ _ _ h₂ h₃)
 
+omit [Fintype k] [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] in
 /-- **The identification is natural in the ℓ-adic sheaf.** -/
 public theorem LAdicSheaf.geometricCompactlySupportedCohomologySystemAlgEquivIso_hom_naturality
     {F G : LAdicSheaf.{u, u + 1} B X ℓ} (φ : F ⟶ G) :
@@ -106,6 +107,7 @@ public theorem LAdicSheaf.geometricCompactlySupportedCohomologySystemAlgEquivIso
 
 variable (p q : ℕ) [Fact p.Prime] [CharP k p] (hcard : Fintype.card k = p ^ q)
 
+omit [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] in
 /-- **The identification carries `π_X^*` over `k̄₂` to `π_X^*` over `k̄₁`** on the inverse
 systems. -/
 public theorem LAdicSheaf.geometricCompactlySupportedCohomologySystemAlgEquivIso_hom_frobenius
@@ -139,6 +141,7 @@ public def LAdicSheaf.rationalGeometricCompactlySupportedCohomologyAlgEquivIso
   (rationalLim.{u + 1} (ℓ := ℓ)).mapIso
     (LAdicSheaf.geometricCompactlySupportedCohomologySystemAlgEquivIso B ℓ f j σ i F)
 
+omit [Fintype k] [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] in
 /-- The rational identification is natural in the ℓ-adic sheaf. -/
 public theorem LAdicSheaf.rationalGeometricCompactlySupportedCohomologyAlgEquivIso_hom_naturality
     {F G : LAdicSheaf.{u, u + 1} B X ℓ} (φ : F ⟶ G) :
@@ -151,6 +154,7 @@ public theorem LAdicSheaf.rationalGeometricCompactlySupportedCohomologyAlgEquivI
   map_comp_map_eq_of_comp_eq (rationalLim.{u + 1} (ℓ := ℓ)) _ _ _ _
     (LAdicSheaf.geometricCompactlySupportedCohomologySystemAlgEquivIso_hom_naturality B ℓ f j σ i φ)
 
+omit [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] in
 /-- The rational identification carries `π_X^*` over `k̄₂` to `π_X^*` over `k̄₁`. -/
 public theorem LAdicSheaf.rationalGeometricCompactlySupportedCohomologyAlgEquivIso_hom_frobenius
     (F : LAdicSheaf.{u, u + 1} B X ℓ) :
@@ -176,11 +180,12 @@ public def LAdicSheaf.CoefficientSheaf.rationalAlgEquivLinearEquiv :
   LAdicSheaf.CoefficientSheaf.rationalLinearEquivOfCommute F F f f j j kbar₂ kbar₁ i i E
     (LAdicSheaf.rationalGeometricCompactlySupportedCohomologyAlgEquivIso B ℓ f j σ i
       F.toLAdicSheaf).toLinearEquiv
-    (fun o v => congrArg (fun t => t.hom v)
-      (LAdicSheaf.rationalGeometricCompactlySupportedCohomologyAlgEquivIso_hom_naturality B ℓ f j σ
-        i (F.act o)))
+    (fun o v => by
+      have h := LAdicSheaf.rationalGeometricCompactlySupportedCohomologyAlgEquivIso_hom_naturality B
+        ℓ f j σ i (F.act o).asHom
+      exact congrArg (fun t => t.hom v) h)
 
-omit [Algebra ℚ_[ℓ] E] in
+omit [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] [Algebra ℚ_[ℓ] E] in
 /-- The `E`-linear identification carries `π_X^*` over `k̄₂` to `π_X^*` over `k̄₁`. -/
 public theorem LAdicSheaf.CoefficientSheaf.rationalAlgEquivLinearEquiv_frobenius
     (v : LAdicSheaf.rationalGeometricCompactlySupportedCohomology B X ℓ f j kbar₂

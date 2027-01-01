@@ -99,7 +99,7 @@ variable {Z' : BigAffineFppf B S hS}
 include hu in
 /-- The square from the representing object along `z'` into `Yᵢ` and `Z` commutes over `Y₀`. -/
 theorem mapOfComp_condition (i : D.LaterIndex) :
-    R'.p i ≫ D.Y.map (homOfLE i.2).op = yoneda.map (R'.q i ≫ u) ≫ z := by
+    R'.p i ≫ D.Y.map (homOfLE i.property).op = yoneda.map (R'.q i ≫ u) ≫ z := by
   rw [Functor.map_comp, Category.assoc, hu]
   exact (R'.isPullback i).w
 
@@ -233,7 +233,7 @@ variable (D) {Z' : BigAffineFppf B S hS}
 /-- The representing object along `X₀ ⟶ Y₀` at stage `j` gives a cartesian square over
 `D.p₀`. -/
 theorem stageModel_isPullback (j : D.LaterIndex) :
-    IsPullback (R.p j) (yoneda.map (R.q j) ≫ e₀.hom) (D.Y.map (homOfLE j.2).op) D.p₀ :=
+    IsPullback (R.p j) (yoneda.map (R.q j) ≫ e₀.hom) (D.Y.map (homOfLE j.property).op) D.p₀ :=
   (R.isPullback j).of_iso (Iso.refl _) (Iso.refl _) e₀ (Iso.refl _) (by simp) (by simp)
     (by simp) (by simp)
 
@@ -246,8 +246,8 @@ theorem limitModel_isPullback :
 
 /-- **The stages of a situation with affine `X₀` are represented**: the representing object of
 `Yⱼ ×_{Y₀} X₀` represents `Xⱼ`. -/
-def stageModelIso (j : D.LaterIndex) : yoneda.obj (R.W.obj (op j)) ≅ D.Xᵢ j.1 j.2 :=
-  (D.stageModel_isPullback e₀ R j).isoIsPullback _ _ (D.stage_isPullback j.1 j.2)
+def stageModelIso (j : D.LaterIndex) : yoneda.obj (R.W.obj (op j)) ≅ D.Xᵢ j.val j.property :=
+  (D.stageModel_isPullback e₀ R j).isoIsPullback _ _ (D.stage_isPullback j.val j.property)
 
 /-- **The limit of a situation with affine `X₀` is represented.** -/
 def limitModelIso : yoneda.obj R.c.pt ≅ D.X :=
@@ -256,13 +256,13 @@ def limitModelIso : yoneda.obj R.c.pt ≅ D.X :=
 /-- `stageModelIso` followed by `D.toYᵢ` is the projection of the representation to `Yⱼ`. -/
 @[reassoc (attr := simp)]
 theorem stageModelIso_hom_toYᵢ (j : D.LaterIndex) :
-    (D.stageModelIso e₀ R j).hom ≫ D.toYᵢ j.1 j.2 = R.p j :=
+    (D.stageModelIso e₀ R j).hom ≫ D.toYᵢ j.val j.property = R.p j :=
   IsPullback.isoIsPullback_hom_fst _ _ _ _
 
 /-- `stageModelIso` followed by `D.toX₀` is the projection of the representation to `X₀`. -/
 @[reassoc (attr := simp)]
 theorem stageModelIso_hom_toX₀ (j : D.LaterIndex) :
-    (D.stageModelIso e₀ R j).hom ≫ D.toX₀ j.1 j.2 = yoneda.map (R.q j) ≫ e₀.hom :=
+    (D.stageModelIso e₀ R j).hom ≫ D.toX₀ j.val j.property = yoneda.map (R.q j) ≫ e₀.hom :=
   IsPullback.isoIsPullback_hom_snd _ _ _ _
 
 /-- `limitModelIso` followed by `D.toLimit` is the projection of the vertex to the limit of the
@@ -280,9 +280,9 @@ theorem limitModelIso_hom_toInitial :
 
 /-- The representations of the stages are compatible with the transitions. -/
 theorem stageModelIso_hom_fᵢⱼ {j k : D.LaterIndex} (h : j ≤ k) :
-    (D.stageModelIso e₀ R k).hom ≫ D.fᵢⱼ j.1 k.1 j.2 k.2 h =
+    (D.stageModelIso e₀ R k).hom ≫ D.fᵢⱼ j.val k.val j.property k.property h =
       yoneda.map (R.W.map (homOfLE h).op) ≫ (D.stageModelIso e₀ R j).hom := by
-  refine (D.stage_isPullback j.1 j.2).hom_ext ?_ ?_
+  refine (D.stage_isPullback j.val j.property).hom_ext ?_ ?_
   · rw [Category.assoc, D.fᵢⱼ_toYᵢ, stageModelIso_hom_toYᵢ_assoc, Category.assoc,
       stageModelIso_hom_toYᵢ, R.map_p]
     rfl
@@ -291,9 +291,9 @@ theorem stageModelIso_hom_fᵢⱼ {j k : D.LaterIndex} (h : j ≤ k) :
 
 /-- The representation of the limit is compatible with the projections. -/
 theorem limitModelIso_hom_fᵢ (j : D.LaterIndex) :
-    (D.limitModelIso e₀ R).hom ≫ D.fᵢ j.1 j.2 =
+    (D.limitModelIso e₀ R).hom ≫ D.fᵢ j.val j.property =
       yoneda.map (R.c.π.app (op j)) ≫ (D.stageModelIso e₀ R j).hom := by
-  refine (D.stage_isPullback j.1 j.2).hom_ext ?_ ?_
+  refine (D.stage_isPullback j.val j.property).hom_ext ?_ ?_
   · rw [Category.assoc, D.fᵢ_toYᵢ, limitModelIso_hom_toLimit_assoc, Category.assoc,
       stageModelIso_hom_toYᵢ, R.π_p]
   · rw [Category.assoc, D.fᵢ_toX₀, limitModelIso_hom_toInitial, Category.assoc,

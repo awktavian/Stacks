@@ -24,6 +24,17 @@ deformation in the proof of [Stacks Project, Tag 0D1K].
 * `AlgebraicGeometry.Space.deformationTensorLinearIdealIso`: the ideal of the restriction is
   `𝒪_{X₀} ⊗_k 𝔪_A`.
 
+## Implementation notes
+
+`AlgebraicGeometry.Space.deformationTensorAlgebraExtension_incl_baseRingTensorSection` reads the
+transported inclusion through `Deformation.AlgebraExtension.incl_transportKernel`, and its section
+identity off the equation of morphisms
+`AlgebraicGeometry.Space.baseRingTensorSection_deformationTensorIdealIso_inv` through
+`SheafOfModules.val_app_val_app_eq_of_comp_eq`. Unfolding the composite on sections instead
+(`SheafOfModules.comp_val_app_apply`) leaves the kernel two spellings of the sections of
+`AlgebraicGeometry.Space.deformationTensorIdealIso`, over `deformationThickening` and over
+`deformationFibreSpace`, which it can only identify by unfolding that isomorphism on sections.
+
 ## References
 
 * [Stacks Project, Tag 0D1K](https://stacks.math.columbia.edu/tag/0D1K)
@@ -94,9 +105,9 @@ namespace AlgebraicGeometry.Space
 /-- **The inclusion of the kernel of the extension of a first-order thickening** is the inclusion
 `𝒞_{Z/X} ⟶ i⁻¹𝒪_X` of `AlgebraicGeometry.Space.conormalInverseImageι`, on sections. -/
 theorem firstOrderAlgebraExtension_incl (B : BigFppfSite.{u}) (S : Scheme.{u})
-    (hS : B.Contains S) {X Y : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
-    (hZ : IsFirstOrderThickening B S hS X Z.1) (g : X ⟶ Y)
-    {U : (SmallEtale B S hS Z.1.toFunctor)ᵒᵖ}
+    (hS : B.Contains S) {X Y : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
+    (hZ : IsFirstOrderThickening B S hS X Z.val) (g : X ⟶ Y)
+    {U : (SmallEtale B S hS Z.val.toFunctor)ᵒᵖ}
     (m : (conormalModule B S hS X Z).val.obj U) :
     (firstOrderAlgebraExtension B S hS Z hZ g).incl m =
       (show ToType ((structureRingSheafInverseImage B S hS
@@ -104,7 +115,7 @@ theorem firstOrderAlgebraExtension_incl (B : BigFppfSite.{u}) (S : Scheme.{u})
         (conormalInverseImageι B S hS Z hZ).val.app U m) := by
   unfold firstOrderAlgebraExtension
   exact Deformation.AlgebraExtension.incl_ofKernelInclusion.{u, u + 1, u}
-    (J := SmallEtale.topology B S hS Z.1.toFunctor) _ _ _ _ _ _ _ _ _ _ _ _ _
+    (J := SmallEtale.topology B S hS Z.val.toFunctor) _ _ _ _ _ _ _ _ _ _ _ _ _
 
 end AlgebraicGeometry.Space
 
@@ -122,7 +133,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- The closed fibre `Z = X' ×_{Spec A} Spec k` of a deformation, as an algebraic space. -/
 abbrev deformationFibreSpace : AlgebraicSpaces B S hS :=
-  ⟨(deformationThickening B S hS x hsq).1.toFunctor, (deformationThickening B S hS x hsq).2.1⟩
+  ⟨(deformationThickening B S hS x hsq).val.toFunctor,
+      (deformationThickening B S hS x hsq).property.1⟩
 
 /-- The projection `Z ⟶ Spec k` of the closed fibre of a deformation, read on the base of `x₀`. -/
 abbrev deformationFibreBaseProjection :
@@ -155,7 +167,7 @@ with its ideal read through `AlgebraicGeometry.Space.deformationTensorIdealIso`.
 def deformationTensorAlgebraExtension {Y : AlgebraicSpaces B S hS}
     (g : deformationSpace B S hS x ⟶ Y) :
     Deformation.AlgebraExtension
-      (J := SmallEtale.topology B S hS (deformationThickening B S hS x hsq).1.toFunctor)
+      (J := SmallEtale.topology B S hS (deformationThickening B S hS x hsq).val.toFunctor)
       (structureSharpInverseImage B S hS
         (subspaceInclusion B S hS _ (deformationThickening B S hS x hsq) ≫ g))
       ((baseRingTensorModule B S hS (deformationFibreSpace B S hS x hsq)
@@ -180,8 +192,8 @@ theorem baseRingTensorSection_deformationTensorIdealIso_inv
         (preimageIdealSection B S hS (deformationStructureMap B S hS x)
           (rangeSubspace B S hS (deformationBaseImmersion B S hS x)
             (isClosedImmersion_deformationBaseImmersion B S hS x hsq))
-          ⟨a.1, (closedSubspaceBaseIdeal_rangeSubspace B S hS (deformationBaseImmersion B S hS x)
-            (isClosedImmersion_deformationBaseImmersion B S hS x hsq)).symm ▸ a.2⟩) :=
+          ⟨a.val, (closedSubspaceBaseIdeal_rangeSubspace B S hS (deformationBaseImmersion B S hS x)
+            (isClosedImmersion_deformationBaseImmersion B S hS x hsq)).symm ▸ a.property⟩) :=
   baseRingTensorSection_conormalModulePreimageSquareZeroIso_inv B S hS
     (deformationStructureMap B S hS x) (deformationBaseImmersion B S hS x)
     (isClosedImmersion_deformationBaseImmersion B S hS x hsq)
@@ -194,7 +206,8 @@ theorem deformationTensorAlgebraExtension_kernelInclusion {Y : AlgebraicSpaces B
     (g : deformationSpace B S hS x ⟶ Y) :
     (deformationTensorAlgebraExtension B S hS x hsq g).kernelInclusion =
       (SheafOfModules.restrictScalars
-        ((sheafCompose (SmallEtale.topology B S hS (deformationThickening B S hS x hsq).1.toFunctor)
+        ((sheafCompose
+            (SmallEtale.topology B S hS (deformationThickening B S hS x hsq).val.toFunctor)
           (forget₂ CommRingCat.{u} RingCat.{u})).map
           (firstOrderAlgebraExtension B S hS (deformationThickening B S hS x hsq)
             (isFirstOrderThickening_deformationThickening B S hS x hsq) g).reduction)).map
@@ -211,7 +224,7 @@ theorem deformationTensorAlgebraExtension_kernelInclusion {Y : AlgebraicSpaces B
 theorem deformationTensorAlgebraExtension_incl_baseRingTensorSection
     {Y : AlgebraicSpaces B S hS} (g : deformationSpace B S hS x ⟶ Y)
     (a : deformationBaseKernel B S hS x hsq)
-    {U : (SmallEtale B S hS (deformationThickening B S hS x hsq).1.toFunctor)ᵒᵖ} :
+    {U : (SmallEtale B S hS (deformationThickening B S hS x hsq).val.toFunctor)ᵒᵖ} :
     (deformationTensorAlgebraExtension B S hS x hsq g).incl
         ((baseRingTensorSection B S hS (deformationFibreSpace B S hS x hsq)
           (baseRingHomOfMap (deformationFibreBaseProjection B S hS x hsq))
@@ -225,17 +238,22 @@ theorem deformationTensorAlgebraExtension_incl_baseRingTensorSection
           (preimageIdealSection B S hS (deformationStructureMap B S hS x)
             (rangeSubspace B S hS (deformationBaseImmersion B S hS x)
               (isClosedImmersion_deformationBaseImmersion B S hS x hsq))
-            ⟨a.1, (closedSubspaceBaseIdeal_rangeSubspace B S hS (deformationBaseImmersion B S hS x)
-              (isClosedImmersion_deformationBaseImmersion B S hS x hsq)).symm ▸ a.2⟩)).val.app U
+            ⟨a.val, (closedSubspaceBaseIdeal_rangeSubspace B S hS
+                (deformationBaseImmersion B S hS x)
+              (isClosedImmersion_deformationBaseImmersion B S hS x hsq)).symm ▸
+                  a.property⟩)).val.app U
           (1 : (structureRingSheaf B S hS (deformationFibreSpace B S hS x hsq)).obj.obj U)) := by
-  have h := congrArg (fun t => t.val.app U
-      (1 : (structureRingSheaf B S hS (deformationFibreSpace B S hS x hsq)).obj.obj U))
-    (baseRingTensorSection_deformationTensorIdealIso_inv B S hS x hsq a)
+  refine (Deformation.AlgebraExtension.incl_transportKernel
+    (firstOrderAlgebraExtension B S hS (deformationThickening B S hS x hsq)
+      (isFirstOrderThickening_deformationThickening B S hS x hsq) g)
+    (deformationTensorIdealIso B S hS x hsq) _).trans ?_
   refine (firstOrderAlgebraExtension_incl B S hS (deformationThickening B S hS x hsq)
     (isFirstOrderThickening_deformationThickening B S hS x hsq) g _).trans ?_
   exact congrArg (fun m => (conormalInverseImageι B S hS (deformationThickening B S hS x hsq)
     (isFirstOrderThickening_deformationThickening B S hS x hsq)).val.app U m)
-    ((SheafOfModules.comp_val_app_apply _ _ _ _).symm.trans h)
+    (SheafOfModules.val_app_val_app_eq_of_comp_eq
+      (baseRingTensorSection_deformationTensorIdealIso_inv B S hS x hsq a) U
+      (1 : (structureRingSheaf B S hS (deformationFibreSpace B S hS x hsq)).obj.obj U))
 
 variable {x} (r : (cartesianProperFlatProjection B S hS).obj x.point ⟶
     (cartesianProperFlatProjection B S hS).obj y₀)
@@ -246,7 +264,7 @@ restriction of `AlgebraicGeometry.Space.deformationTensorAlgebraExtension` (for 
 structure morphism `X' ⟶ Spec A ⟶ Spec k`) along `X₀ ≅ Z`, as an extension of
 `f₀⁻¹𝒪_{Spec k}`-algebras of `𝒪_{X₀}`. -/
 def deformationTensorBaseExtension :
-    Deformation.AlgebraExtension (J := SmallEtale.topology B S hS y₀.obj.obj.left.1)
+    Deformation.AlgebraExtension (J := SmallEtale.topology B S hS y₀.obj.obj.left.obj)
       (structureSharpInverseImage B S hS (baseStructureMap B S hS (y₀ := y₀)))
       ((etaleRestrictionModule B S hS (deformationThickeningIso B S hS x hsq).hom
         (isEtale_hom_of_iso B S hS _)).obj

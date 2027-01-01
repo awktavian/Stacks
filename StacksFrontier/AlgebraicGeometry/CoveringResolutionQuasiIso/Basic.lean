@@ -260,6 +260,7 @@ theorem coordPt_hom_ext {p : ℕ} {M : ModuleCat.{max u v w t} (R.obj.obj (op V)
 /-- The differential of the Čech complex, on sections over `V`. -/
 noncomputable def diff (p : ℕ) :
     coordPt.{u, v, w, t} X R U F p V ⟶ coordPt.{u, v, w, t} X R U F (p + 1) V :=
+  haveI := hasProducts_enlarged.{u, v, w, t} X R
   (SheafOfModules.evaluation.{max u v w t} R (op V)).map
     (((cechComplexFunctor U).obj (infPushforwardOpens.{u, v, w, t} X R F)).d p (p + 1))
 

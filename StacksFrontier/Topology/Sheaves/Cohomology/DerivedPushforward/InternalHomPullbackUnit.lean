@@ -170,11 +170,11 @@ attribute [local instance] abelianModulesSheafTensor
 -- the statements below mix them.  `structureSheafRing` is `@[instance_reducible]`, so it is
 -- already unfolded both by instance search and at `implicit` transparency, but its reduct stops
 -- at an explicit-constructor projection while `Tensor.ringSheaf Z.sheaf` reduces to
--- `(sheafCompose _ _).obj Z.sheaf`; the last two Mathlib definitions are the gap between them,
--- and they are the list `…DerivedPushforward.InternalHomPullbackInvertibility` carries for the
--- statements this file applies.
-attribute [local implicit_reducible] structureSheafRing CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf
+-- `(sheafCompose _ _).obj Z.sheaf`; the Mathlib definitions `sheafCompose` and
+-- `SheafedSpace.sheaf` are the gap between them, as for the statements of
+-- `…DerivedPushforward.InternalHomPullbackInvertibility` this file applies.  Mathlib now marks
+-- both `@[implicit_reducible]` itself, so only `structureSheafRing` is listed.
+attribute [local implicit_reducible] structureSheafRing
 
 /-- **Interchange of the two slots of a bifunctor on pairs:** a morphism in the first slot
 followed by one in the second is the other order, both being the image of the pair.
@@ -394,10 +394,10 @@ attribute [local instance] abelianModulesSheafTensor
 
 -- The same two spellings of the structure sheaf as in the namespace above, and the same two
 -- Mathlib definitions that bridge `structureSheafRing`'s explicit-constructor reduct to the
--- `(sheafCompose _ _).obj X.sheaf` one; `…DerivedPushforward.InternalHomStalk`, whose
--- statements the theorem below applies, carries this list for the same reason.
-attribute [local implicit_reducible] structureSheafRing CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf
+-- `(sheafCompose _ _).obj X.sheaf` one, as in `…DerivedPushforward.InternalHomStalk`, whose
+-- statements the theorem below applies.  Mathlib now marks those two `@[implicit_reducible]`
+-- itself, so only `structureSheafRing` is listed.
+attribute [local implicit_reducible] structureSheafRing
 
 open Stacks.Cohomology.DerivedInternalHomPullback
 

@@ -41,7 +41,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The structure morphism of an étale chart to the base is represented by the terminal morphism of
 the site. -/
 theorem chartToSpace_comp_toBaseSpace (Y : AlgebraicSpaces B S hS)
-    (V : SmallEtale B S hS Y.1) :
+    (V : SmallEtale B S hS Y.obj) :
     chartToSpace B S hS Y V ≫ toBaseSpace B S hS Y =
       representedSpaceMap B S hS
         (Over.mkIdTerminal.from (chartFppfObject B S hS Y V)) :=
@@ -49,7 +49,7 @@ theorem chartToSpace_comp_toBaseSpace (Y : AlgebraicSpaces B S hS)
 
 variable (X Y : AlgebraicSpaces B S hS)
     (ψ : RingedToposHom (smallEtaleRingedTopos B S hS X) (smallEtaleRingedTopos B S hS Y))
-    (T : SmallEtale B S hS X.1) (V : SmallEtale B S hS Y.1)
+    (T : SmallEtale B S hS X.obj) (V : SmallEtale B S hS Y.obj)
     (s : smallEtaleChartSheaf B S hS X T ⟶
       ψ.toToposHom.inverseImage.obj (smallEtaleChartSheaf B S hS Y V))
 

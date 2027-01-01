@@ -79,12 +79,12 @@ presentation gives all three.  Purity of `ℱ` relative to `B`, hypothesis (2) o
 `AlgebraicGeometry.Space.IsPureRelative` of this situation. -/
 abbrev fpSourcePrePureSituation (D : ModuleMapSituation.{u, u} B S hS)
     (hf : IsFinitePresentation B S hS D.f.hom)
-    (hFfp : SheafOfModules.IsFinitePresentationOnSite D.F) (y : points B S hS D.Y.1) :
+    (hFfp : SheafOfModules.IsFinitePresentationOnSite D.F) (y : points B S hS D.Y.obj) :
     PrePureSituation.{u, u} B S hS where
-  X := D.X.1
-  Y := D.Y.1
-  hX := D.X.2
-  hY := D.Y.2
+  X := D.X.obj
+  Y := D.Y.obj
+  hX := D.X.property
+  hY := D.Y.property
   f := D.f.hom
   finiteType := isFiniteType_of_isFinitePresentation B S hS hf
   decent := isDecent_of_isFinitePresentation B S hS D.f hf
@@ -97,7 +97,7 @@ abbrev fpSourcePrePureSituation (D : ModuleMapSituation.{u, u} B S hS)
 purity situation of the source is that of the target of the kernel situation, on the nose. -/
 theorem fpSourcePrePureSituation_eq_kernelSituation (D : ModuleMapSituation.{u, u} B S hS)
     (hf : IsFinitePresentation B S hS D.f.hom)
-    (hFfp : SheafOfModules.IsFinitePresentationOnSite D.F) (y : points B S hS D.Y.1) :
+    (hFfp : SheafOfModules.IsFinitePresentationOnSite D.F) (y : points B S hS D.Y.obj) :
     D.fpSourcePrePureSituation hf hFfp y =
       (D.kernelSituation).fpTargetPrePureSituation hf hFfp y :=
   rfl
@@ -118,8 +118,8 @@ theorem isoLocusRepresentation_of_isPureRelative
     (D : ModuleMapSituation.{u, u} B S hS)
     (hf : IsFinitePresentation B S hS D.f.hom)
     (hFfp : SheafOfModules.IsFinitePresentationOnSite D.F)
-    (hFflat : _root_.AlgebraicGeometry.Space.IsFlatOver B S hS D.X.2 D.f.hom D.F)
-    (hpure : ∀ y : points B S hS D.Y.1, IsPureRelative (D.fpSourcePrePureSituation hf hFfp y))
+    (hFflat : _root_.AlgebraicGeometry.Space.IsFlatOver B S hS D.X.property D.f.hom D.F)
+    (hpure : ∀ y : points B S hS D.Y.obj, IsPureRelative (D.fpSourcePrePureSituation hf hFfp y))
     [Epi D.u] :
     D.IsoLocusRepresentation :=
   D.isoLocusRepresentation_of_kernelSituation

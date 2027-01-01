@@ -92,10 +92,11 @@ theorem pushoutGluing_spec_of_isThickeningHom :
     let hatlas : HasThickeningAffineAtlases B S hS :=
       hasThickeningAffineAtlases_of_chartLift B S hS (hasEtaleChartLifts B S hS)
     letI := hasPushout_of_isThickening_of_isAffineHom B S hS hatlas i f hi hf
-    (∀ Z : Over (pushout i f), Z.left.1.IsRepresentable →
-        ((pushoutBaseChangeFunctor B S hS hatlas i f hi hf).obj Z).obj.left.left.1.IsRepresentable ∧
+    (∀ Z : Over (pushout i f), Z.left.obj.IsRepresentable →
         ((pushoutBaseChangeFunctor B S hS hatlas i f hi hf).obj
-          Z).obj.right.left.1.IsRepresentable) ∧
+            Z).obj.left.left.obj.IsRepresentable ∧
+        ((pushoutBaseChangeFunctor B S hS hatlas i f hi hf).obj
+          Z).obj.right.left.obj.IsRepresentable) ∧
       Nonempty (pushoutGluingFunctor B S hS hatlas i f hi hf ⊣
         pushoutBaseChangeFunctor B S hS hatlas i f hi hf) ∧
       (∀ T : pushoutGluingData B S hS i f,
@@ -107,9 +108,9 @@ theorem pushoutGluing_spec_of_isThickeningHom :
               T.obj.left.hom ≫ pushout.inr i f ∧
             u' ≫ ((pushoutGluingFunctor B S hS hatlas i f hi hf).obj T).hom =
               T.obj.right.hom ≫ pushout.inl i f) ∧
-      (∀ T : pushoutGluingData B S hS i f, T.obj.left.left.1.IsRepresentable →
-        T.obj.right.left.1.IsRepresentable →
-        ((pushoutGluingFunctor B S hS hatlas i f hi hf).obj T).left.1.IsRepresentable) :=
+      (∀ T : pushoutGluingData B S hS i f, T.obj.left.left.obj.IsRepresentable →
+        T.obj.right.left.obj.IsRepresentable →
+        ((pushoutGluingFunctor B S hS hatlas i f hi hf).obj T).left.obj.IsRepresentable) :=
   pushoutGluing_spec_of_chartLift (hasEtaleChartLifts B S hS) i f hi hf
 
 /-- **[Stacks Project, Tag 07W3].** Let `i : X ⟶ X'` be a thickening of algebraic spaces over
@@ -192,8 +193,8 @@ theorem exists_etaleChartCube
     (hi : IsThickeningHom B S hS i) (hf : IsAffineHom B S hS f.hom) :
     ∃ (U U' V P : BigFppfOver B S hS) (Y' : AlgebraicSpaces B S hS)
       (aY : X' ⟶ Y') (bY : Y ⟶ Y') (k : U ⟶ U') (g : U ⟶ V) (aP : U' ⟶ P) (bP : V ⟶ P)
-      (p : yoneda.obj U ⟶ X.1) (p' : yoneda.obj U' ⟶ X'.1) (q : yoneda.obj V ⟶ Y.1)
-      (r : yoneda.obj P ⟶ Y'.1),
+      (p : yoneda.obj U ⟶ X.obj) (p' : yoneda.obj U' ⟶ X'.obj) (q : yoneda.obj V ⟶ Y.obj)
+      (r : yoneda.obj P ⟶ Y'.obj),
       IsPushout i f aY bY ∧
       IsPushout ((BigFppfOver.toScheme B S hS).map k) ((BigFppfOver.toScheme B S hS).map g)
         ((BigFppfOver.toScheme B S hS).map aP) ((BigFppfOver.toScheme B S hS).map bP) ∧
@@ -225,9 +226,9 @@ theorem exists_etaleChartCube_gluingData
     ∃ (U₁ U₁' V₁ G₁ : BigFppfOver B S hS) (G : AlgebraicSpaces B S hS)
       (aG : T.obj.right.left ⟶ G) (bG : T.obj.left.left ⟶ G) (k : U₁ ⟶ U₁') (g : U₁ ⟶ V₁)
       (aG₁ : U₁' ⟶ G₁) (bG₁ : V₁ ⟶ G₁)
-      (p : yoneda.obj U₁ ⟶ (pullback T.obj.right.hom i).1)
-      (p' : yoneda.obj U₁' ⟶ T.obj.right.left.1)
-      (q : yoneda.obj V₁ ⟶ T.obj.left.left.1) (r : yoneda.obj G₁ ⟶ G.1),
+      (p : yoneda.obj U₁ ⟶ (pullback T.obj.right.hom i).obj)
+      (p' : yoneda.obj U₁' ⟶ T.obj.right.left.obj)
+      (q : yoneda.obj V₁ ⟶ T.obj.left.left.obj) (r : yoneda.obj G₁ ⟶ G.obj),
       IsPushout (pullback.fst T.obj.right.hom i)
         (CategoryTheory.PushoutGluing.sourceMap i f T) aG bG ∧
       IsPushout ((BigFppfOver.toScheme B S hS).map k) ((BigFppfOver.toScheme B S hS).map g)

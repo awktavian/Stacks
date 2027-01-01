@@ -52,7 +52,7 @@ the same endpoints: arrows between opens are unique. -/
 theorem TopCat.Presheaf.map_map_apply_of_subsingleton {Z : TopCat.{u}}
     (F : Z.Presheaf TopCommRingCat.{u}) {U V W : Opens Z} (f : op U ⟶ op V) (g : op V ⟶ op W)
     (i : op U ⟶ op W) (x : (F.obj (op U)).α) :
-    (F.map g).1 ((F.map f).1 x) = (F.map i).1 x := by
+    (F.map g).val ((F.map f).val x) = (F.map i).val x := by
   rw [show i = f ≫ g from Quiver.Hom.unop_inj (Subsingleton.elim _ _), F.map_comp]
   rfl
 
@@ -61,17 +61,18 @@ over `V` to the restriction of a global section `y`, so does `α = β`. -/
 theorem PresheafedSpace.c_app_apply_eq_of_eq {X Y : PresheafedSpace TopCommRingCat.{u}}
     {α β : X ⟶ Y} (h : α = β) (V : Opens Y) (x : (Y.presheaf.obj (op V)).α)
     (y : (X.presheaf.obj (op ⊤)).α)
-    (hβ : (β.c.app (op V)).1 x = (X.presheaf.map (homOfLE le_top).op).1 y) :
-    (α.c.app (op V)).1 x = (X.presheaf.map (homOfLE le_top).op).1 y := by
+    (hβ : (β.c.app (op V)).val x = (X.presheaf.map (homOfLE le_top).op).val y) :
+    (α.c.app (op V)).val x = (X.presheaf.map (homOfLE le_top).op).val y := by
   subst h
   exact hβ
 
 /-- The components of a morphism of presheafed spaces commute with restriction, elementwise. -/
 theorem PresheafedSpace.c_app_map_homOfLE_apply {X Y : PresheafedSpace TopCommRingCat.{u}}
     (f : X ⟶ Y) {V W : Opens Y} (hVW : V ≤ W) (x : (Y.presheaf.obj (op W)).α) :
-    (f.c.app (op V)).1 ((Y.presheaf.map (homOfLE hVW).op).1 x) =
-      (X.presheaf.map (homOfLE ((Opens.map f.base).monotone hVW)).op).1 ((f.c.app (op W)).1 x) :=
-  congrArg (fun φ => φ.1 x) (f.c.naturality (homOfLE hVW).op)
+    (f.c.app (op V)).val ((Y.presheaf.map (homOfLE hVW).op).val x) =
+      (X.presheaf.map
+          (homOfLE ((Opens.map f.base).monotone hVW)).op).val ((f.c.app (op W)).val x) :=
+  congrArg (fun φ => φ.val x) (f.c.naturality (homOfLE hVW).op)
 
 section ChartSection
 
@@ -89,19 +90,19 @@ noncomputable def spfChartSection : TopCommRingCat.of A.α ⟶ X.presheaf.obj (o
 
 /-- The chart sends the section attached to `a` to the restriction of `a`. -/
 theorem spfChartHom_c_app_spfChartSection (a : A.α) :
-    ((spfChartHom hA e).toHom.c.app (op U)).1 ((spfChartSection hA e).1 a) =
-      ((spfLTRS A.α hA).presheaf.map (homOfLE le_top).op).1 ((spfGammaHom A.α).1 a) :=
-  congrArg (fun g => g.1 (((spfLTRS A.α hA).presheaf.map (homOfLE le_top).op).1
-      ((spfGammaHom A.α).1 a)))
+    ((spfChartHom hA e).toHom.c.app (op U)).val ((spfChartSection hA e).val a) =
+      ((spfLTRS A.α hA).presheaf.map (homOfLE le_top).op).val ((spfGammaHom A.α).val a) :=
+  congrArg (fun g => g.val (((spfLTRS A.α hA).presheaf.map (homOfLE le_top).op).val
+      ((spfGammaHom A.α).val a)))
     (IsIso.inv_hom_id (I := isIso_spfChartHom_c_app hA e (le_refl U))
       ((spfChartHom hA e).toHom.c.app (op U)))
 
 /-- The chart sends the restriction of the section attached to `a` to an open inside the chart to
 the restriction of `a`. -/
 theorem spfChartHom_c_app_res_spfChartSection {V : Opens X} (hV : V ≤ U) (a : A.α) :
-    ((spfChartHom hA e).toHom.c.app (op V)).1 ((X.presheaf.map (homOfLE hV).op).1
-      ((spfChartSection hA e).1 a)) =
-      ((spfLTRS A.α hA).presheaf.map (homOfLE le_top).op).1 ((spfGammaHom A.α).1 a) := by
+    ((spfChartHom hA e).toHom.c.app (op V)).val ((X.presheaf.map (homOfLE hV).op).val
+      ((spfChartSection hA e).val a)) =
+      ((spfLTRS A.α hA).presheaf.map (homOfLE le_top).op).val ((spfGammaHom A.α).val a) := by
   rw [PresheafedSpace.c_app_map_homOfLE_apply, spfChartHom_c_app_spfChartSection]
   exact TopCat.Presheaf.map_map_apply_of_subsingleton _ _ _ _ _
 
@@ -120,13 +121,13 @@ theorem not_exists_isCutOutOn_isFundamentalSystemOfIdealsOfDefinitionOn {X : LTR
     (hker : ((IdealSheaf.ker p).ideal U₀ : Set (X.presheaf.obj (op U₀)).α) ∈ nhds 0)
     (ht : ∀ L : Ideal (X.presheaf.obj (op U₁)).α, IsOpen (L : Set (X.presheaf.obj (op U₁)).α) →
       ∃ (η : Opens X) (_ : η ≤ U₀) (hη₁ : η ≤ U₁), ∃ t ∈ L,
-        (p.toHom.c.app (op η)).1 ((X.presheaf.map (homOfLE hη₁).op).1 t) ≠ 0) :
+        (p.toHom.c.app (op η)).val ((X.presheaf.map (homOfLE hη₁).op).val t) ≠ 0) :
     ¬ ∃ 𝒮 : Set (IdealSheaf X), (∀ I ∈ 𝒮, I.IsCutOutOn 𝒜) ∧
         IsFundamentalSystemOfIdealsOfDefinitionOn 𝒮 𝒜 := by
   rintro ⟨𝒮, hC, hfund⟩
   obtain ⟨J, hJ, hJU⟩ := (hfund.2 U₀ hU₀).mem_iff.mp hker
   obtain ⟨η, hη₀, hη₁, t, htL, htne⟩ := ht (J.ideal U₁) (hfund.1 J hJ U₁ hU₁).1
-  have hres : (X.presheaf.map (homOfLE hη₁).op).1 t ∈ J.ideal η := J.map_mem hη₁ htL
+  have hres : (X.presheaf.map (homOfLE hη₁).op).val t ∈ J.ideal η := J.map_mem hη₁ htL
   exact htne (((hC J hJ) U₀ hU₀ η hη₀ _).mp hres T p hp fun s hs =>
     IdealSheaf.mem_ker_iff.mp (hJU hs))
 
@@ -140,25 +141,25 @@ open PowerSeries (X C)
 
 /-- A morphism of topological rings which is an isomorphism is injective. -/
 theorem _root_.TopCommRingCat.injective_of_isIso {B B' : TopCommRingCat.{u}} (f : B ⟶ B')
-    [IsIso f] : Function.Injective f.1 :=
+    [IsIso f] : Function.Injective f.val :=
   (ConcreteCategory.bijective_of_isIso f).1
 
 /-- The section of `𝒪_D` over the copy `U false` attached to `X ^ M`. -/
 noncomputable def sec (M : ℕ) : (D.presheaf.obj (op (U false))).α :=
-  (spfChartSection (isPreAdmissible BouquetRing.R) (e false)).1 (X ^ M)
+  (spfChartSection (isPreAdmissible BouquetRing.R) (e false)).val (X ^ M)
 
 /-- The copy `false` sends the restriction of `sec M` to the restriction of `X ^ M`. -/
 theorem h_false_c_app_res_sec {V : Opens D} (hV : V ≤ U false) (M : ℕ) :
-    ((h false).toHom.c.app (op V)).1 ((D.presheaf.map (homOfLE hV).op).1 (sec M)) =
-      (Y.presheaf.map (homOfLE le_top).op).1 ((spfGammaHom A.α).1 (X ^ M)) :=
+    ((h false).toHom.c.app (op V)).val ((D.presheaf.map (homOfLE hV).op).val (sec M)) =
+      (Y.presheaf.map (homOfLE le_top).op).val ((spfGammaHom A.α).val (X ^ M)) :=
   spfChartHom_c_app_res_spfChartSection _ _ hV _
 
 /-- The automorphism `σ n` sends the restriction of `a` to the restriction of `a(X - ε n)`. -/
 theorem σ_c_app_res (n : ℕ) (V : Opens Y) (a : A.α) :
-    ((σ n).hom.toHom.c.app (op V)).1 ((Y.presheaf.map (homOfLE le_top).op).1
-      ((spfGammaHom A.α).1 a)) =
-      (Y.presheaf.map (homOfLE le_top).op).1
-        ((spfGammaHom A.α).1 (subst (BouquetRing.ε n) (isNilpotent_ε n) a)) :=
+    ((σ n).hom.toHom.c.app (op V)).val ((Y.presheaf.map (homOfLE le_top).op).val
+      ((spfGammaHom A.α).val a)) =
+      (Y.presheaf.map (homOfLE le_top).op).val
+        ((spfGammaHom A.α).val (subst (BouquetRing.ε n) (isNilpotent_ε n) a)) :=
   aut_hom_c_app_res _ _ V a
 
 /-- The substitution `X ↦ X - ε n` sends `X ^ M` to `(X - ε n) ^ M`. -/
@@ -168,24 +169,24 @@ theorem subst_X_pow (n M : ℕ) :
 
 /-- The composite `k n ≫ σ n ≫ h false` on the restriction of `sec M` to `η n`. -/
 theorem k_σ_h_false_c_app_res_sec (n M : ℕ) :
-    ((k n ≫ (σ n).hom ≫ h false).toHom.c.app (op (η n))).1
-      ((D.presheaf.map (homOfLE (η_le_U false n)).op).1 (sec M)) =
-      (((Y.restrict W).restrict (disjointGlueCover pt n)).presheaf.map (homOfLE le_top).op).1
-        (((k n).toHom.c.app (op ⊤)).1
-          ((spfGammaHom A.α).1 ((X - C (BouquetRing.ε n)) ^ M))) := by
-  change ((k n).toHom.c.app _).1 (((σ n).hom.toHom.c.app _).1
-    (((h false).toHom.c.app (op (η n))).1
-      ((D.presheaf.map (homOfLE (η_le_U false n)).op).1 (sec M)))) = _
+    ((k n ≫ (σ n).hom ≫ h false).toHom.c.app (op (η n))).val
+      ((D.presheaf.map (homOfLE (η_le_U false n)).op).val (sec M)) =
+      (((Y.restrict W).restrict (disjointGlueCover pt n)).presheaf.map (homOfLE le_top).op).val
+        (((k n).toHom.c.app (op ⊤)).val
+          ((spfGammaHom A.α).val ((X - C (BouquetRing.ε n)) ^ M))) := by
+  change ((k n).toHom.c.app _).val (((σ n).hom.toHom.c.app _).val
+    (((h false).toHom.c.app (op (η n))).val
+      ((D.presheaf.map (homOfLE (η_le_U false n)).op).val (sec M)))) = _
   rw [h_false_c_app_res_sec, σ_c_app_res, subst_X_pow]
   exact PresheafedSpace.c_app_map_homOfLE_apply (k n).toHom le_top _
 
 /-- **The key computation.** The copy `true` sends the restriction to `η n` of the section
 `sec M`, defined through the copy `false`, to the restriction of `(X - ε n) ^ M`. -/
 theorem h_true_c_app_res_sec (n M : ℕ) :
-    ((h true).toHom.c.app (op (η n))).1 ((D.presheaf.map (homOfLE (η_le_U false n)).op).1
+    ((h true).toHom.c.app (op (η n))).val ((D.presheaf.map (homOfLE (η_le_U false n)).op).val
       (sec M)) =
-      (Y.presheaf.map (homOfLE le_top).op).1
-        ((spfGammaHom A.α).1 ((X - C (BouquetRing.ε n)) ^ M)) := by
+      (Y.presheaf.map (homOfLE le_top).op).val
+        ((spfGammaHom A.α).val ((X - C (BouquetRing.ε n)) ^ M)) := by
   set V' := (Opens.map (h true).toHom.base).obj (η n) with hV'
   have hsub : (V' : Set Y) ⊆ Set.range (k n).toHom.base := by
     rw [range_k, hV', map_h_η]
@@ -196,7 +197,7 @@ theorem h_true_c_app_res_sec (n M : ℕ) :
   refine (PresheafedSpace.c_app_apply_eq_of_eq (congrArg Hom.toHom (k_comp_h_true n)) (η n) _ _
     (k_σ_h_false_c_app_res_sec n M)).trans ?_
   exact (PresheafedSpace.c_app_map_homOfLE_apply (k n).toHom (le_top : V' ≤ ⊤)
-    ((spfGammaHom A.α).1 ((X - C (BouquetRing.ε n)) ^ M))).symm
+    ((spfGammaHom A.α).val ((X - C (BouquetRing.ε n)) ^ M))).symm
 
 /-- The point `Spec (R⟦X⟧/(X)) ⟶ D` of the copy `true` at the ideal of definition `(X)`. -/
 noncomputable def pointTrue : schemeToLTRSObj (Spec (spfQuotient A.α (idealX BouquetRing.R))) ⟶ D :=
@@ -217,8 +218,8 @@ theorem ker_pointTrue_mem_nhds :
 /-- The point at `(X)` does not kill the restriction of `(X - ε) ^ M` to `pt n`, written over any
 open equal to `pt n`, as soon as `M ≤ n`. -/
 theorem pointX_c_app_res_ne_zero {n M : ℕ} (hM : M ≤ n) {V : Opens Y} (hV : V = pt n) :
-    ((pointX BouquetRing.R).toHom.c.app (op V)).1 ((Y.presheaf.map (homOfLE le_top).op).1
-      ((spfGammaHom A.α).1 ((X - C (BouquetRing.ε n)) ^ M))) ≠ 0 := by
+    ((pointX BouquetRing.R).toHom.c.app (op V)).val ((Y.presheaf.map (homOfLE le_top).op).val
+      ((spfGammaHom A.α).val ((X - C (BouquetRing.ε n)) ^ M))) ≠ 0 := by
   subst hV
   exact pointX_c_app_spfBasicOpen_res_X_sub_C_pow_ne_zero _ _ M
     (BouquetRing.algebraMap_ε_pow_ne_zero hM)
@@ -226,19 +227,19 @@ theorem pointX_c_app_res_ne_zero {n M : ℕ} (hM : M ≤ n) {V : Opens Y} (hV : 
 /-- **The obstruction.** The point `pointTrue` does not kill the restriction to `η n` of the
 section `sec M`, defined through the other copy, as soon as `M ≤ n`. -/
 theorem pointTrue_c_app_res_sec_ne_zero {n M : ℕ} (hM : M ≤ n) :
-    (pointTrue.toHom.c.app (op (η n))).1
-      ((D.presheaf.map (homOfLE (η_le_U false n)).op).1 (sec M)) ≠ 0 := by
-  change ((pointX BouquetRing.R).toHom.c.app (op ((Opens.map (h true).toHom.base).obj (η n)))).1
-    (((h true).toHom.c.app (op (η n))).1
-      ((D.presheaf.map (homOfLE (η_le_U false n)).op).1 (sec M))) ≠ 0
+    (pointTrue.toHom.c.app (op (η n))).val
+      ((D.presheaf.map (homOfLE (η_le_U false n)).op).val (sec M)) ≠ 0 := by
+  change ((pointX BouquetRing.R).toHom.c.app (op ((Opens.map (h true).toHom.base).obj (η n)))).val
+    (((h true).toHom.c.app (op (η n))).val
+      ((D.presheaf.map (homOfLE (η_le_U false n)).op).val (sec M))) ≠ 0
   rw [h_true_c_app_res_sec]
   exact pointX_c_app_res_ne_zero hM (map_h_η true n)
 
 /-- Every open ideal of the sections over `U false` contains `sec M` for some `M`. -/
 theorem exists_sec_mem (L : Ideal (D.presheaf.obj (op (U false))).α)
     (hL : IsOpen (L : Set (D.presheaf.obj (op (U false))).α)) : ∃ M, sec M ∈ L := by
-  have hc := (spfChartSection (isPreAdmissible BouquetRing.R) (e false)).2
-  have hpre : (spfChartSection (isPreAdmissible BouquetRing.R) (e false)).1 ⁻¹' (L : Set _) ∈
+  have hc := (spfChartSection (isPreAdmissible BouquetRing.R) (e false)).property
+  have hpre : (spfChartSection (isPreAdmissible BouquetRing.R) (e false)).val ⁻¹' (L : Set _) ∈
       nhds (0 : A.α) :=
     (hL.preimage hc).mem_nhds (by simp)
   obtain ⟨M, hM⟩ := (isAdic_iff.mp (isAdic_span_X BouquetRing.R)).2 _ hpre

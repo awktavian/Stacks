@@ -71,6 +71,10 @@ simplicial identity is part of a statement.
 * [Stacks Project, Tag 09WE](https://stacks.math.columbia.edu/tag/09WE)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.hasLeftDerivedFunctor_pullbackOnHomotopy_spacesEtaleRingedToposHom
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -163,9 +167,6 @@ namespace AlgebraicGeometry.Space
 
 universe u
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 open Stacks.Cohomology.DerivedPullbackOfToposHom Stacks.CategoryTheory.Hypercovering
 open AlgebraicGeometry.Space.SimplicialSpacesEtaleSite (spacesEtaleRingedToposHom)
 
@@ -179,7 +180,7 @@ sheaves. At `X = D.space T` this is
 `AlgebraicGeometry.Space.ComplexesSituation.HasQuasicoherentCohomology`. -/
 def IsSmallEtaleQuasicoherentComplex (X : AlgebraicSpaces B S hS) (E : derivedModules B S hS X) :
     Prop :=
-  ∀ n : ℤ, ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) n).obj
+  ∀ n : ℤ, ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property) n).obj
     E).IsQuasicoherentOnSite
 
 /-- The derived category of modules on the spaces-étale site of `X`, with sections in

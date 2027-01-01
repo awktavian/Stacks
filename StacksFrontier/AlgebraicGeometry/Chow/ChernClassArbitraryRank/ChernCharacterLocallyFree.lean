@@ -94,7 +94,7 @@ theorem list_prod_homComponent_totalChernClassOfModule_eq_zero [CompactSpace X] 
     ρ.down f)
   congr 1
   refine List.ofFn_inj.2 (funext fun j ↦ ?_)
-  show TotalChowClass.res _ rfl (TotalChowClass.homComponent _ _) = _
+  change TotalChowClass.res _ rfl (TotalChowClass.homComponent _ _) = _
   rw [TotalChowClass.res_homComponent, res_totalChernClassOfModule_rankLocus]
 
 /-- The list form: a product of at least `m` Chern classes of positive degree vanishes when
@@ -137,7 +137,7 @@ theorem exists_homComponent_totalChernClassOfModule_eq_zero [CompactSpace X] :
   rcases isEmpty_or_nonempty (rankLociFamily E ρ : Scheme.{u}) with h | ⟨⟨x⟩⟩
   · have := TotalChowClass.subsingleton_of_isEmpty (C := C) ((rankLociFamily E ρ).ι ≫ sX)
     exact Subsingleton.elim _ _
-  · have hρ : ρ.down ≤ R := hR ⟨x.1, (mem_rankLocus E).1 x.2⟩
+  · have hρ : ρ.down ≤ R := hR ⟨x.val, (mem_rankLocus E).1 x.property⟩
     refine TotalChowClass.ext fun p ↦ ?_
     rw [TotalChowClass.homComponent_apply]
     split_ifs with hp
@@ -258,7 +258,7 @@ theorem exists_chernPolynomialClass_powerSumChernPolynomial_eq_zero [CompactSpac
     fun k ↦ chernProductSubgroup C sX E ⌈(k : ℚ) / R'⌉₊ with hA
   have : SetLike.GradedMonoid A :=
     { one_mem := by
-        show (1 : TotalChowClass C sX) ∈ chernProductSubgroup C sX E ⌈((0 : ℕ) : ℚ) / R'⌉₊
+        change (1 : TotalChowClass C sX) ∈ chernProductSubgroup C sX E ⌈((0 : ℕ) : ℚ) / R'⌉₊
         simp only [Nat.cast_zero, zero_div, Nat.ceil_zero]
         exact list_prod_mem_chernProductSubgroup C sX E [] (by simp) le_rfl
       mul_mem := fun i j a b ha hb ↦ by
@@ -286,7 +286,7 @@ theorem exists_chernPolynomialClass_powerSumChernPolynomial_eq_zero [CompactSpac
     omega⟩
   rw [coe_powerSumChernPolynomial_succ, chernPolynomialClass_rename_some]
   have hmem := commEval_mem (commute_homComponent_totalChernClassOfModule_pnat C sX E) hw
-    (powerSumPolynomial (q + 1)).2
+    (powerSumPolynomial (q + 1)).property
   refine eq_zero_of_mem_chernProductSubgroup C sX E hm
     (chernProductSubgroup_antitone C sX E ?_ hmem)
   have h1 : (m : ℚ) ≤ ((q + 1 : ℕ) : ℚ) / R' := by
@@ -319,8 +319,8 @@ theorem commEval_powerSumPolynomial {R : Type*} [Ring R] {c : ℕ+ → R}
       commEval hc (powerSumPolynomial p : MvPolynomial ℕ+ ℤ) = newtonPowerSum r c p := by
   intro p
   induction p using Nat.case_strong_induction_on with
-  | hz => intro hp; omega
-  | hi p ih =>
+  | zero => intro hp; omega
+  | succ p ih =>
     intro _
     have hC : ∀ n : ℤ, commEval hc (C n) = (n : R) := fun n ↦ eq_intCast ((commEval hc).comp C) n
     rw [newtonPowerSum_succ, coe_powerSumPolynomial_succ, map_add, map_sum]
@@ -372,7 +372,7 @@ theorem rankTotalClass_apply_zero_eq_rankClassOfLocallyFree :
   have h := TotalChowClass.res_rfl_apply (rankLocus E r).ι (rankTotalClass C sX E) 0
   rw [rankTotalClass, res_rankFunctionClass_rankLocus] at h
   refine h.symm.trans ?_
-  show (r : ℤ) • (1 : TotalChowClass C ((rankLocus E r).ι ≫ sX)) 0 = _
+  change (r : ℤ) • (1 : TotalChowClass C ((rankLocus E r).ι ≫ sX)) 0 = _
   rw [TotalChowClass.one_apply_zero]
   rfl
 

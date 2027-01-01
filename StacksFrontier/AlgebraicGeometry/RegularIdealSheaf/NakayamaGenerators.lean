@@ -70,7 +70,7 @@ theorem definingIdealOfHom_le_comp {Z Y X : Scheme.{u}} (i : Z ⟶ Y) (j : Y ⟶
   refine SheafOfModules.Submodule.le_iff.mpr (PresheafOfModules.Submodule.le_iff.mpr ?_)
   intro V s hs
   have hs0 : (j.app V.unop).hom s = 0 := hs
-  show (i.app (j ⁻¹ᵁ V.unop)).hom ((j.app V.unop).hom s) = 0
+  change (i.app (j ⁻¹ᵁ V.unop)).hom ((j.app V.unop).hom s) = 0
   rw [hs0, map_zero]
 
 end Composite
@@ -114,10 +114,9 @@ theorem stalkIdeal_eq_span_of_span_idealCotangentFiber {x : X} (hfg : (stalkIdea
     stalkIdeal J x = Ideal.span (Set.range fun a => (f a : X.presheaf.stalk x)) := by
   classical
   refine le_antisymm ?_ (Ideal.span_le.mpr ?_)
-  · refine Submodule.le_of_le_smul_of_le_jacobson_bot
+  · refine Submodule.le_of_le_smul_of_le_jacobson
       (I := IsLocalRing.maximalIdeal (X.presheaf.stalk x)) hfg
-      (le_of_eq (IsLocalRing.jacobson_eq_maximalIdeal
-        (⊥ : Ideal (X.presheaf.stalk x)) bot_ne_top).symm) fun a ha => ?_
+      (IsLocalRing.ringJacobson_eq_maximalIdeal _).ge fun a ha => ?_
     have hmem : (Submodule.Quotient.mk (⟨a, ha⟩ : stalkIdeal J x) : idealCotangentFiber J x)
         ∈ Submodule.span (X.presheaf.stalk x ⧸ IsLocalRing.maximalIdeal (X.presheaf.stalk x))
           (Set.range fun b => (Submodule.Quotient.mk (f b) : idealCotangentFiber J x)) := by
@@ -143,7 +142,7 @@ theorem stalkIdeal_eq_span_of_span_idealCotangentFiber {x : X} (hfg : (stalkIdea
       Submodule.sum_mem _ fun b _ => Submodule.smul_mem _ _ (Ideal.subset_span ⟨b, rfl⟩),
       a - ∑ b, lam b • (f b : X.presheaf.stalk x), hsmul, by ring⟩
   · rintro _ ⟨b, rfl⟩
-    exact (f b).2
+    exact (f b).property
 
 end Nakayama
 

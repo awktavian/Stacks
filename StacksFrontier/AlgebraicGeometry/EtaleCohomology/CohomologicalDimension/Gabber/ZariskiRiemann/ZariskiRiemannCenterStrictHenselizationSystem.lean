@@ -51,14 +51,14 @@ variable {B : Type u} [CommRing B] [IsDomain B] (V : ValuationSubring (FractionR
 
 /-- The residue field map `κ(A_Y) → κ(V)` of the local inclusion `A_Y ⊆ V`. -/
 def centerRangesResidueMap (a : centerRanges V hV) :
-    (maximalIdeal a.1).ResidueField →+* (maximalIdeal V).ResidueField :=
+    (maximalIdeal a.val).ResidueField →+* (maximalIdeal V).ResidueField :=
   have := isLocalHom_centerRanges_subtype V hV a
-  Ideal.ResidueField.map (maximalIdeal a.1) (maximalIdeal V) a.1.subtype
-    (maximalIdeal_comap a.1.subtype).symm
+  Ideal.ResidueField.map (maximalIdeal a.val) (maximalIdeal V) a.val.subtype
+    (maximalIdeal_comap a.val.subtype).symm
 
 /-- `centerRangesResidueMap` on a residue class. -/
-theorem centerRangesResidueMap_algebraMap (a : centerRanges V hV) (x : a.1) :
-    centerRangesResidueMap V hV a (algebraMap a.1 (maximalIdeal a.1).ResidueField x) =
+theorem centerRangesResidueMap_algebraMap (a : centerRanges V hV) (x : a.val) :
+    centerRangesResidueMap V hV a (algebraMap a.val (maximalIdeal a.val).ResidueField x) =
       algebraMap V (maximalIdeal V).ResidueField x :=
   Ideal.ResidueField.map_algebraMap _ _ _ _ x
 
@@ -69,21 +69,21 @@ inclusions `A_Y ⊆ A_{Y'}` inducing `κ_Y^{sep} ⊆ κ_{Y'}^{sep}`, form a dire
 theorem exists_directedSystem_isStrictHenselization_centerRanges (κ : Type v) [Field κ]
     [Algebra (maximalIdeal V).ResidueField κ] [IsSepClosure (maximalIdeal V).ResidueField κ] :
     ∃ (Rsh : centerRanges V hV → Type u) (_ : ∀ a, CommRing (Rsh a))
-      (_ : ∀ a, IsLocalRing (Rsh a)) (_ : ∀ a, Algebra a.1 (Rsh a))
+      (_ : ∀ a, IsLocalRing (Rsh a)) (_ : ∀ a, Algebra a.val (Rsh a))
       (κsep : centerRanges V hV → Type v) (_ : ∀ a, Field (κsep a))
-      (_ : ∀ a, Algebra (maximalIdeal a.1).ResidueField (κsep a))
-      (_ : ∀ a, IsSepClosure (maximalIdeal a.1).ResidueField (κsep a))
+      (_ : ∀ a, Algebra (maximalIdeal a.val).ResidueField (κsep a))
+      (_ : ∀ a, IsSepClosure (maximalIdeal a.val).ResidueField (κsep a))
       (fsh : ∀ a b, a ≤ b → Rsh a →+* Rsh b),
       DirectedSystem Rsh (fun a b h => fsh a b h) ∧
-        (∀ a, Nonempty (IsStrictHenselization a.1 (κsep a) (Rsh a))) ∧
-        ∀ a b (hab : a ≤ b) x, fsh a b hab (algebraMap a.1 (Rsh a) x) =
-          algebraMap b.1 (Rsh b)
-            (subringInclusion (fun a : centerRanges V hV => a.1) (fun _ _ h => h) a b hab x) := by
+        (∀ a, Nonempty (IsStrictHenselization a.val (κsep a) (Rsh a))) ∧
+        ∀ a b (hab : a ≤ b) x, fsh a b hab (algebraMap a.val (Rsh a) x) =
+          algebraMap b.val (Rsh b)
+            (subringInclusion (fun a : centerRanges V hV => a.val) (fun _ _ h => h) a b hab x) := by
   have : IsSepClosed κ := (isSepClosure_iff.mp ‹_›).1
-  let A : centerRanges V hV → Subring V := fun a => a.1
+  let A : centerRanges V hV → Subring V := fun a => a.val
   have hA : Monotone A := fun _ _ h => h
   have := directedSystem_subringInclusion A hA
-  let : ∀ a : centerRanges V hV, Algebra (maximalIdeal a.1).ResidueField κ := fun a =>
+  let : ∀ a : centerRanges V hV, Algebra (maximalIdeal a.val).ResidueField κ := fun a =>
     ((algebraMap (maximalIdeal V).ResidueField κ).comp (centerRangesResidueMap V hV a)).toAlgebra
   refine CompatibleSystem.exists_directedSystem_isStrictHenselization (subringInclusion A hA)
     (isLocalHom_subringInclusion_centerRanges V hV) κ fun a b hab r => ?_
@@ -102,18 +102,18 @@ maps `A_Y → A_Y^{sh}`, for which it is a strict henselization of `V` with resp
 theorem exists_isStrictHenselization_directLimit_centerRanges (κ : Type v) [Field κ]
     [Algebra (maximalIdeal V).ResidueField κ] [IsSepClosure (maximalIdeal V).ResidueField κ] :
     ∃ (Rsh : centerRanges V hV → Type u) (_ : ∀ a, CommRing (Rsh a))
-      (_ : ∀ a, IsLocalRing (Rsh a)) (_ : ∀ a, Algebra a.1 (Rsh a))
+      (_ : ∀ a, IsLocalRing (Rsh a)) (_ : ∀ a, Algebra a.val (Rsh a))
       (κsep : centerRanges V hV → Type v) (_ : ∀ a, Field (κsep a))
-      (_ : ∀ a, Algebra (maximalIdeal a.1).ResidueField (κsep a))
-      (_ : ∀ a, IsSepClosure (maximalIdeal a.1).ResidueField (κsep a))
+      (_ : ∀ a, Algebra (maximalIdeal a.val).ResidueField (κsep a))
+      (_ : ∀ a, IsSepClosure (maximalIdeal a.val).ResidueField (κsep a))
       (fsh : ∀ a b, a ≤ b → Rsh a →+* Rsh b) (_ : DirectedSystem Rsh fun a b h => fsh a b h)
       (_ : IsLocalRing (colimitRing Rsh fsh)) (_ : Algebra V (colimitRing Rsh fsh)),
-      (∀ a, Nonempty (IsStrictHenselization a.1 (κsep a) (Rsh a))) ∧
-        (∀ a b (hab : a ≤ b) x, fsh a b hab (algebraMap a.1 (Rsh a) x) =
-          algebraMap b.1 (Rsh b)
-            (subringInclusion (fun a : centerRanges V hV => a.1) (fun _ _ h => h) a b hab x)) ∧
-        (∀ a (x : a.1), algebraMap V (colimitRing Rsh fsh) x =
-          colimitOf Rsh fsh a (algebraMap a.1 (Rsh a) x)) ∧
+      (∀ a, Nonempty (IsStrictHenselization a.val (κsep a) (Rsh a))) ∧
+        (∀ a b (hab : a ≤ b) x, fsh a b hab (algebraMap a.val (Rsh a) x) =
+          algebraMap b.val (Rsh b)
+            (subringInclusion (fun a : centerRanges V hV => a.val) (fun _ _ h => h) a b hab x)) ∧
+        (∀ a (x : a.val), algebraMap V (colimitRing Rsh fsh) x =
+          colimitOf Rsh fsh a (algebraMap a.val (Rsh a) x)) ∧
         Nonempty (IsStrictHenselization V κ (colimitRing Rsh fsh)) := by
   obtain ⟨Rsh, ring, loc, alg, κsep, fld, algκ, sepκ, fsh, hds, hsh, hcomm⟩ :=
     exists_directedSystem_isStrictHenselization_centerRanges V hV κ

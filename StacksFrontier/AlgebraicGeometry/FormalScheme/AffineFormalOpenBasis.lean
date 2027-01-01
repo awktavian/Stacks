@@ -65,31 +65,31 @@ variable {R S : Type u} [CommRing R] [TopologicalSpace R] [IsTopologicalRing R]
 /-- The continuous map of spaces of open primes induced by a continuous ring homomorphism. -/
 def weakSpfMapBase (φ : R →+* S) (hφ : Continuous φ) :
     spfSpace S ⟶ spfSpace R :=
-  TopCat.ofHom ⟨fun p => ⟨PrimeSpectrum.comap φ p.1, p.2.preimage hφ⟩,
-    ((PrimeSpectrum.continuous_comap φ).comp continuous_subtype_val).subtype_mk _⟩
+  TopCat.ofHom ⟨fun p => ⟨PrimeSpectrum.comap φ p.val, p.property.preimage hφ⟩,
+    ((PrimeSpectrum.continuous_comap φ).comp continuous_subtypeVal).subtype_mk _⟩
 
 /-- The map of structure sheaves of `Spec (R/I) → Spec (S/K)` induced by `R → S`, for weak ideals
 of definition `I ⊆ φ⁻¹(K)`, viewed on the spaces of open primes. -/
 noncomputable def spfComponentOnMap (φ : R →+* S) (hφ : Continuous φ)
     (I : WeakIdealsOfDefinition R) (K : WeakIdealsOfDefinition S)
-    (hIK : I.1 ≤ K.1.comap φ) :
+    (hIK : I.val ≤ K.val.comap φ) :
     spfComponentOn R I ⟶ weakSpfMapBase φ hφ _* spfComponentOn S K :=
-  Functor.whiskerLeft _ (Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.1 φ hIK))).c
+  Functor.whiskerLeft _ (Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.val φ hIK))).c
 
 /-- The maps `spfComponentOnMap` are compatible with the transition maps of the two inverse
 systems. -/
 theorem spfComponentOnMap_naturality (φ : R →+* S) (hφ : Continuous φ)
     {I J : WeakIdealsOfDefinition R} {K L : WeakIdealsOfDefinition S}
-    (hIJ : I.1 ≤ J.1) (hKL : K.1 ≤ L.1)
-    (hIK : I.1 ≤ K.1.comap φ) (hJL : J.1 ≤ L.1.comap φ) :
+    (hIJ : I.val ≤ J.val) (hKL : K.val ≤ L.val)
+    (hIK : I.val ≤ K.val.comap φ) (hJL : J.val ≤ L.val.comap φ) :
     spfTransitionOn R hIJ ≫ spfComponentOnMap φ hφ J L hJL =
       spfComponentOnMap φ hφ I K hIK ≫
         Functor.whiskerLeft (Opens.map (weakSpfMapBase φ hφ)).op
           (spfTransitionOn S hKL) := by
-  have heq : Spec.map (CommRingCat.ofHom (Ideal.quotientMap L.1 φ hJL)) ≫
+  have heq : Spec.map (CommRingCat.ofHom (Ideal.quotientMap L.val φ hJL)) ≫
         Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor hIJ)) =
       Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor hKL)) ≫
-        Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.1 φ hIK)) := by
+        Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.val φ hIK)) := by
     rw [← Spec.map_comp, ← Spec.map_comp]
     congr 1
     ext a
@@ -99,8 +99,8 @@ theorem spfComponentOnMap_naturality (φ : R →+* S) (hφ : Continuous φ)
     ((Opens.map (spfOfQuotientOn R I)).obj V.unop)
   change (Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor hIJ))).c.app
       (op ((Opens.map (spfOfQuotientOn R I)).obj V.unop)) ≫
-      (Spec.map (CommRingCat.ofHom (Ideal.quotientMap L.1 φ hJL))).c.app _ =
-    ((Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.1 φ hIK))).c.app
+      (Spec.map (CommRingCat.ofHom (Ideal.quotientMap L.val φ hJL))).c.app _ =
+    ((Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.val φ hIK))).c.app
       (op ((Opens.map (spfOfQuotientOn R I)).obj V.unop)) ≫
       (Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor hKL))).c.app _) ≫
       (Spec (spfQuotientOn S L)).presheaf.map (𝟙 _) at hh
@@ -125,7 +125,7 @@ def completionKernel (f : A) (I : WeakIdealsOfDefinition A) :
 
 /-- The canonical map `A → A_{f}` carries `I` into the kernel of the projection at `I`. -/
 theorem le_comap_completionKernel (f : A) (I : WeakIdealsOfDefinition A) :
-    I.1 ≤ (completionKernel A f I).1.comap
+    I.val ≤ (completionKernel A f I).val.comap
       (canonicalMap (algebraMap A (Localization.Away f))) := by
   intro a ha
   change projection (algebraMap A (Localization.Away f)) I
@@ -138,7 +138,7 @@ theorem completionKernel_mono (f : A) : Monotone (completionKernel A f) := by
   intro I J hIJ x hx
   change projection _ J x = 0
   change projection _ I x = 0 at hx
-  have h := x.2 I J hIJ
+  have h := x.property I J hIJ
   change transitionMap (algebraMap A (Localization.Away f)) hIJ
     (projection (algebraMap A (Localization.Away f)) I x) =
     projection (algebraMap A (Localization.Away f)) J x at h
@@ -157,31 +157,31 @@ theorem completionKernelFunctor_initial (f : A) :
     (completionKernelFunctor A f).Initial := by
   have : IsCodirectedOrder (WeakIdealsOfDefinition A) :=
     ⟨fun I J => ⟨spfIndexMeet A I J,
-      (show I.1 ⊓ J.1 ≤ I.1 from inf_le_left),
-      (show I.1 ⊓ J.1 ≤ J.1 from inf_le_right)⟩⟩
+      (show I.val ⊓ J.val ≤ I.val from inf_le_left),
+      (show I.val ⊓ J.val ≤ J.val from inf_le_right)⟩⟩
   apply (completionKernel_mono A f).initial_functor_iff.mpr
   intro K
   have hb := ((RingHom.isTaut_iff_hasBasis_isWeakIdealOfDefinition
     (canonicalMap (algebraMap A (Localization.Away f)))
     (TopologicalRing.continuous_canonicalMap _)
-    hA (TopologicalRing.completionOver_isWeaklyAdmissible _ hA)).mp
+    hA).mp
     (TopologicalRing.isTaut_canonicalMap _ hA.1)).2
-  obtain ⟨I, hI, hIK⟩ := hb.mem_iff.mp (K.2.1.mem_nhds K.1.zero_mem)
+  obtain ⟨I, hI, hIK⟩ := hb.mem_iff.mp (K.property.1.mem_nhds K.val.zero_mem)
   refine ⟨⟨I, hI⟩, ?_⟩
-  change RingHom.ker (projection (algebraMap A (Localization.Away f)) ⟨I, hI⟩) ≤ K.1
+  change RingHom.ker (projection (algebraMap A (Localization.Away f)) ⟨I, hI⟩) ≤ K.val
   rw [TopologicalRing.CompletionOver.ker_projection_eq_closure]
   exact hIK
 
 /-- The map `A/I → A_{f} / ker` induced by the canonical map. -/
 def quotientLocalizationMap (f : A) (I : WeakIdealsOfDefinition A) :
-    A ⧸ I.1 →+* localizedCompletion A f ⧸ (completionKernel A f I).1 :=
+    A ⧸ I.val →+* localizedCompletion A f ⧸ (completionKernel A f I).val :=
   Ideal.quotientMap _ (canonicalMap (algebraMap A (Localization.Away f)))
     (le_comap_completionKernel A f I)
 
 /-- The quotient of `A_{f}` by the kernel of the projection at `I` is `A_f / I A_f`. -/
 noncomputable def completionQuotientEquiv (f : A) (I : WeakIdealsOfDefinition A) :
-    localizedCompletion A f ⧸ (completionKernel A f I).1 ≃+*
-      Localization.Away f ⧸ I.1.map (algebraMap A (Localization.Away f)) :=
+    localizedCompletion A f ⧸ (completionKernel A f I).val ≃+*
+      Localization.Away f ⧸ I.val.map (algebraMap A (Localization.Away f)) :=
   RingHom.quotientKerEquivOfSurjective
     (f := projection (algebraMap A (Localization.Away f)) I)
     (TopologicalRing.CompletionOver.projection_surjective _ I)
@@ -189,36 +189,36 @@ noncomputable def completionQuotientEquiv (f : A) (I : WeakIdealsOfDefinition A)
 /-- Through `completionQuotientEquiv`, the map `A/I → A_{f}/ker` is the localization map. -/
 theorem completionQuotientEquiv_comp (f : A) (I : WeakIdealsOfDefinition A) :
     (completionQuotientEquiv A f I).toRingHom.comp (quotientLocalizationMap A f I) =
-      algebraMap (A ⧸ I.1)
-        (Localization.Away f ⧸ I.1.map (algebraMap A (Localization.Away f))) := by
+      algebraMap (A ⧸ I.val)
+        (Localization.Away f ⧸ I.val.map (algebraMap A (Localization.Away f))) := by
   ext a
   rfl
 
 omit [IsTopologicalRing A] [IsLinearTopology A A] in
 /-- `A_f / I A_f` is the localization of `A/I` at the image of `f`. -/
 theorem isLocalization_away_quotient (f : A) (I : WeakIdealsOfDefinition A) :
-    IsLocalization.Away (Ideal.Quotient.mk I.1 f)
-      (Localization.Away f ⧸ I.1.map (algebraMap A (Localization.Away f))) := by
+    IsLocalization.Away (Ideal.Quotient.mk I.val f)
+      (Localization.Away f ⧸ I.val.map (algebraMap A (Localization.Away f))) := by
   simpa only [Algebra.algebraMapSubmonoid, Submonoid.map_powers, IsLocalization.Away,
     Ideal.Quotient.algebraMap_eq] using
-    (inferInstance : IsLocalization (Algebra.algebraMapSubmonoid (A ⧸ I.1) (Submonoid.powers f))
-      (Localization.Away f ⧸ I.1.map (algebraMap A (Localization.Away f))))
+    (inferInstance : IsLocalization (Algebra.algebraMapSubmonoid (A ⧸ I.val) (Submonoid.powers f))
+      (Localization.Away f ⧸ I.val.map (algebraMap A (Localization.Away f))))
 
 /-- `Spec (A_{f}/ker) → Spec (A/I)` is an open immersion: it is the localization at `f`. -/
 theorem quotientLocalization_isOpenImmersion (f : A) (I : WeakIdealsOfDefinition A) :
     IsOpenImmersion (Spec.map (CommRingCat.ofHom (quotientLocalizationMap A f I))) := by
-  let R := Localization.Away f ⧸ I.1.map (algebraMap A (Localization.Away f))
+  let R := Localization.Away f ⧸ I.val.map (algebraMap A (Localization.Away f))
   have := isLocalization_away_quotient A f I
   let e := (completionQuotientEquiv A f I).toCommRingCatIso
   have heq : CommRingCat.ofHom (quotientLocalizationMap A f I) =
-      CommRingCat.ofHom (algebraMap (A ⧸ I.1) R) ≫ e.inv := by
+      CommRingCat.ofHom (algebraMap (A ⧸ I.val) R) ≫ e.inv := by
     apply (cancel_mono e.hom).mp
     simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
     change CommRingCat.ofHom ((completionQuotientEquiv A f I).toRingHom.comp
       (quotientLocalizationMap A f I)) = _
     exact congrArg CommRingCat.ofHom (completionQuotientEquiv_comp A f I)
   rw [heq, Spec.map_comp]
-  have := IsOpenImmersion.of_isLocalization (S := R) (Ideal.Quotient.mk I.1 f)
+  have := IsOpenImmersion.of_isLocalization (S := R) (Ideal.Quotient.mk I.val f)
   infer_instance
 
 /-- The map `Spf A_{f} → Spf A` of spaces of open primes. -/
@@ -277,13 +277,13 @@ noncomputable def restrictPushforwardIso
 /-- A point of `Spf A_{f}` in `S` maps to the point of `Spf A` given by `p ∈ Spec (A/I)` exactly
 when `p` comes from a point of `Spec (A_{f}/ker)` lying over `S`. -/
 private theorem exists_mem_localizationBase_eq_iff (f : A) (I : WeakIdealsOfDefinition A)
-    (S : Set (spfSpace (localizedCompletion A f))) (p : PrimeSpectrum (A ⧸ I.1)) :
+    (S : Set (spfSpace (localizedCompletion A f))) (p : PrimeSpectrum (A ⧸ I.val)) :
     (∃ w ∈ S, localizationBase A f w = spfOfQuotientOn A I p) ↔
       ∃ q, spfOfQuotientOn (localizedCompletion A f) (completionKernel A f I) q ∈ S ∧
         Spec.map (CommRingCat.ofHom (quotientLocalizationMap A f I)) q = p := by
   have := isIso_spfOfQuotientOn A I
   have := isIso_spfOfQuotientOn (localizedCompletion A f) (completionKernel A f I)
-  let eA : PrimeSpectrum (A ⧸ I.1) ≃ₜ spfSpace A :=
+  let eA : PrimeSpectrum (A ⧸ I.val) ≃ₜ spfSpace A :=
     TopCat.homeoOfIso (asIso (spfOfQuotientOn A I))
   let eB := TopCat.homeoOfIso (asIso
     (spfOfQuotientOn (localizedCompletion A f) (completionKernel A f I)))
@@ -369,8 +369,8 @@ noncomputable def localizationRestrictedDiagramIso (f : A)
 /-- The image of `Spec (A_{f}/ker) → Spec (A/I)` is the basic open of `f`. -/
 theorem range_quotientLocalization (f : A) (I : WeakIdealsOfDefinition A) :
     Set.range (PrimeSpectrum.comap (quotientLocalizationMap A f I)) =
-      (PrimeSpectrum.basicOpen (Ideal.Quotient.mk I.1 f) : Set (PrimeSpectrum (A ⧸ I.1))) := by
-  let R := Localization.Away f ⧸ I.1.map (algebraMap A (Localization.Away f))
+      (PrimeSpectrum.basicOpen (Ideal.Quotient.mk I.val f) : Set (PrimeSpectrum (A ⧸ I.val))) := by
+  let R := Localization.Away f ⧸ I.val.map (algebraMap A (Localization.Away f))
   have := isLocalization_away_quotient A f I
   let e := (completionQuotientEquiv A f I).toCommRingCatIso
   have he : Function.Surjective
@@ -378,18 +378,18 @@ theorem range_quotientLocalization (f : A) (I : WeakIdealsOfDefinition A) :
     (TopCat.homeoOfIso ((Scheme.forgetToTop).mapIso (asIso (Spec.map e.hom)))).surjective
   have hc := congrArg PrimeSpectrum.comap (completionQuotientEquiv_comp A f I)
   rw [PrimeSpectrum.comap_comp] at hc
-  rw [← PrimeSpectrum.localization_away_comap_range R (Ideal.Quotient.mk I.1 f), ← hc,
+  rw [← PrimeSpectrum.localization_away_comap_range R (Ideal.Quotient.mk I.val f), ← hc,
     Set.range_comp, he.range_eq, Set.image_univ]
 
 include hA in
 /-- The image of `Spf A_{f} → Spf A` is `D(f)`. -/
 theorem mem_range_localizationBase (f : A) (p : spfSpace A) :
-    p ∈ Set.range (localizationBase A f) ↔ f ∉ p.1.asIdeal := by
+    p ∈ Set.range (localizationBase A f) ↔ f ∉ p.val.asIdeal := by
   obtain ⟨I⟩ : Nonempty (WeakIdealsOfDefinition A) := ⟨weaklyPreAdmissibleSpfIndex A hA.1⟩
   have := isIso_spfOfQuotientOn A I
   obtain ⟨r, rfl⟩ := (TopCat.homeoOfIso (asIso (spfOfQuotientOn A I))).surjective p
   change (∃ w, localizationBase A f w = spfOfQuotientOn A I r) ↔
-    r ∈ (PrimeSpectrum.basicOpen (Ideal.Quotient.mk I.1 f) : Set (PrimeSpectrum (A ⧸ I.1)))
+    r ∈ (PrimeSpectrum.basicOpen (Ideal.Quotient.mk I.val f) : Set (PrimeSpectrum (A ⧸ I.val)))
   rw [← range_quotientLocalization A f I]
   refine Iff.trans (by simp) ((exists_mem_localizationBase_eq_iff A f I Set.univ r).trans ?_)
   simp only [Set.mem_univ, true_and]
@@ -517,7 +517,7 @@ theorem exists_affineFormalOpen_le
       (H := localizationSpectrumMap_isOpenImmersion A.α hA f) (hg := hφ) _ _
   have hAf := RingHom.isPreAdmissible_of_isTaut
     (canonicalMap (algebraMap A.α (Localization.Away f)))
-    (TopologicalRing.continuous_canonicalMap _) (TopologicalRing.isTaut_canonicalMap _ hA.1) hAd.1
+    (TopologicalRing.isTaut_canonicalMap _ hA.1) hAd.1
   refine ⟨⟨Set.range g.base, hg.base_open.isOpen_range⟩, ?_, ?_,
     isAffineFormalOpen_range_of_isOpenImmersion X (TopCommRingCat.of (localizedCompletion A.α f))
       ⟨hAf, ⟨inferInstance, inferInstance⟩⟩ hg⟩

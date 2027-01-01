@@ -6,6 +6,7 @@ public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.AlgebraicGeometry.Spaces.ModificationsAtClosedPoints
 public import StacksFrontier.AlgebraicGeometry.Spaces.Presentation
 public import StacksFrontier.CategoryTheory.Sites.SliceTopos.OverFunctorIso
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Fibre products of modifications at finitely many closed points

@@ -152,53 +152,55 @@ structure Scheme.AffineChartIndex (Y : Scheme.{u}) where
   /-- `Refines c' c`: the chart `c'` refines the chart `c`. -/
   Refines : ι → ι → Prop
   /-- A refinement of `c` is a basic open of `V c`. -/
-  exists_eq_basicOpen : ∀ {c' c : ι}, Refines c' c → ∃ g : Γ(Y, (V c).1), (V c').1 = Y.basicOpen g
+  exists_eq_basicOpen : ∀ {c' c : ι}, Refines c' c → ∃ g : Γ(Y, (V c).val),
+      (V c').val = Y.basicOpen g
   /-- Refinement is reflexive. -/
   refines_refl : ∀ c, Refines c c
   /-- Refinement is transitive. -/
   refines_trans : ∀ {c'' c' c : ι}, Refines c'' c' → Refines c' c → Refines c'' c
   /-- The charts cover `Y`. -/
-  exists_mem : ∀ y : Y, ∃ c, y ∈ (V c).1
+  exists_mem : ∀ y : Y, ∃ c, y ∈ (V c).val
   /-- A chart can be shrunk by refinement into any neighbourhood of any of its points. -/
-  exists_refines_le : ∀ {c : ι} {y : Y}, y ∈ (V c).1 → ∀ {W : Y.Opens}, y ∈ W →
-    ∃ c', Refines c' c ∧ y ∈ (V c').1 ∧ (V c').1 ≤ W
+  exists_refines_le : ∀ {c : ι} {y : Y}, y ∈ (V c).val → ∀ {W : Y.Opens}, y ∈ W →
+    ∃ c', Refines c' c ∧ y ∈ (V c').val ∧ (V c').val ≤ W
   /-- Two charts have a common refinement near each point of their intersection. -/
-  exists_refines_refines : ∀ {c₁ c₂ : ι} {y : Y}, y ∈ (V c₁).1 → y ∈ (V c₂).1 →
-    ∃ c₃, Refines c₃ c₁ ∧ Refines c₃ c₂ ∧ y ∈ (V c₃).1
+  exists_refines_refines : ∀ {c₁ c₂ : ι} {y : Y}, y ∈ (V c₁).val → y ∈ (V c₂).val →
+    ∃ c₃, Refines c₃ c₁ ∧ Refines c₃ c₂ ∧ y ∈ (V c₃).val
 
 namespace Scheme.AffineChartIndex
 
 variable {Y : Scheme.{u}} (I : Y.AffineChartIndex)
 
 /-- The open of a chart is affine. -/
-theorem isAffineOpen (c : I.ι) : IsAffineOpen (I.V c).1 :=
-  (I.V c).2
+theorem isAffineOpen (c : I.ι) : IsAffineOpen (I.V c).val :=
+  (I.V c).property
 
 /-- A refinement of a chart is contained in it. -/
-theorem le_of_refines {c' c : I.ι} (h : I.Refines c' c) : (I.V c').1 ≤ (I.V c).1 := by
+theorem le_of_refines {c' c : I.ι} (h : I.Refines c' c) : (I.V c').val ≤ (I.V c).val := by
   obtain ⟨g, hg⟩ := I.exists_eq_basicOpen h
   rw [hg]
   exact Y.basicOpen_le g
 
 /-- The restriction of functions from a chart to a refinement of it. -/
-abbrev res {c' c : I.ι} (h : I.Refines c' c) : Γ(Y, (I.V c).1) →+* Γ(Y, (I.V c').1) :=
+abbrev res {c' c : I.ι} (h : I.Refines c' c) : Γ(Y, (I.V c).val) →+* Γ(Y, (I.V c').val) :=
   (Y.presheaf.map (homOfLE (I.le_of_refines h)).op).hom
 
 /-- Restricting functions along two successive refinements is restricting along the composite
 refinement. -/
 theorem res_res {c'' c' c : I.ι} (h' : I.Refines c'' c') (h : I.Refines c' c)
-    (a : Γ(Y, (I.V c).1)) : I.res h' (I.res h a) = I.res (I.refines_trans h' h) a := by
+    (a : Γ(Y, (I.V c).val)) : I.res h' (I.res h a) = I.res (I.refines_trans h' h) a := by
   simp only [res, ← CommRingCat.comp_apply, ← Functor.map_comp]
   rfl
 
 /-- Every neighbourhood of a point contains a chart around that point. -/
-theorem exists_mem_le {y : Y} {W : Y.Opens} (hy : y ∈ W) : ∃ c, y ∈ (I.V c).1 ∧ (I.V c).1 ≤ W := by
+theorem exists_mem_le {y : Y} {W : Y.Opens} (hy : y ∈ W) : ∃ c,
+    y ∈ (I.V c).val ∧ (I.V c).val ≤ W := by
   obtain ⟨c, hc⟩ := I.exists_mem y
   obtain ⟨c', -, hyc', hc'W⟩ := I.exists_refines_le hc hy
   exact ⟨c', hyc', hc'W⟩
 
 /-- The charts form a basis of the topology of `Y`. -/
-theorem isBasis : Opens.IsBasis (Set.range fun c => (I.V c).1) := by
+theorem isBasis : Opens.IsBasis (Set.range fun c => (I.V c).val) := by
   refine Opens.isBasis_iff_nbhd.mpr fun {W y} hy => ?_
   obtain ⟨c, hyc, hcW⟩ := I.exists_mem_le hy
   exact ⟨_, ⟨c, rfl⟩, hyc, hcW⟩
@@ -224,7 +226,7 @@ structure ChartModuleSystem {Y : Scheme.{u}} (I : Y.AffineChartIndex) where
   /-- The additive structure of the module on a chart. -/
   [addCommGroup : ∀ c, AddCommGroup (M c)]
   /-- The `Γ(Y, V c)`-module structure of the module on a chart. -/
-  [module : ∀ c, Module Γ(Y, (I.V c).1) (M c)]
+  [module : ∀ c, Module Γ(Y, (I.V c).val) (M c)]
   /-- The restriction map along a refinement. -/
   ρ : ∀ {c' c : I.ι} (h : I.Refines c' c), M c →ₛₗ[I.res h] M c'
   /-- Restriction to the chart itself is the identity. -/

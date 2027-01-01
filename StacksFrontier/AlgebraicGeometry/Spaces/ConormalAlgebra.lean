@@ -164,9 +164,9 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 of the small étale ringed site is a sheaf of commutative rings; the `RingCat`-valued sheaf over
 which its modules are indexed is that sheaf with commutativity forgotten. -/
 theorem structureRingSheaf_mul_comm (X : AlgebraicSpaces B S hS)
-    (U : (SmallEtale B S hS X.1)ᵒᵖ)
+    (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (a b : ToType ((structureRingSheaf B S hS X).obj.obj U)) : a * b = b * a :=
-  mul_comm (G := ToType ((structureSheaf B S hS X.1 X.2).obj.obj U)) a b
+  mul_comm (G := ToType ((structureSheaf B S hS X.obj X.property).obj.obj U)) a b
 
 variable {X Y Z : AlgebraicSpaces B S hS}
 
@@ -239,7 +239,7 @@ theorem conormalAlgebra_piece_neg (i : Z ⟶ X) {n : ℤ} (hn : n < 0) :
 /-- **The degree-one piece of the conormal algebra of the inclusion of a closed subspace is the
 conormal module of Stacks 04CN.** -/
 theorem conormalAlgebra_piece_one_eq_conormalModule (X : AlgebraicSpaces B S hS)
-    (W : ClosedSubspaces B S hS X.1) :
+    (W : ClosedSubspaces B S hS X.obj) :
     (conormalAlgebra B S hS (subspaceInclusion B S hS X W)).piece 1 =
       conormalModule B S hS X W := by
   rw [conormalAlgebra_piece_one, conormalModule_eq]
@@ -345,7 +345,7 @@ theorem conormalAlgebraOfImmersion_piece (hX : IsAlgebraicSpace B S hS X₀)
 complement of the boundary.**  It is isomorphic to `Z`, but is *not* `Z`. -/
 noncomputable abbrev immersionRangeSubspace (hX : IsAlgebraicSpace B S hS X₀)
     (hZ : IsAlgebraicSpace B S hS Z₀) (i : Z₀ ⟶ X₀) (hi : IsImmersion B S hS i) :
-    ClosedSubspaces B S hS (immersionAmbient B S hS hX hZ i hi).1 :=
+    ClosedSubspaces B S hS (immersionAmbient B S hS hX hZ i hi).obj :=
   ⟨Subfunctor.range (boundaryComplementLift B S hS hX hZ i hi),
     isClosedSubspace_range_of_isClosedImmersion B S hS
       (boundaryComplementLift B S hS hX hZ i hi) hZ
@@ -361,8 +361,8 @@ this one is a module on the range, and the two are only isomorphic.  The `𝒪_Z
 source asks for is `AlgebraicGeometry.Space.conormalModuleOfImmersion` below. -/
 noncomputable def conormalModuleOfImmersionRange (hX : IsAlgebraicSpace B S hS X₀)
     (hZ : IsAlgebraicSpace B S hS Z₀) (i : Z₀ ⟶ X₀) (hi : IsImmersion B S hS i) :
-    Modules.{u, u} B S hS (immersionRangeSubspace B S hS hX hZ i hi).1.toFunctor
-      (immersionRangeSubspace B S hS hX hZ i hi).2.1 :=
+    Modules.{u, u} B S hS (immersionRangeSubspace B S hS hX hZ i hi).val.toFunctor
+      (immersionRangeSubspace B S hS hX hZ i hi).property.1 :=
   conormalModule B S hS (immersionAmbient B S hS hX hZ i hi)
     (immersionRangeSubspace B S hS hX hZ i hi)
 
@@ -377,12 +377,12 @@ theorem kernelIdealSheaf_immersionClosedFactorization (hX : IsAlgebraicSpace B S
         (immersionRangeSubspace B S hS hX hZ i hi) := by
   have himg : schemeTheoreticImage B S hS
         (immersionClosedFactorization B S hS hX hZ i hi).hom
-        (immersionAmbient B S hS hX hZ i hi).2 =
+        (immersionAmbient B S hS hX hZ i hi).property =
       immersionRangeSubspace B S hS hX hZ i hi :=
     Subtype.ext (le_antisymm
       (schemeTheoreticImageSubfunctor_le B S hS
         (immersionClosedFactorization B S hS hX hZ i hi).hom
-        (immersionRangeSubspace B S hS hX hZ i hi).2 le_rfl)
+        (immersionRangeSubspace B S hS hX hZ i hi).property le_rfl)
       (range_le_schemeTheoreticImageSubfunctor B S hS _))
   rw [← himg]
   exact (definingIdealSheaf_schemeTheoreticImage_eq_kernelIdealSheaf B S hS

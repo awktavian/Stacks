@@ -80,7 +80,7 @@ theorem Space.isAffineHom_of_relocalizeMap {X Y : (BigFppfOver B W hW)ᵒᵖ ⥤
     PreservesPullback.iso Λ k γ ≪≫ (hpb.isoPullback ≪≫ asIso c).symm
   obtain ⟨T, hT, ⟨eT⟩⟩ := OverShriek.exists_iso_yoneda_of_relocalize_iso h E
   have hTa : IsAffine ((BigFppfOver.toScheme B W hW).obj T) := by
-    show IsAffine (B.inclusion.obj T.left)
+    change IsAffine (B.inclusion.obj T.left)
     rw [hT]
     exact W'.property
   refine ⟨⟨T, hTa⟩, eT.inv ≫ pullback.fst k γ,
@@ -109,9 +109,9 @@ theorem Space.isAffineHom_spacesOverSmallerBaseFunctor_of
     (u : B.obj hW ⟶ B.obj hS') (hu : h ≫ g = u)
     (F : (BigFppfOver B W hW)ᵒᵖ ⥤ Type u) (hF : IsAlgebraicSpace B W hW F)
     (haff : Space.IsAffineHom B S' hS'
-      (((spacesOverSmallerBaseFunctor B W S' hW hS' u).obj ⟨F, hF⟩).1.hom)) :
+      (((spacesOverSmallerBaseFunctor B W S' hW hS' u).obj ⟨F, hF⟩).obj.hom)) :
     Space.IsAffineHom B S hS
-      (((spacesOverSmallerBaseFunctor B W S hW hS h).obj ⟨F, hF⟩).1.hom) := by
+      (((spacesOverSmallerBaseFunctor B W S hW hS h).obj ⟨F, hF⟩).obj.hom) := by
   subst hu
   have h₁ := Space.isAffineHom_iso_comp
     ((spacesOverSmallerBaseFunctorForgetIso B W S' hW hS' (h ≫ g)).inv.app ⟨F, hF⟩) haff
@@ -147,7 +147,7 @@ theorem isAffineHom_relativeDiagonal_structureMorphism_of_changeBase
     (structureMorphism B S hS 𝒳).hom.hom.w
     (structureMorphism B S' hS' (changeBaseAlgebraicStack B S S' hS hS' g 𝒳)).hom.hom.w
     y hy (presheafOfCategories (F ⋙ typeToCat)).p e
-  exact Space.isAffineHom_spacesOverSmallerBaseFunctor_of B U.left.1 S U.left.2 hS
+  exact Space.isAffineHom_spacesOverSmallerBaseFunctor_of B U.left.obj S U.left.property hS
     U.hom S' hS' g _ rfl F hF (h𝒳 (Over.mk (U.hom ≫ g)) y' hy' F hF he')
 
 namespace AlgebraicStacks

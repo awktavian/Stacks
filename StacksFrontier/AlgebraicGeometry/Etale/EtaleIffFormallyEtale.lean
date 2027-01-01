@@ -62,17 +62,17 @@ theorem etale_iff_locallyOfFinitePresentation_and_formallyEtale
       (HasRingHomProperty.iff_exists_appLE (P := @LocallyOfFinitePresentation)
         hfp.left).mp hlfp x
     refine ⟨V, U, hx, hUV, ?_⟩
-    have hgtop : (f.resLE V.1 U.1 hUV).appTop.hom.FormallyEtale := by
-      show (Scheme.Γ.map (f.resLE V.1 U.1 hUV).op).hom.FormallyEtale
-      exact (formallyEtale_iff_globalSectionsMap_formallyEtale (f.resLE V.1 U.1 hUV)).mp
-        (FormallyEtale.resLE f U.1 V.1 hUV hformal)
+    have hgtop : (f.resLE V.val U.val hUV).appTop.hom.FormallyEtale := by
+      change (Scheme.Γ.map (f.resLE V.val U.val hUV).op).hom.FormallyEtale
+      exact (formallyEtale_iff_globalSectionsMap_formallyEtale (f.resLE V.val U.val hUV)).mp
+        (FormallyEtale.resLE f U.val V.val hUV hformal)
     let : Algebra Γ(S, V) Γ(X, U) := (f.appLE V U hUV).hom.toAlgebra
     exact RingHom.etale_algebraMap.mpr
       ((Algebra.formallyEtale_iff_etale Γ(S, V) Γ(X, U)
         (RingHom.finitePresentation_algebraMap.mp
-          (f.finitePresentation_appLE V.2 U.2 hUV))).mp
+          (f.finitePresentation_appLE V.property U.property hUV))).mp
         ((formallyEtale_respectsIso.arrow_mk_iso_iff
-          (arrowResLEAppIso f V.1 U.1 hUV)).mp hgtop))
+          (arrowResLEAppIso f V.val U.val hUV)).mp hgtop))
 
 end AlgebraicGeometry
 

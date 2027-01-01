@@ -121,8 +121,8 @@ private theorem map_maximalIdeal_ne_top [Nontrivial B] :
   have hle : (⊤ : Submodule A B) ≤ maximalIdeal A • (⊤ : Submodule A B) := by
     rw [Ideal.smul_top_eq_map, h]
     exact le_rfl
-  exact top_ne_bot (Submodule.eq_bot_of_le_smul_of_le_jacobson_bot _ _ Module.Finite.fg_top hle
-    (jacobson_eq_maximalIdeal ⊥ bot_ne_top).ge)
+  exact top_ne_bot (Submodule.eq_bot_of_le_smul_of_le_jacobson _ _ Module.Finite.fg_top hle
+    (ringJacobson_eq_maximalIdeal A).ge)
 
 /-- The quotient of `B` by the extension of the maximal ideal of `A` is finite-dimensional over
 `k`. -/

@@ -101,11 +101,11 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The chart projection of a direct image is the cone projection of the comparison with its
 right Kan extension form. -/
 private theorem directImageChartProjection_app_eq_ranChartCone_π (f : X ⟶ Y)
-    (V : SmallEtale B S hS Y.1)
+    (V : SmallEtale B S hS Y.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op)
-    (F : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
+    (F : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
     (a : (smallEtaleDirectImage B S hS f ⋙
-      Sheaf.sectionsFunctor (SmallEtale.topology B S hS Y.1) (op V)).obj F) :
+      Sheaf.sectionsFunctor (SmallEtale.topology B S hS Y.obj) (op V)).obj F) :
     (directImageChartProjection B S hS f V j).app F a =
       (ranChartCone B S hS X F.obj (chartBaseChange B S hS f V)).π.app j
         (((smallEtaleDirectImageRanIso B S hS f).hom.app F).hom.app (op V) a) :=
@@ -119,11 +119,11 @@ This is `AlgebraicGeometry.Space.chartProjection_naturality` for the direct imag
 its right Kan extension form and at an arbitrary sheaf of sets, which is the generality the
 chart reading of a comorphism through a thickening needs: the sheaf being projected there is the
 iterated direct image `i_*(i^{-1}𝒪_X)`, not the structure sheaf. -/
-theorem directImageChartProjection_index_comp (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
+theorem directImageChartProjection_index_comp (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj)
     {j j' : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op}
-    (φ : j ⟶ j') (F : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
+    (φ : j ⟶ j') (F : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
     (a : (smallEtaleDirectImage B S hS f ⋙
-      Sheaf.sectionsFunctor (SmallEtale.topology B S hS Y.1) (op V)).obj F) :
+      Sheaf.sectionsFunctor (SmallEtale.topology B S hS Y.obj) (op V)).obj F) :
     F.obj.map φ.right ((directImageChartProjection B S hS f V j).app F a) =
       (directImageChartProjection B S hS f V j').app F a := by
   rw [directImageChartProjection_app_eq_ranChartCone_π,
@@ -136,12 +136,12 @@ chart of `X` is projecting at the base-changed index.**
 This is `AlgebraicGeometry.Space.chartProjection_map` for the direct image rather than its right
 Kan extension form and at an arbitrary sheaf of sets; the comparison of the two forms of the
 direct image is a morphism of sheaves, so it commutes with the restriction. -/
-theorem directImageChartProjection_chart_map (f : X ⟶ Y) {V₁ V₂ : SmallEtale B S hS Y.1}
+theorem directImageChartProjection_chart_map (f : X ⟶ Y) {V₁ V₂ : SmallEtale B S hS Y.obj}
     (m : V₁ ⟶ V₂)
     (j : StructuredArrow (op (chartBaseChange B S hS f V₁)) (comparisonFunctor B S hS X).op)
-    (F : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
+    (F : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
     (a : (smallEtaleDirectImage B S hS f ⋙
-      Sheaf.sectionsFunctor (SmallEtale.topology B S hS Y.1) (op V₂)).obj F) :
+      Sheaf.sectionsFunctor (SmallEtale.topology B S hS Y.obj) (op V₂)).obj F) :
     (directImageChartProjection B S hS f V₁ j).app F
         (((smallEtaleDirectImage B S hS f).obj F).obj.map m.op a) =
       (directImageChartProjection B S hS f V₂ (StructuredArrow.mk
@@ -157,7 +157,7 @@ theorem directImageChartProjection_chart_map (f : X ⟶ Y) {V₁ V₂ : SmallEta
   exact ranChartCone_π_map B S hS X F.obj
     ((spacesBaseChange B S hS f).functor.map ((comparisonFunctor B S hS Y).map m)) j _
 
-variable {W : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
+variable {W : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
 
 /-! ### The map of regular functions attached to a comorphism, under refinement -/
 
@@ -169,9 +169,9 @@ comparison of iterated direct images, and the inverse of the unit of the thicken
 same at the two indices, and the chart projection at the smaller index is the restriction of the
 one at the larger, by
 `AlgebraicGeometry.Space.directImageChartProjection_index_comp`. -/
-theorem thickeningLiftChartAppTop_index_comp (hZ : IsThickening B S hS X Z.1) (c : X ⟶ W)
+theorem thickeningLiftChartAppTop_index_comp (hZ : IsThickening B S hS X Z.val) (c : X ⟶ W)
     (a : structureRingSheaf B S hS W ⟶ thickeningLiftRingSheaf B S hS Z c)
-    (V : SmallEtale B S hS W.1)
+    (V : SmallEtale B S hS W.obj)
     {j j' : StructuredArrow (op (chartBaseChange B S hS c V)) (comparisonFunctor B S hS X).op}
     (φ : j ⟶ j')
     (b : ToType ((structureRingSheaf B S hS W).obj.obj (op V))) :
@@ -198,9 +198,9 @@ The value of `a` and the comparison of iterated direct images are morphisms of s
 small étale site of `W`, so they commute with restriction from `V₂` to `V₁`; and restriction
 followed by the chart projection over `V₁` is the chart projection over `V₂` at the base-changed
 index, by `AlgebraicGeometry.Space.directImageChartProjection_chart_map`. -/
-theorem thickeningLiftChartAppTop_chart_map (hZ : IsThickening B S hS X Z.1) (c : X ⟶ W)
+theorem thickeningLiftChartAppTop_chart_map (hZ : IsThickening B S hS X Z.val) (c : X ⟶ W)
     (a : structureRingSheaf B S hS W ⟶ thickeningLiftRingSheaf B S hS Z c)
-    {V₁ V₂ : SmallEtale B S hS W.1} (m : V₁ ⟶ V₂)
+    {V₁ V₂ : SmallEtale B S hS W.obj} (m : V₁ ⟶ V₂)
     (j : StructuredArrow (op (chartBaseChange B S hS c V₁)) (comparisonFunctor B S hS X).op)
     (b : ToType ((structureRingSheaf B S hS W).obj.obj (op V₂))) :
     thickeningLiftChartAppTop B S hS Z hZ c a V₂ (StructuredArrow.mk
@@ -216,7 +216,7 @@ theorem thickeningLiftChartAppTop_chart_map (hZ : IsThickening B S hS X Z.1) (c 
             (structureRingSheafInverseImage B S hS
               (subspaceInclusion B S hS X Z))).hom.app (op V₁)
           ((thickeningLiftRingSheaf B S hS Z c).obj.map m.op y) =
-        (pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS W.1)
+        (pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS W.obj)
           (smallEtaleDirectImage B S hS c)
           ((pushforwardRingFunctor (smallToposMorphismTypeU B S hS
             (subspaceInclusion B S hS X Z))).obj
@@ -236,7 +236,7 @@ theorem thickeningLiftChartAppTop_chart_map (hZ : IsThickening B S hS X Z.1) (c 
   refine Eq.trans ?_ (thickeningRingUnit_thickeningLiftChartAppTop B S hS Z hZ c a V₁ j
     ((structureRingSheaf B S hS W).obj.map m.op b)).symm
   refine Eq.trans ?_ (congrArg ((directImageChartProjection B S hS c V₁ j).app
-    ((sheafCompose (SmallEtale.topology B S hS X.1)
+    ((sheafCompose (SmallEtale.topology B S hS X.obj)
       (CategoryTheory.forget RingCat.{u})).obj
       ((pushforwardRingFunctor (smallToposMorphismTypeU B S hS
         (subspaceInclusion B S hS X Z))).obj
@@ -254,14 +254,14 @@ the morphism attached at the given index, precomposed with the morphism of chart
 on regular functions as the map attached at the given index followed by restriction, by
 `AlgebraicGeometry.Space.thickeningLiftChartAppTop_index_comp`, and a morphism into an affine
 scheme is determined by its map of regular functions. -/
-theorem thickeningLiftChartHom_index_comp (hZ : IsThickening B S hS X Z.1) (c : X ⟶ W)
+theorem thickeningLiftChartHom_index_comp (hZ : IsThickening B S hS X Z.val) (c : X ⟶ W)
     (a : structureRingSheaf B S hS W ⟶ thickeningLiftRingSheaf B S hS Z c)
-    (V : SmallEtale B S hS W.1)
+    (V : SmallEtale B S hS W.obj)
     {j j' : StructuredArrow (op (chartBaseChange B S hS c V)) (comparisonFunctor B S hS X).op}
     (φ : j ⟶ j')
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W.1).obj V))] :
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W.obj).obj V))] :
     thickeningLiftChartHom B S hS Z hZ c a V j' =
-      (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.1).map φ.right.unop) ≫
+      (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.obj).map φ.right.unop) ≫
         thickeningLiftChartHom B S hS Z hZ c a V j :=
   AlgebraicGeometry.ext_of_isAffine (by
     rw [Scheme.Hom.comp_appTop, thickeningLiftChartHom_appTop, thickeningLiftChartHom_appTop]
@@ -273,17 +273,17 @@ base-changed index, is the morphism attached over `V₂` followed by the morphis
 Both act on regular functions as restriction from `V₂` to `V₁` followed by the map attached over
 `V₁`, by `AlgebraicGeometry.Space.thickeningLiftChartAppTop_chart_map`, and a morphism into an
 affine scheme is determined by its map of regular functions. -/
-theorem thickeningLiftChartHom_chart_map (hZ : IsThickening B S hS X Z.1) (c : X ⟶ W)
+theorem thickeningLiftChartHom_chart_map (hZ : IsThickening B S hS X Z.val) (c : X ⟶ W)
     (a : structureRingSheaf B S hS W ⟶ thickeningLiftRingSheaf B S hS Z c)
-    {V₁ V₂ : SmallEtale B S hS W.1} (m : V₁ ⟶ V₂)
+    {V₁ V₂ : SmallEtale B S hS W.obj} (m : V₁ ⟶ V₂)
     (j : StructuredArrow (op (chartBaseChange B S hS c V₁)) (comparisonFunctor B S hS X).op)
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W.1).obj V₁))]
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W.1).obj V₂))] :
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W.obj).obj V₁))]
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W.obj).obj V₂))] :
     thickeningLiftChartHom B S hS Z hZ c a V₂ (StructuredArrow.mk
         (((spacesBaseChange B S hS c).functor.map
           ((comparisonFunctor B S hS W).map m)).op ≫ j.hom)) =
       thickeningLiftChartHom B S hS Z hZ c a V₁ j ≫
-        (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS W.1).map m) :=
+        (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS W.obj).map m) :=
   AlgebraicGeometry.ext_of_isAffine (by
     rw [Scheme.Hom.comp_appTop, thickeningLiftChartHom_appTop, thickeningLiftChartHom_appTop]
     exact CommRingCat.hom_ext (RingHom.ext fun b ↦
@@ -295,19 +295,19 @@ theorem thickeningLiftChartHom_chart_map (hZ : IsThickening B S hS X Z.1) (c : X
 precomposed with the morphism of charts.**  The functor to schemes is faithful on the morphisms
 over `S`, and the two underlying morphisms of schemes agree by
 `AlgebraicGeometry.Space.thickeningLiftChartHom_index_comp`. -/
-theorem thickeningLiftChartSiteHom_index_comp (hZ : IsThickening B S hS X Z.1) (c : X ⟶ W)
+theorem thickeningLiftChartSiteHom_index_comp (hZ : IsThickening B S hS X Z.val) (c : X ⟶ W)
     (a : structureRingSheaf B S hS W ⟶ thickeningLiftRingSheaf B S hS Z c)
-    (V : SmallEtale B S hS W.1)
+    (V : SmallEtale B S hS W.obj)
     {j j' : StructuredArrow (op (chartBaseChange B S hS c V)) (comparisonFunctor B S hS X).op}
     (φ : j ⟶ j')
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W.1).obj V))]
-    (ψ : (SmallEtale.toOver B S hS X.1).obj j.right.unop ⟶
-      (SmallEtale.toOver B S hS W.1).obj V)
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W.obj).obj V))]
+    (ψ : (SmallEtale.toOver B S hS X.obj).obj j.right.unop ⟶
+      (SmallEtale.toOver B S hS W.obj).obj V)
     (hψ : (BigFppfOver.toScheme B S hS).map ψ = thickeningLiftChartHom B S hS Z hZ c a V j)
-    (ψ' : (SmallEtale.toOver B S hS X.1).obj j'.right.unop ⟶
-      (SmallEtale.toOver B S hS W.1).obj V)
+    (ψ' : (SmallEtale.toOver B S hS X.obj).obj j'.right.unop ⟶
+      (SmallEtale.toOver B S hS W.obj).obj V)
     (hψ' : (BigFppfOver.toScheme B S hS).map ψ' = thickeningLiftChartHom B S hS Z hZ c a V j') :
-    ψ' = (SmallEtale.toOver B S hS X.1).map φ.right.unop ≫ ψ :=
+    ψ' = (SmallEtale.toOver B S hS X.obj).map φ.right.unop ≫ ψ :=
   (BigFppfOver.toScheme B S hS).map_injective (by
     rw [Functor.map_comp, hψ, hψ']
     exact thickeningLiftChartHom_index_comp B S hS Z hZ c a V φ)
@@ -316,22 +316,22 @@ theorem thickeningLiftChartSiteHom_index_comp (hZ : IsThickening B S hS X Z.1) (
 base-changed index, is the one over `V₂` followed by the morphism of charts.**  The functor to
 schemes is faithful on the morphisms over `S`, and the two underlying morphisms of schemes agree
 by `AlgebraicGeometry.Space.thickeningLiftChartHom_chart_map`. -/
-theorem thickeningLiftChartSiteHom_chart_map (hZ : IsThickening B S hS X Z.1) (c : X ⟶ W)
+theorem thickeningLiftChartSiteHom_chart_map (hZ : IsThickening B S hS X Z.val) (c : X ⟶ W)
     (a : structureRingSheaf B S hS W ⟶ thickeningLiftRingSheaf B S hS Z c)
-    {V₁ V₂ : SmallEtale B S hS W.1} (m : V₁ ⟶ V₂)
+    {V₁ V₂ : SmallEtale B S hS W.obj} (m : V₁ ⟶ V₂)
     (j : StructuredArrow (op (chartBaseChange B S hS c V₁)) (comparisonFunctor B S hS X).op)
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W.1).obj V₁))]
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W.1).obj V₂))]
-    (ψ₁ : (SmallEtale.toOver B S hS X.1).obj j.right.unop ⟶
-      (SmallEtale.toOver B S hS W.1).obj V₁)
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W.obj).obj V₁))]
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W.obj).obj V₂))]
+    (ψ₁ : (SmallEtale.toOver B S hS X.obj).obj j.right.unop ⟶
+      (SmallEtale.toOver B S hS W.obj).obj V₁)
     (hψ₁ : (BigFppfOver.toScheme B S hS).map ψ₁ = thickeningLiftChartHom B S hS Z hZ c a V₁ j)
-    (ψ₂ : (SmallEtale.toOver B S hS X.1).obj j.right.unop ⟶
-      (SmallEtale.toOver B S hS W.1).obj V₂)
+    (ψ₂ : (SmallEtale.toOver B S hS X.obj).obj j.right.unop ⟶
+      (SmallEtale.toOver B S hS W.obj).obj V₂)
     (hψ₂ : (BigFppfOver.toScheme B S hS).map ψ₂ =
       thickeningLiftChartHom B S hS Z hZ c a V₂ (StructuredArrow.mk
         (((spacesBaseChange B S hS c).functor.map
           ((comparisonFunctor B S hS W).map m)).op ≫ j.hom))) :
-    ψ₂ = ψ₁ ≫ (SmallEtale.toOver B S hS W.1).map m :=
+    ψ₂ = ψ₁ ≫ (SmallEtale.toOver B S hS W.obj).map m :=
   (BigFppfOver.toScheme B S hS).map_injective (by
     rw [Functor.map_comp, hψ₁, hψ₂]
     exact thickeningLiftChartHom_chart_map B S hS Z hZ c a m j)
@@ -341,43 +341,44 @@ not depend on the chart of `W` the diagram passes through.**  Replacing the char
 a chart `V₁` above it, with the index base changed, replaces the morphism of charts by its
 composite with `V₁ ⟶ V₂`, which is a morphism of charts of `W` and so composes with the
 structure morphism of `V₂` to that of `V₁`. -/
-theorem yoneda_map_thickeningLiftChartSiteHom_chart_map (hZ : IsThickening B S hS X Z.1)
+theorem yoneda_map_thickeningLiftChartSiteHom_chart_map (hZ : IsThickening B S hS X Z.val)
     (c : X ⟶ W) (a : structureRingSheaf B S hS W ⟶ thickeningLiftRingSheaf B S hS Z c)
-    {V₁ V₂ : SmallEtale B S hS W.1} (m : V₁ ⟶ V₂)
+    {V₁ V₂ : SmallEtale B S hS W.obj} (m : V₁ ⟶ V₂)
     (j : StructuredArrow (op (chartBaseChange B S hS c V₁)) (comparisonFunctor B S hS X).op)
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W.1).obj V₁))]
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W.1).obj V₂))]
-    (ψ₁ : (SmallEtale.toOver B S hS X.1).obj j.right.unop ⟶
-      (SmallEtale.toOver B S hS W.1).obj V₁)
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W.obj).obj V₁))]
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W.obj).obj V₂))]
+    (ψ₁ : (SmallEtale.toOver B S hS X.obj).obj j.right.unop ⟶
+      (SmallEtale.toOver B S hS W.obj).obj V₁)
     (hψ₁ : (BigFppfOver.toScheme B S hS).map ψ₁ = thickeningLiftChartHom B S hS Z hZ c a V₁ j)
-    (ψ₂ : (SmallEtale.toOver B S hS X.1).obj j.right.unop ⟶
-      (SmallEtale.toOver B S hS W.1).obj V₂)
+    (ψ₂ : (SmallEtale.toOver B S hS X.obj).obj j.right.unop ⟶
+      (SmallEtale.toOver B S hS W.obj).obj V₂)
     (hψ₂ : (BigFppfOver.toScheme B S hS).map ψ₂ =
       thickeningLiftChartHom B S hS Z hZ c a V₂ (StructuredArrow.mk
         (((spacesBaseChange B S hS c).functor.map
           ((comparisonFunctor B S hS W).map m)).op ≫ j.hom))) :
-    yoneda.map ψ₂ ≫ V₂.1.hom = yoneda.map ψ₁ ≫ V₁.1.hom := by
-  have hw : yoneda.map ((SmallEtale.toOver B S hS W.1).map m) ≫ V₂.1.hom = V₁.1.hom :=
+    yoneda.map ψ₂ ≫ V₂.obj.hom = yoneda.map ψ₁ ≫ V₁.obj.hom := by
+  have hw : yoneda.map ((SmallEtale.toOver B S hS W.obj).map m) ≫ V₂.obj.hom = V₁.obj.hom :=
     CostructuredArrow.w _
   rw [thickeningLiftChartSiteHom_chart_map B S hS Z hZ c a m j ψ₁ hψ₁ ψ₂ hψ₂,
     CategoryTheory.Functor.map_comp, Category.assoc, hw]
 
 /-- **The section of `W` over the chart of `X` attached to `a` and an affine chart diagram is
 compatible with restriction to a chart of `X` above it.** -/
-theorem yoneda_map_thickeningLiftChartSiteHom_index_comp (hZ : IsThickening B S hS X Z.1)
+theorem yoneda_map_thickeningLiftChartSiteHom_index_comp (hZ : IsThickening B S hS X Z.val)
     (c : X ⟶ W) (a : structureRingSheaf B S hS W ⟶ thickeningLiftRingSheaf B S hS Z c)
-    (V : SmallEtale B S hS W.1)
+    (V : SmallEtale B S hS W.obj)
     {j j' : StructuredArrow (op (chartBaseChange B S hS c V)) (comparisonFunctor B S hS X).op}
     (φ : j ⟶ j')
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W.1).obj V))]
-    (ψ : (SmallEtale.toOver B S hS X.1).obj j.right.unop ⟶
-      (SmallEtale.toOver B S hS W.1).obj V)
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W.obj).obj V))]
+    (ψ : (SmallEtale.toOver B S hS X.obj).obj j.right.unop ⟶
+      (SmallEtale.toOver B S hS W.obj).obj V)
     (hψ : (BigFppfOver.toScheme B S hS).map ψ = thickeningLiftChartHom B S hS Z hZ c a V j)
-    (ψ' : (SmallEtale.toOver B S hS X.1).obj j'.right.unop ⟶
-      (SmallEtale.toOver B S hS W.1).obj V)
+    (ψ' : (SmallEtale.toOver B S hS X.obj).obj j'.right.unop ⟶
+      (SmallEtale.toOver B S hS W.obj).obj V)
     (hψ' : (BigFppfOver.toScheme B S hS).map ψ' = thickeningLiftChartHom B S hS Z hZ c a V j') :
-    yoneda.map ψ' ≫ V.1.hom =
-      yoneda.map ((SmallEtale.toOver B S hS X.1).map φ.right.unop) ≫ yoneda.map ψ ≫ V.1.hom := by
+    yoneda.map ψ' ≫ V.obj.hom =
+      yoneda.map ((SmallEtale.toOver B S hS X.obj).map
+          φ.right.unop) ≫ yoneda.map ψ ≫ V.obj.hom := by
   rw [thickeningLiftChartSiteHom_index_comp B S hS Z hZ c a V φ ψ hψ ψ' hψ',
     CategoryTheory.Functor.map_comp, Category.assoc]
 

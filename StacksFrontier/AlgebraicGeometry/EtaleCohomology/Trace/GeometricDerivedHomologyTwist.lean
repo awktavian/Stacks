@@ -53,7 +53,7 @@ attribute [local instance] HasDerivedCategory.standard
 
 namespace AlgebraicGeometry
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.1 ⟶ Spec (.of k))
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k))
   [IsCurve k f] [Smooth f] [GeometricallyConnected f] (kbar : Type u) [Field kbar]
   [Algebra k kbar] [IsAlgClosed kbar] [Algebra.IsAlgebraic k kbar] [Algebra.IsSeparable k kbar]
   (y : GeometricPoint (fieldBaseChange (Over.mk f) kbar)) (Λ : Type) [Ring Λ] [Finite Λ]
@@ -66,10 +66,10 @@ instance neZero_natCard_of_ring : NeZero (Nat.card Λ) :=
 continuous action of `π₁(X, η̄)`. -/
 def geometricTateTwist :
     letI := connectedSpace_of_isCurve B X f
-    FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
+    FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom)) ⥤
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom)) :=
   letI := connectedSpace_of_isCurve B X f
@@ -83,11 +83,12 @@ instance isAddCyclic_cyclotomicIntContinuousModule (n : ℕ) [NeZero n] :
     (AddEquiv.ulift.{u, u + 1} (α := Additive (_root_.rootsOfUnity n kbar))).symm.toAddMonoidHom
     (AddEquiv.ulift.{u, u + 1} (α := Additive (_root_.rootsOfUnity n kbar))).symm.surjective
 
+omit [Smooth f] in
 /-- `#μ_n(k̄) = n` for `n` invertible in `k̄`. -/
 theorem natCard_cyclotomicIntContinuousModule (n : ℕ) [NeZero n] (hn : IsUnit (n : kbar)) :
     Nat.card (cyclotomicIntContinuousModule B X f kbar y n).obj.obj.V = n := by
   obtain ⟨ζ, hζ⟩ := Stacks.EtaleCohomology.exists_isPrimitiveRoot_of_isUnit hn
-  show Nat.card (ULift.{u + 1} (Additive (_root_.rootsOfUnity n kbar))) = n
+  change Nat.card (ULift.{u + 1} (Additive (_root_.rootsOfUnity n kbar))) = n
   rw [Nat.card_ulift]
   exact hζ.card_rootsOfUnity
 
@@ -103,7 +104,7 @@ pairing `Hom(μ_n, M) × Hom(M, μ_n) → End(μ_n) = ℤ/n ⊂ ℚ/ℤ`
 def geometricTateTwistDualNatIso (hΛ : IsUnit ((Nat.card Λ : ℕ) : k)) :
     letI := connectedSpace_of_isCurve B X f
     (geometricTateTwist B X f kbar y Λ).op ⋙
-        finiteTypeContinuousModuleDual.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
+        finiteTypeContinuousModuleDual.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
           (y.map (fieldBaseChangeObjProj B X f kbar
             (contains_fieldBaseChange_of_isCurve B X f kbar)).hom)) ≅
       cyclotomicDual B X f kbar y (Nat.card Λ) Λ :=
@@ -119,12 +120,12 @@ def geometricTateTwistDualNatIso (hΛ : IsUnit ((Nat.card Λ : ℕ) : k)) :
 for the projection `π₁(X, η̄) ⟶ Aut(k̄/k)`, whose kernel is the image of `π₁(X_k̄, η̄)`. -/
 def geometricDerivedHomology :
     letI := connectedSpace_of_isCurve B X f
-    FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
+    FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom)) ⥤
       DerivedCategory (ModuleCat.{u + 1} (CompletedGroupAlgebra Λ (kbar ≃ₐ[k] kbar))) :=
   letI := connectedSpace_of_isCurve B X f
-  haveI := compactSpace_etaleFundamentalGroup X.1 (y.map (fieldBaseChangeObjProj B X f kbar
+  haveI := compactSpace_etaleFundamentalGroup X.obj (y.map (fieldBaseChangeObjProj B X f kbar
     (contains_fieldBaseChange_of_isCurve B X f kbar)).hom)
   haveI : IsAlgClosure k kbar := ⟨inferInstance, inferInstance⟩
   haveI : IsGalois k kbar := { to_isSeparable := inferInstance, to_normal := inferInstance }
@@ -137,12 +138,12 @@ residual action of `Aut(k̄/k)`. This is the object compared with `RΓ(X_k̄, �
 étale side. -/
 def geometricDualDerivedInvariants :
     letI := connectedSpace_of_isCurve B X f
-    (FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
+    (FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom)))ᵒᵖ ⥤
       DerivedCategory (Stacks.Injectives.ContinuousModule.{0, u, u + 1} Λᵐᵒᵖ (kbar ≃ₐ[k] kbar)) :=
   letI := connectedSpace_of_isCurve B X f
-  haveI := compactSpace_etaleFundamentalGroup X.1 (y.map (fieldBaseChangeObjProj B X f kbar
+  haveI := compactSpace_etaleFundamentalGroup X.obj (y.map (fieldBaseChangeObjProj B X f kbar
     (contains_fieldBaseChange_of_isCurve B X f kbar)).hom)
   haveI : IsAlgClosure k kbar := ⟨inferInstance, inferInstance⟩
   haveI : IsGalois k kbar := { to_isSeparable := inferInstance, to_normal := inferInstance }
@@ -170,7 +171,7 @@ def geometricDerivedHomologyTwistIso (hΛ : IsUnit ((Nat.card Λ : ℕ) : k)) :
         (ModuleCat.restrictScalars.{u + 1}
           (completedGroupAlgebraOpOp Λ (Q := kbar ≃ₐ[k] kbar))).mapDerivedCategory :=
   letI := connectedSpace_of_isCurve B X f
-  haveI := compactSpace_etaleFundamentalGroup X.1 (y.map (fieldBaseChangeObjProj B X f kbar
+  haveI := compactSpace_etaleFundamentalGroup X.obj (y.map (fieldBaseChangeObjProj B X f kbar
     (contains_fieldBaseChange_of_isCurve B X f kbar)).hom)
   haveI : IsAlgClosure k kbar := ⟨inferInstance, inferInstance⟩
   haveI : IsGalois k kbar := { to_isSeparable := inferInstance, to_normal := inferInstance }

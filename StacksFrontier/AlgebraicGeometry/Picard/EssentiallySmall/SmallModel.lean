@@ -125,7 +125,7 @@ theorem exists_realizes {M : PresheafOfModules.{w} R}
 /-- Isomorphism, as an equivalence relation on the objects of a category satisfying a given
 property. -/
 def isoSetoid {D : Type*} [Category* D] (P : ObjectProperty D) : Setoid (Subtype P) where
-  r A B := Nonempty (A.1 ≅ B.1)
+  r A B := Nonempty (A.val ≅ B.val)
   iseqv := ⟨fun _ => ⟨Iso.refl _⟩, fun ⟨i⟩ => ⟨i.symm⟩, fun ⟨i⟩ ⟨j⟩ => ⟨i.trans j⟩⟩
 
 end SmallModel
@@ -148,11 +148,11 @@ theorem essentiallySmall_of_exists_injective_sections
       ∃ f : L.val.obj X → T X, Function.Injective f) :
     ObjectProperty.EssentiallySmall.{max u v w t} P := by
   classical
-  have hd : ∀ A : Subtype P, ∃ d : RawModel R.obj T, d.Realizes A.1.val :=
-    fun A => exists_realizes (h A.1 A.2)
+  have hd : ∀ A : Subtype P, ∃ d : RawModel R.obj T, d.Realizes A.val.val :=
+    fun A => exists_realizes (h A.val A.property)
   have hsmall : Small.{max u v w t} (Quotient (isoSetoid P)) := by
     let S : Subtype P → Set (RawModel R.obj T) := fun A =>
-      {d | ∃ B : Subtype P, (isoSetoid P).r B A ∧ d.Realizes B.1.val}
+      {d | ∃ B : Subtype P, (isoSetoid P).r B A ∧ d.Realizes B.val.val}
     refine small_of_injective (f := Quotient.lift S ?_) ?_
     · intro A B hAB
       ext d
@@ -166,10 +166,10 @@ theorem essentiallySmall_of_exists_injective_sections
       refine Quotient.sound ((isoSetoid P).trans ?_ hEB)
       exact (RawModel.nonempty_iso hdA hdE).elim
         fun i => ⟨(SheafOfModules.fullyFaithfulForget R).preimageIso i⟩
-  refine ⟨ObjectProperty.ofObj (fun q : Quotient (isoSetoid P) => (Quotient.out q).1),
+  refine ⟨ObjectProperty.ofObj (fun q : Quotient (isoSetoid P) => (Quotient.out q).val),
     inferInstance, ?_⟩
   intro L hL
-  refine ⟨(Quotient.out (Quotient.mk (isoSetoid P) ⟨L, hL⟩)).1, ⟨_⟩, ?_⟩
+  refine ⟨(Quotient.out (Quotient.mk (isoSetoid P) ⟨L, hL⟩)).val, ⟨_⟩, ?_⟩
   exact (Quotient.mk_out (s := isoSetoid P) ⟨L, hL⟩).elim fun i => ⟨i.symm⟩
 
 /-- The category of sheaves of modules on a site with objects in `Type u`, morphisms in

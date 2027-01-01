@@ -358,12 +358,12 @@ private theorem exists_affineOpen_cover_fin (X : Scheme.{u}) [CompactSpace X] :
     (U := (⊤ : X.Opens))).mp (by rw [TopologicalSpace.Opens.coe_top]; exact isCompact_univ)
   let t := hs.toFinset
   let e := t.equivFin
-  refine ⟨t.card, fun i => ((e.symm i).1 : X.Opens), fun i => (e.symm i).1.2, ?_⟩
+  refine ⟨t.card, fun i => ((e.symm i).val : X.Opens), fun i => (e.symm i).val.property, ?_⟩
   rw [hX]
   refine le_antisymm (iSup_le fun i => ?_) (iSup₂_le fun W hW => ?_)
-  · exact le_iSup₂ (f := fun (W : X.affineOpens) (_ : W ∈ s) => (W : X.Opens)) (e.symm i).1
-      (hs.mem_toFinset.mp (e.symm i).2)
-  · exact le_trans (le_of_eq rfl) (le_iSup (fun i => ((e.symm i).1 : X.Opens))
+  · exact le_iSup₂ (f := fun (W : X.affineOpens) (_ : W ∈ s) => (W : X.Opens)) (e.symm i).val
+      (hs.mem_toFinset.mp (e.symm i).property)
+  · exact le_trans (le_of_eq rfl) (le_iSup (fun i => ((e.symm i).val : X.Opens))
       (e ⟨W, hs.mem_toFinset.mpr hW⟩) |>.trans' (by simp))
 
 /-- The restriction along `j` of a complex with a strictly perfect model along `j` has bounded
@@ -589,6 +589,7 @@ theorem isCompactObject_of_isPerfect_of_sup_affine {X : Scheme.{u}} [CompactSpac
         rw [hV.range_fromSpec]
         exact h
       exact h'
+  have := DerivedPushforward.hasCoproducts_quasiCoherentDerivedCategory X
   exact isCompactObject_of_isCompactObject_restrict adjA adjB hker K
     (hWc₀ _ (isPerfect_derivedRestrict jA K.obj hK))
     (isCompactObject_of_isPerfect_spec _ _ (isPerfect_derivedRestrict jB K.obj hK))

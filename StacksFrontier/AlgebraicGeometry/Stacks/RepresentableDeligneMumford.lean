@@ -137,10 +137,10 @@ theorem prop_transportedPresentation
     (hatl : P (ObjectProperty.homMk atl :
       (⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩ : AlgebraicSpaces B S hS) ⟶ ⟨F, hF⟩))
     (V : BigFppfOver B S hS)
-    (y : BigFppfOver B V.left.1 V.left.2 ⥤ 𝒳.val.obj)
+    (y : BigFppfOver B V.left.obj V.left.property ⥤ 𝒳.val.obj)
     (hy : y ⋙ 𝒳.val.p = Over.map V.hom)
-    (G : (BigFppfOver B V.left.1 V.left.2)ᵒᵖ ⥤ Type u)
-    (hG : IsAlgebraicSpace B V.left.1 V.left.2 G)
+    (G : (BigFppfOver B V.left.obj V.left.property)ᵒᵖ ⥤ Type u)
+    (hG : IsAlgebraicSpace B V.left.obj V.left.property G)
     (he : Nonempty (StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map V.hom) (schemeFibredCategory B S hS U).val.p
         𝒳.val.p y
@@ -149,18 +149,18 @@ theorem prop_transportedPresentation
             (fibredCategory B S hS F).val ⥤ᵇ 𝒳.val)).toFunctor)
       (presheafOfCategories (G ⋙ typeToCat)).p)) :
     P (algebraicSpaceMap B S hS V
-      ((spacesOverSmallerBaseFunctor B V.left.1 S V.left.2 hS V.hom).obj ⟨G, hG⟩)) := by
+      ((spacesOverSmallerBaseFunctor B V.left.obj S V.left.property hS V.hom).obj ⟨G, hG⟩)) := by
   have hinve : Functor.IsEquivalence e.inv.functor := e.isEquivalence_inv_functor
   have hy' : (y ⋙ e.hom.functor) ⋙ (fibredCategory B S hS F).val.p = Over.map V.hom :=
     (congrArg (fun k : 𝒳.val.obj ⥤ BigFppfOver B S hS => y ⋙ k) e.hom.w).trans hy
   have hy'' : ((y ⋙ e.hom.functor) ⋙ e.inv.functor) ⋙ 𝒳.val.p = Over.map V.hom :=
     (congrArg (fun k : (fibredCategory B S hS F).val.obj ⥤ BigFppfOver B S hS =>
       (y ⋙ e.hom.functor) ⋙ k) e.inv.w).trans hy'
-  have hα : ∀ x : BigFppfOver B V.left.1 V.left.2,
+  have hα : ∀ x : BigFppfOver B V.left.obj V.left.property,
       𝒳.val.p.IsHomLift (𝟙 ((Over.map V.hom).obj x)) (e.unitIso.inv.app (y.obj x)) := by
     intro x
     have hx : 𝒳.val.p.obj (y.obj x) = (Over.map V.hom).obj x :=
-      congrArg (fun k : BigFppfOver B V.left.1 V.left.2 ⥤ BigFppfOver B S hS => k.obj x) hy
+      congrArg (fun k : BigFppfOver B V.left.obj V.left.property ⥤ BigFppfOver B S hS => k.obj x) hy
     have hl := e.isHomLift_unitIso_inv_app (y.obj x)
     rw [hx] at hl
     exact hl

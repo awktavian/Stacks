@@ -141,10 +141,10 @@ The comparison identifies the chart restriction with restriction to the slice fo
 reindexing along the comparison functor of Stacks 04M0, and that reindexing is an equivalence, so
 the preimage exists and is unique; its underlying presheaf morphism is a morphism of the
 `restrFun` restrictions with no transport. -/
-def chartSliceHom (W : SmallEtale B S hS X.1) (M N : Modules.{u, u} B S hS X.1 X.2)
+def chartSliceHom (W : SmallEtale B S hS X.obj) (M N : Modules.{u, u} B S hS X.obj X.property)
     (a : (chartModuleRestriction B S hS X W).obj M ⟶ (chartModuleRestriction B S hS X W).obj N) :
-    (restrFun (smallEtaleStructurePresheaf B S hS X.1 X.2) W).obj M.val ⟶
-      (restrFun (smallEtaleStructurePresheaf B S hS X.1 X.2) W).obj N.val :=
+    (restrFun (smallEtaleStructurePresheaf B S hS X.obj X.property) W).obj M.val ⟶
+      (restrFun (smallEtaleStructurePresheaf B S hS X.obj X.property) W).obj N.val :=
   ((chartModuleSliceReindex B S hS X W).preimage
     ((chartModuleRestrictionSliceIso B S hS X W).inv.app M ≫ a ≫
       (chartModuleRestrictionSliceIso B S hS X W).hom.app N)).val
@@ -152,8 +152,8 @@ def chartSliceHom (W : SmallEtale B S hS X.1) (M N : Modules.{u, u} B S hS X.1 X
 /-- The reindexing of the slice restriction of a morphism of `𝒪_X`-modules is its chart
 restriction, conjugated by the comparison of Stacks 03LY.  This is the naturality of that
 comparison, with one of its two components cancelled. -/
-theorem chartModuleSliceReindex_map_overFunctor_map (W : SmallEtale B S hS X.1)
-    {M N : Modules.{u, u} B S hS X.1 X.2} (ψ : M ⟶ N) :
+theorem chartModuleSliceReindex_map_overFunctor_map (W : SmallEtale B S hS X.obj)
+    {M N : Modules.{u, u} B S hS X.obj X.property} (ψ : M ⟶ N) :
     (chartModuleSliceReindex B S hS X W).map
         ((SheafOfModules.overFunctor (structureRingSheaf B S hS X) W).map ψ) =
       (chartModuleRestrictionSliceIso B S hS X W).inv.app M ≫
@@ -170,12 +170,12 @@ morphism restricts to the slice reading of `a`.
 Both directions are the previous lemma: the reindexing along the comparison functor of
 Stacks 04M0 is faithful, which gives the forward direction, and full, which gives the
 backward. -/
-theorem chartModuleRestriction_map_eq_iff (W : SmallEtale B S hS X.1)
-    (M N : Modules.{u, u} B S hS X.1 X.2)
+theorem chartModuleRestriction_map_eq_iff (W : SmallEtale B S hS X.obj)
+    (M N : Modules.{u, u} B S hS X.obj X.property)
     (a : (chartModuleRestriction B S hS X W).obj M ⟶ (chartModuleRestriction B S hS X W).obj N)
     (ψ : M ⟶ N) :
     (chartModuleRestriction B S hS X W).map ψ = a ↔
-      (restrFun (smallEtaleStructurePresheaf B S hS X.1 X.2) W).map ψ.val =
+      (restrFun (smallEtaleStructurePresheaf B S hS X.obj X.property) W).map ψ.val =
         chartSliceHom B S hS X W M N a := by
   set c := (chartModuleRestrictionSliceIso B S hS X W).inv.app M ≫ a ≫
     (chartModuleRestrictionSliceIso B S hS X W).hom.app N with hc
@@ -202,17 +202,18 @@ and `q` is the restriction of a unique morphism `ℳ ⟶ 𝒩`.
 This is `AlgebraicGeometry.Space.existsUnique_hom_of_single_chart`, the one-element gluing form
 of Stacks 03EM, read through the join above; the surjective chart covers the final object of the
 small étale site by `AlgebraicGeometry.Space.coversTop_singleton_of_isSurjective`. -/
-theorem existsUnique_hom_of_chartSliceHom_relocalization_eq (W : SmallEtale B S hS X.1)
-    (hW : IsSurjective B S hS W.1.hom) {R : SmallEtale B S hS X.1} (p q : R ⟶ W)
-    (hdom : ∀ (Z : SmallEtale B S hS X.1) (f g : Z ⟶ W), ∃ h : Z ⟶ R, h ≫ p = f ∧ h ≫ q = g)
-    (M N : Modules.{u, u} B S hS X.1 X.2)
+theorem existsUnique_hom_of_chartSliceHom_relocalization_eq (W : SmallEtale B S hS X.obj)
+    (hW : IsSurjective B S hS W.obj.hom) {R : SmallEtale B S hS X.obj} (p q : R ⟶ W)
+    (hdom : ∀ (Z : SmallEtale B S hS X.obj) (f g : Z ⟶ W), ∃ h : Z ⟶ R, h ≫ p = f ∧ h ≫ q = g)
+    (M N : Modules.{u, u} B S hS X.obj X.property)
     (a : (chartModuleRestriction B S hS X W).obj M ⟶ (chartModuleRestriction B S hS X W).obj N)
-    (hpq : homRestr (smallEtaleStructurePresheaf B S hS X.1 X.2) M.val N.val p
+    (hpq : homRestr (smallEtaleStructurePresheaf B S hS X.obj X.property) M.val N.val p
           (chartSliceHom B S hS X W M N a) =
-        homRestr (smallEtaleStructurePresheaf B S hS X.1 X.2) M.val N.val q
+        homRestr (smallEtaleStructurePresheaf B S hS X.obj X.property) M.val N.val q
           (chartSliceHom B S hS X W M N a)) :
     ∃! ψ : M ⟶ N, (chartModuleRestriction B S hS X W).map ψ = a := by
-  obtain ⟨Φ, hΦ, huniq⟩ := existsUnique_hom_of_single_chart B S hS X.1 X.2 M.val N.val N.isSheaf
+  obtain ⟨Φ, hΦ,
+      huniq⟩ := existsUnique_hom_of_single_chart B S hS X.obj X.property M.val N.val N.isSheaf
     W (coversTop_singleton_of_isSurjective B S hS X W hW) R p q hdom _ hpq
   exact ⟨⟨Φ⟩, (chartModuleRestriction_map_eq_iff B S hS X W M N a ⟨Φ⟩).2 hΦ, fun ψ hψ =>
     SheafOfModules.hom_ext
@@ -228,20 +229,20 @@ The factorisation is produced in presheaves by the universal property of the fib
 two arrows out of `Z` agree after composing with the structure morphism of `W`, both composites
 being the structure morphism of `Z` — and pulled back into the site by fullness of the Yoneda
 embedding; its two triangles then hold in the site by faithfulness. -/
-theorem exists_dominating_hom_of_isPullback {W R : SmallEtale B S hS X.1} (p q : R ⟶ W)
-    (hpb : IsPullback (yoneda.map p.1.left) (yoneda.map q.1.left) W.1.hom W.1.hom)
-    (Z : SmallEtale B S hS X.1) (f g : Z ⟶ W) :
+theorem exists_dominating_hom_of_isPullback {W R : SmallEtale B S hS X.obj} (p q : R ⟶ W)
+    (hpb : IsPullback (yoneda.map p.hom.left) (yoneda.map q.hom.left) W.obj.hom W.obj.hom)
+    (Z : SmallEtale B S hS X.obj) (f g : Z ⟶ W) :
     ∃ h : Z ⟶ R, h ≫ p = f ∧ h ≫ q = g := by
-  have hf : yoneda.map f.1.left ≫ W.1.hom = Z.1.hom := CostructuredArrow.w f.1
-  have hcomm : yoneda.map f.1.left ≫ W.1.hom = yoneda.map g.1.left ≫ W.1.hom :=
-    hf.trans (CostructuredArrow.w g.1).symm
-  obtain ⟨h', hh'⟩ : ∃ h' : Z.1.left ⟶ R.1.left,
-      yoneda.map h' = hpb.lift (yoneda.map f.1.left) (yoneda.map g.1.left) hcomm :=
+  have hf : yoneda.map f.hom.left ≫ W.obj.hom = Z.obj.hom := CostructuredArrow.w f.hom
+  have hcomm : yoneda.map f.hom.left ≫ W.obj.hom = yoneda.map g.hom.left ≫ W.obj.hom :=
+    hf.trans (CostructuredArrow.w g.hom).symm
+  obtain ⟨h', hh'⟩ : ∃ h' : Z.obj.left ⟶ R.obj.left,
+      yoneda.map h' = hpb.lift (yoneda.map f.hom.left) (yoneda.map g.hom.left) hcomm :=
     ⟨yoneda.preimage _, yoneda.map_preimage _⟩
-  have hp : h' ≫ p.1.left = f.1.left := yoneda.map_injective (by simp [hh'])
-  have hq : h' ≫ q.1.left = g.1.left := yoneda.map_injective (by simp [hh'])
-  have hw : yoneda.map h' ≫ R.1.hom = Z.1.hom := by
-    rwa [← CostructuredArrow.w p.1, ← Category.assoc, ← Functor.map_comp, hp]
+  have hp : h' ≫ p.hom.left = f.hom.left := yoneda.map_injective (by simp [hh'])
+  have hq : h' ≫ q.hom.left = g.hom.left := yoneda.map_injective (by simp [hh'])
+  have hw : yoneda.map h' ≫ R.obj.hom = Z.obj.hom := by
+    rwa [← CostructuredArrow.w p.hom, ← Category.assoc, ← Functor.map_comp, hp]
   refine ⟨⟨CostructuredArrow.homMk h' hw⟩, ?_, ?_⟩
   · ext : 2
     exact hp
@@ -252,14 +253,14 @@ theorem exists_dominating_hom_of_isPullback {W R : SmallEtale B S hS X.1} (p q :
 given chart.**  This is
 `AlgebraicGeometry.Space.existsUnique_hom_of_chartSliceHom_relocalization_eq` with the
 domination hypothesis discharged from the identification of `R` with `W ×_X W`. -/
-theorem existsUnique_hom_of_isPullback (W : SmallEtale B S hS X.1)
-    (hW : IsSurjective B S hS W.1.hom) {R : SmallEtale B S hS X.1} (p q : R ⟶ W)
-    (hpb : IsPullback (yoneda.map p.1.left) (yoneda.map q.1.left) W.1.hom W.1.hom)
-    (M N : Modules.{u, u} B S hS X.1 X.2)
+theorem existsUnique_hom_of_isPullback (W : SmallEtale B S hS X.obj)
+    (hW : IsSurjective B S hS W.obj.hom) {R : SmallEtale B S hS X.obj} (p q : R ⟶ W)
+    (hpb : IsPullback (yoneda.map p.hom.left) (yoneda.map q.hom.left) W.obj.hom W.obj.hom)
+    (M N : Modules.{u, u} B S hS X.obj X.property)
     (a : (chartModuleRestriction B S hS X W).obj M ⟶ (chartModuleRestriction B S hS X W).obj N)
-    (hpq : homRestr (smallEtaleStructurePresheaf B S hS X.1 X.2) M.val N.val p
+    (hpq : homRestr (smallEtaleStructurePresheaf B S hS X.obj X.property) M.val N.val p
           (chartSliceHom B S hS X W M N a) =
-        homRestr (smallEtaleStructurePresheaf B S hS X.1 X.2) M.val N.val q
+        homRestr (smallEtaleStructurePresheaf B S hS X.obj X.property) M.val N.val q
           (chartSliceHom B S hS X W M N a)) :
     ∃! ψ : M ⟶ N, (chartModuleRestriction B S hS X W).map ψ = a :=
   existsUnique_hom_of_chartSliceHom_relocalization_eq B S hS X W hW p q

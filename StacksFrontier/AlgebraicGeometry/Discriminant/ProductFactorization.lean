@@ -115,7 +115,7 @@ lemma prod_comap_isOpenEmbedding
     funext q
     apply eR.injective
     rw [eR.apply_symm_apply]
-    show PrimeSpectrum.primeSpectrumProd R S
+    change PrimeSpectrum.primeSpectrumProd R S
         (PrimeSpectrum.comap
           (RingHom.prod (f.comp (RingHom.fst R S)) (g.comp (RingHom.snd R S))) q) =
       Sum.map (PrimeSpectrum.comap f) (PrimeSpectrum.comap g)
@@ -351,7 +351,7 @@ noncomputable def firstFactorization
           simp
         have hnot : (1, 0) ∉ (PrimeSpectrum.comap (RingHom.fst B C) b).asIdeal := by
           change RingHom.fst B C (1, 0) ∉ b.asIdeal
-          exact fun h => b.2.ne_top ((Ideal.eq_top_iff_one _).mpr h)
+          exact fun h => b.isPrime.ne_top ((Ideal.eq_top_iff_one _).mpr h)
         have hnot' : (1, 0) ∉ qD.asIdeal := by simpa [heq] using hnot
         exact hnot' hmem
       · intro hq
@@ -455,7 +455,7 @@ noncomputable def secondFactorization
           simp
         have hnot : (0, 1) ∉ (PrimeSpectrum.comap (RingHom.snd B C) c).asIdeal := by
           change RingHom.snd B C (0, 1) ∉ c.asIdeal
-          exact fun h => c.2.ne_top ((Ideal.eq_top_iff_one _).mpr h)
+          exact fun h => c.isPrime.ne_top ((Ideal.eq_top_iff_one _).mpr h)
         have hnot' : (0, 1) ∉ qD.asIdeal := by simpa [heq] using hnot
         exact hnot' hmem
       · intro hq

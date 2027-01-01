@@ -83,8 +83,7 @@ theorem homotopyHomologyComparisonToDerived_app_quotient_crossing :
     NatTrans.comp_app, Functor.associator_hom_app, Functor.whiskerLeft_app,
     Localization.liftNatTrans_app, Localization.Lifting.compLeft_iso, Iso.refl_hom,
     NatTrans.id_app, Functor.associator_inv_app, Functor.whiskerRight_app, id_comp, Iso.refl_inv,
-    comp_id, NatIso.cancel_natIso_hom_left]
-  exact comp_comp_comp_assoc _ _ _ _ _
+    comp_id]
 
 omit [HasDerivedCategory A] [PreservesFiniteLimits F] in
 /-- The component of `DerivedCategory.homologyFunctorFactorsh` at `K(F)(Q Z)`, followed by the

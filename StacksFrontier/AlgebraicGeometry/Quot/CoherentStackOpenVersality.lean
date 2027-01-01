@@ -49,8 +49,8 @@ theorem isOpenVersality_coherentCFG_of_isTerminal
         (hy : ((coherentCFG D).val.p ⋙ Over.post B.inclusion).obj y = U) (u : U.left),
         _root_.AlgebraicGeometry.IsFiniteTypePoint u →
         IsVersalAt U ((coherentCFG D).val.p ⋙ Over.post B.inclusion) u y hy →
-        ∃ V : U.left.Opens, u ∈ V.1 ∧
-          ∀ u' : U.left, u' ∈ V.1 → _root_.AlgebraicGeometry.IsFiniteTypePoint u' →
+        ∃ V : U.left.Opens, u ∈ V.carrier ∧
+          ∀ u' : U.left, u' ∈ V.carrier → _root_.AlgebraicGeometry.IsFiniteTypePoint u' →
             IsVersalAt U ((coherentCFG D).val.p ⋙ Over.post B.inclusion) u' y hy :=
   D.isOpenVersality_coherentCFG_of_chartObstructionData hΔ D.satisfiesRSStar_coherentCFG
     (D.isLimitPreserving_coherent

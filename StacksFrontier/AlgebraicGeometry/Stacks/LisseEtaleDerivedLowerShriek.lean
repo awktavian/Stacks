@@ -3,7 +3,6 @@ module
 public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.Sheaf
 public import StacksFrontier.AlgebraicGeometry.Stacks.LisseEtaleInclusion
 public import StacksFrontier.AlgebraicGeometry.Stacks.SubsiteCohomologyComparison
-import StacksCore.Tactic.StacksAttribute
 
 /-!
 # Derived lower shriek for abelian sheaves on the lisse-étale site
@@ -67,14 +66,18 @@ vanishing of Stacks 0D6X, which is `AlgebraicGeometry.Stack.LisseEtale.objectAcy
 * `AlgebraicGeometry.Stack.LisseEtale.derivedAbelianLowerShriekRestrictionIso`: **Stacks 07AS
   (1)**, `g⁻¹ ∘ Lg_! = id`.
 
+The three assertions are combined into one statement, which carries the tag of **Stacks 07AS
+(1)**, as `AlgebraicGeometry.Stack.LisseEtale.abelianLowerShriek_derived` in
+`StacksFrontier/AlgebraicGeometry/Stacks/SubsiteAbelianDerivedLowerShriek.lean`.
+
 ## Implementation notes
 
-The coefficient category is `AbCat.{u, u + 1} = Ab.{u + 1}`, as in `LisseEtaleInclusion.lean`:
+The coefficient category is `Ab.{u + 1}`, as in `LisseEtaleInclusion.lean`:
 the two sites live in `Type (u + 1)` with morphisms in `Type u`, and that is the universe in
 which sheafification of abelian presheaves on them is available. In the language of
-`StacksFrontier/CategoryTheory/Sites/Cohomology/LowerShriek/AbelianDerivedExistence.lean` this is the instance `w = u + 1` of its coefficient convention
-`AddCommGrpCat.{max v₁ w}`, with `v₁ = u` the morphism universe of the lisse-étale site. The
-smallness hypothesis of
+`StacksFrontier/CategoryTheory/Sites/Cohomology/LowerShriek/AbelianDerivedExistence.lean` this is
+the instance `w = u + 1` of its coefficient convention `AddCommGrpCat.{max v₁ w}`, with `v₁ = u` the
+morphism universe of the lisse-étale site. The smallness hypothesis of
 `Stacks.Cohomology.DerivedLowerShriek.hasPointwiseLeftDerivedAbelianLowerShriek_of_acyclic` is
 `Small.{max v₁ w} C`, here `Small.{u + 1}` of a category in `Type (u + 1)`, which is automatic —
 the same good behaviour as in the flat-fppf abelian case.
@@ -117,14 +120,14 @@ site is `Type (u + 1)` with morphisms in `Type u`, hence essentially small in `T
 and the coefficients are abelian groups in that same universe. -/
 instance isGrothendieckAbelian_sheaf_etaleTopology :
     IsGrothendieckAbelian.{u + 1} (Sheaf
-      (associatedTopology B S hS 𝒳.val.val.p (etaleTopology B)) AbCat.{u, u + 1}) := by
+      (associatedTopology B S hS 𝒳.val.val.p (etaleTopology B)) Ab.{u + 1}) := by
   have : EssentiallySmall.{u + 1} 𝒳.val.val.obj := inferInstance
-  have : IsGrothendieckAbelian.{u + 1} AbCat.{u, u + 1} := inferInstance
+  have : IsGrothendieckAbelian.{u + 1} Ab.{u + 1} := inferInstance
   have : ∀ X : 𝒳.val.val.objᵒᵖ, HasLimitsOfShape
       (StructuredArrow X (equivSmallModel.{u + 1} 𝒳.val.val.obj).inverse.op)
-      AbCat.{u, u + 1} := inferInstance
+      Ab.{u + 1} := inferInstance
   have : HasSheafify ((equivSmallModel.{u + 1} 𝒳.val.val.obj).inverse.inducedTopology
-      (associatedTopology B S hS 𝒳.val.val.p (etaleTopology B))) AbCat.{u, u + 1} :=
+      (associatedTopology B S hS 𝒳.val.val.p (etaleTopology B))) Ab.{u + 1} :=
     inferInstance
   exact Sheaf.isGrothendieckAbelian_of_essentiallySmall.{u + 1} _ _
 
@@ -134,15 +137,15 @@ lisse-étale site is essentially small in `Type (u + 1)`, the universe of the co
 is what supplies enough injective abelian sheaves on it. -/
 instance isGrothendieckAbelian_sheaf_lisseEtale :
     IsGrothendieckAbelian.{u + 1}
-      (Sheaf (inclusionTopology.{u, w} B S hS 𝒳) AbCat.{u, u + 1}) := by
+      (Sheaf (inclusionTopology.{u, w} B S hS 𝒳) Ab.{u + 1}) := by
   have : EssentiallySmall.{u + 1} (LisseEtale.{u, w} B S hS 𝒳) := inferInstance
-  have : IsGrothendieckAbelian.{u + 1} AbCat.{u, u + 1} := inferInstance
+  have : IsGrothendieckAbelian.{u + 1} Ab.{u + 1} := inferInstance
   have : ∀ X : (LisseEtale.{u, w} B S hS 𝒳)ᵒᵖ, HasLimitsOfShape
       (StructuredArrow X (equivSmallModel.{u + 1} (LisseEtale.{u, w} B S hS 𝒳)).inverse.op)
-      AbCat.{u, u + 1} := inferInstance
+      Ab.{u + 1} := inferInstance
   have : HasSheafify ((equivSmallModel.{u + 1}
       (LisseEtale.{u, w} B S hS 𝒳)).inverse.inducedTopology
-      (inclusionTopology.{u, w} B S hS 𝒳)) AbCat.{u, u + 1} := inferInstance
+      (inclusionTopology.{u, w} B S hS 𝒳)) Ab.{u + 1} := inferInstance
   exact Sheaf.isGrothendieckAbelian_of_essentiallySmall.{u + 1} _ _
 
 /-- Continuity of the inclusion of the smooth objects, with the closure property supplied. -/
@@ -207,7 +210,8 @@ functor on abelian sheaves carries every bounded above acyclic complex whose ter
 sums of the extensions by zero `j_{U!} ℤ_U` of the constant sheaf `ℤ` on the localizations of
 the lisse-étale site to an acyclic complex.
 
-`StacksFrontier/CategoryTheory/Sites/Cohomology/LowerShriek/AbelianDerivedExistence.lean` reduces the whole of Stacks 07AC for abelian sheaves to it, and
+`StacksFrontier/CategoryTheory/Sites/Cohomology/LowerShriek/AbelianDerivedExistence.lean` reduces
+the whole of Stacks 07AC for abelian sheaves to it, and
 `AlgebraicGeometry.Stack.LisseEtale.abelianLowerShriekAcyclic` proves it. -/
 abbrev AbelianLowerShriekAcyclic : Prop :=
   haveI := isContinuous_inclusion.{u, w} B S hS 𝒳 (closedUnderSmoothMorphisms.{u, w} B S hS 𝒳)
@@ -227,12 +231,12 @@ then the acyclicity statement holds for the lisse-étale inclusion. That `Ext` g
 degree-`n` cohomology of `g⁻¹ I` over `U`, so the hypothesis is exactly Stacks 0D6X for this
 inclusion. -/
 theorem abelianLowerShriekAcyclic_of_ext_vanishing
-    [HasExt.{u + 1} (Sheaf (inclusionTopology.{u, w} B S hS 𝒳) AbCat.{u, u + 1})]
+    [HasExt.{u + 1} (Sheaf (inclusionTopology.{u, w} B S hS 𝒳) Ab.{u + 1})]
     (hExt : haveI :=
         isContinuous_inclusion.{u, w} B S hS 𝒳 (closedUnderSmoothMorphisms.{u, w} B S hS 𝒳)
       haveI := isCocontinuous_inclusion.{u, w} B S hS 𝒳 (closedUnderSmoothMorphisms.{u, w} B S hS 𝒳)
       ∀ (U : LisseEtale.{u, w} B S hS 𝒳)
-        (I : Sheaf (associatedTopology B S hS 𝒳.val.val.p (etaleTopology B)) AbCat.{u, u + 1}),
+        (I : Sheaf (associatedTopology B S hS 𝒳.val.val.p (etaleTopology B)) Ab.{u + 1}),
         Injective I → ∀ n : ℕ, 1 ≤ n →
         Subsingleton (Abelian.Ext
           (Stacks.Cohomology.DerivedLowerShriek.extensionByZeroUnitAb.{u + 1}
@@ -272,7 +276,7 @@ theorem abelianLowerShriek_hasPointwiseLeftDerivedFunctor :
       (closedUnderSmoothMorphisms.{u, w} B S hS 𝒳)).mapHomotopyCategory
         (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh).HasPointwiseLeftDerivedFunctor
       (HomotopyCategory.quasiIso
-        (Sheaf (inclusionTopology.{u, w} B S hS 𝒳) AbCat.{u, u + 1}) (ComplexShape.up ℤ)) :=
+        (Sheaf (inclusionTopology.{u, w} B S hS 𝒳) Ab.{u + 1}) (ComplexShape.up ℤ)) :=
   Stacks.Cohomology.DerivedLowerShriek.hasPointwiseLeftDerivedAbelianLowerShriek_of_acyclic.{u + 1}
     (inclusionTopology.{u, w} B S hS 𝒳)
     (associatedTopology B S hS 𝒳.val.val.p (etaleTopology B))
@@ -284,7 +288,7 @@ private instance abelianLowerShriek_hasPointwiseLeftDerivedFunctor_of_closed :
       (closedUnderSmoothMorphisms.{u, w} B S hS 𝒳)).mapHomotopyCategory
         (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh).HasPointwiseLeftDerivedFunctor
       (HomotopyCategory.quasiIso
-        (Sheaf (inclusionTopology.{u, w} B S hS 𝒳) AbCat.{u, u + 1}) (ComplexShape.up ℤ)) :=
+        (Sheaf (inclusionTopology.{u, w} B S hS 𝒳) Ab.{u + 1}) (ComplexShape.up ℤ)) :=
   abelianLowerShriek_hasPointwiseLeftDerivedFunctor.{u, w} B S hS 𝒳
 
 /-- **Stacks 07AS (1), existence of `Lg_!`, for every algebraic stack.** Degreewise lower shriek
@@ -293,16 +297,6 @@ has a left derived functor along the localization of the homotopy category of
 `Ab(𝒳_{lisse,étale})`. This is the weakening of
 `AlgebraicGeometry.Stack.LisseEtale.abelianLowerShriek_hasPointwiseLeftDerivedFunctor` that
 forgets pointwise-ness. -/
-@[stacks 07AS "part (1), existence of the unbounded left derived functor `Lg_!` on abelian \
-sheaves for the lisse-étale site, with NO hypothesis. The acyclicity statement of Tag 07AC is \
-discharged by `AlgebraicGeometry.Stack.LisseEtale.abelianLowerShriekAcyclic`, which is proved \
-for every algebraic stack out of the object-level vanishing of Tag 0D6X, \
-`AlgebraicGeometry.Stack.LisseEtale.objectAcyclic`. The closure condition of Tag 07AK (1) for \
-the smooth objects is likewise a theorem here, not a hypothesis, namely \
-`AlgebraicGeometry.Stack.LisseEtale.closedUnderSmoothMorphisms`. Only the abelian-sheaf \
-statement for the lisse-étale site is covered: parts (2) and (4) are the module-level \
-statements, which the source does not know to agree with the abelian one, and part (3) is the \
-flat-fppf site"]
 theorem abelianLowerShriek_hasLeftDerivedFunctor :
     haveI := isContinuous_inclusion.{u, w} B S hS 𝒳 (closedUnderSmoothMorphisms.{u, w} B S hS 𝒳)
     haveI := isCocontinuous_inclusion.{u, w} B S hS 𝒳 (closedUnderSmoothMorphisms.{u, w} B S hS 𝒳)
@@ -311,15 +305,15 @@ theorem abelianLowerShriek_hasLeftDerivedFunctor :
       (closedUnderSmoothMorphisms.{u, w} B S hS 𝒳)).mapHomotopyCategory
         (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh).HasLeftDerivedFunctor
       (HomotopyCategory.quasiIso
-        (Sheaf (inclusionTopology.{u, w} B S hS 𝒳) AbCat.{u, u + 1}) (ComplexShape.up ℤ)) :=
+        (Sheaf (inclusionTopology.{u, w} B S hS 𝒳) Ab.{u + 1}) (ComplexShape.up ℤ)) :=
   inferInstance
 
 /-- **Restriction of abelian sheaves on the unbounded derived categories.** No derivation is
 needed: restriction is exact, so it acts degreewise. -/
 abbrev derivedAbelianRestriction :
     DerivedCategory (Sheaf (associatedTopology B S hS 𝒳.val.val.p (etaleTopology B))
-        AbCat.{u, u + 1}) ⥤
-      DerivedCategory (Sheaf (inclusionTopology.{u, w} B S hS 𝒳) AbCat.{u, u + 1}) :=
+        Ab.{u + 1}) ⥤
+      DerivedCategory (Sheaf (inclusionTopology.{u, w} B S hS 𝒳) Ab.{u + 1}) :=
   haveI := isContinuous_inclusion.{u, w} B S hS 𝒳 (closedUnderSmoothMorphisms.{u, w} B S hS 𝒳)
   haveI := isCocontinuous_inclusion.{u, w} B S hS 𝒳 (closedUnderSmoothMorphisms.{u, w} B S hS 𝒳)
   Stacks.Cohomology.DerivedLowerShriek.derivedAbelianRestriction.{u + 1}
@@ -330,9 +324,9 @@ abbrev derivedAbelianRestriction :
 /-- **The unbounded total left derived lower-shriek functor `Lg_!` on abelian sheaves** for the
 lisse-étale site of an algebraic stack, `Lg_! : D(𝒳_{lisse,étale}) ⥤ D(𝒳_{étale})`. -/
 abbrev derivedAbelianLowerShriek :
-    DerivedCategory (Sheaf (inclusionTopology.{u, w} B S hS 𝒳) AbCat.{u, u + 1}) ⥤
+    DerivedCategory (Sheaf (inclusionTopology.{u, w} B S hS 𝒳) Ab.{u + 1}) ⥤
       DerivedCategory (Sheaf (associatedTopology B S hS 𝒳.val.val.p (etaleTopology B))
-        AbCat.{u, u + 1}) :=
+        Ab.{u + 1}) :=
   haveI := isContinuous_inclusion.{u, w} B S hS 𝒳 (closedUnderSmoothMorphisms.{u, w} B S hS 𝒳)
   haveI := isCocontinuous_inclusion.{u, w} B S hS 𝒳 (closedUnderSmoothMorphisms.{u, w} B S hS 𝒳)
   haveI := abelianLowerShriek_hasPointwiseLeftDerivedFunctor.{u, w} B S hS 𝒳
@@ -362,7 +356,7 @@ theorem isLeftDerivedFunctor_derivedAbelianLowerShriek_comp :
             (smoothObject.{u, w} B S hS 𝒳).ι)
           (derivedAbelianRestriction.{u, w} B S hS 𝒳))
       (HomotopyCategory.quasiIso
-        (Sheaf (inclusionTopology.{u, w} B S hS 𝒳) AbCat.{u, u + 1}) (ComplexShape.up ℤ)) :=
+        (Sheaf (inclusionTopology.{u, w} B S hS 𝒳) Ab.{u + 1}) (ComplexShape.up ℤ)) :=
   isLeftDerivedFunctor_abelianLowerShriek_comp_of_acyclic.{u + 1}
     (inclusionTopology.{u, w} B S hS 𝒳)
     (associatedTopology B S hS 𝒳.val.val.p (etaleTopology B))
@@ -379,15 +373,6 @@ lower-shriek functor on abelian sheaves is left adjoint to derived restriction. 
 09T5 on the unbounded derived category of the Grothendieck abelian category `Ab(𝒳_{étale})`,
 whose two inputs — existence of `Lg_!` and its absoluteness — both come from the acyclicity
 statement. -/
-@[stacks 07AS "part (1), the adjunction `Lg_! ⊣ g⁻¹` on abelian sheaves for the lisse-étale \
-site, with NO hypothesis: the acyclicity statement of Tag 07AC that supplies both the existence \
-of `Lg_!` and its absoluteness is discharged by \
-`AlgebraicGeometry.Stack.LisseEtale.abelianLowerShriekAcyclic`, itself proved out of the \
-object-level vanishing of Tag 0D6X, `AlgebraicGeometry.Stack.LisseEtale.objectAcyclic`, and the \
-closure condition of Tag 07AK (1) by \
-`AlgebraicGeometry.Stack.LisseEtale.closedUnderSmoothMorphisms`. Only the abelian-sheaf \
-statement for the lisse-étale site: parts (2) and (4) are the module-level statements and part \
-(3) is the flat-fppf site"]
 def derivedAbelianLowerShriekAdjunction :
     derivedAbelianLowerShriek.{u, w} B S hS 𝒳 ⊣ derivedAbelianRestriction.{u, w} B S hS 𝒳 :=
   haveI := isContinuous_inclusion.{u, w} B S hS 𝒳 (closedUnderSmoothMorphisms.{u, w} B S hS 𝒳)
@@ -406,19 +391,9 @@ The ordinary unit `F ⟶ g⁻¹ g_! F` is an isomorphism, the inclusion of the s
 continuous, cocontinuous and fully faithful — that is Stacks 077I, which for this inclusion is
 `AlgebraicGeometry.Stack.LisseEtale.isIso_abelianLowerShriek_unit` — and uniqueness of left
 derived functors carries that to the unit of the derived adjunction. -/
-@[stacks 07AS "part (1), `g⁻¹ ∘ Lg_! = id` on abelian sheaves for the lisse-étale site, with NO \
-hypothesis: the acyclicity statement of Tag 07AC is discharged by \
-`AlgebraicGeometry.Stack.LisseEtale.abelianLowerShriekAcyclic`, out of the object-level \
-vanishing of Tag 0D6X, `AlgebraicGeometry.Stack.LisseEtale.objectAcyclic`; the closure \
-condition of Tag 07AK (1) by \
-`AlgebraicGeometry.Stack.LisseEtale.closedUnderSmoothMorphisms`; and the invertibility of the \
-ordinary unit is Tag 077I, \
-`AlgebraicGeometry.Stack.LisseEtale.isIso_abelianLowerShriek_unit`. Only the abelian-sheaf \
-statement for the lisse-étale site: parts (2) and (4) are the module-level statements and part \
-(3) is the flat-fppf site"]
 def derivedAbelianLowerShriekRestrictionIso :
     derivedAbelianLowerShriek.{u, w} B S hS 𝒳 ⋙ derivedAbelianRestriction.{u, w} B S hS 𝒳 ≅
-      𝟭 (DerivedCategory (Sheaf (inclusionTopology.{u, w} B S hS 𝒳) AbCat.{u, u + 1})) :=
+      𝟭 (DerivedCategory (Sheaf (inclusionTopology.{u, w} B S hS 𝒳) Ab.{u + 1})) :=
   haveI := isContinuous_inclusion.{u, w} B S hS 𝒳 (closedUnderSmoothMorphisms.{u, w} B S hS 𝒳)
   haveI := isCocontinuous_inclusion.{u, w} B S hS 𝒳 (closedUnderSmoothMorphisms.{u, w} B S hS 𝒳)
   haveI := abelianLowerShriek_hasPointwiseLeftDerivedFunctor.{u, w} B S hS 𝒳

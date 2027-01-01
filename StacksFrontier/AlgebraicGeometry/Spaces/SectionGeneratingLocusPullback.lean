@@ -34,6 +34,9 @@ between invertible modules is an isomorphism), the structure sheaf being inverti
 * [Stacks Project, Tag 0D2W](https://stacks.math.columbia.edu/tag/0D2W)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -52,9 +55,9 @@ the invertible `𝒪_X`-module `𝓜`, the pullback along `g` of the map `𝒪_X
 isomorphism. -/
 theorem isIso_modulePullback_map_of_range_subset_sectionGeneratingLocus
     {X Y : AlgebraicSpaces B S hS} (g : Y ⟶ X) (hg : IsEtale B S hS g.hom)
-    (M : Modules.{u, u} B S hS X.1 X.2)
+    (M : Modules.{u, u} B S hS X.obj X.property)
     (hM : IsInvertibleModule X M) (s : M.sections)
-    (hrange : Set.range (pointsMap B S hS Y.1 g.hom) ⊆ sectionGeneratingLocus B S hS M s) :
+    (hrange : Set.range (pointsMap B S hS Y.obj g.hom) ⊆ sectionGeneratingLocus B S hS M s) :
     IsIso ((modulePullback B S hS g).map (M.unitHomEquiv.symm s)) := by
   set φ := M.unitHomEquiv.symm s with hφ
   have hadd : (modulePullback B S hS g).Additive :=

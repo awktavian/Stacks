@@ -57,15 +57,15 @@ stages `X_i` with the morphisms `f_{i0}`, the transition morphisms `f_{ji}`, and
 with its projections. -/
 def limitSystem :
     PullbackData.LimitSystem (A := AlgebraicSpaces B S hS) (D.stage D.base) D.Stages where
-  stage i := D.stage i.1
-  toBase i := D.transition i.2
+  stage i := D.stage i.val
+  toBase i := D.transition i.property
   transition h := D.transition (show _ ≤ _ from h)
-  transition_toBase {i _} h := D.transition_comp i.2 h _
+  transition_toBase {i _} h := D.transition_comp i.property h _
   transition_comp h h' := D.transition_comp h h' _
   limit := D.limitSpace
   limitToBase := D.projection D.base
-  proj i := D.projection i.1
-  proj_toBase i := D.projection_comp_transition i.2
+  proj i := D.projection i.val
+  proj_toBase i := D.projection_comp_transition i.property
   proj_transition h := D.projection_comp_transition h
 
 end DescentSituation

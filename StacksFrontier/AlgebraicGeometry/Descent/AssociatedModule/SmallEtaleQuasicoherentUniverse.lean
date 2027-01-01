@@ -66,14 +66,10 @@ scalars and sections over `T`.
 
 @[expose] public section
 
--- The ambient-universe instances on sheaves of modules state their module universe as a `max`
--- pattern which the module universe `u + 1` below does not match syntactically; the abelian
--- structure used is the one from the explicit sheafification instances.
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-  Stacks.Cohomology.SiteModules.moduleSheavesEnoughInjectives
-  Stacks.ModulesOnACategory.ChaoticComparison.sheafOfModules_isGrothendieckAbelian
-  Stacks.ModulesOnACategory.ChaoticComparison.sheafOfModules_hasDerivedCategory
+-- The ambient-universe instance `sheafOfModules_hasDerivedCategory` states its module universe as
+-- a `max` pattern which the module universe `u + 1` below does not match syntactically; the
+-- structures used are the ones from the explicit sheafification instances.
+attribute [-instance] Stacks.ModulesOnACategory.ChaoticComparison.sheafOfModules_hasDerivedCategory
 
 open CategoryTheory CategoryTheory.Limits Opposite
 open Stacks.ModulesOnACategory.ChaoticComparison
@@ -217,13 +213,13 @@ theorem preservesLimit_sheafOfModules_pushforward.{u₁, v₁, u₂, v₂}
       refine PresheafOfModules.evaluationJointlyReflectsLimits _ _ fun X => ?_
       have : PreservesLimit (G ⋙ SheafOfModules.forget R₂)
           (PresheafOfModules.pushforward.{m} φ.hom ⋙ PresheafOfModules.evaluation R₁.obj X) := by
-        show PreservesLimit _ (PresheafOfModules.evaluation R₂.obj (F.op.obj X) ⋙
+        change PreservesLimit _ (PresheafOfModules.evaluation R₂.obj (F.op.obj X) ⋙
           ModuleCat.restrictScalars (RingCat.Hom.hom (φ.hom.app X)))
         infer_instance
       exact isLimitOfPreserves (PresheafOfModules.pushforward.{m} φ.hom ⋙
         PresheafOfModules.evaluation R₁.obj X) hc⟩⟩
   have : PreservesLimit G (SheafOfModules.pushforward.{m} φ ⋙ SheafOfModules.forget R₁) := by
-    show PreservesLimit G (SheafOfModules.forget R₂ ⋙ PresheafOfModules.pushforward.{m} φ.hom)
+    change PreservesLimit G (SheafOfModules.forget R₂ ⋙ PresheafOfModules.pushforward.{m} φ.hom)
     exact comp_preservesLimit _ _
   exact preservesLimit_of_reflects_of_preserves _ (SheafOfModules.forget R₁)
 
@@ -252,7 +248,7 @@ theorem isCartesianPresheaf_affineRestriction (G : SheafOfModules.{u + 1} (struc
   refine (isCartesianPresheaf_iff_isIso_restrictionBaseChange.{u + 1, u + 1, u, u}
     (R := affineChartRings B S hS) ((sheafAffineRestrictionSucc B S hS).obj G).val).2 ?_
   intro X Y f
-  exact hG ((SmallAffineEtale.inclusion B S hS).map f.unop) Y.unop.2 X.unop.2
+  exact hG ((SmallAffineEtale.inclusion B S hS).map f.unop) Y.unop.property X.unop.property
 
 attribute [local instance] HasDerivedCategory.standard
   Stacks.SheafOfModulesEvaluation.evaluation_additive

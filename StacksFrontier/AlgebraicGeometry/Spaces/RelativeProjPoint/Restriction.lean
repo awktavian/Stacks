@@ -42,8 +42,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : Algebra
 
 /-- The morphism of represented algebraic spaces of a morphism of test objects, as a morphism
 over `X` between two scheme points. -/
-theorem pointHom_comp {T T' : BigFppfOver B S hS} (τ : T' ⟶ T) {f : yoneda.obj T ⟶ X.1}
-    {f' : yoneda.obj T' ⟶ X.1} (hf : yoneda.map τ ≫ f = f') :
+theorem pointHom_comp {T T' : BigFppfOver B S hS} (τ : T' ⟶ T) {f : yoneda.obj T ⟶ X.obj}
+    {f' : yoneda.obj T' ⟶ X.obj} (hf : yoneda.map τ ≫ f = f') :
     representedSpaceMap B S hS τ ≫ pointHom f = pointHom f' :=
   ObjectProperty.hom_ext _ hf
 
@@ -53,8 +53,8 @@ objects and scheme points `f` of `X` at `T` and `f'` at `T'` with `f' = f ∘ τ
 étale restriction map `f^*𝒜 ⟶ φ_*(f'^*𝒜)`, followed by the identification of the Zariski
 reading of a direct image along `τ`. -/
 def pointRestriction (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS X))
-    {T T' : BigFppfOver B S hS} (τ : T' ⟶ T) (f : yoneda.obj T ⟶ X.1)
-    (f' : yoneda.obj T' ⟶ X.1) (hf : yoneda.map τ ≫ f = f') :
+    {T T' : BigFppfOver B S hS} (τ : T' ⟶ T) (f : yoneda.obj T ⟶ X.obj)
+    (f' : yoneda.obj T' ⟶ X.obj) (hf : yoneda.map τ ≫ f = f') :
     SheafOfModules.GradedAlgebra.Hom (zariskiReading T (etalePointAlgebra A T f))
       (Stacks.RingedSpace.pushforwardAlgebra (ringedSpaceHom ((BigFppfOver.toScheme B S hS).map τ))
         (zariskiReading T' (etalePointAlgebra A T' f'))) :=
@@ -67,8 +67,8 @@ def pointRestriction (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingShea
 /-- **The comparison of restricted algebras along a morphism of test objects**,
 `τ^*(f^*𝒜) ⟶ (f ∘ τ)^*𝒜`: the adjoint transpose of `AlgebraicGeometry.Space.pointRestriction`. -/
 def pointComparison (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS X))
-    {T T' : BigFppfOver B S hS} (τ : T' ⟶ T) (f : yoneda.obj T ⟶ X.1)
-    (f' : yoneda.obj T' ⟶ X.1) (hf : yoneda.map τ ≫ f = f') :
+    {T T' : BigFppfOver B S hS} (τ : T' ⟶ T) (f : yoneda.obj T ⟶ X.obj)
+    (f' : yoneda.obj T' ⟶ X.obj) (hf : yoneda.map τ ≫ f = f') :
     SheafOfModules.GradedAlgebra.Hom
       (baseAlgebra ((BigFppfOver.toScheme B S hS).map τ)
         (zariskiReading T (etalePointAlgebra A T f)))
@@ -78,18 +78,21 @@ def pointComparison (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf
 /-- The comparison of direct images of modules of a composite is, on underlying sheaves of sets,
 the comparison of direct images of the small étale topoi. -/
 theorem pushforwardModulesCompAt_hom_app_val_app {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (g : Y ⟶ Z) (M : Modules.{u, u} B S hS X.1 X.2) (U) (x) :
+    (g : Y ⟶ Z) (M : Modules.{u, u} B S hS X.obj X.property) (U) (x) :
     ((pushforwardModulesCompAt B S hS f g).hom.app M).val.app U x =
       ((smallToposMorphismTypeU_comp B S hS f g).hom.app
         ((Sheaf.moduleSheafFunctor
-          ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))).obj
+          ((Stacks.SheafOfModules.Tensor.ringSheaf
+              (smallEtaleRingedSite B S hS X.obj X.property).O))).obj
             M)).hom.app U x := by
   have h : (Sheaf.moduleSheafFunctor
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O))).map
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS Z.obj Z.property).O))).map
         ((pushforwardModulesCompAt B S hS f g).hom.app M) =
       (smallToposMorphismTypeU_comp B S hS f g).hom.app
         ((Sheaf.moduleSheafFunctor
-          ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))).obj
+          ((Stacks.SheafOfModules.Tensor.ringSheaf
+              (smallEtaleRingedSite B S hS X.obj X.property).O))).obj
             M) := by
     simp only [pushforwardModulesCompAt, Iso.trans_hom, Iso.symm_hom,
       pushforwardModulesCompTransport, RingedToposHom.pushforwardModulesIsoOfNatIso,
@@ -143,12 +146,31 @@ theorem directImageSelfOpensSection_comp {T T' T'' : BigFppfOver B S hS} (τ : T
         ((testToposHom τ').toToposHom.pushforward.map g) y)).trans
       (directImageSelfOpensSection_map τ' (preimageOpens τ O) g _)
 
+/-- **The restriction map of the restricted algebras on a section**: the étale restriction map of
+the restricted algebras over the chart of `O`, read on the Zariski open `O` through
+`AlgebraicGeometry.Space.directImageSelfOpensSection`.  This is the definition of
+`AlgebraicGeometry.Space.pointRestriction` unfolded on a section, by `rfl`.  It is stated once
+here because the pieces of the restricted algebras are pullbacks of modules, whose sections are
+sealed, so that each unfolding of the definition at a concrete section is expensive. -/
+theorem pointRestriction_app_val_app
+    (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS X))
+    {T T' : BigFppfOver B S hS} (τ : T' ⟶ T) (f : yoneda.obj T ⟶ X.obj)
+    (f' : yoneda.obj T' ⟶ X.obj) (hf : yoneda.map τ ≫ f = f') (n : ℤ)
+    (O : (chartScheme (idEtaleChart B S hS T)).Opens)
+    (x : ((zariskiReading T (etalePointAlgebra A T f)).piece n).val.obj (op O)) :
+    ((pointRestriction A τ f f' hf).app n).val.app (op O) x =
+      directImageSelfOpensSection τ O ((Sheaf.moduleSheafFunctor (testRing T')).obj
+        ((etalePointAlgebra A T' f').piece n))
+        (((gradedPullRestriction (representedSpaceMap B S hS τ) (pointHom f) (pointHom f')
+          (pointHom_comp τ hf) A).app n).val.app (op ((selfOpensFunctor B S hS T).obj O)) x) :=
+  rfl
+
 /-- **The cocycle law of the restriction maps**, on sections: restricting along `τ' ≫ τ` is
 restricting along `τ` and then along `τ'`. -/
 theorem pointRestriction_comp
     (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS X))
-    {T T' T'' : BigFppfOver B S hS} (τ : T' ⟶ T) (τ' : T'' ⟶ T') (f : yoneda.obj T ⟶ X.1)
-    (f' : yoneda.obj T' ⟶ X.1) (f'' : yoneda.obj T'' ⟶ X.1) (hf : yoneda.map τ ≫ f = f')
+    {T T' T'' : BigFppfOver B S hS} (τ : T' ⟶ T) (τ' : T'' ⟶ T') (f : yoneda.obj T ⟶ X.obj)
+    (f' : yoneda.obj T' ⟶ X.obj) (f'' : yoneda.obj T'' ⟶ X.obj) (hf : yoneda.map τ ≫ f = f')
     (hf' : yoneda.map τ' ≫ f' = f'') (hf'' : yoneda.map (τ' ≫ τ) ≫ f = f'') (n : ℤ)
     (O : (chartScheme (idEtaleChart B S hS T)).Opens)
     (x : ((zariskiReading T (etalePointAlgebra A T f)).piece n).val.obj (op O)) :
@@ -178,7 +200,7 @@ theorem pointRestriction_comp
       ((r.app n).val.app U x)) := hc
   have e1 : ((pointRestriction A (τ' ≫ τ) f f'' hf'').app n).val.app (op O) x =
       directImageSelfOpensSection (τ' ≫ τ) O ((Sheaf.moduleSheafFunctor (testRing T'')).obj
-        (E''.piece n)) a := rfl
+        (E''.piece n)) a := pointRestriction_app_val_app A (τ' ≫ τ) f f'' hf'' n O x
   have e2 : directImageSelfOpensSection (τ' ≫ τ) O ((Sheaf.moduleSheafFunctor (testRing T'')).obj
         (E''.piece n)) a =
       directImageSelfOpensSection (τ' ≫ τ) O ((Sheaf.moduleSheafFunctor (testRing T'')).obj
@@ -204,8 +226,8 @@ theorem pointRestriction_comp
 /-- The transpose of the comparison is the restriction map. -/
 theorem homEquiv_pointComparison_app
     (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS X))
-    {T T' : BigFppfOver B S hS} (τ : T' ⟶ T) (f : yoneda.obj T ⟶ X.1)
-    (f' : yoneda.obj T' ⟶ X.1) (hf : yoneda.map τ ≫ f = f') (n : ℤ) :
+    {T T' : BigFppfOver B S hS} (τ : T' ⟶ T) (f : yoneda.obj T ⟶ X.obj)
+    (f' : yoneda.obj T' ⟶ X.obj) (hf : yoneda.map τ ≫ f = f') (n : ℤ) :
     (Scheme.Modules.pullbackPushforwardAdjunction
         ((BigFppfOver.toScheme B S hS).map τ)).homEquiv _ _
       ((pointComparison A τ f f' hf).app n) = (pointRestriction A τ f f' hf).app n :=
@@ -215,8 +237,8 @@ theorem homEquiv_pointComparison_app
 then along `τ'`, through the composition law of inverse images. -/
 theorem pointComparison_comp_app
     (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS X))
-    {T T' T'' : BigFppfOver B S hS} (τ : T' ⟶ T) (τ' : T'' ⟶ T') (f : yoneda.obj T ⟶ X.1)
-    (f' : yoneda.obj T' ⟶ X.1) (f'' : yoneda.obj T'' ⟶ X.1) (hf : yoneda.map τ ≫ f = f')
+    {T T' T'' : BigFppfOver B S hS} (τ : T' ⟶ T) (τ' : T'' ⟶ T') (f : yoneda.obj T ⟶ X.obj)
+    (f' : yoneda.obj T' ⟶ X.obj) (f'' : yoneda.obj T'' ⟶ X.obj) (hf : yoneda.map τ ≫ f = f')
     (hf' : yoneda.map τ' ≫ f' = f'') (hf'' : yoneda.map (τ' ≫ τ) ≫ f = f'') (n : ℤ) :
     (pointComparison A (τ' ≫ τ) f f'' hf'').app n =
       (Scheme.Modules.pullbackComp ((BigFppfOver.toScheme B S hS).map τ')

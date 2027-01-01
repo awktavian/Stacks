@@ -44,6 +44,10 @@ The remaining results are in the namespace `Stacks.EtaleCohomology.TorsionSheafS
 * [Stacks Project, Tag 03SC](https://stacks.math.columbia.edu/tag/03SC)
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory AlgebraicGeometry AlgebraicGeometry.Scheme
@@ -77,7 +81,8 @@ theorem isPrimeToCharacteristicTorsion_of_ringExpChar_eq_one (S : TorsionSheafSi
   exact S.isTorsion
 
 variable (S : TorsionSheafSituation.{u, v}) (B : BigEtaleSite.{u}) (hX : B.Contains S.X)
-  [HasExt.{w} (Sheaf S.X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+  [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} S.X;
+    HasExt.{w} (Sheaf S.X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
 
 /-- Statement (4) of Situation 0A52. For an algebraically closed
 field `k`, a separated finite-type scheme `X` of dimension at most one over `k` and a torsion
@@ -87,6 +92,7 @@ to the characteristic of `k`, then `H^q_étale(X, F)` is finite for every `q`.
 "Torsion prime to the characteristic" is taken at the exponential characteristic. -/
 @[stacks 0A56 "statement (4) of Situation 0A52, as a predicate on the situation"]
 def FiniteCohomologyOfPrimeToCharacteristic : Prop :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} S.X
   IsConstructibleEtaleAbelianSheaf.{u, v} B S.X hX S.F →
     Stacks.Torsion.IsPrimeToCharacteristicTorsion S.X.smallEtaleTopology
         (ringExpChar S.k) S.F →
@@ -96,17 +102,21 @@ def FiniteCohomologyOfPrimeToCharacteristic : Prop :=
 have finite étale cohomology in every degree. -/
 theorem finiteCohomologyOfPrimeToCharacteristic_iff_of_ringExpChar_eq_one
     (h : ringExpChar S.k = 1) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} S.X
     FiniteCohomologyOfPrimeToCharacteristic.{u, v, w} S B hX ↔
       (IsConstructibleEtaleAbelianSheaf.{u, v} B S.X hX S.F →
         ∀ q : ℕ, Finite (Sheaf.H.{w} S.F q)) :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} S.X
   ⟨fun hf hc ↦ hf hc (S.isPrimeToCharacteristicTorsion_of_ringExpChar_eq_one h),
     fun hf hc _ ↦ hf hc⟩
 
 /-- If the étale cohomology of `F` is a subsingleton above degree two and finite in degrees at most
 two, then statement (4) holds. -/
 theorem finiteCohomologyOfPrimeToCharacteristic_of_subsingleton_of_le_two
-    (hvan : ∀ q : ℕ, 2 < q → Subsingleton (Sheaf.H.{w} S.F q))
-    (hfin : ∀ q : ℕ, q ≤ 2 → Finite (Sheaf.H.{w} S.F q)) :
+    (hvan : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} S.X
+      ∀ q : ℕ, 2 < q → Subsingleton (Sheaf.H.{w} S.F q))
+    (hfin : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} S.X
+      ∀ q : ℕ, q ≤ 2 → Finite (Sheaf.H.{w} S.F q)) :
     FiniteCohomologyOfPrimeToCharacteristic.{u, v, w} S B hX := fun _ _ q ↦
   if hq : q ≤ 2 then hfin q hq else @Finite.of_subsingleton _ (hvan q (by lia))
 

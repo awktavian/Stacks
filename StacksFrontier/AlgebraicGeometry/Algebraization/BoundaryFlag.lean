@@ -73,8 +73,7 @@ public theorem exists_specializes_mem_range_Yι (S : AlgebraizationSituation.{u}
   obtain ⟨m, hm, hxm⟩ := Ideal.exists_le_maximal x.asIdeal x.isPrime.ne_top
   have _ := hm
   have hmI : S.I ≤ m :=
-    (IsAdicComplete.le_jacobson_bot S.I).trans
-      ((Ideal.jacobson_mono bot_le).trans_eq Ideal.jacobson_eq_self_of_isMaximal)
+    (IsAdicComplete.le_jacobson S.I).trans (Ring.jacobson_le_of_isMaximal m)
   have hz : (⟨m, hm.isPrime⟩ : PrimeSpectrum S.A) ∈ Set.range S.Yι.base := by
     rw [range_Yι_base]
     exact hmI
@@ -120,7 +119,7 @@ public theorem exists_boundary_flag_of_no_component (S : AlgebraizationSituation
     (hboundary : ∀ r : PrimeSpectrum S.A, q ≤ r → S.I ≤ r.asIdeal → S.a ≤ r.asIdeal)
     (hcomponent : ¬ ∃ C : Set (S.Yι.base ⁻¹' closure ({p} : Set S.X)),
       C ∈ irreducibleComponents (S.Yι.base ⁻¹' closure ({p} : Set S.X)) ∧
-        C ⊆ {y | S.Yι.base y.1 ∈ Set.range S.Zι.base}) :
+        C ⊆ {y | S.Yι.base y.val ∈ Set.range S.Zι.base}) :
     ∃ z y : S.Y,
       (S.Yι.base z).asIdeal ∈ (q.asIdeal ⊔ S.I).minimalPrimes ∧
         z ∈ (S.closedSubsetZ : Set S.Y) ∧
@@ -164,7 +163,7 @@ public theorem exists_boundary_flag_of_no_component (S : AlgebraizationSituation
   -- The closed fibre minus `Z` is locally closed, so [Stacks, Tag 02IM] applies inside it.
   have hE : IsLocallyClosed ((S.Yι.base ⁻¹' closure ({p} : Set S.X)) \
       (S.closedSubsetZ : Set S.Y)) := by
-    rw [Set.diff_eq]
+    rw [Set.sdiff_eq]
     exact hW.isLocallyClosed.inter S.closedSubsetZ.isClosed.isOpen_compl.isLocallyClosed
   obtain ⟨y, hyE, hyimm⟩ :=
     AlgebraicGeometry.exists_isImmediateSpecialization_mem_of_isLocallyClosed S.Y hE

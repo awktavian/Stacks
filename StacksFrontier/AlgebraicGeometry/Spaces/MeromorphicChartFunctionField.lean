@@ -64,7 +64,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (X : AlgebraicSpaces B S hS)
 
 /-- The top open of an integral chart scheme is nonempty. -/
-theorem nonempty_top_chartScheme (U : SmallEtale B S hS X.1)
+theorem nonempty_top_chartScheme (U : SmallEtale B S hS X.obj)
     [AlgebraicGeometry.IsIntegral (chartScheme U)] :
     Nonempty (⊤ : (chartScheme U).Opens) :=
   ⟨⟨Nonempty.some inferInstance, trivial⟩⟩
@@ -74,17 +74,17 @@ attribute [local instance] nonempty_top_chartScheme
 /-- The `𝒪_X(U)`-algebra structure on the meromorphic functions `𝒦_X(U)` over a chart, at the
 spelling of the ring of regular functions that Stacks 0EN6, part (2) uses: restriction of scalars
 along the component of `𝒪_X ⟶ 𝒦_X`. -/
-abbrev chartMeromorphicFunctionAlgebra (U : SmallEtale B S hS X.1) :
-    Algebra ((structurePresheaf B S hS X.1).obj (op U))
-      ((meromorphicFunctionSheaf B S hS X.1 X.2).obj.obj (op U)) :=
-  ((toMeromorphicFunctionSheaf B S hS X.1 X.2).hom.app (op U)).hom.toAlgebra
+abbrev chartMeromorphicFunctionAlgebra (U : SmallEtale B S hS X.obj) :
+    Algebra ((structurePresheaf B S hS X.obj).obj (op U))
+      ((meromorphicFunctionSheaf B S hS X.obj X.property).obj.obj (op U)) :=
+  ((toMeromorphicFunctionSheaf B S hS X.obj X.property).hom.app (op U)).hom.toAlgebra
 
 /-- **The `𝒪_X(U)`-algebra structure on the function field of an integral chart**: a regular
 function on the chart is sent to its germ at the generic point. -/
 @[instance_reducible]
-def chartFunctionFieldAlgebra (U : SmallEtale B S hS X.1)
+def chartFunctionFieldAlgebra (U : SmallEtale B S hS X.obj)
     [AlgebraicGeometry.IsIntegral (chartScheme U)] :
-    Algebra ((structurePresheaf B S hS X.1).obj (op U))
+    Algebra ((structurePresheaf B S hS X.obj).obj (op U))
       ↥(chartScheme U).functionField :=
   ((chartScheme U).germToFunctionField ⊤).hom.toAlgebra
 
@@ -92,18 +92,18 @@ attribute [local instance] chartMeromorphicFunctionAlgebra chartFunctionFieldAlg
 
 /-- The structure map of `AlgebraicGeometry.Space.chartFunctionFieldAlgebra` is the germ at the
 generic point. -/
-theorem chartFunctionFieldAlgebra_algebraMap (U : SmallEtale B S hS X.1)
+theorem chartFunctionFieldAlgebra_algebraMap (U : SmallEtale B S hS X.obj)
     [AlgebraicGeometry.IsIntegral (chartScheme U)]
-    (a : (structurePresheaf B S hS X.1).obj (op U)) :
-    algebraMap ((structurePresheaf B S hS X.1).obj (op U))
+    (a : (structurePresheaf B S hS X.obj).obj (op U)) :
+    algebraMap ((structurePresheaf B S hS X.obj).obj (op U))
         ↥(chartScheme U).functionField a =
       (chartScheme U).germToFunctionField ⊤ a := rfl
 
 /-- **The function field of an integral affine chart is the total ring of fractions of its
 regular functions.** -/
-theorem isFractionRing_chartFunctionField (U : SmallEtale B S hS X.1)
+theorem isFractionRing_chartFunctionField (U : SmallEtale B S hS X.obj)
     [AlgebraicGeometry.IsIntegral (chartScheme U)] (hU : IsAffine (chartScheme U)) :
-    IsFractionRing ((structurePresheaf B S hS X.1).obj (op U))
+    IsFractionRing ((structurePresheaf B S hS X.obj).obj (op U))
       ↥(chartScheme U).functionField :=
   have := hU
   functionField_isFractionRing_of_isAffineOpen (chartScheme U) ⊤ (isAffineOpen_top _)
@@ -115,26 +115,26 @@ part (2), the second by Mathlib's
 @[ega "IV 20.1.13" "Algebraic clause only"]
 def chartMeromorphicFunctionFieldEquiv
     (hwa : ∀ z ∈ weaklyAssociatedPointsOfSpace B S hS X, localRingDimension B S hS z = 0)
-    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.1)
-    (U : SmallEtale B S hS X.1)
+    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.obj)
+    (U : SmallEtale B S hS X.obj)
     [AlgebraicGeometry.IsIntegral (chartScheme U)] (hU : IsAffine (chartScheme U)) :
-    ((meromorphicFunctionSheaf B S hS X.1 X.2).obj.obj (op U)) ≃ₐ[
-        (structurePresheaf B S hS X.1).obj (op U)] ↥(chartScheme U).functionField :=
+    ((meromorphicFunctionSheaf B S hS X.obj X.property).obj.obj (op U)) ≃ₐ[
+        (structurePresheaf B S hS X.obj).obj (op U)] ↥(chartScheme U).functionField :=
   letI := isFractionRing_meromorphicFunctionSheaf_obj B S hS X hwa hfin U hU
   letI := isFractionRing_chartFunctionField B S hS X U hU
-  IsLocalization.algEquiv ((structurePresheaf B S hS X.1).obj (op U))⁰ _ _
+  IsLocalization.algEquiv ((structurePresheaf B S hS X.obj).obj (op U))⁰ _ _
 
 /-- The identification of `𝒦_X(U)` with the function field of the chart sends the meromorphic
 function of a regular function to its germ at the generic point. -/
 theorem chartMeromorphicFunctionFieldEquiv_algebraMap
     (hwa : ∀ z ∈ weaklyAssociatedPointsOfSpace B S hS X, localRingDimension B S hS z = 0)
-    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.1)
-    (U : SmallEtale B S hS X.1)
+    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.obj)
+    (U : SmallEtale B S hS X.obj)
     [AlgebraicGeometry.IsIntegral (chartScheme U)] (hU : IsAffine (chartScheme U))
-    (a : (structurePresheaf B S hS X.1).obj (op U)) :
+    (a : (structurePresheaf B S hS X.obj).obj (op U)) :
     chartMeromorphicFunctionFieldEquiv B S hS X hwa hfin U hU
-        (algebraMap ((structurePresheaf B S hS X.1).obj (op U))
-          ((meromorphicFunctionSheaf B S hS X.1 X.2).obj.obj (op U)) a) =
+        (algebraMap ((structurePresheaf B S hS X.obj).obj (op U))
+          ((meromorphicFunctionSheaf B S hS X.obj X.property).obj.obj (op U)) a) =
       (chartScheme U).germToFunctionField ⊤ a :=
   (chartMeromorphicFunctionFieldEquiv B S hS X hwa hfin U hU).commutes a
 

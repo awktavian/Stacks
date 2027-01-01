@@ -95,7 +95,7 @@ theorem epi_restrict_of_forall_exists_lift {X : Scheme.{u}} {A B : X.Modules} (f
   apply epi_of_isLocallySurjective_mapPresheaf
   rw [TopCat.Presheaf.isLocallySurjective_iff]
   intro O t x hx
-  obtain ⟨V, hVO, hxV, s, hs⟩ := h (W.ι ''ᵁ O) (W.ι_image_le O) t x.1
+  obtain ⟨V, hVO, hxV, s, hs⟩ := h (W.ι ''ᵁ O) (W.ι_image_le O) t x.val
     ((Scheme.Opens.mem_ι_image_iff W).2 hx)
   have hVW : V ≤ W := hVO.trans (W.ι_image_le O)
   obtain ⟨V', rfl⟩ := exists_ι_image_eq hVW

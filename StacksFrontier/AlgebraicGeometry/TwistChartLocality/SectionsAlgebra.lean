@@ -88,9 +88,8 @@ open Stacks.AlgebraicGeometry.ProjTwistCompare Stacks.AlgebraicGeometry.TwistAwa
 
 namespace Stacks.AlgebraicGeometry.TwistChartLocality
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
+attribute [local implicit_reducible] AlgebraicGeometry.Proj
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 universe u w w'
 
@@ -106,7 +105,7 @@ image point is the `ψ`-preimage of the one at the point, so omitting `f` upstai
 `ψ f` downstairs. No positivity of the degree of `f` is used. -/
 public theorem mem_basicOpen_map_of_mem_image (ψ : 𝒜 →+*ᵍ ℬ) {f : A}
     (z : ↑((mapDomain 𝒜 ℬ ψ).ι ''ᵁ (mapHom 𝒜 ℬ ψ ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 f))) :
-    (z.1 : AlgebraicGeometry.Proj ℬ) ∈ AlgebraicGeometry.Proj.basicOpen ℬ (ψ f) := by
+    (z.val : AlgebraicGeometry.Proj ℬ) ∈ AlgebraicGeometry.Proj.basicOpen ℬ (ψ f) := by
   have hb : f ∉ (basePoint 𝒜 ℬ ψ (liftPt 𝒜 ℬ ψ z)).asHomogeneousIdeal := liftPt_mem 𝒜 ℬ ψ z
   rw [basePoint_asHomogeneousIdeal] at hb
   exact hb
@@ -150,11 +149,11 @@ public theorem twistSection_degreeZeroFraction_val (ψ : 𝒜 →+*ᵍ ℬ) (n :
     (z : ↑((mapDomain 𝒜 ℬ ψ).ι ''ᵁ (mapHom 𝒜 ℬ ψ ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 f))) :
     (twistSection 𝒜 ℬ ψ n (AlgebraicGeometry.Proj.basicOpen 𝒜 f)
         (degreeZeroToSection 𝒜 (twistGrading (S := A) 𝒜 n) f
-          (degreeZeroFraction 𝒜 (twistGrading (S := A) 𝒜 n) hf k m hm))).1 z =
+          (degreeZeroFraction 𝒜 (twistGrading (S := A) 𝒜 n) hf k m hm))).val z =
       (degreeZeroToSection ℬ (twistGrading (S := B) ℬ n) (ψ f)
         (degreeZeroFraction ℬ (twistGrading (S := B) ℬ n) (mem_of_mem 𝒜 ℬ ψ hf) k (ψ m)
-          (map_mem_twistGrading 𝒜 ℬ ψ n _ hm))).1
-        ⟨z.1, mem_basicOpen_map_of_mem_image 𝒜 ℬ ψ z⟩ := by
+          (map_mem_twistGrading 𝒜 ℬ ψ n _ hm))).val
+        ⟨z.val, mem_basicOpen_map_of_mem_image 𝒜 ℬ ψ z⟩ := by
   have hzc : ψ f ∈
       (ambientPoint 𝒜 ℬ ψ (liftPt 𝒜 ℬ ψ z)).asHomogeneousIdeal.toIdeal.primeCompl :=
     mem_basicOpen_map_of_mem_image 𝒜 ℬ ψ z
@@ -166,7 +165,7 @@ public theorem twistSection_degreeZeroFraction_val (ψ : 𝒜 →+*ᵍ ℬ) (n :
   refine Eq.trans ?_
     (degreeZeroToSection_fraction ℬ (twistGrading (S := B) ℬ n) (mem_of_mem 𝒜 ℬ ψ hf) k (ψ m)
       (map_mem_twistGrading 𝒜 ℬ ψ n _ hm)
-      ⟨z.1, mem_basicOpen_map_of_mem_image 𝒜 ℬ ψ z⟩).symm
+      ⟨z.val, mem_basicOpen_map_of_mem_image 𝒜 ℬ ψ z⟩).symm
   exact congrArg (LocalizedModule.mk (ψ m)) (Subtype.ext (map_pow ψ f k))
 
 /-- **The same description read off the adjoint morphism**, which is what
@@ -183,11 +182,11 @@ public theorem twistPushforwardMap_degreeZeroFraction_val (ψ : 𝒜 →+*ᵍ �
     (((twistPushforwardMap 𝒜 ℬ ψ n).val.app
             (Opposite.op (AlgebraicGeometry.Proj.basicOpen 𝒜 f))).hom'
           (degreeZeroToSection 𝒜 (twistGrading (S := A) 𝒜 n) f
-            (degreeZeroFraction 𝒜 (twistGrading (S := A) 𝒜 n) hf k m hm))).1 z =
+            (degreeZeroFraction 𝒜 (twistGrading (S := A) 𝒜 n) hf k m hm))).val z =
       (degreeZeroToSection ℬ (twistGrading (S := B) ℬ n) (ψ f)
         (degreeZeroFraction ℬ (twistGrading (S := B) ℬ n) (mem_of_mem 𝒜 ℬ ψ hf) k (ψ m)
-          (map_mem_twistGrading 𝒜 ℬ ψ n _ hm))).1
-        ⟨z.1, mem_basicOpen_map_of_mem_image 𝒜 ℬ ψ z⟩ :=
+          (map_mem_twistGrading 𝒜 ℬ ψ n _ hm))).val
+        ⟨z.val, mem_basicOpen_map_of_mem_image 𝒜 ℬ ψ z⟩ :=
   twistSection_degreeZeroFraction_val 𝒜 ℬ ψ n hf k m hm z
 
 /-! ### The algebraic map `𝒜(n)₍f₎ ⟶ ℬ(n)₍ψ f₎` -/
@@ -209,7 +208,7 @@ public theorem awayLocMap_mk (ψ : 𝒜 →+*ᵍ ℬ) (f x : A) (s : Submonoid.p
     (hs : ψ (s : A) ∈ Submonoid.powers (ψ f)) :
     awayLocMap 𝒜 ℬ ψ f (Localization.mk x s) =
       Localization.mk (ψ x) ⟨ψ (s : A), hs⟩ := by
-  show Localization.awayMap (ψ : A →+* B) f (Localization.mk x s) = _
+  change Localization.awayMap (ψ : A →+* B) f (Localization.mk x s) = _
   rw [Localization.mk_eq_mk', Localization.mk_eq_mk', Localization.awayMap,
     IsLocalization.Away.map, IsLocalization.map_mk']
   rfl
@@ -221,7 +220,7 @@ makes the module map below semilinear. -/
 public theorem val_awayLocMap (ψ : 𝒜 →+*ᵍ ℬ) (f : A) (r : Away 𝒜 f) :
     (HomogeneousLocalization.Away.map ψ f r).val = awayLocMap 𝒜 ℬ ψ f r.val := by
   obtain ⟨r, rfl⟩ := HomogeneousLocalization.mk_surjective r
-  show _ = Localization.awayMap (ψ : A →+* B) f _
+  change _ = Localization.awayMap (ψ : A →+* B) f _
   rw [HomogeneousLocalization.Away.map, HomogeneousLocalization.map_mk,
     HomogeneousLocalization.val_mk, HomogeneousLocalization.val_mk,
     Localization.mk_eq_mk', Localization.mk_eq_mk', Localization.awayMap,
@@ -252,7 +251,7 @@ public theorem awayModuleMap_mk (ψ : 𝒜 →+*ᵍ ℬ) (f x : A) (s : Submonoi
     (hs : ψ (s : A) ∈ Submonoid.powers (ψ f)) :
     awayModuleMap 𝒜 ℬ ψ f (LocalizedModule.mk x s) =
       LocalizedModule.mk (ψ x) ⟨ψ (s : A), hs⟩ := by
-  show (localizedAwayEquiv (ψ f)).symm (awayLocMap 𝒜 ℬ ψ f
+  change (localizedAwayEquiv (ψ f)).symm (awayLocMap 𝒜 ℬ ψ f
     (localizedAwayEquiv f (LocalizedModule.mk x s))) = _
   rw [localizedAwayEquiv_mk, awayLocMap_mk 𝒜 ℬ ψ f x s hs, localizedAwayEquiv_symm_mk]
 
@@ -263,7 +262,7 @@ public theorem awayModuleMap_smul_val (ψ : 𝒜 →+*ᵍ ℬ) (f : A) (r : Away
     (z : LocalizedModule.Away f A) :
     awayModuleMap 𝒜 ℬ ψ f (r.val • z) =
       (HomogeneousLocalization.Away.map ψ f r).val • awayModuleMap 𝒜 ℬ ψ f z := by
-  show (localizedAwayEquiv (ψ f)).symm (awayLocMap 𝒜 ℬ ψ f
+  change (localizedAwayEquiv (ψ f)).symm (awayLocMap 𝒜 ℬ ψ f
     (localizedAwayEquiv f (r.val • z))) = _
   rw [map_smul, smul_eq_mul, map_mul, ← val_awayLocMap, ← smul_eq_mul, map_smul]
   rfl
@@ -287,7 +286,7 @@ public theorem awayModuleMap_mem (ψ : 𝒜 →+*ᵍ ℬ) (f : A) (t : ℤ)
   | zero => simpa only [map_zero] using Submodule.zero_mem _
   | add a b _ _ ha hb => simpa only [map_add] using Submodule.add_mem _ ha hb
   | smul r a _ ha =>
-      show awayModuleMap 𝒜 ℬ ψ f (r.val • a) ∈ _
+      change awayModuleMap 𝒜 ℬ ψ f (r.val • a) ∈ _
       rw [awayModuleMap_smul_val]
       exact Submodule.smul_mem _ (HomogeneousLocalization.Away.map ψ f r) ha
 
@@ -297,16 +296,16 @@ semilinear over `HomogeneousLocalization.Away.map ψ f` by `twistDegreeZeroMap_s
 public def twistDegreeZeroMap (ψ : 𝒜 →+*ᵍ ℬ) (f : A) (t : ℤ) :
     GradedModuleDegreeZeroLocalization 𝒜 (twistGrading (S := A) 𝒜 t) f →+
       GradedModuleDegreeZeroLocalization ℬ (twistGrading (S := B) ℬ t) (ψ f) where
-  toFun z := ⟨awayModuleMap 𝒜 ℬ ψ f z.1, awayModuleMap_mem 𝒜 ℬ ψ f t z.2⟩
+  toFun z := ⟨awayModuleMap 𝒜 ℬ ψ f z.val, awayModuleMap_mem 𝒜 ℬ ψ f t z.property⟩
   map_zero' := Subtype.ext (map_zero (awayModuleMap 𝒜 ℬ ψ f))
-  map_add' a b := Subtype.ext (map_add (awayModuleMap 𝒜 ℬ ψ f) a.1 b.1)
+  map_add' a b := Subtype.ext (map_add (awayModuleMap 𝒜 ℬ ψ f) a.val b.val)
 
 /-- The algebraic map is semilinear over the ring homomorphism `𝒜₍f₎ ⟶ ℬ₍ψ f₎`. -/
 public theorem twistDegreeZeroMap_smul (ψ : 𝒜 →+*ᵍ ℬ) (f : A) (t : ℤ) (r : Away 𝒜 f)
     (z : GradedModuleDegreeZeroLocalization 𝒜 (twistGrading (S := A) 𝒜 t) f) :
     twistDegreeZeroMap 𝒜 ℬ ψ f t (r • z) =
       HomogeneousLocalization.Away.map ψ f r • twistDegreeZeroMap 𝒜 ℬ ψ f t z :=
-  Subtype.ext (awayModuleMap_smul_val 𝒜 ℬ ψ f r z.1)
+  Subtype.ext (awayModuleMap_smul_val 𝒜 ℬ ψ f r z.val)
 
 /-- **The algebraic map on a homogeneous fraction.** `m / f ^ k` goes to `ψ m / (ψ f) ^ k`. -/
 public theorem twistDegreeZeroMap_degreeZeroFraction (ψ : 𝒜 →+*ᵍ ℬ) {f : A} {d : ℕ}
@@ -317,7 +316,7 @@ public theorem twistDegreeZeroMap_degreeZeroFraction (ψ : 𝒜 →+*ᵍ ℬ) {f
       degreeZeroFraction ℬ (twistGrading (S := B) ℬ t) (mem_of_mem 𝒜 ℬ ψ hf) k (ψ m)
         (map_mem_twistGrading 𝒜 ℬ ψ t _ hm) := by
   refine Subtype.ext ?_
-  show awayModuleMap 𝒜 ℬ ψ f (LocalizedModule.mk m ⟨f ^ k, ⟨k, rfl⟩⟩) = _
+  change awayModuleMap 𝒜 ℬ ψ f (LocalizedModule.mk m ⟨f ^ k, ⟨k, rfl⟩⟩) = _
   rw [awayModuleMap_mk 𝒜 ℬ ψ f m _ (by rw [map_pow]; exact ⟨k, rfl⟩)]
   exact congrArg (LocalizedModule.mk (ψ m)) (Subtype.ext (map_pow ψ f k))
 
@@ -337,14 +336,14 @@ public theorem twistFibreMap_moduleToFiber (ψ : 𝒜 →+*ᵍ ℬ) {f : A}
     twistFibreMap 𝒜 ℬ ψ (liftPt 𝒜 ℬ ψ z)
         (moduleToFiber (M := A) 𝒜 f
           ⟨basePoint 𝒜 ℬ ψ (liftPt 𝒜 ℬ ψ z), liftPt_mem 𝒜 ℬ ψ z⟩ v) =
-      moduleToFiber (M := B) ℬ (ψ f) ⟨z.1, mem_basicOpen_map_of_mem_image 𝒜 ℬ ψ z⟩
+      moduleToFiber (M := B) ℬ (ψ f) ⟨z.val, mem_basicOpen_map_of_mem_image 𝒜 ℬ ψ z⟩
         (awayModuleMap 𝒜 ℬ ψ f v) := by
   have hzc : ψ f ∈
       (ambientPoint 𝒜 ℬ ψ (liftPt 𝒜 ℬ ψ z)).asHomogeneousIdeal.toIdeal.primeCompl :=
     mem_basicOpen_map_of_mem_image 𝒜 ℬ ψ z
   induction v using LocalizedModule.induction_on with
   | h m s =>
-    obtain ⟨k, hk⟩ := s.2
+    obtain ⟨k, hk⟩ := s.property
     have hs' : ψ (s : A) ∈ Submonoid.powers (ψ f) := ⟨k, by rw [← hk, map_pow]⟩
     have hψs : ψ (s : A) ∈
         (ambientPoint 𝒜 ℬ ψ (liftPt 𝒜 ℬ ψ z)).asHomogeneousIdeal.toIdeal.primeCompl := by
@@ -354,9 +353,9 @@ public theorem twistFibreMap_moduleToFiber (ψ : 𝒜 →+*ᵍ ℬ) {f : A}
       (moduleToFiber_mk 𝒜 f ⟨basePoint 𝒜 ℬ ψ (liftPt 𝒜 ℬ ψ z), liftPt_mem 𝒜 ℬ ψ z⟩ m s)) ?_
     refine Eq.trans (twistFibreMap_mk 𝒜 ℬ ψ (liftPt 𝒜 ℬ ψ z) m (s : A) _ hψs) ?_
     refine Eq.trans ?_ (congrArg (moduleToFiber (M := B) ℬ (ψ f)
-      ⟨z.1, mem_basicOpen_map_of_mem_image 𝒜 ℬ ψ z⟩)
+      ⟨z.val, mem_basicOpen_map_of_mem_image 𝒜 ℬ ψ z⟩)
       (awayModuleMap_mk 𝒜 ℬ ψ f m s hs')).symm
-    exact (moduleToFiber_mk ℬ (ψ f) ⟨z.1, mem_basicOpen_map_of_mem_image 𝒜 ℬ ψ z⟩
+    exact (moduleToFiber_mk ℬ (ψ f) ⟨z.val, mem_basicOpen_map_of_mem_image 𝒜 ℬ ψ z⟩
       (ψ m) ⟨ψ (s : A), hs'⟩).symm
 
 /-- **Tag 01MY's comparison on sections over a standard chart is the algebraic map
@@ -371,11 +370,11 @@ public theorem twistSection_degreeZeroToSection_val (ψ : 𝒜 →+*ᵍ ℬ) (n 
     (v : GradedModuleDegreeZeroLocalization 𝒜 (twistGrading (S := A) 𝒜 n) f)
     (z : ↑((mapDomain 𝒜 ℬ ψ).ι ''ᵁ (mapHom 𝒜 ℬ ψ ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 f))) :
     (twistSection 𝒜 ℬ ψ n (AlgebraicGeometry.Proj.basicOpen 𝒜 f)
-        (degreeZeroToSection 𝒜 (twistGrading (S := A) 𝒜 n) f v)).1 z =
+        (degreeZeroToSection 𝒜 (twistGrading (S := A) 𝒜 n) f v)).val z =
       (degreeZeroToSection ℬ (twistGrading (S := B) ℬ n) (ψ f)
-        (twistDegreeZeroMap 𝒜 ℬ ψ f n v)).1
-        ⟨z.1, mem_basicOpen_map_of_mem_image 𝒜 ℬ ψ z⟩ :=
-  twistFibreMap_moduleToFiber 𝒜 ℬ ψ z v.1
+        (twistDegreeZeroMap 𝒜 ℬ ψ f n v)).val
+        ⟨z.val, mem_basicOpen_map_of_mem_image 𝒜 ℬ ψ z⟩ :=
+  twistFibreMap_moduleToFiber 𝒜 ℬ ψ z v.val
 
 end Stacks.AlgebraicGeometry.TwistChartLocality
 

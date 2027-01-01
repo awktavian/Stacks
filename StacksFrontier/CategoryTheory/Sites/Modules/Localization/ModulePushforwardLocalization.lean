@@ -31,7 +31,7 @@ along `f` and restricting to the site of elements of `G`.
 * `Stacks.Sheaves.RingedToposModules.localizedPushforwardElementRestrictionHom` and
   `.localizedPushforwardElementRestrictionIso`: the comparison morphism of sheaves of modules,
   and the isomorphism it is, at one sheaf of modules.
-* `AlgebraicGeometry.RingedTopos.elementRestrictionModules`: restriction of sheaves of modules
+* `AlgebraicGeometry.RingedSite.elementRestrictionModules`: restriction of sheaves of modules
   to the site of elements, named at the structure sheaf of the localized ringed topos.
 
 ## Main results
@@ -43,13 +43,13 @@ along `f` and restricting to the site of elements of `G`.
   restriction functor followed by it. These are the restriction-side companions of
   `Stacks.Sheaves.ToposPullback.moduleAdd_map_aux'` and `.moduleSMul_map_aux'`, which compare
   the operations of the *transported* inverse image instead.
-* `AlgebraicGeometry.RingedTopos.moduleAddObj_elementRestriction` and
+* `AlgebraicGeometry.RingedSite.moduleAddObj_elementRestriction` and
   `.moduleSMulObj_elementRestriction`: the same two facts for the restriction to the site of
   elements of a sheaf of sets, which is the pullback of Stacks 04IE part (2).
 * `Stacks.Sheaves.RingedToposModules.localized_fSharpSet_comp`: the structure-map compatibility
   the comparison needs — the structure map of `f'`, followed by Stacks 04IF's comparison of
   direct images of sheaves of sets, is `j_G⁻¹` of the structure map of `f`.
-* `AlgebraicGeometry.RingedTopos.moduleSheafFunctor_map_elementRestrictionModules_map`, and
+* `AlgebraicGeometry.RingedSite.moduleSheafFunctor_map_elementRestrictionModules_map`, and
   `moduleSheafFunctor_map_localizedPushforwardElementRestrictionHom` in
   `Stacks.Sheaves.RingedToposModules`: the underlying morphisms of sheaves of sets of
   restriction and of the comparison.
@@ -195,11 +195,11 @@ lemma moduleSheafFunctor_map_restrictionModules_map {M' : SheafOfModules.{ww} O}
 
 end Stacks.Sheaves.ToposPullback
 
-namespace AlgebraicGeometry.RingedTopos
+namespace AlgebraicGeometry.RingedSite
 
 universe t u
 
-variable (Z : RingedTopos.{u, u, u}) (H : Z.Topos)
+variable (Z : RingedSite.{u, u, u}) (H : Z.Topos)
   (N : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Z.O))
   (P : Sheaf (Z.localizedRingedTopos H).J (Type u) ⥤ Type t)
   [hP : PreservesFiniteProducts P]
@@ -214,7 +214,7 @@ lemma moduleAddObj_elementRestriction
     Sheaf.moduleAddObj (Stacks.SheafOfModules.Tensor.ringSheaf (Z.localizedRingedTopos H).O)
         ((SheafOfModules.pushforward (elementModuleRingHom Z H)).obj N) P x y =
       Sheaf.moduleAddObj (Stacks.SheafOfModules.Tensor.ringSheaf Z.O) N
-        ((Z.localizationMorphism H).toToposHom.inverseImage ⋙ P) x y := by
+        ((Z.sheafLocalizationMorphism H).toToposHom.inverseImage ⋙ P) x y := by
   have : PreservesFiniteProducts
       (show Sheaf (elementTopology Z H) (Type u) ⥤ Type t from P) := hP
   exact moduleAddObj_restrictionModules (elementTopology Z H) Z.J (elementProjection Z H)
@@ -232,7 +232,7 @@ lemma moduleSMulObj_elementRestriction
     Sheaf.moduleSMulObj (Stacks.SheafOfModules.Tensor.ringSheaf (Z.localizedRingedTopos H).O)
         ((SheafOfModules.pushforward (elementModuleRingHom Z H)).obj N) P r m =
       Sheaf.moduleSMulObj (Stacks.SheafOfModules.Tensor.ringSheaf Z.O) N
-        ((Z.localizationMorphism H).toToposHom.inverseImage ⋙ P) r m := by
+        ((Z.sheafLocalizationMorphism H).toToposHom.inverseImage ⋙ P) r m := by
   have : PreservesFiniteProducts
       (show Sheaf (elementTopology Z H) (Type u) ⥤ Type t from P) := hP
   exact moduleSMulObj_restrictionModules (elementTopology Z H) Z.J (elementProjection Z H)
@@ -246,7 +246,7 @@ lemma moduleSheafFunctor_map_elementRestriction_map
     (Sheaf.moduleSheafFunctor
       (Stacks.SheafOfModules.Tensor.ringSheaf (Z.localizedRingedTopos H).O)).map
         ((SheafOfModules.pushforward (elementModuleRingHom Z H)).map φ) =
-      (Z.localizationMorphism H).toToposHom.inverseImage.map
+      (Z.sheafLocalizationMorphism H).toToposHom.inverseImage.map
         ((Sheaf.moduleSheafFunctor (Stacks.SheafOfModules.Tensor.ringSheaf Z.O)).map φ) :=
   Sheaf.hom_ext_sections fun _ _ ↦ rfl
 
@@ -255,7 +255,7 @@ sheaf of the localized ringed topos.
 
 This is `CategoryTheory.SheafOfModules.pushforward` along the structure map
 `elementModuleRingHom Z H` of the localization, whose target is indexed by
-`AlgebraicGeometry.RingedTopos.localizedRingSheaf`; the sheaves of modules on the localized
+`AlgebraicGeometry.RingedSite.localizedRingSheaf`; the sheaves of modules on the localized
 ringed topos are indexed by `Stacks.SheafOfModules.Tensor.ringSheaf` of it
 instead.  The two sheaves of rings are the same, but recognizing that is expensive, so it is
 done once here and the name is used afterwards: a composite such as
@@ -276,22 +276,22 @@ lemma moduleSheafFunctor_map_elementRestrictionModules_map
     (Sheaf.moduleSheafFunctor
       (Stacks.SheafOfModules.Tensor.ringSheaf (Z.localizedRingedTopos H).O)).map
         ((elementRestrictionModules Z H).map φ) =
-      (Z.localizationMorphism H).toToposHom.inverseImage.map
+      (Z.sheafLocalizationMorphism H).toToposHom.inverseImage.map
         ((Sheaf.moduleSheafFunctor (Stacks.SheafOfModules.Tensor.ringSheaf Z.O)).map φ) :=
   moduleSheafFunctor_map_elementRestriction_map Z H N φ
 
-end AlgebraicGeometry.RingedTopos
+end AlgebraicGeometry.RingedSite
 
 
 
 
 namespace Stacks.Sheaves.RingedToposModules
 
-open AlgebraicGeometry AlgebraicGeometry.RingedTopos
+open AlgebraicGeometry AlgebraicGeometry.RingedSite
 
 universe uu
 
-variable {X Y : RingedTopos.{uu, uu, uu}} (f : AlgebraicGeometry.RingedToposHom X Y)
+variable {X Y : RingedSite.{uu, uu, uu}} (f : AlgebraicGeometry.RingedToposHom X Y)
   (G : Y.Topos)
 
 /-- The structure map of the localized morphism `f'`, followed by Stacks 04IF's comparison of
@@ -300,19 +300,19 @@ of the structure map of `f`. -/
 theorem localized_fSharpSet_comp :
     fSharpSet (f.localized G).toRingedToposModulesHom ≫
         (f.localizationCompPushforwardIso G).hom.app (X.forgetRing.obj X.O) =
-      (Y.localizationMorphism G).toToposHom.inverseImage.map
+      (Y.sheafLocalizationMorphism G).toToposHom.inverseImage.map
         (fSharpSet f.toRingedToposModulesHom) :=
   (congrArg (fun z ↦ z ≫ (f.localizationCompPushforwardIso G).hom.app
         (X.forgetRing.obj X.O))
       ((AlgebraicGeometry.RingedToposHom.ringFsharp_forget (f.localized G)).trans
         (f.localized_fSharp_forget G))).trans
     ((Category.assoc _ _ _).trans
-      ((congrArg (fun z ↦ (Y.localizationMorphism G).toToposHom.inverseImage.map
+      ((congrArg (fun z ↦ (Y.sheafLocalizationMorphism G).toToposHom.inverseImage.map
             (Y.forgetRing.map f.fSharp) ≫ z)
           ((f.localizationCompPushforwardIso G).inv_hom_id_app
             (X.forgetRing.obj X.O))).trans
         ((Category.comp_id _).trans
-          (congrArg (Y.localizationMorphism G).toToposHom.inverseImage.map
+          (congrArg (Y.sheafLocalizationMorphism G).toToposHom.inverseImage.map
             (AlgebraicGeometry.RingedToposHom.ringFsharp_forget f).symm))))
 
 variable (M : SheafOfModules.{uu} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
@@ -334,7 +334,7 @@ theorem addObj_localizedPushforward_elementRestriction
             (elementModuleRingHom X (f.toToposHom.inverseImage.obj G))).obj M))
         (Sheaf.sectionsFunctor (Y.localizedRingedTopos G).J W) x y =
       Sheaf.moduleAddObj (Stacks.SheafOfModules.Tensor.ringSheaf X.O) M
-        ((X.localizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage ⋙
+        ((X.sheafLocalizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage ⋙
           (f.localized G).toRingedToposModulesHom.toToposHom.pushforward ⋙
             Sheaf.sectionsFunctor (Y.localizedRingedTopos G).J W) x y :=
   (moduleAddObj_pushforwardModules (f.localized G).toRingedToposModulesHom
@@ -361,13 +361,13 @@ theorem addObj_elementRestriction_pushforward
         (Sheaf.sectionsFunctor (Y.localizedRingedTopos G).J W) a b =
       Sheaf.moduleAddObj (Stacks.SheafOfModules.Tensor.ringSheaf X.O) M
         (f.toToposHom.pushforward ⋙
-          (Y.localizationMorphism G).toToposHom.inverseImage ⋙
+          (Y.sheafLocalizationMorphism G).toToposHom.inverseImage ⋙
             Sheaf.sectionsFunctor (Y.localizedRingedTopos G).J W) a b :=
   (moduleAddObj_elementRestriction Y G
       ((pushforwardModules f.toRingedToposModulesHom).obj M)
       (Sheaf.sectionsFunctor (Y.localizedRingedTopos G).J W) a b).trans
     (moduleAddObj_pushforwardModules f.toRingedToposModulesHom M
-      ((Y.localizationMorphism G).toToposHom.inverseImage ⋙
+      ((Y.sheafLocalizationMorphism G).toToposHom.inverseImage ⋙
         Sheaf.sectionsFunctor (Y.localizedRingedTopos G).J W) a b)
 
 /-- The scalar action on the sections of "restrict `M` to the site of elements of `f^{-1}G`,
@@ -390,7 +390,7 @@ theorem smulObj_localizedPushforward_elementRestriction
             (elementModuleRingHom X (f.toToposHom.inverseImage.obj G))).obj M))
         (Sheaf.sectionsFunctor (Y.localizedRingedTopos G).J W) r x =
       Sheaf.moduleSMulObj (Stacks.SheafOfModules.Tensor.ringSheaf X.O) M
-        ((X.localizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage ⋙
+        ((X.sheafLocalizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage ⋙
           (f.localized G).toRingedToposModulesHom.toToposHom.pushforward ⋙
             Sheaf.sectionsFunctor (Y.localizedRingedTopos G).J W)
         ((Sheaf.sectionsFunctor (Y.localizedRingedTopos G).J W).map
@@ -422,16 +422,16 @@ theorem smulObj_elementRestriction_pushforward
         (Sheaf.sectionsFunctor (Y.localizedRingedTopos G).J W) r a =
       Sheaf.moduleSMulObj (Stacks.SheafOfModules.Tensor.ringSheaf X.O) M
         (f.toToposHom.pushforward ⋙
-          (Y.localizationMorphism G).toToposHom.inverseImage ⋙
+          (Y.sheafLocalizationMorphism G).toToposHom.inverseImage ⋙
             Sheaf.sectionsFunctor (Y.localizedRingedTopos G).J W)
-        (((Y.localizationMorphism G).toToposHom.inverseImage ⋙
+        (((Y.sheafLocalizationMorphism G).toToposHom.inverseImage ⋙
             Sheaf.sectionsFunctor (Y.localizedRingedTopos G).J W).map
           (fSharpSet f.toRingedToposModulesHom) r) a :=
   (moduleSMulObj_elementRestriction Y G
       ((pushforwardModules f.toRingedToposModulesHom).obj M)
       (Sheaf.sectionsFunctor (Y.localizedRingedTopos G).J W) r a).trans
     (moduleSMulObj_pushforwardModules_fSharpSet f.toRingedToposModulesHom M
-      ((Y.localizationMorphism G).toToposHom.inverseImage ⋙
+      ((Y.sheafLocalizationMorphism G).toToposHom.inverseImage ⋙
         Sheaf.sectionsFunctor (Y.localizedRingedTopos G).J W) r a)
 
 /-- On sections, Stacks 04IF's comparison of direct images of sheaves of sets does not see which
@@ -473,7 +473,7 @@ theorem localizationCompPushforward_fSharpSet_apply
             (Stacks.SheafOfModules.Tensor.ringSheaf X.O)))
         ((Sheaf.sectionsFunctor (Y.localizedRingedTopos G).J W).map
           (fSharpSet (f.localized G).toRingedToposModulesHom) r) =
-      ((Y.localizationMorphism G).toToposHom.inverseImage ⋙
+      ((Y.sheafLocalizationMorphism G).toToposHom.inverseImage ⋙
           Sheaf.sectionsFunctor (Y.localizedRingedTopos G).J W).map
         (fSharpSet f.toRingedToposModulesHom) r :=
   (localizationCompPushforward_hom_app_apply f G W _).trans
@@ -551,7 +551,7 @@ noncomputable def localizedPushforwardElementRestrictionHom :
         (Sheaf.sectionsFunctor (Y.localizedRingedTopos G).J W)) _ x) ?_
     refine Eq.trans (congrArg (fun z ↦ Sheaf.moduleSMulObj
         (Stacks.SheafOfModules.Tensor.ringSheaf X.O) M
-        (f.toToposHom.pushforward ⋙ (Y.localizationMorphism G).toToposHom.inverseImage ⋙
+        (f.toToposHom.pushforward ⋙ (Y.sheafLocalizationMorphism G).toToposHom.inverseImage ⋙
           Sheaf.sectionsFunctor (Y.localizedRingedTopos G).J W) z
         ((Sheaf.sectionsFunctor (Y.localizedRingedTopos G).J W).map
           (localizedPushforwardElementRestrictionSheafHom f G M) x))
@@ -639,10 +639,10 @@ theorem pushforwardCompElementRestriction_map
 /-- The source of Stacks 04IF's comparison of direct images of sheaves of sets acts on a
 morphism by the inverse image of `j_F` and then the direct image of `f'`. -/
 theorem localizationCompLocalizedPushforwardSet_map {P Q : Sheaf X.J (Type uu)} (g : P ⟶ Q) :
-    ((X.localizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage ⋙
+    ((X.sheafLocalizationMorphism (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage ⋙
         (f.localized G).toRingedToposModulesHom.toToposHom.pushforward).map g =
       (f.localized G).toRingedToposModulesHom.toToposHom.pushforward.map
-        ((X.localizationMorphism
+        ((X.sheafLocalizationMorphism
           (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage.map g) :=
   rfl
 
@@ -650,8 +650,8 @@ theorem localizationCompLocalizedPushforwardSet_map {P Q : Sheaf X.J (Type uu)} 
 morphism by the direct image of `f` and then the inverse image of `j_G`. -/
 theorem pushforwardCompLocalizationSet_map {P Q : Sheaf X.J (Type uu)} (g : P ⟶ Q) :
     (f.toRingedToposModulesHom.toToposHom.pushforward ⋙
-        (Y.localizationMorphism G).toToposHom.inverseImage).map g =
-      (Y.localizationMorphism G).toToposHom.inverseImage.map
+        (Y.sheafLocalizationMorphism G).toToposHom.inverseImage).map g =
+      (Y.sheafLocalizationMorphism G).toToposHom.inverseImage.map
         (f.toRingedToposModulesHom.toToposHom.pushforward.map g) :=
   rfl
 
@@ -702,7 +702,7 @@ theorem localizedPushforward_map_moduleSheafFunctor_elementRestriction_map
             (X.localizedRingedTopos (f.toToposHom.inverseImage.obj G)).O)).map
           ((elementRestrictionModules X (f.toToposHom.inverseImage.obj G)).map φ)) =
       (f.localized G).toRingedToposModulesHom.toToposHom.pushforward.map
-        ((X.localizationMorphism
+        ((X.sheafLocalizationMorphism
             (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage.map
           ((Sheaf.moduleSheafFunctor (Stacks.SheafOfModules.Tensor.ringSheaf X.O)).map φ)) :=
   congrArg (f.localized G).toRingedToposModulesHom.toToposHom.pushforward.map
@@ -724,7 +724,7 @@ theorem moduleSheafFunctor_map_elementRestrictionCompLocalizedPushforward_map
           pushforwardModules.{uu, uu, uu, uu, uu, uu}
             (f.localized G).toRingedToposModulesHom).map φ) =
       (f.localized G).toRingedToposModulesHom.toToposHom.pushforward.map
-        ((X.localizationMorphism
+        ((X.sheafLocalizationMorphism
             (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage.map
           ((Sheaf.moduleSheafFunctor (Stacks.SheafOfModules.Tensor.ringSheaf X.O)).map φ)) :=
   (moduleSheafFunctor_map_elementRestrictionCompLocalizedPushforward_map_factor f G φ).trans
@@ -757,7 +757,7 @@ theorem moduleSheafFunctor_map_elementRestriction_pushforward_map
         ((elementRestrictionModules Y G).map
           ((pushforwardModules.{uu, uu, uu, uu, uu, uu}
             f.toRingedToposModulesHom).map φ)) =
-      (Y.localizationMorphism G).toToposHom.inverseImage.map
+      (Y.sheafLocalizationMorphism G).toToposHom.inverseImage.map
         ((Sheaf.moduleSheafFunctor (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)).map
           ((pushforwardModules.{uu, uu, uu, uu, uu, uu}
             f.toRingedToposModulesHom).map φ)) :=
@@ -769,14 +769,14 @@ theorem moduleSheafFunctor_map_elementRestriction_pushforward_map
 `f_*φ` is `f_*` of the underlying morphism of `φ`. -/
 theorem localizationInverseImage_map_moduleSheafFunctor_pushforward_map
     {M' : SheafOfModules.{uu} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)} (φ : M ⟶ M') :
-    (Y.localizationMorphism G).toToposHom.inverseImage.map
+    (Y.sheafLocalizationMorphism G).toToposHom.inverseImage.map
         ((Sheaf.moduleSheafFunctor (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)).map
           ((pushforwardModules.{uu, uu, uu, uu, uu, uu}
             f.toRingedToposModulesHom).map φ)) =
-      (Y.localizationMorphism G).toToposHom.inverseImage.map
+      (Y.sheafLocalizationMorphism G).toToposHom.inverseImage.map
         (f.toToposHom.pushforward.map
           ((Sheaf.moduleSheafFunctor (Stacks.SheafOfModules.Tensor.ringSheaf X.O)).map φ)) :=
-  congrArg (Y.localizationMorphism G).toToposHom.inverseImage.map
+  congrArg (Y.sheafLocalizationMorphism G).toToposHom.inverseImage.map
     (moduleSheafFunctor_map_pushforwardModules_map f.toRingedToposModulesHom φ)
 
 /-- **The target of the square, on underlying sheaves of sets.** Pushing forward along `f` and
@@ -788,7 +788,7 @@ theorem moduleSheafFunctor_map_pushforwardCompElementRestriction_map
       (Stacks.SheafOfModules.Tensor.ringSheaf (Y.localizedRingedTopos G).O)).map
         ((pushforwardModules.{uu, uu, uu, uu, uu, uu} f.toRingedToposModulesHom ⋙
           elementRestrictionModules Y G).map φ) =
-      (Y.localizationMorphism G).toToposHom.inverseImage.map
+      (Y.sheafLocalizationMorphism G).toToposHom.inverseImage.map
         (f.toToposHom.pushforward.map
           ((Sheaf.moduleSheafFunctor (Stacks.SheafOfModules.Tensor.ringSheaf X.O)).map φ)) :=
   (moduleSheafFunctor_map_pushforwardCompElementRestriction_map_factor f G φ).trans
@@ -807,11 +807,11 @@ statement about `(j_F^{-1} ⋙ f'_*).map` would have to be matched against one a
 theorem localizationCompPushforward_hom_naturality
     {B B' : Sheaf X.J (Type uu)} (g : B ⟶ B') :
     (f.localized G).toRingedToposModulesHom.toToposHom.pushforward.map
-          ((X.localizationMorphism
+          ((X.sheafLocalizationMorphism
             (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage.map g) ≫
         (f.localizationCompPushforwardIso G).hom.app B' =
       (f.localizationCompPushforwardIso G).hom.app B ≫
-        (Y.localizationMorphism G).toToposHom.inverseImage.map
+        (Y.sheafLocalizationMorphism G).toToposHom.inverseImage.map
           (f.toToposHom.pushforward.map g) :=
   (f.localizationCompPushforwardIso G).hom.naturality g
 
@@ -853,7 +853,7 @@ theorem localizedPushforwardElementRestriction_naturality_lhs_crossing
         (f.localizationCompPushforwardIso G).hom.app
           ((Sheaf.moduleSheafFunctor (Stacks.SheafOfModules.Tensor.ringSheaf X.O)).obj M') =
       (f.localized G).toRingedToposModulesHom.toToposHom.pushforward.map
-            ((X.localizationMorphism
+            ((X.sheafLocalizationMorphism
               (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage.map
               ((Sheaf.moduleSheafFunctor (Stacks.SheafOfModules.Tensor.ringSheaf X.O)).map φ)) ≫
         (f.localizationCompPushforwardIso G).hom.app
@@ -872,7 +872,7 @@ theorem localizedPushforwardElementRestriction_naturality_lhs
               (f.localized G).toRingedToposModulesHom).map φ ≫
           (localizedPushforwardElementRestrictionIso f G M').hom) =
       (f.localized G).toRingedToposModulesHom.toToposHom.pushforward.map
-            ((X.localizationMorphism
+            ((X.sheafLocalizationMorphism
               (f.toToposHom.inverseImage.obj G)).toToposHom.inverseImage.map
               ((Sheaf.moduleSheafFunctor (Stacks.SheafOfModules.Tensor.ringSheaf X.O)).map φ)) ≫
         (f.localizationCompPushforwardIso G).hom.app
@@ -886,17 +886,17 @@ theorem localizedPushforwardElementRestriction_naturality_rhs_comparison
     {M' : SheafOfModules.{uu} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)} (φ : M ⟶ M') :
     (f.localizationCompPushforwardIso G).hom.app
           ((Sheaf.moduleSheafFunctor (Stacks.SheafOfModules.Tensor.ringSheaf X.O)).obj M) ≫
-        (Y.localizationMorphism G).toToposHom.inverseImage.map
+        (Y.sheafLocalizationMorphism G).toToposHom.inverseImage.map
           (f.toToposHom.pushforward.map
             ((Sheaf.moduleSheafFunctor (Stacks.SheafOfModules.Tensor.ringSheaf X.O)).map φ)) =
       (Sheaf.moduleSheafFunctor
         (Stacks.SheafOfModules.Tensor.ringSheaf (Y.localizedRingedTopos G).O)).map
           (localizedPushforwardElementRestrictionIso f G M).hom ≫
-        (Y.localizationMorphism G).toToposHom.inverseImage.map
+        (Y.sheafLocalizationMorphism G).toToposHom.inverseImage.map
           (f.toToposHom.pushforward.map
             ((Sheaf.moduleSheafFunctor (Stacks.SheafOfModules.Tensor.ringSheaf X.O)).map φ)) :=
   (moduleSheafFunctor_map_localizedPushforwardElementRestrictionIso_hom f G M).symm =≫
-    (Y.localizationMorphism G).toToposHom.inverseImage.map
+    (Y.sheafLocalizationMorphism G).toToposHom.inverseImage.map
       (f.toToposHom.pushforward.map
         ((Sheaf.moduleSheafFunctor (Stacks.SheafOfModules.Tensor.ringSheaf X.O)).map φ))
 
@@ -907,7 +907,7 @@ theorem localizedPushforwardElementRestriction_naturality_rhs_crossing
     (Sheaf.moduleSheafFunctor
       (Stacks.SheafOfModules.Tensor.ringSheaf (Y.localizedRingedTopos G).O)).map
           (localizedPushforwardElementRestrictionIso f G M).hom ≫
-        (Y.localizationMorphism G).toToposHom.inverseImage.map
+        (Y.sheafLocalizationMorphism G).toToposHom.inverseImage.map
           (f.toToposHom.pushforward.map
             ((Sheaf.moduleSheafFunctor (Stacks.SheafOfModules.Tensor.ringSheaf X.O)).map φ)) =
       (Sheaf.moduleSheafFunctor
@@ -946,7 +946,7 @@ theorem localizedPushforwardElementRestriction_naturality_rhs
     {M' : SheafOfModules.{uu} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)} (φ : M ⟶ M') :
     (f.localizationCompPushforwardIso G).hom.app
           ((Sheaf.moduleSheafFunctor (Stacks.SheafOfModules.Tensor.ringSheaf X.O)).obj M) ≫
-        (Y.localizationMorphism G).toToposHom.inverseImage.map
+        (Y.sheafLocalizationMorphism G).toToposHom.inverseImage.map
           (f.toToposHom.pushforward.map
             ((Sheaf.moduleSheafFunctor (Stacks.SheafOfModules.Tensor.ringSheaf X.O)).map φ)) =
       (Sheaf.moduleSheafFunctor
@@ -1004,21 +1004,21 @@ localization `j_G`, naturally in the sheaf of modules.
 
 Both pullbacks are the pullbacks of sheaves of modules of Stacks 03D6 part (2) along the
 localization morphisms, which Stacks 04IE part (2)
-(`AlgebraicGeometry.RingedTopos.localizationModulePullbackIso`) identifies with restriction to
+(`AlgebraicGeometry.RingedSite.localizationModulePullbackIso`) identifies with restriction to
 the site of elements; the comparison is therefore
 `elementRestrictionCompPushforwardModulesIso` conjugated by those two identifications. -/
 @[stacks 04IF "f'_* j_F^* = j_G^* f_*, on sheaves of modules"]
 noncomputable def localizationCompPushforwardModulesIso :
     RingedToposHom.pullbackModules.{uu, uu, uu, uu, uu, uu}
           (X := X.localizedRingedTopos (f.toToposHom.inverseImage.obj G)) (Y := X)
-          (X.localizationMorphism
+          (X.sheafLocalizationMorphism
             (f.toToposHom.inverseImage.obj G)).toRingedToposModulesHom ⋙
         pushforwardModules.{uu, uu, uu, uu, uu, uu}
           (f.localized G).toRingedToposModulesHom ≅
       pushforwardModules.{uu, uu, uu, uu, uu, uu} f.toRingedToposModulesHom ⋙
         RingedToposHom.pullbackModules.{uu, uu, uu, uu, uu, uu}
           (X := Y.localizedRingedTopos G) (Y := Y)
-          (Y.localizationMorphism G).toRingedToposModulesHom :=
+          (Y.sheafLocalizationMorphism G).toRingedToposModulesHom :=
   Functor.isoWhiskerRight
       (X.localizationModulePullbackIso (f.toToposHom.inverseImage.obj G))
       (pushforwardModules.{uu, uu, uu, uu, uu, uu}

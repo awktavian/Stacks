@@ -111,7 +111,7 @@ noncomputable abbrev powReduction (a : ℕ) (X : C) : C := cokernel ((p ^ a) •
 /-- The map induced on reductions. -/
 noncomputable abbrev powReductionMap (a : ℕ) {X Y : C} (f : X ⟶ Y) :
     powReduction (p := p) a X ⟶ powReduction (p := p) a Y :=
-  cokernel.map _ _ f f (nsmul_id_comp f _)
+  cokernel.map _ _ f f (nsmul_id_comp f _).symm
 
 /-- The exactness of `X --p^a--> X ⟶ X / p^a X`, up to refinement. -/
 private lemma exists_of_comp_cokernel_π_eq_zero {X T : C} (a : ℕ) (x : T ⟶ X)

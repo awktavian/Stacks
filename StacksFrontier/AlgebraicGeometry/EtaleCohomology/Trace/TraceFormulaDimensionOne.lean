@@ -196,6 +196,11 @@ public abbrev rationalPointStalkFunctor (x : Spec (.of k) ⟶ X) :
 /-- The étale stalk functor on sheaves of modules is additive, being left exact. -/
 public instance rationalPointStalkFunctor_additive (x : Spec (.of k) ⟶ X) :
     (rationalPointStalkFunctor.{u, r} Λ kbar x).Additive :=
+  -- `PreservesZeroMorphisms` through the terminal object, by name: the search through the
+  -- initial-object instance, which Mathlib's `to_dual` now tries first, gets stuck on the universe
+  -- constraint of the `HasLimitsOfSize` instance of `ModuleCat`
+  have := Functor.preservesZeroMorphisms_of_preserves_terminal_object
+    (F := rationalPointStalkFunctor.{u, r} Λ kbar x)
   Functor.additive_of_preserves_binary_products _
 
 /-- **The stalk `K_x̄`** of a bounded below complex `K` of sheaves of `Λ`-modules at the
@@ -231,12 +236,12 @@ perfect over `Λ` by hypothesis, together with the geometric Frobenius `π_x` ac
 public def geometricFrobeniusStalkDatum (hcard : Fintype.card k = p ^ q)
     (f : X ⟶ Spec (.of k)) (K : CochainComplex.Plus (EtaleModules.{u, r} Λ X))
     (hstalkPerfect : ∀ x : rationalPoints f, StacksDraft.Perfect.IsPerfect
-      (DerivedCategory.Q.obj (rationalPointStalkComplex.{u, r} Λ kbar x.1 K))) :
+      (DerivedCategory.Q.obj (rationalPointStalkComplex.{u, r} Λ kbar x.val K))) :
     FrobeniusActionOnStalks.{r, max (u + 1) r, u} Λ (rationalPoints f) where
-  stalk x := ⟨DerivedCategory.Q.obj (rationalPointStalkComplex.{u, r} Λ kbar x.1 K),
+  stalk x := ⟨DerivedCategory.Q.obj (rationalPointStalkComplex.{u, r} Λ kbar x.val K),
     hstalkPerfect x⟩
   frobeniusAction x :=
-    DerivedCategory.Q.map (rationalPointStalkFrobenius.{u, r} Λ kbar p q hcard x.1 K)
+    DerivedCategory.Q.map (rationalPointStalkFrobenius.{u, r} Λ kbar p q hcard x.val K)
 
 end Stalk
 
@@ -331,7 +336,7 @@ public theorem compactSupportLefschetzNumber_eq_localLefschetzNumber
           (pullback.snd Y.hom (Stacks.Frobenius.specAlgebraMap k kbar)) j Λ).obj
         (baseChangeCoefficients.{u, r} Λ Y kbar K))))
     (hstalkPerfect : ∀ x : rationalPoints Y.hom, StacksDraft.Perfect.IsPerfect
-      (DerivedCategory.Q.obj (rationalPointStalkComplex.{u, r} Λ kbar x.1 K)))
+      (DerivedCategory.Q.obj (rationalPointStalkComplex.{u, r} Λ kbar x.val K)))
     (devissage : LefschetzDevissage.{r, max (u + 1) r, u} Λ (rationalPoints Y.hom))
     (hglobal : devissage.globalDatum =
       frobeniusActionOnCompactSupport.{u, r} Λ E γ

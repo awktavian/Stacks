@@ -103,7 +103,7 @@ theorem isEmpty_points_diagonalComplement_of_boundsFibreDegrees (W : BigFppfOver
     (d : ℕ) (hbound : BoundsFibreDegrees B S hS W c (d : ℤ)) :
     ∀ n : ℕ, d < n →
       IsEmpty (points B S hS (underlying B S hS X
-        (diagonalComplement B S hS X (chartObj B S hS X W c hc) n hsep)).1) := by
+        (diagonalComplement B S hS X (chartObj B S hS X W c hc) n hsep)).obj) := by
   have hd := forall_le_of_boundsFibreDegrees B S hS W c (d : ℤ) hbound
   refine fun n hn ↦ ⟨fun x ↦ ?_⟩
   obtain ⟨z, -⟩ := Quot.exists_rep x

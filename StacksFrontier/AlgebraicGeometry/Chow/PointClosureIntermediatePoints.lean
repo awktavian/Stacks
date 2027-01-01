@@ -151,7 +151,7 @@ def PointClosureIntermediatePoint (x : X) {y : X} (hy : y ∈ closure ({x} : Set
 /-- An intermediate point of `closure {x}`, read as a point of `X`. -/
 def intermediatePointValue {x : X} {y : X} (hy : y ∈ closure ({x} : Set X))
     (z : PointClosureIntermediatePoint x hy) : X :=
-  (integralComponentAt x).subschemeι z.1
+  (integralComponentAt x).subschemeι z.val
 
 /-- An intermediate point of `closure {x}` lies in the closure of `x`: the range of the closed
 immersion of `closure {x}` is that closure. -/
@@ -159,7 +159,7 @@ theorem intermediatePointValue_mem_closure {x : X} {y : X} (hy : y ∈ closure (
     (z : PointClosureIntermediatePoint x hy) :
     intermediatePointValue hy z ∈ closure ({x} : Set X) := by
   have hmem : intermediatePointValue hy z ∈
-      Set.range (integralComponentAt x).subschemeι.base := ⟨z.1, rfl⟩
+      Set.range (integralComponentAt x).subschemeι.base := ⟨z.val, rfl⟩
   rwa [(integralComponentAt x).range_subschemeι, coe_support_integralComponentAt x] at hmem
 
 /-- The point `x` specializes to each intermediate point of its closure. -/
@@ -173,7 +173,7 @@ one in `X`. -/
 theorem intermediatePointValue_specializes {x : X} {y : X} (hy : y ∈ closure ({x} : Set X))
     (z : PointClosureIntermediatePoint x hy) : intermediatePointValue hy z ⤳ y := by
   have h := (integralComponentAt x).subschemeι.isClosedEmbedding.isInducing.specializes_iff.mpr
-    z.2.2.1
+    z.property.2.1
   rwa [subschemeι_pointClosurePoint x hy] at h
 
 /-- **An intermediate point of `closure {x}` has relative dimension `k + 1`.** Its local ring on
@@ -186,8 +186,8 @@ theorem relativeDimension_intermediatePoint {k : ℤ} {x : X}
   have hspec : x ⤳ intermediatePointValue hy z := specializes_intermediatePointValue hy z
   have hdim : ringKrullDim ((integralComponentAt x).subscheme.presheaf.stalk
       (pointClosurePoint x (specializes_iff_mem_closure.mp hspec))) = ((1 : ℕ) : ℕ∞) := by
-    rw [show pointClosurePoint x (specializes_iff_mem_closure.mp hspec) = z.1 from rfl,
-      ringKrullDim_stalk_intermediatePoint_eq_one z.2.1]
+    rw [show pointClosurePoint x (specializes_iff_mem_closure.mp hspec) = z.val from rfl,
+      ringKrullDim_stalk_intermediatePoint_eq_one z.property.1]
     norm_num
   have hdrop := relativeDimension_sub_eq_of_ringKrullDim_pointClosureStalk_eq
     C.isUniversallyCatenary C.dimensionFunction p hspec hdim
@@ -220,7 +220,7 @@ theorem injective_intermediatePointOfDimension {k : ℤ} {x : X}
     Function.Injective (intermediatePointOfDimension C p hx hy) := by
   intro z z' h
   refine Subtype.ext ?_
-  have h' : (integralComponentAt x).subschemeι z.1 = (integralComponentAt x).subschemeι z'.1 :=
+  have h' : (integralComponentAt x).subschemeι z.val = (integralComponentAt x).subschemeι z'.val :=
     congrArg (fun w : pointsOfDimension C p (k + 1) ↦ (w : X)) h
   exact (integralComponentAt x).subschemeι.isClosedEmbedding.injective h'
 
@@ -233,14 +233,14 @@ theorem exists_intermediatePointOfDimension_eq {k : ℤ} {x : X}
     (hx : relativeDimension C.dimensionFunction p x = k + 2) {y : X}
     (hy : y ∈ closure ({x} : Set X))
     (hyd : relativeDimension C.dimensionFunction p y = k)
-    (x' : pointsOfDimension C p (k + 1)) (hxx' : x ⤳ (x'.1 : X))
-    (hx'y : (x'.1 : X) ⤳ y) :
+    (x' : pointsOfDimension C p (k + 1)) (hxx' : x ⤳ (x'.val : X))
+    (hx'y : (x'.val : X) ⤳ y) :
     ∃ z : PointClosureIntermediatePoint x hy,
       intermediatePointOfDimension C p hx hy z = x' := by
-  have hmem : (x'.1 : X) ∈ closure ({x} : Set X) := specializes_iff_mem_closure.mp hxx'
+  have hmem : (x'.val : X) ∈ closure ({x} : Set X) := specializes_iff_mem_closure.mp hxx'
   have hone : Order.coheight (pointClosurePoint x hmem) = 1 :=
     coheight_pointClosurePoint_eq_one_of_relativeDimension_sub_eq_one C p hxx'
-      (by rw [hx, (mem_pointsOfDimension C p).mp x'.2]; ring)
+      (by rw [hx, (mem_pointsOfDimension C p).mp x'.property]; ring)
   have htwo : Order.coheight (pointClosurePoint x hy) = 2 :=
     coheight_pointClosurePoint_eq_two_of_relativeDimension_sub_eq_two C p
       (specializes_iff_mem_closure.mpr hy) (by rw [hx, hyd]; ring)
@@ -263,12 +263,12 @@ both receives a tame-symbol boundary from `x` and carries a principal divisor me
 contribution of `x` to the composite of the two differentials at `y` is zero. -/
 theorem finsum_pointClosureOrdBoundaryTerm_eq_zero_of_not_specializes (k : ℤ)
     (ξ : PointwiseKTwoGroup C p k) {y : X} (x : pointsOfDimension C p (k + 2))
-    (hxy : ¬ (x.1 : X) ⤳ y) :
+    (hxy : ¬ (x.val : X) ⤳ y) :
     (∑ᶠ x' : pointsOfDimension C p (k + 1),
       pointClosureOrdBoundaryTerm C p k ξ y x x') = 0 := by
   refine Eq.trans (finsum_congr fun x' ↦ ?_) finsum_zero
-  by_cases hxx' : (x.1 : X) ⤳ (x'.1 : X)
-  · by_cases hx'y : y ∈ closure ({(x'.1 : X)} : Set X)
+  by_cases hxx' : (x.val : X) ⤳ (x'.val : X)
+  · by_cases hx'y : y ∈ closure ({(x'.val : X)} : Set X)
     · exact absurd (hxx'.trans (specializes_iff_mem_closure.mpr hx'y)) hxy
     · exact pointClosureOrdBoundaryTerm_of_notMem_closure C p k ξ x x' hx'y
   · exact pointClosureOrdBoundaryTerm_of_not_specializes C p k ξ y x x' hxx'
@@ -283,28 +283,28 @@ This is the re-indexing which puts the sum on the index set of
 `Stacks.Chow.sum_intermediatePointMilnorBoundaryOrder_eq_zero`. -/
 theorem finsum_pointClosureOrdBoundaryTerm_eq_finsum_intermediatePoint (k : ℤ)
     (ξ : PointwiseKTwoGroup C p k) (x : pointsOfDimension C p (k + 2))
-    (y : pointsOfDimension C p k) (hxy : (x.1 : X) ⤳ (y.1 : X)) :
+    (y : pointsOfDimension C p k) (hxy : (x.val : X) ⤳ (y.val : X)) :
     (∑ᶠ x' : pointsOfDimension C p (k + 1),
-        pointClosureOrdBoundaryTerm C p k ξ y.1 x x') =
-      ∑ᶠ z : PointClosureIntermediatePoint (x.1 : X) (specializes_iff_mem_closure.mp hxy),
-        pointClosureOrdBoundaryTerm C p k ξ y.1 x
-          (intermediatePointOfDimension C p ((mem_pointsOfDimension C p).mp x.2)
+        pointClosureOrdBoundaryTerm C p k ξ y.val x x') =
+      ∑ᶠ z : PointClosureIntermediatePoint (x.val : X) (specializes_iff_mem_closure.mp hxy),
+        pointClosureOrdBoundaryTerm C p k ξ y.val x
+          (intermediatePointOfDimension C p ((mem_pointsOfDimension C p).mp x.property)
             (specializes_iff_mem_closure.mp hxy) z) := by
   set hy := specializes_iff_mem_closure.mp hxy
-  set hx := (mem_pointsOfDimension C p).mp x.2
+  set hx := (mem_pointsOfDimension C p).mp x.property
   have hsub : Function.support (fun x' : pointsOfDimension C p (k + 1) ↦
-      pointClosureOrdBoundaryTerm C p k ξ y.1 x x') ⊆
+      pointClosureOrdBoundaryTerm C p k ξ y.val x x') ⊆
       Set.range (intermediatePointOfDimension C p hx hy) := by
     intro x' hx'
-    have hne : pointClosureOrdBoundaryTerm C p k ξ y.1 x x' ≠ 0 := hx'
-    have hxx' : (x.1 : X) ⤳ (x'.1 : X) := by
+    have hne : pointClosureOrdBoundaryTerm C p k ξ y.val x x' ≠ 0 := hx'
+    have hxx' : (x.val : X) ⤳ (x'.val : X) := by
       by_contra hnot
-      exact hne (pointClosureOrdBoundaryTerm_of_not_specializes C p k ξ y.1 x x' hnot)
-    have hx'y : (y.1 : X) ∈ closure ({(x'.1 : X)} : Set X) := by
+      exact hne (pointClosureOrdBoundaryTerm_of_not_specializes C p k ξ y.val x x' hnot)
+    have hx'y : (y.val : X) ∈ closure ({(x'.val : X)} : Set X) := by
       by_contra hnot
       exact hne (pointClosureOrdBoundaryTerm_of_notMem_closure C p k ξ x x' hnot)
     obtain ⟨z, hz⟩ := exists_intermediatePointOfDimension_eq C p hx hy
-      ((mem_pointsOfDimension C p).mp y.2) x' hxx' (specializes_iff_mem_closure.mpr hx'y)
+      ((mem_pointsOfDimension C p).mp y.property) x' hxx' (specializes_iff_mem_closure.mpr hx'y)
     exact ⟨z, hz⟩
   rw [finsum_eq_finsum_mem_of_support_subset hsub]
   exact finsum_mem_range (injective_intermediatePointOfDimension C p hx hy)

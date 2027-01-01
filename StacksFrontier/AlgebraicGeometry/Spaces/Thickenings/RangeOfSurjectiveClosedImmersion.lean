@@ -43,7 +43,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 an algebraic space has closed range, and every point of the target is the image of a point of
 the source, which factors through the range. -/
 theorem isThickening_range_of_isSurjective_of_isClosedImmersion
-    {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (X : AlgebraicSpaces B S hS) (c : F ⟶ X.1)
+    {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (X : AlgebraicSpaces B S hS) (c : F ⟶ X.obj)
     (hF : IsAlgebraicSpace B S hS F) (hsurj : IsSurjective B S hS c)
     (hci : IsClosedImmersion B S hS c) :
     IsThickening B S hS X (Subfunctor.range c) := by

@@ -101,7 +101,7 @@ theorem exists_iso_proj_formsGrading_of_isAmple_dualizingSheafOverField (g : ℕ
         ((Scheme.Modules.pullback φ).obj
           (twistOver (5 * genus (X ↘ Spec (.of k)) - 6) (Spec (.of k)) 1)) i) =
         Module.finrank k (cohomologyOverField k (X ↘ Spec (.of k))
-          (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2
+          (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property
             (Stacks.Duality.dualizingSheafOverField (X ↘ Spec (.of k))) 3) i) :=
       fun i => finrank_cohomologyOverField_eq_of_iso k _ θ i
     rw [finsum_congr fun i => by rw [hθ i]]

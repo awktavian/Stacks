@@ -41,6 +41,8 @@ map, as a whole natural transformation and by `rfl`, with the one built uniforml
 then transported by `CategoryTheory.NatTrans.isIso_app_of_heq`.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.pullbackModules_smallEtaleRingedToposHom_additive
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -53,20 +55,21 @@ universe u
 `AlgebraicGeometry.Space.extensionByZeroBaseChangeHomotopy`, which fixes them as explained in the
 implementation notes of `ExtensionByZeroBaseChangeComparison`. -/
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 2000] SheafOfModules.instAbelian
 attribute [local instance 3000] Abelian.toPreadditive
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- Pullback of modules along the composite of the morphisms of small étale ringed topoi of two
 morphisms of algebraic spaces is additive. -/
-instance additive_pullbackModules_comp {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y ⟶ Z) :
+theorem additive_pullbackModules_comp {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y ⟶ Z) :
     ((RingedToposHom.comp.{u, u + 1, u, u, u + 1, u, u, u + 1, u}
       (smallEtaleRingedToposHom B S hS g)
         (smallEtaleRingedToposHom B S hS f)).toModulesHom.pullbackModules).Additive :=
   RingedToposHom.pullbackModules_additive
     (RingedToposHom.comp.{u, u + 1, u, u, u + 1, u, u, u + 1, u}
       (smallEtaleRingedToposHom B S hS g) (smallEtaleRingedToposHom B S hS f))
+
+attribute [local instance] AlgebraicGeometry.Space.additive_pullbackModules_comp
 
 /-- Degreewise extension by zero is left adjoint to degreewise pullback along an étale morphism,
 on homotopy categories, with the right adjoint spelled with the preadditive structure fixed in
@@ -112,7 +115,7 @@ theorem extensionByZeroBaseChangeHomotopy_eq {T T' U W : AlgebraicSpaces B S hS}
         (etaleLowerShriekMapHomotopyCategoryAdjunction u' hu')).symm
         (TwoSquare.mk _ _ _ _
           ((smallEtalePullbackMapHomotopyCategoryFactorIso t' u (u' ≫ t) h.symm).hom ≫
-            (smallEtalePullbackMapHomotopyCategoryFactorIso u' t (u' ≫ t) rfl).inv))).natTrans :=
+            (smallEtalePullbackMapHomotopyCategoryFactorIso u' t (u' ≫ t) rfl).inv))) :=
   rfl
 
 /-- **Extension by zero commutes with degreewise base change** on homotopy categories: for a

@@ -52,7 +52,7 @@ variable {J : Type u} [Preorder J]
 /-- The functor from the stages `j ≥ j₀` of a preorder to the over category `Over (op j₀)` of
 its opposite. -/
 def overOpFunctor (j₀ : J) : {j : J // j₀ ≤ j}ᵒᵖ ⥤ Over (op j₀) where
-  obj j := Over.mk (homOfLE j.unop.2).op
+  obj j := Over.mk (homOfLE j.unop.property).op
   map φ :=
     Over.homMk (homOfLE (leOfHom φ.unop)).op (Quiver.Hom.unop_inj (Subsingleton.elim _ _))
   map_id _ := Over.OverMorphism.ext (Quiver.Hom.unop_inj (Subsingleton.elim _ _))
@@ -80,8 +80,8 @@ def overOpEquiv (j₀ : J) : {j : J // j₀ ≤ j}ᵒᵖ ≌ Over (op j₀) wher
 instance isDirected_subtype_le [IsDirected J (· ≤ ·)] (j₀ : J) :
     IsDirected {j : J // j₀ ≤ j} (· ≤ ·) :=
   ⟨fun a b => by
-    obtain ⟨c, hac, hbc⟩ := directed_of (· ≤ ·) a.1 b.1
-    exact ⟨⟨c, a.2.trans hac⟩, hac, hbc⟩⟩
+    obtain ⟨c, hac, hbc⟩ := directed_of (· ≤ ·) a.val b.val
+    exact ⟨⟨c, a.property.trans hac⟩, hac, hbc⟩⟩
 
 /-- **The base changes of a scheme of finite presentation along a descent situation.** For a
 directed system `S_j` of quasi-compact and quasi-separated schemes with affine transition
@@ -100,10 +100,10 @@ def baseChangeDescentSituation [IsDirected J (· ≤ ·)] (D : DescentSituation.
     transition_affine := fun _ => isAffineHom_baseChangeDiagram_map D.system (op D.base) X₀ _
     quasiCompact := fun j =>
       haveI : CompactSpace ((Over.post D.system).obj ((overOpFunctor D.base).obj (op j))).left :=
-        D.quasiCompact j.1
+        D.quasiCompact j.val
       haveI : QuasiSeparatedSpace
           ((Over.post D.system).obj ((overOpFunctor D.base).obj (op j))).left :=
-        D.quasiSeparated j.1
+        D.quasiSeparated j.val
       haveI := D.quasiCompact D.base
       haveI := D.quasiSeparated D.base
       haveI : CompactSpace X₀.left := QuasiCompact.compactSpace_of_compactSpace X₀.hom
@@ -111,10 +111,10 @@ def baseChangeDescentSituation [IsDirected J (· ≤ ·)] (D : DescentSituation.
       (compactSpace_and_quasiSeparatedSpace_pullback _ _).1
     quasiSeparated := fun j =>
       haveI : CompactSpace ((Over.post D.system).obj ((overOpFunctor D.base).obj (op j))).left :=
-        D.quasiCompact j.1
+        D.quasiCompact j.val
       haveI : QuasiSeparatedSpace
           ((Over.post D.system).obj ((overOpFunctor D.base).obj (op j))).left :=
-        D.quasiSeparated j.1
+        D.quasiSeparated j.val
       haveI := D.quasiCompact D.base
       haveI := D.quasiSeparated D.base
       haveI : CompactSpace X₀.left := QuasiCompact.compactSpace_of_compactSpace X₀.hom
@@ -255,7 +255,7 @@ theorem limit_isFlatOver_and_isProperOver (i : Jᵒᵖ) {X Y : Scheme.{u}} {f : 
   let γ := pullback.lift g (f ≫ 𝟙 c.pt) (by rw [Category.assoc, Category.id_comp, hsq.w])
   have : IsIso (𝟙 c.pt) := IsIso.id _
   have hsq' : IsPullback (inv γ) (pullback.snd p (c.π.app i)) f (𝟙 c.pt) :=
-    IsPullback.of_horiz_isIso ⟨by simp [IsIso.inv_comp_eq, γ, pullback.lift_snd]⟩
+    IsPullback.of_horiz_isIso ⟨by simp [IsIso.inv_comp_eq, γ]⟩
   let N' := (Scheme.Modules.pullback (pullback.fst p (c.π.app i))).obj N
   have eN : N' ≅ (Scheme.Modules.pullback (inv γ)).obj M :=
     (Scheme.Modules.pullbackId _).symm.app N' ≪≫
@@ -267,7 +267,7 @@ theorem limit_isFlatOver_and_isProperOver (i : Jᵒᵖ) {X Y : Scheme.{u}} {f : 
   convert isProperOver_preimage_baseChange (inv γ) (pullback.snd p (c.π.app i)) f (𝟙 c.pt)
     hsq' _ hsupp using 2
   ext x
-  show x ∈ SheafOfModules.supp N' ↔ x ∈ (inv γ) ⁻¹' SheafOfModules.supp M
+  change x ∈ SheafOfModules.supp N' ↔ x ∈ (inv γ) ⁻¹' SheafOfModules.supp M
   rw [SheafOfModules.supp_eq_of_iso eN, Stacks.Modules.supp_pullback]
 
 include hc in
@@ -334,15 +334,16 @@ theorem isPullback_baseChangeDescentSituation_π (D : DescentSituation.{u, u} J)
     (j : {j : J // D.base ≤ j}) :
     IsPullback ((baseChangeDescentSituation D X₀ hX₀).limitCone.π.app (op j))
       (pullback.fst (D.limitCone.π.app (op D.base)) X₀.hom)
-      (pullback.fst (D.system.map (homOfLE j.2).op) X₀.hom) (D.limitCone.π.app (op j.1)) := by
-  refine IsPullback.of_right (h₁₂ := pullback.snd (D.system.map (homOfLE j.2).op) X₀.hom)
-    (h₂₂ := D.system.map (homOfLE j.2).op) ?_ ?_
-    (IsPullback.of_hasPullback (D.system.map (homOfLE j.2).op) X₀.hom).flip
+      (pullback.fst (D.system.map (homOfLE j.property).op) X₀.hom) (D.limitCone.π.app
+          (op j.val)) := by
+  refine IsPullback.of_right (h₁₂ := pullback.snd (D.system.map (homOfLE j.property).op) X₀.hom)
+    (h₂₂ := D.system.map (homOfLE j.property).op) ?_ ?_
+    (IsPullback.of_hasPullback (D.system.map (homOfLE j.property).op) X₀.hom).flip
   · exact isPullback_of_eq
       (IsPullback.of_hasPullback (D.limitCone.π.app (op D.base)) X₀.hom).flip
       (baseChangeCone_π_snd D.system (op D.base) X₀ D.limitCone
         ((overOpFunctor D.base).obj (op j))).symm
-      (D.limitCone.w (homOfLE j.2).op).symm
+      (D.limitCone.w (homOfLE j.property).op).symm
   · exact baseChangeCone_π_fst D.system (op D.base) X₀ D.limitCone
       ((overOpFunctor D.base).obj (op j))
 
@@ -390,19 +391,19 @@ theorem exists_stage_perfect_finitePresentation (D : DescentSituation.{u, u} J) 
   let π₃ := D'.limitCone.π.app (op j₃)
   let t₁ := D'.system.map (homOfLE h₁₃).op
   let t₂ := D'.system.map (homOfLE h₂₃).op
-  let p' : D'.system.obj (op j₃) ⟶ D.system.obj (op j₃.1) :=
-    pullback.fst (D.system.map (homOfLE j₃.2).op) X₀.hom
+  let p' : D'.system.obj (op j₃) ⟶ D.system.obj (op j₃.val) :=
+    pullback.fst (D.system.map (homOfLE j₃.property).op) X₀.hom
   have hφ : IsPullback φ.hom f (pullback.fst (D.limitCone.π.app (op D.base)) X₀.hom)
       (𝟙 D.limitCone.pt) :=
     IsPullback.of_horiz_isIso ⟨hsq.flip.isoPullback_hom_fst.trans (Category.comp_id f).symm⟩
-  have hsqY : IsPullback (φ.hom ≫ π₃) f p' (D.limitCone.π.app (op j₃.1)) :=
+  have hsqY : IsPullback (φ.hom ≫ π₃) f p' (D.limitCone.π.app (op j₃.val)) :=
     isPullback_of_eq (hφ.paste_horiz (isPullback_baseChangeDescentSituation_π D X₀ hp j₃)) rfl
       (Category.id_comp _)
-  have hb := (IsPullback.of_hasPullback (D.system.map (homOfLE j₃.2).op) X₀.hom).flip
+  have hb := (IsPullback.of_hasPullback (D.system.map (homOfLE j₃.property).op) X₀.hom).flip
   have hw (j : {j : J // D.base ≤ j}) (h : j ≤ j₃) :
       (φ.hom ≫ π₃) ≫ D'.system.map (homOfLE h).op = φ.hom ≫ D'.limitCone.π.app (op j) := by
     rw [Category.assoc, D'.limitCone.w (homOfLE h).op]
-  refine ⟨j₃.1, j₃.2, _, p', φ.hom ≫ π₃,
+  refine ⟨j₃.val, j₃.property, _, p', φ.hom ≫ π₃,
     MorphismProperty.IsStableUnderBaseChange.of_isPullback hb hp.1,
     MorphismProperty.IsStableUnderBaseChange.of_isPullback hb hp.2.1,
     MorphismProperty.IsStableUnderBaseChange.of_isPullback hb hp.2.2, hsqY,

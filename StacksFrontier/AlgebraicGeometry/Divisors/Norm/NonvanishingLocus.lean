@@ -19,8 +19,7 @@ nowhere: a point `v` of `U` lies in `X.basicOpen (projectiveNorm a)` exactly whe
 * `AlgebraicGeometry.mem_basicOpen_projectiveNorm_iff` is the statement above.
 * `AlgebraicGeometry.finite_projective_app_of_isFiniteLocallyFree` supplies its finiteness and
   projectivity hypotheses for a finite locally free morphism.
-* `AlgebraicGeometry.IsAffineOpen.mem_basicOpen_iff_notMem_primeIdealOf`,
-  `AlgebraicGeometry.IsAffineOpen.primeIdealOf_fromSpec`,
+* `AlgebraicGeometry.IsAffineOpen.primeIdealOf_fromSpec`,
   `AlgebraicGeometry.IsAffineOpen.fromSpec_mem` and
   `AlgebraicGeometry.comap_primeIdealOf_app` are the dictionary between the points of an affine
   open and the primes of its ring of sections which the translation runs on.
@@ -32,7 +31,9 @@ is the translation of that statement from primes to points. The translation is c
 `AlgebraicGeometry.IsAffineOpen.primeIdealOf`, which is a bijection onto the prime spectrum of
 the ring of sections — `AlgebraicGeometry.IsAffineOpen.fromSpec` is its inverse — and whose
 compatibility with a morphism is Mathlib's
-`AlgebraicGeometry.IsAffineOpen.comap_primeIdealOf_appLE`.
+`AlgebraicGeometry.IsAffineOpen.comap_primeIdealOf_appLE`. Mathlib's
+`AlgebraicGeometry.IsAffineOpen.mem_basicOpen_iff_notMem_primeIdealOf` says that a function is
+nonvanishing at a point exactly when it avoids the corresponding prime.
 
 The open on the source is `π ⁻¹ᵁ U` rather than an arbitrary open over `U`, because the
 statement quantifies over *all* points of `R` above `v`, and those are exactly the points of
@@ -63,15 +64,6 @@ universe u
 namespace AlgebraicGeometry
 
 /-! ### The dictionary between points of an affine open and primes of its ring of sections -/
-
-/-- A function on an affine open is nonvanishing at a point of it exactly when it avoids the
-prime of the ring of sections corresponding to that point. -/
-theorem IsAffineOpen.mem_basicOpen_iff_notMem_primeIdealOf {X : Scheme.{u}} {U : X.Opens}
-    (hU : IsAffineOpen U) (r : Γ(X, U)) {x : X} (hx : x ∈ U) :
-    x ∈ X.basicOpen r ↔ r ∉ (hU.primeIdealOf ⟨x, hx⟩).asIdeal := by
-  rw [← PrimeSpectrum.mem_basicOpen, ← hU.fromSpec_preimage_basicOpen]
-  change _ ↔ hU.fromSpec (hU.primeIdealOf ⟨x, hx⟩) ∈ X.basicOpen r
-  rw [hU.fromSpec_primeIdealOf]
 
 /-- Every prime of the ring of sections of an affine open is the prime of a point of it. -/
 theorem IsAffineOpen.primeIdealOf_fromSpec {X : Scheme.{u}} {U : X.Opens} (hU : IsAffineOpen U)
@@ -104,11 +96,11 @@ private theorem mem_basicOpen_iff_forall_of_comap {R X : Scheme.{u}} (π : R ⟶
       PrimeSpectrum.comap (π.app U).hom q = p ∧ a ∈ q.asIdeal)
     {v : X} (hv : v ∈ U) :
     v ∈ X.basicOpen N ↔ ∀ p : R, π.base p = v → p ∈ R.basicOpen a := by
-  rw [hU.mem_basicOpen_iff_notMem_primeIdealOf N hv, hN (hU.primeIdealOf ⟨v, hv⟩)]
+  rw [hU.mem_basicOpen_iff_notMem_primeIdealOf ⟨v, hv⟩ N, hN (hU.primeIdealOf ⟨v, hv⟩)]
   constructor
   · intro hno p hp
     have hpU : p ∈ π ⁻¹ᵁ U := by rwa [Scheme.Hom.mem_preimage, hp]
-    rw [hP.mem_basicOpen_iff_notMem_primeIdealOf a hpU]
+    rw [hP.mem_basicOpen_iff_notMem_primeIdealOf ⟨p, hpU⟩ a]
     intro hmem
     refine hno ⟨hP.primeIdealOf ⟨p, hpU⟩, ?_, hmem⟩
     rw [comap_primeIdealOf_app π hU hP hpU]
@@ -120,7 +112,7 @@ private theorem mem_basicOpen_iff_forall_of_comap {R X : Scheme.{u}} (π : R ⟶
       have h := comap_primeIdealOf_app π hU hP hqm
       rw [hqeq] at h
       exact congrArg Subtype.val (hU.primeIdealOf_injective (h.symm.trans hq))
-    exact (hP.mem_basicOpen_iff_notMem_primeIdealOf a hqm).mp (hall _ hvq) (by rwa [hqeq])
+    exact (hP.mem_basicOpen_iff_notMem_primeIdealOf ⟨_, hqm⟩ a).mp (hall _ hvq) (by rwa [hqeq])
 
 /-- **The nonvanishing locus of a norm.** Let `π : R ⟶ X` be a morphism of schemes and let `U` be
 an affine open of `X` with affine preimage, making `Γ(R, π⁻¹U)` a finite projective

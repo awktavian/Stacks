@@ -92,7 +92,7 @@ quasi-coherent.  This is `AlgebraicGeometry.Space.isQuasicoherentOnSite_of_isInv
 invertibility in the spelling `AlgebraicGeometry.Space.IsInvertibleModule`, the one
 `StacksFrontier/AlgebraicGeometry/Quot/PicardFunctor.lean` states the Picard group with. -/
 theorem isQuasicoherentOnSite_of_isInvertibleModule (Z : AlgebraicSpaces B S hS)
-    (N : Modules.{u, u} B S hS Z.1 Z.2) (hN : IsInvertibleModule Z N) :
+    (N : Modules.{u, u} B S hS Z.obj Z.property) (hN : IsInvertibleModule Z N) :
     N.IsQuasicoherentOnSite :=
   isQuasicoherentOnSite_of_isInvertible B S hS Z N hN.toAlgebraicGeometry
 

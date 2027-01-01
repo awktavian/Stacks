@@ -79,7 +79,7 @@ section AffineBaseChange
 /-- The chart map of the affine base change, read through the sections isomorphisms, is pullback
 of regular functions along the scheme map of the chart square. -/
 private theorem pushforwardAlgebraSectionsIso_squareChartMap_aux (g : Y ⟶ X)
-    (Z : AffineOver B S hS X) (d : ChartDiagram B S hS Y.1 X.1 g.hom)
+    (Z : AffineOver B S hS X) (d : ChartDiagram B S hS Y.obj X.obj g.hom)
     (s : (pushforwardAlgebra B S hS Z.obj).right.obj.obj (op d.V)) :
     (pushforwardAlgebraSectionsIso B S hS (affineOverBaseChange B S hS g Z).obj
         (relativelyRepresentable_hom_of_isAffineHom B S hS (affineOverBaseChange B S hS g
@@ -110,13 +110,13 @@ private theorem pushforwardAlgebraSectionsIso_squareChartMap_aux (g : Y ⟶ X)
 
 /-- The square of global functions of the chart square of the affine base change is a pushout. -/
 private theorem isPushout_appTop_squareChartSchemeMap_aux (g : Y ⟶ X) (Z : AffineOver B S hS X)
-    (d : ChartDiagram B S hS Y.1 X.1 g.hom)
-    (haU : IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj d.U))
-    (haV : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V)) :
+    (d : ChartDiagram B S hS Y.obj X.obj g.hom)
+    (haU : IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj d.U))
+    (haV : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj d.V)) :
     IsPushout
       ((BigFppfOver.toScheme B S hS).map
         ((relativelyRepresentable_hom_of_isAffineHom B S hS Z.obj.hom Z.property).snd
-          d.V.1.hom)).appTop
+          d.V.obj.hom)).appTop
       ((BigFppfOver.toScheme B S hS).map d.g).appTop
       ((BigFppfOver.toScheme B S hS).map (squareChartSchemeMap B S hS g Z.obj
         (affineOverBaseChange B S hS g Z).obj (affineOverBaseChangeProjection B S hS g Z)
@@ -128,13 +128,13 @@ private theorem isPushout_appTop_squareChartSchemeMap_aux (g : Y ⟶ X) (Z : Aff
       ((BigFppfOver.toScheme B S hS).map
         ((relativelyRepresentable_hom_of_isAffineHom B S hS
           (affineOverBaseChange B S hS g Z).obj.hom (affineOverBaseChange B S hS g Z).property).snd
-          d.U.1.hom)).appTop := by
+          d.U.obj.hom)).appTop := by
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj ((relativelyRepresentable_hom_of_isAffineHom
-      B S hS Z.obj.hom Z.property).pullback d.V.1.hom)) :=
+      B S hS Z.obj.hom Z.property).pullback d.V.obj.hom)) :=
     isAffine_smallBaseChange_obj B S hS Z.obj.hom (relativelyRepresentable_hom_of_isAffineHom B S
         hS Z.obj.hom Z.property) Z.property d.V haV
-  have : IsAffine ((BigFppfOver.toScheme B S hS).obj d.U.1.left) := haU
-  have : IsAffine ((BigFppfOver.toScheme B S hS).obj d.V.1.left) := haV
+  have : IsAffine ((BigFppfOver.toScheme B S hS).obj d.U.obj.left) := haU
+  have : IsAffine ((BigFppfOver.toScheme B S hS).obj d.V.obj.left) := haV
   have hpo := isPushout_appTop_of_isPullback
     ((isPullback_squareChartSchemeMap B S hS g Z.obj (affineOverBaseChange B S hS g Z).obj
         (affineOverBaseChangeProjection B S hS g Z) (affineOverBaseChange_isPullback B S hS g Z).w
@@ -157,13 +157,13 @@ the `𝒪_Y(U)`-linear extension
 
 is bijective. -/
 theorem bijective_liftBaseChange_affineOverBaseChange_chart (g : Y ⟶ X)
-    (Z : AffineOver B S hS X) (d : ChartDiagram B S hS Y.1 X.1 g.hom)
-    (haU : IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj d.U))
-    (haV : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V))
+    (Z : AffineOver B S hS X) (d : ChartDiagram B S hS Y.obj X.obj g.hom)
+    (haU : IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj d.U))
+    (haV : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj d.V))
     (τ : letI := chartDiagramSectionModule B S hS g d (pushforwardAlgebra B S hS
         (affineOverBaseChange B S hS g Z).obj).underlyingModule
-      (pushforwardAlgebra B S hS Z.obj).underlyingModule.val.obj (op d.V) →ₗ[chartRing B S hS X.1
-          X.2 d.V]
+      (pushforwardAlgebra B S hS Z.obj).underlyingModule.val.obj (op d.V) →ₗ[chartRing B S hS X.obj
+          X.property d.V]
         (pushforwardAlgebra B S hS (affineOverBaseChange B S hS g Z).obj).underlyingModule.val.obj
             (op d.U))
     (hτ : ∀ s, τ s = squareChartMap B S hS g Z.obj (affineOverBaseChange B S hS g Z).obj
@@ -174,7 +174,7 @@ theorem bijective_liftBaseChange_affineOverBaseChange_chart (g : Y ⟶ X)
         S hS g Z).obj).underlyingModule
     haveI := chartDiagramSection_isScalarTower B S hS g d (pushforwardAlgebra B S hS
         (affineOverBaseChange B S hS g Z).obj).underlyingModule
-    Function.Bijective (τ.liftBaseChange (chartRing B S hS Y.1 Y.2 d.U)) := by
+    Function.Bijective (τ.liftBaseChange (chartRing B S hS Y.obj Y.property d.U)) := by
   have hpo := isPushout_appTop_squareChartSchemeMap_aux B S hS g Z d haU haV
   have key := fun s ↦ (congrArg _ (hτ s)).trans
     (pushforwardAlgebraSectionsIso_squareChartMap_aux B S hS g Z d s)
@@ -184,13 +184,13 @@ theorem bijective_liftBaseChange_affineOverBaseChange_chart (g : Y ⟶ X)
       Z).obj (relativelyRepresentable_hom_of_isAffineHom B S hS (affineOverBaseChange B S hS g
           Z).obj.hom (affineOverBaseChange B S hS g Z).property) d.U
   refine LinearMap.bijective_liftBaseChange_of_isPushout_of_ringEquiv
-    (R := chartRing B S hS X.1 X.2 d.V) (S := chartRing B S hS Y.1 Y.2 d.U)
+    (R := chartRing B S hS X.obj X.property d.V) (S := chartRing B S hS Y.obj Y.property d.U)
     (M := (pushforwardAlgebra B S hS Z.obj).right.obj.obj (op d.V)) (N := (pushforwardAlgebra B S
         hS (affineOverBaseChange B S hS g Z).obj).right.obj.obj (op d.U))
     (instRS := chartDiagramAlgebra B S hS g d)
-    (instM := (inferInstance : Module (chartRing B S hS X.1 X.2 d.V)
+    (instM := (inferInstance : Module (chartRing B S hS X.obj X.property d.V)
       ((pushforwardAlgebra B S hS Z.obj).underlyingModule.val.obj (op d.V))))
-    (instN := (inferInstance : Module (chartRing B S hS Y.1 Y.2 d.U)
+    (instN := (inferInstance : Module (chartRing B S hS Y.obj Y.property d.U)
       ((pushforwardAlgebra B S hS (affineOverBaseChange B S hS g Z).obj).underlyingModule.val.obj
           (op d.U))))
     (instRN := chartDiagramSectionModule B S hS g d (pushforwardAlgebra B S hS
@@ -232,7 +232,7 @@ theorem bijective_liftBaseChange_affineOverBaseChange_chart (g : Y ⟶ X)
 /-- After the identifications `AlgebraicGeometry.Space.pushforwardAlgebraSectionsIso`, the chart
 map of the affine base change is pullback of regular functions along `Z' ×_Y U ⟶ Z ×_X V`. -/
 theorem pushforwardAlgebraSectionsIso_squareChartMap_affineOverBaseChange (g : Y ⟶ X)
-    (Z : AffineOver B S hS X) (d : ChartDiagram B S hS Y.1 X.1 g.hom)
+    (Z : AffineOver B S hS X) (d : ChartDiagram B S hS Y.obj X.obj g.hom)
     (s : (pushforwardAlgebra B S hS Z.obj).right.obj.obj (op d.V)) :
     (pushforwardAlgebraSectionsIso B S hS (affineOverBaseChange B S hS g Z).obj
         (relativelyRepresentable_hom_of_isAffineHom B S hS (affineOverBaseChange B S hS g
@@ -255,7 +255,7 @@ theorem pushforwardAlgebraSectionsIso_squareChartMap_affineOverBaseChange (g : Y
 `AlgebraicGeometry.Space.pushforwardAlgebraSectionsIso`, pullback of regular functions along
 `Z' ×_Y U ⟶ Z ×_X V`. -/
 def affineOverBaseChangeChartRingHom (g : Y ⟶ X) (Z : AffineOver B S hS X)
-    (d : ChartDiagram B S hS Y.1 X.1 g.hom) :
+    (d : ChartDiagram B S hS Y.obj X.obj g.hom) :
     (pushforwardAlgebra B S hS Z.obj).right.obj.obj (op d.V) →+* (pushforwardAlgebra B S hS
         (affineOverBaseChange B S hS g Z).obj).right.obj.obj (op d.U) :=
   ((pushforwardAlgebraSectionsIso B S hS (affineOverBaseChange B S hS g Z).obj
@@ -274,7 +274,7 @@ def affineOverBaseChangeChartRingHom (g : Y ⟶ X) (Z : AffineOver B S hS X)
 /-- The chart map of the affine base change is the ring homomorphism
 `AlgebraicGeometry.Space.affineOverBaseChangeChartRingHom`. -/
 theorem squareChartMap_affineOverBaseChange (g : Y ⟶ X) (Z : AffineOver B S hS X)
-    (d : ChartDiagram B S hS Y.1 X.1 g.hom) (s : (pushforwardAlgebra B S hS Z.obj).right.obj.obj
+    (d : ChartDiagram B S hS Y.obj X.obj g.hom) (s : (pushforwardAlgebra B S hS Z.obj).right.obj.obj
         (op d.V)) :
     squareChartMap B S hS g Z.obj (affineOverBaseChange B S hS g Z).obj
         (affineOverBaseChangeProjection B S hS g Z) (affineOverBaseChange_isPullback B S hS g Z).w
@@ -289,7 +289,7 @@ theorem squareChartMap_affineOverBaseChange (g : Y ⟶ X) (Z : AffineOver B S hS
 /-- The chart map of the affine base change carries the structure map of `f_* 𝒪_Z` to the
 structure map of `f'_* 𝒪_{Z'}` after pullback along the chart diagram. -/
 theorem affineOverBaseChangeChartRingHom_algebraMap (g : Y ⟶ X) (Z : AffineOver B S hS X)
-    (d : ChartDiagram B S hS Y.1 X.1 g.hom) (r : chartRing B S hS X.1 X.2 d.V) :
+    (d : ChartDiagram B S hS Y.obj X.obj g.hom) (r : chartRing B S hS X.obj X.property d.V) :
     affineOverBaseChangeChartRingHom B S hS g Z d ((pushforwardAlgebra B S hS Z.obj).algebraMap (op
         d.V) r) =
       (pushforwardAlgebra B S hS (affineOverBaseChange B S hS g Z).obj).algebraMap (op d.U)
@@ -321,10 +321,11 @@ theorem affineOverBaseChangeChartRingHom_algebraMap (g : Y ⟶ X) (Z : AffineOve
 `f'_* 𝒪_{Z'}` over `U` being an `𝒪_X(V)`-module by restriction of scalars along the chart
 diagram. -/
 def affineOverBaseChangeChartLinear (g : Y ⟶ X) (Z : AffineOver B S hS X)
-    (d : ChartDiagram B S hS Y.1 X.1 g.hom) :
+    (d : ChartDiagram B S hS Y.obj X.obj g.hom) :
     letI := chartDiagramSectionModule B S hS g d (pushforwardAlgebra B S hS (affineOverBaseChange B
         S hS g Z).obj).underlyingModule
-    (pushforwardAlgebra B S hS Z.obj).underlyingModule.val.obj (op d.V) →ₗ[chartRing B S hS X.1 X.2
+    (pushforwardAlgebra B S hS Z.obj).underlyingModule.val.obj (op d.V) →ₗ[chartRing B S hS X.obj
+        X.property
         d.V]
       (pushforwardAlgebra B S hS (affineOverBaseChange B S hS g Z).obj).underlyingModule.val.obj
           (op d.U) := by
@@ -367,7 +368,7 @@ def affineOverBaseChangeChartLinear (g : Y ⟶ X) (Z : AffineOver B S hS X)
 
 /-- The linear chart map `affineOverBaseChangeChartLinear` is the chart map `squareChartMap`. -/
 theorem affineOverBaseChangeChartLinear_apply (g : Y ⟶ X) (Z : AffineOver B S hS X)
-    (d : ChartDiagram B S hS Y.1 X.1 g.hom) (s : (pushforwardAlgebra B S hS
+    (d : ChartDiagram B S hS Y.obj X.obj g.hom) (s : (pushforwardAlgebra B S hS
         Z.obj).underlyingModule.val.obj (op d.V)) :
     affineOverBaseChangeChartLinear B S hS g Z d s =
       squareChartMap B S hS g Z.obj (affineOverBaseChange B S hS g Z).obj
@@ -379,22 +380,22 @@ theorem affineOverBaseChangeChartLinear_apply (g : Y ⟶ X) (Z : AffineOver B S 
 `AlgebraicGeometry.Space.affineOverBaseChangeChartLinear` is bijective at every affine chart
 diagram. -/
 theorem bijective_liftBaseChange_affineOverBaseChangeChartLinear (g : Y ⟶ X)
-    (Z : AffineOver B S hS X) (d : ChartDiagram B S hS Y.1 X.1 g.hom)
-    (haU : IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj d.U))
-    (haV : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V)) :
+    (Z : AffineOver B S hS X) (d : ChartDiagram B S hS Y.obj X.obj g.hom)
+    (haU : IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj d.U))
+    (haV : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj d.V)) :
     letI := chartDiagramAlgebra B S hS g d
     letI := chartDiagramSectionModule B S hS g d (pushforwardAlgebra B S hS (affineOverBaseChange B
         S hS g Z).obj).underlyingModule
     haveI := chartDiagramSection_isScalarTower B S hS g d (pushforwardAlgebra B S hS
         (affineOverBaseChange B S hS g Z).obj).underlyingModule
     Function.Bijective ((affineOverBaseChangeChartLinear B S hS g Z d).liftBaseChange
-      (chartRing B S hS Y.1 Y.2 d.U)) :=
+      (chartRing B S hS Y.obj Y.property d.U)) :=
   bijective_liftBaseChange_affineOverBaseChange_chart B S hS g Z d haU haV _ fun _ ↦ rfl
 
 /-- `AlgebraicGeometry.Space.affineOverBaseChangeChartRingHom` is the base-change comparison
 `AlgebraicGeometry.Space.pushforwardSquareMap` at `V`, read at the chart `U` above `Y ×_X V`. -/
 theorem affineOverBaseChangeChartRingHom_apply (g : Y ⟶ X) (Z : AffineOver B S hS X)
-    (d : ChartDiagram B S hS Y.1 X.1 g.hom) (s : (pushforwardAlgebra B S hS Z.obj).right.obj.obj
+    (d : ChartDiagram B S hS Y.obj X.obj g.hom) (s : (pushforwardAlgebra B S hS Z.obj).right.obj.obj
         (op d.V)) :
     affineOverBaseChangeChartRingHom B S hS g Z d s =
       (moduleChartProjection B S hS g d.V (indexOfChartDiagram B S hS g d)).app
@@ -414,9 +415,9 @@ structure maps of `f_* 𝒪_Z` over `V` and of `f'_* 𝒪_{Z'}` over `U`, the pu
 functions `𝒪_X(V) ⟶ 𝒪_Y(U)` along the chart diagram and the chart map
 `AlgebraicGeometry.Space.affineOverBaseChangeChartRingHom`. -/
 theorem isPushout_affineOverBaseChangeChartRingHom (g : Y ⟶ X) (Z : AffineOver B S hS X)
-    (d : ChartDiagram B S hS Y.1 X.1 g.hom)
-    (haU : IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj d.U))
-    (haV : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V)) :
+    (d : ChartDiagram B S hS Y.obj X.obj g.hom)
+    (haU : IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj d.U))
+    (haV : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj d.V)) :
     IsPushout (CommRingCat.ofHom ((pushforwardAlgebra B S hS Z.obj).algebraMap (op d.V)))
       (CommRingCat.ofHom (chartDiagramRestrict B S hS g d))
       (CommRingCat.ofHom (affineOverBaseChangeChartRingHom B S hS g Z d))
@@ -429,10 +430,10 @@ theorem isPushout_affineOverBaseChangeChartRingHom (g : Y ⟶ X) (Z : AffineOver
       Z).obj (relativelyRepresentable_hom_of_isAffineHom B S hS (affineOverBaseChange B S hS g
       Z).obj.hom
       (affineOverBaseChange B S hS g Z).property) d.U
-  refine hpo.of_iso' (RingEquiv.refl (chartRing B S hS X.1 X.2 d.V)).toCommRingCatIso
+  refine hpo.of_iso' (RingEquiv.refl (chartRing B S hS X.obj X.property d.V)).toCommRingCatIso
     (pushforwardAlgebraSectionsIso B S hS Z.obj (relativelyRepresentable_hom_of_isAffineHom B S hS
         Z.obj.hom Z.property) d.V).commRingCatIsoToRingEquiv.toCommRingCatIso
-    (RingEquiv.refl (chartRing B S hS Y.1 Y.2 d.U)).toCommRingCatIso
+    (RingEquiv.refl (chartRing B S hS Y.obj Y.property d.U)).toCommRingCatIso
     (pushforwardAlgebraSectionsIso B S hS (affineOverBaseChange B S hS g Z).obj
         (relativelyRepresentable_hom_of_isAffineHom B S hS (affineOverBaseChange B S hS g Z).obj.hom
       (affineOverBaseChange B S hS g Z).property) d.U).commRingCatIsoToRingEquiv.toCommRingCatIso

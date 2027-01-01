@@ -1,6 +1,7 @@
 module
 
 public import StacksFrontier.Topology.Sheaves.Limits.AbelianSystemCategory
+public import StacksFrontier.CategoryTheory.Sites.AbelianSheafificationExistence
 
 /-!
 # Systems of abelian sheaves form an abelian category
@@ -32,6 +33,10 @@ abelian, and the evaluation functors `SpectralDiagram.ev j` are exact.
 * `SpectralDiagram.AbelianSystem.shortExact_map_ev`: a short exact sequence of systems is short
   exact at every stage.
 -/
+
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
 
 @[expose] public section
 

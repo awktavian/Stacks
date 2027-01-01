@@ -218,9 +218,9 @@ theorem kernelIdealSheaf_le_comp (i : Z ⟶ X) (i' : Z' ⟶ X') (f : Z ⟶ Z') (
   intro V s hs
   refine (mem_ker_structureSharp_iff B S hS (i ≫ g) V.unop s).2 fun j => ?_
   refine kernelIdealSheaf_le_ker_of_lift B S hS i' V.unop
-    (chartBaseChangeMap B S hS (i ≫ g) V.unop j) (j.right.unop.1.hom ≫ f.hom) ?_ hs
-  have hc : (unop j.right).1.hom ≫ (i ≫ g).hom =
-      yoneda.map (chartBaseChangeMap B S hS (i ≫ g) V.unop j) ≫ (unop V).1.hom :=
+    (chartBaseChangeMap B S hS (i ≫ g) V.unop j) (j.right.unop.obj.hom ≫ f.hom) ?_ hs
+  have hc : (unop j.right).obj.hom ≫ (i ≫ g).hom =
+      yoneda.map (chartBaseChangeMap B S hS (i ≫ g) V.unop j) ≫ (unop V).obj.hom :=
     (chartDiagramOfIndex B S hS (i ≫ g) V.unop j).comm
   rw [← hc, hh]
   exact (Category.assoc _ _ _).symm

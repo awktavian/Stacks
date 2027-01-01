@@ -102,7 +102,7 @@ end AwayIndex
 theorem isUnit_algebraMap_end_localizedModule_powers {a b : R} (h : a ∣ b)
     (x : powers a) :
     IsUnit (algebraMap R (Module.End R (LocalizedModule (powers b) M)) (x : R)) := by
-  obtain ⟨n, hn⟩ := x.2
+  obtain ⟨n, hn⟩ := x.property
   have hb : IsUnit (algebraMap R (Module.End R (LocalizedModule (powers b) M)) a) :=
     Module.isUnit_algebraMap_end_of_dvd h
       (IsLocalizedModule.map_units (mkLinearMap (powers b) M) ⟨b, mem_powers b⟩)
@@ -187,7 +187,7 @@ instance : IsLocalizedModule S (awayColimitMk S M) where
     obtain ⟨i, x, rfl⟩ := Module.DirectLimit.exists_of z
     induction x using LocalizedModule.induction_on with
     | _ m t =>
-      obtain ⟨n, hn⟩ := (Submonoid.mem_powers_iff _ _).mp t.2
+      obtain ⟨n, hn⟩ := (Submonoid.mem_powers_iff _ _).mp t.property
       refine ⟨(m, i.val ^ n), ?_⟩
       rw [Submonoid.smul_def, ← map_smul, smul'_mk, SubmonoidClass.coe_pow, hn,
         ← Submonoid.smul_def, mk_cancel, of_mk_one]
@@ -196,7 +196,7 @@ instance : IsLocalizedModule S (awayColimitMk S M) where
     rw [awayTransition_mkLinearMap, awayTransition_mkLinearMap, mkLinearMap_apply,
       mkLinearMap_apply] at hj
     obtain ⟨u, hu⟩ := mk_eq.mp hj
-    exact ⟨⟨(u : R), Submonoid.powers_le.mpr j.val.2 u.2⟩, by
+    exact ⟨⟨(u : R), Submonoid.powers_le.mpr j.val.property u.property⟩, by
       simpa [Submonoid.smul_def] using hu⟩
 
 variable (S M) in

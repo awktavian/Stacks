@@ -43,6 +43,14 @@ So there is a ring isomorphism `ψ : A ≅ Γ(X, 𝒪_X)` with `e_X ∘ T_ψ ≅
 * [Stacks Project, Tag 0D3F](https://stacks.math.columbia.edu/tag/0D3F)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_spacesEtaleModelModulesEquiv_functor
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Stacks.Cohomology.SiteModules
@@ -50,8 +58,6 @@ open CategoryTheory CategoryTheory.Limits Opposite Stacks.Cohomology.SiteModules
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 attribute [local instance] RingedSite.hasSheafCompose_forget₂_ringCat
 
@@ -126,15 +132,17 @@ variable {A : Type u} [CommRing A] (hA : B.Contains (Spec (CommRingCat.of A)))
   (g : X ≅ ⟨yoneda.obj (BigFppfOver.mk B S hS hA p), isAlgebraicSpace_yoneda B S hS _⟩)
 
 /-- **`M ↦ g^*(ε^*(M̃))`**: the functor `M ↦ ε^*(M̃)` on `h_T` restricted along `g : X ≅ h_T`. -/
-def representedTildeOfIso : ModuleCat.{u} A ⥤ Modules.{u, u} B S hS X.1 X.2 :=
+def representedTildeOfIso : ModuleCat.{u} A ⥤ Modules.{u, u} B S hS X.obj X.property :=
   representedTilde B S hS hA p ⋙ (etaleModulePullbackEquivalenceOfIso.{u, u} B S hS g).functor
 
 /-- The functor `M ↦ g^*(ε^*(M̃))` is additive. -/
-instance additive_representedTildeOfIso : (representedTildeOfIso B S hS hA p g).Additive :=
+theorem additive_representedTildeOfIso : (representedTildeOfIso B S hS hA p g).Additive :=
   haveI : (etaleModulePullbackEquivalenceOfIso.{u, u} B S hS g).functor.Additive :=
     Functor.additive_of_preserves_binary_products _
   inferInstanceAs (representedTilde B S hS hA p ⋙
     (etaleModulePullbackEquivalenceOfIso.{u, u} B S hS g).functor).Additive
+
+attribute [local instance] AlgebraicGeometry.Space.additive_representedTildeOfIso
 
 /-- The adjunction of `M ↦ g^*(ε^*(M̃))`: global sections of `ε_*` composed with `g_*`. -/
 def representedTildeOfIsoAdjunction :
@@ -148,7 +156,7 @@ def representedTildeOfIsoAdjunction :
 
 /-- `g^*(ε^*(Ã)) ≅ 𝒪_X`. -/
 def representedTildeOfIsoUnitIso :
-    (representedTildeOfIso B S hS hA p g).obj (ModuleCat.of A A) ≅ unitModule B S hS X.2 :=
+    (representedTildeOfIso B S hS hA p g).obj (ModuleCat.of A A) ≅ unitModule B S hS X.property :=
   (etaleModulePullbackEquivalenceOfIso.{u, u} B S hS g).functor.mapIso
     (representedTildeUnitIso B S hS hA p) ≪≫ Iso.refl _
 
@@ -185,7 +193,8 @@ theorem bijective_representedTildeOfIsoBaseRingHom :
     let v : SheafOfModules.unit (ringSheafOfSite.{u, u, u}
         (smallEtaleModelStructureSheaf B S hS X)) ⟶ SheafOfModules.unit _ :=
       (SheafOfModules.unitHomEquiv _).symm (unitSection s)
-    let w : unitModule B S hS X.2 ⟶ unitModule B S hS X.2 := E.fullyFaithfulFunctor.preimage v
+    let w : unitModule B S hS X.property ⟶ unitModule B S hS X.property :=
+      E.fullyFaithfulFunctor.preimage v
     let f : ModuleCat.of A A ⟶ ModuleCat.of A A := hΦ.preimage (θ.hom ≫ w ≫ θ.inv)
     refine ⟨f.hom (1 : A), ?_⟩
     have hf : f.hom (1 : A) • 𝟙 (ModuleCat.of A A) = f := by

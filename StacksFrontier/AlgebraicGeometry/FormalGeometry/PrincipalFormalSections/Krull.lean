@@ -101,7 +101,7 @@ outside `p` carries `m` into `fⁿM`, then some factor outside `p` annihilates `
 theorem exists_notMem_smul_eq_zero_of_forall_mem_powSmul (hfp : f ∈ p.asIdeal) {m : M}
     (hm : ∀ n : ℕ, ∃ c ∈ p.asIdeal.primeCompl, c • m ∈ powSmul f M n) :
     ∃ c : A, c ∉ p.asIdeal ∧ c • m = 0 := by
-  have : p.asIdeal.IsPrime := p.2
+  have : p.asIdeal.IsPrime := p.isPrime
   have hmP : m ∈ powDivisible f M p := (mem_powDivisible f M p).2 hm
   exact Stacks.AlgebraicGeometry.CodimensionOneObstruction.exists_notMem_smul_eq_zero_of_mem
     (powDivisible f M p) hfp (fun w hw ↦ powDivisible_div f M p hf hw) hmP
@@ -117,17 +117,17 @@ variable {A : Type u} [CommRing A] (M : ModuleCat.{v} A)
 
 /-- **The locus where a section vanishes is open.** -/
 def vanishingOpen : Opens (PrimeSpectrum.Top A) where
-  carrier := {q | ∃ h : q ∈ V, s.1 ⟨q, h⟩ = 0}
+  carrier := {q | ∃ h : q ∈ V, s.val ⟨q, h⟩ = 0}
   is_open' := by
     rw [isOpen_iff_forall_mem_open]
     rintro q ⟨hqV, hq⟩
-    obtain ⟨W, hqW, i, m, a, hma⟩ := s.2 ⟨q, hqV⟩
+    obtain ⟨W, hqW, i, m, a, hma⟩ := s.property ⟨q, hqV⟩
     obtain ⟨haq, hqa⟩ := hma ⟨q, hqW⟩
     have h0 : LocalizedModule.mk m (⟨a, haq⟩ : q.asIdeal.primeCompl) = 0 := by
       rw [← hqa]; exact hq
     obtain ⟨c, hc⟩ := (localizedModule_mk_eq_zero_iff m ⟨a, haq⟩).1 h0
     refine ⟨(W ⊓ basicOpen (c : A) : Opens (PrimeSpectrum.Top A)), ?_,
-      (W ⊓ basicOpen (c : A) : Opens (PrimeSpectrum.Top A)).2, ⟨hqW, c.2⟩⟩
+      (W ⊓ basicOpen (c : A) : Opens (PrimeSpectrum.Top A)).is_open', ⟨hqW, c.property⟩⟩
     rintro r ⟨hrW, hrc⟩
     refine ⟨i.le hrW, ?_⟩
     obtain ⟨har, hr⟩ := hma ⟨r, hrW⟩
@@ -138,13 +138,13 @@ def vanishingOpen : Opens (PrimeSpectrum.Top A) where
 theorem vanishingOpen_le : vanishingOpen M s ≤ V := fun _ hq ↦ hq.1
 
 /-- A point of `V` at which the section vanishes lies in its vanishing locus. -/
-theorem mem_vanishingOpen {q : PrimeSpectrum A} (hq : q ∈ V) (h : s.1 ⟨q, hq⟩ = 0) :
+theorem mem_vanishingOpen {q : PrimeSpectrum A} (hq : q ∈ V) (h : s.val ⟨q, hq⟩ = 0) :
     q ∈ vanishingOpen M s := ⟨hq, h⟩
 
 /-- The restriction of a section to its vanishing locus is zero. -/
 theorem restrict_vanishingOpen_eq_zero :
     moduleSectionsRestrict M (vanishingOpen_le M s) s = 0 :=
-  ext_moduleSections fun x ↦ x.2.2
+  ext_moduleSections fun x ↦ x.property.2
 
 end Stacks.Algebraization.FormalSections
 

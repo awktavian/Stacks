@@ -39,10 +39,10 @@ public theorem isRegularLocalRing_stalk_of_smooth_over_field
   let : IsRegularRing Γ(X, U) := hU
   let : Algebra Γ(X, U) (X.presheaf.stalk x) :=
     X.presheaf.algebra_section_stalk ⟨x, hxU⟩
-  let : IsLocalization.AtPrime (X.presheaf.stalk x) (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal :=
-    U.2.isLocalization_stalk ⟨x, hxU⟩
+  let : IsLocalization.AtPrime (X.presheaf.stalk x) (U.property.primeIdealOf ⟨x, hxU⟩).asIdeal :=
+    U.property.isLocalization_stalk ⟨x, hxU⟩
   exact IsRegularRing.isRegularLocalRing_of_isLocalization
-    (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal (X.presheaf.stalk x)
+    (U.property.primeIdealOf ⟨x, hxU⟩).asIdeal (X.presheaf.stalk x)
 
 end AlgebraicGeometry
 

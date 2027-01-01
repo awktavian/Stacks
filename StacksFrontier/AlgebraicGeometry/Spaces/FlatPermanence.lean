@@ -8,6 +8,7 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.EtaleChartBaseChange
 public import StacksFrontier.AlgebraicGeometry.Spaces.Flat
 public import StacksFrontier.AlgebraicGeometry.Spaces.MapDescent
 public import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.Surjective
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Descent of flatness along a surjective flat morphism of algebraic spaces

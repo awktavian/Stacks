@@ -69,14 +69,14 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (W : Algebra
 rank `r`**, when `ℰ` is finite locally free of rank `r`. -/
 theorem exists_trivializing_affine_chart_over (r : ℕ)
     [hr : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank F r]
-    (V₀ : SmallEtale B S hS W.1) (z₀ : chartScheme V₀) :
-    ∃ (V : SmallEtale B S hS W.1) (φ : V ⟶ V₀) (ι : Type u) (_ : Finite ι)
+    (V₀ : SmallEtale B S hS W.obj) (z₀ : chartScheme V₀) :
+    ∃ (V : SmallEtale B S hS W.obj) (φ : V ⟶ V₀) (ι : Type u) (_ : Finite ι)
       (_ : F.over V ≅ SheafOfModules.free (R := (structureRingSheaf B S hS W).over V) ι)
       (_ : ι ≃ Fin r) (z : chartScheme V), IsAffine (chartScheme V) ∧
-        (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS W.1).map φ) z = z₀ := by
+        (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS W.obj).map φ) z = z₀ := by
   obtain ⟨q, hq, hrank⟩ := hr.exists_isFiniteLocallyFreeOfRankData
   obtain ⟨V, φ, ⟨i, ⟨g⟩⟩, hV, z, hz⟩ :=
-    SmallEtale.exists_affine_mem_range_of_mem_topology B S hS W.1 (q.coversTop V₀) z₀
+    SmallEtale.exists_affine_mem_range_of_mem_topology B S hS W.obj (q.coversTop V₀) z₀
   have : IsIso (q.generators i).π := hq.isIso i
   exact ⟨V, φ, (q.generators i).I, Finite.of_equiv _ (hrank i).some.symm,
     overFreeIsoOfHom B S hS W F g (asIso (q.generators i).π).symm, (hrank i).some, z, hV, hz⟩
@@ -90,7 +90,7 @@ point `u` of it, the square formed by `Spec κ(u)[X_i, i ∈ n] ⟶ E ×_W U`, t
 theorem exists_isPullback_fiber_vectorBundleChartHom (r : ℕ)
     [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank F r] {n : Type u} [Finite n]
     (hn : Nat.card n = r)
-    (U : SmallEtale B S hS W.1) [hU : IsAffine (chartScheme U)] (u : chartScheme U) :
+    (U : SmallEtale B S hS W.obj) [hU : IsAffine (chartScheme U)] (u : chartScheme U) :
     ∃ ψ : (symmetricAlgebraSheaf B S hS W F).right.obj.obj (op U) →+*
         MvPolynomial n ((chartScheme U).residueField u),
       IsPullback (Spec.map (CommRingCat.ofHom ψ)) (Spec.map (CommRingCat.ofHom MvPolynomial.C))
@@ -98,23 +98,22 @@ theorem exists_isPullback_fiber_vectorBundleChartHom (r : ℕ)
         ((chartScheme U).fromSpecResidueField u) := by
   classical
   obtain ⟨Q, φ, ι, hι, e, ε, z, hQ, rfl⟩ := exists_trivializing_affine_chart_over B S hS W F r U u
-  set φs := (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS W.1).map φ) with hφs
-  let : Algebra (chartRing B S hS W.1 W.2 U) (chartRing B S hS W.1 W.2 Q) :=
-    chartAlgebra (hF := W.2) φ
-  let : Algebra (chartRing B S hS W.1 W.2 U) ((chartScheme U).residueField (φs z)) :=
-    @RingHom.toAlgebra (chartRing B S hS W.1 W.2 U) ((chartScheme U).residueField (φs z)) _ _
-      ((chartScheme U).globalEvaluation (φs z)).hom
-  let : Algebra (chartRing B S hS W.1 W.2 Q) ((chartScheme Q).residueField z) :=
-    @RingHom.toAlgebra (chartRing B S hS W.1 W.2 Q) ((chartScheme Q).residueField z) _ _
-      ((chartScheme Q).globalEvaluation z).hom
+  set φs := (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS W.obj).map φ) with hφs
+  let : Algebra (chartRing B S hS W.obj W.property U) (chartRing B S hS W.obj W.property Q) :=
+    chartAlgebra (hF := W.property) φ
+  let : Algebra (chartRing B S hS W.obj W.property U) ((chartScheme U).residueField (φs z)) :=
+    ((chartScheme U).globalEvaluation (φs z)).hom.toAlgebra
+  let : Algebra (chartRing B S hS W.obj W.property Q) ((chartScheme Q).residueField z) :=
+    ((chartScheme Q).globalEvaluation z).hom.toAlgebra
   let : Algebra ((chartScheme U).residueField (φs z)) ((chartScheme Q).residueField z) :=
     (φs.residueFieldMap z).hom.toAlgebra
-  let : Algebra (chartRing B S hS W.1 W.2 U) ((chartScheme Q).residueField z) :=
-    ((algebraMap (chartRing B S hS W.1 W.2 Q) ((chartScheme Q).residueField z)).comp
-      (algebraMap (chartRing B S hS W.1 W.2 U) (chartRing B S hS W.1 W.2 Q))).toAlgebra
-  have : IsScalarTower (chartRing B S hS W.1 W.2 U) (chartRing B S hS W.1 W.2 Q)
+  let : Algebra (chartRing B S hS W.obj W.property U) ((chartScheme Q).residueField z) :=
+    ((algebraMap (chartRing B S hS W.obj W.property Q) ((chartScheme Q).residueField z)).comp
+      (algebraMap (chartRing B S hS W.obj W.property U)
+          (chartRing B S hS W.obj W.property Q))).toAlgebra
+  have : IsScalarTower (chartRing B S hS W.obj W.property U) (chartRing B S hS W.obj W.property Q)
       ((chartScheme Q).residueField z) := IsScalarTower.of_algebraMap_eq fun _ => rfl
-  have : IsScalarTower (chartRing B S hS W.1 W.2 U) ((chartScheme U).residueField (φs z))
+  have : IsScalarTower (chartRing B S hS W.obj W.property U) ((chartScheme U).residueField (φs z))
       ((chartScheme Q).residueField z) := IsScalarTower.of_algebraMap_eq fun t =>
     (ConcreteCategory.congr_hom (Scheme.globalEvaluation_naturality φs z) t)
   let := SymAlgSections.chartSymAlgebra B S hS W F U
@@ -151,19 +150,19 @@ the monomorphism `Spec κ(x) ⟶ W`, the fibre `E ×_W Spec κ(x)` is represente
 elements. -/
 theorem exists_isPullback_vectorBundleProjection_residueFieldMorphism (r : ℕ)
     [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank F r] {n : Type u} [Finite n]
-    (hn : Nat.card n = r) (hdec : IsDecentSpace B S hS W.1) (x : points B S hS W.1) :
-    ∃ (T : BigFppfOver B S hS) (a : yoneda.obj T ⟶ (vectorBundle B S hS W F).obj.left.1)
-      (b : T ⟶ (residueFieldRepresentative B S hS W.1 hdec x).1.siteObject B S hS W.1),
+    (hn : Nat.card n = r) (hdec : IsDecentSpace B S hS W.obj) (x : points B S hS W.obj) :
+    ∃ (T : BigFppfOver B S hS) (a : yoneda.obj T ⟶ (vectorBundle B S hS W F).obj.left.obj)
+      (b : T ⟶ (residueFieldRepresentative B S hS W.obj hdec x).val.siteObject B S hS W.obj),
       IsPullback a (yoneda.map b) (vectorBundleProjection B S hS W F).hom
-          (residueFieldMorphism B S hS W.1 hdec x) ∧
+          (residueFieldMorphism B S hS W.obj hdec x) ∧
         ∃ e : (BigFppfOver.toScheme B S hS).obj T ≅
-            𝔸(n; Spec (.of (residueField B S hS W.1 hdec x))),
-          e.hom ≫ 𝔸(n; Spec (.of (residueField B S hS W.1 hdec x))) ↘
-              Spec (.of (residueField B S hS W.1 hdec x)) =
+            𝔸(n; Spec (.of (residueField B S hS W.obj hdec x))),
+          e.hom ≫ 𝔸(n; Spec (.of (residueField B S hS W.obj hdec x))) ↘
+              Spec (.of (residueField B S hS W.obj hdec x)) =
             (BigFppfOver.toScheme B S hS).map b := by
   obtain ⟨E, hEaff, -, φ, hφ, g, hgspec, hgsq⟩ :=
-    exists_affine_elementaryEtaleNeighborhood' B S hS W.2 hdec x
-  let U : SmallEtale B S hS W.1 := etaleChartOfIsEtale B S hS (X := W) E.toSpace E.etale_toSpace
+    exists_affine_elementaryEtaleNeighborhood' B S hS W.property hdec x
+  let U : SmallEtale B S hS W.obj := etaleChartOfIsEtale B S hS (X := W) E.toSpace E.etale_toSpace
   have : IsAffine (chartScheme U) := hEaff
   obtain ⟨ψ, hpb⟩ := exists_isPullback_fiber_vectorBundleChartHom B S hS W F r hn U E.point
   let ρ : residueFieldObject B S hS E.scheme E.point E.residueField_contained ⟶ U.obj.left :=
@@ -181,10 +180,10 @@ theorem exists_isPullback_vectorBundleProjection_residueFieldMorphism (r : ℕ)
   -- the cartesian square over the residue field point of the chart
   have hsq₁ := (IsPullback.of_hasPullback (vectorBundleChartHom B S hS W F U) ρ).map yoneda
   have hsq₂ := hsq₁.paste_horiz (isPullback_vectorBundleChart B S hS W F U)
-  have hbot : yoneda.map ρ ≫ U.obj.hom = yoneda.map g ≫ residueFieldMorphism B S hS W.1 hdec x :=
+  have hbot : yoneda.map ρ ≫ U.obj.hom = yoneda.map g ≫ residueFieldMorphism B S hS W.obj hdec x :=
     hgsq.symm
   rw [hbot] at hsq₂
-  have hsq₃ := hsq₂.paste_vert (IsPullback.of_vert_isIso (f := 𝟙 W.1)
+  have hsq₃ := hsq₂.paste_vert (IsPullback.of_vert_isIso (f := 𝟙 W.obj)
     (snd := yoneda.map g) ⟨by rw [Category.comp_id]⟩)
   rw [Category.comp_id, ← Functor.map_comp] at hsq₃
   refine ⟨T, _, pullback.snd _ _ ≫ g, hsq₃, ?_⟩
@@ -197,7 +196,7 @@ theorem exists_isPullback_vectorBundleProjection_residueFieldMorphism (r : ℕ)
   let e₃ : 𝔸(n; (BigFppfOver.toScheme B S hS).obj
         (residueFieldObject B S hS E.scheme E.point E.residueField_contained)) ≅
       𝔸(n; (BigFppfOver.toScheme B S hS).obj
-        ((residueFieldRepresentative B S hS W.1 hdec x).1.siteObject B S hS W.1)) :=
+        ((residueFieldRepresentative B S hS W.obj hdec x).val.siteObject B S hS W.obj)) :=
     { hom := AffineSpace.map n gs
       inv := AffineSpace.map n (inv gs)
       hom_inv_id := by rw [← AffineSpace.map_comp, IsIso.hom_inv_id, AffineSpace.map_id]
@@ -223,11 +222,12 @@ theorem BaseSpaceDimensionSituation.exists_isPullback_vectorBundleProjection_res
     (F : SheafOfModules.{u} (structureRingSheaf D.site D.base D.base_mem W))
     [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree F] (r : ℕ)
     [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank F r] {n : Type u} [Finite n]
-    (hn : Nat.card n = r) (sW : W.1 ⟶ D.space) (hW : D.IsGood sW)
-    (x : points D.site D.base D.base_mem W.1) :
+    (hn : Nat.card n = r) (sW : W.obj ⟶ D.space) (hW : D.IsGood sW)
+    (x : points D.site D.base D.base_mem W.obj) :
     ∃ (T : BigFppfOver D.site D.base D.base_mem)
-      (a : yoneda.obj T ⟶ (vectorBundle D.site D.base D.base_mem W F).obj.left.1)
-      (b : T ⟶ (D.residueFieldRepresentative sW hW x).1.siteObject D.site D.base D.base_mem W.1),
+      (a : yoneda.obj T ⟶ (vectorBundle D.site D.base D.base_mem W F).obj.left.obj)
+      (b : T ⟶
+          (D.residueFieldRepresentative sW hW x).val.siteObject D.site D.base D.base_mem W.obj),
       IsPullback a (yoneda.map b) (vectorBundleProjection D.site D.base D.base_mem W F).hom
           (D.residueFieldMorphism sW hW x) ∧
         ∃ e : (BigFppfOver.toScheme D.site D.base D.base_mem).obj T ≅

@@ -73,7 +73,7 @@ private theorem derivedBifunctorTensorIso_hom_comp_eqToHom [HasDerivedCategory (
     (Stacks.SheafOfModules.DerivedMonoidal.kFlatComplexQuasiIso R)
     (Stacks.SheafOfModules.DerivedMonoidal.kFlatComplexQuasiIso R) (fun X Y => ?_)
   refine (Stacks.SheafOfModules.DerivedMonoidal.derivedBifunctorTensorIso_hom_app_app R _
-    X.1 Y.1 X.2 Y.2).trans ?_
+    X.obj Y.obj X.property Y.property).trans ?_
   exact Iso.hom_inv_id _
 
 variable [(Stacks.SheafOfModules.Tensor.sheafTensor R).Additive]

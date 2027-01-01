@@ -55,8 +55,7 @@ end SubRegular
 /-- Over a ring, sub-regularity of `(p, q)` reduces to sub-regularity of `(p - q, 0)`. -/
 theorem subRegular_iff_sub {R : Type*} [NonUnitalNonAssocRing R] (p q : R) :
     SubRegular p q ↔ SubRegular (p - q) 0 := by
-  simp [SubRegular, mul_sub, eq_sub_iff_add_eq, sub_add_eq_add_sub]
-  grind
+  simp [SubRegular, mul_sub, sub_eq_sub_iff_add_eq_add]
 
 /-- `SubRegular p 0` is exactly `IsRightRegular p`. -/
 @[simp] theorem subRegular_zero_right_iff_rightRegular {R : Type*} [NonUnitalNonAssocSemiring R]
@@ -148,22 +147,22 @@ theorem symm_decomposeFinSucc_succ {n : ℕ} (e : Perm (Fin n)) (i : Fin n.succ)
 @[simp] theorem symm_decomposeFinSucc_succ' {n : ℕ} (p : Fin n.succ × Perm (Fin n)) (j : Fin n) :
     (decomposeFinSucc n).symm p j.succ = p.1.succAbove (p.2 j) := symm_decomposeFinSucc_succ _ _ _
 
-/-- The sign of `(decomposeFinSucc n).symm (i, e)` is `e.sign * (-1) ^ i.1`. -/
+/-- The sign of `(decomposeFinSucc n).symm (i, e)` is `e.sign * (-1) ^ i.val`. -/
 theorem sign_symm_decomposeFinSucc {n : ℕ} (e : Perm (Fin n)) (i : Fin n.succ) :
-    ((decomposeFinSucc n).symm (i, e)).sign = e.sign * (-1) ^ i.1 := by
+    ((decomposeFinSucc n).symm (i, e)).sign = e.sign * (-1) ^ i.val := by
   cases i using Fin.cases
   · simp [decomposeFinSucc]
   · simp [decomposeFinSucc, pow_succ, mul_comm]
 
 /-- Pair-form of `sign_symm_decomposeFinSucc`. -/
 @[simp] theorem sign_symm_decomposeFinSucc' {n : ℕ} (p : Fin n.succ × Perm (Fin n)) :
-    ((decomposeFinSucc n).symm p).sign = p.2.sign * (-1) ^ p.1.1 := sign_symm_decomposeFinSucc _ _
+    ((decomposeFinSucc n).symm p).sign = p.2.sign * (-1) ^ p.1.val := sign_symm_decomposeFinSucc _ _
 
 /-- Image of `ofSign s` under `decomposeFinSucc`: a pair `(p, e)` lies in the image iff `e ∈ ofSign
-(s * (-1) ^ p.1.1)`, parametrizing sign-`s` permutations of `Fin n.succ` by `(pivot, rest)`. -/
+(s * (-1) ^ p.1.val)`, parametrizing sign-`s` permutations of `Fin n.succ` by `(pivot, rest)`. -/
 theorem map_decomposeFinSucc_ofSign (n : ℕ) (s : ℤˣ) :
     (ofSign s).map (decomposeFinSucc n).toEmbedding =
-    {p ∈ univ (α := (Fin n.succ × Perm (Fin n))) | p.2 ∈ ofSign (s * (-1) ^ p.1.1)} := by
+    {p ∈ univ (α := (Fin n.succ × Perm (Fin n))) | p.2 ∈ ofSign (s * (-1) ^ p.1.val)} := by
   ext ⟨p, e⟩
   simp [← div_eq_one, div_eq_mul_inv, mul_assoc]
 
@@ -201,11 +200,11 @@ since there are no odd permutations of a subsingleton. -/
     M.detp (-1) = 0 := by simp [detp]
 
 /-- Reindexing both rows and columns of `M` by equivalences `e₁, e₂ : n ≃ m` multiplies the
-sign of the sign-`s` determinant by `sign (e₁.trans e₂.symm)`. -/
+sign of the sign-`s` determinant by `sign (e₁.trans e₂.symm)`: the `reindex` form of
+`Matrix.detp_submatrix_equiv_equiv`. -/
 theorem detp_reindex {m : Type*} [Fintype m] [DecidableEq m] (M : Matrix n n R) (e₁ e₂ : n ≃ m)
     (s : ℤˣ) : detp s (M.reindex e₁ e₂) = detp (s * Perm.sign (e₁.trans e₂.symm)) M := by
-  rw [detp, detp, ← map_conj_ofSign e₂, ← map_mulRight_ofSign, sum_map, sum_map]
-  simp [← e₁.symm.prod_comp]
+  simp [reindex_apply]
 
 /-- Variant of `detp_reindex` with the sign-correction pre-applied to the source side. -/
 theorem detp_reindex' {m : Type*} [Fintype m] [DecidableEq m] (M : Matrix n n R) (e₁ e₂ : n ≃ m)
@@ -215,18 +214,18 @@ theorem detp_reindex' {m : Type*} [Fintype m] [DecidableEq m] (M : Matrix n n R)
 
 /-- If two columns of `M` are equal (hence the column function is not injective), then the
 positive and negative determinant parts agree: swapping the equal columns transports the even
-and odd permutations into each other while leaving the matrix entries fixed. -/
+and odd permutations into each other while leaving the matrix entries fixed. This is
+`Matrix.detp_eq_of_col_eq` for some pair of equal columns. -/
 @[simp] theorem detp_eq_of_not_injective_col {M : Matrix n n R}
     (hM : ¬M.col.Injective) : M.detp 1 = M.detp (-1) := by
   obtain ⟨i, j, hMij, hij⟩ := Function.not_injective_iff.mp hM
-  simp_rw [funext_iff, col_apply] at hMij
-  rw [← M.detp_reindex' (.refl n) (Equiv.swap i j)]
-  simp [hij, show M.submatrix id ⇑(Equiv.swap i j) = M by ext; simp; grind]
+  exact detp_eq_of_col_eq hij hMij
 
-/-- Row-version of `detp_eq_of_not_injective_col`. -/
+/-- Row-version of `detp_eq_of_not_injective_col`, from `Matrix.detp_eq_of_row_eq`. -/
 @[simp] theorem detp_eq_of_not_injective_row {M : Matrix n n R}
     (hM : ¬M.row.Injective) : M.detp 1 = M.detp (-1) := by
-  rw [← detp_transpose, detp_eq_of_not_injective_col (by simpa), detp_transpose]
+  obtain ⟨i, j, hMij, hij⟩ := Function.not_injective_iff.mp hM
+  exact detp_eq_of_row_eq hij hMij
 
 /-- The `(i, j)`-entry of `adjp s` of a matrix whose `j`-th row has been replaced by the
 indicator `Pi.single i 1` agrees with the `(i, j)`-entry of the original `adjp s`. -/
@@ -239,12 +238,12 @@ theorem adjp_updateRow_single (M : Matrix n n R) (s : ℤˣ) (i j : n) :
 matrix `M.updateRow j (Pi.single i 1)`. -/
 theorem adjp_eq_detp_updateRow (M : Matrix n n R) (s : ℤˣ) (i j : n) :
     M.adjp s i j = (M.updateRow j (Pi.single i 1)).detp s := by
-  rw [← adjp_updateRow_single, ← mul_adjp_apply_eq _ _ j, mul_apply]
+  rw [← adjp_updateRow_single, ← mul_adjp_apply_eq _ _ j, Matrix.mul_apply]
   simp [updateRow_apply, Pi.single_apply]
 
 /-- Cofactor expansion of `detp s` along the zeroth row. -/
 theorem detp_fin_succ_row_zero {n : ℕ} (M : Matrix (Fin n.succ) (Fin n.succ) R) (s : ℤˣ) :
-    M.detp s = ∑ j, M 0 j * (M.submatrix Fin.succ j.succAbove).detp (s * (-1) ^ j.1) := by
+    M.detp s = ∑ j, M 0 j * (M.submatrix Fin.succ j.succAbove).detp (s * (-1) ^ j.val) := by
   rw [detp, ← sum_map_equiv (decomposeFinSucc n), map_decomposeFinSucc_ofSign,
     ← filter_univ_mem (filter _ _), sum_filter, Fintype.sum_prod_type]
   simp_rw +singlePass [detp, mul_sum, ← filter_univ_mem (ofSign _), sum_filter]
@@ -253,14 +252,14 @@ theorem detp_fin_succ_row_zero {n : ℕ} (M : Matrix (Fin n.succ) (Fin n.succ) R
 /-- Cofactor expansion of `detp s` along an arbitrary row `i`. -/
 theorem detp_fin_succ_row {n : ℕ} (M : Matrix (Fin n.succ) (Fin n.succ) R)
     (i : Fin n.succ) (s : ℤˣ) : M.detp s =
-      ∑ j, M i j * (M.submatrix i.succAbove j.succAbove).detp (s * (-1) ^ (i.1 + j.1)) := by
+      ∑ j, M i j * (M.submatrix i.succAbove j.succAbove).detp (s * (-1) ^ (i.val + j.val)) := by
   rw [← M.detp_reindex' i.cycleRange (.refl _), detp_fin_succ_row_zero]
   simp [pow_add, Function.comp_def, mul_assoc]
 
 /-- Computation of the `(i, j)`-entry of `adjp s` as the signed-part determinant of the
 `(j, i)`-minor with the appropriate sign correction. -/
 theorem adjp_fin_succ (n : ℕ) (M : Matrix (Fin n.succ) (Fin n.succ) R) (i j : Fin n.succ) (s : ℤˣ) :
-    M.adjp s i j = (M.submatrix j.succAbove i.succAbove).detp (s * (-1) ^ (j.1 + i.1)) := by
+    M.adjp s i j = (M.submatrix j.succAbove i.succAbove).detp (s * (-1) ^ (j.val + i.val)) := by
   simp [adjp_eq_detp_updateRow, detp_fin_succ_row _ j, Pi.single_apply]
 
 end detp

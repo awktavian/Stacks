@@ -161,7 +161,7 @@ noncomputable def frobeniusStageFunctorPullbackIso (f : X ⟶ Y)
       Scheme.Vect.pullback f ⋙ frobeniusStageFunctor X p hX n :=
   NatIso.ofComponents
     (fun E ↦ ObjectProperty.isoMk _
-      ((frobeniusStageExtendScalarsPullbackIso p f hX hY n).app E.1))
+      ((frobeniusStageExtendScalarsPullbackIso p f hX hY n).app E.obj))
     (fun g ↦ (ObjectProperty.ι _).map_injective
       ((frobeniusStageExtendScalarsPullbackIso p f hX hY n).hom.naturality g.hom))
 

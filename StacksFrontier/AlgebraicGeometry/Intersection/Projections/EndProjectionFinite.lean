@@ -197,7 +197,7 @@ private theorem topologicalKrullDim_le_endProjectionImage_of_isIrreducible [IsAl
         (Set.mem_univ ((j ≫ endProjection k V g).base y₀)) isOpen_univ
     obtain ⟨-, ⟨W, hW, rfl⟩, hxW, hWU⟩ :=
       I.subscheme.isBasis_affineOpens.exists_subset_of_mem_open hxU
-        ((j ≫ endProjection k V g) ⁻¹ᵁ U).2
+        ((j ≫ endProjection k V g) ⁻¹ᵁ U).is_open'
     exact ⟨⟨U, hU⟩, ⟨W, hW⟩, hxW, hWU,
       (j ≫ endProjection k V g).finiteType_appLE hU hW hWU⟩
   have h2a := AlgebraicGeometry.topologicalKrullDim_le_fiber_add_imageClosure k

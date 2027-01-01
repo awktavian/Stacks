@@ -41,19 +41,19 @@ an object `a` of the fibre over `U`, that it be compatible with the gluing isomo
 Together with cartesianness this is what
 `CategoryTheory.Functor.SieveDescentDatum.IsEffective` asserts the existence of. -/
 def Descends (D : SieveDescentDatum p R) (a : p.Fiber U)
-    (ζ : ∀ ⦃V : 𝒮⦄ (f : V ⟶ U) (hf : R.arrows f), (D.obj f hf).1 ⟶ a.1) : Prop :=
+    (ζ : ∀ ⦃V : 𝒮⦄ (f : V ⟶ U) (hf : R.arrows f), (D.obj f hf).val ⟶ a.val) : Prop :=
   (∀ ⦃V : 𝒮⦄ (f : V ⟶ U) (hf : R.arrows f), p.IsCartesian f (ζ f hf)) ∧
     ∀ ⦃V W Z : 𝒮⦄ ⦃f : V ⟶ U⦄ (hf : R.arrows f) ⦃g : W ⟶ U⦄ (hg : R.arrows g)
       (ε : Z ⟶ V) (ε' : Z ⟶ W) (heq : ε ≫ f = ε' ≫ g),
       Fiber.fiberInclusion.map (D.iso hf hg ε ε' heq).hom ≫
-          IsPreFibered.pullbackMap (D.obj g hg).2 ε' ≫ ζ g hg =
-        IsPreFibered.pullbackMap (D.obj f hf).2 ε ≫ ζ f hf
+          IsPreFibered.pullbackMap (D.obj g hg).property ε' ≫ ζ g hg =
+        IsPreFibered.pullbackMap (D.obj f hf).property ε ≫ ζ f hf
 
 /-- Effectiveness of a descent datum is exactly the existence of an object of the fibre over `U`
 to which it descends. -/
 lemma isEffective_iff_exists_descends (D : SieveDescentDatum p R) :
     D.IsEffective ↔ ∃ (a : p.Fiber U)
-      (ζ : ∀ ⦃V : 𝒮⦄ (f : V ⟶ U) (hf : R.arrows f), (D.obj f hf).1 ⟶ a.1), D.Descends p a ζ :=
+      (ζ : ∀ ⦃V : 𝒮⦄ (f : V ⟶ U) (hf : R.arrows f), (D.obj f hf).val ⟶ a.val), D.Descends p a ζ :=
   Iff.rfl
 
 variable {p}
@@ -62,10 +62,10 @@ variable {p}
 along `f` of an object `a` to which `D` descends and the object of `D` at `f`: both carry a
 cartesian morphism over `f` to `a`. -/
 noncomputable def descendsIso {D : SieveDescentDatum p R} {a : p.Fiber U}
-    {ζ : ∀ ⦃V : 𝒮⦄ (f : V ⟶ U) (hf : R.arrows f), (D.obj f hf).1 ⟶ a.1}
+    {ζ : ∀ ⦃V : 𝒮⦄ (f : V ⟶ U) (hf : R.arrows f), (D.obj f hf).val ⟶ a.val}
     (h : D.Descends p a ζ) ⦃V : 𝒮⦄ (f : V ⟶ U) (hf : R.arrows f) :
     pullbackFiber p a f ≅ D.obj f hf :=
-  fiberIsoOfCartesian f (IsPreFibered.pullbackMap a.2 f) (ζ f hf)
+  fiberIsoOfCartesian f (IsPreFibered.pullbackMap a.property f) (ζ f hf)
     (IsPreFibered.pullbackMap.IsCartesian _ _) (h.1 f hf)
 
 /-- `CategoryTheory.Functor.SieveDescentDatum.descendsIso` is compatible with the two cartesian
@@ -73,10 +73,10 @@ morphisms over `f` that define it: composing its `hom` with the morphism `ζ f h
 descending family gives the chosen cartesian lift of `f` at `a`. -/
 @[reassoc (attr := simp)]
 lemma descendsIso_hom_fac {D : SieveDescentDatum p R} {a : p.Fiber U}
-    {ζ : ∀ ⦃V : 𝒮⦄ (f : V ⟶ U) (hf : R.arrows f), (D.obj f hf).1 ⟶ a.1}
+    {ζ : ∀ ⦃V : 𝒮⦄ (f : V ⟶ U) (hf : R.arrows f), (D.obj f hf).val ⟶ a.val}
     (h : D.Descends p a ζ) ⦃V : 𝒮⦄ (f : V ⟶ U) (hf : R.arrows f) :
     Fiber.fiberInclusion.map (descendsIso h f hf).hom ≫ ζ f hf =
-      IsPreFibered.pullbackMap a.2 f :=
+      IsPreFibered.pullbackMap a.property f :=
   fiberIsoOfCartesian_hom_fac _ _ _ _ _
 
 /-- The inverse form of the factorization: composing the `inv` of
@@ -84,9 +84,9 @@ lemma descendsIso_hom_fac {D : SieveDescentDatum p R} {a : p.Fiber U}
 `a` gives the morphism `ζ f hf` of the descending family. -/
 @[reassoc (attr := simp)]
 lemma descendsIso_inv_fac {D : SieveDescentDatum p R} {a : p.Fiber U}
-    {ζ : ∀ ⦃V : 𝒮⦄ (f : V ⟶ U) (hf : R.arrows f), (D.obj f hf).1 ⟶ a.1}
+    {ζ : ∀ ⦃V : 𝒮⦄ (f : V ⟶ U) (hf : R.arrows f), (D.obj f hf).val ⟶ a.val}
     (h : D.Descends p a ζ) ⦃V : 𝒮⦄ (f : V ⟶ U) (hf : R.arrows f) :
-    Fiber.fiberInclusion.map (descendsIso h f hf).inv ≫ IsPreFibered.pullbackMap a.2 f =
+    Fiber.fiberInclusion.map (descendsIso h f hf).inv ≫ IsPreFibered.pullbackMap a.property f =
       ζ f hf :=
   fiberIsoOfCartesian_inv_fac _ _ _ _ _
 
@@ -105,11 +105,11 @@ noncomputable def isoAlong (D : SieveDescentDatum p R) ⦃V W : 𝒮⦄ {f : V �
 cartesian morphisms that `D` descends along: composing it with the morphism at `b` gives the
 morphism at `f`, pulled back along `γ`. -/
 lemma isoAlong_comp {D : SieveDescentDatum p R} {a : p.Fiber U}
-    {ζ : ∀ ⦃V : 𝒮⦄ (f : V ⟶ U) (hf : R.arrows f), (D.obj f hf).1 ⟶ a.1}
+    {ζ : ∀ ⦃V : 𝒮⦄ (f : V ⟶ U) (hf : R.arrows f), (D.obj f hf).val ⟶ a.val}
     (h : D.Descends p a ζ) ⦃V W : 𝒮⦄ {f : V ⟶ U} (hf : R.arrows f) (γ : W ⟶ V) {b : W ⟶ U}
     (hb : γ ≫ f = b) (hb' : R.arrows b) :
     Fiber.fiberInclusion.map (D.isoAlong hf γ hb hb').hom ≫ ζ b hb' =
-      IsPreFibered.pullbackMap (D.obj f hf).2 γ ≫ ζ f hf := by
+      IsPreFibered.pullbackMap (D.obj f hf).property γ ≫ ζ f hf := by
   have hcompat := h.2 hf hb' γ (𝟙 W) (by rw [Category.id_comp]; exact hb)
   rw [isoAlong]
   simp only [Iso.trans_hom, Functor.map_comp, Category.assoc, pullbackFiberIdIso_hom_fac]
@@ -130,8 +130,8 @@ with the gluing isomorphism `CategoryTheory.Functor.SieveDescentDatum.isoAlong`,
 theorem nonempty_iso_of_descends {J : GrothendieckTopology 𝒮}
     (hmor : ∀ (c d : p.Fiber U), IsMorSheaf p J U c d) (hR : R ∈ J U)
     {D : SieveDescentDatum p R} {a₁ a₂ : p.Fiber U}
-    {ζ : ∀ ⦃V : 𝒮⦄ (f : V ⟶ U) (hf : R.arrows f), (D.obj f hf).1 ⟶ a₁.1}
-    {ξ : ∀ ⦃V : 𝒮⦄ (f : V ⟶ U) (hf : R.arrows f), (D.obj f hf).1 ⟶ a₂.1}
+    {ζ : ∀ ⦃V : 𝒮⦄ (f : V ⟶ U) (hf : R.arrows f), (D.obj f hf).val ⟶ a₁.val}
+    {ξ : ∀ ⦃V : 𝒮⦄ (f : V ⟶ U) (hf : R.arrows f), (D.obj f hf).val ⟶ a₂.val}
     (hζ : D.Descends p a₁ ζ) (hξ : D.Descends p a₂ ξ) :
     Nonempty (a₁ ≅ a₂) := by
   -- The comparison at a member `b` of the sieve that `γ ≫ f` equals factors through the gluing
@@ -154,7 +154,7 @@ theorem nonempty_iso_of_descends {J : GrothendieckTopology 𝒮}
           pullbackFiberHom (descendsIso hζ f hf ≪≫ (descendsIso hξ f hf).symm).hom γ ≫
           (pullbackFiberCompIso' a₂ f γ b hb).hom := by
     intro V W f hf γ b hb hb'
-    refine fiber_hom_ext_of_cartesian b (IsPreFibered.pullbackMap a₂.2 b)
+    refine fiber_hom_ext_of_cartesian b (IsPreFibered.pullbackMap a₂.property b)
       (IsPreFibered.pullbackMap.IsCartesian _ _) _ _ ?_
     rw [hfactor hf γ hb hb']
     simp [Iso.trans_hom, Iso.symm_hom, pullbackFiberIso_hom, Functor.map_comp,

@@ -96,7 +96,7 @@ public def abelianExtensionByZeroIsoPushforward :
       (smallEtaleBaseChange B U.obj.hom).sheafPushforwardContinuous
         AddCommGrpCat.{u + 1}
         (SmallEtale.topology B X hX)
-        (SmallEtale.topology B U.obj.left.1 U.obj.left.property) :=
+        (SmallEtale.topology B U.obj.left.obj U.obj.left.property) :=
   @asIso _ _ _ _ (abelianExtensionByZeroToPushforward B X hX U)
     (abelianExtensionByZeroToPushforward_isIso B X hX U)
 
@@ -117,7 +117,7 @@ public def abelianTrace :
         (smallEtaleBaseChange B U.obj.hom).sheafPushforwardContinuous
           AddCommGrpCat.{u + 1}
           (SmallEtale.topology B X hX)
-          (SmallEtale.topology B U.obj.left.1 U.obj.left.property) ⟶
+          (SmallEtale.topology B U.obj.left.obj U.obj.left.property) ⟶
       𝟭 (Sheaf (SmallEtale.topology B X hX) AddCommGrpCat.{u + 1}) :=
   Functor.whiskerLeft (abelianRestriction B X hX U)
       (abelianExtensionByZeroIsoPushforward B X hX U).inv ≫
@@ -153,7 +153,7 @@ public theorem abelianTrace_eq_of_comp_eq
           (smallEtaleBaseChange B U.obj.hom).sheafPushforwardContinuous
             AddCommGrpCat.{u + 1}
             (SmallEtale.topology B X hX)
-            (SmallEtale.topology B U.obj.left.1 U.obj.left.property) ⟶
+            (SmallEtale.topology B U.obj.left.obj U.obj.left.property) ⟶
         𝟭 (Sheaf (SmallEtale.topology B X hX) AddCommGrpCat.{u + 1}))
     (ht : Functor.whiskerLeft (abelianRestriction B X hX U)
         (abelianExtensionByZeroToPushforward B X hX U) ≫ t =
@@ -177,7 +177,7 @@ public def abelianPushforwardAdjunction :
     (smallEtaleBaseChange B U.obj.hom).sheafPushforwardContinuous
         AddCommGrpCat.{u + 1}
         (SmallEtale.topology B X hX)
-        (SmallEtale.topology B U.obj.left.1 U.obj.left.property) ⊣
+        (SmallEtale.topology B U.obj.left.obj U.obj.left.property) ⊣
       abelianRestriction B X hX U :=
   (abelianExtensionByZeroAdjunction B X hX U).ofNatIsoLeft
     (abelianExtensionByZeroIsoPushforward B X hX U)
@@ -199,7 +199,7 @@ public def moduleExtensionByZeroIsoPushforward :
       (smallEtaleBaseChange B U.obj.hom).sheafPushforwardContinuous
         (ModuleCat.{max (u + 1) v} Λ)
         (SmallEtale.topology B X hX)
-        (SmallEtale.topology B U.obj.left.1 U.obj.left.property) :=
+        (SmallEtale.topology B U.obj.left.obj U.obj.left.property) :=
   @asIso _ _ _ _ (moduleExtensionByZeroToPushforward B X hX U Λ)
     (moduleExtensionByZeroToPushforward_isIso B X hX U Λ)
 
@@ -219,7 +219,7 @@ public def moduleTrace :
         (smallEtaleBaseChange B U.obj.hom).sheafPushforwardContinuous
           (ModuleCat.{max (u + 1) v} Λ)
           (SmallEtale.topology B X hX)
-          (SmallEtale.topology B U.obj.left.1 U.obj.left.property) ⟶
+          (SmallEtale.topology B U.obj.left.obj U.obj.left.property) ⟶
       𝟭 (Sheaf (SmallEtale.topology B X hX) (ModuleCat.{max (u + 1) v} Λ)) :=
   Functor.whiskerLeft (moduleRestriction B X hX U Λ)
       (moduleExtensionByZeroIsoPushforward B X hX U Λ).inv ≫

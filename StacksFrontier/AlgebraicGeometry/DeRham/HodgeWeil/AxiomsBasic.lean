@@ -191,7 +191,7 @@ theorem subsingleton_hodgeAlgebraOf_of_isEmpty (X : (SmoothProjectiveScheme k).F
     [IsEmpty ((toScheme k).obj X)] : Subsingleton (hodgeAlgebraOf X) := by
   have : IsEmpty X.obj.left := ‹IsEmpty ((toScheme k).obj X)›
   exact ⟨fun a b => DFinsupp.ext fun n => DFinsupp.ext fun i =>
-    (subsingleton_hodgeCohomologyComponent_of_isEmpty X.obj.hom i.1.1 (i.1.2 : ℤ)).elim _ _⟩
+    (subsingleton_hodgeCohomologyComponent_of_isEmpty X.obj.hom i.val.1 (i.val.2 : ℤ)).elim _ _⟩
 
 /-- **`(i^*, j^*) : H^*_{Hodge}(Z/k) ⟶ H^*_{Hodge}(X/k) × H^*_{Hodge}(Y/k)` is bijective** for
 a coproduct `Z = X ⨿ Y` of smooth projective `k`-schemes with coprojections `i`, `j`. -/
@@ -204,7 +204,7 @@ theorem bijective_hodgePullbackOf_prod {Z : (SmoothProjectiveScheme k).FullSubca
     (fun n => hodgePiecePullback j.hom.left Y.obj.hom Z.obj.hom (𝟙 _) (hodgeSquare_w j) n)
     fun n => bijective_directSum_map_prod _ _ fun b =>
       bijective_hodgePullback_prod_of_isColimit Z.obj.hom X.obj.hom Y.obj.hom i.hom.left
-        j.hom.left hc (hodgeSquare_w i) (hodgeSquare_w j) b.1.1 (b.1.2 : ℤ)
+        j.hom.left hc (hodgeSquare_w i) (hodgeSquare_w j) b.val.1 (b.val.2 : ℤ)
   convert h using 2 with a
   rw [hodgePullbackOf_eq_map, hodgePullbackOf_eq_map]
 
@@ -222,7 +222,7 @@ theorem hodge_coproductAxiom : (hodgeFirstChernClassData k).CoproductAxiom :=
 theorem hodgePullbackOf_hodgeFirstChernClassPiece (f : X ⟶ Y)
     (L : ((toScheme k).obj Y).Modules)
     (hL : AlgebraicGeometry.SheafOfModules.IsInvertible ((toScheme k).obj Y).presheaf
-      ((toScheme k).obj Y).ringCatSheaf.2 L) :
+      ((toScheme k).obj Y).ringCatSheaf.property L) :
     hodgePullbackOf f (DirectSum.of (hodgePiece (formsAlgebras Y.obj.hom)) 2
         (hodgeFirstChernClassPiece Y (picardClassOf _ L hL))) =
       DirectSum.of (hodgePiece (formsAlgebras X.obj.hom)) 2
@@ -233,7 +233,7 @@ theorem hodgePullbackOf_hodgeFirstChernClassPiece (f : X ⟶ Y)
   congr 1
   refine (hodgePiecePullback_of _ _ _ _ _ 2 bidegreeOneOne _).trans ?_
   exact congrArg (DirectSum.of (fun i : HodgeBidegreeInt 2 =>
-      (hodgeCohomologyComponent (formsAlgebras X.obj.hom) i.1.1 (i.1.2 : ℤ) : Type u))
+      (hodgeCohomologyComponent (formsAlgebras X.obj.hom) i.val.1 (i.val.2 : ℤ) : Type u))
       bidegreeOneOne)
     (hodgePullback_hodgeFirstChernClassModule_picardClassOf f.hom.left X.obj.hom Y.obj.hom
       (𝟙 _) (hodgeSquare_w f) L hL)
@@ -273,7 +273,7 @@ theorem bijective_gradedPieceMap_hodgePullbackOf_zero
         (hodgeGradeEquiv S 0 z) := by
     intro z
     refine hodgeGradeEquiv_eq_of_coe_eq X _ _ ?_
-    obtain ⟨x, hx⟩ := (mem_hodgeGrade _ _ 0 _).1 z.2
+    obtain ⟨x, hx⟩ := (mem_hodgeGrade _ _ 0 _).1 z.property
     change hodgePullbackOf g (z : hodgeAlgebraOf S) = _
     rw [hx, hodgePullbackOf_of, hodgeGradeEquiv_eq_of_coe_eq S z x hx]
   have hcomp : (hodgeGradeEquiv X 0) ∘ (gradedPieceMap (hodgeGradeOf S) (hodgeGradeOf X)

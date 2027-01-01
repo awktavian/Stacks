@@ -229,7 +229,7 @@ theorem cohomologySupportedOn_derivedRestriction {X : TopCat.{u}}
       (R.mapDerivedCategory.obj E) := by
   subst hR
   intro n x hx
-  exact (hE n x.1 hx).of_iso
+  exact (hE n x.val hx).of_iso
     (((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x).mapIso
       ((toAb (resRing U O)).mapIso
         ((StacksDraft.PseudoCoherence.mapDerivedCategoryCompHomologyFunctorIso
@@ -292,7 +292,8 @@ theorem exists_finite_affine_open_cover (X : Scheme.{u}) [CompactSpace X] :
   obtain ⟨s, hs, hcover⟩ :=
     (isCompact_iff_finite_and_eq_biUnion_affineOpens (X := X) (U := ⊤)).mp isCompact_univ
   have : Fintype s := hs.fintype
-  refine ⟨s, inferInstance, fun i => (i.1 : X.Opens), fun i => i.1.2, le_antisymm le_top ?_⟩
+  refine ⟨s, inferInstance, fun i => (i.val : X.Opens), fun i => i.val.property,
+      le_antisymm le_top ?_⟩
   intro x hx
   have hxV : x ∈ ⋃ V ∈ s, (V : X.Opens) := by
     have hxTop : x ∈ (⊤ : X.Opens) := Set.mem_univ x

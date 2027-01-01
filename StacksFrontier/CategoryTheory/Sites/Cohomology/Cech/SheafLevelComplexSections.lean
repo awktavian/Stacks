@@ -6,6 +6,8 @@ public import StacksFrontier.CategoryTheory.Sites.CechComplexCoefficientChange
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.Cech.BaseChangedFamilyComplexExactness
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.Cech.SheafLevelComplexAugmentation
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.Cech.SheafLevelSplitFamilyExactness
+public import Mathlib.Algebra.Category.Grp.EpiMono
+public import Mathlib.Algebra.Homology.ShortComplex.Ab
 
 /-!
 # The sections of the sheaf-level Čech complex, and its exactness above degree zero

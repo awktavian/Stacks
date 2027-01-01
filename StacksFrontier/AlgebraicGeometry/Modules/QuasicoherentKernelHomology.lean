@@ -41,7 +41,7 @@ theorem isQuasicoherent_restrict_kernel {X : Scheme.{u}} {M N : X.Modules}
     ((Scheme.Modules.restrictFunctor (V : X.Opens).ι).obj (kernel f)).IsQuasicoherent := by
   have := hM
   have := hN
-  have : IsAffine (V : X.Opens).toScheme := V.2
+  have : IsAffine (V : X.Opens).toScheme := V.property
   have := Stacks.IdealSheafRestrict.preservesFiniteLimits_restrictFunctor (V : X.Opens).ι
   have h : (kernel ((Scheme.Modules.restrictFunctor (V : X.Opens).ι).map f)).IsQuasicoherent :=
     Stacks.AffineTilde.isQuasicoherent_kernel _

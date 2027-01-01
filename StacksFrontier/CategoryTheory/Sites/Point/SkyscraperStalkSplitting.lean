@@ -5,6 +5,7 @@ public import Mathlib.CategoryTheory.Abelian.FunctorCategory
 public import Mathlib.CategoryTheory.Limits.FunctorCategory.BinaryBiproducts
 public import StacksFrontier.CategoryTheory.Sites.Point.CounitKernel
 import StacksCore.Tactic.StacksAttribute
+public import Mathlib.Algebra.Homology.ShortComplex.RightHomology
 
 /-!
 # The functorial splitting of the stalk of a skyscraper

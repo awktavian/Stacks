@@ -50,13 +50,22 @@ is `A`-linear, and a submodule of a finite module over a Noetherian ring is fini
 * [Stacks Project, Tag 08HP](https://stacks.math.columbia.edu/tag/08HP)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite
 
 universe u
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 namespace DerivedCategory
 
@@ -95,23 +104,23 @@ space without points. -/
 theorem isQuasiCompact_ι_openSubspace_of_eq_empty (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
     (hF : IsAlgebraicSpace B S hS F) (U : TopologicalSpace.Opens (points B S hS F))
     (hU : (U : Set (points B S hS F)) = ∅) :
-    IsQuasiCompact B S hS ((openSubspacesOrderIso B S hS F hF).symm U).1.ι := by
+    IsQuasiCompact B S hS ((openSubspacesOrderIso B S hS F hF).symm U).val.ι := by
   intro Z hZ _ g
   set G := (openSubspacesOrderIso B S hS F hF).symm U
-  have hG : IsAlgebraicSpace B S hS G.1.toFunctor := G.2.1
-  have hP := isAlgebraicSpace_pullback B S hS g G.1.ι hZ hG hF
+  have hG : IsAlgebraicSpace B S hS G.val.toFunctor := G.property.1
+  have hP := isAlgebraicSpace_pullback B S hS g G.val.ι hZ hG hF
   refine isQuasiCompactSpace_of_compactSpace_points B S hS hP ?_
-  have hempty : IsEmpty (points B S hS G.1.toFunctor) := by
+  have hempty : IsEmpty (points B S hS G.val.toFunctor) := by
     have h := openSubspacesOrderIso_apply B S hS F hF G
     rw [show openSubspacesOrderIso B S hS F hF G = U from OrderIso.apply_symm_apply _ _] at h
     change (U : Set (points B S hS F)) = _ at h
     rw [hU] at h
     exact ⟨fun x => by
-      have hx : pointsMap B S hS G.1.toFunctor G.1.ι x ∈ (∅ : Set (points B S hS F)) :=
+      have hx : pointsMap B S hS G.val.toFunctor G.val.ι x ∈ (∅ : Set (points B S hS F)) :=
         h ▸ ⟨x, rfl⟩
       exact hx⟩
-  have : IsEmpty (points B S hS (pullback g G.1.ι)) :=
-    ⟨fun y => hempty.false (pointsMap B S hS _ (pullback.snd g G.1.ι) y)⟩
+  have : IsEmpty (points B S hS (pullback g G.val.ι)) :=
+    ⟨fun y => hempty.false (pointsMap B S hS _ (pullback.snd g G.val.ι) y)⟩
   infer_instance
 
 section Main
@@ -119,8 +128,6 @@ section Main
 attribute [local instance 10000] HasDerivedCategory.standard smallEtaleRingedSite_hasSheafify
   smallEtaleRingedSite_wEqualsLocallyBijective smallEtaleRingedSite_hasSheafify_over
   smallEtaleRingedSite_wEqualsLocallyBijective_over
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance] modulesLinear
 

@@ -151,6 +151,10 @@ unit and comparison maps applies, which is how Stacks 0CRS consumes the abstract
 * [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory Category Limits Pretriangulated
@@ -675,24 +679,25 @@ take `R_•` to be `CategoryTheory.Functor.totalRightDerived` and `α_•` its c
 those statements are not vacuous. -/
 theorem hasRightDerivedFunctor_mapMayerVietorisFunctor_modules
     {X Z : AlgebraicSpaces B S hS}
-    [HasDerivedCategory.{u + 1} (Modules.{u, u} B S hS Z.1 Z.2)]
-    (Φ : Modules.{u, u} B S hS X.1 X.2 ⥤ Modules.{u, u} B S hS Z.1 Z.2) [Φ.Additive] :
+    [HasDerivedCategory.{u + 1} (Modules.{u, u} B S hS Z.obj Z.property)]
+    (Φ : Modules.{u, u} B S hS X.obj X.property ⥤ Modules.{u, u} B S hS Z.obj
+        Z.property) [Φ.Additive] :
     (Φ.mapHomotopyCategory (ComplexShape.up ℤ) ⋙
         DerivedCategory.Qh).HasRightDerivedFunctor
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ)) :=
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.obj X.property) (ComplexShape.up ℤ)) :=
   have := (Functor.hasPointwiseRightDerivedFunctor_and_isIso_app_of_exists_quasiIso_isKInjective.{
       u + 1, u + 1, u + 1, u + 1, u + 1, u + 1}
     (Φ.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh)
-    (exists_quasiIso_isKInjective_modules B S hS X.1 X.2)).1
+    (exists_quasiIso_isKInjective_modules B S hS X.obj X.property)).1
   Functor.hasRightDerivedFunctor_of_hasPointwiseRightDerivedFunctor _ _
 
 section Square
 
 variable {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
-  (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
-  [HasSheafify (smallEtaleRingedSite B S hS W.1 W.2).J AddCommGrpCat.{u}]
-  [(smallEtaleRingedSite B S hS W.1 W.2).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+  {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
+  (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
+  [HasSheafify (smallEtaleRingedSite B S hS W.obj W.property).J AddCommGrpCat.{u}]
+  [(smallEtaleRingedSite B S hS W.obj W.property).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
 
 variable {Z : AlgebraicSpaces B S hS} (f : W ⟶ Z)
 
@@ -727,8 +732,8 @@ def edsRestrictPushInterPushforwardIso :
         modulePushforward B S hS (edsInterHom B S hS hsq ≫ f) :=
   Functor.isoWhiskerLeft _ (modulePushforwardCompIso B S hS (edsInterHom B S hS hsq) f)
 
-variable [HasDerivedCategory.{u + 1} (Modules.{u, u} B S hS W.1 W.2)]
-  [HasDerivedCategory.{u + 1} (Modules.{u, u} B S hS Z.1 Z.2)]
+variable [HasDerivedCategory.{u + 1} (Modules.{u, u} B S hS W.obj W.property)]
+  [HasDerivedCategory.{u + 1} (Modules.{u, u} B S hS Z.obj Z.property)]
 
 /-- **The relative Mayer–Vietoris triangle with part (1) of Stacks 08GW as a hypothesis.**
 
@@ -771,8 +776,8 @@ holds the direct-image sequence for *its own* choice of unit and comparison maps
 which `AlgebraicGeometry.Space.exists_mem_distTriang_edsDerivedRestrictPushMayerVietoris`
 (Stacks 08GW part (2)) carries it — so that the three statements compose. -/
 theorem exists_mem_distTriang_edsRelativeMayerVietoris
-    (RX RU RV RP : DerivedCategory (Modules.{u, u} B S hS W.1 W.2) ⥤
-      DerivedCategory (Modules.{u, u} B S hS Z.1 Z.2))
+    (RX RU RV RP : DerivedCategory (Modules.{u, u} B S hS W.obj W.property) ⥤
+      DerivedCategory (Modules.{u, u} B S hS Z.obj Z.property))
     (αX : (modulePushforward B S hS f).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
       DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RX)
     (αU : (etaleModulePullback.{u, u} B S hS (edsOpenHom B S hS hsq)
@@ -788,31 +793,31 @@ theorem exists_mem_distTriang_edsRelativeMayerVietoris
         modulePushforward B S hS (edsInterHom B S hS hsq ≫ f)).mapHomotopyCategory
         (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RP)
     (hRX : RX.IsRightDerivedFunctor αX
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)))
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ)))
     (hRU : RU.IsRightDerivedFunctor αU
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)))
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ)))
     (hRV : RV.IsRightDerivedFunctor αV
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)))
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ)))
     (hRP : RP.IsRightDerivedFunctor αP
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)))
-    (ηU : 𝟭 (Modules.{u, u} B S hS W.1 W.2) ⟶ edsRestrictPushOpen B S hS hsq)
-    (ηV : 𝟭 (Modules.{u, u} B S hS W.1 W.2) ⟶ edsRestrictPushEtale B S hS hsq)
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ)))
+    (ηU : 𝟭 (Modules.{u, u} B S hS W.obj W.property) ⟶ edsRestrictPushOpen B S hS hsq)
+    (ηV : 𝟭 (Modules.{u, u} B S hS W.obj W.property) ⟶ edsRestrictPushEtale B S hS hsq)
     (dU : edsRestrictPushOpen B S hS hsq ⟶ edsRestrictPushInter B S hS hsq)
     (dV : edsRestrictPushEtale B S hS hsq ⟶ edsRestrictPushInter B S hS hsq)
     (hzero : ∀ M, biprod.lift (ηU.app M) (ηV.app M) ≫
       biprod.desc (dU.app M) (-(dV.app M)) = 0)
     (hMV : ∀ M, (ShortComplex.mk (biprod.lift (ηU.app M) (ηV.app M))
       (biprod.desc (dU.app M) (-(dV.app M))) (hzero M)).ShortExact)
-    (E : DerivedCategory (Modules.{u, u} B S hS W.1 W.2)) :
+    (E : DerivedCategory (Modules.{u, u} B S hS W.obj W.property)) :
     ∃ (fU : RX.obj E ⟶ RU.obj E) (fV : RX.obj E ⟶ RV.obj E) (gU : RU.obj E ⟶ RP.obj E)
       (gV : RV.obj E ⟶ RP.obj E) (δ : RP.obj E ⟶ (RX.obj E)⟦(1 : ℤ)⟧),
       Triangle.mk (biprod.lift fU fV) (biprod.desc gU (-gV)) δ ∈
-        distTriang (DerivedCategory (Modules.{u, u} B S hS Z.1 Z.2)) :=
+        distTriang (DerivedCategory (Modules.{u, u} B S hS Z.obj Z.property)) :=
   exists_mem_distTriang_mapMayerVietoris ηU ηV dU dV hzero (modulePushforward B S hS f)
     (Iso.refl _) (edsRestrictPushOpenPushforwardIso B S hS hsq f)
     (edsRestrictPushEtalePushforwardIso B S hS hsq f)
     (edsRestrictPushInterPushforwardIso B S hS hsq f)
-    (exists_quasiIso_isKInjective_injective_modules B S hS W.1 W.2) hMV
+    (exists_quasiIso_isKInjective_injective_modules B S hS W.obj W.property) hMV
     RX RU RV RP αX αU αV αP hRX hRU hRV hRP E
 
 end Square
@@ -825,14 +830,14 @@ attribute [local instance] smallEtaleRingedSite_hasSheafify_addCommGrpCat
   smallEtaleRingedSite_wEqualsLocallyBijective_addCommGrpCat
 
 variable {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
-  (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
-  {shriekU : Modules.{u, u} B S hS (edsOpen B S hS hsq).1 (edsOpen B S hS hsq).2 ⥤
-    Modules.{u, u} B S hS W.1 W.2}
-  {shriekV : Modules.{u, u} B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2 ⥤
-    Modules.{u, u} B S hS W.1 W.2}
-  {shriekP : Modules.{u, u} B S hS (edsInter B S hS hsq).1 (edsInter B S hS hsq).2 ⥤
-    Modules.{u, u} B S hS W.1 W.2}
+  {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
+  (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
+  {shriekU : Modules.{u, u} B S hS (edsOpen B S hS hsq).obj (edsOpen B S hS hsq).property ⥤
+    Modules.{u, u} B S hS W.obj W.property}
+  {shriekV : Modules.{u, u} B S hS (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property ⥤
+    Modules.{u, u} B S hS W.obj W.property}
+  {shriekP : Modules.{u, u} B S hS (edsInter B S hS hsq).obj (edsInter B S hS hsq).property ⥤
+    Modules.{u, u} B S hS W.obj W.property}
   (adjU : shriekU ⊣ etaleModulePullback.{u, u} B S hS (edsOpenHom B S hS hsq)
     (isEtale_edsOpenHom B S hS hsq))
   (adjV : shriekV ⊣ etaleModulePullback.{u, u} B S hS (edsEtaleHom B S hS hsq)
@@ -864,7 +869,7 @@ hand from the monomorphism of the extension-by-zero sequence, so nothing is left
 Injective modules are all the chain of Stacks 08JK needs: the complex representing an object of
 `D(𝒪_X)` can be taken termwise injective, by Stacks 079P. -/
 theorem shortExact_edsRestrictPushMayerVietoris_of_injective
-    (F : Modules.{u, u} B S hS W.1 W.2) (hF : Injective F) :
+    (F : Modules.{u, u} B S hS W.obj W.property) (hF : Injective F) :
     (ShortComplex.mk
       (biprod.lift ((edsAdjOpen B S hS hsq).unit.app F)
         ((edsAdjEtale B S hS hsq).unit.app F))
@@ -897,8 +902,8 @@ theorem shortExact_edsRestrictPushMayerVietoris_of_injective
       (edsShriekEtaleComparison B S hS hsq adjV adjP) hmono F)
 
 variable {Z : AlgebraicSpaces B S hS} (f : W ⟶ Z)
-  [HasDerivedCategory.{u + 1} (Modules.{u, u} B S hS W.1 W.2)]
-  [HasDerivedCategory.{u + 1} (Modules.{u, u} B S hS Z.1 Z.2)]
+  [HasDerivedCategory.{u + 1} (Modules.{u, u} B S hS W.obj W.property)]
+  [HasDerivedCategory.{u + 1} (Modules.{u, u} B S hS Z.obj Z.property)]
 
 include adjU adjV adjP in
 /-- **Stacks 08JK, the distinguished triangle**, granted of extension by zero only that it
@@ -906,8 +911,8 @@ exists.  See `AlgebraicGeometry.Space.exists_mem_distTriang_edsRelativeMayerViet
 `unconditional`, which instantiates the three adjunctions at the extensions by zero the library
 constructs and so grants nothing at all. -/
 theorem exists_mem_distTriang_edsRelativeMayerVietoris_of_shriek
-    (RX RU RV RP : DerivedCategory (Modules.{u, u} B S hS W.1 W.2) ⥤
-      DerivedCategory (Modules.{u, u} B S hS Z.1 Z.2))
+    (RX RU RV RP : DerivedCategory (Modules.{u, u} B S hS W.obj W.property) ⥤
+      DerivedCategory (Modules.{u, u} B S hS Z.obj Z.property))
     (αX : (modulePushforward B S hS f).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
       DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RX)
     (αU : (etaleModulePullback.{u, u} B S hS (edsOpenHom B S hS hsq)
@@ -923,18 +928,18 @@ theorem exists_mem_distTriang_edsRelativeMayerVietoris_of_shriek
         modulePushforward B S hS (edsInterHom B S hS hsq ≫ f)).mapHomotopyCategory
         (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RP)
     (hRX : RX.IsRightDerivedFunctor αX
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)))
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ)))
     (hRU : RU.IsRightDerivedFunctor αU
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)))
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ)))
     (hRV : RV.IsRightDerivedFunctor αV
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)))
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ)))
     (hRP : RP.IsRightDerivedFunctor αP
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)))
-    (E : DerivedCategory (Modules.{u, u} B S hS W.1 W.2)) :
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ)))
+    (E : DerivedCategory (Modules.{u, u} B S hS W.obj W.property)) :
     ∃ (fU : RX.obj E ⟶ RU.obj E) (fV : RX.obj E ⟶ RV.obj E) (gU : RU.obj E ⟶ RP.obj E)
       (gV : RV.obj E ⟶ RP.obj E) (δ : RP.obj E ⟶ (RX.obj E)⟦(1 : ℤ)⟧),
       Triangle.mk (biprod.lift fU fV) (biprod.desc gU (-gV)) δ ∈
-        distTriang (DerivedCategory (Modules.{u, u} B S hS Z.1 Z.2)) :=
+        distTriang (DerivedCategory (Modules.{u, u} B S hS Z.obj Z.property)) :=
   exists_mem_distTriang_mapMayerVietoris_of_shortExact_at_injectives
     (edsAdjOpen B S hS hsq).unit (edsAdjEtale B S hS hsq).unit
     (conjugateEquiv ((edsAdjOpen B S hS hsq).comp adjU)
@@ -949,7 +954,7 @@ theorem exists_mem_distTriang_edsRelativeMayerVietoris_of_shriek
     (Iso.refl _) (edsRestrictPushOpenPushforwardIso B S hS hsq f)
     (edsRestrictPushEtalePushforwardIso B S hS hsq f)
     (edsRestrictPushInterPushforwardIso B S hS hsq f)
-    (exists_quasiIso_isKInjective_injective_modules B S hS W.1 W.2)
+    (exists_quasiIso_isKInjective_injective_modules B S hS W.obj W.property)
     (fun M hM => shortExact_edsRestrictPushMayerVietoris_of_injective B S hS hsq
       adjU adjV adjP M hM)
     RX RU RV RP αX αU αV αP hRX hRU hRV hRP E
@@ -994,8 +999,8 @@ hypothesis beyond the square, f and the four derived functors. The SECOND ASSERT
 functoriality in E, is exists_natTrans_mem_distTriang_edsRelativeMayerVietoris_unconditional in
 the sibling module. Proof route and provenance are in this theorem's docstring"]
 theorem exists_mem_distTriang_edsRelativeMayerVietoris_unconditional
-    (RX RU RV RP : DerivedCategory (Modules.{u, u} B S hS W.1 W.2) ⥤
-      DerivedCategory (Modules.{u, u} B S hS Z.1 Z.2))
+    (RX RU RV RP : DerivedCategory (Modules.{u, u} B S hS W.obj W.property) ⥤
+      DerivedCategory (Modules.{u, u} B S hS Z.obj Z.property))
     (αX : (modulePushforward B S hS f).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
       DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RX)
     (αU : (etaleModulePullback.{u, u} B S hS (edsOpenHom B S hS hsq)
@@ -1011,18 +1016,18 @@ theorem exists_mem_distTriang_edsRelativeMayerVietoris_unconditional
         modulePushforward B S hS (edsInterHom B S hS hsq ≫ f)).mapHomotopyCategory
         (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RP)
     (hRX : RX.IsRightDerivedFunctor αX
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)))
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ)))
     (hRU : RU.IsRightDerivedFunctor αU
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)))
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ)))
     (hRV : RV.IsRightDerivedFunctor αV
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)))
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ)))
     (hRP : RP.IsRightDerivedFunctor αP
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)))
-    (E : DerivedCategory (Modules.{u, u} B S hS W.1 W.2)) :
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ)))
+    (E : DerivedCategory (Modules.{u, u} B S hS W.obj W.property)) :
     ∃ (fU : RX.obj E ⟶ RU.obj E) (fV : RX.obj E ⟶ RV.obj E) (gU : RU.obj E ⟶ RP.obj E)
       (gV : RV.obj E ⟶ RP.obj E) (δ : RP.obj E ⟶ (RX.obj E)⟦(1 : ℤ)⟧),
       Triangle.mk (biprod.lift fU fV) (biprod.desc gU (-gV)) δ ∈
-        distTriang (DerivedCategory (Modules.{u, u} B S hS Z.1 Z.2)) :=
+        distTriang (DerivedCategory (Modules.{u, u} B S hS Z.obj Z.property)) :=
   exists_mem_distTriang_edsRelativeMayerVietoris_of_shriek B S hS hsq
     (etaleModuleLowerShriekAdjunction B S hS (edsOpenHom B S hS hsq)
       (isEtale_edsOpenHom B S hS hsq))

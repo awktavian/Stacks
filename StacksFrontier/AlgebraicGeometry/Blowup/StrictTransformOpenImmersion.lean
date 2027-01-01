@@ -83,10 +83,12 @@ is therefore unconditional, and the same observation is already used by
 (`StacksFrontier/AlgebraicGeometry/Flatness/Applications/FiniteLocallyFreeStrictTransform.lean`),
 whose composite-centre construction this one follows.
 
-Consequently `AlgebraicGeometry.exists_isAdmissibleBlowup_dominating` ([Stacks, Tag 081T]) still
-carries `StrictTransformOpenImmersion` as its hypothesis `h081S` for a morphism that is neither
-flat nor supplied with `AffineChartFlatteningCentre`, and in particular for the modification of
-Situation [Stacks, Tag 0AX8] consumed by [Stacks, Tag 0B4M].
+For a morphism that is neither flat nor supplied with `AffineChartFlatteningCentre`,
+`StrictTransformOpenImmersion` is supplied by
+`AlgebraicGeometry.strictTransformOpenImmersion_of_isIso_morphismRestrict`
+(`StacksFrontier/AlgebraicGeometry/Flatness/Compactification/StrictTransformOpenSubscheme.lean`),
+and [Stacks, Tag 081T] under the source's hypotheses is
+`AlgebraicGeometry.exists_isAdmissibleBlowup_dominating_of_affineCase`.
 
 ## Implementation notes
 
@@ -140,7 +142,7 @@ public theorem preimage_compl_support_eq_compl_support_exceptionalIdeal (I : S.I
   refine TopologicalSpace.Opens.ext ?_
   have h : ((exceptionalIdeal I).support : Set (blowUp I)) =
       (blowUpToBase I).base ⁻¹' (I.support : Set S) := by
-    show ((I.comap (blowUpToBase I)).support : Set (blowUp I)) = _
+    change ((I.comap (blowUpToBase I)).support : Set (blowUp I)) = _
     rw [Scheme.IdealSheafData.support_comap, TopologicalSpace.Closeds.coe_preimage]
   rw [show (((exceptionalIdeal I).support.compl : (blowUp I).Opens) : Set (blowUp I)) =
       ((exceptionalIdeal I).support : Set (blowUp I))ᶜ from rfl, h, Scheme.Hom.coe_preimage,
@@ -234,8 +236,10 @@ The inverse image of `U` in the blowup is the complement of the exceptional divi
 scheme-theoretically dense and retrocompact ([Stacks, Tag 07ZU]), and the strict transform is an
 isomorphism over it; so [Stacks, Tag 081M] applies.
 
-No `@[stacks 081S]` attribute: the flatness hypothesis is the conclusion of the cited
-[Stacks, Tag 081R], which this development does not prove. See the module documentation. -/
+No `@[stacks 081S]` attribute: the flatness hypothesis is the conclusion of
+[Stacks, Tag 081R] (proved as
+`AlgebraicGeometry.exists_isAdmissibleBlowup_flat_finitePresentation_strictTransform_of_affineCase`)
+rather than the hypotheses of tag 081S. See the module documentation. -/
 public theorem strictTransformOpenImmersion_of_flat_strictTransform (f : X ⟶ S) [IsSeparated f]
     [LocallyOfFiniteType f] (U : S.Opens) (I : S.IdealSheafData)
     (hIfp : FinitePresentation I.subschemeι) (hIU : U = I.support.compl)
@@ -315,7 +319,7 @@ public theorem exists_flat_strictTransformToBlowUp_support_eq_compl (f : X ⟶ S
     finitePresentation_mul_subschemeι I J hIfp hJft
   -- the support of the composite centre is the whole complement of `U`
   have hIsubJ : I.supportSet ⊆ J.supportSet := fun x hx ↦ by
-    show x ∈ (J.support : Set S)
+    change x ∈ (J.support : Set S)
     rw [hJsupp]
     exact Set.disjoint_right.mp hIdisj hx
   have hKsuppJ : (I * J).supportSet = J.supportSet := by
@@ -339,7 +343,7 @@ public theorem exists_flat_strictTransformToBlowUp_support_eq_compl (f : X ⟶ S
   have hrFlat : MorphismProperty.RespectsIso @Flat :=
     MorphismProperty.IsStableUnderBaseChange.respectsIso
   refine ⟨I * J, hKfp, ?_, ?_⟩
-  · show (I * J).supportSet = (U : Set S)ᶜ
+  · change (I * J).supportSet = (U : Set S)ᶜ
     rw [hKsuppJ]
     exact hJsupp
   · rw [← MorphismProperty.cancel_left_of_respectsIso (P := @Flat) g.hom

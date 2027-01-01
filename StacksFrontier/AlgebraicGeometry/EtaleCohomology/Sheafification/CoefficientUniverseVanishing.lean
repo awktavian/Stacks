@@ -48,6 +48,9 @@ quasi-separated scheme commutes with filtered colimits (Stacks 03Q5,
 * [Stacks Project, Tag 03Q5](https://stacks.math.columbia.edu/tag/03Q5)
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -137,37 +140,38 @@ def generated {U₀ : X.Etaleᵒᵖ} (x : F.obj.obj U₀) : SmallSubpresheaf F :
       rintro _ ⟨φ, rfl⟩
       exact AddSubgroup.subset_closure ⟨φ ≫ ψ, by simp⟩
     exact hle hy
-  · let g := FreeAbelianGroup.lift (fun φ : U₀ ⟶ V ↦ (F.obj.map φ).hom x)
+  · let g := FreeAddCommGroup.lift (fun φ : U₀ ⟶ V ↦ (F.obj.map φ).hom x)
     have hsub : (AddSubgroup.closure (Set.range fun φ : U₀ ⟶ V ↦ (F.obj.map φ).hom x) :
         Set (F.obj.obj V)) ⊆ Set.range g := by
       rw [← AddMonoidHom.coe_range, SetLike.coe_subset_coe, AddSubgroup.closure_le]
       rintro _ ⟨φ, rfl⟩
-      exact ⟨FreeAbelianGroup.of φ, by simp [g]⟩
+      exact ⟨FreeAddCommGroup.of φ, by simp [g]⟩
     have : Small.{u} (Set.range g) := small_range _
     exact small_subset hsub
 
 /-- A section `x` lies in the family of subgroups it generates. -/
 theorem mem_generated {U₀ : X.Etaleᵒᵖ} (x : F.obj.obj U₀) :
-    x ∈ (generated x).1 U₀ :=
+    x ∈ (generated x).val U₀ :=
   AddSubgroup.subset_closure ⟨𝟙 U₀, by simp⟩
 
 /-- The pointwise sum of two families. -/
 def sup (S T : SmallSubpresheaf F) : SmallSubpresheaf F := by
-  refine ⟨fun U ↦ S.1 U ⊔ T.1 U, fun U V φ y hy ↦ ?_, fun U ↦ ?_⟩
+  refine ⟨fun U ↦ S.val U ⊔ T.val U, fun U V φ y hy ↦ ?_, fun U ↦ ?_⟩
   · obtain ⟨a, ha, b, hb, rfl⟩ := AddSubgroup.mem_sup.1 hy
     rw [map_add]
-    exact AddSubgroup.add_mem_sup (S.2.1 φ a ha) (T.2.1 φ b hb)
-  · have := S.2.2 U
-    have := T.2.2 U
-    refine small_of_surjective (f := fun p : S.1 U × T.1 U ↦
-      (⟨p.1.1 + p.2.1, AddSubgroup.add_mem_sup p.1.2 p.2.2⟩ : ↥(S.1 U ⊔ T.1 U))) ?_
+    exact AddSubgroup.add_mem_sup (S.property.1 φ a ha) (T.property.1 φ b hb)
+  · have := S.property.2 U
+    have := T.property.2 U
+    refine small_of_surjective (f := fun p : S.val U × T.val U ↦
+      (⟨p.1.val + p.2.val,
+          AddSubgroup.add_mem_sup p.1.property p.2.property⟩ : ↥(S.val U ⊔ T.val U))) ?_
     rintro ⟨y, hy⟩
     obtain ⟨a, ha, b, hb, rfl⟩ := AddSubgroup.mem_sup.1 hy
     exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), rfl⟩
 
 /-- Any two small subpresheaves of `F` are contained in a third, their pointwise sum. -/
 instance : IsDirected (SmallSubpresheaf F) (· ≤ ·) where
-  directed S T := ⟨sup S T, fun U ↦ le_sup_left (a := S.1 U), fun U ↦ le_sup_right (b := T.1 U)⟩
+  directed S T := ⟨sup S T, fun U ↦ le_sup_left (a := S.val U), fun U ↦ le_sup_right (b := T.val U)⟩
 
 /-- The zero family is a small subpresheaf of `F`. -/
 instance : Nonempty (SmallSubpresheaf F) :=
@@ -180,36 +184,37 @@ instance : Nonempty (SmallSubpresheaf F) :=
       infer_instance⟩⟩
 
 /-- The restriction maps of a family of subgroups. -/
-def restrict (S : SmallSubpresheaf F) {U V : X.Etaleᵒᵖ} (φ : U ⟶ V) : S.1 U →+ S.1 V :=
-  ((F.obj.map φ).hom.comp (S.1 U).subtype).codRestrict (S.1 V) fun y ↦ S.2.1 φ _ y.2
+def restrict (S : SmallSubpresheaf F) {U V : X.Etaleᵒᵖ} (φ : U ⟶ V) : S.val U →+ S.val V :=
+  ((F.obj.map φ).hom.comp (S.val U).subtype).codRestrict (S.val
+      V) fun y ↦ S.property.1 φ _ y.property
 
 /-- The restriction map of `S` is the restriction map of `F` on elements of `S`. -/
 @[simp]
-theorem coe_restrict (S : SmallSubpresheaf F) {U V : X.Etaleᵒᵖ} (φ : U ⟶ V) (y : S.1 U) :
+theorem coe_restrict (S : SmallSubpresheaf F) {U V : X.Etaleᵒᵖ} (φ : U ⟶ V) (y : S.val U) :
     (S.restrict φ y : F.obj.obj V) = (F.obj.map φ).hom y := rfl
 
 /-- Restriction along the identity is the identity. -/
 @[simp]
-theorem restrict_id (S : SmallSubpresheaf F) (U : X.Etaleᵒᵖ) (y : S.1 U) :
+theorem restrict_id (S : SmallSubpresheaf F) (U : X.Etaleᵒᵖ) (y : S.val U) :
     S.restrict (𝟙 U) y = y :=
   Subtype.ext (by simp)
 
 /-- Restriction along a composite is the composite of the restrictions. -/
 @[simp]
 theorem restrict_comp (S : SmallSubpresheaf F) {U V W : X.Etaleᵒᵖ} (φ : U ⟶ V) (ψ : V ⟶ W)
-    (y : S.1 U) : S.restrict (φ ≫ ψ) y = S.restrict ψ (S.restrict φ y) :=
+    (y : S.val U) : S.restrict (φ ≫ ψ) y = S.restrict ψ (S.restrict φ y) :=
   Subtype.ext (by simp)
 
 /-- The presheaf of abelian groups of a family of subgroups. -/
 def presheaf (S : SmallSubpresheaf F) : X.Etaleᵒᵖ ⥤ AddCommGrpCat.{max (u + 1) v} where
-  obj U := AddCommGrpCat.of (S.1 U)
+  obj U := AddCommGrpCat.of (S.val U)
   map φ := AddCommGrpCat.ofHom (S.restrict φ)
   map_id U := by ext y; simp
   map_comp φ ψ := by ext y; simp
 
 /-- The inclusion of the presheaf of a family into `F`. -/
 def ι (S : SmallSubpresheaf F) : S.presheaf ⟶ F.obj where
-  app U := AddCommGrpCat.ofHom (S.1 U).subtype
+  app U := AddCommGrpCat.ofHom (S.val U).subtype
   naturality U V φ := by ext y; rfl
 
 end SmallSubpresheaf
@@ -243,8 +248,8 @@ variable {F}
 /-- The groups of sections of the presheaf of a small subpresheaf are `(u + 1)`-small. -/
 instance small_presheaf_obj (S : SmallSubpresheaf F) (U : X.Etaleᵒᵖ) :
     Small.{u + 1} (S.presheaf.obj U) :=
-  have := S.2.2 U
-  Small.mk' ((equivShrink.{u} (S.1 U)).trans Equiv.ulift.{u + 1, u}.symm)
+  have := S.property.2 U
+  Small.mk' ((equivShrink.{u} (S.val U)).trans Equiv.ulift.{u + 1, u}.symm)
 
 /-- The presheaf of a small subpresheaf, with its groups replaced by isomorphic groups in
 `Type (u + 1)`: `Stacks.shrinkPresheaf`. -/
@@ -258,7 +263,7 @@ theorem isLocallyTorsion_shrinkPresheaf
   intro U y
   obtain ⟨R, hR, hkill⟩ :=
     (Stacks.Torsion.torsionSheafProperty_iff_isLocallyTorsion _ F).1 hF U
-      (Shrink.addEquiv (α := (S.presheaf.obj (Opposite.op U) : Type _)) y).1
+      (Shrink.addEquiv (α := (S.presheaf.obj (Opposite.op U) : Type _)) y).val
   refine ⟨R, hR, fun V φ hφ ↦ ?_⟩
   obtain ⟨n, hn, hz⟩ := hkill V φ hφ
   refine ⟨n, hn, (Shrink.addEquiv (α := (S.presheaf.obj (Opposite.op V) : Type _))).injective ?_⟩
@@ -297,6 +302,9 @@ def smallSubpresheafSheafIso (S : SmallSubpresheaf F) :
     (uliftSheafFunctor.{v, u + 1} X.smallEtaleTopology).obj
         ((presheafToSheaf X.smallEtaleTopology AddCommGrpCat.{u + 1}).obj S.shrinkPresheaf) ≅
       (smallSubpresheafSheafDiagram F).obj S :=
+  haveI : X.smallEtaleTopology.WEqualsLocallyBijective AddCommGrpCat.{u + 1} :=
+    wEqualsLocallyBijective_smallEtaleTopology.{u, 0} X
+  haveI := wEqualsLocallyBijective_smallEtaleTopology.{u, v} X
   haveI : X.smallEtaleTopology.PreservesSheafification AddCommGrpCat.uliftFunctor.{v, u + 1} :=
     preservesSheafification_uliftFunctor.{u + 1, u, u + 1, v}
   ((sheafComposeNatIso X.smallEtaleTopology AddCommGrpCat.uliftFunctor.{v, u + 1}
@@ -338,6 +346,7 @@ theorem subsingleton_sheafH_of_forall_subsingleton_sheafH_univ (X : Scheme.{u})
   let R := (Sheaf.Γ X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}).rightDerived q
   have : X.smallEtaleTopology.WEqualsLocallyBijective AddCommGrpCat.{u + 1} :=
     wEqualsLocallyBijective_smallEtaleTopology.{u, 0} X
+  have := wEqualsLocallyBijective_smallEtaleTopology.{u, v} X
   have : (uliftSheafFunctor.{v, u + 1} X.smallEtaleTopology).PreservesInjectiveObjects :=
     preservesInjectiveObjects_uliftSheafFunctor_smallEtale_of_univLE.{0, v} X
   have hpiece : ∀ S : SmallSubpresheaf F,

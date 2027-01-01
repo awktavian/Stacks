@@ -55,7 +55,7 @@ attribute [instance] AlgebraicGeometry.Space.thickeningChartBaseChange_isDenseSu
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  {X : AlgebraicSpaces B S hS} {G : Subfunctor X.1}
+  {X : AlgebraicSpaces B S hS} {G : Subfunctor X.obj}
 
 attribute [local instance] hasLimitsOfShape_structuredArrow_thickeningChartBaseChange
 
@@ -69,8 +69,8 @@ This is `AlgebraicGeometry.Space.smallEtaleSheafEquiv_of_isThickening` with coef
 instance isEquivalence_sheafPushforward_thickeningChartBaseChange
     (hG : IsThickening B S hS X G) :
     ((thickeningChartBaseChange B S hS hG).sheafPushforwardContinuous AddCommGrpCat.{u}
-        (SmallEtale.topology B S hS X.1)
-        (SmallEtale.topology B S hS (IsThickening.space B S hS hG).1)).IsEquivalence :=
+        (SmallEtale.topology B S hS X.obj)
+        (SmallEtale.topology B S hS (IsThickening.space B S hS hG).obj)).IsEquivalence :=
   inferInstance
 
 end AlgebraicGeometry.Space

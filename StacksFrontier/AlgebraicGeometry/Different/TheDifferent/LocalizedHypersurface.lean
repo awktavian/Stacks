@@ -62,7 +62,7 @@ open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite Topological
 open scoped AlgebraicGeometry
 
 attribute [local implicit_reducible] SheafOfModules.unit PresheafOfModules.unit
-  PresheafOfModules.presheaf TopCat.Sheaf structureSheafRing Scheme.Modules
+  PresheafOfModules.presheaf structureSheafRing Scheme.Modules
 
 universe u
 
@@ -171,7 +171,7 @@ theorem cokerSpanIdeal_traceElement_localization_adjoinRoot (A : Type u) [CommRi
       Stacks.Annihilator.cokerSpanIdeal (Localization.Away (AdjoinRoot.mk f h))
           (dualizingModule.traceElement F) =
         Ideal.span {algebraMap (AdjoinRoot f) (Localization.Away (AdjoinRoot.mk f h))
-          (AdjoinRoot.mk f f.derivative)} := by
+                      (AdjoinRoot.mk f f.derivative)} := by
   let : IsNoetherianRing (Localization.Away (AdjoinRoot.mk f h)) :=
     isNoetherianRing_localization_adjoinRoot A f h
   let : Module.Flat A (Localization.Away (AdjoinRoot.mk f h)) :=
@@ -200,30 +200,31 @@ case `Y = Spec(B)`, `X = Spec(A)`, `U = V = ⊤` is
 dualizing data; this is the form for a morphism that carries some. -/
 theorem different_sections_eq_span_derivative (ω : RelativeDualizingModuleData g)
     (τ : RelativeTraceSection ω) (U : X.affineOpens) (V : Y.affineOpens)
-    (hVU : V.1 ≤ g ⁻¹ᵁ U.1) :
-    letI : Algebra Γ(X, U.1) Γ(Y, V.1) := (g.appLE U V hVU).hom.toAlgebra
-    ∀ (f h : Polynomial Γ(X, U.1))
-      (e : Localization.Away (AdjoinRoot.mk f h) ≃ₐ[Γ(X, U.1)] Γ(Y, V.1)),
-      (show Ideal Γ(Y, V.1) from (different ω τ).toSubmodule.obj (op V.1)) =
+    (hVU : V.val ≤ g ⁻¹ᵁ U.val) :
+    letI : Algebra Γ(X, U.val) Γ(Y, V.val) := (g.appLE U V hVU).hom.toAlgebra
+    ∀ (f h : Polynomial Γ(X, U.val))
+      (e : Localization.Away (AdjoinRoot.mk f h) ≃ₐ[Γ(X, U.val)] Γ(Y, V.val)),
+      (show Ideal Γ(Y, V.val) from (different ω τ).toSubmodule.obj (op V.val)) =
         Ideal.span {e (algebraMap (AdjoinRoot f) (Localization.Away (AdjoinRoot.mk f h))
-          (AdjoinRoot.mk f f.derivative))} := by
-  let : Algebra Γ(X, U.1) Γ(Y, V.1) := (g.appLE U V hVU).hom.toAlgebra
-  let : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
-  let : IsNoetherianRing Γ(Y, V.1) := IsLocallyNoetherian.component_noetherian V
-  let : Module.Flat Γ(X, U.1) Γ(Y, V.1) :=
-    RingHom.flat_algebraMap_iff.mp (g.flat_appLE U.2 V.2 hVU)
-  let : Algebra.QuasiFinite Γ(X, U.1) Γ(Y, V.1) :=
-    RingHom.quasiFinite_algebraMap.mp (LocallyQuasiFinite.quasiFinite_appLE U.2 V.2 hVU)
+                        (AdjoinRoot.mk f f.derivative))} := by
+  let : Algebra Γ(X, U.val) Γ(Y, V.val) := (g.appLE U V hVU).hom.toAlgebra
+  let : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
+  let : IsNoetherianRing Γ(Y, V.val) := IsLocallyNoetherian.component_noetherian V
+  let : Module.Flat Γ(X, U.val) Γ(Y, V.val) :=
+    RingHom.flat_algebraMap_iff.mp (g.flat_appLE U.property V.property hVU)
+  let : Algebra.QuasiFinite Γ(X, U.val) Γ(Y, V.val) :=
+    RingHom.quasiFinite_algebraMap.mp (LocallyQuasiFinite.quasiFinite_appLE U.property
+        V.property hVU)
   intro f h e
   obtain ⟨F⟩ := ω.factorization U V hVU
-  let : Algebra.QuasiFinite Γ(X, U.1) (Localization.Away (AdjoinRoot.mk f h)) :=
+  let : Algebra.QuasiFinite Γ(X, U.val) (Localization.Away (AdjoinRoot.mk f h)) :=
     (Algebra.QuasiFinite.iff_of_algEquiv e).mpr inferInstance
-  obtain ⟨m, ⟨P⟩⟩ := exists_squarePresentation_localization_adjoinRoot Γ(X, U.1) f h
-  have hinv : Module.Invertible Γ(Y, V.1) (dualizingModule F) :=
+  obtain ⟨m, ⟨P⟩⟩ := exists_squarePresentation_localization_adjoinRoot Γ(X, U.val) f h
+  have hinv : Module.Invertible Γ(Y, V.val) (dualizingModule F) :=
     dualizingModule_invertible_of_squarePresentation (P.ofAlgEquiv e) F
   rw [different_sections_eq_noetherDifferent ω τ U V hVU F hinv,
     ← noetherDifferent_map_of_algEquiv e,
-    noetherDifferent_localization_adjoinRoot Γ(X, U.1) f h, Ideal.map_span, Set.image_singleton]
+    noetherDifferent_localization_adjoinRoot Γ(X, U.val) f h, Ideal.map_span, Set.image_singleton]
   rfl
 
 end Stacks.Discriminant

@@ -213,12 +213,12 @@ noncomputable def mk {W : X.Opens} (s : Γ(F, W)) (hs : IsTorsionSection F s) :
 
 /-- The underlying section of `F` of a section of the torsion subsheaf. -/
 noncomputable def val {W : X.Opens} (z : Γ(torsionModule F, W)) : Γ(F, W) :=
-  z.1
+  z.val
 
 /-- A section of `torsionModule F` is a torsion section of `F`. -/
 theorem isTorsionSection_val {W : X.Opens} (z : Γ(torsionModule F, W)) :
     IsTorsionSection F (val F z) :=
-  z.2
+  z.property
 
 /-- Sections of `torsionModule F` are determined by the underlying sections of `F`. -/
 theorem val_inj {W : X.Opens} {z₁ z₂ : Γ(torsionModule F, W)} (h : val F z₁ = val F z₂) :

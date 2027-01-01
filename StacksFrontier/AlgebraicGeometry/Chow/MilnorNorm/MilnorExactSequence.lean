@@ -81,7 +81,7 @@ theorem finite_monicIrreducibleResidue_ne_zero (x : MilnorKRing (RatFunc k)) :
 /-- The family of residues of a class of `K^M_{i+1}(k(t))`, in `K^M_i`. -/
 def residueFamily (i : ℕ) (x : MilnorKTheory (RatFunc k) (i + 1)) (ψ : MonicIrreduciblePoint k) :
     MilnorKTheory (Polynomial k ⧸ Ideal.span {poly ψ.2}) i :=
-  ⟨monicIrreducibleResidue ψ.2 x, monicIrreducibleResidue_mem_milnorKGrading _ x.2⟩
+  ⟨monicIrreducibleResidue ψ.2 x, monicIrreducibleResidue_mem_milnorKGrading _ x.property⟩
 
 /-- The family of residues of a class of `K^M_{i+1}(k(t))` has finite support. -/
 theorem residueFamily_finite (i : ℕ) (x : MilnorKTheory (RatFunc k) (i + 1)) :
@@ -124,7 +124,7 @@ theorem milnorKTotalResidue_surjective (i : ℕ) :
   induction α using DirectSum.induction_on with
   | zero => exact ⟨0, map_zero _⟩
   | of ψ a =>
-      obtain ⟨y, hyi, hy⟩ := exists_isSingleResidueLift' ψ.2 a.2
+      obtain ⟨y, hyi, hy⟩ := exists_isSingleResidueLift' ψ.2 a.property
       refine ⟨⟨y, hyi⟩, DFinsupp.ext fun χ ↦ Subtype.ext ?_⟩
       rw [coe_milnorKTotalResidue_apply]
       by_cases h : χ = ψ

@@ -60,21 +60,21 @@ abbrev AffineOver (X : AlgebraicSpaces B S hS) :=
 abbrev QuasicoherentAlgebra (X : AlgebraicSpaces B S hS) :=
   ObjectProperty.FullSubcategory
     (AlgebraSheaf.IsQuasicoherent :
-      ObjectProperty (AlgebraSheaf.{u, u} B S hS X.1 X.2))
+      ObjectProperty (AlgebraSheaf.{u, u} B S hS X.obj X.property))
 
 /-- The inclusion of the quasi-coherent algebras on `X` into all algebra sheaves on `X`. -/
 abbrev quasicoherentAlgebraInclusion (X : AlgebraicSpaces B S hS) :
-    QuasicoherentAlgebra B S hS X ⥤ AlgebraSheaf.{u, u} B S hS X.1 X.2 :=
+    QuasicoherentAlgebra B S hS X ⥤ AlgebraSheaf.{u, u} B S hS X.obj X.property :=
   ObjectProperty.ι
     (AlgebraSheaf.IsQuasicoherent :
-      ObjectProperty (AlgebraSheaf.{u, u} B S hS X.1 X.2))
+      ObjectProperty (AlgebraSheaf.{u, u} B S hS X.obj X.property))
 
 /-! ### The direct-image algebra -/
 
 /-- The sheaf of algebras `f_* 𝒪_Y` for an algebraic space `Y` over `X`, with the algebra
 structure given by the structure map `f♯ : 𝒪_X ⟶ f_* 𝒪_Y`. -/
 def pushforwardAlgebra {X : AlgebraicSpaces B S hS} (f : Over X) :
-    AlgebraSheaf.{u, u} B S hS X.1 X.2 :=
+    AlgebraSheaf.{u, u} B S hS X.obj X.property :=
   AlgebraSheaf.ofHom (smallEtaleRingedToposHom B S hS f.hom).fSharp
 
 /-- The map on direct-image ring sheaves induced by a morphism over `X`. -/
@@ -161,7 +161,7 @@ structure AffineAlgebraAntiEquivalence where
 structure BaseChangeCompatibility (E : AffineAlgebraAntiEquivalence B S hS) where
   /-- Pullback of algebra sheaves along an arbitrary morphism. -/
   algebraPullback : ∀ {X Y : AlgebraicSpaces B S hS} (_g : Y ⟶ X),
-    AlgebraSheaf.{u, u} B S hS X.1 X.2 ⥤ AlgebraSheaf.{u, u} B S hS Y.1 Y.2
+    AlgebraSheaf.{u, u} B S hS X.obj X.property ⥤ AlgebraSheaf.{u, u} B S hS Y.obj Y.property
   /-- The canonical inverse-image map into the pulled-back algebra. -/
   algebraPullbackMap : ∀ {X Y : AlgebraicSpaces B S hS} (g : Y ⟶ X),
     AlgebraSheaf.forget ⋙
@@ -170,7 +170,7 @@ structure BaseChangeCompatibility (E : AffineAlgebraAntiEquivalence B S hS) wher
       algebraPullback g ⋙ AlgebraSheaf.forget
   /-- Algebra pullback is extension of scalars. -/
   algebraPullback_isPushout : ∀ {X Y : AlgebraicSpaces B S hS} (g : Y ⟶ X)
-      (A : AlgebraSheaf.{u, u} B S hS X.1 X.2),
+      (A : AlgebraSheaf.{u, u} B S hS X.obj X.property),
     IsPushout
       ((inverseImageCommRingFunctor.{u, u, u, u + 1, u, u + 1}
         (smallEtaleRingedToposHom B S hS g).toToposHom).map A.hom)

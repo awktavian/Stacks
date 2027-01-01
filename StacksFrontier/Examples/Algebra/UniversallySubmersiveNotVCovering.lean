@@ -404,7 +404,7 @@ private theorem middlePrime_le_prime_eq_self_or_maximal
     have hPmax : P ≤ IsLocalRing.maximalIdeal rankTwoRing :=
       IsLocalRing.le_maximalIdeal_of_isPrime P
     have hnotle : ¬ P ≤ middlePrime := fun hle => hEq (le_antisymm hle hP)
-    obtain ⟨x, hxP, hxnot⟩ := SetLike.not_le_iff_exists.mp hnotle
+    obtain ⟨x, hxP, hxnot⟩ := IsConcreteLE.not_le_iff_exists.mp hnotle
     have hxne : (x : HahnField) ≠ 0 := fun hx => hxnot (Or.inl hx)
     obtain ⟨hxfirst, hxsecond⟩ := rankTwoOrder_fst_eq_zero_and_snd_pos (hPmax hxP) hxnot
     let n : ℕ := ((ofLex (rankTwoOrder x)).2).toNat + 1
@@ -481,7 +481,7 @@ private theorem exists_comp_exampleRingHom_of_field {K : Type*} [Field K]
   classical
   rcases le_total (RingHom.ker ρ) middlePrime with hQp | hpQ
   · exact exists_comp_exampleRingHom_of_units ρ fun a =>
-      isUnit_iff_ne_zero.mpr fun h => a.2 (hQp (RingHom.mem_ker.mpr h))
+      isUnit_iff_ne_zero.mpr fun h => a.property (hQp (RingHom.mem_ker.mpr h))
   · exact exists_comp_exampleRingHom_of_zero ρ fun a ha => RingHom.mem_ker.mp (hpQ ha)
 
 /-- Every map to `Y'` from an affine scheme induces a ring map from the rank-two ring. -/
@@ -588,7 +588,7 @@ private theorem mem_of_specialization_of_comap_le {X' Y' : Scheme.{u}}
     rfl
   have hunit : ∀ element : middlePrime.primeCompl, IsUnit (localHom element) := fun element =>
     IsLocalization.map_units localRing
-      (⟨ρ element, fun hmem => element.2 (hcenter hmem)⟩ : final.asIdeal.primeCompl)
+      (⟨ρ element, fun hmem => element.property (hcenter hmem)⟩ : final.asIdeal.primeCompl)
   obtain ⟨φ, hφ⟩ := exists_comp_exampleRingHom_of_units localHom hunit
   exact mem_of_specialization_of_orderIso localMap
     (IsLocalization.AtPrime.primeSpectrumOrderIso localRing final.asIdeal) (fun _ => rfl)
@@ -658,7 +658,7 @@ private theorem mem_closedPoint_of_mem_genericPoint {X' Y' : Scheme.{u}}
     rw [hbot] at hgenericCenter
     rwa [RingHom.ker_eq_comap_bot]
   have hlocal : IsLocalHom ρ :=
-    ((IsLocalRing.local_hom_TFAE ρ).out 5 1).mp hclosedCenter
+    ((IsLocalRing.local_hom_tfae ρ).out 5 1).mp hclosedCenter
   obtain ⟨middle, hprime, hmiddle⟩ := prime_liesOver_of_local_domain_extension
     ρ hinjective hlocal middlePrime
   let middlePoint : PrimeSpectrum V := ⟨middle, hprime⟩

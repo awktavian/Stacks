@@ -64,8 +64,8 @@ def globalFunctionsYonedaAlgEquiv (V : BigFppfOver B (Spec (.of A)) hA) :
 identity chart: the global functions of the representing scheme. -/
 def unitSectionsYonedaLinearEquiv (V : BigFppfOver B (Spec (.of A)) hA) :
     letI := siteObjSectionsAlgebra A V
-    (sectionsOverBase A B hA (yonedaSpace B (Spec (.of A)) hA V).1
-      (yonedaSpace B (Spec (.of A)) hA V).2).obj (SheafOfModules.unit _) ≃ₗ[A]
+    (sectionsOverBase A B hA (yonedaSpace B (Spec (.of A)) hA V).obj
+      (yonedaSpace B (Spec (.of A)) hA V).property).obj (SheafOfModules.unit _) ≃ₗ[A]
       Γ((BigFppfOver.toScheme B (Spec (.of A)) hA).obj V, ⊤) :=
   letI := siteObjSectionsAlgebra A V
   (unitSectionsLinearEquivGlobalFunctions A (yonedaSpace B (Spec (.of A)) hA V)).trans
@@ -73,10 +73,10 @@ def unitSectionsYonedaLinearEquiv (V : BigFppfOver B (Spec (.of A)) hA) :
 
 /-- `unitSectionsYonedaLinearEquiv` sends a global section to its value at the identity chart. -/
 theorem unitSectionsYonedaLinearEquiv_apply (V : BigFppfOver B (Spec (.of A)) hA)
-    (s : (sectionsOverBase A B hA (yonedaSpace B (Spec (.of A)) hA V).1
-      (yonedaSpace B (Spec (.of A)) hA V).2).obj (SheafOfModules.unit _)) :
+    (s : (sectionsOverBase A B hA (yonedaSpace B (Spec (.of A)) hA V).obj
+      (yonedaSpace B (Spec (.of A)) hA V).property).obj (SheafOfModules.unit _)) :
     letI := siteObjSectionsAlgebra A V
-    unitSectionsYonedaLinearEquiv A V s = s.1 (op (idEtaleChart B (Spec (.of A)) hA V)) := rfl
+    unitSectionsYonedaLinearEquiv A V s = s.val (op (idEtaleChart B (Spec (.of A)) hA V)) := rfl
 
 /-- **Artin-Rees for the structure module of a scheme proper over a Noetherian ring**, read on
 the small étale site of the algebraic space it represents. -/
@@ -92,53 +92,54 @@ theorem hasSectionsArtinRees_unit_yoneda [IsNoetherianRing A] (V : BigFppfOver B
   intro m
   refine ⟨m + c, fun s hs => ?_⟩
   let e := unitSectionsYonedaLinearEquiv A V
-  have hy : ∀ U : Y.affineOpens, Y.presheaf.map (homOfLE le_top : U.1 ⟶ ⊤).op (e s) ∈
+  have hy : ∀ U : Y.affineOpens, Y.presheaf.map (homOfLE le_top : U.val ⟶ ⊤).op (e s) ∈
       (Stacks.Cohomology.FormalFunctions.baseIdealSheaf A I g).ideal U ^ (m + c) := by
     intro U
     let idC := idEtaleChart B (Spec (.of A)) hA V
-    let O := openChart B (Spec (.of A)) hA (yoneda.obj V) idC U.1
+    let O := openChart B (Spec (.of A)) hA (yoneda.obj V) idC U.val
     have hOaff : IsAffine ((SmallEtale.toOver B (Spec (.of A)) hA (yoneda.obj V) ⋙
-        BigFppfOver.toScheme B (Spec (.of A)) hA).obj O) := U.2
+        BigFppfOver.toScheme B (Spec (.of A)) hA).obj O) := U.property
     have hsO := (mem_sectionsKer_iff A (yonedaSpace B (Spec (.of A)) hA V) _ s).1 hs (op O)
     rw [idealPowerMultiple_eq_idealPowSubmodule] at hsO
     have hsO' := (chartSubmodule_idealPowSubmodule_eq_of_isQuasicoherentOnSite B (Spec (.of A)) hA
-      (yoneda.obj V) (yonedaSpace B (Spec (.of A)) hA V).2
+      (yoneda.obj V) (yonedaSpace B (Spec (.of A)) hA V).property
       (baseIdealSheaf A (yonedaSpace B (Spec (.of A)) hA V) I) (m + c)
       (SheafOfModules.unit _) inferInstance (isQuasicoherentOnSite_baseIdealSheaf A _ I) O hOaff).le
       hsO
     have hJ : chartSectionIdeal B (Spec (.of A)) hA (yoneda.obj V)
-        (yonedaSpace B (Spec (.of A)) hA V).2
+        (yonedaSpace B (Spec (.of A)) hA V).property
         (baseIdealSheaf A (yonedaSpace B (Spec (.of A)) hA V) I) O =
           Ideal.map (chartBaseRingHom A (yonedaSpace B (Spec (.of A)) hA V) O) I :=
       baseIdealSheaf_obj_of_isAffine A (yonedaSpace B (Spec (.of A)) hA V) I O hOaff
     rw [hJ] at hsO'
     let x : chartSectionsRing B (Spec (.of A)) hA (yonedaSpace B (Spec (.of A)) hA V) O :=
-      s.1 (op O)
+      s.val (op O)
     have hsO4 : x ∈
         Ideal.map (chartBaseRingHom A (yonedaSpace B (Spec (.of A)) hA V) O) I ^ (m + c) :=
       @Ideal.mem_of_mem_smul_top _
         (chartSectionsRing_commRing B (Spec (.of A)) hA (yonedaSpace B (Spec (.of A)) hA V) O)
         _ x hsO'
     have hincl :=
-      toScheme_map_toOver_map_openChartInclusion B (Spec (.of A)) hA (yoneda.obj V) idC U.1
-    have hx : x = U.1.ι.appTop (e s) := by
-      have h := (s.2 (openChartInclusion B (Spec (.of A)) hA (yoneda.obj V) idC U.1).op).symm
+      toScheme_map_toOver_map_openChartInclusion B (Spec (.of A)) hA (yoneda.obj V) idC U.val
+    have hx : x = U.val.ι.appTop (e s) := by
+      have h := (s.property
+          (openChartInclusion B (Spec (.of A)) hA (yoneda.obj V) idC U.val).op).symm
       refine h.trans ?_
-      show (Scheme.Γ.map ((BigFppfOver.toScheme B (Spec (.of A)) hA).map
+      change (Scheme.Γ.map ((BigFppfOver.toScheme B (Spec (.of A)) hA).map
         ((SmallEtale.toOver B (Spec (.of A)) hA (yoneda.obj V)).map
-          (openChartInclusion B (Spec (.of A)) hA (yoneda.obj V) idC U.1))).op).hom (e s) = _
+          (openChartInclusion B (Spec (.of A)) hA (yoneda.obj V) idC U.val))).op).hom (e s) = _
       rw [hincl]
       rfl
     have hφ : chartBaseRingHom A (yonedaSpace B (Spec (.of A)) hA V) O =
-        (U.1.ι.appTop).hom.comp (Stacks.Cohomology.FormalFunctions.baseRingHom A g) := by
+        (U.val.ι.appTop).hom.comp (Stacks.Cohomology.FormalFunctions.baseRingHom A g) := by
       ext a
       have h := Γ_map_algebraMap_siteObj A
         ((SmallEtale.toOver B (Spec (.of A)) hA (yoneda.obj V)).map
-          (openChartInclusion B (Spec (.of A)) hA (yoneda.obj V) idC U.1)) a
+          (openChartInclusion B (Spec (.of A)) hA (yoneda.obj V) idC U.val)) a
       rw [hincl] at h
       exact h.symm
     rw [hx, hφ] at hsO4
-    have := restrict_mem_pow_map_of_ι_appTop_mem A g I (m + c) U.1 (e s) hsO4
+    have := restrict_mem_pow_map_of_ι_appTop_mem A g I (m + c) U.val (e s) hsO4
     rwa [Stacks.Cohomology.FormalFunctions.baseIdealSheaf_ideal,
       Stacks.Cohomology.FormalFunctions.baseIdeal, Ideal.map_map]
   have h1 := hc (m + c) (by omega) (e s) hy

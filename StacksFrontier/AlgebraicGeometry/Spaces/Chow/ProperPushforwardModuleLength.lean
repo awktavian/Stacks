@@ -67,25 +67,25 @@ section General
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- **Isomorphic modules have the same length at a geometric point.** -/
-theorem geometricLength_eq_of_iso (X : AlgebraicSpaces B S hS) (x : GeometricPoint B S hS X.1)
-    {F G : Modules.{u, u} B S hS X.1 X.2} (e : F ≅ G) :
+theorem geometricLength_eq_of_iso (X : AlgebraicSpaces B S hS) (x : GeometricPoint B S hS X.obj)
+    {F G : Modules.{u, u} B S hS X.obj X.property} (e : F ≅ G) :
     geometricLength B S hS X x F = geometricLength B S hS X x G :=
   (LinearEquiv.ofLinearMap (geometricModuleStalkLinearMap B S hS X x e.hom)
     (geometricModuleStalkLinearMap B S hS X x e.inv)
     (LinearMap.ext fun z => by
-      show geometricModuleStalkMap B S hS X x e.hom (geometricModuleStalkMap B S hS X x e.inv z)
+      change geometricModuleStalkMap B S hS X x e.hom (geometricModuleStalkMap B S hS X x e.inv z)
         = z
       rw [← geometricModuleStalkMap_comp, e.inv_hom_id, geometricModuleStalkMap_id])
     (LinearMap.ext fun z => by
-      show geometricModuleStalkMap B S hS X x e.inv (geometricModuleStalkMap B S hS X x e.hom z)
+      change geometricModuleStalkMap B S hS X x e.inv (geometricModuleStalkMap B S hS X x e.hom z)
         = z
       rw [← geometricModuleStalkMap_comp, e.hom_inv_id, geometricModuleStalkMap_id])).length_eq
 
 /-- **Stacks 0EE3 for the direct image of modules along a closed immersion**, at a geometric
 point of the source. -/
 theorem geometricLength_modulePushforward_of_isClosedImmersion {X Y : AlgebraicSpaces B S hS}
-    (f : X ⟶ Y) (hf : IsClosedImmersion B S hS f.hom) (x : GeometricPoint B S hS X.1)
-    (G : Modules.{u, u} B S hS X.1 X.2) :
+    (f : X ⟶ Y) (hf : IsClosedImmersion B S hS f.hom) (x : GeometricPoint B S hS X.obj)
+    (G : Modules.{u, u} B S hS X.obj X.property) :
     geometricLength B S hS Y (geometricPointMap f.hom x) ((modulePushforward B S hS f).obj G) =
       geometricLength B S hS X x G :=
   (geometricLength_eq_of_iso B S hS Y _ (modulePushforwardIsoChartDirectImage B S hS f hf G)).trans
@@ -98,7 +98,7 @@ theorem residueFieldDegreeAt_eq_one_of_mono {X Y : (BigFppfOver B S hS)ᵒᵖ �
     (hDY : IsDecentSpace B S hS Y) (f : X ⟶ Y) [Mono f] (x : points B S hS X) :
     residueFieldDegreeAt B S hS hY hDX hDY f x = 1 := by
   have hmono : Mono (residueFieldMorphism B S hS X hDX x ≫ f) := by
-    have := (residueFieldRepresentative B S hS X hDX x).2.2
+    have := (residueFieldRepresentative B S hS X hDX x).property.2
     exact mono_comp _ _
   have hiso := (isIso_residueFieldHom_iff_mono B S hS X Y hY hDX hDY f x).mpr hmono
   let φ := residueFieldHom B S hS X Y hY hDX hDY f x
@@ -108,7 +108,7 @@ theorem residueFieldDegreeAt_eq_one_of_mono {X Y : (BigFppfOver B S hS)ᵒᵖ �
   let e : residueField B S hS Y hDY (pointsMap B S hS X f x) ≃ₐ[
       residueField B S hS Y hDY (pointsMap B S hS X f x)] residueField B S hS X hDX x :=
     AlgEquiv.ofBijective (Algebra.ofId _ _) hbij
-  show Module.finrank _ _ = 1
+  change Module.finrank _ _ = 1
   rw [← e.toLinearEquiv.finrank_eq, Module.finrank_self]
 
 end General
@@ -160,45 +160,46 @@ private theorem geometricLength_modulePushforward_comp_closedSubspace_toNat_eq_f
     (ybar : GeometricPoint D.site D.base D.base_mem Y)
     (hybar : ybar.LiesOver (W.ambientGenericPoint D.site D.base D.base_mem))
     (Z : ClosedSubspaces D.site D.base D.base_mem X)
-    (G : Modules.{u, u} D.site D.base D.base_mem Z.1.toFunctor Z.2.1)
-    [IsCoherent D.site D.base D.base_mem Z.1.toFunctor Z.2.1 G]
+    (G : Modules.{u, u} D.site D.base D.base_mem Z.val.toFunctor Z.property.1)
+    [IsCoherent D.site D.base D.base_mem Z.val.toFunctor Z.property.1 G]
     (hrange : moduleSupport D.site D.base D.base_mem hX.1 F =
-      Set.range (pointsMap D.site D.base D.base_mem Z.1.toFunctor Z.1.ι)) :
+      Set.range (pointsMap D.site D.base D.base_mem Z.val.toFunctor Z.val.ι)) :
     (geometricLength D.site D.base D.base_mem ⟨Y, hY.1⟩ ybar
         ((modulePushforward D.site D.base D.base_mem
           (closedSubspaceInclusion D.site D.base D.base_mem ⟨X, hX.1⟩ Z ≫
             (ObjectProperty.homMk f :
               (⟨X, hX.1⟩ : AlgebraicSpaces D.site D.base D.base_mem) ⟶ ⟨Y, hY.1⟩))).obj G)).toNat =
-      ∑ᶠ z ∈ {z | pointsMap D.site D.base D.base_mem Z.1.toFunctor (Z.1.ι ≫ f) z =
+      ∑ᶠ z ∈ {z | pointsMap D.site D.base D.base_mem Z.val.toFunctor (Z.val.ι ≫ f) z =
           W.ambientGenericPoint D.site D.base D.base_mem},
         (geometricLength D.site D.base D.base_mem
           (closedSubspaceToSpace D.site D.base D.base_mem ⟨X, hX.1⟩ Z)
-          (canonicalGeometricPoint D.site D.base D.base_mem Z.1.toFunctor z) G).toNat *
+          (canonicalGeometricPoint D.site D.base D.base_mem Z.val.toFunctor z) G).toNat *
         residueFieldDegreeAt D.site D.base D.base_mem hY.1
           (isDecentSpace_of_isClosedSubspace D.site D.base D.base_mem
-            (D.isDecentSpace_of_isGood sX hX) Z.2)
-          (D.isDecentSpace_of_isGood sY hY) (Z.1.ι ≫ f) z := by
+            (D.isDecentSpace_of_isGood sX hX) Z.property)
+          (D.isDecentSpace_of_isGood sY hY) (Z.val.ι ≫ f) z := by
   let XA : AlgebraicSpaces D.site D.base D.base_mem := ⟨X, hX.1⟩
   let YA : AlgebraicSpaces D.site D.base D.base_mem := ⟨Y, hY.1⟩
   let fA : XA ⟶ YA := ObjectProperty.homMk f
   let i := closedSubspaceInclusion D.site D.base D.base_mem XA Z
   let g : closedSubspaceToSpace D.site D.base D.base_mem XA Z ⟶ YA := i ≫ fA
   have hg : IsProper D.site D.base D.base_mem g.hom :=
-    isProper_comp D.site D.base D.base_mem Z.2.1 hX.1 hY.1 i.hom f
-      (isProper_of_isClosedImmersion D.site D.base D.base_mem Z.2.1 hX.1 i.hom Z.2.2) hproper
+    isProper_comp D.site D.base D.base_mem Z.property.1 hX.1 hY.1 i.hom f
+      (isProper_of_isClosedImmersion D.site D.base D.base_mem Z.property.1 hX.1 i.hom
+          Z.property.2) hproper
   set η := W.ambientGenericPoint D.site D.base D.base_mem
-  have hgz : ∀ z, pointsMap D.site D.base D.base_mem Z.1.toFunctor g.hom z =
+  have hgz : ∀ z, pointsMap D.site D.base D.base_mem Z.val.toFunctor g.hom z =
       pointsMap D.site D.base D.base_mem X f (pointsMap D.site D.base D.base_mem _ i.hom z) :=
     fun z => pointsMap_comp_apply D.site D.base D.base_mem i.hom f z
-  have hmemS : ∀ z, pointsMap D.site D.base D.base_mem Z.1.toFunctor i.hom z ∈
+  have hmemS : ∀ z, pointsMap D.site D.base D.base_mem Z.val.toFunctor i.hom z ∈
       moduleSupport D.site D.base D.base_mem hX.1 F := fun z => hrange ▸ ⟨z, rfl⟩
   have : Mono i.hom := inferInstanceAs (Mono (Subfunctor.ι _))
-  have hfin : {z : points D.site D.base D.base_mem Z.1.toFunctor |
+  have hfin : {z : points D.site D.base D.base_mem Z.val.toFunctor |
       pointsMap D.site D.base D.base_mem _ g.hom z = η}.Finite :=
     ((finite_moduleSupport_fibre D sX hX sY hY hfB hproper.2.1.2 F k hdimF γX hγX W hW).preimage
       (pointsMap_injective_of_mono D.site D.base D.base_mem i.hom).injOn).subset
       fun z hz => ⟨(hgz z).symm.trans hz, hmemS z⟩
-  have hmax : ∀ z ∈ supportOfSheaf D.site D.base D.base_mem Z.1.toFunctor
+  have hmax : ∀ z ∈ supportOfSheaf D.site D.base D.base_mem Z.val.toFunctor
       ((SheafOfModules.toSheaf _).obj G),
       η ∈ closure {pointsMap D.site D.base D.base_mem _ g.hom z} →
         pointsMap D.site D.base D.base_mem _ g.hom z = η := by
@@ -208,10 +209,10 @@ private theorem geometricLength_modulePushforward_comp_closedSubspace_toNat_eq_f
       (hmemS z) (specializes_iff_mem_closure.mpr hcl)
   exact geometricLength_modulePushforward_toNat_eq_finsum D.site D.base D.base_mem
     (isDecentSpace_of_isClosedSubspace D.site D.base D.base_mem
-      (D.isDecentSpace_of_isGood sX hX) Z.2)
+      (D.isDecentSpace_of_isGood sX hX) Z.property)
     (D.isDecentSpace_of_isGood sY hY) (hasEtaleLocalProperty_isLocallyNoetherian_of_isGood D sY hY)
     g hg G η hfin hmax ybar hybar _
-    (canonicalGeometricPoint_image D.site D.base D.base_mem Z.1.toFunctor)
+    (canonicalGeometricPoint_image D.site D.base D.base_mem Z.val.toFunctor)
 
 /-- Pushing a fibre sum over a closed subspace `i : Z → X` with `F ≅ i_*G` and `Supp(F) = i(Z)`
 forward along `i` gives the fibre sum of `length_x(F) · [κ(x) : κ(y)]` over `Supp(F)`. -/
@@ -221,47 +222,47 @@ private theorem finsum_closedSubspace_fibre_eq_finsum_moduleSupport_fibre (f : X
     (γX : points D.site D.base D.base_mem X → GeometricPoint D.site D.base D.base_mem X)
     (hγX : ∀ x, (γX x).LiesOver x)
     (Z : ClosedSubspaces D.site D.base D.base_mem X)
-    (G : Modules.{u, u} D.site D.base D.base_mem Z.1.toFunctor Z.2.1)
+    (G : Modules.{u, u} D.site D.base D.base_mem Z.val.toFunctor Z.property.1)
     (e : (modulePushforward D.site D.base D.base_mem
       (closedSubspaceInclusion D.site D.base D.base_mem ⟨X, hX.1⟩ Z)).obj G ≅ F)
     (hrange : moduleSupport D.site D.base D.base_mem hX.1 F =
-      Set.range (pointsMap D.site D.base D.base_mem Z.1.toFunctor Z.1.ι))
+      Set.range (pointsMap D.site D.base D.base_mem Z.val.toFunctor Z.val.ι))
     (y : points D.site D.base D.base_mem Y) :
-    ∑ᶠ z ∈ {z | pointsMap D.site D.base D.base_mem Z.1.toFunctor (Z.1.ι ≫ f) z = y},
+    ∑ᶠ z ∈ {z | pointsMap D.site D.base D.base_mem Z.val.toFunctor (Z.val.ι ≫ f) z = y},
         (geometricLength D.site D.base D.base_mem
           (closedSubspaceToSpace D.site D.base D.base_mem ⟨X, hX.1⟩ Z)
-          (canonicalGeometricPoint D.site D.base D.base_mem Z.1.toFunctor z) G).toNat *
+          (canonicalGeometricPoint D.site D.base D.base_mem Z.val.toFunctor z) G).toNat *
         residueFieldDegreeAt D.site D.base D.base_mem hY.1
           (isDecentSpace_of_isClosedSubspace D.site D.base D.base_mem
-            (D.isDecentSpace_of_isGood sX hX) Z.2)
-          (D.isDecentSpace_of_isGood sY hY) (Z.1.ι ≫ f) z =
+            (D.isDecentSpace_of_isGood sX hX) Z.property)
+          (D.isDecentSpace_of_isGood sY hY) (Z.val.ι ≫ f) z =
       ∑ᶠ x ∈ {x | pointsMap D.site D.base D.base_mem X f x = y ∧
         x ∈ moduleSupport D.site D.base D.base_mem hX.1 F},
         (geometricLength D.site D.base D.base_mem ⟨X, hX.1⟩ (γX x) F).toNat *
           cycleResidueDegree D sX hX sY hY f x := by
   have hXdec := D.isDecentSpace_of_isGood sX hX
-  have hZdec := isDecentSpace_of_isClosedSubspace D.site D.base D.base_mem hXdec Z.2
-  have hgz (z) := pointsMap_comp_apply D.site D.base D.base_mem Z.1.ι f z
-  refine finsum_mem_eq_of_bijOn (pointsMap D.site D.base D.base_mem Z.1.toFunctor Z.1.ι)
+  have hZdec := isDecentSpace_of_isClosedSubspace D.site D.base D.base_mem hXdec Z.property
+  have hgz (z) := pointsMap_comp_apply D.site D.base D.base_mem Z.val.ι f z
+  refine finsum_mem_eq_of_bijOn (pointsMap D.site D.base D.base_mem Z.val.toFunctor Z.val.ι)
     ⟨fun z hz => ⟨(hgz z).symm.trans hz, hrange ▸ ⟨z, rfl⟩⟩,
-      (pointsMap_injective_of_mono D.site D.base D.base_mem Z.1.ι).injOn, fun x hx => ?_⟩
+      (pointsMap_injective_of_mono D.site D.base D.base_mem Z.val.ι).injOn, fun x hx => ?_⟩
     fun z _ => ?_
   · obtain ⟨z, rfl⟩ : x ∈ Set.range _ := hrange ▸ hx.2
     exact ⟨z, (hgz z).trans hx.1, rfl⟩
   · have hlen : geometricLength D.site D.base D.base_mem
           (closedSubspaceToSpace D.site D.base D.base_mem ⟨X, hX.1⟩ Z)
-          (canonicalGeometricPoint D.site D.base D.base_mem Z.1.toFunctor z) G =
+          (canonicalGeometricPoint D.site D.base D.base_mem Z.val.toFunctor z) G =
         geometricLength D.site D.base D.base_mem ⟨X, hX.1⟩
-          (γX (pointsMap D.site D.base D.base_mem _ Z.1.ι z)) F := by
+          (γX (pointsMap D.site D.base D.base_mem _ Z.val.ι z)) F := by
       rw [← geometricLength_modulePushforward_of_isClosedImmersion D.site D.base D.base_mem
-        (closedSubspaceInclusion D.site D.base D.base_mem ⟨X, hX.1⟩ Z) Z.2.2 _ G,
+        (closedSubspaceInclusion D.site D.base D.base_mem ⟨X, hX.1⟩ Z) Z.property.2 _ G,
         geometricLength_eq_of_iso D.site D.base D.base_mem _ _ e]
       refine geometricLength_eq_of_image_eq D.site D.base D.base_mem hX.1 _ _ ?_ F
       rw [geometricPointMap_image, canonicalGeometricPoint_image, hγX]
       rfl
     rw [hlen, residueFieldDegreeAt_comp D.site D.base D.base_mem hX.1 hY.1 hZdec hXdec
-      (D.isDecentSpace_of_isGood sY hY) Z.1.ι f z,
-      residueFieldDegreeAt_eq_one_of_mono D.site D.base D.base_mem hX.1 hZdec hXdec Z.1.ι z,
+      (D.isDecentSpace_of_isGood sY hY) Z.val.ι f z,
+      residueFieldDegreeAt_eq_one_of_mono D.site D.base D.base_mem hX.1 hZdec hXdec Z.val.ι z,
       one_mul]
     rfl
 
@@ -302,11 +303,11 @@ theorem geometricLength_directImageModule_toNat_eq_finsum {f : X ⟶ Y} (hfB : f
   let Zc : ClosedSubspaces D.site D.base D.base_mem X :=
     ⟨schemeTheoreticSupport D.site D.base D.base_mem XA F, hZ⟩
   let i := closedSubspaceInclusion D.site D.base D.base_mem XA Zc
-  have : IsCoherent D.site D.base D.base_mem Zc.1.toFunctor Zc.2.1 G :=
+  have : IsCoherent D.site D.base D.base_mem Zc.val.toFunctor Zc.property.1 G :=
     isCoherent_module_on_schemeTheoreticSupport D.site D.base D.base_mem XA
       (hasEtaleLocalProperty_isLocallyNoetherian_of_isGood D sX hX) F hZ G hGqc e
   have hrange : moduleSupport D.site D.base D.base_mem hX.1 F =
-      Set.range (pointsMap D.site D.base D.base_mem Zc.1.toFunctor Zc.1.ι) :=
+      Set.range (pointsMap D.site D.base D.base_mem Zc.val.toFunctor Zc.val.ι) :=
     supportOfSheaf_eq_range_pointsMap_schemeTheoreticSupport D.site D.base D.base_mem XA F
       inferInstance hftS
   let e2 : directImageModule D hX.1 hY.1 f F ≅

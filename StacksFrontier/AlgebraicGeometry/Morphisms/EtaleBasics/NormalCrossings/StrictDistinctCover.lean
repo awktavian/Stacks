@@ -103,8 +103,8 @@ public theorem exists_tupleOpens_cover_fibrePowerDistinctOpens
     (hU : (U : Set (fibrePower ν₀ (n + 1))) = fibrePowerDistinctLocus ν₀ (n + 1)) :
     ∃ V : {t : Fin (n + 1) → ι // Function.Injective t} → U.toScheme.Opens,
       iSup V = ⊤ ∧
-      ∀ a, ∃ e : (V a).toScheme ≅ (⨆ k, I (a.1 k)).subscheme,
-        e.hom ≫ (⨆ k, I (a.1 k)).subschemeι =
+      ∀ a, ∃ e : (V a).toScheme ≅ (⨆ k, I (a.val k)).subscheme,
+        e.hom ≫ (⨆ k, I (a.val k)).subschemeι =
           (V a).ι ≫ U.ι ≫ fibrePowerProj ν₀ (n + 1) ≫ m := by
   -- the identification of the fibre power of `ν₀ ≫ m` with that of `ν₀`
   set E := fibrePowerMonoIso ν₀ m n with hE
@@ -131,12 +131,12 @@ public theorem exists_tupleOpens_cover_fibrePowerDistinctOpens
     simp
   -- the opens of the cover
   have hPsub : ∀ a : {t : Fin (n + 1) → ι // Function.Injective t},
-      (fibrePowerTupleOpens (ν₀ ≫ m) ε (n + 1) a.1 :
+      (fibrePowerTupleOpens (ν₀ ≫ m) ε (n + 1) a.val :
         Set (fibrePower (ν₀ ≫ m) (n + 1))) ⊆ Set.range G.base := by
     intro a
     rw [hGrange, hWset]
-    exact fibrePowerTupleOpens_subset_distinctLocus (ν₀ ≫ m) ε hdisj (n + 1) a.1 a.2
-  refine ⟨fun a => G ⁻¹ᵁ fibrePowerTupleOpens (ν₀ ≫ m) ε (n + 1) a.1, ?_, ?_⟩
+    exact fibrePowerTupleOpens_subset_distinctLocus (ν₀ ≫ m) ε hdisj (n + 1) a.val a.property
+  refine ⟨fun a => G ⁻¹ᵁ fibrePowerTupleOpens (ν₀ ≫ m) ε (n + 1) a.val, ?_, ?_⟩
   · refine TopologicalSpace.Opens.ext ?_
     rw [TopologicalSpace.Opens.coe_top, TopologicalSpace.Opens.coe_iSup, Set.eq_univ_iff_forall]
     intro z
@@ -147,12 +147,12 @@ public theorem exists_tupleOpens_cover_fibrePowerDistinctOpens
     obtain ⟨t, ht⟩ := exists_mem_fibrePowerTupleOpens (ν₀ ≫ m) ε hcover (n + 1) (G.base z)
     exact ⟨⟨t, injective_of_mem_fibrePowerDistinctLocus (ν₀ ≫ m) ε (n + 1) t _ ht hzd⟩, ht⟩
   · intro a
-    obtain ⟨e₂, h₂⟩ := exists_iso_fibrePowerTupleOpens (ν₀ ≫ m) ε I hI (n + 1) a.1
+    obtain ⟨e₂, h₂⟩ := exists_iso_fibrePowerTupleOpens (ν₀ ≫ m) ε I hI (n + 1) a.val
     refine ⟨(openImmersionPreimageIsoOfSubsetRange G
-      (fibrePowerTupleOpens (ν₀ ≫ m) ε (n + 1) a.1) (hPsub a)).trans e₂, ?_⟩
+      (fibrePowerTupleOpens (ν₀ ≫ m) ε (n + 1) a.val) (hPsub a)).trans e₂, ?_⟩
     rw [Iso.trans_hom, Category.assoc, h₂, ← hGproj,
       ← openImmersionPreimageIsoOfSubsetRange_hom_ι_assoc G
-        (fibrePowerTupleOpens (ν₀ ≫ m) ε (n + 1) a.1) (hPsub a)
+        (fibrePowerTupleOpens (ν₀ ≫ m) ε (n + 1) a.val) (hPsub a)
         (fibrePowerProj (ν₀ ≫ m) (n + 1))]
 
 end TupleCover
@@ -203,9 +203,9 @@ public theorem exists_componentIntersection_cover_normalizationDistinct
     (fun C => ⟨Iso.refl _, by simpa using (hεcomp C).symm⟩) n
     (normalizationDistinctOpens D (n + 1)) rfl
   refine ⟨{t : Fin (n + 1) → irreducibleComponents D.subscheme // Function.Injective t},
-    V, hVtop, fun a => ⟨Finset.image a.1 Finset.univ, ?_, ?_⟩⟩
-  · simp [Finset.card_image_of_injective _ a.2]
-  · rw [← iSup_componentIdeal_eq_componentIntersection_image D a.1]
+    V, hVtop, fun a => ⟨Finset.image a.val Finset.univ, ?_, ?_⟩⟩
+  · simp [Finset.card_image_of_injective _ a.property]
+  · rw [← iSup_componentIdeal_eq_componentIntersection_image D a.val]
     exact hV a
 
 end Stacks.Divisors

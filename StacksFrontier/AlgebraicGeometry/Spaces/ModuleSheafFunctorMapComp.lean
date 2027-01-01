@@ -195,9 +195,9 @@ same category that `CategoryTheory.Sheaf.moduleSheafFunctor` carries.  The forme
 the arrows of the sequence of Stacks 03M8 are written in, and without the ascription this
 left-hand side cannot be found in any goal about them; see this file's implementation notes. -/
 theorem moduleSheafFunctor_map_modulePushforward_comp (f : X ⟶ Y)
-    {M N : Modules.{u, u} B S hS X.1 X.2}
+    {M N : Modules.{u, u} B S hS X.obj X.property}
     (a : (modulePushforward B S hS f).obj M ⟶ (modulePushforward B S hS f).obj N)
-    {Q : Modules.{u, u} B S hS Y.1 Y.2} (κ : (modulePushforward B S hS f).obj N ⟶ Q) :
+    {Q : Modules.{u, u} B S hS Y.obj Y.property} (κ : (modulePushforward B S hS f).obj N ⟶ Q) :
     (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Y)).map
         ((a ≫ κ : (modulePushforward B S hS f).obj M ⟶ Q)) =
       (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Y)).map a ≫
@@ -221,8 +221,8 @@ two factors variable this `rfl` is checked in under a second, and with them the 
 of the first arrow of Stacks 03M8 the same conversion exhausts the kernel's budget.  See this
 file's implementation notes. -/
 theorem moduleSheafFunctor_modulePushforward_comp_mid (f : X ⟶ Y)
-    {M N : Modules.{u, u} B S hS X.1 X.2}
-    {Z : Sheaf (SmallEtale.topology B S hS Y.1) (Type u)}
+    {M N : Modules.{u, u} B S hS X.obj X.property}
+    {Z : Sheaf (SmallEtale.topology B S hS Y.obj) (Type u)}
     (a : (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Y)).obj
           ((modulePushforward B S hS f).obj M) ⟶
         (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Y)).obj
@@ -248,9 +248,9 @@ factor comparisons; and `hβ` names the resulting composite, so that the one `mo
 image crossing is performed here, at variable modules, where it is affordable.  See this file's
 implementation notes, and its "What is not done" for the one conversion this still leaves at the
 first arrow of Stacks 03M8. -/
-theorem moduleSheafFunctor_map_eq_comp (f : X ⟶ Y) {M N : Modules.{u, u} B S hS X.1 X.2}
+theorem moduleSheafFunctor_map_eq_comp (f : X ⟶ Y) {M N : Modules.{u, u} B S hS X.obj X.property}
     (a : (modulePushforward B S hS f).obj M ⟶ (modulePushforward B S hS f).obj N)
-    {Q : Modules.{u, u} B S hS Y.1 Y.2} (κ : (modulePushforward B S hS f).obj N ⟶ Q)
+    {Q : Modules.{u, u} B S hS Y.obj Y.property} (κ : (modulePushforward B S hS f).obj N ⟶ Q)
     {α : (modulePushforward B S hS f).obj M ⟶ Q} (hα : α = a ≫ κ)
     {a' : (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Y)).obj
           ((modulePushforward B S hS f).obj M) ⟶
@@ -287,7 +287,7 @@ source and target crossings to check — the ones
 `AlgebraicGeometry.Space.moduleSheafChartDirectImageUnitArrowModuleEnds_eq` already spends.  It is
 the shape `AlgebraicGeometry.Space.moduleSheafFunctor_map_eq_comp` wants its `β` in. -/
 theorem moduleSheafChartDirectImageUnitArrowModuleEnds_eq_comp (f : X ⟶ Y) {τ : U ⟶ X}
-    (hτ : IsEtale B S hS τ.hom) (F : Modules.{u, u} B S hS X.1 X.2) :
+    (hτ : IsEtale B S hS τ.hom) (F : Modules.{u, u} B S hS X.obj X.property) :
     moduleSheafChartDirectImageUnitArrowModuleEnds B S hS f hτ F =
       (smallEtaleDirectImage B S hS f).map (moduleSheafRestrictionUnitApp B S hS τ hτ F) ≫
         (smallToposMorphismTypeU_comp B S hS τ f).hom.app

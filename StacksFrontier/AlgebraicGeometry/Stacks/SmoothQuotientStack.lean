@@ -223,7 +223,7 @@ theorem representingMap_quotientStackModelProjection_comp
         (quotientStackModelProjection.{u, w} B S hS A H 𝒳 e ≫
           quotientStackModelToBaseOfGroupoid.{u, w} B S hS A H 𝒳 e).hom =
       H.objectsToBase.hom := by
-  have hbase : (associatedMap B S hS H.objectsToBase.hom).1.hom =
+  have hbase : (associatedMap B S hS H.objectsToBase.hom).val.hom =
       BasedFunctor.comp (quotientStackProjection H) (quotientStackToBase H) :=
     (quotientStackProjection_comp_toBase H).symm
   have hα : ∀ x : (algebraicSpaceStack.{u, w} B S hS

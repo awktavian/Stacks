@@ -119,18 +119,18 @@ functoriality of `AlgebraicGeometry.SmallEtale.toScheme`. -/
 theorem baseChangeHomEquivSolutions_naturality
     {U U' : SmallEtale B X.obj X.property} (k : U' ⟶ U)
     (a : U ⟶ (smallEtaleBaseChange B f).obj V) (i : Fin n) :
-    (SmallEtale.baseChangeHomEquivSolutions B f V U' pres (k ≫ a)).1 i =
+    (SmallEtale.baseChangeHomEquivSolutions B f V U' pres (k ≫ a)).val i =
       ((SmallEtale.toScheme B X.obj X.property).map k).appTop.hom
-        ((SmallEtale.baseChangeHomEquivSolutions B f V U pres a).1 i) := by
-  have hcoe : (SmallEtale.baseChangeHomEquiv B f V U' (k ≫ a)).1 =
+        ((SmallEtale.baseChangeHomEquivSolutions B f V U pres a).val i) := by
+  have hcoe : (SmallEtale.baseChangeHomEquiv B f V U' (k ≫ a)).val =
       (SmallEtale.toScheme B X.obj X.property).map k ≫
-        (SmallEtale.baseChangeHomEquiv B f V U a).1 := by
+        (SmallEtale.baseChangeHomEquiv B f V U a).val := by
     rw [SmallEtale.baseChangeHomEquiv_apply_coe, SmallEtale.baseChangeHomEquiv_apply_coe,
       Functor.map_comp, Category.assoc]
-  show (homOverEquivSolutions _ _ _ _ P pres
-      (SmallEtale.baseChangeHomEquiv B f V U' (k ≫ a))).1 i =
+  change (homOverEquivSolutions _ _ _ _ P pres
+      (SmallEtale.baseChangeHomEquiv B f V U' (k ≫ a))).val i =
     ((SmallEtale.toScheme B X.obj X.property).map k).appTop.hom
-      ((homOverEquivSolutions _ _ _ _ P pres (SmallEtale.baseChangeHomEquiv B f V U a)).1 i)
+      ((homOverEquivSolutions _ _ _ _ P pres (SmallEtale.baseChangeHomEquiv B f V U a)).val i)
   rw [homOverEquivSolutions_apply_coe, homOverEquivSolutions_apply_coe, hcoe,
     Scheme.Hom.comp_appTop, ← Category.assoc, CommRingCat.hom_comp, RingHom.comp_apply]
 

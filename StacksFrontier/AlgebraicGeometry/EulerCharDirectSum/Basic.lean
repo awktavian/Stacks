@@ -218,7 +218,7 @@ theorem nonempty_cohomologyOverField_biprod_linearEquiv (A B : X.Modules) (m : �
       (cohomologyOverFieldMap k f (biprod.snd : A ⊞ B ⟶ B) m).hom := fun y =>
     ⟨(cohomologyOverFieldMap k f (biprod.inr : B ⟶ A ⊞ B) m).hom y,
       congrFun (congrArg (fun l : _ →ₗ[k] _ => (l : _ → _)) hsect) y⟩
-  exact ⟨(((hab m).splitInjectiveEquiv hsurj) ⟨_, hretr⟩).1⟩
+  exact ⟨(((hab m).splitInjectiveEquiv hsurj) ⟨_, hretr⟩).val⟩
 
 /-- **The cohomology of a power is the power of the cohomology**, as `k`-vector spaces, with no
 hypothesis on `f` or on the module. -/

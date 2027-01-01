@@ -29,8 +29,8 @@ pushouts (`Stacks.Pushout.IsMilnorCube`).  Then on the sections over `W`:
   flat over `B` and `A'` are flat over `B'`.
 
 These are the module statements of Stacks 07RW over the cube
-(`StacksFrontier/AlgebraicGeometry/Spaces/Pushouts/ThickeningPushoutChartAlgebra.lean`), read through
-the description of the sections of the glued module as compatible pairs
+(`StacksFrontier/AlgebraicGeometry/Spaces/Pushouts/ThickeningPushoutChartAlgebra.lean`), read
+through the description of the sections of the glued module as compatible pairs
 (`StacksFrontier/AlgebraicGeometry/Spaces/Pushouts/ThickeningPushoutGlueSections.lean`) and the base
 change description of the sections of an inverse image over affine charts (Stacks 083K).
 
@@ -69,18 +69,18 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
     (ha : yoneda.relativelyRepresentable a.hom) (hu' : yoneda.relativelyRepresentable u'.hom)
     (htv : yoneda.relativelyRepresentable (t ≫ v).hom)
     (hau : yoneda.relativelyRepresentable (a ≫ u').hom)
-    (W : SmallEtale B S hS V'.1)
+    (W : SmallEtale B S hS V'.obj)
 
 /-- The pullback of functions from `W_V` to `W_U`. -/
 abbrev cubeTargetRestrict :
-    chartRing B S hS V.1 V.2 ((smallBaseChange B S hS v hv).obj W) →+*
-      chartRing B S hS U.1 U.2 ((smallBaseChange B S hS (t ≫ v) htv).obj W) :=
+    chartRing B S hS V.obj V.property ((smallBaseChange B S hS v hv).obj W) →+*
+      chartRing B S hS U.obj U.property ((smallBaseChange B S hS (t ≫ v) htv).obj W) :=
   chartDiagramRestrict B S hS t (targetDiagram t v ht hv htv W)
 
 /-- The pullback of functions from `W_{U'}` to `W_U`. -/
 abbrev cubeAmbientRestrict :
-    chartRing B S hS U'.1 U'.2 ((smallBaseChange B S hS u' hu').obj W) →+*
-      chartRing B S hS U.1 U.2 ((smallBaseChange B S hS (t ≫ v) htv).obj W) :=
+    chartRing B S hS U'.obj U'.property ((smallBaseChange B S hS u' hu').obj W) →+*
+      chartRing B S hS U.obj U.property ((smallBaseChange B S hS (t ≫ v) htv).obj W) :=
   chartDiagramRestrict B S hS a (ambientDiagram t v a u' h ha hu' htv hau W)
 
 variable (T : SquareTriple t a) (hG : T.target.IsQuasicoherentOnSite)
@@ -91,10 +91,10 @@ variable (T : SquareTriple t a) (hG : T.target.IsQuasicoherentOnSite)
 
 /-- The isomorphism of a triple, on the sections over `W_U`. -/
 def glueComparisonIso :
-    ModuleCat.of (chartRing B S hS U.1 U.2 ((smallBaseChange B S hS (t ≫ v) htv).obj W))
+    ModuleCat.of (chartRing B S hS U.obj U.property ((smallBaseChange B S hS (t ≫ v) htv).obj W))
         (((modulePullback B S hS t).obj T.target).val.obj
           (op ((smallBaseChange B S hS (t ≫ v) htv).obj W))) ≅
-      ModuleCat.of (chartRing B S hS U.1 U.2 ((smallBaseChange B S hS (t ≫ v) htv).obj W))
+      ModuleCat.of (chartRing B S hS U.obj U.property ((smallBaseChange B S hS (t ≫ v) htv).obj W))
         (((modulePullback B S hS a).obj T.ambient).val.obj
           (op ((smallBaseChange B S hS (t ≫ v) htv).obj W))) :=
   (LinearEquiv.ofBijective (T.comparison.hom.val.app
@@ -143,11 +143,11 @@ theorem glueGamma_hom_one_tmul_eq_iff
     (x : T.target.val.obj (op ((smallBaseChange B S hS v hv).obj W)))
     (y : T.ambient.val.obj (op ((smallBaseChange B S hS u' hu').obj W))) :
     (glueGamma t v a u' h ht hv ha hu' htv hau W T hG hF hWV hWU' hWU).hom
-        ((1 : chartRing B S hS U.1 U.2 ((smallBaseChange B S hS (t ≫ v) htv).obj W)) ⊗ₜ[
-          chartRing B S hS V.1 V.2 ((smallBaseChange B S hS v hv).obj W),
+        ((1 : chartRing B S hS U.obj U.property ((smallBaseChange B S hS (t ≫ v) htv).obj W)) ⊗ₜ[
+          chartRing B S hS V.obj V.property ((smallBaseChange B S hS v hv).obj W),
           cubeTargetRestrict t v ht hv htv W] x) =
-      (1 : chartRing B S hS U.1 U.2 ((smallBaseChange B S hS (t ≫ v) htv).obj W)) ⊗ₜ[
-          chartRing B S hS U'.1 U'.2 ((smallBaseChange B S hS u' hu').obj W),
+      (1 : chartRing B S hS U.obj U.property ((smallBaseChange B S hS (t ≫ v) htv).obj W)) ⊗ₜ[
+          chartRing B S hS U'.obj U'.property ((smallBaseChange B S hS u' hu').obj W),
           cubeAmbientRestrict t v a u' h ha hu' htv hau W] y ↔
       T.comparison.hom.val.app _
           (modulePullbackChartSection B S hS t T.target (targetDiagram t v ht hv htv W) x) =
@@ -158,8 +158,8 @@ theorem glueGamma_hom_one_tmul_eq_iff
   set ba := chartBaseChangeIso B S hS a T.ambient (ambientDiagram t v a u' h ha hu' htv hau W)
       (bijective_ambientBaseChange t v a u' h ha hu' htv hau W T hF hWU' hWU) with hba
   have e1 : (glueGamma t v a u' h ht hv ha hu' htv hau W T hG hF hWV hWU' hWU).hom
-      ((1 : chartRing B S hS U.1 U.2 ((smallBaseChange B S hS (t ≫ v) htv).obj W)) ⊗ₜ[
-          chartRing B S hS V.1 V.2 ((smallBaseChange B S hS v hv).obj W),
+      ((1 : chartRing B S hS U.obj U.property ((smallBaseChange B S hS (t ≫ v) htv).obj W)) ⊗ₜ[
+          chartRing B S hS V.obj V.property ((smallBaseChange B S hS v hv).obj W),
           cubeTargetRestrict t v ht hv htv W] x) =
       ba.inv (T.comparison.hom.val.app _
         (modulePullbackChartSection B S hS t T.target (targetDiagram t v ht hv htv W) x)) := by
@@ -167,8 +167,8 @@ theorem glueGamma_hom_one_tmul_eq_iff
     exact congrArg (fun z => ba.inv ((glueComparisonIso t v a htv W T).hom z))
       (chartBaseChangeIso_hom_one_tmul B S hS t T.target (targetDiagram t v ht hv htv W)
         (bijective_targetBaseChange t v a ht hv htv W T hG hWV hWU) x)
-  have e2 : (1 : chartRing B S hS U.1 U.2 ((smallBaseChange B S hS (t ≫ v) htv).obj W)) ⊗ₜ[
-          chartRing B S hS U'.1 U'.2 ((smallBaseChange B S hS u' hu').obj W),
+  have e2 : (1 : chartRing B S hS U.obj U.property ((smallBaseChange B S hS (t ≫ v) htv).obj W)) ⊗ₜ[
+          chartRing B S hS U'.obj U'.property ((smallBaseChange B S hS u' hu').obj W),
           cubeAmbientRestrict t v a u' h ha hu' htv hau W] y =
       ba.inv (modulePullbackChartSection B S hS a T.ambient
           (ambientDiagram t v a u' h ha hu' htv hau W) y) :=
@@ -215,7 +215,7 @@ theorem gluePr₂_add (p q : ((TripleGluing.glueFunctor (qV := modulePushforward
 
 /-- The first coordinate of `d • p` is the restriction of `d` to `W_V` acting on the first
 coordinate of `p`. -/
-theorem gluePr₁_smul (d : chartRing B S hS V'.1 V'.2 W)
+theorem gluePr₁_smul (d : chartRing B S hS V'.obj V'.property W)
     (p : ((TripleGluing.glueFunctor (qV := modulePushforward B S hS v)
     (qA := modulePushforward B S hS u') (modulePullbackAdjunction B S hS t)
     (modulePullbackAdjunction B S hS a) (modulePushforwardCompIso B S hS t v)
@@ -231,7 +231,7 @@ theorem gluePr₁_smul (d : chartRing B S hS V'.1 V'.2 W)
 
 /-- The second coordinate of `d • p` is the restriction of `d` to `W_{U'}` acting on the second
 coordinate of `p`. -/
-theorem gluePr₂_smul (d : chartRing B S hS V'.1 V'.2 W)
+theorem gluePr₂_smul (d : chartRing B S hS V'.obj V'.property W)
     (p : ((TripleGluing.glueFunctor (qV := modulePushforward B S hS v)
     (qA := modulePushforward B S hS u') (modulePullbackAdjunction B S hS t)
     (modulePullbackAdjunction B S hS a) (modulePushforwardCompIso B S hS t v)
@@ -252,9 +252,10 @@ private theorem glueGamma_one_tmul_gluePr (p : ((TripleGluing.glueFunctor
     (modulePushforwardCompIso B S hS t v) (compTransport a u' (t ≫ v) h)).obj T).val.obj
     (op W)) :
     (glueGamma t v a u' h ht hv ha hu' htv hau W T hG hF hWV hWU' hWU).hom
-        ((1 : chartRing B S hS U.1 U.2 _) ⊗ₜ[_,cubeTargetRestrict t v ht hv htv W]
+        ((1 : chartRing B S hS U.obj U.property _) ⊗ₜ[_,cubeTargetRestrict t v ht hv htv W]
           gluePr₁ t v a u' h hv T W p) =
-      (1 : chartRing B S hS U.1 U.2 _) ⊗ₜ[_,cubeAmbientRestrict t v a u' h ha hu' htv hau W]
+      (1 : chartRing B S hS U.obj U.property _) ⊗ₜ[_,cubeAmbientRestrict t v a u' h ha hu'
+          htv hau W]
         gluePr₂ t v a u' h hu' T W p :=
   (glueGamma_hom_one_tmul_eq_iff t v a u' h ht hv ha hu' htv hau W T hG hF hWV hWU' hWU _ _).2
     (glue_sections_compat t v a u' h ht hv ha hu' htv hau T W p)
@@ -265,8 +266,9 @@ private theorem glue_exists_of_glueGamma
     (x : T.target.val.obj (op ((smallBaseChange B S hS v hv).obj W)))
     (y : T.ambient.val.obj (op ((smallBaseChange B S hS u' hu').obj W)))
     (hxy : (glueGamma t v a u' h ht hv ha hu' htv hau W T hG hF hWV hWU' hWU).hom
-        ((1 : chartRing B S hS U.1 U.2 _) ⊗ₜ[_,cubeTargetRestrict t v ht hv htv W] x) =
-      (1 : chartRing B S hS U.1 U.2 _) ⊗ₜ[_,cubeAmbientRestrict t v a u' h ha hu' htv hau W] y) :
+        ((1 : chartRing B S hS U.obj U.property _) ⊗ₜ[_,cubeTargetRestrict t v ht hv htv W] x) =
+      (1 : chartRing B S hS U.obj U.property _)
+          ⊗ₜ[_,cubeAmbientRestrict t v a u' h ha hu' htv hau W] y) :
     ∃ p : ((TripleGluing.glueFunctor (qV := modulePushforward B S hS v)
       (qA := modulePushforward B S hS u') (modulePullbackAdjunction B S hS t)
       (modulePullbackAdjunction B S hS a) (modulePushforwardCompIso B S hS t v)
@@ -282,10 +284,10 @@ section Cube
 
 variable {B' B₀ A' A₀ : Type u} [CommRing B'] [CommRing B₀] [CommRing A'] [CommRing A₀]
     {bB : B' →+* B₀} {bA' : B' →+* A'} {tB : B₀ →+* A₀} {tA' : A' →+* A₀}
-    {σ : B' →+* chartRing B S hS V'.1 V'.2 W}
-    {σB : B₀ →+* chartRing B S hS V.1 V.2 ((smallBaseChange B S hS v hv).obj W)}
-    {σA' : A' →+* chartRing B S hS U'.1 U'.2 ((smallBaseChange B S hS u' hu').obj W)}
-    {σA : A₀ →+* chartRing B S hS U.1 U.2 ((smallBaseChange B S hS (t ≫ v) htv).obj W)}
+    {σ : B' →+* chartRing B S hS V'.obj V'.property W}
+    {σB : B₀ →+* chartRing B S hS V.obj V.property ((smallBaseChange B S hS v hv).obj W)}
+    {σA' : A' →+* chartRing B S hS U'.obj U'.property ((smallBaseChange B S hS u' hu').obj W)}
+    {σA : A₀ →+* chartRing B S hS U.obj U.property ((smallBaseChange B S hS (t ≫ v) htv).obj W)}
     (hcube : Stacks.Pushout.IsMilnorCube bB bA' tB tA' σ σB σA' σA
       (baseChangeChartRestrict B S hS v hv W) (baseChangeChartRestrict B S hS u' hu' W)
       (cubeTargetRestrict t v ht hv htv W) (cubeAmbientRestrict t v a u' h ha hu' htv hau W))
@@ -294,23 +296,24 @@ include hcube hG hF hWV hWU' hWU in
 /-- **The unit of Stacks 07RW for the glued module of a triple over a cube**: a map into the
 sections of the glued module over `W` out of a module flat over `B'`, which sends `m` to the pair
 of its two base changes, is bijective. -/
-theorem bijective_glue_of_isMilnorCube (N : ModuleCat.{u} (chartRing B S hS V'.1 V'.2 W))
+theorem bijective_glue_of_isMilnorCube (N : ModuleCat.{u} (chartRing B S hS V'.obj V'.property W))
     (hN : @Module.Flat B' N _ _ (Module.compHom N σ))
     (aff₁ : (ModuleCat.extendScalars (baseChangeChartRestrict B S hS v hv W)).obj N ≅
       ModuleCat.of _ (T.target.val.obj (op ((smallBaseChange B S hS v hv).obj W))))
     (aff₂ : (ModuleCat.extendScalars (baseChangeChartRestrict B S hS u' hu' W)).obj N ≅
       ModuleCat.of _ (T.ambient.val.obj (op ((smallBaseChange B S hS u' hu').obj W))))
-    (μ : N →ₗ[chartRing B S hS V'.1 V'.2 W] ((TripleGluing.glueFunctor
+    (μ : N →ₗ[chartRing B S hS V'.obj V'.property W] ((TripleGluing.glueFunctor
       (qV := modulePushforward B S hS v)
     (qA := modulePushforward B S hS u') (modulePullbackAdjunction B S hS t)
     (modulePullbackAdjunction B S hS a) (modulePushforwardCompIso B S hS t v)
     (compTransport a u' (t ≫ v) h)).obj T).val.obj (op W))
-    (hμ₁ : ∀ m, gluePr₁ t v a u' h hv T W (μ m) = aff₁.hom ((1 : chartRing B S hS V.1 V.2
+    (hμ₁ : ∀ m, gluePr₁ t v a u' h hv T W (μ m) = aff₁.hom ((1 : chartRing B S hS V.obj V.property
       ((smallBaseChange B S hS v hv).obj W))
-        ⊗ₜ[chartRing B S hS V'.1 V'.2 W,baseChangeChartRestrict B S hS v hv W] m))
-    (hμ₂ : ∀ m, gluePr₂ t v a u' h hu' T W (μ m) = aff₂.hom ((1 : chartRing B S hS U'.1 U'.2
+        ⊗ₜ[chartRing B S hS V'.obj V'.property W,baseChangeChartRestrict B S hS v hv W] m))
+    (hμ₂ : ∀ m,
+        gluePr₂ t v a u' h hu' T W (μ m) = aff₂.hom ((1 : chartRing B S hS U'.obj U'.property
       ((smallBaseChange B S hS u' hu').obj W))
-        ⊗ₜ[chartRing B S hS V'.1 V'.2 W,baseChangeChartRestrict B S hS u' hu' W] m)) :
+        ⊗ₜ[chartRing B S hS V'.obj V'.property W,baseChangeChartRestrict B S hS u' hu' W] m)) :
     Function.Bijective μ :=
   Stacks.Pushout.cube_unit_bijective hcube _ _
     (glueGamma t v a u' h ht hv ha hu' htv hau W T hG hF hWV hWU' hWU)
@@ -327,15 +330,16 @@ include hcube hG hF hWV hWU' hWU in
 out of the base change of the sections of the glued module to `W_V` into the sections of the
 first component of the triple, sending `1 ⊗ p` to the first coordinate of `p`, is bijective. -/
 theorem bijective_glue_counit_fst_of_isMilnorCube
-    (Q : ModuleCat.{u} (chartRing B S hS V.1 V.2 ((smallBaseChange B S hS v hv).obj W)))
+    (Q : ModuleCat.{u} (chartRing B S hS V.obj V.property ((smallBaseChange B S hS v hv).obj W)))
     (aff : (ModuleCat.extendScalars (baseChangeChartRestrict B S hS v hv W)).obj
       (ModuleCat.of _ (((TripleGluing.glueFunctor (qV := modulePushforward B S hS v)
     (qA := modulePushforward B S hS u') (modulePullbackAdjunction B S hS t)
     (modulePullbackAdjunction B S hS a) (modulePushforwardCompIso B S hS t v)
     (compTransport a u' (t ≫ v) h)).obj T).val.obj (op W))) ≅ Q)
     (c : Q ⟶ ModuleCat.of _ (T.target.val.obj (op ((smallBaseChange B S hS v hv).obj W))))
-    (hc : ∀ p, c (aff.hom ((1 : chartRing B S hS V.1 V.2 ((smallBaseChange B S hS v hv).obj W))
-      ⊗ₜ[chartRing B S hS V'.1 V'.2 W,baseChangeChartRestrict B S hS v hv W] p)) =
+    (hc : ∀ p,
+        c (aff.hom ((1 : chartRing B S hS V.obj V.property ((smallBaseChange B S hS v hv).obj W))
+      ⊗ₜ[chartRing B S hS V'.obj V'.property W,baseChangeChartRestrict B S hS v hv W] p)) =
         gluePr₁ t v a u' h hv T W p) :
     Function.Bijective c :=
   Stacks.Pushout.cube_counit_fst_bijective hcube _ _
@@ -351,16 +355,17 @@ theorem bijective_glue_counit_fst_of_isMilnorCube
 include hcube hG hF hWV hWU' hWU in
 /-- **The second component of the counit of Stacks 07RW for the glued module over a cube.** -/
 theorem bijective_glue_counit_snd_of_isMilnorCube
-    (Q : ModuleCat.{u} (chartRing B S hS U'.1 U'.2 ((smallBaseChange B S hS u' hu').obj W)))
+    (Q : ModuleCat.{u}
+        (chartRing B S hS U'.obj U'.property ((smallBaseChange B S hS u' hu').obj W)))
     (aff : (ModuleCat.extendScalars (baseChangeChartRestrict B S hS u' hu' W)).obj
       (ModuleCat.of _ (((TripleGluing.glueFunctor (qV := modulePushforward B S hS v)
     (qA := modulePushforward B S hS u') (modulePullbackAdjunction B S hS t)
     (modulePullbackAdjunction B S hS a) (modulePushforwardCompIso B S hS t v)
     (compTransport a u' (t ≫ v) h)).obj T).val.obj (op W))) ≅ Q)
     (c : Q ⟶ ModuleCat.of _ (T.ambient.val.obj (op ((smallBaseChange B S hS u' hu').obj W))))
-    (hc : ∀ p, c (aff.hom ((1 : chartRing B S hS U'.1 U'.2
+    (hc : ∀ p, c (aff.hom ((1 : chartRing B S hS U'.obj U'.property
       ((smallBaseChange B S hS u' hu').obj W))
-        ⊗ₜ[chartRing B S hS V'.1 V'.2 W,baseChangeChartRestrict B S hS u' hu' W] p)) =
+        ⊗ₜ[chartRing B S hS V'.obj V'.property W,baseChangeChartRestrict B S hS u' hu' W] p)) =
           gluePr₂ t v a u' h hu' T W p) :
     Function.Bijective c :=
   Stacks.Pushout.cube_counit_snd_bijective hcube _ _
@@ -399,11 +404,12 @@ include hcube hG hF hWV hWU' hWU in
 /-- **The sections of the glued module of a triple of modules with finite sections over a cube
 are finite** (Stacks 08IH, through Stacks 07RW). -/
 theorem finite_glue_of_isMilnorCube
-    (hGfin : Module.Finite (chartRing B S hS V.1 V.2 ((smallBaseChange B S hS v hv).obj W))
+    (hGfin : Module.Finite (chartRing B S hS V.obj V.property ((smallBaseChange B S hS v hv).obj W))
       (T.target.val.obj (op ((smallBaseChange B S hS v hv).obj W))))
-    (hFfin : Module.Finite (chartRing B S hS U'.1 U'.2 ((smallBaseChange B S hS u' hu').obj W))
+    (hFfin : Module.Finite
+        (chartRing B S hS U'.obj U'.property ((smallBaseChange B S hS u' hu').obj W))
       (T.ambient.val.obj (op ((smallBaseChange B S hS u' hu').obj W)))) :
-    Module.Finite (chartRing B S hS V'.1 V'.2 W) (((TripleGluing.glueFunctor
+    Module.Finite (chartRing B S hS V'.obj V'.property W) (((TripleGluing.glueFunctor
       (qV := modulePushforward B S hS v)
     (qA := modulePushforward B S hS u') (modulePullbackAdjunction B S hS t)
     (modulePullbackAdjunction B S hS a) (modulePushforwardCompIso B S hS t v)
@@ -425,17 +431,17 @@ presented sections over a cube whose ring map `B' ⟶ 𝒪(W)` is of finite pres
 presented** (Stacks 08KP, through Stacks 07RW). -/
 theorem finitePresentation_glue_of_isMilnorCube
     (hGfp : Module.FinitePresentation
-      (chartRing B S hS V.1 V.2 ((smallBaseChange B S hS v hv).obj W))
+      (chartRing B S hS V.obj V.property ((smallBaseChange B S hS v hv).obj W))
       (T.target.val.obj (op ((smallBaseChange B S hS v hv).obj W))))
     (hFfp : Module.FinitePresentation
-      (chartRing B S hS U'.1 U'.2 ((smallBaseChange B S hS u' hu').obj W))
+      (chartRing B S hS U'.obj U'.property ((smallBaseChange B S hS u' hu').obj W))
       (T.ambient.val.obj (op ((smallBaseChange B S hS u' hu').obj W))))
     (hGflat : @Module.Flat B₀ (T.target.val.obj (op ((smallBaseChange B S hS v hv).obj W))) _ _
       (Module.compHom _ σB))
     (hFflat : @Module.Flat A' (T.ambient.val.obj (op ((smallBaseChange B S hS u' hu').obj W))) _ _
       (Module.compHom _ σA'))
     (hσ : σ.FinitePresentation) :
-    Module.FinitePresentation (chartRing B S hS V'.1 V'.2 W)
+    Module.FinitePresentation (chartRing B S hS V'.obj V'.property W)
       (((TripleGluing.glueFunctor (qV := modulePushforward B S hS v)
     (qA := modulePushforward B S hS u') (modulePullbackAdjunction B S hS t)
     (modulePullbackAdjunction B S hS a) (modulePushforwardCompIso B S hS t v)
@@ -462,14 +468,14 @@ omit hG hF in
 include hWV hWU' hWU in
 /-- **The unit of the gluing adjunction is bijective over a chart carrying a Milnor cube**, for a
 quasi-coherent module whose sections over the chart are flat over the base of the cube. -/
-theorem bijective_squareUnit_app_of_isMilnorCube (M : Modules.{u, u} B S hS V'.1 V'.2)
+theorem bijective_squareUnit_app_of_isMilnorCube (M : Modules.{u, u} B S hS V'.obj V'.property)
     (hM : M.IsQuasicoherentOnSite) (hW : IsAffine (chartScheme W))
     {B' B₀ A' A₀ : Type u} [CommRing B'] [CommRing B₀] [CommRing A'] [CommRing A₀]
     {bB : B' →+* B₀} {bA' : B' →+* A'} {tB : B₀ →+* A₀} {tA' : A' →+* A₀}
-    {σ : B' →+* chartRing B S hS V'.1 V'.2 W}
-    {σB : B₀ →+* chartRing B S hS V.1 V.2 ((smallBaseChange B S hS v hv).obj W)}
-    {σA' : A' →+* chartRing B S hS U'.1 U'.2 ((smallBaseChange B S hS u' hu').obj W)}
-    {σA : A₀ →+* chartRing B S hS U.1 U.2 ((smallBaseChange B S hS (t ≫ v) htv).obj W)}
+    {σ : B' →+* chartRing B S hS V'.obj V'.property W}
+    {σB : B₀ →+* chartRing B S hS V.obj V.property ((smallBaseChange B S hS v hv).obj W)}
+    {σA' : A' →+* chartRing B S hS U'.obj U'.property ((smallBaseChange B S hS u' hu').obj W)}
+    {σA : A₀ →+* chartRing B S hS U.obj U.property ((smallBaseChange B S hS (t ≫ v) htv).obj W)}
     (hcube : Stacks.Pushout.IsMilnorCube bB bA' tB tA' σ σB σA' σA
       (baseChangeChartRestrict B S hS v hv W) (baseChangeChartRestrict B S hS u' hu' W)
       (cubeTargetRestrict t v ht hv htv W) (cubeAmbientRestrict t v a u' h ha hu' htv hau W))
@@ -531,10 +537,10 @@ theorem bijective_squareCounit_target_app_of_isMilnorCube
     (compTransport a u' (t ≫ v) h)).obj T).IsQuasicoherentOnSite) (hW : IsAffine (chartScheme W))
     {B' B₀ A' A₀ : Type u} [CommRing B'] [CommRing B₀] [CommRing A'] [CommRing A₀]
     {bB : B' →+* B₀} {bA' : B' →+* A'} {tB : B₀ →+* A₀} {tA' : A' →+* A₀}
-    {σ : B' →+* chartRing B S hS V'.1 V'.2 W}
-    {σB : B₀ →+* chartRing B S hS V.1 V.2 ((smallBaseChange B S hS v hv).obj W)}
-    {σA' : A' →+* chartRing B S hS U'.1 U'.2 ((smallBaseChange B S hS u' hu').obj W)}
-    {σA : A₀ →+* chartRing B S hS U.1 U.2 ((smallBaseChange B S hS (t ≫ v) htv).obj W)}
+    {σ : B' →+* chartRing B S hS V'.obj V'.property W}
+    {σB : B₀ →+* chartRing B S hS V.obj V.property ((smallBaseChange B S hS v hv).obj W)}
+    {σA' : A' →+* chartRing B S hS U'.obj U'.property ((smallBaseChange B S hS u' hu').obj W)}
+    {σA : A₀ →+* chartRing B S hS U.obj U.property ((smallBaseChange B S hS (t ≫ v) htv).obj W)}
     (hcube : Stacks.Pushout.IsMilnorCube bB bA' tB tA' σ σB σA' σA
       (baseChangeChartRestrict B S hS v hv W) (baseChangeChartRestrict B S hS u' hu' W)
       (cubeTargetRestrict t v ht hv htv W) (cubeAmbientRestrict t v a u' h ha hu' htv hau W)) :
@@ -605,10 +611,10 @@ theorem bijective_squareCounit_ambient_app_of_isMilnorCube
     (compTransport a u' (t ≫ v) h)).obj T).IsQuasicoherentOnSite) (hW : IsAffine (chartScheme W))
     {B' B₀ A' A₀ : Type u} [CommRing B'] [CommRing B₀] [CommRing A'] [CommRing A₀]
     {bB : B' →+* B₀} {bA' : B' →+* A'} {tB : B₀ →+* A₀} {tA' : A' →+* A₀}
-    {σ : B' →+* chartRing B S hS V'.1 V'.2 W}
-    {σB : B₀ →+* chartRing B S hS V.1 V.2 ((smallBaseChange B S hS v hv).obj W)}
-    {σA' : A' →+* chartRing B S hS U'.1 U'.2 ((smallBaseChange B S hS u' hu').obj W)}
-    {σA : A₀ →+* chartRing B S hS U.1 U.2 ((smallBaseChange B S hS (t ≫ v) htv).obj W)}
+    {σ : B' →+* chartRing B S hS V'.obj V'.property W}
+    {σB : B₀ →+* chartRing B S hS V.obj V.property ((smallBaseChange B S hS v hv).obj W)}
+    {σA' : A' →+* chartRing B S hS U'.obj U'.property ((smallBaseChange B S hS u' hu').obj W)}
+    {σA : A₀ →+* chartRing B S hS U.obj U.property ((smallBaseChange B S hS (t ≫ v) htv).obj W)}
     (hcube : Stacks.Pushout.IsMilnorCube bB bA' tB tA' σ σB σA' σA
       (baseChangeChartRestrict B S hS v hv W) (baseChangeChartRestrict B S hS u' hu' W)
       (cubeTargetRestrict t v ht hv htv W) (cubeAmbientRestrict t v a u' h ha hu' htv hau W)) :
@@ -685,7 +691,7 @@ theorem isQuasicoherentOnSite_glue (hvaff : IsAffineHom B S hS v.hom)
     (qA := modulePushforward B S hS u') (modulePullbackAdjunction B S hS t)
     (modulePullbackAdjunction B S hS a) (modulePushforwardCompIso B S hS t v)
     (compTransport a u' (t ≫ v) h)).obj T).IsQuasicoherentOnSite :=
-  isQuasicoherentOnSite_of_isPullback B S hS V'.1 V'.2
+  isQuasicoherentOnSite_of_isPullback B S hS V'.obj V'.property
     (TripleGluing.isPullback_glue (qV := modulePushforward B S hS v)
       (qA := modulePushforward B S hS u') (modulePullbackAdjunction B S hS t)
       (modulePullbackAdjunction B S hS a) (modulePushforwardCompIso B S hS t v)
@@ -713,34 +719,35 @@ theorem appTop_hom_comp {A₁ A₂ A₃ : BigFppfOver B S hS} (k₁ : A₁ ⟶ A
 /-- The base change of a chart along equal morphisms, followed by the cartesian projection. -/
 theorem toOver_map_eqToHom_smallBaseChange_snd {k k' : U ⟶ V'} (e : k = k')
     (hk : yoneda.relativelyRepresentable k.hom) (hk' : yoneda.relativelyRepresentable k'.hom) :
-    (SmallEtale.toOver B S hS U.1).map (eqToHom (smallBaseChange_obj_congr e hk hk' W)) ≫
-        hk'.snd W.1.hom = hk.snd W.1.hom := by
+    (SmallEtale.toOver B S hS U.obj).map (eqToHom (smallBaseChange_obj_congr e hk hk' W)) ≫
+        hk'.snd W.obj.hom = hk.snd W.obj.hom := by
   subst e
   obtain rfl : hk = hk' := rfl
   rw [eqToHom_refl]
-  exact (congrArg (· ≫ hk.snd W.1.hom) ((SmallEtale.toOver B S hS U.1).map_id _)).trans
+  exact (congrArg (· ≫ hk.snd W.obj.hom) ((SmallEtale.toOver B S hS U.obj).map_id _)).trans
     (Category.id_comp _)
 
 /-- The chart projection of `W_U` to `W` through `W_V`. -/
 theorem targetDiagram_g_comp :
-    (targetDiagram t v ht hv htv W).g ≫ hv.snd W.1.hom = htv.snd W.1.hom := by
-  change ((SmallEtale.toOver B S hS U.1).map
+    (targetDiagram t v ht hv htv W).g ≫ hv.snd W.obj.hom = htv.snd W.obj.hom := by
+  change ((SmallEtale.toOver B S hS U.obj).map
       (chartBaseChangeCompComparison B S hS t v ht hv htv W) ≫
-      ht.snd ((smallBaseChange B S hS v hv).obj W).1.hom) ≫ hv.snd W.1.hom = htv.snd W.1.hom
+      ht.snd ((smallBaseChange B S hS v hv).obj W).obj.hom) ≫ hv.snd W.obj.hom = htv.snd W.obj.hom
   exact (Category.assoc _ _ _).trans
     (toOver_map_chartBaseChangeCompComparison_comp_snd B S hS t v ht hv htv W)
 
 /-- The chart projection of `W_U` to `W` through `W_{U'}`. -/
 theorem ambientDiagram_g_comp :
-    (ambientDiagram t v a u' h ha hu' htv hau W).g ≫ hu'.snd W.1.hom = htv.snd W.1.hom := by
-  change ((SmallEtale.toOver B S hS U.1).map
+    (ambientDiagram t v a u' h ha hu' htv hau W).g ≫ hu'.snd W.obj.hom = htv.snd W.obj.hom := by
+  change ((SmallEtale.toOver B S hS U.obj).map
       (eqToHom (smallBaseChange_obj_congr h.symm htv hau W) ≫
         chartBaseChangeCompComparison B S hS a u' ha hu' hau W) ≫
-      ha.snd ((smallBaseChange B S hS u' hu').obj W).1.hom) ≫ hu'.snd W.1.hom = htv.snd W.1.hom
+      ha.snd ((smallBaseChange B S hS u' hu').obj
+          W).obj.hom) ≫ hu'.snd W.obj.hom = htv.snd W.obj.hom
   have e1 := toOver_map_chartBaseChangeCompComparison_comp_snd B S hS a u' ha hu' hau W
   have e2 := toOver_map_eqToHom_smallBaseChange_snd W h.symm htv hau
   exact (Category.assoc _ _ _).trans ((congrArg (· ≫ (ha.snd ((smallBaseChange B S hS u' hu').obj
-    W).1.hom ≫ hu'.snd W.1.hom)) ((SmallEtale.toOver B S hS U.1).map_comp _ _)).trans
+    W).obj.hom ≫ hu'.snd W.obj.hom)) ((SmallEtale.toOver B S hS U.obj).map_comp _ _)).trans
     ((Category.assoc _ _ _).trans ((congrArg _ e1).trans e2)))
 
 /-- The restriction from `W` to `W_U` through `W_V` is the restriction along the base change. -/
@@ -748,8 +755,8 @@ theorem cubeTargetRestrict_comp :
     (cubeTargetRestrict t v ht hv htv W).comp (baseChangeChartRestrict B S hS v hv W) =
       baseChangeChartRestrict B S hS (t ≫ v) htv W := by
   change ((BigFppfOver.toScheme B S hS).map (targetDiagram t v ht hv htv W).g).appTop.hom.comp
-      ((BigFppfOver.toScheme B S hS).map (hv.snd W.1.hom)).appTop.hom =
-    ((BigFppfOver.toScheme B S hS).map (htv.snd W.1.hom)).appTop.hom
+      ((BigFppfOver.toScheme B S hS).map (hv.snd W.obj.hom)).appTop.hom =
+    ((BigFppfOver.toScheme B S hS).map (htv.snd W.obj.hom)).appTop.hom
   exact (appTop_hom_comp _ _).trans (congrArg (fun k => ((BigFppfOver.toScheme B S hS).map
     k).appTop.hom) (targetDiagram_g_comp t v ht hv htv W))
 
@@ -761,8 +768,8 @@ theorem cubeAmbientRestrict_comp :
       baseChangeChartRestrict B S hS (t ≫ v) htv W := by
   change ((BigFppfOver.toScheme B S hS).map
       (ambientDiagram t v a u' h ha hu' htv hau W).g).appTop.hom.comp
-      ((BigFppfOver.toScheme B S hS).map (hu'.snd W.1.hom)).appTop.hom =
-    ((BigFppfOver.toScheme B S hS).map (htv.snd W.1.hom)).appTop.hom
+      ((BigFppfOver.toScheme B S hS).map (hu'.snd W.obj.hom)).appTop.hom =
+    ((BigFppfOver.toScheme B S hS).map (htv.snd W.obj.hom)).appTop.hom
   exact (appTop_hom_comp _ _).trans (congrArg (fun k => ((BigFppfOver.toScheme B S hS).map
     k).appTop.hom) (ambientDiagram_g_comp t v a u' h ha hu' htv hau W))
 

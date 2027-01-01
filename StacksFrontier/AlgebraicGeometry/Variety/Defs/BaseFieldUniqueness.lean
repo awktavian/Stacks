@@ -86,8 +86,9 @@ private theorem exists_finite_mul_ker_eq {G Q : Type*} [Group G] [Group Q]
     ∃ T : Set G, T.Finite ∧
       ∀ u : G, ∃ h ∈ ψ.ker, ∃ w ∈ Subgroup.closure T, u = h * w := by
   classical
-  obtain ⟨S, hS⟩ := subgroup_fg_of_group_fg hcomm hQ ψ.range
-  have hmem : ∀ s : S, (s : Q) ∈ ψ.range := fun s => hS ▸ Subgroup.subset_closure s.2
+  obtain ⟨S, hS, hSfin⟩ := (Subgroup.fg_iff _).1 (subgroup_fg_of_group_fg hcomm hQ ψ.range)
+  have : Finite S := hSfin
+  have hmem : ∀ s : S, (s : Q) ∈ ψ.range := fun s => hS ▸ Subgroup.subset_closure s.property
   let lift : S → G := fun s => Classical.choose (hmem s)
   have hliftspec (s : S) : ψ (lift s) = (s : Q) := Classical.choose_spec (hmem s)
   refine ⟨Set.range lift, Set.finite_range lift, fun u => ?_⟩
@@ -118,7 +119,7 @@ private theorem finite_of_units_generated (K L : Type*) [CommRing K] [IsJacobson
   have hgensfin : gens.Finite := (hT.image _).union (hT.image _)
   let B : Subalgebra K L := Algebra.adjoin K gens
   let V : Subgroup Lˣ :=
-    { carrier := fun u => (u : L) ∈ B ∧ ((u⁻¹ : Lˣ) : L) ∈ B
+    { carrier := {u | (u : L) ∈ B ∧ ((u⁻¹ : Lˣ) : L) ∈ B}
       one_mem' := ⟨by simp, by simp⟩
       mul_mem' := fun {u v} hu hv =>
         ⟨by simpa using B.mul_mem hu.1 hv.1,
@@ -152,20 +153,20 @@ private theorem isField_inf {R : Type u} [CommRing R] (A B : Subring R)
     exact hxy (Subtype.ext (Subsingleton.elim _ _))
   refine ⟨⟨1, 0, hone⟩, mul_comm, ?_⟩
   intro x hx
-  have hm := Subring.mem_inf.mp x.2
-  have hxA : (⟨x.1, hm.1⟩ : ↥A) ≠ 0 := fun h =>
+  have hm := Subring.mem_inf.mp x.property
+  have hxA : (⟨x.val, hm.1⟩ : ↥A) ≠ 0 := fun h =>
     hx (Subtype.ext (congrArg (fun z : ↥A => (z : R)) h))
-  have hxB : (⟨x.1, hm.2⟩ : ↥B) ≠ 0 := fun h =>
+  have hxB : (⟨x.val, hm.2⟩ : ↥B) ≠ 0 := fun h =>
     hx (Subtype.ext (congrArg (fun z : ↥B => (z : R)) h))
   obtain ⟨ya, hya⟩ := hA.mul_inv_cancel hxA
   obtain ⟨yb, hyb⟩ := hB.mul_inv_cancel hxB
-  have hyaR : (x.1 : R) * (ya : R) = 1 := congrArg Subtype.val hya
-  have hybR : (x.1 : R) * (yb : R) = 1 := congrArg Subtype.val hyb
+  have hyaR : (x.val : R) * (ya : R) = 1 := congrArg Subtype.val hya
+  have hybR : (x.val : R) * (yb : R) = 1 := congrArg Subtype.val hyb
   have hyab : (ya : R) = (yb : R) := by
-    calc (ya : R) = (ya : R) * ((x.1 : R) * (yb : R)) := by rw [hybR, mul_one]
-      _ = ((x.1 : R) * (ya : R)) * (yb : R) := by ring
+    calc (ya : R) = (ya : R) * ((x.val : R) * (yb : R)) := by rw [hybR, mul_one]
+      _ = ((x.val : R) * (ya : R)) * (yb : R) := by ring
       _ = (yb : R) := by rw [hyaR, one_mul]
-  exact ⟨⟨(ya : R), Subring.mem_inf.mpr ⟨ya.2, hyab ▸ yb.2⟩⟩, Subtype.ext hyaR⟩
+  exact ⟨⟨(ya : R), Subring.mem_inf.mpr ⟨ya.property, hyab ▸ yb.property⟩⟩, Subtype.ext hyaR⟩
 
 /-- If the invertible elements of a ring modulo the units of a subring `B` form a finitely
 generated group and `A`, `B` are subrings which are fields, then `A` is a finite module over
@@ -189,8 +190,8 @@ private theorem finite_of_fg_units_quotient_inf {R : Type u} [CommRing R] (A B :
   have hhB : ((h : ↥A) : R) ∈ B := by
     obtain ⟨v, hv⟩ := MonoidHom.mem_range.mp ((QuotientGroup.eq_one_iff _).mp hh)
     rw [show ((h : ↥A) : R) = ((v : ↥B) : R) by simpa using (congrArg Units.val hv).symm]
-    exact (v : ↥B).2
-  refine ⟨⟨((h : ↥A) : R), Subring.mem_inf.mpr ⟨(h : ↥A).2, hhB⟩⟩, w, hw, ?_⟩
+    exact (v : ↥B).property
+  refine ⟨⟨((h : ↥A) : R), Subring.mem_inf.mpr ⟨(h : ↥A).property, hhB⟩⟩, w, hw, ?_⟩
   refine Subtype.ext ?_
   rw [huhw]
   rfl
@@ -224,21 +225,21 @@ private theorem fg_units_quotient_integralClosure (k : Type u) [Field k] (X : Sc
   let q : Spec (.of ↥A) ⟶ Spec (.of k) := Spec.map (CommRingCat.ofHom (algebraMap k ↥A))
   have hfactor : g ≫ q = f := by
     apply AlgebraicGeometry.ext_to_Spec
-    show (Scheme.ΓSpecIso (.of k)).inv ≫
+    change (Scheme.ΓSpecIso (.of k)).inv ≫
       (Spec.map (CommRingCat.ofHom (algebraMap k ↥A))).appTop ≫ g.appTop = _
     rw [← Category.assoc, ← Scheme.ΓSpecIso_inv_naturality
       (CommRingCat.ofHom (algebraMap k ↥A)), Category.assoc, hg]
-    show CommRingCat.ofHom (φ.comp (algebraMap k ↥A)) =
+    change CommRingCat.ofHom (φ.comp (algebraMap k ↥A)) =
       (Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop
     apply CommRingCat.Hom.ext
     ext x
-    show (algebraMap k Γ(X, ⊤)) x = fk x
+    change (algebraMap k Γ(X, ⊤)) x = fk x
     rfl
   have : LocallyOfFiniteType (g ≫ q) := hfactor ▸ (inferInstance : LocallyOfFiniteType f)
   have : LocallyOfFiniteType g := locallyOfFiniteType_of_comp g q
   let _ : Algebra ↥A Γ(X, ⊤) := φ.toAlgebra
   have hclosed : integralClosure ↥A Γ(X, ⊤) = ⊥ := by
-    show integralClosure ↥(integralClosure k Γ(X, ⊤)) Γ(X, ⊤) = ⊥
+    change integralClosure ↥(integralClosure k Γ(X, ⊤)) Γ(X, ⊤) = ⊥
     exact integralClosure_idem (R := k) (A := Γ(X, ⊤))
   have h1 : ∀ x : Γ(X, ⊤), φ.IsIntegralElem x → x ∈ Set.range φ := by
     intro x hx
@@ -262,10 +263,10 @@ private theorem exists_isCompact_isConnected_opens_mem (Y : Scheme.{u})
   have hmem : y ∈ Subtype.val '' connectedComponent (⟨y, hyW⟩ : W) :=
     ⟨⟨y, hyW⟩, mem_connectedComponent, rfl⟩
   refine ⟨(⟨Subtype.val '' connectedComponent (⟨y, hyW⟩ : W), ?_⟩ : Y.Opens), hmem, ?_, ?_⟩
-  · exact hWopen.isOpenMap_subtype_val _ hC.2
-  · exact (NoetherianSpace.isCompact _).image continuous_subtype_val
+  · exact hWopen.isOpenMap_subtypeVal _ hC.2
+  · exact (NoetherianSpace.isCompact _).image continuous_subtypeVal
   · exact ⟨⟨y, hmem⟩, ((isConnected_connectedComponent
-      (x := (⟨y, hyW⟩ : W))).image _ continuous_subtype_val.continuousOn).isPreconnected⟩
+      (x := (⟨y, hyW⟩ : W))).image _ continuous_subtypeVal.continuousOn).isPreconnected⟩
 
 /-- The structure map on the global sections of an open subscheme is the restriction of the
 structure map of the ambient scheme. -/
@@ -325,12 +326,12 @@ private theorem isIntegralElem_of_isIntegralElem_of_compactSpace
     RingHom.IsIntegralElem.of_comp
       (f := Subring.inclusion (inf_le_right : S₁ ⊓ S₂ ≤ S₂)) (g := S₂.subtype) hCs
   have hclosed : integralClosure ↥S₂ Γ(X, ⊤) = ⊥ := by
-    show integralClosure ↥(integralClosure k₂ Γ(X, ⊤)) Γ(X, ⊤) = ⊥
+    change integralClosure ↥(integralClosure k₂ Γ(X, ⊤)) Γ(X, ⊤) = ⊥
     exact integralClosure_idem (R := k₂) (A := Γ(X, ⊤))
   have hmem : s ∈ integralClosure ↥S₂ Γ(X, ⊤) := hS₂s
   rw [hclosed, Algebra.mem_bot] at hmem
   obtain ⟨y, hy⟩ := hmem
-  exact hy ▸ (y : ↥S₂).2
+  exact hy ▸ (y : ↥S₂).property
 
 /-- A global section of a connected reduced scheme which near every point restricts either to zero
 or to a unit, and which restricts to zero on some nonempty open, is zero: its nonvanishing locus
@@ -366,7 +367,7 @@ private theorem eq_zero_of_forall_locally_eq_zero_or_isUnit {X : Scheme.{u}} [Is
   have hbot : X.basicOpen q = ⊥ := by
     refine SetLike.ext' ?_
     by_contra hne
-    obtain ⟨z, hz⟩ := Set.nonempty_iff_ne_empty.mpr hne
+    obtain ⟨z, hz⟩ := Set.ne_empty_iff_nonempty.mp hne
     have huniv : (X.basicOpen q : Set X) = Set.univ := IsClopen.eq_univ hclopen ⟨z, hz⟩
     have hmemset : x₀ ∈ (X.basicOpen q : Set X) := by
       rw [huniv]

@@ -61,7 +61,7 @@ affine case is used, so nothing here carries it as a hypothesis.
   No tag: the whole of [Stacks, Tag 081R] — both clauses of its conclusion — is
 `AlgebraicGeometry.exists_isAdmissibleBlowup_flat_finitePresentation_strictTransform_of_affineCase`
   of
-`StacksFrontier/AlgebraicGeometry/Flatness/Flattening/StrictTransformFinitePresentationFromFlat.lean`,
+`StacksFrontier.AlgebraicGeometry.Flatness.Flattening.StrictTransformFinitePresentationFromFlat`,
   which is where that tag is registered.
 * `AlgebraicGeometry.morphismRestrict_resLE_of_morphismRestrict`: a morphism property local at
   the source and right-cancellable along monomorphisms passes from the restriction of `f` over
@@ -104,7 +104,7 @@ proved here is that tag's flatness assertion for the weaker hypothesis (2) of
 [Stacks, Tag 081R] in full is
 `AlgebraicGeometry.exists_isAdmissibleBlowup_flat_finitePresentation_strictTransform_of_affineCase`
 of
-`StacksFrontier/AlgebraicGeometry/Flatness/Flattening/StrictTransformFinitePresentationFromFlat.lean`.
+`StacksFrontier.AlgebraicGeometry.Flatness.Flattening.StrictTransformFinitePresentationFromFlat`.
 [Stacks, Tag 081R] itself needs, beyond this, the step that dominates finitely many
 blowups by one — the first paragraph of its proof — which is not treated here; what is treated is
 exactly what the affine-chart predicate asks for, the source of a chart being affine.
@@ -286,46 +286,46 @@ theorem AffineChartFlatteningCentre.of_affineCase {S X : Scheme.{u}} [QuasiSepar
     (hflat : Flat (f ∣_ U)) (hfp : LocallyOfFinitePresentation (f ∣_ U)) :
     AffineChartFlatteningCentre f X.unitModule U := by
   intro V W hVW
-  have _ : IsAffine V.1.toScheme := V.2
-  have _ : IsAffine W.1.toScheme := W.2
-  have _ : QuasiCompact V.1.ι := quasiCompact_ι_of_isCompact V.1 V.2.isCompact
-  have hAc : IsCompact ((V.1.ι ⁻¹ᵁ U : V.1.toScheme.Opens) : Set V.1.toScheme) :=
-    V.1.ι.isCompact_preimage hU
-  have hgflat : Flat (f.resLE V.1 W.1 hVW ∣_ V.1.ι ⁻¹ᵁ U) :=
+  have _ : IsAffine V.val.toScheme := V.property
+  have _ : IsAffine W.val.toScheme := W.property
+  have _ : QuasiCompact V.val.ι := quasiCompact_ι_of_isCompact V.val V.property.isCompact
+  have hAc : IsCompact ((V.val.ι ⁻¹ᵁ U : V.val.toScheme.Opens) : Set V.val.toScheme) :=
+    V.val.ι.isCompact_preimage hU
+  have hgflat : Flat (f.resLE V.val W.val hVW ∣_ V.val.ι ⁻¹ᵁ U) :=
     morphismRestrict_resLE_of_morphismRestrict isZariskiLocalAtSource_flat
       (hasOfPostcompProperty_monomorphisms @Flat.{u}) f hVW hflat
-  have hgfp : LocallyOfFinitePresentation (f.resLE V.1 W.1 hVW ∣_ V.1.ι ⁻¹ᵁ U) :=
+  have hgfp : LocallyOfFinitePresentation (f.resLE V.val W.val hVW ∣_ V.val.ι ⁻¹ᵁ U) :=
     morphismRestrict_resLE_of_morphismRestrict
       isZariskiLocalAtSource_locallyOfFinitePresentation
       (hasOfPostcompProperty_monomorphisms @LocallyOfFinitePresentation.{u}) f hVW hfp
-  have _ : (W.1.toScheme.unitModule).IsFiniteType :=
-    inferInstanceAs (SheafOfModules.unit W.1.toScheme.ringCatSheaf).IsFiniteType
-  have hiso : (Scheme.Modules.pullback W.1.ι).obj X.unitModule ≅ W.1.toScheme.unitModule :=
-    ((Scheme.Modules.restrictFunctorIsoPullback W.1.ι).app X.unitModule).symm ≪≫
-      Scheme.Modules.restrictUnitIso W.1.ι
-  have _ : ((Scheme.Modules.pullback W.1.ι).obj X.unitModule).IsQuasicoherent :=
-    Stacks.Modules.isQuasicoherent_pullback W.1.ι X.unitModule inferInstance
-  have _ : ((Scheme.Modules.pullback W.1.ι).obj X.unitModule).IsFiniteType :=
+  have _ : (W.val.toScheme.unitModule).IsFiniteType :=
+    inferInstanceAs (SheafOfModules.unit W.val.toScheme.ringCatSheaf).IsFiniteType
+  have hiso : (Scheme.Modules.pullback W.val.ι).obj X.unitModule ≅ W.val.toScheme.unitModule :=
+    ((Scheme.Modules.restrictFunctorIsoPullback W.val.ι).app X.unitModule).symm ≪≫
+      Scheme.Modules.restrictUnitIso W.val.ι
+  have _ : ((Scheme.Modules.pullback W.val.ι).obj X.unitModule).IsQuasicoherent :=
+    Stacks.Modules.isQuasicoherent_pullback W.val.ι X.unitModule inferInstance
+  have _ : ((Scheme.Modules.pullback W.val.ι).obj X.unitModule).IsFiniteType :=
     Stacks.SheafOfModules.isFiniteType_of_iso.{u} hiso.symm
-  have hisoD : ((Scheme.Modules.pullback W.1.ι).obj X.unitModule).restrict
-        (f.resLE V.1 W.1 hVW ⁻¹ᵁ V.1.ι ⁻¹ᵁ U).ι ≅
-      (f.resLE V.1 W.1 hVW ⁻¹ᵁ V.1.ι ⁻¹ᵁ U).toScheme.unitModule :=
+  have hisoD : ((Scheme.Modules.pullback W.val.ι).obj X.unitModule).restrict
+        (f.resLE V.val W.val hVW ⁻¹ᵁ V.val.ι ⁻¹ᵁ U).ι ≅
+      (f.resLE V.val W.val hVW ⁻¹ᵁ V.val.ι ⁻¹ᵁ U).toScheme.unitModule :=
     (Scheme.Modules.restrictFunctor _).mapIso hiso ≪≫ Scheme.Modules.restrictUnitIso _
-  have hMfp : (((Scheme.Modules.pullback W.1.ι).obj X.unitModule).restrict
-      (f.resLE V.1 W.1 hVW ⁻¹ᵁ V.1.ι ⁻¹ᵁ U).ι).IsFinitePresentation :=
+  have hMfp : (((Scheme.Modules.pullback W.val.ι).obj X.unitModule).restrict
+      (f.resLE V.val W.val hVW ⁻¹ᵁ V.val.ι ⁻¹ᵁ U).ι).IsFinitePresentation :=
     Stacks.SheafOfModules.Intrinsic.isFinitePresentation_of_iso.{u, u, u} hisoD.symm
       (Scheme.unitModule_isFinitePresentation _)
-  have hMflat : IsFlatOver ((f.resLE V.1 W.1 hVW).resLE (V.1.ι ⁻¹ᵁ U)
-        (f.resLE V.1 W.1 hVW ⁻¹ᵁ V.1.ι ⁻¹ᵁ U) le_rfl).toLRSHom.toShHom
-      (((Scheme.Modules.pullback W.1.ι).obj X.unitModule).restrict
-        (f.resLE V.1 W.1 hVW ⁻¹ᵁ V.1.ι ⁻¹ᵁ U).ι) := by
+  have hMflat : IsFlatOver ((f.resLE V.val W.val hVW).resLE (V.val.ι ⁻¹ᵁ U)
+        (f.resLE V.val W.val hVW ⁻¹ᵁ V.val.ι ⁻¹ᵁ U) le_rfl).toLRSHom.toShHom
+      (((Scheme.Modules.pullback W.val.ι).obj X.unitModule).restrict
+        (f.resLE V.val W.val hVW ⁻¹ᵁ V.val.ι ⁻¹ᵁ U).ι) := by
     rw [Scheme.Hom.resLE_eq_morphismRestrict]
     exact (isFlatOver_iff_of_moduleIso _ hisoD).mpr fun z ↦
       (isFlatOverAt_unit_iff_isFlatAt _ z).mpr ((Flat.iff_flat_stalkMap _).mp hgflat z)
   obtain ⟨I, hIfp, hIdisj, -, hIflat⟩ :=
     exists_isAdmissibleBlowup_isFlatOver_strictTransformSheaf_of_isQuasiAffine
-      (f.resLE V.1 W.1 hVW) ((Scheme.Modules.pullback W.1.ι).obj X.unitModule)
-      (V.1.ι ⁻¹ᵁ U) hAc hgfp hMfp hMflat
+      (f.resLE V.val W.val hVW) ((Scheme.Modules.pullback W.val.ι).obj X.unitModule)
+      (V.val.ι ⁻¹ᵁ U) hAc hgfp hMfp hMflat
   exact ⟨I, hIfp, hIdisj, hIflat⟩
 
 /-- **The flatness assertion of [Stacks, Tag 081R] under exactly the source's hypotheses.** Let
@@ -337,7 +337,7 @@ No tag is registered here: this is the flatness clause alone, and [Stacks, Tag 0
 finite presentation of the strict transform as well. The tag in full is
 `AlgebraicGeometry.exists_isAdmissibleBlowup_flat_finitePresentation_strictTransform_of_affineCase`
 of
-`StacksFrontier/AlgebraicGeometry/Flatness/Flattening/StrictTransformFinitePresentationFromFlat.lean`,
+`StacksFrontier.AlgebraicGeometry.Flatness.Flattening.StrictTransformFinitePresentationFromFlat`,
 which states both clauses under these same hypotheses.
 
 The chart predicate comes from

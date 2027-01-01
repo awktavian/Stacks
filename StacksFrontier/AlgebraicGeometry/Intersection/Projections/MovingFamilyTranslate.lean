@@ -138,7 +138,7 @@ public theorem exists_isProper_range_eq_endProjectionImage (g : V →ₗ[k] V)
     simp only [Scheme.Hom.comp_base, TopCat.coe_comp, Set.range_comp]
   · refine Topology.IsInducing.topologicalKrullDim_le (f := fun x : S =>
       (⟨ι.base x, hrange ▸ Set.mem_range_self x⟩ : ↥C)) ?_
-    refine Topology.IsInducing.of_comp (by fun_prop) continuous_subtype_val ?_
+    refine Topology.IsInducing.of_comp (by fun_prop) continuous_subtypeVal ?_
     exact ι.isClosedEmbedding.isInducing
 
 /-- **A closed point of the translate is the image of a closed point of the subvariety.** The
@@ -187,8 +187,8 @@ public theorem topologicalKrullDim_preimage_endDomain_le (g : V →ₗ[k] V)
     topologicalKrullDim ((endDomain k V g).ι.base ⁻¹' C) ≤ topologicalKrullDim C :=
   Topology.IsInducing.topologicalKrullDim_le
     (f := fun z : ↥((endDomain k V g).ι.base ⁻¹' C) =>
-      (⟨(endDomain k V g).ι.base z.1, z.2⟩ : ↥C))
-    (Topology.IsInducing.of_comp (by fun_prop) continuous_subtype_val
+      (⟨(endDomain k V g).ι.base z.val, z.property⟩ : ↥C))
+    (Topology.IsInducing.of_comp (by fun_prop) continuous_subtypeVal
       ((endDomain k V g).ι.isOpenEmbedding.isInducing.comp Topology.IsInducing.subtypeVal))
 
 /-- **The dimension of the translate is at most that of the subvariety.** The translate is the

@@ -278,10 +278,10 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Z : AlgebraicSpaces B S hS} (a : X ⟶ Z)
-    (V : SmallEtale B S hS Z.1) (W : SmallEtale B S hS X.1)
-    (g : (SmallEtale.toOver B S hS X.1).obj W ⟶ (SmallEtale.toOver B S hS Z.1).obj V)
+    (V : SmallEtale B S hS Z.obj) (W : SmallEtale B S hS X.obj)
+    (g : (SmallEtale.toOver B S hS X.obj).obj W ⟶ (SmallEtale.toOver B S hS Z.obj).obj V)
     (hg : yoneda.map g ≫ V.obj.hom = W.obj.hom ≫ a.hom)
-    (G : Modules.{u, u} B S hS Z.1 Z.2) (hG : G.IsQuasicoherentOnSite)
+    (G : Modules.{u, u} B S hS Z.obj Z.property) (hG : G.IsQuasicoherentOnSite)
 
 /-! ### The composite after the pullback-image factor -/
 
@@ -300,14 +300,14 @@ def restrictToChartBaseChangeEtaleTail :
           (idEtaleChart B S hS (chartFppfObject B S hS X W))).obj
         ((modulePullback B S hS (representedSpaceMap B S hS g)).obj
           (chartSmallEtaleRestriction B S hS Z G V)) ≅
-      restrictToChart B S hS X.2 ((modulePullback B S hS a).obj G) W :=
+      restrictToChart B S hS X.property ((modulePullback B S hS a).obj G) W :=
   (restrictToChartSchemeFunctor B S hS (yoneda.obj (chartFppfObject B S hS X W))
         (AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS (chartFppfObject B S hS X W))
         (idEtaleChart B S hS (chartFppfObject B S hS X W))).mapIso
       (chartSmallEtaleRestrictionBaseChangeIso B S hS a G V W g hg) ≪≫
     (restrictToChartSchemeIsoIdEtaleChart B S hS X ((modulePullback B S hS a).obj G)
         (isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS a G hG) W).symm ≪≫
-    (restrictToChartIsoRestrictToChartScheme B S hS X.2
+    (restrictToChartIsoRestrictToChartScheme B S hS X.property
         ((modulePullback B S hS a).obj G) W).symm
 
 /-- **Everything in `AlgebraicGeometry.Space.restrictToChartBaseChangeIso` after its one
@@ -320,7 +320,7 @@ def restrictToChartBaseChangeTail :
           (AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS (chartFppfObject B S hS Z V))
           (chartSmallEtaleRestriction B S hS Z G V)
           (idEtaleChart B S hS (chartFppfObject B S hS Z V))) ≅
-      restrictToChart B S hS X.2 ((modulePullback B S hS a).obj G) W :=
+      restrictToChart B S hS X.property ((modulePullback B S hS a).obj G) W :=
   (restrictToChartSchemeBaseChangeIso g (chartSmallEtaleRestriction B S hS Z G V)
       (isQuasicoherentOnSite_chartSmallEtaleRestriction B S hS Z G hG V)).symm ≪≫
     restrictToChartBaseChangeEtaleTail B S hS a V W g hg G hG
@@ -334,7 +334,7 @@ which is an image of the pullback functor stands alone in front. -/
 theorem restrictToChartBaseChangeIso_eq :
     restrictToChartBaseChangeIso B S hS a G hG V W g hg =
       (Scheme.Modules.pullback ((BigFppfOver.toScheme B S hS).map g)).mapIso
-          (restrictToChartIsoRestrictToChartScheme B S hS Z.2 G V ≪≫
+          (restrictToChartIsoRestrictToChartScheme B S hS Z.property G V ≪≫
             restrictToChartSchemeIsoIdEtaleChart B S hS Z G hG V) ≪≫
         restrictToChartBaseChangeTail B S hS a V W g hg G hG :=
   rfl
@@ -364,7 +364,7 @@ theorem homEquiv_restrictToChartBaseChangeIso_hom :
     (Scheme.Modules.pullbackPushforwardAdjunction
           ((BigFppfOver.toScheme B S hS).map g)).homEquiv _ _
         (restrictToChartBaseChangeIso B S hS a G hG V W g hg).hom =
-      (restrictToChartIsoRestrictToChartScheme B S hS Z.2 G V ≪≫
+      (restrictToChartIsoRestrictToChartScheme B S hS Z.property G V ≪≫
           restrictToChartSchemeIsoIdEtaleChart B S hS Z G hG V).hom ≫
         ((Scheme.Modules.pullbackPushforwardAdjunction
               ((BigFppfOver.toScheme B S hS).map g)).homEquiv _ _
@@ -377,7 +377,7 @@ theorem homEquiv_restrictToChartBaseChangeIso_hom :
           ((BigFppfOver.toScheme B S hS).map g)).homEquiv _ _ (Iso.hom e))
     (restrictToChartBaseChangeIso_eq B S hS a V W g hg G hG)) ?_
   refine Eq.trans (Adjunction.homEquiv_naturality_left _ _ _) ?_
-  exact congrArg (fun k ↦ (restrictToChartIsoRestrictToChartScheme B S hS Z.2 G V ≪≫
+  exact congrArg (fun k ↦ (restrictToChartIsoRestrictToChartScheme B S hS Z.property G V ≪≫
       restrictToChartSchemeIsoIdEtaleChart B S hS Z G hG V).hom ≫ k)
     (Adjunction.homEquiv_naturality_right _ _ _)
 

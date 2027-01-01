@@ -33,6 +33,9 @@ projection formula of the affine `i`), and `π'_F` (`isIso_etaleTensorSectionsPr
 * `AlgebraicGeometry.Space.isIso_etaleTensorSectionsIdentification`: `ψ_U` is invertible.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -68,9 +71,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance] HasDerivedCategory.standard
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
@@ -81,7 +81,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   (h₀ : X₀ ⟶ ⟨yoneda.obj T₀, isAlgebraicSpace_yoneda B S hS T₀⟩)
   (g₀ : T₀ ⟶ T) (i₀ : X₀ ⟶ X) (w₀ : i₀ ≫ h = h₀ ≫ representedSpaceMap B S hS g₀)
   (hi₀ : IsAffineHom B S hS i₀.hom)
-  (F : Modules.{u, u} B S hS X₀.1 X₀.2) (hF : F.IsQuasicoherentOnSite)
+  (F : Modules.{u, u} B S hS X₀.obj X₀.property) (hF : F.IsQuasicoherentOnSite)
   (j : U ⟶ X) (j₀ : U₀ ⟶ X₀) (i' : U₀ ⟶ U) (wU : i' ≫ j = j₀ ≫ i₀)
   (hjqc : IsQuasiCompact B S hS j.hom) (hjqs : IsQuasiSeparated B S hS j.hom)
   (hG : QcohDerived B S hS X
@@ -168,11 +168,11 @@ The abstract lemma is applied with every argument given, as in the definition of
 `ψ_i` splits its codomain differently, and the kernel cannot then reconcile the two terms. -/
 theorem isIso_etaleTensorSectionsIdentification (sq : IsPullback i' j₀ j i₀)
     (hj₀qc : IsQuasiCompact B S hS j₀.hom) (hj₀qs : IsQuasiSeparated B S hS j₀.hom)
-    (hTor : TorIndependent U.2 X₀.2 X.2 j.hom i₀.hom) :
+    (hTor : TorIndependent U.property X₀.property X.property j.hom i₀.hom) :
     IsIso (etaleTensorSectionsIdentification B S hS h h₀ g₀ i₀ w₀ hi₀ F hF j j₀ i' sq.w hjqc hjqs
       hG) := by
   have hO : QcohDerived B S hS U (structureDerived U) :=
-    qcohDerived_singleFunctor_structureModule (X := U.1) (hX := U.2)
+    qcohDerived_singleFunctor_structureModule (X := U.obj) (hX := U.property)
   exact isIso_transposeUnitIdentification (smallEtaleDerivedTensor B S hS X)
     (derivedModulePushforward B S hS h ⋙ representedAffineDerivedSections B S hS T)
     (smallEtaleDerivedModulePullback B S hS j)

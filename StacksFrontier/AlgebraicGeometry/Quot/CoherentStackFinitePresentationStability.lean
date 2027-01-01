@@ -104,10 +104,10 @@ same reason. -/
 theorem isFlatOver_modulePullback_of_isFinitePresentationOnSite
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y X' Y' : AlgebraicSpaces B S hS} {g' : X' ⟶ X} {f' : X' ⟶ Y'} {f : X ⟶ Y} {g : Y' ⟶ Y}
-    (hpb : IsPullback g' f' f g) (F : Modules.{u, u} B S hS X.1 X.2)
+    (hpb : IsPullback g' f' f g) (F : Modules.{u, u} B S hS X.obj X.property)
     (hF : SheafOfModules.IsFinitePresentationOnSite F)
-    (hflat : IsFlatOver B S hS X.2 f.hom F) :
-    IsFlatOver B S hS X'.2 f'.hom ((modulePullback B S hS g').obj F) :=
+    (hflat : IsFlatOver B S hS X.property f.hom F) :
+    IsFlatOver B S hS X'.property f'.hom ((modulePullback B S hS g').obj F) :=
   have := hF
   have := isFinitePresentationOnSite_modulePullback B S hS g' F hF
   isFlatOver_modulePullback B S hS hpb F hflat
@@ -126,31 +126,31 @@ structure ModulePullbackStabilityOfFinitePresentation (B : BigFppfSite.{u}) (S :
   /-- **Stacks 03DO, clause (7).**  The inverse image of a module of finite presentation along a
   morphism of algebraic spaces is of finite presentation. -/
   finitePresentation : ∀ {X Y : AlgebraicSpaces B S hS} (g : X ⟶ Y)
-    (F : Modules.{u, u} B S hS Y.1 Y.2), F.IsFinitePresentationOnSite →
+    (F : Modules.{u, u} B S hS Y.obj Y.property), F.IsFinitePresentationOnSite →
       ((modulePullback B S hS g).obj F).IsFinitePresentationOnSite
   /-- **Stacks 05VW for a module of finite presentation.**  In a cartesian square of algebraic
   spaces, the inverse image of a module of finite presentation flat over the target is flat over
   the new target. -/
   flat : ∀ {X Y X' Y' : AlgebraicSpaces B S hS} {g' : X' ⟶ X} {f' : X' ⟶ Y'} {f : X ⟶ Y}
-    {g : Y' ⟶ Y}, IsPullback g' f' f g → ∀ F : Modules.{u, u} B S hS X.1 X.2,
-      F.IsFinitePresentationOnSite → IsFlatOver B S hS X.2 f.hom F →
-      IsFlatOver B S hS X'.2 f'.hom ((modulePullback B S hS g').obj F)
+    {g : Y' ⟶ Y}, IsPullback g' f' f g → ∀ F : Modules.{u, u} B S hS X.obj X.property,
+      F.IsFinitePresentationOnSite → IsFlatOver B S hS X.property f.hom F →
+      IsFlatOver B S hS X'.property f'.hom ((modulePullback B S hS g').obj F)
   /-- **Stacks 0CZJ.**  In a cartesian square of algebraic spaces whose right vertical morphism
   is locally of finite type, the support of the inverse image of a quasi-coherent module of
   finite type whose support is proper over the target is closed and proper over the new
   target. -/
   properSupport : ∀ {X Y X' Y' : AlgebraicSpaces B S hS} {g' : X' ⟶ X} {f' : X' ⟶ Y'}
     {f : X ⟶ Y} {g : Y' ⟶ Y} (sq : IsPullback g' f' f g)
-    (hf : IsLocallyOfFiniteType B S hS f.hom) (F : Modules.{u, u} B S hS X.1 X.2),
+    (hf : IsLocallyOfFiniteType B S hS f.hom) (F : Modules.{u, u} B S hS X.obj X.property),
       F.IsQuasicoherentOnSite → F.IsFiniteTypeOnSite →
-      ∀ hU : IsClosed (supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F)),
-      IsProperOver B S hS X.2 Y.2 f.hom hf
-          (supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F)) hU →
-      ∃ hU' : IsClosed (supportOfSheaf B S hS X'.1
+      ∀ hU : IsClosed (supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F)),
+      IsProperOver B S hS X.property Y.property f.hom hf
+          (supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F)) hU →
+      ∃ hU' : IsClosed (supportOfSheaf B S hS X'.obj
           ((SheafOfModules.toSheaf _).obj ((modulePullback B S hS g').obj F))),
-        IsProperOver B S hS X'.2 Y'.2 f'.hom
+        IsProperOver B S hS X'.property Y'.property f'.hom
           ((isLocallyOfFiniteType_isStableUnderBaseChange B S hS).of_isPullback sq hf)
-          (supportOfSheaf B S hS X'.1
+          (supportOfSheaf B S hS X'.obj
             ((SheafOfModules.toSheaf _).obj ((modulePullback B S hS g').obj F))) hU'
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)

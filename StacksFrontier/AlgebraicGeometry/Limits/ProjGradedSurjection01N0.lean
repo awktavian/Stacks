@@ -39,10 +39,11 @@ No `@[stacks 01N0]` attribute is attached. Tag 01N0 is a three-part statement ab
 `(U(ψ), r_ψ, θ)` of Stacks 01MY, whose third part concerns the comparison maps
 `θ : r_ψ^* O_X(n) ⟶ O_Y(n)` of twisting sheaves, which are not formalized here; and its
 hypothesis is surjectivity of `A_d ⟶ B_d` for all `d ≫ 0`, which is weaker than the surjectivity
-of `ψ` assumed here. Part (3) itself is formalized elsewhere and carries the attribute there:
-surjectivity of `θ` in `StacksFrontier/AlgebraicGeometry/ProjTwistEpi/Basic.lean`, and its
-injectivity on the canonical twisted sections, for `𝒜` generated in degree one, in
-`StacksFrontier/AlgebraicGeometry/ProjSaturation/QuotientComparison.lean`. What is proved is
+of `ψ` assumed here. The tag is carried elsewhere under its own hypothesis: parts (1) and (2) in
+`StacksFrontier/AlgebraicGeometry/RelativeProjChain/EventualSurjective.lean`, and part (3) — the
+surjectivity of `θ`, and an example where `θ₁` is not an isomorphism — in
+`StacksFrontier/AlgebraicGeometry/ProjTwistEpi/Basic.lean` and
+`StacksFrontier/AlgebraicGeometry/ProjTwistCompare/NotIsoExample.lean`. What is proved is
 part (2) under the stronger hypothesis, for Mathlib's `AlgebraicGeometry.Proj.map`, which is
 01MY's `r_ψ` in the case `U(ψ) = Proj B` that part (1) of 01N0 asserts.
 
@@ -79,7 +80,7 @@ because a graded homomorphism commutes with the graded decomposition. -/
 theorem gradedAddHom_surjective_of_surjective (f : 𝒜 →+*ᵍ ℬ) (hf : Function.Surjective f)
     (i : ℕ) : Function.Surjective (f.gradedAddHom i) := by
   intro b
-  obtain ⟨a, ha, hab⟩ := exists_mem_map_eq_of_surjective f hf b.2
+  obtain ⟨a, ha, hab⟩ := exists_mem_map_eq_of_surjective f hf b.property
   exact ⟨⟨a, ha⟩, Subtype.ext hab⟩
 
 /-- **A surjective graded ring homomorphism satisfies the hypothesis of
@@ -131,8 +132,9 @@ theorem isClosedImmersion_map_of_surjective' (f : 𝒜 →+*ᵍ ℬ) (hf : Funct
     (Proj.affineOpenCover 𝒜).openCover ?_
   rintro ⟨i, a⟩
   exact pullback_snd_of_isPullback
-    (Proj.isPullback_awayι_map f (irrelevant_le_map_of_surjective f hf) i.2 (a : A) a.2).flip
-    (IsClosedImmersion.spec_of_surjective _ (away_map_surjective_of_surjective f hf a.2))
+    (Proj.isPullback_awayι_map f (irrelevant_le_map_of_surjective f hf) i.property (a : A)
+        a.property).flip
+    (IsClosedImmersion.spec_of_surjective _ (away_map_surjective_of_surjective f hf a.property))
 
 end AlgebraicGeometry.Proj
 

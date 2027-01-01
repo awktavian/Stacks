@@ -47,6 +47,9 @@ object of `Coh_{Y/B}`, and for `h : T' ⟶ T` the base change map
 * [Stacks Project, Tag 0CZG](https://stacks.math.columbia.edu/tag/0CZG)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -58,6 +61,19 @@ namespace AlgebraicGeometry.Space
 attribute [local instance] pointTopology
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+
+/-- Pullbacks of presheaves on `BigFppfOver B S hS`, given directly: instance search for them
+times out under Lean v4.35.0. -/
+local instance (priority := high) hasPullbacks_presheaf_coherentStackPushforwardQuasiFinite
+    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  Limits.functorCategoryHasLimitsOfShape
+
+local instance (priority := high) hasPullback_presheaf_coherentStackPushforwardQuasiFinite
+    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  (hasPullbacks_presheaf_coherentStackPushforwardQuasiFinite B S hS).has_limit _
 
 /-- If a composite of four morphisms and its first, third and fourth factors are isomorphisms, so
 is its second factor. -/
@@ -82,15 +98,16 @@ presentation with `Z ⟶ T` proper, and a quasi-coherent `𝒪_Z`-module `𝒢` 
 flat over `T`, with `i_*𝒢 ≅ ℱ`. -/
 theorem CoherentObject.exists_fittingReduction {D : CoherentSituation B S hS}
     (A : CoherentObject D) :
-    ∃ (Z : AlgebraicSpaces B S hS) (i : Z ⟶ D.space A.T) (G : Modules.{u, u} B S hS Z.1 Z.2),
+    ∃ (Z : AlgebraicSpaces B S hS) (i : Z ⟶
+        D.space A.T) (G : Modules.{u, u} B S hS Z.obj Z.property),
       IsClosedImmersion B S hS i.hom ∧ IsFinitePresentation B S hS i.hom ∧
         IsProper B S hS (i ≫ D.projection A.T).hom ∧ G.IsQuasicoherentOnSite ∧
-        G.IsFinitePresentationOnSite ∧ IsFlatOver B S hS Z.2 (i ≫ D.projection A.T).hom G ∧
+        G.IsFinitePresentationOnSite ∧ IsFlatOver B S hS Z.property (i ≫ D.projection A.T).hom G ∧
         Nonempty ((modulePushforward B S hS i).obj G ≅ A.F) := by
   obtain ⟨hp, hU, hproper⟩ := A.properSupport
   have := A.quasicoherent
   have := A.finitePresentation
-  have hqcFit : ∀ r : ℕ, (fittingIdeal B S hS (D.space A.T).1 (D.space A.T).2 A.F
+  have hqcFit : ∀ r : ℕ, (fittingIdeal B S hS (D.space A.T).obj (D.space A.T).property A.F
       r).toSheafOfModules.IsQuasicoherentOnSite := fun r ↦
     (isFiniteTypeQuasicoherentIdeal_fittingIdeal_of_isFinitePresentationOnSite (D.space A.T) A.F
       A.quasicoherent A.finitePresentation r).1
@@ -98,26 +115,26 @@ theorem CoherentObject.exists_fittingReduction {D : CoherentSituation B S hS}
   obtain ⟨H, hHqc, -, ⟨e⟩⟩ :=
     exists_module_on_fittingClosedSubspace B S hS (D.space A.T) A.F (Zs 0) (hZs 0)
   let i := closedSubspaceInclusion B S hS (D.space A.T) (Zs 0)
-  have hi : IsClosedImmersion B S hS i.hom := (Zs 0).2.2
-  have hrange : Set.range (pointsMap B S hS (Zs 0).1.toFunctor (Zs 0).1.ι) ⊆
-      supportOfSheaf B S hS (D.space A.T).1 ((SheafOfModules.toSheaf _).obj A.F) :=
+  have hi : IsClosedImmersion B S hS i.hom := (Zs 0).property.2
+  have hrange : Set.range (pointsMap B S hS (Zs 0).val.toFunctor (Zs 0).val.ι) ⊆
+      supportOfSheaf B S hS (D.space A.T).obj ((SheafOfModules.toSheaf _).obj A.F) :=
     (range_pointsMap_schemeTheoreticSupport_eq_supportOfSheaf B S hS (D.space A.T) A.F (Zs 0)
       (hZs 0)).2.1.subset
   have hZT : IsProper B S hS (i.hom ≫ (D.projection A.T).hom) :=
-    isProper_comp_of_hasProperSupport_of_range_subset B S hS (D.space A.T).2
-      ((schemeSpaceFunctor B S hS).obj A.T.left).2 (D.projection A.T).hom hp ⟨hU, hproper⟩
-      (closedSubspaceToSpace B S hS (D.space A.T) (Zs 0)).2 i.hom hi hrange
+    isProper_comp_of_hasProperSupport_of_range_subset B S hS (D.space A.T).property
+      ((schemeSpaceFunctor B S hS).obj A.T.left).property (D.projection A.T).hom hp ⟨hU, hproper⟩
+      (closedSubspaceToSpace B S hS (D.space A.T) (Zs 0)).property i.hom hi hrange
   have hHfp : SheafOfModules.IsFinitePresentationOnSite H :=
     SheafOfModules.IsFinitePresentationOnSite.of_iso
       (((modulePullback B S hS i).mapIso e).symm ≪≫
         (modulePullbackCounitIso B S hS i hi).app H)
       (isFinitePresentationOnSite_modulePullback B S hS i A.F A.finitePresentation)
-  have hflat : IsFlatOver B S hS (closedSubspaceToSpace B S hS (D.space A.T) (Zs 0)).2
+  have hflat : IsFlatOver B S hS (closedSubspaceToSpace B S hS (D.space A.T) (Zs 0)).property
       (i ≫ D.projection A.T).hom H :=
     have := hHqc
     isFlatOver_of_isFlatOver_modulePushforward B S hS i hi (D.projection A.T) H
       (SheafOfModules.IsQuasicoherentOnSite.of_iso e.symm A.quasicoherent)
-      (IsFlatOver.of_iso B S hS (D.space A.T).2 e.symm A.flat)
+      (IsFlatOver.of_iso B S hS (D.space A.T).property e.symm A.flat)
   exact ⟨closedSubspaceToSpace B S hS (D.space A.T) (Zs 0), i, H, hi,
     isFinitePresentation_ι_of_definingIdealSheaf_eq_fittingIdeal_zero B S hS (D.space A.T) A.F
       A.quasicoherent A.finitePresentation (Zs 0) (hZs 0),
@@ -131,8 +148,8 @@ variable (D : CoherentSituation B S hS)
 finite presentation (Stacks 03XR). -/
 theorem isFinitePresentation_projection (T : SchemesOver D.Y) :
     IsFinitePresentation B S hS (D.projection T).hom :=
-  IsFinitePresentation.of_isPullback B S hS (D.space T).2 D.X.2
-    ((schemeSpaceFunctor B S hS).obj T.left).2 D.Y.2
+  IsFinitePresentation.of_isPullback B S hS (D.space T).property D.X.property
+    ((schemeSpaceFunctor B S hS).obj T.left).property D.Y.property
     (IsPullback.of_hasPullback D.f.hom T.hom.hom) D.finitePresentation
 
 end CoherentSituation
@@ -151,40 +168,41 @@ quasi-coherent `𝒪_Z`-module `𝒢` of finite presentation, flat over `T`, wit
 the composite `Z ⟶ X_T ⟶ Y_T` of `i` and `π_T` is finite and of finite presentation. -/
 theorem exists_finiteReduction (A : CoherentObject D.source) :
     ∃ (Z : AlgebraicSpaces B S hS) (i : Z ⟶ D.source.space A.T)
-      (G : Modules.{u, u} B S hS Z.1 Z.2),
+      (G : Modules.{u, u} B S hS Z.obj Z.property),
       IsClosedImmersion B S hS i.hom ∧ IsFinite B S hS (i ≫ D.mapAt A.T).hom ∧
         IsFinitePresentation B S hS (i ≫ D.mapAt A.T).hom ∧ G.IsQuasicoherentOnSite ∧
         G.IsFinitePresentationOnSite ∧
-        IsFlatOver B S hS Z.2 ((i ≫ D.mapAt A.T) ≫ D.target.projection A.T).hom G ∧
+        IsFlatOver B S hS Z.property ((i ≫ D.mapAt A.T) ≫ D.target.projection A.T).hom G ∧
         Nonempty ((modulePushforward B S hS i).obj G ≅ A.F) := by
   obtain ⟨Z, i, G, hi, hifp, hZT, hGqc, hGfp, hGflat, he⟩ := A.exists_fittingReduction
   have hcomm := D.mapAt_hom_comp_projection_hom A.T
   have hWZ : IsProper B S hS (i.hom ≫ (D.mapAt A.T).hom ≫ (D.target.projection A.T).hom) := by
     rwa [hcomm]
   have hfin : IsFinite B S hS (i ≫ D.mapAt A.T).hom :=
-    isFinite_comp_of_isLocallyQuasiFinite_of_comp_isProper_of_isSeparated B S hS Z.2
-      (D.source.space A.T).2 (D.target.space A.T).2
-      ((schemeSpaceFunctor B S hS).obj A.T.left).2 i.hom (D.mapAt A.T).hom
+    isFinite_comp_of_isLocallyQuasiFinite_of_comp_isProper_of_isSeparated B S hS Z.property
+      (D.source.space A.T).property (D.target.space A.T).property
+      ((schemeSpaceFunctor B S hS).obj A.T.left).property i.hom (D.mapAt A.T).hom
       (D.target.projection A.T).hom
       (isLocallyQuasiFinite_of_isImmersion B S hS i.hom
         (isImmersion_of_isClosedImmersion B S hS hi))
       (D.isLocallyQuasiFinite_mapAt A.T) hWZ (D.isSeparated_targetProjection A.T)
   have hfp : IsFinitePresentation B S hS (i ≫ D.mapAt A.T).hom := by
-    refine isFinitePresentation_of_comp_isProper_of_isSeparated B S hS Z.2
-      (D.target.space A.T).2 ((schemeSpaceFunctor B S hS).obj A.T.left).2
+    refine isFinitePresentation_of_comp_isProper_of_isSeparated B S hS Z.property
+      (D.target.space A.T).property ((schemeSpaceFunctor B S hS).obj A.T.left).property
       (i ≫ D.mapAt A.T).hom (D.target.projection A.T).hom ?_ hWZ
       (isLocallyOfFiniteType_of_isLocallyOfFinitePresentation B S hS
         (D.target.isFinitePresentation_projection A.T).1) (D.isSeparated_targetProjection A.T)
-    show IsLocallyOfFinitePresentation B S hS
+    change IsLocallyOfFinitePresentation B S hS
       (i.hom ≫ (D.mapAt A.T).hom ≫ (D.target.projection A.T).hom)
     rw [hcomm]
-    exact isLocallyOfFinitePresentation_comp B S hS Z.2 (D.source.space A.T).2
-      ((schemeSpaceFunctor B S hS).obj A.T.left).2 _ _ hifp.1
+    exact isLocallyOfFinitePresentation_comp B S hS Z.property (D.source.space A.T).property
+      ((schemeSpaceFunctor B S hS).obj A.T.left).property _ _ hifp.1
       (D.source.isFinitePresentation_projection A.T).1
-  have hflat : IsFlatOver B S hS Z.2 ((i ≫ D.mapAt A.T) ≫ D.target.projection A.T).hom G := by
+  have hflat : IsFlatOver B S hS Z.property ((i ≫ D.mapAt A.T) ≫
+      D.target.projection A.T).hom G := by
     have : ((i ≫ D.mapAt A.T) ≫ D.target.projection A.T).hom =
         (i ≫ D.source.projection A.T).hom := by
-      show i.hom ≫ (D.mapAt A.T).hom ≫ (D.target.projection A.T).hom = _
+      change i.hom ≫ (D.mapAt A.T).hom ≫ (D.target.projection A.T).hom = _
       rw [hcomm]; rfl
     rwa [this]
   exact ⟨Z, i, G, hi, hfin, hfp, hGqc, hGfp, hflat, he⟩
@@ -218,29 +236,31 @@ theorem isCoherentModule_pushforward (A : CoherentObject D.source) :
     SheafOfModules.IsFinitePresentationOnSite.of_iso e' hfpOn
   have := hfpF
   refine ⟨SheafOfModules.IsQuasicoherentOnSite.of_iso e' hqc, hfpF,
-    IsFlatOver.of_iso B S hS (D.target.space A.T).2 e'
+    IsFlatOver.of_iso B S hS (D.target.space A.T).property e'
       (isFlatOver_modulePushforward_of_isFinite B S hS φ hfin (D.target.projection A.T) G hGqc
         hGflat), ?_⟩
   obtain ⟨hp, hU, hproper⟩ := A.properSupport
   have hcomm := D.mapAt_hom_comp_projection_hom A.T
   have hpY := isLocallyOfFiniteType_of_isLocallyOfFinitePresentation B S hS
     (D.target.isFinitePresentation_projection A.T).1
-  have hK := isClosed_image_of_isProperOver B S hS (D.source.space A.T).2
-    (D.target.space A.T).2 ((schemeSpaceFunctor B S hS).obj A.T.left).2 (D.mapAt A.T).hom
+  have hK := isClosed_image_of_isProperOver B S hS (D.source.space A.T).property
+    (D.target.space A.T).property ((schemeSpaceFunctor B S hS).obj
+        A.T.left).property (D.mapAt A.T).hom
     (D.source.projection A.T).hom (D.target.projection A.T).hom hcomm hp hpY
     (D.isSeparated_targetProjection A.T) _ hU hproper
-  have hKproper := isProperOver_image_of_isSeparated B S hS (D.source.space A.T).2
-    (D.target.space A.T).2 ((schemeSpaceFunctor B S hS).obj A.T.left).2 (D.mapAt A.T).hom
+  have hKproper := isProperOver_image_of_isSeparated B S hS (D.source.space A.T).property
+    (D.target.space A.T).property ((schemeSpaceFunctor B S hS).obj
+        A.T.left).property (D.mapAt A.T).hom
     (D.source.projection A.T).hom (D.target.projection A.T).hom hcomm hp hpY
     (D.isSeparated_targetProjection A.T) _ hU hproper hK
   have hsub : D.target.support A.T ((modulePushforward B S hS (D.mapAt A.T)).obj A.F) ⊆
-      pointsMap B S hS (D.source.space A.T).1 (D.mapAt A.T).hom '' D.source.support A.T A.F :=
+      pointsMap B S hS (D.source.space A.T).obj (D.mapAt A.T).hom '' D.source.support A.T A.F :=
     (supportOfSheaf_modulePushforward_subset_closure B S hS (D.mapAt A.T) A.F).trans
       (closure_minimal subset_rfl hK)
   have hcl : IsClosed (D.target.support A.T ((modulePushforward B S hS (D.mapAt A.T)).obj A.F)) :=
-    isClosed_supportOfSheaf_of_isFiniteTypeOnSite B S hS _ (D.target.space A.T).2 _
-  exact ⟨hpY, hcl, isProperOver_of_subset B S hS (D.target.space A.T).2
-    ((schemeSpaceFunctor B S hS).obj A.T.left).2 _ hpY _ _ hcl hK hsub hKproper⟩
+    isClosed_supportOfSheaf_of_isFiniteTypeOnSite B S hS _ (D.target.space A.T).property _
+  exact ⟨hpY, hcl, isProperOver_of_subset B S hS (D.target.space A.T).property
+    ((schemeSpaceFunctor B S hS).obj A.T.left).property _ hpY _ _ hcl hK hsub hKproper⟩
 
 /-- For an object `(T, ℱ)` of `Coh_{X/B}` and a morphism `h : T' ⟶ T` of test schemes the base
 change map `Y_h^* π_{T,*}ℱ ⟶ π_{T',*} X_h^*ℱ` is an isomorphism. -/

@@ -75,7 +75,7 @@ variable {M N : S.Modules} {T : S.Opens} {κ : Type v} {W : κ → S.Opens}
 private lemma le_iSup_basis
     (hb : ∀ V : S.Opens, V ≤ T → ∀ x ∈ V, ∃ k, x ∈ W k ∧ W k ≤ V)
     {V : S.Opens} (hV : V ≤ T) :
-    V ≤ ⨆ j : {k : κ // W k ≤ V}, W j.1 := by
+    V ≤ ⨆ j : {k : κ // W k ≤ V}, W j.val := by
   intro x hx
   obtain ⟨k, hxk, hkV⟩ := hb V hV x hx
   exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨k, hkV⟩, hxk⟩
@@ -89,8 +89,8 @@ public lemma sections_eq_of_basis (N : S.Modules)
       N.presheaf.map (homOfLE hk).op s = N.presheaf.map (homOfLE hk).op t) :
     s = t :=
   TopCat.Sheaf.eq_of_locally_eq' (⟨N.presheaf, N.isSheaf⟩ : TopCat.Sheaf Ab S)
-    (fun j : {k : κ // W k ≤ V} => W j.1) V (fun j => homOfLE j.2)
-    (le_iSup_basis hb hV) s t (fun j => h j.1 j.2)
+    (fun j : {k : κ // W k ≤ V} => W j.val) V (fun j => homOfLE j.property)
+    (le_iSup_basis hb hV) s t (fun j => h j.val j.property)
 
 /-- **A restriction-compatible family of maps is determined by its values on a basis.** Two
 families of maps on the sections over the opens contained in `T`, each compatible with the
@@ -120,24 +120,25 @@ private lemma basisFamily_isCompatible
       φ l (M.presheaf.map (homOfLE h).op s) = N.presheaf.map (homOfLE h).op (φ k s))
     {V : S.Opens} (hV : V ≤ T) (s : Γ(M, V)) :
     TopCat.Presheaf.IsCompatible (C := Ab) N.presheaf
-      (fun j : {k : κ // W k ≤ V} => W j.1)
-      (fun j => φ j.1 (M.presheaf.map (homOfLE j.2).op s)) := by
+      (fun j : {k : κ // W k ≤ V} => W j.val)
+      (fun j => φ j.val (M.presheaf.map (homOfLE j.property).op s)) := by
   intro j j'
-  change N.presheaf.map (Opens.infLELeft (W j.1) (W j'.1)).op
-        (φ j.1 (M.presheaf.map (homOfLE j.2).op s)) =
-      N.presheaf.map (Opens.infLERight (W j.1) (W j'.1)).op
-        (φ j'.1 (M.presheaf.map (homOfLE j'.2).op s))
+  change N.presheaf.map (Opens.infLELeft (W j.val) (W j'.val)).op
+        (φ j.val (M.presheaf.map (homOfLE j.property).op s)) =
+      N.presheaf.map (Opens.infLERight (W j.val) (W j'.val)).op
+        (φ j'.val (M.presheaf.map (homOfLE j'.property).op s))
   -- restricting a basis image of a restricted section further to a smaller basis open
   have key : ∀ (l : κ) (hl : W l ≤ V) (k : κ) (hk : W k ≤ W l),
       N.presheaf.map (homOfLE hk).op (φ l (M.presheaf.map (homOfLE hl).op s)) =
         φ k (M.presheaf.map (homOfLE (hk.trans hl)).op s) := fun l hl k hk => by
     rw [← hφ l k hk, res_comp M]
-  refine sections_eq_of_basis N hb (V := W j.1 ⊓ W j'.1)
-    (inf_le_left.trans (j.2.trans hV)) _ _ fun k hk => ?_
-  rw [res_comp N (homOfLE hk) (Opens.infLELeft (W j.1) (W j'.1)) (homOfLE (hk.trans inf_le_left)),
-    res_comp N (homOfLE hk) (Opens.infLERight (W j.1) (W j'.1))
+  refine sections_eq_of_basis N hb (V := W j.val ⊓ W j'.val)
+    (inf_le_left.trans (j.property.trans hV)) _ _ fun k hk => ?_
+  rw [res_comp N (homOfLE hk) (Opens.infLELeft (W j.val) (W j'.val))
+      (homOfLE (hk.trans inf_le_left)),
+    res_comp N (homOfLE hk) (Opens.infLERight (W j.val) (W j'.val))
       (homOfLE (hk.trans inf_le_right)),
-    key j.1 j.2 k (hk.trans inf_le_left), key j'.1 j'.2 k (hk.trans inf_le_right)]
+    key j.val j.property k (hk.trans inf_le_left), key j'.val j'.property k (hk.trans inf_le_right)]
 
 /-- The glued image of a section: the unique section of `N` whose restriction to each basis open
 inside the given open is the basis map applied to the restriction of the section. -/
@@ -151,9 +152,9 @@ private lemma exists_glue
       N.presheaf.map (homOfLE hk).op t = φ k (M.presheaf.map (homOfLE hk).op s) := by
   obtain ⟨t, ht, huniq⟩ := TopCat.Sheaf.existsUnique_gluing'
     (⟨N.presheaf, N.isSheaf⟩ : TopCat.Sheaf Ab S)
-    (fun j : {k : κ // W k ≤ V} => W j.1) V (fun j => homOfLE j.2)
+    (fun j : {k : κ // W k ≤ V} => W j.val) V (fun j => homOfLE j.property)
     (le_iSup_basis hb hV) _ (basisFamily_isCompatible hb φ hφ hV s)
-  exact ⟨t, fun k hk => ht ⟨k, hk⟩, fun t' ht' => huniq t' fun j => ht' j.1 j.2⟩
+  exact ⟨t, fun k hk => ht ⟨k, hk⟩, fun t' ht' => huniq t' fun j => ht' j.val j.property⟩
 
 
 /-- The glued image of a section: a section of `N` whose restriction to each basis open
@@ -168,7 +169,7 @@ private lemma exists_glue_map
         N.presheaf.map (homOfLE hk).op (F V hV s) = φ k (M.presheaf.map (homOfLE hk).op s) := by
   choose F hF using fun (V : S.Opens) (hV : V ≤ T) (s : Γ(M, V)) =>
     (TopCat.Sheaf.existsUnique_gluing' (⟨N.presheaf, N.isSheaf⟩ : TopCat.Sheaf Ab S)
-      (fun j : {k : κ // W k ≤ V} => W j.1) V (fun j => homOfLE j.2)
+      (fun j : {k : κ // W k ≤ V} => W j.val) V (fun j => homOfLE j.property)
       (le_iSup_basis hb hV) _ (basisFamily_isCompatible hb φ hφ hV s)).exists
   exact ⟨F, fun V hV s k hk => hF V hV s ⟨k, hk⟩⟩
 

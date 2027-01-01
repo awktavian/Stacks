@@ -138,11 +138,11 @@ covering of `V`.** Pull the covering sieve back to the component, then to the su
 then to `C`: each step is cocontinuous, so the result is a covering sieve of `V`, which a
 distinguished covering of `V` refines; its lift then refines the given covering. -/
 theorem summandLift_cofinal (W : Over ((H.toSimplicialObject.obj (op n)).obj i))
-    (hW : T.bound.B W.left)
+    (hW : W.left ∈ T.bound.B)
     (𝒰 : PreZeroHypercover.{u} ((componentFunctor (hypercoveringSituation J H) n).obj
       ((summandIncl J H OC n i).obj W)))
     (h𝒰 : 𝒰.sieve₀ ∈ (hypercoveringSituation J H).totalTopology _) :
-    ∃ 𝒱, (T.bound.coverings W.left hW).cov 𝒱 ∧ Nonempty ((summandLift J H OC W 𝒱).Hom 𝒰) := by
+    ∃ 𝒱 ∈ (T.bound.coverings W.left hW).cov, Nonempty ((summandLift J H OC W 𝒱).Hom 𝒰) := by
   have h1 : 𝒰.sieve₀.functorPullback (componentFunctor (hypercoveringSituation J H) n) ∈
       (hypercoveringSituation J H).componentTopology n ((summandIncl J H OC n i).obj W) :=
     Functor.cover_lift _ _ _ h𝒰
@@ -153,7 +153,7 @@ theorem summandLift_cofinal (W : Over ((H.toSimplicialObject.obj (op n)).obj i))
   refine ⟨𝒱, h𝒱, ⟨?_⟩⟩
   have hk : ∀ k, 𝒰.sieve₀ ((summandLift J H OC W 𝒱).f k) := fun k ↦ by
     have h0 : (Sieve.overEquiv W _) (φ.h₀ k ≫ (preZeroHypercoverOfSieve _).f (φ.s₀ k)) :=
-      (Sieve.overEquiv W _).downward_closed (φ.s₀ k).2.2 (φ.h₀ k)
+      (Sieve.overEquiv W _).downward_closed (φ.s₀ k).2.property (φ.h₀ k)
     have h := φ.w₀ k ▸ h0
     rw [Sieve.overEquiv_iff] at h
     exact h
@@ -163,11 +163,11 @@ theorem summandLift_cofinal (W : Over ((H.toSimplicialObject.obj (op n)).obj i))
 /-- **The cofinal system of coverings of `V/U_{n,i}`**: the lifts of the distinguished coverings
 `Cov_V` of condition 0DC4. -/
 def summandCoverings (W : Over ((H.toSimplicialObject.obj (op n)).obj i))
-    (hW : T.bound.B W.left) :
+    (hW : W.left ∈ T.bound.B) :
     CofinalCoveringSystem (hypercoveringSituation J H).totalTopology
       ((componentFunctor (hypercoveringSituation J H) n).obj
         ((summandIncl J H OC n i).obj W)) where
-  cov := {𝒲 | ∃ 𝒱, (T.bound.coverings W.left hW).cov 𝒱 ∧ 𝒲 = summandLift J H OC W 𝒱}
+  cov := {𝒲 | ∃ 𝒱 ∈ (T.bound.coverings W.left hW).cov, 𝒲 = summandLift J H OC W 𝒱}
   isCover := by
     rintro _ ⟨𝒱, h𝒱, rfl⟩
     exact summandLift_sieve₀_mem J H OC W 𝒱 ((T.bound.coverings W.left hW).isCover 𝒱 h𝒱)
@@ -208,7 +208,7 @@ def totalOlssonLaszloSituation : OlssonLaszloSituation.{u, u, u, u} where
     Stacks.Cohomology.SiteModules.site_wEqualsLocallyBijective_addCommGrp.{u, u, u}
   A := totalLocalSerre J H OC T
   weakSerre := isWeakSerreClass_totalLocalSerre J H OC T
-  B x := T.bound.B ((jTotal J H).obj x)
+  B := {x | (jTotal J H).obj x ∈ T.bound.B}
   basis_cover x := by
     obtain ⟨𝒱, h𝒱, hB⟩ := T.bound.basisCover ((jTotal J H).obj x)
     exact ⟨summandLift J H OC (totalSliceObj J H x) 𝒱,

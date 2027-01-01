@@ -47,8 +47,8 @@ theorem toReflexiveHull_eq (X : Scheme.{u}) (F : X.Modules)
       ∀ (U : X.Opens) (f : Γ(F, U)) (lam : Γ(dualSheaf F, U)),
         (((j.val.app (op U)).hom f).app (op (Over.mk (𝟙 U)))).hom lam =
           (lam.app (op (Over.mk (𝟙 U)))).hom f }) :
-    j.1 = (toReflexiveHull F).1 :=
-  eq_toDoubleDual_of_val_app_apply F j.1 j.2
+    j.val = (toReflexiveHull F).val :=
+  eq_toDoubleDual_of_val_app_apply F j.val j.property
 
 /-- The category of coherent modules on a scheme. -/
 abbrev CoherentModules (X : Scheme.{u}) :=
@@ -124,7 +124,7 @@ noncomputable def reflexiveHullAdjunction
     { p : (Σ L : CoherentModules X ⥤ CoherentReflexiveModules X, L ⊣ inclusion X) //
       ∀ F : CoherentModules X,
         ∃ h : (p.1.obj F).obj.obj = reflexiveHull F.obj,
-          (p.2.unit.app F).hom ≫ eqToHom h = (toReflexiveHull F.obj).1 } := by
+          (p.2.unit.app F).hom ≫ eqToHom h = (toReflexiveHull F.obj).val } := by
   refine ⟨⟨_, hullAdjunction X hcoh href⟩, fun F => ⟨rfl, ?_⟩⟩
   have hunit := Stacks.CategoryTheory.reflectionAdjunction_unit_app (reflexiveProperty X)
     (hullFunctor X hcoh) (hullUnit X hcoh) (fun F => href F.obj F.property)
@@ -142,10 +142,10 @@ theorem isCoherent_and_isReflexive_reflexiveHull_of_adjunction
     (p : { p : (Σ L : CoherentModules X ⥤ CoherentReflexiveModules X, L ⊣ inclusion X) //
       ∀ F : CoherentModules X,
         ∃ h : (p.1.obj F).obj.obj = reflexiveHull F.obj,
-          (p.2.unit.app F).hom ≫ eqToHom h = (toReflexiveHull F.obj).1 })
+          (p.2.unit.app F).hom ≫ eqToHom h = (toReflexiveHull F.obj).val })
     (F : X.Modules) (hF : F.IsCoherent) :
     (reflexiveHull F).IsCoherent ∧ IsReflexive (reflexiveHull F) := by
-  obtain ⟨h, -⟩ := p.2 ⟨F, hF⟩
-  exact ⟨h ▸ (p.1.1.obj ⟨F, hF⟩).obj.property, h ▸ (p.1.1.obj ⟨F, hF⟩).property⟩
+  obtain ⟨h, -⟩ := p.property ⟨F, hF⟩
+  exact ⟨h ▸ (p.val.1.obj ⟨F, hF⟩).obj.property, h ▸ (p.val.1.obj ⟨F, hF⟩).property⟩
 
 end Stacks.AlgebraicGeometry.ReflexiveHull

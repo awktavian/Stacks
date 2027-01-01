@@ -56,11 +56,14 @@ characteristic depends on its module only up to isomorphism
 * [Stacks Project, Tag 0DN1](https://stacks.math.columbia.edu/tag/0DN1)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.isCoherent_uliftForPresentation
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Stacks.Cohomology.SiteModules
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u w
 
@@ -71,26 +74,27 @@ variable (k : Type u) [Field k] (B : BigFppfSite.{u}) (hk : B.Contains (Spec (.o
 
 /-- **A morphism of algebraic spaces proper over `k` is proper.** -/
 theorem isProper_of_isProper_toBase (f : Y ⟶ X)
-    (πX : X.1 ⟶ yoneda.obj (baseObject k B hk)) (hπX : IsProper B (Spec (.of k)) hk πX)
-    (πY : Y.1 ⟶ yoneda.obj (baseObject k B hk)) (hπY : IsProper B (Spec (.of k)) hk πY) :
+    (πX : X.obj ⟶ yoneda.obj (baseObject k B hk)) (hπX : IsProper B (Spec (.of k)) hk πX)
+    (πY : Y.obj ⟶ yoneda.obj (baseObject k B hk)) (hπY : IsProper B (Spec (.of k)) hk πY) :
     IsProper B (Spec (.of k)) hk f.hom := by
   have h : f.hom ≫ πX = πY := (isTerminal_yoneda_obj_base B (Spec (.of k)) hk).hom_ext _ _
-  exact isProper_of_comp_of_isSeparated B (Spec (.of k)) hk Y.2 X.2
+  exact isProper_of_comp_of_isSeparated B (Spec (.of k)) hk Y.property X.property
     (isAlgebraicSpace_yoneda B (Spec (.of k)) hk (baseObject k B hk)) f.hom πX (h ▸ hπY) hπX.1
 
 /-- **The higher direct images of a coherent module along a morphism of algebraic spaces proper
 over `k` are coherent.** -/
 theorem isCoherent_higherDirectImage_of_isProper_toBase (f : Y ⟶ X)
-    (πX : X.1 ⟶ yoneda.obj (baseObject k B hk)) (hπX : IsProper B (Spec (.of k)) hk πX)
-    (πY : Y.1 ⟶ yoneda.obj (baseObject k B hk)) (hπY : IsProper B (Spec (.of k)) hk πY)
-    (G : Modules.{u, u} B (Spec (.of k)) hk Y.1 Y.2) [hG : IsCoherent B (Spec (.of k)) hk Y.1 Y.2 G]
+    (πX : X.obj ⟶ yoneda.obj (baseObject k B hk)) (hπX : IsProper B (Spec (.of k)) hk πX)
+    (πY : Y.obj ⟶ yoneda.obj (baseObject k B hk)) (hπY : IsProper B (Spec (.of k)) hk πY)
+    (G : Modules.{u, u} B (Spec (.of k)) hk Y.obj Y.property) [hG : IsCoherent B (Spec (.of k)) hk
+        Y.obj Y.property G]
     (i : ℕ) :
-    have := hasInjectiveResolutions_modules B (Spec (.of k)) hk Y.1 Y.2
-    IsCoherent B (Spec (.of k)) hk X.1 X.2
+    have := hasInjectiveResolutions_modules B (Spec (.of k)) hk Y.obj Y.property
+    IsCoherent B (Spec (.of k)) hk X.obj X.property
       (((modulePushforward B (Spec (.of k)) hk f).rightDerived i).obj G) :=
   isCoherent_higherDirectImage_of_isProper B (Spec (.of k)) hk f
     (isProper_of_isProper_toBase k B hk f πX hπX πY hπY)
-    (hasEtaleLocalProperty_isLocallyNoetherian_of_isProper k B hk X.1 X.2 πX hπX) G hG i
+    (hasEtaleLocalProperty_isLocallyNoetherian_of_isProper k B hk X.obj X.property πX hπX) G hG i
 
 /-- **`Γ(X, f_* −) ≅ Γ(Y, −)` over the base ring**, for a morphism `f : Y ⟶ X` of algebraic spaces
 over `Spec A`: both are the sections over `Spec A` of the direct image to the base. -/
@@ -100,8 +104,10 @@ def globalSectionsOverBaseCompIso (A : Type u) [CommRing A] (hA : B.Contains (Sp
   let V := baseObject A B hA
   let Z : AlgebraicSpaces B (Spec (.of A)) hA :=
     schemeSpace V
-  let gX : X ⟶ Z := ObjectProperty.homMk ((isTerminal_yoneda_obj_base B (Spec (.of A)) hA).from X.1)
-  let gY : Y ⟶ Z := ObjectProperty.homMk ((isTerminal_yoneda_obj_base B (Spec (.of A)) hA).from Y.1)
+  let gX : X ⟶ Z := ObjectProperty.homMk ((isTerminal_yoneda_obj_base B (Spec (.of A))
+      hA).from X.obj)
+  let gY : Y ⟶ Z := ObjectProperty.homMk ((isTerminal_yoneda_obj_base B (Spec (.of A))
+      hA).from Y.obj)
   have h : f ≫ gX = gY :=
     ObjectProperty.hom_ext _ ((isTerminal_yoneda_obj_base B (Spec (.of A)) hA).hom_ext _ _)
   let O := Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B (Spec (.of A)) hA
@@ -138,56 +144,60 @@ Here `𝓖` has sections in the universe of the structure sheaf, where `Rⁱf_*`
 Euler characteristics are taken of universe lifts. -/
 @[stacks 0EDD]
 theorem eulerCharacteristic_eq_finsum_eulerCharacteristic_higherDirectImage (f : Y ⟶ X)
-    (πX : X.1 ⟶ yoneda.obj (baseObject k B hk)) (hπX : IsProper B (Spec (.of k)) hk πX)
-    (πY : Y.1 ⟶ yoneda.obj (baseObject k B hk)) (hπY : IsProper B (Spec (.of k)) hk πY)
-    (G : Modules.{u, u} B (Spec (.of k)) hk Y.1 Y.2)
-    [hG : IsCoherent B (Spec (.of k)) hk Y.1 Y.2 G] :
-    have := hasInjectiveResolutions_modules B (Spec (.of k)) hk Y.1 Y.2
+    (πX : X.obj ⟶ yoneda.obj (baseObject k B hk)) (hπX : IsProper B (Spec (.of k)) hk πX)
+    (πY : Y.obj ⟶ yoneda.obj (baseObject k B hk)) (hπY : IsProper B (Spec (.of k)) hk πY)
+    (G : Modules.{u, u} B (Spec (.of k)) hk Y.obj Y.property)
+    [hG : IsCoherent B (Spec (.of k)) hk Y.obj Y.property G] :
+    have := hasInjectiveResolutions_modules B (Spec (.of k)) hk Y.obj Y.property
     have := isCoherent_higherDirectImage_of_isProper_toBase k B hk f πX hπX πY hπY G
     {i : ℕ | ¬ IsZero (((modulePushforward B (Spec (.of k)) hk f).rightDerived i).obj G)}.Finite ∧
-      eulerCharacteristic.{u, w} k B hk Y.1 Y.2 πY hπY
+      eulerCharacteristic.{u, w} k B hk Y.obj Y.property πY hπY
           (SheafOfModules.uliftForPresentation.{u + 1, u, u, u, max (u + 1) w} G) =
-        ∑ᶠ i : ℕ, (-1 : ℤ) ^ i * eulerCharacteristic.{u, w} k B hk X.1 X.2 πX hπX
+        ∑ᶠ i : ℕ, (-1 : ℤ) ^ i * eulerCharacteristic.{u, w} k B hk X.obj X.property πX hπX
           (SheafOfModules.uliftForPresentation.{u + 1, u, u, u, max (u + 1) w}
             (((modulePushforward B (Spec (.of k)) hk f).rightDerived i).obj G)) := by
   intro hres hcoh
   classical
-  have := enoughInjectives_modules B (Spec (.of k)) hk X.1 X.2
-  have := enoughInjectives_modules B (Spec (.of k)) hk Y.1 Y.2
+  have := enoughInjectives_modules B (Spec (.of k)) hk X.obj X.property
+  have := enoughInjectives_modules B (Spec (.of k)) hk Y.obj Y.property
   have := modulePushforward_additive B (Spec (.of k)) hk f
   have hf := isProper_of_isProper_toBase k B hk f πX hπX πY hπY
   let F := modulePushforward B (Spec (.of k)) hk f
   let ΓX := globalSectionsFunctor.{u + 1, u, u, u}
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B (Spec (.of k)) hk X.1 X.2).O)
+    (Stacks.SheafOfModules.Tensor.ringSheaf
+        (smallEtaleRingedSite B (Spec (.of k)) hk X.obj X.property).O)
   let ΓY := globalSectionsFunctor.{u + 1, u, u, u}
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B (Spec (.of k)) hk Y.1 Y.2).O)
-  let resX := ModuleCat.restrictScalars.{u + 1} (baseRingHom k B hk X.1 X.2)
-  let resY := ModuleCat.restrictScalars.{u + 1} (baseRingHom k B hk Y.1 Y.2)
+    (Stacks.SheafOfModules.Tensor.ringSheaf
+        (smallEtaleRingedSite B (Spec (.of k)) hk Y.obj Y.property).O)
+  let resX := ModuleCat.restrictScalars.{u + 1} (baseRingHom k B hk X.obj X.property)
+  let resY := ModuleCat.restrictScalars.{u + 1} (baseRingHom k B hk Y.obj Y.property)
   have : PreservesFiniteLimits resX := ⟨fun _ _ _ => ⟨fun {_} => inferInstance⟩⟩
   have : PreservesFiniteColimits resX := ⟨fun _ _ _ => ⟨fun {_} => inferInstance⟩⟩
   have : resX.PreservesHomology := Functor.preservesHomologyOfExact _
   have : PreservesFiniteLimits resY := ⟨fun _ _ _ => ⟨fun {_} => inferInstance⟩⟩
   have : PreservesFiniteColimits resY := ⟨fun _ _ _ => ⟨fun {_} => inferInstance⟩⟩
   have : resY.PreservesHomology := Functor.preservesHomologyOfExact _
-  have := preservesFiniteLimits_globalSectionsFunctor_structureRingSheaf B (Spec (.of k)) hk X.1 X.2
+  have := preservesFiniteLimits_globalSectionsFunctor_structureRingSheaf B (Spec
+      (.of k)) hk X.obj X.property
   have : PreservesFiniteLimits (ΓX ⋙ resX) := comp_preservesFiniteLimits _ _
   let eX (p : ℕ) (M) : ((ΓX ⋙ resX).rightDerived p).obj M ≅ resX.obj ((ΓX.rightDerived p).obj M) :=
     (Functor.rightDerivedCompIso ΓX resX p).app M
   have hZ := B.contains_terminal
-  have hXqs : IsAbsolutelyQuasiSeparated B (Spec (.of k)) hk hZ X.1 :=
-    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B (Spec (.of k)) hk hZ X.2
+  have hXqs : IsAbsolutelyQuasiSeparated B (Spec (.of k)) hk hZ X.obj :=
+    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B (Spec (.of k)) hk hZ X.property
       (isAbsolutelyQuasiSeparated_yoneda_obj B (Spec (.of k)) hk hZ (baseObject k B hk)
         (inferInstanceAs (QuasiSeparatedSpace (Spec (.of k)))))
       (isQuasiSeparated_of_isSeparated B (Spec (.of k)) hk hπX.1)
-  have hXqc : IsQuasiCompactSpace B (Spec (.of k)) hk X.1 :=
+  have hXqc : IsQuasiCompactSpace B (Spec (.of k)) hk X.obj :=
     isQuasiCompactSpace_of_isQuasiCompact_toBase B (Spec (.of k)) hk πX hπX.2.1.2
-  obtain ⟨N₁, hN₁⟩ := exists_forall_isZero_rightDerived_globalSections_of_qcqs k B hk hZ X.1 X.2
+  obtain ⟨N₁, hN₁⟩ := exists_forall_isZero_rightDerived_globalSections_of_qcqs k B hk hZ X.obj
+    X.property
     hXqc hXqs
   obtain ⟨N₂, hN₂⟩ := exists_forall_isZero_rightDerived_modulePushforward_of_qcqs B
     (Spec (.of k)) hk f hf.2.1.2 (isQuasiSeparated_of_isSeparated B (Spec (.of k)) hk hf.1) hXqc
   have hRf (q : ℕ) (hq : N₂ ≤ q) : IsZero ((F.rightDerived q).obj G) :=
     hN₂ X Y (𝟙 X) (𝟙 Y) f IsPullback.of_id_fst G hG.toIsQuasicoherentOnSite q hq
-  have hFG (I : Modules.{u, u} B (Spec (.of k)) hk Y.1 Y.2) (hI : Injective I) (n : ℕ)
+  have hFG (I : Modules.{u, u} B (Spec (.of k)) hk Y.obj Y.property) (hI : Injective I) (n : ℕ)
       (hn : 0 < n) : IsZero (((ΓX ⋙ resX).rightDerived n).obj (F.obj I)) := by
     have := hI
     exact IsZero.of_iso (resX.map_isZero
@@ -196,7 +206,8 @@ theorem eulerCharacteristic_eq_finsum_eulerCharacteristic_higherDirectImage (f :
   have hfin (p q : ℕ) :
       Module.Finite k (((ΓX ⋙ resX).rightDerived p).obj ((F.rightDerived q).obj G)) := by
     have := hcoh q
-    have := moduleFinite_cohomology_of_isProper (A := k) X.1 X.2 πX hπX ((F.rightDerived q).obj G) p
+    have := moduleFinite_cohomology_of_isProper (A :=
+        k) X.obj X.property πX hπX ((F.rightDerived q).obj G) p
     exact Module.Finite.equiv (eX p _).symm.toLinearEquiv
   have hsupp : {pq : ℕ × ℕ | ¬ IsZero (((ΓX ⋙ resX).rightDerived pq.1).obj
       ((F.rightDerived pq.2).obj G))}.Finite := by
@@ -248,26 +259,26 @@ only finitely many `Rⁱf_*𝓖` are nonzero, and `χ(Y, 𝓖') = ∑ᵢ (-1)ⁱ
 @[stacks 0EDD "for a coherent module in the universe of the Euler characteristic, the higher \
 direct images being taken of its descent to the universe of the structure sheaf"]
 theorem exists_eulerCharacteristic_eq_finsum_eulerCharacteristic_higherDirectImage (f : Y ⟶ X)
-    (πX : X.1 ⟶ yoneda.obj (baseObject k B hk)) (hπX : IsProper B (Spec (.of k)) hk πX)
-    (πY : Y.1 ⟶ yoneda.obj (baseObject k B hk)) (hπY : IsProper B (Spec (.of k)) hk πY)
-    (G' : Modules.{u, max (u + 1) w} B (Spec (.of k)) hk Y.1 Y.2)
-    [IsCoherent B (Spec (.of k)) hk Y.1 Y.2 G'] :
-    ∃ (G : Modules.{u, u} B (Spec (.of k)) hk Y.1 Y.2)
-      (_ : IsCoherent B (Spec (.of k)) hk Y.1 Y.2 G)
+    (πX : X.obj ⟶ yoneda.obj (baseObject k B hk)) (hπX : IsProper B (Spec (.of k)) hk πX)
+    (πY : Y.obj ⟶ yoneda.obj (baseObject k B hk)) (hπY : IsProper B (Spec (.of k)) hk πY)
+    (G' : Modules.{u, max (u + 1) w} B (Spec (.of k)) hk Y.obj Y.property)
+    [IsCoherent B (Spec (.of k)) hk Y.obj Y.property G'] :
+    ∃ (G : Modules.{u, u} B (Spec (.of k)) hk Y.obj Y.property)
+      (_ : IsCoherent B (Spec (.of k)) hk Y.obj Y.property G)
       (_ : SheafOfModules.uliftForPresentation.{u + 1, u, u, u, max (u + 1) w} G ≅ G'),
-      have := hasInjectiveResolutions_modules B (Spec (.of k)) hk Y.1 Y.2
+      have := hasInjectiveResolutions_modules B (Spec (.of k)) hk Y.obj Y.property
       have := isCoherent_higherDirectImage_of_isProper_toBase k B hk f πX hπX πY hπY G
       {i : ℕ | ¬ IsZero (((modulePushforward B (Spec (.of k)) hk f).rightDerived i).obj G)}.Finite ∧
-        eulerCharacteristic.{u, w} k B hk Y.1 Y.2 πY hπY G' =
-          ∑ᶠ i : ℕ, (-1 : ℤ) ^ i * eulerCharacteristic.{u, w} k B hk X.1 X.2 πX hπX
+        eulerCharacteristic.{u, w} k B hk Y.obj Y.property πY hπY G' =
+          ∑ᶠ i : ℕ, (-1 : ℤ) ^ i * eulerCharacteristic.{u, w} k B hk X.obj X.property πX hπX
             (SheafOfModules.uliftForPresentation.{u + 1, u, u, u, max (u + 1) w}
               (((modulePushforward B (Spec (.of k)) hk f).rightDerived i).obj G)) := by
   obtain ⟨G, hG, ⟨e⟩⟩ := exists_iso_uliftForPresentation_of_isCoherent.{u, w} B (Spec (.of k)) hk
-    Y.1 Y.2 G'
+    Y.obj Y.property G'
   refine ⟨G, hG, e, ?_⟩
   obtain ⟨h₁, h₂⟩ := eulerCharacteristic_eq_finsum_eulerCharacteristic_higherDirectImage.{u, w}
     k B hk f πX hπX πY hπY G
-  exact ⟨h₁, (eulerCharacteristic_congr k B hk Y.1 Y.2 πY hπY e).symm.trans h₂⟩
+  exact ⟨h₁, (eulerCharacteristic_congr k B hk Y.obj Y.property πY hπY e).symm.trans h₂⟩
 
 end AlgebraicGeometry.Space
 

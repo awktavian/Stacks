@@ -326,7 +326,7 @@ open of `X` inside `U ⊓ f ⁻¹ᵁ V` around the point; both choices are
 theorem isBasis_affineOpens_le_preimage :
     TopologicalSpace.Opens.IsBasis
       (Set.range (fun p : {p : S.Opens × X.Opens //
-          IsAffineOpen p.1 ∧ IsAffineOpen p.2 ∧ p.2 ≤ f ⁻¹ᵁ p.1} => p.1.2)) := by
+          IsAffineOpen p.1 ∧ IsAffineOpen p.2 ∧ p.2 ≤ f ⁻¹ᵁ p.1} => p.val.2)) := by
   rw [TopologicalSpace.Opens.isBasis_iff_nbhd]
   intro U x hx
   have htop : f.base x ∈ (⊤ : S.Opens) := trivial

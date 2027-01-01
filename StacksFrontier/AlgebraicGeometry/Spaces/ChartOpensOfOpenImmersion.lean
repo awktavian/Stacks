@@ -51,13 +51,13 @@ theorem isEtale_yoneda_map_comp_of_isOpenImmersion {X : (BigFppfOver B S hS)ᵒ�
   apply MorphismProperty.IsStableUnderComposition.comp_mem (P := P.presheaf)
     _ _ _ U.property
   apply (P.relative_map_iff (F := yoneda)).2
-  show Etale ((BigFppfOver.toScheme B S hS).map u)
+  change Etale ((BigFppfOver.toScheme B S hS).map u)
   infer_instance
 
 /-- The étale chart `V → U → X` of an open immersion `u : V ⟶ U` into an étale chart `U` of `X`
 is isomorphic, in the small étale site of `X`, to the Zariski open `u(V)` of `U`. -/
 def etaleChartIsoChartOpensOfIsOpenImmersion {X : AlgebraicSpaces B S hS}
-    (U : SmallEtale B S hS X.1) {V : BigFppfOver B S hS} (u : V ⟶ U.obj.left)
+    (U : SmallEtale B S hS X.obj) {V : BigFppfOver B S hS} (u : V ⟶ U.obj.left)
     [AlgebraicGeometry.IsOpenImmersion ((BigFppfOver.toScheme B S hS).map u)] :
     etaleChartOfIsEtale B S hS (yoneda.map u ≫ U.obj.hom)
         (isEtale_yoneda_map_comp_of_isOpenImmersion B S hS U u) ≅
@@ -82,7 +82,7 @@ def etaleChartIsoChartOpensOfIsOpenImmersion {X : AlgebraicSpaces B S hS}
 both charts to `U`: on underlying objects over the base it composes with the inclusion of
 `u(V)` into `U` to give `u`. -/
 theorem etaleChartIsoChartOpensOfIsOpenImmersion_hom_comp_ι {X : AlgebraicSpaces B S hS}
-    (U : SmallEtale B S hS X.1) {V : BigFppfOver B S hS} (u : V ⟶ U.obj.left)
+    (U : SmallEtale B S hS X.obj) {V : BigFppfOver B S hS} (u : V ⟶ U.obj.left)
     [AlgebraicGeometry.IsOpenImmersion ((BigFppfOver.toScheme B S hS).map u)] :
     (etaleChartIsoChartOpensOfIsOpenImmersion B S hS U u).hom.hom.left ≫
         chartOpenOverι B S hS U ((BigFppfOver.toScheme B S hS).map u).opensRange = u := by

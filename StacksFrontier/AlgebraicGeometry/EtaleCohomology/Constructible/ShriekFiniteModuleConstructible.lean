@@ -107,44 +107,44 @@ attribute [local instance 2000] Sheaf.instHasColimitsOfShape Sheaf.instHasFinite
 /-- The extension by zero, from an étale object `U` of `X`, of the constant sheaf of `R`-modules
 with value `M`. The case `M = ULift R` is `AlgebraicGeometry.moduleShriekConstant`. -/
 public abbrev moduleShriek (B : BigEtaleSite.{u}) (X : B.Scheme) (R : Type r) [CommRing R]
-    (U : SmallEtale B X.1 X.property) (M : ModuleCat.{max (u + 1) r w} R) :
-    Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{max (u + 1) r w} R) := by
+    (U : SmallEtale B X.obj X.property) (M : ModuleCat.{max (u + 1) r w} R) :
+    Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{max (u + 1) r w} R) := by
   letI := SmallEtale.hasSheafify_moduleCat.{u, r, w} B X R
   letI := SmallEtale.hasSheafify_moduleCat.{u, r, w} B U.obj.left R
   exact (Functor.sheafPullbackConstruction.sheafPullback
-    (smallEtalePostcompose B X.1 X.property U)
+    (smallEtalePostcompose B X.obj X.property U)
     (ModuleCat.{max (u + 1) r w} R)
-    (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
-    (SmallEtale.topology B X.1 X.property)).obj
-      ((constantSheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
+    (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
+    (SmallEtale.topology B X.obj X.property)).obj
+      ((constantSheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
         (ModuleCat.{max (u + 1) r w} R)).obj M)
 
 /-- Extension by zero from `U` of the constant sheaf, as a functor of its value: it sends an
 `R`-module `M` to `j_{U!}\underline{M}`. -/
 public abbrev moduleShriekFunctor (B : BigEtaleSite.{u}) (X : B.Scheme) (R : Type r) [CommRing R]
-    (U : SmallEtale B X.1 X.property) :
+    (U : SmallEtale B X.obj X.property) :
     ModuleCat.{max (u + 1) r w} R ⥤
-      Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{max (u + 1) r w} R) := by
+      Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{max (u + 1) r w} R) := by
   letI := SmallEtale.hasSheafify_moduleCat.{u, r, w} B X R
   letI := SmallEtale.hasSheafify_moduleCat.{u, r, w} B U.obj.left R
-  exact constantSheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
+  exact constantSheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
       (ModuleCat.{max (u + 1) r w} R) ⋙
     Functor.sheafPullbackConstruction.sheafPullback
-      (smallEtalePostcompose B X.1 X.property U)
+      (smallEtalePostcompose B X.obj X.property U)
       (ModuleCat.{max (u + 1) r w} R)
-      (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
-      (SmallEtale.topology B X.1 X.property)
+      (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
+      (SmallEtale.topology B X.obj X.property)
 
 /-- `j_{U!}\underline{M}` is the value at `M` of `AlgebraicGeometry.moduleShriekFunctor`. -/
 public theorem moduleShriekFunctor_obj (B : BigEtaleSite.{u}) (X : B.Scheme) (R : Type r)
-    [CommRing R] (U : SmallEtale B X.1 X.property) (M : ModuleCat.{max (u + 1) r w} R) :
+    [CommRing R] (U : SmallEtale B X.obj X.property) (M : ModuleCat.{max (u + 1) r w} R) :
     (moduleShriekFunctor.{u, r, w} B X R U).obj M = moduleShriek.{u, r, w} B X R U M :=
   rfl
 
 /-- At the free rank-one module, `AlgebraicGeometry.moduleShriek` is
 `AlgebraicGeometry.moduleShriekConstant`. -/
 public theorem moduleShriek_ulift (B : BigEtaleSite.{u}) (X : B.Scheme) (R : Type r) [CommRing R]
-    (U : SmallEtale B X.1 X.property) :
+    (U : SmallEtale B X.obj X.property) :
     moduleShriek.{u, r, w} B X R U (ModuleCat.of R (ULift.{max (u + 1) w} R)) =
       moduleShriekConstant.{u, r, w} B X R U :=
   rfl
@@ -153,29 +153,29 @@ public theorem moduleShriek_ulift (B : BigEtaleSite.{u}) (X : B.Scheme) (R : Typ
 the constant sheaf functor is left adjoint to evaluation at the final object `U/U` of the small
 étale site of `U`, and extension by zero is left adjoint to restriction. -/
 public instance isLeftAdjoint_moduleShriekFunctor (B : BigEtaleSite.{u}) (X : B.Scheme)
-    (R : Type r) [CommRing R] (U : SmallEtale B X.1 X.property) :
+    (R : Type r) [CommRing R] (U : SmallEtale B X.obj X.property) :
     (moduleShriekFunctor.{u, r, w} B X R U).IsLeftAdjoint := by
   let := SmallEtale.hasSheafify_moduleCat.{u, r, w} B X R
   let := SmallEtale.hasSheafify_moduleCat.{u, r, w} B U.obj.left R
-  have : (constantSheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
+  have : (constantSheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
       (ModuleCat.{max (u + 1) r w} R)).IsLeftAdjoint :=
-    (constantSheafAdj (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
+    (constantSheafAdj (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
       (ModuleCat.{max (u + 1) r w} R)
-      (SmallEtale.finalIsTerminal B U.obj.left.1 U.obj.left.property)).isLeftAdjoint
+      (SmallEtale.finalIsTerminal B U.obj.left.obj U.obj.left.property)).isLeftAdjoint
   have : (Functor.sheafPullbackConstruction.sheafPullback
-      (smallEtalePostcompose B X.1 X.property U) (ModuleCat.{max (u + 1) r w} R)
-      (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
-      (SmallEtale.topology B X.1 X.property)).IsLeftAdjoint :=
+      (smallEtalePostcompose B X.obj X.property U) (ModuleCat.{max (u + 1) r w} R)
+      (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
+      (SmallEtale.topology B X.obj X.property)).IsLeftAdjoint :=
     (Functor.sheafPullbackConstruction.sheafAdjunctionContinuous
-      (smallEtalePostcompose B X.1 X.property U) (ModuleCat.{max (u + 1) r w} R)
-      (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
-      (SmallEtale.topology B X.1 X.property)).isLeftAdjoint
-  exact inferInstanceAs ((constantSheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
+      (smallEtalePostcompose B X.obj X.property U) (ModuleCat.{max (u + 1) r w} R)
+      (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
+      (SmallEtale.topology B X.obj X.property)).isLeftAdjoint
+  exact inferInstanceAs ((constantSheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
       (ModuleCat.{max (u + 1) r w} R) ⋙
     Functor.sheafPullbackConstruction.sheafPullback
-      (smallEtalePostcompose B X.1 X.property U) (ModuleCat.{max (u + 1) r w} R)
-      (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
-      (SmallEtale.topology B X.1 X.property)).IsLeftAdjoint)
+      (smallEtalePostcompose B X.obj X.property U) (ModuleCat.{max (u + 1) r w} R)
+      (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
+      (SmallEtale.topology B X.obj X.property)).IsLeftAdjoint)
 
 variable (B : BigEtaleSite.{u}) (X : B.Scheme) (R : Type (u + 1)) [CommRing R] [IsNoetherianRing R]
   [∀ (S T : B.Scheme) (f : T ⟶ S),

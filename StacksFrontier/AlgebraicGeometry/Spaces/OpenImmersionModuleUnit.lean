@@ -31,6 +31,9 @@ quotient of `M`.
 * [Stacks Project, Tag 04KA](https://stacks.math.columbia.edu/tag/04KA)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -51,9 +54,9 @@ exact, `j` being flat.  So the support of `N` misses `|U|`, by the description o
 an étale pullback; it also lies in the support of `Q`, hence in `|U|`.  A module with empty
 support is zero. -/
 theorem mono_modulePullbackAdjunction_unit_app (j : U ⟶ X) (hj : IsOpenImmersion B S hS j.hom)
-    (Q : Modules.{u, u} B S hS X.1 X.2)
-    (hQ : supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj Q) ⊆
-      Set.range (pointsMap B S hS U.1 j.hom)) :
+    (Q : Modules.{u, u} B S hS X.obj X.property)
+    (hQ : supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj Q) ⊆
+      Set.range (pointsMap B S hS U.obj j.hom)) :
     Mono ((modulePullbackAdjunction B S hS j).unit.app Q) := by
   have hje : IsEtale B S hS j.hom := isEtale_of_isOpenImmersion B S hS hj
   have := preservesFiniteLimits_modulePullback_of_isFlat_hom B S hS j (isFlat_of_isEtale B S hS hje)
@@ -70,7 +73,7 @@ theorem mono_modulePullbackAdjunction_unit_app (j : U ⟶ X) (hj : IsOpenImmersi
   rw [supportOfSheaf_modulePullback_of_isEtale B S hS j hje] at h1
   have hmono : Mono ((SheafOfModules.toSheaf _).map (kernel.ι η)) :=
     preserves_mono_of_preservesLimit _ _
-  have hsub := @supportOfSheaf_subset_of_mono B S hS X.1 X.2 _ _
+  have hsub := @supportOfSheaf_subset_of_mono B S hS X.obj X.property _ _
     ((SheafOfModules.toSheaf _).map (kernel.ι η)) hmono
   refine isZero_of_supportOfSheaf_eq_empty B S hS X _ (Set.eq_empty_of_forall_notMem fun x hx => ?_)
   obtain ⟨y, rfl⟩ := hQ (hsub hx)

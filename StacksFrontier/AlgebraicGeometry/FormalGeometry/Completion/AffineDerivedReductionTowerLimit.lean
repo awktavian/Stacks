@@ -49,6 +49,9 @@ the quasi-isomorphisms.
 * [Stacks Project, Tag 08E7](https://stacks.math.columbia.edu/tag/08E7)
 -/
 
+attribute [local instance]
+  Stacks.Algebraization.isRightAdjoint_ι_isDerivedComplete_idealSheafSiteSubmodule
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite
@@ -72,26 +75,26 @@ omit [IsLocallyNoetherian X] in
 public theorem isPseudoCoherent_derivedSections_of_isPseudoCoherent
     (hK : RingedSpace.IsPseudoCoherent (X := X.toRingedSpace) K) :
     StacksDraft.PseudoCoherence.IsPseudoCoherent
-      ((derivedSections (structureSheafRing X.toRingedSpace) U.1).obj K) :=
+      ((derivedSections (structureSheafRing X.toRingedSpace) U.val).obj K) :=
   (isPseudoCoherent_derivedRestrictModules_iff_derivedSections K
-      (isQuasicoherentDerived_of_isPseudoCoherent X K hK) U.2).1
-    (AlgebraicGeometry.RingedSpace.isPseudoCoherent_derivedRestrictModules K hK U.1)
+      (isQuasicoherentDerived_of_isPseudoCoherent X K hK) U.property).1
+    (AlgebraicGeometry.RingedSpace.isPseudoCoherent_derivedRestrictModules K hK U.val)
 
 /-- For `X` locally Noetherian, `ℐ` a quasi-coherent sheaf of ideals, `K` a pseudo-coherent
 object of `D(𝒪_X)` and `U` an affine open, with `A = Γ(X, U)` and `I = ℐ(U)`, the tower
 `n ↦ H^q(RΓ(U, K) ⊗^𝐋_A A/Iⁿ⁺¹)` of `A`-modules is Mittag-Leffler in every degree `q`. -/
 public theorem isMittagLefflerCategorical_derivedReduction_derivedSections_of_isAffineOpen
     (hK : RingedSpace.IsPseudoCoherent (X := X.toRingedSpace) K) (q : ℤ)
-    (T : CochainComplex.DerivedTensor.DerivedTensorProduct Γ(X, U.1)) :
+    (T : CochainComplex.DerivedTensor.DerivedTensorProduct Γ(X, U.val)) :
     IsMittagLefflerCategorical
       ((NoetherianAdicCompletion.idealPowerQuotientSystem (𝓘.ideal U) ⋙
-          T.tensor.obj ((derivedSections (structureSheafRing X.toRingedSpace) U.1).obj K)) ⋙
-        DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.1)) q) := by
-  have : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
+          T.tensor.obj ((derivedSections (structureSheafRing X.toRingedSpace) U.val).obj K)) ⋙
+        DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.val)) q) := by
+  have : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
   exact isMittagLefflerCategorical_of_isMittagLeffler_forget _
     (pseudoCoherent_mittagLeffler_and_adicCompletion_iso_limit_derivedReduction
-      Γ(X, U.1) (𝓘.ideal U)
-      ((derivedSections (structureSheafRing X.toRingedSpace) U.1).obj K) T
+      Γ(X, U.val) (𝓘.ideal U)
+      ((derivedSections (structureSheafRing X.toRingedSpace) U.val).obj K) T
       (isPseudoCoherent_derivedSections_of_isPseudoCoherent K U hK) q).1
 
 /-- For `X` locally Noetherian, `ℐ` a quasi-coherent sheaf of ideals, `K` a pseudo-coherent
@@ -100,18 +103,18 @@ isomorphism of `A`-modules `H^q(U, K^∧) ≅ lim_n H^q(RΓ(U, K) ⊗^𝐋_A A/I
 derived `ℐ`-adic completion of `K`. -/
 public theorem nonempty_iso_homology_derivedSections_derivedCompletion_limit_derivedReduction
     (hK : RingedSpace.IsPseudoCoherent (X := X.toRingedSpace) K) (q : ℤ)
-    (T : CochainComplex.DerivedTensor.DerivedTensorProduct Γ(X, U.1)) :
-    Nonempty ((DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.1)) q).obj
-        ((derivedSections (structureSheafRing X.toRingedSpace) U.1).obj
+    (T : CochainComplex.DerivedTensor.DerivedTensorProduct Γ(X, U.val)) :
+    Nonempty ((DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.val)) q).obj
+        ((derivedSections (structureSheafRing X.toRingedSpace) U.val).obj
           ((AlgebraicGeometry.RingedSite.derivedCompletion (opensRingedSite X.sheaf)
             (idealSheafSiteSubmodule 𝓘)).obj K)) ≅
       limit ((NoetherianAdicCompletion.idealPowerQuotientSystem (𝓘.ideal U) ⋙
-          T.tensor.obj ((derivedSections (structureSheafRing X.toRingedSpace) U.1).obj K)) ⋙
-        DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.1)) q)) := by
-  have : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
+          T.tensor.obj ((derivedSections (structureSheafRing X.toRingedSpace) U.val).obj K)) ⋙
+        DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.val)) q)) := by
+  have : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
   obtain ⟨e⟩ := (pseudoCoherent_mittagLeffler_and_adicCompletion_iso_limit_derivedReduction
-    Γ(X, U.1) (𝓘.ideal U)
-    ((derivedSections (structureSheafRing X.toRingedSpace) U.1).obj K) T
+    Γ(X, U.val) (𝓘.ideal U)
+    ((derivedSections (structureSheafRing X.toRingedSpace) U.val).obj K) T
     (isPseudoCoherent_derivedSections_of_isPseudoCoherent K U hK) q).2
   obtain ⟨c, -, hbij, -⟩ :=
     existsUnique_bijective_adicComparison_homology_derivedSections 𝓘 K U hK q

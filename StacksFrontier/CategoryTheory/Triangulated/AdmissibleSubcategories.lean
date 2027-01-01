@@ -860,8 +860,6 @@ section
 
 @[expose] public section
 
-set_option backward.isDefEq.respectTransparency false
-set_option linter.unusedSectionVars false
 
 /-
 # Problem Description
@@ -946,6 +944,7 @@ def InRightOrthogonal (P : C → Prop) (Z : C) : Prop :=
 -- of Stacks Tag 0CQQ. Each helper_0cqq has a one-paragraph informal justification in its
 -- doc-comment; the formal proofs are complete (verified in environment `stacks`).
 
+omit [HasZeroObject C] [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C] in
 /-- **Helper 1 (`hom_shift_eq_zero`).**
 If `Z` lies in the right orthogonal of the shift-invariant subcategory `P` and
 `P A` holds, then every morphism out of the shifted object `A⟦n⟧` into `Z` is zero.
@@ -963,6 +962,7 @@ private lemma hom_shift_eq_zero (P : C → Prop) (hP : InvariantUnderAllShifts P
     _ = e.hom ≫ 0 := by rw [hzero]
     _ = 0 := by rw [comp_zero]
 
+omit [HasZeroObject C] [Pretriangulated C] in
 /-- **Helper 2 (`hom_to_shift_eq_zero`).**
 Consequence of Helper 1 via the shift adjunction: when `P A` and `Z` is in the
 right orthogonal of the shift-invariant `P`, every morphism `A ⟶ Z⟦-n⟧` is zero.
@@ -981,6 +981,8 @@ private lemma hom_to_shift_eq_zero (P : C → Prop) (hP : InvariantUnderAllShift
   rw [h2, h1]
   simp [hE, Adjunction.homEquiv_apply]
 
+omit [HasShift C ℤ] [Preadditive C] [HasZeroObject C] [∀ (n : ℤ), (shiftFunctor C n).Additive]
+  [Pretriangulated C] in
 /-- **Helper 3 (`bijective_postcomp_of_iso`).**
 Bijectivity of post-composition with `f` is transported along an isomorphism `e`
 of the source object: if `· ≫ f` is bijective on `Hom(A', X)` and `A ≅ A'`, then
@@ -1088,8 +1090,6 @@ end
 section
 
 @[expose] public section
-
-set_option backward.isDefEq.respectTransparency false
 
 /-
 # Problem Description

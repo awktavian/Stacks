@@ -465,11 +465,11 @@ private theorem finrank_cohomologyOverField_zero_pullback_divisor_eq_one [IsAlgC
   have hdisc : DiscreteTopology (D.subscheme : Type u) :=
     discreteTopology_of_isProper_of_topologicalKrullDim_le_zero k (D.subschemeι ≫ f)
       (topologicalKrullDim_divisorSubscheme_le_zero hdim D)
-  have hNpre : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 N := hN
-  have hpull : SheafOfModules.IsInvertible D.subscheme.presheaf D.subscheme.ringCatSheaf.2
+  have hNpre : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property N := hN
+  have hpull : SheafOfModules.IsInvertible D.subscheme.presheaf D.subscheme.ringCatSheaf.property
       ((Scheme.Modules.pullback D.subschemeι).obj N) :=
     Stacks.AlgebraicGeometry.Tag09NY.isInvertible_modulePullback D.subschemeι N hNpre
-  have _ : Stacks.SheafOfModules.IsInvertible D.subscheme.presheaf D.subscheme.ringCatSheaf.2
+  have _ : Stacks.SheafOfModules.IsInvertible D.subscheme.presheaf D.subscheme.ringCatSheaf.property
       ((Scheme.Modules.pullback D.subschemeι).obj N) :=
     Stacks.InvertibleBridge.stacksIsInvertible_of_algebraicGeometryIsInvertible
   obtain ⟨e⟩ : Nonempty ((Scheme.Modules.pullback D.subschemeι).obj N ≅
@@ -666,7 +666,7 @@ public theorem isZero_cohomologyOverField_one_of_two_mul_genus_sub_one_le_invert
   have hsec : 0 < Module.finrank k
       (cohomologyOverField k f (L ⊗ tensorPowerModule N (-1) : X.Modules) 0) := by
     rw [hdegM, hdegN] at hrr
-    lia
+    omega
   exact @isZero_cohomologyOverField_one_of_tensorInverse_section k _ X f _ _ hdim N L hNs hN hMa
     hN₁ hsec
 

@@ -34,6 +34,12 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+/-- Products of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance (priority := high) hasLimitsOfShape_discrete_presheaf_IsBirational
+    (J : Type) : HasLimitsOfShape (Discrete J) ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  inferInstance
+
 private noncomputable def chartFactorStalkMap
     {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hF : IsAlgebraicSpace B S hS F)
@@ -154,7 +160,7 @@ private theorem chartFactorStalkIso_coherent_local
       (schematicRepresentative B S hS hF hdense hfinite x hx))
     hfac hpoint hpC hpD
   have : IsIso (chartFactorStalkMap B S hS hF hdense hfinite hx c) := by
-    show IsIso ((chartFactorStalkIso B S hS hF hdense hfinite hx c).inv)
+    change IsIso ((chartFactorStalkIso B S hS hF hdense hfinite hx c).inv)
     infer_instance
   have hcompare :
       chartFactorStalkMap B S hS hF hdense hfinite hx d ≫
@@ -163,7 +169,7 @@ private theorem chartFactorStalkIso_coherent_local
           hpoint.symm) ≫
         γ.stalkMap (schemePoint B S hS c.U c.point) =
       chartFactorStalkMap B S hS hF hdense hfinite hx c := by
-    show (eqToHom (congrArg
+    change (eqToHom (congrArg
         (fun z => (T.obj (schematicScheme B S hS hF)).presheaf.stalk z) hpD.symm) ≫
         φd.stalkMap (schemePoint B S hS d.U d.point)) ≫
         eqToHom (congrArg
@@ -173,7 +179,7 @@ private theorem chartFactorStalkIso_coherent_local
         (fun z => (T.obj (schematicScheme B S hS hF)).presheaf.stalk z) hpC.symm) ≫
         φc.stalkMap (schemePoint B S hS c.U c.point)
     exact hstalk
-  show (chartFactorStalkMap B S hS hF hdense hfinite hx d ≫
+  change (chartFactorStalkMap B S hS hF hdense hfinite hx d ≫
       eqToHom (congrArg
         (fun z => ((BigFppfOver.toScheme B S hS).obj d.U).presheaf.stalk z)
         hpoint.symm) ≫
@@ -513,8 +519,8 @@ theorem exists_genericLocalRingMap
     (chartStalkIso B S hS hY hdenseY hfiniteY y hy sY).inv ≫
       eqToHom (congrArg
         (fun w => ((BigFppfOver.toScheme B S hS).obj V).presheaf.stalk w)
-        w.2.symm) ≫
-      ((BigFppfOver.toScheme B S hS).map w.1).stalkMap
+        w.property.symm) ≫
+      ((BigFppfOver.toScheme B S hS).map w.val).stalkMap
         (schemePoint B S hS e.U e.point) ≫
       (chartStalkIso B S hS hX hdenseX hfiniteX x hx e).hom
   -- the comparison along a pair of compatible charts, refined through `e`

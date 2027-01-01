@@ -211,7 +211,7 @@ theorem of_mem_degreeOneSubalgebra [E.IsQuasicoherent] (hU : IsAffineOpen U) :
         SymPow.symmetricPower m Γ(X, U) Γ(E, U) *
           SymPow.symmetricPower 1 Γ(X, U) Γ(E, U) := by
       rw [← symmetricPower_succ_eq_mul]
-      exact x.2
+      exact x.property
     obtain ⟨h, hmem⟩ := of_unitSection_mem_of_mul E U hqc m IH _ hxmem
     have hz : DirectSum.of ((schemeSheafGradedAlgebra E hqc).sectionPieces U) (m + 1) z =
         DirectSum.of ((schemeSheafGradedAlgebra E hqc).sectionPieces U) (m + 1)

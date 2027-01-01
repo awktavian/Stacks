@@ -209,7 +209,7 @@ theorem kernelι_mem_kerIdeal {Z U : Scheme.{u}} (a : Z ⟶ U) [IsClosedImmersio
     (kernel.ι (SheafOfModules.unitToPushforwardObjUnit
       (structureSheafHom a.toLRSHom.toShHom))).val.app (op V) x ∈ a.ker.ideal ⟨V, hV⟩ := by
   rw [← ker_app_eq_kerIdeal a V hV, ← idealSheafSectionsIso_hom_coe a V x]
-  exact ((idealSheafSectionsIso a V).hom.hom x).2
+  exact ((idealSheafSectionsIso a V).hom.hom x).property
 
 /-- **The canonical quotient map of [Stacks, Tag 01R3] (1) is surjective on the sections over an
 affine open.**  The target is `I/I²` by
@@ -224,7 +224,7 @@ theorem conormalQuotientMap_app_surjective {Z X : Scheme.{u}} (i : Z ⟶ X) [IsI
     (i'.app_surjective V hV) (i'.ker.ideal ⟨V, hV⟩) (ker_app_eq_kerIdeal i' V hV)
   obtain ⟨b, hb⟩ := Ideal.toCotangent_surjective (i'.ker.ideal ⟨V, hV⟩) (F.hom.hom t)
   have hbker : (b : Γ(U.toScheme, V)) ∈ RingHom.ker (i'.app V).hom := by
-    rw [ker_app_eq_kerIdeal i' V hV]; exact b.2
+    rw [ker_app_eq_kerIdeal i' V hV]; exact b.property
   refine ⟨(idealSheafSectionsIso i' V).inv.hom ⟨(b : Γ(U.toScheme, V)), hbker⟩, ?_⟩
   have hcoe : (kernel.ι (SheafOfModules.unitToPushforwardObjUnit
       (structureSheafHom i'.toLRSHom.toShHom))).val.app (op V)
@@ -236,7 +236,7 @@ theorem conormalQuotientMap_app_surjective {Z X : Scheme.{u}} (i : Z ⟶ X) [IsI
   rw [factoredPushforwardConormalIsoCotangent_apply i U i' hfac V hV (hV.preimage i')
     (i'.app_surjective V hV) (i'.ker.ideal ⟨V, hV⟩) (ker_app_eq_kerIdeal i' V hV)
     ((idealSheafSectionsIso i' V).inv.hom ⟨(b : Γ(U.toScheme, V)), hbker⟩)
-    (by rw [hcoe]; exact b.2), ← hb]
+    (by rw [hcoe]; exact b.property), ← hb]
   exact congrArg (i'.ker.ideal ⟨V, hV⟩).toCotangent (Subtype.ext hcoe)
 
 end Stacks.Conormal

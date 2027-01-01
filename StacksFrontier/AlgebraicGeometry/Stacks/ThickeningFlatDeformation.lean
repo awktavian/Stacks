@@ -119,7 +119,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 in the sense of Stacks 05ZK. -/
 theorem isThickening_range_of_isClosedImmersion_isSurjective
     {A : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hA : IsAlgebraicSpace B S hS A)
-    (X : AlgebraicSpaces B S hS) (p : A ⟶ X.1)
+    (X : AlgebraicSpaces B S hS) (p : A ⟶ X.obj)
     (hclosed : IsClosedImmersion B S hS p) (hsurj : IsSurjective B S hS p) :
     IsThickening B S hS X (Subfunctor.range p) := by
   let Q := MorphismProperty.inverseImage (@_root_.AlgebraicGeometry.IsClosedImmersion.{u} :
@@ -214,13 +214,13 @@ theorem nonempty_twoIso_associatedMap_representingMap
     (k : fibredCategory B S hS F ⟶ fibredCategory B S hS G) :
     Nonempty ((associatedMap B S hS (representingMap B S hS (fibredCategory B S hS F)
       (fibredCategory B S hS G) F G (StacksRepresentableCFG.EquivalenceOver.refl _)
-      (StacksRepresentableCFG.EquivalenceOver.refl _) k)).1 ≅ k) := by
+      (StacksRepresentableCFG.EquivalenceOver.refl _) k)).val ≅ k) := by
   set h := representingMap B S hS (fibredCategory B S hS F) (fibredCategory B S hS G) F G
     (StacksRepresentableCFG.EquivalenceOver.refl _)
     (StacksRepresentableCFG.EquivalenceOver.refl _) k with hdef
   have hleft : representingMap B S hS (fibredCategory B S hS F) (fibredCategory B S hS G) F G
       (StacksRepresentableCFG.EquivalenceOver.refl _)
-      (StacksRepresentableCFG.EquivalenceOver.refl _) (associatedMap B S hS h).1 = h :=
+      (StacksRepresentableCFG.EquivalenceOver.refl _) (associatedMap B S hS h).val = h :=
     representingMap_associatedMap B S hS F G h
   obtain ⟨e, hee, -⟩ := existsUnique_twoIso_of_representingMap_eq B S hS
     (fibredCategory B S hS F) (fibredCategory B S hS G) F G
@@ -385,7 +385,7 @@ theorem isRelativelySmooth_preHom_diagramCone_of_chart
     {U V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (b : fibredCategory B S hS V ⟶ 𝒴)
     (Q₁ : Bicategory.TwoCommSq b f) (hQ₁ : Bicategory.IsTwoFibreProduct Q₁)
     (cc : fibredCategory B S hS U ⟶ Q₁.pt) (hcc : IsRelativelySmooth B S hS cc)
-    (h : U ⟶ V) (e : (associatedMap B S hS h).1 ≅ cc ≫ Q₁.fst)
+    (h : U ⟶ V) (e : (associatedMap B S hS h).val ≅ cc ≫ Q₁.fst)
     (Q : Bicategory.TwoCommSq b f) (hQ : Bicategory.IsTwoFibreProduct Q)
     (k : Bicategory.TwoCommSq.PreHom
       (diagramCone B S hS f (cc ≫ Q₁.snd) b h
@@ -445,9 +445,9 @@ structure SmoothChartTower (pY' : 𝒴' ⟶ ℬ') (f' : 𝒳' ⟶ 𝒴') where
   surjectiveC : IsSurjectiveOnObjects B S hS (fibredCategory B S hS W').val.p 𝒳'.val.val.p
     (CatFiberedInGroupoids.homFunctor c')
   /-- the square of charts of the structure 1-morphism of the ambient target 2-commutes -/
-  targetComm : (associatedMap B S hS g').1 ≫ a' ≅ b' ≫ pY'.hom
+  targetComm : (associatedMap B S hS g').val ≫ a' ≅ b' ≫ pY'.hom
   /-- the square of charts of the ambient 1-morphism 2-commutes -/
-  sourceComm : (associatedMap B S hS h').1 ≫ b' ≅ c' ≫ f'.hom
+  sourceComm : (associatedMap B S hS h').val ≫ b' ≅ c' ≫ f'.hom
   /-- every comparison 1-morphism from the square of charts of the structure 1-morphism of the
   ambient target to a 2-fibre product of the cospan `(a', pY')` is smooth: the chart of the
   ambient target presents that 2-fibre product -/
@@ -605,11 +605,11 @@ structure ThickenedChartTower (iB : ℬ ⟶ ℬ') (pY' : 𝒴' ⟶ ℬ') (f' : �
   /-- that square is a 2-fibre product -/
   cartAU : Bicategory.IsTwoFibreProduct AU
   /-- the base change of the chart of the ambient target -/
-  Qv : Bicategory.TwoCommSq (associatedMap B S hS tower.g').1 AU.fst
+  Qv : Bicategory.TwoCommSq (associatedMap B S hS tower.g').val AU.fst
   /-- that square is a 2-fibre product -/
   cartQv : Bicategory.IsTwoFibreProduct Qv
   /-- the base change of the chart of the ambient source -/
-  Qw : Bicategory.TwoCommSq (associatedMap B S hS tower.h').1 Qv.fst
+  Qw : Bicategory.TwoCommSq (associatedMap B S hS tower.h').val Qv.fst
   /-- that square is a 2-fibre product -/
   cartQw : Bicategory.IsTwoFibreProduct Qw
   /-- the chart of the base of the thickening -/
@@ -718,14 +718,14 @@ theorem isPullback_sourceBase (hiB : IsThickening iB) :
         (fibredCategory B S hS C.tower.U') C.tower.W' C.tower.U'
         (StacksRepresentableCFG.EquivalenceOver.refl _)
         (StacksRepresentableCFG.EquivalenceOver.refl _)
-        ((associatedMap B S hS C.tower.h').1 ≫ (associatedMap B S hS C.tower.g').1))
+        ((associatedMap B S hS C.tower.h').val ≫ (associatedMap B S hS C.tower.g').val))
       C.iU := h
   rw [representingMap_comp B S hS C.W C.V C.U C.eW C.eV C.eU C.Qw.snd C.Qv.snd,
     representingMap_comp B S hS C.tower.W' C.tower.V' C.tower.U'
       (StacksRepresentableCFG.EquivalenceOver.refl _)
       (StacksRepresentableCFG.EquivalenceOver.refl _)
       (StacksRepresentableCFG.EquivalenceOver.refl _)
-      (associatedMap B S hS C.tower.h').1 (associatedMap B S hS C.tower.g').1,
+      (associatedMap B S hS C.tower.h').val (associatedMap B S hS C.tower.g').val,
     representingMap_associatedMap, representingMap_associatedMap] at h2
   exact h2
 
@@ -803,12 +803,12 @@ theorem exists_thickenedChartTower {iB : ℬ ⟶ ℬ'} (hiB : IsThickening iB)
     isRelativeThickening_baseChange B S hS iB.hom T.a'
       (isRelativeThickening_of_isThickening B S hS hiB) AU cartAU
   obtain ⟨Qv, ⟨cartQv⟩, V, hV, ⟨eV⟩⟩ := exists_isTwoFibreProduct_represented B S hS
-    (associatedMap B S hS T.g').1 AU.fst hAUfst.1
+    (associatedMap B S hS T.g').val AU.fst hAUfst.1
     (isRepresentableByAlgebraicSpace_fibredCategory B S hS T.V' T.algebraicV)
   have hQvfst : IsRelativeThickening B S hS Qv.fst :=
     isRelativeThickening_baseChange B S hS AU.fst _ hAUfst Qv cartQv
   obtain ⟨Qw, ⟨cartQw⟩, W, hW, ⟨eW⟩⟩ := exists_isTwoFibreProduct_represented B S hS
-    (associatedMap B S hS T.h').1 Qv.fst hQvfst.1
+    (associatedMap B S hS T.h').val Qv.fst hQvfst.1
     (isRepresentableByAlgebraicSpace_fibredCategory B S hS T.W' T.algebraicW)
   exact ⟨{ tower := T, AU := AU, cartAU := cartAU, Qv := Qv, cartQv := cartQv, Qw := Qw
            cartQw := cartQw, U := U, V := V, W := W, algU := hU, algV := hV, algW := hW
@@ -1049,7 +1049,7 @@ theorem isFlatAt_target_of_flatDeformation
                 (C.tower.smoothTargetComparison Q hQ k)
                 (Space.isFlat_id B S hS C.tower.algebraicV) }, hat⟩
   have h2 : spacePointMap B S hS C.tower.W' 𝒴'.val
-        (((associatedMap B S hS C.tower.h').1.hom).comp C.tower.b'.hom)
+        (((associatedMap B S hS C.tower.h').val.hom).comp C.tower.b'.hom)
       = spacePointMap B S hS C.tower.W' 𝒴'.val (C.tower.c'.hom.comp f'.hom.hom) :=
     (spacePointMap_eq_pointsMap_comp B S hS C.tower.W' 𝒴'.val _).trans
       (((congrArg (fun m => m ∘ spacePointMap B S hS C.tower.W'
@@ -1062,7 +1062,7 @@ theorem isFlatAt_target_of_flatDeformation
   calc spacePointMap B S hS C.tower.V' 𝒴'.val C.tower.b'.hom
           (Space.pointsMap B S hS C.tower.W' C.tower.h' w)
       = spacePointMap B S hS C.tower.W' 𝒴'.val
-          (((associatedMap B S hS C.tower.h').1.hom).comp C.tower.b'.hom) w :=
+          (((associatedMap B S hS C.tower.h').val.hom).comp C.tower.b'.hom) w :=
         congrFun (spacePointMap_associatedMap_comp B S hS C.tower.h' 𝒴'.val
           C.tower.b'.hom).symm w
     _ = spacePointMap B S hS C.tower.W' 𝒴'.val (C.tower.c'.hom.comp f'.hom.hom) w := by

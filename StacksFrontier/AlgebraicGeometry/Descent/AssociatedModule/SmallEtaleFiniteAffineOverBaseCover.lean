@@ -56,7 +56,7 @@ lying in the `Finset` `s`, indexed by the subtype `{V : S.affineOpens // V ∈ s
 `AlgebraicGeometry.SmallEtale.affineOpensHypercoverFinal` restricted to `s`. -/
 public def finsetAffineOpensHypercoverFinal : PreZeroHypercover.{u} (final B S hS) where
   I₀ := {V : S.affineOpens // V ∈ s}
-  X V := (opensToSmallEtale B S hS).obj (V.1 : S.Opens)
+  X V := (opensToSmallEtale B S hS).obj (V.val : S.Opens)
   f _ := (finalIsTerminal B S hS).from _
 
 /-- The member of `finsetAffineOpensHypercoverFinal B S hS s` at `V` is the image of the open `V`
@@ -64,7 +64,7 @@ under `AlgebraicGeometry.SmallEtale.opensToSmallEtale`. -/
 @[simp]
 public theorem finsetAffineOpensHypercoverFinal_X (V : {V : S.affineOpens // V ∈ s}) :
     (finsetAffineOpensHypercoverFinal B S hS s).X V =
-      (opensToSmallEtale B S hS).obj (V.1 : S.Opens) :=
+      (opensToSmallEtale B S hS).obj (V.val : S.Opens) :=
   rfl
 
 /-- The index type of `AlgebraicGeometry.SmallEtale.finsetAffineOpensHypercoverFinal` is finite. -/
@@ -78,7 +78,7 @@ public instance isAffine_toScheme_finsetAffineOpensHypercoverFinal
     (V : {V : S.affineOpens // V ∈ s}) :
     AlgebraicGeometry.IsAffine
       ((toScheme B S hS).obj ((finsetAffineOpensHypercoverFinal B S hS s).X V)) :=
-  V.1.2
+  V.val.property
 
 /-- If the affine opens in `s` cover `S`, then
 `AlgebraicGeometry.SmallEtale.finsetAffineOpensHypercoverFinal B S hS s` covers the final object
@@ -87,11 +87,11 @@ public theorem coversTop_finsetAffineOpensHypercoverFinal
     (hs : (⨆ V ∈ s, (V : S.Opens)) = ⊤) :
     (topology B S hS).CoversTop (finsetAffineOpensHypercoverFinal B S hS s).X := by
   refine coversTop_opensToSmallEtale B S hS
-    (fun V : {V : S.affineOpens // V ∈ s} ↦ (V.1 : S.Opens))
+    (fun V : {V : S.affineOpens // V ∈ s} ↦ (V.val : S.Opens))
     ((Opens.coversTop_iff ↥S _).2 (le_antisymm le_top ?_))
   rw [← hs]
   exact iSup₂_le fun V hV ↦
-    le_iSup (fun W : {V : S.affineOpens // V ∈ s} ↦ (W.1 : S.Opens)) ⟨V, hV⟩
+    le_iSup (fun W : {V : S.affineOpens // V ∈ s} ↦ (W.val : S.Opens)) ⟨V, hV⟩
 
 end Family
 

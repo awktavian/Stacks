@@ -62,13 +62,12 @@ variable {A : Type u} [CommRing A] (I : Ideal A)
 a homogeneous element `x tⁿ` with `x ∈ Iⁿ` goes to the class of `x` in `Iⁿ/Iⁿ⁺¹`. -/
 def reesToGradedPiece (n : ℕ) : Stacks.Blowup.reesGrading I n →+ piece (M := A) I n where
   toFun f := mk I n ⟨((f : reesAlgebra I) : A[X]).coeff n, by
-    simpa only [ring_power_eq] using (f : reesAlgebra I).2 n⟩
+    simpa only [ring_power_eq] using (f : reesAlgebra I).property n⟩
   map_zero' := (Submodule.Quotient.mk_eq_zero _).2 (by simp)
   map_add' f g := by
     simp only [mk]
     rw [← Submodule.Quotient.mk_add]
     congr 1
-    exact Subtype.ext (by simp)
 
 /-- The leading coefficient of a product of homogeneous elements of the Rees algebra is the
 product of the leading coefficients. -/
@@ -99,7 +98,7 @@ def reesToGradedSum : (DirectSum ℕ fun n => Stacks.Blowup.reesGrading I n) →
       change mk I (i + j) _ = homogeneousSMul I (mk I i _) (mk I j _)
       rw [homogeneousSMul_mk]
       congr 1
-      exact Subtype.ext (coeff_mul_of_mem I a.2 b.2))
+      exact Subtype.ext (coeff_mul_of_mem I a.property b.property))
 
 /-- The ring map from the Rees algebra `⨁ Iⁿ` onto the associated graded ring `⨁ Iⁿ/Iⁿ⁺¹`,
 `reesToGradedSum` on the homogeneous decomposition. -/
@@ -113,7 +112,7 @@ theorem reesToGradedRingHom_of_mem {n : ℕ} {x : reesAlgebra I}
     (hx : x ∈ Stacks.Blowup.reesGrading I n) :
     reesToGradedRingHom I x =
       DirectSum.of (fun k => piece (M := A) I k) n (reesToGradedPiece I n ⟨x, hx⟩) := by
-  show reesToGradedSum I (DirectSum.decompose (Stacks.Blowup.reesGrading I) x) = _
+  change reesToGradedSum I (DirectSum.decompose (Stacks.Blowup.reesGrading I) x) = _
   rw [DirectSum.decompose_of_mem _ hx, reesToGradedSum, DirectSum.toSemiring_of]
   rfl
 
@@ -136,9 +135,9 @@ theorem reesToGraded_of_mem {n : ℕ} {x : reesAlgebra I}
 theorem reesToGradedPiece_surjective (n : ℕ) : Function.Surjective (reesToGradedPiece I n) := by
   intro c
   obtain ⟨z, rfl⟩ := Submodule.Quotient.mk_surjective _ c
-  have hz : (z : A) ∈ I ^ n := by simpa only [ring_power_eq] using z.2
+  have hz : (z : A) ∈ I ^ n := by simpa only [ring_power_eq] using z.property
   refine ⟨Stacks.Blowup.reesMonomial I n ⟨z, hz⟩, ?_⟩
-  show mk I n _ = Submodule.Quotient.mk z
+  change mk I n _ = Submodule.Quotient.mk z
   congr 1
   exact Subtype.ext (by simp)
 
@@ -149,7 +148,7 @@ theorem reesToGraded_surjective : Function.Surjective (reesToGraded I) := by
   | zero => exact ⟨0, map_zero _⟩
   | of n c =>
     obtain ⟨x, rfl⟩ := reesToGradedPiece_surjective I n c
-    exact ⟨x, reesToGraded_of_mem I x.2⟩
+    exact ⟨x, reesToGraded_of_mem I x.property⟩
   | add y z hy hz =>
     obtain ⟨a, rfl⟩ := hy
     obtain ⟨b, rfl⟩ := hz
@@ -161,7 +160,7 @@ theorem reesToGraded_algebraMap (a : A) :
   rw [reesToGraded_of_mem I (SetLike.algebraMap_mem_graded (Stacks.Blowup.reesGrading I) a),
     coe_gradeZeroHom]
   congr 1
-  show mk I 0 _ = mk I 0 _
+  change mk I 0 _ = mk I 0 _
   congr 1
   exact Subtype.ext (by simp)
 
@@ -236,7 +235,7 @@ theorem ker_reesToGraded_le (P : HomogeneousIdeal (Stacks.Blowup.reesGrading I))
   have h0 : reesToGraded I (h : reesAlgebra I) = 0 := by
     rw [(reesToGraded I).map_directSumDecompose, RingHom.mem_ker.1 hf]
     simp
-  rw [reesToGraded_of_mem I h.2] at h0
+  rw [reesToGraded_of_mem I h.property] at h0
   have h1 := DirectSum.of_injective n (h0.trans (map_zero _).symm)
   have hc : ((h : reesAlgebra I) : A[X]).coeff n ∈ I * I ^ n := by
     have := (Submodule.Quotient.mk_eq_zero _).1 h1
@@ -244,7 +243,7 @@ theorem ker_reesToGraded_le (P : HomogeneousIdeal (Stacks.Blowup.reesGrading I))
   have he : (h : reesAlgebra I) =
       ⟨monomial n (((h : reesAlgebra I) : A[X]).coeff n),
         reesAlgebra.monomial_mem.2 (Ideal.mul_le_right hc)⟩ :=
-    Subtype.ext (Stacks.Blowup.coe_eq_monomial I h.2)
+    Subtype.ext (Stacks.Blowup.coe_eq_monomial I h.property)
   rw [he]
   exact monomial_mem_of_mem_mul I P.toIdeal hP hc
 
@@ -281,7 +280,7 @@ theorem mem_toSpec_iff (x : AlgebraicGeometry.Proj (Stacks.Blowup.reesGrading I)
       Spec.map (CommRingCat.ofHom (Stacks.Blowup.reesGradingZeroEquiv I).toRingHom)
         (Proj.toSpecZero (Stacks.Blowup.reesGrading I) x) := rfl
   rw [h1, Spec.map_apply, h]
-  show ((algebraMap A (Stacks.Blowup.reesGrading I 0) a : Stacks.Blowup.reesGrading I 0) :
+  change ((algebraMap A (Stacks.Blowup.reesGrading I 0) a : Stacks.Blowup.reesGrading I 0) :
     reesAlgebra I) ∈ x.asHomogeneousIdeal ↔ _
   rw [SetLike.GradeZero.coe_algebraMap]
 
@@ -320,7 +319,7 @@ theorem isInducing_grToBlowupCont : IsInducing (grToBlowupCont I) := by
       ProjectiveSpectrum.isClosed_zeroLocus _ _, ?_⟩
     ext x
     simp only [Set.mem_preimage, ProjectiveSpectrum.mem_zeroLocus]
-    show ⇑(reesToGraded I) ⁻¹' t ⊆ ⇑(reesToGraded I) ⁻¹' (x.asHomogeneousIdeal : Set _) ↔ _
+    change ⇑(reesToGraded I) ⁻¹' t ⊆ ⇑(reesToGraded I) ⁻¹' (x.asHomogeneousIdeal : Set _) ↔ _
     exact Set.preimage_subset_preimage_iff
       (by rw [(reesToGraded_surjective I).range_eq]; exact Set.subset_univ _)
   · rintro ⟨W, hW, rfl⟩
@@ -410,8 +409,8 @@ theorem toSpecGradeZero_blowupToGr (w : AlgebraicGeometry.Proj (Stacks.Blowup.re
 the fibre of the blowup over the image of `y` in `Spec A`. -/
 def fiberGrToBlowup (y : Spec (.of (grading I 0))) :
     (toSpecGradeZero I) ⁻¹' {y} → (Stacks.Blowup.toSpec I) ⁻¹' {gradeZeroToSpec I y} :=
-  fun z => ⟨grToBlowup I z.1,
-    (toSpec_grToBlowup I z.1).trans (congrArg _ (Set.mem_singleton_iff.1 z.2))⟩
+  fun z => ⟨grToBlowup I z.val,
+    (toSpec_grToBlowup I z.val).trans (congrArg _ (Set.mem_singleton_iff.1 z.property))⟩
 
 /-- `fiberGrToBlowup` is a homeomorphism: it is an injective inducing map, and surjective by
 `blowupToGr`. -/
@@ -508,8 +507,8 @@ theorem eq_of_toSpec_eq_of_not_le {s : Spec (CommRingCat.of A)}
 /-- The fibre of the blowup over a point `s ∉ V(I)` has at most one point. -/
 theorem subsingleton_fiber_toSpec {s : Spec (CommRingCat.of A)}
     (hs : ¬ I ≤ PrimeSpectrum.asIdeal s) : Subsingleton ((Stacks.Blowup.toSpec I) ⁻¹' {s}) :=
-  ⟨fun z z' => Subtype.ext (eq_of_toSpec_eq_of_not_le I hs (Set.mem_singleton_iff.1 z.2)
-    (Set.mem_singleton_iff.1 z'.2))⟩
+  ⟨fun z z' => Subtype.ext (eq_of_toSpec_eq_of_not_le I hs (Set.mem_singleton_iff.1 z.property)
+    (Set.mem_singleton_iff.1 z'.property))⟩
 
 /-! ### The two descriptions of `d(S)` -/
 

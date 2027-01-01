@@ -53,7 +53,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 `𝒪_Y`-module underlying the algebra `𝒪_Y ⊗_{g⁻¹𝒪_X} g⁻¹A` is the pullback along `g` of the
 `𝒪_X`-module underlying a quasi-coherent `A`, then that algebra is quasi-coherent. -/
 theorem isQuasicoherent_algebraPullback_of_underlyingModuleIso (g : Y ⟶ X)
-    (A : AlgebraSheaf.{u, u} B S hS X.1 X.2) (hA : A.IsQuasicoherent)
+    (A : AlgebraSheaf.{u, u} B S hS X.obj X.property) (hA : A.IsQuasicoherent)
     (e : (modulePullback B S hS g).obj (AlgebraSheaf.underlyingModule A) ≅
       AlgebraSheaf.underlyingModule ((algebraPullback B S hS g).obj A)) :
     ((algebraPullback B S hS g).obj A).IsQuasicoherent :=

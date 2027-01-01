@@ -62,6 +62,13 @@ uniqueness of the expansion, since the `j`-th coordinate of `∇ m` modulo `p^n`
 * [Stacks Project, Tag 07JD](https://stacks.math.columbia.edu/tag/07JD)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+
 @[expose] public section
 
 open scoped IsMulCommutative
@@ -91,7 +98,7 @@ theorem thetaSubmonoid_isMulCommutative
     (hcomm : ∀ i j, theta i ∘ theta j = theta j ∘ theta i) :
     IsMulCommutative (thetaSubmonoid theta) := by
   refine Submonoid.isMulCommutative_closure _ ?_
-  rintro a ⟨i, rfl⟩ b ⟨j, rfl⟩
+  rintro a ⟨i, rfl⟩ b ⟨j, rfl⟩ -
   exact hcomm i j
 
 /-- **The composite coordinate operators `θ_K = ∏_i θ_i^{k_i}` exist as soon as the `θ_i`

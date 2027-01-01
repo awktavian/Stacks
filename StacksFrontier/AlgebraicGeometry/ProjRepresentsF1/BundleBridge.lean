@@ -163,7 +163,7 @@ variable {S : Scheme.{u}} (A : SheafGradedAlgebra.{u} S) (TA : TensorAlgebras.{u
 /-- The bridge hypothesis: the degreewise comparison of the pullback of a tensor algebra agrees
 with the comparison of the integral tensor powers that the Laurent algebra is graded by. -/
 public def TensorLaurentBridge {T T' : Scheme.{u}} (g : T' ⟶ T) (L : T.Modules)
-    [Stacks.SheafOfModules.IsInvertible T.presheaf T.ringCatSheaf.2 L] : Prop :=
+    [Stacks.SheafOfModules.IsInvertible T.presheaf T.ringCatSheaf.property L] : Prop :=
   ∀ n : ℤ, 0 ≤ n →
     (tensorAlgebraPullbackIsos TA g L n).hom ≫
         (tensorToLaurent ((Scheme.Modules.pullback g).obj L)
@@ -182,7 +182,7 @@ public theorem pullbackMap_comp_tensorToLaurent {T : Scheme.{u}} {h : T ⟶ S}
           (mul_one n).symm) ≫
         R.laurentApp A TA h n := by
   let := R.invertible
-  show R.pullbackMap A TA n ≫ (tensorToLaurent R.L (TA T R.L)).app n =
+  change R.pullbackMap A TA n ≫ (tensorToLaurent R.L (TA T R.L)).app n =
     eqToHom _ ≫ eqToHom _ ≫ R.pullbackMap A TA n ≫ (tensorToLaurent R.L (TA T R.L)).app n
   exact Eq.symm (Eq.trans (Category.assoc _ _ _).symm
     (Eq.trans
@@ -193,7 +193,7 @@ public theorem pullbackMap_comp_tensorToLaurent {T : Scheme.{u}} {h : T ⟶ S}
 section PowerBridge
 
 variable {T T' : Scheme.{u}} (g : T' ⟶ T) (L : T.Modules)
-  [Stacks.SheafOfModules.IsInvertible T.presheaf T.ringCatSheaf.2 L]
+  [Stacks.SheafOfModules.IsInvertible T.presheaf T.ringCatSheaf.property L]
 
 /-- **The comparison of the `m`-fold tensor power of `L` with the degree-`m` piece of its
 Laurent algebra**: the identification of the tensor power with the degree-`m` piece of the tensor
@@ -298,7 +298,7 @@ the sign of the degree and the two degree transports of `tensorAlgebraPullbackIs
 discharged here: a nonnegative integer is a natural number, at which `Int.toNat_of_nonneg` is
 reflexive and both transports are identities. -/
 public theorem tensorLaurentBridge_of_tensorPowerBridge {T T' : Scheme.{u}} (g : T' ⟶ T)
-    (L : T.Modules) [Stacks.SheafOfModules.IsInvertible T.presheaf T.ringCatSheaf.2 L]
+    (L : T.Modules) [Stacks.SheafOfModules.IsInvertible T.presheaf T.ringCatSheaf.property L]
     (h : TensorPowerBridge TA g L) : TensorLaurentBridge TA g L := by
   intro n hn
   obtain ⟨m, rfl⟩ := Int.eq_ofNat_of_zero_le hn
@@ -393,7 +393,7 @@ bundle costs, at the canonical comparison `tensorAlgebraPullbackIsos TA`, is the
 nonnegative degree, and nothing else. -/
 public def bundleOfPowerBridge (hgen : IsGeneratedInDegreeOne A)
     (hbr : ∀ {T T' : Scheme.{u}} (g : T' ⟶ T) (L : T.Modules)
-      (hL : Stacks.SheafOfModules.IsInvertible T.presheaf T.ringCatSheaf.2 L),
+      (hL : Stacks.SheafOfModules.IsInvertible T.presheaf T.ringCatSheaf.property L),
       letI := hL; TensorPowerBridge TA g L) :
     F1Bundle A TA (tensorAlgebraPullbackIsos TA) :=
   bundleOfBridge A TA hgen fun g P =>

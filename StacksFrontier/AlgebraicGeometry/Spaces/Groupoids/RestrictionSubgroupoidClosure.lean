@@ -108,11 +108,11 @@ variable {J : Type u} [Category.{v} J] (K : Deformation.GroupoidInFunctors J)
 
 /-- The source of an identity arrow of a groupoid in presheaves is the object it sits at. -/
 private theorem identity_source (T : J) (x : K.Evaluation T) :
-    K.source.app T (K.identity T x) = x := (K.evaluationArrowEquiv T x x (𝟙 x)).2.1
+    K.source.app T (K.identity T x) = x := (K.evaluationArrowEquiv T x x (𝟙 x)).property.1
 
 /-- The target of an identity arrow of a groupoid in presheaves is the object it sits at. -/
 private theorem identity_target (T : J) (x : K.Evaluation T) :
-    K.target.app T (K.identity T x) = x := (K.evaluationArrowEquiv T x x (𝟙 x)).2.2
+    K.target.app T (K.identity T x) = x := (K.evaluationArrowEquiv T x x (𝟙 x)).property.2
 
 /-- The source of a composite in a groupoid in presheaves is the source of its second arrow. -/
 private theorem compose_source (T : J) (a b : K.arrows.obj T)
@@ -156,17 +156,17 @@ private theorem subgroupoid_identity_eq
     (P : AlgebraicGeometry.GroupoidInAlgebraicSpaces.OpenFiniteSubgroupoid H)
     (T : (BigFppfOver C S hS)ᵒᵖ) (x : H.objects.obj.obj T) :
     H.toGroupoidInFunctors.identity T x =
-      ((subgroupoidFunctors P).identity T x).1 := by
+      ((subgroupoidFunctors P).identity T x).val := by
   let F := subgroupoidFunctors P
   let y : F.Evaluation T := x
   let a := F.identity T y
-  have hs : H.source.hom.app T a.1 = x := identity_source F T y
-  have ht : H.target.hom.app T a.1 = x := identity_target F T y
+  have hs : H.source.hom.app T a.val = x := identity_source F T y
+  have ht : H.target.hom.app T a.val = x := identity_target F T y
   have haa : F.compose T a a (hs.trans ht.symm) = a := by
     have hh := F.evaluationArrowEquiv_comp T (𝟙 y) (𝟙 y)
     rw [Category.id_comp] at hh
     exact hh.symm
-  exact Deformation.GroupoidInFunctors.identity_eq_of_idempotent H.toGroupoidInFunctors T x a.1
+  exact Deformation.GroupoidInFunctors.identity_eq_of_idempotent H.toGroupoidInFunctors T x a.val
     hs ht ((P.comp_restricts T ⟨(a, a), hs.trans ht.symm⟩).symm.trans
       (congrArg Subtype.val haa))
 
@@ -188,7 +188,7 @@ private theorem mem_identity_of_openFiniteSubgroupoid
     (T : (BigFppfOver C S hS)ᵒᵖ) (x : H.objects.obj.obj T) :
     H.toGroupoidInFunctors.identity T x ∈ P.arrows.obj T := by
   rw [subgroupoid_identity_eq P T x]
-  exact ((subgroupoidFunctors P).identity T x).2
+  exact ((subgroupoidFunctors P).identity T x).property
 
 /-- **An open finite subgroupoid is stable under the inverse of the ambient groupoid.** -/
 private theorem mem_inverseArrow_of_openFiniteSubgroupoid
@@ -196,10 +196,10 @@ private theorem mem_inverseArrow_of_openFiniteSubgroupoid
     (T : (BigFppfOver C S hS)ᵒᵖ) (z : H.arrows.obj.obj T) (hz : z ∈ P.arrows.obj T) :
     Deformation.inverseArrow H.toGroupoidInFunctors T z ∈ P.arrows.obj T := by
   have key : Deformation.inverseArrow H.toGroupoidInFunctors T z =
-      (Deformation.inverseArrow (subgroupoidFunctors P) T ⟨z, hz⟩).1 :=
+      (Deformation.inverseArrow (subgroupoidFunctors P) T ⟨z, hz⟩).val :=
     ((subgroupoidHom P).mapArrows_inverseArrow T ⟨z, hz⟩).symm
   rw [key]
-  exact (Deformation.inverseArrow (subgroupoidFunctors P) T ⟨z, hz⟩).2
+  exact (Deformation.inverseArrow (subgroupoidFunctors P) T ⟨z, hz⟩).property
 
 /-- **An open finite subgroupoid is stable under the composition of the ambient groupoid.** -/
 private theorem mem_compose_of_openFiniteSubgroupoid
@@ -209,10 +209,10 @@ private theorem mem_compose_of_openFiniteSubgroupoid
     (h : H.source.hom.app T z₁ = H.target.hom.app T z₂) :
     H.toGroupoidInFunctors.compose T z₁ z₂ h ∈ P.arrows.obj T := by
   have key : H.toGroupoidInFunctors.compose T z₁ z₂ h =
-      ((subgroupoidFunctors P).compose T ⟨z₁, hz₁⟩ ⟨z₂, hz₂⟩ h).1 :=
+      ((subgroupoidFunctors P).compose T ⟨z₁, hz₁⟩ ⟨z₂, hz₂⟩ h).val :=
     (subgroupoidHom P).map_comp T ⟨z₁, hz₁⟩ ⟨z₂, hz₂⟩ h
   rw [key]
-  exact ((subgroupoidFunctors P).compose T ⟨z₁, hz₁⟩ ⟨z₂, hz₂⟩ h).2
+  exact ((subgroupoidFunctors P).compose T ⟨z₁, hz₁⟩ ⟨z₂, hz₂⟩ h).property
 
 end Subgroupoid
 

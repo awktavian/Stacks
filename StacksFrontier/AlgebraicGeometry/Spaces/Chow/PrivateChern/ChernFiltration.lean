@@ -48,6 +48,13 @@ the successive quotients `F (i + 1) / F i` with the `ℒ i`, indexed by `Fin r`.
 * [Stacks Project, Tag 0B8Q](https://stacks.math.columbia.edu/tag/0B8Q)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Subobject
@@ -59,26 +66,30 @@ namespace AlgebraicGeometry.Space
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (X : AlgebraicSpaces B S hS)
 
 /-- The abelian structure of the `𝒪_X`-modules, at the universe of the schemes. -/
-local instance : Abelian (Modules.{u, u} B S hS X.1 X.2) :=
+local instance : Abelian (Modules.{u, u} B S hS X.obj X.property) :=
   SheafOfModules.instAbelian _
 
 /-- **An invertible `𝒪_X`-module has rank one** (Stacks 0B8Q on the small étale site of `X`, which
 is locally ringed). -/
-theorem isFiniteLocallyFreeOfRank_one_of_isInvertibleModule {L : Modules.{u, u} B S hS X.1 X.2}
+theorem isFiniteLocallyFreeOfRank_one_of_isInvertibleModule
+    {L : Modules.{u, u} B S hS X.obj X.property}
     (hL : IsInvertibleModule X L) :
-    RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.1 X.2) L 1 :=
-  have : Stacks.SheafOfModules.IsInvertible (smallEtaleRingedSite B S hS X.1 X.2).O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).property L :=
+    RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.obj X.property) L 1 :=
+  have : Stacks.SheafOfModules.IsInvertible (smallEtaleRingedSite B S hS X.obj X.property).O.obj
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O).property L :=
     hL
   RingedSite.isFiniteLocallyFreeOfRank_one_of_isInvertible' _ L
-    (smallEtaleRingedSite_isLocallyRinged B S hS X.1 X.2)
+    (smallEtaleRingedSite_isLocallyRinged B S hS X.obj X.property)
 
 /-- **An extension of a module of rank `r` by an invertible module has rank `r + 1`.** -/
 theorem isFiniteLocallyFreeOfRank_succ_of_shortExact (r : ℕ)
-    {T : ShortComplex (Modules.{u, u} B S hS X.1 X.2)} (hT : T.ShortExact)
+    {T : ShortComplex (Modules.{u, u} B S hS X.obj X.property)} (hT : T.ShortExact)
     (h₁ : IsInvertibleModule X T.X₁)
-    (h₃ : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.1 X.2) T.X₃ r) :
-    RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.1 X.2) T.X₂ (r + 1) := by
+    (h₃ : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.obj X.property)
+        T.X₃ r) :
+    RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.obj X.property) T.X₂ (r
+        + 1) := by
   rw [add_comm]
   exact RingedSite.IsFiniteLocallyFreeOfRank.of_shortExact _ hT
     (isFiniteLocallyFreeOfRank_one_of_isInvertibleModule X h₁) h₃
@@ -86,13 +97,14 @@ theorem isFiniteLocallyFreeOfRank_succ_of_shortExact (r : ℕ)
 /-- **A module with a filtration with invertible quotients is finite locally free.** If `ℰ` has a
 filtration `0 = ℰ_0 ⊂ ℰ_1 ⊂ ⋯ ⊂ ℰ_r = ℰ` with `ℰ_i / ℰ_{i-1} ≅ ℒ_i` invertible, then `ℰ` is
 finite locally free of rank `r`. -/
-theorem isFiniteLocallyFreeOfRank_of_filtration {r : ℕ} {E : Modules.{u, u} B S hS X.1 X.2}
-    (L : Fin r → Modules.{u, u} B S hS X.1 X.2) (hL : ∀ i, IsInvertibleModule X (L i))
+theorem isFiniteLocallyFreeOfRank_of_filtration {r : ℕ} {E : Modules.{u, u} B S hS X.obj X.property}
+    (L : Fin r → Modules.{u, u} B S hS X.obj X.property) (hL : ∀ i, IsInvertibleModule X (L i))
     (F : Fin (r + 1) → Subobject E) (hF : Monotone F) (h0 : F 0 = ⊥) (hr : F (Fin.last r) = ⊤)
     (e : ∀ i : Fin r, cokernel (ofLE (F i.castSucc) (F i.succ) (hF i.castSucc_le_succ)) ≅ L i) :
-    RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.1 X.2) E r :=
+    RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.obj X.property) E r :=
   Abelian.Subobject.prop_of_filtration
-    (fun r E ↦ RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.1 X.2) E r)
+    (fun r E ↦
+        RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.obj X.property) E r)
     (IsInvertibleModule X) (fun _ ↦ RingedSite.isFiniteLocallyFreeOfRank_zero_of_isZero _)
     (fun r _ ↦ isFiniteLocallyFreeOfRank_succ_of_shortExact X r) L hL F hF h0
     hr e
@@ -105,15 +117,15 @@ filtration `0 = ℰ_0 ⊂ ℰ_1 ⊂ ⋯ ⊂ ℰ_r = ℰ` with `ℰ_i / ℰ_{i-1}
 
   `c r ℰ = y ℒ_1 * y ℒ_2 * ⋯ * y ℒ_r`. -/
 theorem eq_prod_of_filtration_of_mul {M : Type w} [Monoid M]
-    (c : ∀ (r : ℕ) (E : Modules.{u, u} B S hS X.1 X.2),
-      RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.1 X.2) E r → M)
-    (y : ∀ L : Modules.{u, u} B S hS X.1 X.2, IsInvertibleModule X L → M)
+    (c : ∀ (r : ℕ) (E : Modules.{u, u} B S hS X.obj X.property),
+      RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.obj X.property) E r → M)
+    (y : ∀ L : Modules.{u, u} B S hS X.obj X.property, IsInvertibleModule X L → M)
     (hc₀ : ∀ E hE, c 0 E hE = 1)
-    (hc : ∀ (r : ℕ) (T : ShortComplex (Modules.{u, u} B S hS X.1 X.2)) (_ : T.ShortExact)
+    (hc : ∀ (r : ℕ) (T : ShortComplex (Modules.{u, u} B S hS X.obj X.property)) (_ : T.ShortExact)
       (h₁ : IsInvertibleModule X T.X₁) h₂ h₃, c (r + 1) T.X₂ h₂ = y T.X₁ h₁ * c r T.X₃ h₃)
-    {r : ℕ} {E : Modules.{u, u} B S hS X.1 X.2}
-    (hE : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.1 X.2) E r)
-    (L : Fin r → Modules.{u, u} B S hS X.1 X.2) (hL : ∀ i, IsInvertibleModule X (L i))
+    {r : ℕ} {E : Modules.{u, u} B S hS X.obj X.property}
+    (hE : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.obj X.property) E r)
+    (L : Fin r → Modules.{u, u} B S hS X.obj X.property) (hL : ∀ i, IsInvertibleModule X (L i))
     (F : Fin (r + 1) → Subobject E) (hF : Monotone F) (h0 : F 0 = ⊥) (hr : F (Fin.last r) = ⊤)
     (e : ∀ i : Fin r, cokernel (ofLE (F i.castSucc) (F i.succ) (hF i.castSucc_le_succ)) ≅ L i) :
     c r E hE = (List.ofFn fun i ↦ y (L i) (hL i)).prod :=

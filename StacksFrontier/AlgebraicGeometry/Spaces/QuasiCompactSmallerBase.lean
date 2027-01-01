@@ -3,6 +3,7 @@ module
 public import StacksFrontier.AlgebraicGeometry.Spaces.EtaleChartSmallerBase
 public import StacksFrontier.AlgebraicGeometry.Spaces.FinitePresentationBaseChange
 public import StacksFrontier.CategoryTheory.Sites.Localization.RelocalizeComposite
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Quasi-compactness, quasi-separatedness and a change of base scheme (Stacks 03HE, 03HL, 04SG)
@@ -230,9 +231,9 @@ theorem Space.isQuasiCompact_spacesOverSmallerBaseFunctor_of
     (u : B.obj hW ⟶ B.obj hS') (hu : h ≫ g = u)
     (F : (BigFppfOver B W hW)ᵒᵖ ⥤ Type u) (hF : IsAlgebraicSpace B W hW F)
     (hqc : Space.IsQuasiCompact B S' hS'
-      (((spacesOverSmallerBaseFunctor B W S' hW hS' u).obj ⟨F, hF⟩).1.hom)) :
+      (((spacesOverSmallerBaseFunctor B W S' hW hS' u).obj ⟨F, hF⟩).obj.hom)) :
     Space.IsQuasiCompact B S hS
-      (((spacesOverSmallerBaseFunctor B W S hW hS h).obj ⟨F, hF⟩).1.hom) := by
+      (((spacesOverSmallerBaseFunctor B W S hW hS h).obj ⟨F, hF⟩).obj.hom) := by
   subst hu
   refine (MorphismProperty.cancel_left_of_respectsIso
     (Space.quasiCompactPresheafProperty B S hS)
@@ -250,9 +251,9 @@ theorem Space.isQuasiSeparated_spacesOverSmallerBaseFunctor_of
     (u : B.obj hW ⟶ B.obj hS') (hu : h ≫ g = u)
     (F : (BigFppfOver B W hW)ᵒᵖ ⥤ Type u) (hF : IsAlgebraicSpace B W hW F)
     (hqs : Space.IsQuasiSeparated B S' hS'
-      (((spacesOverSmallerBaseFunctor B W S' hW hS' u).obj ⟨F, hF⟩).1.hom)) :
+      (((spacesOverSmallerBaseFunctor B W S' hW hS' u).obj ⟨F, hF⟩).obj.hom)) :
     Space.IsQuasiSeparated B S hS
-      (((spacesOverSmallerBaseFunctor B W S hW hS h).obj ⟨F, hF⟩).1.hom) := by
+      (((spacesOverSmallerBaseFunctor B W S hW hS h).obj ⟨F, hF⟩).obj.hom) := by
   subst hu
   refine (MorphismProperty.cancel_left_of_respectsIso
     (@Space.IsQuasiSeparated B S hS)

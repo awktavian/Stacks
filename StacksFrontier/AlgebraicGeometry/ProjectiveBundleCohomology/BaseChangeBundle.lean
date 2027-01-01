@@ -110,9 +110,9 @@ public theorem irrelevant_le_situationGradedHom (U : X.Opens) (hU : IsAffineOpen
       (HomogeneousIdeal.irrelevant ((situationSheafGradedAlgebra E hqc).grading U)).map
         (situationGradedHom E hqc U) :=
   Stacks.AlgebraicGeometry.ProjPresentation.irrelevant_le_hm
-    (B := fun W : X.affineOpens => (symSituation E).sectionRing W.1)
-    (τ := fun W : X.affineOpens => AddSubgroup ((symSituation E).sectionRing W.1))
-    (ℬ := fun W : X.affineOpens => (symSituation E).sectionRingGrading W.1)
+    (B := fun W : X.affineOpens => (symSituation E).sectionRing W.val)
+    (τ := fun W : X.affineOpens => AddSubgroup ((symSituation E).sectionRing W.val))
+    (ℬ := fun W : X.affineOpens => (symSituation E).sectionRingGrading W.val)
     (situationSheafGradedAlgebra E hqc).toGradedAlgebra
     (fun U => situationGradedHom E hqc U.toOpens) (situationGradedInv E hqc)
     (fun U => GradedRingHom.ext fun y => situationSectionRingHom_inv E hqc U.toOpens y) ⟨U, hU⟩
@@ -133,9 +133,9 @@ public theorem relativeProjChart_presentationIso_inv (U : X.Opens) (hU : IsAffin
   refine Eq.trans ?_ (congrArg (Proj.map (situationGradedHom E hqc U)
     (irrelevant_le_situationGradedHom E hqc U hU) ≫ ·) h.symm)
   exact (Iso.inv_hom_id_assoc (Stacks.AlgebraicGeometry.ProjPresentation.projIso
-    (B := fun W : X.affineOpens => (symSituation E).sectionRing W.1)
-    (τ := fun W : X.affineOpens => AddSubgroup ((symSituation E).sectionRing W.1))
-    (ℬ := fun W : X.affineOpens => (symSituation E).sectionRingGrading W.1)
+    (B := fun W : X.affineOpens => (symSituation E).sectionRing W.val)
+    (τ := fun W : X.affineOpens => AddSubgroup ((symSituation E).sectionRing W.val))
+    (ℬ := fun W : X.affineOpens => (symSituation E).sectionRingGrading W.val)
     (situationSheafGradedAlgebra E hqc).toGradedAlgebra
     (fun U => situationGradedHom E hqc U.toOpens) (situationGradedInv E hqc)
     (fun U => GradedRingHom.ext fun x => situationSectionRingHomInv_hom E hqc U.toOpens x)
@@ -209,9 +209,9 @@ public theorem irrelevant_le_bundleChartRingHom (U : X.Opens) (hU : IsAffineOpen
         ⟨U, hU⟩ ⟨W', hW'⟩ h
         (fun m => Stacks.RelativeProj.isIso_symmetricSituationPullbackHom_app g E E' hE (m : ℤ)))
       (Stacks.AlgebraicGeometry.ProjPresentation.irrelevant_le_hn
-        (B := fun W : X'.affineOpens => (symSituation E').sectionRing W.1)
-        (τ := fun W : X'.affineOpens => AddSubgroup ((symSituation E').sectionRing W.1))
-        (ℬ := fun W : X'.affineOpens => (symSituation E').sectionRingGrading W.1)
+        (B := fun W : X'.affineOpens => (symSituation E').sectionRing W.val)
+        (τ := fun W : X'.affineOpens => AddSubgroup ((symSituation E').sectionRing W.val))
+        (ℬ := fun W : X'.affineOpens => (symSituation E').sectionRingGrading W.val)
         (situationSheafGradedAlgebra E' hqc').toGradedAlgebra
         (fun U => situationGradedHom E' hqc' U.toOpens) (situationGradedInv E' hqc')
         (fun U => GradedRingHom.ext fun x => situationSectionRingHomInv_hom E' hqc' U.toOpens x)

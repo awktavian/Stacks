@@ -26,6 +26,9 @@ restricted functor `Lf^* : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_Y)`.
 * [Stacks Project, Tag 06YS](https://stacks.math.columbia.edu/tag/06YS)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
@@ -35,7 +38,6 @@ universe u
 namespace AlgebraicGeometry.Space
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {X Y : AlgebraicSpaces B S hS}
@@ -51,8 +53,8 @@ variable {B S hS}
 /-- **Stacks 08F4, as a functor.**  The derived pullback along a morphism `f : Y ⟶ X` of
 algebraic spaces restricts to a functor `Lf^* : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_Y)`. -/
 noncomputable def quasicoherentDerivedModulePullback (f : Y ⟶ X) :
-    QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2 ⥤
-      QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2 :=
+    QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property ⥤
+      QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property :=
   ObjectProperty.lift _ (ObjectProperty.ι _ ⋙ smallEtaleDerivedModulePullback B S hS f)
     fun K => derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _ f K.obj K.property
 

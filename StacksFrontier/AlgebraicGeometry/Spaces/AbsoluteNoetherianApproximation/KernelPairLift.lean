@@ -97,6 +97,7 @@ theorem exists_lift_gluedRelation_of_kernelPair
       rw [hzs, Functor.map_comp, Functor.map_comp, Category.assoc, Category.assoc, hE.w]
     have hst : g ≫ sE = g ≫ tE := by
       apply Yoneda.fullyFaithful.map_injective
+      have : Mono (pullback.fst Z.ι f) := IsIso.mono_of_iso _
       have := congrArg (· ≫ pullback.snd Z.ι f) ((cancel_mono (pullback.fst Z.ι f)).1
         ((pullback.lift_fst z (yoneda.map (g ≫ sE)) hzs).trans
           (pullback.lift_fst z (yoneda.map (g ≫ tE)) hzt).symm))
@@ -114,7 +115,7 @@ theorem exists_lift_gluedRelation_of_kernelPair
     simp
   have hpts : ∀ e : F.obj E, e ∈ D ∨ e ∈ O := by
     intro e
-    obtain ⟨K, instK, hK, ρ, hρ⟩ := exists_fieldSpec_at_point B E.left.2 e
+    obtain ⟨K, instK, hK, ρ, hρ⟩ := exists_fieldSpec_at_point B E.left.property e
     let T : BigFppfOver B (⊤_ Scheme.{u}) hZ := Over.mk (⟨ρ ≫ E.hom.hom⟩ : B.obj hK ⟶ B.obj hZ)
     let ê : T ⟶ E := Over.homMk (⟨ρ⟩ : B.obj hK ⟶ E.left) (by ext; rfl)
     let p : FieldValuedPoint B (⊤_ Scheme.{u}) hZ X :=
@@ -137,18 +138,18 @@ theorem exists_lift_gluedRelation_of_kernelPair
           rw [Category.assoc]
           rfl
         rw [h1, ← hτ]
-        exact G.map τ.op q.value.2
+        exact G.map τ.op q.value.property
     rcases hcover (p.class B _ hZ X) with hu | hz
     · obtain ⟨T', σ, c, hc, hmem⟩ := key U hu
       obtain ⟨w, hw⟩ := hUfac T' (σ ≫ sE) hmem
       right
-      show F.map sE e ∈ Set.range (F.map ιW)
+      change F.map sE e ∈ Set.range (F.map ιW)
       refine ⟨F.map w c, ?_⟩
       rw [← hc, ← Scheme.Hom.comp_apply, ← Scheme.Hom.comp_apply, ← F.map_comp, ← F.map_comp,
         hw]
     · obtain ⟨T', σ, c, hc, hmem⟩ := key Z hz
       left
-      show e ∈ Set.range (F.map Δ')
+      change e ∈ Set.range (F.map Δ')
       refine ⟨F.map (σ ≫ sE) c, ?_⟩
       rw [← hc, ← Scheme.Hom.comp_apply, ← F.map_comp, ← hZdiag T' σ hmem]
   obtain ⟨φ, hφt, hφs⟩ := AlgebraicGeometry.exists_lift_of_jointlyMono₂_of_forall
@@ -166,7 +167,7 @@ theorem exists_lift_gluedRelation_of_kernelPair
       let o : Os ⟶ E := openSiteObjectHom B (⊤_ Scheme.{u}) hZ E O
       have hrange : Set.range (O.ι ≫ F.map sE) ⊆ Set.range (F.map ιW) := by
         rintro _ ⟨y, rfl⟩
-        exact y.2
+        exact y.property
       let w₁ : Os ⟶ W := hF.preimage (IsOpenImmersion.lift (F.map ιW) _ hrange)
       have hw₁ : w₁ ≫ ιW = o ≫ sE := by
         apply hF.map_injective

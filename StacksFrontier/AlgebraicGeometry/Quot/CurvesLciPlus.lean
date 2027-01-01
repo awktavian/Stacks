@@ -124,10 +124,10 @@ singular locus, with any (equivalently, some) closed subspace structure, is fini
 Curves^{lci+} iff the family is a local complete intersection morphism whose singular locus, with \
 any (equivalently, some) closed subspace structure, is finite over the base"]
 theorem factors_curvesLciPlus_iff (U : BigFppfOver B integerBase hZ)
-    (y : BigFppfOver B U.left.1 U.left.2 ⥤ CurveFamily B hZ)
+    (y : BigFppfOver B U.left.obj U.left.property ⥤ CurveFamily B hZ)
     (hy : y ⋙ curvesProjectionOver B hZ = Over.map U.hom) :
     let X := y.obj (Over.mk (𝟙 U.left))
-    ((∃ z : BigFppfOver B U.left.1 U.left.2 ⥤
+    ((∃ z : BigFppfOver B U.left.obj U.left.property ⥤
         (IsLciPlusFamily B hZ).FullSubcategory,
         z ⋙ (IsLciPlusFamily B hZ).ι = y) ↔
       IsLciFamily B hZ X ∧
@@ -136,7 +136,7 @@ theorem factors_curvesLciPlus_iff (U : BigFppfOver B integerBase hZ)
             {x : Space.points B integerBase hZ X.total.obj |
               ¬ Space.IsSmoothAt B integerBase hZ X.toBase.hom x} →
           Space.IsFinite B integerBase hZ (Z.ι ≫ X.toBase.hom)) ∧
-    ((∃ z : BigFppfOver B U.left.1 U.left.2 ⥤
+    ((∃ z : BigFppfOver B U.left.obj U.left.property ⥤
         (IsLciPlusFamily B hZ).FullSubcategory,
         z ⋙ (IsLciPlusFamily B hZ).ι = y) ↔
       IsLciFamily B hZ X ∧
@@ -186,10 +186,10 @@ theorem factors_curvesLciPlus_over_field_iff
     (k : Type u) [Field k] (hk : B.Contains (Spec (.of k)))
     (X : Over (Spec (.of k))) [IsProper X.hom] (hdim : topologicalKrullDim X.left ≤ 1)
     (U : BigFppfOver B integerBase hZ)
-    (y : BigFppfOver B U.left.1 U.left.2 ⥤ CurveFamily B hZ)
+    (y : BigFppfOver B U.left.obj U.left.property ⥤ CurveFamily B hZ)
     (hy : y ⋙ curvesProjectionOver B hZ = Over.map U.hom)
     (e : y.obj (Over.mk (𝟙 U.left)) ≅ curveFamilyOfScheme X B hZ hk hdim) :
-    (∃ z : BigFppfOver B U.left.1 U.left.2 ⥤
+    (∃ z : BigFppfOver B U.left.obj U.left.property ⥤
         (IsLciPlusFamily B hZ).FullSubcategory,
         z ⋙ (IsLciPlusFamily B hZ).ι = y) ↔
       IsLocalCompleteIntersectionMorphism X.hom ∧ (X.hom.smoothLocus : Set X.left)ᶜ.Finite := by

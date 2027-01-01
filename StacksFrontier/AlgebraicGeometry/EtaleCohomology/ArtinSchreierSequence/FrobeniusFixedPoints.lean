@@ -132,7 +132,7 @@ private theorem fixedPoints_basis_linearIndependent
   let K := AddMonoidHom.ker (F - AddMonoidHom.id V)
   let b := Module.Basis.ofVectorSpace (ZMod p) K
   let incl : K →ₗ[ZMod p] V :=
-    { toFun := fun x => x.1
+    { toFun := fun x => x.val
       map_add' := fun _ _ => rfl
       map_smul' := fun _ _ => rfl }
   exact frobenius_fixed_linearIndependent p k V F hF (fun i => incl (b i))

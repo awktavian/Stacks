@@ -29,6 +29,9 @@ free `𝒪_{Y'}`-module `N`. This file names that condition.
 * [Stacks Project, Tag 0D23](https://stacks.math.columbia.edu/tag/0D23)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -42,9 +45,10 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- **The descent condition of Stacks 0D23 at a morphism `g : Y' ⟶ Y`.** The pullback of `E`
 along the projection `g' : X ×_Y Y' ⟶ X` is isomorphic to the pullback, along the projection
 `f' : X ×_Y Y' ⟶ Y'`, of a finite locally free `𝒪_{Y'}`-module `N`. -/
-def HasDescentAt {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (E : Modules.{u, u} B S hS X.1 X.2)
+def HasDescentAt {X Y : AlgebraicSpaces B S hS} (f : X ⟶
+    Y) (E : Modules.{u, u} B S hS X.obj X.property)
     {Y' : AlgebraicSpaces B S hS} (g : Y' ⟶ Y) : Prop :=
-  ∃ N : Modules.{u, u} B S hS Y'.1 Y'.2, SheafOfModules.IsFiniteLocallyFree N ∧
+  ∃ N : Modules.{u, u} B S hS Y'.obj Y'.property, SheafOfModules.IsFiniteLocallyFree N ∧
     Nonempty ((modulePullback B S hS (pullback.snd f g)).obj N ≅
       (modulePullback B S hS (pullback.fst f g)).obj E)
 

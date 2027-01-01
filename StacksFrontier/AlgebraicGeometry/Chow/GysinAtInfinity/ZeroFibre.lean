@@ -312,7 +312,7 @@ abbrev openSnd : pullback (chartInclusion f b ≫ modificationProjection f b) t 
 /-- Two cycles of possibly different dimensions, with equal underlying cycles, are heterogeneously
 equal. -/
 theorem cycleGroup_heq_of_val_eq {Y : Scheme.{u}} (q : Y ⟶ C.S) [LocallyOfFiniteType q]
-    {i i' : ℤ} (h : i = i') {a : CycleGroup C q i} {a' : CycleGroup C q i'} (ha : a.1 = a'.1) :
+    {i i' : ℤ} (h : i = i') {a : CycleGroup C q i} {a' : CycleGroup C q i'} (ha : a.val = a'.val) :
     a ≍ a' := by
   subst h
   exact heq_of_eq (Subtype.ext ha)
@@ -327,7 +327,7 @@ theorem chowGroup_mk_heq {Y : Scheme.{u}} (q : Y ⟶ C.S) [LocallyOfFiniteType q
 
 /-- Cycles with equal underlying cycles have heterogeneously equal Chow classes. -/
 theorem chowGroup_mk_heq_mk' {Y : Scheme.{u}} (q : Y ⟶ C.S) [LocallyOfFiniteType q]
-    {i i' : ℤ} (h : i = i') {a : CycleGroup C q i} {a' : CycleGroup C q i'} (ha : a.1 = a'.1) :
+    {i i' : ℤ} (h : i = i') {a : CycleGroup C q i} {a' : CycleGroup C q i'} (ha : a.val = a'.val) :
     (QuotientAddGroup.mk a : chowGroup C q i) ≍
       (QuotientAddGroup.mk' (rationalEquivalences C q i') a' : chowGroup C q i') := by
   subst h
@@ -339,8 +339,8 @@ theorem flatPullback_val_eq_of_isIso {A B : Scheme.{u}} (sA : A ⟶ C.S) [Locall
     (sB : B ⟶ C.S) [LocallyOfFiniteType sB] (e : A ⟶ B) [IsIso e] [LocallyOfFiniteType e]
     [Flat e] (he : e ≫ sB = sA) (hr : AlgebraicGeometry.RelativeDimension e 0) (k : ℤ)
     (c : CycleGroup C sB k) :
-    (flatPullback C sA sB e he 0 hr k c).1 =
-      (properPushforward C sB sA (inv e) (by rw [IsIso.inv_comp_eq, he]) k c).1 := by
+    (flatPullback C sA sB e he 0 hr k c).val =
+      (properPushforward C sB sA (inv e) (by rw [IsIso.inv_comp_eq, he]) k c).val := by
   rw [← cycleGroupRestrict_eq_flatPullback, cycleGroupRestrict_of_isIso]
 
 /-- The Gysin map of an invertible module with a section sends heterogeneously equal cycles to

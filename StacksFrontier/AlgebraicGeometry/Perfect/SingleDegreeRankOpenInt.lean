@@ -140,7 +140,7 @@ theorem existsUnique_opens_singleDegreeRank_int (E : DerivedCategory X.Modules)
     · exact (isFiniteLocallyFreeOfRank_iff M n₀).1 fun x => (hY.false x).elim
     · obtain ⟨n, hn, hM⟩ := hrk y
       exact (Nat.cast_inj.mp hn) ▸ hM
-  · have hbot : IsEmpty ((⊥ : X.Opens).toScheme) := ⟨fun z => z.2⟩
+  · have hbot : IsEmpty ((⊥ : X.Opens).toScheme) := ⟨fun z => z.property⟩
     refine ⟨⊥, ⟨nonempty_iso_singleFunctor_homologyFunctor_restrict (⊥ : X.Opens).ι E i
       fun j _ => isZero_of_isEmpty _, fun z => isEmptyElim z⟩, fun Y f => ?_⟩
     constructor

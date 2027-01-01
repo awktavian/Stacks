@@ -151,7 +151,7 @@ theorem smul_mulKernel_eq_zero (r : P) (hr : φ r = 0) (x : mulKernel φ) : r �
   apply Subtype.ext
   change r • (x : RingHom.ker φ ⊗[P] RingHom.ker φ) = 0
   have hx : mulIntoIdeal (x : RingHom.ker φ ⊗[P] RingHom.ker φ) = 0 :=
-    Subtype.ext ((coe_mulIntoIdeal _).trans ((mem_mulKernel_iff _).mp x.2))
+    Subtype.ext ((coe_mulIntoIdeal _).trans ((mem_mulKernel_iff _).mp x.property))
   rw [smul_eq_tmul_mulIntoIdeal (⟨r, hr⟩ : RingHom.ker φ), hx, TensorProduct.tmul_zero]
 
 /-- `J` acts by zero on the conormal module `J/J²`. -/
@@ -161,7 +161,7 @@ theorem smul_cotangent_eq_zero (r : P) (hr : φ r = 0) (c : (RingHom.ker φ).Cot
   rw [← map_smul, Ideal.toCotangent_eq_zero]
   change r * (a : P) ∈ RingHom.ker φ ^ 2
   rw [pow_two]
-  exact Ideal.mul_mem_mul hr a.2
+  exact Ideal.mul_mem_mul hr a.property
 
 /-- For surjective `φ`, the tensor-kernel model is a `B`-module, `φ r` acting as `r`. -/
 instance [Fact (Function.Surjective φ)] : Module B (mulKernel φ) :=
@@ -202,19 +202,19 @@ variable {P : Type u} {P' : Type v} {P'' : Type w} {B : Type*}
 
 /-- A ring map over `B` maps `ker φ` into `ker φ'`. -/
 def kerMap (g : P →+* P') (hg : φ'.comp g = φ) : RingHom.ker φ →+ RingHom.ker φ' where
-  toFun a := ⟨g a.1, by rw [RingHom.mem_ker, ← RingHom.comp_apply, hg]; exact a.2⟩
+  toFun a := ⟨g a.val, by rw [RingHom.mem_ker, ← RingHom.comp_apply, hg]; exact a.property⟩
   map_zero' := Subtype.ext (map_zero g)
-  map_add' a b := Subtype.ext (map_add g a.1 b.1)
+  map_add' a b := Subtype.ext (map_add g a.val b.val)
 
 /-- `kerMap g hg` is `g` on underlying elements. -/
 @[simp]
 theorem coe_kerMap (g : P →+* P') (hg : φ'.comp g = φ) (a : RingHom.ker φ) :
-    (kerMap g hg a : P') = g a.1 := rfl
+    (kerMap g hg a : P') = g a.val := rfl
 
 /-- `kerMap g hg` is semilinear along `g`. -/
 theorem kerMap_smul (g : P →+* P') (hg : φ'.comp g = φ) (r : P) (a : RingHom.ker φ) :
     kerMap g hg (r • a) = g r • kerMap g hg a :=
-  Subtype.ext (map_mul g r a.1)
+  Subtype.ext (map_mul g r a.val)
 
 /-- The map `J ⊗_P J → J' ⊗_{P'} J'` induced by a ring map over `B`. -/
 def tensorMap (g : P →+* P') (hg : φ'.comp g = φ) :
@@ -272,7 +272,7 @@ theorem tensorMap_comp (g : P →+* P') (hg : φ'.comp g = φ) (g' : P' →+* P'
 /-- `tensorMap g hg` maps `Ker(J ⊗_P J → J²)` into `Ker(J' ⊗_{P'} J' → J'²)`. -/
 theorem tensorMap_mem_mulKernel (g : P →+* P') (hg : φ'.comp g = φ) (x : mulKernel φ) :
     tensorMap g hg x ∈ mulKernel φ' := by
-  rw [mem_mulKernel_iff, mulMap_tensorMap, (mem_mulKernel_iff _).mp x.2, map_zero]
+  rw [mem_mulKernel_iff, mulMap_tensorMap, (mem_mulKernel_iff _).mp x.property, map_zero]
 
 /-- The additive map `Ker(J ⊗_P J → J²) → Ker(J' ⊗_{P'} J' → J'²)` induced by a ring map
 over `B`. -/
@@ -479,8 +479,9 @@ def alternatingOfBilin (β : M →ₗ[R] M →ₗ[R] N) (hβ : ∀ x, β x x = 0
     intro _ v i c x
     fin_cases i
     · simp only [Function.update, Fin.isValue, Fin.zero_eta, ↓reduceDIte, one_ne_zero, map_smul,
-        LinearMap.smul_apply]
-    · simp only [Function.update, Fin.isValue, Fin.mk_one, zero_ne_one, ↓reduceDIte, map_smul]
+        LinearMap.smul_apply, RingHom.id_apply]
+    · simp only [Function.update, Fin.isValue, Fin.mk_one, zero_ne_one, ↓reduceDIte, map_smul,
+        RingHom.id_apply]
   map_eq_zero_of_eq' := by
     intro v i j hv hij
     have h01 : v 0 = v 1 := by

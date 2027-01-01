@@ -186,7 +186,6 @@ open Stacks.AlgebraicGeometry.RelativeProjBridge
 open Stacks.AlgebraicGeometry.RelativeProj
 open Stacks.AlgebraicGeometry.RelativeProjTwists
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 variable {S : Scheme.{u}} {A : SheafGradedAlgebra.{u} S} (TA : TensorAlgebras.{u})
   (D : TwistData A)
@@ -195,7 +194,7 @@ variable {S : Scheme.{u}} {A : SheafGradedAlgebra.{u} S} (TA : TensorAlgebras.{u
 inverse of the unit of the graded algebra of twists. -/
 public def twistPieceZeroIsoUnit (hgen : IsGeneratedInDegreeOne A) :
     D.algebra.piece 0 ≅ SheafOfModules.unit (relativeProj A).scheme.ringCatSheaf :=
-  pieceZeroIsoUnit D.algebra (relativeProj A).scheme.ringCatSheaf.2
+  pieceZeroIsoUnit D.algebra (relativeProj A).scheme.ringCatSheaf.property
     (Stacks.AlgebraicGeometry.TwistMapsInvertible.twistData_stacksIsInvertible D hgen 0)
     (Stacks.AlgebraicGeometry.TwistMapsInvertible.twistData_isIso_mulSheaf D hgen 0 0)
 

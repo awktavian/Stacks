@@ -79,17 +79,9 @@ exact. -/
 public theorem preservesInjectiveObjects_smallEtaleSheafPullback :
     ((smallEtaleBaseChange B V.obj.hom).sheafPullback AddCommGrpCat.{u + 1}
       (SmallEtale.topology B X hX)
-      (SmallEtale.topology B V.obj.left.1 V.obj.left.property)
+      (SmallEtale.topology B V.obj.left.obj V.obj.left.property)
       ).PreservesInjectiveObjects := by
   have := preservesInjectiveObjects_overPullback_smallEtale B X hX V
-  have : (((smallEtaleEquivalenceOver B X hX V).sheafCongr
-      (SmallEtale.topology B V.obj.left.1 V.obj.left.property)
-      ((SmallEtale.topology B X hX).over V) AddCommGrpCat.{u + 1}).inverse
-      ).PreservesInjectiveObjects :=
-    Functor.preservesInjectiveObjects_of_adjunction_of_preservesMonomorphisms
-      ((smallEtaleEquivalenceOver B X hX V).sheafCongr
-        (SmallEtale.topology B V.obj.left.1 V.obj.left.property)
-        ((SmallEtale.topology B X hX).over V) AddCommGrpCat.{u + 1}).toAdjunction
   have key := smallEtaleSheafPullbackIsoPostcompose B X hX V AddCommGrpCat.{u + 1} ≪≫
     eqToIso (overPullback_comp_sheafCongr_inverse B X hX V AddCommGrpCat.{u + 1}).symm
   refine ⟨fun {I} hI => ?_⟩
@@ -97,7 +89,7 @@ public theorem preservesInjectiveObjects_smallEtaleSheafPullback :
     (inferInstanceAs (Injective
       (((SmallEtale.topology B X hX).overPullback AddCommGrpCat.{u + 1} V ⋙
         ((smallEtaleEquivalenceOver B X hX V).sheafCongr
-          (SmallEtale.topology B V.obj.left.1 V.obj.left.property)
+          (SmallEtale.topology B V.obj.left.obj V.obj.left.property)
           ((SmallEtale.topology B X hX).over V) AddCommGrpCat.{u + 1}).inverse).obj I)))
 
 end Injectives

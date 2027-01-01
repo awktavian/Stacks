@@ -120,7 +120,8 @@ theorem sheafCompose_map_trans_hom_app {𝒜 : Type uu''} [Category.{vv''} 𝒜]
         (sheafCompose J (forget AddCommGrpCat.{ww})).map (e'.hom.app X) :=
   Functor.map_comp _ _ _
 
-omit [J.HasSheafCompose (forget RingCat.{ww})] in
+omit [J.HasSheafCompose (forget RingCat.{ww})]
+  [J.HasSheafCompose (forget AddCommGrpCat.{ww})] in
 /-- The isomorphism `Stacks.Sheaves.ToposPullback.compRestrictScalarsToSheafIso` absorbing a
 restriction of scalars has identity components. -/
 theorem compRestrictScalarsToSheafIso_hom_app {R R' : Sheaf J RingCat.{ww}}
@@ -356,7 +357,8 @@ sections over the image of an étale chart of `Y` are the sections of the module
 restriction along base change computes the direct image
 (`AlgebraicGeometry.Space.modulePushforwardSpacesAbelianSheafIso`). -/
 def moduleSpacesAbelianSheaf (Y : AlgebraicSpaces B S hS) :
-    Modules.{u, u} B S hS Y.1 Y.2 ⥤ Sheaf (SpacesEtale.topology B S hS Y) AddCommGrpCat.{u} :=
+    Modules.{u, u} B S hS Y.obj Y.property ⥤ Sheaf (SpacesEtale.topology B S hS
+        Y) AddCommGrpCat.{u} :=
   pullbackModuleFunctor.{u, u, u + 1, u + 1, u, u + 1} (SpacesEtale.topology B S hS Y)
       (smallEtaleComparisonRestriction B S hS Y).inv (structureRingSheaf B S hS Y) ⋙
     SheafOfModules.toSheaf.{u} _
@@ -365,7 +367,7 @@ def moduleSpacesAbelianSheaf (Y : AlgebraicSpaces B S hS) :
 of the sheaf of sets underlying the module under the inverse of the comparison equivalence, on
 the nose. -/
 theorem sheafCompose_obj_moduleSpacesAbelianSheaf_obj (Y : AlgebraicSpaces B S hS)
-    (M : Modules.{u, u} B S hS Y.1 Y.2) :
+    (M : Modules.{u, u} B S hS Y.obj Y.property) :
     (sheafCompose (SpacesEtale.topology B S hS Y) (forget AddCommGrpCat.{u})).obj
         ((moduleSpacesAbelianSheaf B S hS Y).obj M) =
       (smallEtaleComparisonRestriction B S hS Y).inv.obj
@@ -376,7 +378,7 @@ theorem sheafCompose_obj_moduleSpacesAbelianSheaf_obj (Y : AlgebraicSpaces B S h
 spaces-étale site are the sections there of the image of the sheaf of sets underlying the module
 under the inverse of the comparison equivalence, on the nose. -/
 theorem moduleSpacesAbelianSheaf_obj_obj_obj (Y : AlgebraicSpaces B S hS)
-    (M : Modules.{u, u} B S hS Y.1 Y.2) (W : (SpacesEtale B S hS Y)ᵒᵖ) :
+    (M : Modules.{u, u} B S hS Y.obj Y.property) (W : (SpacesEtale B S hS Y)ᵒᵖ) :
     (((moduleSpacesAbelianSheaf B S hS Y).obj M).obj.obj W : Type u) =
       ((smallEtaleComparisonRestriction B S hS Y).inv.obj
         (Sheaf.moduleSheaf.{u, u, u + 1} (structureRingSheaf B S hS Y) M)).obj.obj W :=
@@ -390,9 +392,9 @@ equivalence. -/
 def moduleSpacesAbelianSheafRestrictionIso (Y : AlgebraicSpaces B S hS) :
     moduleSpacesAbelianSheaf B S hS Y ⋙
         (comparisonFunctor B S hS Y).sheafPushforwardContinuous AddCommGrpCat.{u}
-          (SmallEtale.topology B S hS Y.1) (SpacesEtale.topology B S hS Y) ≅
+          (SmallEtale.topology B S hS Y.obj) (SpacesEtale.topology B S hS Y) ≅
       SheafOfModules.toSheaf.{u} (structureRingSheaf B S hS Y) :=
-  pullbackModuleSectionToSheafIso (SmallEtale.topology B S hS Y.1)
+  pullbackModuleSectionToSheafIso (SmallEtale.topology B S hS Y.obj)
     (SpacesEtale.topology B S hS Y) (comparisonFunctor B S hS Y) (structureRingSheaf B S hS Y)
     (smallEtaleComparisonRestriction B S hS Y).inv
     (smallEtaleComparisonRestriction B S hS Y).asEquivalence.counitIso
@@ -401,12 +403,12 @@ def moduleSpacesAbelianSheafRestrictionIso (Y : AlgebraicSpaces B S hS) :
 `AlgebraicGeometry.Space.moduleSpacesAbelianSheafRestrictionIso` is the counit of the comparison
 equivalence of sheaves of sets. -/
 theorem sheafCompose_map_moduleSpacesAbelianSheafRestrictionIso_hom_app
-    (Y : AlgebraicSpaces B S hS) (M : Modules.{u, u} B S hS Y.1 Y.2) :
-    (sheafCompose (SmallEtale.topology B S hS Y.1) (forget AddCommGrpCat.{u})).map
+    (Y : AlgebraicSpaces B S hS) (M : Modules.{u, u} B S hS Y.obj Y.property) :
+    (sheafCompose (SmallEtale.topology B S hS Y.obj) (forget AddCommGrpCat.{u})).map
         ((moduleSpacesAbelianSheafRestrictionIso B S hS Y).hom.app M) =
       (smallEtaleComparisonRestriction B S hS Y).asEquivalence.counitIso.hom.app
         (Sheaf.moduleSheaf.{u, u, u + 1} (structureRingSheaf B S hS Y) M) :=
-  sheafCompose_map_hom_app_of_eq_pullbackModuleSectionToSheafIso (SmallEtale.topology B S hS Y.1)
+  sheafCompose_map_hom_app_of_eq_pullbackModuleSectionToSheafIso (SmallEtale.topology B S hS Y.obj)
     (SpacesEtale.topology B S hS Y) (comparisonFunctor B S hS Y) (structureRingSheaf B S hS Y)
     (smallEtaleComparisonRestriction B S hS Y).inv
     (smallEtaleComparisonRestriction B S hS Y).asEquivalence.counitIso
@@ -418,7 +420,7 @@ sent by `AlgebraicGeometry.Space.moduleSpacesAbelianSheafRestrictionIso` to its 
 counit of the comparison equivalence of sheaves of sets, at the sheaf of sets underlying the
 module. -/
 lemma moduleSpacesAbelianSheafRestrictionIso_hom_app_apply (Y : AlgebraicSpaces B S hS)
-    (M : Modules.{u, u} B S hS Y.1 Y.2) (W : SmallEtale B S hS Y.1)
+    (M : Modules.{u, u} B S hS Y.obj Y.property) (W : SmallEtale B S hS Y.obj)
     (x : ((moduleSpacesAbelianSheaf B S hS Y).obj M).obj.obj
       (Opposite.op ((comparisonFunctor B S hS Y).obj W))) :
     ((moduleSpacesAbelianSheafRestrictionIso B S hS Y).hom.app M).hom.app (Opposite.op W) x =
@@ -443,8 +445,8 @@ def modulePushforwardSpacesAbelianSheafIso {X Y : AlgebraicSpaces B S hS} (f : Y
         (spacesBaseChange B S hS f).functor.sheafPushforwardContinuous AddCommGrpCat.{u}
           (SpacesEtale.topology B S hS X) (SpacesEtale.topology B S hS Y) ⋙
         (comparisonFunctor B S hS X).sheafPushforwardContinuous AddCommGrpCat.{u}
-          (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X) :=
-  pullbackModuleRestrictScalarsToSheafIsoComp (SmallEtale.topology B S hS X.1)
+          (SmallEtale.topology B S hS X.obj) (SpacesEtale.topology B S hS X) :=
+  pullbackModuleRestrictScalarsToSheafIsoComp (SmallEtale.topology B S hS X.obj)
     (SpacesEtale.topology B S hS Y)
     ((spacesBaseChange B S hS f).functor.sheafPushforwardContinuous (Type u)
         (SpacesEtale.topology B S hS X) (SpacesEtale.topology B S hS Y) ⋙
@@ -453,7 +455,7 @@ def modulePushforwardSpacesAbelianSheafIso {X Y : AlgebraicSpaces B S hS} (f : Y
     ((spacesBaseChange B S hS f).functor.sheafPushforwardContinuous AddCommGrpCat.{u}
           (SpacesEtale.topology B S hS X) (SpacesEtale.topology B S hS Y) ⋙
         (comparisonFunctor B S hS X).sheafPushforwardContinuous AddCommGrpCat.{u}
-          (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X))
+          (SmallEtale.topology B S hS X.obj) (SpacesEtale.topology B S hS X))
     (spacesBaseChangeComparisonCompToSheafIso B S hS f) (structureRingSheaf B S hS Y)
     (structureSharp B S hS f)
 
@@ -463,22 +465,22 @@ theorem sheafCompose_map_spacesBaseChangeComparisonCompToSheafIso_hom_app
     {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (O : Sheaf (SpacesEtale.topology B S hS Y) RingCat.{u})
     (N : SheafOfModules.{u} O) :
-    (sheafCompose (SmallEtale.topology B S hS X.1) (forget AddCommGrpCat.{u})).map
+    (sheafCompose (SmallEtale.topology B S hS X.obj) (forget AddCommGrpCat.{u})).map
         ((spacesBaseChangeComparisonCompToSheafIso B S hS f O).hom.app N) =
       𝟙 _ := by
   refine (sheafCompose_map_hom_app_of_eq_pullbackModuleToSheafIsoComp
-    (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X)
+    (SmallEtale.topology B S hS X.obj) (SpacesEtale.topology B S hS X)
     (smallEtaleComparisonRestriction B S hS X)
     ((spacesBaseChange B S hS f).functor.sheafPushforwardContinuous (Type u)
         (SpacesEtale.topology B S hS X) (SpacesEtale.topology B S hS Y))
     ((comparisonFunctor B S hS X).sheafPushforwardContinuous AddCommGrpCat.{u}
-          (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X))
+          (SmallEtale.topology B S hS X.obj) (SpacesEtale.topology B S hS X))
     ((spacesBaseChange B S hS f).functor.sheafPushforwardContinuous AddCommGrpCat.{u}
           (SpacesEtale.topology B S hS X) (SpacesEtale.topology B S hS Y))
     (comparisonRestrictionCompToSheafIso B S hS) (spacesBaseChangeCompToSheafIso B S hS f) O
     (spacesBaseChangeComparisonCompToSheafIso B S hS f O) rfl N).trans ?_
   have e1 := sheafCompose_map_hom_app_of_eq_pullbackModuleCompToSheafIso
-      (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X)
+      (SmallEtale.topology B S hS X.obj) (SpacesEtale.topology B S hS X)
       (comparisonFunctor B S hS X)
       (pullbackRingSheaf.{u, u, u + 1, u + 1, u + 1, u + 1} (SpacesEtale.topology B S hS X)
         ((spacesBaseChange B S hS f).functor.sheafPushforwardContinuous (Type u)
@@ -488,7 +490,7 @@ theorem sheafCompose_map_spacesBaseChangeComparisonCompToSheafIso_hom_app
       ((pullbackModuleFunctor.{u, u, u + 1, u + 1, u + 1, u + 1} (SpacesEtale.topology B S hS X)
         ((spacesBaseChange B S hS f).functor.sheafPushforwardContinuous (Type u)
           (SpacesEtale.topology B S hS X) (SpacesEtale.topology B S hS Y)) O).obj N)
-  have e2 := sheafCompose_map_sheafPushforwardContinuous_map (SmallEtale.topology B S hS X.1)
+  have e2 := sheafCompose_map_sheafPushforwardContinuous_map (SmallEtale.topology B S hS X.obj)
       (SpacesEtale.topology B S hS X) (comparisonFunctor B S hS X)
       ((spacesBaseChangeCompToSheafIso B S hS f O).hom.app N)
   have e3 := sheafCompose_map_hom_app_of_eq_pullbackModuleCompToSheafIso
@@ -508,17 +510,17 @@ theorem sheafCompose_map_spacesBaseChangeComparisonCompToSheafIso_hom_app
 restriction of scalars along `f♯` and the comparison of iterated inverse images are the identity
 on sections. -/
 theorem sheafCompose_map_modulePushforwardSpacesAbelianSheafIso_hom_app_eq
-    {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (M : Modules.{u, u} B S hS Y.1 Y.2) :
-    (sheafCompose (SmallEtale.topology B S hS X.1) (forget AddCommGrpCat.{u})).map
+    {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (M : Modules.{u, u} B S hS Y.obj Y.property) :
+    (sheafCompose (SmallEtale.topology B S hS X.obj) (forget AddCommGrpCat.{u})).map
         ((modulePushforwardSpacesAbelianSheafIso B S hS f).hom.app M) =
-      (sheafCompose (SmallEtale.topology B S hS X.1) (forget AddCommGrpCat.{u})).map
+      (sheafCompose (SmallEtale.topology B S hS X.obj) (forget AddCommGrpCat.{u})).map
         ((spacesBaseChangeComparisonCompToSheafIso B S hS f
           (pullbackRingSheaf.{u, u, u + 1, u + 1, u, u + 1} (SpacesEtale.topology B S hS Y)
             (smallEtaleComparisonRestriction B S hS Y).inv (structureRingSheaf B S hS Y))).hom.app
           ((pullbackModuleFunctor.{u, u, u + 1, u + 1, u, u + 1} (SpacesEtale.topology B S hS Y)
             (smallEtaleComparisonRestriction B S hS Y).inv (structureRingSheaf B S hS Y)).obj M)) :=
   sheafCompose_map_hom_app_of_eq_pullbackModuleRestrictScalarsToSheafIsoComp
-    (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS Y)
+    (SmallEtale.topology B S hS X.obj) (SpacesEtale.topology B S hS Y)
     ((spacesBaseChange B S hS f).functor.sheafPushforwardContinuous (Type u)
         (SpacesEtale.topology B S hS X) (SpacesEtale.topology B S hS Y) ⋙
       smallEtaleComparisonRestriction B S hS X)
@@ -526,15 +528,15 @@ theorem sheafCompose_map_modulePushforwardSpacesAbelianSheafIso_hom_app_eq
     ((spacesBaseChange B S hS f).functor.sheafPushforwardContinuous AddCommGrpCat.{u}
           (SpacesEtale.topology B S hS X) (SpacesEtale.topology B S hS Y) ⋙
         (comparisonFunctor B S hS X).sheafPushforwardContinuous AddCommGrpCat.{u}
-          (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X))
+          (SmallEtale.topology B S hS X.obj) (SpacesEtale.topology B S hS X))
     (spacesBaseChangeComparisonCompToSheafIso B S hS f) (structureRingSheaf B S hS Y)
     (structureSharp B S hS f) (modulePushforwardSpacesAbelianSheafIso B S hS f) rfl M
 
 /-- `AlgebraicGeometry.Space.modulePushforwardSpacesAbelianSheafIso` is the identity on
 underlying sheaves of sets. -/
 theorem sheafCompose_map_modulePushforwardSpacesAbelianSheafIso_hom_app
-    {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (M : Modules.{u, u} B S hS Y.1 Y.2) :
-    (sheafCompose (SmallEtale.topology B S hS X.1) (forget AddCommGrpCat.{u})).map
+    {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (M : Modules.{u, u} B S hS Y.obj Y.property) :
+    (sheafCompose (SmallEtale.topology B S hS X.obj) (forget AddCommGrpCat.{u})).map
         ((modulePushforwardSpacesAbelianSheafIso B S hS f).hom.app M) = 𝟙 _ :=
   (sheafCompose_map_modulePushforwardSpacesAbelianSheafIso_hom_app_eq B S hS f M).trans
     (sheafCompose_map_spacesBaseChangeComparisonCompToSheafIso_hom_app B S hS f _ _)
@@ -544,8 +546,8 @@ theorem sheafCompose_map_modulePushforwardSpacesAbelianSheafIso_hom_app
 to itself, read as a section of `AlgebraicGeometry.Space.moduleSpacesAbelianSheaf` over the base
 change of `U`. -/
 lemma modulePushforwardSpacesAbelianSheafIso_hom_app_apply
-    {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (M : Modules.{u, u} B S hS Y.1 Y.2)
-    (U : SmallEtale B S hS X.1)
+    {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (M : Modules.{u, u} B S hS Y.obj Y.property)
+    (U : SmallEtale B S hS X.obj)
     (t : ((modulePushforward B S hS f).obj M).val.obj (Opposite.op U)) :
     ((modulePushforwardSpacesAbelianSheafIso B S hS f).hom.app M).hom.app (Opposite.op U) t = t :=
   congrArg (fun m ↦ m.hom.app (Opposite.op U) t)

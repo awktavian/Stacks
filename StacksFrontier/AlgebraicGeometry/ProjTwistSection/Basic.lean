@@ -83,12 +83,12 @@ theorem homogeneousSection_eval_eq_trivializingSection (f : S) (hf : f ∈ 𝒮 
       = Stacks.AlgebraicGeometry.ProjTrivialization.trivializingSection 𝒮 hf 1 hV := by
   apply Subtype.ext
   funext x
-  have := x.1.isPrime
+  have := x.val.isPrime
   rw [Stacks.AlgebraicGeometry.ProjTrivialization.trivializingSection]
-  change LocalizedModule.mk f (1 : x.1.asHomogeneousIdeal.toIdeal.primeCompl)
+  change LocalizedModule.mk f (1 : x.val.asHomogeneousIdeal.toIdeal.primeCompl)
       = Stacks.AlgebraicGeometry.ProjTrivialization.trivializingFun 𝒮 1 hV x
   rw [Stacks.AlgebraicGeometry.ProjTrivialization.trivializingFun]
-  change Localization.mk f (1 : x.1.asHomogeneousIdeal.toIdeal.primeCompl) = _
+  change Localization.mk f (1 : x.val.asHomogeneousIdeal.toIdeal.primeCompl) = _
   simp
   rfl
 

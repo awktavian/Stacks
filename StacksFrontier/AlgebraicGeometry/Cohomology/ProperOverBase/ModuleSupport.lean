@@ -15,6 +15,7 @@ public import StacksFrontier.AlgebraicGeometry.Modules.FiniteTypeQuotient
 public import StacksFrontier.AlgebraicGeometry.Divisors.AssociatedPoints.Support
 public import StacksFrontier.AlgebraicGeometry.Morphisms.Support.Defs
 public import StacksFrontier.Topology.Sheaves.Modules.Exactness
+public import Mathlib.Algebra.Homology.ShortComplex.Ab
 
 /-!
 # Proper support under operations on sheaves of modules
@@ -81,7 +82,7 @@ private theorem supp_subset_of_epi {X : Scheme.{u}}
   obtain ⟨a, ha⟩ := hsurj b
   refine ⟨a, fun ha0 => hb ?_⟩
   rw [← ha, ha0]
-  show ConcreteCategory.hom ((TopCat.Presheaf.stalkFunctor AddCommGrpCat x).map
+  change ConcreteCategory.hom ((TopCat.Presheaf.stalkFunctor AddCommGrpCat x).map
     ((PresheafOfModules.toPresheaf X.ringCatSheaf.obj).map q.val)) 0 = 0
   exact map_zero _
 
@@ -108,7 +109,7 @@ private theorem supp_subset_of_mono {X : Scheme.{u}}
   have hinj : Function.Injective q :=
     (AddCommGrpCat.mono_iff_injective q).mp (mono_stalkAddCommGroupFunctor_map_of_mono i x)
   refine ⟨q.hom a, fun hzero => ha (hinj ?_)⟩
-  show (ConcreteCategory.hom q) a = (ConcreteCategory.hom q) 0
+  change (ConcreteCategory.hom q) a = (ConcreteCategory.hom q) 0
   rw [hzero]
   exact (map_zero (AddCommGrpCat.Hom.hom q)).symm
 

@@ -48,9 +48,10 @@ theorem blockAct_pull_fst_mul_pull_snd_of_ne (hA : W.PerfectPairing) (hK : W.Kun
     (hy : y ∈ W.grade Y j) (hij : j ≠ i) (a : W.grade X i) :
     W.blockAct hA hX hY (W.pull (fst X Y) x * W.pull (snd X Y) y) i a = 0 := by
   refine ((eq_blockAct_iff hA hX hY _ a 0).2 fun b ↦ ?_).symm
-  rw [ZeroMemClass.coe_zero, zero_mul, map_zero, mul_assoc, pull_fst_mul_pull_snd_mul X Y x hy a.2,
+  rw [ZeroMemClass.coe_zero, zero_mul, map_zero, mul_assoc,
+      pull_fst_mul_pull_snd_mul X Y x hy a.property,
     map_zsmul, traceProj_pull_fst_mul_pull_snd hK hX hY,
-    W.traceProj_of_mem_ne Y e hY (SetLike.GradedMul.mul_mem hy b.2) (by omega), mul_zero,
+    W.traceProj_of_mem_ne Y e hY (SetLike.GradedMul.mul_mem hy b.property) (by omega), mul_zero,
     smul_zero]
 
 end Stacks.WeilCohomology.WeilData
@@ -89,7 +90,7 @@ theorem of_map_kunnethMot_gradedMul (X Y : (SmoothProjectiveScheme k).FullSubcat
           (Functor.gradedMul G.functorTK _ _ i j (i + j) rfl x y)) =
       G.toWeilData.pull (fst X Y) (DirectSum.of (G.cohAlg X).piece i x) *
         G.toWeilData.pull (snd X Y) (DirectSum.of (G.cohAlg Y).piece j y) := by
-  show _ = G.cohPull _ (DirectSum.of (G.cohAlg X).piece i x) *
+  change _ = G.cohPull _ (DirectSum.of (G.cohAlg X).piece i x) *
     G.cohPull _ (DirectSum.of (G.cohAlg Y).piece j y)
   rw [cohPull, cohPull]
   refine Eq.trans ?_ (congrArg₂ (· * ·) (G.functorTK.cohomologyMap_of _ i x).symm
@@ -173,16 +174,16 @@ theorem gradedContract_gradedMul_eq_blockAct (hP : G.toWeilData.PerfectPairing)
     let := ChowMotiveCat.exactPairingMotive hX.relativeDimension
     have hji : j + i = 2 * (d : ℤ) := by omega
     have hb : (G.cohAlg Y).gradeEquiv j (G.toWeilData.blockAct hP hX hY
-        (G.toWeilData.pull (fst X Y) x'.1 * G.toWeilData.pull (snd X Y) y'.1) j a) =
-        ((((j * j).negOnePow : ℤ) : F) * G.toWeilData.traceProj X d hX (x'.1 * a.1)) •
+        (G.toWeilData.pull (fst X Y) x'.val * G.toWeilData.pull (snd X Y) y'.val) j a) =
+        ((((j * j).negOnePow : ℤ) : F) * G.toWeilData.traceProj X d hX (x'.val * a.val)) •
           (G.cohAlg Y).gradeEquiv j y' := by
       have h : G.toWeilData.blockAct hP hX hY
-          (G.toWeilData.pull (fst X Y) x'.1 * G.toWeilData.pull (snd X Y) y'.1) j a =
+          (G.toWeilData.pull (fst X Y) x'.val * G.toWeilData.pull (snd X Y) y'.val) j a =
           (((j * j).negOnePow : ℤ) : F) •
-            (G.toWeilData.traceProj X d hX (x'.1 * a.1) • y') :=
+            (G.toWeilData.traceProj X d hX (x'.val * a.val) • y') :=
         Subtype.ext (by
-          rw [WeilData.blockAct_pull_fst_mul_pull_snd hP hK hX hY x'.1 y'.2 a, SetLike.val_smul,
-            SetLike.val_smul, Int.cast_smul_eq_zsmul])
+          rw [WeilData.blockAct_pull_fst_mul_pull_snd hP hK hX hY x'.val y'.property a,
+            SetLike.val_smul, SetLike.val_smul, Int.cast_smul_eq_zsmul])
       rw [h]
       refine (((G.cohAlg Y).gradeEquiv j).map_smul _ _).trans ?_
       refine (congrArg (_ • ·) (((G.cohAlg Y).gradeEquiv j).map_smul _ _)).trans ?_
@@ -195,7 +196,7 @@ theorem gradedContract_gradedMul_eq_blockAct (hP : G.toWeilData.PerfectPairing)
             (TwistedKaroubi.tateTriple ℚ (canonicalCorrespondenceCompositionData k).Obj d) j
             (-2 * d) (j + -2 * d) rfl ((G.cohAlg X).gradeEquiv j a) (G.tateGen d))
           ((G.cohAlg X).gradeEquiv i x'))) =
-        (((j * j).negOnePow : ℤ) : F) * G.toWeilData.traceProj X d hX (x'.1 * a.1) := by
+        (((j * j).negOnePow : ℤ) : F) * G.toWeilData.traceProj X d hX (x'.val * a.val) := by
       refine (Functor.gradedCounit_map_evaluation_gradedMul (G := G.functorTK)
         (P := ChowMotiveCat.exactPairingMotive hX.relativeDimension) _ _
         (ChowMotiveCat.fundamentalClassMot hX.relativeDimension)
@@ -203,7 +204,8 @@ theorem gradedContract_gradedMul_eq_blockAct (hP : G.toWeilData.PerfectPairing)
         (G.tateGen d) rfl _ hji (by ring) ((G.cohAlg X).gradeEquiv j a)
         ((G.cohAlg X).gradeEquiv i x')).trans ?_
       refine (traceProj_mul_eq_gradedTrace G hX hji a x').symm.trans ?_
-      rw [G.toWeilData.graded_comm X i j _ _ x'.2 a.2, map_zsmul, zsmul_eq_mul, ← mul_assoc,
+      rw [G.toWeilData.graded_comm X i j _ _ x'.property a.property, map_zsmul, zsmul_eq_mul,
+          ← mul_assoc,
         ← Int.cast_mul, ← Units.val_mul, ← Int.negOnePow_add,
         Int.negOnePow_even _ ⟨(d : ℤ) * j, by linear_combination j * hl⟩, Units.val_one,
         Int.cast_one, one_mul]
@@ -211,7 +213,7 @@ theorem gradedContract_gradedMul_eq_blockAct (hP : G.toWeilData.PerfectPairing)
     exact (Functor.gradedContract_gradedMul (G := G.functorTK)
       (P := ChowMotiveCat.exactPairingMotive hX.relativeDimension) (by omega) _ _ _).trans
       ((congrArg (· • _) hs).trans (LinearMap.map_smul₂ _ _ _ _).symm)
-  · rw [WeilData.blockAct_pull_fst_mul_pull_snd_of_ne hP hK hX hY x'.1 y'.2 hj a]
+  · rw [WeilData.blockAct_pull_fst_mul_pull_snd_of_ne hP hK hX hY x'.val y'.property hj a]
     exact (Functor.gradedContract_gradedMul_of_ne (G := G.functorTK)
       (P := ChowMotiveCat.exactPairingMotive hX.relativeDimension) _ (by omega) _ _ _).trans
       ((LinearMap.map_zero₂ _ _).symm.trans (congrArg (fun z ↦ Functor.gradedMul G.functorTK
@@ -325,7 +327,7 @@ theorem map_eq_blockAct (hP : G.toWeilData.PerfectPairing) (hK : G.toWeilData.Ku
         (G.functorTK.map (kunnethMot X Y) l).hom := by
     refine Functor.linearMap_ext_gradedMul fun i j hij x y ↦ ?_
     subst hij
-    show Functor.gradedContract G.functorTK (TwistedKaroubi.ofObj (R := ℚ) (𝐎 X))
+    change Functor.gradedContract G.functorTK (TwistedKaroubi.ofObj (R := ℚ) (𝐎 X))
         (TwistedKaroubi.ofObj (R := ℚ) (𝐎 X) ⊗
           TwistedKaroubi.tateTriple ℚ (canonicalCorrespondenceCompositionData k).Obj d)
         (TwistedKaroubi.ofObj (R := ℚ) (𝐎 Y) ⊗

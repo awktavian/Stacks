@@ -58,10 +58,10 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- Every algebraic space has a surjective étale chart. -/
 theorem exists_isSurjective_etaleChart (X : AlgebraicSpaces B S hS) :
-    ∃ U : SmallEtale B S hS X.1, IsSurjective B S hS U.obj.hom := by
-  obtain ⟨W, p, hps, hpe⟩ := X.2.exists_atlas
+    ∃ U : SmallEtale B S hS X.obj, IsSurjective B S hS U.obj.hom := by
+  obtain ⟨W, p, hps, hpe⟩ := X.property.exists_atlas
   exact ⟨⟨CostructuredArrow.mk p, hpe⟩,
-    (presheafSurjective_iff_isSurjective_yoneda B S hS X.1 X.2 W p).1 hps⟩
+    (presheafSurjective_iff_isSurjective_yoneda B S hS X.obj X.property W p).1 hps⟩
 
 /-- A scheme of the site with a morphism to the scheme underlying a test scheme, as a test
 scheme over the same algebraic space. -/
@@ -93,7 +93,7 @@ namespace FlatDimensionSituation
 variable (D : FlatDimensionSituation.{u} B S hS) (n : ℕ)
 
 /-- A chosen surjective étale chart of the base change `X_T`. -/
-def surjectiveChart (T : SchemesOver D.Y) : SmallEtale B S hS (baseChangeSpace D.f T).1 :=
+def surjectiveChart (T : SchemesOver D.Y) : SmallEtale B S hS (baseChangeSpace D.f T).obj :=
   (exists_isSurjective_etaleChart (baseChangeSpace D.f T)).choose
 
 /-- The chart `surjectiveChart T` is surjective. -/
@@ -109,7 +109,7 @@ def Presented (T : SchemesOver D.Y) (Z : Over ((BigFppfOver.toScheme B S hS).obj
   (D.stageSituation B S hS n T (D.surjectiveChart T)).IsFlatInDimensionsGEAfterBaseChange Z
 
 /-- Any surjective étale chart of `X_T` computes `Presented`. -/
-theorem presented_iff (T : SchemesOver D.Y) (U : SmallEtale B S hS (baseChangeSpace D.f T).1)
+theorem presented_iff (T : SchemesOver D.Y) (U : SmallEtale B S hS (baseChangeSpace D.f T).obj)
     (hU : IsSurjective B S hS U.obj.hom) (Z : Over ((BigFppfOver.toScheme B S hS).obj T.left)) :
     D.Presented n T Z ↔ (D.stageSituation B S hS n T U).IsFlatInDimensionsGEAfterBaseChange Z :=
   D.stageSituation_isFlat_iff_of_isSurjective n _ U (D.isSurjective_surjectiveChart T) hU Z
@@ -143,7 +143,7 @@ attribute [local instance] BigFppfSite.hasPullbacks_schemes
 /-- The scheme of the base change to `X_{T'}` of a chart `U` of `X_T` is the fibre product of
 the chart morphism of `U` with `T' ⟶ T`. -/
 def stageChartIsoPullback {T' T : SchemesOver D.Y} (β : T' ⟶ T)
-    (U : SmallEtale B S hS (baseChangeSpace D.f T).1) :
+    (U : SmallEtale B S hS (baseChangeSpace D.f T).obj) :
     (D.stageSituation B S hS n T' (stageChart B S hS D.f β U)).X ≅
       ((D.stageSituation B S hS n T U).baseChange
         ((BigFppfOver.toScheme B S hS).map β.left)).X :=
@@ -152,17 +152,17 @@ def stageChartIsoPullback {T' T : SchemesOver D.Y} (β : T' ⟶ T)
 /-- The isomorphism `stageChartIsoPullback` followed by the first projection of the fibre product
 is the projection of the base-changed chart to `U`. -/
 theorem stageChartIsoPullback_hom_fst {T' T : SchemesOver D.Y} (β : T' ⟶ T)
-    (U : SmallEtale B S hS (baseChangeSpace D.f T).1) :
+    (U : SmallEtale B S hS (baseChangeSpace D.f T).obj) :
     (D.stageChartIsoPullback n β U).hom ≫ pullback.fst (D.stageSituation B S hS n T U).f
         ((BigFppfOver.toScheme B S hS).map β.left) =
       (BigFppfOver.toScheme B S hS).map
-        ((relativelyRepresentable_baseChangeMap B S hS D.f β).snd U.1.hom) :=
+        ((relativelyRepresentable_baseChangeMap B S hS D.f β).snd U.obj.hom) :=
   (isPullback_chartScheme_stageChart B S hS D.f β U).isoPullback_hom_fst
 
 /-- The isomorphism `stageChartIsoPullback` followed by the second projection of the fibre
 product is the structure morphism of the situation presented by the base-changed chart. -/
 theorem stageChartIsoPullback_hom_snd {T' T : SchemesOver D.Y} (β : T' ⟶ T)
-    (U : SmallEtale B S hS (baseChangeSpace D.f T).1) :
+    (U : SmallEtale B S hS (baseChangeSpace D.f T).obj) :
     (D.stageChartIsoPullback n β U).hom ≫ pullback.snd (D.stageSituation B S hS n T U).f
         ((BigFppfOver.toScheme B S hS).map β.left) =
       (D.stageSituation B S hS n T' (stageChart B S hS D.f β U)).f :=
@@ -171,7 +171,7 @@ theorem stageChartIsoPullback_hom_snd {T' T : SchemesOver D.Y} (β : T' ⟶ T)
 /-- The inverse of `stageChartIsoPullback` followed by the structure morphism of the situation
 presented by the base-changed chart is the second projection of the fibre product. -/
 theorem stageChartIsoPullback_inv_f {T' T : SchemesOver D.Y} (β : T' ⟶ T)
-    (U : SmallEtale B S hS (baseChangeSpace D.f T).1) :
+    (U : SmallEtale B S hS (baseChangeSpace D.f T).obj) :
     (D.stageChartIsoPullback n β U).inv ≫
         (D.stageSituation B S hS n T' (stageChart B S hS D.f β U)).f =
       pullback.snd (D.stageSituation B S hS n T U).f ((BigFppfOver.toScheme B S hS).map β.left) :=
@@ -180,7 +180,7 @@ theorem stageChartIsoPullback_inv_f {T' T : SchemesOver D.Y} (β : T' ⟶ T)
 /-- The module of the situation presented by the base-changed chart is the pullback of the
 module of the base change of the situation presented by `U`. -/
 def stageChartModuleIso {T' T : SchemesOver D.Y} (β : T' ⟶ T)
-    (U : SmallEtale B S hS (baseChangeSpace D.f T).1) :
+    (U : SmallEtale B S hS (baseChangeSpace D.f T).obj) :
     (D.stageSituation B S hS n T' (stageChart B S hS D.f β U)).F ≅
       (Scheme.Modules.pullback (D.stageChartIsoPullback n β U).hom).obj
         ((D.stageSituation B S hS n T U).baseChange
@@ -194,7 +194,7 @@ def stageChartModuleIso {T' T : SchemesOver D.Y} (β : T' ⟶ T)
 /-- The situation presented by the base-changed chart has the functor of the base change of the
 situation presented by `U`. -/
 theorem stageSituation_stageChart_isFlat_iff_baseChange {T' T : SchemesOver D.Y} (β : T' ⟶ T)
-    (U : SmallEtale B S hS (baseChangeSpace D.f T).1)
+    (U : SmallEtale B S hS (baseChangeSpace D.f T).obj)
     (Z : Over ((BigFppfOver.toScheme B S hS).obj T'.left)) :
     (D.stageSituation B S hS n T' (stageChart B S hS D.f β U)).IsFlatInDimensionsGEAfterBaseChange
         Z ↔
@@ -218,7 +218,7 @@ theorem stageSituation_stageChart_isFlat_iff_baseChange {T' T : SchemesOver D.Y}
 situation presented by the base change of a chart `U` of `X_T` to `X_{T'}` is the base change of
 the situation presented by `U`, so its functor is the restriction of that of `U`. -/
 theorem stageSituation_stageChart_isFlat_iff {T' T : SchemesOver D.Y} (β : T' ⟶ T)
-    (U : SmallEtale B S hS (baseChangeSpace D.f T).1)
+    (U : SmallEtale B S hS (baseChangeSpace D.f T).obj)
     (Z : Over ((BigFppfOver.toScheme B S hS).obj T'.left)) :
     (D.stageSituation B S hS n T' (stageChart B S hS D.f β U)).IsFlatInDimensionsGEAfterBaseChange
         Z ↔

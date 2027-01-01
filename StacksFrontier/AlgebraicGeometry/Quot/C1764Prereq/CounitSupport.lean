@@ -56,6 +56,9 @@ bases, the base change map being invertible in that case.
 * [Stacks Project, Tag 03LX](https://stacks.math.columbia.edu/tag/03LX)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_modulePullback
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -75,8 +78,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- The support `Supp(Coker u)` of the cokernel of the map of a situation of Stacks 083F, as a
 set of points of the source space. -/
-abbrev cokernelSupport : Set (points B S hS D.X.1) :=
-  supportOfSheaf B S hS D.X.1 ((SheafOfModules.toSheaf _).obj D.cokernelModule)
+abbrev cokernelSupport : Set (points B S hS D.X.obj) :=
+  supportOfSheaf B S hS D.X.obj ((SheafOfModules.toSheaf _).obj D.cokernelModule)
 
 /-- **The pullback of `u` along `a : P ⟶ X` is surjective exactly when no point of `P` maps into
 `Supp(Coker u)`.** Pullback is right exact, a module vanishes exactly when its support is empty,
@@ -85,7 +88,7 @@ inverse image of its support (Stacks 07TZ, part (3)). -/
 theorem epi_modulePullback_map_iff_forall_notMem (hG : SheafOfModules.IsFiniteTypeOnSite D.G)
     {P : AlgebraicSpaces B S hS} (a : P ⟶ D.X) :
     Epi ((modulePullback B S hS a).map D.u) ↔
-      ∀ w, pointsMap B S hS P.1 a.hom w ∉ cokernelSupport D := by
+      ∀ w, pointsMap B S hS P.obj a.hom w ∉ cokernelSupport D := by
   have : PreservesColimitsOfSize.{0, 0} (modulePullback B S hS a) :=
     (modulePullbackAdjunction B S hS a).leftAdjoint_preservesColimits
   rw [Preadditive.epi_iff_isZero_cokernel,
@@ -99,17 +102,17 @@ theorem epi_modulePullback_map_iff_forall_notMem (hG : SheafOfModules.IsFiniteTy
 `Supp(Coker u)` lies over the image of the other factor** (Stacks 03H4). -/
 theorem epi_modulePullback_map_iff_of_isPullback (hG : SheafOfModules.IsFiniteTypeOnSite D.G)
     {P : AlgebraicSpaces B S hS} {Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {a : P ⟶ D.X}
-    {b : P.1 ⟶ Z} {g : Z ⟶ D.Y.1} (sq : IsPullback a.hom b D.f.hom g) :
+    {b : P.obj ⟶ Z} {g : Z ⟶ D.Y.obj} (sq : IsPullback a.hom b D.f.hom g) :
     Epi ((modulePullback B S hS a).map D.u) ↔
       ∀ x ∈ cokernelSupport D,
-        pointsMap B S hS D.X.1 D.f.hom x ∉ Set.range (pointsMap B S hS Z g) := by
+        pointsMap B S hS D.X.obj D.f.hom x ∉ Set.range (pointsMap B S hS Z g) := by
   rw [epi_modulePullback_map_iff_forall_notMem D hG a]
   constructor
   · rintro h x hx ⟨z, hz⟩
     obtain ⟨w, hw, -⟩ := exists_points_of_isPullback B S hS sq x z hz.symm
     exact h w (hw ▸ hx)
   · intro h w hw
-    exact h _ hw ⟨pointsMap B S hS P.1 b w, (pointsMap_apply_comm B S hS sq.w w).symm⟩
+    exact h _ hw ⟨pointsMap B S hS P.obj b w, (pointsMap_apply_comm B S hS sq.w w).symm⟩
 
 /-- The points of the spectrum of the residue field at `t` map onto the single point `t`. -/
 theorem range_pointsMap_yoneda_residueFieldMap (T : BigFppfOver B S hS)
@@ -139,7 +142,7 @@ variable {B : BigFppfSite.{u}} {hZ : B.Contains integerBase}
 quasi-coherent: `f_*𝓛` is by Stacks 03M9 (`f` is quasi-compact and quasi-separated) and
 pullback preserves quasi-coherence by Stacks 03GA. -/
 theorem isQuasicoherentOnSite_pullback_pushforward (X : CurveFamily B hZ)
-    (L : Space.Modules.{u, u} B integerBase hZ X.total.1 X.total.2)
+    (L : Space.Modules.{u, u} B integerBase hZ X.total.obj X.total.property)
     (hL : L.IsQuasicoherentOnSite) :
     ((modulePullback B integerBase hZ X.toBase).obj
       ((modulePushforward B integerBase hZ X.toBase).obj L)).IsQuasicoherentOnSite :=
@@ -149,7 +152,7 @@ theorem isQuasicoherentOnSite_pullback_pushforward (X : CurveFamily B hZ)
 
 /-- The counit `f^*f_*𝓛 ⟶ 𝓛` of a family of curves, as a situation of Stacks 083F. -/
 abbrev counitSituation (X : CurveFamily B hZ)
-    (L : Space.Modules.{u, u} B integerBase hZ X.total.1 X.total.2)
+    (L : Space.Modules.{u, u} B integerBase hZ X.total.obj X.total.property)
     (hL : L.IsQuasicoherentOnSite) : ModuleMapSituation.{u, u} B integerBase hZ :=
   ⟨X.total, schemeSpace X.base, X.toBase, _, L, isQuasicoherentOnSite_pullback_pushforward X L hL,
     hL, X.pushforwardCounit L⟩
@@ -158,7 +161,7 @@ abbrev counitSituation (X : CurveFamily B hZ)
 surjective: the image `f(Supp(Coker))` of the support of the cokernel, as a set of points of the
 base scheme. -/
 def counitNonSurjectiveLocus (X : CurveFamily B hZ)
-    (L : Space.Modules.{u, u} B integerBase hZ X.total.1 X.total.2)
+    (L : Space.Modules.{u, u} B integerBase hZ X.total.obj X.total.property)
     (hL : L.IsQuasicoherentOnSite) : Set ((BigFppfOver.toScheme B integerBase hZ).obj X.base) :=
   pointsToScheme B integerBase hZ X.base '' (counitSituation X L hL).cokernelSupportImage
 
@@ -166,19 +169,20 @@ def counitNonSurjectiveLocus (X : CurveFamily B hZ)
 the cokernel is closed (Stacks 07TZ), hence proper over the base since `f` is proper, and its
 image is closed. -/
 theorem isClosed_counitNonSurjectiveLocus (X : CurveFamily B hZ)
-    (L : Space.Modules.{u, u} B integerBase hZ X.total.1 X.total.2)
+    (L : Space.Modules.{u, u} B integerBase hZ X.total.obj X.total.property)
     (hL : L.IsQuasicoherentOnSite) (hLft : SheafOfModules.IsFiniteTypeOnSite L) :
     IsClosed (counitNonSurjectiveLocus X L hL) := by
   have hf := isLocallyOfFiniteType_of_isLocallyOfFinitePresentation B integerBase hZ
     X.finitePresentation.1
   exact (isClosed_pointTopology_yoneda_iff_isClosed_image B integerBase hZ X.base _).1
     ((counitSituation X L hL).isClosed_cokernelSupportImage hf hLft
-      (@hasProperSupport_toSheaf_of_isProper B integerBase hZ _ _ X.total.2 (schemeSpace X.base).2
+      (@hasProperSupport_toSheaf_of_isProper B integerBase hZ _ _ X.total.property
+          (schemeSpace X.base).property
         X.toBase.hom hf X.proper L hLft))
 
 /-- The counit is surjective over `f⁻¹(U)` exactly when `U` misses the non-surjectivity locus. -/
 theorem epi_preimageOpens_iff (X : CurveFamily B hZ)
-    (L : Space.Modules.{u, u} B integerBase hZ X.total.1 X.total.2)
+    (L : Space.Modules.{u, u} B integerBase hZ X.total.obj X.total.property)
     (hL : L.IsQuasicoherentOnSite) (hLft : SheafOfModules.IsFiniteTypeOnSite L)
     (U : ((BigFppfOver.toScheme B integerBase hZ).obj X.base).Opens) :
     Epi ((modulePullback B integerBase hZ
@@ -199,7 +203,7 @@ theorem epi_preimageOpens_iff (X : CurveFamily B hZ)
 /-- The counit is surjective on a presentation of the fibre `X_s` exactly when `s` is not in the
 non-surjectivity locus. -/
 theorem epi_fibre_iff_notMem (X : CurveFamily B hZ)
-    (L : Space.Modules.{u, u} B integerBase hZ X.total.1 X.total.2)
+    (L : Space.Modules.{u, u} B integerBase hZ X.total.obj X.total.property)
     (hL : L.IsQuasicoherentOnSite) (hLft : SheafOfModules.IsFiniteTypeOnSite L)
     (s : (BigFppfOver.toScheme B integerBase hZ).obj X.base) {V : BigFppfOver B integerBase hZ}
     {v : V ⟶ CurveFamily.residuePoint B hZ X s} {q : yoneda.obj V ⟶ X.total.obj}
@@ -219,7 +223,7 @@ theorem epi_fibre_iff_notMem (X : CurveFamily B hZ)
 /-- **Condition (2) of Stacks 0E6Y at `s` is `s ∉ f(Supp(Coker))`**: the locus is closed, so its
 complement is an open neighbourhood of `s` over which the counit is surjective. -/
 theorem isCounitSurjectiveAbove_iff_notMem (X : CurveFamily B hZ)
-    (L : Space.Modules.{u, u} B integerBase hZ X.total.1 X.total.2)
+    (L : Space.Modules.{u, u} B integerBase hZ X.total.obj X.total.property)
     (hL : L.IsQuasicoherentOnSite) (hLft : SheafOfModules.IsFiniteTypeOnSite L)
     (s : (BigFppfOver.toScheme B integerBase hZ).obj X.base) :
     X.IsCounitSurjectiveAbove L s ↔ s ∉ counitNonSurjectiveLocus X L hL := by
@@ -238,11 +242,11 @@ whose image in `X` lies in the support of `Coker(f^*f_*𝓛 ⟶ 𝓛)` lies in t
 counit of `X'`, and the cokernel of the former is the pullback of the cokernel. -/
 theorem mem_cokernelSupport_of_hom {X X' : CurveFamily B hZ} (φ : X' ⟶ X)
     (hφ : Etale ((BigFppfOver.toScheme B integerBase hZ).map φ.baseMap))
-    (L : Space.Modules.{u, u} B integerBase hZ X.total.1 X.total.2)
+    (L : Space.Modules.{u, u} B integerBase hZ X.total.obj X.total.property)
     (hL : L.IsQuasicoherentOnSite) (hLft : SheafOfModules.IsFiniteTypeOnSite L)
     (hL' : ((modulePullback B integerBase hZ φ.totalMap).obj L).IsQuasicoherentOnSite)
-    (x' : points B integerBase hZ X'.total.1)
-    (hx : pointsMap B integerBase hZ X'.total.1 φ.totalMap.hom x' ∈
+    (x' : points B integerBase hZ X'.total.obj)
+    (hx : pointsMap B integerBase hZ X'.total.obj φ.totalMap.hom x' ∈
       cokernelSupport (counitSituation X L hL)) :
     x' ∈ cokernelSupport (counitSituation X' ((modulePullback B integerBase hZ φ.totalMap).obj L)
       hL') := by
@@ -264,13 +268,13 @@ theorem mem_cokernelSupport_of_hom {X X' : CurveFamily B hZ} (φ : X' ⟶ X)
     @IsIso.epi_of_iso _ _ _ _ _ (@Functor.map_isIso _ _ _ _ _ _ _ _
       (@NatIso.isIso_app_of_isIso _ _ _ _ _ _ _ hβ L))
   have e := PreservesCokernel.iso (modulePullback B integerBase hZ φ.totalMap)
-      (X.pushforwardCounit L) ≪≫ cokernelIsoOfEq h ≪≫ @cokernelEpiComp _ _ _ _ _ _ _ _ ha _ ≪≫
-    @cokernelEpiComp _ _ _ _ _ _ _ _ hb _
+      (X.pushforwardCounit L) ≪≫ cokernelIsoOfEq h ≪≫ @cokernelEpiComp _ _ _ _ _ _ _ _ _ ha ≪≫
+    @cokernelEpiComp _ _ _ _ _ _ _ _ _ hb
   have h₁ := supportOfSheaf_eq_of_iso B integerBase hZ X'.total e
   have h₂ := supportOfSheaf_modulePullback_eq B integerBase hZ φ.totalMap _
     (counitSituation X L hL).isQuasicoherentOnSite_cokernel_u
     ((counitSituation X L hL).isFiniteTypeOnSite_cokernelModule hLft)
-  have hx' : x' ∈ supportOfSheaf B integerBase hZ X'.total.1 ((SheafOfModules.toSheaf _).obj
+  have hx' : x' ∈ supportOfSheaf B integerBase hZ X'.total.obj ((SheafOfModules.toSheaf _).obj
       ((modulePullback B integerBase hZ φ.totalMap).obj
         (counitSituation X L hL).cokernelModule)) := h₂.symm ▸ hx
   exact h₁.subst (motive := fun T => x' ∈ T) hx'

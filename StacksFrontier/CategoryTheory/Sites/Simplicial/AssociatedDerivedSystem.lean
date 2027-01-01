@@ -2,6 +2,7 @@ module
 
 public import StacksFrontier.CategoryTheory.Sites.Simplicial.CartesianDerivedSheaves
 public import StacksFrontier.CategoryTheory.Sites.Simplicial.RestrictTransitionCoherence
+public import Mathlib.Algebra.Category.Grp.FilteredColimits
 
 /-!
 # The simplicial system of the derived category of a sheaf on a total site (Stacks 0D9H)

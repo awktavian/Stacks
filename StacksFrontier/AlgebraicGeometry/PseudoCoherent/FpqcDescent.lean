@@ -619,7 +619,7 @@ public theorem isPseudoCoherentFrom_iff_forall_fpqc {X : Scheme.{u}} {I : Type v
       intro y
       have hy : (U.ι) y ∈ (⋃ j, (f (a j)) '' (V j : Set (Y (a j)))) := by
         rw [hVcov]
-        exact y.2
+        exact y.property
       obtain ⟨j, z, hz, hzy⟩ := Set.mem_iUnion.mp hy
       refine ⟨j, ⟨z, hz⟩, Subtype.ext ?_⟩
       change ((f (a j)).resLE U (V j) (hVU j) ≫ U.ι) ⟨z, hz⟩ = U.ι y

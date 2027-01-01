@@ -325,15 +325,15 @@ def integralClosurePresheaf (A : AlgebraSheaf.{u, m} B S hS F hF) :
       (A.locallyIntegralSections V) fun a =>
         mem_locallyIntegralSections_iff_mem_sheafify.2
           ((A.integralSubfunctor.sheafify (SmallEtale.topology B S hS F)).map i
-            (mem_locallyIntegralSections_iff_mem_sheafify.1 a.2)))
+            (mem_locallyIntegralSections_iff_mem_sheafify.1 a.property)))
   map_id U := by
     ext a
-    change (A.right.obj.map (𝟙 U)).hom a.1 = a.1
+    change (A.right.obj.map (𝟙 U)).hom a.val = a.val
     simp
   map_comp {U V W} i j := by
     ext a
-    change (A.right.obj.map (i ≫ j)).hom a.1 =
-      (A.right.obj.map j).hom ((A.right.obj.map i).hom a.1)
+    change (A.right.obj.map (i ≫ j)).hom a.val =
+      (A.right.obj.map j).hom ((A.right.obj.map i).hom a.val)
     simp
 
 /-- The presheaf of locally integral sections is a sheaf of commutative rings: in types it is
@@ -377,7 +377,7 @@ def integralClosureInclusion (A : AlgebraSheaf.{u, m} B S hS F hF) :
 @[simp]
 theorem integralClosureInclusion_right_app_apply (A : AlgebraSheaf.{u, m} B S hS F hF)
     (U : (SmallEtale B S hS F)ᵒᵖ) (a : (integralClosureSheaf A).right.obj.obj U) :
-    (integralClosureInclusion A).right.hom.app U a = a.1 :=
+    (integralClosureInclusion A).right.hom.app U a = a.val :=
   rfl
 
 /-- The inclusion of the integral closure is injective on the sections over every chart. -/
@@ -403,7 +403,7 @@ theorem range_integralClosureInclusion_app (A : AlgebraSheaf.{u, m} B S hS F hF)
     (U : (SmallEtale B S hS F)ᵒᵖ) :
     Set.range (((integralClosureInclusion A).right.hom.app U).hom) =
       (A.locallyIntegralSections U : Set _) :=
-  Set.ext fun _ => ⟨fun ⟨b, hb⟩ => hb ▸ b.2, fun h => ⟨⟨_, h⟩, rfl⟩⟩
+  Set.ext fun _ => ⟨fun ⟨b, hb⟩ => hb ▸ b.property, fun h => ⟨⟨_, h⟩, rfl⟩⟩
 
 /-- **One inclusion of the sections assertion of Stacks 0820, over an arbitrary chart.**  Every
 section of the algebra integral over the structure sheaf is a section of the integral closure.

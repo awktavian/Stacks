@@ -118,7 +118,7 @@ private theorem isIso_mate_cokernel [Limits.HasCokernels C] [Limits.HasCokernels
     IsIso ((adj.homEquiv (Limits.cokernel f') (Limits.cokernel f)).symm tC) := by
   have : L.IsLeftAdjoint := adj.isLeftAdjoint
   have : Epi (Limits.cokernel.π f') := by
-    show Epi (Limits.coequalizer.π f' 0); infer_instance
+    change Epi (Limits.coequalizer.π f' 0); infer_instance
   have : Epi (L.map (Limits.cokernel.π f')) := inferInstance
   set β := (adj.homEquiv B' B).symm tB with hβ
   have heq : (adj.homEquiv (Limits.cokernel f') (Limits.cokernel f)).symm tC =
@@ -151,14 +151,14 @@ private theorem isIso_mate_biprod [Preadditive C] [Limits.HasBinaryBiproducts C]
     apply Limits.biprod.hom_ext
     · rw [← adj.homEquiv_naturality_right_symm, Category.assoc, mapBiprod_inv_map_fst,
         Limits.biprod.map_fst, adj.homEquiv_naturality_left_symm]
-      show L.map Limits.biprod.fst ≫ (adj.homEquiv A₁ B₁).symm t₁ =
+      change L.map Limits.biprod.fst ≫ (adj.homEquiv A₁ B₁).symm t₁ =
         (Limits.biprod.lift (L.map Limits.biprod.fst) (L.map Limits.biprod.snd) ≫
           Limits.biprod.map ((adj.homEquiv A₁ B₁).symm t₁)
             ((adj.homEquiv A₂ B₂).symm t₂)) ≫ Limits.biprod.fst
       rw [Category.assoc, Limits.biprod.map_fst, ← Category.assoc, Limits.biprod.lift_fst]
     · rw [← adj.homEquiv_naturality_right_symm, Category.assoc, mapBiprod_inv_map_snd,
         Limits.biprod.map_snd, adj.homEquiv_naturality_left_symm]
-      show L.map Limits.biprod.snd ≫ (adj.homEquiv A₂ B₂).symm t₂ =
+      change L.map Limits.biprod.snd ≫ (adj.homEquiv A₂ B₂).symm t₂ =
         (Limits.biprod.lift (L.map Limits.biprod.fst) (L.map Limits.biprod.snd) ≫
           Limits.biprod.map ((adj.homEquiv A₁ B₁).symm t₁)
             ((adj.homEquiv A₂ B₂).symm t₂)) ≫ Limits.biprod.snd
@@ -173,32 +173,32 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (ℓ : ℕ)
 variable [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
   ((smallEtaleBaseChange B f).sheafPushforwardContinuous
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-    (SmallEtale.topology B S.1 S.property)
-    (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-  HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+    (SmallEtale.topology B S.obj S.property)
+    (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+  HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 variable [∀ n : ℕ, HasWeakSheafify
-  (SmallEtale.topology B X.1 X.property)
+  (SmallEtale.topology B X.obj X.property)
   (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 
 /-- Restriction of scalars along the quotient of consecutive coefficient rings, as a functor. -/
 public abbrev restrictScalarsFunctor (n : ℕ) :
     FiniteLevelSheaf B X ℓ n ⥤ FiniteLevelSheaf B X ℓ (n + 1) :=
-  sheafCompose (SmallEtale.topology B X.1 X.property)
+  sheafCompose (SmallEtale.topology B X.obj X.property)
     (ModuleCat.restrictScalars.{u + 1, 0, 0} (finiteLevelRingHom ℓ n))
 
 /-- Sheafified extension of scalars along the quotient of consecutive coefficient rings, as a
 functor; it is left adjoint to restriction of scalars. -/
 public abbrev scalarReductionFunctor (n : ℕ) :
     FiniteLevelSheaf B X ℓ (n + 1) ⥤ FiniteLevelSheaf B X ℓ n :=
-  Sheaf.composeAndSheafify (SmallEtale.topology B X.1 X.property)
+  Sheaf.composeAndSheafify (SmallEtale.topology B X.obj X.property)
     (ModuleCat.extendScalars.{0, 0, u + 1} (finiteLevelRingHom ℓ n))
 
 /-- The adjunction between scalar reduction and restriction of scalars on sheaves. -/
 public abbrev scalarAdjunction (n : ℕ) :
     scalarReductionFunctor B X ℓ n ⊣ restrictScalarsFunctor B X ℓ n :=
-  Sheaf.adjunction (SmallEtale.topology B X.1 X.property)
+  Sheaf.adjunction (SmallEtale.topology B X.obj X.property)
     (ModuleCat.extendRestrictScalarsAdj.{u + 1, 0, 0} (finiteLevelRingHom ℓ n))
 
 /-- Restriction of scalars between consecutive coefficient rings is additive on sheaves, being
@@ -229,7 +229,7 @@ public instance preservesBinaryBiproduct_scalarReductionFunctor (n : ℕ)
 variable [Fact ℓ.Prime]
 
 omit [∀ n : ℕ, HasWeakSheafify
-  (SmallEtale.topology B X.1 X.property)
+  (SmallEtale.topology B X.obj X.property)
   (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))] in
 /-- **Stacks 03RZ (3)** at the finite-level coefficients: the constructible sheaves of
 `ℤ/ℓⁿ⁺¹ℤ`-modules form a weak Serre class inside all such sheaves. -/
@@ -240,7 +240,7 @@ public theorem isWeakSerreClass_constructible (n : ℕ) :
   SmallEtale.isWeakSerreClass_isConstructibleModuleSheaf.{u, u + 1, 0} B X
     (ZMod (ℓ ^ (n + 1)))
 
-variable [IsNoetherian X.1]
+variable [IsNoetherian X.obj]
 
 @[simp]
 public theorem LAdicSheaf.comp_app {F G H : LAdicSheaf B X ℓ} (f : F ⟶ G) (g : G ⟶ H) (n : ℕ) :
@@ -372,10 +372,10 @@ public theorem biprodLift_unique {H F G : LAdicSheaf B X ℓ} (f : H ⟶ F) (g :
     (h : H ⟶ biprodSystem F G) (hf : h ≫ biprodFst F G = f) (hg : h ≫ biprodSnd F G = g) :
     h = biprodLift f g := by
   refine LAdicSheaf.Hom.ext _ _ _ fun n => biprod.hom_ext _ _ ?_ ?_
-  · show h.app n ≫ biprod.fst = biprod.lift (f.app n) (g.app n) ≫ biprod.fst
+  · change h.app n ≫ biprod.fst = biprod.lift (f.app n) (g.app n) ≫ biprod.fst
     rw [biprod.lift_fst]
     exact congrArg (fun t : H ⟶ F => t.app n) hf
-  · show h.app n ≫ biprod.snd = biprod.lift (f.app n) (g.app n) ≫ biprod.snd
+  · change h.app n ≫ biprod.snd = biprod.lift (f.app n) (g.app n) ≫ biprod.snd
     rw [biprod.lift_snd]
     exact congrArg (fun t : H ⟶ G => t.app n) hg
 

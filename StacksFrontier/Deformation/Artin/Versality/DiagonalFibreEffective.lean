@@ -113,7 +113,7 @@ theorem contains_spec_limit (B : AlgebraicGeometry.BigFppfSite.{u}) (F : ℕᵒ�
           Cardinal.prod_le_prod _ _ (fun n => le_ciSup Cardinal.bddAbove_of_small n)
       _ = κ ^ Cardinal.aleph0 := by
           rw [Cardinal.prod_const, hN, Cardinal.lift_uzero]
-  show Scheme.size (Spec (limit F)) < B.cutoff
+  change Scheme.size (Spec (limit F)) < B.cutoff
   rw [Scheme.size_Spec]
   exact max_lt B.aleph0_lt_cutoff (hle.trans_lt (Cardinal.power_lt_of_isStrongPrelimit
     B.aleph0_lt_cutoff B.cutoff_isStrongPrelimit hκ B.aleph0_lt_cutoff))
@@ -157,7 +157,7 @@ theorem ker_limit_π_comp_sq_eq_bot (F : ℕᵒᵖ ⥤ CommRingCat.{u}) {A : Com
     rw [← CommRingCat.comp_apply, e]
     exact hv
   refine Concrete.limit_ext F _ _ (fun n => ?_)
-  show (limit.π F n).hom (a * b) = (limit.π F n).hom 0
+  change (limit.π F n).hom (a * b) = (limit.π F n).hom 0
   rw [map_mul, map_zero]
   exact Stacks.Groupoids.mul_eq_zero_of_sq_eq_bot (hker n.unop) (hmem a ha n.unop)
     (hmem b hb n.unop)
@@ -179,12 +179,12 @@ theorem isFirstOrderThickening_of_appTop {X Y : Scheme.{u}} [IsAffine X] [IsAffi
 variable (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   (𝒳 : CatFiberedInGroupoids.{u, u, u + 1, u + 1} (AlgebraicGeometry.BigFppfOver B S hS))
   (V : AlgebraicGeometry.BigFppfOver B S hS)
-  (y : AlgebraicGeometry.BigFppfOver B V.left.1 V.left.2 ⥤
+  (y : AlgebraicGeometry.BigFppfOver B V.left.obj V.left.property ⥤
     (CatFiberedInGroupoids.product 𝒳 𝒳).val.obj)
   (hy : y ⋙ (CatFiberedInGroupoids.product 𝒳 𝒳).val.p = Over.map V.hom)
 
 /-- The affine opens of `V` whose image in `S` lies in an affine open of `S`. -/
-abbrev IsAffineOpenOverAffineOpen (W : V.left.1.Opens) : Prop :=
+abbrev IsAffineOpenOverAffineOpen (W : V.left.obj.Opens) : Prop :=
   IsAffineOpen W ∧ ∃ G : S.Opens, IsAffineOpen G ∧
     Set.range (W.ι ≫ B.inclusion.map V.hom).base ⊆ (G : Set S)
 
@@ -227,7 +227,7 @@ Stacks 0CXV, then towers of first-order thickenings in the 2-fibre product
 effective, in the sense of `Deformation.Artin.HasEffectiveThickeningTowers`. -/
 theorem hasEffectiveThickeningTowers_diagonalFibre
     (h4 : IsFullyFaithfulOnSquareZeroTowers B S hS 𝒳.val.p) :
-    HasEffectiveThickeningTowers B V.left.1 V.left.2
+    HasEffectiveThickeningTowers B V.left.obj V.left.property
       (TwoFibreProductOver.fst (Over.map V.hom) 𝒳.val.p
         (CatFiberedInGroupoids.product 𝒳 𝒳).val.p y
         (AlgebraicGeometry.Stack.diagonalBasedFunctor B S hS 𝒳).toFunctor)
@@ -240,7 +240,7 @@ theorem hasEffectiveThickeningTowers_diagonalFibre
     (CatFiberedInGroupoids.product 𝒳 𝒳).val.p y
     (AlgebraicGeometry.Stack.diagonalBasedFunctor B S hS 𝒳).toFunctor
   have : q.Faithful := faithful_fst
-  let VV := AlgebraicGeometry.BigFppfOver.toScheme B V.left.1 V.left.2
+  let VV := AlgebraicGeometry.BigFppfOver.toScheme B V.left.obj V.left.property
   let VS := AlgebraicGeometry.BigFppfOver.toScheme B S hS
   have hY₁ : Y₁' y ⋙ 𝒳.val.p = Over.map V.hom := h1' hy
   have hY₂ : Y₂' y ⋙ 𝒳.val.p = Over.map V.hom := h2' hy
@@ -256,7 +256,7 @@ theorem hasEffectiveThickeningTowers_diagonalFibre
   let g : ∀ n, x ⟶ Xs.obj n := fun n => fromX (n + 1)
   have hfromX : ∀ {i j : ℕ} (f : i ⟶ j), g i ≫ Xs.map f = g j := fun f =>
     comp_map_of_succ Xs g (fun n => by
-      show fromX (n + 1 + 1) = fromX (n + 1) ≫ Xs.map (homOfLE (Nat.le_succ n))
+      change fromX (n + 1 + 1) = fromX (n + 1) ≫ Xs.map (homOfLE (Nat.le_succ n))
       rw [hXs]
       exact hfromS (n + 1)) f
   have hclosed : ∀ {i j : ℕ} (f : i ⟶ j), IsClosedImmersion (VV.map (Tn.map f)) := fun f =>
@@ -264,7 +264,7 @@ theorem hasEffectiveThickeningTowers_diagonalFibre
       rw [Functor.comp_map, hXs]
       exact hstep n) f
   -- every stage lies over `W`
-  let fx : VV.obj (q.obj x) ⟶ V.left.1 := B.inclusion.map (q.obj x).hom
+  let fx : VV.obj (q.obj x) ⟶ V.left.obj := B.inclusion.map (q.obj x).hom
   have hfT : ∀ n, VV.map (q.map (g n)) ≫ B.inclusion.map (Tn.obj n).hom = fx := fun n =>
     (B.inclusion.map_comp (q.map (g n)).left (Tn.obj n).hom).symm.trans
       (congrArg B.inclusion.map (Over.w (q.map (g n))))
@@ -277,7 +277,7 @@ theorem hasEffectiveThickeningTowers_diagonalFibre
     have e : (VV.map (q.map (g n)) ≫ B.inclusion.map (Tn.obj n).hom).base u = fx.base u := by
       rw [hfT n]
     rw [Scheme.Hom.comp_apply] at e
-    show (B.inclusion.map (Tn.obj n).hom).base ((VV.map (q.map (g n))).base u) ∈ W
+    change (B.inclusion.map (Tn.obj n).hom).base ((VV.map (q.map (g n))).base u) ∈ W
     rw [e]
     exact hxW ⟨u, rfl⟩
   let τ : ∀ n, VV.obj (Tn.obj n) ⟶ W := fun n =>
@@ -296,9 +296,9 @@ theorem hasEffectiveThickeningTowers_diagonalFibre
   have hFc : ∀ n : ℕᵒᵖ, B.Contains (Spec (F.obj n)) := by
     intro n
     have : IsAffine (VV.obj (Tn.obj n.unop)) := hTaff n.unop
-    have h : Scheme.size (VV.obj (Tn.obj n.unop)) < B.cutoff := (Tn.obj n.unop).left.2
+    have h : Scheme.size (VV.obj (Tn.obj n.unop)) < B.cutoff := (Tn.obj n.unop).left.property
     rw [Scheme.size_of_isAffine] at h
-    show Scheme.size (Spec (F.obj n)) < B.cutoff
+    change Scheme.size (Spec (F.obj n)) < B.cutoff
     rw [Scheme.size_Spec]
     exact h
   have hRc : B.Contains (Spec R) := contains_spec_limit B F hFc
@@ -306,12 +306,12 @@ theorem hasEffectiveThickeningTowers_diagonalFibre
     { pt := Γ(W, ⊤)
       π := { app := fun n => (τ n.unop).appTop
              naturality := fun a b f => by
-               show 𝟙 _ ≫ (τ b.unop).appTop =
+               change 𝟙 _ ≫ (τ b.unop).appTop =
                  (τ a.unop).appTop ≫ (VV.map (Tn.map f.unop)).appTop
                rw [Category.id_comp, ← Scheme.Hom.comp_appTop, hτmap] } }
-  let toV : Spec R ⟶ V.left.1 := Spec.map lam ≫ (W : Scheme.{u}).isoSpec.inv ≫ W.ι
-  let Tlim : AlgebraicGeometry.BigFppfOver B V.left.1 V.left.2 :=
-    Over.mk (ObjectProperty.homMk (X := B.obj hRc) (Y := B.obj V.left.2) toV)
+  let toV : Spec R ⟶ V.left.obj := Spec.map lam ≫ (W : Scheme.{u}).isoSpec.inv ≫ W.ι
+  let Tlim : AlgebraicGeometry.BigFppfOver B V.left.obj V.left.property :=
+    Over.mk (ObjectProperty.homMk (X := B.obj hRc) (Y := B.obj V.left.property) toV)
   let πn : ∀ n, R ⟶ Γ(VV.obj (Tn.obj n), ⊤) := fun n => limit.π F (Opposite.op n)
   have hπlam : ∀ n, lam ≫ πn n = (τ n).appTop := fun n => limit.lift_π _ _
   have hπw : ∀ {i j : ℕ} (f : i ⟶ j), πn j ≫ (VV.map (Tn.map f)).appTop = πn i := fun f =>
@@ -336,7 +336,7 @@ theorem hasEffectiveThickeningTowers_diagonalFibre
     apply ObjectProperty.hom_ext
     have := hTaff i
     have := hTaff j
-    show VV.map (Tn.map f) ≫ (VV.obj (Tn.obj j)).isoSpec.hom ≫ Spec.map (πn j) =
+    change VV.map (Tn.map f) ≫ (VV.obj (Tn.obj j)).isoSpec.hom ≫ Spec.map (πn j) =
       (VV.obj (Tn.obj i)).isoSpec.hom ≫ Spec.map (πn i)
     rw [← Scheme.isoSpec_hom_naturality_assoc, ← Spec.map_comp, hπw]
   let c : Cocone Tn :=
@@ -366,11 +366,11 @@ theorem hasEffectiveThickeningTowers_diagonalFibre
     refine le_bot_iff.mp ((Ideal.pow_right_mono ?_ 2).trans hk.le)
     intro z hz
     have hz' : (VV.map (Tn.map f)).appTop.hom z = 0 := hz
-    show (VV.map (q.map (g j))).appTop.hom z = 0
+    change (VV.map (q.map (g j))).appTop.hom z = 0
     rw [hqfac f, CommRingCat.comp_apply, hz', map_zero]
   have hrange : Set.range (B.inclusion.map cS.pt.hom).base ⊆ (G : Set S) := by
     rintro _ ⟨t, rfl⟩
-    show (toV ≫ B.inclusion.map V.hom).base t ∈ G
+    change (toV ≫ B.inclusion.map V.hom).base t ∈ G
     have e : toV ≫ B.inclusion.map V.hom =
         (Spec.map lam ≫ (W : Scheme.{u}).isoSpec.inv) ≫ W.ι ≫ B.inclusion.map V.hom := by
       simp only [toV, Category.assoc]

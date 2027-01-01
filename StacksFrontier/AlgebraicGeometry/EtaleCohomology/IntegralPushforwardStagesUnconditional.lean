@@ -61,10 +61,10 @@ section. -/
 def smallEtaleRestrictionStalkMapUniv {K : Type u} [Field K] [IsAlgClosed K]
     (x : Spec (.of K) ⟶ B.inclusion.obj T') (z : Spec (.of K) ⟶ B.inclusion.obj T)
     (hz : x ≫ B.inclusion.map k = z)
-    (H : Sheaf (SmallEtale.topology B T.1 T.property) (Type (max (u + 1) v))) :
-    etaleStalk B T'.1 T'.property ⟨K, x⟩ ((smallEtaleRestrictionAlong B k _).obj H).obj ⟶
-      etaleStalk B T.1 T.property ⟨K, z⟩ H.obj :=
-  colimit.pre ((CategoryOfElements.π (geometricPointFiber B T.1 T.property ⟨K, z⟩)).op ⋙ H.obj)
+    (H : Sheaf (SmallEtale.topology B T.obj T.property) (Type (max (u + 1) v))) :
+    etaleStalk B T'.obj T'.property ⟨K, x⟩ ((smallEtaleRestrictionAlong B k _).obj H).obj ⟶
+      etaleStalk B T.obj T.property ⟨K, z⟩ H.obj :=
+  colimit.pre ((Functor.Elements.π (geometricPointFiber B T.obj T.property ⟨K, z⟩)).op ⋙ H.obj)
     (smallEtaleRestrictionNeighborhoods B k x z hz).op
 
 /-- **The restriction stalk map on germs.** The germ at a neighbourhood `A` of `x` of a section
@@ -72,16 +72,16 @@ of the restriction is the germ, at `A` regarded as a neighbourhood of `z`, of th
 theorem smallEtaleRestrictionStalkMap_germ_univ {K : Type u} [Field K] [IsAlgClosed K]
     (x : Spec (.of K) ⟶ B.inclusion.obj T') (z : Spec (.of K) ⟶ B.inclusion.obj T)
     (hz : x ≫ B.inclusion.map k = z)
-    (H : Sheaf (SmallEtale.topology B T.1 T.property) (Type (max (u + 1) v)))
-    (A : (geometricPointFiber B T'.1 T'.property ⟨K, x⟩).Elements)
-    (s : H.obj.obj (op ((smallEtalePostcompose B T.1 T.property
-      (SmallEtale.ofEtaleHom B k)).obj A.1))) :
+    (H : Sheaf (SmallEtale.topology B T.obj T.property) (Type (max (u + 1) v)))
+    (A : (geometricPointFiber B T'.obj T'.property ⟨K, x⟩).Elements)
+    (s : H.obj.obj (op ((smallEtalePostcompose B T.obj T.property
+      (SmallEtale.ofEtaleHom B k)).obj A.obj))) :
     smallEtaleRestrictionStalkMapUniv B k x z hz H
-        (colimit.ι ((CategoryOfElements.π (geometricPointFiber B T'.1 T'.property ⟨K, x⟩)).op ⋙
+        (colimit.ι ((Functor.Elements.π (geometricPointFiber B T'.obj T'.property ⟨K, x⟩)).op ⋙
           ((smallEtaleRestrictionAlong B k _).obj H).obj) (op A) s) =
-      colimit.ι ((CategoryOfElements.π (geometricPointFiber B T.1 T.property ⟨K, z⟩)).op ⋙ H.obj)
+      colimit.ι ((Functor.Elements.π (geometricPointFiber B T.obj T.property ⟨K, z⟩)).op ⋙ H.obj)
         (op ((smallEtaleRestrictionNeighborhoods B k x z hz).obj A)) s :=
-  ConcreteCategory.congr_hom (colimit.ι_pre ((CategoryOfElements.π (geometricPointFiber B T.1
+  ConcreteCategory.congr_hom (colimit.ι_pre ((Functor.Elements.π (geometricPointFiber B T.obj
     T.property ⟨K, z⟩)).op ⋙ H.obj) (smallEtaleRestrictionNeighborhoods B k x z hz).op (op A)) s
 
 end Restriction
@@ -111,32 +111,33 @@ theorem nonempty_sections_of_isEmpty_univ (S : Scheme.{u}) (hS : B.Contains S)
 The image of the source is closed and misses the point, so the point has an open neighbourhood
 over which the base change is empty, and the sheaf has a section over that empty base change. -/
 theorem nonempty_etaleStalk_pushforward_of_isEmpty_lifts_univ {X Y : B.Scheme} (k : X ⟶ Y)
-    [IsIntegralHom (B.inclusion.map k)] (z : GeometricPoint Y.1)
-    (hz : IsEmpty {a : z.source ⟶ X.1 // a ≫ B.inclusion.map k = z.hom})
-    (F : Sheaf (SmallEtale.topology B X.1 X.property) (Type (max (u + 1) v))) :
-    Nonempty (etaleStalk B Y.1 Y.property z ((B.smallPushforward k _).obj F).obj) := by
+    [IsIntegralHom (B.inclusion.map k)] (z : GeometricPoint Y.obj)
+    (hz : IsEmpty {a : z.source ⟶ X.obj // a ≫ B.inclusion.map k = z.hom})
+    (F : Sheaf (SmallEtale.topology B X.obj X.property) (Type (max (u + 1) v))) :
+    Nonempty (etaleStalk B Y.obj Y.property z ((B.smallPushforward k _).obj F).obj) := by
   obtain ⟨O, hzO, hO⟩ :=
     _root_.AlgebraicGeometry.exists_open_base_of_geometricLifts_of_isIntegralHom
       (B.inclusion.map k) z ⊥ (fun a => (hz.false a).elim)
   have hsize : B.Contains O := (Scheme.size_coe_opens_le _ O).trans_lt Y.property
-  let W : SmallEtale B Y.1 Y.property :=
+  let W : SmallEtale B Y.obj Y.property :=
     ⟨Over.mk (ObjectProperty.homMk O.ι : B.obj O hsize ⟶ Y), inferInstanceAs (Etale O.ι)⟩
   have hrange : Set.range z.hom ⊆ Set.range O.ι := by
     rintro _ ⟨a, rfl⟩
     exact ⟨⟨z.hom a, by rwa [Subsingleton.elim a default]⟩, rfl⟩
-  let w : (geometricPointFiber B Y.1 Y.property z).obj W :=
+  let w : (geometricPointFiber B Y.obj Y.property z).obj W :=
     ⟨IsOpenImmersion.lift O.ι z.hom hrange, IsOpenImmersion.lift_fac _ _ _⟩
-  have hempty : IsEmpty ((SmallEtale.toScheme B X.1 X.property).obj
+  have hempty : IsEmpty ((SmallEtale.toScheme B X.obj X.property).obj
       ((smallEtaleBaseChange B k).obj W)) := by
     refine ⟨fun p => ?_⟩
     let p' : B.inclusion.obj (pullback W.obj.hom k) := p
     have hp : (B.inclusion.map (pullback.snd W.obj.hom k) ≫ B.inclusion.map k) p' ∈ O := by
       rw [← (isPullback_smallEtaleBaseChange_inclusion B k W).w, Scheme.Hom.comp_apply]
-      exact (B.inclusion.map (pullback.fst W.obj.hom k) p').2
+      exact (B.inclusion.map (pullback.fst W.obj.hom k) p').property
     exact hO (by rwa [Scheme.Hom.comp_apply] at hp)
-  obtain ⟨s⟩ := nonempty_sections_of_isEmpty_univ B X.1 X.property F _ hempty
-  exact ⟨colimit.ι ((CategoryOfElements.π (geometricPointFiber B Y.1 Y.property z)).op ⋙
-    ((B.smallPushforward k _).obj F).obj) (op ⟨W, w⟩) s⟩
+  obtain ⟨s⟩ := nonempty_sections_of_isEmpty_univ B X.obj X.property F _ hempty
+  exact ⟨colimit.ι ((Functor.Elements.π (geometricPointFiber B Y.obj Y.property z)).op ⋙
+    ((B.smallPushforward k _).obj F).obj)
+    (op ((geometricPointFiber B Y.obj Y.property z).elementsMk W w)) s⟩
 
 end Empty
 

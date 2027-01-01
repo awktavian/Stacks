@@ -122,23 +122,23 @@ public theorem isCartesianModule_of_isQuasicoherentOnSite (F : Modules X)
     obtain ⟨i, A, hA⟩ := (Sieve.mem_ofArrows_iff _ _ _).1 hmem
     exact ⟨U, hxU, Stacks.SheafOfModules.hasGlobalPresentation_overMap F A (hpres i)⟩
   have hsup : (⨆ i : {U : Opens ↥(X.obj m) //
-      (F.over (sliceObj X m U)).HasGlobalPresentation}, i.1) = ⊤ := by
+      (F.over (sliceObj X m U)).HasGlobalPresentation}, i.val) = ⊤ := by
     refine le_antisymm le_top fun x _ => ?_
     obtain ⟨U, hxU, hUp⟩ := hpt x
     exact Opens.mem_iSup.2 ⟨⟨U, hUp⟩, hxU⟩
   have hcov : (Opens.grothendieckTopology ↥(X.obj n)).CoversTop
       fun i : {U : Opens ↥(X.obj m) //
-        (F.over (sliceObj X m U)).HasGlobalPresentation} => slicePreimage X i.1 φ := by
+        (F.over (sliceObj X m U)).HasGlobalPresentation} => slicePreimage X i.val φ := by
     refine (Opens.coversTop_iff _ _).2 ?_
     refine Eq.trans (Opens.map_iSup _ _).symm ?_
     rw [hsup, Opens.map_top]
   refine isIso_componentModuleTransition_of_coversTop X φ F
     (fun i : {U : Opens ↥(X.obj m) //
-      (F.over (sliceObj X m U)).HasGlobalPresentation} => i.1) hcov fun i => ?_
-  have : ∀ N : SheafOfModules.{u} (sliceStructureRingSheaf X m i.1), Small.{u} N.sections :=
-    small_sections_sliceStructureRingSheaf X (sliceObj X m i.1)
-  exact isIso_sliceComponentModuleTransition_of_presentation X i.1 φ _
-    (SheafOfModules.HasGlobalPresentation.nonempty_presentation_of_small_sections i.2).some
+      (F.over (sliceObj X m U)).HasGlobalPresentation} => i.val) hcov fun i => ?_
+  have : ∀ N : SheafOfModules.{u} (sliceStructureRingSheaf X m i.val), Small.{u} N.sections :=
+    small_sections_sliceStructureRingSheaf X (sliceObj X m i.val)
+  exact isIso_sliceComponentModuleTransition_of_presentation X i.val φ _
+    (SheafOfModules.HasGlobalPresentation.nonempty_presentation_of_small_sections i.property).some
 
 /-- **The converse direction of Stacks 0D7M.** A cartesian module on the total Zariski site of a
 simplicial scheme all of whose component modules are quasi-coherent is quasi-coherent on the

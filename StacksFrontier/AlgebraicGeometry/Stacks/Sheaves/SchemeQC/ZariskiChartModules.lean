@@ -250,6 +250,19 @@ theorem isQuasicoherentOnSite_of_isUniversalArrow_smallZariski
   have hP : P.IsQuasicoherentOnSite :=
     Stacks.SheafOfModules.isQuasicoherentOnSite_of_canonicalMap_isIso Y P fun _ _ f =>
       (Functor.isUniversalArrow_iff_isIso (ModuleCat.extendRestrictScalarsAdj _) _).1 (hN f.op)
+  have : ∀ V : X.C, HasSheafify (X.J.over V) AddCommGrpCat.{max (u + 1) m} := fun V =>
+    Stacks.SheafOfModules.coefficientSheafification.{u + 1, u, max (u + 1) m} (X.J.over V)
+  have : ∀ V : X.C, (X.J.over V).WEqualsLocallyBijective AddCommGrpCat.{max (u + 1) m} :=
+    fun V =>
+      Stacks.SheafOfModules.coefficientLocallyBijective.{u + 1, u, max (u + 1) m} (X.J.over V)
+  have : ∀ U : SmallAffineZariski B.toBigZariskiSite S (zariskiContains B S hS),
+      HasSheafify ((SmallAffineZariski.topology B.toBigZariskiSite S (zariskiContains B S hS)).over
+        U) AddCommGrpCat.{max (u + 1) m} := fun _ =>
+    Stacks.SheafOfModules.coefficientSheafification.{u + 1, u, max (u + 1) m} _
+  have : ∀ U : SmallAffineZariski B.toBigZariskiSite S (zariskiContains B S hS),
+      ((SmallAffineZariski.topology B.toBigZariskiSite S (zariskiContains B S hS)).over
+        U).WEqualsLocallyBijective AddCommGrpCat.{max (u + 1) m} := fun _ =>
+    Stacks.SheafOfModules.coefficientLocallyBijective.{u + 1, u, max (u + 1) m} _
   have hNq : N.IsQuasicoherentOnSite :=
     (Stacks.Sheaves.SpecialCocontinuous.isQuasicoherentOnSite_iff
       (SmallAffineZariski.topology B.toBigZariskiSite S (zariskiContains B S hS)) X.J ι R' N).2 hP

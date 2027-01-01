@@ -61,6 +61,10 @@ their cocycle law — the only place the opens enter — is `Subsingleton.elim` 
 * [Stacks Project, Tag 09V6](https://stacks.math.columbia.edu/tag/09V6)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Abelian Opposite TopologicalSpace
@@ -228,7 +232,7 @@ theorem freeOfOpenPullbackMap_comp (W : Opens ↥Z) (V : Opens ↥Y) (U : Opens 
     (hUW : U ≤ (Opens.map (f ≫ g)).obj W) :
     freeOfOpenPullbackMap (f ≫ g) W U hUW =
       freeOfOpenPullbackMap f V U hU ≫ (sheafPullback f).map (freeOfOpenPullbackMap g W V hV) ≫
-        (sheafPullbackCompIso (f := f) (g := g) AddCommGrpCat.{u}).inv.app (freeOfOpen W) :=
+        (sheafPullbackCompIso (f := f) (g := g) AddCommGrpCat.{u}).inv.app (freeOfOpen.{u} W) :=
   corep_comp_law (repU U) (repU V) (repU W)
     (Spaces.sheafAdjunction f).unit (Spaces.sheafAdjunction g).unit
     ((sheafSections (Opens.grothendieckTopology ↥X) AddCommGrpCat.{u}).map (homOfLE hU).op)
@@ -238,18 +242,18 @@ theorem freeOfOpenPullbackMap_comp (W : Opens ↥Z) (V : Opens ↥Y) (U : Opens 
     (freeOfOpenPullbackMap f V U hU) (freeOfOpenPullbackMap g W V hV)
     (freeOfOpenPullbackMap (f ≫ g) W U hUW)
     (fun w => (map_map_apply
-      (((sheafPullback f).obj ((sheafPullback g).obj (freeOfOpen W))).obj)
+      (((sheafPullback f).obj ((sheafPullback g).obj (freeOfOpen.{u} W))).obj)
       ((Opens.map f).map (homOfLE hV)).op (homOfLE hU).op (homOfLE hUW).op
       (Subsingleton.elim _ _) w).symm)
     (repU_inv_freeOfOpenPullbackMap f V U hU)
     (repU_inv_freeOfOpenPullbackMap g W V hV)
     ((repU_inv_freeOfOpenPullbackMap (f ≫ g) W U hUW).trans
       (congrArg (fun z =>
-          ((sheafPullback (f ≫ g)).obj (freeOfOpen W)).obj.map (homOfLE hUW).op
+          ((sheafPullback (f ≫ g)).obj (freeOfOpen.{u} W)).obj.map (homOfLE hUW).op
             ((repU W).inv.app
               ((Spaces.sheafPushforward (f ≫ g)).obj
-                ((sheafPullback (f ≫ g)).obj (freeOfOpen W))) z))
-        (sheafAdjunction_unit_app_comp f g (freeOfOpen W))))
+                ((sheafPullback (f ≫ g)).obj (freeOfOpen.{u} W))) z))
+        (sheafAdjunction_unit_app_comp f g (freeOfOpen.{u} W))))
 
 end Comp
 

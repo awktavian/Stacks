@@ -234,7 +234,7 @@ The two identity structure maps are written as
 `AlgebraicGeometry.Space.chartSchemeRestrictionFunctor` writes them, with the continuity of
 the comparison functor passed by name: `𝟙` of the chart's structure sheaf of rings does not
 elaborate against the expected type. -/
-theorem chartSchemeEtaleModuleFunctor_map_eq_pushforward (A : SmallEtale B S hS X.1)
+theorem chartSchemeEtaleModuleFunctor_map_eq_pushforward (A : SmallEtale B S hS X.obj)
     {P Q : (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
       (structureRingSheaf B S hS X)).FullSubcategory} (φ : P ⟶ Q) :
     (chartSchemeEtaleModuleFunctor B S hS X A).map φ =
@@ -243,16 +243,16 @@ theorem chartSchemeEtaleModuleFunctor_map_eq_pushforward (A : SmallEtale B S hS 
           (representedSmallEtaleEquivalence B S hS (chartFppfObject B S hS X A))
           (representedSchemeStructureSheaf B S hS (chartFppfObject B S hS X A)))).map
         ((@SheafOfModules.pushforward _ _ _ _
-            (SmallEtale.topology B S hS (chartSpace B S hS X A).1)
-            ((SmallEtale.topology B S hS X.1).over A)
-            (SmallEtale.chartLocalizationEquivalence B S hS X.1 A).functor
+            (SmallEtale.topology B S hS (chartSpace B S hS X A).obj)
+            ((SmallEtale.topology B S hS X.obj).over A)
+            (SmallEtale.chartLocalizationEquivalence B S hS X.obj A).functor
             (chartStructureRingSheaf B S hS X A)
             ((structureRingSheaf B S hS X).over A)
             (isContinuous_chartLocalization_chartSpace B S hS X A)
             (𝟙 _)).map
           ((@SheafOfModules.pushforward _ _ _ _
-              ((SmallEtale.topology B S hS X.1).over A)
-              (SmallEtale.topology B S hS X.1)
+              ((SmallEtale.topology B S hS X.obj).over A)
+              (SmallEtale.topology B S hS X.obj)
               (CategoryTheory.Over.forget A)
               ((structureRingSheaf B S hS X).over A)
               (structureRingSheaf B S hS X)
@@ -277,7 +277,7 @@ This is what the reduction of Stacks 07UM to a chart needs for the inclusion of 
 sheaf of ideals: without it the sections of `ℐⁿ𝒢` over the comparison chart are invisible on the
 chart's scheme, `AlgebraicGeometry.Space.chartSchemeModuleIsoRestrictModule_naturality` being
 naturality of the isomorphism of sheaves and never evaluating the identification on sections. -/
-theorem chartSectionsLinearEquiv_naturality (A : SmallEtale B S hS X.1)
+theorem chartSectionsLinearEquiv_naturality (A : SmallEtale B S hS X.obj)
     {P Q : (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
       (structureRingSheaf B S hS X)).FullSubcategory} (φ : P ⟶ Q)
     (W : (chartScheme A).Opens) :
@@ -299,13 +299,13 @@ theorem chartSectionsLinearEquiv_naturality (A : SmallEtale B S hS X.1)
       (representedSchemeStructureSheaf B S hS (chartFppfObject B S hS X A)))
     (J₂ := SmallEtale.topology B S hS (yoneda.obj (chartFppfObject B S hS X A)))
     (C₃ := CategoryTheory.Over A)
-    (J₃ := (SmallEtale.topology B S hS X.1).over A)
-    (F₃ := (SmallEtale.chartLocalizationEquivalence B S hS X.1 A).functor)
+    (J₃ := (SmallEtale.topology B S hS X.obj).over A)
+    (F₃ := (SmallEtale.chartLocalizationEquivalence B S hS X.obj A).functor)
     (R₃ := (structureRingSheaf B S hS X).over A)
     (inst₃ := isContinuous_chartLocalization_chartSpace B S hS X A)
     (φ₃ := 𝟙 _)
-    (C₄ := SmallEtale B S hS X.1)
-    (J₄ := SmallEtale.topology B S hS X.1)
+    (C₄ := SmallEtale B S hS X.obj)
+    (J₄ := SmallEtale.topology B S hS X.obj)
     (F₄ := CategoryTheory.Over.forget A)
     (R₄ := structureRingSheaf B S hS X)
     (φ₄ := 𝟙 _)
@@ -325,7 +325,7 @@ This is the component at `W` of the chart transport of `φ`, *declared* at the s
 than at `(AlgebraicGeometry.Space.chartSchemeEtaleModuleFunctor …).obj`: the two are
 definitionally equal, and paying that here once is what lets the naturality square be read on a
 section at all. -/
-noncomputable def chartSectionsMap (A : SmallEtale B S hS X.1)
+noncomputable def chartSectionsMap (A : SmallEtale B S hS X.obj)
     {P Q : (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
       (structureRingSheaf B S hS X)).FullSubcategory} (φ : P ⟶ Q)
     (W : (chartScheme A).Opens) :
@@ -342,7 +342,7 @@ noncomputable def chartSectionsMap (A : SmallEtale B S hS X.1)
 /-- `AlgebraicGeometry.Space.chartSectionsLinearEquiv_naturality` at
 `AlgebraicGeometry.Space.chartSectionsMap`: the same square, with every object of the two
 composites spelled by the objectwise chart transport. -/
-theorem chartSectionsMap_naturality (A : SmallEtale B S hS X.1)
+theorem chartSectionsMap_naturality (A : SmallEtale B S hS X.obj)
     {P Q : (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
       (structureRingSheaf B S hS X)).FullSubcategory} (φ : P ⟶ Q)
     (W : (chartScheme A).Opens) :
@@ -357,7 +357,7 @@ theorem chartSectionsMap_naturality (A : SmallEtale B S hS X.1)
 
 /-- The left-hand composite of `AlgebraicGeometry.Space.chartSectionsMap_naturality`, read on a
 section. -/
-theorem chartSectionsMap_comp_eqToHom_apply (A : SmallEtale B S hS X.1)
+theorem chartSectionsMap_comp_eqToHom_apply (A : SmallEtale B S hS X.obj)
     {P Q : (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
       (structureRingSheaf B S hS X)).FullSubcategory} (φ : P ⟶ Q)
     (W : (chartScheme A).Opens)
@@ -373,7 +373,7 @@ theorem chartSectionsMap_comp_eqToHom_apply (A : SmallEtale B S hS X.1)
 
 /-- The right-hand composite of `AlgebraicGeometry.Space.chartSectionsMap_naturality`, read on a
 section. -/
-theorem eqToHom_comp_restrictScalars_map_apply (A : SmallEtale B S hS X.1)
+theorem eqToHom_comp_restrictScalars_map_apply (A : SmallEtale B S hS X.obj)
     {P Q : (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
       (structureRingSheaf B S hS X)).FullSubcategory} (φ : P ⟶ Q)
     (W : (chartScheme A).Opens)
@@ -398,7 +398,7 @@ identification of its sections, read as a linear equivalence: this is its defini
 that the transport in `AlgebraicGeometry.Space.chartSectionsLinearEquiv_naturality` can be
 recognized. -/
 theorem chartSectionsLinearEquiv_eq_eqToIso (hM : M.IsQuasicoherentOnSite)
-    (A : SmallEtale B S hS X.1) (W : (chartScheme A).Opens) :
+    (A : SmallEtale B S hS X.obj) (W : (chartScheme A).Opens) :
     chartSectionsLinearEquiv B S hS X M hM A W =
       (eqToIso (restrictModule_chartSchemeEtaleModule_obj_moduleCat B S hS X M hM A W)
         ).toLinearEquiv := rfl
@@ -407,7 +407,7 @@ theorem chartSectionsLinearEquiv_eq_eqToIso (hM : M.IsQuasicoherentOnSite)
 module-level identification of its sections — the transport appearing in
 `AlgebraicGeometry.Space.chartSectionsLinearEquiv_naturality`. -/
 theorem chartSectionsLinearEquiv_toLinearMap (hM : M.IsQuasicoherentOnSite)
-    (A : SmallEtale B S hS X.1) (W : (chartScheme A).Opens) :
+    (A : SmallEtale B S hS X.obj) (W : (chartScheme A).Opens) :
     (chartSectionsLinearEquiv B S hS X M hM A W).toLinearMap =
       (eqToHom (restrictModule_chartSchemeEtaleModule_obj_moduleCat B S hS X M hM A W)).hom :=
   rfl
@@ -419,7 +419,7 @@ This is `AlgebraicGeometry.Space.chartSectionsLinearEquiv_eq_eqToIso` read on an
 `DFunLike.congr_fun`, and not by `rfl`: comparing the two spellings *after* applying them costs
 the heartbeat budget, while comparing the unapplied maps is immediate. -/
 theorem chartSectionsLinearEquiv_apply_eqToIso (hM : M.IsQuasicoherentOnSite)
-    (A : SmallEtale B S hS X.1) (W : (chartScheme A).Opens)
+    (A : SmallEtale B S hS X.obj) (W : (chartScheme A).Opens)
     (y : ((_root_.AlgebraicGeometry.SmallEtale.restrictModule (associatedBigEtaleSite B)
         (chartScheme A) (chartFppfObject B S hS X A).left.property).obj
           (chartSchemeEtaleModule B S hS X M hM A)).val.obj (op W)) :
@@ -436,7 +436,7 @@ with the `CategoryTheory.eqToHom` of
 `AlgebraicGeometry.Space.restrictModule_chartSchemeEtaleModule_obj_moduleCat`, and this says that
 that morphism and the linear equivalence agree on every section. -/
 theorem chartSectionsLinearEquiv_apply (hM : M.IsQuasicoherentOnSite)
-    (A : SmallEtale B S hS X.1) (W : (chartScheme A).Opens)
+    (A : SmallEtale B S hS X.obj) (W : (chartScheme A).Opens)
     (y : ((_root_.AlgebraicGeometry.SmallEtale.restrictModule (associatedBigEtaleSite B)
         (chartScheme A) (chartFppfObject B S hS X A).left.property).obj
           (chartSchemeEtaleModule B S hS X M hM A)).val.obj (op W)) :
@@ -460,7 +460,7 @@ chart's scheme are, under the identification, the sections of `𝒢` over the co
 come from `ℐⁿ𝒢` there — which is what the reduction of Stacks 07UM to a chart needs and what
 `AlgebraicGeometry.Space.chartSchemeModuleIsoRestrictModule_naturality`, being naturality of an
 isomorphism of sheaves, does not give. -/
-theorem chartSectionsLinearEquiv_naturality_apply (A : SmallEtale B S hS X.1)
+theorem chartSectionsLinearEquiv_naturality_apply (A : SmallEtale B S hS X.obj)
     {P Q : (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
       (structureRingSheaf B S hS X)).FullSubcategory} (φ : P ⟶ Q)
     (W : (chartScheme A).Opens)

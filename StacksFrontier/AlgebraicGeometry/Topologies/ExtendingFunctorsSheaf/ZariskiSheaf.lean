@@ -220,7 +220,7 @@ theorem isZariskiSheaf_extension (hP1 : HasAffineOpens P)
       exists_finite_affine_refinement_preimage f.left V hV
     refine ⟨κ, hκ, Wa, cc, haff, hcovWa, fun a => ?_⟩
     rintro _ ⟨y, rfl⟩
-    exact hle a y.2
+    exact hle a y.property
   have hT : ∀ (W : Over S) (hW : IsAffineOverAffineOpen W) (f : W ⟶ X),
       ∃ t : (affineExtension P F).obj (op W),
         ∀ (Z : Over S) (hZ : IsAffineOverAffineOpen Z) (g : Z ⟶ W) (i : ι)
@@ -306,7 +306,7 @@ theorem isZariskiSheaf_extension (hP1 : HasAffineOpens P)
     rw [extensionπ_naturality, extensionπ_extensionMk]
     have hr2 : Set.range (⇑(g ≫ overOpenι X (V i)).left) ⊆ (V i : Set X.left) := by
       rintro _ ⟨y, rfl⟩
-      exact (g.left y).2
+      exact (g.left y).property
     have hr1 : Set.range (⇑(𝟙 Z ≫ (g ≫ overOpenι X (V i))).left) ⊆ (V i : Set X.left) := by
       rwa [Category.id_comp]
     have h1 := hT' Z hZ (g ≫ overOpenι X (V i)) Z hZ (𝟙 Z) i hr1

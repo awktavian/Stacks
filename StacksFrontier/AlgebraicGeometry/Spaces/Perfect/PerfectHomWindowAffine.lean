@@ -66,6 +66,16 @@ scheme statement of Stacks 09M4 that is applied here.
 * [Stacks Project, Tag 03DM](https://stacks.math.columbia.edu/tag/03DM)
 -/
 
+attribute [local instance] AlgebraicGeometry.SmallEtale.hasDerivedCategory_smallEtaleRingedSite
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+attribute [local instance] AlgebraicGeometry.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Stacks.HomWindow
@@ -73,10 +83,6 @@ open CategoryTheory CategoryTheory.Limits Stacks.HomWindow
 universe u
 
 attribute [local instance 100000] HasDerivedCategory.standard
-
-
-attribute [local instance 100000] AlgebraicGeometry.SmallEtale.smallEtaleModulesAbelian
-  AlgebraicGeometry.SmallEtale.smallEtaleRingedSiteModulesAbelian
 
 namespace AlgebraicGeometry.Space
 
@@ -86,11 +92,12 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 `D(𝒪_Y)` on an algebraic space `Y` is pseudo-coherent, so its cohomology sheaves are
 quasi-coherent by Stacks 08JL. -/
 theorem qcohModules_homology_of_isPerfect (Y : AlgebraicSpaces B S hS)
-    (K : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2))
-    (hK : (smallEtaleRingedSite B S hS Y.1 Y.2).IsPerfect K) (i : ℤ) :
+    (K : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property))
+    (hK : (smallEtaleRingedSite B S hS Y.obj Y.property).IsPerfect K) (i : ℤ) :
     qcohModules B S hS Y
-      ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.1 Y.2) i).obj K) :=
-  isQuasicoherentOnSite_homology_of_isPseudoCoherentFrom_unconditional B S hS Y.1 Y.2 K (i - 1) i
+      ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.obj Y.property) i).obj K) :=
+  isQuasicoherentOnSite_homology_of_isPseudoCoherentFrom_unconditional B S hS Y.obj Y.property
+    K (i - 1) i
     (RingedSite.isPseudoCoherentFrom_of_isPerfect_general _ hK (i - 1)) (by omega)
 
 section Represented
@@ -136,24 +143,6 @@ abbrev representedToSchemeModules :
 theorem representedToSchemeModules_additive :
     (representedToSchemeModules B S hS T).functor.Additive :=
   Functor.additive_of_preserves_binary_products _
-
-/-- The modules over a restriction of the structure sheaf of a represented algebraic space form an
-abelian category: `SheafOfModules.instAbelian`, pinned as
-`AlgebraicGeometry.SmallEtale.smallEtaleModulesAbelian` is, for the same reason. -/
-noncomputable abbrev representedOverModulesAbelian
-    (V : SmallEtale B S hS (yoneda.obj T)) :
-    Abelian (SheafOfModules.{u} ((representedStructureRingSheaf B S hS T).over V)) :=
-  SheafOfModules.instAbelian _
-
-/-- The modules over a restriction of the structure sheaf of the small étale site of a scheme form
-an abelian category, pinned for the same reason. -/
-noncomputable abbrev representedSchemeOverModulesAbelian
-    (U : _root_.AlgebraicGeometry.SmallEtale (associatedBigEtaleSite B)
-      ((BigFppfOver.toScheme B S hS).obj T) T.left.property) :
-    Abelian (SheafOfModules.{u} ((representedSchemeStructureSheaf B S hS T).over U)) :=
-  SheafOfModules.instAbelian _
-
-attribute [local instance 100000] representedOverModulesAbelian representedSchemeOverModulesAbelian
 
 /-- The slice of the opposite comparison at an étale `U` over the scheme is continuous. -/
 theorem representedOverSiteEquivalence_functor_isContinuous
@@ -309,7 +298,7 @@ section Affine
 identity functor. -/
 def etaleModulePullbackIsoOfEqId {Y : AlgebraicSpaces B S hS} (f : Y ⟶ Y)
     (hf : IsEtale B S hS f.hom) (h : f = 𝟙 Y) :
-    etaleModulePullback.{u, u} B S hS f hf ≅ 𝟭 (Modules.{u, u} B S hS Y.1 Y.2) := by
+    etaleModulePullback.{u, u} B S hS f hf ≅ 𝟭 (Modules.{u, u} B S hS Y.obj Y.property) := by
   subst h
   exact etaleModulePullbackIdIso B S hS hf
 
@@ -321,8 +310,8 @@ isomorphism `h_T ≅ Y` is exact with an exact inverse, hence has a faithful der
 preserves quasi-coherence (Stacks 03M0) and perfectness, so the window of
 `AlgebraicGeometry.Space.hasHomWindow_represented` for the pullback of `K` serves for `K`. -/
 theorem hasHomWindow_of_isAffineSpace (Y : AlgebraicSpaces B S hS)
-    (hY : IsAffineSpace B S hS Y.1) (K : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2))
-    (hK : (smallEtaleRingedSite B S hS Y.1 Y.2).IsPerfect K) :
+    (hY : IsAffineSpace B S hS Y.obj) (K : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property))
+    (hK : (smallEtaleRingedSite B S hS Y.obj Y.property).IsPerfect K) :
     HasHomWindow (qcohModules B S hS Y) K := by
   obtain ⟨T, hT, ⟨i⟩⟩ := hY
   let g : (⟨yoneda.obj T, AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS T⟩ :

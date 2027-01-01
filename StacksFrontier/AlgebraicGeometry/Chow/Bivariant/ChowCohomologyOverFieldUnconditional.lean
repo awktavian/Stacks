@@ -145,20 +145,21 @@ variable (C : ChowSituation.{u}) {X : Scheme.{u}} (sX : X ⟶ C.S) [LocallyOfFin
   (hπ : ∀ j, (v j).base (genericPoint (Zs j)) = π j) (n : ℤ)
   (hn : ∀ j, relativeDimension C.dimensionFunction sX (π j) = n)
 
+omit [LocallyOfFiniteType sX] [IsProper (Sigma.desc v)] in
 include hπ hn in
 /-- The generic point of a summand `Zⱼ` of `∐ Zⱼ ⟶ X` has the delta-dimension of its image in
 `X`. -/
 theorem relativeDimension_sigmaι_genericPoint (j : J) :
     relativeDimension C.dimensionFunction (Sigma.ι Zs j ≫ Sigma.desc v ≫ sX)
       (genericPoint (Zs j)) = n := by
-  rw [← Category.assoc, Sigma.ι_desc, relativeDimension_comp_closedImmersion, hπ, hn]
+  rw [← Category.assoc, Sigma.ι_comp_desc, relativeDimension_comp_closedImmersion, hπ, hn]
 
 open Classical in
 include hπ hn in
 /-- The fundamental cycle of a coproduct `∐ Zⱼ` of integral schemes all of delta-dimension `n` has
 coefficient one at the generic point of each summand and zero elsewhere. -/
 theorem fundamentalCycle_sigma_apply (j : J) (z : Zs j) :
-    (fundamentalCycle C (Sigma.desc v ≫ sX) n).1 (Sigma.ι Zs j z) =
+    (fundamentalCycle C (Sigma.desc v ≫ sX) n).val (Sigma.ι Zs j z) =
       if z = genericPoint (Zs j) then 1 else 0 := by
   classical
   have hgen := relativeDimension_sigmaι_genericPoint C sX Zs v π hπ n hn
@@ -176,7 +177,7 @@ theorem fundamentalCycle_sigma_apply (j : J) (z : Zs j) :
     (Sigma.ι Zs j ≫ Sigma.desc v ≫ sX) (Sigma.desc v ≫ sX) (Sigma.ι Zs j)
     (𝟙 (∐ Zs : Scheme.{u})) (𝟙 (Zs j)) (Sigma.ι Zs j) (by simp) (by simp) n hW
     (fun x ↦ relativeDimension_comp_isOpenImmersion _ _ _ x) z
-  change (fundamentalCycle C _ n).1 z = (fundamentalCycle C _ n).1 _ at h
+  change (fundamentalCycle C _ n).val z = (fundamentalCycle C _ n).val _ at h
   rw [← h, fundamentalCycle_eq_single C _ genericPoints_eq_singleton (hgen j)
     (Field.toIsField _)]
   simp [Function.locallyFinsuppWithin.single_apply]
@@ -189,14 +190,14 @@ with `∐ Zⱼ ⟶ X` proper. The pushforward of `[∐ Zⱼ]_n` to `X` has at `y
 so it contributes its multiplicity, which is one. -/
 theorem properPushforward_fundamentalCycle_sigma_apply (y : X) :
     (properPushforward C (Sigma.desc v ≫ sX) sX (Sigma.desc v) rfl n
-      (fundamentalCycle C (Sigma.desc v ≫ sX) n)).1 y = ∑ᶠ j ∈ π ⁻¹' {y}, (1 : ℤ) := by
+      (fundamentalCycle C (Sigma.desc v ≫ sX) n)).val y = ∑ᶠ j ∈ π ⁻¹' {y}, (1 : ℤ) := by
   classical
   have : SurjectiveOnStalks (Sigma.desc v) := surjectiveOnStalks_sigmaDesc Zs v
   have hres : ∀ x : (∐ Zs : Scheme.{u}),
       Function.Bijective (((Sigma.desc v).residueFieldMap x).hom) := fun x ↦
     bijective_residueFieldMap_of_surjective_stalkMap (Sigma.desc v) x
       ((Sigma.desc v).stalkMap_surjective x)
-  set c := (fundamentalCycle C (Sigma.desc v ≫ sX) n).1 with hcdef
+  set c := (fundamentalCycle C (Sigma.desc v ≫ sX) n).val with hcdef
   have hterm : ∀ x : (∐ Zs : Scheme.{u}), c x *
       (if relativeDimension C.dimensionFunction (Sigma.desc v ≫ sX) x =
           relativeDimension C.dimensionFunction sX ((Sigma.desc v).base x)
@@ -211,9 +212,9 @@ theorem properPushforward_fundamentalCycle_sigma_apply (y : X) :
     exact Set.disjoint_left.mp (pairwise_disjoint_range_sigmaι Zs hne) ⟨_, rfl⟩
       (hjl ▸ ⟨_, rfl⟩ : e j ∈ Set.range (Sigma.ι Zs l))
   have hge : ∀ j, (Sigma.desc v).base (e j) = π j := fun j ↦ by
-    rw [hedef, ← Scheme.Hom.comp_apply, Sigma.ι_desc, hπ]
+    rw [hedef, ← Scheme.Hom.comp_apply, Sigma.ι_comp_desc, hπ]
   have hce : ∀ j, c (e j) = 1 := fun j ↦ by
-    rw [hcdef, hedef, fundamentalCycle_sigma_apply C sX Zs v π hπ n hn, if_pos rfl]
+    rw [hcdef, hedef, fundamentalCycle_sigma_apply C sX Zs v π hπ n hn, ite_eq_left rfl]
   have hsupp : ∀ x, c x ≠ 0 → x ∈ Set.range e := fun x hx ↦ by
     obtain ⟨j, z, rfl⟩ := exists_mem_range_sigmaι Zs x
     rw [hcdef, fundamentalCycle_sigma_apply C sX Zs v π hπ n hn] at hx
@@ -269,7 +270,7 @@ theorem cycleGroup_fieldChowSituation_eq_zero_of_pos {X : Scheme.{u}}
     (a : CycleGroup (fieldChowSituation k) sX (-p)) : a = 0 := by
   refine Subtype.ext (Function.locallyFinsuppWithin.ext fun x ↦ ?_)
   by_contra hx
-  have h1 := (mem_cyclesOfDimension_iff_forall_point _ sX (-p) a.1).1 a.2 x hx
+  have h1 := (mem_cyclesOfDimension_iff_forall_point _ sX (-p) a.val).1 a.property x hx
   have h2 := relativeDimension_fieldChowSituation_nonneg k sX x
   omega
 
@@ -280,13 +281,13 @@ support. The coproduct `W` of `M i` copies of the integral component at each `i`
 theorem exists_properPushforward_fundamentalCycle_eq_multiplicity {X : Scheme.{u}}
     (sX : X ⟶ (fieldChowSituation k).S) [LocallyOfFiniteType sX] (r : ℕ)
     (a : CycleGroup (fieldChowSituation k) sX (-(-(r : ℤ))))
-    (M : Function.support (a.1 : X → ℤ) → ℕ) :
+    (M : Function.support (a.val : X → ℤ) → ℕ) :
     ∃ (W : Scheme.{u}) (g : W ⟶ X) (_ : IsProper g) (_ : LocallyOfFiniteType (g ≫ sX))
       (_ : Flat (g ≫ sX)) (_ : AlgebraicGeometry.RelativeDimension (g ≫ sX) r),
       ∀ y, (properPushforward (fieldChowSituation k) (g ≫ sX) sX g rfl (-(-(r : ℤ)))
-        (fundamentalCycle (fieldChowSituation k) (g ≫ sX) (-(-(r : ℤ))))).1 y =
-          if h : y ∈ Function.support (a.1 : X → ℤ) then (M ⟨y, h⟩ : ℤ) else 0 := by
-  let Zs : (Σ i : ↥(Function.support (a.1 : X → ℤ)), Fin (M i)) → Scheme.{u} :=
+        (fundamentalCycle (fieldChowSituation k) (g ≫ sX) (-(-(r : ℤ))))).val y =
+          if h : y ∈ Function.support (a.val : X → ℤ) then (M ⟨y, h⟩ : ℤ) else 0 := by
+  let Zs : (Σ i : ↥(Function.support (a.val : X → ℤ)), Fin (M i)) → Scheme.{u} :=
     fun j ↦ (integralComponentAt (j.1 : X)).subscheme
   have : ∀ j, IsIntegral (Zs j) := fun j ↦ isIntegral_integralComponentAt _
   let v : ∀ j, Zs j ⟶ X := fun j ↦ (integralComponentAt (j.1 : X)).subschemeι
@@ -295,10 +296,10 @@ theorem exists_properPushforward_fundamentalCycle_eq_multiplicity {X : Scheme.{u
   have : IsProper (Sigma.desc v) := isProper_sigmaDesc_of_locallyFinite Zs v hlf
   have hπ : ∀ j, (v j).base (genericPoint (Zs j)) = (j.1 : X) := fun j ↦
     genericPointOf_integralComponentAt _
-  have hn : ∀ j : (Σ i : ↥(Function.support (a.1 : X → ℤ)), Fin (M i)),
+  have hn : ∀ j : (Σ i : ↥(Function.support (a.val : X → ℤ)), Fin (M i)),
       relativeDimension (fieldChowSituation k).dimensionFunction sX (j.1 : X) =
         -(-(r : ℤ)) := fun j ↦
-    (mem_cyclesOfDimension_iff_forall_point _ sX _ a.1).1 a.2 _ j.1.2
+    (mem_cyclesOfDimension_iff_forall_point _ sX _ a.val).1 a.property _ j.1.property
   have hr : AlgebraicGeometry.RelativeDimension (Sigma.desc v ≫ sX) r :=
     AlgebraicGeometry.RelativeDimension.of_sigmaι_comp Zs _ fun j ↦ by
       have h := relativeDimension_of_isIntegral_over_field k (Sigma.ι Zs j ≫ Sigma.desc v ≫ sX)
@@ -310,15 +311,15 @@ theorem exists_properPushforward_fundamentalCycle_eq_multiplicity {X : Scheme.{u
   refine ⟨_, Sigma.desc v, inferInstance, inferInstance, inferInstance, hr, fun y ↦ ?_⟩
   rw [properPushforward_fundamentalCycle_sigma_apply (fieldChowSituation k) sX Zs v
     (fun j ↦ (j.1 : X)) hπ _ hn y]
-  by_cases hy : y ∈ Function.support (a.1 : X → ℤ)
-  · rw [dif_pos hy]
+  by_cases hy : y ∈ Function.support (a.val : X → ℤ)
+  · rw [dite_eq_left hy]
     exact (finsum_mem_preimage_sigma_fst_one
-      (fun i : ↥(Function.support (a.1 : X → ℤ)) ↦ (i : X)) Subtype.val_injective
+      (fun i : ↥(Function.support (a.val : X → ℤ)) ↦ (i : X)) Subtype.val_injective
       ⟨y, hy⟩).trans (by simp)
-  · rw [dif_neg hy]
+  · rw [dite_eq_right hy]
     refine (finsum_mem_congr (Set.eq_empty_of_forall_notMem fun j hj ↦ hy ?_)
       fun _ _ ↦ rfl).trans finsum_mem_empty
-    exact (show (j.1 : X) = y from hj) ▸ j.1.2
+    exact (show (j.1 : X) = y from hj) ▸ j.1.property
 
 /-- Over a field every Chow class is a difference of two proper pushforwards of flat pullbacks of
 the class of the point.
@@ -341,7 +342,7 @@ theorem chowClassesGeneratedByBaseFlatPullbacks_fieldChowSituation
     · rw [cycleGroup_fieldChowSituation_eq_zero_of_pos k sX hp a, QuotientAddGroup.mk_zero]
       exact zero_mem _
     obtain ⟨r, rfl⟩ : ∃ r : ℕ, p = -(r : ℤ) := ⟨(-p).toNat, by omega⟩
-    have hgen : ∀ M : ↥(Function.support (a.1 : X → ℤ)) → ℕ,
+    have hgen : ∀ M : ↥(Function.support (a.val : X → ℤ)) → ℕ,
         ∃ P : CycleGroup (fieldChowSituation k) sX (-(-(r : ℤ))),
           (P : chowGroup (fieldChowSituation k) sX (-(-(r : ℤ)))) ∈
             {β : chowGroup (fieldChowSituation k) sX (-(-(r : ℤ))) |
@@ -354,18 +355,19 @@ theorem chowClassesGeneratedByBaseFlatPullbacks_fieldChowSituation
                 β ≍ properChowPushforward (fieldChowSituation k) (g ≫ sX) sX g rfl
                   (-(-(r' : ℤ))) (hpp _ _ g rfl _)
                   (flatPullbackBaseClass (fieldChowSituation k) (g ≫ sX) r' hr hS1)} ∧
-          ∀ y, P.1 y = if h : y ∈ Function.support (a.1 : X → ℤ) then (M ⟨y, h⟩ : ℤ) else 0 := by
+          ∀ y, P.val y = if h : y ∈ Function.support (a.val : X →
+              ℤ) then (M ⟨y, h⟩ : ℤ) else 0 := by
       intro M
       obtain ⟨W, g, hgp, hgt, hgf, hr, hP⟩ :=
         exists_properPushforward_fundamentalCycle_eq_multiplicity k sX r a M
       refine ⟨_, ⟨W, g, hgp, hgt, hgf, r, hr, rfl, heq_of_eq ?_⟩, hP⟩
       rw [flatPullbackBaseClass_eq_fundamentalChowClass]
       rfl
-    obtain ⟨P, hP, hPy⟩ := hgen fun i ↦ (a.1 i).toNat
-    obtain ⟨N, hN, hNy⟩ := hgen fun i ↦ (-a.1 i).toNat
+    obtain ⟨P, hP, hPy⟩ := hgen fun i ↦ (a.val i).toNat
+    obtain ⟨N, hN, hNy⟩ := hgen fun i ↦ (-a.val i).toNat
     have hsub : a = P - N := by
       refine Subtype.ext (Function.locallyFinsuppWithin.ext fun y ↦ ?_)
-      show a.1 y = P.1 y - N.1 y
+      change a.val y = P.val y - N.val y
       rw [hPy, hNy]
       split_ifs with h
       · simp only

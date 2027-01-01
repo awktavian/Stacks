@@ -88,7 +88,6 @@ open RingedSpaceModuleAdjunction
 open Stacks.SheafOfModules.TensorStalkRingedSpace
 
 attribute [local implicit_reducible] Stacks.SheafOfModules.Tensor.ringSheaf
-attribute [local implicit_reducible] AlgebraicGeometry.SheafedSpace.sheaf TopCat.Sheaf
 
 universe u
 

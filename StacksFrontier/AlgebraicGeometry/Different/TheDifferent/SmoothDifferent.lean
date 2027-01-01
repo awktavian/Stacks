@@ -110,7 +110,7 @@ theorem different_sections_eq_kaehlerDifferent_ideal_of_smoothOfRelativeDimensio
     letI : IsLocallyNoetherian X := isLocallyNoetherian_of_smoothOfRelativeDimension pX n
     letI : IsLocallyNoetherian Y := isLocallyNoetherian_of_smoothOfRelativeDimension (f ≫ pX) n
     letI : Flat f := flat_of_locallyQuasiFinite pX f n
-    (show Ideal Γ(Y, V.1) from f.different.toSubmodule.obj (op V.1)) =
+    (show Ideal Γ(Y, V.val) from f.different.toSubmodule.obj (op V.val)) =
       (kaehlerDifferent f).ideal V := by
   let : LocallyOfFiniteType f := locallyOfFiniteType_of_smoothOfRelativeDimension pX f n
   let : IsLocallyNoetherian X := isLocallyNoetherian_of_smoothOfRelativeDimension pX n
@@ -156,19 +156,19 @@ theorem exists_chart_differentIdealSheaf_ideal_eq_span_det (y : Y) :
     letI : IsLocallyNoetherian X := isLocallyNoetherian_of_smoothOfRelativeDimension pX n
     letI : IsLocallyNoetherian Y := isLocallyNoetherian_of_smoothOfRelativeDimension (f ≫ pX) n
     letI : Flat f := flat_of_locallyQuasiFinite pX f n
-    ∃ (W : S.Opens) (hW : IsAffineOpen W) (U : X.affineOpens) (V : Y.affineOpens)
-      (hUW : U.1 ≤ pX ⁻¹ᵁ W) (hVU : V.1 ≤ f ⁻¹ᵁ U.1) (hVW : V.1 ≤ (f ≫ pX) ⁻¹ᵁ W),
-      y ∈ V.1 ∧
+    ∃ (W : S.Opens), IsAffineOpen W ∧ ∃ (U : X.affineOpens) (V : Y.affineOpens)
+      (hUW : U.val ≤ pX ⁻¹ᵁ W) (hVU : V.val ≤ f ⁻¹ᵁ U.val) (hVW : V.val ≤ (f ≫ pX) ⁻¹ᵁ W),
+      y ∈ V.val ∧
       letI := Stacks.Smooth.algebraAppLE pX hUW
       letI := Stacks.Smooth.algebraAppLE f hVU
       letI := Stacks.Smooth.algebraAppLE (f ≫ pX) hVW
       letI := isScalarTower_appLE pX f hUW hVU hVW
-      ∃ (bA : Module.Basis (Fin n) Γ(X, U.1) Ω[Γ(X, U.1)⁄Γ(S, W)])
-        (bB : Module.Basis (Fin n) Γ(Y, V.1) Ω[Γ(Y, V.1)⁄Γ(S, W)]),
+      ∃ (bA : Module.Basis (Fin n) Γ(X, U.val) Ω[Γ(X, U.val)⁄Γ(S, W)])
+        (bB : Module.Basis (Fin n) Γ(Y, V.val) Ω[Γ(Y, V.val)⁄Γ(S, W)]),
         (differentIdealSheaf (relativeDualizingModuleData f)
             (RelativeTraceSection.canonical (relativeDualizingModuleData f))).ideal V =
-          Ideal.span {(LinearMap.toMatrix (bA.baseChange Γ(Y, V.1)) bB
-            (KaehlerDifferential.mapBaseChange Γ(S, W) Γ(X, U.1) Γ(Y, V.1))).det} := by
+          Ideal.span {(LinearMap.toMatrix (bA.baseChange Γ(Y, V.val)) bB
+            (KaehlerDifferential.mapBaseChange Γ(S, W) Γ(X, U.val) Γ(Y, V.val))).det} := by
   rw [differentIdealSheaf_eq_kaehlerDifferent_of_smoothOfRelativeDimension pX f n]
   exact exists_chart_kaehlerDifferent_ideal_eq_span_det pX f n y
 

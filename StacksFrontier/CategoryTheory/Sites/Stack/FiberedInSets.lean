@@ -220,9 +220,10 @@ lemma famOfSieveDescentDatumObj_compatible {U : 𝒞} {R : Sieve U} (D : SieveDe
 with the cartesian map to `a` lies over `f`. -/
 private lemma isHomLift_fiberInclusion_map_comp_pullbackMap {U V : 𝒞} (f : V ⟶ U) (a : p.Fiber U)
     {y : p.Fiber V} (ψ : y ⟶ pullbackFiber p a f) :
-    p.IsHomLift f (Fiber.fiberInclusion.map ψ ≫ IsPreFibered.pullbackMap a.2 f) := by
-  have : p.IsHomLift (𝟙 V) (Fiber.fiberInclusion.map ψ) := ψ.2
-  have h0 : p.IsHomLift (𝟙 V ≫ f) (Fiber.fiberInclusion.map ψ ≫ IsPreFibered.pullbackMap a.2 f) :=
+    p.IsHomLift f (Fiber.fiberInclusion.map ψ ≫ IsPreFibered.pullbackMap a.property f) := by
+  have : p.IsHomLift (𝟙 V) (Fiber.fiberInclusion.map ψ) := ψ.property
+  have h0 : p.IsHomLift (𝟙 V ≫ f) (Fiber.fiberInclusion.map ψ ≫
+      IsPreFibered.pullbackMap a.property f) :=
     inferInstance
   rwa [Category.id_comp] at h0
 
@@ -235,13 +236,14 @@ lemma hasEffectiveDescent_of_isSheaf_objPresheaf {J : GrothendieckTopology 𝒞}
   have key : ∀ ⦃V : 𝒞⦄ (f : V ⟶ U) (hf : R f), D.obj f hf = pullbackFiber p a f :=
     fun {_} f hf ↦ (ha f hf).symm
   refine ⟨a, fun {V} f hf ↦ Fiber.fiberInclusion.map (eqToHom (key f hf)) ≫
-    IsPreFibered.pullbackMap a.2 f, fun {V} f hf ↦ ?_, fun {V W Z} {f} hf {g} hg ε ε' heq ↦ ?_⟩
+    IsPreFibered.pullbackMap a.property f, fun {V} f hf ↦ ?_,
+        fun {V W Z} {f} hf {g} hg ε ε' heq ↦ ?_⟩
   · have : IsIso (Fiber.fiberInclusion.map (eqToHom (key f hf))) :=
       inferInstanceAs (IsIso (Fiber.fiberInclusion.mapIso (eqToIso (key f hf))).hom)
     have : p.IsStronglyCartesian (𝟙 V) (Fiber.fiberInclusion.map (eqToHom (key f hf))) :=
       IsStronglyCartesian.of_isIso p (𝟙 V) _
     have hcomp : p.IsStronglyCartesian (𝟙 V ≫ f)
-        (Fiber.fiberInclusion.map (eqToHom (key f hf)) ≫ IsPreFibered.pullbackMap a.2 f) :=
+        (Fiber.fiberInclusion.map (eqToHom (key f hf)) ≫ IsPreFibered.pullbackMap a.property f) :=
       IsStronglyCartesian.comp p
     rw [Category.id_comp] at hcomp
     infer_instance
@@ -250,8 +252,9 @@ lemma hasEffectiveDescent_of_isSheaf_objPresheaf {J : GrothendieckTopology 𝒞}
     have := isHomLift_fiberInclusion_map_comp_pullbackMap ε' (D.obj g hg)
       (D.iso hf hg ε ε' heq).hom
     have : p.IsHomLift (ε ≫ f) (Fiber.fiberInclusion.map (D.iso hf hg ε ε' heq).hom ≫
-        IsPreFibered.pullbackMap (D.obj g hg).2 ε' ≫
-          (Fiber.fiberInclusion.map (eqToHom (key g hg)) ≫ IsPreFibered.pullbackMap a.2 g)) := by
+        IsPreFibered.pullbackMap (D.obj g hg).property ε' ≫
+          (Fiber.fiberInclusion.map (eqToHom (key g hg)) ≫
+              IsPreFibered.pullbackMap a.property g)) := by
       rw [heq]
       infer_instance
     exact IsFiberedInSets.hom_ext_of_isHomLift p (ε ≫ f) _ _
@@ -280,9 +283,9 @@ theorem isStackInSets_iff_isSheaf_objPresheaf (J : GrothendieckTopology 𝒞) :
   have hamalg : fam.IsAmalgamation x := by
     intro Y f hf
     have := (hcart f hf).toIsHomLift
-    have := (IsPreFibered.pullbackMap.IsCartesian x.2 f).toIsHomLift
+    have := (IsPreFibered.pullbackMap.IsCartesian x.property f).toIsHomLift
     obtain ⟨hdom, -⟩ :=
-      IsFiberedInSets.eq_of_isHomLift p f (IsPreFibered.pullbackMap x.2 f) (ζ f hf)
+      IsFiberedInSets.eq_of_isHomLift p f (IsPreFibered.pullbackMap x.property f) (ζ f hf)
     exact Subtype.ext hdom
   exact ⟨x, hamalg,
     fun t ht ↦ isSeparatedFor_objPresheaf_of_isMorSheaf h.isStack.isMorSheaf S hS fam t x ht

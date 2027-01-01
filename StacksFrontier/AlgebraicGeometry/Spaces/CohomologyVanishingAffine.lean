@@ -54,8 +54,8 @@ universe where the direct image lives, and it is the only form in which the situ
 consumed here.  It is named in the clause string.
 
 *The three further carried hypotheses* are not content of Stacks 07V0 and are all inherited.
-`h03DW` and `h072Z` are the hypotheses of
-`AlgebraicGeometry.Space.cohomologyCollapseIsoOfIsAffineHom`, the library's form of Stacks 0D2U,
+`h03DW` and `h072Z` are the two inputs of the Leray collapse
+`AlgebraicGeometry.Space.cohomologyCollapseIsoOfIsAffineHomOfChartwise`,
 namely the affine case of Stacks 073H on the small étale site (Stacks 03DW) and the acyclicity
 of Stacks 072Z read through part (3) of Stacks 0731; `h07U8` is the hypothesis
 `AlgebraicGeometry.Space.SchemeTargetAffinePushforwardQuasicoherent` of the library's form of
@@ -64,10 +64,10 @@ the site.  Each is documented at its point of definition.
 
 *Why `h072Z` is carried even though Stacks 072Z is proved unqualified.*
 `Stacks.Cohomology.isTotallyAcyclic_pushforwardModules_of_injective` is stated for a source
-ringed topos `RingedTopos.{u, u, u}`, with all three of its universes equal, and for a
+ringed topos `RingedSite.{u, u, u}`, with all three of its universes equal, and for a
 `Stacks.Sheaves.RingedToposModules.RingedToposHom`, which is built from the adjunction between
 inverse and direct image.  The small étale ringed site of an algebraic space over a `Scheme.{u}`
-is a `RingedTopos.{u + 1, u, u}` — its objects lie one universe above its morphisms, structure
+is a `RingedSite.{u + 1, u, u}` — its objects lie one universe above its morphisms, structure
 sheaf and modules — and the morphism of ringed topoi attached to a morphism of algebraic spaces
 by `AlgebraicGeometry.Space.smallEtaleRingedToposHom` carries the direct-image form of the
 structure map only, with no inverse image and no adjunction.  So neither of the two shapes the
@@ -101,12 +101,13 @@ that the library's form of that tag does not carry.
 * [Stacks Project, Tag 072Z](https://stacks.math.columbia.edu/tag/072Z)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open Stacks.Cohomology.SiteModules
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 noncomputable section
 
@@ -123,11 +124,11 @@ vanishing first cohomology on `X`.
 This is the hypothesis of the situation at the one module universe at which the direct image of
 modules exists; see the implementation notes of this file. -/
 def FirstCohomologyVanishingAtRingUniverse (X : AlgebraicSpaces B S hS) : Prop :=
-  have := enoughInjectives_modules B S hS X.1 X.2
-  ∀ M : Modules.{u, u} B S hS X.1 X.2, M.IsQuasicoherentOnSite →
+  have := enoughInjectives_modules B S hS X.obj X.property
+  ∀ M : Modules.{u, u} B S hS X.obj X.property, M.IsQuasicoherentOnSite →
     IsZero (((globalSectionsFunctor.{u + 1, u, u, u}
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1
-          X.2).O))).rightDerived 1).obj M)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj
+          X.property).O))).rightDerived 1).obj M)
 
 namespace CohomologyVanishingSituation
 

@@ -42,15 +42,15 @@ variable {C : BigFppfSite.{u}} {S : Scheme.{u}} {hS : C.Contains S}
 
 section Generic
 
-variable {U V X : AlgebraicSpaces C S hS} (F : Modules.{u, u} C S hS U.1 U.2) {a b : V ⟶ U}
+variable {U V X : AlgebraicSpaces C S hS} (F : Modules.{u, u} C S hS U.obj U.property) {a b : V ⟶ U}
   (α : (modulePullback C S hS a).obj F ⟶ (modulePullback C S hS b).obj F)
   (r : X ⟶ V) {x y : X ⟶ U} (hx : r ≫ b = x) (hy : r ≫ a = y)
-  (U₀ : SmallEtale C S hS X.1) (V₀ : SmallEtale C S hS V.1) (W₀ : SmallEtale C S hS U.1)
-  (g₁ : (SmallEtale.toOver C S hS X.1).obj U₀ ⟶ (SmallEtale.toOver C S hS V.1).obj V₀)
-  (g₂ : (SmallEtale.toOver C S hS V.1).obj V₀ ⟶ (SmallEtale.toOver C S hS U.1).obj W₀)
-  (h₁ : U₀.1.hom ≫ r.hom = yoneda.map g₁ ≫ V₀.1.hom)
-  (h₂ : V₀.1.hom ≫ a.hom = yoneda.map g₂ ≫ W₀.1.hom)
-  (h : U₀.1.hom ≫ y.hom = yoneda.map (g₁ ≫ g₂) ≫ W₀.1.hom) (s : F.val.obj (op W₀))
+  (U₀ : SmallEtale C S hS X.obj) (V₀ : SmallEtale C S hS V.obj) (W₀ : SmallEtale C S hS U.obj)
+  (g₁ : (SmallEtale.toOver C S hS X.obj).obj U₀ ⟶ (SmallEtale.toOver C S hS V.obj).obj V₀)
+  (g₂ : (SmallEtale.toOver C S hS V.obj).obj V₀ ⟶ (SmallEtale.toOver C S hS U.obj).obj W₀)
+  (h₁ : U₀.obj.hom ≫ r.hom = yoneda.map g₁ ≫ V₀.obj.hom)
+  (h₂ : V₀.obj.hom ≫ a.hom = yoneda.map g₂ ≫ W₀.obj.hom)
+  (h : U₀.obj.hom ≫ y.hom = yoneda.map (g₁ ≫ g₂) ≫ W₀.obj.hom) (s : F.val.obj (op W₀))
 
 /-- Transport along `r ≫ a = y` carries the chart section of `s` over the chart diagram with
 morphism `g₁ ≫ g₂` to the chart section of `s` over the composed chart diagram of `r ≫ a`. -/
@@ -107,14 +107,15 @@ theorem transitionTwist_chartSection :
 /-- The comparison of Stacks 03LU on iterated chart sections, landing on a chart diagram with
 any vertical morphism equal to the composite. -/
 theorem modulePullbackCompIso_app_hom_chartSection_of_eq {X' X Y : AlgebraicSpaces C S hS}
-    (f : X' ⟶ X) (a : X ⟶ Y) (N : Modules.{u, u} C S hS Y.1 Y.2)
-    (U : SmallEtale C S hS X'.1) (V : SmallEtale C S hS X.1) (W : SmallEtale C S hS Y.1)
-    (g₁ : (SmallEtale.toOver C S hS X'.1).obj U ⟶ (SmallEtale.toOver C S hS X.1).obj V)
-    (g₂ : (SmallEtale.toOver C S hS X.1).obj V ⟶ (SmallEtale.toOver C S hS Y.1).obj W)
-    (h₁ : U.1.hom ≫ f.hom = yoneda.map g₁ ≫ V.1.hom)
-    (h₂ : V.1.hom ≫ a.hom = yoneda.map g₂ ≫ W.1.hom)
-    {g : (SmallEtale.toOver C S hS X'.1).obj U ⟶ (SmallEtale.toOver C S hS Y.1).obj W}
-    (hg : g₁ ≫ g₂ = g) (h : U.1.hom ≫ (f ≫ a).hom = yoneda.map g ≫ W.1.hom) (x : N.val.obj (op W)) :
+    (f : X' ⟶ X) (a : X ⟶ Y) (N : Modules.{u, u} C S hS Y.obj Y.property)
+    (U : SmallEtale C S hS X'.obj) (V : SmallEtale C S hS X.obj) (W : SmallEtale C S hS Y.obj)
+    (g₁ : (SmallEtale.toOver C S hS X'.obj).obj U ⟶ (SmallEtale.toOver C S hS X.obj).obj V)
+    (g₂ : (SmallEtale.toOver C S hS X.obj).obj V ⟶ (SmallEtale.toOver C S hS Y.obj).obj W)
+    (h₁ : U.obj.hom ≫ f.hom = yoneda.map g₁ ≫ V.obj.hom)
+    (h₂ : V.obj.hom ≫ a.hom = yoneda.map g₂ ≫ W.obj.hom)
+    {g : (SmallEtale.toOver C S hS X'.obj).obj U ⟶ (SmallEtale.toOver C S hS Y.obj).obj W}
+    (hg : g₁ ≫ g₂ = g) (h : U.obj.hom ≫ (f ≫ a).hom = yoneda.map g ≫
+        W.obj.hom) (x : N.val.obj (op W)) :
     ((modulePullbackCompIso C S hS f a).app N).hom.val.app (op U)
       (modulePullbackChartSection C S hS f ((modulePullback C S hS a).obj N) ⟨U, V, g₁, h₁⟩
         (modulePullbackChartSection C S hS a N ⟨V, W, g₂, h₂⟩ x)) =
@@ -142,23 +143,23 @@ the objects given by `arrowChartPoint G V`. -/
 theorem chartArrowMap_source (V : Space.SmallEtale C S hS G.arrows.obj) :
     chartArrowMap G V ≫ G.source = pointMap G (arrowChartPoint G V) := by
   refine ObjectProperty.hom_ext _ ?_
-  show V.obj.hom ≫ G.source.hom = yonedaEquiv.symm (G.source.hom.app _ (yonedaEquiv V.obj.hom))
+  change V.obj.hom ≫ G.source.hom = yonedaEquiv.symm (G.source.hom.app _ (yonedaEquiv V.obj.hom))
   rw [← yonedaEquiv_symm_comp', Equiv.symm_apply_apply]
 
 /-- The self chart of `V` and the identity form a commutative square over the point `v` of `R`
 given by `V`. -/
 theorem chartArrowMap_comm (V : Space.SmallEtale C S hS G.arrows.obj) :
-    (Space.selfChart C S hS ((Space.SmallEtale.toOver C S hS G.arrows.obj).obj V)).1.hom ≫
-      (chartArrowMap G V).hom = yoneda.map (𝟙 _) ≫ V.1.hom :=
+    (Space.selfChart C S hS ((Space.SmallEtale.toOver C S hS G.arrows.obj).obj V)).obj.hom ≫
+      (chartArrowMap G V).hom = yoneda.map (𝟙 _) ≫ V.obj.hom :=
   (Category.id_comp _).trans ((Category.id_comp _).symm.trans
-    (congrArg (· ≫ V.1.hom) (yoneda.map_id _).symm))
+    (congrArg (· ≫ V.obj.hom) (yoneda.map_id _).symm))
 
 /-- A section of `s^*𝒢` over a chart `V` of `R`, restricted along a point `r` of `R` through
 `V`, read as a section of `(s ∘ r)^*𝒢`. -/
 def arrowRestrict {T : BigFppfOver C S hS} (V : Space.SmallEtale C S hS G.arrows.obj)
     (r : Space.yonedaSpace C S hS T ⟶ G.arrows)
     (b : T ⟶ (Space.SmallEtale.toOver C S hS G.arrows.obj).obj V)
-    (hd : (Space.selfChart C S hS T).1.hom ≫ r.hom = yoneda.map b ≫ V.1.hom)
+    (hd : (Space.selfChart C S hS T).obj.hom ≫ r.hom = yoneda.map b ≫ V.obj.hom)
     {x : Space.yonedaSpace C S hS T ⟶ G.objects} (hx : r ≫ G.source = x)
     (z : ((Space.modulePullback C S hS G.source).obj M.F.obj).val.obj (op V)) :
     ((Space.modulePullback C S hS x).obj M.F.obj).val.obj (op (Space.selfChart C S hS T)) :=
@@ -171,8 +172,8 @@ def arrowRestrict {T : BigFppfOver C S hS} (V : Space.SmallEtale C S hS G.arrows
 theorem arrowRestrict_congr {T : BigFppfOver C S hS} (V : Space.SmallEtale C S hS G.arrows.obj)
     {r r' : Space.yonedaSpace C S hS T ⟶ G.arrows}
     {b b' : T ⟶ (Space.SmallEtale.toOver C S hS G.arrows.obj).obj V} (hr : r = r') (hb : b = b')
-    (hd : (Space.selfChart C S hS T).1.hom ≫ r.hom = yoneda.map b ≫ V.1.hom)
-    (hd' : (Space.selfChart C S hS T).1.hom ≫ r'.hom = yoneda.map b' ≫ V.1.hom)
+    (hd : (Space.selfChart C S hS T).obj.hom ≫ r.hom = yoneda.map b ≫ V.obj.hom)
+    (hd' : (Space.selfChart C S hS T).obj.hom ≫ r'.hom = yoneda.map b' ≫ V.obj.hom)
     {x : Space.yonedaSpace C S hS T ⟶ G.objects} (hx : r ≫ G.source = x) (hx' : r' ≫ G.source = x)
     (z : ((Space.modulePullback C S hS G.source).obj M.F.obj).val.obj (op V)) :
     arrowRestrict G M V r b hd hx z = arrowRestrict G M V r' b' hd' hx' z := by
@@ -191,21 +192,21 @@ def arrowChartRestrict (V : Space.SmallEtale C S hS G.arrows.obj)
 `f` through the transition of an arrow `r` is restricting `α(t^*x)` along `r`. -/
 theorem chartRestrict_pointTransition {X X' : AlgebraicSpaces C S hS} (f : X' ⟶ X)
     (a : X ⟶ G.objects) {a' : X' ⟶ G.objects} (r : X' ⟶ G.arrows) (hs : r ≫ G.source = a')
-    (ht : r ≫ G.target = f ≫ a) (U₀ : Space.SmallEtale C S hS X'.1)
-    (V₀ : Space.SmallEtale C S hS X.1) (V₁ : Space.SmallEtale C S hS G.arrows.obj)
+    (ht : r ≫ G.target = f ≫ a) (U₀ : Space.SmallEtale C S hS X'.obj)
+    (V₀ : Space.SmallEtale C S hS X.obj) (V₁ : Space.SmallEtale C S hS G.arrows.obj)
     (W₀ : Space.SmallEtale C S hS G.objects.obj)
-    (g₁ : (Space.SmallEtale.toOver C S hS X'.1).obj U₀ ⟶
-      (Space.SmallEtale.toOver C S hS X.1).obj V₀)
-    (g₂ : (Space.SmallEtale.toOver C S hS X.1).obj V₀ ⟶
+    (g₁ : (Space.SmallEtale.toOver C S hS X'.obj).obj U₀ ⟶
+      (Space.SmallEtale.toOver C S hS X.obj).obj V₀)
+    (g₂ : (Space.SmallEtale.toOver C S hS X.obj).obj V₀ ⟶
       (Space.SmallEtale.toOver C S hS G.objects.obj).obj W₀)
-    (h₁ : U₀.1.hom ≫ f.hom = yoneda.map g₁ ≫ V₀.1.hom)
-    (h₂ : V₀.1.hom ≫ a.hom = yoneda.map g₂ ≫ W₀.1.hom)
-    (b : (Space.SmallEtale.toOver C S hS X'.1).obj U₀ ⟶
+    (h₁ : U₀.obj.hom ≫ f.hom = yoneda.map g₁ ≫ V₀.obj.hom)
+    (h₂ : V₀.obj.hom ≫ a.hom = yoneda.map g₂ ≫ W₀.obj.hom)
+    (b : (Space.SmallEtale.toOver C S hS X'.obj).obj U₀ ⟶
       (Space.SmallEtale.toOver C S hS G.arrows.obj).obj V₁)
     (k : (Space.SmallEtale.toOver C S hS G.arrows.obj).obj V₁ ⟶
       (Space.SmallEtale.toOver C S hS G.objects.obj).obj W₀)
-    (hb : U₀.1.hom ≫ r.hom = yoneda.map b ≫ V₁.1.hom)
-    (hk : V₁.1.hom ≫ G.target.hom = yoneda.map k ≫ W₀.1.hom) (heq : g₁ ≫ g₂ = b ≫ k)
+    (hb : U₀.obj.hom ≫ r.hom = yoneda.map b ≫ V₁.obj.hom)
+    (hk : V₁.obj.hom ≫ G.target.hom = yoneda.map k ≫ W₀.obj.hom) (heq : g₁ ≫ g₂ = b ≫ k)
     (x : M.F.obj.val.obj (op W₀))
     (φ : (Space.modulePullback C S hS f).obj ((Space.modulePullback C S hS a).obj M.F.obj) ⟶
       (Space.modulePullback C S hS a').obj M.F.obj)
@@ -220,7 +221,7 @@ theorem chartRestrict_pointTransition {X X' : AlgebraicSpaces C S hS} (f : X' �
           (Space.pullbackTransport M.F.obj hs) (𝟙 _)) ⟨U₀, V₁, b, hb⟩
         (M.alpha.val.app (op V₁)
           (Space.modulePullbackChartSection C S hS G.target M.F.obj ⟨V₁, W₀, k, hk⟩ x)) := by
-  have h' : U₀.1.hom ≫ (f ≫ a).hom = yoneda.map (b ≫ k) ≫ W₀.1.hom :=
+  have h' : U₀.obj.hom ≫ (f ≫ a).hom = yoneda.map (b ≫ k) ≫ W₀.obj.hom :=
     heq ▸ (Space.ChartDiagram.comp C S hS f a g₁ g₂ h₁ h₂).comm
   have hC := Space.modulePullbackCompIso_app_hom_chartSection_of_eq f a M.F.obj U₀ V₀ W₀ g₁ g₂
     h₁ h₂ heq h' x
@@ -247,8 +248,8 @@ theorem arrowMap_comm {V : Space.SmallEtale C S hS G.arrows.obj}
     {y : G.objects.obj.obj (op ((Space.SmallEtale.toOver C S hS G.arrows.obj).obj V))}
     (gt : arrowChartPoint G V ⟶ (⟨_, y⟩ : PointwiseFibration G)) (hb : gt.base = 𝟙 _)
     (harr : pointwiseArrow G gt = yonedaEquiv V.obj.hom) :
-    (Space.selfChart C S hS ((Space.SmallEtale.toOver C S hS G.arrows.obj).obj V)).1.hom ≫
-      (arrowMap G gt).hom = yoneda.map gt.base ≫ V.1.hom := by
+    (Space.selfChart C S hS ((Space.SmallEtale.toOver C S hS G.arrows.obj).obj V)).obj.hom ≫
+      (arrowMap G gt).hom = yoneda.map gt.base ≫ V.obj.hom := by
   rw [hb, arrowMap_eq_chartArrowMap G gt harr]
   exact chartArrowMap_comm G V
 
@@ -260,7 +261,7 @@ theorem pointSectionRestrict_arrowChart (V : Space.SmallEtale C S hS G.arrows.ob
     (W : Space.SmallEtale C S hS G.objects.obj)
     (k : (Space.SmallEtale.toOver C S hS G.arrows.obj).obj V ⟶
       (Space.SmallEtale.toOver C S hS G.objects.obj).obj W)
-    (hcomm : V.1.hom ≫ G.target.hom = yoneda.map k ≫ W.1.hom)
+    (hcomm : V.obj.hom ≫ G.target.hom = yoneda.map k ≫ W.obj.hom)
     (gt : arrowChartPoint G V ⟶ (⟨(Space.SmallEtale.toOver C S hS G.arrows.obj).obj V,
       G.target.hom.app _ (yonedaEquiv V.obj.hom)⟩ : PointwiseFibration G))
     (hb : gt.base = 𝟙 _) (harr : pointwiseArrow G gt = yonedaEquiv V.obj.hom)

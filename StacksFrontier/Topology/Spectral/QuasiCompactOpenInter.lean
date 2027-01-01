@@ -23,7 +23,7 @@ The proof runs round the cycle `(4) ⇒ (5) ⇒ (2) ⇒ (3) ⇒ (4)` together wi
 Every step where compactness has to be produced out of nothing goes through the constructible
 topology, in which a spectral space is quasi-compact Hausdorff and a quasi-compact open becomes
 clopen — the "patch topology" of the source. Mathlib's `constructibleTopology` is exactly that
-topology, and the facts used are `IsCompact.isClopen_constructibleTopology`,
+topology, and the facts used are `IsCompact.isClopen_constructibleTopology_of_isOpen`,
 `IsClosed.isClosed_constructibleTopology`, `IsClosed.isCompact_constructibleTopology` and
 `IsClosed.isCompact_of_constructibleTopology`; "constructible" is Mathlib's
 `Topology.IsConstructible`, whose generators are the *retrocompact* opens and therefore, on a
@@ -103,7 +103,7 @@ instance {I : Type*} (U : I → Set X) : TopologicalSpace (InvLimit U) :=
 `(w)_i` (well-defined since `W ⊆ U_i` for all `i`). -/
 def canonicalMap {I : Type*} (U : I → Set X) (W : Set X)
     (hW : W ⊆ ⋂ i, U i) : W → InvLimit U :=
-  fun w => ⟨fun i => ⟨(w : X), Set.mem_iInter.mp (hW w.2) i⟩, fun _ _ _ => rfl⟩
+  fun w => ⟨fun i => ⟨(w : X), Set.mem_iInter.mp (hW w.property) i⟩, fun _ _ _ => rfl⟩
 
 /-- (4) ⇒ (5): an arbitrary intersection of quasi-compact opens is also a *directed* one, obtained
 by closing the family under finite intersections. Index by the nonempty finite subsets `F ⊆ S` and
@@ -118,13 +118,14 @@ lemma isDirectedInterCompactOpen_of_isInterCompactOpen [SpectralSpace X] (W : Se
       by simp, fun _ _ => ⟨⟨⟩, by simp⟩⟩
   refine ⟨{ F : Finset (Set X) // F.Nonempty ∧ ↑F ⊆ S },
     ⟨⟨{s₀}, Finset.singleton_nonempty _, by simpa using hs₀⟩⟩,
-    fun F => ⋂₀ (↑F.1 : Set (Set X)),
-    fun F => ⟨F.1.finite_toSet.isOpen_sInter fun t ht => (hS t (F.2.2 ht)).1,
-      QuasiSeparatedSpace.isCompact_sInter F.1.finite_toSet (fun t ht => .inl (hS t (F.2.2 ht)).1)
-        fun t ht => (hS t (F.2.2 ht)).2⟩, ?_, ?_⟩
+    fun F => ⋂₀ (↑F.val : Set (Set X)),
+    fun F => ⟨F.val.finite_toSet.isOpen_sInter fun t ht => (hS t (F.property.2 ht)).1,
+      QuasiSeparatedSpace.isCompact_sInter F.val.finite_toSet
+        (fun t ht => .inl (hS t (F.property.2 ht)).1)
+        fun t ht => (hS t (F.property.2 ht)).2⟩, ?_, ?_⟩
   · ext x
     simp only [Set.mem_iInter, Set.mem_sInter]
-    exact ⟨fun hx F t ht => hx t (F.2.2 ht),
+    exact ⟨fun hx F t ht => hx t (F.property.2 ht),
       fun hx t ht => hx ⟨{t}, Finset.singleton_nonempty t, by simpa using ht⟩ t (by simp)⟩
   · rintro ⟨F₁, hF₁ne, hF₁S⟩ ⟨F₂, -, hF₂S⟩
     exact ⟨⟨F₁ ∪ F₂, hF₁ne.inl, by rw [Finset.coe_union]; exact Set.union_subset hF₁S hF₂S⟩,
@@ -137,7 +138,8 @@ lemma isStableCompact_of_isDirectedInterCompactOpen [SpectralSpace X] (W : Set X
     IsDirectedInterCompactOpen W → IsStableCompact W := by
   rintro ⟨I, -, U, hU, rfl, -⟩
   exact ⟨(@isClosed_iInter X I (constructibleTopology X) U fun i =>
-      ((hU i).2.isClopen_constructibleTopology (hU i).1).1).isCompact_of_constructibleTopology,
+      ((hU i).2.isClopen_constructibleTopology_of_isOpen (hU i).1).1)
+        |>.isCompact_of_constructibleTopology,
     stableUnderGeneralization_iInter U fun i => (hU i).1.stableUnderGeneralization⟩
 
 /-- A set stable under generalization is its own set of generalizations. -/
@@ -183,9 +185,10 @@ lemma quasiSober_of_stableUnderGeneralization [SpectralSpace X]
     QuasiSober W := by
   refine ⟨fun {S} hS_irr hS_closed => ?_⟩
   obtain ⟨x, hx⟩ := QuasiSober.sober
-    (hS_irr.image Subtype.val continuous_subtype_val.continuousOn).closure isClosed_closure
+    (hS_irr.image Subtype.val continuous_subtypeVal.continuousOn).closure isClosed_closure
   obtain ⟨w, hw⟩ := hS_irr.nonempty
-  refine ⟨⟨x, hW_gen (hx.specializes (subset_closure ⟨w, hw, rfl⟩)) w.2⟩, Set.ext fun z => ?_⟩
+  refine ⟨⟨x, hW_gen (hx.specializes (subset_closure ⟨w, hw, rfl⟩)) w.property⟩,
+      Set.ext fun z => ?_⟩
   simp only [closure_subtype, Set.image_singleton]
   rw [hx.def, ← closure_subtype, hS_closed.closure_eq]
 
@@ -197,7 +200,7 @@ private lemma isClosed_constructibleTopology_of_isStableCompact [SpectralSpace X
     @IsClosed X (constructibleTopology X) S := by
   rw [← generalizationsOf_eq_self hS_gen, generalizationsOf_eq_sInter hS_compact]
   exact @isClosed_sInter X (constructibleTopology X) _ (fun U ⟨hUo, hUc, _⟩ =>
-    (hUc.isClopen_constructibleTopology hUo).1)
+    (hUc.isClopen_constructibleTopology_of_isOpen hUo).1)
 
 /-- The image in `X` of an open subset of a subspace `W` stable under generalization is stable
 under generalization: it is the intersection of `W` with an open of `X`. -/
@@ -230,11 +233,11 @@ lemma prespectral_of_stableUnderGeneralization [SpectralSpace X]
     (W : Set X) (hW_compact : IsCompact W) (hW_gen : StableUnderGeneralization W) :
     PrespectralSpace W :=
   .of_isInducing Subtype.val Topology.IsInducing.subtypeVal
-    ⟨continuous_subtype_val, fun V hVo hVc => by
+    ⟨continuous_subtypeVal, fun V hVo hVc => by
       rw [Subtype.isCompact_iff, Subtype.image_preimage_coe]
       exact (@IsClosed.inter X W V (constructibleTopology X)
         (isClosed_constructibleTopology_of_isStableCompact W hW_compact hW_gen)
-        (hVc.isClopen_constructibleTopology hVo).1).isCompact_of_constructibleTopology⟩
+        (hVc.isClopen_constructibleTopology_of_isOpen hVo).1).isCompact_of_constructibleTopology⟩
 
 /-- The sets clopen in the constructible topology form a Boolean subalgebra of `Set X`. -/
 private def clopenConstructibleSubalgebra [SpectralSpace X] : BooleanSubalgebra (Set X) where
@@ -253,7 +256,7 @@ lemma isClosed_constructibleTopology_of_isConstructible [SpectralSpace X] (s : S
   have h : BooleanSubalgebra.closure {U : Set X | IsOpen U ∧ IsRetrocompact U} ≤
       clopenConstructibleSubalgebra (X := X) :=
     BooleanSubalgebra.closure_le.mpr fun U hU =>
-      hU.2.isCompact.isClopen_constructibleTopology hU.1
+      hU.2.isCompact.isClopen_constructibleTopology_of_isOpen hU.1
   exact (h hs).1
 
 /-- (4) ⇒ (1): every quasi-compact open is constructible, and an intersection of opens is stable
@@ -312,24 +315,24 @@ omit [TopologicalSpace X] in
 /-- All coordinates of a compatible family in `InvLimit U` are equal, by directedness. -/
 lemma invLimit_coords_eq {I : Type*} [Nonempty I] (U : I → Set X)
     (hdir : ∀ i j, ∃ k, U k ⊆ U i ∩ U j)
-    (f : InvLimit U) (i j : I) : ((f.1 i : X)) = (f.1 j : X) := by
+    (f : InvLimit U) (i j : I) : ((f.val i : X)) = (f.val j : X) := by
   obtain ⟨k, hk⟩ := hdir i j
-  exact (f.2 i k fun _ hx => (hk hx).1).symm.trans (f.2 j k fun _ hx => (hk hx).2)
+  exact (f.property i k fun _ hx => (hk hx).1).symm.trans (f.property j k fun _ hx => (hk hx).2)
 
 /-- The inverse of `canonicalMap`: a compatible family is sent to its common coordinate. -/
 noncomputable def invLimitToW {I : Type*} [Nonempty I] (U : I → Set X)
     (hdir : ∀ i j, ∃ k, U k ⊆ U i ∩ U j)
     (W : Set X) (hWeq : W = ⋂ i, U i) :
     InvLimit U → W := fun f =>
-  ⟨(f.1 (Classical.arbitrary I) : X), hWeq ▸ Set.mem_iInter.2 fun i =>
-    (invLimit_coords_eq U hdir f (Classical.arbitrary I) i).symm ▸ (f.1 i).2⟩
+  ⟨(f.val (Classical.arbitrary I) : X), hWeq ▸ Set.mem_iInter.2 fun i =>
+    (invLimit_coords_eq U hdir f (Classical.arbitrary I) i).symm ▸ (f.val i).property⟩
 
 omit [TopologicalSpace X] in
 /-- The canonical map is injective. -/
 lemma canonicalMap_injective {I : Type*} [Nonempty I] (U : I → Set X)
     (W : Set X) (hW : W ⊆ ⋂ i, U i) :
     Function.Injective (canonicalMap U W hW) := fun _ _ h =>
-  Subtype.ext (congrArg (fun f : InvLimit U => (f.1 (Classical.arbitrary I) : X)) h)
+  Subtype.ext (congrArg (fun f : InvLimit U => (f.val (Classical.arbitrary I) : X)) h)
 
 omit [TopologicalSpace X] in
 /-- The canonical map is surjective: `invLimitToW` is a right inverse, by directedness. -/
@@ -344,14 +347,14 @@ lemma canonicalMap_surjective {I : Type*} [Nonempty I] (U : I → Set X)
 lemma canonicalMap_continuous {I : Type*} [Nonempty I] (U : I → Set X)
     (W : Set X) (hW : W ⊆ ⋂ i, U i) :
     Continuous (canonicalMap U W hW) :=
-  (continuous_pi fun _ => continuous_subtype_val.codRestrict _).subtype_mk _
+  (continuous_pi fun _ => continuous_subtypeVal.codRestrict _).subtype_mk _
 
 /-- `invLimitToW` is continuous. -/
 lemma invLimitToW_continuous {I : Type*} [Nonempty I] (U : I → Set X)
     (hdir : ∀ i j, ∃ k, U k ⊆ U i ∩ U j)
     (W : Set X) (hWeq : W = ⋂ i, U i) :
     Continuous (invLimitToW U hdir W hWeq) :=
-  (continuous_pi_iff.mp continuous_subtype_val (Classical.arbitrary I)).subtype_val.subtype_mk _
+  (continuous_pi_iff.mp continuous_subtypeVal (Classical.arbitrary I)).subtypeVal.subtype_mk _
 
 /-- Conclusion (b): the canonical map `W → InvLimit U` is a homeomorphism. -/
 @[stacks 0A31 "conclusion (b): W ≅ lim U_i"]
@@ -360,7 +363,7 @@ theorem exists_homeomorph_invLimit
     (hdir : ∀ i j, ∃ k, U k ⊆ U i ∩ U j)
     (W : Set X) (hWeq : W = ⋂ i, U i) :
     ∃ φ : W ≃ₜ InvLimit U,
-      ∀ w : W, ∀ i, ((φ w).1 i : X) = (w : X) := by
+      ∀ w : W, ∀ i, ((φ w).val i : X) = (w : X) := by
   have hW : W ⊆ ⋂ i, U i := hWeq.subset
   refine ⟨{ toFun := canonicalMap U W hW
             invFun := invLimitToW U hdir W hWeq
@@ -383,7 +386,7 @@ lemma nonempty_iInter_inter_of_directed [SpectralSpace X]
     (⋂ i, U i ∩ C).Nonempty := by
   have hclosed : ∀ i, @IsClosed X (constructibleTopology X) (U i ∩ C) := fun i =>
     @IsClosed.inter X (U i) C (constructibleTopology X)
-      ((hUc i).isClopen_constructibleTopology (hUo i)).1 hC.isClosed_constructibleTopology
+      ((hUc i).isClopen_constructibleTopology_of_isOpen (hUo i)).1 hC.isClosed_constructibleTopology
   exact @IsCompact.nonempty_iInter_of_directed_nonempty_isCompact_isClosed
     X (constructibleTopology X) I _ (fun i => U i ∩ C)
     (fun i j => (hdir i j).imp fun _ ⟨hki, hkj⟩ =>

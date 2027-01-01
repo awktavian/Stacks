@@ -142,31 +142,31 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- The algebraic space underlying an open subspace of an algebraic space: an open subspace is
 an algebraic space by the first half of `AlgebraicGeometry.Space.IsOpenSubspace`. -/
-abbrev openSubspaceAsSpace {X : AlgebraicSpaces B S hS} (U : OpenSubspaces B S hS X.1) :
+abbrev openSubspaceAsSpace {X : AlgebraicSpaces B S hS} (U : OpenSubspaces B S hS X.obj) :
     AlgebraicSpaces B S hS :=
-  ⟨U.1.toFunctor, U.2.1⟩
+  ⟨U.val.toFunctor, U.property.1⟩
 
 /-- The inclusion of an open subspace into the ambient algebraic space, as a morphism of
 algebraic spaces. -/
-abbrev openSubspaceImmersion {X : AlgebraicSpaces B S hS} (U : OpenSubspaces B S hS X.1) :
+abbrev openSubspaceImmersion {X : AlgebraicSpaces B S hS} (U : OpenSubspaces B S hS X.obj) :
     openSubspaceAsSpace B S hS U ⟶ X :=
-  ObjectProperty.homMk U.1.ι
+  ObjectProperty.homMk U.val.ι
 
 /-- A subfunctor whose inclusion factors through a second subfunctor is contained in it: a
 section of the first is the image of its own preimage under the factorization, hence lies in
 the second. -/
 private theorem le_of_factorsThrough {X : AlgebraicSpaces B S hS}
-    {U U' : OpenSubspaces B S hS X.1}
+    {U U' : OpenSubspaces B S hS X.obj}
     (g : openSubspaceAsSpace B S hS U ⟶ openSubspaceAsSpace B S hS U')
     (hg : g ≫ openSubspaceImmersion B S hS U' = openSubspaceImmersion B S hS U) :
-    U.1 ≤ U'.1 := by
-  have hg' : g.hom ≫ U'.1.ι = U.1.ι := by
+    U.val ≤ U'.val := by
+  have hg' : g.hom ≫ U'.val.ι = U.val.ι := by
     simpa using congrArg (fun t : openSubspaceAsSpace B S hS U ⟶ X =>
       ObjectProperty.ι _ |>.map t) hg
   intro c x hx
-  have hx' : (g.hom.app c ⟨x, hx⟩).1 = x :=
+  have hx' : (g.hom.app c ⟨x, hx⟩).val = x :=
     congrFun (congrArg (fun t => t.app c) hg') ⟨x, hx⟩
-  exact hx' ▸ (g.hom.app c ⟨x, hx⟩).2
+  exact hx' ▸ (g.hom.app c ⟨x, hx⟩).property
 
 variable (X : AlgebraicSpaces B S hS)
 
@@ -192,7 +192,7 @@ locally free module of rank `r` placed in degree `i`.
 
 The morphisms quantified over are those for which the derived pullback exists, that existence
 being an instance argument of `AlgebraicGeometry.Space.smallEtaleDerivedModulePullback`. -/
-def IsSingleDegreeRankLocus (U : OpenSubspaces B S hS X.1) : Prop :=
+def IsSingleDegreeRankLocus (U : OpenSubspaces B S hS X.obj) : Prop :=
   ∀ (Y : AlgebraicSpaces B S hS) (f : Y ⟶ X)
       [(smallEtaleModulePullbackOnHomotopy B S hS f).HasLeftDerivedFunctor
         (smallEtaleModuleQuasiIso B S hS X)],
@@ -207,7 +207,7 @@ property applies to it. -/
 @[stacks 0D20 "clause (1), for an open subspace with the characterising universal property of \
   clause (2); existence of such an open subspace is not proved"]
 theorem isFiniteLocallyFreeOfIntRankInDegree_of_isSingleDegreeRankLocus
-    (U : OpenSubspaces B S hS X.1)
+    (U : OpenSubspaces B S hS X.obj)
     [(smallEtaleModulePullbackOnHomotopy B S hS
         (openSubspaceImmersion B S hS U)).HasLeftDerivedFunctor
       (smallEtaleModuleQuasiIso B S hS X)]
@@ -218,13 +218,13 @@ theorem isFiniteLocallyFreeOfIntRankInDegree_of_isSingleDegreeRankLocus
 
 /-- If `U'` has the universal property of clause (2) and `U` satisfies clause (1), then `U ≤ U'`:
 the inclusion of `U` factors through `U'`. -/
-private theorem le_of_isSingleDegreeRankLocus (U U' : OpenSubspaces B S hS X.1)
+private theorem le_of_isSingleDegreeRankLocus (U U' : OpenSubspaces B S hS X.obj)
     [(smallEtaleModulePullbackOnHomotopy B S hS
         (openSubspaceImmersion B S hS U)).HasLeftDerivedFunctor
       (smallEtaleModuleQuasiIso B S hS X)]
     (hU : IsSingleDegreeRankLocus B S hS X E i r U)
     (hU' : IsSingleDegreeRankLocus B S hS X E i r U') :
-    U.1 ≤ U'.1 := by
+    U.val ≤ U'.val := by
   obtain ⟨g, hg⟩ := (hU' _ (openSubspaceImmersion B S hS U)).2
     (isFiniteLocallyFreeOfIntRankInDegree_of_isSingleDegreeRankLocus B S hS X E i r U hU)
   exact le_of_factorsThrough B S hS g hg
@@ -238,7 +238,7 @@ property turns that into a factorization; and a subfunctor through which another
 factors contains it. -/
 @[stacks 0D20 "uniqueness of an open subspace with the characterising universal property of \
   clause (2); existence of such an open subspace is not proved"]
-theorem eq_of_isSingleDegreeRankLocus (U U' : OpenSubspaces B S hS X.1)
+theorem eq_of_isSingleDegreeRankLocus (U U' : OpenSubspaces B S hS X.obj)
     [(smallEtaleModulePullbackOnHomotopy B S hS
         (openSubspaceImmersion B S hS U)).HasLeftDerivedFunctor
       (smallEtaleModuleQuasiIso B S hS X)]

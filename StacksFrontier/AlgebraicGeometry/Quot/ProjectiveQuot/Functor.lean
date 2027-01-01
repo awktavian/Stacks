@@ -101,6 +101,9 @@ theorem baseChange_id (T : Scheme.{u}) (K : Subobject (freeModule n r T)) :
     rw [baseChangeQuotientMap, Category.assoc, pullbackProjectiveSpaceOverMapIdIso_naturality,
       ← Category.assoc, freeModulePullbackIso_inv_id, Category.id_comp]
   unfold baseChange
+  have : Mono ((pullbackProjectiveSpaceOverMapIdIso n T).hom.app (quotient K)) :=
+    @IsIso.mono_of_iso _ _ _ _ _ (Iso.isIso_hom ((pullbackProjectiveSpaceOverMapIdIso n T).app
+      (quotient K)))
   rw [← kernelSubobject_eq_of_comp_mono _ _ _ e]
   exact kernelSubobject_cokernel_π K
 
@@ -111,16 +114,16 @@ variable (n r) in
 def hilbertFunctor (P : Polynomial ℚ) : Scheme.{u}ᵒᵖ ⥤ Type (u + 1) where
   obj T := hilbertFamilies n r P T.unop
   map g := TypeCat.ofHom fun K =>
-    ⟨baseChange g.unop K.1, baseChange_mem_hilbertFamilies g.unop K.2⟩
-  map_id T := ConcreteCategory.hom_ext _ _ fun K => Subtype.ext (baseChange_id T.unop K.1)
+    ⟨baseChange g.unop K.val, baseChange_mem_hilbertFamilies g.unop K.property⟩
+  map_id T := ConcreteCategory.hom_ext _ _ fun K => Subtype.ext (baseChange_id T.unop K.val)
   map_comp g h := ConcreteCategory.hom_ext _ _ fun K =>
-    Subtype.ext (baseChange_comp h.unop g.unop K.1)
+    Subtype.ext (baseChange_comp h.unop g.unop K.val)
 
 /-- The underlying subobject of the image of `K` under `(hilbertFunctor n r P).map g` is the
 base change `baseChange g.unop K`. -/
 theorem hilbertFunctor_map_coe (P : Polynomial ℚ) {T T' : Scheme.{u}ᵒᵖ} (g : T ⟶ T')
     (K : (hilbertFunctor n r P).obj T) :
-    ((hilbertFunctor n r P).map g K).1 = baseChange g.unop K.1 :=
+    ((hilbertFunctor n r P).map g K).val = baseChange g.unop K.val :=
   rfl
 
 end ProjectiveQuot

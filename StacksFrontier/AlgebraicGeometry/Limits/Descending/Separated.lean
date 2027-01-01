@@ -103,13 +103,13 @@ private lemma exists_surjective_of_generators
       Subring.closure (Set.range (f.app j) ∪ (B.map e) '' (s : Set (B.obj i₀))) = ⊤) :
     ∃ (j : J) (_ : i₀ ⟶ j), ∀ (k : J) (_ : j ⟶ k), Function.Surjective (f.app k) := by
   classical
-  have h (x : s) : ∃ (j : J) (e : i₀ ⟶ j), B.map e x.1 ∈ Set.range (f.app j) := by
-    obtain ⟨y, hy⟩ := hgs (b.ι.app i₀ x.1)
+  have h (x : s) : ∃ (j : J) (e : i₀ ⟶ j), B.map e x.val ∈ Set.range (f.app j) := by
+    obtain ⟨y, hy⟩ := hgs (b.ι.app i₀ x.val)
     obtain ⟨k, z, hz⟩ := Concrete.isColimit_exists_rep A ha y
-    have he : b.ι.app i₀ x.1 = b.ι.app k (f.app k z) := by
+    have he : b.ι.app i₀ x.val = b.ι.app k (f.app k z) := by
       rw [← hy, ← hz]
       exact congrArg (fun q : A.obj k ⟶ b.pt => q z) (hg k)
-    obtain ⟨j, e, q, hq⟩ := Concrete.isColimit_exists_of_rep_eq B hb x.1 (f.app k z) he
+    obtain ⟨j, e, q, hq⟩ := Concrete.isColimit_exists_of_rep_eq B hb x.val (f.app k z) he
     refine ⟨j, e, A.map q z, ?_⟩
     rw [hq, NatTrans.naturality_apply]
   choose j e hj using h
@@ -517,9 +517,9 @@ private lemma exists_intersectionToProduct_closed
   have hcompact : IsCompact (U ⊓ V : (D.obj i).Opens).carrier :=
     (quasiSeparatedSpace_iff_forall_affineOpens.mp inferInstance) ⟨U, hU⟩ ⟨V, hV⟩
   have (j : Over i) : CompactSpace ((opensDiagram D i (U ⊓ V)).obj j) :=
-    isCompact_iff_compactSpace.mp (QuasiCompact.isCompact_preimage _ (U ⊓ V).2 hcompact)
+    isCompact_iff_compactSpace.mp (QuasiCompact.isCompact_preimage _ (U ⊓ V).is_open' hcompact)
   have (j : Over i) : QuasiSeparatedSpace ((opensDiagram D i (U ⊓ V)).obj j) :=
-    (isQuasiSeparated_iff_quasiSeparatedSpace _ (D.map j.hom ⁻¹ᵁ (U ⊓ V)).2).mp
+    (isQuasiSeparated_iff_quasiSeparatedSpace _ (D.map j.hom ⁻¹ᵁ (U ⊓ V)).is_open').mp
       (.of_quasiSeparatedSpace _)
   have : IsAffine (opensCone D c i (U ⊓ V)).pt :=
     IsAffineOpen.inf (X := c.pt) (hU.preimage (c.π.app i)) (hV.preimage (c.π.app i))

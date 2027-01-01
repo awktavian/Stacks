@@ -24,7 +24,7 @@ different sheaves of rings.
 @[expose] public noncomputable section
 
 open CategoryTheory
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (inverseImageCommRingFunctor)
 
 universe v u w v₁ u₁ w₁ v₂ u₂ w₂ v' u'
@@ -33,7 +33,7 @@ namespace Deformation.ToposThickening.RingedToposExtensionProblem
 
 section Values
 
-variable {X : RingedTopos.{v, u, w}} {B : RingedTopos.{v₁, u₁, w₁}}
+variable {X : RingedSite.{u, v, w}} {B : RingedSite.{u₁, v₁, w₁}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [B.J.HasSheafCompose (forget RingCat.{w₁})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [B.J.HasSheafCompose (forget₂ CommRingCat.{w₁} RingCat.{w₁})]
@@ -63,8 +63,8 @@ end Values
 
 section Rebase
 
-variable {X : RingedTopos.{v, u, w}} {B₁ : RingedTopos.{v₁, u₁, w₁}}
-  {B₂ : RingedTopos.{v₂, u₂, w₂}}
+variable {X : RingedSite.{u, v, w}} {B₁ : RingedSite.{u₁, v₁, w₁}}
+  {B₂ : RingedSite.{u₂, v₂, w₂}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [B₁.J.HasSheafCompose (forget RingCat.{w₁})]
   [B₂.J.HasSheafCompose (forget RingCat.{w₂})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -99,7 +99,7 @@ end Rebase
 
 section SiteTransport
 
-variable {X : RingedTopos.{w₁, v₁, u}} {B₁ : RingedTopos.{v', u', u}}
+variable {X : RingedSite.{v₁, w₁, u}} {B₁ : RingedSite.{u', v', u}}
   [X.J.HasSheafCompose (forget RingCat.{u})] [B₁.J.HasSheafCompose (forget RingCat.{u})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [B₁.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]

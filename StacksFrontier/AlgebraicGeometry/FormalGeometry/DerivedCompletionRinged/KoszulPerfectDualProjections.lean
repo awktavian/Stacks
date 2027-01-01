@@ -79,8 +79,6 @@ namespace AlgebraicGeometry.RingedSite
 universe u
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-attribute [-instance] Stacks.DerivedTensor.ResolutionByExtensionsByZero.instAbelian
 
 variable (X : RingedSite.{u, u, u})
   [HasSheafify X.J AddCommGrpCat.{u}]

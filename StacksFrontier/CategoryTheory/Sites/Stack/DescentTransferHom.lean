@@ -80,46 +80,47 @@ variable {V Z : 𝒮} (x : p.Fiber V) (u : Z ⟶ V) {ω : 𝒳}
 
 /-- The factorization of a morphism over `u` through the chosen pullback morphism along `u`, as
 a morphism into the chosen pullback seen in `𝒳`. -/
-def liftToPullback (a : ω ⟶ x.1) (ha : p.IsHomLift u a) :
+def liftToPullback (a : ω ⟶ x.val) (ha : p.IsHomLift u a) :
     ω ⟶ Fiber.fiberInclusion.obj (pullbackFiber p x u) :=
-  @IsCartesian.map _ _ _ _ p _ _ _ _ u (IsPreFibered.pullbackMap x.2 u)
-    (IsPreFibered.pullbackMap.IsCartesian x.2 u) _ a ha
+  @IsCartesian.map _ _ _ _ p _ _ _ _ u (IsPreFibered.pullbackMap x.property u)
+    (IsPreFibered.pullbackMap.IsCartesian x.property u) _ a ha
 
 /-- The chosen pullback morphism lies over `u`. -/
-theorem isHomLift_pullbackMap_of_fiber : p.IsHomLift u (IsPreFibered.pullbackMap x.2 u) :=
-  (IsPreFibered.pullbackMap.IsCartesian x.2 u).toIsHomLift
+theorem isHomLift_pullbackMap_of_fiber : p.IsHomLift u (IsPreFibered.pullbackMap x.property u) :=
+  (IsPreFibered.pullbackMap.IsCartesian x.property u).toIsHomLift
 
 /-- The factorization lies over the identity. -/
-theorem isHomLift_liftToPullback (a : ω ⟶ x.1) (ha : p.IsHomLift u a) :
+theorem isHomLift_liftToPullback (a : ω ⟶ x.val) (ha : p.IsHomLift u a) :
     p.IsHomLift (𝟙 Z) (liftToPullback x u a ha) :=
-  @IsCartesian.map_isHomLift _ _ _ _ p _ _ _ _ u (IsPreFibered.pullbackMap x.2 u)
-    (IsPreFibered.pullbackMap.IsCartesian x.2 u) _ a ha
+  @IsCartesian.map_isHomLift _ _ _ _ p _ _ _ _ u (IsPreFibered.pullbackMap x.property u)
+    (IsPreFibered.pullbackMap.IsCartesian x.property u) _ a ha
 
 /-- The factorization followed by the chosen pullback morphism is the original morphism. -/
-theorem liftToPullback_fac (a : ω ⟶ x.1) (ha : p.IsHomLift u a) :
-    liftToPullback x u a ha ≫ IsPreFibered.pullbackMap x.2 u = a :=
-  @IsCartesian.fac _ _ _ _ p _ _ _ _ u (IsPreFibered.pullbackMap x.2 u)
-    (IsPreFibered.pullbackMap.IsCartesian x.2 u) _ a ha
+theorem liftToPullback_fac (a : ω ⟶ x.val) (ha : p.IsHomLift u a) :
+    liftToPullback x u a ha ≫ IsPreFibered.pullbackMap x.property u = a :=
+  @IsCartesian.fac _ _ _ _ p _ _ _ _ u (IsPreFibered.pullbackMap x.property u)
+    (IsPreFibered.pullbackMap.IsCartesian x.property u) _ a ha
 
 /-- The factorization is the only morphism over the identity with that property. -/
-theorem liftToPullback_uniq (a : ω ⟶ x.1) (ha : p.IsHomLift u a)
+theorem liftToPullback_uniq (a : ω ⟶ x.val) (ha : p.IsHomLift u a)
     (ψ : ω ⟶ Fiber.fiberInclusion.obj (pullbackFiber p x u)) (hψ : p.IsHomLift (𝟙 Z) ψ)
-    (h : ψ ≫ IsPreFibered.pullbackMap x.2 u = a) : ψ = liftToPullback x u a ha :=
-  @IsCartesian.map_uniq _ _ _ _ p _ _ _ _ u (IsPreFibered.pullbackMap x.2 u)
-    (IsPreFibered.pullbackMap.IsCartesian x.2 u) _ a ha ψ hψ h
+    (h : ψ ≫ IsPreFibered.pullbackMap x.property u = a) : ψ = liftToPullback x u a ha :=
+  @IsCartesian.map_uniq _ _ _ _ p _ _ _ _ u (IsPreFibered.pullbackMap x.property u)
+    (IsPreFibered.pullbackMap.IsCartesian x.property u) _ a ha ψ hψ h
 
 /-- The factorization of the chosen pullback morphism itself is the identity. -/
 theorem liftToPullback_self :
-    liftToPullback x u (IsPreFibered.pullbackMap x.2 u) (isHomLift_pullbackMap_of_fiber x u) =
+    liftToPullback x u (IsPreFibered.pullbackMap x.property
+        u) (isHomLift_pullbackMap_of_fiber x u) =
       𝟙 (Fiber.fiberInclusion.obj (pullbackFiber p x u)) :=
-  (liftToPullback_uniq x u _ _ _ (IsHomLift.id (IsPreFibered.pullbackObj_proj x.2 u))
+  (liftToPullback_uniq x u _ _ _ (IsHomLift.id (IsPreFibered.pullbackObj_proj x.property u))
     (Category.id_comp _)).symm
 
 /-- The chosen pullback morphism is strongly cartesian. -/
 theorem isStronglyCartesian_pullbackMap_of_fiber :
-    p.IsStronglyCartesian u (IsPreFibered.pullbackMap x.2 u) :=
+    p.IsStronglyCartesian u (IsPreFibered.pullbackMap x.property u) :=
   @IsFibered.isStronglyCartesian_of_isCartesian _ _ _ _ p _ _ _ u _ _ _
-    (IsPreFibered.pullbackMap.IsCartesian x.2 u)
+    (IsPreFibered.pullbackMap.IsCartesian x.property u)
 
 end LiftTo
 
@@ -132,21 +133,22 @@ variable {U : 𝒮} {R : Sieve U} (D : SieveDescentDatum p R)
 gluing isomorphism to the chosen pullback of `D.obj g` along `v`, and composed with the chosen
 pullback morphism. -/
 def transferHom {V W Z : 𝒮} {f : V ⟶ U} (hf : R f) {g : W ⟶ U} (hg : R g) (u : Z ⟶ V)
-    (v : Z ⟶ W) (h : u ≫ f = v ≫ g) {ω : 𝒳} (a : ω ⟶ (D.obj f hf).1)
-    (ha : p.IsHomLift u a) : ω ⟶ (D.obj g hg).1 :=
+    (v : Z ⟶ W) (h : u ≫ f = v ≫ g) {ω : 𝒳} (a : ω ⟶ (D.obj f hf).val)
+    (ha : p.IsHomLift u a) : ω ⟶ (D.obj g hg).val :=
   liftToPullback (D.obj f hf) u a ha ≫ Fiber.fiberInclusion.map (D.iso hf hg u v h).hom ≫
-    IsPreFibered.pullbackMap (D.obj g hg).2 v
+    IsPreFibered.pullbackMap (D.obj g hg).property v
 
 /-- The transfer lies over `v`. -/
 theorem isHomLift_transferHom {V W Z : 𝒮} {f : V ⟶ U} (hf : R f) {g : W ⟶ U} (hg : R g)
-    (u : Z ⟶ V) (v : Z ⟶ W) (h : u ≫ f = v ≫ g) {ω : 𝒳} (a : ω ⟶ (D.obj f hf).1)
+    (u : Z ⟶ V) (v : Z ⟶ W) (h : u ≫ f = v ≫ g) {ω : 𝒳} (a : ω ⟶ (D.obj f hf).val)
     (ha : p.IsHomLift u a) : p.IsHomLift v (D.transferHom hf hg u v h a ha) :=
   isHomLift_id_comp_explicit (isHomLift_liftToPullback _ u a ha)
-    (isHomLift_id_comp_explicit (D.iso hf hg u v h).hom.2 (isHomLift_pullbackMap_of_fiber _ v))
+    (isHomLift_id_comp_explicit (D.iso hf hg u v h).hom.property
+        (isHomLift_pullbackMap_of_fiber _ v))
 
 /-- **The transfer along a pair `(u, u)` from an arrow to itself is the identity.** -/
 theorem transferHom_self {V Z : 𝒮} {f : V ⟶ U} (hf : R f) (u : Z ⟶ V) (h : u ≫ f = u ≫ f)
-    {ω : 𝒳} (a : ω ⟶ (D.obj f hf).1) (ha : p.IsHomLift u a) :
+    {ω : 𝒳} (a : ω ⟶ (D.obj f hf).val) (ha : p.IsHomLift u a) :
     D.transferHom hf hf u u h a ha = a := by
   unfold transferHom
   rw [D.iso_self hf u h]
@@ -156,7 +158,7 @@ theorem transferHom_self {V Z : 𝒮} {f : V ⟶ U} (hf : R f) (u : Z ⟶ V) (h 
 /-- The transfer depends on the pair `(u, v)` and on the morphism only through their values. -/
 theorem transferHom_congr {V W Z : 𝒮} {f : V ⟶ U} (hf : R f) {g : W ⟶ U} (hg : R g)
     {u u' : Z ⟶ V} {v v' : Z ⟶ W} (hu : u = u') (hv : v = v') (h : u ≫ f = v ≫ g)
-    (h' : u' ≫ f = v' ≫ g) {ω : 𝒳} {a a' : ω ⟶ (D.obj f hf).1} (e : a = a')
+    (h' : u' ≫ f = v' ≫ g) {ω : 𝒳} {a a' : ω ⟶ (D.obj f hf).val} (e : a = a')
     (ha : p.IsHomLift u a) (ha' : p.IsHomLift u' a') :
     D.transferHom hf hg u v h a ha = D.transferHom hf hg u' v' h' a' ha' := by
   subst hu hv e
@@ -166,10 +168,10 @@ theorem transferHom_congr {V W Z : 𝒮} {f : V ⟶ U} (hf : R f) {g : W ⟶ U} 
 chosen pullback morphism. -/
 theorem transferHom_pullbackMap {V W Z : 𝒮} {f : V ⟶ U} (hf : R f) {g : W ⟶ U} (hg : R g)
     (u : Z ⟶ V) (v : Z ⟶ W) (h : u ≫ f = v ≫ g) :
-    D.transferHom hf hg u v h (IsPreFibered.pullbackMap (D.obj f hf).2 u)
+    D.transferHom hf hg u v h (IsPreFibered.pullbackMap (D.obj f hf).property u)
         (isHomLift_pullbackMap_of_fiber _ u) =
       Fiber.fiberInclusion.map (D.iso hf hg u v h).hom ≫
-        IsPreFibered.pullbackMap (D.obj g hg).2 v := by
+        IsPreFibered.pullbackMap (D.obj g hg).property v := by
   unfold transferHom
   rw [liftToPullback_self]
   exact Category.id_comp _
@@ -177,18 +179,18 @@ theorem transferHom_pullbackMap {V W Z : 𝒮} {f : V ⟶ U} (hf : R f) {g : W �
 /-- The factorization through the chosen pullback along `v` of a transfer is the factorization
 of the original morphism followed by the gluing isomorphism. -/
 theorem liftToPullback_transferHom {V W Z : 𝒮} {f : V ⟶ U} (hf : R f) {g : W ⟶ U} (hg : R g)
-    (u : Z ⟶ V) (v : Z ⟶ W) (h : u ≫ f = v ≫ g) {ω : 𝒳} (a : ω ⟶ (D.obj f hf).1)
+    (u : Z ⟶ V) (v : Z ⟶ W) (h : u ≫ f = v ≫ g) {ω : 𝒳} (a : ω ⟶ (D.obj f hf).val)
     (ha : p.IsHomLift u a) :
     liftToPullback (D.obj g hg) v (D.transferHom hf hg u v h a ha)
         (D.isHomLift_transferHom hf hg u v h a ha) =
       liftToPullback (D.obj f hf) u a ha ≫ Fiber.fiberInclusion.map (D.iso hf hg u v h).hom :=
   (liftToPullback_uniq _ v _ _ _ (isHomLift_comp_id_explicit (isHomLift_liftToPullback _ u a ha)
-    (D.iso hf hg u v h).hom.2) (Category.assoc _ _ _)).symm
+    (D.iso hf hg u v h).hom.property) (Category.assoc _ _ _)).symm
 
 /-- **Transfers compose**, by the cocycle condition of the datum. -/
 theorem transferHom_transferHom {V W X Z : 𝒮} {f : V ⟶ U} (hf : R f) {g : W ⟶ U} (hg : R g)
     {k : X ⟶ U} (hk : R k) (u : Z ⟶ V) (v : Z ⟶ W) (w : Z ⟶ X) (h₁ : u ≫ f = v ≫ g)
-    (h₂ : v ≫ g = w ≫ k) (h₃ : u ≫ f = w ≫ k) {ω : 𝒳} (a : ω ⟶ (D.obj f hf).1)
+    (h₂ : v ≫ g = w ≫ k) (h₃ : u ≫ f = w ≫ k) {ω : 𝒳} (a : ω ⟶ (D.obj f hf).val)
     (ha : p.IsHomLift u a) :
     D.transferHom hg hk v w h₂ (D.transferHom hf hg u v h₁ a ha)
         (D.isHomLift_transferHom hf hg u v h₁ a ha) =
@@ -201,19 +203,19 @@ theorem transferHom_transferHom {V W X Z : 𝒮} {f : V ⟶ U} (hf : R f) {g : W
 with base change. -/
 theorem comp_transferHom {V W Z Z' : 𝒮} {f : V ⟶ U} (hf : R f) {g : W ⟶ U} (hg : R g)
     (u : Z ⟶ V) (v : Z ⟶ W) (h : u ≫ f = v ≫ g) (γ : Z' ⟶ Z) {ω ω' : 𝒳}
-    (a : ω ⟶ (D.obj f hf).1) (ha : p.IsHomLift u a) (t : ω' ⟶ ω) (ht : p.IsHomLift γ t)
+    (a : ω ⟶ (D.obj f hf).val) (ha : p.IsHomLift u a) (t : ω' ⟶ ω) (ht : p.IsHomLift γ t)
     (h' : (γ ≫ u) ≫ f = (γ ≫ v) ≫ g) (hta : p.IsHomLift (γ ≫ u) (t ≫ a)) :
     t ≫ D.transferHom hf hg u v h a ha = D.transferHom hf hg (γ ≫ u) (γ ≫ v) h' (t ≫ a) hta := by
   have hiso := D.iso_pullback hf hg u v h γ
   set L := liftToPullback (D.obj f hf) (γ ≫ u) (t ≫ a) hta
   set ci := (pullbackFiberCompIso (D.obj f hf) u γ).inv
-  set pγ := IsPreFibered.pullbackMap (pullbackFiber p (D.obj f hf) u).2 γ
+  set pγ := IsPreFibered.pullbackMap (pullbackFiber p (D.obj f hf) u).property γ
   have key : t ≫ liftToPullback (D.obj f hf) u a ha = L ≫ Fiber.fiberInclusion.map ci ≫ pγ := by
     refine @IsStronglyCartesian.ext _ _ _ _ p _ _ _ _ u _
       (isStronglyCartesian_pullbackMap_of_fiber _ u) _ _ γ _ _
       (isHomLift_comp_id_explicit ht (isHomLift_liftToPullback _ u a ha))
       (isHomLift_id_comp_explicit (isHomLift_liftToPullback _ _ _ hta)
-        (isHomLift_id_comp_explicit ci.2 (isHomLift_pullbackMap_of_fiber _ γ))) ?_
+        (isHomLift_id_comp_explicit ci.property (isHomLift_pullbackMap_of_fiber _ γ))) ?_
     erw [assoc, liftToPullback_fac, assoc, assoc, pullbackFiberCompIso_inv_fac, liftToPullback_fac]
   unfold transferHom
   rw [← hiso, ← assoc, key]

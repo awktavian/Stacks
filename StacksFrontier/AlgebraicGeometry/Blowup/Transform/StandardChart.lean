@@ -48,8 +48,8 @@ variable {X : Scheme.{u}} (I : X.IdealSheafData)
 /-- The coordinate ring of the standard affine chart of the blowup of `X` in `I` attached to an
 affine open `U` and a section `a` of `I(U)`: the affine blowup algebra `Γ(X, U)[I(U)/a]`. -/
 abbrev blowUpAffineChartRing (U : X.affineOpens) (a : I.ideal U) : Type u :=
-  affineBlowupAlgebra (I.ideal U) (a : X.presheaf.obj (.op U.1))
-    (Localization.Away (a : X.presheaf.obj (.op U.1)))
+  affineBlowupAlgebra (I.ideal U) (a : X.presheaf.obj (.op U.val))
+    (Localization.Away (a : X.presheaf.obj (.op U.val)))
 
 /-- The relative-`Proj` chart of the blowup of `X` in `I` over an affine open `U` of `X`, from the
 `Proj` of the Rees algebra over `U` into the blowup, is an open immersion. -/
@@ -63,17 +63,17 @@ instance isOpenImmersion_relativeProjChart_reesSituation (U : X.affineOpens) :
 and a section `a` of `I(U)`: the spectrum of `Γ(X, U)[I(U)/a]`, mapped into the blowup. -/
 def blowUpAffineChart (U : X.affineOpens) (a : I.ideal U) :
     Spec (.of (blowUpAffineChartRing I U a)) ⟶ blowUp I :=
-  letI := (reesSituation I).sectionRingGradedRing U.1
-  letI := (reesSituation I).sectionRingGradingGradedRing U.1
+  letI := (reesSituation I).sectionRingGradedRing U.val
+  letI := (reesSituation I).sectionRingGradingGradedRing U.val
   (affineBlowupStandardOpenIso I U a).hom ≫
-    (Proj.basicOpen ((reesSituation I).sectionRingGrading U.1) (reesDegreeOne I U a).1).ι ≫
+    (Proj.basicOpen ((reesSituation I).sectionRingGrading U.val) (reesDegreeOne I U a).val).ι ≫
       Stacks.RelativeProj.Situation.relativeProjChart (reesSituation I) U
 
 /-- The standard affine chart `blowUpAffineChart I U a` is an open immersion into the blowup. -/
 instance isOpenImmersion_blowUpAffineChart (U : X.affineOpens) (a : I.ideal U) :
     IsOpenImmersion (blowUpAffineChart I U a) := by
-  let := (reesSituation I).sectionRingGradedRing U.1
-  let := (reesSituation I).sectionRingGradingGradedRing U.1
+  let := (reesSituation I).sectionRingGradedRing U.val
+  let := (reesSituation I).sectionRingGradingGradedRing U.val
   dsimp only [blowUpAffineChart]
   infer_instance
 
@@ -82,39 +82,39 @@ of the canonical map of `Γ(X, U)` into the affine blowup algebra, followed by t
 the affine open `U`. -/
 theorem blowUpAffineChart_comp_blowUpToBase (U : X.affineOpens) (a : I.ideal U) :
     blowUpAffineChart I U a ≫ blowUpToBase I =
-      Spec.map (CommRingCat.ofHom (algebraMap (X.presheaf.obj (.op U.1))
-        (blowUpAffineChartRing I U a))) ≫ U.2.isoSpec.inv ≫ U.1.ι := by
-  let := (reesSituation I).sectionRingGradedRing U.1
-  let := (reesSituation I).sectionRingGradingGradedRing U.1
+      Spec.map (CommRingCat.ofHom (algebraMap (X.presheaf.obj (.op U.val))
+        (blowUpAffineChartRing I U a))) ≫ U.property.isoSpec.inv ≫ U.val.ι := by
+  let := (reesSituation I).sectionRingGradedRing U.val
+  let := (reesSituation I).sectionRingGradingGradedRing U.val
   have hw := (Stacks.RelativeProj.Situation.relativeProjChart_isPullback
     (reesSituation I) U).w
   have hover := affineBlowupStandardOpenIso_over I U a
-  show ((affineBlowupStandardOpenIso I U a).hom ≫
-    (Proj.basicOpen ((reesSituation I).sectionRingGrading U.1) (reesDegreeOne I U a).1).ι ≫
+  change ((affineBlowupStandardOpenIso I U a).hom ≫
+    (Proj.basicOpen ((reesSituation I).sectionRingGrading U.val) (reesDegreeOne I U a).val).ι ≫
       Stacks.RelativeProj.Situation.relativeProjChart (reesSituation I) U) ≫
         blowUpToBase I = _
   rw [Category.assoc, Category.assoc, hw, ← Category.assoc, ← Category.assoc]
-  exact congrArg (fun k ↦ k ≫ U.1.ι)
+  exact congrArg (fun k ↦ k ≫ U.val.ι)
     (by simpa only [Category.assoc] using hover)
 
 /-- Every point of the blowup lying over an affine open `U` of `X` lies on the standard affine
 chart attached to `U` and some section `a` of `I(U)`. -/
 theorem exists_mem_range_blowUpAffineChart_of_mem (U : X.affineOpens) (x : blowUp I)
-    (hx : x ∈ blowUpToBase I ⁻¹ᵁ U.1) :
+    (hx : x ∈ blowUpToBase I ⁻¹ᵁ U.val) :
     ∃ a : I.ideal U, x ∈ Set.range (blowUpAffineChart I U a) := by
-  let := (reesSituation I).sectionRingGradedRing U.1
-  let := (reesSituation I).sectionRingGradingGradedRing U.1
+  let := (reesSituation I).sectionRingGradedRing U.val
+  let := (reesSituation I).sectionRingGradingGradedRing U.val
   have hxchart : x ∈ ⋃ a : I.ideal U,
-      Set.range ((Proj.basicOpen ((reesSituation I).sectionRingGrading U.1)
-        (reesDegreeOne I U a).1).ι ≫
+      Set.range ((Proj.basicOpen ((reesSituation I).sectionRingGrading U.val)
+        (reesDegreeOne I U a).val).ι ≫
         Stacks.RelativeProj.Situation.relativeProjChart (reesSituation I) U) := by
     rw [blownUpAffine_chart_cover I U]
     exact hx
   obtain ⟨a, z, hz⟩ := Set.mem_iUnion.mp hxchart
   refine ⟨a, (affineBlowupStandardOpenIso I U a).inv z, ?_⟩
-  show Stacks.RelativeProj.Situation.relativeProjChart (reesSituation I) U
-    ((Proj.basicOpen ((reesSituation I).sectionRingGrading U.1)
-      (reesDegreeOne I U a).1).ι
+  change Stacks.RelativeProj.Situation.relativeProjChart (reesSituation I) U
+    ((Proj.basicOpen ((reesSituation I).sectionRingGrading U.val)
+      (reesDegreeOne I U a).val).ι
       ((affineBlowupStandardOpenIso I U a).hom
         ((affineBlowupStandardOpenIso I U a).inv z))) = x
   rw [show (affineBlowupStandardOpenIso I U a).hom
@@ -138,9 +138,9 @@ section and concludes in the ambient graded ring. -/
 theorem reesDegreeOne_zero' (U : X.affineOpens) : reesDegreeOne I U (0 : I.ideal U) = 0 := by
   refine Subtype.ext ?_
   have he : ((reesAlgebraData I).pieceEquiv 1 (by omega) U).symm
-      ⟨(0 : X.presheaf.obj (.op U.1)), by simp⟩ = 0 :=
+      ⟨(0 : X.presheaf.obj (.op U.val)), by simp⟩ = 0 :=
     ((reesAlgebraData I).pieceEquiv 1 (by omega) U).injective (Subtype.ext (by simp))
-  show DirectSum.of ((reesSituation I).sectionPieces U.1) 1
+  change DirectSum.of ((reesSituation I).sectionPieces U.val) 1
     (((reesAlgebraData I).pieceEquiv 1 (by omega) U).symm ⟨0, by simp⟩) = 0
   rw [he]
   exact map_zero _
@@ -148,21 +148,21 @@ theorem reesDegreeOne_zero' (U : X.affineOpens) : reesDegreeOne I U (0 : I.ideal
 /-- The standard affine chart at a zero section of the centre is empty: it is the basic open
 of the degree-one Rees element attached to that section, which is zero. -/
 theorem isEmpty_spec_blowUpAffineChartRing_of_eq_zero (U : X.affineOpens) (a : I.ideal U)
-    (ha : (a : X.presheaf.obj (.op U.1)) = 0) :
+    (ha : (a : X.presheaf.obj (.op U.val)) = 0) :
     IsEmpty (Spec (.of (blowUpAffineChartRing I U a))) := by
-  let := (reesSituation I).sectionRingGradedRing U.1
-  let := (reesSituation I).sectionRingGradingGradedRing U.1
+  let := (reesSituation I).sectionRingGradedRing U.val
+  let := (reesSituation I).sectionRingGradingGradedRing U.val
   refine ⟨fun w ↦ ?_⟩
-  have hz : (reesDegreeOne I U a).1 = 0 := by
+  have hz : (reesDegreeOne I U a).val = 0 := by
     rw [show a = 0 from Subtype.ext ha, reesDegreeOne_zero']
     rfl
-  have hbot : ∀ p : Proj ((reesSituation I).sectionRingGrading U.1),
-      p ∉ Proj.basicOpen ((reesSituation I).sectionRingGrading U.1)
-        (reesDegreeOne I U a).1 := by
+  have hbot : ∀ p : Proj ((reesSituation I).sectionRingGrading U.val),
+      p ∉ Proj.basicOpen ((reesSituation I).sectionRingGrading U.val)
+        (reesDegreeOne I U a).val := by
     rw [hz]
     intro p
     simp
-  exact hbot _ ((affineBlowupStandardOpenIso I U a).hom w).2
+  exact hbot _ ((affineBlowupStandardOpenIso I U a).hom w).property
 
 /-- The standard affine charts, indexed by pairs of an affine open `U` of `X` and a section of
 `I(U)`, as an open cover of the blowup. -/

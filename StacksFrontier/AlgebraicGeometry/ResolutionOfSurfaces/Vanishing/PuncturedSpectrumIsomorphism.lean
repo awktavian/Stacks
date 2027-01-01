@@ -146,7 +146,7 @@ theorem finite_preimage_singleton_of_ne_closedPoint (y : V.base) (hy : y ≠ V.c
     exact Subtype.ext (V.f.fiberι_asFiber x).symm
   have hT1 : T1Space (V.f.fiber y) := by
     refine ⟨fun t => ?_⟩
-    have h := hP (e t).1 (e t).2
+    have h := hP (e t).val (e t).property
     have : ({t} : Set (V.f.fiber y)) = e ⁻¹' {e t} := by
       ext z
       simp
@@ -178,7 +178,7 @@ theorem exists_isIso_morphismRestrict_of_ne_closedPoint (y : V.base) (hy : y ≠
     (V.finite_preimage_singleton_of_ne_closedPoint y hy)
   refine ⟨W, hyW, ?_⟩
   have hgW : genericPoint V.base ∈ W :=
-    ((genericPoint_spec V.base).mem_open_set_iff W.2).mpr ⟨y, trivial, hyW⟩
+    ((genericPoint_spec V.base).mem_open_set_iff W.is_open').mpr ⟨y, trivial, hyW⟩
   have : Nonempty W := ⟨⟨_, hgW⟩⟩
   have : Nonempty (V.f ⁻¹ᵁ W) := ⟨⟨genericPoint V.X, by
     change V.f (genericPoint V.X) ∈ W

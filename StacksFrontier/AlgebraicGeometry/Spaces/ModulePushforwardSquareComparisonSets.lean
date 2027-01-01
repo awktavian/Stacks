@@ -32,7 +32,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The transport of direct images of modules along an equality of morphisms of algebraic
 spaces is, on underlying sheaves of sets, the transport of the direct images of sheaves of sets. -/
 theorem moduleSheafFunctor_map_eqToHom_modulePushforward_congr_app {k₁ k₂ : X' ⟶ Y}
-    (h : k₁ = k₂) (N : Modules.{u, u} B S hS X'.1 X'.2) :
+    (h : k₁ = k₂) (N : Modules.{u, u} B S hS X'.obj X'.property) :
     (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Y)).map
         ((eqToHom (congrArg (fun k : X' ⟶ Y => modulePushforward B S hS k) h)).app N) =
       (eqToHom (congrArg (fun k : X' ⟶ Y => (smallToposMorphismTypeU B S hS k).pushforward)
@@ -44,7 +44,7 @@ theorem moduleSheafFunctor_map_eqToHom_modulePushforward_congr_app {k₁ k₂ : 
 /-- `AlgebraicGeometry.Space.moduleSheafFunctor_map_eqToHom_modulePushforward_congr_app` on
 sections. -/
 theorem eqToHom_modulePushforward_congr_app_val_app {k₁ k₂ : X' ⟶ Y} (h : k₁ = k₂)
-    (N : Modules.{u, u} B S hS X'.1 X'.2) (W : (SmallEtale B S hS Y.1)ᵒᵖ)
+    (N : Modules.{u, u} B S hS X'.obj X'.property) (W : (SmallEtale B S hS Y.obj)ᵒᵖ)
     (z : ((modulePushforward B S hS k₁).obj N).val.obj W) :
     ((eqToHom (congrArg (fun k : X' ⟶ Y => modulePushforward B S hS k) h)).app N).val.app W z =
       ((eqToHom (congrArg (fun k : X' ⟶ Y => (smallToposMorphismTypeU B S hS k).pushforward)
@@ -58,7 +58,7 @@ theorem eqToHom_modulePushforward_congr_app_val_app {k₁ k₂ : X' ⟶ Y} (h : 
 is, on sections, the comparison of the two composite direct images of sheaves of sets** of
 Stacks 03G2, part (3). -/
 theorem modulePushforwardSquare_val_app (w : i ≫ f = f' ≫ g)
-    (N : Modules.{u, u} B S hS X'.1 X'.2) (W : (SmallEtale B S hS Y.1)ᵒᵖ)
+    (N : Modules.{u, u} B S hS X'.obj X'.property) (W : (SmallEtale B S hS Y.obj)ᵒᵖ)
     (z : ((modulePushforward B S hS f).obj ((modulePushforward B S hS i).obj N)).val.obj W) :
     ((modulePushforwardCompIso B S hS i f).hom.app N ≫
         (eqToHom (congrArg (fun k : X' ⟶ Y => modulePushforward B S hS k) w)).app N ≫

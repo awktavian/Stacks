@@ -114,7 +114,7 @@ variable {A : Type u} {σ : Type w} [CommRing A] [SetLike σ A] [AddSubgroupClas
 prime, so it is a generic point and `Proj 𝒜` is irreducible; and every stalk is a graded
 localization of a domain, so `Proj 𝒜` is reduced. -/
 @[ega "II 2.3.17" "special case"]
-private theorem isIntegral_proj_of_isDomain [IsDomain A]
+theorem isIntegral_proj_of_isDomain [IsDomain A]
     [Nonempty (AlgebraicGeometry.Proj 𝒜)] : IsIntegral (AlgebraicGeometry.Proj 𝒜) := by
   let p : ProjectiveSpectrum 𝒜 := ⟨⊥, by simpa using (inferInstance : (⊥ : Ideal A).IsPrime), by
     obtain ⟨x⟩ := ‹Nonempty (AlgebraicGeometry.Proj 𝒜)›
@@ -124,7 +124,7 @@ private theorem isIntegral_proj_of_isDomain [IsDomain A]
       (show p.asHomogeneousIdeal ≤ x.asHomogeneousIdeal from bot_le)
   have : IrreducibleSpace (AlgebraicGeometry.Proj 𝒜) :=
     (irreducibleSpace_def _).mpr (by
-      show IsIrreducible (Set.univ : Set (ProjectiveSpectrum 𝒜))
+      change IsIrreducible (Set.univ : Set (ProjectiveSpectrum 𝒜))
       rw [← hp]
       exact isIrreducible_singleton.closure)
   have hstalk (x : AlgebraicGeometry.Proj 𝒜) :
@@ -154,7 +154,7 @@ private theorem exists_pow_mul_eq_zero_of_mem_all_proj
   have hz : IsNilpotent (HomogeneousLocalization.mk z) := by
     refine (PrimeSpectrum.basicOpen_eq_bot_iff _).mp (bot_unique fun q hq => ?_)
     obtain ⟨x, rfl⟩ := ProjIsoSpecTopComponent.toSpec_surjective 𝒜 hf (by decide) q
-    exact hq ((ProjIsoSpecTopComponent.ToSpec.mk_mem_carrier x z).mpr (h x.1))
+    exact hq ((ProjIsoSpecTopComponent.ToSpec.mk_mem_carrier x z).mpr (h x.val))
   have hz0 := congrArg HomogeneousLocalization.val hz.eq_zero
   simp only [HomogeneousLocalization.val_mk, HomogeneousLocalization.val_zero] at hz0
   rw [Localization.mk_eq_mk', IsLocalization.mk'_eq_zero_iff] at hz0
@@ -200,7 +200,7 @@ private theorem dvd_of_dvd_coordinate_pow_mul (k : Type u) [Field k]
   let _ := UniqueFactorizationMonoid.toGCDMonoid (MvPolynomial (Fin 3) k)
   have h : IsRelPrime (MvPolynomial.X (0 : Fin 3) : MvPolynomial (Fin 3) k)
       (MvPolynomial.X 1) :=
-    MvPolynomial.X_prime.irreducible.isRelPrime_iff_not_dvd.mpr (by
+    MvPolynomial.prime_X.irreducible.isRelPrime_iff_not_dvd.mpr (by
       rw [MvPolynomial.X_dvd_X]; decide)
   exact dvd_of_dvd_mul_of_dvd_mul_of_isRelPrime h.pow h0 h1
 
@@ -245,7 +245,7 @@ private theorem projectiveSpace_saturationIdentification [IsNoetherianRing R] {Z
       ⟨j + n, ⟨MvPolynomial.X k ^ j * a, hmem⟩, hj, ?_⟩
     refine chartFraction_eq_of_cross _ (hX k) (j + n) n
       ⟨MvPolynomial.X k ^ j * a, hmem⟩ ⟨a, ha⟩ ?_
-    show MvPolynomial.X k ^ j * a * MvPolynomial.X k ^ n = a * MvPolynomial.X k ^ (j + n)
+    change MvPolynomial.X k ^ j * a * MvPolynomial.X k ^ n = a * MvPolynomial.X k ^ (j + n)
     ring
 
 /-- **A closed subscheme of projective space over a Noetherian domain with no nonzero equation is
@@ -368,7 +368,7 @@ theorem projectivePlane_isPrime_span_singleton_of_isCurve [IsIntegral Z]
     refine Ideal.sum_mem _ fun d _ => ?_
     set b := (DirectSum.decompose 𝒮 a) d
     have hbmem : quotientMk 𝒮 ℐ (b : MvPolynomial (Fin 3) k) ∈ ℬ d :=
-      (quotientMk 𝒮 ℐ).map_mem b.2
+      (quotientMk 𝒮 ℐ).map_mem b.property
     have hvan : ∀ x : ProjectiveSpectrum ℬ,
         quotientMk 𝒮 ℐ (b : MvPolynomial (Fin 3) k) ∈ x.asHomogeneousIdeal := fun x =>
       (ProjectiveSpectrum.mem_vanishingIdeal _ _).mp (J.isHomogeneous d ha) x (Set.mem_univ x)
@@ -380,12 +380,12 @@ theorem projectivePlane_isPrime_span_singleton_of_isCurve [IsIntegral Z]
         * quotientMk 𝒮 ℐ (b : MvPolynomial (Fin 3) k) = 0 at hn
       refine ⟨n, Ideal.mem_span_singleton.mp ?_⟩
       rw [← hψ]
-      show quotientMk 𝒮 ℐ (MvPolynomial.X j ^ n * (b : MvPolynomial (Fin 3) k)) = 0
+      change quotientMk 𝒮 ℐ (MvPolynomial.X j ^ n * (b : MvPolynomial (Fin 3) k)) = 0
       simpa only [map_mul, map_pow] using hn
     obtain ⟨n, hn⟩ := hdvd 0
     obtain ⟨m, hm⟩ := hdvd 1
     exact Ideal.mem_span_singleton.mpr (dvd_of_dvd_coordinate_pow_mul k hn hm)
-  · show quotientMk 𝒮 ℐ a ∈
+  · change quotientMk 𝒮 ℐ a ∈
       ProjectiveSpectrum.vanishingIdeal (Set.univ : Set (ProjectiveSpectrum ℬ))
     rw [show quotientMk 𝒮 ℐ a = 0 from RingHom.mem_ker.mp (hψ ▸ ha)]
     exact zero_mem _
@@ -410,10 +410,10 @@ theorem projectivePlane_isCurve_iff_irreducible (hdim : topologicalKrullDim Z = 
     projectivePlane_ne_zero_of_topologicalKrullDim_eq_one k i hdim hF
   have hne : Nonempty Z := by
     obtain ⟨C⟩ : Nonempty (IrreducibleCloseds Z) := Order.krullDim_nonneg_iff.mp (by
-      show 0 ≤ topologicalKrullDim Z
+      change 0 ≤ topologicalKrullDim Z
       rw [hdim]
       norm_num)
-    exact ⟨C.2.nonempty.choose⟩
+    exact ⟨C.isIrreducible'.nonempty.choose⟩
   rw [isCurve_iff, and_iff_left hdim]
   refine ⟨fun h => ?_, fun h => ?_⟩
   · have : IsIntegral Z := h.toIsIntegral

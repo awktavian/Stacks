@@ -1,6 +1,7 @@
 module
 
 public import StacksFrontier.AlgebraicGeometry.Etale.FpqcDescentApplication.OpenImmersion
+public import StacksFrontier.AlgebraicGeometry.MoreMorphisms.ThickeningPushoutEtale
 public import StacksFrontier.AlgebraicGeometry.MoreMorphisms.ThickeningPushoutGluing
 public import StacksFrontier.AlgebraicGeometry.Size.FiniteType
 public import StacksFrontier.AlgebraicGeometry.Spaces.Pushouts.Colimits
@@ -107,12 +108,12 @@ private lemma size_lt_of_surjective_closedImmersion_of_locallyOfFiniteType
     [_root_.AlgebraicGeometry.IsClosedImmersion j] (hj : Function.Surjective j)
     [LocallyOfFiniteType v] {κ : Cardinal.{u}} (hZ : Z.size < κ) (hP : P.size < κ) :
     W.size < κ := by
-  have hAffinePreimage (V : W.affineOpens) : IsAffine ((j ⁻¹ᵁ V.1 : Z.Opens) : Scheme.{u}) := by
-    let f := j ∣_ V.1
+  have hAffinePreimage (V : W.affineOpens) : IsAffine ((j ⁻¹ᵁ V.val : Z.Opens) : Scheme.{u}) := by
+    let f := j ∣_ V.val
     have hf : _root_.AlgebraicGeometry.IsClosedImmersion f := by infer_instance
     let := hf
     exact isAffine_of_isAffineHom f
-  let φ : W.affineOpens → Z.affineOpens := fun V => ⟨j ⁻¹ᵁ V.1, hAffinePreimage V⟩
+  let φ : W.affineOpens → Z.affineOpens := fun V => ⟨j ⁻¹ᵁ V.val, hAffinePreimage V⟩
   have hφ : Function.Injective φ := by
     intro V₁ V₂ h
     apply Subtype.ext
@@ -122,20 +123,20 @@ private lemma size_lt_of_surjective_closedImmersion_of_locallyOfFiniteType
     obtain ⟨z, rfl⟩ := hj x
     have heq := congrArg Subtype.val h
     have hmem := Iff.of_eq (congrArg (fun U : Z.Opens => z ∈ U) heq)
-    change (j z ∈ V₁.1) ↔ (j z ∈ V₂.1) at hmem
+    change (j z ∈ V₁.val) ↔ (j z ∈ V₂.val) at hmem
     exact hmem
   let c := max Z.size P.size
   have hc₀ : Cardinal.aleph0 ≤ c := (Scheme.aleph0_le_size Z).trans (le_max_left _ _)
   have hc₁ : Cardinal.mk W.affineOpens ≤ c :=
     (Cardinal.mk_le_of_injective hφ).trans
       ((Scheme.mk_affineOpens_le_size Z).trans (le_max_left _ _))
-  have hc₂ : ∀ V : W.affineOpens, Cardinal.mk (Γ(W, V.1)) ≤ c := by
+  have hc₂ : ∀ V : W.affineOpens, Cardinal.mk (Γ(W, V.val)) ≤ c := by
     intro V
-    rw [← Scheme.mk_sections_coe_opens W V.1]
-    let : IsAffine (↑V.1 : Scheme.{u}) := V.2
-    have hV : (↑V.1 : Scheme.{u}).size ≤ P.size :=
-      Scheme.size_le_of_locallyOfFiniteType (V.1.ι ≫ v)
-    exact (Scheme.mk_sections_le_size (↑V.1 : Scheme.{u})
+    rw [← Scheme.mk_sections_coe_opens W V.val]
+    let : IsAffine (↑V.val : Scheme.{u}) := V.property
+    have hV : (↑V.val : Scheme.{u}).size ≤ P.size :=
+      Scheme.size_le_of_locallyOfFiniteType (V.val.ι ≫ v)
+    exact (Scheme.mk_sections_le_size (↑V.val : Scheme.{u})
       ⟨⊤, isAffineOpen_top _⟩).trans (hV.trans (le_max_right _ _))
   have hsize : W.size ≤ c := Scheme.size_le_of_bounds hc₀ hc₁ hc₂
   exact hsize.trans_lt (max_lt hZ hP)
@@ -143,7 +144,7 @@ private lemma size_lt_of_surjective_closedImmersion_of_locallyOfFiniteType
 /-- Gluing a cartesian family over the span `X' ⟵ X ⟶ Y` of étale schemes produces an étale
 scheme over the pushout whose two restrictions recover the family. -/
 private lemma exists_glued_of_pullbacks
-    (h07RX : ∀ {Z Z' W : Scheme.{u}} (k : Z ⟶ Z') (g : Z ⟶ W) (hk : IsThickening k)
+    (hEtaleGlue : ∀ {Z Z' W : Scheme.{u}} (k : Z ⟶ Z') (g : Z ⟶ W) (hk : IsThickening k)
       [IsAffineHom g] [HasPushout k g] (T : Stacks.Pushout.gluingData k g),
       Etale ((Stacks.Pushout.gluingFunctor k g hk).obj T).hom ↔
         (Etale T.obj.left.hom ∧ Etale T.obj.right.hom))
@@ -167,7 +168,7 @@ private lemma exists_glued_of_pullbacks
   let Tglue : Stacks.Pushout.gluingData iS fS := ⟨TglueComma, hTglueIso⟩
   let := Tglue.property
   let W := (Stacks.Pushout.gluingFunctor iS fS hi).obj Tglue
-  have hGluedEtale : Etale W.hom := (h07RX iS fS hi Tglue).2 ⟨hEtale₂, hEtale₁⟩
+  have hGluedEtale : Etale W.hom := (hEtaleGlue iS fS hi Tglue).2 ⟨hEtale₂, hEtale₁⟩
   obtain ⟨glueInY, glueInX, hGluedPushout, hGlueY, hGlueX⟩ :=
     Stacks.Pushout.gluingFunctor_obj_isPushout iS fS hi Tglue
   have hcompat : hcart₁.isoPullback.hom ≫ (inv Tglue.obj.hom).left =
@@ -190,14 +191,14 @@ private lemma exists_glued_of_pullbacks
     simp [leftRestriction, rightRestriction, Over.isoMk]
   have hsource : hcart₁.isoPullback.hom ≫
       Stacks.Pushout.gluingSourceMap iS fS Tglue = fE := by
-    show hcart₁.isoPullback.hom ≫
+    change hcart₁.isoPullback.hom ≫
       (inv Tglue.obj.hom).left ≫ pullback.fst Tglue.obj.left.hom fS = fE
     rw [← Category.assoc, hcompat]
     exact hcart₂.isoPullback_hom_fst
   have hglue : IsPushout iE fE glueInX glueInY := by
     refine hGluedPushout.flip.of_iso hcart₁.isoPullback.symm
       (Iso.refl _) (Iso.refl _) (Iso.refl _) ?_ ?_ ?_ ?_
-    · show pullback.fst Tglue.obj.right.hom iS ≫ 𝟙 _ = hcart₁.isoPullback.inv ≫ iE
+    · change pullback.fst Tglue.obj.right.hom iS ≫ 𝟙 _ = hcart₁.isoPullback.inv ≫ iE
       rw [Category.comp_id]
       exact hcart₁.isoPullback_inv_fst.symm
     · simp only [Iso.refl_hom, Category.comp_id, Iso.symm_hom]
@@ -211,7 +212,7 @@ private lemma exists_glued_of_pullbacks
 family of maps to a scheme étale over the pushout, is itself a pushout square. -/
 private lemma isPushout_of_etale_pullbacks
     (H : ∀ (Z Z' : Scheme.{u}) (k : Z ⟶ Z'), IsThickening k → IsAffine Z → IsAffine Z')
-    (h07RX : ∀ {Z Z' W : Scheme.{u}} (k : Z ⟶ Z') (g : Z ⟶ W) (hk : IsThickening k)
+    (hEtaleGlue : ∀ {Z Z' W : Scheme.{u}} (k : Z ⟶ Z') (g : Z ⟶ W) (hk : IsThickening k)
       [IsAffineHom g] [HasPushout k g] (T : Stacks.Pushout.gluingData k g),
       Etale ((Stacks.Pushout.gluingFunctor k g hk).obj T).hom ↔
         (Etale T.obj.left.hom ∧ Etale T.obj.right.hom))
@@ -230,7 +231,7 @@ private lemma isPushout_of_etale_pullbacks
   have hEtale₁ : Etale p₁ := MorphismProperty.IsStableUnderBaseChange.of_isPullback hsq₁.flip hv
   have hEtale₂ : Etale p₂ := MorphismProperty.IsStableUnderBaseChange.of_isPullback hsq₂.flip hv
   obtain ⟨W, w, u₁, u₂, hWEtale, hglue, hw₁, hw₂⟩ :=
-    exists_glued_of_pullbacks h07RX hi hEtale₁ hEtale₂ hcart₁ hcart₂
+    exists_glued_of_pullbacks hEtaleGlue hi hEtale₁ hEtale₂ hcart₁ hcart₂
   have hsq₁P : p₁ ≫ pushout.inl iS fS = q₁ ≫ vP := by
     rw [← hP.inl_isoPushout_hom, ← Category.assoc, hsq₁.w, Category.assoc]
   have hsq₂P : p₂ ≫ pushout.inr iS fS = q₂ ≫ vP := by
@@ -265,7 +266,7 @@ private lemma isPushout_of_etale_pullbacks
 scheme étale over the pushout, with cartesian comparison squares. -/
 private lemma exists_etale_descent_of_isPushout
     (H : ∀ (Z Z' : Scheme.{u}) (k : Z ⟶ Z'), IsThickening k → IsAffine Z → IsAffine Z')
-    (h07RX : ∀ {Z Z' W : Scheme.{u}} (k : Z ⟶ Z') (g : Z ⟶ W) (hk : IsThickening k)
+    (hEtaleGlue : ∀ {Z Z' W : Scheme.{u}} (k : Z ⟶ Z') (g : Z ⟶ W) (hk : IsThickening k)
       [IsAffineHom g] [HasPushout k g] (T : Stacks.Pushout.gluingData k g),
       Etale ((Stacks.Pushout.gluingFunctor k g hk).obj T).hom ↔
         (Etale T.obj.left.hom ∧ Etale T.obj.right.hom))
@@ -282,17 +283,17 @@ private lemma exists_etale_descent_of_isPushout
   have := hP.hasPushout
   let isoP := hP.isoPushout
   obtain ⟨W, w, u₁, u₂, hWEtale, hglue, hw₁, hw₂⟩ :=
-    exists_glued_of_pullbacks h07RX hi hEtale₁ hEtale₂ hcart₁ hcart₂
+    exists_glued_of_pullbacks hEtaleGlue hi hEtale₁ hEtale₂ hcart₁ hcart₂
   let vS := w ≫ isoP.inv
   have hvEtale : Etale vS := by
     have : MorphismProperty.RespectsIso (@Etale : MorphismProperty Scheme.{u}) :=
       MorphismProperty.IsStableUnderBaseChange.respectsIso
     exact MorphismProperty.RespectsIso.postcomp (P := @Etale.{u}) isoP.inv w hWEtale
   have hu₁ : u₁ ≫ vS = p₁ ≫ aS := by
-    show u₁ ≫ w ≫ isoP.inv = _
+    change u₁ ≫ w ≫ isoP.inv = _
     rw [← Category.assoc, hw₁, Category.assoc, hP.inl_isoPushout_inv]
   have hu₂ : u₂ ≫ vS = p₂ ≫ bS := by
-    show u₂ ≫ w ≫ isoP.inv = _
+    change u₂ ≫ w ≫ isoP.inv = _
     rw [← Category.assoc, hw₂, Category.assoc, hP.inr_isoPushout_inv]
   have hAffineFE : IsAffineHom fE :=
     MorphismProperty.IsStableUnderBaseChange.of_isPullback hcart₂.flip inferInstance
@@ -322,7 +323,7 @@ private lemma exists_etale_descent_of_isPushout
       obtain ⟨x, hx⟩ := hThickU₂.2 ((pullback.snd bS vS).base z)
       refine ⟨x, ?_⟩
       apply (IsClosedImmersion.isClosedEmbedding (pullback.snd bS vS)).injective
-      show (α ≫ pullback.snd bS vS).base x = (pullback.snd bS vS).base z
+      change (α ≫ pullback.snd bS vS).base x = (pullback.snd bS vS).base z
       rw [hαSnd]
       exact hx
     have : Etale α := hαEtale
@@ -494,10 +495,10 @@ private lemma cover_spanCocone
   let c : Cocone D := c₀.whisker e.inverse
   have : HasPushout iS fS := hPushout.hasPushout
   have hAffineF : IsAffineHom fS := by
-    show IsAffineHom (T.map f)
+    change IsAffineHom (T.map f)
     infer_instance
   let := hAffineF
-  show ∀ x : T.obj c.pt, ∃ (j : I) (y : T.obj (D.obj j)), T.map (c.ι.app j) y = x
+  change ∀ x : T.obj c.pt, ∃ (j : I) (y : T.obj (D.obj j)), T.map (c.ι.app j) y = x
   intro x
   let isoP := hPushout.isoPushout
   have hsurj : Function.Surjective (pushout.inr iS fS) :=
@@ -512,9 +513,9 @@ private lemma cover_spanCocone
     have hι : c.ι.app (e.functor.obj WalkingSpan.right) = b := by
       let j := e.inverse.obj (e.functor.obj WalkingSpan.right)
       have hj' : j = WalkingSpan.right := by
-        show (e₁.inverse.obj (e₁.functor.obj WalkingSpan.right)) = _
+        change (e₁.inverse.obj (e₁.functor.obj WalkingSpan.right)) = _
         simp [e₁]
-      show c₀.ι.app j = b
+      change c₀.ι.app j = b
       subst j
       rfl
     rw [hι]
@@ -547,7 +548,7 @@ private lemma map_unitInv_comp_map_ι
 /-- Étale base change along a map to the pushout preserves the colimit of the span. -/
 private noncomputable def etaleColimit_spanCocone
     (H : ∀ (Z Z' : Scheme.{u}) (k : Z ⟶ Z'), IsThickening k → IsAffine Z → IsAffine Z')
-    (h07RX : ∀ {Z Z' W : Scheme.{u}} (k : Z ⟶ Z') (g : Z ⟶ W) (hk : IsThickening k)
+    (hEtaleGlue : ∀ {Z Z' W : Scheme.{u}} (k : Z ⟶ Z') (g : Z ⟶ W) (hk : IsThickening k)
       [IsAffineHom g] [HasPushout k g] (T : Stacks.Pushout.gluingData k g),
       Etale ((Stacks.Pushout.gluingFunctor k g hk).obj T).hom ↔
         (Etale T.obj.left.hom ∧ Etale T.obj.right.hom))
@@ -692,7 +693,7 @@ private noncomputable def etaleColimit_spanCocone
       exact hsq₀'
     exact (IsPullback.of_bot h hpNat₂.symm hsq₂).flip
   have hpush : IsPushout iE fE q₁ q₂ :=
-    isPushout_of_etale_pullbacks H h07RX hi hPushout hv hsq₁ hsq₂ hcart₁ hcart₂
+    isPushout_of_etale_pullbacks H hEtaleGlue hi hPushout hv hsq₁ hsq₂ hcart₁ hcart₂
       hqNat₁ hqNat₂
   refine ⟨IsColimit.mk
     (fun s ↦ hpush.desc (s.ι.app j₁) (s.ι.app j₂)
@@ -717,7 +718,7 @@ private noncomputable def etaleColimit_spanCocone
 over the pushout, with cartesian comparison squares. -/
 private lemma etaleDescent_spanCocone
     (H : ∀ (Z Z' : Scheme.{u}) (k : Z ⟶ Z'), IsThickening k → IsAffine Z → IsAffine Z')
-    (h07RX : ∀ {Z Z' W : Scheme.{u}} (k : Z ⟶ Z') (g : Z ⟶ W) (hk : IsThickening k)
+    (hEtaleGlue : ∀ {Z Z' W : Scheme.{u}} (k : Z ⟶ Z') (g : Z ⟶ W) (hk : IsThickening k)
       [IsAffineHom g] [HasPushout k g] (T : Stacks.Pushout.gluingData k g),
       Etale ((Stacks.Pushout.gluingFunctor k g hk).obj T).hom ↔
         (Etale T.obj.left.hom ∧ Etale T.obj.right.hom))
@@ -753,10 +754,10 @@ private lemma etaleDescent_spanCocone
   let c : Cocone D := c₀.whisker e.inverse
   have : HasPushout iS fS := hPushout.hasPushout
   have hAffineF : IsAffineHom fS := by
-    show IsAffineHom (T.map f)
+    change IsAffineHom (T.map f)
     infer_instance
   let := hAffineF
-  show ∀ (E : I ⥤ BigFppfOver B S hS) (p : E ⟶ D),
+  change ∀ (E : I ⥤ BigFppfOver B S hS) (p : E ⟶ D),
     (∀ j, Etale (T.map (p.app j))) →
     (∀ j, _root_.AlgebraicGeometry.IsSeparated (T.map (p.app j))) →
     (∀ {j k : I} (g : j ⟶ k), IsPullback (E.map g) (p.app j) (p.app k) (D.map g)) →
@@ -810,18 +811,18 @@ private lemma etaleDescent_spanCocone
     exact (MorphismProperty.cancel_right_of_respectsIso
       (P := @Etale) (T.map (p.app j₂)) d₂.hom).mpr (hp j₂)
   obtain ⟨Wsch, vSch, u₁, u₂, hWSize, hVEtaleScheme, hOverlap, hPB₁, hPB₂⟩ :=
-    exists_etale_descent_of_isPushout H h07RX hi hPushout hEtale₁ hEtale₂ hpull₁ hpull₂
+    exists_etale_descent_of_isPushout H hEtaleGlue hi hPushout hEtale₁ hEtale₂ hpull₁ hpull₂
       (κ := B.cutoff)
-      (E.obj j₂).left.2
+      (E.obj j₂).left.property
       (by
-        show (T.obj c.pt).size < B.cutoff
-        exact c.pt.left.2)
+        change (T.obj c.pt).size < B.cutoff
+        exact c.pt.left.property)
   let uObject : B.Schemes := ⟨Wsch, hWSize⟩
   let vBase : uObject ⟶ c.pt.left := B.inclusion.preimage vSch
   let U : BigFppfOver B S hS := Over.mk (vBase ≫ c.pt.hom)
   let v : U ⟶ c.pt := Over.homMk vBase (by rfl)
   have hVMap : T.map v = vSch := by
-    show B.inclusion.map vBase = vSch
+    change B.inclusion.map vBase = vSch
     exact B.inclusion.map_preimage _
   have hVEtale : Etale (T.map v) := by
     rw [hVMap]
@@ -830,27 +831,26 @@ private lemma etaleDescent_spanCocone
   have hGlueX'' : u₁ ≫ vSch = p₁ ≫ aS := hPB₁.w.symm
   have hUHom : B.inclusion.map U.hom =
       vSch ≫ B.inclusion.map c.pt.hom := by
-    show B.inclusion.map (vBase ≫ c.pt.hom) = _
+    change B.inclusion.map (vBase ≫ c.pt.hom) = _
     rw [B.inclusion.map_comp]
     change B.inclusion.map vBase = vSch at hVMap
     rw [hVMap]
-    rfl
   have haBase : aS ≫ B.inclusion.map c.pt.hom = B.inclusion.map X'.hom := by
     dsimp [aS]
-    show B.inclusion.map a.left ≫ B.inclusion.map Y'.hom = _
+    change B.inclusion.map a.left ≫ B.inclusion.map Y'.hom = _
     exact congrArg B.inclusion.map a.w
   have hbBase : bS ≫ B.inclusion.map c.pt.hom = B.inclusion.map Y.hom := by
     dsimp [bS]
-    show B.inclusion.map b.left ≫ B.inclusion.map Y'.hom = _
+    change B.inclusion.map b.left ≫ B.inclusion.map Y'.hom = _
     exact congrArg B.inclusion.map b.w
   have hpOver₁ : T.map (p.app j₁) ≫ B.inclusion.map (D.obj j₁).hom =
       B.inclusion.map (E.obj j₁).hom := by
-    show B.inclusion.map (p.app j₁).left ≫
+    change B.inclusion.map (p.app j₁).left ≫
       B.inclusion.map (D.obj j₁).hom = B.inclusion.map (E.obj j₁).hom
     exact congrArg B.inclusion.map (p.app j₁).w
   have hpOver₂ : T.map (p.app j₂) ≫ B.inclusion.map (D.obj j₂).hom =
       B.inclusion.map (E.obj j₂).hom := by
-    show B.inclusion.map (p.app j₂).left ≫
+    change B.inclusion.map (p.app j₂).left ≫
       B.inclusion.map (D.obj j₂).hom = B.inclusion.map (E.obj j₂).hom
     exact congrArg B.inclusion.map (p.app j₂).w
   let d₁Over := (span i f).mapIso (asIso (e.unitInv.app WalkingSpan.left))
@@ -858,13 +858,13 @@ private lemma etaleDescent_spanCocone
   have hd₁Base : d₁.hom ≫ B.inclusion.map X'.hom =
       B.inclusion.map (D.obj j₁).hom := by
     dsimp [d₁, d₁Over]
-    show B.inclusion.map d₁Over.hom.left ≫ B.inclusion.map X'.hom =
+    change B.inclusion.map d₁Over.hom.left ≫ B.inclusion.map X'.hom =
       B.inclusion.map (D.obj j₁).hom
     exact congrArg B.inclusion.map d₁Over.hom.w
   have hd₂Base : d₂.hom ≫ B.inclusion.map Y.hom =
       B.inclusion.map (D.obj j₂).hom := by
     dsimp [d₂, d₂Over]
-    show B.inclusion.map d₂Over.hom.left ≫ B.inclusion.map Y.hom =
+    change B.inclusion.map d₂Over.hom.left ≫ B.inclusion.map Y.hom =
       B.inclusion.map (D.obj j₂).hom
     exact congrArg B.inclusion.map d₂Over.hom.w
   let q₁Base : (E.obj j₁).left ⟶ U.left := B.inclusion.preimage
@@ -873,14 +873,14 @@ private lemma etaleDescent_spanCocone
     (show B.inclusion.obj (E.obj j₂).left ⟶ B.inclusion.obj U.left from u₂)
   have hq₁Over : q₁Base ≫ U.hom = (E.obj j₁).hom := by
     apply B.inclusion.map_injective
-    show B.inclusion.map q₁Base ≫ B.inclusion.map U.hom = _
+    change B.inclusion.map q₁Base ≫ B.inclusion.map U.hom = _
     rw [B.inclusion.map_preimage, hUHom, ← Category.assoc, hGlueX'', Category.assoc, haBase]
     dsimp only [p₁]
     rw [Category.assoc, hd₁Base]
     exact hpOver₁
   have hq₂Over : q₂Base ≫ U.hom = (E.obj j₂).hom := by
     apply B.inclusion.map_injective
-    show B.inclusion.map q₂Base ≫ B.inclusion.map U.hom = _
+    change B.inclusion.map q₂Base ≫ B.inclusion.map U.hom = _
     rw [B.inclusion.map_preimage, hUHom, ← Category.assoc, hGlueY'', Category.assoc, hbBase]
     dsimp only [p₂]
     rw [Category.assoc, hd₂Base]
@@ -890,10 +890,10 @@ private lemma etaleDescent_spanCocone
   have hq0 : E.map g₁ ≫ q₁ = E.map g₂ ≫ q₂ := by
     apply Over.OverMorphism.ext
     apply B.inclusion.map_injective
-    show B.inclusion.map (E.map g₁).left ≫ B.inclusion.map q₁Base =
+    change B.inclusion.map (E.map g₁).left ≫ B.inclusion.map q₁Base =
       B.inclusion.map (E.map g₂).left ≫ B.inclusion.map q₂Base
     rw [B.inclusion.map_preimage, B.inclusion.map_preimage]
-    show T.map (E.map g₁) ≫ u₁ = T.map (E.map g₂) ≫ u₂
+    change T.map (E.map g₁) ≫ u₁ = T.map (E.map g₂) ≫ u₂
     exact hOverlap
   let q₀ := E.map g₁ ≫ q₁
   let q : E ⟶ (Functor.const I).obj U := {
@@ -902,14 +902,14 @@ private lemma etaleDescent_spanCocone
       | up j =>
         cases j with
         | none =>
-            show E.obj j₀ ⟶ U
+            change E.obj j₀ ⟶ U
             exact q₀
         | some j => cases j with
           | left =>
-              show E.obj j₁ ⟶ U
+              change E.obj j₁ ⟶ U
               exact q₁
           | right =>
-              show E.obj j₂ ⟶ U
+              change E.obj j₂ ⟶ U
               exact q₂
     naturality := by
       intro j k g
@@ -925,7 +925,7 @@ private lemma etaleDescent_spanCocone
                 apply e.inverse.map_injective
                 exact Subsingleton.elim _ _
               subst g
-              show E.map (𝟙 j₀) ≫ q₀ = q₀
+              change E.map (𝟙 j₀) ≫ q₀ = q₀
               rw [E.map_id]
               simp
             | some k =>
@@ -935,14 +935,14 @@ private lemma etaleDescent_spanCocone
                   apply e.inverse.map_injective
                   exact Subsingleton.elim _ _
                 subst g
-                show E.map g₁ ≫ q₁ = q₀
+                change E.map g₁ ≫ q₁ = q₀
                 rfl
               | right =>
                 have hg : g = g₂ := by
                   apply e.inverse.map_injective
                   exact Subsingleton.elim _ _
                 subst g
-                show E.map g₂ ≫ q₂ = E.map g₁ ≫ q₁
+                change E.map g₂ ≫ q₂ = E.map g₁ ≫ q₁
                 exact hq0.symm
         | some j =>
           cases j with
@@ -961,7 +961,7 @@ private lemma etaleDescent_spanCocone
                       apply e.inverse.map_injective
                       exact Subsingleton.elim _ _
                     subst g
-                    show E.map (𝟙 j₁) ≫ q₁ = q₁
+                    change E.map (𝟙 j₁) ≫ q₁ = q₁
                     rw [E.map_id]
                     simp
                 | right =>
@@ -987,19 +987,19 @@ private lemma etaleDescent_spanCocone
                       apply e.inverse.map_injective
                       exact Subsingleton.elim _ _
                     subst g
-                    show E.map (𝟙 j₂) ≫ q₂ = q₂
+                    change E.map (𝟙 j₂) ≫ q₂ = q₂
                     rw [E.map_id]
                     simp
   }
   have hci₂ : d₂.hom ≫ bS = T.map (c.ι.app j₂) :=
     map_unitInv_comp_map_ι T c₀ e WalkingSpan.right
   have hq₂Scheme : T.map (q.app j₂) = u₂ := by
-    show B.inclusion.map (q.app j₂).left = u₂
+    change B.inclusion.map (q.app j₂).left = u₂
     have hq₂app : q.app j₂ = q₂ := by
       dsimp [q, j₂, e, e₁, e₂]
       rfl
     rw [hq₂app]
-    show B.inclusion.map q₂Base = u₂
+    change B.inclusion.map q₂Base = u₂
     exact B.inclusion.map_preimage _
   have hsq₂Scheme : IsPullback (T.map (p.app j₂)) (T.map (q.app j₂))
       (T.map (c.ι.app j₂)) (T.map v) := by
@@ -1015,7 +1015,7 @@ private lemma etaleDescent_spanCocone
         _ = d₂.inv ≫ T.map (c.ι.app j₂) := by
           rw [hci₂]
           exact Category.comp_id (d₂.inv ≫ T.map (c.ι.app j₂))
-    · show vSch ≫ 𝟙 (T.obj Y') = T.map v
+    · change vSch ≫ 𝟙 (T.obj Y') = T.map v
       rw [Category.comp_id]
       exact hVMap.symm
   have hsq₂ : IsPullback (p.app j₂) (q.app j₂) (c.ι.app j₂) v :=
@@ -1054,9 +1054,9 @@ private lemma etaleDescent_spanCocone
             dsimp [q, j₁, e, e₁, e₂]
             rfl
           have hq₁Scheme : T.map (q.app j₁) = u₁ := by
-            show B.inclusion.map (q.app j₁).left = u₁
+            change B.inclusion.map (q.app j₁).left = u₁
             rw [hq₁app]
-            show B.inclusion.map q₁Base = u₁
+            change B.inclusion.map q₁Base = u₁
             exact B.inclusion.map_preimage _
           have hsq₁Scheme : IsPullback (T.map (p.app j₁)) (T.map (q.app j₁))
               (T.map (c.ι.app j₁)) (T.map v) := by
@@ -1071,7 +1071,7 @@ private lemma etaleDescent_spanCocone
                 _ = d₁.inv ≫ T.map (c.ι.app j₁) := by
                   rw [hci₁]
                   exact Category.comp_id (d₁.inv ≫ T.map (c.ι.app j₁))
-            · show vSch ≫ 𝟙 (T.obj Y') = T.map v
+            · change vSch ≫ 𝟙 (T.obj Y') = T.map v
               rw [Category.comp_id]
               exact hVMap.symm
           exact IsPullback.of_map_of_faithful T hsq₁Scheme
@@ -1080,14 +1080,11 @@ private lemma etaleDescent_spanCocone
           exact hsq₂⟩
 
 /-- **Stacks 07SY.** The pushout `Y' = Y ⨿_X X'` of a thickening `X ⟶ X'` and an affine morphism
-`X ⟶ Y` of schemes over `S` is also a pushout in the category of algebraic spaces over `S`. -/
-@[stacks 07SY "granted the étale clause of Tag 07RX, carried as a hypothesis; Tag 06AD is \
-  discharged from `Stacks.Thickenings.forall_isAffine_of_isThickening`"]
+`X ⟶ Y` of schemes over `S` is also a pushout in the category of algebraic spaces over `S`. The
+étale clause of Stacks 07RX enters through `Stacks.Pushout.etale_gluingFunctor_obj_iff` and
+Stacks 06AD through `Stacks.Thickenings.forall_isAffine_of_isThickening`. -/
+@[stacks 07SY]
 public theorem isPushout_algebraicSpaces_of_isThickening_of_isAffineHom
-    (h07RX : ∀ {Z Z' W : Scheme.{u}} (k : Z ⟶ Z') (g : Z ⟶ W) (hk : IsThickening k)
-      [IsAffineHom g] [HasPushout k g] (T : Stacks.Pushout.gluingData k g),
-      Etale ((Stacks.Pushout.gluingFunctor k g hk).obj T).hom ↔
-        (Etale T.obj.left.hom ∧ Etale T.obj.right.hom))
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X X' Y Y' : BigFppfOver B S hS}
     (i : X ⟶ X') (f : X ⟶ Y) (a : X' ⟶ Y') (b : Y ⟶ Y')
@@ -1110,6 +1107,11 @@ public theorem isPushout_algebraicSpaces_of_isThickening_of_isAffineHom
       (ObjectProperty.homMk (yoneda.map b) :
         (⟨yoneda.obj Y, isAlgebraicSpace_yoneda B S hS Y⟩ : AlgebraicSpaces B S hS) ⟶
         (⟨yoneda.obj Y', isAlgebraicSpace_yoneda B S hS Y'⟩ : AlgebraicSpaces B S hS)) := by
+  have hEtaleGlue : ∀ {Z Z' W : Scheme.{u}} (k : Z ⟶ Z') (g : Z ⟶ W) (hk : IsThickening k)
+      [IsAffineHom g] [HasPushout k g] (T : Stacks.Pushout.gluingData k g),
+      Etale ((Stacks.Pushout.gluingFunctor k g hk).obj T).hom ↔
+        (Etale T.obj.left.hom ∧ Etale T.obj.right.hom) :=
+    fun k g hk _ _ T ↦ Stacks.Pushout.etale_gluingFunctor_obj_iff k g hk T
   have w : i ≫ a = f ≫ b := by
     apply Functor.map_injective (BigFppfOver.toScheme B S hS)
     exact hPushout.w
@@ -1130,9 +1132,9 @@ public theorem isPushout_algebraicSpaces_of_isThickening_of_isAffineHom
     (cover_spanCocone Stacks.Thickenings.forall_isAffine_of_isThickening
       B S hS i f a b w hi hPushout)
     (etaleColimit_spanCocone Stacks.Thickenings.forall_isAffine_of_isThickening
-      h07RX B S hS i f a b w hi hPushout)
+      hEtaleGlue B S hS i f a b w hi hPushout)
     (etaleDescent_spanCocone Stacks.Thickenings.forall_isAffine_of_isThickening
-      h07RX B S hS i f a b w hi hPushout)
+      hEtaleGlue B S hS i f a b w hi hPushout)
   let V : BigFppfOver B S hS ⥤ AlgebraicSpaces B S hS := {
     obj := fun Z ↦ ⟨yoneda.obj Z, isAlgebraicSpace_yoneda B S hS Z⟩
     map := fun g ↦ ObjectProperty.homMk (yoneda.map g)
@@ -1140,15 +1142,15 @@ public theorem isPushout_algebraicSpaces_of_isThickening_of_isAffineHom
     map_comp := by intro Z W Q g h; ext; simp }
   have hColimitAS : IsColimit (V.mapCocone c) := by
     let maps (s : Cocone (D ⋙ V)) :
-        ∀ j, yoneda.obj (D.obj j) ⟶ s.pt.1 := fun j ↦ (s.ι.app j).hom
+        ∀ j, yoneda.obj (D.obj j) ⟶ s.pt.obj := fun j ↦ (s.ι.app j).hom
     have hcompat (s : Cocone (D ⋙ V)) :
         ∀ {j k} (g : j ⟶ k),
           yoneda.map (D.map g) ≫ maps s k = maps s j := by
       intro j k g
       have hw := congrArg (fun m ↦ m.hom) (s.w g)
-      simpa [maps, V] using hw
+      exact hw
     let result (s : Cocone (D ⋙ V)) :=
-      hUniversal s.pt.1 s.pt.2 (maps s) (hcompat s)
+      hUniversal s.pt.obj s.pt.property (maps s) (hcompat s)
     refine IsColimit.mk (fun s ↦ ObjectProperty.homMk (Classical.choose (result s))) ?_ ?_
     · intro s j
       apply ObjectProperty.hom_ext
@@ -1158,7 +1160,8 @@ public theorem isPushout_algebraicSpaces_of_isThickening_of_isAffineHom
       exact (Classical.choose_spec (result s)).2 m.hom (by
         intro j
         have hj := congrArg (fun q ↦ q.hom) (hm j)
-        simpa [V, maps] using hj)
+        rw [ObjectProperty.FullSubcategory.comp_hom] at hj
+        exact hj)
   have hColimitAS₀ : IsColimit (V.mapCocone c₀) := by
     change IsColimit (Cocone.whisker e.inverse (V.mapCocone c₀)) at hColimitAS
     exact hColimitAS.whiskerEquivalence e

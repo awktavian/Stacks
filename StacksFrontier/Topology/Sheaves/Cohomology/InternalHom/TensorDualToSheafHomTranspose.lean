@@ -39,7 +39,7 @@ attribute [local instance 10000] HasDerivedCategory.standard
 -- `StructureSheafModules Rc`, while the ringed-site statements are over
 -- `Tensor.ringSheaf (ringedSite Rc).O`; the attribute below lets instance search and `rw` see that
 -- these are the same sheaf of rings.
-attribute [local implicit_reducible] TopCat.Sheaf CategoryTheory.sheafCompose Tensor.ringSheaf
+attribute [local implicit_reducible] Tensor.ringSheaf
 
 variable {X : TopCat.{u}} (Rc : TopCat.Sheaf CommRingCat.{u} X)
   [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{u}]

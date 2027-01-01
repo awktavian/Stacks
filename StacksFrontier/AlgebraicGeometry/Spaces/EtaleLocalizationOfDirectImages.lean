@@ -172,6 +172,9 @@ steps of that tag's proof remain after this file.
 * [Stacks Project, Tag 0GN2](https://stacks.math.columbia.edu/tag/0GN2)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -185,8 +188,6 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-! ### The clopen splitting of an étale neighbourhood -/
 
 section Clopen
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 /-- **Two subfunctors whose meet is the sheafification of the bottom subfunctor have disjoint
 images on points.**
@@ -232,17 +233,17 @@ closed-immersion clause of `AlgebraicGeometry.Space.IsClosedSubspace`,
 `AlgebraicGeometry.Space.mem_range_pointsMap_ι_or_of_sheafify_sup_eq_top` and
 `AlgebraicGeometry.Space.disjoint_range_pointsMap_ι_of_inf_eq_sheafify_bot`. -/
 theorem exists_etale_neighbourhood_modulePushforward_biprod
-    {X Y : AlgebraicSpaces B S hS} (π : Y ⟶ X) (y : points B S hS Y.1)
+    {X Y : AlgebraicSpaces B S hS} (π : Y ⟶ X) (y : points B S hS Y.obj)
     (hft : IsLocallyOfFiniteType B S hS π.hom) (hsep : IsSeparated B S hS π.hom)
-    (hqf : IsQuasiFiniteAt B S hS π.hom y) (G : Modules.{u, u} B S hS Y.1 Y.2) :
-    ∃ (U : AlgebraicSpaces B S hS) (g : U ⟶ X) (pt : points B S hS U.1),
+    (hqf : IsQuasiFiniteAt B S hS π.hom y) (G : Modules.{u, u} B S hS Y.obj Y.property) :
+    ∃ (U : AlgebraicSpaces B S hS) (g : U ⟶ X) (pt : points B S hS U.obj),
       IsEtale B S hS g.hom ∧
-      pointsMap B S hS U.1 g.hom pt = pointsMap B S hS Y.1 π.hom y ∧
+      pointsMap B S hS U.obj g.hom pt = pointsMap B S hS Y.obj π.hom y ∧
       ∃ (W W' : AlgebraicSpaces B S hS) (iW : W ⟶ Y) (pW : W ⟶ U)
         (iW' : W' ⟶ Y) (pW' : W' ⟶ U),
         IsFinite B S hS pW.hom ∧
-        (∃ w : points B S hS W.1, pointsMap B S hS W.1 iW.hom w = y ∧
-          pointsMap B S hS W.1 pW.hom w = pt) ∧
+        (∃ w : points B S hS W.obj, pointsMap B S hS W.obj iW.hom w = y ∧
+          pointsMap B S hS W.obj pW.hom w = pt) ∧
         Nonempty
           ((modulePullback B S hS g).obj ((modulePushforward B S hS π).obj G) ≅
             (modulePushforward B S hS pW).obj ((modulePullback B S hS iW).obj G) ⊞
@@ -260,14 +261,14 @@ theorem exists_etale_neighbourhood_modulePushforward_biprod
   set W'sp : AlgebraicSpaces B S hS := ⟨W'.toFunctor, hW'o.1⟩ with hW'sp
   set a : Wsp ⟶ P := ObjectProperty.homMk W.ι with ha
   set a' : W'sp ⟶ P := ObjectProperty.homMk W'.ι with ha'
-  have hcov : Set.range (pointsMap B S hS Wsp.1 a.hom) ∪
-      Set.range (pointsMap B S hS W'sp.1 a'.hom) = Set.univ := by
+  have hcov : Set.range (pointsMap B S hS Wsp.obj a.hom) ∪
+      Set.range (pointsMap B S hS W'sp.obj a'.hom) = Set.univ := by
     refine Set.eq_univ_of_forall fun z => ?_
     rcases mem_range_pointsMap_ι_or_of_sheafify_sup_eq_top B S hS W' W hsup z with hz | hz
     · exact Or.inr hz
     · exact Or.inl hz
-  have hdisj : Disjoint (Set.range (pointsMap B S hS Wsp.1 a.hom))
-      (Set.range (pointsMap B S hS W'sp.1 a'.hom)) :=
+  have hdisj : Disjoint (Set.range (pointsMap B S hS Wsp.obj a.hom))
+      (Set.range (pointsMap B S hS W'sp.obj a'.hom)) :=
     disjoint_range_pointsMap_ι_of_inf_eq_sheafify_bot B S hS W W'
       (by rw [inf_comm]; exact hinf)
   refine ⟨U, g, pt, hg, hgpt, Wsp, W'sp, a ≫ iP, a ≫ pP, a' ≫ iP, a' ≫ pP, hWfin,
@@ -295,21 +296,21 @@ such a functor of sites the internal Hom is preserved by
 documentation for why Stacks 0GN2, the comparison for a flat morphism, is not what is used. -/
 @[sga "4 IV 12.3" "b)"]
 def etaleModulePullbackInternalHomSmallIso (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
-    (M N : Modules.{u, u} B S hS Y.1 Y.2) :
-    (etaleModulePullback B S hS f hf).obj (smallEtaleInternalHomSmall B S hS Y.1 Y.2 M N) ≅
-      smallEtaleInternalHomSmall B S hS X.1 X.2
+    (M N : Modules.{u, u} B S hS Y.obj Y.property) :
+    (etaleModulePullback B S hS f hf).obj (smallEtaleInternalHomSmall B S hS Y.obj Y.property M N) ≅
+      smallEtaleInternalHomSmall B S hS X.obj X.property
         ((etaleModulePullback B S hS f hf).obj M)
         ((etaleModulePullback B S hS f hf).obj N) :=
   @Stacks.SheafOfModules.InternalHom.sliceEquivInternalHomSmallIso.{u + 1, u, u, u}
-    (smallEtaleRingedSite B S hS Y.1 Y.2) (smallEtaleRingedSite B S hS X.1 X.2)
+    (smallEtaleRingedSite B S hS Y.obj Y.property) (smallEtaleRingedSite B S hS X.obj X.property)
     (smallEtalePostcomp B S hS f hf)
     (smallEtaleRingedSite_isContinuous_smallEtalePostcomp B S hS f hf)
     (smallEtalePostcomp_isCocontinuous B S hS f hf)
     (fun W => SmallEtale.isEquivalence_overPostcomp B S hS f hf W)
-    (𝟙 ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)))
+    (𝟙 ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)))
     (IsIso.id _) M N
-    (instEssentiallySmallSmallEtaleRingedSite B S hS Y.1 Y.2)
-    (instEssentiallySmallSmallEtaleRingedSite B S hS X.1 X.2)
+    (instEssentiallySmallSmallEtaleRingedSite B S hS Y.obj Y.property)
+    (instEssentiallySmallSmallEtaleRingedSite B S hS X.obj X.property)
 
 section Monoidal
 
@@ -321,9 +322,10 @@ The internal Hom of `AlgebraicGeometry.Space.modulesMonoidalClosed` is
 `AlgebraicGeometry.Space.smallEtaleInternalHomSmall` by `rfl`, so this is the contravariant
 functoriality of `CategoryTheory.MonoidalClosed.internalHom` in its first variable. -/
 def smallEtaleInternalHomSmallCongrLeft (Z : AlgebraicSpaces B S hS)
-    {M M' : Modules.{u, u} B S hS Z.1 Z.2} (e : M ≅ M') (N : Modules.{u, u} B S hS Z.1 Z.2) :
-    smallEtaleInternalHomSmall B S hS Z.1 Z.2 M N ≅
-      smallEtaleInternalHomSmall B S hS Z.1 Z.2 M' N :=
+    {M M' : Modules.{u, u} B S hS Z.obj Z.property} (e : M ≅
+        M') (N : Modules.{u, u} B S hS Z.obj Z.property) :
+    smallEtaleInternalHomSmall B S hS Z.obj Z.property M N ≅
+      smallEtaleInternalHomSmall B S hS Z.obj Z.property M' N :=
   (MonoidalClosed.internalHom.mapIso e.symm.op).app N
 
 end Monoidal
@@ -354,11 +356,12 @@ def etaleModulePullbackDualizingPushforwardIso {U V : AlgebraicSpaces B S hS}
       dualizingPushforward B S hS p :=
   etaleModulePullbackInternalHomSmallIso B S hS g hg (pushforwardStructureModule B S hS π)
       (SheafOfModules.unit
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)) ≪≫
+        (Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS X.obj X.property).O)) ≪≫
     smallEtaleInternalHomSmallCongrLeft B S hS U
       (pushforwardStructureModuleEtaleBaseChangeIso B S hS q p π g sq hg)
       (SheafOfModules.unit
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS U.1 U.2).O))
+        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS U.obj U.property).O))
 
 /-- **`π_*ω_{Y/X}` commutes with étale restriction on the base**, for an affine morphism
 `π : Y ⟶ X` of algebraic spaces: for a Cartesian square

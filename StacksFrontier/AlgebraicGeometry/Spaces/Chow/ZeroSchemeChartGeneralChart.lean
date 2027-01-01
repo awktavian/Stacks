@@ -79,9 +79,9 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The kernel of the projection of the chart base change of a closed subspace is the ideal sheaf
 that its defining ideal sheaf induces on the chart. -/
 theorem ker_closedSubspaceBaseChangeChartProj_eq_idealSheafDataOfChart
-    (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.1)
-    (V : SmallEtale B S hS X.1) :
-    (closedSubspaceBaseChangeChartProj B S hS X.2 Z.1 Z.2 V).ker =
+    (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.obj)
+    (V : SmallEtale B S hS X.obj) :
+    (closedSubspaceBaseChangeChartProj B S hS X.property Z.val Z.property V).ker =
       idealSheafDataOfChart B S hS X (definingIdealSheaf B S hS X Z)
         (definingIdealSheaf_isCartesianOnAffineCharts B S hS X Z) V :=
   ker_rep_snd_eq_idealSheafDataOfChart B S hS X Z V
@@ -107,13 +107,13 @@ theorem ker_componentVanishingLocusChartImmersion_of_isInvertible
       (closedSubspaceBaseChangeChartProj D.site D.base D.base_mem hX.1 W.subspace
           W.isClosedSubspace V).ker ⊔
         (closedSubspaceBaseChangeChartProj D.site D.base D.base_mem hX.1
-          (zeroScheme D.site D.base D.base_mem ⟨X, hX.1⟩ L s).1
-          (zeroScheme D.site D.base D.base_mem ⟨X, hX.1⟩ L s).2 V).ker := by
+          (zeroScheme D.site D.base D.base_mem ⟨X, hX.1⟩ L s).val
+          (zeroScheme D.site D.base D.base_mem ⟨X, hX.1⟩ L s).property V).ker := by
   have hci₁ := isClosedImmersion_closedSubspaceBaseChangeChartProj D.site D.base D.base_mem
     hX.1 W.subspace W.isClosedSubspace V
   have hci₂ := isClosedImmersion_closedSubspaceBaseChangeChartProj D.site D.base D.base_mem
-    W.isClosedSubspace.1 (componentVanishingLocus D sX hX L s W).1
-    (componentVanishingLocus D sX hX L s W).2
+    W.isClosedSubspace.1 (componentVanishingLocus D sX hX L s W).val
+    (componentVanishingLocus D sX hX L s W).property
     (closedSubspaceBaseChangeChart D.site D.base D.base_mem hX.1 W.subspace
       W.isClosedSubspace V)
   refine AlgebraicGeometry.Scheme.ker_comp_eq_sup_of_ker_eq_comap _ _ _ ?_
@@ -158,12 +158,12 @@ theorem cycleCoeffOfClosedSubspace_eq_cycleAssociatedToClosedSubscheme_chart_ker
     (Z : IntegralClosedSubspace D.site D.base D.base_mem X) (v : chartScheme V)
     (hv : chartSchemeToPoints D.site D.base D.base_mem X V v =
       Z.ambientGenericPoint D.site D.base D.base_mem) :
-    haveI hft := locallyOfFiniteType_id_chartChowSituation D sX hX V hs
+    haveI := locallyOfFiniteType_id_chartChowSituation D sX hX V hs
     cycleCoeffOfClosedSubspace D sX hX Y hY k γ Z =
       (Stacks.Chow.cycleAssociatedToClosedSubscheme (chartChowSituation D sX hX V hs)
         (𝟙 (chartScheme V))
         (closedSubspaceBaseChangeChartProj D.site D.base D.base_mem hX.1 Y hY V).ker.subschemeι
-        k).1 v := by
+        k).val v := by
   have hft := locallyOfFiniteType_id_chartChowSituation D sX hX V hs
   have hci := isClosedImmersion_closedSubspaceBaseChangeChartProj D.site D.base D.base_mem
     hX.1 Y hY V
@@ -196,9 +196,9 @@ a nonzerodivisor and is not a unit, of finite colength.  Then the coefficient of
 equals the coefficient of `Z` in `∑ n_i [Z(s|_{X_i})]_k`. -/
 theorem cycleCoeffOfClosedSubspace_eq_componentZeroCycleSumCoeff_chart_of_affineOpen
     (k : ℤ) (hL : IsInvertibleSheaf D sX hX L)
-    (hEgood : D.IsGood ((vanishingLocus D sX hX L s).1.ι ≫ sX))
+    (hEgood : D.IsGood ((vanishingLocus D sX hX L s).val.ι ≫ sX))
     (hVLgood : ∀ W : ComponentsOfDeltaDimension D sX hX (k + 1),
-      D.IsGood ((componentVanishingLocus D sX hX L s W.1).1.ι ≫ W.1.subspace.ι ≫ sX))
+      D.IsGood ((componentVanishingLocus D sX hX L s W.val).val.ι ≫ W.val.subspace.ι ≫ sX))
     (V : SmallEtale D.site D.base D.base_mem X)
     (hs : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
@@ -207,40 +207,40 @@ theorem cycleCoeffOfClosedSubspace_eq_componentZeroCycleSumCoeff_chart_of_affine
     (hγ : ∀ x, (γ x).image = x)
     (γW : ComponentGeometricRepresentatives D sX hX L s k)
     (hγW : ∀ (W : ComponentsOfDeltaDimension D sX hX (k + 1)) y, (γW W y).image = y)
-    (γZ : points D.site D.base D.base_mem (vanishingLocus D sX hX L s).1.toFunctor →
-      GeometricPoint D.site D.base D.base_mem (vanishingLocus D sX hX L s).1.toFunctor)
+    (γZ : points D.site D.base D.base_mem (vanishingLocus D sX hX L s).val.toFunctor →
+      GeometricPoint D.site D.base D.base_mem (vanishingLocus D sX hX L s).val.toFunctor)
     (hγZ : ∀ y, (γZ y).image = y)
     (Z : IntegralClosedSubspace D.site D.base D.base_mem X) (v : chartScheme V)
     (hv : chartSchemeToPoints D.site D.base D.base_mem X V v =
       Z.ambientGenericPoint D.site D.base D.base_mem)
     (hvD : v ∈ (closedSubspaceBaseChangeChartProj D.site D.base D.base_mem hX.1
-      (vanishingLocus D sX hX L s).1 (vanishingLocus D sX hX L s).2 V).ker.support)
-    (U : (chartScheme V).affineOpens) (hvU : v ∈ U.1) (a : Γ(chartScheme V, U.1))
+      (vanishingLocus D sX hX L s).val (vanishingLocus D sX hX L s).property V).ker.support)
+    (U : (chartScheme V).affineOpens) (hvU : v ∈ U.val) (a : Γ(chartScheme V, U.val))
     (haD : AlgebraicGeometry.IdealSheafData.stalk
         (closedSubspaceBaseChangeChartProj D.site D.base D.base_mem hX.1
-          (vanishingLocus D sX hX L s).1 (vanishingLocus D sX hX L s).2 V).ker v =
-      Ideal.span {((chartScheme V).presheaf.germ U.1 v hvU).hom a})
+          (vanishingLocus D sX hX L s).val (vanishingLocus D sX hX L s).property V).ker v =
+      Ideal.span {((chartScheme V).presheaf.germ U.val v hvU).hom a})
     (ha : IsSMulRegular ((chartScheme V).presheaf.stalk v)
-      (((chartScheme V).presheaf.germ U.1 v hvU).hom a))
-    (ham : ((chartScheme V).presheaf.germ U.1 v hvU).hom a ∈
+      (((chartScheme V).presheaf.germ U.val v hvU).hom a))
+    (ham : ((chartScheme V).presheaf.germ U.val v hvU).hom a ∈
       IsLocalRing.maximalIdeal ((chartScheme V).presheaf.stalk v))
     (hfinite : Module.length ((chartScheme V).presheaf.stalk v)
       ((chartScheme V).presheaf.stalk v ⧸
-        Ideal.span {((chartScheme V).presheaf.germ U.1 v hvU).hom a}) ≠ ⊤) :
-    haveI hft := locallyOfFiniteType_id_chartChowSituation D sX hX V hs
-    haveI hftD := locallyOfFiniteType_subschemeι_comp_id_chartChowSituation D sX hX V hs
+        Ideal.span {((chartScheme V).presheaf.germ U.val v hvU).hom a}) ≠ ⊤) :
+    haveI := locallyOfFiniteType_id_chartChowSituation D sX hX V hs
+    haveI := locallyOfFiniteType_subschemeι_comp_id_chartChowSituation D sX hX V hs
       (closedSubspaceBaseChangeChartProj D.site D.base D.base_mem hX.1
-        (vanishingLocus D sX hX L s).1 (vanishingLocus D sX hX L s).2 V).ker
+        (vanishingLocus D sX hX L s).val (vanishingLocus D sX hX L s).property V).ker
     Stacks.Chow.schemeDeltaDimension (chartChowSituation D sX hX V hs)
         (𝟙 (chartScheme V)) ≤ (k + 1 : EInt) →
     Stacks.Chow.schemeDeltaDimension (chartChowSituation D sX hX V hs)
         ((closedSubspaceBaseChangeChartProj D.site D.base D.base_mem hX.1
-          (vanishingLocus D sX hX L s).1 (vanishingLocus D sX hX L s).2 V).ker.subschemeι ≫
+          (vanishingLocus D sX hX L s).val (vanishingLocus D sX hX L s).property V).ker.subschemeι ≫
             𝟙 (chartScheme V)) ≤ (k : EInt) →
     Stacks.Chow.relativeDimension (chartChowSituation D sX hX V hs).dimensionFunction
         (𝟙 (chartScheme V)) v = k →
-    cycleCoeffOfClosedSubspace D sX hX (vanishingLocus D sX hX L s).1
-        (vanishingLocus D sX hX L s).2 k γZ Z =
+    cycleCoeffOfClosedSubspace D sX hX (vanishingLocus D sX hX L s).val
+        (vanishingLocus D sX hX L s).property k γZ Z =
       componentZeroCycleSumCoeff D sX hX L s k γ γW Z := by
   have hft := locallyOfFiniteType_id_chartChowSituation D sX hX V hs
   intro hYdim hDdim hvdim
@@ -248,21 +248,22 @@ theorem cycleCoeffOfClosedSubspace_eq_componentZeroCycleSumCoeff_chart_of_affine
   have hsurjpt : Function.Surjective (chartSchemeToPoints D.site D.base D.base_mem X V) :=
     surjective_chartSchemeToPoints_of_surjective_chart D sX hX V hs
   choose wpt hwpt using fun Xi : ComponentsOfDeltaDimension D sX hX (k + 1) =>
-    hsurjpt (Xi.1.ambientGenericPoint D.site D.base D.base_mem)
+    hsurjpt (Xi.val.ambientGenericPoint D.site D.base D.base_mem)
   rw [cycleCoeffOfClosedSubspace_eq_cycleAssociatedToClosedSubscheme_chart_ker D sX hX
-      (vanishingLocus D sX hX L s).1 (vanishingLocus D sX hX L s).2 hEgood V hs k γZ hγZ Z v hv,
+      (vanishingLocus D sX hX L s).val (vanishingLocus D sX hX L s).property hEgood V hs k γZ
+          hγZ Z v hv,
     cycleAssociatedToClosedSubscheme_eq_finsum_componentsOfDeltaDimension D sX hX V hs k γ hγ
       wpt hwpt (closedSubspaceBaseChangeChartProj D.site D.base D.base_mem hX.1
-        (vanishingLocus D sX hX L s).1 (vanishingLocus D sX hX L s).2 V).ker
+        (vanishingLocus D sX hX L s).val (vanishingLocus D sX hX L s).property V).ker
       v hvD U hvU a haD ha ham hfinite hYdim hDdim hvdim,
     componentZeroCycleSumCoeff_eq_finsum_cycleAssociatedToClosedSubscheme_chart
       D sX hX L s k γ hγ γW hγW hVLgood V hs wpt hwpt Z v hv]
   refine finsum_congr fun Xi => congrArg (fun z : ℤ => _ * z) ?_
-  have hci := isClosedImmersion_componentVanishingLocusChartImmersion D sX hX L s Xi.1 V
+  have hci := isClosedImmersion_componentVanishingLocusChartImmersion D sX hX L s Xi.val V
   rw [Stacks.Chow.cycleAssociatedToClosedSubscheme_eq_ker_subschemeι
       (chartChowSituation D sX hX V hs) (𝟙 (chartScheme V))
-      (componentVanishingLocusChartImmersion D sX hX L s Xi.1 V) k,
-    ker_componentVanishingLocusChartImmersion_of_isInvertible D sX hX L s hL Xi.1 V]
+      (componentVanishingLocusChartImmersion D sX hX L s Xi.val V) k,
+    ker_componentVanishingLocusChartImmersion_of_isInvertible D sX hX L s hL Xi.val V]
 
 /-! ### Stacks 0EQL -/
 
@@ -297,33 +298,33 @@ theorem cycleCoeffOfClosedSubspace_zeroScheme_eq_componentZeroCycleSumCoeff
     (hγ : ∀ x, (γ x).image = x)
     (γW : ComponentGeometricRepresentatives D sX hX L s k)
     (hγW : ∀ (W : ComponentsOfDeltaDimension D sX hX (k + 1)) y, (γW W y).image = y)
-    (γZ : points D.site D.base D.base_mem (vanishingLocus D sX hX L s).1.toFunctor →
-      GeometricPoint D.site D.base D.base_mem (vanishingLocus D sX hX L s).1.toFunctor)
+    (γZ : points D.site D.base D.base_mem (vanishingLocus D sX hX L s).val.toFunctor →
+      GeometricPoint D.site D.base D.base_mem (vanishingLocus D sX hX L s).val.toFunctor)
     (hγZ : ∀ y, (γZ y).image = y) :
-    cycleCoeffOfClosedSubspace D sX hX (vanishingLocus D sX hX L s).1
-        (vanishingLocus D sX hX L s).2 k γZ =
+    cycleCoeffOfClosedSubspace D sX hX (vanishingLocus D sX hX L s).val
+        (vanishingLocus D sX hX L s).property k γZ =
       componentZeroCycleSumCoeff D sX hX L s k γ γW := by
   classical
   obtain ⟨V, hs⟩ := exists_isSurjectiveChart D.site D.base D.base_mem ⟨X, hX.1⟩
   have hft := locallyOfFiniteType_id_chartChowSituation D sX hX V hs
   have hftD := locallyOfFiniteType_subschemeι_comp_id_chartChowSituation D sX hX V hs
     (closedSubspaceBaseChangeChartProj D.site D.base D.base_mem hX.1
-      (vanishingLocus D sX hX L s).1 (vanishingLocus D sX hX L s).2 V).ker
-  have hEgood : D.IsGood ((vanishingLocus D sX hX L s).1.ι ≫ sX) :=
+      (vanishingLocus D sX hX L s).val (vanishingLocus D sX hX L s).property V).ker
+  have hEgood : D.IsGood ((vanishingLocus D sX hX L s).val.ι ≫ sX) :=
     isGood_closedSubspace D sX hX (vanishingLocus D sX hX L s)
   have hVLgood : ∀ W : ComponentsOfDeltaDimension D sX hX (k + 1),
-      D.IsGood ((componentVanishingLocus D sX hX L s W.1).1.ι ≫ W.1.subspace.ι ≫ sX) :=
-    fun W => isGood_closedSubspace D (W.1.subspace.ι ≫ sX)
-      (isGood_integralClosedSubspace D sX hX W.1) (componentVanishingLocus D sX hX L s W.1)
+      D.IsGood ((componentVanishingLocus D sX hX L s W.val).val.ι ≫ W.val.subspace.ι ≫ sX) :=
+    fun W => isGood_closedSubspace D (W.val.subspace.ι ≫ sX)
+      (isGood_integralClosedSubspace D sX hX W.val) (componentVanishingLocus D sX hX L s W.val)
   have hsurjpt : Function.Surjective (chartSchemeToPoints D.site D.base D.base_mem X V) :=
     surjective_chartSchemeToPoints_of_surjective_chart D sX hX V hs
   have hYdim : Stacks.Chow.schemeDeltaDimension (chartChowSituation D sX hX V hs)
       (𝟙 (chartScheme V)) ≤ (((k + 1 : ℤ) : ℤ) : EInt) :=
     schemeDeltaDimension_id_chartChowSituation_le D sX hX V hs (k + 1) hdim
-  have hloc : ∀ w : chartScheme V, ∃ (O : (chartScheme V).affineOpens) (_ : w ∈ O.1)
-      (a : Γ(chartScheme V, O.1)), a ∈ nonZeroDivisors Γ(chartScheme V, O.1) ∧
+  have hloc : ∀ w : chartScheme V, ∃ (O : (chartScheme V).affineOpens) (_ : w ∈ O.val)
+      (a : Γ(chartScheme V, O.val)), a ∈ nonZeroDivisors Γ(chartScheme V, O.val) ∧
         (closedSubspaceBaseChangeChartProj D.site D.base D.base_mem hX.1
-          (vanishingLocus D sX hX L s).1 (vanishingLocus D sX hX L s).2 V).ker.ideal O =
+          (vanishingLocus D sX hX L s).val (vanishingLocus D sX hX L s).property V).ker.ideal O =
           Ideal.span {a} := by
     intro w
     obtain ⟨O, hwO, a, hareg, haspan⟩ :=
@@ -333,7 +334,7 @@ theorem cycleCoeffOfClosedSubspace_zeroScheme_eq_componentZeroCycleSumCoeff
       (show a * z = a * 0 by rw [mul_zero, mul_comm]; exact hz), haspan⟩
   have hDdim : Stacks.Chow.schemeDeltaDimension (chartChowSituation D sX hX V hs)
       ((closedSubspaceBaseChangeChartProj D.site D.base D.base_mem hX.1
-        (vanishingLocus D sX hX L s).1 (vanishingLocus D sX hX L s).2 V).ker.subschemeι ≫
+        (vanishingLocus D sX hX L s).val (vanishingLocus D sX hX L s).property V).ker.subschemeι ≫
           𝟙 (chartScheme V)) ≤ (k : EInt) := by
     refine Stacks.Chow.schemeDeltaDimension_subschemeι_le_of_forall_exists_affineOpen
       (chartChowSituation D sX hX V hs) (𝟙 (chartScheme V)) _ hYdim fun w _ => ?_
@@ -347,7 +348,7 @@ theorem cycleCoeffOfClosedSubspace_zeroScheme_eq_componentZeroCycleSumCoeff
       (deltaDimension_eq_relativeDimension_id_chartChowSituation D sX hX V hs Z v hv).symm.trans
         hZk
     by_cases hvD : v ∈ (closedSubspaceBaseChangeChartProj D.site D.base D.base_mem hX.1
-        (vanishingLocus D sX hX L s).1 (vanishingLocus D sX hX L s).2 V).ker.support
+        (vanishingLocus D sX hX L s).val (vanishingLocus D sX hX L s).property V).ker.support
     · obtain ⟨O, hvO, a, hanzd, haspan⟩ := hloc v
       have ha := AlgebraicGeometry.Scheme.germ_isSMulRegular_stalk O hanzd v hvO
       exact cycleCoeffOfClosedSubspace_eq_componentZeroCycleSumCoeff_chart_of_affineOpen
@@ -359,28 +360,29 @@ theorem cycleCoeffOfClosedSubspace_zeroScheme_eq_componentZeroCycleSumCoeff
         (Stacks.Chow.length_quotient_span_germ_stalk_ne_top (chartChowSituation D sX hX V hs)
           (𝟙 (chartScheme V)) hYdim v hvdim O hvO a ha)
         hYdim hDdim hvdim
-    · have hLHS : cycleCoeffOfClosedSubspace D sX hX (vanishingLocus D sX hX L s).1
-          (vanishingLocus D sX hX L s).2 k γZ Z = 0 := by
+    · have hLHS : cycleCoeffOfClosedSubspace D sX hX (vanishingLocus D sX hX L s).val
+          (vanishingLocus D sX hX L s).property k γZ Z = 0 := by
         rw [cycleCoeffOfClosedSubspace_eq_cycleAssociatedToClosedSubscheme_chart_ker D sX hX
-          (vanishingLocus D sX hX L s).1 (vanishingLocus D sX hX L s).2 hEgood V hs k γZ hγZ
+          (vanishingLocus D sX hX L s).val (vanishingLocus D sX hX L s).property hEgood V
+              hs k γZ hγZ
           Z v hv]
         exact Stacks.Chow.cycleAssociatedToClosedSubscheme_apply_eq_zero_of_notMem_range _ _ _
           k (by rwa [Scheme.IdealSheafData.range_subschemeι])
       have hRHS : componentZeroCycleSumCoeff D sX hX L s k γ γW Z = 0 := by
         choose wpt hwpt using fun Xi : ComponentsOfDeltaDimension D sX hX (k + 1) =>
-          hsurjpt (Xi.1.ambientGenericPoint D.site D.base D.base_mem)
+          hsurjpt (Xi.val.ambientGenericPoint D.site D.base D.base_mem)
         rw [componentZeroCycleSumCoeff_eq_finsum_cycleAssociatedToClosedSubscheme_chart
           D sX hX L s k γ hγ γW hγW hVLgood V hs wpt hwpt Z v hv]
         refine finsum_eq_zero_of_forall_eq_zero fun W => mul_eq_zero_of_right _ ?_
-        have hci := isClosedImmersion_componentVanishingLocusChartImmersion D sX hX L s W.1 V
+        have hci := isClosedImmersion_componentVanishingLocusChartImmersion D sX hX L s W.val V
         refine Stacks.Chow.cycleAssociatedToClosedSubscheme_apply_eq_zero_of_notMem_range _ _ _
           k fun hmem => ?_
-        have h1 : v ∈ (componentVanishingLocusChartImmersion D sX hX L s W.1 V).ker.support := by
-          show v ∈ (((componentVanishingLocusChartImmersion D sX hX L s W.1 V).ker.support :
+        have h1 : v ∈ (componentVanishingLocusChartImmersion D sX hX L s W.val V).ker.support := by
+          change v ∈ (((componentVanishingLocusChartImmersion D sX hX L s W.val V).ker.support :
             _) : Set (chartScheme V))
           rw [Scheme.Hom.support_ker]
           exact subset_closure hmem
-        rw [ker_componentVanishingLocusChartImmersion_of_isInvertible D sX hX L s hL W.1 V,
+        rw [ker_componentVanishingLocusChartImmersion_of_isInvertible D sX hX L s hL W.val V,
           Scheme.IdealSheafData.support_sup] at h1
         exact hvD h1.2
       rw [hLHS, hRHS]

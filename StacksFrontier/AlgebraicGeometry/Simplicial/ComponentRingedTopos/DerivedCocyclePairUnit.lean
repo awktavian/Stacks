@@ -34,6 +34,9 @@ of `⦋0⦌`), and its two transitions along the faces of `⦋1⦌` differ by `�
 * [Stacks Project, Tag 0D6D](https://stacks.math.columbia.edu/tag/0D6D)
 -/
 
+attribute [local instance]
+  CategoryTheory.SimplicialSiteSituation.hasLeftDerivedFunctor_transitionPullbackOnHomotopy
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -271,7 +274,7 @@ theorem pairDerivedModuleTransition_delta_one (Pr : S.DerivedModuleCocyclePair O
         S.pairDerivedModuleTransition O Pr (SimplexCategory.δ (0 : Fin 2)) := by
   rw [S.pairDerivedModuleTransition_delta_one_eq O Pr,
     S.pairDerivedModuleTransition_delta_zero_eq O Pr]
-  exact congrArg (fun k ↦ _ ≫ _ ≫ k) (Iso.map_inv_hom_id_assoc _ _ _).symm
+  exact congrArg (fun k ↦ _ ≫ _ ≫ k) (Iso.inv_hom_id_map_assoc _ _ _).symm
 
 end CategoryTheory.SimplicialSiteSituation
 

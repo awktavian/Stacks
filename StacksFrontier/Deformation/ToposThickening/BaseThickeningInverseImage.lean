@@ -76,7 +76,7 @@ instead of being transported through every statement.
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Sheaf
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open Stacks.Sheaves.ToposPullback (pullbackModuleObj pullbackRingSheaf pullbackRingSheafMap
   pullbackModuleUnitIso isPullback_terminal_of_sections existsUnique_sections_of_isPullback
   sections_comp_eq_zero_of_isPullback isPullback_map_pullbackRingSheafMap)
@@ -90,7 +90,7 @@ namespace Deformation.ToposThickening
 
 section Kernel
 
-variable {S : RingedTopos.{vS, uS, wS}} {S' : RingedTopos.{vS', uS', wS'}}
+variable {S : RingedSite.{uS, vS, wS}} {S' : RingedSite.{uS', vS', wS'}}
   [S.J.HasSheafCompose (forget RingCat.{wS})] [S'.J.HasSheafCompose (forget RingCat.{wS'})]
   [S.J.HasSheafCompose (forget₂ CommRingCat.{wS} RingCat.{wS})]
   [S'.J.HasSheafCompose (forget₂ CommRingCat.{wS'} RingCat.{wS'})]
@@ -131,8 +131,8 @@ end Kernel
 
 section InverseImageBase
 
-variable {X' : RingedTopos.{v', u', w}} {S : RingedTopos.{vS, uS, wS}}
-  {S' : RingedTopos.{vS', uS', wS'}}
+variable {X' : RingedSite.{u', v', w}} {S : RingedSite.{uS, vS, wS}}
+  {S' : RingedSite.{uS', vS', wS'}}
   [X'.J.HasSheafCompose (forget RingCat.{w})] [S.J.HasSheafCompose (forget RingCat.{wS})]
   [S'.J.HasSheafCompose (forget RingCat.{wS'})]
   [X'.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -282,8 +282,8 @@ end InverseImageBase
 
 section StructureMap
 
-variable {X : RingedTopos.{v, u, w}} {X' : RingedTopos.{v', u', w}}
-  {S : RingedTopos.{vS, uS, wS}} {S' : RingedTopos.{vS', uS', wS'}}
+variable {X : RingedSite.{u, v, w}} {X' : RingedSite.{u', v', w}}
+  {S : RingedSite.{uS, vS, wS}} {S' : RingedSite.{uS', vS', wS'}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [X'.J.HasSheafCompose (forget RingCat.{w})]
   [S.J.HasSheafCompose (forget RingCat.{wS})] [S'.J.HasSheafCompose (forget RingCat.{wS'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]

@@ -157,12 +157,12 @@ private theorem forall_existsUnique_snd_of_isTwoFibreProduct {Y : AlgebraicSpace
       ∀ g : Q.pt.toBasedCategory ⥤ᵇ (fibredCategory C S hS W.obj).val,
         ∃! h : Y ⟶ W,
           BasedFunctor.comp (BasedFunctor.comp Q.snd.hom D)
-            (associatedMap C S hS h.hom).1.hom = g) :
+            (associatedMap C S hS h.hom).val.hom = g) :
     ∀ (W : AlgebraicSpaces C S hS), Pr W →
       ∀ g : P.pt.toBasedCategory ⥤ᵇ (fibredCategory C S hS W.obj).val,
         ∃! h : Y ⟶ W,
           BasedFunctor.comp (BasedFunctor.comp P.snd.hom D)
-            (associatedMap C S hS h.hom).1.hom = g := by
+            (associatedMap C S hS h.hom).val.hom = g := by
   classical
   intro W hW g
   obtain ⟨e, -, -⟩ := Bicategory.twoFibreProductPreHom_rel hP
@@ -172,13 +172,13 @@ private theorem forall_existsUnique_snd_of_isTwoFibreProduct {Y : AlgebraicSpace
     (BasedFunctor.comp (Bicategory.twoFibreProductPreHom hP Q).hom.hom g)
   refine ⟨h, ?_, fun h' hh' => hu h' ?_⟩
   · refine Eq.trans (comp_snd_eq_of_preHom (Bicategory.twoFibreProductPreHom hQ P)
-      (BasedFunctor.comp D (associatedMap C S hS h.hom).1.hom)) ?_
+      (BasedFunctor.comp D (associatedMap C S hS h.hom).val.hom)) ?_
     refine Eq.trans (congrArg
       (fun k : Q.pt.toBasedCategory ⥤ᵇ (fibredCategory C S hS W.obj).val =>
         BasedFunctor.comp (Bicategory.twoFibreProductPreHom hQ P).hom.hom k) hh) ?_
     exact (comp_eq_of_basedNatTrans e.hom.hom g).trans (BasedFunctor.id_comp g)
   · refine Eq.trans (comp_snd_eq_of_preHom (Bicategory.twoFibreProductPreHom hP Q)
-      (BasedFunctor.comp D (associatedMap C S hS h'.hom).1.hom)) ?_
+      (BasedFunctor.comp D (associatedMap C S hS h'.hom).val.hom)) ?_
     exact congrArg
       (fun k : P.pt.toBasedCategory ⥤ᵇ (fibredCategory C S hS W.obj).val =>
         BasedFunctor.comp (Bicategory.twoFibreProductPreHom hP Q).hom.hom k) hh'
@@ -320,14 +320,14 @@ private theorem forall_existsUnique_baseChangeSituationSquare_snd
             BasedFunctor.comp
               (BasedFunctor.comp (baseChangeSituationSquare hB G φ hφ a).snd.hom
                 (liftedFibredCategoryDown Y'))
-              (associatedMap C S hS h.hom).1.hom = g) ↔
+              (associatedMap C S hS h.hom).val.hom = g) ↔
       ∀ (W : AlgebraicSpaces C S hS), Pr W →
         ∀ g : quotientStack (baseChangeSituationGroupoid hB G φ hφ a) ⥤ᵇ
             (fibredCategory C S hS W.obj).val,
           ∃! h : Y' ⟶ W,
             BasedFunctor.comp
               (quotientStackToBase (baseChangeSituationGroupoid hB G φ hφ a))
-              (associatedMap C S hS h.hom).1.hom = g :=
+              (associatedMap C S hS h.hom).val.hom = g :=
   Iff.rfl
 
 include hF in
@@ -345,7 +345,7 @@ private theorem forall_existsUnique_snd_iff
           ∃! h : Y' ⟶ W,
             BasedFunctor.comp
               (BasedFunctor.comp P.snd.hom (liftedFibredCategoryDown Y'))
-              (associatedMap C S hS h.hom).1.hom = g) ↔
+              (associatedMap C S hS h.hom).val.hom = g) ↔
       ∀ (W : AlgebraicSpaces C S hS), Pr W →
         ∀ g : (baseChangeSituationSquare hB G φ hφ a).pt.toBasedCategory ⥤ᵇ
             (fibredCategory C S hS W.obj).val,
@@ -353,7 +353,7 @@ private theorem forall_existsUnique_snd_iff
             BasedFunctor.comp
               (BasedFunctor.comp (baseChangeSituationSquare hB G φ hφ a).snd.hom
                 (liftedFibredCategoryDown Y'))
-              (associatedMap C S hS h.hom).1.hom = g := by
+              (associatedMap C S hS h.hom).val.hom = g := by
   subst hF
   exact ⟨fun h => forall_existsUnique_snd_of_isTwoFibreProduct (liftedFibredCategoryDown Y')
       (isTwoFibreProduct_baseChangeSituationSquare hB G φ hφ a) hP Pr h,

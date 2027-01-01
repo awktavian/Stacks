@@ -103,15 +103,15 @@ theorem dimension_le_topologicalKrullDim_of_isClosedImmersion
 has dimension at most the dimension of `Y` over `S`: an étale chart of `Y'` is an étale chart of
 `Y` with the same scheme (`AlgebraicGeometry.Space.smallerBaseSmallEtaleEquivalence`). -/
 theorem dimension_spaceOverSmallerBase_le (W : Scheme.{u}) (hW : B.Contains W)
-    (h : B.obj hW ⟶ B.obj hS) (Y : AlgebraicSpaces B S hS) (φ : Y.1 ⟶ yoneda.obj (Over.mk h)) :
-    dimension B W hW (spaceOverSmallerBase B W S hW hS h Y φ).1
-        (spaceOverSmallerBase B W S hW hS h Y φ).2 ≤ dimension B S hS Y.1 Y.2 := by
+    (h : B.obj hW ⟶ B.obj hS) (Y : AlgebraicSpaces B S hS) (φ : Y.obj ⟶ yoneda.obj (Over.mk h)) :
+    dimension B W hW (spaceOverSmallerBase B W S hW hS h Y φ).obj
+        (spaceOverSmallerBase B W S hW hS h Y φ).property ≤ dimension B S hS Y.obj Y.property := by
   refine iSup_le fun z => ?_
   obtain ⟨U, a, ha, p, hp⟩ := exists_etale_chart_at_point B W hW _
-    (spaceOverSmallerBase B W S hW hS h Y φ).2 z
+    (spaceOverSmallerBase B W S hW hS h Y φ).property z
   refine (dimensionAtPoint_le_topologicalKrullDim_of_chart B W hW _ z U a ha p hp).trans ?_
   let V := (smallerBaseSmallEtaleEquivalence B W S hW hS h Y φ).functor.obj
     ⟨CostructuredArrow.mk a, ha⟩
-  exact topologicalKrullDim_le_dimension_of_etale B S hS Y.2 V.obj.left V.obj.hom V.property
+  exact topologicalKrullDim_le_dimension_of_etale B S hS Y.property V.obj.left V.obj.hom V.property
 
 end AlgebraicGeometry.Space

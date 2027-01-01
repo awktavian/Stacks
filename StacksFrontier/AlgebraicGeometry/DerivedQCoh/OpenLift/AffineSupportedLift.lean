@@ -75,7 +75,7 @@ theorem exists_isPerfectComplex_supported_restrict_iso_biprod_shift_of_isAffine
       (PerfectApproximation.isQuasicoherent_homology_of_isPerfect U.toScheme F hF) hF
       (cohomologySupportedOn_mono_standard (fun y hy => by
         rw [Scheme.zeroLocus_singleton, ← Scheme.preimage_basicOpen_top]
-        exact fun hy' => hdisj i y.1 hy' hy) hFT) (𝟙 F)
+        exact fun hy' => hdisj i y.val hy' hy) hFT) (𝟙 F)
   choose n hn using h08EJ
   obtain ⟨P₀, hP₀, ⟨e₀⟩⟩ :=
     exists_isPerfectComplex_restrict_iso_biprod_shift_of_isAffine X U hU F hF

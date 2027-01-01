@@ -35,7 +35,8 @@ morphisms, transition morphisms and projections are `edsPreimageInterMap`s along
 are the nine fields of `AlgebraicGeometry.Space.edsPreimageInterLimitSystem`, term for term.
 
 The spelling matters.  `AlgebraicGeometry.Space.RelativeDescentSituation.edsInterSource`
-(`StacksFrontier/AlgebraicGeometry/Spaces/Morphisms/PseudoCoherent/RelativeDescentEdsPieces.lean`) already builds Situation 0DKU over the intersection of a square
+(`StacksFrontier/AlgebraicGeometry/Spaces/Morphisms/PseudoCoherent/RelativeDescentEdsPieces.lean`)
+already builds Situation 0DKU over the intersection of a square
 of `X₀`, but with the *iterated* preimage `edsPreimage (edsPreimage hsq p_b) k_j` at the stages,
 whose open member is `(U₀.preimage p_b).preimage k_j` and étale member
 `(V₀ ×_{W₀} W_b) ×_{W_b} T_j`.  Those are not the composite-preimage members
@@ -86,8 +87,9 @@ hypotheses of Stacks 09RI on the two objects, exactly one geometric hypothesis s
   quasi-separated, and `P_b` quasi-compact and quasi-separated as a space, neither of which the
   tree derives for an intersection, together with the étaleness — so discharging `hfp` would
   replace one hypothesis by four.  The caller is better placed to choose: in the induction of
-  `StacksFrontier/AlgebraicGeometry/Spaces/Morphisms/PseudoCoherent/RelativelyPerfectEssSurjInduction.lean` the four are available and that is exactly how `hfpP`
-  is produced there.
+  `RelativelyPerfectEssSurjInduction.lean` (in
+  `StacksFrontier/AlgebraicGeometry/Spaces/Morphisms/PseudoCoherent/`) the four are available
+  and that is exactly how `hfpP` is produced there.
 
 No limit property of the system of intersections is assumed: it comes from `D`, through
 `AlgebraicGeometry.Space.RelativeDescentSituation.isSchemeLimit_of_size`, which depends only on
@@ -103,6 +105,8 @@ No limit property of the system of intersections is assumed: it comes from `D`, 
 * [Stacks Project, Lemma 65.39.2 (Tag 03FT)](https://stacks.math.columbia.edu/tag/03FT)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -115,8 +119,8 @@ section EdsPreimageInterPullback
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {W₀ : AlgebraicSpaces B S hS} {V₀ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {U₀ : Subfunctor W₀.1} {f₀ : V₀ ⟶ W₀.1}
-  (hsq : IsElementaryDistinguishedSquare B S hS W₀.2 U₀ f₀)
+  {U₀ : Subfunctor W₀.obj} {f₀ : V₀ ⟶ W₀.obj}
+  (hsq : IsElementaryDistinguishedSquare B S hS W₀.property U₀ f₀)
   {W W' : AlgebraicSpaces B S hS} (p : W ⟶ W₀) (p' : W' ⟶ W₀) (q : W' ⟶ W)
   (hq : q ≫ p = p')
 
@@ -149,8 +153,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {hZ : B.Contains (⊤_ Scheme.{u})} {I : Type u} [Preorder I] [IsDirected I (· ≤ ·)]
   (D : RelativeDescentSituation B S hS hZ I)
   {W₀ : AlgebraicSpaces B S hS} {V₀ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {U₀ : Subfunctor W₀.1} {f₀ : V₀ ⟶ W₀.1}
-  (hsq : IsElementaryDistinguishedSquare B S hS W₀.2 U₀ f₀)
+  {U₀ : Subfunctor W₀.obj} {f₀ : V₀ ⟶ W₀.obj}
+  (hsq : IsElementaryDistinguishedSquare B S hS W₀.property U₀ f₀)
   (pb : D.initialSource ⟶ W₀)
 
 /-- **Situation 0DKU over the intersection of the base change along `X₀ ⟶ W₀` of an elementary
@@ -167,19 +171,19 @@ structure morphism is flat and of finite presentation because the intersection i
 abbrev edsPreimageInterSource
     (hfp : IsFinitePresentation B S hS (edsInterHom B S hS (edsPreimage hsq pb)).hom) :
     SourceData B S hS D.Y D.limitCone D.i₀ where
-  X₀ := (edsInter B S hS (edsPreimage hsq pb)).1
+  X₀ := (edsInter B S hS (edsPreimage hsq pb)).obj
   p₀ := (edsInterHom B S hS (edsPreimage hsq pb)).hom ≫ D.p₀
-  initial_isAlgebraicSpace := (edsInter B S hS (edsPreimage hsq pb)).2
-  initial_isFlat := isFlat_comp B S hS (edsInter B S hS (edsPreimage hsq pb)).2
+  initial_isAlgebraicSpace := (edsInter B S hS (edsPreimage hsq pb)).property
+  initial_isFlat := isFlat_comp B S hS (edsInter B S hS (edsPreimage hsq pb)).property
     D.initial_isAlgebraicSpace (D.stage_isAlgebraicSpace D.i₀) _ _
     (isFlat_of_isEtale B S hS (isEtale_edsInterHom B S hS (edsPreimage hsq pb)))
     D.initial_isFlat
   initial_isFinitePresentation := isFinitePresentation_comp B S hS
-    (edsInter B S hS (edsPreimage hsq pb)).2 D.initial_isAlgebraicSpace
+    (edsInter B S hS (edsPreimage hsq pb)).property D.initial_isAlgebraicSpace
     (D.stage_isAlgebraicSpace D.i₀) _ _ hfp D.initial_isFinitePresentation
-  Xᵢ i hi := (edsInter B S hS (edsPreimage hsq (D.stageToInitial ⟨i, hi⟩ ≫ pb))).1
+  Xᵢ i hi := (edsInter B S hS (edsPreimage hsq (D.stageToInitial ⟨i, hi⟩ ≫ pb))).obj
   stageX_isAlgebraicSpace i hi :=
-    (edsInter B S hS (edsPreimage hsq (D.stageToInitial ⟨i, hi⟩ ≫ pb))).2
+    (edsInter B S hS (edsPreimage hsq (D.stageToInitial ⟨i, hi⟩ ≫ pb))).property
   toX₀ i hi := (edsPreimageInterMap hsq pb (D.stageToInitial ⟨i, hi⟩ ≫ pb)
     (D.stageToInitial ⟨i, hi⟩) rfl).hom
   toYᵢ i hi := (edsInterHom B S hS
@@ -204,8 +208,8 @@ abbrev edsPreimageInterSource
       (D.sourceTransition (i := ⟨i, hi⟩) (j := ⟨j, hj⟩) hij) rfl _
       (D.stageToInitial ⟨j, hj⟩)
       (D.sourceTransition_comp_stageToInitial (i := ⟨i, hi⟩) (j := ⟨j, hj⟩) hij).symm rfl)
-  X := (edsInter B S hS (edsPreimage hsq (D.limitToInitial ≫ pb))).1
-  X_isAlgebraicSpace := (edsInter B S hS (edsPreimage hsq (D.limitToInitial ≫ pb))).2
+  X := (edsInter B S hS (edsPreimage hsq (D.limitToInitial ≫ pb))).obj
+  X_isAlgebraicSpace := (edsInter B S hS (edsPreimage hsq (D.limitToInitial ≫ pb))).property
   toInitial := (edsPreimageInterMap hsq pb (D.limitToInitial ≫ pb) D.limitToInitial rfl).hom
   toLimit := (edsInterHom B S hS (edsPreimage hsq (D.limitToInitial ≫ pb))).hom ≫ D.toLimit
   limit_isPullback :=

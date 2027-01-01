@@ -99,7 +99,7 @@ private lemma exists_annihilator_killed
         (hTspan ▸ Ideal.subset_span hb : b ∈ I)
     exact (mem_nonZeroDivisors_iff.mp ha).2 _ (by simp [← map_mul, hba])
   choose m hm using fun b : T =>
-    (IsLocalization.map_eq_zero_iff P.primeCompl S b.1).mp (hTzero b.1 b.2)
+    (IsLocalization.map_eq_zero_iff P.primeCompl S b.val).mp (hTzero b.val b.property)
   let := hTfin.fintype
   let s : P.primeCompl := ∏ b : T, m b
   refine ⟨s, ?_⟩
@@ -209,7 +209,7 @@ theorem regularSectionGerms_eq_nonZeroDivisors_of_isLocallyNoetherian
     intro z hz
     obtain ⟨s, hs, rfl⟩ := Submonoid.mem_map.mp hz
     change s ∈ ⨅ y : U, Submonoid.comap
-      (X.presheaf.germ U y.1 y.2).hom (nonZeroDivisors (X.presheaf.stalk y)) at hs
+      (X.presheaf.germ U y.val y.property).hom (nonZeroDivisors (X.presheaf.stalk y)) at hs
     exact (Submonoid.mem_iInf.mp hs ⟨x, hx⟩)
   · intro z hz
     obtain ⟨U, hx, s, hs, hreg⟩ := exists_regular_neighborhood X x z hz
@@ -218,8 +218,8 @@ theorem regularSectionGerms_eq_nonZeroDivisors_of_isLocallyNoetherian
     apply Submonoid.mem_iSup_of_mem hx
     apply Submonoid.mem_map_of_mem
     change s ∈ ⨅ y : U, Submonoid.comap
-      (X.presheaf.germ U y.1 y.2).hom (nonZeroDivisors (X.presheaf.stalk y))
-    exact Submonoid.mem_iInf.mpr (fun y => hreg y y.2)
+      (X.presheaf.germ U y.val y.property).hom (nonZeroDivisors (X.presheaf.stalk y))
+    exact Submonoid.mem_iInf.mpr (fun y => hreg y y.property)
 
 /-- At every point of a locally Noetherian scheme, the stalk of the presheaf of meromorphic
 functions is the total quotient ring of the local ring. -/

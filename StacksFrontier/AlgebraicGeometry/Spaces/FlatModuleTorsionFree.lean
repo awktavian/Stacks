@@ -117,9 +117,9 @@ theorem IsFlatOver.isTorsionFreeOver {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type 
 composite `U ⟶ X ⟶ h_W` factors, read as a commuting square of étale scheme charts of
 `f : X ⟶ h_W` whose target chart is the identity chart of `W`. -/
 def chartDiagramSelfChart {W : BigFppfOver B S hS} {X : AlgebraicSpaces B S hS}
-    (f : X ⟶ schemeSpace W) (U : SmallEtale B S hS X.1)
-    (α : (SmallEtale.toOver B S hS X.1).obj U ⟶ W) (hα : U.1.hom ≫ f.hom = yoneda.map α) :
-    ChartDiagram B S hS X.1 (schemeSpace W).1 f.hom where
+    (f : X ⟶ schemeSpace W) (U : SmallEtale B S hS X.obj)
+    (α : (SmallEtale.toOver B S hS X.obj).obj U ⟶ W) (hα : U.obj.hom ≫ f.hom = yoneda.map α) :
+    ChartDiagram B S hS X.obj (schemeSpace W).obj f.hom where
   U := U
   V := selfChart B S hS W
   g := α
@@ -136,21 +136,22 @@ Stalk by stalk this is Stacks 0539; the passage from the squares with target cha
 squares is the chart independence of Stacks 05VU. -/
 theorem isFlatOver_of_isTorsionFreeOver_restrictToChart {W : BigFppfOver B S hS}
     {X : AlgebraicSpaces B S hS} (f : X ⟶ schemeSpace W)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite)
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : F.IsQuasicoherentOnSite)
     (hdom : ∀ w, IsDomain (((BigFppfOver.toScheme B S hS).obj W).presheaf.stalk w))
     (hbez : ∀ w, IsBezout (((BigFppfOver.toScheme B S hS).obj W).presheaf.stalk w))
-    (htf : ∀ (U : SmallEtale B S hS X.1) (α : (SmallEtale.toOver B S hS X.1).obj U ⟶ W),
-      U.1.hom ≫ f.hom = yoneda.map α →
+    (htf : ∀ (U : SmallEtale B S hS X.obj) (α : (SmallEtale.toOver B S hS X.obj).obj U ⟶ W),
+      U.obj.hom ≫ f.hom = yoneda.map α →
         AlgebraicGeometry.IsTorsionFreeOver
           (LocallyRingedSpace.forgetToSheafedSpace.map
             ((BigFppfOver.toScheme B S hS).map α).toLRSHom)
-          (restrictToChart B S hS X.2 F U)) :
-    IsFlatOver B S hS X.2 f.hom F := by
+          (restrictToChart B S hS X.property F U)) :
+    IsFlatOver B S hS X.property f.hom F := by
   refine isFlatOver_of_forall_isFlatOverAtPoint B S hS f F hF fun x => ?_
-  obtain ⟨d, u, rfl⟩ := exists_chartDiagram_pointOfEtaleChart B S hS X.2 (schemeSpace W).2 f.hom x
-  let α : (SmallEtale.toOver B S hS X.1).obj d.U ⟶ W :=
-    Yoneda.fullyFaithful.preimage (d.U.1.hom ≫ f.hom)
-  have hα : d.U.1.hom ≫ f.hom = yoneda.map α := (Yoneda.fullyFaithful.map_preimage _).symm
+  obtain ⟨d, u, rfl⟩ := exists_chartDiagram_pointOfEtaleChart B S hS X.property (schemeSpace
+      W).property f.hom x
+  let α : (SmallEtale.toOver B S hS X.obj).obj d.U ⟶ W :=
+    Yoneda.fullyFaithful.preimage (d.U.obj.hom ≫ f.hom)
+  have hα : d.U.obj.hom ≫ f.hom = yoneda.map α := (Yoneda.fullyFaithful.map_preimage _).symm
   exact (isFlatOverAtPoint_iff_isFlatOverAtOnChartDiagram B S hS f F hF
     (chartDiagramSelfChart f d.U α hα) u).2
     ((@isFlatOverAt_iff_isTorsionFreeOverAt _ _ _ _ u (hdom _) (hbez _)).2 (htf d.U α hα u))
@@ -161,10 +162,10 @@ module on an algebraic space over `h_W` is flat over `h_W` (Stacks 05VV) exactly
 torsion free over `h_W`.  This is Stacks 0539 read on the étale scheme charts. -/
 theorem isFlatOver_iff_isTorsionFreeOver {W : BigFppfOver B S hS}
     {X : AlgebraicSpaces B S hS} (f : X ⟶ schemeSpace W)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite)
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : F.IsQuasicoherentOnSite)
     (hdom : ∀ w, IsDomain (((BigFppfOver.toScheme B S hS).obj W).presheaf.stalk w))
     (hbez : ∀ w, IsBezout (((BigFppfOver.toScheme B S hS).obj W).presheaf.stalk w)) :
-    IsFlatOver B S hS X.2 f.hom F ↔ IsTorsionFreeOver B S hS X.2 f.hom F :=
+    IsFlatOver B S hS X.property f.hom F ↔ IsTorsionFreeOver B S hS X.property f.hom F :=
   ⟨IsFlatOver.isTorsionFreeOver, fun h => isFlatOver_of_isTorsionFreeOver_restrictToChart f F hF
     hdom hbez fun U α hα => h (chartDiagramSelfChart f U α hα)⟩
 
@@ -213,8 +214,8 @@ theorem isFlatOver_iff_isTorsionFreeOver_of_valuationRing {R : Type u} [CommRing
     [ValuationRing R] {W : BigFppfOver B S hS}
     (e : (BigFppfOver.toScheme B S hS).obj W ≅ Spec (CommRingCat.of R))
     {X : AlgebraicSpaces B S hS} (f : X ⟶ schemeSpace W)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite) :
-    IsFlatOver B S hS X.2 f.hom F ↔ IsTorsionFreeOver B S hS X.2 f.hom F :=
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : F.IsQuasicoherentOnSite) :
+    IsFlatOver B S hS X.property f.hom F ↔ IsTorsionFreeOver B S hS X.property f.hom F :=
   isFlatOver_iff_isTorsionFreeOver f F hF (isDomain_stalk_of_iso_spec e)
     (isBezout_stalk_of_iso_spec e)
 
@@ -230,14 +231,14 @@ theorem isFlatOver_of_isTorsionFreeOver_restrictToChart_of_valuationRing {R : Ty
     [CommRing R] [IsDomain R] [ValuationRing R] {W : BigFppfOver B S hS}
     (e : (BigFppfOver.toScheme B S hS).obj W ≅ Spec (CommRingCat.of R))
     {X : AlgebraicSpaces B S hS} (f : X ⟶ schemeSpace W)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite)
-    (htf : ∀ (U : SmallEtale B S hS X.1) (α : (SmallEtale.toOver B S hS X.1).obj U ⟶ W),
-      U.1.hom ≫ f.hom = yoneda.map α →
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : F.IsQuasicoherentOnSite)
+    (htf : ∀ (U : SmallEtale B S hS X.obj) (α : (SmallEtale.toOver B S hS X.obj).obj U ⟶ W),
+      U.obj.hom ≫ f.hom = yoneda.map α →
         AlgebraicGeometry.IsTorsionFreeOver
           (LocallyRingedSpace.forgetToSheafedSpace.map
             ((BigFppfOver.toScheme B S hS).map α).toLRSHom)
-          (restrictToChart B S hS X.2 F U)) :
-    IsFlatOver B S hS X.2 f.hom F :=
+          (restrictToChart B S hS X.property F U)) :
+    IsFlatOver B S hS X.property f.hom F :=
   isFlatOver_of_isTorsionFreeOver_restrictToChart f F hF (isDomain_stalk_of_iso_spec e)
     (isBezout_stalk_of_iso_spec e) htf
 

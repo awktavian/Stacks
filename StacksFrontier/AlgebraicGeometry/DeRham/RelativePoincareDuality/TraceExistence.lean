@@ -51,6 +51,10 @@ adjunction generalized to a variable before the facts proved about it are applie
 * [Stacks Project, Tag 0FM0](https://stacks.math.columbia.edu/tag/0FM0)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open scoped Stacks.StandardDerivedModel Stacks.Topology.SheafTensorAdditiveOnOpens

@@ -113,9 +113,9 @@ variable {Y : Scheme.{u}}
 /-- Restriction of sections of a sheaf of modules composes. -/
 theorem restrictₗ_restrictₗ (M : Y.Modules) {U V W : Y.Opens} (h₁ : U ≤ V) (h₂ : V ≤ W)
     (s : Γ(M, W)) : restrictₗ M h₁ (restrictₗ M h₂ s) = restrictₗ M (h₁.trans h₂) s := by
-  show (M.presheaf.map (homOfLE h₁).op).hom ((M.presheaf.map (homOfLE h₂).op).hom s) =
+  change (M.presheaf.map (homOfLE h₁).op).hom ((M.presheaf.map (homOfLE h₂).op).hom s) =
     (M.presheaf.map (homOfLE (h₁.trans h₂)).op).hom s
-  show ((M.presheaf.map (homOfLE h₂).op) ≫ (M.presheaf.map (homOfLE h₁).op)).hom s =
+  change ((M.presheaf.map (homOfLE h₂).op) ≫ (M.presheaf.map (homOfLE h₁).op)).hom s =
     (M.presheaf.map (homOfLE (h₁.trans h₂)).op).hom s
   rw [← M.presheaf.map_comp]
   congr 2
@@ -136,22 +136,23 @@ variable {X Y : Scheme.{u}} {f : Y ⟶ X} [IsLocallyNoetherian X] [IsLocallyNoet
 /-- The section of the relative dualizing module over an affine chart of the source
 corresponding to the trace element of the chart's coordinate-ring map. -/
 def localTraceSection (D : RelativeDualizingModuleData f) (U : X.affineOpens)
-    (V : Y.affineOpens) (hVU : V.1 ≤ f ⁻¹ᵁ U.1) : Γ(D.sheaf, V.1) :=
-  letI : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U V hVU).hom.toAlgebra
-  letI : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
-  letI : IsNoetherianRing Γ(Y, V.1) := IsLocallyNoetherian.component_noetherian V
-  letI : Module.Flat Γ(X, U.1) Γ(Y, V.1) :=
-    RingHom.flat_algebraMap_iff.mp (f.flat_appLE U.2 V.2 hVU)
-  letI : Algebra.QuasiFinite Γ(X, U.1) Γ(Y, V.1) :=
-    RingHom.quasiFinite_algebraMap.mp (LocallyQuasiFinite.quasiFinite_appLE U.2 V.2 hVU)
-  letI F : FiniteOpenFactorization.{u, u, u} Γ(X, U.1) Γ(Y, V.1) :=
+    (V : Y.affineOpens) (hVU : V.val ≤ f ⁻¹ᵁ U.val) : Γ(D.sheaf, V.val) :=
+  letI : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U V hVU).hom.toAlgebra
+  letI : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
+  letI : IsNoetherianRing Γ(Y, V.val) := IsLocallyNoetherian.component_noetherian V
+  letI : Module.Flat Γ(X, U.val) Γ(Y, V.val) :=
+    RingHom.flat_algebraMap_iff.mp (f.flat_appLE U.property V.property hVU)
+  letI : Algebra.QuasiFinite Γ(X, U.val) Γ(Y, V.val) :=
+    RingHom.quasiFinite_algebraMap.mp (LocallyQuasiFinite.quasiFinite_appLE U.property
+        V.property hVU)
+  letI F : FiniteOpenFactorization.{u, u, u} Γ(X, U.val) Γ(Y, V.val) :=
     Classical.choice (D.factorization U V hVU)
   (D.localEquiv U V hVU F).symm (dualizingModule.traceCandidate F)
 
 /-- Two chart sections for chart pairs that are equal agree. -/
 theorem localTraceSection_heq (D : RelativeDualizingModuleData f) (U U' : X.affineOpens)
-    (V V' : Y.affineOpens) (hU : U = U') (hV : V = V') (h : V.1 ≤ f ⁻¹ᵁ U.1)
-    (h' : V'.1 ≤ f ⁻¹ᵁ U'.1) :
+    (V V' : Y.affineOpens) (hU : U = U') (hV : V = V') (h : V.val ≤ f ⁻¹ᵁ U.val)
+    (h' : V'.val ≤ f ⁻¹ᵁ U'.val) :
     HEq (localTraceSection D U V h) (localTraceSection D U' V' h') := by
   cases hU
   cases hV
@@ -161,28 +162,30 @@ theorem localTraceSection_heq (D : RelativeDualizingModuleData f) (U U' : X.affi
 sections over an affine chart of the source with the algebraic relative dualizing module of
 that chart, through any finite-open factorization, the chart section is the trace element. -/
 theorem localEquiv_localTraceSection (D : RelativeDualizingModuleData f) (U : X.affineOpens)
-    (V : Y.affineOpens) (hVU : V.1 ≤ f ⁻¹ᵁ U.1) :
-    letI : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U V hVU).hom.toAlgebra
-    letI : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
-    letI : IsNoetherianRing Γ(Y, V.1) := IsLocallyNoetherian.component_noetherian V
-    letI : Module.Flat Γ(X, U.1) Γ(Y, V.1) :=
-      RingHom.flat_algebraMap_iff.mp (f.flat_appLE U.2 V.2 hVU)
-    letI : Algebra.QuasiFinite Γ(X, U.1) Γ(Y, V.1) :=
-      RingHom.quasiFinite_algebraMap.mp (LocallyQuasiFinite.quasiFinite_appLE U.2 V.2 hVU)
-    ∀ F : FiniteOpenFactorization.{u, u, u} Γ(X, U.1) Γ(Y, V.1),
+    (V : Y.affineOpens) (hVU : V.val ≤ f ⁻¹ᵁ U.val) :
+    letI : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U V hVU).hom.toAlgebra
+    letI : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
+    letI : IsNoetherianRing Γ(Y, V.val) := IsLocallyNoetherian.component_noetherian V
+    letI : Module.Flat Γ(X, U.val) Γ(Y, V.val) :=
+      RingHom.flat_algebraMap_iff.mp (f.flat_appLE U.property V.property hVU)
+    letI : Algebra.QuasiFinite Γ(X, U.val) Γ(Y, V.val) :=
+      RingHom.quasiFinite_algebraMap.mp (LocallyQuasiFinite.quasiFinite_appLE U.property
+          V.property hVU)
+    ∀ F : FiniteOpenFactorization.{u, u, u} Γ(X, U.val) Γ(Y, V.val),
       D.localEquiv U V hVU F (localTraceSection D U V hVU) =
         dualizingModule.traceCandidate F := by
-  let : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U V hVU).hom.toAlgebra
-  let : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
-  let : IsNoetherianRing Γ(Y, V.1) := IsLocallyNoetherian.component_noetherian V
-  let : Module.Flat Γ(X, U.1) Γ(Y, V.1) :=
-    RingHom.flat_algebraMap_iff.mp (f.flat_appLE U.2 V.2 hVU)
-  let : Algebra.QuasiFinite Γ(X, U.1) Γ(Y, V.1) :=
-    RingHom.quasiFinite_algebraMap.mp (LocallyQuasiFinite.quasiFinite_appLE U.2 V.2 hVU)
+  let : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U V hVU).hom.toAlgebra
+  let : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
+  let : IsNoetherianRing Γ(Y, V.val) := IsLocallyNoetherian.component_noetherian V
+  let : Module.Flat Γ(X, U.val) Γ(Y, V.val) :=
+    RingHom.flat_algebraMap_iff.mp (f.flat_appLE U.property V.property hVU)
+  let : Algebra.QuasiFinite Γ(X, U.val) Γ(Y, V.val) :=
+    RingHom.quasiFinite_algebraMap.mp (LocallyQuasiFinite.quasiFinite_appLE U.property
+        V.property hVU)
   intro F
-  let G : FiniteOpenFactorization.{u, u, u} Γ(X, U.1) Γ(Y, V.1) :=
+  let G : FiniteOpenFactorization.{u, u, u} Γ(X, U.val) Γ(Y, V.val) :=
     Classical.choice (D.factorization U V hVU)
-  show D.localEquiv U V hVU F
+  change D.localEquiv U V hVU F
     ((D.localEquiv U V hVU G).symm (dualizingModule.traceCandidate G)) = _
   rw [D.localEquiv_natural U V hVU G F]
   simpa using dualizingModuleEquiv_traceCandidate G F
@@ -190,41 +193,44 @@ theorem localEquiv_localTraceSection (D : RelativeDualizingModuleData f) (U : X.
 /-- **Shrinking the source chart to a principal open.** The chart section of a source chart
 restricts to the chart section of a principal open of it. -/
 theorem localTraceSection_sourceRestrict (D : RelativeDualizingModuleData f)
-    (U : X.affineOpens) (V : Y.affineOpens) (hVU : V.1 ≤ f ⁻¹ᵁ U.1) (g : Γ(Y, V.1)) :
+    (U : X.affineOpens) (V : Y.affineOpens) (hVU : V.val ≤ f ⁻¹ᵁ U.val) (g : Γ(Y, V.val)) :
     restrictₗ D.sheaf (Y.basicOpen_le g) (localTraceSection D U V hVU) =
-      localTraceSection D U ⟨Y.basicOpen g, V.2.basicOpen g⟩ ((Y.basicOpen_le g).trans hVU) := by
-  set W : Y.affineOpens := ⟨Y.basicOpen g, V.2.basicOpen g⟩
-  set hWU : W.1 ≤ f ⁻¹ᵁ U.1 := (Y.basicOpen_le g).trans hVU
-  let : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U V hVU).hom.toAlgebra
-  let : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
-  let : IsNoetherianRing Γ(Y, V.1) := IsLocallyNoetherian.component_noetherian V
-  let : Module.Flat Γ(X, U.1) Γ(Y, V.1) :=
-    RingHom.flat_algebraMap_iff.mp (f.flat_appLE U.2 V.2 hVU)
-  let : Algebra.QuasiFinite Γ(X, U.1) Γ(Y, V.1) :=
-    RingHom.quasiFinite_algebraMap.mp (LocallyQuasiFinite.quasiFinite_appLE U.2 V.2 hVU)
-  let : Algebra Γ(X, U.1) Γ(Y, W.1) := (f.appLE U W hWU).hom.toAlgebra
-  let : Algebra Γ(Y, V.1) Γ(Y, W.1) :=
+      localTraceSection D U ⟨Y.basicOpen g,
+          V.property.basicOpen g⟩ ((Y.basicOpen_le g).trans hVU) := by
+  set W : Y.affineOpens := ⟨Y.basicOpen g, V.property.basicOpen g⟩
+  set hWU : W.val ≤ f ⁻¹ᵁ U.val := (Y.basicOpen_le g).trans hVU
+  let : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U V hVU).hom.toAlgebra
+  let : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
+  let : IsNoetherianRing Γ(Y, V.val) := IsLocallyNoetherian.component_noetherian V
+  let : Module.Flat Γ(X, U.val) Γ(Y, V.val) :=
+    RingHom.flat_algebraMap_iff.mp (f.flat_appLE U.property V.property hVU)
+  let : Algebra.QuasiFinite Γ(X, U.val) Γ(Y, V.val) :=
+    RingHom.quasiFinite_algebraMap.mp (LocallyQuasiFinite.quasiFinite_appLE U.property
+        V.property hVU)
+  let : Algebra Γ(X, U.val) Γ(Y, W.val) := (f.appLE U W hWU).hom.toAlgebra
+  let : Algebra Γ(Y, V.val) Γ(Y, W.val) :=
     (Y.presheaf.map (homOfLE (Y.basicOpen_le g)).op).hom.toAlgebra
-  let : IsNoetherianRing Γ(Y, W.1) := IsLocallyNoetherian.component_noetherian W
-  let : IsLocalization.Away g Γ(Y, W.1) := V.2.isLocalization_basicOpen g
-  let : IsScalarTower Γ(X, U.1) Γ(Y, V.1) Γ(Y, W.1) :=
+  let : IsNoetherianRing Γ(Y, W.val) := IsLocallyNoetherian.component_noetherian W
+  let : IsLocalization.Away g Γ(Y, W.val) := V.property.isLocalization_basicOpen g
+  let : IsScalarTower Γ(X, U.val) Γ(Y, V.val) Γ(Y, W.val) :=
     IsScalarTower.of_algebraMap_eq' (by
-      show (f.appLE U W hWU).hom =
+      change (f.appLE U W hWU).hom =
         ((Y.presheaf.map (homOfLE (Y.basicOpen_le g)).op).hom).comp (f.appLE U V hVU).hom
       rw [← CommRingCat.hom_comp, ← f.appLE_map hVU (homOfLE (Y.basicOpen_le g)).op])
-  let : Module.Flat Γ(Y, V.1) Γ(Y, W.1) := IsLocalization.flat (Γ(Y, W.1)) (Submonoid.powers g)
-  let : Module.Flat Γ(X, U.1) Γ(Y, W.1) :=
-    Module.Flat.trans Γ(X, U.1) Γ(Y, V.1) Γ(Y, W.1)
-  let : Algebra.QuasiFinite Γ(X, U.1) Γ(Y, W.1) :=
+  let : Module.Flat Γ(Y, V.val) Γ(Y,
+      W.val) := IsLocalization.flat (Γ(Y, W.val)) (Submonoid.powers g)
+  let : Module.Flat Γ(X, U.val) Γ(Y, W.val) :=
+    Module.Flat.trans Γ(X, U.val) Γ(Y, V.val) Γ(Y, W.val)
+  let : Algebra.QuasiFinite Γ(X, U.val) Γ(Y, W.val) :=
     Algebra.QuasiFinite.of_isLocalization (Submonoid.powers g)
-  let F : FiniteOpenFactorization.{u, u, u} Γ(X, U.1) Γ(Y, V.1) :=
+  let F : FiniteOpenFactorization.{u, u, u} Γ(X, U.val) Γ(Y, V.val) :=
     Classical.choice (D.factorization U V hVU)
-  let G : FiniteOpenFactorization.{u, u, u} Γ(X, U.1) Γ(Y, W.1) :=
+  let G : FiniteOpenFactorization.{u, u, u} Γ(X, U.val) Γ(Y, W.val) :=
     Classical.choice (D.factorization U W hWU)
-  let : Module Γ(Y, V.1) (dualizingModule G) :=
-    Module.compHom (dualizingModule G) (algebraMap Γ(Y, V.1) Γ(Y, W.1))
-  let : IsScalarTower Γ(Y, V.1) Γ(Y, W.1) (dualizingModule G) :=
-    IsScalarTower.of_compHom Γ(Y, V.1) Γ(Y, W.1) _
+  let : Module Γ(Y, V.val) (dualizingModule G) :=
+    Module.compHom (dualizingModule G) (algebraMap Γ(Y, V.val) Γ(Y, W.val))
+  let : IsScalarTower Γ(Y, V.val) Γ(Y, W.val) (dualizingModule G) :=
+    IsScalarTower.of_compHom Γ(Y, V.val) Γ(Y, W.val) _
   obtain ⟨r, hr, hrestrict, hlocalId⟩ := D.localEquiv_basicOpen U V hVU g F G
   have htrace := isTraceElement_localization.{u, u, u, u, u, u, u, u, u} g F G r hr
     (isTraceElement_traceCandidate F)
@@ -240,40 +246,42 @@ theorem localTraceSection_sourceRestrict (D : RelativeDualizingModuleData f)
 the affine chart of the base is replaced by a principal open of it still containing the image
 of the source chart. -/
 theorem localTraceSection_baseRestrict (D : RelativeDualizingModuleData f)
-    (U : X.affineOpens) (V : Y.affineOpens) (hVU : V.1 ≤ f ⁻¹ᵁ U.1) (a : Γ(X, U.1))
-    (hVa : V.1 ≤ f ⁻¹ᵁ (X.basicOpen a)) :
+    (U : X.affineOpens) (V : Y.affineOpens) (hVU : V.val ≤ f ⁻¹ᵁ U.val) (a : Γ(X, U.val))
+    (hVa : V.val ≤ f ⁻¹ᵁ (X.basicOpen a)) :
     localTraceSection D U V hVU =
-      localTraceSection D ⟨X.basicOpen a, U.2.basicOpen a⟩ V hVa := by
-  set Ua : X.affineOpens := ⟨X.basicOpen a, U.2.basicOpen a⟩
-  let : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U V hVU).hom.toAlgebra
-  let : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
-  let : IsNoetherianRing Γ(Y, V.1) := IsLocallyNoetherian.component_noetherian V
-  let : Module.Flat Γ(X, U.1) Γ(Y, V.1) :=
-    RingHom.flat_algebraMap_iff.mp (f.flat_appLE U.2 V.2 hVU)
-  let : Algebra.QuasiFinite Γ(X, U.1) Γ(Y, V.1) :=
-    RingHom.quasiFinite_algebraMap.mp (LocallyQuasiFinite.quasiFinite_appLE U.2 V.2 hVU)
-  let : Algebra Γ(X, Ua.1) Γ(Y, V.1) := (f.appLE Ua V hVa).hom.toAlgebra
-  let : Algebra Γ(X, U.1) Γ(X, Ua.1) :=
+      localTraceSection D ⟨X.basicOpen a, U.property.basicOpen a⟩ V hVa := by
+  set Ua : X.affineOpens := ⟨X.basicOpen a, U.property.basicOpen a⟩
+  let : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U V hVU).hom.toAlgebra
+  let : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
+  let : IsNoetherianRing Γ(Y, V.val) := IsLocallyNoetherian.component_noetherian V
+  let : Module.Flat Γ(X, U.val) Γ(Y, V.val) :=
+    RingHom.flat_algebraMap_iff.mp (f.flat_appLE U.property V.property hVU)
+  let : Algebra.QuasiFinite Γ(X, U.val) Γ(Y, V.val) :=
+    RingHom.quasiFinite_algebraMap.mp (LocallyQuasiFinite.quasiFinite_appLE U.property
+        V.property hVU)
+  let : Algebra Γ(X, Ua.val) Γ(Y, V.val) := (f.appLE Ua V hVa).hom.toAlgebra
+  let : Algebra Γ(X, U.val) Γ(X, Ua.val) :=
     (X.presheaf.map (homOfLE (X.basicOpen_le a)).op).hom.toAlgebra
-  let : IsNoetherianRing Γ(X, Ua.1) := IsLocallyNoetherian.component_noetherian Ua
-  let : IsLocalization.Away a Γ(X, Ua.1) := U.2.isLocalization_basicOpen a
-  let : IsScalarTower Γ(X, U.1) Γ(X, Ua.1) Γ(Y, V.1) :=
+  let : IsNoetherianRing Γ(X, Ua.val) := IsLocallyNoetherian.component_noetherian Ua
+  let : IsLocalization.Away a Γ(X, Ua.val) := U.property.isLocalization_basicOpen a
+  let : IsScalarTower Γ(X, U.val) Γ(X, Ua.val) Γ(Y, V.val) :=
     IsScalarTower.of_algebraMap_eq' (by
-      show (f.appLE U V hVU).hom =
+      change (f.appLE U V hVU).hom =
         ((f.appLE Ua V hVa).hom).comp
           (X.presheaf.map (homOfLE (X.basicOpen_le a)).op).hom
       rw [← CommRingCat.hom_comp, f.map_appLE hVa (homOfLE (X.basicOpen_le a)).op])
-  let : Module.Flat Γ(X, U.1) Γ(X, Ua.1) :=
-    IsLocalization.flat (Γ(X, Ua.1)) (Submonoid.powers a)
-  let : Algebra.QuasiFinite Γ(X, U.1) Γ(X, Ua.1) :=
+  let : Module.Flat Γ(X, U.val) Γ(X, Ua.val) :=
+    IsLocalization.flat (Γ(X, Ua.val)) (Submonoid.powers a)
+  let : Algebra.QuasiFinite Γ(X, U.val) Γ(X, Ua.val) :=
     Algebra.QuasiFinite.of_isLocalization (Submonoid.powers a)
-  let : Module.Flat Γ(X, Ua.1) Γ(Y, V.1) :=
-    RingHom.flat_algebraMap_iff.mp (f.flat_appLE Ua.2 V.2 hVa)
-  let : Algebra.QuasiFinite Γ(X, Ua.1) Γ(Y, V.1) :=
-    RingHom.quasiFinite_algebraMap.mp (LocallyQuasiFinite.quasiFinite_appLE Ua.2 V.2 hVa)
-  let F : FiniteOpenFactorization.{u, u, u} Γ(X, U.1) Γ(Y, V.1) :=
+  let : Module.Flat Γ(X, Ua.val) Γ(Y, V.val) :=
+    RingHom.flat_algebraMap_iff.mp (f.flat_appLE Ua.property V.property hVa)
+  let : Algebra.QuasiFinite Γ(X, Ua.val) Γ(Y, V.val) :=
+    RingHom.quasiFinite_algebraMap.mp (LocallyQuasiFinite.quasiFinite_appLE Ua.property
+        V.property hVa)
+  let F : FiniteOpenFactorization.{u, u, u} Γ(X, U.val) Γ(Y, V.val) :=
     Classical.choice (D.factorization U V hVU)
-  let G : FiniteOpenFactorization.{u, u, u} Γ(X, Ua.1) Γ(Y, V.1) :=
+  let G : FiniteOpenFactorization.{u, u, u} Γ(X, Ua.val) Γ(Y, V.val) :=
     Classical.choice (D.factorization Ua V hVa)
   have hF := isTraceElement_of_isLocalization_away a F G
     (dualizingModule.traceCandidate G) (isTraceElement_traceCandidate G)
@@ -291,40 +299,40 @@ theorem localTraceSection_baseRestrict (D : RelativeDualizingModuleData f)
 /-- **The chart sections agree on overlaps.** -/
 theorem isCompatible_localTraceSection (D : RelativeDualizingModuleData f) :
     TopCat.Presheaf.IsCompatible D.sheaf.presheaf
-      (fun p : AffineChartPair f => ((p.1).2).1)
-      (fun p => localTraceSection D (p.1).1 (p.1).2 p.2) := by
+      (fun p : AffineChartPair f => ((p.val).2).val)
+      (fun p => localTraceSection D (p.val).1 (p.val).2 p.property) := by
   intro p q
   obtain ⟨⟨U₁, V₁⟩, hV₁U₁⟩ := p
   obtain ⟨⟨U₂, V₂⟩, hV₂U₂⟩ := q
   refine (Scheme.Modules.isSheaf D.sheaf).section_ext ?_
   intro y hy
-  obtain ⟨hy₁, hy₂⟩ : y ∈ V₁.1 ∧ y ∈ V₂.1 := hy
+  obtain ⟨hy₁, hy₂⟩ : y ∈ V₁.val ∧ y ∈ V₂.val := hy
   -- Step 1: a common principal open of the two base charts around the image of `y`.
   obtain ⟨a₁, a₂, ha, hya⟩ :=
-    exists_basicOpen_le_affine_inter U₁.2 U₂.2 (f.base y) ⟨hV₁U₁ hy₁, hV₂U₂ hy₂⟩
-  set Ua₁ : X.affineOpens := ⟨X.basicOpen a₁, U₁.2.basicOpen a₁⟩ with hUa₁
-  set Ua₂ : X.affineOpens := ⟨X.basicOpen a₂, U₂.2.basicOpen a₂⟩ with hUa₂
+    exists_basicOpen_le_affine_inter U₁.property U₂.property (f.base y) ⟨hV₁U₁ hy₁, hV₂U₂ hy₂⟩
+  set Ua₁ : X.affineOpens := ⟨X.basicOpen a₁, U₁.property.basicOpen a₁⟩ with hUa₁
+  set Ua₂ : X.affineOpens := ⟨X.basicOpen a₂, U₂.property.basicOpen a₂⟩ with hUa₂
   have hUa : Ua₁ = Ua₂ := Subtype.ext ha
-  have hyUa : y ∈ f ⁻¹ᵁ Ua₁.1 := hya
+  have hyUa : y ∈ f ⁻¹ᵁ Ua₁.val := hya
   -- Step 2: a principal open of the first source chart inside the second and over `Ua₁`.
-  obtain ⟨g, hg, hyg⟩ := V₁.2.exists_basicOpen_le
-    ⟨y, show y ∈ V₂.1 ⊓ f ⁻¹ᵁ Ua₁.1 from ⟨hy₂, hyUa⟩⟩ hy₁
-  set W₁ : Y.affineOpens := ⟨Y.basicOpen g, V₁.2.basicOpen g⟩ with hW₁
-  have hW₁V₁ : W₁.1 ≤ V₁.1 := Y.basicOpen_le g
-  have hW₁V₂ : W₁.1 ≤ V₂.1 := hg.trans inf_le_left
-  have hW₁Ua₁ : W₁.1 ≤ f ⁻¹ᵁ Ua₁.1 := hg.trans inf_le_right
+  obtain ⟨g, hg, hyg⟩ := V₁.property.exists_basicOpen_le
+    ⟨y, show y ∈ V₂.val ⊓ f ⁻¹ᵁ Ua₁.val from ⟨hy₂, hyUa⟩⟩ hy₁
+  set W₁ : Y.affineOpens := ⟨Y.basicOpen g, V₁.property.basicOpen g⟩ with hW₁
+  have hW₁V₁ : W₁.val ≤ V₁.val := Y.basicOpen_le g
+  have hW₁V₂ : W₁.val ≤ V₂.val := hg.trans inf_le_left
+  have hW₁Ua₁ : W₁.val ≤ f ⁻¹ᵁ Ua₁.val := hg.trans inf_le_right
   -- Step 3: a common principal open of `W₁` and of the second source chart around `y`.
-  obtain ⟨b₁, b₂, hb, hyb⟩ := exists_basicOpen_le_affine_inter W₁.2 V₂.2 y ⟨hyg, hy₂⟩
-  set T₁ : Y.affineOpens := ⟨Y.basicOpen b₁, W₁.2.basicOpen b₁⟩ with hT₁
-  set T₂ : Y.affineOpens := ⟨Y.basicOpen b₂, V₂.2.basicOpen b₂⟩ with hT₂
+  obtain ⟨b₁, b₂, hb, hyb⟩ := exists_basicOpen_le_affine_inter W₁.property V₂.property y ⟨hyg, hy₂⟩
+  set T₁ : Y.affineOpens := ⟨Y.basicOpen b₁, W₁.property.basicOpen b₁⟩ with hT₁
+  set T₂ : Y.affineOpens := ⟨Y.basicOpen b₂, V₂.property.basicOpen b₂⟩ with hT₂
   have hT : T₁ = T₂ := Subtype.ext hb
-  have hT₁W₁ : T₁.1 ≤ W₁.1 := Y.basicOpen_le b₁
-  have hT₁V₁ : T₁.1 ≤ V₁.1 := hT₁W₁.trans hW₁V₁
-  have hT₂V₂ : T₂.1 ≤ V₂.1 := Y.basicOpen_le b₂
-  have hT₁Ua₁ : T₁.1 ≤ f ⁻¹ᵁ Ua₁.1 := hT₁W₁.trans hW₁Ua₁
-  have hT₂Ua₂ : T₂.1 ≤ f ⁻¹ᵁ Ua₂.1 := by rwa [← hT, ← hUa]
-  have hT₁V₂ : T₁.1 ≤ V₂.1 := by rwa [hT]
-  refine ⟨T₁.1, le_inf hT₁V₁ hT₁V₂, hyb, ?_⟩
+  have hT₁W₁ : T₁.val ≤ W₁.val := Y.basicOpen_le b₁
+  have hT₁V₁ : T₁.val ≤ V₁.val := hT₁W₁.trans hW₁V₁
+  have hT₂V₂ : T₂.val ≤ V₂.val := Y.basicOpen_le b₂
+  have hT₁Ua₁ : T₁.val ≤ f ⁻¹ᵁ Ua₁.val := hT₁W₁.trans hW₁Ua₁
+  have hT₂Ua₂ : T₂.val ≤ f ⁻¹ᵁ Ua₂.val := by rwa [← hT, ← hUa]
+  have hT₁V₂ : T₁.val ≤ V₂.val := by rwa [hT]
+  refine ⟨T₁.val, le_inf hT₁V₁ hT₁V₂, hyb, ?_⟩
   -- The first chart section restricted to `T₁` is the chart section of `(Ua₁, T₁)`.
   have hRestr₁ : restrictₗ D.sheaf hT₁V₁ (localTraceSection D U₁ V₁ hV₁U₁) =
       localTraceSection D Ua₁ T₁ hT₁Ua₁ := by
@@ -343,7 +351,7 @@ theorem isCompatible_localTraceSection (D : RelativeDualizingModuleData f) :
       ((localTraceSection_heq D Ua₁ Ua₂ T₁ T₂ hUa hT hT₁Ua₁ hT₂Ua₂).trans
         (heq_of_eq hRestr₂).symm)).trans
       (restrictₗ_heq_of_eq D.sheaf hb hT₁V₂ hT₂V₂ (localTraceSection D U₂ V₂ hV₂U₂)).symm
-  show restrictₗ D.sheaf (le_inf hT₁V₁ hT₁V₂)
+  change restrictₗ D.sheaf (le_inf hT₁V₁ hT₁V₂)
       (restrictₗ D.sheaf inf_le_left (localTraceSection D U₁ V₁ hV₁U₁)) =
     restrictₗ D.sheaf (le_inf hT₁V₁ hT₁V₂)
       (restrictₗ D.sheaf inf_le_right (localTraceSection D U₂ V₂ hV₂U₂))
@@ -358,22 +366,22 @@ the source by the source charts of the chart pairs. -/
 def relativeTraceSection (D : RelativeDualizingModuleData f) : Γ(D.sheaf, ⊤) :=
   (TopCat.Sheaf.existsUnique_gluing'
     (⟨D.sheaf.presheaf, D.sheaf.isSheaf⟩ : TopCat.Sheaf Ab (Y : TopCat.{u}))
-    (fun p : AffineChartPair f => ((p.1).2).1) ⊤ (fun _ => homOfLE le_top)
+    (fun p : AffineChartPair f => ((p.val).2).val) ⊤ (fun _ => homOfLE le_top)
     (le_of_eq (iSup_affineChartPair_eq_top f).symm)
-    (fun p => localTraceSection D (p.1).1 (p.1).2 p.2)
+    (fun p => localTraceSection D (p.val).1 (p.val).2 p.property)
     (isCompatible_localTraceSection D)).exists.choose
 
 /-- The relative trace section restricts to the chart section on the source chart of every
 chart pair. -/
 theorem restrictₗ_relativeTraceSection (D : RelativeDualizingModuleData f)
-    (U : X.affineOpens) (V : Y.affineOpens) (hVU : V.1 ≤ f ⁻¹ᵁ U.1) :
-    restrictₗ D.sheaf (le_top : V.1 ≤ ⊤) (relativeTraceSection D) =
+    (U : X.affineOpens) (V : Y.affineOpens) (hVU : V.val ≤ f ⁻¹ᵁ U.val) :
+    restrictₗ D.sheaf (le_top : V.val ≤ ⊤) (relativeTraceSection D) =
       localTraceSection D U V hVU :=
   (TopCat.Sheaf.existsUnique_gluing'
     (⟨D.sheaf.presheaf, D.sheaf.isSheaf⟩ : TopCat.Sheaf Ab (Y : TopCat.{u}))
-    (fun p : AffineChartPair f => ((p.1).2).1) ⊤ (fun _ => homOfLE le_top)
+    (fun p : AffineChartPair f => ((p.val).2).val) ⊤ (fun _ => homOfLE le_top)
     (le_of_eq (iSup_affineChartPair_eq_top f).symm)
-    (fun p => localTraceSection D (p.1).1 (p.1).2 p.2)
+    (fun p => localTraceSection D (p.val).1 (p.val).2 p.property)
     (isCompatible_localTraceSection D)).exists.choose_spec ⟨(U, V), hVU⟩
 
 /-- **Stacks Project, Tag 0BVJ.** On every pair of affine opens `Spec B = V ⊆ Y`,
@@ -382,17 +390,18 @@ theorem restrictₗ_relativeTraceSection (D : RelativeDualizingModuleData f)
 the sections over `V` with `ω_{B/A}`. -/
 @[stacks 0BVJ]
 theorem localEquiv_relativeTraceSection (D : RelativeDualizingModuleData f)
-    (U : X.affineOpens) (V : Y.affineOpens) (hVU : V.1 ≤ f ⁻¹ᵁ U.1) :
-    letI : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U V hVU).hom.toAlgebra
-    letI : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
-    letI : IsNoetherianRing Γ(Y, V.1) := IsLocallyNoetherian.component_noetherian V
-    letI : Module.Flat Γ(X, U.1) Γ(Y, V.1) :=
-      RingHom.flat_algebraMap_iff.mp (f.flat_appLE U.2 V.2 hVU)
-    letI : Algebra.QuasiFinite Γ(X, U.1) Γ(Y, V.1) :=
-      RingHom.quasiFinite_algebraMap.mp (LocallyQuasiFinite.quasiFinite_appLE U.2 V.2 hVU)
-    ∀ F : FiniteOpenFactorization.{u, u, u} Γ(X, U.1) Γ(Y, V.1),
+    (U : X.affineOpens) (V : Y.affineOpens) (hVU : V.val ≤ f ⁻¹ᵁ U.val) :
+    letI : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U V hVU).hom.toAlgebra
+    letI : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
+    letI : IsNoetherianRing Γ(Y, V.val) := IsLocallyNoetherian.component_noetherian V
+    letI : Module.Flat Γ(X, U.val) Γ(Y, V.val) :=
+      RingHom.flat_algebraMap_iff.mp (f.flat_appLE U.property V.property hVU)
+    letI : Algebra.QuasiFinite Γ(X, U.val) Γ(Y, V.val) :=
+      RingHom.quasiFinite_algebraMap.mp (LocallyQuasiFinite.quasiFinite_appLE U.property
+          V.property hVU)
+    ∀ F : FiniteOpenFactorization.{u, u, u} Γ(X, U.val) Γ(Y, V.val),
       D.localEquiv U V hVU F
-          (restrictₗ D.sheaf (le_top : V.1 ≤ ⊤) (relativeTraceSection D)) =
+          (restrictₗ D.sheaf (le_top : V.val ≤ ⊤) (relativeTraceSection D)) =
         dualizingModule.traceCandidate F := by
   rw [restrictₗ_relativeTraceSection D U V hVU]
   exact localEquiv_localTraceSection D U V hVU
@@ -401,32 +410,33 @@ theorem localEquiv_relativeTraceSection (D : RelativeDualizingModuleData f)
 restricting to the trace element of every affine chart. -/
 theorem existsUnique_relativeTraceSection (D : RelativeDualizingModuleData f) :
     ∃! τ : Γ(D.sheaf, ⊤),
-      ∀ (U : X.affineOpens) (V : Y.affineOpens) (hVU : V.1 ≤ f ⁻¹ᵁ U.1),
-        letI : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U V hVU).hom.toAlgebra
-        letI : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
-        letI : IsNoetherianRing Γ(Y, V.1) := IsLocallyNoetherian.component_noetherian V
-        letI : Module.Flat Γ(X, U.1) Γ(Y, V.1) :=
-          RingHom.flat_algebraMap_iff.mp (f.flat_appLE U.2 V.2 hVU)
-        letI : Algebra.QuasiFinite Γ(X, U.1) Γ(Y, V.1) :=
+      ∀ (U : X.affineOpens) (V : Y.affineOpens) (hVU : V.val ≤ f ⁻¹ᵁ U.val),
+        letI : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U V hVU).hom.toAlgebra
+        letI : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
+        letI : IsNoetherianRing Γ(Y, V.val) := IsLocallyNoetherian.component_noetherian V
+        letI : Module.Flat Γ(X, U.val) Γ(Y, V.val) :=
+          RingHom.flat_algebraMap_iff.mp (f.flat_appLE U.property V.property hVU)
+        letI : Algebra.QuasiFinite Γ(X, U.val) Γ(Y, V.val) :=
           RingHom.quasiFinite_algebraMap.mp
-            (LocallyQuasiFinite.quasiFinite_appLE U.2 V.2 hVU)
-        ∀ F : FiniteOpenFactorization.{u, u, u} Γ(X, U.1) Γ(Y, V.1),
-          D.localEquiv U V hVU F (restrictₗ D.sheaf (le_top : V.1 ≤ ⊤) τ) =
+            (LocallyQuasiFinite.quasiFinite_appLE U.property V.property hVU)
+        ∀ F : FiniteOpenFactorization.{u, u, u} Γ(X, U.val) Γ(Y, V.val),
+          D.localEquiv U V hVU F (restrictₗ D.sheaf (le_top : V.val ≤ ⊤) τ) =
             dualizingModule.traceCandidate F := by
   refine ⟨relativeTraceSection D, localEquiv_relativeTraceSection D, fun τ hτ => ?_⟩
   refine TopCat.Sheaf.eq_of_locally_eq'
     (⟨D.sheaf.presheaf, D.sheaf.isSheaf⟩ : TopCat.Sheaf Ab (Y : TopCat.{u}))
-    (fun p : AffineChartPair f => ((p.1).2).1) ⊤ (fun _ => homOfLE le_top)
+    (fun p : AffineChartPair f => ((p.val).2).val) ⊤ (fun _ => homOfLE le_top)
     (le_of_eq (iSup_affineChartPair_eq_top f).symm) _ _ fun p => ?_
   obtain ⟨⟨U, V⟩, hVU⟩ := p
-  let : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U V hVU).hom.toAlgebra
-  let : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
-  let : IsNoetherianRing Γ(Y, V.1) := IsLocallyNoetherian.component_noetherian V
-  let : Module.Flat Γ(X, U.1) Γ(Y, V.1) :=
-    RingHom.flat_algebraMap_iff.mp (f.flat_appLE U.2 V.2 hVU)
-  let : Algebra.QuasiFinite Γ(X, U.1) Γ(Y, V.1) :=
-    RingHom.quasiFinite_algebraMap.mp (LocallyQuasiFinite.quasiFinite_appLE U.2 V.2 hVU)
-  let F : FiniteOpenFactorization.{u, u, u} Γ(X, U.1) Γ(Y, V.1) :=
+  let : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U V hVU).hom.toAlgebra
+  let : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
+  let : IsNoetherianRing Γ(Y, V.val) := IsLocallyNoetherian.component_noetherian V
+  let : Module.Flat Γ(X, U.val) Γ(Y, V.val) :=
+    RingHom.flat_algebraMap_iff.mp (f.flat_appLE U.property V.property hVU)
+  let : Algebra.QuasiFinite Γ(X, U.val) Γ(Y, V.val) :=
+    RingHom.quasiFinite_algebraMap.mp (LocallyQuasiFinite.quasiFinite_appLE U.property
+        V.property hVU)
+  let F : FiniteOpenFactorization.{u, u, u} Γ(X, U.val) Γ(Y, V.val) :=
     Classical.choice (D.factorization U V hVU)
   refine (D.localEquiv U V hVU F).injective ?_
   exact (hτ U V hVU F).trans (localEquiv_relativeTraceSection D U V hVU F).symm

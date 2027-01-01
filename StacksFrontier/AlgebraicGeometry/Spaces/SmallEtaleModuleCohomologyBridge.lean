@@ -59,22 +59,6 @@ in `Type u`.
   projection spelling: instance search unfolds neither the projection nor the `def`
   `AlgebraicGeometry.Space.smallEtaleRingedSite`, while the ascription is checked at default
   transparency and goes through.
-* `attribute [local instance 5000] SheafOfModules.instAbelian` is required, and is the whole of
-  what used to be recorded here as an irreducible universe clash on the module side.  No
-  universe constraint has to be relaxed.  The tree's own global instance
-  `Stacks.Cohomology.SiteModules.moduleSheavesAbelian`
-  (`StacksFrontier/CategoryTheory/Sites/Cohomology/Modules/CohomologyOfModules.lean`) states
-  `Abelian (SheafOfModules.{max u v r w} O)` for a site with objects in `Type u` and morphisms
-  in `Type v`; being declared after Mathlib's `SheafOfModules.instAbelian` at the same priority
-  it is tried first, and it pins the module universe to `max (u + 1) u ?w`, which is at least
-  `u + 1` and so can never be the `u` this site's modules live in.  Instance search then
-  reports `stuck at solving universe constraint  max (u + 1) ?w =?= u`, and the same instance
-  blocks `EnoughInjectives`, `HasInjectiveResolutions` and `IsGrothendieckAbelian` downstream of
-  it.  Raising `SheafOfModules.instAbelian` above it is what nineteen other modules of this tree
-  do, among them `StacksFrontier/AlgebraicGeometry/Spaces/ModulesGlobalSections.lean` and
-  `StacksFrontier/AlgebraicGeometry/Spaces/AffineHigherPushforwardVanishing.lean`, and with it in
-  force the module universe stays pinned at `u` *and* the abelian-sheaf `Ext` datum may sit in
-  the same statement.
 
 The two sheafification instances at the unsliced projection spelling that this file used to
 restate are `AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify` and
@@ -91,12 +75,13 @@ a vanishing of abelian sheaf cohomology into a vanishing of module-valued cohomo
 * [Stacks Project, Tag 03F9](https://stacks.math.columbia.edu/tag/03F9)
 * [Stacks Project, Tag 072W](https://stacks.math.columbia.edu/tag/072W)
 -/
+
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 open Stacks.SheafOfModules.Tensor (ringSheaf)
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u w
 

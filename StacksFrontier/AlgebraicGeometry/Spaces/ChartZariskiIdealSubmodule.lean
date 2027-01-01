@@ -67,7 +67,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 Zariski open: restricting a regular function on `W` to a smaller open `W'` and then comparing
 scalars is the same as comparing scalars and then restricting along the morphism of étale charts
 which the inclusion induces. -/
-theorem chartSectionsRingHom_restrict (A : SmallEtale B S hS X.1)
+theorem chartSectionsRingHom_restrict (A : SmallEtale B S hS X.obj)
     {W' W : (chartScheme A).Opens} (f : W' ⟶ W)
     (r : (chartScheme A).ringCatSheaf.obj.obj (op W)) :
     chartSectionsRingHom B S hS X A W'
@@ -86,7 +86,7 @@ variable (N : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
 /-- A regular function on a Zariski open `W` of the chart's scheme lies in
 `AlgebraicGeometry.Space.openChartIdeal` exactly when the comparison of scalars carries it into
 the ideal of sections of `N` over the étale chart which `W` cuts out. -/
-theorem mem_openChartIdeal_iff_chartSectionsRingHom_mem (A : SmallEtale B S hS X.1)
+theorem mem_openChartIdeal_iff_chartSectionsRingHom_mem (A : SmallEtale B S hS X.obj)
     (W : (chartScheme A).Opens)
     (r : Γ(chartScheme A, W)) :
     r ∈ openChartIdeal B S hS X N A W ↔
@@ -100,7 +100,7 @@ theorem mem_openChartIdeal_iff_chartSectionsRingHom_mem (A : SmallEtale B S hS X
 
 /-- The ideal `AlgebraicGeometry.Space.openChartIdeal` which a Zariski open of the chart's scheme
 inherits from `N` is stable under restriction. -/
-theorem mem_openChartIdeal_restrict (A : SmallEtale B S hS X.1)
+theorem mem_openChartIdeal_restrict (A : SmallEtale B S hS X.obj)
     {W' W : (chartScheme A).Opens} (f : W' ⟶ W) (r : Γ(chartScheme A, W))
     (hr : r ∈ openChartIdeal B S hS X N A W) :
     ((chartScheme A).ringCatSheaf.obj.map f.op).hom r ∈ openChartIdeal B S hS X N A W' := by
@@ -112,7 +112,7 @@ theorem mem_openChartIdeal_restrict (A : SmallEtale B S hS X.1)
 /-- If the restriction of a regular function `r` on `W` to a smaller open `W'` lies in the
 inherited ideal there, then the comparison of scalars of `r`, restricted along the induced
 morphism of étale charts, is a section of `N`. -/
-theorem chartSectionsRingHom_restrict_mem (A : SmallEtale B S hS X.1)
+theorem chartSectionsRingHom_restrict_mem (A : SmallEtale B S hS X.obj)
     {W' W : (chartScheme A).Opens} (f : W' ⟶ W) (r : Γ(chartScheme A, W))
     (hr : ((chartScheme A).ringCatSheaf.obj.map f.op).hom r ∈
       openChartIdeal B S hS X N A W') :
@@ -130,7 +130,7 @@ submodule of `𝒪_A`. Its ideal of sections over a Zariski open `W` of the char
 `AlgebraicGeometry.Space.openChartIdeal`: the ideal of sections of `N` over the étale chart which
 `W` cuts out, pulled back along the comparison of scalars
 `AlgebraicGeometry.Space.chartSectionsRingHom`. -/
-noncomputable def chartZariskiIdealSheaf (A : SmallEtale B S hS X.1) :
+noncomputable def chartZariskiIdealSheaf (A : SmallEtale B S hS X.obj) :
     (SheafOfModules.unit (chartScheme A).ringCatSheaf).Submodule where
   obj W := openChartIdeal B S hS X N A W.unop
   map g := fun r hr => mem_openChartIdeal_restrict B S hS X N A g.unop r hr
@@ -145,7 +145,7 @@ noncomputable def chartZariskiIdealSheaf (A : SmallEtale B S hS X.1) :
 
 /-- The ideal of sections of the Zariski restriction over a Zariski open of the chart's scheme is
 `AlgebraicGeometry.Space.openChartIdeal`. -/
-theorem chartZariskiIdealSheaf_obj (A : SmallEtale B S hS X.1)
+theorem chartZariskiIdealSheaf_obj (A : SmallEtale B S hS X.obj)
     (W : (chartScheme A).Opens) :
     (chartZariskiIdealSheaf B S hS X N A).toSubmodule.obj (op W) =
       openChartIdeal B S hS X N A W :=
@@ -154,7 +154,7 @@ theorem chartZariskiIdealSheaf_obj (A : SmallEtale B S hS X.1)
 /-- A regular function on a Zariski open `W` of the chart's scheme is a section of the
 restriction exactly when the comparison of scalars carries it into the sections of `N` over the
 étale chart which `W` cuts out. -/
-theorem mem_chartZariskiIdealSheaf_iff (A : SmallEtale B S hS X.1)
+theorem mem_chartZariskiIdealSheaf_iff (A : SmallEtale B S hS X.obj)
     (W : (chartScheme A).Opens) (r : Γ(chartScheme A, W)) :
     r ∈ (chartZariskiIdealSheaf B S hS X N A).toSubmodule.obj (op W) ↔
       chartSectionsRingHom B S hS X A W r ∈
@@ -165,7 +165,7 @@ theorem mem_chartZariskiIdealSheaf_iff (A : SmallEtale B S hS X.1)
 `AlgebraicGeometry.Scheme.IdealSheafData.unitSubmodule` cut out by the chart ideal data
 `AlgebraicGeometry.Space.idealSheafDataOfChart`. -/
 theorem chartZariskiIdealSheaf_eq_unitSubmodule_idealSheafDataOfChart
-    (hN : IsCartesianOnAffineCharts N.toSheafOfModules) (A : SmallEtale B S hS X.1) :
+    (hN : IsCartesianOnAffineCharts N.toSheafOfModules) (A : SmallEtale B S hS X.obj) :
     chartZariskiIdealSheaf B S hS X N A =
       (idealSheafDataOfChart B S hS X N hN A).unitSubmodule :=
   eq_unitSubmodule_idealSheafDataOfChart_of_obj_affine B S hS X N hN A

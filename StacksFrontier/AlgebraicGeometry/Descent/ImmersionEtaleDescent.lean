@@ -352,7 +352,7 @@ noncomputable def invariantLocallyClosedSubschemeEquiv_of_isAlgebraicSpace
     (hX : IsAlgebraicSpace B S hS X) :
     {e : InvariantLocallyClosedSubscheme B S hS hs ≃
       LocallyClosedQuotientSubspace B S hS (X := X) //
-      ∀ Z, ((e Z).1.preimage φ) = subschemePoints B S hS Z.1} :=
+      ∀ Z, ((e Z).val.preimage φ) = subschemePoints B S hS Z.val} :=
   invariantLocallyClosedSubschemeEquiv B S hS hs he
     (isEffectiveDescentAlongSurjectiveEtale_isImmersion B S hS) hX
 
@@ -366,8 +366,8 @@ This is `AlgebraicGeometry.Space.closed_iff` with its hypothesis `hdesc` supplie
 theorem closed_iff_of_isAlgebraicSpace (hX : IsAlgebraicSpace B S hS X)
     (Z : InvariantLocallyClosedSubscheme B S hS hs) :
     IsClosedSubspace B S hS
-        ((invariantLocallyClosedSubschemeEquiv_of_isAlgebraicSpace B S hS hs he hX).1 Z).1 ↔
-      _root_.AlgebraicGeometry.IsClosedImmersion Z.1.arrow :=
+        ((invariantLocallyClosedSubschemeEquiv_of_isAlgebraicSpace B S hS hs he hX).val Z).val ↔
+      _root_.AlgebraicGeometry.IsClosedImmersion Z.val.arrow :=
   closed_iff B S hS hs he
     (isEffectiveDescentAlongSurjectiveEtale_isImmersion B S hS) hX Z
 
@@ -381,8 +381,8 @@ This is `AlgebraicGeometry.Space.open_iff` with its hypothesis `hdesc` supplied 
 theorem open_iff_of_isAlgebraicSpace (hX : IsAlgebraicSpace B S hS X)
     (Z : InvariantLocallyClosedSubscheme B S hS hs) :
     IsOpenSubspace B S hS
-        ((invariantLocallyClosedSubschemeEquiv_of_isAlgebraicSpace B S hS hs he hX).1 Z).1 ↔
-      _root_.AlgebraicGeometry.IsOpenImmersion Z.1.arrow :=
+        ((invariantLocallyClosedSubschemeEquiv_of_isAlgebraicSpace B S hS hs he hX).val Z).val ↔
+      _root_.AlgebraicGeometry.IsOpenImmersion Z.val.arrow :=
   open_iff B S hS hs he
     (isEffectiveDescentAlongSurjectiveEtale_isImmersion B S hS) hX Z
 

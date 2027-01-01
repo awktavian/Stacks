@@ -273,7 +273,7 @@ theorem isInvertible_restrict_sup {X : Scheme.{u}} (M : X.Modules) (U W : X.Open
     (fun b : Bool => cond b ((U ⊔ W : X.Opens).ι ⁻¹ᵁ W) ((U ⊔ W : X.Opens).ι ⁻¹ᵁ U)) ?_ ?_
   · refine eq_top_iff.mpr fun y _ => ?_
     rw [TopologicalSpace.Opens.mem_iSup]
-    rcases y.2 with h | h
+    rcases y.property with h | h
     exacts [⟨false, h⟩, ⟨true, h⟩]
   · have key : ∀ V : X.Opens, V ≤ U ⊔ W →
         AlgebraicGeometry.SheafOfModules.IsInvertible V.toScheme.sheaf.obj
@@ -307,7 +307,7 @@ theorem exists_isInvertible_restrict_iso [IsNoetherian X] (U : X.Opens) (N : X.M
       AlgebraicGeometry.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property N' ∧
         Nonempty (N.restrict U.ι ≅ N'.restrict U.ι) := by
   revert N hUFD hN
-  refine IsWellFounded.induction (α := X.Opens) (· > ·)
+  refine WellFoundedGT.induction (α := X.Opens)
     (motive := fun V => ∀ N : X.Modules,
       (∀ x : X, x ∉ V → UniqueFactorizationMonoid (X.presheaf.stalk x)) →
       AlgebraicGeometry.SheafOfModules.IsInvertible V.toScheme.sheaf.obj

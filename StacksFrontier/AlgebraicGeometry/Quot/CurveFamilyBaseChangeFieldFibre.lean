@@ -41,6 +41,9 @@ the vanishing `H^i(X_s, 𝒪_{X_s}) = 0` for `i ≥ 2` used in the proof of Stac
 * [Stacks Project, Tag 04NS](https://stacks.math.columbia.edu/tag/04NS)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -91,7 +94,6 @@ def baseChangeHom (X : CurveFamily B hZ) {V : BigFppfOver B integerBase hZ} (g :
   totalMap := ObjectProperty.homMk (pullback.fst X.toBase.hom (schemeSpaceMap g).hom)
   cartesian := AlgebraicSpaces.isPullback_fiberProduct B integerBase hZ X.toBase (schemeSpaceMap g)
 
-attribute [local instance 5000] SheafOfModules.instAbelian in
 attribute [local instance] Space.hasInjectiveResolutions_modules Space.enoughInjectives_modules in
 /-- **The cohomology of a fibre of a family of curves over a field stops in degree one.** For a
 family `f : X → S`, a field-valued point `Spec k → S` and a quasi-coherent module `𝓜` on the fibre
@@ -100,15 +102,15 @@ base change of `X` to the affine Noetherian one-point scheme `Spec k`. -/
 theorem isZero_rightDerived_globalSectionsFunctor_fiberProduct_fieldValuedPoint
     (X : CurveFamily B hZ) (p : Space.FieldValuedPoint B integerBase hZ (schemeSpace X.base).obj)
     (M : Space.Modules.{u, u} B integerBase hZ
-      (AlgebraicSpaces.fiberProduct B integerBase hZ X.toBase (schemeSpaceMap p.value)).1
-      (AlgebraicSpaces.fiberProduct B integerBase hZ X.toBase (schemeSpaceMap p.value)).2)
+      (AlgebraicSpaces.fiberProduct B integerBase hZ X.toBase (schemeSpaceMap p.value)).obj
+      (AlgebraicSpaces.fiberProduct B integerBase hZ X.toBase (schemeSpaceMap p.value)).property)
     (hM : M.IsQuasicoherentOnSite) {q : ℕ} (hq : 2 ≤ q) :
     IsZero (((globalSectionsFunctor.{u + 1, u, u, u}
       (Stacks.SheafOfModules.Tensor.ringSheaf
         (Space.smallEtaleRingedSite B integerBase hZ
-          (AlgebraicSpaces.fiberProduct B integerBase hZ X.toBase (schemeSpaceMap p.value)).1
+          (AlgebraicSpaces.fiberProduct B integerBase hZ X.toBase (schemeSpaceMap p.value)).obj
           (AlgebraicSpaces.fiberProduct B integerBase hZ X.toBase
-            (schemeSpaceMap p.value)).2).O)).rightDerived q).obj M) :=
+            (schemeSpaceMap p.value)).property).O)).rightDerived q).obj M) :=
   have : Subsingleton ((BigFppfOver.toScheme B integerBase hZ).obj
       (X.baseChange p.value).base) :=
     inferInstanceAs (Subsingleton (Spec (CommRingCat.of p.carrier)))

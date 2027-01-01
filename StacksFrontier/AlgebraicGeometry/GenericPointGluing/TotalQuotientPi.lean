@@ -111,7 +111,7 @@ theorem specOf_bijective
     Function.Bijective (specOf p hzd) := by
   refine ⟨fun i j hij ↦ hpinj ?_, fun Q ↦ ?_⟩
   · rw [← under_specOf p hzd i, ← under_specOf p hzd j, hij]
-  obtain ⟨i, hi⟩ := exists_under_eq_of_isPrime p hmin hzd _ Q.2
+  obtain ⟨i, hi⟩ := exists_under_eq_of_isPrime p hmin hzd _ Q.isPrime
   refine ⟨i, PrimeSpectrum.ext ?_⟩
   rw [show (specOf p hzd i).asIdeal = (p i).map (algebraMap R (Localization R⁰)) from rfl,
     ← hi, IsLocalization.map_under R⁰ (Localization R⁰)]

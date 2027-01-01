@@ -77,13 +77,13 @@ def inverseLimitProj (i : I) (x : inverseLimit f) : X i := (x : ∀ i, X i) i
 /-- The projections of the inverse limit are compatible with the transition maps:
 `f h ∘ p j = p i` for `h : i ≤ j`. -/
 theorem inverseLimitProj_comp {i j : I} (h : i ≤ j) (x : inverseLimit f) :
-    f h (inverseLimitProj f j x) = inverseLimitProj f i x := x.2 h
+    f h (inverseLimitProj f j x) = inverseLimitProj f i x := x.property h
 
 variable [∀ i, TopologicalSpace (X i)]
 
 /-- The projections of the inverse limit are continuous. -/
 theorem continuous_inverseLimitProj (i : I) : Continuous (inverseLimitProj f i) :=
-  (continuous_apply i).comp continuous_subtype_val
+  (continuous_apply i).comp continuous_subtypeVal
 
 /-- **Stacks 09XV**, first step. Over a directed index set the preimages `p i ⁻¹' U` of the opens
 `U` of the spaces of the system form a basis for the topology of the inverse limit: a basic open of
@@ -95,17 +95,17 @@ theorem isTopologicalBasis_inverseLimitProj [Nonempty I] [IsDirectedOrder I]
       inverseLimitProj f p.1 ⁻¹' p.2) := by
   refine isTopologicalBasis_of_isOpen_of_nhds ?_ ?_
   · rintro _ ⟨⟨i, U⟩, rfl⟩
-    exact U.2.preimage (continuous_inverseLimitProj f i)
+    exact U.is_open'.preimage (continuous_inverseLimitProj f i)
   · intro x W hxW hW
     obtain ⟨W', hW', rfl⟩ := isOpen_induced_iff.mp hW
     obtain ⟨t, u, hu, hsub⟩ := isOpen_pi_iff.mp hW' _ hxW
     obtain ⟨M, hM⟩ := t.exists_le
-    set U : Opens (X M) := ⟨⋂ i : (t : Set I), f (hM i.1 i.2) ⁻¹' u i.1,
-      isOpen_iInter_of_finite fun i => (hu i.1 i.2).1.preimage (hf _)⟩
+    set U : Opens (X M) := ⟨⋂ i : (t : Set I), f (hM i.val i.property) ⁻¹' u i.val,
+      isOpen_iInter_of_finite fun i => (hu i.val i.property).1.preimage (hf _)⟩
     refine ⟨inverseLimitProj f M ⁻¹' U, ⟨⟨M, U⟩, rfl⟩, ?_, ?_⟩
     · refine mem_iInter.mpr fun i => ?_
       rw [mem_preimage, inverseLimitProj_comp f]
-      exact (hu i.1 i.2).2
+      exact (hu i.val i.property).2
     · intro y hy
       refine hsub fun i hi => ?_
       have h3 := mem_iInter.mp hy ⟨i, hi⟩
@@ -163,7 +163,7 @@ theorem quasiSober_inverseLimit [Nonempty I] [IsDirectedOrder I] [∀ i, T0Space
   · refine hZcl.closure_subset_iff.mpr (singleton_subset_iff.mpr ?_)
     rw [← hZcl.closure_eq, hbasis.mem_closure_iff]
     rintro o ⟨⟨i, U⟩, rfl⟩ hξo
-    obtain ⟨w, hwU, z, hzZ, rfl⟩ := mem_closure_iff.mp (hmem i) U U.2 hξo
+    obtain ⟨w, hwU, z, hzZ, rfl⟩ := mem_closure_iff.mp (hmem i) U U.is_open' hξo
     exact ⟨z, hwU, hzZ⟩
   · intro z hz
     rw [hbasis.mem_closure_iff]
@@ -171,7 +171,7 @@ theorem quasiSober_inverseLimit [Nonempty I] [IsDirectedOrder I] [∀ i, T0Space
     refine ⟨⟨ξ, fun _ _ h => hcomp h⟩, ?_, rfl⟩
     have hz' : inverseLimitProj f i z ∈ closure ({ξ i} : Set (X i)) := by
       rw [hξ i]; exact subset_closure ⟨z, hz, rfl⟩
-    obtain ⟨w, hwU, rfl⟩ := mem_closure_iff.mp hz' U U.2 hzo
+    obtain ⟨w, hwU, rfl⟩ := mem_closure_iff.mp hz' U U.is_open' hzo
     exact hwU
 
 /-- **Stacks 09XV**. The inverse limit of a directed inverse system of finite sober topological

@@ -79,22 +79,22 @@ and over such a chart the composite to `X` factors through an affine chart, whic
 Stacks 03GA already available. -/
 @[stacks 03GA "the inverse image along a closed immersion of algebraic spaces"]
 theorem isQuasicoherentOnSite_modulePullback_of_isClosedImmersion (i : Z ⟶ X)
-    (hi : IsClosedImmersion B S hS i.hom) (F : Modules.{u, u} B S hS X.1 X.2)
+    (hi : IsClosedImmersion B S hS i.hom) (F : Modules.{u, u} B S hS X.obj X.property)
     (hF : F.IsQuasicoherentOnSite) :
     ((modulePullback B S hS i).obj F).IsQuasicoherentOnSite := by
   refine isQuasicoherentOnSite_of_coversTop_etaleModulePullback B S hS Z
-    (fun A : {A : SmallEtale B S hS X.1 // IsAffine (chartScheme A)} =>
-      (smallBaseChange B S hS i hi.rep).obj A.1)
+    (fun A : {A : SmallEtale B S hS X.obj // IsAffine (chartScheme A)} =>
+      (smallBaseChange B S hS i hi.rep).obj A.val)
     (coversTop_smallBaseChange_affineCharts B S hS i hi.rep) _ fun A => ?_
-  set W := (smallBaseChange B S hS i hi.rep).obj A.1 with hW
+  set W := (smallBaseChange B S hS i hi.rep).obj A.val with hW
   set ψ := chartToSpace B S hS Z W with hψ
   have hψe : IsEtale B S hS ψ.hom := isEtale_chartToSpace B S hS Z W
   have hfac : ψ ≫ i =
-      (smallBaseChange_projection B S hS i hi.rep).app A.1 ≫ chartToSpace B S hS X A.1 :=
-    (smallBaseChange_isPullback B S hS i hi.rep A.1).w.symm
+      (smallBaseChange_projection B S hS i hi.rep).app A.val ≫ chartToSpace B S hS X A.val :=
+    (smallBaseChange_isPullback B S hS i hi.rep A.val).w.symm
   have hqc : ((modulePullback B S hS (ψ ≫ i)).obj F).IsQuasicoherentOnSite :=
-    isQuasicoherentOnSite_modulePullback_of_affineChartFactorization B S hS (ψ ≫ i) A.1 A.2
-      ((smallBaseChange_projection B S hS i hi.rep).app A.1) hfac F hF
+    isQuasicoherentOnSite_modulePullback_of_affineChartFactorization B S hS (ψ ≫ i) A.val A.property
+      ((smallBaseChange_projection B S hS i hi.rep).app A.val) hfac F hF
   refine SheafOfModules.IsQuasicoherentOnSite.of_iso ?_ hqc
   exact ((modulePullbackCompIso B S hS ψ i).app F).symm ≪≫
     (modulePullbackIsoEtaleModulePullback B S hS ψ hψe).app
@@ -108,14 +108,14 @@ charts by `AlgebraicGeometry.Space.modulePushforwardChartIso` and that one is ca
 charts. -/
 @[stacks 03M9 "the direct image along a closed immersion of algebraic spaces"]
 theorem isQuasicoherentOnSite_modulePushforward_of_isClosedImmersion (i : Z ⟶ X)
-    (hi : IsClosedImmersion B S hS i.hom) (G : Modules.{u, u} B S hS Z.1 Z.2)
+    (hi : IsClosedImmersion B S hS i.hom) (G : Modules.{u, u} B S hS Z.obj Z.property)
     (hG : G.IsQuasicoherentOnSite) :
     ((modulePushforward B S hS i).obj G).IsQuasicoherentOnSite :=
   isQuasicoherentOnSite_of_isCartesianOnAffineCharts _
     (IsCartesianOnAffineCharts.of_iso ((modulePushforwardChartIso B S hS i hi.rep).app G).symm
       (isCartesianOnAffineCharts_smallBaseChangeModulePushforward B S hS i hi.rep G
         (isAffineHom_of_isClosedImmersion B S hS i.hom hi)
-        (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS Z.1 Z.2 G hG)))
+        (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS Z.obj Z.property G hG)))
 
 end AlgebraicGeometry.Space
 

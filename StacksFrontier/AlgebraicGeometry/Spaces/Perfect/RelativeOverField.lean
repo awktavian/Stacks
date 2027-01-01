@@ -51,6 +51,11 @@ sheaf of modules on the inverse-image ringed site and on each of its slices is f
 * [Stacks Project, Tag 08G1](https://stacks.math.columbia.edu/tag/08G1)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory
@@ -121,11 +126,11 @@ variable {X : AlgebraicSpaces B S hS} (k : Type u) [Field k]
 spaces, the fibre at a geometric point `x` of `X` of the inverse image of the structure sheaf of
 `Spec k` is a field. -/
 theorem isField_presheafFiber_inverseImage (f : X ⟶ fieldSpace B hS hk b)
-    (x : GeometricPoint B S hS X.1) :
-    IsField (((etaleSitePoint B S hS X.1 x X.2).presheafFiber (A := CommRingCat.{u})).obj
+    (x : GeometricPoint B S hS X.obj) :
+    IsField (((etaleSitePoint B S hS X.obj x X.property).presheafFiber (A := CommRingCat.{u})).obj
       (inverseImageRingedSite B S hS f).O.obj) := by
-  have h1 : IsField ((((etaleSitePoint B S hS (fieldSpace B hS hk b).1
-      (geometricPointMap f.hom x) (fieldSpace B hS hk b).2)).presheafFiber
+  have h1 : IsField ((((etaleSitePoint B S hS (fieldSpace B hS hk b).obj
+      (geometricPointMap f.hom x) (fieldSpace B hS hk b).property)).presheafFiber
         (A := CommRingCat.{u})).obj
       (smallEtaleRingedTopos B S hS (fieldSpace B hS hk b)).O.obj) :=
     MulEquiv.isField (isField_etaleLocalRing_fieldSpace B hS hk b _)
@@ -144,14 +149,14 @@ attribute [local instance] Stacks.hasSheafCompose_forget₂_commRingCat
   RingedSite.sliceRestrictionPreservesFiniteColimits
 
 variable
-    [∀ U : (smallEtaleRingedSite B S hS X.1 X.2).C,
-      HasSheafify ((smallEtaleRingedSite B S hS X.1 X.2).J.over U) AddCommGrpCat.{u}]
-    [∀ U : (smallEtaleRingedSite B S hS X.1 X.2).C,
-      ((smallEtaleRingedSite B S hS X.1 X.2).J.over U).HasSheafCompose
+    [∀ U : (smallEtaleRingedSite B S hS X.obj X.property).C,
+      HasSheafify ((smallEtaleRingedSite B S hS X.obj X.property).J.over U) AddCommGrpCat.{u}]
+    [∀ U : (smallEtaleRingedSite B S hS X.obj X.property).C,
+      ((smallEtaleRingedSite B S hS X.obj X.property).J.over U).HasSheafCompose
         (forget₂ RingCat.{u} AddCommGrpCat.{u})]
 
-omit [∀ U : (smallEtaleRingedSite B S hS X.1 X.2).C,
-    ((smallEtaleRingedSite B S hS X.1 X.2).J.over U).HasSheafCompose
+omit [∀ U : (smallEtaleRingedSite B S hS X.obj X.property).C,
+    ((smallEtaleRingedSite B S hS X.obj X.property).J.over U).HasSheafCompose
       (forget₂ RingCat.{u} AddCommGrpCat.{u})] in
 /-- **Over a field every sheaf of modules on every slice of the inverse-image ringed site is
 flat.** -/
@@ -161,40 +166,40 @@ theorem isFlat_of_fieldSpace_over (V : (inverseImageRingedSite B S hS f).C)
       (O := ((inverseImageRingedSite B S hS f).over V).O) M := by
   refine StacksDraft.FieldFibre.isFlat_of_isField_fibers
     ((inverseImageRingedSite B S hS f).over V).O
-    (fun ψ : Σ x : GeometricPoint B S hS X.1,
-        (etaleSitePoint B S hS X.1 x X.2).fiber.obj V =>
-      (etaleSitePoint B S hS X.1 ψ.1 X.2).over ψ.2)
-    (isConservativeFamilyOfPoints_etaleSitePointOver B S hS X.2 V) (fun ψ => ?_) M
+    (fun ψ : Σ x : GeometricPoint B S hS X.obj,
+        (etaleSitePoint B S hS X.obj x X.property).fiber.obj V =>
+      (etaleSitePoint B S hS X.obj ψ.1 X.property).over ψ.2)
+    (isConservativeFamilyOfPoints_etaleSitePointOver B S hS X.property V) (fun ψ => ?_) M
   exact MulEquiv.isField (isField_presheafFiber_inverseImage B S hS k hk b f ψ.1)
     ((((CategoryTheory.GrothendieckTopology.Point.presheafFiberOverIso
-      (etaleSitePoint B S hS X.1 ψ.1 X.2) ψ.2 CommRingCat.{u}).app
+      (etaleSitePoint B S hS X.obj ψ.1 X.property) ψ.2 CommRingCat.{u}).app
         (inverseImageRingedSite B S hS f).O.obj)).commRingCatIsoToRingEquiv).toMulEquiv
 
-omit [∀ U : (smallEtaleRingedSite B S hS X.1 X.2).C,
-    HasSheafify ((smallEtaleRingedSite B S hS X.1 X.2).J.over U) AddCommGrpCat.{u}]
-  [∀ U : (smallEtaleRingedSite B S hS X.1 X.2).C,
-    ((smallEtaleRingedSite B S hS X.1 X.2).J.over U).HasSheafCompose
+omit [∀ U : (smallEtaleRingedSite B S hS X.obj X.property).C,
+    HasSheafify ((smallEtaleRingedSite B S hS X.obj X.property).J.over U) AddCommGrpCat.{u}]
+  [∀ U : (smallEtaleRingedSite B S hS X.obj X.property).C,
+    ((smallEtaleRingedSite B S hS X.obj X.property).J.over U).HasSheafCompose
       (forget₂ RingCat.{u} AddCommGrpCat.{u})] in
 /-- **An algebraic space over the spectrum of a field is flat over it.** -/
 theorem isFlat_toFieldSpace : IsFlat B S hS f.hom := by
-  obtain ⟨U, a, ⟨haSurj, haEtale⟩⟩ := X.2.exists_atlas
+  obtain ⟨U, a, ⟨haSurj, haEtale⟩⟩ := X.property.exists_atlas
   let V : BigFppfOver B S hS := Over.mk (⟨b⟩ : B.obj hk ⟶ B.obj hS)
   let h : U ⟶ V := yoneda.preimage (a ≫ f.hom)
   let T := BigFppfOver.toScheme B S hS
   let _ : Subsingleton (T.obj V) := by change Subsingleton (Spec (.of k)); infer_instance
   let _ : IsIntegral (T.obj V) := by change IsIntegral (Spec (.of k)); infer_instance
   apply (holdsOnEveryEtaleChart_iff_surjectiveChart B S hS
-    (@Flat.{u}) Flat.isEtaleLocalOnSourceAndTarget X.2
+    (@Flat.{u}) Flat.isEtaleLocalOnSourceAndTarget X.property
     (isAlgebraicSpace_yoneda B S hS V) f.hom).2
   refine ⟨U, V, a, 𝟙 _, h, haEtale, ?_, haSurj, by simp [h], by infer_instance⟩
-  show (MorphismProperty.inverseImage (@Etale.{u}) T).relative yoneda (𝟙 (yoneda.obj V))
+  change (MorphismProperty.inverseImage (@Etale.{u}) T).relative yoneda (𝟙 (yoneda.obj V))
   refine ⟨Functor.relativelyRepresentable.of_isIso yoneda (𝟙 (yoneda.obj V)), ?_⟩
   intro A C g fst snd hsquare
   let _ : IsIso (yoneda.map snd) := hsquare.isIso_snd_of_isIso
   let _ : IsIso snd := Yoneda.fullyFaithful.isIso_of_isIso_map snd
   exact (inferInstance : Etale (T.map snd))
 
-variable [HasDerivedCategory.{d} (Modules.{u, u} B S hS X.1 X.2)]
+variable [HasDerivedCategory.{d} (Modules.{u, u} B S hS X.obj X.property)]
     [HasDerivedCategory.{e} (RingedSite.Modules.{u + 1, u, u} (inverseImageRingedSite B S hS f))]
 
 attribute [local instance] RingedSite.sliceHasDerivedCategory
@@ -221,8 +226,8 @@ attribute [local instance] Stacks.SheafOfModules.DerivedTensorProduct.sliceTenso
   Stacks.SheafOfModules.DerivedTensorProduct.sliceTensorObjAdditive
   Stacks.SheafOfModules.DerivedTensorProduct.sliceHasMapBifunctor
 
-omit [∀ U : (smallEtaleRingedSite B S hS X.1 X.2).C,
-    ((smallEtaleRingedSite B S hS X.1 X.2).J.over U).HasSheafCompose
+omit [∀ U : (smallEtaleRingedSite B S hS X.obj X.property).C,
+    ((smallEtaleRingedSite B S hS X.obj X.property).J.over U).HasSheafCompose
       (forget₂ RingCat.{u} AddCommGrpCat.{u})] in
 /-- Let `k` be a field and let `X` be an algebraic space locally of finite presentation over
 `k`. A bounded pseudo-coherent object of `D(𝒪_X)` is perfect relative to `Spec k`, the flatness
@@ -233,8 +238,8 @@ theorem isPerfectRelativeTo_of_isBounded_of_isPseudoCoherent
     (T : ∀ U : (inverseImageRingedSite B S hS f).C,
       Stacks.SheafOfModules.DerivedTensorProduct.{u + 1, u, u, e}
         ((inverseImageRingedSite B S hS f).over U))
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (hpc : (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent E)
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (hpc : (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherent E)
     (hbdd : DerivedCategoryB.IsBounded E) :
     IsPerfectRelativeTo B S hS f (isFlat_toFieldSpace B S hS k hk b f) hlfp T E := by
   refine ⟨hpc, Stacks.SheafOfModules.DerivedTensorProduct.locallyHasFiniteTorDimension_of_forall

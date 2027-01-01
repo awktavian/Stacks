@@ -273,9 +273,9 @@ lemma exists_fiber_pushforward (p : F ⥤ ArtinianLocalAlgCat.{u, max v w, w} Λ
     (hp : IsCofiberedInGroupoids p)
     {A B : ArtinianLocalAlgCat.{u, max v w, w} Λ k}
     (x : p.Fiber A) (f : A ⟶ B) :
-    ∃ (y : p.Fiber B) (φ : x.1 ⟶ y.1),
-      p.map φ = eqToHom x.2 ≫ f ≫ eqToHom y.2.symm := by
-  obtain ⟨yraw, φ, hφ⟩ := exists_pushforward hp f x.1 x.2
+    ∃ (y : p.Fiber B) (φ : x.val ⟶ y.val),
+      p.map φ = eqToHom x.property ≫ f ≫ eqToHom y.property.symm := by
+  obtain ⟨yraw, φ, hφ⟩ := exists_pushforward hp f x.val x.property
   let := hφ
   refine ⟨⟨yraw, IsHomLift.codomain_eq p f φ⟩, φ, ?_⟩
   exact IsHomLift.fac' p f φ
@@ -284,7 +284,7 @@ lemma exists_fiber_pushforward (p : F ⥤ ArtinianLocalAlgCat.{u, max v w, w} Λ
 noncomputable def fiberPushforward (p : F ⥤ ArtinianLocalAlgCat.{u, max v w, w} Λ k)
     (hp : IsCofiberedInGroupoids p)
     {A B : ArtinianLocalAlgCat.{u, max v w, w} Λ k}
-    (x : p.Fiber A) (f : A ⟶ B) : Σ y : p.Fiber B, x.1 ⟶ y.1 :=
+    (x : p.Fiber A) (f : A ⟶ B) : Σ y : p.Fiber B, x.val ⟶ y.val :=
   let h := exists_fiber_pushforward p hp x f
   ⟨Classical.choose h, Classical.choose (Classical.choose_spec h)⟩
 
@@ -294,7 +294,7 @@ lemma fiberPushforward_fac (p : F ⥤ ArtinianLocalAlgCat.{u, max v w, w} Λ k)
     {A B : ArtinianLocalAlgCat.{u, max v w, w} Λ k}
     (x : p.Fiber A) (f : A ⟶ B) :
     p.map (fiberPushforward p hp x f).2 =
-      eqToHom x.2 ≫ f ≫ eqToHom (fiberPushforward p hp x f).1.2.symm :=
+      eqToHom x.property ≫ f ≫ eqToHom (fiberPushforward p hp x f).1.property.symm :=
   Classical.choose_spec (Classical.choose_spec (exists_fiber_pushforward p hp x f))
 
 end Pushforward
@@ -336,17 +336,17 @@ structure DerivationMapAndAction
   gamma : Derivation Λ k V → Skeleton (p.Fiber AV)
   /-- `gamma D` is the class of a pushforward of `x₀` along `baseMap D`. -/
   gamma_pushforward : ∀ D : Derivation Λ k V,
-    ∃ (y : p.Fiber AV) (φ : x₀ ⟶ y.1),
-      (p.map φ = eqToHom hx₀ ≫ baseMap D ≫ eqToHom y.2.symm) ∧
+    ∃ (y : p.Fiber AV) (φ : x₀ ⟶ y.val),
+      (p.map φ = eqToHom hx₀ ≫ baseMap D ≫ eqToHom y.property.symm) ∧
         (toSkeleton y = gamma D)
   /-- The action `a_V` on isomorphism classes. -/
   action : Derivation Λ k V → Skeleton (p.Fiber AV) → Skeleton (p.Fiber AV)
   /-- `action D x` is the class of a pushforward of a representative of `x` along
   `twistMap D`. -/
   action_pushforward : ∀ (D : Derivation Λ k V) (x : Skeleton (p.Fiber AV)),
-    ∃ (x' y : p.Fiber AV) (φ : x'.1 ⟶ y.1),
+    ∃ (x' y : p.Fiber AV) (φ : x'.val ⟶ y.val),
       (toSkeleton x' = x) ∧
-        (p.map φ = eqToHom x'.2 ≫ twistMap D ≫ eqToHom y.2.symm) ∧
+        (p.map φ = eqToHom x'.property ≫ twistMap D ≫ eqToHom y.property.symm) ∧
           (toSkeleton y = action D x)
 
 /-- **Stacks Project, Section 90.12.** Derivations of the residue field determine the
@@ -367,14 +367,14 @@ noncomputable def derivationMapAndAction
   let xbase : p.Fiber A₀ := ⟨x₀, hx₀⟩
   let gammaFiber : Derivation Λ k V → p.Fiber AV := fun D =>
     (fiberPushforward p hp.cofibered xbase (base D)).1
-  let gammaArrow : (D : Derivation Λ k V) → x₀ ⟶ (gammaFiber D).1 := fun D =>
+  let gammaArrow : (D : Derivation Λ k V) → x₀ ⟶ (gammaFiber D).val := fun D =>
     (fiberPushforward p hp.cofibered xbase (base D)).2
   let xrep : Skeleton (p.Fiber AV) → p.Fiber AV := fun x =>
     (fromSkeleton (p.Fiber AV)).obj x
   let actionFiber : Derivation Λ k V → Skeleton (p.Fiber AV) → p.Fiber AV :=
     fun D x => (fiberPushforward p hp.cofibered (xrep x) (twist D)).1
   let actionArrow : (D : Derivation Λ k V) → (x : Skeleton (p.Fiber AV)) →
-      (xrep x).1 ⟶ (actionFiber D x).1 :=
+      (xrep x).val ⟶ (actionFiber D x).val :=
     fun D x => (fiberPushforward p hp.cofibered (xrep x) (twist D)).2
   refine {
     baseMap := base

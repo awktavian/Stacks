@@ -24,6 +24,9 @@ applied in the Mayer–Vietoris step of the proof of Stacks 09RI.
 * `AlgebraicGeometry.Space.DescentSituation.perfectHomsDescend_of_isStagesColimit`
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.hasLeftDerivedFunctor_pullbackOnHomotopy_spacesEtaleModelHom
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -53,15 +56,15 @@ theorem PerfectHomsDescend.isStagesColimit (hFF : D.PerfectHomsDescend) {i : I}
     (hK : (spacesEtaleModelRingedSite B S hS (⟨D.system.obj (op i), D.algebraicSpace i⟩ :
         AlgebraicSpaces B S hS)).IsPerfect K) :
     Stacks.IsStagesColimit (I := {k : I // i ≤ k})
-      (fun k m (h : k ≤ m) x => D.raiseStageHom (E := E) (K := K) k.2 h x)
-      (fun k x => D.limitStageHom (E := E) (K := K) k.2 x) where
-  ι_trans k m h x := D.limitStageHom_raiseStageHom k.2 h x
+      (fun k m (h : k ≤ m) x => D.raiseStageHom (E := E) (K := K) k.property h x)
+      (fun k x => D.limitStageHom (E := E) (K := K) k.property x) where
+  ι_trans k m h x := D.limitStageHom_raiseStageHom k.property h x
   exists_stage φ := by
     obtain ⟨j, hij, ψ, hψ⟩ := (hFF i hi E K hE hK).1 φ
     exact ⟨⟨j, hij⟩, ψ, hψ.symm⟩
   exists_trans_eq k x y hxy := by
-    obtain ⟨m, hkm, h⟩ := PerfectHomsDescend.exists_raiseStageHom_eq D hFF hi k.2 hE hK hxy
-    exact ⟨⟨m, k.2.trans hkm⟩, hkm, h⟩
+    obtain ⟨m, hkm, h⟩ := PerfectHomsDescend.exists_raiseStageHom_eq D hFF hi k.property hE hK hxy
+    exact ⟨⟨m, k.property.trans hkm⟩, hkm, h⟩
 
 /-- The limit reading of the pullback of a morphism `φ` of stage `i` to a stage `k ≥ i` is the
 pullback of `φ` to the limit. -/
@@ -112,8 +115,8 @@ theorem perfectHomsDescend_of_isStagesColimit
       (spacesEtaleModelRingedSite B S hS (⟨D.system.obj (op i), D.algebraicSpace i⟩ :
         AlgebraicSpaces B S hS)).IsPerfect K →
       Stacks.IsStagesColimit (I := {k : I // i ≤ k})
-        (fun k m (h : k ≤ m) x => D.raiseStageHom (E := E) (K := K) k.2 h x)
-        (fun k x => D.limitStageHom (E := E) (K := K) k.2 x)) :
+        (fun k m (h : k ≤ m) x => D.raiseStageHom (E := E) (K := K) k.property h x)
+        (fun k x => D.limitStageHom (E := E) (K := K) k.property x)) :
     D.PerfectHomsDescend := by
   intro i hi E K hE hK
   refine ⟨fun φ => ?_, fun φ ψ hφψ => ?_⟩

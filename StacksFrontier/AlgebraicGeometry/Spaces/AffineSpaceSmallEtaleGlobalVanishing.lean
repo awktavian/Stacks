@@ -68,14 +68,14 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 étale site.**  An étale chart of `X` is a costructured arrow `yoneda.obj T' ⟶ X`, and the
 inverse of an isomorphism `X ≅ yoneda.obj T` is terminal among those because `yoneda` is fully
 faithful; the étale charts form a full subcategory, so terminality is inherited. -/
-def isTerminal_representingChart (i : X.1 ≅ yoneda.obj T) :
+def isTerminal_representingChart (i : X.obj ≅ yoneda.obj T) :
     IsTerminal (representingChart B S hS X T i) :=
   ObjectProperty.isTerminal_of_isTerminal_obj _
     (CostructuredArrow.mkIsoTerminal (S := yoneda) i.inv)
 
 /-- The scheme underlying the chart presented by a representing isomorphism is the representing
 scheme. -/
-theorem chartScheme_representingChart (i : X.1 ≅ yoneda.obj T) :
+theorem chartScheme_representingChart (i : X.obj ≅ yoneda.obj T) :
     chartScheme (representingChart B S hS X T i) = (BigFppfOver.toScheme B S hS).obj T := rfl
 
 /-! Enough injectives and `Ext`-groups for the abelian sheaves on the small étale site are
@@ -99,14 +99,15 @@ Then `H^q(X, K) = 0` for every `q > 0`, the cohomology being Mathlib's
 
 This is `AlgebraicGeometry.Space.isZero_sheafH'_of_isQuasicoherentOnSite` at the chart presented
 by the representing isomorphism, which is affine and terminal. -/
-theorem subsingleton_sheafH_of_isQuasicoherentOnSite (hX : IsAffineSpace B S hS X.1)
-    (K : Modules.{u, u} B S hS X.1 X.2) (hK : K.IsQuasicoherentOnSite) (q : ℕ) (hq : 0 < q) :
-    Subsingleton (Sheaf.H.{u + 1} (J := SmallEtale.topology B S hS X.1)
+theorem subsingleton_sheafH_of_isQuasicoherentOnSite (hX : IsAffineSpace B S hS X.obj)
+    (K : Modules.{u, u} B S hS X.obj
+        X.property) (hK : K.IsQuasicoherentOnSite) (q : ℕ) (hq : 0 < q) :
+    Subsingleton (Sheaf.H.{u + 1} (J := SmallEtale.topology B S hS X.obj)
       ((SheafOfModules.toSheaf
-        (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).obj K) q) := by
+        (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)).obj K) q) := by
   obtain ⟨T, hT, ⟨i⟩⟩ := hX
   refine (Stacks.Cohomology.TerminalCohomology.subsingleton_H_iff_subsingleton_H'
-    (SmallEtale.topology B S hS X.1) _ q (representingChart B S hS X T i)
+    (SmallEtale.topology B S hS X.obj) _ q (representingChart B S hS X T i)
     (isTerminal_representingChart B S hS X T i)).2 ?_
   refine AddCommGrpCat.isZero_iff_subsingleton.mp ?_
   exact isZero_sheafH'_of_isQuasicoherentOnSite K hK (representingChart B S hS X T i) hT q hq

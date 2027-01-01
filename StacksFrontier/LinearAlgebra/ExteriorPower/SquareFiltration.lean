@@ -404,7 +404,7 @@ theorem exact_subtype_map {u : P' →ₗ[A] P} {v : P →ₗ[A] P''} (h : Functi
     Function.Exact (filtration u).subtype (exteriorPower.map 2 v) := by
   intro x
   rw [← LinearMap.mem_ker, ker_map_eq_filtration h hv]
-  exact ⟨fun hx => ⟨⟨x, hx⟩, rfl⟩, fun ⟨y, hy⟩ => hy ▸ y.2⟩
+  exact ⟨fun hx => ⟨⟨x, hx⟩, rfl⟩, fun ⟨y, hy⟩ => hy ▸ y.property⟩
 
 /-! ### Naturality -/
 
@@ -577,7 +577,7 @@ noncomputable def exteriorSquareShortComplex (S : ShortComplex (J ⥤ ModuleCat.
   g := Functor.whiskerRight S.g (ModuleCat.exteriorPower.functor.{u, u} A 2)
   zero := NatTrans.ext (funext fun j => ModuleCat.hom_ext (LinearMap.ext
     fun (x : filtration (S.f.app j).hom) =>
-      filtration_le_ker_map (hom_g_app_comp_hom_f_app S j) x.2))
+      filtration_le_ker_map (hom_g_app_comp_hom_f_app S j) x.property))
 
 variable (S : ShortComplex (J ⥤ ModuleCat.{u} A))
 

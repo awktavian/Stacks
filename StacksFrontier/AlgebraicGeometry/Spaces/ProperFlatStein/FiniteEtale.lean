@@ -62,15 +62,15 @@ theorem bijective_pullbackToGlobalFunctions_of_properFlatStructureSharp
   have hU := isAlgebraicSpace_yoneda B S hS U
   let G : (⟨P, hP⟩ : AlgebraicSpaces B S hS) ⟶ schemeSpace U := ObjectProperty.homMk g
   have hred' : ∀ y : GeometricPoint B S hS (yoneda.obj U),
-      HasEtaleLocalProperty B (Spec (.of y.1.carrier)) y.1.contained
-        (fibreOverFieldValuedPoint B S hS g y.1)
+      HasEtaleLocalProperty B (Spec (.of y.val.carrier)) y.val.contained
+        (fibreOverFieldValuedPoint B S hS g y.val)
         (fun T : Scheme.{u} => _root_.AlgebraicGeometry.IsReduced T) := fun y =>
-    (isGeometricallyReducedFibreAt_iff_forall_isReduced B S hS g hP hU y.image).1 (hgred _) y.1
+    (isGeometricallyReducedFibreAt_iff_forall_isReduced B S hS g hP hU y.image).1 (hgred _) y.val
       rfl
   have hconn' : ∀ y : GeometricPoint B S hS (yoneda.obj U),
-      ConnectedPoints B (Spec (.of y.1.carrier)) y.1.contained
-        (fibreOverFieldValuedPoint B S hS g y.1) := fun y =>
-    (connectedPoints_fibreOverFieldValuedPoint_iff B S hS hP hU g y.1).2 (hgconn y)
+      ConnectedPoints B (Spec (.of y.val.carrier)) y.val.contained
+        (fibreOverFieldValuedPoint B S hS g y.val) := fun y =>
+    (connectedPoints_fibreOverFieldValuedPoint_iff B S hS hP hU g y.val).2 (hgconn y)
   have hid : (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf (𝟙 (yoneda.obj U)) := by
@@ -89,7 +89,7 @@ theorem isFinite_and_isEtale_normalizationInQcqsHom_of_inputs
     (h0E0S : StructureSharpOfGeometricFibresInput B S hS)
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsProper B S hS f.hom)
     (hfp : IsFinitePresentation B S hS f.hom) (hfl : IsFlat B S hS f.hom)
-    (hred : ∀ y, IsGeometricallyReducedFibreAt B S hS f.hom X.2 Y.2 y) :
+    (hred : ∀ y, IsGeometricallyReducedFibreAt B S hS f.hom X.property Y.property y) :
     let h := isQuasiCompact_isQuasiSeparated_of_isProper B S hS f hf
     IsFinite B S hS (normalizationInQcqsHom B S hS f h.1 h.2).hom ∧
       IsEtale B S hS (normalizationInQcqsHom B S hS f h.1 h.2).hom := by
@@ -101,8 +101,8 @@ theorem isFinite_and_isEtale_normalizationInQcqsHom_of_inputs
     (toNormalizationInQcqs f hfqc hfqs) (isProper_toNormalizationInQcqs B S hS f hfqc hfqs hf)
     (isSurjective_toNormalizationInQcqs B S hS f hfqc hfqs hf.2.2) hsharp
   rw [← toNormalizationInQcqs_comp_hom B S hS f hfqc hfqs] at hf hfl hfp hred
-  exact isFinite_and_isEtale_of_stein_of_inputs B S hS X.2 Y.2
-    (normalizationInQcqs B S hS f hfqc hfqs).2 (toNormalizationInQcqs f hfqc hfqs).hom
+  exact isFinite_and_isEtale_of_stein_of_inputs B S hS X.property Y.property
+    (normalizationInQcqs B S hS f hfqc hfqs).property (toNormalizationInQcqs f hfqc hfqs).hom
     (normalizationInQcqsHom B S hS f hfqc hfqs).hom
     (isAffineHom_normalizationInQcqsHom B S hS f hfqc hfqs)
     (isIntegralHom_normalizationInQcqsHom f hfqc hfqs) hf hfl hfp hred hconn

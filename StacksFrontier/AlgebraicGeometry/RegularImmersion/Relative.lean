@@ -206,7 +206,7 @@ theorem isRegularIdealSheaf_definingIdealOfHom [IsClosedImmersion j] [Flat g]
   refine RegularIdealSheaf.isRegularIdealSheaf_of_exists_affine_generators Y _ fun x hx => ?_
   obtain ⟨U₀, hxU₀, r, a, hgen₀, hqr₀⟩ :=
     (RegularIdealSheaf.isQuasiRegularIdealSheaf_iff_exists_affine_generators Y _).mp h x hx
-  exact exists_affineOpen_isWeaklyRegular_generators g j U₀.2 a hgen₀ hqr₀ hxU₀
+  exact exists_affineOpen_isWeaklyRegular_generators g j U₀.property a hgen₀ hqr₀ hxU₀
 
 end Affine
 

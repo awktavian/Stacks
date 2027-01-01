@@ -570,7 +570,7 @@ private lemma local_of_residue_commute
     {X Y : CompleteLocalAlgCat.{u, v, w} Λ k} (φ : X →ₐ[Λ] Y)
     (hres : (residueAlgHom (Λ := Λ) (k := k) Y).comp φ =
       residueAlgHom (Λ := Λ) (k := k) X) : IsLocalHom φ.toRingHom := by
-  apply ((IsLocalRing.local_hom_TFAE φ.toRingHom).out 2 1).mp
+  apply ((IsLocalRing.local_hom_tfae φ.toRingHom).out 2 1).mp
   rintro _ ⟨x, hx, rfl⟩
   rw [← residueAlgHom_ker_maximal Y, SetLike.mem_coe, RingHom.mem_ker]
   rw [← residueAlgHom_ker_maximal X, SetLike.mem_coe, RingHom.mem_ker] at hx
@@ -878,8 +878,7 @@ private noncomputable def pushoutCoconeIsColimit :
     have hFG : F.comp (tensorToCompleted f g) = G.comp (tensorToCompleted f g) := by
       apply AlgHom.ext
       intro z
-      induction z using TensorProduct.induction_on with
-      | zero => simp
+      induction z using TensorProduct.inductionOn with
       | tmul a b =>
         have hla : F (tensorToCompleted f g
             (Algebra.TensorProduct.includeLeft (R := R) (S := R) (A := A) (B := B) a)) =

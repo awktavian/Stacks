@@ -55,8 +55,7 @@ theorem flat_tensor_equalizer_bijective
   have hcomm (h : A →ₐ[R] B) (x : A ⊗[R] S) :
       commB ((Algebra.TensorProduct.map h (AlgHom.id R S)) x) =
         (Algebra.TensorProduct.map (AlgHom.id S S) h) (commA x) := by
-    induction x using TensorProduct.induction_on with
-    | zero => simp
+    induction x using TensorProduct.inductionOn with
     | tmul a s => simp [commA, commB]
     | add x y hx hy => simp [hx, hy]
   have hcommf (x : A ⊗[R] S) : commB (fbase x) = fflip (commA x) := hcomm f x
@@ -66,20 +65,20 @@ theorem flat_tensor_equalizer_bijective
   let q : eFlip →+* eBase := RingHom.codRestrict
     (commA.symm.toRingHom.comp eFlip.val) eBase (by
       intro y
-      show fbase (commA.symm y) = gbase (commA.symm y)
+      change fbase (commA.symm y) = gbase (commA.symm y)
       apply commB.injective
       calc
         commB (fbase (commA.symm y)) = fflip y := by simpa using hcommf (commA.symm y)
-        _ = gflip y := y.2
+        _ = gflip y := y.property
         _ = commB (gbase (commA.symm y)) := by simpa using (hcommg (commA.symm y)).symm)
   have hq : Function.Bijective q := by
     refine ⟨fun x y h => Subtype.val_injective (commA.symm.injective (congrArg Subtype.val h)),
       fun z => ?_⟩
     refine ⟨⟨commA z, ?_⟩, ?_⟩
-    · show fflip (commA z) = gflip (commA z)
+    · change fflip (commA z) = gflip (commA z)
       calc
         fflip (commA z) = commB (fbase z) := (hcommf z).symm
-        _ = commB (gbase z) := congrArg commB z.2
+        _ = commB (gbase z) := congrArg commB z.property
         _ = gflip (commA z) := hcommg z
     · apply Subtype.ext
       simp [q]
@@ -176,10 +175,10 @@ private theorem objectRingCoord_canonicalMap {S : Scheme.{u}} {G : GroupoidSchem
     objectRingCoord G'
       (G'.canonicalMapToInvariantFunctions x : Γ(G'.groupoid.objects.left, ⊤)) =
     Algebra.TensorProduct.includeRight x := by
-  show objectRingCoord G' ((Scheme.ΓSpecIso (.of C')).inv.hom x |> fun y =>
+  change objectRingCoord G' ((Scheme.ΓSpecIso (.of C')).inv.hom x |> fun y =>
     (Scheme.Hom.appTop G'.groupoid.objects.hom).hom y) = _
   rw [← G'.objectsIso_over]
-  show objectRingCoord G' ((Scheme.Hom.appTop G'.objectsIso.hom).hom
+  change objectRingCoord G' ((Scheme.Hom.appTop G'.objectsIso.hom).hom
     ((Scheme.Hom.appTop (Spec.map (CommRingCat.ofHom
       (Algebra.TensorProduct.includeRight : C' →ₐ[invariantRing G]
         objectRingBaseChange G C').toRingHom))).hom
@@ -219,7 +218,7 @@ theorem canonicalMapToInvariantFunctions_bijective_of_flat
   let gbase := Algebra.TensorProduct.map g (AlgHom.id C C')
   let E := fbase.equalizer gbase
   let ec : C →ₐ[C] f.equalizer g :=
-    { toFun := fun c => ⟨c.1, by change sourceMap G c.1 = targetMap G c.1; exact c.2⟩
+    { toFun := fun c => ⟨c.val, by change sourceMap G c.val = targetMap G c.val; exact c.property⟩
       map_one' := by ext; rfl
       map_mul' _ _ := by ext; rfl
       map_zero' := by ext; rfl
@@ -227,7 +226,7 @@ theorem canonicalMapToInvariantFunctions_bijective_of_flat
       commutes' := by intro c; ext; rfl }
   have hec : Function.Bijective ec :=
     ⟨fun x y h => Subtype.ext (congrArg Subtype.val h),
-      fun x => ⟨⟨x.1, (x.2 : sourceMap G x.1 = targetMap G x.1)⟩, Subtype.ext rfl⟩⟩
+      fun x => ⟨⟨x.val, (x.property : sourceMap G x.val = targetMap G x.val)⟩, Subtype.ext rfl⟩⟩
   let ecore : C ≃ₐ[C] f.equalizer g := AlgEquiv.ofBijective ec hec
   have hmain := flat_tensor_equalizer_bijective (R := C) (S := C') (A := A) (B := B) f g ecore
   let objCoord := objectRingCoord G'
@@ -241,11 +240,11 @@ theorem canonicalMapToInvariantFunctions_bijective_of_flat
   let invCoord : G'.invariantFunctions →+* E := RingHom.codRestrict
     (objCoord.toRingHom.comp (G'.invariantFunctions.subtype)) E (by
       intro x
-      show fbase (objCoord x.1) = gbase (objCoord x.1)
+      change fbase (objCoord x.val) = gbase (objCoord x.val)
       calc
-        fbase (objCoord x.1) = arrCoord (sourceMap G'.groupoid x.1) := (hsrc x.1).symm
-        _ = arrCoord (targetMap G'.groupoid x.1) := congrArg arrCoord x.2
-        _ = gbase (objCoord x.1) := htgt x.1)
+        fbase (objCoord x.val) = arrCoord (sourceMap G'.groupoid x.val) := (hsrc x.val).symm
+        _ = arrCoord (targetMap G'.groupoid x.val) := congrArg arrCoord x.property
+        _ = gbase (objCoord x.val) := htgt x.val)
   have hinv : Function.Bijective invCoord := by
     constructor
     · intro x y h
@@ -254,12 +253,12 @@ theorem canonicalMapToInvariantFunctions_bijective_of_flat
       exact congrArg Subtype.val h
     · intro z
       let x : G'.invariantFunctions := ⟨objCoord.symm z, by
-        show sourceMap G'.groupoid (objCoord.symm z) =
+        change sourceMap G'.groupoid (objCoord.symm z) =
           targetMap G'.groupoid (objCoord.symm z)
         apply arrCoord.injective
         calc
           arrCoord (sourceMap G'.groupoid (objCoord.symm z)) = fbase z := by simp [hsrc]
-          _ = gbase z := z.2
+          _ = gbase z := z.property
           _ = arrCoord (targetMap G'.groupoid (objCoord.symm z)) := by simp [htgt]⟩
       refine ⟨x, ?_⟩
       apply Subtype.ext

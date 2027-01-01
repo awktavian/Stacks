@@ -46,7 +46,7 @@ namespace AlgebraicGeometry.Space
 open QuasiCoherentDescent
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-variable {Z : AlgebraicSpaces B S hS} (M N : Modules.{u, u} B S hS Z.1 Z.2)
+variable {Z : AlgebraicSpaces B S hS} (M N : Modules.{u, u} B S hS Z.obj Z.property)
 
 /-- The restriction of a morphism `p^*M ⟶ p^*N` along `g : Q ⟶ P`, as a morphism
 `q^*M ⟶ q^*N` for `q = g ≫ p`. -/
@@ -76,7 +76,7 @@ theorem moduleHomRestrict_homRestrict {P Q R : AlgebraicSpaces B S hS} (g : Q �
       moduleHomRestrict M N (g' ≫ g) p r (by rw [Category.assoc, h, h']) x := by
   subst h h'
   rw [moduleHomRestrict_rfl, moduleHomRestrict_rfl]
-  show _ = moduleHomRestrict M N (g' ≫ g) p ((g' ≫ g) ≫ p) rfl x
+  change _ = moduleHomRestrict M N (g' ≫ g) p ((g' ≫ g) ≫ p) rfl x
   rw [moduleHomRestrict_rfl]
   have hM := (modulePullbackCompIsoAssoc B S hS).inv_app g' g p M
   have hN := (modulePullbackCompIsoAssoc B S hS).hom_app g' g p N
@@ -123,7 +123,8 @@ theorem moduleHomRestrict_eq_compIso {P Q : AlgebraicSpaces B S hS} (g : Q ⟶ P
   simp
 
 /-- **Restriction is compatible with composition of morphisms.** -/
-theorem moduleHomRestrict_comp {K : Modules.{u, u} B S hS Z.1 Z.2} {P Q : AlgebraicSpaces B S hS}
+theorem moduleHomRestrict_comp {K : Modules.{u, u} B S hS Z.obj Z.property}
+    {P Q : AlgebraicSpaces B S hS}
     (g : Q ⟶ P) (p : P ⟶ Z) (q : Q ⟶ Z) (h : g ≫ p = q)
     (x : (modulePullback B S hS p).obj M ⟶ (modulePullback B S hS p).obj N)
     (y : (modulePullback B S hS p).obj N ⟶ (modulePullback B S hS p).obj K) :
@@ -132,7 +133,7 @@ theorem moduleHomRestrict_comp {K : Modules.{u, u} B S hS Z.1 Z.2} {P Q : Algebr
   simp [moduleHomRestrict]
 
 /-- Restriction of a morphism conjugated by inverse images of morphisms of the base modules. -/
-theorem moduleHomRestrict_map_comp_comp {M' N' : Modules.{u, u} B S hS Z.1 Z.2}
+theorem moduleHomRestrict_map_comp_comp {M' N' : Modules.{u, u} B S hS Z.obj Z.property}
     {P Q : AlgebraicSpaces B S hS} (g : Q ⟶ P) (p : P ⟶ Z) (q : Q ⟶ Z) (h : g ≫ p = q)
     (a : M ⟶ M') (b : N' ⟶ N)
     (x : (modulePullback B S hS p).obj M' ⟶ (modulePullback B S hS p).obj N') :
@@ -191,7 +192,7 @@ private theorem comp_trans_symm_iff {C : Type*} [Category C] {A A' B B' Y Y' : C
 /-- The comparison of an inverse image along a morphism given up to an equality is the transport
 along that equality followed by the comparison at the composite. -/
 theorem pullbackComparison_eq_trans {A P T : AlgebraicSpaces B S hS} (g : T ⟶ P) (p : P ⟶ A)
-    (v : T ⟶ A) (hv : g ≫ p = v) (M : Modules.{u, u} B S hS A.1 A.2) :
+    (v : T ⟶ A) (hv : g ≫ p = v) (M : Modules.{u, u} B S hS A.obj A.property) :
     pullbackComparison B S hS g p v hv M =
       eqToIso (congrArg (fun q : T ⟶ A => (modulePullback B S hS q).obj M) hv.symm) ≪≫
         pullbackComparison B S hS g p (g ≫ p) rfl M := by
@@ -202,13 +203,13 @@ theorem pullbackComparison_eq_trans {A P T : AlgebraicSpaces B S hS} (g : T ⟶ 
 morphism `y : g^*M ⟶ g^*N` is intertwined by the canonical comparison of Stacks 04W5 at a pair
 `a, b` with `a ≫ g = b ≫ g` exactly when its two restrictions along `a` and `b` agree. -/
 theorem map_comp_canonicalComparison_iff {P Q T : AlgebraicSpaces B S hS} (g : Q ⟶ P)
-    {M N : Modules.{u, u} B S hS P.1 P.2}
+    {M N : Modules.{u, u} B S hS P.obj P.property}
     (y : (modulePullback B S hS g).obj M ⟶ (modulePullback B S hS g).obj N)
     (a b : T ⟶ Q) (hab : a ≫ g = b ≫ g) :
     (modulePullback B S hS a).map y ≫ (canonicalComparison a b g g hab N).hom =
         (canonicalComparison a b g g hab M).hom ≫ (modulePullback B S hS b).map y ↔
       moduleHomRestrict M N a g (a ≫ g) rfl y = moduleHomRestrict M N b g (a ≫ g) hab.symm y := by
-  have hc : ∀ X : Modules.{u, u} B S hS P.1 P.2, canonicalComparison a b g g hab X =
+  have hc : ∀ X : Modules.{u, u} B S hS P.obj P.property, canonicalComparison a b g g hab X =
       (pullbackComparison B S hS a g (a ≫ g) rfl X).symm ≪≫
         (pullbackComparison B S hS b g (a ≫ g) hab.symm X).symm.symm := fun X => by
     rw [Iso.symm_symm_eq, pullbackComparison_eq_trans b g (a ≫ g) hab.symm X,
@@ -222,8 +223,8 @@ morphism.**  A morphism `y : g^*M ⟶ g^*N` whose two restrictions to every pair
 into `Q` with equal composites to `P` agree is the inverse image of a morphism `M ⟶ N`. -/
 theorem exists_modulePullback_map_eq_of_homRestrict {P Q : AlgebraicSpaces B S hS} (g : Q ⟶ P)
     (hg : IsEtale B S hS g.hom) (hrep : yoneda.relativelyRepresentable g.hom)
-    (hcov : IsEtaleCovering B S hS (fun _ : Unit => Q.1) (fun _ => g.hom))
-    {M N : Modules.{u, u} B S hS P.1 P.2}
+    (hcov : IsEtaleCovering B S hS (fun _ : Unit => Q.obj) (fun _ => g.hom))
+    {M N : Modules.{u, u} B S hS P.obj P.property}
     (y : (modulePullback B S hS g).obj M ⟶ (modulePullback B S hS g).obj N)
     (hy : ∀ (T : AlgebraicSpaces B S hS) (a b : T ⟶ Q) (hab : a ≫ g = b ≫ g),
       moduleHomRestrict M N a g (a ≫ g) rfl y = moduleHomRestrict M N b g (a ≫ g) hab.symm y) :
@@ -249,7 +250,7 @@ restrictions of `y` to the two projections of `Q ×_P Q` agree, then its two res
 pair of morphisms into `Q` with equal composites to `P` agree. -/
 theorem moduleHomRestrict_eq_of_isPullback {P Q R : AlgebraicSpaces B S hS} (g : Q ⟶ P)
     (pr₁ pr₂ : R ⟶ Q) (hpb : IsPullback pr₁.hom pr₂.hom g.hom g.hom)
-    {M N : Modules.{u, u} B S hS P.1 P.2}
+    {M N : Modules.{u, u} B S hS P.obj P.property}
     (y : (modulePullback B S hS g).obj M ⟶ (modulePullback B S hS g).obj N)
     (hy : moduleHomRestrict M N pr₁ g (pr₁ ≫ g) rfl y =
       moduleHomRestrict M N pr₂ g (pr₁ ≫ g) (ObjectProperty.hom_ext _ hpb.w).symm y)
@@ -267,7 +268,7 @@ theorem moduleHomRestrict_eq_of_forall_factor {P Q R : AlgebraicSpaces B S hS} (
     (pr₁ pr₂ : R ⟶ Q) (hw : pr₁ ≫ g = pr₂ ≫ g)
     (hf : ∀ (T : AlgebraicSpaces B S hS) (a b : T ⟶ Q), a ≫ g = b ≫ g →
       ∃ v : T ⟶ R, v ≫ pr₁ = a ∧ v ≫ pr₂ = b)
-    {M N : Modules.{u, u} B S hS P.1 P.2}
+    {M N : Modules.{u, u} B S hS P.obj P.property}
     (y : (modulePullback B S hS g).obj M ⟶ (modulePullback B S hS g).obj N)
     (hy : moduleHomRestrict M N pr₁ g (pr₁ ≫ g) rfl y =
       moduleHomRestrict M N pr₂ g (pr₁ ≫ g) hw.symm y)
@@ -329,7 +330,7 @@ theorem homConj_homRestrict {V P Q : AlgebraicSpaces B S hS} (f : V ⟶ Z) (r : 
       moduleHomRestrict M N s (r ≫ f) ((s ≫ r) ≫ f) (Category.assoc _ _ _).symm
         (homConj f r x) := by
   rw [moduleHomRestrict_rfl]
-  show _ = moduleHomRestrict M N s (r ≫ f) (s ≫ r ≫ f) rfl (homConj f r x)
+  change _ = moduleHomRestrict M N s (r ≫ f) (s ≫ r ≫ f) rfl (homConj f r x)
   rw [moduleHomRestrict_rfl]
   have hM := (modulePullbackCompIsoAssoc B S hS).inv_app s r f M
   have hN := (modulePullbackCompIsoAssoc B S hS).hom_app s r f N
@@ -399,7 +400,7 @@ variable (B S hS) in
 morphism, over an arbitrary base.** -/
 theorem exists_homRestrict_eq_of_descent {P Q : AlgebraicSpaces B S hS} (g : Q ⟶ P)
     (hg : IsEtale B S hS g.hom) (hrep : yoneda.relativelyRepresentable g.hom)
-    (hcov : IsEtaleCovering B S hS (fun _ : Unit => Q.1) (fun _ => g.hom)) (p : P ⟶ Z)
+    (hcov : IsEtaleCovering B S hS (fun _ : Unit => Q.obj) (fun _ => g.hom)) (p : P ⟶ Z)
     (y : (modulePullback B S hS (g ≫ p)).obj M ⟶ (modulePullback B S hS (g ≫ p)).obj N)
     (hy : ∀ (T : AlgebraicSpaces B S hS) (a b : T ⟶ Q) (hab : a ≫ g = b ≫ g),
       moduleHomRestrict M N a (g ≫ p) ((a ≫ g) ≫ p) (Category.assoc _ _ _).symm y =

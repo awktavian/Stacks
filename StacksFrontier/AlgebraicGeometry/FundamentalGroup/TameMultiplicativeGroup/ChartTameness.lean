@@ -3,7 +3,7 @@ module
 public import Mathlib.AlgebraicGeometry.Properties
 public import StacksFrontier.AlgebraicGeometry.FundamentalGroup.Abhyankar.AffineFieldFactors
 public import StacksFrontier.AlgebraicGeometry.FundamentalGroup.TameRamification.CodimensionOneIso
-public import StacksFrontier.AlgebraicGeometry.Divisors.PrimeDivisorWeilGroup
+public import StacksFrontier.AlgebraicGeometry.Divisors.OrderOfVanishingInvertible
 public import StacksFrontier.AlgebraicGeometry.Divisors.WeilDivisorClass.GenericPoint
 public import StacksFrontier.AlgebraicGeometry.FundamentalGroup.TameMultiplicativeGroup.Basic
 
@@ -39,18 +39,6 @@ open CategoryTheory Polynomial
 universe u
 
 namespace AlgebraicGeometry.TameMultiplicativeGroup
-
-/-- A point of coheight one is the generic point of a prime divisor in the sense of
-`StacksDraft.AlgebraicGeometry.Divisors.PrimeDivisorWeilGroup`. -/
-def weilPrimeDivisorOfCoheightOne {S : Scheme.{u}} (x : S) (hx : Order.coheight x = 1) :
-    StacksDraft.AlgebraicGeometry.Divisors.PrimeDivisorWeilGroup.PrimeDivisor S :=
-  ⟨(PrimeDivisor.ofCoheightOne x hx).idealSheaf, (PrimeDivisor.ofCoheightOne x hx).integral,
-    (PrimeDivisor.ofCoheightOne x hx).codimension_one⟩
-
-/-- The generic point of `weilPrimeDivisorOfCoheightOne x hx` is `x`. -/
-theorem genericPoint_weilPrimeDivisorOfCoheightOne {S : Scheme.{u}} (x : S)
-    (hx : Order.coheight x = 1) : (weilPrimeDivisorOfCoheightOne x hx).genericPoint = x :=
-  PrimeDivisor.genericPoint_ofCoheightOne x hx
 
 variable (k : Type u) [Field k]
 
@@ -236,14 +224,13 @@ theorem isTamelyRamifiedWithRespectTo_of_chartZero {C : Type u} [CommRing C] (φ
     have h1 := ringKrullDim_stalk_eq_coheight q
     rw [IsDiscreteValuationRing.ringKrullDim_eq_one] at h1
     exact_mod_cast h1.symm
-  obtain ⟨Z, rfl⟩ : ∃ Z : StacksDraft.AlgebraicGeometry.Divisors.PrimeDivisorWeilGroup.PrimeDivisor
-      (Spec (CommRingCat.of k[X])), Z.genericPoint = q :=
-    ⟨weilPrimeDivisorOfCoheightOne q hco, genericPoint_weilPrimeDivisorOfCoheightOne q hco⟩
+  obtain ⟨Z, rfl⟩ : ∃ Z : PrimeDivisor (Spec (CommRingCat.of k[X])), Z.genericPoint = q :=
+    ⟨PrimeDivisor.ofCoheightOne q hco, PrimeDivisor.genericPoint_ofCoheightOne q hco⟩
   have hZ : Z.genericPoint ∉ Set.range (Scheme.Opens.ι (X := Spec (CommRingCat.of k[X]))
       (PrimeSpectrum.basicOpen (X : k[X]))).base := by
     rintro ⟨u, hu⟩
     rw [← hu] at hq
-    exact u.2 hq
+    exact u.property hq
   have hg : IsUnit (algebraMap (stalkAt k Z.genericPoint) K
       (algebraMap (CommRingCat.of k[X]) _ (X : k[X]))) := by
     rw [isUnit_iff_ne_zero, Ne, ← map_zero (algebraMap (stalkAt k Z.genericPoint) K),
@@ -280,7 +267,7 @@ theorem isTamelyRamifiedInCodimensionOne_chartInfty_iff {C : Type u} [CommRing C
   · refine Stacks.FundamentalGroup.IsTamelyRamifiedInCodimensionOne.of_iso eU.symm
       (Iso.refl (Spec (CommRingCat.of C))) ?_ ?_ h
     · rw [Iso.symm_hom, chartInfty_eq]
-      show eU.inv ≫ eU.hom ≫ chartZero k = chartZero k
+      change eU.inv ≫ eU.hom ≫ chartZero k = chartZero k
       rw [Iso.inv_hom_id_assoc]
     · rw [Iso.refl_hom, Category.id_comp, hcomp, Category.assoc, Iso.symm_hom, Iso.hom_inv_id,
         Category.comp_id]

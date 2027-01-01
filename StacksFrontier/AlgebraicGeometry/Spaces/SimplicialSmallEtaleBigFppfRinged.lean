@@ -60,8 +60,8 @@ theorem ranAdjunction_unit_comp_eq_simplicialSmallEtaleBigFppfRinged
   refine Functor.hom_ext_of_isRightKanExtension _ (u'.op.ranCounit.app _) _ _ ?_
   ext V
   have fac := Stacks.SheafOfModules.ranBaseChange_fac w.op PC V
-  have n₁ := (u.op.ran.map θ).naturality (w.op.natTrans.app V)
-  have u₁ := ((u.op.ranAdjunction A).unit.app PD).naturality (w.op.natTrans.app V)
+  have n₁ := (u.op.ran.map θ).naturality (w.op.app V)
+  have u₁ := ((u.op.ranAdjunction A).unit.app PD).naturality (w.op.app V)
   dsimp only [Functor.id_obj, Functor.comp_obj, Functor.whiskeringLeft_obj_obj] at u₁
   simp only [NatTrans.comp_app, Functor.whiskerLeft_app, Category.assoc,
     AlgebraicGeometry.Space.SimplicialSpacesEtaleSite.ran_map_app_ranCounit_app]
@@ -95,7 +95,7 @@ theorem sheafIso_unit_comp_eq_simplicialSmallEtaleBigFppfRinged
           (u.sheafPushforwardCocontinuous A J K).map θ)) ≫
         (sheafIsoOfTwoSquareAndMorphismsTwoSquare A J' J K' K w).inv.app OC := by
   refine ObjectProperty.hom_ext _ ?_
-  show ((u'.sheafAdjunctionCocontinuous A J' K').unit.app OD').hom ≫ u'.op.ran.map ψ.hom =
+  change ((u'.sheafAdjunctionCocontinuous A J' K').unit.app OD').hom ≫ u'.op.ran.map ψ.hom =
     (χ.hom ≫ Functor.whiskerLeft v.op (((u.sheafAdjunctionCocontinuous A J K).unit.app OD).hom ≫
       u.op.ran.map θ.hom)) ≫
       ((sheafIsoOfTwoSquareAndMorphismsTwoSquare A J' J K' K w).inv.app OC).hom
@@ -144,7 +144,7 @@ def bigFppfTotalStructureSheaf :
     (BigFppfSpaceSite.structureSheaf T X)
 
 /-- The ringed topos `(Sh((Spaces/U)_{fppf,total}), 𝒪_{big,total})`. -/
-abbrev bigFppfTotalRingedTopos : RingedTopos :=
+abbrev bigFppfTotalRingedTopos : RingedSite :=
   (SimplicialOver.situation T.topology U).totalRingedTopos (bigFppfTotalStructureSheaf a)
 
 /-- The morphism of topoi `a_{fppf} : Sh((Spaces/U)_{fppf,total}) ⟶ Sh((Spaces/X)_fppf)` of the

@@ -52,7 +52,7 @@ between the underlying sites and asks only for continuity; left exactness of `f^
 field of it, and `hmos : f.u.IsMorphismOfSites Y.J X.J` is what makes `f` a morphism of ringed
 topoi in the source's sense.  Every result in this chain carries it.
 
-*Universes.*  `RingedTopos.{u, u, u}`, inherited from the results applied and narrowed there, not
+*Universes.*  `RingedSite.{u, u, u}`, inherited from the results applied and narrowed there, not
 here.
 
 ## References
@@ -75,7 +75,7 @@ universe u
 
 attribute [local instance] HasDerivedCategory.standard
 
-variable {X Y : RingedTopos.{u, u, u}}
+variable {X Y : RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [HasSheafify X.J AddCommGrpCat.{u}]
@@ -93,7 +93,7 @@ This is `Stacks.Sheaves.RingedToposDerivedPullback.derivedPullback_commShift` wi
 binder discharged; that instance never needed the exactness clause, only the existence of the
 derived functor. -/
 @[instance_reducible, stacks 06YY "compatibility with shifts, for a morphism of ringed topoi
-presented by a morphism of the underlying sites, at RingedTopos.{u, u, u}"]
+presented by a morphism of the underlying sites, at RingedSite.{u, u, u}"]
 def derivedPullbackCommShift :
     haveI := hasLeftDerivedFunctor_pullbackOnHomotopy f hmos
     (derivedPullback f).CommShift ℤ :=
@@ -108,7 +108,7 @@ This is `Stacks.Sheaves.RingedToposDerivedPullback.derivedPullback_isTriangulate
 its inputs discharged — the exactness clause by `pullbackInvertsQuasiIso_isKFlat` and the
 instance binder by `hasLeftDerivedFunctor_pullbackOnHomotopy`. -/
 @[stacks 06YY "exactness, for a morphism of ringed topoi presented by a morphism of the
-underlying sites, at RingedTopos.{u, u, u}"]
+underlying sites, at RingedSite.{u, u, u}"]
 theorem derivedPullback_isTriangulated_of_isMorphismOfSites :
     haveI := hasLeftDerivedFunctor_pullbackOnHomotopy f hmos
     (derivedPullback f).IsTriangulated :=
@@ -126,7 +126,7 @@ with both of its inputs discharged.  Both hypotheses on `K^•` are the source's
 used: they are the two clauses of the resolving class
 `Stacks.Cohomology.DerivedPullbackPushforwardAdjunction.IsKFlat`. -/
 @[stacks 06YY "computation on K-flat complexes with flat terms, for a morphism of ringed topoi
-presented by a morphism of the underlying sites, at RingedTopos.{u, u, u}"]
+presented by a morphism of the underlying sites, at RingedSite.{u, u, u}"]
 theorem derivedPullbackComparison_isIso_of_kFlat_of_flat
     (K : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)) ℤ)
     (hK : CochainComplex.KFlatBifunctor.KFlat
@@ -147,7 +147,7 @@ there too.  This is the "in particular" of the source's statement.
 This is `isIso_derivedPullbackComparison_app_of_boundedAbove_of_flat` of
 `Stacks.Sheaves.RingedToposDerivedPullback` with both of its inputs discharged. -/
 @[stacks 06YY "computation on bounded above complexes of flat modules, for a morphism of ringed
-topoi presented by a morphism of the underlying sites, at RingedTopos.{u, u, u}"]
+topoi presented by a morphism of the underlying sites, at RingedSite.{u, u, u}"]
 theorem derivedPullbackComparison_isIso_of_boundedAbove_of_flat
     (K : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)) ℤ)
     (hbound : ∃ n : ℤ, K.IsStrictlyLE n)

@@ -54,17 +54,17 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (ℓ : ℕ)
 variable [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
   ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-    (SmallEtale.topology B S.1 S.property)
-    (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-  HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+    (SmallEtale.topology B S.obj S.property)
+    (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+  HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 variable [∀ n : ℕ, HasWeakSheafify
-  (SmallEtale.topology B X.1 X.property)
+  (SmallEtale.topology B X.obj X.property)
   (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-variable [IsNoetherian X.1] [Fact ℓ.Prime]
+variable [IsNoetherian X.obj] [Fact ℓ.Prime]
 
-variable {k : Type u} [Field k] [Fintype k] (f : X.1 ⟶ Spec (.of k))
+variable {k : Type u} [Field k] [Fintype k] (f : X.obj ⟶ Spec (.of k))
   [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
   (j : CompactificationOf (Over.mk f)) (kbar : Type u) [Field kbar] [IsAlgClosed kbar]
   [Algebra k kbar] (p q : ℕ) [Fact p.Prime] [CharP k p] [CharP kbar p]
@@ -84,10 +84,11 @@ theorem LAdicSheaf.traceFormula_of_properDirectImageCtfInput [Algebra.IsAlgebrai
       (LAdicSheaf.rationalGeometricCompactlySupportedCohomology B X ℓ f j kbar F i)) ∧
     (∀ i : ℤ, Nontrivial
         (LAdicSheaf.rationalGeometricCompactlySupportedCohomology B X ℓ f j kbar F i) →
-      0 ≤ i ∧ ∃ d : ℕ, topologicalKrullDim X.1 = d ∧ i ≤ 2 * (d : ℤ)) ∧
-    ∑ᶠ (x : closedPoints X.1) (_ : residueDegree f x.1 = 1),
+      0 ≤ i ∧ ∃ d : ℕ, topologicalKrullDim X.obj = d ∧ i ≤ 2 * (d : ℤ)) ∧
+    ∑ᶠ (x : closedPoints X.obj) (_ : residueDegree f x.val = 1),
         LinearMap.trace ℚ_[ℓ] _
-          (LAdicSheaf.rationalStalkFrobenius B X ℓ F x.1 (finite_residueField f x.1 x.2)) =
+          (LAdicSheaf.rationalStalkFrobenius B X ℓ F x.val
+              (finite_residueField f x.val x.property)) =
       ∑ᶠ i : ℤ, (if Even i then (1 : ℚ_[ℓ]) else -1) *
         LinearMap.trace ℚ_[ℓ]
           (LAdicSheaf.rationalGeometricCompactlySupportedCohomology B X ℓ f j kbar F i)
@@ -116,11 +117,11 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (ℓ : ℕ) [Fact ℓ.Prime]
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
   [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  {k : Type u} [Field k] [Fintype k] (f : X.1 ⟶ Spec (.of k)) [LocallyOfFiniteType f]
+  {k : Type u} [Field k] [Fintype k] (f : X.obj ⟶ Spec (.of k)) [LocallyOfFiniteType f]
   [QuasiCompact f] [IsSeparated f] (j : CompactificationOf (Over.mk f))
   (kbar : Type u) [Field kbar] [IsAlgClosed kbar] [Algebra k kbar]
   (p q : ℕ) [Fact p.Prime] [CharP k p] (hcard : Fintype.card k = p ^ q)
-  [IsNoetherian X.1]
+  [IsNoetherian X.obj]
 
 /-- **[Stacks, Tag 03V0] from the input `hctf` of Tag 03V3.** For `ℓ ≠ p`, an ℓ-adic sheaf `F`
 on a separated scheme `X` of finite type over a finite field `k` and an algebraic closure `k̄` of
@@ -138,9 +139,9 @@ theorem LAdicSheaf.rationalLFunction_eq_gradedCharSeries_of_properDirectImageCtf
   have : CharP kbar p := charP_of_injective_algebraMap (algebraMap k kbar).injective p
   obtain ⟨hfd, hdeg, -⟩ :=
     LAdicSheaf.traceFormula_of_properDirectImageCtfInput B X ℓ f j kbar p q hcard hℓp hctf F
-  obtain ⟨D, hD⟩ : ∃ D : ℕ, topologicalKrullDim X.1 ≤ D := by
+  obtain ⟨D, hD⟩ : ∃ D : ℕ, topologicalKrullDim X.obj ≤ D := by
     have hne := topologicalKrullDim_ne_top_of_locallyOfFiniteType k f
-    generalize topologicalKrullDim X.1 = t at hne ⊢
+    generalize topologicalKrullDim X.obj = t at hne ⊢
     induction t using WithBot.recBotCoe with
     | bot => exact ⟨0, bot_le⟩
     | coe t =>

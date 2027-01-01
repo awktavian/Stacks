@@ -115,7 +115,7 @@ instance unramified_jPair (i j : C.ι) : Unramified (C.jPair i j) := by
 points (`AlgebraicGeometry.Stack.KeelMoriCover.eq_of_comp_s_eq_of_comp_t_eq`). -/
 instance mono_jPair (i j : C.ι) : Mono (C.jPair i j) := by
   refine mono_of_unramified_of_injective_geometricPoints (C.jPair i j) B.aleph0_lt_cutoff
-    (Scheme.size_pullback_lt _ _ (C.N i j).left.2 (C.N i j).left.2) ?_
+    (Scheme.size_pullback_lt _ _ (C.N i j).left.property (C.N i j).left.property) ?_
   intro k _ _ hk a b hab
   have hs : a ≫ (BigFppfOver.toScheme B S hS).map (C.s i j) =
       b ≫ (BigFppfOver.toScheme B S hS).map (C.s i j) := by

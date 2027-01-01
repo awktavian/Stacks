@@ -61,7 +61,7 @@ theorem ι_comp_unitRingMap_comp_π :
         (cokernel.π (RingedSite.extendIdeal (ringSheafHom (O := O) (O' := O') α) I).ι) = 0 := by
   refine (_root_.SheafOfModules.forget _).map_injective
     (PresheafOfModules.hom_ext fun X ↦ ModuleCat.hom_ext (LinearMap.ext fun x ↦ ?_))
-  have hx := RingedSite.mem_extendIdeal_of_mem (ringSheafHom (O := O) (O' := O') α) I X _ x.2
+  have hx := RingedSite.mem_extendIdeal_of_mem (ringSheafHom (O := O) (O' := O') α) I X _ x.property
   exact congrArg (fun k ↦ k.val.app X ⟨_, hx⟩)
     (cokernel.condition (RingedSite.extendIdeal (ringSheafHom (O := O) (O' := O') α) I).ι)
 

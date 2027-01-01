@@ -66,8 +66,6 @@ open scoped Stacks.GradedLocalization
 
 universe u
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-attribute [local instance_reducible] ProjectiveSpectrum.top
 attribute [local instance] Stacks.RelativeProj.Situation.sectionModuleDecomposition
 
 namespace Stacks.RelativeProj.Situation
@@ -93,14 +91,14 @@ pair `W' ⊆ g⁻¹W` of affine opens, the base change of the graded modules of 
 canonical comparison of the sheaves of Tag 01M6 across `AlgebraicGeometry.Proj.map` of the base
 change of the graded section rings. -/
 public def moduleChartBaseChangeHom (W : s.base.affineOpens) (W' : s'.base.affineOpens)
-    (h : W'.1 ≤ g ⁻¹ᵁ W.1) :
-    (Scheme.Modules.pullback (AlgebraicGeometry.Proj.map (gradedBaseChange g Φ W.1 W'.1 h)
+    (h : W'.val ≤ g ⁻¹ᵁ W.val) :
+    (Scheme.Modules.pullback (AlgebraicGeometry.Proj.map (gradedBaseChange g Φ W.val W'.val h)
         (irrelevant_le_gradedBaseChange g Φ W W' h hΦ))).obj (moduleChart ℳ W)
       ⟶ moduleChart ℳ' W' :=
-  Stacks.ProjModuleComparison.moduleMap (gradedBaseChange g Φ W.1 W'.1 h)
+  Stacks.ProjModuleComparison.moduleMap (gradedBaseChange g Φ W.val W'.val h)
     (irrelevant_le_gradedBaseChange g Φ W W' h hΦ)
-    (sectionModuleBaseChangeₛₗ g Φ Ψ hΨ W.1 W'.1 h)
-    (fun i {_} hz => sectionModuleBaseChange_mem_grading g Ψ W.1 W'.1 h i hz)
+    (sectionModuleBaseChangeₛₗ g Φ Ψ hΨ W.val W'.val h)
+    (fun i {_} hz => sectionModuleBaseChange_mem_grading g Ψ W.val W'.val h i hz)
 
 /-! ### The compatibility of the chart comparisons in each of the two opens -/
 
@@ -117,36 +115,36 @@ section rings together with its module companion
 is kept abstract, because the two sides index it at two definitionally equal but syntactically
 different points of `Proj 𝒜(W₂)`. -/
 public theorem fibreMap_gradedBaseChange_target_le
-    {W₁ W₂ : s.base.affineOpens} (h₁₂ : W₁.1 ≤ W₂.1) (W' : s'.base.affineOpens)
-    (h₁ : W'.1 ≤ g ⁻¹ᵁ W₁.1) (h₂ : W'.1 ≤ g ⁻¹ᵁ W₂.1)
-    (y : ProjectiveSpectrum (s'.sectionRingGrading W'.1))
-    {Q : ProjectiveSpectrum (s.sectionRingGrading W₂.1) → Prop}
+    {W₁ W₂ : s.base.affineOpens} (h₁₂ : W₁.val ≤ W₂.val) (W' : s'.base.affineOpens)
+    (h₁ : W'.val ≤ g ⁻¹ᵁ W₁.val) (h₂ : W'.val ≤ g ⁻¹ᵁ W₂.val)
+    (y : ProjectiveSpectrum (s'.sectionRingGrading W'.val))
+    {Q : ProjectiveSpectrum (s.sectionRingGrading W₂.val) → Prop}
     (a : ∀ q : Subtype Q,
-      ModuleFiber (M := sectionModule ℳ W₂.1) (s.sectionRingGrading W₂.1) q.1)
-    (k₁ : Q (ProjectiveSpectrum.comapFun (gradedBaseChange g Φ W₂.1 W'.1 h₂)
+      ModuleFiber (M := sectionModule ℳ W₂.val) (s.sectionRingGrading W₂.val) q.val)
+    (k₁ : Q (ProjectiveSpectrum.comapFun (gradedBaseChange g Φ W₂.val W'.val h₂)
       (irrelevant_le_gradedBaseChange g Φ W₂ W' h₂ hΦ) y))
-    (k₂ : Q (ProjectiveSpectrum.comapFun (gradedSectionRestriction s W₁.1 W₂.1 h₁₂)
-      (irrelevant_le_map_gradedSectionRestriction s W₁.1 W₂.1 h₁₂ W₁.2 W₂.2)
-      (ProjectiveSpectrum.comapFun (gradedBaseChange g Φ W₁.1 W'.1 h₁)
+    (k₂ : Q (ProjectiveSpectrum.comapFun (gradedSectionRestriction s W₁.val W₂.val h₁₂)
+      (irrelevant_le_map_gradedSectionRestriction s W₁.val W₂.val h₁₂ W₁.property W₂.property)
+      (ProjectiveSpectrum.comapFun (gradedBaseChange g Φ W₁.val W'.val h₁)
         (irrelevant_le_gradedBaseChange g Φ W₁ W' h₁ hΦ) y))) :
-    fibreMap (gradedBaseChange g Φ W₂.1 W'.1 h₂)
+    fibreMap (gradedBaseChange g Φ W₂.val W'.val h₂)
         (irrelevant_le_gradedBaseChange g Φ W₂ W' h₂ hΦ)
-        (sectionModuleBaseChangeₛₗ g Φ Ψ hΨ W₂.1 W'.1 h₂) y (a ⟨_, k₁⟩)
-      = fibreMap (gradedBaseChange g Φ W₁.1 W'.1 h₁)
+        (sectionModuleBaseChangeₛₗ g Φ Ψ hΨ W₂.val W'.val h₂) y (a ⟨_, k₁⟩)
+      = fibreMap (gradedBaseChange g Φ W₁.val W'.val h₁)
           (irrelevant_le_gradedBaseChange g Φ W₁ W' h₁ hΦ)
-          (sectionModuleBaseChangeₛₗ g Φ Ψ hΨ W₁.1 W'.1 h₁) y
-          (fibreMap (gradedSectionRestriction s W₁.1 W₂.1 h₁₂)
-            (irrelevant_le_map_gradedSectionRestriction s W₁.1 W₂.1 h₁₂ W₁.2 W₂.2)
+          (sectionModuleBaseChangeₛₗ g Φ Ψ hΨ W₁.val W'.val h₁) y
+          (fibreMap (gradedSectionRestriction s W₁.val W₂.val h₁₂)
+            (irrelevant_le_map_gradedSectionRestriction s W₁.val W₂.val h₁₂ W₁.property W₂.property)
             (sectionModuleRestrictₛₗ ℳ h₁₂) _ (a ⟨_, k₂⟩)) :=
-  fibreMap_comp_of_eq (gradedSectionRestriction s W₁.1 W₂.1 h₁₂)
-    (irrelevant_le_map_gradedSectionRestriction s W₁.1 W₂.1 h₁₂ W₁.2 W₂.2)
+  fibreMap_comp_of_eq (gradedSectionRestriction s W₁.val W₂.val h₁₂)
+    (irrelevant_le_map_gradedSectionRestriction s W₁.val W₂.val h₁₂ W₁.property W₂.property)
     (sectionModuleRestrictₛₗ ℳ h₁₂)
-    (gradedBaseChange g Φ W₁.1 W'.1 h₁) (irrelevant_le_gradedBaseChange g Φ W₁ W' h₁ hΦ)
-    (sectionModuleBaseChangeₛₗ g Φ Ψ hΨ W₁.1 W'.1 h₁)
-    (gradedBaseChange g Φ W₂.1 W'.1 h₂) (irrelevant_le_gradedBaseChange g Φ W₂ W' h₂ hΦ)
-    (gradedBaseChange_comp_gradedRestrict g Φ h₁₂ W'.1 h₁ h₂).symm
-    (sectionModuleBaseChangeₛₗ g Φ Ψ hΨ W₂.1 W'.1 h₂)
-    (fun m => (sectionModuleBaseChange_sectionModuleRestrict g Ψ h₁₂ W'.1 h₁ h₂ m).symm)
+    (gradedBaseChange g Φ W₁.val W'.val h₁) (irrelevant_le_gradedBaseChange g Φ W₁ W' h₁ hΦ)
+    (sectionModuleBaseChangeₛₗ g Φ Ψ hΨ W₁.val W'.val h₁)
+    (gradedBaseChange g Φ W₂.val W'.val h₂) (irrelevant_le_gradedBaseChange g Φ W₂ W' h₂ hΦ)
+    (gradedBaseChange_comp_gradedRestrict g Φ h₁₂ W'.val h₁ h₂).symm
+    (sectionModuleBaseChangeₛₗ g Φ Ψ hΨ W₂.val W'.val h₂)
+    (fun m => (sectionModuleBaseChange_sectionModuleRestrict g Ψ h₁₂ W'.val h₁ h₂ m).symm)
     y a k₁ k₂
 
 include hΨ in
@@ -159,37 +157,39 @@ module companion
 `Stacks.RelativeProj.Situation.sectionModuleRestrict_sectionModuleBaseChange`, read in the module
 fibres. -/
 public theorem fibreMap_gradedBaseChange_source_le (W : s.base.affineOpens)
-    {W₁' W₂' : s'.base.affineOpens} (h' : W₁'.1 ≤ W₂'.1)
-    (h₂ : W₂'.1 ≤ g ⁻¹ᵁ W.1) (h₁ : W₁'.1 ≤ g ⁻¹ᵁ W.1)
-    (y : ProjectiveSpectrum (s'.sectionRingGrading W₁'.1))
-    {Q : ProjectiveSpectrum (s.sectionRingGrading W.1) → Prop}
+    {W₁' W₂' : s'.base.affineOpens} (h' : W₁'.val ≤ W₂'.val)
+    (h₂ : W₂'.val ≤ g ⁻¹ᵁ W.val) (h₁ : W₁'.val ≤ g ⁻¹ᵁ W.val)
+    (y : ProjectiveSpectrum (s'.sectionRingGrading W₁'.val))
+    {Q : ProjectiveSpectrum (s.sectionRingGrading W.val) → Prop}
     (a : ∀ q : Subtype Q,
-      ModuleFiber (M := sectionModule ℳ W.1) (s.sectionRingGrading W.1) q.1)
-    (k₁ : Q (ProjectiveSpectrum.comapFun (gradedBaseChange g Φ W.1 W₁'.1 h₁)
+      ModuleFiber (M := sectionModule ℳ W.val) (s.sectionRingGrading W.val) q.val)
+    (k₁ : Q (ProjectiveSpectrum.comapFun (gradedBaseChange g Φ W.val W₁'.val h₁)
       (irrelevant_le_gradedBaseChange g Φ W W₁' h₁ hΦ) y))
-    (k₂ : Q (ProjectiveSpectrum.comapFun (gradedBaseChange g Φ W.1 W₂'.1 h₂)
+    (k₂ : Q (ProjectiveSpectrum.comapFun (gradedBaseChange g Φ W.val W₂'.val h₂)
       (irrelevant_le_gradedBaseChange g Φ W W₂' h₂ hΦ)
-      (ProjectiveSpectrum.comapFun (gradedSectionRestriction s' W₁'.1 W₂'.1 h')
-        (irrelevant_le_map_gradedSectionRestriction s' W₁'.1 W₂'.1 h' W₁'.2 W₂'.2) y))) :
-    fibreMap (gradedBaseChange g Φ W.1 W₁'.1 h₁)
+      (ProjectiveSpectrum.comapFun (gradedSectionRestriction s' W₁'.val W₂'.val h')
+        (irrelevant_le_map_gradedSectionRestriction s' W₁'.val W₂'.val h' W₁'.property
+            W₂'.property) y))) :
+    fibreMap (gradedBaseChange g Φ W.val W₁'.val h₁)
         (irrelevant_le_gradedBaseChange g Φ W W₁' h₁ hΦ)
-        (sectionModuleBaseChangeₛₗ g Φ Ψ hΨ W.1 W₁'.1 h₁) y (a ⟨_, k₁⟩)
-      = fibreMap (gradedSectionRestriction s' W₁'.1 W₂'.1 h')
-          (irrelevant_le_map_gradedSectionRestriction s' W₁'.1 W₂'.1 h' W₁'.2 W₂'.2)
+        (sectionModuleBaseChangeₛₗ g Φ Ψ hΨ W.val W₁'.val h₁) y (a ⟨_, k₁⟩)
+      = fibreMap (gradedSectionRestriction s' W₁'.val W₂'.val h')
+          (irrelevant_le_map_gradedSectionRestriction s' W₁'.val W₂'.val h' W₁'.property
+              W₂'.property)
           (sectionModuleRestrictₛₗ ℳ' h') y
-          (fibreMap (gradedBaseChange g Φ W.1 W₂'.1 h₂)
+          (fibreMap (gradedBaseChange g Φ W.val W₂'.val h₂)
             (irrelevant_le_gradedBaseChange g Φ W W₂' h₂ hΦ)
-            (sectionModuleBaseChangeₛₗ g Φ Ψ hΨ W.1 W₂'.1 h₂) _ (a ⟨_, k₂⟩)) :=
-  fibreMap_comp_of_eq (gradedBaseChange g Φ W.1 W₂'.1 h₂)
+            (sectionModuleBaseChangeₛₗ g Φ Ψ hΨ W.val W₂'.val h₂) _ (a ⟨_, k₂⟩)) :=
+  fibreMap_comp_of_eq (gradedBaseChange g Φ W.val W₂'.val h₂)
     (irrelevant_le_gradedBaseChange g Φ W W₂' h₂ hΦ)
-    (sectionModuleBaseChangeₛₗ g Φ Ψ hΨ W.1 W₂'.1 h₂)
-    (gradedSectionRestriction s' W₁'.1 W₂'.1 h')
-    (irrelevant_le_map_gradedSectionRestriction s' W₁'.1 W₂'.1 h' W₁'.2 W₂'.2)
+    (sectionModuleBaseChangeₛₗ g Φ Ψ hΨ W.val W₂'.val h₂)
+    (gradedSectionRestriction s' W₁'.val W₂'.val h')
+    (irrelevant_le_map_gradedSectionRestriction s' W₁'.val W₂'.val h' W₁'.property W₂'.property)
     (sectionModuleRestrictₛₗ ℳ' h')
-    (gradedBaseChange g Φ W.1 W₁'.1 h₁) (irrelevant_le_gradedBaseChange g Φ W W₁' h₁ hΦ)
-    (gradedRestrict_comp_gradedBaseChange g Φ W.1 h' h₂ h₁).symm
-    (sectionModuleBaseChangeₛₗ g Φ Ψ hΨ W.1 W₁'.1 h₁)
-    (fun m => (sectionModuleRestrict_sectionModuleBaseChange g Ψ W.1 h' h₂ h₁ m).symm)
+    (gradedBaseChange g Φ W.val W₁'.val h₁) (irrelevant_le_gradedBaseChange g Φ W W₁' h₁ hΦ)
+    (gradedRestrict_comp_gradedBaseChange g Φ W.val h' h₂ h₁).symm
+    (sectionModuleBaseChangeₛₗ g Φ Ψ hΨ W.val W₁'.val h₁)
+    (fun m => (sectionModuleRestrict_sectionModuleBaseChange g Ψ W.val h' h₂ h₁ m).symm)
     y a k₁ k₂
 
 /-! ### The factorization of a chart of the new spectrum through a chart of the old -/
@@ -201,10 +201,10 @@ graded section rings. This is
 comparison morphism unfolded to the shape the pullback comparison of `ℳ̃` consumes. -/
 public theorem relativeProjChart_comp_relativeProjBaseChange_eq
     (p : (baseChangeCover g).I₀) :
-    relativeProjChart s' p.1.1 ≫ relativeProjBaseChange g Φ hΦ
-      = AlgebraicGeometry.Proj.map (gradedBaseChange g Φ p.1.2.1 p.1.1.1 p.2)
-          (irrelevant_le_gradedBaseChange g Φ p.1.2 p.1.1 p.2 hΦ)
-        ≫ relativeProjChart s p.1.2 :=
+    relativeProjChart s' p.val.1 ≫ relativeProjBaseChange g Φ hΦ
+      = AlgebraicGeometry.Proj.map (gradedBaseChange g Φ p.val.2.val p.val.1.val p.property)
+          (irrelevant_le_gradedBaseChange g Φ p.val.2 p.val.1 p.property hΦ)
+        ≫ relativeProjChart s p.val.2 :=
   relativeProjChart_comp_relativeProjBaseChange g Φ hΦ p
 
 variable [∀ n : ℤ, (ℳ.piece n).IsQuasicoherent] [∀ n : ℤ, (ℳ'.piece n).IsQuasicoherent]
@@ -216,13 +216,13 @@ base-change morphism is the pullback of the chart sheaf of `ℳ` over `W`, becau
 factors through the chart over `W`; there the comparison is the absolute one. -/
 public def moduleSheafBaseChangeChartHom (p : (baseChangeCover g).I₀) :
     (Scheme.Modules.pullback
-        (relativeProjChart s' p.1.1 ≫ relativeProjBaseChange g Φ hΦ)).obj (moduleSheaf ℳ)
-      ⟶ moduleChart ℳ' p.1.1 :=
-  (moduleSheafPullbackChartIso ℳ p.1.2
-      (AlgebraicGeometry.Proj.map (gradedBaseChange g Φ p.1.2.1 p.1.1.1 p.2)
-        (irrelevant_le_gradedBaseChange g Φ p.1.2 p.1.1 p.2 hΦ))
+        (relativeProjChart s' p.val.1 ≫ relativeProjBaseChange g Φ hΦ)).obj (moduleSheaf ℳ)
+      ⟶ moduleChart ℳ' p.val.1 :=
+  (moduleSheafPullbackChartIso ℳ p.val.2
+      (AlgebraicGeometry.Proj.map (gradedBaseChange g Φ p.val.2.val p.val.1.val p.property)
+        (irrelevant_le_gradedBaseChange g Φ p.val.2 p.val.1 p.property hΦ))
       (relativeProjChart_comp_relativeProjBaseChange_eq g Φ hΦ p)).hom
-    ≫ moduleChartBaseChangeHom g Φ hΦ Ψ hΨ p.1.2 p.1.1 p.2
+    ≫ moduleChartBaseChangeHom g Φ hΦ Ψ hΨ p.val.2 p.val.1 p.property
 
 include hΨ in
 /-- **The chart comparison read as a morphism of the restrictions to the chart over `W'`.** This
@@ -237,14 +237,14 @@ over the overlap of their charts is
 `Stacks.RelativeProj.Situation.localApp_moduleSheafBaseChangeRestrictHom_eq_of_nested`. -/
 public def moduleSheafBaseChangeRestrictHom (p : (baseChangeCover g).I₀) :
     ((Scheme.Modules.pullback (relativeProjBaseChange g Φ hΦ)).obj
-        (moduleSheaf ℳ)).restrict (relativeProjChart s' p.1.1)
-      ⟶ (moduleSheaf ℳ').restrict (relativeProjChart s' p.1.1) :=
-  ((Scheme.Modules.restrictFunctorIsoPullback (relativeProjChart s' p.1.1)).app
+        (moduleSheaf ℳ)).restrict (relativeProjChart s' p.val.1)
+      ⟶ (moduleSheaf ℳ').restrict (relativeProjChart s' p.val.1) :=
+  ((Scheme.Modules.restrictFunctorIsoPullback (relativeProjChart s' p.val.1)).app
       ((Scheme.Modules.pullback (relativeProjBaseChange g Φ hΦ)).obj (moduleSheaf ℳ))).hom
-    ≫ ((Scheme.Modules.pullbackComp (relativeProjChart s' p.1.1)
+    ≫ ((Scheme.Modules.pullbackComp (relativeProjChart s' p.val.1)
         (relativeProjBaseChange g Φ hΦ)).app (moduleSheaf ℳ)).hom
     ≫ moduleSheafBaseChangeChartHom g Φ hΦ Ψ hΨ p
-    ≫ (moduleSheafChartIso ℳ' p.1.1).inv
+    ≫ (moduleSheafChartIso ℳ' p.val.1).inv
 
 end Stacks.RelativeProj.Situation
 

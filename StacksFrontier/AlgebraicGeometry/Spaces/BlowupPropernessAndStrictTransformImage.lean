@@ -146,6 +146,13 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+/-- Pullbacks of presheaves on `BigFppfOver B S hS` (instance search times out without this
+shortcut). -/
+local instance (priority := high) hasPullback_presheaf_BlowupPropernessAndStrictTransformImage
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-! ### Properness of a blowup -/
 
 section Properness
@@ -168,9 +175,9 @@ the proper blowup supplied by `hRelativeProj` are both final in the category of 
 they are isomorphic over `X`, and properness is stable under precomposition with an isomorphism.
 In particular the properness of `b` does not depend on which blowup of `X` in `Z` one starts
 from. -/
-theorem isProper_of_isBlowupAlong (Z : ClosedSubspaces B S hS X.1) (b : X' ⟶ X)
-    (hfp : IsFinitePresentation B S hS Z.1.ι)
-    (hRelativeProj : IsFinitePresentation B S hS Z.1.ι →
+theorem isProper_of_isBlowupAlong (Z : ClosedSubspaces B S hS X.obj) (b : X' ⟶ X)
+    (hfp : IsFinitePresentation B S hS Z.val.ι)
+    (hRelativeProj : IsFinitePresentation B S hS Z.val.ι →
       ∃ (X'' : AlgebraicSpaces B S hS) (b'' : X'' ⟶ X),
         IsBlowupAlong B S hS Z b'' ∧ IsProper B S hS b''.hom)
     (hb : IsBlowupAlong B S hS Z b) :
@@ -190,8 +197,8 @@ The hypothesis `hRelativeProj` is the one of
 `AlgebraicGeometry.Space.isProper_of_isBlowupAlong`, quantified over the possible centres
 because admissibility leaves the centre existentially bound; it stands for Stacks 085R together
 with the construction of Stacks 085Q. -/
-theorem isProper_of_isAdmissibleBlowup (U : OpenSubspaces B S hS X.1) (b : X' ⟶ X)
-    (hRelativeProj : ∀ Z : ClosedSubspaces B S hS X.1, IsFinitePresentation B S hS Z.1.ι →
+theorem isProper_of_isAdmissibleBlowup (U : OpenSubspaces B S hS X.obj) (b : X' ⟶ X)
+    (hRelativeProj : ∀ Z : ClosedSubspaces B S hS X.obj, IsFinitePresentation B S hS Z.val.ι →
       ∃ (X'' : AlgebraicSpaces B S hS) (b'' : X'' ⟶ X),
         IsBlowupAlong B S hS Z b'' ∧ IsProper B S hS b''.hom)
     (hb : IsAdmissibleBlowup B S hS U b) :
@@ -213,17 +220,17 @@ noncomputable abbrev fiberProductFirst (p : X ⟶ T) (q : Y ⟶ T) :
   ObjectProperty.homMk (pullback.fst p.hom q.hom)
 
 /-- A closed subspace of an algebraic space over `S`, as an algebraic space over `S`. -/
-abbrev closedSubspaceSpace (W : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS W.1) :
+abbrev closedSubspaceSpace (W : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS W.obj) :
     AlgebraicSpaces B S hS :=
-  ⟨Z.1.toFunctor, Z.2.1⟩
+  ⟨Z.val.toFunctor, Z.property.1⟩
 
 /-- A closed subspace `Z ⊆ X ×_T Y`, viewed as an algebraic space over `X` through the first
 projection.  The strict transform of `Z` with respect to a blowup of `X` is taken along this
 morphism. -/
 noncomputable abbrev closedSubspaceFirst (p : X ⟶ T) (q : Y ⟶ T)
-    (Z : ClosedSubspaces B S hS (AlgebraicSpaces.fiberProduct B S hS p q).1) :
+    (Z : ClosedSubspaces B S hS (AlgebraicSpaces.fiberProduct B S hS p q).obj) :
     closedSubspaceSpace B S hS (AlgebraicSpaces.fiberProduct B S hS p q) Z ⟶ X :=
-  ObjectProperty.homMk (Z.1.ι ≫ (fiberProductFirst B S hS p q).hom)
+  ObjectProperty.homMk (Z.val.ι ≫ (fiberProductFirst B S hS p q).hom)
 
 /-- The morphism `Z ×_X X' ⟶ (X ×_T Y) ×_X X'` induced by the closed immersion of a closed
 subspace `Z ⊆ X ×_T Y`, along which the strict transform of `Z` is viewed inside `X' ×_T Y`.
@@ -233,11 +240,11 @@ step (1) of the source's proof of Stacks 0F49, and it is not proved here but ask
 hypothesis `himm` of
 `AlgebraicGeometry.Space.schemeTheoreticImageSubfunctor_le_strictTransformInAmbient`. -/
 noncomputable def strictTransformToAmbient (p : X ⟶ T) (q : Y ⟶ T) (b : X' ⟶ X)
-    (Z : ClosedSubspaces B S hS (AlgebraicSpaces.fiberProduct B S hS p q).1) :
-    (strictTransformPullback B S hS (closedSubspaceFirst B S hS p q Z) b).1 ⟶
-      (strictTransformPullback B S hS (fiberProductFirst B S hS p q) b).1 :=
+    (Z : ClosedSubspaces B S hS (AlgebraicSpaces.fiberProduct B S hS p q).obj) :
+    (strictTransformPullback B S hS (closedSubspaceFirst B S hS p q Z) b).obj ⟶
+      (strictTransformPullback B S hS (fiberProductFirst B S hS p q) b).obj :=
   pullback.lift (f := (fiberProductFirst B S hS p q).hom) (g := b.hom)
-    (pullback.fst (closedSubspaceFirst B S hS p q Z).hom b.hom ≫ Z.1.ι)
+    (pullback.fst (closedSubspaceFirst B S hS p q Z).hom b.hom ≫ Z.val.ι)
     (pullback.snd (closedSubspaceFirst B S hS p q Z).hom b.hom)
     ((Category.assoc _ _ _).trans pullback.condition)
 
@@ -249,12 +256,12 @@ Stacks 0862 — a closed subspace of `Z ×_X X'`, taken relative to the exceptio
 
 This is the right-hand side of Stacks 0F49. -/
 noncomputable def strictTransformInAmbient (p : X ⟶ T) (q : Y ⟶ T) (b : X' ⟶ X)
-    (Zc : ClosedSubspaces B S hS X.1)
-    (Z : ClosedSubspaces B S hS (AlgebraicSpaces.fiberProduct B S hS p q).1) :
-    Subfunctor (strictTransformPullback B S hS (fiberProductFirst B S hS p q) b).1 :=
+    (Zc : ClosedSubspaces B S hS X.obj)
+    (Z : ClosedSubspaces B S hS (AlgebraicSpaces.fiberProduct B S hS p q).obj) :
+    Subfunctor (strictTransformPullback B S hS (fiberProductFirst B S hS p q) b).obj :=
   Subfunctor.range
     ((strictTransform B S hS (closedSubspaceFirst B S hS p q Z) b
-      (Zc.1.preimage b.hom)).1.ι ≫ strictTransformToAmbient B S hS p q b Z)
+      (Zc.val.preimage b.hom)).val.ι ≫ strictTransformToAmbient B S hS p q b Z)
 
 end Ambient
 
@@ -277,12 +284,12 @@ The hypothesis `hRelativeProj` is inherited from
 `AlgebraicGeometry.Space.isProper_of_isAdmissibleBlowup` and stands for Stacks 085R together
 with the construction of Stacks 085Q; see the module documentation. -/
 theorem isQuasiCompact_of_comp_fiberProductFirst (p : X ⟶ T) (q : Y ⟶ T)
-    (U : OpenSubspaces B S hS X.1) (b : X' ⟶ X)
-    (hRelativeProj : ∀ Z : ClosedSubspaces B S hS X.1, IsFinitePresentation B S hS Z.1.ι →
+    (U : OpenSubspaces B S hS X.obj) (b : X' ⟶ X)
+    (hRelativeProj : ∀ Z : ClosedSubspaces B S hS X.obj, IsFinitePresentation B S hS Z.val.ι →
       ∃ (X'' : AlgebraicSpaces B S hS) (b'' : X'' ⟶ X),
         IsBlowupAlong B S hS Z b'' ∧ IsProper B S hS b''.hom)
     (hb : IsAdmissibleBlowup B S hS U b)
-    (v' : V.1 ⟶ (strictTransformPullback B S hS (fiberProductFirst B S hS p q) b).1)
+    (v' : V.obj ⟶ (strictTransformPullback B S hS (fiberProductFirst B S hS p q) b).obj)
     (hv' : IsQuasiCompact B S hS
       (v' ≫ pullback.fst (fiberProductFirst B S hS p q).hom b.hom)) :
     IsQuasiCompact B S hS v' := by
@@ -330,16 +337,16 @@ closed subspace through which the lift factors.  Quasi-compactness of `v` is not
 half and so is not carried; the source uses it only in the reverse inclusion. -/
 @[stacks 0F49 "the inclusion of the scheme-theoretic image in the strict transform"]
 theorem schemeTheoreticImageSubfunctor_le_strictTransformInAmbient (p : X ⟶ T) (q : Y ⟶ T)
-    (U : OpenSubspaces B S hS X.1) (Zc : ClosedSubspaces B S hS X.1) (b : X' ⟶ X)
-    (hfp : IsFinitePresentation B S hS Zc.1.ι)
-    (hdisj : Disjoint (subspacePointSet B S hS X.1 U.1)
-      (subspacePointSet B S hS X.1 Zc.1))
+    (U : OpenSubspaces B S hS X.obj) (Zc : ClosedSubspaces B S hS X.obj) (b : X' ⟶ X)
+    (hfp : IsFinitePresentation B S hS Zc.val.ι)
+    (hdisj : Disjoint (subspacePointSet B S hS X.obj U.val)
+      (subspacePointSet B S hS X.obj Zc.val))
     (hbl : IsBlowupAlong B S hS Zc b)
     (v : V ⟶ AlgebraicSpaces.fiberProduct B S hS p q)
-    (v' : V.1 ⟶ (strictTransformPullback B S hS (fiberProductFirst B S hS p q) b).1)
-    (hvU : Subfunctor.range (v.hom ≫ (fiberProductFirst B S hS p q).hom) ≤ U.1)
+    (v' : V.obj ⟶ (strictTransformPullback B S hS (fiberProductFirst B S hS p q) b).obj)
+    (hvU : Subfunctor.range (v.hom ≫ (fiberProductFirst B S hS p q).hom) ≤ U.val)
     (hfac : IsAdmissibleBlowup B S hS U b →
-      Subfunctor.range (v.hom ≫ (fiberProductFirst B S hS p q).hom) ≤ U.1 →
+      Subfunctor.range (v.hom ≫ (fiberProductFirst B S hS p q).hom) ≤ U.val →
       Subfunctor.range v' ≤ strictTransformInAmbient B S hS p q b Zc
         (schemeTheoreticImage B S hS v.hom
           (AlgebraicSpaces.fiberProduct B S hS p q).property))
@@ -377,21 +384,21 @@ of the lift, is *not* assumed: it is supplied by
 `AlgebraicGeometry.Space.isQuasiCompact_of_comp_fiberProductFirst` from Stacks 085Z and
 Stacks 03KS, and handed to `hdense`. -/
 theorem schemeTheoreticImageSubfunctor_eq_strictTransformInAmbient (p : X ⟶ T) (q : Y ⟶ T)
-    (U : OpenSubspaces B S hS X.1) (Zc : ClosedSubspaces B S hS X.1) (b : X' ⟶ X)
-    (hfp : IsFinitePresentation B S hS Zc.1.ι)
-    (hdisj : Disjoint (subspacePointSet B S hS X.1 U.1)
-      (subspacePointSet B S hS X.1 Zc.1))
+    (U : OpenSubspaces B S hS X.obj) (Zc : ClosedSubspaces B S hS X.obj) (b : X' ⟶ X)
+    (hfp : IsFinitePresentation B S hS Zc.val.ι)
+    (hdisj : Disjoint (subspacePointSet B S hS X.obj U.val)
+      (subspacePointSet B S hS X.obj Zc.val))
     (hbl : IsBlowupAlong B S hS Zc b)
-    (hRelativeProj : ∀ Z : ClosedSubspaces B S hS X.1, IsFinitePresentation B S hS Z.1.ι →
+    (hRelativeProj : ∀ Z : ClosedSubspaces B S hS X.obj, IsFinitePresentation B S hS Z.val.ι →
       ∃ (X'' : AlgebraicSpaces B S hS) (b'' : X'' ⟶ X),
         IsBlowupAlong B S hS Z b'' ∧ IsProper B S hS b''.hom)
     (v : V ⟶ AlgebraicSpaces.fiberProduct B S hS p q)
     (hv : IsQuasiCompact B S hS v.hom)
-    (v' : V.1 ⟶ (strictTransformPullback B S hS (fiberProductFirst B S hS p q) b).1)
+    (v' : V.obj ⟶ (strictTransformPullback B S hS (fiberProductFirst B S hS p q) b).obj)
     (hv' : v' ≫ pullback.fst (fiberProductFirst B S hS p q).hom b.hom = v.hom)
-    (hvU : Subfunctor.range (v.hom ≫ (fiberProductFirst B S hS p q).hom) ≤ U.1)
+    (hvU : Subfunctor.range (v.hom ≫ (fiberProductFirst B S hS p q).hom) ≤ U.val)
     (hfac : IsAdmissibleBlowup B S hS U b →
-      Subfunctor.range (v.hom ≫ (fiberProductFirst B S hS p q).hom) ≤ U.1 →
+      Subfunctor.range (v.hom ≫ (fiberProductFirst B S hS p q).hom) ≤ U.val →
       Subfunctor.range v' ≤ strictTransformInAmbient B S hS p q b Zc
         (schemeTheoreticImage B S hS v.hom
           (AlgebraicSpaces.fiberProduct B S hS p q).property))

@@ -93,7 +93,7 @@ public def ofRangeEquivOfEq {ι : Type*} [DecidableEq ι] (A : ι → Type*)
   invFun a := ⟨DirectSum.of A j a, by subst h; exact ⟨a, rfl⟩⟩
   left_inv x := by
     refine Subtype.ext ?_
-    obtain ⟨a, ha⟩ := AddMonoidHom.mem_range.mp x.2
+    obtain ⟨a, ha⟩ := AddMonoidHom.mem_range.mp x.property
     subst h
     change DirectSum.of A i ((x : ⨁ i, A i) i) = (x : ⨁ i, A i)
     rw [← ha, DirectSum.of_eq_same]
@@ -106,7 +106,7 @@ public theorem of_ofRangeEquivOfEq {ι : Type*} [DecidableEq ι] (A : ι → Typ
     [∀ i, AddCommGroup (A i)] {i j : ι} (h : i = j) (x : (DirectSum.of A i).range) :
     DirectSum.of A j (ofRangeEquivOfEq A h x) = (x : ⨁ i, A i) := by
   change DirectSum.of A j ((x : ⨁ i, A i) j) = (x : ⨁ i, A i)
-  obtain ⟨a, ha⟩ := AddMonoidHom.mem_range.mp x.2
+  obtain ⟨a, ha⟩ := AddMonoidHom.mem_range.mp x.property
   subst h
   rw [← ha, DirectSum.of_eq_same]
 

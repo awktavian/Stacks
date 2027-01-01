@@ -152,7 +152,7 @@ private theorem weight_ne_zero_of_mem_support_weight_mul_sub {x : ι}
 /-- A sum of weighted differences over the support of the weight is the sum over everything,
 every term off the support of the weight being zero. -/
 theorem finsum_subtype_support_weight_mul_sub :
-    (∑ᶠ j : {i : ι // w i ≠ 0}, (w j.1 * f j.1 - w j.1 * g j.1)) =
+    (∑ᶠ j : {i : ι // w i ≠ 0}, (w j.val * f j.val - w j.val * g j.val)) =
       ∑ᶠ i : ι, (w i * f i - w i * g i) := by
   classical
   have hmem : ∀ x ∈ Function.support fun i : ι => w i * f i - w i * g i,
@@ -169,7 +169,7 @@ theorem finsum_subtype_support_weight_mul_sub :
 of the weight does. -/
 theorem hasFiniteSupport_weight_mul_sub_of_subtype
     (h : (Function.support fun j : {i : ι // w i ≠ 0} =>
-      w j.1 * f j.1 - w j.1 * g j.1).Finite) :
+      w j.val * f j.val - w j.val * g j.val).Finite) :
     Function.HasFiniteSupport fun i : ι => w i * f i - w i * g i := by
   refine (h.image Subtype.val).subset fun x hx => ?_
   exact ⟨⟨x, weight_ne_zero_of_mem_support_weight_mul_sub w f g hx⟩, hx, rfl⟩
@@ -216,15 +216,15 @@ theorem IsRationallyEquivalentToZeroWithinCanonical.add
     (fun s => match s with | .inl j => hWprin j | .inr l => hUprin l), ?_⟩
   refine Subtype.ext (funext fun Z => ?_)
   have hsplit : (fun s : J ⊕ K => (integralClosedSubspacePushforward D sX hX
-        (Sum.elim W U s) k (match s with | .inl j => c j | .inr l => e l)).1 Z) =
-      Sum.elim (fun j => (integralClosedSubspacePushforward D sX hX (W j) k (c j)).1 Z)
-        (fun l => (integralClosedSubspacePushforward D sX hX (U l) k (e l)).1 Z) :=
+        (Sum.elim W U s) k (match s with | .inl j => c j | .inr l => e l)).val Z) =
+      Sum.elim (fun j => (integralClosedSubspacePushforward D sX hX (W j) k (c j)).val Z)
+        (fun l => (integralClosedSubspacePushforward D sX hX (U l) k (e l)).val Z) :=
     funext fun s => by cases s <;> rfl
-  show (α + β).1 Z = _
+  change (α + β).val Z = _
   rw [cycleFamilySum_apply, hsplit, Stacks.Chow.finsum_sum_elim _ _
       (finite_support_cycleFamilyCoeff D sX hX W hWfin k c Z)
       (finite_support_cycleFamilyCoeff D sX hX U hUfin k e Z), hWsum, hUsum]
-  show (cycleFamilySum D sX hX W hWfin k c).1 Z + (cycleFamilySum D sX hX U hUfin k e).1 Z = _
+  change (cycleFamilySum D sX hX W hWfin k c).val Z + (cycleFamilySum D sX hX U hUfin k e).val Z = _
   rw [cycleFamilySum_apply, cycleFamilySum_apply]
 
 end Add
@@ -280,8 +280,8 @@ variable (D : BaseSpaceDimensionSituation.{u})
 theorem integralClosedSubspacePushforward_apply_integralClosedSubspaceImage
     (c : CycleGroup D (V.subspace.ι ≫ sX) k) (T' : IntegralClosedSubspace D.site D.base D.base_mem
         V.subspace.toFunctor) :
-    (integralClosedSubspacePushforward D sX hX V k c).1
-        (integralClosedSubspaceImage D sX hX V T') = c.1 T' :=
+    (integralClosedSubspacePushforward D sX hX V k c).val
+        (integralClosedSubspaceImage D sX hX V T') = c.val T' :=
   integralClosedSubspacePushforward_apply_pushforward D sX hX V c T'
 
 /-- A cycle pushed forward from `V` has coefficient zero at an integral closed subspace of `X`
@@ -290,7 +290,7 @@ theorem integralClosedSubspacePushforward_apply_eq_zero_of_forall_ne_image
     (c : CycleGroup D (V.subspace.ι ≫ sX) k) (T : IntegralClosedSubspace D.site D.base D.base_mem X)
     (hT : ∀ T' : IntegralClosedSubspace D.site D.base D.base_mem V.subspace.toFunctor,
         integralClosedSubspaceImage D sX hX V T' ≠ T) :
-    (integralClosedSubspacePushforward D sX hX V k c).1 T = 0 :=
+    (integralClosedSubspacePushforward D sX hX V k c).val T = 0 :=
   integralClosedSubspacePushforward_apply_of_forall_ne D sX hX V c T hT
 
 /-- Pushing a cycle on `T₀ ⊆ V` to the image `i_V(T₀) ⊆ X` and then to `X` is pushing it to `V`
@@ -319,21 +319,22 @@ independently on the two spaces, and their difference is a principal divisor on 
 Stacks 0EPT; see
 `isPrincipalDivisorCycleOfGood_zsmul_canonicalFirstChernRule_sub_pushforwardCycleTransport`. -/
 def subspaceImageChernDifference (j : {T₀ : IntegralClosedSubspace D.site D.base D.base_mem
-    V.subspace.toFunctor // d.1 T₀ ≠ 0}) :
-    CycleGroup D ((integralClosedSubspaceImage D sX hX V j.1).subspace.ι ≫ sX) k :=
-  d.1 j.1 • (chernX (integralClosedSubspaceImage D sX hX V j.1)
-        ((deltaDimension_integralClosedSubspaceImage D sX hX V j.1).trans (d.2.2 j.1 j.2)) -
+    V.subspace.toFunctor // d.val T₀ ≠ 0}) :
+    CycleGroup D ((integralClosedSubspaceImage D sX hX V j.val).subspace.ι ≫ sX) k :=
+  d.val j.val • (chernX (integralClosedSubspaceImage D sX hX V j.val)
+        ((deltaDimension_integralClosedSubspaceImage D sX hX V j.val).trans
+            (d.property.2 j.val j.property)) -
       IntegralClosedSubspace.pushforwardCycleTransport D sX hX V.isClosedSubspace.1
-        V.isClosedSubspace.2 j.1 k (chernV j.1 (d.2.2 j.1 j.2)))
+        V.isClosedSubspace.2 j.val k (chernV j.val (d.property.2 j.val j.property)))
 
 /-- The second presenting family is locally finite: it is the family of images of the integral
 closed subspaces at which `d` has a nonzero coefficient, which is locally finite because `d` is a
 cycle, and taking images along the closed immersion `i_V` preserves local finiteness. -/
 theorem locallyFinite_subspaceImageChernDifference :
     LocallyFinite fun j : {T₀ : IntegralClosedSubspace D.site D.base D.base_mem V.subspace.toFunctor
-        // d.1 T₀ ≠ 0} =>
+        // d.val T₀ ≠ 0} =>
       subspacePointSet D.site D.base D.base_mem X
-        (integralClosedSubspaceImage D sX hX V j.1).subspace :=
+        (integralClosedSubspaceImage D sX hX V j.val).subspace :=
   locallyFinite_subspacePointSet_integralClosedSubspaceImage D sX hX V Subtype.val
     (locallyFinite_cycleSupport d)
 
@@ -342,21 +343,23 @@ difference of the two component cycles of Stacks 0EQJ which the defining sum of 
 over `(i_V)_* d` involves: the one on `X` at `i_V(T₀)`, and the one on `V` at `T₀` pushed out
 to `X`. -/
 theorem integralClosedSubspacePushforward_subspaceImageChernDifference
-    (j : {T₀ : IntegralClosedSubspace D.site D.base D.base_mem V.subspace.toFunctor // d.1 T₀ ≠
+    (j : {T₀ : IntegralClosedSubspace D.site D.base D.base_mem V.subspace.toFunctor // d.val T₀ ≠
         0}) :
-    integralClosedSubspacePushforward D sX hX (integralClosedSubspaceImage D sX hX V j.1) k
+    integralClosedSubspacePushforward D sX hX (integralClosedSubspaceImage D sX hX V j.val) k
         (subspaceImageChernDifference D sX hX k V chernX chernV d j) =
-      d.1 j.1 • (firstChernComponentCycle D sX hX k chernX
-            (integralClosedSubspaceImage D sX hX V j.1) -
+      d.val j.val • (firstChernComponentCycle D sX hX k chernX
+            (integralClosedSubspaceImage D sX hX V j.val) -
           integralClosedSubspacePushforward D sX hX V k
-            (firstChernComponentCycle D (V.subspace.ι ≫ sX) hVg k chernV j.1)) := by
+            (firstChernComponentCycle D (V.subspace.ι ≫ sX) hVg k chernV j.val)) := by
   rw [subspaceImageChernDifference, map_zsmul, map_sub,
     firstChernComponentCycle_of_deltaDimension_eq D sX hX k chernX
-      ((deltaDimension_integralClosedSubspaceImage D sX hX V j.1).trans (d.2.2 j.1 j.2)),
-    firstChernComponentCycle_of_deltaDimension_eq D (V.subspace.ι ≫ sX) hVg k chernV (d.2.2 j.1
-        j.2),
-    integralClosedSubspacePushforward_pushforwardCycleTransport D sX hX k V hVg j.1
-      (chernV j.1 (d.2.2 j.1 j.2))]
+      ((deltaDimension_integralClosedSubspaceImage D sX hX V j.val).trans
+          (d.property.2 j.val j.property)),
+    firstChernComponentCycle_of_deltaDimension_eq D (V.subspace.ι ≫ sX) hVg k chernV
+        (d.property.2 j.val
+        j.property),
+    integralClosedSubspacePushforward_pushforwardCycleTransport D sX hX k V hVg j.val
+      (chernV j.val (d.property.2 j.val j.property))]
 
 /-- **The cap product over a cycle pushed forward from an integral closed subspace, split into
 its two presentable halves.**  For `V ⊆ X` an integral closed subspace of a good `X/B`, component
@@ -378,48 +381,49 @@ theorem firstChernCapCycleMap_integralClosedSubspacePushforward_eq_add :
       integralClosedSubspacePushforward D sX hX V k
           (firstChernCapCycleMap D (V.subspace.ι ≫ sX) hVg k chernV d) +
         cycleFamilySum D sX hX
-          (fun j : {T₀ : IntegralClosedSubspace D.site D.base D.base_mem V.subspace.toFunctor // d.1
-              T₀ ≠ 0} => integralClosedSubspaceImage D sX hX V j.1)
+          (fun j : {T₀ : IntegralClosedSubspace D.site D.base D.base_mem V.subspace.toFunctor //
+              d.val T₀ ≠ 0} => integralClosedSubspaceImage D sX hX V j.val)
           (locallyFinite_subspaceImageChernDifference D sX hX k V d) k
           (subspaceImageChernDifference D sX hX k V chernX chernV d) := by
   classical
   refine Subtype.ext (funext fun T => ?_)
-  have hadd : ∀ c c' : CycleGroup D sX k, (c + c').1 T = c.1 T + c'.1 T := fun _ _ => rfl
+  have hadd : ∀ c c' : CycleGroup D sX k, (c + c').val T = c.val T + c'.val T := fun _ _ => rfl
   have hsmul : ∀ (a : ℤ) (c c' : CycleGroup D sX k),
-      (a • (c - c')).1 T = a * c.1 T - a * c'.1 T := fun a c c' => by
+      (a • (c - c')).val T = a * c.val T - a * c'.val T := fun a c c' => by
     simp [Pi.smul_apply, mul_sub]
   -- the member of the second family at `T₀`, read off at `T`
-  have hFd : ∀ j : {T₀ : IntegralClosedSubspace D.site D.base D.base_mem V.subspace.toFunctor // d.1
-      T₀ ≠ 0},
-      (integralClosedSubspacePushforward D sX hX (integralClosedSubspaceImage D sX hX V j.1) k
-          (subspaceImageChernDifference D sX hX k V chernX chernV d j)).1 T =
-        d.1 j.1 * (firstChernComponentCycle D sX hX k chernX
-            (integralClosedSubspaceImage D sX hX V j.1)).1 T -
-          d.1 j.1 * (integralClosedSubspacePushforward D sX hX V k
-            (firstChernComponentCycle D (V.subspace.ι ≫ sX) hVg k chernV j.1)).1 T := fun j => by
+  have hFd : ∀ j : {T₀ : IntegralClosedSubspace D.site D.base D.base_mem V.subspace.toFunctor //
+      d.val T₀ ≠ 0},
+      (integralClosedSubspacePushforward D sX hX (integralClosedSubspaceImage D sX hX V j.val) k
+          (subspaceImageChernDifference D sX hX k V chernX chernV d j)).val T =
+        d.val j.val * (firstChernComponentCycle D sX hX k chernX
+            (integralClosedSubspaceImage D sX hX V j.val)).val T -
+          d.val j.val * (integralClosedSubspacePushforward D sX hX V k
+            (firstChernComponentCycle D (V.subspace.ι ≫ sX) hVg k chernV
+                j.val)).val T := fun j => by
     rw [integralClosedSubspacePushforward_subspaceImageChernDifference D sX hX k V hVg chernX
       chernV d j]
     exact hsmul _ _ _
   -- the sum of the first halves is the coefficient of `(i_V)_*(c₁|_V ∩ d)` at `T`
   have hhalf : Function.HasFiniteSupport (fun T₀ : IntegralClosedSubspace D.site D.base D.base_mem
       V.subspace.toFunctor =>
-        d.1 T₀ * (integralClosedSubspacePushforward D sX hX V k
-          (firstChernComponentCycle D (V.subspace.ι ≫ sX) hVg k chernV T₀)).1 T) ∧
+        d.val T₀ * (integralClosedSubspacePushforward D sX hX V k
+          (firstChernComponentCycle D (V.subspace.ι ≫ sX) hVg k chernV T₀)).val T) ∧
       (integralClosedSubspacePushforward D sX hX V k
-          (firstChernCapCycleMap D (V.subspace.ι ≫ sX) hVg k chernV d)).1 T =
-        ∑ᶠ T₀ : IntegralClosedSubspace D.site D.base D.base_mem V.subspace.toFunctor, d.1 T₀ *
+          (firstChernCapCycleMap D (V.subspace.ι ≫ sX) hVg k chernV d)).val T =
+        ∑ᶠ T₀ : IntegralClosedSubspace D.site D.base D.base_mem V.subspace.toFunctor, d.val T₀ *
             (integralClosedSubspacePushforward D sX hX V k
-          (firstChernComponentCycle D (V.subspace.ι ≫ sX) hVg k chernV T₀)).1 T := by
+          (firstChernComponentCycle D (V.subspace.ι ≫ sX) hVg k chernV T₀)).val T := by
     by_cases hex : ∃ T' : IntegralClosedSubspace D.site D.base D.base_mem V.subspace.toFunctor,
         integralClosedSubspaceImage D sX hX V T' = T
     · obtain ⟨T', rfl⟩ := hex
       have heq : (fun T₀ : IntegralClosedSubspace D.site D.base D.base_mem V.subspace.toFunctor =>
-          d.1 T₀ *
+          d.val T₀ *
             (integralClosedSubspacePushforward D sX hX V k
-              (firstChernComponentCycle D (V.subspace.ι ≫ sX) hVg k chernV T₀)).1
+              (firstChernComponentCycle D (V.subspace.ι ≫ sX) hVg k chernV T₀)).val
                 (integralClosedSubspaceImage D sX hX V T')) =
           fun T₀ : IntegralClosedSubspace D.site D.base D.base_mem V.subspace.toFunctor =>
-            d.1 T₀ * (firstChernComponentCycle D (V.subspace.ι ≫ sX) hVg k chernV T₀).1 T' :=
+            d.val T₀ * (firstChernComponentCycle D (V.subspace.ι ≫ sX) hVg k chernV T₀).val T' :=
         funext fun T₀ => by
           rw [integralClosedSubspacePushforward_apply_integralClosedSubspaceImage D sX hX k V
             (firstChernComponentCycle D (V.subspace.ι ≫ sX) hVg k chernV T₀) T']
@@ -433,9 +437,9 @@ theorem firstChernCapCycleMap_integralClosedSubspacePushforward_eq_add :
         integralClosedSubspaceImage D sX hX V T' ≠ T :=
         fun T' h => hex ⟨T', h⟩
       have heq : (fun T₀ : IntegralClosedSubspace D.site D.base D.base_mem V.subspace.toFunctor =>
-          d.1 T₀ *
+          d.val T₀ *
             (integralClosedSubspacePushforward D sX hX V k
-              (firstChernComponentCycle D (V.subspace.ι ≫ sX) hVg k chernV T₀)).1 T) =
+              (firstChernComponentCycle D (V.subspace.ι ≫ sX) hVg k chernV T₀)).val T) =
           fun _ : IntegralClosedSubspace D.site D.base D.base_mem V.subspace.toFunctor => (0 : ℤ) :=
         funext fun T₀ => by
           rw [integralClosedSubspacePushforward_apply_eq_zero_of_forall_ne_image D sX hX k V
@@ -449,33 +453,33 @@ theorem firstChernCapCycleMap_integralClosedSubspacePushforward_eq_add :
   -- the second family has finite support at `T`
   have hdifffin : Function.HasFiniteSupport fun T₀ : IntegralClosedSubspace D.site D.base D.base_mem
       V.subspace.toFunctor =>
-      d.1 T₀ * (firstChernComponentCycle D sX hX k chernX
-          (integralClosedSubspaceImage D sX hX V T₀)).1 T -
-        d.1 T₀ * (integralClosedSubspacePushforward D sX hX V k
-          (firstChernComponentCycle D (V.subspace.ι ≫ sX) hVg k chernV T₀)).1 T := by
-    refine hasFiniteSupport_weight_mul_sub_of_subtype d.1
+      d.val T₀ * (firstChernComponentCycle D sX hX k chernX
+          (integralClosedSubspaceImage D sX hX V T₀)).val T -
+        d.val T₀ * (integralClosedSubspacePushforward D sX hX V k
+          (firstChernComponentCycle D (V.subspace.ι ≫ sX) hVg k chernV T₀)).val T := by
+    refine hasFiniteSupport_weight_mul_sub_of_subtype d.val
       (fun T₀ : IntegralClosedSubspace D.site D.base D.base_mem V.subspace.toFunctor =>
           (firstChernComponentCycle D sX hX k chernX
-        (integralClosedSubspaceImage D sX hX V T₀)).1 T)
+        (integralClosedSubspaceImage D sX hX V T₀)).val T)
       (fun T₀ : IntegralClosedSubspace D.site D.base D.base_mem V.subspace.toFunctor =>
           (integralClosedSubspacePushforward D sX hX V k
-        (firstChernComponentCycle D (V.subspace.ι ≫ sX) hVg k chernV T₀)).1 T)
+        (firstChernComponentCycle D (V.subspace.ι ≫ sX) hVg k chernV T₀)).val T)
       ((finite_support_cycleFamilyCoeff D sX hX
-        (fun j : {T₀ : IntegralClosedSubspace D.site D.base D.base_mem V.subspace.toFunctor // d.1
-            T₀ ≠ 0} => integralClosedSubspaceImage D sX hX V j.1)
+        (fun j : {T₀ : IntegralClosedSubspace D.site D.base D.base_mem V.subspace.toFunctor // d.val
+            T₀ ≠ 0} => integralClosedSubspaceImage D sX hX V j.val)
         (locallyFinite_subspaceImageChernDifference D sX hX k V d) k
         (subspaceImageChernDifference D sX hX k V chernX chernV d) T).subset fun j hj => ?_)
     rw [Function.mem_support, hFd j]
     exact hj
   rw [firstChernCapCycleMap_integralClosedSubspacePushforward_apply D sX hX V k chernX d T, hadd,
     cycleFamilySum_apply, finsum_congr hFd,
-    finsum_subtype_support_weight_mul_sub d.1
+    finsum_subtype_support_weight_mul_sub d.val
       (fun T₀ : IntegralClosedSubspace D.site D.base D.base_mem V.subspace.toFunctor =>
           (firstChernComponentCycle D sX hX k chernX
-        (integralClosedSubspaceImage D sX hX V T₀)).1 T)
+        (integralClosedSubspaceImage D sX hX V T₀)).val T)
       (fun T₀ : IntegralClosedSubspace D.site D.base D.base_mem V.subspace.toFunctor =>
           (integralClosedSubspacePushforward D sX hX V k
-        (firstChernComponentCycle D (V.subspace.ι ≫ sX) hVg k chernV T₀)).1 T),
+        (firstChernComponentCycle D (V.subspace.ι ≫ sX) hVg k chernV T₀)).val T),
     hhalfsum, ← finsum_add_distrib hhalffin hdifffin]
   exact finsum_congr fun T₀ => by ring
 
@@ -537,21 +541,22 @@ isRationallyEquivalentToZeroWithinCanonical_firstChernCapCycleMap_integralClosed
           1}
         D sX hX V.subspace V.isClosedSubspace k h
     exact ⟨K, U, hUfin, e, hsub, hdim, hprin, heq⟩
-  · refine ⟨{T₀ : IntegralClosedSubspace D.site D.base D.base_mem V.subspace.toFunctor // d.1 T₀ ≠
+  · refine ⟨{T₀ : IntegralClosedSubspace D.site D.base D.base_mem V.subspace.toFunctor // d.val T₀ ≠
       0},
-      (fun j => integralClosedSubspaceImage D sX hX V j.1),
+      (fun j => integralClosedSubspaceImage D sX hX V j.val),
       locallyFinite_subspaceImageChernDifference D sX hX k V d,
       subspaceImageChernDifference D sX hX k V (canonicalFirstChernRule D sX hX N hN k)
         (canonicalFirstChernRule D (V.subspace.ι ≫ sX) (isGood_integralClosedSubspace D sX hX V)
             (integralClosedSubspaceRestrict D sX hX N V)
             (isInvertibleModule_integralClosedSubspaceRestrict D sX hX N hN V) k) d,
-      (fun j => subspacePointSet_integralClosedSubspaceImage_subset D sX hX V j.1),
-      (fun j => (deltaDimension_integralClosedSubspaceImage D sX hX V j.1).trans
-        (d.2.2 j.1 j.2)), fun j => ?_, rfl⟩
+      (fun j => subspacePointSet_integralClosedSubspaceImage_subset D sX hX V j.val),
+      (fun j => (deltaDimension_integralClosedSubspaceImage D sX hX V j.val).trans
+        (d.property.2 j.val j.property)), fun j => ?_, rfl⟩
     exact isPrincipalDivisorCycleOfGood_zsmul_canonicalFirstChernRule_sub_pushforwardCycleTransport
-      D sX hX V j.1 N hN k
-      ((deltaDimension_integralClosedSubspaceImage D sX hX V j.1).trans (d.2.2 j.1 j.2))
-      (d.1 j.1)
+      D sX hX V j.val N hN k
+      ((deltaDimension_integralClosedSubspaceImage D sX hX V j.val).trans
+          (d.property.2 j.val j.property))
+      (d.val j.val)
 
 /-- **Stacks 0EQY at the level of cycles.**  For `X/B` good and `𝒩` an invertible `𝒪_X`-module,
 the cap product `c₁(𝒩) ∩ - : Z_{k+1}(X) ⟶ Z_k(X)` of Stacks 0EQJ carries a `(k+1)`-cycle

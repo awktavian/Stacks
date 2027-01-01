@@ -67,7 +67,7 @@ public lemma restrictionLinearMap_comp {X : Scheme.{u}} (M : X.Modules)
     {U V W : X.Opens} (i : U ⟶ V) (j : V ⟶ W) (s : Γ(M, W)) :
     restrictionLinearMap M i (restrictionLinearMap M j s) =
       restrictionLinearMap M (i ≫ j) s := by
-  show ((M.presheaf.map j.op) ≫ (M.presheaf.map i.op)).hom s =
+  change ((M.presheaf.map j.op) ≫ (M.presheaf.map i.op)).hom s =
     (M.presheaf.map (i ≫ j).op).hom s
   rw [show (i ≫ j).op = j.op ≫ i.op from Subsingleton.elim _ _, ← M.presheaf.map_comp]
 
@@ -136,7 +136,7 @@ public theorem localizedDualizingModuleMap_eq_of_eq_id
         exact hinj heq }
   have hcomparison (x : dualizingModule F) :
       comparison (r₁ x) = r₂ (dualizingModuleEquiv F F x) := by
-    show cB (r₁ x) = r₂ (dualizingModuleEquiv F F x)
+    change cB (r₁ x) = r₂ (dualizingModuleEquiv F F x)
     rw [dualizingModuleEquiv_refl]
     exact hcB x
   have hcomparison_id : ∀ m : dualizingModule G, comparison m = m := by
@@ -216,11 +216,11 @@ public theorem exists_localizedDualizingModuleMap_eq_id'
 /-- The affine charts of `f : Y ⟶ X` lying inside an open `W` of the source: an affine open `U` of
 the base together with an affine open `V` of the source contained in both `f ⁻¹ᵁ U` and `W`. -/
 public abbrev RelativeDualizingChartIndex {X Y : Scheme.{u}} (f : Y ⟶ X) (W : Y.Opens) :=
-  Σ U : X.affineOpens, {V : Y.affineOpens // V.1 ≤ f ⁻¹ᵁ U.1 ∧ V.1 ≤ W}
+  Σ U : X.affineOpens, {V : Y.affineOpens // V.val ≤ f ⁻¹ᵁ U.val ∧ V.val ≤ W}
 
 /-- The source-side open of an affine chart. -/
 public def relativeDualizingChartOpen {X Y : Scheme.{u}} {f : Y ⟶ X}
-    {W : Y.Opens} (i : RelativeDualizingChartIndex f W) : Y.Opens := i.2.1.1
+    {W : Y.Opens} (i : RelativeDualizingChartIndex f W) : Y.Opens := i.2.val.val
 
 /-- Every point of `W` lies in the source-side open of some affine chart inside `W`. -/
 private lemma exists_relativeDualizingChartIndex_of_mem {X Y : Scheme.{u}} (f : Y ⟶ X)
@@ -230,13 +230,13 @@ private lemma exists_relativeDualizingChartIndex_of_mem {X Y : Scheme.{u}} (f : 
     X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (f y)) isOpen_univ
   have hyWU : y ∈ W ⊓ f ⁻¹ᵁ U := ⟨hy, hyU⟩
   obtain ⟨_, ⟨V, hV, rfl⟩, hyV, hVWU⟩ :=
-    Y.isBasis_affineOpens.exists_subset_of_mem_open hyWU (W.2.inter (f ⁻¹ᵁ U).2)
+    Y.isBasis_affineOpens.exists_subset_of_mem_open hyWU (W.is_open'.inter (f ⁻¹ᵁ U).is_open')
   exact ⟨⟨⟨U, hU⟩, ⟨⟨V, hV⟩, ⟨hVWU.trans inf_le_right, hVWU.trans inf_le_left⟩⟩⟩, hyV⟩
 
 /-- The source-side opens of the affine charts lying inside `W` cover `W`. -/
 public lemma relativeDualizingChart_cover {X Y : Scheme.{u}} (f : Y ⟶ X)
     (W : Y.Opens) : iSup (relativeDualizingChartOpen (f := f) (W := W)) = W := by
-  refine le_antisymm (iSup_le fun i => i.2.2.2) fun y hy => ?_
+  refine le_antisymm (iSup_le fun i => i.2.property.2) fun y hy => ?_
   obtain ⟨i, hi⟩ := exists_relativeDualizingChartIndex_of_mem f hy
   exact TopologicalSpace.Opens.mem_iSup.mpr ⟨i, hi⟩
 
@@ -247,7 +247,7 @@ public lemma relativeDualizingChart_basis {X Y : Scheme.{u}} (f : Y ⟶ X) :
   rw [TopologicalSpace.Opens.isBasis_iff_nbhd]
   intro O y hy
   obtain ⟨i, hyi⟩ := exists_relativeDualizingChartIndex_of_mem f hy
-  exact ⟨i.2.1.1, ⟨⟨i.1, i.2.1, i.2.2.1, le_top⟩, rfl⟩, hyi, i.2.2.2⟩
+  exact ⟨i.2.val.val, ⟨⟨i.1, i.2.val, i.2.property.1, le_top⟩, rfl⟩, hyi, i.2.property.2⟩
 
 /-- Data refining two affine charts of `f` at a common point `y` of their source-side opens: a
 principal open of the base presented as a principal open of either base chart and containing `f y`,
@@ -256,28 +256,28 @@ principal open of the source containing `y` presented as a principal open of eit
 chart. -/
 public structure DualizingChartOverlapRefinement {X Y : Scheme.{u}} (f : Y ⟶ X)
     (U₁ U₂ : X.affineOpens) (V₁ V₂ : Y.affineOpens)
-    (hV₁U₁ : V₁.1 ≤ f ⁻¹ᵁ U₁.1) (hV₂U₂ : V₂.1 ≤ f ⁻¹ᵁ U₂.1)
-    (y : Y) (hy₁ : y ∈ V₁.1) (hy₂ : y ∈ V₂.1) where
+    (hV₁U₁ : V₁.val ≤ f ⁻¹ᵁ U₁.val) (hV₂U₂ : V₂.val ≤ f ⁻¹ᵁ U₂.val)
+    (y : Y) (hy₁ : y ∈ V₁.val) (hy₂ : y ∈ V₂.val) where
   /-- The refining base function on the first base chart. -/
-  base₁ : Γ(X, U₁.1)
+  base₁ : Γ(X, U₁.val)
   /-- The refining base function on the second base chart. -/
-  base₂ : Γ(X, U₂.1)
+  base₂ : Γ(X, U₂.val)
   /-- The two base functions cut out the same open of the base. -/
   base_eq : X.basicOpen base₁ = X.basicOpen base₂
   /-- The image of `y` lies in that open. -/
   base_mem : f y ∈ X.basicOpen base₁
   /-- The refining source function on the first source chart. -/
-  source₁ : Γ(Y, V₁.1)
+  source₁ : Γ(Y, V₁.val)
   /-- `y` lies in the open it cuts out. -/
   source₁_mem : y ∈ Y.basicOpen source₁
   /-- That open lies in the second source chart. -/
-  source₁_le₂ : Y.basicOpen source₁ ≤ V₂.1
+  source₁_le₂ : Y.basicOpen source₁ ≤ V₂.val
   /-- That open lies over the refined base open. -/
   source₁_base : Y.basicOpen source₁ ≤ f ⁻¹ᵁ (X.basicOpen base₁)
   /-- A further refining function on that open. -/
   source₂₁ : Γ(Y, Y.basicOpen source₁)
   /-- The same open presented on the second source chart. -/
-  source₂₂ : Γ(Y, V₂.1)
+  source₂₂ : Γ(Y, V₂.val)
   /-- The two presentations agree. -/
   source₂_eq : Y.basicOpen source₂₁ = Y.basicOpen source₂₂
   /-- `y` lies in the resulting open. -/
@@ -287,21 +287,22 @@ public structure DualizingChartOverlapRefinement {X Y : Scheme.{u}} (f : Y ⟶ X
 opens. -/
 public lemma exists_dualizingChartOverlapRefinement {X Y : Scheme.{u}} (f : Y ⟶ X)
     (U₁ U₂ : X.affineOpens) (V₁ V₂ : Y.affineOpens)
-    (hV₁U₁ : V₁.1 ≤ f ⁻¹ᵁ U₁.1) (hV₂U₂ : V₂.1 ≤ f ⁻¹ᵁ U₂.1)
-    (y : Y) (hy₁ : y ∈ V₁.1) (hy₂ : y ∈ V₂.1) :
+    (hV₁U₁ : V₁.val ≤ f ⁻¹ᵁ U₁.val) (hV₂U₂ : V₂.val ≤ f ⁻¹ᵁ U₂.val)
+    (y : Y) (hy₁ : y ∈ V₁.val) (hy₂ : y ∈ V₂.val) :
     Nonempty (DualizingChartOverlapRefinement f U₁ U₂ V₁ V₂ hV₁U₁ hV₂U₂ y hy₁ hy₂) := by
   obtain ⟨a₁, a₂, ha, hya⟩ :=
-    AlgebraicGeometry.exists_basicOpen_le_affine_inter U₁.2 U₂.2 (f y) ⟨hV₁U₁ hy₁, hV₂U₂ hy₂⟩
+    AlgebraicGeometry.exists_basicOpen_le_affine_inter U₁.property U₂.property (f y) ⟨hV₁U₁ hy₁,
+        hV₂U₂ hy₂⟩
   let Ua₁ : X.affineOpens := X.affineBasicOpen a₁
-  have hyUa : y ∈ f ⁻¹ᵁ Ua₁.1 := hya
-  obtain ⟨g, hg, hyg⟩ := V₁.2.exists_basicOpen_le
-    ⟨y, show y ∈ V₂.1 ⊓ f ⁻¹ᵁ Ua₁.1 from ⟨hy₂, hyUa⟩⟩ hy₁
-  let W₁ : Y.affineOpens := ⟨Y.basicOpen g, V₁.2.basicOpen g⟩
-  have hyW₁ : y ∈ W₁.1 := hyg
-  have hW₁V₂ : W₁.1 ≤ V₂.1 := hg.trans inf_le_left
-  have hW₁Ua : W₁.1 ≤ f ⁻¹ᵁ Ua₁.1 := hg.trans inf_le_right
+  have hyUa : y ∈ f ⁻¹ᵁ Ua₁.val := hya
+  obtain ⟨g, hg, hyg⟩ := V₁.property.exists_basicOpen_le
+    ⟨y, show y ∈ V₂.val ⊓ f ⁻¹ᵁ Ua₁.val from ⟨hy₂, hyUa⟩⟩ hy₁
+  let W₁ : Y.affineOpens := ⟨Y.basicOpen g, V₁.property.basicOpen g⟩
+  have hyW₁ : y ∈ W₁.val := hyg
+  have hW₁V₂ : W₁.val ≤ V₂.val := hg.trans inf_le_left
+  have hW₁Ua : W₁.val ≤ f ⁻¹ᵁ Ua₁.val := hg.trans inf_le_right
   obtain ⟨b₁, b₂, hb, hyb⟩ :=
-    AlgebraicGeometry.exists_basicOpen_le_affine_inter W₁.2 V₂.2 y ⟨hyW₁, hy₂⟩
+    AlgebraicGeometry.exists_basicOpen_le_affine_inter W₁.property V₂.property y ⟨hyW₁, hy₂⟩
   exact ⟨{
     base₁ := a₁
     base₂ := a₂

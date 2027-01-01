@@ -68,11 +68,11 @@ theorem Module.free_of_isReflexive_of_ringKrullDim_le_two {R M : Type*} [CommRin
       infer_instance
     · have hdimEq : ringKrullDim R = 1 := by
         have hchain : (1 : WithBot ℕ∞) ≤ ringKrullDim R := by
-          show (1 : WithBot ℕ∞) ≤ Order.krullDim (PrimeSpectrum R)
+          change (1 : WithBot ℕ∞) ≤ Order.krullDim (PrimeSpectrum R)
           rw [Order.one_le_krullDim_iff]
           refine ⟨⟨⊥, Ideal.isPrime_bot⟩, ⟨IsLocalRing.maximalIdeal R,
             (IsLocalRing.maximalIdeal.isMaximal R).isPrime⟩, ?_⟩
-          show (⊥ : Ideal R) < IsLocalRing.maximalIdeal R
+          change (⊥ : Ideal R) < IsLocalRing.maximalIdeal R
           exact bot_lt_iff_ne_bot.mpr fun h =>
             hField (IsLocalRing.isField_iff_maximalIdeal_eq.mpr h)
         exact le_antisymm hdimOne hchain
@@ -132,8 +132,8 @@ theorem Module.free_of_isReflexive_of_ringKrullDim_le_two {R M : Type*} [CommRin
       exact WithBot.coe_le_coe.mp hupper
     have hmax : IsLocalRing.maximalIdeal R • (⊤ : Submodule R M) ≠ ⊤ := by
       intro htop
-      have h := Submodule.eq_bot_of_le_smul_of_le_jacobson_bot _ _ Module.Finite.fg_top htop.ge
-        (by simpa using (IsLocalRing.jacobson_eq_maximalIdeal (⊥ : Ideal R) bot_ne_top).ge)
+      have h := Submodule.eq_bot_of_le_smul_of_le_jacobson _ _ Module.Finite.fg_top htop.ge
+        (IsLocalRing.ringJacobson_eq_maximalIdeal R).ge
       exact top_ne_bot h
     have hdepthSup : Module.depthSup R (IsLocalRing.maximalIdeal R) M =
         Module.depth R (IsLocalRing.maximalIdeal R) M := by

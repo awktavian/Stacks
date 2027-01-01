@@ -43,6 +43,18 @@ restriction `E|_U = φ^*E` is `ε^*(P~)` for a bounded above complex `P` of fini
 * [Stacks Project, Tag 08E7](https://stacks.math.columbia.edu/tag/08E7)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_representedAssociatedModule
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteColimits_representedAssociatedModule
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_representedAssociatedModule
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasBinaryProducts
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -97,8 +109,6 @@ theorem exists_isBoundedAboveFiniteFree_tilde_iso {A : Type u} [CommRing A]
   obtain ⟨P, hP, ⟨eP⟩⟩ := hpc
   exact ⟨P, hP, ⟨(tilde.functor (CommRingCat.of A)).mapDerivedCategory.mapIso (eP ≪≫ eM') ≪≫ eM⟩⟩
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 variable {X : AlgebraicSpaces B S hS}
 
 /-- Let `φ : h_U ⟶ X` be an étale chart whose underlying scheme is `Spec A`, and let `E` be a
@@ -108,8 +118,8 @@ theorem exists_isBoundedAboveFiniteFree_etaleModulePullback_iso {A : Type u} [Co
     (hA : B.Contains (Spec (CommRingCat.of A))) (g : B.obj hA ⟶ B.obj hS)
     (φ : (⟨yoneda.obj (specFppfOver B S hS hA g), isAlgebraicSpace_yoneda B S hS _⟩ :
       AlgebraicSpaces B S hS) ⟶ X) (hφ : IsEtale B S hS φ.hom)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (hE : (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent E) :
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (hE : (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherent E) :
     letI := etaleModulePullback_additive.{u, u} B S hS φ hφ
     letI := preservesFiniteLimits_etaleModulePullback B S hS φ hφ
     letI := preservesFiniteColimits_etaleModulePullback B S hS φ hφ

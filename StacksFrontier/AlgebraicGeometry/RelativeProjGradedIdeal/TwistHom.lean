@@ -104,7 +104,6 @@ open scoped ZeroObject
 namespace Stacks.AlgebraicGeometry.RelativeProjTwists
 
 attribute [local instance_reducible] AlgebraicGeometry.Scheme.Modules
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 universe u
 

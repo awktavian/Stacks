@@ -65,11 +65,11 @@ theorem isIntegral_pushforwardAlgebra_over_of_isIntegralHom (g : Over X)
   intro V hV
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj V.obj.left) := hV
   have hsnd : _root_.AlgebraicGeometry.IsIntegralHom
-      ((BigFppfOver.toScheme B S hS).map (hg.snd V.1.hom)) :=
-    isIntegralHom_toScheme_map_snd B S hS g.left.2 X.2 hg hint V.1.hom
+      ((BigFppfOver.toScheme B S hS).map (hg.snd V.obj.hom)) :=
+    isIntegralHom_toScheme_map_snd B S hS g.left.property X.property hg hint V.obj.hom
   have hmap : (AlgebraSheaf.ofHom
         (smallBaseChangeSharpCommRingCat B S hS g.hom hg)).algebraMap (op V) =
-      (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (hg.snd V.1.hom)).op).hom := rfl
+      (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (hg.snd V.obj.hom)).op).hom := rfl
   rw [hmap, Scheme.Γ_map_op]
   exact _root_.AlgebraicGeometry.IsIntegralHom.isIntegral_app _ ⊤ (isAffineOpen_top _)
 

@@ -38,6 +38,13 @@ along a morphism of deformation situations (`Deformation.Artin.IsGeometricInfDif
 `StacksFrontier.Deformation.Artin.Infinitesimal.ActionOnLifts`, beside the private constructions
 they use.
 
+The pullback functors on categories of lifts that the remark invokes, along
+`Spec C[N] ⟶ Spec A[M]` and along `Spec C' ⟶ Spec A'`, are instances of the functor of
+Stacks 07Y7 (`Deformation.Artin.liftFunctorOfPullback`,
+`Deformation.Artin.liftOutFunctorOfPullback`), registered under that tag. What Remark 07YA
+asserts beyond them, the two `A`-linear maps and the two commutative squares, is registered
+here and in `StacksFrontier.Deformation.Artin.Infinitesimal.BaseChangeLinear`.
+
 ## Main definitions
 
 * `Deformation.Artin.infBaseChangeMap` — the map `Inf_x(M) ⟶ Inf_y(N)` of Remark 07YA.
@@ -68,7 +75,6 @@ attribute [local implicit_reducible] Deformation.Artin.squareZeroRing
   CategoryTheory.Functor.Fiber
   CategoryTheory.Functor.Fiber.fiberInclusion
   CategoryTheory.Functor.ChoiceOfPullbacks.pullbackFunctor
-  CategoryTheory.Under.post
 
 universe u v w
 
@@ -120,8 +126,8 @@ include hf hφ₀ hp in
 `Spec C[N] ⟶ Spec A[M]` induced by `f` and `ψ`, compatibly with the retractions to `y ⟶ x`. -/
 public def infBaseChangeArrow {M : SiteModule A B} {N : SiteModule C B}
     (ψ : M.obj ⟶ (ModuleCat.restrictScalars f).obj N.obj) :
-    (trivialDeformation C B S hS toSC hC p y hy hp N).1.right ⟶
-      (trivialDeformation A B S hS toS hA p x hx hp M).1.right :=
+    (trivialDeformation C B S hS toSC hC p y hy hp N).val.right ⟶
+      (trivialDeformation A B S hS toS hA p x hx hp M).val.right :=
   haveI := trivialRetract_isHomLift A B S hS toS hA p x hx hp M
   haveI := hp.isStronglyCartesian_homLift (squareZeroRetraction A B S hS toS hA M)
     (trivialRetract A B S hS toS hA p x hx hp M)
@@ -150,9 +156,9 @@ include hf hφ₀ hp in
 /-- The arrow of trivial deformations is compatible with `y ⟶ x`. -/
 public theorem infBaseChangeArrow_compat {M : SiteModule A B} {N : SiteModule C B}
     (ψ : M.obj ⟶ (ModuleCat.restrictScalars f).obj N.obj) :
-    (trivialDeformation C B S hS toSC hC p y hy hp N).1.hom ≫
+    (trivialDeformation C B S hS toSC hC p y hy hp N).val.hom ≫
         infBaseChangeArrow f B S hS toS hA toSC hC hf p x y hx hy φ₀ hφ₀ hp ψ =
-      φ₀ ≫ (trivialDeformation A B S hS toS hA p x hx hp M).1.hom := by
+      φ₀ ≫ (trivialDeformation A B S hS toS hA p x hx hp M).val.hom := by
   have := trivialRetract_isHomLift A B S hS toS hA p x hx hp M
   have := hp.isStronglyCartesian_homLift (squareZeroRetraction A B S hS toS hA M)
     (trivialRetract A B S hS toS hA p x hx hp M)
@@ -167,7 +173,7 @@ public theorem infBaseChangeArrow_compat {M : SiteModule A B} {N : SiteModule C 
     (restrictScalarsAddHom f ψ) (restrictScalarsAddHom_smul f ψ)
   have : p.IsHomLift (algebraOverMapOfRingHom f B S hS toS toSC hA hC hf ≫
       squareZeroArrow A B S hS toS hA M)
-      ((trivialDeformation C B S hS toSC hC p y hy hp N).1.hom ≫
+      ((trivialDeformation C B S hS toSC hC p y hy hp N).val.hom ≫
         infBaseChangeArrow f B S hS toS hA toSC hC hf p x y hx hy φ₀ hφ₀ hp ψ) := by
     rw [hsq]
     infer_instance
@@ -203,9 +209,9 @@ deformations. -/
 public theorem infBaseChangeMap_fac {M : SiteModule A B} {N : SiteModule C B}
     (ψ : M.obj ⟶ (ModuleCat.restrictScalars f).obj N.obj) (a : (Inf.functor.obj M : Type w)) :
     (Inf'.autEquiv N (infBaseChangeMap f B S hS toS hA toSC hC hf p x y hx hy φ₀ hφ₀ hp Inf Inf'
-        ψ a)).1.right ≫ infBaseChangeArrow f B S hS toS hA toSC hC hf p x y hx hy φ₀ hφ₀ hp ψ =
+        ψ a)).val.right ≫ infBaseChangeArrow f B S hS toS hA toSC hC hf p x y hx hy φ₀ hφ₀ hp ψ =
       infBaseChangeArrow f B S hS toS hA toSC hC hf p x y hx hy φ₀ hφ₀ hp ψ ≫
-        (Inf.autEquiv M a).1.right := by
+        (Inf.autEquiv M a).val.right := by
   rw [infBaseChangeMap, Equiv.apply_symm_apply]
   exact liftEndRestrict_fac p hp φ₀ _ _ _ _
 
@@ -269,9 +275,9 @@ private theorem fiberEndRestrict_trivialTransitionUnder_fac {M M' : SiteModule A
       trivialDeformation A B S hS toS hA p x hx hp M) :
     (fiberEndRestrict (Under.post p) (underPost_isFiberedInGroupoids p hp x)
       (trivialTransitionUnder A B S hS toS hA p x hx hp ξ)
-      (trivialTransitionUnder_isHomLift A B S hS toS hA p x hx hp ξ) θ₀).1.right ≫
+      (trivialTransitionUnder_isHomLift A B S hS toS hA p x hx hp ξ) θ₀).val.right ≫
         trivialTransition A B S hS toS hA p x hx hp ξ =
-      trivialTransition A B S hS toS hA p x hx hp ξ ≫ θ₀.1.right :=
+      trivialTransition A B S hS toS hA p x hx hp ξ ≫ θ₀.val.right :=
   congrArg Under.Hom.right (fiberEndRestrict_fac (Under.post p)
     (underPost_isFiberedInGroupoids p hp x) (trivialTransitionUnder A B S hS toS hA p x hx hp ξ)
     (trivialTransitionUnder_isHomLift A B S hS toS hA p x hx hp ξ) θ₀)
@@ -312,11 +318,11 @@ public theorem infBaseChangeMap_natural (hRS : SatisfiesRSStar B S hS p hp)
   have h₂ : p.IsHomLift (squareZeroOverMap C B S hS toSC χ ≫
       squareZeroOverBaseMap f B S hS toS toSC hf M N (restrictScalarsAddHom f ψ)
         (restrictScalarsAddHom_smul f ψ)) (τC ≫ ρ) := inferInstance
-  have hτA : (trivialDeformation A B S hS toS hA p x hx hp M').1.hom ≫ τA =
-      (trivialDeformation A B S hS toS hA p x hx hp M).1.hom :=
+  have hτA : (trivialDeformation A B S hS toS hA p x hx hp M').val.hom ≫ τA =
+      (trivialDeformation A B S hS toS hA p x hx hp M).val.hom :=
     Under.w (trivialTransitionUnder A B S hS toS hA p x hx hp ξ)
-  have hτC : (trivialDeformation C B S hS toSC hC p y hy hp N').1.hom ≫ τC =
-      (trivialDeformation C B S hS toSC hC p y hy hp N).1.hom :=
+  have hτC : (trivialDeformation C B S hS toSC hC p y hy hp N').val.hom ≫ τC =
+      (trivialDeformation C B S hS toSC hC p y hy hp N).val.hom :=
     Under.w (trivialTransitionUnder C B S hS toSC hC p y hy hp χ)
   refine liftEnd_eq_of_comm p hp φ₀
     (comp_comm_infinitesimalAutomorphism C B S hS toSC hC p y hy hp hRS N')
@@ -429,7 +435,7 @@ include hff in
 /-- The image of an element of the kernel of `q` under `f'` lies in the kernel of `qC`. -/
 public theorem map_mem_ker_of_comp_eq (i : RingHom.ker q) : f' i ∈ RingHom.ker qC := by
   change qC (f' i) = 0
-  rw [← RingHom.comp_apply, hff, RingHom.comp_apply, i.2, map_zero]
+  rw [← RingHom.comp_apply, hff, RingHom.comp_apply, i.property, map_zero]
 
 include hff in
 /-- **The map of kernels of a morphism of deformation situations.** A morphism
@@ -443,24 +449,24 @@ public def kernelBaseChange :
   let : Module A (RingHom.ker q) := Stacks.Smooth.kerModule hq hsq
   let : Module C (RingHom.ker qC) := Stacks.Smooth.kerModule hqC hsqC
   restrictScalarsHom f
-    (fun i : RingHom.ker q => (⟨f' i.1, map_mem_ker_of_comp_eq hff i⟩ : RingHom.ker qC))
-    (fun i i' => Subtype.ext (_root_.map_add f' i.1 i'.1))
+    (fun i : RingHom.ker q => (⟨f' i.val, map_mem_ker_of_comp_eq hff i⟩ : RingHom.ker qC))
+    (fun i i' => Subtype.ext (_root_.map_add f' i.val i'.val))
     (fun a i => by
       obtain ⟨a', rfl⟩ := hq a
       apply Subtype.ext
-      have h₁ : ((q a' • i : RingHom.ker q) : A') = a' * i.1 := by
+      have h₁ : ((q a' • i : RingHom.ker q) : A') = a' * i.val := by
         rw [Stacks.Smooth.kerModule_smul hq hsq a' i]
         rfl
       have h₂ : f (q a') = qC (f' a') := (RingHom.congr_fun hff a').symm
-      have h₃ : ((qC (f' a') • (⟨f' i.1, map_mem_ker_of_comp_eq hff i⟩ : RingHom.ker qC) :
-          RingHom.ker qC) : C') = f' a' * f' i.1 := by
+      have h₃ : ((qC (f' a') • (⟨f' i.val, map_mem_ker_of_comp_eq hff i⟩ : RingHom.ker qC) :
+          RingHom.ker qC) : C') = f' a' * f' i.val := by
         rw [Stacks.Smooth.kerModule_smul hqC hsqC (f' a')]
         rfl
       change f' ((q a' • i : RingHom.ker q) : A') =
-        ((f (q a') • (⟨f' i.1, map_mem_ker_of_comp_eq hff i⟩ : RingHom.ker qC) :
+        ((f (q a') • (⟨f' i.val, map_mem_ker_of_comp_eq hff i⟩ : RingHom.ker qC) :
           RingHom.ker qC) : C')
       rw [h₁, h₂, h₃]
-      exact map_mul f' a' i.1)
+      exact map_mul f' a' i.val)
 
 end KernelBaseChange
 
@@ -554,9 +560,9 @@ public theorem infComparison_restrict (hRS : SatisfiesRSStar B S hS p hp)
     (Infy : InfinitesimalAutomorphismFunctorData C B S hS toSC hC p y hy hp)
     (x' : (Under.post p).Fiber (Under.mk (eqToHom hx ≫ gA)))
     (y' : (Under.post p).Fiber (Under.mk (eqToHom hy ≫ gC)))
-    (φ : y'.1.right ⟶ x'.1.right)
+    (φ : y'.val.right ⟶ x'.val.right)
     (hφ : p.IsHomLift (deformationSituationMap B S hS hA' toS' hC' toSC' f' hf') φ)
-    (hφc : y'.1.hom ≫ φ = φ₀ ≫ x'.1.hom)
+    (hφc : y'.val.hom ≫ φ = φ₀ ≫ x'.val.hom)
     (Cx : InfComparisonData A B S hS toS hA p x hx hp Infx A' hA' toS' q hq hsq gA x')
     (Cy : InfComparisonData C B S hS toSC hC p y hy hp Infy C' hC' toSC' qC hqC hsqC gC y')
     (a : letI : Module A (RingHom.ker q) := Stacks.Smooth.kerModule hq hsq
@@ -601,7 +607,7 @@ public theorem infComparison_restrict (hRS : SatisfiesRSStar B S hS p hp)
         (N := ⟨ModuleCat.of C (RingHom.ker qC), Cy.kernelIsSiteModule⟩) ψ) hρ hρc
       _ _ hαI _ _ hα (Cx.equiv_geometric a))
   intro z
-  exact ⟨congrArg TrivSqZeroExt.fst (he z), congrArg (fun t => t.snd.1) (he z)⟩
+  exact ⟨congrArg TrivSqZeroExt.fst (he z), congrArg (fun t => t.snd.val) (he z)⟩
 
 include hφ₀ in
 /-- **Stacks 07YA, the square of the actions.** Let `(y, C' → C) ⟶ (x, A' → A)` be a morphism of
@@ -657,7 +663,7 @@ public theorem action_restrict (hRS : SatisfiesRSStar B S hS p hp)
         squareZeroArrow A B S hS toS hA ⟨ModuleCat.of A (RingHom.ker q), Dx.kernelIsSiteModule⟩)))
       (t' : (Under.post p).Fiber (Under.mk (eqToHom hy ≫
         squareZeroArrow C B S hS toSC hC ⟨ModuleCat.of C (RingHom.ker qC), Dy.kernelIsSiteModule⟩)))
-      (ρ : t'.1.right ⟶ t.1.right), p.IsHomLift kI ρ → t'.1.hom ≫ ρ = φ₀ ≫ t.1.hom →
+      (ρ : t'.val.right ⟶ t.val.right), p.IsHomLift kI ρ → t'.val.hom ≫ ρ = φ₀ ≫ t.val.hom →
       Quotient.mk _ t = Tx.liftEquiv _ a →
       Quotient.mk _ t' = Ty.liftEquiv _ (tangentBaseChangeMap f B S hS toS hA toSC hC hf p x y hx
         hy φ₀ hφ₀ hp Tx Ty (M := ⟨ModuleCat.of A (RingHom.ker q), Dx.kernelIsSiteModule⟩)
@@ -682,7 +688,7 @@ public theorem action_restrict (hRS : SatisfiesRSStar B S hS p hp)
     (algebraOverMap_comp_deformationSituation f B S hS toS hA toSC hC hA' toS' q gA hgA hC'
       toSC' qC gC hgC f' hff hf') hkM Tx Ty a _ hab (Dx.action a z) z hdiff
   intro z
-  exact ⟨congrArg TrivSqZeroExt.fst (he z), congrArg (fun t => t.snd.1) (he z)⟩
+  exact ⟨congrArg TrivSqZeroExt.fst (he z), congrArg (fun t => t.snd.val) (he z)⟩
 
 include hφ₀ in
 /-- **Stacks 07YA, the two squares.** Let `𝒳` satisfy (RS*) and let `(y, C' → C) ⟶ (x, A' → A)`
@@ -706,9 +712,9 @@ public theorem infComparison_restrict_and_action_restrict (hRS : SatisfiesRSStar
     (Infy : InfinitesimalAutomorphismFunctorData C B S hS toSC hC p y hy hp)
     (x' : (Under.post p).Fiber (Under.mk (eqToHom hx ≫ gA)))
     (y' : (Under.post p).Fiber (Under.mk (eqToHom hy ≫ gC)))
-    (φ : y'.1.right ⟶ x'.1.right)
+    (φ : y'.val.right ⟶ x'.val.right)
     (hφ : p.IsHomLift (deformationSituationMap B S hS hA' toS' hC' toSC' f' hf') φ)
-    (hφc : y'.1.hom ≫ φ = φ₀ ≫ x'.1.hom)
+    (hφc : y'.val.hom ≫ φ = φ₀ ≫ x'.val.hom)
     (Cx : InfComparisonData A B S hS toS hA p x hx hp Infx A' hA' toS' q hq hsq gA x')
     (Cy : InfComparisonData C B S hS toSC hC p y hy hp Infy C' hC' toSC' qC hqC hsqC gC y')
     (Tx : TangentFunctorData A B S hS toS hA p x hx)

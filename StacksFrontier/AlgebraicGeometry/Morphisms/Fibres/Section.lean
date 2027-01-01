@@ -108,9 +108,9 @@ theorem fiberι_preimage_locus (D : ConnectedAlongSection) (y : D.Y) :
   refine ⟨?_, fun hz => ⟨y, z, hz, rfl⟩⟩
   rintro ⟨y', z', hz', heq⟩
   obtain rfl : y' = y := by
-    have hy : D.f (D.f.fiberι y' z') = y' := (D.f.fiberHomeo y' z').2
+    have hy : D.f (D.f.fiberι y' z') = y' := (D.f.fiberHomeo y' z').property
     rw [heq] at hy
-    exact hy.symm.trans (D.f.fiberHomeo y z).2
+    exact hy.symm.trans (D.f.fiberHomeo y z).property
   obtain rfl := (D.f.fiberι y').isEmbedding.injective heq
   exact hz'
 

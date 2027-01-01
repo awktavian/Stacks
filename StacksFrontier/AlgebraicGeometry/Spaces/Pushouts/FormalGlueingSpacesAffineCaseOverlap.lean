@@ -52,46 +52,47 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- Every algebraic space has a surjective étale scheme chart. -/
 theorem exists_surjective_chart (Y : AlgebraicSpaces B S hS) :
-    ∃ V : SmallEtale B S hS Y.1,
+    ∃ V : SmallEtale B S hS Y.obj,
       (MorphismProperty.presheaf (MorphismProperty.inverseImage
         (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
-        (BigFppfOver.toScheme B S hS))) V.1.hom := by
-  obtain ⟨V₀, q, hqS, hqE⟩ := Y.2.exists_atlas
+        (BigFppfOver.toScheme B S hS))) V.obj.hom := by
+  obtain ⟨V₀, q, hqS, hqE⟩ := Y.property.exists_atlas
   exact ⟨⟨CostructuredArrow.mk q, hqE⟩, hqS⟩
 
 /-- Over a surjective étale scheme chart `V` of `Y`, a morphism `g : Y' ⟶ Y` has a surjective
 étale scheme chart of `Y'` lying over `V`. -/
 theorem exists_surjective_chart_over {Y' Y : AlgebraicSpaces B S hS} (g : Y' ⟶ Y)
-    (V : SmallEtale B S hS Y.1)
+    (V : SmallEtale B S hS Y.obj)
     (hV : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme B S hS))) V.1.hom) :
-    ∃ (U' : SmallEtale B S hS Y'.1)
-      (d : (SmallEtale.toOver B S hS Y'.1).obj U' ⟶ (SmallEtale.toOver B S hS Y.1).obj V),
-      U'.1.hom ≫ g.hom = yoneda.map d ≫ V.1.hom ∧
+      (BigFppfOver.toScheme B S hS))) V.obj.hom) :
+    ∃ (U' : SmallEtale B S hS Y'.obj)
+      (d : (SmallEtale.toOver B S hS Y'.obj).obj U' ⟶ (SmallEtale.toOver B S hS Y.obj).obj V),
+      U'.obj.hom ≫ g.hom = yoneda.map d ≫ V.obj.hom ∧
       (MorphismProperty.presheaf (MorphismProperty.inverseImage
         (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
-        (BigFppfOver.toScheme B S hS))) U'.1.hom := by
+        (BigFppfOver.toScheme B S hS))) U'.obj.hom := by
   obtain ⟨U₀, p, α, hcomm, hpS, hpE⟩ :=
-    exists_surjective_etale_presentation_lift B S hS Y'.2 Y.2 g.hom V.1.left V.1.hom hV V.2
+    exists_surjective_etale_presentation_lift B S hS Y'.property Y.property g.hom V.obj.left
+      V.obj.hom hV V.property
   exact ⟨⟨CostructuredArrow.mk p, hpE⟩, α, hcomm, hpS⟩
 
 section BaseChangeCharts
 
 variable {X Y X' Y' Z : AlgebraicSpaces B S hS} {f : X ⟶ Y} {g : Y' ⟶ Y} {f' : X' ⟶ Y'}
-    {g' : X' ⟶ X} (k : Y ⟶ Z) (Z₀ : SmallEtale B S hS Z.1) [IsIso Z₀.1.hom]
-    {T : SmallEtale B S hS X'.1} {W : SmallEtale B S hS X.1} {U' : SmallEtale B S hS Y'.1}
-    {V : SmallEtale B S hS Y.1}
-    (a : (SmallEtale.toOver B S hS X'.1).obj T ⟶ (SmallEtale.toOver B S hS X.1).obj W)
-    (b : (SmallEtale.toOver B S hS X.1).obj W ⟶ (SmallEtale.toOver B S hS Y.1).obj V)
-    (c : (SmallEtale.toOver B S hS X'.1).obj T ⟶ (SmallEtale.toOver B S hS Y'.1).obj U')
-    (d : (SmallEtale.toOver B S hS Y'.1).obj U' ⟶ (SmallEtale.toOver B S hS Y.1).obj V)
-    (eV : (SmallEtale.toOver B S hS Y.1).obj V ⟶ (SmallEtale.toOver B S hS Z.1).obj Z₀)
-    (ha : T.1.hom ≫ g'.hom = yoneda.map a ≫ W.1.hom)
-    (hb : W.1.hom ≫ f.hom = yoneda.map b ≫ V.1.hom)
-    (hc : T.1.hom ≫ f'.hom = yoneda.map c ≫ U'.1.hom)
-    (hd : U'.1.hom ≫ g.hom = yoneda.map d ≫ V.1.hom)
-    (heV : V.1.hom ≫ k.hom = yoneda.map eV ≫ Z₀.1.hom)
+    {g' : X' ⟶ X} (k : Y ⟶ Z) (Z₀ : SmallEtale B S hS Z.obj) [IsIso Z₀.obj.hom]
+    {T : SmallEtale B S hS X'.obj} {W : SmallEtale B S hS X.obj} {U' : SmallEtale B S hS Y'.obj}
+    {V : SmallEtale B S hS Y.obj}
+    (a : (SmallEtale.toOver B S hS X'.obj).obj T ⟶ (SmallEtale.toOver B S hS X.obj).obj W)
+    (b : (SmallEtale.toOver B S hS X.obj).obj W ⟶ (SmallEtale.toOver B S hS Y.obj).obj V)
+    (c : (SmallEtale.toOver B S hS X'.obj).obj T ⟶ (SmallEtale.toOver B S hS Y'.obj).obj U')
+    (d : (SmallEtale.toOver B S hS Y'.obj).obj U' ⟶ (SmallEtale.toOver B S hS Y.obj).obj V)
+    (eV : (SmallEtale.toOver B S hS Y.obj).obj V ⟶ (SmallEtale.toOver B S hS Z.obj).obj Z₀)
+    (ha : T.obj.hom ≫ g'.hom = yoneda.map a ≫ W.obj.hom)
+    (hb : W.obj.hom ≫ f.hom = yoneda.map b ≫ V.obj.hom)
+    (hc : T.obj.hom ≫ f'.hom = yoneda.map c ≫ U'.obj.hom)
+    (hd : U'.obj.hom ≫ g.hom = yoneda.map d ≫ V.obj.hom)
+    (heV : V.obj.hom ≫ k.hom = yoneda.map eV ≫ Z₀.obj.hom)
 
 include ha hb hc in
 /-- The affine base change isomorphism of the structure sheaf carries the unit section of a chart
@@ -125,7 +126,8 @@ end BaseChangeCharts
 
 /-- The unit section of a module pullback is natural in the module. -/
 theorem modulePullbackUnitSection_map {X X' : AlgebraicSpaces B S hS} (g : X ⟶ X')
-    {M M' : Modules.{u, u} B S hS X'.1 X'.2} (a : M ⟶ M') (d : ChartDiagram B S hS X.1 X'.1 g.hom)
+    {M M' : Modules.{u, u} B S hS X'.obj X'.property} (a : M ⟶
+        M') (d : ChartDiagram B S hS X.obj X'.obj g.hom)
     (s : M.val.obj (op d.V)) :
     ((modulePullback B S hS g).map a).val.app (op d.U) (modulePullbackUnitSection B S hS g M d s) =
       modulePullbackUnitSection B S hS g M' d (a.val.app (op d.V) s) := by
@@ -138,7 +140,8 @@ theorem modulePullbackUnitSection_map {X X' : AlgebraicSpaces B S hS} (g : X ⟶
 
 /-- The sections of an isomorphism of modules are a bijection. -/
 theorem bijective_val_app_apply_of_isIso {X : AlgebraicSpaces B S hS}
-    {M N : Modules.{u, u} B S hS X.1 X.2} (φ : M ⟶ N) (hφ : IsIso φ) (W : SmallEtale B S hS X.1) :
+    {M N : Modules.{u, u} B S hS X.obj X.property} (φ : M ⟶
+        N) (hφ : IsIso φ) (W : SmallEtale B S hS X.obj) :
     Function.Bijective (fun x : M.val.obj (op W) => φ.val.app (op W) x) := by
   have h1 : ∀ x : M.val.obj (op W), (inv φ).val.app (op W) (φ.val.app (op W) x) = x :=
     fun x => congrArg (fun q : M ⟶ M => q.val.app (op W) x) (IsIso.hom_inv_id φ)
@@ -148,7 +151,7 @@ theorem bijective_val_app_apply_of_isIso {X : AlgebraicSpaces B S hS}
 
 /-- The reading of sections as global functions is additive. -/
 theorem pushforwardUnitGlobal_add {P X : AlgebraicSpaces B S hS} (h : P ⟶ X)
-    (Z₀ : SmallEtale B S hS X.1) [IsIso Z₀.1.hom]
+    (Z₀ : SmallEtale B S hS X.obj) [IsIso Z₀.obj.hom]
     (x y : ((modulePushforward B S hS h).obj
       (SheafOfModules.unit (structureRingSheaf B S hS P))).val.obj (op Z₀)) :
     pushforwardUnitGlobal B S hS h Z₀ (x + y) =
@@ -166,24 +169,24 @@ never split at the comparison isomorphism, whose source is `(h_* ⋙ k_*)F` rath
 `k_*(h_*F)`. -/
 
 /-- A composite into `(h ≫ k)_*F` ending with the comparison of Stacks 03LU, on sections. -/
-theorem compIso_comp_val_app_apply (F : Modules.{u, u} B S hS P.1 P.2)
-    {M : Modules.{u, u} B S hS X.1 X.2}
+theorem compIso_comp_val_app_apply (F : Modules.{u, u} B S hS P.obj P.property)
+    {M : Modules.{u, u} B S hS X.obj X.property}
     (φ : M ⟶ (modulePushforward B S hS k).obj ((modulePushforward B S hS h).obj F))
-    (W : SmallEtale B S hS X.1) (x : M.val.obj (op W)) :
+    (W : SmallEtale B S hS X.obj) (x : M.val.obj (op W)) :
     (φ ≫ (modulePushforwardCompIso B S hS h k).hom.app F).val.app (op W) x =
       ((modulePushforwardCompIso B S hS h k).hom.app F).val.app (op W) (φ.val.app (op W) x) :=
   Stacks.SheafOfModules.comp_val_app_apply φ _ (op W) x
 
 /-- **The chart formula of a composite into `(h ≫ k)_*F`**, in the form of the linear maps of
 sections. -/
-theorem modulePushforwardHomFMap_comp_compIso_app (F : Modules.{u, u} B S hS P.1 P.2)
-    {M : Modules.{u, u} B S hS X.1 X.2}
+theorem modulePushforwardHomFMap_comp_compIso_app (F : Modules.{u, u} B S hS P.obj P.property)
+    {M : Modules.{u, u} B S hS X.obj X.property}
     (φ : M ⟶ (modulePushforward B S hS k).obj ((modulePushforward B S hS h).obj F))
-    {U : SmallEtale B S hS P.1} {V : SmallEtale B S hS Q.1} {W : SmallEtale B S hS X.1}
-    (a : (SmallEtale.toOver B S hS P.1).obj U ⟶ (SmallEtale.toOver B S hS Q.1).obj V)
-    (b : (SmallEtale.toOver B S hS Q.1).obj V ⟶ (SmallEtale.toOver B S hS X.1).obj W)
-    (ha : U.1.hom ≫ h.hom = yoneda.map a ≫ V.1.hom)
-    (hb : V.1.hom ≫ k.hom = yoneda.map b ≫ W.1.hom) (m : M.val.obj (op W)) :
+    {U : SmallEtale B S hS P.obj} {V : SmallEtale B S hS Q.obj} {W : SmallEtale B S hS X.obj}
+    (a : (SmallEtale.toOver B S hS P.obj).obj U ⟶ (SmallEtale.toOver B S hS Q.obj).obj V)
+    (b : (SmallEtale.toOver B S hS Q.obj).obj V ⟶ (SmallEtale.toOver B S hS X.obj).obj W)
+    (ha : U.obj.hom ≫ h.hom = yoneda.map a ≫ V.obj.hom)
+    (hb : V.obj.hom ≫ k.hom = yoneda.map b ≫ W.obj.hom) (m : M.val.obj (op W)) :
     (modulePushforwardHomFMap B S hS (h ≫ k) F M
         (φ ≫ (modulePushforwardCompIso B S hS h k).hom.app F)).app
         (ChartDiagram.comp B S hS h k a b ha hb) m =
@@ -199,29 +202,29 @@ theorem modulePushforwardHomFMap_comp_compIso_app (F : Modules.{u, u} B S hS P.1
 
 /-- **The chart formula of a composite into `(h ≫ k)_*F`**: the chart projection at a composed
 chart diagram is the iterated chart projection. -/
-theorem modulePushforwardCounitApp_comp_compIso (F : Modules.{u, u} B S hS P.1 P.2)
-    {M : Modules.{u, u} B S hS X.1 X.2}
+theorem modulePushforwardCounitApp_comp_compIso (F : Modules.{u, u} B S hS P.obj P.property)
+    {M : Modules.{u, u} B S hS X.obj X.property}
     (φ : M ⟶ (modulePushforward B S hS k).obj ((modulePushforward B S hS h).obj F))
-    {U : SmallEtale B S hS P.1} {V : SmallEtale B S hS Q.1} {W : SmallEtale B S hS X.1}
-    (a : (SmallEtale.toOver B S hS P.1).obj U ⟶ (SmallEtale.toOver B S hS Q.1).obj V)
-    (b : (SmallEtale.toOver B S hS Q.1).obj V ⟶ (SmallEtale.toOver B S hS X.1).obj W)
-    (ha : U.1.hom ≫ h.hom = yoneda.map a ≫ V.1.hom)
-    (hb : V.1.hom ≫ k.hom = yoneda.map b ≫ W.1.hom)
-    (g : (SmallEtale.toOver B S hS P.1).obj U ⟶ (SmallEtale.toOver B S hS X.1).obj W)
-    (hg : U.1.hom ≫ (h ≫ k).hom = yoneda.map g ≫ W.1.hom) (hab : g = a ≫ b)
+    {U : SmallEtale B S hS P.obj} {V : SmallEtale B S hS Q.obj} {W : SmallEtale B S hS X.obj}
+    (a : (SmallEtale.toOver B S hS P.obj).obj U ⟶ (SmallEtale.toOver B S hS Q.obj).obj V)
+    (b : (SmallEtale.toOver B S hS Q.obj).obj V ⟶ (SmallEtale.toOver B S hS X.obj).obj W)
+    (ha : U.obj.hom ≫ h.hom = yoneda.map a ≫ V.obj.hom)
+    (hb : V.obj.hom ≫ k.hom = yoneda.map b ≫ W.obj.hom)
+    (g : (SmallEtale.toOver B S hS P.obj).obj U ⟶ (SmallEtale.toOver B S hS X.obj).obj W)
+    (hg : U.obj.hom ≫ (h ≫ k).hom = yoneda.map g ≫ W.obj.hom) (hab : g = a ≫ b)
     (m : M.val.obj (op W)) :
     modulePushforwardCounitApp B S hS (h ≫ k) F ⟨U, W, g, hg⟩
         ((φ ≫ (modulePushforwardCompIso B S hS h k).hom.app F).val.app (op W) m) =
       modulePushforwardCounitApp B S hS h F ⟨U, V, a, ha⟩
         (modulePushforwardCounitApp B S hS k _ ⟨V, W, b, hb⟩ (φ.val.app (op W) m)) := by
   subst hab
-  have e1 : ∀ (H : Modules.{u, u} B S hS X.1 X.2)
+  have e1 : ∀ (H : Modules.{u, u} B S hS X.obj X.property)
       (q : H ⟶ (modulePushforward B S hS (h ≫ k)).obj F) (x : H.val.obj (op W)),
       (modulePushforwardHomFMap B S hS (h ≫ k) F H q).app
           (ChartDiagram.comp B S hS h k a b ha hb) x =
         modulePushforwardCounitApp B S hS (h ≫ k) F (ChartDiagram.comp B S hS h k a b ha hb)
           (q.val.app (op W) x) := fun _ _ _ => rfl
-  have e2 : ∀ (H : Modules.{u, u} B S hS X.1 X.2)
+  have e2 : ∀ (H : Modules.{u, u} B S hS X.obj X.property)
       (q : H ⟶ (modulePushforward B S hS k).obj ((modulePushforward B S hS h).obj F))
       (x : H.val.obj (op W)),
       (modulePushforwardCounit B S hS h F).app ⟨U, V, a, ha⟩
@@ -233,22 +236,22 @@ theorem modulePushforwardCounitApp_comp_compIso (F : Modules.{u, u} B S hS P.1 P
   rw [e1, e2] at h3
   exact h3
 
-variable (Z₀ : SmallEtale B S hS X.1) [IsIso Z₀.1.hom]
+variable (Z₀ : SmallEtale B S hS X.obj) [IsIso Z₀.obj.hom]
 
 /-- **The global function of a section read through a composite**, at a chart: the iterated
 chart projection, through any chart diagram over `h` and `k`. -/
-theorem pushforwardUnitGlobal_comp_compIso_apply {M : Modules.{u, u} B S hS X.1 X.2}
+theorem pushforwardUnitGlobal_comp_compIso_apply {M : Modules.{u, u} B S hS X.obj X.property}
     (φ : M ⟶ (modulePushforward B S hS k).obj ((modulePushforward B S hS h).obj
       (SheafOfModules.unit (structureRingSheaf B S hS P)))) (m : M.val.obj (op Z₀))
-    {U : SmallEtale B S hS P.1} {V : SmallEtale B S hS Q.1}
-    (a : (SmallEtale.toOver B S hS P.1).obj U ⟶ (SmallEtale.toOver B S hS Q.1).obj V)
-    (b : (SmallEtale.toOver B S hS Q.1).obj V ⟶ (SmallEtale.toOver B S hS X.1).obj Z₀)
-    (ha : U.1.hom ≫ h.hom = yoneda.map a ≫ V.1.hom)
-    (hb : V.1.hom ≫ k.hom = yoneda.map b ≫ Z₀.1.hom) :
-    @Eq ((structurePresheaf B S hS P.1 ⋙ forget CommRingCat).obj (op U))
+    {U : SmallEtale B S hS P.obj} {V : SmallEtale B S hS Q.obj}
+    (a : (SmallEtale.toOver B S hS P.obj).obj U ⟶ (SmallEtale.toOver B S hS Q.obj).obj V)
+    (b : (SmallEtale.toOver B S hS Q.obj).obj V ⟶ (SmallEtale.toOver B S hS X.obj).obj Z₀)
+    (ha : U.obj.hom ≫ h.hom = yoneda.map a ≫ V.obj.hom)
+    (hb : V.obj.hom ≫ k.hom = yoneda.map b ≫ Z₀.obj.hom) :
+    @Eq ((structurePresheaf B S hS P.obj ⋙ forget CommRingCat).obj (op U))
       ((pushforwardUnitGlobal B S hS (h ≫ k) Z₀
         ((φ ≫ (modulePushforwardCompIso B S hS h k).hom.app
-          (SheafOfModules.unit (structureRingSheaf B S hS P))).val.app (op Z₀) m)).1 (op U))
+          (SheafOfModules.unit (structureRingSheaf B S hS P))).val.app (op Z₀) m)).val (op U))
       (modulePushforwardCounitApp B S hS h _ ⟨U, V, a, ha⟩
         (modulePushforwardCounitApp B S hS k _ ⟨V, Z₀, b, hb⟩ (φ.val.app (op Z₀) m))) :=
   (pushforwardUnitGlobal_apply B S hS (h ≫ k) Z₀ _ U (a ≫ b)
@@ -256,7 +259,7 @@ theorem pushforwardUnitGlobal_comp_compIso_apply {M : Modules.{u, u} B S hS X.1 
     (modulePushforwardCounitApp_comp_compIso B S hS h k _ φ a b ha hb (a ≫ b) _ rfl m)
 
 /-- Through an isomorphism, the reading is bijective. -/
-theorem bijective_pushforwardUnitGlobal_comp {M : Modules.{u, u} B S hS X.1 X.2}
+theorem bijective_pushforwardUnitGlobal_comp {M : Modules.{u, u} B S hS X.obj X.property}
     (φ : M ⟶ (modulePushforward B S hS k).obj ((modulePushforward B S hS h).obj
       (SheafOfModules.unit (structureRingSheaf B S hS P)))) (hφ : IsIso φ) :
     Function.Bijective (fun m : M.val.obj (op Z₀) =>
@@ -270,7 +273,7 @@ theorem bijective_pushforwardUnitGlobal_comp {M : Modules.{u, u} B S hS X.1 X.2}
         (SheafOfModules.unit (structureRingSheaf B S hS P))).isIso_hom Z₀)
 
 /-- The reading is additive. -/
-theorem pushforwardUnitGlobal_comp_add {M : Modules.{u, u} B S hS X.1 X.2}
+theorem pushforwardUnitGlobal_comp_add {M : Modules.{u, u} B S hS X.obj X.property}
     (φ : M ⟶ (modulePushforward B S hS k).obj ((modulePushforward B S hS h).obj
       (SheafOfModules.unit (structureRingSheaf B S hS P)))) (x y : M.val.obj (op Z₀)) :
     pushforwardUnitGlobal B S hS (h ≫ k) Z₀
@@ -287,15 +290,15 @@ theorem pushforwardUnitGlobal_comp_add {M : Modules.{u, u} B S hS X.1 X.2}
     modulePushforwardCounitApp_add B S hS (h ≫ k) _ (isoChartDiagram B S hS (h ≫ k) Z₀ E.unop) _ _)
 
 /-- The reading is semilinear. -/
-theorem pushforwardUnitGlobal_comp_smul {M : Modules.{u, u} B S hS X.1 X.2}
+theorem pushforwardUnitGlobal_comp_smul {M : Modules.{u, u} B S hS X.obj X.property}
     (φ : M ⟶ (modulePushforward B S hS k).obj ((modulePushforward B S hS h).obj
       (SheafOfModules.unit (structureRingSheaf B S hS P))))
-    (r : chartRing B S hS X.1 X.2 Z₀) (x : M.val.obj (op Z₀)) :
+    (r : chartRing B S hS X.obj X.property Z₀) (x : M.val.obj (op Z₀)) :
     pushforwardUnitGlobal B S hS (h ≫ k) Z₀
         ((φ ≫ (modulePushforwardCompIso B S hS h k).hom.app
           (SheafOfModules.unit (structureRingSheaf B S hS P))).val.app (op Z₀) (r • x)) =
-      pullbackToGlobalFunctions B S hS P ((SmallEtale.toOver B S hS X.1).obj Z₀)
-          (ObjectProperty.homMk ((h ≫ k).hom ≫ (asIso Z₀.1.hom).inv)) r *
+      pullbackToGlobalFunctions B S hS P ((SmallEtale.toOver B S hS X.obj).obj Z₀)
+          (ObjectProperty.homMk ((h ≫ k).hom ≫ (asIso Z₀.obj.hom).inv)) r *
         pushforwardUnitGlobal B S hS (h ≫ k) Z₀
           ((φ ≫ (modulePushforwardCompIso B S hS h k).hom.app
             (SheafOfModules.unit (structureRingSheaf B S hS P))).val.app (op Z₀) x) := by
@@ -305,7 +308,7 @@ theorem pushforwardUnitGlobal_comp_smul {M : Modules.{u, u} B S hS X.1 X.2}
 /-- The reading is compatible with the transport of direct images along an equality of
 morphisms. -/
 theorem pushforwardUnitGlobal_comp_eqToHom {k₁ k₂ : Q ⟶ X} (e : k₁ = k₂)
-    {M : Modules.{u, u} B S hS X.1 X.2} {N : Modules.{u, u} B S hS Q.1 Q.2}
+    {M : Modules.{u, u} B S hS X.obj X.property} {N : Modules.{u, u} B S hS Q.obj Q.property}
     (ψ : M ⟶ (modulePushforward B S hS k₁).obj N)
     (α : N ⟶ (modulePushforward B S hS h).obj (SheafOfModules.unit (structureRingSheaf B S hS P)))
     (w : M.val.obj (op Z₀)) :
@@ -324,17 +327,17 @@ end Of
 /-- The chart-wise proof of global functions along an affine base change, on sections. -/
 private theorem pushforwardUnitGlobal_baseChange_sections_aux {X Y X' Y' Z : AlgebraicSpaces B S hS}
     {f : X ⟶ Y} {g : Y' ⟶ Y} {f' : X' ⟶ Y'} {g' : X' ⟶ X} (sq : IsPullback g' f' f g)
-    (hf : IsAffineHom B S hS f.hom) (k : Y ⟶ Z) (Z₀ : SmallEtale B S hS Z.1) [IsIso Z₀.1.hom]
+    (hf : IsAffineHom B S hS f.hom) (k : Y ⟶ Z) (Z₀ : SmallEtale B S hS Z.obj) [IsIso Z₀.obj.hom]
     (s : ((modulePushforward B S hS (g ≫ k)).obj ((modulePushforward B S hS f').obj
       (SheafOfModules.unit (structureRingSheaf B S hS X')))).val.obj (op Z₀))
     (s₀ : ((modulePushforward B S hS k).obj ((modulePushforward B S hS f).obj
       (SheafOfModules.unit (structureRingSheaf B S hS X)))).val.obj (op Z₀))
-    (hm : ∀ (U' : SmallEtale B S hS Y'.1) (V : SmallEtale B S hS Y.1)
-      (d : (SmallEtale.toOver B S hS Y'.1).obj U' ⟶ (SmallEtale.toOver B S hS Y.1).obj V)
-      (eV : (SmallEtale.toOver B S hS Y.1).obj V ⟶ (SmallEtale.toOver B S hS Z.1).obj Z₀)
-      (hd : U'.1.hom ≫ g.hom = yoneda.map d ≫ V.1.hom)
-      (heV : V.1.hom ≫ k.hom = yoneda.map eV ≫ Z₀.1.hom)
-      (hdE : U'.1.hom ≫ (g ≫ k).hom = yoneda.map (d ≫ eV) ≫ Z₀.1.hom),
+    (hm : ∀ (U' : SmallEtale B S hS Y'.obj) (V : SmallEtale B S hS Y.obj)
+      (d : (SmallEtale.toOver B S hS Y'.obj).obj U' ⟶ (SmallEtale.toOver B S hS Y.obj).obj V)
+      (eV : (SmallEtale.toOver B S hS Y.obj).obj V ⟶ (SmallEtale.toOver B S hS Z.obj).obj Z₀)
+      (hd : U'.obj.hom ≫ g.hom = yoneda.map d ≫ V.obj.hom)
+      (heV : V.obj.hom ≫ k.hom = yoneda.map eV ≫ Z₀.obj.hom)
+      (hdE : U'.obj.hom ≫ (g ≫ k).hom = yoneda.map (d ≫ eV) ≫ Z₀.obj.hom),
       modulePushforwardCounitApp B S hS (g ≫ k) ((modulePushforward B S hS f').obj
           (SheafOfModules.unit (structureRingSheaf B S hS X'))) ⟨U', Z₀, d ≫ eV, hdE⟩ s =
         (modulePullbackPushforwardUnitIso sq hf).hom.val.app (op U')
@@ -351,21 +354,21 @@ private theorem pushforwardUnitGlobal_baseChange_sections_aux {X Y X' Y' Z : Alg
   obtain ⟨V, hV⟩ := exists_surjective_chart B S hS Y
   obtain ⟨U', d, hd, hU'⟩ := exists_surjective_chart_over B S hS g V hV
   obtain ⟨T, c, hc, hT⟩ := exists_surjective_chart_over B S hS f' U' hU'
-  obtain ⟨eV, heV⟩ : ∃ eV : (SmallEtale.toOver B S hS Y.1).obj V ⟶
-      (SmallEtale.toOver B S hS Z.1).obj Z₀, V.1.hom ≫ k.hom = yoneda.map eV ≫ Z₀.1.hom :=
+  obtain ⟨eV, heV⟩ : ∃ eV : (SmallEtale.toOver B S hS Y.obj).obj V ⟶
+      (SmallEtale.toOver B S hS Z.obj).obj Z₀, V.obj.hom ≫ k.hom = yoneda.map eV ≫ Z₀.obj.hom :=
     ⟨_, (isoChartDiagram B S hS k Z₀ V).comm⟩
-  have hcond : (T.1.hom ≫ g'.hom) ≫ f.hom = yoneda.map (c ≫ d) ≫ V.1.hom := by
+  have hcond : (T.obj.hom ≫ g'.hom) ≫ f.hom = yoneda.map (c ≫ d) ≫ V.obj.hom := by
     have w : g'.hom ≫ f.hom = f'.hom ≫ g.hom := congrArg (fun q => q.hom) sq.w
     rw [Category.assoc, w, ← Category.assoc, hc, Category.assoc, hd, ← Category.assoc,
       ← Functor.map_comp]
-  obtain ⟨W, a, b, ha, hb, habcd⟩ : ∃ (W : SmallEtale B S hS X.1)
-      (a : (SmallEtale.toOver B S hS X'.1).obj T ⟶ (SmallEtale.toOver B S hS X.1).obj W)
-      (b : (SmallEtale.toOver B S hS X.1).obj W ⟶ (SmallEtale.toOver B S hS Y.1).obj V),
-      T.1.hom ≫ g'.hom = yoneda.map a ≫ W.1.hom ∧ W.1.hom ≫ f.hom = yoneda.map b ≫ V.1.hom ∧
+  obtain ⟨W, a, b, ha, hb, habcd⟩ : ∃ (W : SmallEtale B S hS X.obj)
+      (a : (SmallEtale.toOver B S hS X'.obj).obj T ⟶ (SmallEtale.toOver B S hS X.obj).obj W)
+      (b : (SmallEtale.toOver B S hS X.obj).obj W ⟶ (SmallEtale.toOver B S hS Y.obj).obj V),
+      T.obj.hom ≫ g'.hom = yoneda.map a ≫ W.obj.hom ∧ W.obj.hom ≫ f.hom = yoneda.map b ≫ V.obj.hom ∧
         a ≫ b = c ≫ d :=
-    ⟨(smallBaseChange B S hS f hrf).obj V, hrf.lift _ _ hcond, hrf.snd V.1.hom,
-      (hrf.lift_fst _ _ hcond).symm, hrf.w V.1.hom, hrf.lift_snd _ _ hcond⟩
-  have hdE : U'.1.hom ≫ (g ≫ k).hom = yoneda.map (d ≫ eV) ≫ Z₀.1.hom :=
+    ⟨(smallBaseChange B S hS f hrf).obj V, hrf.lift _ _ hcond, hrf.snd V.obj.hom,
+      (hrf.lift_fst _ _ hcond).symm, hrf.w V.obj.hom, hrf.lift_snd _ _ hcond⟩
+  have hdE : U'.obj.hom ≫ (g ≫ k).hom = yoneda.map (d ≫ eV) ≫ Z₀.obj.hom :=
     (ChartDiagram.comp B S hS g k d eV hd heV).comm
   have hcE := (ChartDiagram.comp B S hS f' (g ≫ k) c (d ≫ eV) hc hdE).comm
   have hbE := (ChartDiagram.comp B S hS f k b eV hb heV).comm
@@ -390,18 +393,18 @@ correspond through the unit sections and the affine base change isomorphism (hyp
 the reading of `m` through `ψ` is the pullback along `g'` of its reading through `φ`. -/
 theorem pushforwardUnitGlobal_comp_baseChange {X Y X' Y' Z : AlgebraicSpaces B S hS} {f : X ⟶ Y}
     {g : Y' ⟶ Y} {f' : X' ⟶ Y'} {g' : X' ⟶ X} (sq : IsPullback g' f' f g)
-    (hf : IsAffineHom B S hS f.hom) (k : Y ⟶ Z) (Z₀ : SmallEtale B S hS Z.1) [IsIso Z₀.1.hom]
-    {M : Modules.{u, u} B S hS Z.1 Z.2}
+    (hf : IsAffineHom B S hS f.hom) (k : Y ⟶ Z) (Z₀ : SmallEtale B S hS Z.obj) [IsIso Z₀.obj.hom]
+    {M : Modules.{u, u} B S hS Z.obj Z.property}
     (φ : M ⟶ (modulePushforward B S hS k).obj ((modulePushforward B S hS f).obj
       (SheafOfModules.unit (structureRingSheaf B S hS X))))
     (ψ : M ⟶ (modulePushforward B S hS (g ≫ k)).obj ((modulePushforward B S hS f').obj
       (SheafOfModules.unit (structureRingSheaf B S hS X')))) (m : M.val.obj (op Z₀))
-    (hm : ∀ (U' : SmallEtale B S hS Y'.1) (V : SmallEtale B S hS Y.1)
-      (d : (SmallEtale.toOver B S hS Y'.1).obj U' ⟶ (SmallEtale.toOver B S hS Y.1).obj V)
-      (eV : (SmallEtale.toOver B S hS Y.1).obj V ⟶ (SmallEtale.toOver B S hS Z.1).obj Z₀)
-      (hd : U'.1.hom ≫ g.hom = yoneda.map d ≫ V.1.hom)
-      (heV : V.1.hom ≫ k.hom = yoneda.map eV ≫ Z₀.1.hom)
-      (hdE : U'.1.hom ≫ (g ≫ k).hom = yoneda.map (d ≫ eV) ≫ Z₀.1.hom),
+    (hm : ∀ (U' : SmallEtale B S hS Y'.obj) (V : SmallEtale B S hS Y.obj)
+      (d : (SmallEtale.toOver B S hS Y'.obj).obj U' ⟶ (SmallEtale.toOver B S hS Y.obj).obj V)
+      (eV : (SmallEtale.toOver B S hS Y.obj).obj V ⟶ (SmallEtale.toOver B S hS Z.obj).obj Z₀)
+      (hd : U'.obj.hom ≫ g.hom = yoneda.map d ≫ V.obj.hom)
+      (heV : V.obj.hom ≫ k.hom = yoneda.map eV ≫ Z₀.obj.hom)
+      (hdE : U'.obj.hom ≫ (g ≫ k).hom = yoneda.map (d ≫ eV) ≫ Z₀.obj.hom),
       modulePushforwardCounitApp B S hS (g ≫ k) ((modulePushforward B S hS f').obj
           (SheafOfModules.unit (structureRingSheaf B S hS X'))) ⟨U', Z₀, d ≫ eV, hdE⟩
           (ψ.val.app (op Z₀) m) =
@@ -426,17 +429,17 @@ correspond through the unit sections and the affine base change isomorphism (hyp
 the global function of `s` on `X'` is the pullback along `g'` of that of `s₀` on `X`. -/
 theorem pushforwardUnitGlobal_baseChange_sections {X Y X' Y' Z : AlgebraicSpaces B S hS}
     {f : X ⟶ Y} {g : Y' ⟶ Y} {f' : X' ⟶ Y'} {g' : X' ⟶ X} (sq : IsPullback g' f' f g)
-    (hf : IsAffineHom B S hS f.hom) (k : Y ⟶ Z) (Z₀ : SmallEtale B S hS Z.1) [IsIso Z₀.1.hom]
+    (hf : IsAffineHom B S hS f.hom) (k : Y ⟶ Z) (Z₀ : SmallEtale B S hS Z.obj) [IsIso Z₀.obj.hom]
     (s : ((modulePushforward B S hS (g ≫ k)).obj ((modulePushforward B S hS f').obj
       (SheafOfModules.unit (structureRingSheaf B S hS X')))).val.obj (op Z₀))
     (s₀ : ((modulePushforward B S hS k).obj ((modulePushforward B S hS f).obj
       (SheafOfModules.unit (structureRingSheaf B S hS X)))).val.obj (op Z₀))
-    (hm : ∀ (U' : SmallEtale B S hS Y'.1) (V : SmallEtale B S hS Y.1)
-      (d : (SmallEtale.toOver B S hS Y'.1).obj U' ⟶ (SmallEtale.toOver B S hS Y.1).obj V)
-      (eV : (SmallEtale.toOver B S hS Y.1).obj V ⟶ (SmallEtale.toOver B S hS Z.1).obj Z₀)
-      (hd : U'.1.hom ≫ g.hom = yoneda.map d ≫ V.1.hom)
-      (heV : V.1.hom ≫ k.hom = yoneda.map eV ≫ Z₀.1.hom)
-      (hdE : U'.1.hom ≫ (g ≫ k).hom = yoneda.map (d ≫ eV) ≫ Z₀.1.hom),
+    (hm : ∀ (U' : SmallEtale B S hS Y'.obj) (V : SmallEtale B S hS Y.obj)
+      (d : (SmallEtale.toOver B S hS Y'.obj).obj U' ⟶ (SmallEtale.toOver B S hS Y.obj).obj V)
+      (eV : (SmallEtale.toOver B S hS Y.obj).obj V ⟶ (SmallEtale.toOver B S hS Z.obj).obj Z₀)
+      (hd : U'.obj.hom ≫ g.hom = yoneda.map d ≫ V.obj.hom)
+      (heV : V.obj.hom ≫ k.hom = yoneda.map eV ≫ Z₀.obj.hom)
+      (hdE : U'.obj.hom ≫ (g ≫ k).hom = yoneda.map (d ≫ eV) ≫ Z₀.obj.hom),
       modulePushforwardCounitApp B S hS (g ≫ k) ((modulePushforward B S hS f').obj
           (SheafOfModules.unit (structureRingSheaf B S hS X'))) ⟨U', Z₀, d ≫ eV, hdE⟩ s =
         (modulePullbackPushforwardUnitIso sq hf).hom.val.app (op U')
@@ -453,8 +456,10 @@ theorem pushforwardUnitGlobal_baseChange_sections {X Y X' Y' Z : AlgebraicSpaces
 
 /-- An identity transport of functors acts trivially on sections. -/
 theorem eqToHom_app_val_app_refl {P Q : AlgebraicSpaces B S hS}
-    (F : Modules.{u, u} B S hS P.1 P.2 ⥤ Modules.{u, u} B S hS Q.1 Q.2) (e : F = F)
-    (N : Modules.{u, u} B S hS P.1 P.2) (W : SmallEtale B S hS Q.1) (z : (F.obj N).val.obj (op W)) :
+    (F : Modules.{u, u} B S hS P.obj P.property ⥤ Modules.{u, u} B S hS Q.obj
+        Q.property) (e : F = F)
+    (N : Modules.{u, u} B S hS P.obj P.property) (W : SmallEtale B S hS
+        Q.obj) (z : (F.obj N).val.obj (op W)) :
     ((eqToHom e).app N).val.app (op W) z = z := by
   rw [eqToHom_refl, NatTrans.id_app]
   rfl
@@ -462,8 +467,8 @@ theorem eqToHom_app_val_app_refl {P Q : AlgebraicSpaces B S hS}
 /-- The reading of sections is compatible with the transport of direct images along an equality
 of morphisms, on sections. -/
 theorem pushforwardUnitGlobal_eqToHom_sections {P Q X : AlgebraicSpaces B S hS} (h : P ⟶ Q)
-    (Z₀ : SmallEtale B S hS X.1) [IsIso Z₀.1.hom] {k₁ k₂ : Q ⟶ X} (e : k₁ = k₂)
-    {N : Modules.{u, u} B S hS Q.1 Q.2}
+    (Z₀ : SmallEtale B S hS X.obj) [IsIso Z₀.obj.hom] {k₁ k₂ : Q ⟶ X} (e : k₁ = k₂)
+    {N : Modules.{u, u} B S hS Q.obj Q.property}
     (α : N ⟶ (modulePushforward B S hS h).obj (SheafOfModules.unit (structureRingSheaf B S hS P)))
     (z : ((modulePushforward B S hS k₁).obj N).val.obj (op Z₀)) :
     pushforwardUnitGlobal B S hS (h ≫ k₂) Z₀
@@ -485,8 +490,8 @@ theorem pushforwardUnitGlobal_eqToHom_sections {P Q X : AlgebraicSpaces B S hS} 
 
 /-- Two maps pushed forward along the same morphism, on sections. -/
 theorem modulePushforward_map_val_app_map_val_app {Q X : AlgebraicSpaces B S hS} (k : Q ⟶ X)
-    {N₁ N₂ N₃ : Modules.{u, u} B S hS Q.1 Q.2} (a : N₁ ⟶ N₂) (b : N₂ ⟶ N₃)
-    (W : SmallEtale B S hS X.1) (z : ((modulePushforward B S hS k).obj N₁).val.obj (op W)) :
+    {N₁ N₂ N₃ : Modules.{u, u} B S hS Q.obj Q.property} (a : N₁ ⟶ N₂) (b : N₂ ⟶ N₃)
+    (W : SmallEtale B S hS X.obj) (z : ((modulePushforward B S hS k).obj N₁).val.obj (op W)) :
     ((modulePushforward B S hS k).map b).val.app (op W)
         (((modulePushforward B S hS k).map a).val.app (op W) z) =
       ((modulePushforward B S hS k).map (a ≫ b)).val.app (op W) z := by
@@ -502,8 +507,8 @@ functorial maps of Stacks 0AEX on the nose) with a map `a : Φ(τ) ⟶ f_*𝒪_X
 isomorphism, reads as the pullback along `g'` of the global function of `(k_*a)(y)`. -/
 theorem pushforwardUnitGlobal_baseChange_unit_sections {X Y X' Y' Z : AlgebraicSpaces B S hS}
     {f : X ⟶ Y} {g : Y' ⟶ Y} {f' : X' ⟶ Y'} {g' : X' ⟶ X} (sq : IsPullback g' f' f g)
-    (hf : IsAffineHom B S hS f.hom) (k : Y ⟶ Z) (Z₀ : SmallEtale B S hS Z.1) [IsIso Z₀.1.hom]
-    {𝒞 : Type*} [Category 𝒞] (Φ : 𝒞 ⥤ Modules.{u, u} B S hS Y.1 Y.2) (τ : 𝒞)
+    (hf : IsAffineHom B S hS f.hom) (k : Y ⟶ Z) (Z₀ : SmallEtale B S hS Z.obj) [IsIso Z₀.obj.hom]
+    {𝒞 : Type*} [Category 𝒞] (Φ : 𝒞 ⥤ Modules.{u, u} B S hS Y.obj Y.property) (τ : 𝒞)
     (a : Φ.obj τ ⟶ (modulePushforward B S hS f).obj
       (SheafOfModules.unit (structureRingSheaf B S hS X)))
     (γ : (Φ ⋙ modulePullback B S hS g).obj τ ⟶ (modulePushforward B S hS f').obj
@@ -559,7 +564,7 @@ theorem ambientOverlapMap_app_eq (t : D.moduleGlueingComma) :
     Functor.whiskerLeft_app]
 
 /-- The second canonical map of Stacks 0AEX on sections. -/
-theorem ambientOverlapMap_app_apply (t : D.moduleGlueingComma) (W : SmallEtale B S hS D.spaceX.1)
+theorem ambientOverlapMap_app_apply (t : D.moduleGlueingComma) (W : SmallEtale B S hS D.spaceX.obj)
     (y : (D.ambientDirectImage.obj t).val.obj (op W)) :
     (D.ambientOverlapMap.app t).val.app (op W) y =
       ((modulePushforwardCompIso B S hS D.openImmersionOver D.ambientMorphism).hom.app
@@ -576,7 +581,8 @@ theorem ambientOverlapMap_app_apply (t : D.moduleGlueingComma) (W : SmallEtale B
       ((Comma.snd (modulePullback B S hS D.overlapRestriction)
         (modulePullback B S hS D.openImmersionOver)).obj t))) _ (op W) y
 
-variable (G : (affineLegs D).FullSubcategory) (Z₀ : SmallEtale B S hS D.spaceX.1) [IsIso Z₀.1.hom]
+variable (G : (affineLegs D).FullSubcategory) (Z₀ : SmallEtale B S hS D.spaceX.obj) [IsIso
+    Z₀.obj.hom]
 
 /-- **The overlap reading of the second canonical map**, for a triple `t` with a map
 `e_R : G ⟶ g_{Y*}𝒪_{Y'}` and `γ = j'^*e_R ≫ β_Y`, `β_Y : j'^*g_{Y*}𝒪_{Y'} ≅ g_{V*}𝒪_{V'}`: a
@@ -636,7 +642,7 @@ theorem restrictionOverlapMap_app_eq (t : D.moduleGlueingComma) :
 
 /-- The first canonical map of Stacks 0AEX on sections. -/
 theorem restrictionOverlapMap_app_apply (t : D.moduleGlueingComma)
-    (W : SmallEtale B S hS D.spaceX.1) (x : (D.restrictionDirectImage.obj t).val.obj (op W)) :
+    (W : SmallEtale B S hS D.spaceX.obj) (x : (D.restrictionDirectImage.obj t).val.obj (op W)) :
     (D.restrictionOverlapMap.app t).val.app (op W) x =
       ((eqToHom (congrArg (fun g : D.spaceV ⟶ D.spaceX => modulePushforward B S hS g)
           D.overlapRestriction_comp_openImmersion)).app

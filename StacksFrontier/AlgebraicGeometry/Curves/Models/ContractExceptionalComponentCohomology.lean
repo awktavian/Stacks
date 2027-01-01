@@ -144,7 +144,7 @@ theorem IsContractionOfExceptionalCurve.isZero_rightDerivedPlus_pushforward_of_i
       isZero_rightDerivedPlus_pushforward_of_isZero_cohomology
         p q _
       ((Stacks.Cohomology.AffineBase.isZero_rightDerivedPlus_moduleGlobalSections_iff_isZero_Hgroup
-        _ _ q).2 (hloc.of_iso ((Hfunctor _ ⊤ q).mapIso eh)))
+        _ _ q).2 (hloc.of_iso ((Hfunctor.{u, u, u} _ ⊤ q).mapIso eh)))
     have hpull : IsZero ((Scheme.Modules.pullback b).obj
         (((Scheme.Modules.pushforward f).rightDerivedPlus (q : ℤ)).obj F)) :=
       hp.of_iso (Stacks.AlgebraicGeometry.FlatBaseChangeDerived.higherBaseChangeIso hpb'.flip F q)
@@ -265,7 +265,7 @@ theorem _root_.AlgebraicGeometry.Scheme.Hom.injective_app_of_apply_eq_genericPoi
   rcases eq_or_ne U ⊥ with rfl | hU
   · exact Function.injective_of_subsingleton _
   have hne : (U : Set Z).Nonempty :=
-    Set.nonempty_iff_ne_empty.mpr fun h => hU (Opens.coe_eq_empty.mp h)
+    Set.ne_empty_iff_nonempty.mp fun h => hU (Opens.coe_eq_empty.mp h)
   have hgU : g y ∈ U := by
     rw [hy]
     exact (genericPoint_spec Z).mem_open_set_iff U.isOpen |>.mpr (by rwa [Set.univ_inter])

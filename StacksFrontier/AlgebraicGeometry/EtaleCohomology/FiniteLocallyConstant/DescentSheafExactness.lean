@@ -152,11 +152,11 @@ variable {N₁ N₂ N₃ : Type (max (u + 1) r)} [AddCommGroup N₁] [Module Λ 
 /-- Post-composition with an equivariant linear map, on equivariant locally constant maps. -/
 def equivariantMapsMap (φ : N₁ →ₗ[Λ] N₂) (hφ : ∀ (h : H) (x : N₁), φ (ρ₁ h x) = ρ₂ h (φ x))
     (W : X.Etale) : G.equivariantMaps Λ N₁ ρ₁ W →ₗ[Λ] G.equivariantMaps Λ N₂ ρ₂ W where
-  toFun f := ⟨f.1.map φ, fun h z ↦ by
-    change φ (f.1 ((G.pullbackAct W h).base z)) = ρ₂ h (φ (f.1 z))
-    rw [f.2 h z, hφ]⟩
-  map_add' f g := Subtype.ext (LocallyConstant.ext fun z ↦ map_add φ (f.1 z) (g.1 z))
-  map_smul' c f := Subtype.ext (LocallyConstant.ext fun z ↦ map_smul φ c (f.1 z))
+  toFun f := ⟨f.val.map φ, fun h z ↦ by
+    change φ (f.val ((G.pullbackAct W h).base z)) = ρ₂ h (φ (f.val z))
+    rw [f.property h z, hφ]⟩
+  map_add' f g := Subtype.ext (LocallyConstant.ext fun z ↦ map_add φ (f.val z) (g.val z))
+  map_smul' c f := Subtype.ext (LocallyConstant.ext fun z ↦ map_smul φ c (f.val z))
 
 /-- **The morphism of descent sheaves `D(N₁) ⟶ D(N₂)` induced by an equivariant linear map.** -/
 def descentSheafMap (φ : N₁ →ₗ[Λ] N₂) (hφ : ∀ (h : H) (x : N₁), φ (ρ₁ h x) = ρ₂ h (φ x)) :
@@ -169,7 +169,7 @@ def descentSheafMap (φ : N₁ →ₗ[Λ] N₂) (hφ : ∀ (h : H) (x : N₁), �
 theorem descentSheafMap_app_apply (φ : N₁ →ₗ[Λ] N₂)
     (hφ : ∀ (h : H) (x : N₁), φ (ρ₁ h x) = ρ₂ h (φ x)) (W : (X.Etale)ᵒᵖ)
     (f : (G.descentSheaf Λ N₁ ρ₁).obj.obj W) (z : G.fiberProd W.unop) :
-    (((G.descentSheafMap φ hφ).hom.app W) f).1 z = φ (f.1 z) :=
+    (((G.descentSheafMap φ hφ).hom.app W) f).val z = φ (f.val z) :=
   rfl
 
 /-- `D` preserves composition: `D(φ) ≫ D(ψ) = D(ψ ∘ φ)`. -/
@@ -188,7 +188,7 @@ theorem mono_descentSheafMap (φ : N₁ →ₗ[Λ] N₂)
     Mono (G.descentSheafMap φ hφ) := by
   have h : ∀ W, Mono ((G.descentSheafMap φ hφ).hom.app W) := fun W ↦
     (ModuleCat.mono_iff_injective _).2 fun f g hfg ↦ Subtype.ext (LocallyConstant.ext fun z ↦
-      hinj (congrArg (fun k : (G.descentSheaf Λ N₂ ρ₂).obj.obj W ↦ k.1 z) hfg))
+      hinj (congrArg (fun k : (G.descentSheaf Λ N₂ ρ₂).obj.obj W ↦ k.val z) hfg))
   have : Mono (G.descentSheafMap φ hφ).hom := NatTrans.mono_of_mono_app _
   exact Sheaf.Hom.mono_of_presheaf_mono _ _ _
 
@@ -231,42 +231,42 @@ def isLimitDescentSheafMap (φ : N₁ →ₗ[Λ] N₂)
       apply (sheafToPresheaf _ _).map_injective
       rw [Functor.map_zero]
       ext W f
-      exact Subtype.ext (LocallyConstant.ext fun z ↦ hzero (f.1 z)))) := by
+      exact Subtype.ext (LocallyConstant.ext fun z ↦ hzero (f.val z)))) := by
   have := G.mono_descentSheafMap φ hφ hinj
   refine KernelFork.IsLimit.ofι' _ _ fun {Z} k hk ↦ ?_
   let g : N₂ → N₁ := Function.invFun φ
   have hg : ∀ y, ψ y = 0 → φ (g y) = y := fun y hy ↦ Function.invFun_eq (hexact y hy)
   have hk' : ∀ (W : (X.Etale)ᵒᵖ) (z : Z.obj.obj W) (p : G.fiberProd W.unop),
-      ψ ((k.hom.app W z).1 p) = 0 := fun W z p ↦
-    congrArg (fun m : Z ⟶ G.descentSheaf Λ N₃ ρ₃ ↦ (m.hom.app W z).1 p) hk
+      ψ ((k.hom.app W z).val p) = 0 := fun W z p ↦
+    congrArg (fun m : Z ⟶ G.descentSheaf Λ N₃ ρ₃ ↦ (m.hom.app W z).val p) hk
   have hval : ∀ (W : (X.Etale)ᵒᵖ) (z : Z.obj.obj W) (p : G.fiberProd W.unop),
-      φ (g ((k.hom.app W z).1 p)) = (k.hom.app W z).1 p := fun W z p ↦ hg _ (hk' W z p)
+      φ (g ((k.hom.app W z).val p)) = (k.hom.app W z).val p := fun W z p ↦ hg _ (hk' W z p)
   let lapp : ∀ W : (X.Etale)ᵒᵖ, Z.obj.obj W →ₗ[Λ] G.equivariantMaps Λ N₁ ρ₁ W.unop := fun W ↦
-    { toFun z := ⟨(k.hom.app W z).1.map g, fun h p ↦ hinj (by
-        change φ (g ((k.hom.app W z).1 ((G.pullbackAct W.unop h).base p))) =
-          φ (ρ₁ h (g ((k.hom.app W z).1 p)))
+    { toFun z := ⟨(k.hom.app W z).val.map g, fun h p ↦ hinj (by
+        change φ (g ((k.hom.app W z).val ((G.pullbackAct W.unop h).base p))) =
+          φ (ρ₁ h (g ((k.hom.app W z).val p)))
         rw [hval, hφ, hval]
-        exact (k.hom.app W z).2 h p)⟩
+        exact (k.hom.app W z).property h p)⟩
       map_add' z z' := Subtype.ext (LocallyConstant.ext fun p ↦ hinj (by
-        change φ (g ((k.hom.app W (z + z')).1 p)) =
-          φ (g ((k.hom.app W z).1 p) + g ((k.hom.app W z').1 p))
+        change φ (g ((k.hom.app W (z + z')).val p)) =
+          φ (g ((k.hom.app W z).val p) + g ((k.hom.app W z').val p))
         rw [hval, map_add φ, hval, hval]
-        exact congrArg (fun f : (G.descentSheaf Λ N₂ ρ₂).obj.obj W ↦ f.1 p)
+        exact congrArg (fun f : (G.descentSheaf Λ N₂ ρ₂).obj.obj W ↦ f.val p)
           (map_add (k.hom.app W).hom z z')))
       map_smul' c z := Subtype.ext (LocallyConstant.ext fun p ↦ hinj (by
-        change φ (g ((k.hom.app W (c • z)).1 p)) = φ (c • g ((k.hom.app W z).1 p))
+        change φ (g ((k.hom.app W (c • z)).val p)) = φ (c • g ((k.hom.app W z).val p))
         rw [hval, map_smul φ, hval]
-        exact congrArg (fun f : (G.descentSheaf Λ N₂ ρ₂).obj.obj W ↦ f.1 p)
+        exact congrArg (fun f : (G.descentSheaf Λ N₂ ρ₂).obj.obj W ↦ f.val p)
           (map_smul (k.hom.app W).hom c z))) }
   refine ⟨ObjectProperty.homMk
     { app W := ModuleCat.ofHom (lapp W)
       naturality W W' m := by
         ext z
         refine Subtype.ext (LocallyConstant.ext fun p ↦ hinj ?_)
-        change φ (g ((k.hom.app W' (Z.obj.map m z)).1 p)) =
-          φ (g ((k.hom.app W z).1 ((G.pullbackMap m.unop).base p)))
+        change φ (g ((k.hom.app W' (Z.obj.map m z)).val p)) =
+          φ (g ((k.hom.app W z).val ((G.pullbackMap m.unop).base p)))
         rw [hval, hval]
-        exact congrArg (fun f : (G.descentSheaf Λ N₂ ρ₂).obj.obj W' ↦ f.1 p)
+        exact congrArg (fun f : (G.descentSheaf Λ N₂ ρ₂).obj.obj W' ↦ f.val p)
           (ConcreteCategory.congr_hom (k.hom.naturality m) z) }, ?_⟩
   ext W z
   exact Subtype.ext (LocallyConstant.ext fun p ↦ hval W z p)

@@ -97,7 +97,7 @@ theorem isIso_baseChangeNatTrans_of_affineCase {X' X S' S : Scheme.{u}} {g' : X'
   obtain ⟨⟨W₀, V₀⟩, hWaff, hle⟩ := WV
   set W : S'.Opens := W₀ with hWdef
   set V : S.Opens := (V₀ : S.Opens) with hVdef
-  have hVa : IsAffineOpen V := V₀.2
+  have hVa : IsAffineOpen V := V₀.property
   have hWa : IsAffineOpen W := hWaff
   have hgW : W ≤ g ⁻¹ᵁ V := hle
   have hfV : IsAffineOpen (f ⁻¹ᵁ V) := hVa.preimage f

@@ -123,8 +123,10 @@ theorem SmoothFactorization.exists_hasCapFundamentalFormula_gysinMap (F : Smooth
             (f.continuous.connectedComponentsMap (_root_.ConnectedComponents.mk ξ))),
           deltaDimension C ((Y.connectedComponentOpens
               (f.continuous.connectedComponentsMap (_root_.ConnectedComponents.mk ξ))).ι ≫ sY)
-            ⟨W, W.2.1, isClosed_of_mem_irreducibleComponents (W : Set (Y.connectedComponentOpens
-              (f.continuous.connectedComponentsMap (_root_.ConnectedComponents.mk ξ)))) W.2⟩ =
+            ⟨W, W.property.1,
+                isClosed_of_mem_irreducibleComponents (W : Set (Y.connectedComponentOpens
+              (f.continuous.connectedComponentsMap (_root_.ConnectedComponents.mk ξ))))
+                  W.property⟩ =
             nY) →
         d (_root_.ConnectedComponents.mk ξ) = nY - relativeDimension C.dimensionFunction sX ξ := by
   have : IsLocallyNoetherian F.ambient := LocallyOfFiniteType.isLocallyNoetherian (F.proj ≫ sY)
@@ -147,7 +149,8 @@ theorem SmoothFactorization.exists_hasCapFundamentalFormula_gysinMap (F : Smooth
   -- the connected component `P_c` is pure of `δ`-dimension `nY + t`
   have hPc : ∀ W : irreducibleComponents (F.ambient.connectedComponentOpens c),
       relativeDimension C.dimensionFunction
-        ((F.ambient.connectedComponentOpens c).ι ≫ F.proj ≫ sY) W.2.1.genericPoint = nY + t := by
+        ((F.ambient.connectedComponentOpens c).ι ≫ F.proj ≫
+            sY) W.property.1.genericPoint = nY + t := by
     intro W
     obtain ⟨V, hV⟩ := exists_irreducibleComponent_map_genericPoint
       (F.proj.resConnectedComponent c) W
@@ -157,7 +160,8 @@ theorem SmoothFactorization.exists_hasCapFundamentalFormula_gysinMap (F : Smooth
     rw [hY V] at h
     simp only [F.proj.resConnectedComponent_comp_ι_comp (sY := sY) rfl c] at h
     rwa [deltaDimension_eq_of_isGenericPoint C _ _ _
-      (W.2.1.isGenericPoint_genericPoint (isClosed_of_mem_irreducibleComponents _ W.2))] at h
+      (W.property.1.isGenericPoint_genericPoint
+          (isClosed_of_mem_irreducibleComponents _ W.property))] at h
   -- `δ(i ξ) = δ(ξ)`
   have hδ : relativeDimension C.dimensionFunction (F.proj ≫ sY) (F.imm ξ) =
       relativeDimension C.dimensionFunction sX ξ := by
@@ -258,8 +262,8 @@ theorem cap_fundamentalChowClass_completedBivariantRestriction_apply
         ((pullback.snd f g).continuous.connectedComponentsMap w)),
       deltaDimension C ((Y'.connectedComponentOpens
           ((pullback.snd f g).continuous.connectedComponentsMap w)).ι ≫ g ≫ sY)
-        ⟨W, W.2.1, isClosed_of_mem_irreducibleComponents (W : Set (Y'.connectedComponentOpens
-          ((pullback.snd f g).continuous.connectedComponentsMap w))) W.2⟩ = n)
+        ⟨W, W.property.1, isClosed_of_mem_irreducibleComponents (W : Set (Y'.connectedComponentOpens
+          ((pullback.snd f g).continuous.connectedComponentsMap w))) W.property⟩ = n)
     (hdim : ∀ x : (pullback f g : Scheme.{u}),
       pullback.snd f g x ∈ Y'.connectedComponentOpens
         ((pullback.snd f g).continuous.connectedComponentsMap w) →
@@ -299,7 +303,7 @@ theorem cap_fundamentalChowClass_completedBivariantRestriction_apply
   have hmemb : ∀ ξ, pullback.snd f g (m ξ) ∈ Y'.connectedComponentOpens b := by
     intro ξ
     rw [hmsnd]
-    exact (pullback.snd f (h ≫ g) ξ).2
+    exact (pullback.snd f (h ≫ g) ξ).property
   rw [completedBivariantRestriction_apply, bivariantConnectedComponentRestriction_cap,
     bivariantRestriction_cap, bivariantRestrictionCap_apply, chowGroupCongr_fundamentalChowClass,
     chowGroupCongr_fundamentalChowClass]
@@ -580,12 +584,14 @@ theorem cap_completedBivariantSequenceOfInvertible_lciGysinMap_fundamentalChowCl
     (hlci : IsLocalCompleteIntersectionMorphism f) (h : GysinMapExists f) {T : Scheme.{u}}
     (t : T ⟶ Y) [LocallyOfFiniteType t] {n m m' : ℤ}
     (hXn : ∀ W : irreducibleComponents X,
-      deltaDimension C sX ⟨W, W.2.1, isClosed_of_mem_irreducibleComponents (W : Set X) W.2⟩ = n)
+      deltaDimension C sX
+          ⟨W, W.property.1, isClosed_of_mem_irreducibleComponents (W : Set X) W.property⟩ = n)
     (hYm : ∀ W : irreducibleComponents Y,
-      deltaDimension C sY ⟨W, W.2.1, isClosed_of_mem_irreducibleComponents (W : Set Y) W.2⟩ = m)
+      deltaDimension C sY
+          ⟨W, W.property.1, isClosed_of_mem_irreducibleComponents (W : Set Y) W.property⟩ = m)
     (hTm' : ∀ W : irreducibleComponents T,
       deltaDimension C (t ≫ sY)
-        ⟨W, W.2.1, isClosed_of_mem_irreducibleComponents (W : Set T) W.2⟩ = m')
+        ⟨W, W.property.1, isClosed_of_mem_irreducibleComponents (W : Set T) W.property⟩ = m')
     (hdim : ∀ ξ : (pullback f t : Scheme.{u}),
       relativeDimension C.dimensionFunction (pullback.fst f t ≫ sX) ξ ≤ m' - (m - n))
     (hCM : ∀ ξ : (pullback f t : Scheme.{u}),
@@ -642,15 +648,18 @@ theorem capFundamentalClassAt_completedBivariantSequenceOfInvertible_lciGysinMap
     (hlci : IsLocalCompleteIntersectionMorphism f) (h : GysinMapExists f) {Y' : Scheme.{u}}
     (g : Y' ⟶ Y) [LocallyOfFiniteType g] {n m n' m' : ℤ}
     (hXn : ∀ W : irreducibleComponents X,
-      deltaDimension C sX ⟨W, W.2.1, isClosed_of_mem_irreducibleComponents (W : Set X) W.2⟩ = n)
+      deltaDimension C sX
+          ⟨W, W.property.1, isClosed_of_mem_irreducibleComponents (W : Set X) W.property⟩ = n)
     (hYm : ∀ W : irreducibleComponents Y,
-      deltaDimension C sY ⟨W, W.2.1, isClosed_of_mem_irreducibleComponents (W : Set Y) W.2⟩ = m)
+      deltaDimension C sY
+          ⟨W, W.property.1, isClosed_of_mem_irreducibleComponents (W : Set Y) W.property⟩ = m)
     (hX'n' : ∀ W : irreducibleComponents (pullback f g : Scheme.{u}),
-      deltaDimension C (pullback.fst f g ≫ sX) ⟨W, W.2.1,
-        isClosed_of_mem_irreducibleComponents (W : Set (pullback f g : Scheme.{u})) W.2⟩ = n')
+      deltaDimension C (pullback.fst f g ≫ sX) ⟨W, W.property.1,
+        isClosed_of_mem_irreducibleComponents (W : Set (pullback f g : Scheme.{u}))
+            W.property⟩ = n')
     (hY'm' : ∀ W : irreducibleComponents Y',
       deltaDimension C (g ≫ sY)
-        ⟨W, W.2.1, isClosed_of_mem_irreducibleComponents (W : Set Y') W.2⟩ = m')
+        ⟨W, W.property.1, isClosed_of_mem_irreducibleComponents (W : Set Y') W.property⟩ = m')
     (hdim : n' - m' = n - m)
     (hCM : haveI : IsLocallyNoetherian Y' := LocallyOfFiniteType.isLocallyNoetherian (g ≫ sY)
       ∀ ξ : (pullback f g : Scheme.{u}), ξ ∈ genericPoints (pullback f g : Scheme.{u}) →
@@ -677,10 +686,12 @@ theorem capFundamentalClassAt_completedBivariantSequenceOfInvertible_lciGysinMap
   set mm := baseChangeMapOfEq f g (𝟙 Y') t rfl
   have hmrel := relativeDimension_baseChangeMapOfEq_of_isOpenImmersion C sX f g (𝟙 Y')
   have hX'gen : ∀ W : irreducibleComponents (pullback f g : Scheme.{u}),
-      relativeDimension C.dimensionFunction (pullback.fst f g ≫ sX) W.2.1.genericPoint = n' := by
+      relativeDimension C.dimensionFunction (pullback.fst f g ≫
+          sX) W.property.1.genericPoint = n' := by
     intro W
     rw [← hX'n' W, deltaDimension_eq_of_isGenericPoint C _ _ _
-      (W.2.1.isGenericPoint_genericPoint (isClosed_of_mem_irreducibleComponents _ W.2))]
+      (W.property.1.isGenericPoint_genericPoint
+          (isClosed_of_mem_irreducibleComponents _ W.property))]
   have hdimpt : ∀ ξ, relativeDimension C.dimensionFunction (pullback.fst f t ≫ sX) ξ ≤
       m' - (m - n) := by
     intro ξ
@@ -697,7 +708,7 @@ theorem capFundamentalClassAt_completedBivariantSequenceOfInvertible_lciGysinMap
         (pullback.fst f g ≫ sX) (𝟙 _) (by simpa using hX'dim) (mm ξ)
         (by rw [← Scheme.Hom.comp_apply, Category.comp_id, ← hmrel, hξ]; omega)
       rw [genericPoints, Set.mem_ofPred_eq, hW.def]
-      exact W.2
+      exact W.property
     have hpt : pullback.snd f g (mm ξ) = pullback.snd f t ξ := by
       rw [← Scheme.Hom.comp_apply, baseChangeMapOfEq_snd, Category.comp_id]
     rw [← hpt]

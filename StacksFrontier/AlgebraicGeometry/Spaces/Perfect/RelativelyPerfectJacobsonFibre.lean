@@ -87,6 +87,11 @@ morphisms `f` and `f₀`, since the hypothesis and the conclusion are relative p
 * [Stacks Project, Definition 74.9.1 (03ZM)](https://stacks.math.columbia.edu/tag/03ZM)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -127,11 +132,11 @@ zero locus of an ideal `I` inside the Jacobson radical of `R`, every nonempty cl
 `|𝒮|` meets that image. -/
 theorem closedFibre_meets_isClosed_of_jacobson (j : 𝒮₀ ⟶ 𝒮) {R : Type u} [CommRing R]
     {I : Ideal R} (hI : I ≤ (⊥ : Ideal R).jacobson)
-    (eR : points B S hS 𝒮.1 ≃ₜ PrimeSpectrum R)
-    (hj : Set.range (pointsMap B S hS 𝒮₀.1 j.hom) =
+    (eR : points B S hS 𝒮.obj ≃ₜ PrimeSpectrum R)
+    (hj : Set.range (pointsMap B S hS 𝒮₀.obj j.hom) =
       eR ⁻¹' PrimeSpectrum.zeroLocus (I : Set R))
-    (Z : Set (points B S hS 𝒮.1)) (hZ : IsClosed Z) (hne : Z.Nonempty) :
-    (Z ∩ Set.range (pointsMap B S hS 𝒮₀.1 j.hom)).Nonempty := by
+    (Z : Set (points B S hS 𝒮.obj)) (hZ : IsClosed Z) (hne : Z.Nonempty) :
+    (Z ∩ Set.range (pointsMap B S hS 𝒮₀.obj j.hom)).Nonempty := by
   obtain ⟨z, hz⟩ := hne
   obtain ⟨p, hpZ, hpI⟩ := exists_mem_inter_zeroLocus_of_isClosed
     (Z := eR.symm ⁻¹' Z) (hZ.preimage eR.symm.continuous) ⟨eR z, by simpa using hz⟩ hI
@@ -148,12 +153,12 @@ it meets the image of `|𝒮₀|`, and any preimage in the closure of the point 
 required specialization. -/
 theorem exists_specializes_mem_range_of_isClosedMorphism (f : X ⟶ 𝒮) (j : 𝒮₀ ⟶ 𝒮)
     (hf : IsClosedMorphism B S hS f.hom)
-    (hmeet : ∀ Z : Set (points B S hS 𝒮.1), IsClosed Z → Z.Nonempty →
-      (Z ∩ Set.range (pointsMap B S hS 𝒮₀.1 j.hom)).Nonempty)
-    (x : points B S hS X.1) :
-    ∃ x₀ : points B S hS X.1, x ⤳ x₀ ∧
-      pointsMap B S hS X.1 f.hom x₀ ∈ Set.range (pointsMap B S hS 𝒮₀.1 j.hom) := by
-  obtain ⟨y, hyZ, hyr⟩ := hmeet (pointsMap B S hS X.1 f.hom '' closure {x})
+    (hmeet : ∀ Z : Set (points B S hS 𝒮.obj), IsClosed Z → Z.Nonempty →
+      (Z ∩ Set.range (pointsMap B S hS 𝒮₀.obj j.hom)).Nonempty)
+    (x : points B S hS X.obj) :
+    ∃ x₀ : points B S hS X.obj, x ⤳ x₀ ∧
+      pointsMap B S hS X.obj f.hom x₀ ∈ Set.range (pointsMap B S hS 𝒮₀.obj j.hom) := by
+  obtain ⟨y, hyZ, hyr⟩ := hmeet (pointsMap B S hS X.obj f.hom '' closure {x})
     (hf _ isClosed_closure) ⟨_, x, subset_closure rfl, rfl⟩
   obtain ⟨x₀, hx₀, hfx₀⟩ := hyZ
   exact ⟨x₀, specializes_iff_mem_closure.mpr hx₀, hfx₀ ▸ hyr⟩
@@ -167,10 +172,10 @@ variable (f : X ⟶ 𝒮) (f₀ : X₀ ⟶ 𝒮₀)
     [HasDerivedCategory.{e} (RingedSite.Modules.{u + 1, u, u} (inverseImageRingedSite B S hS f₀))]
 
 variable
-    [∀ U : (smallEtaleRingedSite B S hS X.1 X.2).C,
-      HasSheafify ((smallEtaleRingedSite B S hS X.1 X.2).J.over U) AddCommGrpCat.{u}]
-    [∀ U : (smallEtaleRingedSite B S hS X₀.1 X₀.2).C,
-      HasSheafify ((smallEtaleRingedSite B S hS X₀.1 X₀.2).J.over U) AddCommGrpCat.{u}]
+    [∀ U : (smallEtaleRingedSite B S hS X.obj X.property).C,
+      HasSheafify ((smallEtaleRingedSite B S hS X.obj X.property).J.over U) AddCommGrpCat.{u}]
+    [∀ U : (smallEtaleRingedSite B S hS X₀.obj X₀.property).C,
+      HasSheafify ((smallEtaleRingedSite B S hS X₀.obj X₀.property).J.over U) AddCommGrpCat.{u}]
 
 attribute [local instance] Stacks.hasSheafCompose_forget₂_commRingCat
   RingedSite.sliceHasSheafify RingedSite.sliceWEqualsLocallyBijective
@@ -236,12 +241,12 @@ def LocallyFiniteTorDimensionFromClosedFibre (i : X₀ ⟶ X) (j : 𝒮₀ ⟶ �
     (T₀ : ∀ U : (inverseImageRingedSite B S hS f₀).C,
       Stacks.SheafOfModules.DerivedTensorProduct.{u + 1, u, u, e}
         ((inverseImageRingedSite B S hS f₀).over U)) : Prop :=
-  ∀ E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2),
-    (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent E →
+  ∀ E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property),
+    (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherent E →
       IsPerfectRelativeTo B S hS f₀ hflat₀ hlfp₀ T₀
         ((smallEtaleDerivedModulePullback B S hS i).obj E) →
-      (∀ x : points B S hS X.1, ∃ x₀ : points B S hS X.1, x ⤳ x₀ ∧
-        pointsMap B S hS X.1 f.hom x₀ ∈ Set.range (pointsMap B S hS 𝒮₀.1 j.hom)) →
+      (∀ x : points B S hS X.obj, ∃ x₀ : points B S hS X.obj, x ⤳ x₀ ∧
+        pointsMap B S hS X.obj f.hom x₀ ∈ Set.range (pointsMap B S hS 𝒮₀.obj j.hom)) →
       Stacks.SheafOfModules.DerivedTensorProduct.LocallyHasFiniteTorDimension T
         ((derivedScalarRestriction B S hS f).obj E)
 
@@ -267,19 +272,19 @@ theorem isPerfectRelativeTo_of_isPerfectRelativeTo_closedFibre (i : X₀ ⟶ X) 
       Stacks.SheafOfModules.DerivedTensorProduct.{u + 1, u, u, e}
         ((inverseImageRingedSite B S hS f₀).over U))
     {R : Type u} [CommRing R] {I : Ideal R} (hI : I ≤ (⊥ : Ideal R).jacobson)
-    (eR : points B S hS 𝒮.1 ≃ₜ PrimeSpectrum R)
-    (hj : Set.range (pointsMap B S hS 𝒮₀.1 j.hom) =
+    (eR : points B S hS 𝒮.obj ≃ₜ PrimeSpectrum R)
+    (hj : Set.range (pointsMap B S hS 𝒮₀.obj j.hom) =
       eR ⁻¹' PrimeSpectrum.zeroLocus (I : Set R))
     (hproper : IsProper B S hS f.hom) (_hpb : IsPullback i f₀ f j)
     (hTor : LocallyFiniteTorDimensionFromClosedFibre B S hS f f₀ i j hflat₀ hlfp₀ T T₀)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (hE : (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent E)
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (hE : (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherent E)
     (hE₀ : IsPerfectRelativeTo B S hS f₀ hflat₀ hlfp₀ T₀
       ((smallEtaleDerivedModulePullback B S hS i).obj E)) :
     IsPerfectRelativeTo B S hS f hflat hlfp T E :=
   ⟨hE, hTor E hE hE₀ fun x =>
     exists_specializes_mem_range_of_isClosedMorphism B S hS f j
-      (isClosed_of_universallyClosed B S hS 𝒮.2 f.hom hproper.2.2)
+      (isClosed_of_universallyClosed B S hS 𝒮.property f.hom hproper.2.2)
       (closedFibre_meets_isClosed_of_jacobson B S hS j hI eR hj) x⟩
 
 end AlgebraicGeometry.Space

@@ -164,9 +164,9 @@ free `𝒪_X`-module along a coprojection. -/
 theorem exists_frobeniusStageFunctor_obj_iso [CompactSpace X] [QuasiSeparatedSpace X]
     (G : frobeniusColimitVectorBundles X p hX) :
     ∃ (n : ℕ) (E : X.Vect), Nonempty ((frobeniusStageFunctor X p hX n).obj E ≅ G) := by
-  obtain ⟨N, E, hE, ⟨C⟩⟩ := exists_compatTrivialisation X p hX G.1 G.2
+  obtain ⟨N, E, hE, ⟨C⟩⟩ := exists_compatTrivialisation X p hX G.obj G.property
   exact ⟨N, ⟨E, hE⟩,
-    ⟨ObjectProperty.isoMk _ (nonempty_frobeniusStageExtendScalars_iso X p hX N E G.1 C).some⟩⟩
+    ⟨ObjectProperty.isoMk _ (nonempty_frobeniusStageExtendScalars_iso X p hX N E G.obj C).some⟩⟩
 
 /-- **The comparison functor of Stacks Tag 0EXB is an equivalence**, with no hypotheses beyond
 those the tag carries: full faithfulness is

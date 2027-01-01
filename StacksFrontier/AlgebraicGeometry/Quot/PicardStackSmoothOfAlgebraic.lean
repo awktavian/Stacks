@@ -86,7 +86,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 equivalence `AlgebraicGeometry.Space.baseBasedElementsEquivalenceOver`, whose functor is
 `AlgebraicGeometry.Space.baseToElements`. -/
 def testSchemesToElementsComparison (Y : AlgebraicSpaces B S hS) :
-    Stack.FibredComparison (baseCFG Y) (Stack.fibredCategory B S hS Y.1) where
+    Stack.FibredComparison (baseCFG Y) (Stack.fibredCategory B S hS Y.obj) where
   F := (baseToElements Y).toFunctor
   w := (baseToElements Y).w
   full := (baseBasedElementsEquivalenceOver Y).toEquivalence.fullyFaithfulFunctor.full
@@ -124,7 +124,7 @@ abbrev picardAlgebraicStack (D : CoherentSituation B S hS)
 /-- **The algebraic space `Y` as an object of the 2-category of algebraic stacks**: its category
 of elements (Stacks 0458). -/
 abbrev baseAlgebraicStack (Y : AlgebraicSpaces B S hS) : Stack.AlgebraicStacks.{u, w} B S hS :=
-  ⟨Stack.fibredCategory B S hS Y.1, Stack.isAlgebraicStack_fibredCategory B S hS Y.1 Y.2⟩
+  ⟨Stack.fibredCategory B S hS Y.obj, Stack.isAlgebraicStack_fibredCategory B S hS Y.obj Y.property⟩
 
 /-- **The structure morphism `Picardstack_{X/Y} ⟶ Y` as a 1-morphism of algebraic stacks**: the
 structure morphism `Picardstack_{X/Y} ⟶ 𝒮_Y` of Section 0DM9, read on the small model of the
@@ -172,9 +172,9 @@ theorem hasThickeningLifts_picardToBase_of_exists_lift (s : PicardSituation B S 
       IsAffine ((BigFppfOver.toScheme B S hS).obj T.left) →
       IsAffine ((BigFppfOver.toScheme B S hS).obj T'.left) →
       Stacks.Thickenings.IsFirstOrderThickening ((BigFppfOver.toScheme B S hS).map g.left) →
-      ∀ L : Modules.{u, u} B S hS (s.baseChange T).1 (s.baseChange T).2,
+      ∀ L : Modules.{u, u} B S hS (s.baseChange T).obj (s.baseChange T).property,
         IsInvertibleModule (s.baseChange T) L →
-        ∃ (L' : Modules.{u, u} B S hS (s.baseChange T').1 (s.baseChange T').2)
+        ∃ (L' : Modules.{u, u} B S hS (s.baseChange T').obj (s.baseChange T').property)
           (_ : IsInvertibleModule (s.baseChange T') L'),
           Nonempty ((modulePullback B S hS (baseChangeMap s.f g)).obj L' ≅ L)) :
     Stack.HasThickeningLifts (picardToBase (modulePushforwardCoherence B S hS) s) := by

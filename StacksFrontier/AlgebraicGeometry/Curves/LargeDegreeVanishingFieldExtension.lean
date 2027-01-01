@@ -44,8 +44,8 @@ theorem invertibleCurveDegree_baseChange_field_of_baseChangeHypotheses (K Ω : T
     {Y Y' : Scheme.{u}} (g : Y' ⟶ Y) (π' : Y' ⟶ Spec (.of Ω)) (π : Y ⟶ Spec (.of K))
     (h : IsPullback g π' π (Spec.map (CommRingCat.ofHom (algebraMap K Ω)))) [IsProper π]
     [IsProper π'] (hdim : topologicalKrullDim Y ≤ 1) (hdim' : topologicalKrullDim Y' ≤ 1)
-    (M : Y.Modules) [hM : SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 M]
-    [hM' : SheafOfModules.IsInvertible Y'.presheaf Y'.ringCatSheaf.2
+    (M : Y.Modules) [hM : SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property M]
+    [hM' : SheafOfModules.IsInvertible Y'.presheaf Y'.ringCatSheaf.property
       ((Scheme.Modules.pullback g).obj M)] :
     invertibleCurveDegree Ω π' hdim' ((Scheme.Modules.pullback g).obj M) =
       invertibleCurveDegree K π hdim M := by
@@ -82,7 +82,7 @@ theorem isZero_cohomologyOverField_one_and_finrank_zero_of_baseChange (k : Type 
         invertibleCurveDegreeHom K π' hdim'
           (Stacks.SheafOfModules.picardClass Y'.presheaf (structureIsSheaf Y'.toRingedSpace) M hM)
           + 1 - genus f := by
-  have hMa : SheafOfModules.IsInvertible Y'.presheaf Y'.ringCatSheaf.2 M :=
+  have hMa : SheafOfModules.IsInvertible Y'.presheaf Y'.ringCatSheaf.property M :=
     (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ M).1 hM
   have : SheafOfModules.IsInvertible Y'.sheaf.obj Y'.ringCatSheaf.property M := hMa
   rw [invertibleCurveDegreeHom_picardClass] at hdeg ⊢
@@ -112,7 +112,7 @@ theorem isZero_cohomologyOverField_one_and_finrank_zero_of_baseChange (k : Type 
     (IsCurve.topologicalKrullDim_eq_one (k := Ω) (f := π'')).le
   have := hM
   have hMa'' : SheafOfModules.IsInvertible (pullback (C := Scheme.{u}) π' a).presheaf
-      (pullback (C := Scheme.{u}) π' a).ringCatSheaf.2 ((Scheme.Modules.pullback q).obj M) :=
+      (pullback (C := Scheme.{u}) π' a).ringCatSheaf.property ((Scheme.Modules.pullback q).obj M) :=
     (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).1
       (Stacks.Modules.isInvertible_pullback q M)
   have hdeg'' := invertibleCurveDegree_baseChange_field_of_baseChangeHypotheses K Ω q π'' π' hsq

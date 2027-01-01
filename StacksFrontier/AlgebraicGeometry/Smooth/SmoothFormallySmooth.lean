@@ -146,7 +146,7 @@ theorem isFirstOrderThickening_morphismRestrict {T T' : Scheme.{u}} {i : T ⟶ T
   have hci : IsClosedImmersion i := hi.1
   refine ⟨IsZariskiLocalAtTarget.restrict hci V', Scheme.IdealSheafData.ext (funext fun V => ?_)⟩
   have h2 := congrArg
-    (fun J : T'.IdealSheafData => J.ideal ⟨V'.ι ''ᵁ V, V.2.image_of_isOpenImmersion _⟩) hi.2
+    (fun J : T'.IdealSheafData => J.ideal ⟨V'.ι ''ᵁ V, V.property.image_of_isOpenImmersion _⟩) hi.2
   simp only [Scheme.IdealSheafData.ideal_pow, Pi.pow_apply, Scheme.IdealSheafData.ideal_bot,
     Pi.bot_apply] at h2 ⊢
   rwa [Scheme.ker_morphismRestrict_ideal]
@@ -186,9 +186,9 @@ theorem exists_lift_of_isOpenCover {X S T T' : Scheme.{u}} (f : X ⟶ S) (i : T 
   refine ⟨(T'.openCoverOfIsOpenCover U hU).glueMorphisms b hcompat,
     Scheme.Cover.hom_ext (T'.openCoverOfIsOpenCover U hU) _ _ fun j => ?_, Scheme.Cover.hom_ext
       (T.openCoverOfIsOpenCover (fun j => i ⁻¹ᵁ U j) (i.iSup_preimage_eq_top hU)) _ _ fun j => ?_⟩
-  · show (U j).ι ≫ _ ≫ f = (U j).ι ≫ h
+  · change (U j).ι ≫ _ ≫ f = (U j).ι ≫ h
     rw [← Category.assoc, hι j, hbf j]
-  · show (i ⁻¹ᵁ U j).ι ≫ i ≫ _ = (i ⁻¹ᵁ U j).ι ≫ a
+  · change (i ⁻¹ᵁ U j).ι ≫ i ≫ _ = (i ⁻¹ᵁ U j).ι ≫ a
     rw [← Category.assoc, ← morphismRestrict_ι, Category.assoc, hι j, hba j]
 
 /-- **Lifts along a thickening exist when the lifting problem fits in a single pair of charts.**
@@ -278,7 +278,7 @@ theorem exists_isAffineOpen_lift {X S T T' : Scheme.{u}} (f : X ⟶ S)
     hV hW hWV (by
       rintro y ⟨x, rfl⟩
       rw [Scheme.Hom.comp_apply]
-      exact hpre x.2)
+      exact hpre x.property)
   exact ⟨V', hV', htV', b, hb₁, hb₂⟩
 
 /-- **Lifts along a thickening are unique for a formally unramified morphism.** Two solutions of

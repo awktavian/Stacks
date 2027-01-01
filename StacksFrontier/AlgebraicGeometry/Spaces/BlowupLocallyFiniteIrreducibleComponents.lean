@@ -135,8 +135,8 @@ theorem hasLocallyFiniteIrreducibleComponents_of_isBlowupAlong_of_presentation
     (hcRR : B.Contains (reesDoubleSituation (centreIdeal Z)
         (isCartesianOnAffineCharts_centreIdeal Z) P).relativeProj)
     {b : X' ⟶ X} (hb : IsBlowupAlong B S hS Z b)
-    (hX : HasLocallyFiniteIrreducibleComponents B S hS X.1) :
-    HasLocallyFiniteIrreducibleComponents B S hS X'.1 := by
+    (hX : HasLocallyFiniteIrreducibleComponents B S hS X.obj) :
+    HasLocallyFiniteIrreducibleComponents B S hS X'.obj := by
   have hU : ∀ V : ((BigFppfOver.toScheme B S hS).obj P.U).Opens,
       IsCompact (V : Set ((BigFppfOver.toScheme B S hS).obj P.U)) →
         (irreducibleComponents V).Finite :=
@@ -157,13 +157,13 @@ theorem hasLocallyFiniteIrreducibleComponents_of_isBlowupAlong_of_presentation
     finiteIrreducibleComponents_of_etale
       (blowUpGlueingData Z P hcU hcR hcRR).projChartIso.hom hproj
   have hblow : HasLocallyFiniteIrreducibleComponents B S hS
-      (blowUpAlong' Z P hcU hcR hcRR).1 :=
+      (blowUpAlong' Z P hcU hcR hcRR).obj :=
     (exists_surjective_etale_chart_iff_hasLocallyFiniteIrreducibleComponents B S hS
-      (blowUpAlong' Z P hcU hcR hcRR).2).mp
+      (blowUpAlong' Z P hcU hcR hcRR).property).mp
       ⟨(blowUpGlueingData Z P hcU hcR hcRR).projChart,
         (blowUpGlueingData Z P hcU hcR hcRR).chart,
-        (surjective_iff_surjective_pointsMap B S hS (blowUpAlong' Z P hcU hcR hcRR).1
-          (blowUpAlong' Z P hcU hcR hcRR).2 _ _).mp
+        (surjective_iff_surjective_pointsMap B S hS (blowUpAlong' Z P hcU hcR hcRR).obj
+          (blowUpAlong' Z P hcU hcR hcRR).property _ _).mp
           (blowUpGlueingData Z P hcU hcR hcRR).chart_surjective,
         (isEtale_iff_presheaf_of_yoneda B S hS _).mpr
           (blowUpGlueingData Z P hcU hcR hcRR).chart_etale,

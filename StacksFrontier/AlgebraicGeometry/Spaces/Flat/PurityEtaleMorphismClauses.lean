@@ -90,13 +90,13 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 postcomposed with an étale morphism `ψ : Y ⟶ Y'` (Stacks 03LP), read as a commuting square of
 étale scheme charts of `f ≫ ψ`: the source chart and the vertical morphism are unchanged. -/
 @[reducible] def ChartDiagram.postcompEtaleTarget {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    {Y Y' : AlgebraicSpaces B S hS} {f : X ⟶ Y.1} (ψ : Y ⟶ Y') (hψ : IsEtale B S hS ψ.hom)
-    (d : ChartDiagram B S hS X Y.1 f) : ChartDiagram B S hS X Y'.1 (f ≫ ψ.hom) where
+    {Y Y' : AlgebraicSpaces B S hS} {f : X ⟶ Y.obj} (ψ : Y ⟶ Y') (hψ : IsEtale B S hS ψ.hom)
+    (d : ChartDiagram B S hS X Y.obj f) : ChartDiagram B S hS X Y'.obj (f ≫ ψ.hom) where
   U := d.U
   V := (smallEtalePostcomp B S hS ψ hψ).obj d.V
   g := d.g
   comm := by
-    change d.U.1.hom ≫ f ≫ ψ.hom = yoneda.map d.g ≫ d.V.1.hom ≫ ψ.hom
+    change d.U.obj.hom ≫ f ≫ ψ.hom = yoneda.map d.g ≫ d.V.obj.hom ≫ ψ.hom
     rw [← Category.assoc, d.comm, Category.assoc]
 
 /-- **Flatness over the target at a point survives an étale morphism of targets.** If an
@@ -104,7 +104,7 @@ postcomposed with an étale morphism `ψ : Y ⟶ Y'` (Stacks 03LP), read as a co
 point), then it is flat over `Y'` at `x` along `f ≫ ψ` for every étale `ψ : Y ⟶ Y'`: the
 witnessing chart square, with its target chart postcomposed with `ψ`, witnesses the latter. -/
 theorem isFlatOverAtPoint_comp_hom_of_isEtale {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    (hX : IsAlgebraicSpace B S hS X) {Y Y' : AlgebraicSpaces B S hS} (f : X ⟶ Y.1)
+    (hX : IsAlgebraicSpace B S hS X) {Y Y' : AlgebraicSpaces B S hS} (f : X ⟶ Y.obj)
     (ψ : Y ⟶ Y') (hψ : IsEtale B S hS ψ.hom) (F : Modules.{u, u} B S hS X hX)
     (x : points B S hS X) (h : IsFlatOverAtPoint B S hS hX f F x) :
     IsFlatOverAtPoint B S hS hX (f ≫ ψ.hom) F x := by
@@ -128,15 +128,15 @@ This is
 `AlgebraicGeometry.Space.exists_specializes_isRelativeWeaklyAssociatedPoint_fibre_schemeBase`
 transported along the isomorphism; see the implementation notes of this file. -/
 theorem exists_specializes_isRelativeWeaklyAssociatedPoint_fibre_of_iso
-    (V : BigFppfOver B S hS) {X Y : AlgebraicSpaces B S hS} (e : yoneda.obj V ≅ Y.1)
-    (f : X ⟶ Y) (hXdec : IsDecentSpace B S hS X.1) (hf : IsLocallyOfFiniteType B S hS f.hom)
-    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite]
-    [SheafOfModules.IsFiniteTypeOnSite F] (s : points B S hS Y.1)
-    (hflat : ∀ t : points B S hS X.1, pointsMap B S hS X.1 f.hom t = s →
-      IsFlatOverAtPoint B S hS X.2 f.hom F t)
-    {x' : points B S hS X.1} (hx' : IsRelativeWeaklyAssociatedPoint B S hS f F x')
-    (hmeets : ∃ t : points B S hS X.1, x' ⤳ t ∧ pointsMap B S hS X.1 f.hom t = s) :
-    ∃ x : points B S hS X.1, x' ⤳ x ∧ pointsMap B S hS X.1 f.hom x = s ∧
+    (V : BigFppfOver B S hS) {X Y : AlgebraicSpaces B S hS} (e : yoneda.obj V ≅ Y.obj)
+    (f : X ⟶ Y) (hXdec : IsDecentSpace B S hS X.obj) (hf : IsLocallyOfFiniteType B S hS f.hom)
+    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite]
+    [SheafOfModules.IsFiniteTypeOnSite F] (s : points B S hS Y.obj)
+    (hflat : ∀ t : points B S hS X.obj, pointsMap B S hS X.obj f.hom t = s →
+      IsFlatOverAtPoint B S hS X.property f.hom F t)
+    {x' : points B S hS X.obj} (hx' : IsRelativeWeaklyAssociatedPoint B S hS f F x')
+    (hmeets : ∃ t : points B S hS X.obj, x' ⤳ t ∧ pointsMap B S hS X.obj f.hom t = s) :
+    ∃ x : points B S hS X.obj, x' ⤳ x ∧ pointsMap B S hS X.obj f.hom x = s ∧
       IsRelativeWeaklyAssociatedPoint B S hS f F x := by
   let ψinv : Y ⟶ schemeSpace V := ObjectProperty.homMk e.inv
   let ψ : schemeSpace V ⟶ Y := ObjectProperty.homMk e.hom
@@ -144,25 +144,25 @@ theorem exists_specializes_isRelativeWeaklyAssociatedPoint_fibre_of_iso
   have hψ : IsEtale B S hS ψ.hom := isEtale_of_isIso B S hS e.hom
   let f' : X ⟶ schemeSpace V := f ≫ ψinv
   have hf'ψ : f' ≫ ψ = f := ObjectProperty.hom_ext _ (by
-    show (f.hom ≫ e.inv) ≫ e.hom = f.hom
+    change (f.hom ≫ e.inv) ≫ e.hom = f.hom
     rw [Category.assoc, e.inv_hom_id, Category.comp_id])
   have hass : ∀ z, IsRelativeWeaklyAssociatedPoint B S hS f' F z ↔
       IsRelativeWeaklyAssociatedPoint B S hS f F z := fun z => by
     rw [← isRelativeWeaklyAssociatedPoint_comp_iff_of_isEtale B S hS f' ψ hψ F z, hf'ψ]
-  have hpt : ∀ z : points B S hS X.1, pointsMap B S hS X.1 f'.hom z =
-      pointsMap B S hS Y.1 e.inv s ↔ pointsMap B S hS X.1 f.hom z = s := fun z => by
-    show pointsMap B S hS X.1 (f.hom ≫ e.inv) z = _ ↔ _
+  have hpt : ∀ z : points B S hS X.obj, pointsMap B S hS X.obj f'.hom z =
+      pointsMap B S hS Y.obj e.inv s ↔ pointsMap B S hS X.obj f.hom z = s := fun z => by
+    change pointsMap B S hS X.obj (f.hom ≫ e.inv) z = _ ↔ _
     rw [pointsMap_comp_apply]
-    have hinv : ∀ a, pointsMap B S hS (yoneda.obj V) e.hom (pointsMap B S hS Y.1 e.inv a) = a :=
+    have hinv : ∀ a, pointsMap B S hS (yoneda.obj V) e.hom (pointsMap B S hS Y.obj e.inv a) = a :=
       fun a => by rw [← pointsMap_comp_apply, e.inv_hom_id, pointsMap_id, id_eq]
     exact Function.LeftInverse.injective hinv |>.eq_iff
   have hf' : IsLocallyOfFiniteType B S hS f'.hom :=
-    isLocallyOfFiniteType_comp' B S hS f.hom e.inv Y.2 (isAlgebraicSpace_yoneda B S hS V) hf
+    isLocallyOfFiniteType_comp' B S hS f.hom e.inv Y.property (isAlgebraicSpace_yoneda B S hS V) hf
       (isLocallyOfFiniteType_of_isEtale' B S hS e.inv hψinv)
   obtain ⟨x, hspec, hxs, hxass⟩ :=
     exists_specializes_isRelativeWeaklyAssociatedPoint_fibre_schemeBase B S hS V f' hXdec hf' F
-      (pointsMap B S hS Y.1 e.inv s)
-      (fun t ht => isFlatOverAtPoint_comp_hom_of_isEtale X.2 f.hom ψinv hψinv F t
+      (pointsMap B S hS Y.obj e.inv s)
+      (fun t ht => isFlatOverAtPoint_comp_hom_of_isEtale X.property f.hom ψinv hψinv F t
         (hflat t ((hpt t).1 ht)))
       ((hass x').2 hx')
       (hmeets.imp fun t ht => ⟨ht.1, (hpt t).2 ht.2⟩)
@@ -210,7 +210,7 @@ source's hypotheses"]
 theorem isPureAbove_of_isEtale_of_subset_range (hg : IsEtale B S hS g.hom)
     (hft : IsFiniteType B S hS (g.hom ≫ P.f)) (hdec : IsDecent B S hS (g.hom ≫ P.f))
     (hass : relativeWeaklyAssociatedPoints B S hS P.structureSpaceMorphism P.F ⊆
-      Set.range (pointsMap B S hS X'.1 g.hom)) :
+      Set.range (pointsMap B S hS X'.obj g.hom)) :
     (IsPureAbove (EtaleOverSource.ofIsEtale P X' g hg hft hdec).situation → IsPureAbove P) ∧
       (IsUniversallyPureAbove (EtaleOverSource.ofIsEtale P X' g hg hft hdec).situation →
         IsUniversallyPureAbove P) :=
@@ -230,13 +230,13 @@ statement omits them and is that much more general. -/
 @[stacks 0CW3 "clause (2), under exactly the source's hypotheses"]
 theorem relativeWeaklyAssociatedPoints_subset_range_of_isEtale (hg : IsEtale B S hS g.hom)
     (hpure : IsPureAbove P)
-    (hfibre : pointsMap B S hS P.X P.f ⁻¹' {P.y} ⊆ Set.range (pointsMap B S hS X'.1 g.hom))
+    (hfibre : pointsMap B S hS P.X P.f ⁻¹' {P.y} ⊆ Set.range (pointsMap B S hS X'.obj g.hom))
     (hlocal : P.IsAffineLocalAt) :
     relativeWeaklyAssociatedPoints B S hS P.structureSpaceMorphism P.F ⊆
-      Set.range (pointsMap B S hS X'.1 g.hom) := by
+      Set.range (pointsMap B S hS X'.obj g.hom) := by
   intro x hx
   obtain ⟨θ, hspec, hθ⟩ := purityFibreSpecialization P hlocal hpure x hx
-  exact hspec.mem_open (isOpen_range_pointsMap_of_isEtale B S hS g.hom X'.2 P.hX hg)
+  exact hspec.mem_open (isOpen_range_pointsMap_of_isEtale B S hS g.hom X'.property P.hX hg)
     (hfibre hθ)
 
 /-- **Stacks 0CW3, clause (3).** In the situation of clause (1), if `ℱ` is pure above `y`, `ℱ`
@@ -257,10 +257,10 @@ theorem relativeWeaklyAssociatedPoints_subset_range_of_isEtale_of_isFlatOver
     (hflat : ∀ t : points B S hS P.X, pointsMap B S hS P.X P.f t = P.y →
       IsFlatOverAtPoint B S hS P.hX P.f P.F t)
     (hfibre : relativeWeaklyAssociatedPoints B S hS P.structureSpaceMorphism P.F ∩
-        pointsMap B S hS P.X P.f ⁻¹' {P.y} ⊆ Set.range (pointsMap B S hS X'.1 g.hom))
+        pointsMap B S hS P.X P.f ⁻¹' {P.y} ⊆ Set.range (pointsMap B S hS X'.obj g.hom))
     (hlocal : P.IsAffineLocalAt) :
     relativeWeaklyAssociatedPoints B S hS P.structureSpaceMorphism P.F ⊆
-      Set.range (pointsMap B S hS X'.1 g.hom) := by
+      Set.range (pointsMap B S hS X'.obj g.hom) := by
   obtain ⟨T, -, -, -, ⟨e⟩⟩ := hlocal.1
   have hXdec : IsDecentSpace B S hS P.X :=
     isDecentSpace_of_isDecent B S hS P.hX P.hY P.f
@@ -270,7 +270,7 @@ theorem relativeWeaklyAssociatedPoints_subset_range_of_isEtale_of_isFlatOver
     exists_specializes_isRelativeWeaklyAssociatedPoint_fibre_of_iso T
       (X := ⟨P.X, P.hX⟩) (Y := ⟨P.Y, P.hY⟩) e P.structureSpaceMorphism hXdec
       P.finiteType.1 P.F P.y hflat hx (purityFibreSpecialization P hlocal hpure x hx)
-  exact hspec.mem_open (isOpen_range_pointsMap_of_isEtale B S hS g.hom X'.2 P.hX hg)
+  exact hspec.mem_open (isOpen_range_pointsMap_of_isEtale B S hS g.hom X'.property P.hX hg)
     (hfibre ⟨hθass, hθy⟩)
 
 end Clauses

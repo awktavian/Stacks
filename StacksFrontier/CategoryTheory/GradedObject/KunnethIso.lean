@@ -61,7 +61,7 @@ theorem kunnethBlock_mem (p q n : ℤ) (h : p + q = n) (t : 𝒜 p ⊗[R] ℬ q)
     κ (TensorProduct.map (𝒜 p).subtype (ℬ q).subtype t) ∈ 𝒞 n := by
   subst h
   induction t using TensorProduct.inductionOn with
-  | tmul a b => exact hκ p q a b a.2 b.2
+  | tmul a b => exact hκ p q a b a.property b.property
   | add t t' ht ht' => rw [map_add, map_add]; exact Submodule.add_mem _ ht ht'
 
 /-- The map `𝒜 p ⊗ ℬ q ⟶ 𝒞 n`, `a ⊗ b ↦ κ (a ⊗ b)`, for `p + q = n`. -/
@@ -79,7 +79,7 @@ omit [Decomposition 𝒜] [Decomposition ℬ] [Decomposition 𝒞] in
 theorem kunnethHom_apply (p q n : ℤ) (h : p + q = n) (a : 𝒜 p) (b : ℬ q) :
     (kunnethHom 𝒜 ℬ 𝒞 κ hκ n).hom
         ((ιTensorObj (gradedModule 𝒜) (gradedModule ℬ) p q n h).hom (a ⊗ₜ b)) =
-      ⟨κ ((a : M) ⊗ₜ (b : N)), h ▸ hκ p q a b a.2 b.2⟩ :=
+      ⟨κ ((a : M) ⊗ₜ (b : N)), h ▸ hκ p q a b a.property b.property⟩ :=
   congrArg (fun φ ↦ φ.hom (a ⊗ₜ[R] b))
     (ι_tensorObjDesc (X₁ := gradedModule 𝒜) (X₂ := gradedModule ℬ)
       (fun p q h ↦ kunnethBlock 𝒜 ℬ 𝒞 κ hκ p q n h) p q h)
@@ -113,7 +113,7 @@ theorem kunnethSplit_tmul (p q n : ℤ) (h : p + q = n) (a : 𝒜 p) (b : ℬ q)
     kunnethSplit 𝒜 ℬ n ((a : M) ⊗ₜ (b : N)) =
       (ιTensorObj (gradedModule 𝒜) (gradedModule ℬ) p q n h).hom (a ⊗ₜ b) := by
   obtain rfl : q = n - p := by omega
-  rw [kunnethSplit_tmul_of_mem 𝒜 ℬ (a : M) a.2, DirectSum.decompose_coe]
+  rw [kunnethSplit_tmul_of_mem 𝒜 ℬ (a : M) a.property, DirectSum.decompose_coe]
   simp
 
 omit [Decomposition 𝒞] in
@@ -142,12 +142,12 @@ theorem kunnethHom_comp_kunnethSplit (n : ℤ) :
     | @homogeneous q b =>
       simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe,
         DirectSum.decomposeLinearEquiv_apply]
-      have hc := hκ p q a b a.2 b.2
-      rw [kunnethSplit_tmul_of_mem 𝒜 ℬ (a : M) a.2, DirectSum.decompose_of_mem 𝒞 hc]
+      have hc := hκ p q a b a.property b.property
+      rw [kunnethSplit_tmul_of_mem 𝒜 ℬ (a : M) a.property, DirectSum.decompose_of_mem 𝒞 hc]
       by_cases hq : q = n - p
       · subst hq
         rw [DirectSum.decompose_coe, DirectSum.of_eq_same]
-        have := kunnethHom_apply 𝒜 ℬ 𝒞 κ hκ p (n - p) n (add_sub_cancel p n) ⟨a, a.2⟩ b
+        have := kunnethHom_apply 𝒜 ℬ 𝒞 κ hκ p (n - p) n (add_sub_cancel p n) ⟨a, a.property⟩ b
         refine this.trans (Subtype.ext ?_)
         exact (coe_component_of_eq 𝒞 (add_sub_cancel p n) ⟨κ ((a : M) ⊗ₜ (b : N)), hc⟩).symm
       · rw [DirectSum.decompose_coe, DirectSum.of_eq_of_ne _ _ _ (Ne.symm hq),
@@ -198,7 +198,7 @@ def kunnethIso : gradedModule 𝒜 ⊗ gradedModule ℬ ≅ gradedModule 𝒞 :=
 theorem kunnethIso_hom_apply (p q n : ℤ) (h : p + q = n) (a : 𝒜 p) (b : ℬ q) :
     ((kunnethIso 𝒜 ℬ 𝒞 κ hκ hbij).hom n).hom
         ((ιTensorObj (gradedModule 𝒜) (gradedModule ℬ) p q n h).hom (a ⊗ₜ b)) =
-      ⟨κ ((a : M) ⊗ₜ (b : N)), h ▸ hκ p q a b a.2 b.2⟩ :=
+      ⟨κ ((a : M) ⊗ₜ (b : N)), h ▸ hκ p q a b a.property b.property⟩ :=
   kunnethHom_apply 𝒜 ℬ 𝒞 κ hκ p q n h a b
 
 end CategoryTheory.GradedObject.Monoidal

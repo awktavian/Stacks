@@ -53,7 +53,7 @@ abbrev val {X Y : DegreeZero R C} (f : X ⟶ Y) : X.toC ⟶ Y.toC :=
 /-- The underlying morphism of a morphism of the degree-zero category is homogeneous of degree
 zero. -/
 theorem val_mem {X Y : DegreeZero R C} (f : X ⟶ Y) : val f ∈ grade (R := R) X.toC Y.toC 0 :=
-  f.2
+  f.property
 
 /-- Two morphisms of the degree-zero category are equal if their underlying morphisms of `C`
 are. -/

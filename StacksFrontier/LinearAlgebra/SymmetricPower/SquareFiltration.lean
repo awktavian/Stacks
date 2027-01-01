@@ -90,7 +90,7 @@ private theorem symMulMap_id_surjective_aux (k : ℕ) :
     rw [pow_succ', Submodule.mul_le]
     rintro _ ⟨a, rfl⟩ n hn
     exact ⟨symMulMap k LinearMap.id (a ⊗ₜ ⟨n, hn⟩), LinearMap.mem_range_self _ _, rfl⟩
-  obtain ⟨z, ⟨w, rfl⟩, hz⟩ := hle y.2
+  obtain ⟨z, ⟨w, rfl⟩, hz⟩ := hle y.property
   exact ⟨w, Subtype.ext hz⟩
 
 /-- The multiplication `E ⊗ E → Sym² E` is surjective. -/

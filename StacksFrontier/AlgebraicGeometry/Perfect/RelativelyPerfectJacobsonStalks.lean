@@ -72,17 +72,17 @@ public theorem hasTorAmplitudeCanonical_derivedExtensionScalars_restrictScalars
     (algebraMap R' A') (algebraMap R' R) (algebraMap A' A) (algebraMap R A)
     sq Dbase.functor Dtop.functor Dbase.comparison Dtop.comparison
     Dbase.isLeftDerived Dtop.isLeftDerived
-  have hcmp : IsIso cmp.2.1 :=
+  have hcmp : IsIso cmp.2.val :=
     @RingTheory.TorIndependence.derivedBaseChangeComparison_isIso_of_torIndependent.{u, u, u, u,
       u, u + 1, u + 1, u + 1, u + 1}
     R' A' R A _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
     torIndependent_of_flat_left' Dbase.functor Dtop.functor Dbase.comparison Dtop.comparison
     Dbase.isLeftDerived Dtop.isLeftDerived
-  have hcmpK : IsIso (cmp.2.1.app K') := by
-    have : IsIso cmp.2.1 := hcmp
+  have hcmpK : IsIso (cmp.2.val.app K') := by
+    have : IsIso cmp.2.val := hcmp
     infer_instance
   exact AlgebraicGeometry.BaseChangeTorAmplitude.hasTorAmplitudeCanonical_of_iso
-    (asIso (cmp.2.1.app K') ≪≫
+    (asIso (cmp.2.val.app K') ≪≫
       (ModuleCat.restrictScalars (algebraMap R A)).mapDerivedCategory.mapIso eK).symm a b hK
 
 /-- **The derived fibre of a stalk, bounded from the closed fibre.** Consider a cartesian diagram

@@ -285,7 +285,7 @@ theorem repr_mem_of_isMinimal {f : FractionRing (K ⊗[k] K₀)} {v} (hv : IsMin
     π'.toAddMonoidHom hπ'1 (P.prodMap P).toAddMonoidHom ?_
     (fun x j ↦ pairBasis_repr_prodMap π' x j) j
   · rw [← key]
-    exact (π _).2
+    exact (π _).property
   · rintro ⟨p, q⟩ (hpq : algebraMap _ _ p = f * algebraMap _ _ q)
     change algebraMap _ _ (P p) = f * algebraMap _ _ (P q)
     have hinj := IsFractionRing.injective (K ⊗[k] K₀) (FractionRing (K ⊗[k] K₀))

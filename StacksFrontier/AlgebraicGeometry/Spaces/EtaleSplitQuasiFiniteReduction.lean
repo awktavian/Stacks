@@ -145,6 +145,16 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+private instance hasPullbacks_presheaf_etaleSplitQuasiFiniteReduction :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+private instance (priority := high) hasPullback_presheaf_etaleSplitQuasiFiniteReduction
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-! ### The first paragraph: reduction to an affine base -/
 
 /-- **An affine étale neighbourhood of the target over which the relevant set of points of the
@@ -159,8 +169,8 @@ This is the first paragraph of the proof of Stacks 082H. The étale neighbourhoo
 `AlgebraicGeometry.Space.exists_affine_etale_chart_at_point`, which produces an affine chart
 through a prescribed point of an arbitrary algebraic space, and the finiteness is Decent Spaces
 0AC6 in the quasi-compact case and 0AC7 in the decent case, applied once for each `xᵢ`: the set
-in question is the union over `i` of the sets of Tag 0AC2 attached to `xᵢ` and `u`. The library's two
-forms match the two cases of the source's hypothesis (4) exactly — 0AC6 asks for the
+in question is the union over `i` of the sets of Tag 0AC2 attached to `xᵢ` and `u`. The library's
+two forms match the two cases of the source's hypothesis (4) exactly — 0AC6 asks for the
 right vertical morphism to be of finite type and quasi-finite at the point, and 0AC7 for the
 lower-right corner to be decent and the lower horizontal morphism to be étale, which the
 chart is. -/
@@ -479,26 +489,26 @@ theorem exists_affine_siteObject_of_etaleNeighborhood
       AlgebraicGeometry.Etale ((BigFppfOver.toScheme B S hS).map ν) ∧
       κ u' = U.point ∧
       (BigFppfOver.toScheme B S hS).map ν u' = s := by
-  obtain ⟨W, hmem⟩ : ∃ W : U.scheme.affineOpens, U.point ∈ W.1 := by
+  obtain ⟨W, hmem⟩ : ∃ W : U.scheme.affineOpens, U.point ∈ W.val := by
     obtain ⟨-, ⟨V, hV, rfl⟩, hmemV, -⟩ := U.scheme.isBasis_affineOpens.exists_subset_of_mem_open
       (Set.mem_univ U.point) isOpen_univ
     exact ⟨⟨V, hV⟩, hmemV⟩
-  have hWaff : IsAffine (W.1 : Scheme.{u}) := W.2
-  have _ : AlgebraicGeometry.LocallyOfFiniteType (W.1.ι ≫ U.toBase) := inferInstance
-  have _ : AlgebraicGeometry.QuasiCompact (W.1.ι ≫ U.toBase) :=
+  have hWaff : IsAffine (W.val : Scheme.{u}) := W.property
+  have _ : AlgebraicGeometry.LocallyOfFiniteType (W.val.ι ≫ U.toBase) := inferInstance
+  have _ : AlgebraicGeometry.QuasiCompact (W.val.ι ≫ U.toBase) :=
     quasiCompact_of_compactSpace_of_isAffine _ hY₀ inferInstance
   obtain ⟨Zu, ν, e, hν⟩ := exists_siteObject_toScheme_map_eq B S hS
-    (contains_of_locallyOfFiniteType_of_quasiCompact B S hS (W.1.ι ≫ U.toBase))
-    (W.1.ι ≫ U.toBase)
-  have key : ∀ {T : Scheme.{u}} (f : (W.1 : Scheme.{u}) ⟶ T) (x : (W.1 : Scheme.{u})),
+    (contains_of_locallyOfFiniteType_of_quasiCompact B S hS (W.val.ι ≫ U.toBase))
+    (W.val.ι ≫ U.toBase)
+  have key : ∀ {T : Scheme.{u}} (f : (W.val : Scheme.{u}) ⟶ T) (x : (W.val : Scheme.{u})),
       (e.hom ≫ f) (e.inv x) = f x := fun f x => by
     simp
-  refine ⟨Zu, ν, e.hom ≫ W.1.ι, e.inv ⟨U.point, hmem⟩, IsAffine.of_isIso e.hom, inferInstance,
+  refine ⟨Zu, ν, e.hom ≫ W.val.ι, e.inv ⟨U.point, hmem⟩, IsAffine.of_isIso e.hom, inferInstance,
     by rw [Category.assoc, hν], by rw [hν]; infer_instance, ?_, ?_⟩
-  · exact key W.1.ι _
+  · exact key W.val.ι _
   · rw [hν]
-    exact (key (W.1.ι ≫ U.toBase) _).trans
-      ((Scheme.Hom.comp_apply W.1.ι U.toBase ⟨U.point, hmem⟩).trans U.map_point)
+    exact (key (W.val.ι ≫ U.toBase) _).trans
+      ((Scheme.Hom.comp_apply W.val.ι U.toBase ⟨U.point, hmem⟩).trans U.map_point)
 
 end AlgebraicGeometry.Space
 

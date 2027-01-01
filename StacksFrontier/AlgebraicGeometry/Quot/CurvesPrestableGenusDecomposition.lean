@@ -238,16 +238,16 @@ theorem curvesPrestableGenus_isOpenSubstack_and_factors_iff_and_decomposition_an
       (∀ X : CurveFamily B hZ, IsPrestableGenusCurveFamily B hZ g X →
         IsPrestableCurveFamily B hZ X) ∧
       ∀ (U : BigFppfOver B integerBase hZ)
-        (y : BigFppfOver B U.left.1 U.left.2 ⥤ CurveFamily B hZ),
+        (y : BigFppfOver B U.left.obj U.left.property ⥤ CurveFamily B hZ),
         y ⋙ curvesProjectionOver B hZ = Over.map U.hom →
-        ((∃ z : BigFppfOver B U.left.1 U.left.2 ⥤
+        ((∃ z : BigFppfOver B U.left.obj U.left.property ⥤
             ObjectProperty.FullSubcategory (IsPrestableGenusCurveFamily B hZ g),
             z ⋙ ObjectProperty.ι (IsPrestableGenusCurveFamily B hZ g) = y) ↔
           IsPrestableCurveFamily B hZ (y.obj (Over.mk (𝟙 U.left))) ∧
             RingedSite.IsFiniteLocallyFreeOfRank
               (Space.smallEtaleRingedSite B integerBase hZ
-                (schemeSpace (y.obj (Over.mk (𝟙 U.left))).base).1
-                (schemeSpace (y.obj (Over.mk (𝟙 U.left))).base).2)
+                (schemeSpace (y.obj (Over.mk (𝟙 U.left))).base).obj
+                (schemeSpace (y.obj (Over.mk (𝟙 U.left))).base).property)
               ((y.obj (Over.mk (𝟙 U.left))).firstDirectImage B hZ) g)) ∧
     (∀ G : CurveFamily B hZ, IsPrestableCurveFamily B hZ G →
       ∃ Ω : ℕ → Set (Space.points B integerBase hZ (schemeSpace G.base).obj),
@@ -262,12 +262,12 @@ theorem curvesPrestableGenus_isOpenSubstack_and_factors_iff_and_decomposition_an
       (hproper : IsProper ((BigFppfOver.toScheme B integerBase hZ).map p))
       (hdim : topologicalKrullDim ((BigFppfOver.toScheme B integerBase hZ).obj T) ≤ 1)
       (U : BigFppfOver B integerBase hZ)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤ CurveFamily B hZ),
+      (y : BigFppfOver B U.left.obj U.left.property ⥤ CurveFamily B hZ),
       y ⋙ curvesProjectionOver B hZ = Over.map U.hom →
       (y.obj (Over.mk (𝟙 U.left)) ≅ curveFamilyOverFieldOfProper B hZ p k hW hproper hdim) →
       letI : ((BigFppfOver.toScheme B integerBase hZ).obj T).Over (Spec (.of k)) :=
         ⟨(BigFppfOver.toScheme B integerBase hZ).map p ≫ eqToHom hW⟩
-      ((∃ z : BigFppfOver B U.left.1 U.left.2 ⥤
+      ((∃ z : BigFppfOver B U.left.obj U.left.property ⥤
           ObjectProperty.FullSubcategory (IsPrestableGenusCurveFamily B hZ g),
           z ⋙ ObjectProperty.ι (IsPrestableGenusCurveFamily B hZ g) = y) ↔
         (Stacks.Curves.HasAtWorstNodalSingularities k

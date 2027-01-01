@@ -100,6 +100,9 @@ stated for `liftComplex X K`, which is the complex the functor actually tensors 
 * [Stacks Project, Tag 03DL](https://stacks.math.columbia.edu/tag/03DL)
 -/
 
+attribute [local instance] AlgebraicGeometry.RingedSite.tensorWEqualsLocallyBijective
+attribute [local instance] Stacks.Sites.FibredCategory.hasSheafify_addCommGrpCat
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits DifferentialGradedModule

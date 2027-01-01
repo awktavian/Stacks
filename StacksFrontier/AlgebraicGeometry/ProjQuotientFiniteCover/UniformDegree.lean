@@ -90,7 +90,7 @@ theorem exists_finite_uniform_degree_cover
   obtain ⟨t, ht, hrad⟩ := (AlgebraicGeometry.Proj.compactSpace_iff 𝒮).mp inferInstance
   have htop : (⨆ x ∈ t, AlgebraicGeometry.Proj.basicOpen 𝒮 x) = ⊤ :=
     AlgebraicGeometry.Proj.iSup_basicOpen_eq_top_of_irrelevant_le_radical 𝒮 t hrad
-  choose dd hddpos hddmem using fun j : {x : S // x ∈ t} => ht j.1 j.2
+  choose dd hddpos hddmem using fun j : {x : S // x ∈ t} => ht j.val j.property
   set d : ℕ := ∏ j : {x : S // x ∈ t}, dd j with hddef
   have hdpos : 0 < d := Finset.prod_pos fun j _ => hddpos j
   have hdvd : ∀ j : {x : S // x ∈ t}, dd j ∣ d := fun j =>
@@ -133,23 +133,24 @@ exponents of `AlgebraicGeometry.ProjectiveSpectrum.Proj`
 `.exists_pow_mul_chartFraction_mem_ker_uniform` works on all charts at once, and padding a chart
 function by a further power of `f` keeps it in the kernel because the kernel is an ideal. -/
 theorem exists_pow_mul_mem_idealOfClosedSubscheme_of_cover_uniform (hd : 0 < d)
-    {ι : Type*} [Fintype ι] (g : ι → S) (hg : ∀ j, g j ∈ 𝒮 d)
+    {ι : Type*} [Finite ι] (g : ι → S) (hg : ∀ j, g j ∈ 𝒮 d)
     (hcov : ⨆ j, AlgebraicGeometry.Proj.basicOpen 𝒮 (g j) = ⊤)
     {f : S} (hf : f ∈ 𝒮 d) {Z : Scheme.{u}} (i : Z ⟶ AlgebraicGeometry.Proj 𝒮)
     [IsClosedImmersion i] (n : ℕ) (b : 𝒮 (n • d))
     (hb : chartFraction 𝒮 hf n b ∈ RingHom.ker (i.app (AlgebraicGeometry.Proj.basicOpen 𝒮 f)).hom) :
     ∃ N : ℕ, f ^ N * (b : S) ∈ idealOfClosedSubscheme 𝒮 i := by
   classical
+  have := Fintype.ofFinite ι
   choose NN hNN using fun j : ι =>
     exists_pow_mul_chartFraction_mem_ker_uniform 𝒮 hd hf (hg j) i n b hb
   refine ⟨Finset.univ.sup NN,
     mem_idealOfClosedSubscheme_of_forall_chartFraction_mem_ker_uniform 𝒮 hd g hg hcov i
-      ⟨f ^ Finset.univ.sup NN * (b : S), pow_mul_mem_graded 𝒮 hf b.2 _⟩ fun j C hC => ?_⟩
+      ⟨f ^ Finset.univ.sup NN * (b : S), pow_mul_mem_graded 𝒮 hf b.property _⟩ fun j C hC => ?_⟩
   obtain ⟨M, hM⟩ := Nat.exists_eq_add_of_le
     (Finset.le_sup (f := NN) (Finset.mem_univ j))
   have hC' : (C : S) = f ^ Finset.univ.sup NN * (b : S) := hC
   have hum : f ^ M ∈ 𝒮 (M • d) := SetLike.pow_mem_graded (A := 𝒮) M hf
-  have hvm := pow_mul_mem_graded 𝒮 hf b.2 (NN j)
+  have hvm := pow_mul_mem_graded 𝒮 hf b.property (NN j)
   have hwm := pow_mul_mem_graded 𝒮 hf hvm M
   rw [chartFraction_eq_of_cross 𝒮 (hg j) (Finset.univ.sup NN + n) (M + (NN j + n)) C
       ⟨_, hwm⟩ (by rw [hC', hM]; ring),
@@ -163,7 +164,7 @@ a degree-zero fraction `a / f ^ n` with `a` homogeneous of degree `n · d` is ca
 This is `Stacks.ProjQuotientFiniteCover.app_awayMk_eq_zero_iff_of_cover` with generation in
 degree one and the degree-one cover replaced by a cover in one positive degree `d`. -/
 theorem app_awayMk_eq_zero_iff_of_cover_uniform (hd : 0 < d)
-    {ι : Type*} [Fintype ι] (g : ι → S) (hg : ∀ j, g j ∈ 𝒮 d)
+    {ι : Type*} [Finite ι] (g : ι → S) (hg : ∀ j, g j ∈ 𝒮 d)
     (hcov : ⨆ j, AlgebraicGeometry.Proj.basicOpen 𝒮 (g j) = ⊤)
     {f : S} (hf : f ∈ 𝒮 d) {Z : Scheme.{u}} (i : Z ⟶ AlgebraicGeometry.Proj 𝒮)
     [IsClosedImmersion i] (n : ℕ) (a : S) (ha : a ∈ 𝒮 (n • d)) :

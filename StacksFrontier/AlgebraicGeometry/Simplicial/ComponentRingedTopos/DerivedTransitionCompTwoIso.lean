@@ -28,6 +28,11 @@ followed by the derived pullback isomorphism of the 2-isomorphism
 * [Stacks Project, Tag 04IC](https://stacks.math.columbia.edu/tag/04IC)
 -/
 
+attribute [local instance]
+  CategoryTheory.SimplicialSiteSituation.hasLeftDerivedFunctor_transitionPullbackOnHomotopy
+attribute [local instance]
+  CategoryTheory.SimplicialSiteSituation.isLeftDerivedFunctor_derivedTransitionPullback
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
@@ -48,8 +53,8 @@ universe w w' w'' v u' v' u'' v''
 
 attribute [local implicit_reducible] AlgebraicGeometry.RingedToposHom.comp MorphismOfTopoi.comp
 
-variable {X : RingedTopos.{v, u', w}} {Y : RingedTopos.{v', u'', w'}}
-  {Z : RingedTopos.{v'', u, w''}}
+variable {X : RingedSite.{u', v, w}} {Y : RingedSite.{u'', v', w'}}
+  {Z : RingedSite.{u, v'', w''}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
   [Z.J.HasSheafCompose (forget RingCat.{w''})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]

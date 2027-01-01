@@ -80,6 +80,9 @@ inverse image of `ℱ` and is of finite presentation with it.
 * [Stacks Project, Tag 09ZX](https://stacks.math.columbia.edu/tag/09ZX)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -92,14 +95,14 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- On the small étale site of an algebraic space the two renderings of Stacks 03DL (7) agree. -/
 theorem isFinitePresentation_iff_isFinitePresentationOnSite {X : AlgebraicSpaces B S hS}
-    (M : Modules.{u, u} B S hS X.1 X.2) :
+    (M : Modules.{u, u} B S hS X.obj X.property) :
     M.IsFinitePresentation ↔ M.IsFinitePresentationOnSite := by
-  let (V : (smallEtaleRingedSite B S hS X.1 X.2).C) :
-      HasSheafify ((smallEtaleRingedSite B S hS X.1 X.2).J.over V) AddCommGrpCat.{u} :=
+  let (V : (smallEtaleRingedSite B S hS X.obj X.property).C) :
+      HasSheafify ((smallEtaleRingedSite B S hS X.obj X.property).J.over V) AddCommGrpCat.{u} :=
     AlgebraicGeometry.SheafOfModules.hasSheafify_of_locallyBijective
-  let (V : (smallEtaleRingedSite B S hS X.1 X.2).C)
+  let (V : (smallEtaleRingedSite B S hS X.obj X.property).C)
       (N : SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X.1 X.2).O).over V)) : Small.{u} N.sections :=
+        (smallEtaleRingedSite B S hS X.obj X.property).O).over V)) : Small.{u} N.sections :=
     SheafOfModules.small_sections_of_isTerminal Over.mkIdTerminal N
   exact ⟨fun _ => SheafOfModules.isFinitePresentationOnSite_of_isFinitePresentation M,
     fun _ => Stacks.SheafOfModules.isFinitePresentation_of_isFinitePresentationOnSite_of_small M⟩
@@ -109,8 +112,8 @@ be a morphism of algebraic spaces, `T₀ ⊆ T'` a first order thickening and `�
 `𝒪_{X'}`-module flat over `T'`. If the restriction of `ℱ'` to `f'⁻¹(T₀)` is of finite
 presentation, then so is `ℱ'`. -/
 theorem isFinitePresentationOnSite_of_modulePullback_preimageSubspace
-    {X' T' : AlgebraicSpaces B S hS} (f' : X' ⟶ T') (T₀ : ClosedSubspaces B S hS T'.1)
-    (hT₀ : IsFirstOrderThickening B S hS T' T₀.1) (F' : Modules.{u, u} B S hS X'.1 X'.2)
+    {X' T' : AlgebraicSpaces B S hS} (f' : X' ⟶ T') (T₀ : ClosedSubspaces B S hS T'.obj)
+    (hT₀ : IsFirstOrderThickening B S hS T' T₀.val) (F' : Modules.{u, u} B S hS X'.obj X'.property)
     (hflat : AlgebraicGeometry.SheafOfModules.IsFlat
       (Deformation.ToposThickening.baseModule (smallEtaleRingedToposHom B S hS f') F'))
     (hF : ((modulePullback B S hS
@@ -118,12 +121,12 @@ theorem isFinitePresentationOnSite_of_modulePullback_preimageSubspace
         F').IsFinitePresentationOnSite) :
     F'.IsFinitePresentationOnSite := by
   have hvan := Deformation.ToposThickening.ReductionPresentation.idealRelationsVanish_of_isFlat
-    (C := SmallEtale B S hS X'.1) (J := SmallEtale.topology B S hS X'.1) (F' := F')
+    (C := SmallEtale B S hS X'.obj) (J := SmallEtale.topology B S hS X'.obj) (F' := F')
     (kernelGeneratedByImage_preimageSubspace B S hS f' T₀) hflat
   exact (isFinitePresentation_iff_isFinitePresentationOnSite B S hS F').1 <|
     Deformation.ToposThickening.isFinitePresentation_of_isFinitePresentation_pullbackModules
       (smallEtaleFirstOrderThickening B S hS (preimageSubspace B S hS f' T₀)
-        (isFirstOrderThickening_preimage B S hS T₀.1 f' hT₀)) F' hvan
+        (isFirstOrderThickening_preimage B S hS T₀.val f' hT₀)) F' hvan
       ((isFinitePresentation_iff_isFinitePresentationOnSite B S hS _).2 hF)
 
 variable {X X' T T' : AlgebraicSpaces B S hS}
@@ -131,7 +134,7 @@ variable {X X' T T' : AlgebraicSpaces B S hS}
 /-- The range of a first order thickening `j : T ⟶ T'`, as a closed subspace of `T'`. -/
 abbrev thickeningRange (j : T ⟶ T')
     (hj : IsFirstOrderThickening B S hS T' (Subfunctor.range j.hom)) :
-    ClosedSubspaces B S hS T'.1 :=
+    ClosedSubspaces B S hS T'.obj :=
   ⟨Subfunctor.range j.hom, hj.1.1⟩
 
 /-- In a cartesian square over a first order thickening `j`, the inverse image of the range of
@@ -139,18 +142,19 @@ abbrev thickeningRange (j : T ⟶ T')
 theorem exists_preimageSubspace_comp_eq (i : X ⟶ X') (f : X ⟶ T) (f' : X' ⟶ T') (j : T ⟶ T')
     (hpb : IsPullback i f f' j) [IsIso (Subfunctor.toRange j.hom)]
     (hj : IsFirstOrderThickening B S hS T' (Subfunctor.range j.hom)) :
-    ∃ k : (⟨(preimageSubspace B S hS f' (thickeningRange B S hS j hj)).1.toFunctor,
-        (preimageSubspace B S hS f' (thickeningRange B S hS j hj)).2.1⟩ : AlgebraicSpaces B S hS) ⟶
+    ∃ k : (⟨(preimageSubspace B S hS f' (thickeningRange B S hS j hj)).val.toFunctor,
+        (preimageSubspace B S hS f' (thickeningRange B S hS j hj)).property.1⟩ : AlgebraicSpaces
+            B S hS) ⟶
         X, k ≫ i = subspaceInclusion B S hS X'
           (preimageSubspace B S hS f' (thickeningRange B S hS j hj)) := by
   let T₀ := thickeningRange B S hS j hj
-  let e : (⟨T₀.1.toFunctor, T₀.2.1⟩ : AlgebraicSpaces B S hS) ⟶ T :=
+  let e : (⟨T₀.val.toFunctor, T₀.property.1⟩ : AlgebraicSpaces B S hS) ⟶ T :=
     ObjectProperty.homMk (inv (Subfunctor.toRange j.hom))
   have hw : subspaceInclusion B S hS X' (preimageSubspace B S hS f' T₀) ≫ f' =
       (preimageProjection B S hS f' T₀ ≫ e) ≫ j := by
     apply ObjectProperty.hom_ext
-    change (T₀.1.preimage f'.hom).ι ≫ f'.hom =
-      (T₀.1.fromPreimage f'.hom ≫ inv (Subfunctor.toRange j.hom)) ≫ j.hom
+    change (T₀.val.preimage f'.hom).ι ≫ f'.hom =
+      (T₀.val.fromPreimage f'.hom ≫ inv (Subfunctor.toRange j.hom)) ≫ j.hom
     rw [← Subfunctor.fromPreimage_ι, Category.assoc]
     congr 1
     exact (IsIso.eq_inv_comp _).2 (Subfunctor.toRange_ι j.hom)
@@ -172,7 +176,7 @@ thickening of `T'` (Stacks 05ZK, part (2)); flatness of `ℱ'` over `T'` is flat
 theorem tfae_isFinitePresentationOnSite_of_isPullback (i : X ⟶ X') (f : X ⟶ T) (f' : X' ⟶ T')
     (j : T ⟶ T') (hpb : IsPullback i f f' j) [IsIso (Subfunctor.toRange j.hom)]
     (hj : IsFirstOrderThickening B S hS T' (Subfunctor.range j.hom))
-    (F' : Modules.{u, u} B S hS X'.1 X'.2)
+    (F' : Modules.{u, u} B S hS X'.obj X'.property)
     (hflat : AlgebraicGeometry.SheafOfModules.IsFlat
       (Deformation.ToposThickening.baseModule (smallEtaleRingedToposHom B S hS f') F')) :
     List.TFAE [F'.IsQuasicoherentOnSite ∧ F'.IsFinitePresentationOnSite,

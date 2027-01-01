@@ -118,7 +118,7 @@ theorem PrimeDivisor.isLocalHom_genericStalkSectionsToHenselian :
       (Z.genericChart B S hS hX hdec)) :=
     isLocalHom_stalkToHenselianLocalRing B S hS X hX (Z.genericPoint B S hS X) hdec
       (Z.genericChart B S hS hX hdec)
-  set e : ((structurePresheaf B S hS (Z.genericStalkSpace B S hS hX hdec).1).obj
+  set e : ((structurePresheaf B S hS (Z.genericStalkSpace B S hS hX hdec).obj).obj
         (op (Z.genericStalkChart B S hS hX hdec))) ≃+* ↥(Z.genericStalkRing B S hS hX hdec) :=
     (Scheme.ΓSpecIso (Z.genericStalkRing B S hS hX hdec)).commRingCatIsoToRingEquiv
   refine ⟨fun a h ↦ ?_⟩
@@ -141,40 +141,40 @@ theorem PrimeDivisor.exists_isUnit_genericStalkCoefficient_of_isUnit
     (hveq : Z.canonicalGenericRatio B S hS hX hdec L hL hInt hN t =
       algebraMap ↥(Z.genericHenselianLocalRing B S hS hX hdec)
         (Z.genericTotalFractionRing B S hS hX hdec) v) :
-    ∃ a : (structurePresheaf B S hS (Z.genericStalkSpace B S hS hX hdec).1).obj
+    ∃ a : (structurePresheaf B S hS (Z.genericStalkSpace B S hS hX hdec).obj).obj
         (op (Z.genericStalkChart B S hS hX hdec)), IsUnit a ∧
       Z.genericStalkCoefficient B S hS hX hdec L hL t =
-        algebraMap ((structurePresheaf B S hS (Z.genericStalkSpace B S hS hX hdec).1).obj
+        algebraMap ((structurePresheaf B S hS (Z.genericStalkSpace B S hS hX hdec).obj).obj
             (op (Z.genericStalkChart B S hS hX hdec)))
-          ((meromorphicFunctionSheaf B S hS (Z.genericStalkSpace B S hS hX hdec).1
-            (Z.genericStalkSpace B S hS hX hdec).2).obj.obj
+          ((meromorphicFunctionSheaf B S hS (Z.genericStalkSpace B S hS hX hdec).obj
+            (Z.genericStalkSpace B S hS hX hdec).property).obj.obj
               (op (Z.genericStalkChart B S hS hX hdec))) a := by
   obtain ⟨hdom, hdvr⟩ :=
     Z.exists_isDiscreteValuationRing_genericStalkRing B S hS hX hdec hNormal hN
   let : IsDomain ↥(Z.genericStalkRing B S hS hX hdec) := hdom
   let : IsDiscreteValuationRing ↥(Z.genericStalkRing B S hS hX hdec) := hdvr
   let e := (Scheme.ΓSpecIso (Z.genericStalkRing B S hS hX hdec)).commRingCatIsoToRingEquiv
-  let : IsDomain ((structurePresheaf B S hS (Z.genericStalkSpace B S hS hX hdec).1).obj
+  let : IsDomain ((structurePresheaf B S hS (Z.genericStalkSpace B S hS hX hdec).obj).obj
       (op (Z.genericStalkChart B S hS hX hdec))) :=
     MulEquiv.isDomain ↥(Z.genericStalkRing B S hS hX hdec) e.toMulEquiv
   let e' : ↥(Z.genericStalkRing B S hS hX hdec) ≃+*
-      ((structurePresheaf B S hS (Z.genericStalkSpace B S hS hX hdec).1).obj
+      ((structurePresheaf B S hS (Z.genericStalkSpace B S hS hX hdec).obj).obj
         (op (Z.genericStalkChart B S hS hX hdec))) := e.symm
   let : IsDiscreteValuationRing ((structurePresheaf B S hS
-      (Z.genericStalkSpace B S hS hX hdec).1).obj
+      (Z.genericStalkSpace B S hS hX hdec).obj).obj
       (op (Z.genericStalkChart B S hS hX hdec))) :=
     IsDiscreteValuationRing.RingEquivClass.isDiscreteValuationRing e'
-  let : IsFractionRing ((structurePresheaf B S hS (Z.genericStalkSpace B S hS hX hdec).1).obj
+  let : IsFractionRing ((structurePresheaf B S hS (Z.genericStalkSpace B S hS hX hdec).obj).obj
       (op (Z.genericStalkChart B S hS hX hdec)))
-      ((meromorphicFunctionSheaf B S hS (Z.genericStalkSpace B S hS hX hdec).1
-        (Z.genericStalkSpace B S hS hX hdec).2).obj.obj
+      ((meromorphicFunctionSheaf B S hS (Z.genericStalkSpace B S hS hX hdec).obj
+        (Z.genericStalkSpace B S hS hX hdec).property).obj.obj
           (op (Z.genericStalkChart B S hS hX hdec))) :=
     Z.isFractionRing_genericStalkMeromorphic B S hS hX hdec hInt hN
-  let : Field ((meromorphicFunctionSheaf B S hS (Z.genericStalkSpace B S hS hX hdec).1
-      (Z.genericStalkSpace B S hS hX hdec).2).obj.obj
+  let : Field ((meromorphicFunctionSheaf B S hS (Z.genericStalkSpace B S hS hX hdec).obj
+      (Z.genericStalkSpace B S hS hX hdec).property).obj.obj
         (op (Z.genericStalkChart B S hS hX hdec))) :=
     IsFractionRing.toField ((structurePresheaf B S hS
-      (Z.genericStalkSpace B S hS hX hdec).1).obj (op (Z.genericStalkChart B S hS hX hdec)))
+      (Z.genericStalkSpace B S hS hX hdec).obj).obj (op (Z.genericStalkChart B S hS hX hdec)))
   let : Nontrivial ↥(Z.genericHenselianLocalRing B S hS hX hdec) :=
     Z.nontrivial_genericHenselianLocalRing B S hS hX hdec hInt hN
   let : IsLocalHom (Z.genericStalkSectionsToHenselian B S hS hX hdec) :=

@@ -106,12 +106,12 @@ theorem coe_reesMonomialPow (n : ℕ) (x : power (M := A) I n) :
 /-- The monomial `reesMonomialPow I n x` is homogeneous of degree `n` for the Rees grading. -/
 theorem reesMonomialPow_mem (n : ℕ) (x : power (M := A) I n) :
     reesMonomialPow I n x ∈ reesGrading I n :=
-  (reesMonomial I n ((LinearEquiv.ofEq _ _ (ring_power_eq I n)) x)).2
+  (reesMonomial I n ((LinearEquiv.ofEq _ _ (ring_power_eq I n)) x)).property
 
 /-- A homogeneous element of the Rees algebra of degree `n` is the monomial of its `n`-th
 coefficient, which lies in the `n`-th term of the filtration. -/
 theorem eq_reesMonomialPow_of_mem {n : ℕ} {f : reesAlgebra I} (hf : f ∈ reesGrading I n) :
-    f = reesMonomialPow I n ⟨(f : A[X]).coeff n, by simpa using f.2 n⟩ :=
+    f = reesMonomialPow I n ⟨(f : A[X]).coeff n, by simpa using f.property n⟩ :=
   Subtype.ext (coe_eq_monomial I hf)
 
 /-- The monomial of degree zero attached to `1` is the unit of the Rees algebra. -/
@@ -168,7 +168,7 @@ theorem pieceToTensor_mk (n : ℕ) (x : power (M := A) I n) :
 def grToTensor : gradedRing I →+* (A ⧸ I) ⊗[A] reesAlgebra I :=
   DirectSum.toSemiring (fun n => (pieceToTensor I n).toAddMonoidHom)
     (by
-      show pieceToTensor I 0 (mk I 0 ⟨1, by simp [power]⟩) = 1
+      change pieceToTensor I 0 (mk I 0 ⟨1, by simp [power]⟩) = 1
       rw [pieceToTensor_mk, reesMonomialPow_zero_one, Algebra.TensorProduct.one_def])
     (by
       intro i j a b
@@ -176,7 +176,7 @@ def grToTensor : gradedRing I →+* (A ⧸ I) ⊗[A] reesAlgebra I :=
       | _ a =>
         induction b using Quotient.inductionOn with
         | _ b =>
-          show (1 : A ⧸ I) ⊗ₜ[A] _ = ((1 : A ⧸ I) ⊗ₜ[A] _) * ((1 : A ⧸ I) ⊗ₜ[A] _)
+          change (1 : A ⧸ I) ⊗ₜ[A] _ = ((1 : A ⧸ I) ⊗ₜ[A] _) * ((1 : A ⧸ I) ⊗ₜ[A] _)
           rw [Algebra.TensorProduct.tmul_mul_tmul, one_mul]
           congr 1
           exact Subtype.ext (by simp [monomial_mul_monomial]))
@@ -214,7 +214,7 @@ def reesToGr : reesAlgebra I →ₗ[A] gradedRing I :=
 theorem reesToGr_apply_of_mem {n : ℕ} {f : reesAlgebra I} (hf : f ∈ reesGrading I n) :
     reesToGr I f =
       DirectSum.of (fun k => piece (M := A) I k) n
-        (mk I n ⟨(f : A[X]).coeff n, by simpa using f.2 n⟩) := by
+        (mk I n ⟨(f : A[X]).coeff n, by simpa using f.property n⟩) := by
   have h : f = ((⟨f, hf⟩ : reesGrading I n) : reesAlgebra I) := rfl
   rw [reesToGr, LinearMap.comp_apply, LinearEquiv.coe_coe, h,
     DirectSum.decomposeLinearEquiv_apply_coe, DirectSum.toModule_lof]
@@ -263,15 +263,14 @@ theorem grToTensor_reesToGr (f : reesAlgebra I) :
   refine Finset.sum_congr rfl fun n _ => ?_
   set g : reesAlgebra I := ((DirectSum.decompose (reesGrading I) f n : reesGrading I n) :
     reesAlgebra I) with hg
-  have hgmem : g ∈ reesGrading I n := (DirectSum.decompose (reesGrading I) f n).2
+  have hgmem : g ∈ reesGrading I n := (DirectSum.decompose (reesGrading I) f n).property
   rw [reesToGr_apply_of_mem I hgmem, grToTensor_of]
   exact congrArg _ (eq_reesMonomialPow_of_mem I hgmem).symm
 
 /-- The comparison homomorphism `grToTensor : Gr_I(A) ⟶ (A ⧸ I) ⊗[A] A[It]` is bijective. -/
 theorem grToTensor_bijective : Function.Bijective (grToTensor I) := by
   refine ⟨Function.LeftInverse.injective (tensorToGr_grToTensor I), fun w => ?_⟩
-  induction w using TensorProduct.induction_on with
-  | zero => exact ⟨0, map_zero _⟩
+  induction w using TensorProduct.inductionOn with
   | tmul c f =>
     obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective c
     exact ⟨reesToGr I (a • f), by rw [grToTensor_reesToGr, ← quotientMk_tmul]⟩
@@ -307,11 +306,10 @@ theorem exists_one_tmul_of_mem_baseChange {n : ℕ} {w : (A ⧸ I) ⊗[A] reesAl
     ∃ f : reesAlgebra I, f ∈ reesGrading I n ∧ w = 1 ⊗ₜ[A] f := by
   obtain ⟨x, rfl⟩ := Submodule.toBaseChange_surjective' _ _ hw
   clear hw
-  induction x using TensorProduct.induction_on with
-  | zero => exact ⟨0, zero_mem _, by simp⟩
+  induction x using TensorProduct.inductionOn with
   | tmul c g =>
     obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective c
-    exact ⟨a • (g : reesAlgebra I), Submodule.smul_mem _ _ g.2, by
+    exact ⟨a • (g : reesAlgebra I), Submodule.smul_mem _ _ g.property, by
       rw [Submodule.coe_toBaseChange_tmul, quotientMk_tmul]⟩
   | add x y hx hy =>
     obtain ⟨f, hf, hfx⟩ := hx

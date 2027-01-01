@@ -46,6 +46,10 @@ Situation 0A52 move from `f_* F` back to `F` in Lemma 0A5D.
 * [Stacks Project, Tag 0A5D](https://stacks.math.columbia.edu/tag/0A5D)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry
@@ -114,7 +118,7 @@ def locallyAnnihilatedSubgroup (hP : ∃ n, P n) (hmul : ∀ m n, P m → P n �
     AddSubgroup (Q.obj (op U)) where
   carrier := {x | annihilatorSieve P Q x ∈ J U}
   zero_mem' := by
-    rw [Set.mem_setOf_eq, annihilatorSieve_zero hP]
+    rw [Set.mem_ofPred_eq, annihilatorSieve_zero hP]
     exact J.top_mem U
   add_mem' hx hy := J.superset_covering (annihilatorSieve_add hmul _ _)
     (J.intersection_covering hx hy)
@@ -243,7 +247,10 @@ theorem locallyAnnihilated_etaleAbelianInverseImage (hP : ∃ n, P n)
     (hmul : ∀ m n, P m → P n → P (m * n))
     (G : Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})
     (hG : LocallyAnnihilated Y.smallEtaleTopology P G) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
     LocallyAnnihilated X.smallEtaleTopology P ((etaleAbelianInverseImage.{u, v} f).obj G) :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+  haveI := Scheme.wEqualsLocallyBijective_smallEtaleTopology.{u, v} X
   locallyAnnihilated_sheafPullbackConstruction (smallEtaleBaseChange f) hP hmul G hG
 
 /-- **Tag 04C9, the counit.** For an integral morphism `f`, the counit `f⁻¹ f_* F ⟶ F` of the

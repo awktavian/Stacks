@@ -54,6 +54,10 @@ Mathlib's small étale site at the étale coefficient universe.
 * [Stacks Project, Tag 03P5](https://stacks.math.columbia.edu/tag/03P5)
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -384,7 +388,7 @@ theorem constToUnits_isLocallyInjective :
   · simp
   · have hne : ((zeta k n hn hnk a.down : kˣ) : k) -
         ((zeta k n hn hnk b.down : kˣ) : k) ≠ 0 := fun h =>
-      hab' (ULift.ext _ _ (zeta_injective k n hn hnk (sub_eq_zero.1 h)))
+      hab' (ULift.ext (zeta_injective k n hn hnk (sub_eq_zero.1 h)))
     have hval : structHom k f T.unop ((zeta k n hn hnk a.down : kˣ) : k) =
         structHom k f T.unop ((zeta k n hn hnk b.down : kˣ) : k) :=
       congrArg (fun z : ToType ((multiplicativeSheaf.{u, v} X).obj.obj T) =>
@@ -441,11 +445,11 @@ theorem constToRoots_isLocallySurjective :
   obtain ⟨ζ, hζ⟩ : ∃ ζ : k, IsPrimitiveRoot ζ n := by
     have : NeZero n := ⟨Nat.ne_of_gt hn⟩
     have : NeZero (n : k) := ⟨hnk.ne_zero⟩
-    exact HasEnoughRootsOfUnity.exists_primitiveRoot k n
+    exact HasEnoughRootsOfUnity.exists_isPrimitiveRoot k n
   refine ⟨fun {T} s => ?_⟩
   let r := rootsOfUnitySection.{u, v} X n (op T) s
-  have hwn : ((r.1 : (Γ(T.left, ⊤))ˣ) : Γ(T.left, ⊤)) ^ n = 1 := by
-    rw [← Units.val_pow_eq_pow_val, r.2, Units.val_one]
+  have hwn : ((r.val : (Γ(T.left, ⊤))ˣ) : Γ(T.left, ⊤)) ^ n = 1 := by
+    rw [← Units.val_pow_eq_pow_val, r.property, Units.val_one]
   obtain ⟨I, W, a, jj, hcover, heq⟩ :=
     exists_cover_const_of_pow_eq_one.{u} k f n hn hnk hζ T _ hwn
   refine X.smallEtaleTopology.superset_covering ?_ hcover
@@ -480,9 +484,13 @@ The isomorphism depends on the choice of isomorphism `𝐙/n𝐙 ≅ μ_n(k)` ma
   sga "4½ Arcata 6.1" "special case",
   sga "5 VI 3.2" "Local freeness clause"]
 def constantSheafIsoRootsOfUnitySheaf :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
     (constantSheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}).obj
         (AddCommGrpCat.of (ULift.{max (u + 1) v} (ZMod n))) ≅
-      rootsOfUnitySheaf.{u, v} X n := by
+      rootsOfUnitySheaf.{u, v} X n :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+  haveI := Scheme.wEqualsLocallyBijective_smallEtaleTopology.{u, v} X
+  by
   let J := X.smallEtaleTopology
   have hα : IsIso ((presheafToSheaf J AddCommGrpCat.{max (u + 1) v}).map
       (constToRoots.{u, v} k f n hn hnk)) := by
@@ -501,8 +509,11 @@ include f hn hnk in
 @[sga "4 XIX 3.3" "special case", sga "4½ Arcata 3.3.5" "more general"]
 theorem nonempty_constantSheaf_iso_rootsOfUnitySheaf
     (E : AddCommGrpCat.{max (u + 1) v}) (hE : Nonempty (E ≃+ ZMod n)) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
     Nonempty ((constantSheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}).obj E ≅
-      rootsOfUnitySheaf.{u, v} X n) := by
+      rootsOfUnitySheaf.{u, v} X n) :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+  by
   obtain ⟨e⟩ := hE
   exact ⟨(constantSheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}).mapIso
       (AddEquiv.toAddCommGrpIso (Y := AddCommGrpCat.of (ULift.{max (u + 1) v} (ZMod n)))

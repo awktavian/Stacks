@@ -139,7 +139,7 @@ section Chart
 open Stacks.AlgebraicGeometry.QuasicoherentBaseChange
 
 attribute [local implicit_reducible] SheafOfModules.unit PresheafOfModules.unit
-  PresheafOfModules.presheaf TopCat.Sheaf Scheme.Modules
+  PresheafOfModules.presheaf Scheme.Modules
 
 variable {X Y : Scheme.{u}} {f : Y ⟶ X}
   [IsLocallyNoetherian X] [IsLocallyNoetherian Y] [Flat f] [LocallyQuasiFinite f]
@@ -150,21 +150,22 @@ section of the different `𝔇_f` over `V` is exactly an element of `B` carrying
 dual `Hom_A(B, A)` into the image of the trace pairing of `B` over `A`. -/
 theorem mem_different_obj_affine_iff (ω : RelativeDualizingModuleData f)
     (τ : RelativeTraceSection ω) (U : X.affineOpens) (V : Y.affineOpens)
-    (hVU : V.1 ≤ f ⁻¹ᵁ U.1) :
-    letI : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U V hVU).hom.toAlgebra
-    ∀ [Module.Finite Γ(X, U.1) Γ(Y, V.1)] [Module.Projective Γ(X, U.1) Γ(Y, V.1)]
-      (b : Γ(Y, V.1)),
-      b ∈ (show Ideal Γ(Y, V.1) from (different ω τ).toSubmodule.obj (op V.1)) ↔
-        ∀ g : Module.Dual Γ(X, U.1) Γ(Y, V.1),
-          b • g ∈ LinearMap.range (finiteProjectiveTraceForm Γ(X, U.1) Γ(Y, V.1)) := by
-  let : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U V hVU).hom.toAlgebra
+    (hVU : V.val ≤ f ⁻¹ᵁ U.val) :
+    letI : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U V hVU).hom.toAlgebra
+    ∀ [Module.Finite Γ(X, U.val) Γ(Y, V.val)] [Module.Projective Γ(X, U.val) Γ(Y, V.val)]
+      (b : Γ(Y, V.val)),
+      b ∈ (show Ideal Γ(Y, V.val) from (different ω τ).toSubmodule.obj (op V.val)) ↔
+        ∀ g : Module.Dual Γ(X, U.val) Γ(Y, V.val),
+          b • g ∈ LinearMap.range (finiteProjectiveTraceForm Γ(X, U.val) Γ(Y, V.val)) := by
+  let : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U V hVU).hom.toAlgebra
   intro _ _ b
-  let : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
-  let : IsNoetherianRing Γ(Y, V.1) := IsLocallyNoetherian.component_noetherian V
-  let : Module.Flat Γ(X, U.1) Γ(Y, V.1) :=
-    RingHom.flat_algebraMap_iff.mp (f.flat_appLE U.2 V.2 hVU)
-  let : Algebra.QuasiFinite Γ(X, U.1) Γ(Y, V.1) :=
-    RingHom.quasiFinite_algebraMap.mp (LocallyQuasiFinite.quasiFinite_appLE U.2 V.2 hVU)
+  let : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
+  let : IsNoetherianRing Γ(Y, V.val) := IsLocallyNoetherian.component_noetherian V
+  let : Module.Flat Γ(X, U.val) Γ(Y, V.val) :=
+    RingHom.flat_algebraMap_iff.mp (f.flat_appLE U.property V.property hVU)
+  let : Algebra.QuasiFinite Γ(X, U.val) Γ(Y, V.val) :=
+    RingHom.quasiFinite_algebraMap.mp (LocallyQuasiFinite.quasiFinite_appLE U.property
+        V.property hVU)
   let φ := traceMorphism ω τ
   have hωq : ω.sheaf.IsQuasicoherent := ω.isQuasicoherent
   have hωc : ω.sheaf.IsCoherent := ω.isCoherent
@@ -175,46 +176,46 @@ theorem mem_different_obj_affine_iff (ω : RelativeDualizingModuleData f)
       (SheafOfModules.unit Y.ringCatSheaf)).1
   have hcok : (cokernel φ).IsCoherent :=
     @_root_.SheafOfModules.cokernel_isCoherent _ _ _ _ _ hunit hωc φ
-  have hD : (show Ideal Γ(Y, V.1) from (different ω τ).toSubmodule.obj (op V.1)) =
-      Module.annihilator Γ(Y, V.1) Γ(cokernel φ, V.1) :=
+  have hD : (show Ideal Γ(Y, V.val) from (different ω τ).toSubmodule.obj (op V.val)) =
+      Module.annihilator Γ(Y, V.val) Γ(cokernel φ, V.val) :=
     @annihilatorSheaf_obj_eq_annihilator Y _ (cokernel φ) hcok V
-  let j := V.2.fromSpec
-  let : IsOpenImmersion j := V.2.isOpenImmersion_fromSpec
-  let R : CommRingCat := CommRingCat.of Γ(Y, V.1)
+  let j := V.property.fromSpec
+  let : IsOpenImmersion j := V.property.isOpenImmersion_fromSpec
+  let R : CommRingCat := CommRingCat.of Γ(Y, V.val)
   let FΓ := moduleSpecΓFunctor (R := R)
   let fSpec := (Scheme.Modules.restrictFunctor j).map φ
   let OSpec := (Scheme.Modules.restrictFunctor j).obj (SheafOfModules.unit Y.ringCatSheaf)
   let MSpec := (Scheme.Modules.restrictFunctor j).obj ω.sheaf
   let : OSpec.IsQuasicoherent := Scheme.Modules.isQuasicoherent_restrictFunctor j _
   let : MSpec.IsQuasicoherent := Scheme.Modules.isQuasicoherent_restrictFunctor j _
-  let F := selfFactorization Γ(X, U.1) Γ(Y, V.1)
-  let eO : FΓ.obj OSpec ≃ₗ[Γ(Y, V.1)] Γ(Y, V.1) :=
-    specGammaToOpenEquiv V.2 (SheafOfModules.unit Y.ringCatSheaf)
-  let eM : FΓ.obj MSpec ≃ₗ[Γ(Y, V.1)] Module.Dual Γ(X, U.1) Γ(Y, V.1) :=
-    ((specGammaToOpenEquiv V.2 ω.sheaf).trans (ω.localEquiv U V hVU F)).trans
+  let F := selfFactorization Γ(X, U.val) Γ(Y, V.val)
+  let eO : FΓ.obj OSpec ≃ₗ[Γ(Y, V.val)] Γ(Y, V.val) :=
+    specGammaToOpenEquiv V.property (SheafOfModules.unit Y.ringCatSheaf)
+  let eM : FΓ.obj MSpec ≃ₗ[Γ(Y, V.val)] Module.Dual Γ(X, U.val) Γ(Y, V.val) :=
+    ((specGammaToOpenEquiv V.property ω.sheaf).trans (ω.localEquiv U V hVU F)).trans
       selfFactorizationDualEquiv
-  let t : Module.Dual Γ(X, U.1) Γ(Y, V.1) := finiteProjectiveTraceForm Γ(X, U.1) Γ(Y, V.1) 1
+  let t : Module.Dual Γ(X, U.val) Γ(Y, V.val) := finiteProjectiveTraceForm Γ(X, U.val) Γ(Y, V.val) 1
   have hf : eM (FΓ.map fSpec (eO.symm 1)) = t := by
     change selfFactorizationDualEquiv
       (ω.localEquiv U V hVU F
-        (specGammaToOpenEquiv V.2 ω.sheaf (FΓ.map fSpec (eO.symm 1)))) = t
-    rw [specGammaToOpenEquiv_map V.2 φ (eO.symm 1)]
-    have hOne : specGammaToOpenEquiv V.2 (SheafOfModules.unit Y.ringCatSheaf) (eO.symm 1) =
-        (1 : Γ(Y, V.1)) := eO.apply_symm_apply 1
+        (specGammaToOpenEquiv V.property ω.sheaf (FΓ.map fSpec (eO.symm 1)))) = t
+    rw [specGammaToOpenEquiv_map V.property φ (eO.symm 1)]
+    have hOne : specGammaToOpenEquiv V.property (SheafOfModules.unit Y.ringCatSheaf) (eO.symm 1) =
+        (1 : Γ(Y, V.val)) := eO.apply_symm_apply 1
     rw [hOne]
-    have htr : ((φ.val.app (op V.1)).hom) (1 : Γ(Y, V.1)) =
-        (ω.sheaf.presheaf.map (homOfLE (show V.1 ≤ ⊤ from le_top)).op).hom τ.sect :=
-      traceMorphism_app_one ω τ V.1
+    have htr : ((φ.val.app (op V.val)).hom) (1 : Γ(Y, V.val)) =
+        (ω.sheaf.presheaf.map (homOfLE (show V.val ≤ ⊤ from le_top)).op).hom τ.sect :=
+      traceMorphism_app_one ω τ V.val
     change selfFactorizationDualEquiv
-      (ω.localEquiv U V hVU F (((φ.val.app (op V.1)).hom) (1 : Γ(Y, V.1)))) = t
+      (ω.localEquiv U V hVU F (((φ.val.app (op V.val)).hom) (1 : Γ(Y, V.val)))) = t
     rw [htr]
     have hunique : ω.localEquiv U V hVU F
-        (restrictₗ ω.sheaf (show V.1 ≤ ⊤ from le_top) τ.sect) =
-        finiteFlatTraceElement Γ(X, U.1) Γ(Y, V.1) :=
+        (restrictₗ ω.sheaf (show V.val ≤ ⊤ from le_top) τ.sect) =
+        finiteFlatTraceElement Γ(X, U.val) Γ(Y, V.val) :=
       isTraceElement_unique F (τ.isTraceElement_localEquiv U V hVU F)
-        (isTraceElement_finiteFlatTraceElement Γ(X, U.1) Γ(Y, V.1))
-    rw [show (ω.sheaf.presheaf.map (homOfLE (show V.1 ≤ ⊤ from le_top)).op).hom τ.sect =
-      restrictₗ ω.sheaf (show V.1 ≤ ⊤ from le_top) τ.sect from rfl, hunique]
+        (isTraceElement_finiteFlatTraceElement Γ(X, U.val) Γ(Y, V.val))
+    rw [show (ω.sheaf.presheaf.map (homOfLE (show V.val ≤ ⊤ from le_top)).op).hom τ.sect =
+      restrictₗ ω.sheaf (show V.val ≤ ⊤ from le_top) τ.sect from rfl, hunique]
     exact selfFactorizationDualEquiv_finiteFlatTraceElement_eq_traceForm_one
   let fΓ := FΓ.map fSpec
   let eOi := eO.toModuleIso
@@ -222,7 +223,7 @@ theorem mem_different_obj_affine_iff (ω : RelativeDualizingModuleData f)
   have hf' : eM (fΓ.hom (eOi.symm.hom 1)) = t := by
     change eM (FΓ.map fSpec (eO.symm 1)) = t
     exact hf
-  let g : ModuleCat.of R R ⟶ ModuleCat.of R (Module.Dual Γ(X, U.1) Γ(Y, V.1)) :=
+  let g : ModuleCat.of R R ⟶ ModuleCat.of R (Module.Dual Γ(X, U.val) Γ(Y, V.val)) :=
     ModuleCat.ofHom (LinearMap.toSpanSingleton R _ t)
   have hfg : fΓ ≫ eMi.hom = eOi.hom ≫ g := by
     apply (cancel_epi eOi.symm.hom).mp
@@ -230,40 +231,40 @@ theorem mem_different_obj_affine_iff (ω : RelativeDualizingModuleData f)
     rw [ModuleCat.hom_comp, ModuleCat.hom_comp]
     refine LinearMap.ext fun r ↦ ?_
     have hr : eOi.symm.hom r = r • eOi.symm.hom 1 := by
-      simpa using eOi.symm.hom.hom.map_smul r (1 : Γ(Y, V.1))
+      simpa using eOi.symm.hom.hom.map_smul r (1 : Γ(Y, V.val))
     change eM (fΓ (eOi.symm.hom r)) = LinearMap.toSpanSingleton R _ t (eOi.hom (eOi.symm.hom r))
     rw [hr]
     change eM (fΓ.hom (r • eOi.symm.hom 1)) = _
     calc
       _ = r • t := by rw [fΓ.hom.map_smul, eM.map_smul, hf']
       _ = LinearMap.toSpanSingleton R _ t (eOi.hom (r • eOi.symm.hom 1)) := by
-        rw [eOi.hom.hom.map_smul, show eOi.hom (eOi.symm.hom (1 : Γ(Y, V.1))) = 1 by simp]
+        rw [eOi.hom.hom.map_smul, show eOi.hom (eOi.symm.hom (1 : Γ(Y, V.val))) = 1 by simp]
         simp [LinearMap.toSpanSingleton_apply]
   let cIso := cokernel.mapIso fΓ g eOi eMi hfg
   let qIso := ModuleCat.cokernelIsoRangeQuotient g
   let eC : (Scheme.Modules.restrictFunctor j).obj (cokernel φ) ≅ cokernel fSpec :=
     PreservesCokernel.iso (Scheme.Modules.restrictFunctor j) φ
-  let eCSection : FΓ.obj (cokernel fSpec) ≃ₗ[Γ(Y, V.1)] Γ(cokernel φ, V.1) :=
-    ((FΓ.mapIso eC.symm).toLinearEquiv).trans (specGammaToOpenEquiv V.2 (cokernel φ))
-  let eQ : Γ(cokernel φ, V.1) ≃ₗ[Γ(Y, V.1)]
-      (Module.Dual Γ(X, U.1) Γ(Y, V.1) ⧸ LinearMap.range (LinearMap.toSpanSingleton R _ t)) :=
+  let eCSection : FΓ.obj (cokernel fSpec) ≃ₗ[Γ(Y, V.val)] Γ(cokernel φ, V.val) :=
+    ((FΓ.mapIso eC.symm).toLinearEquiv).trans (specGammaToOpenEquiv V.property (cokernel φ))
+  let eQ : Γ(cokernel φ, V.val) ≃ₗ[Γ(Y, V.val)]
+      (Module.Dual Γ(X, U.val) Γ(Y, V.val) ⧸ LinearMap.range (LinearMap.toSpanSingleton R _ t)) :=
     eCSection.symm.trans (specCokernelIso fSpec).toLinearEquiv |>.trans cIso.toLinearEquiv
       |>.trans qIso.toLinearEquiv
-  have hann : (show Ideal Γ(Y, V.1) from (different ω τ).toSubmodule.obj (op V.1)) =
-      Module.annihilator Γ(Y, V.1)
-        (Module.Dual Γ(X, U.1) Γ(Y, V.1) ⧸
+  have hann : (show Ideal Γ(Y, V.val) from (different ω τ).toSubmodule.obj (op V.val)) =
+      Module.annihilator Γ(Y, V.val)
+        (Module.Dual Γ(X, U.val) Γ(Y, V.val) ⧸
           LinearMap.range (LinearMap.toSpanSingleton R _ t)) :=
     hD.trans eQ.annihilator_eq
-  have hrange : ∀ x : Module.Dual Γ(X, U.1) Γ(Y, V.1),
-      x ∈ LinearMap.range (LinearMap.toSpanSingleton R (Module.Dual Γ(X, U.1) Γ(Y, V.1)) t) ↔
-        x ∈ LinearMap.range (finiteProjectiveTraceForm Γ(X, U.1) Γ(Y, V.1)) := by
+  have hrange : ∀ x : Module.Dual Γ(X, U.val) Γ(Y, V.val),
+      x ∈ LinearMap.range (LinearMap.toSpanSingleton R (Module.Dual Γ(X, U.val) Γ(Y, V.val)) t) ↔
+        x ∈ LinearMap.range (finiteProjectiveTraceForm Γ(X, U.val) Γ(Y, V.val)) := by
     intro x
     simp only [LinearMap.mem_range]
     refine ⟨fun ⟨c, hc⟩ ↦ ⟨c, ?_⟩, fun ⟨c, hc⟩ ↦ ⟨c, ?_⟩⟩
     · rw [← smul_finiteProjectiveTraceForm_one c]
       exact hc
     · rw [LinearMap.toSpanSingleton_apply]
-      change c • finiteProjectiveTraceForm Γ(X, U.1) Γ(Y, V.1) 1 = x
+      change c • finiteProjectiveTraceForm Γ(X, U.val) Γ(Y, V.val) 1 = x
       rw [smul_finiteProjectiveTraceForm_one]
       exact hc
   rw [hann, Module.mem_annihilator]
@@ -282,7 +283,7 @@ end Chart
 section Global
 
 attribute [local implicit_reducible] SheafOfModules.unit PresheafOfModules.unit
-  PresheafOfModules.presheaf TopCat.Sheaf Scheme.Modules
+  PresheafOfModules.presheaf Scheme.Modules
 
 variable {X Y : Scheme.{u}} {f : Y ⟶ X}
   [IsLocallyNoetherian X] [IsLocallyNoetherian Y] [IsFinite f] [Flat f]
@@ -290,11 +291,12 @@ variable {X Y : Scheme.{u}} {f : Y ⟶ X}
 /-- Over an affine open `U` of the base, the norm of a section is the projective norm of the
 algebra of sections. -/
 private theorem finiteLocallyFreeNorm_app_eq_projectiveNorm {X Y : Scheme.{u}} {f : Y ⟶ X}
-    [Stacks.Morphisms.IsFiniteLocallyFree f] (U : X.affineOpens) (s : Γ(Y, f ⁻¹ᵁ U.1)) :
-    letI : Algebra Γ(X, U.1) Γ(Y, f ⁻¹ᵁ U.1) := (f.app U.1).hom.toAlgebra
-    ∀ [Module.Finite Γ(X, U.1) Γ(Y, f ⁻¹ᵁ U.1)] [Module.Projective Γ(X, U.1) Γ(Y, f ⁻¹ᵁ U.1)],
-      (Stacks.Norm.finiteLocallyFreeNorm f).app U.1 s =
-        Algebra.projectiveNorm (R := Γ(X, U.1)) (A := Γ(Y, f ⁻¹ᵁ U.1)) s := by
+    [Stacks.Morphisms.IsFiniteLocallyFree f] (U : X.affineOpens) (s : Γ(Y, f ⁻¹ᵁ U.val)) :
+    letI : Algebra Γ(X, U.val) Γ(Y, f ⁻¹ᵁ U.val) := (f.app U.val).hom.toAlgebra
+    ∀ [Module.Finite Γ(X, U.val) Γ(Y, f ⁻¹ᵁ U.val)] [Module.Projective Γ(X, U.val)
+        Γ(Y, f ⁻¹ᵁ U.val)],
+      (Stacks.Norm.finiteLocallyFreeNorm f).app U.val s =
+        Algebra.projectiveNorm (R := Γ(X, U.val)) (A := Γ(Y, f ⁻¹ᵁ U.val)) s := by
   intro _ _
   rw [Stacks.Norm.finiteLocallyFreeNorm_app_affine f U s, Stacks.Norm.normApp_affine f U s]
   rfl
@@ -307,28 +309,28 @@ every affine open `U` of the base the norm of a section of `𝔇_f` on `f ⁻¹�
 discriminant ideal of `U`. -/
 @[stacks 0BW8]
 theorem finiteLocallyFreeNorm_app_mem_discriminantIdeal (ω : RelativeDualizingModuleData f)
-    (τ : RelativeTraceSection ω) (U : X.affineOpens) (s : Γ(Y, f ⁻¹ᵁ U.1))
-    (hs : s ∈ (show Ideal Γ(Y, f ⁻¹ᵁ U.1) from
-      (different ω τ).toSubmodule.obj (op (f ⁻¹ᵁ U.1)))) :
+    (τ : RelativeTraceSection ω) (U : X.affineOpens) (s : Γ(Y, f ⁻¹ᵁ U.val))
+    (hs : s ∈ (show Ideal Γ(Y, f ⁻¹ᵁ U.val) from
+      (different ω τ).toSubmodule.obj (op (f ⁻¹ᵁ U.val)))) :
     letI : Stacks.Morphisms.IsFiniteLocallyFree f :=
       (Stacks.Morphisms.isFiniteLocallyFree_iff_isFinite_flat_of_isLocallyNoetherian f).mpr
         ⟨inferInstance, inferInstance⟩
-    (Stacks.Norm.finiteLocallyFreeNorm f).app U.1 s ∈ (discriminantIdeal f).ideal U := by
+    (Stacks.Norm.finiteLocallyFreeNorm f).app U.val s ∈ (discriminantIdeal f).ideal U := by
   let : Stacks.Morphisms.IsFiniteLocallyFree f :=
     (Stacks.Morphisms.isFiniteLocallyFree_iff_isFinite_flat_of_isLocallyNoetherian f).mpr
       ⟨inferInstance, inferInstance⟩
-  have halg : (f.appLE U.1 (f ⁻¹ᵁ U.1) le_rfl).hom.toAlgebra = (f.app U.1).hom.toAlgebra := by
+  have halg : (f.appLE U.val (f ⁻¹ᵁ U.val) le_rfl).hom.toAlgebra = (f.app U.val).hom.toAlgebra := by
     rw [f.appLE_eq_app]
-  let : Algebra Γ(X, U.1) Γ(Y, f ⁻¹ᵁ U.1) := (f.app U.1).hom.toAlgebra
+  let : Algebra Γ(X, U.val) Γ(Y, f ⁻¹ᵁ U.val) := (f.app U.val).hom.toAlgebra
   have hfp := Stacks.Norm.module_finite_and_projective_sections f U
-  let : Module.Finite Γ(X, U.1) Γ(Y, f ⁻¹ᵁ U.1) := hfp.1
-  let : Module.Projective Γ(X, U.1) Γ(Y, f ⁻¹ᵁ U.1) := hfp.2
+  let : Module.Finite Γ(X, U.val) Γ(Y, f ⁻¹ᵁ U.val) := hfp.1
+  let : Module.Projective Γ(X, U.val) Γ(Y, f ⁻¹ᵁ U.val) := hfp.2
   rw [finiteLocallyFreeNorm_app_eq_projectiveNorm U s, discriminantIdeal_ideal f U]
   refine mem_algebraDiscriminantIdeal_of_algebra_eq halg (fun hfin hproj ↦ ?_) hfp.1 hfp.2
-  let : Algebra Γ(X, U.1) Γ(Y, f ⁻¹ᵁ U.1) :=
-    (f.appLE U.1 (f ⁻¹ᵁ U.1) le_rfl).hom.toAlgebra
-  let : Module.Finite Γ(X, U.1) Γ(Y, f ⁻¹ᵁ U.1) := hfin
-  let : Module.Projective Γ(X, U.1) Γ(Y, f ⁻¹ᵁ U.1) := hproj
+  let : Algebra Γ(X, U.val) Γ(Y, f ⁻¹ᵁ U.val) :=
+    (f.appLE U.val (f ⁻¹ᵁ U.val) le_rfl).hom.toAlgebra
+  let : Module.Finite Γ(X, U.val) Γ(Y, f ⁻¹ᵁ U.val) := hfin
+  let : Module.Projective Γ(X, U.val) Γ(Y, f ⁻¹ᵁ U.val) := hproj
   exact finiteProjective_mem_algebraDiscriminantIdeal_of_smul_dual_mem_range
     ((mem_different_obj_affine_iff ω τ U (Stacks.Norm.preimageAffineOpen f U) le_rfl s).mp hs)
 
@@ -338,7 +340,7 @@ omit [IsLocallyNoetherian X] [IsLocallyNoetherian Y] [IsFinite f] [Flat f] in
 /-- The two spellings of the coordinate-ring map of a finite morphism over an affine open of the
 base, `f.appLE` taken on the whole preimage and `f.app`, give the same algebra structure. -/
 theorem appLE_preimage_toAlgebra_eq (U : X.affineOpens) :
-    (f.appLE U.1 (f ⁻¹ᵁ U.1) le_rfl).hom.toAlgebra = (f.app U.1).hom.toAlgebra := by
+    (f.appLE U.val (f ⁻¹ᵁ U.val) le_rfl).hom.toAlgebra = (f.app U.val).hom.toAlgebra := by
   rw [f.appLE_eq_app]
 
 /-- **The local generator of the different on a chart with free dual.** Let
@@ -352,22 +354,22 @@ A functional is `d · λ` for a unique `d`, and the image of the trace pairing c
 functionals `(c b) · λ`, so an element multiplies every functional into that image exactly when
 it is a multiple of `b`. -/
 theorem different_obj_affine_eq_span_of_dualGenerator (ω : RelativeDualizingModuleData f)
-    (τ : RelativeTraceSection ω) (U : X.affineOpens) (b : Γ(Y, f ⁻¹ᵁ U.1)) :
-    letI : Algebra Γ(X, U.1) Γ(Y, f ⁻¹ᵁ U.1) :=
-      (f.appLE U.1 (f ⁻¹ᵁ U.1) le_rfl).hom.toAlgebra
-    ∀ [Module.Finite Γ(X, U.1) Γ(Y, f ⁻¹ᵁ U.1)]
-      [Module.Projective Γ(X, U.1) Γ(Y, f ⁻¹ᵁ U.1)]
-      (lam : Module.Dual Γ(X, U.1) Γ(Y, f ⁻¹ᵁ U.1)),
-      Function.Bijective (fun c : Γ(Y, f ⁻¹ᵁ U.1) => c • lam) →
-      finiteProjectiveTraceForm Γ(X, U.1) Γ(Y, f ⁻¹ᵁ U.1) 1 = b • lam →
-        (show Ideal Γ(Y, f ⁻¹ᵁ U.1) from
-          (different ω τ).toSubmodule.obj (op (f ⁻¹ᵁ U.1))) = Ideal.span {b} := by
-  let : Algebra Γ(X, U.1) Γ(Y, f ⁻¹ᵁ U.1) :=
-    (f.appLE U.1 (f ⁻¹ᵁ U.1) le_rfl).hom.toAlgebra
+    (τ : RelativeTraceSection ω) (U : X.affineOpens) (b : Γ(Y, f ⁻¹ᵁ U.val)) :
+    letI : Algebra Γ(X, U.val) Γ(Y, f ⁻¹ᵁ U.val) :=
+      (f.appLE U.val (f ⁻¹ᵁ U.val) le_rfl).hom.toAlgebra
+    ∀ [Module.Finite Γ(X, U.val) Γ(Y, f ⁻¹ᵁ U.val)]
+      [Module.Projective Γ(X, U.val) Γ(Y, f ⁻¹ᵁ U.val)]
+      (lam : Module.Dual Γ(X, U.val) Γ(Y, f ⁻¹ᵁ U.val)),
+      Function.Bijective (fun c : Γ(Y, f ⁻¹ᵁ U.val) => c • lam) →
+      finiteProjectiveTraceForm Γ(X, U.val) Γ(Y, f ⁻¹ᵁ U.val) 1 = b • lam →
+        (show Ideal Γ(Y, f ⁻¹ᵁ U.val) from
+          (different ω τ).toSubmodule.obj (op (f ⁻¹ᵁ U.val))) = Ideal.span {b} := by
+  let : Algebra Γ(X, U.val) Γ(Y, f ⁻¹ᵁ U.val) :=
+    (f.appLE U.val (f ⁻¹ᵁ U.val) le_rfl).hom.toAlgebra
   intro _ _ lam hlam hb
-  let V : Y.affineOpens := ⟨f ⁻¹ᵁ U.1, IsAffineHom.isAffine_preimage U.1 U.2⟩
-  have hrange : ∀ c : Γ(Y, f ⁻¹ᵁ U.1),
-      finiteProjectiveTraceForm Γ(X, U.1) Γ(Y, f ⁻¹ᵁ U.1) c = (c * b) • lam := fun c ↦ by
+  let V : Y.affineOpens := ⟨f ⁻¹ᵁ U.val, IsAffineHom.isAffine_preimage U.val U.property⟩
+  have hrange : ∀ c : Γ(Y, f ⁻¹ᵁ U.val),
+      finiteProjectiveTraceForm Γ(X, U.val) Γ(Y, f ⁻¹ᵁ U.val) c = (c * b) • lam := fun c ↦ by
     rw [← smul_finiteProjectiveTraceForm_one c, hb, smul_smul]
   ext b'
   rw [mem_different_obj_affine_iff ω τ U V le_rfl b']
@@ -379,7 +381,7 @@ theorem different_obj_affine_eq_span_of_dualGenerator (ω : RelativeDualizingMod
     obtain ⟨d, hd⟩ := hlam.surjective g
     refine ⟨c * d, ?_⟩
     rw [hrange (c * d), hc, ← hd, smul_smul]
-    exact congrArg (fun z : Γ(Y, f ⁻¹ᵁ U.1) => z • lam) (by ring)
+    exact congrArg (fun z : Γ(Y, f ⁻¹ᵁ U.val) => z • lam) (by ring)
 
 omit [IsLocallyNoetherian Y] in
 /-- **The norm of the local generator of the different on a free chart.** Let `f : Y ⟶ X` be a
@@ -390,30 +392,30 @@ is free of rank one over `B` on a generator `λ` and `Tr_{B/A} = b · λ`, then 
 `Stacks.Discriminant.different_obj_affine_eq_span_of_dualGenerator` the element `b` cuts out `R`,
 so this says that the norm of `R` is the discriminant of `f` over such a chart. -/
 theorem discriminantIdeal_ideal_eq_span_norm_of_dualGenerator (U : X.affineOpens) {n : ℕ}
-    (b : Γ(Y, f ⁻¹ᵁ U.1)) :
+    (b : Γ(Y, f ⁻¹ᵁ U.val)) :
     letI : Stacks.Morphisms.IsFiniteLocallyFree f :=
       (Stacks.Morphisms.isFiniteLocallyFree_iff_isFinite_flat_of_isLocallyNoetherian f).mpr
         ⟨inferInstance, inferInstance⟩
-    letI : Algebra Γ(X, U.1) Γ(Y, f ⁻¹ᵁ U.1) := (f.app U.1).hom.toAlgebra
-    letI : Module.Finite Γ(X, U.1) Γ(Y, f ⁻¹ᵁ U.1) :=
+    letI : Algebra Γ(X, U.val) Γ(Y, f ⁻¹ᵁ U.val) := (f.app U.val).hom.toAlgebra
+    letI : Module.Finite Γ(X, U.val) Γ(Y, f ⁻¹ᵁ U.val) :=
       (Stacks.Norm.module_finite_and_projective_sections f U).1
-    letI : Module.Projective Γ(X, U.1) Γ(Y, f ⁻¹ᵁ U.1) :=
+    letI : Module.Projective Γ(X, U.val) Γ(Y, f ⁻¹ᵁ U.val) :=
       (Stacks.Norm.module_finite_and_projective_sections f U).2
-    ∀ (_bas : Module.Basis (Fin n) Γ(X, U.1) Γ(Y, f ⁻¹ᵁ U.1))
-      (lam : Module.Dual Γ(X, U.1) Γ(Y, f ⁻¹ᵁ U.1)),
-      Function.Bijective (fun c : Γ(Y, f ⁻¹ᵁ U.1) => c • lam) →
-      finiteProjectiveTraceForm Γ(X, U.1) Γ(Y, f ⁻¹ᵁ U.1) 1 = b • lam →
+    ∀ (_bas : Module.Basis (Fin n) Γ(X, U.val) Γ(Y, f ⁻¹ᵁ U.val))
+      (lam : Module.Dual Γ(X, U.val) Γ(Y, f ⁻¹ᵁ U.val)),
+      Function.Bijective (fun c : Γ(Y, f ⁻¹ᵁ U.val) => c • lam) →
+      finiteProjectiveTraceForm Γ(X, U.val) Γ(Y, f ⁻¹ᵁ U.val) 1 = b • lam →
         (discriminantIdeal f).ideal U =
-          Ideal.span {(Stacks.Norm.finiteLocallyFreeNorm f).app U.1 b} := by
+          Ideal.span {(Stacks.Norm.finiteLocallyFreeNorm f).app U.val b} := by
   let : Stacks.Morphisms.IsFiniteLocallyFree f :=
     (Stacks.Morphisms.isFiniteLocallyFree_iff_isFinite_flat_of_isLocallyNoetherian f).mpr
       ⟨inferInstance, inferInstance⟩
-  let : Algebra Γ(X, U.1) Γ(Y, f ⁻¹ᵁ U.1) := (f.app U.1).hom.toAlgebra
+  let : Algebra Γ(X, U.val) Γ(Y, f ⁻¹ᵁ U.val) := (f.app U.val).hom.toAlgebra
   have hfp := Stacks.Norm.module_finite_and_projective_sections f U
-  let : Module.Finite Γ(X, U.1) Γ(Y, f ⁻¹ᵁ U.1) := hfp.1
-  let : Module.Projective Γ(X, U.1) Γ(Y, f ⁻¹ᵁ U.1) := hfp.2
+  let : Module.Finite Γ(X, U.val) Γ(Y, f ⁻¹ᵁ U.val) := hfp.1
+  let : Module.Projective Γ(X, U.val) Γ(Y, f ⁻¹ᵁ U.val) := hfp.2
   intro bas lam hlam hb
-  let : Module.Free Γ(X, U.1) Γ(Y, f ⁻¹ᵁ U.1) := Module.Free.of_basis bas
+  let : Module.Free Γ(X, U.val) Γ(Y, f ⁻¹ᵁ U.val) := Module.Free.of_basis bas
   rw [(finiteLocallyFreeNorm_app_eq_projectiveNorm U b).trans
     (Algebra.projectiveNorm_eq_norm_of_free _ b), discriminantIdeal_ideal f U]
   exact algebraDiscriminantIdeal_eq_span_norm_of_dualGenerator bas lam hlam hb
@@ -424,19 +426,19 @@ omit [IsLocallyNoetherian Y] in
 /-- The computation of the discriminant over a free chart, read through any algebra structure on
 the sections that is equal to the one given by `f.app`. -/
 private theorem discriminantIdeal_ideal_eq_span_norm_of_dualGenerator'
-    (U : X.affineOpens) {n : ℕ} [i : Algebra Γ(X, U.1) Γ(Y, f ⁻¹ᵁ U.1)]
-    (hi : i = (f.app U.1).hom.toAlgebra)
-    [Module.Finite Γ(X, U.1) Γ(Y, f ⁻¹ᵁ U.1)]
-    [Module.Projective Γ(X, U.1) Γ(Y, f ⁻¹ᵁ U.1)] (b : Γ(Y, f ⁻¹ᵁ U.1))
-    (bas : Module.Basis (Fin n) Γ(X, U.1) Γ(Y, f ⁻¹ᵁ U.1))
-    (lam : Module.Dual Γ(X, U.1) Γ(Y, f ⁻¹ᵁ U.1))
-    (hlam : Function.Bijective (fun c : Γ(Y, f ⁻¹ᵁ U.1) => c • lam))
-    (hb : finiteProjectiveTraceForm Γ(X, U.1) Γ(Y, f ⁻¹ᵁ U.1) 1 = b • lam) :
+    (U : X.affineOpens) {n : ℕ} [i : Algebra Γ(X, U.val) Γ(Y, f ⁻¹ᵁ U.val)]
+    (hi : i = (f.app U.val).hom.toAlgebra)
+    [Module.Finite Γ(X, U.val) Γ(Y, f ⁻¹ᵁ U.val)]
+    [Module.Projective Γ(X, U.val) Γ(Y, f ⁻¹ᵁ U.val)] (b : Γ(Y, f ⁻¹ᵁ U.val))
+    (bas : Module.Basis (Fin n) Γ(X, U.val) Γ(Y, f ⁻¹ᵁ U.val))
+    (lam : Module.Dual Γ(X, U.val) Γ(Y, f ⁻¹ᵁ U.val))
+    (hlam : Function.Bijective (fun c : Γ(Y, f ⁻¹ᵁ U.val) => c • lam))
+    (hb : finiteProjectiveTraceForm Γ(X, U.val) Γ(Y, f ⁻¹ᵁ U.val) 1 = b • lam) :
     letI : Stacks.Morphisms.IsFiniteLocallyFree f :=
       (Stacks.Morphisms.isFiniteLocallyFree_iff_isFinite_flat_of_isLocallyNoetherian f).mpr
         ⟨inferInstance, inferInstance⟩
     (discriminantIdeal f).ideal U =
-      Ideal.span {(Stacks.Norm.finiteLocallyFreeNorm f).app U.1 b} := by
+      Ideal.span {(Stacks.Norm.finiteLocallyFreeNorm f).app U.val b} := by
   subst hi
   exact discriminantIdeal_ideal_eq_span_norm_of_dualGenerator U b bas lam hlam hb
 
@@ -457,25 +459,25 @@ theorem exists_different_obj_affine_eq_span_and_discriminantIdeal_eq_span_norm
     letI : Stacks.Morphisms.IsFiniteLocallyFree f :=
       (Stacks.Morphisms.isFiniteLocallyFree_iff_isFinite_flat_of_isLocallyNoetherian f).mpr
         ⟨inferInstance, inferInstance⟩
-    letI : Algebra Γ(X, U.1) Γ(Y, f ⁻¹ᵁ U.1) :=
-      (f.appLE U.1 (f ⁻¹ᵁ U.1) le_rfl).hom.toAlgebra
-    ∀ [Module.Finite Γ(X, U.1) Γ(Y, f ⁻¹ᵁ U.1)]
-      [Module.Projective Γ(X, U.1) Γ(Y, f ⁻¹ᵁ U.1)]
-      (_bas : Module.Basis (Fin n) Γ(X, U.1) Γ(Y, f ⁻¹ᵁ U.1))
-      (lam : Module.Dual Γ(X, U.1) Γ(Y, f ⁻¹ᵁ U.1)),
-      Function.Bijective (fun c : Γ(Y, f ⁻¹ᵁ U.1) => c • lam) →
-      ∃ b : Γ(Y, f ⁻¹ᵁ U.1),
-        (show Ideal Γ(Y, f ⁻¹ᵁ U.1) from
-          (different ω τ).toSubmodule.obj (op (f ⁻¹ᵁ U.1))) = Ideal.span {b} ∧
+    letI : Algebra Γ(X, U.val) Γ(Y, f ⁻¹ᵁ U.val) :=
+      (f.appLE U.val (f ⁻¹ᵁ U.val) le_rfl).hom.toAlgebra
+    ∀ [Module.Finite Γ(X, U.val) Γ(Y, f ⁻¹ᵁ U.val)]
+      [Module.Projective Γ(X, U.val) Γ(Y, f ⁻¹ᵁ U.val)]
+      (_bas : Module.Basis (Fin n) Γ(X, U.val) Γ(Y, f ⁻¹ᵁ U.val))
+      (lam : Module.Dual Γ(X, U.val) Γ(Y, f ⁻¹ᵁ U.val)),
+      Function.Bijective (fun c : Γ(Y, f ⁻¹ᵁ U.val) => c • lam) →
+      ∃ b : Γ(Y, f ⁻¹ᵁ U.val),
+        (show Ideal Γ(Y, f ⁻¹ᵁ U.val) from
+          (different ω τ).toSubmodule.obj (op (f ⁻¹ᵁ U.val))) = Ideal.span {b} ∧
         (discriminantIdeal f).ideal U =
-          Ideal.span {(Stacks.Norm.finiteLocallyFreeNorm f).app U.1 b} := by
+          Ideal.span {(Stacks.Norm.finiteLocallyFreeNorm f).app U.val b} := by
   let : Stacks.Morphisms.IsFiniteLocallyFree f :=
     (Stacks.Morphisms.isFiniteLocallyFree_iff_isFinite_flat_of_isLocallyNoetherian f).mpr
       ⟨inferInstance, inferInstance⟩
-  let : Algebra Γ(X, U.1) Γ(Y, f ⁻¹ᵁ U.1) :=
-    (f.appLE U.1 (f ⁻¹ᵁ U.1) le_rfl).hom.toAlgebra
+  let : Algebra Γ(X, U.val) Γ(Y, f ⁻¹ᵁ U.val) :=
+    (f.appLE U.val (f ⁻¹ᵁ U.val) le_rfl).hom.toAlgebra
   intro _ _ bas lam hlam
-  obtain ⟨b, hbl⟩ := hlam.surjective (finiteProjectiveTraceForm Γ(X, U.1) Γ(Y, f ⁻¹ᵁ U.1) 1)
+  obtain ⟨b, hbl⟩ := hlam.surjective (finiteProjectiveTraceForm Γ(X, U.val) Γ(Y, f ⁻¹ᵁ U.val) 1)
   exact ⟨b, different_obj_affine_eq_span_of_dualGenerator ω τ U b lam hlam hbl.symm,
     discriminantIdeal_ideal_eq_span_norm_of_dualGenerator' U (appLE_preimage_toAlgebra_eq U) b
       bas lam hlam hbl.symm⟩
@@ -487,7 +489,7 @@ end Global
 section NormOfDifferent
 
 attribute [local implicit_reducible] SheafOfModules.unit PresheafOfModules.unit
-  PresheafOfModules.presheaf TopCat.Sheaf Scheme.Modules
+  PresheafOfModules.presheaf Scheme.Modules
 
 variable {X Y : Scheme.{u}} {f : Y ⟶ X}
   [IsLocallyNoetherian X] [IsLocallyNoetherian Y] [IsFinite f] [Flat f]
@@ -517,28 +519,28 @@ theorem discriminantIdeal_eq_normIdealSheaf_differentIdealSheaf
   refine Stacks.Norm.eq_normIdealSheaf_of_forall_exists f _ _ fun x ↦ ?_
   obtain ⟨W, hxW, hW⟩ := Stacks.Divisors.hasTrivializingTargetCover_of_isFinite f ω.sheaf x
   obtain ⟨U, hxU, hUW, hfree⟩ := Stacks.Norm.exists_affineOpens_mem_le_free f x W hxW
-  have hle : f ⁻¹ᵁ U.1 ≤ f ⁻¹ᵁ W := f.preimage_mono hUW
+  have hle : f ⁻¹ᵁ U.val ≤ f ⁻¹ᵁ W := f.preimage_mono hUW
   let s := Stacks.Divisors.normChartSourceGenerator f ω.sheaf ⟨W, hW⟩
-  let m : Γ(ω.sheaf, f ⁻¹ᵁ U.1) := ω.sheaf.val.restrictₛₗ (homOfLE hle).op s.1
+  let m : Γ(ω.sheaf, f ⁻¹ᵁ U.val) := ω.sheaf.val.restrictₛₗ (homOfLE hle).op s.val
   have hfp := Stacks.Norm.module_finite_and_projective_sections f U
-  have key : ∀ i : Algebra Γ(X, U.1) Γ(Y, f ⁻¹ᵁ U.1), i = (f.app U.1).hom.toAlgebra →
-      @Module.Finite Γ(X, U.1) Γ(Y, f ⁻¹ᵁ U.1) _ _ i.toModule ∧
-        @Module.Projective Γ(X, U.1) _ Γ(Y, f ⁻¹ᵁ U.1) _ i.toModule ∧
-        @Module.Free Γ(X, U.1) Γ(Y, f ⁻¹ᵁ U.1) _ _ i.toModule := by
+  have key : ∀ i : Algebra Γ(X, U.val) Γ(Y, f ⁻¹ᵁ U.val), i = (f.app U.val).hom.toAlgebra →
+      @Module.Finite Γ(X, U.val) Γ(Y, f ⁻¹ᵁ U.val) _ _ i.toModule ∧
+        @Module.Projective Γ(X, U.val) _ Γ(Y, f ⁻¹ᵁ U.val) _ i.toModule ∧
+        @Module.Free Γ(X, U.val) Γ(Y, f ⁻¹ᵁ U.val) _ _ i.toModule := by
     rintro i rfl
     exact ⟨hfp.1, hfp.2, hfree⟩
-  let : Algebra Γ(X, U.1) Γ(Y, f ⁻¹ᵁ U.1) := (f.appLE U.1 (f ⁻¹ᵁ U.1) le_rfl).hom.toAlgebra
+  let : Algebra Γ(X, U.val) Γ(Y, f ⁻¹ᵁ U.val) := (f.appLE U.val (f ⁻¹ᵁ U.val) le_rfl).hom.toAlgebra
   obtain ⟨h₁, h₂, h₃⟩ := key _ (appLE_preimage_toAlgebra_eq U)
-  let bas := (Module.Free.chooseBasis Γ(X, U.1) Γ(Y, f ⁻¹ᵁ U.1)).reindex (Fintype.equivFin _)
+  let bas := (Module.Free.chooseBasis Γ(X, U.val) Γ(Y, f ⁻¹ᵁ U.val)).reindex (Fintype.equivFin _)
   let V : Y.affineOpens := Stacks.Norm.preimageAffineOpen f U
-  let eω : Γ(ω.sheaf, f ⁻¹ᵁ U.1) ≃ₗ[Γ(Y, f ⁻¹ᵁ U.1)]
-      Module.Dual Γ(X, U.1) Γ(Y, f ⁻¹ᵁ U.1) :=
-    (ω.localEquiv U V le_rfl (selfFactorization Γ(X, U.1) Γ(Y, f ⁻¹ᵁ U.1))).trans
+  let eω : Γ(ω.sheaf, f ⁻¹ᵁ U.val) ≃ₗ[Γ(Y, f ⁻¹ᵁ U.val)]
+      Module.Dual Γ(X, U.val) Γ(Y, f ⁻¹ᵁ U.val) :=
+    (ω.localEquiv U V le_rfl (selfFactorization Γ(X, U.val) Γ(Y, f ⁻¹ᵁ U.val))).trans
       selfFactorizationDualEquiv
-  have hlam : Function.Bijective (fun c : Γ(Y, f ⁻¹ᵁ U.1) => c • eω m) := by
-    rw [show (fun c : Γ(Y, f ⁻¹ᵁ U.1) => c • eω m) = eω ∘ (fun c => c • m) from
+  have hlam : Function.Bijective (fun c : Γ(Y, f ⁻¹ᵁ U.val) => c • eω m) := by
+    rw [show (fun c : Γ(Y, f ⁻¹ᵁ U.val) => c • eω m) = eω ∘ (fun c => c • m) from
       funext fun c ↦ (eω.map_smul c m).symm]
-    exact eω.bijective.comp (s.2 (f ⁻¹ᵁ U.1) hle)
+    exact eω.bijective.comp (s.property (f ⁻¹ᵁ U.val) hle)
   obtain ⟨b, hb₁, hb₂⟩ :=
     exists_different_obj_affine_eq_span_and_discriminantIdeal_eq_span_norm ω τ U bas (eω m) hlam
   exact ⟨U, b, hxU, (differentIdealSheaf_ideal ω τ V).trans hb₁, hb₂⟩

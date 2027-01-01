@@ -43,10 +43,10 @@ namespace Stacks.CubeOpenAtUnit
 @[sga "3 VIB 11.3" "special case"]
 theorem flat_baseSectionHom {R : Type u} [CommRing R] {X : Scheme.{u}}
     (g : X ⟶ Spec (.of R)) [Flat g] (U : X.affineOpens) :
-    (Stacks.Coherent.baseSectionHom R g U.1).Flat := by
-  have hle : U.1 ≤ g ⁻¹ᵁ ⊤ := le_top
-  have heq : Stacks.Coherent.baseSectionHom R g U.1 =
-      (g.appLE ⊤ U.1 hle).hom.comp (Scheme.ΓSpecIso (.of R)).inv.hom := by
+    (Stacks.Coherent.baseSectionHom R g U.val).Flat := by
+  have hle : U.val ≤ g ⁻¹ᵁ ⊤ := le_top
+  have heq : Stacks.Coherent.baseSectionHom R g U.val =
+      (g.appLE ⊤ U.val hle).hom.comp (Scheme.ΓSpecIso (.of R)).inv.hom := by
     simp only [Stacks.Coherent.baseSectionHom, Scheme.Hom.appLE, CommRingCat.hom_comp]
     rfl
   rw [heq]
@@ -72,49 +72,49 @@ theorem flat_stalk_of_isFiniteLocallyFreeOfRank_one
     [hfree : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank (C := X.Opens)
       (J := Opens.grothendieckTopology X) N 1]
     {U : X.Opens} (hU : IsAffineOpen U) (y : U) :
-    letI := Stacks.ModuleStalkSpecialization.sectionsStalkModule N y.2
-    Module.Flat Γ(X, U) (N.presheaf.stalk y.1) := by
-  let := Stacks.ModuleStalkSpecialization.stalkModule N y.1
-  let := Stacks.ModuleStalkSpecialization.sectionsStalkModule N y.2
-  let := (X.presheaf.germ U y.1 y.2).hom.toAlgebra
-  have := Stacks.ModuleStalkSpecialization.isScalarTower_sectionsStalk N y.2
-  have : Module.Free (X.presheaf.stalk y.1) (N.presheaf.stalk y.1) :=
-    AlgebraicGeometry.SheafOfModules.free_stalk_of_isFiniteLocallyFreeOfRank N 1 y.1
-  have : IsLocalization.AtPrime (X.presheaf.stalk y.1) (hU.primeIdealOf y).asIdeal :=
+    letI := Stacks.ModuleStalkSpecialization.sectionsStalkModule N y.property
+    Module.Flat Γ(X, U) (N.presheaf.stalk y.val) := by
+  let := Stacks.ModuleStalkSpecialization.stalkModule N y.val
+  let := Stacks.ModuleStalkSpecialization.sectionsStalkModule N y.property
+  let := (X.presheaf.germ U y.val y.property).hom.toAlgebra
+  have := Stacks.ModuleStalkSpecialization.isScalarTower_sectionsStalk N y.property
+  have : Module.Free (X.presheaf.stalk y.val) (N.presheaf.stalk y.val) :=
+    AlgebraicGeometry.SheafOfModules.free_stalk_of_isFiniteLocallyFreeOfRank N 1 y.val
+  have : IsLocalization.AtPrime (X.presheaf.stalk y.val) (hU.primeIdealOf y).asIdeal :=
     hU.isLocalization_stalk y
-  have : Module.Flat Γ(X, U) (X.presheaf.stalk y.1) :=
+  have : Module.Flat Γ(X, U) (X.presheaf.stalk y.val) :=
     IsLocalization.flat _ (hU.primeIdealOf y).asIdeal.primeCompl
-  exact Module.Flat.trans Γ(X, U) (X.presheaf.stalk y.1) (N.presheaf.stalk y.1)
+  exact Module.Flat.trans Γ(X, U) (X.presheaf.stalk y.val) (N.presheaf.stalk y.val)
 
 /-- The sections of a finite locally free module of rank one over an affine open `U` form a flat
 `Γ(X, U)`-module. -/
 theorem flat_sections_of_isFiniteLocallyFreeOfRank_one
     [hfree : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank (C := X.Opens)
       (J := Opens.grothendieckTopology X) N 1]
-    (U : X.affineOpens) : Module.Flat Γ(X, U.1) Γ(N, U.1) := by
+    (U : X.affineOpens) : Module.Flat Γ(X, U.val) Γ(N, U.val) := by
   have : N.IsQuasicoherent := by
     obtain ⟨q, hq, -⟩ := hfree.exists_isFiniteLocallyFreeOfRankData
     have := hq
     exact q.quasiCoherentData.isQuasicoherent
-  have hU := U.2
-  refine Module.flat_of_localized_maximal (R := Γ(X, U.1)) (M := Γ(N, U.1))
+  have hU := U.property
+  refine Module.flat_of_localized_maximal (R := Γ(X, U.val)) (M := Γ(N, U.val))
     fun P hP => ?_
   obtain ⟨y, hy⟩ := (ConcreteCategory.bijective_of_isIso
-    (Scheme.forgetToTop.map hU.isoSpec.hom)).2 (⟨P, hP.isPrime⟩ : PrimeSpectrum Γ(X, U.1))
+    (Scheme.forgetToTop.map hU.isoSpec.hom)).2 (⟨P, hP.isPrime⟩ : PrimeSpectrum Γ(X, U.val))
   obtain rfl : P = (hU.primeIdealOf y).asIdeal := congrArg PrimeSpectrum.asIdeal hy.symm
-  let := Stacks.ModuleStalkSpecialization.sectionsStalkModule N y.2
+  let := Stacks.ModuleStalkSpecialization.sectionsStalkModule N y.property
   have : IsLocalizedModule (hU.primeIdealOf y).asIdeal.primeCompl
-      (Stacks.ModuleStalkSpecialization.germₗ N y.2) :=
-    Stacks.ModuleStalkSpecialization.isLocalizedModule_germₗ N hU y.2
+      (Stacks.ModuleStalkSpecialization.germₗ N y.property) :=
+    Stacks.ModuleStalkSpecialization.isLocalizedModule_germₗ N hU y.property
   have := flat_stalk_of_isFiniteLocallyFreeOfRank_one N hU y
   exact Module.Flat.of_linearEquiv (IsLocalizedModule.iso (hU.primeIdealOf y).asIdeal.primeCompl
-    (Stacks.ModuleStalkSpecialization.germₗ N y.2))
+    (Stacks.ModuleStalkSpecialization.germₗ N y.property))
 
 /-- The sections of an invertible module over an affine open `U` form a flat `Γ(X, U)`-module:
 an invertible module is finite locally free of rank one. -/
 theorem flat_sections_of_isInvertible
     [Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property N]
-    (U : X.affineOpens) : Module.Flat Γ(X, U.1) Γ(N, U.1) :=
+    (U : X.affineOpens) : Module.Flat Γ(X, U.val) Γ(N, U.val) :=
   @flat_sections_of_isFiniteLocallyFreeOfRank_one X N
     (isFiniteLocallyFreeOfRank_one_of_isInvertible N) U
 

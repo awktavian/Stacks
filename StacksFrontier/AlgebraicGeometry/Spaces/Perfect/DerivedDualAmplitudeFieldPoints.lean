@@ -43,6 +43,17 @@ All names are in the namespace `AlgebraicGeometry.Space`.
 * [Stacks Project, Tag 08JJ](https://stacks.math.columbia.edu/tag/08JJ)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteColimits_representedAffineAssociated
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_representedAffineAssociated
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CochainComplex.DerivedExtensionScalars
@@ -50,11 +61,6 @@ open CategoryTheory CategoryTheory.Limits CochainComplex.DerivedExtensionScalars
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
@@ -110,13 +116,13 @@ complex of finite projective modules in degrees `≥ m`. -/
 theorem exists_mem_basicOpen_isStrictlyGE_model_of_forall_fieldValuedPoint_isGE
     {Y : AlgebraicSpaces B S hS}
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)))
-    (W : SmallEtale B S hS Y.1) [IsAffine (chartScheme W)]
+    (W : SmallEtale B S hS Y.obj) [IsAffine (chartScheme W)]
     (M : DerivedCategory (ModuleCat.{u} Γ(chartScheme W, ⊤)))
     (hM : StacksDraft.Perfect.IsPerfect M)
     (eW : (smallEtaleDerivedModulePullback B S hS (chartToSpace B S hS Y W)).obj E ≅
-      (representedAffineDerivedAssociated B S hS ((SmallEtale.toOver B S hS Y.1).obj W)).obj M)
+      (representedAffineDerivedAssociated B S hS ((SmallEtale.toOver B S hS Y.obj).obj W)).obj M)
     (m : ℤ)
-    (h : ∀ p : FieldValuedPoint B S hS Y.1,
+    (h : ∀ p : FieldValuedPoint B S hS Y.obj,
       ((smallEtaleDerivedModulePullback B S hS p.toSpace).obj E).IsGE m)
     (w : chartScheme W) :
     ∃ f : Γ(chartScheme W, ⊤), w ∈ (chartScheme W).basicOpen f ∧
@@ -128,11 +134,11 @@ theorem exists_mem_basicOpen_isStrictlyGE_model_of_forall_fieldValuedPoint_isGE
             Nonempty (DerivedCategory.Q.obj P ≅
               (totalDerivedExtensionScalars.{u, u, u}
                 (algebraMap Γ(chartScheme W, ⊤) S')).functor.obj M) := by
-  let T := (SmallEtale.toOver B S hS Y.1).obj W
+  let T := (SmallEtale.toOver B S hS Y.obj).obj W
   let r := schemePointRepresentative B S hS T w
   let q := FieldValuedPoint.map B S hS (yoneda.obj T) (chartToSpace B S hS Y W).hom r
   have hq : q.toSpace = representedSpaceMap B S hS r.siteHom ≫ chartToSpace B S hS Y W :=
-    ObjectProperty.hom_ext _ (fieldMorphism_map_yoneda B S hS Y.1 _ r)
+    ObjectProperty.hom_ext _ (fieldMorphism_map_yoneda B S hS Y.obj _ r)
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj r.siteObject) :=
     inferInstanceAs (IsAffine (Spec (CommRingCat.of r.carrier)))
   let φ := (Scheme.Hom.appTop (B.inclusion.map r.siteHom.left)).hom
@@ -181,11 +187,11 @@ chart `D(f)` of `W` is isomorphic to a bounded complex of retracts of finite fre
 concentrated in degrees `≥ m`. -/
 theorem exists_isStrictlyGE_model_openChart_basicOpen {Y : AlgebraicSpaces B S hS}
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)))
-    (W : SmallEtale B S hS Y.1) [IsAffine (chartScheme W)]
+    (W : SmallEtale B S hS Y.obj) [IsAffine (chartScheme W)]
     (M : DerivedCategory (ModuleCat.{u} Γ(chartScheme W, ⊤)))
     (hM : StacksDraft.Perfect.IsPerfect M)
     (eW : (smallEtaleDerivedModulePullback B S hS (chartToSpace B S hS Y W)).obj E ≅
-      (representedAffineDerivedAssociated B S hS ((SmallEtale.toOver B S hS Y.1).obj W)).obj M)
+      (representedAffineDerivedAssociated B S hS ((SmallEtale.toOver B S hS Y.obj).obj W)).obj M)
     (m : ℤ) (f : Γ(chartScheme W, ⊤))
     (hall : ∀ (S' : Type u) [CommRing S'] [Algebra Γ(chartScheme W, ⊤) S']
         [IsLocalization.Away f S'],
@@ -196,18 +202,18 @@ theorem exists_isStrictlyGE_model_openChart_basicOpen {Y : AlgebraicSpaces B S h
               (totalDerivedExtensionScalars.{u, u, u}
                 (algebraMap Γ(chartScheme W, ⊤) S')).functor.obj M)) :
     ∃ P : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS
-        (chartSpace B S hS Y (openChart B S hS Y.1 W ((chartScheme W).basicOpen f))))) ℤ,
+        (chartSpace B S hS Y (openChart B S hS Y.obj W ((chartScheme W).basicOpen f))))) ℤ,
       (∀ j, IsRetractOfFiniteFree (SheafOfModules.unit (ringedToposStructureRingSheaf B S hS
-        (chartSpace B S hS Y (openChart B S hS Y.1 W ((chartScheme W).basicOpen f))))) (P.X j)) ∧
+        (chartSpace B S hS Y (openChart B S hS Y.obj W ((chartScheme W).basicOpen f))))) (P.X j)) ∧
       {i : ℤ | ¬ IsZero (P.X i)}.Finite ∧ P.IsStrictlyGE m ∧
       Nonempty ((smallEtaleDerivedModulePullback B S hS (chartToSpace B S hS Y
-        (openChart B S hS Y.1 W ((chartScheme W).basicOpen f)))).obj E ≅
+        (openChart B S hS Y.obj W ((chartScheme W).basicOpen f)))).obj E ≅
           DerivedCategory.Q.obj P) := by
   let O := (chartScheme W).basicOpen f
-  let T := (SmallEtale.toOver B S hS Y.1).obj W
+  let T := (SmallEtale.toOver B S hS Y.obj).obj W
   let g := openSubHom T O
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj (openSub T O)) :=
-    isAffine_chartScheme_openChart_basicOpen B S hS Y.1 W inferInstance f
+    isAffine_chartScheme_openChart_basicOpen B S hS Y.obj W inferInstance f
   let ψ := (Scheme.Hom.appTop (B.inclusion.map g.left)).hom
   obtain ⟨eD⟩ := nonempty_smallEtaleDerivedModulePullback_representedAffineDerivedAssociated_iso
     g (totalDerivedExtensionScalars.{u, u, u} ψ) M hM
@@ -216,10 +222,10 @@ theorem exists_isStrictlyGE_model_openChart_basicOpen {Y : AlgebraicSpaces B S h
       (toScheme_map_openSubHom B S hS T O)
   obtain ⟨P', b, hge, hle, hfin, hproj, ⟨eP⟩⟩ := hall Γ(O, ⊤)
   let Φ₀ := representedAffineAssociated B S hS (openSub T O)
-  have hchart : chartToSpace B S hS Y (openChart B S hS Y.1 W O) =
+  have hchart : chartToSpace B S hS Y (openChart B S hS Y.obj W O) =
       representedSpaceMap B S hS g ≫ chartToSpace B S hS Y W := rfl
   let e : (smallEtaleDerivedModulePullback B S hS (chartToSpace B S hS Y
-      (openChart B S hS Y.1 W O))).obj E ≅
+      (openChart B S hS Y.obj W O))).obj E ≅
       DerivedCategory.Q.obj ((Φ₀.mapHomologicalComplex (ComplexShape.up ℤ)).obj P') :=
     ((smallEtaleDerivedModulePullbackCompIso B S hS (representedSpaceMap B S hS g)
         (chartToSpace B S hS Y W)).app E).symm ≪≫
@@ -254,8 +260,8 @@ algebraic space and `E ∈ D(𝒪_Y)` perfect such that `Ly^*E ∈ D^{≥ m}` fo
 point `y : Spec k ⟶ Y`. Then the dual `E^∨ = R𝓗om(E, 𝒪_Y)` lies in `D^{≤ -m}`. -/
 theorem isLE_smallEtaleDerivedDual_of_forall_fieldValuedPoint_isGE (Y : AlgebraicSpaces B S hS)
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)))
-    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.1 Y.2) E) (m : ℤ)
-    (h : ∀ p : FieldValuedPoint B S hS Y.1,
+    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.obj Y.property) E) (m : ℤ)
+    (h : ∀ p : FieldValuedPoint B S hS Y.obj,
       ((smallEtaleDerivedModulePullback B S hS p.toSpace).obj E).IsGE m) :
     (smallEtaleDerivedDual B S hS Y E).IsLE (-m) := by
   refine isLE_of_forall_covering_isLE_smallEtaleDerivedModulePullback_chartToSpace _ (-m)
@@ -273,12 +279,12 @@ theorem isLE_smallEtaleDerivedDual_of_forall_fieldValuedPoint_isGE (Y : Algebrai
     intro z
     obtain ⟨O, hO, hzO, -⟩ := (TopologicalSpace.Opens.isBasis_iff_nbhd.mp
       (chartScheme U).isBasis_affineOpens) (TopologicalSpace.Opens.mem_top z)
-    let W := openChart B S hS Y.1 U O
+    let W := openChart B S hS Y.obj U O
     have : IsAffine (chartScheme W) := hO
-    have : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj W)) :=
+    have : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj W)) :=
       hO
     obtain ⟨M, hM, ⟨eW⟩⟩ := exists_isPerfect_iso_representedAffineDerivedAssociated
-      ((SmallEtale.toOver B S hS Y.1).obj W)
+      ((SmallEtale.toOver B S hS Y.obj).obj W)
       ((smallEtaleDerivedModulePullback B S hS (chartToSpace B S hS Y W)).obj E)
       (isPerfect_smallEtaleDerivedModulePullback (chartToSpace B S hS Y W) E hE)
     let w : chartScheme W := ⟨z, hzO⟩
@@ -286,9 +292,9 @@ theorem isLE_smallEtaleDerivedDual_of_forall_fieldValuedPoint_isGE (Y : Algebrai
       exists_mem_basicOpen_isStrictlyGE_model_of_forall_fieldValuedPoint_isGE E W M hM eW m h w
     obtain ⟨P, hP, hbdd, hge, he⟩ :=
       exists_isStrictlyGE_model_openChart_basicOpen E W M hM eW m f hall
-    let g := openChartInclusion B S hS Y.1 W ((chartScheme W).basicOpen f) ≫
-      openChartInclusion B S hS Y.1 U O
-    refine ⟨openChart B S hS Y.1 W ((chartScheme W).basicOpen f), g,
+    let g := openChartInclusion B S hS Y.obj W ((chartScheme W).basicOpen f) ≫
+      openChartInclusion B S hS Y.obj U O
+    refine ⟨openChart B S hS Y.obj W ((chartScheme W).basicOpen f), g,
       ⟨_, 𝟙 _, g, ⟨P, hP, hbdd, hge, he⟩, Category.id_comp g⟩, ⟨⟨w, hw⟩, ?_⟩⟩
     rw [Functor.map_comp, Functor.map_comp, toScheme_map_toOver_map_openChartInclusion,
       toScheme_map_toOver_map_openChartInclusion]

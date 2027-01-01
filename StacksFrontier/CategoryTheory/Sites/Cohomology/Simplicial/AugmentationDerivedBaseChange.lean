@@ -70,7 +70,7 @@ morphism of sites, so nothing is assumed here beyond the data `A_• ⟶ B_•`.
 simplicial sheaves of rings through `sheafCompose _ (forget₂ CommRingCat RingCat)`. This is the
 Stacks Project's standing convention for a sheaf of rings on a site — it is the convention under
 which this development formalises a ringed site and a ringed topos
-(`AlgebraicGeometry.RingedSite`, `AlgebraicGeometry.RingedTopos`, tagged 03AD and 01D3), and the
+(`AlgebraicGeometry.RingedSite`, `AlgebraicGeometry.RingedSite`, tagged 03AD and 01D3), and the
 one the `Lπ_!` of [Stacks, Tag 09CY] is built under. It is not a weakening introduced here: the
 flatness theory that the derived pullback of [Stacks, Tag 06YY] rests on is stated for
 `CommRingCat`-valued structure sheaves throughout.
@@ -108,7 +108,7 @@ carries `CommShift ℤ` and `IsTriangulated` instances — which is what
 **Universes.** The site, its morphisms, the sections of the sheaves of rings and the sections of
 the modules all lie in one universe `u`, and `C` is small. That is forced by
 `Stacks.Cohomology.derivedCoefficientChange`, which is stated at
-`AlgebraicGeometry.RingedTopos.{u, u, u}` because the derived pullback of ringed topoi is;
+`AlgebraicGeometry.RingedSite.{u, u, u}` because the derived pullback of ringed topoi is;
 `Δ` contributes nothing, `SimplexCategory` being a `Type` with `Type`-valued homs.
 
 ## References
@@ -258,14 +258,6 @@ instance equivSheafOfModulesPinned_functor_additive
     (equivSheafOfModulesPinned J A).functor
   exact Functor.additive_of_preservesBinaryBiproducts _
 
-/-- The inverse of `equivSheafOfModulesPinned` is additive. -/
-instance equivSheafOfModulesPinned_inverse_additive
-    (A : SimplicialObject (Sheaf J CommRingCat.{u})) :
-    (equivSheafOfModulesPinned J A).inverse.Additive := by
-  have := preservesBinaryBiproducts_of_preservesBinaryProducts
-    (equivSheafOfModulesPinned J A).inverse
-  exact Functor.additive_of_preservesBinaryBiproducts _
-
 /-- **`- ⊗^𝐋_{A_•} B_• : D(A_•) ⟶ D(B_•)`**, derived extension of scalars along a homomorphism
 `A_• ⟶ B_•` of simplicial sheaves of commutative rings, written on sheaves of modules over the
 associated sheaves of rings on `Δ × C`. It is the derived pullback of [Stacks, Tag 06YY] along
@@ -283,7 +275,8 @@ def derivedSimplicialBaseChange {A B : SimplicialObject (Sheaf J CommRingCat.{u}
 
 open Stacks.Cohomology.DerivedPullbackOnRingedTopoi in
 /-- `derivedSimplicialBaseChange` commutes with the shift by `ℤ`. -/
-instance derivedSimplicialBaseChange_commShift
+@[instance_reducible]
+def derivedSimplicialBaseChange_commShift
     {A B : SimplicialObject (Sheaf J CommRingCat.{u})} (f : A ⟶ B) :
     (derivedSimplicialBaseChange J f).CommShift ℤ :=
   derivedPullbackCommShift.{u}
@@ -291,15 +284,19 @@ instance derivedSimplicialBaseChange_commShift
       (projectionTopology C J) (simplicialCommRingSheafMap J f))
     (Functor.isMorphismOfSites_id _)
 
+attribute [local instance] Stacks.SimplicialModules.derivedSimplicialBaseChange_commShift
+
 open Stacks.Cohomology.DerivedPullbackOnRingedTopoi in
 /-- `derivedSimplicialBaseChange` is a triangulated functor. -/
-instance derivedSimplicialBaseChange_isTriangulated
+theorem derivedSimplicialBaseChange_isTriangulated
     {A B : SimplicialObject (Sheaf J CommRingCat.{u})} (f : A ⟶ B) :
     (derivedSimplicialBaseChange J f).IsTriangulated :=
   derivedPullback_isTriangulated_of_isMorphismOfSites.{u}
     (AlgebraicGeometry.RingedToposSiteHom.coefficientChange.{u, u, u}
       (projectionTopology C J) (simplicialCommRingSheafMap J f))
     (Functor.isMorphismOfSites_id _)
+
+attribute [local instance] Stacks.SimplicialModules.derivedSimplicialBaseChange_isTriangulated
 
 /-! ### `- ⊗^𝐋_{A_•} O` at an augmentation, with `D(π^{-1}O)` as sheaves of modules -/
 
@@ -320,7 +317,8 @@ def derivedBaseChangeToProjectionRing {A : SimplicialObject (Sheaf J CommRingCat
 
 open Stacks.Cohomology.DerivedPullbackOnRingedTopoi in
 /-- `derivedBaseChangeToProjectionRing` commutes with the shift by `ℤ`. -/
-instance derivedBaseChangeToProjectionRing_commShift
+@[instance_reducible]
+def derivedBaseChangeToProjectionRing_commShift
     {A : SimplicialObject (Sheaf J CommRingCat.{u})}
     {O : Sheaf J CommRingCat.{u}} (ε : A ⟶ (Functor.const SimplexCategoryᵒᵖ).obj O) :
     (derivedBaseChangeToProjectionRing J ε).CommShift ℤ :=
@@ -329,9 +327,11 @@ instance derivedBaseChangeToProjectionRing_commShift
       (projectionTopology C J) (augmentationCommRingMap J ε))
     (Functor.isMorphismOfSites_id _)
 
+attribute [local instance] Stacks.SimplicialModules.derivedBaseChangeToProjectionRing_commShift
+
 open Stacks.Cohomology.DerivedPullbackOnRingedTopoi in
 /-- `derivedBaseChangeToProjectionRing` is a triangulated functor. -/
-instance derivedBaseChangeToProjectionRing_isTriangulated
+theorem derivedBaseChangeToProjectionRing_isTriangulated
     {A : SimplicialObject (Sheaf J CommRingCat.{u})}
     {O : Sheaf J CommRingCat.{u}} (ε : A ⟶ (Functor.const SimplexCategoryᵒᵖ).obj O) :
     (derivedBaseChangeToProjectionRing J ε).IsTriangulated :=
@@ -339,6 +339,8 @@ instance derivedBaseChangeToProjectionRing_isTriangulated
     (AlgebraicGeometry.RingedToposSiteHom.coefficientChange.{u, u, u}
       (projectionTopology C J) (augmentationCommRingMap J ε))
     (Functor.isMorphismOfSites_id _)
+
+attribute [local instance] Stacks.SimplicialModules.derivedBaseChangeToProjectionRing_isTriangulated
 
 /-- **Derived extension of scalars along an augmentation of a simplicial sheaf of rings:**
 `- ⊗^𝐋_{A_•} O : D(A_•) ⟶ D(π^{-1}O)`, the first factor of the functor `Lπ_!` of

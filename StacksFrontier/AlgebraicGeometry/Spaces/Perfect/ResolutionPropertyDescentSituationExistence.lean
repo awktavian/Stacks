@@ -59,6 +59,9 @@ section.
 * [Stacks Project, Tag 0610](https://stacks.math.columbia.edu/tag/0610)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
@@ -90,8 +93,8 @@ being finite over `X`, and `j(V)` is a quasi-compact open subspace, so Stacks 08
 ((2) implies (3)) provides the finite type quasi-coherent sheaf of ideals `ℐ` with
 `|V(ℐ)| = |Y| ∖ |j(V)|`. Finally `π_* 𝒪_Y` is of finite presentation by Stacks 0610. -/
 theorem exists_eq_chart_isFinitePresentation (X : AlgebraicSpaces B S hS)
-    (hqc : IsQuasiCompactSpace B S hS X.1) (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
-    (V : BigFppfOver B S hS) (φ : yoneda.obj V ⟶ X.1)
+    (hqc : IsQuasiCompactSpace B S hS X.obj) (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
+    (V : BigFppfOver B S hS) (φ : yoneda.obj V ⟶ X.obj)
     (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V))
     (hφs : IsSurjective B S hS φ) (hφe : IsEtale B S hS φ) :
     ∃ (sit : ResolutionPropertyDescentSituation B S hS hZ X hqc hqs) (e : sit.V = V),
@@ -104,21 +107,23 @@ theorem exists_eq_chart_isFinitePresentation (X : AlgebraicSpaces B S hS)
   classical
   have hVa := isAlgebraicSpace_yoneda B S hS V
   -- `φ` is quasi-finite, separated and locally of finite presentation
-  have hφsep : IsSeparated B S hS φ := isSeparated_of_isEtale_of_isAffine B S hS X.2 V hV φ hφe
+  have hφsep : IsSeparated B S hS φ :=
+    isSeparated_of_isEtale_of_isAffine B S hS X.property V hV φ hφe
   have hφqc : IsQuasiCompact B S hS φ :=
-    isQuasiCompact_of_isQuasiCompactSpace B S hS hZ X.2 hqs
+    isQuasiCompact_of_isQuasiCompactSpace B S hS hZ X.property hqs
       (isQuasiCompactSpace_yoneda_of_isAffine B S hS V hV) φ
-  have hφqf : IsQuasiFinite B S hS φ := ⟨isLocallyQuasiFinite_of_isEtale B S hS X.2 hφe, hφqc⟩
+  have hφqf : IsQuasiFinite B S hS φ := ⟨isLocallyQuasiFinite_of_isEtale B S hS X.property
+      hφe, hφqc⟩
   have hφlfp : IsLocallyOfFinitePresentation B S hS φ :=
     isLocallyOfFinitePresentation_of_isEtale B S hS hφe
   -- Stacks 0874
   obtain ⟨T, j, π, hT, hj, -, hπfin, hπfp, hfac⟩ :=
     exists_isOpenImmersion_isFinitePresentation_of_isQuasiFinite
       (fun g hX' hY' hg hqc' hqs' => exists_integralFiniteSystem_of_isFinite B S hS g hX' hY' hg
-        hqc' hqs') φ hVa X.2 hφqf hφsep hqc hqs hφlfp
+        hqc' hqs') φ hVa X.property hφqf hφsep hqc hqs hφlfp
   let Y : AlgebraicSpaces B S hS := ⟨T, hT⟩
   have hYqc : IsQuasiCompactSpace B S hS T :=
-    isQuasiCompactSpace_source_of_isQuasiCompact B S hS X.2 hqc hπfp.2.1
+    isQuasiCompactSpace_source_of_isQuasiCompact B S hS X.property hqc hπfp.2.1
   have hYqs : IsAbsolutelyQuasiSeparated B S hS hZ T :=
     isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ hT hqs hπfp.2.2
   -- Stacks 0855, for the quasi-compact open subspace `j(V)`
@@ -176,7 +181,7 @@ space `X` over `S` there is a situation of Stacks 0GUY in which the finite morph
 `𝒪_X`-module, both for `AlgebraicGeometry.Space.smallBaseChangeModulePushforward` and for
 `AlgebraicGeometry.Space.pushforwardStructureModule`. -/
 theorem exists_isFinitePresentation (X : AlgebraicSpaces B S hS)
-    (hqc : IsQuasiCompactSpace B S hS X.1) (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) :
+    (hqc : IsQuasiCompactSpace B S hS X.obj) (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj) :
     ∃ sit : ResolutionPropertyDescentSituation B S hS hZ X hqc hqs,
       IsFinitePresentation B S hS sit.π ∧
       ((smallBaseChangeModulePushforward B S hS sit.πHom

@@ -107,7 +107,7 @@ theorem sectionTensorFreeTerminalEquiv_comp (I : Type (max u v r))
     (g : N ⟶ N') (i : I) :
     sectionTensorFreeTerminalEquiv hZ I N' (φ ≫ g) i =
       g.val.app (op Z) (sectionTensorFreeTerminalEquiv hZ I N φ i) := by
-  show (((sectionTensorSheafAdjunction.{u, v, r, v} O).homEquiv _ N' (φ ≫ g)).hom
+  change (((sectionTensorSheafAdjunction.{u, v, r, v} O).homEquiv _ N' (φ ≫ g)).hom
     (Finsupp.single i 1)).val (op Z) = _
   rw [Adjunction.homEquiv_naturality_right]
   rfl
@@ -170,18 +170,18 @@ def freeSectionModuleCover (M : ModuleCat.{max u r v} (GlobalFunctionRing O)) :
 def freeSectionModuleRelations (M : ModuleCat.{max u r v} (GlobalFunctionRing O)) :
     freeSectionModule O (ULift.{max u v r} (LinearMap.ker (freeSectionModuleCover M).hom)) ⟶
       freeSectionModule O (ULift.{max u v r} M) :=
-  ModuleCat.ofHom (Finsupp.linearCombination (GlobalFunctionRing O) (fun k => k.down.1))
+  ModuleCat.ofHom (Finsupp.linearCombination (GlobalFunctionRing O) (fun k => k.down.val))
 
 omit [HasWeakSheafify J AddCommGrpCat] [J.WEqualsLocallyBijective AddCommGrpCat] in
 /-- The relations map composed with the canonical surjection onto `M` is zero. -/
 theorem freeSectionModuleRelations_comp_cover (M : ModuleCat.{max u r v} (GlobalFunctionRing O)) :
     freeSectionModuleRelations M ≫ freeSectionModuleCover M = 0 := by
   refine ModuleCat.hom_ext (Finsupp.lhom_ext' fun k => LinearMap.ext fun a => ?_)
-  have h : (freeSectionModuleRelations M).hom (Finsupp.single k a) = a • k.down.1 :=
+  have h : (freeSectionModuleRelations M).hom (Finsupp.single k a) = a • k.down.val :=
     Finsupp.linearCombination_single _ _ _
-  show (freeSectionModuleCover M).hom ((freeSectionModuleRelations M).hom
+  change (freeSectionModuleCover M).hom ((freeSectionModuleRelations M).hom
     (Finsupp.single k a)) = 0
-  rw [h, map_smul, LinearMap.mem_ker.1 k.down.2, smul_zero]
+  rw [h, map_smul, LinearMap.mem_ker.1 k.down.property, smul_zero]
 
 /-- **A module over the global functions is the cokernel of a map of free modules.** -/
 def isColimitFreeSectionModuleCover (M : ModuleCat.{max u r v} (GlobalFunctionRing O)) :

@@ -40,31 +40,33 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) {X Y : Algeb
 
 /-- **Isomorphic extensions have the same class on the model.** -/
 theorem modelExtClass_eq_of_iso
-    {M : SheafOfModules.{u} ((sheafCompose (SmallEtale.topology B S hS X.1)
-      (forget₂ CommRingCat.{u} RingCat.{u})).obj (structureSheaf B S hS X.1 X.2))}
-    {P Q : AlgebraExtension (J := SmallEtale.topology B S hS X.1) (inverseImageBaseMap B S hS f) M}
+    {M : SheafOfModules.{u} ((sheafCompose (SmallEtale.topology B S hS X.obj)
+      (forget₂ CommRingCat.{u} RingCat.{u})).obj (structureSheaf B S hS X.obj X.property))}
+    {P Q : AlgebraExtension (J :=
+        SmallEtale.topology B S hS X.obj) (inverseImageBaseMap B S hS f) M}
     (e : P ≅ Q) : modelExtClass B S hS P = modelExtClass B S hS Q :=
-  extClass_eq_of_iso (J := smallEtaleModelTopology B S hS X.1)
-    ((siteRestriction (smallEtaleModelTopology B S hS X.1) (modelEquiv B S hS X)
+  extClass_eq_of_iso (J := smallEtaleModelTopology B S hS X.obj)
+    ((siteRestriction (smallEtaleModelTopology B S hS X.obj) (modelEquiv B S hS X)
       (inverseImageBaseMap B S hS f) M).mapIso e)
 
 /-- **Every class on the model is the class of an extension** on the small étale site of `X`
 (Stacks 0GQ5 on the model, and the equivalence of extensions on the site with extensions on the
 model). -/
 theorem exists_modelExtClass_eq
-    {M : SheafOfModules.{u} ((sheafCompose (SmallEtale.topology B S hS X.1)
-      (forget₂ CommRingCat.{u} RingCat.{u})).obj (structureSheaf B S hS X.1 X.2))}
-    (ξ : ExtOne (J := smallEtaleModelTopology B S hS X.1) (modelBaseMap B S hS f)
+    {M : SheafOfModules.{u} ((sheafCompose (SmallEtale.topology B S hS X.obj)
+      (forget₂ CommRingCat.{u} RingCat.{u})).obj (structureSheaf B S hS X.obj X.property))}
+    (ξ : ExtOne (J := smallEtaleModelTopology B S hS X.obj) (modelBaseMap B S hS f)
       (modelModule B S hS M)) :
-    ∃ P : AlgebraExtension (J := SmallEtale.topology B S hS X.1) (inverseImageBaseMap B S hS f) M,
+    ∃ P : AlgebraExtension (J := SmallEtale.topology B S hS X.obj) (inverseImageBaseMap B S hS f) M,
       modelExtClass B S hS P = ξ := by
-  have := isEquivalence_siteRestriction (smallEtaleModelTopology B S hS X.1) (modelEquiv B S hS X)
+  have := isEquivalence_siteRestriction (smallEtaleModelTopology B S hS X.obj) (modelEquiv B S hS X)
     (inverseImageBaseMap B S hS f) M
-  obtain ⟨Q, hQ⟩ := exists_extClass_eq (J := smallEtaleModelTopology B S hS X.1) ξ
-  let F := siteRestriction (smallEtaleModelTopology B S hS X.1) (modelEquiv B S hS X)
+  obtain ⟨Q, hQ⟩ := exists_extClass_eq (J := smallEtaleModelTopology B S hS X.obj) ξ
+  let F := siteRestriction (smallEtaleModelTopology B S hS X.obj) (modelEquiv B S hS X)
     (inverseImageBaseMap B S hS f) M
   exact ⟨F.objPreimage Q,
-    (extClass_eq_of_iso (J := smallEtaleModelTopology B S hS X.1) (F.objObjPreimageIso Q)).trans hQ⟩
+    (extClass_eq_of_iso (J := smallEtaleModelTopology B S hS X.obj)
+        (F.objObjPreimageIso Q)).trans hQ⟩
 
 end AlgebraicGeometry.Space
 

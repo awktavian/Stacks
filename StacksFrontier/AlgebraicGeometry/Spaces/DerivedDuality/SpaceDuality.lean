@@ -47,13 +47,18 @@ on the model by `AlgebraicGeometry.Space.coherentDerived_iff_model` (Stacks 07UB
 * [Stacks Project, Tag 0E51](https://stacks.math.columbia.edu/tag/0E51)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
 universe u
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 namespace AlgebraicGeometry.Space
 
@@ -246,16 +251,16 @@ theorem dualizingComplex_duality (K : QuasicoherentDerivedCategory.{u, u} B S hS
           (coherentDerived B S hS F hF).FullSubcategory,
         e.functor = (coherentDerived B S hS F hF).lift
           ((coherentDerived B S hS F hF).ι.op ⋙ dualFunctor B S hS F hF K.obj)
-          (fun L => hD _ L.unop.2)) ∧
+          (fun L => hD _ L.unop.property)) ∧
       (∃ η : 𝟭 (coherentDerived B S hS F hF).FullSubcategory ≅
           ((coherentDerived B S hS F hF).lift
             ((coherentDerived B S hS F hF).ι.op ⋙ dualFunctor B S hS F hF K.obj)
-            (fun L => hD _ L.unop.2)).rightOp ⋙
+            (fun L => hD _ L.unop.property)).rightOp ⋙
           (coherentDerived B S hS F hF).lift
             ((coherentDerived B S hS F hF).ι.op ⋙ dualFunctor B S hS F hF K.obj)
-            (fun L => hD _ L.unop.2),
+            (fun L => hD _ L.unop.property),
         ∀ L, (coherentDerived B S hS F hF).ι.map (η.hom.app L) =
-          (derivedBiduality B S hS F hF K.obj).app L.1) ∧
+          (derivedBiduality B S hS F hF K.obj).app L.obj) ∧
       (IsQuasiCompactSpace B S hS F →
         (∀ L, coherentDerivedPlus B S hS F hF L →
           coherentDerivedMinus B S hS F hF ((dualFunctor B S hS F hF K.obj).obj (op L))) ∧
@@ -267,14 +272,14 @@ theorem dualizingComplex_duality (K : QuasicoherentDerivedCategory.{u, u} B S hS
             (coherentDerivedMinus B S hS F hF).FullSubcategory),
           e.functor = (coherentDerivedMinus B S hS F hF).lift
             ((coherentDerivedPlus B S hS F hF).ι.op ⋙ dualFunctor B S hS F hF K.obj)
-            (fun L => hpm _ L.unop.2)) ∧
+            (fun L => hpm _ L.unop.property)) ∧
         (∃ (hb : ∀ L, coherentDerivedBounded B S hS F hF L →
             coherentDerivedBounded B S hS F hF ((dualFunctor B S hS F hF K.obj).obj (op L)))
           (e : (coherentDerivedBounded B S hS F hF).FullSubcategoryᵒᵖ ≌
             (coherentDerivedBounded B S hS F hF).FullSubcategory),
           e.functor = (coherentDerivedBounded B S hS F hF).lift
             ((coherentDerivedBounded B S hS F hF).ι.op ⋙ dualFunctor B S hS F hF K.obj)
-            (fun L => hb _ L.unop.2))) := by
+            (fun L => hb _ L.unop.property))) := by
   let D := dualFunctor B S hS F hF K.obj
   let β := derivedBiduality B S hS F hF K.obj
   have hD : ∀ L, coherentDerived B S hS F hF L →

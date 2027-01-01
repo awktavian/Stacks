@@ -113,6 +113,10 @@ tagged result of the source, and the covering declarations for [Stacks, Tag 0G03
 * [Stacks Project, Tag 0E2K](https://stacks.math.columbia.edu/tag/0E2K)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory TopologicalSpace

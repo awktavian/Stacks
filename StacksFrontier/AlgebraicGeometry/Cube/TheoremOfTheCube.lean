@@ -110,7 +110,7 @@ theorem nonempty_iso_unit_preimage_of_baseMap (L : (pullback π h).Modules) {W :
   let U := (pullback.snd π h) ⁻¹ᵁ t.opensRange
   have hr : Set.range (U.ι ≫ pullback.snd π h) ⊆ Set.range t := by
     rintro _ ⟨p, rfl⟩
-    exact p.2
+    exact p.property
   let j : (U : Scheme.{u}) ⟶ pullback π c :=
     pullback.lift (U.ι ≫ pullback.fst π h) (IsOpenImmersion.lift t (U.ι ≫ pullback.snd π h) hr)
       (by
@@ -164,7 +164,7 @@ theorem SpecMap_residueField_apply {R : Type u} [CommRing R] (𝔭 : PrimeSpectr
   rw [Spec.map_apply]
   refine PrimeSpectrum.ext ?_
   have hp : p.asIdeal = ⊥ := @Ideal.eq_bot_of_prime _ _ p.asIdeal p.isPrime
-  show Ideal.comap (algebraMap R 𝔭.asIdeal.ResidueField) p.asIdeal = 𝔭.asIdeal
+  change Ideal.comap (algebraMap R 𝔭.asIdeal.ResidueField) p.asIdeal = 𝔭.asIdeal
   rw [hp, ← RingHom.ker_eq_comap_bot, Ideal.ker_algebraMap_residueField]
 
 end BaseChange
@@ -240,11 +240,11 @@ theorem mem_trivialLocus_of_basicOpen [IsOpenImmersion ψ] (𝔭 : PrimeSpectrum
   have hrange : Set.range b ⊆ Set.range ((qR f g R) ⁻¹ᵁ D).ι := by
     rintro _ ⟨p, rfl⟩
     rw [Scheme.Opens.range_ι]
-    show (b ≫ qR f g R) p ∈ D
+    change (b ≫ qR f g R) p ∈ D
     have hb : b ≫ qR f g R = pullback.snd _ _ ≫ D.ι := by
       simp only [b, baseMap, pullback.map, pullback.lift_snd]
     rw [hb, Scheme.Hom.comp_apply]
-    exact (pullback.snd (pullback.fst f g ≫ f) (t ≫ h) p).2
+    exact (pullback.snd (pullback.fst f g ≫ f) (t ≫ h) p).property
   refine nonempty_iso_unit_of_fac (IsOpenImmersion.lift _ b hrange) _ _ ?_ L
     (nonempty_iso_unit_of_pullback_pullback _ _ _ rfl L hL)
   rw [← Category.assoc, IsOpenImmersion.lift_fac]
@@ -325,7 +325,7 @@ theorem residueSpec_comp_eq [IsOpenImmersion ψ] (z₀ : Spec (.of k) ⟶ Z) (h0
     rw [← Spec.map_comp, ← Spec.map_comp]
     refine congrArg Spec.map ?_
     ext a
-    show algebraMap R 𝔭.asIdeal.ResidueField a =
+    change algebraMap R 𝔭.asIdeal.ResidueField a =
       algebraMap R 𝔭.asIdeal.ResidueField (algebraMap k R (φ₀ a))
     rw [← sub_eq_zero, ← map_sub, ← RingHom.mem_ker, Ideal.ker_algebraMap_residueField, ← hker,
       RingHom.mem_ker, map_sub, sub_eq_zero]

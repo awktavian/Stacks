@@ -113,8 +113,7 @@ attribute [local instance] Stacks.SheafOfModules.monoidalCategoryPresheafOfModul
 
 attribute [local implicit_reducible] Stacks.TensorPowers.natTensorPow
   Stacks.SheafOfModules.TensorSheafification.structureSheaf
-  PresheafOfModules.toPresheaf PresheafOfModules.Monoidal.tensorObj
-  TopCat.Sheaf TopCat.Presheaf.IsSheaf AlgebraicGeometry.SheafedSpace.sheaf
+  PresheafOfModules.toPresheaf PresheafOfModulesOfCommRing.Monoidal.tensorObj
 
 /-! ### The tensor product sheaf, and Stacks Tag 01CD, named again -/
 

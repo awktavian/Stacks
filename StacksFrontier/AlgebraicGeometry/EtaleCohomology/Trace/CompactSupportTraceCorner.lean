@@ -72,8 +72,9 @@ def cornerShortComplex (F : EtaleModules.{u, 0} Λ X) : ShortComplex (EtaleModul
       X.smallEtaleTopology).app F) (by
       ext U m
       apply Subtype.ext
-      change (1 - e) • (m : cornerSubmodule hc _).1 = 0
-      rw [sub_smul, one_smul, show e • (m : cornerSubmodule hc _).1 = m.1 from m.2, sub_self])
+      change (1 - e) • (m : cornerSubmodule hc _).val = 0
+      rw [sub_smul, one_smul, show e • (m : cornerSubmodule hc _).val = m.val from m.property,
+        sub_self])
 
 include he hc in
 /-- The short complex `0 → eF → F → (1 - e)F → 0` is split. -/

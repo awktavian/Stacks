@@ -132,12 +132,18 @@ open AffineRelativeTorAmplitude AffinePerfectDescent
 private theorem isPerfectRelativeTo_of_iso {X S : Scheme.{u}} (f : X ⟶ S) [Flat f]
     [LocallyOfFinitePresentation f]
     {E E' : DerivedCategory (OXMod.{u, u} X.toRingedSpace)} (e : E ≅ E')
-    (h : f.IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _) E) :
-    f.IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _) E' :=
+    (h : f.IsPerfectRelativeTo
+      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+        (RingedSpace.inverseImage S.toRingedSpace f.base)) E) :
+    f.IsPerfectRelativeTo
+      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+        (RingedSpace.inverseImage S.toRingedSpace f.base)) E' :=
   have := Scheme.Hom.isClosedUnderIsomorphisms_isPerfectRelativeTo f
-    (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _)
+    (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+      (RingedSpace.inverseImage S.toRingedSpace f.base))
   (Scheme.Hom.isPerfectRelativeTo f
-    (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _)).prop_of_iso e h
+    (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+      (RingedSpace.inverseImage S.toRingedSpace f.base))).prop_of_iso e h
 
 section Affine
 
@@ -153,7 +159,9 @@ theorem isPerfectRelativeTo_tildeObj_of_bounded (P : CochainComplex (ModuleCat.{
     (hflat : ∀ i, Module.Flat R ((ModuleCat.restrictScalars (algebraMap R A)).obj (P.X i)))
     (hfp : ∀ i, Module.FinitePresentation A (P.X i)) :
     (specMap R A).IsPerfectRelativeTo
-      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _) (tildeObj A P) :=
+      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+        (RingedSpace.inverseImage (Spec (CommRingCat.of R)).toRingedSpace (specMap R A).base))
+      (tildeObj A P) :=
   (isPerfectRelativeTo_tildeObj_iff R A P).2
     ((PseudoCoherence.isRelativelyPerfect_iff_exists_bounded_flat_finitePresentation.{u, u, u}
       _ _ _ _).2 ⟨P, a, b, hGE, hLE, hflat, hfp, ⟨Iso.refl _⟩⟩)
@@ -166,7 +174,8 @@ complex by a bounded one with `R`-flat, finitely presented terms. -/
 theorem exists_bounded_of_isPerfectRelativeTo
     (E : DerivedCategory (OXMod.{u, u} (Spec (CommRingCat.of A)).toRingedSpace))
     (hE : (specMap R A).IsPerfectRelativeTo
-      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _) E) :
+      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+        (RingedSpace.inverseImage (Spec (CommRingCat.of R)).toRingedSpace (specMap R A).base)) E) :
     ∃ (P : CochainComplex (ModuleCat.{u} A) ℤ) (a b : ℤ), P.IsStrictlyGE a ∧ P.IsStrictlyLE b ∧
       (∀ i, Module.Flat R ((ModuleCat.restrictScalars (algebraMap R A)).obj (P.X i))) ∧
       (∀ i, Module.FinitePresentation A (P.X i)) ∧ Nonempty (tildeObj A P ≅ E) := by
@@ -199,7 +208,7 @@ theorem moduleFinitePresentation_moduleSpecΓFunctor_obj (R : CommRingCat.{u}) (
   have := h
   have : G.IsQuasicoherent := SheafOfModules.instIsQuasicoherentOfIsFinitePresentation G
   exact (tilde_isFinitePresentation_iff ((modulesSpecToSheaf.obj G).presheaf.obj (.op ⊤))).1
-    (Stacks.SheafOfModules.Intrinsic.isFinitePresentation_of_iso
+    (Stacks.SheafOfModules.Intrinsic.isFinitePresentation_of_iso.{u, u, u}
       (asIso (Scheme.Modules.fromTildeΓ G)).symm h)
 
 /-- The global sections of a finitely presented module on `Spec A` which is flat over `S`
@@ -256,7 +265,8 @@ theorem isPerfectRelativeTo_specMap_comp_of_bounded
     (hfp : ∀ i, (G.X i).IsFinitePresentation)
     (hflat : ∀ i, IsFlatOver (specMap Γ(S, V) A ≫ hV.fromSpec).toLRSHom.toShHom (G.X i)) :
     (specMap Γ(S, V) A ≫ hV.fromSpec).IsPerfectRelativeTo
-      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _)
+      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+        (RingedSpace.inverseImage S.toRingedSpace (specMap Γ(S, V) A ≫ hV.fromSpec).base))
       (DerivedCategory.Q.obj G) := by
   have : (moduleSpecΓFunctor (R := CommRingCat.of A)).IsRightAdjoint :=
     (tilde.adjunction (R := CommRingCat.of A)).isRightAdjoint
@@ -291,7 +301,8 @@ presented `𝒪_{Spec A}`-modules flat over `S`. -/
 theorem exists_bounded_of_isPerfectRelativeTo_specMap_comp
     (E : DerivedCategory (OXMod.{u, u} (Spec (CommRingCat.of A)).toRingedSpace))
     (hE : (specMap Γ(S, V) A ≫ hV.fromSpec).IsPerfectRelativeTo
-      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _) E) :
+      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+        (RingedSpace.inverseImage S.toRingedSpace (specMap Γ(S, V) A ≫ hV.fromSpec).base)) E) :
     ∃ (P : CochainComplex (Spec (CommRingCat.of A)).Modules ℤ) (a b : ℤ),
       P.IsStrictlyGE a ∧ P.IsStrictlyLE b ∧ (∀ i, (P.X i).IsFinitePresentation) ∧
       (∀ i, IsFlatOver (specMap Γ(S, V) A ≫ hV.fromSpec).toLRSHom.toShHom (P.X i)) ∧
@@ -316,7 +327,9 @@ theorem isPerfectRelativeTo_of_bounded_of_eq (k : Spec (CommRingCat.of A) ⟶ S)
     (hGE : G.IsStrictlyGE a) (hLE : G.IsStrictlyLE b)
     (hfp : ∀ i, (G.X i).IsFinitePresentation)
     (hflat : ∀ i, IsFlatOver k.toLRSHom.toShHom (G.X i)) :
-    k.IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _)
+    k.IsPerfectRelativeTo
+      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+        (RingedSpace.inverseImage S.toRingedSpace k.base))
       (DerivedCategory.Q.obj G) := by
   subst hk
   exact isPerfectRelativeTo_specMap_comp_of_bounded hV A G a b hGE hLE hfp hflat
@@ -326,7 +339,9 @@ for any morphism equal to `Spec A ⟶ Spec Γ(S, V) ⟶ S`. -/
 theorem exists_bounded_of_isPerfectRelativeTo_of_eq (k : Spec (CommRingCat.of A) ⟶ S)
     (hk : specMap Γ(S, V) A ≫ hV.fromSpec = k) [Flat k] [LocallyOfFinitePresentation k]
     (E : DerivedCategory (OXMod.{u, u} (Spec (CommRingCat.of A)).toRingedSpace))
-    (hE : k.IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _) E) :
+    (hE : k.IsPerfectRelativeTo
+      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+        (RingedSpace.inverseImage S.toRingedSpace k.base)) E) :
     ∃ (P : CochainComplex (Spec (CommRingCat.of A)).Modules ℤ) (a b : ℤ),
       P.IsStrictlyGE a ∧ P.IsStrictlyLE b ∧ (∀ i, (P.X i).IsFinitePresentation) ∧
       (∀ i, IsFlatOver k.toLRSHom.toShHom (P.X i)) ∧
@@ -398,10 +413,12 @@ theorem isPerfectRelativeTo_of_bounded {W S : Scheme.{u}} (g : W ⟶ S) [Flat g]
     (hGE : P.IsStrictlyGE a) (hLE : P.IsStrictlyLE b)
     (hfp : ∀ i, (P.X i).IsFinitePresentation)
     (hflat : ∀ i, IsFlatOver g.toLRSHom.toShHom (P.X i)) :
-    g.IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _)
+    g.IsPerfectRelativeTo
+      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+        (RingedSpace.inverseImage S.toRingedSpace g.base))
       (DerivedCategory.Q.obj P) := by
   refine Scheme.Hom.isPerfectRelativeTo_of_openImmersion_cover g
-    (fun k : AffineChartIndex g => Spec Γ(W, k.1.2)) (fun k => k.2.2.1.fromSpec)
+    (fun k : AffineChartIndex g => Spec Γ(W, k.val.2)) (fun k => k.property.2.1.fromSpec)
     (fun w => ?_) (DerivedCategory.Q.obj P) (fun k => ?_)
   · obtain ⟨V, hV, hwV, -⟩ :=
       exists_isAffineOpen_mem_and_subset (show g w ∈ (⊤ : S.Opens) from trivial)
@@ -431,7 +448,9 @@ an (affine) open neighbourhood `U` on which `E|_U` is isomorphic to a bounded co
 finitely presented `𝒪_U`-modules flat over `S`. -/
 theorem exists_opens_bounded_of_isPerfectRelativeTo {X S : Scheme.{u}} (f : X ⟶ S) [Flat f]
     [LocallyOfFinitePresentation f] (E : DerivedCategory (OXMod.{u, u} X.toRingedSpace))
-    (hE : f.IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _) E)
+    (hE : f.IsPerfectRelativeTo
+      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+        (RingedSpace.inverseImage S.toRingedSpace f.base)) E)
     (x : X) :
     ∃ U : X.Opens, x ∈ U ∧
       ∃ (P : CochainComplex U.toScheme.Modules ℤ) (a b : ℤ),

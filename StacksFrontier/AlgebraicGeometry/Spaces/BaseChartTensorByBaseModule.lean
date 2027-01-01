@@ -105,16 +105,16 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 scheme of that chart.  For a *terminal* chart of an affine `Y` this is the coordinate ring `A`
 with `Y = Spec A`, and it lies in `Type u` rather than in the universe `u + 1` of the compatible
 families of local sections. -/
-abbrev baseChartRing (Y : AlgebraicSpaces B S hS) (V₀ : SmallEtale B S hS Y.1) : Type u :=
-  Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj V₀), ⊤)
+abbrev baseChartRing (Y : AlgebraicSpaces B S hS) (V₀ : SmallEtale B S hS Y.obj) : Type u :=
+  Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj V₀), ⊤)
 
 /-- The ring map `A ⟶ 𝒪_X(U)` at a chart `U` of `X`: a regular function on the scheme of the
 terminal chart `V₀` of `Y` is a global regular function on `Y` by
 `AlgebraicGeometry.Space.globalSectionsChartRingEquiv`, is carried to a global regular function on
 `X` by the comparison of **Stacks 0732**, and is restricted to the chart `U`. -/
-def baseChartRingHom (f : X ⟶ Y) {V₀ : SmallEtale B S hS Y.1} (hV₀ : IsTerminal V₀)
-    (U : (SmallEtale B S hS X.1)ᵒᵖ) :
-    baseChartRing B S hS Y V₀ →+* (structureSheaf B S hS X.1 X.2).val.obj U :=
+def baseChartRingHom (f : X ⟶ Y) {V₀ : SmallEtale B S hS Y.obj} (hV₀ : IsTerminal V₀)
+    (U : (SmallEtale B S hS X.obj)ᵒᵖ) :
+    baseChartRing B S hS Y V₀ →+* (structureSheaf B S hS X.obj X.property).obj.obj U :=
   (globalFunctionsChartRestriction B S hS X U.unop).comp
     ((globalSectionsRingHomSite B S hS f).comp
       (globalSectionsChartRingEquiv B S hS Y hV₀).symm.toRingHom)
@@ -126,9 +126,9 @@ Its naturality is the compatibility of restriction of a global regular function 
 restriction maps of the structure sheaf,
 `AlgebraicGeometry.Space.globalFunctionsChartRestriction_naturality`; the restriction maps of the
 constant presheaf of rings are identities, so no condition is imposed on the ring map itself. -/
-def baseChartCoefficientMap (f : X ⟶ Y) {V₀ : SmallEtale B S hS Y.1} (hV₀ : IsTerminal V₀) :
-    constantRingPresheaf (C := SmallEtale B S hS X.1) (baseChartRing B S hS Y V₀) ⟶
-      (structureSheaf B S hS X.1 X.2).val where
+def baseChartCoefficientMap (f : X ⟶ Y) {V₀ : SmallEtale B S hS Y.obj} (hV₀ : IsTerminal V₀) :
+    constantRingPresheaf (C := SmallEtale B S hS X.obj) (baseChartRing B S hS Y V₀) ⟶
+      (structureSheaf B S hS X.obj X.property).obj where
   app U := CommRingCat.ofHom (baseChartRingHom B S hS f hV₀ U)
   naturality {U W} g := by
     refine (Category.id_comp _).trans (CommRingCat.hom_ext (RingHom.ext fun a => ?_))
@@ -136,7 +136,7 @@ def baseChartCoefficientMap (f : X ⟶ Y) {V₀ : SmallEtale B S hS Y.1} (hV₀ 
         ((globalSectionsRingHomSite B S hS f)
           ((globalSectionsChartRingEquiv B S hS Y hV₀).symm a))
       = (Scheme.Γ.map (op ((BigFppfOver.toScheme B S hS).map
-          ((SmallEtale.toOver B S hS X.1).map g.unop)))).hom
+          ((SmallEtale.toOver B S hS X.obj).map g.unop)))).hom
             (globalFunctionsChartRestriction B S hS X U.unop
               ((globalSectionsRingHomSite B S hS f)
                 ((globalSectionsChartRingEquiv B S hS Y hV₀).symm a)))
@@ -144,8 +144,8 @@ def baseChartCoefficientMap (f : X ⟶ Y) {V₀ : SmallEtale B S hS Y.1} (hV₀ 
 
 /-- Over a chart `U`, the coefficient map is `AlgebraicGeometry.Space.baseChartRingHom`. -/
 @[simp]
-theorem baseChartCoefficientMap_app (f : X ⟶ Y) {V₀ : SmallEtale B S hS Y.1}
-    (hV₀ : IsTerminal V₀) (U : (SmallEtale B S hS X.1)ᵒᵖ) :
+theorem baseChartCoefficientMap_app (f : X ⟶ Y) {V₀ : SmallEtale B S hS Y.obj}
+    (hV₀ : IsTerminal V₀) (U : (SmallEtale B S hS X.obj)ᵒᵖ) :
     (baseChartCoefficientMap B S hS f hV₀).app U =
       CommRingCat.ofHom (baseChartRingHom B S hS f hV₀ U) :=
   rfl
@@ -157,36 +157,41 @@ theorem baseChartCoefficientMap_app (f : X ⟶ Y) {V₀ : SmallEtale B S hS Y.1}
 Nothing is assumed of `X`: the construction consumes the morphism of presheaves of rings
 `AlgebraicGeometry.Space.baseChartCoefficientMap` and not a terminal chart of `X`, which a
 general algebraic space does not have. -/
-def tensorByBaseChartModule (f : X ⟶ Y) {V₀ : SmallEtale B S hS Y.1} (hV₀ : IsTerminal V₀)
-    (𝓕 : Modules.{u, u} B S hS X.1 X.2) :
-    ModuleCat.{u} (baseChartRing B S hS Y V₀) ⥤ Modules.{u, u} B S hS X.1 X.2 :=
-  tensorByBaseModuleOfHom _ (SmallEtale.topology B S hS X.1)
-    (structureSheaf B S hS X.1 X.2) 𝓕 (baseChartCoefficientMap B S hS f hV₀)
+def tensorByBaseChartModule (f : X ⟶ Y) {V₀ : SmallEtale B S hS Y.obj} (hV₀ : IsTerminal V₀)
+    (𝓕 : Modules.{u, u} B S hS X.obj X.property) :
+    ModuleCat.{u} (baseChartRing B S hS Y V₀) ⥤ Modules.{u, u} B S hS X.obj X.property :=
+  tensorByBaseModuleOfHom _ (SmallEtale.topology B S hS X.obj)
+    (structureSheaf B S hS X.obj X.property) 𝓕 (baseChartCoefficientMap B S hS f hV₀)
 
 /-- **`𝓕 ⊗_A (-)` is additive.** -/
-instance additive_tensorByBaseChartModule (f : X ⟶ Y) {V₀ : SmallEtale B S hS Y.1}
-    (hV₀ : IsTerminal V₀) (𝓕 : Modules.{u, u} B S hS X.1 X.2) :
+theorem additive_tensorByBaseChartModule (f : X ⟶ Y) {V₀ : SmallEtale B S hS Y.obj}
+    (hV₀ : IsTerminal V₀) (𝓕 : Modules.{u, u} B S hS X.obj X.property) :
     (tensorByBaseChartModule B S hS f hV₀ 𝓕).Additive :=
-  tensorByBaseModuleOfHom_additive _ (SmallEtale.topology B S hS X.1)
-    (structureSheaf B S hS X.1 X.2) 𝓕 (baseChartCoefficientMap B S hS f hV₀)
+  tensorByBaseModuleOfHom_additive _ (SmallEtale.topology B S hS X.obj)
+    (structureSheaf B S hS X.obj X.property) 𝓕 (baseChartCoefficientMap B S hS f hV₀)
+
+attribute [local instance] AlgebraicGeometry.Space.additive_tensorByBaseChartModule
 
 /-- **`𝓕 ⊗_A (-)` preserves colimits of size `{u, u}`**, which is what turns a presentation of an
 `A`-module into a presentation of `𝓕 ⊗_A M`. -/
-instance preservesColimitsOfSize_tensorByBaseChartModule (f : X ⟶ Y)
-    {V₀ : SmallEtale B S hS Y.1} (hV₀ : IsTerminal V₀) (𝓕 : Modules.{u, u} B S hS X.1 X.2) :
+theorem preservesColimitsOfSize_tensorByBaseChartModule (f : X ⟶ Y)
+    {V₀ : SmallEtale B S hS Y.obj} (hV₀ : IsTerminal V₀) (𝓕 : Modules.{u, u} B S hS X.obj
+        X.property) :
     PreservesColimitsOfSize.{u, u} (tensorByBaseChartModule B S hS f hV₀ 𝓕) :=
-  preservesColimitsOfSize_tensorByBaseModuleOfHom _ (SmallEtale.topology B S hS X.1)
-    (structureSheaf B S hS X.1 X.2) 𝓕 (baseChartCoefficientMap B S hS f hV₀)
+  preservesColimitsOfSize_tensorByBaseModuleOfHom _ (SmallEtale.topology B S hS X.obj)
+    (structureSheaf B S hS X.obj X.property) 𝓕 (baseChartCoefficientMap B S hS f hV₀)
+
+attribute [local instance] AlgebraicGeometry.Space.preservesColimitsOfSize_tensorByBaseChartModule
 
 /-- **`𝓕 ⊗_A A ≅ 𝓕`**: the value of the functor at the free module of rank one is `𝓕` itself.
 This is the component of the dévissage at which the comparison of
 `Stacks.FlatDevissage.tensorComparisonUniv` has to be shown invertible. -/
-def tensorByBaseChartModuleUnitIso (f : X ⟶ Y) {V₀ : SmallEtale B S hS Y.1}
-    (hV₀ : IsTerminal V₀) (𝓕 : Modules.{u, u} B S hS X.1 X.2) :
+def tensorByBaseChartModuleUnitIso (f : X ⟶ Y) {V₀ : SmallEtale B S hS Y.obj}
+    (hV₀ : IsTerminal V₀) (𝓕 : Modules.{u, u} B S hS X.obj X.property) :
     (tensorByBaseChartModule B S hS f hV₀ 𝓕).obj
         (ModuleCat.of _ (baseChartRing B S hS Y V₀)) ≅ 𝓕 :=
-  tensorByBaseModuleOfHomUnitIso _ (SmallEtale.topology B S hS X.1)
-    (structureSheaf B S hS X.1 X.2) 𝓕 (baseChartCoefficientMap B S hS f hV₀)
+  tensorByBaseModuleOfHomUnitIso _ (SmallEtale.topology B S hS X.obj)
+    (structureSheaf B S hS X.obj X.property) 𝓕 (baseChartCoefficientMap B S hS f hV₀)
 
 end AlgebraicGeometry.Space
 

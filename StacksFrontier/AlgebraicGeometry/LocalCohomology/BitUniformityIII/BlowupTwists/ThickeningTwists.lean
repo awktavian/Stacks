@@ -170,7 +170,7 @@ theorem surjective_and_ker_of_step {q : ℕ} {J : Ideal A} (hJ : J ≤ I ^ (q + 
     (u₃ : (I ^ q : Ideal A) →+ N₃)
     (hg₁ : Function.Injective g₁) (hg : Function.Exact g₁ g₂)
     (sq₁ : ∀ x : (I ^ (q + 1) : Ideal A),
-      g₁ (u₁ x) = u₂ ⟨(x : A), Ideal.pow_le_pow_right (Nat.le_succ q) x.2⟩)
+      g₁ (u₁ x) = u₂ ⟨(x : A), Ideal.pow_le_pow_right (Nat.le_succ q) x.property⟩)
     (sq₂ : ∀ x, g₂ (u₂ x) = u₃ x)
     (hs₁ : Function.Surjective u₁) (hs₃ : Function.Surjective u₃)
     (hk₁ : ∀ x : (I ^ (q + 1) : Ideal A), u₁ x = 0 ↔ (x : A) ∈ J)
@@ -180,7 +180,7 @@ theorem surjective_and_ker_of_step {q : ℕ} {J : Ideal A} (hJ : J ≤ I ^ (q + 
   · obtain ⟨x, hx⟩ := hs₃ (g₂ y)
     obtain ⟨z, hz⟩ := (hg (y - u₂ x)).1 (by rw [map_sub, sq₂, hx, sub_self])
     obtain ⟨w, rfl⟩ := hs₁ z
-    refine ⟨x + ⟨(w : A), Ideal.pow_le_pow_right (Nat.le_succ q) w.2⟩, ?_⟩
+    refine ⟨x + ⟨(w : A), Ideal.pow_le_pow_right (Nat.le_succ q) w.property⟩, ?_⟩
     rw [map_add, ← sq₁, hz]
     abel
   · have h3 : u₃ x = 0 := by rw [← sq₂, hx, map_zero]
@@ -278,10 +278,10 @@ theorem shortExact_of_isIso_kernelLift {X Y Z : C} (f : X ⟶ Y) (g : Y ⟶ Z) (
     (S₁ := ShortComplex.mk (kernel.ι g) g (kernel.condition g)) (S₂ := ShortComplex.mk f g h)
     (ShortComplex.isoMk (asIso (kernel.lift g f h)).symm (Iso.refl _) (Iso.refl _) ?_ ?_)
     (ShortComplex.shortExact_mk_kernel_ι g)
-  · show (asIso (kernel.lift g f h)).symm.hom ≫ f = kernel.ι g ≫ (Iso.refl Y).hom
+  · change (asIso (kernel.lift g f h)).symm.hom ≫ f = kernel.ι g ≫ (Iso.refl Y).hom
     rw [Iso.refl_hom, Category.comp_id, Iso.symm_hom, asIso_inv, IsIso.inv_comp_eq,
       kernel.lift_ι]
-  · show (Iso.refl Y).hom ≫ g = g ≫ (Iso.refl Z).hom
+  · change (Iso.refl Y).hom ≫ g = g ≫ (Iso.refl Z).hom
     rw [Iso.refl_hom, Iso.refl_hom, Category.comp_id, Category.id_comp]
 
 end KernelLift
@@ -413,7 +413,7 @@ of the ambient sequence is now `ambientTwistMap`. It is
 `blowupΓMap`, which is that map's action on `⊤`-sections by definition. -/
 theorem blowupΓMap_ambientTwistMap_ambientSections (q : ℕ) (x : (I ^ (q + 1) : Ideal A)) :
     blowupΓMap I (ambientTwistMap I q) (ambientSections I (q + 1) x) =
-      ambientSections I q ⟨(x : A), Ideal.pow_le_pow_right (Nat.le_succ q) x.2⟩ :=
+      ambientSections I q ⟨(x : A), Ideal.pow_le_pow_right (Nat.le_succ q) x.property⟩ :=
   app_top_ambientTwistMap_ambientSections I q x
 
 /-- `Γ(X, -)` is a functor. -/
@@ -426,7 +426,7 @@ theorem blowupΓMap_comp {F G H : (blowupScheme I).Modules} (φ : F ⟶ G) (ψ :
 @[simp]
 theorem blowupΓMap_zero {F F' : (blowupScheme I).Modules} (x : blowupΓ I F) :
     blowupΓMap I (0 : F ⟶ F') x = 0 := by
-  show ((0 : F.val ⟶ F'.val).app (op ⊤)).hom x = 0
+  change ((0 : F.val ⟶ F'.val).app (op ⊤)).hom x = 0
   simp
 
 /-- `Γ(X, -)` on the blowup is left exact: it is `secF` at `U = ⊤`, whose two factors preserve

@@ -79,26 +79,26 @@ theorem isLocallyPrincipal_comap {X Y : Scheme.{u}} (f : X ⟶ Y)
     IsLocallyPrincipal (I.comap f) := by
   intro x
   obtain ⟨U, hxU, hU⟩ := hI (f x)
-  change f x ∈ U.1 at hxU
+  change f x ∈ U.val at hxU
   obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVU⟩ :=
     X.isBasis_affineOpens.exists_subset_of_mem_open
-      (show x ∈ f ⁻¹ᵁ U.1 from hxU) (f ⁻¹ᵁ U.1).isOpen
+      (show x ∈ f ⁻¹ᵁ U.val from hxU) (f ⁻¹ᵁ U.val).isOpen
   let V' : X.affineOpens := ⟨V, hV⟩
-  have hVU' : V ≤ f ⁻¹ᵁ U.1 := hVU
-  let g : Scheme.Opens.toScheme V ⟶ U.1.toScheme := f.resLE U.1 V hVU'
-  have hcomp : (I.comap f).comap (Scheme.Opens.ι V) = (I.comap U.1.ι).comap g := by
+  have hVU' : V ≤ f ⁻¹ᵁ U.val := hVU
+  let g : Scheme.Opens.toScheme V ⟶ U.val.toScheme := f.resLE U.val V hVU'
+  have hcomp : (I.comap f).comap (Scheme.Opens.ι V) = (I.comap U.val.ι).comap g := by
     rw [← Scheme.IdealSheafData.comap_comp, ← Scheme.IdealSheafData.comap_comp,
-      show g ≫ U.1.ι = _ from Scheme.Hom.resLE_comp_ι f hVU']
+      show g ≫ U.val.ι = _ from Scheme.Hom.resLE_comp_ι f hVU']
   have : IsAffine (Scheme.Opens.toScheme V) := hV
-  have : IsAffine U.1.toScheme := U.2
-  have hbaseP : ((I.comap U.1.ι).ideal ⟨⊤, isAffineOpen_top U.1.toScheme⟩).IsPrincipal :=
-    isPrincipal_heq (Gamma_top_toScheme_eq U.1).symm (ideal_comap_top_heq I U).symm hU
+  have : IsAffine U.val.toScheme := U.property
+  have hbaseP : ((I.comap U.val.ι).ideal ⟨⊤, isAffineOpen_top U.val.toScheme⟩).IsPrincipal :=
+    isPrincipal_heq (Gamma_top_toScheme_eq U.val).symm (ideal_comap_top_heq I U).symm hU
   have htarget := ideal_comap_top_heq (I.comap f) V'
   rw [hcomp] at htarget
   have hlocal :
-      (((I.comap U.1.ι).comap g).ideal ⟨⊤,
+      (((I.comap U.val.ι).comap g).ideal ⟨⊤,
         isAffineOpen_top (Scheme.Opens.toScheme V)⟩).IsPrincipal := by
-    rw [Stacks.IdealSheaf.ideal_comap_top_of_isAffine (I.comap U.1.ι) g]
+    rw [Stacks.IdealSheaf.ideal_comap_top_of_isAffine (I.comap U.val.ι) g]
     exact isPrincipal_map g.appTop.hom _ hbaseP
   exact ⟨V', hxV, isPrincipal_heq (Gamma_top_toScheme_eq V) htarget hlocal⟩
 

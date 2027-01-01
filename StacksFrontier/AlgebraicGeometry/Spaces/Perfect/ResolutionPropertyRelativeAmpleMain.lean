@@ -116,13 +116,13 @@ into an epimorphism `f^*ℰ ⟶ 𝓕 ⊗ L^{⊗ n}` with `ℰ` finite locally fr
 `AlgebraicGeometry.Space.epi_sheafTensorIntTensorPowUntwistMap` untwists it to an epimorphism
 `f^*ℰ ⊗ L^{⊗ -n} ⟶ 𝓕`. -/
 theorem exists_finiteLocallyFree_epi_of_isRelativelyAmple (hZ : B.Contains (⊤_ Scheme.{u}))
-    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (L : Modules.{u, u} B S hS X.1 X.2)
+    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (L : Modules.{u, u} B S hS X.obj X.property)
     (hLinv : IsInvertibleModule X L) (hL : IsRelativelyAmple B S hS f L)
-    (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
-    (hYres : HasResolutionProperty.{u, u} B S hS Y.1 Y.2)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hFqc : F.IsQuasicoherentOnSite)
+    (hYqc : IsQuasiCompactSpace B S hS Y.obj) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.obj)
+    (hYres : HasResolutionProperty.{u, u} B S hS Y.obj Y.property)
+    (F : Modules.{u, u} B S hS X.obj X.property) (hFqc : F.IsQuasicoherentOnSite)
     (hFft : SheafOfModules.IsFiniteTypeOnSite F) :
-    ∃ (E : Modules.{u, u} B S hS X.1 X.2) (_ : SheafOfModules.IsFiniteLocallyFreeOnSite E)
+    ∃ (E : Modules.{u, u} B S hS X.obj X.property) (_ : SheafOfModules.IsFiniteLocallyFreeOnSite E)
       (ψ : E ⟶ F), Epi ψ := by
   have := hLinv
   have := hFqc
@@ -141,7 +141,7 @@ theorem exists_finiteLocallyFree_epi_of_isRelativelyAmple (hZ : B.Contains (⊤_
       (chartDiagramOfIsPullback B S hS f q p gV hVet hsq) hsq hVaff
       (isSurjective_etaleChartOfIsPullback B S hS X hVet hVsurj hsq) a hgen
   exact ⟨(modulePullback B S hS f).obj E ⊗ intTensorPowModule B S hS X L (-n₀),
-    isFiniteLocallyFreeOnSite_tensorObj B S hS X.1 X.2 _ _ hflf
+    isFiniteLocallyFreeOnSite_tensorObj B S hS X.obj X.property _ _ hflf
       (isFiniteLocallyFreeOnSite_intTensorPowModule B S hS X L (-n₀)),
     sheafTensorIntTensorPowUntwistMap B S hS X L F _ n₀ ψ,
     epi_sheafTensorIntTensorPowUntwistMap B S hS X L F _ n₀ ψ hψ⟩
@@ -161,11 +161,11 @@ Quasi-compactness and quasi-separatedness of `f` are *derived* from `hL` by Stac
 not assumed. -/
 @[stacks 0GUT]
 theorem hasResolutionProperty_source_of_isRelativelyAmple (hZ : B.Contains (⊤_ Scheme.{u}))
-    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (L : Modules.{u, u} B S hS X.1 X.2)
+    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (L : Modules.{u, u} B S hS X.obj X.property)
     (hLinv : IsInvertibleModule X L) (hL : IsRelativelyAmple B S hS f L)
-    (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
-    (hYres : HasResolutionProperty.{u, u} B S hS Y.1 Y.2) :
-    HasResolutionProperty.{u, u} B S hS X.1 X.2 := by
+    (hYqc : IsQuasiCompactSpace B S hS Y.obj) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.obj)
+    (hYres : HasResolutionProperty.{u, u} B S hS Y.obj Y.property) :
+    HasResolutionProperty.{u, u} B S hS X.obj X.property := by
   constructor
   intro M _
   exact exists_finiteLocallyFree_epi_of_isRelativelyAmple hZ f L hLinv hL hYqc hYqs hYres

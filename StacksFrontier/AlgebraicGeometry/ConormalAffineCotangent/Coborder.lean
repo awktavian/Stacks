@@ -156,7 +156,7 @@ theorem closure_inter_subset_range {Z X : Scheme.{u}} (i : Z ⟶ X) (V : X.Opens
   -- `x` lies in the closure of `range i ∩ V`, because `V` is open.
   have hx1 : x ∈ closure (Set.range i.base ∩ (V : Set X)) := by
     refine Set.inter_comm _ _ ▸ ?_
-    exact V.2.inter_closure ⟨hxV, hxc⟩
+    exact V.is_open'.inter_closure ⟨hxV, hxc⟩
   rw [← image_range_morphismRestrict i V] at hx1
   -- Name `x` inside `V` and pull the membership back along the inducing `V.ι`.
   obtain ⟨a, rfl⟩ : x ∈ Set.range V.ι.base := by

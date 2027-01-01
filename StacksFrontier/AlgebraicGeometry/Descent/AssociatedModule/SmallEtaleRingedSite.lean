@@ -292,7 +292,7 @@ public noncomputable def opensHypercover {U : S.Opens} (R : Sieve U) :
     PreZeroHypercover.{u + 1} (opensObj B S hS U) where
   I₀ := ULift.{u + 1} (Σ V : S.Opens, { h : V ⟶ U // R.arrows h })
   X i := opensObj B S hS i.down.1
-  f i := (opensToSmallEtale B S hS).map i.down.2.1
+  f i := (opensToSmallEtale B S hS).map i.down.2.val
 
 /-- A covering sieve of the small Zariski site of `S` cuts out a covering family of the small
 étale site of `S`. -/
@@ -300,10 +300,10 @@ public theorem presieve₀_opensHypercover_mem_precoverage {U : S.Opens} (R : Si
     (hR : R ∈ Opens.grothendieckTopology ↥S U) :
     (opensHypercover B S hS R).presieve₀ ∈ precoverage B S hS (opensObj B S hS U) := by
   refine presieve₀_mem_precoverage_of_isOpenImmersion B S hS _ (fun x => ?_)
-    (fun i => inferInstanceAs (IsOpenImmersion (S.homOfLE (leOfHom i.down.2.1))))
-  obtain ⟨V, g, hg, hV⟩ := hR x.1 x.2
-  refine ⟨⟨⟨V, g, hg⟩⟩, ⟨⟨x.1, hV⟩, ?_⟩⟩
-  exact (Scheme.homOfLE_apply' (leOfHom g) x.1 hV).trans (Subtype.ext rfl)
+    (fun i => inferInstanceAs (IsOpenImmersion (S.homOfLE (leOfHom i.down.2.val))))
+  obtain ⟨V, g, hg, hV⟩ := hR x.val x.property
+  refine ⟨⟨⟨V, g, hg⟩⟩, ⟨⟨x.val, hV⟩, ?_⟩⟩
+  exact (Scheme.homOfLE_apply' (leOfHom g) x.val hV).trans (Subtype.ext rfl)
 
 /-- **The small Zariski site of `S` is cover preserving into the small étale site of `S`.**  An
 open covering of an open `U` of `S` is a covering family of `U` in the small étale site, and the
@@ -317,7 +317,7 @@ public theorem coverPreserving_opensToSmallEtale :
       (presieve₀_opensHypercover_mem_precoverage B S hS R hR))
   refine (Sieve.generate_le_iff _ _).2 ?_
   rintro Y g ⟨i⟩
-  exact ⟨i.down.1, i.down.2.1, 𝟙 _, i.down.2.2, (Category.id_comp _).symm⟩
+  exact ⟨i.down.1, i.down.2.val, 𝟙 _, i.down.2.property, (Category.id_comp _).symm⟩
 
 /-- An object of the small étale site of `S` whose structure morphism has range inside an open
 `U` factors through `U`. -/

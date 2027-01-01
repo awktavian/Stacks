@@ -1,6 +1,7 @@
 module
 
-public import Mathlib.RingTheory.DedekindDomain.AdicValuation
+public import Mathlib.RingTheory.DedekindDomain.AdicValuation.Completion
+public import Mathlib.RingTheory.DedekindDomain.AdicValuation.Valuation
 public import StacksFrontier.NumberTheory.Adeles.UnramifiedCuspForm
 
 /-!
@@ -75,7 +76,7 @@ variable {K : Type u} [Field K]
 /-- A place is *discrete* if its valuation subring is the valuation subring of a surjective
 `ℤᵐ⁰`-valued valuation. -/
 public def IsDiscrete (v : Place K) : Prop :=
-  ∃ w : Valuation K ℤᵐ⁰, w.valuationSubring = v.1 ∧ Function.Surjective w
+  ∃ w : Valuation K ℤᵐ⁰, w.valuationSubring = v.val ∧ Function.Surjective w
 
 /-- The normalized valuation of a place: the surjective `ℤᵐ⁰`-valued valuation whose valuation
 subring is the place, when the place is discrete (and the trivial valuation otherwise). -/
@@ -86,14 +87,14 @@ public def normVal (v : Place K) : Valuation K ℤᵐ⁰ := by
 /-- The normalized valuation of a discrete place has the place as valuation subring and is
 surjective. -/
 public theorem normVal_spec {v : Place K} (hv : v.IsDiscrete) :
-    v.normVal.valuationSubring = v.1 ∧ Function.Surjective v.normVal := by
+    v.normVal.valuationSubring = v.val ∧ Function.Surjective v.normVal := by
   classical
   simp only [normVal, dite_eq_left hv]
   exact hv.choose_spec
 
 /-- Any surjective `ℤᵐ⁰`-valued valuation with valuation subring `v` is the normalized valuation
 of `v`. -/
-public theorem normVal_eq {v : Place K} {w : Valuation K ℤᵐ⁰} (hw : w.valuationSubring = v.1)
+public theorem normVal_eq {v : Place K} {w : Valuation K ℤᵐ⁰} (hw : w.valuationSubring = v.val)
     (hs : Function.Surjective w) : v.normVal = w :=
   Valuation.eq_of_valuationSubring_eq_of_surjective ((normVal_spec ⟨w, hw, hs⟩).1.trans hw.symm)
     (normVal_spec ⟨w, hw, hs⟩).2 hs
@@ -113,7 +114,7 @@ public def ofHeightOneSpectrum (P : HeightOneSpectrum B) : Place K :=
 valuation. -/
 @[simp]
 public theorem ofHeightOneSpectrum_val (P : HeightOneSpectrum B) :
-    (ofHeightOneSpectrum (K := K) P).1 = (P.valuation K).valuationSubring := rfl
+    (ofHeightOneSpectrum (K := K) P).val = (P.valuation K).valuationSubring := rfl
 
 /-- The place at a height-one prime is discrete, with normalized valuation the adic valuation. -/
 public theorem normVal_ofHeightOneSpectrum (P : HeightOneSpectrum B) :
@@ -128,33 +129,34 @@ public theorem isDiscrete_ofHeightOneSpectrum (P : HeightOneSpectrum B) :
 /-- If `I` is the ideal of elements of `R` in the maximal ideal of a place `v` containing `R`, then
 elements of `R` outside `I` have valuation `1`. -/
 private theorem valuation_algebraMap_eq_one {R : Type v} [CommRing R] [Algebra R K] (v : Place K)
-    (hR : ∀ r : R, algebraMap R K r ∈ v.1) (I : Ideal R)
-    (hmem : ∀ r : R, r ∈ I ↔ v.1.valuation (algebraMap R K r) < 1) {r : R} (hr : r ∉ I) :
-    v.1.valuation (algebraMap R K r) = 1 :=
-  le_antisymm (v.1.valuation_le_one ⟨_, hR r⟩) (not_lt.1 fun hlt => hr ((hmem r).2 hlt))
+    (hR : ∀ r : R, algebraMap R K r ∈ v.val) (I : Ideal R)
+    (hmem : ∀ r : R, r ∈ I ↔ v.val.valuation (algebraMap R K r) < 1) {r : R} (hr : r ∉ I) :
+    v.val.valuation (algebraMap R K r) = 1 :=
+  le_antisymm (v.val.valuation_le_one ⟨_, hR r⟩) (not_lt.1 fun hlt => hr ((hmem r).2 hlt))
 
 /-- If a place `v` contains `B` and `P` is the prime of elements of `B` in the maximal ideal of `v`,
 then the valuation subring of the `P`-adic valuation lies in `v`. -/
-private theorem valuationSubring_valuation_le (v : Place K) (hB : ∀ b : B, algebraMap B K b ∈ v.1)
+private theorem valuationSubring_valuation_le (v : Place K) (hB : ∀ b : B, algebraMap B K b ∈ v.val)
     (P : HeightOneSpectrum B)
-    (hmem : ∀ b : B, b ∈ P.asIdeal ↔ v.1.valuation (algebraMap B K b) < 1) :
-    (P.valuation K).valuationSubring ≤ v.1 := by
+    (hmem : ∀ b : B, b ∈ P.asIdeal ↔ v.val.valuation (algebraMap B K b) < 1) :
+    (P.valuation K).valuationSubring ≤ v.val := by
   intro y hy
   rw [Valuation.mem_valuationSubring_iff] at hy
   obtain ⟨n, d, hnd⟩ := P.exists_primeCompl_mul_eq_of_integer y hy
-  have hd : v.1.valuation (algebraMap B K d) = 1 :=
-    valuation_algebraMap_eq_one v hB P.asIdeal hmem d.2
+  have hd : v.val.valuation (algebraMap B K d) = 1 :=
+    valuation_algebraMap_eq_one v hB P.asIdeal hmem d.property
   rw [← ValuationSubring.valuation_le_one_iff]
-  have := congrArg v.1.valuation hnd
+  have := congrArg v.val.valuation hnd
   rw [map_mul, hd, mul_one] at this
   rw [this]
-  exact v.1.valuation_le_one ⟨_, hB n⟩
+  exact v.val.valuation_le_one ⟨_, hB n⟩
 
 /-- If `P` is the prime of elements of `B` in the maximal ideal of a place `v`, and the valuation
 subring of the `P`-adic valuation lies in `v`, then `v` lies in it. -/
 private theorem le_valuationSubring_valuation (v : Place K) (P : HeightOneSpectrum B)
-    (hmem : ∀ b : B, b ∈ P.asIdeal ↔ v.1.valuation (algebraMap B K b) < 1)
-    (hle : (P.valuation K).valuationSubring ≤ v.1) : v.1 ≤ (P.valuation K).valuationSubring := by
+    (hmem : ∀ b : B, b ∈ P.asIdeal ↔ v.val.valuation (algebraMap B K b) < 1)
+    (hle : (P.valuation K).valuationSubring ≤
+        v.val) : v.val ≤ (P.valuation K).valuationSubring := by
   intro z hz
   rw [Valuation.mem_valuationSubring_iff]
   by_contra hgt
@@ -172,38 +174,38 @@ private theorem le_valuationSubring_valuation (v : Place K) (P : HeightOneSpectr
     intro h
     rw [h, map_zero] at hϖK
     exact exp_ne_zero hϖK.symm
-  have hw : z⁻¹ * (algebraMap B K ϖ)⁻¹ ∈ v.1 := by
+  have hw : z⁻¹ * (algebraMap B K ϖ)⁻¹ ∈ v.val := by
     apply hle
     rw [Valuation.mem_valuationSubring_iff, map_mul, map_inv₀ _ (algebraMap B K ϖ), hϖK]
     calc P.valuation K z⁻¹ * (exp (-1))⁻¹ ≤ exp (-1) * (exp (-1))⁻¹ :=
           mul_le_mul_left hzinv _
       _ = 1 := mul_inv_cancel₀ exp_ne_zero
-  have hinv : (algebraMap B K ϖ)⁻¹ ∈ v.1 := by
+  have hinv : (algebraMap B K ϖ)⁻¹ ∈ v.val := by
     have := mul_mem hz hw
     rwa [← mul_assoc, mul_inv_cancel₀ hz0, one_mul] at this
   have hϖP : ϖ ∈ P.asIdeal := by
     rw [← HeightOneSpectrum.intValuation_lt_one_iff_mem, hϖ]
     simp [← exp_zero]
-  have h3 : v.1.valuation (algebraMap B K ϖ * (algebraMap B K ϖ)⁻¹) < 1 := by
+  have h3 : v.val.valuation (algebraMap B K ϖ * (algebraMap B K ϖ)⁻¹) < 1 := by
     rw [map_mul]
-    exact mul_lt_one_of_lt_of_le ((hmem ϖ).1 hϖP) (v.1.valuation_le_one ⟨_, hinv⟩)
+    exact mul_lt_one_of_lt_of_le ((hmem ϖ).1 hϖP) (v.val.valuation_le_one ⟨_, hinv⟩)
   rw [mul_inv_cancel₀ hϖ0, map_one] at h3
   exact lt_irrefl _ h3
 
 /-- A place containing a Dedekind domain `B` with fraction field `K` is the place at a height-one
 prime of `B`, namely the prime of elements of `B` in the maximal ideal of the place. -/
 public theorem exists_eq_ofHeightOneSpectrum (v : Place K)
-    (hB : ∀ b : B, algebraMap B K b ∈ v.1) :
+    (hB : ∀ b : B, algebraMap B K b ∈ v.val) :
     ∃ P : HeightOneSpectrum B, v = ofHeightOneSpectrum P ∧
-      ∀ b : B, b ∈ P.asIdeal ↔ v.1.valuation (algebraMap B K b) < 1 := by
-  let φ : B →+* v.1 := (algebraMap B K).codRestrict v.1.toSubring hB
-  let 𝔓 : Ideal B := (IsLocalRing.maximalIdeal v.1).comap φ
-  have hmem : ∀ b : B, b ∈ 𝔓 ↔ v.1.valuation (algebraMap B K b) < 1 := fun b => by
+      ∀ b : B, b ∈ P.asIdeal ↔ v.val.valuation (algebraMap B K b) < 1 := by
+  let φ : B →+* v.val := (algebraMap B K).codRestrict v.val.toSubring hB
+  let 𝔓 : Ideal B := (IsLocalRing.maximalIdeal v.val).comap φ
+  have hmem : ∀ b : B, b ∈ 𝔓 ↔ v.val.valuation (algebraMap B K b) < 1 := fun b => by
     simp only [𝔓, Ideal.mem_comap]
-    exact ValuationSubring.valuation_lt_one_iff v.1 (φ b)
+    exact ValuationSubring.valuation_lt_one_iff v.val (φ b)
   have hne : 𝔓 ≠ ⊥ := by
     intro h0
-    apply v.2
+    apply v.property
     rw [eq_top_iff]
     intro y _
     obtain ⟨a, b, hb, rfl⟩ := IsFractionRing.div_surjective (A := B) y
@@ -211,13 +213,13 @@ public theorem exists_eq_ofHeightOneSpectrum (v : Place K)
     have hvb := valuation_algebraMap_eq_one v hB 𝔓 hmem
       (fun h => hb0 (by rwa [h0, Ideal.mem_bot] at h))
     rw [← ValuationSubring.valuation_le_one_iff]
-    simpa [hvb] using v.1.valuation_le_one ⟨_, hB a⟩
+    simpa [hvb] using v.val.valuation_le_one ⟨_, hB a⟩
   let P : HeightOneSpectrum B := ⟨𝔓, Ideal.comap_isPrime _ _, hne⟩
   have hle := valuationSubring_valuation_le v hB P hmem
   exact ⟨P, Subtype.ext (le_antisymm (le_valuationSubring_valuation v P hmem hle) hle), hmem⟩
 
 /-- A place containing a Dedekind domain with fraction field `K` is discrete. -/
-public theorem isDiscrete_of_forall_mem (v : Place K) (hB : ∀ b : B, algebraMap B K b ∈ v.1) :
+public theorem isDiscrete_of_forall_mem (v : Place K) (hB : ∀ b : B, algebraMap B K b ∈ v.val) :
     v.IsDiscrete := by
   obtain ⟨P, rfl, -⟩ := exists_eq_ofHeightOneSpectrum v hB
   exact isDiscrete_ofHeightOneSpectrum P

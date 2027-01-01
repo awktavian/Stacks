@@ -29,6 +29,10 @@ instance — this map is an isomorphism.
 * [Stacks Project, Tag 0A5D](https://stacks.math.columbia.edu/tag/0A5D)
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Abelian CategoryTheory.Limits
@@ -39,8 +43,10 @@ universe u v w
 namespace Stacks.EtaleCohomology
 
 variable {X Y : Scheme.{u}} (f : X ⟶ Y)
-  [HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
-  [HasExt.{w} (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+  [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X;
+    HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+  [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y;
+    HasExt.{w} (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
 
 /-- The canonical map `H^q(Y, f_* F) → H^q(X, F)`: restriction along `f`, followed by the
 counit `f^{-1} f_* F → F` of the inverse-image/direct-image adjunction. -/
@@ -54,7 +60,8 @@ def etaleCohomologyDirectImageMap (F : Sheaf X.smallEtaleTopology AddCommGrpCat.
 /-- The defining formula of `etaleCohomologyDirectImageMap`. -/
 theorem etaleCohomologyDirectImageMap_apply
     (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) (q : ℕ)
-    (x : Sheaf.H.{w} ((etaleAbelianDirectImage.{u, v} f).obj F) q) :
+    (x : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+      Sheaf.H.{w} ((etaleAbelianDirectImage.{u, v} f).obj F) q) :
     etaleCohomologyDirectImageMap.{u, v, w} f F q x =
       (etaleCohomologyRestrictionMap.{u, v, w} f ((etaleAbelianDirectImage.{u, v} f).obj F) q
         x).comp (Ext.mk₀ ((etaleAbelianInverseImageDirectImageAdj.{u, v} f).counit.app F))
@@ -65,7 +72,8 @@ theorem etaleCohomologyDirectImageMap_apply
 the canonical map `H^q(Y, f_* F) → H^q(X, F)` is bijective in every degree. -/
 theorem etaleCohomologyDirectImageMap_bijective [IsIntegralHom f]
     (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) (q : ℕ) :
-    Function.Bijective (etaleCohomologyDirectImageMap.{u, v, w} f F q) := by
+    Function.Bijective (etaleCohomologyDirectImageMap.{u, v, w} f F q) :=
+  by
   let adj := etaleAbelianInverseImageDirectImageAdj.{u, v} f
   have : PreservesFiniteColimits (etaleAbelianDirectImage.{u, v} f) :=
     preservesFiniteColimits_etaleAbelianDirectImage_of_isIntegralHom.{u, v} f

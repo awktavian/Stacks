@@ -61,7 +61,7 @@ is built on, together with the facts that it is the identity on objects and on m
 @[stacks 0DGI "identification of the underlying algebraic spaces"]
 def canonicalSpaceEquivalence :
     { G : T.Spaces ≌ E.Spaces //
-      (∀ X : T.Spaces, HEq X.1 (G.functor.obj X).1) ∧
+      (∀ X : T.Spaces, HEq X.obj (G.functor.obj X).obj) ∧
       (∀ {X Y : T.Spaces} (f : X ⟶ Y), HEq f.hom (G.functor.map f).hom) } := by
   cases E with
   | mk eSchemeSite eSchemeMem eFppfSite eFppfMem eInitial eInitialSmall eInitialEtale eBound
@@ -72,17 +72,17 @@ def canonicalSpaceEquivalence :
 
 /-- An algebraic space of the big fppf site, read as one of the big étale site. -/
 abbrev etaleSpace (X : T.Spaces) : E.Spaces :=
-  (canonicalSpaceEquivalence T E h).1.functor.obj X
+  (canonicalSpaceEquivalence T E h).val.functor.obj X
 
 /-- A morphism of algebraic spaces of the big fppf site, read as one of the big étale site. -/
 abbrev etaleMap {X Y : T.Spaces} (f : X ⟶ Y) : etaleSpace T E h X ⟶ etaleSpace T E h Y :=
-  (canonicalSpaceEquivalence T E h).1.functor.map f
+  (canonicalSpaceEquivalence T E h).val.functor.map f
 
 /-- The identity-on-spaces functor from the big étale slice at `X` to the big fppf slice at `X`
 is continuous. -/
 @[stacks 0DGI "continuity of the change-of-topology functor"]
 instance fppfToBigEtale_isContinuous (X : T.Spaces) :
-    ((Over.postEquiv (canonicalSpaceEquivalence T E h).1 (X := X)).inverse).IsContinuous
+    ((Over.postEquiv (canonicalSpaceEquivalence T E h).val (X := X)).inverse).IsContinuous
       (E.bigEtaleTopology (etaleSpace T E h X)) (BigFppfSpaceOver.topology T X) := by
   cases T with
   | mk tScheme tSchemeMem tInitial tInitialSmall tInitialFppf tBound tOrdinal tOrdinalLim
@@ -136,7 +136,7 @@ def fppfToBigEtaleMorphism (X : T.Spaces) :
       (Sheaf (E.bigEtaleTopology (etaleSpace T E h X)) (Type (u + 1))) :=
   letI := fppfToBigEtale_isContinuous T E h X
   (Functor.isMorphismOfSites_of_representablyFlat
-    ((Over.postEquiv (canonicalSpaceEquivalence T E h).1 (X := X)).inverse)
+    ((Over.postEquiv (canonicalSpaceEquivalence T E h).val (X := X)).inverse)
     (E.bigEtaleTopology (etaleSpace T E h X))
     (BigFppfSpaceOver.topology T X)).morphismOfTopoi
 
@@ -145,7 +145,7 @@ categories. -/
 @[stacks 0DGI "direct image of the fppf-to-big-étale morphism"]
 def fppfToBigEtale_pushforwardIso (X : T.Spaces) :
     (fppfToBigEtaleMorphism T E h X).pushforward ≅
-      ((Over.postEquiv (canonicalSpaceEquivalence T E h).1
+      ((Over.postEquiv (canonicalSpaceEquivalence T E h).val
         (X := X)).inverse).sheafPushforwardContinuous (Type (u + 1))
         (E.bigEtaleTopology (etaleSpace T E h X)) (BigFppfSpaceOver.topology T X) :=
   Iso.refl _
@@ -155,8 +155,8 @@ slice categories. -/
 @[stacks 0DGI "canonical base-change comparison on the big sites"]
 def pullbackChangeOfTopologyIso {X Y : T.Spaces} (f : Y ⟶ X) :
     Over.pullback (etaleMap T E h f) ⋙
-        (Over.postEquiv (canonicalSpaceEquivalence T E h).1 (X := Y)).inverse ≅
-      (Over.postEquiv (canonicalSpaceEquivalence T E h).1 (X := X)).inverse ⋙
+        (Over.postEquiv (canonicalSpaceEquivalence T E h).val (X := Y)).inverse ≅
+      (Over.postEquiv (canonicalSpaceEquivalence T E h).val (X := X)).inverse ⋙
         Over.pullback f := by
   cases T with
   | mk tScheme tSchemeMem tInitial tInitialSmall tInitialFppf tBound tOrdinal tOrdinalLim
@@ -199,8 +199,8 @@ def bigFppfBigEtale_pushforwardCommIso {X Y : T.Spaces} (f : Y ⟶ X) :
       let JeY := E'.topology.over Y
       let JfX := T'.topology.over X
       let JfY := T'.topology.over Y
-      let eX := (Over.postEquiv (canonicalSpaceEquivalence T' E' rfl).1 (X := X)).inverse
-      let eY := (Over.postEquiv (canonicalSpaceEquivalence T' E' rfl).1 (X := Y)).inverse
+      let eX := (Over.postEquiv (canonicalSpaceEquivalence T' E' rfl).val (X := X)).inverse
+      let eY := (Over.postEquiv (canonicalSpaceEquivalence T' E' rfl).val (X := Y)).inverse
       let be := Over.pullback (etaleMap T' E' rfl f)
       let bf := Over.pullback f
       haveI heX : eX.IsContinuous JeX JfX := fppfToBigEtale_isContinuous T' E' rfl X

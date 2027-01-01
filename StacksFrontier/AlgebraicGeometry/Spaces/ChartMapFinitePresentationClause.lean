@@ -115,24 +115,25 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- **An étale chart of `X` carrying an affine chart diagram over `g` whose chart of `X'`
 satisfies `P`.**  This is `AlgebraicGeometry.Space.HasAffineChartDiagram` with the extra demand
 `P` on the chart of `X'`. -/
-def HasAffineChartDiagramWith (g : X ⟶ X') (P : SmallEtale B S hS X'.1 → Prop)
-    (W : SmallEtale B S hS X.1) : Prop :=
-  IsAffine ((BigFppfOver.toScheme B S hS).obj W.1.left) ∧
-    ∃ (V : SmallEtale B S hS X'.1) (q : W.1.left ⟶ V.1.left),
-      yoneda.map q ≫ V.1.hom = W.1.hom ≫ g.hom ∧
-        IsAffine ((BigFppfOver.toScheme B S hS).obj V.1.left) ∧ P V
+def HasAffineChartDiagramWith (g : X ⟶ X') (P : SmallEtale B S hS X'.obj → Prop)
+    (W : SmallEtale B S hS X.obj) : Prop :=
+  IsAffine ((BigFppfOver.toScheme B S hS).obj W.obj.left) ∧
+    ∃ (V : SmallEtale B S hS X'.obj) (q : W.obj.left ⟶ V.obj.left),
+      yoneda.map q ≫ V.obj.hom = W.obj.hom ≫ g.hom ∧
+        IsAffine ((BigFppfOver.toScheme B S hS).obj V.obj.left) ∧ P V
 
-variable (P : SmallEtale B S hS X'.1 → Prop)
+variable (P : SmallEtale B S hS X'.obj → Prop)
 
 /-- Points of schemes of charts are carried along a composite of morphisms of charts step by
 step. -/
-private theorem map_comp_toOver_apply_eq {V₁ V₂ V₃ : SmallEtale B S hS X.1} (f : V₁ ⟶ V₂)
-    (f' : V₂ ⟶ V₃) {y₁ : (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj V₁)}
-    {y₂ : (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj V₂)}
-    {y₃ : (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj V₃)}
-    (h : (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.1).map f) y₁ = y₂)
-    (h' : (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.1).map f') y₂ = y₃) :
-    (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.1).map (f ≫ f')) y₁ = y₃ := by
+private theorem map_comp_toOver_apply_eq {V₁ V₂ V₃ : SmallEtale B S hS X.obj} (f : V₁ ⟶ V₂)
+    (f' : V₂ ⟶
+        V₃) {y₁ : (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj V₁)}
+    {y₂ : (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj V₂)}
+    {y₃ : (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj V₃)}
+    (h : (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.obj).map f) y₁ = y₂)
+    (h' : (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.obj).map f') y₂ = y₃) :
+    (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.obj).map (f ≫ f')) y₁ = y₃ := by
   rw [Functor.map_comp, Functor.map_comp, Scheme.Hom.comp_apply, h, h']
 
 /-- **An affine étale chart over a given one satisfying a cover-dense condition.**  Let `P` be a
@@ -150,29 +151,29 @@ The condition supplies a chart `V` whose image contains the image of the point i
 `AlgebraicGeometry.Space.exists_affine_chart_at` cuts an affine open out of that around the
 lifted point. -/
 theorem exists_affine_chart_over_with_at
-    (hPhom : ∀ {V V' : SmallEtale B S hS X'.1}, (V' ⟶ V) → P V → P V')
-    (U₀ : SmallEtale B S hS X'.1)
-    (y : (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X'.1).obj U₀))
-    (hPcov : ∀ p₀ : points B S hS (yoneda.obj ((SmallEtale.toOver B S hS X'.1).obj U₀)),
-      pointsToScheme B S hS ((SmallEtale.toOver B S hS X'.1).obj U₀) p₀ = y →
-      ∃ V : SmallEtale B S hS X'.1, P V ∧
-        pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS X'.1).obj U₀)) U₀.1.hom p₀ ∈
+    (hPhom : ∀ {V V' : SmallEtale B S hS X'.obj}, (V' ⟶ V) → P V → P V')
+    (U₀ : SmallEtale B S hS X'.obj)
+    (y : (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X'.obj).obj U₀))
+    (hPcov : ∀ p₀ : points B S hS (yoneda.obj ((SmallEtale.toOver B S hS X'.obj).obj U₀)),
+      pointsToScheme B S hS ((SmallEtale.toOver B S hS X'.obj).obj U₀) p₀ = y →
+      ∃ V : SmallEtale B S hS X'.obj, P V ∧
+        pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS X'.obj).obj U₀)) U₀.obj.hom p₀ ∈
           Set.range (pointsMap B S hS
-            (yoneda.obj ((SmallEtale.toOver B S hS X'.1).obj V)) V.1.hom)) :
-    ∃ (W : SmallEtale B S hS X'.1) (m : W ⟶ U₀),
-      IsAffine ((BigFppfOver.toScheme B S hS).obj W.1.left) ∧ P W ∧
-      ∃ y' : (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X'.1).obj W),
-        (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X'.1).map m) y' = y := by
-  obtain ⟨p₀, hp₀⟩ := surjective_pointsToScheme B S hS U₀.1.left y
+            (yoneda.obj ((SmallEtale.toOver B S hS X'.obj).obj V)) V.obj.hom)) :
+    ∃ (W : SmallEtale B S hS X'.obj) (m : W ⟶ U₀),
+      IsAffine ((BigFppfOver.toScheme B S hS).obj W.obj.left) ∧ P W ∧
+      ∃ y' : (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X'.obj).obj W),
+        (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X'.obj).map m) y' = y := by
+  obtain ⟨p₀, hp₀⟩ := surjective_pointsToScheme B S hS U₀.obj.left y
   obtain ⟨V, hPV, v, hv⟩ := hPcov p₀ hp₀
-  obtain ⟨W₁, a, b, r, hra, -⟩ := exists_common_chart B S hS X'.1 U₀ V p₀ v hv.symm
-  have hW₁ : (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X'.1).map a)
-      (pointsToScheme B S hS W₁.1.left r) = y := by
+  obtain ⟨W₁, a, b, r, hra, -⟩ := exists_common_chart B S hS X'.obj U₀ V p₀ v hv.symm
+  have hW₁ : (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X'.obj).map a)
+      (pointsToScheme B S hS W₁.obj.left r) = y := by
     have h := pointsToScheme_pointsMap_yoneda B S hS a.hom.left r
     rw [hra, hp₀] at h
     exact h.symm
   obtain ⟨W, ι, hWaff, y', hy'⟩ :=
-    exists_affine_chart_at B S hS X'.1 W₁ (pointsToScheme B S hS W₁.1.left r)
+    exists_affine_chart_at B S hS X'.obj W₁ (pointsToScheme B S hS W₁.obj.left r)
   refine ⟨W, ι ≫ a, hWaff, hPhom (ι ≫ b) hPV, y', ?_⟩
   exact map_comp_toOver_apply_eq B S hS ι a hy' hW₁
 
@@ -184,46 +185,46 @@ of `X'` lifts to an affine étale chart over `U₀` satisfying `P`.
 This reads `AlgebraicGeometry.Space.exists_affine_chart_over_with_at`, which asks the condition
 only at the one point of `|X'|` the proof uses it at, with the condition at every point. -/
 theorem exists_affine_chart_over_with
-    (hPhom : ∀ {V V' : SmallEtale B S hS X'.1}, (V' ⟶ V) → P V → P V')
-    (hPcov : ∀ x : points B S hS X'.1, ∃ V : SmallEtale B S hS X'.1, P V ∧
+    (hPhom : ∀ {V V' : SmallEtale B S hS X'.obj}, (V' ⟶ V) → P V → P V')
+    (hPcov : ∀ x : points B S hS X'.obj, ∃ V : SmallEtale B S hS X'.obj, P V ∧
       x ∈ Set.range (pointsMap B S hS
-        (yoneda.obj ((SmallEtale.toOver B S hS X'.1).obj V)) V.1.hom))
-    (U₀ : SmallEtale B S hS X'.1)
-    (y : (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X'.1).obj U₀)) :
-    ∃ (W : SmallEtale B S hS X'.1) (m : W ⟶ U₀),
-      IsAffine ((BigFppfOver.toScheme B S hS).obj W.1.left) ∧ P W ∧
-      ∃ y' : (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X'.1).obj W),
-        (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X'.1).map m) y' = y :=
+        (yoneda.obj ((SmallEtale.toOver B S hS X'.obj).obj V)) V.obj.hom))
+    (U₀ : SmallEtale B S hS X'.obj)
+    (y : (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X'.obj).obj U₀)) :
+    ∃ (W : SmallEtale B S hS X'.obj) (m : W ⟶ U₀),
+      IsAffine ((BigFppfOver.toScheme B S hS).obj W.obj.left) ∧ P W ∧
+      ∃ y' : (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X'.obj).obj W),
+        (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X'.obj).map m) y' = y :=
   exists_affine_chart_over_with_at B S hS P hPhom U₀ y fun _p₀ _ => hPcov _
 
 /-- The three-stage lift of `AlgebraicGeometry.Space.exists_hasAffineChartDiagramWith_onRange`,
 with the surjective chart of `X'` that its first stage base changes taken as a parameter. -/
 private theorem exists_hasAffineChartDiagramWith_aux_onRange (g : X ⟶ X')
-    (hPhom : ∀ {V V' : SmallEtale B S hS X'.1}, (V' ⟶ V) → P V → P V')
-    (hPcov : ∀ x : points B S hS X'.1, x ∈ Set.range (pointsMap B S hS X.1 g.hom) →
-      ∃ V : SmallEtale B S hS X'.1, P V ∧
+    (hPhom : ∀ {V V' : SmallEtale B S hS X'.obj}, (V' ⟶ V) → P V → P V')
+    (hPcov : ∀ x : points B S hS X'.obj, x ∈ Set.range (pointsMap B S hS X.obj g.hom) →
+      ∃ V : SmallEtale B S hS X'.obj, P V ∧
         x ∈ Set.range (pointsMap B S hS
-          (yoneda.obj ((SmallEtale.toOver B S hS X'.1).obj V)) V.1.hom))
-    (U : SmallEtale B S hS X.1) (U₀ : SmallEtale B S hS X'.1)
+          (yoneda.obj ((SmallEtale.toOver B S hS X'.obj).obj V)) V.obj.hom))
+    (U : SmallEtale B S hS X.obj) (U₀ : SmallEtale B S hS X'.obj)
     (hU₀S : (MorphismProperty.inverseImage (@Surjective)
-      (BigFppfOver.toScheme B S hS)).presheaf U₀.1.hom)
-    (z : (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj U)) :
-    ∃ (W : SmallEtale B S hS X.1) (a : W ⟶ U),
+      (BigFppfOver.toScheme B S hS)).presheaf U₀.obj.hom)
+    (z : (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj U)) :
+    ∃ (W : SmallEtale B S hS X.obj) (a : W ⟶ U),
       HasAffineChartDiagramWith B S hS g P W ∧
-      ∃ z' : (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj W),
-        (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.1).map a) z' = z := by
+      ∃ z' : (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj W),
+        (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.obj).map a) z' = z := by
   obtain ⟨V₁, π₁, q₁, hq₁, z₁, hz₁⟩ := exists_chart_over B S hS g U U₀ hU₀S z
-  obtain ⟨w₀, hw₀⟩ := surjective_pointsToScheme B S hS V₁.1.left z₁
-  have hPcov' : ∀ p₀ : points B S hS (yoneda.obj ((SmallEtale.toOver B S hS X'.1).obj U₀)),
-      pointsToScheme B S hS ((SmallEtale.toOver B S hS X'.1).obj U₀) p₀ =
+  obtain ⟨w₀, hw₀⟩ := surjective_pointsToScheme B S hS V₁.obj.left z₁
+  have hPcov' : ∀ p₀ : points B S hS (yoneda.obj ((SmallEtale.toOver B S hS X'.obj).obj U₀)),
+      pointsToScheme B S hS ((SmallEtale.toOver B S hS X'.obj).obj U₀) p₀ =
           (BigFppfOver.toScheme B S hS).map q₁ z₁ →
-      ∃ V : SmallEtale B S hS X'.1, P V ∧
-        pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS X'.1).obj U₀)) U₀.1.hom p₀ ∈
+      ∃ V : SmallEtale B S hS X'.obj, P V ∧
+        pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS X'.obj).obj U₀)) U₀.obj.hom p₀ ∈
           Set.range (pointsMap B S hS
-            (yoneda.obj ((SmallEtale.toOver B S hS X'.1).obj V)) V.1.hom) := by
+            (yoneda.obj ((SmallEtale.toOver B S hS X'.obj).obj V)) V.obj.hom) := by
     intro p₀ hp₀
-    refine hPcov _ ⟨pointsMap B S hS (yoneda.obj V₁.1.left) V₁.1.hom w₀, ?_⟩
-    have hp₀eq : p₀ = pointsMap B S hS (yoneda.obj V₁.1.left) (yoneda.map q₁) w₀ :=
+    refine hPcov _ ⟨pointsMap B S hS (yoneda.obj V₁.obj.left) V₁.obj.hom w₀, ?_⟩
+    have hp₀eq : p₀ = pointsMap B S hS (yoneda.obj V₁.obj.left) (yoneda.map q₁) w₀ :=
       injective_pointsToScheme B S hS _
         (by
           rw [hp₀]
@@ -235,9 +236,9 @@ private theorem exists_hasAffineChartDiagramWith_aux_onRange (g : X ⟶ X')
       ((BigFppfOver.toScheme B S hS).map q₁ z₁) hPcov'
   obtain ⟨T₂, π₂, p₂, hp₂, -, w₂, hw₂, -⟩ :=
     exists_chart_pullback B S hS g V₁ q₁ hq₁ m z₁ y'' hy''.symm
-  obtain ⟨T₃, π₃, hT₃aff, w₃, hw₃⟩ := exists_affine_chart_at B S hS X.1 T₂ w₂
+  obtain ⟨T₃, π₃, hT₃aff, w₃, hw₃⟩ := exists_affine_chart_at B S hS X.obj T₂ w₂
   refine ⟨T₃, π₃ ≫ π₂ ≫ π₁,
-    ⟨hT₃aff, U'', (SmallEtale.toOver B S hS X.1).map π₃ ≫ p₂, ?_, hU''aff, hPU''⟩, w₃, ?_⟩
+    ⟨hT₃aff, U'', (SmallEtale.toOver B S hS X.obj).map π₃ ≫ p₂, ?_, hU''aff, hPU''⟩, w₃, ?_⟩
   · rw [Functor.map_comp, Category.assoc, hp₂, ← Category.assoc]
     exact congrArg (fun φ => φ ≫ g.hom) (CostructuredArrow.w (π₃.hom))
   · exact map_comp_toOver_apply_eq B S hS _ _ hw₃ (map_comp_toOver_apply_eq B S hS _ _ hw₂ hz₁)
@@ -255,18 +256,18 @@ the result at the end.  The middle stage is
 `AlgebraicGeometry.Space.exists_affine_chart_over_with_at`, which refines the atlas chart to an
 affine chart over it satisfying `P`. -/
 theorem exists_hasAffineChartDiagramWith_onRange (g : X ⟶ X')
-    (hPhom : ∀ {V V' : SmallEtale B S hS X'.1}, (V' ⟶ V) → P V → P V')
-    (hPcov : ∀ x : points B S hS X'.1, x ∈ Set.range (pointsMap B S hS X.1 g.hom) →
-      ∃ V : SmallEtale B S hS X'.1, P V ∧
+    (hPhom : ∀ {V V' : SmallEtale B S hS X'.obj}, (V' ⟶ V) → P V → P V')
+    (hPcov : ∀ x : points B S hS X'.obj, x ∈ Set.range (pointsMap B S hS X.obj g.hom) →
+      ∃ V : SmallEtale B S hS X'.obj, P V ∧
         x ∈ Set.range (pointsMap B S hS
-          (yoneda.obj ((SmallEtale.toOver B S hS X'.1).obj V)) V.1.hom))
-    (U : SmallEtale B S hS X.1)
-    (z : (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj U)) :
-    ∃ (W : SmallEtale B S hS X.1) (a : W ⟶ U),
+          (yoneda.obj ((SmallEtale.toOver B S hS X'.obj).obj V)) V.obj.hom))
+    (U : SmallEtale B S hS X.obj)
+    (z : (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj U)) :
+    ∃ (W : SmallEtale B S hS X.obj) (a : W ⟶ U),
       HasAffineChartDiagramWith B S hS g P W ∧
-      ∃ z' : (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj W),
-        (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.1).map a) z' = z := by
-  obtain ⟨A₀, g₀, hg₀S, hg₀E⟩ := X'.2.exists_atlas
+      ∃ z' : (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj W),
+        (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.obj).map a) z' = z := by
+  obtain ⟨A₀, g₀, hg₀S, hg₀E⟩ := X'.property.exists_atlas
   exact exists_hasAffineChartDiagramWith_aux_onRange B S hS P g hPhom hPcov U
     ⟨CostructuredArrow.mk g₀, hg₀E⟩ hg₀S z
 
@@ -278,16 +279,16 @@ of `X'`.
 This reads `AlgebraicGeometry.Space.exists_hasAffineChartDiagramWith_onRange`, which asks the
 condition only on the image of `g` on points, with the condition at every point. -/
 theorem exists_hasAffineChartDiagramWith (g : X ⟶ X')
-    (hPhom : ∀ {V V' : SmallEtale B S hS X'.1}, (V' ⟶ V) → P V → P V')
-    (hPcov : ∀ x : points B S hS X'.1, ∃ V : SmallEtale B S hS X'.1, P V ∧
+    (hPhom : ∀ {V V' : SmallEtale B S hS X'.obj}, (V' ⟶ V) → P V → P V')
+    (hPcov : ∀ x : points B S hS X'.obj, ∃ V : SmallEtale B S hS X'.obj, P V ∧
       x ∈ Set.range (pointsMap B S hS
-        (yoneda.obj ((SmallEtale.toOver B S hS X'.1).obj V)) V.1.hom))
-    (U : SmallEtale B S hS X.1)
-    (z : (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj U)) :
-    ∃ (W : SmallEtale B S hS X.1) (a : W ⟶ U),
+        (yoneda.obj ((SmallEtale.toOver B S hS X'.obj).obj V)) V.obj.hom))
+    (U : SmallEtale B S hS X.obj)
+    (z : (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj U)) :
+    ∃ (W : SmallEtale B S hS X.obj) (a : W ⟶ U),
       HasAffineChartDiagramWith B S hS g P W ∧
-      ∃ z' : (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj W),
-        (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.1).map a) z' = z :=
+      ∃ z' : (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj W),
+        (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.obj).map a) z' = z :=
   exists_hasAffineChartDiagramWith_onRange B S hS P g hPhom (fun x _ => hPcov x) U z
 
 /-- **The cover-density statement.**  Let `P` be a condition on the étale charts of `X'` which
@@ -306,16 +307,16 @@ points of the chart (`AlgebraicGeometry.Space.smallEtale_sieve_of_pointwise_cove
 `AlgebraicGeometry.Space.exists_hasAffineChartDiagramWith_onRange` supplies, above each point,
 an arrow of the sieve. -/
 theorem mem_topology_of_hasAffineChartDiagramWith_onRange (g : X ⟶ X')
-    (hPhom : ∀ {V V' : SmallEtale B S hS X'.1}, (V' ⟶ V) → P V → P V')
-    (hPcov : ∀ x : points B S hS X'.1, x ∈ Set.range (pointsMap B S hS X.1 g.hom) →
-      ∃ V : SmallEtale B S hS X'.1, P V ∧
+    (hPhom : ∀ {V V' : SmallEtale B S hS X'.obj}, (V' ⟶ V) → P V → P V')
+    (hPcov : ∀ x : points B S hS X'.obj, x ∈ Set.range (pointsMap B S hS X.obj g.hom) →
+      ∃ V : SmallEtale B S hS X'.obj, P V ∧
         x ∈ Set.range (pointsMap B S hS
-          (yoneda.obj ((SmallEtale.toOver B S hS X'.1).obj V)) V.1.hom))
-    (U : SmallEtale B S hS X.1) (R : Sieve U)
-    (hR : ∀ ⦃W : SmallEtale B S hS X.1⦄ (a : W ⟶ U),
+          (yoneda.obj ((SmallEtale.toOver B S hS X'.obj).obj V)) V.obj.hom))
+    (U : SmallEtale B S hS X.obj) (R : Sieve U)
+    (hR : ∀ ⦃W : SmallEtale B S hS X.obj⦄ (a : W ⟶ U),
       HasAffineChartDiagramWith B S hS g P W → R a) :
-    R ∈ SmallEtale.topology B S hS X.1 U := by
-  refine smallEtale_sieve_of_pointwise_covering B S hS X.1 U R fun z => ?_
+    R ∈ SmallEtale.topology B S hS X.obj U := by
+  refine smallEtale_sieve_of_pointwise_covering B S hS X.obj U R fun z => ?_
   obtain ⟨W, a, hW, z', hz'⟩ :=
     exists_hasAffineChartDiagramWith_onRange B S hS P g hPhom hPcov U z
   exact ⟨W, a, hR a hW, z', hz'⟩
@@ -329,14 +330,14 @@ sieve of the small étale site of `X`.
 This reads `AlgebraicGeometry.Space.mem_topology_of_hasAffineChartDiagramWith_onRange`, which
 asks the condition only on the image of `g` on points, with the condition at every point. -/
 theorem mem_topology_of_hasAffineChartDiagramWith (g : X ⟶ X')
-    (hPhom : ∀ {V V' : SmallEtale B S hS X'.1}, (V' ⟶ V) → P V → P V')
-    (hPcov : ∀ x : points B S hS X'.1, ∃ V : SmallEtale B S hS X'.1, P V ∧
+    (hPhom : ∀ {V V' : SmallEtale B S hS X'.obj}, (V' ⟶ V) → P V → P V')
+    (hPcov : ∀ x : points B S hS X'.obj, ∃ V : SmallEtale B S hS X'.obj, P V ∧
       x ∈ Set.range (pointsMap B S hS
-        (yoneda.obj ((SmallEtale.toOver B S hS X'.1).obj V)) V.1.hom))
-    (U : SmallEtale B S hS X.1) (R : Sieve U)
-    (hR : ∀ ⦃W : SmallEtale B S hS X.1⦄ (a : W ⟶ U),
+        (yoneda.obj ((SmallEtale.toOver B S hS X'.obj).obj V)) V.obj.hom))
+    (U : SmallEtale B S hS X.obj) (R : Sieve U)
+    (hR : ∀ ⦃W : SmallEtale B S hS X.obj⦄ (a : W ⟶ U),
       HasAffineChartDiagramWith B S hS g P W → R a) :
-    R ∈ SmallEtale.topology B S hS X.1 U :=
+    R ∈ SmallEtale.topology B S hS X.obj U :=
   mem_topology_of_hasAffineChartDiagramWith_onRange B S hS P g hPhom (fun x _ => hPcov x) U R hR
 
 /-- **The cover-density statement as a covering family.**  Every étale chart `U` of `X` carries a
@@ -348,22 +349,22 @@ This is `AlgebraicGeometry.Space.mem_topology_of_hasAffineChartDiagramWith_onRan
 the sieve generated by *all* the morphisms to `U` out of such charts; it is the shape in which
 `AlgebraicGeometry.Space.Modules.eq_zero_of_ofArrows` consumes a covering. -/
 theorem exists_ofArrows_hasAffineChartDiagramWith_onRange (g : X ⟶ X')
-    (hPhom : ∀ {V V' : SmallEtale B S hS X'.1}, (V' ⟶ V) → P V → P V')
-    (hPcov : ∀ x : points B S hS X'.1, x ∈ Set.range (pointsMap B S hS X.1 g.hom) →
-      ∃ V : SmallEtale B S hS X'.1, P V ∧
+    (hPhom : ∀ {V V' : SmallEtale B S hS X'.obj}, (V' ⟶ V) → P V → P V')
+    (hPcov : ∀ x : points B S hS X'.obj, x ∈ Set.range (pointsMap B S hS X.obj g.hom) →
+      ∃ V : SmallEtale B S hS X'.obj, P V ∧
         x ∈ Set.range (pointsMap B S hS
-          (yoneda.obj ((SmallEtale.toOver B S hS X'.1).obj V)) V.1.hom))
-    (U : SmallEtale B S hS X.1) :
-    ∃ (I : Type (u + 1)) (Y : I → SmallEtale B S hS X.1) (π : ∀ j, Y j ⟶ U),
-      Sieve.ofArrows Y π ∈ SmallEtale.topology B S hS X.1 U ∧
+          (yoneda.obj ((SmallEtale.toOver B S hS X'.obj).obj V)) V.obj.hom))
+    (U : SmallEtale B S hS X.obj) :
+    ∃ (I : Type (u + 1)) (Y : I → SmallEtale B S hS X.obj) (π : ∀ j, Y j ⟶ U),
+      Sieve.ofArrows Y π ∈ SmallEtale.topology B S hS X.obj U ∧
       ∀ j, HasAffineChartDiagramWith B S hS g P (Y j) := by
-  refine ⟨Σ W : SmallEtale B S hS X.1, {a : W ⟶ U // HasAffineChartDiagramWith B S hS g P W},
-    fun j => j.1, fun j => j.2.1, ?_, fun j => j.2.2⟩
+  refine ⟨Σ W : SmallEtale B S hS X.obj, {a : W ⟶ U // HasAffineChartDiagramWith B S hS g P W},
+    fun j => j.1, fun j => j.2.val, ?_, fun j => j.2.property⟩
   refine mem_topology_of_hasAffineChartDiagramWith_onRange B S hS P g hPhom hPcov U _ ?_
   intro W a hW
-  exact Sieve.ofArrows_mk (fun j : Σ W : SmallEtale B S hS X.1,
+  exact Sieve.ofArrows_mk (fun j : Σ W : SmallEtale B S hS X.obj,
       {a : W ⟶ U // HasAffineChartDiagramWith B S hS g P W} => j.1)
-    (fun j => j.2.1) ⟨W, a, hW⟩
+    (fun j => j.2.val) ⟨W, a, hW⟩
 
 /-- **The cover-density statement as a covering family.**  Every étale chart `U` of `X` carries a
 covering family of the small étale site each of whose members carries an affine chart diagram
@@ -374,13 +375,13 @@ asks the condition only at the points of `|X'|` in the image of `g`, with the co
 point; it is the shape in which `AlgebraicGeometry.Space.Modules.eq_zero_of_ofArrows` consumes a
 covering. -/
 theorem exists_ofArrows_hasAffineChartDiagramWith (g : X ⟶ X')
-    (hPhom : ∀ {V V' : SmallEtale B S hS X'.1}, (V' ⟶ V) → P V → P V')
-    (hPcov : ∀ x : points B S hS X'.1, ∃ V : SmallEtale B S hS X'.1, P V ∧
+    (hPhom : ∀ {V V' : SmallEtale B S hS X'.obj}, (V' ⟶ V) → P V → P V')
+    (hPcov : ∀ x : points B S hS X'.obj, ∃ V : SmallEtale B S hS X'.obj, P V ∧
       x ∈ Set.range (pointsMap B S hS
-        (yoneda.obj ((SmallEtale.toOver B S hS X'.1).obj V)) V.1.hom))
-    (U : SmallEtale B S hS X.1) :
-    ∃ (I : Type (u + 1)) (Y : I → SmallEtale B S hS X.1) (π : ∀ j, Y j ⟶ U),
-      Sieve.ofArrows Y π ∈ SmallEtale.topology B S hS X.1 U ∧
+        (yoneda.obj ((SmallEtale.toOver B S hS X'.obj).obj V)) V.obj.hom))
+    (U : SmallEtale B S hS X.obj) :
+    ∃ (I : Type (u + 1)) (Y : I → SmallEtale B S hS X.obj) (π : ∀ j, Y j ⟶ U),
+      Sieve.ofArrows Y π ∈ SmallEtale.topology B S hS X.obj U ∧
       ∀ j, HasAffineChartDiagramWith B S hS g P (Y j) :=
   exists_ofArrows_hasAffineChartDiagramWith_onRange B S hS P g hPhom (fun x _ => hPcov x) U
 
@@ -406,13 +407,13 @@ in the first case, by
 The second disjunct quantifies over the charts over `V` so that the condition passes to charts
 over one, which is what the cover-density argument needs; `Subsingleton (ℱ(V))` does not, a
 restriction map of sections not being surjective in general. -/
-def HandledChart (Z₀ V : SmallEtale B S hS D.X.1) : Prop :=
+def HandledChart (Z₀ V : SmallEtale B S hS D.X.obj) : Prop :=
   Nonempty (V ⟶ Z₀) ∨
-    ∀ V' : SmallEtale B S hS D.X.1, (V' ⟶ V) → D.u.val.app (op V') = 0
+    ∀ V' : SmallEtale B S hS D.X.obj, (V' ⟶ V) → D.u.val.app (op V') = 0
 
 /-- **Being settled passes to charts over.**  A morphism to `Z₀` is composed with, and the
 vanishing of `u` over the charts over a chart is inherited by the charts over a chart over it. -/
-theorem handledChart_of_hom {Z₀ V V' : SmallEtale B S hS D.X.1} (φ : V' ⟶ V)
+theorem handledChart_of_hom {Z₀ V V' : SmallEtale B S hS D.X.obj} (φ : V' ⟶ V)
     (h : D.HandledChart B S hS Z₀ V) : D.HandledChart B S hS Z₀ V' :=
   h.imp (fun hψ => ⟨φ ≫ hψ.some⟩) fun hv V'' ψ => hv V'' (ψ ≫ φ)
 
@@ -421,15 +422,15 @@ the points of the support of `ℱ` lie in the image of `Z₀` by hypothesis, and
 `AlgebraicGeometry.Space.exists_chart_forall_val_app_eq_zero_of_notMem_supportOfSheaf` provides a
 chart around the point on which, and on every chart over which, `u` vanishes on sections. -/
 theorem exists_handledChart (hFft : SheafOfModules.IsFiniteTypeOnSite D.F)
-    (Z₀ : SmallEtale B S hS D.X.1)
-    (hsupp : supportOfSheaf B S hS D.X.1 ((SheafOfModules.toSheaf _).obj D.F) ⊆
+    (Z₀ : SmallEtale B S hS D.X.obj)
+    (hsupp : supportOfSheaf B S hS D.X.obj ((SheafOfModules.toSheaf _).obj D.F) ⊆
       Set.range (pointsMap B S hS
-        (yoneda.obj ((SmallEtale.toOver B S hS D.X.1).obj Z₀)) Z₀.1.hom))
-    (x : points B S hS D.X.1) :
-    ∃ V : SmallEtale B S hS D.X.1, D.HandledChart B S hS Z₀ V ∧
+        (yoneda.obj ((SmallEtale.toOver B S hS D.X.obj).obj Z₀)) Z₀.obj.hom))
+    (x : points B S hS D.X.obj) :
+    ∃ V : SmallEtale B S hS D.X.obj, D.HandledChart B S hS Z₀ V ∧
       x ∈ Set.range (pointsMap B S hS
-        (yoneda.obj ((SmallEtale.toOver B S hS D.X.1).obj V)) V.1.hom) := by
-  by_cases hx : x ∈ supportOfSheaf B S hS D.X.1 ((SheafOfModules.toSheaf _).obj D.F)
+        (yoneda.obj ((SmallEtale.toOver B S hS D.X.obj).obj V)) V.obj.hom) := by
+  by_cases hx : x ∈ supportOfSheaf B S hS D.X.obj ((SheafOfModules.toSheaf _).obj D.F)
   · exact ⟨Z₀, Or.inl ⟨CategoryStruct.id Z₀⟩, hsupp hx⟩
   · obtain ⟨W, hWx, hWvan⟩ :=
       exists_chart_forall_val_app_eq_zero_of_notMem_supportOfSheaf B S hS D.X hFft D.u hx
@@ -447,13 +448,13 @@ which is all that `AlgebraicGeometry.Space.isCompact_supportOfSheaf_of_compactSp
 theorem exists_affine_chart_supportOfSheaf_subset_range
     (hFft : SheafOfModules.IsFiniteTypeOnSite D.F)
     (hcpt : CompactSpace (points B S hS (schemeTheoreticSupport B S hS D.X D.F).toFunctor)) :
-    ∃ Z₀ : SmallEtale B S hS D.X.1,
-      IsAffine ((BigFppfOver.toScheme B S hS).obj Z₀.1.left) ∧
-      supportOfSheaf B S hS D.X.1 ((SheafOfModules.toSheaf _).obj D.F) ⊆
+    ∃ Z₀ : SmallEtale B S hS D.X.obj,
+      IsAffine ((BigFppfOver.toScheme B S hS).obj Z₀.obj.left) ∧
+      supportOfSheaf B S hS D.X.obj ((SheafOfModules.toSheaf _).obj D.F) ⊆
         Set.range (pointsMap B S hS
-          (yoneda.obj ((SmallEtale.toOver B S hS D.X.1).obj Z₀)) Z₀.1.hom) := by
+          (yoneda.obj ((SmallEtale.toOver B S hS D.X.obj).obj Z₀)) Z₀.obj.hom) := by
   obtain ⟨Z, c, hZaff, hZE, hsub⟩ :=
-    exists_affine_etale_chart_of_isCompact B S hS D.X.1 D.X.2
+    exists_affine_etale_chart_of_isCompact B S hS D.X.obj D.X.property
       (isCompact_supportOfSheaf_of_compactSpace B S hS D.X D.F D.quasicoherent_F hFft hcpt)
   exact ⟨⟨CostructuredArrow.mk c, hZE⟩, hZaff, hsub⟩
 
@@ -462,14 +463,14 @@ affine chart diagram over the projection whose chart of `X` is settled.**  The t
 `AlgebraicGeometry.Space.ModuleMapFlatTargetSituation.HandledChart` are the two chartwise halves
 of the clause. -/
 theorem modulePullback_map_val_app_specQuotient_eq_zero_of_handledChart (J : Ideal Γ(S, ⊤))
-    {Z₀ : SmallEtale B S hS D.X.1}
-    (hZ₀ : IsAffine ((SmallEtale.toOver B S hS D.X.1 ⋙ BigFppfOver.toScheme B S hS).obj Z₀))
+    {Z₀ : SmallEtale B S hS D.X.obj}
+    (hZ₀ : IsAffine ((SmallEtale.toOver B S hS D.X.obj ⋙ BigFppfOver.toScheme B S hS).obj Z₀))
     (hJ : letI : Module Γ(S, ⊤) (D.G.val.obj (op Z₀) : Type u) :=
         Module.compHom _ (chartToBaseRingHom B S hS D.X Z₀)
       ∀ z : D.F.val.obj (op Z₀), D.u.val.app (op Z₀) z ∈
         J • (⊤ : Submodule Γ(S, ⊤) (D.G.val.obj (op Z₀) : Type u)))
     {W : SmallEtale B S hS ((D.toModuleMapSituation B S hS).baseChangeSpace
-      (D.specQuotientTest B S hS J)).1}
+      (D.specQuotientTest B S hS J)).obj}
     (hW : HasAffineChartDiagramWith B S hS
       ((D.toModuleMapSituation B S hS).baseChangeProjection (D.specQuotientTest B S hS J))
       (D.HandledChart B S hS Z₀) W) :
@@ -496,11 +497,11 @@ affine chart diagram over the projection whose chart of `X` is settled are cover
 the base change vanishes on sections. -/
 theorem isZeroAt_specQuotient_of_mem_smul_top
     (hFft : SheafOfModules.IsFiniteTypeOnSite D.F) (J : Ideal Γ(S, ⊤))
-    (Z₀ : SmallEtale B S hS D.X.1)
-    (hZ₀ : IsAffine ((SmallEtale.toOver B S hS D.X.1 ⋙ BigFppfOver.toScheme B S hS).obj Z₀))
-    (hsupp : supportOfSheaf B S hS D.X.1 ((SheafOfModules.toSheaf _).obj D.F) ⊆
+    (Z₀ : SmallEtale B S hS D.X.obj)
+    (hZ₀ : IsAffine ((SmallEtale.toOver B S hS D.X.obj ⋙ BigFppfOver.toScheme B S hS).obj Z₀))
+    (hsupp : supportOfSheaf B S hS D.X.obj ((SheafOfModules.toSheaf _).obj D.F) ⊆
       Set.range (pointsMap B S hS
-        (yoneda.obj ((SmallEtale.toOver B S hS D.X.1).obj Z₀)) Z₀.1.hom))
+        (yoneda.obj ((SmallEtale.toOver B S hS D.X.obj).obj Z₀)) Z₀.obj.hom))
     (hJ : letI : Module Γ(S, ⊤) (D.G.val.obj (op Z₀) : Type u) :=
         Module.compHom _ (chartToBaseRingHom B S hS D.X Z₀)
       ∀ z : D.F.val.obj (op Z₀), D.u.val.app (op Z₀) z ∈
@@ -536,11 +537,11 @@ vanishing of `u_Z` is
 `AlgebraicGeometry.Space.ModuleMapFlatTargetSituation.isZeroAt_specQuotient_of_mem_smul_top`. -/
 theorem exists_fg_ideal_isZeroAt_specQuotient_of_chart
     (hFft : SheafOfModules.IsFiniteTypeOnSite D.F) (T : BigFppfOver B S hS)
-    (Z₀ : SmallEtale B S hS D.X.1)
-    (hZ₀ : IsAffine ((SmallEtale.toOver B S hS D.X.1 ⋙ BigFppfOver.toScheme B S hS).obj Z₀))
-    (hsupp : supportOfSheaf B S hS D.X.1 ((SheafOfModules.toSheaf _).obj D.F) ⊆
+    (Z₀ : SmallEtale B S hS D.X.obj)
+    (hZ₀ : IsAffine ((SmallEtale.toOver B S hS D.X.obj ⋙ BigFppfOver.toScheme B S hS).obj Z₀))
+    (hsupp : supportOfSheaf B S hS D.X.obj ((SheafOfModules.toSheaf _).obj D.F) ⊆
       Set.range (pointsMap B S hS
-        (yoneda.obj ((SmallEtale.toOver B S hS D.X.1).obj Z₀)) Z₀.1.hom)) :
+        (yoneda.obj ((SmallEtale.toOver B S hS D.X.obj).obj Z₀)) Z₀.obj.hom)) :
     letI := chartBaseAlgebra B S hS D.X Z₀
     letI := testSchemeBaseAlgebra B S hS T
     letI : Module Γ(S, ⊤) (D.F.val.obj (op Z₀) : Type u) :=
@@ -598,8 +599,8 @@ theorem exists_fg_ideal_isZeroAt_specQuotient
     (hFft : SheafOfModules.IsFiniteTypeOnSite D.F)
     (hcpt : CompactSpace (points B S hS (schemeTheoreticSupport B S hS D.X D.F).toFunctor))
     (T : BigFppfOver B S hS)
-    (hzero : ∀ (Z₀ : SmallEtale B S hS D.X.1),
-      IsAffine ((SmallEtale.toOver B S hS D.X.1 ⋙ BigFppfOver.toScheme B S hS).obj Z₀) →
+    (hzero : ∀ (Z₀ : SmallEtale B S hS D.X.obj),
+      IsAffine ((SmallEtale.toOver B S hS D.X.obj ⋙ BigFppfOver.toScheme B S hS).obj Z₀) →
       letI := chartBaseAlgebra B S hS D.X Z₀
       letI := testSchemeBaseAlgebra B S hS T
       letI : Module Γ(S, ⊤) (D.F.val.obj (op Z₀) : Type u) :=

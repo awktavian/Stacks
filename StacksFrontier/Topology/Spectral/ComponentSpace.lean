@@ -104,26 +104,6 @@ lemma IsClopen.inter_of_subset_union {X : Type*} [TopologicalSpace X] {C U V : S
   ⟨inter_eq_diff_of_subset_union_of_disjoint_inter hCUV hdisj ▸ hC.isClosed.sdiff hV,
     hC.isOpen.inter hU⟩
 
-/-! ### Quasi-compact refinements in prespectral spaces -/
-
-/-- In a prespectral space, an open set containing a compact set can be shrunk to a
-quasi-compact open neighbourhood. -/
-lemma exists_qcOpen_of_isCompact_subset_isOpen
-    {X : Type*} [TopologicalSpace X] [PrespectralSpace X]
-    {K U : Set X} (hK : IsCompact K) (hU : IsOpen U) (hKU : K ⊆ U) :
-    ∃ U' : Set X, IsCompact U' ∧ IsOpen U' ∧ K ⊆ U' ∧ U' ⊆ U := by
-  classical
-  have basis := PrespectralSpace.isTopologicalBasis (X := X)
-  choose V hVbasis hxV hVU using fun (p : K) =>
-    basis.exists_subset_of_mem_open (hKU p.2) hU
-  obtain ⟨t, ht⟩ := hK.elim_finite_subcover V (fun p => (hVbasis p).1)
-    fun x hx => mem_iUnion.mpr ⟨⟨x, hx⟩, hxV ⟨x, hx⟩⟩
-  exact ⟨⋃ p ∈ t, V p,
-    t.isCompact_biUnion (fun p _ => (hVbasis p).2),
-    isOpen_biUnion (fun p _ => (hVbasis p).1),
-    ht,
-    iUnion₂_subset (fun p _ => hVU p)⟩
-
 /-! ### Separating a compact set from the intersection of clopens -/
 
 /-- A point outside the intersection of all clopens through `x` is separated from `x` by a
@@ -145,8 +125,8 @@ lemma exists_finite_clopen_inter_disjoint_isCompact
     ∃ T : Finset (Set X),
       (∀ Z ∈ T, IsClopen Z ∧ x ∈ Z) ∧ Disjoint (⋂ Z ∈ T, (Z : Set X)) K := by
   classical
-  have hsep : ∀ z : K, ∃ Z : Set X, IsClopen Z ∧ x ∈ Z ∧ z.1 ∉ Z := fun z =>
-    exists_isClopen_of_notMem_iInter (disjoint_right.mp h z.2)
+  have hsep : ∀ z : K, ∃ Z : Set X, IsClopen Z ∧ x ∈ Z ∧ z.val ∉ Z := fun z =>
+    exists_isClopen_of_notMem_iInter (disjoint_right.mp h z.property)
   choose Z hZcl hZx hZnz using hsep
   obtain ⟨s, hs⟩ := hK.elim_finite_subcover (fun z : K => (Z z)ᶜ)
     (fun z => (hZcl z).compl.isOpen) (fun y hy => mem_iUnion.mpr ⟨⟨y, hy⟩, hZnz ⟨y, hy⟩⟩)
@@ -205,9 +185,10 @@ lemma spectral_iInter_isClopen_isPreconnected
       IsCompact (Q ∩ A) := fun hB hQAB hdisj =>
     (inter_eq_diff_of_subset_union_of_disjoint_inter hQAB hdisj ▸ hQclosed.sdiff hB).isCompact
   obtain ⟨U, hUc, hUo, hQA_sub, hU_sub⟩ :=
-    exists_qcOpen_of_isCompact_subset_isOpen (hcompact hB hQAB hABdisj) hA inter_subset_right
+    PrespectralSpace.exists_isCompact_and_isOpen_between (hcompact hB hQAB hABdisj) hA
+      inter_subset_right
   obtain ⟨V, hVc, hVo, hQB_sub, hV_sub⟩ :=
-    exists_qcOpen_of_isCompact_subset_isOpen
+    PrespectralSpace.exists_isCompact_and_isOpen_between
       (hcompact hA (by rwa [union_comm]) (by rwa [inter_comm])) hB inter_subset_right
   have hQUV : Q ⊆ U ∪ V := fun z hzQ =>
     (hQAB hzQ).imp (fun h => hQA_sub ⟨hzQ, h⟩) (fun h => hQB_sub ⟨hzQ, h⟩)

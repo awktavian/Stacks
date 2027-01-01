@@ -25,6 +25,10 @@ Stacks 0D23.
 * [Stacks Project, Tag 0D23](https://stacks.math.columbia.edu/tag/0D23)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory MonoidalCategory
@@ -72,15 +76,15 @@ attribute [local instance] modulesMonoidalCategory
 retraction and `L` is invertible, then `σ` is an isomorphism: tensoring by `L` is an
 equivalence, in particular full. -/
 theorem isIso_of_comp_eq_id_of_isInvertibleModule (Z : AlgebraicSpaces B S hS)
-    {L : Modules.{u, u} B S hS Z.1 Z.2} (hL : IsInvertibleModule Z L)
+    {L : Modules.{u, u} B S hS Z.obj Z.property} (hL : IsInvertibleModule Z L)
     (σ : SheafOfModules.unit _ ⟶ L) (ρ : L ⟶ SheafOfModules.unit _) (h : σ ≫ ρ = 𝟙 _) :
     IsIso σ := by
-  have hZ₁ : HasWeakSheafify (SmallEtale.topology B S hS Z.1) AddCommGrpCat.{u} :=
+  have hZ₁ : HasWeakSheafify (SmallEtale.topology B S hS Z.obj) AddCommGrpCat.{u} :=
     inferInstance
-  have hZ₂ : (SmallEtale.topology B S hS Z.1).WEqualsLocallyBijective AddCommGrpCat.{u} :=
+  have hZ₂ : (SmallEtale.topology B S hS Z.obj).WEqualsLocallyBijective AddCommGrpCat.{u} :=
     inferInstance
   have hK : ((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-      (structureSheaf B S hS Z.1 Z.2)).obj L).IsEquivalence :=
+      (structureSheaf B S hS Z.obj Z.property)).obj L).IsEquivalence :=
     (Stacks.SheafOfModules.isInvertible_iff_tensorLeftFunctor_isEquivalence _ _ L).mp hL
   have : (tensorLeft L).IsEquivalence :=
     (Stacks.SheafOfModules.isEquivalence_tensorLeft_iff _ _ L).mpr hK

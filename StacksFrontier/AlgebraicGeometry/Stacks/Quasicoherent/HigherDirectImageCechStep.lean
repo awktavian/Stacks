@@ -123,10 +123,10 @@ theorem mem_higherDirectImage_of_cechPages (M : StackEtaleModuleRule B S hS)
     (fun p q => by
       refine P.prop_of_iso (Iso.symm ?_) (hpage p q)
       refine D.pageOneIso p q ≪≫ ?_
-      rw [relativeCechModuleInverseImage_eq_modulePullback_anyUniverse]
+      simp only [relativeCechModuleInverseImage_eq_modulePullback_anyUniverse]
       exact (moduleHigherDirectImageIso.{u, u + 1, u, u + 1, u} B S hS _ _ _ _ _ _
         SiteKind.etale q).app _) (n : ℤ)
-  simp only [show ¬ ((n : ℤ) < 0) by lia, ite_false, Int.toNat_natCast] at key
+  simp only [(Int.natCast_nonneg n).not_gt, ite_false, Int.toNat_natCast] at key
   exact P.prop_of_iso ((moduleHigherDirectImageIso.{u, u + 1, u, u + 1, u} B S hS _ _ _ _ _ _
     SiteKind.etale n).app F) key
 

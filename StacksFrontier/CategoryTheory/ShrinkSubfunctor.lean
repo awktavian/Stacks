@@ -69,13 +69,13 @@ theorem mem_shrinkSubfunctor_iff (F : Subfunctor G) {X : Cᵒᵖ} (x : (shrink.{
 /-- The values of a subfunctor and of its shrunk counterpart correspond. -/
 def shrinkSubfunctorObjEquiv (F : Subfunctor G) (X : Cᵒᵖ) :
     F.toFunctor.obj X ≃ (shrinkSubfunctor.{w} G F).toFunctor.obj X where
-  toFun z := ⟨equivShrink _ z.1, by
-    change (equivShrink _).symm (equivShrink _ z.1) ∈ F.obj X
+  toFun z := ⟨equivShrink _ z.val, by
+    change (equivShrink _).symm (equivShrink _ z.val) ∈ F.obj X
     rw [Equiv.symm_apply_apply]
-    exact z.2⟩
-  invFun z := ⟨(equivShrink _).symm z.1, z.2⟩
-  left_inv z := Subtype.ext ((equivShrink _).symm_apply_apply z.1)
-  right_inv z := Subtype.ext ((equivShrink _).apply_symm_apply z.1)
+    exact z.property⟩
+  invFun z := ⟨(equivShrink _).symm z.val, z.property⟩
+  left_inv z := Subtype.ext ((equivShrink _).symm_apply_apply z.val)
+  right_inv z := Subtype.ext ((equivShrink _).apply_symm_apply z.val)
 
 /-- **A represented subfunctor of `G` is represented, by the same object, as a subfunctor of the
 shrunk presheaf.** -/
@@ -85,8 +85,8 @@ def shrinkSubfunctorRepresentableBy (F : Subfunctor G) {Y : C}
   homEquiv {X} := e.homEquiv.trans (shrinkSubfunctorObjEquiv G F (op X))
   homEquiv_comp {X X'} g h := by
     apply Subtype.ext
-    change equivShrink _ (e.homEquiv (g ≫ h)).1 =
-      equivShrink _ (G.map g.op ((equivShrink _).symm (equivShrink _ (e.homEquiv h).1)))
+    change equivShrink _ (e.homEquiv (g ≫ h)).val =
+      equivShrink _ (G.map g.op ((equivShrink _).symm (equivShrink _ (e.homEquiv h).val)))
     rw [Equiv.symm_apply_apply, e.homEquiv_comp]
     rfl
 
@@ -110,13 +110,13 @@ object.** -/
 def preimageIsoRepresentableBy (F : Subfunctor G) (α : G' ≅ G) {Y : C}
     (e : F.toFunctor.RepresentableBy Y) : (F.preimage α.hom).toFunctor.RepresentableBy Y where
   homEquiv {X} := e.homEquiv.trans
-    { toFun := fun z => ⟨α.inv.app _ z.1, by simp⟩
-      invFun := fun z => ⟨α.hom.app _ z.1, z.2⟩
+    { toFun := fun z => ⟨α.inv.app _ z.val, by simp⟩
+      invFun := fun z => ⟨α.hom.app _ z.val, z.property⟩
       left_inv := fun z => Subtype.ext (by simp)
       right_inv := fun z => Subtype.ext (by simp) }
   homEquiv_comp {X X'} g h := Subtype.ext <| by
-    change α.inv.app _ (e.homEquiv (g ≫ h)).1 = G'.map g.op (α.inv.app _ (e.homEquiv h).1)
+    change α.inv.app _ (e.homEquiv (g ≫ h)).val = G'.map g.op (α.inv.app _ (e.homEquiv h).val)
     rw [e.homEquiv_comp]
-    exact ConcreteCategory.congr_hom (α.inv.naturality g.op) (e.homEquiv h).1
+    exact ConcreteCategory.congr_hom (α.inv.naturality g.op) (e.homEquiv h).val
 
 end CategoryTheory.Subfunctor

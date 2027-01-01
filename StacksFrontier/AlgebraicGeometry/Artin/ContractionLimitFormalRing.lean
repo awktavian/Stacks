@@ -59,7 +59,7 @@ abbrev stageObj (J : WeakIdeals Bt) : BigFppfOver B S hS :=
 /-- The ring map `B ⟶ B ⧸ J ≅ Γ(Spec (B ⧸ J), 𝒪)` of a quotient stage. -/
 def stageRingHom (J : WeakIdeals Bt) :
     Bt →+* Γ((BigFppfOver.toScheme B S hS).obj (stageObj DB J), ⊤) :=
-  (Scheme.ΓSpecIso (CommRingCat.of (Bt ⧸ (OrderDual.ofDual J).1))).inv.hom.comp
+  (Scheme.ΓSpecIso (CommRingCat.of (Bt ⧸ (OrderDual.ofDual J).val))).inv.hom.comp
     (Ideal.Quotient.mk _)
 
 omit [IsTopologicalRing Bt] [IsLinearTopology Bt Bt] in
@@ -69,7 +69,7 @@ theorem appTop_map_comp_stageRingHom {J K : WeakIdeals Bt} (f : J ⟶ K) :
       ((BigAffineFppf.inclusion B S hS).map (DB.diagram.map f))).appTop.hom).comp
         (stageRingHom DB K) = stageRingHom DB J := by
   ext b
-  show (Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor (leOfHom f)))).appTop
+  change (Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor (leOfHom f)))).appTop
       ((Scheme.ΓSpecIso _).inv (Ideal.Quotient.mk _ b)) =
     (Scheme.ΓSpecIso _).inv (Ideal.Quotient.mk _ b)
   exact (congrArg (fun φ => φ.hom (Ideal.Quotient.mk _ b))
@@ -84,9 +84,9 @@ theorem exists_stage_factor (X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
     ∃ (J : WeakIdeals Bt) (m : sheafifiedULift B S hS X ⟶ (formalSpectrumDiagram DB).obj J),
       m ≫ formalSpectrumInclusion DB J = f := by
   have : Nonempty (WeakIdeals Bt) := ⟨OrderDual.toDual ⟨hB.1.choose, hB.1.choose_spec⟩⟩
-  have : IsDirected (WeakIdeals Bt) (· ≤ ·) := ⟨fun J K ↦ ⟨OrderDual.toDual ⟨J.1 ⊓ K.1,
-    TopologicalRing.isWeakIdealOfDefinition_inf_of_isOpen_right J.2 K.2.1⟩,
-    show J.1 ⊓ K.1 ≤ J.1 from inf_le_left, show J.1 ⊓ K.1 ≤ K.1 from inf_le_right⟩⟩
+  have : IsDirected (WeakIdeals Bt) (· ≤ ·) := ⟨fun J K ↦ ⟨OrderDual.toDual ⟨J.val ⊓ K.val,
+    TopologicalRing.isWeakIdealOfDefinition_inf_of_isOpen_right J.property K.property.1⟩,
+    show J.val ⊓ K.val ≤ J.val from inf_le_left, show J.val ⊓ K.val ≤ K.val from inf_le_right⟩⟩
   let ι : sheafifiedULift B S hS X ≅
       (presheafToSheaf (BigFppfOver.topology B S hS) (Type (u + 1))).obj
         (X ⋙ uliftFunctor.{u + 1}) :=
@@ -116,7 +116,7 @@ theorem existsUnique_sheafifiedULiftMap {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Ty
     · rintro rfl
       apply H.map_injective
       rw [H.map_preimage]
-      show (sheafifiedULiftIso B S hS X hX).hom ≫ (sheafifiedULiftMap B S hS t).hom ≫
+      change (sheafifiedULiftIso B S hS X hX).hom ≫ (sheafifiedULiftMap B S hS t).hom ≫
         (sheafifiedULiftIso B S hS Y hY).inv = Functor.whiskerRight t uliftFunctor.{u + 1}
       rw [← Category.assoc, ← whiskerRight_comp_sheafifiedULiftIso_hom B S hS hX hY t,
         Category.assoc, Iso.hom_inv_id, Category.comp_id]
@@ -150,12 +150,12 @@ theorem sheafifiedULiftMap_comp {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} 
 /-- A quotient stage `Spec (B ⧸ J)` is an affine scheme. -/
 instance isAffine_stageObj (J : WeakIdeals Bt) :
     IsAffine ((BigFppfOver.toScheme B S hS).obj (stageObj DB J)) :=
-  inferInstanceAs (IsAffine (Spec (.of (Bt ⧸ (OrderDual.ofDual J).1))))
+  inferInstanceAs (IsAffine (Spec (.of (Bt ⧸ (OrderDual.ofDual J).val))))
 
 omit [IsTopologicalRing Bt] [IsLinearTopology Bt Bt] in
 /-- The stage ring map `B ⟶ Γ(Spec (B ⧸ J), 𝒪)` is surjective. -/
 theorem stageRingHom_surjective (J : WeakIdeals Bt) : Function.Surjective (stageRingHom DB J) :=
-  (Scheme.ΓSpecIso (CommRingCat.of (Bt ⧸ (OrderDual.ofDual J).1))).commRingCatIsoToRingEquiv.symm
+  (Scheme.ΓSpecIso (CommRingCat.of (Bt ⧸ (OrderDual.ofDual J).val))).commRingCatIsoToRingEquiv.symm
     |>.surjective.comp Ideal.Quotient.mk_surjective
 
 /-- The transition morphism `Spec (B ⧸ J) ⟶ Spec (B ⧸ K)` of the stages, as a morphism of the
@@ -202,19 +202,19 @@ theorem exists_stage_factor' (X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
 variable {DB} (X : AlgebraicSpaces B S hS)
 
 /-- `t : X ⟶ Spec (B ⧸ J)` is a factorization of `f : X ⟶ Spf B` through the stage `J`. -/
-def IsStageFactor (f : sheafifiedULift B S hS X.1 ⟶ formalSpectrum DB) (J : WeakIdeals Bt)
-    (t : X.1 ⟶ yoneda.obj (stageObj DB J)) : Prop :=
+def IsStageFactor (f : sheafifiedULift B S hS X.obj ⟶ formalSpectrum DB) (J : WeakIdeals Bt)
+    (t : X.obj ⟶ yoneda.obj (stageObj DB J)) : Prop :=
   sheafifiedULiftMap B S hS t ≫ (sheafifiedULiftIsoYoneda (stageObj DB J)).hom ≫
     stageIncl DB J = f
 
 include hB in
 /-- A morphism from a quasi-compact algebraic space `X` into `Spf B` has a factorization
 `X ⟶ Spec (B ⧸ J)` through some quotient stage. -/
-theorem exists_isStageFactor (hX : IsQuasiCompactSpace B S hS X.1)
-    (f : sheafifiedULift B S hS X.1 ⟶ formalSpectrum DB) :
-    ∃ (J : WeakIdeals Bt) (t : X.1 ⟶ yoneda.obj (stageObj DB J)), IsStageFactor X f J t := by
-  obtain ⟨J, m, hm⟩ := exists_stage_factor' hB DB X.1 hX f
-  obtain ⟨t, ht, -⟩ := existsUnique_sheafifiedULiftMap X.2.isSheaf
+theorem exists_isStageFactor (hX : IsQuasiCompactSpace B S hS X.obj)
+    (f : sheafifiedULift B S hS X.obj ⟶ formalSpectrum DB) :
+    ∃ (J : WeakIdeals Bt) (t : X.obj ⟶ yoneda.obj (stageObj DB J)), IsStageFactor X f J t := by
+  obtain ⟨J, m, hm⟩ := exists_stage_factor' hB DB X.obj hX f
+  obtain ⟨t, ht, -⟩ := existsUnique_sheafifiedULiftMap X.property.isSheaf
     (isAlgebraicSpace_yoneda B S hS (stageObj DB J)).isSheaf
     (m ≫ (sheafifiedULiftIsoYoneda (stageObj DB J)).inv)
   refine ⟨J, t, ?_⟩
@@ -222,25 +222,25 @@ theorem exists_isStageFactor (hX : IsQuasiCompactSpace B S hS X.1)
 
 /-- The common refinement `J ⊓ K` of two stages. -/
 def stageInf (J K : WeakIdeals Bt) : WeakIdeals Bt :=
-  OrderDual.toDual ⟨(OrderDual.ofDual J).1 ⊓ (OrderDual.ofDual K).1,
-    TopologicalRing.isWeakIdealOfDefinition_inf_of_isOpen_right (OrderDual.ofDual J).2
-      (OrderDual.ofDual K).2.1⟩
+  OrderDual.toDual ⟨(OrderDual.ofDual J).val ⊓ (OrderDual.ofDual K).val,
+    TopologicalRing.isWeakIdealOfDefinition_inf_of_isOpen_right (OrderDual.ofDual J).property
+      (OrderDual.ofDual K).property.1⟩
 
 /-- The morphism `Spec (B ⧸ J) ⟶ Spec (B ⧸ J ⊓ K)`. -/
 def stageInfLeft (J K : WeakIdeals Bt) : J ⟶ stageInf J K :=
-  homOfLE (show (OrderDual.ofDual J).1 ⊓ (OrderDual.ofDual K).1 ≤ (OrderDual.ofDual J).1 from
+  homOfLE (show (OrderDual.ofDual J).val ⊓ (OrderDual.ofDual K).val ≤ (OrderDual.ofDual J).val from
     inf_le_left)
 
 /-- The morphism `Spec (B ⧸ K) ⟶ Spec (B ⧸ J ⊓ K)`. -/
 def stageInfRight (J K : WeakIdeals Bt) : K ⟶ stageInf J K :=
-  homOfLE (show (OrderDual.ofDual J).1 ⊓ (OrderDual.ofDual K).1 ≤ (OrderDual.ofDual K).1 from
+  homOfLE (show (OrderDual.ofDual J).val ⊓ (OrderDual.ofDual K).val ≤ (OrderDual.ofDual K).val from
     inf_le_right)
 
 omit [IsTopologicalRing Bt] [IsLinearTopology Bt Bt] in
 /-- Composing a stage factorization through `J` with the transition morphism to a stage `K` gives a
 stage factorization through `K`. -/
-theorem isStageFactor_comp {f : sheafifiedULift B S hS X.1 ⟶ formalSpectrum DB}
-    {J K : WeakIdeals Bt} {t : X.1 ⟶ yoneda.obj (stageObj DB J)} (h : IsStageFactor X f J t)
+theorem isStageFactor_comp {f : sheafifiedULift B S hS X.obj ⟶ formalSpectrum DB}
+    {J K : WeakIdeals Bt} {t : X.obj ⟶ yoneda.obj (stageObj DB J)} (h : IsStageFactor X f J t)
     (u : J ⟶ K) : IsStageFactor X f K (t ≫ yoneda.map (stageMap DB u)) := by
   unfold IsStageFactor at h ⊢
   rw [sheafifiedULiftMap_comp, Category.assoc, sheafifiedULiftMap_yoneda_comp_iso_assoc,
@@ -249,9 +249,9 @@ theorem isStageFactor_comp {f : sheafifiedULift B S hS X.1 ⟶ formalSpectrum DB
 
 include hB in
 /-- Two factorizations of the same morphism through two stages agree in the common refinement. -/
-theorem comp_eq_of_isStageFactor {f : sheafifiedULift B S hS X.1 ⟶ formalSpectrum DB}
-    {J K : WeakIdeals Bt} {t : X.1 ⟶ yoneda.obj (stageObj DB J)}
-    {t' : X.1 ⟶ yoneda.obj (stageObj DB K)} (h : IsStageFactor X f J t)
+theorem comp_eq_of_isStageFactor {f : sheafifiedULift B S hS X.obj ⟶ formalSpectrum DB}
+    {J K : WeakIdeals Bt} {t : X.obj ⟶ yoneda.obj (stageObj DB J)}
+    {t' : X.obj ⟶ yoneda.obj (stageObj DB K)} (h : IsStageFactor X f J t)
     (h' : IsStageFactor X f K t') :
     t ≫ yoneda.map (stageMap DB (stageInfLeft J K)) =
       t' ≫ yoneda.map (stageMap DB (stageInfRight J K)) := by
@@ -260,13 +260,13 @@ theorem comp_eq_of_isStageFactor {f : sheafifiedULift B S hS X.1 ⟶ formalSpect
   have := mono_stageIncl hB DB (stageInf J K)
   have e := h₁.trans h₂.symm
   rw [← Category.assoc, ← Category.assoc, cancel_mono, cancel_mono] at e
-  obtain ⟨_, -, huniq⟩ := existsUnique_sheafifiedULiftMap X.2.isSheaf
+  obtain ⟨_, -, huniq⟩ := existsUnique_sheafifiedULiftMap X.property.isSheaf
     (isAlgebraicSpace_yoneda B S hS (stageObj DB (stageInf J K))).isSheaf
     (sheafifiedULiftMap B S hS (t ≫ yoneda.map (stageMap DB (stageInfLeft J K))))
   exact (huniq _ rfl).trans (huniq _ e.symm).symm
 
 /-- Pulling functions back along `t ≫ yoneda.map g` is pulling back along `g`, then along `t`. -/
-theorem pullbackRingHom_homMk_comp {V W : BigFppfOver B S hS} (t : X.1 ⟶ yoneda.obj W)
+theorem pullbackRingHom_homMk_comp {V W : BigFppfOver B S hS} (t : X.obj ⟶ yoneda.obj W)
     (g : W ⟶ V) (x : Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)) :
     pullbackRingHom B V (ObjectProperty.homMk (t ≫ yoneda.map g)) x =
       pullbackRingHom B W (ObjectProperty.homMk t)
@@ -274,14 +274,15 @@ theorem pullbackRingHom_homMk_comp {V W : BigFppfOver B S hS} (t : X.1 ⟶ yoned
   pullbackToGlobalFunctions_comp_schemeSpaceMap B S hS X (ObjectProperty.homMk t) g x
 
 /-- The ring map of a stage factorization. -/
-abbrev stageFactorRingHom {J : WeakIdeals Bt} (t : X.1 ⟶ yoneda.obj (stageObj DB J)) :
+abbrev stageFactorRingHom {J : WeakIdeals Bt} (t : X.obj ⟶ yoneda.obj (stageObj DB J)) :
     Bt →+* ↥(Stacks.Cohomology.SiteModules.GlobalSectionRing
-      (Stacks.SheafOfModules.Tensor.ringSheaf (Space.smallEtaleRingedSite B S hS X.1 X.2).O)) :=
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          (Space.smallEtaleRingedSite B S hS X.obj X.property).O)) :=
   (pullbackRingHom B (stageObj DB J) (ObjectProperty.homMk t)).comp (stageRingHom DB J)
 
 omit [IsTopologicalRing Bt] [IsLinearTopology Bt Bt] in
 /-- The ring map of a stage factorization is unchanged by composing with a transition morphism. -/
-theorem stageFactorRingHom_comp {J K : WeakIdeals Bt} (t : X.1 ⟶ yoneda.obj (stageObj DB J))
+theorem stageFactorRingHom_comp {J K : WeakIdeals Bt} (t : X.obj ⟶ yoneda.obj (stageObj DB J))
     (u : J ⟶ K) :
     stageFactorRingHom X (t ≫ yoneda.map (stageMap DB u)) = stageFactorRingHom X t :=
   RingHom.ext fun b => (pullbackRingHom_homMk_comp X t (stageMap DB u) (stageRingHom DB K b)).trans
@@ -290,9 +291,9 @@ theorem stageFactorRingHom_comp {J K : WeakIdeals Bt} (t : X.1 ⟶ yoneda.obj (s
 
 include hB in
 /-- Two factorizations of the same morphism through quotient stages have the same ring map. -/
-theorem ringHom_eq_of_isStageFactor {f : sheafifiedULift B S hS X.1 ⟶ formalSpectrum DB}
-    {J K : WeakIdeals Bt} {t : X.1 ⟶ yoneda.obj (stageObj DB J)}
-    {t' : X.1 ⟶ yoneda.obj (stageObj DB K)} (h : IsStageFactor X f J t)
+theorem ringHom_eq_of_isStageFactor {f : sheafifiedULift B S hS X.obj ⟶ formalSpectrum DB}
+    {J K : WeakIdeals Bt} {t : X.obj ⟶ yoneda.obj (stageObj DB J)}
+    {t' : X.obj ⟶ yoneda.obj (stageObj DB K)} (h : IsStageFactor X f J t)
     (h' : IsStageFactor X f K t') :
     stageFactorRingHom X t = stageFactorRingHom X t' := by
   rw [← stageFactorRingHom_comp X t (stageInfLeft J K),
@@ -301,22 +302,23 @@ theorem ringHom_eq_of_isStageFactor {f : sheafifiedULift B S hS X.1 ⟶ formalSp
 /-- **The ring map `B ⟶ Γ(X, 𝒪_X)` of a morphism `X ⟶ Spf B`** out of a quasi-compact algebraic
 space: pull functions back along a factorization `X ⟶ Spec (B ⧸ J)` through a quotient stage
 (Stacks 0AIA). -/
-def formalRingHom (hX : IsQuasiCompactSpace B S hS X.1)
-    (f : sheafifiedULift B S hS X.1 ⟶ formalSpectrum DB) :
+def formalRingHom (hX : IsQuasiCompactSpace B S hS X.obj)
+    (f : sheafifiedULift B S hS X.obj ⟶ formalSpectrum DB) :
     Bt →+* ↥(Stacks.Cohomology.SiteModules.GlobalSectionRing
-      (Stacks.SheafOfModules.Tensor.ringSheaf (Space.smallEtaleRingedSite B S hS X.1 X.2).O)) :=
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          (Space.smallEtaleRingedSite B S hS X.obj X.property).O)) :=
   stageFactorRingHom X (exists_isStageFactor hB X hX f).choose_spec.choose
 
 /-- The ring map of a morphism factoring through a given stage. -/
-theorem formalRingHom_eq (hX : IsQuasiCompactSpace B S hS X.1)
-    {f : sheafifiedULift B S hS X.1 ⟶ formalSpectrum DB} {J : WeakIdeals Bt}
-    {t : X.1 ⟶ yoneda.obj (stageObj DB J)} (h : IsStageFactor X f J t) :
+theorem formalRingHom_eq (hX : IsQuasiCompactSpace B S hS X.obj)
+    {f : sheafifiedULift B S hS X.obj ⟶ formalSpectrum DB} {J : WeakIdeals Bt}
+    {t : X.obj ⟶ yoneda.obj (stageObj DB J)} (h : IsStageFactor X f J t) :
     formalRingHom hB X hX f = stageFactorRingHom X t :=
   ringHom_eq_of_isStageFactor hB X (exists_isStageFactor hB X hX f).choose_spec.choose_spec h
 
 /-- **A morphism `X ⟶ Spf B` is determined by its ring map.** -/
-theorem formalRingHom_injective (hX : IsQuasiCompactSpace B S hS X.1)
-    {f f' : sheafifiedULift B S hS X.1 ⟶ formalSpectrum DB}
+theorem formalRingHom_injective (hX : IsQuasiCompactSpace B S hS X.obj)
+    {f f' : sheafifiedULift B S hS X.obj ⟶ formalSpectrum DB}
     (h : formalRingHom hB X hX f = formalRingHom hB X hX f') : f = f' := by
   obtain ⟨J, t, ht⟩ := exists_isStageFactor hB X hX f
   obtain ⟨K, t', ht'⟩ := exists_isStageFactor hB X hX f'
@@ -341,8 +343,8 @@ theorem formalRingHom_injective (hX : IsQuasiCompactSpace B S hS X.1)
 /-- **Naturality of the ring map** along a morphism `m : X' ⟶ X` of quasi-compact algebraic
 spaces. -/
 theorem formalRingHom_comp {X' : AlgebraicSpaces B S hS} (m : X' ⟶ X)
-    (hX' : IsQuasiCompactSpace B S hS X'.1) (hX : IsQuasiCompactSpace B S hS X.1)
-    (f : sheafifiedULift B S hS X.1 ⟶ formalSpectrum DB) :
+    (hX' : IsQuasiCompactSpace B S hS X'.obj) (hX : IsQuasiCompactSpace B S hS X.obj)
+    (f : sheafifiedULift B S hS X.obj ⟶ formalSpectrum DB) :
     formalRingHom hB X' hX' (sheafifiedULiftMap B S hS m.hom ≫ f) =
       (globalSectionsRingHomSite B S hS m).comp (formalRingHom hB X hX f) := by
   obtain ⟨J, t, ht⟩ := exists_isStageFactor hB X hX f

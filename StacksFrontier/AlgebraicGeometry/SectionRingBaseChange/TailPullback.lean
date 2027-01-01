@@ -182,7 +182,6 @@ theorem squarePieceMap_smul' (V : T.Opens) (n : ℤ) (r : T.ringCatSheaf.obj.obj
       pullRingHom h V r • squarePieceMap q g g' h w M M' ε V (h ⁻¹ᵁ V) le_rfl n x := by
   refine (squarePieceMap_smul q g g' h w M M' ε V (h ⁻¹ᵁ V) le_rfl n r x).trans ?_
   rw [pullRingHom, Scheme.Hom.app_eq_appLE]
-  rfl
 
 /-- **Pulling sections back along `q`, as a homomorphism of sheaves of graded algebras**
 `𝒪_T ⊕ ⨁_{n ≥ e} g_*ℳ^{⊗ n} ⟶ h_*(𝒪_{T'} ⊕ ⨁_{n ≥ e} g'_*(ℳ')^{⊗ n})`. -/

@@ -210,10 +210,10 @@ private lemma exists_cover_constant_of_products
   have hmem (x : X) : ∃ i, x ∈ O i := by
     simpa only [← hcover, Set.mem_iUnion] using Set.mem_univ x
   obtain ⟨i₀, hi₀⟩ := hmem (Classical.arbitrary X)
-  let S : Set X := ⋃ i : {i : I // Nonempty (M i ≅ M i₀)}, O i.1
-  have hopen (s : Set I) : IsOpen (⋃ i : s, O i.1) :=
-    isOpen_iUnion fun i => (U i.1).hom.isOpenMap.isOpen_range
-  have hcompl : Sᶜ = ⋃ i : {i : I // ¬Nonempty (M i ≅ M i₀)}, O i.1 := by
+  let S : Set X := ⋃ i : {i : I // Nonempty (M i ≅ M i₀)}, O i.val
+  have hopen (p : I → Prop) : IsOpen (⋃ i : {i : I // p i}, O i.val) :=
+    isOpen_iUnion fun i => (U i.val).hom.isOpenMap.isOpen_range
+  have hcompl : Sᶜ = ⋃ i : {i : I // ¬Nonempty (M i ≅ M i₀)}, O i.val := by
     ext x
     refine ⟨fun hx => ?_, fun hx hS => ?_⟩
     · obtain ⟨i, hi⟩ := hmem x
@@ -226,9 +226,10 @@ private lemma exists_cover_constant_of_products
   have hS : S = Set.univ := IsClopen.eq_univ
     ⟨isOpen_compl_iff.mp (by rw [hcompl]; exact hopen _), hopen _⟩
     ⟨_, Set.mem_iUnion.mpr ⟨⟨i₀, ⟨Iso.refl _⟩⟩, hi₀⟩⟩
-  exact ⟨M i₀, {i : I // Nonempty (M i ≅ M i₀)}, fun i => U i.1, hS, fun i =>
-    ⟨(e i.1).some ≪≫ (constantSheaf (X.smallEtaleTopology.over (U i.1)) A).mapIso i.2.some ≪≫
-      (overPullbackConstantIso X.smallEtaleTopology A (U i.1) (M i₀)).symm⟩⟩
+  exact ⟨M i₀, {i : I // Nonempty (M i ≅ M i₀)}, fun i => U i.val, hS, fun i =>
+    ⟨(e i.val).some ≪≫
+        (constantSheaf (X.smallEtaleTopology.over (U i.val)) A).mapIso i.property.some ≪≫
+      (overPullbackConstantIso X.smallEtaleTopology A (U i.val) (M i₀)).symm⟩⟩
 
 namespace AlgebraicGeometry
 

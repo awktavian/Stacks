@@ -82,7 +82,7 @@ variable {q : Submonoid R} [IsLocalization q T] (g : M →ₗ[R] P) [IsLocalized
 theorem localized'_eq_top_of_le (hpq : p ≤ q) {M' : Submodule R M}
     (h : M'.localized' S p f = ⊤) : M'.localized' T q g = ⊤ := by
   rw [localized'_eq_top_iff] at h ⊢
-  exact fun m => let ⟨t, ht⟩ := h m; ⟨⟨t, hpq t.2⟩, ht⟩
+  exact fun m => let ⟨t, ht⟩ := h m; ⟨⟨t, hpq t.property⟩, ht⟩
 
 /-- A set spanning the localization at `p` still spans the localization at any larger `q`.
 

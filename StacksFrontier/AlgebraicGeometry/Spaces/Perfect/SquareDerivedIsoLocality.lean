@@ -64,6 +64,12 @@ restriction.
 * [Stacks Project, Tag 03LV](https://stacks.math.columbia.edu/tag/03LV)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -88,7 +94,7 @@ computes it.**  The canonical derived pullback along an étale morphism and the 
 functor read on derived categories are isomorphic, by
 `AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackIsoEtale`. -/
 theorem isIso_smallEtaleDerivedModulePullback_map_iff
-    {K L : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2)} (φ : K ⟶ L) :
+    {K L : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property)} (φ : K ⟶ L) :
     IsIso ((smallEtaleDerivedModulePullback B S hS a).map φ) ↔
       IsIso ((etaleModulePullback.{u, u} B S hS a ha).mapDerivedCategory.map φ) :=
   NatIso.isIso_map_iff (smallEtaleDerivedModulePullbackIsoEtale B S hS a ha) φ
@@ -96,7 +102,7 @@ theorem isIso_smallEtaleDerivedModulePullback_map_iff
 /-- **Vanishing of a derived restriction does not depend on which restriction functor computes
 it.** -/
 theorem isZero_smallEtaleDerivedModulePullback_obj_iff
-    (K : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2)) :
+    (K : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property)) :
     IsZero ((smallEtaleDerivedModulePullback B S hS a).obj K) ↔
       IsZero ((etaleModulePullback.{u, u} B S hS a ha).mapDerivedCategory.obj K) :=
   ⟨fun h => h.of_iso ((smallEtaleDerivedModulePullbackIsoEtale B S hS a ha).app K).symm,
@@ -105,10 +111,10 @@ theorem isZero_smallEtaleDerivedModulePullback_obj_iff
 /-- **Perfectness of a derived restriction does not depend on which restriction functor computes
 it.** -/
 theorem isPerfect_smallEtaleDerivedModulePullback_obj_iff
-    (K : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2)) :
-    (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect
+    (K : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property)) :
+    (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect
         ((smallEtaleDerivedModulePullback B S hS a).obj K) ↔
-      (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect
+      (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect
         ((etaleModulePullback.{u, u} B S hS a ha).mapDerivedCategory.obj K) :=
   ⟨fun h => RingedSite.IsPerfect.of_iso _ h
       ((smallEtaleDerivedModulePullbackIsoEtale B S hS a ha).app K),
@@ -122,8 +128,8 @@ end Transport
 section Square
 
 variable {W : AlgebraicSpaces B S hS} {Ve : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.1} {fV : Ve ⟶ W.1}
-  (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
+  {Uo : Subfunctor W.obj} {fV : Ve ⟶ W.obj}
+  (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
 
 /-- **Invertibility in `D(𝒪_W)` is local for an elementary distinguished square**: a morphism
 whose restrictions to the open subspace `U` and to the étale algebraic space `V` are
@@ -136,7 +142,7 @@ is used.
 
 This is the derived companion of the module-level `AlgebraicGeometry.Space.isIso_of_eds`. -/
 theorem isIso_of_isIso_derivedRestrict_eds
-    {E F : DerivedCategory (Modules.{u, u} B S hS W.1 W.2)} (φ : E ⟶ F)
+    {E F : DerivedCategory (Modules.{u, u} B S hS W.obj W.property)} (φ : E ⟶ F)
     (hU : IsIso ((etaleModulePullback.{u, u} B S hS (edsOpenHom B S hS hsq)
       (isEtale_edsOpenHom B S hS hsq)).mapDerivedCategory.map φ))
     (hV : IsIso ((etaleModulePullback.{u, u} B S hS (edsEtaleHom B S hS hsq)
@@ -152,7 +158,7 @@ restrictions taken by the canonical derived pullback
 `AlgebraicGeometry.Space.isIso_of_isIso_derivedRestrict_eds` transported across
 `AlgebraicGeometry.Space.isIso_smallEtaleDerivedModulePullback_map_iff`. -/
 theorem isIso_of_isIso_smallEtaleDerivedRestrict_eds
-    {E F : DerivedCategory (Modules.{u, u} B S hS W.1 W.2)} (φ : E ⟶ F)
+    {E F : DerivedCategory (Modules.{u, u} B S hS W.obj W.property)} (φ : E ⟶ F)
     (hU : IsIso ((smallEtaleDerivedModulePullback B S hS (edsOpenHom B S hS hsq)).map φ))
     (hV : IsIso ((smallEtaleDerivedModulePullback B S hS (edsEtaleHom B S hS hsq)).map φ)) :
     IsIso φ :=
@@ -167,12 +173,14 @@ by the canonical derived pullback `AlgebraicGeometry.Space.smallEtaleDerivedModu
 This is `AlgebraicGeometry.Space.isPerfect_of_isPerfect_edsRestrict` transported across
 `AlgebraicGeometry.Space.isPerfect_smallEtaleDerivedModulePullback_obj_iff`. -/
 theorem isPerfect_of_isPerfect_smallEtaleDerivedRestrict_eds
-    (E : DerivedCategory (Modules.{u, u} B S hS W.1 W.2))
-    (hU : (smallEtaleRingedSite B S hS (edsOpen B S hS hsq).1 (edsOpen B S hS hsq).2).IsPerfect
+    (E : DerivedCategory (Modules.{u, u} B S hS W.obj W.property))
+    (hU : (smallEtaleRingedSite B S hS (edsOpen B S hS hsq).obj
+        (edsOpen B S hS hsq).property).IsPerfect
       ((smallEtaleDerivedModulePullback B S hS (edsOpenHom B S hS hsq)).obj E))
-    (hV : (smallEtaleRingedSite B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2).IsPerfect
+    (hV : (smallEtaleRingedSite B S hS (edsEtale B S hS hsq).obj
+        (edsEtale B S hS hsq).property).IsPerfect
       ((smallEtaleDerivedModulePullback B S hS (edsEtaleHom B S hS hsq)).obj E)) :
-    (smallEtaleRingedSite B S hS W.1 W.2).IsPerfect E :=
+    (smallEtaleRingedSite B S hS W.obj W.property).IsPerfect E :=
   isPerfect_of_isPerfect_edsRestrict B S hS hsq E
     ((isPerfect_smallEtaleDerivedModulePullback_obj_iff B S hS (edsOpenHom B S hS hsq)
       (isEtale_edsOpenHom B S hS hsq) E).1 hU)

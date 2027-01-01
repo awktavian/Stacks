@@ -54,8 +54,8 @@ include hh in
 `𝒪_{X_T}`-module `𝒬` is flat over `T` (Stacks 05VV) exactly when its direct image `i_*𝒬` to
 `X_{T'}` is flat over `f'⁻¹t_*𝒪_T` along `f̃`. -/
 theorem isFlatOver_iff_isFlatOverBase_relativeSquareLeft
-    (Q : Modules.{u, u} B S hS (D.space T).1 (D.space T).2) [Q.IsQuasicoherentOnSite] :
-    IsFlatOver B S hS (D.space T).2 (D.projection T).hom Q ↔
+    (Q : Modules.{u, u} B S hS (D.space T).obj (D.space T).property) [Q.IsQuasicoherentOnSite] :
+    IsFlatOver B S hS (D.space T).property (D.projection T).hom Q ↔
       IsFlatOverBase (smallEtaleRingedToposHom B S hS (D.relativeMap h)) (D.relativeSquareLeft h)
         ((pushforwardModuleFunctor (smallEtaleRingedToposHom B S hS (D.relativeMap h)).toToposHom
           (Stacks.SheafOfModules.Tensor.ringSheaf

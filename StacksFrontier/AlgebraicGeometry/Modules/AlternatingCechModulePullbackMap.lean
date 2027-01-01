@@ -65,18 +65,19 @@ def alternatingCochainPullbackₗ (p : ℕ) :
       alternatingSubmodule f' U' ((Scheme.Modules.pullback g).obj F) p :=
   letI := cochainModule f U F p
   letI := cochainModule f' U' ((Scheme.Modules.pullback g).obj F) p
-  { toFun := fun s ↦ ⟨cochainBaseChange g U U' (Equiv.refl I) F hU' p s.1,
-      cochainBaseChange_isAlternating g U U' (Equiv.refl I) F hU' p s.1 s.2⟩
-    map_add' := fun s t ↦ Subtype.ext (cochainBaseChange_add g U U' (Equiv.refl I) F hU' p s.1 t.1)
+  { toFun := fun s ↦ ⟨cochainBaseChange g U U' (Equiv.refl I) F hU' p s.val,
+      cochainBaseChange_isAlternating g U U' (Equiv.refl I) F hU' p s.val s.property⟩
+    map_add' := fun s t ↦ Subtype.ext (cochainBaseChange_add g U U' (Equiv.refl I) F hU' p
+        s.val t.val)
     map_smul' := fun a s ↦ Subtype.ext
       (cochainBaseChange_smul g U U' (Equiv.refl I) F hU' (RingHom.id A) f f'
-        (baseRingHom_comp_app_of_comp f f' g hg) p a s.1) }
+        (baseRingHom_comp_app_of_comp f f' g hg) p a s.val) }
 
 /-- The underlying cochain of the pullback of an alternating cochain `s` is the pullback
 `cochainBaseChange` of the underlying cochain of `s`. -/
 theorem alternatingCochainPullbackₗ_apply (p : ℕ) (s : alternatingCechModuleObj f U F p) :
-    (alternatingCochainPullbackₗ f f' g hg U U' hU' F p s).1 =
-      cochainBaseChange g U U' (Equiv.refl I) F hU' p s.1 := rfl
+    (alternatingCochainPullbackₗ f f' g hg U U' hU' F p s).val =
+      cochainBaseChange g U U' (Equiv.refl I) F hU' p s.val := rfl
 
 /-- The morphism of alternating Čech complexes `Č_alt(U, F) ⟶ Č_alt(U', g^* F)` of `A`-modules
 given by pulling back sections along a morphism `g` over `Spec A`. -/
@@ -88,14 +89,14 @@ def alternatingCechModuleComplexPullbackMap :
     (fun p ↦ by
       rw [alternatingCechModuleComplex_d, alternatingCechModuleComplex_d]
       ext s
-      exact Subtype.ext (cochainBaseChange_cechD g U U' (Equiv.refl I) F hU' p s.1))
+      exact Subtype.ext (cochainBaseChange_cechD g U U' (Equiv.refl I) F hU' p s.val))
 
 /-- In degree `p`, the morphism `alternatingCechModuleComplexPullbackMap` sends a cochain `s` to
 the cochain whose underlying cochain is `cochainBaseChange` of the underlying cochain of `s`. -/
 theorem alternatingCechModuleComplexPullbackMap_f_apply (p : ℕ)
     (s : (alternatingCechModuleComplex f U F).X p) :
-    (((alternatingCechModuleComplexPullbackMap f f' g hg U U' hU' F).f p).hom s).1 =
-      cochainBaseChange g U U' (Equiv.refl I) F hU' p s.1 := rfl
+    (((alternatingCechModuleComplexPullbackMap f f' g hg U U' hU' F).f p).hom s).val =
+      cochainBaseChange g U U' (Equiv.refl I) F hU' p s.val := rfl
 
 end Stacks.Cech
 

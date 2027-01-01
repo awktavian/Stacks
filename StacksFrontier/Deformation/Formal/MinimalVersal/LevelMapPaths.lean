@@ -161,7 +161,7 @@ theorem stageFilteredLevelMapAtStage_path_lift
         (q.hom (Ideal.Quotient.mk (I.ideal b) r))
     have hcoord := stageTowerPath_coordinate hp hS1 ξ zInv n b hnb
     rw [he]
-    have hπ : π b r = zInv.1 b := rfl
+    have hπ : π b r = zInv.val b := rfl
     rw [hπ, hcoord]
     simp only [stageBaseTowerInclusion]
     rw [stageFormalQuotientToAdic_mk]

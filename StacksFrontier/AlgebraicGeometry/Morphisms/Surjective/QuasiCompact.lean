@@ -59,7 +59,7 @@ public theorem quasiCompact_of_isOpenMap_surjective_baseChange
       hVopen hVcompact
   rw [← hWimage, ← Scheme.image_preimage_eq_of_isPullback
     (IsPullback.of_isLimit (pullbackIsPullback f g)).flip]
-  exact (QuasiCompact.isCompact_preimage (f := pullback.snd f g) W W.2 hWcompact).image
+  exact (QuasiCompact.isCompact_preimage (f := pullback.snd f g) W W.is_open' hWcompact).image
     (pullback.fst f g).continuous
 
 end AlgebraicGeometry

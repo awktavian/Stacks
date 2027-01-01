@@ -24,6 +24,8 @@ the base change map.
 * [Stacks Project, Tag 07A7](https://stacks.math.columbia.edu/tag/07A7)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+
 @[expose] public noncomputable section
 
 namespace CategoryTheory.Functor
@@ -66,8 +68,6 @@ theorem homEquiv_symm_eq_of_square {CY CY' CX CX' : Type*} [Category* CY] [Categ
 end CategoryTheory.Functor
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe u
 

@@ -29,7 +29,8 @@ public import StacksFrontier.CategoryTheory.Sites.Simplicial.AbelianSumFormula.M
 public import StacksFrontier.Cotangent.CohomologyPresheaf.SiteSectionsComparison
 public import StacksFrontier.Homology.DerivedIndexing.Basic
 
-/-! # Cohomology of a colimit of sites with finite coverings: systems of abelian sheaves and sections (Stacks 0EXZ, 09YN)
+/-! # Cohomology of a colimit of sites with finite coverings: systems of abelian sheaves and
+sections (Stacks 0EXZ, 09YN)
 
 `CategoryTheory.Sites.InverseSystem.InverseSystemOfSites` requires every covering sieve of every
 level to be **generated** by a finite family. That requirement is satisfied by no inverse system of
@@ -58,7 +59,8 @@ colimit of sheaves on a colimit of sites (Stacks 09YN).
 * `InverseSystemOfFiniteSites.sections_colimit_pullback_of_colimit`:
   **Stacks 09YN** for such a system.
 
-The further results of the chain are `InverseSystemOfFiniteSites.exists_isMorphismOfSites_sections_pullback_of_colimit`
+The further results of the chain are
+`InverseSystemOfFiniteSites.exists_isMorphismOfSites_sections_pullback_of_colimit`
 (**Stacks 0A35**) and the `pullbackPushforwardDesc` family (**Stacks 0EXJ**), in
 `CohomologyOfColimitOfFiniteSites.MorphismOfSitesAndDescent`, and
 `Stacks.WeakSites.ColimitSiteCohomology.cohomologyCocone` with
@@ -142,10 +144,10 @@ theorem exists_ofArrows_of_mem_finite {V : Type ww} [SmallCategory V] {Y₀ : V}
     ∃ (α : Type ww) (_ : Finite α) (B : α → V) (g : ∀ p, B p ⟶ Y₀),
       S = Presieve.ofArrows B g := by
   have h : S.uncurry.Finite := hfin
-  refine ⟨S.uncurry, h.to_subtype, fun p => p.1.1, fun p => p.1.2, le_antisymm ?_ ?_⟩
+  refine ⟨S.uncurry, h.to_subtype, fun p => p.val.1, fun p => p.val.2, le_antisymm ?_ ?_⟩
   · exact fun W f hf => Presieve.ofArrows.mk' (⟨⟨W, f⟩, hf⟩ : S.uncurry) rfl (by simp)
   · rintro W f ⟨p⟩
-    exact p.2
+    exact p.property
 
 /-- **The finite coverings of a system with finite coverings generate its topology.** This is the
 field `InverseSystemOfFiniteSites.finiteCoverings` — every covering sieve contains a finite
@@ -593,7 +595,7 @@ private lemma productTransition_π (D : InverseSystemOfFiniteSites.{v, u, w})
       (abelianSheafPullback.{v, u, w, t} D a).map
         (Limits.Pi.π (incomingFactor.{v, u, w, t} D A j) ⟨b.1, b.2 ≫ a⟩) ≫
           incomingRestriction.{v, u, w, t} D A a b :=
-  Limits.Pi.lift_π _ _
+  Limits.Pi.lift_comp_π _ _
 
 private lemma siteFunctor_comp_id (D : InverseSystemOfFiniteSites.{v, u, w})
     {k i : D.I} (b : k ⟶ i) :
@@ -614,7 +616,7 @@ private lemma pushforwardCompId_inv_cancels (D : InverseSystemOfFiniteSites.{v, 
   apply Sheaf.hom_ext
   apply NatTrans.ext
   funext U
-  show ((abelianSheafPushforwardCompIso.{v, u, w, t} D b (𝟙 i)).inv.app X).hom.app U ≫
+  change ((abelianSheafPushforwardCompIso.{v, u, w, t} D b (𝟙 i)).inv.app X).hom.app U ≫
       ((abelianSheafPushforwardIdIso.{v, u, w, t} D i).inv.app
         ((abelianSheafPushforward.{v, u, w, t} D b).obj X)).hom.app U = _
   rw [pushforwardCompIso_inv_app_app.{v, u, w, t} D b (𝟙 i) X U.unop,
@@ -930,7 +932,7 @@ private lemma pullbackIdIso_homEquiv_comp (D : InverseSystemOfFiniteSites.{v, u,
         (abelianSheafPushforward.{v, u, w, t} D (𝟙 i)).map f := by
       rw [Adjunction.homEquiv_leftAdjointUniq_hom_app]
     _ = f ≫ (abelianSheafPushforwardIdIso.{v, u, w, t} D i).hom.app Y := by
-      show (abelianSheafPushforwardIdIso.{v, u, w, t} D i).hom.app X ≫
+      change (abelianSheafPushforwardIdIso.{v, u, w, t} D i).hom.app X ≫
           (abelianSheafPushforward.{v, u, w, t} D (𝟙 i)).map f = _
       exact (abelianSheafPushforwardIdIso.{v, u, w, t} D i).hom.naturality f |>.symm
 
@@ -944,8 +946,8 @@ private lemma envelopeMap_naturality (D : InverseSystemOfFiniteSites.{v, u, w})
   intro b
   dsimp only [envelopeMap]
   rw [Category.assoc, productTransition_π, ← Category.assoc,
-    ← Functor.map_comp, Limits.Pi.lift_π]
-  rw [Category.assoc, Limits.Pi.lift_π]
+    ← Functor.map_comp, Limits.Pi.lift_comp_π]
+  rw [Category.assoc, Limits.Pi.lift_comp_π]
   have : EnoughInjectives (Sheaf (D.J b.1) (Ab.{max u v w t})) :=
     enoughInjectives.{v, u, w, t} D b.1
   let adjA := abelianSheafAdjunction.{v, u, w, t} D a
@@ -982,7 +984,7 @@ private lemma envelopeMap_naturality (D : InverseSystemOfFiniteSites.{v, u, w})
   rw [Adjunction.homEquiv_naturality_left, Adjunction.homEquiv_naturality_right]
   dsimp only [incomingFactor, A]
   rw [incomingRestriction, Equiv.apply_symm_apply]
-  show mC ≫ e.inv.app (A b.1) =
+  change mC ≫ e.inv.app (A b.1) =
     adjA.homEquiv (F.obj j) (F.obj i) (F.map a) ≫
       (abelianSheafPushforward.{v, u, w, t} D a).map mB
   dsimp only [mC, mB, envelopeComponent]
@@ -1022,11 +1024,11 @@ private lemma mono_envelopeMap (D : InverseSystemOfFiniteSites.{v, u, w})
         _ = (abelianSheafPullbackIdIso.{v, u, w, t} D i).inv.app (F.obj i) ≫
               (abelianSheafPullbackIdIso.{v, u, w, t} D i).hom.app (F.obj i) := by simp
     dsimp only [A]
-    show (Limits.Pi.lift (envelopeComponent.{v, u, w, t} D F i)) ≫
+    change (Limits.Pi.lift (envelopeComponent.{v, u, w, t} D F i)) ≫
         Limits.Pi.π (incomingFactor.{v, u, w, t} D
           (injectiveEnvelope.{v, u, w, t} D F) i) b = _
-    rw [Limits.Pi.lift_π]
-    show (abelianSheafAdjunction.{v, u, w, t} D (𝟙 i)).homEquiv
+    rw [Limits.Pi.lift_comp_π]
+    change (abelianSheafAdjunction.{v, u, w, t} D (𝟙 i)).homEquiv
         (F.obj i) (injectiveEnvelope.{v, u, w, t} D F i)
         (F.map (𝟙 i) ≫ Injective.ι (F.obj i)) = _
     rw [hmap]
@@ -1540,9 +1542,9 @@ private lemma subsheafClosure_imageSubfunctor (V : C) (s : G.obj.obj (op V)) :
     (𝟙 G.obj : G.obj ⟶ G.obj) =
       h.hom ≫ (K.subsheafify (fun Z => (imageSubfunctor ι).obj (op Z))).ι :=
     congrArg (fun f : G ⟶ G => f.hom) (e₂.trans e₁.symm)
-  have hs : s = (h.hom.app (op V) s).1 := by
+  have hs : s = (h.hom.app (op V) s).val := by
     simpa using congrArg (fun f : G.obj ⟶ G.obj => f.app (op V) s) hk
-  have h2 := (h.hom.app (op V) s).2
+  have h2 := (h.hom.app (op V) s).property
   rw [← hs] at h2
   exact h2
 
@@ -2691,9 +2693,9 @@ private lemma comesFromLevel_amalgamate (Z : C) (R : Presieve Z) (hR : R ∈ K Z
             (Limits.PreservesPullback.iso (D.u c₀) (π r₁) (π r₂)).inv :=
       ⟨_, rfl⟩
     have hq1 : Q ≫ (D.u c₀).map (Limits.pullback.fst (π r₁) (π r₂)) = q₁ := by
-      rw [hQ]; simp [Limits.pullback.lift_fst]
+      rw [hQ]; simp
     have hq2 : Q ≫ (D.u c₀).map (Limits.pullback.snd (π r₁) (π r₂)) = q₂ := by
-      rw [hQ]; simp [Limits.pullback.lift_snd]
+      rw [hQ]; simp
     have inner :
       (F m').obj.map ((D.u c₀).map (Limits.pullback.fst (π r₁) (π r₂))).op (S' r₁) =
         (F m').obj.map ((D.u c₀).map (Limits.pullback.snd (π r₁) (π r₂))).op (S' r₂) := by

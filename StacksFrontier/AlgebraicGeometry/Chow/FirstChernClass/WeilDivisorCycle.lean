@@ -1,6 +1,6 @@
 module
 
-public import StacksFrontier.AlgebraicGeometry.Chow.FirstChernClass.PrimeDivisor
+public import StacksFrontier.AlgebraicGeometry.Divisors.WeilDivisorClass.GenericPoint
 public import StacksFrontier.AlgebraicGeometry.Chow.Vocabulary
 
 /-!
@@ -16,7 +16,7 @@ A Weil divisor `D = ∑ n_Z [Z]` is a coefficient family indexed by prime diviso
 `AlgebraicGeometry.AlgebraicCycle` is a coefficient family indexed by points. The associated
 cycle has coefficient `n_Z` at the generic point of each prime divisor `Z` and `0` at every point
 that is not the generic point of a prime divisor — equivalently, at every point whose coheight is
-not one, by `Stacks.Divisors.PrimeDivisor.equivCoheightOne`. Local finiteness of the family of
+not one, by `AlgebraicGeometry.PrimeDivisor.equivCoheightOne`. Local finiteness of the family of
 prime divisors carrying a nonzero coefficient is exactly local finiteness of the support of that
 coefficient function, since the support of a prime divisor is the closure of its generic point.
 
@@ -38,6 +38,8 @@ you specifically need to supply your own dimension function.
 * `Stacks.Chow.weilDivisorCoeff` — the coefficient function on points of `X` attached to a
   coefficient family on prime divisors.
 * `Stacks.Chow.weilDivisorAlgebraicCycle` — the algebraic cycle of a Weil divisor.
+* `Stacks.Chow.weilDivisorAddEquiv` — Weil divisors are Mathlib's
+  `AlgebraicGeometry.AlgebraicCycle.weilDivisors`, the cycles supported in coheight one.
 * `Stacks.Chow.IsWeilDivisorCycle` — the specification of that cycle by its coefficients.
 * `Stacks.Chow.weilDivisorCycle` — the cycle of a Weil divisor as an element of `Z_{n-1}(X)`,
   together with its coefficient specification.
@@ -50,6 +52,8 @@ you specifically need to supply your own dimension function.
   the generic point of a prime divisor.
 * `Stacks.Chow.locallyFiniteSupport_weilDivisorCoeff` — local finiteness of the coefficient
   function.
+* `Stacks.Chow.isWeilDivisor_weilDivisorAlgebraicCycle` — the cycle is supported in coheight
+  one.
 * `Stacks.Chow.weilDivisorAlgebraicCycle_mem_cyclesOfDimension` — the cycle has
   delta-dimension `n - 1`.
 
@@ -68,8 +72,6 @@ open AlgebraicGeometry CategoryTheory Order TopologicalSpace
 universe u
 
 namespace Stacks.Chow
-
-open Stacks.Divisors
 
 variable {X : Scheme.{u}}
 
@@ -143,6 +145,62 @@ of the divisor there. -/
 @[simp]
 theorem weilDivisorAlgebraicCycle_apply (D : WeilDivisor X) (x : X) :
     weilDivisorAlgebraicCycle D x = weilDivisorCoeff D.val x :=
+  rfl
+
+/-! ### Mathlib's Weil divisors -/
+
+/-- The cycle of a Weil divisor is supported in coheight one: it is a Weil divisor in the sense
+of Mathlib's `AlgebraicGeometry.AlgebraicCycle.IsWeilDivisor`. -/
+theorem isWeilDivisor_weilDivisorAlgebraicCycle (D : WeilDivisor X) :
+    (weilDivisorAlgebraicCycle D).IsWeilDivisor := fun x hx ↦ by
+  by_contra h
+  exact hx (weilDivisorCoeff_eq_zero_of_coheight_ne_one D.val h)
+
+/-- The values of an algebraic cycle at the generic points of the prime divisors form a Weil
+divisor: the cycle has locally finite support, and a prime divisor is determined by its generic
+point. -/
+theorem comp_genericPoint_mem_weilDivisor (c : AlgebraicCycle X ℤ) :
+    ⇑c ∘ PrimeDivisor.genericPoint ∈ WeilDivisor X := by
+  refine mem_weilDivisor_of_forall_exists_open fun x ↦ ?_
+  obtain ⟨t, ht, hfin⟩ := c.supportLocallyFiniteWithinDomain x (Set.mem_univ x)
+  obtain ⟨U, hUt, hU, hxU⟩ := mem_nhds_iff.mp ht
+  refine ⟨U, hU, hxU, Set.Finite.of_finite_image (hfin.subset ?_)
+    PrimeDivisor.genericPoint_injective.injOn⟩
+  rintro - ⟨Z, ⟨hZU, hZ⟩, rfl⟩
+  exact ⟨hUt hZU, hZ⟩
+
+/-- **Weil divisors are Mathlib's Weil divisors.** A Weil divisor of `X`, a locally finite
+coefficient family on its prime divisors, is the same as an algebraic cycle supported in
+coheight one, an element of Mathlib's `AlgebraicGeometry.AlgebraicCycle.weilDivisors`: the
+cycle of the divisor in one direction, the values at generic points in the other. This is the
+bridge along which statements about `AlgebraicGeometry.WeilDivisor` move to Mathlib's
+presentation (Stacks 0BE2). -/
+def weilDivisorAddEquiv : WeilDivisor X ≃+ AlgebraicCycle.weilDivisors X ℤ where
+  toFun D := ⟨weilDivisorAlgebraicCycle D, isWeilDivisor_weilDivisorAlgebraicCycle D⟩
+  invFun c := ⟨_, comp_genericPoint_mem_weilDivisor c.val⟩
+  left_inv D := Subtype.ext (funext (weilDivisorCoeff_genericPoint D.val))
+  right_inv c := by
+    ext x
+    rw [weilDivisorAlgebraicCycle_apply, weilDivisorCoeff]
+    split_ifs with hx
+    · simp
+    · by_contra hc
+      exact hx ((AlgebraicCycle.mem_weilDivisors.mp c.property).coheight_eq_one (Ne.symm hc))
+  map_add' D E := by
+    ext x
+    simp only [AddSubgroup.coe_add, Function.locallyFinsuppWithin.coe_add, Pi.add_apply,
+      weilDivisorAlgebraicCycle_apply, weilDivisorCoeff]
+    split_ifs <;> simp
+
+@[simp]
+theorem weilDivisorAddEquiv_apply_coe (D : WeilDivisor X) :
+    (weilDivisorAddEquiv D : AlgebraicCycle X ℤ) = weilDivisorAlgebraicCycle D :=
+  rfl
+
+@[simp]
+theorem weilDivisorAddEquiv_symm_apply_coe (c : AlgebraicCycle.weilDivisors X ℤ)
+    (Z : PrimeDivisor X) :
+    (weilDivisorAddEquiv.symm c : PrimeDivisor X → ℤ) Z = c.val Z.genericPoint :=
   rfl
 
 /-- On an integral scheme of delta-dimension `n` the cycle of a Weil divisor has

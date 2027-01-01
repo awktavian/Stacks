@@ -195,12 +195,12 @@ def repH : Homotopy (repδ hS p₁ q₃ ≫ p₁) (repE hS q₃) :=
 
 /-- The `(-1)`-cochain from which the morphism out of the mapping cone is built. -/
 def repα : Cochain (P₃⟦(-1 : ℤ)⟧) S.X₂ (-1) :=
-  repL hS q₃ + (Cochain.equivHomotopy _ _ (repH hS p₁ q₃)).1.comp (Cochain.ofHom S.f)
+  repL hS q₃ + (Cochain.equivHomotopy _ _ (repH hS p₁ q₃)).val.comp (Cochain.ofHom S.f)
     (add_zero _)
 
 /-- `δ (repα)` is the cochain of `repδ ≫ p₁ ≫ S.f`. -/
 lemma δ_repα : δ (-1) 0 (repα hS p₁ q₃) = Cochain.ofHom (repδ hS p₁ q₃ ≫ p₁ ≫ S.f) := by
-  have h := (Cochain.equivHomotopy _ _ (repH hS p₁ q₃)).2
+  have h := (Cochain.equivHomotopy _ _ (repH hS p₁ q₃)).property
   rw [repα, δ_add, δ_comp_ofHom, ← ofHom_repE_comp_f hS q₃,
     eq_sub_of_add_eq h.symm, Cochain.sub_comp, ← Cochain.ofHom_comp, ← Cochain.ofHom_comp,
     ← Category.assoc]

@@ -95,6 +95,7 @@ abbrev graphPieceBase (d e : ℕ) :
     (graphPieceOpens k sX sY f d e).toScheme ⟶ (fieldChowSituation k).S :=
   (graphPieceOpens k sX sY f d e).ι ≫ partBase sY e
 
+omit [IsSeparated sX] [IsSeparated sY] in
 /-- The graph piece `Y_e ∩ f⁻¹(X_d) ⟶ X_d ×_k Y_e` followed by the structure morphism of
 `X_d ×_k Y_e` is the structure morphism of `Y_e ∩ f⁻¹(X_d)`. -/
 theorem graphPiece_comp_prodBase (d e : ℕ) :
@@ -160,7 +161,8 @@ omit [IsSeparated sX] [IsSeparated sY] in
 /-- A point of `Y_e ∩ f⁻¹(X_d)` maps into `X_d`. -/
 theorem tensorGraphPieceι_mem (d e : ℕ) (w : (graphPieceOpens k sX sY f d e).toScheme) :
     f (tensorGraphPieceι k sX sY f d e w) ∈ dimPart sX d := by
-  have hw : ((dimPart sY e).ι ≫ f) ((graphPieceOpens k sX sY f d e).ι w) ∈ dimPart sX d := w.2
+  have hw : ((dimPart sY e).ι ≫ f) ((graphPieceOpens k sX sY f d e).ι w) ∈ dimPart sX d :=
+    w.property
   rwa [Scheme.Hom.comp_apply] at hw
 
 omit [IsSeparated sX] [IsSeparated sY] in
@@ -168,7 +170,7 @@ omit [IsSeparated sX] [IsSeparated sY] in
 theorem tensorGraphPieceι_mem_dimPart (d e : ℕ) (w : (graphPieceOpens k sX sY f d e).toScheme) :
     tensorGraphPieceι k sX sY f d e w ∈ dimPart sY e := by
   rw [tensorGraphPieceι, Scheme.Hom.comp_apply]
-  exact ((graphPieceOpens k sX sY f d e).ι w).2
+  exact ((graphPieceOpens k sX sY f d e).ι w).property
 
 omit [IsSeparated sX] [IsSeparated sX'] [IsSeparated sY] [IsSeparated sY'] in
 /-- The product of two pieces, followed by the structure morphism of `Y ×_k Y'`, is the structure
@@ -324,7 +326,8 @@ instance (d e d' e' : ℕ) {n m : ℕ} (hn : d + d' = n) (hm : e + e' = m) :
 
 variable [IsProper sX] [IsProper sX'] [IsProper sY] [IsProper sY']
 
-omit [IsProper sX] [IsProper sX'] [IsProper sY] [IsProper sY'] in
+omit [IsSeparated sX] [IsSeparated sX'] [IsSeparated sY] [IsSeparated sY']
+  [IsProper sX] [IsProper sX'] [IsProper sY] [IsProper sY'] in
 /-- **On a product of pieces, the graph of `f × g` is the product of the graphs**: the closed
 subscheme `(Γ_f ∩ (X_d × Y_e)) ×_k (Γ_g ∩ (X'_{d'} × Y'_{e'}))` of the fourfold product, read in
 the block `(X × X')_{d+d'} × (Y × Y')_{e+e'}`, is the restriction of `Γ_{f×g}` to the open piece
@@ -387,7 +390,8 @@ theorem sum_cycle_graphPieceProdHom {D E D' E' : Finset ℕ}
     ∑ i ∈ graphPieceQuads D E D' E' n m,
         cycleAssociatedToClosedSubscheme (fieldChowSituation k)
           (prodBase (partBase (prodBase sX sX') n) (partBase (prodBase sY sY') m))
-          (graphPieceProdHom k sX sX' sY sY' f hf g hg i.1.1.1 i.1.1.2 i.1.2.1 i.1.2.2 i.2.1 i.2.2 ≫
+          (graphPieceProdHom k sX sX' sY sY' f hf g hg i.val.1.1 i.val.1.2 i.val.2.1 i.val.2.2
+              i.property.1 i.property.2 ≫
             graphPiece k (prodBase sX sX') (prodBase sY sY')
               (graphProdHom k sX sX' sY sY' f hf g hg)
               (graphProdHom_comp_prodBase k sX sX' sY sY' f hf g hg) n m) j =
@@ -397,10 +401,10 @@ theorem sum_cycle_graphPieceProdHom {D E D' E' : Finset ℕ}
           (graphProdHom_comp_prodBase k sX sX' sY sY' f hf g hg) n m) j := by
   refine cycleAssociatedToClosedSubscheme_eq_sum_of_isOpenImmersion
     (ι := {q : (ℕ × ℕ) × (ℕ × ℕ) // q.1.1 + q.2.1 = n ∧ q.1.2 + q.2.2 = m})
-    (F := fun i ↦ (Limits.pullback (graphPieceBase k sX sY f i.1.1.1 i.1.1.2)
-      (graphPieceBase k sX' sY' g i.1.2.1 i.1.2.2) : Scheme.{u}))
+    (F := fun i ↦ (Limits.pullback (graphPieceBase k sX sY f i.val.1.1 i.val.1.2)
+      (graphPieceBase k sX' sY' g i.val.2.1 i.val.2.2) : Scheme.{u}))
     _ _ (graphPieceQuads D E D' E' n m)
-    (fun i ↦ graphPieceProdHom k sX sX' sY sY' f hf g hg _ _ _ _ i.2.1 i.2.2) ?_ ?_ j
+    (fun i ↦ graphPieceProdHom k sX sX' sY sY' f hf g hg _ _ _ _ i.property.1 i.property.2) ?_ ?_ j
   · intro w
     set z := tensorGraphPieceι k (prodBase sX sX') (prodBase sY sY')
       (graphProdHom k sX sX' sY sY' f hf g hg) n m w

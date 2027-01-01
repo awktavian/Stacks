@@ -65,7 +65,7 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  (X : AlgebraicSpaces B S hS) (x : GeometricPoint B S hS X.1)
+  (X : AlgebraicSpaces B S hS) (x : GeometricPoint B S hS X.obj)
 
 /-- **The length of the structure sheaf at a geometric point is the length of the étale local
 ring over itself.** For an algebraic space `X` and a geometric point `x̄` of it, the length of
@@ -77,7 +77,7 @@ The stalk of `𝒪_X` at `x̄` is `𝒪_{X, x̄}` as a module over itself
 preserves length. -/
 theorem geometricLength_unit_eq_length_etaleLocalRing :
     geometricLength B S hS X x (SheafOfModules.unit _) =
-      Module.length ↥(etaleLocalRing B S hS X.1 x) ↥(etaleLocalRing B S hS X.1 x) :=
+      Module.length ↥(etaleLocalRing B S hS X.obj x) ↥(etaleLocalRing B S hS X.obj x) :=
   LinearEquiv.length_eq (structureSheafGeometricStalkEquiv B S hS X x)
 
 /-- **The length of the structure sheaf at a geometric point, read on an étale scheme chart.**
@@ -89,9 +89,9 @@ This is `AlgebraicGeometry.Space.geometricLength_unit_eq_length_etaleLocalRing` 
 structure sheaf of Stacks 0EE1. -/
 theorem geometricLength_unit_eq_length_chartLocalRing (V : SmallEtaleNeighborhood x) :
     geometricLength B S hS X x (SheafOfModules.unit _) =
-      Module.length ↥(chartLocalRing B S hS X.1 V) ↥(chartLocalRing B S hS X.1 V) :=
+      Module.length ↥(chartLocalRing B S hS X.obj V) ↥(chartLocalRing B S hS X.obj V) :=
   (geometricLength_unit_eq_length_etaleLocalRing B S hS X x).trans
-    (length_etaleLocalRing_eq_length_chartLocalRing B S hS X.1 X.2 V)
+    (length_etaleLocalRing_eq_length_chartLocalRing B S hS X.obj X.property V)
 
 end AlgebraicGeometry.Space
 

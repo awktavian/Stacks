@@ -110,11 +110,11 @@ Zariski open of `chartScheme V` are the sections over the étale chart of `X` th
 This is the algebra-level counterpart of the module-level restriction
 `AlgebraicGeometry.Space.restrictToChartScheme`; no sheafification occurs, the index functor
 being continuous. -/
-abbrev chartSchemeCommRingRestriction (V : SmallEtale B S hS X.1) :
-    Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u} ⥤
+abbrev chartSchemeCommRingRestriction (V : SmallEtale B S hS X.obj) :
+    Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u} ⥤
       Sheaf (Opens.grothendieckTopology ↥(chartScheme V)) CommRingCat.{u} :=
-  (openChartFunctor B S hS X.1 V).sheafPushforwardContinuous CommRingCat.{u}
-    (Opens.grothendieckTopology ↥(chartScheme V)) (SmallEtale.topology B S hS X.1)
+  (openChartFunctor B S hS X.obj V).sheafPushforwardContinuous CommRingCat.{u}
+    (Opens.grothendieckTopology ↥(chartScheme V)) (SmallEtale.topology B S hS X.obj)
 
 /-- The structure morphism the chart restriction of algebras is taken over: over a Zariski open
 of `chartScheme V` it is pullback of regular functions along the inclusion of that open, read as
@@ -123,9 +123,9 @@ an étale chart of `X`.
 This is `AlgebraicGeometry.Space.chartSchemeRestrictionRingHom` with commutativity kept rather
 than forgotten, and `AlgebraicGeometry.Space.chartSchemeRestrictionSheafHom` is its composite
 with the forgetful functor to sheaves of rings. -/
-def chartSchemeStructureSheafHom (V : SmallEtale B S hS X.1) :
+def chartSchemeStructureSheafHom (V : SmallEtale B S hS X.obj) :
     (chartScheme V).sheaf ⟶
-      (chartSchemeCommRingRestriction B S hS X V).obj (structureSheaf B S hS X.1 X.2) :=
+      (chartSchemeCommRingRestriction B S hS X V).obj (structureSheaf B S hS X.obj X.property) :=
   ⟨(Scheme.restrictFunctorΓ (X := chartScheme V)).inv⟩
 
 /-! ### The chart restriction of an algebra sheaf -/
@@ -137,7 +137,8 @@ the chart's scheme.**
 Its sheaf of commutative rings is the restriction of that of `A`, and its structure morphism is
 the structure morphism of the chart followed by the restriction of the structure-algebra map of
 `A`.  This is the form the scheme-level relative spectrum of Stacks 01LM/01LP consumes. -/
-def chartSchemeAlgebra (A : AlgebraSheaf.{u, u} B S hS X.1 X.2) (V : SmallEtale B S hS X.1) :
+def chartSchemeAlgebra (A : AlgebraSheaf.{u, u} B S hS X.obj X.property) (V : SmallEtale B S
+    hS X.obj) :
     Stacks.RelativeSpec.AlgebraSheaf (chartScheme V) :=
   Under.mk (chartSchemeStructureSheafHom B S hS X V ≫
     (chartSchemeCommRingRestriction B S hS X V).map A.hom)
@@ -145,8 +146,8 @@ def chartSchemeAlgebra (A : AlgebraSheaf.{u, u} B S hS X.1 X.2) (V : SmallEtale 
 /-- The sheaf of commutative rings underlying the chart restriction of an algebra sheaf is the
 restriction of the sheaf of commutative rings underlying it. -/
 @[simp]
-theorem chartSchemeAlgebra_right (A : AlgebraSheaf.{u, u} B S hS X.1 X.2)
-    (V : SmallEtale B S hS X.1) :
+theorem chartSchemeAlgebra_right (A : AlgebraSheaf.{u, u} B S hS X.obj X.property)
+    (V : SmallEtale B S hS X.obj) :
     (chartSchemeAlgebra B S hS X A V).right =
       (chartSchemeCommRingRestriction B S hS X V).obj A.right :=
   rfl
@@ -155,19 +156,19 @@ theorem chartSchemeAlgebra_right (A : AlgebraSheaf.{u, u} B S hS X.1 X.2)
 étale chart that open cuts out.**  This is the computation that makes the restriction usable:
 nothing is sheafified, so a section of the restricted algebra over a Zariski open `O` of
 `chartScheme V` is literally a section of `A` over `AlgebraicGeometry.Space.openChart` at `O`. -/
-theorem chartSchemeAlgebra_sections (A : AlgebraSheaf.{u, u} B S hS X.1 X.2)
-    (V : SmallEtale B S hS X.1) (O : (chartScheme V).Opens) :
+theorem chartSchemeAlgebra_sections (A : AlgebraSheaf.{u, u} B S hS X.obj X.property)
+    (V : SmallEtale B S hS X.obj) (O : (chartScheme V).Opens) :
     (chartSchemeAlgebra B S hS X A V).sections O =
-      A.right.obj.obj (op ((openChartFunctor B S hS X.1 V).obj O)) :=
+      A.right.obj.obj (op ((openChartFunctor B S hS X.obj V).obj O)) :=
   rfl
 
 /-- The structure morphism of the chart restriction, on sections over a Zariski open: restrict a
 regular function on that open to the étale chart it cuts out, then push it into `A`. -/
-theorem chartSchemeAlgebra_hom_app (A : AlgebraSheaf.{u, u} B S hS X.1 X.2)
-    (V : SmallEtale B S hS X.1) (O : (chartScheme V).Opens) :
+theorem chartSchemeAlgebra_hom_app (A : AlgebraSheaf.{u, u} B S hS X.obj X.property)
+    (V : SmallEtale B S hS X.obj) (O : (chartScheme V).Opens) :
     (chartSchemeAlgebra B S hS X A V).hom.hom.app (op O) =
       (Scheme.restrictFunctorΓ (X := chartScheme V)).inv.app (op O) ≫
-        A.hom.hom.app (op ((openChartFunctor B S hS X.1 V).obj O)) :=
+        A.hom.hom.app (op ((openChartFunctor B S hS X.obj V).obj O)) :=
   rfl
 
 /-- **The chart restriction of an algebra sheaf, functorially in the algebra.**
@@ -175,24 +176,25 @@ theorem chartSchemeAlgebra_hom_app (A : AlgebraSheaf.{u, u} B S hS X.1 X.2)
 It is `AlgebraicGeometry.Space.AlgebraSheaf.toUnder` followed by the two standard functors on
 under-categories attached to the restriction of sheaves of commutative rings and to the
 structure morphism of the chart. -/
-def chartSchemeAlgebraFunctor (V : SmallEtale B S hS X.1) :
-    AlgebraSheaf.{u, u} B S hS X.1 X.2 ⥤ Stacks.RelativeSpec.AlgebraSheaf (chartScheme V) :=
+def chartSchemeAlgebraFunctor (V : SmallEtale B S hS X.obj) :
+    AlgebraSheaf.{u, u} B S hS X.obj X.property ⥤
+      Stacks.RelativeSpec.AlgebraSheaf (chartScheme V) :=
   AlgebraSheaf.toUnder ⋙ Under.post (chartSchemeCommRingRestriction B S hS X V) ⋙
     Under.map (chartSchemeStructureSheafHom B S hS X V)
 
 /-- `AlgebraicGeometry.Space.chartSchemeAlgebraFunctor` restricts the algebras of
 `AlgebraicGeometry.Space.chartSchemeAlgebra`. -/
 @[simp]
-theorem chartSchemeAlgebraFunctor_obj (A : AlgebraSheaf.{u, u} B S hS X.1 X.2)
-    (V : SmallEtale B S hS X.1) :
+theorem chartSchemeAlgebraFunctor_obj (A : AlgebraSheaf.{u, u} B S hS X.obj X.property)
+    (V : SmallEtale B S hS X.obj) :
     (chartSchemeAlgebraFunctor B S hS X V).obj A = chartSchemeAlgebra B S hS X A V :=
   rfl
 
 /-- On morphisms the chart restriction of algebras is the restriction of the underlying morphism
 of sheaves of commutative rings. -/
 @[simp]
-theorem chartSchemeAlgebraFunctor_map_right {A C : AlgebraSheaf.{u, u} B S hS X.1 X.2}
-    (φ : A ⟶ C) (V : SmallEtale B S hS X.1) :
+theorem chartSchemeAlgebraFunctor_map_right {A C : AlgebraSheaf.{u, u} B S hS X.obj X.property}
+    (φ : A ⟶ C) (V : SmallEtale B S hS X.obj) :
     ((chartSchemeAlgebraFunctor B S hS X V).map φ).right =
       (chartSchemeCommRingRestriction B S hS X V).map φ.right :=
   rfl
@@ -203,10 +205,10 @@ component at the étale chart that open cuts out.**
 Together with `AlgebraicGeometry.Space.chartSchemeAlgebra_sections` this is the whole content of
 the restriction on morphisms: nothing is sheafified, so the restricted morphism *is* the
 original one read at the charts coming from Zariski opens. -/
-theorem chartSchemeAlgebraFunctor_map_app {A C : AlgebraSheaf.{u, u} B S hS X.1 X.2} (φ : A ⟶ C)
-    (V : SmallEtale B S hS X.1) (O : (chartScheme V).Opens) :
+theorem chartSchemeAlgebraFunctor_map_app {A C : AlgebraSheaf.{u, u} B S hS X.obj X.property}
+    (φ : A ⟶ C) (V : SmallEtale B S hS X.obj) (O : (chartScheme V).Opens) :
     ((chartSchemeAlgebraFunctor B S hS X V).map φ).right.hom.app (op O) =
-      φ.right.hom.app (op (openChart B S hS X.1 V O)) :=
+      φ.right.hom.app (op (openChart B S hS X.obj V O)) :=
   rfl
 
 /-! ### Quasi-coherence of the chart restriction -/
@@ -219,11 +221,11 @@ restriction.
 Both sides are the sections of `A` over the étale charts cut out by Zariski opens of
 `chartScheme V`, read as a module over the regular functions of `chartScheme V` through the
 structure-algebra map of `A`, so the equality needs no computation. -/
-theorem underlyingModule_chartSchemeAlgebra (A : AlgebraSheaf.{u, u} B S hS X.1 X.2)
-    (V : SmallEtale B S hS X.1) :
+theorem underlyingModule_chartSchemeAlgebra (A : AlgebraSheaf.{u, u} B S hS X.obj X.property)
+    (V : SmallEtale B S hS X.obj) :
     (chartSchemeAlgebra B S hS X A V).underlyingModule =
       (SheafOfModules.pushforward.{u}
-        (chartSchemeRestrictionSheafHom B S hS X.2 V)).obj A.underlyingModule :=
+        (chartSchemeRestrictionSheafHom B S hS X.property V)).obj A.underlyingModule :=
   rfl
 
 /-- **The chart restriction of a quasi-coherent sheaf of `𝒪_X`-algebras is quasi-coherent** on
@@ -233,24 +235,24 @@ Quasi-coherence of an algebra sheaf is quasi-coherence of its underlying module,
 `AlgebraicGeometry.Space.underlyingModule_chartSchemeAlgebra` the underlying module of the
 restriction is the module-level chart restriction of the underlying module of `A`, which is
 quasi-coherent by `AlgebraicGeometry.Space.isQuasicoherent_restrictToChartScheme`. -/
-theorem isQuasicoherent_chartSchemeAlgebra (A : AlgebraSheaf.{u, u} B S hS X.1 X.2)
-    (hA : A.IsQuasicoherent) (V : SmallEtale B S hS X.1) :
+theorem isQuasicoherent_chartSchemeAlgebra (A : AlgebraSheaf.{u, u} B S hS X.obj X.property)
+    (hA : A.IsQuasicoherent) (V : SmallEtale B S hS X.obj) :
     (chartSchemeAlgebra B S hS X A V).IsQuasicoherent :=
   (SheafOfModules.isQuasicoherent (chartScheme V).ringCatSheaf).prop_of_iso
-    (restrictToChartSchemeIsoPushforward B S hS X.2 V A.underlyingModule)
+    (restrictToChartSchemeIsoPushforward B S hS X.property V A.underlyingModule)
     (isQuasicoherent_restrictToChartScheme B S hS X A.underlyingModule hA V)
 
 /-- The chart restriction of a quasi-coherent algebra, read as an object of the category of
 quasi-coherent sheaves of commutative algebras on the chart's scheme. -/
 def chartSchemeQuasicoherentAlgebra (A : QuasicoherentAlgebra B S hS X)
-    (V : SmallEtale B S hS X.1) :
+    (V : SmallEtale B S hS X.obj) :
     Stacks.AffineAlgebraEquivalence.QuasicoherentAlgebra (chartScheme V) :=
   ⟨chartSchemeAlgebra B S hS X A.obj V,
     isQuasicoherent_chartSchemeAlgebra B S hS X A.obj A.property V⟩
 
 /-- **The chart restriction as a functor from the quasi-coherent `𝒪_X`-algebras to the
 quasi-coherent algebras on the chart's scheme.** -/
-def chartSchemeQuasicoherentAlgebraFunctor (V : SmallEtale B S hS X.1) :
+def chartSchemeQuasicoherentAlgebraFunctor (V : SmallEtale B S hS X.obj) :
     QuasicoherentAlgebra B S hS X ⥤
       Stacks.AffineAlgebraEquivalence.QuasicoherentAlgebra (chartScheme V) :=
   ObjectProperty.lift _
@@ -261,14 +263,14 @@ def chartSchemeQuasicoherentAlgebraFunctor (V : SmallEtale B S hS X.1) :
 `AlgebraicGeometry.Space.chartSchemeQuasicoherentAlgebra`. -/
 @[simp]
 theorem chartSchemeQuasicoherentAlgebraFunctor_obj (A : QuasicoherentAlgebra B S hS X)
-    (V : SmallEtale B S hS X.1) :
+    (V : SmallEtale B S hS X.obj) :
     (chartSchemeQuasicoherentAlgebraFunctor B S hS X V).obj A =
       chartSchemeQuasicoherentAlgebra B S hS X A V :=
   rfl
 
 /-- Forgetting quasi-coherence after restricting to a chart is restricting the underlying algebra
 sheaf. -/
-theorem chartSchemeQuasicoherentAlgebraFunctor_comp_inclusion (V : SmallEtale B S hS X.1) :
+theorem chartSchemeQuasicoherentAlgebraFunctor_comp_inclusion (V : SmallEtale B S hS X.obj) :
     chartSchemeQuasicoherentAlgebraFunctor B S hS X V ⋙
         ObjectProperty.ι (Stacks.AffineAlgebraEquivalence.IsQuasicoherentAlgebra
           (chartScheme V)) =

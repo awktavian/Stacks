@@ -69,20 +69,20 @@ element.** For affine opens `V ≤ W` of `X` and a rank-zero `L`, the comparison
 `Γ(X, W)` to `δ` of the chart complex over `Γ(X, V)`. -/
 theorem chartDetModuleIso_one_tmul_delta {L : PerfectTwoTermAmplitude X} (hL : IsRankZeroOn L)
     {V W : X.affineOpens} (h : V ≤ W) :
-    letI : Algebra Γ(X, (W.1 : X.Opens)) Γ(X, (V.1 : X.Opens)) :=
+    letI : Algebra Γ(X, (W.val : X.Opens)) Γ(X, (V.val : X.Opens)) :=
       (affineRestriction X h).hom.toAlgebra
-    chartDetModuleIso L h (1 ⊗ₜ[Γ(X, (W.1 : X.Opens))] delta (chartComplex L W) (hL W)) =
+    chartDetModuleIso L h (1 ⊗ₜ[Γ(X, (W.val : X.Opens))] delta (chartComplex L W) (hL W)) =
       delta (chartComplex L V) (hL V) := by
-  let : Algebra Γ(X, (W.1 : X.Opens)) Γ(X, (V.1 : X.Opens)) :=
+  let : Algebra Γ(X, (W.val : X.Opens)) Γ(X, (V.val : X.Opens)) :=
     (affineRestriction X h).hom.toAlgebra
-  have hflat : Module.Flat Γ(X, (W.1 : X.Opens)) Γ(X, (V.1 : X.Opens)) :=
-    V.2.moduleFlat_presheaf_map W.2 (AffineOpensGlue.coe_le_coe h)
+  have hflat : Module.Flat Γ(X, (W.val : X.Opens)) Γ(X, (V.val : X.Opens)) :=
+    V.property.moduleFlat_presheaf_map W.property (AffineOpensGlue.coe_le_coe h)
   have hbc := detBaseChange_one_tmul_delta (affineRestriction X h).hom hflat
     (chartComplex L W) (hL W)
   change detLinearEquivOfIso
-      (sourceComplexRestrictionIso V.2 W.2 (AffineOpensGlue.coe_le_coe h) L).symm
+      (sourceComplexRestrictionIso V.property W.property (AffineOpensGlue.coe_le_coe h) L).symm
       (detBaseChange (affineRestriction X h).hom hflat (chartComplex L W)
-        (1 ⊗ₜ[Γ(X, (W.1 : X.Opens))] delta (chartComplex L W) (hL W))) = _
+        (1 ⊗ₜ[Γ(X, (W.val : X.Opens))] delta (chartComplex L W) (hL W))) = _
   rw [hbc]
   exact detLinearEquivOfIso_delta _ _ (hL V)
 

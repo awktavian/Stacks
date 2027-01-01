@@ -103,7 +103,7 @@ theorem comap_associatedPrime_le_fiberIdeal_of_isUnit
     Stacks.AssociatedPrimes.FlatBaseChange.associatedPrimes_tensorProduct_subset_of_flat
       (comap_mem_associatedPrimes_of_scalarTower hr')
   by_contra hn
-  have : r'.IsPrime := hr'.1
+  have : r'.IsPrime := hr'.toIsPrime
   exact (r'.notMem_of_isUnit hunit)
     (hg.2 (Ideal.comap (algebraMap A B) r') hbase hn)
 

@@ -356,15 +356,15 @@ that identification they compute the local ring of `U' ×_{g,U,t} R` at `(u', e(
 `𝒪_{R, e(u)} ⧸ (t b)`. -/
 public theorem surjective_and_ker_app_pullback_snd_slice {S : Scheme.{u}} (G : GroupoidScheme S)
     (A : G.objects.left.affineOpens) (B : G.arrows.left.affineOpens)
-    (hBA : B.1 ≤ G.target.left ⁻¹ᵁ A.1) (b : Γ(G.objects.left, A.1)) :
+    (hBA : B.val ≤ G.target.left ⁻¹ᵁ A.val) (b : Γ(G.objects.left, A.val)) :
     Function.Surjective ((pullback.snd
-          (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (Ideal.span {b}))) ≫ A.2.fromSpec)
-          G.target.left).app B.1).hom ∧
+          (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (Ideal.span {b}))) ≫ A.property.fromSpec)
+          G.target.left).app B.val).hom ∧
       RingHom.ker ((pullback.snd
-          (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (Ideal.span {b}))) ≫ A.2.fromSpec)
-          G.target.left).app B.1).hom =
-        Ideal.span {G.target.left.appLE A.1 B.1 hBA b} :=
-  surjective_and_ker_app_pullback_snd_quotientSpan G.target.left A.2 B.2 hBA b
+          (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (Ideal.span {b}))) ≫ A.property.fromSpec)
+          G.target.left).app B.val).hom =
+        Ideal.span {G.target.left.appLE A.val B.val hBA b} :=
+  surjective_and_ker_app_pullback_snd_quotientSpan G.target.left A.property B.property hBA b
 
 end AlgebraicGeometry.GroupoidScheme
 

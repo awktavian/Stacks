@@ -99,7 +99,7 @@ family, the descent data being taken in the sheaf categories of the spaces-étal
 members. -/
 theorem isEquivalence_toDescentData_spacesEtaleSheafSystem {I : Type (u + 1)}
     (U : I → SpacesEtale B S hS X)
-    (hsurj : (⋃ i, Set.range (pointsMap B S hS ((U i).obj.left).1 ((U i).obj.hom).hom))
+    (hsurj : (⋃ i, Set.range (pointsMap B S hS ((U i).obj.left).obj ((U i).obj.hom).hom))
       = Set.univ) :
     ((spacesEtaleSheafSystem B S hS (X := X)).toDescentData
       (fun i => toFinal B S hS (U i))).IsEquivalence :=
@@ -116,10 +116,10 @@ noncomputable def smallEtaleSheafSystem
         (StructuredArrow Z (Space.comparisonFunctor B S hS U.obj.left).op) (Type (u + 1))] :
     Pseudofunctor (LocallyDiscrete (SpacesEtale B S hS X)ᵒᵖ) Cat :=
   Pseudofunctor.transport (spacesEtaleSheafSystem B S hS (X := X))
-    (fun a => Cat.of (Sheaf (SmallEtale.topology B S hS ((unop a.as).obj.left).1)
+    (fun a => Cat.of (Sheaf (SmallEtale.topology B S hS ((unop a.as).obj.left).obj)
       (Type (u + 1))))
     (fun a => ((Space.comparisonFunctor B S hS (unop a.as).obj.left).sheafPushforwardContinuous
-      (Type (u + 1)) (SmallEtale.topology B S hS ((unop a.as).obj.left).1)
+      (Type (u + 1)) (SmallEtale.topology B S hS ((unop a.as).obj.left).obj)
       (topology B S hS (unop a.as).obj.left)).asEquivalence)
 
 /-- **Effective descent for small étale sheaves of the members.** For a family of objects of
@@ -134,7 +134,7 @@ theorem isEquivalence_toDescentData_smallEtaleSheafSystem
       HasLimitsOfShape
         (StructuredArrow Z (Space.comparisonFunctor B S hS U.obj.left).op) (Type (u + 1))]
     {I : Type (u + 1)} (U : I → SpacesEtale B S hS X)
-    (hsurj : (⋃ i, Set.range (pointsMap B S hS ((U i).obj.left).1 ((U i).obj.hom).hom))
+    (hsurj : (⋃ i, Set.range (pointsMap B S hS ((U i).obj.left).obj ((U i).obj.hom).hom))
       = Set.univ) :
     ((smallEtaleSheafSystem B S hS (X := X)).toDescentData
       (fun i => toFinal B S hS (U i))).IsEquivalence :=
@@ -150,17 +150,17 @@ surjective subfamily indexed by the points of `X`, a type in `Type (u + 1)`, and
 generates is contained in the sieve of the whole family. -/
 theorem ofArrows_toFinal_mem_topology_of_jointlySurjective {I : Type t}
     (U : I → SpacesEtale B S hS X)
-    (hsurj : (⋃ i, Set.range (pointsMap B S hS ((U i).obj.left).1 ((U i).obj.hom).hom))
+    (hsurj : (⋃ i, Set.range (pointsMap B S hS ((U i).obj.left).obj ((U i).obj.hom).hom))
       = Set.univ) :
     Sieve.ofArrows U (fun i => toFinal B S hS (U i))
       ∈ topology B S hS X (final B S hS X) := by
   classical
-  have h : ∀ x : points B S hS X.1, ∃ i, ∃ y : points B S hS ((U i).obj.left).1,
-      pointsMap B S hS ((U i).obj.left).1 ((U i).obj.hom).hom y = x :=
+  have h : ∀ x : points B S hS X.obj, ∃ i, ∃ y : points B S hS ((U i).obj.left).obj,
+      pointsMap B S hS ((U i).obj.left).obj ((U i).obj.hom).hom y = x :=
     Set.iUnion_eq_univ_iff.1 hsurj
   choose σ y hy using h
   refine (topology B S hS X).superset_covering ?_
-    (ofArrows_toFinal_mem_topology B S hS (fun x : points B S hS X.1 => U (σ x))
+    (ofArrows_toFinal_mem_topology B S hS (fun x : points B S hS X.obj => U (σ x))
       (Set.eq_univ_of_forall fun x => Set.mem_iUnion.2 ⟨x, y x, hy x⟩))
   rw [Sieve.generate_le_iff]
   rintro W _ ⟨x⟩
@@ -176,7 +176,7 @@ theorem isEquivalence_toDescentData_smallEtaleSheafSystem_of_jointlySurjective
       HasLimitsOfShape
         (StructuredArrow Z (Space.comparisonFunctor B S hS U.obj.left).op) (Type (u + 1))]
     {I : Type t} (U : I → SpacesEtale B S hS X)
-    (hsurj : (⋃ i, Set.range (pointsMap B S hS ((U i).obj.left).1 ((U i).obj.hom).hom))
+    (hsurj : (⋃ i, Set.range (pointsMap B S hS ((U i).obj.left).obj ((U i).obj.hom).hom))
       = Set.univ) :
     ((smallEtaleSheafSystem B S hS (X := X)).toDescentData
       (fun i => toFinal B S hS (U i))).IsEquivalence :=
@@ -198,7 +198,7 @@ theorem isEquivalence_toDescentData_smallEtaleSheafSystem_of_isEtaleCovering
       HasLimitsOfShape
         (StructuredArrow Z (Space.comparisonFunctor B S hS U.obj.left).op) (Type (u + 1))]
     {I : Type t} (Y : I → AlgebraicSpaces B S hS) (g : ∀ i, Y i ⟶ X)
-    (hg : IsEtaleCovering B S hS (fun i => (Y i).1) (fun i => (g i).hom)) :
+    (hg : IsEtaleCovering B S hS (fun i => (Y i).obj) (fun i => (g i).hom)) :
     ((smallEtaleSheafSystem B S hS (X := X)).toDescentData
       (fun i => toFinal B S hS (etaleObject B S hS (g i) (hg.etale i)))).IsEquivalence :=
   isEquivalence_toDescentData_smallEtaleSheafSystem_of_jointlySurjective B S hS

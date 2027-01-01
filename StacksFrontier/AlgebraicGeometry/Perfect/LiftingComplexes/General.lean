@@ -78,7 +78,7 @@ attribute [local instance 10000] HasDerivedCategory.standard
 def restrictCompIso {X X' Y : Scheme.{u}} (g' : Y ⟶ X') (h : X' ⟶ X) (g : Y ⟶ X)
     [IsOpenImmersion g'] [IsOpenImmersion h] [IsOpenImmersion g] (hfac : g' ≫ h = g) :
     derivedRestrict h ⋙ derivedRestrict g' ≅ derivedRestrict g :=
-  Functor.mapDerivedCategoryCompIso
+  Functor.mapDerivedCategoryCompIsoOfCompIso
     ((Scheme.Modules.restrictFunctorComp g' h).symm ≪≫ Scheme.Modules.restrictFunctorCongr hfac)
 
 /-- **The preimage of a set under an open immersion is quasi-compact as soon as the part of the
@@ -160,8 +160,8 @@ private theorem mem_range_or_mem_range_of_comp_eq {X Y Z : Scheme.{u}} {W : X.Op
     {g₀ : Y ⟶ W.toScheme} {f₀ : Z ⟶ W.toScheme} (hg₀ : g₀ ≫ W.ι = g) (hf₀ : f₀ ≫ W.ι = f)
     (x : W.toScheme) : x ∈ Set.range ⇑g₀.base ∨ x ∈ Set.range ⇑f₀.base := by
   have hinj : Function.Injective ⇑W.ι.base := (Scheme.Hom.isOpenEmbedding W.ι).injective
-  have hxι : ⇑W.ι.base x = x.1 := rfl
-  rcases hcov x.2 with ⟨y, hy⟩ | ⟨z, hz⟩
+  have hxι : ⇑W.ι.base x = x.val := rfl
+  rcases hcov x.property with ⟨y, hy⟩ | ⟨z, hz⟩
   · exact Or.inl ⟨y, hinj (by rw [comp_base_apply_eq hg₀, hxι, hy])⟩
   · exact Or.inr ⟨z, hinj (by rw [comp_base_apply_eq hf₀, hxι, hz])⟩
 
@@ -200,7 +200,7 @@ private theorem exists_isPerfect_lift_sup {X Y : Scheme.{u}} [QuasiSeparatedSpac
   have hTsets : ⇑f₀.base ⁻¹' (⇑(g.opensRange ⊔ V : X.Opens).ι.base ⁻¹' T) =
       ⇑hV.fromSpec.base ⁻¹' T := by
     ext z
-    show ⇑(g.opensRange ⊔ V : X.Opens).ι.base (⇑f₀.base z) ∈ T ↔ ⇑hV.fromSpec.base z ∈ T
+    change ⇑(g.opensRange ⊔ V : X.Opens).ι.base (⇑f₀.base z) ∈ T ↔ ⇑hV.fromSpec.base z ∈ T
     rw [comp_base_apply_eq hf₀]
   have hTf : IsCompact
       ((⇑f₀.base ⁻¹' (⇑(g.opensRange ⊔ V : X.Opens).ι.base ⁻¹' T))ᶜ) := by
@@ -223,7 +223,7 @@ private theorem exists_isPerfect_lift_sup {X Y : Scheme.{u}} [QuasiSeparatedSpac
   have hPsets : ⇑g₀.base ⁻¹' (⇑(g.opensRange ⊔ V : X.Opens).ι.base ⁻¹' T) =
       ⇑g.base ⁻¹' T := by
     ext y
-    show ⇑(g.opensRange ⊔ V : X.Opens).ι.base (⇑g₀.base y) ∈ T ↔ ⇑g.base y ∈ T
+    change ⇑(g.opensRange ⊔ V : X.Opens).ι.base (⇑g₀.base y) ∈ T ↔ ⇑g.base y ∈ T
     rw [comp_base_apply_eq hg₀]
   obtain ⟨R₁, β₁, hR₁p, hR₁T, -, hsplit⟩ :=
     exists_isPerfect_lift_of_cover_spec g₀ f₀ hcover
@@ -310,14 +310,14 @@ theorem exists_isPerfect_lift_of_list {X : Scheme.{u}} [QuasiSeparatedSpace X] (
   | cons V s' ih =>
       intro Y g hg hgc hcover P hP hPT α
       have := hg
-      refine exists_isPerfect_lift_step T hT E hE g hgc (V : X.Opens) V.2
-        (hTc (V : X.Opens) V.2.isCompact) P hP hPT α ?_
+      refine exists_isPerfect_lift_step T hT E hE g hgc (V : X.Opens) V.property
+        (hTc (V : X.Opens) V.property.isCompact) P hP hPT α ?_
       intro R₁ hR₁p hR₁T β₁
       have hsup : ((g.opensRange ⊔ (V : X.Opens) : X.Opens) : Set X) =
           Set.range ⇑g.base ∪ ((V : X.Opens) : Set X) := rfl
       refine ih (g.opensRange ⊔ (V : X.Opens) : X.Opens).ι inferInstance ?_ ?_ R₁ hR₁p hR₁T β₁
       · rw [Scheme.Opens.range_ι, hsup]
-        exact hgc.union V.2.isCompact
+        exact hgc.union V.property.isCompact
       · intro x
         rw [Scheme.Opens.range_ι, hsup]
         rcases hcover x with h | ⟨W, hWmem, hxW⟩

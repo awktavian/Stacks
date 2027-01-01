@@ -58,7 +58,7 @@ private lemma exists_open_generic_specializes {Y : Type*} [TopologicalSpace Y]
     (hB.isClosed_biUnion
       (fun Z hZ ↦ isClosed_of_mem_irreducibleComponents Z hZ.1)).isOpen_compl⟩
   refine ⟨V, ?_, ?_⟩
-  · show x ∉ ⋃ Z ∈ B, Z
+  · change x ∉ ⋃ Z ∈ B, Z
     simpa only [Set.mem_iUnion, not_exists] using (fun Z hZ ↦ hZ.2)
   · intro y hy hyg
     by_contra h
@@ -67,12 +67,12 @@ private lemma exists_open_generic_specializes {Y : Type*} [TopologicalSpace Y]
         subset_closure (Set.mem_singleton y)⟩⟩)
 
 private lemma genericPoint_mem_open {Y : TopCat} (U : Opens Y) (y : U)
-    (hy : y.1 ∈ genericPoints Y) : y ∈ genericPoints U := by
-  show closure {y} ∈ irreducibleComponents U
+    (hy : y.val ∈ genericPoints Y) : y ∈ genericPoints U := by
+  change closure {y} ∈ irreducibleComponents U
   rw [U.isOpen.isOpenEmbedding_subtypeVal.isEmbedding.isInducing.closure_eq_preimage_closure_image,
     Set.image_singleton]
   exact preimage_mem_irreducibleComponents hy U.isOpen.isOpenEmbedding_subtypeVal
-    ⟨y.1, subset_closure (Set.mem_singleton y.1), ⟨y, rfl⟩⟩
+    ⟨y.val, subset_closure (Set.mem_singleton y.val), ⟨y, rfl⟩⟩
 
 private lemma exists_affine_generic_specializes (X : Scheme.{u})
     (hfinite : ∀ (U : X.Opens), IsCompact (U : Set X) → (irreducibleComponents U).Finite)
@@ -87,20 +87,20 @@ private lemma exists_affine_generic_specializes (X : Scheme.{u})
   have hTU : T ≤ U := by
     intro y hy
     obtain ⟨z, _, rfl⟩ := hTV hy
-    exact z.2
+    exact z.property
   refine ⟨T, hT, hxT, hTU.trans hUW, ?_⟩
   intro y hy hyg
   obtain ⟨z, hz, rfl⟩ := hTV hy
-  exact (hV z hz (genericPoint_mem_open U z hyg)).map continuous_subtype_val
+  exact (hV z hz (genericPoint_mem_open U z hyg)).map continuous_subtypeVal
 
 private lemma germ_injective_of_weaklyAssociated_specializes (X : Scheme.{u})
     {U : X.Opens} (hU : IsAffineOpen U) (x : U)
     (hass : ∀ y : U, Stacks.Divisors.IsWeaklyAssociatedPoint
       (SheafOfModules.unit X.ringCatSheaf) y → (y : X) ⤳ x) :
-    Function.Injective (X.presheaf.germ U x x.2) := by
+    Function.Injective (X.presheaf.germ U x x.property) := by
   let := X.presheaf.algebra_section_stalk x
   let := hU.isLocalization_stalk x
-  show Function.Injective (algebraMap Γ(X, U) (X.presheaf.stalk x))
+  change Function.Injective (algebraMap Γ(X, U) (X.presheaf.stalk x))
   apply IsLocalization.injective (M := (hU.primeIdealOf x).asIdeal.primeCompl)
   intro r hr
   rw [mem_nonZeroDivisors_iff_left]
@@ -113,7 +113,7 @@ private lemma germ_injective_of_weaklyAssociated_specializes (X : Scheme.{u})
   obtain ⟨q, hq⟩ := Ideal.nonempty_minimalPrimes hproper
   let p : PrimeSpectrum Γ(X, U) := ⟨q, hq.1.1⟩
   have hpU : hU.fromSpec p ∈ U := by
-    show hU.fromSpec p ∈ (U : Set X)
+    change hU.fromSpec p ∈ (U : Set X)
     rw [← hU.range_fromSpec]
     exact Set.mem_range_self p
   let y : U := ⟨hU.fromSpec p, hpU⟩
@@ -121,8 +121,8 @@ private lemma germ_injective_of_weaklyAssociated_specializes (X : Scheme.{u})
     hU.fromSpec.isOpenEmbedding.injective (hU.fromSpec_primeIdealOf y)
   have hw : Stacks.Divisors.IsWeaklyAssociatedPoint (SheafOfModules.unit X.ringCatSheaf) y := by
     apply (AlgebraicGeometry.isWeaklyAssociatedPrime_iff_isWeaklyAssociatedPoint
-      (SheafOfModules.unit X.ringCatSheaf) U hU y y.2).mp
-    show IsWeaklyAssociatedPrime Γ(X, U) Γ(X, U) (hU.primeIdealOf y).asIdeal
+      (SheafOfModules.unit X.ringCatSheaf) U hU y y.property).mp
+    change IsWeaklyAssociatedPrime Γ(X, U) Γ(X, U) (hU.primeIdealOf y).asIdeal
     rw [hyp]
     exact ⟨z, hq⟩
   have hle : (hU.primeIdealOf y).asIdeal ≤ (hU.primeIdealOf x).asIdeal :=
@@ -160,14 +160,14 @@ lemma regularSectionGerms_eq_nonZeroDivisors_of_weaklyAssociatedPoints_subset_ge
       rw [mem_nonZeroDivisors_iff_left]
       intro b hb
       apply germ_injective_of_weaklyAssociated_specializes X hU ⟨x, hxU⟩
-        fun y hy ↦ hgen y y.2 (hass hy)
+        fun y hy ↦ hgen y y.property (hass hy)
       rw [map_zero]
       apply (mem_nonZeroDivisors_iff_left.mp ha)
       rw [← hta, ← map_mul, hb, map_zero]
     apply Submonoid.mem_iSup_of_mem U
     apply Submonoid.mem_iSup_of_mem hxU
     refine ⟨t, ?_, hta⟩
-    show t ∈ ⨅ y : U, Submonoid.comap (X.presheaf.germ U y y.2).hom
+    change t ∈ ⨅ y : U, Submonoid.comap (X.presheaf.germ U y y.property).hom
       (nonZeroDivisors (X.presheaf.stalk y))
     rw [Submonoid.mem_iInf]
     intro y

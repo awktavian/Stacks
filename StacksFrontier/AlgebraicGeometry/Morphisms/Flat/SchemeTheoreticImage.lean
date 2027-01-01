@@ -59,7 +59,7 @@ public theorem ker_pullback_snd_eq_comap {X Y V : Scheme.{u}}
   have : IsSchemeTheoreticallyDominant h := by
     rw [isSchemeTheoreticallyDominant_iff]
     let W : Y.affineOpens → (Scheme.Hom.image g).affineOpens := fun U =>
-      ⟨i ⁻¹ᵁ U.1, U.2.preimage i⟩
+      ⟨i ⁻¹ᵁ U.val, U.property.preimage i⟩
     refine Scheme.IdealSheafData.ext_of_iSup_eq_top W
       (i.iSup_preimage_eq_top (iSup_affineOpens_eq_top Y)) fun U => ?_
     simp only [Scheme.Hom.ker_apply, Scheme.IdealSheafData.ideal_bot, Pi.bot_apply]

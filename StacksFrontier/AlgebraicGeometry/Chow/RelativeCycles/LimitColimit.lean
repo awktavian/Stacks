@@ -101,7 +101,7 @@ def limitMap (a : Over i₀) :
       relativeCycles (pullback.snd f₀ (c.π.app i₀)) r :=
   ((baseChangeFamilyOfIsPullbackHom _ (isPullback_limitStage D c f₀ a) r).comp
     (relativeCycles _ r).subtype).codRestrict _
-      fun α => isRelativeCycle_baseChangeFamilyOfIsPullback _ _ r α.2
+      fun α => isRelativeCycle_baseChangeFamilyOfIsPullback _ _ r α.property
 
 /-- The transition map `z(X_a/S_a, r) ⟶ z(X_b/S_b, r)` for stages `m : b ⟶ a` over `i₀`: base
 change of relative cycles along `S_b ⟶ S_a`, read on `X_b = X₀ ×_{S₀} S_b`. -/
@@ -110,7 +110,7 @@ def transitionMap {a b : Over i₀} (m : b ⟶ a) :
       relativeCycles (pullback.snd f₀ (D.map b.hom)) r :=
   ((baseChangeFamilyOfIsPullbackHom _ (isPullback_transitionStage D f₀ m) r).comp
     (relativeCycles _ r).subtype).codRestrict _
-      fun α => isRelativeCycle_baseChangeFamilyOfIsPullback _ _ r α.2
+      fun α => isRelativeCycle_baseChangeFamilyOfIsPullback _ _ r α.property
 
 /-- The underlying family of cycles of `limitMap D c f₀ r a α` is the base change of `α` along
 `S ⟶ S_a`. -/
@@ -136,7 +136,7 @@ theorem limitMap_eq_of_baseChangeFamily_eq (a : Over i₀)
     (h : baseChangeFamily (pullback.snd f₀ (D.map a.hom)) (c.π.app a.left) r αₐ = fun s =>
       fiberCycleRestrict (pullback.snd f₀ (c.π.app i₀))
         (pullback.snd (pullback.snd f₀ (D.map a.hom)) (c.π.app a.left))
-        (limitComparison D c a.hom f₀) (limitComparison_snd D c a.hom f₀) s r (α.1 s)) :
+        (limitComparison D c a.hom f₀) (limitComparison_snd D c a.hom f₀) s r (α.val s)) :
     limitMap D c f₀ r a αₐ = α := by
   apply Subtype.ext
   rw [limitMap_apply]
@@ -245,10 +245,10 @@ theorem nonempty_isColimit_relativeCyclesCocone {I : Type u} [Category.{u} I] [I
     let α : relativeCycles (pullback.snd f₀ (c.π.app i₀)) r := x
     obtain ⟨S', g, hgp, hPB, hcd⟩ :=
       exists_isProper_isCompletelyDecomposed_pullbackInCycleClassImage_of_isRelativeCycle
-        (pullback.snd f₀ (c.π.app i₀)) r α.2
+        (pullback.snd f₀ (c.π.app i₀)) r α.property
     have := hgp
     obtain ⟨i, u, αᵢ, hαᵢ, hbase⟩ :=
-      exists_relativeCycles_baseChangeFamily_eq_of_pullbackInCycleClassImage D c hc f₀ r α.1 g
+      exists_relativeCycles_baseChangeFamily_eq_of_pullbackInCycleClassImage D c hc f₀ r α.val g
         hcd hPB
     refine ⟨Opposite.op (Over.mk u), (⟨αᵢ, hαᵢ⟩ : relativeCycles (pullback.snd f₀ (D.map u)) r), ?_⟩
     exact (limitMap_eq_of_baseChangeFamily_eq D c f₀ r (Over.mk u) ⟨αᵢ, hαᵢ⟩ α hbase).symm

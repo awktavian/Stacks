@@ -4,6 +4,7 @@ public import StacksFrontier.Algebra.Category.ModuleCat.Presheaf.SliceExtensionE
 public import StacksFrontier.CategoryTheory.Sites.Modules.ExtensionByZeroFreeModuleUniverse
 public import StacksFrontier.CategoryTheory.Sites.Modules.ExtensionByZeroExactness
 import StacksCore.Tactic.StacksAttribute
+import Mathlib.Algebra.Category.Grp.EpiMono
 
 /-!
 # Exactness of extension by zero at a module universe free of the morphism universe

@@ -66,17 +66,17 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- **The symmetric algebra of a quasi-coherent module of finite type is of finite type.** -/
 theorem SymAlgSheaf.isFiniteType_symmetricAlgebraSheaf (W : AlgebraicSpaces B S hS)
-    (F : Modules.{u, u} B S hS W.1 W.2) (hF : F.IsQuasicoherentOnSite)
+    (F : Modules.{u, u} B S hS W.obj W.property) (hF : F.IsQuasicoherentOnSite)
     (hft : SheafOfModules.IsFiniteTypeOnSite F) :
     (symmetricAlgebraSheaf B S hS W F).IsFiniteType := by
   intro U hU
-  have : Module.Finite (chartRing B S hS W.1 W.2 U)
+  have : Module.Finite (chartRing B S hS W.obj W.property U)
       ((SymAlgSheaf.FM B S hS W F).val.obj (op U)) :=
     module_finite_sections_of_isFiniteTypeOnSite F hF hft U hU
-  have hSym : (algebraMap (chartRing B S hS W.1 W.2 U)
-      (SymmetricAlgebra (chartRing B S hS W.1 W.2 U)
+  have hSym : (algebraMap (chartRing B S hS W.obj W.property U)
+      (SymmetricAlgebra (chartRing B S hS W.obj W.property U)
         ((SymAlgSheaf.FM B S hS W F).val.obj (op U)))).FiniteType :=
-    SymmetricAlgebra.finiteType (chartRing B S hS W.1 W.2 U)
+    SymmetricAlgebra.finiteType (chartRing B S hS W.obj W.property U)
       ((SymAlgSheaf.FM B S hS W F).val.obj (op U))
   rw [← SymAlgSheaf.symSectionsRingHom_comp_algebraMap B S hS W F U]
   exact (RingHom.FiniteType.of_surjective _
@@ -86,20 +86,20 @@ variable {Y : AlgebraicSpaces B S hS}
 
 /-- **Every section of a quasi-coherent algebra over an affine étale chart of a quasi-compact
 quasi-separated algebraic space lies in a finite type quasi-coherent subalgebra.** -/
-theorem exists_finiteTypeSubalgebra_mem (hqc : IsQuasiCompactSpace B S hS Y.1)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal Y.1)
-    (A : AlgebraSheaf.{u, u} B S hS Y.1 Y.2) (hA : A.IsQuasicoherent)
-    (U : SmallEtale B S hS Y.1) (hU : IsAffine (chartScheme U)) (x : A.right.obj.obj (op U)) :
-    ∃ C : FiniteTypeSubalgebra B S hS Y.1 Y.2 A,
+theorem exists_finiteTypeSubalgebra_mem (hqc : IsQuasiCompactSpace B S hS Y.obj)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal Y.obj)
+    (A : AlgebraSheaf.{u, u} B S hS Y.obj Y.property) (hA : A.IsQuasicoherent)
+    (U : SmallEtale B S hS Y.obj) (hU : IsAffine (chartScheme U)) (x : A.right.obj.obj (op U)) :
+    ∃ C : FiniteTypeSubalgebra B S hS Y.obj Y.property A,
       x ∈ Set.range (C.obj.arrow.right.hom.app (op U)).hom := by
   set F := AlgebraSheaf.underlyingModule A
   have hF : IsCartesianOnAffineCharts F :=
-    isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS Y.1 Y.2 F hA
-  obtain ⟨D, hD⟩ := chartExtensionProperty_id (hX := Y.2) B.contains_terminal hqc hqs hF U
-    U.1.hom (Category.comp_id _) hU x
+    isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS Y.obj Y.property F hA
+  obtain ⟨D, hD⟩ := chartExtensionProperty_id (hX := Y.property) B.contains_terminal hqc hqs hF U
+    U.obj.hom (Category.comp_id _) hU x
   set G := (D.toSubmodule F).toSheafOfModules
   have hGqc : G.IsQuasicoherentOnSite :=
-    (isQuasicoherentOnSite_iff_isCartesianOnAffineCharts B S hS Y.1 Y.2 _).2
+    (isQuasicoherentOnSite_iff_isCartesianOnAffineCharts B S hS Y.obj Y.property _).2
       (D.isCartesianOnAffineCharts_toSubmodule hF)
   have hGft : SheafOfModules.IsFiniteTypeOnSite G := D.isFiniteTypeOnSite_toSubmodule hF
   set φ := SymAlgSheaf.algebraLift B S hS Y A G (D.toSubmodule F).ι
@@ -128,19 +128,19 @@ Over an affine chart `W` mapping to `U₀` the sections of `C` are combinations 
 sections over `U₀`, `C` being cartesian on affine charts, so they lie in `C'`; the affine charts
 mapping to `U₀` cover every chart, `U₀` covering the final object of the small étale site; and
 membership in the subsheaf `C'` is local. -/
-theorem AlgebraSheaf.subobject_le_of_range_subset (A : AlgebraSheaf.{u, u} B S hS Y.1 Y.2)
-    (U₀ : SmallEtale B S hS Y.1) (hU₀ : IsAffine (chartScheme U₀))
-    (hsurj : IsSurjective B S hS U₀.1.hom) (C C' : Subobject A)
-    (hC : (C : AlgebraSheaf.{u, u} B S hS Y.1 Y.2).IsQuasicoherent)
+theorem AlgebraSheaf.subobject_le_of_range_subset (A : AlgebraSheaf.{u, u} B S hS Y.obj Y.property)
+    (U₀ : SmallEtale B S hS Y.obj) (hU₀ : IsAffine (chartScheme U₀))
+    (hsurj : IsSurjective B S hS U₀.obj.hom) (C C' : Subobject A)
+    (hC : (C : AlgebraSheaf.{u, u} B S hS Y.obj Y.property).IsQuasicoherent)
     (h : Set.range (C.arrow.right.hom.app (op U₀)).hom ⊆
       Set.range (C'.arrow.right.hom.app (op U₀)).hom) :
     C ≤ C' := by
-  have hstep1 : ∀ (W : SmallEtale B S hS Y.1), IsAffine (chartScheme W) → ∀ (g : W ⟶ U₀)
-      (c : (C : AlgebraSheaf.{u, u} B S hS Y.1 Y.2).right.obj.obj (op W)),
+  have hstep1 : ∀ (W : SmallEtale B S hS Y.obj), IsAffine (chartScheme W) → ∀ (g : W ⟶ U₀)
+      (c : (C : AlgebraSheaf.{u, u} B S hS Y.obj Y.property).right.obj.obj (op W)),
       (C.arrow.right.hom.app (op W)).hom c ∈ Set.range (C'.arrow.right.hom.app (op W)).hom := by
     intro W hW g c
-    have hF := isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS Y.1 Y.2
-      (AlgebraSheaf.underlyingModule (C : AlgebraSheaf.{u, u} B S hS Y.1 Y.2)) hC
+    have hF := isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS Y.obj Y.property
+      (AlgebraSheaf.underlyingModule (C : AlgebraSheaf.{u, u} B S hS Y.obj Y.property)) hC
     obtain ⟨t, ht⟩ := exists_finset_mem_span_chartRes hF hU₀ hW g c
     induction ht using Submodule.span_induction with
     | mem y hy =>
@@ -156,9 +156,10 @@ theorem AlgebraSheaf.subobject_le_of_range_subset (A : AlgebraSheaf.{u, u} B S h
       exact ⟨a + a', by rw [map_add, ha, ha']; exact (map_add _ y y').symm⟩
     | smul r y _ hy =>
       obtain ⟨a, ha⟩ := hy
-      have key : ∀ (D : Subobject A) (z : (D : AlgebraSheaf.{u, u} B S hS Y.1 Y.2).right.obj.obj
+      have key : ∀ (D : Subobject
+          A) (z : (D : AlgebraSheaf.{u, u} B S hS Y.obj Y.property).right.obj.obj
           (op W)), (D.arrow.right.hom.app (op W)).hom
-            ((D : AlgebraSheaf.{u, u} B S hS Y.1 Y.2).algebraMap (op W) r * z) =
+            ((D : AlgebraSheaf.{u, u} B S hS Y.obj Y.property).algebraMap (op W) r * z) =
           A.algebraMap (op W) r * (D.arrow.right.hom.app (op W)).hom z := fun D z =>
         (map_mul _ _ _).trans (congrArg (· * _) (D.arrow.comm (op W) r))
       exact ⟨_, (key C' a).trans ((congrArg (A.algebraMap (op W) r * ·) ha).trans
@@ -167,43 +168,43 @@ theorem AlgebraSheaf.subobject_le_of_range_subset (A : AlgebraSheaf.{u, u} B S h
   have hinj' : ∀ V, Function.Injective (C'.arrow.right.hom.app V).hom :=
     fun V => injective_subobject_arrow_app C' V
   have := Stacks.CategoryTheory.RingSubpresheaf.isIso_toRange C'.arrow.right.hom hinj'
-  have hAsh : Presieve.IsSheaf (SmallEtale.topology B S hS Y.1)
+  have hAsh : Presieve.IsSheaf (SmallEtale.topology B S hS Y.obj)
       (A.right.obj ⋙ CategoryTheory.forget CommRingCat.{u}) :=
     (isSheaf_iff_isSheaf_of_type _ _).1
       (GrothendieckTopology.HasSheafCompose.isSheaf _ A.right.property)
-  have hC'sh : Presieve.IsSheaf (SmallEtale.topology B S hS Y.1)
-      ((C' : AlgebraSheaf.{u, u} B S hS Y.1 Y.2).right.obj ⋙
+  have hC'sh : Presieve.IsSheaf (SmallEtale.topology B S hS Y.obj)
+      ((C' : AlgebraSheaf.{u, u} B S hS Y.obj Y.property).right.obj ⋙
         CategoryTheory.forget CommRingCat.{u}) :=
     (isSheaf_iff_isSheaf_of_type _ _).1
       (GrothendieckTopology.HasSheafCompose.isSheaf _
-        (C' : AlgebraSheaf.{u, u} B S hS Y.1 Y.2).right.property)
-  have hGsh : Presieve.IsSheaf (SmallEtale.topology B S hS Y.1) G.toSubfunctor.toFunctor :=
+        (C' : AlgebraSheaf.{u, u} B S hS Y.obj Y.property).right.property)
+  have hGsh : Presieve.IsSheaf (SmallEtale.topology B S hS Y.obj) G.toSubfunctor.toFunctor :=
     Presieve.isSheaf_iso _
       (Functor.isoWhiskerRight
         (asIso (Stacks.CategoryTheory.RingSubpresheaf.toRange C'.arrow.right.hom))
         (CategoryTheory.forget CommRingCat.{u}) ≪≫ G.forgetIso) hC'sh
-  have hstep2 : ∀ (V : (SmallEtale B S hS Y.1)ᵒᵖ)
-      (c : (C : AlgebraSheaf.{u, u} B S hS Y.1 Y.2).right.obj.obj V),
+  have hstep2 : ∀ (V : (SmallEtale B S hS Y.obj)ᵒᵖ)
+      (c : (C : AlgebraSheaf.{u, u} B S hS Y.obj Y.property).right.obj.obj V),
       (C.arrow.right.hom.app V).hom c ∈ G.obj V := by
     intro V c
     refine Stacks.CategoryTheory.RingSubpresheaf.sheafify_le le_rfl hAsh hGsh V ?_
     rw [Stacks.CategoryTheory.RingSubpresheaf.mem_sheafify_iff]
-    have hcov := SmallEtale.coversTop_of_isSurjective B S hS Y.1 Y.2 U₀ hsurj V.unop
-    refine (SmallEtale.topology B S hS Y.1).transitive hcov _ fun T g hg => ?_
+    have hcov := SmallEtale.coversTop_of_isSurjective B S hS Y.obj Y.property U₀ hsurj V.unop
+    refine (SmallEtale.topology B S hS Y.obj).transitive hcov _ fun T g hg => ?_
     obtain ⟨i, ⟨k⟩⟩ := hg
-    refine (SmallEtale.topology B S hS Y.1).superset_covering ?_
-      (SmallEtale.ofArrows_openChart_affineOpens_mem B S hS Y.1 T)
+    refine (SmallEtale.topology B S hS Y.obj).superset_covering ?_
+      (SmallEtale.ofArrows_openChart_affineOpens_mem B S hS Y.obj T)
     intro W e he
     obtain ⟨O, e', rfl⟩ := (Sieve.mem_ofArrows_iff _ _ _).1 he
     refine Sieve.downward_closed _ ?_ e'
-    change (A.right.obj.map (openChartInclusion B S hS Y.1 T O.down.1 ≫ g).op).hom
+    change (A.right.obj.map (openChartInclusion B S hS Y.obj T O.down.val ≫ g).op).hom
       ((C.arrow.right.hom.app V).hom c) ∈ G.obj _
     rw [← NatTrans.naturality_apply C.arrow.right.hom]
-    obtain ⟨a, ha⟩ := hstep1 _ (isAffine_chartScheme_openChart B S hS Y.1 T O.down)
-      (openChartInclusion B S hS Y.1 T O.down.1 ≫ k) _
+    obtain ⟨a, ha⟩ := hstep1 _ (isAffine_chartScheme_openChart B S hS Y.obj T O.down)
+      (openChartInclusion B S hS Y.obj T O.down.val ≫ k) _
     exact ⟨a, ha⟩
-  let ψ₀ : (C : AlgebraSheaf.{u, u} B S hS Y.1 Y.2).right.obj ⟶
-      (C' : AlgebraSheaf.{u, u} B S hS Y.1 Y.2).right.obj :=
+  let ψ₀ : (C : AlgebraSheaf.{u, u} B S hS Y.obj Y.property).right.obj ⟶
+      (C' : AlgebraSheaf.{u, u} B S hS Y.obj Y.property).right.obj :=
     Stacks.CategoryTheory.RingSubpresheaf.lift C.arrow.right.hom hstep2 ≫
       inv (Stacks.CategoryTheory.RingSubpresheaf.toRange C'.arrow.right.hom)
   have hψ₀ : ψ₀ ≫ C'.arrow.right.hom = C.arrow.right.hom := by
@@ -212,12 +213,13 @@ theorem AlgebraSheaf.subobject_le_of_range_subset (A : AlgebraSheaf.{u, u} B S h
         C'.arrow.right.hom = G.ι from (IsIso.inv_comp_eq _).2
           (Stacks.CategoryTheory.RingSubpresheaf.toRange_ι C'.arrow.right.hom).symm,
       Stacks.CategoryTheory.RingSubpresheaf.lift_ι]
-  let ψ : (C : AlgebraSheaf.{u, u} B S hS Y.1 Y.2) ⟶ (C' : AlgebraSheaf.{u, u} B S hS Y.1 Y.2) :=
+  let ψ : (C : AlgebraSheaf.{u, u} B S hS Y.obj Y.property) ⟶ (C' : AlgebraSheaf.{u, u} B S hS Y.obj
+      Y.property) :=
     { right := ObjectProperty.homMk ψ₀
       comm := fun V r => by
         apply hinj' V
         have h1 := congrArg (fun t => (t.app V).hom
-          ((C : AlgebraSheaf.{u, u} B S hS Y.1 Y.2).algebraMap V r)) hψ₀
+          ((C : AlgebraSheaf.{u, u} B S hS Y.obj Y.property).algebraMap V r)) hψ₀
         simp only [NatTrans.comp_app, CommRingCat.comp_apply] at h1
         change (C'.arrow.right.hom.app V).hom (ψ₀.app V _) = _
         rw [h1, C.arrow.comm, C'.arrow.comm] }
@@ -227,7 +229,7 @@ theorem AlgebraSheaf.subobject_le_of_range_subset (A : AlgebraSheaf.{u, u} B S h
 
 section SmallSystem
 
-variable (A : AlgebraSheaf.{u, u} B S hS Y.1 Y.2) (U₀ : SmallEtale B S hS Y.1)
+variable (A : AlgebraSheaf.{u, u} B S hS Y.obj Y.property) (U₀ : SmallEtale B S hS Y.obj)
 
 /-- The sections over the chart `U₀` of a subalgebra of `A`, as a set of sections of `A`. -/
 def AlgebraSheaf.chartRange (C : Subobject A) : Set (A.right.obj.obj (op U₀)) :=
@@ -238,7 +240,7 @@ theorem AlgebraSheaf.chartRange_mono {C C' : Subobject A} (h : C ≤ C') :
     AlgebraSheaf.chartRange A U₀ C ⊆ AlgebraSheaf.chartRange A U₀ C' := by
   rintro _ ⟨c, rfl⟩
   exact ⟨((Subobject.ofLE C C' h).right.hom.app (op U₀)).hom c,
-    congrArg (fun t : (C : AlgebraSheaf.{u, u} B S hS Y.1 Y.2) ⟶ A =>
+    congrArg (fun t : (C : AlgebraSheaf.{u, u} B S hS Y.obj Y.property) ⟶ A =>
       (t.right.hom.app (op U₀)).hom c) (Subobject.ofLE_arrow h)⟩
 
 /-- **The index of the small system**: the sets of sections over `U₀` of the finite type
@@ -246,31 +248,31 @@ quasi-coherent subalgebras of `A`, ordered by inclusion.  It lives in the univer
 schemes, and has at most `2 ^ #A(U₀)` elements. -/
 def FiniteTypeSubalgebraIndex : Type u :=
   {T : Set (A.right.obj.obj (op U₀)) //
-    ∃ C : FiniteTypeSubalgebra B S hS Y.1 Y.2 A, AlgebraSheaf.chartRange A U₀ C.obj = T}
+    ∃ C : FiniteTypeSubalgebra B S hS Y.obj Y.property A, AlgebraSheaf.chartRange A U₀ C.obj = T}
 
 /-- The index is ordered by inclusion of sets of sections. -/
 instance : PartialOrder (FiniteTypeSubalgebraIndex A U₀) :=
   inferInstanceAs (PartialOrder {T : Set (A.right.obj.obj (op U₀)) //
-    ∃ C : FiniteTypeSubalgebra B S hS Y.1 Y.2 A, AlgebraSheaf.chartRange A U₀ C.obj = T})
+    ∃ C : FiniteTypeSubalgebra B S hS Y.obj Y.property A, AlgebraSheaf.chartRange A U₀ C.obj = T})
 
 variable {A U₀}
 
 /-- The finite type subalgebra chosen at an index. -/
 def FiniteTypeSubalgebraIndex.stage (j : FiniteTypeSubalgebraIndex A U₀) :
-    FiniteTypeSubalgebra B S hS Y.1 Y.2 A :=
-  j.2.choose
+    FiniteTypeSubalgebra B S hS Y.obj Y.property A :=
+  j.property.choose
 
 /-- The sections over `U₀` of the subalgebra chosen at an index form that index. -/
 theorem FiniteTypeSubalgebraIndex.chartRange_stage (j : FiniteTypeSubalgebraIndex A U₀) :
-    AlgebraSheaf.chartRange A U₀ j.stage.obj = j.1 :=
-  j.2.choose_spec
+    AlgebraSheaf.chartRange A U₀ j.stage.obj = j.val :=
+  j.property.choose_spec
 
 /-- The index of a finite type subalgebra. -/
-def FiniteTypeSubalgebraIndex.ofSubalgebra (C : FiniteTypeSubalgebra B S hS Y.1 Y.2 A) :
+def FiniteTypeSubalgebraIndex.ofSubalgebra (C : FiniteTypeSubalgebra B S hS Y.obj Y.property A) :
     FiniteTypeSubalgebraIndex A U₀ :=
   ⟨AlgebraSheaf.chartRange A U₀ C.obj, C, rfl⟩
 
-variable (hU₀ : IsAffine (chartScheme U₀)) (hsurj : IsSurjective B S hS U₀.1.hom)
+variable (hU₀ : IsAffine (chartScheme U₀)) (hsurj : IsSurjective B S hS U₀.obj.hom)
 include hU₀ hsurj
 
 /-- The subalgebra chosen at an index is monotone in the index. -/
@@ -284,7 +286,7 @@ theorem FiniteTypeSubalgebraIndex.stage_mono :
 
 /-- A finite type subalgebra is contained in the subalgebra chosen at its index. -/
 theorem FiniteTypeSubalgebraIndex.le_stage_ofSubalgebra
-    (C : FiniteTypeSubalgebra B S hS Y.1 Y.2 A) :
+    (C : FiniteTypeSubalgebra B S hS Y.obj Y.property A) :
     C.obj ≤ (FiniteTypeSubalgebraIndex.ofSubalgebra (U₀ := U₀) C).stage.obj := by
   refine AlgebraSheaf.subobject_le_of_range_subset A U₀ hU₀ hsurj _ _ C.property.1 ?_
   change AlgebraSheaf.chartRange A U₀ C.obj ⊆ AlgebraSheaf.chartRange A U₀ _
@@ -299,10 +301,10 @@ theorem FiniteTypeSubalgebraIndex.isDirected (hA : A.IsQuasicoherent) :
   have := isFiltered_finiteTypeSubalgebra Y A hA
   let E := IsFiltered.max j.stage j'.stage
   refine ⟨FiniteTypeSubalgebraIndex.ofSubalgebra E, ?_, ?_⟩
-  · change j.1 ⊆ AlgebraSheaf.chartRange A U₀ E.obj
+  · change j.val ⊆ AlgebraSheaf.chartRange A U₀ E.obj
     rw [← j.chartRange_stage]
     exact AlgebraSheaf.chartRange_mono A U₀ (leOfHom (IsFiltered.leftToMax j.stage j'.stage).hom)
-  · change j'.1 ⊆ AlgebraSheaf.chartRange A U₀ E.obj
+  · change j'.val ⊆ AlgebraSheaf.chartRange A U₀ E.obj
     rw [← j'.chartRange_stage]
     exact AlgebraSheaf.chartRange_mono A U₀
       (leOfHom (IsFiltered.rightToMax j.stage j'.stage).hom)
@@ -323,7 +325,7 @@ theorem FiniteTypeSubalgebraIndex.mk_le :
 
 /-- **The small system of finite type subalgebras**, as a diagram of algebra sheaves. -/
 def FiniteTypeSubalgebraIndex.diagram :
-    FiniteTypeSubalgebraIndex A U₀ ⥤ AlgebraSheaf.{u, u} B S hS Y.1 Y.2 :=
+    FiniteTypeSubalgebraIndex A U₀ ⥤ AlgebraSheaf.{u, u} B S hS Y.obj Y.property :=
   (FiniteTypeSubalgebraIndex.stage_mono hU₀ hsurj).functor ⋙ Subobject.underlying
 
 /-- The cocone of the inclusions of the stages into `A`. -/
@@ -339,14 +341,14 @@ def FiniteTypeSubalgebraIndex.cocone :
 /-- The diagram sends an index to the subalgebra chosen at it. -/
 theorem FiniteTypeSubalgebraIndex.diagram_obj (j : FiniteTypeSubalgebraIndex A U₀) :
     (FiniteTypeSubalgebraIndex.diagram (A := A) hU₀ hsurj).obj j =
-      (j.stage.obj : AlgebraSheaf.{u, u} B S hS Y.1 Y.2) :=
+      (j.stage.obj : AlgebraSheaf.{u, u} B S hS Y.obj Y.property) :=
   rfl
 
 /-- **The small system has colimit `A`** (Stacks 082C(1), on a small index): every section of
 `A` over an affine étale chart lies in a finite type quasi-coherent subalgebra, which lies in
 the stage at its index. -/
-theorem FiniteTypeSubalgebraIndex.nonempty_isColimit_cocone (hqc : IsQuasiCompactSpace B S hS Y.1)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal Y.1) (hA : A.IsQuasicoherent) :
+theorem FiniteTypeSubalgebraIndex.nonempty_isColimit_cocone (hqc : IsQuasiCompactSpace B S hS Y.obj)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal Y.obj) (hA : A.IsQuasicoherent) :
     letI := FiniteTypeSubalgebraIndex.isDirected (U₀ := U₀) hA
     letI := FiniteTypeSubalgebraIndex.nonempty (U₀ := U₀) hA
     Nonempty (IsColimit (FiniteTypeSubalgebraIndex.cocone (A := A) hU₀ hsurj)) := by

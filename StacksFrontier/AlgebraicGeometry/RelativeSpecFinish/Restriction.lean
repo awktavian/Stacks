@@ -55,9 +55,9 @@ thin category, so only the action on objects has content, and that is
 `AlgebraicGeometry.Scheme.Hom.image_preimage_eq_opensRange_inf` and the containment
 `U.ι ''ᵁ W ≤ U`.  `restrictPushforwardRing_eq` is then `congrArg` on the underlying presheaf,
 using that a sheaf is a `CategoryTheory.ObjectProperty.FullSubcategory` object, whose second
-field is a proposition (`fullSubcategory_eq_of_obj_eq`).  Both sides unfold to a precomposition
-of `X.ringCatSheaf.obj` with the opposite of one of the two composite functors; that unfolding
-holds by `rfl`, including `(↥U).ringCatSheaf = 𝒪_X|_U`.
+field is a proposition (`CategoryTheory.ObjectProperty.FullSubcategory.ext`).  Both sides unfold
+to a precomposition of `X.ringCatSheaf.obj` with the opposite of one of the two composite
+functors; that unfolding holds by `rfl`, including `(↥U).ringCatSheaf = 𝒪_X|_U`.
 
 `restrictOverAdjunction` is `SheafOfModules.pushforwardPushforwardAdj` for
 `TopologicalSpace.IsOpenMap.adjunction`; because the morphism of sheaves of rings on the
@@ -120,22 +120,6 @@ universe u
 noncomputable section
 
 namespace Stacks
-
-/-! ### A generality about full subcategories -/
-
-namespace CategoryTheory
-
-/-- Two objects of a full subcategory with the same underlying object are equal: the second
-field of `CategoryTheory.ObjectProperty.FullSubcategory` is a proposition.  This is what turns
-an equality of underlying presheaves into an equality of sheaves. -/
-public theorem fullSubcategory_eq_of_obj_eq {C : Type*} [Category C]
-    {P : ObjectProperty C} {A B : P.FullSubcategory} (h : A.obj = B.obj) : A = B := by
-  obtain ⟨a, ha⟩ := A
-  obtain ⟨b, hb⟩ := B
-  subst h
-  rfl
-
-end CategoryTheory
 
 namespace AlgebraicGeometry.AffineQcohRestriction
 
@@ -218,7 +202,7 @@ over them are the same category. -/
 public theorem restrictPushforwardRing_eq :
     restrictRing V (pushforwardRing f.base X.ringCatSheaf) =
       pushforwardRing (resPreimage f V).base (f ⁻¹ᵁ V).toScheme.ringCatSheaf :=
-  Stacks.CategoryTheory.fullSubcategory_eq_of_obj_eq
+  CategoryTheory.ObjectProperty.FullSubcategory.ext
     (congrArg (fun G : Opens (V : S.Opens) ⥤ Opens X => G.op ⋙ X.ringCatSheaf.obj)
       (restrictOpensFunctor_comp_eq f V))
 

@@ -66,19 +66,28 @@ variable (X : RingedSite.{u, v, max u v})
 Obtained from K-injective resolutions, so with no exactness hypothesis on the countable
 products of the abelian category. -/
 theorem hasProductsOfShape_nat_derivedCategory_ringSheaf :
+    haveI := hasSheafifyAddCommGroup.{u, v, max u v w} X.J
+    haveI := wEqualsLocallyBijectiveAddCommGroup.{u, v, max u v w} X.J
     HasProductsOfShape ℕ (DerivedCategory (SheafOfModules.{max u v w}
       (Stacks.SheafOfModules.Tensor.ringSheaf X.O))) :=
+  haveI := hasSheafifyAddCommGroup.{u, v, max u v w} X.J
+  haveI := wEqualsLocallyBijectiveAddCommGroup.{u, v, max u v w} X.J
   Stacks.KInjectiveProducts.hasProductsOfShape_derivedCategory_sheafOfModules _
 
 /-- **`R lim` exists on `D(𝒪)`.** Every inverse system of objects of the derived category of
 sheaves of modules on a ringed site has a derived limit: the countable product exists, and
 completing the Milnor difference map to a distinguished triangle gives the derived limit. -/
-theorem exists_isDerivedLimit_ringSheaf
-    (F : ℕᵒᵖ ⥤ DerivedCategory (SheafOfModules.{max u v w}
-      (Stacks.SheafOfModules.Tensor.ringSheaf X.O))) :
+theorem exists_isDerivedLimit_ringSheaf :
+    haveI := hasSheafifyAddCommGroup.{u, v, max u v w} X.J
+    haveI := wEqualsLocallyBijectiveAddCommGroup.{u, v, max u v w} X.J
+    ∀ (F : ℕᵒᵖ ⥤ DerivedCategory (SheafOfModules.{max u v w}
+      (Stacks.SheafOfModules.Tensor.ringSheaf X.O))),
     ∃ (_ : HasProduct fun n : ℕ => F.obj ⟨n⟩)
       (K : DerivedCategory (SheafOfModules.{max u v w}
         (Stacks.SheafOfModules.Tensor.ringSheaf X.O))), IsDerivedLimit F K :=
+  haveI := hasSheafifyAddCommGroup.{u, v, max u v w} X.J
+  haveI := wEqualsLocallyBijectiveAddCommGroup.{u, v, max u v w} X.J
+  fun F =>
   have : HasProductsOfShape ℕ (DerivedCategory (SheafOfModules.{max u v w}
       (Stacks.SheafOfModules.Tensor.ringSheaf X.O))) :=
     hasProductsOfShape_nat_derivedCategory_ringSheaf.{u, v, w} X

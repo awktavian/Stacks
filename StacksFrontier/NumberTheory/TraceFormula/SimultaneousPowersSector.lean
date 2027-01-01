@@ -66,7 +66,7 @@ theorem exists_norm_eq_one_arg_pow_eq (z : ℂ) :
   · have hzc : (‖z‖ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hz.ne'
     have hpow : z ^ k = ((‖z‖ ^ k : ℝ) : ℂ) * (z / (‖z‖ : ℂ)) ^ k := by
       rw [div_pow, Complex.ofReal_pow, mul_div_cancel₀ _ (pow_ne_zero k hzc)]
-    rw [hpow, arg_real_mul _ (pow_pos hz k)]
+    rw [hpow, arg_ofReal_mul (pow_pos hz k)]
 
 /-- Simultaneous Dirichlet approximation: for finitely many complex numbers of modulus one there
 are arbitrarily large exponents `k` with every `u i ^ k` within `δ` of `1`. -/

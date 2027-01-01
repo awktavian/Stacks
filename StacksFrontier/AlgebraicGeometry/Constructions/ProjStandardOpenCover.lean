@@ -126,7 +126,7 @@ public theorem exists_common_degree_finite_basicOpen_cover
       SetLike.pow_mem_graded (A := 𝒜) (d / (i.1 : ℕ)) i.2.property
   · intro x hx
     obtain ⟨i, hi, hxi⟩ := Set.mem_iUnion₂.mp (ht hx)
-    have hpow : 0 < d / (i.1 : ℕ) := Nat.div_pos (Nat.le_of_dvd hd (hdvd i hi)) i.1.2
+    have hpow : 0 < d / (i.1 : ℕ) := Nat.div_pos (Nat.le_of_dvd hd (hdvd i hi)) i.1.property
     simp only [TopologicalSpace.Opens.mem_iSup]
     refine ⟨F i, Finset.mem_image.mpr ⟨i, hi, rfl⟩, ?_, hx⟩
     simpa [U, F, Proj.basicOpen_pow 𝒜 (i.2 : A) _ hpow] using hxi

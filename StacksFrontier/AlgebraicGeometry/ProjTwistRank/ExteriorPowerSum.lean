@@ -167,9 +167,9 @@ def coproductIsoBinaryOfIsZero {I : Type*} [DecidableEq I] (g : I → C) (i₀ i
     else if h' : i = i₁ then eqToHom (congrArg g h') ≫ biprod.inr else 0
   hom_inv_id := by
     refine biprod.hom_ext' _ _ ?_ ?_
-    · rw [biprod.inl_desc_assoc, Sigma.ι_desc, dite_eq_left_of_eq_true (eq_true rfl),
+    · rw [biprod.inl_desc_assoc, Sigma.ι_comp_desc, dite_eq_left_of_eq_true (eq_true rfl),
         eqToHom_refl, Category.id_comp, Category.comp_id]
-    · rw [biprod.inr_desc_assoc, Sigma.ι_desc,
+    · rw [biprod.inr_desc_assoc, Sigma.ι_comp_desc,
         dite_eq_right_of_eq_false (eq_false (Ne.symm hne)),
         dite_eq_left_of_eq_true (eq_true rfl), eqToHom_refl, Category.id_comp,
         Category.comp_id]
@@ -177,14 +177,14 @@ def coproductIsoBinaryOfIsZero {I : Type*} [DecidableEq I] (g : I → C) (i₀ i
     refine Sigma.hom_ext _ _ fun i => ?_
     by_cases h : i = i₀
     · subst h
-      rw [Sigma.ι_desc_assoc, Category.comp_id, dite_eq_left_of_eq_true (eq_true rfl),
+      rw [Sigma.ι_comp_desc_assoc, Category.comp_id, dite_eq_left_of_eq_true (eq_true rfl),
         Category.assoc, biprod.inl_desc, eqToHom_refl, Category.id_comp]
     · by_cases h' : i = i₁
       · subst h'
-        rw [Sigma.ι_desc_assoc, Category.comp_id, dite_eq_right_of_eq_false (eq_false h),
+        rw [Sigma.ι_comp_desc_assoc, Category.comp_id, dite_eq_right_of_eq_false (eq_false h),
           dite_eq_left_of_eq_true (eq_true rfl), Category.assoc, biprod.inr_desc, eqToHom_refl,
           Category.id_comp]
-      · rw [Sigma.ι_desc_assoc, Category.comp_id, dite_eq_right_of_eq_false (eq_false h),
+      · rw [Sigma.ι_comp_desc_assoc, Category.comp_id, dite_eq_right_of_eq_false (eq_false h),
           dite_eq_right_of_eq_false (eq_false h'), zero_comp]
         exact ((hz i h h').eq_of_src _ _).symm
 
@@ -329,7 +329,7 @@ theorem isZero_tensorSheaf_of_isZero_left {Y : Scheme.{u}}
 lifted into the universe of the space, so once the exterior powers of the zeroth summand above
 degree one vanish only these two summands remain. -/
 theorem antidiagonalCases (q : ℕ) (i : ULift.{u} {pq : ℕ × ℕ // pq.1 + pq.2 = q + 1})
-    (h : i.down.1.1 ≤ 1) :
+    (h : i.down.val.1 ≤ 1) :
     i = ULift.up ⟨(0, q + 1), Nat.zero_add _⟩ ∨
       i = ULift.up ⟨(1, q), Nat.add_comm 1 q⟩ := by
   obtain ⟨⟨⟨a, b⟩, hab⟩⟩ := i
@@ -403,9 +403,9 @@ def exteriorPowerSplitIso
         (SheafOfModules.algebras _ (tailSum g)) (q + 1))
       (ULift.up ⟨(0, q + 1), Nat.zero_add _⟩) (ULift.up ⟨(1, q), Nat.add_comm 1 q⟩)
       (fun h => Nat.zero_ne_one
-        (congrArg (fun i : ULift.{u} {pq : ℕ × ℕ // pq.1 + pq.2 = q + 1} => i.down.1.1) h))
+        (congrArg (fun i : ULift.{u} {pq : ℕ × ℕ // pq.1 + pq.2 = q + 1} => i.down.val.1) h))
       (fun i h0 h1 => by
-        rcases Nat.lt_or_ge 1 i.down.1.1 with hlt | hle
+        rcases Nat.lt_or_ge 1 i.down.val.1 with hlt | hle
         · exact isZero_tensorSheaf_of_isZero_left (hg _ hlt)
         · rcases antidiagonalCases q i hle with rfl | rfl
           · exact absurd rfl h0

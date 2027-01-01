@@ -108,25 +108,25 @@ variable (s : GeometricPoint X) (x : SmallEtale.GeometricFiberPoint B U.obj.hom 
 /-- The stalk map at a geometric point is functorial for composition of sheaf morphisms. -/
 private theorem stalkMap_comp
     {G H K : Sheaf (SmallEtale.topology B X hX) AddCommGrpCat.{u + 1}} (f : G ⟶ H) (g : H ⟶ K) :
-    colim.map (Functor.whiskerLeft (CategoryOfElements.π
-        (geometricPointFiber B X hX s)).op (f ≫ g).1) =
-      colim.map (Functor.whiskerLeft (CategoryOfElements.π
-        (geometricPointFiber B X hX s)).op f.1) ≫
-      colim.map (Functor.whiskerLeft (CategoryOfElements.π
-        (geometricPointFiber B X hX s)).op g.1) :=
+    colim.map (Functor.whiskerLeft (Functor.Elements.π
+        (geometricPointFiber B X hX s)).op (f ≫ g).hom) =
+      colim.map (Functor.whiskerLeft (Functor.Elements.π
+        (geometricPointFiber B X hX s)).op f.hom) ≫
+      colim.map (Functor.whiskerLeft (Functor.Elements.π
+        (geometricPointFiber B X hX s)).op g.hom) :=
   (etaleStalkPresheafFunctor B X hX s AddCommGrpCat.{u + 1}).map_comp _ _
 
 /-- The stalk map at a geometric point of an identity morphism is the identity. -/
 private theorem stalkMap_id (G : Sheaf (SmallEtale.topology B X hX) AddCommGrpCat.{u + 1}) :
-    colim.map (Functor.whiskerLeft (CategoryOfElements.π
-        (geometricPointFiber B X hX s)).op (𝟙 G : G ⟶ G).1) = 𝟙 _ :=
+    colim.map (Functor.whiskerLeft (Functor.Elements.π
+        (geometricPointFiber B X hX s)).op (𝟙 G : G ⟶ G).hom) = 𝟙 _ :=
   (etaleStalkPresheafFunctor B X hX s AddCommGrpCat.{u + 1}).map_id _
 
 /-- The inclusion of the summand of the stalk decomposition of Stacks 0F5F indexed by a point of
 the geometric fibre, read in the stalk of `j_!G`. -/
 public abbrev fShriekStalkSummand
-    (G : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property) AddCommGrpCat.{u + 1}) :
-    etaleStalk B U.obj.left.1 U.obj.left.property (x.toGeometricPoint B U.obj.hom s) G.obj ⟶
+    (G : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property) AddCommGrpCat.{u + 1}) :
+    etaleStalk B U.obj.left.obj U.obj.left.property (x.toGeometricPoint B U.obj.hom s) G.obj ⟶
       etaleStalk B X hX s ((SmallEtale.fShriekFunctor.{u, u + 1} B U.obj.hom).obj G).obj :=
   SmallEtale.fiberStalkOf.{u, u + 1} B U.obj.hom s G x ≫
     (SmallEtale.fShriekStalkIso.{u, u + 1} B U.obj.hom s G).inv
@@ -134,20 +134,20 @@ public abbrev fShriekStalkSummand
 /-- The summand inclusion is natural in the sheaf on `U`: a morphism of sheaves on `U` carries
 the summand indexed by `x` to the summand indexed by `x`. -/
 public theorem fShriekStalkSummand_natural
-    {G H : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property) AddCommGrpCat.{u + 1}}
+    {G H : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property) AddCommGrpCat.{u + 1}}
     (φ : G ⟶ H) :
     fShriekStalkSummand B X hX U s x G ≫
-        colim.map (Functor.whiskerLeft (CategoryOfElements.π
+        colim.map (Functor.whiskerLeft (Functor.Elements.π
           (geometricPointFiber B X hX s)).op
-          ((SmallEtale.fShriekFunctor.{u, u + 1} B U.obj.hom).map φ).1) =
-      colim.map (Functor.whiskerLeft (CategoryOfElements.π
-          (geometricPointFiber B U.obj.left.1 U.obj.left.property
-            (x.toGeometricPoint B U.obj.hom s))).op φ.1) ≫
+          ((SmallEtale.fShriekFunctor.{u, u + 1} B U.obj.hom).map φ).hom) =
+      colim.map (Functor.whiskerLeft (Functor.Elements.π
+          (geometricPointFiber B U.obj.left.obj U.obj.left.property
+            (x.toGeometricPoint B U.obj.hom s))).op φ.hom) ≫
         fShriekStalkSummand B X hX U s x H := by
   have hiso : (SmallEtale.fShriekStalkIso.{u, u + 1} B U.obj.hom s G).inv ≫
-        colim.map (Functor.whiskerLeft (CategoryOfElements.π
+        colim.map (Functor.whiskerLeft (Functor.Elements.π
           (geometricPointFiber B X hX s)).op
-          ((SmallEtale.fShriekFunctor.{u, u + 1} B U.obj.hom).map φ).1) =
+          ((SmallEtale.fShriekFunctor.{u, u + 1} B U.obj.hom).map φ).hom) =
       AddCommGrpCat.ofHom (SmallEtale.fiberStalksMap.{u, u + 1} B U.obj.hom s φ) ≫
         (SmallEtale.fShriekStalkIso.{u, u + 1} B U.obj.hom s H).inv :=
     (Iso.eq_comp_inv _).2
@@ -157,9 +157,9 @@ public theorem fShriekStalkSummand_natural
           ((SmallEtale.fShriekStalkIso.{u, u + 1} B U.obj.hom s G).inv_hom_id_assoc _)))
   have hsummand : SmallEtale.fiberStalkOf.{u, u + 1} B U.obj.hom s G x ≫
         AddCommGrpCat.ofHom (SmallEtale.fiberStalksMap.{u, u + 1} B U.obj.hom s φ) =
-      colim.map (Functor.whiskerLeft (CategoryOfElements.π
-          (geometricPointFiber B U.obj.left.1 U.obj.left.property
-            (x.toGeometricPoint B U.obj.hom s))).op φ.1) ≫
+      colim.map (Functor.whiskerLeft (Functor.Elements.π
+          (geometricPointFiber B U.obj.left.obj U.obj.left.property
+            (x.toGeometricPoint B U.obj.hom s))).op φ.hom) ≫
         SmallEtale.fiberStalkOf.{u, u + 1} B U.obj.hom s H x := by
     refine ConcreteCategory.hom_ext _ _ fun z => ?_
     exact (ConcreteCategory.comp_apply _ _ z).trans
@@ -175,13 +175,13 @@ public theorem fShriekStalkSummand_natural
 /-- The summand inclusion of the stalk decomposition of Stacks 0F5F is the unit of the
 extension-by-zero adjunction of Stacks 03S3, read through the comparison of Stacks 0F6Q. -/
 public theorem fShriekStalkSummand_eq_extensionUnitStalkMap
-    (G : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
+    (G : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
       AddCommGrpCat.{u + 1}) :
     fShriekStalkSummand B X hX U s x G =
       extensionUnitStalkMap B X hX U s x G ≫
-        colim.map (Functor.whiskerLeft (CategoryOfElements.π
+        colim.map (Functor.whiskerLeft (Functor.Elements.π
           (geometricPointFiber B X hX s)).op
-          ((SmallEtale.abelianExtensionByZeroIsoFShriek B X hX U).hom.app G).1) :=
+          ((SmallEtale.abelianExtensionByZeroIsoFShriek B X hX U).hom.app G).hom) :=
   ((Iso.eq_comp_inv _).2
     ((Category.assoc _ _ _).trans
       (extensionUnitStalkMap_comp_fShriekStalkIso B X hX U s G x))).symm
@@ -190,32 +190,32 @@ public theorem fShriekStalkSummand_eq_extensionUnitStalkMap
 the adjunction is transported. -/
 public theorem stalkMap_counit_app_eq
     (F : Sheaf (SmallEtale.topology B X hX) AddCommGrpCat.{u + 1}) :
-    colim.map (Functor.whiskerLeft (CategoryOfElements.π
+    colim.map (Functor.whiskerLeft (Functor.Elements.π
           (geometricPointFiber B X hX s)).op
-          ((etaleFShriekAbPullbackAdjunction B X hX U).counit.app F).1) =
-      colim.map (Functor.whiskerLeft (CategoryOfElements.π
+          ((etaleFShriekAbPullbackAdjunction B X hX U).counit.app F).hom) =
+      colim.map (Functor.whiskerLeft (Functor.Elements.π
             (geometricPointFiber B X hX s)).op
             ((SmallEtale.fShriekFunctor.{u, u + 1} B U.obj.hom).map
-              ((etaleRestrictionIso B X hX U).hom.app F)).1) ≫
-        colim.map (Functor.whiskerLeft (CategoryOfElements.π
+              ((etaleRestrictionIso B X hX U).hom.app F)).hom) ≫
+        colim.map (Functor.whiskerLeft (Functor.Elements.π
             (geometricPointFiber B X hX s)).op
             ((SmallEtale.abelianExtensionByZeroIsoFShriek B X hX U).inv.app
-              ((abelianRestriction B X hX U).obj F)).1) ≫
-          colim.map (Functor.whiskerLeft (CategoryOfElements.π
+              ((abelianRestriction B X hX U).obj F)).hom) ≫
+          colim.map (Functor.whiskerLeft (Functor.Elements.π
             (geometricPointFiber B X hX s)).op
-            ((abelianExtensionByZeroAdjunction B X hX U).counit.app F).1) := by
+            ((abelianExtensionByZeroAdjunction B X hX U).counit.app F).hom) := by
   rw [etaleFShriekAbPullbackAdjunction_counit_app, stalkMap_comp, stalkMap_comp]
 
 /-- The stalk maps of the comparison of Stacks 0F6Q and of its inverse cancel. -/
 public theorem stalkMap_abelianExtensionByZeroIsoFShriek_hom_inv
-    (G : Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
+    (G : Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
       AddCommGrpCat.{u + 1}) :
-    colim.map (Functor.whiskerLeft (CategoryOfElements.π
+    colim.map (Functor.whiskerLeft (Functor.Elements.π
           (geometricPointFiber B X hX s)).op
-          ((SmallEtale.abelianExtensionByZeroIsoFShriek B X hX U).hom.app G).1) ≫
-        colim.map (Functor.whiskerLeft (CategoryOfElements.π
+          ((SmallEtale.abelianExtensionByZeroIsoFShriek B X hX U).hom.app G).hom) ≫
+        colim.map (Functor.whiskerLeft (Functor.Elements.π
           (geometricPointFiber B X hX s)).op
-          ((SmallEtale.abelianExtensionByZeroIsoFShriek B X hX U).inv.app G).1) =
+          ((SmallEtale.abelianExtensionByZeroIsoFShriek B X hX U).inv.app G).hom) =
       𝟙 _ := by
   rw [← stalkMap_comp, Iso.hom_inv_id_app]
   exact stalkMap_id B X hX s _
@@ -228,18 +228,18 @@ public theorem fShriekStalkSummand_comp_counit
     (F : Sheaf (SmallEtale.topology B X hX) AddCommGrpCat.{u + 1}) :
     fShriekStalkSummand B X hX U s x
           ((SmallEtale.abPullback.{u, u + 1} B U.obj.hom).obj F) ≫
-        colim.map (Functor.whiskerLeft (CategoryOfElements.π
+        colim.map (Functor.whiskerLeft (Functor.Elements.π
           (geometricPointFiber B X hX s)).op
-          ((etaleFShriekAbPullbackAdjunction B X hX U).counit.app F).1) =
+          ((etaleFShriekAbPullbackAdjunction B X hX U).counit.app F).hom) =
       (SmallEtale.fiberPointPullbackStalkIso.{u, u + 1} B U.obj.hom s F x).hom := by
   have hinner : fShriekStalkSummand B X hX U s x ((abelianRestriction B X hX U).obj F) ≫
-        colim.map (Functor.whiskerLeft (CategoryOfElements.π
+        colim.map (Functor.whiskerLeft (Functor.Elements.π
             (geometricPointFiber B X hX s)).op
             ((SmallEtale.abelianExtensionByZeroIsoFShriek B X hX U).inv.app
-              ((abelianRestriction B X hX U).obj F)).1) ≫
-          colim.map (Functor.whiskerLeft (CategoryOfElements.π
+              ((abelianRestriction B X hX U).obj F)).hom) ≫
+          colim.map (Functor.whiskerLeft (Functor.Elements.π
             (geometricPointFiber B X hX s)).op
-            ((abelianExtensionByZeroAdjunction B X hX U).counit.app F).1) =
+            ((abelianExtensionByZeroAdjunction B X hX U).counit.app F).hom) =
       restrictionStalkMap B X hX U s x F := by
     rw [fShriekStalkSummand_eq_extensionUnitStalkMap]
     erw [Category.assoc, reassoc_of% stalkMap_abelianExtensionByZeroIsoFShriek_hom_inv B X hX U s,
@@ -267,7 +267,7 @@ public theorem hasWeightedTraceStalks_counit :
   have h := ConcreteCategory.congr_hom (fShriekStalkSummand_comp_counit B X hX U s x F) z
   refine Eq.trans ?_ (SmallEtale.weightedTraceStalkMap_fiberStalkOf.{u, u + 1} B U.obj.hom
     (flatQuasiFiniteWeight (B.inclusion.map U.obj.hom)) F s x z).symm
-  rw [flatQuasiFiniteWeight_eq_one_of_etale (B.inclusion.map U.obj.hom) (x.1 default), one_smul]
+  rw [flatQuasiFiniteWeight_eq_one_of_etale (B.inclusion.map U.obj.hom) (x.val default), one_smul]
   simp only [fShriekStalkSummand] at h ⊢
   exact h
 

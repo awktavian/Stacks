@@ -80,7 +80,7 @@ private theorem exists_weakIdeal_le_comap_ideal
     [TopologicalSpace A] [IsTopologicalRing A] [IsLinearTopology A A] [TopologicalSpace C]
     (hA : TopologicalRing.IsWeaklyAdmissible A) (φ : A →+* C) (hφ : Continuous φ)
     (K : Ideal C) (hK : IsOpen (K : Set C)) :
-    ∃ J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I }, J.1 ≤ K.comap φ :=
+    ∃ J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I }, J.val ≤ K.comap φ :=
   ⟨⟨hA.1.choose ⊓ K.comap φ,
     TopologicalRing.isWeakIdealOfDefinition_inf_of_isOpen_right hA.1.choose_spec
       (hK.preimage hφ)⟩, inf_le_right⟩
@@ -99,12 +99,12 @@ intersection. -/
 private theorem overS_quotientMap_eq [TopologicalSpace A] (D : QuotientSystem B S hS A)
     (φ : A →+* C)
     (J L : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I })
-    (K : Ideal C) (hJ : J.1 ≤ K.comap φ) (hL : L.1 ≤ K.comap φ) :
+    (K : Ideal C) (hJ : J.val ≤ K.comap φ) (hL : L.val ≤ K.comap φ) :
     Spec.map (CommRingCat.ofHom (Ideal.quotientMap K φ hJ)) ≫ D.overS J =
       Spec.map (CommRingCat.ofHom (Ideal.quotientMap K φ hL)) ≫ D.overS L := by
   let M : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I } :=
-    ⟨J.1 ⊓ L.1,
-      TopologicalRing.isWeakIdealOfDefinition_inf_of_isOpen_right J.2 L.2.1⟩
+    ⟨J.val ⊓ L.val,
+      TopologicalRing.isWeakIdealOfDefinition_inf_of_isOpen_right J.property L.property.1⟩
   rw [← D.compatible M J inf_le_left, ← D.compatible M L inf_le_right,
     ← Category.assoc, ← Category.assoc, ← Spec.map_comp, ← Spec.map_comp,
     ← CommRingCat.ofHom_comp, ← CommRingCat.ofHom_comp]
@@ -121,25 +121,26 @@ theorem exists_quotientSystem_continuousHom
     ∃ (E : QuotientSystem B S hS C) (f : ContinuousHom D E), f.toRingHom = φ := by
   classical
   have hJ : ∀ K : { I : Ideal C // TopologicalRing.IsWeakIdealOfDefinition I },
-      (exists_weakIdeal_le_comap_ideal hA φ hφ K.1 K.2.1).choose.1 ≤ Ideal.comap φ K.1 :=
-    fun K => (exists_weakIdeal_le_comap_ideal hA φ hφ K.1 K.2.1).choose_spec
+      (exists_weakIdeal_le_comap_ideal hA φ hφ K.val
+          K.property.1).choose.val ≤ Ideal.comap φ K.val :=
+    fun K => (exists_weakIdeal_le_comap_ideal hA φ hφ K.val K.property.1).choose_spec
   set J := fun K : { I : Ideal C // TopologicalRing.IsWeakIdealOfDefinition I } =>
-    (exists_weakIdeal_le_comap_ideal hA φ hφ K.1 K.2.1).choose
+    (exists_weakIdeal_le_comap_ideal hA φ hφ K.val K.property.1).choose
   refine ⟨{ inSite := ?_, overS := ?_, compatible := ?_ }, ⟨φ, hφ, ?_⟩, rfl⟩
   · intro K
     exact size_spec_lt_cutoff_iff.mpr
-      ((mk_le_of_surjective (Ideal.Quotient.mk_surjective (I := K.1))).trans_lt hC)
-  · exact fun K => Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.1 φ (hJ K))) ≫
+      ((mk_le_of_surjective (Ideal.Quotient.mk_surjective (I := K.val))).trans_lt hC)
+  · exact fun K => Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.val φ (hJ K))) ≫
       D.overS (J K)
   · intro K L hKL
     rw [← Category.assoc, ← Spec.map_comp, ← CommRingCat.ofHom_comp]
-    have he : (Ideal.Quotient.factor hKL).comp (Ideal.quotientMap K.1 φ (hJ K)) =
-        Ideal.quotientMap L.1 φ ((hJ K).trans (Ideal.comap_mono hKL)) := by
+    have he : (Ideal.Quotient.factor hKL).comp (Ideal.quotientMap K.val φ (hJ K)) =
+        Ideal.quotientMap L.val φ ((hJ K).trans (Ideal.comap_mono hKL)) := by
       ext x
       rfl
     rw [he]
-    exact overS_quotientMap_eq D φ (J K) (J L) L.1 _ _
-  · exact fun L K h => overS_quotientMap_eq D φ L (J K) K.1 h (hJ K)
+    exact overS_quotientMap_eq D φ (J K) (J L) L.val _ _
+  · exact fun L K h => overS_quotientMap_eq D φ L (J K) K.val h (hJ K)
 
 /-- A continuous ring map out of the target of a continuous map over `S` is itself over `S`,
 provided the composition is. -/
@@ -152,16 +153,16 @@ theorem exists_continuousHom_of_comp {R : Type u} [CommRing R]
     (hcomp : g.comp f.toRingHom = h.toRingHom) :
     ∃ g' : ContinuousHom E F, g'.toRingHom = g := by
   refine ⟨⟨g, hg, fun J K hJK => ?_⟩, rfl⟩
-  obtain ⟨I, hI⟩ := exists_weakIdeal_le_comap_ideal hA f.toRingHom f.continuous J.1 J.2.1
+  obtain ⟨I, hI⟩ := exists_weakIdeal_le_comap_ideal hA f.toRingHom f.continuous J.val J.property.1
   rw [← f.overS I J hI, ← Category.assoc, ← Spec.map_comp, ← CommRingCat.ofHom_comp,
     quotientMap_comp]
-  have hIK : I.1 ≤ K.1.comap h.toRingHom := by
+  have hIK : I.val ≤ K.val.comap h.toRingHom := by
     rw [← hcomp]
     exact hI.trans (Ideal.comap_mono hJK)
-  have he : Ideal.quotientMap K.1 (g.comp f.toRingHom)
-      (hI.trans (Ideal.comap_mono hJK)) = Ideal.quotientMap K.1 h.toRingHom hIK := by
+  have he : Ideal.quotientMap K.val (g.comp f.toRingHom)
+      (hI.trans (Ideal.comap_mono hJK)) = Ideal.quotientMap K.val h.toRingHom hIK := by
     ext x
-    exact congrArg (Ideal.Quotient.mk K.1) (RingHom.congr_fun hcomp x)
+    exact congrArg (Ideal.Quotient.mk K.val) (RingHom.congr_fun hcomp x)
   rw [he]
   exact h.overS I K hIK
 
@@ -175,10 +176,10 @@ theorem exists_continuousHom_comp {R : Type u} [CommRing R]
     (hC : TopologicalRing.IsWeaklyAdmissible C) :
     ∃ gf : ContinuousHom D F, gf.toRingHom = g.toRingHom.comp f.toRingHom := by
   refine ⟨⟨g.toRingHom.comp f.toRingHom, g.continuous.comp f.continuous, fun I K hIK => ?_⟩, rfl⟩
-  obtain ⟨J, hJK⟩ := exists_weakIdeal_le_comap_ideal hC g.toRingHom g.continuous K.1 K.2.1
-  obtain ⟨L, hL⟩ := exists_weakIdeal_le_comap_ideal hA f.toRingHom f.continuous J.1 J.2.1
-  rw [overS_quotientMap_eq D _ I L K.1 hIK (hL.trans (Ideal.comap_mono hJK)),
-    ← quotientMap_comp f.toRingHom g.toRingHom L.1 J.1 K.1 hL hJK,
+  obtain ⟨J, hJK⟩ := exists_weakIdeal_le_comap_ideal hC g.toRingHom g.continuous K.val K.property.1
+  obtain ⟨L, hL⟩ := exists_weakIdeal_le_comap_ideal hA f.toRingHom f.continuous J.val J.property.1
+  rw [overS_quotientMap_eq D _ I L K.val hIK (hL.trans (Ideal.comap_mono hJK)),
+    ← quotientMap_comp f.toRingHom g.toRingHom L.val J.val K.val hL hJK,
     CommRingCat.ofHom_comp, Spec.map_comp, Category.assoc, f.overS L J hL]
   exact g.overS J K hJK
 
@@ -214,7 +215,8 @@ theorem isRigSurjective_formalSpectrumMap
     Rig.isNoetherianRing (Rig.AdicFiniteTypeAlgebra.of C hCcomplete)
   have hflatAC : Module.Flat A C := Module.Flat.of_flat_adic_reductions I hflat
   have hffAC : Module.FaithfullyFlat A C :=
-    Module.FaithfullyFlat.of_faithfullyFlat_reduction I (IsAdicComplete.le_jacobson_bot I)
+    Module.FaithfullyFlat.of_faithfullyFlat_reduction I
+      ((IsAdicComplete.le_jacobson I).trans_eq Ideal.jacobson_bot.symm)
   have hCcard : #C < B.cutoff := mk_lt_cutoff_of_quotientSystem hCadic hCcomplete E
   intro R _ _ _ _ _ _ hRtop hRcomplete hRweak DR p _
   obtain ⟨pR, hpR, -⟩ :=

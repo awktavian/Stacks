@@ -89,7 +89,7 @@ every element of `K ⊔ K'` is a sum of an element of `K` and an element of `K'`
 instance finite_sup {G : Type*} [AddCommGroup G] (K K' : AddSubgroup G)
     [Finite K] [Finite K'] : Finite (↥(K ⊔ K')) := by
   refine Finite.of_surjective (fun q : K × K' => (⟨(q.1 : G) + (q.2 : G),
-    AddSubgroup.mem_sup.2 ⟨q.1, q.1.2, q.2, q.2.2, rfl⟩⟩ : ↥(K ⊔ K'))) ?_
+    AddSubgroup.mem_sup.2 ⟨q.1, q.1.property, q.2, q.2.property, rfl⟩⟩ : ↥(K ⊔ K'))) ?_
   rintro ⟨x, hx⟩
   obtain ⟨y, hy, z, hz, rfl⟩ := AddSubgroup.mem_sup.1 hx
   exact ⟨(⟨y, hy⟩, ⟨z, hz⟩), rfl⟩
@@ -104,20 +104,21 @@ instance FinSubgroup.instNonempty (M : AddCommGrpCat.{w}) : Nonempty (FinSubgrou
 /-- Finite subgroups of `M` are directed by inclusion, since `K ⊔ K'` is again finite. -/
 instance FinSubgroup.instIsDirectedOrder (M : AddCommGrpCat.{w}) :
     IsDirectedOrder (FinSubgroup M) := by
-  refine ⟨fun K K' => ⟨⟨K.1 ⊔ K'.1, have := K.2; have := K'.2; inferInstance⟩, ?_, ?_⟩⟩
-  · exact (le_sup_left : K.1 ≤ K.1 ⊔ K'.1)
-  · exact (le_sup_right : K'.1 ≤ K.1 ⊔ K'.1)
+  refine ⟨fun K K' =>
+      ⟨⟨K.val ⊔ K'.val, have := K.property; have := K'.property; inferInstance⟩, ?_, ?_⟩⟩
+  · exact (le_sup_left : K.val ≤ K.val ⊔ K'.val)
+  · exact (le_sup_right : K'.val ≤ K.val ⊔ K'.val)
 
 /-- The diagram of all finite subgroups of `M`, with the inclusions as transition maps. -/
 def finSubgroupDiagram (M : AddCommGrpCat.{w}) : FinSubgroup M ⥤ AddCommGrpCat.{w} where
-  obj K := AddCommGrpCat.of K.1
+  obj K := AddCommGrpCat.of K.val
   map {_ _} h := AddCommGrpCat.ofHom (AddSubgroup.inclusion (leOfHom h))
 
 /-- The cocone on `finSubgroupDiagram M` whose point is `M` and whose legs are the subgroup
 inclusions. -/
 def finSubgroupCocone (M : AddCommGrpCat.{w}) : Cocone (finSubgroupDiagram M) where
   pt := M
-  ι := { app := fun K => AddCommGrpCat.ofHom K.1.subtype }
+  ι := { app := fun K => AddCommGrpCat.ofHom K.val.subtype }
 
 /-- A torsion abelian group is the filtered colimit of its finite subgroups, and when every
 element has order prime to `p` the same holds of every element of every member of the system. -/
@@ -137,13 +138,13 @@ theorem exists_isColimit_finite_of_torsion {p : ℕ} (M : AddCommGrpCat.{w})
       refine ⟨⟨AddSubgroup.zmultiples (@id (M : Type w) a), ?_⟩,
         ⟨@id (M : Type w) a, AddSubgroup.mem_zmultiples _⟩, rfl⟩
       obtain ⟨n, hn, -, hna⟩ := hM a
-      exact (isOfFinAddOrder_iff_nsmul_eq_zero.2 ⟨n, hn, hna⟩).finite_zmultiples.to_subtype
+      exact (isOfFinAddOrder_iff_nsmul_eq_zero.2 ⟨n, hn, hna⟩).finite_zmultiples
     · intro K K' x y h
       obtain ⟨L, hKL, hK'L⟩ := exists_ge_ge K K'
       exact ⟨L, homOfLE hKL, homOfLE hK'L, Subtype.ext h⟩
   · intro K
-    refine ⟨K.2, fun a => ?_⟩
-    obtain ⟨n, hn, hp, hna⟩ := hM (Subtype.val (p := fun x => x ∈ K.1) a)
+    refine ⟨K.property, fun a => ?_⟩
+    obtain ⟨n, hn, hp, hna⟩ := hM (Subtype.val (p := fun x => x ∈ K.val) a)
     exact ⟨n, hn, hp, Subtype.ext hna⟩
 
 /-! ### The locus where a natural transformation on abelian coefficients is an isomorphism -/

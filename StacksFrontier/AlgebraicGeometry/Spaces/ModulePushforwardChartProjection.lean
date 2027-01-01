@@ -56,29 +56,29 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- The étale chart of `X'` above the cartesian base change `X' ×_X V` attached to a commutative
 square of étale scheme charts over `f`. -/
-noncomputable abbrev chartDiagramArrow (d : ChartDiagram B S hS X'.1 X.1 f.hom) :
+noncomputable abbrev chartDiagramArrow (d : ChartDiagram B S hS X'.obj X.obj f.hom) :
     StructuredArrow (op (chartBaseChange B S hS f d.V)) (comparisonFunctor B S hS X').op :=
   StructuredArrow.mk (Y := op d.U) (baseChangeArrowOfChartDiagram B S hS f d).op
 
 /-- The chartwise morphism of the arrow attached to a square is the vertical morphism of the
 square. -/
-theorem chartBaseChangeMap_chartDiagramArrow (d : ChartDiagram B S hS X'.1 X.1 f.hom) :
+theorem chartBaseChangeMap_chartDiagramArrow (d : ChartDiagram B S hS X'.obj X.obj f.hom) :
     chartBaseChangeMap B S hS f d.V (chartDiagramArrow B S hS f d) = d.g :=
   chartDiagramOfBaseChangeArrow_baseChangeArrow_g B S hS f d
 
 /-- The projection of the sections over `V` of the direct image of a sheaf of sets to the
 sections over the chart of `X'` of a square `d`, as a natural transformation of functors on
 sheaves of sets. -/
-noncomputable def chartDiagramProjectionNat (d : ChartDiagram B S hS X'.1 X.1 f.hom) :
-    smallEtaleDirectImage B S hS f ⋙ sectionsFunctor (SmallEtale.topology B S hS X.1) (op d.V) ⟶
-      sectionsFunctor (SmallEtale.topology B S hS X'.1) (op d.U) :=
+noncomputable def chartDiagramProjectionNat (d : ChartDiagram B S hS X'.obj X.obj f.hom) :
+    smallEtaleDirectImage B S hS f ⋙ sectionsFunctor (SmallEtale.topology B S hS X.obj) (op d.V) ⟶
+      sectionsFunctor (SmallEtale.topology B S hS X'.obj) (op d.U) :=
   Functor.whiskerRight (smallEtaleDirectImageRanIso B S hS f).hom
-      (sectionsFunctor (SmallEtale.topology B S hS X.1) (op d.V)) ≫
+      (sectionsFunctor (SmallEtale.topology B S hS X.obj) (op d.V)) ≫
     chartProjection B S hS f d.V (chartDiagramArrow B S hS f d)
 
 /-- The projection of the structure map is pullback of regular functions along the vertical
 morphism of the square. -/
-theorem chartDiagramProjectionNat_structureSharpSet (d : ChartDiagram B S hS X'.1 X.1 f.hom)
+theorem chartDiagramProjectionNat_structureSharpSet (d : ChartDiagram B S hS X'.obj X.obj f.hom)
     (a : (structureSetSheaf B S hS X).obj.obj (op d.V)) :
     (chartDiagramProjectionNat B S hS f d).app (structureSetSheaf B S hS X')
         ((structureSharpSet B S hS f).hom.app (op d.V) a) =
@@ -97,7 +97,7 @@ theorem chartDiagramProjectionNat_structureSharpSet (d : ChartDiagram B S hS X'.
 
 section Module
 
-variable (G : Modules.{u, u} B S hS X'.1 X'.2)
+variable (G : Modules.{u, u} B S hS X'.obj X'.property)
 
 /-- On the sections over one object, the transported addition is the addition of sections. -/
 theorem _root_.CategoryTheory.Sheaf.moduleAddObj_sectionsFunctor.{w, v₁, u₁} {C : Type u₁}
@@ -118,7 +118,7 @@ theorem _root_.CategoryTheory.Sheaf.moduleSMulObj_sectionsFunctor.{w, v₁, u₁
 /-- **The projection of the direct image of a module to a square of charts.**  A section of
 `f_*G` over the chart `V` of a square `d` of étale scheme charts over `f` is sent to its
 component over the chart `U` of `X'` of the square. -/
-noncomputable def chartDiagramProjection (d : ChartDiagram B S hS X'.1 X.1 f.hom) :
+noncomputable def chartDiagramProjection (d : ChartDiagram B S hS X'.obj X.obj f.hom) :
     ((modulePushforward B S hS f).obj G).val.obj (op d.V) →+ G.val.obj (op d.U) :=
   AddMonoidHom.mk' (fun m => (chartDiagramProjectionNat B S hS f d).app
       (moduleSheaf.{u, u, u + 1} (structureRingSheaf B S hS X') G) m) fun x y =>
@@ -129,7 +129,7 @@ noncomputable def chartDiagramProjection (d : ChartDiagram B S hS X'.1 X.1 f.hom
 
 /-- The projection of a section of the direct image is the value at `G` of the natural
 projection of section functors `AlgebraicGeometry.Space.chartDiagramProjectionNat`. -/
-theorem chartDiagramProjection_apply (d : ChartDiagram B S hS X'.1 X.1 f.hom)
+theorem chartDiagramProjection_apply (d : ChartDiagram B S hS X'.obj X.obj f.hom)
     (m : ((modulePushforward B S hS f).obj G).val.obj (op d.V)) :
     chartDiagramProjection B S hS f G d m = (chartDiagramProjectionNat B S hS f d).app
       (moduleSheaf.{u, u, u + 1} (structureRingSheaf B S hS X') G) m := rfl
@@ -137,13 +137,14 @@ theorem chartDiagramProjection_apply (d : ChartDiagram B S hS X'.1 X.1 f.hom)
 /-- **The projection is linear over the pullback of regular functions.**  The action of a
 regular function `a` on the chart `V` of `X` is carried to the action of the pullback of `a`
 along the vertical morphism of the square. -/
-theorem chartDiagramProjection_smul (d : ChartDiagram B S hS X'.1 X.1 f.hom)
-    (a : (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).obj.obj
+theorem chartDiagramProjection_smul (d : ChartDiagram B S hS X'.obj X.obj f.hom)
+    (a : (Stacks.SheafOfModules.Tensor.ringSheaf
+        (smallEtaleRingedSite B S hS X.obj X.property).O).obj.obj
       (op d.V))
     (m : ((modulePushforward B S hS f).obj G).val.obj (op d.V)) :
     chartDiagramProjection B S hS f G d (a • m) =
       (show (Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS X'.1 X'.2).O).obj.obj (op d.U) from
+            (smallEtaleRingedSite B S hS X'.obj X'.property).O).obj.obj (op d.U) from
           (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map d.g).op).hom a) •
         chartDiagramProjection B S hS f G d m := by
   refine (moduleSMulObj_naturality (structureRingSheaf B S hS X') G
@@ -151,19 +152,19 @@ theorem chartDiagramProjection_smul (d : ChartDiagram B S hS X'.1 X.1 f.hom)
   refine (CategoryTheory.Sheaf.moduleSMulObj_sectionsFunctor (structureRingSheaf B S hS X') G
     (op d.U) _ _).trans ?_
   exact congrArg (fun r : (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS X'.1 X'.2).O).obj.obj (op d.U) =>
+      (smallEtaleRingedSite B S hS X'.obj X'.property).O).obj.obj (op d.U) =>
         r • chartDiagramProjection B S hS f G d m)
     (chartDiagramProjectionNat_structureSharpSet B S hS f d a)
 
 /-- The projection of the image of a section under the direct image of a morphism of sheaves
 of sets is the morphism applied to the projection. -/
-theorem chartDiagramProjectionNat_map (d : ChartDiagram B S hS X'.1 X.1 f.hom)
-    {E E' : Sheaf (SmallEtale.topology B S hS X'.1) (Type u)} (ε : E ⟶ E')
+theorem chartDiagramProjectionNat_map (d : ChartDiagram B S hS X'.obj X.obj f.hom)
+    {E E' : Sheaf (SmallEtale.topology B S hS X'.obj) (Type u)} (ε : E ⟶ E')
     (x : (smallEtaleDirectImage B S hS f ⋙
-      sectionsFunctor (SmallEtale.topology B S hS X.1) (op d.V)).obj E) :
+      sectionsFunctor (SmallEtale.topology B S hS X.obj) (op d.V)).obj E) :
     (chartDiagramProjectionNat B S hS f d).app E'
         ((smallEtaleDirectImage B S hS f ⋙
-          sectionsFunctor (SmallEtale.topology B S hS X.1) (op d.V)).map ε x) =
+          sectionsFunctor (SmallEtale.topology B S hS X.obj) (op d.V)).map ε x) =
       ε.hom.app (op d.U) ((chartDiagramProjectionNat B S hS f d).app E x) :=
   Functor.natTrans_app_map_apply (chartDiagramProjectionNat B S hS f d) ε x
 
@@ -175,9 +176,9 @@ section Naturality
 /-- The projections of the limit computing the sections of a direct image are compatible with
 morphisms of charts of `X'` above `X' ×_X V`: the cone condition, for an arbitrary sheaf of
 sets. -/
-theorem chartProjection_naturality_sheaf (V : SmallEtale B S hS X.1)
+theorem chartProjection_naturality_sheaf (V : SmallEtale B S hS X.obj)
     {j₁ j₂ : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X').op}
-    (φ : j₁ ⟶ j₂) (E : Sheaf (SmallEtale.topology B S hS X'.1) (Type u))
+    (φ : j₁ ⟶ j₂) (E : Sheaf (SmallEtale.topology B S hS X'.obj) (Type u))
     (t : ((comparisonFunctor B S hS X').op.ran.obj E.obj).obj
       (op (chartBaseChange B S hS f V))) :
     (chartProjection B S hS f V j₂).app E t =
@@ -191,7 +192,7 @@ theorem chartProjection_naturality_sheaf (V : SmallEtale B S hS X.1)
 /-- The comparison of the direct image with the right Kan extension form is injective on the
 sections over a chart. -/
 private theorem smallEtaleDirectImageRanIso_hom_app_injective
-    (E : Sheaf (SmallEtale.topology B S hS X'.1) (Type u)) (V : SmallEtale B S hS X.1) :
+    (E : Sheaf (SmallEtale.topology B S hS X'.obj) (Type u)) (V : SmallEtale B S hS X.obj) :
     Function.Injective (((smallEtaleDirectImageRanIso B S hS f).hom.app E).hom.app (op V)) := by
   intro x y hxy
   have := congrArg (((smallEtaleDirectImageRanIso B S hS f).inv.app E).hom.app (op V)) hxy
@@ -206,10 +207,10 @@ For a representable `f`, the sections of a direct image over a chart `V` of `X` 
 the base-changed chart `X' ×_X V`, which is initial among the charts above `X' ×_X V`; so the
 projection to any square receiving the base-changed chart over `V` loses nothing. -/
 theorem chartDiagramProjectionNat_injective (hf : yoneda.relativelyRepresentable f.hom)
-    (d : ChartDiagram B S hS X'.1 X.1 f.hom)
+    (d : ChartDiagram B S hS X'.obj X.obj f.hom)
     (k : (smallBaseChange B S hS f hf).obj d.V ⟶ d.U)
-    (hk : (SmallEtale.toOver B S hS X'.1).map k ≫ d.g = hf.snd d.V.1.hom)
-    (E : Sheaf (SmallEtale.topology B S hS X'.1) (Type u)) :
+    (hk : (SmallEtale.toOver B S hS X'.obj).map k ≫ d.g = hf.snd d.V.obj.hom)
+    (E : Sheaf (SmallEtale.topology B S hS X'.obj) (Type u)) :
     Function.Injective ((chartDiagramProjectionNat B S hS f d).app E) := by
   have hw : (chartDiagramArrow B S hS f d).hom ≫ (comparisonFunctor B S hS X').op.map k.op =
       (chartBaseChangeArrow B S hS f hf d.V).hom := by
@@ -248,9 +249,9 @@ theorem chartDiagramProjectionNat_injective (hf : yoneda.relativelyRepresentable
   exact hinjRan.comp (smallEtaleDirectImageRanIso_hom_app_injective B S hS f E d.V)
 
 /-- `AlgebraicGeometry.Space.chartProjection_map` for an arbitrary sheaf of sets. -/
-theorem chartProjection_map_sheaf {V₁ V₂ : SmallEtale B S hS X.1} (m : V₁ ⟶ V₂)
+theorem chartProjection_map_sheaf {V₁ V₂ : SmallEtale B S hS X.obj} (m : V₁ ⟶ V₂)
     (j : StructuredArrow (op (chartBaseChange B S hS f V₁)) (comparisonFunctor B S hS X').op)
-    (E : Sheaf (SmallEtale.topology B S hS X'.1) (Type u))
+    (E : Sheaf (SmallEtale.topology B S hS X'.obj) (Type u))
     (a : ((comparisonFunctor B S hS X').op.ran.obj E.obj).obj
       (op (chartBaseChange B S hS f V₂))) :
     (chartProjection B S hS f V₁ j).app E
@@ -268,10 +269,10 @@ theorem chartProjection_map_sheaf {V₁ V₂ : SmallEtale B S hS X.1} (m : V₁ 
 
 /-- The restriction maps of the right Kan extension form of the direct image are those of the
 right Kan extension along the comparison functor, at the base-changed charts. -/
-theorem smallEtaleDirectImageRan_map_apply {V₁ V₂ : SmallEtale B S hS X.1} (m : V₁ ⟶ V₂)
-    (E : Sheaf (SmallEtale.topology B S hS X'.1) (Type u))
+theorem smallEtaleDirectImageRan_map_apply {V₁ V₂ : SmallEtale B S hS X.obj} (m : V₁ ⟶ V₂)
+    (E : Sheaf (SmallEtale.topology B S hS X'.obj) (Type u))
     (a : (smallEtaleDirectImageRan B S hS f ⋙
-      sectionsFunctor (SmallEtale.topology B S hS X.1) (op V₂)).obj E) :
+      sectionsFunctor (SmallEtale.topology B S hS X.obj) (op V₂)).obj E) :
     ((smallEtaleDirectImageRan B S hS f).obj E).obj.map m.op a =
       ((comparisonFunctor B S hS X').op.ran.obj E.obj).map
           ((spacesBaseChange B S hS f).functor.map
@@ -281,13 +282,13 @@ theorem smallEtaleDirectImageRan_map_apply {V₁ V₂ : SmallEtale B S hS X.1} (
 of `X'` and a morphism `m : V' ⟶ V` of charts of `X` under which the two vertical morphisms
 agree — carries the projection to the larger square, followed by restriction along `i`, to
 restriction along `m` followed by the projection to the smaller square. -/
-theorem chartDiagramProjectionNat_naturality (d d' : ChartDiagram B S hS X'.1 X.1 f.hom)
+theorem chartDiagramProjectionNat_naturality (d d' : ChartDiagram B S hS X'.obj X.obj f.hom)
     (i : d'.U ⟶ d.U) (m : d'.V ⟶ d.V)
-    (h : (SmallEtale.toOver B S hS X'.1).map i ≫ d.g =
-      d'.g ≫ (SmallEtale.toOver B S hS X.1).map m)
-    (E : Sheaf (SmallEtale.topology B S hS X'.1) (Type u))
+    (h : (SmallEtale.toOver B S hS X'.obj).map i ≫ d.g =
+      d'.g ≫ (SmallEtale.toOver B S hS X.obj).map m)
+    (E : Sheaf (SmallEtale.topology B S hS X'.obj) (Type u))
     (x : (smallEtaleDirectImage B S hS f ⋙
-      sectionsFunctor (SmallEtale.topology B S hS X.1) (op d.V)).obj E) :
+      sectionsFunctor (SmallEtale.topology B S hS X.obj) (op d.V)).obj E) :
     (chartDiagramProjectionNat B S hS f d').app E
         (((smallEtaleDirectImage B S hS f).obj E).obj.map m.op x) =
       E.obj.map i.op ((chartDiagramProjectionNat B S hS f d).app E x) := by
@@ -327,21 +328,21 @@ theorem chartDiagramProjectionNat_naturality (d d' : ChartDiagram B S hS X'.1 X.
 
 /-- `AlgebraicGeometry.Space.chartDiagramProjectionNat_naturality` for the direct image of a
 module. -/
-theorem chartDiagramProjection_naturality (G : Modules.{u, u} B S hS X'.1 X'.2)
-    (d d' : ChartDiagram B S hS X'.1 X.1 f.hom) (i : d'.U ⟶ d.U) (m : d'.V ⟶ d.V)
-    (h : (SmallEtale.toOver B S hS X'.1).map i ≫ d.g =
-      d'.g ≫ (SmallEtale.toOver B S hS X.1).map m)
+theorem chartDiagramProjection_naturality (G : Modules.{u, u} B S hS X'.obj X'.property)
+    (d d' : ChartDiagram B S hS X'.obj X.obj f.hom) (i : d'.U ⟶ d.U) (m : d'.V ⟶ d.V)
+    (h : (SmallEtale.toOver B S hS X'.obj).map i ≫ d.g =
+      d'.g ≫ (SmallEtale.toOver B S hS X.obj).map m)
     (x : ((modulePushforward B S hS f).obj G).val.obj (op d.V)) :
     chartDiagramProjection B S hS f G d' (((modulePushforward B S hS f).obj G).val.map m.op x) =
       G.val.map i.op (chartDiagramProjection B S hS f G d x) :=
   chartDiagramProjectionNat_naturality B S hS f d d' i m h _ x
 
 /-- **Sections of a direct image are determined by their projections to squares.** -/
-theorem chartDiagramProjectionNat_ext (V : SmallEtale B S hS X.1)
-    (E : Sheaf (SmallEtale.topology B S hS X'.1) (Type u))
+theorem chartDiagramProjectionNat_ext (V : SmallEtale B S hS X.obj)
+    (E : Sheaf (SmallEtale.topology B S hS X'.obj) (Type u))
     {a b : (smallEtaleDirectImage B S hS f ⋙
-      sectionsFunctor (SmallEtale.topology B S hS X.1) (op V)).obj E}
-    (h : ∀ d : ChartDiagram B S hS X'.1 X.1 f.hom, ∀ hV : d.V = V,
+      sectionsFunctor (SmallEtale.topology B S hS X.obj) (op V)).obj E}
+    (h : ∀ d : ChartDiagram B S hS X'.obj X.obj f.hom, ∀ hV : d.V = V,
       (chartDiagramProjectionNat B S hS f d).app E (hV ▸ a) =
         (chartDiagramProjectionNat B S hS f d).app E (hV ▸ b)) : a = b := by
   have hran : ((smallEtaleDirectImageRanIso B S hS f).hom.app E).hom.app (op V) a =
@@ -364,11 +365,11 @@ theorem chartDiagramProjectionNat_ext (V : SmallEtale B S hS X.1)
 
 /-- **Sections of the direct image of a module are determined by their projections to
 squares.** -/
-theorem chartDiagramProjection_ext (G : Modules.{u, u} B S hS X'.1 X'.2)
-    (V : SmallEtale B S hS X.1) {a b : ((modulePushforward B S hS f).obj G).val.obj (op V)}
-    (h : ∀ (U : SmallEtale B S hS X'.1)
-      (g : (SmallEtale.toOver B S hS X'.1).obj U ⟶ (SmallEtale.toOver B S hS X.1).obj V)
-      (hc : U.1.hom ≫ f.hom = yoneda.map g ≫ V.1.hom),
+theorem chartDiagramProjection_ext (G : Modules.{u, u} B S hS X'.obj X'.property)
+    (V : SmallEtale B S hS X.obj) {a b : ((modulePushforward B S hS f).obj G).val.obj (op V)}
+    (h : ∀ (U : SmallEtale B S hS X'.obj)
+      (g : (SmallEtale.toOver B S hS X'.obj).obj U ⟶ (SmallEtale.toOver B S hS X.obj).obj V)
+      (hc : U.obj.hom ≫ f.hom = yoneda.map g ≫ V.obj.hom),
       chartDiagramProjection B S hS f G ⟨U, V, g, hc⟩ a =
         chartDiagramProjection B S hS f G ⟨U, V, g, hc⟩ b) : a = b :=
   chartDiagramProjectionNat_ext B S hS f V _ fun d hV => by

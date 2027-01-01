@@ -90,7 +90,7 @@ namespace Stacks.RelativeProj.Situation
 Quasi-compactness of a morphism is tested on the affine opens of the target, and the part of the
 relative `Proj` lying over an affine open of the base is exactly the chart there. -/
 public theorem quasiCompact_relativeProjToBase (s : Situation.{u})
-    (hc : ∀ W : s.base.affineOpens, CompactSpace (Proj (s.sectionRingGrading W.1))) :
+    (hc : ∀ W : s.base.affineOpens, CompactSpace (Proj (s.sectionRingGrading W.val))) :
     QuasiCompact (relativeProjToBase s) := by
   rw [AlgebraicGeometry.quasiCompact_iff_forall_isAffineOpen]
   intro V hV
@@ -118,26 +118,26 @@ span argument below needs. -/
 /-- The ambient function of a degree `n` section of the Rees algebra of `I` over the affine open
 `V`: its image in `Γ(X, V)` under the identification of the degree `n` sections with `I(V)ⁿ`. -/
 public def reesSectionAmbient (n : ℕ)
-    (a : (AlgebraicGeometry.reesSituation I).sectionPieces V.1 n) : Γ(X, V.1) :=
+    (a : (AlgebraicGeometry.reesSituation I).sectionPieces V.val n) : Γ(X, V.val) :=
   (((AlgebraicGeometry.reesAlgebraData I).pieceEquiv (n : ℤ) (Int.natCast_nonneg n) V a :
-    ↥(I.ideal V ^ ((n : ℤ)).toNat)) : Γ(X, V.1))
+    ↥(I.ideal V ^ ((n : ℤ)).toNat)) : Γ(X, V.val))
 
 @[simp]
 public theorem reesSectionAmbient_zero (n : ℕ) : reesSectionAmbient I V n 0 = 0 := by
   simp [reesSectionAmbient]
 
 public theorem reesSectionAmbient_add (n : ℕ)
-    (a b : (AlgebraicGeometry.reesSituation I).sectionPieces V.1 n) :
+    (a b : (AlgebraicGeometry.reesSituation I).sectionPieces V.val n) :
     reesSectionAmbient I V n (a + b) =
       reesSectionAmbient I V n a + reesSectionAmbient I V n b := by
   simp [reesSectionAmbient]
 
 /-- The ambient function of a degree `n` section lies in the `n`-th power of the ideal. -/
 public theorem reesSectionAmbient_mem (n : ℕ)
-    (a : (AlgebraicGeometry.reesSituation I).sectionPieces V.1 n) :
+    (a : (AlgebraicGeometry.reesSituation I).sectionPieces V.val n) :
     reesSectionAmbient I V n a ∈ I.ideal V ^ n :=
   (show I.ideal V ^ ((n : ℤ)).toNat = I.ideal V ^ n by rw [Int.toNat_natCast]).le
-    ((AlgebraicGeometry.reesAlgebraData I).pieceEquiv (n : ℤ) (Int.natCast_nonneg n) V a).2
+    ((AlgebraicGeometry.reesAlgebraData I).pieceEquiv (n : ℤ) (Int.natCast_nonneg n) V a).property
 
 /-- A section of the Rees algebra over an affine open is determined by its ambient function. -/
 public theorem reesSectionAmbient_injective (n : ℕ) :
@@ -147,8 +147,8 @@ public theorem reesSectionAmbient_injective (n : ℕ) :
 
 /-- Every element of the `n`-th power of the ideal is the ambient function of a degree `n`
 section. -/
-public theorem exists_reesSectionAmbient_eq (n : ℕ) (x : Γ(X, V.1)) (hx : x ∈ I.ideal V ^ n) :
-    ∃ a : (AlgebraicGeometry.reesSituation I).sectionPieces V.1 n,
+public theorem exists_reesSectionAmbient_eq (n : ℕ) (x : Γ(X, V.val)) (hx : x ∈ I.ideal V ^ n) :
+    ∃ a : (AlgebraicGeometry.reesSituation I).sectionPieces V.val n,
       reesSectionAmbient I V n a = x := by
   refine ⟨((AlgebraicGeometry.reesAlgebraData I).pieceEquiv (n : ℤ) (Int.natCast_nonneg n) V).symm
     ⟨x, by rwa [Int.toNat_natCast]⟩, ?_⟩
@@ -156,15 +156,16 @@ public theorem exists_reesSectionAmbient_eq (n : ℕ) (x : Γ(X, V.1)) (hx : x �
 
 /-- The ambient function is multiplicative for the graded multiplication of the section ring. -/
 public theorem reesSectionAmbient_mul (n m : ℕ)
-    (a : (AlgebraicGeometry.reesSituation I).sectionPieces V.1 n)
-    (b : (AlgebraicGeometry.reesSituation I).sectionPieces V.1 m) :
+    (a : (AlgebraicGeometry.reesSituation I).sectionPieces V.val n)
+    (b : (AlgebraicGeometry.reesSituation I).sectionPieces V.val m) :
     reesSectionAmbient I V (n + m) (GradedMonoid.GMul.mul a b) =
       reesSectionAmbient I V n a * reesSectionAmbient I V m b := by
   have key : ∀ (k : ℤ) (hk : 0 ≤ k), k = (n : ℤ) + (m : ℤ) →
-      ∀ (c : ((AlgebraicGeometry.reesAlgebraData I).algebra.piece k).val.obj (op V.1)),
-      HEq c (((AlgebraicGeometry.reesAlgebraData I).algebra.mul (n : ℤ) (m : ℤ)).app (op V.1) a b) →
+      ∀ (c : ((AlgebraicGeometry.reesAlgebraData I).algebra.piece k).val.obj (op V.val)),
+      HEq c (((AlgebraicGeometry.reesAlgebraData I).algebra.mul (n : ℤ) (m : ℤ)).app
+          (op V.val) a b) →
       (((AlgebraicGeometry.reesAlgebraData I).pieceEquiv k hk V c :
-          ↥(I.ideal V ^ k.toNat)) : Γ(X, V.1)) =
+          ↥(I.ideal V ^ k.toNat)) : Γ(X, V.val)) =
         reesSectionAmbient I V n a * reesSectionAmbient I V m b := by
     intro k hk hk2 c hc
     subst hk2
@@ -173,33 +174,33 @@ public theorem reesSectionAmbient_mul (n m : ℕ)
       (Int.natCast_nonneg n) (Int.natCast_nonneg m) V a b
   exact key ((n + m : ℕ) : ℤ) (Int.natCast_nonneg _) (by push_cast; ring) _
     ((Situation.sectionRingStructure (AlgebraicGeometry.reesSituation I)).mul_homogeneous
-      V.1 n m a b)
+      V.val n m a b)
 
 /-! ### The chosen lift of an ambient function -/
 
 /-- A degree `n` section of the Rees algebra of `I` over `V` whose ambient function is the given
 element of `I(V)ⁿ`. -/
 public def reesSectionLift (n : ℕ) (y : ↥(I.ideal V ^ n)) :
-    (AlgebraicGeometry.reesSituation I).sectionPieces V.1 n :=
-  (exists_reesSectionAmbient_eq I V n y.1 y.2).choose
+    (AlgebraicGeometry.reesSituation I).sectionPieces V.val n :=
+  (exists_reesSectionAmbient_eq I V n y.val y.property).choose
 
 @[simp]
 public theorem reesSectionAmbient_reesSectionLift (n : ℕ) (y : ↥(I.ideal V ^ n)) :
-    reesSectionAmbient I V n (reesSectionLift I V n y) = y.1 :=
-  (exists_reesSectionAmbient_eq I V n y.1 y.2).choose_spec
+    reesSectionAmbient I V n (reesSectionLift I V n y) = y.val :=
+  (exists_reesSectionAmbient_eq I V n y.val y.property).choose_spec
 
 public theorem reesSectionLift_reesSectionAmbient (n : ℕ)
-    (a : (AlgebraicGeometry.reesSituation I).sectionPieces V.1 n)
+    (a : (AlgebraicGeometry.reesSituation I).sectionPieces V.val n)
     (h : reesSectionAmbient I V n a ∈ I.ideal V ^ n) :
     reesSectionLift I V n ⟨reesSectionAmbient I V n a, h⟩ = a :=
   reesSectionAmbient_injective I V n (reesSectionAmbient_reesSectionLift I V n _)
 
-public theorem reesSectionLift_zero (n : ℕ) (h : (0 : Γ(X, V.1)) ∈ I.ideal V ^ n) :
+public theorem reesSectionLift_zero (n : ℕ) (h : (0 : Γ(X, V.val)) ∈ I.ideal V ^ n) :
     reesSectionLift I V n ⟨0, h⟩ = 0 :=
   reesSectionAmbient_injective I V n (by
     rw [reesSectionAmbient_reesSectionLift, reesSectionAmbient_zero])
 
-public theorem reesSectionLift_add (n : ℕ) (x y : Γ(X, V.1)) (hx : x ∈ I.ideal V ^ n)
+public theorem reesSectionLift_add (n : ℕ) (x y : Γ(X, V.val)) (hx : x ∈ I.ideal V ^ n)
     (hy : y ∈ I.ideal V ^ n) (hxy : x + y ∈ I.ideal V ^ n) :
     reesSectionLift I V n ⟨x + y, hxy⟩ =
       reesSectionLift I V n ⟨x, hx⟩ + reesSectionLift I V n ⟨y, hy⟩ :=
@@ -207,7 +208,7 @@ public theorem reesSectionLift_add (n : ℕ) (x y : Γ(X, V.1)) (hx : x ∈ I.id
     rw [reesSectionAmbient_reesSectionLift, reesSectionAmbient_add,
       reesSectionAmbient_reesSectionLift, reesSectionAmbient_reesSectionLift])
 
-public theorem reesSectionLift_mul (n m : ℕ) (x y : Γ(X, V.1)) (hx : x ∈ I.ideal V ^ n)
+public theorem reesSectionLift_mul (n m : ℕ) (x y : Γ(X, V.val)) (hx : x ∈ I.ideal V ^ n)
     (hy : y ∈ I.ideal V ^ m) (hxy : x * y ∈ I.ideal V ^ (n + m)) :
     reesSectionLift I V (n + m) ⟨x * y, hxy⟩ =
       GradedMonoid.GMul.mul (reesSectionLift I V n ⟨x, hx⟩) (reesSectionLift I V m ⟨y, hy⟩) :=
@@ -217,27 +218,27 @@ public theorem reesSectionLift_mul (n m : ℕ) (x y : Γ(X, V.1)) (hx : x ∈ I.
 
 /-! ### The span argument -/
 
-variable (T : Ideal ((AlgebraicGeometry.reesSituation I).sectionRing V.1))
+variable (T : Ideal ((AlgebraicGeometry.reesSituation I).sectionRing V.val))
 
-public theorem mem_ideal_pow_zero (r : Γ(X, V.1)) : r ∈ I.ideal V ^ 0 := by simp
+public theorem mem_ideal_pow_zero (r : Γ(X, V.val)) : r ∈ I.ideal V ^ 0 := by simp
 
 /-- The inclusion of a graded piece into the section ring turns the graded product into the ring
 product. -/
 private theorem of_gmul_eq_mul (n m : ℕ)
-    (a : (AlgebraicGeometry.reesSituation I).sectionPieces V.1 n)
-    (b : (AlgebraicGeometry.reesSituation I).sectionPieces V.1 m) :
-    DirectSum.of ((AlgebraicGeometry.reesSituation I).sectionPieces V.1) (n + m)
+    (a : (AlgebraicGeometry.reesSituation I).sectionPieces V.val n)
+    (b : (AlgebraicGeometry.reesSituation I).sectionPieces V.val m) :
+    DirectSum.of ((AlgebraicGeometry.reesSituation I).sectionPieces V.val) (n + m)
         (GradedMonoid.GMul.mul a b) =
-      DirectSum.of ((AlgebraicGeometry.reesSituation I).sectionPieces V.1) n a *
-        DirectSum.of ((AlgebraicGeometry.reesSituation I).sectionPieces V.1) m b :=
-  (DirectSum.of_mul_of (A := (AlgebraicGeometry.reesSituation I).sectionPieces V.1) a b).symm
+      DirectSum.of ((AlgebraicGeometry.reesSituation I).sectionPieces V.val) n a *
+        DirectSum.of ((AlgebraicGeometry.reesSituation I).sectionPieces V.val) m b :=
+  (DirectSum.of_mul_of (A := (AlgebraicGeometry.reesSituation I).sectionPieces V.val) a b).symm
 
 /-- The ambient functions of degree `n` whose chosen lift lies in the ideal `T` of the graded
 section ring. It is an ideal of `Γ(X, V)` because the lift is additive and turns multiplication by
 a function into multiplication by a degree-zero section. -/
-public def reesLiftIdeal (n : ℕ) : Ideal Γ(X, V.1) where
+public def reesLiftIdeal (n : ℕ) : Ideal Γ(X, V.val) where
   carrier := {x | ∃ h : x ∈ I.ideal V ^ n,
-    DirectSum.of ((AlgebraicGeometry.reesSituation I).sectionPieces V.1) n
+    DirectSum.of ((AlgebraicGeometry.reesSituation I).sectionPieces V.val) n
       (reesSectionLift I V n ⟨x, h⟩) ∈ T}
   zero_mem' := ⟨zero_mem _, by rw [reesSectionLift_zero, map_zero]; exact zero_mem _⟩
   add_mem' := by
@@ -262,14 +263,14 @@ public def reesLiftIdeal (n : ℕ) : Ideal Γ(X, V.1) where
         reesSectionAmbient_reesSectionLift]
       simp [smul_eq_mul, mul_comm]
     rw [heq]
-    have hof : DirectSum.of ((AlgebraicGeometry.reesSituation I).sectionPieces V.1) n
+    have hof : DirectSum.of ((AlgebraicGeometry.reesSituation I).sectionPieces V.val) n
         (GradedMonoid.GMul.mul (reesSectionLift I V n ⟨x, hx⟩)
           (reesSectionLift I V 0 ⟨c, mem_ideal_pow_zero I V c⟩)) =
-        DirectSum.of ((AlgebraicGeometry.reesSituation I).sectionPieces V.1) n
+        DirectSum.of ((AlgebraicGeometry.reesSituation I).sectionPieces V.val) n
             (reesSectionLift I V n ⟨x, hx⟩) *
-          DirectSum.of ((AlgebraicGeometry.reesSituation I).sectionPieces V.1) 0
+          DirectSum.of ((AlgebraicGeometry.reesSituation I).sectionPieces V.val) 0
             (reesSectionLift I V 0 ⟨c, mem_ideal_pow_zero I V c⟩) :=
-      (DirectSum.of_mul_of (A := (AlgebraicGeometry.reesSituation I).sectionPieces V.1)
+      (DirectSum.of_mul_of (A := (AlgebraicGeometry.reesSituation I).sectionPieces V.val)
         (i := n) (j := 0) _ _).symm
     rw [hof]
     exact Ideal.mul_mem_right _ _ hxT
@@ -297,15 +298,16 @@ the graded section ring; the irrelevant ideal is contained in the ideal they spa
 degree `n` sections are `I(V)ⁿ` and `I(V)ⁿ = I(V)ⁿ⁻¹ · I(V)` for `n ≥ 1`. -/
 public theorem compactSpace_proj_reesSectionRingGrading (hI : (I.ideal V).FG) :
     CompactSpace
-      (AlgebraicGeometry.Proj ((AlgebraicGeometry.reesSituation I).sectionRingGrading V.1)) := by
+      (AlgebraicGeometry.Proj ((AlgebraicGeometry.reesSituation I).sectionRingGrading V.val)) := by
   classical
   obtain ⟨G, hG⟩ := hI
   have hG1 : ∀ x ∈ G, x ∈ I.ideal V ^ 1 := by
     intro x hx; rw [pow_one, ← hG]; exact Ideal.subset_span hx
-  set F : Finset ((AlgebraicGeometry.reesSituation I).sectionRing V.1) :=
-    G.attach.image (fun x => DirectSum.of ((AlgebraicGeometry.reesSituation I).sectionPieces V.1) 1
-      (reesSectionLift I V 1 ⟨x.1, hG1 x.1 x.2⟩)) with hF
-  set T : Ideal ((AlgebraicGeometry.reesSituation I).sectionRing V.1) :=
+  set F : Finset ((AlgebraicGeometry.reesSituation I).sectionRing V.val) :=
+    G.attach.image (fun x =>
+        DirectSum.of ((AlgebraicGeometry.reesSituation I).sectionPieces V.val) 1
+      (reesSectionLift I V 1 ⟨x.val, hG1 x.val x.property⟩)) with hF
+  set T : Ideal ((AlgebraicGeometry.reesSituation I).sectionRing V.val) :=
     Ideal.span (F : Set _) with hT
   have h1 : I.ideal V ≤ reesLiftIdeal I V T 1 := by
     rw [← hG]
@@ -315,10 +317,9 @@ public theorem compactSpace_proj_reesSectionRingGrading (hI : (I.ideal V).FG) :
       rw [hF]
       exact Finset.mem_coe.mpr (Finset.mem_image.mpr ⟨⟨x, hx⟩, Finset.mem_attach _ _, rfl⟩))⟩
   have hhom : ∀ (n : ℕ), 0 < n →
-      ∀ z ∈ (AlgebraicGeometry.reesSituation I).sectionRingGrading V.1 n, z ∈ T := by
+      ∀ z ∈ (AlgebraicGeometry.reesSituation I).sectionRingGrading V.val n, z ∈ T := by
     intro n hn z hz
-    rw [Situation.sectionRingGrading, AddMonoidHom.mem_range] at hz
-    obtain ⟨a, rfl⟩ := hz
+    obtain ⟨a, rfl⟩ := Situation.mem_sectionRingGrading.1 hz
     obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
     obtain ⟨_hmem, hT'⟩ :=
       pow_succ_le_reesLiftIdeal I V T h1 m (reesSectionAmbient_mem I V (m + 1) a)
@@ -328,7 +329,7 @@ public theorem compactSpace_proj_reesSectionRingGrading (hI : (I.ideal V).FG) :
   · intro f hf
     rw [hF] at hf
     obtain ⟨y, -, rfl⟩ := Finset.mem_image.mp hf
-    exact ⟨1, one_pos, AddMonoidHom.mem_range.mpr ⟨_, rfl⟩⟩
+    exact ⟨1, one_pos, Situation.mem_sectionRingGrading.2 ⟨_, rfl⟩⟩
   · rw [HomogeneousIdeal.irrelevant_eq_span]
     refine Ideal.span_le.mpr ?_
     intro z hz

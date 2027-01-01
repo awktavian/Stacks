@@ -135,10 +135,12 @@ theorem polynomialTopology_eq_bot : polynomialTopology A B = ⊥ :=
 
 /-- The functor from `C_{B/A}` to the point is continuous for the topology of `C_{B/A}` and the
 trivial topology on the point. -/
-instance polynomialStar_isContinuous :
+theorem polynomialStar_isContinuous :
     (Functor.star (polynomialSite A B)).IsContinuous (polynomialTopology A B)
       (GrothendieckTopology.trivial (Discrete PUnit.{u + 2})) :=
   (polynomialRingedPoint A B).fibredSituation.isContinuous
+
+attribute [local instance] CommAlgCat.polynomialStar_isContinuous
 
 /-! ### The two sheaves of rings -/
 
@@ -251,14 +253,14 @@ theorem polynomialAugmentation_app (X : polynomialSite A B) :
 /-! ### The diagram of ringed topoi -/
 
 /-- The ringed topos `(Sh(C_{B/A}), 𝒪)`. -/
-def polynomialStructureRingedTopos : AlgebraicGeometry.RingedTopos.{u, u + 1, u + 1} where
+def polynomialStructureRingedTopos : AlgebraicGeometry.RingedSite.{u + 1, u, u + 1} where
   C := polynomialSite A B
   J := polynomialTopology A B
   O := polynomialStructureSheaf A B
 
 /-- The ringed topos `(Sh(C_{B/A}), B)`, which Tag 08PF produces as the total ringed topos of
 the chaotic site over its ringed point. -/
-def polynomialConstantRingedTopos : AlgebraicGeometry.RingedTopos.{u, u + 1, u + 1} where
+def polynomialConstantRingedTopos : AlgebraicGeometry.RingedSite.{u + 1, u, u + 1} where
   C := polynomialSite A B
   J := polynomialTopology A B
   O := polynomialConstantSheaf A B

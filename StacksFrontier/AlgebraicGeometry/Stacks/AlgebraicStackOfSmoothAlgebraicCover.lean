@@ -83,7 +83,7 @@ universe u w
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {𝒳 𝒴 : CatFiberedInGroupoids.{u, u, u + 1, u + 1} (BigFppfOver B S hS)} (F : 𝒳 ⟶ 𝒴)
   {U₀ : BigFppfOver B S hS} (a : schemeFibredCategory B S hS U₀ ⟶ 𝒳)
-  (Z : BigFppfOver B S hS) (z : BigFppfOver B Z.left.1 Z.left.2 ⥤ 𝒴.val.obj)
+  (Z : BigFppfOver B S hS) (z : BigFppfOver B Z.left.obj Z.left.property ⥤ 𝒴.val.obj)
   (hz : z ⋙ 𝒴.val.p = Over.map Z.hom)
 
 /-- The comparison 1-morphism of Stacks 02XD from the base change of `a` along the second
@@ -143,10 +143,10 @@ theorem _root_.CategoryTheory.Functor.fiber_isThin_of_faithful {𝒞 𝒮 : Type
     [Category 𝒮] (p : 𝒮 ⥤ 𝒞) [p.Faithful] (U : 𝒞) : Quiver.IsThin (p.Fiber U) := by
   intro P Q
   refine ⟨fun m₁ m₂ => Functor.Fiber.hom_ext (p.map_injective ?_)⟩
-  have h₁ := m₁.2
-  have h₂ := m₂.2
-  show p.map m₁.1 = p.map m₂.1
-  rw [IsHomLift.fac' p (𝟙 U) m₁.1, IsHomLift.fac' p (𝟙 U) m₂.1]
+  have h₁ := m₁.property
+  have h₂ := m₂.property
+  change p.map m₁.val = p.map m₂.val
+  rw [IsHomLift.fac' p (𝟙 U) m₁.val, IsHomLift.fac' p (𝟙 U) m₂.val]
 
 variable {B S hS F a} in
 /-- **The composite `a ≫ F` is representable by algebraic spaces** when `a` is and every base
@@ -156,7 +156,7 @@ a scheme-valued point `(Sch/Z) ⟶ 𝒴` is an algebraic stack
 of the 2-fibre product being represented by schemes; so it is a stack in setoids, hence
 representable by an algebraic space over `S` (Stacks 04SZ), and so by one over `Z`. -/
 theorem isRepresentableByAlgebraicSpaces_comp_of_isAlgebraicStack_baseChange
-    (hFalg : ∀ (Z : BigFppfOver B S hS) (z : BigFppfOver B Z.left.1 Z.left.2 ⥤ 𝒴.val.obj)
+    (hFalg : ∀ (Z : BigFppfOver B S hS) (z : BigFppfOver B Z.left.obj Z.left.property ⥤ 𝒴.val.obj)
       (hz : z ⋙ 𝒴.val.p = Over.map Z.hom),
       IsAlgebraicStack.{u, w} B S hS
         (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1}
@@ -239,7 +239,7 @@ scheme-valued point is smooth: this is the forward half of Stacks 06FM, read poi
 in `AlgebraicGeometry.Stack.hasRelativeProperty_of_hasPropertyOnSomeSmoothDiagram`. -/
 theorem hasRelativeProperty_smooth_of_forall_baseChange {𝒯 : CatFiberedInGroupoids.{u, u, u + 1,
     u + 1} (BigFppfOver B S hS)} (q : 𝒯 ⟶ 𝒴) (hq : IsRepresentableByAlgebraicSpaces B S hS q.hom)
-    (hbc : ∀ (Z : BigFppfOver B S hS) (z : BigFppfOver B Z.left.1 Z.left.2 ⥤ 𝒴.val.obj)
+    (hbc : ∀ (Z : BigFppfOver B S hS) (z : BigFppfOver B Z.left.obj Z.left.property ⥤ 𝒴.val.obj)
       (hz : z ⋙ 𝒴.val.p = Over.map Z.hom),
       HasPropertyOnSomeSmoothDiagram B S hS (fun _ _ h => Space.IsSmooth B S hS h)
         (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1}
@@ -252,7 +252,7 @@ theorem hasRelativeProperty_smooth_of_forall_baseChange {𝒯 : CatFiberedInGrou
     (fun _ _ h => Space.IsSmooth B S hS h)) Z T hT).2 ?_
   obtain ⟨eT⟩ := he
   have hΛ : IsAlgebraicSpace B S hS ((OverShriek.relocalizePresheafFunctor Z.hom).obj T) :=
-    isAlgebraicSpace_viewOver B Z.left.1 S Z.left.2 hS Z.hom T hT
+    isAlgebraicSpace_viewOver B Z.left.obj S Z.left.property hS Z.hom T hT
   have hreloc := representingMap_relocalizeFibre B S hS Z q z T eT hz
   have hgoal := prop_representingMap_of_hasPropertyOnSomeSmoothDiagram B S hS _
       (Space.isSmoothLocalOnSourceAndTarget_smooth B S hS)
@@ -286,12 +286,13 @@ smooth (`AlgebraicGeometry.Stack.hasPropertyOnSomeSmoothDiagram_baseChange_comp`
 theorem isAlgebraicStack_of_smooth_surjective_algebraicMorphism
     (h𝒳 : IsAlgebraicStack.{u, w} B S hS 𝒳.val)
     (h𝒴 : 𝒴.val.p.IsStack (BigFppfOver.topology B S hS))
-    (hFalg : ∀ (Z : BigFppfOver B S hS) (z : BigFppfOver B Z.left.1 Z.left.2 ⥤ 𝒴.val.obj)
+    (hFalg : ∀ (Z : BigFppfOver B S hS) (z : BigFppfOver B Z.left.obj Z.left.property ⥤ 𝒴.val.obj)
       (hz : z ⋙ 𝒴.val.p = Over.map Z.hom),
       IsAlgebraicStack.{u, w} B S hS
         (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1}
           (schemeSliceMap B S hS Z z hz) F).pt.val)
-    (hFsmooth : ∀ (Z : BigFppfOver B S hS) (z : BigFppfOver B Z.left.1 Z.left.2 ⥤ 𝒴.val.obj)
+    (hFsmooth : ∀ (Z : BigFppfOver B S hS)
+        (z : BigFppfOver B Z.left.obj Z.left.property ⥤ 𝒴.val.obj)
       (hz : z ⋙ 𝒴.val.p = Over.map Z.hom),
       HasPropertyOnSomeSmoothDiagram B S hS (fun _ _ h => Space.IsSmooth B S hS h)
         (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1}

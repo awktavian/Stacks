@@ -96,7 +96,7 @@ The degree is `χ(ℒ) - χ(𝒪_X)` by definition, both Euler characteristics s
 theorem finrank_cohomologyOverField_zero_sub_one_eq_invertibleCurveDegree_add_one_sub_genus
     [IsProper f] (hdim : topologicalKrullDim X ≤ 1)
     [IsIso ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop)] (L : X.Modules)
-    [hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] :
+    [hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] :
     (Module.finrank k (cohomologyOverField k f L 0) : ℤ) -
         Module.finrank k (cohomologyOverField k f L 1) =
       invertibleCurveDegree k f hdim L + 1 - genus f := by
@@ -109,7 +109,7 @@ invertible `ℒ` on a proper scheme of dimension at most one over `k` whose only
 are the constants. -/
 theorem eulerCharacteristic_eq_invertibleCurveDegree_add_one_sub_genus [IsProper f]
     (hdim : topologicalKrullDim X ≤ 1) [IsIso ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop)]
-    (L : X.Modules) [hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    (L : X.Modules) [hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     [L.IsCoherent] :
     eulerCharacteristic k f L = invertibleCurveDegree k f hdim L + 1 - genus f := by
   rw [eulerCharacteristic_eq_sub_of_isZero k f L fun m hm =>
@@ -121,7 +121,7 @@ theorem eulerCharacteristic_eq_invertibleCurveDegree_add_one_sub_genus [IsProper
 @[sga "4 XVIII 1.3.2.1" "special case"]
 theorem invertibleCurveDegree_add_one_sub_genus_le_finrank_cohomologyOverField_zero [IsProper f]
     (hdim : topologicalKrullDim X ≤ 1) [IsIso ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop)]
-    (L : X.Modules) [hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] :
+    (L : X.Modules) [hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] :
     invertibleCurveDegree k f hdim L + 1 - genus f ≤
       (Module.finrank k (cohomologyOverField k f L 0) : ℤ) := by
   have := finrank_cohomologyOverField_zero_sub_one_eq_invertibleCurveDegree_add_one_sub_genus
@@ -135,7 +135,7 @@ theorem invertibleCurveDegree_add_one_sub_genus_le_finrank_cohomologyOverField_z
 @[sga "4 XVIII 1.3.2.1" "special case"]
 theorem isZero_cohomologyOverField_one_of_two_mul_genus_sub_two_lt_invertibleCurveDegree
     [IsAlgClosed k] [IsProper f] [IsCurve k f] (hdim : topologicalKrullDim X ≤ 1) (L : X.Modules)
-    [hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     (hdeg : 2 * (genus f : ℤ) - 2 < invertibleCurveDegree k f hdim L) :
     IsZero (cohomologyOverField k f L 1) :=
   isZero_cohomologyOverField_one_of_two_mul_genus_sub_one_le_invertibleCurveDegree k f L hL
@@ -147,7 +147,7 @@ algebraically closed field, `h⁰(ℒ) = deg ℒ + 1 - g` for every invertible `
 @[sga "4 XVIII 1.3.2.1" "special case"]
 theorem finrank_cohomologyOverField_zero_eq_of_two_mul_genus_sub_two_lt_invertibleCurveDegree
     [IsAlgClosed k] [IsProper f] [IsCurve k f] (hdim : topologicalKrullDim X ≤ 1) (L : X.Modules)
-    [hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     (hdeg : 2 * (genus f : ℤ) - 2 < invertibleCurveDegree k f hdim L) :
     (Module.finrank k (cohomologyOverField k f L 0) : ℤ) =
       invertibleCurveDegree k f hdim L + 1 - genus f := by
@@ -171,7 +171,7 @@ section would make the degree nonnegative, by part (1) of [Stacks, Tag 0B40]. -/
 @[sga "7 X 1.13" "more general"]
 theorem isZero_cohomologyOverField_zero_of_invertibleCurveDegree_neg [IsProper f] [IsIntegral X]
     (hdim : topologicalKrullDim X ≤ 1) (L : X.Modules)
-    [hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     (hdeg : invertibleCurveDegree k f hdim L < 0) :
     IsZero (cohomologyOverField k f L 0) := by
   have hL' : SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L := hL
@@ -190,7 +190,7 @@ When `H⁰(X, ℒ) ≠ 0` the whole of `H⁰(X, ℒ)` is a linear series of degr
 theorem finrank_cohomologyOverField_zero_le_invertibleCurveDegree_add_one [IsProper f]
     [IsCurve k f] (hdim : topologicalKrullDim X ≤ 1)
     [IsIso ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop)] (L : X.Modules)
-    [hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     (hdeg : 0 ≤ invertibleCurveDegree k f hdim L) :
     (Module.finrank k (cohomologyOverField k f L 0) : ℤ) ≤
       invertibleCurveDegree k f hdim L + 1 := by

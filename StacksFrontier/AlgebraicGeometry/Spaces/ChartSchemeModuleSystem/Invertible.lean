@@ -48,12 +48,13 @@ ringed site of `X`.  A rank is local on the site, the affine étale charts cover
 slice at an affine chart `A` the rank of the glued module is the rank of its Zariski chart
 module, which is `M A`. -/
 theorem isFiniteLocallyFreeOfRank_glue (r : ℕ)
-    (h : ∀ U : SmallEtale B S hS X.1,
+    (h : ∀ U : SmallEtale B S hS X.obj,
       RingedSite.IsFiniteLocallyFreeOfRank (chartScheme U).zariskiRingedSite (𝓜.M U) r) :
-    RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.1 X.2) 𝓜.glue r := by
+    RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.obj
+        X.property) 𝓜.glue r := by
   refine (RingedSite.isFiniteLocallyFreeOfRank_iff_exists_cover
       (smallEtaleRingedSite B S hS X.obj X.property) 𝓜.glue r).2
-    ⟨{T : SmallEtale B S hS X.obj // IsAffine (chartScheme T)}, fun T ↦ T.1,
+    ⟨{T : SmallEtale B S hS X.obj // IsAffine (chartScheme T)}, fun T ↦ T.val,
       SmallEtale.coversTop_affineCharts B S hS X.obj, ?_⟩
   rintro ⟨A, -⟩
   refine isFiniteLocallyFreeOfRank_over_of_isFiniteLocallyFreeOfRank_chartSchemeModule B S hS X
@@ -69,11 +70,11 @@ ringed site of `X`: it has rank one there
 of rank one on the small étale site of an algebraic space is invertible
 (`AlgebraicGeometry.Space.isInvertibleModule_iff_isFiniteLocallyFreeOfRank_one`). -/
 theorem isInvertible_glue_of_isFiniteLocallyFreeOfRank
-    (h : ∀ U : SmallEtale B S hS X.1,
+    (h : ∀ U : SmallEtale B S hS X.obj,
       RingedSite.IsFiniteLocallyFreeOfRank (chartScheme U).zariskiRingedSite (𝓜.M U) 1) :
-    Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B S hS X.1)
+    Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B S hS X.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (Space.smallEtaleRingedSite B S hS X.1 X.2).O)).property 𝓜.glue :=
+        (Space.smallEtaleRingedSite B S hS X.obj X.property).O)).property 𝓜.glue :=
   (isInvertibleModule_iff_isFiniteLocallyFreeOfRank_one 𝓜.glue).2
     (𝓜.isFiniteLocallyFreeOfRank_glue 1 h)
 
@@ -84,10 +85,10 @@ site of opens of a scheme being locally ringed), so this is
 `AlgebraicGeometry.Space.ChartSchemeModuleSystem.isInvertible_glue_of_isFiniteLocallyFreeOfRank`.
 -/
 theorem isInvertible_glue
-    (h : ∀ U : SmallEtale B S hS X.1, Stacks.Ample.IsInvertibleModule (chartScheme U) (𝓜.M U)) :
-    Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B S hS X.1)
+    (h : ∀ U : SmallEtale B S hS X.obj, Stacks.Ample.IsInvertibleModule (chartScheme U) (𝓜.M U)) :
+    Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B S hS X.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (Space.smallEtaleRingedSite B S hS X.1 X.2).O)).property 𝓜.glue := by
+        (Space.smallEtaleRingedSite B S hS X.obj X.property).O)).property 𝓜.glue := by
   refine 𝓜.isInvertible_glue_of_isFiniteLocallyFreeOfRank fun U ↦ ?_
   have : Stacks.SheafOfModules.IsInvertible (chartScheme U).zariskiRingedSite.O.obj
       (Stacks.SheafOfModules.Tensor.ringSheaf (chartScheme U).zariskiRingedSite.O).property

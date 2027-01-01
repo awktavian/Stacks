@@ -233,7 +233,7 @@ theorem stripUlift_comp {C : Type*} [Category* C] {F G J : C ⥤ Type u}
     (γ : G ⋙ uliftFunctor.{u + 1, u} ⟶ J ⋙ uliftFunctor.{u + 1, u}) :
     stripUlift (β ≫ γ) = stripUlift β ≫ stripUlift γ := by
   refine NatTrans.ext (funext fun T ↦ ConcreteCategory.hom_ext _ _ fun x ↦ ?_)
-  show ((γ.app T) ((β.app T) ⟨x⟩)).down = ((γ.app T) ⟨((β.app T) ⟨x⟩).down⟩).down
+  change ((γ.app T) ((β.app T) ⟨x⟩)).down = ((γ.app T) ⟨((β.app T) ⟨x⟩).down⟩).down
   rfl
 
 /-- The identity of a universe lift, stripped, is the identity. -/
@@ -311,7 +311,8 @@ theorem isAffineAlgebraicSpaceOver_of_isLimit_of_isAffineFinitePresentation
     obtain ⟨hrep, -⟩ := ((isAffineHom_tfae_of_isAlgebraicSpace B S hS (D.map φ) (hD i)
       (hD j)).out 2 1).mp (isAffineHom_predicateSystem_map B S hS R h φ)
     refine (isLocallyOfFiniteType_iff_presheaf B S hS (hD i) (hD j) hrep).1 ?_
-    refine isLocallyOfFiniteType_of_comp B S hS (hD i) (hD j) ((schemeSpaceFunctor B S hS).obj T).2
+    refine isLocallyOfFiniteType_of_comp B S hS (hD i) (hD j) ((schemeSpaceFunctor B S hS).obj
+        T).property
       (D.map φ) ((predicateSystemProjection B S hS R h).app j) ?_
     have hn : D.map φ ≫ (predicateSystemProjection B S hS R h).app j =
         (predicateSystemProjection B S hS R h).app i :=

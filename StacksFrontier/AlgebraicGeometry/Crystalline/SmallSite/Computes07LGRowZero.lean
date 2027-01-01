@@ -53,8 +53,8 @@ Everything lives in the namespace `Crystalline.GlobalCrystallineSituation.SmallS
 ## What is and is not proved
 
 **No tag attribute is placed here.**  [Stacks, Tag 07LG] is
-`...SmallSite.crystalPairDeRhamComplex_computesCohomology` of
-`SmallSite/CrystalDeRhamComputesCohomology.lean`.  What falls here, in the reduction with named
+`...SmallSite.crystalPairDeRhamDerivedPlusIso` of
+`SmallSite/CrystalDeRhamDerived07LG.lean`.  What falls here, in the reduction with named
 hypotheses, is `hrow0`. The connections of the cosimplicial degrees and the row homotopy
 equivalence of [Stacks, Lemma 60.20.2, Tag 07LD] are untouched.
 
@@ -64,6 +64,13 @@ equivalence of [Stacks, Lemma 60.20.2, Tag 07LD] are untouched.
 * [Stacks Project, Lemma 60.17.3, Tag 07JG](https://stacks.math.columbia.edu/tag/07JG)
 * [Stacks Project, Proposition 60.20.1, Tag 07JN](https://stacks.math.columbia.edu/tag/07JN)
 -/
+
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
 
 @[expose] public noncomputable section
 
@@ -81,7 +88,7 @@ variable (S : GlobalCrystallineSituation.{u}) (A : Type u) [CommRing A]
   (Dr : DividedPowerRing.{u}) (g : A →+* Dr) (Om : ℕ → Type u) [∀ i, AddCommGroup (Om i)]
   [∀ i, Module (Dr : Type u) (Om i)] [Module (Dr : Type u)ᵐᵒᵖ (Om 1)]
   [IsCentralScalar (Dr : Type u) (Om 1)] (der : DividedPowerDerivation A Dr g (Om 1))
-  {ι : Type uI} [Fintype ι] (dx : ι → Om 1)
+  {ι : Type uI} [Finite ι] (dx : ι → Om 1)
   (wedge : ∀ i, Om i →ₗ[(Dr : Type u)] Om 1 →ₗ[(Dr : Type u)] Om (i + 1))
   (deRham : ∀ i, Om i →+ Om (i + 1))
   (hleib : CompletedDeRham.IsGradedLeibniz Dr Om wedge deRham
@@ -261,8 +268,9 @@ public def DegreeZeroIdentification07LG.ofModuleIdentification
         (Dr : Type u) →+* (wholeSpaceDPAlgebra hp).completedRing S.p 0)]
         (wholeSpaceCosimplicialModule hp (toQuasiCoherentCrystal S h07IT F hF)).carrier 0)
     (moduleInv : ∀ (F : SheafOfModules.{u} (structureSheaf S)) (hF : F.IsQuasicoherentOnSite),
-      (wholeSpaceCosimplicialModule hp (toQuasiCoherentCrystal S h07IT F hF)).carrier 0 →ₛₗ[
-        (I.ringEquiv.symm : (wholeSpaceDPAlgebra hp).completedRing S.p 0 →+* (Dr : Type u))]
+      (wholeSpaceCosimplicialModule hp
+        (toQuasiCoherentCrystal S h07IT F hF)).carrier 0 →ₛₗ[(I.ringEquiv.symm :
+          (wholeSpaceDPAlgebra hp).completedRing S.p 0 →+* (Dr : Type u))]
         ((functor07JG R).obj (toQuasiCoherentCrystal S h07IT F hF)).carrier)
     (hleft : ∀ (F : SheafOfModules.{u} (structureSheaf S)) (hF : F.IsQuasicoherentOnSite)
       (m : ((functor07JG R).obj (toQuasiCoherentCrystal S h07IT F hF)).carrier),

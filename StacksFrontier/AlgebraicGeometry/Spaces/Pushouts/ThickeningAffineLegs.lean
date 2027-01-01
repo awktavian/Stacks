@@ -40,6 +40,21 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
+/-- Pullbacks of presheaves on `BigFppfOver B S hS`, given directly: instance search for them
+times out under Lean v4.35.0. -/
+local instance (priority := high) hasPullback_presheaf_ThickeningAffineLegs
+    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  (Limits.functorCategoryHasLimitsOfShape :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u)).has_limit _
+
+/-- Pullbacks in presheaves on `BigFppfOver B S hS`, given directly (see above). -/
+local instance (priority := high) hasPullbacks_presheaf_ThickeningAffineLegs
+    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  Limits.functorCategoryHasLimitsOfShape
+
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- A thickening of algebraic spaces is affine: it is a closed immersion (Stacks 07U2). -/
@@ -75,7 +90,7 @@ theorem isAffineHom_of_comp_eq_of_isThickeningHom {X X' Y Y' : AlgebraicSpaces B
   obtain ⟨W, p, q, hpq⟩ := hcomp Z g
   have hPpb : IsPullback pX.hom (pQ.hom ≫ qT.hom) (i ≫ a).hom g :=
     (AlgebraicSpaces.isPullback_hom B S hS hP).paste_vert (AlgebraicSpaces.isPullback_hom B S hS hQ)
-  have hPaff : IsAffineSpace B S hS P.1 :=
+  have hPaff : IsAffineSpace B S hS P.obj :=
     (isAffineSpace_yoneda B S hS _ W.property).of_iso (hpq.isoIsPullback _ _ hPpb)
   -- a thickening of an affine algebraic space is affine
   obtain ⟨T', hT', ⟨e⟩⟩ := isAffineSpace_of_isThickeningHom B S hS pQ hpQ hPaff

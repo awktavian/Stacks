@@ -238,7 +238,7 @@ quasi-inverse of the comparison equivalence passes through the spaces-étale uni
 naturality, and `AlgebraicGeometry.Space.restriction_map_ranIso_inv_comp_counitIso` then turns
 the counit of the Kan-extension adjunction into the counit of the equivalence. -/
 theorem smallEtaleDirectImageIdIso_hom_app (X : AlgebraicSpaces B S hS)
-    (G : Sheaf (SmallEtale.topology B S hS X.1) (Type u)) :
+    (G : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) :
     (smallEtaleDirectImageIdIso B S hS X).hom.app G =
       (smallEtaleComparisonRestriction B S hS X).map
           ((spacesDirectImageIdIso B S hS X).hom.app
@@ -282,7 +282,7 @@ of Stacks 03G1, the conjugated comparison is
 `AlgebraicGeometry.Space.spacesBaseChange_pushforward_compTypeU_id_hom_app` across the
 conjugation. -/
 theorem smallToposMorphismTypeU_comp_id_id_hom_app (X : AlgebraicSpaces B S hS)
-    (G : Sheaf (SmallEtale.topology B S hS X.1) (Type u)) :
+    (G : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) :
     (smallToposMorphismTypeU_comp B S hS (𝟙 X) (𝟙 X)).hom.app G =
       (smallEtaleDirectImage B S hS (𝟙 X)).map
         ((smallEtaleDirectImageIdIso B S hS X).hom.app G) := by
@@ -308,7 +308,7 @@ identity is the unit law for the direct image of sheaves of sets.**  This is the
 `AlgebraicGeometry.Space.moduleSheafFunctor_map_modulePushforwardIdIso_inv_app` read forwards:
 two isomorphisms with the same inverse have the same forward map. -/
 theorem moduleSheafFunctor_map_modulePushforwardIdIso_hom_app (X : AlgebraicSpaces B S hS)
-    (M : Modules.{u, u} B S hS X.1 X.2) :
+    (M : Modules.{u, u} B S hS X.obj X.property) :
     (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS X)).map
         ((modulePushforwardIdIso B S hS X).hom.app M) =
       (smallEtaleDirectImageIdIso B S hS X).hom.app
@@ -334,7 +334,7 @@ obeys the unit law, by
 `𝒪`-modules is the direct image of sheaves of sets on underlying sheaves, by
 `AlgebraicGeometry.Space.moduleSheafFunctor_map_modulePushforward_map`. -/
 theorem moduleSheafFunctor_map_compIsoCongr_id_id_hom_app (X : AlgebraicSpaces B S hS)
-    (M : Modules.{u, u} B S hS X.1 X.2) :
+    (M : Modules.{u, u} B S hS X.obj X.property) :
     (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS X)).map
         ((CategoryTheory.Functor.compIsoCongr
           (pushforwardModules_eq_modulePushforward B S hS (𝟙 X))
@@ -357,7 +357,7 @@ composition comparison.  A morphism of sheaves of modules is determined by the u
 morphism of sheaves of sets, so this is
 `AlgebraicGeometry.Space.moduleSheafFunctor_map_compIsoCongr_id_id_hom_app`. -/
 theorem compIsoCongr_pushforwardModulesCompAt_id_id_hom_app (X : AlgebraicSpaces B S hS)
-    (M : Modules.{u, u} B S hS X.1 X.2) :
+    (M : Modules.{u, u} B S hS X.obj X.property) :
     (CategoryTheory.Functor.compIsoCongr
           (pushforwardModules_eq_modulePushforward B S hS (𝟙 X))
           (pushforwardModules_eq_modulePushforward B S hS (𝟙 X))
@@ -377,7 +377,7 @@ This is the compatibility that `AlgebraicGeometry.Space.modulePushforwardCoheren
 nothing of, and the whole difference between the `idIso` field of the coherence it builds and
 `AlgebraicGeometry.Space.modulePushforwardIdIso`. -/
 theorem modulePushforwardCompIso_id_id_hom_app (X : AlgebraicSpaces B S hS)
-    (M : Modules.{u, u} B S hS X.1 X.2) :
+    (M : Modules.{u, u} B S hS X.obj X.property) :
     (modulePushforwardCompIso B S hS (𝟙 X) (𝟙 X)).hom.app M =
       (modulePushforward B S hS (𝟙 X)).map
         ((modulePushforwardIdIso B S hS X).hom.app M) := by

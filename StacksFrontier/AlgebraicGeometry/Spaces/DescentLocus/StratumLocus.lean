@@ -34,6 +34,12 @@ constructible.
   étale locally constructible.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -71,7 +77,8 @@ theorem isFinitePresentation_snd (hf : IsFinitePresentation B S hS f.hom) :
 /-- The base change of a flat morphism is flat. -/
 theorem isFlat_snd (hf : IsFlat B S hS f.hom) : IsFlat B S hS (pullback.snd f g).hom :=
   isFlat_of_isPullback_of_isAlgebraicSpace B S hS
-    (AlgebraicSpaces.isPullback_hom B S hS (IsPullback.of_hasPullback f g)).flip X.2 Y.2 hf
+    (AlgebraicSpaces.isPullback_hom B S hS
+        (IsPullback.of_hasPullback f g)).flip X.property Y.property hf
 
 end BaseChange
 
@@ -79,14 +86,14 @@ end BaseChange
 
 /-- **An epimorphism between modules of the same rank is an isomorphism** (Stacks 089Q). -/
 theorem isIso_of_epi_of_isFiniteLocallyFreeOfIntRank' {Z : AlgebraicSpaces B S hS}
-    {M N : Modules.{u, u} B S hS Z.1 Z.2} {r : ℤ}
+    {M N : Modules.{u, u} B S hS Z.obj Z.property} {r : ℤ}
     (hM : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfIntRank M r)
     (hN : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfIntRank N r) (φ : M ⟶ N)
     [Epi φ] : IsIso φ :=
   @AlgebraicGeometry.SheafOfModules.isIso_of_epi_of_isFiniteLocallyFreeOfIntRank _ _ _ _
-    (smallEtaleRingedSite_hasWeakSheafify_over B S hS _ Z.2)
-    (smallEtaleRingedSite_wEqualsLocallyBijective_over B S hS _ Z.2) _ _
-    (fun U a b => mul_comm (G := chartRing B S hS Z.1 Z.2 U.unop) a b)
+    (smallEtaleRingedSite_hasWeakSheafify_over B S hS _ Z.property)
+    (smallEtaleRingedSite_wEqualsLocallyBijective_over B S hS _ Z.property) _ _
+    (fun U a b => mul_comm (G := chartRing B S hS Z.obj Z.property U.unop) a b)
     _ _ _ hM hN _ _
 
 /-! ### Descent along a base change against the pullback of the counit -/
@@ -94,7 +101,7 @@ theorem isIso_of_epi_of_isFiniteLocallyFreeOfIntRank' {Z : AlgebraicSpaces B S h
 /-- Descent of `h'^*M₀` along `p`, with an invertible base change map, makes `h'^*` of the
 counit invertible. -/
 private theorem isIso_map_counit_of_descendsAlong_snd_aux {X₀ Y₀ T : AlgebraicSpaces B S hS}
-    (p₀ : X₀ ⟶ Y₀) (M₀ : Modules.{u, u} B S hS X₀.1 X₀.2) (h : T ⟶ Y₀)
+    (p₀ : X₀ ⟶ Y₀) (M₀ : Modules.{u, u} B S hS X₀.obj X₀.property) (h : T ⟶ Y₀)
     (hp : IsIso (structureSharp B S hS (pullback.snd p₀ h)))
     (hβ : IsIso ((moduleBaseChangeMap p₀ h (pullback.snd p₀ h) (pullback.fst p₀ h)
         pullback.condition).app M₀))
@@ -125,7 +132,7 @@ private theorem isIso_map_counit_of_descendsAlong_snd_aux {X₀ Y₀ T : Algebra
 then `h'^*M₀` descends along `p` exactly when `h'^*` of the counit `p₀^*p₀_*M₀ ⟶ M₀` is an
 isomorphism. Without the base change map the second condition still implies the first. -/
 theorem descendsAlong_snd_iff_isIso_map_counit {X₀ Y₀ T : AlgebraicSpaces B S hS}
-    (p₀ : X₀ ⟶ Y₀) (M₀ : Modules.{u, u} B S hS X₀.1 X₀.2) (h : T ⟶ Y₀)
+    (p₀ : X₀ ⟶ Y₀) (M₀ : Modules.{u, u} B S hS X₀.obj X₀.property) (h : T ⟶ Y₀)
     (hp : IsIso (structureSharp B S hS (pullback.snd p₀ h))) {r : ℕ}
     (hr : SheafOfModules.IsFiniteLocallyFreeOfIntRank
       ((modulePushforward B S hS (pullback.snd p₀ h)).obj
@@ -166,7 +173,7 @@ theorem descendsAlong_snd_iff_isIso_map_counit {X₀ Y₀ T : AlgebraicSpaces B 
 `h^*p₀_*M₀ ⟶ p_*h'^*M₀` is an isomorphism and `h'^*M₀` descends along `p`, then `h'^*` of the
 counit `p₀^*p₀_*M₀ ⟶ M₀` is an isomorphism. -/
 theorem isIso_map_counit_of_descendsAlong_snd {X₀ Y₀ T : AlgebraicSpaces B S hS}
-    (p₀ : X₀ ⟶ Y₀) (M₀ : Modules.{u, u} B S hS X₀.1 X₀.2) (h : T ⟶ Y₀)
+    (p₀ : X₀ ⟶ Y₀) (M₀ : Modules.{u, u} B S hS X₀.obj X₀.property) (h : T ⟶ Y₀)
     (hp : IsIso (structureSharp B S hS (pullback.snd p₀ h)))
     (hβ : IsIso ((moduleBaseChangeMap p₀ h (pullback.snd p₀ h) (pullback.fst p₀ h)
         pullback.condition).app M₀))
@@ -181,7 +188,7 @@ invertible structure maps of base changes, `M₀` of rank `r` with `p₀_*M₀` 
 the pullback `h'^*M₀` descends along `p` exactly when `|T|` misses
 `|p₀|(Supp Coker(p₀^*p₀_*M₀ ⟶ M₀))`. -/
 theorem descendsAlong_snd_iff_range_subset {X₀ Y₀ T : AlgebraicSpaces B S hS}
-    (p₀ : X₀ ⟶ Y₀) (M₀ : Modules.{u, u} B S hS X₀.1 X₀.2) (h : T ⟶ Y₀)
+    (p₀ : X₀ ⟶ Y₀) (M₀ : Modules.{u, u} B S hS X₀.obj X₀.property) (h : T ⟶ Y₀)
     (hp : IsIso (structureSharp B S hS (pullback.snd p₀ h)))
     (hβ : IsIso ((moduleBaseChangeMap p₀ h (pullback.snd p₀ h) (pullback.fst p₀ h)
         pullback.condition).app M₀)) {r : ℕ}
@@ -192,10 +199,11 @@ theorem descendsAlong_snd_iff_range_subset {X₀ Y₀ T : AlgebraicSpaces B S hS
     (hH : SheafOfModules.IsFiniteLocallyFreeOfIntRank
       ((modulePushforward B S hS p₀).obj M₀) (r : ℤ)) :
     DescendsAlong (pullback.snd p₀ h) ((modulePullback B S hS (pullback.fst p₀ h)).obj M₀) ↔
-      Set.range (pointsMap B S hS T.1 h.hom) ⊆
-        (pointsMap B S hS X₀.1 p₀.hom '' supportOfSheaf B S hS X₀.1 ((SheafOfModules.toSheaf _).obj
+      Set.range (pointsMap B S hS T.obj h.hom) ⊆
+        (pointsMap B S hS X₀.obj p₀.hom '' supportOfSheaf B S hS X₀.obj
+            ((SheafOfModules.toSheaf _).obj
           (cokernel ((modulePullbackAdjunction B S hS p₀).counit.app M₀) :
-            Modules.{u, u} B S hS X₀.1 X₀.2)))ᶜ := by
+            Modules.{u, u} B S hS X₀.obj X₀.property)))ᶜ := by
   have hH₀ := isFiniteLocallyFreeOfIntRank_modulePullback p₀ hH
   have hiff := @isIso_modulePullback_fst_map_iff_range_subset _ _ _ _ _ _ p₀ h _ _
     (isQuasicoherentOnSite_of_isFiniteLocallyFree _
@@ -217,7 +225,7 @@ theorem descendsAlong_snd_iff_range_subset {X₀ Y₀ T : AlgebraicSpaces B S hS
 
 section Locus
 
-variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (E : Modules.{u, u} B S hS X.1 X.2)
+variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (E : Modules.{u, u} B S hS X.obj X.property)
   {Y₀ : AlgebraicSpaces B S hS} (q : Y₀ ⟶ Y)
 
 /-- The counit `f₀^*f₀_*E₀ ⟶ E₀` over `Y₀`. -/
@@ -230,16 +238,17 @@ abbrev stratumCounit :
     ((modulePullback B S hS (pullback.fst f q)).obj E)
 
 /-- **The locus `C = |f₀|(Supp Coker φ)`** in `|Y₀|`. -/
-def stratumLocus : Set (points B S hS Y₀.1) :=
-  pointsMap B S hS (pullback f q).1 (pullback.snd f q).hom ''
-    supportOfSheaf B S hS (pullback f q).1 ((SheafOfModules.toSheaf _).obj
-      (cokernel (stratumCounit f E q) : Modules.{u, u} B S hS (pullback f q).1 (pullback f q).2))
+def stratumLocus : Set (points B S hS Y₀.obj) :=
+  pointsMap B S hS (pullback f q).obj (pullback.snd f q).hom ''
+    supportOfSheaf B S hS (pullback f q).obj ((SheafOfModules.toSheaf _).obj
+      (cokernel (stratumCounit f E q) : Modules.{u, u} B S hS (pullback f q).obj
+          (pullback f q).property))
 
 variable (hP : IsProper B S hS f.hom) (hfp : IsFinitePresentation B S hS f.hom)
   (hE : SheafOfModules.IsFiniteLocallyFree E)
   (hiso : ∀ {Y' : AlgebraicSpaces B S hS} (g : Y' ⟶ Y),
     IsIso (structureSharp B S hS (pullback.snd f g)))
-  {r : ℕ} (hqr : Set.range (pointsMap B S hS Y₀.1 q.hom) ⊆ rankFibreLocus f E r)
+  {r : ℕ} (hqr : Set.range (pointsMap B S hS Y₀.obj q.hom) ⊆ rankFibreLocus f E r)
   (hH : SheafOfModules.IsFiniteLocallyFreeOfIntRank
       ((modulePushforward B S hS (pullback.snd f q)).obj
         ((modulePullback B S hS (pullback.fst f q)).obj E)) (r : ℤ))
@@ -261,7 +270,7 @@ theorem hasDescentAt_comp_iff_range_subset
           ((modulePullback B S hS (pullback.fst f q)).obj E)))
     {T : AlgebraicSpaces B S hS} (h : T ⟶ Y₀) :
     HasDescentAt f E (h ≫ q) ↔
-      Set.range (pointsMap B S hS T.1 h.hom) ⊆ (stratumLocus f E q)ᶜ := by
+      Set.range (pointsMap B S hS T.obj h.hom) ⊆ (stratumLocus f E q)ᶜ := by
   rw [← hasDescentAt_comp_iff f E q h]
   exact descendsAlong_snd_iff_range_subset (pullback.snd f q)
     ((modulePullback B S hS (pullback.fst f q)).obj E) h
@@ -280,7 +289,7 @@ theorem isClosed_stratumLocus : IsClosed (stratumLocus f E q) :=
 include hfp hE hqr hH in
 /-- **The locus `C` is étale locally constructible.** -/
 theorem isEtaleLocallyConstructible_stratumLocus :
-    IsEtaleLocallyConstructible B S hS Y₀.1 (stratumLocus f E q) := by
+    IsEtaleLocallyConstructible B S hS Y₀.obj (stratumLocus f E q) := by
   have hE₀ : SheafOfModules.IsFiniteLocallyFreeOfIntRank
       ((modulePullback B S hS (pullback.fst f q)).obj E) (r : ℤ) :=
     isFiniteLocallyFreeOfIntRank_fst_of_range_subset f hE q hqr
@@ -301,11 +310,9 @@ end Locus
 
 section Derived
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 
-variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (E : Modules.{u, u} B S hS X.1 X.2)
+variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (E : Modules.{u, u} B S hS X.obj X.property)
   {Y₀ : AlgebraicSpaces B S hS} (q : Y₀ ⟶ Y)
   (hP : IsProper B S hS f.hom) (hfp : IsFinitePresentation B S hS f.hom)
   (hfl : IsFlat B S hS f.hom) (hE : SheafOfModules.IsFiniteLocallyFree E)

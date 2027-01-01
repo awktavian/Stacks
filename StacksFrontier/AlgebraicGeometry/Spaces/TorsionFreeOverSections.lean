@@ -49,6 +49,8 @@ This file proves two facts about that condition, both used in the proof of Stack
 * [Stacks Project, Tag 0539](https://stacks.math.columbia.edu/tag/0539)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.moduleChartSections
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
@@ -129,7 +131,8 @@ sections over `O` of `AlgebraicGeometry.Space.chartRestrictionSheaf` is the acti
 corresponding function on the open subscheme `O` on the sections of the module over the étale
 chart that `O` cuts out. -/
 theorem chartRestrictionSheaf_smul_up {X : AlgebraicSpaces B S hS}
-    (H : Modules.{u, u} B S hS X.1 X.2) (A : SmallEtale B S hS X.1) (O : (chartScheme A).Opens)
+    (H : Modules.{u, u} B S hS X.obj X.property) (A : SmallEtale B S hS
+        X.obj) (O : (chartScheme A).Opens)
     (r : Γ(chartScheme A, O)) (n : H.val.obj (op ((chartOpens B S hS A).obj O))) :
     r • (show Γ(chartRestrictionSheaf B S hS X H A, O) from ULift.up n) =
       (show Γ(chartRestrictionSheaf B S hS X H A, O) from ULift.up
@@ -146,7 +149,8 @@ sections over `O` of `AlgebraicGeometry.Space.chartRestrictionSheaf` as soon as 
 corresponding function on the open subscheme `O` acts injectively on the sections of the module
 over the étale chart that `O` cuts out. -/
 theorem chartRestrictionSheaf_smul_injective {X : AlgebraicSpaces B S hS}
-    (H : Modules.{u, u} B S hS X.1 X.2) (A : SmallEtale B S hS X.1) (O : (chartScheme A).Opens)
+    (H : Modules.{u, u} B S hS X.obj X.property) (A : SmallEtale B S hS
+        X.obj) (O : (chartScheme A).Opens)
     (r : Γ(chartScheme A, O))
     (hinj : Function.Injective fun n : H.val.obj (op ((chartOpens B S hS A).obj O)) =>
       (show Γ(chartScheme ((chartOpens B S hS A).obj O), ⊤) from O.topIso.inv r) • n) :
@@ -165,19 +169,20 @@ scheme chart `U` of `X`, the restriction `H|_U` is torsion free over `W` through
 morphism `α : U ⟶ W`. -/
 theorem isTorsionFreeOver_restrictToChart_of_injective_smul {W : BigFppfOver B S hS}
     [IsAffine ((BigFppfOver.toScheme B S hS).obj W)]
-    {X : AlgebraicSpaces B S hS} (f : X ⟶ schemeSpace W) (H : Modules.{u, u} B S hS X.1 X.2)
-    (hH : ∀ (V : SmallEtale B S hS X.1) (β : (SmallEtale.toOver B S hS X.1).obj V ⟶ W),
-      V.1.hom ≫ f.hom = yoneda.map β → ∀ t : Γ((BigFppfOver.toScheme B S hS).obj W, ⊤),
+    {X : AlgebraicSpaces B S hS} (f : X ⟶
+        schemeSpace W) (H : Modules.{u, u} B S hS X.obj X.property)
+    (hH : ∀ (V : SmallEtale B S hS X.obj) (β : (SmallEtale.toOver B S hS X.obj).obj V ⟶ W),
+      V.obj.hom ≫ f.hom = yoneda.map β → ∀ t : Γ((BigFppfOver.toScheme B S hS).obj W, ⊤),
         t ≠ 0 → Function.Injective fun m : H.val.obj (op V) =>
           (show (Stacks.SheafOfModules.Tensor.ringSheaf
-              (smallEtaleRingedSite B S hS X.1 X.2).O).obj.obj (op V) from
+              (smallEtaleRingedSite B S hS X.obj X.property).O).obj.obj (op V) from
             ((BigFppfOver.toScheme B S hS).map β).appTop t) • m)
-    (U : SmallEtale B S hS X.1) (α : (SmallEtale.toOver B S hS X.1).obj U ⟶ W)
-    (hα : U.1.hom ≫ f.hom = yoneda.map α) :
+    (U : SmallEtale B S hS X.obj) (α : (SmallEtale.toOver B S hS X.obj).obj U ⟶ W)
+    (hα : U.obj.hom ≫ f.hom = yoneda.map α) :
     AlgebraicGeometry.IsTorsionFreeOver
       (LocallyRingedSpace.forgetToSheafedSpace.map
         ((BigFppfOver.toScheme B S hS).map α).toLRSHom)
-      (restrictToChart B S hS X.2 H U) := by
+      (restrictToChart B S hS X.property H U) := by
   refine AlgebraicGeometry.IsTorsionFreeOver.of_iso _
     (restrictToChartIsoChartRestrictionSheaf B S hS X H U) (fun u => ?_)
   refine isTorsionFreeOverAt_of_forall_dvd_germ_of_scheme _ _ u (fun a ha => ?_)
@@ -194,14 +199,14 @@ theorem isTorsionFreeOver_restrictToChart_of_injective_smul {W : BigFppfOver B S
     rw [IsLocalization.mk'_zero] at hts
     exact not_isRegular_zero (show _root_.IsRegular (0 : Ws.presheaf.stalk (α' u)) from hts ▸ ha)
   refine ⟨⊤, trivial, t, ⟨algebraMap Γ(Ws, ⊤) (Ws.presheaf.stalk (α' u)) (s : Γ(Ws, ⊤)), ?_⟩, ?_⟩
-  · show Ws.presheaf.germ ⊤ (α' u) trivial t = _
+  · change Ws.presheaf.germ ⊤ (α' u) trivial t = _
     rw [← hts]
     exact (IsLocalization.mk'_spec (Ws.presheaf.stalk (α' u)) t s).symm
   · intro O huO hO
-    let β : (SmallEtale.toOver B S hS X.1).obj ((chartOpens B S hS U).obj O) ⟶ W :=
+    let β : (SmallEtale.toOver B S hS X.obj).obj ((chartOpens B S hS U).obj O) ⟶ W :=
       chartOpenOverι B S hS U O ≫ α
-    have hβ : ((chartOpens B S hS U).obj O).1.hom ≫ f.hom = yoneda.map β := by
-      show (yoneda.map (chartOpenOverι B S hS U O) ≫ U.obj.hom) ≫ f.hom = _
+    have hβ : ((chartOpens B S hS U).obj O).obj.hom ≫ f.hom = yoneda.map β := by
+      change (yoneda.map (chartOpenOverι B S hS U O) ≫ U.obj.hom) ≫ f.hom = _
       rw [Category.assoc, hα]
       exact (yoneda.map_comp _ _).symm
     have e2 : ((BigFppfOver.toScheme B S hS).map β).appTop t =
@@ -232,15 +237,16 @@ flatness over `h_W` by Stacks 0539, and a flat module is torsion free on every s
 theorem isTorsionFreeOver_of_injective_smul_of_valuationRing {R : Type u} [CommRing R]
     [IsDomain R] [ValuationRing R] {W : BigFppfOver B S hS}
     (e : (BigFppfOver.toScheme B S hS).obj W ≅ Spec (CommRingCat.of R))
-    {X : AlgebraicSpaces B S hS} (f : X ⟶ schemeSpace W) (H : Modules.{u, u} B S hS X.1 X.2)
+    {X : AlgebraicSpaces B S hS} (f : X ⟶
+        schemeSpace W) (H : Modules.{u, u} B S hS X.obj X.property)
     (hqc : H.IsQuasicoherentOnSite)
-    (hH : ∀ (V : SmallEtale B S hS X.1) (β : (SmallEtale.toOver B S hS X.1).obj V ⟶ W),
-      V.1.hom ≫ f.hom = yoneda.map β → ∀ t : Γ((BigFppfOver.toScheme B S hS).obj W, ⊤),
+    (hH : ∀ (V : SmallEtale B S hS X.obj) (β : (SmallEtale.toOver B S hS X.obj).obj V ⟶ W),
+      V.obj.hom ≫ f.hom = yoneda.map β → ∀ t : Γ((BigFppfOver.toScheme B S hS).obj W, ⊤),
         t ≠ 0 → Function.Injective fun m : H.val.obj (op V) =>
           (show (Stacks.SheafOfModules.Tensor.ringSheaf
-              (smallEtaleRingedSite B S hS X.1 X.2).O).obj.obj (op V) from
+              (smallEtaleRingedSite B S hS X.obj X.property).O).obj.obj (op V) from
             ((BigFppfOver.toScheme B S hS).map β).appTop t) • m) :
-    IsTorsionFreeOver B S hS X.2 f.hom H := by
+    IsTorsionFreeOver B S hS X.property f.hom H := by
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj W) := IsAffine.of_isIso e.hom
   exact IsFlatOver.isTorsionFreeOver
     (isFlatOver_of_isTorsionFreeOver_restrictToChart_of_valuationRing e f H hqc

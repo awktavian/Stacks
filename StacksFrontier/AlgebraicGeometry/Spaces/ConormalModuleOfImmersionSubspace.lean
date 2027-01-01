@@ -92,9 +92,9 @@ immersion.
 This is what lets `AlgebraicGeometry.Space.immersionConormalModule` be written at the
 inclusion of a closed subspace. -/
 theorem isImmersion_subspaceInclusion (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.1) :
+    (Z : ClosedSubspaces B S hS X.obj) :
     IsImmersion B S hS (subspaceInclusion B S hS X Z).hom :=
-  isImmersion_of_isClosedImmersion B S hS Z.2.2
+  isImmersion_of_isClosedImmersion B S hS Z.property.2
 
 /-- **The conormal module of a closed subspace is the conormal module of its inclusion read as an
 immersion.**  For a closed subspace `Z ⊆ X` the conormal module `𝒞_{Z/X}` of
@@ -111,7 +111,7 @@ The immersion hypothesis is taken as an argument rather than discharged so that 
 available at whichever proof of it a consumer already holds; the canonical one is
 `AlgebraicGeometry.Space.isImmersion_subspaceInclusion`. -/
 noncomputable def conormalModuleOfImmersionSubspaceIso (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.1)
+    (Z : ClosedSubspaces B S hS X.obj)
     (hi : IsImmersion B S hS (subspaceInclusion B S hS X Z).hom) :
     conormalModule B S hS X Z ≅
       immersionConormalModule B S hS (subspaceInclusion B S hS X Z) hi :=

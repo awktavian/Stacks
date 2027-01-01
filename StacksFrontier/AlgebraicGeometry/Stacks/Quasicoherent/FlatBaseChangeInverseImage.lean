@@ -107,7 +107,7 @@ the comparison: on each small étale object both are the image of one arrow of `
 theorem restrictionPushforwardComparison_comp_app {𝒳 : Type v} [Category.{w} 𝒳]
     (p : 𝒳 ⥤ BigFppfOver B S hS) (hp : p.IsFiberedInGroupoids) {x y : 𝒳} (φ : x ⟶ y)
     {A : Type*} [Category* A] {A' : Type*} [Category* A'] (F : 𝒳ᵒᵖ ⥤ A) (H : A ⥤ A')
-    (W : (SmallEtale E (p.obj y).left.1 (contains_base B E h S hS p y))ᵒᵖ) :
+    (W : (SmallEtale E (p.obj y).left.obj (contains_base B E h S hS p y))ᵒᵖ) :
     (restrictionPushforwardComparison B E h S hS p hp φ (F ⋙ H)).app W =
       H.map ((restrictionPushforwardComparison B E h S hS p hp φ F).app W) :=
   rfl
@@ -126,7 +126,7 @@ square for the pullback comparisons and for sections in a universe above `u + 1`
 mate, read on sections, and the universe restriction is removed by lifting the sections. -/
 theorem restrictionPushforwardComparison_inverseImageIso_apply {y' y : 𝒳} (ψ : y' ⟶ y)
     (F : Sheaf (associatedTopology B S hS q (etaleTopology B)) (Type m))
-    (W : (SmallEtale E (q.obj (f.obj y)).left.1 (contains_base B E h S hS q (f.obj y)))ᵒᵖ)
+    (W : (SmallEtale E (q.obj (f.obj y)).left.obj (contains_base B E h S hS q (f.obj y)))ᵒᵖ)
     (n : (restrictToSmallEtale B E h S hS (f ⋙ q) hp y (f.op ⋙ F.obj)).obj W) :
     letI : (f ⋙ q).IsFibered := hp.isFibered
     letI : q.IsFibered := hq.isFibered
@@ -148,8 +148,8 @@ theorem restrictionPushforwardComparison_inverseImageIso_apply {y' y : 𝒳} (ψ
   have thm := restrictionInverseImageComparison_comp_inverseImageIso B E h S hS q hq f hp hf
     ψ Fup
   let b := smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS (f ⋙ q) ψ)
-  let Jy := SmallEtale.topology E (q.obj (f.obj y)).left.1 (contains_base B E h S hS q (f.obj y))
-  let Jy' := SmallEtale.topology E (q.obj (f.obj y')).left.1
+  let Jy := SmallEtale.topology E (q.obj (f.obj y)).left.obj (contains_base B E h S hS q (f.obj y))
+  let Jy' := SmallEtale.topology E (q.obj (f.obj y')).left.obj
     (contains_base B E h S hS q (f.obj y'))
   let : b.IsContinuous Jy Jy' :=
     smallEtaleBaseChange_isContinuous E (smallEtaleBaseMorphism B E h S hS (f ⋙ q) ψ)
@@ -213,7 +213,7 @@ inverse image `f⁻¹G` along `ψ`, followed by the identification of Stacks 075
 agrees on sections with that identification at `y` followed by the comparison for `G` along
 `f ψ`. -/
 theorem restrictModulePushforwardComparison_inverseImageIso_apply {y' y : 𝒳} (ψ : y' ⟶ y)
-    (W : (SmallEtale E (q.obj (f.obj y)).left.1 (contains_base B E h S hS q (f.obj y)))ᵒᵖ)
+    (W : (SmallEtale E (q.obj (f.obj y)).left.obj (contains_base B E h S hS q (f.obj y)))ᵒᵖ)
     (n : (restrictModuleToSmallEtale B E h S hS (f ⋙ q) hp y (etaleTopology B)
       (etaleTopology_le_topology B)
       ((modulePresheafPullback.{u, v, w, v', w', m} B S hS q hq f hp).obj G)).obj W) :

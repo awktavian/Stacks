@@ -343,10 +343,10 @@ public instance isLocallySurjective_pullbackSectionsComparison (F : S.Modules) :
     intro i
     obtain ⟨⟨V, U, hVU, hspan⟩⟩ := i
     have hX : (⊤ : ((toScheme B S hS).obj (openSubObj B S hS T V)).Opens) ≤
-        (openSubObj B S hS T V).obj.hom.hom ⁻¹ᵁ U := fun w _ => hVU w.2
+        (openSubObj B S hS T V).obj.hom.hom ⁻¹ᵁ U := fun w _ => hVU w.property
     have hr : Set.range ⇑(openSubObj B S hS T V).obj.hom.hom ⊆ (U : Set S) := by
       rintro z ⟨w, rfl⟩
-      exact hVU w.2
+      exact hVU w.property
     obtain ⟨x, hx⟩ := mem_range_app_pullbackSectionsComparison_of_mem_span B S hS F
       (homOfRangeLe B S hS U hr) hX
       (openSubSections_mem_span T.obj.hom.hom F V U hVU hX hspan)
@@ -622,7 +622,7 @@ public theorem range_openSubObj_hom_subset (T : SmallEtale B S hS)
     {V : T.obj.left.obj.Opens} {U : S.Opens} (hVU : V ≤ T.obj.hom.hom ⁻¹ᵁ U) :
     Set.range ⇑(openSubObj B S hS T V).obj.hom.hom ⊆ (U : Set S) := by
   rintro z ⟨w, rfl⟩
-  exact hVU w.2
+  exact hVU w.property
 
 /-- **The source of the transpose.**  The pullback presheaf of the small étale site, read as a
 presheaf of modules on the small Zariski site of the underlying scheme of `T`. -/

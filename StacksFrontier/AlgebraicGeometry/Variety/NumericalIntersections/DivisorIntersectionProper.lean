@@ -93,7 +93,7 @@ public theorem intersectionNumber_eq_of_isEffectiveCartierDivisor
     (k : Type u) [Field k] {X Z : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f]
     (i : Z ⟶ X) [IsClosedImmersion i] (d : ℕ)
     (hd : topologicalKrullDim Z ≤ (d + 1 : ℕ)) (L : Fin (d + 1) → X.Modules)
-    [∀ t, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L t)]
+    [∀ t, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L t)]
     (Dv : Z.IdealSheafData) [hDv : IsEffectiveCartierDivisor Dv]
     (hdD : topologicalKrullDim Dv.subscheme ≤ d)
     (hL : (Scheme.Modules.pullback i).obj (L 0) ≅ (invertibleSheaf Dv : Z.Modules)) :
@@ -143,7 +143,7 @@ public theorem intersectionNumber_eq_of_isEffectiveCartierDivisor'
     (k : Type u) [Field k] {X Z : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f]
     (i : Z ⟶ X) [IsClosedImmersion i] (d : ℕ)
     (hd : topologicalKrullDim Z ≤ (d + 1 : ℕ)) (L : Fin (d + 1) → X.Modules)
-    [∀ t, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L t)]
+    [∀ t, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L t)]
     (Dv : Z.IdealSheafData) [hDv : IsEffectiveCartierDivisor Dv]
     (hL : (Scheme.Modules.pullback i).obj (L 0) ≅ (invertibleSheaf Dv : Z.Modules)) :
     intersectionNumber k f i (d + 1) hd L =

@@ -122,30 +122,30 @@ public theorem generate_pullback_functorPullback_mem
   obtain ⟨β, hβ⟩ : ∃ β : 𝒱.I₀ → K₁, ∀ j, ∃ e : B.inclusion.obj (𝒱.X j) ≅ V (β j),
       e.hom ≫ q (β j) = B.inclusion.map (𝒱.f j) := htaut.2
   have hAfin : Finite (Set.range α) := (Set.finite_range α).to_subtype
-  have haffE : ∀ a : Set.range α, IsAffine (B.inclusion.obj (𝒱.X a.1)) := by
+  have haffE : ∀ a : Set.range α, IsAffine (B.inclusion.obj (𝒱.X a.val)) := by
     intro a
-    obtain ⟨e, _⟩ := hβ a.1
-    have : IsAffine (V (β a.1)) := hVaff _
+    obtain ⟨e, _⟩ := hβ a.val
+    have : IsAffine (V (β a.val)) := hVaff _
     exact IsAffine.of_isIso e.hom
-  have hfpE : ∀ a : Set.range α, FinitePresentation (B.inclusion.map (𝒱.f a.1)) := by
+  have hfpE : ∀ a : Set.range α, FinitePresentation (B.inclusion.map (𝒱.f a.val)) := by
     intro a
-    obtain ⟨e, he⟩ := hβ a.1
-    obtain ⟨_, _, _⟩ := hqfp (β a.1)
+    obtain ⟨e, he⟩ := hβ a.val
+    obtain ⟨_, _, _⟩ := hqfp (β a.val)
     rw [← he]
     exact ⟨inferInstance, inferInstance, inferInstance⟩
   have hstdE : AlgebraicGeometry.IsStandardHCovering
-      (fun a : Set.range α ↦ B.inclusion.map (𝒱.f a.1)) := by
+      (fun a : Set.range α ↦ B.inclusion.map (𝒱.f a.val)) := by
     obtain ⟨𝒲, h𝒲, ⟨ψ⟩⟩ := hstd.2.2.2
     refine ⟨hAfin, haffE, hfpE, 𝒲, h𝒲, ⟨ψ.comp ?_⟩⟩
     exact { s₀ := fun k ↦ ⟨α k, ⟨k, rfl⟩⟩
             h₀ := fun k ↦ (hα k).choose.hom
             w₀ := fun k ↦ (hα k).choose_spec }
-  have hhE : IsHCovering (fun a : Set.range α ↦ B.inclusion.obj (𝒱.X a.1))
-      (fun a : Set.range α ↦ B.inclusion.map (𝒱.f a.1)) := hstdE.isHCovering
+  have hhE : IsHCovering (fun a : Set.range α ↦ B.inclusion.obj (𝒱.X a.val))
+      (fun a : Set.range α ↦ B.inclusion.map (𝒱.f a.val)) := hstdE.isHCovering
   have hEcov : IsCovering B S hS
       ⟨T, { I₀ := Set.range α
-            X := fun a ↦ ⟨Over.mk (𝒱.f a.1 ≫ T.obj.hom), haffE a⟩
-            f := fun a ↦ ObjectProperty.homMk (Over.homMk (𝒱.f a.1)) }⟩ := by
+            X := fun a ↦ ⟨Over.mk (𝒱.f a.val ≫ T.obj.hom), haffE a⟩
+            f := fun a ↦ ObjectProperty.homMk (Over.homMk (𝒱.f a.val)) }⟩ := by
     refine ⟨⟨hhE, ?_⟩, hstdE⟩
     have hle : #(Set.range α) ≤ #𝒱.I₀ := Cardinal.mk_le_of_injective Subtype.val_injective
     exact hle.trans h𝒱.2
@@ -193,10 +193,10 @@ private theorem exists_isCovering_isAffine (B : BigHSite.{u}) (T : B.Schemes) :
     change IsAffine (Spec (O.affineOpenCover.X i))
     exact isAffine_Spec _
   have hE' (i : E'.I₀) : IsOpenImmersion (E'.f i) ∧ IsAffine (E'.X i) := by
-    obtain ⟨j, hX, hf⟩ := Presieve.ofArrows_surj E.f _ i.2
-    have h : IsAffine i.1.1 := hX ▸ hEaff j
+    obtain ⟨j, hX, hf⟩ := Presieve.ofArrows_surj E.f _ i.property
+    have h : IsAffine i.val.1 := hX ▸ hEaff j
     have : IsOpenImmersion (eqToHom hX.symm) := inferInstance
-    exact ⟨by change IsOpenImmersion i.1.2; rw [hf]; infer_instance, h⟩
+    exact ⟨by change IsOpenImmersion i.val.2; rw [hf]; infer_instance, h⟩
   have hopen := fun i ↦ (hE' i).1
   have hcover : ∀ x : O, ∃ i, x ∈ Set.range (E'.f i) := by
     intro x
@@ -214,7 +214,7 @@ private theorem exists_isCovering_isAffine (B : BigHSite.{u}) (T : B.Schemes) :
         exact ⟨hcover, hopen⟩ }
   have hV : IsHCovering V.X V.f := ⟨fun _ ↦ inferInstance, IsPHCovering.of_openCover V⟩
   have hsmall : ∀ i, (V.X i).size < B.cutoff :=
-    fun i ↦ Scheme.size_lt_of_isOpenImmersion (V.f i) T.2
+    fun i ↦ Scheme.size_lt_of_isOpenImmersion (V.f i) T.property
   let W : PreZeroHypercover.{u + 1} T :=
     { I₀ := V.I₀
       X i := ⟨V.X i, hsmall i⟩

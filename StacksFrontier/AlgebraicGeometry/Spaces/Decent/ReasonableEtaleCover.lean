@@ -115,7 +115,7 @@ theorem exists_boundedEtaleCover_of_isReasonableSpace
     isLocallySurjective_of_surjective_etale B S hS f hfS hfE
   have hdesc : (Sigma.desc fun i ↦ yoneda.map (j i) ≫ f) = coprodYonedaDesc W U j ≫ f := by
     refine Sigma.hom_ext _ _ fun i ↦ ?_
-    rw [Sigma.ι_desc, coprodYonedaDesc, ← Category.assoc, Sigma.ι_desc]
+    rw [Sigma.ι_comp_desc, coprodYonedaDesc, ← Category.assoc, Sigma.ι_comp_desc]
   rw [hdesc]
   exact Presheaf.isLocallySurjective_comp _ _ _
 
@@ -207,11 +207,11 @@ theorem isReasonableSpace_of_boundedEtaleCover
     fun y ↦ (hopen y).mem_nhds (hρmem y)
   -- Their coproduct maps onto the chart by a surjective flat morphism.
   set Wf : {y : (BigFppfOver.toScheme B S hS).obj U // y ∈ t} → BigFppfOver B S hS :=
-    fun l ↦ W l.1
+    fun l ↦ W l.val
   set ρsig : BigFppfOver.sigmaObj B S hS Wf ⟶ U :=
-    Cofan.IsColimit.desc (BigFppfOver.isColimit_sigmaCofan B S hS Wf) fun l ↦ ρ l.1
-  have hfac : ∀ l, BigFppfOver.sigmaIncl B S hS Wf l ≫ ρsig = ρ l.1 := fun l ↦
-    Cofan.IsColimit.fac (BigFppfOver.isColimit_sigmaCofan B S hS Wf) (fun l ↦ ρ l.1) l
+    Cofan.IsColimit.desc (BigFppfOver.isColimit_sigmaCofan B S hS Wf) fun l ↦ ρ l.val
+  have hfac : ∀ l, BigFppfOver.sigmaIncl B S hS Wf l ≫ ρsig = ρ l.val := fun l ↦
+    Cofan.IsColimit.fac (BigFppfOver.isColimit_sigmaCofan B S hS Wf) (fun l ↦ ρ l.val) l
   have hincopen : ∀ l, _root_.AlgebraicGeometry.IsOpenImmersion
       ((BigFppfOver.toScheme B S hS).map (BigFppfOver.sigmaIncl B S hS Wf l)) := by
     intro l
@@ -233,7 +233,7 @@ theorem isReasonableSpace_of_boundedEtaleCover
         (Functor.relativelyRepresentable.map yoneda ρsig) hψ.rep)
       Wf (BigFppfOver.sigmaIncl B S hS Wf) hincopen hincsurj fun l ↦ ?_
     rw [← Category.assoc, ← Functor.map_comp, hfac l]
-    exact hρbnd l.1
+    exact hρbnd l.val
   -- The coproduct maps onto the chart, étale and hence flat, so the bound descends.
   let 𝒲 : ((BigFppfOver.toScheme B S hS).obj
       (BigFppfOver.sigmaObj B S hS Wf)).OpenCover :=
@@ -242,10 +242,10 @@ theorem isReasonableSpace_of_boundedEtaleCover
       hincsurj fun l ↦ hincopen l
   have hsigEt : Etale ((BigFppfOver.toScheme B S hS).map ρsig) := by
     refine IsZariskiLocalAtSource.of_openCover (𝒰 := 𝒲) fun l ↦ ?_
-    show Etale ((BigFppfOver.toScheme B S hS).map (BigFppfOver.sigmaIncl B S hS Wf l) ≫
+    change Etale ((BigFppfOver.toScheme B S hS).map (BigFppfOver.sigmaIncl B S hS Wf l) ≫
       (BigFppfOver.toScheme B S hS).map ρsig)
     rw [← Functor.map_comp, hfac l]
-    exact hρEt l.1
+    exact hρEt l.val
   have hsigSurj : Surjective ((BigFppfOver.toScheme B S hS).map ρsig) := by
     refine ⟨fun y ↦ ?_⟩
     obtain ⟨l, hl, x, hx⟩ := Set.mem_iUnion₂.mp (ht.ge (Set.mem_univ y))

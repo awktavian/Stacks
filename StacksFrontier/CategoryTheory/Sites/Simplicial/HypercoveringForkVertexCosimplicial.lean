@@ -8,6 +8,7 @@ public import StacksFrontier.CategoryTheory.Sites.Simplicial.AbelianCechDiagramR
 public import StacksFrontier.CategoryTheory.Sites.Simplicial.AugmentationCechTransitionInverseImage
 public import StacksFrontier.CategoryTheory.Sites.Simplicial.CartesianSections
 public import StacksFrontier.CategoryTheory.Sites.Simplicial.HypercoveringLocalizationTransition
+public import Mathlib.Algebra.Category.Grp.FilteredColimits
 
 /-!
 # The fork vertices of a simplicial semi-representable object, cosimplicially
@@ -298,7 +299,7 @@ theorem pushPullTransition_componentPushPullSheafHomIso {m n : SimplexCategory} 
         ((situation J K).componentTopology n) ((situation J K).componentTopology m) J
         (componentOverMap (K.map φ.op)) (componentOverForget (K.obj (op m)))
         (componentOverForget (K.obj (op n)))
-        (componentOverMap_isContinuous J K φ) imcc icm iccm icn iccn iuv
+        (componentOverMap_isContinuous J K φ) imcc icm iccm icn iccn
         (componentOverMap_comp_componentOverForget (K.map φ.op))).trans
       (relocalizationForgetPushforwardIso_eq J (K.map φ.op)
         ((situation J K).componentTopology n) (componentTopology_eq J K n)

@@ -7,6 +7,8 @@ public import StacksFrontier.AlgebraicGeometry.ResolutionsAndBounds.ExtVanishing
 public import StacksFrontier.AlgebraicGeometry.Variety.Smooth.Regular
 public import StacksFrontier.Algebra.Homology.DerivedCategory.TruncationLevelHomology
 public import StacksFrontier.CategoryTheory.Triangulated.OperationsOnFullSubcategories
+public import Mathlib.CategoryTheory.ObjectProperty.BinaryProductsClosure
+public import Mathlib.CategoryTheory.ObjectProperty.LimitsClosure
 
 /-!
 # A bounded complex with coherent cohomology on the spectrum of a field splits

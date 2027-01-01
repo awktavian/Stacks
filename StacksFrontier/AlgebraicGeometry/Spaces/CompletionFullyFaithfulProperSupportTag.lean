@@ -39,10 +39,6 @@ finite type over `Spec A`; neither separatedness nor quasi-compactness is used.
 
 open CategoryTheory CategoryTheory.Limits Opposite Stacks.Cohomology.SiteModules
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 universe u
 
 namespace AlgebraicGeometry.Space
@@ -74,19 +70,22 @@ theorem bijective_completionFunctor_map_and_fullyFaithful_of_isProperOver
     (f : X ⟶ schemeSpace (baseObject A B hA))
     (hf : IsLocallyOfFiniteType B (Spec (.of A)) hA f.hom) :
     letI := C1573.fact_isLocallyNoetherian_of_baseObject X f hf
-    (∀ (F G : CoherentModules.{u, u} B (Spec (.of A)) hA X.1 X.2)
+    (∀ (F G : CoherentModules.{u, u} B (Spec (.of A)) hA X.obj X.property)
       (hcl : IsClosed
-        (supportOfSheaf B (Spec (.of A)) hA X.1 ((SheafOfModules.toSheaf _).obj F.obj) ∩
-          supportOfSheaf B (Spec (.of A)) hA X.1 ((SheafOfModules.toSheaf _).obj G.obj))),
-      IsProperOver B (Spec (.of A)) hA X.2 (schemeSpace (baseObject A B hA)).2 f.hom hf _ hcl →
-      Function.Bijective ((completionFunctor B (Spec (.of A)) hA X.1 X.2
-        (C1573.baseIdealSubmodule X.1 X.2 I)
-        (C1573.isQuasicoherentOnSite_baseIdealSubmodule (X := X.1) (hX := X.2) I)).map
+        (supportOfSheaf B (Spec (.of A)) hA X.obj ((SheafOfModules.toSheaf _).obj F.obj) ∩
+          supportOfSheaf B (Spec (.of A)) hA X.obj ((SheafOfModules.toSheaf _).obj G.obj))),
+      IsProperOver B (Spec (.of A)) hA X.property (schemeSpace (baseObject A B hA)).property f.hom
+          hf _ hcl →
+      Function.Bijective ((completionFunctor B (Spec (.of A)) hA X.obj X.property
+        (C1573.baseIdealSubmodule X.obj X.property I)
+        (C1573.isQuasicoherentOnSite_baseIdealSubmodule (X := X.obj) (hX := X.property) I)).map
           (X := F) (Y := G))) ∧
-    Nonempty (completionFunctorProperOver B (Spec (.of A)) hA X.1
-      (schemeSpace (baseObject A B hA)).1 X.2 (schemeSpace (baseObject A B hA)).2 f.hom hf
-      (C1573.baseIdealSubmodule X.1 X.2 I)
-      (C1573.isQuasicoherentOnSite_baseIdealSubmodule (X := X.1) (hX := X.2) I)).FullyFaithful :=
+    Nonempty (completionFunctorProperOver B (Spec (.of A)) hA X.obj
+      (schemeSpace (baseObject A B hA)).obj X.property
+          (schemeSpace (baseObject A B hA)).property f.hom hf
+      (C1573.baseIdealSubmodule X.obj X.property I)
+      (C1573.isQuasicoherentOnSite_baseIdealSubmodule (X := X.obj) (hX := X.property)
+          I)).FullyFaithful :=
   ⟨fun F G hcl hp => C1573.bijective_completionFunctor_map_of_isProperOver X I f hf F G hcl hp,
     ⟨C1573.completionFunctorProperOverFullyFaithful X I f hf⟩⟩
 

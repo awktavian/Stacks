@@ -71,7 +71,7 @@ theorem isRegularLocalRing_and_isZero_of_normalizedBlowUpSeq_of_isModification (
     (hseq : NormalizedBlowUpSeq S W g) :
     (∀ w : W, IsClosed ({w} : Set W) → IsRegularLocalRing (W.presheaf.stalk w)) ∧
       IsZero (structureSheafH1 W) := by
-  have : IsNoetherianRing A := hNagata.1
+  have : IsNoetherianRing A := hNagata.isNoetherianRing
   have : IsIntegral S := hp.source_isIntegral
   have : IsProper p := hp.isProper
   have : IsLocallyNoetherian (Spec (.of A)) := isLocallyNoetherian_Spec.mpr inferInstance
@@ -121,7 +121,7 @@ theorem definesRationalSingularity_of_isResolution_of_isZero_structureSheafH1 (A
     [CommRing A] [IsLocalRing A] [IsNormalDomain A] (hNagata : IsNagataRing A)
     (hdim : ringKrullDim A = 2) {X : Scheme.{u}} (f : X ⟶ Spec (.of A)) (hf : IsResolution f)
     (hH : IsZero (structureSheafH1 X)) : DefinesRationalSingularity A := by
-  have : IsNoetherianRing A := hNagata.1
+  have : IsNoetherianRing A := hNagata.isNoetherianRing
   intro X' hX' f' hf'
   have : IsIntegral X := hf.1.source_isIntegral
   have : IsIntegral X' := hf'.source_isIntegral
@@ -156,9 +156,8 @@ theorem definesRationalSingularity_of_isResolution_of_isZero_structureSheafH1 (A
     { domain := f ⁻¹ᵁ U
       dense_domain := (f ⁻¹ᵁ U).isOpen.dense hne
       hom := (f ∣_ U) ≫ inv (f' ∣_ U) ≫ (f' ⁻¹ᵁ U).ι }
-  have : φ.IsOver (Spec (.of A)) := by
-    change Scheme.Hom.IsOver φ.hom (Spec (.of A))
-    rw [Scheme.Hom.isOver_iff]
+  have : φ.IsOver (X ↘ Spec (.of A)) (X' ↘ Spec (.of A)) := by
+    refine ⟨?_⟩
     change ((f ∣_ U) ≫ inv (f' ∣_ U) ≫ (f' ⁻¹ᵁ U).ι) ≫ f' = (f ⁻¹ᵁ U).ι ≫ f
     rw [Category.assoc, Category.assoc, ← morphismRestrict_ι, IsIso.inv_hom_id_assoc,
       morphismRestrict_ι]

@@ -74,7 +74,7 @@ public theorem coe_ofGrading {n : ℕ} (y : A.sectionPieces U n) :
 degree-`n` component. -/
 public theorem of_component {n : ℕ} (a : A.grading U n) :
     DirectSum.of (A.sectionPieces U) n ((a : A.sectionRing U) n) = (a : A.sectionRing U) := by
-  obtain ⟨y, hy⟩ := a.2
+  obtain ⟨y, hy⟩ := a.property
   rw [← hy, DirectSum.of_eq_same]
 
 /-- The degree-`n` part of the section ring is the module of degree-`n` homogeneous sections, as

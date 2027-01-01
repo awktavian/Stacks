@@ -164,7 +164,7 @@ private theorem isIso_normalization_of_isNormal (Y : Scheme.{u})
   obtain ⟨s, hs, -⟩ := Scheme.existsUnique_lift_normalization hY (𝟙 Y) (by simp)
   obtain ⟨_, _, huniq⟩ := Scheme.existsUnique_lift_normalization hY
     (Scheme.normalization Y hY)
-    (fun η => (Y.isBirational_normalization hY).bijOn.mapsTo η.2)
+    (fun η => (Y.isBirational_normalization hY).bijOn.mapsTo η.property)
   exact ⟨⟨s, (huniq _ (by simp only [Category.assoc, hs, Category.comp_id])).trans
     (huniq (𝟙 _) (by simp)).symm, hs⟩⟩
 
@@ -209,7 +209,7 @@ private theorem finite_irreducibleComponents_open {Y : Scheme.{u}}
   cases isEmpty_or_nonempty U with
   | inl hU =>
     have : IsEmpty (irreducibleComponents U) :=
-      ⟨fun C => isEmptyElim C.2.1.nonempty.some⟩
+      ⟨fun C => isEmptyElim C.property.1.nonempty.some⟩
     exact Set.toFinite _
   | inr hU =>
     have : IrreducibleSpace U := by

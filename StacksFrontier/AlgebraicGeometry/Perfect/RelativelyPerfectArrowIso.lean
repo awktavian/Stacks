@@ -42,6 +42,10 @@ sense of Stacks 0DI0 transports across `φ`.
 * [Stacks Project, Lemma 36.35.9 (Tag 0DI8)](https://stacks.math.columbia.edu/tag/0DI8)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits StrictlyPerfect
@@ -176,10 +180,12 @@ ringed spaces. -/
 theorem isPerfectRelativeTo_arrowIso_iff [Flat f] [LocallyOfFinitePresentation f] [Flat f']
     [LocallyOfFinitePresentation f'] [CompactSpace X.carrier]
     (E : DerivedCategory (OXMod.{u, u} X'.toRingedSpace)) :
-    f.IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _)
+    f.IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+        (RingedSpace.inverseImage S.toRingedSpace f.base))
         ((derivedPullback (arrowLeftIso f f' φ).hom).obj E) ↔
       f'.IsPerfectRelativeTo
-        (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _) E :=
+        (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+          (RingedSpace.inverseImage S'.toRingedSpace f'.base)) E :=
   isPerfectRelativeTo_derivedPullback_iso_iff f f' (arrowLeftIso f f' φ)
     (arrowInverseImageIso f f' φ) E (derivedMatchingIso f f' φ E)
 
@@ -211,11 +217,13 @@ theorem isPerfectRelativeTo_isoSpec_iff_unconditional (g : X ⟶ S) [IsAffine X]
     [Flat g] [LocallyOfFinitePresentation g] [Flat (Spec.map g.appTop)]
     [LocallyOfFinitePresentation (Spec.map g.appTop)] [CompactSpace X.carrier]
     (E : DerivedCategory (OXMod.{u, u} (Spec Γ(X, ⊤)).toRingedSpace)) :
-    g.IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _)
+    g.IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+        (RingedSpace.inverseImage S.toRingedSpace g.base))
         ((derivedPullback (Scheme.forgetToRingedSpace.mapIso X.isoSpec).hom).obj E) ↔
       (Spec.map g.appTop).IsPerfectRelativeTo
-        (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _) E := by
-  rw [← arrowLeftIso_ringedArrowIsoSpec g]
+        (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+          (RingedSpace.inverseImage (Spec Γ(S, ⊤)).toRingedSpace (Spec.map g.appTop).base)) E := by
+  simp only [← arrowLeftIso_ringedArrowIsoSpec g]
   exact isPerfectRelativeTo_arrowIso_iff g (Spec.map g.appTop) (ringedArrowIsoSpec g) E
 
 end AlgebraicGeometry.Scheme.Hom

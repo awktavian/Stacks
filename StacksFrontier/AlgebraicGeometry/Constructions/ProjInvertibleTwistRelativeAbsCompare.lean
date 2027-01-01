@@ -43,8 +43,7 @@ universe u
 
 namespace Stacks.AlgebraicGeometry.RelativeInvertibleTwist
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
-attribute [local instance_reducible] ProjectiveSpectrum.top
+attribute [local implicit_reducible] AlgebraicGeometry.Proj
 
 variable {S : Scheme.{u}} (L : S.Modules)
   [Stacks.SheafOfModules.IsInvertible S.sheaf.obj S.ringCatSheaf.property L]

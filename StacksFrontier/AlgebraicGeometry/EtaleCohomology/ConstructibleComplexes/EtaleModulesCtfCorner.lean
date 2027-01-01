@@ -135,12 +135,12 @@ theorem mul_mul_eq_of_central (a : Λ) : e * a * e = e * a := by
   rw [mul_assoc, hc, ← mul_assoc, he.eq]
 
 /-- The idempotent `e` acts as the identity on the left of its corner. -/
-theorem mul_corner (s : he.Corner) : e * s.1 = s.1 :=
-  ((Subsemigroup.mem_corner_iff he).1 s.2).1
+theorem mul_corner (s : he.Corner) : e * s.val = s.val :=
+  ((Subsemigroup.mem_corner_iff he).1 s.property).1
 
 /-- The idempotent `e` acts as the identity on the right of its corner. -/
-theorem corner_mul (s : he.Corner) : s.1 * e = s.1 :=
-  ((Subsemigroup.mem_corner_iff he).1 s.2).2
+theorem corner_mul (s : he.Corner) : s.val * e = s.val :=
+  ((Subsemigroup.mem_corner_iff he).1 s.property).2
 
 include hc in
 /-- **The ring homomorphism onto the corner** of a central idempotent: `λ ↦ eλ = eλe`. -/
@@ -155,20 +155,20 @@ def cornerRingHom : Λ →+* he.Corner where
     rw [mul_add, add_mul])
 
 /-- The underlying element of `cornerRingHom he hc a` is `e a`. -/
-theorem cornerRingHom_val (a : Λ) : (cornerRingHom he hc a).1 = e * a :=
+theorem cornerRingHom_val (a : Λ) : (cornerRingHom he hc a).val = e * a :=
   mul_mul_eq_of_central he hc a
 
 /-- `cornerRingHom` is the identity on elements of the corner. -/
-theorem cornerRingHom_corner (s : he.Corner) : cornerRingHom he hc s.1 = s :=
-  Subtype.ext (show e * s.1 * e = s.1 by rw [mul_corner, corner_mul])
+theorem cornerRingHom_corner (s : he.Corner) : cornerRingHom he hc s.val = s :=
+  Subtype.ext (show e * s.val * e = s.val by rw [mul_corner, corner_mul])
 
 /-- The ring homomorphism onto the corner is surjective. -/
 theorem cornerRingHom_surjective : Function.Surjective (cornerRingHom he hc) :=
-  fun s => ⟨s.1, cornerRingHom_corner he hc s⟩
+  fun s => ⟨s.val, cornerRingHom_corner he hc s⟩
 
 /-- The corner of a finite ring is finite. -/
 instance corner_finite [Finite Λ] : Finite he.Corner :=
-  Finite.of_injective (fun s : he.Corner => s.1) Subtype.val_injective
+  Finite.of_injective (fun s : he.Corner => s.val) Subtype.val_injective
 
 include hc in
 /-- An integer killing `eΛ` is zero in the corner: for the primary idempotent `e_ℓ` of a finite
@@ -216,27 +216,28 @@ def cornerSubmodule (M : Type*) [AddCommGroup M] [Module Λ M] : Submodule Λ M 
 /-- The fixed part `eM` is a module over the corner `eΛ`. -/
 instance cornerSubmodule.module (M : Type*) [AddCommGroup M] [Module Λ M] :
     Module he.Corner (cornerSubmodule hc M) where
-  smul s m := ⟨s.1 • m.1, show e • s.1 • m.1 = s.1 • m.1 by rw [smul_smul, mul_corner he]⟩
-  one_smul m := Subtype.ext m.2
-  mul_smul s t m := Subtype.ext (mul_smul s.1 t.1 m.1)
-  smul_zero s := Subtype.ext (smul_zero s.1)
-  smul_add s m n := Subtype.ext (smul_add s.1 m.1 n.1)
-  add_smul s t m := Subtype.ext (add_smul s.1 t.1 m.1)
-  zero_smul m := Subtype.ext (zero_smul Λ m.1)
+  smul s m := ⟨s.val • m.val,
+      show e • s.val • m.val = s.val • m.val by rw [smul_smul, mul_corner he]⟩
+  one_smul m := Subtype.ext m.property
+  mul_smul s t m := Subtype.ext (mul_smul s.val t.val m.val)
+  smul_zero s := Subtype.ext (smul_zero s.val)
+  smul_add s m n := Subtype.ext (smul_add s.val m.val n.val)
+  add_smul s t m := Subtype.ext (add_smul s.val t.val m.val)
+  zero_smul m := Subtype.ext (zero_smul Λ m.val)
 
 /-- The action of the corner on `eM` is the action of its underlying element of `Λ`. -/
 theorem cornerSubmodule.smul_val {M : Type*} [AddCommGroup M] [Module Λ M] (s : he.Corner)
-    (m : cornerSubmodule hc M) : (s • m).1 = s.1 • m.1 :=
+    (m : cornerSubmodule hc M) : (s • m).val = s.val • m.val :=
   rfl
 
 /-- **The `eΛ`-module `eM`** of a `Λ`-module `M`, functorially. -/
 def cornerModule : ModuleCat.{v} Λ ⥤ ModuleCat.{v} he.Corner where
   obj M := ModuleCat.of he.Corner (cornerSubmodule hc M)
   map {M N} f := ModuleCat.ofHom
-    { toFun := fun m => ⟨f m.1, show e • f m.1 = f m.1 by
-        rw [← LinearMap.map_smul, show e • m.1 = m.1 from m.2]⟩
-      map_add' := fun m n => Subtype.ext (map_add f.hom m.1 n.1)
-      map_smul' := fun s m => Subtype.ext (f.hom.map_smul s.1 m.1) }
+    { toFun := fun m => ⟨f m.val, show e • f m.val = f m.val by
+        rw [← LinearMap.map_smul, show e • m.val = m.val from m.property]⟩
+      map_add' := fun m n => Subtype.ext (map_add f.hom m.val n.val)
+      map_smul' := fun s m => Subtype.ext (f.hom.map_smul s.val m.val) }
 
 /-- Restriction of scalars from the corner `eΛ` to `Λ`, along
 `Stacks.EtaleCohomology.cornerRingHom`: an `eΛ`-module is a `Λ`-module on which `e` acts as the
@@ -247,13 +248,13 @@ def cornerRestrict : ModuleCat.{v} he.Corner ⥤ ModuleCat.{v} Λ :=
 /-- The inclusion `eM ⟶ M`, as `Λ`-modules. -/
 def cornerModuleι : cornerModule.{v} he hc ⋙ cornerRestrict.{v} he hc ⟶ 𝟭 _ where
   app M := ModuleCat.ofHom (X := (cornerRestrict he hc).obj ((cornerModule he hc).obj M)) (Y := M)
-    { toFun := fun m => (m : cornerSubmodule hc M).1
+    { toFun := fun m => (m : cornerSubmodule hc M).val
       map_add' := fun _ _ => rfl
       map_smul' := fun a m => by
-        change (cornerRingHom he hc a).1 • (m : cornerSubmodule hc M).1 =
-          a • (m : cornerSubmodule hc M).1
-        rw [cornerRingHom_val, ← hc a, mul_smul, show e • (m : cornerSubmodule hc M).1 =
-          (m : cornerSubmodule hc M).1 from (m : cornerSubmodule hc M).2] }
+        change (cornerRingHom he hc a).val • (m : cornerSubmodule hc M).val =
+          a • (m : cornerSubmodule hc M).val
+        rw [cornerRingHom_val, ← hc a, mul_smul, show e • (m : cornerSubmodule hc M).val =
+          (m : cornerSubmodule hc M).val from (m : cornerSubmodule hc M).property] }
   naturality _ _ _ := rfl
 
 /-- The projection `M ⟶ eM`, `m ↦ e m`, as `Λ`-modules. -/
@@ -262,7 +263,7 @@ def cornerModuleπ : 𝟭 _ ⟶ cornerModule.{v} he hc ⋙ cornerRestrict.{v} he
     { toFun := fun m => (⟨e • m, show e • e • m = e • m by rw [smul_smul, he.eq]⟩ :
         cornerSubmodule hc M)
       map_add' := fun m n => Subtype.ext (smul_add e m n)
-      map_smul' := fun a m => Subtype.ext (show e • a • m = (cornerRingHom he hc a).1 • e • m by
+      map_smul' := fun a m => Subtype.ext (show e • a • m = (cornerRingHom he hc a).val • e • m by
         rw [cornerRingHom_val, smul_smul, smul_smul, mul_mul_eq_of_central he hc]) }
   naturality M N f := by
     ext m
@@ -271,10 +272,10 @@ def cornerModuleπ : 𝟭 _ ⟶ cornerModule.{v} he hc ⋙ cornerRestrict.{v} he
 /-- The counit `eN ⟶ N` for an `eΛ`-module `N`. -/
 def cornerModuleCounit : cornerRestrict.{v} he hc ⋙ cornerModule.{v} he hc ⟶ 𝟭 _ where
   app N := ModuleCat.ofHom (X := (cornerModule he hc).obj ((cornerRestrict he hc).obj N)) (Y := N)
-    { toFun := fun m => (m : cornerSubmodule hc ((cornerRestrict he hc).obj N)).1
+    { toFun := fun m => (m : cornerSubmodule hc ((cornerRestrict he hc).obj N)).val
       map_add' := fun _ _ => rfl
       map_smul' := fun s m => by
-        change cornerRingHom he hc s.1 • @id N m.1 = s • @id N m.1
+        change cornerRingHom he hc s.val • @id N m.val = s • @id N m.val
         rw [cornerRingHom_corner] }
   naturality _ _ _ := rfl
 
@@ -284,7 +285,7 @@ def cornerModuleUnit : 𝟭 _ ⟶ cornerRestrict.{v} he hc ⋙ cornerModule.{v} 
     { toFun := fun n => (⟨n, show cornerRingHom he hc e • (n : N) = n by
         rw [cornerRingHom_idem, one_smul]⟩ : cornerSubmodule hc ((cornerRestrict he hc).obj N))
       map_add' := fun _ _ => rfl
-      map_smul' := fun s n => Subtype.ext (show s • n = cornerRingHom he hc s.1 • n by
+      map_smul' := fun s n => Subtype.ext (show s • n = cornerRingHom he hc s.val • n by
         rw [cornerRingHom_corner]) }
   naturality _ _ _ := rfl
 
@@ -295,7 +296,7 @@ def cornerAdj : cornerModule.{v} he hc ⊣ cornerRestrict.{v} he hc :=
       counit := cornerModuleCounit he hc
       left_triangle := by
         ext M m
-        exact Subtype.ext m.2
+        exact Subtype.ext m.property
       right_triangle := by
         ext N n
         change cornerRingHom he hc e • @id N n = n
@@ -317,7 +318,7 @@ def cornerRestrictAdj : cornerRestrict.{v} he hc ⊣ cornerModule.{v} he hc :=
 /-- The inclusion `eM ⟶ M` followed by the projection `M ⟶ eM` is the identity. -/
 theorem cornerModuleι_π : cornerModuleι.{v} he hc ≫ cornerModuleπ.{v} he hc = 𝟙 _ := by
   ext M m
-  exact Subtype.ext m.2
+  exact Subtype.ext m.property
 
 /-- The projection `M ⟶ eM` followed by the inclusion `eM ⟶ M` is multiplication by `e`. -/
 theorem cornerModuleπ_ι :
@@ -357,7 +358,7 @@ theorem cornerModule_finite_projective (E : ModuleCat.{v} Λ) [hfin : Module.Fin
     have : Module.Finite Λ ((ModuleCat.restrictScalars (cornerRingHom he hc)).obj
       ((cornerModule.{v} he hc).obj E)) := this
     exact ModuleCat.finite_of_finite_restrictScalars (cornerRingHom he hc) _
-  · have : Small.{v} he.Corner := small_of_injective (f := fun s : he.Corner => s.1)
+  · have : Small.{v} he.Corner := small_of_injective (f := fun s : he.Corner => s.val)
       Subtype.val_injective
     have hE : Projective E := (IsProjective.iff_projective E).1 hproj
     have := Functor.preservesEpimorphisms_of_adjunction (cornerRestrictAdj.{v} he hc)
@@ -436,7 +437,7 @@ def sheafCornerπ : 𝟭 _ ⟶ sheafCorner.{v} he hc J ⋙ sheafCornerRestrict.{
 /-- The inclusion `eF ⟶ F` followed by the projection `F ⟶ eF` is the identity. -/
 theorem sheafCornerι_π : sheafCornerι.{v} he hc J ≫ sheafCornerπ.{v} he hc J = 𝟙 _ := by
   ext F U m
-  exact Subtype.ext m.2
+  exact Subtype.ext m.property
 
 /-- The projection `F ⟶ eF` followed by the inclusion `eF ⟶ F` is multiplication by `e`. -/
 theorem sheafCornerπ_ι :
@@ -598,7 +599,7 @@ def cornerComplexPartIso (i : ι) :
       NatTrans.mapHomologicalComplex (sheafCornerπ.{v} (he.idem i) (hc i) J) c)
     (by
       ext K n U m
-      exact Subtype.ext m.2)
+      exact Subtype.ext m.property)
     (by
       ext K n U m
       rfl)
@@ -620,7 +621,7 @@ for `i ≠ j`. -/
 theorem cornerComplexEndo_ortho (i j : ι) (hij : i ≠ j) :
     cornerComplexEndo.{v} J hc c i ≫ cornerComplexEndo.{v} J hc c j = 0 := by
   ext K n U m
-  show e j • e i • m = 0
+  change e j • e i • m = 0
   rw [smul_smul, he.ortho hij.symm, zero_smul]
 
 omit [DecidableEq ι] in
@@ -634,9 +635,9 @@ theorem cornerComplexEndo_sum :
     { toFun := fun t => (((t.app K).f n).hom.app U).hom m
       map_zero' := rfl
       map_add' := fun _ _ => rfl }
-  show φ (∑ i, cornerComplexEndo.{v} J hc c i) = m
+  change φ (∑ i, cornerComplexEndo.{v} J hc c i) = m
   rw [map_sum]
-  show ∑ i, e i • m = m
+  change ∑ i, e i • m = m
   rw [← Finset.sum_smul, he.complete, one_smul]
 
 /-- **A complete family of orthogonal central idempotents splits every complex.** For central

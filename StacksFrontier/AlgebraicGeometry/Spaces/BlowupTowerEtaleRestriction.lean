@@ -168,6 +168,13 @@ attribute [local instance] pointTopology
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
+/-- Limits of cospans of presheaves on the big fppf site (instance search times out
+without this shortcut). -/
+local instance (priority := high) hasPullback_presheaf_BlowupTowerEtaleRestriction
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-! ### The base change of a blowing up at a closed point -/
 
 /-- Replacing the bottom map `b` of a cartesian square by `b₂` with `e.hom ≫ b₂ = b` for an
@@ -215,11 +222,11 @@ theorem pointsMap_ι_reducedClosedSubspace_singleton {X : AlgebraicSpaces B S hS
 point `z` of `Z` maps to `z`. -/
 theorem pointsMap_preimage_closedPointSubspace {Z P : AlgebraicSpaces B S hS}
     {z : points B S hS Z.obj} {hz : IsClosed ({z} : Set (points B S hS Z.obj))} {p : P ⟶ Z}
-    (y : points B S hS ((closedPointSubspace B S hS z hz).1.preimage p.hom).toFunctor) :
+    (y : points B S hS ((closedPointSubspace B S hS z hz).val.preimage p.hom).toFunctor) :
     pointsMap B S hS P.obj p.hom
-        (pointsMap B S hS _ ((closedPointSubspace B S hS z hz).1.preimage p.hom).ι y) = z := by
+        (pointsMap B S hS _ ((closedPointSubspace B S hS z hz).val.preimage p.hom).ι y) = z := by
   have h := congrArg (fun k => pointsMap B S hS _ k y)
-    (Subfunctor.fromPreimage_ι (closedPointSubspace B S hS z hz).1 p.hom)
+    (Subfunctor.fromPreimage_ι (closedPointSubspace B S hS z hz).val p.hom)
   simp only [pointsMap_comp_apply] at h
   rw [← h]
   exact pointsMap_ι_reducedClosedSubspace_singleton z hz _
@@ -239,9 +246,9 @@ private theorem pointsMap_toSpaceHom_preimage_closedPointSubspace {Z P : Algebra
     {i : Fin n} {g : Z ⟶ D.space} {p : P ⟶ Z} {q : P ⟶ D.neighborhoodSpace i}
     (sq : IsPullback p q g (D.toSpaceHom i)) {z : points B S hS Z.obj}
     {hz : IsClosed ({z} : Set (points B S hS Z.obj))}
-    (y : points B S hS ((closedPointSubspace B S hS z hz).1.preimage p.hom).toFunctor) :
+    (y : points B S hS ((closedPointSubspace B S hS z hz).val.preimage p.hom).toFunctor) :
     pointsMap B S hS _ (D.toSpaceHom i).hom (pointsMap B S hS P.obj q.hom
-      (pointsMap B S hS _ ((closedPointSubspace B S hS z hz).1.preimage p.hom).ι y)) =
+      (pointsMap B S hS _ ((closedPointSubspace B S hS z hz).val.preimage p.hom).ι y)) =
         pointsMap B S hS Z.obj g.hom z := by
   have hwhom : p.hom ≫ g.hom = q.hom ≫ (D.toSpaceHom i).hom := by
     rw [← ObjectProperty.FullSubcategory.comp_hom, ← ObjectProperty.FullSubcategory.comp_hom,
@@ -257,7 +264,7 @@ theorem isEmpty_points_preimage_closedPointSubspace {Z P : AlgebraicSpaces B S h
     {hz : IsClosed ({z} : Set (points B S hS Z.obj))}
     (hzj : pointsMap B S hS Z.obj g.hom z = D.point j) :
     IsEmpty (points B S hS
-      ((closedPointSubspace B S hS z hz).1.preimage p.hom).toFunctor) := by
+      ((closedPointSubspace B S hS z hz).val.preimage p.hom).toFunctor) := by
   refine ⟨fun y => ?_⟩
   exact D.map_ne_point i j hij _
     ((D.pointsMap_toSpaceHom_preimage_closedPointSubspace sq y).trans hzj)
@@ -280,8 +287,8 @@ theorem exists_preimage_closedPointSubspace {Z P : AlgebraicSpaces B S hS} {i : 
     (hzi : pointsMap B S hS Z.obj g.hom z = D.point i) :
     ∃ (w : points B S hS P.obj) (hw : IsClosed ({w} : Set (points B S hS P.obj))),
       pointsMap B S hS P.obj q.hom w = D.neighborhoodPoint i ∧
-        (closedPointSubspace B S hS z hz).1.preimage p.hom =
-          (closedPointSubspace B S hS w hw).1 := by
+        (closedPointSubspace B S hS z hz).val.preimage p.hom =
+          (closedPointSubspace B S hS w hw).val := by
   classical
   have hCred : HasEtaleLocalProperty B S hS
       (reducedClosedSubspace B S hS Z.obj Z.property {z} hz).toFunctor
@@ -356,8 +363,9 @@ theorem exists_preimage_closedPointSubspace {Z P : AlgebraicSpaces B S hS} {i : 
     refine Set.eq_singleton_iff_unique_mem.2 ⟨⟨a₀, rfl⟩, ?_⟩
     rintro y ⟨a, rfl⟩
     exact congrArg _ (hbij.1 (hCsub _ _))
-  have hwclosed : IsClosed ({pointsMap B S hS _
-      ((reducedClosedSubspace B S hS Z.obj Z.property {z} hz).preimage p.hom).ι a₀} :
+  have hwclosed : IsClosed ({
+        pointsMap B S hS _
+          ((reducedClosedSubspace B S hS Z.obj Z.property {z} hz).preimage p.hom).ι a₀} :
       Set (points B S hS P.obj)) := by
     rw [← hrange]
     exact isClosed_range_pointsMap_of_isClosedImmersion B S hS P.property _ hAcl.2

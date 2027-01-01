@@ -73,16 +73,16 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 site of the target: the chart condition of `AlgebraicGeometry.Space.IsEtaleChart` is étaleness
 of every represented base change, which is what `AlgebraicGeometry.Space.IsEtale` asks for. -/
 def etaleChartOfIsEtale {X : AlgebraicSpaces B S hS} {U : BigFppfOver B S hS}
-    (a : yoneda.obj U ⟶ X.1) (ha : IsEtale B S hS a) : SmallEtale B S hS X.1 :=
+    (a : yoneda.obj U ⟶ X.obj) (ha : IsEtale B S hS a) : SmallEtale B S hS X.obj :=
   ⟨CostructuredArrow.mk a, (isEtale_iff_presheaf_of_yoneda B S hS a).1 ha⟩
 
 /-- An étale scheme chart `a` of `X` together with a factorization of `f : X ⟶ h_V` through a
 morphism `α : U ⟶ V` of the big fppf site, read as a commuting square of étale scheme charts of
 `f`: the chart `a` on the source, the identity chart of `V` on the target, joined by `α`. -/
 def etaleChartDiagramOfFactorization {V : BigFppfOver B S hS} {X : AlgebraicSpaces B S hS}
-    (f : X ⟶ schemeSpace V) {U : BigFppfOver B S hS} (a : yoneda.obj U ⟶ X.1)
+    (f : X ⟶ schemeSpace V) {U : BigFppfOver B S hS} (a : yoneda.obj U ⟶ X.obj)
     (ha : IsEtale B S hS a) (α : U ⟶ V) (hcomm : a ≫ f.hom = yoneda.map α) :
-    ChartDiagram B S hS X.1 (schemeSpace V).1 f.hom where
+    ChartDiagram B S hS X.obj (schemeSpace V).obj f.hom where
   U := etaleChartOfIsEtale B S hS a ha
   V := selfChart B S hS V
   g := α
@@ -106,14 +106,14 @@ This is `AlgebraicGeometry.Space.restrictToChartBaseChangeIso` on the square joi
 identity chart of `U` to the chart `a` by the identity of `U`, whose Zariski inverse image is
 stripped by `AlgebraicGeometry.Space.pullbackToSchemeMapIdIso`. -/
 def restrictToChartIsoRepresentedZariskiRestrictionPullback {X : AlgebraicSpaces B S hS}
-    {U : BigFppfOver B S hS} (a : yoneda.obj U ⟶ X.1) (ha : IsEtale B S hS a)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite) :
-    restrictToChart B S hS X.2 F (etaleChartOfIsEtale B S hS a ha) ≅
+    {U : BigFppfOver B S hS} (a : yoneda.obj U ⟶ X.obj) (ha : IsEtale B S hS a)
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : F.IsQuasicoherentOnSite) :
+    restrictToChart B S hS X.property F (etaleChartOfIsEtale B S hS a ha) ≅
       representedZariskiRestriction B S hS U (isAlgebraicSpace_yoneda B S hS U)
         ((modulePullback B S hS
           (ObjectProperty.homMk a : schemeSpace U ⟶ X)).obj F) :=
   (pullbackToSchemeMapIdIso B S hS U
-      (restrictToChart B S hS X.2 F (etaleChartOfIsEtale B S hS a ha))).symm ≪≫
+      (restrictToChart B S hS X.property F (etaleChartOfIsEtale B S hS a ha))).symm ≪≫
     restrictToChartBaseChangeIso B S hS (X := schemeSpace U) (Z := X)
       (ObjectProperty.homMk a) F hF (etaleChartOfIsEtale B S hS a ha)
       (selfChart B S hS U) (𝟙 U)
@@ -134,11 +134,11 @@ the restriction of `F` to the chart with the comparison module of the pullback. 
 theorem isFlatOverAt_representedZariskiRestriction_of_isFlatOverAtPoint
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {V : BigFppfOver B S hS} {X : AlgebraicSpaces B S hS} (f : X ⟶ schemeSpace V)
-    {U : BigFppfOver B S hS} (a : yoneda.obj U ⟶ X.1) (ha : IsEtale B S hS a)
+    {U : BigFppfOver B S hS} (a : yoneda.obj U ⟶ X.obj) (ha : IsEtale B S hS a)
     (α : U ⟶ V) (hcomm : a ≫ f.hom = yoneda.map α)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite)
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : F.IsQuasicoherentOnSite)
     (u : (BigFppfOver.toScheme B S hS).obj U)
-    (h : IsFlatOverAtPoint B S hS X.2 f.hom F
+    (h : IsFlatOverAtPoint B S hS X.property f.hom F
       (pointsMap B S hS (yoneda.obj U) a ((pointsEquivScheme B S hS U).symm u))) :
     AlgebraicGeometry.IsFlatOverAt
       (LocallyRingedSpace.forgetToSheafedSpace.map

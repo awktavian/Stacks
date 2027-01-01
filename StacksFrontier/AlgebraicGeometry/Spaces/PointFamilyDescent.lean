@@ -91,7 +91,7 @@ variable {Y Z : AlgebraicSpaces B S hS}
 `f : Z ⟶ Y` with `f ≫ x = x'`**: `f^*c` is `c'` through the comparison `f^*x^* ≅ (f ≫ x)^*` of
 Stacks 03LU and the transport along `f ≫ x = x'`. -/
 structure PullbackTransportSquare (f : Z ⟶ Y) (x : Y ⟶ X) (x' : Z ⟶ X) (h : f ≫ x = x')
-    (G H : Modules.{u, u} B S hS X.1 X.2)
+    (G H : Modules.{u, u} B S hS X.obj X.property)
     (c : (modulePullback B S hS x).obj G ⟶ (modulePullback B S hS x).obj H)
     (c' : (modulePullback B S hS x').obj G ⟶ (modulePullback B S hS x').obj H) : Prop where
   /-- The square. -/
@@ -102,7 +102,7 @@ structure PullbackTransportSquare (f : Z ⟶ Y) (x : Y ⟶ X) (x' : Z ⟶ X) (h 
 /-- **The inverse images of a morphism `g : G ⟶ H` along `x` and along `x' = f ≫ x` form a
 square** (the naturality of the comparison of Stacks 03LU). -/
 theorem pullbackTransportSquare_modulePullback_map (f : Z ⟶ Y) (x : Y ⟶ X) (x' : Z ⟶ X)
-    (h : f ≫ x = x') {G H : Modules.{u, u} B S hS X.1 X.2} (g : G ⟶ H) :
+    (h : f ≫ x = x') {G H : Modules.{u, u} B S hS X.obj X.property} (g : G ⟶ H) :
     PullbackTransportSquare f x x' h G H ((modulePullback B S hS x).map g)
       ((modulePullback B S hS x').map g) := by
   refine ⟨?_⟩
@@ -115,7 +115,7 @@ theorem pullbackTransportSquare_modulePullback_map (f : Z ⟶ Y) (x : Y ⟶ X) (
 /-- Given a square of `c` and `c'` along `f`, a morphism `g : G ⟶ H` has inverse image `c'` along
 `x'` exactly when its inverse image along `x`, pulled back along `f`, is `f^*c`. -/
 theorem modulePullback_map_eq_iff_of_pullbackTransportSquare (f : Z ⟶ Y) (x : Y ⟶ X)
-    (x' : Z ⟶ X) (h : f ≫ x = x') {G H : Modules.{u, u} B S hS X.1 X.2}
+    (x' : Z ⟶ X) (h : f ≫ x = x') {G H : Modules.{u, u} B S hS X.obj X.property}
     {c : (modulePullback B S hS x).obj G ⟶ (modulePullback B S hS x).obj H}
     {c' : (modulePullback B S hS x').obj G ⟶ (modulePullback B S hS x').obj H}
     (hc : PullbackTransportSquare f x x' h G H c c') (g : G ⟶ H) :
@@ -137,7 +137,8 @@ theorem modulePullback_map_eq_iff_of_pullbackTransportSquare (f : Z ⟶ Y) (x : 
 /-- Composition with the comparison `f^*x^* ≅ (f ≫ x)^*` of Stacks 03LU followed by the transport
 along `f ≫ x = x'` is injective. -/
 theorem eq_of_comp_modulePullbackCompIso_hom_app_comp_eq (f : Z ⟶ Y) (x : Y ⟶ X) (x' : Z ⟶ X)
-    (h : f ≫ x = x') {M : Modules.{u, u} B S hS Z.1 Z.2} {H : Modules.{u, u} B S hS X.1 X.2}
+    (h : f ≫ x = x') {M : Modules.{u, u} B S hS Z.obj Z.property}
+    {H : Modules.{u, u} B S hS X.obj X.property}
     (a b : M ⟶ (modulePullback B S hS f).obj ((modulePullback B S hS x).obj H))
     (e : a ≫ ((modulePullbackCompIso B S hS f x).hom.app H ≫ pullbackTransport H h) =
       b ≫ ((modulePullbackCompIso B S hS f x).hom.app H ≫ pullbackTransport H h)) :
@@ -148,7 +149,7 @@ theorem eq_of_comp_modulePullbackCompIso_hom_app_comp_eq (f : Z ⟶ Y) (x : Y �
 variable {A : AlgebraicSpaces B S hS} (Γ : GroupoidInAlgebraicSpaces B S hS A)
 
 variable (φ : Γ.objects ⟶ X) (hφ : Γ.target ≫ φ = Γ.source ≫ φ) (x' : Γ.arrows ⟶ X)
-  (ht : Γ.target ≫ φ = x') (hs : Γ.source ≫ φ = x') {G H : Modules.{u, u} B S hS X.1 X.2}
+  (ht : Γ.target ≫ φ = x') (hs : Γ.source ≫ φ = x') {G H : Modules.{u, u} B S hS X.obj X.property}
   {c : (modulePullback B S hS φ).obj G ⟶ (modulePullback B S hS φ).obj H}
   {c' : (modulePullback B S hS x').obj G ⟶ (modulePullback B S hS x').obj H}
 
@@ -193,7 +194,7 @@ end Generic
 
 section Family
 
-variable (G H : Modules.{u, u} B S hS X.1 X.2)
+variable (G H : Modules.{u, u} B S hS X.obj X.property)
 
 /-- **A family of morphisms `χ_x : x^*G ⟶ x^*H` indexed by the scheme points of `X` is
 compatible** when, for every `τ : T' ⟶ T` of the site and scheme points `x` of `X` at `T` and
@@ -201,12 +202,12 @@ compatible** when, for every `τ : T' ⟶ T` of the site and scheme points `x` o
 `τ^*x^* ≅ (x ∘ τ)^*` of Stacks 03LU and the transport along `x ∘ τ = x'`
 (`AlgebraicGeometry.Space.PullbackTransportSquare`). -/
 structure PointFamilyNatural
-    (χ : ∀ (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.1),
+    (χ : ∀ (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.obj),
       (modulePullback B S hS (pointHom x)).obj G ⟶ (modulePullback B S hS (pointHom x)).obj H) :
     Prop where
   /-- The square along `τ : T' ⟶ T`. -/
-  square : ∀ ⦃T T' : BigFppfOver B S hS⦄ (τ : T' ⟶ T) (x : yoneda.obj T ⟶ X.1)
-    (x' : yoneda.obj T' ⟶ X.1) (hx : yoneda.map τ ≫ x = x'),
+  square : ∀ ⦃T T' : BigFppfOver B S hS⦄ (τ : T' ⟶ T) (x : yoneda.obj T ⟶ X.obj)
+    (x' : yoneda.obj T' ⟶ X.obj) (hx : yoneda.map τ ≫ x = x'),
     PullbackTransportSquare (Y := yonedaSpace B S hS T) (Z := yonedaSpace B S hS T')
       (representedSpaceMap B S hS τ) (pointHom x) (pointHom x') (pointHom_comp τ hx) G H
       (χ T x) (χ T' x')
@@ -242,7 +243,7 @@ theorem presentationAtlas_map_injective_of_space {Y : AlgebraicSpaces B S hS}
 /-- Two morphisms of quasi-coherent modules with the same inverse image along the scheme point
 `U ⟶ X` of the atlas of a presentation are equal. -/
 private theorem eq_of_modulePullback_map_pointHom_toSpace_eq_aux
-    (P : Presentation B S hS X.obj X.property) {M N : Modules.{u, u} B S hS X.1 X.2}
+    (P : Presentation B S hS X.obj X.property) {M N : Modules.{u, u} B S hS X.obj X.property}
     [M.IsQuasicoherentOnSite] [N.IsQuasicoherentOnSite] {φ ψ : M ⟶ N}
     (h : (modulePullback B S hS (pointHom (X := X) P.toSpace)).map φ =
       (modulePullback B S hS (pointHom (X := X) P.toSpace)).map ψ) :
@@ -257,7 +258,7 @@ section Descent
 
 variable (P : Presentation B S hS X.obj X.property)
   {G H : QuasicoherentSheaves.{u, u} B S hS X.obj X.property}
-  {χ : ∀ (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.1),
+  {χ : ∀ (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.obj),
       (modulePullback B S hS (pointHom x)).obj G.obj ⟶
         (modulePullback B S hS (pointHom x)).obj H.obj}
   (hχ : PointFamilyNatural G.obj H.obj χ)
@@ -321,7 +322,7 @@ pulled back from `P` (`AlgebraicGeometry.Space.presentationAtlas_map_injective`)
 are the member at the point `T ×_X U ⟶ X`: the first because that point factors through the
 atlas of `P`, the second by the compatibility of the family along `T ×_X U ⟶ T`. -/
 theorem modulePullback_map_pointHom_pointFamilyDescendedHom {T : BigFppfOver B S hS}
-    (x : yoneda.obj T ⟶ X.1) :
+    (x : yoneda.obj T ⟶ X.obj) :
     (modulePullback B S hS (pointHom x)).map (pointFamilyDescendedHom P hχ) = χ T x := by
   have hA := P.map_alongPointToAtlas_comp_toSpace x
   have s1 : PullbackTransportSquare (Y := yonedaSpace B S hS P.U)
@@ -352,7 +353,7 @@ theorem modulePullback_map_pointHom_pointFamilyDescendedHom {T : BigFppfOver B S
 
 /-- **A morphism `G ⟶ H` restricting to every member of a compatible family is its morphism.** -/
 theorem eq_pointFamilyDescendedHom_of_modulePullback_map_pointHom (g : G.obj ⟶ H.obj)
-    (hg : ∀ (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.1),
+    (hg : ∀ (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.obj),
       (modulePullback B S hS (pointHom x)).map g = χ T x) :
     g = pointFamilyDescendedHom P hχ := by
   have := G.property
@@ -370,7 +371,7 @@ variable (P : Presentation B S hS X.obj X.property)
 /-- Two morphisms of quasi-coherent `𝒪_X`-modules with the same inverse image along the scheme
 point `U ⟶ X` of the atlas of a presentation are equal
 (`AlgebraicGeometry.Space.presentationAtlas_map_injective`, read along the point). -/
-theorem eq_of_modulePullback_map_pointHom_toSpace_eq {M N : Modules.{u, u} B S hS X.1 X.2}
+theorem eq_of_modulePullback_map_pointHom_toSpace_eq {M N : Modules.{u, u} B S hS X.obj X.property}
     [M.IsQuasicoherentOnSite] [N.IsQuasicoherentOnSite] {φ ψ : M ⟶ N}
     (h : (modulePullback B S hS (pointHom (X := X) P.toSpace)).map φ =
       (modulePullback B S hS (pointHom (X := X) P.toSpace)).map ψ) :
@@ -378,7 +379,7 @@ theorem eq_of_modulePullback_map_pointHom_toSpace_eq {M N : Modules.{u, u} B S h
   eq_of_modulePullback_map_pointHom_toSpace_eq_aux P h
 
 variable {G H : QuasicoherentSheaves.{u, u} B S hS X.obj X.property}
-  {χ : ∀ (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.1),
+  {χ : ∀ (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.obj),
       (modulePullback B S hS (pointHom x)).obj G.obj ⟶
         (modulePullback B S hS (pointHom x)).obj H.obj}
   (hχ : PointFamilyNatural G.obj H.obj χ)
@@ -387,9 +388,9 @@ variable {G H : QuasicoherentSheaves.{u, u} B S hS X.obj X.property}
 `c : K ⟶ G` and `e : K ⟶ H` with `K` quasi-coherent, if `x^*c ≫ χ_x = x^*e` at every scheme
 point `x`, then `c ≫ g = e` for the morphism `g` of the family.  (The form of clause (1) of
 Stacks 0D2Z, and of the compatibility with units.) -/
-theorem comp_pointFamilyDescendedHom_eq {K : Modules.{u, u} B S hS X.1 X.2}
+theorem comp_pointFamilyDescendedHom_eq {K : Modules.{u, u} B S hS X.obj X.property}
     [K.IsQuasicoherentOnSite] (c : K ⟶ G.obj) (e : K ⟶ H.obj)
-    (h : ∀ (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.1),
+    (h : ∀ (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.obj),
       (modulePullback B S hS (pointHom x)).map c ≫ χ T x =
         (modulePullback B S hS (pointHom x)).map e) :
     c ≫ pointFamilyDescendedHom P hχ = e := by
@@ -408,19 +409,19 @@ images with tensor products, then the morphisms `g_i, g_j, g_k` of the families 
 `μ_G ≫ g_k = (g_i ⊗ g_j) ≫ μ_H`. -/
 theorem mul_comp_pointFamilyDescendedHom {Gi Gj Gk Hi Hj Hk :
       QuasicoherentSheaves.{u, u} B S hS X.obj X.property}
-    {χi : ∀ (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.1),
+    {χi : ∀ (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.obj),
       (modulePullback B S hS (pointHom x)).obj Gi.obj ⟶
         (modulePullback B S hS (pointHom x)).obj Hi.obj}
-    {χj : ∀ (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.1),
+    {χj : ∀ (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.obj),
       (modulePullback B S hS (pointHom x)).obj Gj.obj ⟶
         (modulePullback B S hS (pointHom x)).obj Hj.obj}
-    {χk : ∀ (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.1),
+    {χk : ∀ (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.obj),
       (modulePullback B S hS (pointHom x)).obj Gk.obj ⟶
         (modulePullback B S hS (pointHom x)).obj Hk.obj}
     (hi : PointFamilyNatural Gi.obj Hi.obj χi) (hj : PointFamilyNatural Gj.obj Hj.obj χj)
     (hk : PointFamilyNatural Gk.obj Hk.obj χk) (μG : Gi.obj ⊗ Gj.obj ⟶ Gk.obj)
     (μH : Hi.obj ⊗ Hj.obj ⟶ Hk.obj)
-    (h : ∀ (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.1),
+    (h : ∀ (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.obj),
       (modulePullback B S hS (pointHom x)).map μG ≫ χk T x =
         (modulePullbackTensorIso B S hS (pointHom x) Gi.obj Gj.obj).hom ≫ (χi T x ⊗ₘ χj T x) ≫
           (modulePullbackTensorIso B S hS (pointHom x) Hi.obj Hj.obj).inv ≫

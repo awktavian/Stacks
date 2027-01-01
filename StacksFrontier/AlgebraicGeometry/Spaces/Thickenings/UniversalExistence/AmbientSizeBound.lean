@@ -28,7 +28,7 @@ private lemma exists_formallyUnramified_surjectiveEtale_chart
     {Z X : AlgebraicGeometry.AlgebraicSpaces B S hS} (h : Z ⟶ X)
     (hh : AlgebraicGeometry.Space.FormallyUnramified h.hom) :
     ∃ (V U : AlgebraicGeometry.BigFppfOver B S hS)
-      (a : yoneda.obj V ⟶ Z.1) (b : yoneda.obj U ⟶ X.1) (ψ : V ⟶ U),
+      (a : yoneda.obj V ⟶ Z.obj) (b : yoneda.obj U ⟶ X.obj) (ψ : V ⟶ U),
       (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
         (AlgebraicGeometry.BigFppfOver.toScheme B S hS)).presheaf a ∧
       (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
@@ -47,8 +47,8 @@ private structure ChartThickening
     {Z X : AlgebraicGeometry.AlgebraicSpaces B S hS} (h : Z ⟶ X) where
   V : AlgebraicGeometry.BigFppfOver B S hS
   U : AlgebraicGeometry.BigFppfOver B S hS
-  sourceChart : yoneda.obj V ⟶ Z.1
-  targetChart : yoneda.obj U ⟶ X.1
+  sourceChart : yoneda.obj V ⟶ Z.obj
+  targetChart : yoneda.obj U ⟶ X.obj
   chartMap : V ⟶ U
   sourceEtale : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
     (AlgebraicGeometry.BigFppfOver.toScheme B S hS)).presheaf sourceChart
@@ -69,11 +69,11 @@ private structure ChartThickening
 private structure ChartKernelPair
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {Z : AlgebraicGeometry.AlgebraicSpaces B S hS}
-    {V : AlgebraicGeometry.BigFppfOver B S hS} (a : yoneda.obj V ⟶ Z.1) where
+    {V : AlgebraicGeometry.BigFppfOver B S hS} (a : yoneda.obj V ⟶ Z.obj) where
   R : AlgebraicGeometry.BigFppfOver B S hS
   source : R ⟶ V
   target : R ⟶ V
-  toSpace : yoneda.obj R ⟶ Z.1
+  toSpace : yoneda.obj R ⟶ Z.obj
   kernelPair : IsPullback (yoneda.map source) (yoneda.map target) a a
   etaleRelation : Stacks.Groupoids.IsEtaleEquivalenceRelation
     (AlgebraicGeometry.Space.sitePreRelation B S hS source target)
@@ -92,7 +92,7 @@ private noncomputable def bridge_thickeningOpenImage
     {Z Z' : Scheme.{u}} (i : Z ⟶ Z')
     (hi : Stacks.Thickenings.IsThickening i) (V : Z.Opens) : Z'.Opens := by
   let e := bridge_thickeningHomeomorph i hi
-  exact ⟨e '' V, e.isOpenMap _ V.2⟩
+  exact ⟨e '' V, e.isOpenMap _ V.is_open'⟩
 
 private lemma bridge_preimage_thickeningOpenImage
     {Z Z' : Scheme.{u}} (i : Z ⟶ Z')
@@ -100,7 +100,7 @@ private lemma bridge_preimage_thickeningOpenImage
     i ⁻¹ᵁ bridge_thickeningOpenImage i hi V = V := by
   let e := bridge_thickeningHomeomorph i hi
   ext x
-  show e x ∈ e '' V ↔ x ∈ V
+  change e x ∈ e '' V ↔ x ∈ V
   simp
 
 private lemma bridge_firstOrder_pullback
@@ -232,7 +232,7 @@ private lemma bridge_relationPullback_firstOrder
 private lemma bridge_jointlyMono_of_universalRelation
     {V R V' R' U W : Scheme.{u}}
     (s t : R ⟶ V) (s' t' : R' ⟶ V')
-    (q : V ⟶ U) (r : R ⟶ W) (α β : W ⟶ U)
+    (r : R ⟶ W) (α β : W ⟶ U)
     (iV : V ⟶ V') (iR : R ⟶ R')
     (pV : V' ⟶ U) (pR : R' ⟶ W)
     (hK : JointlyMono₂ s t) (hW : JointlyMono₂ α β)
@@ -340,17 +340,17 @@ private lemma bridge_firstOrder_restrict
   let : IsClosedImmersion i := hi.1
   apply Scheme.IdealSheafData.ext
   funext W
-  let A : Z'.affineOpens := ⟨U.ι ''ᵁ W, W.2.image_of_isOpenImmersion U.ι⟩
+  let A : Z'.affineOpens := ⟨U.ι ''ᵁ W, W.property.image_of_isOpenImmersion U.ι⟩
   have hker := Scheme.ker_ideal_of_isPullback_of_isOpenImmersion i (i ∣_ U)
     (i ⁻¹ᵁ U).ι U.ι (isPullback_morphismRestrict i U) W
   have hJ : (i.ker.ideal A) ^ 2 = ⊥ := by
     have h := congrArg (fun K : Scheme.IdealSheafData Z' => K.ideal A) hi.2
     simpa [Scheme.IdealSheafData.ideal_pow] using h
-  show ((i ∣_ U).ker.ideal W) ^ 2 = ⊥
+  change ((i ∣_ U).ker.ideal W) ^ 2 = ⊥
   rw [hker]
   let φ := CommRingCat.Hom.hom (U.ι.appIso W).inv
   let J := i.ker.ideal A
-  show (Ideal.comap φ J) ^ 2 = ⊥
+  change (Ideal.comap φ J) ^ 2 = ⊥
   have hle := Ideal.le_comap_pow (K := J) φ 2
   rw [hJ] at hle
   have hφ : Function.Injective φ :=
@@ -462,7 +462,7 @@ private lemma bridge_universalThickening_restrictSource
     let P : MorphismProperty Scheme := fun _ _ f => Stacks.Thickenings.IsFirstOrderThickening f
     exact (Scheme.Hom.resLE_congr i hle rfl hpre.symm P).2 hbase
   refine ⟨hi', ?_, ?_⟩
-  · show i' ≫ V'.ι ≫ p = V.ι ≫ h
+  · change i' ≫ V'.ι ≫ p = V.ι ≫ h
     calc
       i' ≫ V'.ι ≫ p = (V.ι ≫ i) ≫ p := by
         rw [← Category.assoc, hi'_comp]
@@ -477,11 +477,11 @@ private lemma bridge_universalThickening_restrictSource
       have heq' : f.base (j.base t) = i.base (V.ι.base (a.base t)) := by
         simpa [Scheme.Hom.comp_base] using heq
       have hmem : i.base (V.ι.base (a.base t)) ∈ V' := by
-        show i.base (V.ι.base (a.base t)) ∈
+        change i.base (V.ι.base (a.base t)) ∈
           bridge_thickeningHomeomorph i hi.isFirstOrderThickening.isThickening '' V
         exact ⟨V.ι.base (a.base t), (a.base t).property, rfl⟩
       refine ⟨⟨i.base (V.ι.base (a.base t)), hmem⟩, ?_⟩
-      show i.base (V.ι.base (a.base t)) = f.base x
+      change i.base (V.ι.base (a.base t)) = f.base x
       rw [← ht]
       exact heq'.symm
     let f' := IsOpenImmersion.lift V'.ι f hrange
@@ -522,16 +522,16 @@ private lemma bridge_size_le_universalThickening
     H.size ≤ max Z.size X.size := by
   classical
   let I := {ab : Z.affineOpens × X.affineOpens //
-    ab.1.1 ≤ h ⁻¹ᵁ ab.2.1}
+    ab.1.val ≤ h ⁻¹ᵁ ab.2.val}
   let W : Option I → H.Opens
     | none => ⊥
-    | some ab => bridge_thickeningOpenImage i hi.isFirstOrderThickening.isThickening ab.1.1.1
+    | some ab => bridge_thickeningOpenImage i hi.isFirstOrderThickening.isThickening ab.val.1.val
   have hW (ab : I) : ((W (some ab) : H.Opens) : Scheme).size ≤
       max Z.size X.size := by
-    let A := ab.1.1.1
-    let B := ab.1.2.1
+    let A := ab.val.1.val
+    let B := ab.val.2.val
     let A' := bridge_thickeningOpenImage i hi.isFirstOrderThickening.isThickening A
-    have hA : A ≤ h ⁻¹ᵁ B := ab.2
+    have hA : A ≤ h ⁻¹ᵁ B := ab.property
     have hrange : Set.range (A.ι ≫ h).base ⊆ Set.range B.ι.base := by
       rintro y ⟨a, rfl⟩
       have hm : h.base (A.ι.base a) ∈ B := hA a.property
@@ -541,11 +541,11 @@ private lemma bridge_size_le_universalThickening
       bridge_universalThickening_factor_targetOpen (A.ι ≫ h)
         (i.resLE A' A (by rw [bridge_preimage_thickeningOpenImage]))
         (A'.ι ≫ p) hlocal B hrange
-    let : IsAffine (A : Scheme) := ab.1.1.2
-    let : IsAffine (B : Scheme) := ab.1.2.2
+    let : IsAffine (A : Scheme) := ab.val.1.property
+    let : IsAffine (B : Scheme) := ab.val.2.property
     have hbound := bridge_size_le_universalThickening_affine h'
       (i.resLE A' A (by rw [bridge_preimage_thickeningOpenImage])) p' hup
-    show (A' : Scheme).size ≤ max Z.size X.size
+    change (A' : Scheme).size ≤ max Z.size X.size
     exact hbound.trans (max_le_max (Scheme.size_coe_opens_le Z A)
       (Scheme.size_coe_opens_le X B))
   have hcov : ⨆ t, W t = ⊤ := by
@@ -561,7 +561,7 @@ private lemma bridge_size_le_universalThickening
       obtain ⟨A, hA, hzA, hAB⟩ := exists_isAffineOpen_mem_and_subset hzpre
       let ab : I := ⟨(⟨A, hA⟩, ⟨B, hB⟩), hAB⟩
       have hmem : x ∈ W (some ab) := by
-        show x ∈ bridge_thickeningHomeomorph i hi.isFirstOrderThickening.isThickening '' A
+        change x ∈ bridge_thickeningHomeomorph i hi.isFirstOrderThickening.isThickening '' A
         exact ⟨z, hzA, hz⟩
       exact (le_iSup W (some ab)) hmem
   have hℵ : Cardinal.aleph0 ≤ max Z.size X.size := Z.aleph0_le_size.trans (le_max_left _ _)
@@ -594,8 +594,8 @@ private lemma bridge_size_le_universalThickening
     cases t with
     | none =>
         have : IsEmpty (W none : Scheme) := by
-          show IsEmpty ((⊥ : H.Opens) : Scheme)
-          exact ⟨fun x => x.2⟩
+          change IsEmpty ((⊥ : H.Opens) : Scheme)
+          exact ⟨fun x => x.property⟩
         exact (AlgebraicGeometry.size_le_aleph0_of_isEmpty _ inferInstance).trans hℵ
     | some ab => exact hW ab))
 
@@ -663,7 +663,7 @@ lemma exists_site_isUniversalFirstOrderThickening
 private noncomputable def chartKernelPair
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {Z : AlgebraicGeometry.AlgebraicSpaces B S hS}
-    {V : AlgebraicGeometry.BigFppfOver B S hS} (a : yoneda.obj V ⟶ Z.1)
+    {V : AlgebraicGeometry.BigFppfOver B S hS} (a : yoneda.obj V ⟶ Z.obj)
     (ha : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
       (AlgebraicGeometry.BigFppfOver.toScheme B S hS)).presheaf a) :
     ChartKernelPair B S hS a := by

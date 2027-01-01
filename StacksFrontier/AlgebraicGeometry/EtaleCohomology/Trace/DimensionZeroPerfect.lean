@@ -102,7 +102,7 @@ theorem isPerfect_frobeniusRestriction_of_etale
     (fun y => DerivedCategory.Q.map ((NatTrans.mapHomologicalComplex
       (blockInclusion Λ Y kbar y) (ComplexShape.up ℤ)).app C.obj)) ?_
     (fun y => isPerfect_restrictionSections_of_stalk Λ Y kbar C.obj y
-      (hstalk ⟨kbar, y.1 ≫ fieldBaseChangeProj Y kbar⟩))
+      (hstalk ⟨kbar, y.val ≫ fieldBaseChangeProj Y kbar⟩))
   have hc : ∑ y, (NatTrans.mapHomologicalComplex (blockRestriction Λ Y kbar y)
       (ComplexShape.up ℤ)).app C.obj ≫ (NatTrans.mapHomologicalComplex (blockInclusion Λ Y kbar y)
         (ComplexShape.up ℤ)).app C.obj = 𝟙 _ := by

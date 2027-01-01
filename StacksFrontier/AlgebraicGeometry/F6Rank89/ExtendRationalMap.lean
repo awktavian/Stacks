@@ -84,7 +84,7 @@ theorem exists_extension_of_finset_ringKrullDim_eq_one {S X Y : Scheme.{u}} [X.O
               ⟨hregular x, hFdim x (Finset.mem_insert_self x F)⟩)
         have : IsDomain (X.presheaf.stalk x) := hdom
         have : IsDiscreteValuationRing (X.presheaf.stalk x) := hdvr
-        have : g.IsOver S := isOver_iff.mpr hgbase
+        have : g.IsOver (X ↘ S) (Y ↘ S) := isOver_iff.mpr hgbase
         obtain ⟨V, hUV, hxV, gm, hgmBase, hgmRestr⟩ :=
           exists_open_extension_of_valuationRing_stalk (X ↘ S) (Y ↘ S) x g.domain g.hom hgbase
             (g.dense_domain x) (Or.inr inferInstance)
@@ -97,19 +97,20 @@ scheme proper over `S` extends to a domain whose complement contains only points
 has Krull dimension two. -/
 theorem exists_extension_codimension_two {S X Y : Scheme.{u}} [X.Over S] [Y.Over S]
     [IsNoetherian X] [IsProper (Y ↘ S)] (hregular : IsRegular X)
-    (hdim : topologicalKrullDim X = 2) (f : X.PartialMap Y) [f.IsOver S] :
+    (hdim : topologicalKrullDim X = 2) (f : X.PartialMap Y) [f.IsOver (X ↘ S) (Y ↘ S)] :
     ∃ g : X.PartialMap Y, f.domain ≤ g.domain ∧
       g.hom ≫ (Y ↘ S) = g.domain.ι ≫ (X ↘ S) ∧
       ∀ x : X, x ∉ (g.domain : Set X) → ringKrullDim (X.presheaf.stalk x) = 2 := by
   classical
   have hregularAt : ∀ x : X, IsRegularLocalRing (X.presheaf.stalk x) :=
     (((isRegular_tfae X).out 1 2 rfl rfl).mp hregular).2
-  have hfbase : f.hom ≫ (Y ↘ S) = f.domain.ι ≫ (X ↘ S) := isOver_iff.mp ‹f.IsOver S›
-  have hCclosed : IsClosed ((f.domain : Set X)ᶜ) := f.domain.2.isClosed_compl
+  have hfbase : f.hom ≫ (Y ↘ S) = f.domain.ι ≫ (X ↘ S) :=
+    isOver_iff.mp ‹f.IsOver (X ↘ S) (Y ↘ S)›
+  have hCclosed : IsClosed ((f.domain : Set X)ᶜ) := f.domain.is_open'.isClosed_compl
   obtain ⟨T, hTfin, hTclosed, hTirr, hTC⟩ :=
     TopologicalSpace.NoetherianSpace.exists_finite_set_isClosed_irreducible hCclosed
   let : Finite {D : Set X // D ∈ T} := hTfin.to_subtype
-  let η : {D : Set X // D ∈ T} → X := fun D => (hTirr D.1 D.2).genericPoint
+  let η : {D : Set X // D ∈ T} → X := fun D => (hTirr D.val D.property).genericPoint
   have hFfinite : {x : X | x ∈ Set.range η ∧ ringKrullDim (X.presheaf.stalk x) = 1}.Finite :=
     (Set.finite_range η).subset fun _ hx => hx.1
   obtain ⟨f₁, hff₁, hf₁base, hfrestrict, hFdomain⟩ :=

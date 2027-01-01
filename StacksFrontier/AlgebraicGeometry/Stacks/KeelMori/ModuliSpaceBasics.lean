@@ -45,7 +45,7 @@ variable {𝒳 : CatFiberedInGroupoids.{u, u, u + 1, u + 1} (BigFppfOver B S hS)
 
 /-- The 1-morphism attached to the identity of a presheaf is the identity. -/
 theorem associatedMap_id_eq (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :
-    (associatedMap B S hS (𝟙 F)).1 = 𝟙 (fibredCategory B S hS F) :=
+    (associatedMap B S hS (𝟙 F)).val = 𝟙 (fibredCategory B S hS F) :=
   hom_eq_of_hom₂ B S hS (nonempty_twoIso_associatedMap_id B S hS F).some.hom
 
 /-- **A uniform categorical moduli space is a categorical moduli space**: it is its own base
@@ -54,7 +54,7 @@ theorem isCategoricalModuliSpace_of_isUniformCategoricalModuliSpace {Y : Algebra
     {f : 𝒳 ⟶ fibredCategory B S hS Y.obj}
     (hf : IsUniformCategoricalModuliSpace B S hS Y f) : IsCategoricalModuliSpace B S hS Y f := by
   have key := hf Y (𝟙 Y) (Space.isFlat_id B S hS Y.property)
-  change ∀ P : Bicategory.TwoCommSq (associatedMap B S hS (𝟙 Y.obj)).1 f,
+  change ∀ P : Bicategory.TwoCommSq (associatedMap B S hS (𝟙 Y.obj)).val f,
     Bicategory.IsTwoFibreProduct P → IsCategoricalModuliSpace B S hS Y P.fst at key
   rw [associatedMap_id_eq] at key
   exact key (Bicategory.trivialBaseChangeSquare f).swap
@@ -67,13 +67,13 @@ base change of the original one. -/
 theorem isUniformCategoricalModuliSpace_fst {Y Y' : AlgebraicSpaces B S hS}
     {f : 𝒳 ⟶ fibredCategory B S hS Y.obj}
     (hf : IsUniformCategoricalModuliSpace B S hS Y f) (a : Y' ⟶ Y)
-    (ha : Space.IsFlat B S hS a.hom) (P : Bicategory.TwoCommSq (associatedMap B S hS a.hom).1 f)
+    (ha : Space.IsFlat B S hS a.hom) (P : Bicategory.TwoCommSq (associatedMap B S hS a.hom).val f)
     (hP : Bicategory.IsTwoFibreProduct P) :
     IsUniformCategoricalModuliSpace B S hS Y' P.fst := by
   intro Y'' b hb Q hQ
   have key := hf Y'' (b ≫ a) (Space.isFlat_comp B S hS Y''.property Y'.property Y.property
     b.hom a.hom hb ha)
-  change ∀ P : Bicategory.TwoCommSq (associatedMap B S hS (b.hom ≫ a.hom)).1 f,
+  change ∀ P : Bicategory.TwoCommSq (associatedMap B S hS (b.hom ≫ a.hom)).val f,
     Bicategory.IsTwoFibreProduct P → IsCategoricalModuliSpace B S hS Y'' P.fst at key
   rw [associatedMap_comp] at key
   exact key (P.pasteFst Q) (Bicategory.isTwoFibreProduct_pasteFst P hP Q hQ)
@@ -83,20 +83,20 @@ an isomorphism under which the two 1-morphisms correspond. -/
 theorem exists_iso_of_isCategoricalModuliSpace {Y Y' : AlgebraicSpaces B S hS}
     {f : 𝒳 ⟶ fibredCategory B S hS Y.obj} {f' : 𝒳 ⟶ fibredCategory B S hS Y'.obj}
     (hf : IsCategoricalModuliSpace B S hS Y f) (hf' : IsCategoricalModuliSpace B S hS Y' f') :
-    ∃ e : Y ≅ Y', f ≫ (associatedMap B S hS e.hom.hom).1 = f' := by
+    ∃ e : Y ≅ Y', f ≫ (associatedMap B S hS e.hom.hom).val = f' := by
   obtain ⟨h, ⟨η⟩, -⟩ := hf Y' f'
   obtain ⟨h', ⟨η'⟩, -⟩ := hf' Y f
   have hid : ∀ {Z : AlgebraicSpaces B S hS} {z : 𝒳 ⟶ fibredCategory B S hS Z.obj},
       IsCategoricalModuliSpace B S hS Z z → ∀ {Z' : AlgebraicSpaces B S hS}
       {z' : 𝒳 ⟶ fibredCategory B S hS Z'.obj} (k : Z ⟶ Z') (k' : Z' ⟶ Z),
-      Nonempty (z ≫ (associatedMap B S hS k.hom).1 ≅ z') →
-      Nonempty (z' ≫ (associatedMap B S hS k'.hom).1 ≅ z) → k ≫ k' = 𝟙 Z := by
+      Nonempty (z ≫ (associatedMap B S hS k.hom).val ≅ z') →
+      Nonempty (z' ≫ (associatedMap B S hS k'.hom).val ≅ z) → k ≫ k' = 𝟙 Z := by
     intro Z z hz Z' z' k k' ⟨ε⟩ ⟨ε'⟩
     refine eq_of_isCategoricalModuliSpace B S hS hz z _ _ ⟨?_⟩ ⟨?_⟩
-    · change z ≫ (associatedMap B S hS (k.hom ≫ k'.hom)).1 ≅ z
+    · change z ≫ (associatedMap B S hS (k.hom ≫ k'.hom)).val ≅ z
       rw [associatedMap_comp]
       exact (Bicategory.associator _ _ _).symm ≪≫ Bicategory.whiskerRightIso ε _ ≪≫ ε'
-    · change z ≫ (associatedMap B S hS (𝟙 Z.obj)).1 ≅ z
+    · change z ≫ (associatedMap B S hS (𝟙 Z.obj)).val ≅ z
       rw [associatedMap_id_eq]
       exact Bicategory.rightUnitor z
   refine ⟨⟨h, h', hid hf h h' ⟨η⟩ ⟨η'⟩, hid hf' h' h ⟨η'⟩ ⟨η⟩⟩, ?_⟩

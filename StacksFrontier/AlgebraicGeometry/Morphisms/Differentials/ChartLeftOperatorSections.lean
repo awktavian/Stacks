@@ -56,7 +56,7 @@ theorem leftDiffOpEquiv_apply_modulesPullbackUnitTop (D : DiffOp.GlobalOp F F')
     (hD : DiffOp.IsGlobalDiffOpOfOrder a.relativeStructureSheafMap k D)
     (U' : X.Opens) (hU : c.fromSpecLeft ⁻¹ᵁ U' = ⊤) (s : Γ(F, U')) :
     (c.leftDiffOpEquiv hl F F' k
-          ⟨D.restrict c.fromSpecLeft.opensRange, hD c.fromSpecLeft.opensRange⟩).1
+          ⟨D.restrict c.fromSpecLeft.opensRange, hD c.fromSpecLeft.opensRange⟩).val
         (modulesPullbackUnitTop c.fromSpecLeft F U' hU s)
       = modulesPullbackUnitTop c.fromSpecLeft F' U' hU (D (op U') s) := by
   have hle : c.fromSpecLeft ''ᵁ (⊤ : (Spec Γ(X, c.left)).Opens) ≤ U' := by

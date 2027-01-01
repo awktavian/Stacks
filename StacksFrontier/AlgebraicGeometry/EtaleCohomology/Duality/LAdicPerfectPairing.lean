@@ -321,7 +321,7 @@ theorem eq_zero_of_rationalPairing_eq_zero (β : M →ₗ[ℤ_[p]] M' →ₗ[ℤ
     exact (smul_eq_zero.1 h1).resolve_left htq
   have hs0 : (algebraMap ℤ_[p] ℚ_[p] (s : ℤ_[p])) ≠ 0 :=
     (map_ne_zero_iff _ (FaithfulSMul.algebraMap_injective ℤ_[p] ℚ_[p])).2
-      (nonZeroDivisors.ne_zero s.2)
+      (nonZeroDivisors.ne_zero s.property)
   rw [← hs] at h0
   exact (smul_eq_zero.1 h0).resolve_left hs0
 
@@ -350,7 +350,7 @@ theorem exists_pow_smul_eq_zero_of_mem_torsion [Module.Finite ℤ_[p] M] :
   obtain ⟨s, hs⟩ := IsNoetherian.noetherian (torsion ℤ_[p] M)
   have hk : ∀ x : s, ∃ k : ℕ, (p : ℤ_[p]) ^ k • (x : M) = 0 := by
     intro x
-    have hxT : (x : M) ∈ torsion ℤ_[p] M := hs ▸ Submodule.subset_span x.2
+    have hxT : (x : M) ∈ torsion ℤ_[p] M := hs ▸ Submodule.subset_span x.property
     obtain ⟨⟨a, ha⟩, hax⟩ := (mem_torsion_iff (x : M)).1 hxT
     have ha0 : a ≠ 0 := nonZeroDivisors.ne_zero ha
     refine ⟨a.valuation, ?_⟩
@@ -385,7 +385,7 @@ private theorem exists_ne_zero_smul_eq_zero_of_mkQ_eq_zero {a : M}
     (h : (torsion ℤ_[p] M).mkQ a = 0) : ∃ s : ℤ_[p], s ≠ 0 ∧ s • a = 0 := by
   rw [mkQ_apply, Submodule.Quotient.mk_eq_zero] at h
   obtain ⟨s, hs⟩ := (mem_torsion_iff a).1 h
-  exact ⟨s, nonZeroDivisors.ne_zero s.2, hs⟩
+  exact ⟨s, nonZeroDivisors.ne_zero s.property, hs⟩
 
 end Torsion
 

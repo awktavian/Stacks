@@ -114,25 +114,25 @@ theorem relativeProperty_of_equivalences_symm (P : MorphismProperty (AlgebraicSp
     (α : BasedFunctor.comp a f ≅ BasedFunctor.comp f' b)
     [Functor.IsEquivalence a.toFunctor] [Functor.IsEquivalence b.toFunctor]
     (hP' : ∀ (U : BigFppfOver B S hS)
-      (y' : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴'.val.obj)
+      (y' : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴'.val.obj)
       (_hy' : y' ⋙ 𝒴'.val.p = Over.map U.hom)
-      (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+      (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map U.hom) 𝒳'.val.p 𝒴'.val.p y' f'.toFunctor)
         (presheafOfCategories (F ⋙ typeToCat)).p) →
       P (algebraicSpaceMap B S hS U
-        ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩))) :
+        ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩))) :
     ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj)
+      (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj)
       (_hy : y ⋙ 𝒴.val.p = Over.map U.hom)
-      (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+      (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒴.val.p y f.toFunctor)
         (presheafOfCategories (F ⋙ typeToCat)).p) →
       P (algebraicSpaceMap B S hS U
-        ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)) := by
+        ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩)) := by
   rintro U y hy F hF ⟨E⟩
   -- a quasi-inverse of `b` over the site, with a vertical counit
   obtain ⟨bInv, hbInv, _ηb, εb, _hηb, hεb⟩ :=
@@ -145,7 +145,7 @@ theorem relativeProperty_of_equivalences_symm (P : MorphismProperty (AlgebraicSp
   -- the counit identifies `(y ⋙ b⁻¹) ⋙ b` with `y`, vertically
   let θ : (y ⋙ bInv) ⋙ b.toFunctor ≅ y :=
     NatIso.ofComponents (fun z => εb.app (y.obj z)) fun k => εb.hom.naturality (y.map k)
-  have hθ (z : BigFppfOver B U.left.1 U.left.2) : 𝒴.val.p.IsHomLift
+  have hθ (z : BigFppfOver B U.left.obj U.left.property) : 𝒴.val.p.IsHomLift
       (𝟙 ((Over.map U.hom).obj z)) (θ.hom.app z) := by
     have hz : 𝒴.val.p.obj (y.obj z) = (Over.map U.hom).obj z := Functor.congr_obj hy z
     rw [← hz]

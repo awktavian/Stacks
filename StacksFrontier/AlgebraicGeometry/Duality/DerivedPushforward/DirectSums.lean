@@ -106,9 +106,9 @@ instance hasColimitsOfShape_discrete_quasiCoherentDerivedCategory (J : Type u) :
 
 /-- `D_QCoh(𝒪_X)` has all direct sums indexed by the scheme universe, for an arbitrary scheme
 `X`. -/
-theorem hasCoproducts_quasiCoherentDerivedCategory :
+instance hasCoproducts_quasiCoherentDerivedCategory :
     HasCoproducts.{u} (Stacks.Duality.quasiCoherentDerivedCategory X) :=
-  fun J => hasColimitsOfShape_discrete_quasiCoherentDerivedCategory X J
+  ⟨fun J => hasColimitsOfShape_discrete_quasiCoherentDerivedCategory X J⟩
 
 /-! ### The twisted inverse image -/
 

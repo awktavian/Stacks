@@ -118,7 +118,7 @@ theorem isCoherent_idealSheafModule (Z : S.X.IdealSheafData) :
 /-- **The twist `ℐ_Z ℒ` of an invertible module by the ideal of a closed subscheme is
 coherent.** -/
 theorem isCoherent_idealTwist [IsIntegral S.X] (Z : S.X.IdealSheafData) (L : S.X.Modules)
-    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 L] :
+    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property L] :
     (S.idealTwist Z L).IsCoherent :=
   have := S.isCurve
   have := S.isCoherent_idealSheafModule Z
@@ -128,21 +128,21 @@ theorem isCoherent_idealTwist [IsIntegral S.X] (Z : S.X.IdealSheafData) (L : S.X
 def idealTwistι (Z : S.X.IdealSheafData) (L : S.X.Modules) : S.idealTwist Z L ⟶ L :=
   (((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} ⟨S.X.presheaf,
       Presheaf.isSheaf_of_isSheaf_comp _ S.X.presheaf (forget₂ CommRingCat RingCat)
-        S.X.ringCatSheaf.2⟩).obj L)).map
+        S.X.ringCatSheaf.property⟩).obj L)).map
       (Stacks.IdealSheafSequence.divisorIdealMap Z) ≫
     (SheafOfModules.tensorSheafUnitRightIso S.X.toRingedSpace L).hom
 
 /-- **`ℐ_Z ℒ ⟶ ℒ` is injective**: tensoring with an invertible module is an equivalence of
 categories, so it preserves the monomorphism `ℐ_Z ⟶ 𝒪_X`. -/
 instance mono_idealTwistι (Z : S.X.IdealSheafData) (L : S.X.Modules)
-    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 L] :
+    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property L] :
     Mono (S.idealTwistι Z L) := by
   have e := (Stacks.SheafOfModules.isInvertible_iff_tensorLeftFunctor_isEquivalence _ _ L).mp ‹_›
   have h1 : Mono (Stacks.IdealSheafSequence.divisorIdealMap Z) :=
     (inferInstance : Mono (kernel.ι (Stacks.IdealSheafSequence.divisorQuotientMap Z)))
   have hpm : (((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} ⟨S.X.presheaf,
       Presheaf.isSheaf_of_isSheaf_comp _ S.X.presheaf (forget₂ CommRingCat RingCat)
-        S.X.ringCatSheaf.2⟩).obj L)).PreservesMonomorphisms :=
+        S.X.ringCatSheaf.property⟩).obj L)).PreservesMonomorphisms :=
     @Functor.preservesMonomorphisms_of_isRightAdjoint _ _ _ _ _
       (@Functor.asEquivalence _ _ _ _ _ e).symm.toAdjunction.isRightAdjoint
   have h2 := @Functor.map_mono _ _ _ _ _ hpm _ _ _ h1
@@ -252,7 +252,7 @@ theorem fiberRank_idealSheafModule_genericPoint [IsIntegral S.X] (Z : S.X.IdealS
 one module `ℐ_Z`, together with `χ(X, ℐ_Z) = 1 - g - deg(Z)`. -/
 theorem eulerCharacteristic_idealTwist [IsIntegral S.X] (Z : S.X.IdealSheafData)
     (hZ : topologicalKrullDim Z.subscheme ≤ 0) (L : S.X.Modules)
-    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 L] :
+    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property L] :
     @eulerCharacteristic S.k _ S.X S.f _ (S.idealTwist Z L) (S.isCoherent_idealTwist Z L) =
       invertibleCurveDegree S.k S.f (le_of_eq S.dimension_one) L + 1 - (genus S.f : ℤ) -
         (S.subschemeDegree Z : ℤ) := by
@@ -289,7 +289,7 @@ clause (5) of [Stacks, Tag 0BS2] a nonzero linear form on `H^1(X, ℐ_Z ℒ)` is
 the dualizing sheaf, and a nonzero map into `ω_X` out of a submodule of an invertible module is
 injective. -/
 theorem exists_mono_idealTwist_dualizingSheaf [IsIntegral S.X] (Z : S.X.IdealSheafData)
-    (L : S.X.Modules) [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 L]
+    (L : S.X.Modules) [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property L]
     (h : ¬ IsZero (cohomologyOverField S.k S.f (S.idealTwist Z L) 1)) :
     ∃ φ : S.idealTwist Z L ⟶ Stacks.Duality.dualizingSheafOverField S.f, φ ≠ 0 ∧ Mono φ := by
   have hc := S.isCoherent_idealTwist Z L
@@ -301,7 +301,7 @@ theorem exists_mono_idealTwist_dualizingSheaf [IsIntegral S.X] (Z : S.X.IdealShe
 characteristic formula for `ℐ_Z ℒ`. -/
 private theorem finrank_cohomology_idealTwist_facts [IsIntegral S.X] (Z : S.X.IdealSheafData)
     (hZ : topologicalKrullDim Z.subscheme ≤ 0) (L : S.X.Modules)
-    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 L]
+    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property L]
     (h : ¬ IsZero (cohomologyOverField S.k S.f (S.idealTwist Z L) 1))
     (φ : S.idealTwist Z L ⟶ Stacks.Duality.dualizingSheafOverField S.f)
     (hinj : Function.Injective (cohomologyOverFieldMap S.k S.f φ 0).hom) :
@@ -331,7 +331,7 @@ private theorem finrank_cohomology_idealTwist_facts [IsIntegral S.X] (Z : S.X.Id
 `deg(ℒ) ≤ 2g - 2 + deg(Z)`. An injective map `ℐ_Z ℒ ⟶ ω_X` gives `h^0(ℐ_Z ℒ) ≤ h^0(ω_X) = g`, and
 `h^1(ℐ_Z ℒ) ≥ 1`, so `χ(ℐ_Z ℒ) = deg(ℒ) + 1 - g - deg(Z) ≤ g - 1`. -/
 theorem invertibleCurveDegree_le_of_not_isZero_cohomology_idealTwist [IsIntegral S.X]
-    (L : S.X.Modules) [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 L]
+    (L : S.X.Modules) [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property L]
     (Z : S.X.IdealSheafData) (hZ : topologicalKrullDim Z.subscheme ≤ 0)
     (h : ¬ IsZero (cohomologyOverField S.k S.f (S.idealTwist Z L) 1)) :
     invertibleCurveDegree S.k S.f (le_of_eq S.dimension_one) L ≤
@@ -347,7 +347,7 @@ theorem invertibleCurveDegree_le_of_not_isZero_cohomology_idealTwist [IsIntegral
 /-- **The twist `ℐ_Z ℒ` has rank one.** -/
 theorem fiberRank_idealTwist_genericPoint [IsIntegral S.X] (Z : S.X.IdealSheafData)
     (hZ : topologicalKrullDim Z.subscheme ≤ 0) (L : S.X.Modules)
-    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 L] :
+    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property L] :
     Scheme.Modules.fiberRank (S.idealTwist Z L) (genericPoint S.X) = 1 := by
   have := S.isCoherent_idealSheafModule Z
   have := S.isCoherent_idealTwist Z L
@@ -367,7 +367,7 @@ theorem fiberRank_idealTwist_genericPoint [IsIntegral S.X] (Z : S.X.IdealSheafDa
 `H^0(φ)` is bijective and `H^1(φ)` is injective, being nonzero by duality. A rank one submodule of
 `ω_X` with such a cokernel is all of `ω_X` (`isIso_of_subsingleton_sections_cokernel`). -/
 theorem nonempty_iso_dualizingSheaf_of_invertibleCurveDegree_eq [IsIntegral S.X]
-    (L : S.X.Modules) [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 L]
+    (L : S.X.Modules) [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property L]
     (Z : S.X.IdealSheafData) (hZ : topologicalKrullDim Z.subscheme ≤ 0)
     (h : ¬ IsZero (cohomologyOverField S.k S.f (S.idealTwist Z L) 1))
     (heq : invertibleCurveDegree S.k S.f (le_of_eq S.dimension_one) L =
@@ -440,7 +440,7 @@ with strict inequality unless `ℐℒ ≅ ω_X`. Here `ℐℒ` is `ℒ ⊗ ℐ`,
 @[stacks 0E3A]
 theorem invertibleCurveDegree_le_and_lt_or_nonempty_iso_of_not_isZero_cohomology_idealTwist
     [IsIntegral S.X] (L : S.X.Modules)
-    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 L]
+    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property L]
     (Z : S.X.IdealSheafData) (hZ : topologicalKrullDim Z.subscheme ≤ 0)
     (h : ¬ IsZero (cohomologyOverField S.k S.f (S.idealTwist Z L) 1)) :
     invertibleCurveDegree S.k S.f (le_of_eq S.dimension_one) L ≤

@@ -137,7 +137,7 @@ private theorem eq_of_locally_eq {F : (Opens X)ᵒᵖ ⥤ Type w}
     (hF : Presieve.IsSheaf (Opens.grothendieckTopology X) F) {V : Opens X} (s t : F.obj (op V))
     (h : ∀ x ∈ V, ∃ (W : Opens X) (hWV : W ≤ V),
       x ∈ W ∧ F.map (homOfLE hWV).op s = F.map (homOfLE hWV).op t) : s = t := by
-  choose W hW hxW heq using fun x : V => h x.1 x.2
+  choose W hW hxW heq using fun x : V => h x.val x.property
   apply (hF.isSheafFor (.ofArrows W fun x => homOfLE (hW x)) ?_).isSeparatedFor.ext
   · rintro _ _ ⟨x⟩
     exact heq x

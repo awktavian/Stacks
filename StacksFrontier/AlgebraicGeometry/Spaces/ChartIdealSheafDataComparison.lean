@@ -122,16 +122,16 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 of the chart sections identification.**  Both are `AlgebraicGeometry.Scheme.Opens.topIso`: the
 component of `AlgebraicGeometry.SmallEtale.structureMap` at `W` is its inverse, and the two
 remaining factors of `AlgebraicGeometry.Space.chartSectionsRingHom` contribute nothing. -/
-theorem openChartTopRingHom_chartSectionsRingHom (A : SmallEtale B S hS X.1)
+theorem openChartTopRingHom_chartSectionsRingHom (A : SmallEtale B S hS X.obj)
     (W : (chartScheme A).Opens) (r : Γ(chartScheme A, W)) :
     openChartTopRingHom B S hS X A W (chartSectionsRingHom B S hS X A W r) = r :=
   W.topIso.inv_hom_id_apply r
 
 /-- **The composite scalar map of the chart sections identification undoes the transport of
 `AlgebraicGeometry.Space.openChartIdeal`.** -/
-theorem chartSectionsRingHom_openChartTopRingHom (A : SmallEtale B S hS X.1)
+theorem chartSectionsRingHom_openChartTopRingHom (A : SmallEtale B S hS X.obj)
     (W : (chartScheme A).Opens)
-    (y : chartRing B S hS X.1 X.2 (openChart B S hS X.1 A W)) :
+    (y : chartRing B S hS X.obj X.property (openChart B S hS X.obj A W)) :
     chartSectionsRingHom B S hS X A W (openChartTopRingHom B S hS X A W y) = y :=
   W.topIso.hom_inv_id_apply y
 
@@ -140,11 +140,12 @@ theorem chartSectionsRingHom_openChartTopRingHom (A : SmallEtale B S hS X.1)
 /-- **Membership in the ideal of sections of a sheaf of ideals transports along an equality of
 charts.**  The statement is heterogeneous in the element, so the chart can be generalized and the
 equality substituted; the ideal itself cannot be transported, its type moving with the chart. -/
-theorem mem_chartSectionIdeal_congr (ℐ : IdealSheaves B S hS X.1 X.2)
-    {P P' : SmallEtale B S hS X.1} (h : P = P')
-    (a : chartRing B S hS X.1 X.2 P) (a' : chartRing B S hS X.1 X.2 P') (ha : HEq a a') :
-    (a ∈ chartSectionIdeal B S hS X.1 X.2 ℐ P)
-      = (a' ∈ chartSectionIdeal B S hS X.1 X.2 ℐ P') := by
+theorem mem_chartSectionIdeal_congr (ℐ : IdealSheaves B S hS X.obj X.property)
+    {P P' : SmallEtale B S hS X.obj} (h : P = P')
+    (a : chartRing B S hS X.obj X.property P) (a' : chartRing B S hS X.obj X.property
+        P') (ha : HEq a a') :
+    (a ∈ chartSectionIdeal B S hS X.obj X.property ℐ P)
+      = (a' ∈ chartSectionIdeal B S hS X.obj X.property ℐ P') := by
   subst h
   rw [eq_of_heq ha]
 
@@ -153,10 +154,10 @@ sections.**  The chart which the comparison equivalences produce and the chart c
 open are equal by `AlgebraicGeometry.Space.openChart_eq_chartLocalization_opensObj`, and the ring
 of sections of `𝒪_X` over them is the same term, so the two ideals of sections are ideals of one
 ring and are equal. -/
-theorem chartSectionIdeal_openChartOfComparison (ℐ : IdealSheaves B S hS X.1 X.2)
-    (A : SmallEtale B S hS X.1) (W : (chartScheme A).Opens) :
-    chartSectionIdeal B S hS X.1 X.2 ℐ (openChartOfComparison B S hS X A W)
-      = chartSectionIdeal B S hS X.1 X.2 ℐ (openChart B S hS X.1 A W) :=
+theorem chartSectionIdeal_openChartOfComparison (ℐ : IdealSheaves B S hS X.obj X.property)
+    (A : SmallEtale B S hS X.obj) (W : (chartScheme A).Opens) :
+    chartSectionIdeal B S hS X.obj X.property ℐ (openChartOfComparison B S hS X A W)
+      = chartSectionIdeal B S hS X.obj X.property ℐ (openChart B S hS X.obj A W) :=
   Submodule.ext fun a =>
     (mem_chartSectionIdeal_congr B S hS X ℐ
       (openChart_eq_chartLocalization_opensObj B S hS X A W) a a HEq.rfl).to_iff
@@ -166,11 +167,11 @@ theorem chartSectionIdeal_openChartOfComparison (ℐ : IdealSheaves B S hS X.1 X
 /-- **The ideal of `AlgebraicGeometry.Space.idealSheafDataOfChart` at a Zariski open `W` of the
 chart scheme is the ideal of sections of `ℐ` over the comparison chart of `W`**, transported
 along the comparison `Γ(W, ⊤) ≅ Γ(A, W)`. -/
-theorem openChartIdeal_eq_map_chartSectionIdeal (ℐ : IdealSheaves B S hS X.1 X.2)
-    (A : SmallEtale B S hS X.1) (W : (chartScheme A).Opens) :
+theorem openChartIdeal_eq_map_chartSectionIdeal (ℐ : IdealSheaves B S hS X.obj X.property)
+    (A : SmallEtale B S hS X.obj) (W : (chartScheme A).Opens) :
     openChartIdeal B S hS X ℐ A W
       = Ideal.map (openChartTopRingHom B S hS X A W)
-          (chartSectionIdeal B S hS X.1 X.2 ℐ (openChartOfComparison B S hS X A W)) :=
+          (chartSectionIdeal B S hS X.obj X.property ℐ (openChartOfComparison B S hS X A W)) :=
   congrArg (fun I => Ideal.map (openChartTopRingHom B S hS X A W) I)
     (chartSectionIdeal_openChartOfComparison B S hS X ℐ A W).symm
 
@@ -178,10 +179,10 @@ theorem openChartIdeal_eq_map_chartSectionIdeal (ℐ : IdealSheaves B S hS X.1 X
 `AlgebraicGeometry.Space.idealSheafDataOfChart` at `W` onto the ideal of sections of `ℐ` over the
 comparison chart of `W`.**  This is the direction in which the scheme-side computation of the
 sections of `ℐⁿ𝒢` is matched with the space-side one. -/
-theorem map_chartSectionsRingHom_openChartIdeal (ℐ : IdealSheaves B S hS X.1 X.2)
-    (A : SmallEtale B S hS X.1) (W : (chartScheme A).Opens) :
+theorem map_chartSectionsRingHom_openChartIdeal (ℐ : IdealSheaves B S hS X.obj X.property)
+    (A : SmallEtale B S hS X.obj) (W : (chartScheme A).Opens) :
     Ideal.map (chartSectionsRingHom B S hS X A W) (openChartIdeal B S hS X ℐ A W)
-      = chartSectionIdeal B S hS X.1 X.2 ℐ (openChartOfComparison B S hS X A W) :=
+      = chartSectionIdeal B S hS X.obj X.property ℐ (openChartOfComparison B S hS X A W) :=
   (congrArg (fun I => Ideal.map (chartSectionsRingHom B S hS X A W) I)
       (openChartIdeal_eq_map_chartSectionIdeal B S hS X ℐ A W)).trans
     (Stacks.Ideal.map_map_of_leftInverse (openChartTopRingHom B S hS X A W)
@@ -195,7 +196,7 @@ open subscheme cut out by the open, which is affine exactly when the open is.  T
 hypothesis under which
 `AlgebraicGeometry.Space.chartSubmodule_idealPowSubmodule_eq_of_isQuasicoherentOnSite` applies at
 the comparison chart. -/
-theorem isAffine_chartScheme_openChartOfComparison (A : SmallEtale B S hS X.1)
+theorem isAffine_chartScheme_openChartOfComparison (A : SmallEtale B S hS X.obj)
     {W : (chartScheme A).Opens} (hW : IsAffineOpen W) :
     IsAffine (chartScheme (openChartOfComparison B S hS X A W)) := hW
 

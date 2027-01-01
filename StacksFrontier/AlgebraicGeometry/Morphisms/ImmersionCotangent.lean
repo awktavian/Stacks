@@ -98,7 +98,7 @@ theorem span_image_stalkMap_eq_maximalIdeal {T : Set (Y.presheaf.stalk (f x))}
 def stalkMapOnMaximalIdeal :
     maximalIdeal (Y.presheaf.stalk (f x)) → maximalIdeal (X.presheaf.stalk x) := fun b =>
   ⟨(f.stalkMap x).hom b, by
-    rw [← map_maximalIdeal_stalkMap f x]; exact Ideal.mem_map_of_mem _ b.2⟩
+    rw [← map_maximalIdeal_stalkMap f x]; exact Ideal.mem_map_of_mem _ b.property⟩
 
 /-- The element of `𝒪_{X,x}` underlying `stalkMapOnMaximalIdeal f x b` is the image of `b` under
 the stalk map. -/

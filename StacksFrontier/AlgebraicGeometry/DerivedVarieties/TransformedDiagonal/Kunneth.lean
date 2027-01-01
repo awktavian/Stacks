@@ -103,7 +103,7 @@ namespace AlgebraicGeometry
 
 /-! ### Formal combinations of pure maps -/
 
-section FreeAbelianGroup
+section FreeAddCommGroup
 
 variable {C : Type*} [Category C] [Preadditive C]
 
@@ -114,23 +114,23 @@ carries the convolution of two formal combinations to the composite of their val
 theorem freeAbelianGroup_lift_comp {Z₀ Z₁ Z₂ : C} {α β γ : Type*}
     (pa : α → (Z₀ ⟶ Z₁)) (pb : β → (Z₁ ⟶ Z₂)) (pc : γ → (Z₀ ⟶ Z₂)) (m : α → β → γ)
     (hm : ∀ a b, pc (m a b) = pa a ≫ pb b)
-    (u : FreeAbelianGroup α) (v : FreeAbelianGroup β) :
-    FreeAbelianGroup.lift pc (FreeAbelianGroup.lift
-        (fun a => FreeAbelianGroup.lift (fun b => FreeAbelianGroup.of (m a b)) v) u) =
-      FreeAbelianGroup.lift pa u ≫ FreeAbelianGroup.lift pb v := by
-  induction u using FreeAbelianGroup.induction_on with
+    (u : FreeAddCommGroup α) (v : FreeAddCommGroup β) :
+    FreeAddCommGroup.lift pc (FreeAddCommGroup.lift
+        (fun a => FreeAddCommGroup.lift (fun b => FreeAddCommGroup.of (m a b)) v) u) =
+      FreeAddCommGroup.lift pa u ≫ FreeAddCommGroup.lift pb v := by
+  induction u using FreeAddCommGroup.induction_on with
   | zero => simp
   | of a =>
-    simp only [FreeAbelianGroup.lift_apply_of]
-    induction v using FreeAbelianGroup.induction_on with
+    simp only [FreeAddCommGroup.lift_apply_of]
+    induction v using FreeAddCommGroup.induction_on with
     | zero => simp
-    | of b => simp only [FreeAbelianGroup.lift_apply_of, hm]
+    | of b => simp only [FreeAddCommGroup.lift_apply_of, hm]
     | neg b hb => simp only [map_neg, Preadditive.comp_neg, hb]
     | add x y hx hy => simp only [map_add, Preadditive.comp_add, hx, hy]
   | neg a ha => simp only [map_neg, Preadditive.neg_comp, ha]
   | add x y hx hy => simp only [map_add, Preadditive.add_comp, hx, hy]
 
-end FreeAbelianGroup
+end FreeAddCommGroup
 
 /-! ### Functoriality of a bifunctor in both variables at once -/
 
@@ -416,40 +416,40 @@ abbrev FactorPair (i j : ℕ) : Type u :=
 
 /-- The convolution of formal combinations of pairs of maps of factors: pairs are composed
 factorwise, and the pairing is extended additively in each variable. -/
-def convolve {i j l : ℕ} (u : FreeAbelianGroup (R.FactorPair i j))
-    (v : FreeAbelianGroup (R.FactorPair j l)) : FreeAbelianGroup (R.FactorPair i l) :=
-  FreeAbelianGroup.lift
-    (fun p ↦ FreeAbelianGroup.lift (fun q ↦ FreeAbelianGroup.of (p.1 ≫ q.1, p.2 ≫ q.2)) v) u
+def convolve {i j l : ℕ} (u : FreeAddCommGroup (R.FactorPair i j))
+    (v : FreeAddCommGroup (R.FactorPair j l)) : FreeAddCommGroup (R.FactorPair i l) :=
+  FreeAddCommGroup.lift
+    (fun p ↦ FreeAddCommGroup.lift (fun q ↦ FreeAddCommGroup.of (p.1 ≫ q.1, p.2 ≫ q.2)) v) u
 
 /-- **The additive extension of `(a, b) ↦ a ⊠ b`**, from formal integral combinations of pairs
 of maps of factors to maps `ℰᵢ ⊠ 𝒢ᵢ ⟶ ℰⱼ ⊠ 𝒢ⱼ` on `X ×_A X`. -/
 def boxPairing (i j : ℕ) :
-    FreeAbelianGroup (R.FactorPair i j) →+ (R.boxTerm i ⟶ R.boxTerm j) :=
-  FreeAbelianGroup.lift fun p ↦ externalTensorProductMap f f p.1 p.2
+    FreeAddCommGroup (R.FactorPair i j) →+ (R.boxTerm i ⟶ R.boxTerm j) :=
+  FreeAddCommGroup.lift fun p ↦ externalTensorProductMap f f p.1 p.2
 
 /-- **The additive extension of `(a, b) ↦ a ⊠ F(b)`**, from formal integral combinations of
 pairs of maps of factors to maps `ℰᵢ ⊠ F(𝒢ᵢ) ⟶ ℰⱼ ⊠ F(𝒢ⱼ)` on `X ×_A Y`. -/
 def transformedPairing (i j : ℕ) :
-    FreeAbelianGroup (R.FactorPair i j) →+
+    FreeAddCommGroup (R.FactorPair i j) →+
       (R.imageTerm g F i ⟶ R.imageTerm g F j) :=
-  FreeAbelianGroup.lift fun p ↦ R.transformedMap g F p.1 p.2
+  FreeAddCommGroup.lift fun p ↦ R.transformedMap g F p.1 p.2
 
 /-- The box pairing sends the generator of a pair `(a, b)` to `a ⊠ b`. -/
 @[simp]
 theorem boxPairing_of {i j : ℕ} (p : R.FactorPair i j) :
-    R.boxPairing i j (FreeAbelianGroup.of p) = externalTensorProductMap f f p.1 p.2 :=
-  FreeAbelianGroup.lift_apply_of _ _
+    R.boxPairing i j (FreeAddCommGroup.of p) = externalTensorProductMap f f p.1 p.2 :=
+  FreeAddCommGroup.lift_apply_of _ _
 
 /-- The transformed pairing sends the generator of a pair `(a, b)` to `a ⊠ F(b)`. -/
 @[simp]
 theorem transformedPairing_of {i j : ℕ} (p : R.FactorPair i j) :
-    R.transformedPairing g F i j (FreeAbelianGroup.of p) =
+    R.transformedPairing g F i j (FreeAddCommGroup.of p) =
       R.transformedMap g F p.1 p.2 :=
-  FreeAbelianGroup.lift_apply_of _ _
+  FreeAddCommGroup.lift_apply_of _ _
 
 /-- **The box pairing carries a convolution to a composite.** -/
-theorem boxPairing_convolve {i j l : ℕ} (u : FreeAbelianGroup (R.FactorPair i j))
-    (v : FreeAbelianGroup (R.FactorPair j l)) :
+theorem boxPairing_convolve {i j l : ℕ} (u : FreeAddCommGroup (R.FactorPair i j))
+    (v : FreeAddCommGroup (R.FactorPair j l)) :
     R.boxPairing i l (R.convolve u v) = R.boxPairing i j u ≫ R.boxPairing j l v :=
   freeAbelianGroup_lift_comp
     (fun p : R.FactorPair i j ↦ externalTensorProductMap f f p.1 p.2)
@@ -459,8 +459,8 @@ theorem boxPairing_convolve {i j l : ℕ} (u : FreeAbelianGroup (R.FactorPair i 
     (fun p q ↦ (externalTensorProductMap_comp f f p.1 q.1 p.2 q.2).symm) u v
 
 /-- **The transformed pairing carries a convolution to a composite.** -/
-theorem transformedPairing_convolve {i j l : ℕ} (u : FreeAbelianGroup (R.FactorPair i j))
-    (v : FreeAbelianGroup (R.FactorPair j l)) :
+theorem transformedPairing_convolve {i j l : ℕ} (u : FreeAddCommGroup (R.FactorPair i j))
+    (v : FreeAddCommGroup (R.FactorPair j l)) :
     R.transformedPairing g F i l (R.convolve u v) =
       R.transformedPairing g F i j u ≫ R.transformedPairing g F j l v :=
   freeAbelianGroup_lift_comp
@@ -481,18 +481,18 @@ abbrev ImagePair (i j : ℕ) : Type u :=
 of a map of first factors and a map of the images of the second factors to maps
 `ℰᵢ ⊠ F(𝒢ᵢ) ⟶ ℰⱼ ⊠ F(𝒢ⱼ)` on `X ×_A Y`. -/
 def transformedImagePairing (i j : ℕ) :
-    FreeAbelianGroup (R.ImagePair F i j) →+
+    FreeAddCommGroup (R.ImagePair F i j) →+
       (R.imageTerm g F i ⟶ R.imageTerm g F j) :=
-  FreeAbelianGroup.lift fun p ↦
+  FreeAddCommGroup.lift fun p ↦
     derivedExternalTensorMap f g ((DerivedCategory.singleFunctor X.Modules 0).map p.1) p.2.hom
 
 /-- The transformed image pairing sends the generator of a pair `(a, c)` to `a ⊠ c`. -/
 @[simp]
 theorem transformedImagePairing_of {i j : ℕ} (p : R.ImagePair F i j) :
-    R.transformedImagePairing g F i j (FreeAbelianGroup.of p) =
+    R.transformedImagePairing g F i j (FreeAddCommGroup.of p) =
       derivedExternalTensorMap f g ((DerivedCategory.singleFunctor X.Modules 0).map p.1)
         p.2.hom :=
-  FreeAbelianGroup.lift_apply_of _ _
+  FreeAddCommGroup.lift_apply_of _ _
 
 /-- **For `F` fully faithful, if the maps `a ⊠ c` exhaust `Hom(ℰᵢ ⊠ F(𝒢ᵢ), ℰⱼ ⊠ F(𝒢ⱼ))`, then
 so do the pure maps `a ⊠ F(b)`**: surjectivity of the transformed image pairing gives
@@ -502,13 +502,13 @@ theorem surjective_transformedPairing [F.Full] [F.Faithful]
     Function.Surjective (R.transformedPairing g F i j) := by
   intro φ
   obtain ⟨w, rfl⟩ := h i j φ
-  refine ⟨FreeAbelianGroup.lift (fun p : R.ImagePair F i j ↦
-    FreeAbelianGroup.of ((p.1, (R.secondFactorHomEquiv F i j).symm p.2) :
+  refine ⟨FreeAddCommGroup.lift (fun p : R.ImagePair F i j ↦
+    FreeAddCommGroup.of ((p.1, (R.secondFactorHomEquiv F i j).symm p.2) :
       R.FactorPair i j)) w, ?_⟩
-  induction w using FreeAbelianGroup.induction_on with
+  induction w using FreeAddCommGroup.induction_on with
   | zero => simp
   | of p =>
-    rw [FreeAbelianGroup.lift_apply_of, R.transformedPairing_of g F,
+    rw [FreeAddCommGroup.lift_apply_of, R.transformedPairing_of g F,
       R.transformedImagePairing_of g F, transformedMap,
       ← R.secondFactorHomEquiv_apply F, Equiv.apply_symm_apply]
   | neg p hp => rw [map_neg, map_neg, map_neg, hp]
@@ -564,7 +564,7 @@ def homEquiv (i j : ℕ) :
 /-- **The Künneth identification is the one the two pairings determine**: it carries the value
 of the box pairing at a formal combination of pairs of maps of factors to the value of the
 transformed pairing at the same combination. -/
-theorem homEquiv_boxPairing (i j : ℕ) (u : FreeAbelianGroup (R.FactorPair i j)) :
+theorem homEquiv_boxPairing (i j : ℕ) (u : FreeAddCommGroup (R.FactorPair i j)) :
     K.homEquiv i j (R.boxPairing i j u) = R.transformedPairing g F i j u := by
   have h : (QuotientAddGroup.quotientKerEquivOfSurjective _
       (K.surjective_boxPairing i j)).symm (R.boxPairing i j u) =
@@ -577,7 +577,7 @@ theorem homEquiv_boxPairing (i j : ℕ) (u : FreeAbelianGroup (R.FactorPair i j)
 `a ⊠ b : ℰᵢ ⊠ 𝒢ᵢ ⟶ ℰⱼ ⊠ 𝒢ⱼ` is `a ⊠ F(b) : ℰᵢ ⊠ F(𝒢ᵢ) ⟶ ℰⱼ ⊠ F(𝒢ⱼ)`. -/
 theorem homEquiv_boxMap {i j : ℕ} (a : R.left i ⟶ R.left j) (b : R.right i ⟶ R.right j) :
     K.homEquiv i j (externalTensorProductMap f f a b) = R.transformedMap g F a b := by
-  have := K.homEquiv_boxPairing i j (FreeAbelianGroup.of (a, b))
+  have := K.homEquiv_boxPairing i j (FreeAddCommGroup.of (a, b))
   rwa [R.boxPairing_of (a, b), R.transformedPairing_of g F (a, b)] at this
 
 /-- **The transport of Hom groups determined by the Künneth identification**, whose additive

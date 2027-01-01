@@ -46,7 +46,7 @@ theorem isPullback_lift_pullback_fst {X F Z U₀ : (BigFppfOver B S hS)ᵒᵖ �
 /-- **The base change of a morphism over `X` to an étale chart is cartesian over it.** -/
 theorem isPullback_fst_smallBaseChangeOverMap {X : AlgebraicSpaces B S hS} {Y Z : Over X}
     (g : Y ⟶ Z) (hY : yoneda.relativelyRepresentable Y.hom.hom)
-    (hZ : yoneda.relativelyRepresentable Z.hom.hom) (V : SmallEtale B S hS X.1) :
+    (hZ : yoneda.relativelyRepresentable Z.hom.hom) (V : SmallEtale B S hS X.obj) :
     IsPullback (hY.fst V.obj.hom) (yoneda.map (smallBaseChangeOverMap B S hS g hY hZ V))
       g.left.hom (hZ.fst V.obj.hom) := by
   have hfac : g.left.hom ≫ Z.hom.hom = Y.hom.hom := by
@@ -71,45 +71,45 @@ theorem isFinite_yoneda_map_iff {M N : BigFppfOver B S hS} (m : M ⟶ N) :
 
 /-- **The finite étale locus of a closed subspace, read on a chart.** -/
 theorem isFinite_isEtale_pullback_fst_of_preimage_eq_range {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    (hX : IsAlgebraicSpace B S hS X) (P : AlgebraicSpaces B S hS) (q : P.1 ⟶ X)
+    (hX : IsAlgebraicSpace B S hS X) (P : AlgebraicSpaces B S hS) (q : P.obj ⟶ X)
     (U : Subfunctor X) (hU : IsOpenSubspace B S hS U) {U₀ Z W : BigFppfOver B S hS}
     (u₀ : yoneda.obj U₀ ⟶ U.toFunctor) (hu₀s : IsSurjective B S hS u₀)
-    (hu₀e : IsEtale B S hS u₀) (φ : yoneda.obj Z ⟶ P.1) (π : Z ⟶ U₀)
-    (hsq : IsPullback φ (yoneda.map π) q (u₀ ≫ U.ι)) (C : ClosedSubspaces B S hS P.1)
+    (hu₀e : IsEtale B S hS u₀) (φ : yoneda.obj Z ⟶ P.obj) (π : Z ⟶ U₀)
+    (hsq : IsPullback φ (yoneda.map π) q (u₀ ≫ U.ι)) (C : ClosedSubspaces B S hS P.obj)
     (m : W ⟶ Z) (hm : Mono (yoneda.map m))
-    (hC : C.1.preimage φ = Subfunctor.range (yoneda.map m))
+    (hC : C.val.preimage φ = Subfunctor.range (yoneda.map m))
     (hfin : _root_.AlgebraicGeometry.IsFinite ((BigFppfOver.toScheme B S hS).map (m ≫ π)))
     (het : Etale ((BigFppfOver.toScheme B S hS).map (m ≫ π))) :
-    IsFinite B S hS (pullback.fst U.ι (C.1.ι ≫ q)) ∧
-      IsEtale B S hS (pullback.fst U.ι (C.1.ι ≫ q)) := by
-  have big : IsPullback (C.1.fromPreimage φ) ((C.1.preimage φ).ι ≫ yoneda.map π) (C.1.ι ≫ q)
-      (u₀ ≫ U.ι) := (Subfunctor.isPullback_preimage φ C.1).paste_vert hsq
-  have sq := isPullback_lift_pullback_fst B S hS (C.1.ι ≫ q) U u₀ _ _ big
+    IsFinite B S hS (pullback.fst U.ι (C.val.ι ≫ q)) ∧
+      IsEtale B S hS (pullback.fst U.ι (C.val.ι ≫ q)) := by
+  have big : IsPullback (C.val.fromPreimage φ) ((C.val.preimage φ).ι ≫ yoneda.map π) (C.val.ι ≫ q)
+      (u₀ ≫ U.ι) := (Subfunctor.isPullback_preimage φ C.val).paste_vert hsq
+  have sq := isPullback_lift_pullback_fst B S hS (C.val.ι ≫ q) U u₀ _ _ big
   -- The chart of `C` over `U₀` is `W`.
   have hinv : inv (Subfunctor.toRange (yoneda.map m)) ≫ yoneda.map m =
       (Subfunctor.range (yoneda.map m)).ι :=
     (IsIso.inv_comp_eq _).2 (Subfunctor.toRange_ι _).symm
-  let e : (C.1.preimage φ).toFunctor ≅ yoneda.obj W :=
+  let e : (C.val.preimage φ).toFunctor ≅ yoneda.obj W :=
     { hom := Subfunctor.homOfLe hC.le ≫ inv (Subfunctor.toRange (yoneda.map m))
       inv := Subfunctor.lift (yoneda.map m) hC.ge
       hom_inv_id := by
-        rw [← cancel_mono (C.1.preimage φ).ι, Category.assoc, Category.assoc, Subfunctor.lift_ι,
+        rw [← cancel_mono (C.val.preimage φ).ι, Category.assoc, Category.assoc, Subfunctor.lift_ι,
           Category.id_comp]
         rw [hinv, Subfunctor.homOfLe_ι]
       inv_hom_id := by
         rw [← cancel_mono (yoneda.map m), Category.assoc, Category.assoc]
         rw [hinv, ← Category.assoc, Category.assoc, Subfunctor.homOfLe_ι, Subfunctor.lift_ι,
           Category.id_comp] }
-  have he : (C.1.preimage φ).ι ≫ yoneda.map π = e.hom ≫ yoneda.map (m ≫ π) := by
+  have he : (C.val.preimage φ).ι ≫ yoneda.map π = e.hom ≫ yoneda.map (m ≫ π) := by
     rw [Functor.map_comp, ← Category.assoc]
     congr 1
-    show _ = (Subfunctor.homOfLe hC.le ≫ inv (Subfunctor.toRange (yoneda.map m))) ≫ yoneda.map m
+    change _ = (Subfunctor.homOfLe hC.le ≫ inv (Subfunctor.toRange (yoneda.map m))) ≫ yoneda.map m
     rw [Category.assoc, hinv, Subfunctor.homOfLe_ι]
-  have hsnd : pullback.snd (pullback.fst U.ι (C.1.ι ≫ q)) u₀ =
+  have hsnd : pullback.snd (pullback.fst U.ι (C.val.ι ≫ q)) u₀ =
       sq.isoPullback.inv ≫ e.hom ≫ yoneda.map (m ≫ π) := by
     rw [← he, sq.isoPullback_inv_snd]
-  have hCalg : IsAlgebraicSpace B S hS (pullback U.ι (C.1.ι ≫ q)) :=
-    isAlgebraicSpace_pullback B S hS _ _ hU.1 C.2.1 hX
+  have hCalg : IsAlgebraicSpace B S hS (pullback U.ι (C.val.ι ≫ q)) :=
+    isAlgebraicSpace_pullback B S hS _ _ hU.1 C.property.1 hX
   refine ⟨isFinite_of_surjectiveEtaleChart B S hS hCalg hU.1 _ hu₀s hu₀e ?_,
     isEtale_of_isEtale_pullback_snd B S hS hU.1 _ u₀
       ((presheafSurjective_iff_isSurjective_yoneda B S hS _ hU.1 _ u₀).2 hu₀s)

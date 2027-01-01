@@ -61,7 +61,7 @@ variable {S : Scheme.{u}} {𝒰 : PreZeroHypercover.{u} S}
 section
 
 variable (hD : ∀ U : S.affineOpens, ((MorphismOfSchemeFamilies.pullbackFunctor
-  (MorphismOfSchemeFamilies.ofRestrictBase 𝒰 U.1)).functor.obj D).IsFamilyEffective)
+  (MorphismOfSchemeFamilies.ofRestrictBase 𝒰 U.val)).functor.obj D).IsFamilyEffective)
 
 include h𝒰 hD in
 /-- **A descent datum relative to a covering family for the fpqc topology whose restriction to
@@ -84,7 +84,7 @@ morphisms are affine carries a chart**: a scheme over the base exhibiting every 
 datum as its base change, compatibly with the gluing isomorphisms. -/
 theorem nonempty_chart_of_isAffineHom : Nonempty D.Chart :=
   nonempty_chart_of_restrictBase_isFamilyEffective h𝒰 D
-    fun U ↦ isFamilyEffective_restrictBase_of_isAffineHom h𝒰 D hD U.1 U.2
+    fun U ↦ isFamilyEffective_restrictBase_of_isAffineHom h𝒰 D hD U.val U.property
 
 end DescentData
 

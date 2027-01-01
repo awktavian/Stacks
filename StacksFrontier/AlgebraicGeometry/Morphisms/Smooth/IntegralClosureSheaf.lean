@@ -77,7 +77,7 @@ private theorem app_map_apply (φ : F ⟶ G) {A B : Opens Z} (k : A ⟶ B)
 
 /-- The opens of a basis contained in `W` cover `W`. -/
 private theorem le_iSup_of_isBasis {B : Set (Opens Z)} (hB : Opens.IsBasis B) (W : Opens Z) :
-    W ≤ iSup (fun V : {V : Opens Z // V ∈ B ∧ V ≤ W} => V.1) := by
+    W ≤ iSup (fun V : {V : Opens Z // V ∈ B ∧ V ≤ W} => V.val) := by
   intro x hx
   obtain ⟨V, hVB, hxV, hVW⟩ := Opens.isBasis_iff_nbhd.mp hB hx
   exact Opens.mem_iSup.mpr ⟨⟨V, hVB, hVW⟩, hxV⟩
@@ -124,10 +124,11 @@ public theorem range_app_eq_of_isBasis {F₁ F₂ : TopCat.Sheaf CommRingCat.{u}
     intro H₁ H₂ ψ₁ ψ₂ hinj hsub
     rintro s ⟨r, rfl⟩
     refine mem_range_app_of_locally ψ₂ hinj
-      (ι := {V : Opens Z // V ∈ B ∧ V ≤ W}) (fun V => V.1) (fun V => V.2.2)
+      (ι := {V : Opens Z // V ∈ B ∧ V ≤ W}) (fun V => V.val) (fun V => V.property.2)
       (le_iSup_of_isBasis hB W) _ ?_
     intro V
-    exact hsub V.1 V.2.1 ⟨H₁.presheaf.map (homOfLE V.2.2).op r, app_map_apply ψ₁ _ r⟩
+    exact hsub V.val V.property.1 ⟨H₁.presheaf.map (homOfLE V.property.2).op r,
+        app_map_apply ψ₁ _ r⟩
   exact le_antisymm (main φ₁ φ₂ h₂ fun V hV => (hBr V hV).le)
     (main φ₂ φ₁ h₁ fun V hV => (hBr V hV).ge)
 
@@ -139,9 +140,9 @@ public theorem injective_app_of_isBasis (φ : F ⟶ G)
     (W : Opens Z) : Function.Injective (φ.hom.app (op W)) := by
   intro a b hab
   refine TopCat.Sheaf.eq_of_locally_eq' F (ι := {V : Opens Z // V ∈ B ∧ V ≤ W})
-    (fun V => V.1) W (fun V => homOfLE V.2.2) (le_iSup_of_isBasis hB W) a b ?_
+    (fun V => V.val) W (fun V => homOfLE V.property.2) (le_iSup_of_isBasis hB W) a b ?_
   intro V
-  exact hinj V.1 V.2.1 (by rw [app_map_apply, app_map_apply, hab])
+  exact hinj V.val V.property.1 (by rw [app_map_apply, app_map_apply, hab])
 
 end Gluing
 
@@ -216,7 +217,7 @@ public theorem range_integralClosureAlgebraι_app_eq_range_normalizationAlgebra�
     exact ⟨t, (normalizationAlgebraι_app_apply f hU t).trans (congrArg Subtype.val ht)⟩
   · rintro ⟨t, rfl⟩
     exact Set.mem_of_eq_of_mem (normalizationAlgebraι_app_apply f hU t)
-      ((f.normalizationObjIso hU).hom t).2
+      ((f.normalizationObjIso hU).hom t).property
 
 end Normalization
 

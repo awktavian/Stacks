@@ -4,8 +4,7 @@ public import StacksFrontier.AlgebraicGeometry.Modules.QuasicoherentLocal
 public import
   StacksFrontier.AlgebraicGeometry.MoreMorphisms.RelativeFinitePresentation.FinitePushforward
 public import StacksFrontier.AlgebraicGeometry.MoreMorphisms.RelativeFinitePresentation.Transport
-public import
-  StacksFrontier.AlgebraicGeometry.Morphisms.WeaklyEtale.RelativeFinitePresentation.FinitePresentation
+public import StacksFrontier.AlgebraicGeometry.Morphisms.WeaklyEtale.RelativeFinitePresentation.FinitePresentation
 public import StacksFrontier.AlgebraicGeometry.PseudoCoherent.AffinePairLocality
 public import StacksFrontier.AlgebraicGeometry.PseudoCoherent.FinitePresentationDegreeMinusOne
 public import StacksFrontier.AlgebraicGeometry.PseudoCoherent.QuasicoherentReflection
@@ -159,7 +158,7 @@ public theorem isModulePseudoCoherentFrom_neg_one_iff_isFinitelyPresentedRelativ
     have hqc : F.IsQuasicoherent := by
       refine Stacks.Modules.isQuasicoherent_of_restrict F
         (I := {p : X.affineOpens × S.affineOpens // (p.1 : X.Opens) ≤ f ⁻¹ᵁ (p.2 : S.Opens)})
-        (fun p => (p.1.1 : X.Opens)) ?_ ?_
+        (fun p => (p.val.1 : X.Opens)) ?_ ?_
       · refine top_unique fun x _ => ?_
         obtain ⟨V, hV, hfxV, -⟩ :=
           exists_isAffineOpen_mem_and_subset (U := ⊤) (x := f.base x) (by simp)
@@ -168,7 +167,7 @@ public theorem isModulePseudoCoherentFrom_neg_one_iff_isFinitelyPresentedRelativ
         exact Opens.mem_iSup.mpr ⟨⟨(⟨U, hU⟩, ⟨V, hV⟩), hUV⟩, hxU⟩
       · intro p
         obtain ⟨n, i, hi, hio, hpc⟩ :=
-          isPseudoCoherentFromOnAffinePair_of_isPseudoCoherentFrom f hF p.1.1 p.1.2 p.2
+          isPseudoCoherentFromOnAffinePair_of_isPseudoCoherentFrom f hF p.val.1 p.val.2 p.property
         have := hi
         exact Scheme.Modules.isQuasicoherent_of_isFinitePresentation_pushforward i _
           ((Scheme.Modules.isPseudoCoherentFromAfterPushforward_singleFunctor_neg_one_iff
@@ -216,18 +215,18 @@ public theorem isModulePseudoCoherentFrom_neg_one_iff_isFinitelyPresentedRelativ
     refine isPseudoCoherentFrom_of_forall_affinePair f _ (-1) fun U V hUV => ?_
     obtain ⟨n, i, hi, hio⟩ := exists_isClosedImmersion_affineSpace_resLE f V U hUV
     have := hi
-    have hUa : IsAffine (U.1 : Scheme.{u}) := U.2
-    have hVa : IsAffine (V.1 : Scheme.{u}) := V.2
-    have hover := locallyOfFinitePresentation_affineSpace_over n (V.1 : Scheme.{u})
-    have := locallyOfFiniteType_resLE f V.1 U.1 hUV
+    have hUa : IsAffine (U.val : Scheme.{u}) := U.property
+    have hVa : IsAffine (V.val : Scheme.{u}) := V.property
+    have hover := locallyOfFinitePresentation_affineSpace_over n (V.val : Scheme.{u})
+    have := locallyOfFiniteType_resLE f V.val U.val hUV
     have hfin := (isFinitelyPresentedRelative_iff_isFinitePresentation
-      (AffineSpace.over (ULift.{u} (Fin n)) (V.1 : Scheme.{u})).hom
-      ((Scheme.Modules.pushforward i).obj (F.restrict U.1.ι))).1
-        ((isFinitelyPresentedRelative_pushforward_iff i (f.resLE V.1 U.1 hUV) _ hio _).2
-          (isFinitelyPresentedRelative_resLE F hrel U.1 V.1 hUV))
+      (AffineSpace.over (ULift.{u} (Fin n)) (V.val : Scheme.{u})).hom
+      ((Scheme.Modules.pushforward i).obj (F.restrict U.val.ι))).1
+        ((isFinitelyPresentedRelative_pushforward_iff i (f.resLE V.val U.val hUV) _ hio _).2
+          (isFinitelyPresentedRelative_resLE F hrel U.val V.val hUV))
     exact ⟨n, i, hi, hio,
       (Scheme.Modules.isPseudoCoherentFromAfterPushforward_singleFunctor_neg_one_iff
-        U.1 i F).2 hfin⟩
+        U.val i F).2 hfin⟩
 
 end Scheme.Hom
 

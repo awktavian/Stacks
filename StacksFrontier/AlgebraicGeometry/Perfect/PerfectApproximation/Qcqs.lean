@@ -72,7 +72,6 @@ theorem approximationByPerfectComplexes_of_qcqs (X : Scheme.{u}) [CompactSpace X
         exact approximationByPerfectComplexes_of_isAffine _)
       (fun U V hUc hVaff hU _ _ => by
         have hUle : U ≤ U ⊔ V := le_sup_left
-        have hUle : U ≤ U ⊔ V := le_sup_left
         have hpre : ∀ S : Set X, S ⊆ (U ⊔ V : X.Opens) → IsCompact S →
             IsCompact (⇑(U ⊔ V : X.Opens).ι.base ⁻¹' S) := fun S hS hSc =>
           ((U ⊔ V : X.Opens).ι.isOpenEmbedding.isEmbedding.isInducing.isCompact_preimage_iff
@@ -83,11 +82,11 @@ theorem approximationByPerfectComplexes_of_qcqs (X : Scheme.{u}) [CompactSpace X
             le_sup_right)) ?_ ?_ ?_ ?_
         · ext x
           refine ⟨fun _ => trivial, fun _ => ?_⟩
-          change x.1 ∈ U ∨ x.1 ∈ V
+          change x.val ∈ U ∨ x.val ∈ V
           simpa using x.property
         · exact hpre _ hUle hUc
-        · exact hpre _ (fun _ hx => hUle hx.1)
-            (QuasiSeparatedSpace.inter_isCompact (U : Set X) (V : Set X) U.2 hUc V.2
+        · exact hpre ((U : Set X) ∩ V) (fun _ hx => hUle hx.1)
+            (QuasiSeparatedSpace.inter_isCompact (U : Set X) (V : Set X) U.is_open' hUc V.is_open'
               hVaff.isCompact)
         · exact approximationByPerfectComplexes_of_iso (Scheme.Opens.isoOfLE hUle) hU)
   exact approximationByPerfectComplexes_of_iso X.topIso.symm htop

@@ -35,16 +35,16 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- **A natural endomorphism of the identity of `Sh(X_étale)` which fixes `𝒪_X` is the
 identity.** -/
 theorem smallEtale_identityEnd_eq_id (X : AlgebraicSpaces B S hS)
-    (τ : 𝟭 (Sheaf (SmallEtale.topology B S hS X.1) (Type u)) ⟶ 𝟭 _)
+    (τ : 𝟭 (Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) ⟶ 𝟭 _)
     (hτ : τ.app ((smallEtaleRingedTopos B S hS X).forgetRing.obj
       (smallEtaleRingedTopos B S hS X).O) = 𝟙 _) :
     τ = 𝟙 _ := by
   have := smallEtaleTopology_subcanonical B S hS X
   refine GrothendieckTopology.identityEnd_eq_id_of_generate _ τ
-    (SmallEtale.affineChartPresieve B S hS X.1)
-    (SmallEtale.generate_affineChartPresieve_mem B S hS X.1) fun U V g hV => ?_
-  have : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj V) := hV
-  apply (SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).map_injective
+    (SmallEtale.affineChartPresieve B S hS X.obj)
+    (SmallEtale.generate_affineChartPresieve_mem B S hS X.obj) fun U V g hV => ?_
+  have : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj V) := hV
+  apply (SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).map_injective
   rw [CategoryTheory.Functor.map_id]
   apply ext_of_isAffine
   ext s

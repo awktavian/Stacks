@@ -32,6 +32,20 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
+/-- Pullbacks of presheaves on the big fppf site over `S`, given directly: instance search for
+them times out under Lean v4.35.0. -/
+local instance (priority := high) hasPullbacks_presheaf_FinitePresentationModuleBaseChangeFullness
+    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  CategoryTheory.Limits.functorCategoryHasLimitsOfShape
+
+/-- The pullback of two morphisms of presheaves on the big fppf site over `S`. -/
+local instance (priority := high) hasPullback_presheaf_FinitePresentationModuleBaseChangeFullness
+    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   (hZ : B.Contains (⊤_ Scheme.{u}))
 variable {I : Type u} [Category.{u} I] [IsCofiltered I]
@@ -44,11 +58,11 @@ omit [IsCofiltered I] in
 include hL in
 /-- The members of a system of base changes along a morphism from a quasi-compact space are
 quasi-compact. -/
-theorem isQuasiCompactSpace_stageBaseChangeSystem (hRqc : IsQuasiCompactSpace B S hS R.1)
+theorem isQuasiCompactSpace_stageBaseChangeSystem (hRqc : IsQuasiCompactSpace B S hS R.obj)
     (j : Over i) : IsQuasiCompactSpace B S hS ((stageBaseChangeSystem B S hS D i r.hom).obj j) :=
-  isQuasiCompactSpace_source_of_isQuasiCompact B S hS R.2 hRqc
+  isQuasiCompactSpace_source_of_isQuasiCompact B S hS R.property hRqc
     (isQuasiCompact_of_isAffineHom' B S hS _
-      (isAlgebraicSpace_stageBaseChangeSystem B S hS D hD R r j) R.2
+      (isAlgebraicSpace_stageBaseChangeSystem B S hS D hD R r j) R.property
       (IsAffineHom.of_isPullback (isPullback_stageBaseChangeSystem B S hS D i r.hom j)
         (hL.1 j.hom)))
 
@@ -56,9 +70,9 @@ omit [IsCofiltered I] in
 /-- The members of a system of base changes of quasi-separated spaces are quasi-separated. -/
 theorem isAbsolutelyQuasiSeparated_stageBaseChangeSystem
     (hQs : ∀ i, IsAbsolutelyQuasiSeparated B S hS hZ (D.obj i))
-    (hRqs : IsAbsolutelyQuasiSeparated B S hS hZ R.1) (j : Over i) :
+    (hRqs : IsAbsolutelyQuasiSeparated B S hS hZ R.obj) (j : Over i) :
     IsAbsolutelyQuasiSeparated B S hS hZ ((stageBaseChangeSystem B S hS D i r.hom).obj j) :=
-  isAbsolutelyQuasiSeparated_pullback B S hS hZ _ _ (hD j.left) R.2 (hD i) (hQs j.left) hRqs
+  isAbsolutelyQuasiSeparated_pullback B S hS hZ _ _ (hD j.left) R.property (hD i) (hQs j.left) hRqs
 
 /-- **The fullness clause of Stacks 07V7 for a system of base changes.**  For a morphism
 `r : R ⟶ X_i` from a quasi-compact quasi-separated algebraic space and two finitely presented
@@ -69,8 +83,8 @@ both are compared on the chosen limit of the system of base changes, through
 theorem exists_homRestrict_eq_of_baseChange
     (_hQc : ∀ i, IsQuasiCompactSpace B S hS (D.obj i))
     (hQs : ∀ i, IsAbsolutelyQuasiSeparated B S hS hZ (D.obj i))
-    (hRqc : IsQuasiCompactSpace B S hS R.1) (hRqs : IsAbsolutelyQuasiSeparated B S hS hZ R.1)
-    {M N : Modules.{u, u} B S hS R.1 R.2}
+    (hRqc : IsQuasiCompactSpace B S hS R.obj) (hRqs : IsAbsolutelyQuasiSeparated B S hS hZ R.obj)
+    {M N : Modules.{u, u} B S hS R.obj R.property}
     (hM : M.IsFinitePresentationOnSite) (hN : N.IsFinitePresentationOnSite)
     (φ : (modulePullback B S hS (limitBaseChangeSnd B S hS D hL hD R r)).obj M ⟶
       (modulePullback B S hS (limitBaseChangeSnd B S hS D hL hD R r)).obj N) :
@@ -130,7 +144,6 @@ theorem baseChangeCone_π_comp_fst {R' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} 
       pullback.fst (limit.π D i) r' ≫ limit.π D j.left := by
   dsimp [stageBaseChangeSystemFst, Over.pullback, Over.post, Cone.overPost]
   simp only [Over.homMk_left, pullback.lift_fst]
-  rfl
 
 /-- The projection of a member of the system of base changes to its stage, as a morphism of
 algebraic spaces. -/
@@ -177,8 +190,8 @@ theorem limitBaseChangeSystemIsoInv_comp :
 base.**  Two morphisms between finitely presented `𝒪_R`-modules whose inverse images to the base
 change `X ×_{X_i} R` of the limit agree have equal inverse images to the base change
 `X_j ×_{X_i} R` of some later stage. -/
-theorem eventually_map_eq_of_baseChange' (hRqc : IsQuasiCompactSpace B S hS R.1)
-    {M N : Modules.{u, u} B S hS R.1 R.2}
+theorem eventually_map_eq_of_baseChange' (hRqc : IsQuasiCompactSpace B S hS R.obj)
+    {M N : Modules.{u, u} B S hS R.obj R.property}
     (hM : M.IsFinitePresentationOnSite) (hN : N.IsFinitePresentationOnSite) (x y : M ⟶ N)
     (h : (modulePullback B S hS (limitBaseChangeSnd B S hS D hL hD R r)).map x =
       (modulePullback B S hS (limitBaseChangeSnd B S hS D hL hD R r)).map y) :

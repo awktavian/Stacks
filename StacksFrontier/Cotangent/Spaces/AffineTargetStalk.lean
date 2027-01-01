@@ -51,7 +51,7 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {T : BigFppfOver B S hS}
-  (y : GeometricPoint B S hS (schemeSpace T).1)
+  (y : GeometricPoint B S hS (schemeSpace T).obj)
 
 /-- The identity chart of `T`, with the geometric point itself as the lift: a small étale
 neighbourhood of every geometric point of `T`. -/
@@ -61,8 +61,8 @@ def schemeSpaceNeighborhood : SmallEtaleNeighborhood y where
   point_comp := rfl
 
 /-- The point of the small étale site of `T` attached to a geometric point. -/
-abbrev schemeSpaceEtalePoint : (SmallEtale.topology B S hS (schemeSpace T).1).Point.{u} :=
-  etaleSitePoint B S hS (schemeSpace T).1 y (schemeSpace T).2
+abbrev schemeSpaceEtalePoint : (SmallEtale.topology B S hS (schemeSpace T).obj).Point.{u} :=
+  etaleSitePoint B S hS (schemeSpace T).obj y (schemeSpace T).property
 
 /-- The lift of the geometric point to the identity chart. -/
 abbrev schemeSpaceLift :
@@ -73,8 +73,8 @@ abbrev schemeSpaceLift :
 def chartBaseConstantGerm : CommRingCat.of (baseRing B S hS T) ⟶
     ((schemeSpaceEtalePoint y).presheafFiber (A := CommRingCat.{u})).obj
       (chartBaseConstantRing (X := schemeSpace T) (T := T)).obj :=
-  (toSheafify (SmallEtale.topology B S hS (schemeSpace T).1)
-      ((Functor.const (SmallEtale B S hS (schemeSpace T).1)ᵒᵖ).obj
+  (toSheafify (SmallEtale.topology B S hS (schemeSpace T).obj)
+      ((Functor.const (SmallEtale B S hS (schemeSpace T).obj)ᵒᵖ).obj
         (CommRingCat.of (baseRing B S hS T)))).app (op (schemeSpaceNeighborhood y).chart) ≫
     (schemeSpaceEtalePoint y).toPresheafFiber (schemeSpaceNeighborhood y).chart
       (schemeSpaceLift y) (chartBaseConstantRing (X := schemeSpace T) (T := T)).obj
@@ -83,18 +83,18 @@ def chartBaseConstantGerm : CommRingCat.of (baseRing B S hS T) ⟶
 theorem bijective_chartBaseConstantGerm : Function.Bijective (chartBaseConstantGerm y) := by
   have h : chartBaseConstantGerm y = (schemeSpaceEtalePoint y).toPresheafFiber
       (schemeSpaceNeighborhood y).chart (schemeSpaceLift y)
-        ((Functor.const (SmallEtale B S hS (schemeSpace T).1)ᵒᵖ).obj
+        ((Functor.const (SmallEtale B S hS (schemeSpace T).obj)ᵒᵖ).obj
           (CommRingCat.of (baseRing B S hS T))) ≫
       ((schemeSpaceEtalePoint y).presheafFiber (A := CommRingCat.{u})).map
-        (toSheafify (SmallEtale.topology B S hS (schemeSpace T).1)
-          ((Functor.const (SmallEtale B S hS (schemeSpace T).1)ᵒᵖ).obj
+        (toSheafify (SmallEtale.topology B S hS (schemeSpace T).obj)
+          ((Functor.const (SmallEtale B S hS (schemeSpace T).obj)ᵒᵖ).obj
             (CommRingCat.of (baseRing B S hS T)))) :=
     ((schemeSpaceEtalePoint y).toPresheafFiber_naturality _ _ _).symm
   rw [h]
   exact (ConcreteCategory.bijective_of_isIso
       (((schemeSpaceEtalePoint y).presheafFiber (A := CommRingCat.{u})).map
-        (toSheafify (SmallEtale.topology B S hS (schemeSpace T).1)
-          ((Functor.const (SmallEtale B S hS (schemeSpace T).1)ᵒᵖ).obj
+        (toSheafify (SmallEtale.topology B S hS (schemeSpace T).obj)
+          ((Functor.const (SmallEtale B S hS (schemeSpace T).obj)ᵒᵖ).obj
             (CommRingCat.of (baseRing B S hS T)))))).comp
     ((schemeSpaceEtalePoint y).bijective_toPresheafFiber_const (CommRingCat.of (baseRing B S hS T))
       (schemeSpaceNeighborhood y).chart (schemeSpaceLift y))
@@ -119,11 +119,11 @@ def schemeSpaceStalkMap : baseRing B S hS T →+* schemeSpaceStalk y :=
 chart, through the identification of the stalk of `𝒪_T` with the étale local ring. -/
 theorem pointStalkRingEquiv_schemeSpaceStalkMap (a : baseRing B S hS T) :
     pointStalkRingEquiv B S hS (schemeSpace T) y (schemeSpaceStalkMap y a) =
-      etaleLocalRingGerm B S hS (schemeSpace T).1 y (op (schemeSpaceNeighborhood y)) a := by
+      etaleLocalRingGerm B S hS (schemeSpace T).obj y (op (schemeSpaceNeighborhood y)) a := by
   have hκ : (chartBaseStructureMap (𝟙 (schemeSpace T))).hom.app
         (op (schemeSpaceNeighborhood y).chart)
-        ((toSheafify (SmallEtale.topology B S hS (schemeSpace T).1)
-          ((Functor.const (SmallEtale B S hS (schemeSpace T).1)ᵒᵖ).obj
+        ((toSheafify (SmallEtale.topology B S hS (schemeSpace T).obj)
+          ((Functor.const (SmallEtale B S hS (schemeSpace T).obj)ᵒᵖ).obj
             (CommRingCat.of (baseRing B S hS T)))).app (op (schemeSpaceNeighborhood y).chart) a) =
       a :=
     (ConcreteCategory.congr_hom (congrArg (fun φ => φ.app (op (schemeSpaceNeighborhood y).chart))
@@ -132,8 +132,8 @@ theorem pointStalkRingEquiv_schemeSpaceStalkMap (a : baseRing B S hS T) :
   have hn := (schemeSpaceEtalePoint y).toPresheafFiber_naturality_apply
     (chartBaseStructureMap (𝟙 (schemeSpace T))).hom (schemeSpaceNeighborhood y).chart
     (schemeSpaceLift y)
-    ((toSheafify (SmallEtale.topology B S hS (schemeSpace T).1)
-      ((Functor.const (SmallEtale B S hS (schemeSpace T).1)ᵒᵖ).obj
+    ((toSheafify (SmallEtale.topology B S hS (schemeSpace T).obj)
+      ((Functor.const (SmallEtale B S hS (schemeSpace T).obj)ᵒᵖ).obj
         (CommRingCat.of (baseRing B S hS T)))).app (op (schemeSpaceNeighborhood y).chart) a)
   refine (congrArg (pointStalkRingEquiv B S hS (schemeSpace T) y) hn).trans ?_
   refine (congrArg (fun z => pointStalkRingEquiv B S hS (schemeSpace T) y
@@ -144,7 +144,7 @@ theorem pointStalkRingEquiv_schemeSpaceStalkMap (a : baseRing B S hS T) :
 
 /-- The stalk of the structure sheaf of `T` at a geometric point is a local ring. -/
 theorem isLocalRing_schemeSpaceStalk : IsLocalRing (schemeSpaceStalk y) :=
-  have := isLocalRing_etaleLocalRing B S hS (schemeSpace T).1 (schemeSpace T).2 y
+  have := isLocalRing_etaleLocalRing B S hS (schemeSpace T).obj (schemeSpace T).property y
   have : Nontrivial (schemeSpaceStalk y) :=
     (pointStalkRingEquiv B S hS (schemeSpace T) y).toEquiv.nontrivial
   IsLocalRing.of_surjective' (pointStalkRingEquiv B S hS (schemeSpace T) y).symm.toRingHom
@@ -163,41 +163,42 @@ theorem acyclic_cotangentComplex_schemeSpaceStalkMap
   let V := schemeSpaceNeighborhood y
   let X := chartScheme V.chart
   have : IsAffine X := hT
-  let p : X := chartPoint B S hS (schemeSpace T).1 V
+  let p : X := chartPoint B S hS (schemeSpace T).obj V
   let C := schemeSpaceStalk y
   let Ψ := pointStalkRingEquiv B S hS (schemeSpace T) y
-  have := isLocalRing_etaleLocalRing B S hS (schemeSpace T).1 (schemeSpace T).2 y
+  have := isLocalRing_etaleLocalRing B S hS (schemeSpace T).obj (schemeSpace T).property y
   have : IsLocalRing C := isLocalRing_schemeSpaceStalk y
-  let algE : Algebra ↥(chartLocalRing B S hS (schemeSpace T).1 V)
-      (etaleLocalRing B S hS (schemeSpace T).1 y) :=
-    (chartLocalRingToEtaleLocalRing B S hS _ (schemeSpace T).2 V).toAlgebra
-  have : IsHenselization ↥(chartLocalRing B S hS (schemeSpace T).1 V)
-      (separableClosure (ResidueField ↥(chartLocalRing B S hS (schemeSpace T).1 V))
+  let algE : Algebra ↥(chartLocalRing B S hS (schemeSpace T).obj V)
+      (etaleLocalRing B S hS (schemeSpace T).obj y) :=
+    (chartLocalRingToEtaleLocalRing B S hS _ (schemeSpace T).property V).toAlgebra
+  have : IsHenselization ↥(chartLocalRing B S hS (schemeSpace T).obj V)
+      (separableClosure (ResidueField ↥(chartLocalRing B S hS (schemeSpace T).obj V))
         (chartGeometricPoint V).residueField)
-      (etaleLocalRing B S hS (schemeSpace T).1 y) :=
+      (etaleLocalRing B S hS (schemeSpace T).obj y) :=
     IsHenselization.of_ringEquiv
-      (chartStrictHenselizationEquiv B S hS _ (schemeSpace T).2 V) fun _ ↦ rfl
-  let algC : Algebra ↥(chartLocalRing B S hS (schemeSpace T).1 V) C :=
-    (Ψ.symm.toRingHom.comp (chartLocalRingToEtaleLocalRing B S hS _ (schemeSpace T).2 V)).toAlgebra
-  have : IsHenselization ↥(chartLocalRing B S hS (schemeSpace T).1 V)
-      (separableClosure (ResidueField ↥(chartLocalRing B S hS (schemeSpace T).1 V))
+      (chartStrictHenselizationEquiv B S hS _ (schemeSpace T).property V) fun _ ↦ rfl
+  let algC : Algebra ↥(chartLocalRing B S hS (schemeSpace T).obj V) C :=
+    (Ψ.symm.toRingHom.comp
+        (chartLocalRingToEtaleLocalRing B S hS _ (schemeSpace T).property V)).toAlgebra
+  have : IsHenselization ↥(chartLocalRing B S hS (schemeSpace T).obj V)
+      (separableClosure (ResidueField ↥(chartLocalRing B S hS (schemeSpace T).obj V))
         (chartGeometricPoint V).residueField) C :=
     IsHenselization.of_ringEquiv Ψ.symm fun _ ↦ rfl
-  let algL : Algebra Γ(X, ⊤) ↥(chartLocalRing B S hS (schemeSpace T).1 V) :=
+  let algL : Algebra Γ(X, ⊤) ↥(chartLocalRing B S hS (schemeSpace T).obj V) :=
     TopCat.Presheaf.algebra_section_stalk X.presheaf (U := ⊤) ⟨p, trivial⟩
   have : IsLocalization ((isAffineOpen_top X).primeIdealOf ⟨p, trivial⟩).asIdeal.primeCompl
-      ↥(chartLocalRing B S hS (schemeSpace T).1 V) :=
+      ↥(chartLocalRing B S hS (schemeSpace T).obj V) :=
     (isAffineOpen_top X).isLocalization_stalk ⟨p, trivial⟩
   let algΛ : Algebra Γ(X, ⊤) C := (schemeSpaceStalkMap y).toAlgebra
-  have : IsScalarTower Γ(X, ⊤) ↥(chartLocalRing B S hS (schemeSpace T).1 V) C := by
+  have : IsScalarTower Γ(X, ⊤) ↥(chartLocalRing B S hS (schemeSpace T).obj V) C := by
     refine IsScalarTower.of_algebraMap_eq fun a => Ψ.injective ?_
     refine (pointStalkRingEquiv_schemeSpaceStalkMap y a).trans ?_
     refine Eq.trans ?_ (Ψ.apply_symm_apply _).symm
-    exact (chartLocalRingToEtaleLocalRing_germ B S hS _ (schemeSpace T).2 V a).symm
+    exact (chartLocalRingToEtaleLocalRing_germ B S hS _ (schemeSpace T).property V a).symm
   have key := CommAlgCat.isZero_cotangentComplexDerived_henselization_localization
     Γ(X, ⊤) ((isAffineOpen_top X).primeIdealOf ⟨p, trivial⟩).asIdeal.primeCompl
-    ↥(chartLocalRing B S hS (schemeSpace T).1 V)
-    (separableClosure (ResidueField ↥(chartLocalRing B S hS (schemeSpace T).1 V))
+    ↥(chartLocalRing B S hS (schemeSpace T).obj V)
+    (separableClosure (ResidueField ↥(chartLocalRing B S hS (schemeSpace T).obj V))
       (chartGeometricPoint V).residueField) C
   exact fun n => CochainComplex.exactAt_of_isZero_Q _ n key
 

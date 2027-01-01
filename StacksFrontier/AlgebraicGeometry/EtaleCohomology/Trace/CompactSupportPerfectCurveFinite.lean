@@ -268,17 +268,17 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (ℓ : ℕ)
 variable [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
   ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-    (SmallEtale.topology B S.1 S.property)
-    (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-  HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+    (SmallEtale.topology B S.obj S.property)
+    (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+  HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 variable [∀ n : ℕ, HasWeakSheafify
-  (SmallEtale.topology B X.1 X.property)
+  (SmallEtale.topology B X.obj X.property)
   (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-variable [IsNoetherian X.1] [Fact ℓ.Prime]
+variable [IsNoetherian X.obj] [Fact ℓ.Prime]
 
-variable {k : Type u} [Field k] [Fintype k] (f : X.1 ⟶ Spec (.of k))
+variable {k : Type u} [Field k] [Fintype k] (f : X.obj ⟶ Spec (.of k))
   [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
   (j : CompactificationOf (Over.mk f)) (kbar : Type u) [Field kbar] [IsAlgClosed kbar]
   [Algebra k kbar]
@@ -290,7 +290,7 @@ theorem LAdicSheaf.isConstructibleEtaleModule_etaleLevel (F : LAdicSheaf.{u, u +
     (n : ℕ) :
     IsBigSiteConstructibleEtaleModule B X (ZMod (ℓ ^ (n + 1))) (LAdicSheaf.etaleLevel B X ℓ F n) :=
   isConstructibleModuleSheaf_congr B (ZMod (ℓ ^ (n + 1))) X
-    ((SmallEtale.sheafEquiv B X.1 X.property (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))).unitIso.app
+    ((SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))).unitIso.app
       (F.level n)) (F.constructible n)
 
 omit [Fintype k] in
@@ -299,7 +299,7 @@ curve are perfect** (item (1) of the proof of [Stacks, Tag 03V2], the perfectnes
 [Stacks, Tag 03V3], in dimension at most one). -/
 theorem
   LAdicSheaf.isPerfect_compactSupportFrobeniusCohomology_levelComplex_of_topologicalKrullDim_le_one
-    [Finite k] (hdim : topologicalKrullDim X.1 ≤ 1) (F : LAdicSheaf.{u, u + 1} B X ℓ) (n : ℕ) :
+    [Finite k] (hdim : topologicalKrullDim X.obj ≤ 1) (F : LAdicSheaf.{u, u + 1} B X ℓ) (n : ℕ) :
     StacksDraft.Perfect.IsPerfect (DerivedCategory.Plus.ι.obj
       (compactSupportFrobeniusCohomology.{u, 0} (ZMod (ℓ ^ (n + 1))) f j kbar
         (LAdicSheaf.levelComplex B X ℓ (model F) n))) :=
@@ -322,7 +322,7 @@ include p q hcard in
   sga "7 XXI 2.0" "special case"]
 theorem
   LAdicSheaf.finite_rationalGeometricCompactlySupportedCohomology_of_topologicalKrullDim_le_one
-    (hdim : topologicalKrullDim X.1 ≤ 1) (F : LAdicSheaf.{u, u + 1} B X ℓ) (i : ℤ) :
+    (hdim : topologicalKrullDim X.obj ≤ 1) (F : LAdicSheaf.{u, u + 1} B X ℓ) (i : ℤ) :
     Module.Finite ℚ_[ℓ]
       (LAdicSheaf.rationalGeometricCompactlySupportedCohomology B X ℓ f j kbar F i) :=
   (LAdicSheaf.finite_rationalGeometricCompactlySupportedCohomology_of_perfect B X ℓ f j kbar p q

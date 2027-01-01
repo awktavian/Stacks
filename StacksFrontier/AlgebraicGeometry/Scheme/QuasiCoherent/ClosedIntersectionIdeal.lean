@@ -54,10 +54,10 @@ lemma exists_kernel_ι_app {M N : S.Modules} (f : M ⟶ N) (U : S.Opens) (x : Γ
 /-- The sections over an affine open of the ideal sheaf of a closed subscheme lie in its defining
 ideal. -/
 lemma kernel_ι_app_mem_ideal (I : S.IdealSheafData) (U : S.affineOpens)
-    (m : Γ(kernel (ambientToClosedSubscheme I), U.1)) :
-    (kernel.ι (ambientToClosedSubscheme I)).app U.1 m ∈ I.ideal U :=
+    (m : Γ(kernel (ambientToClosedSubscheme I), U.val)) :
+    (kernel.ι (ambientToClosedSubscheme I)).app U.val m ∈ I.ideal U :=
   (ambientToClosedSubscheme_app_eq_zero_iff_mem_ideal I U _).1
-    ((comp_app_apply _ _ U.1 m).symm.trans (app_apply_of_eq_zero (kernel.condition _) U.1 m))
+    ((comp_app_apply _ _ U.val m).symm.trans (app_apply_of_eq_zero (kernel.condition _) U.val m))
 
 /-- A map killing the kernel of `f` kills every section on which `f` vanishes. -/
 private lemma app_eq_zero_of_kernel_ι_comp_eq_zero {M N T : S.Modules} (f : M ⟶ N) (g : M ⟶ T)
@@ -76,15 +76,15 @@ theorem kernel_ι_sup_comp_eq_zero (Z Y : S.IdealSheafData) {T : S.Modules}
     kernel.ι (ambientToClosedSubscheme (Z ⊔ Y)) ≫ g = 0 := by
   apply hom_eq_zero_of_app_affineOpens
   intro U m
-  have key : ∀ b : Γ(S, U.1), b ∈ (Z ⊔ Y).ideal U → g.app U.1 b = 0 := by
+  have key : ∀ b : Γ(S, U.val), b ∈ (Z ⊔ Y).ideal U → g.app U.val b = 0 := by
     intro b hb
     rw [ideal_sup] at hb
     obtain ⟨c, hc, d, hd, hcd⟩ := Submodule.mem_sup.mp hb
-    have h1 := app_eq_zero_of_kernel_ι_comp_eq_zero _ g hZ U.1 c
+    have h1 := app_eq_zero_of_kernel_ι_comp_eq_zero _ g hZ U.val c
       ((ambientToClosedSubscheme_app_eq_zero_iff_mem_ideal Z U c).2 hc)
-    have h2 := app_eq_zero_of_kernel_ι_comp_eq_zero _ g hY U.1 d
+    have h2 := app_eq_zero_of_kernel_ι_comp_eq_zero _ g hY U.val d
       ((ambientToClosedSubscheme_app_eq_zero_iff_mem_ideal Y U d).2 hd)
-    have hsplit : g.app U.1 (c + d) = g.app U.1 c + g.app U.1 d := map_add _ _ _
+    have hsplit : g.app U.val (c + d) = g.app U.val c + g.app U.val d := map_add _ _ _
     rw [← hcd, hsplit, h1, h2, add_zero]
   rw [comp_app_apply]
   exact key _ (kernel_ι_app_mem_ideal (Z ⊔ Y) U m)
@@ -143,24 +143,25 @@ theorem eq_zero_of_sup_eq_top (Z A B : S.IdealSheafData) (hAB : A ⊔ B = ⊤) {
     g = 0 := by
   apply hom_eq_zero_of_app_affineOpens
   intro U x
-  have h1 : (1 : Γ(S, U.1)) ∈ (A ⊔ B).ideal U := by
+  have h1 : (1 : Γ(S, U.val)) ∈ (A ⊔ B).ideal U := by
     rw [hAB, ideal_top]
     exact Submodule.mem_top
   rw [ideal_sup] at h1
   obtain ⟨a, ha, b, hb, hab⟩ := Submodule.mem_sup.mp h1
-  have hann : ∀ (C : S.IdealSheafData) (c : Γ(S, U.1)), c ∈ C.ideal U →
-      ∀ y : Γ(kernel (ambientToClosedSubscheme Z), U.1),
-        (kernel.ι (ambientToClosedSubscheme Z) ≫ ambientToClosedSubscheme C).app U.1 (c • y) = 0 :=
+  have hann : ∀ (C : S.IdealSheafData) (c : Γ(S, U.val)), c ∈ C.ideal U →
+      ∀ y : Γ(kernel (ambientToClosedSubscheme Z), U.val),
+        (kernel.ι (ambientToClosedSubscheme Z) ≫ ambientToClosedSubscheme C).app U.val (c •
+            y) = 0 :=
     fun C c hc y => by
       rw [Scheme.Modules.Hom.app_smul]
       exact (Stacks.ClosedImmersion.pushforward_essImage_iff C.subschemeι _).mp
-        ((Scheme.Modules.pushforward C.subschemeι).obj_mem_essImage _) U.1 c
+        ((Scheme.Modules.pushforward C.subschemeι).obj_mem_essImage _) U.val c
         ((ambientToClosedSubscheme_app_eq_zero_iff_mem_ideal C U c).2 hc) _
-  have hkill : ∀ (C : S.IdealSheafData) (c : Γ(S, U.1)), c ∈ C.ideal U →
+  have hkill : ∀ (C : S.IdealSheafData) (c : Γ(S, U.val)), c ∈ C.ideal U →
       kernel.ι (kernel.ι (ambientToClosedSubscheme Z) ≫ ambientToClosedSubscheme C) ≫ g = 0 →
-      ∀ y : Γ(kernel (ambientToClosedSubscheme Z), U.1), g.app U.1 (c • y) = 0 :=
+      ∀ y : Γ(kernel (ambientToClosedSubscheme Z), U.val), g.app U.val (c • y) = 0 :=
     fun C c hc hg y =>
-      app_eq_zero_of_kernel_ι_comp_eq_zero _ g hg U.1 (c • y) (hann C c hc y)
+      app_eq_zero_of_kernel_ι_comp_eq_zero _ g hg U.val (c • y) (hann C c hc y)
   have hx : x = a • x + b • x := by rw [← add_smul, hab, one_smul]
   rw [hx, map_add, hkill A a ha hA x, hkill B b hb hB x, add_zero]
 

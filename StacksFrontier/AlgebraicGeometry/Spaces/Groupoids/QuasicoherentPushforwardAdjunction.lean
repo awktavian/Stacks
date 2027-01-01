@@ -68,7 +68,7 @@ section Transport
 /-- The transport of inverse images along the reverse of an equality, followed by the canonical
 identification along the equality, is the identity. -/
 theorem transportNatTrans_symm_app_comp_pullbackTransport {T Z : AlgebraicSpaces B S hS}
-    {a b : T ⟶ Z} (e : a = b) (N : Modules.{u, u} B S hS Z.1 Z.2) :
+    {a b : T ⟶ Z} (e : a = b) (N : Modules.{u, u} B S hS Z.obj Z.property) :
     (transportNatTrans (congrArg (fun k : T ⟶ Z => modulePullback B S hS k) e).symm).app N ≫
       pullbackTransport N e = 𝟙 _ := by
   subst e
@@ -77,7 +77,7 @@ theorem transportNatTrans_symm_app_comp_pullbackTransport {T Z : AlgebraicSpaces
 /-- The canonical identification along an equality, followed by the transport of inverse images
 along its reverse, is the identity. -/
 theorem pullbackTransport_comp_transportNatTrans_symm_app {T Z : AlgebraicSpaces B S hS}
-    {a b : T ⟶ Z} (e : a = b) (N : Modules.{u, u} B S hS Z.1 Z.2) :
+    {a b : T ⟶ Z} (e : a = b) (N : Modules.{u, u} B S hS Z.obj Z.property) :
     pullbackTransport N e ≫
       (transportNatTrans (congrArg (fun k : T ⟶ Z => modulePullback B S hS k) e).symm).app N =
       𝟙 _ := by
@@ -87,7 +87,7 @@ theorem pullbackTransport_comp_transportNatTrans_symm_app {T Z : AlgebraicSpaces
 /-- The canonical identification along the reverse of an equality is the transport of inverse
 images along it. -/
 theorem pullbackTransport_symm_eq_transportNatTrans_symm_app {T Z : AlgebraicSpaces B S hS}
-    {a b : T ⟶ Z} (e : a = b) (N : Modules.{u, u} B S hS Z.1 Z.2) :
+    {a b : T ⟶ Z} (e : a = b) (N : Modules.{u, u} B S hS Z.obj Z.property) :
     pullbackTransport N e.symm =
       (transportNatTrans (congrArg (fun k : T ⟶ Z => modulePullback B S hS k) e).symm).app N := by
   subst e
@@ -99,34 +99,37 @@ section Abstract
 
 variable
   (P : ∀ (X Y : AlgebraicSpaces B S hS), (X ⟶ Y) →
-    Modules.{u, u} B S hS Y.1 Y.2 ⥤ Modules.{u, u} B S hS X.1 X.2)
+    Modules.{u, u} B S hS Y.obj Y.property ⥤ Modules.{u, u} B S hS X.obj X.property)
   (Q : ∀ (X Y : AlgebraicSpaces B S hS), (X ⟶ Y) →
-    Modules.{u, u} B S hS X.1 X.2 ⥤ Modules.{u, u} B S hS Y.1 Y.2)
+    Modules.{u, u} B S hS X.obj X.property ⥤ Modules.{u, u} B S hS Y.obj Y.property)
   (adj : ∀ (X Y : AlgebraicSpaces B S hS) (f : X ⟶ Y), P X Y f ⊣ Q X Y f)
   (cmp : ∀ (X Y Z : AlgebraicSpaces B S hS) (f : X ⟶ Y) (g : Y ⟶ Z),
     P Y Z g ⋙ P X Y f ≅ P X Z (f ≫ g))
   (bca : ∀ (X Y X' Y' : AlgebraicSpaces B S hS) (f : X ⟶ Y) (f' : X' ⟶ Y') (g : Y' ⟶ Y)
-    (g' : X' ⟶ X), g' ≫ f = f' ≫ g → ∀ M : Modules.{u, u} B S hS X.1 X.2,
+    (g' : X' ⟶ X), g' ≫ f = f' ≫ g → ∀ M : Modules.{u, u} B S hS X.obj X.property,
       (P _ _ g).obj ((Q _ _ f).obj M) ⟶ (Q _ _ f').obj ((P _ _ g').obj M))
   (hsplit : ∀ (X Y X' Y' : AlgebraicSpaces B S hS) (f : X ⟶ Y) (f' : X' ⟶ Y') (g : Y' ⟶ Y)
-    (g' : X' ⟶ X) (wg : g' ≫ f = f' ≫ g) (M : Modules.{u, u} B S hS X.1 X.2),
+    (g' : X' ⟶ X) (wg : g' ≫ f = f' ≫ g) (M : Modules.{u, u} B S hS X.obj X.property),
     ((adj _ _ f').homEquiv _ _).symm (bca _ _ _ _ f f' g g' wg M) =
       ((cmp _ _ _ f' g).hom.app ((Q _ _ f).obj M) ≫
           (transportNatTrans (congrArg (fun k : X' ⟶ Y => P _ _ k) wg).symm).app
             ((Q _ _ f).obj M) ≫
           (cmp _ _ _ g' f).inv.app ((Q _ _ f).obj M)) ≫
         (P _ _ g').map ((adj _ _ f).counit.app M))
-  (pt : ∀ (T Z : AlgebraicSpaces B S hS) (M : Modules.{u, u} B S hS Z.1 Z.2) (a b : T ⟶ Z),
+  (pt : ∀ (T Z : AlgebraicSpaces B S hS) (M : Modules.{u, u} B S hS Z.obj Z.property) (a b : T ⟶ Z),
     a = b → ((P _ _ a).obj M ⟶ (P _ _ b).obj M))
-  (hpt₁ : ∀ (T Z : AlgebraicSpaces B S hS) (M : Modules.{u, u} B S hS Z.1 Z.2) (a b : T ⟶ Z)
+  (hpt₁ : ∀ (T Z : AlgebraicSpaces B S hS) (M : Modules.{u, u} B S hS Z.obj Z.property)
+      (a b : T ⟶ Z)
     (e : a = b),
     (transportNatTrans (congrArg (fun k : T ⟶ Z => P _ _ k) e).symm).app M ≫
       pt _ _ M _ _ e = 𝟙 _)
-  (hpt₂ : ∀ (T Z : AlgebraicSpaces B S hS) (M : Modules.{u, u} B S hS Z.1 Z.2) (a b : T ⟶ Z)
+  (hpt₂ : ∀ (T Z : AlgebraicSpaces B S hS) (M : Modules.{u, u} B S hS Z.obj Z.property)
+      (a b : T ⟶ Z)
     (e : a = b),
     pt _ _ M _ _ e ≫
       (transportNatTrans (congrArg (fun k : T ⟶ Z => P _ _ k) e).symm).app M = 𝟙 _)
-  (hpt₃ : ∀ (T Z : AlgebraicSpaces B S hS) (M : Modules.{u, u} B S hS Z.1 Z.2) (a b : T ⟶ Z)
+  (hpt₃ : ∀ (T Z : AlgebraicSpaces B S hS) (M : Modules.{u, u} B S hS Z.obj Z.property)
+      (a b : T ⟶ Z)
     (e : a = b),
     pt _ _ M _ _ e.symm =
       (transportNatTrans (congrArg (fun k : T ⟶ Z => P _ _ k) e).symm).app M)
@@ -143,7 +146,7 @@ change maps. -/
 theorem abstract_compatible_iff {X Y X' Y' : AlgebraicSpaces B S hS} (f : X ⟶ Y) (f' : X' ⟶ Y')
     {g h : Y' ⟶ Y} {g' h' : X' ⟶ X}
     (wg : g' ≫ f = f' ≫ g) (wh : h' ≫ f = f' ≫ h) (wh' : f' ≫ h = h' ≫ f)
-    {N : Modules.{u, u} B S hS Y.1 Y.2} {M : Modules.{u, u} B S hS X.1 X.2}
+    {N : Modules.{u, u} B S hS Y.obj Y.property} {M : Modules.{u, u} B S hS X.obj X.property}
     (β : (P _ _ g).obj N ⟶ (P _ _ h).obj N) (α : (P _ _ g').obj M ⟶ (P _ _ h').obj M)
     (e : (P _ _ h).obj ((Q _ _ f).obj M) ≅ (Q _ _ f').obj ((P _ _ h').obj M))
     (he : e.hom = bca _ _ _ _ f f' h h' wh M)

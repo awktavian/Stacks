@@ -443,6 +443,17 @@ public theorem relativeCechRestriction_head (u : Y ⟶ Z) (b : Z ⟶ X) (f : X �
           ((pushforward (u ≫ b ≫ f)).map ((pullbackComp u b).hom.app F) ≫ e))
       = (pushforward f).map ((relativeUnit u b).app F) ≫ e := rfl
 
+/-- `relativeCechRestriction` is `relativeUnit u b` pushed forward along `f`, followed by its
+last two factors.  This holds by `rfl`, for the reason given at `relativeCechRestriction_head`;
+it is stated with the definition on the left, so that the kernel compares the definition with
+its own factors rather than with a separately elaborated copy of them. -/
+public theorem relativeCechRestriction_eq_map_comp (u : Y ⟶ Z) (b : Z ⟶ X) (a : Y ⟶ X)
+    (hh : u ≫ b = a) (f : X ⟶ S) (F : X.Modules) (hp : u ≫ b ≫ f = a ≫ f) :
+    relativeCechRestriction u b a hh f F
+      = (pushforward f).map ((relativeUnit u b).app F) ≫
+          ((pushforward (u ≫ b ≫ f)).map ((pullbackCongr hh).hom.app F) ≫
+            (pushforwardCongr hp).hom.app ((pullback a).obj F)) := rfl
+
 /-- Tag 01XL's explicit restriction map is `relativeUnit u b` pushed forward along `f`,
 followed by the transport along `u ≫ b = a`. -/
 public theorem relativeCechRestriction_eq (u : Y ⟶ Z) (b : Z ⟶ X) (a : Y ⟶ X) (hh : u ≫ b = a)
@@ -451,13 +462,9 @@ public theorem relativeCechRestriction_eq (u : Y ⟶ Z) (b : Z ⟶ X) (a : Y ⟶
         = (pushforward (a ≫ f)).obj ((pullback a).obj F)) :
     relativeCechRestriction u b a hh f F
       = (pushforward f).map ((relativeUnit u b).app F) ≫ eqToHom hE :=
-  (congrArg
-      (fun t => (pushforward (b ≫ f)).map
-            ((pullbackPushforwardAdjunction u).unit.app ((pullback b).obj F)) ≫
-          ((pushforwardComp u (b ≫ f)).hom.app ((pullback u).obj ((pullback b).obj F)) ≫
-            ((pushforward (u ≫ b ≫ f)).map ((pullbackComp u b).hom.app F) ≫ t)))
-      (relativeCechRestriction_tail u b a hh f F hp hE)).trans
-    (relativeCechRestriction_head u b f F (eqToHom hE))
+  (relativeCechRestriction_eq_map_comp u b a hh f F hp).trans
+    (congrArg (fun t => (pushforward f).map ((relativeUnit u b).app F) ≫ t)
+      (relativeCechRestriction_tail u b a hh f F hp hE))
 
 /-! ### The coefficient presheaf is the canonical one
 

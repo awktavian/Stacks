@@ -119,6 +119,7 @@ theorem injective_specFieldStalkEmbedding_app (G : EtaleModules.{u, 0} ℤ_[ℓ]
       ((specFieldClosedPartIso ℓ κ).hom.app G))).1
   exact hi.comp h
 
+omit [IsAlgClosure κ kbar] in
 /-- A map of stalks carrying the geometric Frobenius to `π^{dy}`, where `#κ(x₀) = (p ^ n)^{dy}`,
 carries it to `π`. -/
 theorem frobeniusStalk_comp_eq_of_pow (dy : ℕ)
@@ -173,15 +174,16 @@ end SpecField
 
 section Embedding
 
-variable (B : BigEtaleSite.{u}) (ℓ : ℕ) [Fact ℓ.Prime] {W : B.Scheme} (w : W.1)
-  [Fintype (W.1.residueField w)] (kbar : Type u) [Field kbar]
-  [Algebra (W.1.residueField w) kbar] [IsAlgClosure (W.1.residueField w) kbar] (p n : ℕ)
-  [Fact p.Prime] [CharP (W.1.residueField w) p] (hcard : Fintype.card (W.1.residueField w) = p ^ n)
+variable (B : BigEtaleSite.{u}) (ℓ : ℕ) [Fact ℓ.Prime] {W : B.Scheme} (w : W.obj)
+  [Fintype (W.obj.residueField w)] (kbar : Type u) [Field kbar]
+  [Algebra (W.obj.residueField w) kbar] [IsAlgClosure (W.obj.residueField w) kbar] (p n : ℕ)
+  [Fact p.Prime] [CharP (W.obj.residueField w) p] (hcard : Fintype.card
+      (W.obj.residueField w) = p ^ n)
 
 /-- The image in `W` of the point of `Spec κ(w)`; it is `w`
 (`Stacks.EtaleCohomology.residuePointImage_eq`). -/
-abbrev residuePointImage : W.1 :=
-  (B.inclusion.map (residueFieldPointHom B w)).base (residuePoint (W.1.residueField w))
+abbrev residuePointImage : W.obj :=
+  (B.inclusion.map (residueFieldPointHom B w)).base (residuePoint (W.obj.residueField w))
 
 /-- The image in `W` of the point of `Spec κ(w)` is `w`. -/
 theorem residuePointImage_eq : residuePointImage B w = w :=
@@ -189,77 +191,77 @@ theorem residuePointImage_eq : residuePointImage B w = w :=
 
 /-- The residue field of `W` at the image of the point of `Spec κ(w)` is finite. -/
 instance finite_residueField_residuePointImage :
-    Finite (W.1.residueField (residuePointImage B w)) := by
+    Finite (W.obj.residueField (residuePointImage B w)) := by
   rw [residuePointImage_eq]
   infer_instance
 
 /-- The rational point `Spec κ(x₀) ⟶ Spec κ(w)` of the point `x₀` of `Spec κ(w)`. -/
 abbrev residuePointRational :
-    Spec (.of ((Spec (.of (W.1.residueField w))).residueField
-      (residuePoint (W.1.residueField w)))) ⟶
-      Spec (.of (W.1.residueField w)) :=
-  (Spec (.of (W.1.residueField w))).fromSpecResidueField (residuePoint (W.1.residueField w))
+    Spec (.of ((Spec (.of (W.obj.residueField w))).residueField
+      (residuePoint (W.obj.residueField w)))) ⟶
+      Spec (.of (W.obj.residueField w)) :=
+  (Spec (.of (W.obj.residueField w))).fromSpecResidueField (residuePoint (W.obj.residueField w))
 
 /-- The morphism from the geometric point over the rational point `Spec κ(x₀) ⟶ W` to the geometric
 point at its image. -/
 def residuePointGeometricHom :
     GeometricPoint.Hom (rationalGeometricPoint (AlgebraicClosure
-        ((Spec (.of (W.1.residueField w))).residueField (residuePoint (W.1.residueField w))))
+        ((Spec (.of (W.obj.residueField w))).residueField (residuePoint (W.obj.residueField w))))
         (residuePointRational B w ≫ B.inclusion.map (residueFieldPointHom B w)))
-      (geometricPointAt W.1 (residuePointImage B w)) :=
+      (geometricPointAt W.obj (residuePointImage B w)) :=
   (rationalGeometricPointMapHom (B.inclusion.map (residueFieldPointHom B w))
-    (AlgebraicClosure ((Spec (.of (W.1.residueField w))).residueField
-      (residuePoint (W.1.residueField w))))
+    (AlgebraicClosure ((Spec (.of (W.obj.residueField w))).residueField
+      (residuePoint (W.obj.residueField w))))
     (residuePointRational B w)
     (residuePointRational B w ≫ B.inclusion.map (residueFieldPointHom B w))
     rfl).comp (residueClosurePointHom (B.inclusion.map (residueFieldPointHom B w))
-      (residuePoint (W.1.residueField w)))
+      (residuePoint (W.obj.residueField w)))
 
 /-- **The stalk at the geometric point at `w` embeds into `H⁰_c(Spec κ̄, i⁻¹ -)`**, naturally in
 the sheaf: the stalk of the inverse image at the point of `Spec κ(w)`, then
 `Stacks.EtaleCohomology.specFieldStalkEmbedding`. -/
 def residuePointStalkEmbedding :
-    (Scheme.pointSmallEtale (geometricPointAt W.1 (residuePointImage B w)).hom).sheafFiber
+    (Scheme.pointSmallEtale (geometricPointAt W.obj (residuePointImage B w)).hom).sheafFiber
         (A := ModuleCat.{u + 1} ℤ_[ℓ]) ⟶ residuePointCohomology B ℓ w kbar :=
   (GrothendieckTopology.Point.sheafFiberIsoOfIso (A := ModuleCat.{u + 1} ℤ_[ℓ])
-      (@asIso _ _ _ _ (smallEtalePointHom W.1 (residuePointGeometricHom B w))
+      (@asIso _ _ _ _ (smallEtalePointHom W.obj (residuePointGeometricHom B w))
         (smallEtalePointHom_isIso _ _))).hom ≫
     (rationalPointStalkPullbackIso ℤ_[ℓ] (B.inclusion.map (residueFieldPointHom B w))
-      (AlgebraicClosure ((Spec (.of (W.1.residueField w))).residueField
-        (residuePoint (W.1.residueField w))))
+      (AlgebraicClosure ((Spec (.of (W.obj.residueField w))).residueField
+        (residuePoint (W.obj.residueField w))))
       (residuePointRational B w)
     (residuePointRational B w ≫ B.inclusion.map (residueFieldPointHom B w))
       rfl).inv ≫
     Functor.whiskerLeft
       (etaleModuleInverseImage.{u, 0} ℤ_[ℓ] (B.inclusion.map (residueFieldPointHom B w)))
-      (specFieldStalkEmbedding ℓ (W.1.residueField w) kbar p n hcard)
+      (specFieldStalkEmbedding ℓ (W.obj.residueField w) kbar p n hcard)
 
 /-- Each component of `Stacks.EtaleCohomology.residuePointStalkEmbedding` is injective. -/
-theorem injective_residuePointStalkEmbedding_app (M : EtaleModules.{u, 0} ℤ_[ℓ] W.1) :
+theorem injective_residuePointStalkEmbedding_app (M : EtaleModules.{u, 0} ℤ_[ℓ] W.obj) :
     Function.Injective ((residuePointStalkEmbedding B ℓ w kbar p n hcard).app M).hom := by
   unfold residuePointStalkEmbedding
   simp only [NatTrans.comp_app, ModuleCat.hom_comp, LinearMap.coe_comp]
-  exact ((injective_specFieldStalkEmbedding_app ℓ (W.1.residueField w) kbar p n hcard _).comp
+  exact ((injective_specFieldStalkEmbedding_app ℓ (W.obj.residueField w) kbar p n hcard _).comp
     (ConcreteCategory.bijective_of_isIso _).1).comp (ConcreteCategory.bijective_of_isIso _).1
 
 /-- **The embedding carries the geometric Frobenius at `w` to the Frobenius of `κ(w)`.** -/
-theorem frobeniusStalk_comp_residuePointStalkEmbedding_app (M : EtaleModules.{u, 0} ℤ_[ℓ] W.1) :
-    frobeniusStalk (ModuleCat.{u + 1} ℤ_[ℓ]) W.1 (residuePointImage B w) M ≫
+theorem frobeniusStalk_comp_residuePointStalkEmbedding_app (M : EtaleModules.{u, 0} ℤ_[ℓ] W.obj) :
+    frobeniusStalk (ModuleCat.{u + 1} ℤ_[ℓ]) W.obj (residuePointImage B w) M ≫
         (residuePointStalkEmbedding B ℓ w kbar p n hcard).app M =
       (residuePointStalkEmbedding B ℓ w kbar p n hcard).app M ≫
         (residuePointFrobenius B ℓ w kbar p n hcard).app M := by
-  let κ₀ := (Spec (.of (W.1.residueField w))).residueField (residuePoint (W.1.residueField w))
+  let κ₀ := (Spec (.of (W.obj.residueField w))).residueField (residuePoint (W.obj.residueField w))
   let : Fintype κ₀ := Fintype.ofFinite _
   have hcard₀ : Fintype.card κ₀ = p ^ n := by
     rw [← Nat.card_eq_fintype_card, natCard_residueField_residuePoint, hcard]
   have : CharP κ₀ p := charP_of_injective_ringHom
-    (fieldToResidue (𝟙 (Spec (.of (W.1.residueField w)))) (residuePoint _)).hom.injective p
+    (fieldToResidue (𝟙 (Spec (.of (W.obj.residueField w)))) (residuePoint _)).hom.injective p
   have : CharP (AlgebraicClosure κ₀) p :=
     charP_of_injective_algebraMap (algebraMap κ₀ (AlgebraicClosure κ₀)).injective p
-  have hres : Nat.card (W.1.residueField (residuePointImage B w)) = Fintype.card κ₀ := by
+  have hres : Nat.card (W.obj.residueField (residuePointImage B w)) = Fintype.card κ₀ := by
     rw [residuePointImage_eq, Nat.card_eq_fintype_card, hcard, hcard₀]
   have h1 := NatTrans.congr_app (frobeniusStalkFunctor_comm_of_hom_to (ModuleCat.{u + 1} ℤ_[ℓ])
-    W.1 (residuePointImage B w) (AlgebraicClosure κ₀) p n hcard₀
+    W.obj (residuePointImage B w) (AlgebraicClosure κ₀) p n hcard₀
     (residuePointRational B w ≫ B.inclusion.map (residueFieldPointHom B w))
     (residuePointGeometricHom B w) hres) M
   let e := (rationalPointStalkPullbackIso ℤ_[ℓ] (B.inclusion.map (residueFieldPointHom B w))
@@ -269,10 +271,10 @@ theorem frobeniusStalk_comp_residuePointStalkEmbedding_app (M : EtaleModules.{u,
     (geometricFrobeniusStalkFunctor_comp_rationalPointStalkPullbackIso_hom ℤ_[ℓ]
       (B.inclusion.map (residueFieldPointHom B w)) (AlgebraicClosure κ₀) (residuePointRational B w)
       (residuePointRational B w ≫ B.inclusion.map (residueFieldPointHom B w)) rfl p n hcard₀ M)
-  have h3 := frobeniusStalk_comp_specFieldStalkEmbedding_app ℓ (W.1.residueField w) kbar p n hcard
+  have h3 := frobeniusStalk_comp_specFieldStalkEmbedding_app ℓ (W.obj.residueField w) kbar p n hcard
     ((etaleModuleInverseImage.{u, 0} ℤ_[ℓ] (B.inclusion.map (residueFieldPointHom B w))).obj M)
   rw [frobeniusStalk_eq_geometricFrobeniusStalk (ModuleCat.{u + 1} ℤ_[ℓ])
-    (Spec (.of (W.1.residueField w))) (residuePoint _) p n hcard₀] at h3
+    (Spec (.of (W.obj.residueField w))) (residuePoint _) p n hcard₀] at h3
   exact comm_comp_of_comm h1.symm (comm_comp_of_comm h2 h3)
 
 end Embedding

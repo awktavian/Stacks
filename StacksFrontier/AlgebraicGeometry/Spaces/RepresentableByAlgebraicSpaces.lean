@@ -4,6 +4,7 @@ public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.AlgebraicGeometry.Spaces.EtaleCharts
 public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.RepresentableByAlgebraicSpaces
 public import StacksFrontier.AlgebraicGeometry.Spaces.Representable
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Transformations representable by algebraic spaces (Stacks 02YS)

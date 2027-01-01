@@ -91,7 +91,7 @@ namespace AlgebraicGeometry.RingedSite
 object `K`: the site is the disjoint union of the slice sites of the components of `K` with the
 componentwise topology, and the structure sheaf is `O_K`. -/
 noncomputable abbrev localizationRingedTopos (X : RingedSite.{u, v, r})
-    (K : FormalCoproduct.{w} X.C) : RingedTopos where
+    (K : FormalCoproduct.{w} X.C) : RingedSite where
   C := ComponentOver K
   J := componentwiseTopology X.J K
   O := localizationStructureSheaf X K
@@ -204,7 +204,7 @@ noncomputable def familyMorphism (X : RingedSite.{u, v, max u v w r})
         cases Z
         cases hY
         cases hZ
-        dsimp [localizationRingedTopos, RingedTopos.forgetRing, localizationStructureSheaf,
+        dsimp [localizationRingedTopos, RingedSite.forgetRing, localizationStructureSheaf,
           inverseImageCommRingFunctor, pullbackCommRingSheafFunctor, pullbackCommRingSheaf]
         change (forget CommRingCat.{max u v w r}).map
             (X.O.obj.map ((S.relocalizationFunctor ⋙ T.localizationFunctor).op.map a)) ≍

@@ -176,14 +176,14 @@ private theorem relativeDimension_baseChange_genericPoint (B : FlatBaseChangeSit
   set ζ : genericPoints Z := genericPointsIso e ⟨w, hwgen⟩ with hζ
   have hdZ := deltaDimension_component_baseChange B (I.subschemeι ≫ h) _ hdY
     (genericPoints.component ζ)
-  rw [deltaDimension_eq_of_isGenericPoint _ _ _ ζ.1 (genericPoints.isGenericPoint ζ)] at hdZ
-  have hjζ : j ζ.1 = y' := by
+  rw [deltaDimension_eq_of_isGenericPoint _ _ _ ζ.val (genericPoints.isGenericPoint ζ)] at hdZ
+  have hjζ : j ζ.val = y' := by
     have hinv : e.inv (e.hom w) = w := by
-      show ((e.hom ≫ e.inv) w) = w
+      change ((e.hom ≫ e.inv) w) = w
       rw [Iso.hom_inv_id]
       rfl
-    show (I.comap p).subschemeι (e.inv ζ.1) = y'
-    rw [show ζ.1 = e.hom w from rfl, hinv]
+    change (I.comap p).subschemeι (e.inv ζ.val) = y'
+    rw [show ζ.val = e.hom w from rfl, hinv]
     exact hw
   rw [← hjζ, ← relativeDimension_comp_closedImmersion, hjsnd]
   exact hdZ
@@ -199,10 +199,10 @@ theorem schemeDeltaDimension_baseChange_le (B : FlatBaseChangeSituation.{u}) {Y 
   rw [schemeDeltaDimension_eq_iSup]
   refine iSup_le fun W => WithBotTop.coe_le_coe.mpr ?_
   rw [deltaDimension_eq_of_isGenericPoint B.baseChange (pullback.snd h B.g) _
-      (genericPoints.ofComponent W).1 (genericPoints.isGenericPoint_ofComponent W),
-    relativeDimension_baseChange_genericPoint B h _ (genericPoints.ofComponent W).2]
+      (genericPoints.ofComponent W).val (genericPoints.isGenericPoint_ofComponent W),
+    relativeDimension_baseChange_genericPoint B h _ (genericPoints.ofComponent W).property]
   have hle := relativeDimension_le_of_schemeDeltaDimension_le_self B.base h hY
-    ((pullback.fst h B.g) (genericPoints.ofComponent W).1)
+    ((pullback.fst h B.g) (genericPoints.ofComponent W).val)
   omega
 
 /-- In the flat base-change situation of Stacks 0FVG, the relative dimension over the new base
@@ -322,7 +322,7 @@ private theorem exists_genericPoints_comap_integralComponentAt_baseChange
     ∃ ξ : genericPoints ((integralComponentAt ((pullback.fst f B.g) x')).comap
         (pullback.fst f B.g)).subscheme,
       ((integralComponentAt ((pullback.fst f B.g) x')).comap
-        (pullback.fst f B.g)).subschemeι.base ξ.1 = x' := by
+        (pullback.fst f B.g)).subschemeι.base ξ.val = x' := by
   set q : (pullback f B.g : Scheme.{u}) ⟶ X := pullback.fst f B.g
   set x : X := q.base x'
   set I : X.IdealSheafData := integralComponentAt x
@@ -358,7 +358,7 @@ private theorem exists_genericPoints_comap_integralComponentAt_baseChange
       (I.comap q).subschemeι hbound) ξ₀ (by rwa [hξ₀])
   refine ⟨⟨ξ₀, ?_⟩, hξ₀⟩
   simp only [genericPoints, Set.mem_ofPred_eq, hW.def]
-  exact W.2
+  exact W.property
 
 /-- **Stacks 0FVI, part (2), cycle identity.** In the flat base-change situation of Stacks 0FVG,
 the base change of the cycle of a coherent sheaf `F` on `X` whose support has delta-dimension at

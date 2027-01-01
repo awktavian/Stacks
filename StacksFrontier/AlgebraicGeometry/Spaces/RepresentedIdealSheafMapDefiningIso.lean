@@ -90,7 +90,7 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   (V : BigFppfOver B S hS) (hF : IsAlgebraicSpace B S hS (yoneda.obj V))
-  (Z : ClosedSubspaces B S hS (⟨yoneda.obj V, hF⟩ : AlgebraicSpaces B S hS).1)
+  (Z : ClosedSubspaces B S hS (⟨yoneda.obj V, hF⟩ : AlgebraicSpaces B S hS).obj)
 
 /-- **The inverse of the comparison isomorphism, followed by the comparison map into the
 structure sheaf, is the inclusion of the defining ideal sheaf.**
@@ -104,10 +104,10 @@ theorem representedDefiningIdealSheafIso_inv_comp_representedIdealComparison :
       (definingIdealSheaf B S hS ⟨yoneda.obj V, hF⟩ Z).ι :=
   (Iso.inv_comp_eq _).2 (representedDefiningIdealSheafIso_hom_comp_ι B S hS V hF Z).symm
 
-variable {X' : AlgebraicSpaces B S hS} (Z' : ClosedSubspaces B S hS X'.1)
+variable {X' : AlgebraicSpaces B S hS} (Z' : ClosedSubspaces B S hS X'.obj)
   (g : (⟨yoneda.obj V, hF⟩ : AlgebraicSpaces B S hS) ⟶ X')
-  (f : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-    (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS))
+  (f : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+    (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS))
   (hsq : subspaceInclusion B S hS ⟨yoneda.obj V, hF⟩ Z ≫ g =
     f ≫ subspaceInclusion B S hS X' Z')
 

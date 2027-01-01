@@ -104,13 +104,13 @@ theorem annihilator_pushforwardStructureSheaf_eq_bot {X S : Scheme.{u}} (f : X �
 /-- The sections of `f_* 𝒪_X` over an affine open form a finite module when `f` is finite. -/
 instance module_finite_pushforwardStructureSheaf {X S : Scheme.{u}} (f : X ⟶ S) [IsFinite f]
     (U : S.affineOpens) :
-    Module.Finite Γ(S, U.1) Γ(pushforwardStructureSheaf f, U.1) :=
-  IsFinite.finite_app f U.1 U.2
+    Module.Finite Γ(S, U.val) Γ(pushforwardStructureSheaf f, U.val) :=
+  IsFinite.finite_app f U.val U.property
 
 /-- The previous instance, in the shape typeclass search needs on a basic open: the open
 `S.basicOpen a` does not expose the `S.affineOpens` it is a basic open of. -/
 instance module_finite_pushforwardStructureSheaf_basicOpen {X S : Scheme.{u}} (f : X ⟶ S)
-    [IsFinite f] {U : S.affineOpens} (a : Γ(S, U.1)) :
+    [IsFinite f] {U : S.affineOpens} (a : Γ(S, U.val)) :
     Module.Finite Γ(S, S.basicOpen a) Γ(pushforwardStructureSheaf f, S.basicOpen a) :=
   module_finite_pushforwardStructureSheaf f (S.affineBasicOpen a)
 
@@ -124,20 +124,20 @@ whose ideal on each affine open is below the Fitting ideal of the module of sect
 @[sga "7 VI 5.2" "more general"]
 noncomputable def idealSheaf {X : Scheme.{u}} (F : X.Modules) (k : ℤ) : X.IdealSheafData :=
   Scheme.IdealSheafData.ofIdeals fun U ↦
-    if h : Module.Finite Γ(X, U.1) Γ(F, U.1) then
+    if h : Module.Finite Γ(X, U.val) Γ(F, U.val) then
       letI := h
-      fittingIdeal (M := Γ(F, U.1)) k
+      fittingIdeal (M := Γ(F, U.val)) k
     else ⊥
 
 /-- The Fitting ideal sheaf is below any ideal that bounds the Fitting ideal of the sections
 whenever these form a finite module. -/
 private theorem ideal_idealSheaf_le_of {X : Scheme.{u}} (F : X.Modules) (k : ℤ)
-    (U : X.affineOpens) (I : Ideal Γ(X, U.1))
-    (h : ∀ hf : Module.Finite Γ(X, U.1) Γ(F, U.1),
-      (letI := hf; fittingIdeal (M := Γ(F, U.1)) k) ≤ I) :
+    (U : X.affineOpens) (I : Ideal Γ(X, U.val))
+    (h : ∀ hf : Module.Finite Γ(X, U.val) Γ(F, U.val),
+      (letI := hf; fittingIdeal (M := Γ(F, U.val)) k) ≤ I) :
     (idealSheaf F k).ideal U ≤ I := by
   refine (Scheme.IdealSheafData.ideal_ofIdeals_le _ U).trans ?_
-  by_cases hf : Module.Finite Γ(X, U.1) Γ(F, U.1)
+  by_cases hf : Module.Finite Γ(X, U.val) Γ(F, U.val)
   · rw [dite_eq_left hf]
     exact h hf
   · rw [dite_eq_right hf]
@@ -147,8 +147,8 @@ open scoped Classical in
 /-- On an affine open whose sections form a finite module, the Fitting ideal sheaf is below the
 module-theoretic Fitting ideal of the sections. -/
 theorem ideal_idealSheaf_le {X : Scheme.{u}} (F : X.Modules) (k : ℤ) (U : X.affineOpens)
-    [h : Module.Finite Γ(X, U.1) Γ(F, U.1)] :
-    (idealSheaf F k).ideal U ≤ fittingIdeal (M := Γ(F, U.1)) k :=
+    [h : Module.Finite Γ(X, U.val) Γ(F, U.val)] :
+    (idealSheaf F k).ideal U ≤ fittingIdeal (M := Γ(F, U.val)) k :=
   ideal_idealSheaf_le_of F k U _ fun _ ↦ le_rfl
 
 /-- **Stacks Project, Tag 05P8.** The Fitting ideal sheaves increase, so the closed subschemes
@@ -167,9 +167,9 @@ its zeroth Fitting ideal, which annihilates it, is zero. -/
 theorem idealSheaf_pushforward_zero {X S : Scheme.{u}} (f : X ⟶ S) (e : S ⟶ X)
     (he : e ≫ f = 𝟙 S) : idealSheaf (Morphisms.pushforwardStructureSheaf f) 0 = ⊥ := by
   refine le_antisymm (fun U ↦ ideal_idealSheaf_le_of _ _ U _ fun _ ↦ ?_) bot_le
-  refine le_trans ?_ (Morphisms.annihilator_pushforwardStructureSheaf_eq_bot f e he U.1).le
+  refine le_trans ?_ (Morphisms.annihilator_pushforwardStructureSheaf_eq_bot f e he U.val).le
   exact (fittingIdeal_basic_properties.{u, u, u, u}
-    (R := Γ(S, U.1)) (M := Γ(Morphisms.pushforwardStructureSheaf f, U.1))).2.2.2.2.2.1
+    (R := Γ(S, U.val)) (M := Γ(Morphisms.pushforwardStructureSheaf f, U.val))).2.2.2.2.2.1
 
 /-! ### The Fitting ideals of a finite pushforward form an ideal sheaf -/
 
@@ -178,50 +178,51 @@ open Opposite in
 with localization: the sections over a basic open are a localization of the sections over the
 affine open, and Fitting ideals commute with that base change. -/
 theorem fittingIdeal_map_basicOpen {X S : Scheme.{u}} (f : X ⟶ S) [IsFinite f]
-    (U : S.affineOpens) (a : Γ(S, U.1)) (k : ℕ) :
+    (U : S.affineOpens) (a : Γ(S, U.val)) (k : ℕ) :
     Ideal.map (S.presheaf.map (homOfLE (S.basicOpen_le a)).op).hom
-        (fittingIdeal (M := Γ(Morphisms.pushforwardStructureSheaf f, U.1)) (k : ℤ)) =
+        (fittingIdeal (M := Γ(Morphisms.pushforwardStructureSheaf f, U.val)) (k : ℤ)) =
       fittingIdeal (M := Γ(Morphisms.pushforwardStructureSheaf f, S.basicOpen a)) (k : ℤ) := by
-  let _ : Algebra Γ(S, U.1) Γ(X, f ⁻¹ᵁ U.1) := (f.app U.1).hom.toAlgebra
+  let _ : Algebra Γ(S, U.val) Γ(X, f ⁻¹ᵁ U.val) := (f.app U.val).hom.toAlgebra
   let _ : Algebra Γ(S, S.basicOpen a) Γ(X, f ⁻¹ᵁ S.basicOpen a) :=
     (f.app (S.basicOpen a)).hom.toAlgebra
-  let _ : Algebra Γ(X, f ⁻¹ᵁ U.1) Γ(X, f ⁻¹ᵁ S.basicOpen a) :=
+  let _ : Algebra Γ(X, f ⁻¹ᵁ U.val) Γ(X, f ⁻¹ᵁ S.basicOpen a) :=
     (X.presheaf.map (homOfLE (f.preimage_mono (S.basicOpen_le a))).op).hom.toAlgebra
-  let _ : Algebra Γ(S, U.1) Γ(X, f ⁻¹ᵁ S.basicOpen a) :=
+  let _ : Algebra Γ(S, U.val) Γ(X, f ⁻¹ᵁ S.basicOpen a) :=
     (S.presheaf.map (homOfLE (S.basicOpen_le a)).op ≫ f.app (S.basicOpen a)).hom.toAlgebra
-  have htower1 : IsScalarTower Γ(S, U.1) Γ(S, S.basicOpen a) Γ(X, f ⁻¹ᵁ S.basicOpen a) :=
+  have htower1 : IsScalarTower Γ(S, U.val) Γ(S, S.basicOpen a) Γ(X, f ⁻¹ᵁ S.basicOpen a) :=
     IsScalarTower.of_algebraMap_eq' rfl
-  have htower2 : IsScalarTower Γ(S, U.1) Γ(X, f ⁻¹ᵁ U.1) Γ(X, f ⁻¹ᵁ S.basicOpen a) := by
+  have htower2 : IsScalarTower Γ(S, U.val) Γ(X, f ⁻¹ᵁ U.val) Γ(X, f ⁻¹ᵁ S.basicOpen a) := by
     refine IsScalarTower.of_algebraMap_eq' ?_
     simp only [RingHom.algebraMap_toAlgebra, ← CommRingCat.hom_comp]
     congr 1
     exact f.naturality (homOfLE (S.basicOpen_le a)).op
-  have hfinU : Module.Finite Γ(S, U.1) Γ(X, f ⁻¹ᵁ U.1) :=
+  have hfinU : Module.Finite Γ(S, U.val) Γ(X, f ⁻¹ᵁ U.val) :=
     Morphisms.module_finite_pushforwardStructureSheaf f U
   have hfinV : Module.Finite Γ(S, S.basicOpen a) Γ(X, f ⁻¹ᵁ S.basicOpen a) :=
     Morphisms.module_finite_pushforwardStructureSheaf_basicOpen f a
-  have hloc : IsLocalization (Algebra.algebraMapSubmonoid Γ(X, f ⁻¹ᵁ U.1) (Submonoid.powers a))
+  have hloc : IsLocalization (Algebra.algebraMapSubmonoid Γ(X, f ⁻¹ᵁ U.val) (Submonoid.powers a))
       Γ(X, f ⁻¹ᵁ S.basicOpen a) := by
     rw [Algebra.algebraMapSubmonoid_powers, RingHom.algebraMap_toAlgebra]
-    exact (U.2.preimage f).isLocalization_of_eq_basicOpen _ _ (f.preimage_basicOpen a)
+    exact (U.property.preimage f).isLocalization_of_eq_basicOpen _ _ (f.preimage_basicOpen a)
   have hlm : IsLocalizedModule (Submonoid.powers a)
-      (IsScalarTower.toAlgHom Γ(S, U.1) Γ(X, f ⁻¹ᵁ U.1) Γ(X, f ⁻¹ᵁ S.basicOpen a)).toLinearMap :=
+      (IsScalarTower.toAlgHom Γ(S, U.val) Γ(X, f ⁻¹ᵁ U.val)
+          Γ(X, f ⁻¹ᵁ S.basicOpen a)).toLinearMap :=
     isLocalizedModule_iff_isLocalization.mpr hloc
-  have hal := U.2.isLocalization_basicOpen a
+  have hal := U.property.isLocalization_basicOpen a
   have hbc := IsLocalizedModule.isBaseChange (Submonoid.powers a) Γ(S, S.basicOpen a)
-    (IsScalarTower.toAlgHom Γ(S, U.1) Γ(X, f ⁻¹ᵁ U.1) Γ(X, f ⁻¹ᵁ S.basicOpen a)).toLinearMap
+    (IsScalarTower.toAlgHom Γ(S, U.val) Γ(X, f ⁻¹ᵁ U.val) Γ(X, f ⁻¹ᵁ S.basicOpen a)).toLinearMap
   have hfinT : Module.Finite Γ(S, S.basicOpen a)
-      (TensorProduct Γ(S, U.1) Γ(S, S.basicOpen a) Γ(X, f ⁻¹ᵁ U.1)) :=
+      (TensorProduct Γ(S, U.val) Γ(S, S.basicOpen a) Γ(X, f ⁻¹ᵁ U.val)) :=
     Module.Finite.equiv hbc.equiv.symm
   have hbase := (fittingIdeal_basic_properties.{u, u, u, u}
-    (R := Γ(S, U.1)) (M := Γ(X, f ⁻¹ᵁ U.1))).2.2.1 Γ(S, S.basicOpen a) k
+    (R := Γ(S, U.val)) (M := Γ(X, f ⁻¹ᵁ U.val))).2.2.1 Γ(S, S.basicOpen a) k
   exact hbase.symm.trans (fittingIdeal_eq_of_linearEquiv hbc.equiv k)
 
 /-- For a finite morphism, the Fitting ideals of the sections of `f_* 𝒪_X` are an ideal sheaf,
 not merely a family of ideals. -/
 noncomputable def pushforwardIdealSheafData {X S : Scheme.{u}} (f : X ⟶ S) [IsFinite f] (k : ℤ) :
     S.IdealSheafData where
-  ideal U := fittingIdeal (M := Γ(Morphisms.pushforwardStructureSheaf f, U.1)) k
+  ideal U := fittingIdeal (M := Γ(Morphisms.pushforwardStructureSheaf f, U.val)) k
   map_ideal_basicOpen U a := by
     rcases lt_or_ge k 0 with hk | hk
     · rw [fittingIdeal, ite_eq_left_of_eq_true _ _ (eq_true hk), Ideal.map_bot, fittingIdeal,
@@ -246,7 +247,7 @@ ideal sheaf of `f_* 𝒪_X` is the module-theoretic Fitting ideal of the section
 theorem ideal_idealSheaf_pushforward {X S : Scheme.{u}} (f : X ⟶ S) [IsFinite f] (k : ℤ)
     (U : S.affineOpens) :
     (idealSheaf (Morphisms.pushforwardStructureSheaf f) k).ideal U =
-      fittingIdeal (M := Γ(Morphisms.pushforwardStructureSheaf f, U.1)) k := by
+      fittingIdeal (M := Γ(Morphisms.pushforwardStructureSheaf f, U.val)) k := by
   rw [idealSheaf_pushforward_eq]
   rfl
 

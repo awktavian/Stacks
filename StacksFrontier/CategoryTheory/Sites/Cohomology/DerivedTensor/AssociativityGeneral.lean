@@ -87,7 +87,9 @@ def monoidalTensorLifting :
       (DerivedMonoidalGeneral.kFlatTensorSource Y.O)
       (curriedTensor (DerivedModules.{w, u, u, d} Y)) where
   iso := NatIso.ofComponents
-    (fun A ↦ NatIso.ofComponents (fun B ↦ DerivedMonoidalGeneral.kFlatComparison Y.O A.2 B.2)
+    (fun A ↦
+        NatIso.ofComponents
+        (fun B ↦ DerivedMonoidalGeneral.kFlatComparison Y.O A.property B.property)
       (fun {_ _} g ↦
         Functor.LaxMonoidal.μ_natural_right (DerivedMonoidalGeneral.kFlatComplexQ Y.O) _ g))
     (fun {_ _} f ↦ by

@@ -71,16 +71,16 @@ determines on the small étale site of `U` with the restriction `F|_{U_ét}` of 
 which is a sheaf. -/
 structure QuasicoherentBelow (x : 𝒳) where
   /-- The quasi-coherent module on the scheme below `x`. -/
-  val : (p.obj x).left.1.Modules
+  val : (p.obj x).left.obj.Modules
   /-- The module is quasi-coherent. -/
   isQuasicoherent : val.IsQuasicoherent
   /-- The restriction of `F` to the small étale site of the scheme below `x` is a sheaf. -/
   isSheaf : Presheaf.IsSheaf
-    (SmallEtale.topology E (p.obj x).left.1 (contains_base B E h S hS p x))
+    (SmallEtale.topology E (p.obj x).left.obj (contains_base B E h S hS p x))
     (restrictModuleToSmallEtale B E h S hS p hp x (etaleTopology B)
       (etaleTopology_le_topology B) F).presheaf
   /-- The associated module of `val` on the small étale site is the restriction of `F`. -/
-  iso : (SmallEtale.associatedModule E (p.obj x).left.1 (contains_base B E h S hS p x)).obj val ≅
+  iso : (SmallEtale.associatedModule E (p.obj x).left.obj (contains_base B E h S hS p x)).obj val ≅
     ⟨restrictModuleToSmallEtale B E h S hS p hp x (etaleTopology B)
       (etaleTopology_le_topology B) F, isSheaf⟩
 
@@ -99,11 +99,12 @@ variable {B E h S hS p hp F} {x : 𝒳} (d : QuasicoherentBelow B E h S hS p hp 
 /-- Descent, **Stacks 03DT**, at the quasi-coherent module below `x`: the presheaf `𝒢^a` it
 determines is a sheaf for the fppf topology of the big fppf site of the scheme below `x`. -/
 theorem isSheaf_sectionsPresheaf :
-    Presheaf.IsSheaf (BigFppfOver.baseOverTopology B (p.obj x).left.1 (p.obj x).left.2 .fppf)
+    Presheaf.IsSheaf (BigFppfOver.baseOverTopology B (p.obj x).left.obj
+        (p.obj x).left.property .fppf)
       (overPostSectionsPresheaf B S hS p x d.val d.isQuasicoherent) :=
   have := d.isQuasicoherent
-  BigFppfOver.isSheaf_sectionsPresheafOfModules_baseOverTopology B (p.obj x).left.1
-    (p.obj x).left.2 .fppf d.val
+  BigFppfOver.isSheaf_sectionsPresheafOfModules_baseOverTopology B (p.obj x).left.obj
+    (p.obj x).left.property .fppf d.val
 
 /-- The sheaf condition for `𝒢^a` along a family of the big fppf site of `U` generating a
 covering sieve. -/
@@ -111,7 +112,7 @@ theorem isSheafFor_sectionsTypes {I : Type t}
     (X : I → Over ((p ⋙ Over.forget (B.obj hS)).obj x))
     (π : ∀ i, X i ⟶ Over.mk (𝟙 ((p ⋙ Over.forget (B.obj hS)).obj x)))
     (hcov : Sieve.generate (Presieve.ofArrows X π) ∈
-      BigFppfOver.baseOverTopology B (p.obj x).left.1 (p.obj x).left.2 .fppf
+      BigFppfOver.baseOverTopology B (p.obj x).left.obj (p.obj x).left.property .fppf
         (Over.mk (𝟙 ((p ⋙ Over.forget (B.obj hS)).obj x))))
     (M : AddCommGrpCat.{u}) :
     Presieve.IsSheafFor (overPostSectionsTypes B S hS p x d.val d.isQuasicoherent M)
@@ -202,7 +203,7 @@ variable (hlqc : IsLocallyQuasicoherent B E h S hS p hp F)
     (overPostLiftHom B S hS p hp x (W i j)) (etaleTopology B)
     (etaleTopology_le_topology B) F))
   (hcov : Sieve.generate (Presieve.ofArrows X π) ∈
-    BigFppfOver.baseOverTopology B (p.obj x).left.1 (p.obj x).left.2 .fppf
+    BigFppfOver.baseOverTopology B (p.obj x).left.obj (p.obj x).left.property .fppf
       (Over.mk (𝟙 ((p ⋙ Over.forget (B.obj hS)).obj x))))
   (M : AddCommGrpCat.{u})
 
@@ -246,7 +247,7 @@ variable (hlqc : IsLocallyQuasicoherent B E h S hS p hp F)
   (hflat : ∀ i, Flat (B.inclusion.map (X i).hom))
   (hlfp : ∀ i, LocallyOfFinitePresentation (B.inclusion.map (X i).hom))
   (hcov : Sieve.generate (Presieve.ofArrows X π) ∈
-    BigFppfOver.baseOverTopology B (p.obj x).left.1 (p.obj x).left.2 .fppf
+    BigFppfOver.baseOverTopology B (p.obj x).left.obj (p.obj x).left.property .fppf
       (Over.mk (𝟙 ((p ⋙ Over.forget (B.obj hS)).obj x))))
   (M : AddCommGrpCat.{u})
 

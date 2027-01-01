@@ -131,8 +131,8 @@ irreducible by definition and closed by `isClosed_of_mem_irreducibleComponents`.
 def irreducibleComponentCloseds (W : irreducibleComponents (points B S hS X)) :
     IrreducibleCloseds (points B S hS X) where
   carrier := (W : Set (points B S hS X))
-  isIrreducible' := W.2.1
-  isClosed' := isClosed_of_mem_irreducibleComponents _ W.2
+  isIrreducible' := W.property.1
+  isClosed' := isClosed_of_mem_irreducibleComponents _ W.property
 
 /-- The carrier of `irreducibleComponentCloseds W` is the component `W` itself. -/
 @[simp]
@@ -295,12 +295,12 @@ theorem natCast_length_localizationAtPrime_eq_multiplicity_componentOfBranch
     [IsLocalRing.IsHenselization ↥((chartScheme V).presheaf.stalk u) L Bh]
     (p : {p : PrimeSpectrum ↥((chartScheme V).presheaf.stalk u) //
       p.asIdeal ∈ minimalPrimes ↥((chartScheme V).presheaf.stalk u)})
-    (q : Ideal Bh) [q.IsPrime] [q.LiesOver p.1.asIdeal] (hq : q ∈ minimalPrimes Bh) :
+    (q : Ideal Bh) [q.IsPrime] [q.LiesOver p.val.asIdeal] (hq : q ∈ minimalPrimes Bh) :
     ((Module.length (Localization.AtPrime q) (Localization.AtPrime q)).toNat : ℤ) =
       irreducibleComponentMultiplicity D Y hY hYdec
-        (componentOfBranch D.site D.base D.base_mem hY hYdec V u p).1 :=
+        (componentOfBranch D.site D.base D.base_mem hY hYdec V u p).val :=
   (spaceMultiplicity_eq_length_localizationAtPrime D Y hY V u L
-    p.1 q hq _
+    p.val q hq _
     (ambientGenericPoint_integralClosedSubspaceOfComponent D.site D.base D.base_mem hY hYdec _ _
       (isGenericPoint_componentOfBranch D.site D.base D.base_mem hY hYdec V u p))).symm
 
@@ -321,16 +321,16 @@ theorem natCast_length_localizationAtPrime_eq_multiplicity_componentOfFlatBranch
     [Algebra (IsLocalRing.ResidueField ↥((chartScheme V).presheaf.stalk u)) L]
     [IsLocalRing.IsHenselization ↥((chartScheme V).presheaf.stalk u) L Bh]
     (q : {q : PrimeSpectrum Bh // q.asIdeal ∈ minimalPrimes Bh}) :
-    ((Module.length (Localization.AtPrime q.1.asIdeal)
-        (Localization.AtPrime q.1.asIdeal)).toNat : ℤ) =
+    ((Module.length (Localization.AtPrime q.val.asIdeal)
+        (Localization.AtPrime q.val.asIdeal)).toNat : ℤ) =
       irreducibleComponentMultiplicity D Y hY hYdec
-        (componentOfFlatBranch D.site D.base D.base_mem hY hYdec V u Bh q).1 := by
-  have : q.1.asIdeal.IsPrime := q.2.1.1
-  have : q.1.asIdeal.LiesOver (PrimeSpectrum.comap
-      (algebraMap ↥((chartScheme V).presheaf.stalk u) Bh) q.1).asIdeal := ⟨rfl⟩
+        (componentOfFlatBranch D.site D.base D.base_mem hY hYdec V u Bh q).val := by
+  have : q.val.asIdeal.IsPrime := q.property.1.1
+  have : q.val.asIdeal.LiesOver (PrimeSpectrum.comap
+      (algebraMap ↥((chartScheme V).presheaf.stalk u) Bh) q.val).asIdeal := ⟨rfl⟩
   rw [componentOfFlatBranch]
   exact natCast_length_localizationAtPrime_eq_multiplicity_componentOfBranch
-    D Y hY hYdec V u L _ q.1.asIdeal q.2
+    D Y hY hYdec V u L _ q.val.asIdeal q.property
 
 end Branch
 
@@ -421,13 +421,13 @@ theorem PrimeDivisor.natCast_length_localizationAtPrime_eq_multiplicity
     letI := Z.isLocalRing_genericEtaleChartStalk D Y hY hYdec
     letI := Z.genericEtaleChartStalkAlgebra D Y hY hYdec
     letI := Z.flat_genericEtaleChartStalk D Y hY hYdec
-    ((Module.length (Localization.AtPrime q.1.asIdeal)
-        (Localization.AtPrime q.1.asIdeal)).toNat : ℤ) =
+    ((Module.length (Localization.AtPrime q.val.asIdeal)
+        (Localization.AtPrime q.val.asIdeal)).toNat : ℤ) =
       irreducibleComponentMultiplicity D Y hY hYdec
         (componentOfFlatBranch D.site D.base D.base_mem hY hYdec
           (Z.genericEtaleChart D.site D.base D.base_mem hY hYdec)
           (Z.genericChart D.site D.base D.base_mem hY hYdec).point
-          ↥(Z.genericHenselianLocalRing D.site D.base D.base_mem hY hYdec) q).1 :=
+          ↥(Z.genericHenselianLocalRing D.site D.base D.base_mem hY hYdec) q).val :=
   let := Z.isLocalRing_genericEtaleChartStalk D Y hY hYdec
   let := henselianLocalRing_isLocalRing D.site D.base D.base_mem Y hY
     (Z.genericPoint D.site D.base D.base_mem Y) hYdec

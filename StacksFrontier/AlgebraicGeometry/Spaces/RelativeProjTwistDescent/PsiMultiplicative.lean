@@ -226,7 +226,7 @@ Stacks 01CD, followed by the pullback along `V ×_X P ⟶ V` of the multiplicati
 `AlgebraicGeometry.Space.pullbackAdjointPsi` at the point `v` by definition), is `ψ_i ⊗ ψ_j`
 followed by the multiplication `𝒪(i) ⊗ 𝒪(j) ⟶ 𝒪(i + j)` of the twists on `V ×_X P`. -/
 theorem pullbackTensorIso_inv_comp_psiChartSchemeHomOfAdjoint
-    (V : BigFppfOver s.site s.base s.containsBase) (v : yoneda.obj V ⟶ s.space.1) (i j : ℕ) :
+    (V : BigFppfOver s.site s.base s.containsBase) (v : yoneda.obj V ⟶ s.space.obj) (i j : ℕ) :
     type_of% (pullbackTensorIso_inv_comp_pullbackAdjointPsi (s.shrink.pointAlgebra V v)
       (s.toRelativeProj V v) (s.fibreToBase V v) (s.fibreToBase_eq V v) i j) :=
   pullbackTensorIso_inv_comp_pullbackAdjointPsi (s.shrink.pointAlgebra V v) (s.toRelativeProj V v)

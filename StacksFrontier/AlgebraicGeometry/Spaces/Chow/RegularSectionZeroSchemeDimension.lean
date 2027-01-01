@@ -65,7 +65,7 @@ theorem codimension_closureSingleton_eq_zero {A : Type*} [TopologicalSpace A] [Q
   by_cases hne : ζ = z
   · subst hne
     intro x hx
-    show x ∈ closure {ζ}
+    change x ∈ closure {ζ}
     rw [hζ]
     exact hx
   · have := d.strictAnti_specializes hspec hne
@@ -91,18 +91,20 @@ include hY in
 is in the image of `Z ×_Y W → W`. -/
 theorem exists_rep_snd_eq_of_chartSchemeToPoints_mem (Z : ClosedSubspaces B S hS Y)
     (W : SmallEtale B S hS Y) (u : chartScheme W)
-    (hu : chartSchemeToPoints B S hS Y W u ∈ subspacePointSet B S hS Y Z.1) :
-    u ∈ Set.range ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd W.obj.hom)) := by
+    (hu : chartSchemeToPoints B S hS Y W u ∈ subspacePointSet B S hS Y Z.val) :
+    u ∈ Set.range ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd W.obj.hom)) := by
   obtain ⟨a, ha⟩ := hu
   set b := (pointsEquivScheme B S hS ((SmallEtale.toOver B S hS Y).obj W)).symm u with hb
-  have hab : pointsMap B S hS Z.1.toFunctor (closedSubspaceHom B S hS hY Z.1 Z.2).hom a =
+  have hab : pointsMap B S hS Z.val.toFunctor (closedSubspaceHom B S hS hY Z.val Z.property).hom a =
       pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS Y).obj W)) W.obj.hom b :=
     ha.trans (chartSchemeToPoints_eq_pointsMap_pointsEquivScheme_symm B S hS Y W u)
   obtain ⟨w, -, hw⟩ := exists_points_of_isPullback B S hS
-    ((isClosedImmersion_closedSubspaceHom B S hS hY Z.1 Z.2).rep.isPullback W.obj.hom) a b hab
+    ((isClosedImmersion_closedSubspaceHom B S hS hY Z.val Z.property).rep.isPullback
+        W.obj.hom) a b hab
   refine ⟨pointsToScheme B S hS _ w, ?_⟩
   refine (pointsToScheme_pointsMap_yoneda B S hS
-    ((isClosedImmersion_closedSubspaceHom B S hS hY Z.1 Z.2).rep.snd W.obj.hom) w).symm.trans ?_
+    ((isClosedImmersion_closedSubspaceHom B S hS hY Z.val Z.property).rep.snd W.obj.hom)
+        w).symm.trans ?_
   rw [hw, hb]
   exact (pointsEquivScheme B S hS ((SmallEtale.toOver B S hS Y).obj W)).apply_symm_apply u
 
@@ -111,7 +113,7 @@ the chart point lies in the zero locus of the defining ideal over the chart, so 
 elements of that ideal lie in the maximal ideal of the local ring. -/
 theorem map_germ_definingIdealAt_ne_top (Z : ClosedSubspaces B S hS Y) (W : SmallEtale B S hS Y)
     [IsAffine (chartScheme W)] (u : chartScheme W)
-    (hu : chartSchemeToPoints B S hS Y W u ∈ subspacePointSet B S hS Y Z.1) :
+    (hu : chartSchemeToPoints B S hS Y W u ∈ subspacePointSet B S hS Y Z.val) :
     Ideal.map ((chartScheme W).presheaf.germ ⊤ u trivial).hom
         (definingIdealAt B S hS ⟨Y, hY⟩ Z (op W)) ≠ ⊤ := by
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj W.obj.left) := ‹IsAffine (chartScheme W)›
@@ -171,7 +173,7 @@ theorem notMem_vanishingLocus_of_deltaValue_eq (L : Modules.{u, u} D.site D.base
       (structureRingSheaf D.site D.base D.base_mem ⟨X, hX.1⟩).property s) {k : ℤ}
     (hdim : deltaDimensionClosed D sX hX Set.univ isClosed_univ ≤ ((k + 1 : ℤ) : EInt))
     (x : points D.site D.base D.base_mem X) (hx : D.deltaValue sX x = k + 1) :
-    x ∉ subspacePointSet D.site D.base D.base_mem X (vanishingLocus D sX hX L s).1 := by
+    x ∉ subspacePointSet D.site D.base D.base_mem X (vanishingLocus D sX hX L s).val := by
   intro hmem
   obtain ⟨C, x', hx'⟩ := exists_chartSchemeToPoints_eq D.site D.base D.base_mem ⟨X, hX.1⟩ x
   obtain ⟨W, κ, hWaff, w, e, hcompat, hfree, hwx⟩ := exists_affine_chart_free_of_chart D.site
@@ -224,7 +226,8 @@ theorem deltaDimensionSubspace_vanishingLocus_le_of_isRegularSection
     (hs : AlgebraicGeometry.IsRegularSection (structureCommRings D.site D.base D.base_mem ⟨X, hX.1⟩)
       (structureRingSheaf D.site D.base D.base_mem ⟨X, hX.1⟩).property s) {k : ℤ}
     (hdim : deltaDimensionClosed D sX hX Set.univ isClosed_univ ≤ ((k + 1 : ℤ) : EInt)) :
-    deltaDimensionSubspace D sX hX (vanishingLocus D sX hX L s).1 (vanishingLocus D sX hX L s).2 ≤
+    deltaDimensionSubspace D sX hX (vanishingLocus D sX hX L s).val (vanishingLocus D sX hX L
+        s).property ≤
       (k : EInt) := by
   rw [deltaDimensionSubspace_eq_deltaDimensionClosed]
   refine (deltaDimensionClosed_le_coe_iff D sX hX _ _ k).2 fun t ht => ?_
@@ -233,7 +236,7 @@ theorem deltaDimensionSubspace_vanishingLocus_le_of_isRegularSection
       (Set.mem_univ t)
   have hne : D.deltaValue sX t ≠ k + 1 := fun h =>
     notMem_vanishingLocus_of_deltaValue_eq D sX hX L hL s hs hdim t h ht
-  show D.deltaValue sX t ≤ k
+  change D.deltaValue sX t ≤ k
   omega
 
 /-- **The inverse image of a closed subspace along a locally quasi-finite morphism does not raise
@@ -254,7 +257,7 @@ theorem deltaDimensionSubspace_preimage_le_of_isLocallyQuasiFinite
   refine (deltaDimensionClosed_le_coe_iff D (j ≫ sY) hT _ _ k).2 fun t ht => ?_
   rw [subspacePointSet_preimage D.site D.base D.base_mem j Z] at ht
   have hcomp := D.deltaValue_comp_of_isLocallyQuasiFinite hT.1 hY.1 j sY hj hY.2.2 t
-  show D.deltaValue (j ≫ sY) t ≤ k
+  change D.deltaValue (j ≫ sY) t ≤ k
   rw [hcomp]
   exact (deltaDimensionClosed_le_coe_iff D sY hY _ _ k).1 hd _ ht
 

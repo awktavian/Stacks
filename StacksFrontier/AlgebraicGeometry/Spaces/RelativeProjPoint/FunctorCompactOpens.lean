@@ -87,7 +87,7 @@ def factorOpens {T W : BigFppfOver B S hS}
 the quasi-compact open `AlgebraicGeometry.Space.factorOpens` of the scheme of `T`. -/
 def factorThrough {T W : BigFppfOver B S hS}
     (hW : CompactSpace ((BigFppfOver.toScheme B S hS).obj W)) (w : W ⟶ T) :
-    W ⟶ opensObject B S hS T (factorOpens hW w).1 :=
+    W ⟶ opensObject B S hS T (factorOpens hW w).val :=
   GradedAlgebraRestriction.factorHom w
     (Scheme.compactOpenFactorization hW ((BigFppfOver.toScheme B S hS).map w))
 
@@ -95,7 +95,7 @@ def factorThrough {T W : BigFppfOver B S hS}
 inclusion of the quasi-compact open, is `w`. -/
 theorem factorThrough_ι {T W : BigFppfOver B S hS}
     (hW : CompactSpace ((BigFppfOver.toScheme B S hS).obj W)) (w : W ⟶ T) :
-    factorThrough hW w ≫ opensObjectι B S hS T (factorOpens hW w).1 = w :=
+    factorThrough hW w ≫ opensObjectι B S hS T (factorOpens hW w).val = w :=
   GradedAlgebraRestriction.factorHom_ι w _
 
 namespace SiteQcExtension
@@ -108,17 +108,17 @@ inclusions between them. -/
 abbrev CompactOpensLimit (Φ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type v) (T : BigFppfOver B S hS) :
     Type (max u v) :=
   {ξ : ∀ V : ((BigFppfOver.toScheme B S hS).obj T).CompactOpens,
-      Φ.obj (op (opensObject B S hS T V.1)) //
-    ∀ (V V' : ((BigFppfOver.toScheme B S hS).obj T).CompactOpens) (h : V'.1 ≤ V.1),
+      Φ.obj (op (opensObject B S hS T V.val)) //
+    ∀ (V V' : ((BigFppfOver.toScheme B S hS).obj T).CompactOpens) (h : V'.val ≤ V.val),
       Φ.map (GradedAlgebraRestriction.opensObjectHomOfLE T h).op (ξ V) = ξ V'}
 
 /-- Restricting a family indexed by the quasi-compact test objects over `T` to the inclusions of
 the quasi-compact opens of `T`. -/
 def restrictCompactOpens {T : BigFppfOver B S hS} (s : SiteQcExtension Φ T) :
     CompactOpensLimit Φ T :=
-  ⟨fun V => s.val _ (compactSpace_opensObject T V) (opensObjectι B S hS T V.1),
+  ⟨fun V => s.val _ (compactSpace_opensObject T V) (opensObjectι B S hS T V.val),
     fun V V' h => (s.compat _ _ (compactSpace_opensObject T V) (compactSpace_opensObject T V')
-      (GradedAlgebraRestriction.opensObjectHomOfLE T h) (opensObjectι B S hS T V.1)).trans
+      (GradedAlgebraRestriction.opensObjectHomOfLE T h) (opensObjectι B S hS T V.val)).trans
       (congrArg (s.val _ (compactSpace_opensObject T V'))
         (GradedAlgebraRestriction.opensObjectHomOfLE_ι T h))⟩
 
@@ -127,29 +127,29 @@ depend on the quasi-compact open it is factored through**: two factorizations ag
 inclusion into the union of their opens. -/
 theorem map_eq_map_of_comp_ι_eq {T : BigFppfOver B S hS} (ξ : CompactOpensLimit Φ T)
     {W : BigFppfOver B S hS} (V V' : ((BigFppfOver.toScheme B S hS).obj T).CompactOpens)
-    (k : W ⟶ opensObject B S hS T V.1) (k' : W ⟶ opensObject B S hS T V'.1)
-    (hk : k ≫ opensObjectι B S hS T V.1 = k' ≫ opensObjectι B S hS T V'.1) :
-    Φ.map k.op (ξ.1 V) = Φ.map k'.op (ξ.1 V') := by
+    (k : W ⟶ opensObject B S hS T V.val) (k' : W ⟶ opensObject B S hS T V'.val)
+    (hk : k ≫ opensObjectι B S hS T V.val = k' ≫ opensObjectι B S hS T V'.val) :
+    Φ.map k.op (ξ.val V) = Φ.map k'.op (ξ.val V') := by
   let U : ((BigFppfOver.toScheme B S hS).obj T).CompactOpens :=
-    ⟨V.1 ⊔ V'.1, by rw [TopologicalSpace.Opens.coe_sup]; exact V.2.union V'.2⟩
-  have hV : V.1 ≤ U.1 := le_sup_left
-  have hV' : V'.1 ≤ U.1 := le_sup_right
+    ⟨V.val ⊔ V'.val, by rw [TopologicalSpace.Opens.coe_sup]; exact V.property.union V'.property⟩
+  have hV : V.val ≤ U.val := le_sup_left
+  have hV' : V'.val ≤ U.val := le_sup_right
   have hkk : k ≫ GradedAlgebraRestriction.opensObjectHomOfLE T hV =
       k' ≫ GradedAlgebraRestriction.opensObjectHomOfLE T hV' := by
     apply opensObjectι_hom_ext
     rw [Category.assoc, Category.assoc, GradedAlgebraRestriction.opensObjectHomOfLE_ι,
       GradedAlgebraRestriction.opensObjectHomOfLE_ι, hk]
-  rw [← ξ.2 U V hV, ← ξ.2 U V' hV', ← FunctorToTypes.map_comp_apply,
-    ← FunctorToTypes.map_comp_apply, ← op_comp, ← op_comp, hkk]
+  rw [← ξ.property U V hV, ← ξ.property U V' hV', ← Functor.map_comp_apply,
+    ← Functor.map_comp_apply, ← op_comp, ← op_comp, hkk]
 
 /-- Extending a compatible family over the quasi-compact opens of `T` to all quasi-compact test
 objects over `T`: the value at `w : W ⟶ T` is the value at a quasi-compact open through which
 `w` factors, pulled back along the factorization. -/
 def extendCompactOpens {T : BigFppfOver B S hS} (ξ : CompactOpensLimit Φ T) :
     SiteQcExtension Φ T where
-  val W hW w := Φ.map (factorThrough hW w).op (ξ.1 (factorOpens hW w))
+  val W hW w := Φ.map (factorThrough hW w).op (ξ.val (factorOpens hW w))
   compat W W' hW hW' h w := by
-    refine (FunctorToTypes.map_comp_apply Φ _ _ _).symm.trans ?_
+    refine (Functor.map_comp_apply Φ _ _ _).symm.trans ?_
     rw [← op_comp]
     exact map_eq_map_of_comp_ι_eq ξ (factorOpens hW w) (factorOpens hW' (h ≫ w)) _ _
       (by rw [Category.assoc, factorThrough_ι, factorThrough_ι])
@@ -160,7 +160,7 @@ theorem extendCompactOpens_restrictCompactOpens {T : BigFppfOver B S hS}
     (s : SiteQcExtension Φ T) : extendCompactOpens s.restrictCompactOpens = s := by
   ext W hW w
   exact (s.compat _ W (compactSpace_opensObject T (factorOpens hW w)) hW (factorThrough hW w)
-    (opensObjectι B S hS T (factorOpens hW w).1)).trans
+    (opensObjectι B S hS T (factorOpens hW w).val)).trans
       (congrArg (s.val W hW) (factorThrough_ι hW w))
 
 /-- Restricting the extension of a compatible family over the quasi-compact opens of `T` to the
@@ -170,9 +170,9 @@ theorem restrictCompactOpens_extendCompactOpens {T : BigFppfOver B S hS}
   apply Subtype.ext
   funext V
   have h1 := map_eq_map_of_comp_ι_eq ξ
-    (factorOpens (compactSpace_opensObject T V) (opensObjectι B S hS T V.1)) V
+    (factorOpens (compactSpace_opensObject T V) (opensObjectι B S hS T V.val)) V
     (factorThrough _ _) (𝟙 _) ((factorThrough_ι _ _).trans (Category.id_comp _).symm)
-  rwa [op_id, FunctorToTypes.map_id_apply] at h1
+  rwa [op_id, Functor.map_id_apply] at h1
 
 /-- **The limit over the quasi-compact test objects over `T` is the limit over the quasi-compact
 opens of `T`**: restricting to the inclusions of the quasi-compact opens is a bijection. -/
@@ -187,8 +187,8 @@ def equivCompactOpens (T : BigFppfOver B S hS) :
 `s` at the inclusion of `V`. -/
 @[simp] theorem equivCompactOpens_apply_coe {T : BigFppfOver B S hS} (s : SiteQcExtension Φ T)
     (V : ((BigFppfOver.toScheme B S hS).obj T).CompactOpens) :
-    (equivCompactOpens T s).1 V =
-      s.val _ (compactSpace_opensObject T V) (opensObjectι B S hS T V.1) :=
+    (equivCompactOpens T s).val V =
+      s.val _ (compactSpace_opensObject T V) (opensObjectι B S hS T V.val) :=
   rfl
 
 end SiteQcExtension
@@ -240,7 +240,7 @@ h : T' -> T sends the class of a quadruple (d, f, L, psi) to the class of its pu
 theorem relativeProjFunctorEquivF_map_mk {T T' : BigFppfOver s.site s.base s.containsBase}
     (τ : T' ⟶ T) (hT : CompactSpace ((BigFppfOver.toScheme s.site s.base s.containsBase).obj T))
     (hT' : CompactSpace ((BigFppfOver.toScheme s.site s.base s.containsBase).obj T'))
-    (x : s.relativeProjFunctor.obj (op T)) (f : yoneda.obj T ⟶ s.space.1) {d : ℤ} (hd : 0 < d)
+    (x : s.relativeProjFunctor.obj (op T)) (f : yoneda.obj T ⟶ s.space.obj) {d : ℤ} (hd : 0 < d)
     (P : (GradedAlgebraPoints.ofQuasicoherentFamily s.shrink.pointAlgebra).Quadruples T f d)
     (hx : s.relativeProjFunctorEquivF T hT x = GradedAlgebraPoints.F.mk _ f hd P) :
     s.relativeProjFunctorEquivF T' hT' (s.relativeProjFunctor.map τ.op x) =
@@ -256,12 +256,12 @@ def restrictCompactOpens (T : BigFppfOver s.site s.base s.containsBase)
     (x : s.relativeProjFunctor.obj (op T)) :
     SiteQcExtension.CompactOpensLimit s.quadrupleRestriction.functor T :=
   ⟨fun V => s.relativeProjFunctorEquivF _ (compactSpace_opensObject T V)
-      (s.relativeProjFunctor.map (opensObjectι s.site s.base s.containsBase T V.1).op x),
+      (s.relativeProjFunctor.map (opensObjectι s.site s.base s.containsBase T V.val).op x),
     fun V V' h => (relativeProjFunctorEquivF_map s
       (GradedAlgebraRestriction.opensObjectHomOfLE T h) (compactSpace_opensObject T V)
       (compactSpace_opensObject T V') _).symm.trans
       (congrArg (s.relativeProjFunctorEquivF _ (compactSpace_opensObject T V')) (by
-        rw [← FunctorToTypes.map_comp_apply, ← op_comp,
+        rw [← Functor.map_comp_apply, ← op_comp,
           GradedAlgebraRestriction.opensObjectHomOfLE_ι]))⟩
 
 /-- **Stacks 084A: for an arbitrary test scheme `T`, `F(T) = lim_{V ⊆ T quasi-compact open}
@@ -291,7 +291,7 @@ theorem relativeProjπ_app_of_compactSpace (T : BigFppfOver s.site s.base s.cont
     (x : s.relativeProjFunctor.obj (op T)) :
     s.relativeProjπ.app (op T) x =
       yonedaEquiv (GradedAlgebraPoints.F.point _ (s.relativeProjFunctorEquivF T hT x)) :=
-  (FunctorToTypes.map_id_apply s.space.1 _).symm.trans
+  (Functor.map_id_apply s.space.obj _ _).symm.trans
     (s.quadrupleRestriction.quadrupleSpaceπ_app s.shrink.contains_relativeProj_pointAlgebra
       s.shrink.space.property.isSheaf x T hT (𝟙 T))
 
@@ -303,7 +303,7 @@ quasi-compact test object `T`, a point of `F(T)` which is the class of a quadrup
 to f"]
 theorem relativeProjπ_app_mk (T : BigFppfOver s.site s.base s.containsBase)
     (hT : CompactSpace ((BigFppfOver.toScheme s.site s.base s.containsBase).obj T))
-    (x : s.relativeProjFunctor.obj (op T)) (f : yoneda.obj T ⟶ s.space.1) {d : ℤ} (hd : 0 < d)
+    (x : s.relativeProjFunctor.obj (op T)) (f : yoneda.obj T ⟶ s.space.obj) {d : ℤ} (hd : 0 < d)
     (P : (GradedAlgebraPoints.ofQuasicoherentFamily s.shrink.pointAlgebra).Quadruples T f d)
     (hx : s.relativeProjFunctorEquivF T hT x = GradedAlgebraPoints.F.mk _ f hd P) :
     s.relativeProjπ.app (op T) x = yonedaEquiv f :=

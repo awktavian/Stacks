@@ -54,8 +54,8 @@ identification `ρ : q^*Z ≅ Z_q`) is the composite of their `.hom`s: a morphis
 is equal to the second. -/
 theorem hom_eq_comp_of_eq_trans_hom {Fs P Y R : AlgebraicSpaces B S hS}
     {φ : Fs ⟶ P} {π : P ⟶ Y} {q : Fs ⟶ R} {v : R ⟶ Y} (hφ : φ ≫ π = q ≫ v)
-    {M : Modules.{u, u} B S hS Y.1 Y.2} {Zr : Modules.{u, u} B S hS R.1 R.2}
-    {Zq : Modules.{u, u} B S hS Fs.1 Fs.2}
+    {M : Modules.{u, u} B S hS Y.obj Y.property} {Zr : Modules.{u, u} B S hS R.obj R.property}
+    {Zq : Modules.{u, u} B S hS Fs.obj Fs.property}
     {ζ : (modulePullback B S hS v).obj M ≅ Zr} {ρq : (modulePullback B S hS q).obj Zr ≅ Zq}
     {χ : (modulePullback B S hS φ).obj ((modulePullback B S hS π).obj M) ⟶ Zq}
     (h : χ = ((modulePullbackCompIso B S hS φ π).app M ≪≫
@@ -73,7 +73,7 @@ end Generic
 namespace RelativeProjSituation
 
 variable (s : RelativeProjSituation.{u, m}) (T : BigFppfOver s.site s.base s.containsBase)
-  (f : yoneda.obj T ⟶ s.space.1) (n : ℤ)
+  (f : yoneda.obj T ⟶ s.space.obj) (n : ℤ)
 
 /-- The source identification of `ψ` at a scheme point `f : T ⟶ X` is the composite of its five
 factors: `…RelativeProjSituation.fibrePsiSourceIso` is the comparison

@@ -57,7 +57,7 @@ lemma topologicalKrullDimAt_eq_affine_open
   calc
     topologicalKrullDimAt X x = topologicalKrullDimAt U ⟨x, hx⟩ :=
       Topology.IsOpenEmbedding.topologicalKrullDimAt_eq
-        (IsOpen.isOpenEmbedding_subtypeVal U.2) ⟨x, hx⟩
+        (IsOpen.isOpenEmbedding_subtypeVal U.is_open') ⟨x, hx⟩
     _ = _ := topologicalKrullDimAt_eq_of_homeomorph (hU.isoSpec.hom.homeomorph) ⟨x, hx⟩
 
 /-- Restriction to an open subscheme followed by the canonical identification of the sections of

@@ -56,8 +56,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 point `z̄` of `Z`, the stalk of `i_*G` at `i(z̄)` is nonzero exactly when the stalk of `G` at `z̄`
 is. -/
 theorem nontrivial_geometricModuleStalk_chartDirectImage_iff (i : Z ⟶ X)
-    (hi : IsClosedImmersion B S hS i.hom) (G : Modules.{u, m} B S hS Z.1 Z.2)
-    (zbar : GeometricPoint B S hS Z.1) :
+    (hi : IsClosedImmersion B S hS i.hom) (G : Modules.{u, m} B S hS Z.obj Z.property)
+    (zbar : GeometricPoint B S hS Z.obj) :
     Nontrivial (geometricModuleStalk B S hS X (geometricPointMap i.hom zbar)
         (chartDirectImage B S hS i hi G)) ↔
       Nontrivial (geometricModuleStalk B S hS Z zbar G) :=
@@ -67,13 +67,13 @@ theorem nontrivial_geometricModuleStalk_chartDirectImage_iff (i : Z ⟶ X)
 direct image, the image `i(z̄)` of a geometric point `z̄` of `Z` lies in `Supp(i_*G)` exactly when
 `z̄` lies in `Supp(G)`. -/
 theorem mem_supportOfSheaf_chartDirectImage_iff (i : Z ⟶ X)
-    (hi : IsClosedImmersion B S hS i.hom) (G : Modules.{u, u} B S hS Z.1 Z.2)
+    (hi : IsClosedImmersion B S hS i.hom) (G : Modules.{u, u} B S hS Z.obj Z.property)
     [G.IsQuasicoherentOnSite]
     [(chartDirectImage B S hS i hi G).IsQuasicoherentOnSite]
-    (zbar : GeometricPoint B S hS Z.1) :
-    (geometricPointMap i.hom zbar).image ∈ supportOfSheaf B S hS X.1
+    (zbar : GeometricPoint B S hS Z.obj) :
+    (geometricPointMap i.hom zbar).image ∈ supportOfSheaf B S hS X.obj
         ((SheafOfModules.toSheaf _).obj (chartDirectImage B S hS i hi G)) ↔
-      zbar.image ∈ supportOfSheaf B S hS Z.1 ((SheafOfModules.toSheaf _).obj G) := by
+      zbar.image ∈ supportOfSheaf B S hS Z.obj ((SheafOfModules.toSheaf _).obj G) := by
   rw [mem_supportOfSheaf_iff_nontrivial_geometricModuleStalk_of_liesOver B S hS X
       (chartDirectImage B S hS i hi G) (geometricPointMap i.hom zbar) _ rfl,
     mem_supportOfSheaf_iff_nontrivial_geometricModuleStalk_of_liesOver B S hS Z G zbar _ rfl]
@@ -82,32 +82,32 @@ theorem mem_supportOfSheaf_chartDirectImage_iff (i : Z ⟶ X)
 /-- For a closed immersion `i : Z ⟶ X` and a quasi-coherent `𝒪_Z`-module `G` with quasi-coherent
 direct image, `|i|(Supp(G)) ⊆ Supp(i_*G)`. -/
 theorem image_supportOfSheaf_subset_supportOfSheaf_chartDirectImage (i : Z ⟶ X)
-    (hi : IsClosedImmersion B S hS i.hom) (G : Modules.{u, u} B S hS Z.1 Z.2)
+    (hi : IsClosedImmersion B S hS i.hom) (G : Modules.{u, u} B S hS Z.obj Z.property)
     [G.IsQuasicoherentOnSite]
     [(chartDirectImage B S hS i hi G).IsQuasicoherentOnSite] :
-    pointsMap B S hS Z.1 i.hom '' supportOfSheaf B S hS Z.1
+    pointsMap B S hS Z.obj i.hom '' supportOfSheaf B S hS Z.obj
         ((SheafOfModules.toSheaf _).obj G) ⊆
-      supportOfSheaf B S hS X.1
+      supportOfSheaf B S hS X.obj
         ((SheafOfModules.toSheaf _).obj (chartDirectImage B S hS i hi G)) := by
   rintro y ⟨x, hx, rfl⟩
-  obtain ⟨zbar, hzbar⟩ := exists_geometricRepresentative B S hS Z.1 x
+  obtain ⟨zbar, hzbar⟩ := exists_geometricRepresentative B S hS Z.obj x
   subst hzbar
   exact (mem_supportOfSheaf_chartDirectImage_iff B S hS i hi G zbar).2 hx
 
 /-- For a closed immersion `i : Z ⟶ X` and a quasi-coherent `𝒪_Z`-module `G` with quasi-coherent
 direct image, `Supp(i_*G) ∩ |i|(|Z|) = |i|(Supp(G))`. -/
 theorem supportOfSheaf_chartDirectImage_inter_range (i : Z ⟶ X)
-    (hi : IsClosedImmersion B S hS i.hom) (G : Modules.{u, u} B S hS Z.1 Z.2)
+    (hi : IsClosedImmersion B S hS i.hom) (G : Modules.{u, u} B S hS Z.obj Z.property)
     [G.IsQuasicoherentOnSite]
     [(chartDirectImage B S hS i hi G).IsQuasicoherentOnSite] :
-    supportOfSheaf B S hS X.1
+    supportOfSheaf B S hS X.obj
           ((SheafOfModules.toSheaf _).obj (chartDirectImage B S hS i hi G)) ∩
-        Set.range (pointsMap B S hS Z.1 i.hom) =
-      pointsMap B S hS Z.1 i.hom '' supportOfSheaf B S hS Z.1
+        Set.range (pointsMap B S hS Z.obj i.hom) =
+      pointsMap B S hS Z.obj i.hom '' supportOfSheaf B S hS Z.obj
         ((SheafOfModules.toSheaf _).obj G) := by
   refine Set.Subset.antisymm ?_ ?_
   · rintro y ⟨hy, x, rfl⟩
-    obtain ⟨zbar, hzbar⟩ := exists_geometricRepresentative B S hS Z.1 x
+    obtain ⟨zbar, hzbar⟩ := exists_geometricRepresentative B S hS Z.obj x
     subst hzbar
     exact ⟨zbar.image, (mem_supportOfSheaf_chartDirectImage_iff B S hS i hi G zbar).1 hy, rfl⟩
   · exact Set.subset_inter

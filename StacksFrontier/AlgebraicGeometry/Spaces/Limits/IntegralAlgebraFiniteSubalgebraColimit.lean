@@ -68,10 +68,10 @@ AlgebraicGeometry.Space.nonempty_isColimit_finiteSubalgebraCocone and part (2) i
 AlgebraicGeometry.Space.exists_directed_isFinite_isFinitePresentation; those two name their own \
 restrictions, this one has none"]
 theorem isFiltered_finiteSubalgebra (Y : AlgebraicSpaces B S hS)
-    (A : AlgebraSheaf.{u, u} B S hS Y.1 Y.2) (hqcoh : A.IsQuasicoherent)
+    (A : AlgebraSheaf.{u, u} B S hS Y.obj Y.property) (hqcoh : A.IsQuasicoherent)
     (hint : A.IsIntegral) :
-    IsFiltered (FiniteSubalgebra B S hS Y.1 Y.2 A) :=
-  isFiltered_finiteSubalgebra_of_isFiltered_finiteTypeSubalgebra' B S hS Y.1 Y.2 A hint
+    IsFiltered (FiniteSubalgebra B S hS Y.obj Y.property A) :=
+  isFiltered_finiteSubalgebra_of_isFiltered_finiteTypeSubalgebra' B S hS Y.obj Y.property A hint
     (isFiltered_finiteTypeSubalgebra Y A hqcoh)
 
 /-- An integral quasi-coherent sheaf of commutative `𝒪_Y`-algebras `A` on a quasi-compact and
@@ -97,20 +97,21 @@ identification of the finite with the finite type quasi-coherent subalgebras ove
 algebra, which is Algebra Lemma 10.36.5 on the affine etale charts, is proved as \
 AlgebraicGeometry.Space.isQuasicoherentAndIsFinite_eq_isQuasicoherentAndIsFiniteType'"]
 theorem nonempty_isColimit_finiteSubalgebraCocone (Y : AlgebraicSpaces B S hS)
-    (A : AlgebraSheaf.{u, u} B S hS Y.1 Y.2) (hqcoh : A.IsQuasicoherent) (hint : A.IsIntegral)
+    (A : AlgebraSheaf.{u, u} B S hS Y.obj
+        Y.property) (hqcoh : A.IsQuasicoherent) (hint : A.IsIntegral)
     (hqc : IsQuasiCompactSpace B S hS Y.obj)
     (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal Y.obj)
     (hgen : IsQuasiCompactSpace B S hS Y.obj →
       IsAbsolutelyQuasiSeparated B S hS B.contains_terminal Y.obj →
-      ∀ U : SmallEtale B S hS Y.1,
-        IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj U) →
+      ∀ U : SmallEtale B S hS Y.obj,
+        IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj U) →
         ∀ x : A.right.obj.obj (op U),
-          ∃ C : FiniteSubalgebra B S hS Y.1 Y.2 A,
+          ∃ C : FiniteSubalgebra B S hS Y.obj Y.property A,
             x ∈ Set.range ((C.obj.arrow.right.hom.app (op U)).hom)) :
-    Nonempty (IsColimit (finiteSubalgebraCocone B S hS Y.1 Y.2 A)) := by
+    Nonempty (IsColimit (finiteSubalgebraCocone B S hS Y.obj Y.property A)) := by
   have := isFiltered_finiteSubalgebra B S hS Y A hqcoh hint
   refine AlgebraSheaf.nonempty_isColimit_of_affineChartSections_of_injective
-    (finiteSubalgebraCocone B S hS Y.1 Y.2 A) (fun U _ C => ?_) (fun U hU x => ?_)
+    (finiteSubalgebraCocone B S hS Y.obj Y.property A) (fun U _ C => ?_) (fun U hU x => ?_)
   · rw [AlgebraSheaf.chartSectionsFunctor_map]
     exact AlgebraSheaf.injective_subobject_arrow_app C.obj (op U)
   · obtain ⟨C, y, hy⟩ := hgen hqc hqs U hU x
@@ -122,8 +123,9 @@ theorem nonempty_isColimit_finiteSubalgebraCocone (Y : AlgebraicSpaces B S hS)
 the quasi-coherent algebras. -/
 noncomputable def finiteSubalgebraQcohDiagram (Y : AlgebraicSpaces B S hS)
     (A : QuasicoherentAlgebra B S hS Y) :
-    FiniteSubalgebra B S hS Y.1 Y.2 A.obj ⥤ QuasicoherentAlgebra B S hS Y :=
-  ObjectProperty.lift _ (finiteSubalgebraDiagram B S hS Y.1 Y.2 A.obj) fun C => C.property.1
+    FiniteSubalgebra B S hS Y.obj Y.property A.obj ⥤ QuasicoherentAlgebra B S hS Y :=
+  ObjectProperty.lift _ (finiteSubalgebraDiagram B S hS Y.obj Y.property
+      A.obj) fun C => C.property.1
 
 /-- The cocone of the inclusions of the finite quasi-coherent subalgebras of a quasi-coherent
 algebra sheaf, read in the quasi-coherent algebras. -/
@@ -143,10 +145,10 @@ theorem nonempty_isColimit_finiteSubalgebraQcohCocone (Y : AlgebraicSpaces B S h
     (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal Y.obj)
     (hgen : IsQuasiCompactSpace B S hS Y.obj →
       IsAbsolutelyQuasiSeparated B S hS B.contains_terminal Y.obj →
-      ∀ U : SmallEtale B S hS Y.1,
-        IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj U) →
+      ∀ U : SmallEtale B S hS Y.obj,
+        IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj U) →
         ∀ x : A.obj.right.obj.obj (op U),
-          ∃ C : FiniteSubalgebra B S hS Y.1 Y.2 A.obj,
+          ∃ C : FiniteSubalgebra B S hS Y.obj Y.property A.obj,
             x ∈ Set.range ((C.obj.arrow.right.hom.app (op U)).hom)) :
     Nonempty (IsColimit (Cocone.mk A (finiteSubalgebraQcohCocone B S hS Y A))) := by
   have := isFiltered_finiteSubalgebra B S hS Y A.obj A.property hint
@@ -194,21 +196,21 @@ theorem exists_directed_isFinite_isFinitePresentation (Y : AlgebraicSpaces B S h
     (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal Y.obj)
     (hgen : IsQuasiCompactSpace B S hS Y.obj →
       IsAbsolutelyQuasiSeparated B S hS B.contains_terminal Y.obj →
-      ∀ U : SmallEtale B S hS Y.1,
-        IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj U) →
+      ∀ U : SmallEtale B S hS Y.obj,
+        IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj U) →
         ∀ x : A.obj.right.obj.obj (op U),
-          ∃ C : FiniteSubalgebra B S hS Y.1 Y.2 A.obj,
+          ∃ C : FiniteSubalgebra B S hS Y.obj Y.property A.obj,
             x ∈ Set.range ((C.obj.arrow.right.hom.app (op U)).hom))
     (hstage : ∀ C : QuasicoherentAlgebra B S hS Y,
       IsQuasiCompactSpace B S hS Y.obj →
       IsAbsolutelyQuasiSeparated B S hS B.contains_terminal Y.obj →
       C.obj.IsFinite →
-        ∃ (ℬ : AlgebraSheaf.{u, u} B S hS Y.1 Y.2) (f : ℬ ⟶ C.obj) (J : Type u)
+        ∃ (ℬ : AlgebraSheaf.{u, u} B S hS Y.obj Y.property) (f : ℬ ⟶ C.obj) (J : Type u)
           (inst : SmallCategory J),
           let _ := inst
           ∃ (_ : IsFiltered J) (ι : J → ℬ.IdealSheaf)
             (hι : ∀ j j' : J, (j ⟶ j') → ι j ≤ ι j')
-            (hkill : ∀ (j : J) (U : (SmallEtale B S hS Y.1)ᵒᵖ) (a : ℬ.right.obj.obj U),
+            (hkill : ∀ (j : J) (U : (SmallEtale B S hS Y.obj)ᵒᵖ) (a : ℬ.right.obj.obj U),
               a ∈ (ι j).obj U → (f.right.hom.app U).hom a = 0)
             (hqcoh : ∀ j, (ℬ.idealQuotient (ι j)).IsQuasicoherent),
             (∀ j, (ℬ.idealQuotient (ι j)).IsFinitePresentation) ∧
@@ -226,7 +228,7 @@ theorem exists_directed_isFinite_isFinitePresentation (Y : AlgebraicSpaces B S h
   have := isFiltered_finiteSubalgebra B S hS Y A.obj A.property hint
   obtain ⟨ht⟩ := nonempty_isColimit_finiteSubalgebraQcohCocone B S hS Y A hint hqc hqs hgen
   choose K instK hKne hKdir D' φ' hcol' hobj' _hmor' using
-    fun C : FiniteSubalgebra B S hS Y.1 Y.2 A.obj =>
+    fun C : FiniteSubalgebra B S hS Y.obj Y.property A.obj =>
       exists_directed_isFinite_isFinitePresentation_locallySurjective B S hS Y
         ((finiteSubalgebraQcohDiagram B S hS Y A).obj C) hqc hqs C.property.2
         (hstage ((finiteSubalgebraQcohDiagram B S hS Y A).obj C))
@@ -239,7 +241,7 @@ theorem exists_directed_isFinite_isFinitePresentation (Y : AlgebraicSpaces B S h
     fun C => Functor.whiskerLeft (AsSmall.equiv (C := K C)).symm.functor (φ' C)
   have hs : ∀ C, IsColimit (Cocone.mk ((finiteSubalgebraQcohDiagram B S hS Y A).obj C) (s C)) :=
     fun C => (hcol' C).some.whiskerEquivalence (AsSmall.equiv (C := K C)).symm
-  have hstages : ∀ (C : FiniteSubalgebra B S hS Y.1 Y.2 A.obj) (k : AsSmall.{u + 1} (K C)),
+  have hstages : ∀ (C : FiniteSubalgebra B S hS Y.obj Y.property A.obj) (k : AsSmall.{u + 1} (K C)),
       ((E C).obj k).obj.IsFinite ∧ ((E C).obj k).obj.IsFinitePresentation :=
     fun C k => hobj' C ((AsSmall.equiv (C := K C)).symm.functor.obj k)
   obtain ⟨I, instI, hne, hdir, F, σ, hcolF, hP⟩ :=

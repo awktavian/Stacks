@@ -48,7 +48,8 @@ variable (k : Type u) [Field k] {X Z : Scheme.{u}}
 /-- The intersection number transported along an equality of structure morphisms. -/
 theorem intersectionNumber_congr_base {f f' : X ⟶ Spec (.of k)} [IsProper f] [IsProper f']
     (h : f = f') (i : Z ⟶ X) [IsClosedImmersion i] (d : ℕ) (hd : topologicalKrullDim Z ≤ d)
-    (L : Fin d → X.Modules) [∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L q)] :
+    (L : Fin d → X.Modules) [∀ q,
+        SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L q)] :
     intersectionNumber k f i d hd L = intersectionNumber k f' i d hd L := by
   subst h
   rfl
@@ -59,9 +60,9 @@ def mixFamily {d : ℕ} (S : Finset (Fin d)) (M L : Fin d → X.Modules) : Fin d
 
 /-- If every member of `M` and of `L` is invertible, so is every member of `mixFamily S M L`. -/
 theorem isInvertible_mixFamily {d : ℕ} (S : Finset (Fin d)) (M L : Fin d → X.Modules)
-    [∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L q)]
-    [∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (M q)] (q : Fin d) :
-    SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (mixFamily S M L q) := by
+    [∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L q)]
+    [∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (M q)] (q : Fin d) :
+    SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (mixFamily S M L q) := by
   by_cases hq : q ∈ S
   · have h : mixFamily S M L q = M q := ite_eq_left hq
     rw [h]; infer_instance
@@ -104,16 +105,17 @@ This is the degree computation of [Stacks, Tag 0BFG]: [Stacks, Tag 0BEX] gives
 theorem degreeOver_eq_pow_of_pullback_iso_tensorPower (p : X ⟶ Spec (.of k)) [IsVariety k p]
     [IsProper p] (f : X ⟶ X) [IsFinite f] [IsDominant f] (hf : f ≫ p = p) (d : ℕ)
     (hd : topologicalKrullDim X = d) (N : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 N]
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property N]
     (hN : Scheme.Modules.IsAmple X N) (m : ℕ)
-    (e : (Scheme.Modules.pullback f).obj N ≅ tensorPower X.presheaf X.ringCatSheaf.2 N (m : ℤ)) :
+    (e : (Scheme.Modules.pullback f).obj N ≅
+        tensorPower X.presheaf X.ringCatSheaf.property N (m : ℤ)) :
     degreeOver f = m ^ d := by
   have : IsVariety k (f ≫ p) := by rw [hf]; infer_instance
   -- the intersection number only depends on the isomorphism classes of the modules, by
   -- `AlgebraicGeometry.intersectionNumber_eq_of_iso_at` one slot at a time
   have hiso : ∀ (L M : Fin d → X.Modules)
-      [∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L q)]
-      [∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (M q)],
+      [∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L q)]
+      [∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (M q)],
       (∀ q, L q ≅ M q) →
         intersectionNumber k p (𝟙 X) d hd.le L = intersectionNumber k p (𝟙 X) d hd.le M := by
     intro L M _ _ eLM
@@ -136,7 +138,7 @@ theorem degreeOver_eq_pow_of_pullback_iso_tensorPower (p : X ⟶ Spec (.of k)) [
     degreeWithRespectTo_eq_selfIntersectionNumber] at h0BEX
   have h1 : selfIntersectionNumber k (f ≫ p) (𝟙 X) d hd.le ((Scheme.Modules.pullback f).obj N) =
       selfIntersectionNumber k p (𝟙 X) d hd.le
-        (tensorPower X.presheaf X.ringCatSheaf.2 N (m : ℤ)) :=
+        (tensorPower X.presheaf X.ringCatSheaf.property N (m : ℤ)) :=
     (intersectionNumber_congr_base k hf (𝟙 X) d hd.le _).trans
       (hiso _ _ fun _ => e)
   rw [h1, selfIntersectionNumber_tensorPower] at h0BEX

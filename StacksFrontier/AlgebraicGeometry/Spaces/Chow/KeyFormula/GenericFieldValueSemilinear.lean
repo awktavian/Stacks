@@ -55,6 +55,8 @@ point (Stacks 0END).
 * [Stacks Project, Tag 0END](https://stacks.math.columbia.edu/tag/0END)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_commRingCat
+
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite
@@ -84,7 +86,7 @@ def meromorphicFunctionToSectionsSubring (B : BigFppfSite.{u}) (S : Scheme.{u})
 theorem meromorphicFunctionToSectionsSubring_val (B : BigFppfSite.{u}) (S : Scheme.{u})
     (hS : B.Contains S) {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hF : IsAlgebraicSpace B S hS F)
     (m : MeromorphicFunction B S hS F hF) (V : (SmallEtale B S hS F)ᵒᵖ) :
-    (meromorphicFunctionToSectionsSubring B S hS hF m).1 V = m.val V :=
+    (meromorphicFunctionToSectionsSubring B S hS hF m).val V = m.val V :=
   rfl
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
@@ -149,8 +151,8 @@ representative is the coordinate of the representative there.** -/
 theorem PrimeDivisor.functionFieldToMeromorphic_val
     (f : PartialMap B S hS Z.closed.1 (affineLineFunctor B S hS))
     (V : SmallEtale B S hS Z.subspace.toFunctor)
-    (τ : yoneda.obj V.obj.left ⟶ f.domain.toFunctor) (hτ : τ ≫ f.domain.ι = V.1.hom) :
-    (Z.functionFieldToMeromorphic B S hS hX hN (f.toRationalMap B S hS)).1 (op V) =
+    (τ : yoneda.obj V.obj.left ⟶ f.domain.toFunctor) (hτ : τ ≫ f.domain.ι = V.obj.hom) :
+    (Z.functionFieldToMeromorphic B S hS hX hN (f.toRationalMap B S hS)).val (op V) =
       chartToMeromorphic (X := Z.space B S hS) V (chartCoord (X := Z.space B S hS) f.hom V τ) :=
   rationalToMeromorphic_val (X := Z.space B S hS) (Z.codimensionZeroPresentation B S hS hX hN)
     (Z.localRingDimension_eq_zero_of_mem_weaklyAssociated_space B S hS)
@@ -167,7 +169,7 @@ theorem PrimeDivisor.bijective_functionFieldToMeromorphic :
   · obtain ⟨x, hx⟩ := surjective_rationalToMeromorphic (X := Z.space B S hS)
       (Z.codimensionZeroPresentation B S hS hX hN)
       (Z.localRingDimension_eq_zero_of_mem_weaklyAssociated_space B S hS)
-      (Z.hasLocallyFiniteIrreducibleComponents_space B S hS hX hN) ⟨a.1, a.2⟩
+      (Z.hasLocallyFiniteIrreducibleComponents_space B S hS hX hN) ⟨a.val, a.property⟩
     exact ⟨x, Subtype.ext (congrArg Subtype.val hx)⟩
 
 /-! ### Semilinearity over a chart diagram -/
@@ -181,7 +183,7 @@ the value of `a` on `V`, read in `κ(u)`. -/
 theorem PrimeDivisor.genericFieldValue_smul_of_chartDiagram
     (V : SmallEtale B S hS Z.subspace.toFunctor)
     (g : Z.genericFieldSpec B S hS hX hdec ⟶ V.obj.left)
-    (hg : yoneda.map g ≫ V.1.hom =
+    (hg : yoneda.map g ≫ V.obj.hom =
       fieldMorphism B S hS Z.subspace.toFunctor (Z.genericFieldPoint B S hS hX hdec))
     (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V.obj.left))
     (a : ↥(RingCat.sectionsSubring ((Stacks.SheafOfModules.Tensor.ringSheaf
@@ -192,14 +194,14 @@ theorem PrimeDivisor.genericFieldValue_smul_of_chartDiagram
       (Z.genericFieldMeromorphicEquiv B S hS hX hdec).symm
           (chartMeromorphicRingedSitePullbackHom B S hS (Z.genericFieldMorphism B S hS hX hdec)
             (Z.pullbacksMeromorphicSections_genericFieldMorphism B S hS hX hdec)
-            (genericFieldPointChartDiagram B S hS _ V g hg) (a.1 (op V))) *
+            (genericFieldPointChartDiagram B S hS _ V g hg) (a.val (op V))) *
         Z.genericFieldValue B S hS hX hdec L hL σ := by
   rw [Z.genericFieldValue_eq_iff B S hS hX hdec L hL]
   have h := pullbackMeromorphicSection_eval_smul_chartDiagram B S hS
     (Z.genericFieldMorphism B S hS hX hdec) (Z.restrictModule B S hS hX L)
     (Z.pullbacksMeromorphicSections_genericFieldMorphism B S hS hX hdec) (a • σ) σ
     (genericFieldPointChartDiagram B S hS _ V g hg)
-    (isAffine_idEtaleChart_siteObject B S hS _) hV (a.1 (op V)) rfl
+    (isAffine_idEtaleChart_siteObject B S hS _) hV (a.val (op V)) rfl
   refine h.trans ?_
   have hs : (pullbackMeromorphicSection B S hS (Z.genericFieldMorphism B S hS hX hdec)
       (Z.restrictModule B S hS hX L)
@@ -209,7 +211,7 @@ theorem PrimeDivisor.genericFieldValue_smul_of_chartDiagram
   have hc := (Z.genericFieldMeromorphicEquiv B S hS hX hdec).apply_symm_apply
     (chartMeromorphicRingedSitePullbackHom B S hS (Z.genericFieldMorphism B S hS hX hdec)
       (Z.pullbacksMeromorphicSections_genericFieldMorphism B S hS hX hdec)
-      (genericFieldPointChartDiagram B S hS _ V g hg) (a.1 (op V)))
+      (genericFieldPointChartDiagram B S hS _ V g hg) (a.val (op V)))
   rw [hs, map_mul]
   refine (toMeromorphicSectionSheaf_smul B S hS _ _ _ _ _ _).symm.trans ?_
   refine congrArg _ ((meromorphicSectionModule_smul_tmul B S hS _ _ _ _ _ _ _ _ rfl).trans ?_)
@@ -223,15 +225,15 @@ in the domain of a representative is `θ_Z⁻¹` of that rational function.** -/
 theorem PrimeDivisor.genericFieldMeromorphicEquiv_symm_chartPullback_functionFieldToMeromorphic
     (f : PartialMap B S hS Z.closed.1 (affineLineFunctor B S hS))
     (V : SmallEtale B S hS Z.subspace.toFunctor)
-    (τ : yoneda.obj V.obj.left ⟶ f.domain.toFunctor) (hτ : τ ≫ f.domain.ι = V.1.hom)
+    (τ : yoneda.obj V.obj.left ⟶ f.domain.toFunctor) (hτ : τ ≫ f.domain.ι = V.obj.hom)
     (g : Z.genericFieldSpec B S hS hX hdec ⟶ V.obj.left)
-    (hg : yoneda.map g ≫ V.1.hom =
+    (hg : yoneda.map g ≫ V.obj.hom =
       fieldMorphism B S hS Z.subspace.toFunctor (Z.genericFieldPoint B S hS hX hdec)) :
     (Z.genericFieldMeromorphicEquiv B S hS hX hdec).symm
         (chartMeromorphicRingedSitePullbackHom B S hS (Z.genericFieldMorphism B S hS hX hdec)
           (Z.pullbacksMeromorphicSections_genericFieldMorphism B S hS hX hdec)
           (genericFieldPointChartDiagram B S hS _ V g hg)
-          ((Z.functionFieldToMeromorphic B S hS hX hN (f.toRationalMap B S hS)).1 (op V))) =
+          ((Z.functionFieldToMeromorphic B S hS hX hN (f.toRationalMap B S hS)).val (op V))) =
       (Z.genericResidueFieldEquivFunctionField B S hS hX hdec).symm (f.toRationalMap B S hS) := by
   refine (RingEquiv.symm_apply_eq _).2 ?_
   refine Eq.trans ?_ (congrArg (Z.genericFieldMeromorphicEquiv B S hS hX hdec)

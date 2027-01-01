@@ -110,10 +110,11 @@ def contSheafIsoRepSheaf :
     contSheaf Λ ρ ≅ (repSheaf Λ).obj (uliftRep.{u} ρ hρ) :=
   (fullyFaithfulSheafToPresheaf _ _).preimageIso (NatIso.ofComponents (fun _ ↦
     LinearEquiv.toModuleIso
-      { toFun a := ⟨⟨fun φ ↦ ⟨a.down.1 φ⟩, fun g φ ↦ congrArg ULift.up (a.down.2.1 g φ),
-          fun A f hA ↦ continuous_uliftUp.comp (a.down.2.2 A f hA)⟩⟩
-        invFun a := ⟨⟨fun φ ↦ (a.down.1 φ).down, fun g φ ↦ congrArg ULift.down (a.down.2.1 g φ),
-          fun A f hA ↦ continuous_uliftDown.comp (a.down.2.2 A f hA)⟩⟩
+      { toFun a := ⟨⟨fun φ ↦ ⟨a.down.val φ⟩, fun g φ ↦ congrArg ULift.up (a.down.property.1 g φ),
+          fun A f hA ↦ continuous_uliftUp.comp (a.down.property.2 A f hA)⟩⟩
+        invFun a := ⟨⟨fun φ ↦ (a.down.val φ).down,
+            fun g φ ↦ congrArg ULift.down (a.down.property.1 g φ),
+          fun A f hA ↦ continuous_uliftDown.comp (a.down.property.2 A f hA)⟩⟩
         map_add' _ _ := rfl
         map_smul' _ _ := rfl
         left_inv _ := rfl
@@ -184,7 +185,7 @@ lemma isProDiscrete_of_quotientSystem : Stacks.ProfiniteCech.IsProDiscrete M := 
   intro f hf
   let N := quotientSystemSubgroup ρ D hopen
   obtain ⟨m, hm⟩ := hcomp (fun j ↦ (D.obj j).toSubmodule.mkQ (f (N j))) fun j j' g ↦ by
-    show (D.obj j').toSubmodule.mkQ (f (N j)) = (D.obj j').toSubmodule.mkQ (f (N j'))
+    change (D.obj j').toSubmodule.mkQ (f (N j)) = (D.obj j').toSubmodule.mkQ (f (N j'))
     rw [Submodule.mkQ_apply, Submodule.mkQ_apply, Submodule.Quotient.eq]
     exact hf (N j) (N j') (leOfHom (D.map g))
   refine ⟨m, fun N' ↦ ?_⟩
@@ -226,16 +227,16 @@ lemma goodCoefficients_uliftRep : GoodCoefficients (uliftRep.{u} ρ hρ) := by
 cohomology of `M`**, for a system of open submodules which is a basis of neighbourhoods of zero
 for which `M` is separated and complete. -/
 def rightDerivedCompletionIso [Small.{max (u + 1) r w} J] (n : ℕ) :
-    letI := hasSheafify_galois.{u, r, w} K
-    letI := enoughInjectives_galois.{u, r, w} K
+    letI := hasSheafify_galois.{u, max r w} K
+    letI := enoughInjectives_galois.{u, max r w} K
     letI := Stacks.Cohomology.GlobalSections.additive_Γ.{max r w, u, u + 1}
       (Scheme.ProEt.topology (base K))
     ((Sheaf.Γ (Scheme.ProEt.topology (base K)) AddCommGrpCat.{max (u + 1) r w}).rightDerived n).obj
       ((sheafCompose _ (forget₂ (ModuleCat.{max (u + 1) r w} Λ) AddCommGrpCat)).obj
         (completion.{t, t', u, r, w} ρ D)) ≅
-      (underlyingAb.{u, r, w} Λ).obj (continuousCohomology n (uliftRep.{u} ρ hρ)) :=
-  letI := hasSheafify_galois.{u, r, w} K
-  letI := enoughInjectives_galois.{u, r, w} K
+      (underlyingAb.{u, r, max u w} Λ).obj (continuousCohomology n (uliftRep.{u} ρ hρ)) :=
+  letI := hasSheafify_galois.{u, max r w} K
+  letI := enoughInjectives_galois.{u, max r w} K
   letI := Stacks.Cohomology.GlobalSections.additive_Γ.{max r w, u, u + 1}
     (Scheme.ProEt.topology (base K))
   ((Sheaf.Γ _ _).rightDerived n).mapIso ((sheafCompose _ _).mapIso
@@ -320,14 +321,14 @@ def rightDerivedAdicSheafIso
       Continuous fun p : galoisGroup K × M ↦ ρ p.1 p.2) (i : ℕ) :
     letI : TopologicalSpace Λ := I.adicTopology
     letI := I.adicModuleTopology M
-    letI := hasSheafify_galois.{u, r, w} K
-    letI := enoughInjectives_galois.{u, r, w} K
+    letI := hasSheafify_galois.{u, max r w} K
+    letI := enoughInjectives_galois.{u, max r w} K
     letI := Stacks.Cohomology.GlobalSections.additive_Γ.{max r w, u, u + 1}
       (Scheme.ProEt.topology (base K))
     ((Sheaf.Γ (Scheme.ProEt.topology (base K)) AddCommGrpCat.{max (u + 1) r w}).rightDerived i).obj
       ((sheafCompose _ (forget₂ (ModuleCat.{max (u + 1) r w} Λ) AddCommGrpCat)).obj
         (adicSheaf Λ K I M ρ hρ)) ≅
-      (underlyingAb.{u, r, w} Λ).obj (continuousCohomology i (uliftRep.{u} ρ hρ)) :=
+      (underlyingAb.{u, r, max u w} Λ).obj (continuousCohomology i (uliftRep.{u} ρ hρ)) :=
   letI : TopologicalSpace Λ := I.adicTopology
   letI := I.adicModuleTopology M
   rightDerivedCompletionIso ρ hρ (adicDiagram Λ I ρ) (adic_hopen K Λ I M ρ)
@@ -398,23 +399,25 @@ lemma profinite_hcomp (x : ∀ j, M ⧸ ((openStableDiagram ρ).obj j).toSubmodu
     ∃ m : M, ∀ j, ((openStableDiagram ρ).obj j).toSubmodule.mkQ m = x j := by
   let C : OpenStable ρ → Set M := fun j ↦
     {m | ((openStableDiagram ρ).obj j).toSubmodule.mkQ m = x j}
-  have hC : ∀ j, C j = (fun m ↦ m - (x j).out) ⁻¹' (j.1.toSubmodule : Set M) := fun j ↦ by
+  have hC : ∀ j, C j = (fun m ↦ m - (x j).out) ⁻¹' (j.val.toSubmodule : Set M) := fun j ↦ by
     ext m
-    show ((openStableDiagram ρ).obj j).toSubmodule.mkQ m = x j ↔ _
+    change ((openStableDiagram ρ).obj j).toSubmodule.mkQ m = x j ↔ _
     conv_lhs => rw [← Quotient.out_eq (x j)]
     exact Submodule.Quotient.eq _
   have : Nonempty (OpenStable ρ) := ⟨⟨⊤, isOpen_univ⟩⟩
   have hclosed : ∀ j, IsClosed (C j) := fun j ↦ by
     rw [hC]
-    exact (OpenAddSubgroup.isClosed ⟨j.1.toSubmodule.toAddSubgroup, j.2⟩).preimage
+    exact (OpenAddSubgroup.isClosed ⟨j.val.toSubmodule.toAddSubgroup, j.property⟩).preimage
       (continuous_id.sub continuous_const)
-  have hmono : ∀ k j : OpenStable ρ, k.1 ≤ j.1 → C k ⊆ C j := fun k j hkj m hm ↦ by
+  have hmono : ∀ k j : OpenStable ρ, k.val ≤ j.val → C k ⊆ C j := fun k j hkj m hm ↦ by
     have := hx k j (homOfLE (show k ≤ j from hkj))
-    show _ = x j
+    change _ = x j
     rw [← this, ← hm]
     rfl
   obtain ⟨m, hm⟩ := IsCompact.nonempty_iInter_of_directed_nonempty_isCompact_isClosed C
-    (fun j j' ↦ ⟨⟨j.1 ⊓ j'.1, j.2.inter j'.2⟩, hmono _ _ inf_le_left, hmono _ _ inf_le_right⟩)
+    (fun j j' ↦
+        ⟨⟨j.val ⊓ j'.val, j.property.inter j'.property⟩, hmono _ _ inf_le_left,
+        hmono _ _ inf_le_right⟩)
     (fun j ↦ ⟨(x j).out, Quotient.out_eq _⟩) (fun j ↦ (hclosed j).isCompact) hclosed
   exact ⟨m, fun j ↦ Set.mem_iInter.1 hm j⟩
 
@@ -430,15 +433,16 @@ abelian sheaf, and the identification is of abelian groups, the right hand side 
 the coefficient universe of the site. -/
 @[stacks 09B4 "case (1), the cohomology comparison"]
 def rightDerivedProfiniteSheafIso (i : ℕ) :
-    letI := hasSheafify_galois.{u, 0, w} K
-    letI := enoughInjectives_galois.{u, 0, w} K
+    letI := hasSheafify_galois.{u, w} K
+    letI := enoughInjectives_galois.{u, w} K
     letI := Stacks.Cohomology.GlobalSections.additive_Γ.{max 0 w, u, u + 1}
       (Scheme.ProEt.topology (base K))
     ((Sheaf.Γ (Scheme.ProEt.topology (base K)) AddCommGrpCat.{max (u + 1) w}).rightDerived i).obj
       ((sheafCompose _ (forget₂ (ModuleCat.{max (u + 1) w} ℤ) AddCommGrpCat)).obj
         (profiniteSheaf K M ρ hρ)) ≅
-      (underlyingAb.{u, 0, w} ℤ).obj (continuousCohomology i (uliftRep.{u} ρ hρ)) :=
-  rightDerivedCompletionIso ρ hρ (openStableDiagram ρ) (fun j ↦ j.2) (profinite_hbasis K ρ hρ)
+      (underlyingAb.{u, 0, max u w} ℤ).obj (continuousCohomology i (uliftRep.{u} ρ hρ)) :=
+  rightDerivedCompletionIso ρ hρ (openStableDiagram ρ) (fun j ↦
+      j.property) (profinite_hbasis K ρ hρ)
     (profinite_hsep K ρ hρ) (profinite_hcomp K ρ) i
 
 end Profinite

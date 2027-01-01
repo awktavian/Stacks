@@ -47,7 +47,7 @@ theorem smallProetaleMorphism_counit_isIso_of_affineCounit
           Y.obj.left (pullback.fst Y.obj.hom f)).adj.counit) :
     IsIso (smallProetaleMorphism B T S f).adj.counit :=
   smallProetaleMorphism_counit_isIso_of_coversTop_of_counit B T S f
-    (SmallProetale.coversTop_affine B S) fun Y => hcounit Y.1 Y.2
+    (SmallProetale.coversTop_affine B S) fun Y => hcounit Y.val Y.property
 
 /-- The direct image along `f` on small pro-étale sheaves of sets is fully faithful as soon as the
 direct-image counit is invertible after base change to every object of the small pro-étale site of

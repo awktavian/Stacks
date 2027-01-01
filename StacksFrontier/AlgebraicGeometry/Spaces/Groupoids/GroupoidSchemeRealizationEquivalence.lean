@@ -84,13 +84,13 @@ theorem faithful_evaluation_of_injective_arrows {D : Type u₁} [Category.{v₁}
   intro x y φ ψ hφψ
   refine (G.evaluationArrowEquiv T x y).injective (Subtype.ext ?_)
   refine hinj _ _ ?_ ?_ ?_
-  · exact ((G.evaluationArrowEquiv T x y φ).2.1).trans
-      ((G.evaluationArrowEquiv T x y ψ).2.1).symm
-  · exact ((G.evaluationArrowEquiv T x y φ).2.2).trans
-      ((G.evaluationArrowEquiv T x y ψ).2.2).symm
+  · exact ((G.evaluationArrowEquiv T x y φ).property.1).trans
+      ((G.evaluationArrowEquiv T x y ψ).property.1).symm
+  · exact ((G.evaluationArrowEquiv T x y φ).property.2).trans
+      ((G.evaluationArrowEquiv T x y ψ).property.2).symm
   · exact ((Deformation.GroupoidInFunctors.Hom.evaluation_map_arrow Φ T φ).symm.trans
       (congrArg (fun m => (H.evaluationArrowEquiv T (Φ.mapObjects.app T x)
-        (Φ.mapObjects.app T y) m).1) hφψ)).trans
+        (Φ.mapObjects.app T y) m).val) hφψ)).trans
       (Deformation.GroupoidInFunctors.Hom.evaluation_map_arrow Φ T ψ)
 
 /-- **A criterion for an evaluation of a morphism of groupoids in presheaves to be full.** It
@@ -108,9 +108,9 @@ theorem full_evaluation_of_exists_arrow {D : Type u₁} [Category.{v₁} D]
   refine ⟨?_⟩
   intro x y φ
   obtain ⟨a, hsa, hta, hma⟩ := hsurj x y
-    (H.evaluationArrowEquiv T (Φ.mapObjects.app T x) (Φ.mapObjects.app T y) φ).1
-    (H.evaluationArrowEquiv T (Φ.mapObjects.app T x) (Φ.mapObjects.app T y) φ).2.1
-    (H.evaluationArrowEquiv T (Φ.mapObjects.app T x) (Φ.mapObjects.app T y) φ).2.2
+    (H.evaluationArrowEquiv T (Φ.mapObjects.app T x) (Φ.mapObjects.app T y) φ).val
+    (H.evaluationArrowEquiv T (Φ.mapObjects.app T x) (Φ.mapObjects.app T y) φ).property.1
+    (H.evaluationArrowEquiv T (Φ.mapObjects.app T x) (Φ.mapObjects.app T y) φ).property.2
   refine ⟨(G.evaluationArrowEquiv T x y).symm ⟨a, hsa, hta⟩, ?_⟩
   refine (H.evaluationArrowEquiv T (Φ.mapObjects.app T x)
     (Φ.mapObjects.app T y)).injective (Subtype.ext ?_)

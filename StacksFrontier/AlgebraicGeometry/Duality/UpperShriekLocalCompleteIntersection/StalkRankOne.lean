@@ -28,7 +28,7 @@ universe u
 
 namespace Stacks.Duality.ClosedOpenProperFactorization
 
-attribute [local implicit_reducible] structureSheafRing AlgebraicGeometry.SheafedSpace.sheaf
+attribute [local implicit_reducible] structureSheafRing
 
 variable {S : Scheme.{u}} [IsNoetherian S] {X Y : FTS S} (f : X ⟶ Y)
   {P : Scheme.{u}} (U : P.Opens) (i : X.left ⟶ U.toScheme) (g : P ⟶ Y.left)

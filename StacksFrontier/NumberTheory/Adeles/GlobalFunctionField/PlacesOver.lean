@@ -47,11 +47,11 @@ variable {K : Type u} [Field K]
 public def ord (v : Place K) (y : K) : ℤ := -log (v.normVal y)
 
 /-- The cardinality of the residue field of a place. -/
-public def resCard (v : Place K) : ℕ := Nat.card (IsLocalRing.ResidueField v.1)
+public def resCard (v : Place K) : ℕ := Nat.card (IsLocalRing.ResidueField v.val)
 
 /-- For a discrete place, `v(y) ≤ 1` exactly when `y ∈ v`. -/
 public theorem normVal_le_one_iff {v : Place K} (hv : v.IsDiscrete) {y : K} :
-    v.normVal y ≤ 1 ↔ y ∈ v.1 := by
+    v.normVal y ≤ 1 ↔ y ∈ v.val := by
   rw [← Valuation.mem_valuationSubring_iff, (normVal_spec hv).1]
 
 /-- The order at a place is additive on products of nonzero elements. -/
@@ -65,14 +65,14 @@ public theorem ord_pow (v : Place K) (y : K) (n : ℕ) : v.ord (y ^ n) = n * v.o
 
 /-- At a discrete place `v`, a nonzero `y` has nonnegative order exactly when `y ∈ v`. -/
 public theorem ord_nonneg_iff {v : Place K} (hv : v.IsDiscrete) {y : K} (hy : y ≠ 0) :
-    0 ≤ v.ord y ↔ y ∈ v.1 := by
+    0 ≤ v.ord y ↔ y ∈ v.val := by
   rw [ord, neg_nonneg, ← normVal_le_one_iff hv, log_le_iff_le_exp (by simpa using hy), exp_zero]
 
 variable {B : Type u} [CommRing B] [IsDedekindDomain B] [Algebra B K] [IsFractionRing B K]
 
 /-- `B ⧸ P` is equivalent to the residue field of the place at a height-one prime `P`. -/
 private theorem nonempty_equiv_residueField_ofHeightOneSpectrum (P : HeightOneSpectrum B) :
-    Nonempty (B ⧸ P.asIdeal ≃ IsLocalRing.ResidueField (ofHeightOneSpectrum (K := K) P).1) := by
+    Nonempty (B ⧸ P.asIdeal ≃ IsLocalRing.ResidueField (ofHeightOneSpectrum (K := K) P).val) := by
   have := P.isMaximal
   rw [ofHeightOneSpectrum_val, ← HeightOneSpectrum.valuationSubringAtPrime_eq_valuationSubring]
   exact ⟨(IsLocalization.AtPrime.equivQuotMaximalIdeal P.asIdeal
@@ -97,7 +97,7 @@ with fraction field `K`: for a prime `a ∈ A` and a finite set `s` of places of
 public theorem prod_resCard_pow_ord_le_of_prime {A : Type u} [CommRing A] [IsDedekindDomain A]
     [Algebra A B] [Module.Finite A B] [Module.Flat A B] [FaithfulSMul A B] {a : A} (ha : Prime a)
     [Finite (A ⧸ Ideal.span {a})] (s : Finset (Place K))
-    (hs : ∀ v ∈ s, ∀ b : B, algebraMap B K b ∈ v.1) :
+    (hs : ∀ v ∈ s, ∀ b : B, algebraMap B K b ∈ v.val) :
     ∏ v ∈ s, v.resCard ^ (v.ord (algebraMap B K (algebraMap A B a))).toNat ≤
       Nat.card (A ⧸ Ideal.span {a}) ^ Module.finrank A B := by
   classical
@@ -125,7 +125,7 @@ public theorem prod_resCard_pow_ord_le_of_prime {A : Type u} [CommRing A] [IsDed
   set s₁ := s.filter fun v => b ∈ (Q v).asIdeal
   have hmul0 : ∀ v ∈ s, b ∉ (Q v).asIdeal → multiplicity (Q v).asIdeal (Ideal.span {b}) = 0 := by
     intro v _ hb
-    rwa [multiplicity_eq_zero, Ideal.dvd_span_singleton]
+    exact multiplicity_eq_zero_of_not_dvd (by rwa [Ideal.dvd_span_singleton])
   have hprod : ∏ v ∈ s, v.resCard ^ (v.ord (algebraMap B K b)).toNat =
       ∏ v ∈ s₁, v.resCard ^ (v.ord (algebraMap B K b)).toNat := by
     refine (Finset.prod_filter_of_ne fun v hv hne => ?_).symm
@@ -158,8 +158,7 @@ public theorem prod_resCard_pow_ord_le_of_prime {A : Type u} [CommRing A] [IsDed
       Ideal.IsDedekindDomain.ramificationIdx_eq_normalizedFactors_count p _ hmapne,
       Ideal.map_span, Set.image_singleton,
       UniqueFactorizationMonoid.multiplicity_eq_count_normalizedFactors
-        (Ideal.prime_of_isPrime (Q v).ne_bot (Q v).isPrime).irreducible
-        (by simpa using hb0), normalize_eq]
+        (Ideal.prime_of_isPrime (Q v).ne_bot (Q v).isPrime).irreducible, normalize_eq]
   have hf' : ∀ v ∈ s₁, v.resCard = Nat.card (A ⧸ p) ^ (Q v).asIdeal.inertiaDeg A := by
     intro v hv
     have hv' := (Finset.mem_filter.1 hv).1
@@ -179,7 +178,7 @@ public theorem prod_resCard_pow_ord_le_of_prime {A : Type u} [CommRing A] [IsDed
           intro q hq
           obtain ⟨v, hv, rfl⟩ := Finset.mem_image.1 hq
           exact Set.mem_toFinset.2 (hover v hv)
-      _ = ∑ q : p.primesOver B, (q.1).ramificationIdx A * (q.1).inertiaDeg A :=
+      _ = ∑ q : p.primesOver B, (q.val).ramificationIdx A * (q.val).inertiaDeg A :=
           Finset.sum_subtype _ (fun q => Set.mem_toFinset) _
   calc ∏ v ∈ s, v.resCard ^ (v.ord (algebraMap B K b)).toNat
       = ∏ v ∈ s₁, (Nat.card (A ⧸ p)) ^
@@ -205,13 +204,14 @@ public theorem finite_quotient_of_finite_under {A B : Type*} [CommRing A] [CommR
 variable {k : Type u} [Field k] [Finite k] {K : Type u} [Field K] [Algebra k K]
 
 /-- An element of `K` integral over a place `v` lies in `v`. -/
-private theorem mem_place_of_isIntegral (v : Place K) {z : K} (h : IsIntegral v.1 z) : z ∈ v.1 := by
+private theorem mem_place_of_isIntegral (v : Place K) {z : K} (h : IsIntegral v.val
+    z) : z ∈ v.val := by
   obtain ⟨y, hy⟩ := IsIntegrallyClosed.isIntegral_iff.1 h
   rw [← hy]
-  exact y.2
+  exact y.property
 
 /-- Every place of `K` contains the finite field `k`: its elements are integral over `ℤ`. -/
-public theorem algebraMap_mem_place (v : Place K) (c : k) : algebraMap k K c ∈ v.1 := by
+public theorem algebraMap_mem_place (v : Place K) (c : k) : algebraMap k K c ∈ v.val := by
   classical
   let := Fintype.ofFinite k
   have hq : 1 < Fintype.card k := Fintype.one_lt_card
@@ -220,19 +220,19 @@ public theorem algebraMap_mem_place (v : Place K) (c : k) : algebraMap k K c ∈
   exact mem_place_of_isIntegral v (hc.map ((algebraMap k K).toIntAlgHom)).tower_top
 
 /-- `k[x]` is contained in every place containing `x`. -/
-public theorem polySubalg_le_place (v : Place K) {x : K} (hx : x ∈ v.1) :
-    ∀ a : polySubalg k x, (a : K) ∈ v.1 := by
-  let vk : Subalgebra k K := { v.1.toSubring with algebraMap_mem' := algebraMap_mem_place v }
+public theorem polySubalg_le_place (v : Place K) {x : K} (hx : x ∈ v.val) :
+    ∀ a : polySubalg k x, (a : K) ∈ v.val := by
+  let vk : Subalgebra k K := { v.val.toSubring with algebraMap_mem' := algebraMap_mem_place v }
   have : polySubalg k x ≤ vk := Algebra.adjoin_le (Set.singleton_subset_iff.2 hx)
-  exact fun a => this a.2
+  exact fun a => this a.property
 
 /-- The integral closure of `k[x]` is contained in every place containing `x`. -/
-public theorem intClosure_le_place (v : Place K) {x : K} (hx : x ∈ v.1) (b : intClosure k x) :
-    (b : K) ∈ v.1 := by
-  obtain ⟨p, hpm, hp⟩ := (mem_integralClosure_iff _ _).1 b.2
-  have hle : (polySubalg k x).toSubring ≤ v.1.toSubring := fun a ha =>
+public theorem intClosure_le_place (v : Place K) {x : K} (hx : x ∈ v.val) (b : intClosure k x) :
+    (b : K) ∈ v.val := by
+  obtain ⟨p, hpm, hp⟩ := (mem_integralClosure_iff _ _).1 b.property
+  have hle : (polySubalg k x).toSubring ≤ v.val.toSubring := fun a ha =>
     polySubalg_le_place v hx ⟨a, ha⟩
-  let φ : polySubalg k x →+* v.1 := Subring.inclusion hle
+  let φ : polySubalg k x →+* v.val := Subring.inclusion hle
   exact mem_place_of_isIntegral v ⟨p.map φ, hpm.map φ, by rw [eval₂_map]; exact hp⟩
 
 variable (k) (x : K) [FiniteDimensional k⟮x⟯ K]
@@ -241,13 +241,13 @@ include k
 
 /-- A place containing `x` is the place at a height-one prime of the integral closure of `k[x]`,
 namely the prime of elements of positive order. -/
-public theorem exists_eq_ofHeightOneSpectrum_intClosure (v : Place K) (hx : x ∈ v.1) :
+public theorem exists_eq_ofHeightOneSpectrum_intClosure (v : Place K) (hx : x ∈ v.val) :
     ∃ P : HeightOneSpectrum (intClosure k x), v = Place.ofHeightOneSpectrum P ∧
-      ∀ b : intClosure k x, b ∈ P.asIdeal ↔ v.1.valuation (b : K) < 1 :=
+      ∀ b : intClosure k x, b ∈ P.asIdeal ↔ v.val.valuation (b : K) < 1 :=
   Place.exists_eq_ofHeightOneSpectrum v (intClosure_le_place v hx)
 
 /-- A place containing `x` is discrete. -/
-public theorem isDiscrete_of_mem (v : Place K) (hx : x ∈ v.1) : v.IsDiscrete :=
+public theorem isDiscrete_of_mem (v : Place K) (hx : x ∈ v.val) : v.IsDiscrete :=
   Place.isDiscrete_of_forall_mem (B := intClosure k x) v (intClosure_le_place v hx)
 
 omit [FiniteDimensional k⟮x⟯ K] in
@@ -260,7 +260,7 @@ public theorem finite_quotient_polySubalg (q : Ideal (polySubalg k x)) (hq : q �
     intro h
     apply hq
     rw [← Ideal.map_comap_of_surjective g (polySubalgMap_surjective (k := k) x) q]
-    show Ideal.map g I = ⊥
+    change Ideal.map g I = ⊥
     rw [h, Ideal.map_bot]
   obtain ⟨f, hf⟩ := (Submodule.IsPrincipal.principal I)
   have hf0 : f ≠ 0 := by
@@ -284,13 +284,13 @@ public theorem finite_quotient_intClosure (P : Ideal (intClosure k x)) [P.IsPrim
   let p := P.under (polySubalg k x)
   have hp : p ≠ ⊥ := by
     obtain ⟨b, hb, hb0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hP
-    exact Ideal.comap_ne_bot_of_integral_mem hb0 hb (Algebra.IsIntegral.isIntegral b)
+    exact Ideal.under_ne_bot_of_integral_mem hb0 hb (Algebra.IsIntegral.isIntegral b)
   have := finite_quotient_polySubalg k x p hp
   exact finite_quotient_of_finite_under (A := polySubalg k x) P
 
 /-- The residue field of a place containing `x` is finite. -/
-public theorem finite_residueField_of_mem (v : Place K) (hx : x ∈ v.1) :
-    Finite (IsLocalRing.ResidueField v.1) := by
+public theorem finite_residueField_of_mem (v : Place K) (hx : x ∈ v.val) :
+    Finite (IsLocalRing.ResidueField v.val) := by
   obtain ⟨P, rfl, -⟩ := exists_eq_ofHeightOneSpectrum_intClosure k x v hx
   have := P.isMaximal
   have := finite_quotient_intClosure k x P.asIdeal P.ne_bot
@@ -298,6 +298,9 @@ public theorem finite_residueField_of_mem (v : Place K) (hx : x ∈ v.1) :
 
 section FundamentalInequality
 
+set_option synthInstance.maxHeartbeats 100000 in
+-- instance search for the algebra and module structures on `intClosure k x`
+omit [Finite k] in
 /-- The rank of the integral closure of `k[x]` over `k[x]` is `[K : k(x)]`. -/
 public theorem finrank_intClosure :
     Module.finrank (polySubalg k x) (intClosure k x) = Module.finrank k⟮x⟯ K := by
@@ -320,14 +323,16 @@ public theorem card_quotient_span_polySubalgMap (hx : Transcendental k x) {f : k
     rfl
   rw [Nat.card_congr (Ideal.quotientEquiv _ _ e hmap).toEquiv.symm]
   have := (AdjoinRoot.powerBasis hf).finite
-  show Nat.card (AdjoinRoot f) = _
+  change Nat.card (AdjoinRoot f) = _
   rw [Module.natCard_eq_pow_finrank (K := k), (AdjoinRoot.powerBasis hf).finrank,
     AdjoinRoot.powerBasis_dim]
 
+set_option synthInstance.maxHeartbeats 100000 in
+-- instance search for the algebra and module structures on `intClosure k x`
 /-- The fundamental inequality at a prime polynomial: for any finite set `s` of places containing
 `x`, `∏_{v ∈ s} q_v ^ ord_v (f(x)) ≤ #k ^ ([K : k(x)] · deg f)`. -/
 public theorem prod_resCard_pow_ord_le_of_prime (hx : Transcendental k x) {f : k[X]}
-    (hf : Prime f) (s : Finset (Place K)) (hs : ∀ v ∈ s, x ∈ v.1) :
+    (hf : Prime f) (s : Finset (Place K)) (hs : ∀ v ∈ s, x ∈ v.val) :
     ∏ v ∈ s, v.resCard ^ (v.ord (aeval x f)).toNat ≤
       Nat.card k ^ (Module.finrank k⟮x⟯ K * f.natDegree) := by
   set a : polySubalg k x := polySubalgMap (k := k) x f
@@ -344,7 +349,7 @@ public theorem prod_resCard_pow_ord_le_of_prime (hx : Transcendental k x) {f : k
     mul_comm] at key
 
 /-- The order of a nonzero element of `k[x]` at a place containing `x` is nonnegative. -/
-public theorem ord_aeval_nonneg {v : Place K} (hv : x ∈ v.1) {f : k[X]} (hf : aeval x f ≠ 0) :
+public theorem ord_aeval_nonneg {v : Place K} (hv : x ∈ v.val) {f : k[X]} (hf : aeval x f ≠ 0) :
     0 ≤ v.ord (aeval x f) :=
   (Place.ord_nonneg_iff (isDiscrete_of_mem k x v hv) hf).2
     (polySubalg_le_place v hv (polySubalgMap (k := k) x f))
@@ -352,7 +357,7 @@ public theorem ord_aeval_nonneg {v : Place K} (hv : x ∈ v.1) {f : k[X]} (hf : 
 /-- The fundamental inequality: for a nonzero polynomial `f` and any finite set `s` of places
 containing `x`, `∏_{v ∈ s} q_v ^ ord_v (f(x)) ≤ #k ^ ([K : k(x)] · deg f)`. -/
 public theorem prod_resCard_pow_ord_le (hx : Transcendental k x) {f : k[X]} (hf : f ≠ 0)
-    (s : Finset (Place K)) (hs : ∀ v ∈ s, x ∈ v.1) :
+    (s : Finset (Place K)) (hs : ∀ v ∈ s, x ∈ v.val) :
     ∏ v ∈ s, v.resCard ^ (v.ord (aeval x f)).toNat ≤
       Nat.card k ^ (Module.finrank k⟮x⟯ K * f.natDegree) := by
   have hne : ∀ g : k[X], g ≠ 0 → aeval x g ≠ 0 := fun g hg h =>

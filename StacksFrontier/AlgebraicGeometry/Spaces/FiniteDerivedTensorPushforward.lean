@@ -108,17 +108,10 @@ namespace AlgebraicGeometry.Space
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-/- The global instance `Abelian (SheafOfModules.{max u v r w} O)` of the cohomology of modules
-leaves a stuck universe constraint against the modules of the small étale site, whose objects lie
-one universe above their sections; the abelian structure used here is the one at the pinned
-universes. -/
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : AlgebraicSpaces B S hS} (π : X ⟶ Y)
-    {𝒜 : Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u}}
-    {ℬ : Sheaf (SmallEtale.topology B S hS Y.1) CommRingCat.{u}}
+    {𝒜 : Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u}}
+    {ℬ : Sheaf (SmallEtale.topology B S hS Y.obj) CommRingCat.{u}}
     (φ : ℬ ⟶ (pushforwardCommRingFunctor.{u, u, u, u + 1, u, u + 1}
       (smallToposMorphismTypeU B S hS π)).obj 𝒜)
 
@@ -130,7 +123,7 @@ only through the module universes. Here `R` is any sheaf of commutative rings on
 site; the case of the structure sheaf is the local instance
 `AlgebraicGeometry.Space.hasMapBifunctor_sheafTensor_smallEtale` of `SmallEtaleDerivedTensor`. -/
 instance hasMapBifunctor_sheafTensor_smallEtaleCommRingSheaf {Z : AlgebraicSpaces B S hS}
-    (R : Sheaf (SmallEtale.topology B S hS Z.1) CommRingCat.{u})
+    (R : Sheaf (SmallEtale.topology B S hS Z.obj) CommRingCat.{u})
     (K₁ K₂ : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf R)) ℤ) :
     HomologicalComplex.HasMapBifunctor K₁ K₂
       (Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u} R) (ComplexShape.up ℤ) :=
@@ -138,13 +131,16 @@ instance hasMapBifunctor_sheafTensor_smallEtaleCommRingSheaf {Z : AlgebraicSpace
 
 /-- The derived pullback along `f = (π, φ)` exists: Stacks 06YS resolves by K-flat complexes
 with flat terms, and degreewise pullback inverts quasi-isomorphisms between them. -/
-instance hasLeftDerivedFunctor_pullbackOnHomotopy_ringedToposHomOfSharp :
+theorem hasLeftDerivedFunctor_pullbackOnHomotopy_ringedToposHomOfSharp :
     (Stacks.Cohomology.DerivedPullbackOfToposHom.pullbackOnHomotopy
       (ringedToposHomOfSharp B S hS π φ)).HasLeftDerivedFunctor
       (Stacks.Cohomology.DerivedPullbackOfToposHom.quasiIsoTarget
         (Y := smallEtaleRingedToposOfRings B S hS Y ℬ)) :=
   Stacks.Cohomology.DerivedPullbackOfToposHom.hasLeftDerivedFunctor_pullbackOnHomotopy
     (ringedToposHomOfSharp B S hS π φ)
+
+attribute [local instance]
+  AlgebraicGeometry.Space.hasLeftDerivedFunctor_pullbackOnHomotopy_ringedToposHomOfSharp
 
 variable {B S hS π}
 
@@ -157,7 +153,7 @@ theorem isIso_pushforwardTensorMap_ringedToposHomOfSharp (hπ : IsFinite B S hS 
       (ringedToposHomOfSharp B S hS π φ).toModulesHom).app G).app N) :=
   Stacks.SheafOfModules.isIso_pushforwardTensorMap_of_isConservativeFamilyOfPoints
     (ringedToposHomOfSharp B S hS π φ).toModulesHom
-    (isConservativeFamilyOfPoints_etaleSitePoint B S hS Y.1 Y.2)
+    (isConservativeFamilyOfPoints_etaleSitePoint B S hS Y.obj Y.property)
     (exists_bijective_pushforwardFiberMap_of_isFinite B S hS π hπ) G N
 
 /-- For `π` finite, the canonical map of Stacks 0DK4 is an isomorphism of bifunctors. -/
@@ -193,30 +189,44 @@ def tensorPushforwardBifunctorIso (hπ : IsFinite B S hS π.hom) :
           (ringedToposHomOfSharp B S hS π φ).toModulesPushforwardIso))
 
 /-- The direct image of modules along `ringedToposHomOfSharp B S hS π φ` is additive. -/
-instance : (ringedToposHomOfSharp B S hS π φ).pushforwardModules.Additive :=
+theorem additive_ringedToposHomOfSharp_pushforwardModules :
+    (ringedToposHomOfSharp B S hS π φ).pushforwardModules.Additive :=
   RingedToposHom.pushforwardModules_additive (ringedToposHomOfSharp B S hS π φ)
 
+attribute [local instance] AlgebraicGeometry.Space.additive_ringedToposHomOfSharp_pushforwardModules
+
 /-- The pullback of modules along `ringedToposHomOfSharp B S hS π φ` is additive. -/
-instance : (ringedToposHomOfSharp B S hS π φ).toModulesHom.pullbackModules.Additive :=
+theorem additive_ringedToposHomOfSharp_pullbackModules :
+    (ringedToposHomOfSharp B S hS π φ).toModulesHom.pullbackModules.Additive :=
   RingedToposHom.pullbackModules_additive (ringedToposHomOfSharp B S hS π φ)
 
+attribute [local instance] AlgebraicGeometry.Space.additive_ringedToposHomOfSharp_pullbackModules
+
 /-- The bifunctor `(𝒦, ℳ) ↦ 𝒦 ⊗_ℬ f_*ℳ` preserves zero morphisms in its first variable. -/
-instance : (Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u} ℬ ⋙
+theorem preservesZeroMorphisms_sheafTensor_whiskeringLeft_ringedToposHomOfSharp :
+    (Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u} ℬ ⋙
     (Functor.whiskeringLeft _ _ _).obj
     (ringedToposHomOfSharp B S hS π φ).pushforwardModules).PreservesZeroMorphisms where
   map_zero _ _ := NatTrans.ext (funext fun _ =>
     ((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u} ℬ).flip.obj _).map_zero _ _)
 
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesZeroMorphisms_sheafTensor_whiskeringLeft_ringedToposHomOfSharp
+
 /-- For a fixed `ℬ`-module `G`, the functor `ℳ ↦ G ⊗_ℬ f_*ℳ` preserves zero morphisms. -/
-instance (G : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf ℬ)) :
+theorem preservesZeroMorphisms_sheafTensor_whiskeringLeft
+    (G : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf ℬ)) :
     ((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u} ℬ ⋙
       (Functor.whiskeringLeft _ _ _).obj
         (ringedToposHomOfSharp B S hS π φ).pushforwardModules).obj G).PreservesZeroMorphisms :=
   inferInstanceAs ((ringedToposHomOfSharp B S hS π φ).pushforwardModules ⋙
     (Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u} ℬ).obj G).PreservesZeroMorphisms
 
+attribute [local instance] AlgebraicGeometry.Space.preservesZeroMorphisms_sheafTensor_whiskeringLeft
+
 /-- The bifunctor `(𝒦, ℳ) ↦ f_*(f^*𝒦 ⊗_𝒜 ℳ)` preserves zero morphisms in its first variable. -/
-instance : ((ringedToposHomOfSharp B S hS π φ).toModulesHom.pullbackModules ⋙
+theorem preservesZeroMorphisms_ringedToposHomOfSharp_pullbackModules :
+    ((ringedToposHomOfSharp B S hS π φ).toModulesHom.pullbackModules ⋙
     Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u} 𝒜 ⋙
     (Functor.whiskeringRight _ _ _).obj
       (ringedToposHomOfSharp B S hS π φ).pushforwardModules).PreservesZeroMorphisms where
@@ -225,8 +235,12 @@ instance : ((ringedToposHomOfSharp B S hS π φ).toModulesHom.pullbackModules �
     simp only [Functor.comp_map, Functor.map_zero, Functor.whiskeringRight_obj_map,
       Functor.whiskerRight_app, NatTrans.app_zero]
 
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesZeroMorphisms_ringedToposHomOfSharp_pullbackModules
+
 /-- For a fixed `ℬ`-module `G`, the functor `ℳ ↦ f_*(f^*G ⊗_𝒜 ℳ)` preserves zero morphisms. -/
-instance (G : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf ℬ)) :
+theorem preservesZeroMorphisms_ringedToposHomOfSharp_pullbackModules_sheafTensor
+    (G : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf ℬ)) :
     (((ringedToposHomOfSharp B S hS π φ).toModulesHom.pullbackModules ⋙
       Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u} 𝒜 ⋙
       (Functor.whiskeringRight _ _ _).obj
@@ -234,6 +248,9 @@ instance (G : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf ℬ)) :
   inferInstanceAs ((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u} 𝒜).obj
     ((ringedToposHomOfSharp B S hS π φ).toModulesHom.pullbackModules.obj G) ⋙
       (ringedToposHomOfSharp B S hS π φ).pushforwardModules).PreservesZeroMorphisms
+
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesZeroMorphisms_ringedToposHomOfSharp_pullbackModules_sheafTensor
 
 /-- **Stacks 0DK4 on bicomplexes**: for `π` finite and complexes `𝒦` of `ℬ`-modules and `ℳ` of
 `𝒜`-modules, the bicomplex `𝒦ᵖ ⊗_ℬ f_*ℳ^q` is isomorphic to the image under `f_*` of the
@@ -288,11 +305,11 @@ def tensorComplexPushforwardIso (hπ : IsFinite B S hS π.hom)
 of rings form a Grothendieck abelian category at the universe of the sections, the site being
 essentially small; this is what makes `Rf_*` exist on the unbounded derived category. -/
 theorem isGrothendieckAbelian_smallEtaleRingedToposOfRings_modules
-    (𝒜 : Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u}) :
+    (𝒜 : Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u}) :
     IsGrothendieckAbelian.{u} (SheafOfModules.{u}
       (Stacks.SheafOfModules.Tensor.ringSheaf 𝒜)) :=
   have : EssentiallySmall.{u} (smallEtaleRingedToposOfRings B S hS X 𝒜).C := by
-    show EssentiallySmall.{u} (SmallEtale B S hS X.1)
+    change EssentiallySmall.{u} (SmallEtale B S hS X.obj)
     infer_instance
   SheafOfModules.isGrothendieckAbelian_of_essentiallySmall _
 
@@ -300,8 +317,12 @@ attribute [local instance] isGrothendieckAbelian_smallEtaleRingedToposOfRings_mo
 
 /-- The direct image of modules along `ringedToposHomOfSharp B S hS π φ` preserves finite
 limits. -/
-instance : PreservesFiniteLimits (ringedToposHomOfSharp B S hS π φ).pushforwardModules :=
+theorem preservesFiniteLimits_ringedToposHomOfSharp_pushforwardModules :
+    PreservesFiniteLimits (ringedToposHomOfSharp B S hS π φ).pushforwardModules :=
   RingedToposHom.pushforwardModules_preservesFiniteLimits (ringedToposHomOfSharp B S hS π φ)
+
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteLimits_ringedToposHomOfSharp_pushforwardModules
 
 /-- **`Rf_*` is the functor induced by the exact functor `f_*`** on derived categories, for `π`
 finite: by Stacks 0A4K the direct image of modules is exact, and an exact functor is its own
@@ -388,17 +409,17 @@ def derivedTensorPullbackObjQIso
           (((ringedToposHomOfSharp B S hS π φ).toModulesHom.pullbackModules.mapHomologicalComplex
             (ComplexShape.up ℤ)).obj 𝒦)).obj ℳ) ≅
       ((Stacks.SheafOfModules.derivedTensorProductFunctor
-          (smallEtaleRingedToposOfRings B S hS X 𝒜).toRingedSite).obj
+          (smallEtaleRingedToposOfRings B S hS X 𝒜)).obj
             ((Stacks.Cohomology.DerivedPullbackOfToposHom.derivedPullback
               (ringedToposHomOfSharp B S hS π φ)).obj (DerivedCategory.Q.obj 𝒦))).obj
           (DerivedCategory.Q.obj ℳ) :=
   ((Stacks.SheafOfModules.canonicalDerivedTensorProduct
-          (smallEtaleRingedToposOfRings B S hS X 𝒜).toRingedSite).comparisonLeft
+          (smallEtaleRingedToposOfRings B S hS X 𝒜)).comparisonLeft
           (((ringedToposHomOfSharp B S hS π φ).toModulesHom.pullbackModules.mapHomologicalComplex
             (ComplexShape.up ℤ)).obj 𝒦) ℳ
           (isKFlat_pullbackModules_mapHomologicalComplex φ 𝒦 h𝒦 hflat)).symm ≪≫
         ((Stacks.SheafOfModules.derivedTensorProductFunctor
-          (smallEtaleRingedToposOfRings B S hS X 𝒜).toRingedSite).mapIso
+          (smallEtaleRingedToposOfRings B S hS X 𝒜)).mapIso
             (derivedPullbackObjQIso φ 𝒦 h𝒦 hflat)).symm.app _
 
 /-- **Stacks 0DK5 on representatives**: for `π` finite, a K-flat complex `𝒦` of `ℬ`-modules with
@@ -416,7 +437,7 @@ def derivedTensorPushforwardIsoOfKFlat (hπ : IsFinite B S hS π.hom)
     (hflat : ∀ i : ℤ, AlgebraicGeometry.SheafOfModules.IsFlat.{u, u + 1, u, u} (O := ℬ) (𝒦.X i))
     (ℳ : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf 𝒜)) ℤ) :
     ((Stacks.SheafOfModules.derivedTensorProductFunctor
-        (smallEtaleRingedToposOfRings B S hS Y ℬ).toRingedSite).obj (DerivedCategory.Q.obj 𝒦)).obj
+        (smallEtaleRingedToposOfRings B S hS Y ℬ)).obj (DerivedCategory.Q.obj 𝒦)).obj
         ((Stacks.Cohomology.DerivedPushforward.derivedPushforward
           (X := smallEtaleRingedToposOfRings B S hS X 𝒜)
           (Y := smallEtaleRingedToposOfRings B S hS Y ℬ)
@@ -426,15 +447,15 @@ def derivedTensorPushforwardIsoOfKFlat (hπ : IsFinite B S hS π.hom)
           (Y := smallEtaleRingedToposOfRings B S hS Y ℬ)
           (ringedToposHomOfSharp B S hS π φ)).obj
         (((Stacks.SheafOfModules.derivedTensorProductFunctor
-          (smallEtaleRingedToposOfRings B S hS X 𝒜).toRingedSite).obj
+          (smallEtaleRingedToposOfRings B S hS X 𝒜)).obj
             ((Stacks.Cohomology.DerivedPullbackOfToposHom.derivedPullback
               (ringedToposHomOfSharp B S hS π φ)).obj (DerivedCategory.Q.obj 𝒦))).obj
           (DerivedCategory.Q.obj ℳ)) :=
   ((Stacks.SheafOfModules.derivedTensorProductFunctor
-      (smallEtaleRingedToposOfRings B S hS Y ℬ).toRingedSite).obj
+      (smallEtaleRingedToposOfRings B S hS Y ℬ)).obj
         (DerivedCategory.Q.obj 𝒦)).mapIso (derivedPushforwardObjQIso φ hπ ℳ) ≪≫
     (Stacks.SheafOfModules.canonicalDerivedTensorProduct
-      (smallEtaleRingedToposOfRings B S hS Y ℬ).toRingedSite).comparisonLeft 𝒦 _ h𝒦 ≪≫
+      (smallEtaleRingedToposOfRings B S hS Y ℬ)).comparisonLeft 𝒦 _ h𝒦 ≪≫
     DerivedCategory.Q.mapIso (tensorComplexPushforwardIso φ hπ 𝒦 ℳ) ≪≫
     (derivedPushforwardObjQIso φ hπ _).symm ≪≫
     (Stacks.Cohomology.DerivedPushforward.derivedPushforward
@@ -475,7 +496,7 @@ def derivedTensorPushforwardIsoOfIso (hπ : IsFinite B S hS π.hom)
     {M : DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf 𝒜))}
     (eK : DerivedCategory.Q.obj 𝒦 ≅ K) (eM : DerivedCategory.Q.obj ℳ ≅ M) :
     ((Stacks.SheafOfModules.derivedTensorProductFunctor
-        (smallEtaleRingedToposOfRings B S hS Y ℬ).toRingedSite).obj K).obj
+        (smallEtaleRingedToposOfRings B S hS Y ℬ)).obj K).obj
         ((Stacks.Cohomology.DerivedPushforward.derivedPushforward
           (X := smallEtaleRingedToposOfRings B S hS X 𝒜)
           (Y := smallEtaleRingedToposOfRings B S hS Y ℬ)
@@ -485,13 +506,13 @@ def derivedTensorPushforwardIsoOfIso (hπ : IsFinite B S hS π.hom)
           (Y := smallEtaleRingedToposOfRings B S hS Y ℬ)
           (ringedToposHomOfSharp B S hS π φ)).obj
         (((Stacks.SheafOfModules.derivedTensorProductFunctor
-          (smallEtaleRingedToposOfRings B S hS X 𝒜).toRingedSite).obj
+          (smallEtaleRingedToposOfRings B S hS X 𝒜)).obj
             ((Stacks.Cohomology.DerivedPullbackOfToposHom.derivedPullback
               (ringedToposHomOfSharp B S hS π φ)).obj K)).obj M) :=
   ((Stacks.SheafOfModules.derivedTensorProductFunctor
-      (smallEtaleRingedToposOfRings B S hS Y ℬ).toRingedSite).mapIso eK.symm).app _ ≪≫
+      (smallEtaleRingedToposOfRings B S hS Y ℬ)).mapIso eK.symm).app _ ≪≫
     ((Stacks.SheafOfModules.derivedTensorProductFunctor
-      (smallEtaleRingedToposOfRings B S hS Y ℬ).toRingedSite).obj _).mapIso
+      (smallEtaleRingedToposOfRings B S hS Y ℬ)).obj _).mapIso
       ((Stacks.Cohomology.DerivedPushforward.derivedPushforward
         (X := smallEtaleRingedToposOfRings B S hS X 𝒜)
         (Y := smallEtaleRingedToposOfRings B S hS Y ℬ)
@@ -502,11 +523,11 @@ def derivedTensorPushforwardIsoOfIso (hπ : IsFinite B S hS π.hom)
       (Y := smallEtaleRingedToposOfRings B S hS Y ℬ)
       (ringedToposHomOfSharp B S hS π φ)).mapIso
       (((Stacks.SheafOfModules.derivedTensorProductFunctor
-          (smallEtaleRingedToposOfRings B S hS X 𝒜).toRingedSite).mapIso
+          (smallEtaleRingedToposOfRings B S hS X 𝒜)).mapIso
           ((Stacks.Cohomology.DerivedPullbackOfToposHom.derivedPullback
             (ringedToposHomOfSharp B S hS π φ)).mapIso eK)).app _ ≪≫
         ((Stacks.SheafOfModules.derivedTensorProductFunctor
-          (smallEtaleRingedToposOfRings B S hS X 𝒜).toRingedSite).obj _).mapIso eM)
+          (smallEtaleRingedToposOfRings B S hS X 𝒜)).obj _).mapIso eM)
 
 /-- **Stacks 0DK5.** Let `π : X ⟶ Y` be a finite morphism of algebraic spaces over `S`, `𝒜` a
 sheaf of rings on `X_étale`, `ℬ` a sheaf of rings on `Y_étale` and `φ : ℬ ⟶ π_*𝒜` a homomorphism
@@ -523,7 +544,7 @@ theorem nonempty_derivedTensorPushforwardIso (hπ : IsFinite B S hS π.hom)
     (K : DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf ℬ)))
     (M : DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf 𝒜))) :
     Nonempty (((Stacks.SheafOfModules.derivedTensorProductFunctor
-        (smallEtaleRingedToposOfRings B S hS Y ℬ).toRingedSite).obj K).obj
+        (smallEtaleRingedToposOfRings B S hS Y ℬ)).obj K).obj
         ((Stacks.Cohomology.DerivedPushforward.derivedPushforward
           (X := smallEtaleRingedToposOfRings B S hS X 𝒜)
           (Y := smallEtaleRingedToposOfRings B S hS Y ℬ)
@@ -533,7 +554,7 @@ theorem nonempty_derivedTensorPushforwardIso (hπ : IsFinite B S hS π.hom)
           (Y := smallEtaleRingedToposOfRings B S hS Y ℬ)
           (ringedToposHomOfSharp B S hS π φ)).obj
         (((Stacks.SheafOfModules.derivedTensorProductFunctor
-          (smallEtaleRingedToposOfRings B S hS X 𝒜).toRingedSite).obj
+          (smallEtaleRingedToposOfRings B S hS X 𝒜)).obj
             ((Stacks.Cohomology.DerivedPullbackOfToposHom.derivedPullback
               (ringedToposHomOfSharp B S hS π φ)).obj K)).obj M)) := by
   obtain ⟨𝒦, h𝒦, hflat, ⟨eK⟩⟩ := exists_kFlat_flat_iso K

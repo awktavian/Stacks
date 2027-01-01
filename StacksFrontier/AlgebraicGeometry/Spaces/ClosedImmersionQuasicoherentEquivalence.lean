@@ -68,6 +68,16 @@ quasi-coherent by the closed-immersion case of Stacks 03GA.
 * [Stacks Project, Tag 08KS](https://stacks.math.columbia.edu/tag/08KS)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.abelian_quasicoherentSheaves_algebraicSpace
+attribute [local instance]
+  AlgebraicGeometry.Space.isClosedUnderCokernels_quasicoherentSheaves_algebraicSpace
+attribute [local instance]
+  AlgebraicGeometry.Space.isClosedUnderKernels_quasicoherentSheaves_algebraicSpace
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteColimits_quasicoherentSheavesι
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_quasicoherentSheavesι
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -75,8 +85,6 @@ open CategoryTheory CategoryTheory.Limits
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {Z X : AlgebraicSpaces B S hS}
@@ -116,7 +124,8 @@ the inclusion of the quasi-coherent modules gives back the direct image of all m
 the functor the source names and not another one of the same type. -/
 @[stacks 04CJ "part (3): the induced functor on quasi-coherent modules"]
 def quasicoherentDirectImageOfClosedImmersion (i : Z ⟶ X) (hi : IsClosedImmersion B S hS i.hom) :
-    QuasicoherentSheaves.{u, u} B S hS Z.1 Z.2 ⥤ QuasicoherentSheaves.{u, u} B S hS X.1 X.2 :=
+    QuasicoherentSheaves.{u, u} B S hS Z.obj Z.property ⥤
+      QuasicoherentSheaves.{u, u} B S hS X.obj X.property :=
   quasicoherentPushforwardOfEquivalence B S hS i (quasicoherentDirectImageEquivalence B S hS i hi)
 
 /-- Composing `AlgebraicGeometry.Space.quasicoherentDirectImageOfClosedImmersion` with the
@@ -170,8 +179,8 @@ functor. -/
 @[stacks 04CJ "part (3): the direct image on quasi-coherent modules is exact"]
 theorem exactFunctor_quasicoherentDirectImage (i : Z ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom) :
-    exactFunctor (QuasicoherentSheaves.{u, u} B S hS Z.1 Z.2)
-      (QuasicoherentSheaves.{u, u} B S hS X.1 X.2)
+    exactFunctor (QuasicoherentSheaves.{u, u} B S hS Z.obj Z.property)
+      (QuasicoherentSheaves.{u, u} B S hS X.obj X.property)
       (quasicoherentDirectImageOfClosedImmersion B S hS i hi) :=
   ⟨preservesFiniteLimits_quasicoherentDirectImage B S hS i hi,
     preservesFiniteColimits_quasicoherentDirectImage B S hS i hi⟩
@@ -188,7 +197,7 @@ underlying `𝒪_X`-module.  The converse is the second clause of
 defining ideal"]
 theorem essImage_quasicoherentDirectImage_iff (i : Z ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom)
-    (F : QuasicoherentSheaves.{u, u} B S hS X.1 X.2) :
+    (F : QuasicoherentSheaves.{u, u} B S hS X.obj X.property) :
     (quasicoherentDirectImageOfClosedImmersion B S hS i hi).essImage F ↔
       AnnihilatedByKerIdeal B S hS i F.obj := by
   constructor

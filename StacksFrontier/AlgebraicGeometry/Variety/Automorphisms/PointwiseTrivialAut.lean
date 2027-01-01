@@ -187,7 +187,7 @@ private lemma le_of_ι_image_eq {X : Scheme.{u}} {U : X.Opens} {W : U.toScheme.O
   intro x hx
   rw [← h] at hx
   obtain ⟨y, -, rfl⟩ := hx
-  exact y.2
+  exact y.property
 
 private lemma exists_iso_restrict_connectedComponentOpen {k : Type u} [Field k]
     {X : Scheme.{u}} (p : X ⟶ Spec (.of k)) [LocallyOfFiniteType p] [IsReduced X]

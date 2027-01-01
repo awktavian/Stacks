@@ -171,6 +171,7 @@ private lemma homEquiv_comp_restrictScalarsRingCounitCompDirectImageIso_hom_app_
     ((Sheaf.moduleSheafFunctor (pushforwardRingSheaf f O)).map_id
       (SheafOfModules.unit (pushforwardRingSheaf f O))).symm
 
+omit [J.HasSheafCompose (forget AddCommGrpCat.{w})] in
 /-- The change-of-rings half of `homEquiv_tensorInverseImageObjUnitIso`: the transpose of
 `tensorInverseImageObjUnitIso` under the adjunction of Stacks 03CZ is the comparison
 `pullbackModuleUnitIso` followed by the canonical map to the restriction of scalars. -/
@@ -304,7 +305,7 @@ theorem isIso_directImageAlgebraPullbackAdjunction_counit_app_unit (f : Y ⟶ X)
     (@IsIso.comp_isIso _ _ _ _ _ _ _
       (isIso_directImageAlgebraPullbackAdjunction_counit_app_pullback B S hS f _
         (isIso_directImageAlgebraPullbackAdjunction_unit_app_unit B S hS f))
-      (Functor.map_isIso (𝟭 (Modules.{u, u} B S hS Y.1 Y.2))
+      (Functor.map_isIso (𝟭 (Modules.{u, u} B S hS Y.obj Y.property))
         (directImageAlgebraPullbackObjUnitIso B S hS f).hom))
     ((directImageAlgebraPullbackAdjunction B S hS f).counit.naturality
       (directImageAlgebraPullbackObjUnitIso B S hS f).hom)

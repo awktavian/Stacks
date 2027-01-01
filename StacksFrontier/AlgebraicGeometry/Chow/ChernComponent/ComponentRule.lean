@@ -107,7 +107,7 @@ whose restrictions to integral closed subschemes are invertible. -/
 def chernComponentCycleRuleOfInvertible
     (hL : ∀ W : X.IdealSheafData, IsIntegral W.subscheme →
       AlgebraicGeometry.SheafOfModules.IsInvertible W.subscheme.presheaf
-        W.subscheme.ringCatSheaf.2 ((Scheme.Modules.pullback W.subschemeι).obj L)) :
+        W.subscheme.ringCatSheaf.property ((Scheme.Modules.pullback W.subschemeι).obj L)) :
     FirstChernComponentCycleRule C p k :=
   chernComponentCycleRule C p k L fun W hW =>
     have := hL W hW

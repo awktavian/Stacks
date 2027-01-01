@@ -75,19 +75,19 @@ private noncomputable def coproductCokernel
         rw [← Category.assoc, hab, zero_comp])) := by
   refine CokernelCofork.IsColimit.ofπ _ _ (fun s hs =>
     Sigma.desc (fun i => (CokernelCofork.IsColimit.desc' h (Sigma.ι (fun _ : I => B) i ≫ s)
-      (by simpa using congrArg (fun f => Sigma.ι (fun _ : I => A) i ≫ f) hs)).1)) ?_ ?_
+      (by simpa using congrArg (fun f => Sigma.ι (fun _ : I => A) i ≫ f) hs)).val)) ?_ ?_
   · intro Z s hs
     ext i
-    simpa using (CokernelCofork.IsColimit.desc' h (Sigma.ι (fun _ : I => B) i ≫ s) _).2
+    simpa using (CokernelCofork.IsColimit.desc' h (Sigma.ι (fun _ : I => B) i ≫ s) _).property
   · intro Z s hs m hm
     ext i
     apply Cofork.IsColimit.hom_ext h
-    simp only [Sigma.ι_desc, CokernelCofork.π_ofπ]
-    change b ≫ _ = b ≫ (CokernelCofork.IsColimit.desc' h _ _).1
+    simp only [Sigma.ι_comp_desc, CokernelCofork.π_ofπ]
+    change b ≫ _ = b ≫ (CokernelCofork.IsColimit.desc' h _ _).val
     exact (show b ≫ Sigma.ι (fun _ : I => M) i ≫ m =
         Sigma.ι (fun _ : I => B) i ≫ s by
       simpa using congrArg (fun f => Sigma.ι (fun _ : I => B) i ≫ f) hm).trans
-        (CokernelCofork.IsColimit.desc' h _ _).2.symm
+        (CokernelCofork.IsColimit.desc' h _ _).property.symm
 
 /-- A module isomorphic to a coproduct of copies of a module with a global presentation has a
 global presentation. -/
@@ -100,6 +100,8 @@ private theorem hasGlobalPresentation_of_coproductIso
       _root_.SheafOfModules.uliftForPresentation.{u, v, w, w, max u v w} M) ≅ N)
     (hM : M.HasGlobalPresentation) : N.HasGlobalPresentation := by
   classical
+  have := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v w} J
+  have := Stacks.SheafOfModules.coefficientLocallyBijective.{u, v, max u v w} J
   obtain ⟨K, L, P, Q, ι, κ, hP, hQ, a, b, hab, hc⟩ := hM
   let e' := e ≪≫ (uliftSelfIso N).symm
   let ι' : I × K → _ := fun i => ι i.2 ≫ Sigma.ι (fun _ : I => P) i.1
@@ -270,7 +272,7 @@ private noncomputable def basisPiIso
         dsimp only [l, p, Iso.trans_hom]
         rw [Category.assoc, Category.assoc, ModuleCat.piIsoPi_hom_ker_subtype,
           PreservesProduct.iso_hom, piComparison_comp_π, ← ev.map_comp]
-        simp only [e, Pi.lift_π]
+        simp only [e, Pi.lift_comp_π]
       change l.hom α i = _
       rw [show l.hom α i = (ev.map (basisEval X F G (ι i))).hom α from
         congrArg (fun f => f.hom α) hi]
@@ -351,7 +353,7 @@ public theorem internalHomSheaf_isQuasicoherent
     apply X.J.superset_covering _ (hcov W)
     intro Z g hg
     obtain ⟨j, k, hk⟩ := (Sieve.mem_ofArrows_iff _ _ _).mp hg
-    show (Sieve.ofArrows V f).arrows (g ≫ a)
+    change (Sieve.ofArrows V f).arrows (g ≫ a)
     rw [Sieve.mem_ofArrows_iff]
     refine ⟨⟨⟨W, a, i, b⟩, j⟩, k, ?_⟩
     dsimp [f, V]

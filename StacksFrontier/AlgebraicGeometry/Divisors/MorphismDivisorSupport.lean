@@ -360,11 +360,10 @@ def tensorDualFunctional {U : X.Opens} (v : Γ(L, U)) (ψ : Γ(L', U) →ₗ[Γ(
     Γ(Scheme.tensorDualTwist L L', U) →ₗ[Γ(X, U)] Γ(X, U) :=
   (sheafHomFunctional L L' v ψ).comp (appₗ (Scheme.tensorDualIsoSheafHom L L').hom U)
 
-variable [IsIntegral X]
-  [SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L]
+variable [SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L]
   [SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L']
 
-omit [IsIntegral X] [SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L'] in
+omit [SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L'] in
 /-- The value of that functional at the restriction of the section attached to `σ`. -/
 theorem tensorDualFunctional_apply (σ : L ⟶ L') {U : X.Opens} (v : Γ(L, U))
     (ψ : Γ(L', U) →ₗ[Γ(X, U)] Γ(X, U)) :
@@ -382,7 +381,7 @@ theorem tensorDualFunctional_apply (σ : L ⟶ L') {U : X.Opens} (v : Γ(L, U))
       (G := (sheafHomModule L L').presheaf)
       (Scheme.tensorDualIsoSheafHom L L').hom.mapPresheaf (homOfLE (le_top : U ≤ ⊤)).op
       (Scheme.homTensorDualSectionEquiv L L' σ)
-  show ψ (sheafHomSectionApp L L' le_rfl
+  change ψ (sheafHomSectionApp L L' le_rfl
       ((Scheme.tensorDualIsoSheafHom L L').hom.app U
         (((Scheme.tensorDualTwist L L').presheaf.map (homOfLE (le_top : U ≤ ⊤)).op).hom
           (Scheme.homTensorDualSectionEquiv L L' σ))) v) = _
@@ -392,9 +391,9 @@ theorem tensorDualFunctional_apply (σ : L ⟶ L') {U : X.Opens} (v : Γ(L, U))
 
 /-- **The ideal of the divisor of `σ` on an affine open contains the value at `σ v` of every
 linear functional on the sections of `L'`.** -/
-theorem mem_ideal_morphismZeroScheme (σ : L ⟶ L') (U : X.affineOpens) (v : Γ(L, U.1))
-    (ψ : Γ(L', U.1) →ₗ[Γ(X, U.1)] Γ(X, U.1)) :
-    ψ (σ.app U.1 v) ∈ (morphismZeroScheme L L' σ).ideal U := by
+theorem mem_ideal_morphismZeroScheme (σ : L ⟶ L') (U : X.affineOpens) (v : Γ(L, U.val))
+    (ψ : Γ(L', U.val) →ₗ[Γ(X, U.val)] Γ(X, U.val)) :
+    ψ (σ.app U.val v) ∈ (morphismZeroScheme L L' σ).ideal U := by
   let : Stacks.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L' :=
     Stacks.InvertibleBridge.stacksIsInvertible_of_algebraicGeometryIsInvertible
   let := isInvertible_tensorDualTwist L L'

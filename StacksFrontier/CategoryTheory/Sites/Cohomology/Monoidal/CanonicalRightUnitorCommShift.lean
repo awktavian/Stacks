@@ -112,7 +112,7 @@ def comparisonRightFirst (T : Stacks.DerivedTensor.RingedSite.DerivedTensorProdu
       (kFlatComplexesLeft (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} R)).ι ⋙
         ((totalBifunctor (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} R)).flip.obj L ⋙
           DerivedCategory.Q) :=
-  NatIso.ofComponents (fun K => T.comparisonRight K.1 L hL) (fun {K K'} f => by
+  NatIso.ofComponents (fun K => T.comparisonRight K.obj L hL) (fun {K K'} f => by
     have h := T.comparisonRight_naturality f.hom (𝟙 L) hL hL
     simp only [CategoryTheory.Functor.map_id, Category.id_comp] at h
     exact h)
@@ -123,7 +123,7 @@ theorem comparisonRightFirst_hom_app (T : Stacks.DerivedTensor.RingedSite.Derive
     {L : Complexes R} (hL : Stacks.SheafOfModules.KFlat R L)
     (K : (kFlatComplexesLeft
       (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} R)).FullSubcategory) :
-    (comparisonRightFirst T hL).hom.app K = (T.comparisonRight K.1 L hL).hom :=
+    (comparisonRightFirst T hL).hom.app K = (T.comparisonRight K.obj L hL).hom :=
   rfl
 
 /-- The one-sided comparison of the construction of the derived tensor product is the
@@ -138,7 +138,7 @@ theorem commShift_comparisonRightFirst_of_eq
       (Stacks.DerivedTensor.RingedSite.derivedTensorProductConstruction R) hL =
       comparisonFirst (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} R) L hL := by
     ext K
-    exact (congrArg Iso.hom (comparisonRight_eq_comparison _ K.1 L K.2 hL)).trans
+    exact (congrArg Iso.hom (comparisonRight_eq_comparison _ K.obj L K.property hL)).trans
       (comparisonFirst_hom_app _ L hL K).symm
   rw [h]
   exact comparisonFirst_commShift
@@ -245,7 +245,7 @@ theorem commShift_canonicalRightUnitor :
           (kFlatComplexQLeft
             (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} R))).inv := by
     ext K
-    exact (canonicalRightUnitorHom_Q_obj R K.1).trans
+    exact (canonicalRightUnitorHom_Q_obj R K.obj).trans
       (by simp [comparisonRightFirst_hom_app]; rfl)
   rw [key]
   infer_instance

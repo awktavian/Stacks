@@ -61,25 +61,25 @@ algebraic space over `S` and let `U ⊆ X` be a quasi-compact open subspace.
 @[stacks 0F46]
 theorem exists_isAdmissibleBlowup_separating_strictTransforms_and_closures
     (hZ : B.Contains (⊤_ Scheme.{u})) {X : AlgebraicSpaces B S hS}
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
-    (U : OpenSubspaces B S hS X.1) (hUqc : IsQuasiCompactSpace B S hS U.1.toFunctor) :
-    (∀ Z₁ Z₂ : ClosedSubspaces B S hS X.1,
-      IsFinitePresentation B S hS Z₁.1.ι → IsFinitePresentation B S hS Z₂.1.ι →
-        Disjoint (subspacePointSet B S hS X.1 U.1 ∩ subspacePointSet B S hS X.1 Z₁.1)
-          (subspacePointSet B S hS X.1 Z₂.1) →
-        ∃ (X' : AlgebraicSpaces B S hS) (b : X' ⟶ X) (Y : ClosedSubspaces B S hS X.1),
-          IsAdmissibleBlowup B S hS U b ∧ IsFinitePresentation B S hS Y.1.ι ∧
-            Disjoint (subspacePointSet B S hS X.1 U.1) (subspacePointSet B S hS X.1 Y.1) ∧
+    (hXqc : IsQuasiCompactSpace B S hS X.obj) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
+    (U : OpenSubspaces B S hS X.obj) (hUqc : IsQuasiCompactSpace B S hS U.val.toFunctor) :
+    (∀ Z₁ Z₂ : ClosedSubspaces B S hS X.obj,
+      IsFinitePresentation B S hS Z₁.val.ι → IsFinitePresentation B S hS Z₂.val.ι →
+        Disjoint (subspacePointSet B S hS X.obj U.val ∩ subspacePointSet B S hS X.obj Z₁.val)
+          (subspacePointSet B S hS X.obj Z₂.val) →
+        ∃ (X' : AlgebraicSpaces B S hS) (b : X' ⟶ X) (Y : ClosedSubspaces B S hS X.obj),
+          IsAdmissibleBlowup B S hS U b ∧ IsFinitePresentation B S hS Y.val.ι ∧
+            Disjoint (subspacePointSet B S hS X.obj U.val) (subspacePointSet B S hS X.obj Y.val) ∧
               IsBlowupAlong B S hS Y b ∧
                 Disjoint (strictTransformPointSet (closedSubspaceSpaceι X Z₁) b
-                    (preimageClosedSubspace b Y).1)
+                    (preimageClosedSubspace b Y).val)
                   (strictTransformPointSet (closedSubspaceSpaceι X Z₂) b
-                    (preimageClosedSubspace b Y).1)) ∧
-      ∀ T₁ T₂ : Set (points B S hS U.1.toFunctor), IsClosed T₁ → IsClosed T₂ →
+                    (preimageClosedSubspace b Y).val)) ∧
+      ∀ T₁ T₂ : Set (points B S hS U.val.toFunctor), IsClosed T₁ → IsClosed T₂ →
         Topology.IsConstructible T₁ → Topology.IsConstructible T₂ → Disjoint T₁ T₂ →
         ∃ (X' : AlgebraicSpaces B S hS) (b : X' ⟶ X), IsAdmissibleBlowup B S hS U b ∧
-          Disjoint (closure (pointsMap B S hS _ b.hom ⁻¹' (pointsMap B S hS _ U.1.ι '' T₁)))
-            (closure (pointsMap B S hS _ b.hom ⁻¹' (pointsMap B S hS _ U.1.ι '' T₂))) :=
+          Disjoint (closure (pointsMap B S hS _ b.hom ⁻¹' (pointsMap B S hS _ U.val.ι '' T₁)))
+            (closure (pointsMap B S hS _ b.hom ⁻¹' (pointsMap B S hS _ U.val.ι '' T₂))) :=
   ⟨fun Z₁ Z₂ h₁ h₂ hdisj =>
       exists_isAdmissibleBlowup_disjoint_strictTransformPointSet U Z₁ Z₂ h₁ h₂ hdisj,
     fun T₁ T₂ hT₁ hT₂ hc₁ hc₂ hdisj =>

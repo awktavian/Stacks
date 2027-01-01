@@ -23,6 +23,10 @@ derived with the degreewise pullback is an isomorphism. This is the affine case 
   the degreewise pullback.
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.pullbackModules_representedSpaceMap_preservesZeroMorphisms
+attribute [local instance] AlgebraicGeometry.Space.pullbackModules_smallEtaleRingedToposHom_additive
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -46,11 +50,6 @@ theorem map_comp_eq_of_transport {C D : Type*} [Category* C] [Category* D] (L : 
 end Stacks.CategoryTheory.BaseChange
 
 namespace AlgebraicGeometry.Space
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 10000] HasDerivedCategory.standard
 

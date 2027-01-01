@@ -36,9 +36,6 @@ lemma map_homRight_f_apply (N : C) (φ : S.X₃ ⟶ N) :
 lemma map_homRight_g_apply (N : C) (ψ : S.X₂ ⟶ N) :
     (S.op.map (preadditiveYoneda.obj N)).g ψ = S.f ≫ ψ := rfl
 
--- `set_option` works around the stricter isDefEq transparency: the underlying type of
--- `(S.map (preadditiveCoyoneda.obj (op N))).X₁` is defeq to `N ⟶ S.X₁` but only after unfolding.
-set_option backward.isDefEq.respectTransparency.types false in
 @[stacks 05AA "part 2"]
 lemma exact_iff_homLeft : S.Exact ∧ Mono S.f ↔ ∀ N : C,
     (S.map (preadditiveCoyoneda.obj (op N))).Exact ∧
@@ -48,11 +45,11 @@ lemma exact_iff_homLeft : S.Exact ∧ Mono S.f ↔ ∀ N : C,
     mono_iff_cancel_zero _ |>.2 fun N g hg ↦ ?_⟩⟩
   · have h' : φ1 ≫ S.f = φ2 ≫ S.f := h
     exact cancel_mono S.f |>.1 h'
-  · obtain ⟨φ, hφ⟩ := (ShortComplex.ab_exact_iff _|>.1 (h S.cycles).1) S.iCycles
-      (show S.iCycles ≫ S.g = 0 from S.iCycles_g)
-    have hφ' : φ ≫ S.f = S.iCycles := hφ
+  · obtain ⟨φ, hφ⟩ : ∃ φ : S.cycles ⟶ S.X₁, φ ≫ S.f = S.iCycles :=
+      (ShortComplex.ab_exact_iff _|>.1 (h S.cycles).1) S.iCycles
+        (show S.iCycles ≫ S.g = 0 from S.iCycles_g)
     have : IsSplitEpi S.toCycles := .mk' ⟨φ, by rw [← cancel_mono S.iCycles, Category.assoc,
-      S.toCycles_i, Category.id_comp, hφ']⟩
+      S.toCycles_i, Category.id_comp, hφ]⟩
     exact S.exact_iff_epi_toCycles.2 inferInstance
   · obtain ⟨hS, hSf⟩ := h N
     have : Function.Injective (· ≫ S.f) := AddCommGrpCat.mono_iff_injective _|>.1 hSf

@@ -33,14 +33,13 @@ form `Deformation.Artin.isOpenVersality_of_hasLiftOfCountableProductsOfFiniteTyp
 * `AlgebraicGeometry.Space.CoherentSituation.isOpenVersality_coherentCFG_of_chartObstructionData`.
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Deformation.Artin
 
 universe u
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace Deformation.Artin
 
@@ -110,8 +109,6 @@ end Deformation.Artin
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 attribute [local instance] HasDerivedCategory.standard
 
 attribute [local instance] pointTopology
@@ -133,16 +130,16 @@ structure ChartObstructionData {A : Type u} [CommRing A] (toS : Spec (.of A) ⟶
     (hA : B.Contains (Spec (.of A))) (x : CoherentObject D)
     (hx : (coherentCFG D).val.p.obj x = algebraOver A B S hS toS hA)
     [IsAffine ((BigFppfOver.toScheme B S hS).obj x.T.left)]
-    (hRS : SatisfiesRSStar B S hS (coherentCFG D).val.p (coherentCFG D).2) where
+    (hRS : SatisfiesRSStar B S hS (coherentCFG D).val.p (coherentCFG D).property) where
   /-- The identification of the tangent functor. -/
   τ : ∀ M : SiteModule A B,
-    ((tangentFunctor A B S hS toS hA (coherentCFG D).val.p x hx (coherentCFG D).2
+    ((tangentFunctor A B S hS toS hA (coherentCFG D).val.p x hx (coherentCFG D).property
       hRS).functor.obj M : Type _) ≃ D.extGroup x (D.chartRingEquiv x hx) M.obj 1
   /-- It is natural along surjections of modules. -/
   τ_natural : ∀ {M N : SiteModule A B} (f : M ⟶ N), Function.Surjective f.hom →
-    ∀ (t : (tangentFunctor A B S hS toS hA (coherentCFG D).val.p x hx (coherentCFG D).2
+    ∀ (t : (tangentFunctor A B S hS toS hA (coherentCFG D).val.p x hx (coherentCFG D).property
       hRS).functor.obj M),
-    τ N ((tangentFunctor A B S hS toS hA (coherentCFG D).val.p x hx (coherentCFG D).2
+    τ N ((tangentFunctor A B S hS toS hA (coherentCFG D).val.p x hx (coherentCFG D).property
       hRS).functor.map f t) = D.extGroupMap x (D.chartRingEquiv x hx) f.hom 1 (τ M t)
   /-- The obstruction class of a square-zero thickening. -/
   ob : ∀ (A' : Type u) [CommRing A'] (T : SquareZeroThickening A B S hS toS hA A'),
@@ -172,7 +169,7 @@ variable {A : Type u} [CommRing A] {toS : Spec (.of A) ⟶ S} {hA : B.Contains (
   {x : CoherentObject D} {hx : (coherentCFG D).val.p.obj x = algebraOver A B S hS toS hA}
   [IsAffine ((BigFppfOver.toScheme B S hS).obj x.T.left)]
   [IsNoetherianRing Γ((BigFppfOver.toScheme B S hS).obj x.T.left, ⊤)]
-  {hRS : SatisfiesRSStar B S hS (coherentCFG D).val.p (coherentCFG D).2}
+  {hRS : SatisfiesRSStar B S hS (coherentCFG D).val.p (coherentCFG D).property}
 
 /-- **The tangent spaces of `Coh_{X/B}` over a Noetherian chart commute with countable
 products.** -/
@@ -180,14 +177,16 @@ theorem bijective_tangent_pi (data : D.ChartObstructionData toS hA x hx hRS)
     (M : ℕ → SiteModule A B)
     (hM : IsSiteModule A B (ModuleCat.of A (∀ n, ((M n).obj : Type u)))) :
     Function.Bijective (fun t : (tangentFunctor A B S hS toS hA (coherentCFG D).val.p x hx
-        (coherentCFG D).2 hRS).functor.obj ⟨ModuleCat.of A (∀ n, ((M n).obj : Type u)), hM⟩ =>
-      fun n => (tangentFunctor A B S hS toS hA (coherentCFG D).val.p x hx (coherentCFG D).2
+        (coherentCFG D).property hRS).functor.obj
+          ⟨ModuleCat.of A (∀ n, ((M n).obj : Type u)), hM⟩ =>
+      fun n => (tangentFunctor A B S hS toS hA (coherentCFG D).val.p x hx (coherentCFG D).property
           hRS).functor.map
         (ObjectProperty.homMk (ModuleCat.ofHom (LinearMap.proj n)) :
           (⟨ModuleCat.of A (∀ n, ((M n).obj : Type u)), hM⟩ : SiteModule A B) ⟶ M n) t) := by
   have hfun : (fun t : (tangentFunctor A B S hS toS hA (coherentCFG D).val.p x hx
-        (coherentCFG D).2 hRS).functor.obj ⟨ModuleCat.of A (∀ n, ((M n).obj : Type u)), hM⟩ =>
-      fun n => (tangentFunctor A B S hS toS hA (coherentCFG D).val.p x hx (coherentCFG D).2
+        (coherentCFG D).property hRS).functor.obj
+          ⟨ModuleCat.of A (∀ n, ((M n).obj : Type u)), hM⟩ =>
+      fun n => (tangentFunctor A B S hS toS hA (coherentCFG D).val.p x hx (coherentCFG D).property
           hRS).functor.map
         (ObjectProperty.homMk (ModuleCat.ofHom (LinearMap.proj n)) :
           (⟨ModuleCat.of A (∀ n, ((M n).obj : Type u)), hM⟩ : SiteModule A B) ⟶ M n) t) =
@@ -213,7 +212,7 @@ section Obstruction
 variable {A : Type u} [CommRing A] {toS : Spec (.of A) ⟶ S} {hA : B.Contains (Spec (.of A))}
   {x : CoherentObject D} {hx : (coherentCFG D).val.p.obj x = algebraOver A B S hS toS hA}
   [IsAffine ((BigFppfOver.toScheme B S hS).obj x.T.left)]
-  {hRS : SatisfiesRSStar B S hS (coherentCFG D).val.p (coherentCFG D).2}
+  {hRS : SatisfiesRSStar B S hS (coherentCFG D).val.p (coherentCFG D).property}
   (L : DerivedCategory (ModuleCat.{u} (D.baseRing x)))
   (Ξ : ∀ (N : ModuleCat.{u} (D.baseRing x)) (i : ℤ),
       ShiftedHom L ((DerivedCategory.singleFunctor _ 0).obj N) i ≃+
@@ -243,9 +242,9 @@ variable {L Ξ}
 theorem obstructionElement_eq_zero_iff (data : D.ChartObstructionData toS hA x hx hRS)
     (hU : MapsIntoAffineOpen S toS)
     (t : DeformationSituation B S hS (AugmentedSiteRing.siteAlgebra A toS hA)) :
-    AffineObject.HasLift (coherentCFG D).2 (AugmentedSiteRing.affineObject x hx hU) t ↔
+    AffineObject.HasLift (coherentCFG D).property (AugmentedSiteRing.affineObject x hx hU) t ↔
       D.obstructionElement L Ξ data t = 0 :=
-  (DeformationSituation.hasLift_iff_nonempty (coherentCFG D).2 x hx hU t).trans
+  (DeformationSituation.hasLift_iff_nonempty (coherentCFG D).property x hx hU t).trans
     ((data.ob_eq_zero_iff t.top.carrier t.toSquareZeroThickening).trans
       (map_eq_zero_iff (D.extShiftedHomEquiv x (D.chartRingEquiv x hx) L Ξ t.kernelObj 2)
         (D.extShiftedHomEquiv x (D.chartRingEquiv x hx) L Ξ t.kernelObj 2).injective).symm)
@@ -273,10 +272,10 @@ theorem obstructionElement_natural
       D.obstructionElement L Ξ data s := by
   have h := data.ob_natural t.top.carrier s.top.carrier t.toSquareZeroThickening
     s.toSquareZeroThickening (m.toSquareZeroThickeningHom hbase fk hfk) hsurj
-  show _ = D.extShiftedHomEquiv x (D.chartRingEquiv x hx) L Ξ s.kernelObj 2
+  change _ = D.extShiftedHomEquiv x (D.chartRingEquiv x hx) L Ξ s.kernelObj 2
     (data.ob s.top.carrier s.toSquareZeroThickening)
   rw [← h]
-  show _ = D.extShiftedHomEquiv x (D.chartRingEquiv x hx) L Ξ s.kernelObj 2
+  change _ = D.extShiftedHomEquiv x (D.chartRingEquiv x hx) L Ξ s.kernelObj 2
     (D.extGroupMap x (D.chartRingEquiv x hx) fk 2 (data.ob t.top.carrier t.toSquareZeroThickening))
   have key := D.extShiftedHomEquiv_extGroupMap x (D.chartRingEquiv x hx) hΞnat fk 2
     (data.ob t.top.carrier t.toSquareZeroThickening)
@@ -323,7 +322,7 @@ obstruction classes of `AlgebraicGeometry.Space.CoherentSituation.ChartObstructi
 theorem isOpenVersality_coherentCFG_of_chartObstructionData
     [_root_.AlgebraicGeometry.IsLocallyNoetherian S]
     (hΔ : Stack.HasRepresentableDiagonal B S hS (coherentCFG D))
-    (hRS : SatisfiesRSStar B S hS (coherentCFG D).val.p (coherentCFG D).2)
+    (hRS : SatisfiesRSStar B S hS (coherentCFG D).val.p (coherentCFG D).property)
     (hlim : IsLimitPreserving.{u, u, u, u + 1, u + 1} B S hS (coherentCFG D))
     (hdata : ∀ (A : Type u) [CommRing A] (toS : Spec (.of A) ⟶ S) (hA : B.Contains (Spec (.of A)))
       (x : CoherentObject D) (hx : (coherentCFG D).val.p.obj x = algebraOver A B S hS toS hA)
@@ -334,8 +333,8 @@ theorem isOpenVersality_coherentCFG_of_chartObstructionData
         (hy : ((coherentCFG D).val.p ⋙ Over.post B.inclusion).obj y = U) (u : U.left),
         _root_.AlgebraicGeometry.IsFiniteTypePoint u →
         IsVersalAt U ((coherentCFG D).val.p ⋙ Over.post B.inclusion) u y hy →
-        ∃ V : U.left.Opens, u ∈ V.1 ∧
-          ∀ u' : U.left, u' ∈ V.1 → _root_.AlgebraicGeometry.IsFiniteTypePoint u' →
+        ∃ V : U.left.Opens, u ∈ V.carrier ∧
+          ∀ u' : U.left, u' ∈ V.carrier → _root_.AlgebraicGeometry.IsFiniteTypePoint u' →
             IsVersalAt U ((coherentCFG D).val.p ⋙ Over.post B.inclusion) u' y hy := by
   have h := isOpenVersality_of_hasLiftOfCountableProductsOfFiniteType.{u, u + 1, u + 1}
     (coherentCFG D) hΔ hRS hlim ?_ ?_

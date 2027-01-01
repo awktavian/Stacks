@@ -30,6 +30,13 @@ submodules of finite type is of finite type.
   submodule of finite type.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasBinaryProducts
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -66,7 +73,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 section Restrict
 
 variable {X Y : AlgebraicSpaces B S hS} (g : Y ⟶ X) (hg : IsEtale B S hS g.hom)
-  {M : Modules.{u, u} B S hS X.1 X.2}
+  {M : Modules.{u, u} B S hS X.obj X.property}
 
 /-- **Restriction along an étale morphism is a left adjoint**, with right adjoint
 `AlgebraicGeometry.Space.etaleSubmoduleComap`. -/
@@ -97,7 +104,7 @@ theorem etaleSubmoduleAlong_sup {Z : AlgebraicSpaces B S hS} (k : Y ⟶ Z)
     etaleSubmoduleAlong B S hS k hk h hh hkh (N₁ ⊔ N₂) =
       etaleSubmoduleAlong B S hS k hk h hh hkh N₁ ⊔
         etaleSubmoduleAlong B S hS k hk h hh hkh N₂ := by
-  show etaleSubmoduleIterToCompOrderIso B S hS k hk h hh hkh
+  change etaleSubmoduleIterToCompOrderIso B S hS k hk h hh hkh
       (etaleSubmoduleRestrict B S hS k hk (N₁ ⊔ N₂)) = _
   rw [etaleSubmoduleRestrict_sup, OrderIso.map_sup]
   rfl
@@ -123,7 +130,7 @@ end Restrict
 
 section Sup
 
-variable {X : AlgebraicSpaces B S hS} {M : Modules.{u, u} B S hS X.1 X.2}
+variable {X : AlgebraicSpaces B S hS} {M : Modules.{u, u} B S hS X.obj X.property}
 
 /-- The inclusion of a submodule into a larger one, as a morphism of sheaves of modules. -/
 def submoduleHomOfLE {K K' : M.Submodule} (h : K ≤ K') :
@@ -138,7 +145,7 @@ theorem submoduleHomOfLE_ι {K K' : M.Submodule} (h : K ≤ K') :
 /-- **The range of a monomorphism out of a quasi-coherent module of finite type** is a
 quasi-coherent submodule of finite type. -/
 theorem isQuasicoherentOnSite_isFiniteType_monoRangeSubmodule_of_mono
-    {N : Modules.{u, u} B S hS X.1 X.2}
+    {N : Modules.{u, u} B S hS X.obj X.property}
     (f : N ⟶ M) [Mono f] (hq : N.IsQuasicoherentOnSite) (hf : N.IsFiniteType) :
     (Stacks.SheafOfModules.ImageSubsheaf.monoRangeSubmodule
       f).toSheafOfModules.IsQuasicoherentOnSite ∧
@@ -147,7 +154,8 @@ theorem isQuasicoherentOnSite_isFiniteType_monoRangeSubmodule_of_mono
   have : Epi e.hom := ⟨fun a b hab => by simpa using congrArg (e.inv ≫ ·) hab⟩
   exact ⟨SheafOfModules.IsQuasicoherentOnSite.of_iso e hq,
     Stacks.SheafOfModules.isFiniteType_of_epi
-      (R := (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
+      (R := (Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O))
       e.hom hf⟩
 
 open Stacks.SheafOfModules.ImageSubsheaf in
@@ -186,11 +194,11 @@ theorem isFiniteType_sup (K₁ K₂ : M.Submodule) (h₁ : K₁.toSheafOfModules
     dsimp [factorThruImageSubobject]
     apply epi_comp
   have hI := Stacks.SheafOfModules.isFiniteType_of_epi
-    (R := (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
+    (R := (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))
     (factorThruImageSubobject (biprod.desc K₁.ι K₂.ι)) hsum
   rw [← subobject_mk_sup_ι] at hI
   exact Stacks.SheafOfModules.isFiniteType_of_epi
-    (R := (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
+    (R := (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))
     (Subobject.underlyingIso _).hom hI
 
 end Sup

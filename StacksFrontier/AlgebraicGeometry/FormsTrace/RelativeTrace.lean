@@ -72,24 +72,24 @@ variable {X Y S : Scheme.{u}} (f : Y ⟶ X) (g : X ⟶ S) [IsFinite f]
 /-- The framed opens of `f` lying over an affine open of `S`, with that affine open: the index
 of the opens on which the trace maps on relative forms are defined. -/
 abbrev RelFramedOpen :=
-  {x : X.Opens × S.affineOpens // Stacks.FormsTrace.IsFramedOpen f x.1 ∧ x.1 ≤ g ⁻¹ᵁ x.2.1}
+  {x : X.Opens × S.affineOpens // Stacks.FormsTrace.IsFramedOpen f x.1 ∧ x.1 ≤ g ⁻¹ᵁ x.2.val}
 
 variable {f g}
 
 /-- The open of `X` of an index. -/
-abbrev RelFramedOpen.U (i : f.RelFramedOpen g) : X.Opens := i.1.1
+abbrev RelFramedOpen.U (i : f.RelFramedOpen g) : X.Opens := i.val.1
 
 /-- The open of `S` of an index. -/
-abbrev RelFramedOpen.W (i : f.RelFramedOpen g) : S.Opens := i.1.2.1
+abbrev RelFramedOpen.W (i : f.RelFramedOpen g) : S.Opens := i.val.2.val
 
 omit [IsFinite f] in
 /-- The open of `X` of an index is framed. -/
 theorem RelFramedOpen.isFramedOpen (i : f.RelFramedOpen g) :
-    Stacks.FormsTrace.IsFramedOpen f i.U := i.2.1
+    Stacks.FormsTrace.IsFramedOpen f i.U := i.property.1
 
 omit [IsFinite f] in
 /-- The open of `X` of an index is affine. -/
-theorem RelFramedOpen.isAffineOpen (i : f.RelFramedOpen g) : IsAffineOpen i.U := i.2.1.1
+theorem RelFramedOpen.isAffineOpen (i : f.RelFramedOpen g) : IsAffineOpen i.U := i.property.1.1
 
 /-- The preimage of the open of an index is affine. -/
 theorem RelFramedOpen.isAffineOpen_preimage (i : f.RelFramedOpen g) : IsAffineOpen (f ⁻¹ᵁ i.U) :=
@@ -97,16 +97,16 @@ theorem RelFramedOpen.isAffineOpen_preimage (i : f.RelFramedOpen g) : IsAffineOp
 
 omit [IsFinite f] in
 /-- The open of `S` of an index is affine. -/
-theorem RelFramedOpen.isAffineOpen_W (i : f.RelFramedOpen g) : IsAffineOpen i.W := i.1.2.2
+theorem RelFramedOpen.isAffineOpen_W (i : f.RelFramedOpen g) : IsAffineOpen i.W := i.val.2.property
 
 omit [IsFinite f] in
 /-- The open of `X` of an index lies over its open of `S`. -/
-theorem RelFramedOpen.le (i : f.RelFramedOpen g) : i.U ≤ g ⁻¹ᵁ i.W := i.2.2
+theorem RelFramedOpen.le (i : f.RelFramedOpen g) : i.U ≤ g ⁻¹ᵁ i.W := i.property.2
 
 omit [IsFinite f] in
 /-- The preimage of the open of `X` of an index lies over its open of `S`. -/
 theorem RelFramedOpen.le_comp (i : f.RelFramedOpen g) : f ⁻¹ᵁ i.U ≤ (f ≫ g) ⁻¹ᵁ i.W :=
-  f.preimage_mono i.2.2
+  f.preimage_mono i.property.2
 
 variable (f g)
 
@@ -135,7 +135,7 @@ theorem RelFramedOpen.isScalarTower (i : f.RelFramedOpen g) :
   let := ((f ≫ g).appLE i.W (f ⁻¹ᵁ i.U) i.le_comp).hom.toAlgebra
   let := (f.app i.U).hom.toAlgebra
   refine IsScalarTower.of_algebraMap_eq fun r => ?_
-  show ((f ≫ g).appLE i.W (f ⁻¹ᵁ i.U) i.le_comp).hom r =
+  change ((f ≫ g).appLE i.W (f ⁻¹ᵁ i.U) i.le_comp).hom r =
     (g.appLE i.W i.U i.le ≫ f.app i.U).hom r
   rw [Scheme.Hom.app_eq_appLE, Scheme.Hom.appLE_comp_appLE]
 

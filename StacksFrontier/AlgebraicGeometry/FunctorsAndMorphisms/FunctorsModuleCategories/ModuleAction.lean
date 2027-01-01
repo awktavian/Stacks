@@ -240,7 +240,7 @@ public lemma rightExactFunctor_additive (A : Type u) (B : Type v) [Ring A]
   let : HasZeroObject (FPModule A) :=
     Preadditive.hasZeroObject_of_hasCoproduct.{u, u, u + 1} (C := FPModule A)
   let : HasBinaryBiproducts (FPModule A) := HasBinaryBiproducts.of_hasBinaryCoproducts
-  exact (rightExactFunctor_le_additiveFunctor (FPModule A) B F.obj) F.property
+  exact (preservesFiniteColimits_le_additiveFunctor (FPModule A) B F.obj) F.property
 
 /-- Evaluation at `A`, with its natural `A`-action, is an equivalence from right exact functors
 on finitely presented `A`-modules to objects equipped with an `A`-action.  Its action on a

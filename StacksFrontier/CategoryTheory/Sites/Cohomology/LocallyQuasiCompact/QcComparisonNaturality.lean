@@ -377,7 +377,7 @@ theorem isIso_whiskerLeft_topologyChangeBaseChangeMap :
 /-- For a proper `f` the canonical base-change map of the comparison morphisms to sheaves on the
 underlying spaces is an isomorphism. -/
 theorem isIso_qcTopologicalBaseChangeMap
-    (hf : StacksDraft.Topology.IsProperMap.{u, u, u} ⇑((siteToTop S).map f)) :
+    (hf : IsSeparatedMap ⇑((siteToTop S).map f) ∧ IsProperMap ⇑((siteToTop S).map f)) :
     IsIso (qcTopologicalBaseChangeMap.{u, w, u} S f) := by
   have := isIso_zariskiComparisonBaseChangeMap S f hf
   have := isIso_whiskerLeft_topologyChangeBaseChangeMap.{u, w} S f
@@ -393,7 +393,7 @@ This is `qcTopologicalBaseChangeMap` with its invertibility supplied by
 `isIso_qcTopologicalBaseChangeMap`. -/
 @[stacks 0D92 "proper direct image"]
 def qcTopologicalProperDirectImageIso
-    (hf : StacksDraft.Topology.IsProperMap.{u, u, u} ⇑((siteToTop S).map f)) :
+    (hf : IsSeparatedMap ⇑((siteToTop S).map f) ∧ IsProperMap ⇑((siteToTop S).map f)) :
     spaceDirectImage S f (Type u) ⋙ qcTopologicalInverseImage.{u, w, u} S Y ≅
       qcTopologicalInverseImage.{u, w, u} S X ⋙ qcSliceDirectImage.{u, w, u} S f :=
   have := isIso_qcTopologicalBaseChangeMap.{u, w} S f hf

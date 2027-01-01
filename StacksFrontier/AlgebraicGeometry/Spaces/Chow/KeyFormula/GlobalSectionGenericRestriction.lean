@@ -99,11 +99,11 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 `ρ_Z` and the inclusion of `Z`: the two factorizations `ρ_Z ≫ (Z → X) = c ≫ j` agree, and the
 vertical morphism is the one of the composite square through `Spec 𝒪_{U, u}`. -/
 theorem PrimeDivisor.genericFieldToEtaleChart_comm :
-    ((Z.genericFieldChart B S hS hX hdec).1.hom ≫ (Z.genericFieldMorphism B S hS hX hdec).hom) ≫
+    ((Z.genericFieldChart B S hS hX hdec).obj.hom ≫ (Z.genericFieldMorphism B S hS hX hdec).hom) ≫
         (Z.inclusionHom B S hS hX).hom =
       yoneda.map ((Z.genericFieldToStalkChartDiagram B S hS hX hdec).g ≫
           (Z.genericStalkChartDiagram B S hS hX hdec).g) ≫
-        (Z.genericEtaleChart B S hS hX hdec).1.hom := by
+        (Z.genericEtaleChart B S hS hX hdec).obj.hom := by
   have h := (ChartDiagram.comp B S hS (Z.genericFieldToStalk B S hS hX hdec)
     (Z.genericStalkMorphism B S hS hX hdec)
     (Z.genericFieldToStalkChartDiagram B S hS hX hdec).g
@@ -111,28 +111,28 @@ theorem PrimeDivisor.genericFieldToEtaleChart_comm :
     (Z.genericFieldToStalkChartDiagram B S hS hX hdec).comm
     (Z.genericStalkChartDiagram B S hS hX hdec).comm).comm
   refine (Category.assoc _ _ _).trans (Eq.trans ?_ h)
-  exact congrArg ((Z.genericFieldChart B S hS hX hdec).1.hom ≫ ·)
+  exact congrArg ((Z.genericFieldChart B S hS hX hdec).obj.hom ≫ ·)
     (congrArg (fun f ↦ f.hom) (Z.genericFieldMorphism_comp_inclusion B S hS hX hdec))
 
 /-- **`Spec κ(u)` as a chart of `Z` over the base change `U ×_X Z`** of the chosen affine
 elementary étale neighbourhood `U` of the generic point: the morphism induced by `ρ_Z` and by the
 composite `Spec κ(u) → Spec 𝒪_{U, u} → U`, which agree over `X`. -/
 def PrimeDivisor.genericFieldToBaseChangeChart :
-    (SmallEtale.toOver B S hS (Z.genericFieldSpace B S hS hX hdec).1).obj
+    (SmallEtale.toOver B S hS (Z.genericFieldSpace B S hS hX hdec).obj).obj
         (Z.genericFieldChart B S hS hX hdec) ⟶
       (SmallEtale.toOver B S hS Z.subspace.toFunctor).obj
         (Z.baseChangeChart B S hS hX (Z.genericEtaleChart B S hS hX hdec)) :=
   (Z.isClosedImmersion_inclusionHom B S hS hX).rep.lift
-    ((Z.genericFieldChart B S hS hX hdec).1.hom ≫ (Z.genericFieldMorphism B S hS hX hdec).hom)
+    ((Z.genericFieldChart B S hS hX hdec).obj.hom ≫ (Z.genericFieldMorphism B S hS hX hdec).hom)
     ((Z.genericFieldToStalkChartDiagram B S hS hX hdec).g ≫
       (Z.genericStalkChartDiagram B S hS hX hdec).g)
     (Z.genericFieldToEtaleChart_comm B S hS hX hdec)
 
 /-- The morphism `Spec κ(u) → U ×_X Z` lies over `ρ_Z`. -/
 theorem PrimeDivisor.genericFieldToBaseChangeChart_comm :
-    (Z.genericFieldChart B S hS hX hdec).1.hom ≫ (Z.genericFieldMorphism B S hS hX hdec).hom =
+    (Z.genericFieldChart B S hS hX hdec).obj.hom ≫ (Z.genericFieldMorphism B S hS hX hdec).hom =
       yoneda.map (Z.genericFieldToBaseChangeChart B S hS hX hdec) ≫
-        (Z.baseChangeChart B S hS hX (Z.genericEtaleChart B S hS hX hdec)).1.hom :=
+        (Z.baseChangeChart B S hS hX (Z.genericEtaleChart B S hS hX hdec)).obj.hom :=
   ((Z.isClosedImmersion_inclusionHom B S hS hX).rep.lift_fst _ _ _).symm
 
 /-- The morphism `Spec κ(u) → U ×_X Z` followed by the projection to `U` is the composite
@@ -159,10 +159,10 @@ theorem PrimeDivisor.globalSectionMeromorphic_restrict_eq_genericRestrictionOf (
         (modulePullbackSections B S hS (Z.inclusion B S hS hX) L σ) =
       Z.genericRestrictionOf B S hS hX hdec hN L hL
         (IsLocalRing.residue _ (Z.globalSectionGerm B S hS hX hdec L hL σ)) := by
-  have hb₁ : (Z.baseChangeChart B S hS hX (Z.genericEtaleChart B S hS hX hdec)).1.hom ≫
+  have hb₁ : (Z.baseChangeChart B S hS hX (Z.genericEtaleChart B S hS hX hdec)).obj.hom ≫
       (Z.inclusion B S hS hX).hom =
       yoneda.map (Z.baseChangeChartDiagram B S hS hX (Z.genericEtaleChart B S hS hX hdec)).g ≫
-        (Z.genericEtaleChart B S hS hX hdec).1.hom :=
+        (Z.genericEtaleChart B S hS hX hdec).obj.hom :=
     (Z.baseChangeChartDiagram B S hS hX (Z.genericEtaleChart B S hS hX hdec)).comm
   have hgerm : Z.globalSectionGerm B S hS hX hdec L hL σ =
       (Scheme.ΓSpecIso (Z.genericStalkRing B S hS hX hdec)).hom.hom
@@ -179,8 +179,8 @@ theorem PrimeDivisor.globalSectionMeromorphic_restrict_eq_genericRestrictionOf (
       Z.baseChangeChart B S hS hX (Z.genericEtaleChart B S hS hX hdec),
       Z.genericFieldToBaseChangeChart B S hS hX hdec,
       Z.genericFieldToBaseChangeChart_comm B S hS hX hdec⟩ _ rfl) ?_
-  refine congrArg (toMeromorphicSectionValue B S hS (Z.genericFieldSpace B S hS hX hdec).1
-    (Z.genericFieldSpace B S hS hX hdec).2
+  refine congrArg (toMeromorphicSectionValue B S hS (Z.genericFieldSpace B S hS hX hdec).obj
+    (Z.genericFieldSpace B S hS hX hdec).property
     ((modulePullback B S hS (Z.genericFieldMorphism B S hS hX hdec)).obj
       (Z.restrictModule B S hS hX L)) (Z.genericFieldChart B S hS hX hdec)) ?_
   have hm : (modulePullbackSections B S hS (Z.inclusion B S hS hX) L σ).eval

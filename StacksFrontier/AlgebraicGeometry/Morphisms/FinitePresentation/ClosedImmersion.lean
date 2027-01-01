@@ -68,8 +68,8 @@ every affine open is finite. -/
 private lemma isFiniteType_iff_forall_moduleFinite_sections {X : Scheme.{u}} (F : X.Modules)
     [F.IsQuasicoherent] :
     SheafOfModules.IsFiniteType.{u, u, u} F ↔
-      ∀ U : X.affineOpens, Module.Finite Γ(X, U.1) Γ(F, U.1) := by
-  refine ⟨fun _ U => finite_sections F U.2, fun h => ?_⟩
+      ∀ U : X.affineOpens, Module.Finite Γ(X, U.val) Γ(F, U.val) := by
+  refine ⟨fun _ U => finite_sections F U.property, fun h => ?_⟩
   refine (isQuasicoherent_isFiniteType_of_cover_isFiniteTildeOn F
     (exists_affineOpenCover_isFiniteTildeOn F fun U hU => ?_)).2
   have := h ⟨U, hU⟩
@@ -100,20 +100,20 @@ public theorem finitePresentation_iff_isFiniteType_idealSheaf {X Z : Scheme.{u}}
       rfl
     exact congrArg (fun φ : _ ⟶ _ => ModuleCat.Hom.hom φ t) h0
   have key : ∀ U : X.affineOpens,
-      Module.Finite Γ(X, U.1) Γ(F, U.1) ↔ (RingHom.ker (i.app U.1).hom).FG := by
+      Module.Finite Γ(X, U.val) Γ(F, U.val) ↔ (RingHom.ker (i.app U.val).hom).FG := by
     intro U
-    let κ : Γ(F, U.1) →ₗ[Γ(X, U.1)] Γ(X, U.1) :=
-      { toFun := fun t => ((kernel.ι α).val.app (Opposite.op (U.1 : X.Opens))).hom t
+    let κ : Γ(F, U.val) →ₗ[Γ(X, U.val)] Γ(X, U.val) :=
+      { toFun := fun t => ((kernel.ι α).val.app (Opposite.op (U.val : X.Opens))).hom t
         map_add' := fun a b => map_add _ a b
         map_smul' := fun r t =>
-          ((kernel.ι α).val.app (Opposite.op (U.1 : X.Opens))).hom.map_smul r t }
+          ((kernel.ι α).val.app (Opposite.op (U.val : X.Opens))).hom.map_smul r t }
     have hinj : Function.Injective κ :=
-      Stacks.Conormal.Locality.idealSheaf_section_injective i U.1
-    have hrange : LinearMap.range κ = RingHom.ker (i.app U.1).hom := by
+      Stacks.Conormal.Locality.idealSheaf_section_injective i U.val
+    have hrange : LinearMap.range κ = RingHom.ker (i.app U.val).hom := by
       refine le_antisymm ?_ fun s hs => ?_
       · rintro s ⟨t, rfl⟩
-        exact hcond U.1 t
-      · exact Stacks.ClosedImmersion.exists_idealSheaf_section i U.1 s hs
+        exact hcond U.val t
+      · exact Stacks.ClosedImmersion.exists_idealSheaf_section i U.val s hs
     rw [← hrange]
     exact ⟨fun _ => Module.Finite.iff_fg.mp (.equiv (LinearEquiv.ofInjective κ hinj)),
       fun h => have := Module.Finite.iff_fg.mpr h; .equiv (LinearEquiv.ofInjective κ hinj).symm⟩
@@ -124,7 +124,8 @@ public theorem finitePresentation_iff_isFiniteType_idealSheaf {X Z : Scheme.{u}}
       ⟨fun h => h.1, fun h => ⟨h, inferInstance, inferInstance⟩⟩,
     Stacks.Flatness.locallyOfFinitePresentation_iff_app]
   exact ⟨fun h U => (key U).mpr
-      (Stacks.Flatness.fg_ker_of_finitePresentation (h U.1 U.2) (i.app_surjective U.1 U.2)),
+      (Stacks.Flatness.fg_ker_of_finitePresentation (h U.val U.property)
+          (i.app_surjective U.val U.property)),
     fun h U hU => RingHom.FinitePresentation.of_surjective _ (i.app_surjective U hU)
       ((key ⟨U, hU⟩).mp (h ⟨U, hU⟩))⟩
 

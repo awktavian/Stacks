@@ -150,7 +150,7 @@ theorem isDQCoh_derivedQCohι_obj (F : DerivedCategory
   (SheafOfModules.isQuasicoherent (Spec A).ringCatSheaf).prop_of_iso
     ((derivedHomologyCommIso
       (ObjectProperty.ι (SheafOfModules.isQuasicoherent (Spec A).ringCatSheaf)) i).app F).symm
-    ((DerivedCategory.homologyFunctor _ i).obj F).2
+    ((DerivedCategory.homologyFunctor _ i).obj F).property
 
 /-- **The essential image of the functor (06VT) of Stacks 06Z0 is contained in `D_QCoh(𝒪_X)`.**
 An object of `D(𝒪_{Spec A})` isomorphic to one in the image of

@@ -53,8 +53,8 @@ universe u r
 
 namespace AlgebraicGeometry
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1]
-  (x : GeometricPoint X.1) (Λ : Type r) [Ring Λ] [Finite Λ]
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj]
+  (x : GeometricPoint X.obj) (Λ : Type r) [Ring Λ] [Finite Λ]
 
 attribute [local instance] Stacks.EtaleCohomology.moduleCat_hasLimitsOfSize
 
@@ -64,17 +64,18 @@ theorem preservesFiniteLimits_finiteTypeLocallyConstantInverse :
     PreservesFiniteLimits ((finiteTypeLocallyConstantModuleSheafEquivalence B X x Λ).inverse ⋙
       ObjectProperty.ι _) := by
   have : PreservesFiniteLimits (ObjectProperty.ι
-      (fun F : Sheaf (SmallEtale.topology B X.1 X.2) (ModuleCat.{u + 1} Λ) ↦
-        Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant Λ (SmallEtale.topology B X.1 X.2) F)) := by
+      (fun F : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} Λ) ↦
+        Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant Λ (SmallEtale.topology B X.obj X.property)
+            F)) := by
     change PreservesFiniteLimits (ObjectProperty.ι
       (Stacks.ConstantSheaf.IsFiniteTypeLocallyConstantModuleSheaf.{u, u + 1, u + 1, r}
-        (SmallEtale.topology B X.1 X.2) Λ))
+        (SmallEtale.topology B X.obj X.property) Λ))
     have {A A' : ObjectProperty.FullSubcategory
         (Stacks.ConstantSheaf.IsFiniteTypeLocallyConstantModuleSheaf.{u, u + 1, u + 1, r}
-          (SmallEtale.topology B X.1 X.2) Λ)} (f : A ⟶ A') :=
+          (SmallEtale.topology B X.obj X.property) Λ)} (f : A ⟶ A') :=
       ObjectProperty.preservesKernels_ι
         (Stacks.ConstantSheaf.IsFiniteTypeLocallyConstantModuleSheaf.{u, u + 1, u + 1, r}
-          (SmallEtale.topology B X.1 X.2) Λ) f
+          (SmallEtale.topology B X.obj X.property) Λ) f
     exact Functor.preservesFiniteLimits_of_preservesKernels _
   exact Limits.comp_preservesFiniteLimits _ _
 
@@ -84,52 +85,54 @@ theorem preservesFiniteColimits_finiteTypeLocallyConstantInverse :
     PreservesFiniteColimits ((finiteTypeLocallyConstantModuleSheafEquivalence B X x Λ).inverse ⋙
       ObjectProperty.ι _) := by
   have : PreservesFiniteColimits (ObjectProperty.ι
-      (fun F : Sheaf (SmallEtale.topology B X.1 X.2) (ModuleCat.{u + 1} Λ) ↦
-        Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant Λ (SmallEtale.topology B X.1 X.2) F)) := by
+      (fun F : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} Λ) ↦
+        Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant Λ (SmallEtale.topology B X.obj X.property)
+            F)) := by
     change PreservesFiniteColimits (ObjectProperty.ι
       (Stacks.ConstantSheaf.IsFiniteTypeLocallyConstantModuleSheaf.{u, u + 1, u + 1, r}
-        (SmallEtale.topology B X.1 X.2) Λ))
+        (SmallEtale.topology B X.obj X.property) Λ))
     have {A A' : ObjectProperty.FullSubcategory
         (Stacks.ConstantSheaf.IsFiniteTypeLocallyConstantModuleSheaf.{u, u + 1, u + 1, r}
-          (SmallEtale.topology B X.1 X.2) Λ)} (f : A ⟶ A') :=
+          (SmallEtale.topology B X.obj X.property) Λ)} (f : A ⟶ A') :=
       ObjectProperty.preservesCokernels_ι
         (Stacks.ConstantSheaf.IsFiniteTypeLocallyConstantModuleSheaf.{u, u + 1, u + 1, r}
-          (SmallEtale.topology B X.1 X.2) Λ) f
+          (SmallEtale.topology B X.obj X.property) Λ) f
     exact Functor.preservesFiniteColimits_of_preservesCokernels _
   exact Limits.comp_preservesFiniteColimits _ _
 
-omit [ConnectedSpace X.1] [Finite Λ] in
+omit [ConnectedSpace X.obj] [Finite Λ] in
 /-- Raising the universe of the coefficients of sheaves of `Λ`-modules on the bounded small étale
 site preserves finite limits. -/
 theorem preservesFiniteLimits_sheafCompose_uliftFunctor_smallEtale :
-    PreservesFiniteLimits (sheafCompose (SmallEtale.topology B X.1 X.2)
+    PreservesFiniteLimits (sheafCompose (SmallEtale.topology B X.obj X.property)
       (ModuleCat.uliftFunctor.{r, u + 1} Λ)) := by
-  let F := sheafCompose (SmallEtale.topology B X.1 X.2) (ModuleCat.uliftFunctor.{r, u + 1} Λ)
-  let G := sheafToPresheaf (SmallEtale.topology B X.1 X.2) (ModuleCat.{max (u + 1) r} Λ)
-  have : PreservesFiniteLimits ((Functor.whiskeringRight (SmallEtale B X.1 X.2)ᵒᵖ
+  let F := sheafCompose (SmallEtale.topology B X.obj
+      X.property) (ModuleCat.uliftFunctor.{r, u + 1} Λ)
+  let G := sheafToPresheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{max (u + 1) r} Λ)
+  have : PreservesFiniteLimits ((Functor.whiskeringRight (SmallEtale B X.obj X.property)ᵒᵖ
       (ModuleCat.{u + 1} Λ) (ModuleCat.{max (u + 1) r} Λ)).obj
         (ModuleCat.uliftFunctor.{r, u + 1} Λ)) := ⟨fun _ _ _ ↦ inferInstance⟩
   have : PreservesFiniteLimits (F ⋙ G) := by
-    change PreservesFiniteLimits (sheafToPresheaf (SmallEtale.topology B X.1 X.2)
+    change PreservesFiniteLimits (sheafToPresheaf (SmallEtale.topology B X.obj X.property)
         (ModuleCat.{u + 1} Λ) ⋙
       (Functor.whiskeringRight _ _ _).obj (ModuleCat.uliftFunctor.{r, u + 1} Λ))
     infer_instance
   exact preservesFiniteLimits_of_reflects_of_preserves F G
 
-omit [ConnectedSpace X.1] [Finite Λ] in
+omit [ConnectedSpace X.obj] [Finite Λ] in
 /-- Raising the universe of the coefficients of sheaves of `Λ`-modules on the bounded small étale
 site preserves finite colimits. -/
 theorem preservesFiniteColimits_sheafCompose_uliftFunctor_smallEtale :
-    PreservesFiniteColimits (sheafCompose (SmallEtale.topology B X.1 X.2)
+    PreservesFiniteColimits (sheafCompose (SmallEtale.topology B X.obj X.property)
       (ModuleCat.uliftFunctor.{r, u + 1} Λ)) := by
-  let J := SmallEtale.topology B X.1 X.2
+  let J := SmallEtale.topology B X.obj X.property
   let F := sheafCompose J (ModuleCat.uliftFunctor.{r, u + 1} Λ)
   let L := presheafToSheaf J (ModuleCat.{u + 1} Λ)
   let G := sheafToPresheaf J (ModuleCat.{u + 1} Λ)
   let e := sheafComposeNatIso J (ModuleCat.uliftFunctor.{r, u + 1} Λ)
     (sheafificationAdjunction J (ModuleCat.{u + 1} Λ))
     (sheafificationAdjunction J (ModuleCat.{max (u + 1) r} Λ))
-  have : PreservesFiniteColimits ((Functor.whiskeringRight (SmallEtale B X.1 X.2)ᵒᵖ
+  have : PreservesFiniteColimits ((Functor.whiskeringRight (SmallEtale B X.obj X.property)ᵒᵖ
       (ModuleCat.{u + 1} Λ) (ModuleCat.{max (u + 1) r} Λ)).obj
         (ModuleCat.uliftFunctor.{r, u + 1} Λ)) := ⟨fun _ _ _ ↦ inferInstance⟩
   have : PreservesFiniteColimits (L ⋙ F) := preservesFiniteColimits_of_natIso e
@@ -149,8 +152,8 @@ theorem preservesFiniteLimits_representationSheaf :
   have := preservesFiniteLimits_sheafCompose_uliftFunctor_smallEtale B X Λ
   change PreservesFiniteLimits
     (((finiteTypeLocallyConstantModuleSheafEquivalence B X x Λ).inverse ⋙ ObjectProperty.ι _) ⋙
-      (sheafCompose (SmallEtale.topology B X.1 X.2) (ModuleCat.uliftFunctor.{r, u + 1} Λ) ⋙
-        (@SmallEtale.sheafEquiv B X.1 X.2 (ModuleCat.{max (u + 1) r} Λ) _
+      (sheafCompose (SmallEtale.topology B X.obj X.property) (ModuleCat.uliftFunctor.{r, u + 1} Λ) ⋙
+        (@SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{max (u + 1) r} Λ) _
           (Stacks.EtaleCohomology.moduleCat_hasLimitsOfSize.{u, u, r, max (u + 1) r} Λ)).functor))
   exact Limits.comp_preservesFiniteLimits _ _
 
@@ -161,12 +164,12 @@ theorem preservesFiniteColimits_representationSheaf :
   have := preservesFiniteColimits_sheafCompose_uliftFunctor_smallEtale B X Λ
   change PreservesFiniteColimits
     (((finiteTypeLocallyConstantModuleSheafEquivalence B X x Λ).inverse ⋙ ObjectProperty.ι _) ⋙
-      (sheafCompose (SmallEtale.topology B X.1 X.2) (ModuleCat.uliftFunctor.{r, u + 1} Λ) ⋙
-        (@SmallEtale.sheafEquiv B X.1 X.2 (ModuleCat.{max (u + 1) r} Λ) _
+      (sheafCompose (SmallEtale.topology B X.obj X.property) (ModuleCat.uliftFunctor.{r, u + 1} Λ) ⋙
+        (@SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{max (u + 1) r} Λ) _
           (Stacks.EtaleCohomology.moduleCat_hasLimitsOfSize.{u, u, r, max (u + 1) r} Λ)).functor))
   exact Limits.comp_preservesFiniteColimits _ _
 
-variable {k : Type u} [Field k] (f : X.1 ⟶ Spec (.of k)) (K : Type u) [Field K] [Algebra k K]
+variable {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k)) (K : Type u) [Field K] [Algebra k K]
 
 /-- **`ρ ↦ ℱ_ρ|_{X_K}` preserves finite limits.** -/
 theorem preservesFiniteLimits_geometricRepresentationSheaf :

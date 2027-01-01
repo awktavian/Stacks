@@ -57,11 +57,11 @@ private structure SquareChart (i : Z ⟶ X) (i' : Z' ⟶ X') (g : X ⟶ X') wher
   /-- The affine open of the ambient scheme downstairs. -/
   target : X'.affineOpens
   /-- The chart is compatible with the ambient morphism. -/
-  le_preimage : source.1 ≤ g ⁻¹ᵁ target.1
+  le_preimage : source.val ≤ g ⁻¹ᵁ target.val
   /-- The immersion upstairs restricts to a closed immersion over the chart. -/
-  source_closed : IsClosedImmersion (i.resLE source.1 (i ⁻¹ᵁ source.1) le_rfl)
+  source_closed : IsClosedImmersion (i.resLE source.val (i ⁻¹ᵁ source.val) le_rfl)
   /-- The immersion downstairs restricts to a closed immersion over the chart. -/
-  target_closed : IsClosedImmersion (i'.resLE target.1 (i' ⁻¹ᵁ target.1) le_rfl)
+  target_closed : IsClosedImmersion (i'.resLE target.val (i' ⁻¹ᵁ target.val) le_rfl)
 
 /-- The affine model ideal of a chart is the kernel of the map on sections. -/
 private theorem affineModel_ideal_eq_chartIdeal (i : Z ⟶ X) (U : X.Opens) (hU : IsAffineOpen U)
@@ -75,7 +75,7 @@ private theorem affineModel_ideal_eq_chartIdeal (i : Z ⟶ X) (U : X.Opens) (hU 
 of the topology of `Z`. -/
 private theorem squareChart_isBasis (i : Z ⟶ X) (i' : Z' ⟶ X') (f : Z ⟶ Z') (g : X ⟶ X')
     [IsImmersion i] [IsImmersion i'] (comm : i ≫ g = f ≫ i') :
-    Opens.IsBasis (Set.range fun C : SquareChart i i' g => i ⁻¹ᵁ C.source.1) := by
+    Opens.IsBasis (Set.range fun C : SquareChart i i' g => i ⁻¹ᵁ C.source.val) := by
   rw [Opens.isBasis_iff_nbhd]
   intro O z hz
   have hb := X.isBasis_affineOpens.of_isInducing i.isEmbedding.isInducing
@@ -103,32 +103,33 @@ which `i'` restricts to a closed immersion, the square of rings of sections over
 preimages is a pushout. -/
 private theorem isPushout_appLE_of_chart (i : Z ⟶ X) (i' : Z' ⟶ X') (f : Z ⟶ Z') (g : X ⟶ X')
     (sq : IsPullback i f g i') (U : X.affineOpens) (V : X'.affineOpens)
-    (hUV : U.1 ≤ g ⁻¹ᵁ V.1)
-    (hcl : IsClosedImmersion (i'.resLE V.1 (i' ⁻¹ᵁ V.1) le_rfl)) :
-    IsPushout (g.appLE V.1 U.1 hUV) (i'.app V.1) (i.app U.1)
-      (f.appLE (i' ⁻¹ᵁ V.1) (i ⁻¹ᵁ U.1) (preimage_le_preimage_of_square sq.w U.1 V.1 hUV)) := by
-  let _ : IsClosedImmersion (i'.resLE V.1 (i' ⁻¹ᵁ V.1) le_rfl) := hcl
-  have hle := preimage_le_preimage_of_square sq.w U.1 V.1 hUV
-  have hsq := Scheme.Hom.isPullback_resLE sq (US := V.1) (UT := i' ⁻¹ᵁ V.1)
-    (UX := U.1) le_rfl hUV (UY := i ⁻¹ᵁ U.1) (by exact (inf_eq_left.mpr hle).symm)
-  have : IsAffine (i' ⁻¹ᵁ V.1).toScheme :=
-    isAffine_of_isAffineHom (i'.resLE V.1 (i' ⁻¹ᵁ V.1) le_rfl)
+    (hUV : U.val ≤ g ⁻¹ᵁ V.val)
+    (hcl : IsClosedImmersion (i'.resLE V.val (i' ⁻¹ᵁ V.val) le_rfl)) :
+    IsPushout (g.appLE V.val U.val hUV) (i'.app V.val) (i.app U.val)
+      (f.appLE (i' ⁻¹ᵁ V.val) (i ⁻¹ᵁ U.val)
+          (preimage_le_preimage_of_square sq.w U.val V.val hUV)) := by
+  let _ : IsClosedImmersion (i'.resLE V.val (i' ⁻¹ᵁ V.val) le_rfl) := hcl
+  have hle := preimage_le_preimage_of_square sq.w U.val V.val hUV
+  have hsq := Scheme.Hom.isPullback_resLE sq (US := V.val) (UT := i' ⁻¹ᵁ V.val)
+    (UX := U.val) le_rfl hUV (UY := i ⁻¹ᵁ U.val) (by exact (inf_eq_left.mpr hle).symm)
+  have : IsAffine (i' ⁻¹ᵁ V.val).toScheme :=
+    isAffine_of_isAffineHom (i'.resLE V.val (i' ⁻¹ᵁ V.val) le_rfl)
   have hr := isPushout_appTop_of_isPullback hsq
-  refine hr.of_iso V.1.topIso U.1.topIso (i' ⁻¹ᵁ V.1).topIso (i ⁻¹ᵁ U.1).topIso ?_ ?_ ?_ ?_
-  · exact (arrowResLEAppIso g V.1 U.1 hUV).hom.w.symm
+  refine hr.of_iso V.val.topIso U.val.topIso (i' ⁻¹ᵁ V.val).topIso (i ⁻¹ᵁ U.val).topIso ?_ ?_ ?_ ?_
+  · exact (arrowResLEAppIso g V.val U.val hUV).hom.w.symm
   · rw [← Scheme.Hom.appLE_eq_app]
-    exact (arrowResLEAppIso i' V.1 (i' ⁻¹ᵁ V.1) le_rfl).hom.w.symm
+    exact (arrowResLEAppIso i' V.val (i' ⁻¹ᵁ V.val) le_rfl).hom.w.symm
   · rw [← Scheme.Hom.appLE_eq_app]
-    exact (arrowResLEAppIso i U.1 (i ⁻¹ᵁ U.1) le_rfl).hom.w.symm
-  · exact (arrowResLEAppIso f (i' ⁻¹ᵁ V.1) (i ⁻¹ᵁ U.1) hle).hom.w.symm
+    exact (arrowResLEAppIso i U.val (i ⁻¹ᵁ U.val) le_rfl).hom.w.symm
+  · exact (arrowResLEAppIso f (i' ⁻¹ᵁ V.val) (i ⁻¹ᵁ U.val) hle).hom.w.symm
 
 /-- Over an affine chart of a cartesian square of immersions, the kernel ideal upstairs is the
 extension of the kernel ideal downstairs. -/
 private theorem chart_ker_eq (i : Z ⟶ X) (i' : Z' ⟶ X') (f : Z ⟶ Z') (g : X ⟶ X')
     [IsImmersion i] [IsImmersion i'] (sq : IsPullback i f g i') (C : SquareChart i i' g) :
-    RingHom.ker (i.app C.source.1).hom =
-      (RingHom.ker (i'.app C.target.1).hom).map
-        (g.appLE C.target.1 C.source.1 C.le_preimage).hom :=
+    RingHom.ker (i.app C.source.val).hom =
+      (RingHom.ker (i'.app C.target.val).hom).map
+        (g.appLE C.target.val C.source.val C.le_preimage).hom :=
   ker_eq_map_ker_of_pushout
     (isPushout_appLE_of_chart i i' f g sq C.source C.target C.le_preimage C.target_closed)
     (app_surjective_of_closedRestriction i' C.target C.target_closed)
@@ -230,7 +231,7 @@ private theorem cotangent_span_map {R S : Type u} [CommRing R] [CommRing S] (φ 
       intro hbI
       rw [show (⟨s • b, hbI⟩ : I) = s • (⟨b, hle hb⟩ : I) from Subtype.ext rfl, map_smul]
       exact Submodule.smul_mem _ s (ih (hle hb))
-  exact aux x (hI ▸ x.2) x.2
+  exact aux x (hI ▸ x.property) x.property
 
 /-! ### Generation over an affine chart -/
 
@@ -240,62 +241,62 @@ over `i'⁻¹V` is everything. -/
 private theorem chart_conormal_span (i : Z ⟶ X) (i' : Z' ⟶ X') (f : Z ⟶ Z') (g : X ⟶ X')
     [IsImmersion i] [IsImmersion i'] (sq : IsPullback i f g i') (C : SquareChart i i' g)
     (P : Submodule
-      ((structureSheafRing Z.toLocallyRingedSpace.toRingedSpace).obj.obj (op (i ⁻¹ᵁ C.source.1)))
-      ((conormalSheaf i.liftCoborder.toLRSHom.toShHom).val.obj (op (i ⁻¹ᵁ C.source.1))))
+      ((structureSheafRing Z.toLocallyRingedSpace.toRingedSpace).obj.obj (op (i ⁻¹ᵁ C.source.val)))
+      ((conormalSheaf i.liftCoborder.toLRSHom.toShHom).val.obj (op (i ⁻¹ᵁ C.source.val))))
     (hP : ∀ a : (conormalSheaf i'.liftCoborder.toLRSHom.toShHom).val.obj
-        (op (i' ⁻¹ᵁ C.target.1)),
+        (op (i' ⁻¹ᵁ C.target.val)),
       (conormalSheaf i.liftCoborder.toLRSHom.toShHom).val.map
-          (homOfLE (preimage_le_preimage_of_square sq.w C.source.1 C.target.1
+          (homOfLE (preimage_le_preimage_of_square sq.w C.source.val C.target.val
             C.le_preimage)).op
           (((modulePullbackPushforwardAdjunction f.toLRSHom.toShHom).homEquiv _ _
               (immersionConormalSheafMap i i' f g (toShHom_square sq.w))).val.app
-            (op (i' ⁻¹ᵁ C.target.1)) a) ∈ P) :
+            (op (i' ⁻¹ᵁ C.target.val)) a) ∈ P) :
     P = ⊤ := by
   classical
   obtain ⟨I, eZ, heZ⟩ :=
-    Conormal.exists_affineModel_of_resLE i C.source.1 C.source.2 C.source_closed
+    Conormal.exists_affineModel_of_resLE i C.source.val C.source.property C.source_closed
   obtain ⟨J, eW, heW⟩ :=
-    Conormal.exists_affineModel_of_resLE i' C.target.1 C.target.2 C.target_closed
-  have hker : I = J.map (g.appLE C.target.1 C.source.1 C.le_preimage).hom := by
-    rw [← affineModel_ideal_eq_chartIdeal i C.source.1 C.source.2 I eZ heZ,
-      ← affineModel_ideal_eq_chartIdeal i' C.target.1 C.target.2 J eW heW]
+    Conormal.exists_affineModel_of_resLE i' C.target.val C.target.property C.target_closed
+  have hker : I = J.map (g.appLE C.target.val C.source.val C.le_preimage).hom := by
+    rw [← affineModel_ideal_eq_chartIdeal i C.source.val C.source.property I eZ heZ,
+      ← affineModel_ideal_eq_chartIdeal i' C.target.val C.target.property J eW heW]
     exact chart_ker_eq i i' f g sq C
   have hmem : ∀ a : J,
-      (g.appLE C.target.1 C.source.1 C.le_preimage).hom (a : Γ(X', C.target.1)) ∈ I := by
+      (g.appLE C.target.val C.source.val C.le_preimage).hom (a : Γ(X', C.target.val)) ∈ I := by
     intro a
     rw [hker]
-    exact Ideal.mem_map_of_mem _ a.2
+    exact Ideal.mem_map_of_mem _ a.property
   let _inst : Module
-      ((structureSheafRing X.toLocallyRingedSpace.toRingedSpace).obj.obj (op C.source.1))
-      I.Cotangent := inferInstanceAs (Module Γ(X, C.source.1) I.Cotangent)
+      ((structureSheafRing X.toLocallyRingedSpace.toRingedSpace).obj.obj (op C.source.val))
+      I.Cotangent := inferInstanceAs (Module Γ(X, C.source.val) I.Cotangent)
   have hform := isInducedConormalSheafMap_immersionConormalSheafMap i i' f g sq.w
-    C.source.1 C.source.2 C.target.1 C.target.2 C.le_preimage I J eZ heZ eW heW
+    C.source.val C.source.property C.target.val C.target.property C.le_preimage I J eZ heZ eW heW
   let Q : Submodule
-      ((structureSheafRing X.toLocallyRingedSpace.toRingedSpace).obj.obj (op C.source.1))
+      ((structureSheafRing X.toLocallyRingedSpace.toRingedSpace).obj.obj (op C.source.val))
       (((modulePushforward i.toLRSHom.toShHom).obj
-        (conormalSheaf i.liftCoborder.toLRSHom.toShHom)).val.obj (op C.source.1)) :=
-    { carrier := fun w => w ∈ P
+        (conormalSheaf i.liftCoborder.toLRSHom.toShHom)).val.obj (op C.source.val)) :=
+    { carrier := {w | w ∈ P}
       add_mem' := fun hx hy => P.add_mem hx hy
       zero_mem' := P.zero_mem
       smul_mem' := fun c w hw => by
         rw [pushforward_smul_section i (conormalSheaf i.liftCoborder.toLRSHom.toShHom)
-          C.source.1 c w]
+          C.source.val c w]
         exact P.smul_mem _ hw }
-  set e := Stacks.Conormal.affineConormalIsoCotangent i C.source.1 C.source.2 I eZ heZ
+  set e := Stacks.Conormal.affineConormalIsoCotangent i C.source.val C.source.property I eZ heZ
   have hgen : ∀ a : J, I.toCotangent ⟨_, hmem a⟩ ∈ Submodule.comap e.inv.hom Q := fun a =>
     Submodule.mem_comap.mpr
       ((congrArg (fun w => w ∈ Q) (hform a ⟨_, hmem a⟩ rfl)).mp (hP _))
   have hle : Submodule.span ((structureSheafRing X.toLocallyRingedSpace.toRingedSpace).obj.obj
-        (op C.source.1))
+        (op C.source.val))
       (Set.range fun a : J => I.toCotangent ⟨_, hmem a⟩) ≤ Submodule.comap e.inv.hom Q :=
     Submodule.span_le.mpr (Set.range_subset_iff.mpr hgen)
   refine Submodule.eq_top_iff'.mpr fun y => ?_
   have hspan : e.hom.hom y ∈
       Submodule.span
-        ((structureSheafRing X.toLocallyRingedSpace.toRingedSpace).obj.obj (op C.source.1))
+        ((structureSheafRing X.toLocallyRingedSpace.toRingedSpace).obj.obj (op C.source.val))
         (Set.range fun a : J => I.toCotangent ⟨_, hmem a⟩) :=
     Submodule.eq_top_iff'.mp
-      (cotangent_span_map (g.appLE C.target.1 C.source.1 C.le_preimage).hom J I hker hmem)
+      (cotangent_span_map (g.appLE C.target.val C.source.val C.le_preimage).hom J I hker hmem)
       (e.hom.hom y)
   have hy := Submodule.mem_comap.mp (hle hspan)
   have hback := (ModuleCat.hom_comp_apply e.hom e.inv y).symm.trans
@@ -310,9 +311,9 @@ canonical map `f^* 𝒞_{Z'/X'} ⟶ 𝒞_{Z/X}` of conormal sheaves is an epimor
 theorem epi_immersionConormalSheafMap (i : Z ⟶ X) (i' : Z' ⟶ X') [IsImmersion i] [IsImmersion i']
     (f : Z ⟶ Z') (g : X ⟶ X') (sq : IsPullback i f g i') :
     Epi (immersionConormalSheafMap i i' f g (toShHom_square sq.w)) :=
-  epi_of_span_on_basis f _ (fun C : SquareChart i i' g => i ⁻¹ᵁ C.source.1)
-    (squareChart_isBasis i i' f g sq.w) (fun C => i' ⁻¹ᵁ C.target.1)
-    (fun C => preimage_le_preimage_of_square sq.w C.source.1 C.target.1 C.le_preimage)
+  epi_of_span_on_basis f _ (fun C : SquareChart i i' g => i ⁻¹ᵁ C.source.val)
+    (squareChart_isBasis i i' f g sq.w) (fun C => i' ⁻¹ᵁ C.target.val)
+    (fun C => preimage_le_preimage_of_square sq.w C.source.val C.target.val C.le_preimage)
     (fun C => chart_conormal_span i i' f g sq C _ (fun a => Submodule.subset_span ⟨a, rfl⟩))
 
 end Stacks.Immersion

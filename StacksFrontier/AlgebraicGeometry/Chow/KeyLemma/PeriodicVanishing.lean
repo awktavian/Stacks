@@ -97,7 +97,7 @@ theorem lsmul_mul_lsmul_eq_zero (a b : A) :
       LinearMap.lsmul A (A ⧸ Ideal.span ({a * b} : Set A)) b = 0 := by
   refine LinearMap.ext fun x => ?_
   obtain ⟨z, rfl⟩ := Ideal.Quotient.mk_surjective x
-  simp only [Module.End.mul_apply, LinearMap.lsmul_apply, LinearMap.zero_apply, Algebra.smul_def,
+  simp only [mul_apply_eq_comp, LinearMap.lsmul_apply, LinearMap.zero_apply, Algebra.smul_def,
     Ideal.Quotient.algebraMap_eq, ← map_mul, Ideal.Quotient.eq_zero_iff_mem]
   exact Ideal.mem_span_singleton.mpr ⟨z, by ring⟩
 

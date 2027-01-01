@@ -121,7 +121,7 @@ theorem isZero_continuousGroupCohomology_addLift_of_charZero.{s, t} (K Ω : Type
     [Field Ω] [Algebra K Ω] [IsGalois K Ω] [CharZero Ω] (q : ℕ) (hq : 0 < q) :
     IsZero (continuousGroupCohomology.{s, t} Gal(Ω/K) q
       (addContinuousGModuleLift.{s, t} K Ω)) := by
-  let : Module ℚ ((addContinuousGModuleLift.{s, t} K Ω).1.1.V) :=
+  let : Module ℚ ((addContinuousGModuleLift.{s, t} K Ω).obj.obj.V) :=
     inferInstanceAs (Module ℚ (ULift.{t} Ω))
   exact isZero_continuousGroupCohomology_of_module_rat.{s, t}
     Gal(Ω/K) (isProfiniteTop_galGroup K Ω) q hq (addContinuousGModuleLift.{s, t} K Ω)

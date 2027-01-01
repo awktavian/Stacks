@@ -56,23 +56,23 @@ lemma exists_compactOpen_covering_range {X Y : Scheme.{u}} (f : Y ⟶ X) [Compac
     ∃ U : X.Opens, IsCompact (U : Set X) ∧ U ≤ W ∧ Set.range f.base ⊆ U := by
   classical
   let A : Type _ := {V : X.affineOpens // (V : X.Opens) ≤ W}
-  have hcover : Set.range f.base ⊆ ⋃ a : A, (a.1.1 : Set X) := by
+  have hcover : Set.range f.base ⊆ ⋃ a : A, (a.val.val : Set X) := by
     rintro x ⟨y, rfl⟩
     obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVW⟩ :=
       X.isBasis_affineOpens.exists_subset_of_mem_open (hW ⟨y, rfl⟩) W.isOpen
     exact Set.mem_iUnion.2 ⟨⟨⟨V, hV⟩, hVW⟩, hxV⟩
   have hcompact : IsCompact (Set.range f.base) := isCompact_range f.continuous
-  obtain ⟨s, hs⟩ := hcompact.elim_finite_subcover (fun a : A => (a.1.1 : Set X))
-    (fun a => (a.1.1).isOpen) hcover
+  obtain ⟨s, hs⟩ := hcompact.elim_finite_subcover (fun a : A => (a.val.val : Set X))
+    (fun a => (a.val.val).isOpen) hcover
   let J := {a : A // a ∈ s}
-  let U : X.Opens := ⨆ a : J, (a.1.1 : X.Opens)
-  have hcoe : (U : Set X) = ⋃ a : J, (a.1.1 : Set X) := by
+  let U : X.Opens := ⨆ a : J, (a.val.val : X.Opens)
+  have hcoe : (U : Set X) = ⋃ a : J, (a.val.val : Set X) := by
     ext x
     simp [U, J, Set.mem_iUnion]
   refine ⟨U, ?_, ?_, ?_⟩
   · rw [hcoe]
-    exact isCompact_iUnion fun a => (a.1.1).2.isCompact
-  · exact iSup_le fun a => a.1.2
+    exact isCompact_iUnion fun a => (a.val.val).property.isCompact
+  · exact iSup_le fun a => a.val.property
   · intro x hx
     rw [hcoe]
     obtain ⟨a, hat, hax⟩ := Set.mem_iUnion₂.mp (hs hx)

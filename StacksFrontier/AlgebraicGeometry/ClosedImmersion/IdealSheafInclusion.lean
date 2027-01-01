@@ -61,8 +61,8 @@ section map `g.app U` is surjective. Then the ideal that `AlgebraicGeometry.Sche
 assigns to `g ⁻¹ᵁ U` is the image under `g.app U` of the ideal that
 `AlgebraicGeometry.Scheme.Hom.ker (f ≫ g)` assigns to `U`. -/
 theorem ker_ideal_preimage (f : Y ⟶ Z) (g : Z ⟶ X) [QuasiCompact g] (U : X.affineOpens)
-    (hU : IsAffineOpen (g ⁻¹ᵁ U.1)) (hg : Function.Surjective (g.app U.1).hom) :
-    f.ker.ideal ⟨g ⁻¹ᵁ U.1, hU⟩ = Ideal.map (g.app U.1).hom ((f ≫ g).ker.ideal U) := by
+    (hU : IsAffineOpen (g ⁻¹ᵁ U.val)) (hg : Function.Surjective (g.app U.val).hom) :
+    f.ker.ideal ⟨g ⁻¹ᵁ U.val, hU⟩ = Ideal.map (g.app U.val).hom ((f ≫ g).ker.ideal U) := by
   rw [Scheme.Hom.ker_comp, Scheme.IdealSheafData.ideal_map f.ker g U hU,
     Ideal.map_comap_of_surjective _ hg]
 
@@ -83,8 +83,8 @@ affine open `U ⊆ X`, the ideal that `AlgebraicGeometry.Scheme.Hom.ker` assigns
 `I.subschemeι ⁻¹ᵁ U` of the closed subscheme cut out by `I` is the image of `J.ideal U` under the
 quotient map `Γ(X, U) ⟶ Γ(𝒪_X/I, I.subschemeι ⁻¹ᵁ U)`. -/
 theorem ker_inclusion_ideal (h : I ≤ J) (U : X.affineOpens) :
-    (Scheme.IdealSheafData.inclusion h).ker.ideal ⟨I.subschemeι ⁻¹ᵁ U.1, U.2.preimage _⟩ =
-      Ideal.map (I.subschemeι.app U.1).hom (J.ideal U) := by
+    (Scheme.IdealSheafData.inclusion h).ker.ideal ⟨I.subschemeι ⁻¹ᵁ U.val, U.property.preimage _⟩ =
+      Ideal.map (I.subschemeι.app U.val).hom (J.ideal U) := by
   rw [ker_ideal_preimage _ I.subschemeι U _ (I.subschemeι_app_surjective U),
     Scheme.IdealSheafData.inclusion_subschemeι, Scheme.IdealSheafData.ker_subschemeι]
 
@@ -92,16 +92,16 @@ theorem ker_inclusion_ideal (h : I ≤ J) (U : X.affineOpens) :
 `AlgebraicGeometry.Scheme.IdealSheafData.inclusion` over the chart `I.subschemeι ⁻¹ᵁ U` has the
 image of `J.ideal U` as its kernel. -/
 theorem ker_app_inclusion (h : I ≤ J) (U : X.affineOpens) :
-    RingHom.ker ((Scheme.IdealSheafData.inclusion h).app (I.subschemeι ⁻¹ᵁ U.1)).hom =
-      Ideal.map (I.subschemeι.app U.1).hom (J.ideal U) :=
+    RingHom.ker ((Scheme.IdealSheafData.inclusion h).app (I.subschemeι ⁻¹ᵁ U.val)).hom =
+      Ideal.map (I.subschemeι.app U.val).hom (J.ideal U) :=
   (Scheme.Hom.ker_apply (Scheme.IdealSheafData.inclusion h)
-    ⟨I.subschemeι ⁻¹ᵁ U.1, U.2.preimage _⟩).symm.trans (ker_inclusion_ideal h U)
+    ⟨I.subschemeι ⁻¹ᵁ U.val, U.property.preimage _⟩).symm.trans (ker_inclusion_ideal h U)
 
 /-- The chart identification `Γ(𝒪_X/I, I.subschemeι ⁻¹ᵁ U) ≅ Γ(X, U) ⧸ I.ideal U` of
 `AlgebraicGeometry.Scheme.IdealSheafData.subschemeObjIso` turns the section map of
 `AlgebraicGeometry.Scheme.IdealSheafData.subschemeι` into the quotient map. -/
 theorem subschemeObjIso_hom_comp_subschemeι_app (I : X.IdealSheafData) (U : X.affineOpens) :
-    (I.subschemeObjIso U).hom.hom.comp (I.subschemeι.app U.1).hom =
+    (I.subschemeObjIso U).hom.hom.comp (I.subschemeι.app U.val).hom =
       Ideal.Quotient.mk (I.ideal U) := by
   rw [congrArg CommRingCat.Hom.hom (I.subschemeι_app U)]
   exact congrArg CommRingCat.Hom.hom
@@ -114,7 +114,7 @@ along the chart identification
 `Stacks.ClosedImmersion.ker_app_inclusion` is the image of `J.ideal U` in `Γ(X, U) ⧸ I.ideal U`. -/
 theorem map_ker_app_inclusion (h : I ≤ J) (U : X.affineOpens) :
     Ideal.map (I.subschemeObjIso U).hom.hom
-        (RingHom.ker ((Scheme.IdealSheafData.inclusion h).app (I.subschemeι ⁻¹ᵁ U.1)).hom) =
+        (RingHom.ker ((Scheme.IdealSheafData.inclusion h).app (I.subschemeι ⁻¹ᵁ U.val)).hom) =
       Ideal.map (Ideal.Quotient.mk (I.ideal U)) (J.ideal U) := by
   rw [ker_app_inclusion h U, Ideal.map_map, subschemeObjIso_hom_comp_subschemeι_app]
 
@@ -122,9 +122,9 @@ theorem map_ker_app_inclusion (h : I ≤ J) (U : X.affineOpens) :
 along the chart map `Γ(X, U) ⟶ Γ(𝒪_X/I, I.subschemeι ⁻¹ᵁ U)` of the ideal that the defining ideal
 sheaf of the inclusion assigns to the chart is `J.ideal U`. -/
 theorem comap_ker_inclusion_ideal (h : I ≤ J) (U : X.affineOpens) :
-    Ideal.comap (I.subschemeι.app U.1).hom
+    Ideal.comap (I.subschemeι.app U.val).hom
         ((Scheme.IdealSheafData.inclusion h).ker.ideal
-          ⟨I.subschemeι ⁻¹ᵁ U.1, U.2.preimage _⟩) = J.ideal U := by
+          ⟨I.subschemeι ⁻¹ᵁ U.val, U.property.preimage _⟩) = J.ideal U := by
   rw [ker_inclusion_ideal h U, Ideal.comap_map_of_surjective _ (I.subschemeι_app_surjective U),
     ← RingHom.ker_eq_comap_bot, I.ker_subschemeι_app U, sup_eq_left]
   exact Scheme.IdealSheafData.le_def.mp h U
@@ -138,9 +138,9 @@ intersection in that subscheme. On quasi-coherent ideal sheaves this says that t
 `J`. -/
 theorem bijOn_subschemeι_app_ideal_ker_inclusion {K : X.IdealSheafData} (hbot : I ⊓ J = ⊥)
     (hIK : I ≤ K) (hJK : J ≤ K) (hK : K ≤ I ⊔ J) (U : X.affineOpens) :
-    Set.BijOn (J.subschemeι.app U.1) (I.ideal U)
+    Set.BijOn (J.subschemeι.app U.val) (I.ideal U)
       ((Scheme.IdealSheafData.inclusion hJK).ker.ideal
-        ⟨J.subschemeι ⁻¹ᵁ U.1, U.2.preimage _⟩) := by
+        ⟨J.subschemeι ⁻¹ᵁ U.val, U.property.preimage _⟩) := by
   rw [ker_inclusion_ideal]
   refine ⟨fun a ha => Ideal.mem_map_of_mem _ (hIK U ha),
     fun a ha b hb hab => ?_, fun t ht => ?_⟩
@@ -154,7 +154,7 @@ theorem bijOn_subschemeι_app_ideal_ker_inclusion {K : X.IdealSheafData} (hbot :
       (J.subschemeι_app_surjective U)).mp ht
     obtain ⟨b, hb, c, hc, rfl⟩ := Submodule.mem_sup.mp (hK U hx)
     refine ⟨b, hb, ?_⟩
-    have hc0 : J.subschemeι.app U.1 c = 0 := by
+    have hc0 : J.subschemeι.app U.val c = 0 := by
       rw [← RingHom.mem_ker, J.ker_subschemeι_app U]
       exact hc
     rw [map_add, hc0, add_zero]

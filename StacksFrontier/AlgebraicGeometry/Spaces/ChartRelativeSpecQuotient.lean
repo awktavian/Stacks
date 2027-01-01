@@ -117,14 +117,14 @@ theorem whiskerLeft_yoneda_map_comp_pointsYonedaIso_hom {C : Type v} [Category.{
 section ToSpace
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (X : AlgebraicSpaces B S hS) (A : AlgebraSheaf.{u, u} B S hS X.1 X.2)
+    (X : AlgebraicSpaces B S hS) (A : AlgebraSheaf.{u, u} B S hS X.obj X.property)
     (hA : A.IsQuasicoherent)
 
 /-- **The morphism `\underline{Spec}_{V}(A|_V) ⟶ X` attached to an étale chart `V` of `X`**: the
 structure morphism over the chart, followed by the chart itself. -/
-def chartRelativeSpecSiteToSpace (V : SmallEtale B S hS X.1)
+def chartRelativeSpecSiteToSpace (V : SmallEtale B S hS X.obj)
     (hV : B.Contains (chartRelativeSpec B S hS X A hA V)) :
-    yoneda.obj (chartRelativeSpecSite B S hS X A hA V hV) ⟶ X.1 :=
+    yoneda.obj (chartRelativeSpecSite B S hS X A hA V hV) ⟶ X.obj :=
   yoneda.map (chartRelativeSpecSiteToChart B S hS X A hA V hV) ≫ V.obj.hom
 
 /-- **The morphisms to `X` attached to the charts are compatible with the morphisms of relative
@@ -133,7 +133,7 @@ spectra.**  This is what makes them descend to the quotient: the square of
 spectra a morphism over the morphism of charts, and a morphism of charts commutes with the two
 charts of `X`. -/
 theorem chartRelativeSpecSiteMap_comp_chartRelativeSpecSiteToSpace
-    {V' V : SmallEtale B S hS X.1} (h : V' ⟶ V)
+    {V' V : SmallEtale B S hS X.obj} (h : V' ⟶ V)
     (hV' : B.Contains (chartRelativeSpec B S hS X A hA V'))
     (hV : B.Contains (chartRelativeSpec B S hS X A hA V)) :
     yoneda.map (chartRelativeSpecSiteMap B S hS X A hA h hV' hV) ≫
@@ -151,10 +151,10 @@ end ToSpace
 section Quotient
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (X : AlgebraicSpaces B S hS) (A : AlgebraSheaf.{u, u} B S hS X.1 X.2)
-    (hA : A.IsQuasicoherent) {V' V₂ : SmallEtale B S hS X.1} (pr₁ pr₂ : V' ⟶ V₂)
-    (hsq : IsPullback (yoneda.map ((SmallEtale.toOver B S hS X.1).map pr₁))
-      (yoneda.map ((SmallEtale.toOver B S hS X.1).map pr₂)) V₂.obj.hom V₂.obj.hom)
+    (X : AlgebraicSpaces B S hS) (A : AlgebraSheaf.{u, u} B S hS X.obj X.property)
+    (hA : A.IsQuasicoherent) {V' V₂ : SmallEtale B S hS X.obj} (pr₁ pr₂ : V' ⟶ V₂)
+    (hsq : IsPullback (yoneda.map ((SmallEtale.toOver B S hS X.obj).map pr₁))
+      (yoneda.map ((SmallEtale.toOver B S hS X.obj).map pr₂)) V₂.obj.hom V₂.obj.hom)
     (hV' : B.Contains (chartRelativeSpec B S hS X A hA V'))
     (hV₂ : B.Contains (chartRelativeSpec B S hS X A hA V₂))
     (hV'' : B.Contains (chartRelativeSpec B S hS X A hA (Limits.pullback pr₁ pr₂)))
@@ -224,7 +224,7 @@ def chartRelativeSpecQuotientHom :
     (Stacks.Groupoids.quotientSheafDesc (BigFppfOver.topology B S hS) (Over.post B.inclusion)
       (relation B S hS (chartRelativeSpecSiteMap B S hS X A hA pr₂ hV' hV₂)
         (chartRelativeSpecSiteMap B S hS X A hA pr₁ hV' hV₂))
-      ⟨X.1, X.property.isSheaf⟩
+      ⟨X.obj, X.property.isSheaf⟩
       ((pointsYonedaIso (Over.post B.inclusion)
           (chartRelativeSpecSite B S hS X A hA V₂ hV₂)).hom ≫
         chartRelativeSpecSiteToSpace B S hS X A hA V₂ hV₂)
@@ -260,7 +260,7 @@ theorem chartRelativeSpecQuotientHom_unique
     (Over.post B.inclusion)
     (relation B S hS (chartRelativeSpecSiteMap B S hS X A hA pr₂ hV' hV₂)
       (chartRelativeSpecSiteMap B S hS X A hA pr₁ hV' hV₂))
-    ⟨X.1, X.property.isSheaf⟩
+    ⟨X.obj, X.property.isSheaf⟩
     ((pointsYonedaIso (Over.post B.inclusion)
         (chartRelativeSpecSite B S hS X A hA V₂ hV₂)).hom ≫
       chartRelativeSpecSiteToSpace B S hS X A hA V₂ hV₂)

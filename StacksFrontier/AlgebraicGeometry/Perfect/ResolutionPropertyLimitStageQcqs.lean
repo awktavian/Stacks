@@ -95,7 +95,7 @@ theorem exists_hasResolutionProperty_of_isLimit_of_quasiSeparated (hc : IsLimit 
   obtain ⟨fs, hfs⟩ := isCompact_univ.elim_finite_subcover
     (fun x : (D.obj i₀) => (W x : Set (D.obj i₀))) (fun x => (W x).isOpen)
     (fun x _ => Set.mem_iUnion.mpr ⟨x, hWmem x⟩)
-  set ξ : Fin fs.card → (D.obj i₀) := fun j => (fs.equivFin.symm j).1 with hξ
+  set ξ : Fin fs.card → (D.obj i₀) := fun j => (fs.equivFin.symm j).val with hξ
   set V : Fin fs.card → (D.obj i₀).Opens := fun j => W (ξ j) with hV
   have hVaff : ∀ j, IsAffineOpen (V j) := fun j => hWaff (ξ j)
   have hVcov : ⨆ j, V j = ⊤ := by

@@ -83,16 +83,16 @@ theorem exists_twoIso_cancelIteratedTwoFibreProduct
     (f : 𝒳 ⟶ 𝒴) {U V V' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (a : fibredCategory B S hS U ⟶ 𝒳) (b : fibredCategory B S hS V ⟶ 𝒴)
     (b' : fibredCategory B S hS V' ⟶ 𝒴) (h : U ⟶ V)
-    (η : (associatedMap B S hS h).1 ≫ b ≅ a ≫ f) :
+    (η : (associatedMap B S hS h).val ≫ b ≅ a ≫ f) :
     ∃ d : (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1}
             (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1} b' b).snd
-            (associatedMap B S hS h).1).pt ⟶
+            (associatedMap B S hS h).val).pt ⟶
           (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1}
             (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1} b' f).snd a).pt,
       Functor.IsEquivalence d.hom.toFunctor ∧
         Nonempty ((CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1}
               (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1} b' b).snd
-              (associatedMap B S hS h).1).fst ≫
+              (associatedMap B S hS h).val).fst ≫
             (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1} b' b).fst ≅
           d ≫ (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1}
               (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1} b' f).snd a).fst ≫
@@ -101,9 +101,9 @@ theorem exists_twoIso_cancelIteratedTwoFibreProduct
     CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1} b' f with hQdef
   set Nq : Bicategory.TwoCommSq b' b :=
     CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1} b' b with hNqdef
-  set Mq : Bicategory.TwoCommSq Nq.snd (associatedMap B S hS h).1 :=
+  set Mq : Bicategory.TwoCommSq Nq.snd (associatedMap B S hS h).val :=
     CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1} Nq.snd
-      (associatedMap B S hS h).1 with hMqdef
+      (associatedMap B S hS h).val with hMqdef
   set Dq : Bicategory.TwoCommSq Q.snd a :=
     CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1} Q.snd a with hDqdef
   -- the common target `V' ×_𝒴 U` of the two cancellations
@@ -131,7 +131,7 @@ theorem exists_twoIso_cancelIteratedTwoFibreProduct
           CatFiberedInGroupoids.homFunctor f).obj uu) :=
       (Functor.congr_obj hcf uu).symm
     rw [hbb]
-    show 𝒴.val.p.IsHomLift _ (𝟙 ((CatFiberedInGroupoids.homFunctor a ⋙
+    change 𝒴.val.p.IsHomLift _ (𝟙 ((CatFiberedInGroupoids.homFunctor a ⋙
       CatFiberedInGroupoids.homFunctor f).obj uu))
     infer_instance
   set cancD := TwoFibreProductOver.cancelSnd (fibredCategory B S hS V').val.p 𝒳.val.p 𝒴.val.p
@@ -142,7 +142,7 @@ theorem exists_twoIso_cancelIteratedTwoFibreProduct
   set cancM := TwoFibreProductOver.cancelSnd (fibredCategory B S hS V').val.p
     (fibredCategory B S hS V).val.p 𝒴.val.p (fibredCategory B S hS U).val.p
     (CatFiberedInGroupoids.homFunctor b') (CatFiberedInGroupoids.homFunctor b)
-    (CatFiberedInGroupoids.homFunctor (associatedMap B S hS h).1)
+    (CatFiberedInGroupoids.homFunctor (associatedMap B S hS h).val)
     (CatFiberedInGroupoids.homFunctor a ⋙ CatFiberedInGroupoids.homFunctor f)
     (CatFiberedInGroupoids.homFunctor_comp_p b)
     (CatFiberedInGroupoids.underlyingIso η) (fun x => η.hom.hom.isHomLift' x) with hcancMdef
@@ -156,7 +156,7 @@ theorem exists_twoIso_cancelIteratedTwoFibreProduct
     TwoFibreProductOver.cancelSnd_comp_structureFunctor (fibredCategory B S hS V').val.p
       (fibredCategory B S hS V).val.p 𝒴.val.p (fibredCategory B S hS U).val.p
       (CatFiberedInGroupoids.homFunctor b') (CatFiberedInGroupoids.homFunctor b)
-      (CatFiberedInGroupoids.homFunctor (associatedMap B S hS h).1)
+      (CatFiberedInGroupoids.homFunctor (associatedMap B S hS h).val)
       (CatFiberedInGroupoids.homFunctor a ⋙ CatFiberedInGroupoids.homFunctor f)
       (CatFiberedInGroupoids.homFunctor_comp_p b)
       (CatFiberedInGroupoids.underlyingIso η) (fun x => η.hom.hom.isHomLift' x)
@@ -175,14 +175,14 @@ theorem exists_twoIso_cancelIteratedTwoFibreProduct
   have hFDequiv : Functor.IsEquivalence FD :=
     (CategoryTheory.Equivalence.mk cancD FD ηD.symm εD).symm.isEquivalence_functor
   refine ⟨Bicategory.InducedBicategory.mkHom ⟨cancM ⋙ FD, hwc⟩, ?_, ?_⟩
-  · show Functor.IsEquivalence (cancM ⋙ FD)
+  · change Functor.IsEquivalence (cancM ⋙ FD)
     have h1 := TwoFibreProductOver.isEquivalence_cancelSnd (fibredCategory B S hS V').val.p
       (fibredCategory B S hS V).val.p 𝒴.val.p (fibredCategory B S hS U).val.p
       (CatFiberedInGroupoids.homFunctor b') (CatFiberedInGroupoids.homFunctor b)
-      (CatFiberedInGroupoids.homFunctor (associatedMap B S hS h).1)
+      (CatFiberedInGroupoids.homFunctor (associatedMap B S hS h).val)
       (CatFiberedInGroupoids.homFunctor a ⋙ CatFiberedInGroupoids.homFunctor f)
       (CatFiberedInGroupoids.homFunctor_comp_p b)
-      (CatFiberedInGroupoids.homFunctor_comp_p (associatedMap B S hS h).1)
+      (CatFiberedInGroupoids.homFunctor_comp_p (associatedMap B S hS h).val)
       (CatFiberedInGroupoids.underlyingIso η) (fun x => η.hom.hom.isHomLift' x)
     have h2 := hFDequiv
     infer_instance
@@ -209,13 +209,13 @@ theorem exists_twoIso_cancelIteratedTwoFibreProduct
       inv := Functor.whiskerLeft cancM (Functor.whiskerRight εD.hom fstT)
       hom_inv_id := by
         ext x
-        show fstT.map (εD.inv.app (cancM.obj x)) ≫
+        change fstT.map (εD.inv.app (cancM.obj x)) ≫
           fstT.map (εD.hom.app (cancM.obj x)) = _
         rw [← Functor.map_comp, Iso.inv_hom_id_app]
         exact fstT.map_id _
       inv_hom_id := by
         ext x
-        show fstT.map (εD.hom.app (cancM.obj x)) ≫
+        change fstT.map (εD.hom.app (cancM.obj x)) ≫
           fstT.map (εD.inv.app (cancM.obj x)) = _
         rw [← Functor.map_comp, Iso.hom_inv_id_app]
         exact fstT.map_id _ } hvert)⟩
@@ -236,13 +236,13 @@ theorem exists_smoothSurjective_twoIso_iteratedTwoFibreProduct
     (f : 𝒳 ⟶ 𝒴) {U V V' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (a : fibredCategory B S hS U ⟶ 𝒳) (b : fibredCategory B S hS V ⟶ 𝒴)
     (b' : fibredCategory B S hS V' ⟶ 𝒴) (h : U ⟶ V)
-    (η : (associatedMap B S hS h).1 ≫ b ≅ a ≫ f)
+    (η : (associatedMap B S hS h).val ≫ b ≅ a ≫ f)
     (ha : IsRelativelySmooth B S hS a)
     (hasurj : IsSurjectiveOnObjects B S hS (fibredCategory B S hS U).val.p 𝒳.val.p
       (CatFiberedInGroupoids.homFunctor a)) :
     ∃ (m : (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1}
               (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1} b' b).snd
-              (associatedMap B S hS h).1).pt ⟶
+              (associatedMap B S hS h).val).pt ⟶
             (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1} b' f).pt)
         (hm : IsRepresentableByAlgebraicSpaces B S hS m.hom),
       HasRelativeProperty.{u, u, u + 1, u} B S hS (Space.smoothMorphismProperty B S hS) m hm ∧
@@ -250,16 +250,16 @@ theorem exists_smoothSurjective_twoIso_iteratedTwoFibreProduct
           (Space.surjectiveMorphismProperty B S hS) m hm ∧
         Nonempty ((CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1}
               (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1} b' b).snd
-              (associatedMap B S hS h).1).fst ≫
+              (associatedMap B S hS h).val).fst ≫
             (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1} b' b).fst ≅
           m ≫ (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1} b' f).fst) := by
   set Q : Bicategory.TwoCommSq b' f :=
     CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1} b' f with hQdef
   set Nq : Bicategory.TwoCommSq b' b :=
     CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1} b' b with hNqdef
-  set Mq : Bicategory.TwoCommSq Nq.snd (associatedMap B S hS h).1 :=
+  set Mq : Bicategory.TwoCommSq Nq.snd (associatedMap B S hS h).val :=
     CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1} Nq.snd
-      (associatedMap B S hS h).1 with hMqdef
+      (associatedMap B S hS h).val with hMqdef
   set Dq : Bicategory.TwoCommSq Q.snd a :=
     CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1} Q.snd a with hDqdef
   have hDq : Bicategory.IsTwoFibreProduct Dq :=
@@ -283,7 +283,7 @@ theorem exists_smoothSurjective_twoIso_iteratedTwoFibreProduct
   obtain ⟨dMor, hdEquiv, hθ⟩ :=
     exists_twoIso_cancelIteratedTwoFibreProduct B S hS f a b b' h η
   have heD : ∀ (W₀ : BigFppfOver B S hS)
-      (y : BigFppfOver B W₀.left.1 W₀.left.2 ⥤ Q.pt.val.obj),
+      (y : BigFppfOver B W₀.left.obj W₀.left.property ⥤ Q.pt.val.obj),
       y ⋙ Q.pt.val.p = Over.map W₀.hom →
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map W₀.hom) Mq.pt.val.p Q.pt.val.p y

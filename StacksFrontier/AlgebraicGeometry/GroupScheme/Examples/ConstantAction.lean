@@ -84,7 +84,7 @@ def constantGroupSchemePoint (g : G) : 𝟙_ (Over S) ⟶ constantGroupSchemeObj
 private theorem lift_constantComponent_mul (g h : G) :
     lift (constantComponent G g) (constantComponent G h) ≫ μ[constantSchemeOverIntegersObj G] =
       constantComponent G (g * h) :=
-  (constantGroupSchemeStructure G).2 g h
+  (constantGroupSchemeStructure G).property g h
 
 /-- The summand of `G_{Spec ℤ}` indexed by `1` is its unit. -/
 private theorem constantComponent_one :

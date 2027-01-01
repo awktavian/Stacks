@@ -36,7 +36,6 @@ ideals `‚Ñê`. This file proves three properties of derived completeness along `‚
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry
 
 attribute [local instance] HasDerivedCategory.standard
-  AlgebraicGeometry.ProEtale.hasSheafify_proetale_addCommGrpCat_succ
   AlgebraicGeometry.ProEtale.wEqualsLocallyBijective_proetale_addCommGrpCat_succ
 
 universe u

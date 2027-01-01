@@ -56,7 +56,7 @@ private theorem local_stalk_dim_lt_two_of_open_singleton {Y : Scheme.{u}}
     exact hxy
   obtain ⟨p, hp⟩ := hxrange
   have hpV : p ∈ V := by
-    show f p ∈ U
+    change f p ∈ U
     rw [hp, hU]
     simp
   have hf_inj : Function.Injective f := f.isEmbedding.injective
@@ -102,46 +102,46 @@ theorem closedPoints_nonempty (X : Scheme.{u}) [IsLocallyNoetherian X] [Nonempty
     isAffineOpen_opensRange (X.affineCover.f (X.affineCover.idx x₀))
   let : IsNoetherianRing Γ(X, U) :=
     IsLocallyNoetherian.component_noetherian ⟨U, hUaff⟩
-  let : NoetherianSpace {y : X // y ∈ U.1} :=
+  let : NoetherianSpace {y : X // y ∈ U.carrier} :=
     noetherianSpace_of_isAffineOpen U hUaff
-  let : CompactSpace {y : X // y ∈ U.1} :=
+  let : CompactSpace {y : X // y ∈ U.carrier} :=
     TopologicalSpace.NoetherianSpace.compactSpace _
-  have hx₀U : x₀ ∈ U.1 := by
+  have hx₀U : x₀ ∈ U.carrier := by
     simpa [U] using X.affineCover.covers x₀
-  let : Nonempty {y : X // y ∈ U.1} := ⟨⟨x₀, hx₀U⟩⟩
+  let : Nonempty {y : X // y ∈ U.carrier} := ⟨⟨x₀, hx₀U⟩⟩
   obtain ⟨xU, -, hxUclosed⟩ :=
-    IsClosed.exists_closed_singleton (X := {y : X // y ∈ U.1}) isClosed_univ
+    IsClosed.exists_closed_singleton (X := {y : X // y ∈ U.carrier}) isClosed_univ
       Set.univ_nonempty
-  let x : X := xU.1
-  have hxU : x ∈ U.1 := xU.2
-  have hpre : (Subtype.val : {y : X // y ∈ U.1} → X) ⁻¹'
-      closure ({x} : Set X) = closure ({xU} : Set {y : X // y ∈ U.1}) := by
+  let x : X := xU.val
+  have hxU : x ∈ U.carrier := xU.property
+  have hpre : (Subtype.val : {y : X // y ∈ U.carrier} → X) ⁻¹'
+      closure ({x} : Set X) = closure ({xU} : Set {y : X // y ∈ U.carrier}) := by
     calc
-      (Subtype.val : {y : X // y ∈ U.1} → X) ⁻¹' closure ({x} : Set X) =
-          closure ((Subtype.val : {y : X // y ∈ U.1} → X) ⁻¹' ({x} : Set X)) :=
-        U.2.isOpenMap_subtype_val.preimage_closure_eq_closure_preimage
-          continuous_subtype_val _
-      _ = closure ({xU} : Set {y : X // y ∈ U.1}) := by
+      (Subtype.val : {y : X // y ∈ U.carrier} → X) ⁻¹' closure ({x} : Set X) =
+          closure ((Subtype.val : {y : X // y ∈ U.carrier} → X) ⁻¹' ({x} : Set X)) :=
+        U.is_open'.isOpenMap_subtypeVal.preimage_closure_eq_closure_preimage
+          continuous_subtypeVal _
+      _ = closure ({xU} : Set {y : X // y ∈ U.carrier}) := by
         congr 1
         ext y
-        show y.1 = xU.1 ↔ y = xU
+        change y.val = xU.val ↔ y = xU
         exact Subtype.ext_iff.symm
-  have hclosureInter : closure ({x} : Set X) ∩ U.1 = {x} := by
+  have hclosureInter : closure ({x} : Set X) ∩ U.carrier = {x} := by
     ext y
     constructor
     · rintro ⟨hyc, hyU⟩
-      have hy' : (⟨y, hyU⟩ : {y : X // y ∈ U.1}) ∈
-          closure ({xU} : Set {y : X // y ∈ U.1}) := by
-        have : (⟨y, hyU⟩ : {y : X // y ∈ U.1}) ∈
-            (Subtype.val : {y : X // y ∈ U.1} → X) ⁻¹'
+      have hy' : (⟨y, hyU⟩ : {y : X // y ∈ U.carrier}) ∈
+          closure ({xU} : Set {y : X // y ∈ U.carrier}) := by
+        have : (⟨y, hyU⟩ : {y : X // y ∈ U.carrier}) ∈
+            (Subtype.val : {y : X // y ∈ U.carrier} → X) ⁻¹'
             closure ({x} : Set X) := by
-          show (⟨y, hyU⟩ : {y : X // y ∈ U.1}).1 ∈ closure ({x} : Set X)
+          change (⟨y, hyU⟩ : {y : X // y ∈ U.carrier}).val ∈ closure ({x} : Set X)
           exact hyc
         exact hpre.symm ▸ this
-      have hy'' : (⟨y, hyU⟩ : {y : X // y ∈ U.1}) ∈
-          ({xU} : Set {y : X // y ∈ U.1}) := by
-        have heqClosure : closure ({xU} : Set {y : X // y ∈ U.1}) =
-            ({xU} : Set {y : X // y ∈ U.1}) :=
+      have hy'' : (⟨y, hyU⟩ : {y : X // y ∈ U.carrier}) ∈
+          ({xU} : Set {y : X // y ∈ U.carrier}) := by
+        have heqClosure : closure ({xU} : Set {y : X // y ∈ U.carrier}) =
+            ({xU} : Set {y : X // y ∈ U.carrier}) :=
           hxUclosed.closure_eq
         simpa only [heqClosure] using hy'
       have : (⟨y, hyU⟩ : U) = xU := Set.mem_singleton_iff.mp hy''
@@ -174,8 +174,8 @@ theorem closedPoints_nonempty (X : Scheme.{u}) [IsLocallyNoetherian X] [Nonempty
     ((isIrreducible_iff_irreducibleSpace).mp hsupportIrred)
   let : IsIntegral Y :=
     (isIntegral_iff_irreducibleSpace_and_isReduced Y).mpr ⟨inferInstance, inferInstance⟩
-  let UY : Set Y := i ⁻¹' U.1
-  have hUYopen : IsOpen UY := U.2.preimage i.continuous
+  let UY : Set Y := i ⁻¹' U.carrier
+  have hUYopen : IsOpen UY := U.is_open'.preimage i.continuous
   have hUY : UY = {xY} := by
     ext y
     constructor
@@ -184,7 +184,7 @@ theorem closedPoints_nonempty (X : Scheme.{u}) [IsLocallyNoetherian X] [Nonempty
       apply i.isEmbedding.injective
       have hycl : i y ∈ closure ({x} : Set X) := hrange ▸ ⟨y, rfl⟩
       have hyx : i y = x := by
-        have : i y ∈ closure ({x} : Set X) ∩ U.1 := ⟨hycl, hy⟩
+        have : i y ∈ closure ({x} : Set X) ∩ U.carrier := ⟨hycl, hy⟩
         have hmem : i y ∈ ({x} : Set X) :=
           (congrArg (fun s : Set X => i y ∈ s) hclosureInter).mp this
         exact Set.mem_singleton_iff.mp hmem
@@ -192,7 +192,7 @@ theorem closedPoints_nonempty (X : Scheme.{u}) [IsLocallyNoetherian X] [Nonempty
     · intro hy
       have hy' : y = xY := Set.mem_singleton_iff.mp hy
       subst y
-      show i xY ∈ U.1
+      change i xY ∈ U.carrier
       rw [hixY]
       exact hxU
   have hclosedSpecialization (y : X) (hxy : x ⤳ y) (hyx : y ≠ x) :
@@ -214,7 +214,7 @@ theorem closedPoints_nonempty (X : Scheme.{u}) [IsLocallyNoetherian X] [Nonempty
     let : PartialOrder Y := specializationOrder Y
     have hyz' : zY < yY := by
       apply lt_of_le_of_ne
-      · show yY ⤳ zY
+      · change yY ⤳ zY
         exact i.isEmbedding.isInducing.specializes_iff.mp (by simpa [hiyY, hizY] using hyz)
       · intro heq
         apply hzy
@@ -269,7 +269,7 @@ theorem nonempty_inter_closedPoints_of_isClosed (X : Scheme.{u}) [IsLocallyNoeth
   obtain ⟨y, hyclosed⟩ := closedPoints_nonempty Y
   refine ⟨i y, ?_, ?_⟩
   · simp [← hrange]
-  · show y ∈ i ⁻¹' closedPoints X
+  · change y ∈ i ⁻¹' closedPoints X
     rw [i.isClosedEmbedding.preimage_closedPoints]
     exact hyclosed
 

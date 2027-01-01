@@ -66,12 +66,12 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (M : Modules.{u, u} B S hS Y.1 Y.2)
+    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (M : Modules.{u, u} B S hS Y.obj Y.property)
 
 /-- **The chartwise transpose determines a morphism out of an inverse image of modules.**  It is
 the composite of the hom-set bijection of the Stacks 03D7 adjunction with the chart
 correspondence of Stacks 03LU for the direct image, both bijections. -/
-theorem injective_modulePullbackHomFMap (N : Modules.{u, u} B S hS X.1 X.2) :
+theorem injective_modulePullbackHomFMap (N : Modules.{u, u} B S hS X.obj X.property) :
     Function.Injective (modulePullbackHomFMap B S hS f M N) := fun _ _ h ↦
   ((modulePullbackAdjunction B S hS f).homEquiv M N).injective
     ((modulePushforwardHomEquiv B S hS f N M).injective h)
@@ -79,7 +79,7 @@ theorem injective_modulePullbackHomFMap (N : Modules.{u, u} B S hS X.1 X.2) :
 /-- The values of the chart component of the unit are the unit sections of
 `AlgebraicGeometry.Space.modulePullbackSectionGenerators`. -/
 theorem modulePullbackChartFMap_app_eq_unitSection
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom) (s : M.val.obj (op d.V)) :
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom) (s : M.val.obj (op d.V)) :
     (modulePullbackChartFMap B S hS f M).app d s =
       modulePullbackUnitSection B S hS f M d s :=
   modulePullbackHomFMap_app B S hS f M ((modulePullback B S hS f).obj M) (𝟙 _) d s
@@ -87,7 +87,7 @@ theorem modulePullbackChartFMap_app_eq_unitSection
 /-- The chart sections of `f^*M` belong to the spanning family of the chart component of the
 unit. -/
 theorem modulePullbackUnitSection_mem_moduleFMapSpanningSet
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom) (s : M.val.obj (op d.V)) :
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom) (s : M.val.obj (op d.V)) :
     modulePullbackUnitSection B S hS f M d s ∈
       moduleFMapSpanningSet B S hS f M ((modulePullback B S hS f).obj M)
         (modulePullbackChartFMap B S hS f M) (op d.U) :=
@@ -124,16 +124,17 @@ theorem epi_localSpan_modulePullbackChart_ι :
 
 No hypothesis on `M` is needed: `M` is not assumed quasi-coherent, nor of finite type, nor to
 have local generating sections. -/
-theorem spanSieve_modulePullbackChart_mem (W : SmallEtale B S hS X.1)
+theorem spanSieve_modulePullbackChart_mem (W : SmallEtale B S hS X.obj)
     (x : ((modulePullback B S hS f).obj M).val.obj (op W)) :
     Stacks.SheafOfModules.spanSieve ((modulePullback B S hS f).obj M)
         (moduleFMapSpanningSet B S hS f M ((modulePullback B S hS f).obj M)
           (modulePullbackChartFMap B S hS f M)) x ∈
-      SmallEtale.topology B S hS X.1 W := by
-  have h₁ : HasSheafify (smallEtaleRingedSite B S hS X.1 X.2).J AddCommGrpCat.{u} :=
-    inferInstanceAs (HasSheafify (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u})
-  have h₂ : (smallEtaleRingedSite B S hS X.1 X.2).J.WEqualsLocallyBijective AddCommGrpCat.{u} :=
-    inferInstanceAs ((SmallEtale.topology B S hS X.1).WEqualsLocallyBijective AddCommGrpCat.{u})
+      SmallEtale.topology B S hS X.obj W := by
+  have h₁ : HasSheafify (smallEtaleRingedSite B S hS X.obj X.property).J AddCommGrpCat.{u} :=
+    inferInstanceAs (HasSheafify (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u})
+  have h₂ : (smallEtaleRingedSite B S hS X.obj
+      X.property).J.WEqualsLocallyBijective AddCommGrpCat.{u} :=
+    inferInstanceAs ((SmallEtale.topology B S hS X.obj).WEqualsLocallyBijective AddCommGrpCat.{u})
   have := epi_localSpan_modulePullbackChart_ι B S hS f M
   exact Stacks.SheafOfModules.spanSieve_mem_of_epi_ι x
 

@@ -248,7 +248,7 @@ category `AlgebraicGeometry.Space.Modules`, whose structure ring sheaf is that o
 étale ringed *site*.  The two spellings of that category are definitionally equal, and
 reconciling them once here is what keeps the comparisons below from being reduced. -/
 theorem pushforwardModules_eq_modulePushforward' (f : X ⟶ Y) :
-    @Eq (Modules.{u, u} B S hS X.1 X.2 ⥤ Modules.{u, u} B S hS Y.1 Y.2)
+    @Eq (Modules.{u, u} B S hS X.obj X.property ⥤ Modules.{u, u} B S hS Y.obj Y.property)
       (smallEtaleRingedToposHom B S hS f).pushforwardModules (modulePushforward B S hS f) :=
   pushforwardModules_eq_modulePushforward B S hS f
 
@@ -375,7 +375,7 @@ splitting comparisons. -/
 theorem modulePullbackTriangle_inv_app_assoc
     {f : W ⟶ X} {g : X ⟶ Y} {p : Y ⟶ Z} {k : W ⟶ Y} {q : X ⟶ Z} {r : W ⟶ Z}
     (hk : f ≫ g = k) (hq : g ≫ p = q) (hr : f ≫ q = r) (hkr : k ≫ p = r)
-    (M : Modules.{u, u} B S hS Z.1 Z.2) :
+    (M : Modules.{u, u} B S hS Z.obj Z.property) :
     (modulePullback B S hS f).map ((modulePullbackTriangle B S hS hq).inv.app M) ≫
         (modulePullbackTriangle B S hS hr).inv.app M =
       (modulePullbackTriangle B S hS hk).inv.app ((modulePullback B S hS p).obj M) ≫

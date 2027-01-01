@@ -29,7 +29,10 @@ import StacksCore.Tactic.StacksAttribute
 
 Let `(A, 𝔪, κ)` be a two-dimensional Noetherian local domain, let `X` be the blowup of `Spec(A)`
 in `𝔪` and let `E ⊆ X` be the exceptional divisor. Then `E` is a proper curve over `κ`, and it is
-Cohen–Macaulay as soon as `X` is normal. This is clause (1) of [Stacks, Tag 0B63].
+Cohen–Macaulay as soon as `X` is normal. In Situation [Stacks, Tag 0B4W] the blowup is normal
+([Stacks, Tag 0B4Z]), and clause (1) of [Stacks, Tag 0B63] is assembled from these results in
+`ExceptionalCurveCohenMacaulay.lean`, beside this file in
+`StacksFrontier/AlgebraicGeometry/ResolutionOfSurfaces/RationalSingularities/`.
 
 ## Main definitions
 
@@ -52,7 +55,8 @@ The centre of the blowup is the closed point `Spec(κ) ⟶ Spec(A)`, which is
 The morphism `E ⟶ Spec(κ)` is `AlgebraicGeometry.exceptionalDivisorToCentre`: the composite
 `E ⟶ X ⟶ Spec(A)` kills the ideal of the centre, so it factors through the closed immersion
 cutting the centre out. `Stacks.Blowup.exceptionalToCentre` is the same construction for the
-parallel blowup `Stacks.Blowup.blowUp` of `StacksFrontier/AlgebraicGeometry/Blowup/ReesSheafData.lean`,
+parallel blowup `Stacks.Blowup.blowUp` of
+`StacksFrontier/AlgebraicGeometry/Blowup/ReesSheafData.lean`,
 which is a different scheme from `AlgebraicGeometry.blowUp` and is not identified with it
 anywhere, so it cannot be used with the properness, integrality and effective-Cartier results
 about the latter.
@@ -67,14 +71,14 @@ a point of `E` lying over the closed point has codimension two in `X`, whereas t
 of its irreducible component in `E` has codimension one by [Stacks, Tag 0BCN]; the two are
 therefore distinct and give a chain of length one.
 
-**One hypothesis is carried: `hnormal`.** It is the conclusion of [Stacks, Tag 0B4Z] — the blowup
-of a rational surface singularity in its maximal ideal is normal — which this development does
-not have. `StacksFrontier/AlgebraicGeometry/Surfaces/BlowUpNormality.lean` reduces it to integral
-closedness of each affine blowup algebra `A[𝔪/a]` but does not discharge that, and the source's
-proof of Tag 0B4Z runs through [Stacks, Tag 0B4Y], which is absent as well. Normality is the only
-input to Cohen–Macaulayness beyond the dimension: Serre's criterion [Stacks, Tag 0B3S] gives
-`(S₁)` for an effective Cartier divisor on a normal scheme, and in dimension at most one `(S₁)`
-is Cohen–Macaulayness.
+`AlgebraicGeometry.isCohenMacaulay_exceptionalDivisor_residuePoint` takes the normality of the
+blowup as the hypothesis `hnormal`, because it is stated for any two-dimensional Noetherian local
+domain. In Situation [Stacks, Tag 0B4W] that normality is [Stacks, Tag 0B4Z],
+`AlgebraicGeometry.isNormal_blowUp_maximalIdeal_rationalSingularitySituation` in
+`StacksFrontier/AlgebraicGeometry/ResolutionOfSurfaces/RationalSingularities/BlowUpNormal.lean`.
+Normality is the only input to Cohen–Macaulayness beyond the dimension: Serre's criterion
+[Stacks, Tag 0B3S] gives `(S₁)` for an effective Cartier divisor on a normal scheme, and in
+dimension at most one `(S₁)` is Cohen–Macaulayness.
 
 ## References
 
@@ -152,7 +156,7 @@ theorem supportSet_ker_residuePoint :
       (Ideal.comap (Scheme.ΓSpecIso (.of A)).hom.hom (IsLocalRing.maximalIdeal A)) =
       IsLocalRing.maximalIdeal A := by
     rw [Ideal.comap_comap, hid, Ideal.comap_id]
-  show ((residuePoint A).ker.support : Set (Spec (.of A))) = _
+  change ((residuePoint A).ker.support : Set (Spec (.of A))) = _
   rw [ker_residuePoint, Scheme.IdealSheafData.coe_support_ofIdealTop, Spec_zeroLocus,
     ← Ideal.coe_comap, hcomp]
   refine Set.eq_singleton_iff_unique_mem.2 ⟨(PrimeSpectrum.mem_zeroLocus _ _).2 (le_refl _),
@@ -222,7 +226,7 @@ private theorem dim_le_one_of_lt_two {d : WithBot ℕ∞} (hd : d < 2) : d ≤ 1
 /-- The local dimension at a point is at most the global dimension. -/
 private theorem topologicalKrullDimAt_le_global {Y : Type*} [TopologicalSpace Y] (y : Y) :
     topologicalKrullDimAt Y y ≤ topologicalKrullDim Y := by
-  show (⨅ U : {U : Set Y // y ∈ U ∧ IsOpen U}, topologicalKrullDim (↥U.1)) ≤ _
+  change (⨅ U : {U : Set Y // y ∈ U ∧ IsOpen U}, topologicalKrullDim (↥U.val)) ≤ _
   exact (iInf_le _ ⟨Set.univ, ⟨Set.mem_univ y, isOpen_univ⟩⟩).trans
     (topologicalKrullDim_subspace_le Y Set.univ)
 
@@ -241,8 +245,8 @@ private theorem ringKrullDim_stalk_ge_two_of_specialization_chain
     2 ≤ ringKrullDim (X.presheaf.stalk x₂) := by
   obtain ⟨U, hU, hx₂U, -⟩ :=
     exists_isAffineOpen_mem_and_subset (show x₂ ∈ (⊤ : X.Opens) from trivial)
-  have hx₁U : x₁ ∈ U := (specializes_iff_forall_open.mp h₁₂) U U.2 hx₂U
-  have hx₀U : x₀ ∈ U := (specializes_iff_forall_open.mp h₀₁) U U.2 hx₁U
+  have hx₁U : x₁ ∈ U := (specializes_iff_forall_open.mp h₁₂) U U.is_open' hx₂U
+  have hx₀U : x₀ ∈ U := (specializes_iff_forall_open.mp h₀₁) U U.is_open' hx₁U
   let p₀ := hU.primeIdealOf ⟨x₀, hx₀U⟩
   let p₁ := hU.primeIdealOf ⟨x₁, hx₁U⟩
   let p₂ := hU.primeIdealOf ⟨x₂, hx₂U⟩
@@ -297,7 +301,7 @@ theorem topologicalKrullDim_exceptionalDivisor_residuePoint (A : Type u) [CommRi
   have hIne : I ≠ ⊥ := ker_residuePoint_ne_bot A hdim
   have : IsIntegral (blowUp I) := isIntegral_blowUp I hIne
   have hgenU : genericPoint (Spec (.of A)) ∈ U := by
-    show genericPoint (Spec (.of A)) ∉ I.supportSet
+    change genericPoint (Spec (.of A)) ∉ I.supportSet
     rw [hsupport]
     exact fun h => hgenNe h
   have hIso : IsIso (f ∣_ U) := isIso_blowUp_restrict_compl_support I
@@ -325,11 +329,11 @@ theorem topologicalKrullDim_exceptionalDivisor_residuePoint (A : Type u) [CommRi
     let z : V.toScheme := genericPoint V.toScheme
     have hstalkV : IsIso ((f ∣_ U).stalkMap z) :=
       ((isIso_iff_isIso_stalkMap (f ∣_ U)).mp hIso).2 _
-    have hstalkAt : IsIso (f.stalkMap z.1) := by
+    have hstalkAt : IsIso (f.stalkMap z.val) := by
       rw [← Arrow.isIso_iff_isIso_of_isIso (morphismRestrictStalkMap f U z).hom]
       exact hstalkV
-    have hz : z.1 = genericPoint (blowUp I) := by
-      show V.ι (genericPoint V.toScheme) = _
+    have hz : z.val = genericPoint (blowUp I) := by
+      change V.ι (genericPoint V.toScheme) = _
       exact hgenVeq
     exact hz ▸ hstalkAt
   have : IsIso (CommRingCat.ofHom (dominantFunctionFieldMap f)) := by
@@ -417,7 +421,7 @@ theorem topologicalKrullDim_exceptionalDivisor_residuePoint (A : Type u) [CommRi
     rw [hcLast] at hstep
     simpa [b, hcLen] using hstep
   have hbU : b ∈ U := by
-    show b ∉ I.supportSet
+    change b ∉ I.supportSet
     rw [hsupport]
     exact fun h => ne_of_lt hbClosed h
   let y : blowUp I := V.ι (((f ∣_ U).homeomorph).symm ⟨b, hbU⟩)
@@ -454,7 +458,7 @@ theorem topologicalKrullDim_exceptionalDivisor_residuePoint (A : Type u) [CommRi
     ringKrullDim_stalk_ge_two_of_specialization_chain hgenericY hyx hneGenericY hneyx
   have hxSupport : x ∈ ((exceptionalIdeal I).support : Set (blowUp I)) := by
     rw [show exceptionalIdeal I = I.comap f from rfl, Scheme.IdealSheafData.support_comap]
-    show f x ∈ I.supportSet
+    change f x ∈ I.supportSet
     rw [hsupport]
     exact hfx
   have hxRange : x ∈ Set.range (exceptionalIdeal I).subschemeι := by
@@ -516,11 +520,14 @@ private theorem sheafHasPropertySk_one_of_hasPropertySk_one (X : Scheme.{u})
   exact hx
 
 open Stacks.Blowup in
-/-- **[Stacks, Tag 0B63] clause (1), Cohen–Macaulayness.** The exceptional divisor of the blowup
-of the spectrum of a two-dimensional Noetherian local domain in its maximal ideal is
-Cohen–Macaulay, provided the blowup is normal. -/
-@[stacks 0B63 "clause (1): the exceptional curve is Cohen–Macaulay; its normality input, \
-Tag 0B4Z, is the hypothesis hnormal"]
+/-- The exceptional divisor of the blowup of the spectrum of a two-dimensional Noetherian local
+domain in its maximal ideal is Cohen–Macaulay whenever the blowup is normal.
+
+In Situation [Stacks, Tag 0B4W] the blowup is normal by [Stacks, Tag 0B4Z]
+(`AlgebraicGeometry.isNormal_blowUp_maximalIdeal_rationalSingularitySituation`), and clause (1)
+of [Stacks, Tag 0B63] in full is
+`AlgebraicGeometry.isProper_and_topologicalKrullDim_eq_one_and_isCohenMacaulay_exceptionalDivisor`.
+-/
 theorem isCohenMacaulay_exceptionalDivisor_residuePoint (A : Type u) [CommRing A]
     [IsLocalRing A] [IsDomain A] [IsNoetherianRing A] (hdim : ringKrullDim A = 2)
     (hnormal : IsNormal (blowUp (residuePoint A).ker)) :

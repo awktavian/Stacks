@@ -61,8 +61,6 @@ namespace Stacks.AlgebraicGeometry.ProjSheafFunctoriality
 universe u w t t' t''
 
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local instance_reducible] ProjectiveSpectrum.top
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 variable {S M : Type u} {σ : Type w} {τ : Type t}
   [CommRing S] [AddCommGroup M] [Module S M]
@@ -70,11 +68,12 @@ variable {S M : Type u} {σ : Type w} {τ : Type t}
   [SetLike τ M] [AddSubgroupClass τ M] (𝒨 : ℤ → τ) [Decomposition 𝒨]
   [SetLike.GradedSMul 𝒮 𝒨]
 
+omit [AddCommGroup M] [AddSubgroupClass τ M] in
 /-- A degree-zero element of `M` is homogeneous of degree `0 • d`, which is the degree in which
 the standard-open fraction with denominator `f ^ 0` has its numerator. -/
 theorem mem_zero_nsmul (𝒨 : ℤ → τ) (d : ℕ) (m : 𝒨 0) :
     (m : M) ∈ 𝒨 ((0 : ℕ) • (d : ℤ)) := by
-  simpa only [zero_smul] using m.2
+  simpa only [zero_smul] using m.property
 
 /-- **[Stacks, Tag 01M7].** Let `S` be a graded ring, let `M` be a graded `S`-module and let `M̃`
 be the sheaf of `𝒪_{Proj(S)}`-modules associated to `M`. Then all of the following hold.
@@ -145,9 +144,9 @@ theorem sections_restriction_stalks_functorial_exact :
           ProjStalkGlobalSections.associatedModuleSheafStalk 𝒮 𝒨 x ≃ₗ[
               (ProjectiveSpectrum.Proj.structureSheaf 𝒮).presheaf.stalk x]
             ProjStalkGlobalSections.degreeZeroModuleAt 𝒮 𝒨 x)) ∧
-      Nonempty (𝒮 0 →+* (ProjectiveSpectrum.Proj.structureSheaf 𝒮).1.obj (op ⊤)) ∧
+      Nonempty (𝒮 0 →+* (ProjectiveSpectrum.Proj.structureSheaf 𝒮).obj.obj (op ⊤)) ∧
       (∀ (f : S) (a : 𝒮 0),
-        (ProjectiveSpectrum.Proj.structureSheaf 𝒮).1.map (homOfLE le_top).op
+        (ProjectiveSpectrum.Proj.structureSheaf 𝒮).obj.map (homOfLE le_top).op
             (ProjStalkGlobalSections.degreeZeroRingToGlobalSections 𝒮 a) =
           (ProjectiveSpectrum.Proj.awayToSection 𝒮 f).hom
             (HomogeneousLocalization.fromZeroRingHom 𝒮 (Submonoid.powers f) a)) ∧
@@ -164,14 +163,14 @@ theorem sections_restriction_stalks_functorial_exact :
         ProjectiveSpectrum.Proj.associatedModuleSheafStandardOpenEquiv 𝒮 𝒨 hf hd
             ((ProjectiveSpectrum.Proj.associatedModuleSheaf 𝒮 𝒨).val.map (homOfLE le_top).op
               (ProjStalkGlobalSections.degreeZeroToGlobalSections 𝒮 𝒨 m)) =
-          ProjectiveSpectrum.Proj.degreeZeroFraction 𝒮 𝒨 hf 0 m.1 (mem_zero_nsmul 𝒨 d m)) ∧
+          ProjectiveSpectrum.Proj.degreeZeroFraction 𝒮 𝒨 hf 0 m.val (mem_zero_nsmul 𝒨 d m)) ∧
       (∀ (x : ProjectiveSpectrum.top 𝒮) (m : 𝒨 0),
         ((ProjStalkGlobalSections.associatedModuleSheafStalkEquiv 𝒮 𝒨 x
               (ProjStalkGlobalSections.associatedModuleSheafGerm 𝒮 𝒨 x ⊤ trivial
                 (ProjStalkGlobalSections.degreeZeroToGlobalSections 𝒮 𝒨 m)) :
             ProjStalkGlobalSections.degreeZeroModuleAt 𝒮 𝒨 x) :
               ProjectiveSpectrum.Proj.ModuleFiber (M := M) 𝒮 x) =
-          LocalizedModule.mk m.1 (1 : x.asHomogeneousIdeal.toIdeal.primeCompl)) ∧
+          LocalizedModule.mk m.val (1 : x.asHomogeneousIdeal.toIdeal.primeCompl)) ∧
       (associatedModuleSheafMap 𝒮 𝒨 𝒨 (LinearMap.id : M →ₗ[S] M) (fun _ _ hm => hm) = 𝟙 _) ∧
       (∀ (N : Type u) [AddCommGroup N] [Module S N] {υ : Type t'} [SetLike υ N]
           [AddSubgroupClass υ N] (𝒩 : ℤ → υ) [Decomposition 𝒩] [SetLike.GradedSMul 𝒮 𝒩]
@@ -206,7 +205,7 @@ theorem sections_restriction_stalks_functorial_exact :
             (associatedModuleSheafMap 𝒮 𝒨 𝒩 φ hφ).val.app (op ⊤)
                 (ProjStalkGlobalSections.degreeZeroToGlobalSections 𝒮 𝒨 m) =
               ProjStalkGlobalSections.degreeZeroToGlobalSections 𝒮 𝒩
-                ⟨φ m.1, hφ 0 m.1 m.2⟩)) ∧
+                ⟨φ m.val, hφ 0 m.val m.property⟩)) ∧
       (∀ {X Y Z : GradedModuleCat.{u, u, w} 𝒮} (α : X ⟶ Y) (β : Y ⟶ Z),
         Function.Injective α.toLinearMap → Function.Surjective β.toLinearMap →
         ∀ hexact : Function.Exact α.toLinearMap β.toLinearMap,

@@ -52,17 +52,19 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- The fibre at a geometric point of an `𝒪_X`-module, as a module over the stalk of the
 structure sheaf: the functor Stacks 05V5 is stated for. -/
-abbrev moduleFiber (X : AlgebraicSpaces B S hS) (x : GeometricPoint B S hS X.1) :
-    Modules.{u, u} B S hS X.1 X.2 ⥤
-      ModuleCat.{u} (((etaleSitePoint B S hS X.1 x X.2).presheafFiber
+abbrev moduleFiber (X : AlgebraicSpaces B S hS) (x : GeometricPoint B S hS X.obj) :
+    Modules.{u, u} B S hS X.obj X.property ⥤
+      ModuleCat.{u} (((etaleSitePoint B S hS X.obj x X.property).presheafFiber
         (A := CommRingCat.{u})).obj (smallEtaleRingedTopos B S hS X).O.obj) :=
-  Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS X.1 x X.2)
+  Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS X.obj x X.property)
     (smallEtaleRingedTopos B S hS X).O
 
 /-- **Fibres at geometric points detect isomorphisms of `𝒪_X`-modules.** -/
-theorem isIso_of_isIso_fiber (X : AlgebraicSpaces B S hS) {M N : Modules.{u, u} B S hS X.1 X.2}
+theorem isIso_of_isIso_fiber (X : AlgebraicSpaces B S
+    hS) {M N : Modules.{u, u} B S hS X.obj X.property}
     (φ : M ⟶ N) (h : ∀ x, IsIso ((moduleFiber B S hS X x).map φ)) : IsIso φ :=
-  isIso_of_isIso_geometricModuleStalk B S hS X.1 X.2 (structureRingSheafOfSite B S hS X.1 X.2) φ
+  isIso_of_isIso_geometricModuleStalk B S hS X.obj X.property (structureRingSheafOfSite B S hS X.obj
+      X.property) φ
     fun x => isIso_sheafModuleFiber_map_of_isIso_moduleStalkFunctor_map B S hS x φ (h x)
 
 variable {B S hS} {X X' : AlgebraicSpaces B S hS}
@@ -71,7 +73,7 @@ variable {B S hS} {X X' : AlgebraicSpaces B S hS}
 homomorphism `(𝒪_X)_{φ ∘ x̄} ⟶ (𝒪_{X'})_{x̄}` of structure-sheaf stalks along which Stacks 05V5
 extends scalars is faithfully flat as soon as `φ` is flat at the image of `x̄`. -/
 theorem faithfullyFlat_smallEtaleStalkPullbackRingMap_of_isFlatAt (φ : X' ⟶ X)
-    (x : GeometricPoint B S hS X'.1) (hφ : IsFlatAt B S hS φ.hom x.image) :
+    (x : GeometricPoint B S hS X'.obj) (hφ : IsFlatAt B S hS φ.hom x.image) :
     (smallEtaleStalkPullbackRingMap B S hS φ x).FaithfullyFlat := by
   have hcomp : ((pointStalkRingEquiv B S hS X' x).toRingHom.comp
       (smallEtaleStalkPullbackRingMap B S hS φ x)).FaithfullyFlat := by
@@ -79,7 +81,7 @@ theorem faithfullyFlat_smallEtaleStalkPullbackRingMap_of_isFlatAt (φ : X' ⟶ X
     exact RingHom.FaithfullyFlat.comp
       (RingHom.FaithfullyFlat.of_bijective
         (pointStalkRingEquiv B S hS X (geometricPointMap φ.hom x)).bijective)
-      (faithfullyFlat_etaleLocalRingMap_of_isFlatAt B S hS X'.2 X.2 φ.hom x hφ)
+      (faithfullyFlat_etaleLocalRingMap_of_isFlatAt B S hS X'.property X.property φ.hom x hφ)
   have heq : (pointStalkRingEquiv B S hS X' x).symm.toRingHom.comp
         ((pointStalkRingEquiv B S hS X' x).toRingHom.comp
           (smallEtaleStalkPullbackRingMap B S hS φ x)) =
@@ -92,8 +94,8 @@ theorem faithfullyFlat_smallEtaleStalkPullbackRingMap_of_isFlatAt (φ : X' ⟶ X
 /-- **A map of modules whose pullback is invertible on the fibre at a point of flatness is
 invertible on the fibre at the image point.**  By Stacks 05V5 the first fibre map is the base
 change of the second along the homomorphism of stalk rings, which is faithfully flat. -/
-theorem isIso_fiber_of_isIso_fiber_modulePullback (φ : X' ⟶ X) (x : GeometricPoint B S hS X'.1)
-    (hφ : IsFlatAt B S hS φ.hom x.image) {M N : Modules.{u, u} B S hS X.1 X.2} (v : M ⟶ N)
+theorem isIso_fiber_of_isIso_fiber_modulePullback (φ : X' ⟶ X) (x : GeometricPoint B S hS X'.obj)
+    (hφ : IsFlatAt B S hS φ.hom x.image) {M N : Modules.{u, u} B S hS X.obj X.property} (v : M ⟶ N)
     (h : IsIso ((moduleFiber B S hS X' x).map ((modulePullback B S hS φ).map v))) :
     IsIso ((moduleFiber B S hS X (geometricPointMap φ.hom x)).map v) := by
   have hff := faithfullyFlat_smallEtaleStalkPullbackRingMap_of_isFlatAt φ x hφ
@@ -110,7 +112,7 @@ theorem isIso_fiber_of_isIso_fiber_modulePullback (φ : X' ⟶ X) (x : Geometric
 
 /-- An étale morphism is flat at every point. -/
 theorem isFlatAt_of_isEtale (φ : X' ⟶ X) (hφ : IsEtale B S hS φ.hom)
-    (x : points B S hS X'.1) : IsFlatAt B S hS φ.hom x :=
+    (x : points B S hS X'.obj) : IsFlatAt B S hS φ.hom x :=
   isFlatAt_of_isFlat B S hS φ.hom (isFlat_of_isEtale B S hS hφ) x
 
 variable (B S hS) in

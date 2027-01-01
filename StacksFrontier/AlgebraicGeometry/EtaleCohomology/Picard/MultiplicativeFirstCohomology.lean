@@ -47,6 +47,12 @@ coefficient universe of `𝐆_m` are arbitrary: `H¹` does not depend on the coe
 (`Stacks.Sheaves.UniverseLift.sheafHOneAddEquiv`).
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+
+attribute [local instance] AlgebraicGeometry.SmallEtale.addCommGroupPicardGroupSmallEtaleRingedSite
+attribute [local instance] AlgebraicGeometry.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite Stacks.Cohomology.Torsors.Generators
@@ -90,24 +96,11 @@ namespace AlgebraicGeometry.SmallEtale
 
 variable (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- Abelian sheaves on the small étale ringed site of `S`, with coefficients at the universe of the
-structure rings, form a Grothendieck abelian category: the site is essentially small. -/
-instance isGrothendieckAbelian_sheaf_smallEtaleRingedSite :
-    IsGrothendieckAbelian.{u} (Sheaf (smallEtaleRingedSite B S hS).J AddCommGrpCat.{u}) :=
-  haveI := smallEtaleRingedSite_essentiallySmall B S hS
-  Sheaf.isGrothendieckAbelian_of_essentiallySmall.{u} _ _
-
 /-- The `Ext` groups of abelian sheaves on the small étale ringed site of `S` live in the universe
 `u + 1` of the objects of the site. -/
 instance hasExt_sheaf_smallEtaleRingedSite :
     HasExt.{u + 1} (Sheaf (smallEtaleRingedSite B S hS).J AddCommGrpCat.{u}) :=
   HasExt.standard _
-
-/-- On the localization of the topology of the small étale ringed site at `V`, the weak
-equivalences of abelian sheaves are the locally bijective maps. -/
-instance wEqualsLocallyBijective_smallEtaleRingedSite_over (V : SmallEtale B S hS) :
-    ((smallEtaleRingedSite B S hS).J.over V).WEqualsLocallyBijective AddCommGrpCat.{u} :=
-  inferInstanceAs (((topology B S hS).over V).WEqualsLocallyBijective AddCommGrpCat.{u})
 
 /-- **`H¹(S_étale, 𝒪^*) = Pic(S)`** on the size-bounded small étale site of `S`. -/
 def h1UnitsAddEquivOfScheme :
@@ -158,9 +151,9 @@ def h1MultiplicativeAddEquivOfContains :
   haveI : HasSheafify (topology B S hS) AddCommGrpCat.{u} :=
     hasSheafifyEssentiallySmallSite.{u} _ _
   haveI : HasSheafify (topology B S hS) AddCommGrpCat.{u + 1} :=
-    hasSheafifyEssentiallySmallSite.{u} _ _
+    Stacks.SheafOfModules.coefficientSheafification.{u + 1, u, u + 1} (topology B S hS)
   haveI : (topology B S hS).WEqualsLocallyBijective AddCommGrpCat.{u + 1} :=
-    GrothendieckTopology.WEqualsLocallyBijective.ofEssentiallySmall _
+    Stacks.SheafOfModules.coefficientLocallyBijective.{u + 1, u, u + 1} (topology B S hS)
   haveI : IsGrothendieckAbelian.{u + 1} (Sheaf (topology B S hS) AddCommGrpCat.{u + 1}) :=
     smallEtaleSheaf_isGrothendieckAbelian B ⟨S, hS⟩
   haveI : HasExt.{u + 1} (Sheaf (topology B S hS) AddCommGrpCat.{u + 1}) :=
@@ -207,6 +200,7 @@ fppf, syntomic and smooth identifications are not covered",
 noncomputable def etaleH1MultiplicativeAddEquivPicard
     [HasExt.{w} (Sheaf S.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})] :
     Sheaf.H.{w} (multiplicativeSheaf.{u, v} S) 1 ≃+ Stacks.Picard.ofScheme S := by
+  haveI := Scheme.wEqualsLocallyBijective_smallEtaleTopology.{u, v} S
   letI := Stacks.EtaleCohomology.ConstantTransport.hasExt_sheaf_smallEtaleTopology S
   have hS : (BigEtaleSite.ofSet {S}).Contains S := BigEtaleSite.contains_ofSet _ (by simp)
   exact (SmallEtale.extPostcompIsoAddEquiv.{w} (multiplicativeSheafUliftIso.{v, u} S) 1).trans

@@ -43,8 +43,8 @@ theorem isQuasicoherentOnSite_of_coversTop_isQuasicoherentOnSite {C : Type u} [C
     rintro x ⟨j, rfl⟩
     exact ⟨⟨f, j⟩, rfl⟩
   refine isQuasicoherentOnSite_of_coversTop_hasGlobalPresentation M
-    (W := fun t : {V : C // (M.over V).HasGlobalPresentation} => t.1) (fun X => ?_)
-    (fun t => t.2)
+    (W := fun t : {V : C // (M.over V).HasGlobalPresentation} => t.val) (fun X => ?_)
+    (fun t => t.property)
   refine J.superset_covering (Sieve.ofObjects_mono ?_) (hW.over hY X)
   rintro x ⟨k, rfl⟩
   exact ⟨⟨_, hasGlobalPresentation_iteratedSlice' M (W k.1) (Y k.1 k.2) (hpres k.1 k.2.1 k.2.2)⟩,

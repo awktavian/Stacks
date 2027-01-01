@@ -143,7 +143,7 @@ theorem inverseImage_twistNegOneTransition_comp
         etaleModuleRestrictScalarsHomPrecomp ρ pX Gx := by
     rw [hτx, moduleSheafHomMap_comp_moduleSheafHomMap, moduleSheafHomMap_comp_moduleSheafHomMap,
       moduleSheafHomMap_comp_moduleSheafHomMap, ← hS₂]
-    simp only [Category.id_comp, Category.comp_id, Category.assoc]
+    simp only [Category.id_comp, Category.comp_id]
   have := hmono
   rw [← cancel_mono (etaleModuleRestrictScalarsHomPrecomp ρ pX Gx)]
   exact twist_square_chain (etaleModuleRestrictScalars ρ X) _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
@@ -169,29 +169,29 @@ theorem tower_square_chain {C D E : Type*} [Category* C] [Category* D] [Category
 
 attribute [local instance] neZero_pow_of_fact_prime neZero_natCast_pow moduleCat_hasLimitsOfSize
 
+/-- `ℓⁿ⁺¹` is invertible on `X`. -/
+theorem LAdicSheaf.isUnit_pow_globalSections {B : BigEtaleSite.{u}} {ℓ : ℕ} {X : B.Scheme}
+    {k : Type u} [Field k] (fX : X.obj ⟶ Spec (.of k)) [NeZero (ℓ : k)] (n : ℕ) :
+    IsUnit (((ℓ ^ (n + 1) : ℕ) : ℕ) : Γ(X.obj, ⊤)) :=
+  Kummer.isUnit_natCast_globalSections_of_isUnit_field fX (ℓ ^ (n + 1))
+    (isUnit_iff_ne_zero.2 (NeZero.ne _))
+
 section Tower
 
 variable {B : BigEtaleSite.{u}} {ℓ : ℕ} [Fact ℓ.Prime]
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.1 S.property)
-      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.1 T.property)
+  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  {X Y : B.Scheme} [IsNoetherian X.1] [IsNoetherian Y.1] (g : Y ⟶ X)
-  {k : Type u} [Field k] (fX : X.1 ⟶ Spec (.of k)) [NeZero (ℓ : k)]
+  {X Y : B.Scheme} [IsNoetherian X.obj] [IsNoetherian Y.obj] (g : Y ⟶ X)
+  {k : Type u} [Field k] (fX : X.obj ⟶ Spec (.of k)) [NeZero (ℓ : k)]
   (F : LAdicSheaf.{u, u + 1} B X ℓ)
-
-include fX in
-/-- `ℓⁿ⁺¹` is invertible on `X`. -/
-theorem LAdicSheaf.isUnit_pow_globalSections (n : ℕ) :
-    IsUnit (((ℓ ^ (n + 1) : ℕ) : ℕ) : Γ(X.1, ⊤)) :=
-  Kummer.isUnit_natCast_globalSections_of_isUnit_field fX (ℓ ^ (n + 1))
-    (isUnit_iff_ne_zero.2 (NeZero.ne _))
 
 /-- **Level `n` of the Tate twist commutes with inverse image**:
 `g⁻¹ 𝓗om(μ_{ℓⁿ⁺¹}, Fₙ) ≅ 𝓗om(g⁻¹ μ_{ℓⁿ⁺¹}, g⁻¹ Fₙ) ≅ 𝓗om(μ_{ℓⁿ⁺¹}, (g⁻¹F)ₙ)`, the comparison (an
@@ -201,11 +201,11 @@ def LAdicSheaf.twistNegOneLevelInverseImageIso (n : ℕ) :
         (LAdicSheaf.twistNegOneLevel F n) ≅
       LAdicSheaf.twistNegOneLevel (LAdicSheaf.inverseImage g F) n :=
   @asIso _ _ _ _ (etaleModuleInverseImageModuleSheafHomComparison (B.inclusion.map g)
-      (Kummer.rootsOfUnityModule.{u, 0} X.1 (ℓ ^ (n + 1))) (LAdicSheaf.etaleLevel B X ℓ F n))
+      (Kummer.rootsOfUnityModule.{u, 0} X.obj (ℓ ^ (n + 1))) (LAdicSheaf.etaleLevel B X ℓ F n))
     (@isIso_etaleModuleInverseImageModuleSheafHomComparison _ _ _ _ (B.inclusion.map g)
-    (Kummer.rootsOfUnityModule.{u, 0} X.1 (ℓ ^ (n + 1)))
-    (etaleModuleDual (Kummer.rootsOfUnityModule.{u, 0} X.1 (ℓ ^ (n + 1))))
-    (etaleModuleDualExactPairing (Kummer.rootsOfUnityModule.{u, 0} X.1 (ℓ ^ (n + 1))) (by
+    (Kummer.rootsOfUnityModule.{u, 0} X.obj (ℓ ^ (n + 1)))
+    (etaleModuleDual (Kummer.rootsOfUnityModule.{u, 0} X.obj (ℓ ^ (n + 1))))
+    (etaleModuleDualExactPairing (Kummer.rootsOfUnityModule.{u, 0} X.obj (ℓ ^ (n + 1))) (by
       intro V
       obtain ⟨I, W, φ, hcov, htriv⟩ :=
         Kummer.isFreeFiniteLocallyConstant_rootsOfUnityModule.{u, 0} fX (ℓ ^ (n + 1)) V
@@ -213,7 +213,7 @@ def LAdicSheaf.twistNegOneLevelInverseImageIso (n : ℕ) :
         obtain ⟨E, hfree, hfin, he⟩ := htriv j
         exact ⟨E, ⟨hfree, hfin⟩, he⟩⟩))
     (LAdicSheaf.etaleLevel B X ℓ F n)) ≪≫
-    moduleSheafHomMapIso Y.1.smallEtaleTopology (ZMod (ℓ ^ (n + 1)))
+    moduleSheafHomMapIso Y.obj.smallEtaleTopology (ZMod (ℓ ^ (n + 1)))
       (Kummer.rootsOfUnityModuleInverseImageIso (B.inclusion.map g) (ℓ ^ (n + 1))
         (LAdicSheaf.isUnit_pow_globalSections fX n))
       (LAdicSheaf.etaleLevelInverseImageIso B g ℓ F n)
@@ -222,8 +222,8 @@ def LAdicSheaf.twistNegOneLevelInverseImageIso (n : ℕ) :
 theorem LAdicSheaf.twistNegOneLevelInverseImageIso_hom (n : ℕ) :
     (LAdicSheaf.twistNegOneLevelInverseImageIso g fX F n).hom =
       etaleModuleInverseImageModuleSheafHomComparison (B.inclusion.map g)
-          (Kummer.rootsOfUnityModule.{u, 0} X.1 (ℓ ^ (n + 1))) (LAdicSheaf.etaleLevel B X ℓ F n) ≫
-        moduleSheafHomMap Y.1.smallEtaleTopology (ZMod (ℓ ^ (n + 1)))
+          (Kummer.rootsOfUnityModule.{u, 0} X.obj (ℓ ^ (n + 1))) (LAdicSheaf.etaleLevel B X ℓ F n) ≫
+        moduleSheafHomMap Y.obj.smallEtaleTopology (ZMod (ℓ ^ (n + 1)))
           (Kummer.rootsOfUnityModuleInverseImageIso (B.inclusion.map g) (ℓ ^ (n + 1))
             (LAdicSheaf.isUnit_pow_globalSections fX n)).inv
           (LAdicSheaf.etaleLevelInverseImageIso B g ℓ F n).hom :=
@@ -231,18 +231,18 @@ theorem LAdicSheaf.twistNegOneLevelInverseImageIso_hom (n : ℕ) :
 
 /-- The transition of the Tate twist, followed by the precomposition with the power map, is the
 map induced by the transition of the tower. -/
-private theorem twistNegOneTransition_comp_homPrecomp {Z : B.Scheme} [IsNoetherian Z.1]
-    (fZ : Z.1 ⟶ Spec (.of k)) (G : LAdicSheaf.{u, u + 1} B Z ℓ) (n : ℕ) :
+private theorem twistNegOneTransition_comp_homPrecomp {Z : B.Scheme} [IsNoetherian Z.obj]
+    (fZ : Z.obj ⟶ Spec (.of k)) (G : LAdicSheaf.{u, u + 1} B Z ℓ) (n : ℕ) :
     LAdicSheaf.twistNegOneTransition fZ G n ≫
       etaleModuleRestrictScalarsHomPrecomp (levelCast ℓ n)
-        (Kummer.rootsOfUnityModulePowMap.{u, 0} Z.1 ℓ (ℓ ^ (n + 1)) (ℓ ^ (n + 1 + 1))
+        (Kummer.rootsOfUnityModulePowMap.{u, 0} Z.obj ℓ (ℓ ^ (n + 1)) (ℓ ^ (n + 1 + 1))
           (mul_pow_succ_eq ℓ n)) (LAdicSheaf.etaleLevel B Z ℓ G n) =
-      moduleSheafHomMap Z.1.smallEtaleTopology (ZMod (ℓ ^ (n + 1 + 1))) (𝟙 _)
+      moduleSheafHomMap Z.obj.smallEtaleTopology (ZMod (ℓ ^ (n + 1 + 1))) (𝟙 _)
         (LAdicSheaf.etaleTransition B Z ℓ G n) :=
   (congrArg (LAdicSheaf.twistNegOneTransition fZ G n ≫ ·)
-    (Kummer.twistNegOnePrecompPow_eq_etaleModuleRestrictScalarsHomPrecomp Z.1 ℓ (ℓ ^ (n + 1))
+    (Kummer.twistNegOnePrecompPow_eq_etaleModuleRestrictScalarsHomPrecomp Z.obj ℓ (ℓ ^ (n + 1))
       (ℓ ^ (n + 1 + 1)) (mul_pow_succ_eq ℓ n) (LAdicSheaf.etaleLevel B Z ℓ G n))).symm.trans
-    (Kummer.twistNegOneModuleTransition_comp_precompPow.{u, 0} Z.1 ℓ (ℓ ^ (n + 1))
+    (Kummer.twistNegOneModuleTransition_comp_precompPow.{u, 0} Z.obj ℓ (ℓ ^ (n + 1))
       (ℓ ^ (n + 1 + 1)) (mul_pow_succ_eq ℓ n) (LAdicSheaf.etaleLevel B Z ℓ G n) fZ
       (LAdicSheaf.etaleLevel B Z ℓ G (n + 1)) (LAdicSheaf.etaleTransition B Z ℓ G n))
 
@@ -254,18 +254,18 @@ theorem LAdicSheaf.twistNegOneLevelInverseImageIso_transition (n : ℕ) :
         (LAdicSheaf.twistNegOneTransition fX F n) ≫
       (etaleModuleInverseImageRestrictScalars (levelCast ℓ n) (B.inclusion.map g)).hom.app
         (LAdicSheaf.twistNegOneLevel F n) ≫
-      (etaleModuleRestrictScalars (levelCast ℓ n) Y.1).map
+      (etaleModuleRestrictScalars (levelCast ℓ n) Y.obj).map
         (LAdicSheaf.twistNegOneLevelInverseImageIso g fX F n).hom =
     (LAdicSheaf.twistNegOneLevelInverseImageIso g fX F (n + 1)).hom ≫
       LAdicSheaf.twistNegOneTransition (B.inclusion.map g ≫ fX)
         (LAdicSheaf.inverseImage g F) n := by
   have hN := mul_pow_succ_eq ℓ n
   have : IsIso (etaleModuleRestrictScalarsHomPrecomp (levelCast ℓ n)
-      (Kummer.rootsOfUnityModulePowMap.{u, 0} Y.1 ℓ (ℓ ^ (n + 1)) (ℓ ^ (n + 1 + 1)) hN)
+      (Kummer.rootsOfUnityModulePowMap.{u, 0} Y.obj ℓ (ℓ ^ (n + 1)) (ℓ ^ (n + 1 + 1)) hN)
       (LAdicSheaf.etaleLevel B Y ℓ (LAdicSheaf.inverseImage g F) n)) :=
-    (Kummer.twistNegOnePrecompPow_eq_etaleModuleRestrictScalarsHomPrecomp Y.1 ℓ (ℓ ^ (n + 1))
+    (Kummer.twistNegOnePrecompPow_eq_etaleModuleRestrictScalarsHomPrecomp Y.obj ℓ (ℓ ^ (n + 1))
       (ℓ ^ (n + 1 + 1)) hN (LAdicSheaf.etaleLevel B Y ℓ (LAdicSheaf.inverseImage g F) n)) ▸
-    Kummer.isIso_twistNegOnePrecompPow.{u, 0} Y.1 ℓ (ℓ ^ (n + 1)) (ℓ ^ (n + 1 + 1)) hN
+    Kummer.isIso_twistNegOnePrecompPow.{u, 0} Y.obj ℓ (ℓ ^ (n + 1)) (ℓ ^ (n + 1 + 1)) hN
       (LAdicSheaf.etaleLevel B Y ℓ (LAdicSheaf.inverseImage g F) n) (B.inclusion.map g ≫ fX)
   have hS₁ := Kummer.rootsOfUnityModuleInverseImageIso_powMap (B.inclusion.map g) ℓ (ℓ ^ (n + 1))
     (ℓ ^ (n + 1 + 1)) hN (LAdicSheaf.isUnit_pow_globalSections fX n)
@@ -274,9 +274,9 @@ theorem LAdicSheaf.twistNegOneLevelInverseImageIso_transition (n : ℕ) :
   rw [LAdicSheaf.twistNegOneLevelInverseImageIso_hom,
     LAdicSheaf.twistNegOneLevelInverseImageIso_hom]
   exact inverseImage_twistNegOneTransition_comp.{u} (levelCast ℓ n) (B.inclusion.map g)
-    (p := Kummer.rootsOfUnityModulePowMap.{u, 0} X.1 ℓ (ℓ ^ (n + 1)) (ℓ ^ (n + 1 + 1)) hN)
+    (p := Kummer.rootsOfUnityModulePowMap.{u, 0} X.obj ℓ (ℓ ^ (n + 1)) (ℓ ^ (n + 1 + 1)) hN)
     (t := LAdicSheaf.etaleTransition B X ℓ F n)
-    (pX := Kummer.rootsOfUnityModulePowMap.{u, 0} Y.1 ℓ (ℓ ^ (n + 1)) (ℓ ^ (n + 1 + 1)) hN)
+    (pX := Kummer.rootsOfUnityModulePowMap.{u, 0} Y.obj ℓ (ℓ ^ (n + 1)) (ℓ ^ (n + 1 + 1)) hN)
     (tx := LAdicSheaf.etaleTransition B Y ℓ (LAdicSheaf.inverseImage g F) n)
     (r := Kummer.rootsOfUnityModuleInverseImageIso (B.inclusion.map g) (ℓ ^ (n + 1))
       (LAdicSheaf.isUnit_pow_globalSections fX n))
@@ -295,13 +295,13 @@ theorem LAdicSheaf.twistNegOneLevelInverseImageIso_transition (n : ℕ) :
 restriction of scalars of `Stacks.EtaleCohomology.LAdicSheaf.twistNegOneLevelInverseImageIso`. -/
 abbrev LAdicSheaf.twistNegOneLevelPadicInverseImageIso (n : ℕ) :
     (etaleModuleInverseImage.{u, 0} ℤ_[ℓ] (B.inclusion.map g)).obj
-        ((etaleModuleRestrictScalars (PadicInt.toZModPow (p := ℓ) (n + 1)) X.1).obj
+        ((etaleModuleRestrictScalars (PadicInt.toZModPow (p := ℓ) (n + 1)) X.obj).obj
           (LAdicSheaf.twistNegOneLevel F n)) ≅
-      (etaleModuleRestrictScalars (PadicInt.toZModPow (p := ℓ) (n + 1)) Y.1).obj
+      (etaleModuleRestrictScalars (PadicInt.toZModPow (p := ℓ) (n + 1)) Y.obj).obj
         (LAdicSheaf.twistNegOneLevel (LAdicSheaf.inverseImage g F) n) :=
   (etaleModuleInverseImageRestrictScalars (PadicInt.toZModPow (p := ℓ) (n + 1))
       (B.inclusion.map g)).app (LAdicSheaf.twistNegOneLevel F n) ≪≫
-    (etaleModuleRestrictScalars (PadicInt.toZModPow (p := ℓ) (n + 1)) Y.1).mapIso
+    (etaleModuleRestrictScalars (PadicInt.toZModPow (p := ℓ) (n + 1)) Y.obj).mapIso
       (LAdicSheaf.twistNegOneLevelInverseImageIso g fX F n)
 
 /-- **The Tate twist commutes with inverse image, on towers**: the inverse image of the tower
@@ -317,7 +317,7 @@ def LAdicSheaf.twistNegOneTowerInverseImageIso :
         rw [Functor.comp_map, LAdicSheaf.twistNegOneTower_map_succ,
           LAdicSheaf.twistNegOneTower_map_succ]
         exact tower_square_chain (etaleModuleInverseImage.{u, 0} ℤ_[ℓ] (B.inclusion.map g))
-          (etaleModuleRestrictScalars (PadicInt.toZModPow (p := ℓ) (n + 1 + 1)) Y.1)
+          (etaleModuleRestrictScalars (PadicInt.toZModPow (p := ℓ) (n + 1 + 1)) Y.obj)
           _ _ _ _ _ _ _ _ _ _ _ _ _
           (etaleModuleInverseImageRestrictScalars_comp (PadicInt.toZModPow (p := ℓ) (n + 1 + 1))
             (levelCast ℓ n) (PadicInt.toZModPow (p := ℓ) (n + 1)) (toZModPow_succ_comp ℓ n)
@@ -326,7 +326,7 @@ def LAdicSheaf.twistNegOneTowerInverseImageIso :
             (B.inclusion.map g)).hom.naturality (LAdicSheaf.twistNegOneTransition fX F n))
           ((etaleModuleRestrictScalarsComp (PadicInt.toZModPow (p := ℓ) (n + 1 + 1))
             (levelCast ℓ n) (PadicInt.toZModPow (p := ℓ) (n + 1)) (toZModPow_succ_comp ℓ n)
-            Y.1).hom.naturality (LAdicSheaf.twistNegOneLevelInverseImageIso g fX F n).hom).symm
+            Y.obj).hom.naturality (LAdicSheaf.twistNegOneLevelInverseImageIso g fX F n).hom).symm
           (LAdicSheaf.twistNegOneLevelInverseImageIso_transition g fX F n))
   haveI : IsIso α :=
     @NatIso.isIso_of_isIso_app _ _ _ _ _ _ _ (fun n => by
@@ -346,12 +346,12 @@ variable (B : BigEtaleSite.{u}) (ℓ : ℕ) [Fact ℓ.Prime]
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.1 S.property)
-      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.1 T.property)
+  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 
 /-- **The Tate twist commutes with inverse image, on towers** (the proposition

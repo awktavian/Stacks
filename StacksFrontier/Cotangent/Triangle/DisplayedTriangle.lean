@@ -404,7 +404,7 @@ vertex: two algebra structures with the same structure map are equal. -/
 theorem q_cotangentComplex_algebraOver_eq :
     DerivedCategory.Q.obj
         (cotangentComplex.{u, u} B (algebraOver (towerHom A B C))) =
-      fundamentalVertex₃.{u, u, u + 1} B C :=
+      fundamentalVertex₃.{u, u + 1} B C :=
   let F : Algebra B C → DerivedCategory (ModuleCat.{u} C) :=
     fun i => DerivedCategory.Q.obj (cotangentComplex.{u, u} B (@CommAlgCat.of B _ C _ i))
   congrArg F (Algebra.algebra_ext _ _ fun _ => rfl)
@@ -414,7 +414,7 @@ the identification of Remark 08SE, for `B → C` injective. -/
 def fundamentalDisplayVertex₃Iso (hf : Function.Injective (algebraMap B C)) :
     (cotangentTriangle A (towerHom A B C)
         (show Function.Injective (towerHom A B C).hom from hf)).obj₃ ≅
-      fundamentalVertex₃.{u, u, u + 1} B C :=
+      fundamentalVertex₃.{u, u + 1} B C :=
   baseChangedCotangentComplexIsoOfInjective (towerHom A B C)
       (show Function.Injective (towerHom A B C).hom from hf) ≪≫
     eqToIso (q_cotangentComplex_algebraOver_eq A B C)
@@ -429,7 +429,7 @@ The injectivity of `B → C` is Tag 08SD's own hypothesis, and Tag 08QS assumes 
 `CommAlgCat.productFundamentalMor₃` of
 `StacksFrontier/Cotangent/Triangle/ProductDescent.lean`, which assumes nothing either. -/
 def fundamentalMor₃ (hf : Function.Injective (algebraMap B C)) :
-    fundamentalVertex₃.{u, u, u + 1} B C ⟶
+    fundamentalVertex₃.{u, u + 1} B C ⟶
       (fundamentalVertex₁.{u, u, u + 1, u + 1} A B C)⟦(1 : ℤ)⟧ :=
   (fundamentalDisplayVertex₃Iso A B C hf).inv ≫
     (cotangentTriangle A (towerHom A B C)
@@ -441,7 +441,7 @@ def fundamentalMor₃ (hf : Function.Injective (algebraMap B C)) :
 vertices. It **is** the display's own `CommAlgCat.fundamentalMor₂`, by
 `CommAlgCat.fundamentalDisplayMor₂_eq_fundamentalMor₂`. -/
 def fundamentalDisplayMor₂ (hf : Function.Injective (algebraMap B C)) :
-    fundamentalVertex₂.{u, u, u + 1} A C ⟶ fundamentalVertex₃.{u, u, u + 1} B C :=
+    fundamentalVertex₂.{u, u, u + 1} A C ⟶ fundamentalVertex₃.{u, u + 1} B C :=
   (cotangentTriangle A (towerHom A B C)
       (show Function.Injective (towerHom A B C).hom from hf)).mor₂ ≫
     (fundamentalDisplayVertex₃Iso A B C hf).hom

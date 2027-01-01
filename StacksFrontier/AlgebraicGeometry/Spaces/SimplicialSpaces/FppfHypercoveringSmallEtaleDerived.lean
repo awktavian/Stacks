@@ -56,6 +56,10 @@ wherever the derived unit is (the factorization `RΓ(U_étale, -) = RΓ(X_étale
 * [Stacks Project, Tag 08J6](https://stacks.math.columbia.edu/tag/08J6)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -92,16 +96,26 @@ open Stacks.Topos.AbelianPushforward
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {A : SimplicialObject.Augmented (AlgebraicSpaces B S hS)}
 
+/-- Products of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance (priority := high) hasLimitsOfShape_discrete_presheaf_FppfHypercoveringSmallEtale
+    (J : Type) : HasLimitsOfShape (Discrete J) ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  inferInstance
+
 variable (A) in
 /-- The inverse of the equivalence `Ab(X_spaces,étale) ≌ Ab(X_étale)` of Stacks 03G1, restriction
 along the comparison functor, is additive. -/
 instance smallEtaleAbelianComparisonInverse_additive :
     ((comparisonFunctor B S hS A.right).sheafPushforwardContinuous AddCommGrpCat.{u + 1}
-      (SmallEtale.topology B S hS A.right.1)
+      (SmallEtale.topology B S hS A.right.obj)
       (SpacesEtale.topology B S hS A.right)).asEquivalence.symm.functor.Additive :=
+  have := Functor.preservesZeroMorphisms_of_full
+    ((comparisonFunctor B S hS A.right).sheafPushforwardContinuous AddCommGrpCat.{u + 1}
+      (SmallEtale.topology B S hS A.right.obj)
+      (SpacesEtale.topology B S hS A.right)).asEquivalence.symm.functor
   Functor.additive_of_preserves_binary_products _
 
-variable [HasDerivedCategory (Sheaf (SmallEtale.topology B S hS A.right.1) AddCommGrpCat.{u + 1})]
+variable [HasDerivedCategory (Sheaf (SmallEtale.topology B S hS A.right.obj) AddCommGrpCat.{u + 1})]
   [HasDerivedCategory (Sheaf (SpacesEtale.topology B S hS A.right) AddCommGrpCat.{u + 1})]
   [HasDerivedCategory (Sheaf (etaleSimplicialSite A).totalTopology AddCommGrpCat.{u + 1})]
 
@@ -116,10 +130,10 @@ bounded below derived categories. -/
 @[stacks 0DH7]
 theorem IsFppfHypercovering.isIso_smallEtaleDerivedUnit (hA : IsFppfHypercovering A)
     (K : DerivedCategory.Plus
-      (Sheaf (SmallEtale.topology B S hS A.right.1) AddCommGrpCat.{u + 1})) :
+      (Sheaf (SmallEtale.topology B S hS A.right.obj) AddCommGrpCat.{u + 1})) :
     IsIso ((Stacks.ComparingTopologies.derivedPlusAdjunction
       (((comparisonFunctor B S hS A.right).sheafPushforwardContinuous AddCommGrpCat.{u + 1}
-        (SmallEtale.topology B S hS A.right.1)
+        (SmallEtale.topology B S hS A.right.obj)
         (SpacesEtale.topology B S hS A.right)).asEquivalence.symm.toAdjunction.comp
           (etaleAugmentationAbelianAdjunction A))).unit.app K) :=
   CategoryTheory.Adjunction.isIso_derivedPlusAdjunction_unit_app_comp_equivalence _
@@ -128,15 +142,16 @@ theorem IsFppfHypercovering.isIso_smallEtaleDerivedUnit (hA : IsFppfHypercoverin
 variable (A) in
 /-- `Γ(X_étale, -)` is additive. -/
 instance sheafΓ_smallEtale_additive :
-    (Sheaf.Γ (SmallEtale.topology B S hS A.right.1) AddCommGrpCat.{u + 1}).Additive :=
+    (Sheaf.Γ (SmallEtale.topology B S hS A.right.obj) AddCommGrpCat.{u + 1}).Additive :=
   (constantSheafΓAdj _ AddCommGrpCat.{u + 1}).right_adjoint_additive
 
 variable (A) in
 /-- `Γ(X_étale, -)` is left exact. -/
 instance sheafΓ_smallEtale_preservesFiniteLimits :
-    PreservesFiniteLimits (Sheaf.Γ (SmallEtale.topology B S hS A.right.1) AddCommGrpCat.{u + 1}) :=
+    PreservesFiniteLimits (Sheaf.Γ (SmallEtale.topology B S hS A.right.obj)
+        AddCommGrpCat.{u + 1}) :=
   have : PreservesLimitsOfSize.{0, 0}
-      (Sheaf.Γ (SmallEtale.topology B S hS A.right.1) AddCommGrpCat.{u + 1}) :=
+      (Sheaf.Γ (SmallEtale.topology B S hS A.right.obj) AddCommGrpCat.{u + 1}) :=
     (constantSheafΓAdj _ AddCommGrpCat.{u + 1}).rightAdjoint_preservesLimits
   PreservesLimitsOfSize.preservesFiniteLimits _
 
@@ -147,11 +162,11 @@ functor. -/
 instance smallEtaleAugmentationAbelianDirectImage_preservesInjectiveObjects :
     (abelianPushforward (etaleSimplicialSite A).totalTopology (etaleAugmentationMorphism A) ⋙
       ((comparisonFunctor B S hS A.right).sheafPushforwardContinuous AddCommGrpCat.{u + 1}
-        (SmallEtale.topology B S hS A.right.1)
+        (SmallEtale.topology B S hS A.right.obj)
         (SpacesEtale.topology B S hS
           A.right)).asEquivalence.symm.inverse).PreservesInjectiveObjects :=
   ⟨fun {I} hI => (((comparisonFunctor B S hS A.right).sheafPushforwardContinuous
-    AddCommGrpCat.{u + 1} (SmallEtale.topology B S hS A.right.1)
+    AddCommGrpCat.{u + 1} (SmallEtale.topology B S hS A.right.obj)
     (SpacesEtale.topology B S hS A.right)).asEquivalence.symm.toAdjunction.comp
       (etaleAugmentationAbelianAdjunction A)).map_injective I hI⟩
 
@@ -161,14 +176,14 @@ image to `X_étale`. -/
 def smallEtaleAugmentationGammaIso :
     (abelianPushforward (etaleSimplicialSite A).totalTopology (etaleAugmentationMorphism A) ⋙
       ((comparisonFunctor B S hS A.right).sheafPushforwardContinuous AddCommGrpCat.{u + 1}
-        (SmallEtale.topology B S hS A.right.1)
+        (SmallEtale.topology B S hS A.right.obj)
         (SpacesEtale.topology B S hS A.right)).asEquivalence.symm.inverse) ⋙
-        Sheaf.Γ (SmallEtale.topology B S hS A.right.1) AddCommGrpCat.{u + 1} ≅
+        Sheaf.Γ (SmallEtale.topology B S hS A.right.obj) AddCommGrpCat.{u + 1} ≅
       Sheaf.Γ (etaleSimplicialSite A).totalTopology AddCommGrpCat.{u + 1} :=
   Functor.associator _ _ _ ≪≫
     Functor.isoWhiskerLeft _
       (CategoryTheory.Functor.IsDenseSubsite.sheafPushforwardContinuousCompGammaIso
-        (SmallEtale.topology B S hS A.right.1) (SpacesEtale.topology B S hS A.right)
+        (SmallEtale.topology B S hS A.right.obj) (SpacesEtale.topology B S hS A.right)
         (comparisonFunctor B S hS A.right) AddCommGrpCat.{u + 1}) ≪≫
     etaleAugmentationGammaIso A
 
@@ -184,19 +199,20 @@ The isomorphism is the pullback on derived global sections: `RΓ(X_étale, -)` o
 `RΓ(U_étale, -) = RΓ(X_étale, -) ∘ Ra_*` of Stacks 08J6. -/
 @[stacks 0DH8]
 def IsFppfHypercovering.smallEtaleDerivedGlobalSectionsIso (hA : IsFppfHypercovering A) :
-    (Sheaf.Γ (SmallEtale.topology B S hS A.right.1) AddCommGrpCat.{u + 1}).rightDerivedFunctorPlus ≅
+    (Sheaf.Γ (SmallEtale.topology B S hS A.right.obj)
+        AddCommGrpCat.{u + 1}).rightDerivedFunctorPlus ≅
       (((comparisonFunctor B S hS A.right).sheafPushforwardContinuous AddCommGrpCat.{u + 1}
-        (SmallEtale.topology B S hS A.right.1)
+        (SmallEtale.topology B S hS A.right.obj)
         (SpacesEtale.topology B S hS A.right)).asEquivalence.symm.functor ⋙
           etaleAugmentationAbelianInverseImage A).mapDerivedCategoryPlus ⋙
         (Sheaf.Γ (etaleSimplicialSite A).totalTopology
           AddCommGrpCat.{u + 1}).rightDerivedFunctorPlus :=
   let adj := ((comparisonFunctor B S hS A.right).sheafPushforwardContinuous AddCommGrpCat.{u + 1}
-    (SmallEtale.topology B S hS A.right.1)
+    (SmallEtale.topology B S hS A.right.obj)
     (SpacesEtale.topology B S hS A.right)).asEquivalence.symm.toAdjunction.comp
       (etaleAugmentationAbelianAdjunction A)
   have : ∀ K, IsIso ((Stacks.LerayPullbackComparison.lerayPullback adj
-      (Sheaf.Γ (SmallEtale.topology B S hS A.right.1) AddCommGrpCat.{u + 1})
+      (Sheaf.Γ (SmallEtale.topology B S hS A.right.obj) AddCommGrpCat.{u + 1})
       (Sheaf.Γ (etaleSimplicialSite A).totalTopology AddCommGrpCat.{u + 1})
       (smallEtaleAugmentationGammaIso A)).app K) := fun K ↦ by
     have : IsIso ((Stacks.LerayPullbackComparison.derivedUnit adj).app K) := by
@@ -204,11 +220,11 @@ def IsFppfHypercovering.smallEtaleDerivedGlobalSectionsIso (hA : IsFppfHypercove
       exact hA.isIso_smallEtaleDerivedUnit K
     exact Stacks.LerayPullbackComparison.isIso_lerayPullback_app _ _ _ _ K
   have := NatIso.isIso_of_isIso_app (Stacks.LerayPullbackComparison.lerayPullback adj
-    (Sheaf.Γ (SmallEtale.topology B S hS A.right.1) AddCommGrpCat.{u + 1})
+    (Sheaf.Γ (SmallEtale.topology B S hS A.right.obj) AddCommGrpCat.{u + 1})
     (Sheaf.Γ (etaleSimplicialSite A).totalTopology AddCommGrpCat.{u + 1})
     (smallEtaleAugmentationGammaIso A))
   asIso (Stacks.LerayPullbackComparison.lerayPullback adj
-    (Sheaf.Γ (SmallEtale.topology B S hS A.right.1) AddCommGrpCat.{u + 1})
+    (Sheaf.Γ (SmallEtale.topology B S hS A.right.obj) AddCommGrpCat.{u + 1})
     (Sheaf.Γ (etaleSimplicialSite A).totalTopology AddCommGrpCat.{u + 1})
     (smallEtaleAugmentationGammaIso A))
 

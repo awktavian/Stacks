@@ -260,7 +260,7 @@ along the threefold composite into three steps agree. -/
 theorem modulePullbackTriangle_hom_app_assoc
     {f : W ⟶ X} {g : X ⟶ Y} {p : Y ⟶ Z} {k : W ⟶ Y} {q : X ⟶ Z} {r : W ⟶ Z}
     (hk : f ≫ g = k) (hq : g ≫ p = q) (hr : f ≫ q = r) (hkr : k ≫ p = r)
-    (M : Modules.{u, u} B S hS Z.1 Z.2) :
+    (M : Modules.{u, u} B S hS Z.obj Z.property) :
     (modulePullbackTriangle B S hS hkr).hom.app M ≫
         (modulePullbackTriangle B S hS hk).hom.app ((modulePullback B S hS p).obj M) =
       (modulePullbackTriangle B S hS hr).hom.app M ≫
@@ -284,7 +284,7 @@ variable (f : X ⟶ Y) (f' : X' ⟶ Y') (g' : X' ⟶ X) (g'' : X'' ⟶ X')
 
 /-- The pentagon along the bottom of the rectangle: hypothesis `h1` of
 `Stacks.Cohomology.DerivedBaseChangePasting.squareComparison_horizontal`. -/
-theorem modulePasting_pentagon_bottom (M : Modules.{u, u} B S hS Y.1 Y.2) :
+theorem modulePasting_pentagon_bottom (M : Modules.{u, u} B S hS Y.obj Y.property) :
     (modulePullbackCompIso B S hS f'' h).hom.app ((modulePullback B S hS g).obj M) ≫
         (modulePullbackTriangle B S hS
           (f := f'' ≫ h) (g := g) (Category.assoc f'' h g)).symm.hom.app M =
@@ -297,7 +297,7 @@ theorem modulePasting_pentagon_bottom (M : Modules.{u, u} B S hS Y.1 Y.2) :
 
 /-- The pentagon along the top of the rectangle: hypothesis `h2` of
 `Stacks.Cohomology.DerivedBaseChangePasting.squareComparison_horizontal`. -/
-theorem modulePasting_pentagon_top (M : Modules.{u, u} B S hS Y.1 Y.2) :
+theorem modulePasting_pentagon_top (M : Modules.{u, u} B S hS Y.obj Y.property) :
     (modulePullbackCompIso B S hS g'' g').hom.app ((modulePullback B S hS f).obj M) ≫
         (modulePullbackCompIso B S hS (g'' ≫ g') f).hom.app M =
       (modulePullback B S hS g'').map ((modulePullbackCompIso B S hS g' f).hom.app M) ≫
@@ -310,7 +310,7 @@ theorem modulePasting_pentagon_top (M : Modules.{u, u} B S hS Y.1 Y.2) :
 
 /-- The pentagon along the diagonal of the rectangle: hypothesis `h3` of
 `squareComparison_horizontal`. -/
-theorem modulePasting_pentagon_middle (M : Modules.{u, u} B S hS Y.1 Y.2) :
+theorem modulePasting_pentagon_middle (M : Modules.{u, u} B S hS Y.obj Y.property) :
     (modulePullbackCompIso B S hS g'' f').hom.app ((modulePullback B S hS g).obj M) ≫
         (modulePullbackTriangle B S hS (f := g'' ≫ f') (g := g)
           (Category.assoc g'' f' g)).symm.hom.app M =
@@ -333,7 +333,7 @@ theorem modulePasting_congr_rightSquare (comm : g' ≫ f = f' ≫ g)
     (esq : modulePullback B S hS (f' ≫ g) = modulePullback B S hS (g' ≫ f))
     (eWR : modulePullback B S hS (g'' ≫ f' ≫ g) =
       modulePullback B S hS ((g'' ≫ g') ≫ f))
-    (M : Modules.{u, u} B S hS Y.1 Y.2) :
+    (M : Modules.{u, u} B S hS Y.obj Y.property) :
     (modulePullback B S hS g'').map ((transportNatTrans esq).app M) ≫
         (modulePullbackTriangle B S hS (f := g'') (g := g' ≫ f)
           (Category.assoc g'' g' f).symm).symm.hom.app M =
@@ -358,7 +358,7 @@ theorem modulePasting_congr_leftSquare (comm' : g'' ≫ f' = f'' ≫ h)
     (esq' : modulePullback B S hS (f'' ≫ h) = modulePullback B S hS (g'' ≫ f'))
     (eRW : modulePullback B S hS (f'' ≫ h ≫ g) =
       modulePullback B S hS (g'' ≫ f' ≫ g))
-    (M : Modules.{u, u} B S hS Y.1 Y.2) :
+    (M : Modules.{u, u} B S hS Y.obj Y.property) :
     (transportNatTrans esq').app ((modulePullback B S hS g).obj M) ≫
         (modulePullbackTriangle B S hS (f := g'' ≫ f') (g := g)
           (Category.assoc g'' f' g)).symm.hom.app M =
@@ -389,7 +389,7 @@ variable {X X' X'' Y Y' Y'' : AlgebraicSpaces B S hS} (f : X ⟶ Y) (f' : X' ⟶
 comparison written out as its three factors. -/
 theorem modulePasting_factors (comm : g' ≫ f = f' ≫ g) (comm' : g'' ≫ f' = f'' ≫ h)
     (hW : g'' ≫ f' ≫ g = (g'' ≫ g') ≫ f) (hR : f'' ≫ h ≫ g = g'' ≫ f' ≫ g)
-    (M : Modules.{u, u} B S hS Y.1 Y.2) :
+    (M : Modules.{u, u} B S hS Y.obj Y.property) :
     (modulePullback B S hS f'').map ((modulePullbackCompIso B S hS h g).inv.app M) ≫
         ((modulePullbackCompIso B S hS f'' h).hom.app ((modulePullback B S hS g).obj M) ≫
           (transportNatTrans

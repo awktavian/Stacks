@@ -158,7 +158,7 @@ instance isIso_toImageModule {A : X.Modules} (f : A ⟶ F) [Mono f] :
     IsIso (toImageModule f) := by
   refine CardinalGeneration.isIso_of_mono_of_locallySurjective (toImageModule f)
     fun U s x hx => ?_
-  obtain ⟨V, i, ⟨t, ht⟩, hxV⟩ := s.2 x hx
+  obtain ⟨V, i, ⟨t, ht⟩, hxV⟩ := s.property x hx
   exact ⟨V, i.le, hxV, t, Subtype.ext ht⟩
 
 /-- For `f : A ⟶ F` a monomorphism, the isomorphism of `A` with the module of the submodule of

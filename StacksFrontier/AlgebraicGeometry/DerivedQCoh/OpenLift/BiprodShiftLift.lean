@@ -103,6 +103,10 @@ ringed-site one.
 * [Stacks Project, Tag 09J5](https://stacks.math.columbia.edu/tag/09J5)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -164,9 +168,7 @@ theorem nonempty_iso_biprod_shift_of_distTriang_idempotent {A B Y Y₁ Z : D} (e
   have hT' : (binaryBiproductTriangle B (B⟦(1 : ℤ)⟧)).invRotate ∈ distTriang D :=
     inv_rot_of_distTriang _ (binaryBiproductTriangle_distinguished B (B⟦(1 : ℤ)⟧))
   have hzero : (binaryBiproductTriangle B (B⟦(1 : ℤ)⟧)).invRotate.mor₁ = 0 := by
-    -- the two spellings of the zero morphism of a preadditive category are closed by `rfl`
     simp [binaryBiproductTriangle]
-    rfl
   let u : B ≅ (binaryBiproductTriangle B (B⟦(1 : ℤ)⟧)).invRotate.obj₁ :=
     (shiftEquiv D (1 : ℤ)).unitIso.app B
   obtain ⟨Z₀, v₀, w₀, hT₀⟩ := distinguished_cocone_triangle
@@ -338,7 +340,7 @@ theorem exists_unionOfBasicOpens_eq_of_isCompact (A : CommRingCat.{u}) (U : (Spe
     · intro hx
       obtain ⟨i, hi⟩ := Set.mem_iUnion.mp hx
       rw [Set.mem_compl_iff, PrimeSpectrum.mem_zeroLocus, Set.not_subset]
-      exact ⟨_, (t.equivFin.symm i).2, (PrimeSpectrum.mem_basicOpen _ x).mp hi⟩
+      exact ⟨_, (t.equivFin.symm i).property, (PrimeSpectrum.mem_basicOpen _ x).mp hi⟩
     · intro hx
       rw [Set.mem_compl_iff, PrimeSpectrum.mem_zeroLocus, Set.not_subset] at hx
       obtain ⟨g, hgt, hgx⟩ := hx

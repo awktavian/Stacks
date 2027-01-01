@@ -45,14 +45,15 @@ variable {W Y X₀ : AlgebraicSpaces B S hS}
 
 /-- The comparison `(a ≫ b)^* M ≅ a^* b^* M` of Stacks 03LU at a module, with the iterated inverse
 image as its target. -/
-def modulePullbackCompObjIso (a : W ⟶ Y) (b : Y ⟶ X₀) (M : Modules.{u, u} B S hS X₀.1 X₀.2) :
+def modulePullbackCompObjIso (a : W ⟶ Y) (b : Y ⟶
+    X₀) (M : Modules.{u, u} B S hS X₀.obj X₀.property) :
     (modulePullback B S hS (a ≫ b)).obj M ≅
       (modulePullback B S hS a).obj ((modulePullback B S hS b).obj M) :=
   ((modulePullbackCompIso B S hS a b).app M).symm
 
 /-- `modulePullbackCompObjIso` is the comparison of Stacks 03LU at the module. -/
 theorem modulePullbackCompObjIso_hom (a : W ⟶ Y) (b : Y ⟶ X₀)
-    (M : Modules.{u, u} B S hS X₀.1 X₀.2) :
+    (M : Modules.{u, u} B S hS X₀.obj X₀.property) :
     (modulePullbackCompObjIso a b M).hom = (modulePullbackCompIso B S hS a b).inv.app M :=
   rfl
 
@@ -60,9 +61,9 @@ end ModuleCoherence
 
 section TwoSpaceCocycle
 
-variable {T : BigFppfOver B S hS} (u : yoneda.obj T ⟶ X.1)
+variable {T : BigFppfOver B S hS} (u : yoneda.obj T ⟶ X.obj)
   {X' : AlgebraicSpaces B S hS} (g : X' ⟶ X) {T' : BigFppfOver B S hS}
-  (v : yoneda.obj T' ⟶ X'.1) (h : T' ⟶ T) (hvh : v ≫ g.hom = yoneda.map h ≫ u)
+  (v : yoneda.obj T' ⟶ X'.obj) (h : T' ⟶ T) (hvh : v ≫ g.hom = yoneda.map h ≫ u)
 
 include hvh in
 /-- The inverse images of `ℰ` along the point `u ∘ h ∘ f'` of `X` and along `g ∘ (v ∘ f')` agree,

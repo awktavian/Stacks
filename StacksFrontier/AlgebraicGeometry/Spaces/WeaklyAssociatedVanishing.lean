@@ -43,8 +43,8 @@ namespace AlgebraicGeometry.Space
 /-- The sections of a zero `𝒪_X`-module over any étale chart form a subsingleton. -/
 theorem subsingleton_sections_of_isZero
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (X : AlgebraicSpaces B S hS) {F : Modules.{u, m} B S hS X.1 X.2} (hF : IsZero F)
-    (U : (SmallEtale B S hS X.1)ᵒᵖ) : Subsingleton (F.val.obj U) :=
+    (X : AlgebraicSpaces B S hS) {F : Modules.{u, m} B S hS X.obj X.property} (hF : IsZero F)
+    (U : (SmallEtale B S hS X.obj)ᵒᵖ) : Subsingleton (F.val.obj U) :=
   AddCommGrpCat.subsingleton_of_isZero
     (Functor.map_isZero ((evaluation _ _).obj U)
       (Functor.map_isZero (PresheafOfModules.toPresheaf.{m} _)
@@ -53,12 +53,12 @@ theorem subsingleton_sections_of_isZero
 /-- The support of the abelian sheaf underlying a zero `𝒪_X`-module is empty. -/
 private theorem supportOfSheaf_eq_empty_of_isZero
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (X : AlgebraicSpaces B S hS) {F : Modules.{u, m} B S hS X.1 X.2} (hF : IsZero F) :
-    supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F) = ∅ := by
+    (X : AlgebraicSpaces B S hS) {F : Modules.{u, m} B S hS X.obj X.property} (hF : IsZero F) :
+    supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F) = ∅ := by
   apply Set.eq_empty_of_forall_notMem
   intro x hx
-  obtain ⟨p, -, hp⟩ := (mem_supportOfSheaf_iff_exists B S hS X.1 _ x).mp hx
-  have := isCofiltered_smallEtaleNeighborhood B S hS X.1 X.2 p
+  obtain ⟨p, -, hp⟩ := (mem_supportOfSheaf_iff_exists B S hS X.obj _ x).mp hx
+  have := isCofiltered_smallEtaleNeighborhood B S hS X.obj X.property p
   set D := SmallEtaleNeighborhood.sections (x := p)
     (((SheafOfModules.toSheaf _).obj F).obj ⋙ forget AddCommGrpCat.{m})
   refine hp ⟨fun a b => ?_⟩
@@ -73,7 +73,7 @@ zero `𝒪_X`-module on an algebraic space has empty set of weakly associated po
 @[stacks 0CU0 "a zero module has no weakly associated points"]
 theorem weaklyAssociatedPoints_eq_empty_of_isZero
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (X : AlgebraicSpaces B S hS) (F : Modules.{u, m} B S hS X.1 X.2) (hF : IsZero F) :
+    (X : AlgebraicSpaces B S hS) (F : Modules.{u, m} B S hS X.obj X.property) (hF : IsZero F) :
     weaklyAssociatedPoints B S hS X F = ∅ :=
   Set.eq_empty_of_subset_empty (supportOfSheaf_eq_empty_of_isZero B S hS X hF ▸
     weaklyAssociatedPoints_subset_supportOfSheaf B S hS X F)

@@ -309,7 +309,7 @@ def adicQuotientCochainIso (n : ℕ) :
       (HomologicalComplex.single
         (SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)))
         (ComplexShape.up ℤ) 0).obj
-        (Stacks.Sites.idealSmulQuotient F (Stacks.Sites.idealPow (O := X.O) I n)) :=
+        (Stacks.Sites.idealSmulQuotient (X := X) F (Stacks.Sites.idealPow (O := X.O) I n)) :=
   tensorSingleCochainIso X F (Stacks.Sites.adicQuotientModule (X := X) I n) ≪≫
     (HomologicalComplex.single (SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)))
         (ComplexShape.up ℤ) 0).mapIso
@@ -325,7 +325,7 @@ def adicQuotientTruncation (n : ℕ) :
         (adicQuotientObj X I n) ⟶
       (DerivedCategory.singleFunctor
         (SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O))) 0).obj
-        (Stacks.Sites.idealSmulQuotient F (Stacks.Sites.idealPow (O := X.O) I n)) :=
+        (Stacks.Sites.idealSmulQuotient (X := X) F (Stacks.Sites.idealPow (O := X.O) I n)) :=
   (Stacks.SheafOfModules.canonicalDerivedTensorProduct X).toTensor
       ((HomologicalComplex.single
         (SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)))
@@ -502,7 +502,7 @@ theorem eq_adicQuotientTruncation (n : ℕ)
         (adicQuotientObj X I n) ⟶
       (DerivedCategory.singleFunctor
         (SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O))) 0).obj
-        (Stacks.Sites.idealSmulQuotient F (Stacks.Sites.idealPow (O := X.O) I n)))
+        (Stacks.Sites.idealSmulQuotient (X := X) F (Stacks.Sites.idealPow (O := X.O) I n)))
     (ht : adicQuotientReduction X I
           ((DerivedCategory.singleFunctor
             (SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O))) 0).obj F) n ≫ t =
@@ -534,7 +534,7 @@ theorem adicQuotientTruncation_naturality {m n : ℕ} (h : m ≤ n) :
   rw [← Category.assoc, ← Category.assoc, adicQuotientReduction_comp_map X I _ h,
     adicQuotientReduction_comp_adicQuotientTruncation,
     adicQuotientReduction_comp_adicQuotientTruncation, ← Functor.map_comp,
-    Stacks.Sites.idealSmulQuotientπ_comp_idealSmulQuotientMap]
+    Stacks.Sites.idealSmulQuotientπ_comp_idealSmulQuotientMap (X := X)]
 
 end Truncation
 

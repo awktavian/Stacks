@@ -164,11 +164,13 @@ add_to_sga "4 XVII 1.1.15" "Vanishing clause" HomologicalComplex.instIsStrictlyS
 add_to_sga "4 XVII 1.1.15" "more general" HomologicalComplex.truncGE
 add_to_sga "4 XVII 1.1.15" "more general" HomologicalComplex.truncLE
 add_to_sga "4 XVII 1.1.16" "more general" HomologicalComplex.stupidTrunc
+open CategoryTheory.Functor in
 add_to_sga "4 XVII 1.2.3" "(i), special case"
-  CategoryTheory.Functor.instIsRightDerivedFunctorPlusPlusRightDerivedFunctorPlusRightDerivedFunctorPlusUnitQuasiIso
+  instIsRightDerivedFunctorPlusPlusRightDerivedFunctorPlusRightDerivedFunctorPlusUnitQuasiIso
 add_to_sga "4 XVII 1.2.3" "(i), special case" CategoryTheory.Functor.rightDerivedFunctorPlus
+open CategoryTheory.Functor in
 add_to_sga "4 XVII 1.2.8" "special case"
-  CategoryTheory.Functor.instIsRightDerivedFunctorPlusPlusRightDerivedFunctorPlusRightDerivedFunctorPlusUnitQuasiIso
+  instIsRightDerivedFunctorPlusPlusRightDerivedFunctorPlusRightDerivedFunctorPlusUnitQuasiIso
 add_to_sga "4 XVII 1.2.8" "(A), special case"
   HomotopyCategory.Plus.instHasPointwiseRightDerivedFunctorQuasiIso
 add_to_sga "4 XVII 2.2.3" "(ii)" CategoryTheory.IsTriangulated
@@ -193,8 +195,9 @@ add_to_sga "4 XVII 2.2.9" "(i), special case" HomotopyCategory.instIsTriangulate
 add_to_sga "4 XVII 2.2.9" "(i)" HomotopyCategory.instPretriangulatedIntUp
 add_to_sga "4 XVII 2.2.10" "(A), special case" HomotopyCategory.instIsTriangulatedIntUpPlus
 add_to_sga "4 XVII 2.2.10" "partial" HomotopyCategory.plus
+open CategoryTheory.Pseudofunctor.CoGrothendieck in
 add_to_sga "4 XVII 2.2.12" "partial"
-  CategoryTheory.Pseudofunctor.CoGrothendieck.instIsEquivalenceαCategoryObjLocallyDiscreteOppositeCatMkOpFiberForgetInducedFunctor
+  instIsEquivalenceαCategoryObjLocallyDiscreteOppositeCatMkOpFiberForgetInducedFunctor
 add_to_sga "4 XVII 2.2.13.1" "special case" CategoryTheory.Equivalence.inverse_additive
 add_to_sga "4 XVII 2.2.13.1" CategoryTheory.Functor.Additive
 add_to_sga "4 XVII 2.2.13.1" CategoryTheory.Functor.IsTriangulated
@@ -226,7 +229,7 @@ add_to_sga "4 XVII 4.1.1" "(ii)" LinearMap.lTensor_injective_of_exact_of_flat
 add_to_sga "4 XVII 4.1.2" "more general"
   HomotopyCategory.Plus.instIsIsoAppOfInjectiveXIntAsHomologicalComplexUpHomotopicObjPlus
 add_to_sga "4 XVII 4.1.6" "partial" HomologicalComplex.tensorObj
-add_to_sga "4 XVII 4.1.6" "special case" PresheafOfModules.Monoidal.tensorObj
+add_to_sga "4 XVII 4.1.6" "special case" PresheafOfModulesOfCommRing.Monoidal.tensorObj
 add_to_sga "4 XVII 4.1.6" "special case" TensorProduct
 add_to_sga "4 XVII 4.2.12" "(i)" CategoryTheory.ObjectProperty.IsConservativeFamilyOfPoints.mk
 add_to_sga "4 XVII 5.5.2.2" PolynomialLaw

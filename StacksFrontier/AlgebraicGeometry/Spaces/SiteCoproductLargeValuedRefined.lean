@@ -62,14 +62,14 @@ theorem exists_affineOpens_surjective_etale_sigma' (T : BigFppfOver B S hS) :
       Nonempty (IsColimit (Cofan.mk ((BigFppfOver.topology B S hS).uliftYoneda.{u + 1}.obj V)
         fun i => (BigFppfOver.topology B S hS).uliftYoneda.{u + 1}.map (j i))) := by
   set W : Scheme.{u} := (toScheme B S hS).obj T with hWdef
-  let hU (i : W.affineOpens) : B.Contains (i.1 : Scheme.{u}) :=
-    Scheme.size_lt_of_isOpenImmersion i.1.ι T.left.property
+  let hU (i : W.affineOpens) : B.Contains (i.val : Scheme.{u}) :=
+    Scheme.size_lt_of_isOpenImmersion i.val.ι T.left.property
   let f (i : W.affineOpens) : B.obj (hU i) ⟶ T.left :=
     B.inclusion.preimage
-      (show B.inclusion.obj (B.obj (hU i)) ⟶ B.inclusion.obj T.left from i.1.ι)
+      (show B.inclusion.obj (B.obj (hU i)) ⟶ B.inclusion.obj T.left from i.val.ι)
   let X (i : W.affineOpens) : BigFppfOver B S hS := Over.mk (f i ≫ T.hom)
   let g (i : W.affineOpens) : X i ⟶ T := Over.homMk (f i) (by simp [X])
-  have hfmap (i : W.affineOpens) : (toScheme B S hS).map (g i) = i.1.ι :=
+  have hfmap (i : W.affineOpens) : (toScheme B S hS).map (g i) = i.val.ι :=
     B.inclusion.map_preimage _
   have hgopen (i : W.affineOpens) : IsOpenImmersion ((toScheme B S hS).map (g i)) := by
     rw [hfmap i]
@@ -85,9 +85,9 @@ theorem exists_affineOpens_surjective_etale_sigma' (T : BigFppfOver B S hS) :
   obtain ⟨V, j, q, -, hjopen, -, hqsurj, hqetale, hsite, hsheaf⟩ :=
     exists_surjective_etale_sigma_of_etaleCover B S hS X T g
       (fun i => have _ := hgopen i; inferInstance) hgcov T.left.property
-      (Scheme.mk_affineOpens_le_size W) fun i => Scheme.size_coe_opens_le W i.1
-  exact ⟨W.affineOpens, X, V, j, q, fun i => i.2, hjopen, Scheme.mk_affineOpens_le_size W,
-    fun i => Scheme.size_coe_opens_le W i.1, hqsurj, hqetale, hsite, hsheaf⟩
+      (Scheme.mk_affineOpens_le_size W) fun i => Scheme.size_coe_opens_le W i.val
+  exact ⟨W.affineOpens, X, V, j, q, fun i => i.property, hjopen, Scheme.mk_affineOpens_le_size W,
+    fun i => Scheme.size_coe_opens_le W i.val, hqsurj, hqetale, hsite, hsheaf⟩
 
 end BigFppfOver
 

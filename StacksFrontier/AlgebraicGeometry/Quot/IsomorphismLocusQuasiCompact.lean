@@ -352,7 +352,7 @@ theorem isCompact_of_forall_range_subset_iff_isIso (B : BigFppfSite.{u}) {T W V 
       have hUc' : B.Contains U' := lt_of_le_of_lt (Scheme.size_le_of_isOpenImmersion U'.ι) hT
       have h1 := (hUj U' hUc' (U'.ι ≫ c.π.app j)).1 (by
         rintro _ ⟨y, rfl⟩
-        exact y.2)
+        exact y.property)
       exact (hU U' hUc' U'.ι).2 ((key U'.ι).2 h1) ⟨⟨x, hx⟩, rfl⟩
   rw [hset]
   have : IsAffineHom (c.π.app j) := isAffineHom_π_app D c hc j

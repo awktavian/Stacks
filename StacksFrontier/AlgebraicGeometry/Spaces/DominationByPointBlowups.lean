@@ -90,13 +90,13 @@ of `T`, and a factorization `X_n ⟶ Y ⟶ X` of the composition.** -/
 @[stacks 0BHH]
 theorem exists_blowupFactorization_factors_of_isProper
     (hterm : B.Contains (⊤_ Scheme.{u}))
-    (X : AlgebraicSpaces B S hS) (hX : IsNoetherian B S hS hterm X.1)
-    (T : Set (points B S hS X.1)) (hTfinite : T.Finite)
-    (hTclosed : ∀ x ∈ T, IsClosed ({x} : Set (points B S hS X.1)))
-    (hTregular : ∀ x ∈ T, IsRegularAt B S hS X.1 x)
+    (X : AlgebraicSpaces B S hS) (hX : IsNoetherian B S hS hterm X.obj)
+    (T : Set (points B S hS X.obj)) (hTfinite : T.Finite)
+    (hTclosed : ∀ x ∈ T, IsClosed ({x} : Set (points B S hS X.obj)))
+    (hTregular : ∀ x ∈ T, IsRegularAt B S hS X.obj x)
     (hTdim : ∀ x ∈ T, localRingDimension B S hS x = 2)
     (Y : AlgebraicSpaces B S hS) (f : Y ⟶ X) (hf : IsProper B S hS f.hom)
-    (hfU : IsIso (pullback.snd f.hom (openSubspaceOfPoints B S hS X.1 Tᶜ).ι)) :
+    (hfU : IsIso (pullback.snd f.hom (openSubspaceOfPoints B S hS X.obj Tᶜ).ι)) :
     ∃ (X' : AlgebraicSpaces B S hS) (b : X' ⟶ X),
       Nonempty (BlowupFactorization B S hS T b) ∧ ∃ h : X' ⟶ Y, h ≫ f = b := by
   classical
@@ -117,7 +117,7 @@ theorem exists_blowupFactorization_factors_of_isProper
       Stacks.ResolutionOfSurfaces.PointBlowupChain (D.neighborhoodScheme i)
         {(D.neighborhood i).point} Y' f' ∧
         Stacks.Divisors.IsEffectiveCartierDivisor
-          (((BigFppfOver.toScheme B S hS).map (Zc.2.2.rep.snd (𝟙 _))).ker.comap f') ∧
+          (((BigFppfOver.toScheme B S hS).map (Zc.property.2.rep.snd (𝟙 _))).ker.comap f') ∧
         IsBlowupAlong B S hS Zc b ∧ g' ≫ pullback.snd l.hom (D.toSpaceHom i).hom = b.hom := by
     intro i
     have hpcl := D.isClosed_singleton_neighborhood_point i
@@ -158,23 +158,23 @@ theorem exists_blowupFactorization_factors_of_isProper
     have hdisj' : Disjoint (subspacePointSet B S hS (yoneda.obj (D.neighborhood i).scheme)
         (openSubspaceOfPoints B S hS (yoneda.obj (D.neighborhood i).scheme)
           (pointsToScheme B S hS (D.neighborhood i).scheme ⁻¹' (U₀ : Set _))))
-        (subspacePointSet B S hS (yoneda.obj (D.neighborhood i).scheme) Zc'.1) := hdisj
-    set s := Zc'.2.2.rep.snd (𝟙 (yoneda.obj (D.neighborhood i).scheme)) with hs
+        (subspacePointSet B S hS (yoneda.obj (D.neighborhood i).scheme) Zc'.val) := hdisj
+    set s := Zc'.property.2.rep.snd (𝟙 (yoneda.obj (D.neighborhood i).scheme)) with hs
     set J : (D.neighborhoodScheme i).IdealSheafData :=
       ((BigFppfOver.toScheme B S hS).map s).ker with hJ
     have hsupp : (J.support : Set (D.neighborhoodScheme i)) ⊆ {(D.neighborhood i).point} := by
       have : _root_.AlgebraicGeometry.IsClosedImmersion
-          ((BigFppfOver.toScheme B S hS).map s) := Zc'.2.2.property_snd _
+          ((BigFppfOver.toScheme B S hS).map s) := Zc'.property.2.property_snd _
       rw [hJ, Scheme.Hom.support_ker]
       refine closure_minimal ?_ hpcl
       rintro _ ⟨r, rfl⟩
-      have hsq := Zc'.2.2.rep.isPullback (𝟙 (yoneda.obj (D.neighborhood i).scheme))
+      have hsq := Zc'.property.2.rep.isPullback (𝟙 (yoneda.obj (D.neighborhood i).scheme))
       have h1 : pointsMap B S hS _ (yoneda.map s) (schemeSpacePoint _ r) =
           schemeSpacePoint (D.neighborhood i).scheme
             ((BigFppfOver.toScheme B S hS).map s r) := by
         simpa using congrFun (pointsMap_yoneda_map_eq B S hS s) (schemeSpacePoint _ r)
       have h2 : schemeSpacePoint (D.neighborhood i).scheme
-          ((BigFppfOver.toScheme B S hS).map s r) ∈ subspacePointSet B S hS _ Zc'.1 := by
+          ((BigFppfOver.toScheme B S hS).map s r) ∈ subspacePointSet B S hS _ Zc'.val := by
         rw [← h1, show yoneda.map s = yoneda.map s ≫ 𝟙 (yoneda.obj (D.neighborhood i).scheme)
           from (Category.comp_id _).symm, ← hsq.w, pointsMap_comp_apply]
         exact ⟨_, rfl⟩
@@ -212,13 +212,13 @@ theorem exists_blowupFactorization_factors_of_isProper
       have h1 := schemeKer_snd_preimage B S hS (schemeSpaceMap q) (Zc i) V
       have h2 := schemeKer_snd_comp B S hS (X := schemeSpace (D.neighborhood i).scheme) (Zc i)
         (𝟙 (yoneda.obj (D.neighborhood i).scheme)) q
-      have hc : (V.1.hom ≫ (schemeSpaceMap q).hom :
+      have hc : (V.obj.hom ≫ (schemeSpaceMap q).hom :
           yoneda.obj W ⟶ (schemeSpace (D.neighborhood i).scheme).obj) =
           yoneda.map q ≫ 𝟙 (yoneda.obj (D.neighborhood i).scheme) :=
         (Category.id_comp _).trans (Category.comp_id _).symm
       have key := h1.trans ((congrArg (fun h : yoneda.obj W ⟶
           (schemeSpace (D.neighborhood i).scheme).obj =>
-            ((BigFppfOver.toScheme B S hS).map ((Zc i).2.2.rep.snd h)).ker) hc).trans h2)
+            ((BigFppfOver.toScheme B S hS).map ((Zc i).property.2.rep.snd h)).ker) hc).trans h2)
       refine (congrArg Stacks.Divisors.IsEffectiveCartierDivisor key).mpr ?_
       rw [← hθ, Scheme.IdealSheafData.comap_comp]
       exact Stacks.Divisors.isPullbackDefined_of_flat θ.hom _ (hcart i)

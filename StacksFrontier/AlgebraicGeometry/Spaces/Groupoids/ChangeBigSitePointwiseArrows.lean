@@ -110,7 +110,7 @@ theorem changeBigSitePointwiseMap_map_ι (W : BigFppfOver B S hS)
             (changeBigSiteGroupoid B B' h S hS G).toGroupoidInFunctors ⋙
           Grpd.forgetToCat).toPseudofunctor' ((inclusionOver h S hS).obj W)).map
         (((changeBigSiteGroupoidHom B B' h S hS G).evaluation (op W)).map γ) := by
-  obtain ⟨hgeq, hnat⟩ := (pointwiseMapData (changeBigSiteGroupoidHom B B' h S hS G)).2.2
+  obtain ⟨hgeq, hnat⟩ := (pointwiseMapData (changeBigSiteGroupoidHom B B' h S hS G)).property.2
     (Quiver.Hom.toLoc (op (𝟙 W)))
   have key : ((changeBigSitePointwiseMap B B' h S hS G).map
         ((CoGrothendieck.ι (evaluationGroupoidFunctor G.toGroupoidInFunctors ⋙

@@ -76,10 +76,7 @@ namespace AlgebraicGeometry.RingedSite
 universe u
 
 attribute [local implicit_reducible]
-  HomologicalComplex.homologyFunctor
-  CategoryTheory.sheafCompose
   CategoryTheory.Functor.sheafPushforwardContinuous
-  CochainComplex.HomComplex
   ModuleCat.restrictScalars
   ModuleCat.RestrictScalars.obj'
   PresheafOfModules.pushforward
@@ -272,7 +269,7 @@ theorem homologyGradedAlgebraOverHom_app (n : ℤ) :
     (homologyGradedAlgebraOverHom X U P).app n = (sheafHomHomologyOverIso X U P P n).hom := rfl
 
 /-- **Every degree of the comparison is an isomorphism.** -/
-instance isIso_homologyGradedAlgebraOverHom_app (n : ℤ) :
+theorem isIso_homologyGradedAlgebraOverHom_app (n : ℤ) :
     IsIso ((homologyGradedAlgebraOverHom X U P).app n) :=
   (sheafHomHomologyOverIso X U P P n).isIso_hom
 

@@ -133,9 +133,9 @@ public theorem comap_closedFibreClosureHomeo (S : AlgebraizationSituation.{u})
     (x : S.U.toScheme)
     (w : ↥(PrimeSpectrum.zeroLocus ((S.I.map (Ideal.Quotient.mk (S.U.ι.base x).asIdeal) :
       Ideal (S.A ⧸ (S.U.ι.base x).asIdeal)) : Set (S.A ⧸ (S.U.ι.base x).asIdeal)))) :
-    ((closedFibreClosureHomeo S x w).1 : PrimeSpectrum (S.A ⧸ S.I)).asIdeal.comap
+    ((closedFibreClosureHomeo S x w).val : PrimeSpectrum (S.A ⧸ S.I)).asIdeal.comap
         (Ideal.Quotient.mk S.I) =
-      w.1.asIdeal.comap (Ideal.Quotient.mk (S.U.ι.base x).asIdeal) :=
+      w.val.asIdeal.comap (Ideal.Quotient.mk (S.U.ι.base x).asIdeal) :=
   PrimeSpectrum.nestedQuotientZeroLocusHomeo_comap S.I (S.U.ι.base x).asIdeal w
 
 /-- **`closedFibreClosureHomeo` carries the locus cut out by `𝔞(A/𝔭_x)` to the trace of `Z`.** A
@@ -147,11 +147,11 @@ public theorem closedFibreClosureHomeo_mem_closedSubsetZ_iff (S : Algebraization
     (x : S.U.toScheme)
     (w : ↥(PrimeSpectrum.zeroLocus ((S.I.map (Ideal.Quotient.mk (S.U.ι.base x).asIdeal) :
       Ideal (S.A ⧸ (S.U.ι.base x).asIdeal)) : Set (S.A ⧸ (S.U.ι.base x).asIdeal)))) :
-    (closedFibreClosureHomeo S x w).1 ∈ (S.closedSubsetZ : Set S.Y) ↔
-      S.a.map (Ideal.Quotient.mk (S.U.ι.base x).asIdeal) ≤ w.1.asIdeal := by
-  have hL : (closedFibreClosureHomeo S x w).1 ∈ (S.closedSubsetZ : Set S.Y) ↔
+    (closedFibreClosureHomeo S x w).val ∈ (S.closedSubsetZ : Set S.Y) ↔
+      S.a.map (Ideal.Quotient.mk (S.U.ι.base x).asIdeal) ≤ w.val.asIdeal := by
+  have hL : (closedFibreClosureHomeo S x w).val ∈ (S.closedSubsetZ : Set S.Y) ↔
       S.a.map (Ideal.Quotient.mk S.I) ≤
-        ((closedFibreClosureHomeo S x w).1 : PrimeSpectrum (S.A ⧸ S.I)).asIdeal :=
+        ((closedFibreClosureHomeo S x w).val : PrimeSpectrum (S.A ⧸ S.I)).asIdeal :=
     Iff.rfl
   rw [hL, Ideal.map_le_iff_le_comap, comap_closedFibreClosureHomeo,
     ← Ideal.map_le_iff_le_comap]
@@ -162,10 +162,10 @@ membership of `Z` phrased — as in the statement of [Stacks, Tag 0EJ5] — as l
 the closed immersion `Z ⟶ X` after pushing forward to `X`. -/
 public theorem preimage_closedFibreClosureHomeo_range_Zι (S : AlgebraizationSituation.{u})
     (x : S.U.toScheme) :
-    closedFibreClosureHomeo S x ⁻¹' {y | S.Yι.base y.1 ∈ Set.range S.Zι.base} =
-      {w | S.a.map (Ideal.Quotient.mk (S.U.ι.base x).asIdeal) ≤ w.1.asIdeal} := by
+    closedFibreClosureHomeo S x ⁻¹' {y | S.Yι.base y.val ∈ Set.range S.Zι.base} =
+      {w | S.a.map (Ideal.Quotient.mk (S.U.ι.base x).asIdeal) ≤ w.val.asIdeal} := by
   ext w
-  exact (mem_closedSubsetZ_iff_mem_range_Zι S (closedFibreClosureHomeo S x w).1).symm.trans
+  exact (mem_closedSubsetZ_iff_mem_range_Zι S (closedFibreClosureHomeo S x w).val).symm.trans
     (closedFibreClosureHomeo_mem_closedSubsetZ_iff S x w)
 
 /-- Pulling an irreducible component back along a homeomorphism gives an irreducible
@@ -187,15 +187,15 @@ public theorem mixed_irreducibleComponents_of_closure_closedFibre
     (hmixed :
       (∃ C : Set ↥(S.Yι.base ⁻¹' closure ({S.U.ι.base x} : Set S.X)),
           C ∈ irreducibleComponents ↥(S.Yι.base ⁻¹' closure ({S.U.ι.base x} : Set S.X)) ∧
-            C ⊆ {y | S.Yι.base y.1 ∈ Set.range S.Zι.base}) ∧
+            C ⊆ {y | S.Yι.base y.val ∈ Set.range S.Zι.base}) ∧
         ∃ C : Set ↥(S.Yι.base ⁻¹' closure ({S.U.ι.base x} : Set S.X)),
           C ∈ irreducibleComponents ↥(S.Yι.base ⁻¹' closure ({S.U.ι.base x} : Set S.X)) ∧
-            ¬ C ⊆ {y | S.Yι.base y.1 ∈ Set.range S.Zι.base}) :
+            ¬ C ⊆ {y | S.Yι.base y.val ∈ Set.range S.Zι.base}) :
     (let W : Set (PrimeSpectrum (S.A ⧸ (S.U.ι.base x).asIdeal)) :=
         PrimeSpectrum.zeroLocus ((S.I.map (Ideal.Quotient.mk (S.U.ι.base x).asIdeal) :
           Ideal (S.A ⧸ (S.U.ι.base x).asIdeal)) : Set (S.A ⧸ (S.U.ι.base x).asIdeal))
       let Zc : Set W :=
-        {w | S.a.map (Ideal.Quotient.mk (S.U.ι.base x).asIdeal) ≤ w.1.asIdeal}
+        {w | S.a.map (Ideal.Quotient.mk (S.U.ι.base x).asIdeal) ≤ w.val.asIdeal}
       (∃ C, C ∈ irreducibleComponents W ∧ C ⊆ Zc) ∧
         ∃ C, C ∈ irreducibleComponents W ∧ ¬ C ⊆ Zc) := by
   have hpre := preimage_closedFibreClosureHomeo_range_Zι S x
@@ -254,10 +254,10 @@ public theorem exists_distanceToZ_eq_one_specializes_of_mixed_irreducibleCompone
     (hmixed :
       (∃ C : Set ↥(S.Yι.base ⁻¹' closure ({S.U.ι.base x} : Set S.X)),
           C ∈ irreducibleComponents ↥(S.Yι.base ⁻¹' closure ({S.U.ι.base x} : Set S.X)) ∧
-            C ⊆ {y | S.Yι.base y.1 ∈ Set.range S.Zι.base}) ∧
+            C ⊆ {y | S.Yι.base y.val ∈ Set.range S.Zι.base}) ∧
         ∃ C : Set ↥(S.Yι.base ⁻¹' closure ({S.U.ι.base x} : Set S.X)),
           C ∈ irreducibleComponents ↥(S.Yι.base ⁻¹' closure ({S.U.ι.base x} : Set S.X)) ∧
-            ¬ C ⊆ {y | S.Yι.base y.1 ∈ Set.range S.Zι.base}) :
+            ¬ C ⊆ {y | S.Yι.base y.val ∈ Set.range S.Zι.base}) :
     ∃ (y : S.U.toScheme) (r : S.Y),
       S.U.ι.base y = S.Yι.base r ∧
       S.distanceToZ r = 1 ∧
@@ -265,12 +265,12 @@ public theorem exists_distanceToZ_eq_one_specializes_of_mixed_irreducibleCompone
       Ideal.height ((S.U.ι.base y).asIdeal.map
         (Ideal.Quotient.mk (S.U.ι.base x).asIdeal)) ≤ (d.toNat : ℕ∞) := by
   classical
-  have : ((S.U.ι.base x).asIdeal).IsPrime := (S.U.ι.base x).2
+  have : ((S.U.ι.base x).asIdeal).IsPrime := (S.U.ι.base x).isPrime
   obtain ⟨z, η, hIη, hηa, hηz, haz, hzdim⟩ :=
     exists_specializes_krullDimToEInt_le_of_mixed_irreducibleComponents S.A S.I S.a
       (S.U.ι.base x).asIdeal K hK d hcd
       (mixed_irreducibleComponents_of_closure_closedFibre S x hmixed)
-  have : z.asIdeal.IsPrime := z.2
+  have : z.asIdeal.IsPrime := z.isPrime
   have hηmem : η ∈ PrimeSpectrum.zeroLocus
       ((S.I.map (Ideal.Quotient.mk (S.U.ι.base x).asIdeal) :
         Ideal (S.A ⧸ (S.U.ι.base x).asIdeal)) : Set (S.A ⧸ (S.U.ι.base x).asIdeal)) :=
@@ -278,27 +278,27 @@ public theorem exists_distanceToZ_eq_one_specializes_of_mixed_irreducibleCompone
   have hzmem := ((PrimeSpectrum.le_iff_specializes η z).mp hηz).mem_closed
     (PrimeSpectrum.isClosed_zeroLocus _) hηmem
   -- The crossing point and the generic point, read in `Y`.
-  have hzZ : (closedFibreClosureHomeo S x ⟨z, hzmem⟩).1 ∈ (S.closedSubsetZ : Set S.Y) :=
+  have hzZ : (closedFibreClosureHomeo S x ⟨z, hzmem⟩).val ∈ (S.closedSubsetZ : Set S.Y) :=
     (closedFibreClosureHomeo_mem_closedSubsetZ_iff S x ⟨z, hzmem⟩).mpr haz
-  have hηZ : (closedFibreClosureHomeo S x ⟨η, hηmem⟩).1 ∉ (S.closedSubsetZ : Set S.Y) :=
+  have hηZ : (closedFibreClosureHomeo S x ⟨η, hηmem⟩).val ∉ (S.closedSubsetZ : Set S.Y) :=
     fun hmem => hηa ((closedFibreClosureHomeo_mem_closedSubsetZ_iff S x ⟨η, hηmem⟩).mp hmem)
-  have hspec : (closedFibreClosureHomeo S x ⟨η, hηmem⟩).1 ⤳
-      (closedFibreClosureHomeo S x ⟨z, hzmem⟩).1 :=
+  have hspec : (closedFibreClosureHomeo S x ⟨η, hηmem⟩).val ⤳
+      (closedFibreClosureHomeo S x ⟨z, hzmem⟩).val :=
     (((subtype_specializes_iff ⟨η, hηmem⟩ ⟨z, hzmem⟩).2
       ((PrimeSpectrum.le_iff_specializes η z).mp hηz)).map
-        (closedFibreClosureHomeo S x).continuous).map continuous_subtype_val
-  have hne : (closedFibreClosureHomeo S x ⟨η, hηmem⟩).1 ≠
-      (closedFibreClosureHomeo S x ⟨z, hzmem⟩).1 := fun hEq => hηZ (hEq ▸ hzZ)
+        (closedFibreClosureHomeo S x).continuous).map continuous_subtypeVal
+  have hne : (closedFibreClosureHomeo S x ⟨η, hηmem⟩).val ≠
+      (closedFibreClosureHomeo S x ⟨z, hzmem⟩).val := fun hEq => hηZ (hEq ▸ hzZ)
   -- The closed fibre minus `Z` is locally closed, so [Stacks, Tag 02IM] applies inside it.
   have hWY : IsClosed (S.Yι.base ⁻¹' closure ({S.U.ι.base x} : Set S.X)) :=
     isClosed_closure.preimage S.Yι.continuous
   have hE : IsLocallyClosed ((S.Yι.base ⁻¹' closure ({S.U.ι.base x} : Set S.X)) \
       (S.closedSubsetZ : Set S.Y)) := by
-    rw [Set.diff_eq]
+    rw [Set.sdiff_eq]
     exact hWY.isLocallyClosed.inter S.closedSubsetZ.isClosed.isOpen_compl.isLocallyClosed
   obtain ⟨r, hrE, hrimm⟩ :=
     AlgebraicGeometry.exists_isImmediateSpecialization_mem_of_isLocallyClosed S.Y hE
-      ⟨(closedFibreClosureHomeo S x ⟨η, hηmem⟩).2, hηZ⟩ hspec hne
+      ⟨(closedFibreClosureHomeo S x ⟨η, hηmem⟩).property, hηZ⟩ hspec hne
   -- The distance of `r` from `Z` is exactly one.
   have : Algebra.FiniteType S.A (S.A ⧸ S.I) :=
     Algebra.FiniteType.of_surjective (Ideal.Quotient.mkₐ S.A S.I) Ideal.Quotient.mk_surjective
@@ -322,12 +322,12 @@ public theorem exists_distanceToZ_eq_one_specializes_of_mixed_irreducibleCompone
   -- `r`, read back in `Spec(A/𝔭_x)`.
   obtain ⟨rB, hrB⟩ : ∃ w, closedFibreClosureHomeo S x w = ⟨r, hrE.1⟩ :=
     ⟨(closedFibreClosureHomeo S x).symm _, (closedFibreClosureHomeo S x).apply_symm_apply _⟩
-  have hrBr : (closedFibreClosureHomeo S x rB).1 = r := congrArg Subtype.val hrB
+  have hrBr : (closedFibreClosureHomeo S x rB).val = r := congrArg Subtype.val hrB
   refine ⟨⟨S.Yι.base r, hrU⟩, r, rfl, hdist, ?_, ?_⟩
   · exact S.U.ι.isOpenEmbedding.isEmbedding.specializes_iff.mp
       (specializes_iff_mem_closure.mpr hrE.1)
   -- The height bound: `r` is a strict generalization of the crossing point `z`.
-  have hrz : rB.1.asIdeal < z.asIdeal := by
+  have hrz : rB.val.asIdeal < z.asIdeal := by
     have hspecB : rB ⤳ ⟨z, hzmem⟩ := by
       have h := ((subtype_specializes_iff (closedFibreClosureHomeo S x rB)
         (closedFibreClosureHomeo S x ⟨z, hzmem⟩)).2 (hrBr ▸ hrimm.1)).map
@@ -335,7 +335,7 @@ public theorem exists_distanceToZ_eq_one_specializes_of_mixed_irreducibleCompone
       rwa [(closedFibreClosureHomeo S x).symm_apply_apply,
         (closedFibreClosureHomeo S x).symm_apply_apply] at h
     refine lt_of_le_of_ne
-      ((PrimeSpectrum.le_iff_specializes rB.1 z).mpr
+      ((PrimeSpectrum.le_iff_specializes rB.val z).mpr
         ((subtype_specializes_iff rB ⟨z, hzmem⟩).1 hspecB)) fun hEq => hrimm.2.1 ?_
     rw [← hrBr, show rB = (⟨z, hzmem⟩ : _) from Subtype.ext (PrimeSpectrum.ext hEq)]
   have hzheight : z.asIdeal.height ≤ ((d.toNat + 1 : ℕ) : ℕ∞) := by
@@ -343,18 +343,18 @@ public theorem exists_distanceToZ_eq_one_specializes_of_mixed_irreducibleCompone
       (Localization.AtPrime z.asIdeal)] at hzdim
     refine (le_toNat_of_krullDimToEInt_le hzdim).trans ?_
     exact Nat.cast_le.mpr (by omega)
-  have hrheight := (Ideal.height_le_iff.mp hzheight) rB.1.asIdeal rB.1.2 hrz
-  have hfinal : rB.1.asIdeal.height ≤ (d.toNat : ℕ∞) :=
+  have hrheight := (Ideal.height_le_iff.mp hzheight) rB.val.asIdeal rB.val.isPrime hrz
+  have hfinal : rB.val.asIdeal.height ≤ (d.toNat : ℕ∞) :=
     (ENat.lt_add_one_iff (ENat.natCast_ne_top d.toNat)).mp (by simpa using hrheight)
   have hmap : (S.U.ι.base (⟨S.Yι.base r, hrU⟩ : S.U.toScheme)).asIdeal.map
-      (Ideal.Quotient.mk (S.U.ι.base x).asIdeal) = rB.1.asIdeal := by
-    have hcm : ((closedFibreClosureHomeo S x rB).1 : PrimeSpectrum (S.A ⧸ S.I)).asIdeal.comap
+      (Ideal.Quotient.mk (S.U.ι.base x).asIdeal) = rB.val.asIdeal := by
+    have hcm : ((closedFibreClosureHomeo S x rB).val : PrimeSpectrum (S.A ⧸ S.I)).asIdeal.comap
         (Ideal.Quotient.mk S.I) =
-        rB.1.asIdeal.comap (Ideal.Quotient.mk (S.U.ι.base x).asIdeal) :=
+        rB.val.asIdeal.comap (Ideal.Quotient.mk (S.U.ι.base x).asIdeal) :=
       comap_closedFibreClosureHomeo S x rB
     rw [hrBr] at hcm
     have hy : (S.U.ι.base (⟨S.Yι.base r, hrU⟩ : S.U.toScheme)).asIdeal =
-        rB.1.asIdeal.comap (Ideal.Quotient.mk (S.U.ι.base x).asIdeal) := hcm
+        rB.val.asIdeal.comap (Ideal.Quotient.mk (S.U.ι.base x).asIdeal) := hcm
     rw [hy, Ideal.map_comap_of_surjective _ Ideal.Quotient.mk_surjective]
   rw [hmap]
   exact hfinal

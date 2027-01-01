@@ -152,7 +152,7 @@ theorem isIso_jStar_mapDerivedCategory_map_projectionFormulaMap_of_isAffineOpen
     (U : Y.affineOpens) :
     IsIso ((jStar (U : Y.Opens) (structureSheafRing Y.toRingedSpace)).mapDerivedCategory.map
       (projectionFormulaMap f.toLRSHom.toShHom E K)) := by
-  have : IsAffine (U : Y.Opens).toScheme := U.2
+  have : IsAffine (U : Y.Opens).toScheme := U.property
   have sq : IsPullback (f ⁻¹ᵁ (U : Y.Opens)).ι (f ∣_ (U : Y.Opens)) f (U : Y.Opens).ι :=
     (isPullback_morphismRestrict f (U : Y.Opens)).flip
   have hstep := isIso_derivedPullback_map_projectionFormulaMap_of_isOpenImmersion

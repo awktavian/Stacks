@@ -80,7 +80,7 @@ theorem hasImageIn_formalObjectZeroLocus (n : ℕ) :
 def formalObjectCompletion :
     Space.completionSheaf B S hS _ (formalObjectZeroLocus hred A hA w) ⟶ W :=
   haveI := A.noetherian
-  zeroLocusCompletionLift (fun k => (formalObjectAlgebraization hW hred A hA w hw k).1)
+  zeroLocusCompletionLift (fun k => (formalObjectAlgebraization hW hred A hA w hw k).val)
     fun _ _ h => formalObjectAlgebraization_compatible hW hred A hA w hw h
 
 section Section

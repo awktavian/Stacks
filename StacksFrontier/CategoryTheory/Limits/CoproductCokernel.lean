@@ -39,19 +39,19 @@ noncomputable def coproductCokernel
         rw [← Category.assoc, hab, zero_comp])) := by
   refine CokernelCofork.IsColimit.ofπ _ _ (fun s hs =>
     Sigma.desc (fun i => (CokernelCofork.IsColimit.desc' h (Sigma.ι (fun _ : I => B) i ≫ s)
-      (by simpa using congrArg (fun f => Sigma.ι (fun _ : I => A) i ≫ f) hs)).1)) ?_ ?_
+      (by simpa using congrArg (fun f => Sigma.ι (fun _ : I => A) i ≫ f) hs)).val)) ?_ ?_
   · intro Z s hs
     ext i
-    simpa using (CokernelCofork.IsColimit.desc' h (Sigma.ι (fun _ : I => B) i ≫ s) _).2
+    simpa using (CokernelCofork.IsColimit.desc' h (Sigma.ι (fun _ : I => B) i ≫ s) _).property
   · intro Z s hs m hm
     ext i
     apply Cofork.IsColimit.hom_ext h
     simp only [Sigma.ι_comp_desc, CokernelCofork.π_ofπ]
-    change b ≫ _ = b ≫ (CokernelCofork.IsColimit.desc' h _ _).1
+    change b ≫ _ = b ≫ (CokernelCofork.IsColimit.desc' h _ _).val
     exact (show b ≫ Sigma.ι (fun _ : I => M) i ≫ m =
         Sigma.ι (fun _ : I => B) i ≫ s by
       simpa using congrArg (fun f => Sigma.ι (fun _ : I => B) i ≫ f) hm).trans
-        (CokernelCofork.IsColimit.desc' h _ _).2.symm
+        (CokernelCofork.IsColimit.desc' h _ _).property.symm
 
 
 /-- A map out of a coproduct is a family of maps out of its summands. -/

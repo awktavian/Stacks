@@ -49,6 +49,29 @@ in the namespace `CategoryTheory`.
 * [Stacks Project, Tag 0DL9](https://stacks.math.columbia.edu/tag/0DL9)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+open AlgebraicGeometry.Space.SimplicialSpacesEtaleSite
+  (hasLeftDerivedFunctor_pullbackOnHomotopy_augmentationRingedToposHom
+    hasLeftDerivedFunctor_pullbackOnHomotopy_strictAugmentationRingedToposHom
+    hasLeftDerivedFunctor_pullbackOnHomotopy_strictComponentRingedToposHom
+    hasLeftDerivedFunctor_pullbackOnHomotopy_strictRingedToposHom)
+
+attribute [local instance]
+  hasLeftDerivedFunctor_pullbackOnHomotopy_augmentationRingedToposHom
+attribute [local instance]
+  hasLeftDerivedFunctor_pullbackOnHomotopy_strictAugmentationRingedToposHom
+attribute [local instance]
+  hasLeftDerivedFunctor_pullbackOnHomotopy_strictComponentRingedToposHom
+attribute [local instance]
+  hasLeftDerivedFunctor_pullbackOnHomotopy_strictRingedToposHom
+attribute [local instance]
+  AlgebraicGeometry.Space.hasLeftDerivedFunctor_pullbackOnHomotopy_spacesEtaleRingedToposHom
+attribute [local instance]
+  CategoryTheory.SimplicialSiteSituation.hasLeftDerivedFunctor_transitionPullbackOnHomotopy
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Stacks.CategoryTheory.Hypercovering
@@ -58,9 +81,6 @@ open scoped Simplicial
 
 universe u
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 namespace CategoryTheory
 
 /-- If `F ⋙ G ≅ H` with `G` faithful and `H` bijective on morphisms `K ⟶ E`, then so is `F`. -/
@@ -69,7 +89,7 @@ theorem Functor.bijective_map_of_comp_iso {C D E' : Type*} [Category C] [Categor
     (hH : Function.Bijective (fun g : K ⟶ E ↦ H.map g)) :
     Function.Bijective (fun g : K ⟶ E ↦ F.map g) := by
   have hG : ∀ g : K ⟶ E, H.map g = ι.inv.app K ≫ G.map (F.map g) ≫ ι.hom.app E := fun g ↦ by
-    show H.map g = ι.inv.app K ≫ (F ⋙ G).map g ≫ ι.hom.app E
+    change H.map g = ι.inv.app K ≫ (F ⋙ G).map g ≫ ι.hom.app E
     rw [ι.hom.naturality, Iso.inv_hom_id_app_assoc]
   refine ⟨fun g g' hg ↦ hH.1 ?_, fun ψ ↦ ?_⟩
   · simp only at hg ⊢
@@ -468,7 +488,7 @@ theorem exact_derivedPullback_map_augmentationFaceTransport
             x) ≫
         (strictAugmentationDegreeDerivedIso a ⦋0⦌).hom.app E) hγ).trans hγ')
   · rintro ⟨γ, rfl⟩
-    show augmentationFaceTransport a 0 _ - augmentationFaceTransport a 1 _ = 0
+    change augmentationFaceTransport a 0 _ - augmentationFaceTransport a 1 _ = 0
     rw [augmentationFaceTransport_derivedPullback_map,
       augmentationFaceTransport_derivedPullback_map, sub_self]
 

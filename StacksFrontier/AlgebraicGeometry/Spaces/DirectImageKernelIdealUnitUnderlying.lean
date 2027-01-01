@@ -289,19 +289,19 @@ theorem directImageKernelIdealUnitIso_hom_eq (f : X ⟶ Y) :
     (directImageKernelIdealUnitIso B S hS f).hom =
       (directImageModules (smallEtaleRingedToposHom B S hS f).toToposHom
             (structureRingSheaf B S hS Y)).map
-          (pullbackModuleObjRestrictScalarsInv (SmallEtale.topology B S hS X.1)
+          (pullbackModuleObjRestrictScalarsInv (SmallEtale.topology B S hS X.obj)
             (smallEtaleRingedToposHom B S hS f).toToposHom.inverseImage
             (structureSharp B S hS f)
             (SheafOfModules.unit (structureRingSheafDirectImage B S hS f))) ≫
         (SheafOfModules.restrictScalars
             (ringUnit (smallEtaleRingedToposHom B S hS f).toToposHom
               (structureRingSheaf B S hS Y))).map
-          (pullbackModuleObjRestrictScalarsInv (SmallEtale.topology B S hS Y.1)
+          (pullbackModuleObjRestrictScalarsInv (SmallEtale.topology B S hS Y.obj)
             (smallEtaleRingedToposHom B S hS f).toToposHom.pushforward
-            (pullbackRingSheafMap (SmallEtale.topology B S hS X.1)
+            (pullbackRingSheafMap (SmallEtale.topology B S hS X.obj)
               (smallEtaleRingedToposHom B S hS f).toToposHom.inverseImage
               (structureSharp B S hS f))
-            (pullbackModuleObj (SmallEtale.topology B S hS X.1)
+            (pullbackModuleObj (SmallEtale.topology B S hS X.obj)
               (smallEtaleRingedToposHom B S hS f).toToposHom.inverseImage
               (structureRingSheafDirectImage B S hS f)
               (SheafOfModules.unit (structureRingSheafDirectImage B S hS f)))) := rfl
@@ -337,10 +337,10 @@ on a section, by one application of
 where the consumer's own statement types both sides alike; see the implementation notes for why
 the `Eq` cannot be stated here. -/
 theorem heq_directImageKernelIdealUnitIso_hom_val_app (f : X ⟶ Y)
-    (U : (SmallEtale B S hS Y.1)ᵒᵖ)
+    (U : (SmallEtale B S hS Y.obj)ᵒᵖ)
     (x : ((directImageModules (smallEtaleRingedToposHom B S hS f).toToposHom
           (structureRingSheaf B S hS Y)).obj
-        (pullbackModuleObj (SmallEtale.topology B S hS X.1)
+        (pullbackModuleObj (SmallEtale.topology B S hS X.obj)
           (smallEtaleRingedToposHom B S hS f).toToposHom.inverseImage
           (structureRingSheaf B S hS Y)
           ((SheafOfModules.restrictScalars (structureSharp B S hS f)).obj

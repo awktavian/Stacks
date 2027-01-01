@@ -66,11 +66,11 @@ Stacks 06UN: a global section is a compatible family of sections by
 `CategoryTheory.Presheaf.globalSectionsEquivSections`, and this is that family's value at `U`. -/
 noncomputable def globalSectionsEval (F : Cᵒᵖ ⥤ Type w) (U : C) (s : globalSections F) :
     F.obj (op U) :=
-  (globalSectionsEquivSections F s).1 (op U)
+  (globalSectionsEquivSections F s).val (op U)
 
 /-- Unfolding lemma for `CategoryTheory.Presheaf.globalSectionsEval`. -/
 theorem globalSectionsEval_def (F : Cᵒᵖ ⥤ Type w) (U : C) (s : globalSections F) :
-    globalSectionsEval F U s = (globalSectionsEquivSections F s).1 (op U) :=
+    globalSectionsEval F U s = (globalSectionsEquivSections F s).val (op U) :=
   rfl
 
 /-- The values of a global section at the objects of `C` are compatible with the restriction
@@ -78,7 +78,7 @@ maps of the presheaf. -/
 theorem globalSectionsEval_map (F : Cᵒᵖ ⥤ Type w) {U U' : C} (g : U' ⟶ U)
     (s : globalSections F) :
     F.map g.op (globalSectionsEval F U s) = globalSectionsEval F U' s :=
-  (globalSectionsEquivSections F s).2 g.op
+  (globalSectionsEquivSections F s).property g.op
 
 section
 
@@ -141,13 +141,13 @@ noncomputable def globalSectionsEquivEqualizer (hrel : FactorsPairs a b) :
       rw [globalSectionsEval_map F a s, globalSectionsEval_map F b s]⟩)
     ⟨fun _ _ hst => globalSectionsEval_injective F hF hU (congrArg Subtype.val hst),
       fun x => by
-        obtain ⟨s, hs⟩ := exists_globalSectionsEval_eq F hF hU hrel x.1 x.2
+        obtain ⟨s, hs⟩ := exists_globalSectionsEval_eq F hF hU hrel x.val x.property
         exact ⟨s, Subtype.ext hs⟩⟩
 
 /-- The bijection `CategoryTheory.Presheaf.globalSectionsEquivEqualizer` is evaluation at `U`. -/
 @[simp] theorem globalSectionsEquivEqualizer_apply_coe (hrel : FactorsPairs a b)
     (s : globalSections F) :
-    (globalSectionsEquivEqualizer F hF hU hrel s).1 = globalSectionsEval F U s :=
+    (globalSectionsEquivEqualizer F hF hU hrel s).val = globalSectionsEval F U s :=
   rfl
 
 end

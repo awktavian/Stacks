@@ -22,8 +22,8 @@ sections with the monomial chart for a single `s`, by way of
 graded piece is described — `Stacks.ProjectiveCohomology.awayGrading` and
 `Stacks.GradedLocalization.gradedPiece` — and the naturality square. Together they make the
 combinatorial Čech complex of
-`StacksFrontier/AlgebraicGeometry/ProjectiveSpace/Cohomology/LaurentCharts.lean`, whose terms are the
-monomial charts and whose differentials are built from the chart inclusions, the Čech complex of
+`StacksFrontier/AlgebraicGeometry/ProjectiveSpace/Cohomology/LaurentCharts.lean`, whose terms are
+the monomial charts and whose differentials are built from the chart inclusions, the Čech complex of
 the standard cover of `ℙⁿ_R` for `𝒪(d)`, which is what [Stacks, Tag 01XT] computes with.
 
 ## Main definitions
@@ -140,8 +140,8 @@ def awayGradingAddEquivTwistSections (R : Type u) [CommRing R] (n : ℕ) (d : �
     Stacks.ProjectiveCohomology.awayGrading
         (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R)
         (chartDenom_mem_homogeneousSubmodule n s) d ≃+ twistSections R n d s where
-  toFun z := ⟨z.1, (mem_awayGrading_iff_mem_twistSections R n d s z.1).1 z.2⟩
-  invFun y := ⟨y.1, (mem_awayGrading_iff_mem_twistSections R n d s y.1).2 y.2⟩
+  toFun z := ⟨z.val, (mem_awayGrading_iff_mem_twistSections R n d s z.val).1 z.property⟩
+  invFun y := ⟨y.val, (mem_awayGrading_iff_mem_twistSections R n d s y.val).2 y.property⟩
   left_inv _ := rfl
   right_inv _ := rfl
   map_add' _ _ := rfl
@@ -259,7 +259,7 @@ theorem chartDenom_pow_smul_injective (R : Type u) [CommRing R] (n : ℕ)
   intro z₁ z₂ h
   have h' : chartDenom R n s ^ N • z₁ = chartDenom R n s ^ N • z₂ := h
   refine chartDenom_pow_smul_injective_self R n t N ?_
-  show chartDenom R n t ^ N • z₁ = chartDenom R n t ^ N • z₂
+  change chartDenom R n t ^ N • z₁ = chartDenom R n t ^ N • z₂
   rw [chartDenom_pow_eq_mul_sdiff R n s t hst, mul_comm, mul_smul, mul_smul, h']
 
 /-- **The localization map on a single fraction.** Raising the denominator from
@@ -286,7 +286,7 @@ theorem chartLocalizedMap_mk (R : Type u) [CommRing R] (n : ℕ) (d : ℤ)
     rw [LocalizedModule.smul'_mk]
     have harith : chartDenom R n s ^ N • (x * chartDenom R n (t \ s) ^ N)
         = (chartPow R n t N) • x := by
-      show chartDenom R n s ^ N * (x * chartDenom R n (t \ s) ^ N) = chartDenom R n t ^ N * x
+      change chartDenom R n s ^ N * (x * chartDenom R n (t \ s) ^ N) = chartDenom R n t ^ N * x
       rw [chartDenom_pow_eq_mul_sdiff R n s t hst]
       ring
     rw [harith, LocalizedModule.mk_cancel]
@@ -300,7 +300,7 @@ theorem chartLocalizedMap_smul (R : Type u) [CommRing R] (n : ℕ) (d : ℤ)
     chartLocalizedMap R n d s t hs hst (r • z) = r • chartLocalizedMap R n d s t hs hst z := by
   induction z using LocalizedModule.induction_on with
   | h x u =>
-    obtain ⟨N, hN⟩ := u.2
+    obtain ⟨N, hN⟩ := u.property
     obtain rfl : u = chartPow R n s N := Subtype.ext hN.symm
     rw [LocalizedModule.smul'_mk, chartLocalizedMap_mk, chartLocalizedMap_mk,
       LocalizedModule.smul'_mk, smul_mul_assoc]
@@ -451,8 +451,8 @@ theorem coe_twistChartEquivTwistSections_inclusion (R : Type u) [CommRing R] (n 
     simp only [LinearMap.comp_apply, Submodule.subtype_apply, LinearEquiv.coe_coe,
       chartLocalizedLinearMap, LinearMap.coe_mk, AddHom.coe_mk]
     rw [coe_twistChartEquivTwistSections_single R n d t
-      (laurentMonomials_mono (Finset.coe_subset.2 hst) e.2) _ hw, hb,
-      chartLocalizedMap_laurentFrac R n d s t hs hst e.2]
+      (laurentMonomials_mono (Finset.coe_subset.2 hst) e.property) _ hw, hb,
+      chartLocalizedMap_laurentFrac R n d s t hs hst e.property]
   exact DFunLike.congr_fun key z
 
 /-- **The monomial model of the sections of `𝒪(d)` is natural in the standard open.** For

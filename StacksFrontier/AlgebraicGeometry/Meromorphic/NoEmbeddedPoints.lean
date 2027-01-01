@@ -45,11 +45,11 @@ theorem schemeAssociatedPoints_eq_genericPoints_of_hasNoEmbeddedPoints (X : Sche
   let C : irreducibleComponents X :=
     ⟨irreducibleComponent x, irreducibleComponent_mem_irreducibleComponents x⟩
   let η : genericPoints X := genericPoints.ofComponent C
-  have hηx : η.1 ⤳ x := specializes_iff_mem_closure.mpr <|
+  have hηx : η.val ⤳ x := specializes_iff_mem_closure.mpr <|
     (genericPoints.isGenericPoint_ofComponent C).symm ▸ mem_irreducibleComponent
-  exact (of_not_not fun hne => hX x ⟨hx, η.1,
+  exact (of_not_not fun hne => hX x ⟨hx, η.val,
     mem_schemeAssociatedPoints_of_isGenericPoint_irreducibleComponent
-      X C.property (genericPoints.isGenericPoint_ofComponent C), hηx, hne⟩ : η.1 = x) ▸ η.property
+      X C.property (genericPoints.isGenericPoint_ofComponent C), hηx, hne⟩ : η.val = x) ▸ η.property
 
 /-- On a locally Noetherian scheme without embedded points the weakly associated points are
 exactly the generic points of the irreducible components. -/

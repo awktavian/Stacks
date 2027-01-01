@@ -92,7 +92,7 @@ required of the two upper topoi, and none at all of the two lower ones.
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open AlgebraicGeometry.RingedToposHom (unitStructureMap pullbackUnitStructureMap
   pushforwardModules pullbackAdjPushforwardModules)
 
@@ -102,7 +102,7 @@ namespace Deformation.ToposThickening
 
 section Thickening
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
@@ -129,8 +129,8 @@ namespace MorphismOfThickenings
 
 section Vanishing
 
-variable {X : RingedTopos.{v, u, w}} {X' : RingedTopos.{v', u', w'}}
-  {S : RingedTopos.{v'', u'', w''}} {S' : RingedTopos.{v''', u''', w'''}}
+variable {X : RingedSite.{u, v, w}} {X' : RingedSite.{u', v', w'}}
+  {S : RingedSite.{u'', v'', w''}} {S' : RingedSite.{u''', v''', w'''}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [X'.J.HasSheafCompose (forget RingCat.{w'})]
   [S.J.HasSheafCompose (forget RingCat.{w''})] [S'.J.HasSheafCompose (forget RingCat.{w'''})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -178,8 +178,8 @@ end Vanishing
 
 section IdealMap
 
-variable {X : RingedTopos.{v, u, w}} {X' : RingedTopos.{v', u', w'}}
-  {S : RingedTopos.{v'', u'', w''}} {S' : RingedTopos.{v''', u''', w'''}}
+variable {X : RingedSite.{u, v, w}} {X' : RingedSite.{u', v', w'}}
+  {S : RingedSite.{u'', v'', w''}} {S' : RingedSite.{u''', v''', w'''}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [X'.J.HasSheafCompose (forget RingCat.{w'})]
   [S.J.HasSheafCompose (forget RingCat.{w''})] [S'.J.HasSheafCompose (forget RingCat.{w'''})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -299,8 +299,8 @@ end IdealMap
 
 section PullbackComparison
 
-variable {X : RingedTopos.{v, u, w}} {X' : RingedTopos.{v', u', w'}}
-  {S : RingedTopos.{v'', u'', w''}} {S' : RingedTopos.{v''', u''', w'''}}
+variable {X : RingedSite.{u, v, w}} {X' : RingedSite.{u', v', w'}}
+  {S : RingedSite.{u'', v'', w''}} {S' : RingedSite.{u''', v''', w'''}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [X'.J.HasSheafCompose (forget RingCat.{w'})]
   [S.J.HasSheafCompose (forget RingCat.{w''})] [S'.J.HasSheafCompose (forget RingCat.{w'''})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]

@@ -120,11 +120,11 @@ def RangeLeOpenComplementOfPreimage : Prop :=
   ∀ (Y : AlgebraicSpaces B integerBase hZ) (V : BigFppfOver B integerBase hZ)
     (q : yoneda.obj V ⟶ Y.obj) (D : Space.ClosedSubspaces B integerBase hZ Y.obj)
     (E : ((BigFppfOver.toScheme B integerBase hZ).obj V).IdealSheafData),
-    D.1.preimage q = (Space.closedSubspaceOfIdeal V E).1 →
+    D.val.preimage q = (Space.closedSubspaceOfIdeal V E).val →
     ∀ (Vo : BigFppfOver B integerBase hZ) (ι : Vo ⟶ V),
       ⊤ ≤ (BigFppfOver.toScheme B integerBase hZ).map ι ⁻¹ᵁ E.support.compl →
       ∀ (a : (BigFppfOver B integerBase hZ)ᵒᵖ) (x : (yoneda.obj Vo).obj a),
-        (yoneda.map ι ≫ q).app a x ∈ (Space.openComplement B integerBase hZ D.1).obj a
+        (yoneda.map ι ≫ q).app a x ∈ (Space.openComplement B integerBase hZ D.val).obj a
 
 /-- **(Q2).** A morphism of the site landing in the complement of `E` in the fibre gives a
 morphism into the open complement of `D`. -/
@@ -134,7 +134,7 @@ theorem rangeLeOpenComplementOfPreimage : RangeLeOpenComplementOfPreimage B hZ :
       q.app A ((yoneda.obj Vo).map b x ≫ ι) :=
     (NatTrans.naturality_apply (yoneda.map ι ≫ q) b x).symm
   rw [hnat] at hb
-  have hmem : (yoneda.obj Vo).map b x ≫ ι ∈ (D.1.preimage q).obj A := hb
+  have hmem : (yoneda.obj Vo).map b x ≫ ι ∈ (D.val.preimage q).obj A := hb
   rw [hDE] at hmem
   obtain ⟨z, hz⟩ := hmem
   refine ⟨fun p => ?_⟩

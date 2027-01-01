@@ -143,7 +143,7 @@ lemma structureSheafHom_comp_symmetricAlgebraRingAugmentation :
     (symmetricAlgebra S E).toPresheafGradedAlgebra.structureSheafHom
           (Opens.grothendieckTopology (S : TopCat)) ≫
         (symmetricAlgebraRingAugmentation S E).hom = 𝟙 S.ringCatSheaf.obj := by
-  show (symmetricAlgebra S E).toPresheafGradedAlgebra.structureHom ≫
+  change (symmetricAlgebra S E).toPresheafGradedAlgebra.structureHom ≫
       (symmetricAlgebra S E).toPresheafGradedAlgebra.toTotalSheaf
           (Opens.grothendieckTopology (S : TopCat)) ≫
         (symmetricAlgebraRingAugmentation S E).hom = _
@@ -210,8 +210,8 @@ instance isClosedImmersion_vectorBundleZeroSection :
 /-- **Over an affine open `U` of the base the zero section of `𝐕(ℰ)` is the spectrum of the
 augmentation of `Sym(ℰ)` on sections over `U`**, read in the chart of `U`. -/
 theorem ι_vectorBundleZeroSection (U : S.affineOpens) :
-    U.1.ι ≫ vectorBundleZeroSection S E =
-      U.1.toSpecΓ ≫ Spec.map ((symmetricAlgebraSheafAugmentation S E).app (op U.1)) ≫
+    U.val.ι ≫ vectorBundleZeroSection S E =
+      U.val.toSpecΓ ≫ Spec.map ((symmetricAlgebraSheafAugmentation S E).app (op U.val)) ≫
         (Stacks.RelativeSpec.gluedSpectrum (vectorBundleSituation S E)).chart U :=
   Stacks.RelativeSpec.ι_retractionSection (vectorBundleSituation S E)
     (symmetricAlgebraSheafAugmentation S E)

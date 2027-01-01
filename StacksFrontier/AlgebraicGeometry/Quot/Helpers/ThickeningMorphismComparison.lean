@@ -83,7 +83,7 @@ theorem _root_.CategoryTheory.Adjunction.unit_app_ofNatIsoRight_trans {C D : Typ
 /-- **The unit of `f^* ⊣ f_*` is the unit of the Stacks 03D7 adjunction of the small étale
 ringed topoi**, read through the identification of the two direct images of modules. -/
 theorem viaComparison_unit_app_comp_pushforwardModulesIsoModulePushforward
-    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (M : Modules.{u, u} B S hS Y.1 Y.2) :
+    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (M : Modules.{u, u} B S hS Y.obj Y.property) :
     (smallEtaleRingedToposHom B S hS f).pullbackAdjPushforwardModulesViaComparison.unit.app M ≫
         (pushforwardModulesIsoModulePushforward B S hS f).hom.app
           ((modulePullback B S hS f).obj M) =
@@ -104,8 +104,8 @@ variable {X₀ X₂ X₁ : AlgebraicSpaces B S hS} (a : X₀ ⟶ X₂) (b : X₂
 map `F₁ ⟶ b_*F₂` adjoint to `R_b` followed by the direct image along `b` of the map
 `F₂ ⟶ a_*F₀` adjoint to `R_a`, read through `b_* ∘ a_* ≅ (a ≫ b)_*`. -/
 theorem modulePullbackAdjunction_unit_comp_map_of_cocycle
-    {F₁ : Modules.{u, u} B S hS X₁.1 X₁.2} {F₂ : Modules.{u, u} B S hS X₂.1 X₂.2}
-    {F₀ : Modules.{u, u} B S hS X₀.1 X₀.2} (Rb : (modulePullback B S hS b).obj F₁ ≅ F₂)
+    {F₁ : Modules.{u, u} B S hS X₁.obj X₁.property} {F₂ : Modules.{u, u} B S hS X₂.obj X₂.property}
+    {F₀ : Modules.{u, u} B S hS X₀.obj X₀.property} (Rb : (modulePullback B S hS b).obj F₁ ≅ F₂)
     (Ra : (modulePullback B S hS a).obj F₂ ≅ F₀) (R : (modulePullback B S hS (a ≫ b)).obj F₁ ≅ F₀)
     (hR : R.hom = (modulePullbackCompIso B S hS a b).inv.app F₁ ≫
       (modulePullback B S hS a).map Rb.hom ≫ Ra.hom) :
@@ -152,8 +152,8 @@ theorem modulePullbackAdjunction_unit_comp_map_of_cocycle
 `k` equal to the composite, the cocycle condition being read through
 `AlgebraicGeometry.Space.modulePullbackTriangle`. -/
 theorem modulePullbackAdjunction_unit_map_of_triangle {k : X₀ ⟶ X₁} (e : a ≫ b = k)
-    {F₁ : Modules.{u, u} B S hS X₁.1 X₁.2} {F₂ : Modules.{u, u} B S hS X₂.1 X₂.2}
-    {F₀ : Modules.{u, u} B S hS X₀.1 X₀.2} (Rb : (modulePullback B S hS b).obj F₁ ≅ F₂)
+    {F₁ : Modules.{u, u} B S hS X₁.obj X₁.property} {F₂ : Modules.{u, u} B S hS X₂.obj X₂.property}
+    {F₀ : Modules.{u, u} B S hS X₀.obj X₀.property} (Rb : (modulePullback B S hS b).obj F₁ ≅ F₂)
     (Ra : (modulePullback B S hS a).obj F₂ ≅ F₀) (R : (modulePullback B S hS k).obj F₁ ≅ F₀)
     (hR : R.hom = (modulePullbackTriangle B S hS e).hom.app F₁ ≫
       (modulePullback B S hS a).map Rb.hom ≫ Ra.hom) :
@@ -177,8 +177,9 @@ composite of `βa : P₀ ≅ P₂ ⋙ a^*` and `βb : P₂ ≅ P₁ ⋙ b^*` rea
 `a ≫ b = k`, then on an object its inverse is the comparison followed by `a^*` of the inverse of
 `βb` and the inverse of `βa`. -/
 theorem modulePullbackTriangle_inv_app_of_cocycle {k : X₀ ⟶ X₁} (e : a ≫ b = k) {C : Type*}
-    {_ : Category C} (P₁ : C ⥤ Modules.{u, u} B S hS X₁.1 X₁.2)
-    (P₂ : C ⥤ Modules.{u, u} B S hS X₂.1 X₂.2) (P₀ : C ⥤ Modules.{u, u} B S hS X₀.1 X₀.2)
+    {_ : Category C} (P₁ : C ⥤ Modules.{u, u} B S hS X₁.obj X₁.property)
+    (P₂ : C ⥤ Modules.{u, u} B S hS X₂.obj X₂.property) (P₀ : C ⥤ Modules.{u, u} B S hS X₀.obj
+        X₀.property)
     (βb : P₂ ≅ P₁ ⋙ modulePullback B S hS b) (βa : P₀ ≅ P₂ ⋙ modulePullback B S hS a)
     (β : P₀ ≅ P₁ ⋙ modulePullback B S hS k)
     (hβ : β = (βa ≪≫ Functor.isoWhiskerRight βb (modulePullback B S hS a) ≪≫
@@ -195,8 +196,9 @@ theorem modulePullbackTriangle_inv_app_of_cocycle {k : X₀ ⟶ X₁} (e : a ≫
 `R`, `Rb`, `Ra` of the iterated inverse images whose forward maps are the inverses of the
 components of the natural isomorphisms. -/
 theorem modulePullbackTriangle_hom_of_cocycle {k : X₀ ⟶ X₁} (e : a ≫ b = k) {C : Type*}
-    {_ : Category C} (P₁ : C ⥤ Modules.{u, u} B S hS X₁.1 X₁.2)
-    (P₂ : C ⥤ Modules.{u, u} B S hS X₂.1 X₂.2) (P₀ : C ⥤ Modules.{u, u} B S hS X₀.1 X₀.2)
+    {_ : Category C} (P₁ : C ⥤ Modules.{u, u} B S hS X₁.obj X₁.property)
+    (P₂ : C ⥤ Modules.{u, u} B S hS X₂.obj X₂.property) (P₀ : C ⥤ Modules.{u, u} B S hS X₀.obj
+        X₀.property)
     (βb : P₂ ≅ P₁ ⋙ modulePullback B S hS b) (βa : P₀ ≅ P₂ ⋙ modulePullback B S hS a)
     (β : P₀ ≅ P₁ ⋙ modulePullback B S hS k)
     (hβ : β = (βa ≪≫ Functor.isoWhiskerRight βb (modulePullback B S hS a) ≪≫

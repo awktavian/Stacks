@@ -72,7 +72,7 @@ of `U` is an isomorphism between the fibre objects it connects: it is an arrow o
 `U`, and that fibre is a groupoid. -/
 noncomputable def fiberIsoOfHomLift {X : Type (u + 1)} [Category.{u} X]
     (p : X ⥤ BigFppfOver B S hS) (hp : p.IsFiberedInGroupoids) (U : BigFppfOver B S hS)
-    {a b : p.Fiber U} (φ : a.1 ⟶ b.1) (hφ : p.IsHomLift (𝟙 U) φ) : a ≅ b := by
+    {a b : p.Fiber U} (φ : a.val ⟶ b.val) (hφ : p.IsHomLift (𝟙 U) φ) : a ≅ b := by
   haveI := hp.fiber_isGroupoid U
   haveI := hφ
   -- Retyped at `a ⟶ b` so that instance search sees a morphism of the fibre.
@@ -96,7 +96,7 @@ noncomputable def basedFactorIso {X : Type (u + 1)} [Category.{u} X]
   let ly := Functor.TwoYoneda.chosenLift p hp (p.obj y) (Functor.Fiber.mk (a := y) rfl)
     ((Over.map (p.map f)).obj (Over.mk (𝟙 (p.obj x))))
   -- Retyped so that instance search for the universal property finds `hf'`.
-  let f' : x ⟶ (Functor.Fiber.mk (p := p) (S := p.obj y) (a := y) rfl).1 := f
+  let f' : x ⟶ (Functor.Fiber.mk (p := p) (S := p.obj y) (a := y) rfl).val := f
   have hf' : p.IsHomLift (p.map f) f' := IsHomLift.map p f
   have hcart : p.IsStronglyCartesian
       ((Over.map (p.map f)).obj (Over.mk (𝟙 (p.obj x)))).hom ly.φ := ly.isStronglyCartesian

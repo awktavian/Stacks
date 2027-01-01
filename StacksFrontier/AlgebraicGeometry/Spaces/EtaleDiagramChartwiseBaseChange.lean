@@ -34,6 +34,9 @@ geometric point of `X'` comes from the affine quadruple of a chart of a surjecti
   lift to the affine quadruples of the charts of a surjective diagram.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 /- Instances that come into scope here only through the base versions of imported modules,
 and that would change the elaboration below (universe joins, the small model of `D(R)`). -/
 -- This file uses the locally small derived-category models below, which are not
@@ -52,9 +55,6 @@ open CategoryTheory CategoryTheory.Limits
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -95,7 +95,7 @@ theorem exists_baseChangeChart_geometricPoint_lift {X Y X' Y' : AlgebraicSpaces 
     (hgb : representedSpaceMap B S hS g₀ ≫ b = c ≫ g)
     (hfc : representedSpaceMap B S hS f₀' ≫ c = a' ≫ f')
     (ha' : representedSpaceMap B S hS g₀' ≫ a = a' ≫ g')
-    (hs : IsSurjective B S hS a'.hom) (x' : GeometricPoint B S hS X'.1) :
+    (hs : IsSurjective B S hS a'.hom) (x' : GeometricPoint B S hS X'.obj) :
     ∃ (ch : BaseChangeChart ((BigFppfOver.toScheme B S hS).map f₀)
         ((BigFppfOver.toScheme B S hS).map g₀) ((BigFppfOver.toScheme B S hS).map f₀')
         ((BigFppfOver.toScheme B S hS).map g₀'))
@@ -117,7 +117,7 @@ theorem exists_baseChangeChart_geometricPoint_lift {X Y X' Y' : AlgebraicSpaces 
       (chartQuadruple_hfa ch f a b hfa) (chartQuadruple_hgb ch g b c hgb)
       (chartQuadruple_hfc ch hpb f' c a' hfc) (chartQuadruple_ha' ch g' hpb a a' ha')
   obtain ⟨x, -, hx⟩ := exists_geometricPoint_lift_of_isEtale B S hS
-    (isAlgebraicSpace_yoneda B S hS _) X'.2 _ he x' w
+    (isAlgebraicSpace_yoneda B S hS _) X'.property _ he x' w
     ((pointsMap_comp_apply B S hS _ _ w).trans ((congrArg _ hw).trans hu))
   exact ⟨ch, x, Subtype.ext hx⟩
 
@@ -125,7 +125,6 @@ end ChartPoints
 
 section Conditions
 
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
 attribute [local instance 5000] SmallEtale.instHasSheafify SmallEtale.instWEqualsLocallyBijective
@@ -290,7 +289,7 @@ theorem isIso_affineQuadrupleChart_comparison_iff_forall_isIso_geometricStalkBas
   have hKa := derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _ a K hK
   have hKa' := derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _ a' K' hK'
   exact (isIso_affineQuadrupleChart_comparison_iff f₀ g₀ f₀' g₀' w₀ hpb _ hKa _ hKa' _).trans
-    ((forall_isIso_geometricStalkBaseChangeCohomologyMap_iff_isIso_representedAffineSectionsBaseChangeComp
+    ((forall_isIso_geometricStalkBaseChangeCohomologyMap_iff_isIso_affineSectionsBaseChangeComp
       B S hS f₀ g₀ f₀' g₀' w₀ hpb _ hKa _ hKa' _).symm.trans
       (forall_congr' fun x => forall_congr' fun n =>
         (isIso_geometricStalkBaseChangeCohomologyMap_iff_affineQuadruple sq K K' φ U V V' U' a b c

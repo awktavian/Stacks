@@ -127,7 +127,7 @@ theorem exists_isOpen_semistableFibreLocus_of_isAffine (hω : HasNodalRelativeDu
   let ρ : ∀ u' : T.obj U, (residueFieldValuedPoint U u').siteObject ⟶ U := fun u' =>
     (residueFieldValuedPoint U u').value
   have hQ : ∀ u' x, T.map (Q u').value x = T.map φ u' := fun u' x => by
-    show T.map φ ((T.obj U).fromSpecResidueField u' x) = _
+    change T.map φ ((T.obj U).fromSpecResidueField u' x) = _
     exact congrArg _ ((T.obj U).fromSpecResidueField_apply u' x)
   have hpt : ∀ u', Space.schemePoint B integerBase hZ G.base (Q u') = T.map φ u' := fun u' =>
     hQ u' _
@@ -214,7 +214,7 @@ theorem exists_isOpen_semistableFibreLocus_of_chart (hω : HasNodalRelativeDuali
   obtain ⟨A, hA, huA, hAV⟩ := exists_isAffineOpen_mem_and_subset (X := T.obj U) (x := u) (U := Vg)
     hg
   have : IsAffine A.toScheme := hA
-  have hAc : B.Contains A.toScheme := B.contains_of_mono A.ι U.left.2
+  have hAc : B.Contains A.toScheme := B.contains_of_mono A.ι U.left.property
   -- the chart restricted to `A`
   let ι : BigFppfOver.siteObjectOver B integerBase hZ U hAc A.ι ⟶ U :=
     BigFppfOver.siteMapOver B integerBase hZ U hAc A.ι
@@ -222,7 +222,7 @@ theorem exists_isOpen_semistableFibreLocus_of_chart (hω : HasNodalRelativeDuali
     inferInstanceAs (IsAffine A.toScheme)
   obtain ⟨N, huN, hN⟩ := exists_isOpen_semistableFibreLocus_of_isAffine hω hG
     (isPullback_schemeSpaceMap_pullback_fst_comp hsq ι)
-    (g := g) (fun a => hAV a.2) (⟨u, huA⟩ : A.toScheme) hu
+    (g := g) (fun a => hAV a.property) (⟨u, huA⟩ : A.toScheme) hu
   refine ⟨A.ι ''ᵁ N, ⟨_, huN, rfl⟩, ?_⟩
   rintro _ ⟨a, ha, rfl⟩
   exact hN a ha
@@ -241,7 +241,7 @@ theorem isOpen_semistableFibreLocus (h0E6F : HasEtaleLocalSchemeCharts B hZ)
   have : Etale (T.map φ) := hφ
   obtain ⟨N, huN, hN⟩ := exists_isOpen_semistableFibreLocus_of_chart hω hgo hG hsq u
     (hu ▸ hs)
-  refine ⟨T.map φ '' N, ?_, (T.map φ).isOpenMap _ N.2, ⟨u, huN, hu⟩⟩
+  refine ⟨T.map φ '' N, ?_, (T.map φ).isOpenMap _ N.is_open', ⟨u, huN, hu⟩⟩
   rintro _ ⟨u', hu', rfl⟩
   exact hN u' hu'
 

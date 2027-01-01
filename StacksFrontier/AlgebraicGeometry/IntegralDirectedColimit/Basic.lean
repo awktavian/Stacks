@@ -192,7 +192,7 @@ instance : IsDirectedOrder (Index R S) := by
 omit [Algebra.IsIntegral R S] in
 /-- One index lies below another exactly when its variable set and its relation set are contained
 in those of the other. -/
-theorem le_iff {i j : Index R S} : i ≤ j ↔ i.1.1 ⊆ j.1.1 ∧ i.1.2 ⊆ j.1.2 := Iff.rfl
+theorem le_iff {i j : Index R S} : i ≤ j ↔ i.val.1 ⊆ j.val.1 ∧ i.val.2 ⊆ j.val.2 := Iff.rfl
 
 /-- The index with the single variable `X y` and no prescribed relations. -/
 def singleton (y : S) : Index R S :=
@@ -204,10 +204,10 @@ variable {R S}
 
 /-- The relations imposed at the index `i`: the prescribed ones together with the monic
 relation on each chosen variable. -/
-def gens (i : Index R S) : Set (MvPolynomial S R) := i.1.2 ∪ rel R S '' i.1.1
+def gens (i : Index R S) : Set (MvPolynomial S R) := i.val.2 ∪ rel R S '' i.val.1
 
 /-- The relation set at an index is finite. -/
-theorem gens_finite (i : Index R S) : (gens i).Finite := i.2.2.1.union (i.2.1.image _)
+theorem gens_finite (i : Index R S) : (gens i).Finite := i.property.2.1.union (i.property.1.image _)
 
 /-- The relation set is monotone in the index. -/
 theorem gens_mono {i j : Index R S} (h : i ≤ j) : gens i ⊆ gens j :=
@@ -217,16 +217,16 @@ theorem gens_mono {i j : Index R S} (h : i ≤ j) : gens i ⊆ gens j :=
 theorem eval_eq_zero_of_mem_gens {i : Index R S} {g : MvPolynomial S R} (hg : g ∈ gens i) :
     eval R S g = 0 := by
   obtain hg | ⟨x, _, rfl⟩ := hg
-  · exact (i.2.2.2 g hg).2
+  · exact (i.property.2.2 g hg).2
   · exact eval_rel R S x
 
 /-- The subalgebra of the polynomial ring out of which the index `i` carves its algebra. -/
-abbrev subalg (i : Index R S) : Subalgebra R (MvPolynomial S R) := varSubalg R S i.1.1
+abbrev subalg (i : Index R S) : Subalgebra R (MvPolynomial S R) := varSubalg R S i.val.1
 
 /-- The relations at an index lie in the subalgebra at that index. -/
 theorem gens_subset_subalg (i : Index R S) : gens i ⊆ (subalg i : Set (MvPolynomial S R)) := by
   rintro g (hg | ⟨x, hx, rfl⟩)
-  · exact (i.2.2.2 g hg).1
+  · exact (i.property.2.2 g hg).1
   · exact rel_mem_varSubalg R S hx
 
 omit [Algebra.IsIntegral R S] in
@@ -253,8 +253,8 @@ by the images of the chosen variables, and each of those is integral because the
 on it has been imposed. This is the sectionwise form of [Stacks, Tag 02JJ]. -/
 theorem moduleFinite_obj (i : Index R S) : Module.Finite R (obj i) := by
   set Q := Ideal.Quotient.mkₐ R (relIdeal i)
-  set G : Set (subalg i) := Subtype.val ⁻¹' (X '' i.1.1)
-  have hGfin : G.Finite := Set.Finite.preimage Subtype.val_injective.injOn (i.2.1.image _)
+  set G : Set (subalg i) := Subtype.val ⁻¹' (X '' i.val.1)
+  have hGfin : G.Finite := Set.Finite.preimage Subtype.val_injective.injOn (i.property.1.image _)
   have htop0 : Algebra.adjoin R G = ⊤ := Algebra.adjoin_adjoin_coe_preimage
   have htop : Algebra.adjoin R (Q '' G) = ⊤ := by
     have h := AlgHom.map_adjoin Q G
@@ -276,7 +276,7 @@ theorem moduleFinite_obj (i : Index R S) : Module.Finite R (obj i) := by
 /-- **Each approximating algebra is of finite presentation over `R`.** It is a quotient of a
 polynomial ring on finitely many variables by a finitely generated ideal. -/
 theorem finitePresentation_obj (i : Index R S) : Algebra.FinitePresentation R (obj i) :=
-  let := finitePresentation_varSubalg R S i.2.1
+  let := finitePresentation_varSubalg R S i.property.1
   Algebra.FinitePresentation.quotient (relIdeal_fg i)
 
 end Stacks.RingTheory.IntegralColimit

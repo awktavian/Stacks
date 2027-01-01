@@ -34,6 +34,14 @@ restriction along `j` (`AlgebraicGeometry.Space.unitHomRestrictProjectionEdsEtal
 invertible on morphisms into objects supported on `T`.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.isClosedUnderIsomorphisms_qcohDerived
+attribute [local instance]
+  AlgebraicGeometry.Space.isGrothendieckAbelian_smallEtaleRingedToposModules
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -43,8 +51,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance] HasDerivedCategory.standard
 attribute [local instance] etaleModulePullback_additive preservesFiniteLimits_etaleModulePullback
   preservesFiniteColimits_etaleModulePullback isGrothendieckAbelian_modules pointTopology
@@ -58,32 +64,33 @@ supported on a compact closed `T ⊆ |X|`, there is a natural transformation
 isomorphism at every `M ∈ D_QCoh(𝒪_Y)`. -/
 theorem exists_unitHomProjectionFormula_of_cohomologySupportedOn
     (hTop : B.Contains (⊤_ Scheme.{u})) (f : X ⟶ Y) (hfqs : IsQuasiSeparated B S hS f.hom)
-    (hYqs : IsAbsolutelyQuasiSeparated B S hS hTop Y.1)
+    (hYqs : IsAbsolutelyQuasiSeparated B S hS hTop Y.obj)
     (A : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (hA : QcohDerived B S hS X A) (T : Set (points B S hS X.1)) (hTcl : IsClosed T)
-    (hTc : IsCompact T) (hAT : CohomologySupportedOn B S hS X.1 X.2 T A) :
+    (hA : QcohDerived B S hS X A) (T : Set (points B S hS X.obj)) (hTcl : IsClosed T)
+    (hTc : IsCompact T) (hAT : CohomologySupportedOn B S hS X.obj X.property T A) :
     ∃ θ : (smallEtaleDerivedTensor B S hS Y).obj
           ((Stacks.DerivedFunctor.totalRightDerived (modulePushforward B S hS f)).obj A) ⋙
           preadditiveCoyoneda.obj (op (structureDerived Y)) ⟶
         smallEtaleDerivedModulePullback B S hS f ⋙ (smallEtaleDerivedTensor B S hS X).obj A ⋙
           preadditiveCoyoneda.obj (op (structureDerived X)),
       ∀ M, QcohDerived B S hS Y M → IsIso (θ.app M) := by
-  obtain ⟨V, hV, hVqc, hTV⟩ := exists_isQuasiCompactSpace_openSubspace_of_isCompact B S hS X.2 T
-    hTc
-  have hsq := isElementaryDistinguishedSquare_openSubspaceOfPoints B S hS X.2 T hTcl V hV hTV
-  have hcompl : edsComplementPoints B S hS (openSubspaceOfPoints B S hS X.1 Tᶜ) = T := by
+  obtain ⟨V, hV, hVqc, hTV⟩ :=
+    exists_isQuasiCompactSpace_openSubspace_of_isCompact B S hS X.property T
+      hTc
+  have hsq := isElementaryDistinguishedSquare_openSubspaceOfPoints B S hS X.property T hTcl V hV hTV
+  have hcompl : edsComplementPoints B S hS (openSubspaceOfPoints B S hS X.obj Tᶜ) = T := by
     rw [edsComplementPoints, range_pointsMap_ι_openSubspaceOfPoints, compl_compl]
-  have hAT' : CohomologySupportedOn B S hS X.1 X.2
-      (edsComplementPoints B S hS (openSubspaceOfPoints B S hS X.1 Tᶜ)) A := by
+  have hAT' : CohomologySupportedOn B S hS X.obj X.property
+      (edsComplementPoints B S hS (openSubspaceOfPoints B S hS X.obj Tᶜ)) A := by
     rw [hcompl]; exact hAT
   obtain ⟨eR⟩ := nonempty_derivedModulePushforward_iso_of_cohomologySupportedOn B S hS hsq f A
     hAT'
   let j := edsEtaleHom B S hS hsq
   have hj : IsEtale B S hS j.hom := isEtale_edsEtaleHom B S hS hsq
   have hf'qc : IsQuasiCompact B S hS (j ≫ f).hom :=
-    isQuasiCompact_of_isQuasiCompactSpace B S hS hTop Y.2 hYqs hVqc (j ≫ f).hom
+    isQuasiCompact_of_isQuasiCompactSpace B S hS hTop Y.property hYqs hVqc (j ≫ f).hom
   have hf'qs : IsQuasiSeparated B S hS (j ≫ f).hom :=
-    isQuasiSeparated_comp B S hS hsq.isAlgebraicSpace X.2 j.hom f.hom
+    isQuasiSeparated_comp B S hS hsq.isAlgebraicSpace X.property j.hom f.hom
       (isQuasiSeparated_of_mono B S hS j.hom (inferInstanceAs (Mono V.ι))) hfqs
   let φ := smallEtaleDerivedModulePullbackIsoEtale B S hS j hj
   let e : (Stacks.DerivedFunctor.totalRightDerived (modulePushforward B S hS f)).obj A ≅

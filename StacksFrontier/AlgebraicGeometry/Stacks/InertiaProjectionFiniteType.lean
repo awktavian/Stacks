@@ -131,7 +131,8 @@ theorem isLocallyOfFiniteType_diagonal_of_isAlgebraicStack
       (P := Space.locallyOfFiniteTypeProperty B S hS)
   refine (prop_algebraicSpaceMap_iff B S hS (Space.locallyOfFiniteTypeProperty B S hS)
     U F hF).mpr ?_
-  refine (Space.holdsOnEveryEtaleChart_relocalizeToYoneda_iff B U.left.1 S U.left.2 hS U.hom
+  refine (Space.holdsOnEveryEtaleChart_relocalizeToYoneda_iff B U.left.obj S
+      U.left.property hS U.hom
     (@AlgebraicGeometry.LocallyOfFiniteType.{u}) F).mpr ?_
   have hp := 𝒳.isFiberedInGroupoids
   have hfib : 𝒳.val.p.IsFibered := hp.isFibered
@@ -146,10 +147,10 @@ theorem isLocallyOfFiniteType_diagonal_of_isAlgebraicStack
       (e.symm.trans (Functor.isoWhiskerRight
         (Functor.vertHomPresheafIsoIsomPresheafOfPoint 𝒳.val.p hp U y hy) uliftFunctor.{u, u}))
   -- Stacks 04XR for that isomorphism sheaf
-  have hterm : Space.IsLocallyOfFiniteType B U.left.1 U.left.2 (terminal.from F) :=
-    (Space.isLocallyOfFiniteType_terminal_iff_of_iso B U.left.1 U.left.2 eF).mpr
+  have hterm : Space.IsLocallyOfFiniteType B U.left.obj U.left.property (terminal.from F) :=
+    (Space.isLocallyOfFiniteType_terminal_iff_of_iso B U.left.obj U.left.property eF).mpr
       (isLocallyOfFiniteType_isomPresheaf B S hS 𝒳 h𝒳 U _ _)
-  exact Space.holdsOnEveryEtaleChart_of_isTerminal B U.left.1 U.left.2 terminalIsTerminal
+  exact Space.holdsOnEveryEtaleChart_of_isTerminal B U.left.obj U.left.property terminalIsTerminal
     (Over.mkIdTerminal.isTerminalObj yoneda _) _ _ hterm
 
 /-- The comparison functor from the relative inertia to the second 2-fibre product is an

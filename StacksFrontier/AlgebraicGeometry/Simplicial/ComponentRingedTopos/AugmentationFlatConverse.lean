@@ -92,7 +92,7 @@ theorem isFlatMap_of_forall_isFlatMap_componentInverseImage
 
 section Augmentation
 
-variable {D : RingedTopos.{u, u, u}}
+variable {D : RingedSite.{u, u, u}}
   [D.J.HasSheafCompose (forget RingCat.{u})]
   [D.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   (a : RingedToposHom (totalRingedTopos S O) D)
@@ -103,7 +103,7 @@ theorem componentRingedAugmentation_isFlat_of_forall
     (h : ∀ n : SimplexCategory, (componentRingedAugmentation S O a n).IsFlat) :
     a.IsFlat := by
   have hsheafify : HasWeakSheafify S.totalTopology AddCommGrpCat.{u} :=
-    (GrothendieckTopology.hasSheafify_addCommGrpCat.{u, u, u} S.totalTopology).1
+    (GrothendieckTopology.hasSheafify_addCommGrpCat.{u, u, u} S.totalTopology).isRightAdjoint
   have hbijective : S.totalTopology.WEqualsLocallyBijective AddCommGrpCat.{u} :=
     SheafOfModules.wEqualsLocallyBijective_addCommGrpCat.{u, u, u} S.totalTopology
   exact (SheafOfModules.isFlatMapULift_iff_isFlatMap a.fSharpInverseImage).mpr

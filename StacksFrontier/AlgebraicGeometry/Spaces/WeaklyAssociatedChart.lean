@@ -67,7 +67,7 @@ theorem ModuleCat.extendScalarsRingEquivAddEquiv_apply {R T : Type*} [CommRing R
     (e : R ≃+* T) (M : ModuleCat R) (x : M) :
     ModuleCat.extendScalarsRingEquivAddEquiv e M x = (1 : T) ⊗ₜ[R, e.toRingHom] x := by
   let : Algebra R T := e.toRingHom.toAlgebra
-  show (TensorProduct.congr (Module.compHom.toLinearEquiv e)
+  change (TensorProduct.congr (Module.compHom.toLinearEquiv e)
     (LinearEquiv.refl R M)) ((TensorProduct.lid R M).symm x) = _
   simp
   rfl
@@ -80,7 +80,7 @@ theorem ModuleCat.extendScalarsRingEquivAddEquiv_smul {R T : Type*} [CommRing R]
   let : Algebra R T := e.toRingHom.toAlgebra
   rw [ModuleCat.extendScalarsRingEquivAddEquiv_apply,
     ModuleCat.extendScalarsRingEquivAddEquiv_apply]
-  show (1 : T) ⊗ₜ[R] (r • x) = e r • ((1 : T) ⊗ₜ[R] x)
+  change (1 : T) ⊗ₜ[R] (r • x) = e r • ((1 : T) ⊗ₜ[R] x)
   rw [TensorProduct.smul_tmul', TensorProduct.tmul_smul (R := R) r (1 : T) x]
   congr 1
 
@@ -127,27 +127,28 @@ above it, the maximal ideal of the stalk of the structure sheaf at the correspon
 the small étale site is weakly associated to the stalk of the module there. -/
 @[stacks 0CTX "weak association on the stalk at the point of the small étale site"]
 theorem isWeaklyAssociatedPoint_iff_moduleStalkLarge (B : BigFppfSite.{u}) (S : Scheme.{u})
-    (hS : B.Contains S) (X : AlgebraicSpaces B S hS) (F : Modules.{u, m} B S hS X.1 X.2)
-    (x : points B S hS X.1) :
+    (hS : B.Contains S) (X : AlgebraicSpaces B S hS) (F : Modules.{u, m} B S hS X.obj X.property)
+    (x : points B S hS X.obj) :
     IsWeaklyAssociatedPoint B S hS X F x ↔
-      ∃ xbar : GeometricPoint B S hS X.1, xbar.LiesOver x ∧
-        letI : IsLocalRing (etaleLocalRing B S hS X.1 xbar) :=
-          isLocalRing_etaleLocalRing B S hS X.1 X.2 xbar
+      ∃ xbar : GeometricPoint B S hS X.obj, xbar.LiesOver x ∧
+        letI : IsLocalRing (etaleLocalRing B S hS X.obj xbar) :=
+          isLocalRing_etaleLocalRing B S hS X.obj X.property xbar
         letI : IsLocalRing
-            (((etaleSitePoint B S hS X.1 xbar X.2).presheafFiber (A := CommRingCat.{u})).obj
+            (((etaleSitePoint B S hS X.obj xbar X.property).presheafFiber
+                (A := CommRingCat.{u})).obj
               (smallEtaleRingedTopos B S hS X).O.obj) :=
           (pointStalkRingEquiv B S hS X xbar).symm.isLocalRing
         IsWeaklyAssociatedPrime
-          (((etaleSitePoint B S hS X.1 xbar X.2).presheafFiber (A := CommRingCat.{u})).obj
+          (((etaleSitePoint B S hS X.obj xbar X.property).presheafFiber (A := CommRingCat.{u})).obj
             (smallEtaleRingedTopos B S hS X).O.obj)
-          (Stacks.moduleStalkLarge (etaleSitePoint B S hS X.1 xbar X.2)
+          (Stacks.moduleStalkLarge (etaleSitePoint B S hS X.obj xbar X.property)
             (smallEtaleRingedTopos B S hS X).O F)
           (IsLocalRing.maximalIdeal _) := by
   refine exists_congr fun xbar => and_congr_right fun _ => ?_
-  let : IsLocalRing (etaleLocalRing B S hS X.1 xbar) :=
-    isLocalRing_etaleLocalRing B S hS X.1 X.2 xbar
+  let : IsLocalRing (etaleLocalRing B S hS X.obj xbar) :=
+    isLocalRing_etaleLocalRing B S hS X.obj X.property xbar
   let : IsLocalRing
-      (((etaleSitePoint B S hS X.1 xbar X.2).presheafFiber (A := CommRingCat.{u})).obj
+      (((etaleSitePoint B S hS X.obj xbar X.property).presheafFiber (A := CommRingCat.{u})).obj
         (smallEtaleRingedTopos B S hS X).O.obj) :=
     (pointStalkRingEquiv B S hS X xbar).symm.isLocalRing
   exact (isWeaklyAssociatedPrime_maximalIdeal_congr_semilinearEquiv

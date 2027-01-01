@@ -127,7 +127,7 @@ theorem iSup_nonvanishingOpen_pullbackGlobalSections_eq_top {ι : Type*} {W : S.
   refine Opens.ext ?_
   simp only [Scheme.Hom.coe_preimage, Opens.coe_top]
   rw [Set.eq_univ_iff_forall]
-  exact fun x => hW x.2
+  exact fun x => hW x.property
 
 end Cover
 

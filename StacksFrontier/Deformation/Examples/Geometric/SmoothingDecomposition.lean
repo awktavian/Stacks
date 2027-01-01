@@ -159,8 +159,8 @@ theorem topologicalKrullDimAt_eq_one [LocallyOfFiniteType f]
       ((topologicalKrullDim_eq_iSup_localKrullDim X).symm.le.trans hdim)
   · refine le_iInf fun W => ?_
     obtain ⟨a, haW, b, hbW, hab, hne⟩ :=
-      exists_specializes_ne_of_notMem_zeroDimensionalLocus hx W.2.2 W.2.1
-    exact one_le_topologicalKrullDim_of_specializes (T := W.1)
+      exists_specializes_ne_of_notMem_zeroDimensionalLocus hx W.property.2 W.property.1
+    exact one_le_topologicalKrullDim_of_specializes (T := W.val)
       (a := ⟨a, haW⟩) (b := ⟨b, hbW⟩) (Topology.IsInducing.subtypeVal.specializes_iff.mp hab)
       (fun h => hne (congrArg Subtype.val h))
 

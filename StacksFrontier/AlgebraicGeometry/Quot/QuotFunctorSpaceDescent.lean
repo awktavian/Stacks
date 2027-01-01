@@ -40,6 +40,9 @@ All names are in the namespace `AlgebraicGeometry.Space`.
 * [Stacks Project, Tag 0CZJ](https://stacks.math.columbia.edu/tag/0CZJ)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -49,12 +52,6 @@ namespace AlgebraicGeometry.Space
 universe u
 
 attribute [local instance] pointTopology
-
--- The modules here have their sections in the universe `u` of the schemes; the ambient-universe
--- abelian structure of the cohomology of modules would be selected ahead of
--- `SheafOfModules.instAbelian` and leave the module universe of every subobject unsolved.
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -90,7 +87,7 @@ theorem spaceQuotientRestrict_mem_finitePresentationQuotients {T : AlgebraicSpac
     (D.spaceChartMap h α) (cokernel K.arrow) hqc
   let e := (D.spaceQuotientRestrictCokernelIso h α K).symm
   exact ⟨⟨.of_iso e hpb,
-    IsFlatOver.of_iso B S hS (D.space (D.testAt (α ≫ h))).2 e
+    IsFlatOver.of_iso B S hS (D.space (D.testAt (α ≫ h))).property e
       (isFlatOver_modulePullback B S hS (D.isPullback_spaceChartMap h α) (cokernel K.arrow)
         hflat)⟩,
     .of_iso e (isFinitePresentationOnSite_modulePullback B S hS (D.spaceChartMap h α)
@@ -107,7 +104,7 @@ type quasi-coherent module on `X_T` whose support is proper over `T` has support
 test scheme `U`, for any morphism `U ⟶ T` out of a scheme of the site. -/
 theorem isProperlySupportedOver_modulePullback_spaceChartMap {T : AlgebraicSpaces B S hS}
     (h : T ⟶ D.Y) {U : BigFppfOver B S hS} (α : (schemeSpaceFunctor B S hS).obj U ⟶ T)
-    (G : Modules.{u, u} B S hS (D.spaceBaseChange h).1 (D.spaceBaseChange h).2)
+    (G : Modules.{u, u} B S hS (D.spaceBaseChange h).obj (D.spaceBaseChange h).property)
     (hqc : G.IsQuasicoherentOnSite) (hft : SheafOfModules.IsFiniteTypeOnSite G)
     (hG : D.SpaceIsProperlySupportedOver h G) :
     D.IsProperlySupportedOver (D.testAt (α ≫ h))
@@ -129,7 +126,7 @@ theorem spaceIsProperlySupportedOver_of_chart {T : AlgebraicSpaces B S hS} (h : 
     (hetale : (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf a)
-    (G : Modules.{u, u} B S hS (D.spaceBaseChange h).1 (D.spaceBaseChange h).2)
+    (G : Modules.{u, u} B S hS (D.spaceBaseChange h).obj (D.spaceBaseChange h).property)
     (hqc : G.IsQuasicoherentOnSite) (hft : SheafOfModules.IsFiniteTypeOnSite G)
     (hG : D.IsProperlySupportedOver
       (D.testAt ((ObjectProperty.homMk a : (schemeSpaceFunctor B S hS).obj U ⟶ T) ≫ h))

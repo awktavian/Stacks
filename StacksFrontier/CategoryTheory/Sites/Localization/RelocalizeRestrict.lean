@@ -89,21 +89,21 @@ def relocalizeMk {W : (Over X)ᵒᵖ} (ψ : (unop W).left ⟶ A) (s : F.obj (op 
 /-- The factorization carried by a section of `Λ_a F` over `W` does factor the structure
 morphism of `W`. -/
 theorem relocalizeFactors {W : (Over X)ᵒᵖ} (x : ((relocalizePresheafFunctor a).obj F).obj W) :
-    x.1.1 ≫ a = (unop W).hom :=
-  x.2
+    x.val.1 ≫ a = (unop W).hom :=
+  x.property
 
 /-- Restriction in `Λ_a F` is restriction in the coproduct presheaf of Stacks 03CD. -/
 theorem relocalize_map_fst {W W' : (Over X)ᵒᵖ} (g : W ⟶ W')
     (x : ((relocalizePresheafFunctor a).obj F).obj W) :
-    (((relocalizePresheafFunctor a).obj F).map g x).1 =
-      (OverShriek.presheaf F).map (g.unop.left).op x.1 :=
+    (((relocalizePresheafFunctor a).obj F).map g x).val =
+      (OverShriek.presheaf F).map (g.unop.left).op x.val :=
   rfl
 
 /-- The structural morphism `Λ_a F ⟶ h_{(A ⟶ X)}` of the relocalization of a presheaf on `C/A`:
 it sends a section to the factorization through `A` that the section carries. This is the
 morphism to the representable presheaf that Stacks 04SG equips the image of `F` with. -/
 def relocalizeToYoneda : (relocalizePresheafFunctor a).obj F ⟶ yoneda.obj (Over.mk a) where
-  app W := ↾fun x => Over.homMk x.1.1 x.2
+  app W := ↾fun x => Over.homMk x.val.1 x.property
   naturality _ _ _ := by
     ext x
     exact Over.OverMorphism.ext rfl
@@ -113,7 +113,7 @@ of `C/X` given by the factorization through `A` that the section carries. -/
 @[simp]
 theorem relocalizeToYoneda_app_apply {W : (Over X)ᵒᵖ}
     (x : ((relocalizePresheafFunctor a).obj F).obj W) :
-    (relocalizeToYoneda a F).app W x = Over.homMk x.1.1 x.2 :=
+    (relocalizeToYoneda a F).app W x = Over.homMk x.val.1 x.property :=
   rfl
 
 /-- The comparison `Λ_{m ≫ a} (F|_{C/A'}) ⟶ Λ_a F`: a section of the restriction of `F` over
@@ -122,22 +122,22 @@ becomes the factorization `ψ ≫ m` through `A`. -/
 def relocalizeRestrictMap :
     (relocalizePresheafFunctor (m ≫ a)).obj ((relocalizeRestrict m).obj F) ⟶
       (relocalizePresheafFunctor a).obj F where
-  app W := ↾fun x => relocalizeMk a F (x.1.1 ≫ m) x.1.2
+  app W := ↾fun x => relocalizeMk a F (x.val.1 ≫ m) x.val.2
     ((Category.assoc _ _ _).trans (relocalizeFactors (m ≫ a) _ x))
   naturality W W' g := by
     ext x
-    exact Subtype.ext (sigmaMk_eq F x.1.2
+    exact Subtype.ext (sigmaMk_eq F x.val.2
       (Over.homMk g.unop.left (Category.assoc _ _ _).symm :
-        Over.mk ((g.unop.left ≫ x.1.1) ≫ m) ⟶ Over.mk (x.1.1 ≫ m))
+        Over.mk ((g.unop.left ≫ x.val.1) ≫ m) ⟶ Over.mk (x.val.1 ≫ m))
       (Over.homMk g.unop.left rfl :
-        Over.mk (g.unop.left ≫ (x.1.1 ≫ m)) ⟶ Over.mk (x.1.1 ≫ m)) rfl)
+        Over.mk (g.unop.left ≫ (x.val.1 ≫ m)) ⟶ Over.mk (x.val.1 ≫ m)) rfl)
 
 /-- The comparison `Λ_{m ≫ a} (F|_{C/A'}) ⟶ Λ_a F` sends a section with factorization `ψ` through
 `A'` to the same section of `F`, now with factorization `ψ ≫ m` through `A`. -/
 @[simp]
 theorem relocalizeRestrictMap_app_apply_fst {W : (Over X)ᵒᵖ}
     (x : ((relocalizePresheafFunctor (m ≫ a)).obj ((relocalizeRestrict m).obj F)).obj W) :
-    ((relocalizeRestrictMap a m F).app W x).1 = ⟨x.1.1 ≫ m, x.1.2⟩ :=
+    ((relocalizeRestrictMap a m F).app W x).val = ⟨x.val.1 ≫ m, x.val.2⟩ :=
   rfl
 
 /-- Two sections of `Λ_a F` with the same factorization are equal only if the sections of `F`

@@ -67,15 +67,15 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (ℓ : ℕ)
 variable [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
   ((smallEtaleBaseChange B f).sheafPushforwardContinuous
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-    (SmallEtale.topology B S.1 S.property)
-    (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-  HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+    (SmallEtale.topology B S.obj S.property)
+    (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+  HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 variable [∀ n : ℕ, HasWeakSheafify
-  (SmallEtale.topology B X.1 X.property)
+  (SmallEtale.topology B X.obj X.property)
   (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-variable [Fact ℓ.Prime] [IsNoetherian X.1]
+variable [Fact ℓ.Prime] [IsNoetherian X.obj]
 
 /-- A torsion ℓ-adic sheaf, written as a single power of `ℓ` annihilating the identity of the
 whole system rather than each of its levels separately. -/
@@ -121,7 +121,7 @@ public instance RationalSheaf.abelian : Abelian (RationalSheaf B X ℓ) :=
 of this shape, the objects of the quotient category being the `ℤ_ℓ`-sheaves themselves. -/
 @[stacks 03UR "the stalk of F ⊗ Q_l is the stalk of F tensored with Q_l"]
 public abbrev LAdicSheaf.rationalStalk (F : LAdicSheaf.{u, u + 1} B X ℓ)
-    (x : GeometricPoint X.1) : Type (u + 1) :=
+    (x : GeometricPoint X.obj) : Type (u + 1) :=
   TensorProduct (PadicInt ℓ) (LAdicSheaf.stalk B X ℓ F x) (Padic ℓ)
 
 end Stacks.EtaleCohomology

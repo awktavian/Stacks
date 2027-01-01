@@ -115,7 +115,7 @@ public def piece₀ (i : ι) : Submodule (ℬ 0) B where
   add_mem' := add_mem
   zero_mem' := zero_mem (ℬ i)
   smul_mem' c x hx := by
-    have h : (c : B) * x ∈ ℬ (0 + i) := SetLike.mul_mem_graded c.2 hx
+    have h : (c : B) * x ∈ ℬ (0 + i) := SetLike.mul_mem_graded c.property hx
     rw [zero_add] at h
     rwa [Algebra.smul_def, SetLike.GradeZero.algebraMap_apply]
 
@@ -128,16 +128,16 @@ public theorem mem_piece₀ (i : ι) (x : B) : x ∈ piece₀ ℬ i ↔ x ∈ �
 /-- The fraction map `ℬ (n • d) ⟶ Away ℬ f` with denominator `f ^ n`, as a `ℬ 0`-linear
 map. -/
 public def mkLin (n : ℕ) : piece₀ ℬ (n • d) →ₗ[ℬ 0] Away ℬ f where
-  toFun x := Away.mk ℬ hf n (x : B) ((mem_piece₀ ℬ _ _).mp x.2)
+  toFun x := Away.mk ℬ hf n (x : B) ((mem_piece₀ ℬ _ _).mp x.property)
   map_add' _ _ := awayMk_add ℬ hf n _ _ _ _
   map_smul' c x :=
     awayMk_smul_zero ℬ hf n c (x : B) ((c • x : piece₀ ℬ (n • d)) : B)
-      ((mem_piece₀ ℬ _ _).mp x.2) ((mem_piece₀ ℬ _ _).mp (c • x).2) rfl
+      ((mem_piece₀ ℬ _ _).mp x.property) ((mem_piece₀ ℬ _ _).mp (c • x).property) rfl
 
 /-- `mkLin ℬ hf n x` is the fraction `x / f ^ n`. -/
 @[simp]
 public theorem mkLin_apply (n : ℕ) (x : piece₀ ℬ (n • d)) :
-    mkLin ℬ hf n x = Away.mk ℬ hf n (x : B) ((mem_piece₀ ℬ _ _).mp x.2) := rfl
+    mkLin ℬ hf n x = Away.mk ℬ hf n (x : B) ((mem_piece₀ ℬ _ _).mp x.property) := rfl
 
 /-- The transition map of the direct system: multiplication by `f ^ k`, from the piece of degree
 `n • d` to the piece of degree `m • d`, where `n + k = m`. -/
@@ -145,7 +145,7 @@ public def mulPowTo (n m k : ℕ) (hk : n + k = m) :
     piece₀ ℬ (n • d) →ₗ[ℬ 0] piece₀ ℬ (m • d) where
   toFun x := ⟨f ^ k * (x : B), by
     have h : f ^ k * (x : B) ∈ ℬ (k • d + n • d) :=
-      SetLike.mul_mem_graded (SetLike.pow_mem_graded k hf) ((mem_piece₀ ℬ _ _).mp x.2)
+      SetLike.mul_mem_graded (SetLike.pow_mem_graded k hf) ((mem_piece₀ ℬ _ _).mp x.property)
     rwa [show k • d + n • d = m • d by rw [← hk, add_smul, add_comm]] at h⟩
   map_add' x y := Subtype.ext (by simpa using mul_add (f ^ k) (x : B) (y : B))
   map_smul' c x := Subtype.ext (by
@@ -194,8 +194,7 @@ a single `n`. -/
 public theorem exists_lTensor_mkLin_eq (u : M ⊗[ℬ 0] Away ℬ f) :
     ∃ (n : ℕ) (v : M ⊗[ℬ 0] piece₀ ℬ (n • d)),
       LinearMap.lTensor M (mkLin ℬ hf n) v = u := by
-  induction u using TensorProduct.induction_on with
-  | zero => exact ⟨0, 0, map_zero _⟩
+  induction u using TensorProduct.inductionOn with
   | tmul m z =>
       obtain ⟨n, x, hx⟩ := mkLin_jointly_surjective ℬ hf z
       exact ⟨n, m ⊗ₜ x, by rw [LinearMap.lTensor_tmul, hx]⟩

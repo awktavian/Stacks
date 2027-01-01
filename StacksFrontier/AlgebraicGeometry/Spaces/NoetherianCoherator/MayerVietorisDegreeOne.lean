@@ -27,11 +27,13 @@ Two facts of homological algebra are isolated first.
   injectivity of `R^1 h ∘ j ⟶ R^1(h ∘ j)` in the five-term sequence of the composite.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 
@@ -234,7 +236,7 @@ theorem preservesInjectiveObjects_modulePushforward_of_isEtale {X Y : AlgebraicS
 
 /-- `R¹h_*(j_*M) = 0` as soon as `R¹(j ≫ h)_*M = 0`, for `j` étale. -/
 theorem isZero_rightDerived_one_modulePushforward_obj_of_isEtale {X Y Z : AlgebraicSpaces B S hS}
-    (j : Y ⟶ X) (hj : IsEtale B S hS j.hom) (h : X ⟶ Z) (M : Modules.{u, u} B S hS Y.1 Y.2)
+    (j : Y ⟶ X) (hj : IsEtale B S hS j.hom) (h : X ⟶ Z) (M : Modules.{u, u} B S hS Y.obj Y.property)
     (hM : IsZero (((modulePushforward B S hS (j ≫ h)).rightDerived 1).obj M)) :
     IsZero (((modulePushforward B S hS h).rightDerived 1).obj
       ((modulePushforward B S hS j).obj M)) := by
@@ -248,14 +250,14 @@ theorem isZero_rightDerived_one_modulePushforward_obj_of_isEtale {X Y Z : Algebr
 section Square
 
 variable {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
-  (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
+  {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
+  (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
   {Z : AlgebraicSpaces B S hS} (h : W ⟶ Z)
 
 /-- **The degree-one step of a higher-direct-image vanishing across an elementary distinguished
 square.**  `R¹h_*G = 0` as soon as `R¹a_*(G|_U) = 0`, `R¹b_*(G|_V) = 0` and `h_*` carries the étale
 component `j_{V,*}(G|_V) ⟶ j_{P,*}(G|_P)` of the Mayer–Vietoris sequence to an epimorphism. -/
-theorem isZero_rightDerived_one_of_eds (G : Modules.{u, u} B S hS W.1 W.2)
+theorem isZero_rightDerived_one_of_eds (G : Modules.{u, u} B S hS W.obj W.property)
     (hU : IsZero (((modulePushforward B S hS (edsOpenHom B S hS hsq ≫ h)).rightDerived 1).obj
         ((etaleModulePullback.{u, u} B S hS (edsOpenHom B S hS hsq)
           (isEtale_edsOpenHom B S hS hsq)).obj G)))
@@ -281,7 +283,7 @@ theorem isZero_rightDerived_one_of_eds (G : Modules.{u, u} B S hS W.1 W.2)
 restriction of `h` to `V`: by `CategoryTheory.conjugateEquiv_factorLeftAdjointComparison_app`
 the étale component is `j_{V,*}` of that unit followed by isomorphisms. -/
 theorem epi_modulePushforward_map_conjugate_edsShriekEtaleComparison
-    (G : Modules.{u, u} B S hS W.1 W.2)
+    (G : Modules.{u, u} B S hS W.obj W.property)
     (hη : Epi ((modulePushforward B S hS (edsEtaleHom B S hS hsq ≫ h)).map
       ((etaleModulePullbackAdjunction B S hS (edsSnd B S hS hsq)
         (isEtale_edsSnd B S hS hsq)).unit.app

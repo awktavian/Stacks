@@ -33,19 +33,17 @@ carries a `@[stacks]` attribute.
 * `AlgebraicGeometry.Space.CoherentSituation.bijective_tangentExtMap`: `c_V` is bijective.
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
 universe w u
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 namespace AlgebraicGeometry.Space
 
 attribute [local instance 2000] CategoryTheory.instHasWeakSheafifyOfHasSheafify
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance] pointTopology
 
@@ -56,14 +54,14 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (D : Coheren
   (hk : B.Contains (Spec (.of k))) (x₀ : CoherentObject D)
   (hx : (coherentCFG D).val.p.obj x₀ = Deformation.Artin.algebraOver k B S hS toS hk)
   [IsAffine ((BigFppfOver.toScheme B S hS).obj x₀.T.left)]
-  [HasExt.{w} (Modules.{u, u} B S hS (D.space x₀.T).1 (D.space x₀.T).2)]
+  [HasExt.{w} (Modules.{u, u} B S hS (D.space x₀.T).obj (D.space x₀.T).property)]
 
 /-- **The `Ext` groups of the modules on `X_T` in the spelling of its small étale ringed topos**,
 those of the modules on `X_T`: the two categories are the same. -/
 abbrev toposModulesHasExt :
     HasExt.{w} (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
       (smallEtaleRingedTopos B S hS (D.relativeSquareSituation.space x₀.T)).O)) :=
-  inferInstanceAs (HasExt.{w} (Modules.{u, u} B S hS (D.space x₀.T).1 (D.space x₀.T).2))
+  inferInstanceAs (HasExt.{w} (Modules.{u, u} B S hS (D.space x₀.T).obj (D.space x₀.T).property))
 
 /-- **The map `c_V`** from `Ext¹(𝒢₀, p^*t^*𝒥 ⊗ 𝒢₀)`, where the lift differences of `x₀` across
 `Spec k ⊂ Spec k[V]` live, to the receptacle `Ext¹(𝒢₀, 𝒢₀ ⊗ p^*Ṽ)`: composition with the

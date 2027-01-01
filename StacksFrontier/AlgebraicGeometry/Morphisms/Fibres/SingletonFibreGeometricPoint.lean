@@ -83,7 +83,7 @@ public theorem exists_opens_preimage_subset_of_isClosedMap {E V : Scheme.{u}} (g
     (hg : IsClosedMap g.base) (O : E.Opens) (v : V)
     (hfib : g.base ⁻¹' {v} ⊆ (O : Set E)) :
     ∃ W : V.Opens, v ∈ W ∧ g.base ⁻¹' (W : Set V) ⊆ (O : Set E) := by
-  refine ⟨⟨(g.base '' (O : Set E)ᶜ)ᶜ, (hg _ O.2.isClosed_compl).isOpen_compl⟩, ?_, ?_⟩
+  refine ⟨⟨(g.base '' (O : Set E)ᶜ)ᶜ, (hg _ O.is_open'.isClosed_compl).isOpen_compl⟩, ?_, ?_⟩
   · rintro ⟨e, he, rfl⟩
     exact he (hfib rfl)
   · intro e he
@@ -176,9 +176,9 @@ public theorem subsingleton_lift_of_preimage_singleton_of_isPurelyInseparable {E
     (hpure : (g.residueFieldMap z).hom.IsPurelyInseparable) :
     Subsingleton {l : Spec (CommRingCat.of k) ⟶ E // l ≫ g = v} :=
   ⟨fun l l' => Subtype.ext <|
-    eq_of_comp_eq_of_preimage_singleton_of_isPurelyInseparable g z hfib l.1 l'.1
-      (l.2.trans l'.2.symm)
-      (base_closedPoint_eq_of_comp_eq_of_preimage_singleton g z hfib l.1 v l.2 hv) hpure⟩
+    eq_of_comp_eq_of_preimage_singleton_of_isPurelyInseparable g z hfib l.val l'.val
+      (l.property.trans l'.property.symm)
+      (base_closedPoint_eq_of_comp_eq_of_preimage_singleton g z hfib l.val v l.property hv) hpure⟩
 
 end AlgebraicGeometry
 

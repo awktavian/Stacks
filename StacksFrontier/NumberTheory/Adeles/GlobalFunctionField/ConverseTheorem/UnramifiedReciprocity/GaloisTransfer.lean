@@ -253,20 +253,20 @@ public theorem natCard_orbit_stabilizer (Q : Ideal C) [Q.IsPrime] [Finite (C ⧸
   -- The stabilizer of `gH` in `D_Q` is `g Stab_H(Q') g⁻¹`.
   have hstab : Nat.card (stabilizer (stabilizer Γ Q) (g : Γ ⧸ H)) = Nat.card (stabilizer H Q') := by
     refine Nat.card_congr
-      { toFun := fun d => ⟨⟨g⁻¹ * d.1.1 * g, ?_⟩, ?_⟩
-        invFun := fun h => ⟨⟨g * h.1.1 * g⁻¹, ?_⟩, ?_⟩
+      { toFun := fun d => ⟨⟨g⁻¹ * d.val.val * g, ?_⟩, ?_⟩
+        invFun := fun h => ⟨⟨g * h.val.val * g⁻¹, ?_⟩, ?_⟩
         left_inv := fun d => by ext; simp [mul_assoc]
         right_inv := fun h => by ext; simp [mul_assoc] }
-    · have h := mem_stabilizer_iff.1 d.2
+    · have h := mem_stabilizer_iff.1 d.property
       rw [Subgroup.smul_def, Quotient.smul_coe, smul_eq_mul, QuotientGroup.eq] at h
       have := H.inv_mem h
       simpa [mul_assoc] using this
     · rw [mem_stabilizer_iff]
-      change (g⁻¹ * d.1.1 * g) • (g⁻¹ • Q) = g⁻¹ • Q
+      change (g⁻¹ * d.val.val * g) • (g⁻¹ • Q) = g⁻¹ • Q
       rw [← mul_smul, mul_assoc, mul_assoc, mul_inv_cancel, mul_one, mul_smul,
-        mem_stabilizer_iff.1 d.1.2]
-    · exact mul_mul_inv_mem_stabilizer (mem_stabilizer_iff.1 h.2)
-    · exact mul_mul_inv_smul_mk H h.1.2
+        mem_stabilizer_iff.1 d.val.property]
+    · exact mul_mul_inv_mem_stabilizer (mem_stabilizer_iff.1 h.property)
+    · exact mul_mul_inv_smul_mk H h.val.property
   have horb := (stabilizer (stabilizer Γ Q) (g : Γ ⧸ H)).card_mul_index
   rw [index_stabilizer, ← Nat.card_coe_set_eq, hstab, hH, hD, he, hf] at horb
   have hpos : Q'.ramificationIdx B * Q'.inertiaDeg B ≠ 0 := by
@@ -324,7 +324,7 @@ public theorem transfer_eq_finprod_frob_pow_ramificationIdx [FaithfulSMul B C] (
         exact hOO'.symm)
     refine ⟨⟨O.out.out * h * O'.out.out⁻¹, ?_⟩, ?_⟩
     · exact mul_mul_inv_mem_stabilizer hh.symm
-    · have := mul_mul_inv_smul_mk H (a := O.out.out) (b := O'.out.out) h.2
+    · have := mul_mul_inv_smul_mk H (a := O.out.out) (b := O'.out.out) h.property
       rwa [QuotientGroup.out_eq', QuotientGroup.out_eq'] at this
   · -- Surjectivity: going up from `B` to `C`, then transitivity of `Γ` above `p`.
     rintro P ⟨hP, hPp⟩
@@ -341,7 +341,8 @@ public theorem transfer_eq_finprod_frob_pow_ramificationIdx [FaithfulSMul B C] (
       exact Quotient.exact' (Quotient.out_eq' _)
     obtain ⟨d, hd⟩ := hmem
     change d • _ = _ at hd
-    rw [← hd, Subgroup.smul_def, primeBelow_smul H Q d.2, primeBelow_mk, inv_inv, ← hg, hQ''.over]
+    rw [← hd, Subgroup.smul_def, primeBelow_smul H Q d.property, primeBelow_mk, inv_inv, ← hg,
+        hQ''.over]
 
 end Galois
 

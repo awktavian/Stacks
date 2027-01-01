@@ -156,6 +156,8 @@ public theorem epi_globalSectionsHom_comp_of_coherent {ω F Q : S.X.Modules}
     Stacks.AlgebraicGeometry.CoherentOfFiniteType.isCoherent_of_isQuasicoherent_of_isFiniteType F
   have hQc : Q.IsCoherent :=
     Stacks.AlgebraicGeometry.CoherentOfFiniteType.isCoherent_of_epi_of_isQuasicoherent hFc β
+  have : HasCokernel (globalSectionsHom F ≫ β) := by
+    exact HasCokernels.has_colimit _
   have hγ0 : globalSectionsHom F ≫ (β ≫ cokernel.π (globalSectionsHom F ≫ β)) = 0 := by
     rw [← Category.assoc]; exact cokernel.condition _
   have hα0 : α ≫ (β ≫ cokernel.π (globalSectionsHom F ≫ β)) = 0 := by
@@ -310,7 +312,7 @@ public theorem epi_globalSectionsHom_of_forall_isClosed_of_coherent {ω F : S.X.
   by_contra hne
   obtain ⟨x, hx, hxcl⟩ := Stacks.SerreAffinenessCriterion.exists_isClosed_singleton_mem
     (isClosed_supp_cokernel_globalSectionsHom F hFft)
-    (Set.nonempty_iff_ne_empty.mpr hne)
+    (Set.ne_empty_iff_nonempty.mp hne)
   have hsub := (hsec x hxcl).subsingleton_modulesStalk_cokernel hωq hFq hFft hdual hone
     hnosub hd
   obtain ⟨a, ha⟩ := hx
@@ -323,7 +325,7 @@ supported in dimension zero.** A coherent `ℳ` supported in dimension zero has 
 by a tensor inverse `𝒩` of `ℒ` injects `Hom(ℳ, ω ⊗ ℒ)` into `Hom(ℳ ⊗ 𝒩, ω)`, and `ℳ ⊗ 𝒩 ≅ ℳ`
 ([Stacks, Tag 0AYT] at rank one). -/
 public theorem noCoherentSubmoduleOfZeroDimensionalSupport_tensorSheaf (ω L : S.X.Modules)
-    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 L]
+    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property L]
     (hdual : S.FirstCohomologyDuality ω) :
     S.NoCoherentSubmoduleOfZeroDimensionalSupport
       ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨S.X.presheaf,
@@ -363,7 +365,7 @@ hypothesis on `ω` asked of coherent submodules: this is
 `AlgebraicGeometry.CohenMacaulayCurveSituation.exists_shortExact_sectionMul`, whose only use of
 that hypothesis is at the kernel of multiplication by `s`, which is coherent. -/
 public theorem exists_shortExact_sectionMul_of_coherent (ω L : S.X.Modules)
-    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 L] [ω.IsCoherent]
+    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property L] [ω.IsCoherent]
     [((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨S.X.presheaf,
         Presheaf.isSheaf_of_isSheaf_comp _ (S.X.presheaf) (forget₂ CommRingCat RingCat)
           (S.X.ringCatSheaf.property)⟩).obj (ω)).obj (L))).IsCoherent]
@@ -442,7 +444,7 @@ public theorem isNoetherian' : IsNoetherian S.X :=
 point**, over an algebraically closed field: the exact sequence `ω_X ⟶ ω_X ⊗ ℒ ⟶ 𝒬 ⟶ 0` with `𝒬`
 supported in dimension zero with `deg(ℒ)` global sections, the first map vanishing at `x`. -/
 public def coherentVanishingSectionData_dualizing_tensorSheaf [IsAlgClosed S.k]
-    (L : S.X.Modules) [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 L]
+    (L : S.X.Modules) [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property L]
     (hL : Stacks.Tag01VMVeryAmple.IsRelativelyVeryAmple S.f L)
     (hFft : ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨S.X.presheaf,
         Presheaf.isSheaf_of_isSheaf_comp _ (S.X.presheaf) (forget₂ CommRingCat RingCat)
@@ -503,7 +505,7 @@ dualizing sheaf of [Stacks, Tag 0BS2] and let `ℒ` be a very ample invertible `
 (`isFiniteType_tensorSheaf_dualizingSheafOverField_iff_isCoherent`). -/
 public theorem nonempty_generatingSections_dualizing_tensorSheaf_of_isAlgClosed_coherent
     [IsAlgClosed S.k]
-    (L : S.X.Modules) [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 L]
+    (L : S.X.Modules) [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property L]
     (hL : Stacks.Tag01VMVeryAmple.IsRelativelyVeryAmple S.f L)
     (hFft : ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨S.X.presheaf,
         Presheaf.isSheaf_of_isSheaf_comp _ (S.X.presheaf) (forget₂ CommRingCat RingCat)

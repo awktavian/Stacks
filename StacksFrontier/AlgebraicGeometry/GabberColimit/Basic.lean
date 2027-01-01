@@ -129,17 +129,17 @@ theorem span_range_restrict_eq_top [F.IsQuasicoherent] {U W : X.Opens} (hU : IsA
 restrictions of finitely many sections over a larger affine open `U`.  The statement is phrased
 so as to be available for every pair of affine opens, vacuously when `W ≰ U`, which makes the
 resulting choice function total. -/
-theorem exists_finite_subset_span [F.IsQuasicoherent] (U W : X.affineOpens) (m : Γ(F, W.1)) :
-    ∃ s : Set Γ(F, U.1), s.Finite ∧ ∀ h : W.1 ≤ U.1,
-      m ∈ Submodule.span Γ(X, W.1) (F.presheaf.map (homOfLE h).op '' s) := by
-  by_cases h : W.1 ≤ U.1
-  · have hm : m ∈ Submodule.span Γ(X, W.1) (Set.range (F.presheaf.map (homOfLE h).op)) := by
-      rw [span_range_restrict_eq_top F U.2 W.2 h]; trivial
+theorem exists_finite_subset_span [F.IsQuasicoherent] (U W : X.affineOpens) (m : Γ(F, W.val)) :
+    ∃ s : Set Γ(F, U.val), s.Finite ∧ ∀ h : W.val ≤ U.val,
+      m ∈ Submodule.span Γ(X, W.val) (F.presheaf.map (homOfLE h).op '' s) := by
+  by_cases h : W.val ≤ U.val
+  · have hm : m ∈ Submodule.span Γ(X, W.val) (Set.range (F.presheaf.map (homOfLE h).op)) := by
+      rw [span_range_restrict_eq_top F U.property W.property h]; trivial
     obtain ⟨n, c, y, hy⟩ := Submodule.mem_span_set'.mp hm
-    refine ⟨Set.range fun i : Fin n ↦ (y i).2.choose, Set.finite_range _, fun h' ↦ ?_⟩
+    refine ⟨Set.range fun i : Fin n ↦ (y i).property.choose, Set.finite_range _, fun h' ↦ ?_⟩
     rw [← hy]
     refine Submodule.sum_mem _ fun i _ ↦ Submodule.smul_mem _ _ (Submodule.subset_span ?_)
-    exact ⟨(y i).2.choose, Set.mem_range_self i, (y i).2.choose_spec⟩
+    exact ⟨(y i).property.choose, Set.mem_range_self i, (y i).property.choose_spec⟩
   · exact ⟨∅, Set.finite_empty, fun h' ↦ absurd h' h⟩
 
 /-! ### The closure construction -/
@@ -161,13 +161,13 @@ theorem mk_iUnion_le_of_forall_le {ι : Type u} {α : Type u} {s : ι → Set α
 
 /-- The restriction to `V` of the section indexed by `p`, as a set which is empty unless `V` is
 contained in the affine open over which that section lives. -/
-def restrictionPart (T : ∀ U : X.affineOpens, Set Γ(F, U.1)) (V : X.affineOpens)
-    (p : Σ U : X.affineOpens, (T U : Set Γ(F, U.1))) : Set Γ(F, V.1) :=
-  {y | ∃ h : V.1 ≤ p.1.1, F.presheaf.map (homOfLE h).op p.2.1 = y}
+def restrictionPart (T : ∀ U : X.affineOpens, Set Γ(F, U.val)) (V : X.affineOpens)
+    (p : Σ U : X.affineOpens, (T U : Set Γ(F, U.val))) : Set Γ(F, V.val) :=
+  {y | ∃ h : V.val ≤ p.1.val, F.presheaf.map (homOfLE h).op p.2.val = y}
 
 /-- `restrictionPart` is empty or a singleton. -/
-theorem subsingleton_restrictionPart (T : ∀ U : X.affineOpens, Set Γ(F, U.1))
-    (V : X.affineOpens) (p : Σ U : X.affineOpens, (T U : Set Γ(F, U.1))) :
+theorem subsingleton_restrictionPart (T : ∀ U : X.affineOpens, Set Γ(F, U.val))
+    (V : X.affineOpens) (p : Σ U : X.affineOpens, (T U : Set Γ(F, U.val))) :
     (restrictionPart F T V p).Subsingleton := by
   rintro y ⟨h1, rfl⟩ z ⟨h2, rfl⟩
   rfl
@@ -177,35 +177,35 @@ as provided by `exists_finite_subset_span`.  To the sections already present ove
 all restrictions to `V` of the sections present over larger affine opens, and, for every
 section present over a smaller affine open, a finite set of sections over `V` whose
 restrictions generate it. -/
-def saturationStep (g : ∀ U W : X.affineOpens, Γ(F, W.1) → Set Γ(F, U.1))
-    (T : ∀ U : X.affineOpens, Set Γ(F, U.1)) (V : X.affineOpens) : Set Γ(F, V.1) :=
+def saturationStep (g : ∀ U W : X.affineOpens, Γ(F, W.val) → Set Γ(F, U.val))
+    (T : ∀ U : X.affineOpens, Set Γ(F, U.val)) (V : X.affineOpens) : Set Γ(F, V.val) :=
   T V ∪ (⋃ p, restrictionPart F T V p) ∪
-    ⋃ p : Σ U : X.affineOpens, (T U : Set Γ(F, U.1)), g V p.1 p.2.1
+    ⋃ p : Σ U : X.affineOpens, (T U : Set Γ(F, U.val)), g V p.1 p.2.val
 
 /-- One closure step preserves the bound `κ`, provided `κ` is infinite and bounds the number
 of affine opens of `X`. -/
-theorem mk_saturationStep_le {g : ∀ U W : X.affineOpens, Γ(F, W.1) → Set Γ(F, U.1)}
-    (hg : ∀ U W m, (g U W m).Finite) {T : ∀ U : X.affineOpens, Set Γ(F, U.1)}
+theorem mk_saturationStep_le {g : ∀ U W : X.affineOpens, Γ(F, W.val) → Set Γ(F, U.val)}
+    (hg : ∀ U W m, (g U W m).Finite) {T : ∀ U : X.affineOpens, Set Γ(F, U.val)}
     {κ : Cardinal.{u}} (hκ : Cardinal.aleph0 ≤ κ)
     (hX : Cardinal.mk X.affineOpens ≤ κ) (hT : ∀ U, Cardinal.mk (T U) ≤ κ)
     (V : X.affineOpens) : Cardinal.mk (saturationStep F g T V) ≤ κ := by
-  have hidx : Cardinal.mk (Σ U : X.affineOpens, (T U : Set Γ(F, U.1))) ≤ κ := by
+  have hidx : Cardinal.mk (Σ U : X.affineOpens, (T U : Set Γ(F, U.val))) ≤ κ := by
     exact (Cardinal.mk_sigma _).le.trans (sum_mk_le_of_forall_le hκ hX hT)
   have hdown : Cardinal.mk (⋃ p, restrictionPart F T V p) ≤ κ :=
     mk_iUnion_le_of_forall_le hκ hidx fun p ↦
       ((subsingleton_restrictionPart F T V p).finite.lt_aleph0.le).trans hκ
   have hup : Cardinal.mk
-      (⋃ p : Σ U : X.affineOpens, (T U : Set Γ(F, U.1)), g V p.1 p.2.1) ≤ κ :=
-    mk_iUnion_le_of_forall_le hκ hidx fun p ↦ ((hg V p.1 p.2.1).lt_aleph0.le).trans hκ
+      (⋃ p : Σ U : X.affineOpens, (T U : Set Γ(F, U.val)), g V p.1 p.2.val) ≤ κ :=
+    mk_iUnion_le_of_forall_le hκ hidx fun p ↦ ((hg V p.1 p.2.val).lt_aleph0.le).trans hκ
   refine (Cardinal.mk_union_le _ _).trans ?_
   refine Cardinal.add_le_of_le hκ ((Cardinal.mk_union_le _ _).trans ?_) hup
   exact Cardinal.add_le_of_le hκ (hT V) hdown
 
-variable (g : ∀ U W : X.affineOpens, Γ(F, W.1) → Set Γ(F, U.1))
-  (S : ∀ U : X.affineOpens, Set Γ(F, U.1))
+variable (g : ∀ U W : X.affineOpens, Γ(F, W.val) → Set Γ(F, U.val))
+  (S : ∀ U : X.affineOpens, Set Γ(F, U.val))
 
 /-- The closure of a family of sets of sections under the two steps of `saturationStep`. -/
-def saturation (V : X.affineOpens) : Set Γ(F, V.1) :=
+def saturation (V : X.affineOpens) : Set Γ(F, V.val) :=
   ⋃ n : ULift.{u} ℕ, (saturationStep F g)^[n.down] S V
 
 /-- The closure contains the original family. -/
@@ -230,7 +230,7 @@ theorem mk_saturation_le (hg : ∀ U W m, (g U W m).Finite) {κ : Cardinal.{u}}
   exact mk_iUnion_le_of_forall_le hκ (by simpa using hκ) fun n ↦ key n.down V
 
 /-- The closure is stable under restriction to smaller affine opens. -/
-theorem map_mem_saturation {U W : X.affineOpens} (h : W.1 ≤ U.1) {m : Γ(F, U.1)}
+theorem map_mem_saturation {U W : X.affineOpens} (h : W.val ≤ U.val) {m : Γ(F, U.val)}
     (hm : m ∈ saturation F g S U) :
     F.presheaf.map (homOfLE h).op m ∈ saturation F g S W := by
   obtain ⟨n, hn⟩ := Set.mem_iUnion.mp hm
@@ -240,7 +240,7 @@ theorem map_mem_saturation {U W : X.affineOpens} (h : W.1 ≤ U.1) {m : Γ(F, U.
   exact Set.mem_iUnion.mpr ⟨⟨U, ⟨m, hn⟩⟩, ⟨h, rfl⟩⟩
 
 /-- The closure contains the chosen local expressions for each of its own sections. -/
-theorem choice_subset_saturation (U W : X.affineOpens) {m : Γ(F, W.1)}
+theorem choice_subset_saturation (U W : X.affineOpens) {m : Γ(F, W.val)}
     (hm : m ∈ saturation F g S W) : g U W m ⊆ saturation F g S U := by
   obtain ⟨n, hn⟩ := Set.mem_iUnion.mp hm
   intro y hy
@@ -251,11 +251,11 @@ theorem choice_subset_saturation (U W : X.affineOpens) {m : Γ(F, W.1)}
 /-- The spans of the closure form a compatible family: over a smaller affine open the span of
 the closure agrees with the span of the restrictions from the larger one. -/
 theorem span_saturation_eq
-    (hg : ∀ (U W : X.affineOpens) (m : Γ(F, W.1)) (h : W.1 ≤ U.1),
-      m ∈ Submodule.span Γ(X, W.1) (F.presheaf.map (homOfLE h).op '' g U W m))
-    (U W : X.affineOpens) (h : W.1 ≤ U.1) :
-    Submodule.span Γ(X, W.1) (saturation F g S W) =
-      Submodule.span Γ(X, W.1) (F.presheaf.map (homOfLE h).op '' saturation F g S U) := by
+    (hg : ∀ (U W : X.affineOpens) (m : Γ(F, W.val)) (h : W.val ≤ U.val),
+      m ∈ Submodule.span Γ(X, W.val) (F.presheaf.map (homOfLE h).op '' g U W m))
+    (U W : X.affineOpens) (h : W.val ≤ U.val) :
+    Submodule.span Γ(X, W.val) (saturation F g S W) =
+      Submodule.span Γ(X, W.val) (F.presheaf.map (homOfLE h).op '' saturation F g S U) := by
   refine le_antisymm (Submodule.span_le.mpr fun m hm ↦ ?_) (Submodule.span_le.mpr ?_)
   · exact Submodule.span_mono (Set.image_mono (choice_subset_saturation F g S U W hm))
       (hg U W m h)
@@ -269,19 +269,19 @@ of `F` over each affine open is contained in such a family whose spans are compa
 sense of `IsCompatible`, i.e. form the sections of a candidate quasi-coherent submodule. -/
 theorem exists_bounded_compatible_family [F.IsQuasicoherent] {κ : Cardinal.{u}}
     (hκ : Cardinal.aleph0 ≤ κ) (hX : Cardinal.mk X.affineOpens ≤ κ)
-    (S : ∀ U : X.affineOpens, Set Γ(F, U.1)) (hS : ∀ U, Cardinal.mk (S U) ≤ κ) :
-    ∃ T : ∀ U : X.affineOpens, Set Γ(F, U.1),
+    (S : ∀ U : X.affineOpens, Set Γ(F, U.val)) (hS : ∀ U, Cardinal.mk (S U) ≤ κ) :
+    ∃ T : ∀ U : X.affineOpens, Set Γ(F, U.val),
       (∀ U, S U ⊆ T U) ∧ (∀ U, Cardinal.mk (T U) ≤ κ) ∧
-      ∀ (U W : X.affineOpens) (h : W.1 ≤ U.1),
-        Submodule.span Γ(X, W.1) (T W) =
-          Submodule.span Γ(X, W.1) (F.presheaf.map (homOfLE h).op '' T U) := by
+      ∀ (U W : X.affineOpens) (h : W.val ≤ U.val),
+        Submodule.span Γ(X, W.val) (T W) =
+          Submodule.span Γ(X, W.val) (F.presheaf.map (homOfLE h).op '' T U) := by
   choose g hgfin hgspan using exists_finite_subset_span F
   exact ⟨saturation F g S, subset_saturation F g S, mk_saturation_le F g S hgfin hκ hX hS,
     span_saturation_eq F g S fun U W m h ↦ hgspan U W m h⟩
 
 /-! ### Compatible families of submodules -/
 
-variable (N : ∀ U : X.affineOpens, Submodule Γ(X, U.1) Γ(F, U.1))
+variable (N : ∀ U : X.affineOpens, Submodule Γ(X, U.val) Γ(F, U.val))
 
 /-- A family of submodules of the sections of `F` over the affine opens of `X` is *compatible*
 if the submodule attached to a smaller affine open is generated by the restrictions of the
@@ -289,9 +289,9 @@ sections of the submodule attached to the larger one.  Under the identification
 `Γ(F, W) = Γ(F, U) ⊗_{Γ(X, U)} Γ(X, W)` of Stacks 01I9 this says that `N W` is the base change
 of `N U`. -/
 def IsCompatible : Prop :=
-  ∀ (U W : X.affineOpens) (h : W.1 ≤ U.1),
-    N W = Submodule.span Γ(X, W.1)
-      (F.presheaf.map (homOfLE h).op '' (N U : Set Γ(F, U.1)))
+  ∀ (U W : X.affineOpens) (h : W.val ≤ U.val),
+    N W = Submodule.span Γ(X, W.val)
+      (F.presheaf.map (homOfLE h).op '' (N U : Set Γ(F, U.val)))
 
 /-- Restricting a span and then spanning again over the smaller ring is the same as spanning
 the restrictions of the original generators. -/
@@ -312,11 +312,11 @@ theorem span_image_span {U W : X.Opens} (h : W ≤ U) (s : Set Γ(F, U)) :
 
 /-- The spans of a family of sets of sections whose spans match up after restriction form a
 compatible family of submodules. -/
-theorem isCompatible_span (T : ∀ U : X.affineOpens, Set Γ(F, U.1))
-    (hT : ∀ (U W : X.affineOpens) (h : W.1 ≤ U.1),
-      Submodule.span Γ(X, W.1) (T W) =
-        Submodule.span Γ(X, W.1) (F.presheaf.map (homOfLE h).op '' T U)) :
-    IsCompatible F fun U ↦ Submodule.span Γ(X, U.1) (T U) := fun U W h ↦ by
+theorem isCompatible_span (T : ∀ U : X.affineOpens, Set Γ(F, U.val))
+    (hT : ∀ (U W : X.affineOpens) (h : W.val ≤ U.val),
+      Submodule.span Γ(X, W.val) (T W) =
+        Submodule.span Γ(X, W.val) (F.presheaf.map (homOfLE h).op '' T U)) :
+    IsCompatible F fun U ↦ Submodule.span Γ(X, U.val) (T U) := fun U W h ↦ by
   rw [span_image_span F h (T U)]
   exact hT U W h
 
@@ -326,45 +326,45 @@ family already lies in that family.  The cover is refined to a cover by basic op
 generate the unit ideal; there the compatibility condition says precisely that the submodule
 localizes, so `Submodule.mem_of_isLocalized_span` applies. -/
 theorem mem_of_cover [F.IsQuasicoherent] (hN : IsCompatible F N) (V : X.affineOpens)
-    (t : Γ(F, V.1))
-    (hcov : ∀ x ∈ V.1, ∃ W : X.affineOpens, ∃ hW : W.1 ≤ V.1,
-      x ∈ W.1 ∧ F.presheaf.map (homOfLE hW).op t ∈ N W) :
+    (t : Γ(F, V.val))
+    (hcov : ∀ x ∈ V.val, ∃ W : X.affineOpens, ∃ hW : W.val ≤ V.val,
+      x ∈ W.val ∧ F.presheaf.map (homOfLE hW).op t ∈ N W) :
     t ∈ N V := by
-  set s : Set Γ(X, V.1) := {a | F.presheaf.map (homOfLE (X.basicOpen_le a)).op t ∈
-    N ⟨X.basicOpen a, V.2.basicOpen a⟩} with hsdef
+  set s : Set Γ(X, V.val) := {a | F.presheaf.map (homOfLE (X.basicOpen_le a)).op t ∈
+    N ⟨X.basicOpen a, V.property.basicOpen a⟩} with hsdef
   have hspan : Ideal.span s = ⊤ := by
-    rw [← V.2.self_le_iSup_basicOpen_iff]
+    rw [← V.property.self_le_iSup_basicOpen_iff]
     intro x hx
     obtain ⟨W, hWV, hxW, hmem⟩ := hcov x hx
-    obtain ⟨a, ha1, ha2⟩ := V.2.exists_basicOpen_le (⟨x, hxW⟩ : W.1) hx
+    obtain ⟨a, ha1, ha2⟩ := V.property.exists_basicOpen_le (⟨x, hxW⟩ : W.val) hx
     have has : a ∈ s := by
-      rw [hsdef, Set.mem_ofPred_eq, hN W ⟨X.basicOpen a, V.2.basicOpen a⟩ ha1,
-        show (homOfLE (X.basicOpen_le a) : X.basicOpen a ⟶ V.1) =
+      rw [hsdef, Set.mem_ofPred_eq, hN W ⟨X.basicOpen a, V.property.basicOpen a⟩ ha1,
+        show (homOfLE (X.basicOpen_le a) : X.basicOpen a ⟶ V.val) =
           homOfLE ha1 ≫ homOfLE hWV from rfl, op_comp, Functor.map_comp_apply]
       exact Submodule.subset_span ⟨_, hmem, rfl⟩
     exact Opens.mem_iSup.mpr ⟨⟨a, has⟩, ha2⟩
-  let _i₁ : ∀ r : s, Module Γ(X, V.1) Γ(F, X.basicOpen (r : Γ(X, V.1))) :=
+  let _i₁ : ∀ r : s, Module Γ(X, V.val) Γ(F, X.basicOpen (r : Γ(X, V.val))) :=
     fun r ↦ moduleOfLE F (X.basicOpen_le _)
-  let _i₃ : ∀ r : s, IsScalarTower Γ(X, V.1) Γ(X, X.basicOpen (r : Γ(X, V.1)))
-      Γ(F, X.basicOpen (r : Γ(X, V.1))) :=
+  let _i₃ : ∀ r : s, IsScalarTower Γ(X, V.val) Γ(X, X.basicOpen (r : Γ(X, V.val)))
+      Γ(F, X.basicOpen (r : Γ(X, V.val))) :=
     fun r ↦ isScalarTowerOfLE F (X.basicOpen_le _)
-  let _i₄ : ∀ r : s, IsLocalization.Away (r : Γ(X, V.1))
-      Γ(X, X.basicOpen (r : Γ(X, V.1))) := fun r ↦ V.2.isLocalization_basicOpen _
-  let _i₂ : ∀ r : s, IsLocalizedModule.Away (r : Γ(X, V.1))
-      (restrictₗ F (X.basicOpen_le (r : Γ(X, V.1)))) :=
-    fun r ↦ isLocalizedModule_restrictₗ F V.2 _ rfl _
+  let _i₄ : ∀ r : s, IsLocalization.Away (r : Γ(X, V.val))
+      Γ(X, X.basicOpen (r : Γ(X, V.val))) := fun r ↦ V.property.isLocalization_basicOpen _
+  let _i₂ : ∀ r : s, IsLocalizedModule.Away (r : Γ(X, V.val))
+      (restrictₗ F (X.basicOpen_le (r : Γ(X, V.val)))) :=
+    fun r ↦ isLocalizedModule_restrictₗ F V.property _ rfl _
   refine Submodule.mem_of_isLocalized_span s hspan
-    (fun r ↦ Γ(F, X.basicOpen (r : Γ(X, V.1))))
-    (fun r ↦ restrictₗ F (X.basicOpen_le (r : Γ(X, V.1)))) fun r ↦ ?_
-  have hmem : F.presheaf.map (homOfLE (X.basicOpen_le (r : Γ(X, V.1)))).op t ∈
-      N ⟨X.basicOpen (r : Γ(X, V.1)), V.2.basicOpen _⟩ := r.2
-  rw [hN V ⟨X.basicOpen (r : Γ(X, V.1)), V.2.basicOpen _⟩ (X.basicOpen_le _)] at hmem
-  have key : Submodule.localized₀ (Submonoid.powers (r : Γ(X, V.1)))
-      (restrictₗ F (X.basicOpen_le (r : Γ(X, V.1)))) (N V) =
-      (Submodule.span Γ(X, X.basicOpen (r : Γ(X, V.1)))
-        (restrictₗ F (X.basicOpen_le (r : Γ(X, V.1))) ''
-          (N V : Set Γ(F, V.1)))).restrictScalars Γ(X, V.1) := by
-    rw [← Submodule.restrictScalars_localized' Γ(X, X.basicOpen (r : Γ(X, V.1))),
+    (fun r ↦ Γ(F, X.basicOpen (r : Γ(X, V.val))))
+    (fun r ↦ restrictₗ F (X.basicOpen_le (r : Γ(X, V.val)))) fun r ↦ ?_
+  have hmem : F.presheaf.map (homOfLE (X.basicOpen_le (r : Γ(X, V.val)))).op t ∈
+      N ⟨X.basicOpen (r : Γ(X, V.val)), V.property.basicOpen _⟩ := r.property
+  rw [hN V ⟨X.basicOpen (r : Γ(X, V.val)), V.property.basicOpen _⟩ (X.basicOpen_le _)] at hmem
+  have key : Submodule.localized₀ (Submonoid.powers (r : Γ(X, V.val)))
+      (restrictₗ F (X.basicOpen_le (r : Γ(X, V.val)))) (N V) =
+      (Submodule.span Γ(X, X.basicOpen (r : Γ(X, V.val)))
+        (restrictₗ F (X.basicOpen_le (r : Γ(X, V.val))) ''
+          (N V : Set Γ(F, V.val)))).restrictScalars Γ(X, V.val) := by
+    rw [← Submodule.restrictScalars_localized' Γ(X, X.basicOpen (r : Γ(X, V.val))),
       Submodule.localized'_eq_span]
   rw [key, Submodule.restrictScalars_mem]
   exact hmem
@@ -374,7 +374,7 @@ theorem mem_of_cover [F.IsQuasicoherent] (hN : IsCompatible F N) (V : X.affineOp
 /-- A section of `F` over an open `U` *lies locally in* `N` if its restriction to every affine
 open contained in `U` lies in `N`. -/
 def IsLocallyIn {U : X.Opens} (s : Γ(F, U)) : Prop :=
-  ∀ (W : X.affineOpens) (h : W.1 ≤ U), F.presheaf.map (homOfLE h).op s ∈ N W
+  ∀ (W : X.affineOpens) (h : W.val ≤ U), F.presheaf.map (homOfLE h).op s ∈ N W
 
 /-- The sections over `U` lying locally in `N` form a `Γ(X, U)`-submodule of `Γ(F, U)`. -/
 def localSections (U : X.Opens) : Submodule Γ(X, U) Γ(F, U) where
@@ -414,8 +414,8 @@ def sheafSubmodule [F.IsQuasicoherent] (hN : IsCompatible F N) : F.Submodule whe
     obtain ⟨Z, f, hf, hxZ⟩ := hs x (hW hxW)
     obtain ⟨-, ⟨W', hW'aff, rfl⟩, hxW', hW'le⟩ :=
       X.isBasis_affineOpens.exists_subset_of_mem_open
-        (show x ∈ ((W.1 ⊓ Z : X.Opens) : Set X) from ⟨hxW, hxZ⟩) (W.1 ⊓ Z).isOpen
-    have hle : W' ≤ W.1 ⊓ Z := hW'le
+        (show x ∈ ((W.val ⊓ Z : X.Opens) : Set X) from ⟨hxW, hxZ⟩) (W.val ⊓ Z).isOpen
+    have hle : W' ≤ W.val ⊓ Z := hW'le
     refine ⟨⟨W', hW'aff⟩, hle.trans inf_le_left, hxW', ?_⟩
     replace hf : F.presheaf.map (homOfLE (hle.trans inf_le_right)).op
         (F.presheaf.map (homOfLE f.le).op s) ∈ N ⟨W', hW'aff⟩ :=
@@ -426,11 +426,11 @@ def sheafSubmodule [F.IsQuasicoherent] (hN : IsCompatible F N) : F.Submodule whe
 
 /-- The sections of `sheafSubmodule F N hN` over an affine open `U` are exactly `N U`. -/
 theorem obj_sheafSubmodule [F.IsQuasicoherent] (hN : IsCompatible F N) (U : X.affineOpens) :
-    (sheafSubmodule F N hN).toSubmodule.obj (op U.1) = N U := by
+    (sheafSubmodule F N hN).toSubmodule.obj (op U.val) = N U := by
   refine SetLike.ext fun s ↦ ?_
-  obtain ⟨s, rfl⟩ : ∃ y : Γ(F, U.1), y = s := ⟨s, rfl⟩
+  obtain ⟨s, rfl⟩ : ∃ y : Γ(F, U.val), y = s := ⟨s, rfl⟩
   refine ⟨fun hs ↦ ?_, fun hs W h ↦ ?_⟩
-  · have h1 := hs U (le_refl U.1)
+  · have h1 := hs U (le_refl U.val)
     rwa [res_self] at h1
   · rw [hN U W h]
     exact Submodule.subset_span ⟨s, hs, rfl⟩

@@ -104,6 +104,19 @@ universe u v w
 
 namespace AlgebraicGeometry.Space
 
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance (priority := high) hasPullbacks_presheaf_sectionGroupoid
+    (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
+    HasPullbacks ((AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  Limits.functorCategoryHasLimitsOfShape
+
+local instance (priority := high) hasPullback_presheaf_sectionGroupoid
+    (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
+    {X Y Z : (AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  (hasPullbacks_presheaf_sectionGroupoid B S hS).has_limit _
+
 namespace FinitePartUniversalOpen
 
 variable {C : AlgebraicGeometry.BigFppfSite.{u}} {S : Scheme.{u}} {hS : C.Contains S}
@@ -129,7 +142,7 @@ private theorem composable_fst (F : FinitePartUniversalOpen G)
       ((AlgebraicGeometry.composableToPullback F.source.hom F.target.hom).app T
         (⟨(a, b), h⟩ : (Deformation.composableArrows F.objects.obj F.arrows.obj
           F.source.hom F.target.hom).obj T)) = a := by
-  show (AlgebraicGeometry.composableToPullback F.source.hom F.target.hom ≫
+  change (AlgebraicGeometry.composableToPullback F.source.hom F.target.hom ≫
     pullback.fst F.source.hom F.target.hom).app T _ = a
   rw [AlgebraicGeometry.composableToPullback, pullback.lift_fst]
   rfl
@@ -142,7 +155,7 @@ private theorem composable_snd (F : FinitePartUniversalOpen G)
       ((AlgebraicGeometry.composableToPullback F.source.hom F.target.hom).app T
         (⟨(a, b), h⟩ : (Deformation.composableArrows F.objects.obj F.arrows.obj
           F.source.hom F.target.hom).obj T)) = b := by
-  show (AlgebraicGeometry.composableToPullback F.source.hom F.target.hom ≫
+  change (AlgebraicGeometry.composableToPullback F.source.hom F.target.hom ≫
     pullback.snd F.source.hom F.target.hom).app T _ = b
   rw [AlgebraicGeometry.composableToPullback, pullback.lift_snd]
   rfl
@@ -206,7 +219,7 @@ public theorem unitMap_arrowMap_app (F : FinitePartUniversalOpen G)
   have e := congrArg (fun z : F.objects ⟶ G.arrows => z.hom.app T x)
     F.unitMap_comp_arrowMap
   refine e.trans ?_
-  show F.unit.hom.app T (F.universalOpen.toBase.hom.app T x) = _
+  change F.unit.hom.app T (F.universalOpen.toBase.hom.app T x) = _
   rw [F.unit_identity]
   exact congrArg (fun z => G.toGroupoidInFunctors.identity T z)
     (congrArg (fun z => z.app T x) F.universalOpen_toBase_hom)
@@ -399,7 +412,7 @@ public theorem inverseMap_comp_target (F : FinitePartUniversalOpen G) :
     F.inverseMap ≫ F.target = F.source := by
   apply ObjectProperty.hom_ext
   ext T a
-  show F.target.hom.app T (F.inverseMap.hom.app T a) = F.source.hom.app T a
+  change F.target.hom.app T (F.inverseMap.hom.app T a) = F.source.hom.app T a
   calc F.target.hom.app T (F.inverseMap.hom.app T a)
       = F.target.hom.app T
           (F.compAt T (F.inverseMap.hom.app T a) a (F.inverseMap_source_app T a)) :=
@@ -430,25 +443,25 @@ public theorem pointwiseGroupoid (F : FinitePartUniversalOpen G)
         F.source.hom.app T a = x ∧ F.target.hom.app T a = y}
       id := fun x => ⟨F.unitMap.hom.app T x, F.unitMap_source_app T x,
         F.unitMap_target_app T x⟩
-      comp := fun {_ _ _} f g => ⟨F.compAt T g.1 f.1 (g.2.1.trans f.2.2.symm),
-        (F.compAt_source T g.1 f.1 _).trans f.2.1,
-        (F.compAt_target T g.1 f.1 _).trans g.2.2⟩
+      comp := fun {_ _ _} f g => ⟨F.compAt T g.val f.val (g.property.1.trans f.property.2.symm),
+        (F.compAt_source T g.val f.val _).trans f.property.1,
+        (F.compAt_target T g.val f.val _).trans g.property.2⟩
       id_comp := fun {x _} f => Subtype.ext
-        (F.compAt_unit_right T f.1 x f.2.1 _)
+        (F.compAt_unit_right T f.val x f.property.1 _)
       comp_id := fun {_ y} f => Subtype.ext
-        (F.compAt_unit_left T f.1 y f.2.2 _)
+        (F.compAt_unit_left T f.val y f.property.2 _)
       assoc := fun {_ _ _ _} f g k => Subtype.ext
-        (F.compAt_assoc T k.1 g.1 f.1 _ _ _ _).symm }
+        (F.compAt_assoc T k.val g.val f.val _ _ _ _).symm }
   let _grp : Groupoid.{u} (F.objects.obj.obj T) :=
-    { inv := fun {_ _} f => ⟨F.inverseMap.hom.app T f.1,
-        (F.inverseMap_source_app T f.1).trans f.2.2,
-        (F.inverseMap_target_app T f.1).trans f.2.1⟩
+    { inv := fun {_ _} f => ⟨F.inverseMap.hom.app T f.val,
+        (F.inverseMap_source_app T f.val).trans f.property.2,
+        (F.inverseMap_target_app T f.val).trans f.property.1⟩
       inv_comp := fun {_ y} f => Subtype.ext
-        ((F.compAt_inverse_left T f.1 _).trans
-          (congrArg (fun z => F.unitMap.hom.app T z) f.2.2))
+        ((F.compAt_inverse_left T f.val _).trans
+          (congrArg (fun z => F.unitMap.hom.app T z) f.property.2))
       comp_inv := fun {x _} f => Subtype.ext
-        ((F.compAt_inverse_right T f.1 _).trans
-          (congrArg (fun z => F.unitMap.hom.app T z) f.2.1)) }
+        ((F.compAt_inverse_right T f.val _).trans
+          (congrArg (fun z => F.unitMap.hom.app T z) f.property.1)) }
   exact ⟨{ groupoid := _grp
            arrowEquiv := fun _ _ => Equiv.refl _
            comp_eq := fun _ _ => rfl }⟩

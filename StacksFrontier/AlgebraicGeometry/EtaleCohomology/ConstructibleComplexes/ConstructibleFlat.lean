@@ -174,7 +174,7 @@ constructible stratification of every affine open it is locally constant with fi
 values. The stratifications are those of Tag 03RW. -/
 public abbrev IsConstructibleFlatModuleSheaf
     (F : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{w} Λ)) : Prop :=
-  ∀ U : X.obj.affineOpens, ∃ s : ConstructibleStratification B X U.1,
+  ∀ U : X.obj.affineOpens, ∃ s : ConstructibleStratification B X U.val,
     ∀ i, Stacks.ConstantSheaf.IsFiniteProjectiveLocallyConstant Λ
       (SmallEtale.topology B (s.piece i).obj (s.piece i).property)
       (((smallEtaleBaseChange B (s.inclusion i)).sheafPullback (ModuleCat.{w} Λ)

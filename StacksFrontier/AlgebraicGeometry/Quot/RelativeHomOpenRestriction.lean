@@ -92,11 +92,11 @@ theorem isOpenImmersion_baseChangeSourceMap {U : AlgebraicSpaces B S hS} (j : U 
 image of `j`. -/
 theorem supportOfSheaf_baseChange_subset_range {U : AlgebraicSpaces B S hS} (j : U ⟶ s.X)
     (hGft : SheafOfModules.IsFiniteTypeOnSite s.G)
-    (hsupp : supportOfSheaf B S hS s.X.1 ((SheafOfModules.toSheaf _).obj s.G) ⊆
-      Set.range (pointsMap B S hS U.1 j.hom)) (T : s.SchemesOver) :
-    supportOfSheaf B S hS (s.baseChange T).1
+    (hsupp : supportOfSheaf B S hS s.X.obj ((SheafOfModules.toSheaf _).obj s.G) ⊆
+      Set.range (pointsMap B S hS U.obj j.hom)) (T : s.SchemesOver) :
+    supportOfSheaf B S hS (s.baseChange T).obj
         ((SheafOfModules.toSheaf _).obj ((modulePullback B S hS (s.projection T)).obj s.G)) ⊆
-      Set.range (pointsMap B S hS (baseChangeSpace (j ≫ s.f) T).1
+      Set.range (pointsMap B S hS (baseChangeSpace (j ≫ s.f) T).obj
         (baseChangeSourceMap s.f j T).hom) := by
   intro x hx
   obtain ⟨y, hy⟩ := hsupp (supportOfSheaf_modulePullback_subset B S hS (s.projection T) s.G hGft hx)
@@ -109,8 +109,8 @@ relative Hom functors.** -/
 theorem isIso_restrictSourceMap (hc : ModulePushforwardCoherence B S hS)
     {U : AlgebraicSpaces B S hS} (j : U ⟶ s.X) (hj : IsOpenImmersion B S hS j.hom)
     (hGft : SheafOfModules.IsFiniteTypeOnSite s.G)
-    (hsupp : supportOfSheaf B S hS s.X.1 ((SheafOfModules.toSheaf _).obj s.G) ⊆
-      Set.range (pointsMap B S hS U.1 j.hom)) :
+    (hsupp : supportOfSheaf B S hS s.X.obj ((SheafOfModules.toSheaf _).obj s.G) ⊆
+      Set.range (pointsMap B S hS U.obj j.hom)) :
     IsIso (s.restrictSourceMap hc j) := by
   have h1 : IsIso (Functor.whiskerRight (NatTrans.op (baseChangeSourceOver s.f j))
       (moduleHomOver hc s.F s.G)) := by
@@ -135,8 +135,8 @@ to an open subspace containing the support of `G`. -/
 def restrictSourceIso (hc : ModulePushforwardCoherence B S hS)
     {U : AlgebraicSpaces B S hS} (j : U ⟶ s.X) (hj : IsOpenImmersion B S hS j.hom)
     (hGft : SheafOfModules.IsFiniteTypeOnSite s.G)
-    (hsupp : supportOfSheaf B S hS s.X.1 ((SheafOfModules.toSheaf _).obj s.G) ⊆
-      Set.range (pointsMap B S hS U.1 j.hom)) :
+    (hsupp : supportOfSheaf B S hS s.X.obj ((SheafOfModules.toSheaf _).obj s.G) ⊆
+      Set.range (pointsMap B S hS U.obj j.hom)) :
     s.homFunctor hc ≅ (s.restrictSource j).homFunctor hc :=
   have := s.isIso_restrictSourceMap hc j hj hGft hsupp
   asIso (s.restrictSourceMap hc j)
@@ -146,15 +146,15 @@ open CoherentSituation in
 and the support of `G` is proper over it, the support is compact, hence contained in a
 quasi-compact open subspace of the source (Stacks 08JY, the first sentence of the proof). -/
 theorem exists_isOpenImmersion_isQuasiCompactSpace_supportOfSheaf_subset
-    (hB : IsQuasiCompactSpace B S hS s.base.1) (hproper : HasProperSupportOver s.f s.G) :
+    (hB : IsQuasiCompactSpace B S hS s.base.obj) (hproper : HasProperSupportOver s.f s.G) :
     ∃ (U : AlgebraicSpaces B S hS) (j : U ⟶ s.X), IsOpenImmersion B S hS j.hom ∧
-      IsQuasiCompactSpace B S hS U.1 ∧
-      supportOfSheaf B S hS s.X.1 ((SheafOfModules.toSheaf _).obj s.G) ⊆
-        Set.range (pointsMap B S hS U.1 j.hom) := by
+      IsQuasiCompactSpace B S hS U.obj ∧
+      supportOfSheaf B S hS s.X.obj ((SheafOfModules.toSheaf _).obj s.G) ⊆
+        Set.range (pointsMap B S hS U.obj j.hom) := by
   obtain ⟨hp, hcl, hpr⟩ := hproper
-  have hc := isCompact_of_isProperOver B S hS s.X.2 s.base.2 hB s.f.hom hp _ hcl hpr
+  have hc := isCompact_of_isProperOver B S hS s.X.property s.base.property hB s.f.hom hp _ hcl hpr
   obtain ⟨V, hV, hVqc, hsub⟩ :=
-    exists_isQuasiCompactSpace_openSubspace_of_isCompact B S hS s.X.2 _ hc
+    exists_isQuasiCompactSpace_openSubspace_of_isCompact B S hS s.X.property _ hc
   exact ⟨⟨V.toFunctor, hV.1⟩, ObjectProperty.homMk V.ι, hV.2, hVqc, hsub⟩
 
 /-- The restricted morphism `j ≫ f : U ⟶ B` is locally of finite type when `f` is and `j` is an
@@ -162,7 +162,7 @@ open immersion (Stacks 03XG, an open immersion being étale, hence locally of fi
 theorem isLocallyOfFiniteType_restrictSource {U : AlgebraicSpaces B S hS} (j : U ⟶ s.X)
     (hj : IsOpenImmersion B S hS j.hom) (hf : IsLocallyOfFiniteType B S hS s.f.hom) :
     IsLocallyOfFiniteType B S hS (s.restrictSource j).f.hom :=
-  isLocallyOfFiniteType_comp B S hS U.2 s.X.2 s.base.2 j.hom s.f.hom
+  isLocallyOfFiniteType_comp B S hS U.property s.X.property s.base.property j.hom s.f.hom
     (isLocallyOfFiniteType_of_isEtale' B S hS j.hom (isEtale_of_isOpenImmersion B S hS hj)) hf
 
 /-- The restricted morphism `j ≫ f : U ⟶ B` is quasi-separated when `f` is and `j` is an open
@@ -170,7 +170,7 @@ immersion (Stacks 03KQ, an open immersion being a monomorphism, hence quasi-sepa
 theorem isQuasiSeparated_restrictSource {U : AlgebraicSpaces B S hS} (j : U ⟶ s.X)
     (hj : IsOpenImmersion B S hS j.hom) (hf : IsQuasiSeparated B S hS s.f.hom) :
     IsQuasiSeparated B S hS (s.restrictSource j).f.hom :=
-  isQuasiSeparated_comp B S hS U.2 s.X.2 j.hom s.f.hom
+  isQuasiSeparated_comp B S hS U.property s.X.property j.hom s.f.hom
     (isQuasiSeparated_of_mono B S hS j.hom (mono_of_isOpenImmersion B S hS j.hom hj)) hf
 
 /-- **A quasi-compact open subspace of a source locally of finite type and quasi-separated over a
@@ -178,13 +178,13 @@ Noetherian base is Noetherian** (Stacks 08JY, the first sentence of the proof): 
 quasi-compact by assumption, quasi-separated by Stacks 04ZH (2) and locally Noetherian by
 Stacks 04ZK. -/
 theorem isNoetherian_restrictSource (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hB : IsNoetherian B S hS hZ s.base.1) (hf : IsLocallyOfFiniteType B S hS s.f.hom)
+    (hB : IsNoetherian B S hS hZ s.base.obj) (hf : IsLocallyOfFiniteType B S hS s.f.hom)
     (hfqs : IsQuasiSeparated B S hS s.f.hom) {U : AlgebraicSpaces B S hS} (j : U ⟶ s.X)
-    (hj : IsOpenImmersion B S hS j.hom) (hU : IsQuasiCompactSpace B S hS U.1) :
-    IsNoetherian B S hS hZ U.1 :=
-  ⟨hU, isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ U.2 hB.2.1
+    (hj : IsOpenImmersion B S hS j.hom) (hU : IsQuasiCompactSpace B S hS U.obj) :
+    IsNoetherian B S hS hZ U.obj :=
+  ⟨hU, isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ U.property hB.2.1
       (s.isQuasiSeparated_restrictSource j hj hfqs),
-    isLocallyNoetherian_of_isLocallyOfFiniteType B S hS U.2 s.base.2 _
+    isLocallyNoetherian_of_isLocallyOfFiniteType B S hS U.property s.base.property _
       (s.isLocallyOfFiniteType_restrictSource j hj hf) hB.2.2⟩
 
 open CoherentSituation in
@@ -196,23 +196,24 @@ The support of `j^*G` lies in the preimage of the support of `G`, which is prope
 by `AlgebraicGeometry.Space.isProperOver_preimage_of_isOpenImmersion`; Stacks 0CZE concludes. -/
 theorem hasProperSupportOver_restrictSource {U : AlgebraicSpaces B S hS} (j : U ⟶ s.X)
     (hj : IsOpenImmersion B S hS j.hom) (hGft : SheafOfModules.IsFiniteTypeOnSite s.G)
-    (hsupp : supportOfSheaf B S hS s.X.1 ((SheafOfModules.toSheaf _).obj s.G) ⊆
-      Set.range (pointsMap B S hS U.1 j.hom))
+    (hsupp : supportOfSheaf B S hS s.X.obj ((SheafOfModules.toSheaf _).obj s.G) ⊆
+      Set.range (pointsMap B S hS U.obj j.hom))
     (hproper : HasProperSupportOver s.f s.G) :
     HasProperSupportOver (s.restrictSource j).f (s.restrictSource j).G := by
   obtain ⟨hp, hcl, hpr⟩ := hproper
   have hjf := s.isLocallyOfFiniteType_restrictSource j hj hp
   exact ⟨hjf, isClosed_supportOfSheaf_modulePullback B S hS j s.G hGft,
-    isProperOver_of_subset B S hS U.2 s.base.2 _ hjf _ _ _ _
+    isProperOver_of_subset B S hS U.property s.base.property _ hjf _ _ _ _
       (supportOfSheaf_modulePullback_subset B S hS j s.G hGft)
-      (isProperOver_preimage_of_isOpenImmersion B S hS U.2 s.X.2 s.base.2 j.hom s.f.hom hj hjf
+      (isProperOver_preimage_of_isOpenImmersion B S hS U.property s.X.property s.base.property j.hom
+          s.f.hom hj hjf
         hp _ hcl hsupp hpr)⟩
 
 /-- **Flatness over the base survives restriction along an étale morphism**: if `G` is flat over
 the base, so is `j^*G` along `j ≫ f` (Stacks 05VY, as `j` is flat by Stacks 0467). -/
 theorem isFlatOver_restrictSource {U : AlgebraicSpaces B S hS} (j : U ⟶ s.X)
-    (hj : IsEtale B S hS j.hom) (hflat : IsFlatOver B S hS s.X.2 s.f.hom s.G) :
-    IsFlatOver B S hS (s.restrictSource j).X.2 (s.restrictSource j).f.hom
+    (hj : IsEtale B S hS j.hom) (hflat : IsFlatOver B S hS s.X.property s.f.hom s.G) :
+    IsFlatOver B S hS (s.restrictSource j).X.property (s.restrictSource j).f.hom
       (s.restrictSource j).G :=
   isFlatOver_comp_modulePullback_of_isFlat B S hS j s.f s.G s.quasicoherent_G
     (isFlat_of_isEtale B S hS hj) hflat
@@ -223,12 +224,12 @@ restriction of the situation to a quasi-compact open subspace containing the sup
 algebraic space affine and of finite presentation over the base, so is the relative Hom functor of
 the situation, the base being quasi-compact and the support of `G` proper over it. -/
 theorem isAffineFinitePresentationAlgebraicSpaceOverBase_of_restrictSource
-    (hc : ModulePushforwardCoherence B S hS) (hB : IsQuasiCompactSpace B S hS s.base.1)
+    (hc : ModulePushforwardCoherence B S hS) (hB : IsQuasiCompactSpace B S hS s.base.obj)
     (hGft : SheafOfModules.IsFiniteTypeOnSite s.G) (hproper : HasProperSupportOver s.f s.G)
     (h : ∀ (U : AlgebraicSpaces B S hS) (j : U ⟶ s.X), IsOpenImmersion B S hS j.hom →
-      IsQuasiCompactSpace B S hS U.1 →
-      supportOfSheaf B S hS s.X.1 ((SheafOfModules.toSheaf _).obj s.G) ⊆
-        Set.range (pointsMap B S hS U.1 j.hom) →
+      IsQuasiCompactSpace B S hS U.obj →
+      supportOfSheaf B S hS s.X.obj ((SheafOfModules.toSheaf _).obj s.G) ⊆
+        Set.range (pointsMap B S hS U.obj j.hom) →
       (s.restrictSource j).IsAffineFinitePresentationAlgebraicSpaceOverBase hc) :
     s.IsAffineFinitePresentationAlgebraicSpaceOverBase hc := by
   obtain ⟨U, j, hj, hU, hsupp⟩ :=

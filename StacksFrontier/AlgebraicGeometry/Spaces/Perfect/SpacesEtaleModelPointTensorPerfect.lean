@@ -2,8 +2,7 @@ module
 
 public import StacksFrontier.AlgebraicGeometry.Spaces.SpacesEtaleModelToPointBaseChange
 public import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.SpacesEtaleModelPerfectPullback
-public import
-  StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedPullback.DerivedPullbackFiniteProjectiveComplex
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedPullback.DerivedPullbackFiniteProjectiveComplex
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.Perfect.StructureSheafPerfect
 public import
   StacksFrontier.CategoryTheory.Sites.Cohomology.StrictlyPerfect.MapOutOfALocallyConstantComplex
@@ -44,6 +43,13 @@ algebraic spaces (Stacks 09RJ) is assembled.
 * [Stacks Project, Tag 09RJ](https://stacks.math.columbia.edu/tag/09RJ)
 * [Stacks Project, Tag 08FL](https://stacks.math.columbia.edu/tag/08FL)
 -/
+
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance]
+  AlgebraicGeometry.Space.hasLeftDerivedFunctor_pullbackOnHomotopy_spacesEtaleModelHom
 
 @[expose] public noncomputable section
 

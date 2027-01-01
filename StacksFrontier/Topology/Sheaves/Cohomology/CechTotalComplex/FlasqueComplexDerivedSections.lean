@@ -56,6 +56,10 @@ Global sections are taken on the abelian sheaf underlying a sheaf of modules, as
 * [Stacks Project, Tag 0FLH](https://stacks.math.columbia.edu/tag/0FLH)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits ComplexShape Opposite TopologicalSpace
@@ -66,16 +70,11 @@ namespace Stacks.Cech.Flasque
 
 variable (X : TopCat.{u})
 
-variable [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat]
-  [(Opens.grothendieckTopology X).WEqualsLocallyBijective AddCommGrpCat]
-
 attribute [local instance] HasDerivedCategory.standard
 
 attribute [local instance 2000]
   HomotopyCategory.Plus.instHasPointwiseRightDerivedFunctorQuasiIso
 
-omit [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat]
-  [(Opens.grothendieckTopology X).WEqualsLocallyBijective AddCommGrpCat] in
 /-- The canonical map from ordinary to derived global sections, written out as the composite of
 its five factors. -/
 private theorem globalSectionsToDerivedNat_app_factors
@@ -91,7 +90,7 @@ private theorem globalSectionsToDerivedNat_app_factors
           ((HomotopyCategory.Plus.quotient (SheafOfModules.{u} R) ⋙
             (abelianGlobalSections X R).mapHomotopyCategoryPlus).obj K) ≫
         (DerivedCategory.Plus.ι (C := AddCommGrpCat.{u})).map
-          ((abelianGlobalSections X R).rightDerivedFunctorPlusUnit.app
+          ((abelianGlobalSections X R).rightDerivedFunctorPlusUnith.app
             ((HomotopyCategory.Plus.quotient (SheafOfModules.{u} R)).obj K)) ≫
         (DerivedCategory.Plus.ι (C := AddCommGrpCat.{u})).map
           ((abelianGlobalSections X R).rightDerivedFunctorPlus.map
@@ -99,8 +98,6 @@ private theorem globalSectionsToDerivedNat_app_factors
               (SheafOfModules.{u} R)).hom.app K)) :=
   rfl
 
-omit [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat]
-  [(Opens.grothendieckTopology X).WEqualsLocallyBijective AddCommGrpCat] in
 /-- **A bounded below complex whose terms are right acyclic for global sections computes derived
 global sections.** This is Leray's acyclicity lemma read through the four natural isomorphisms
 that relate the localisation of the complex of global sections to the value of the derived
@@ -108,9 +105,9 @@ functor. -/
 theorem isIso_globalSectionsToDerived_of_rightAcyclic
     (R : Sheaf (Opens.grothendieckTopology X) RingCat.{u})
     (K : CochainComplex.Plus (SheafOfModules.{u} R))
-    (hK : ∀ n : ℤ, (abelianGlobalSections X R).rightAcyclic (K.1.X n)) :
+    (hK : ∀ n : ℤ, (abelianGlobalSections X R).rightAcyclic (K.obj.X n)) :
     IsIso ((globalSectionsToDerivedNat X R).app K) := by
-  have hunit : IsIso ((abelianGlobalSections X R).rightDerivedFunctorPlusUnit.app
+  have hunit : IsIso ((abelianGlobalSections X R).rightDerivedFunctorPlusUnith.app
       ((HomotopyCategory.Plus.quotient (SheafOfModules.{u} R)).obj K)) :=
     Functor.isIso_rightDerivedFunctorPlusUnit_app_of_rightAcyclic _ _ hK
   have h1 : IsIso ((DerivedCategory.quotientCompQhIso AddCommGrpCat.{u}).inv.app
@@ -143,8 +140,6 @@ theorem isIso_globalSectionsToDerived_of_rightAcyclic
       (@Functor.map_isIso _ _ _ _ _ _
         (abelianGlobalSections X R).rightDerivedFunctorPlus _ h5)
 
-omit [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat]
-  [(Opens.grothendieckTopology X).WEqualsLocallyBijective AddCommGrpCat] in
 /-- **The higher derived sections of a flasque sheaf of modules vanish over every open subset.**
 A flasque sheaf is right acyclic for sections (Tag 09SY), and for a left exact functor right
 acyclicity is the vanishing of all higher right derived functors (Tag 015C). -/
@@ -159,8 +154,6 @@ theorem isZero_rightDerived_evaluation_of_isFlasque
     (SheafOfModules.evaluation.{u} R (op V)) A).1
     (Stacks.Cohomology.FlasqueAcyclic.rightAcyclic_evaluation_of_isFlasque R A V hA) i hi
 
-omit [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat]
-  [(Opens.grothendieckTopology X).WEqualsLocallyBijective AddCommGrpCat] in
 /-- **A flasque sheaf of modules is right acyclic for global sections of the underlying abelian
 sheaf.** Its higher derived sections over `X` vanish, and forgetting the module structure is
 exact. -/
@@ -176,18 +169,16 @@ theorem rightAcyclic_abelianGlobalSections_of_isFlasque
       (isZero_rightDerived_evaluation_of_isFlasque X R ⊤ A hA i hi)
   exact h
 
-omit [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat]
-  [(Opens.grothendieckTopology X).WEqualsLocallyBijective AddCommGrpCat] in
 /-- **Ordinary global sections of a bounded below complex of flasque modules compute derived
 global sections.** Every term is right acyclic for global sections, so Leray's acyclicity lemma
 applies. -/
 theorem isIso_globalSectionsToDerived_of_isFlasque
     (R : Sheaf (Opens.grothendieckTopology X) RingCat.{u})
     (K : CochainComplex.Plus (SheafOfModules.{u} R))
-    (hK : ∀ q : ℤ, TopCat.Sheaf.IsFlasque ((SheafOfModules.toSheaf R).obj (K.1.X q))) :
+    (hK : ∀ q : ℤ, TopCat.Sheaf.IsFlasque ((SheafOfModules.toSheaf R).obj (K.obj.X q))) :
     IsIso (globalSectionsToDerived X R K) :=
   isIso_globalSectionsToDerived_of_rightAcyclic X R K fun n =>
-    rightAcyclic_abelianGlobalSections_of_isFlasque X R (K.1.X n) (hK n)
+    rightAcyclic_abelianGlobalSections_of_isFlasque X R (K.obj.X n) (hK n)
 
 /-- **The total Čech complex of a bounded below complex of flasque modules computes its derived
 global sections**, for every open covering. The derived sections of a flasque module vanish over
@@ -197,10 +188,10 @@ theorem isIso_cechToDerivedGlobalSections_app_of_isFlasque
     {I : Type u} (U : I → Opens X)
     (R : Sheaf (Opens.grothendieckTopology X) RingCat.{u}) (hU : ⊤ = iSup U)
     (K : CochainComplex.Plus (SheafOfModules.{u} R))
-    (hK : ∀ q : ℤ, TopCat.Sheaf.IsFlasque ((SheafOfModules.toSheaf R).obj (K.1.X q))) :
+    (hK : ∀ q : ℤ, TopCat.Sheaf.IsFlasque ((SheafOfModules.toSheaf R).obj (K.obj.X q))) :
     IsIso (((cechToDerivedGlobalSections X R).map U hU).app K) :=
   isIso_cechToDerivedGlobalSections_app X U R hU K fun _ _ q i hi =>
-    isZero_rightDerived_evaluation_of_isFlasque X R _ (K.1.X q) (hK q) i hi
+    isZero_rightDerived_evaluation_of_isFlasque X R _ (K.obj.X q) (hK q) i hi
 
 /-- **For a bounded below complex `K^•` of flasque `O_X`-modules and any open covering `U` of `X`
 one has `Γ(X, K^•) = Tot(Č^•(U, K^•)) = RΓ(X, K^•)` in the derived category**: the Čech
@@ -213,7 +204,7 @@ theorem isIso_comparisons_of_isFlasque
     {I : Type u} (U : I → Opens X)
     (R : Sheaf (Opens.grothendieckTopology X) RingCat.{u}) (hU : ⊤ = iSup U)
     (K : CochainComplex.Plus (SheafOfModules.{u} R))
-    (hK : ∀ q : ℤ, TopCat.Sheaf.IsFlasque ((SheafOfModules.toSheaf R).obj (K.1.X q))) :
+    (hK : ∀ q : ℤ, TopCat.Sheaf.IsFlasque ((SheafOfModules.toSheaf R).obj (K.obj.X q))) :
     IsIso ((globalSectionsToCechDerived X R U).app K) ∧
       IsIso (((cechToDerivedGlobalSections X R).map U hU).app K) ∧
         IsIso (globalSectionsToDerived X R K) := by

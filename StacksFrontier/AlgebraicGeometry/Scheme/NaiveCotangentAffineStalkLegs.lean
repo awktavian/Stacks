@@ -547,7 +547,7 @@ of `𝒩` at the image of `x`. -/
 def restrictStalkAddEquiv :
     ToType (TopCat.Presheaf.stalk (C := AddCommGrpCat.{u})
         ((Scheme.Modules.restrictFunctor V.ι).obj 𝒩).val.presheaf x) ≃+
-      ToType (TopCat.Presheaf.stalk (C := AddCommGrpCat.{u}) 𝒩.val.presheaf x.1) :=
+      ToType (TopCat.Presheaf.stalk (C := AddCommGrpCat.{u}) 𝒩.val.presheaf x.val) :=
   AddEquiv.ofBijective
     (AddCommGrpCat.Hom.hom ((Scheme.Modules.restrictStalkNatIso V.ι x).hom.app 𝒩))
     (ConcreteCategory.bijective_of_isIso (C := AddCommGrpCat.{u}) _)
@@ -559,7 +559,7 @@ theorem restrictStalkAddEquiv_germ (W : V.toScheme.Opens) (hx : x ∈ W)
     restrictStalkAddEquiv V 𝒩 x
         ((TopCat.Presheaf.germ (C := AddCommGrpCat.{u})
           ((Scheme.Modules.restrictFunctor V.ι).obj 𝒩).val.presheaf W x hx).hom v) =
-      (TopCat.Presheaf.germ (C := AddCommGrpCat.{u}) 𝒩.val.presheaf (V.ι ''ᵁ W) x.1
+      (TopCat.Presheaf.germ (C := AddCommGrpCat.{u}) 𝒩.val.presheaf (V.ι ''ᵁ W) x.val
         (show (x : X) ∈ V.ι ''ᵁ W by simpa using hx)).hom v :=
   ConcreteCategory.congr_hom
     (Scheme.Modules.germ_restrictStalkNatIso_hom_app V.ι x 𝒩 (U := W) hx) v
@@ -573,7 +573,7 @@ theorem restrictStalkAddEquiv_naturality {𝒩' : X.Modules} (ε : 𝒩 ⟶ 𝒩
         (((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x).map
           ((PresheafOfModules.toPresheaf V.toScheme.ringCatSheaf.obj).map
             ((Scheme.Modules.restrictFunctor V.ι).map ε).val)).hom ζ) =
-      ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x.1).map
+      ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x.val).map
         ((PresheafOfModules.toPresheaf X.ringCatSheaf.obj).map ε.val)).hom
         (restrictStalkAddEquiv V 𝒩 x ζ) :=
   Eq.trans (ConcreteCategory.comp_apply _ _ ζ).symm
@@ -585,12 +585,12 @@ theorem restrictStalkAddEquiv_naturality {𝒩' : X.Modules} (ε : 𝒩 ⟶ 𝒩
 over `V`, to the germ of `s` at the image of `x`. -/
 theorem germ_alpha (s : Γ(X, V)) :
     ((V.stalkIso x).hom) ((V.toScheme.presheaf.germ ⊤ x trivial) (alpha s)) =
-      (X.presheaf.germ V x.1 x.2) s := by
+      (X.presheaf.germ V x.val x.property) s := by
   refine Eq.trans (ConcreteCategory.congr_hom
     (V.germ_stalkIso_hom (V := ⊤) x trivial) (alpha s)) ?_
-  refine Eq.trans ?_ (TopCat.Presheaf.germ_res_apply X.presheaf (eqToHom V.ι_image_top) x.1
+  refine Eq.trans ?_ (TopCat.Presheaf.germ_res_apply X.presheaf (eqToHom V.ι_image_top) x.val
     (show (x : X) ∈ V.ι ''ᵁ ⊤ by simp) s)
-  exact congrArg (X.presheaf.germ (V.ι ''ᵁ ⊤) x.1 (show (x : X) ∈ V.ι ''ᵁ ⊤ by simp)).hom
+  exact congrArg (X.presheaf.germ (V.ι ''ᵁ ⊤) x.val (show (x : X) ∈ V.ι ''ᵁ ⊤ by simp)).hom
     (congrArg (fun r : Γ(X, V) →+* _ => r s) (congrArg CommRingCat.Hom.hom
       (Scheme.Opens.topIso_inv V)))
 
@@ -598,7 +598,7 @@ theorem germ_alpha (s : Γ(X, V)) :
 image of `x`. -/
 def stalkAlgEquiv :
     letI := stalkAlgebra V.toScheme.toRingedSpace (alpha (V := V)) x
-    (V.toScheme.presheaf.stalk x) ≃ₐ[Γ(X, V)] (X.presheaf.stalk x.1) := by
+    (V.toScheme.presheaf.stalk x) ≃ₐ[Γ(X, V)] (X.presheaf.stalk x.val) := by
   letI := stalkAlgebra V.toScheme.toRingedSpace (alpha (V := V)) x
   refine AlgEquiv.ofRingEquiv (f := (V.stalkIso x).commRingCatIsoToRingEquiv) ?_
   intro s
@@ -610,7 +610,7 @@ def uLeg (M : ModuleCat.{u} Γ(X, V)) :
     ToType (TopCat.Presheaf.stalk (C := AddCommGrpCat.{u})
         ((associatedSheafFunctor.{u, u} V.toScheme.toRingedSpace (alpha (V := V))).obj
           M).val.presheaf x) ≃+
-      (ToType (X.presheaf.stalk x.1) ⊗[Γ(X, V)] M) := by
+      (ToType (X.presheaf.stalk x.val) ⊗[Γ(X, V)] M) := by
   letI := stalkAlgebra V.toScheme.toRingedSpace (alpha (V := V)) x
   exact (associatedSheafStalkAddEquiv V.toScheme.toRingedSpace (alpha (V := V)) M x).trans
     (TensorProduct.congr (stalkAlgEquiv V x).toLinearEquiv (LinearEquiv.refl Γ(X, V) M)).toAddEquiv
@@ -667,7 +667,7 @@ theorem restrictTop_germ_smul (W : V.toScheme.Opens) (hx : x ∈ W)
             (TopCat.Presheaf.germ (C := AddCommGrpCat.{u})
               ((Scheme.Modules.restrictFunctor V.ι).obj 𝒩).val.presheaf ⊤ x trivial).hom
               (restrictTop V 𝒩 t))) =
-      (TopCat.Presheaf.germ (C := AddCommGrpCat.{u}) 𝒩.val.presheaf (V.ι ''ᵁ W) x.1
+      (TopCat.Presheaf.germ (C := AddCommGrpCat.{u}) 𝒩.val.presheaf (V.ι ''ᵁ W) x.val
         (show (x : X) ∈ V.ι ''ᵁ W by simpa using hx)).hom
         ((show Γ(X, V.ι ''ᵁ W) from s) •
           (show Γ(𝒩, V.ι ''ᵁ W) from

@@ -19,12 +19,13 @@ sheaf on `ℤ` in the category of abelian sheaves.  To write it down for a given
 sheafification (`HasSheafify`) and the existence of `Ext`-groups in a chosen universe
 (`HasExt`), the latter coming from enough injectives together with local smallness; and to know
 that it deserves the name "cohomology" one needs it to be the right derived functor of global
-sections, which is `Stacks.Cohomology.GlobalSections.rightDerivedΓIsoFunctorH`.  None of this is
-automatic for `Cris(X/S)`, whose objects form a `Type (u + 1)` while its morphisms form a
-`Type u`: Mathlib's instances are stated for a site that is literally small with its hom
-universe equal to the coefficient universe, and that shape cannot be instantiated here.  The
-coefficient universe is therefore the object universe `u + 1`, and the four hypotheses are
-discharged at that universe from the general criteria of
+sections, which is `Stacks.Cohomology.GlobalSections.rightDerivedΓIsoFunctorH`.  Most of this is
+not automatic for `Cris(X/S)`, whose objects form a `Type (u + 1)` while its morphisms form a
+`Type u`: Mathlib's instances for injectives and `Ext`-groups are stated for a site that is
+literally small with its hom universe equal to the coefficient universe, and that shape cannot be
+instantiated here.  The coefficient universe is therefore the object universe `u + 1`, the
+universe of the site: sheafification there is Mathlib's plus construction, and the other three
+hypotheses are discharged at that universe from the general criteria of
 `StacksFrontier/CategoryTheory/Sites/GrothendieckAbelianUnivLE.lean` and
 `StacksFrontier/Algebra/Category/ModuleCat/Sheaf/PushforwardExact.lean`.
 
@@ -103,11 +104,32 @@ variable (S : GlobalCrystallineSituation.{u})
 
 /-- Abelian sheaves on the small crystalline site admit sheafification, with the coefficients in
 the universe of the objects of the site.  The objects of `Cris(X/S)` form a `Type (u + 1)` and
-its morphisms a `Type u`, so `u + 1` is the smallest coefficient universe for which the
-criterion `CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat` applies. -/
-instance instHasSheafifyAddCommGrpCat :
+its morphisms a `Type u`, so `u + 1` is the universe of the site, where Mathlib's plus construction
+applies; the proof is that instance (`inferInstance`).
+
+Not an instance.  The crystalline files install it with `attribute [local instance high]`, together
+with `Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat`,
+`Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyBigAddCommGrpCat` and
+`Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyOpensAddCommGrpCat` (those of the
+four a file sees), as the one spelling of these instances in the crystalline family, the only
+family that installs per-site theorems at the universe of the site: the abelian structures built on
+it then have one elaborated form in every file, and the term, a constant applied to `S`, stays
+atomic inside the values of definitions.  Before that line each crystalline file installs the ruled
+diagonal pair `CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal` and
+`CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal`, for the goals
+at the universe of the other sites the files meet (the opens of a scheme, the subsites of
+`Cris(X/S)`, `WEqualsLocallyBijective` on `CRIS(X/S)`); both lines have priority `high` and the
+later one is tried first, so the per-site theorems answer the goals at the crystalline sites. -/
+theorem instHasSheafifyAddCommGrpCat :
     HasSheafify (smallTopology S) AddCommGrpCat.{u + 1} :=
-  GrothendieckTopology.hasSheafify_addCommGrpCat.{u + 1, u, u + 1} _
+  inferInstance
+
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
 
 /-- Abelian sheaves on the small crystalline site are locally `(u + 1)`-small: a morphism of
 sheaves is a family of components indexed by the objects of the site, and those form a

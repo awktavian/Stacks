@@ -43,6 +43,10 @@ known.
 * [Stacks Project, Tag 0FU7](https://stacks.math.columbia.edu/tag/0FU7)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
@@ -56,8 +60,7 @@ attribute [-instance] CategoryTheory.catToReflQuiver
 
 -- The statements mix the `Modules` and `ModuleSheaves` spellings of the categories of modules,
 -- which agree only at default transparency; these make them agree for unification.
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose SheafedSpace.sheaf
-  AlgebraicGeometry.RingedSpace.inverseImage
+attribute [local implicit_reducible] AlgebraicGeometry.RingedSpace.inverseImage
 
 namespace Stacks.DeRham.BlowupTriangle
 
@@ -134,7 +137,7 @@ theorem exists_section_derivedPushforward_of_eq {A B : RingedSpace.{u, u}} {a b 
     (e : a = b) {K K' : DerivedCategory (SheafOfModules.{u} (structureSheafRing A))}
     {T : DerivedCategory (SheafOfModules.{u} (structureSheafRing B))} {n m : ℤ} (hnm : n = m)
     (c : T ⟶ (derivedPushforward a).obj K') (c' : T ⟶ (derivedPushforward b).obj K')
-    (hc : c ≫ eqToHom (congrArg (fun k => (derivedPushforward k).obj K') e) = c')
+    (hc : c ≫ eqToHom (congrArg (fun k : A ⟶ B => (derivedPushforward k).obj K') e) = c')
     (θn : K⟦n⟧ ⟶ K') (θm : K⟦m⟧ ⟶ K') (hθ : HEq θn θm)
     (H : ∃ (τ : (derivedPushforward b).obj K' ⟶ T)
       (ν : (derivedPushforward b).obj K' ⟶ (derivedPushforward b).obj (K⟦m⟧)),
@@ -157,10 +160,10 @@ theorem hasCentreSection_of_isIso_lerayHirschPowerMorphism (r : ℕ) (hr : 0 < r
     exists_section_of_isIso_lerayHirschPowerMorphism f g 2 (chernClassTwo f g L) r hr
   have hc : (DerivedCategory.Q.map (chain f g) ≫
       unit (Stacks.DeRhamSmooth.relativeBase f g) (deRhamCochainComplex (f ≫ g))) ≫
-        eqToHom (congrArg (fun k => (derivedPushforward k).obj (deRhamObject (f ≫ g))) e.symm) =
-      deRhamDirectImageMap f g := by
-    rw [← deRhamDirectImageMap_comp_eqToHom]
-    simp only [Category.assoc, eqToHom_trans, eqToHom_refl, Category.comp_id]
+        eqToHom (congrArg (fun k : inverseImageBase (f ≫ g) ⟶ inverseImageBase g =>
+          (derivedPushforward k).obj (deRhamObject (f ≫ g))) e.symm) =
+      deRhamDirectImageMap f g :=
+    (comp_eqToHom_iff _ _ _).2 (deRhamDirectImageMap_comp_eqToHom f g).symm
   exact exists_section_derivedPushforward_of_eq e.symm (show (-2 : ℤ) = -((2 : ℕ) : ℤ) by norm_num)
     _ _ hc (untwistedChern { X := X, S := S, f := f ≫ g, L := L })
     (classUntwisted (f ≫ g) ((2 : ℕ) : ℤ) (chernClassTwo f g L))

@@ -46,10 +46,10 @@ theorem isRepresentableThickeningULift_stageIncl (hA : IsWeaklyAdmissible A)
   let eI : OrderDual I₀ ≌ I := eOrder.equivalence
   have : Nonempty I := ⟨ULift.up ⟨hA.1.choose, hA.1.choose_spec⟩⟩
   have : IsDirected I (· ≤ ·) := ⟨fun i j => by
-    refine ⟨ULift.up ⟨i.down.1 ⊓ j.down.1,
-      ⟨i.down.2.1.inter j.down.2.1, fun x hx => i.down.2.2 x hx.1⟩⟩, ?_, ?_⟩
-    · exact (inf_le_left : i.down.1 ⊓ j.down.1 ≤ i.down.1)
-    · exact (inf_le_right : i.down.1 ⊓ j.down.1 ≤ j.down.1)⟩
+    refine ⟨ULift.up ⟨i.down.val ⊓ j.down.val,
+      ⟨i.down.property.1.inter j.down.property.1, fun x hx => i.down.property.2 x hx.1⟩⟩, ?_, ?_⟩
+    · exact (inf_le_left : i.down.val ⊓ j.down.val ≤ i.down.val)
+    · exact (inf_le_right : i.down.val ⊓ j.down.val ≤ j.down.val)⟩
   let E' : I ⥤ BigAffineFppf B S hS := eI.inverse ⋙ D.diagram
   have hD : ∀ ⦃i j : I⦄ (g : i ⟶ j),
       Stacks.Thickenings.IsThickening ((BigAffineFppf.toScheme B S hS).map (E'.map g)) :=

@@ -161,8 +161,8 @@ end Factor
 section Square
 
 variable {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
-  (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
+  {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
+  (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
 
 /-- The morphism from the intersection of an elementary distinguished square to the ambient
 algebraic space is the composite through the open subspace. -/
@@ -202,12 +202,12 @@ def edsFactorIsoEtale :
     (edsSnd_comp_edsEtaleHom B S hS hsq) (isEtale_edsInterHom B S hS hsq)
 
 variable
-  {shriekU : Modules.{u, u} B S hS (edsOpen B S hS hsq).1 (edsOpen B S hS hsq).2 ⥤
-    Modules.{u, u} B S hS W.1 W.2}
-  {shriekV : Modules.{u, u} B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2 ⥤
-    Modules.{u, u} B S hS W.1 W.2}
-  {shriekP : Modules.{u, u} B S hS (edsInter B S hS hsq).1 (edsInter B S hS hsq).2 ⥤
-    Modules.{u, u} B S hS W.1 W.2}
+  {shriekU : Modules.{u, u} B S hS (edsOpen B S hS hsq).obj (edsOpen B S hS hsq).property ⥤
+    Modules.{u, u} B S hS W.obj W.property}
+  {shriekV : Modules.{u, u} B S hS (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property ⥤
+    Modules.{u, u} B S hS W.obj W.property}
+  {shriekP : Modules.{u, u} B S hS (edsInter B S hS hsq).obj (edsInter B S hS hsq).property ⥤
+    Modules.{u, u} B S hS W.obj W.property}
   (adjU : shriekU ⊣ etaleModulePullback.{u, u} B S hS (edsOpenHom B S hS hsq)
     (isEtale_edsOpenHom B S hS hsq))
   (adjV : shriekV ⊣ etaleModulePullback.{u, u} B S hS (edsEtaleHom B S hS hsq)
@@ -249,14 +249,14 @@ theorem edsShriekEtaleComparison_comp_counit :
 
 section Complex
 
-variable [HasSheafify (smallEtaleRingedSite B S hS W.1 W.2).J AddCommGrpCat.{u}]
-  [(smallEtaleRingedSite B S hS W.1 W.2).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+variable [HasSheafify (smallEtaleRingedSite B S hS W.obj W.property).J AddCommGrpCat.{u}]
+  [(smallEtaleRingedSite B S hS W.obj W.property).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
 
 /-- **The Mayer–Vietoris sequence of extensions by zero is a complex.** For a sheaf of
 `𝒪_X`-modules `F` the map `(a, -b)` built from the two comparisons out of the intersection,
 followed by the sum of the two counits, vanishes: both comparisons followed by their counits
 give the counit of the intersection, and the two contributions cancel. -/
-theorem zero_edsShriekMayerVietoris (F : Modules.{u, u} B S hS W.1 W.2) :
+theorem zero_edsShriekMayerVietoris (F : Modules.{u, u} B S hS W.obj W.property) :
     biprod.lift ((edsShriekOpenComparison B S hS hsq adjU adjP).app F)
         (-((edsShriekEtaleComparison B S hS hsq adjV adjP).app F)) ≫
       biprod.desc (adjU.counit.app F) (adjV.counit.app F) = 0 := by
@@ -272,7 +272,7 @@ theorem zero_edsShriekMayerVietoris (F : Modules.{u, u} B S hS W.1 W.2) :
 `AlgebraicGeometry.Space.zero_edsShriekMayerVietoris` in which the three extensions by zero
 are the chosen left adjoints of restriction and the three adjunctions are
 `AlgebraicGeometry.Space.etaleModuleLowerShriekAdjunction`. -/
-theorem zero_edsLowerShriekMayerVietoris (F : Modules.{u, u} B S hS W.1 W.2) :
+theorem zero_edsLowerShriekMayerVietoris (F : Modules.{u, u} B S hS W.obj W.property) :
     biprod.lift
           ((edsShriekOpenComparison B S hS hsq
             (etaleModuleLowerShriekAdjunction B S hS (edsOpenHom B S hS hsq)

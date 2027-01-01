@@ -22,6 +22,10 @@ as the underived comparison is.
   change the derived base change map is invertible when the underived one is.
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -36,7 +40,8 @@ namespace Stacks.EtaleCohomology
 /-- **The degreewise direct image computes `Rf_*` at a K-injective complex.** -/
 theorem isIso_etaleAbelianDerivedDirectImageUnit_app_of_isKInjective {X Y : Scheme.{u}}
     (f : X ⟶ Y) (I : CochainComplex (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) ℤ)
-    (hI : I.IsKInjective) :
+    (hI : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+      I.IsKInjective) :
     IsIso ((etaleAbelianDerivedDirectImageUnit.{u, v} f).app
       ((HomotopyCategory.quotient (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})
         (ComplexShape.up ℤ)).obj I)) :=
@@ -53,7 +58,8 @@ its inverse image along the étale morphism `g'` is again K-injective (inverse i
 theorem isIso_etaleAbelianDerivedBaseChange_of_etale {X X' Y Y' : Scheme.{u}} (f : X ⟶ Y)
     (g : Y' ⟶ Y) (g' : X' ⟶ X) (f' : X' ⟶ Y') (h : g' ≫ f = f' ≫ g) [Etale g']
     (hbc : IsIso (etaleAbelianBaseChange.{u, v} f g g' f' h)) :
-    IsIso (etaleAbelianDerivedBaseChange.{u, v} f g g' f' h) := by
+    IsIso (etaleAbelianDerivedBaseChange.{u, v} f g g' f' h) :=
+  by
   have hbc' := hbc
   have hall : ∀ Z, IsIso ((etaleAbelianDerivedBaseChange.{u, v} f g g' f' h).app Z) := by
     intro Z

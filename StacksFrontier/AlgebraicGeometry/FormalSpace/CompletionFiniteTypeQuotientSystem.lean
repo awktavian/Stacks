@@ -44,12 +44,12 @@ private theorem baseStage_inSite (f : B →+* A)
     (hf : letI : Algebra B A := f.toAlgebra; Algebra.FiniteType B A)
     (D : QuotientSystem 𝔅 S hS B) (J : TopologicalRing.WeakIdealOfDefinitionIndex B) :
     𝔅.Contains (Spec (.of (A ⧸ TopologicalRing.extendedIdeal f J))) := by
-  let : Algebra (B ⧸ J.1) (A ⧸ TopologicalRing.extendedIdeal f J) :=
+  let : Algebra (B ⧸ J.val) (A ⧸ TopologicalRing.extendedIdeal f J) :=
     (baseStageMap f J).toAlgebra
-  let : Algebra.FiniteType (B ⧸ J.1) (A ⧸ TopologicalRing.extendedIdeal f J) :=
+  let : Algebra.FiniteType (B ⧸ J.val) (A ⧸ TopologicalRing.extendedIdeal f J) :=
     RingHom.finiteType_algebraMap.mp (baseStageMap_finiteType f hf J)
   exact Scheme.size_Spec_lt_of_finiteType 𝔅.aleph0_lt_cutoff 𝔅.cutoff_isStrongPrelimit
-    (B ⧸ J.1) (A ⧸ TopologicalRing.extendedIdeal f J) (D.inSite J)
+    (B ⧸ J.val) (A ⧸ TopologicalRing.extendedIdeal f J) (D.inSite J)
 
 /-- Composing `Spec.map` of two ring maps with `g` only depends on the composite ring map. -/
 private theorem spec_map_comp_assoc_eq {P Q R : Type u} [CommRing P] [CommRing Q] [CommRing R]
@@ -70,19 +70,19 @@ private noncomputable def completionOverQuotientSystemOfFiniteType
     QuotientSystem 𝔅 S hS (TopologicalRing.CompletionOver f) where
   inSite K := by
     let : IsClosedImmersion (Spec.map (CommRingCat.ofHom
-        (quotientStageMap f (sourceWeakIdeal f hB K) K.1
+        (quotientStageMap f (sourceWeakIdeal f hB K) K.val
           (ker_projection_sourceWeakIdeal_le f hB K)))) :=
       IsClosedImmersion.spec_of_surjective _
-        (quotientStageMap_surjective f (sourceWeakIdeal f hB K) K.1
+        (quotientStageMap_surjective f (sourceWeakIdeal f hB K) K.val
           (ker_projection_sourceWeakIdeal_le f hB K))
     exact Scheme.size_lt_of_isClosedImmersion
       (Spec.map (CommRingCat.ofHom
-        (quotientStageMap f (sourceWeakIdeal f hB K) K.1
+        (quotientStageMap f (sourceWeakIdeal f hB K) K.val
           (ker_projection_sourceWeakIdeal_le f hB K))))
       (baseStage_inSite 𝔅 S hS f hf D (sourceWeakIdeal f hB K))
   overS K :=
     Spec.map (CommRingCat.ofHom
-      ((quotientStageMap f (sourceWeakIdeal f hB K) K.1
+      ((quotientStageMap f (sourceWeakIdeal f hB K) K.val
         (ker_projection_sourceWeakIdeal_le f hB K)).comp
           (baseStageMap f (sourceWeakIdeal f hB K)))) ≫
       D.overS (sourceWeakIdeal f hB K)
@@ -90,16 +90,16 @@ private noncomputable def completionOverQuotientSystemOfFiniteType
     intro K L hKL
     set I := sourceWeakIdeal f hB K with hI
     set I' := sourceWeakIdeal f hB L with hI'
-    have hMI : (weakInf I I').1 ≤ I.1 := inf_le_left
-    have hMI' : (weakInf I I').1 ≤ I'.1 := inf_le_right
+    have hMI : (weakInf I I').val ≤ I.val := inf_le_left
+    have hMI' : (weakInf I I').val ≤ I'.val := inf_le_right
     have hML : RingHom.ker (TopologicalRing.CompletionOver.projection f (weakInf I I')) ≤
-        L.1 := (TopologicalRing.ker_projection_mono f hMI').trans
+        L.val := (TopologicalRing.ker_projection_mono f hMI').trans
           (ker_projection_sourceWeakIdeal_le f hB L)
-    set qIK := (quotientStageMap f I K.1
+    set qIK := (quotientStageMap f I K.val
       (ker_projection_sourceWeakIdeal_le f hB K)).comp (baseStageMap f I) with hqIK
-    set qI'L := (quotientStageMap f I' L.1
+    set qI'L := (quotientStageMap f I' L.val
       (ker_projection_sourceWeakIdeal_le f hB L)).comp (baseStageMap f I') with hqI'L
-    set qML := (quotientStageMap f (weakInf I I') L.1 hML).comp
+    set qML := (quotientStageMap f (weakInf I I') L.val hML).comp
       (baseStageMap f (weakInf I I')) with hqML
     have hcompK : (Ideal.Quotient.factor hKL).comp
         (qIK.comp (Ideal.Quotient.factor hMI)) = qML := by ext b; rfl
@@ -125,16 +125,16 @@ private noncomputable def completionOverContinuousHom
   overS := by
     intro J K hJK
     set I := sourceWeakIdeal f hB K with hI
-    have hMJ : (weakInf J I).1 ≤ J.1 := inf_le_left
-    have hMI : (weakInf J I).1 ≤ I.1 := inf_le_right
-    have hMK : RingHom.ker (TopologicalRing.CompletionOver.projection f (weakInf J I)) ≤ K.1 :=
+    have hMJ : (weakInf J I).val ≤ J.val := inf_le_left
+    have hMI : (weakInf J I).val ≤ I.val := inf_le_right
+    have hMK : RingHom.ker (TopologicalRing.CompletionOver.projection f (weakInf J I)) ≤ K.val :=
       (TopologicalRing.ker_projection_mono f hMI).trans
         (ker_projection_sourceWeakIdeal_le f hB K)
-    set qJK := Ideal.quotientMap K.1 (TopologicalRing.CompletionOver.canonicalMap f) hJK
+    set qJK := Ideal.quotientMap K.val (TopologicalRing.CompletionOver.canonicalMap f) hJK
       with hqJK
-    set qIK := (quotientStageMap f I K.1
+    set qIK := (quotientStageMap f I K.val
       (ker_projection_sourceWeakIdeal_le f hB K)).comp (baseStageMap f I) with hqIK
-    set qMK := (quotientStageMap f (weakInf J I) K.1 hMK).comp
+    set qMK := (quotientStageMap f (weakInf J I) K.val hMK).comp
       (baseStageMap f (weakInf J I)) with hqMK
     have hcompJ : qJK.comp (Ideal.Quotient.factor hMJ) = qMK := by ext b; rfl
     have hcompI : qIK.comp (Ideal.Quotient.factor hMI) = qMK := by ext b; rfl

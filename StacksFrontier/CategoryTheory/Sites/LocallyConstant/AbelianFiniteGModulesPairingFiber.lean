@@ -86,7 +86,7 @@ theorem IsPairingBy.preimage {D : Type*} [Category* D] [CartesianMonoidalCategor
     {h : F.obj X ⊗ F.obj Y ⟶ F.obj Z} {f : Ψ.obj (F.obj X) → Ψ.obj (F.obj Y) → Ψ.obj (F.obj Z)}
     (hf : IsPairingBy Ψ h f) :
     IsPairingBy (F ⋙ Ψ) (hF.preimage (Functor.OplaxMonoidal.δ F X Y ≫ h)) f := fun w => by
-  show Ψ.map (F.map _) w = f (Ψ.map (F.map (fst X Y)) w) (Ψ.map (F.map (snd X Y)) w)
+  change Ψ.map (F.map _) w = f (Ψ.map (F.map (fst X Y)) w) (Ψ.map (F.map (snd X Y)) w)
   rw [hF.map_preimage, hf.map_comp_apply, Functor.OplaxMonoidal.δ_fst, Functor.OplaxMonoidal.δ_snd]
 
 end IsPairingBy
@@ -105,26 +105,27 @@ attribute [local instance] braidedFiniteLocallyConstantSetSheaf
 
 /-- The underlying set of a finite continuous `G`-set. -/
 abbrev finiteGSetForget (G : Type u') [Group G] [TopologicalSpace G] :
-    (AlgebraicGeometry.ContinuousGSet.isFinite.{u', max u v} G).FullSubcategory ⥤ Type (max u v) :=
+    (AlgebraicGeometry.ContinuousGSet.isFinite.{u', u} G).FullSubcategory ⥤ Type u :=
   ObjectProperty.ι _ ⋙ AlgebraicGeometry.ContinuousGSet.forget G
 
 variable {ω : Sheaf J (Type (max u v)) ⥤ Type (max u v)}
   (σ : (isFiniteLocallyConstantSetSheaf.{v, u, u} J).ι ⋙ ω ≅
-    e.functor ⋙ finiteGSetForget.{v, u} G)
+    e.functor ⋙ finiteGSetForget.{max u v} G)
 
 /-- **The identification of `ω` on `e⁻¹A` with `A`**: the given identification `σ` of `ω` with the
 underlying set of `e`, followed by the counit `e e⁻¹ A ≅ A`. -/
 def fiberCounit (A : (AlgebraicGeometry.ContinuousGSet.isFinite.{u', max u v} G).FullSubcategory) :
     ω.obj ((isFiniteLocallyConstantSetSheaf.{v, u, u} J).ι.obj (e.inverse.obj A)) →
-      (finiteGSetForget.{v, u} G).obj A :=
-  fun z => (finiteGSetForget.{v, u} G).map (e.counitIso.hom.app A) (σ.hom.app (e.inverse.obj A) z)
+      (finiteGSetForget.{max u v} G).obj A :=
+  fun z => (finiteGSetForget.{max u v} G).map (e.counitIso.hom.app A)
+    (σ.hom.app (e.inverse.obj A) z)
 
 /-- `fiberCounit` is a bijection. -/
 theorem fiberCounit_bijective
     (A : (AlgebraicGeometry.ContinuousGSet.isFinite.{u', max u v} G).FullSubcategory) :
     Function.Bijective (fiberCounit σ A) :=
   ((σ.app (e.inverse.obj A)).toEquiv.trans
-    ((finiteGSetForget.{v, u} G).mapIso (e.counitIso.app A)).toEquiv).bijective
+    ((finiteGSetForget.{max u v} G).mapIso (e.counitIso.app A)).toEquiv).bijective
 
 /-- **`ω` of the morphism of finite locally constant sheaves attached by `e⁻¹` to a morphism
 `ψ : A × B → T` of finite continuous `G`-sets is `ψ`**, under `fiberCounit`: if `ψ` is given on
@@ -132,10 +133,11 @@ elements by `f`, then `ω` of `e⁻¹A × e⁻¹B → e⁻¹(A × B) → e⁻¹T
 theorem fiberCounit_map_pairing
     {A B T : (AlgebraicGeometry.ContinuousGSet.isFinite.{u', max u v} G).FullSubcategory}
     (ψ : A ⊗ B ⟶ T)
-    {Z : Type*} (g : (finiteGSetForget.{v, u} G).obj T → Z)
-    (f : (finiteGSetForget.{v, u} G).obj A → (finiteGSetForget.{v, u} G).obj B → Z)
-    (hψ : ∀ w, g ((finiteGSetForget.{v, u} G).map ψ w) =
-      f ((finiteGSetForget.{v, u} G).map (fst A B) w) ((finiteGSetForget.{v, u} G).map (snd A B) w))
+    {Z : Type*} (g : (finiteGSetForget.{max u v} G).obj T → Z)
+    (f : (finiteGSetForget.{max u v} G).obj A → (finiteGSetForget.{max u v} G).obj B → Z)
+    (hψ : ∀ w, g ((finiteGSetForget.{max u v} G).map ψ w) =
+      f ((finiteGSetForget.{max u v} G).map (fst A B) w)
+        ((finiteGSetForget.{max u v} G).map (snd A B) w))
     (z : ω.obj ((isFiniteLocallyConstantSetSheaf.{v, u, u} J).ι.obj (e.inverse.obj A) ⊗
       (isFiniteLocallyConstantSetSheaf.{v, u, u} J).ι.obj (e.inverse.obj B))) :
     letI : e.inverse.Braided := .ofChosenFiniteProducts _
@@ -146,7 +148,7 @@ theorem fiberCounit_map_pairing
       f (fiberCounit σ A (ω.map (fst _ _) z)) (fiberCounit σ B (ω.map (snd _ _) z)) := by
   let : e.inverse.Braided := .ofChosenFiniteProducts _
   let ι := (isFiniteLocallyConstantSetSheaf.{v, u, u} J).ι
-  let Φ := finiteGSetForget.{v, u} G
+  let Φ := finiteGSetForget.{max u v} G
   let w := Φ.map (e.counitIso.hom.app (A ⊗ B))
     (Φ.map (e.functor.map (Functor.LaxMonoidal.μ e.inverse A B))
       (σ.hom.app _ (ω.map (Functor.LaxMonoidal.μ ι _ _) z)))
@@ -184,7 +186,8 @@ on elements. -/
 theorem isPairingBy_gsetPresheafPairing (M N L : ContinuousGAddCommGrp.{u', w} G)
     (P : M.obj.obj.V →+ N.obj.obj.V →+ L.obj.obj.V)
     (hP : ∀ (g : G) (a : M.obj.obj.V) (b : N.obj.obj.V),
-      P ((M.obj.obj.ρ g).hom a) ((N.obj.obj.ρ g).hom b) = (L.obj.obj.ρ g).hom (P a b)) :
+      P ((M.obj.obj.ρ g).asHom.hom a) ((N.obj.obj.ρ g).asHom.hom b) =
+        (L.obj.obj.ρ g).asHom.hom (P a b)) :
     IsPairingBy (AlgebraicGeometry.ContinuousGSet.forget G)
       (gsetPresheafFullyFaithful.preimage
         (Functor.OplaxMonoidal.δ gsetPresheaf (internalGModule M).X (internalGModule N).X ≫
@@ -215,7 +218,8 @@ theorem commGrpContinuousGSetEquivalenceInverseIso_hom_hom (M : ContinuousGAddCo
 theorem commGrpPairing_isPairingBy (M N L : ContinuousGAddCommGrp.{u', w} G)
     (P : M.obj.obj.V →+ N.obj.obj.V →+ L.obj.obj.V)
     (hP : ∀ (g : G) (a : M.obj.obj.V) (b : N.obj.obj.V),
-      P ((M.obj.obj.ρ g).hom a) ((N.obj.obj.ρ g).hom b) = (L.obj.obj.ρ g).hom (P a b)) :
+      P ((M.obj.obj.ρ g).asHom.hom a) ((N.obj.obj.ρ g).asHom.hom b) =
+        (L.obj.obj.ρ g).asHom.hom (P a b)) :
     IsPairingBy (AlgebraicGeometry.ContinuousGSet.forget G) (commGrpPairing M N L P hP)
       (fun a b => (AlgebraicGeometry.ContinuousGSet.forget G).map
         (commGrpContinuousGSetEquivalenceInverseIso L).inv.hom.hom.hom
@@ -240,7 +244,7 @@ def finiteGModuleCommGrpCounit (M : (ContinuousGAddCommGrp.isFinite.{u', w} G).F
 /-- `finiteGModuleCommGrpCounit` is a bijection on underlying sets. -/
 theorem finiteGModuleCommGrpCounit_bijective
     (M : (ContinuousGAddCommGrp.isFinite.{u', w} G).FullSubcategory) :
-    Function.Bijective ((finiteGSetForget.{w, w} G).map (finiteGModuleCommGrpCounit M)) :=
+    Function.Bijective ((finiteGSetForget.{w} G).map (finiteGModuleCommGrpCounit M)) :=
   ((AlgebraicGeometry.ContinuousGSet.forget G ⋙ 𝟭 _).mapIso
     ((ContinuousGAddCommGrp.forgetAction G).mapIso
       ((commGrpContinuousGSetEquivalence.{u', w} (G := G)).counitIso.app M.obj))).toEquiv.bijective
@@ -251,16 +255,16 @@ theorem finiteGModuleCommGrpCounit_finiteGModulePairing
     (M N L : (ContinuousGAddCommGrp.isFinite.{u', w} G).FullSubcategory)
     (P : M.obj.obj.obj.V →+ N.obj.obj.obj.V →+ L.obj.obj.obj.V)
     (hP : ∀ (g : G) (a : M.obj.obj.obj.V) (b : N.obj.obj.obj.V),
-      P ((M.obj.obj.obj.ρ g).hom a) ((N.obj.obj.obj.ρ g).hom b) =
-        (L.obj.obj.obj.ρ g).hom (P a b))
-    (w : (finiteGSetForget.{w, w} G).obj
+      P ((M.obj.obj.obj.ρ g).asHom.hom a) ((N.obj.obj.obj.ρ g).asHom.hom b) =
+        (L.obj.obj.obj.ρ g).asHom.hom (P a b))
+    (w : (finiteGSetForget.{w} G).obj
       ((finiteGModuleCommGrp G M).X ⊗ (finiteGModuleCommGrp G N).X)) :
-    (finiteGSetForget.{w, w} G).map (finiteGModuleCommGrpCounit L)
-        ((finiteGSetForget.{w, w} G).map (finiteGModulePairing M N L P hP) w) =
-      P ((finiteGSetForget.{w, w} G).map (finiteGModuleCommGrpCounit M)
-          ((finiteGSetForget.{w, w} G).map (fst _ _) w))
-        ((finiteGSetForget.{w, w} G).map (finiteGModuleCommGrpCounit N)
-          ((finiteGSetForget.{w, w} G).map (snd _ _) w)) := by
+    (finiteGSetForget.{w} G).map (finiteGModuleCommGrpCounit L)
+        ((finiteGSetForget.{w} G).map (finiteGModulePairing M N L P hP) w) =
+      P ((finiteGSetForget.{w} G).map (finiteGModuleCommGrpCounit M)
+          ((finiteGSetForget.{w} G).map (fst _ _) w))
+        ((finiteGSetForget.{w} G).map (finiteGModuleCommGrpCounit N)
+          ((finiteGSetForget.{w} G).map (snd _ _) w)) := by
   have h := IsPairingBy.preimage
     (AlgebraicGeometry.ContinuousGSet.isFinite.{u', w} G).fullyFaithfulι
     (X := (finiteGModuleCommGrp G M).X) (Y := (finiteGModuleCommGrp G N).X)
@@ -272,7 +276,7 @@ theorem finiteGModuleCommGrpCounit_finiteGModulePairing
       (ObjectProperty.commGrpιObjIso _ (finiteGModuleCommGrpProp G N)).hom.hom.hom.hom.hom) w
   refine (congrArg _ h).trans ?_
   have hκ : ∀ (A : (ContinuousGAddCommGrp.isFinite.{u', w} G).FullSubcategory) t,
-      (finiteGSetForget.{w, w} G).map (finiteGModuleCommGrpCounit A) t =
+      (finiteGSetForget.{w} G).map (finiteGModuleCommGrpCounit A) t =
         (AlgebraicGeometry.ContinuousGSet.forget G).map
           (commGrpContinuousGSetEquivalenceInverseIso A.obj).hom.hom.hom.hom t := fun A t =>
     (congrArg (fun k => (AlgebraicGeometry.ContinuousGSet.forget G).map k t)
@@ -292,21 +296,21 @@ theorem fiberCounit_map_finiteLocallyConstantInternalPairing
     (M N L : (ContinuousGAddCommGrp.isFinite.{u', max u v} G).FullSubcategory)
     (P : M.obj.obj.obj.V →+ N.obj.obj.obj.V →+ L.obj.obj.obj.V)
     (hP : ∀ (g : G) (a : M.obj.obj.obj.V) (b : N.obj.obj.obj.V),
-      P ((M.obj.obj.obj.ρ g).hom a) ((N.obj.obj.obj.ρ g).hom b) =
-        (L.obj.obj.obj.ρ g).hom (P a b))
+      P ((M.obj.obj.obj.ρ g).asHom.hom a) ((N.obj.obj.obj.ρ g).asHom.hom b) =
+        (L.obj.obj.obj.ρ g).asHom.hom (P a b))
     (z : ω.obj ((isFiniteLocallyConstantSetSheaf.{v, u, u} J).ι.obj
         (e.inverse.obj (finiteGModuleCommGrp G M).X) ⊗
       (isFiniteLocallyConstantSetSheaf.{v, u, u} J).ι.obj
         (e.inverse.obj (finiteGModuleCommGrp G N).X))) :
-    (finiteGSetForget.{v, u} G).map (finiteGModuleCommGrpCounit L)
+    (finiteGSetForget.{max u v} G).map (finiteGModuleCommGrpCounit L)
         (fiberCounit σ _ (ω.map (finiteLocallyConstantInternalPairing J e M N L P hP) z)) =
-      P ((finiteGSetForget.{v, u} G).map (finiteGModuleCommGrpCounit M)
+      P ((finiteGSetForget.{max u v} G).map (finiteGModuleCommGrpCounit M)
           (fiberCounit σ _ (ω.map (fst _ _) z)))
-        ((finiteGSetForget.{v, u} G).map (finiteGModuleCommGrpCounit N)
+        ((finiteGSetForget.{max u v} G).map (finiteGModuleCommGrpCounit N)
           (fiberCounit σ _ (ω.map (snd _ _) z))) :=
   fiberCounit_map_pairing σ (finiteGModulePairing M N L P hP) _
-    (fun a b => P ((finiteGSetForget.{v, u} G).map (finiteGModuleCommGrpCounit M) a)
-      ((finiteGSetForget.{v, u} G).map (finiteGModuleCommGrpCounit N) b))
+    (fun a b => P ((finiteGSetForget.{max u v} G).map (finiteGModuleCommGrpCounit M) a)
+      ((finiteGSetForget.{max u v} G).map (finiteGModuleCommGrpCounit N) b))
     (finiteGModuleCommGrpCounit_finiteGModulePairing M N L P hP) z
 
 variable (J e) in

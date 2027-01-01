@@ -77,8 +77,8 @@ theorem exists_opens_isCompact_genericPoints_subset (T : Scheme.{u})
   have hgen : (genericPoints T).Finite := genericPoints.finite hfin
   have _ : Finite (genericPoints T) := hgen.to_subtype
   choose A hAaff hAmem _ using fun x : genericPoints T =>
-    exists_isAffineOpen_mem_and_subset (X := T) (x := x.1) (U := ⊤)
-      (show x.1 ∈ (⊤ : T.Opens) from trivial)
+    exists_isAffineOpen_mem_and_subset (X := T) (x := x.val) (U := ⊤)
+      (show x.val ∈ (⊤ : T.Opens) from trivial)
   refine ⟨⨆ x : genericPoints T, A x, ?_, ?_⟩
   · rw [TopologicalSpace.Opens.coe_iSup]
     exact isCompact_iUnion fun x => (hAaff x).isCompact

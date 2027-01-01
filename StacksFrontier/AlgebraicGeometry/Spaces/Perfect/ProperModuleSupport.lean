@@ -95,7 +95,7 @@ namespace AlgebraicGeometry.Space
 attribute [local instance] pointTopology
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (X Y : AlgebraicSpaces B S hS) (f : X.1 ⟶ Y.1)
+    (X Y : AlgebraicSpaces B S hS) (f : X.obj ⟶ Y.obj)
     (hf : IsLocallyOfFiniteType B S hS f)
 
 /-! ### The annihilator ideal at a chart and vanishing of sections -/
@@ -103,22 +103,24 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- **A module whose annihilator ideal is the whole structure sheaf on a chart has no nonzero
 sections over any chart over it.**  The unit function lies in the annihilator ideal, so it kills
 the sections over every chart over the one in question, and it acts as the identity. -/
-private theorem subsingleton_of_annihilatorIdealAt_eq_top (F : Modules.{u, u} B S hS X.1 X.2)
-    (V : SmallEtale B S hS X.1) (hV : annihilatorIdealAt B S hS X F (op V) = ⊤)
-    (W : SmallEtale B S hS X.1) (g : W ⟶ V) :
+private theorem subsingleton_of_annihilatorIdealAt_eq_top (F : Modules.{u, u} B S hS X.obj
+    X.property)
+    (V : SmallEtale B S hS X.obj) (hV : annihilatorIdealAt B S hS X F (op V) = ⊤)
+    (W : SmallEtale B S hS X.obj) (g : W ⟶ V) :
     Subsingleton (F.val.obj (op W)) := by
   have h1 := (Ideal.eq_top_iff_one (annihilatorIdealAt B S hS X F (op V))).mp hV
   have key : ∀ t : F.val.obj (op W), t = 0 := fun t => by
     have ht := h1 (op W) g.op t
     simp only [map_one] at ht
-    exact (one_smul (chartRing B S hS X.1 X.2 W) t).symm.trans ht
+    exact (one_smul (chartRing B S hS X.obj X.property W) t).symm.trans ht
   exact ⟨fun a b => (key a).trans (key b).symm⟩
 
 /-- **The annihilator ideal is the whole structure sheaf on a chart over which the module has
 no nonzero sections.** -/
-private theorem annihilatorIdealAt_eq_top_of_subsingleton (F : Modules.{u, u} B S hS X.1 X.2)
-    (U : SmallEtale B S hS X.1)
-    (h : ∀ W : SmallEtale B S hS X.1, (W ⟶ U) → Subsingleton (F.val.obj (op W))) :
+private theorem annihilatorIdealAt_eq_top_of_subsingleton (F : Modules.{u, u} B S hS X.obj
+    X.property)
+    (U : SmallEtale B S hS X.obj)
+    (h : ∀ W : SmallEtale B S hS X.obj, (W ⟶ U) → Subsingleton (F.val.obj (op W))) :
     annihilatorIdealAt B S hS X F (op U) = ⊤ := by
   refine top_le_iff.1 fun a _ W g t => ?_
   exact @Subsingleton.elim _ (h W.unop g.unop) _ 0
@@ -134,10 +136,10 @@ ideal is the whole structure sheaf the annihilator ideal is too, and there the m
 nonzero sections over any chart over it, which keeps the support out of the image of that
 chart. -/
 theorem supportOfSheaf_subset_range_pointsMap_of_annihilatedByKerIdeal
-    (F : Modules.{u, u} B S hS X.1 X.2) (Z : ClosedSubspaces B S hS X.1)
+    (F : Modules.{u, u} B S hS X.obj X.property) (Z : ClosedSubspaces B S hS X.obj)
     (hann : AnnihilatedByKerIdeal B S hS (closedSubspaceInclusion B S hS X Z) F) :
-    supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F) ⊆
-      Set.range (pointsMap B S hS Z.1.toFunctor Z.1.ι) := by
+    supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F) ⊆
+      Set.range (pointsMap B S hS Z.val.toFunctor Z.val.ι) := by
   rw [range_pointsMap_ι_eq_idealZeroLocus B S hS X Z]
   refine supportOfSheaf_subset_idealZeroLocus_of_forall_subsingleton B S hS X F _
     fun V hV W g => ?_
@@ -149,12 +151,13 @@ theorem supportOfSheaf_subset_range_pointsMap_of_annihilatedByKerIdeal
 /-- **The set of points of a closed subspace proper over the base is proper over the base** in
 the sense of Stacks 0CZD.  This is one half of Stacks 0CZC applied to the closed subspace
 itself. -/
-theorem isProperOver_range_pointsMap_of_isProper (Z : ClosedSubspaces B S hS X.1)
-    (hZp : IsProper B S hS (Z.1.ι ≫ f)) :
-    IsProperOver B S hS X.2 Y.2 f hf (Set.range (pointsMap B S hS Z.1.toFunctor Z.1.ι))
-      (isClosed_range_pointsMap_of_isClosedImmersion B S hS X.2 Z.1.ι Z.2.2) :=
-  (isProper_reducedClosedSubspace_iff_exists B S hS X.2 Y.2 f hf _ _).2
-    ⟨Z.1, Z.2, rfl, hZp⟩
+theorem isProperOver_range_pointsMap_of_isProper (Z : ClosedSubspaces B S hS X.obj)
+    (hZp : IsProper B S hS (Z.val.ι ≫ f)) :
+    IsProperOver B S hS X.property Y.property f hf (Set.range
+        (pointsMap B S hS Z.val.toFunctor Z.val.ι))
+      (isClosed_range_pointsMap_of_isClosedImmersion B S hS X.property Z.val.ι Z.property.2) :=
+  (isProper_reducedClosedSubspace_iff_exists B S hS X.property Y.property f hf _ _).2
+    ⟨Z.val, Z.property, rfl, hZp⟩
 
 /-- **The support of a finite type `𝒪_X`-module is the set of points of its scheme-theoretic
 support.**
@@ -176,9 +179,9 @@ coherence and finite type supply.
 This is part (4) of [Stacks, Tag 07U0] for the module on the ambient space. -/
 @[stacks 07U0 "part (4): the support of F is the point set of its scheme-theoretic support"]
 theorem supportOfSheaf_eq_range_pointsMap_schemeTheoreticSupport
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite)
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : F.IsQuasicoherentOnSite)
     (hFft : SheafOfModules.IsFiniteTypeOnSite F) :
-    supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F) =
+    supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F) =
       Set.range (pointsMap B S hS (schemeTheoreticSupport B S hS X F).toFunctor
         (schemeTheoreticSupport B S hS X F).ι) := by
   have _ := hFft
@@ -189,17 +192,17 @@ theorem supportOfSheaf_eq_range_pointsMap_schemeTheoreticSupport
     _ fun V hV W g => subsingleton_of_annihilatorIdealAt_eq_top B S hS X F V hV W g) ?_
   intro x hx
   by_contra hns
-  obtain ⟨p, hp⟩ := exists_geometricRepresentative B S hS X.1 x
+  obtain ⟨p, hp⟩ := exists_geometricRepresentative B S hS X.obj x
   have hsub : Subsingleton (stalkSet p
       (((SheafOfModules.toSheaf _).obj F).obj ⋙ forget AddCommGrpCat.{u})) := by
     by_contra hc
     exact hns ⟨p, hp, hc⟩
   obtain ⟨N, hN⟩ :=
-    exists_zero_neighborhood_of_isFiniteTypeOnSite B S hS X.1 X.2 (𝟙 F) p hsub
+    exists_zero_neighborhood_of_isFiniteTypeOnSite B S hS X.obj X.property (𝟙 F) p hsub
   refine (mem_idealZeroLocus_iff B S hS X _ x).1 hx N.chart
     (annihilatorIdealAt_eq_top_of_subsingleton B S hS X F N.chart hN) ?_
-  exact ⟨(neighborhoodPoint B S hS X.1 N).image,
-    (neighborhoodPoint_image B S hS X.1 N).trans hp⟩
+  exact ⟨(neighborhoodPoint B S hS X.obj N).image,
+    (neighborhoodPoint_image B S hS X.obj N).trans hp⟩
 
 /-! ### Stacks 0CZI -/
 
@@ -220,31 +223,31 @@ Stacks 07U0, together with part (3) of the same lemma for finite type of the mod
 implies (1) because the support of `F` is contained in the set of points of `Z`, which is proper
 over `Y` by Stacks 0CZC, so Stacks 0CZE applies. -/
 @[stacks 0CZI]
-theorem hasProperSupport_tfae (F : Modules.{u, u} B S hS X.1 X.2)
+theorem hasProperSupport_tfae (F : Modules.{u, u} B S hS X.obj X.property)
     (hF : F.IsQuasicoherentOnSite) (hFft : SheafOfModules.IsFiniteTypeOnSite F)
-    (hft : PresheafOfModules.IsFiniteType (smallEtaleRingedSite B S hS X.1 X.2).J F.val) :
+    (hft : PresheafOfModules.IsFiniteType (smallEtaleRingedSite B S hS X.obj X.property).J F.val) :
     List.TFAE
-      [HasProperSupport B S hS X.2 Y.2 f hf ((SheafOfModules.toSheaf _).obj F),
+      [HasProperSupport B S hS X.property Y.property f hf ((SheafOfModules.toSheaf _).obj F),
         IsProper B S hS ((schemeTheoreticSupport B S hS X F).ι ≫ f),
-        ∃ (Z : ClosedSubspaces B S hS X.1)
-          (G : Modules.{u, u} B S hS (closedSubspaceToSpace B S hS X Z).1
-            (closedSubspaceToSpace B S hS X Z).2),
+        ∃ (Z : ClosedSubspaces B S hS X.obj)
+          (G : Modules.{u, u} B S hS (closedSubspaceToSpace B S hS X Z).obj
+            (closedSubspaceToSpace B S hS X Z).property),
           G.IsQuasicoherentOnSite ∧ SheafOfModules.IsFiniteTypeOnSite G ∧
-            IsProper B S hS (Z.1.ι ≫ f) ∧
+            IsProper B S hS (Z.val.ι ≫ f) ∧
             Nonempty ((modulePushforward B S hS
               (closedSubspaceInclusion B S hS X Z)).obj G ≅ F)] := by
   have _ := hFft
   obtain ⟨hZ, hid⟩ := exists_isClosedSubspace_schemeTheoreticSupport B S hS X F hF hft
-  have hsuppcl : IsClosed (supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F)) :=
-    isClosed_supportOfSheaf_of_isFiniteTypeOnSite B S hS X.1 X.2 F
+  have hsuppcl : IsClosed (supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F)) :=
+    isClosed_supportOfSheaf_of_isFiniteTypeOnSite B S hS X.obj X.property F
   have hrange : Set.range (pointsMap B S hS (schemeTheoreticSupport B S hS X F).toFunctor
       (schemeTheoreticSupport B S hS X F).ι) =
-      supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F) :=
+      supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F) :=
     (supportOfSheaf_eq_range_pointsMap_schemeTheoreticSupport B S hS X F hF hFft).symm
   tfae_have 1 → 2 := by
     rintro ⟨hcl, hp⟩
-    exact (exists_isProper_closedSubspace_iff_forall B S hS X.2 Y.2 f hf _ hcl).1
-      ((isProper_reducedClosedSubspace_iff_exists B S hS X.2 Y.2 f hf _ hcl).1 hp)
+    exact (exists_isProper_closedSubspace_iff_forall B S hS X.property Y.property f hf _ hcl).1
+      ((isProper_reducedClosedSubspace_iff_exists B S hS X.property Y.property f hf _ hcl).1 hp)
       (schemeTheoreticSupport B S hS X F) hZ hrange
   tfae_have 2 → 3 := by
     intro h2
@@ -255,8 +258,8 @@ theorem hasProperSupport_tfae (F : Modules.{u, u} B S hS X.1 X.2)
         ⟨schemeTheoreticSupport B S hS X F, hZ'⟩ G e, h2, ⟨e⟩⟩
   tfae_have 3 → 1 := by
     rintro ⟨Z, G, -, -, hZp, ⟨e⟩⟩
-    refine ⟨hsuppcl, isProperOver_of_subset B S hS X.2 Y.2 f hf _ _ hsuppcl
-      (isClosed_range_pointsMap_of_isClosedImmersion B S hS X.2 Z.1.ι Z.2.2)
+    refine ⟨hsuppcl, isProperOver_of_subset B S hS X.property Y.property f hf _ _ hsuppcl
+      (isClosed_range_pointsMap_of_isClosedImmersion B S hS X.property Z.val.ι Z.property.2)
       (supportOfSheaf_subset_range_pointsMap_of_annihilatedByKerIdeal B S hS X F Z
         (annihilatedByKerIdeal_of_essImage_modulePushforward B S hS
           (closedSubspaceInclusion B S hS X Z) ⟨G, ⟨e⟩⟩))

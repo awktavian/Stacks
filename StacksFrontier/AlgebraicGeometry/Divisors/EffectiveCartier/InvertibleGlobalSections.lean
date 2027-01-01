@@ -50,7 +50,7 @@ theorem invertible_ideal_top_of_isEffectiveCartierDivisor {X : Scheme.{u}} [IsAf
     exists_affineOpens_ideal_eq_span_of_isEffectiveCartierDivisor I hI
       (htop.fromSpec ⟨p, hp.isPrime⟩)
   obtain ⟨-, ⟨g, rfl⟩, hxg, hgU⟩ :=
-    Opens.isBasis_iff_nbhd.mp (isBasis_basicOpen X) (U := U.1) hxU
+    Opens.isBasis_iff_nbhd.mp (isBasis_basicOpen X) (U := U.val) hxU
   have hgp : g ∉ p := by
     have hmem : (⟨p, hp.isPrime⟩ : PrimeSpectrum Γ(X, ⊤)) ∈
         htop.fromSpec ⁻¹ᵁ X.basicOpen g := hxg
@@ -67,16 +67,16 @@ theorem invertible_ideal_top_of_isEffectiveCartierDivisor {X : Scheme.{u}} [IsAf
       = I.ideal ⟨X.basicOpen g, htop.basicOpen g⟩ :=
     I.map_ideal (U := ⟨X.basicOpen g, htop.basicOpen g⟩) (V := ⟨⊤, htop⟩)
       (le_top : X.basicOpen g ≤ ⊤)
-  let _ : Algebra Γ(X, U.1) Γ(X, X.basicOpen g) :=
+  let _ : Algebra Γ(X, U.val) Γ(X, X.basicOpen g) :=
     (X.presheaf.map (homOfLE hgU).op).hom.toAlgebra
   have : IsLocalization.Away
-      ((X.presheaf.map (homOfLE (le_top : U.1 ≤ ⊤)).op).hom g) Γ(X, X.basicOpen g) :=
-    U.2.isLocalization_of_eq_basicOpen _ (homOfLE hgU) (by
+      ((X.presheaf.map (homOfLE (le_top : U.val ≤ ⊤)).op).hom g) Γ(X, X.basicOpen g) :=
+    U.property.isLocalization_of_eq_basicOpen _ (homOfLE hgU) (by
       rw [Scheme.basicOpen_res, inf_eq_right.mpr hgU])
   have htNZD : (X.presheaf.map (homOfLE hgU).op).hom f ∈
       nonZeroDivisors Γ(X, X.basicOpen g) :=
     IsLocalization.map_nonZeroDivisors_le
-      (M := Submonoid.powers ((X.presheaf.map (homOfLE (le_top : U.1 ≤ ⊤)).op).hom g))
+      (M := Submonoid.powers ((X.presheaf.map (homOfLE (le_top : U.val ≤ ⊤)).op).hom g))
       (S := Γ(X, X.basicOpen g)) ⟨f, hfNZD, rfl⟩
   exact Ideal.exists_map_localization_away_eq_span_singleton g _ htNZD (hIWtop.trans hIW)
 

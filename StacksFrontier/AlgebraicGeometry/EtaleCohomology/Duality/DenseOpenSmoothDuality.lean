@@ -145,13 +145,13 @@ private lemma range_morphismRestrict_comp_ι_eq_diff {W T : Scheme.{u}} {Y : W.O
   · rintro ⟨⟨m, rfl⟩, hm⟩
     have hmZ : (N.ι ≫ Y.ι).base m ∈ Set.range (i ≫ Y.ι).base := by
       rw [hrange]
-      exact ⟨hm, (N.ι.base m).2⟩
+      exact ⟨hm, (N.ι.base m).property⟩
     obtain ⟨s, hs⟩ := hmZ
     have hs' : i.base s = N.ι.base m := hYinj (by simpa using hs)
     have hsN : s ∈ i ⁻¹ᵁ N := by
-      show i.base s ∈ N
+      change i.base s ∈ N
       rw [hs']
-      exact m.2
+      exact m.property
     refine ⟨⟨s, hsN⟩, ?_⟩
     rw [hcomp]
     exact hs

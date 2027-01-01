@@ -117,6 +117,11 @@ missing middle-exactness argument would consume.
 * [Stacks Project, Tag 080W](https://stacks.math.columbia.edu/tag/080W)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.modulePullback_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -262,20 +267,20 @@ end Supported
 section Quotient
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-    {X : AlgebraicSpaces B S hS} (T : Set (points B S hS X.1))
+    {X : AlgebraicSpaces B S hS} (T : Set (points B S hS X.obj))
 
 /-- The left-hand map of the short exact sequence of a submodule and its quotient is the
 inclusion of the submodule, hence a monomorphism; instance search does not see through the
 projection, so this is recorded for use as a local instance. -/
-theorem mono_submoduleQuotientShortComplex_f (G : Modules.{u, u} B S hS X.1 X.2)
+theorem mono_submoduleQuotientShortComplex_f (G : Modules.{u, u} B S hS X.obj X.property)
     (N : G.Submodule) : Mono (submoduleQuotientShortComplex B S hS X G N).f :=
   inferInstanceAs (Mono N.ι)
 
 attribute [local instance] mono_submoduleQuotientShortComplex_f
 
 /-- A section dies in the quotient by a submodule exactly when it lies in the submodule. -/
-theorem cokernelπ_val_app_eq_zero_iff_mem (G : Modules.{u, u} B S hS X.1 X.2)
-    (N : G.Submodule) (W : (SmallEtale B S hS X.1)ᵒᵖ) (x : G.val.obj W) :
+theorem cokernelπ_val_app_eq_zero_iff_mem (G : Modules.{u, u} B S hS X.obj X.property)
+    (N : G.Submodule) (W : (SmallEtale B S hS X.obj)ᵒᵖ) (x : G.val.obj W) :
     (cokernel.π N.ι).val.app W x = 0 ↔ x ∈ N.toSubmodule.obj W := by
   refine (SheafOfModules.exact_val_app_of_shortExact
     (shortExact_submoduleQuotientShortComplex B S hS X G N) W x).trans
@@ -285,85 +290,87 @@ theorem cokernelπ_val_app_eq_zero_iff_mem (G : Modules.{u, u} B S hS X.1 X.2)
 
 /-- A section dies in the quotient by the supported sections exactly when it is supported on `T`. -/
 private theorem cokernelπ_supported_val_app_eq_zero_iff
-    (G : Modules.{u, u} B S hS X.1 X.2) (W : (SmallEtale B S hS X.1)ᵒᵖ) (x : G.val.obj W) :
-    (cokernel.π (supportedSectionsSubmodule B S hS X.1 X.2 T G).ι).val.app W x = 0 ↔
-      SectionSupportedIn B S hS X.1 X.2 T G W.unop x :=
+    (G : Modules.{u, u} B S hS X.obj
+        X.property) (W : (SmallEtale B S hS X.obj)ᵒᵖ) (x : G.val.obj W) :
+    (cokernel.π (supportedSectionsSubmodule B S hS X.obj X.property T G).ι).val.app W x = 0 ↔
+      SectionSupportedIn B S hS X.obj X.property T G W.unop x :=
   (cokernelπ_val_app_eq_zero_iff_mem G _ W x).trans
-    (mem_supportedSectionsSubmodule_iff B S hS X.1 X.2 T G W.unop x)
+    (mem_supportedSectionsSubmodule_iff B S hS X.obj X.property T G W.unop x)
 
 /-- A morphism carries the sections supported on `T` into the sections supported on `T`, so the
 composite with the projection onto the quotient of the target vanishes. -/
 theorem supportedSectionsι_comp_cokernelπ_eq_zero
-    {G H : Modules.{u, u} B S hS X.1 X.2} (φ : G ⟶ H) :
-    (supportedSectionsSubmodule B S hS X.1 X.2 T G).ι ≫ φ ≫
-      cokernel.π (supportedSectionsSubmodule B S hS X.1 X.2 T H).ι = 0 := by
+    {G H : Modules.{u, u} B S hS X.obj X.property} (φ : G ⟶ H) :
+    (supportedSectionsSubmodule B S hS X.obj X.property T G).ι ≫ φ ≫
+      cokernel.π (supportedSectionsSubmodule B S hS X.obj X.property T H).ι = 0 := by
   ext W x
   exact (cokernelπ_supported_val_app_eq_zero_iff T H W _).mpr
     (sectionSupportedIn_map T φ W.unop _
-      ((mem_supportedSectionsSubmodule_iff B S hS X.1 X.2 T G W.unop _).mp x.property))
+      ((mem_supportedSectionsSubmodule_iff B S hS X.obj X.property T G W.unop _).mp x.property))
 
 /-- **The morphism induced on the subsheaves of sections supported on `T`.**  It is the unique
 morphism compatible with the two inclusions, the inclusion of the supported sections of the
 target being the kernel of the projection onto the quotient. -/
-def supportedSectionsMap {G H : Modules.{u, u} B S hS X.1 X.2} (φ : G ⟶ H) :
-    (supportedSectionsSubmodule B S hS X.1 X.2 T G).toSheafOfModules ⟶
-      (supportedSectionsSubmodule B S hS X.1 X.2 T H).toSheafOfModules :=
+def supportedSectionsMap {G H : Modules.{u, u} B S hS X.obj X.property} (φ : G ⟶ H) :
+    (supportedSectionsSubmodule B S hS X.obj X.property T G).toSheafOfModules ⟶
+      (supportedSectionsSubmodule B S hS X.obj X.property T H).toSheafOfModules :=
   (shortExact_submoduleQuotientShortComplex B S hS X H
-      (supportedSectionsSubmodule B S hS X.1 X.2 T H)).exact.lift
-    ((supportedSectionsSubmodule B S hS X.1 X.2 T G).ι ≫ φ)
+      (supportedSectionsSubmodule B S hS X.obj X.property T H)).exact.lift
+    ((supportedSectionsSubmodule B S hS X.obj X.property T G).ι ≫ φ)
     ((Category.assoc _ _ _).trans (supportedSectionsι_comp_cokernelπ_eq_zero T φ))
 
 /-- The induced morphism on supported sections commutes with the two inclusions. -/
 @[reassoc]
-theorem supportedSectionsMap_comp_ι {G H : Modules.{u, u} B S hS X.1 X.2} (φ : G ⟶ H) :
-    supportedSectionsMap T φ ≫ (supportedSectionsSubmodule B S hS X.1 X.2 T H).ι =
-      (supportedSectionsSubmodule B S hS X.1 X.2 T G).ι ≫ φ :=
+theorem supportedSectionsMap_comp_ι {G H : Modules.{u, u} B S hS X.obj X.property} (φ : G ⟶ H) :
+    supportedSectionsMap T φ ≫ (supportedSectionsSubmodule B S hS X.obj X.property T H).ι =
+      (supportedSectionsSubmodule B S hS X.obj X.property T G).ι ≫ φ :=
   (shortExact_submoduleQuotientShortComplex B S hS X H
-      (supportedSectionsSubmodule B S hS X.1 X.2 T H)).exact.lift_f _ _
+      (supportedSectionsSubmodule B S hS X.obj X.property T H)).exact.lift_f _ _
 
-variable (D : ShortComplex (Modules.{u, u} B S hS X.1 X.2))
+variable (D : ShortComplex (Modules.{u, u} B S hS X.obj X.property))
 
 /-- The morphism of quotients by the supported sections induced by the left-hand map of `D`. -/
 def supportedQuotientMapLeft :
-    cokernel (supportedSectionsSubmodule B S hS X.1 X.2 T D.X₁).ι ⟶
-      cokernel (supportedSectionsSubmodule B S hS X.1 X.2 T D.X₂).ι :=
-  cokernel.desc _ (D.f ≫ cokernel.π (supportedSectionsSubmodule B S hS X.1 X.2 T D.X₂).ι)
+    cokernel (supportedSectionsSubmodule B S hS X.obj X.property T D.X₁).ι ⟶
+      cokernel (supportedSectionsSubmodule B S hS X.obj X.property T D.X₂).ι :=
+  cokernel.desc _ (D.f ≫ cokernel.π (supportedSectionsSubmodule B S hS X.obj X.property T D.X₂).ι)
     (supportedSectionsι_comp_cokernelπ_eq_zero T D.f)
 
 /-- The morphism of quotients by the supported sections induced by the right-hand map of `D`. -/
 def supportedQuotientMapRight :
-    cokernel (supportedSectionsSubmodule B S hS X.1 X.2 T D.X₂).ι ⟶
-      cokernel (supportedSectionsSubmodule B S hS X.1 X.2 T D.X₃).ι :=
-  cokernel.desc _ (D.g ≫ cokernel.π (supportedSectionsSubmodule B S hS X.1 X.2 T D.X₃).ι)
+    cokernel (supportedSectionsSubmodule B S hS X.obj X.property T D.X₂).ι ⟶
+      cokernel (supportedSectionsSubmodule B S hS X.obj X.property T D.X₃).ι :=
+  cokernel.desc _ (D.g ≫ cokernel.π (supportedSectionsSubmodule B S hS X.obj X.property T D.X₃).ι)
     (supportedSectionsι_comp_cokernelπ_eq_zero T D.g)
 
 /-- The left-hand map of the quotient sequence is compatible with the projections onto the
 quotients by the supported sections. -/
 @[reassoc]
 theorem cokernelπ_comp_supportedQuotientMapLeft :
-    cokernel.π (supportedSectionsSubmodule B S hS X.1 X.2 T D.X₁).ι ≫
+    cokernel.π (supportedSectionsSubmodule B S hS X.obj X.property T D.X₁).ι ≫
         supportedQuotientMapLeft T D =
-      D.f ≫ cokernel.π (supportedSectionsSubmodule B S hS X.1 X.2 T D.X₂).ι :=
+      D.f ≫ cokernel.π (supportedSectionsSubmodule B S hS X.obj X.property T D.X₂).ι :=
   cokernel.π_desc _ _ _
 
 /-- The right-hand map of the quotient sequence is compatible with the projections onto the
 quotients by the supported sections. -/
 @[reassoc]
 theorem cokernelπ_comp_supportedQuotientMapRight :
-    cokernel.π (supportedSectionsSubmodule B S hS X.1 X.2 T D.X₂).ι ≫
+    cokernel.π (supportedSectionsSubmodule B S hS X.obj X.property T D.X₂).ι ≫
         supportedQuotientMapRight T D =
-      D.g ≫ cokernel.π (supportedSectionsSubmodule B S hS X.1 X.2 T D.X₃).ι :=
+      D.g ≫ cokernel.π (supportedSectionsSubmodule B S hS X.obj X.property T D.X₃).ι :=
   cokernel.π_desc _ _ _
 
 /-- The composite of the two maps of the quotient sequence vanishes. -/
 theorem supportedQuotientMapLeft_comp_right :
     supportedQuotientMapLeft T D ≫ supportedQuotientMapRight T D = 0 := by
-  refine (cancel_epi (cokernel.π (supportedSectionsSubmodule B S hS X.1 X.2 T D.X₁).ι)).1 ?_
+  refine (cancel_epi
+      (cokernel.π (supportedSectionsSubmodule B S hS X.obj X.property T D.X₁).ι)).1 ?_
   rw [comp_zero, ← Category.assoc, cokernelπ_comp_supportedQuotientMapLeft, Category.assoc,
     cokernelπ_comp_supportedQuotientMapRight, ← Category.assoc, D.zero, zero_comp]
 
 /-- The short complex of quotients by the supported sections. -/
-def supportedQuotientShortComplex : ShortComplex (Modules.{u, u} B S hS X.1 X.2) :=
+def supportedQuotientShortComplex : ShortComplex (Modules.{u, u} B S hS X.obj X.property) :=
   ShortComplex.mk (supportedQuotientMapLeft T D) (supportedQuotientMapRight T D)
     (supportedQuotientMapLeft_comp_right T D)
 
@@ -371,22 +378,22 @@ def supportedQuotientShortComplex : ShortComplex (Modules.{u, u} B S hS X.1 X.2)
 sections of `D.X₁` supported on `T`: its sections land in the sections of `D.X₂` supported on
 `T`, and being supported on `T` is reflected by the monomorphism `D.f`. -/
 theorem exists_lift_of_comp_cokernelπ_eq_zero (hD : D.ShortExact)
-    {A : Modules.{u, u} B S hS X.1 X.2} (k : A ⟶ D.X₁)
-    (hk : k ≫ D.f ≫ cokernel.π (supportedSectionsSubmodule B S hS X.1 X.2 T D.X₂).ι = 0) :
-    ∃ l : A ⟶ (supportedSectionsSubmodule B S hS X.1 X.2 T D.X₁).toSheafOfModules,
-      l ≫ (supportedSectionsSubmodule B S hS X.1 X.2 T D.X₁).ι = k := by
-  have hinj : ∀ V : SmallEtale B S hS X.1, Function.Injective (D.f.val.app (op V)) :=
+    {A : Modules.{u, u} B S hS X.obj X.property} (k : A ⟶ D.X₁)
+    (hk : k ≫ D.f ≫ cokernel.π (supportedSectionsSubmodule B S hS X.obj X.property T D.X₂).ι = 0) :
+    ∃ l : A ⟶ (supportedSectionsSubmodule B S hS X.obj X.property T D.X₁).toSheafOfModules,
+      l ≫ (supportedSectionsSubmodule B S hS X.obj X.property T D.X₁).ι = k := by
+  have hinj : ∀ V : SmallEtale B S hS X.obj, Function.Injective (D.f.val.app (op V)) :=
     fun V => SheafOfModules.injective_f_val_app_of_shortExact hD (op V)
-  have hk1 : k ≫ cokernel.π (supportedSectionsSubmodule B S hS X.1 X.2 T D.X₁).ι = 0 := by
+  have hk1 : k ≫ cokernel.π (supportedSectionsSubmodule B S hS X.obj X.property T D.X₁).ι = 0 := by
     ext W a
-    have hka : (cokernel.π (supportedSectionsSubmodule B S hS X.1 X.2 T D.X₂).ι).val.app W
+    have hka : (cokernel.π (supportedSectionsSubmodule B S hS X.obj X.property T D.X₂).ι).val.app W
         (D.f.val.app W (k.val.app W a)) = 0 :=
       congrArg (fun m : A ⟶ _ => m.val.app W a) hk
     exact (cokernelπ_supported_val_app_eq_zero_iff T D.X₁ W _).mpr
       (sectionSupportedIn_of_map T D.f hinj W.unop _
         ((cokernelπ_supported_val_app_eq_zero_iff T D.X₂ W _).mp hka))
   exact ⟨_, (shortExact_submoduleQuotientShortComplex B S hS X D.X₁
-    (supportedSectionsSubmodule B S hS X.1 X.2 T D.X₁)).exact.lift_f k hk1⟩
+    (supportedSectionsSubmodule B S hS X.obj X.property T D.X₁)).exact.lift_f k hk1⟩
 
 /-- **The left-hand map of the quotient sequence is a monomorphism.** -/
 theorem mono_supportedQuotientMapLeft (hD : D.ShortExact) :
@@ -436,12 +443,12 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- The pullback to `X ×_A A'` of a short complex of `𝒪_X`-modules. -/
 abbrev strictTransformPullbackShortComplex
-    (C : ShortComplex (Modules.{u, u} B S hS X.1 X.2)) :
-    ShortComplex (Modules.{u, u} B S hS (strictTransformPullback B S hS f b).1
-      (strictTransformPullback B S hS f b).2) :=
+    (C : ShortComplex (Modules.{u, u} B S hS X.obj X.property)) :
+    ShortComplex (Modules.{u, u} B S hS (strictTransformPullback B S hS f b).obj
+      (strictTransformPullback B S hS f b).property) :=
   C.map (modulePullback B S hS (strictTransformPullbackToSource B S hS f b))
 
-variable (E : Subfunctor A'.1) (C : ShortComplex (Modules.{u, u} B S hS X.1 X.2))
+variable (E : Subfunctor A'.obj) (C : ShortComplex (Modules.{u, u} B S hS X.obj X.property))
 
 /-- The left-hand map of the sequence of strict transforms, induced by `F₁ ⟶ F₂`. -/
 def strictTransformSheafMapLeft :

@@ -62,40 +62,43 @@ variable {B S hS}
 
 /-- **A point of the relative spectrum of `𝒜₂`, precomposed with a morphism `a : 𝒜₁ ⟶ 𝒜₂`**: the
 point of `X` is kept, and the morphism `𝒜₂ ⟶ x_* 𝒪_T` becomes `a ≫ -`. -/
-def RelativeSpecPoint.comap {A₁ A₂ : AlgebraSheaf.{u, u} B S hS X.1 X.2} (a : A₁ ⟶ A₂)
+def RelativeSpecPoint.comap {A₁ A₂ : AlgebraSheaf.{u, u} B S hS X.obj X.property} (a : A₁ ⟶ A₂)
     {T : BigFppfOver B S hS} (p : RelativeSpecPoint B S hS A₂ T) :
     RelativeSpecPoint B S hS A₁ T :=
   ⟨p.pt, a ≫ p.hom⟩
 
 /-- Precomposition with a morphism of algebras keeps the underlying point of `X`. -/
 @[simp]
-theorem RelativeSpecPoint.comap_pt {A₁ A₂ : AlgebraSheaf.{u, u} B S hS X.1 X.2} (a : A₁ ⟶ A₂)
+theorem RelativeSpecPoint.comap_pt {A₁ A₂ : AlgebraSheaf.{u, u} B S hS X.obj X.property}
+    (a : A₁ ⟶ A₂)
     {T : BigFppfOver B S hS} (p : RelativeSpecPoint B S hS A₂ T) : (p.comap a).pt = p.pt :=
   rfl
 
 /-- Precomposing the point `(x, α)` with `a` gives the point `(x, a ≫ α)`. -/
-theorem RelativeSpecPoint.comap_mk {A₁ A₂ : AlgebraSheaf.{u, u} B S hS X.1 X.2} (a : A₁ ⟶ A₂)
-    {T : BigFppfOver B S hS} (x : X.1.obj (op T))
+theorem RelativeSpecPoint.comap_mk {A₁ A₂ : AlgebraSheaf.{u, u} B S hS X.obj X.property}
+    (a : A₁ ⟶ A₂)
+    {T : BigFppfOver B S hS} (x : X.obj.obj (op T))
     (α : A₂ ⟶ pushforwardAlgebra B S hS (specPointOver B S hS T x)) :
     (⟨x, α⟩ : RelativeSpecPoint B S hS A₂ T).comap a = ⟨x, a ≫ α⟩ :=
   rfl
 
 /-- The morphism of algebras of a precomposed point `p.comap a` is `a ≫ p.hom`. -/
-theorem RelativeSpecPoint.comap_hom {A₁ A₂ : AlgebraSheaf.{u, u} B S hS X.1 X.2} (a : A₁ ⟶ A₂)
+theorem RelativeSpecPoint.comap_hom {A₁ A₂ : AlgebraSheaf.{u, u} B S hS X.obj X.property}
+    (a : A₁ ⟶ A₂)
     {T : BigFppfOver B S hS} (p : RelativeSpecPoint B S hS A₂ T) :
     (p.comap a).hom = a ≫ p.hom :=
   rfl
 
 /-- Precomposition with the identity morphism of algebras is the identity. -/
 @[simp]
-theorem RelativeSpecPoint.comap_id {A : AlgebraSheaf.{u, u} B S hS X.1 X.2}
+theorem RelativeSpecPoint.comap_id {A : AlgebraSheaf.{u, u} B S hS X.obj X.property}
     {T : BigFppfOver B S hS} (p : RelativeSpecPoint B S hS A T) : p.comap (𝟙 A) = p := by
   obtain ⟨x, α⟩ := p
   simp only [RelativeSpecPoint.comap, Category.id_comp]
 
 /-- Precomposition with a composite `a ≫ b` is precomposition with `b` followed by precomposition
 with `a`. -/
-theorem RelativeSpecPoint.comap_comp {A₁ A₂ A₃ : AlgebraSheaf.{u, u} B S hS X.1 X.2}
+theorem RelativeSpecPoint.comap_comp {A₁ A₂ A₃ : AlgebraSheaf.{u, u} B S hS X.obj X.property}
     (a : A₁ ⟶ A₂) (b : A₂ ⟶ A₃) {T : BigFppfOver B S hS} (p : RelativeSpecPoint B S hS A₃ T) :
     p.comap (a ≫ b) = (p.comap b).comap a := by
   obtain ⟨x, α⟩ := p
@@ -103,8 +106,9 @@ theorem RelativeSpecPoint.comap_comp {A₁ A₂ A₃ : AlgebraSheaf.{u, u} B S h
 
 /-- Precomposition with a morphism of algebras commutes with the composite with a map of direct
 images.  Stated over arbitrary objects of `CategoryTheory.Over X`, where the kernel checks it at
-once; see the implementation notes of `StacksFrontier.AlgebraicGeometry.Spaces.RelativeSpecPoints`. -/
-theorem compPushforwardAlgebraMap_comp_left {A₁ A₂ : AlgebraSheaf.{u, u} B S hS X.1 X.2}
+once; see the implementation notes of
+`StacksFrontier.AlgebraicGeometry.Spaces.RelativeSpecPoints`. -/
+theorem compPushforwardAlgebraMap_comp_left {A₁ A₂ : AlgebraSheaf.{u, u} B S hS X.obj X.property}
     (a : A₁ ⟶ A₂) {P Q : Over X} (α : A₂ ⟶ pushforwardAlgebra B S hS P) (f : Q ⟶ P) :
     compPushforwardAlgebraMap B S hS (a ≫ α) f = a ≫ compPushforwardAlgebraMap B S hS α f := by
   rw [compPushforwardAlgebraMap_def, compPushforwardAlgebraMap_def, Category.assoc]
@@ -114,8 +118,8 @@ theorem compPushforwardAlgebraMap_comp_left {A₁ A₂ : AlgebraSheaf.{u, u} B S
 for a variable point and a variable morphism over `X`, so that the kernel never compares the two
 composites at concrete objects. -/
 theorem RelativeSpecPoint.mk_compPushforwardAlgebraMap_comp_left
-    {A₁ A₂ : AlgebraSheaf.{u, u} B S hS X.1 X.2} (a : A₁ ⟶ A₂) {T : BigFppfOver B S hS}
-    {y : X.1.obj (op T)} {P : Over X} (α : A₂ ⟶ pushforwardAlgebra B S hS P)
+    {A₁ A₂ : AlgebraSheaf.{u, u} B S hS X.obj X.property} (a : A₁ ⟶ A₂) {T : BigFppfOver B S hS}
+    {y : X.obj.obj (op T)} {P : Over X} (α : A₂ ⟶ pushforwardAlgebra B S hS P)
     (f : specPointOver B S hS T y ⟶ P) :
     (⟨y, compPushforwardAlgebraMap B S hS (a ≫ α) f⟩ : RelativeSpecPoint B S hS A₁ T) =
       ⟨y, a ≫ compPushforwardAlgebraMap B S hS α f⟩ := by
@@ -123,7 +127,8 @@ theorem RelativeSpecPoint.mk_compPushforwardAlgebraMap_comp_left
 
 /-- Precomposition with a morphism of algebras commutes with the pullback of points along a
 morphism of the site. -/
-theorem RelativeSpecPoint.map_comap {A₁ A₂ : AlgebraSheaf.{u, u} B S hS X.1 X.2} (a : A₁ ⟶ A₂)
+theorem RelativeSpecPoint.map_comap {A₁ A₂ : AlgebraSheaf.{u, u} B S hS X.obj X.property}
+    (a : A₁ ⟶ A₂)
     {T T' : BigFppfOver B S hS} (g : T' ⟶ T) (p : RelativeSpecPoint B S hS A₂ T) :
     (p.comap a).map B S hS g = (p.map B S hS g).comap a := by
   obtain ⟨x, α⟩ := p
@@ -133,16 +138,16 @@ theorem RelativeSpecPoint.map_comap {A₁ A₂ : AlgebraSheaf.{u, u} B S hS X.1 
 
 /-- Two points of the relative spectrum with the same underlying point of `X` are equal as soon
 as their morphisms of algebras are. -/
-theorem RelativeSpecPoint.ext_of_pt_eq {A : AlgebraSheaf.{u, u} B S hS X.1 X.2}
-    {T : BigFppfOver B S hS} {x : X.1.obj (op T)}
+theorem RelativeSpecPoint.ext_of_pt_eq {A : AlgebraSheaf.{u, u} B S hS X.obj X.property}
+    {T : BigFppfOver B S hS} {x : X.obj.obj (op T)}
     {α β : A ⟶ pushforwardAlgebra B S hS (specPointOver B S hS T x)}
     (h : (⟨x, α⟩ : RelativeSpecPoint B S hS A T) = ⟨x, β⟩) : α = β :=
   eq_of_heq (RelativeSpecPoint.mk.inj h).2
 
 /-- Every point of the relative spectrum whose underlying point of `X` is `x` is of the form
 `(x, β)`. -/
-theorem RelativeSpecPoint.exists_eq_mk {A : AlgebraSheaf.{u, u} B S hS X.1 X.2}
-    {T : BigFppfOver B S hS} (p : RelativeSpecPoint B S hS A T) {x : X.1.obj (op T)}
+theorem RelativeSpecPoint.exists_eq_mk {A : AlgebraSheaf.{u, u} B S hS X.obj X.property}
+    {T : BigFppfOver B S hS} (p : RelativeSpecPoint B S hS A T) {x : X.obj.obj (op T)}
     (h : p.pt = x) :
     ∃ β : A ⟶ pushforwardAlgebra B S hS (specPointOver B S hS T x), p = ⟨x, β⟩ := by
   obtain ⟨y, α⟩ := p
@@ -150,8 +155,8 @@ theorem RelativeSpecPoint.exists_eq_mk {A : AlgebraSheaf.{u, u} B S hS X.1 X.2}
   exact ⟨α, rfl⟩
 
 /-- If `p = (x, α)` and `p.comap f = (x, γ)`, then `f ≫ α = γ`. -/
-private theorem comp_eq_of_comap_eq_mk {A₁ A₂ : AlgebraSheaf.{u, u} B S hS X.1 X.2}
-    {T : BigFppfOver B S hS} {p : RelativeSpecPoint B S hS A₂ T} {x : X.1.obj (op T)}
+private theorem comp_eq_of_comap_eq_mk {A₁ A₂ : AlgebraSheaf.{u, u} B S hS X.obj X.property}
+    {T : BigFppfOver B S hS} {p : RelativeSpecPoint B S hS A₂ T} {x : X.obj.obj (op T)}
     {α : A₂ ⟶ pushforwardAlgebra B S hS (specPointOver B S hS T x)} (hp : p = ⟨x, α⟩)
     {f : A₁ ⟶ A₂} {γ : A₁ ⟶ pushforwardAlgebra B S hS (specPointOver B S hS T x)}
     (h : p.comap f = ⟨x, γ⟩) : f ≫ α = γ :=
@@ -166,7 +171,7 @@ section Functoriality
 /-- **The morphism of relative spectra induced by a morphism of algebras** `a : 𝒜₁ ⟶ 𝒜₂`: it
 sends a point `(x, α)` of `\underline{Spec}_X(𝒜₂)` to the point `(x, a ≫ α)` of
 `\underline{Spec}_X(𝒜₁)`. -/
-def relativeSpecPointsMap {A₁ A₂ : AlgebraSheaf.{u, u} B S hS X.1 X.2} (a : A₁ ⟶ A₂) :
+def relativeSpecPointsMap {A₁ A₂ : AlgebraSheaf.{u, u} B S hS X.obj X.property} (a : A₁ ⟶ A₂) :
     relativeSpecPoints B S hS A₂ ⟶ relativeSpecPoints B S hS A₁ where
   app T := ↾fun p => (relativeSpecPointsEquiv B S hS A₁ T.unop).symm
     ((relativeSpecPointsEquiv B S hS A₂ T.unop p).comap a)
@@ -190,7 +195,7 @@ def relativeSpecPointsMap {A₁ A₂ : AlgebraSheaf.{u, u} B S hS X.1 X.2} (a : 
 
 /-- The values of `AlgebraicGeometry.Space.relativeSpecPointsMap` on points. -/
 theorem relativeSpecPointsEquiv_relativeSpecPointsMap_app
-    {A₁ A₂ : AlgebraSheaf.{u, u} B S hS X.1 X.2} (a : A₁ ⟶ A₂) (T : BigFppfOver B S hS)
+    {A₁ A₂ : AlgebraSheaf.{u, u} B S hS X.obj X.property} (a : A₁ ⟶ A₂) (T : BigFppfOver B S hS)
     (p : (relativeSpecPoints B S hS A₂).obj (op T)) :
     relativeSpecPointsEquiv B S hS A₁ T ((relativeSpecPointsMap B S hS a).app (op T) p) =
       (relativeSpecPointsEquiv B S hS A₂ T p).comap a :=
@@ -198,12 +203,12 @@ theorem relativeSpecPointsEquiv_relativeSpecPointsMap_app
 
 /-- **The morphism of relative spectra induced by a morphism of algebras lies over `X`.** -/
 @[reassoc (attr := simp)]
-theorem relativeSpecPointsMap_comp_π {A₁ A₂ : AlgebraSheaf.{u, u} B S hS X.1 X.2}
+theorem relativeSpecPointsMap_comp_π {A₁ A₂ : AlgebraSheaf.{u, u} B S hS X.obj X.property}
     (a : A₁ ⟶ A₂) :
     relativeSpecPointsMap B S hS a ≫ relativeSpecPointsπ B S hS A₁ =
       relativeSpecPointsπ B S hS A₂ := by
   refine NatTrans.ext (funext fun T => ConcreteCategory.hom_ext _ _ fun p => ?_)
-  show (relativeSpecPointsπ B S hS A₁).app T ((relativeSpecPointsMap B S hS a).app T p) =
+  change (relativeSpecPointsπ B S hS A₁).app T ((relativeSpecPointsMap B S hS a).app T p) =
     (relativeSpecPointsπ B S hS A₂).app T p
   exact (relativeSpecPointsπ_app B S hS A₁ T.unop _).trans
     ((congrArg RelativeSpecPoint.pt
@@ -211,7 +216,7 @@ theorem relativeSpecPointsMap_comp_π {A₁ A₂ : AlgebraSheaf.{u, u} B S hS X.
       (relativeSpecPointsπ_app B S hS A₂ T.unop p).symm)
 
 /-- The morphism of relative spectra induced by the identity of an algebra is the identity. -/
-theorem relativeSpecPointsMap_id (A : AlgebraSheaf.{u, u} B S hS X.1 X.2) :
+theorem relativeSpecPointsMap_id (A : AlgebraSheaf.{u, u} B S hS X.obj X.property) :
     relativeSpecPointsMap B S hS (𝟙 A) = 𝟙 _ := by
   refine NatTrans.ext (funext fun T => ConcreteCategory.hom_ext _ _ fun p => ?_)
   apply (relativeSpecPointsEquiv B S hS A T.unop).injective
@@ -220,13 +225,13 @@ theorem relativeSpecPointsMap_id (A : AlgebraSheaf.{u, u} B S hS X.1 X.2) :
 
 /-- The morphism of relative spectra induced by a composite `a ≫ b` of morphisms of algebras is the
 composite of the morphisms induced by `b` and by `a`. -/
-theorem relativeSpecPointsMap_comp {A₁ A₂ A₃ : AlgebraSheaf.{u, u} B S hS X.1 X.2}
+theorem relativeSpecPointsMap_comp {A₁ A₂ A₃ : AlgebraSheaf.{u, u} B S hS X.obj X.property}
     (a : A₁ ⟶ A₂) (b : A₂ ⟶ A₃) :
     relativeSpecPointsMap B S hS (a ≫ b) =
       relativeSpecPointsMap B S hS b ≫ relativeSpecPointsMap B S hS a := by
   refine NatTrans.ext (funext fun T => ConcreteCategory.hom_ext _ _ fun p => ?_)
   apply (relativeSpecPointsEquiv B S hS A₁ T.unop).injective
-  show relativeSpecPointsEquiv B S hS A₁ T.unop ((relativeSpecPointsMap B S hS (a ≫ b)).app T p) =
+  change relativeSpecPointsEquiv B S hS A₁ T.unop ((relativeSpecPointsMap B S hS (a ≫ b)).app T p) =
     relativeSpecPointsEquiv B S hS A₁ T.unop ((relativeSpecPointsMap B S hS a).app T
       ((relativeSpecPointsMap B S hS b).app T p))
   rw [relativeSpecPointsEquiv_relativeSpecPointsMap_app,
@@ -239,7 +244,7 @@ the opposite of the category of algebra sheaves on `X` into the presheaves on th
 site. -/
 @[simps]
 def relativeSpecPointsFunctor :
-    (AlgebraSheaf.{u, u} B S hS X.1 X.2)ᵒᵖ ⥤ ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) where
+    (AlgebraSheaf.{u, u} B S hS X.obj X.property)ᵒᵖ ⥤ ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) where
   obj A := relativeSpecPoints B S hS A.unop
   map a := relativeSpecPointsMap B S hS a.unop
   map_id A := relativeSpecPointsMap_id B S hS A.unop
@@ -251,7 +256,7 @@ end Functoriality
 
 section Limit
 
-variable {J : Type*} [Category J] {D : J ⥤ AlgebraSheaf.{u, u} B S hS X.1 X.2}
+variable {J : Type*} [Category J] {D : J ⥤ AlgebraSheaf.{u, u} B S hS X.obj X.property}
 
 /-- **The relative spectrum carries a colimit of algebras over a connected index to a limit of
 presheaves**, evaluated at one object `T` of the site: a compatible family of points
@@ -274,7 +279,7 @@ theorem nonempty_isLimit_evaluation_mapCone_relativeSpecPointsFunctor [IsConnect
     constant_of_preserves_morphisms (fun j => (q j).pt) fun _ _ φ =>
       (congrArg RelativeSpecPoint.pt (hq φ)).symm
   let j₀ : J := Classical.arbitrary J
-  let x : X.1.obj (op T) := (q j₀).pt
+  let x : X.obj.obj (op T) := (q j₀).pt
   choose β hβ using fun j : J => (q j).exists_eq_mk (hpt j j₀)
   have hβnat : ∀ {j k : J} (φ : j ⟶ k), D.map φ ≫ β k = β j := fun {_ k} φ =>
     comp_eq_of_comap_eq_mk (hβ k) ((hq φ).trans (hβ _))
@@ -292,7 +297,7 @@ theorem nonempty_isLimit_evaluation_mapCone_relativeSpecPointsFunctor [IsConnect
   · rintro ⟨j⟩
     apply (relativeSpecPointsEquiv B S hS (D.obj j) T).injective
     rw [hval, Equiv.apply_symm_apply]
-    show (⟨x, c.ι.app j ≫ hc.desc γ⟩ : RelativeSpecPoint B S hS (D.obj j) T) = q j
+    change (⟨x, c.ι.app j ≫ hc.desc γ⟩ : RelativeSpecPoint B S hS (D.obj j) T) = q j
     rw [hc.fac γ j, hβ j]
   · intro (y : (relativeSpecPoints B S hS c.pt).obj (op T)) hy
     apply (relativeSpecPointsEquiv B S hS c.pt T).injective

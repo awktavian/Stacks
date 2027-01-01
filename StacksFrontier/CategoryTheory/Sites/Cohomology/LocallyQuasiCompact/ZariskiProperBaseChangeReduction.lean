@@ -129,7 +129,7 @@ germ-model inverse image `GermPullback.sheaf` along the underlying continuous ma
 def spaceInverseImageGermIso {X' Y' : S.category} (k : X' ⟶ Y')
     (F : Sheaf (Opens.grothendieckTopology Y'.obj) (Type u)) :
     (spaceInverseImage.{u, w, u} S k).obj F ≅
-      GermPullback.sheaf ⇑((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map k) F.1 :=
+      GermPullback.sheaf ⇑((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map k) F.obj :=
   GermPullback.sheafPullbackIso
     ((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map k) F
 
@@ -295,24 +295,24 @@ def germSectionsPresheaf (X' : S.category)
     (F : Sheaf (Opens.grothendieckTopology X'.obj) (Type (max u t))) :
     (Over X')ᵒᵖ ⥤ Type (max u t) where
   obj W :=
-    (GermPullback.sheaf ⇑((siteToTop S).map (unop W).hom) F.1).presheaf.obj (op ⊤)
+    (GermPullback.sheaf ⇑((siteToTop S).map (unop W).hom) F.obj).presheaf.obj (op ⊤)
   map {W W'} k := TypeCat.ofHom fun σ => by
     refine GermPullback.comap ((siteToTop S).map k.unop.left).hom.continuous
       (siteToTop_hom_apply S k.unop) ?_ σ
     exact fun _ => trivial
   map_id W := by
     refine ConcreteCategory.hom_ext _ _ fun σ => ?_
-    exact GermPullback.ext fun z => congrArg σ.1 (Subtype.ext (by simp))
+    exact GermPullback.ext fun z => congrArg σ.val (Subtype.ext (by simp))
   map_comp {W W' W''} k l := by
     refine ConcreteCategory.hom_ext _ _ fun σ => ?_
-    exact GermPullback.ext fun z => congrArg σ.1 (Subtype.ext (by simp))
+    exact GermPullback.ext fun z => congrArg σ.val (Subtype.ext (by simp))
 
 /-- The sections of the germ-model sections presheaf over an object of the localized site, by
 definition. -/
 lemma germSectionsPresheaf_obj (X' : S.category)
     (F : Sheaf (Opens.grothendieckTopology X'.obj) (Type (max u t))) (W : Over X') :
     (germSectionsPresheaf S X' F).obj (op W) =
-      (GermPullback.sheaf ⇑((siteToTop S).map W.hom) F.1).presheaf.obj (op ⊤) := rfl
+      (GermPullback.sheaf ⇑((siteToTop S).map W.hom) F.obj).presheaf.obj (op ⊤) := rfl
 
 /-- Restriction in the germ-model sections presheaf is precomposition with the underlying map of
 the morphism of the localized site. -/
@@ -321,8 +321,8 @@ lemma germSectionsPresheaf_map_val (X' : S.category)
     (F : Sheaf (Opens.grothendieckTopology X'.obj) (Type (max u t))) {W W' : (Over X')ᵒᵖ}
     (k : W ⟶ W')
     (σ : (germSectionsPresheaf S X' F).obj W) (z : (⊤ : Opens ((siteToTop S).obj (unop W').left))) :
-    ((germSectionsPresheaf S X' F).map k σ).1 z =
-      σ.1 ⟨((siteToTop S).map k.unop.left) z.1, trivial⟩ := rfl
+    ((germSectionsPresheaf S X' F).map k σ).val z =
+      σ.val ⟨((siteToTop S).map k.unop.left) z.val, trivial⟩ := rfl
 
 /-- **The sections formula of Stacks 09X3, with the germ model on the right-hand side.** At each
 object `h : W ⟶ X'` of the localized site the comparison inverse image `π_{X'}^{-1}F` has the
@@ -381,27 +381,27 @@ def germBaseChangeNatTrans (F : Sheaf (Opens.grothendieckTopology X.obj) (Type u
     refine GermPullback.comap (zariskiPullbackHomeo S f (unop W).hom).continuous
       (fun p => (zariskiPullbackHomeo_snd S f (unop W).hom p).symm) ?_
       (Stacks.Topology.ProperBaseChange.baseChangeApp ((siteToTop S).map f)
-        ((siteToTop S).map (unop W).hom) F.1 σ)
+        ((siteToTop S).map (unop W).hom) F.obj σ)
     exact fun _ => trivial
   naturality {W W'} k := by
     refine ConcreteCategory.hom_ext _ _ fun σ => ?_
     refine GermPullback.ext fun z => ?_
     change (Stacks.Topology.ProperBaseChange.baseChangeApp ((siteToTop S).map f)
-        ((siteToTop S).map (unop W).hom) F.1 σ).1
+        ((siteToTop S).map (unop W).hom) F.obj σ).val
         ⟨Stacks.Topology.ProperBaseChange.pullbackBaseMap ((siteToTop S).map f)
           ((siteToTop S).map k.unop.left) (fun w => (siteToTop_hom_apply S k.unop w).symm)
-          (zariskiPullbackHomeo S f (unop W').hom z.1), trivial⟩ =
+          (zariskiPullbackHomeo S f (unop W').hom z.val), trivial⟩ =
       (Stacks.Topology.ProperBaseChange.baseChangeApp ((siteToTop S).map f)
-        ((siteToTop S).map (unop W).hom) F.1 σ).1
+        ((siteToTop S).map (unop W).hom) F.obj σ).val
         ⟨zariskiPullbackHomeo S f (unop W).hom
-          (((siteToTop S).map ((Over.pullback f).map k.unop).left) z.1), trivial⟩
-    exact congrArg _ (Subtype.ext (pullbackBaseMap_zariskiPullbackHomeo S f k.unop z.1))
+          (((siteToTop S).map ((Over.pullback f).map k.unop).left) z.val), trivial⟩
+    exact congrArg _ (Subtype.ext (pullbackBaseMap_zariskiPullbackHomeo S f k.unop z.val))
 
 /-- **Proper base change on the localized Zariski site, pointwise.** When the underlying
 continuous map of `f` is proper, the germ-model base-change morphism is bijective at every
 object `g : Z ⟶ Y` of the localized site. -/
 lemma bijective_germBaseChangeNatTrans_app
-    (hf : StacksDraft.Topology.IsProperMap.{u, u, u} ⇑((siteToTop S).map f))
+    (hf : IsSeparatedMap ⇑((siteToTop S).map f) ∧ IsProperMap ⇑((siteToTop S).map f))
     (F : Sheaf (Opens.grothendieckTopology X.obj) (Type u)) (W : (Over Y)ᵒᵖ) :
     Function.Bijective ((germBaseChangeNatTrans S f F).app W) := by
   have hbc := (ConcreteCategory.isIso_iff_bijective _).1
@@ -410,7 +410,7 @@ lemma bijective_germBaseChangeNatTrans_app
         ((siteToTop S).map (unop W).hom) F)
       (Stacks.Topology.ProperBaseChange.isIso_properBaseChangeMap _ _ _ hf))).app
         (op (⊤ : Opens ((siteToTop S).obj (unop W).left)))).isIso_hom
-  have hcm := GermPullback.bijective_comap_of_homeomorph (ℋ := F.1)
+  have hcm := GermPullback.bijective_comap_of_homeomorph (ℋ := F.obj)
     (e := zariskiPullbackHomeo S f (unop W).hom)
     (hcomp := fun p => (zariskiPullbackHomeo_snd S f (unop W).hom p).symm)
     (W := (Opens.map (Stacks.Topology.ProperBaseChange.pullbackFst ((siteToTop S).map f)
@@ -426,7 +426,7 @@ the space of `X`, the germ-model sections presheaves fit into an isomorphism
 
 natural in the object `g : Z ⟶ Y` of the localized site. -/
 def germBaseChangeIso
-    (hf : StacksDraft.Topology.IsProperMap.{u, u, u} ⇑((siteToTop S).map f))
+    (hf : IsSeparatedMap ⇑((siteToTop S).map f) ∧ IsProperMap ⇑((siteToTop S).map f))
     (F : Sheaf (Opens.grothendieckTopology X.obj) (Type u)) :
     germSectionsPresheaf S Y ((spaceDirectImage S f (Type u)).obj F) ≅
       (Over.pullback f).op ⋙ germSectionsPresheaf S X F := by
@@ -445,7 +445,7 @@ site* to the germ-model sections presheaf
 of Stacks 09X3. Then the base-change map of the Zariski comparison morphisms is an isomorphism
 whenever the underlying continuous map of `f` is proper, which is clause (7a) of Stacks 0DCU. -/
 theorem isIso_zariskiComparisonBaseChangeMap_of_germSectionsIso
-    (hf : StacksDraft.Topology.IsProperMap.{u, u, u} ⇑((siteToTop S).map f))
+    (hf : IsSeparatedMap ⇑((siteToTop S).map f) ∧ IsProperMap ⇑((siteToTop S).map f))
     (eX : ∀ F : Sheaf (Opens.grothendieckTopology X.obj) (Type u),
       ((comparisonInverseImage.{u, w, u} S X).obj F).obj ≅ germSectionsPresheaf S X F)
     (eY : ∀ G : Sheaf (Opens.grothendieckTopology Y.obj) (Type u),

@@ -55,13 +55,13 @@ universe u
 namespace AlgebraicGeometry.Space.RelativeProjSituation
 
 variable (s : RelativeProjSituation.{u, u}) {T : BigFppfOver s.site s.base s.containsBase}
-  (f : yoneda.obj T ⟶ s.space.1)
+  (f : yoneda.obj T ⟶ s.space.obj)
   (hf : IsEtale s.site s.base s.containsBase (pointHom (X := s.space) f).hom)
 
 /-- The étale chart `W ⟶ T ⟶ X` of the base cut out by a Zariski open `W` of an étale scheme
 point `f : T ⟶ X`. -/
 abbrev etalePointChart (W : ((BigFppfOver.toScheme s.site s.base s.containsBase).obj T).Opens) :
-    SmallEtale s.site s.base s.containsBase s.space.1 :=
+    SmallEtale s.site s.base s.containsBase s.space.obj :=
   (smallEtalePostcomp s.site s.base s.containsBase (pointHom (X := s.space) f) hf).obj
     ((selfOpensFunctor s.site s.base s.containsBase T).obj W)
 
@@ -127,15 +127,16 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- A section is zero exactly when its image under an isomorphism of modules is. -/
 theorem eq_zero_iff_iso_hom_val_app_eq_zero {X : AlgebraicSpaces B S hS}
-    {M N : Modules.{u, u} B S hS X.1 X.2} (e : M ≅ N) (U : (SmallEtale B S hS X.1)ᵒᵖ)
+    {M N : Modules.{u, u} B S hS X.obj X.property} (e : M ≅ N) (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (x : M.val.obj U) : x = 0 ↔ e.hom.val.app U x = 0 := by
   rw [← map_zero (e.hom.val.app U).hom]
   exact (bijective_val_app_of_iso e U).1.eq_iff.symm
 
 /-- The comparison of Stacks 03LW is natural, on sections. -/
 theorem modulePullbackIsoEtaleModulePullback_hom_naturality_apply {P X : AlgebraicSpaces B S hS}
-    (g : P ⟶ X) (hg : IsEtale B S hS g.hom) {M N : Modules.{u, u} B S hS X.1 X.2} (φ : M ⟶ N)
-    (U : SmallEtale B S hS P.1) (x : ((modulePullback B S hS g).obj M).val.obj (op U)) :
+    (g : P ⟶
+        X) (hg : IsEtale B S hS g.hom) {M N : Modules.{u, u} B S hS X.obj X.property} (φ : M ⟶ N)
+    (U : SmallEtale B S hS P.obj) (x : ((modulePullback B S hS g).obj M).val.obj (op U)) :
     ((modulePullbackIsoEtaleModulePullback B S hS g hg).app N).hom.val.app (op U)
         (((modulePullback B S hS g).map φ).val.app (op U) x) =
       φ.val.app (op ((smallEtalePostcomp B S hS g hg).obj U))
@@ -149,20 +150,20 @@ section Map
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
   {𝒜₁ 𝒜₂ : SheafOfModules.GradedAlgebra.{u, u, u, u + 1} (structureRingSheaf B S hS X)}
-  (h₁c : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ) (a : (𝒜₁.piece i).val.obj U)
+  (h₁c : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ) (a : (𝒜₁.piece i).val.obj U)
     (b : (𝒜₁.piece j).val.obj U), HEq ((𝒜₁.mul i j).app U a b) ((𝒜₁.mul j i).app U b a))
   (h₁n : ∀ n : ℤ, n < 0 → Limits.IsZero (𝒜₁.piece n))
   (h₁q : ∀ n : ℤ, (𝒜₁.piece n).IsQuasicoherentOnSite)
-  (h₁k : ∀ (n : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ),
+  (h₁k : ∀ (n : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ),
     HasCardinalLT ↥((𝒜₁.piece n).val.obj U) B.cutoff)
-  (h₂c : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ) (a : (𝒜₂.piece i).val.obj U)
+  (h₂c : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ) (a : (𝒜₂.piece i).val.obj U)
     (b : (𝒜₂.piece j).val.obj U), HEq ((𝒜₂.mul i j).app U a b) ((𝒜₂.mul j i).app U b a))
   (h₂n : ∀ n : ℤ, n < 0 → Limits.IsZero (𝒜₂.piece n))
   (h₂q : ∀ n : ℤ, (𝒜₂.piece n).IsQuasicoherentOnSite)
-  (h₂k : ∀ (n : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ),
+  (h₂k : ∀ (n : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ),
     HasCardinalLT ↥((𝒜₂.piece n).val.obj U) B.cutoff)
   (ψ : SheafOfModules.GradedAlgebra.UnitalHom 𝒜₁ 𝒜₂)
-  {T : BigFppfOver B S hS} (f : yoneda.obj T ⟶ X.1)
+  {T : BigFppfOver B S hS} (f : yoneda.obj T ⟶ X.obj)
   (hf : IsEtale B S hS (pointHom (X := X) f).hom)
 
 local notation "𝔰₁" => RelativeProjSituation.mk B S hS X 𝒜₁ h₁c h₁n h₁q h₁k
@@ -183,7 +184,7 @@ theorem _root_.AlgebraicGeometry.Space.pointAlgebraHom_app_val_app_apply
 
 /-- On sections over `V`, the degree `n` component of `shrinkMap` is `ψ` conjugated by the
 identifications `smallPieceEquiv` of the small pieces of `𝒜₁` and `𝒜₂`. -/
-theorem shrinkMap_app_val_app_apply (n : ℤ) (V : (SmallEtale B S hS X.1)ᵒᵖ)
+theorem shrinkMap_app_val_app_apply (n : ℤ) (V : (SmallEtale B S hS X.obj)ᵒᵖ)
     (y : ((𝔰₁).smallAlgebra.piece n).val.obj V) :
     ((shrinkMap h₁c h₁n h₁q h₁k h₂c h₂n h₂q h₂k ψ).app n).val.app V y =
       (SheafOfModules.GradedAlgebra.smallPieceEquiv 𝒜₂ n V).symm ((ψ.app n).val.app V
@@ -237,7 +238,7 @@ end Map
 scheme point `f`: the identification `etalePointSectionsEquiv`, for the situation presented by
 `RelativeProjSituation.mk` of its fields. -/
 abbrev etalePointReading (s : RelativeProjSituation.{u, u})
-    {T : BigFppfOver s.site s.base s.containsBase} (f : yoneda.obj T ⟶ s.space.1)
+    {T : BigFppfOver s.site s.base s.containsBase} (f : yoneda.obj T ⟶ s.space.obj)
     (hf : IsEtale s.site s.base s.containsBase (pointHom (X := s.space) f).hom) (n : ℤ)
     (W : ((BigFppfOver.toScheme s.site s.base s.containsBase).obj T).Opens) :
     Γ((s.relativeProjPoints.algebra T f).piece n, W) ≃
@@ -251,7 +252,7 @@ abbrev etalePointReading (s : RelativeProjSituation.{u, u})
 reading on the chart `W ⟶ T ⟶ X` lies in `ℐ_n`. -/
 theorem GradedIdeal.quotientHomPoints_app_eq_zero_iff {s : RelativeProjSituation.{u, u}}
     (J : s.GradedIdeal) {T : BigFppfOver s.site s.base s.containsBase}
-    (f : yoneda.obj T ⟶ s.space.1)
+    (f : yoneda.obj T ⟶ s.space.obj)
     (hf : IsEtale s.site s.base s.containsBase (pointHom (X := s.space) f).hom) (n : ℤ)
     (W : ((BigFppfOver.toScheme s.site s.base s.containsBase).obj T).Opens)
     (a : Γ((s.relativeProjPoints.algebra T f).piece n, W)) :
@@ -266,12 +267,12 @@ theorem GradedIdeal.quotientHomPoints_app_eq_zero_iff {s : RelativeProjSituation
 
 /-- The chart `W ⟶ T ⟶ X` cut out by an affine open `W` of an étale scheme point is affine. -/
 theorem isAffine_etalePointChart (s : RelativeProjSituation.{u, u})
-    {T : BigFppfOver s.site s.base s.containsBase} (f : yoneda.obj T ⟶ s.space.1)
+    {T : BigFppfOver s.site s.base s.containsBase} (f : yoneda.obj T ⟶ s.space.obj)
     (hf : IsEtale s.site s.base s.containsBase (pointHom (X := s.space) f).hom)
     {W : ((BigFppfOver.toScheme s.site s.base s.containsBase).obj T).Opens} (hW : IsAffineOpen W) :
-    IsAffine ((SmallEtale.toOver s.site s.base s.containsBase s.space.1 ⋙
+    IsAffine ((SmallEtale.toOver s.site s.base s.containsBase s.space.obj ⋙
       BigFppfOver.toScheme s.site s.base s.containsBase).obj (s.etalePointChart f hf W)) := by
-  show IsAffine ((SmallEtale.toOver s.site s.base s.containsBase (yoneda.obj T) ⋙
+  change IsAffine ((SmallEtale.toOver s.site s.base s.containsBase (yoneda.obj T) ⋙
     BigFppfOver.toScheme s.site s.base s.containsBase).obj
       ((selfOpensFunctor s.site s.base s.containsBase T).obj W))
   rwa [selfOpensFunctor_obj s.site s.base s.containsBase T W]

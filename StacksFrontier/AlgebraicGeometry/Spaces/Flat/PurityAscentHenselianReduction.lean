@@ -107,7 +107,7 @@ theorem isUniversallyPureAbove_of_isPureAbove_of_isEtale (P : PrePureSituation.{
     (hfibre : pointsMap B S hS (P.specStalkPointedOver V a v hv).baseChange.X
           (P.specStalkPointedOver V a v hv).baseChange.f ⁻¹'
         {(P.specStalkPointedOver V a v hv).baseChange.y} ⊆
-      Set.range (pointsMap B S hS e.X'.1 e.g.hom))
+      Set.range (pointsMap B S hS e.X'.obj e.g.hom))
     (huniv : IsUniversallyPureAbove e.situation) :
     IsUniversallyPureAbove P :=
   isUniversallyPureAbove_of_isFlatAt P _ hascent.1
@@ -145,7 +145,7 @@ theorem isUniversallyPureRelative_of_isPureRelative_of_forall_isEtale
                     V a v hv).baseChange.f ⁻¹'
                 {(({ P with y := y } : PrePureSituation.{u, u} B S hS).specStalkPointedOver
                   V a v hv).baseChange.y} ⊆
-                Set.range (pointsMap B S hS e.X'.1 e.g.hom) ∧
+                Set.range (pointsMap B S hS e.X'.obj e.g.hom) ∧
               IsUniversallyPureAbove e.situation) :
     IsUniversallyPureRelative P := by
   intro y

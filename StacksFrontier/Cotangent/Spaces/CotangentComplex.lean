@@ -38,7 +38,7 @@ choice.
 
 The sections of the structure sheaf of a small étale ringed topos are *below* the universe of
 its site: `AlgebraicGeometry.Space.smallEtaleRingedTopos` is a
-`AlgebraicGeometry.RingedTopos.{u, u + 1, u}`, its site being the category of étale charts of a
+`AlgebraicGeometry.RingedSite.{u + 1, u, u}`, its site being the category of étale charts of a
 presheaf on the big fppf site of `S` and hence a `Type (u + 1)`, while its structure sheaf has
 sections in the universe `u` of the base scheme. The cotangent complex of a morphism of sheaves
 of rings, `CategoryTheory.Sheaf.cotangentComplex`, is stated for sections in a universe
@@ -77,15 +77,19 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- Abelian groups with sections in the universe of the small étale site of an algebraic space
 admit sheafification on that site. -/
-instance hasSheafify_smallEtaleRingedTopos (X : AlgebraicSpaces B S hS) :
+theorem hasSheafify_smallEtaleRingedTopos (X : AlgebraicSpaces B S hS) :
     HasSheafify (smallEtaleRingedTopos B S hS X).J AddCommGrpCat.{u + 1} :=
   CategoryTheory.Sheaf.hasSheafifyAddCommGrpCat.{u + 1, u, u} _
 
+attribute [local instance] AlgebraicGeometry.Space.hasSheafify_smallEtaleRingedTopos
+
 /-- On the small étale site of an algebraic space, sheafification of abelian groups with
 sections in the universe of the site inverts exactly the locally bijective maps. -/
-instance wEqualsLocallyBijective_smallEtaleRingedTopos (X : AlgebraicSpaces B S hS) :
+theorem wEqualsLocallyBijective_smallEtaleRingedTopos (X : AlgebraicSpaces B S hS) :
     (smallEtaleRingedTopos B S hS X).J.WEqualsLocallyBijective AddCommGrpCat.{u + 1} :=
   CategoryTheory.Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u + 1, u, u} _
+
+attribute [local instance] AlgebraicGeometry.Space.wEqualsLocallyBijective_smallEtaleRingedTopos
 
 /-- The structure sheaf of the small étale ringed topos of an algebraic space, with its sections
 presented in the universe of the site. The sections are lifted through the ring isomorphism

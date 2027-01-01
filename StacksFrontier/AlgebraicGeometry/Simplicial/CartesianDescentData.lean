@@ -726,44 +726,44 @@ abbrev Cartesian (X : SimplicialObject C) :=
 along `X.map f`. -/
 noncomputable def cartesianMapIso {X : SimplicialObject C} (Y : Cartesian X)
     {n m : SimplexCategoryᵒᵖ} (f : n ⟶ m) :
-    Over.mk (Y.1.hom.app n) ≅ (Over.pullback (X.map f)).obj (Over.mk (Y.1.hom.app m)) :=
-  Over.isoMk ((Y.2 f).isoIsPullback _ _ (IsPullback.of_hasPullback _ _))
-    ((Y.2 f).isoIsPullback_hom_snd _ _ _)
+    Over.mk (Y.obj.hom.app n) ≅ (Over.pullback (X.map f)).obj (Over.mk (Y.obj.hom.app m)) :=
+  Over.isoMk ((Y.property f).isoIsPullback _ _ (IsPullback.of_hasPullback _ _))
+    ((Y.property f).isoIsPullback_hom_snd _ _ _)
 
 /-- The first projection of `cartesianMapIso` is the structure map of `Y` along `f`. -/
 @[reassoc] lemma cartesianMapIso_fst {X : SimplicialObject C} (Y : Cartesian X)
     {n m : SimplexCategoryᵒᵖ} (f : n ⟶ m) :
-    (cartesianMapIso Y f).hom.left ≫ pullback.fst (Y.1.hom.app m) (X.map f) =
-      Y.1.left.map f := by simp [cartesianMapIso]
+    (cartesianMapIso Y f).hom.left ≫ pullback.fst (Y.obj.hom.app m) (X.map f) =
+      Y.obj.left.map f := by simp [cartesianMapIso]
 
 /-- The second projection of `cartesianMapIso` is the map `Yₙ ⟶ Xₙ`. -/
 @[reassoc] lemma cartesianMapIso_snd {X : SimplicialObject C} (Y : Cartesian X)
     {n m : SimplexCategoryᵒᵖ} (f : n ⟶ m) :
-    (cartesianMapIso Y f).hom.left ≫ pullback.snd (Y.1.hom.app m) (X.map f) =
-      Y.1.hom.app n := by simp [cartesianMapIso]
+    (cartesianMapIso Y f).hom.left ≫ pullback.snd (Y.obj.hom.app m) (X.map f) =
+      Y.obj.hom.app n := by simp [cartesianMapIso]
 
 /-- The transition isomorphism of a cartesian object over `X`: the two identifications of `Y₁` with
 base changes of `Y₀` along the faces `X₁ ⟶ X₀`. -/
 noncomputable def cartesianTransition {X : SimplicialObject C} (Y : Cartesian X) :
-    (Over.pullback (X.δ (1 : Fin 2))).obj (Over.mk (Y.1.hom.app (Opposite.op ⦋0⦌))) ≅
-      (Over.pullback (X.δ (0 : Fin 2))).obj (Over.mk (Y.1.hom.app (Opposite.op ⦋0⦌))) :=
+    (Over.pullback (X.δ (1 : Fin 2))).obj (Over.mk (Y.obj.hom.app (Opposite.op ⦋0⦌))) ≅
+      (Over.pullback (X.δ (0 : Fin 2))).obj (Over.mk (Y.obj.hom.app (Opposite.op ⦋0⦌))) :=
   (cartesianMapIso Y (SimplexCategory.δ (1 : Fin 2)).op).symm ≪≫
     cartesianMapIso Y (SimplexCategory.δ (0 : Fin 2)).op
 
 /-- The transition isomorphism of a cartesian object sends the face `δ 1` of a point `y` of `Y₁`
 to its face `δ 0`. -/
 lemma cartesian_action {X : SimplicialObject C} (Y : Cartesian X)
-    {T : C} (y : T ⟶ Y.1.left.obj (Opposite.op ⦋1⦌)) :
-    action (cartesianTransition Y).hom (y ≫ Y.1.hom.app (Opposite.op ⦋1⦌))
-      (y ≫ Y.1.left.δ (1 : Fin 2))
+    {T : C} (y : T ⟶ Y.obj.left.obj (Opposite.op ⦋1⦌)) :
+    action (cartesianTransition Y).hom (y ≫ Y.obj.hom.app (Opposite.op ⦋1⦌))
+      (y ≫ Y.obj.left.δ (1 : Fin 2))
       (by simpa only [Category.assoc, SimplicialObject.δ, Over.mk_hom] using
-        congrArg (y ≫ ·) (Y.1.hom.naturality (SimplexCategory.δ (1 : Fin 2)).op)) =
-      y ≫ Y.1.left.δ (0 : Fin 2) := by
+        congrArg (y ≫ ·) (Y.obj.hom.naturality (SimplexCategory.δ (1 : Fin 2)).op)) =
+      y ≫ Y.obj.left.δ (0 : Fin 2) := by
   let e := cartesianMapIso Y (SimplexCategory.δ (1 : Fin 2)).op
-  have hl : pullback.lift (y ≫ Y.1.left.δ (1 : Fin 2))
-      (y ≫ Y.1.hom.app (Opposite.op ⦋1⦌))
+  have hl : pullback.lift (y ≫ Y.obj.left.δ (1 : Fin 2))
+      (y ≫ Y.obj.hom.app (Opposite.op ⦋1⦌))
       (by simpa only [Category.assoc, SimplicialObject.δ, Over.mk_hom] using
-        congrArg (y ≫ ·) (Y.1.hom.naturality (SimplexCategory.δ (1 : Fin 2)).op)) =
+        congrArg (y ≫ ·) (Y.obj.hom.naturality (SimplexCategory.δ (1 : Fin 2)).op)) =
         y ≫ e.hom.left := by
     apply pullback.hom_ext <;>
       simp only [e, Category.assoc, Over.mk_hom, SimplicialObject.δ, pullback.lift_fst,
@@ -780,52 +780,54 @@ lemma cartesian_action {X : SimplicialObject C} (Y : Cartesian X)
 isomorphism. -/
 noncomputable def cartesianDatum {X : SimplicialObject C} (Y : Cartesian X) :
     DescentDatum X where
-  V := Over.mk (Y.1.hom.app (Opposite.op ⦋0⦌))
+  V := Over.mk (Y.obj.hom.app (Opposite.op ⦋0⦌))
   iso := cartesianTransition Y
   unit := by
     apply (unit_iff_action _ _ _ _ _ _ _).mpr
     intro T t v h
-    have H := cartesian_action Y (v ≫ Y.1.left.σ (0 : Fin 1))
-    have h₀ : (v ≫ Y.1.left.σ (0 : Fin 1)) ≫ Y.1.left.δ (0 : Fin 2) = v := by
+    have H := cartesian_action Y (v ≫ Y.obj.left.σ (0 : Fin 1))
+    have h₀ : (v ≫ Y.obj.left.σ (0 : Fin 1)) ≫ Y.obj.left.δ (0 : Fin 2) = v := by
       simpa only [Category.assoc, Fin.castSucc_zero] using
-        ((congrArg (v ≫ ·) (Y.1.left.δ_comp_σ_self (i := (0 : Fin 1)))).trans (Category.comp_id v))
-    have h₁ : (v ≫ Y.1.left.σ (0 : Fin 1)) ≫ Y.1.left.δ (1 : Fin 2) = v := by
+        ((congrArg (v ≫ ·) (Y.obj.left.δ_comp_σ_self (i := (0 : Fin 1)))).trans
+            (Category.comp_id v))
+    have h₁ : (v ≫ Y.obj.left.σ (0 : Fin 1)) ≫ Y.obj.left.δ (1 : Fin 2) = v := by
       simpa only [Category.assoc, Fin.succ_zero_eq_one] using
-        ((congrArg (v ≫ ·) (Y.1.left.δ_comp_σ_succ (i := (0 : Fin 1)))).trans (Category.comp_id v))
-    have ht : (v ≫ Y.1.left.σ (0 : Fin 1)) ≫ Y.1.hom.app (Opposite.op ⦋1⦌) =
+        ((congrArg (v ≫ ·) (Y.obj.left.δ_comp_σ_succ (i := (0 : Fin 1)))).trans
+            (Category.comp_id v))
+    have ht : (v ≫ Y.obj.left.σ (0 : Fin 1)) ≫ Y.obj.hom.app (Opposite.op ⦋1⦌) =
         t ≫ X.σ (0 : Fin 1) := by
-      change (v ≫ Y.1.left.map (SimplexCategory.σ (0 : Fin 1)).op) ≫ _ = _
-      rw [Category.assoc, Y.1.hom.naturality, ← Category.assoc]
+      change (v ≫ Y.obj.left.map (SimplexCategory.σ (0 : Fin 1)).op) ≫ _ = _
+      rw [Category.assoc, Y.obj.hom.naturality, ← Category.assoc]
       exact congrArg (· ≫ X.σ (0 : Fin 1)) h
     simpa only [h₀, h₁, ht] using H
   cocycle := by
     apply (cocycle_iff_action _ _ _ _ _ _ _ _ _ _).mpr
     intro T t v h
     let f := (SimplexCategory.δ (2 : Fin 3)).op ≫ (SimplexCategory.δ (1 : Fin 2)).op
-    let y := (Y.2 f).lift v t
+    let y := (Y.property f).lift v t
       (by simpa only [f, Functor.map_comp, Category.assoc, SimplicialObject.δ, Over.mk_hom]
         using h)
-    have hy : y ≫ Y.1.hom.app (Opposite.op ⦋2⦌) = t := (Y.2 f).lift_snd _ _ _
-    have hv : y ≫ Y.1.left.δ (2 : Fin 3) ≫ Y.1.left.δ (1 : Fin 2) = v := by
+    have hy : y ≫ Y.obj.hom.app (Opposite.op ⦋2⦌) = t := (Y.property f).lift_snd _ _ _
+    have hv : y ≫ Y.obj.left.δ (2 : Fin 3) ≫ Y.obj.left.δ (1 : Fin 2) = v := by
       simpa only [y, f, Functor.map_comp, Category.assoc, SimplicialObject.δ] using
-        (Y.2 f).lift_fst v t
+        (Y.property f).lift_fst v t
           (by simpa only [f, Functor.map_comp, Category.assoc, SimplicialObject.δ, Over.mk_hom]
             using h)
-    have hb : y ≫ Y.1.left.δ (1 : Fin 3) ≫ Y.1.left.δ (1 : Fin 2) = v :=
-      (congrArg (y ≫ ·) (Y.1.left.δ_comp_δ_self (i := (1 : Fin 2)))).trans hv
-    have hc : y ≫ Y.1.left.δ (2 : Fin 3) ≫ Y.1.left.δ (0 : Fin 2) =
-        y ≫ Y.1.left.δ (0 : Fin 3) ≫ Y.1.left.δ (1 : Fin 2) :=
-      congrArg (y ≫ ·) (Y.1.left.δ_comp_δ (i := (0 : Fin 2)) (j := (1 : Fin 2)) (by simp))
-    have hend : y ≫ Y.1.left.δ (0 : Fin 3) ≫ Y.1.left.δ (0 : Fin 2) =
-        y ≫ Y.1.left.δ (1 : Fin 3) ≫ Y.1.left.δ (0 : Fin 2) :=
-      congrArg (y ≫ ·) (Y.1.left.δ_comp_δ_self (i := (0 : Fin 2)))
-    have ht (i : Fin 3) : (y ≫ Y.1.left.δ i) ≫ Y.1.hom.app (Opposite.op ⦋1⦌) = t ≫ X.δ i := by
-      change (y ≫ Y.1.left.map (SimplexCategory.δ i).op) ≫ _ = _
-      rw [Category.assoc, Y.1.hom.naturality, ← Category.assoc, hy]
+    have hb : y ≫ Y.obj.left.δ (1 : Fin 3) ≫ Y.obj.left.δ (1 : Fin 2) = v :=
+      (congrArg (y ≫ ·) (Y.obj.left.δ_comp_δ_self (i := (1 : Fin 2)))).trans hv
+    have hc : y ≫ Y.obj.left.δ (2 : Fin 3) ≫ Y.obj.left.δ (0 : Fin 2) =
+        y ≫ Y.obj.left.δ (0 : Fin 3) ≫ Y.obj.left.δ (1 : Fin 2) :=
+      congrArg (y ≫ ·) (Y.obj.left.δ_comp_δ (i := (0 : Fin 2)) (j := (1 : Fin 2)) (by simp))
+    have hend : y ≫ Y.obj.left.δ (0 : Fin 3) ≫ Y.obj.left.δ (0 : Fin 2) =
+        y ≫ Y.obj.left.δ (1 : Fin 3) ≫ Y.obj.left.δ (0 : Fin 2) :=
+      congrArg (y ≫ ·) (Y.obj.left.δ_comp_δ_self (i := (0 : Fin 2)))
+    have ht (i : Fin 3) : (y ≫ Y.obj.left.δ i) ≫ Y.obj.hom.app (Opposite.op ⦋1⦌) = t ≫ X.δ i := by
+      change (y ≫ Y.obj.left.map (SimplexCategory.δ i).op) ≫ _ = _
+      rw [Category.assoc, Y.obj.hom.naturality, ← Category.assoc, hy]
       rfl
-    have H₂ := cartesian_action Y (y ≫ Y.1.left.δ (2 : Fin 3))
-    have H₁ := cartesian_action Y (y ≫ Y.1.left.δ (1 : Fin 3))
-    have H₀ := cartesian_action Y (y ≫ Y.1.left.δ (0 : Fin 3))
+    have H₂ := cartesian_action Y (y ≫ Y.obj.left.δ (2 : Fin 3))
+    have H₁ := cartesian_action Y (y ≫ Y.obj.left.δ (1 : Fin 3))
+    have H₀ := cartesian_action Y (y ≫ Y.obj.left.δ (0 : Fin 3))
     simp only [ht, Category.assoc, hv, hb, hc] at H₂ H₁ H₀
     simp only [H₂, H₁, H₀, hend]
 
@@ -864,24 +866,24 @@ noncomputable def cartesianDatumMap {X : SimplicialObject C} {Y Z : Cartesian X}
   comm := by
     apply (action_compatibility _ _ _ _ _).mpr
     intro T t v hv
-    let hp : IsPullback (Y.1.left.δ (1 : Fin 2))
-        (Y.1.hom.app (Opposite.op ⦋1⦌)) (Y.1.hom.app (Opposite.op ⦋0⦌))
-        (X.δ (1 : Fin 2)) := Y.2 (SimplexCategory.δ (1 : Fin 2)).op
+    let hp : IsPullback (Y.obj.left.δ (1 : Fin 2))
+        (Y.obj.hom.app (Opposite.op ⦋1⦌)) (Y.obj.hom.app (Opposite.op ⦋0⦌))
+        (X.δ (1 : Fin 2)) := Y.property (SimplexCategory.δ (1 : Fin 2)).op
     let y := hp.lift v t hv
-    have hy : y ≫ Y.1.hom.app (Opposite.op ⦋1⦌) = t :=
+    have hy : y ≫ Y.obj.hom.app (Opposite.op ⦋1⦌) = t :=
       hp.lift_snd _ _ _
-    have hv' : y ≫ Y.1.left.δ (1 : Fin 2) = v :=
+    have hv' : y ≫ Y.obj.left.δ (1 : Fin 2) = v :=
       hp.lift_fst _ _ _
-    have Hw (n : SimplexCategoryᵒᵖ) : a.hom.left.app n ≫ Z.1.hom.app n = Y.1.hom.app n :=
+    have Hw (n : SimplexCategoryᵒᵖ) : a.hom.left.app n ≫ Z.obj.hom.app n = Y.obj.hom.app n :=
       congrArg (fun k ↦ k.app n) (Over.w a.hom)
     have H := cartesian_action Z (y ≫ a.hom.left.app (Opposite.op ⦋1⦌))
     have H' := cartesian_action Y y
     simp only [hy, hv'] at H'
-    have HN (i : Fin 2) : (y ≫ a.hom.left.app (Opposite.op ⦋1⦌)) ≫ Z.1.left.δ i =
-        (y ≫ Y.1.left.δ i) ≫ a.hom.left.app (Opposite.op ⦋0⦌) :=
+    have HN (i : Fin 2) : (y ≫ a.hom.left.app (Opposite.op ⦋1⦌)) ≫ Z.obj.left.δ i =
+        (y ≫ Y.obj.left.δ i) ≫ a.hom.left.app (Opposite.op ⦋0⦌) :=
       (Category.assoc _ _ _).trans ((congrArg (y ≫ ·)
         (a.hom.left.naturality (SimplexCategory.δ i).op).symm).trans (Category.assoc _ _ _).symm)
-    have HB : (y ≫ a.hom.left.app (Opposite.op ⦋1⦌)) ≫ Z.1.hom.app (Opposite.op ⦋1⦌) = t := by
+    have HB : (y ≫ a.hom.left.app (Opposite.op ⦋1⦌)) ≫ Z.obj.hom.app (Opposite.op ⦋1⦌) = t := by
       rwa [Category.assoc, Hw]
     simp only [HN, HB, hv'] at H
     simpa only [cartesianDatum, Over.homMk_left, H', Category.assoc] using H
@@ -897,15 +899,15 @@ noncomputable def cartesianToDescent (X : SimplicialObject C) :
 /-- The action of the descent datum of a cartesian object along an edge sends the restriction of a
 point to the vertex `i` to its restriction to the vertex `j`. -/
 lemma cartesian_edgeAction {X : SimplicialObject C} (Y : Cartesian X)
-    {n : SimplexCategory} {T : C} (y : T ⟶ Y.1.left.obj (Opposite.op n))
+    {n : SimplexCategory} {T : C} (y : T ⟶ Y.obj.left.obj (Opposite.op n))
     (i j : Fin (n.len + 1)) (hij : i ≤ j) :
-    edgeAction (cartesianDatum Y) (y ≫ Y.1.hom.app (Opposite.op n)) i j hij
-      (y ≫ Y.1.left.map (vertex i).op)
+    edgeAction (cartesianDatum Y) (y ≫ Y.obj.hom.app (Opposite.op n)) i j hij
+      (y ≫ Y.obj.left.map (vertex i).op)
       (by simpa only [Category.assoc, cartesianDatum, Over.mk_hom] using
-        congrArg (y ≫ ·) (Y.1.hom.naturality (vertex i).op)) =
-        y ≫ Y.1.left.map (vertex j).op := by
-  have H := cartesian_action Y (y ≫ Y.1.left.map (edge i j hij).op)
-  simpa only [edgeAction, cartesianDatum, Category.assoc, Y.1.hom.naturality,
+        congrArg (y ≫ ·) (Y.obj.hom.naturality (vertex i).op)) =
+        y ≫ Y.obj.left.map (vertex j).op := by
+  have H := cartesian_action Y (y ≫ Y.obj.left.map (edge i j hij).op)
+  simpa only [edgeAction, cartesianDatum, Category.assoc, Y.obj.hom.naturality,
     map_edge_source, map_edge_target] using H
 
 /-- The action along an edge depends on the point of the simplex and the point of the object
@@ -925,12 +927,12 @@ lemma edgeAction_congr {X : SimplicialObject C} (D : DescentDatum X)
 of a degree-`n` object. -/
 lemma cartesian_edgeAction_id {X : SimplicialObject C} (Y : Cartesian X)
     (n : SimplexCategoryᵒᵖ) (i j : Fin (n.unop.len + 1)) (hij : i ≤ j)
-    (hv : Y.1.left.map (vertex i).op ≫ (cartesianDatum Y).V.hom =
-      Y.1.hom.app n ≫ X.map (vertex i).op) :
-    edgeAction (cartesianDatum Y) (Y.1.hom.app n) i j hij
-      (Y.1.left.map (vertex i).op) hv = Y.1.left.map (vertex j).op := by
-  have H := cartesian_action Y (Y.1.left.map (edge i j hij).op)
-  simpa only [edgeAction, cartesianDatum, Category.assoc, Y.1.hom.naturality,
+    (hv : Y.obj.left.map (vertex i).op ≫ (cartesianDatum Y).V.hom =
+      Y.obj.hom.app n ≫ X.map (vertex i).op) :
+    edgeAction (cartesianDatum Y) (Y.obj.hom.app n) i j hij
+      (Y.obj.left.map (vertex i).op) hv = Y.obj.left.map (vertex j).op := by
+  have H := cartesian_action Y (Y.obj.left.map (edge i j hij).op)
+  simpa only [edgeAction, cartesianDatum, Category.assoc, Y.obj.hom.naturality,
     map_edge_source, map_edge_target] using H
 
 /-- A morphism of descent data intertwines the actions along an edge. -/
@@ -946,54 +948,54 @@ lemma edgeAction_compatibility {X : SimplicialObject C} {D E : DescentDatum X}
 data, defined through the pullback square along the initial vertex. -/
 noncomputable def liftDescentMap {X : SimplicialObject C} {Y Z : Cartesian X}
     (a : cartesianDatum Y ⟶ cartesianDatum Z) (n : SimplexCategoryᵒᵖ) :
-    Y.1.left.obj n ⟶ Z.1.left.obj n :=
-  (Z.2 (firstVertex n).op).lift
-    (Y.1.left.map (firstVertex n).op ≫ a.hom.left) (Y.1.hom.app n)
+    Y.obj.left.obj n ⟶ Z.obj.left.obj n :=
+  (Z.property (firstVertex n).op).lift
+    (Y.obj.left.map (firstVertex n).op ≫ a.hom.left) (Y.obj.hom.app n)
     (by
-      have hw : a.hom.left ≫ Z.1.hom.app (Opposite.op ⦋0⦌) =
-          Y.1.hom.app (Opposite.op ⦋0⦌) := Over.w a.hom
+      have hw : a.hom.left ≫ Z.obj.hom.app (Opposite.op ⦋0⦌) =
+          Y.obj.hom.app (Opposite.op ⦋0⦌) := Over.w a.hom
       exact (Category.assoc _ _ _).trans
-        ((congrArg (fun k => Y.1.left.map (firstVertex n).op ≫ k) hw).trans
-          (Y.1.hom.naturality (firstVertex n).op)))
+        ((congrArg (fun k => Y.obj.left.map (firstVertex n).op ≫ k) hw).trans
+          (Y.obj.hom.naturality (firstVertex n).op)))
 
 /-- The lifted degree-`n` component lies over `Xₙ`. -/
 @[reassoc] lemma liftDescentMap_base {X : SimplicialObject C} {Y Z : Cartesian X}
     (a : cartesianDatum Y ⟶ cartesianDatum Z) (n : SimplexCategoryᵒᵖ) :
-    liftDescentMap a n ≫ Z.1.hom.app n = Y.1.hom.app n :=
-  (Z.2 (firstVertex n).op).lift_snd _ _ _
+    liftDescentMap a n ≫ Z.obj.hom.app n = Y.obj.hom.app n :=
+  (Z.property (firstVertex n).op).lift_snd _ _ _
 
 /-- The lifted degree-`n` component restricts on the initial vertex to the morphism of descent
 data. -/
 @[reassoc] lemma liftDescentMap_first {X : SimplicialObject C} {Y Z : Cartesian X}
     (a : cartesianDatum Y ⟶ cartesianDatum Z) (n : SimplexCategoryᵒᵖ) :
-    liftDescentMap a n ≫ Z.1.left.map (firstVertex n).op =
-      Y.1.left.map (firstVertex n).op ≫ a.hom.left :=
-  (Z.2 (firstVertex n).op).lift_fst _ _ _
+    liftDescentMap a n ≫ Z.obj.left.map (firstVertex n).op =
+      Y.obj.left.map (firstVertex n).op ≫ a.hom.left :=
+  (Z.property (firstVertex n).op).lift_fst _ _ _
 
 /-- The lifted degree-`n` component restricts on every vertex to the morphism of descent data. -/
 @[reassoc] lemma liftDescentMap_vertex {X : SimplicialObject C} {Y Z : Cartesian X}
     (a : cartesianDatum Y ⟶ cartesianDatum Z) (n : SimplexCategoryᵒᵖ)
     (i : Fin (n.unop.len + 1)) :
-    liftDescentMap a n ≫ Z.1.left.map (vertex i).op =
-      Y.1.left.map (vertex i).op ≫ a.hom.left := by
-  have hY : Y.1.left.map (firstVertex n).op ≫ (cartesianDatum Y).V.hom =
-      Y.1.hom.app n ≫ X.map (firstVertex n).op := Y.1.hom.naturality (firstVertex n).op
-  have hYa : (Y.1.left.map (firstVertex n).op ≫ a.hom.left) ≫ (cartesianDatum Z).V.hom =
-      Y.1.hom.app n ≫ X.map (firstVertex n).op :=
+    liftDescentMap a n ≫ Z.obj.left.map (vertex i).op =
+      Y.obj.left.map (vertex i).op ≫ a.hom.left := by
+  have hY : Y.obj.left.map (firstVertex n).op ≫ (cartesianDatum Y).V.hom =
+      Y.obj.hom.app n ≫ X.map (firstVertex n).op := Y.obj.hom.naturality (firstVertex n).op
+  have hYa : (Y.obj.left.map (firstVertex n).op ≫ a.hom.left) ≫ (cartesianDatum Z).V.hom =
+      Y.obj.hom.app n ≫ X.map (firstVertex n).op :=
     (Category.assoc _ _ _).trans
-      ((congrArg (fun k => Y.1.left.map (firstVertex n).op ≫ k) (Over.w a.hom)).trans hY)
+      ((congrArg (fun k => Y.obj.left.map (firstVertex n).op ≫ k) (Over.w a.hom)).trans hY)
   have HY := cartesian_edgeAction_id Y n 0 i (Fin.zero_le i) hY
-  have H := edgeAction_compatibility a (Y.1.hom.app n) 0 i (Fin.zero_le i)
-    (Y.1.left.map (firstVertex n).op) hY
+  have H := edgeAction_compatibility a (Y.obj.hom.app n) 0 i (Fin.zero_le i)
+    (Y.obj.left.map (firstVertex n).op) hY
   have HZ := cartesian_edgeAction Z (liftDescentMap a n) 0 i (Fin.zero_le i)
-  have HC : edgeAction (cartesianDatum Z) (liftDescentMap a n ≫ Z.1.hom.app n) 0 i
-        (Fin.zero_le i) (liftDescentMap a n ≫ Z.1.left.map (firstVertex n).op)
+  have HC : edgeAction (cartesianDatum Z) (liftDescentMap a n ≫ Z.obj.hom.app n) 0 i
+        (Fin.zero_le i) (liftDescentMap a n ≫ Z.obj.left.map (firstVertex n).op)
         ((Category.assoc _ _ _).trans
           ((congrArg (fun k => liftDescentMap a n ≫ k)
-            (Z.1.hom.naturality (firstVertex n).op)).trans
+            (Z.obj.hom.naturality (firstVertex n).op)).trans
               (Category.assoc _ _ _).symm)) =
-      edgeAction (cartesianDatum Z) (Y.1.hom.app n) 0 i (Fin.zero_le i)
-        (Y.1.left.map (firstVertex n).op ≫ a.hom.left) hYa :=
+      edgeAction (cartesianDatum Z) (Y.obj.hom.app n) 0 i (Fin.zero_le i)
+        (Y.obj.left.map (firstVertex n).op ≫ a.hom.left) hYa :=
     edgeAction_congr _ _ hYa (liftDescentMap_base a n) (liftDescentMap_first a n)
   exact HZ.symm.trans (HC.trans (H.trans (congrArg (· ≫ a.hom.left) HY)))
 
@@ -1007,7 +1009,7 @@ lemma liftDescentMap_zero {X : SimplicialObject C} {Y Z : Cartesian X}
       rfl
     rw [h, op_id]
   have h (W : Cartesian X) :
-      W.1.left.map (firstVertex (Opposite.op ⦋0⦌)).op = 𝟙 (W.1.left.obj (Opposite.op ⦋0⦌)) := by
+      W.obj.left.map (firstVertex (Opposite.op ⦋0⦌)).op = 𝟙 (W.obj.left.obj (Opposite.op ⦋0⦌)) := by
     rw [hv, CategoryTheory.Functor.map_id]
   have H := liftDescentMap_first a (Opposite.op ⦋0⦌)
   rw [h, h, Category.comp_id] at H
@@ -1020,13 +1022,13 @@ noncomputable def liftDescentHom {X : SimplicialObject C} {Y Z : Cartesian X}
     { app := liftDescentMap a
       naturality := by
         intro n m f
-        apply (Z.2 (firstVertex m).op).hom_ext
+        apply (Z.property (firstVertex m).op).hom_ext
         · simp only [Category.assoc, map_vertex_comp, liftDescentMap_vertex]
           exact (Category.assoc _ _ _).symm.trans
             (congrArg (fun k => k ≫ a.hom.left)
-              (map_vertex_comp Y.1.left f (0 : Fin (m.unop.len + 1))))
-        · simp only [Category.assoc, liftDescentMap_base, Z.1.hom.naturality,
-            liftDescentMap_base_assoc, Y.1.hom.naturality] }
+              (map_vertex_comp Y.obj.left f (0 : Fin (m.unop.len + 1))))
+        · simp only [Category.assoc, liftDescentMap_base, Z.obj.hom.naturality,
+            liftDescentMap_base_assoc, Y.obj.hom.naturality] }
     (by ext n; exact liftDescentMap_base a n)⟩
 
 omit [HasPullbacks C] in
@@ -1036,7 +1038,7 @@ lemma cartesian_hom_ext {X : SimplicialObject C} {Y Z : Cartesian X} (a b : Y �
   apply ObjectProperty.hom_ext
   apply Over.OverMorphism.ext
   ext n
-  apply (Z.2 (firstVertex n).op).hom_ext
+  apply (Z.property (firstVertex n).op).hom_ext
   · rw [← a.hom.left.naturality, ← b.hom.left.naturality, h]
   · exact (congrArg (fun k ↦ k.app n) (Over.w a.hom)).trans
       (congrArg (fun k ↦ k.app n) (Over.w b.hom)).symm
@@ -1124,9 +1126,9 @@ noncomputable def reconstructionDatumIso {X : SimplicialObject C} (D : DescentDa
   apply (action_compatibility _ _ _ _ _).mpr
   intro T t v hv
   let Y := reconstructedCartesian D
-  let hp : IsPullback (Y.1.left.δ (1 : Fin 2))
-      (Y.1.hom.app (Opposite.op ⦋1⦌)) (Y.1.hom.app (Opposite.op ⦋0⦌))
-      (X.δ (1 : Fin 2)) := Y.2 (SimplexCategory.δ (1 : Fin 2)).op
+  let hp : IsPullback (Y.obj.left.δ (1 : Fin 2))
+      (Y.obj.hom.app (Opposite.op ⦋1⦌)) (Y.obj.hom.app (Opposite.op ⦋0⦌))
+      (X.δ (1 : Fin 2)) := Y.property (SimplexCategory.δ (1 : Fin 2)).op
   let y := hp.lift v t hv
   have hy : y ≫ reconstructionBase D (Opposite.op ⦋1⦌) = t := hp.lift_snd _ _ _
   have hyv : y ≫ reconstructionMap D (SimplexCategory.δ (1 : Fin 2)).op = v := hp.lift_fst _ _ _

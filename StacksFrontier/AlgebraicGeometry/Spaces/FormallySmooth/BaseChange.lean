@@ -150,21 +150,21 @@ public noncomputable def pullbackLiftEquiv
     {z : P' // rP z = x ∧ pH' z = y} ≃
       {f : F' // rF f = pF x ∧ a' f = b' y} where
   toFun z :=
-    ⟨pF' z.1, by rw [← hrPF z.1, z.2.1],
-      by rw [pullback_comm_apply pH' pF' b' a' hP' z.1, z.2.2]⟩
+    ⟨pF' z.val, by rw [← hrPF z.val, z.property.1],
+      by rw [pullback_comm_apply pH' pF' b' a' hP' z.val, z.property.2]⟩
   invFun f :=
-    ⟨pullbackLiftPoint pH' pF' b' a' hP' y f.1 f.2.2,
+    ⟨pullbackLiftPoint pH' pF' b' a' hP' y f.val f.property.2,
       ext_of_isPullback hP
         (by rw [hrPH, pullbackLiftPoint_fst, hxy])
-        (by rw [hrPF, pullbackLiftPoint_snd]; exact f.2.1),
-      pullbackLiftPoint_fst pH' pF' b' a' hP' y f.1 f.2.2⟩
+        (by rw [hrPF, pullbackLiftPoint_snd]; exact f.property.1),
+      pullbackLiftPoint_fst pH' pF' b' a' hP' y f.val f.property.2⟩
   left_inv z :=
-    have hc : a' (pF' z.1) = b' y :=
-      (pullback_comm_apply pH' pF' b' a' hP' z.1).trans (congrArg b' z.2.2)
+    have hc : a' (pF' z.val) = b' y :=
+      (pullback_comm_apply pH' pF' b' a' hP' z.val).trans (congrArg b' z.property.2)
     Subtype.ext (ext_of_isPullback hP'
-      ((pullbackLiftPoint_fst pH' pF' b' a' hP' y (pF' z.1) hc).trans z.2.2.symm)
-      (pullbackLiftPoint_snd pH' pF' b' a' hP' y (pF' z.1) hc))
-  right_inv f := Subtype.ext (pullbackLiftPoint_snd pH' pF' b' a' hP' y f.1 f.2.2)
+      ((pullbackLiftPoint_fst pH' pF' b' a' hP' y (pF' z.val) hc).trans z.property.2.symm)
+      (pullbackLiftPoint_snd pH' pF' b' a' hP' y (pF' z.val) hc))
+  right_inv f := Subtype.ext (pullbackLiftPoint_snd pH' pF' b' a' hP' y f.val f.property.2)
 
 end CategoryTheory.Limits.Types
 

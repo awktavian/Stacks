@@ -58,15 +58,15 @@ theorem eq_of_isIsomorphic_of_natural {𝒳 : Type*} [Category 𝒳]
     (p : 𝒳 ⥤ ArtinianLocalAlgCat.{u, u, u} Λ k) (G : FGModuleCat.{u} k ⥤ ModuleCat.{u + 1} k)
     (t : ∀ M : FGModuleCat.{u} k, p.Fiber ((squareZeroExtensionArtinian.{u, u, u} Λ k).obj M) →
       G.obj M)
-    (hnat : ∀ {M N : FGModuleCat.{u} k} (g : M ⟶ N) x y (a : x.1 ⟶ y.1),
+    (hnat : ∀ {M N : FGModuleCat.{u} k} (g : M ⟶ N) x y (a : x.val ⟶ y.val),
       p.IsHomLift ((squareZeroExtensionArtinian.{u, u, u} Λ k).map g) a → t N y = G.map g (t M x))
     (M : FGModuleCat.{u} k) (x x' : p.Fiber ((squareZeroExtensionArtinian.{u, u, u} Λ k).obj M))
     (h : IsIsomorphic x x') : t M x = t M x' := by
   obtain ⟨e⟩ := h
-  have hlift : p.IsHomLift ((squareZeroExtensionArtinian.{u, u, u} Λ k).map (𝟙 M)) e.hom.1 := by
+  have hlift : p.IsHomLift ((squareZeroExtensionArtinian.{u, u, u} Λ k).map (𝟙 M)) e.hom.val := by
     rw [CategoryTheory.Functor.map_id]
-    exact e.hom.2
-  rw [hnat (𝟙 M) x x' e.hom.1 hlift, CategoryTheory.Functor.map_id]
+    exact e.hom.property
+  rw [hnat (𝟙 M) x x' e.hom.val hlift, CategoryTheory.Functor.map_id]
   rfl
 
 /-- Let `P`, `P'` be square-zero extensions of `f⁻¹𝒪_Y` over `k` by `𝒪_X ⊗_k M` and `𝒪_X ⊗_k N`,
@@ -82,7 +82,7 @@ theorem pulledNaiveCotangentTransfer_extClass_of_hom {M N : FGModuleCat.{u} k} (
     (hred : θ ≫ P'.reduction = P.reduction)
     (hideal : ∀ (V : (TopologicalSpace.Opens X.carrier)ᵒᵖ) (z : ↥(kernelIdeal P.reduction.hom V)),
       P'.ideal.app V ⟨θ.hom.app V z, kernelIdeal_le_comap P.reduction.hom P'.reduction.hom
-        θ.hom (hom_of_comp_eq hred) V z.2⟩ =
+        θ.hom (hom_of_comp_eq hred) V z.property⟩ =
         (((schemeMorphismCoefficientSheafFunctor f pY).map g).val.app V).hom (P.ideal.app V z)) :
     haveI := P.reduction_surjective
     haveI := P'.reduction_surjective
@@ -138,7 +138,7 @@ theorem schemeMorphismObstructionPush_naturality {N : FGModuleCat.{u} k} (g : M 
     (x : (schemeDeformationCategoryProjection (Λ := Λ) (k := k) (Over.mk pY)).Fiber
       ((squareZeroExtensionArtinian.{u, u, u} Λ k).obj M))
     (y : (schemeDeformationCategoryProjection (Λ := Λ) (k := k) (Over.mk pY)).Fiber
-      ((squareZeroExtensionArtinian.{u, u, u} Λ k).obj N)) (a : x.1 ⟶ y.1)
+      ((squareZeroExtensionArtinian.{u, u, u} Λ k).obj N)) (a : x.val ⟶ y.val)
     (ha : (schemeDeformationCategoryProjection (Λ := Λ) (k := k) (Over.mk pY)).IsHomLift
       ((squareZeroExtensionArtinian.{u, u, u} Λ k).map g) a) :
     schemeMorphismObstructionPush f pY N y =

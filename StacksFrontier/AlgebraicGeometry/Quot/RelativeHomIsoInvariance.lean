@@ -52,8 +52,8 @@ theorem map_inv_map_hom_comp {C : Type*} {D : Type*} [Category* C] [Category* D]
 
 /-- Precomposition with the inverse image of an isomorphism of the source module, as an
 isomorphism of the two Hom sets over an algebraic space over `X`. -/
-def moduleHomOverSourceIso {F F₂ : Modules.{u, u} B S hS X.1 X.2} (a : F ≅ F₂)
-    (G : Modules.{u, u} B S hS X.1 X.2) (Z : Over X) :
+def moduleHomOverSourceIso {F F₂ : Modules.{u, u} B S hS X.obj X.property} (a : F ≅ F₂)
+    (G : Modules.{u, u} B S hS X.obj X.property) (Z : Over X) :
     moduleHomOverObj F G Z ≅ moduleHomOverObj F₂ G Z where
   hom := ↾fun α : (modulePullback B S hS Z.hom).obj F ⟶ (modulePullback B S hS Z.hom).obj G ↦
     (modulePullback B S hS Z.hom).map a.inv ≫ α
@@ -68,7 +68,8 @@ def moduleHomOverSourceIso {F F₂ : Modules.{u, u} B S hS X.1 X.2} (a : F ≅ F
 the algebraic spaces over `X`.**  Its naturality is the naturality of the comparison of iterated
 inverse images in the module. -/
 def moduleHomOverCongrSource (hc : ModulePushforwardCoherence B S hS)
-    {F F₂ : Modules.{u, u} B S hS X.1 X.2} (a : F ≅ F₂) (G : Modules.{u, u} B S hS X.1 X.2) :
+    {F F₂ : Modules.{u, u} B S hS X.obj X.property} (a : F ≅
+        F₂) (G : Modules.{u, u} B S hS X.obj X.property) :
     moduleHomOver hc F G ≅ moduleHomOver hc F₂ G :=
   NatIso.ofComponents (fun Z ↦ moduleHomOverSourceIso a G Z.unop)
     (fun {Z Z'} m ↦ ofHom_comp_eq_comp
@@ -100,7 +101,7 @@ namespace HomSituation
 `X'`, then `Hom(F, G)` is the relative Hom functor of `(X' ⟶ base, F', G')`. -/
 def homFunctorIsoOfIso (s : HomSituation B S hS) (hc : ModulePushforwardCoherence B S hS)
     (e : s.X ≅ X') (f' : X' ⟶ s.base) (hf : e.hom ≫ f' = s.f)
-    (F' G' : Modules.{u, u} B S hS X'.1 X'.2)
+    (F' G' : Modules.{u, u} B S hS X'.obj X'.property)
     (α : s.F ≅ (modulePullback B S hS e.hom).obj F')
     (β : s.G ≅ (modulePullback B S hS e.hom).obj G') :
     s.homFunctor hc ≅ (baseChangeOver f').op ⋙ moduleHomOver hc F' G' :=

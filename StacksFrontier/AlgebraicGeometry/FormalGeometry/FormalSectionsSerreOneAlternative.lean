@@ -91,7 +91,7 @@ public def opensOffVanishing : (complementZeroLocus A a : Scheme).Opens :=
 contain `I`. -/
 @[simp]
 public theorem mem_opensOffVanishing (x : (complementZeroLocus A a : Scheme)) :
-    x ∈ opensOffVanishing A I a ↔ ¬ I ≤ x.1.asIdeal :=
+    x ∈ opensOffVanishing A I a ↔ ¬ I ≤ x.val.asIdeal :=
   Iff.rfl
 
 /-- Condition (3)(a): the restriction of `F` to `U ∖ V(I)` satisfies Serre's
@@ -112,11 +112,11 @@ contain `I` and whose closure meets `V(I)` outside `V(𝔞)`; then every point `
 public def AssociatedPointsClosureDimensionBound [IsNoetherianRing A] : Prop :=
   ∀ x : (complementZeroLocus A a : Scheme),
     x ∈ Stacks.Divisors.associatedPoints F →
-    ¬ I ≤ x.1.asIdeal →
-    (∃ y : PrimeSpectrum A, x.1.asIdeal ≤ y.asIdeal ∧ I ≤ y.asIdeal ∧ ¬ a ≤ y.asIdeal) →
-    ∀ z : PrimeSpectrum A, x.1.asIdeal ≤ z.asIdeal → a ≤ z.asIdeal →
+    ¬ I ≤ x.val.asIdeal →
+    (∃ y : PrimeSpectrum A, x.val.asIdeal ≤ y.asIdeal ∧ I ≤ y.asIdeal ∧ ¬ a ≤ y.asIdeal) →
+    ∀ z : PrimeSpectrum A, x.val.asIdeal ≤ z.asIdeal → a ≤ z.asIdeal →
       ((cohomologicalDimension A I I.fg_of_isNoetherianRing + 1 : ℤ) : EInt) <
-        krullDimToEInt (closureLocalDimension A x.1 z)
+        krullDimToEInt (closureLocalDimension A x.val z)
 
 /-- The hypotheses of the algebraization of formal sections: for ideals `I ⊆ 𝔞` of a Noetherian
 ring `A` and a coherent module `F` on `U = Spec(A) ∖ V(𝔞)`, the ring is `I`-adically complete and

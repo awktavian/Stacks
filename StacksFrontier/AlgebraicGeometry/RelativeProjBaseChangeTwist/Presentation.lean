@@ -87,13 +87,13 @@ instance gradedRingSituation (U : S.Opens) :
 
 /-- The graded-ring comparison of the two substrates' sections over an affine open. -/
 def chartHom (U : S.AffineZariskiSite) :
-    (A.toGradedAlgebra).grading U →+*ᵍ (situation A).sectionRingGrading (siteAffineOpen U).1 :=
+    (A.toGradedAlgebra).grading U →+*ᵍ (situation A).sectionRingGrading (siteAffineOpen U).val :=
   situationSectionGradedHom (algebra A) (isCommutative A) (vanishesInNegativeDegrees A)
     A.isQuasicoherent U.toOpens
 
 /-- The inverse graded-ring comparison. -/
 def chartInv (U : S.AffineZariskiSite) :
-    (situation A).sectionRingGrading (siteAffineOpen U).1 →+*ᵍ (A.toGradedAlgebra).grading U :=
+    (situation A).sectionRingGrading (siteAffineOpen U).val →+*ᵍ (A.toGradedAlgebra).grading U :=
   situationSectionGradedInv (algebra A) (isCommutative A) (vanishesInNegativeDegrees A)
     A.isQuasicoherent U.toOpens
 
@@ -106,7 +106,7 @@ theorem chartInv_comp_chartHom (U : S.AffineZariskiSite) :
 /-- `chartInv` is a right inverse of `chartHom`. -/
 theorem chartHom_comp_chartInv (U : S.AffineZariskiSite) :
     (chartHom A U).comp (chartInv A U) =
-      GradedRingHom.id ((situation A).sectionRingGrading (siteAffineOpen U).1) :=
+      GradedRingHom.id ((situation A).sectionRingGrading (siteAffineOpen U).val) :=
   situationSectionGradedHom_comp_inv (algebra A) (isCommutative A)
     (vanishesInNegativeDegrees A) A.isQuasicoherent U.toOpens
 
@@ -152,7 +152,7 @@ theorem presentationIso_hom_toBase :
 theorem irrelevant_le_map_chartInv (U : S.AffineZariskiSite) :
     HomogeneousIdeal.irrelevant ((A.toGradedAlgebra).grading U) ≤
       (HomogeneousIdeal.irrelevant ((situation A).sectionRingGrading
-        (siteAffineOpen U).1)).map (chartInv A U) :=
+        (siteAffineOpen U).val)).map (chartInv A U) :=
   Stacks.RelativeProj.irrelevant_le_map_of_comp_eq_id _ _ (chartInv_comp_chartHom A U)
 
 /-- **The comparison on the charts** is `Proj.map` of the inverse graded comparison. -/
@@ -165,7 +165,7 @@ theorem chart_presentationIso_hom (U : S.AffineZariskiSite) :
 
 /-- The comparison of the irrelevant ideals that `Proj.map` of the comparison asks for. -/
 theorem irrelevant_le_map_chartHom (U : S.AffineZariskiSite) :
-    HomogeneousIdeal.irrelevant ((situation A).sectionRingGrading (siteAffineOpen U).1) ≤
+    HomogeneousIdeal.irrelevant ((situation A).sectionRingGrading (siteAffineOpen U).val) ≤
       (HomogeneousIdeal.irrelevant ((A.toGradedAlgebra).grading U)).map (chartHom A U) :=
   Stacks.RelativeProj.irrelevant_le_map_of_comp_eq_id _ _ (chartHom_comp_chartInv A U)
 

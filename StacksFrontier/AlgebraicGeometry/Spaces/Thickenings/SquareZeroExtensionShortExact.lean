@@ -54,16 +54,16 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The extension sheaf `𝒜` of a square-zero extension of the structure sheaf, with
 commutativity of its rings of sections forgotten. -/
 abbrev SquareZeroExtension.extensionRingSheaf :
-    Sheaf (SmallEtale.topology B S hS X.1) RingCat.{u} :=
+    Sheaf (SmallEtale.topology B S hS X.obj) RingCat.{u} :=
   letI := Stacks.hasSheafCompose_forget₂_commRingCat.{u, u, u + 1}
-    (SmallEtale.topology B S hS X.1)
-  (sheafCompose (SmallEtale.topology B S hS X.1) (forget₂ CommRingCat.{u} RingCat.{u})).obj E.A
+    (SmallEtale.topology B S hS X.obj)
+  (sheafCompose (SmallEtale.topology B S hS X.obj) (forget₂ CommRingCat.{u} RingCat.{u})).obj E.A
 
 /-- The extension sheaf `𝒜` of a square-zero extension of the structure sheaf, read as a sheaf
 of abelian groups on the small étale site of `X`: the sheaf of rings `𝒜` regarded as a module
 over itself. -/
 abbrev SquareZeroExtension.extensionAddSheaf :
-    Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u} :=
+    Sheaf (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u} :=
   (SheafOfModules.toSheaf (SquareZeroExtension.extensionRingSheaf B S hS E)).obj
     (SheafOfModules.unit (SquareZeroExtension.extensionRingSheaf B S hS E))
 
@@ -81,7 +81,7 @@ def SquareZeroExtension.idealToExtension :
         exact E.naturality m x }
 
 /-- On sections the inclusion `ℐ ⟶ 𝒜` is the field `ι`. -/
-theorem SquareZeroExtension.idealToExtension_app (U : (SmallEtale B S hS X.1)ᵒᵖ)
+theorem SquareZeroExtension.idealToExtension_app (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (x : E.I.val.obj U) :
     (SquareZeroExtension.idealToExtension B S hS E).hom.app U x = E.ι U x := rfl
 
@@ -96,7 +96,7 @@ def SquareZeroExtension.extensionToStructure :
         exact congrArg (fun k : E.A.obj.obj U ⟶ _ ↦ k.hom a) (E.π.hom.naturality m) }
 
 /-- On sections the reduction `𝒜 ⟶ 𝒪_X` is the field `π`. -/
-theorem SquareZeroExtension.extensionToStructure_app (U : (SmallEtale B S hS X.1)ᵒᵖ)
+theorem SquareZeroExtension.extensionToStructure_app (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (a : E.A.obj.obj U) :
     (SquareZeroExtension.extensionToStructure B S hS E).hom.app U a =
       (E.π.hom.app U).hom a := rfl
@@ -106,11 +106,11 @@ surjective. -/
 theorem SquareZeroExtension.locallySurjective_extensionToStructure :
     Sheaf.IsLocallySurjective (SquareZeroExtension.extensionToStructure B S hS E) :=
   let := E.locallySurjective_π
-  ⟨fun s ↦ Presheaf.imageSieve_mem (SmallEtale.topology B S hS X.1) E.π.hom s⟩
+  ⟨fun s ↦ Presheaf.imageSieve_mem (SmallEtale.topology B S hS X.obj) E.π.hom s⟩
 
 /-- The inclusion of the square-zero ideal is injective on the sections over every object of the
 small étale site. -/
-theorem SquareZeroExtension.injective_ι (U : (SmallEtale B S hS X.1)ᵒᵖ) :
+theorem SquareZeroExtension.injective_ι (U : (SmallEtale B S hS X.obj)ᵒᵖ) :
     Function.Injective (E.ι U) := by
   intro x y hxy
   obtain ⟨z, -, hz⟩ := E.exact_kernel U (E.ι U y) (E.mem_kernel U y)
@@ -121,7 +121,7 @@ theorem SquareZeroExtension.injective_ι (U : (SmallEtale B S hS X.1)ᵒᵖ) :
 /-- The sequence `0 ⟶ ℐ ⟶ 𝒜 ⟶ 𝒪_X ⟶ 0` of a square-zero extension of the structure sheaf, as
 a short complex of sheaves of abelian groups on the small étale site of `X`. -/
 def SquareZeroExtension.shortComplex :
-    ShortComplex (Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u}) :=
+    ShortComplex (Sheaf (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u}) :=
   ShortComplex.mk (SquareZeroExtension.idealToExtension B S hS E)
     (SquareZeroExtension.extensionToStructure B S hS E) <| by
     refine ObjectProperty.hom_ext _ ?_
@@ -142,7 +142,7 @@ private theorem congr_hom_app_apply {C : Type*} [Category C] {J : GrothendieckTo
 /-- The canonical map from `ℐ` to the categorical kernel of `𝒜 ⟶ 𝒪_X` is surjective on the
 sections over every object of the small étale site. -/
 theorem SquareZeroExtension.surjective_kernelLift_shortComplex_app
-    (U : (SmallEtale B S hS X.1)ᵒᵖ) :
+    (U : (SmallEtale B S hS X.obj)ᵒᵖ) :
     Function.Surjective ((kernel.lift (SquareZeroExtension.shortComplex B S hS E).g
       (SquareZeroExtension.shortComplex B S hS E).f
       (SquareZeroExtension.shortComplex B S hS E).zero).hom.app U) := by
@@ -180,10 +180,10 @@ theorem SquareZeroExtension.shortComplex_shortExact :
 
 /-- Over an object of the small étale site with affine underlying scheme, the reduction
 `𝒜 ⟶ 𝒪_X` of a square-zero extension of the structure sheaf is surjective on sections. -/
-theorem SquareZeroExtension.surjective_π_app_of_isAffine (W : SmallEtale B S hS X.1)
-    (hW : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj W)) :
+theorem SquareZeroExtension.surjective_π_app_of_isAffine (W : SmallEtale B S hS X.obj)
+    (hW : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj W)) :
     Function.Surjective (E.π.hom.app (op W)).hom :=
-  surjective_app_of_shortExact_of_isQuasicoherentOnSite (hF := X.2) E.quasicoherent
+  surjective_app_of_shortExact_of_isQuasicoherentOnSite (hF := X.property) E.quasicoherent
     (SquareZeroExtension.shortComplex B S hS E)
     (SquareZeroExtension.shortComplex_shortExact B S hS E) rfl W hW
 

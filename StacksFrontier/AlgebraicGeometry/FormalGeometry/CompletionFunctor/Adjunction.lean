@@ -59,7 +59,7 @@ public theorem idealPower_smul_sections_eq_bot_of_idealPowerMultiple_eq_bot {X :
   refine le_antisymm ?_ bot_le
   have hgen := (idealPowerMultiple_le_iff I n N (idealPowerMultiple I n N)).mp le_rfl U
   rw [hN] at hgen
-  exact hgen.trans (le_of_eq (SheafOfModules.Submodule.bot_obj N (op U.1)))
+  exact hgen.trans (le_of_eq (SheafOfModules.Submodule.bot_obj N (op U.val)))
 
 /-- A morphism whose target has vanishing `I ^ n`-multiple kills the subsheaf `I ^ n` of its
 source, hence factors through the quotient by it. -/

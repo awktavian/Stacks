@@ -117,7 +117,7 @@ private theorem exists_finite_proper_intermediate
   have hC : C ≠ ⊥ := fun hC => by
     obtain ⟨a, ha⟩ := Algebra.mem_bot.1
       (show b ∈ (⊥ : Subalgebra A B) from hC ▸ Algebra.self_mem_adjoin_singleton A b)
-    exact hb (ha ▸ a.2)
+    exact hb (ha ▸ a.property)
   exact ⟨C, Algebra.finite_adjoin_simple_of_isIntegral
     ((algebraMap_isIntegral_iff.mpr
       (universalHomeomorphism_algebra_isIntegral (A := A) (B := B))) b), hC,
@@ -279,8 +279,8 @@ private lemma mem_range_algebraMap_of_mem_map_of_le_range
     rw [← IsScalarTower.algebraMap_apply A C S, ← IsScalarTower.algebraMap_apply A R S]
   obtain ⟨w, hxd⟩ :=
     (IsLocalization.mem_map_algebraMap_iff (M.map (algebraMap A C)) S).mp hx
-  obtain ⟨a, haM, hda⟩ := Submonoid.mem_map.mp w.2.2
-  obtain ⟨a₀, ha₀⟩ := hJrange _ w.1.2
+  obtain ⟨a, haM, hda⟩ := Submonoid.mem_map.mp w.2.property
+  obtain ⟨a₀, ha₀⟩ := hJrange _ w.1.property
   have hnum : algebraMap C S (w.1 : C) = algebraMap R S (algebraMap A R a₀) := by
     rw [← ha₀, htower]
   have hden : algebraMap C S (w.2 : C) = algebraMap R S (algebraMap A R a) := by

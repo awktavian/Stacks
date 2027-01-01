@@ -55,18 +55,18 @@ affine opens — with the same generators. -/
 public theorem isFiniteTypeOnAffine_restrictScalars {X : Scheme.{u}}
     {P B : SheafOfModules.GradedAlgebra.{u, u} X.ringCatSheaf}
     (φ : SheafOfModules.GradedAlgebra.UnitalHom P B)
-    (hφ : ∀ (U : X.affineOpens) (i : ℤ) (b : (B.piece i).val.obj (op U.1)),
-      ∃ a : (P.piece i).val.obj (op U.1), (φ.app i).val.app (op U.1) a = b)
+    (hφ : ∀ (U : X.affineOpens) (i : ℤ) (b : (B.piece i).val.obj (op U.val)),
+      ∃ a : (P.piece i).val.obj (op U.val), (φ.app i).val.app (op U.val) a = b)
     (M : SheafOfModules.GradedModule B) (hft : IsFiniteTypeOnAffine M) :
     IsFiniteTypeOnAffine (M.restrictScalars φ) := by
   intro U
   obtain ⟨G, hG⟩ := hft U
   refine ⟨G, fun n => ?_⟩
-  show AddSubgroup.closure
-      { t : (M.piece n).val.obj (op U.1) |
-        ∃ s : Σ d : ℤ, (M.piece d).val.obj (op U.1), s ∈ G ∧
-          ∃ (m : ℤ) (a : (P.piece m).val.obj (op U.1)) (h : s.1 + m = n),
-            t = h ▸ M.smul s.1 m (op U.1) s.2 ((φ.app m).val.app (op U.1) a) } = ⊤
+  change AddSubgroup.closure
+      { t : (M.piece n).val.obj (op U.val) |
+        ∃ s : Σ d : ℤ, (M.piece d).val.obj (op U.val), s ∈ G ∧
+          ∃ (m : ℤ) (a : (P.piece m).val.obj (op U.val)) (h : s.1 + m = n),
+            t = h ▸ M.smul s.1 m (op U.val) s.2 ((φ.app m).val.app (op U.val) a) } = ⊤
   refine eq_top_iff.2 (le_trans (hG n).ge (AddSubgroup.closure_mono ?_))
   rintro t ⟨s, hsG, m, b, h, rfl⟩
   obtain ⟨a, ha⟩ := hφ U m b

@@ -84,9 +84,9 @@ private lemma exists_finite_localization {R k : Type*} [CommRing R] [Field k]
 /-- A morphism from the spectrum of a field factors through an affine open of the target as the
 spectrum of the induced map on coordinate rings. -/
 private lemma specMap_appLE_fromSpec {k : Type u} [Field k] {S : Scheme.{u}}
-    (f : Spec (.of k) ⟶ S) (U : S.affineOpens) (hU : ⊤ ≤ f ⁻¹ᵁ U.1) :
-    Spec.map (f.appLE U ⊤ hU ≫ (Scheme.ΓSpecIso (.of k)).hom) ≫ U.2.fromSpec = f := by
-  rw [Spec.map_comp, Category.assoc, U.2.SpecMap_appLE_fromSpec f (isAffineOpen_top _),
+    (f : Spec (.of k) ⟶ S) (U : S.affineOpens) (hU : ⊤ ≤ f ⁻¹ᵁ U.val) :
+    Spec.map (f.appLE U ⊤ hU ≫ (Scheme.ΓSpecIso (.of k)).hom) ≫ U.property.fromSpec = f := by
+  rw [Spec.map_comp, Category.assoc, U.property.SpecMap_appLE_fromSpec f (isAffineOpen_top _),
     IsAffineOpen.fromSpec_top, Scheme.isoSpec_Spec]
   simp
 
@@ -139,13 +139,13 @@ theorem finiteType_specField_tfae {k : Type u} [Field k] {S : Scheme.{u}}
       LocallyOfFiniteType f ∧ QuasiCompact f,
       LocallyOfFiniteType f,
       ∃ (U : S.affineOpens)
-          (hU : (⊤ : (Spec (.of k)).Opens) ≤ f ⁻¹ᵁ U.1),
+          (hU : (⊤ : (Spec (.of k)).Opens) ≤ f ⁻¹ᵁ U.val),
         ((f.appLE U ⊤ hU) ≫ (Scheme.ΓSpecIso (.of k)).hom).hom.Finite,
       ∃ (U : S.affineOpens)
-          (_hU : (⊤ : (Spec (.of k)).Opens) ≤ f ⁻¹ᵁ U.1)
-          (x : U.1),
+          (_hU : (⊤ : (Spec (.of k)).Opens) ≤ f ⁻¹ᵁ U.val)
+          (x : U.val),
         (x : S) = ((Scheme.SpecToEquivOfField k S) f).1 ∧
-          IsClosed ({x} : Set U.1) ∧
+          IsClosed ({x} : Set U.val) ∧
           letI := ((Scheme.SpecToEquivOfField k S) f).2.hom.toAlgebra
           Module.Finite (S.residueField ((Scheme.SpecToEquivOfField k S) f).1) k] := by
   tfae_have 1 ↔ 2 :=
@@ -183,7 +183,7 @@ theorem finiteType_specField_tfae {k : Type u} [Field k] {S : Scheme.{u}}
     rw [f.map_appLE_assoc]
   tfae_have 3 → 2 := by
     rintro ⟨U, hU, hf⟩
-    have hUaff : IsAffineOpen (U.1 : S.Opens) := U.2
+    have hUaff : IsAffineOpen (U.val : S.Opens) := U.property
     have : IsFinite (Spec.map (f.appLE U ⊤ hU ≫ (Scheme.ΓSpecIso (.of k)).hom)) :=
       (IsFinite.SpecMap_iff _).mpr hf
     have : IsOpenImmersion hUaff.fromSpec := hUaff.isOpenImmersion_fromSpec
@@ -191,29 +191,29 @@ theorem finiteType_specField_tfae {k : Type u} [Field k] {S : Scheme.{u}}
   tfae_have 3 ↔ 4 := by
     constructor
     · rintro ⟨U, hU, hf⟩
-      have hUaff : IsAffineOpen (U.1 : S.Opens) := U.2
+      have hUaff : IsAffineOpen (U.val : S.Opens) := U.property
       let φ := f.appLE U ⊤ hU ≫ (Scheme.ΓSpecIso (.of k)).hom
       let g := Spec.map φ ≫ hUaff.isoSpec.inv
-      have hgf : g ≫ U.1.ι = f := by
+      have hgf : g ≫ U.val.ι = f := by
         dsimp only [g]; rw [Category.assoc, IsAffineOpen.isoSpec_inv_ι]
         exact specMap_appLE_fromSpec f U hU
       have : IsFinite (Spec.map φ) := (IsFinite.SpecMap_iff _).mpr hf
-      obtain ⟨hc, he⟩ := (finite_iff_closed_and_finite_residue f g U.1.ι hgf).mp inferInstance
+      obtain ⟨hc, he⟩ := (finite_iff_closed_and_finite_residue f g U.val.ι hgf).mp inferInstance
       exact ⟨U, hU, g (IsLocalRing.closedPoint k),
         congrArg (fun t : Spec (.of k) ⟶ S => t (IsLocalRing.closedPoint k)) hgf, hc, he⟩
     · rintro ⟨U, hU, x, hx, hc, he⟩
-      have hUaff : IsAffineOpen (U.1 : S.Opens) := U.2
+      have hUaff : IsAffineOpen (U.val : S.Opens) := U.property
       let φ := f.appLE U ⊤ hU ≫ (Scheme.ΓSpecIso (.of k)).hom
       let g := Spec.map φ ≫ hUaff.isoSpec.inv
-      have hgf : g ≫ U.1.ι = f := by
+      have hgf : g ≫ U.val.ι = f := by
         dsimp only [g]; rw [Category.assoc, IsAffineOpen.isoSpec_inv_ι]
         exact specMap_appLE_fromSpec f U hU
       have hpoint : g (IsLocalRing.closedPoint k) = x := by
         apply Subtype.ext
-        change (g ≫ U.1.ι) (IsLocalRing.closedPoint k) = x.1
+        change (g ≫ U.val.ι) (IsLocalRing.closedPoint k) = x.val
         rw [hgf, hx]; rfl
       have hg : IsFinite g :=
-        (finite_iff_closed_and_finite_residue f g U.1.ι hgf).mpr ⟨hpoint.symm ▸ hc, he⟩
+        (finite_iff_closed_and_finite_residue f g U.val.ι hgf).mpr ⟨hpoint.symm ▸ hc, he⟩
       exact ⟨U, hU, (IsFinite.SpecMap_iff φ).mp (IsFinite.of_comp (Spec.map φ) hUaff.isoSpec.inv)⟩
   tfae_finish
 

@@ -216,7 +216,7 @@ public theorem sum_res_mul {V : Opens X.carrier} {S : Finset ℤ} (h : E.IsSplit
 public theorem eq_of_res_mul_eq {U : Opens X.carrier} {s t : X.presheaf.obj (op U)}
     (h : ∀ n, globalRes (E.e n) U * s = globalRes (E.e n) U * t) : s = t := by
   classical
-  choose V S hxV hV using fun x : U => E.exists_isSplitOn x.1
+  choose V S hxV hV using fun x : U => E.exists_isSplitOn x.val
   refine presheaf_eq_of_locally_eq (fun x : U => U ⊓ V x)
     U (fun x => homOfLE inf_le_left) (fun x hx => Opens.mem_iSup.mpr ⟨⟨x, hx⟩, hx, hxV _⟩) s t
     fun x => ?_
@@ -233,12 +233,12 @@ public abbrev Corner (n : ℤ) (U : Opens X.carrier) : Type u := (E.idem_res n U
 
 /-- A section of the `n`-th corner over `U` is fixed by multiplication by `e_n`. -/
 public theorem mem_corner (n : ℤ) {U : Opens X.carrier} (a : E.Corner n U) :
-    globalRes (E.e n) U * a.1 = a.1 :=
-  (mem_corner_iff_of_comm (E.idem_res n U)).mp a.2
+    globalRes (E.e n) U * a.val = a.val :=
+  (mem_corner_iff_of_comm (E.idem_res n U)).mp a.property
 
 /-- Where `e_n` vanishes, so does its corner. -/
 public theorem corner_val_eq_zero {n : ℤ} {U : Opens X.carrier} (h : globalRes (E.e n) U = 0)
-    (a : E.Corner n U) : a.1 = 0 :=
+    (a : E.Corner n U) : a.val = 0 :=
   (E.mem_corner n a).symm.trans (by simp only [h, zero_mul])
 
 /-- The element `e_n s` of the corner, for a section `s` of `𝒪_X`. -/
@@ -248,45 +248,45 @@ public def toCorner (n : ℤ) {U : Opens X.carrier} (s : X.presheaf.obj (op U)) 
 
 /-- The underlying section of `toCorner n s` is `e_n s`. -/
 public theorem toCorner_val (n : ℤ) {U : Opens X.carrier} (s : X.presheaf.obj (op U)) :
-    (E.toCorner n s).1 = globalRes (E.e n) U * s := rfl
+    (E.toCorner n s).val = globalRes (E.e n) U * s := rfl
 
 /-- The unit of the corner ring of an idempotent `e` is `e`. -/
 public theorem corner_one_val {R : Type*} [CommRing R] {e : R} (he : IsIdempotentElem e) :
-    (1 : he.Corner).1 = e := rfl
+    (1 : he.Corner).val = e := rfl
 
 /-- Multiplication in a corner ring is multiplication in the ambient ring. -/
 public theorem corner_mul_val {R : Type*} [CommRing R] {e : R} {he : IsIdempotentElem e}
-    (a b : he.Corner) : (a * b).1 = a.1 * b.1 := rfl
+    (a b : he.Corner) : (a * b).val = a.val * b.val := rfl
 
 /-- Addition in a corner ring is addition in the ambient ring. -/
 public theorem corner_add_val {R : Type*} [CommRing R] {e : R} {he : IsIdempotentElem e}
-    (a b : he.Corner) : (a + b).1 = a.1 + b.1 := rfl
+    (a b : he.Corner) : (a + b).val = a.val + b.val := rfl
 
 /-- The zero of a corner ring is the zero of the ambient ring. -/
 public theorem corner_zero_val {R : Type*} [CommRing R] {e : R} (he : IsIdempotentElem e) :
-    (0 : he.Corner).1 = 0 := rfl
+    (0 : he.Corner).val = 0 := rfl
 
 /-- Two elements of a corner ring are equal when their underlying elements are. -/
 public theorem corner_ext {R : Type*} [CommRing R] {e : R} {he : IsIdempotentElem e}
-    {a b : he.Corner} (h : a.1 = b.1) : a = b := Subtype.ext h
+    {a b : he.Corner} (h : a.val = b.val) : a = b := Subtype.ext h
 
 /-- Two sections of the `n`-th corner over `U` are equal when their underlying sections are. -/
-public theorem Corner.ext {n : ℤ} {U : Opens X.carrier} {a b : E.Corner n U} (h : a.1 = b.1) :
+public theorem Corner.ext {n : ℤ} {U : Opens X.carrier} {a b : E.Corner n U} (h : a.val = b.val) :
     a = b := Subtype.ext h
 
 /-- Restriction of sections of the corner rings. -/
 public def cornerMap (n : ℤ) {U V : Opens X.carrier} (f : op U ⟶ op V) :
     E.Corner n U →+* E.Corner n V where
-  toFun a := ⟨X.presheaf.map f a.1, (mem_corner_iff_of_comm (E.idem_res n V)).mpr (by
+  toFun a := ⟨X.presheaf.map f a.val, (mem_corner_iff_of_comm (E.idem_res n V)).mpr (by
     rw [← map_globalRes (E.e n) f, ← map_mul, E.mem_corner n a])⟩
   map_one' := Corner.ext E (map_globalRes (E.e n) f)
-  map_mul' a b := Corner.ext E (map_mul _ a.1 b.1)
+  map_mul' a b := Corner.ext E (map_mul _ a.val b.val)
   map_zero' := Corner.ext E (map_zero (X.presheaf.map f).hom)
-  map_add' a b := Corner.ext E (map_add _ a.1 b.1)
+  map_add' a b := Corner.ext E (map_add _ a.val b.val)
 
 /-- The underlying section of a restricted corner section is the restriction in `𝒪_X`. -/
 public theorem cornerMap_val (n : ℤ) {U V : Opens X.carrier} (f : op U ⟶ op V)
-    (a : E.Corner n U) : (E.cornerMap n f a).1 = X.presheaf.map f a.1 := rfl
+    (a : E.Corner n U) : (E.cornerMap n f a).val = X.presheaf.map f a.val := rfl
 
 /-- The presheaf of corner rings `U ↦ e_n 𝒪_X(U)`. -/
 public def factorPresheaf (n : ℤ) : (Opens X.carrier)ᵒᵖ ⥤ CommRingCat.{u} where
@@ -294,22 +294,22 @@ public def factorPresheaf (n : ℤ) : (Opens X.carrier)ᵒᵖ ⥤ CommRingCat.{u
   map f := CommRingCat.ofHom (E.cornerMap n f)
   map_id U := by
     ext a
-    exact Corner.ext E (ConcreteCategory.congr_hom (X.presheaf.map_id U) a.1)
+    exact Corner.ext E (ConcreteCategory.congr_hom (X.presheaf.map_id U) a.val)
   map_comp f g := by
     ext a
-    exact Corner.ext E (ConcreteCategory.congr_hom (X.presheaf.map_comp f g) a.1)
+    exact Corner.ext E (ConcreteCategory.congr_hom (X.presheaf.map_comp f g) a.val)
 
 /-- The restriction maps of `factorPresheaf n` are those of `𝒪_X` on underlying sections. -/
 public theorem factorPresheaf_map_val (n : ℤ) {U V : (Opens X.carrier)ᵒᵖ} (f : U ⟶ V)
     (a : E.Corner n U.unop) :
-    ((E.factorPresheaf n).map f a).1 = X.presheaf.map f a.1 := rfl
+    ((E.factorPresheaf n).map f a).val = X.presheaf.map f a.val := rfl
 
 /-- The presheaf of corner rings is a sheaf: a compatible family of sections of the corners glues
 in `𝒪_X`, and the gluing lies in the corner because that is checked on the covering. -/
 public theorem isSheaf_factorPresheaf (n : ℤ) :
     TopCat.Presheaf.IsSheaf (E.factorPresheaf n) := by
   refine (TopCat.Presheaf.isSheaf_iff_isSheafUniqueGluing _).mpr fun ι U sf hsf => ?_
-  have hc : TopCat.Presheaf.IsCompatible X.presheaf U fun i => (sf i).1 :=
+  have hc : TopCat.Presheaf.IsCompatible X.presheaf U fun i => (sf i).val :=
     fun i j => congrArg Subtype.val (hsf i j)
   obtain ⟨s, hs, hsu⟩ := presheaf_existsUnique_gluing U (iSup U) (fun i => Opens.leSupr U i)
     le_rfl _ hc
@@ -319,7 +319,7 @@ public theorem isSheaf_factorPresheaf (n : ℤ) :
     rw [map_mul, map_globalRes, hs i]
     exact E.mem_corner n (sf i)
   refine ⟨⟨s, (mem_corner_iff_of_comm (E.idem_res n _)).mpr hmem⟩, fun i => Corner.ext E (hs i),
-    fun t ht => Corner.ext E (hsu t.1 fun i => congrArg Subtype.val (ht i))⟩
+    fun t ht => Corner.ext E (hsu t.val fun i => congrArg Subtype.val (ht i))⟩
 
 /-- **The `n`-th factor**: the sheaf of corner rings `U ↦ e_n 𝒪_X(U)`. -/
 public def factor (n : ℤ) : Sheaf (Opens.grothendieckTopology X.carrier) CommRingCat.{u} :=
@@ -341,7 +341,7 @@ public def toCornerHom (n : ℤ) (U : Opens X.carrier) : X.presheaf.obj (op U) �
 
 /-- The underlying section of `toCornerHom n U s` is `e_n s`. -/
 public theorem toCornerHom_val (n : ℤ) (U : Opens X.carrier) (s : X.presheaf.obj (op U)) :
-    (E.toCornerHom n U s).1 = globalRes (E.e n) U * s := rfl
+    (E.toCornerHom n U s).val = globalRes (E.e n) U * s := rfl
 
 /-- The projection `𝒪_X ⟶ 𝒪_n` onto the `n`-th factor, as a morphism of sheaves of rings. -/
 public def proj (n : ℤ) :
@@ -354,12 +354,12 @@ public def proj (n : ℤ) :
 
 /-- On sections over `U`, the projection onto the `n`-th factor is `s ↦ e_n s`. -/
 public theorem proj_app_val (n : ℤ) (U : (Opens X.carrier)ᵒᵖ) (s : X.presheaf.obj U) :
-    ((E.proj n).hom.app U s).1 = globalRes (E.e n) U.unop * s := rfl
+    ((E.proj n).hom.app U s).val = globalRes (E.e n) U.unop * s := rfl
 
 /-- A section of `𝒪_X` over an open set on which only the idempotents in `S` survive is the sum
 of the inclusions of its components. -/
 public theorem eq_sum_of_isSplitOn {V : Opens X.carrier} {S : Finset ℤ} (h : E.IsSplitOn V S)
-    (s : X.presheaf.obj (op V)) : s = ∑ n ∈ S, (E.toCorner n s).1 :=
+    (s : X.presheaf.obj (op V)) : s = ∑ n ∈ S, (E.toCorner n s).val :=
   (E.sum_res_mul h s).symm
 
 /-- **The sections of `𝒪_X` are the products of the sections of the factors**: the projections
@@ -371,23 +371,23 @@ public def productPresentation :
   injective U s t h := E.eq_of_res_mul_eq fun n => congrArg Subtype.val (h n)
   surjective U a := by
     classical
-    choose V S hxV hV using fun x : U.unop => E.exists_isSplitOn x.1
+    choose V S hxV hV using fun x : U.unop => E.exists_isSplitOn x.val
     let W : U.unop → Opens X.carrier := fun x => U.unop ⊓ V x
     have hW : ∀ x, E.IsSplitOn (W x) (S x) := fun x => (hV x).mono E inf_le_right
     let ι : ∀ x, W x ⟶ U.unop := fun x => homOfLE inf_le_left
     -- the local candidates
     let sf : ∀ x, X.presheaf.obj (op (W x)) := fun x =>
-      ∑ n ∈ S x, X.presheaf.map (ι x).op (a n).1
+      ∑ n ∈ S x, X.presheaf.map (ι x).op (a n).val
     -- the components of a local candidate
     have hcomp : ∀ x (m : ℤ) {Y : Opens X.carrier} (j : Y ⟶ W x),
         globalRes (E.e m) Y * X.presheaf.map j.op (sf x) =
-          X.presheaf.map (j ≫ ι x).op (a m).1 := by
+          X.presheaf.map (j ≫ ι x).op (a m).val := by
       intro x m Y j
       have hsY : E.IsSplitOn Y (S x) := (hW x).mono E j.le
       rw [map_sum, Finset.mul_sum]
       simp_rw [← ConcreteCategory.comp_apply, ← X.presheaf.map_comp, ← op_comp]
-      have hterm : ∀ n, globalRes (E.e m) Y * X.presheaf.map (j ≫ ι x).op (a n).1 =
-          if n = m then X.presheaf.map (j ≫ ι x).op (a m).1 else 0 := by
+      have hterm : ∀ n, globalRes (E.e m) Y * X.presheaf.map (j ≫ ι x).op (a n).val =
+          if n = m then X.presheaf.map (j ≫ ι x).op (a m).val else 0 := by
         intro n
         have han := E.mem_corner n (a n)
         split_ifs with hnm
@@ -453,12 +453,12 @@ acts as the identity. -/
 public abbrev cornerModuleStruct (U : (Opens X.carrier)ᵒᵖ) :
     Module ((Stacks.SheafOfModules.Tensor.ringSheaf (E.factor n)).obj.obj U)
       (F.val.presheaf.obj U) where
-  smul c m := ringSec (U := U) c.1 • modSec m
+  smul c m := ringSec (U := U) c.val • modSec m
   one_smul m := hF U m
-  mul_smul a b m := mul_smul (ringSec (U := U) a.1) (ringSec (U := U) b.1) (modSec m)
-  smul_zero a := smul_zero (A := F.val.obj U) (ringSec (U := U) a.1)
-  smul_add a m m' := smul_add (ringSec (U := U) a.1) (modSec m) (modSec m')
-  add_smul a b m := add_smul (ringSec (U := U) a.1) (ringSec (U := U) b.1) (modSec m)
+  mul_smul a b m := mul_smul (ringSec (U := U) a.val) (ringSec (U := U) b.val) (modSec m)
+  smul_zero a := smul_zero (A := F.val.obj U) (ringSec (U := U) a.val)
+  smul_add a m m' := smul_add (ringSec (U := U) a.val) (modSec m) (modSec m')
+  add_smul a b m := add_smul (ringSec (U := U) a.val) (ringSec (U := U) b.val) (modSec m)
   zero_smul m := zero_smul _ (modSec m)
 
 /-- **A module on which `e_n` acts as the identity, as a module over the `n`-th factor.** -/
@@ -466,7 +466,7 @@ public def factorModule :
     SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf (E.factor n)) :=
   letI := cornerModuleStruct hF
   { val := PresheafOfModules.ofPresheaf F.val.presheaf fun U _ f c m =>
-      F.val.map_smul f (ringSec (U := U) c.1) (modSec m)
+      F.val.map_smul f (ringSec (U := U) c.val) (modSec m)
     isSheaf := F.isSheaf }
 
 end ActsAsOne
@@ -482,7 +482,7 @@ public theorem productDecomposition_proj (n : ℤ) :
 /-- On sections over `U`, the `n`-th projection of `productDecomposition` is `r ↦ e_n r`. -/
 public theorem productDecomposition_proj_app_val (n : ℤ) (U : (Opens X.carrier)ᵒᵖ)
     (r : (Stacks.SheafOfModules.Tensor.ringSheaf X.sheaf).obj.obj U) :
-    ((E.productDecomposition.proj n).hom.app U r).1 =
+    ((E.productDecomposition.proj n).hom.app U r).val =
       ringSec (U := U) (globalRes (E.e n) U.unop) * r := by
   rw [productDecomposition_proj]
   rfl
@@ -530,7 +530,7 @@ freely generated over the corner rings by one section. -/
 public theorem isInvertibleModule_factorModule
     (h : ∀ x : X.carrier, ∃ W : Opens X.carrier, x ∈ W ∧ ∃ s : F.val.obj (op W),
       ∀ (W' : Opens X.carrier) (hW' : W' ≤ W), Function.Bijective fun c : E.Corner n W' =>
-        ringSec (U := op W') c.1 • F.val.map (homOfLE hW').op s) :
+        ringSec (U := op W') c.val • F.val.map (homOfLE hW').op s) :
     Stacks.SheafOfModules.Tensor.IsInvertibleModule (E.factor n) (factorModule hF) := by
   choose W hxW s hs using h
   have hcov : (Opens.grothendieckTopology X.carrier).CoversTop W :=

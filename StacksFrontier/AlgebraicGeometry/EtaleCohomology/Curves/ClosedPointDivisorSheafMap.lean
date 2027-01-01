@@ -99,7 +99,7 @@ theorem residueFibreOrdOfPoint_comap {X : Scheme.{u}} [AlgebraicGeometry.IsInteg
       residueFibreOrdOfPoint.{u, v} U x
         (Additive.ofMul (Units.map (etaleGenericFibreMap φ).appTop.hom.toMonoidHom a)) := by
   refine LocallyConstant.ext fun y => ?_
-  show ULift.up (etaleGenericFibreOrdOfPoint V
+  change ULift.up (etaleGenericFibreOrdOfPoint V
       ((pullback.fst V.hom (X.fromSpecResidueField x))
         (((smallEtaleBaseChange (X.fromSpecResidueField x)).map φ).left y))
       (Additive.ofMul a)) =
@@ -182,7 +182,7 @@ theorem closedPointDivisorSections_map {U V : X.Etale} [IsLocallyNoetherian U.le
     (DirectSum.map_apply _ x _).trans
       ((congrArg (fun z => ((closedPointSkyscraper.{u, v} X x).obj.map φ.op).hom z)
             (closedPointDivisorSections_apply.{u, v} V (Additive.ofMul a) x)).trans
-        ((integerSkyscraperDivisorOfPoint_map_baseChange.{u, v} x.1 φ a).trans
+        ((integerSkyscraperDivisorOfPoint_map_baseChange.{u, v} x.val φ a).trans
           (closedPointDivisorSections_apply.{u, v} U _ x).symm))
 
 /-- **The second map on sections is compatible with restriction**, read in the coproduct of the

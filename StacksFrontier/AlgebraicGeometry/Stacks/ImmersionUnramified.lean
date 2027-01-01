@@ -64,7 +64,7 @@ theorem isUnramified_of_isImmersion (j : 𝒵 ⟶ 𝒳) (hj : IsImmersion B S hS
     .of_le (Space.fppfPrecoverage_le_fpqcPrecoverage.{u, u} B S hS)
   have hrel : Stack.HasRelativeProperty B S hS P j.hom hj.1 := fun U y hy F hF hrep =>
     Space.isUnramified_of_isImmersion B S hS
-      ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩).property
+      ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩).property
       (isAlgebraicSpace_yoneda B S hS (Over.mk U.hom)) (hj.2 U y hy F hF hrep)
   refine ⟨isDM_of_isImmersion B S hS j hj, ?_⟩
   intro U V hU hV a b h η _hbsm hcompar

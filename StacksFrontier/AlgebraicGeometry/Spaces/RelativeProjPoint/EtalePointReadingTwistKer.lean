@@ -52,7 +52,7 @@ section Abstract
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
   (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS X))
-  {T T' : BigFppfOver B S hS} (k : T' ⟶ T) (f : yoneda.obj T ⟶ X.1)
+  {T T' : BigFppfOver B S hS} (k : T' ⟶ T) (f : yoneda.obj T ⟶ X.obj)
 
 /-- The comparison of restricted algebras on a pulled-back section is the restriction map, read
 over `W₁ ≤ k⁻¹(W)`, at an abstract graded algebra. -/
@@ -86,11 +86,11 @@ section Mk
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
   {𝒜 : SheafOfModules.GradedAlgebra.{u, u, u, u + 1} (structureRingSheaf B S hS X)}
-  (hc : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ) (a : (𝒜.piece i).val.obj U)
+  (hc : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ) (a : (𝒜.piece i).val.obj U)
     (b : (𝒜.piece j).val.obj U), HEq ((𝒜.mul i j).app U a b) ((𝒜.mul j i).app U b a))
   (hn : ∀ n : ℤ, n < 0 → Limits.IsZero (𝒜.piece n))
   (hq : ∀ n : ℤ, (𝒜.piece n).IsQuasicoherentOnSite)
-  (hκ : ∀ (n : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ),
+  (hκ : ∀ (n : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ),
     HasCardinalLT ↥((𝒜.piece n).val.obj U) B.cutoff)
 
 local notation "𝔰" => RelativeProjSituation.mk B S hS X 𝒜 hc hn hq hκ
@@ -105,7 +105,7 @@ variable {T T' : BigFppfOver (RelativeProjSituation.mk B S hS X 𝒜 hc hn hq h�
     (representedSpaceMap (RelativeProjSituation.mk B S hS X 𝒜 hc hn hq hκ).site
     (RelativeProjSituation.mk B S hS X 𝒜 hc hn hq hκ).base
     (RelativeProjSituation.mk B S hS X 𝒜 hc hn hq hκ).containsBase k).hom)
-  (f : yoneda.obj T ⟶ (RelativeProjSituation.mk B S hS X 𝒜 hc hn hq hκ).space.1)
+  (f : yoneda.obj T ⟶ (RelativeProjSituation.mk B S hS X 𝒜 hc hn hq hκ).space.obj)
   (hf : IsEtale (RelativeProjSituation.mk B S hS X 𝒜 hc hn hq hκ).site
     (RelativeProjSituation.mk B S hS X 𝒜 hc hn hq hκ).base
     (RelativeProjSituation.mk B S hS X 𝒜 hc hn hq hκ).containsBase
@@ -214,7 +214,7 @@ section Situation
 variable (s : RelativeProjSituation.{u, u}) {T T' : BigFppfOver s.site s.base s.containsBase}
   (k : T' ⟶ T) (hk : IsEtale s.site s.base s.containsBase (representedSpaceMap s.site s.base
     s.containsBase k).hom)
-  (f : yoneda.obj T ⟶ s.space.1)
+  (f : yoneda.obj T ⟶ s.space.obj)
   (hf : IsEtale s.site s.base s.containsBase (pointHom (X := s.space) f).hom)
   (hf' : IsEtale s.site s.base s.containsBase (pointHom (X := s.space) (yoneda.map k ≫ f)).hom)
 

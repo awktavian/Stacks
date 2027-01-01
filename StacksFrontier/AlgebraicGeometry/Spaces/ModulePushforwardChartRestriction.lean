@@ -169,9 +169,9 @@ The comparison functor preserves fibre products
 (`AlgebraicGeometry.Space.preservesPullbacks_comparisonFunctor`) and the small étale site has
 them, so this is `CategoryTheory.Functor.isContinuous_overPost_of_preservesPullbacks`. -/
 instance isContinuous_overPost_comparisonFunctor (Z : AlgebraicSpaces B S hS)
-    (V : SmallEtale B S hS Z.1) :
+    (V : SmallEtale B S hS Z.obj) :
     (Over.post (X := V) (comparisonFunctor B S hS Z)).IsContinuous
-      ((SmallEtale.topology B S hS Z.1).over V)
+      ((SmallEtale.topology B S hS Z.obj).over V)
       ((SpacesEtale.topology B S hS Z).over ((comparisonFunctor B S hS Z).obj V)) :=
   haveI := preservesPullbacks_comparisonFunctor B S hS Z
   Functor.isContinuous_overPost_of_preservesPullbacks _ _ _ V
@@ -199,8 +199,8 @@ This is Stacks' Equation 03LW for the étale morphism `U ⟶ X` of algebraic spa
 small étale topos of `X` to its spaces-étale topos by the comparison equivalence of Stacks 03G1
 and restrict to the slice at `U`.  For a general `f` the object `U` is an algebraic space and not
 an étale scheme chart of `X`, so the slice of the *small* étale site is not available. -/
-noncomputable def chartBaseChangeRestriction (f : X ⟶ Y) (V : SmallEtale B S hS Y.1) :
-    Sheaf (SmallEtale.topology B S hS X.1) (Type u) ⥤
+noncomputable def chartBaseChangeRestriction (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj) :
+    Sheaf (SmallEtale.topology B S hS X.obj) (Type u) ⥤
       Sheaf ((SpacesEtale.topology B S hS X).over (chartBaseChange B S hS f V)) (Type u) :=
   (smallEtaleComparisonRestriction B S hS X).asEquivalence.inverse ⋙
     (SpacesEtale.topology B S hS X).overPullback (Type u) (chartBaseChange B S hS f V)
@@ -208,7 +208,7 @@ noncomputable def chartBaseChangeRestriction (f : X ⟶ Y) (V : SmallEtale B S h
 /-- The restriction to `U` preserves finite products: it is the composite of the quasi-inverse of
 an equivalence with a restriction along a functor of sites. -/
 instance preservesFiniteProducts_chartBaseChangeRestriction (f : X ⟶ Y)
-    (V : SmallEtale B S hS Y.1) :
+    (V : SmallEtale B S hS Y.obj) :
     PreservesFiniteProducts (chartBaseChangeRestriction B S hS f V) := by
   unfold chartBaseChangeRestriction
   infer_instance
@@ -222,21 +222,21 @@ sites `f'` of Stacks 03CF — followed by the localization of the comparison fun
 Stacks 03G1 at `V`, which identifies the slice `Y_{spaces,étale}/W` with the slice
 `Y_étale/V`.  The second factor is half of an equivalence of sites and carries no geometry;
 it is present because the left-hand side of Stacks 04CF is a sheaf on `Y_étale/V`. -/
-noncomputable def chartLocalizedDirectImage (f : X ⟶ Y) (V : SmallEtale B S hS Y.1) :
+noncomputable def chartLocalizedDirectImage (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj) :
     Sheaf ((SpacesEtale.topology B S hS X).over (chartBaseChange B S hS f V)) (Type u) ⥤
-      Sheaf ((SmallEtale.topology B S hS Y.1).over V) (Type u) :=
+      Sheaf ((SmallEtale.topology B S hS Y.obj).over V) (Type u) :=
   (Over.post (X := (comparisonFunctor B S hS Y).obj V)
       (spacesBaseChange B S hS f).functor).sheafPushforwardContinuous (Type u)
       ((SpacesEtale.topology B S hS Y).over ((comparisonFunctor B S hS Y).obj V))
       ((SpacesEtale.topology B S hS X).over (chartBaseChange B S hS f V)) ⋙
     (Over.post (X := V) (comparisonFunctor B S hS Y)).sheafPushforwardContinuous (Type u)
-      ((SmallEtale.topology B S hS Y.1).over V)
+      ((SmallEtale.topology B S hS Y.obj).over V)
       ((SpacesEtale.topology B S hS Y).over ((comparisonFunctor B S hS Y).obj V))
 
 /-- The localized direct image preserves finite products: both of its factors are restrictions
 along functors of sites. -/
 instance preservesFiniteProducts_chartLocalizedDirectImage (f : X ⟶ Y)
-    (V : SmallEtale B S hS Y.1) :
+    (V : SmallEtale B S hS Y.obj) :
     PreservesFiniteProducts (chartLocalizedDirectImage B S hS f V) := by
   unfold chartLocalizedDirectImage
   infer_instance
@@ -248,16 +248,16 @@ small étale site of `X` is the localized direct image of the restriction to `U 
 The two factors are the Stacks 03CF localization comparison for the comparison functor of
 Stacks 03G1 at `V` and for spaces-étale base change at the corresponding spaces-étale object;
 the quasi-inverse of the comparison equivalence is carried along unchanged. -/
-noncomputable def chartRestrictionDirectImageIso (f : X ⟶ Y) (V : SmallEtale B S hS Y.1) :
+noncomputable def chartRestrictionDirectImageIso (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj) :
     smallEtaleDirectImage B S hS f ⋙
-        (SmallEtale.topology B S hS Y.1).overPullback (Type u) V ≅
+        (SmallEtale.topology B S hS Y.obj).overPullback (Type u) V ≅
       chartBaseChangeRestriction B S hS f V ⋙ chartLocalizedDirectImage B S hS f V :=
   Functor.isoWhiskerLeft
       ((smallEtaleComparisonRestriction B S hS X).asEquivalence.inverse ⋙
         (spacesBaseChange B S hS f).functor.sheafPushforwardContinuous (Type u)
           (SpacesEtale.topology B S hS Y) (SpacesEtale.topology B S hS X))
       (RingedSite.MorphismLocalization.localizationComparisonIso (comparisonFunctor B S hS Y)
-        (SpacesEtale.topology B S hS Y) (SmallEtale.topology B S hS Y.1) V (Type u)).symm ≪≫
+        (SpacesEtale.topology B S hS Y) (SmallEtale.topology B S hS Y.obj) V (Type u)).symm ≪≫
     Functor.isoWhiskerLeft (smallEtaleComparisonRestriction B S hS X).asEquivalence.inverse
       (Functor.isoWhiskerRight
         (RingedSite.MorphismLocalization.localizationComparisonIso
@@ -265,7 +265,7 @@ noncomputable def chartRestrictionDirectImageIso (f : X ⟶ Y) (V : SmallEtale B
           (SpacesEtale.topology B S hS X) (SpacesEtale.topology B S hS Y)
           ((comparisonFunctor B S hS Y).obj V) (Type u)).symm
         ((Over.post (X := V) (comparisonFunctor B S hS Y)).sheafPushforwardContinuous (Type u)
-          ((SmallEtale.topology B S hS Y.1).over V)
+          ((SmallEtale.topology B S hS Y.obj).over V)
           ((SpacesEtale.topology B S hS Y).over ((comparisonFunctor B S hS Y).obj V))))
 
 /-! ### Modules -/
@@ -273,80 +273,81 @@ noncomputable def chartRestrictionDirectImageIso (f : X ⟶ Y) (V : SmallEtale B
 /-- The restriction `𝒪_X|_U` of the structure sheaf of `X` to the slice of the spaces-étale site
 at `U = V ×_Y X`, as a sheaf of rings: the structure sheaf of `U` in the reading of this file,
 and the sheaf of rings over which `F|_U` is a module. -/
-noncomputable def chartBaseChangeRingSheaf (f : X ⟶ Y) (V : SmallEtale B S hS Y.1) :
+noncomputable def chartBaseChangeRingSheaf (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj) :
     Sheaf ((SpacesEtale.topology B S hS X).over (chartBaseChange B S hS f V)) RingCat.{u} :=
   pullbackRingSheaf.{u, u, u + 1, u + 1, u, u + 1}
     ((SpacesEtale.topology B S hS X).over (chartBaseChange B S hS f V))
     (chartBaseChangeRestriction B S hS f V) (structureRingSheaf B S hS X)
 
 /-- The restriction `F ↦ F|_U` of `𝒪_X`-modules to `U = V ×_Y X`, as `𝒪_X|_U`-modules. -/
-noncomputable def moduleChartBaseChangeRestriction (f : X ⟶ Y) (V : SmallEtale B S hS Y.1) :
-    Modules.{u, u} B S hS X.1 X.2 ⥤ SheafOfModules.{u} (chartBaseChangeRingSheaf B S hS f V) :=
+noncomputable def moduleChartBaseChangeRestriction (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj) :
+    Modules.{u, u} B S hS X.obj X.property ⥤ SheafOfModules.{u} (chartBaseChangeRingSheaf B S
+        hS f V) :=
   pullbackModuleFunctor ((SpacesEtale.topology B S hS X).over (chartBaseChange B S hS f V))
     (chartBaseChangeRestriction B S hS f V) (structureRingSheaf B S hS X)
 
 /-- **Stacks 03D1** for the localized direct image: the direct image of `𝒪_X|_U`-modules along
 `f' : U ⟶ V`, taken over the direct-image sheaf of rings `f'_*(𝒪_X|_U)`. -/
-noncomputable def chartLocalizedModuleDirectImage (f : X ⟶ Y) (V : SmallEtale B S hS Y.1) :
+noncomputable def chartLocalizedModuleDirectImage (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj) :
     SheafOfModules.{u} (chartBaseChangeRingSheaf B S hS f V) ⥤
       SheafOfModules.{u} (pullbackRingSheaf.{u, u, u, u + 1, u + 1, u + 1}
-        ((SmallEtale.topology B S hS Y.1).over V)
+        ((SmallEtale.topology B S hS Y.obj).over V)
         (chartLocalizedDirectImage B S hS f V) (chartBaseChangeRingSheaf B S hS f V)) :=
-  pullbackModuleFunctor ((SmallEtale.topology B S hS Y.1).over V)
+  pullbackModuleFunctor ((SmallEtale.topology B S hS Y.obj).over V)
     (chartLocalizedDirectImage B S hS f V) (chartBaseChangeRingSheaf B S hS f V)
 
 /-- The comparison of the sheaves of rings transported along `Φ_f ⋙ Λ_V` and along
 `(F ↦ F|_U) ⋙ f'_*`, induced by `AlgebraicGeometry.Space.chartRestrictionDirectImageIso`.  It is
 the identity on underlying sheaves of sets. -/
-noncomputable def chartRestrictionRingMap (f : X ⟶ Y) (V : SmallEtale B S hS Y.1) :
+noncomputable def chartRestrictionRingMap (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj) :
     pullbackRingSheaf.{u, u, u, u + 1, u, u + 1}
-        ((SmallEtale.topology B S hS Y.1).over V)
+        ((SmallEtale.topology B S hS Y.obj).over V)
         (smallEtaleDirectImage B S hS f ⋙
-          (SmallEtale.topology B S hS Y.1).overPullback (Type u) V)
+          (SmallEtale.topology B S hS Y.obj).overPullback (Type u) V)
         (structureRingSheaf B S hS X) ⟶
       pullbackRingSheaf.{u, u, u, u + 1, u, u + 1}
-        ((SmallEtale.topology B S hS Y.1).over V)
+        ((SmallEtale.topology B S hS Y.obj).over V)
         (chartBaseChangeRestriction B S hS f V ⋙ chartLocalizedDirectImage B S hS f V)
         (structureRingSheaf B S hS X) :=
-  pullbackRingSheafMapOfNatTrans ((SmallEtale.topology B S hS Y.1).over V)
+  pullbackRingSheafMapOfNatTrans ((SmallEtale.topology B S hS Y.obj).over V)
     (structureRingSheaf B S hS X) (chartRestrictionDirectImageIso B S hS f V).hom
 
 /-- The comparison of the iterated transport `f'_*(𝒪_X|_U)` of the structure sheaf of `X` with
 its transport along the composite functor `(F ↦ F|_U) ⋙ f'_*` in one step.  It, too, is the
 identity on underlying sheaves of sets. -/
-noncomputable def chartBaseChangeRingComparison (f : X ⟶ Y) (V : SmallEtale B S hS Y.1) :
+noncomputable def chartBaseChangeRingComparison (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj) :
     pullbackRingSheaf.{u, u, u, u + 1, u + 1, u + 1}
-        ((SmallEtale.topology B S hS Y.1).over V)
+        ((SmallEtale.topology B S hS Y.obj).over V)
         (chartLocalizedDirectImage B S hS f V) (chartBaseChangeRingSheaf B S hS f V) ≅
       pullbackRingSheaf.{u, u, u, u + 1, u, u + 1}
-        ((SmallEtale.topology B S hS Y.1).over V)
+        ((SmallEtale.topology B S hS Y.obj).over V)
         (chartBaseChangeRestriction B S hS f V ⋙ chartLocalizedDirectImage B S hS f V)
         (structureRingSheaf B S hS X) :=
-  pullbackRingSheafCompIso ((SmallEtale.topology B S hS Y.1).over V)
+  pullbackRingSheafCompIso ((SmallEtale.topology B S hS Y.obj).over V)
     ((SpacesEtale.topology B S hS X).over (chartBaseChange B S hS f V))
     (chartLocalizedDirectImage B S hS f V) (chartBaseChangeRestriction B S hS f V)
     (structureRingSheaf B S hS X)
 
 /-- The restriction of the structure map `f^♯` of Stacks 03G8 to the slice of the small étale
 site of `Y` at the chart `V`. -/
-noncomputable def overStructureSharp (f : X ⟶ Y) (V : SmallEtale B S hS Y.1) :
+noncomputable def overStructureSharp (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj) :
     (structureRingSheaf B S hS Y).over V ⟶
       pullbackRingSheaf.{u, u, u, u + 1, u, u + 1}
-        ((SmallEtale.topology B S hS Y.1).over V)
+        ((SmallEtale.topology B S hS Y.obj).over V)
         (smallEtaleDirectImage B S hS f ⋙
-          (SmallEtale.topology B S hS Y.1).overPullback (Type u) V)
+          (SmallEtale.topology B S hS Y.obj).overPullback (Type u) V)
         (structureRingSheaf B S hS X) :=
-  ((SmallEtale.topology B S hS Y.1).overPullback RingCat.{u} V).map (structureSharp B S hS f)
+  ((SmallEtale.topology B S hS Y.obj).overPullback RingCat.{u} V).map (structureSharp B S hS f)
 
 /-- The structure map `(f')^♯ : 𝒪_V ⟶ f'_*(𝒪_X|_U)` of the base change `f' : U ⟶ V` of `f`: the
 structure map `f^♯` of Stacks 03G8 restricted to the slice at `V`, read through the two ring
 comparisons of this file.
 
 This is the localized structure map of Stacks 04J0, part (1) for the present reading of `f'`. -/
-noncomputable def chartLocalizedStructureSharp (f : X ⟶ Y) (V : SmallEtale B S hS Y.1) :
+noncomputable def chartLocalizedStructureSharp (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj) :
     (structureRingSheaf B S hS Y).over V ⟶
       pullbackRingSheaf.{u, u, u, u + 1, u + 1, u + 1}
-        ((SmallEtale.topology B S hS Y.1).over V)
+        ((SmallEtale.topology B S hS Y.obj).over V)
         (chartLocalizedDirectImage B S hS f V) (chartBaseChangeRingSheaf B S hS f V) :=
   (overStructureSharp B S hS f V ≫ chartRestrictionRingMap B S hS f V) ≫
     (chartBaseChangeRingComparison B S hS f V).inv
@@ -355,7 +356,7 @@ noncomputable def chartLocalizedStructureSharp (f : X ⟶ Y) (V : SmallEtale B S
 transported sheaves of rings it is the restriction of `f^♯` to the slice at `V`, read through the
 comparison of transporting functors. -/
 theorem chartLocalizedStructureSharp_comp_comparison (f : X ⟶ Y)
-    (V : SmallEtale B S hS Y.1) :
+    (V : SmallEtale B S hS Y.obj) :
     chartLocalizedStructureSharp B S hS f V ≫ (chartBaseChangeRingComparison B S hS f V).hom =
       overStructureSharp B S hS f V ≫ chartRestrictionRingMap B S hS f V :=
   (Category.assoc _ _ _).trans
@@ -366,7 +367,7 @@ theorem chartLocalizedStructureSharp_comp_comparison (f : X ⟶ Y)
 /-- **Stacks 03D6, part (1)** for the localized direct image, and the right-hand side of
 Stacks 04CF: the direct image `f'_*` of `𝒪_X|_U`-modules along the base change `f' : U ⟶ V` of
 `f`, read as `𝒪_V`-modules by restriction of scalars along `(f')^♯`. -/
-noncomputable def chartLocalizedModulePushforward (f : X ⟶ Y) (V : SmallEtale B S hS Y.1) :
+noncomputable def chartLocalizedModulePushforward (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj) :
     SheafOfModules.{u} (chartBaseChangeRingSheaf B S hS f V) ⥤
       SheafOfModules.{u} ((structureRingSheaf B S hS Y).over V) :=
   chartLocalizedModuleDirectImage B S hS f V ⋙
@@ -379,12 +380,12 @@ structure map.
 This holds by `rfl`: restriction to a slice only reindexes sections, so it commutes both with the
 transport of modules along a finite-product-preserving functor of sheaves of sets and with
 restriction of scalars. -/
-theorem modulePushforward_comp_overFunctor_eq (f : X ⟶ Y) (V : SmallEtale B S hS Y.1) :
+theorem modulePushforward_comp_overFunctor_eq (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj) :
     modulePushforward B S hS f ⋙
           SheafOfModules.overFunctor.{u} (structureRingSheaf B S hS Y) V =
-      pullbackModuleFunctor ((SmallEtale.topology B S hS Y.1).over V)
+      pullbackModuleFunctor ((SmallEtale.topology B S hS Y.obj).over V)
           (smallEtaleDirectImage B S hS f ⋙
-            (SmallEtale.topology B S hS Y.1).overPullback (Type u) V)
+            (SmallEtale.topology B S hS Y.obj).overPullback (Type u) V)
           (structureRingSheaf B S hS X) ⋙
         SheafOfModules.restrictScalars (overStructureSharp B S hS f V) :=
   rfl
@@ -392,7 +393,7 @@ theorem modulePushforward_comp_overFunctor_eq (f : X ⟶ Y) (V : SmallEtale B S 
 /-- The right-hand side of Stacks 04CF with its two factors merged into the transport of modules
 along the composite functor, in the shape in which the composition law for that transport
 delivers it. -/
-theorem chartLocalizedModulePushforward_eq (f : X ⟶ Y) (V : SmallEtale B S hS Y.1) :
+theorem chartLocalizedModulePushforward_eq (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj) :
     moduleChartBaseChangeRestriction B S hS f V ⋙ chartLocalizedModulePushforward B S hS f V =
       (moduleChartBaseChangeRestriction B S hS f V ⋙
           chartLocalizedModuleDirectImage B S hS f V) ⋙
@@ -401,36 +402,36 @@ theorem chartLocalizedModulePushforward_eq (f : X ⟶ Y) (V : SmallEtale B S hS 
 
 /-- The left-hand side of Stacks 04CF, carried onto the transport of modules along the composite
 functor `(F ↦ F|_U) ⋙ f'_*` by the comparison of transporting functors. -/
-noncomputable def modulePushforwardOverIsoLeft (f : X ⟶ Y) (V : SmallEtale B S hS Y.1) :
+noncomputable def modulePushforwardOverIsoLeft (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj) :
     modulePushforward B S hS f ⋙
         SheafOfModules.overFunctor.{u} (structureRingSheaf B S hS Y) V ≅
-      (pullbackModuleFunctor ((SmallEtale.topology B S hS Y.1).over V)
+      (pullbackModuleFunctor ((SmallEtale.topology B S hS Y.obj).over V)
             (chartBaseChangeRestriction B S hS f V ⋙ chartLocalizedDirectImage B S hS f V)
             (structureRingSheaf B S hS X) ⋙
           SheafOfModules.restrictScalars (chartRestrictionRingMap B S hS f V)) ⋙
         SheafOfModules.restrictScalars (overStructureSharp B S hS f V) :=
   eqToIso (modulePushforward_comp_overFunctor_eq B S hS f V) ≪≫
     Functor.isoWhiskerRight
-      (pullbackModuleFunctorIsoOfNatIso ((SmallEtale.topology B S hS Y.1).over V)
+      (pullbackModuleFunctorIsoOfNatIso ((SmallEtale.topology B S hS Y.obj).over V)
         (structureRingSheaf B S hS X) (chartRestrictionDirectImageIso B S hS f V)
         (chartRestrictionRingMap B S hS f V)
-        (ringSheafMap_pullbackRingSheafMapOfNatTrans ((SmallEtale.topology B S hS Y.1).over V)
+        (ringSheafMap_pullbackRingSheafMapOfNatTrans ((SmallEtale.topology B S hS Y.obj).over V)
           (structureRingSheaf B S hS X) (chartRestrictionDirectImageIso B S hS f V).hom))
       (SheafOfModules.restrictScalars (overStructureSharp B S hS f V))
 
 /-- The right-hand side of Stacks 04CF, carried onto the transport of modules along the same
 composite functor by the composition law for that transport. -/
-noncomputable def modulePushforwardOverIsoRight (f : X ⟶ Y) (V : SmallEtale B S hS Y.1) :
+noncomputable def modulePushforwardOverIsoRight (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj) :
     (moduleChartBaseChangeRestriction B S hS f V ⋙
           chartLocalizedModuleDirectImage B S hS f V) ⋙
         SheafOfModules.restrictScalars (chartLocalizedStructureSharp B S hS f V) ≅
-      (pullbackModuleFunctor ((SmallEtale.topology B S hS Y.1).over V)
+      (pullbackModuleFunctor ((SmallEtale.topology B S hS Y.obj).over V)
             (chartBaseChangeRestriction B S hS f V ⋙ chartLocalizedDirectImage B S hS f V)
             (structureRingSheaf B S hS X) ⋙
           SheafOfModules.restrictScalars (chartBaseChangeRingComparison B S hS f V).hom) ⋙
         SheafOfModules.restrictScalars (chartLocalizedStructureSharp B S hS f V) :=
   Functor.isoWhiskerRight
-    (pullbackModuleCompIso ((SmallEtale.topology B S hS Y.1).over V)
+    (pullbackModuleCompIso ((SmallEtale.topology B S hS Y.obj).over V)
       ((SpacesEtale.topology B S hS X).over (chartBaseChange B S hS f V))
       (chartLocalizedDirectImage B S hS f V) (chartBaseChangeRestriction B S hS f V)
       (structureRingSheaf B S hS X))
@@ -440,13 +441,13 @@ noncomputable def modulePushforwardOverIsoRight (f : X ⟶ Y) (V : SmallEtale B 
 two ring comparisons of this file, and composing them with the restriction of `f^♯` gives the
 localized structure map `(f')^♯`, which is
 `AlgebraicGeometry.Space.chartLocalizedStructureSharp_comp_comparison`. -/
-noncomputable def modulePushforwardOverIsoMiddle (f : X ⟶ Y) (V : SmallEtale B S hS Y.1) :
-    (pullbackModuleFunctor ((SmallEtale.topology B S hS Y.1).over V)
+noncomputable def modulePushforwardOverIsoMiddle (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj) :
+    (pullbackModuleFunctor ((SmallEtale.topology B S hS Y.obj).over V)
             (chartBaseChangeRestriction B S hS f V ⋙ chartLocalizedDirectImage B S hS f V)
             (structureRingSheaf B S hS X) ⋙
           SheafOfModules.restrictScalars (chartRestrictionRingMap B S hS f V)) ⋙
         SheafOfModules.restrictScalars (overStructureSharp B S hS f V) ≅
-      (pullbackModuleFunctor ((SmallEtale.topology B S hS Y.1).over V)
+      (pullbackModuleFunctor ((SmallEtale.topology B S hS Y.obj).over V)
             (chartBaseChangeRestriction B S hS f V ⋙ chartLocalizedDirectImage B S hS f V)
             (structureRingSheaf B S hS X) ⋙
           SheafOfModules.restrictScalars (chartBaseChangeRingComparison B S hS f V).hom) ⋙
@@ -482,7 +483,7 @@ equivalence of Stacks 03G1; for a representable `f` an equality is available in 
 @[stacks 04CF "for an arbitrary morphism of algebraic spaces, with the restriction to the
   base-changed chart taken on the slice of the spaces-étale site"]
 noncomputable def modulePushforward_comp_overFunctorIso (f : X ⟶ Y)
-    (V : SmallEtale B S hS Y.1) :
+    (V : SmallEtale B S hS Y.obj) :
     modulePushforward B S hS f ⋙
         SheafOfModules.overFunctor.{u} (structureRingSheaf B S hS Y) V ≅
       moduleChartBaseChangeRestriction B S hS f V ⋙

@@ -55,29 +55,29 @@ theorem exists_geometricFibreRestriction_eq_of_isProper_of_sets
             (op (Scheme.Etale.mk (𝟙 (geometricFibreObj B f y hy).obj)))),
       ∃ (N : (geometricPointFiber B Y.obj Y.property y).Elements)
         (s : H.obj.obj (op ((toEtaleSite B X.obj X.property).obj
-          ((smallEtaleBaseChange B f).obj N.1)))),
+          ((smallEtaleBaseChange B f).obj N.obj)))),
         ((Stacks.EtaleCohomology.smallEtaleInverseImage.{u, v}
             (B.inclusion.map (geometricFibreProj B f y hy))).obj H).obj.map
           (Stacks.EtaleCohomology.smallEtaleBaseChangeLift
             (B.inclusion.map (geometricFibreProj B f y hy))
-            ((toEtaleSite B X.obj X.property).obj ((smallEtaleBaseChange B f).obj N.1))
+            ((toEtaleSite B X.obj X.property).obj ((smallEtaleBaseChange B f).obj N.obj))
             (B.inclusion.map ((geometricFibreLift B f y hy N).hom.left ≫
               baseChangeObjProjection B (geometricFibreProj B f y hy)
-                ((smallEtaleBaseChange B f).obj N.1)))
+                ((smallEtaleBaseChange B f).obj N.obj)))
             (baseChangeLift_condition B (geometricFibreProj B f y hy)
-              ((smallEtaleBaseChange B f).obj N.1) (geometricFibreLift B f y hy N))).op
+              ((smallEtaleBaseChange B f).obj N.obj) (geometricFibreLift B f y hy N))).op
           (Stacks.EtaleCohomology.smallEtaleSectionPullback.{u, v}
             (B.inclusion.map (geometricFibreProj B f y hy)) H _ s) = t)
     (F : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{max (u + 1) v})
     (t : geometricFibreSections B f y hy F) :
     ∃ (N : (geometricPointFiber B Y.obj Y.property y).Elements)
-      (s : F.obj.obj (op ((smallEtaleBaseChange B f).obj N.1))),
+      (s : F.obj.obj (op ((smallEtaleBaseChange B f).obj N.obj))),
       geometricFibreRestriction B f y hy F N s = t := by
   obtain ⟨H, eX, eP, hcomp⟩ :=
     exists_sectionPullback_transfer.{v, u} B (geometricFibreProj B f y hy) F
   obtain ⟨N, s', hs'⟩ := hM H (eP t)
   refine ⟨N, (eX _).symm s', eP.injective ?_⟩
-  refine (hcomp ((smallEtaleBaseChange B f).obj N.1) (geometricFibreLift B f y hy N)
+  refine (hcomp ((smallEtaleBaseChange B f).obj N.obj) (geometricFibreLift B f y hy N)
     ((eX _).symm s')).trans ?_
   rw [Equiv.apply_symm_apply]
   exact hs'

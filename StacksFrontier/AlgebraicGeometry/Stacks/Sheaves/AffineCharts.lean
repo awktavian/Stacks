@@ -80,32 +80,32 @@ variable (B : BigFppfSite.{u}) (E : BigEtaleSite.{u}) (h : E.cutoff = B.cutoff)
 is sent to the object of `𝒳` over `V` mapping to `x` that the localization equivalence
 `𝒳/x ≃ (Sch/U)_{fppf}` of Stacks 06W0 attaches to it. -/
 noncomputable abbrev etaleIndex (x : 𝒳) :
-    SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x) ⥤ 𝒳 :=
+    SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x) ⥤ 𝒳 :=
   letI := isEquivalence_overPost B S hS p hp x
-  smallEtaleInclusion B E h (p.obj x).left.1 (contains_base B E h S hS p x) ⋙
+  smallEtaleInclusion B E h (p.obj x).left.obj (contains_base B E h S hS p x) ⋙
     (Over.post (X := x) (p ⋙ Over.forget (B.obj hS))).inv ⋙ Over.forget x
 
 /-- The counit of the localization equivalence identifies the scheme below the image of `T` under
 the index functor with the scheme underlying `T`. -/
 noncomputable def etaleIndexIso (x : 𝒳)
-    (T : SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x)) :
+    (T : SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x)) :
     (BigFppfOver.toScheme B S hS).obj (p.obj ((etaleIndex B E h S hS p hp x).obj T)) ≅
       (SmallEtale.toScheme E _ _).obj T :=
   letI := isEquivalence_overPost B S hS p hp x
   B.inclusion.mapIso ((Over.forget _).mapIso
     ((Over.post (X := x) (p ⋙ Over.forget (B.obj hS))).asEquivalence.counitIso.app
-      ((smallEtaleInclusion B E h (p.obj x).left.1 (contains_base B E h S hS p x)).obj T)))
+      ((smallEtaleInclusion B E h (p.obj x).left.obj (contains_base B E h S hS p x)).obj T)))
 
 /-- The identification `AlgebraicGeometry.Stack.etaleIndexIso` is natural. -/
 @[reassoc]
 theorem etaleIndexIso_naturality (x : 𝒳)
-    {T T' : SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x)} (g : T ⟶ T') :
+    {T T' : SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x)} (g : T ⟶ T') :
     (BigFppfOver.toScheme B S hS).map (p.map ((etaleIndex B E h S hS p hp x).map g)) ≫
         (etaleIndexIso B E h S hS p hp x T').hom =
       (etaleIndexIso B E h S hS p hp x T).hom ≫ (SmallEtale.toScheme E _ _).map g := by
   let := isEquivalence_overPost B S hS p hp x
   have := (Over.post (X := x) (p ⋙ Over.forget (B.obj hS))).asEquivalence.counitIso.hom.naturality
-    ((smallEtaleInclusion B E h (p.obj x).left.1 (contains_base B E h S hS p x)).map g)
+    ((smallEtaleInclusion B E h (p.obj x).left.obj (contains_base B E h S hS p x)).map g)
   have h2 := congrArg (fun k ↦ B.inclusion.map k.left) this
   simp only [Functor.comp_map, Functor.map_comp, Over.comp_left] at h2
   exact h2
@@ -113,7 +113,7 @@ theorem etaleIndexIso_naturality (x : 𝒳)
 /-- The index functor sends an object of the small étale site with affine underlying scheme to an
 object of `𝒳` lying over an affine scheme. -/
 theorem isAffine_etaleIndex_obj (x : 𝒳)
-    (T : SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x))
+    (T : SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x))
     (hT : IsAffine ((SmallEtale.toScheme E _ _).obj T)) :
     IsAffine ((BigFppfOver.toScheme B S hS).obj (p.obj ((etaleIndex B E h S hS p hp x).obj T))) :=
   IsAffine.of_isIso (etaleIndexIso B E h S hS p hp x T).hom
@@ -121,7 +121,7 @@ theorem isAffine_etaleIndex_obj (x : 𝒳)
 /-- The index functor sends a morphism of the small étale site to an arrow of `𝒳` lying over an
 étale morphism of schemes. -/
 theorem etale_etaleIndex_map (x : 𝒳)
-    {T T' : SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x)} (g : T ⟶ T') :
+    {T T' : SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x)} (g : T ⟶ T') :
     Etale ((BigFppfOver.toScheme B S hS).map (p.map ((etaleIndex B E h S hS p hp x).map g))) := by
   have hg := SmallEtale.etale_toScheme_map g
   have hcomp : (BigFppfOver.toScheme B S hS).map (p.map ((etaleIndex B E h S hS p hp x).map g)) =
@@ -137,10 +137,10 @@ exactly when the module is cartesian over the image of `g` under the index funct
 theorem bijective_restrictionBaseChange_restrictModuleToSmallEtale_iff
     (G : PresheafOfModules.{u}
       (ringStructureSheafCore B S hS p hp (etaleTopology B) (etaleTopology_le_topology B)).obj)
-    (x : 𝒳) {T T' : SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x)}
+    (x : 𝒳) {T T' : SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x)}
     (g : T ⟶ T') :
     Function.Bijective (Stacks.PresheafOfModules.restrictionBaseChange.{u + 1, u, u, u}
-        (R := SmallEtale.commStructurePresheaf E (p.obj x).left.1 (contains_base B E h S hS p x))
+        (R := SmallEtale.commStructurePresheaf E (p.obj x).left.obj (contains_base B E h S hS p x))
         (restrictModuleToSmallEtale B E h S hS p hp x (etaleTopology B)
           (etaleTopology_le_topology B) G) g.op) ↔
       Function.Bijective (Stacks.PresheafOfModules.restrictionBaseChange.{v, w, u, u}
@@ -149,7 +149,7 @@ theorem bijective_restrictionBaseChange_restrictModuleToSmallEtale_iff
   Stacks.PresheafOfModules.bijective_restrictionBaseChange_restrictScalars_pushforward₀_iff
     (etaleIndex B E h S hS p hp x)
     (structureSheaf B S hS p hp (etaleTopology B) (etaleTopology_le_topology B)).obj
-    (SmallEtale.commStructurePresheaf E (p.obj x).left.1 (contains_base B E h S hS p x))
+    (SmallEtale.commStructurePresheaf E (p.obj x).left.obj (contains_base B E h S hS p x))
     (localStructurePresheafIso B E h S hS p hp x (etaleTopology B)
       (etaleTopology_le_topology B)).hom
     (fun Z => ((localStructurePresheafIso B E h S hS p hp x (etaleTopology B)
@@ -159,9 +159,9 @@ theorem bijective_restrictionBaseChange_restrictModuleToSmallEtale_iff
 
 /-- The final object of the small étale site of the scheme below `x`. -/
 noncomputable abbrev etaleTop (x : 𝒳) :
-    SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x) :=
-  ⟨Over.mk (𝟙 (E.obj (p.obj x).left.1 (contains_base B E h S hS p x))),
-    show Etale (E.inclusion.map (𝟙 (E.obj (p.obj x).left.1 (contains_base B E h S hS p x)))) by
+    SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x) :=
+  ⟨Over.mk (𝟙 (E.obj (p.obj x).left.obj (contains_base B E h S hS p x))),
+    show Etale (E.inclusion.map (𝟙 (E.obj (p.obj x).left.obj (contains_base B E h S hS p x)))) by
       change Etale (𝟙 _); infer_instance⟩
 
 /-- The arrow of the small étale site of the scheme below `x'` from the chart of an arrow
@@ -183,7 +183,7 @@ theorem exists_arrowIso_etaleIndex {x x' : 𝒳} (f : x ⟶ x')
         (etaleChartToTop B E h S hS p f hf) := by
   let := isEquivalence_overPost B S hS p hp x'
   let P := Over.post (X := x') (p ⋙ Over.forget (B.obj hS))
-  let i := smallEtaleInclusion B E h (p.obj x').left.1 (contains_base B E h S hS p x')
+  let i := smallEtaleInclusion B E h (p.obj x').left.obj (contains_base B E h S hS p x')
   let c₁ : P.obj (Over.mk f) ≅ i.obj (etaleChart B E h S hS p f hf) := Iso.refl _
   let e₁ : Over.mk f ≅ P.inv.obj (i.obj (etaleChart B E h S hS p f hf)) :=
     P.asEquivalence.unitIso.app (Over.mk f) ≪≫ P.inv.mapIso c₁
@@ -202,7 +202,7 @@ theorem exists_arrowIso_etaleIndex {x x' : 𝒳} (f : x ⟶ x')
 06W1, restricted to the small affine étale site of the scheme `U` below `x`, lands in the affine
 subcategory. -/
 noncomputable def affineChart (x : AffineCategory B S hS p) :
-    SmallAffineEtale E (p.obj x.obj).left.1 (contains_base B E h S hS p x.obj) ⥤
+    SmallAffineEtale E (p.obj x.obj).left.obj (contains_base B E h S hS p x.obj) ⥤
       AffineCategory B S hS p :=
   ObjectProperty.lift _
     (SmallAffineEtale.inclusion E _ _ ⋙ etaleIndex B E h S hS p hp x.obj)
@@ -215,8 +215,8 @@ sheaf of `U_{affine, étale}` along the identification of structure sheaves of S
 noncomputable def affineChartModule (x : AffineCategory B S hS p)
     (F : PresheafOfModules.{u} (affineStructurePresheaf B S hS p)) :
     PresheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallAffineEtaleRingedSite E (p.obj x.obj).left.1
-        (contains_base B E h S hS p x.obj)).O).val :=
+      (smallAffineEtaleRingedSite E (p.obj x.obj).left.obj
+        (contains_base B E h S hS p x.obj)).O).obj :=
   (PresheafOfModules.restrictScalars (Functor.whiskerLeft (SmallAffineEtale.inclusion E _ _).op
     (localStructurePresheafIso B E h S hS p hp x.obj (etaleTopology B)
       (etaleTopology_le_topology B)).hom)).obj
@@ -226,7 +226,7 @@ noncomputable def affineChartModule (x : AffineCategory B S hS p)
 cartesian over the image of `a` under the affine chart functor.** -/
 theorem bijective_restrictionBaseChange_affineChartModule_iff (x : AffineCategory B S hS p)
     (F : PresheafOfModules.{u} (affineStructurePresheaf B S hS p))
-    {V V' : SmallAffineEtale E (p.obj x.obj).left.1 (contains_base B E h S hS p x.obj)}
+    {V V' : SmallAffineEtale E (p.obj x.obj).left.obj (contains_base B E h S hS p x.obj)}
     (a : V ⟶ V') :
     Function.Bijective (restrictionBaseChange.{u + 1, u, u, u}
         (R := SmallEtale.affineChartRings E _ _) (affineChartModule B E h S hS p hp x F) a.op) ↔
@@ -304,12 +304,12 @@ theorem exists_etale_refinement (hp : p.IsFiberedInGroupoids) {U : AffineCategor
   · refine (Scheme.presieve₀_mem_precoverage_iff _).mpr ⟨fun x ↦ ?_, fun i ↦ ?_⟩
     · obtain ⟨i, y, hy⟩ := hmsurj x
       refine ⟨i, ?_⟩
-      show x ∈ Set.range ((toScheme B S hS p).map (φ i ≫ g i))
+      change x ∈ Set.range ((toScheme B S hS p).map (φ i ≫ g i))
       rw [hL i]
       refine ⟨(eqToHom (congrArg Tf.obj (hdom i)).symm) y, ?_⟩
       rwa [← Scheme.Hom.comp_apply, ← Category.assoc, eqToHom_trans, eqToHom_refl,
         Category.id_comp]
-    · show Etale ((toScheme B S hS p).map (φ i ≫ g i))
+    · change Etale ((toScheme B S hS p).map (φ i ≫ g i))
       rw [hL i]
       have := hmet i
       infer_instance

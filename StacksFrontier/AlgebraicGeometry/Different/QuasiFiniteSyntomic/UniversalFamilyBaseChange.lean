@@ -22,8 +22,10 @@ base change of the universal family `Y_{n, d} ⟶ X_{n, d}` of Example 0FK8: the
 * `AlgebraicGeometry.exists_universalPolynomial_specialization`: **Stacks 0FKA**, the
   cocartesian diagram of rings underlying the construction — a square presentation of the
   sections of `f` whose relations are specializations of the universal polynomials.
-* `AlgebraicGeometry.exists_isPullback_universalQuasiFiniteMorphism`: **Stacks 0FKA**, the
-  cartesian square with the universal family.
+* `AlgebraicGeometry.exists_isPullback_universalQuasiFiniteMorphismLift`: **Stacks 0FKA**, the
+  cartesian square with the universal family, for schemes in any universe.
+* `AlgebraicGeometry.exists_isPullback_universalQuasiFiniteMorphism`: the same square for
+  schemes in `Scheme.{0}`, over the universal family `universalQuasiFiniteMorphism` itself.
 
 ## Implementation notes
 
@@ -39,11 +41,14 @@ choosing `d` larger than the total degrees of the `g_i` lets the universal coeff
 to the `g_i`. A square presentation is padded by one variable and one relation so that the index
 `n` is positive, as Example 0FK8 requires.
 
-The geometric statement is restricted to `Scheme.{0}`. The universal family of Example 0FK8 is
-built from a polynomial ring over `ℤ`, so `AlgebraicGeometry.universalBaseScheme` and
-`AlgebraicGeometry.universalQuasiFiniteScheme` are objects of `Scheme.{0}`, and a square
-comparing a morphism of `Scheme.{u}` with them is not well typed for `u ≠ 0`. Making the
-geometric statement universe polymorphic requires a universe-polymorphic form of Example 0FK8.
+The universal family of Example 0FK8 is built from a polynomial ring over `ℤ`, so
+`AlgebraicGeometry.universalBaseScheme` and `AlgebraicGeometry.universalQuasiFiniteScheme` are
+objects of `Scheme.{0}`. For schemes in `Scheme.{u}` the statement uses
+`AlgebraicGeometry.universalQuasiFiniteMorphismLift`, the same construction over the universe
+lift `ULift.{u} ℤ[a_{i, E}]` of the coefficient ring; its quotient algebra is identified with
+the universe lift of `B` by `AlgebraicGeometry.universalQuotientRingLiftEquiv`. Both, and the
+universe-polymorphic statement, are in
+`StacksFrontier.AlgebraicGeometry.Different.QuasiFiniteSyntomic.UniversalFamilyLift`.
 
 Passing from `Spec(Γ(X, U) ⊗_A B)` to the open subscheme `Y_{n, d} ⊆ Spec(B)` uses that the
 quasi-finite locus is stable under base change (Stacks 01TM): every point of `V` is quasi-finite
@@ -90,7 +95,7 @@ family `p_1, …, p_n` of polynomials in `n` variables. -/
 private def universalCoefficientSpecialization {R : Type*} [CommRing R] (n d : ℕ)
     (p : Fin n → MvPolynomial (Fin n) R) : universalCoefficientRing n d →+* R :=
   (MvPolynomial.aeval fun j : Fin n × MultiIndex n d ↦
-    MvPolynomial.coeff (multiIndexExponent n d j.2) (p j.1)).toRingHom
+    (p j.1).coeff (multiIndexExponent n d j.2)).toRingHom
 
 /-- Specializing the universal coefficients to the coefficients of `p_i` turns the universal
 polynomial `f_i` into `p_i`, provided every `p_i` has total degree at most `d`. -/
@@ -102,7 +107,7 @@ private theorem map_universalPolynomial_eq {R : Type*} [CommRing R] (n d : ℕ)
   refine MvPolynomial.ext _ _ fun m ↦ ?_
   simp only [universalPolynomial, map_sum, MvPolynomial.map_monomial, MvPolynomial.coeff_sum,
     MvPolynomial.coeff_monomial]
-  by_cases hcoeff : MvPolynomial.coeff m (p i) = 0
+  by_cases hcoeff : (p i).coeff m = 0
   · rw [hcoeff]
     refine Finset.sum_eq_zero fun E _ ↦ ?_
     by_cases he : multiIndexExponent n d E = m
@@ -155,14 +160,14 @@ source of a locally quasi-finite syntomic morphism there are affine opens `y ∈
 the universal polynomials `f_i`. -/
 theorem exists_universalPolynomial_specialization {Y X : Scheme.{u}} {f : Y ⟶ X}
     (hf : HasLocalSquareRelativeGlobalCompleteIntersection f) (y : Y) :
-    ∃ (V : Y.affineOpens) (U : X.affineOpens) (_ : y ∈ V.1) (hVU : V.1 ≤ f ⁻¹ᵁ U.1),
-      letI : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U.1 V.1 hVU).hom.toAlgebra
+    ∃ (V : Y.affineOpens) (U : X.affineOpens) (_ : y ∈ V.val) (hVU : V.val ≤ f ⁻¹ᵁ U.val),
+      letI : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U.val V.val hVU).hom.toAlgebra
       ∃ (n d : ℕ) (_ : NeZero n) (_ : NeZero d)
-        (φ : universalCoefficientRing n d →+* Γ(X, U.1))
-        (P : Algebra.Presentation Γ(X, U.1) Γ(Y, V.1) (Fin n) (Fin n)),
+        (φ : universalCoefficientRing n d →+* Γ(X, U.val))
+        (P : Algebra.Presentation Γ(X, U.val) Γ(Y, V.val) (Fin n) (Fin n)),
         ∀ i, MvPolynomial.map φ (universalPolynomial n d i) = P.relation i := by
   obtain ⟨V, U, hyV, hVU, n, P, -⟩ := hf y
-  let _ : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U.1 V.1 hVU).hom.toAlgebra
+  let _ : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U.val V.val hVU).hom.toAlgebra
   obtain ⟨d, hd, φ, hφ⟩ :=
     exists_universalCoefficientSpecialization (n + 1) (padSquarePresentation P).relation
   exact ⟨V, U, hyV, hVU, n + 1, d, ⟨Nat.succ_ne_zero _⟩, hd, φ, padSquarePresentation P, hφ⟩
@@ -211,7 +216,7 @@ theorem exists_isPullback_Spec_universalAmbientMorphism (n d : ℕ) [NeZero n] [
         (A := R) (B := universalQuotientRing n d)).toRingHom)
   have htower := IsScalarTower.of_algebraMap_eq (R := universalCoefficientRing n d)
       (S := universalQuotientRing n d) (A := S) fun a ↦ by
-    show algebraMap (universalCoefficientRing n d) S a
+    change algebraMap (universalCoefficientRing n d) S a
         = e ((1 : R) ⊗ₜ[universalCoefficientRing n d]
             algebraMap (universalCoefficientRing n d) (universalQuotientRing n d) a)
     exact (e.commutes (algebraMap (universalCoefficientRing n d) R a)).symm.trans
@@ -248,16 +253,16 @@ theorem isPullback_resLE_of_isPullback_SpecMap_appLE {Y X A B : Scheme.{u}} (f :
 on sections over affine opens. -/
 private theorem spec_appLE {P : MorphismProperty Scheme.{u}} {Q : ∀ {R S : Type u} [CommRing R]
     [CommRing S], (R →+* S) → Prop} [HasRingHomProperty P Q] {Y X : Scheme.{u}} (f : Y ⟶ X)
-    (hf : P f) (U : X.affineOpens) (V : Y.affineOpens) (hVU : V.1 ≤ f ⁻¹ᵁ U.1) :
-    P (Spec.map (f.appLE U.1 V.1 hVU)) :=
+    (hf : P f) (U : X.affineOpens) (V : Y.affineOpens) (hVU : V.val ≤ f ⁻¹ᵁ U.val) :
+    P (Spec.map (f.appLE U.val V.val hVU)) :=
   (HasRingHomProperty.Spec_iff (P := P)).mpr (HasRingHomProperty.appLE P f hf U V hVU)
 
-/-- **Stacks Project, Tag 0FKA.** Let `f : Y ⟶ X` be a morphism of schemes satisfying the
+/-- Stacks 0FKA for schemes in `Scheme.{0}`, stated over the universal family
+`universalQuasiFiniteMorphism` itself. Let `f : Y ⟶ X` be a morphism of schemes satisfying the
 equivalent conditions of Stacks 0BWE. Then every point `y` of `Y` has opens `y ∈ V ⊆ Y` and
 `U ⊆ X` with `f(V) ⊆ U`, together with positive integers `n` and `d` and a commutative diagram
-whose right-hand square, over the family `Y_{n, d} ⟶ X_{n, d}` of Example 0FK8, is cartesian. -/
-@[stacks 0FKA "stated for schemes in the universe of the universal family `Y_{n, d} ⟶ X_{n, d}`
-of Example 0FK8, which is built from a polynomial ring over `ℤ` and so lives in `Scheme.{0}`."]
+whose right-hand square, over the family `Y_{n, d} ⟶ X_{n, d}` of Example 0FK8, is cartesian.
+For schemes in an arbitrary universe see `exists_isPullback_universalQuasiFiniteMorphismLift`. -/
 theorem exists_isPullback_universalQuasiFiniteMorphism {Y X : Scheme.{0}} {f : Y ⟶ X}
     (hqf : LocallyQuasiFinite f) (hsyn : Syntomic f) (y : Y) :
     ∃ (U : X.Opens) (V : Y.Opens) (_ : y ∈ V) (hVU : V ≤ f ⁻¹ᵁ U) (n d : ℕ)
@@ -269,12 +274,12 @@ theorem exists_isPullback_universalQuasiFiniteMorphism {Y X : Scheme.{0}} {f : Y
       ((hasLocalSquareRelativeGlobalCompleteIntersection_iff f).mpr ⟨hqf, hsyn⟩) y
   have := hn
   have := hd
-  let _ : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U.1 V.1 hVU).hom.toAlgebra
+  let _ : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U.val V.val hVU).hom.toAlgebra
   obtain ⟨g, hsqU⟩ := exists_isPullback_Spec_universalAmbientMorphism n d φ P hrel
-  have hV : IsAffineOpen V.1 := V.2
-  have hU : IsAffineOpen U.1 := U.2
+  have hV : IsAffineOpen V.val := V.property
+  have hU : IsAffineOpen U.val := U.property
   have hgeom := isPullback_resLE_of_isPullback_SpecMap_appLE f hU hV hVU hsqU
-  refine ⟨U.1, V.1, hyV, hVU, n, d, hn, hd,
+  refine ⟨U.val, V.val, hyV, hVU, n, d, hn, hd,
     hU.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom φ), ?_⟩
   have hfp : LocallyOfFinitePresentation f := locallyOfFinitePresentation hsyn
   have hambFT : LocallyOfFiniteType (universalAmbientMorphism n d) := inferInstance
@@ -283,7 +288,7 @@ theorem exists_isPullback_universalQuasiFiniteMorphism {Y X : Scheme.{0}} {f : Y
       hsqU.flip
     rintro _ ⟨z, rfl⟩
     have hz := (mem_quasiFiniteLocus_iff
-      (Spec.map (CommRingCat.ofHom (algebraMap Γ(X, U.1) Γ(Y, V.1)))) (hV.isoSpec.hom z)).mpr
+      (Spec.map (CommRingCat.ofHom (algebraMap Γ(X, U.val) Γ(Y, V.val)))) (hV.isoSpec.hom z)).mpr
       (((forall_quasiFiniteAt_iff _).mpr
         ⟨spec_appLE (P := @LocallyOfFiniteType) (Q := RingHom.FiniteType) f inferInstance U V hVU,
           spec_appLE (P := @LocallyQuasiFinite) (Q := RingHom.QuasiFinite) f hqf U V hVU⟩)
@@ -292,7 +297,7 @@ theorem exists_isPullback_universalQuasiFiniteMorphism {Y X : Scheme.{0}} {f : Y
     exact ⟨⟨_, (mem_universalQuasiFiniteOpen_iff n d _).mpr
       ((mem_quasiFiniteLocus_iff _ _).mp hz)⟩, rfl⟩
   refine ⟨(IsOpenImmersion.lift (universalQuasiFiniteOpen n d).ι _ hrange :
-    V.1.toScheme ⟶ (universalQuasiFiniteOpen n d).toScheme), ?_⟩
+    V.val.toScheme ⟶ (universalQuasiFiniteOpen n d).toScheme), ?_⟩
   have hpaste := ((IsOpenImmersion.isPullback_lift_id _ (universalQuasiFiniteOpen n d).ι
     hrange).paste_vert hgeom.flip).flip
   rw [Category.id_comp] at hpaste

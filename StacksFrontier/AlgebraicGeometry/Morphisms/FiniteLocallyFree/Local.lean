@@ -122,7 +122,7 @@ theorem isFiniteLocallyFree_restrict {T S : Scheme.{u}} (g : T ⟶ S) [IsOpenImm
   refine ⟨g ⁻¹ᵁ W, hW, I, hIfin, ?_⟩
   have hr : Set.range ((g ⁻¹ᵁ W).ι ≫ g).base ⊆ Set.range W.ι.base := by
     rintro _ ⟨y, rfl⟩
-    exact ⟨⟨g.base y.1, y.2⟩, rfl⟩
+    exact ⟨⟨g.base y.val, y.property⟩, rfl⟩
   obtain ⟨e'⟩ := nonempty_restrictIsoFree_of_range_subset W.ι ((g ⁻¹ᵁ W).ι ≫ g) M I hr e
   exact ⟨((Scheme.Modules.restrictFunctorComp (g ⁻¹ᵁ W).ι g).app M).symm ≪≫ e'⟩
 

@@ -95,6 +95,16 @@ attribute [local instance] pointTopology
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out without
+this shortcut). -/
+local instance hasPullbacks_presheaf_ThickeningsMorphismProperties :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+local instance (priority := high) hasPullback_presheaf_ThickeningsMorphismProperties
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-! ### Universal openness of a base change and of a surjective closed immersion -/
 
 section Permanence
@@ -144,8 +154,7 @@ variable {X X' Y Y' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 `a ≫ j = i ≫ b` of morphisms of algebraic spaces over `S` whose vertical arrows are closed
 immersions, the left one surjective, `a` is affine if and only if `b` is. -/
 theorem isAffineHom_iff_isAffineHom_of_isClosedImmersion_square_unconditional
-    (hX : IsAlgebraicSpace B S hS X) (hX' : IsAlgebraicSpace B S hS X')
-    (hY' : IsAlgebraicSpace B S hS Y')
+    (hX' : IsAlgebraicSpace B S hS X') (hY' : IsAlgebraicSpace B S hS Y')
     {i : X ⟶ X'} {j : Y ⟶ Y'} (a : X ⟶ Y) (b : X' ⟶ Y')
     (hi : IsClosedImmersion B S hS i) (hisurj : IsSurjective B S hS i)
     (hj : IsClosedImmersion B S hS j) (hw : a ≫ j = i ≫ b) :
@@ -197,7 +206,7 @@ theorem isIntegralHom_iff_isIntegralHom_of_isClosedImmersion_square_unconditiona
     IsIntegralHom B S hS a ↔ IsIntegralHom B S hS b := by
   rw [isIntegralHom_iff_isAffineHom_and_universallyClosed B S hS hX hY,
     isIntegralHom_iff_isAffineHom_and_universallyClosed B S hS hX' hY',
-    isAffineHom_iff_isAffineHom_of_isClosedImmersion_square_unconditional B S hS hX hX' hY' a b
+    isAffineHom_iff_isAffineHom_of_isClosedImmersion_square_unconditional B S hS hX' hY' a b
       hi hisurj hj hw,
     universallyClosed_iff_universallyClosed_of_isClosedImmersion_square B S hS hX hX' hY hY' a b
       hi hisurj hj hw]
@@ -289,7 +298,7 @@ end Square
 
 section Thickening
 
-variable {X Y : AlgebraicSpaces B S hS} {G : Subfunctor X.1} {H : Subfunctor Y.1}
+variable {X Y : AlgebraicSpaces B S hS} {G : Subfunctor X.obj} {H : Subfunctor Y.obj}
 
 /-- **Stacks 09ZY, part (1).** In a morphism of thickenings of algebraic spaces over `S` the
 morphism on the closed subspaces is affine if and only if the morphism on the ambient spaces
@@ -299,7 +308,7 @@ theorem isAffineHom_iff_isAffineHom_of_isThickening_unconditional
     (hG : IsThickening B S hS X G) (hH : IsThickening B S hS Y H)
     (f : Arrow.mk G.ι ⟶ Arrow.mk H.ι) :
     IsAffineHom B S hS f.left ↔ IsAffineHom B S hS f.right :=
-  isAffineHom_iff_isAffineHom_of_isClosedImmersion_square_unconditional B S hS hG.1.1 X.2 Y.2
+  isAffineHom_iff_isAffineHom_of_isClosedImmersion_square_unconditional B S hS X.property Y.property
     f.left f.right hG.1.2 hG.2 hH.1.2 (Arrow.w f)
 
 /-- **Stacks 09ZY, part (5).** In a morphism of thickenings of algebraic spaces over `S` the
@@ -310,8 +319,8 @@ theorem isIntegralHom_iff_isIntegralHom_of_isThickening_unconditional
     (hG : IsThickening B S hS X G) (hH : IsThickening B S hS Y H)
     (f : Arrow.mk G.ι ⟶ Arrow.mk H.ι) :
     IsIntegralHom B S hS f.left ↔ IsIntegralHom B S hS f.right :=
-  isIntegralHom_iff_isIntegralHom_of_isClosedImmersion_square_unconditional B S hS hG.1.1 X.2
-    hH.1.1 Y.2 f.left f.right hG.1.2 hG.2 hH.1.2 (Arrow.w f)
+  isIntegralHom_iff_isIntegralHom_of_isClosedImmersion_square_unconditional B S hS hG.1.1 X.property
+    hH.1.1 Y.property f.left f.right hG.1.2 hG.2 hH.1.2 (Arrow.w f)
 
 /-- **Stacks 09ZY, part (6).** In a morphism of thickenings of algebraic spaces over `S` the
 morphism on the closed subspaces is separated if and only if the morphism on the ambient spaces
@@ -323,8 +332,9 @@ theorem isSeparated_iff_and_isQuasiSeparated_iff_of_isThickening
     (IsSeparated B S hS f.left ↔ IsSeparated B S hS f.right) ∧
       (IsQuasiSeparated B S hS f.left ↔ IsQuasiSeparated B S hS f.right) :=
   ⟨isSeparated_iff_isSeparated_of_isThickening B S hS hG hH f,
-    isQuasiSeparated_iff_isQuasiSeparated_of_isClosedImmersion_square B S hS hG.1.1 X.2 hH.1.1
-      Y.2 f.left f.right hG.1.2 hG.2 hH.1.2 (Arrow.w f)⟩
+    isQuasiSeparated_iff_isQuasiSeparated_of_isClosedImmersion_square B S hS hG.1.1
+        X.property hH.1.1
+      Y.property f.left f.right hG.1.2 hG.2 hH.1.2 (Arrow.w f)⟩
 
 /-- **Stacks 09ZY, part (7).** In a morphism of thickenings of algebraic spaces over `S` the
 morphism on the closed subspaces is universally injective if and only if the morphism on the
@@ -334,8 +344,8 @@ theorem universallyInjective_iff_universallyInjective_of_isThickening
     (hG : IsThickening B S hS X G) (hH : IsThickening B S hS Y H)
     (f : Arrow.mk G.ι ⟶ Arrow.mk H.ι) :
     UniversallyInjective B S hS f.left ↔ UniversallyInjective B S hS f.right :=
-  universallyInjective_iff_universallyInjective_of_isClosedImmersion_square B S hS hG.1.1 X.2
-    hH.1.1 Y.2 f.left f.right hG.1.2 hG.2 hH.1.2 (Arrow.w f)
+  universallyInjective_iff_universallyInjective_of_isClosedImmersion_square B S hS hG.1.1 X.property
+    hH.1.1 Y.property f.left f.right hG.1.2 hG.2 hH.1.2 (Arrow.w f)
 
 /-- **Stacks 09ZY, part (8).** In a morphism of thickenings of algebraic spaces over `S` the
 morphism on the closed subspaces is universally open if and only if the morphism on the ambient
@@ -345,7 +355,8 @@ theorem universallyOpen_iff_universallyOpen_of_isThickening
     (hG : IsThickening B S hS X G) (hH : IsThickening B S hS Y H)
     (f : Arrow.mk G.ι ⟶ Arrow.mk H.ι) :
     UniversallyOpen B S hS f.left ↔ UniversallyOpen B S hS f.right :=
-  universallyOpen_iff_universallyOpen_of_isClosedImmersion_square B S hS hG.1.1 X.2 hH.1.1 Y.2
+  universallyOpen_iff_universallyOpen_of_isClosedImmersion_square B S hS hG.1.1 X.property hH.1.1
+    Y.property
     f.left f.right hG.1.2 hG.2 hH.1.2 hH.2 (Arrow.w f)
 
 /-- **Stacks 09ZY, part (9).** In a morphism of thickenings of algebraic spaces over `S` the
@@ -357,7 +368,7 @@ theorem relativelyRepresentable_iff_relativelyRepresentable_of_isThickening_unco
     (f : Arrow.mk G.ι ⟶ Arrow.mk H.ι) :
     yoneda.relativelyRepresentable f.left ↔ yoneda.relativelyRepresentable f.right :=
   relativelyRepresentable_iff_relativelyRepresentable_of_isClosedImmersion_square_unconditional
-    B S hS hG.1.1 X.2 Y.2 f.left f.right hG.1.2 hG.2 hH.1.2 (Arrow.w f)
+    B S hS hG.1.1 X.property Y.property f.left f.right hG.1.2 hG.2 hH.1.2 (Arrow.w f)
 
 end Thickening
 

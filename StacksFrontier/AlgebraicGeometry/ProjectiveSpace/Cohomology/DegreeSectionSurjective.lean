@@ -58,8 +58,6 @@ attribute [local instance] MvPolynomial.gradedAlgebra
 
 namespace Stacks.ProjectiveSpace.Cohomology
 
-attribute [local instance_reducible] ProjectiveSpectrum.top
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 /-! ### Laurent monomials regular on every one-variable chart -/
 
@@ -105,7 +103,7 @@ should become one declaration when that file and this one are brought into a com
 theorem numExp_zero_toNat {n : ℕ} (s : Finset (Fin (n + 1))) (e : Fin (n + 1) → ℤ) :
     numExp s e 0 = Finsupp.equivFunOnFinite.symm fun i => (e i).toNat := by
   refine Finsupp.ext fun i => ?_
-  show (e i + (if i ∈ s then ((0 : ℕ) : ℤ) else 0)).toNat = (e i).toNat
+  change (e i + (if i ∈ s then ((0 : ℕ) : ℤ) else 0)).toNat = (e i).toNat
   simp
 
 /-! ### A polynomial chart element as a fraction with denominator one -/
@@ -148,7 +146,7 @@ theorem exists_homogeneous_mk_eq (R : Type u) [CommRing R] (n d : ℕ)
       have hnonneg : ∀ i, 0 ≤ e i := fun i => he.2 i (by simp)
       have hdeg : (Finsupp.equivFunOnFinite.symm fun i => (e i).toNat).degree = d := by
         rw [Finsupp.degree_eq_sum]
-        show (∑ i, (e i).toNat) = d
+        change (∑ i, (e i).toNat) = d
         have key : ((∑ i, (e i).toNat : ℕ) : ℤ) = (d : ℤ) := by
           rw [Nat.cast_sum]
           exact Eq.trans
@@ -231,7 +229,7 @@ theorem chartSectionsAddEquiv_eq (R : Type u) [CommRing R] (n : ℕ) (d : ℤ)
     (s : Finset (Fin (n + 1))) (hs : s.Nonempty) (x : chartSheafSections R n d s) :
     chartSectionsAddEquiv R n d s hs x
       = twistChartEquivTwistSections R n d s (chartSectionsAddEquivTwistChart R n d s hs x) := by
-  show chartSectionsAddEquiv R n d s hs x
+  change chartSectionsAddEquiv R n d s hs x
       = twistChartEquivTwistSections R n d s
           ((twistChartEquivTwistSections R n d s).symm (chartSectionsAddEquiv R n d s hs x))
   exact ((twistChartEquivTwistSections R n d s).apply_symm_apply _).symm
@@ -347,7 +345,7 @@ theorem exists_degreeSection_eq_of_commRing (R : Type u) [CommRing R] (n d : ℕ
       u ∈ twistChart R n (d : ℤ) (↑({i} : Finset (Fin (n + 1))) : Set (Fin (n + 1))) := by
     intro i
     exact hall i ▸ (chartSectionsAddEquivTwistChart R n (d : ℤ) {i} (hs i)
-      (chartRestrict R n (d : ℤ) {i} σ)).2
+      (chartRestrict R n (d : ℤ) {i} σ)).property
   have hu : u ∈ twistChart R n (d : ℤ) (∅ : Set (Fin (n + 1))) := by
     rw [← twistChart_iInf_singleton_of_nonneg R n (Int.natCast_nonneg d), Submodule.mem_iInf]
     intro i
@@ -376,12 +374,12 @@ theorem exists_degreeSection_eq_of_commRing (R : Type u) [CommRing R] (n d : ℕ
       ((coe_chartSectionsAddEquiv_chartRestrict_degreeSection R n d {i} (hs i) a).trans
         hσ'.symm))
   refine Subtype.ext (funext fun x => ?_)
-  obtain ⟨i, hxi⟩ := exists_mem_basicOpen_X R n x.1
-  have hxi' : x.1 ∈ ProjectiveSpectrum.basicOpen
+  obtain ⟨i, hxi⟩ := exists_mem_basicOpen_X R n x.val
+  have hxi' : x.val ∈ ProjectiveSpectrum.basicOpen
       (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R) (chartDenom R n {i}) := by
     rwa [chartDenom, Finset.prod_singleton]
   exact congrArg
-    (fun y : chartSheafSections R n (d : ℤ) {i} => y.1 ⟨x.1, hxi'⟩) (hrest i)
+    (fun y : chartSheafSections R n (d : ℤ) {i} => y.val ⟨x.val, hxi'⟩) (hrest i)
 
 end Stacks.ProjectiveSpace.Cohomology
 

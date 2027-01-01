@@ -247,7 +247,7 @@ theorem exists_splitInvertibleSub_of_bundleDatum {C : Type w} [Category.{v₁} C
     (D : BundleDatum S X (dualSheaf T.X₁) (r + 1)) :
     ∃ (L E' F' : (S.obj D.bundle).Modules)
       (_ : AlgebraicGeometry.SheafOfModules.IsInvertible (S.obj D.bundle).presheaf
-        (S.obj D.bundle).ringCatSheaf.2 L)
+        (S.obj D.bundle).ringCatSheaf.property L)
       (_ : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} E' (r + 1))
       (s : ℕ)
       (_ : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} F' s)
@@ -332,7 +332,7 @@ theorem exists_splitInvertibleSub (X : C) (T : ShortComplex (S.obj X).Modules) (
     ∃ (P : C) (p : P ⟶ X), Function.Injective (𝔖.pull p) ∧
       ∃ (L E' F' : (S.obj P).Modules)
         (_ : AlgebraicGeometry.SheafOfModules.IsInvertible (S.obj P).presheaf
-          (S.obj P).ringCatSheaf.2 L)
+          (S.obj P).ringCatSheaf.property L)
         (_ : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} E' (r + 1))
         (s : ℕ)
         (_ : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} F' s)

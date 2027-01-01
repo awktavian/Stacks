@@ -180,13 +180,13 @@ def CoherentFibreCycleDecomposition
   ∃ (J : Type u) (W : J → (projectiveLineProduct f).IdealSheafData),
     (∀ j, IsIntegral (W j).subscheme) ∧
     (∀ j, ∀ ξ : genericPoints (W j).subscheme,
-      relativeDimension C.dimensionFunction (familyBase f (W j)) ξ.1 = k + 1) ∧
+      relativeDimension C.dimensionFunction (familyBase f (W j)) ξ.val = k + 1) ∧
     (∀ j, ¬ Set.range (W j).subschemeι ⊆ Set.range (zeroSection f)) ∧
     (∀ j, ¬ Set.range (W j).subschemeι ⊆ Set.range (infinitySection f)) ∧
     LocallyFinite (fun j ↦ ((W j).support : Set (projectiveLineProduct f))) ∧
     ∀ x : X,
-      (cycleAssociatedToCoherentSheaf C f (zeroFibreModule f F) k h₀).1 x -
-          (cycleAssociatedToCoherentSheaf C f (infinityFibreModule f F) k hInf).1 x =
+      (cycleAssociatedToCoherentSheaf C f (zeroFibreModule f F) k h₀).val x -
+          (cycleAssociatedToCoherentSheaf C f (infinityFibreModule f F) k hInf).val x =
         familyFibreDifferenceCoefficient C f k W x
 
 /-- The decomposition only has to be checked at points of relative dimension `k`: everywhere
@@ -207,13 +207,13 @@ theorem coherentFibreCycleDecomposition_of_apply_of_relativeDimension_eq
     {J : Type u} (W : J → (projectiveLineProduct f).IdealSheafData)
     (hInt : ∀ j, IsIntegral (W j).subscheme)
     (hDim : ∀ j, ∀ ξ : genericPoints (W j).subscheme,
-      relativeDimension C.dimensionFunction (familyBase f (W j)) ξ.1 = k + 1)
+      relativeDimension C.dimensionFunction (familyBase f (W j)) ξ.val = k + 1)
     (hz : ∀ j, ¬ Set.range (W j).subschemeι ⊆ Set.range (zeroSection f))
     (hi : ∀ j, ¬ Set.range (W j).subschemeι ⊆ Set.range (infinitySection f))
     (hLoc : LocallyFinite (fun j ↦ ((W j).support : Set (projectiveLineProduct f))))
     (hpt : ∀ x : X, relativeDimension C.dimensionFunction f x = k →
-      (cycleAssociatedToCoherentSheaf C f (zeroFibreModule f F) k h₀).1 x -
-          (cycleAssociatedToCoherentSheaf C f (infinityFibreModule f F) k hInf).1 x =
+      (cycleAssociatedToCoherentSheaf C f (zeroFibreModule f F) k h₀).val x -
+          (cycleAssociatedToCoherentSheaf C f (infinityFibreModule f F) k hInf).val x =
         familyFibreDifferenceCoefficient C f k W x) :
     CoherentFibreCycleDecomposition C f k F h₀ hInf := by
   refine ⟨J, W, hInt, hDim, hz, hi, hLoc, fun x ↦ ?_⟩

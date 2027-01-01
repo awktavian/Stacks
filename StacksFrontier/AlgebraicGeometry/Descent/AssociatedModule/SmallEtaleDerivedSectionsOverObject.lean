@@ -206,11 +206,6 @@ abbrev sectionsOverObjectForget (U : SmallEtale B S hS) :
       ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS).O).obj.obj (op U)))
       AddCommGrpCat.{u}
 
-/-- The functor `sectionsOverObjectForget B S hS U` of sections over `U` is additive. -/
-instance additive_sectionsOverObjectForget (U : SmallEtale B S hS) :
-    (sectionsOverObjectForget B S hS U).Additive where
-  map_add := rfl
-
 /-- **The underived identity behind the clause of Stacks 0D6H on sections over an object, at
 `ε`.**  Sections over an open `V` of `S` of the restriction `ε_* M` of a sheaf of modules on the
 small étale site are the sections of `M` over `ε(V)`.
@@ -235,10 +230,14 @@ sheaf of rings of `AlgebraicGeometry.smallEtaleRingedSite`.  That sheaf of rings
 `AlgebraicGeometry.SmallEtale.structureSheaf` by `rfl`
 (`AlgebraicGeometry.SmallEtale.smallEtaleRingedSite_ringSheaf`), but instance search does not
 identify the two, so the instance has to be named at this spelling. -/
-instance hasDerivedCategory_smallEtaleRingedSite_ringSheaf :
+@[instance_reducible]
+def hasDerivedCategory_smallEtaleRingedSite_ringSheaf :
     HasDerivedCategory.{w} (SheafOfModules.{u}
       (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS).O)) :=
   inferInstanceAs (HasDerivedCategory.{w} (SheafOfModules.{u} (structureSheaf B S hS)))
+
+attribute [local instance]
+  AlgebraicGeometry.SmallEtale.hasDerivedCategory_smallEtaleRingedSite_ringSheaf
 
 /-- **Unbounded derived sections over an object of the small étale site**,
 `RΓ(U, -) : D(S_étale, 𝒪) ⥤ D(Ab)`: the total right derived functor of the sections functor
@@ -310,6 +309,9 @@ def cohomologyOverObjectRestrictModuleIso (V : S.Opens) (i : ℤ) :
     (DerivedCategory.homologyFunctor AddCommGrpCat.{u} i) ≪≫ Functor.associator _ _ _
 
 end FreeDerivedCategory
+
+attribute [local instance]
+  AlgebraicGeometry.SmallEtale.hasDerivedCategory_smallEtaleRingedSite_ringSheaf
 
 /-! ### `RΓ(U, -)` with its module structure, and the clause on sections over an object there -/
 

@@ -157,7 +157,7 @@ variable {σ : Type w} {A : Type u} [CommRing A] [SetLike σ A] [AddSubgroupClas
 /-- Transport of a homogeneous component along an equality of degrees. The two subgroups are
 equal, so this is the identity on underlying elements. -/
 def gradedCast {n n' : ℕ} (e : n = n') : 𝒜 n →+ 𝒜 n' where
-  toFun x := ⟨(x : A), e ▸ x.2⟩
+  toFun x := ⟨(x : A), e ▸ x.property⟩
   map_zero' := rfl
   map_add' _ _ := rfl
 
@@ -218,10 +218,10 @@ def veroneseRestrict (ψ : VeroneseSections 𝒜 d L) (k : ℕ) :
     VeroneseSections 𝒜 (k * d) (natTensorPow L k) where
   toFun m := veroneseComp 𝒜 ψ k m
   map_mul n m a b ab hab := by
-    have ha' : ((a : A)) ∈ 𝒜 (k * n * d) := mem_graded_of_eq 𝒜 (by ring) a.2
-    have hb' : ((b : A)) ∈ 𝒜 (k * m * d) := mem_graded_of_eq 𝒜 (by ring) b.2
-    have hab1 : ((ab : A)) ∈ 𝒜 ((k * n + k * m) * d) := mem_graded_of_eq 𝒜 (by ring) ab.2
-    have hab2 : ((ab : A)) ∈ 𝒜 (k * (n + m) * d) := mem_graded_of_eq 𝒜 (by ring) ab.2
+    have ha' : ((a : A)) ∈ 𝒜 (k * n * d) := mem_graded_of_eq 𝒜 (by ring) a.property
+    have hb' : ((b : A)) ∈ 𝒜 (k * m * d) := mem_graded_of_eq 𝒜 (by ring) b.property
+    have hab1 : ((ab : A)) ∈ 𝒜 ((k * n + k * m) * d) := mem_graded_of_eq 𝒜 (by ring) ab.property
+    have hab2 : ((ab : A)) ∈ 𝒜 (k * (n + m) * d) := mem_graded_of_eq 𝒜 (by ring) ab.property
     rw [veroneseComp_apply 𝒜 ψ k (n + m) ab ⟨(ab : A), hab2⟩ rfl,
       veroneseComp_apply 𝒜 ψ k n a ⟨(a : A), ha'⟩ rfl,
       veroneseComp_apply 𝒜 ψ k m b ⟨(b : A), hb'⟩ rfl]
@@ -261,19 +261,19 @@ theorem iSup_nonvanishingOpen_veroneseRestrict (ψ : VeroneseSections 𝒜 d L) 
         (psiSection 𝒜 (veroneseRestrict 𝒜 ψ k) g) = ⊤ := by
   refine top_le_iff.mp (le_trans (le_of_eq hgen.symm) (iSup_le fun f => ?_))
   have hfk : (f : A) ^ k ∈ 𝒜 (k * d) :=
-    Stacks.MorphismToProj.HomogeneousRatios.pow_mem f.2 k
+    Stacks.MorphismToProj.HomogeneousRatios.pow_mem f.property k
   refine le_trans ?_ (le_iSup _ (⟨(f : A) ^ k, hfk⟩ : 𝒜 (k * d)))
   have e1 : nonvanishingOpen Y (natTensorPow L k)
         (psiSection 𝒜 (veroneseRestrict 𝒜 ψ k) ⟨(f : A) ^ k, hfk⟩)
-      = nonvanishingOpen Y (natTensorPow L k) (ψ.pow f.2 k) := by
-    rw [psiSection, veroneseRestrict_pow_pow 𝒜 ψ k f.2 hfk]
+      = nonvanishingOpen Y (natTensorPow L k) (ψ.pow f.property k) := by
+    rw [psiSection, veroneseRestrict_pow_pow 𝒜 ψ k f.property hfk]
     refine Opens.ext ?_
     refine (Stacks.Ample.nonvanishingLocus_congr (unitorPow (natTensorPow L k)) _).trans ?_
     refine (Stacks.Ample.nonvanishingLocus_congr (powVeroneseIso L k 1).symm _).trans ?_
     exact Stacks.Ample.nonvanishingLocus_congr
       (eqToIso (congrArg (natTensorPow L) (Nat.mul_one k).symm)) _
   rw [e1, Stacks.AlgebraicGeometry.MorphismToProjUniversal.nonvanishingOpen_psiSection]
-  exact ψ.le_nonvanishingOpen_pow f.2 k
+  exact ψ.le_nonvanishingOpen_pow f.property k
 
 end Stacks.AlgebraicGeometry.ProjVeroneseRestrict
 

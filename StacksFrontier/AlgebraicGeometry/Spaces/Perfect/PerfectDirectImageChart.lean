@@ -47,15 +47,32 @@ of `Rf_*E` to every Noetherian affine étale chart `V` of `Y` is perfect.
 * [Stacks Project, Tag 08GE](https://stacks.math.columbia.edu/tag/08GE)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_chartRingModel
+attribute [local instance] AlgebraicGeometry.Space.commShift_derivedModulePushforward
+attribute [local instance] AlgebraicGeometry.Space.etaleModuleLowerShriek_additive
+attribute [local instance] AlgebraicGeometry.Space.etaleModulePullback_chartToSpace_additive
+attribute [local instance] AlgebraicGeometry.Space.isTriangulated_derivedModulePushforward
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteColimits_chartRingModel
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteColimits_etaleModulePullback_chartToSpace
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_chartRingModel
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_etaleModuleLowerShriek
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteLimits_etaleModulePullback_chartToSpace
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
 universe u
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 namespace Stacks.SheafOfModules.Tensor
 
@@ -76,38 +93,30 @@ local instance monoidalPresheavesOfModulesUnitor :
   inferInstanceAs (MonoidalCategory
     (PresheafOfModules.{w'} (R.obj ⋙ forget₂ CommRingCat RingCat)))
 
+/-- The naturality of the left unit constraint, stated on the sheafified presheaf tensor product:
+it combines the naturality of the presheaf left unitor with that of the counit of
+`sheafificationForgetAdjunction`. -/
+private lemma sheafification_leftUnitor_counit_naturality
+    {M M' : _root_.SheafOfModules.{w'} (ringSheaf R)} (f : M ⟶ M') :
+    (sheafification R).map (𝟙_ (PresheafOfModules (ringSheaf R).obj) ◁ f.val) ≫
+        (sheafification R).map (λ_ M'.val).hom ≫ (sheafificationForgetAdjunction R).counit.app M' =
+      ((sheafification R).map (λ_ M.val).hom ≫ (sheafificationForgetAdjunction R).counit.app M) ≫
+        f :=
+  calc _ = (sheafification R).map ((λ_ M.val).hom ≫ f.val) ≫
+        (sheafificationForgetAdjunction R).counit.app M' := by
+          rw [← MonoidalCategory.leftUnitor_naturality]; exact (Functor.map_comp_assoc _ _ _ _).symm
+    _ = (sheafification R).map (λ_ M.val).hom ≫ (sheafification R).map f.val ≫
+        (sheafificationForgetAdjunction R).counit.app M' := Functor.map_comp_assoc _ _ _ _
+    _ = _ := (congrArg _ ((sheafificationForgetAdjunction R).counit.naturality f)).trans
+        (Category.assoc _ _ _).symm
+
 /-- The left unit constraint `𝒪 ⊗ M ≅ M` of the sheaf tensor product is natural in `M`. -/
 theorem sheafTensorUnitIsoLeft_naturality {M M' : _root_.SheafOfModules.{w'} (ringSheaf R)}
     (f : M ⟶ M') :
     ((sheafTensor R).obj (_root_.SheafOfModules.unit (ringSheaf R))).map f ≫
         (sheafTensorUnitIsoLeft R M').hom =
-      (sheafTensorUnitIsoLeft R M).hom ≫ f := by
-  have hM : (sheafTensorUnitIsoLeft R M).hom =
-      (PresheafOfModules.sheafification (R := ringSheaf R) (𝟙 (ringSheaf R).obj)).map
-          (λ_ M.val).hom ≫
-        (PresheafOfModules.sheafificationAdjunction (R := ringSheaf R)
-          (𝟙 (ringSheaf R).obj)).counit.app M := rfl
-  have hM' : (sheafTensorUnitIsoLeft R M').hom =
-      (PresheafOfModules.sheafification (R := ringSheaf R) (𝟙 (ringSheaf R).obj)).map
-          (λ_ M'.val).hom ≫
-        (PresheafOfModules.sheafificationAdjunction (R := ringSheaf R)
-          (𝟙 (ringSheaf R).obj)).counit.app M' := rfl
-  have hT : ((sheafTensor R).obj (_root_.SheafOfModules.unit (ringSheaf R))).map f =
-      (PresheafOfModules.sheafification (R := ringSheaf R) (𝟙 (ringSheaf R).obj)).map
-        ((_root_.SheafOfModules.unit (ringSheaf R)).val ◁ f.val) := rfl
-  rw [hM, hM', hT]
-  set SH := (PresheafOfModules.sheafification (R := ringSheaf R) (𝟙 (ringSheaf R).obj)) with hSH
-  set EP := (PresheafOfModules.sheafificationAdjunction (R := ringSheaf R)
-    (𝟙 (ringSheaf R).obj)).counit with hEP
-  exact (Category.assoc _ _ _).symm.trans
-    ((congrArg (fun z => z ≫ EP.app M')
-      ((SH.map_comp _ _).symm.trans
-        (congrArg (fun z => SH.map z)
-          (MonoidalCategory.leftUnitor_naturality f.val)))).trans
-      ((congrArg (fun z => z ≫ EP.app M') (SH.map_comp _ _)).trans
-        ((Category.assoc _ _ _).trans
-          ((congrArg (fun z => SH.map (λ_ M.val).hom ≫ z) (EP.naturality f)).trans
-            (Category.assoc _ _ _).symm))))
+      (sheafTensorUnitIsoLeft R M).hom ≫ f :=
+  sheafification_leftUnitor_counit_naturality R f
 
 /-- Tensoring with the structure sheaf on the left is naturally isomorphic to the identity, with
 the functor `M ↦ 𝒪 ⊗ M` read through the flipped tensor bifunctor. -/
@@ -176,8 +185,6 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 attribute [local instance] SmallEtale.preservesFiniteLimits_associatedModule
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 attribute [local instance] Abelian.hasFiniteBiproducts
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (T : BigFppfOver B S hS)
@@ -207,17 +214,8 @@ theorem hasColimitsOfSize_modules (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
   have := isGrothendieckAbelian_modules B S hS F hF
   hasColimitsOfSizeShrink.{0, 0, u, u} _
 
-/-- The modules on the small étale site of an algebraic space have finite biproducts, at the
-universe of the schemes. -/
-instance (priority := high) hasFiniteBiproducts_modules_of_isAlgebraicSpace
-    (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hF : IsAlgebraicSpace B S hS F) :
-    HasFiniteBiproducts (Modules.{u, u} B S hS F hF) :=
-  @Abelian.hasFiniteBiproducts _ _
-    (SheafOfModules.instAbelian ((Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS F hF).O)))
-
 /-- The total complexes of the matrix action exist for modules over an algebraic space. -/
-instance hasMapBifunctor_matrixAction_modules (A : Type u) [CommRing A]
+theorem hasMapBifunctor_matrixAction_modules (A : Type u) [CommRing A]
     (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hF : IsAlgebraicSpace B S hS F)
     [Linear A (Modules.{u, u} B S hS F hF)] (K : CochainComplex (Modules.{u, u} B S hS F hF) ℤ)
     (Q : CochainComplex (Mat_ (SingleObj A)) ℤ) :
@@ -225,6 +223,8 @@ instance hasMapBifunctor_matrixAction_modules (A : Type u) [CommRing A]
       (MatrixAction.matrixAction A (C := Modules.{u, u} B S hS F hF)) (ComplexShape.up ℤ) :=
   fun _ => @HasColimitsOfShape.has_colimit _ _ _ _
     (@HasColimitsOfSize.has_colimits_of_shape _ _ (hasColimitsOfSize_modules B S hS F hF) _ _) _
+
+attribute [local instance] AlgebraicGeometry.Space.hasMapBifunctor_matrixAction_modules
 
 /-- Restriction of scalars of sheaves of modules reflects zero objects. -/
 theorem isZero_of_isZero_restrictScalars {C : Type*} [Category C] {J : GrothendieckTopology C}
@@ -240,7 +240,7 @@ theorem isGrothendieckAbelian_inverseImageModules {X Y : AlgebraicSpaces B S hS}
     IsGrothendieckAbelian.{u}
       (RingedSite.Modules.{u + 1, u, u} (inverseImageRingedSite B S hS f)) :=
   have : EssentiallySmall.{u} (inverseImageRingedSite B S hS f).C := by
-    show EssentiallySmall.{u} (SmallEtale B S hS X.1)
+    change EssentiallySmall.{u} (SmallEtale B S hS X.obj)
     infer_instance
   SheafOfModules.isGrothendieckAbelian_of_essentiallySmall _
 
@@ -253,7 +253,7 @@ theorem hasColimitsOfSize_inverseImageModules {X Y : AlgebraicSpaces B S hS} (f 
 
 /-- The total complexes of the matrix action exist for modules over the inverse image of the
 structure sheaf of the target. -/
-instance hasMapBifunctor_matrixAction_inverseImage {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
+theorem hasMapBifunctor_matrixAction_inverseImage {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (A : Type u) [CommRing A]
     [Linear A (RingedSite.Modules.{u + 1, u, u} (inverseImageRingedSite B S hS f))]
     (K : CochainComplex (RingedSite.Modules.{u + 1, u, u} (inverseImageRingedSite B S hS f)) ℤ)
@@ -266,29 +266,7 @@ instance hasMapBifunctor_matrixAction_inverseImage {X Y : AlgebraicSpaces B S hS
     (@HasColimitsOfSize.has_colimits_of_shape _ _
       (hasColimitsOfSize_inverseImageModules B S hS f) _ _) _
 
-/-- The total complexes of the tensor product exist for modules over the inverse image of the
-structure sheaf of the target. -/
-instance hasMapBifunctor_sheafTensor_inverseImage {X Y : AlgebraicSpaces B S hS}
-    (f : X ⟶ Y)
-    (K L : CochainComplex (RingedSite.Modules.{u + 1, u, u} (inverseImageRingedSite B S hS f)) ℤ) :
-    HomologicalComplex.HasMapBifunctor K L
-      (Stacks.SheafOfModules.Tensor.sheafTensor (inverseImageRingedSite B S hS f).O)
-      (ComplexShape.up ℤ) :=
-  fun _ => @HasColimitsOfShape.has_colimit _ _ _ _
-    (@HasColimitsOfSize.has_colimits_of_shape _ _
-      (hasColimitsOfSize_inverseImageModules B S hS f) _ _) _
-
-/-- The total complexes of the tensor product exist for modules over the inverse image of the
-structure sheaf of the target. -/
-instance hasMapBifunctor_sheafTensor_flip_inverseImage {X Y : AlgebraicSpaces B S hS}
-    (f : X ⟶ Y)
-    (K L : CochainComplex (RingedSite.Modules.{u + 1, u, u} (inverseImageRingedSite B S hS f)) ℤ) :
-    HomologicalComplex.HasMapBifunctor K L
-      (Stacks.SheafOfModules.Tensor.sheafTensor (inverseImageRingedSite B S hS f).O).flip
-      (ComplexShape.up ℤ) :=
-  fun _ => @HasColimitsOfShape.has_colimit _ _ _ _
-    (@HasColimitsOfSize.has_colimits_of_shape _ _
-      (hasColimitsOfSize_inverseImageModules B S hS f) _ _) _
+attribute [local instance] AlgebraicGeometry.Space.hasMapBifunctor_matrixAction_inverseImage
 
 
 
@@ -313,7 +291,7 @@ section Crux
 
 variable {X' Y' : AlgebraicSpaces B S hS} (f' : X' ⟶ Y') {A : Type u} [CommRing A]
   (θ : A →+* Stacks.Cohomology.SiteModules.GlobalSectionRing
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y'.1 Y'.2).O))
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y'.obj Y'.property).O))
 
 /-- Let `f : X ⟶ Y` be a morphism of algebraic spaces
 whose higher direct images of quasi-coherent modules vanish from degree `N` on, and let the
@@ -324,10 +302,10 @@ above complex of finite free `A`-modules with chosen bases whose realization `�
 cohomology only in degree `0`.  Then `H^i(Rf_*E ⊗_A σ^{≥k}R) = 0` for `i < a` as soon as
 `b + k + N ≤ i`. -/
 theorem isZero_homology_derivedTot_derivedModulePushforward (N : ℕ)
-    (hN : ∀ F : Modules.{u, u} B S hS X'.1 X'.2, F.IsQuasicoherentOnSite → ∀ p : ℕ, N ≤ p →
-      have := hasInjectiveResolutions_modules B S hS X'.1 X'.2
+    (hN : ∀ F : Modules.{u, u} B S hS X'.obj X'.property, F.IsQuasicoherentOnSite → ∀ p : ℕ, N ≤ p →
+      have := hasInjectiveResolutions_modules B S hS X'.obj X'.property
       IsZero (((modulePushforward B S hS f').rightDerived p).obj F))
-    (E : DerivedCategory (Modules.{u, u} B S hS X'.1 X'.2))
+    (E : DerivedCategory (Modules.{u, u} B S hS X'.obj X'.property))
     (hE : ∀ q : ℤ, ((DerivedCategory.homologyFunctor _ q).obj E).IsQuasicoherentOnSite)
     (c : ℤ) [E.IsGE c]
     (K : CochainComplex (RingedSite.Modules.{u + 1, u, u} (inverseImageRingedSite B S hS f')) ℤ)
@@ -337,21 +315,21 @@ theorem isZero_homology_derivedTot_derivedModulePushforward (N : ℕ)
     (eK : DerivedCategory.Q.obj K ≅ (derivedScalarRestriction B S hS f').obj E)
     (R : CochainComplex (Mat_ (SingleObj A)) ℤ) (cR : ℤ) [R.IsStrictlyLE cR]
     (hR : letI := Stacks.SheafOfModules.linearOver.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS Y'.1 Y'.2).O) θ
+        (smallEtaleRingedSite B S hS Y'.obj Y'.property).O) θ
       ∀ j : ℤ, j ≠ 0 → (((MatrixAction.realize A (_root_.SheafOfModules.unit
         (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS Y'.1 Y'.2).O))).mapHomologicalComplex
+          (smallEtaleRingedSite B S hS Y'.obj Y'.property).O))).mapHomologicalComplex
           (ComplexShape.up ℤ)).obj R).ExactAt j)
     (i k : ℤ) (hi : i < a) (hk : b + k + N ≤ i) :
     letI := Stacks.SheafOfModules.linearOver.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS Y'.1 Y'.2).O) θ
-    IsZero ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y'.1 Y'.2) i).obj
+        (smallEtaleRingedSite B S hS Y'.obj Y'.property).O) θ
+    IsZero ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y'.obj Y'.property) i).obj
       ((MatrixAction.derivedTot A (R.stupidTrunc (ComplexShape.embeddingUpIntGE k)) k cR).obj
         ((Stacks.DerivedFunctor.totalRightDerived (modulePushforward B S hS f')).obj E))) := by
   let LY := Stacks.SheafOfModules.linearOver.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
-    (smallEtaleRingedSite B S hS Y'.1 Y'.2).O) θ
+    (smallEtaleRingedSite B S hS Y'.obj Y'.property).O) θ
   let LX := Stacks.SheafOfModules.linearOver.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
-    (smallEtaleRingedSite B S hS X'.1 X'.2).O) ((sourceScalars B S hS f').comp θ)
+    (smallEtaleRingedSite B S hS X'.obj X'.property).O) ((sourceScalars B S hS f').comp θ)
   let LR := Stacks.SheafOfModules.linearOver.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
     (inverseImageRingedSite B S hS f').O) ((relativeScalars B S hS f').comp θ)
   have := modulePushforward_linear B S hS f' θ
@@ -380,12 +358,14 @@ theorem isZero_homology_derivedTot_derivedModulePushforward (N : ℕ)
       (smallEtaleRingedToposHom B S hS f').toToposHom
       (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedTopos B S hS Y').O)))
     let eU : Gi.obj (_root_.SheafOfModules.unit
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y'.1 Y'.2).O)) ≅
+        (Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS Y'.obj Y'.property).O)) ≅
         _root_.SheafOfModules.unit
           (Stacks.SheafOfModules.Tensor.ringSheaf (inverseImageRingedSite B S hS f').O) :=
       Iso.refl _
     let e : MatrixAction.realize A (_root_.SheafOfModules.unit
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y'.1 Y'.2).O)) ⋙ Gi ≅
+        (Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS Y'.obj Y'.property).O)) ⋙ Gi ≅
         MatrixAction.realize A (_root_.SheafOfModules.unit
           (Stacks.SheafOfModules.Tensor.ringSheaf (inverseImageRingedSite B S hS f').O)) :=
       MatrixAction.realizeCompIso A Gi _ ≪≫ (MatrixAction.matrixAction A).mapIso eU
@@ -393,7 +373,7 @@ theorem isZero_homology_derivedTot_derivedModulePushforward (N : ℕ)
   have hLGE : L.IsGE (c + k) := MatrixAction.isGE_derivedTot_obj A Q k cR E c
   have hLqc : ∀ q : ℤ, ((DerivedCategory.homologyFunctor _ q).obj L).IsQuasicoherentOnSite :=
     MatrixAction.derivedCategoryB_derivedTot A _
-      (isWeakSerre_quasicoherentSheaves_smallEtaleRingedSite B S hS X'.1 X'.2) Q k cR E hE
+      (isWeakSerre_quasicoherentSheaves_smallEtaleRingedSite B S hS X'.obj X'.property) Q k cR E hE
   have hgap : ∀ j : ℤ, b + k < j → j < a →
       IsZero ((DerivedCategory.homologyFunctor _ j).obj L) := by
     intro j hj₁ hj₂
@@ -423,9 +403,11 @@ theorem isZero_homology_derivedTot_derivedModulePushforward (N : ℕ)
     exact isZero_of_isZero_restrictScalars _ _ hz₂
   have hT := DerivedCategory.TStructure.t.triangleLTGE_distinguished (b + k + 1) L
   have hex :=
-    (DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y'.1 Y'.2) i).map_distinguished_exact
+    (DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y'.obj Y'.property)
+        i).map_distinguished_exact
       _ (Fp.map_distinguished _ hT)
-  have h₃ : IsZero ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y'.1 Y'.2) i).obj
+  have h₃ : IsZero ((DerivedCategory.homologyFunctor
+      (Modules.{u, u} B S hS Y'.obj Y'.property) i).obj
       (Fp.obj ((DerivedCategory.TStructure.t.truncGE (b + k + 1)).obj L))) := by
     have : ((DerivedCategory.TStructure.t.truncGE (b + k + 1)).obj L).IsGE a := by
       rw [DerivedCategory.isGE_iff]
@@ -441,7 +423,8 @@ theorem isZero_homology_derivedTot_derivedModulePushforward (N : ℕ)
           (asIso ((DerivedCategory.homologyFunctor _ q).map
             ((DerivedCategory.TStructure.t.truncGEπ (b + k + 1)).app L))).symm
     exact Stacks.DerivedFunctor.isZero_homology_totalRightDerived_obj _ _ a i hi
-  have h₁ : IsZero ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y'.1 Y'.2) i).obj
+  have h₁ : IsZero ((DerivedCategory.homologyFunctor
+      (Modules.{u, u} B S hS Y'.obj Y'.property) i).obj
       (Fp.obj ((DerivedCategory.TStructure.t.truncLT (b + k + 1)).obj L))) := by
     let lo := min (c + k) (b + k)
     have hι : ∀ q : ℤ, q < b + k + 1 → IsIso ((DerivedCategory.homologyFunctor _ q).map
@@ -481,9 +464,9 @@ object of `D(𝒪_X)` with quasi-coherent cohomology which, read in `D(f⁻¹�
 a complex of flat modules concentrated in `[a, b]`.  If `Rf_*E` has coherent cohomology sheaves
 vanishing in large degrees, then its restriction to `V` is perfect. -/
 theorem isPerfect_etaleModulePullback_chartToSpace_derivedModulePushforward (f : X ⟶ Y)
-    (V : SmallEtale B S hS Y.1) (hV : IsNoetherianAffineChart B S hS Y.1 V)
+    (V : SmallEtale B S hS Y.obj) (hV : IsNoetherianAffineChart B S hS Y.obj V)
     (N : ℕ) (hN : IsUniformHigherDirectImageBound B S hS f N)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
     (hE : ∀ q : ℤ, ((DerivedCategory.homologyFunctor _ q).obj E).IsQuasicoherentOnSite)
     (c : ℤ) [E.IsGE c]
     (K : CochainComplex (RingedSite.Modules.{u + 1, u, u} (inverseImageRingedSite B S hS f)) ℤ)
@@ -491,15 +474,16 @@ theorem isPerfect_etaleModulePullback_chartToSpace_derivedModulePushforward (f :
       (O := (inverseImageRingedSite B S hS f).O) (K.X n))
     (a b : ℤ) (hKab : ∀ n : ℤ, n ∉ Set.Icc a b → IsZero (K.X n))
     (eK : DerivedCategory.Q.obj K ≅ (derivedScalarRestriction B S hS f).obj E)
-    (hcoh : ∀ i : ℤ, IsCoherent B S hS Y.1 Y.2 ((DerivedCategory.homologyFunctor _ i).obj
+    (hcoh : ∀ i : ℤ, IsCoherent B S hS Y.obj Y.property ((DerivedCategory.homologyFunctor _ i).obj
       ((Stacks.DerivedFunctor.totalRightDerived (modulePushforward B S hS f)).obj E)))
     (d : ℤ) (hd : ∀ i : ℤ, d < i → IsZero ((DerivedCategory.homologyFunctor _ i).obj
       ((Stacks.DerivedFunctor.totalRightDerived (modulePushforward B S hS f)).obj E))) :
-    (smallEtaleRingedSite B S hS (chartSpace B S hS Y V).1 (chartSpace B S hS Y V).2).IsPerfect
+    (smallEtaleRingedSite B S hS (chartSpace B S hS Y V).obj
+        (chartSpace B S hS Y V).property).IsPerfect
       ((etaleModulePullback.{u, u} B S hS (chartToSpace B S hS Y V)
         (isEtale_chartToSpace B S hS Y V)).mapDerivedCategory.obj
         ((Stacks.DerivedFunctor.totalRightDerived (modulePushforward B S hS f)).obj E)) := by
-  let T := (SmallEtale.toOver B S hS Y.1).obj V
+  let T := (SmallEtale.toOver B S hS Y.obj).obj V
   let X₀ := (BigFppfOver.toScheme B S hS).obj T
   have : IsAffine X₀ := hV.1
   have : _root_.AlgebraicGeometry.IsNoetherian X₀ :=
@@ -548,7 +532,8 @@ theorem isPerfect_etaleModulePullback_chartToSpace_derivedModulePushforward (f :
       (isQuasicoherentOnSite_etaleModulePullback_chartToSpace B S hS Y _
         (hcoh n).toIsQuasicoherentOnSite V)
   obtain ⟨ω, M, hωqc, ⟨eω⟩, ⟨eM⟩, ⟨eΦ⟩⟩ := exists_chartRingModel_iso B S hS T _ hGqc
-  have hqc : ∀ i : ℤ, ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.1 Y.2) i).obj
+  have hqc : ∀ i : ℤ, ((DerivedCategory.homologyFunctor
+      (Modules.{u, u} B S hS Y.obj Y.property) i).obj
       (Rf.obj E)).IsQuasicoherentOnSite := fun i => (hcoh i).toIsQuasicoherentOnSite
   have hNω := homologyIsoChartSchemeModule B S hS Y V (Rf.obj E) hqc ω hωqc eω
   have hωb : ∀ i : ℤ, d < i → IsZero ((DerivedCategory.homologyFunctor _ i).obj ω) := by

@@ -78,7 +78,7 @@ theorem invertibleCurveDegree_baseChange_field (k k' : Type u) [Field k] [Field 
     {X' X : Scheme.{u}} (g' : X' ⟶ X) (f' : X' ⟶ Spec (.of k')) (f : X ⟶ Spec (.of k))
     (h : IsPullback g' f' f (Spec.map (CommRingCat.ofHom (algebraMap k k')))) [IsProper f]
     (hdim : topologicalKrullDim X ≤ 1) (L : X.Modules)
-    [hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] :
+    [hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] :
     @invertibleCurveDegree k' _ X' f'
         (MorphismProperty.of_isPullback (P := @IsProper) h inferInstance)
         ((topologicalKrullDim_baseChange k k' g' f' f h).trans_le hdim)
@@ -102,7 +102,7 @@ unchanged by extension of the ground field, stated for the chosen categorical ba
 theorem invertibleCurveDegree_baseChange_field_pullback (k k' : Type u) [Field k] [Field k']
     [Algebra k k'] {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f]
     (hdim : topologicalKrullDim X ≤ 1) (L : X.Modules)
-    [hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] :
+    [hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] :
     @invertibleCurveDegree k' _ (pullback f (Spec.map (CommRingCat.ofHom (algebraMap k k'))))
         (pullback.snd f (Spec.map (CommRingCat.ofHom (algebraMap k k'))))
         (MorphismProperty.of_isPullback (P := @IsProper) (IsPullback.of_hasPullback _ _)

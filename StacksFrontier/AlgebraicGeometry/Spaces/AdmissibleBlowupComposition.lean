@@ -46,12 +46,13 @@ needed and is omitted. -/
 @[stacks 086C]
 theorem isAdmissibleBlowup_comp_of_isQuasiCompactSpace
     [HasSheafify (BigFppfOver.topology B S hS) (Type u)]
-    (hZ : B.Contains (⊤_ Scheme.{u})) (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
-    (U : OpenSubspaces B S hS X.1) {b : X' ⟶ X} {c : X'' ⟶ X'}
+    (hZ : B.Contains (⊤_ Scheme.{u})) (hXqc : IsQuasiCompactSpace B S hS X.obj)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
+    (U : OpenSubspaces B S hS X.obj) {b : X' ⟶ X} {c : X'' ⟶ X'}
     (hb : IsAdmissibleBlowup B S hS U b)
     (hc : IsAdmissibleBlowup B S hS
-      ⟨U.1.preimage b.hom, isOpenSubspace_preimage B S hS b.hom U.1 X.2 X'.2 U.2⟩ c) :
+      ⟨U.val.preimage b.hom,
+          isOpenSubspace_preimage B S hS b.hom U.val X.property X'.property U.property⟩ c) :
     IsAdmissibleBlowup B S hS U (c ≫ b) :=
   isAdmissibleBlowup_comp U hb hc fun _ hZfp hbZ => hasSecondCentre hZ hXqc hXqs hZfp hbZ
 

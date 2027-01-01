@@ -214,7 +214,7 @@ the restrictions**, on the nose: both are restriction of sections along postcomp
 étale charts, and postcomposition of charts is strictly functorial. -/
 theorem smallEtaleSetRestriction_comp_obj (h : U ⟶ V) (g : V ⟶ W) (hh : IsEtale B S hS h.hom)
     (hg : IsEtale B S hS g.hom) (hhg : IsEtale B S hS (h ≫ g).hom)
-    (P : Sheaf (SmallEtale.topology B S hS W.1) (Type u)) :
+    (P : Sheaf (SmallEtale.topology B S hS W.obj) (Type u)) :
     (smallEtaleSetRestriction B S hS h hh).obj ((smallEtaleSetRestriction B S hS g hg).obj P) =
       (smallEtaleSetRestriction B S hS (h ≫ g) hhg).obj P := rfl
 
@@ -224,7 +224,7 @@ restrictions**, on the nose, by the same computation as
 reindexes the sections along postcomposition of charts and leaves the scalars alone. -/
 theorem etaleModulePullback_comp_obj (h : U ⟶ V) (g : V ⟶ W) (hh : IsEtale B S hS h.hom)
     (hg : IsEtale B S hS g.hom) (hhg : IsEtale B S hS (h ≫ g).hom)
-    (M : Modules.{u, u} B S hS W.1 W.2) :
+    (M : Modules.{u, u} B S hS W.obj W.property) :
     (etaleModulePullback.{u, u} B S hS h hh).obj
         ((etaleModulePullback.{u, u} B S hS g hg).obj M) =
       (etaleModulePullback.{u, u} B S hS (h ≫ g) hhg).obj M := rfl
@@ -254,7 +254,7 @@ underlying `F`.**  Étale restriction of modules reindexes the sections along po
 charts and restricts the scalars along an identity, and restriction of scalars does not change
 the sections; so the two sides are the same sheaf of sets. -/
 theorem moduleSheaf_etaleModulePullback (h : U ⟶ V) (hh : IsEtale B S hS h.hom)
-    (M : Modules.{u, u} B S hS V.1 V.2) :
+    (M : Modules.{u, u} B S hS V.obj V.property) :
     Sheaf.moduleSheaf.{u, u, u + 1} (structureRingSheaf B S hS U)
         ((etaleModulePullback.{u, u} B S hS h hh).obj M) =
       (smallEtaleSetRestriction B S hS h hh).obj
@@ -274,7 +274,7 @@ Both halves hold by `rfl`: `AlgebraicGeometry.Space.moduleSheaf_modulePushforwar
 direct image and `AlgebraicGeometry.Space.moduleSheaf_etaleModulePullback` for the
 restriction. -/
 theorem moduleSheaf_modulePushforward_etaleModulePullback (a : U ⟶ Y) (τ : U ⟶ X)
-    (hτ : IsEtale B S hS τ.hom) (F : Modules.{u, u} B S hS X.1 X.2) :
+    (hτ : IsEtale B S hS τ.hom) (F : Modules.{u, u} B S hS X.obj X.property) :
     Sheaf.moduleSheaf.{u, u, u + 1} (structureRingSheaf B S hS Y)
         ((modulePushforward B S hS a).obj ((etaleModulePullback.{u, u} B S hS τ hτ).obj F)) =
       (smallEtaleDirectImage B S hS a).obj
@@ -302,7 +302,7 @@ well-formed.  The factorization is substituted before the term is produced, beca
 names `ρ` while the unit names `h ≫ τ`. -/
 noncomputable def restrictionUnitArrow {τ : U ⟶ X} (hτ : IsEtale B S hS τ.hom) {h : R ⟶ U}
     (hh : IsEtale B S hS h.hom) {ρ : R ⟶ X} (hρ : IsEtale B S hS ρ.hom) (hfac : h ≫ τ = ρ)
-    (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u)) :
+    (P : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) :
     (smallEtaleDirectImage B S hS τ).obj ((smallEtaleSetRestriction B S hS τ hτ).obj P) ⟶
       (smallEtaleDirectImage B S hS ρ).obj
         ((smallEtaleSetRestriction B S hS ρ hρ).obj P) := by
@@ -318,7 +318,7 @@ noncomputable def restrictionUnitArrow {τ : U ⟶ X} (hτ : IsEtale B S hS τ.h
 of Stacks 03LQ, read through the factorization `h ≫ τ = ρ`. -/
 theorem unit_comp_restrictionUnitArrow {τ : U ⟶ X} (hτ : IsEtale B S hS τ.hom) {h : R ⟶ U}
     (hh : IsEtale B S hS h.hom) {ρ : R ⟶ X} (hρ : IsEtale B S hS ρ.hom) (hfac : h ≫ τ = ρ)
-    (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u)) :
+    (P : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) :
     (smallEtaleSetRestrictionAdjunction B S hS τ hτ).unit.app P ≫
         restrictionUnitArrow B S hS hτ hh hρ hfac P =
       (smallEtaleSetRestrictionAdjunction B S hS ρ hρ).unit.app P := by
@@ -338,7 +338,7 @@ direct image along `f` of the unit of
 `AlgebraicGeometry.Space.smallEtaleSetRestrictionAdjunction` at `τ`, followed by the
 composition comparison of the direct images. -/
 noncomputable def chartDirectImageUnitArrow (f : X ⟶ Y) {τ : U ⟶ X}
-    (hτ : IsEtale B S hS τ.hom) (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u)) :
+    (hτ : IsEtale B S hS τ.hom) (P : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) :
     (smallEtaleDirectImage B S hS f).obj P ⟶
       (smallEtaleDirectImage B S hS (τ ≫ f)).obj
         ((smallEtaleSetRestriction B S hS τ hτ).obj P) :=
@@ -356,7 +356,7 @@ For `h = t` it is the source's `t^*` and for `h = s` the source's `s^*`. -/
 noncomputable def chartDirectImageParallelArrow (f : X ⟶ Y) {τ : U ⟶ X}
     (hτ : IsEtale B S hS τ.hom) {h : R ⟶ U} (hh : IsEtale B S hS h.hom) {ρ : R ⟶ X}
     (hρ : IsEtale B S hS ρ.hom) (hfac : h ≫ τ = ρ)
-    (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u)) :
+    (P : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) :
     (smallEtaleDirectImage B S hS (τ ≫ f)).obj
         ((smallEtaleSetRestriction B S hS τ hτ).obj P) ⟶
       (smallEtaleDirectImage B S hS (ρ ≫ f)).obj
@@ -378,7 +378,7 @@ along `f` of `AlgebraicGeometry.Space.unit_comp_restrictionUnitArrow`. -/
 theorem chartDirectImageUnitArrow_comp_parallelArrow (f : X ⟶ Y) {τ : U ⟶ X}
     (hτ : IsEtale B S hS τ.hom) {h : R ⟶ U} (hh : IsEtale B S hS h.hom) {ρ : R ⟶ X}
     (hρ : IsEtale B S hS ρ.hom) (hfac : h ≫ τ = ρ)
-    (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u)) :
+    (P : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) :
     chartDirectImageUnitArrow B S hS f hτ P ≫
         chartDirectImageParallelArrow B S hS f hτ hh hρ hfac P =
       chartDirectImageUnitArrow B S hS f hρ P := by
@@ -404,7 +404,7 @@ Both composites are `AlgebraicGeometry.Space.chartDirectImageUnitArrow` of `ρ`,
 theorem chartDirectImageUnitArrow_comp_parallelArrow_eq (f : X ⟶ Y) {τ : U ⟶ X}
     (hτ : IsEtale B S hS τ.hom) {t s : R ⟶ U} (ht : IsEtale B S hS t.hom)
     (hs : IsEtale B S hS s.hom) {ρ : R ⟶ X} (hρ : IsEtale B S hS ρ.hom) (hfact : t ≫ τ = ρ)
-    (hfacs : s ≫ τ = ρ) (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u)) :
+    (hfacs : s ≫ τ = ρ) (P : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) :
     chartDirectImageUnitArrow B S hS f hτ P ≫
         chartDirectImageParallelArrow B S hS f hτ ht hρ hfact P =
       chartDirectImageUnitArrow B S hS f hτ P ≫
@@ -431,7 +431,7 @@ This is the module-level counterpart of
 before the term is produced. -/
 noncomputable def moduleRestrictionUnitArrow {τ : U ⟶ X} (hτ : IsEtale B S hS τ.hom)
     {h : R ⟶ U} (hh : IsEtale B S hS h.hom) {ρ : R ⟶ X} (hρ : IsEtale B S hS ρ.hom)
-    (hfac : h ≫ τ = ρ) (F : Modules.{u, u} B S hS X.1 X.2) :
+    (hfac : h ≫ τ = ρ) (F : Modules.{u, u} B S hS X.obj X.property) :
     (modulePushforward B S hS τ).obj ((etaleModulePullback.{u, u} B S hS τ hτ).obj F) ⟶
       (modulePushforward B S hS ρ).obj
         ((etaleModulePullback.{u, u} B S hS ρ hρ).obj F) := by
@@ -448,7 +448,7 @@ noncomputable def moduleRestrictionUnitArrow {τ : U ⟶ X} (hτ : IsEtale B S h
 `AlgebraicGeometry.Space.etaleModulePullbackAdjunction` at `τ`, followed by the composition
 comparison of Stacks 03LU. -/
 noncomputable def moduleChartDirectImageUnitArrow (f : X ⟶ Y) {τ : U ⟶ X}
-    (hτ : IsEtale B S hS τ.hom) (F : Modules.{u, u} B S hS X.1 X.2) :
+    (hτ : IsEtale B S hS τ.hom) (F : Modules.{u, u} B S hS X.obj X.property) :
     (modulePushforward B S hS f).obj F ⟶
       (modulePushforward B S hS (τ ≫ f)).obj
         ((etaleModulePullback.{u, u} B S hS τ hτ).obj F) :=
@@ -466,7 +466,7 @@ For `h = t` it is the source's `t^*` and for `h = s` the source's `s^*`, so the 
 arrow is the difference of the two. -/
 noncomputable def moduleChartDirectImageParallelArrow (f : X ⟶ Y) {τ : U ⟶ X}
     (hτ : IsEtale B S hS τ.hom) {h : R ⟶ U} (hh : IsEtale B S hS h.hom) {ρ : R ⟶ X}
-    (hρ : IsEtale B S hS ρ.hom) (hfac : h ≫ τ = ρ) (F : Modules.{u, u} B S hS X.1 X.2) :
+    (hρ : IsEtale B S hS ρ.hom) (hfac : h ≫ τ = ρ) (F : Modules.{u, u} B S hS X.obj X.property) :
     (modulePushforward B S hS (τ ≫ f)).obj
         ((etaleModulePullback.{u, u} B S hS τ hτ).obj F) ⟶
       (modulePushforward B S hS (ρ ≫ f)).obj
@@ -493,13 +493,13 @@ a fork is finite.
 
 This is the step by which the exactness assertion of Stacks 03M8 for `𝒪`-modules would be
 reduced to the corresponding assertion for sheaves of sets. -/
-noncomputable def isLimitOfIsLimitModuleSheaf {M N : Modules.{u, u} B S hS X.1 X.2}
+noncomputable def isLimitOfIsLimitModuleSheaf {M N : Modules.{u, u} B S hS X.obj X.property}
     {φ ψ : M ⟶ N} (c : Fork φ ψ)
     (hc : IsLimit ((Sheaf.moduleSheafFunctor.{u, u, u + 1}
       (structureRingSheaf B S hS X)).mapCone c)) :
     IsLimit c := by
   have hrefl := Stacks.Sheaves.RingedPoint.reflectsFiniteLimits_moduleSheafFunctor
-    (SmallEtale.topology B S hS X.1) (structureRingSheaf B S hS X)
+    (SmallEtale.topology B S hS X.obj) (structureRingSheaf B S hS X)
   exact ((hrefl.reflects WalkingParallelPair).reflectsLimit.reflects hc).some
 
 end Reflect

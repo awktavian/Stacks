@@ -43,6 +43,9 @@ with the shift, and it is the one used throughout.
 * [Stacks Project, Tag 0DJL](https://stacks.math.columbia.edu/tag/0DJL)
 -/
 
+attribute [local instance] AlgebraicGeometry.RingedSite.tensorWEqualsLocallyBijective
+attribute [local instance] Stacks.Sites.FibredCategory.hasSheafify_addCommGrpCat
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -190,13 +193,13 @@ theorem tensorWithComplexDerived_lift_isEquivalence_of_isCompactGenerator
   let : adjP.CommShift ℤ := adjP.commShift_of_leftAdjoint ℤ
   have : R.IsTriangulated := adjP.isTriangulated_rightAdjoint
   have : L.Additive := ⟨fun {_ _ f g} => P.fullyFaithfulι.map_injective (by
-    show F.map (f + g) = P.ι.map (L.map f + L.map g)
+    change F.map (f + g) = P.ι.map (L.map f + L.map g)
     rw [CategoryTheory.Functor.map_add, CategoryTheory.Functor.map_add]
     rfl)⟩
   have : R.Additive := adjP.right_adjoint_additive
   obtain ⟨_, _⟩ := isGrothendieckAbelian_and_hasCoproducts.{u, v, w, t, s} X
   have := fun ι => isClosedUnderColimitsOfShape_discrete_of_sigma.{u, v, w, t, s} X P hsum ι
-  have : HasCoproducts.{max u v w t s} P.FullSubcategory := fun _ => inferInstance
+  have : HasCoproducts.{max u v w t s} P.FullSubcategory := ⟨fun _ => inferInstance⟩
   have hgenE :=
     Stacks.AlgebraicGeometry.ProjectiveGenerator.isWeakTriangulatedGenerator_q_regularModule.{0,
       max u v w t s} (Rep.{u, v, w, t, s, 0} X ℤ K).algebra

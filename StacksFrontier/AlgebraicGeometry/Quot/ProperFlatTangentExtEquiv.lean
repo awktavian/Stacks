@@ -65,8 +65,9 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   (hx : (cartesianProperFlatProjection B S hS).obj x = algebraOver A B S hS toS hA)
   {A' : Type u} [CommRing A'] (D : SquareZeroThickening A B S hS toS hA A')
   (ρ : ambient (T' := Over.mk D.toS') ⟶
-    (⟨(baseSubspace D.arrow (isSquareZeroClosedImmersion_arrow D)).1.toFunctor,
-      (baseSubspace D.arrow (isSquareZeroClosedImmersion_arrow D)).2.1⟩ : AlgebraicSpaces B S hS))
+    (⟨(baseSubspace D.arrow (isSquareZeroClosedImmersion_arrow D)).val.toFunctor,
+      (baseSubspace D.arrow
+          (isSquareZeroClosedImmersion_arrow D)).property.1⟩ : AlgebraicSpaces B S hS))
   (hρ : subspaceInclusion B S hS ambient
     (baseSubspace D.arrow (isSquareZeroClosedImmersion_arrow D)) ≫ ρ = 𝟙 _)
 
@@ -78,7 +79,7 @@ abbrev tangentEtaleProblem :=
 /-- The extension problem of `X → Spec A ⊂ Spec A'`, on the `Type u` model of the small étale site
 of `X`. -/
 abbrev tangentModelProblem :=
-  (tangentEtaleProblem x hx D).siteTransport (smallEtaleModelTopology B S hS x.obj.obj.left.1)
+  (tangentEtaleProblem x hx D).siteTransport (smallEtaleModelTopology B S hS x.obj.obj.left.obj)
     (smallEtaleModelEquiv B S hS x.obj.obj.left)
 
 /-- **Lift classes are solution classes on the model**: Stacks 0D17 followed by the transport of
@@ -95,8 +96,8 @@ def liftClassesEquivModelSolutionClasses :
 `ρ`. -/
 abbrev tangentRetractionSection :
     (smallEtaleRingedTopos B S hS
-      (⟨(baseSubspace D.arrow (isSquareZeroClosedImmersion_arrow D)).1.toFunctor,
-        (baseSubspace D.arrow (isSquareZeroClosedImmersion_arrow D)).2.1⟩ :
+      (⟨(baseSubspace D.arrow (isSquareZeroClosedImmersion_arrow D)).val.toFunctor,
+        (baseSubspace D.arrow (isSquareZeroClosedImmersion_arrow D)).property.1⟩ :
           AlgebraicSpaces B S hS)).O ⟶ (tangentModelProblem x hx D).baseExtension :=
   FlatThickeningDeformation.retractionSection
     (isFirstOrderThickening_squareZeroSubspace B S hS D.arrow (isSquareZeroClosedImmersion_arrow D))
@@ -133,7 +134,7 @@ def modelSolutionClassesEquivCotangentExt :
 /-- The pulled-back conormal module `f^*𝒞` of the problem, on the model: the prescribed module of
 `tangentModelProblem`. -/
 abbrev tangentModelConormal :=
-  (Deformation.AlgebraExtension.moduleRes (smallEtaleModelTopology B S hS x.obj.obj.left.1)
+  (Deformation.AlgebraExtension.moduleRes (smallEtaleModelTopology B S hS x.obj.obj.left.obj)
         (smallEtaleModelEquiv B S hS x.obj.obj.left).inverse
         (smallEtaleRingedTopos B S hS x.obj.obj.left).O).obj
         (FlatThickeningDeformation.pulledBackConormal (Z := baseSubspace D.arrow
@@ -146,8 +147,8 @@ def tangentProblemCotangentComplexIso :
       hx)).cotangentComplexDerived ≅
         (modelRingedToposHom (chartStructureMap x hx)).cotangentComplexDerived :=
   eqToIso (congrArg (fun g : x.obj.obj.left ⟶
-      (⟨(baseSubspace D.arrow (isSquareZeroClosedImmersion_arrow D)).1.toFunctor,
-        (baseSubspace D.arrow (isSquareZeroClosedImmersion_arrow D)).2.1⟩ :
+      (⟨(baseSubspace D.arrow (isSquareZeroClosedImmersion_arrow D)).val.toFunctor,
+        (baseSubspace D.arrow (isSquareZeroClosedImmersion_arrow D)).property.1⟩ :
           AlgebraicSpaces B S hS) => (modelRingedToposHom g).cotangentComplexDerived)
     (specialMap_arrow_eq x hx D)) ≪≫ chartCotangentComplexIso x hx D
 
@@ -224,7 +225,7 @@ theorem squareZeroArrow_comp_squareZeroConstants :
     squareZeroArrow A B S hS toS hA M ≫ squareZeroConstants hS toS hA M = 𝟙 _ := by
   apply Over.OverMorphism.ext
   apply ObjectProperty.hom_ext
-  show Spec.map (CommRingCat.ofHom (TrivSqZeroExt.fstHom A A M.obj).toRingHom) ≫
+  change Spec.map (CommRingCat.ofHom (TrivSqZeroExt.fstHom A A M.obj).toRingHom) ≫
       Spec.map (CommRingCat.ofHom (TrivSqZeroExt.inlHom A M.obj)) = 𝟙 _
   have h : CommRingCat.ofHom (TrivSqZeroExt.inlHom A M.obj) ≫
       CommRingCat.ofHom (TrivSqZeroExt.fstHom A A M.obj).toRingHom = 𝟙 (CommRingCat.of A) :=
@@ -236,9 +237,10 @@ def squareZeroRetraction :
     ambient (T' := Over.mk (squareZeroThickeningOfModule hS toS hA M).toS') ⟶
       (⟨(baseSubspace (squareZeroThickeningOfModule hS toS hA M).arrow
           (isSquareZeroClosedImmersion_arrow
-            (squareZeroThickeningOfModule hS toS hA M))).1.toFunctor,
+            (squareZeroThickeningOfModule hS toS hA M))).val.toFunctor,
         (baseSubspace (squareZeroThickeningOfModule hS toS hA M).arrow
-          (isSquareZeroClosedImmersion_arrow (squareZeroThickeningOfModule hS toS hA M))).2.1⟩ :
+          (isSquareZeroClosedImmersion_arrow
+              (squareZeroThickeningOfModule hS toS hA M))).property.1⟩ :
             AlgebraicSpaces B S hS) :=
   schemeSpaceMap (squareZeroConstants hS toS hA M) ≫
     (rangeSpaceIso B S hS (squareZeroThickeningOfModule hS toS hA M).arrow
@@ -275,7 +277,7 @@ def squareZeroThickeningKernelIso :
     (squareZeroThickeningOfModule hS toS hA M).squareZeroSurjection.1
     (squareZeroThickeningOfModule hS toS hA M).squareZeroSurjection.2
   LinearEquiv.toModuleIso
-    { toFun := fun k => (k : RingHom.ker (TrivSqZeroExt.fstHom A A M.obj).toRingHom).1.snd
+    { toFun := fun k => (k : RingHom.ker (TrivSqZeroExt.fstHom A A M.obj).toRingHom).val.snd
       invFun := fun m => (⟨TrivSqZeroExt.inr m, TrivSqZeroExt.fst_inr A m⟩ :
         RingHom.ker (TrivSqZeroExt.fstHom A A M.obj).toRingHom)
       map_add' := fun _ _ => rfl
@@ -286,11 +288,11 @@ def squareZeroThickeningKernelIso :
           (TrivSqZeroExt.inl a) (k : RingHom.ker (TrivSqZeroExt.fstHom A A M.obj).toRingHom)
         refine (congrArg (fun y : RingHom.ker (TrivSqZeroExt.fstHom A A M.obj).toRingHom =>
           (y : TrivSqZeroExt A M.obj).snd) h).trans ?_
-        change (TrivSqZeroExt.inl a * (k.1 : TrivSqZeroExt A M.obj)).snd = a • (k.1.snd : M.obj)
+        change (TrivSqZeroExt.inl a * (k.val : TrivSqZeroExt A M.obj)).snd = a • (k.val.snd : M.obj)
         rw [TrivSqZeroExt.snd_mul, TrivSqZeroExt.fst_inl, TrivSqZeroExt.snd_inl, smul_zero,
           add_zero]
       left_inv := fun k => Subtype.ext (TrivSqZeroExt.ext
-        ((k : RingHom.ker (TrivSqZeroExt.fstHom A A M.obj).toRingHom).2.symm) rfl)
+        ((k : RingHom.ker (TrivSqZeroExt.fstHom A A M.obj).toRingHom).property.symm) rfl)
       right_inv := fun _ => rfl }
 
 end Trivial

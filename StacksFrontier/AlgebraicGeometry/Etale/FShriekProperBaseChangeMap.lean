@@ -75,7 +75,7 @@ public theorem fiberBaseChangeArrow_naturality {V₁ V : SmallEtale B Y.obj Y.pr
       (smallEtaleBaseChange B f').map ((smallEtaleBaseChange B g).map a) ≫
         fiberBaseChangeArrow B p f' f g sq V := by
   refine baseChangeObj_hom_ext B p ?_
-  show (fiberBaseChangeArrow B p f' f g sq V₁).hom.left ≫
+  change (fiberBaseChangeArrow B p f' f g sq V₁).hom.left ≫
       ((smallEtaleBaseChange B p).map ((smallEtaleBaseChange B f).map a)).hom.left ≫
         baseChangeObjProjection B p (baseChange B f V) =
     ((smallEtaleBaseChange B f').map ((smallEtaleBaseChange B g).map a)).hom.left ≫
@@ -94,6 +94,7 @@ variable (F : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{max 
 public abbrev directImageBaseChangeApp (V : SmallEtale B Y.obj Y.property) :
     F.obj.obj (op (baseChange B f V)) ⟶
       ((abPullback.{u, v} B p).obj F).obj.obj (op (baseChange B f' (baseChange B g V))) :=
+  haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X'.obj X'.property
   pullbackSectionAlongHom B p AddCommGrpCat.{max (u + 1) v} F _ _
     (fiberBaseChangeArrow B p f' f g sq V)
 
@@ -157,6 +158,8 @@ transpose of `AlgebraicGeometry.SmallEtale.directImageBaseChangePushforward`. -/
 public def directImageBaseChange :
     (abPullback.{u, v} B g).obj (directImageSheaf B f F) ⟶
       directImageSheaf B f' ((abPullback.{u, v} B p).obj F) :=
+  haveI :=
+    AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y'.obj Y'.property
   (((smallEtaleBaseChange B g).sheafAdjunctionContinuous AddCommGrpCat.{max (u + 1) v}
       (SmallEtale.topology B Y.obj Y.property)
       (SmallEtale.topology B Y'.obj Y'.property)).homEquiv _ _).symm
@@ -164,6 +167,8 @@ public def directImageBaseChange :
 
 /-- The pullback map is the transpose of the map pulling sections back. -/
 public theorem directImageBaseChange_triangle :
+    haveI :=
+      AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y'.obj Y'.property
     ((smallEtaleBaseChange B g).sheafAdjunctionContinuous AddCommGrpCat.{max (u + 1) v}
           (SmallEtale.topology B Y.obj Y.property)
           (SmallEtale.topology B Y'.obj Y'.property)).unit.app (directImageSheaf B f F) ≫
@@ -172,6 +177,7 @@ public theorem directImageBaseChange_triangle :
           (SmallEtale.topology B Y'.obj Y'.property)).map
           (directImageBaseChange.{u, v} B p f' f g sq F) =
       directImageBaseChangePushforward.{u, v} B p f' f g sq F := by
+  have := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y'.obj Y'.property
   exact unit_comp_map_homEquiv_symm _ _
 
 /-- **Sites, 06UM.** The pullback map `g⁻¹f_* ⟶ f'_*p⁻¹` of the cartesian square, as a morphism
@@ -186,6 +192,7 @@ public def directImageBaseChangeNatTrans :
         (SmallEtale.topology B X'.obj X'.property) where
   app F := directImageBaseChange.{u, v} B p f' f g sq F
   naturality F G φ := by
+    have := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y'.obj Y'.property
     have hleft := ((smallEtaleBaseChange B g).sheafAdjunctionContinuous
         AddCommGrpCat.{max (u + 1) v} (SmallEtale.topology B Y.obj Y.property)
         (SmallEtale.topology B Y'.obj Y'.property)).homEquiv_naturality_left_symm
@@ -265,15 +272,15 @@ public def properSupportBaseChangePushforward :
       (SmallEtale.topology B Y'.obj Y'.property) |>.obj
         ((properSupportFunctor B f').obj ((abPullback.{u, v} B p).obj F)) :=
   ⟨{ app := fun V => AddCommGrpCat.ofHom
-        { toFun := fun s => ⟨directImageBaseChangeApp.{u, v} B p f' f g sq F V.unop s.1,
-            properSupportSections_directImageBaseChangeApp.{u, v} B p f' f g sq F V.unop s.1
-              s.2⟩
+        { toFun := fun s => ⟨directImageBaseChangeApp.{u, v} B p f' f g sq F V.unop s.val,
+            properSupportSections_directImageBaseChangeApp.{u, v} B p f' f g sq F V.unop s.val
+              s.property⟩
           map_zero' := Subtype.ext (map_zero _)
-          map_add' := fun s t => Subtype.ext (map_add _ s.1 t.1) }
+          map_add' := fun s t => Subtype.ext (map_add _ s.val t.val) }
      naturality := fun _ _ a => by
        ext s
        exact Subtype.ext
-         (directImageBaseChangeApp_naturality.{u, v} B p f' f g sq F a.unop s.1) }⟩
+         (directImageBaseChangeApp_naturality.{u, v} B p f' f g sq F a.unop s.val) }⟩
 
 /-- The restricted map is the map pulling sections back, read through the inclusions. -/
 public theorem properSupportBaseChangePushforward_comp :
@@ -291,6 +298,8 @@ pulling proper-support sections back. -/
 public def properSupportBaseChange :
     (abPullback.{u, v} B g).obj ((properSupportFunctor B f).obj F) ⟶
       (properSupportFunctor B f').obj ((abPullback.{u, v} B p).obj F) :=
+  haveI :=
+    AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y'.obj Y'.property
   (((smallEtaleBaseChange B g).sheafAdjunctionContinuous AddCommGrpCat.{max (u + 1) v}
       (SmallEtale.topology B Y.obj Y.property)
       (SmallEtale.topology B Y'.obj Y'.property)).homEquiv _ _).symm
@@ -298,6 +307,8 @@ public def properSupportBaseChange :
 
 /-- The base-change map is the transpose of the map pulling proper-support sections back. -/
 public theorem properSupportBaseChange_triangle :
+    haveI :=
+      AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y'.obj Y'.property
     ((smallEtaleBaseChange B g).sheafAdjunctionContinuous AddCommGrpCat.{max (u + 1) v}
           (SmallEtale.topology B Y.obj Y.property)
           (SmallEtale.topology B Y'.obj Y'.property)).unit.app
@@ -307,6 +318,7 @@ public theorem properSupportBaseChange_triangle :
           (SmallEtale.topology B Y'.obj Y'.property)).map
           (properSupportBaseChange.{u, v} B p f' f g sq F) =
       properSupportBaseChangePushforward.{u, v} B p f' f g sq F := by
+  have := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y'.obj Y'.property
   exact unit_comp_map_homEquiv_symm _ _
 
 /-- **Stacks 0F55.** The base-change map `g⁻¹f_!F ⟶ f'_!(p⁻¹F)` is the restriction of the
@@ -316,6 +328,7 @@ public theorem properSupportBaseChange_comp_arrow :
         (fShriekSubsheaf B f' ((abPullback.{u, v} B p).obj F)).val.arrow =
       (abPullback.{u, v} B g).map (fShriekSubsheaf B f F).val.arrow ≫
         directImageBaseChange.{u, v} B p f' f g sq F := by
+  have := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y'.obj Y'.property
   exact (((smallEtaleBaseChange B g).sheafAdjunctionContinuous AddCommGrpCat.{max (u + 1) v}
       (SmallEtale.topology B Y.obj Y.property)
       (SmallEtale.topology B Y'.obj Y'.property)).homEquiv_naturality_right_square _ _ _ _

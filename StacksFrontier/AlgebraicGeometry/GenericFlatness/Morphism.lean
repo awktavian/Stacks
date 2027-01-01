@@ -154,7 +154,7 @@ theorem of_le_iSup {P : MorphismProperty Scheme.{u}} [IsZariskiLocalAtTarget P] 
     {U : Y.Opens} {ι : Type*} (V : ι → Y.Opens) (hVU : ∀ i, V i ≤ U) (hU : U ≤ ⨆ i, V i)
     (h : ∀ i, P (f ∣_ V i)) : P (f ∣_ U) := by
   refine IsZariskiLocalAtTarget.of_forall_exists_morphismRestrict fun x => ?_
-  obtain ⟨i, hi⟩ := Opens.mem_iSup.mp (hU x.2)
+  obtain ⟨i, hi⟩ := Opens.mem_iSup.mp (hU x.property)
   refine ⟨U.ι ⁻¹ᵁ V i, hi, ?_⟩
   rw [P.arrow_mk_iso_iff (morphismRestrictRestrict f U (U.ι ⁻¹ᵁ V i)),
     P.arrow_mk_iso_iff (morphismRestrictEq f
@@ -216,13 +216,13 @@ and locally of finite presentation.
 `T` is kept as an opaque parameter on purpose; see the implementation notes of this file. -/
 theorem exists_subset_closure_flat_of_isAffineOpen' (f : X ⟶ Y) {U : Y.Opens}
     (hU : IsAffineOpen U) (T : Set Γ(Y, U))
-    (hdense : Dense (⋃ r : T, (PrimeSpectrum.basicOpen r.1 : Set (PrimeSpectrum Γ(Y, U)))))
-    (hflat : ∀ r : T, Flat (f ∣_ Y.basicOpen r.1))
-    (hfp : ∀ r : T, LocallyOfFinitePresentation (f ∣_ Y.basicOpen r.1)) :
+    (hdense : Dense (⋃ r : T, (PrimeSpectrum.basicOpen r.val : Set (PrimeSpectrum Γ(Y, U)))))
+    (hflat : ∀ r : T, Flat (f ∣_ Y.basicOpen r.val))
+    (hfp : ∀ r : T, LocallyOfFinitePresentation (f ∣_ Y.basicOpen r.val)) :
     ∃ U' : Y.Opens, U' ≤ U ∧ (U : Set Y) ⊆ closure (U' : Set Y) ∧
       Flat (f ∣_ U') ∧ LocallyOfFinitePresentation (f ∣_ U') := by
-  have h := flat_and_locallyOfFinitePresentation_iSup f (fun r : T => Y.basicOpen r.1) hflat hfp
-  refine ⟨⨆ r : T, Y.basicOpen r.1, iSup_le fun r => Y.basicOpen_le r.1, ?_, h.1, h.2⟩
+  have h := flat_and_locallyOfFinitePresentation_iSup f (fun r : T => Y.basicOpen r.val) hflat hfp
+  refine ⟨⨆ r : T, Y.basicOpen r.val, iSup_le fun r => Y.basicOpen_le r.val, ?_, h.1, h.2⟩
   intro y hy
   obtain ⟨a, rfl⟩ : ∃ a, hU.fromSpec a = y := by rwa [← hU.range_fromSpec] at hy
   rw [mem_closure_iff]
@@ -231,7 +231,7 @@ theorem exists_subset_closure_flat_of_isAffineOpen' (f : X ⟶ Y) {U : Y.Opens}
     (hVopen.preimage hU.fromSpec.continuous) ⟨a, hyV⟩
   obtain ⟨r, hbr⟩ := Set.mem_iUnion.mp hbD
   refine ⟨hU.fromSpec b, hbV, ?_⟩
-  have hb : b ∈ hU.fromSpec ⁻¹ᵁ Y.basicOpen r.1 := by
+  have hb : b ∈ hU.fromSpec ⁻¹ᵁ Y.basicOpen r.val := by
     rwa [hU.fromSpec_preimage_basicOpen]
   exact Opens.mem_iSup.mpr ⟨r, hb⟩
 
@@ -268,7 +268,8 @@ theorem exists_subset_closure_flat_of_isAffineOpen (f : X ⟶ Y) [IsReduced Y]
     (R := Γ(Y, U)) (S := Γ(X, f ⁻¹ᵁ U)) (M := Γ(X, f ⁻¹ᵁ U))
   refine exists_subset_closure_flat_of_isAffineOpen' f hU
     {r | Algebra.IsFinitePresentationFreeAway Γ(Y, U) Γ(X, f ⁻¹ᵁ U) Γ(X, f ⁻¹ᵁ U) r}
-    (hWdense.mono fun v hv => ?_) (fun r => (key r.1 r.2).1) (fun r => (key r.1 r.2).2)
+    (hWdense.mono fun v hv => ?_) (fun r => (key r.val r.property).1) (fun r =>
+        (key r.val r.property).2)
   obtain ⟨r, hvr, -, hr⟩ := hW v hv
   exact Set.mem_iUnion.mpr ⟨⟨r, hr⟩, hvr⟩
 
@@ -281,7 +282,7 @@ source; see the implementation notes of this file. -/
 theorem exists_dense_flat (f : X ⟶ Y) [IsAffineHom f] [IsReduced Y] [LocallyOfFiniteType f] :
     ∃ U : Y.Opens, Dense (U : Set Y) ∧ Flat (f ∣_ U) ∧ LocallyOfFinitePresentation (f ∣_ U) := by
   choose U' hle hcl hflat hfp using fun V : Y.affineOpens =>
-    exists_subset_closure_flat_of_isAffineOpen f V.2 (V.2.preimage f)
+    exists_subset_closure_flat_of_isAffineOpen f V.property (V.property.preimage f)
   have h := flat_and_locallyOfFinitePresentation_iSup f U' hflat hfp
   refine ⟨⨆ V : Y.affineOpens, U' V, ?_, h.1, h.2⟩
   intro y

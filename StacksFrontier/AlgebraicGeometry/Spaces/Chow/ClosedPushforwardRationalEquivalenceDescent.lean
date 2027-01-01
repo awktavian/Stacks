@@ -86,7 +86,7 @@ theorem IntegralClosedSubspace.pushforward_id_eq_self (hX : IsAlgebraicSpace B S
     IntegralClosedSubspace.pushforward B S hS hX hX hXdec hid Z = Z := by
   refine (eq_integralClosedSubspaceOfPoints B S hS hX hXdec Z
     (IntegralClosedSubspace.imagePoints B S hS hX hX hid Z) ?_).symm
-  show subspacePointSet B S hS X Z.subspace =
+  change subspacePointSet B S hS X Z.subspace =
     pointsMap B S hS X (𝟙 X) '' subspacePointSet B S hS X Z.subspace
   rw [pointsMap_id, Set.image_id]
 
@@ -166,10 +166,10 @@ theorem exists_isPrincipalDivisorCycle_cycleClosedPushforward_pushforward (k : �
       IsPrincipalDivisorCycle D (V.subspace.ι ≫ Y.ι ≫ sX) k c' ∧
         cycleClosedPushforward D hX.1 hY.1 (D.isDecentSpace_of_isGood sX hX) hY.2
             (integralClosedSubspacePushforward D (Y.ι ≫ sX)
-              (isGood_ι_of_isClosedSubspace D sX hX Y hY) V k c').1 =
+              (isGood_ι_of_isClosedSubspace D sX hX Y hY) V k c').val =
           (integralClosedSubspacePushforward D sX hX
             (IntegralClosedSubspace.pushforward D.site D.base D.base_mem hX.1 hY.1
-              (D.isDecentSpace_of_isGood sX hX) hY.2 V) k c).1 := by
+              (D.isDecentSpace_of_isGood sX hX) hY.2 V) k c).val := by
   have hYgood := isGood_ι_of_isClosedSubspace D sX hX Y hY
   have hVg : D.IsGood (V.subspace.ι ≫ Y.ι ≫ sX) :=
     isGood_integralClosedSubspace D (Y.ι ≫ sX) hYgood V
@@ -203,13 +203,13 @@ theorem exists_isPrincipalDivisorCycle_cycleClosedPushforward_pushforward (k : �
       (IntegralClosedSubspace.pushforwardIso D.site D.base D.base_mem hX.1 hY.1
         (D.isDecentSpace_of_isGood sX hX) hY.2 V).symm.hom)
     (isClosedImmersion_comp D.site D.base D.base_mem V.subspace.ι Y.ι
-      V.isClosedSubspace.2 hY.2) c.1).symm ?_
+      V.isClosedSubspace.2 hY.2) c.val).symm ?_
   exact cycleClosedPushforward_congr D hX.1
     (IntegralClosedSubspace.pushforward D.site D.base D.base_mem hX.1 hY.1
       (D.isDecentSpace_of_isGood sX hX) hY.2 V).isClosedSubspace.1
     (D.isDecentSpace_of_isGood sX hX) _ _
     (IntegralClosedSubspace.pushforwardIso_inv_comp_ι_comp D.site D.base D.base_mem hX.1 hY.1
-      (D.isDecentSpace_of_isGood sX hX) hY.2 V) c.1
+      (D.isDecentSpace_of_isGood sX hX) hY.2 V) c.val
 
 include hY in
 /-- **A rational equivalence carried by a closed subspace descends to it.**  In Situation 0EDT
@@ -283,13 +283,13 @@ theorem isRationallyEquivalentToZero_of_isRationallyEquivalentToZeroWithin_close
   rw [cycleFamilySum_apply]
   have hterm : ∀ j : J, (integralClosedSubspacePushforward D sX hX
         (IntegralClosedSubspace.pushforward D.site D.base D.base_mem hX.1 hY.1
-          (D.isDecentSpace_of_isGood sX hX) hY.2 (V j)) k (c j)).1 T =
+          (D.isDecentSpace_of_isGood sX hX) hY.2 (V j)) k (c j)).val T =
       cycleClosedPushforward D hX.1 hY.1 (D.isDecentSpace_of_isGood sX hX) hY.2
-        (integralClosedSubspacePushforward D (Y.ι ≫ sX) hYgood (V j) k (c' j)).1 T := fun j =>
+        (integralClosedSubspacePushforward D (Y.ι ≫ sX) hYgood (V j) k (c' j)).val T := fun j =>
     (congrFun (hpush j) T).symm
   rw [finsum_congr hterm]
-  show _ = cycleClosedPushforward D hX.1 hY.1 (D.isDecentSpace_of_isGood sX hX) hY.2
-    (cycleFamilySum D (Y.ι ≫ sX) hYgood V hVfin k c').1 T
+  change _ = cycleClosedPushforward D hX.1 hY.1 (D.isDecentSpace_of_isGood sX hX) hY.2
+    (cycleFamilySum D (Y.ι ≫ sX) hYgood V hVfin k c').val T
   by_cases hT : ∃ T0, IntegralClosedSubspace.pushforward D.site D.base D.base_mem hX.1 hY.1
       (D.isDecentSpace_of_isGood sX hX) hY.2 T0 = T
   · obtain ⟨T0, rfl⟩ := hT

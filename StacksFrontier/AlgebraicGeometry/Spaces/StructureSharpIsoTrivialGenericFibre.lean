@@ -70,7 +70,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- Pullback of functions from an object of the site restricts, on every étale scheme chart, to
 pullback along the induced morphism of schemes. -/
 theorem globalFunctionsChartRestriction_comp_pullbackToGlobalFunctions (X : AlgebraicSpaces B S hS)
-    (T : BigFppfOver B S hS) (h : X ⟶ schemeSpace T) (c : SmallEtale B S hS X.1) :
+    (T : BigFppfOver B S hS) (h : X ⟶ schemeSpace T) (c : SmallEtale B S hS X.obj) :
     (globalFunctionsChartRestriction B S hS X c).comp (pullbackToGlobalFunctions B S hS X T h) =
       ((BigFppfOver.toScheme B S hS).map (smallEtaleChartMapToBase B S hS h.hom c)).appTop.hom :=
   rfl
@@ -79,8 +79,8 @@ theorem globalFunctionsChartRestriction_comp_pullbackToGlobalFunctions (X : Alge
 pullback of functions along a morphism `h` to an object of the site is pullback along `h`. -/
 theorem eq_pullbackToGlobalFunctions (X : AlgebraicSpaces B S hS) (T : BigFppfOver B S hS)
     (h : X ⟶ schemeSpace T)
-    (ψ : Γ((BigFppfOver.toScheme B S hS).obj T, ⊤) →+* globalFunctions B S hS X.1)
-    (hψ : ∀ c : SmallEtale B S hS X.1, (globalFunctionsChartRestriction B S hS X c).comp ψ =
+    (ψ : Γ((BigFppfOver.toScheme B S hS).obj T, ⊤) →+* globalFunctions B S hS X.obj)
+    (hψ : ∀ c : SmallEtale B S hS X.obj, (globalFunctionsChartRestriction B S hS X c).comp ψ =
       ((BigFppfOver.toScheme B S hS).map (smallEtaleChartMapToBase B S hS h.hom c)).appTop.hom) :
     ψ = pullbackToGlobalFunctions B S hS X T h :=
   RingHom.ext fun x => Subtype.ext (funext fun c => RingHom.congr_fun (hψ c.unop) x)
@@ -110,7 +110,7 @@ theorem _root_.AlgebraicGeometry.Scheme.fromSpecTotalFractionRing_apply_eq_gener
       genericPoint (Spec Γ(T, ⊤)) := by
     rw [genericPoint_eq_bot_of_affine]
     refine PrimeSpectrum.ext ?_
-    show Ideal.comap (algebraMap Γ(T, ⊤) (FractionRing Γ(T, ⊤)))
+    change Ideal.comap (algebraMap Γ(T, ⊤) (FractionRing Γ(T, ⊤)))
       (z : PrimeSpectrum (FractionRing Γ(T, ⊤))).asIdeal = ⊥
     rw [@Ideal.eq_bot_of_prime _ _ _ (z : PrimeSpectrum (FractionRing Γ(T, ⊤))).isPrime,
       Ideal.comap_bot_of_injective _ (IsFractionRing.injective _ _)]
@@ -124,8 +124,8 @@ variable {X Y : AlgebraicSpaces B S hS}
 /-- On a decent space `Y` with generic point `ξ`, the generic point of an irreducible étale
 scheme chart maps to `ξ`: its image has a local ring of dimension zero (Stacks 0BAQ), hence
 admits no proper generization, and `ξ` generizes it. -/
-theorem pointsMap_eq_of_pointsToScheme_eq_genericPoint (hYdec : IsDecentSpace B S hS Y.1)
-    {ξ : points B S hS Y.1} (hξ : IsGenericPoint ξ Set.univ) (V : SmallEtale B S hS Y.1)
+theorem pointsMap_eq_of_pointsToScheme_eq_genericPoint (hYdec : IsDecentSpace B S hS Y.obj)
+    {ξ : points B S hS Y.obj} (hξ : IsGenericPoint ξ Set.univ) (V : SmallEtale B S hS Y.obj)
     [IrreducibleSpace ((BigFppfOver.toScheme B S hS).obj V.obj.left)]
     (w : points B S hS (yoneda.obj V.obj.left))
     (hw : pointsToScheme B S hS V.obj.left w =
@@ -133,14 +133,14 @@ theorem pointsMap_eq_of_pointsToScheme_eq_genericPoint (hYdec : IsDecentSpace B 
     pointsMap B S hS _ V.obj.hom w = ξ := by
   have hgen : genericPoint ((BigFppfOver.toScheme B S hS).obj V.obj.left) ∈
       genericPoints ((BigFppfOver.toScheme B S hS).obj V.obj.left) := by
-    show closure {_} ∈ irreducibleComponents _
+    change closure {_} ∈ irreducibleComponents _
     rw [irreducibleComponents_eq_singleton, (genericPoint_spec _).def]
     rfl
   have hdim : localRingDimension B S hS (pointsMap B S hS _ V.obj.hom w) = 0 :=
-    (localRingDimension_eq_zero_iff_exists_etale_genericPoint B S hS Y.2 _).2
+    (localRingDimension_eq_zero_iff_exists_etale_genericPoint B S hS Y.property _).2
       ⟨V.obj.left, V.obj.hom, _, (isEtale_iff_presheaf_of_yoneda B S hS _).2 V.property,
         chartPoint_pointsToScheme B S hS V.obj.left V.obj.hom w, by rwa [hw]⟩
-  refine (eq_of_specializes_of_localRingDimension_eq_zero B S hS Y.2 hYdec hdim ξ ?_).symm
+  refine (eq_of_specializes_of_localRingDimension_eq_zero B S hS Y.property hYdec hdim ξ ?_).symm
   rw [specializes_iff_mem_closure, hξ.def]
   trivial
 
@@ -149,18 +149,18 @@ be integral with generic point `ξ`, represented by a quasi-compact monomorphism
 `Spec κ ⟶ Y`, and let `V` be an affine integral étale scheme chart of `Y`.  Then
 `Spec Frac Γ(V) ⟶ V ⟶ Y` factors through `Spec κ ⟶ Y`: its image is `{ξ}`, and its source is
 reduced, so Stacks 0H1T applies. -/
-theorem exists_totalFractionObject_comp_fieldMorphism (hYint : IsIntegralSpace B S hS Y.1)
-    {ξ : points B S hS Y.1} (hξ : IsGenericPoint ξ Set.univ) (V : SmallEtale B S hS Y.1)
-    [IsAffine V.obj.left.left.1] [IsIntegral ((BigFppfOver.toScheme B S hS).obj V.obj.left)]
-    (r : FieldValuedPoint B S hS Y.1) (hr : r.class B S hS Y.1 = ξ)
-    (hmono : Mono (fieldMorphism B S hS Y.1 r))
-    (hqc : IsQuasiCompact B S hS (fieldMorphism B S hS Y.1 r)) :
-    ∃ g : totalFractionObject B S hS V.obj.left ⟶ r.siteObject B S hS Y.1,
-      yoneda.map g ≫ fieldMorphism B S hS Y.1 r =
+theorem exists_totalFractionObject_comp_fieldMorphism (hYint : IsIntegralSpace B S hS Y.obj)
+    {ξ : points B S hS Y.obj} (hξ : IsGenericPoint ξ Set.univ) (V : SmallEtale B S hS Y.obj)
+    [IsAffine V.obj.left.left.obj] [IsIntegral ((BigFppfOver.toScheme B S hS).obj V.obj.left)]
+    (r : FieldValuedPoint B S hS Y.obj) (hr : r.class B S hS Y.obj = ξ)
+    (hmono : Mono (fieldMorphism B S hS Y.obj r))
+    (hqc : IsQuasiCompact B S hS (fieldMorphism B S hS Y.obj r)) :
+    ∃ g : totalFractionObject B S hS V.obj.left ⟶ r.siteObject B S hS Y.obj,
+      yoneda.map g ≫ fieldMorphism B S hS Y.obj r =
         yoneda.map (totalFractionObjectMap B S hS V.obj.left) ≫ V.obj.hom := by
-  have hYdec := IsIntegralSpace.isDecentSpace B S hS Y.1 hYint
-  have : IsAffine ((BigFppfOver.toScheme B S hS).obj V.obj.left) := ‹IsAffine V.obj.left.left.1›
-  have : IsIntegral V.obj.left.left.1 :=
+  have hYdec := IsIntegralSpace.isDecentSpace B S hS Y.obj hYint
+  have : IsAffine ((BigFppfOver.toScheme B S hS).obj V.obj.left) := ‹IsAffine V.obj.left.left.obj›
+  have : IsIntegral V.obj.left.left.obj :=
     ‹IsIntegral ((BigFppfOver.toScheme B S hS).obj V.obj.left)›
   have hrange : Set.range (pointsMap B S hS _
       (yoneda.map (totalFractionObjectMap B S hS V.obj.left) ≫ V.obj.hom)) ⊆ {ξ} := by
@@ -173,11 +173,11 @@ theorem exists_totalFractionObject_comp_fieldMorphism (hYint : IsIntegralSpace B
       (fun W : Scheme.{u} => IsReduced W) := by
     refine hasEtaleLocalProperty_of_representable B S hS _
       (fun W : Scheme.{u} => IsReduced W) _ (Iso.refl _) ?_
-    show IsReduced (Spec (CommRingCat.of (FractionRing Γ(V.obj.left.left.1, ⊤))))
-    have : IsDomain (FractionRing Γ(V.obj.left.left.1, ⊤)) := inferInstance
+    change IsReduced (Spec (CommRingCat.of (FractionRing Γ(V.obj.left.left.obj, ⊤))))
+    have : IsDomain (FractionRing Γ(V.obj.left.left.obj, ⊤)) := inferInstance
     infer_instance
   obtain ⟨g', hg'⟩ := exists_comp_fieldMorphism_eq_of_range_pointsMap_subset_singleton B S hS
-    Y.2 (isAlgebraicSpace_yoneda B S hS _) _ ξ hrange hred r hr hmono hqc
+    Y.property (isAlgebraicSpace_yoneda B S hS _) _ ξ hrange hred r hr hmono hqc
   exact ⟨yoneda.preimage g', by rwa [Functor.map_preimage]⟩
 
 /-- Pullback of functions along `Spec Frac Γ(T) ⟶ T` makes `Γ(Spec Frac Γ(T))` a fraction ring
@@ -192,7 +192,7 @@ theorem _root_.AlgebraicGeometry.Scheme.isFractionRing_fromSpecTotalFractionRing
       (f := (Scheme.ΓSpecIso
         (CommRingCat.of (FractionRing Γ(T, ⊤)))).symm.commRingCatIsoToRingEquiv)
       (fun a => by
-        show (Scheme.ΓSpecIso _).inv _ = T.fromSpecTotalFractionRing.appTop a
+        change (Scheme.ΓSpecIso _).inv _ = T.fromSpecTotalFractionRing.appTop a
         rw [← ΓSpecIso_hom_fromSpecTotalFractionRing_appTop]
         exact (Scheme.ΓSpecIso _).hom_inv_id_apply _)
   exact IsLocalization.isLocalization_of_algEquiv _ e
@@ -209,11 +209,11 @@ theorem _root_.AlgebraicGeometry.Scheme.fromSpecTotalFractionRing_appTop_eq (T :
   exact ((Scheme.ΓSpecIso _).hom_inv_id_apply _).symm
 
 /-- The morphism `Spec Frac Γ(U) ⟶ U` is flat: it is the spectrum of a localization. -/
-instance flat_toScheme_map_totalFractionObjectMap (U : BigFppfOver B S hS) [IsAffine U.left.1] :
+instance flat_toScheme_map_totalFractionObjectMap (U : BigFppfOver B S hS) [IsAffine U.left.obj] :
     Flat ((BigFppfOver.toScheme B S hS).map (totalFractionObjectMap B S hS U)) := by
   rw [toScheme_map_totalFractionObjectMap, Scheme.fromSpecTotalFractionRing]
   have : Flat (Spec.map (CommRingCat.ofHom
-      (algebraMap Γ(U.left.1, ⊤) (FractionRing Γ(U.left.1, ⊤))))) := by
+      (algebraMap Γ(U.left.obj, ⊤) (FractionRing Γ(U.left.obj, ⊤))))) := by
     rw [Flat.SpecMap_iff, CommRingCat.hom_ofHom, RingHom.flat_algebraMap_iff]
     infer_instance
   exact @Flat.comp _ _ _ _ _ this inferInstance
@@ -353,13 +353,13 @@ theorem bijective_pullbackToGlobalFunctions_of_isPullback (hZ : B.Contains (⊤_
 
 /-- The fibre `X_k = X ×_Y Spec k` of a morphism of algebraic spaces over a field-valued point
 `r : Spec k ⟶ Y`, as an algebraic space. -/
-noncomputable abbrev fieldFibreSpace (f : X ⟶ Y) (r : FieldValuedPoint B S hS Y.1) :
+noncomputable abbrev fieldFibreSpace (f : X ⟶ Y) (r : FieldValuedPoint B S hS Y.obj) :
     AlgebraicSpaces B S hS :=
-  ⟨fieldFibre B S hS f.hom r, isAlgebraicSpace_fieldFibre X.2 Y.2 f.hom r⟩
+  ⟨fieldFibre B S hS f.hom r, isAlgebraicSpace_fieldFibre X.property Y.property f.hom r⟩
 
 /-- The projection `X_k ⟶ Spec k` of the fibre over a field-valued point. -/
-noncomputable abbrev fieldFibreProjection (f : X ⟶ Y) (r : FieldValuedPoint B S hS Y.1) :
-    fieldFibreSpace f r ⟶ schemeSpace (r.siteObject B S hS Y.1) :=
+noncomputable abbrev fieldFibreProjection (f : X ⟶ Y) (r : FieldValuedPoint B S hS Y.obj) :
+    fieldFibreSpace f r ⟶ schemeSpace (r.siteObject B S hS Y.obj) :=
   ObjectProperty.homMk (pullback.snd _ _)
 
 /-- **Pasting the generic fibre of a chart onto the fibre over `Spec k`.**  If
@@ -380,22 +380,22 @@ theorem isPullback_fieldFibre_lift {F G T W W' K V : (BigFppfOver B S hS)ᵒᵖ 
 
 /-- The generic fibre `(X ×_Y V) ×_V Spec Frac Γ(V)` of the base change of `f : X ⟶ Y` to an
 affine étale chart `V` of `Y`, as an algebraic space. -/
-noncomputable abbrev chartBaseChangeGenericFibre (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
-    [IsAffine V.obj.left.left.1] : AlgebraicSpaces B S hS :=
+noncomputable abbrev chartBaseChangeGenericFibre (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj)
+    [IsAffine V.obj.left.left.obj] : AlgebraicSpaces B S hS :=
   ⟨pullback (chartBaseChangeProjection B S hS f V).hom
       (yoneda.map (totalFractionObjectMap B S hS V.obj.left)),
-    isAlgebraicSpace_pullback B S hS _ _ (chartBaseChangeSpace B S hS f V).2
+    isAlgebraicSpace_pullback B S hS _ _ (chartBaseChangeSpace B S hS f V).property
       (isAlgebraicSpace_yoneda B S hS _) (isAlgebraicSpace_yoneda B S hS _)⟩
 
 /-- The inclusion of the generic fibre of a chart into the base change of `f` to the chart. -/
-noncomputable abbrev chartGenericFibreInclusion (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
-    [IsAffine V.obj.left.left.1] :
+noncomputable abbrev chartGenericFibreInclusion (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj)
+    [IsAffine V.obj.left.left.obj] :
     chartBaseChangeGenericFibre f V ⟶ chartBaseChangeSpace B S hS f V :=
   ObjectProperty.homMk (pullback.fst _ _)
 
 /-- The projection of the generic fibre of a chart to `Spec Frac Γ(V)`. -/
-noncomputable abbrev chartGenericFibreProjection (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
-    [IsAffine V.obj.left.left.1] :
+noncomputable abbrev chartGenericFibreProjection (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj)
+    [IsAffine V.obj.left.left.obj] :
     chartBaseChangeGenericFibre f V ⟶ schemeSpace (totalFractionObject B S hS V.obj.left) :=
   ObjectProperty.homMk (pullback.snd _ _)
 
@@ -405,25 +405,26 @@ Stacks 0AYI, for an affine integral étale chart `V` of `Y`, pullback of global 
 torsion free over `Γ(V)` and flat base change identifies the generic fibre's functions with
 `Frac Γ(V) ⊗_{Γ(V)} Γ(X ×_Y V)`. -/
 theorem injective_globalFunctionsMap_chartGenericFibreInclusion (f : X ⟶ Y)
-    (hf : IsProper B S hS f.hom) (hYint : IsIntegralSpace B S hS Y.1) {ξ : points B S hS Y.1}
+    (hf : IsProper B S hS f.hom) (hYint : IsIntegralSpace B S hS Y.obj) {ξ : points B S hS Y.obj}
     (hξ : IsGenericPoint ξ Set.univ)
-    (hXred : HasEtaleLocalProperty B S hS X.1 (fun T : Scheme.{u} => IsReduced T))
-    (h5 : ∀ x ∈ genericPoints (points B S hS X.1), pointsMap B S hS X.1 f.hom x = ξ)
-    (V : SmallEtale B S hS Y.1) [IsAffine V.obj.left.left.1]
-    [IsIntegral ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj V))] :
+    (hXred : HasEtaleLocalProperty B S hS X.obj (fun T : Scheme.{u} => IsReduced T))
+    (h5 : ∀ x ∈ genericPoints (points B S hS X.obj), pointsMap B S hS X.obj f.hom x = ξ)
+    (V : SmallEtale B S hS Y.obj) [IsAffine V.obj.left.left.obj]
+    [IsIntegral ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj V))] :
     Function.Injective (globalFunctionsMap B S hS (chartGenericFibreInclusion f V)) := by
   have hZ := BigFppfSite.contains_terminal B
-  have : IsAffine ((BigFppfOver.toScheme B S hS).obj V.obj.left) := ‹IsAffine V.obj.left.left.1›
+  have : IsAffine ((BigFppfOver.toScheme B S hS).obj V.obj.left) := ‹IsAffine V.obj.left.left.obj›
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj (totalFractionObject B S hS V.obj.left)) := by
-    show IsAffine (Spec _)
+    change IsAffine (Spec _)
     infer_instance
-  have : IsIntegral V.obj.left.left.1 :=
-    ‹IsIntegral ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj V))›
+  have : IsIntegral V.obj.left.left.obj :=
+    ‹IsIntegral ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj V))›
   have : IsDomain Γ((BigFppfOver.toScheme B S hS).obj V.obj.left, ⊤) :=
-    (inferInstance : IsDomain Γ(V.obj.left.left.1, ⊤))
-  have hXdec : IsDecentSpace B S hS X.1 :=
-    isDecentSpace_source_of_isQuasiSeparated B S hS X.2 Y.2 f.hom
-      (isQuasiSeparated_of_isSeparated B S hS hf.1) (IsIntegralSpace.isDecentSpace B S hS Y.1 hYint)
+    (inferInstance : IsDomain Γ(V.obj.left.left.obj, ⊤))
+  have hXdec : IsDecentSpace B S hS X.obj :=
+    isDecentSpace_source_of_isQuasiSeparated B S hS X.property Y.property f.hom
+      (isQuasiSeparated_of_isSeparated B S hS hf.1) (IsIntegralSpace.isDecentSpace B S hS
+          Y.obj hYint)
   refine injective_globalFunctionsMap_of_isFractionRing hZ
     (totalFractionObjectMap B S hS V.obj.left)
     (Scheme.isFractionRing_fromSpecTotalFractionRing_appTop _)
@@ -447,49 +448,49 @@ Stacks 0AYI).  Then for an affine integral étale chart `V` of `Y`, pullback of 
 `X_ξ ×_{Spec κ} Spec Frac Γ(V)`, and flat base change along `Spec Frac Γ(V) ⟶ Spec κ` carries
 hypothesis (6) over. -/
 theorem bijective_pullbackToGlobalFunctions_chartGenericFibreProjection (f : X ⟶ Y)
-    (hf : IsProper B S hS f.hom) (hYint : IsIntegralSpace B S hS Y.1) {ξ : points B S hS Y.1}
-    (hξ : IsGenericPoint ξ Set.univ) (r : FieldValuedPoint B S hS Y.1)
-    (hr : r.class B S hS Y.1 = ξ) (hmono : Mono (fieldMorphism B S hS Y.1 r))
-    (hqc : IsQuasiCompact B S hS (fieldMorphism B S hS Y.1 r))
+    (hf : IsProper B S hS f.hom) (hYint : IsIntegralSpace B S hS Y.obj) {ξ : points B S hS Y.obj}
+    (hξ : IsGenericPoint ξ Set.univ) (r : FieldValuedPoint B S hS Y.obj)
+    (hr : r.class B S hS Y.obj = ξ) (hmono : Mono (fieldMorphism B S hS Y.obj r))
+    (hqc : IsQuasiCompact B S hS (fieldMorphism B S hS Y.obj r))
     (h6 : Function.Bijective (pullbackToGlobalFunctions B S hS (fieldFibreSpace f r)
-      (r.siteObject B S hS Y.1) (fieldFibreProjection f r)))
-    (V : SmallEtale B S hS Y.1) [IsAffine V.obj.left.left.1]
+      (r.siteObject B S hS Y.obj) (fieldFibreProjection f r)))
+    (V : SmallEtale B S hS Y.obj) [IsAffine V.obj.left.left.obj]
     [IsIntegral ((BigFppfOver.toScheme B S hS).obj V.obj.left)] :
     Function.Bijective (pullbackToGlobalFunctions B S hS (chartBaseChangeGenericFibre f V) _
       (chartGenericFibreProjection f V)) := by
   have hZ := BigFppfSite.contains_terminal B
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj (totalFractionObject B S hS V.obj.left)) := by
-    show IsAffine (Spec _)
+    change IsAffine (Spec _)
     infer_instance
-  have haffκ : IsAffine ((BigFppfOver.toScheme B S hS).obj (r.siteObject B S hS Y.1)) := by
-    show IsAffine (Spec _)
+  have haffκ : IsAffine ((BigFppfOver.toScheme B S hS).obj (r.siteObject B S hS Y.obj)) := by
+    change IsAffine (Spec _)
     infer_instance
-  have := subsingleton_toScheme_siteObject B S hS Y.1 r
-  have : IsIntegral ((BigFppfOver.toScheme B S hS).obj (r.siteObject B S hS Y.1)) := by
-    show IsIntegral (Spec _)
+  have := subsingleton_toScheme_siteObject B S hS Y.obj r
+  have : IsIntegral ((BigFppfOver.toScheme B S hS).obj (r.siteObject B S hS Y.obj)) := by
+    change IsIntegral (Spec _)
     infer_instance
   obtain ⟨gK', hgK'⟩ := exists_totalFractionObject_comp_fieldMorphism hYint hξ V r hr hmono hqc
   have hsq := isPullback_fieldFibre_lift (isPullback_chartBaseChangeProjection B S hS f V)
-    (IsPullback.of_hasPullback _ _) (e := fieldMorphism B S hS Y.1 r) hgK'
+    (IsPullback.of_hasPullback _ _) (e := fieldMorphism B S hS Y.obj r) hgK'
   refine bijective_pullbackToGlobalFunctions_of_isPullback hZ gK' (fieldFibreProjection f r)
     (ObjectProperty.homMk _) (chartGenericFibreProjection f V) hsq ?_ ?_ h6
   · exact isQuasiCompactSpace_of_isQuasiCompact_of_isAffineSpace B S hS _
-      ⟨r.siteObject B S hS Y.1, haffκ, ⟨Iso.refl _⟩⟩
+      ⟨r.siteObject B S hS Y.obj, haffκ, ⟨Iso.refl _⟩⟩
       (isQuasiCompact_of_isPullback B S hS (IsPullback.of_hasPullback f.hom _) hf.2.1.2)
   · exact isAbsolutelySeparated_of_isSeparated_to_affine B S hS hZ _ haffκ _
       (isSeparated_of_isPullback B S hS (IsPullback.of_hasPullback f.hom _) hf.1)
 
 /-- On the generic fibre of a chart, pulling back functions from `V` through `X ×_Y V` is pulling
 them back to `Frac Γ(V)` and then to the generic fibre. -/
-theorem globalFunctionsMap_chartGenericFibreInclusion_comp (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
-    [IsAffine V.obj.left.left.1] :
+theorem globalFunctionsMap_chartGenericFibreInclusion_comp (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj)
+    [IsAffine V.obj.left.left.obj] :
     (globalFunctionsMap B S hS (chartGenericFibreInclusion f V)).comp
         (pullbackToGlobalFunctions B S hS (chartBaseChangeSpace B S hS f V) V.obj.left
           (ObjectProperty.homMk (chartBaseChangeProjection B S hS f V).hom)) =
       ((pullbackToGlobalFunctions B S hS (chartBaseChangeGenericFibre f V) _
           (chartGenericFibreProjection f V)).comp
-        (Scheme.ΓSpecIso (CommRingCat.of (FractionRing Γ(V.obj.left.left.1, ⊤)))).inv.hom).comp
-        (algebraMap Γ(V.obj.left.left.1, ⊤) (FractionRing Γ(V.obj.left.left.1, ⊤))) := by
+        (Scheme.ΓSpecIso (CommRingCat.of (FractionRing Γ(V.obj.left.left.obj, ⊤)))).inv.hom).comp
+        (algebraMap Γ(V.obj.left.left.obj, ⊤) (FractionRing Γ(V.obj.left.left.obj, ⊤))) := by
   refine (globalFunctionsMap_comp_pullbackToGlobalFunctions _ _ _
     (totalFractionObjectMap B S hS V.obj.left)
     (ObjectProperty.hom_ext _ (IsPullback.of_hasPullback _ _).w)).trans ?_
@@ -507,16 +508,17 @@ integral (`f` is universally closed), `Γ(X ×_Y V) ⟶ Γ(X_K)` is injective
 (`AlgebraicGeometry.Space.bijective_pullbackToGlobalFunctions_chartGenericFibreProjection`).
 An element of `Γ(X ×_Y V)` is then an element of `K` integral over the normal domain `A`. -/
 theorem bijective_of_isNormalIntegralAffineChart (f : X ⟶ Y) (hf : IsProper B S hS f.hom)
-    (hYint : IsIntegralSpace B S hS Y.1) {ξ : points B S hS Y.1} (hξ : IsGenericPoint ξ Set.univ)
-    (hXred : HasEtaleLocalProperty B S hS X.1 (fun T : Scheme.{u} => IsReduced T))
-    (h5 : ∀ x ∈ genericPoints (points B S hS X.1), pointsMap B S hS X.1 f.hom x = ξ)
-    (r : FieldValuedPoint B S hS Y.1) (hr : r.class B S hS Y.1 = ξ)
-    (hmono : Mono (fieldMorphism B S hS Y.1 r))
-    (hqc : IsQuasiCompact B S hS (fieldMorphism B S hS Y.1 r))
+    (hYint : IsIntegralSpace B S hS Y.obj) {ξ : points B S hS Y.obj} (hξ : IsGenericPoint ξ
+        Set.univ)
+    (hXred : HasEtaleLocalProperty B S hS X.obj (fun T : Scheme.{u} => IsReduced T))
+    (h5 : ∀ x ∈ genericPoints (points B S hS X.obj), pointsMap B S hS X.obj f.hom x = ξ)
+    (r : FieldValuedPoint B S hS Y.obj) (hr : r.class B S hS Y.obj = ξ)
+    (hmono : Mono (fieldMorphism B S hS Y.obj r))
+    (hqc : IsQuasiCompact B S hS (fieldMorphism B S hS Y.obj r))
     (h6 : Function.Bijective (pullbackToGlobalFunctions B S hS (fieldFibreSpace f r)
-      (r.siteObject B S hS Y.1) (fieldFibreProjection f r)))
-    (V : SmallEtale B S hS Y.1) (hV : IsNormalIntegralAffineChart B S hS Y.1 V)
-    (ψ : Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj V), ⊤) →+*
+      (r.siteObject B S hS Y.obj) (fieldFibreProjection f r)))
+    (V : SmallEtale B S hS Y.obj) (hV : IsNormalIntegralAffineChart B S hS Y.obj V)
+    (ψ : Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj V), ⊤) →+*
       globalFunctions B S hS (chartBaseChangeSpace B S hS f V).obj)
     (hψ : ∀ c : SmallEtale B S hS (chartBaseChangeSpace B S hS f V).obj,
       (globalFunctionsChartRestriction B S hS _ c).comp ψ =
@@ -524,29 +526,31 @@ theorem bijective_of_isNormalIntegralAffineChart (f : X ⟶ Y) (hf : IsProper B 
           (chartBaseChangeProjection B S hS f V).hom c)).appTop.hom) :
     Function.Bijective ψ := by
   obtain ⟨haff, hnorm, hint⟩ := hV
-  have : IsAffine V.obj.left.left.1 := haff
-  have : IsIntegral ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj V)) :=
+  have : IsAffine V.obj.left.left.obj := haff
+  have : IsIntegral ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj V)) :=
     hint
   have : IsIntegral ((BigFppfOver.toScheme B S hS).obj V.obj.left) := hint
-  have : IsIntegral V.obj.left.left.1 := hint
-  have : IsNormal V.obj.left.left.1 := hnorm
-  have : Nonempty (⊤ : V.obj.left.left.1.Opens) := ⟨⟨Nonempty.some inferInstance, trivial⟩⟩
-  have : IsDomain Γ(V.obj.left.left.1, ⊤) := inferInstance
-  have : IsIntegrallyClosed Γ(V.obj.left.left.1, ⊤) :=
+  have : IsIntegral V.obj.left.left.obj := hint
+  have : IsNormal V.obj.left.left.obj := hnorm
+  have : Nonempty (⊤ : V.obj.left.left.obj.Opens) := ⟨⟨Nonempty.some inferInstance, trivial⟩⟩
+  have : IsDomain Γ(V.obj.left.left.obj, ⊤) := inferInstance
+  have : IsIntegrallyClosed Γ(V.obj.left.left.obj, ⊤) :=
     (isNormal_iff_forall_affineOpen_normal _).mp inferInstance ⟨⊤, isAffineOpen_top _⟩
       inferInstance
-  have : IsDomain Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj V), ⊤) :=
-    ‹IsDomain Γ(V.obj.left.left.1, ⊤)›
+  have : IsDomain Γ((BigFppfOver.toScheme B S hS).obj
+      ((SmallEtale.toOver B S hS Y.obj).obj V), ⊤) :=
+    ‹IsDomain Γ(V.obj.left.left.obj, ⊤)›
   have : IsIntegrallyClosed
-      Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj V), ⊤) :=
-    ‹IsIntegrallyClosed Γ(V.obj.left.left.1, ⊤)›
-  let : Algebra Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj V), ⊤)
-      (FractionRing Γ(V.obj.left.left.1, ⊤)) :=
-    (inferInstance : Algebra Γ(V.obj.left.left.1, ⊤) (FractionRing Γ(V.obj.left.left.1, ⊤)))
+      Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj V), ⊤) :=
+    ‹IsIntegrallyClosed Γ(V.obj.left.left.obj, ⊤)›
+  let : Algebra Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj V), ⊤)
+      (FractionRing Γ(V.obj.left.left.obj, ⊤)) :=
+    (inferInstance : Algebra Γ(V.obj.left.left.obj, ⊤) (FractionRing Γ(V.obj.left.left.obj, ⊤)))
   have : IsFractionRing
-      Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj V), ⊤)
-      (FractionRing Γ(V.obj.left.left.1, ⊤)) :=
-    (inferInstance : IsFractionRing Γ(V.obj.left.left.1, ⊤) (FractionRing Γ(V.obj.left.left.1, ⊤)))
+      Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj V), ⊤)
+      (FractionRing Γ(V.obj.left.left.obj, ⊤)) :=
+    (inferInstance : IsFractionRing Γ(V.obj.left.left.obj, ⊤)
+        (FractionRing Γ(V.obj.left.left.obj, ⊤)))
   have hψint : ψ.IsIntegral := isIntegral_globalFunctions_of_universallyClosed B S hS haff _
     (universallyClosed_chartBaseChangeProjection B S hS f V hf.2.2) ψ hψ
   refine RingHom.bijective_of_isIntegral_of_injective_comp_eq ψ hψint
@@ -554,7 +558,7 @@ theorem bijective_of_isNormalIntegralAffineChart (f : X ⟶ Y) (hf : IsProper B 
     (injective_globalFunctionsMap_chartGenericFibreInclusion f hf hYint hξ hXred h5 V)
     ((pullbackToGlobalFunctions B S hS (chartBaseChangeGenericFibre f V) _
         (chartGenericFibreProjection f V)).comp
-      (Scheme.ΓSpecIso (CommRingCat.of (FractionRing Γ(V.obj.left.left.1, ⊤)))).inv.hom)
+      (Scheme.ΓSpecIso (CommRingCat.of (FractionRing Γ(V.obj.left.left.obj, ⊤)))).inv.hom)
     ((bijective_pullbackToGlobalFunctions_chartGenericFibreProjection f hf hYint hξ r hr hmono
       hqc h6 V).comp (Scheme.ΓSpecIso _).symm.commRingCatIsoToRingEquiv.bijective) ?_
   rw [eq_pullbackToGlobalFunctions _ _
@@ -584,16 +588,16 @@ The normal integral affine étale charts of `Y` have enough objects
 Stacks project this route needs no Stein factorization (Stacks 0A1C): the chart case is an
 integral extension of the normal domain `Γ(V)` embedded in its fraction field. -/
 theorem isIso_fSharp_of_isProper_of_trivialGenericFibre (f : X ⟶ Y)
-    (hf : IsProper B S hS f.hom) (hYint : IsIntegralSpace B S hS Y.1) {ξ : points B S hS Y.1}
+    (hf : IsProper B S hS f.hom) (hYint : IsIntegralSpace B S hS Y.obj) {ξ : points B S hS Y.obj}
     (hξ : IsGenericPoint ξ Set.univ)
-    (hYnorm : HasEtaleLocalProperty B S hS Y.1 (fun T : Scheme.{u} => IsNormal T))
-    (hXred : HasEtaleLocalProperty B S hS X.1 (fun T : Scheme.{u} => IsReduced T))
-    (h5 : ∀ x ∈ genericPoints (points B S hS X.1), pointsMap B S hS X.1 f.hom x = ξ)
-    (r : FieldValuedPoint B S hS Y.1) (hr : r.class B S hS Y.1 = ξ)
-    (hmono : Mono (fieldMorphism B S hS Y.1 r))
-    (hqc : IsQuasiCompact B S hS (fieldMorphism B S hS Y.1 r))
+    (hYnorm : HasEtaleLocalProperty B S hS Y.obj (fun T : Scheme.{u} => IsNormal T))
+    (hXred : HasEtaleLocalProperty B S hS X.obj (fun T : Scheme.{u} => IsReduced T))
+    (h5 : ∀ x ∈ genericPoints (points B S hS X.obj), pointsMap B S hS X.obj f.hom x = ξ)
+    (r : FieldValuedPoint B S hS Y.obj) (hr : r.class B S hS Y.obj = ξ)
+    (hmono : Mono (fieldMorphism B S hS Y.obj r))
+    (hqc : IsQuasiCompact B S hS (fieldMorphism B S hS Y.obj r))
     (h6 : Function.Bijective (pullbackToGlobalFunctions B S hS (fieldFibreSpace f r)
-      (r.siteObject B S hS Y.1) (fieldFibreProjection f r))) :
+      (r.siteObject B S hS Y.obj) (fieldFibreProjection f r))) :
     IsIso (smallEtaleRingedToposHom B S hS f).fSharp :=
   isIso_fSharp_of_forall_bijective_globalFunctions B S hS f
     (hasEnoughObjects_isNormalIntegralAffineChart B S hS Y hYnorm hYint)

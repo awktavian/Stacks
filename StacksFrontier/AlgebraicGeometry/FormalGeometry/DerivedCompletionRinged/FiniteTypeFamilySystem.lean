@@ -101,7 +101,7 @@ theorem exists_mem_sieve_span_eq_of_mem {V : X.Cᵒᵖ}
         Ideal.span (Set.range (Stacks.CechFamilySystem.FamilySystem.Gen.map b.op x).elts) =
           Ideal.span (Set.range (Stacks.CechFamilySystem.FamilySystem.Gen.map b.op y).elts) := by
   choose S hS hSmem using fun p : (T ×ˢ T : Finset _) =>
-    exists_mem_sieve_span_le_of_generatesFamilySystem p.1.1 p.1.2
+    exists_mem_sieve_span_le_of_generatesFamilySystem p.val.1 p.val.2
   refine ⟨⨅ p, S p, X.J.finite_iInf_covering S hS, fun W b hb x hx y hy => le_antisymm ?_ ?_⟩
   · let p : (T ×ˢ T : Finset _) := ⟨(y, x), Finset.mem_product.2 ⟨hy, hx⟩⟩
     exact hSmem p b (iInf_le S p b hb)

@@ -41,7 +41,7 @@ the residue field, under which that algebra structure becomes
 
 Formal smoothness is taken as the hypothesis rather than separability, because it is the shape in
 which Tag 09E7 delivers the conclusion for an extension of discrete valuation rings; the
-separable case is `Algebra.FormallySmooth.iff_isSeparableExtension`.
+separable case is `Algebra.FormallySmooth.iff_isTranscendentalSeparable`.
 
 ## References
 

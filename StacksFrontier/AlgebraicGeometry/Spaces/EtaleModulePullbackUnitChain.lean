@@ -138,7 +138,7 @@ is stated in the ringed-topos spelling of the structure sheaf; the two spellings
 definitionally equal, and crossing between them is affordable only in a declaration that does
 nothing else, which is what this one is. -/
 theorem moduleSheafFunctor_map_modulePullbackAdjunction_unit_app_homEquiv
-    (M : Modules.{u, u} B S hS W.1 W.2) :
+    (M : Modules.{u, u} B S hS W.obj W.property) :
     (Sheaf.moduleSheafFunctor.{u, u, u + 1} (structureRingSheaf B S hS W)).map
         ((modulePullbackAdjunction B S hS τ).unit.app M) =
       (smallEtaleRingedToposHom B S hS τ).toToposHom.adj.homEquiv _ _
@@ -156,7 +156,7 @@ change-of-rings map and then pushing the identification forward is transposing t
 It is `CategoryTheory.Adjunction.homEquiv_naturality_right`, and the direct image it produces is
 `AlgebraicGeometry.Space.smallEtaleDirectImage` on the nose, by
 `AlgebraicGeometry.Space.smallEtaleRingedToposHom_pushforward_eq`. -/
-theorem homEquiv_pullbackScalarUnit_comp (F : Modules.{u, u} B S hS W.1 W.2) :
+theorem homEquiv_pullbackScalarUnit_comp (F : Modules.{u, u} B S hS W.obj W.property) :
     (smallEtaleRingedToposHom B S hS τ).toToposHom.adj.homEquiv _ _
           (pullbackScalarUnit (smallEtaleRingedToposHom B S hS τ) F) ≫
         (smallEtaleDirectImage B S hS τ).map
@@ -189,7 +189,7 @@ transposed composite is the comparison of Stacks 03LQ, and by step 4 its transpo
 for sheaves of sets; joining those two to this is where the budget runs out, and the measurement
 is in this file's "What is not done". -/
 theorem moduleSheafFunctor_map_etaleModulePullbackAdjunction_unit_app_homEquiv
-    (F : Modules.{u, u} B S hS W.1 W.2) :
+    (F : Modules.{u, u} B S hS W.obj W.property) :
     (Sheaf.moduleSheafFunctor.{u, u, u + 1} (structureRingSheaf B S hS W)).map
         ((etaleModulePullbackAdjunction B S hS τ hτ).unit.app F) =
       (smallEtaleRingedToposHom B S hS τ).toToposHom.adj.homEquiv _ _
@@ -214,7 +214,7 @@ topoi of Stacks 03G2, part (3), through which step 4 is stated.  It holds by `Eq
 It is recorded at the comparison of Stacks 03LQ, which is the argument the two transposes are
 applied to in the chain. -/
 theorem homEquiv_toToposHom_adj_eq_smallToposMorphismTypeU_adj
-    (F : Modules.{u, u} B S hS W.1 W.2) :
+    (F : Modules.{u, u} B S hS W.obj W.property) :
     (smallEtaleRingedToposHom B S hS τ).toToposHom.adj.homEquiv
           (moduleSetSheaf B S hS W F)
           ((smallEtaleSetRestriction B S hS τ hτ).obj (moduleSetSheaf B S hS W F))
@@ -234,7 +234,7 @@ The two sides of step 3 carry the two readings of one sheaf of sets — the targ
 is `𝒱(F|_V)` and the target of the comparison of Stacks 03LQ is `(𝒱F)|_{V_étale}` — so this
 declaration spends that identification, and does nothing else. -/
 theorem homEquiv_pullbackScalarUnit_comp_modulePullbackIsoEtaleModulePullback
-    (F : Modules.{u, u} B S hS W.1 W.2) :
+    (F : Modules.{u, u} B S hS W.obj W.property) :
     (smallEtaleRingedToposHom B S hS τ).toToposHom.adj.homEquiv _ _
         (pullbackScalarUnit (smallEtaleRingedToposHom B S hS τ) F ≫
           (Sheaf.moduleSheafFunctor.{u, u, u + 1} (structureRingSheaf B S hS V)).map
@@ -259,7 +259,7 @@ followed by step 3 under the transpose.  The second object argument of the trans
 the `𝒱(F|_V)` spelling, which is the one the left-hand side carries; see this file's
 implementation notes. -/
 theorem moduleSheafFunctor_map_etaleModulePullbackAdjunction_unit_app_homEquiv_inverseImageIso
-    (F : Modules.{u, u} B S hS W.1 W.2) :
+    (F : Modules.{u, u} B S hS W.obj W.property) :
     (Sheaf.moduleSheafFunctor.{u, u, u + 1} (structureRingSheaf B S hS W)).map
         ((etaleModulePullbackAdjunction B S hS τ hτ).unit.app F) =
       (smallEtaleRingedToposHom B S hS τ).toToposHom.adj.homEquiv
@@ -281,7 +281,7 @@ is uniqueness of a left adjoint, after
 `AlgebraicGeometry.Space.homEquiv_toToposHom_adj_eq_smallToposMorphismTypeU_adj`, which
 identifies the two adjunctions. -/
 theorem homEquiv_smallToposMorphismTypeU_inverseImageIso_hom_app_moduleSheaf
-    (F : Modules.{u, u} B S hS W.1 W.2) :
+    (F : Modules.{u, u} B S hS W.obj W.property) :
     (smallEtaleRingedToposHom B S hS τ).toToposHom.adj.homEquiv
           (moduleSetSheaf B S hS W F)
           ((Sheaf.moduleSheafFunctor.{u, u, u + 1} (structureRingSheaf B S hS V)).obj
@@ -315,7 +315,7 @@ It is the four steps of the comparison, joined: steps 1, 2 and 3 are
 and step 4 is
 `AlgebraicGeometry.Space.homEquiv_smallToposMorphismTypeU_inverseImageIso_hom_app_moduleSheaf`. -/
 theorem moduleSheafFunctor_map_etaleModulePullbackAdjunction_unit_app
-    (F : Modules.{u, u} B S hS W.1 W.2) :
+    (F : Modules.{u, u} B S hS W.obj W.property) :
     (Sheaf.moduleSheafFunctor.{u, u, u + 1} (structureRingSheaf B S hS W)).map
         ((etaleModulePullbackAdjunction B S hS τ hτ).unit.app F) =
       (smallEtaleSetRestrictionAdjunction B S hS τ hτ).unit.app

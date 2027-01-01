@@ -25,20 +25,20 @@ direct sum `⨁_{s ∈ F(V)} G(V, s)`. This file draws the two consequences for 
 
 ## Main definitions
 
-* `AlgebraicGeometry.RingedTopos.localizationToModulesHomPullbackIso`: Stacks 04IE part (2) for the
+* `AlgebraicGeometry.RingedSite.localizationToModulesHomPullbackIso`: Stacks 04IE part (2) for the
   pullback built from `AlgebraicGeometry.RingedToposHom.toModulesHom`, the four-field morphism the
   derived pullback is formed from.
 
 ## Main results
 
-* `AlgebraicGeometry.RingedTopos.elementExtensionByZero_preservesMonomorphisms` and
+* `AlgebraicGeometry.RingedSite.elementExtensionByZero_preservesMonomorphisms` and
   `.elementExtensionByZero_preservesFiniteLimits`: the lower shriek along the localization
   preserves monomorphisms, and is exact.
-* `AlgebraicGeometry.RingedTopos.isKInjective_elementRestriction`: restriction to the site of
+* `AlgebraicGeometry.RingedSite.isKInjective_elementRestriction`: restriction to the site of
   elements keeps K-injectives.
-* `AlgebraicGeometry.RingedTopos.preservesFiniteLimits_localization_pullbackModules`: `j^*` is
+* `AlgebraicGeometry.RingedSite.preservesFiniteLimits_localization_pullbackModules`: `j^*` is
   left exact.
-* `AlgebraicGeometry.RingedTopos.isKInjective_localization_pullbackModules`: `j^*` carries
+* `AlgebraicGeometry.RingedSite.isKInjective_localization_pullbackModules`: `j^*` carries
   K-injective complexes to K-injective complexes.
 
 ## References
@@ -48,15 +48,19 @@ direct sum `⨁_{s ∈ F(V)} G(V, s)`. This file draws the two consequences for 
 * [Stacks Project, Tag 08BJ](https://stacks.math.columbia.edu/tag/08BJ)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 
-namespace AlgebraicGeometry.RingedTopos
+namespace AlgebraicGeometry.RingedSite
 
 universe u
 
-variable (X : RingedTopos.{u, u, u}) (F : X.Topos)
+variable (X : RingedSite.{u, u, u}) (F : X.Topos)
 
 /-- The map of direct sums induced on the sections over `V` of the presheaf-level lower shriek by
 a morphism `f : G ⟶ H` of sheaves of modules on the site of elements: on the summand indexed by
@@ -214,14 +218,17 @@ theorem isKInjective_elementRestriction
 morphism `AlgebraicGeometry.RingedToposHom.toModulesHom`, is restriction to the site of elements:
 Stacks 04IE part (2) read through the identification of the two four-field morphisms. -/
 noncomputable def localizationToModulesHomPullbackIso :
-    (localizationMorphism X F).toModulesHom.pullbackModules ≅ elementRestrictionModules X F :=
+    (sheafLocalizationMorphism X F).toModulesHom.pullbackModules ≅ elementRestrictionModules X F :=
   eqToIso (congrArg (fun φ ↦ φ.pullbackModules)
-    (localizationMorphism X F).toModulesHom_eq_toRingedToposModulesHom) ≪≫
+    (sheafLocalizationMorphism X F).toModulesHom_eq_toRingedToposModulesHom) ≪≫
     localizationModulePullbackIso X F
 
+omit [HasWeakSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- Restriction to the site of elements is additive. -/
-instance elementRestrictionModules_additive : (elementRestrictionModules X F).Additive where
+theorem elementRestrictionModules_additive : (elementRestrictionModules X F).Additive where
   map_add := rfl
+
+attribute [local instance] AlgebraicGeometry.RingedSite.elementRestrictionModules_additive
 
 /-- Restriction to the site of elements is a right adjoint, of the lower shriek. -/
 instance elementRestrictionModules_isRightAdjoint :
@@ -229,11 +236,15 @@ instance elementRestrictionModules_isRightAdjoint :
   (SheafOfModules.pullbackPushforwardAdjunction.{u} (F := elementProjection X F)
     (J := elementTopology X F) (K := X.J) (elementModuleRingHom X F)).isRightAdjoint
 
+omit [HasWeakSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- **Pullback of sheaves of modules along a localization is left exact.** It is restriction to
 the site of elements, which is a right adjoint. -/
-instance preservesFiniteLimits_localization_pullbackModules :
-    PreservesFiniteLimits (localizationMorphism X F).toModulesHom.pullbackModules :=
+theorem preservesFiniteLimits_localization_pullbackModules :
+    PreservesFiniteLimits (sheafLocalizationMorphism X F).toModulesHom.pullbackModules :=
   preservesFiniteLimits_of_natIso (localizationToModulesHomPullbackIso X F).symm
+
+attribute [local instance]
+  AlgebraicGeometry.RingedSite.preservesFiniteLimits_localization_pullbackModules
 
 /-- **Pullback of sheaves of modules along a localization keeps K-injectives.** It is restriction
 to the site of elements, whose left adjoint, the lower shriek, is exact. -/
@@ -241,9 +252,13 @@ to the site of elements, whose left adjoint, the lower shriek, is exact. -/
 theorem isKInjective_localization_pullbackModules
     (I : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) ℤ)
     (hI : I.IsKInjective) :
+    haveI : (sheafLocalizationMorphism X F).toModulesHom.pullbackModules.PreservesZeroMorphisms :=
+      Functor.preservesZeroMorphisms_of_iso (localizationToModulesHomPullbackIso X F).symm
     CochainComplex.IsKInjective
-      (((localizationMorphism X F).toModulesHom.pullbackModules.mapHomologicalComplex
+      (((sheafLocalizationMorphism X F).toModulesHom.pullbackModules.mapHomologicalComplex
         (ComplexShape.up ℤ)).obj I) := by
+  have : (sheafLocalizationMorphism X F).toModulesHom.pullbackModules.PreservesZeroMorphisms :=
+    Functor.preservesZeroMorphisms_of_iso (localizationToModulesHomPullbackIso X F).symm
   have : CochainComplex.IsKInjective
       (((elementRestrictionModules X F).mapHomologicalComplex (ComplexShape.up ℤ)).obj I) :=
     isKInjective_elementRestriction X F I
@@ -251,6 +266,6 @@ theorem isKInjective_localization_pullbackModules
     ((NatIso.mapHomologicalComplex (localizationToModulesHomPullbackIso X F)
       (ComplexShape.up ℤ)).app I).symm
 
-end AlgebraicGeometry.RingedTopos
+end AlgebraicGeometry.RingedSite
 
 end

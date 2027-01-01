@@ -37,11 +37,12 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {Y X U : AlgebraicSpaces B S hS} (π : Y ⟶ X) (g : U ⟶ X) (hg : IsEtale B S hS g.hom)
-    (F : Modules.{u, u} B S hS X.1 X.2)
+    (F : Modules.{u, u} B S hS X.obj X.property)
 
 /-- **The trace is surjective on the image of `ψ`, after restriction to `U`**, as soon as the
 section `ε(1)` of a split section `ε : 𝒪_U ⟶ (π_*𝒪_Y)|_U` acts by zero modulo the image of `ψ`. -/
-theorem epi_etaleModulePullback_map_comp_counit_of_split {P : Modules.{u, u} B S hS X.1 X.2}
+theorem epi_etaleModulePullback_map_comp_counit_of_split
+    {P : Modules.{u, u} B S hS X.obj X.property}
     (ψ : P ⟶ (directImageAlgebraRestrictScalars B S hS π).obj
       ((directImageAlgebraCoextendScalars B S hS π).obj F))
     (ε : SheafOfModules.unit (structureRingSheaf B S hS U) ⟶
@@ -49,7 +50,7 @@ theorem epi_etaleModulePullback_map_comp_counit_of_split {P : Modules.{u, u} B S
     (pr : (etaleModulePullback B S hS g hg).obj (directImageAlgebraUnitModule B S hS π) ⟶
       SheafOfModules.unit (structureRingSheaf B S hS U))
     (hε : ε ≫ pr = 𝟙 _)
-    (hμ : ∀ ⦃Z : Modules.{u, u} B S hS U.1 U.2⦄
+    (hμ : ∀ ⦃Z : Modules.{u, u} B S hS U.obj U.property⦄
       (d : (etaleModulePullback B S hS g hg).obj ((directImageAlgebraRestrictScalars B S hS π).obj
         ((directImageAlgebraCoextendScalars B S hS π).obj F)) ⟶ Z),
       (etaleModulePullback B S hS g hg).map ψ ≫ d = 0 →
@@ -63,13 +64,15 @@ theorem epi_etaleModulePullback_map_comp_counit_of_split {P : Modules.{u, u} B S
 
 /-- **Multiplication by a section of `(π_*𝒦)|_U` kills every map factoring through the restriction
 of `π_*𝒬`**, when `𝒦 · 𝒬 = 0`. -/
-theorem etaleSectionAction_comp_eq_zero_of_factorsThrough {G Q : Modules.{u, u} B S hS Y.1 Y.2}
+theorem etaleSectionAction_comp_eq_zero_of_factorsThrough
+    {G Q : Modules.{u, u} B S hS Y.obj Y.property}
     (p : G ⟶ Q)
     (K : (SheafOfModules.unit
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)).Submodule)
-    (hK : ∀ (W : (smallEtaleRingedSite B S hS Y.1 Y.2).Cᵒᵖ)
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS Y.obj Y.property).O)).Submodule)
+    (hK : ∀ (W : (smallEtaleRingedSite B S hS Y.obj Y.property).Cᵒᵖ)
       (r : (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS Y.1 Y.2).O).obj.obj W),
+        (smallEtaleRingedSite B S hS Y.obj Y.property).O).obj.obj W),
       r ∈ K.obj W → ∀ q : Q.val.obj W, r • q = 0)
     (εK : SheafOfModules.unit (structureRingSheaf B S hS U) ⟶
       (etaleModulePullback B S hS g hg).obj ((modulePushforward B S hS π).obj K.toSheafOfModules))
@@ -78,7 +81,7 @@ theorem etaleSectionAction_comp_eq_zero_of_factorsThrough {G Q : Modules.{u, u} 
     (hfac : (εK ≫ (etaleModulePullback B S hS g hg).map ((modulePushforward B S hS π).map K.ι) :
           SheafOfModules.unit (structureRingSheaf B S hS U) ⟶
             (etaleModulePullback B S hS g hg).obj (pushforwardStructureModule B S hS π)) = ε)
-    {Z : Modules.{u, u} B S hS U.1 U.2}
+    {Z : Modules.{u, u} B S hS U.obj U.property}
     (d'' : (etaleModulePullback B S hS g hg).obj ((directImageAlgebraRestrictScalars B S hS π).obj
       ((moduleDirectImage B S hS π).obj Q)) ⟶ Z) :
     etaleSectionAction B S hS π g hg ε ((moduleDirectImage B S hS π).obj G) ≫
@@ -96,12 +99,13 @@ Here `Coext ℱ ≅ π_*𝒢` over `𝒜`, the map `ψ₀ : 𝒫 ⟶ π_*𝒢` h
 `g^*π_*𝒢` killing `g^*ψ₀` factors through `g^*π_*(p)` for a quotient `p : 𝒢 ⟶ 𝒬`, and the split
 section `ε` of `(π_*𝒪_Y)|_U` factors through `(π_*𝒦)|_U` for a sheaf of ideals `𝒦` with
 `𝒦 · 𝒬 = 0`.  This is the per-neighbourhood step of the proof of [Stacks, Tag 0GUZ]. -/
-theorem epi_etaleModulePullback_map_comp_counit_of_killed {G Q : Modules.{u, u} B S hS Y.1 Y.2}
+theorem epi_etaleModulePullback_map_comp_counit_of_killed
+    {G Q : Modules.{u, u} B S hS Y.obj Y.property}
     (e : (directImageAlgebraCoextendScalars B S hS π).obj F ≅ (moduleDirectImage B S hS π).obj G)
-    {P : Modules.{u, u} B S hS X.1 X.2}
+    {P : Modules.{u, u} B S hS X.obj X.property}
     (ψ₀ : P ⟶ (directImageAlgebraRestrictScalars B S hS π).obj ((moduleDirectImage B S hS π).obj G))
     (p : G ⟶ Q)
-    (hcok : ∀ ⦃Z : Modules.{u, u} B S hS U.1 U.2⦄
+    (hcok : ∀ ⦃Z : Modules.{u, u} B S hS U.obj U.property⦄
       (d : (etaleModulePullback B S hS g hg).obj ((directImageAlgebraRestrictScalars B S hS π).obj
         ((moduleDirectImage B S hS π).obj G)) ⟶ Z),
       (etaleModulePullback B S hS g hg).map ψ₀ ≫ d = 0 →
@@ -112,10 +116,11 @@ theorem epi_etaleModulePullback_map_comp_counit_of_killed {G Q : Modules.{u, u} 
             ((directImageAlgebraRestrictScalars B S hS π).map
               ((moduleDirectImage B S hS π).map p)) ≫ d'')
     (K : (SheafOfModules.unit
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)).Submodule)
-    (hK : ∀ (W : (smallEtaleRingedSite B S hS Y.1 Y.2).Cᵒᵖ)
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS Y.obj Y.property).O)).Submodule)
+    (hK : ∀ (W : (smallEtaleRingedSite B S hS Y.obj Y.property).Cᵒᵖ)
       (r : (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS Y.1 Y.2).O).obj.obj W),
+        (smallEtaleRingedSite B S hS Y.obj Y.property).O).obj.obj W),
       r ∈ K.obj W → ∀ q : Q.val.obj W, r • q = 0)
     (εK : SheafOfModules.unit (structureRingSheaf B S hS U) ⟶
       (etaleModulePullback B S hS g hg).obj ((modulePushforward B S hS π).obj K.toSheafOfModules))

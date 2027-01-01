@@ -185,7 +185,7 @@ theorem tangentModuleDescend_tangentClassAt (M : FGModuleCat.{w} k)
 variable [G.Additive] [G.Linear k]
   (hnat : ∀ {M N : FGModuleCat.{w} k} (g : M ⟶ N)
     (x : 𝓕.p.Fiber ((squareZeroExtensionArtinian.{u, w, w} Λ k).obj M))
-    (y : 𝓕.p.Fiber ((squareZeroExtensionArtinian.{u, w, w} Λ k).obj N)) (a : x.1 ⟶ y.1),
+    (y : 𝓕.p.Fiber ((squareZeroExtensionArtinian.{u, w, w} Λ k).obj N)) (a : x.val ⟶ y.val),
     𝓕.p.IsHomLift ((squareZeroExtensionArtinian.{u, w, w} Λ k).map g) a → t N y = G.map g (t M x))
 
 include hinv hnat in
@@ -197,13 +197,13 @@ theorem isLinearMap_tangentModuleDescend (M : FGModuleCat.{w} k) :
     (fun M => tangentModuleDescend 𝓕 h𝓕 G t M) (fun {M N} g τ => ?_) M
   obtain ⟨x, rfl⟩ := tangentClassAt_surjective.{u, w, w} 𝓕 h𝓕 M τ
   obtain ⟨y, a, ha⟩ := exists_pushforward h𝓕.predeformation.cofibered
-    ((squareZeroExtensionArtinian.{u, w, w} Λ k).map g) x.1 x.2
+    ((squareZeroExtensionArtinian.{u, w, w} Λ k).map g) x.val x.property
   have hy : 𝓕.p.obj y = (squareZeroExtensionArtinian.{u, w, w} Λ k).obj N :=
     IsHomLift.codomain_eq 𝓕.p ((squareZeroExtensionArtinian.{u, w, w} Λ k).map g) a
   let y' : 𝓕.p.Fiber ((squareZeroExtensionArtinian.{u, w, w} Λ k).obj N) := ⟨y, hy⟩
   have h := tangentModuleMapAt_tangentClassAt.{u, w, w} 𝓕 h𝓕 g x y' a ha
   rw [tangentModuleMapAt_eq] at h
-  show tangentModuleDescend 𝓕 h𝓕 G t N ((((associatedTangentSpaceModuleStructure.{u, w, w} 𝓕
+  change tangentModuleDescend 𝓕 h𝓕 G t N ((((associatedTangentSpaceModuleStructure.{u, w, w} 𝓕
     h𝓕.predeformation (tangentConditionS2.{u, w, w} h𝓕)).functor.map g).hom)
       (tangentClassAt.{u, w, w} 𝓕 h𝓕 M x)) = _
   rw [h, tangentModuleDescend_tangentClassAt 𝓕 h𝓕 G t hinv N y',

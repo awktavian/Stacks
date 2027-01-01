@@ -43,11 +43,6 @@ universe u w t t'
 attribute [local instance] isContinuous_inclusion_topology' isCocontinuous_inclusion_topology'
   Stacks.hasSheafCompose_forget₂_commRingCat
 
--- the abelian structure of the library on sheaves of modules whose sections contain the site
--- would be met first by instance search here, with a universe constraint it cannot solve
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   (𝒳 : Stack.AlgebraicStacks.{u, w} B S hS)
 

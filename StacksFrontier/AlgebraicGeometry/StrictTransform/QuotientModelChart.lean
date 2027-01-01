@@ -109,7 +109,7 @@ end Stacks.AffineBlowup
 
 namespace Stacks.Blowup
 
-variable {S : Scheme.{u}} (ℐ : S.IdealSheafData) (U : S.affineOpens) (a : Γ(S, U.1))
+variable {S : Scheme.{u}} (ℐ : S.IdealSheafData) (U : S.affineOpens) (a : Γ(S, U.val))
   [ha : Fact (a ∈ ℐ.ideal U)]
 
 /-- The change-of-model isomorphism of chart rings, as an isomorphism in `CommRingCat`. -/
@@ -151,7 +151,7 @@ This is `Stacks.Blowup.blowUpAffineChart_blowUpToBase` transported along the cha
 which is an isomorphism of `Γ(S, U)`-algebras. -/
 public theorem blowUpQuotientChart_blowUpToBase :
     blowUpQuotientChart ℐ U a ≫ blowUpToBase ℐ
-      = Spec.map (CommRingCat.ofHom (algebraMap Γ(S, U.1) (Blowup (ℐ.ideal U) a)))
+      = Spec.map (CommRingCat.ofHom (algebraMap Γ(S, U.val) (Blowup (ℐ.ideal U) a)))
           ≫ (Stacks.RelativeProj.isAffineOpen U).fromSpec := by
   rw [show blowUpQuotientChart ℐ U a
       = Spec.map (blowUpChartModelIso ℐ U a).inv ≫ blowUpAffineChart ℐ U ha.out from rfl,
@@ -165,10 +165,10 @@ affine open `U` of the base in the blowup is covered by the images of the charts
 `Spec Γ(S, U)[ℐ(U)/a] ⟶ Bl_ℐ(S)`, `a ∈ ℐ(U)`, with the chart rings in the quotient model. -/
 public theorem iSup_opensRange_blowUpQuotientChart :
     ⨆ r : ℐ.ideal U,
-        (blowUpQuotientChart ℐ U (r : Γ(S, U.1)) (ha := ⟨r.2⟩)).opensRange
+        (blowUpQuotientChart ℐ U (r : Γ(S, U.val)) (ha := ⟨r.property⟩)).opensRange
       = blowUpToBase ℐ ⁻¹ᵁ (U : S.Opens) := by
   rw [← iSup_opensRange_blowUpAffineChart ℐ U]
-  exact iSup_congr fun r ↦ opensRange_blowUpQuotientChart ℐ U (r : Γ(S, U.1)) (ha := ⟨r.2⟩)
+  exact iSup_congr fun r ↦ opensRange_blowUpQuotientChart ℐ U (r : Γ(S, U.val)) (ha := ⟨r.property⟩)
 
 /-- **Every point of the blowup over an affine open is in the image of a chart in the quotient
 model.** This is the covering statement
@@ -176,11 +176,11 @@ model.** This is the covering statement
 public theorem exists_blowUpQuotientChart_preimage (s : blowUp ℐ)
     (hs : blowUpToBase ℐ s ∈ (U : S.Opens)) :
     ∃ r : ℐ.ideal U,
-      letI : Fact ((r : Γ(S, U.1)) ∈ ℐ.ideal U) := ⟨r.2⟩
-      ∃ t : Spec (CommRingCat.of (Blowup (ℐ.ideal U) (r : Γ(S, U.1)))),
-        blowUpQuotientChart ℐ U (r : Γ(S, U.1)) t = s := by
+      letI : Fact ((r : Γ(S, U.val)) ∈ ℐ.ideal U) := ⟨r.property⟩
+      ∃ t : Spec (CommRingCat.of (Blowup (ℐ.ideal U) (r : Γ(S, U.val)))),
+        blowUpQuotientChart ℐ U (r : Γ(S, U.val)) t = s := by
   have hmem : s ∈ ⨆ r : ℐ.ideal U,
-      (blowUpQuotientChart ℐ U (r : Γ(S, U.1)) (ha := ⟨r.2⟩)).opensRange := by
+      (blowUpQuotientChart ℐ U (r : Γ(S, U.val)) (ha := ⟨r.property⟩)).opensRange := by
     rw [iSup_opensRange_blowUpQuotientChart ℐ U]
     exact hs
   obtain ⟨r, hr⟩ := Opens.mem_iSup.mp hmem

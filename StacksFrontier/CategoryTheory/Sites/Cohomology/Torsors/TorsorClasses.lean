@@ -107,9 +107,9 @@ variable (G : SheafOfGroups.{w} J)
 when there is a morphism of pseudo-torsors between them whose underlying morphism of sheaves is an
 isomorphism. -/
 def torsorSetoid : Setoid {F : PseudoTorsor.{t} G // F.IsTorsor} where
-  r F F' := ∃ e : F.1.Hom F'.1, e.IsIso
+  r F F' := ∃ e : F.val.Hom F'.val, e.IsIso
   iseqv :=
-    { refl := fun F => ⟨PseudoTorsor.Hom.id F.1, inferInstanceAs (IsIso (𝟙 _))⟩
+    { refl := fun F => ⟨PseudoTorsor.Hom.id F.val, inferInstanceAs (IsIso (𝟙 _))⟩
       symm := fun {F F'} ⟨e, he⟩ => ⟨e.inv he, by
         have : IsIso e.hom := he
         change IsIso (CategoryTheory.inv e.hom)

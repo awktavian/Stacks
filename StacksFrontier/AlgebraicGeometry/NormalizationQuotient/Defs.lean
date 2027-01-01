@@ -216,7 +216,7 @@ public theorem normalizationPushforwardStalk_map_injective (X : Scheme.{u}) [IsR
   let e := normalizationStalkAlgEquivIntegralClosureSelf X hX x
   have hic : Function.Injective (algebraMap A (integralClosure A (FractionRing A))) :=
     fun _ _ hab => IsFractionRing.injective A (FractionRing A) (congrArg Subtype.val hab)
-  show Function.Injective (algebraMap A A')
+  change Function.Injective (algebraMap A A')
   intro a b hab
   apply hic
   calc
@@ -244,12 +244,12 @@ of sections on the affine opens witnessing the hypothesis. -/
 public theorem stalk_isNagataRing (X : Scheme.{u}) (hX : IsNagataScheme X) (x : X) :
     IsNagataRing (X.presheaf.stalk x) := by
   obtain ⟨U, hx, hU⟩ := hX x
-  let : Algebra Γ(X, U.1) (X.presheaf.stalk x) :=
+  let : Algebra Γ(X, U.val) (X.presheaf.stalk x) :=
     X.presheaf.algebra_section_stalk ⟨x, hx⟩
-  let p := (U.2.primeIdealOf ⟨x, hx⟩).asIdeal
+  let p := (U.property.primeIdealOf ⟨x, hx⟩).asIdeal
   have : IsLocalization p.primeCompl (X.presheaf.stalk x) :=
-    U.2.isLocalization_stalk ⟨x, hx⟩
-  exact isNagata_of_isLocalization Γ(X, U.1) p.primeCompl (X.presheaf.stalk x) hU
+    U.property.isLocalization_stalk ⟨x, hx⟩
+  exact isNagata_of_isLocalization Γ(X, U.val) p.primeCompl (X.presheaf.stalk x) hU
 
 end Stacks.AlgebraicGeometry.NormalizationQuotient
 

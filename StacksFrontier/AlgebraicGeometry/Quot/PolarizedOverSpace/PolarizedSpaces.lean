@@ -60,15 +60,15 @@ abbrev familyModules :
 /-- A module on an algebraic space `X` over `T` is a *polarization* of `X/T` when it is
 invertible (Stacks 01CS) and ample on `X/T` (Stacks 0D31). -/
 def IsPolarization {X : AlgebraicSpaces B integerBase (hZ B)} (x : X ⟶ T)
-    (L : Space.Modules.{u, u} B integerBase (hZ B) X.1 X.2) : Prop :=
-  Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B integerBase (hZ B) X.1)
+    (L : Space.Modules.{u, u} B integerBase (hZ B) X.obj X.property) : Prop :=
+  Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B integerBase (hZ B) X.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (Space.smallEtaleRingedSite B integerBase (hZ B) X.1 X.2).O)).property L ∧
+        (Space.smallEtaleRingedSite B integerBase (hZ B) X.obj X.property).O)).property L ∧
     Space.IsRelativelyAmple B integerBase (hZ B) x L
 
 /-- The pairs `(X ⟶ T, L)` whose module is a polarization. -/
 abbrev polarizationProperty : ObjectProperty (Pseudofunctor.CoGrothendieck (familyModules B T)) :=
-  fun X => IsPolarization B T X.base.1.of.hom X.fiber
+  fun X => IsPolarization B T X.base.obj.of.hom X.fiber
 
 /-- **The left-hand category of Stacks 0E94**: pairs `(X ⟶ T, L)` of a finitely presented, flat
 and proper morphism of algebraic spaces and an invertible module ample on `X/T`, with their

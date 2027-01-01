@@ -51,8 +51,6 @@ open Stacks.AlgebraicGeometry.ProjSheafFunctoriality
 
 universe u
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-attribute [local instance_reducible] ProjectiveSpectrum.top
 attribute [local instance] ProjectiveSpectrum.isPrime
 attribute [local instance] Stacks.RelativeProj.Situation.sectionModuleDecomposition
 
@@ -110,34 +108,35 @@ of associated sheaves attached to the induced map of the graded modules of local
 affine open `W` of the base. -/
 public noncomputable def moduleChartMap (f : ℳ ⟶ 𝒩) (W : s.base.affineOpens) :
     moduleChart ℳ W ⟶ moduleChart 𝒩 W :=
-  associatedModuleSheafMap (s.sectionRingGrading W.1) (sectionModuleGrading ℳ W.1)
-    (sectionModuleGrading 𝒩 W.1) (sectionModuleMapₗ f W.1) (sectionModuleMapₗ_mem_grading f W.1)
+  associatedModuleSheafMap (s.sectionRingGrading W.val) (sectionModuleGrading ℳ W.val)
+    (sectionModuleGrading 𝒩 W.val) (sectionModuleMapₗ f
+        W.val) (sectionModuleMapₗ_mem_grading f W.val)
 
 /-- The identity homomorphism induces the identity morphism of the chart sheaves. -/
 public theorem moduleChartMap_id (W : s.base.affineOpens) :
     moduleChartMap (𝟙 ℳ) W = 𝟙 (moduleChart ℳ W) := by
-  have e : sectionModuleMapₗ (𝟙 ℳ) W.1 = LinearMap.id :=
-    LinearMap.ext fun z ↦ DFunLike.congr_fun (sectionModuleMap_id (ℳ := ℳ) W.1) z
-  exact (associatedModuleSheafMap_eq_of_eq (s.sectionRingGrading W.1)
-      (sectionModuleGrading ℳ W.1) (sectionModuleGrading ℳ W.1)
-      (sectionModuleMapₗ_mem_grading (𝟙 ℳ) W.1) (fun _ _ hz ↦ hz) e).trans
-    (associatedModuleSheafMap_id (s.sectionRingGrading W.1) (sectionModuleGrading ℳ W.1))
+  have e : sectionModuleMapₗ (𝟙 ℳ) W.val = LinearMap.id :=
+    LinearMap.ext fun z ↦ DFunLike.congr_fun (sectionModuleMap_id (ℳ := ℳ) W.val) z
+  exact (associatedModuleSheafMap_eq_of_eq (s.sectionRingGrading W.val)
+      (sectionModuleGrading ℳ W.val) (sectionModuleGrading ℳ W.val)
+      (sectionModuleMapₗ_mem_grading (𝟙 ℳ) W.val) (fun _ _ hz ↦ hz) e).trans
+    (associatedModuleSheafMap_id (s.sectionRingGrading W.val) (sectionModuleGrading ℳ W.val))
 
 /-- A composite of homomorphisms induces the composite of the morphisms of the chart sheaves. -/
 public theorem moduleChartMap_comp (f : ℳ ⟶ 𝒩) (g : 𝒩 ⟶ 𝒬) (W : s.base.affineOpens) :
     moduleChartMap (f ≫ g) W = moduleChartMap f W ≫ moduleChartMap g W := by
-  have e : sectionModuleMapₗ (f ≫ g) W.1
-      = (sectionModuleMapₗ g W.1).comp (sectionModuleMapₗ f W.1) :=
-    LinearMap.ext fun z ↦ DFunLike.congr_fun (sectionModuleMap_comp f g W.1) z
-  exact (associatedModuleSheafMap_eq_of_eq (s.sectionRingGrading W.1)
-      (sectionModuleGrading ℳ W.1) (sectionModuleGrading 𝒬 W.1)
-      (sectionModuleMapₗ_mem_grading (f ≫ g) W.1)
-      (fun i z hz ↦ sectionModuleMapₗ_mem_grading g W.1 i _
-        (sectionModuleMapₗ_mem_grading f W.1 i z hz)) e).trans
-    (associatedModuleSheafMap_comp (s.sectionRingGrading W.1) (sectionModuleGrading ℳ W.1)
-      (sectionModuleGrading 𝒩 W.1) (sectionModuleGrading 𝒬 W.1)
-      (sectionModuleMapₗ f W.1) (sectionModuleMapₗ_mem_grading f W.1)
-      (sectionModuleMapₗ g W.1) (sectionModuleMapₗ_mem_grading g W.1))
+  have e : sectionModuleMapₗ (f ≫ g) W.val
+      = (sectionModuleMapₗ g W.val).comp (sectionModuleMapₗ f W.val) :=
+    LinearMap.ext fun z ↦ DFunLike.congr_fun (sectionModuleMap_comp f g W.val) z
+  exact (associatedModuleSheafMap_eq_of_eq (s.sectionRingGrading W.val)
+      (sectionModuleGrading ℳ W.val) (sectionModuleGrading 𝒬 W.val)
+      (sectionModuleMapₗ_mem_grading (f ≫ g) W.val)
+      (fun i z hz ↦ sectionModuleMapₗ_mem_grading g W.val i _
+        (sectionModuleMapₗ_mem_grading f W.val i z hz)) e).trans
+    (associatedModuleSheafMap_comp (s.sectionRingGrading W.val) (sectionModuleGrading ℳ W.val)
+      (sectionModuleGrading 𝒩 W.val) (sectionModuleGrading 𝒬 W.val)
+      (sectionModuleMapₗ f W.val) (sectionModuleMapₗ_mem_grading f W.val)
+      (sectionModuleMapₗ g W.val) (sectionModuleMapₗ_mem_grading g W.val))
 
 variable [∀ n : ℤ, (ℳ.piece n).IsQuasicoherent] [∀ n : ℤ, (𝒩.piece n).IsQuasicoherent]
 
@@ -154,12 +153,12 @@ public theorem modulePushforwardMap_moduleChartMap (f : ℳ ⟶ 𝒩)
           (moduleChartMap f W)).val.app (op V)).hom
           (((modulePushforwardMap ℳ h).val.app (op V)).hom y) :=
   Subtype.ext <| funext fun x ↦
-    fibreMap_localizedModuleMap (gradedSectionRestriction s W.1 W'.1 h)
-      (irrelevant_le_map_gradedSectionRestriction s W.1 W'.1 h W.2 W'.2)
+    fibreMap_localizedModuleMap (gradedSectionRestriction s W.val W'.val h)
+      (irrelevant_le_map_gradedSectionRestriction s W.val W'.val h W.property W'.property)
       (sectionModuleRestrictₛₗ ℳ h) (sectionModuleRestrictₛₗ 𝒩 h)
-      (sectionModuleMapₗ f W'.1) (sectionModuleMapₗ f W.1)
-      (fun m ↦ (sectionModuleMap_restrict f h m).symm) x.1
-      (y.1 ⟨_, comapFun_gradedSectionRestriction_mem s h x⟩)
+      (sectionModuleMapₗ f W'.val) (sectionModuleMapₗ f W.val)
+      (fun m ↦ (sectionModuleMap_restrict f h m).symm) x.val
+      (y.val ⟨_, comapFun_gradedSectionRestriction_mem s h x⟩)
 
 /-- The chart morphisms as a morphism of the locally directed glueing datum of the chart
 sheaves. -/

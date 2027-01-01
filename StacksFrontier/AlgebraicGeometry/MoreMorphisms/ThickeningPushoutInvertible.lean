@@ -95,9 +95,9 @@ theorem isIso_fiberHom_pullback_snd {S P V' : Scheme.{u}} (j : S ⟶ P) [IsClose
 /-- A module isomorphic to the pullback of an invertible module is invertible. -/
 private theorem isInvertible_of_iso_pullback {A B : Scheme.{u}} (ψ : A ⟶ B) (N : B.Modules)
     (P : A.Modules) (e : (Scheme.Modules.pullback ψ).obj N ≅ P)
-    [AlgebraicGeometry.SheafOfModules.IsInvertible B.presheaf B.ringCatSheaf.2 N] :
-    AlgebraicGeometry.SheafOfModules.IsInvertible A.presheaf A.ringCatSheaf.2 P :=
-  have : AlgebraicGeometry.SheafOfModules.IsInvertible A.presheaf A.ringCatSheaf.2
+    [AlgebraicGeometry.SheafOfModules.IsInvertible B.presheaf B.ringCatSheaf.property N] :
+    AlgebraicGeometry.SheafOfModules.IsInvertible A.presheaf A.ringCatSheaf.property P :=
+  have : AlgebraicGeometry.SheafOfModules.IsInvertible A.presheaf A.ringCatSheaf.property
       ((Scheme.Modules.pullback ψ).obj N) :=
     Stacks.RingedSpace.algebraicGeometryIsInvertible_modulePullback ψ.toLRSHom.toShHom _
   Stacks.SheafOfModules.isInvertible_of_iso _ _ e
@@ -105,9 +105,9 @@ private theorem isInvertible_of_iso_pullback {A B : Scheme.{u}} (ψ : A ⟶ B) (
 /-- The pullback of an invertible module along an isomorphism detects invertibility. -/
 theorem isInvertible_of_isInvertible_pullback_of_isIso {A B : Scheme.{u}} (φ : A ⟶ B) [IsIso φ]
     (N : B.Modules)
-    [AlgebraicGeometry.SheafOfModules.IsInvertible A.presheaf A.ringCatSheaf.2
+    [AlgebraicGeometry.SheafOfModules.IsInvertible A.presheaf A.ringCatSheaf.property
       ((Scheme.Modules.pullback φ).obj N)] :
-    AlgebraicGeometry.SheafOfModules.IsInvertible B.presheaf B.ringCatSheaf.2 N :=
+    AlgebraicGeometry.SheafOfModules.IsInvertible B.presheaf B.ringCatSheaf.property N :=
   isInvertible_of_iso_pullback (inv φ) _ N
     ((Scheme.Modules.pullbackComp (inv φ) φ).app N ≪≫
       (Scheme.Modules.pullbackCongr (IsIso.inv_hom_id φ)).app N ≪≫
@@ -120,13 +120,14 @@ restriction of `M` to every fibre of `g` is invertible. -/
 theorem isInvertible_pullback_fiberι {S P V' : Scheme.{u}} (j : S ⟶ P) [IsClosedImmersion j]
     (hj : Function.Surjective j) (g : V' ⟶ P) (s' : P) (M : V'.Modules)
     [AlgebraicGeometry.SheafOfModules.IsInvertible (pullback j g).presheaf
-      (pullback j g).ringCatSheaf.2 ((Scheme.Modules.pullback (pullback.snd j g)).obj M)] :
+      (pullback j g).ringCatSheaf.property ((Scheme.Modules.pullback (pullback.snd j g)).obj M)] :
     AlgebraicGeometry.SheafOfModules.IsInvertible (g.fiber s').presheaf
-      (g.fiber s').ringCatSheaf.2 ((Scheme.Modules.pullback (g.fiberι s')).obj M) := by
+      (g.fiber s').ringCatSheaf.property ((Scheme.Modules.pullback (g.fiberι s')).obj M) := by
   have := isIso_fiberHom_pullback_snd j hj g s'
   let φ := Stacks.Flatness.fiberHom (pullback.snd j g) g s'
   have : AlgebraicGeometry.SheafOfModules.IsInvertible
-      ((pullback.snd j g ≫ g).fiber s').presheaf ((pullback.snd j g ≫ g).fiber s').ringCatSheaf.2
+      ((pullback.snd j g ≫ g).fiber s').presheaf ((pullback.snd j g ≫ g).fiber
+          s').ringCatSheaf.property
       ((Scheme.Modules.pullback φ).obj ((Scheme.Modules.pullback (g.fiberι s')).obj M)) :=
     isInvertible_of_iso_pullback ((pullback.snd j g ≫ g).fiberι s') _ _
       ((Scheme.Modules.pullbackComp ((pullback.snd j g ≫ g).fiberι s')
@@ -156,8 +157,8 @@ theorem isInvertible_of_isInvertible_pullback_snd {S P V' : Scheme.{u}} (j : S �
     [LocallyOfFinitePresentation g] (M : V'.Modules) [M.IsFinitePresentation]
     (hflat : IsFlatOver g.toLRSHom.toShHom M)
     [AlgebraicGeometry.SheafOfModules.IsInvertible (pullback j g).presheaf
-      (pullback j g).ringCatSheaf.2 ((Scheme.Modules.pullback (pullback.snd j g)).obj M)] :
-    AlgebraicGeometry.SheafOfModules.IsInvertible V'.presheaf V'.ringCatSheaf.2 M := by
+      (pullback j g).ringCatSheaf.property ((Scheme.Modules.pullback (pullback.snd j g)).obj M)] :
+    AlgebraicGeometry.SheafOfModules.IsInvertible V'.presheaf V'.ringCatSheaf.property M := by
   have hfp : _root_.SheafOfModules.IsFinitePresentation
       (R := structureSheafRing V'.toRingedSpace) M := ‹M.IsFinitePresentation›
   refine Stacks.SheafOfModules.stalkwiseInvertibleDescent V'.toRingedSpace M hfp fun x' ↦ ?_

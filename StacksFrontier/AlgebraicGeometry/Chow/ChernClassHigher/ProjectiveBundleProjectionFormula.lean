@@ -206,10 +206,10 @@ dimension count below rests on, and it is the content of
 theorem exists_specializes_of_extendCycleGroup_apply_ne_zero (C : ChowSituation.{u})
     {X Y : Scheme.{u}} (p : X ⟶ C.S) [LocallyOfFiniteType p] (q : Y ⟶ C.S)
     [LocallyOfFiniteType q] (g : Y ⟶ X) (k : ℤ) (R : IntegralComponentRule C p q g k)
-    (c : CycleGroup C p (k + 1)) (y : Y) (hy : (R.extendCycleGroup c).1 y ≠ 0) :
-    ∃ x : X, c.1 x ≠ 0 ∧ x ⤳ g.base y := by
+    (c : CycleGroup C p (k + 1)) (y : Y) (hy : (R.extendCycleGroup c).val y ≠ 0) :
+    ∃ x : X, c.val x ≠ 0 ∧ x ⤳ g.base y := by
   rw [IntegralComponentRule.extendCycleGroup_apply, ComponentRule.extend_apply] at hy
-  by_cases h : ∀ x : X, c.1 x * R.toComponentRule.cycle x y = 0
+  by_cases h : ∀ x : X, c.val x * R.toComponentRule.cycle x y = 0
   · exact absurd (finsum_eq_zero_of_forall_eq_zero h) hy
   · obtain ⟨x, hx⟩ := not_forall.1 h
     refine ⟨x, left_ne_zero_of_mul hx, specializes_iff_mem_closure.2 ?_⟩
@@ -228,12 +228,12 @@ theorem exists_cycle_iteratedChernCapOnChow_of_fibreDimension (C : ChowSituation
     {X P : Scheme.{u}} (sX : X ⟶ C.S) [LocallyOfFiniteType sX] (sP : P ⟶ C.S)
     [LocallyOfFiniteType sP] (π : P ⟶ X) (bound : ℤ) :
     ∀ (Os : List (ChernCapOperator C sP)) (m : ℤ) (c : CycleGroup C sP (m + (Os.length : ℤ))),
-      (∀ y : P, c.1 y ≠ 0 → relativeDimension C.dimensionFunction sX (π.base y) ≤ bound) →
+      (∀ y : P, c.val y ≠ 0 → relativeDimension C.dimensionFunction sX (π.base y) ≤ bound) →
       ∃ d : CycleGroup C sP m,
         iteratedChernCapOnChow C sP Os m
             (QuotientAddGroup.mk' (rationalEquivalences C sP (m + (Os.length : ℤ))) c) =
           QuotientAddGroup.mk' (rationalEquivalences C sP m) d ∧
-        ∀ y : P, d.1 y ≠ 0 → relativeDimension C.dimensionFunction sX (π.base y) ≤ bound := by
+        ∀ y : P, d.val y ≠ 0 → relativeDimension C.dimensionFunction sX (π.base y) ≤ bound := by
   intro Os
   induction Os with
   | nil =>
@@ -286,16 +286,16 @@ theorem properChowPushforward_iteratedChernCapOnChow_flatPullbackChow_eq_zero
     Os m (hcast ▸ flatPullback C sP sX π hsP e hπ k a) (by
       intro y hy
       rw [val_cycleGroup_cast, flatPullback_apply] at hy
-      exact le_of_eq ((mem_cyclesOfDimension_iff_forall_point C sX k a.1).1 a.2 _
+      exact le_of_eq ((mem_cyclesOfDimension_iff_forall_point C sX k a.val).1 a.property _
         (left_ne_zero_of_mul hy)))
   have hzero : properPushforward C sP sX π hsP m d = 0 := by
     refine Subtype.ext (Function.locallyFinsuppWithin.ext fun z ↦ ?_)
     rw [properPushforward_apply]
     refine finsum_mem_eq_zero_of_forall_eq_zero fun y _ ↦ ?_
-    by_cases hy : d.1 y = 0
+    by_cases hy : d.val y = 0
     · rw [hy, zero_mul]
     · have hdim : relativeDimension C.dimensionFunction sP y = m :=
-        (mem_cyclesOfDimension_iff_forall_point C sP m d.1).1 d.2 y hy
+        (mem_cyclesOfDimension_iff_forall_point C sP m d.val).1 d.property y hy
       have hne : ¬ relativeDimension C.dimensionFunction sP y =
           relativeDimension C.dimensionFunction sX (π.base y) := by
         rw [hdim]

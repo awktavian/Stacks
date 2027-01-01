@@ -58,6 +58,10 @@ impossible by `KaehlerDifferential.prod_pow_smul_ιMulti_D_notMem`.
 * [Stacks Project, Tag 01UT](https://stacks.math.columbia.edu/tag/01UT)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace Opposite

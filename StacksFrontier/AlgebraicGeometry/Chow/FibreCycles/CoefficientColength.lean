@@ -159,7 +159,7 @@ private theorem length_quotient_map_eq_length_quotient_sup_ker
       map_add' := fun a b => by simp
       map_smul' := fun r a => by
         simp only [RingHom.id_apply]
-        show Ideal.Quotient.mk (I.map φ) (φ (r * a)) = r • Ideal.Quotient.mk (I.map φ) (φ a)
+        change Ideal.Quotient.mk (I.map φ) (φ (r * a)) = r • Ideal.Quotient.mk (I.map φ) (φ a)
         rw [map_mul]
         rfl }
   have hψsurj : Function.Surjective ψ := Ideal.Quotient.mk_surjective.comp hφ
@@ -172,7 +172,7 @@ private theorem length_quotient_map_eq_length_quotient_sup_ker
       exact Ideal.Quotient.eq_zero_iff_mem.mp ha
     · intro a ha
       have h2 : a ∈ (I.map φ).comap φ := hcm ▸ ha
-      show Ideal.Quotient.mk (I.map φ) (φ a) = 0
+      change Ideal.Quotient.mk (I.map φ) (φ a) = 0
       exact Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.mem_comap.mp h2)
   have e : (A ⧸ (RingHom.ker φ ⊔ I)) ≃ₗ[A] (B ⧸ I.map φ) :=
     (Submodule.quotEquivOfEq _ _ hker.symm).trans (ψ.quotKerEquivOfSurjective hψsurj)
@@ -191,14 +191,14 @@ theorem ker_stalkMap_eq_idealStalk_ker {X Y : Scheme.{u}} (g : X ⟶ Y) [IsClose
     (x : X) :
     RingHom.ker (g.stalkMap x).hom = IdealSheafData.stalk g.ker (g x) := by
   obtain ⟨U, hxU⟩ := Stacks.Divisors.exists_affineOpens_mem (g x)
-  have hVaff : IsAffineOpen (g ⁻¹ᵁ (U : Y.Opens)) := U.2.preimage g
+  have hVaff : IsAffineOpen (g ⁻¹ᵁ (U : Y.Opens)) := U.property.preimage g
   have hxV : x ∈ g ⁻¹ᵁ (U : Y.Opens) := hxU
   have hsurj : Function.Surjective
       (g.appLE (U : Y.Opens) (g ⁻¹ᵁ (U : Y.Opens)) le_rfl).hom := by
     rw [← Scheme.Hom.app_eq_appLE]
-    exact g.app_surjective (U : Y.Opens) U.2
+    exact g.app_surjective (U : Y.Opens) U.property
   rw [IdealSheafData.stalk_eq_map_germ g.ker (g x) U hxU, Scheme.Hom.ker_apply g U,
-    Stacks.Flatness.ker_stalkMap_eq_map_germ g U.2 hVaff le_rfl hxV hxU hsurj,
+    Stacks.Flatness.ker_stalkMap_eq_map_germ g U.property hVaff le_rfl hxV hxU hsurj,
     ← Scheme.Hom.app_eq_appLE]
 
 /-! ### The colength of an inverse-image ideal sheaf -/
@@ -232,17 +232,17 @@ theorem cycleAssociatedToComap_apply_eq_length
     (C : ChowSituation.{u}) {X Y : Scheme.{u}} (p : X ⟶ C.S) [LocallyOfFiniteType p]
     (g : X ⟶ Y) [IsClosedImmersion g] (Z : Y.IdealSheafData) (k : ℤ)
     (ξ : genericPoints (Z.comap g).subscheme)
-    (hξ : relativeDimension C.dimensionFunction p ((Z.comap g).subschemeι ξ.1) = k) :
-    (cycleAssociatedToClosedSubscheme C p (Z.comap g).subschemeι k).1
-        ((Z.comap g).subschemeι ξ.1) =
-      ((Module.length (Y.presheaf.stalk (g ((Z.comap g).subschemeι ξ.1)))
-        (Y.presheaf.stalk (g ((Z.comap g).subschemeι ξ.1)) ⧸
-          (RingHom.ker (g.stalkMap ((Z.comap g).subschemeι ξ.1)).hom ⊔
-            IdealSheafData.stalk Z (g ((Z.comap g).subschemeι ξ.1))))).toNat : ℤ) := by
+    (hξ : relativeDimension C.dimensionFunction p ((Z.comap g).subschemeι ξ.val) = k) :
+    (cycleAssociatedToClosedSubscheme C p (Z.comap g).subschemeι k).val
+        ((Z.comap g).subschemeι ξ.val) =
+      ((Module.length (Y.presheaf.stalk (g ((Z.comap g).subschemeι ξ.val)))
+        (Y.presheaf.stalk (g ((Z.comap g).subschemeι ξ.val)) ⧸
+          (RingHom.ker (g.stalkMap ((Z.comap g).subschemeι ξ.val)).hom ⊔
+            IdealSheafData.stalk Z (g ((Z.comap g).subschemeι ξ.val))))).toNat : ℤ) := by
   rw [cycleAssociatedToClosedSubscheme_apply C p (Z.comap g).subschemeι k ξ hξ,
     componentMultiplicity_eq_length_stalk,
-    ← Stacks.Blowup.Colength.length_idealStalk_quotient_eq_subschemeStalk (Z.comap g) ξ.1,
-    length_stalk_quotient_comap_eq g Z ((Z.comap g).subschemeι ξ.1)]
+    ← Stacks.Blowup.Colength.length_idealStalk_quotient_eq_subschemeStalk (Z.comap g) ξ.val,
+    length_stalk_quotient_comap_eq g Z ((Z.comap g).subschemeι ξ.val)]
 
 /-! ### Local equations for the two sections -/
 
@@ -281,15 +281,15 @@ private theorem exists_cycleAssociatedToComap_apply_eq_length_span
     (hg : ∀ x : X, ∃ t : Y.presheaf.stalk (g x),
       RingHom.ker (g.stalkMap x).hom = Ideal.span {t})
     (Z : Y.IdealSheafData) (k : ℤ) (ξ : genericPoints (Z.comap g).subscheme)
-    (hξ : relativeDimension C.dimensionFunction p ((Z.comap g).subschemeι ξ.1) = k) :
-    ∃ t : Y.presheaf.stalk (g ((Z.comap g).subschemeι ξ.1)),
-      (cycleAssociatedToClosedSubscheme C p (Z.comap g).subschemeι k).1
-          ((Z.comap g).subschemeι ξ.1) =
-        ((Module.length (Y.presheaf.stalk (g ((Z.comap g).subschemeι ξ.1)))
-          (Y.presheaf.stalk (g ((Z.comap g).subschemeι ξ.1)) ⧸
+    (hξ : relativeDimension C.dimensionFunction p ((Z.comap g).subschemeι ξ.val) = k) :
+    ∃ t : Y.presheaf.stalk (g ((Z.comap g).subschemeι ξ.val)),
+      (cycleAssociatedToClosedSubscheme C p (Z.comap g).subschemeι k).val
+          ((Z.comap g).subschemeι ξ.val) =
+        ((Module.length (Y.presheaf.stalk (g ((Z.comap g).subschemeι ξ.val)))
+          (Y.presheaf.stalk (g ((Z.comap g).subschemeι ξ.val)) ⧸
             (Ideal.span {t} ⊔
-              IdealSheafData.stalk Z (g ((Z.comap g).subschemeι ξ.1))))).toNat : ℤ) := by
-  obtain ⟨t, ht⟩ := hg ((Z.comap g).subschemeι ξ.1)
+              IdealSheafData.stalk Z (g ((Z.comap g).subschemeι ξ.val))))).toNat : ℤ) := by
+  obtain ⟨t, ht⟩ := hg ((Z.comap g).subschemeι ξ.val)
   refine ⟨t, ?_⟩
   have h := cycleAssociatedToComap_apply_eq_length C p g Z k ξ hξ
   rw [ht] at h
@@ -307,19 +307,19 @@ theorem exists_localEquation_cycleAssociatedToZeroFiber_apply_eq_length
     (C : ChowSituation.{u}) {X : Scheme.{u}} (f : X ⟶ C.S) [LocallyOfFiniteType f]
     (Z : (projectiveLineProduct f).IdealSheafData) (k : ℤ)
     (ξ : genericPoints (zeroFiber f Z).subscheme)
-    (hξ : relativeDimension C.dimensionFunction f ((zeroFiber f Z).subschemeι ξ.1) = k) :
+    (hξ : relativeDimension C.dimensionFunction f ((zeroFiber f Z).subschemeι ξ.val) = k) :
     ∃ t : (projectiveLineProduct f).presheaf.stalk
-        (zeroSection f ((zeroFiber f Z).subschemeι ξ.1)),
-      (cycleAssociatedToClosedSubscheme C f (zeroFiber f Z).subschemeι k).1
-          ((zeroFiber f Z).subschemeι ξ.1) =
+        (zeroSection f ((zeroFiber f Z).subschemeι ξ.val)),
+      (cycleAssociatedToClosedSubscheme C f (zeroFiber f Z).subschemeι k).val
+          ((zeroFiber f Z).subschemeι ξ.val) =
         ((Module.length
             ((projectiveLineProduct f).presheaf.stalk
-              (zeroSection f ((zeroFiber f Z).subschemeι ξ.1)))
+              (zeroSection f ((zeroFiber f Z).subschemeι ξ.val)))
             ((projectiveLineProduct f).presheaf.stalk
-                (zeroSection f ((zeroFiber f Z).subschemeι ξ.1)) ⧸
+                (zeroSection f ((zeroFiber f Z).subschemeι ξ.val)) ⧸
               (Ideal.span {t} ⊔
                 IdealSheafData.stalk Z
-                  (zeroSection f ((zeroFiber f Z).subschemeι ξ.1))))).toNat : ℤ) :=
+                  (zeroSection f ((zeroFiber f Z).subschemeι ξ.val))))).toNat : ℤ) :=
   exists_cycleAssociatedToComap_apply_eq_length_span C f (zeroSection f)
     (exists_span_eq_ker_stalkMap_zeroSection f) Z k ξ hξ
 
@@ -330,19 +330,19 @@ theorem exists_localEquation_cycleAssociatedToInfinityFiber_apply_eq_length
     (C : ChowSituation.{u}) {X : Scheme.{u}} (f : X ⟶ C.S) [LocallyOfFiniteType f]
     (Z : (projectiveLineProduct f).IdealSheafData) (k : ℤ)
     (ξ : genericPoints (infinityFiber f Z).subscheme)
-    (hξ : relativeDimension C.dimensionFunction f ((infinityFiber f Z).subschemeι ξ.1) = k) :
+    (hξ : relativeDimension C.dimensionFunction f ((infinityFiber f Z).subschemeι ξ.val) = k) :
     ∃ t : (projectiveLineProduct f).presheaf.stalk
-        (infinitySection f ((infinityFiber f Z).subschemeι ξ.1)),
-      (cycleAssociatedToClosedSubscheme C f (infinityFiber f Z).subschemeι k).1
-          ((infinityFiber f Z).subschemeι ξ.1) =
+        (infinitySection f ((infinityFiber f Z).subschemeι ξ.val)),
+      (cycleAssociatedToClosedSubscheme C f (infinityFiber f Z).subschemeι k).val
+          ((infinityFiber f Z).subschemeι ξ.val) =
         ((Module.length
             ((projectiveLineProduct f).presheaf.stalk
-              (infinitySection f ((infinityFiber f Z).subschemeι ξ.1)))
+              (infinitySection f ((infinityFiber f Z).subschemeι ξ.val)))
             ((projectiveLineProduct f).presheaf.stalk
-                (infinitySection f ((infinityFiber f Z).subschemeι ξ.1)) ⧸
+                (infinitySection f ((infinityFiber f Z).subschemeι ξ.val)) ⧸
               (Ideal.span {t} ⊔
                 IdealSheafData.stalk Z
-                  (infinitySection f ((infinityFiber f Z).subschemeι ξ.1))))).toNat : ℤ) :=
+                  (infinitySection f ((infinityFiber f Z).subschemeι ξ.val))))).toNat : ℤ) :=
   exists_cycleAssociatedToComap_apply_eq_length_span C f (infinitySection f)
     (exists_span_eq_ker_stalkMap_infinitySection f) Z k ξ hξ
 

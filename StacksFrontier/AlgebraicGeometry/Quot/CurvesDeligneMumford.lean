@@ -82,7 +82,7 @@ locally of finite type over `k`. The following are equivalent: `x` factors throu
 unramified. -/
 theorem tfae_dmLocus_fieldValuedPoint
     (x : Stack.FieldValuedPoint B integerBase hZ (curvesAlgebraicStack B hZ h).val.val)
-    (hlft : Space.IsLocallyOfFiniteType B x.base.left.1 x.base.left.2
+    (hlft : Space.IsLocallyOfFiniteType B x.base.left.obj x.base.left.property
       (Stack.automorphismGroupSpace B integerBase hZ (curvesAlgebraicStack B hZ h).val
         (curvesAlgebraicStack B hZ h).property x.base ⟨x.obj, x.over⟩).obj.X.hom) :
     List.TFAE

@@ -45,6 +45,13 @@ the first half of condition (1), is used.
   bound on the pseudo-coherent objects of `D(𝒪_{X_T})`.
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Cardinal
@@ -59,8 +66,9 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 standing morphism is proper, hence quasi-compact, and an affine scheme is quasi-compact. -/
 theorem isQuasiCompactSpace_space (D : ComplexesSituation B S hS) (T : SchemesOver D.Y)
     [IsAffine ((BigFppfOver.toScheme B S hS).obj T.left)] :
-    IsQuasiCompactSpace B S hS (D.space T).1 :=
-  isQuasiCompactSpace_pullback_of_isQuasiCompact_pullback_snd B S hS D.f.hom D.X.2 D.Y.2
+    IsQuasiCompactSpace B S hS (D.space T).obj :=
+  isQuasiCompactSpace_pullback_of_isQuasiCompact_pullback_snd B S hS D.f.hom D.X.property
+    D.Y.property
     (fun Z g => isQuasiCompact_pullback_snd_of_isQuasiCompact B S hS D.proper.2.1.2 Z g)
     T.left T.hom.hom inferInstance
 
@@ -68,7 +76,7 @@ theorem isQuasiCompactSpace_space (D : ComplexesSituation B S hS) (T : SchemesOv
 scheme.**  The chart maps to the test scheme by a morphism locally of finite presentation: the
 projection of the base change is locally of finite presentation on every étale chart. -/
 theorem size_chartScheme_le (D : ComplexesSituation B S hS) (T : SchemesOver D.Y)
-    (U₀ : SmallEtale B S hS (D.space T).1) [CompactSpace (chartScheme U₀)] :
+    (U₀ : SmallEtale B S hS (D.space T).obj) [CompactSpace (chartScheme U₀)] :
     (chartScheme U₀).size ≤ ((BigFppfOver.toScheme B S hS).obj T.left).size := by
   let h : U₀.obj.left ⟶ T.left :=
     Yoneda.fullyFaithful.preimage (U₀.obj.hom ≫ (D.projection T).hom)
@@ -92,14 +100,16 @@ affine charts bounded by `2 ^ size T`, and
 `AlgebraicGeometry.RingedSite.exists_family_iso_of_isPseudoCoherent` applies. -/
 theorem exists_family_iso_of_isPseudoCoherent_space (D : ComplexesSituation B S hS)
     (T : SchemesOver D.Y) [IsAffine ((BigFppfOver.toScheme B S hS).obj T.left)]
-    [hD : HasDerivedCategory.{d} (Modules.{u, u} B S hS (D.space T).1 (D.space T).2)] :
-    ∃ (Cd : Type u) (F : Cd → DerivedCategory (Modules.{u, u} B S hS (D.space T).1 (D.space T).2)),
+    [hD : HasDerivedCategory.{d} (Modules.{u, u} B S hS (D.space T).obj (D.space T).property)] :
+    ∃ (Cd : Type u) (F : Cd →
+        DerivedCategory (Modules.{u, u} B S hS (D.space T).obj (D.space T).property)),
       #Cd ≤ (2 : Cardinal.{u}) ^ (2 : Cardinal.{u}) ^ (2 : Cardinal.{u}) ^
         ((BigFppfOver.toScheme B S hS).obj T.left).size ∧
-      ∀ E, (smallEtaleRingedSite B S hS (D.space T).1 (D.space T).2).IsPseudoCoherent E →
+      ∀ E, (smallEtaleRingedSite B S hS (D.space T).obj (D.space T).property).IsPseudoCoherent E →
         ∃ a : Cd, Nonempty (F a ≅ E) := by
   have hqc := D.isQuasiCompactSpace_space T
-  obtain ⟨U₀, hU₀, hcov⟩ := SmallEtale.exists_affineObject_coversTop B S hS _ (D.space T).2 hqc
+  obtain ⟨U₀, hU₀, hcov⟩ := SmallEtale.exists_affineObject_coversTop B S hS _ (D.space
+      T).property hqc
   have : IsAffine (chartScheme U₀) := hU₀
   have hU₀size := D.size_chartScheme_le T U₀
   obtain ⟨ι, c, hdense, hι, hc⟩ := SmallEtale.exists_denseAffineFamily U₀ hcov
@@ -114,7 +124,7 @@ theorem exists_family_iso_of_isPseudoCoherent_space (D : ComplexesSituation B S 
   have hΓ₀ : #Γ(chartScheme U₀, ⊤) ≤ σ :=
     ((chartScheme U₀).mk_sections_le_size ⟨⊤, isAffineOpen_top _⟩).trans hU₀size
   refine RingedSite.exists_family_iso_of_isPseudoCoherent
-    (smallEtaleRingedSite B S hS (D.space T).1 (D.space T).2) c (hc := hdense) hν ?_ ?_ ?_
+    (smallEtaleRingedSite B S hS (D.space T).obj (D.space T).property) c (hc := hdense) hν ?_ ?_ ?_
   · refine hι.trans ?_
     have : (2 : Cardinal.{u}) ^ max ℵ₀ #Γ(chartScheme U₀, ⊤) ≤ 2 ^ σ :=
       Cardinal.power_le_power_left two_ne_zero (max_le hσ hΓ₀)
@@ -135,7 +145,7 @@ theorem exists_family_iso_of_isPseudoCoherent_space (D : ComplexesSituation B S 
 point of `Y` with values in `U`. -/
 theorem injective_schemesOver_point (Y : AlgebraicSpaces B S hS) (U : BigFppfOver B S hS) :
     Function.Injective (fun T : {T : SchemesOver Y // T.left = U} =>
-      Y.1.map (eqToHom (congrArg op T.2)) (yonedaEquiv T.1.hom.hom)) := by
+      Y.obj.map (eqToHom (congrArg op T.property)) (yonedaEquiv T.val.hom.hom)) := by
   intro T₁ T₂ h
   obtain ⟨T₁, hT₁⟩ := T₁
   obtain ⟨T₂, hT₂⟩ := T₂
@@ -146,7 +156,7 @@ theorem injective_schemesOver_point (Y : AlgebraicSpaces B S hS) (U : BigFppfOve
   subst hT₂
   obtain ⟨⟨⟩⟩ := r₁
   obtain ⟨⟨⟩⟩ := r₂
-  simp only [eqToHom_refl, FunctorToTypes.map_id_apply] at h
+  simp only [eqToHom_refl, Functor.map_id_apply] at h
   obtain rfl : h₁ = h₂ := ObjectProperty.hom_ext _ (yonedaEquiv.injective h)
   rfl
 
@@ -174,7 +184,7 @@ theorem nonempty_iso_fiber_of_iso (D : ComplexesSituation B S hS) {U : BigFppfOv
       (m : (⟨T, E₁, h₁₁, h₁₂⟩ : ComplexesObject D) ⟶ ⟨T, E₂, h₂₁, h₂₂⟩) := by
     refine IsHomLift.of_fac (p := complexesFunctor D) _ _ rfl ha₂ ?_
     rw [complexesFunctor_map]
-    show 𝟙 T.left = eqToHom (rfl : T.left = T.left) ≫ 𝟙 T.left ≫ eqToHom (rfl : T.left = T.left)
+    change 𝟙 T.left = eqToHom (rfl : T.left = T.left) ≫ 𝟙 T.left ≫ eqToHom (rfl : T.left = T.left)
     simp
   have hG := isGroupoid_fiber_complexesFunctor D T.left
   let φ := Functor.Fiber.homMk (complexesFunctor D) T.left
@@ -187,13 +197,13 @@ theorem nonempty_iso_fiber_of_iso (D : ComplexesSituation B S hS) {U : BigFppfOv
 classes. -/
 theorem exists_mk_quotient_fiber_le (D : ComplexesSituation B S hS) :
     ∃ μ : Cardinal.{u}, μ < B.cutoff ∧
-      ∀ (U : BigFppfOver B S hS) (k : Type u) [Field k], U.left.1 = Spec (.of k) →
+      ∀ (U : BigFppfOver B S hS) (k : Type u) [Field k], U.left.obj = Spec (.of k) →
         Cardinal.lift.{u, u + 1}
             (Cardinal.mk (Quotient (isIsomorphicSetoid ((complexesFunctor D).Fiber U)))) ≤
           Cardinal.lift.{u + 1, u}
             ((2 : Cardinal.{u}) ^ (2 : Cardinal.{u}) ^ (2 : Cardinal.{u}) ^
               max ((BigFppfOver.toScheme B S hS).obj U).size μ) := by
-  obtain ⟨U', a, ha_s, ha_e⟩ := D.Y.2.exists_atlas
+  obtain ⟨U', a, ha_s, ha_e⟩ := D.Y.property.exists_atlas
   refine ⟨((BigFppfOver.toScheme B S hS).obj U').size, U'.left.property, fun U k _ hk => ?_⟩
   set sU := ((BigFppfOver.toScheme B S hS).obj U).size with hsU
   set μ := ((BigFppfOver.toScheme B S hS).obj U').size with hμ
@@ -202,17 +212,17 @@ theorem exists_mk_quotient_fiber_le (D : ComplexesSituation B S hS) :
   have : Nonempty ((BigFppfOver.toScheme B S hS).obj U) := by rw [e]; infer_instance
   have : Subsingleton ((BigFppfOver.toScheme B S hS).obj U) := by rw [e]; infer_instance
   let G := {T : SchemesOver D.Y // T.left = U}
-  have hTaff : ∀ T : G, IsAffine ((BigFppfOver.toScheme B S hS).obj T.1.left) := fun T => by
-    rw [T.2]
+  have hTaff : ∀ T : G, IsAffine ((BigFppfOver.toScheme B S hS).obj T.val.left) := fun T => by
+    rw [T.property]
     infer_instance
   -- The model of the derived category is the one `AlgebraicGeometry.Space.derivedModules`
   -- (`StacksFrontier/AlgebraicGeometry/Quot/DerivedPullbackSectionFunctor.lean`) is formed at.
   choose Cd F hCd hF using fun T : G => by
     have := hTaff T
-    exact exists_family_iso_of_isPseudoCoherent_space D T.1 (hD := HasDerivedCategory.standard _)
+    exact exists_family_iso_of_isPseudoCoherent_space D T.val (hD := HasDerivedCategory.standard _)
   -- the code of an object of the fibre: its test scheme and the index of its complex
   let code : (complexesFunctor D).Fiber U → Σ T : G, ULift.{u + 1} (Cd T) := fun A =>
-    ⟨⟨A.1.T, A.2⟩, ⟨(hF ⟨A.1.T, A.2⟩ A.1.E A.1.relativelyPerfect.1).choose⟩⟩
+    ⟨⟨A.val.T, A.property⟩, ⟨(hF ⟨A.val.T, A.property⟩ A.val.E A.val.relativelyPerfect.1).choose⟩⟩
   have hcode : ∀ A₁ A₂ : (complexesFunctor D).Fiber U, code A₁ = code A₂ → Nonempty (A₁ ≅ A₂) := by
     rintro ⟨⟨T₁, E₁, h₁₁, h₁₂⟩, ha₁⟩ ⟨⟨T₂, E₂, h₂₁, h₂₂⟩, ha₂⟩ h
     obtain ⟨hT, hc⟩ := Sigma.mk.inj_iff.mp h
@@ -228,13 +238,13 @@ theorem exists_mk_quotient_fiber_le (D : ComplexesSituation B S hS) :
     intro q₁ q₂ h
     rw [← Quotient.out_eq q₁, ← Quotient.out_eq q₂]
     exact Quotient.sound (hcode _ _ h)
-  have hY := mk_obj_le_of_atlas D.Y.2 a ha_s ha_e U
-  have hG : Cardinal.lift.{u, u + 1} #G ≤ Cardinal.lift.{u + 1, u} #(D.Y.1.obj (op U)) :=
+  have hY := mk_obj_le_of_atlas D.Y.property a ha_s ha_e U
+  have hG : Cardinal.lift.{u, u + 1} #G ≤ Cardinal.lift.{u + 1, u} #(D.Y.obj.obj (op U)) :=
     Cardinal.lift_mk_le_lift_mk_of_injective (injective_schemesOver_point D.Y U)
   rw [Cardinal.lift_id'.{u, u + 1}] at hG
   have hCd' :
       ∀ T : G, #(Cd T) ≤ (2 : Cardinal.{u}) ^ (2 : Cardinal.{u}) ^ (2 : Cardinal.{u}) ^ sU :=
-    fun T => by simpa only [T.2] using hCd T
+    fun T => by simpa only [T.property] using hCd T
   set β : Cardinal.{u} := (2 : Cardinal.{u}) ^ (2 : Cardinal.{u}) ^ (2 : Cardinal.{u}) ^ max sU μ
     with hβ
   have hm : ℵ₀ ≤ max sU μ := (Scheme.aleph0_le_size _).trans (le_max_left _ _)
@@ -278,10 +288,10 @@ theorem exists_isSizeBounded (Λ : Type u) [CommRing Λ]
     {hΛ : B.Contains (Spec (CommRingCat.of Λ))} (D : ComplexesSituation B _ hΛ) :
     ∃ T : BigFppfOver B _ hΛ,
       ∀ (U : BigFppfOver B _ hΛ) (k : Type u) [Field k],
-        U.left.1 = Spec (.of k) → Deformation.Artin.IsFiniteTypeOver B _ hΛ U →
+        U.left.obj = Spec (.of k) → Deformation.Artin.IsFiniteTypeOver B _ hΛ U →
         Cardinal.lift.{u, u + 1}
             (Cardinal.mk (Quotient (isIsomorphicSetoid ((complexesFunctor D).Fiber U)))) ≤
-          Cardinal.lift.{u + 1, u} T.left.1.size := by
+          Cardinal.lift.{u + 1, u} T.left.obj.size := by
   obtain ⟨μ, hμ, hb⟩ := D.exists_mk_quotient_fiber_le
   set σ := (Spec (CommRingCat.of Λ)).size with hσ
   set β : Cardinal.{u} := (2 : Cardinal.{u}) ^ (2 : Cardinal.{u}) ^ (2 : Cardinal.{u}) ^ max σ μ
@@ -293,7 +303,7 @@ theorem exists_isSizeBounded (Λ : Type u) [CommRing Λ]
   · refine ⟨Over.mk (𝟙 _), fun U k _ hk _ => ?_⟩
     exfalso
     have : IsEmpty (Spec (CommRingCat.of Λ)) := PrimeSpectrum.isEmpty_iff_subsingleton.2 hΛ0
-    obtain ⟨x⟩ : Nonempty U.left.1 := by rw [hk]; infer_instance
+    obtain ⟨x⟩ : Nonempty U.left.obj := by rw [hk]; infer_instance
     exact (this.false : (Spec (CommRingCat.of Λ) : Type u) → False) ((B.inclusion.map U.hom).base x)
   have : Nontrivial Λ := not_subsingleton_iff_nontrivial.1 hΛ0
   let R := MvPolynomial β.out Λ
@@ -304,7 +314,7 @@ theorem exists_isSizeBounded (Λ : Type u) [CommRing Λ]
     exact max_le (max_le ((hΛσ.trans (le_max_right _ _)).trans (le_max_right _ _))
       ((le_max_left _ _).trans (le_max_right _ _))) (le_max_left _ _)
   have hRcont : B.Contains (Spec (CommRingCat.of R)) := by
-    show (Spec (CommRingCat.of R)).size < B.cutoff
+    change (Spec (CommRingCat.of R)).size < B.cutoff
     rw [Scheme.size_Spec]
     exact max_lt B.aleph0_lt_cutoff (hRle.trans_lt (max_lt B.aleph0_lt_cutoff (max_lt hβlt hΛ)))
   refine ⟨siteObject B _ hΛ hRcont (Spec.map (CommRingCat.ofHom (algebraMap Λ R))),

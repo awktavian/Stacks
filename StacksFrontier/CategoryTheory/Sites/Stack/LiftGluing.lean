@@ -108,10 +108,11 @@ theorem IsStack.hom_ext_of_locally (hst : p.IsStack J) (hp : p.IsFiberedInGroupo
     refine eq_of_pullbackFiberHom_locally_eq p (hst.isMorSheaf U a b) hR ?_
     intro V g hg
     obtain ⟨x', φ, hφ, he⟩ := h g hg
-    obtain ⟨ε, -, hε⟩ := hp.exists_isHomLift_id_comp (g := g) φ (IsPreFibered.pullbackMap a.2 g)
+    obtain ⟨ε, -,
+        hε⟩ := hp.exists_isHomLift_id_comp (g := g) φ (IsPreFibered.pullbackMap a.property g)
     refine pullbackFiberHom_uniq M' g _ ?_
     rw [pullbackFiberHom_fac]
-    change IsPreFibered.pullbackMap a.2 g ≫ m = IsPreFibered.pullbackMap a.2 g ≫ m'
+    change IsPreFibered.pullbackMap a.property g ≫ m = IsPreFibered.pullbackMap a.property g ≫ m'
     rw [← hε, Category.assoc, Category.assoc, he]
   exact congrArg Subtype.val hMM'
 
@@ -160,43 +161,46 @@ theorem IsStack.exists_hom_of_locally (hst : p.IsStack J) (hp : p.IsFiberedInGro
   let a : p.Fiber U := ⟨x, hx⟩
   let b : p.Fiber U := ⟨y, hy⟩
   have hQπ : ∀ ⦃V : 𝒮⦄ (g : V ⟶ U), R g →
-      ∃ ψ : (pullbackFiber p a g).1 ⟶ y, Q (IsPreFibered.pullbackMap a.2 g) ψ := by
+      ∃ ψ : (pullbackFiber p a g).val ⟶ y, Q (IsPreFibered.pullbackMap a.property g) ψ := by
     intro V g hg
     obtain ⟨x', φ, ψ, hφ, hQ⟩ := hloc g hg
-    obtain ⟨ε, -, hε⟩ := hp.exists_isHomLift_id_comp (g := g) φ (IsPreFibered.pullbackMap a.2 g)
+    obtain ⟨ε, -,
+        hε⟩ := hp.exists_isHomLift_id_comp (g := g) φ (IsPreFibered.pullbackMap a.property g)
     exact ⟨ε ≫ ψ, hε ▸ hres ε φ ψ hQ⟩
   choose θ' hθ' using hQπ
   have hθ'lift : ∀ ⦃V : 𝒮⦄ (g : V ⟶ U) (hg : R g), p.IsHomLift g (θ' g hg) :=
     fun V g hg => hlift g _ _ (hθ' g hg) inferInstance
   have hθ : ∀ ⦃V : 𝒮⦄ (g : V ⟶ U) (hg : R g), ∃ t : pullbackFiber p a g ⟶ pullbackFiber p b g,
-      Fiber.fiberInclusion.map t ≫ IsPreFibered.pullbackMap b.2 g = θ' g hg := fun V g hg => by
+      Fiber.fiberInclusion.map t ≫ IsPreFibered.pullbackMap b.property g =
+        θ' g hg := fun V g hg => by
     have := hθ'lift g hg
-    have := IsPreFibered.pullbackMap.IsCartesian b.2 g
-    exact ⟨⟨IsCartesian.map p g (IsPreFibered.pullbackMap b.2 g) (θ' g hg), inferInstance⟩,
+    have := IsPreFibered.pullbackMap.IsCartesian b.property g
+    exact ⟨⟨IsCartesian.map p g (IsPreFibered.pullbackMap b.property g) (θ' g hg), inferInstance⟩,
       IsCartesian.fac p g _ _⟩
   choose θ hθfac using hθ
   obtain ⟨m, hm⟩ := exists_fiberHom_of_locally p (hst.isMorSheaf U a b) hR θ (by
     intro V W f hf γ c hc hc'
-    apply fiber_hom_ext_of_cartesian c (IsPreFibered.pullbackMap b.2 c) inferInstance
+    apply fiber_hom_ext_of_cartesian c (IsPreFibered.pullbackMap b.property c) inferInstance
     rw [hθfac, Functor.map_comp, Functor.map_comp, Category.assoc, Category.assoc,
       pullbackFiberCompIso'_hom_fac, pullbackFiberHom_fac_assoc, hθfac]
     refine hfun c _ _ _ inferInstance (hθ' c hc') ?_
     have := hres (Fiber.fiberInclusion.map (pullbackFiberCompIso' a f γ c hc).inv ≫
-      IsPreFibered.pullbackMap (pullbackFiber p a f).2 γ) _ _ (hθ' f hf)
+      IsPreFibered.pullbackMap (pullbackFiber p a f).property γ) _ _ (hθ' f hf)
     rwa [Category.assoc, Category.assoc, pullbackFiberCompIso'_inv_fac] at this)
   have hQm : ∀ ⦃V : 𝒮⦄ (g : V ⟶ U), R g → ∀ ⦃x' : 𝒳⦄ (φ : x' ⟶ x), p.IsHomLift g φ →
-      Q φ (φ ≫ m.1) := by
+      Q φ (φ ≫ m.val) := by
     intro V g hg x' φ hφ
-    have h1 : IsPreFibered.pullbackMap a.2 g ≫ m.1 = θ' g hg := by
+    have h1 : IsPreFibered.pullbackMap a.property g ≫ m.val = θ' g hg := by
       rw [← hθfac g hg, ← hm g hg]
       exact (pullbackFiberHom_fac m g).symm
-    obtain ⟨ε, -, hε⟩ := hp.exists_isHomLift_id_comp (g := g) (IsPreFibered.pullbackMap a.2 g) φ
+    obtain ⟨ε, -,
+        hε⟩ := hp.exists_isHomLift_id_comp (g := g) (IsPreFibered.pullbackMap a.property g) φ
     have := hres ε _ _ (hθ' g hg)
     rwa [← h1, ← Category.assoc, hε] at this
-  have hm1 : p.IsHomLift (𝟙 U) m.1 := m.2
-  refine ⟨m.1, hm1, fun V x' g φ ψ hφ hQ => ?_⟩
+  have hm1 : p.IsHomLift (𝟙 U) m.val := m.property
+  refine ⟨m.val, hm1, fun V x' g φ ψ hφ hQ => ?_⟩
   have := hlift g φ ψ hQ hφ
-  refine hst.eq_of_locally hp (g := g) ψ (φ ≫ m.1) (J.pullback_stable g hR) (fun W c hc => ?_)
+  refine hst.eq_of_locally hp (g := g) ψ (φ ≫ m.val) (J.pullback_stable g hR) (fun W c hc => ?_)
   obtain ⟨x'', χ, hχ⟩ := hp.exists_lift c x' (IsHomLift.domain_eq p g φ)
   refine ⟨x'', χ, hχ, ?_⟩
   rw [← Category.assoc]

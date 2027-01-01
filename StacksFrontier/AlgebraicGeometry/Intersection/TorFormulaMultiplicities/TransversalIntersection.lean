@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.Projective
+public import Mathlib.Algebra.Module.SpanRankOperations
 public import Mathlib.CategoryTheory.Abelian.LeftDerived
 public import Mathlib.CategoryTheory.Monoidal.Tor
 public import Mathlib.LinearAlgebra.TensorProduct.Quotient
@@ -109,7 +110,7 @@ private lemma cotImage_sup_eq_top {R : Type*} [CommRing R] [IsLocalRing R] [IsNo
   obtain ⟨x, rfl⟩ := (maximalIdeal R).toCotangent_surjective v
   have hx : (x : R) ∈ I ⊔ J := by
     rw [hsum]
-    exact x.2
+    exact x.property
   obtain ⟨a, ha, b, hb, hab⟩ := Submodule.mem_sup.mp hx
   rw [show x = ⟨a, hI ha⟩ + ⟨b, hJ hb⟩ from Subtype.ext hab.symm, map_add]
   exact add_mem (Submodule.mem_sup_left (mem_cotangentImage_iff.mpr ⟨⟨a, hI ha⟩, ha, rfl⟩))
@@ -593,8 +594,8 @@ theorem length_tor_quotient_of_length_quotient_sup_eq_one {A : Type u} [CommRing
   classical
   by_cases hi : i = 0
   · subst hi
-    rw [if_pos rfl, length_tor_zero_quotient_eq, hmult]
-  · rw [if_neg hi]
+    rw [ite_eq_left rfl, length_tor_zero_quotient_eq, hmult]
+  · rw [ite_eq_right hi]
     obtain ⟨a, b, f, g, hparam, hI, -, -, hdimJ⟩ :=
       exists_isRegularSystemOfParameters_of_length_quotient_sup_eq_one I J hmult hproper
     refine ((torIsoKoszulHomology _ (isRegularSystemOfParameters_take f g hparam).1 I hI

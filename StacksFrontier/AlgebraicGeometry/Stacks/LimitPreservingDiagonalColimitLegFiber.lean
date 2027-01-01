@@ -69,8 +69,8 @@ of Stacks 0CMR for a filler, is strict restriction to the cone point followed by
 split fibres there. -/
 lemma splitFiberCospanUp_comp_twoFibreProductStage_comp_mapDiagonal_fiber
     (E : I ⥤ BigFppfOver B S hS) (d : Cone E) (j : Iᵒᵖ) :
-    letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-    letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+    letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+    letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
     letI := hasColimitsOfSize_cat_fiberDiagram.{u, v, w}
     splitFiberCospanUp B S hS 𝒳 𝒴 f E j ⋙
         Cat.twoFibreProductStage
@@ -83,8 +83,8 @@ lemma splitFiberCospanUp_comp_twoFibreProductStage_comp_mapDiagonal_fiber
           (canonicalTwoCell B S hS f E d) =
       splitFiberCospanRestrict B S hS 𝒳 𝒴 f E d j ⋙
         splitFiberCospanEval B S hS 𝒳 𝒴 f d.pt := by
-  let : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-  let : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+  let : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+  let : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
   let := hasColimitsOfSize_cat_fiberDiagram.{u, v, w}
   have hι := Deformation.Artin.colimitComparison_ι 𝒳.val.p E d j.unop
   refine CategoryTheory.Functor.ext (fun P ↦ ?_) (fun P Q m ↦ ?_)
@@ -160,8 +160,8 @@ lemma splitFiberCospanUp_comp_twoFibreProductStage_comp_mapDiagonal_fiber
 in the universe lift of the cospan of fibres at the cone point. -/
 lemma splitFiberCospanUp_comp_twoFibreProductStage_comp_mapDiagonal
     (E : I ⥤ BigFppfOver B S hS) (d : Cone E) (j : Iᵒᵖ) :
-    letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-    letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+    letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+    letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
     letI := hasColimitsOfSize_cat_fiberDiagram.{u, v, w}
     splitFiberCospanUp B S hS 𝒳 𝒴 f E j ⋙
         Cat.twoFibreProductStage
@@ -178,8 +178,8 @@ lemma splitFiberCospanUp_comp_twoFibreProductStage_comp_mapDiagonal
       splitFiberCospanRestrict B S hS 𝒳 𝒴 f E d j ⋙
         splitFiberCospanEval B S hS 𝒳 𝒴 f d.pt ⋙
         fiberCospanUp B S hS 𝒳 𝒴 f d.pt := by
-  let : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-  let : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+  let : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+  let : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
   let := hasColimitsOfSize_cat_fiberDiagram.{u, v, w}
   have hstep : CategoricalPullback.mapDiagonal
         (Deformation.Artin.colimitComparison 𝒳.val.p E d ⋙ AsSmall.up)

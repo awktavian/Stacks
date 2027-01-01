@@ -45,6 +45,10 @@ of sheaves of abelian groups `𝒪_X^* ⟶ Ω¹_{𝒪_X/A}` landing in the close
 * [Stacks Project, Tag 0FKM](https://stacks.math.columbia.edu/tag/0FKM)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public section
 
 open CategoryTheory Opposite TopologicalSpace

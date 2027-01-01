@@ -170,7 +170,7 @@ def proetaleModuleDerivedInverseImageCompIso {Y Z X : Scheme.{u}} (a : Y ⟶ Z) 
     proetaleModuleDerivedInverseImage.{u, v, w} (Λ := Λ) b ⋙
         proetaleModuleDerivedInverseImage.{u, v, w} a ≅
       proetaleModuleDerivedInverseImage.{u, v, w} (a ≫ b) :=
-  Functor.mapDerivedCategoryCompIso (proetaleModuleInverseImageCompIso.{u, v, w} Λ a b)
+  Functor.mapDerivedCategoryCompIsoOfCompIso (proetaleModuleInverseImageCompIso.{u, v, w} Λ a b)
 
 section BaseChange
 
@@ -198,7 +198,7 @@ def proetaleModuleBaseChange :
       proetaleModuleInverseImage.{u, v, w} g' Λ ⋙ proetaleModuleDirectImage.{u, v, w} f' :=
   ((mateEquiv (proetaleModuleInverseImageAdjunction.{u, v, w} Λ g')
     (proetaleModuleInverseImageAdjunction.{u, v, w} Λ g)).symm
-      (TwoSquare.mk _ _ _ _ (proetaleModuleDirectImageSquare f g f' g' w).hom)).natTrans
+      (TwoSquare.mk _ _ _ _ (proetaleModuleDirectImageSquare f g f' g' w).hom))
 
 /-- **The base change map** `g⁻¹ Rf_* ⟶ Rf'_* (g')⁻¹` of a commutative square of schemes, on
 unbounded derived categories of pro-étale sheaves of `Λ`-modules (Cohomology on Sites, Remark

@@ -75,7 +75,7 @@ def spacesEtaleModelToBaseRing :
 /-- The restriction of `φ r`, read over the terminal object of the spaces-étale model, to an
 object of the small étale model is the value there of `φ r`. -/
 theorem spacesEtaleModelTerminal_map_baseRingHom (r : R)
-    (V : (SmallModel.{u} (SmallEtale B S hS X.1))ᵒᵖ) :
+    (V : (SmallModel.{u} (SmallEtale B S hS X.obj))ᵒᵖ) :
     (spacesEtaleModelStructureSheaf B S hS X).obj.map
       ((isTerminal_spacesEtaleModelTerminal B S hS X).from
         ((spacesEtaleModelComparison B S hS X).obj V.unop)).op
@@ -104,12 +104,12 @@ def terminalSectionsLinearEquiv (M : (spacesEtaleModelRingedTopos B S hS X).Modu
     ((spacesEtaleModelToBaseRing B S hS X φ).pushforwardTopos ⋙
         Stacks.PointRingedSite.ev (CommRingCat.of R) ⋙
           (pointModuleCatEquiv (R := R)).functor).obj M ≃ₗ[R]
-      (moduleRestriction (smallEtaleModelTopology B S hS X.1) (smallModelTopology B S hS X)
+      (moduleRestriction (smallEtaleModelTopology B S hS X.obj) (smallModelTopology B S hS X)
           (spacesEtaleModelComparison B S hS X)
           (Stacks.SheafOfModules.Tensor.ringSheaf (spacesEtaleModelStructureSheaf B S hS X)) ⋙
         SheafOfModules.restrictScalars (spacesEtaleModelRingRestrictionIso B S hS X).inv ⋙
         Stacks.Cohomology.SiteModules.baseRingGlobalSectionsFunctor.{u, u, u, u} φ).obj M :=
-  { terminalSectionsEquiv (smallEtaleModelTopology B S hS X.1) (smallModelTopology B S hS X)
+  { terminalSectionsEquiv (smallEtaleModelTopology B S hS X.obj) (smallModelTopology B S hS X)
       (spacesEtaleModelComparison B S hS X)
       (Stacks.SheafOfModules.Tensor.ringSheaf (spacesEtaleModelStructureSheaf B S hS X))
       (isTerminal_spacesEtaleModelTerminal B S hS X) M with
@@ -127,7 +127,7 @@ restriction to the small étale model, naturally. -/
 def terminalSectionsIso :
     (spacesEtaleModelToBaseRing B S hS X φ).pushforwardTopos ⋙
         Stacks.PointRingedSite.ev (CommRingCat.of R) ⋙ (pointModuleCatEquiv (R := R)).functor ≅
-      moduleRestriction (smallEtaleModelTopology B S hS X.1) (smallModelTopology B S hS X)
+      moduleRestriction (smallEtaleModelTopology B S hS X.obj) (smallModelTopology B S hS X)
           (spacesEtaleModelComparison B S hS X)
           (Stacks.SheafOfModules.Tensor.ringSheaf (spacesEtaleModelStructureSheaf B S hS X)) ⋙
         SheafOfModules.restrictScalars (spacesEtaleModelRingRestrictionIso B S hS X).inv ⋙
@@ -148,7 +148,7 @@ def pushforwardToBaseRingIso :
       (spacesEtaleModelModulesEquiv B S hS X).functor ⋙ baseRingGlobalSectionsModule B S hS X φ :=
   terminalSectionsIso B S hS X φ ≪≫
     Functor.isoWhiskerLeft
-      (moduleRestriction (smallEtaleModelTopology B S hS X.1) (smallModelTopology B S hS X)
+      (moduleRestriction (smallEtaleModelTopology B S hS X.obj) (smallModelTopology B S hS X)
           (spacesEtaleModelComparison B S hS X)
           (Stacks.SheafOfModules.Tensor.ringSheaf (spacesEtaleModelStructureSheaf B S hS X)) ⋙
         SheafOfModules.restrictScalars (spacesEtaleModelRingRestrictionIso B S hS X).inv)

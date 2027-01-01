@@ -186,10 +186,6 @@ private theorem comp_regroup_eq {A B D E Z S T : C} {c : A ⟶ B} {p : B ⟶ D} 
     (h₁ : c ≫ p ≫ x = s ≫ u) (h₂ : u ≫ y = t ≫ v) : c ≫ p ≫ x ≫ y = (s ≫ t) ≫ v := by
   rw [reassoc_of% h₁, h₂, Category.assoc]
 
-/-- Composition in a full subcategory is composition of the underlying morphisms. -/
-private theorem fullSubcategory_comp_hom {P : ObjectProperty C} {A B D : P.FullSubcategory}
-    (x : A ⟶ B) (y : B ⟶ D) : (x ≫ y).hom = x.hom ≫ y.hom := rfl
-
 end AssocHelpers
 
 /-! ### Transport along an equality of ideal sheaves -/
@@ -355,7 +351,7 @@ private theorem isPowerAnnihilated_cokernel_iso_comp {Y : Scheme.{u}} (K : Y.Ide
     IsPowerAnnihilated K (cokernel (C := Y.Modules) (e.hom ≫ m).hom) := by
   have : IsIso e.hom.hom := (ObjectProperty.isIso_hom_iff _).2 inferInstance
   obtain ⟨t, ht⟩ := h
-  exact ⟨t, idealPowerMultiple_eq_bot_of_iso K (cokernelEpiComp e.hom.hom m.hom) t ht⟩
+  exact ⟨t, idealPowerMultiple_eq_bot_of_iso K (cokernelEpiComp m.hom e.hom.hom) t ht⟩
 
 /-- **A local algebraization restricts to a local algebraization.** Let `h : V ⟶ X` factor as
 `g ≫ f` through open immersions. If the datum of Stacks 0889 (2) restricted along `f` admits a
@@ -624,31 +620,32 @@ public theorem exists_overlapComparison_of_localAlgebraizations {X : Scheme.{u}}
     (Fsys : Stacks.Coherent.CoherentAdicSystems I)
     (α : ((completionFunctor X I).obj G).obj ⟶ Fsys.obj)
     (F : ∀ i : X.affineOpens,
-      AlgebraicGeometry.SheafOfModules.CoherentModules i.1.toScheme.ringCatSheaf)
-    (b : ∀ i : X.affineOpens, restrictCoherentModules i.1.ι G ⟶ F i)
+      AlgebraicGeometry.SheafOfModules.CoherentModules i.val.toScheme.ringCatSheaf)
+    (b : ∀ i : X.affineOpens, restrictCoherentModules i.val.ι G ⟶ F i)
     (β : ∀ i : X.affineOpens,
-      ((completionFunctor i.1.toScheme (I.comap i.1.ι)).obj (F i)).obj ≅
-        ((Stacks.Coherent.restrictFunctor I i.1.ι).obj Fsys).obj)
-    (hβ : ∀ i : X.affineOpens, restrictedSystemMapDual i.1.ι I G Fsys α =
-      ((completionFunctor i.1.toScheme (I.comap i.1.ι)).map (b i)).hom ≫ (β i).hom)
-    (hK : ∀ i : X.affineOpens, IsPowerAnnihilated (I.comap i.1.ι)
-      (kernel (C := i.1.toScheme.Modules) (b i).hom))
-    (hC : ∀ i : X.affineOpens, IsPowerAnnihilated (I.comap i.1.ι)
-      (cokernel (C := i.1.toScheme.Modules) (b i).hom)) :
-    ∃ d : ∀ (k i j : X.affineOpens) (hki : k.1 ≤ i.1) (hkj : k.1 ≤ j.1),
+      ((completionFunctor i.val.toScheme (I.comap i.val.ι)).obj (F i)).obj ≅
+        ((Stacks.Coherent.restrictFunctor I i.val.ι).obj Fsys).obj)
+    (hβ : ∀ i : X.affineOpens, restrictedSystemMapDual i.val.ι I G Fsys α =
+      ((completionFunctor i.val.toScheme (I.comap i.val.ι)).map (b i)).hom ≫ (β i).hom)
+    (hK : ∀ i : X.affineOpens, IsPowerAnnihilated (I.comap i.val.ι)
+      (kernel (C := i.val.toScheme.Modules) (b i).hom))
+    (hC : ∀ i : X.affineOpens, IsPowerAnnihilated (I.comap i.val.ι)
+      (cokernel (C := i.val.toScheme.Modules) (b i).hom)) :
+    ∃ d : ∀ (k i j : X.affineOpens) (hki : k.val ≤ i.val) (hkj : k.val ≤ j.val),
         restrictCoherentModules (X.homOfLE hki) (F i) ≅
           restrictCoherentModules (X.homOfLE hkj) (F j),
-      (∀ (k i j : X.affineOpens) (hki : k.1 ≤ i.1) (hkj : k.1 ≤ j.1),
+      (∀ (k i j : X.affineOpens) (hki : k.val ≤ i.val) (hkj : k.val ≤ j.val),
           restrictedAlgebraizationMapOfLE hki (b i) ≫ (d k i j hki hkj).hom =
             restrictedAlgebraizationMapOfLE hkj (b j)) ∧
-        (∀ (k i j : X.affineOpens) (hki : k.1 ≤ i.1) (hkj : k.1 ≤ j.1),
-            ((completionFunctor k.1.toScheme (I.comap k.1.ι)).map
+        (∀ (k i j : X.affineOpens) (hki : k.val ≤ i.val) (hkj : k.val ≤ j.val),
+            ((completionFunctor k.val.toScheme (I.comap k.val.ι)).map
                 (d k i j hki hkj).hom).hom ≫
               (restrictedAlgebraizationIsoOfLE I Fsys hkj (β j)).hom =
                 (restrictedAlgebraizationIsoOfLE I Fsys hki (β i)).hom) ∧
-          ∀ (k i j m : X.affineOpens) (hki : k.1 ≤ i.1) (hkj : k.1 ≤ j.1) (hkm : k.1 ≤ m.1),
+          ∀ (k i j m : X.affineOpens) (hki : k.val ≤ i.val) (hkj : k.val ≤ j.val)
+              (hkm : k.val ≤ m.val),
             d k i j hki hkj ≪≫ d k j m hkj hkm = d k i m hki hkm := by
-  choose d hd huniq using fun (k i j : X.affineOpens) (hki : k.1 ≤ i.1) (hkj : k.1 ≤ j.1) =>
+  choose d hd huniq using fun (k i j : X.affineOpens) (hki : k.val ≤ i.val) (hkj : k.val ≤ j.val) =>
     unique_local_algebraization_dual I G Fsys α k
       (restrictCoherentModules (X.homOfLE hki) (F i))
       (restrictCoherentModules (X.homOfLE hkj) (F j))
@@ -668,12 +665,12 @@ public theorem exists_overlapComparison_of_localAlgebraizations {X : Scheme.{u}}
     fun k i j hki hkj => (hd k i j hki hkj).2, fun k i j m hki hkj hkm => ?_⟩
   refine huniq k i m hki hkm (d k i j hki hkj ≪≫ d k j m hkj hkm) ⟨?_, ?_⟩
   · rw [Iso.trans_hom, ← Category.assoc, (hd k i j hki hkj).1, (hd k j m hkj hkm).1]
-  · have hmap : ((completionFunctor k.1.toScheme (I.comap k.1.ι)).map
+  · have hmap : ((completionFunctor k.val.toScheme (I.comap k.val.ι)).map
           (d k i j hki hkj ≪≫ d k j m hkj hkm).hom).hom =
-        ((completionFunctor k.1.toScheme (I.comap k.1.ι)).map (d k i j hki hkj).hom).hom ≫
-          ((completionFunctor k.1.toScheme (I.comap k.1.ι)).map (d k j m hkj hkm).hom).hom := by
+        ((completionFunctor k.val.toScheme (I.comap k.val.ι)).map (d k i j hki hkj).hom).hom ≫
+          ((completionFunctor k.val.toScheme (I.comap k.val.ι)).map (d k j m hkj hkm).hom).hom := by
       rw [Iso.trans_hom, Functor.map_comp]
-      exact fullSubcategory_comp_hom _ _
+      exact ObjectProperty.FullSubcategory.comp_hom _ _ _
     rw [hmap, Category.assoc, (hd k j m hkj hkm).2, (hd k i j hki hkj).2]
 
 /-! ### The comparisons as maps of sections over an open of `X` -/
@@ -1297,7 +1294,7 @@ public theorem restrictCoherentModulesTransportIso_hom_naturality {X : Scheme.{u
   have h₀ : (restrictCoherentModulesTransportIso hWU hVW F).hom.hom =
       (restrictCoherentModulesCongrIso (X.homOfLE_homOfLE hVW hWU).symm F).hom.hom ≫
         (restrictCoherentModulesCompIso (X.homOfLE hVW) (X.homOfLE hWU) F).hom.hom :=
-    fullSubcategory_comp_hom _ _
+    ObjectProperty.FullSubcategory.comp_hom _ _ _
   rw [h₀, restrictCoherentModulesCongrIso_hom_hom, restrictCoherentModulesCompIso_hom_hom]
   exact comp_nat_regroup
     ((Scheme.Modules.restrictFunctorComp (X.homOfLE hVW) (X.homOfLE hWU)).hom.naturality t).symm
@@ -1410,7 +1407,7 @@ public theorem restrictedAlgebraizationMapOfLE_trans {X : Scheme.{u}} [IsLocally
       restrictedAlgebraizationMapOfLE hVW (restrictedAlgebraizationMapOfLE hWU b) := by
   refine ObjectProperty.hom_ext _ ?_
   simp only [restrictedAlgebraizationMapOfLE, compRestrictedAlgebraizationMap,
-    restrictCoherentModulesTransportIso, Iso.trans_hom, fullSubcategory_comp_hom,
+    restrictCoherentModulesTransportIso, Iso.trans_hom, ObjectProperty.FullSubcategory.comp_hom,
     restrictCoherentModulesMap_hom, restrictCoherentModulesCongrIso_inv_hom,
     restrictCoherentModulesCongrIso_hom_hom, restrictCoherentModulesCompIso_hom_hom]
   have hmc : (Scheme.Modules.restrictFunctor (X.homOfLE hVW)).map
@@ -1508,7 +1505,7 @@ public theorem completionFunctor_map_comp_hom {V : Scheme.{u}} [IsLocallyNoether
     ((completionFunctor V K).map (x ≫ y)).hom =
       ((completionFunctor V K).map x).hom ≫ ((completionFunctor V K).map y).hom := by
   rw [Functor.map_comp]
-  exact fullSubcategory_comp_hom _ _
+  exact ObjectProperty.FullSubcategory.comp_hom _ _ _
 
 /-- The completion of the inverse of an isomorphism cancels the completion of the
 isomorphism. -/
@@ -1529,8 +1526,9 @@ public theorem restrictCoherentModulesTransportIso_hom_app {X : Scheme.{u}}
     (i : X.homOfLE hWU ''ᵁ (X.homOfLE hVW ''ᵁ A) ⟶ X.homOfLE (hVW.trans hWU) ''ᵁ A) :
     Scheme.Modules.Hom.app (restrictCoherentModulesTransportIso hWU hVW F).hom.hom A =
       (Scheme.Modules.presheaf (X := U.toScheme) F.obj).map i.op := by
-  simp only [restrictCoherentModulesTransportIso, Iso.trans_hom, fullSubcategory_comp_hom,
-    restrictCoherentModulesCongrIso_hom_hom, restrictCoherentModulesCompIso_hom_hom]
+  simp only [restrictCoherentModulesTransportIso, Iso.trans_hom,
+    ObjectProperty.FullSubcategory.comp_hom, restrictCoherentModulesCongrIso_hom_hom,
+    restrictCoherentModulesCompIso_hom_hom]
   exact presheafMap_comp₂_eq F.obj _ _ _
 
 /-- The inverse of `Stacks.Algebraization.restrictCoherentModulesTransportIso` on sections. -/
@@ -1541,8 +1539,9 @@ public theorem restrictCoherentModulesTransportIso_inv_app {X : Scheme.{u}}
     (i : X.homOfLE (hVW.trans hWU) ''ᵁ A ⟶ X.homOfLE hWU ''ᵁ (X.homOfLE hVW ''ᵁ A)) :
     Scheme.Modules.Hom.app (restrictCoherentModulesTransportIso hWU hVW F).inv.hom A =
       (Scheme.Modules.presheaf (X := U.toScheme) F.obj).map i.op := by
-  simp only [restrictCoherentModulesTransportIso, Iso.trans_inv, fullSubcategory_comp_hom,
-    restrictCoherentModulesCongrIso_inv_hom, restrictCoherentModulesCompIso_inv_hom]
+  simp only [restrictCoherentModulesTransportIso, Iso.trans_inv,
+    ObjectProperty.FullSubcategory.comp_hom, restrictCoherentModulesCongrIso_inv_hom,
+    restrictCoherentModulesCompIso_inv_hom]
   exact presheafMap_comp₂_eq F.obj _ _ _
 
 /-- **An overlap comparison over an affine open contained in a larger one is the transport of the
@@ -1557,7 +1556,7 @@ public theorem overlapComparison_eq_transport {X : Scheme.{u}} [IsLocallyNoether
     (Fsys : Stacks.Coherent.CoherentAdicSystems I)
     (α : ((completionFunctor X I).obj G).obj ⟶ Fsys.obj)
     {Ui Uj Wk : X.Opens} (l : X.affineOpens)
-    (hki : Wk ≤ Ui) (hkj : Wk ≤ Uj) (hlk : l.1 ≤ Wk)
+    (hki : Wk ≤ Ui) (hkj : Wk ≤ Uj) (hlk : l.val ≤ Wk)
     {Fi : AlgebraicGeometry.SheafOfModules.CoherentModules Ui.toScheme.ringCatSheaf}
     {Fj : AlgebraicGeometry.SheafOfModules.CoherentModules Uj.toScheme.ringCatSheaf}
     (bi : restrictCoherentModules Ui.ι G ⟶ Fi) (bj : restrictCoherentModules Uj.ι G ⟶ Fj)
@@ -1584,7 +1583,7 @@ public theorem overlapComparison_eq_transport {X : Scheme.{u}} [IsLocallyNoether
       restrictCoherentModules (X.homOfLE (hlk.trans hkj)) Fj)
     (hdl₁ : restrictedAlgebraizationMapOfLE (hlk.trans hki) bi ≫ dl.hom =
       restrictedAlgebraizationMapOfLE (hlk.trans hkj) bj)
-    (hdl₂ : ((completionFunctor l.1.toScheme (I.comap l.1.ι)).map dl.hom).hom ≫
+    (hdl₂ : ((completionFunctor l.val.toScheme (I.comap l.val.ι)).map dl.hom).hom ≫
         (restrictedAlgebraizationIsoOfLE I Fsys (hlk.trans hkj) βj).hom =
       (restrictedAlgebraizationIsoOfLE I Fsys (hlk.trans hki) βi).hom) :
     dl = restrictCoherentModulesTransportIso hki hlk Fi ≪≫
@@ -1614,7 +1613,7 @@ public theorem overlapComparison_eq_transport {X : Scheme.{u}} [IsLocallyNoether
   · rw [Iso.trans_hom, Iso.trans_hom, Iso.symm_hom, completionFunctor_map_comp_hom,
       completionFunctor_map_comp_hom]
     refine comp_chain3_eq_right (comp_cancel_inv_chain _ _ _ _
-        (completionFunctor_map_inv_hom_id (I.comap l.1.ι)
+        (completionFunctor_map_inv_hom_id (I.comap l.val.ι)
           (restrictCoherentModulesTransportIso hkj hlk Fj))
         (restrictedAlgebraizationIsoOfLE_trans I Fsys hkj hlk βj)) ?_
       (restrictedAlgebraizationIsoOfLE_trans I Fsys hki hlk βi)
@@ -1691,7 +1690,7 @@ public theorem localAppOpen_overlapRestrictIso_restrict {X : Scheme.{u}}
     (Fsys : Stacks.Coherent.CoherentAdicSystems I)
     (α : ((completionFunctor X I).obj G).obj ⟶ Fsys.obj)
     {Ui Uj Wk : X.Opens} (l : X.affineOpens)
-    (hki : Wk ≤ Ui) (hkj : Wk ≤ Uj) (hlk : l.1 ≤ Wk)
+    (hki : Wk ≤ Ui) (hkj : Wk ≤ Uj) (hlk : l.val ≤ Wk)
     {Fi : AlgebraicGeometry.SheafOfModules.CoherentModules Ui.toScheme.ringCatSheaf}
     {Fj : AlgebraicGeometry.SheafOfModules.CoherentModules Uj.toScheme.ringCatSheaf}
     (bi : restrictCoherentModules Ui.ι G ⟶ Fi) (bj : restrictCoherentModules Uj.ι G ⟶ Fj)
@@ -1718,30 +1717,30 @@ public theorem localAppOpen_overlapRestrictIso_restrict {X : Scheme.{u}}
       restrictCoherentModules (X.homOfLE (hlk.trans hkj)) Fj)
     (hdl₁ : restrictedAlgebraizationMapOfLE (hlk.trans hki) bi ≫ dl.hom =
       restrictedAlgebraizationMapOfLE (hlk.trans hkj) bj)
-    (hdl₂ : ((completionFunctor l.1.toScheme (I.comap l.1.ι)).map dl.hom).hom ≫
+    (hdl₂ : ((completionFunctor l.val.toScheme (I.comap l.val.ι)).map dl.hom).hom ≫
         (restrictedAlgebraizationIsoOfLE I Fsys (hlk.trans hkj) βj).hom =
       (restrictedAlgebraizationIsoOfLE I Fsys (hlk.trans hki) βi).hom) :
-    Stacks.Coherent.localAppOpen l.1
+    Stacks.Coherent.localAppOpen l.val
         (overlapRestrictIso (hlk.trans hki) (hlk.trans hkj) dl).hom le_rfl =
       Stacks.Coherent.localAppOpen Wk (overlapRestrictIso hki hkj dk).hom hlk := by
-  have E1i : X.homOfLE (hlk.trans hki) ''ᵁ (⊤ : l.1.toScheme.Opens) = Ui.ι ⁻¹ᵁ l.1 :=
+  have E1i : X.homOfLE (hlk.trans hki) ''ᵁ (⊤ : l.val.toScheme.Opens) = Ui.ι ⁻¹ᵁ l.val :=
     homOfLE_image_top_eq_ι_preimage (hlk.trans hki)
-  have E1j : X.homOfLE (hlk.trans hkj) ''ᵁ (⊤ : l.1.toScheme.Opens) = Uj.ι ⁻¹ᵁ l.1 :=
+  have E1j : X.homOfLE (hlk.trans hkj) ''ᵁ (⊤ : l.val.toScheme.Opens) = Uj.ι ⁻¹ᵁ l.val :=
     homOfLE_image_top_eq_ι_preimage (hlk.trans hkj)
-  have E2i : X.homOfLE hki ''ᵁ (X.homOfLE hlk ''ᵁ (⊤ : l.1.toScheme.Opens)) =
-      X.homOfLE (hlk.trans hki) ''ᵁ (⊤ : l.1.toScheme.Opens) :=
+  have E2i : X.homOfLE hki ''ᵁ (X.homOfLE hlk ''ᵁ (⊤ : l.val.toScheme.Opens)) =
+      X.homOfLE (hlk.trans hki) ''ᵁ (⊤ : l.val.toScheme.Opens) :=
     image_comp_eq_of_eq _ _ _ (X.homOfLE_homOfLE hlk hki) ⊤
-  have E2j : X.homOfLE hkj ''ᵁ (X.homOfLE hlk ''ᵁ (⊤ : l.1.toScheme.Opens)) =
-      X.homOfLE (hlk.trans hkj) ''ᵁ (⊤ : l.1.toScheme.Opens) :=
+  have E2j : X.homOfLE hkj ''ᵁ (X.homOfLE hlk ''ᵁ (⊤ : l.val.toScheme.Opens)) =
+      X.homOfLE (hlk.trans hkj) ''ᵁ (⊤ : l.val.toScheme.Opens) :=
     image_comp_eq_of_eq _ _ _ (X.homOfLE_homOfLE hlk hkj) ⊤
-  have E3 : Wk.ι ''ᵁ (X.homOfLE hlk ''ᵁ (⊤ : l.1.toScheme.Opens)) = l.1 :=
-    (image_comp_eq_of_eq _ _ _ (X.homOfLE_ι hlk) ⊤).trans (l.1).ι_image_top
+  have E3 : Wk.ι ''ᵁ (X.homOfLE hlk ''ᵁ (⊤ : l.val.toScheme.Opens)) = l.val :=
+    (image_comp_eq_of_eq _ _ _ (X.homOfLE_ι hlk) ⊤).trans (l.val).ι_image_top
   have hdl := overlapComparison_eq_transport I G Fsys α l hki hkj hlk bi bj βi βj hβi hβj
     hKi hCi hKj hCj dk hdk₁ hdk₂ dl hdl₁ hdl₂
-  rw [← Stacks.Coherent.localApp_eq_localAppOpen l.1
-      (overlapRestrictIso (hlk.trans hki) (hlk.trans hkj) dl).hom (l.1).ι_image_top le_rfl,
+  rw [← Stacks.Coherent.localApp_eq_localAppOpen l.val
+      (overlapRestrictIso (hlk.trans hki) (hlk.trans hkj) dl).hom (l.val).ι_image_top le_rfl,
     ← Stacks.Coherent.localApp_eq_localAppOpen Wk (overlapRestrictIso hki hkj dk).hom E3 hlk,
-    localApp_overlapRestrictIso (hlk.trans hki) (hlk.trans hkj) dl (l.1).ι_image_top
+    localApp_overlapRestrictIso (hlk.trans hki) (hlk.trans hkj) dl (l.val).ι_image_top
       (eqToHom E1i) (eqToHom E1j.symm),
     localApp_overlapRestrictIso hki hkj dk E3 (eqToHom (E2i.trans E1i))
       (eqToHom (E2j.trans E1j).symm), hdl,

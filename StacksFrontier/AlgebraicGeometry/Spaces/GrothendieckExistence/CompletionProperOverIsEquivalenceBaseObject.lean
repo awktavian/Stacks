@@ -27,10 +27,6 @@ ideal `I ⊆ A` and the sheaf of ideals `AlgebraicGeometry.Space.C1573.baseIdeal
 
 open CategoryTheory CategoryTheory.Limits Opposite Stacks.Cohomology.SiteModules
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 universe u
 
 namespace AlgebraicGeometry.Space.C1573
@@ -44,15 +40,17 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : Algeb
 /-- Completion functors on modules with support proper over `Y`, along equal sheaves of ideals,
 are equivalences together. -/
 theorem isEquivalence_completionFunctorProperOver_congr
-    [Fact (HasEtaleLocalProperty B S hS X.1
+    [Fact (HasEtaleLocalProperty B S hS X.obj
       (fun T : Scheme.{u} => _root_.AlgebraicGeometry.IsLocallyNoetherian T))]
     (f : X ⟶ Y) (hf : IsLocallyOfFiniteType B S hS f.hom)
     {𝓘 𝓙 : (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS X.1 X.2).O))).Submodule} (h : 𝓘 = 𝓙)
+      (smallEtaleRingedSite B S hS X.obj X.property).O))).Submodule} (h : 𝓘 = 𝓙)
     (h𝓘 : 𝓘.toSheafOfModules.IsQuasicoherentOnSite)
     (h𝓙 : 𝓙.toSheafOfModules.IsQuasicoherentOnSite) :
-    (completionFunctorProperOver B S hS X.1 Y.1 X.2 Y.2 f.hom hf 𝓘 h𝓘).IsEquivalence ↔
-      (completionFunctorProperOver B S hS X.1 Y.1 X.2 Y.2 f.hom hf 𝓙 h𝓙).IsEquivalence := by
+    (completionFunctorProperOver B S hS X.obj Y.obj X.property Y.property f.hom hf 𝓘
+        h𝓘).IsEquivalence ↔
+      (completionFunctorProperOver B S hS X.obj Y.obj X.property Y.property f.hom hf 𝓙
+          h𝓙).IsEquivalence := by
   subst h
   rfl
 
@@ -82,13 +80,13 @@ theorem completionProperOverIsEquivalence_baseObject (A : Type u) [CommRing A]
     refine (IsAdicComplete.congr_ringEquiv (J.comap e.toRingHom) e).1 ?_
     convert hJ using 1
     exact Ideal.map_comap_of_surjective e.toRingHom e.surjective J
-  have hφ : baseRingHom A B hA X.1 X.2 =
+  have hφ : baseRingHom A B hA X.obj X.property =
       (pullbackRingHom B (baseObject A B hA) f).comp e.toRingHom :=
     RingHom.ext fun a => (pullbackToGlobalFunctions_baseObject B A hA f a).symm
-  have hid : baseIdealSubmodule X.1 X.2 (J.comap e.toRingHom) =
+  have hid : baseIdealSubmodule X.obj X.property (J.comap e.toRingHom) =
       idealKernel (pullbackRingHom B (baseObject A B hA) f) J := by
     change Stacks.SheafOfModules.ImageSubsheaf.imageSubmodule
-      (idealMultipleι (baseRingHom A B hA X.1 X.2) (structureSheafModule B _ hA X)
+      (idealMultipleι (baseRingHom A B hA X.obj X.property) (structureSheafModule B _ hA X)
         (J.comap e.toRingHom)) = _
     rw [imageSubmodule_idealMultipleι_eq_idealKernel, hφ]
     exact idealKernel_comp_ringEquiv _ e J

@@ -125,7 +125,7 @@ private theorem differential_germ_eq_of_germ_eq
   have hi := TopCat.Presheaf.germ_res_apply M.val.presheaf i x hxT (d.d a)
   have hj := TopCat.Presheaf.germ_res_apply M.val.presheaf j x hxT (d.d b)
   have hres : M.val.presheaf.map i.op (d.d a) = M.val.presheaf.map j.op (d.d b) := by
-    show (M.val.map i.op).hom (d.d a) = (M.val.map j.op).hom (d.d b)
+    change (M.val.map i.op).hom (d.d a) = (M.val.map j.op).hom (d.d b)
     exact (d.d_map i.op a).symm.trans
       ((congrArg (fun c => d.d c) hT).trans (d.d_map j.op b))
   exact hi.symm.trans ((congrArg (TopCat.Presheaf.germ M.val.presheaf T x hxT) hres).trans hj)
@@ -202,7 +202,7 @@ private theorem fiberImage_nonzero_of_hasNonzeroRelativeDifferential
         ((AlgebraicGeometry.SheafOfModules.universalDerivation
           (inverseImageStructureMap f)).d a))
   refine ⟨W, hxW, a, ha, ?_, E.isCanonical⟩
-  show E.equiv.hom.hom v ≠ 0
+  change E.equiv.hom.hom v ≠ 0
   intro hz
   change E.equiv.toLinearEquiv v = 0 at hz
   have hz' : E.equiv.toLinearEquiv v = E.equiv.toLinearEquiv 0 := by
@@ -255,13 +255,13 @@ theorem fiberImage_ne_zero_of_hasNonzeroRelativeDifferential
   let i := f.fiberι (f x)
   let xf := f.asFiberHom x (IsLocalRing.closedPoint (X.residueField x))
   have hix : i xf = x := by
-    show (f.asFiberHom x ≫ f.fiberι (f x))
+    change (f.asFiberHom x ≫ f.fiberι (f x))
       (IsLocalRing.closedPoint (X.residueField x)) = x
     rw [Scheme.Hom.asFiberHom_fiberι]
     exact Scheme.fromSpecResidueField_apply x _
   let Wf := i ⁻¹ᵁ W
   have hxfW : xf ∈ Wf := by
-    show i xf ∈ W
+    change i xf ∈ W
     simpa only [hix] using hxW
   let fs := f.fiberToSpecResidueField (f x)
   let φ := inverseImageStructureMap fs
@@ -292,7 +292,7 @@ theorem fiberImage_ne_zero_of_hasNonzeroRelativeDifferential
   have hixW : i xf ∈ W := by simpa only [hix] using hxW
   refine ⟨W, hxW, a, ha, hixW, ?_, htarget⟩
   have hi := Scheme.Hom.germ_stalkMap_apply i W xf hixW a
-  show (i.stalkMap xf).hom
+  change (i.stalkMap xf).hom
     ((TopCat.Presheaf.germ X.presheaf W (i xf) hixW).hom a) ≠ 0
   rw [hi]
   intro hzImg
@@ -341,7 +341,7 @@ private theorem quotient_regularLocal_of_isUnit_derivation
   let p : Submodule A A := Ideal.ofList ([] : List A) • (⊤ : Submodule A A)
   have hp : p = ⊥ := by simp [p]
   have hreg0 : IsSMulRegular (A ⧸ p) a := by
-    show IsSMulRegular
+    change IsSMulRegular
       (A ⧸ (Ideal.ofList ([] : List A) • (⊤ : Submodule A A))) a
     exact hreg'.regular_mod_prev 0 (by simp : 0 < [a].length)
   exact (Submodule.quotEquivOfEqBot p hp).isSMulRegular_congr a |>.mp hreg0
@@ -415,7 +415,7 @@ private theorem formallySmooth_quotient_of_unit_derivation
   let l : P.CotangentSpace →ₗ[C] P.Cotangent :=
     (LinearMap.toSpanSingleton C P.Cotangent m).comp θ
   have hl : l (P.cotangentComplex m) = m := by
-    show θ (1 ⊗ₜ[A] KaehlerDifferential.D R A a) • m = m
+    change θ (1 ⊗ₜ[A] KaehlerDifferential.D R A a) • m = m
     rw [LinearMap.liftBaseChange_tmul, one_smul,
       Derivation.liftKaehlerDifferential_comp_D, hDa, one_smul]
   have hgen : ∀ z : P.Cotangent, ∃ c : C, z = c • m := by
@@ -432,7 +432,7 @@ private theorem formallySmooth_quotient_of_unit_derivation
   apply (Algebra.Extension.formallySmooth_iff_split_injection P).2
   refine ⟨l, LinearMap.ext fun z => ?_⟩
   obtain ⟨c, rfl⟩ := hgen z
-  show l (P.cotangentComplex (c • m)) = c • m
+  change l (P.cotangentComplex (c • m)) = c • m
   rw [map_smul, map_smul, hl]
 
 private theorem formallySmooth_quotient_of_nonzero_fiber_differential
@@ -446,33 +446,33 @@ private theorem formallySmooth_quotient_of_nonzero_fiber_differential
   obtain ⟨u, hu⟩ := hD
   let D' : Derivation R A A := (↑u⁻¹ : A) • D
   have hD' : D' a = 1 := by
-    show (↑u⁻¹ : A) * D a = 1
+    change (↑u⁻¹ : A) * D a = 1
     rw [← hu]
     exact Units.inv_mul u
   let q : A →ₗ[A] A ⧸ Ideal.span {a} := (Ideal.Quotient.mkₐ A (Ideal.span {a})).toLinearMap
   apply formallySmooth_quotient_of_unit_derivation a (q.compDer D')
-  show q (D' a) = 1
+  change q (D' a) = 1
   rw [hD']
   exact map_one (Ideal.Quotient.mkₐ A (Ideal.span {a}))
 
 private theorem affineDifferential_ne_zero
     {X S : Scheme.{u}} (f : X ⟶ S) (U : X.affineOpens) (V : S.affineOpens)
-    (hUV : U.1 ≤ f ⁻¹ᵁ V.1) (x : X) (hxU : x ∈ U.1) (a : Γ(X, U.1))
+    (hUV : U.val ≤ f ⁻¹ᵁ V.val) (x : X) (hxU : x ∈ U.val) (a : Γ(X, U.val))
     {h : X.presheaf.stalk x} (hdh : HasNonzeroRelativeDifferential f x h)
-    (ha : (X.presheaf.germ U.1 x hxU).hom a = h) :
-    letI : Algebra Γ(S, V.1) Γ(X, U.1) := (f.appLE V U hUV).hom.toAlgebra
-    letI : Algebra Γ(X, U.1) (X.residueField x) :=
-      ((X.residue x).hom.comp (X.presheaf.germ U.1 x hxU).hom).toAlgebra
-    (1 : X.residueField x) ⊗ₜ[Γ(X, U.1)]
-      KaehlerDifferential.D Γ(S, V.1) Γ(X, U.1) a ≠ 0 := by
-  have hne := hdh.ne_zero_of_germ_eq U.1 hxU a ha
-  let B := Γ(X, U.1)
+    (ha : (X.presheaf.germ U.val x hxU).hom a = h) :
+    letI : Algebra Γ(S, V.val) Γ(X, U.val) := (f.appLE V U hUV).hom.toAlgebra
+    letI : Algebra Γ(X, U.val) (X.residueField x) :=
+      ((X.residue x).hom.comp (X.presheaf.germ U.val x hxU).hom).toAlgebra
+    (1 : X.residueField x) ⊗ₜ[Γ(X, U.val)]
+      KaehlerDifferential.D Γ(S, V.val) Γ(X, U.val) a ≠ 0 := by
+  have hne := hdh.ne_zero_of_germ_eq U.val hxU a ha
+  let B := Γ(X, U.val)
   let A := X.presheaf.stalk x
   let κ := X.residueField x
   let M := Scheme.Hom.relativeDifferentials f
-  let : Algebra Γ(S, V.1) B := (f.appLE V U hUV).hom.toAlgebra
+  let : Algebra Γ(S, V.val) B := (f.appLE V U hUV).hom.toAlgebra
   let : Algebra B κ :=
-    ((X.residue x).hom.comp (X.presheaf.germ U.1 x hxU).hom).toAlgebra
+    ((X.residue x).hom.comp (X.presheaf.germ U.val x hxU).hom).toAlgebra
   let : Algebra A κ := (X.residue x).hom.toAlgebra
   let := relativeDifferentialValStalkModule f x
   -- `A` and `M` are local names, which instance search does not unfold, so the module
@@ -485,37 +485,37 @@ private theorem affineDifferential_ne_zero
   -- instance search reaches neither spelling from the other, so both objects and the
   -- isomorphism between them are named here over `B`, and everything below is `B`-linear on
   -- the nose.
-  let MU : ModuleCat.{u} B := M.val.obj (.op U.1)
+  let MU : ModuleCat.{u} B := M.val.obj (.op U.val)
   let KD : ModuleCat.{u} B := CommRingCat.KaehlerDifferential (f.appLE V U hUV)
   let γ : MU →ₗ[B] N :=
-    { toFun := fun m => 1 ⊗ₜ[A] (TopCat.Presheaf.germ M.val.presheaf U.1 x hxU).hom m
+    { toFun := fun m => 1 ⊗ₜ[A] (TopCat.Presheaf.germ M.val.presheaf U.val x hxU).hom m
       map_add' := fun m₁ m₂ => by
         refine Eq.trans ?_ (TensorProduct.tmul_add (1 : κ) _ _)
-        exact congrArg _ (map_add (TopCat.Presheaf.germ M.val.presheaf U.1 x hxU).hom m₁ m₂)
+        exact congrArg _ (map_add (TopCat.Presheaf.germ M.val.presheaf U.val x hxU).hom m₁ m₂)
       map_smul' := by
         intro r m
-        show 1 ⊗ₜ[A] (TopCat.Presheaf.germ M.val.presheaf U.1 x hxU (r • m)) = _
-        have hsm : (TopCat.Presheaf.germ M.val.presheaf U.1 x hxU).hom (r • m) =
-            (X.presheaf.germ U.1 x hxU).hom r •
-              (TopCat.Presheaf.germ M.val.presheaf U.1 x hxU).hom m :=
-          PresheafOfModules.germ_smul M.val x U.1 hxU r m
+        change 1 ⊗ₜ[A] (TopCat.Presheaf.germ M.val.presheaf U.val x hxU (r • m)) = _
+        have hsm : (TopCat.Presheaf.germ M.val.presheaf U.val x hxU).hom (r • m) =
+            (X.presheaf.germ U.val x hxU).hom r •
+              (TopCat.Presheaf.germ M.val.presheaf U.val x hxU).hom m :=
+          PresheafOfModules.germ_smul M.val x U.val hxU r m
         rw [hsm]
         rw [TensorProduct.tmul_smul (R := A) (R' := A)]
         rfl }
   obtain ⟨e, he, -⟩ :=
-    AffineDifferentialsIso.existsUnique_affineDifferentialsIso f U.2 hUV V.2
+    AffineDifferentialsIso.existsUnique_affineDifferentialsIso f U.property hUV V.property
   let e' : MU ≅ KD := e
-  let F : Ω[B⁄Γ(S, V.1)] →ₗ[B] N := γ.comp e'.inv.hom
-  let Fκ : κ ⊗[B] Ω[B⁄Γ(S, V.1)] →ₗ[κ] N := F.liftBaseChange κ
+  let F : Ω[B⁄Γ(S, V.val)] →ₗ[B] N := γ.comp e'.inv.hom
+  let Fκ : κ ⊗[B] Ω[B⁄Γ(S, V.val)] →ₗ[κ] N := F.liftBaseChange κ
   intro hz
   apply hne
   have hzero := congrArg Fκ hz
   rw [LinearMap.liftBaseChange_tmul, one_smul, map_zero] at hzero
   have he' : e.hom.hom ((Scheme.Hom.universalRelativeDerivation f).d a) =
-      KaehlerDifferential.D Γ(S, V.1) B a := he a
+      KaehlerDifferential.D Γ(S, V.val) B a := he a
   rw [← he'] at hzero
   exact (congrArg (fun t => (1 : κ) ⊗ₜ[A]
-      (TopCat.Presheaf.germ M.val.presheaf U.1 x hxU).hom t)
+      (TopCat.Presheaf.germ M.val.presheaf U.val x hxU).hom t)
     (ConcreteCategory.congr_hom e.hom_inv_id
       ((Scheme.Hom.universalRelativeDerivation f).d a))).symm.trans hzero
 
@@ -523,8 +523,8 @@ private theorem affineDifferential_ne_zero
 private theorem exists_affine_representative_le
     {X S : Scheme.{u}} (f : X ⟶ S) (x : X) (h : X.presheaf.stalk x)
     (hdh : HasNonzeroRelativeDifferential f x h) (O : X.Opens) (hxO : x ∈ O) :
-    ∃ (U : X.affineOpens) (hxU : x ∈ U.1), U.1 ≤ O ∧
-      ∃ a : Γ(X, U.1), (X.presheaf.germ U.1 x hxU).hom a = h := by
+    ∃ (U : X.affineOpens) (hxU : x ∈ U.val), U.val ≤ O ∧
+      ∃ a : Γ(X, U.val), (X.presheaf.germ U.val x hxU).hom a = h := by
   obtain ⟨W, hxW, b, hb, -⟩ := id hdh
   obtain ⟨_, ⟨U, hU, rfl⟩, hxU, hsub⟩ :=
     X.isBasis_affineOpens.exists_subset_of_mem_open
@@ -536,14 +536,14 @@ private theorem exists_affine_representative_le
 private theorem exists_affine_representative_with_nonzero_differential
     {X S : Scheme.{u}} (f : X ⟶ S) (x : X) (h : X.presheaf.stalk x)
     (hdh : HasNonzeroRelativeDifferential f x h) :
-    ∃ (U : X.affineOpens) (V : S.affineOpens) (hxU : x ∈ U.1)
-      (hUV : U.1 ≤ f ⁻¹ᵁ V.1) (a : Γ(X, U.1)),
-      (X.presheaf.germ U.1 x hxU).hom a = h ∧
-      (letI : Algebra Γ(S, V.1) Γ(X, U.1) := (f.appLE V U hUV).hom.toAlgebra
-       letI : Algebra Γ(X, U.1) (X.residueField x) :=
-         ((X.residue x).hom.comp (X.presheaf.germ U.1 x hxU).hom).toAlgebra
-       (1 : X.residueField x) ⊗ₜ[Γ(X, U.1)]
-         KaehlerDifferential.D Γ(S, V.1) Γ(X, U.1) a ≠ 0) := by
+    ∃ (U : X.affineOpens) (V : S.affineOpens) (hxU : x ∈ U.val)
+      (hUV : U.val ≤ f ⁻¹ᵁ V.val) (a : Γ(X, U.val)),
+      (X.presheaf.germ U.val x hxU).hom a = h ∧
+      (letI : Algebra Γ(S, V.val) Γ(X, U.val) := (f.appLE V U hUV).hom.toAlgebra
+       letI : Algebra Γ(X, U.val) (X.residueField x) :=
+         ((X.residue x).hom.comp (X.presheaf.germ U.val x hxU).hom).toAlgebra
+       (1 : X.residueField x) ⊗ₜ[Γ(X, U.val)]
+         KaehlerDifferential.D Γ(S, V.val) Γ(X, U.val) a ≠ 0) := by
   obtain ⟨_, ⟨V, hV, rfl⟩, hsV, -⟩ :=
     S.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (f x)) isOpen_univ
   obtain ⟨U, hxU, hUV, a, ha⟩ := exists_affine_representative_le f x h hdh (f ⁻¹ᵁ V) hsV
@@ -553,15 +553,15 @@ private theorem exists_affine_representative_with_smooth_app
     {X S : Scheme.{u}} (f : X ⟶ S) (x : X) (h : X.presheaf.stalk x)
     (hf : InfinitesimalLifting.SmoothAt f x)
     (hdh : HasNonzeroRelativeDifferential f x h) :
-    ∃ (U : X.affineOpens) (V : S.affineOpens) (hxU : x ∈ U.1)
-      (hUV : U.1 ≤ f ⁻¹ᵁ V.1) (a : Γ(X, U.1)),
-      (X.presheaf.germ U.1 x hxU).hom a = h ∧
+    ∃ (U : X.affineOpens) (V : S.affineOpens) (hxU : x ∈ U.val)
+      (hUV : U.val ≤ f ⁻¹ᵁ V.val) (a : Γ(X, U.val)),
+      (X.presheaf.germ U.val x hxU).hom a = h ∧
       (f.appLE V U hUV).hom.Smooth ∧
-      (letI : Algebra Γ(S, V.1) Γ(X, U.1) := (f.appLE V U hUV).hom.toAlgebra
-       letI : Algebra Γ(X, U.1) (X.residueField x) :=
-         ((X.residue x).hom.comp (X.presheaf.germ U.1 x hxU).hom).toAlgebra
-       (1 : X.residueField x) ⊗ₜ[Γ(X, U.1)]
-         KaehlerDifferential.D Γ(S, V.1) Γ(X, U.1) a ≠ 0) := by
+      (letI : Algebra Γ(S, V.val) Γ(X, U.val) := (f.appLE V U hUV).hom.toAlgebra
+       letI : Algebra Γ(X, U.val) (X.residueField x) :=
+         ((X.residue x).hom.comp (X.presheaf.germ U.val x hxU).hom).toAlgebra
+       (1 : X.residueField x) ⊗ₜ[Γ(X, U.val)]
+         KaehlerDifferential.D Γ(S, V.val) Γ(X, U.val) a ≠ 0) := by
   obtain ⟨U₀, V, hU₀, hV, hxU₀, hU₀V, hs⟩ :=
     (InfinitesimalLifting.smoothAt_iff_exists_affine f x).mp hf
   have : IsAffine U₀.toScheme := hU₀
@@ -669,9 +669,9 @@ private theorem isSmoothAt_of_surjective_of_principal_ker
         (T := q.primeCompl) hle
       commutes' := by
         intro r
-        show (IsLocalization.map E f.toRingHom hle) (algebraMap R A r) = _
+        change (IsLocalization.map E f.toRingHom hle) (algebraMap R A r) = _
         rw [IsScalarTower.algebraMap_apply R B A, IsLocalization.map_eq]
-        show algebraMap C E (f (algebraMap R B r)) = _
+        change algebraMap C E (f (algebraMap R B r)) = _
         rw [f.commutes]
         exact (IsScalarTower.algebraMap_apply R C E r).symm }
   have hT : p.primeCompl.map f.toRingHom = q.primeCompl := by
@@ -686,7 +686,7 @@ private theorem isSmoothAt_of_surjective_of_principal_ker
     have : IsLocalization (p.primeCompl.map f.toRingHom) E := hT.symm ▸ inferInstance
     exact IsLocalization.map_surjective_of_surjective p.primeCompl A E hf
   have hKF : RingHom.ker F = Ideal.span {algebraMap B A a} := by
-    show RingHom.ker (IsLocalization.map E f.toRingHom
+    change RingHom.ker (IsLocalization.map E f.toRingHom
       (M := p.primeCompl) (T := q.primeCompl) hle) = _
     rw [IsLocalization.ker_map E f.toRingHom hT]
     change RingHom.ker f.toRingHom = Ideal.span {a} at hker
@@ -698,26 +698,26 @@ private theorem isSmoothAt_of_surjective_of_principal_ker
 theorem formallySmooth_stalkMap_of_principal_ker
     {Z X S : Scheme.{u}} (i : Z ⟶ X)
     (f : X ⟶ S) [Smooth f] (z : Z)
-    (U : X.affineOpens) (V : S.affineOpens) (hz : i z ∈ U.1)
-    (hUV : U.1 ≤ f ⁻¹ᵁ V.1) (hW : IsAffineOpen (i ⁻¹ᵁ U.1))
-    (hi : Function.Surjective (i.app U.1)) (a : Γ(X, U.1))
-    (hker : RingHom.ker (i.app U.1).hom = Ideal.span {a})
+    (U : X.affineOpens) (V : S.affineOpens) (hz : i z ∈ U.val)
+    (hUV : U.val ≤ f ⁻¹ᵁ V.val) (hW : IsAffineOpen (i ⁻¹ᵁ U.val))
+    (hi : Function.Surjective (i.app U.val)) (a : Γ(X, U.val))
+    (hker : RingHom.ker (i.app U.val).hom = Ideal.span {a})
     (hda : HasNonzeroRelativeDifferential f (i z)
-      ((X.presheaf.germ U.1 (i z) hz).hom a)) :
+      ((X.presheaf.germ U.val (i z) hz).hom a)) :
     ((i ≫ f).stalkMap z).hom.FormallySmooth := by
-  let W := i ⁻¹ᵁ U.1
+  let W := i ⁻¹ᵁ U.val
   have hzW : z ∈ W := hz
-  have hWV : W ≤ (i ≫ f) ⁻¹ᵁ V.1 := fun y hy => hUV hy
-  have hcomp : f.appLE V.1 U.1 hUV ≫ i.app U.1 =
-      (i ≫ f).appLE V.1 W hWV := by
+  have hWV : W ≤ (i ≫ f) ⁻¹ᵁ V.val := fun y hy => hUV hy
+  have hcomp : f.appLE V.val U.val hUV ≫ i.app U.val =
+      (i ≫ f).appLE V.val W hWV := by
     rw [i.app_eq_appLE, Scheme.Hom.appLE_comp_appLE]
-  let R := Γ(S, V.1)
-  let B := Γ(X, U.1)
+  let R := Γ(S, V.val)
+  let B := Γ(X, U.val)
   let C := Γ(Z, W)
   let A := X.presheaf.stalk (i z)
   let κ := X.residueField (i z)
-  let : Algebra R B := (f.appLE V.1 U.1 hUV).hom.toAlgebra
-  let : Algebra R C := ((i ≫ f).appLE V.1 W hWV).hom.toAlgebra
+  let : Algebra R B := (f.appLE V.val U.val hUV).hom.toAlgebra
+  let : Algebra R C := ((i ≫ f).appLE V.val W hWV).hom.toAlgebra
   let : Algebra B A := X.presheaf.algebra_section_stalk ⟨i z, hz⟩
   let : Algebra R A := ((algebraMap B A).comp (algebraMap R B)).toAlgebra
   have : IsScalarTower R B A := IsScalarTower.of_algebraMap_eq' rfl
@@ -725,21 +725,21 @@ theorem formallySmooth_stalkMap_of_principal_ker
   let : Algebra B κ := ((X.residue (i z)).hom.comp (algebraMap B A)).toAlgebra
   have : IsScalarTower B A κ := IsScalarTower.of_algebraMap_eq' rfl
   let φ : B →ₐ[R] C :=
-    { toRingHom := (i.app U.1).hom
+    { toRingHom := (i.app U.val).hom
       commutes' := fun r => ConcreteCategory.congr_hom hcomp r }
-  let p := (U.2.primeIdealOf ⟨i z, hz⟩).asIdeal
+  let p := (U.property.primeIdealOf ⟨i z, hz⟩).asIdeal
   let q := (hW.primeIdealOf ⟨z, hzW⟩).asIdeal
   have hpq : q.comap φ = p := by
     have hc := congrArg PrimeSpectrum.asIdeal
-      (IsAffineOpen.comap_primeIdealOf_appLE U.1 U.2 W hW le_rfl hzW)
-    show Ideal.comap (i.app U.1).hom q = p
-    change Ideal.comap (i.appLE U.1 W le_rfl).hom q = p at hc
-    rwa [show i.appLE U.1 W le_rfl = i.app U.1 from i.appLE_eq_app] at hc
-  have : Algebra.FinitePresentation R B := f.finitePresentation_appLE V.2 U.2 hUV
+      (IsAffineOpen.comap_primeIdealOf_appLE U.val U.property W hW le_rfl hzW)
+    change Ideal.comap (i.app U.val).hom q = p
+    change Ideal.comap (i.appLE U.val W le_rfl).hom q = p at hc
+    rwa [show i.appLE U.val W le_rfl = i.app U.val from i.appLE_eq_app] at hc
+  have : Algebra.FinitePresentation R B := f.finitePresentation_appLE V.property U.property hUV
   have : Algebra.IsSmoothAt R p := by
-    have : Algebra.Smooth R B := f.smooth_appLE V.2 U.2 hUV
+    have : Algebra.Smooth R B := f.smooth_appLE V.property U.property hUV
     infer_instance
-  have : IsLocalization.AtPrime A p := U.2.isLocalization_stalk ⟨i z, hz⟩
+  have : IsLocalization.AtPrime A p := U.property.isLocalization_stalk ⟨i z, hz⟩
   have : Algebra.IsSmoothAt R (q.comap φ) := by
     simpa only [hpq] using (inferInstance : Algebra.IsSmoothAt R p)
   have : IsLocalization.AtPrime A (q.comap φ) := by
@@ -749,7 +749,7 @@ theorem formallySmooth_stalkMap_of_principal_ker
     isSmoothAt_of_surjective_of_principal_ker (A := A) (κ := κ)
       φ hi a hker q
       (X.residue_surjective (i z)) hnonzero
-  exact (AlgebraicGeometry.formallySmooth_stalkMap_iff V.1 V.2 W hW hWV hzW).mpr hsm
+  exact (AlgebraicGeometry.formallySmooth_stalkMap_iff V.val V.property W hW hWV hzW).mpr hsm
 
 end Stacks.AlgebraicGeometry
 

@@ -98,26 +98,26 @@ private lemma small_nonzero_support_of_isColimit
       )
     }
   have hf (T : Set S) (i : S) :
-      s.ι.app ⟨i.1⟩ ≫ f T = if i ∈ T then s.ι.app ⟨i.1⟩ else 0 := by
+      s.ι.app ⟨i.val⟩ ≫ f T = if i ∈ T then s.ι.app ⟨i.val⟩ else 0 := by
     dsimp [f]
     rw [hs.fac]
-    simp [i.2]
-  have hι (i : S) : s.ι.app ⟨i.1⟩ ≠ 0 := by
+    simp [i.property]
+  have hι (i : S) : s.ι.app ⟨i.val⟩ ≠ 0 := by
     intro hz
     let t : Cocone K := {
-      pt := K.obj ⟨i.1⟩
-      ι := Discrete.natTrans (fun k => if hk : k.as = i.1 then
+      pt := K.obj ⟨i.val⟩
+      ι := Discrete.natTrans (fun k => if hk : k.as = i.val then
           eqToHom (congrArg K.obj (Discrete.ext hk)) else 0
       )
     }
-    have hid : s.ι.app ⟨i.1⟩ ≫ hs.desc t = 𝟙 (K.obj ⟨i.1⟩) := by
+    have hid : s.ι.app ⟨i.val⟩ ≫ hs.desc t = 𝟙 (K.obj ⟨i.val⟩) := by
       simp [t]
     rw [hz, zero_comp] at hid
-    exact i.2 ((IsZero.iff_id_eq_zero _).2 hid.symm)
+    exact i.property ((IsZero.iff_id_eq_zero _).2 hid.symm)
   have hinj : Function.Injective f := by
     intro T T' h
     ext i
-    have heq : s.ι.app ⟨i.1⟩ ≫ f T = s.ι.app ⟨i.1⟩ ≫ f T' := by rw [h]
+    have heq : s.ι.app ⟨i.val⟩ ≫ f T = s.ι.app ⟨i.val⟩ ≫ f T' := by rw [h]
     rw [hf, hf] at heq
     by_cases hiT : i ∈ T <;> by_cases hiT' : i ∈ T' <;> simp_all [hι i, (hι i).symm]
   have : Small.{q} (Set S) := small_of_injective hinj
@@ -408,10 +408,10 @@ instance isQC_isClosedUnderColimitsOfShape (J : Type j) :
   let : HasColimit K := ⟨s, p.isColimit⟩
   let S := {i : J // ¬ IsZero (K.obj (Discrete.mk i))}
   let KS : Discrete S ⥤ DMod.{w} O :=
-    Discrete.functor (fun i => K.obj (Discrete.mk i.1))
+    Discrete.functor (fun i => K.obj (Discrete.mk i.val))
   let cS : Cocone KS := {
     pt := X
-    ι := Discrete.natTrans (fun i => p.ι.app (Discrete.mk i.as.1))
+    ι := Discrete.natTrans (fun i => p.ι.app (Discrete.mk i.as.val))
   }
   let extendCocone (t : Cocone KS) : Cocone K := {
     pt := t.pt
@@ -421,8 +421,8 @@ instance isQC_isClosedUnderColimitsOfShape (J : Type j) :
   have hcS : IsColimit cS := by
     refine ⟨(fun t => p.isColimit.desc (extendCocone t)), ?_, ?_⟩
     · intro t i
-      have hfac := p.isColimit.fac (extendCocone t) (Discrete.mk i.as.1)
-      simpa [cS, extendCocone, i.as.2] using hfac
+      have hfac := p.isColimit.fac (extendCocone t) (Discrete.mk i.as.val)
+      simpa [cS, extendCocone, i.as.property] using hfac
     · intro t m hm
       apply p.isColimit.hom_ext
       intro i
@@ -467,7 +467,7 @@ instance isQC_isClosedUnderColimitsOfShape (J : Type j) :
   let : PreservesColimit KI G := by dsimp [G]; infer_instance
   have hcol : IsIso (η.app (colimit KI)) :=
     Stacks.DerivedCategoryComparisons.isIso_app_colimit_of_preserves F G η KI
-      (fun i => (p.prop_diag_obj (Discrete.mk (e.functor.obj i).as.1)) a)
+      (fun i => (p.prop_diag_obj (Discrete.mk (e.functor.obj i).as.val)) a)
   let eX : colimit KI ≅ X := hcI.coconePointUniqueUpToIso (colimit.isColimit KI) |>.symm
   have : IsIso (F.map eX.hom ≫ η.app X) := by
     rw [η.naturality eX.hom]

@@ -51,9 +51,9 @@ noncomputable def restrictedFibreIsoOfIso {X X' Y : (BigFppfOver B S hS)ᵒᵖ �
 spaces, the fibre of the base change `pullback.snd f g : X ×_Y Y' ⟶ Y'` over a field-valued
 point `p` of `Y'` is the fibre of `f` over the image of `p` in `Y`. -/
 noncomputable def fibreOverFieldValuedPointPullbackSndIso {X Y Y' : AlgebraicSpaces B S hS}
-    (f : X ⟶ Y) (g : Y' ⟶ Y) (p : FieldValuedPoint B S hS Y'.1) :
+    (f : X ⟶ Y) (g : Y' ⟶ Y) (p : FieldValuedPoint B S hS Y'.obj) :
     fibreOverFieldValuedPoint B S hS (pullback.snd f g).hom p ≅
-      fibreOverFieldValuedPoint B S hS f.hom (p.map B S hS Y'.1 g.hom) :=
+      fibreOverFieldValuedPoint B S hS f.hom (p.map B S hS Y'.obj g.hom) :=
   have h := AlgebraicSpaces.isPullback_hom B S hS (IsPullback.of_hasPullback f g)
   eqToIso (congrArg (fun φ => restrictedFibre B S hS φ p.contained ⟨p.toBase⟩ p.value)
       (h.isoPullback_hom_snd).symm) ≪≫

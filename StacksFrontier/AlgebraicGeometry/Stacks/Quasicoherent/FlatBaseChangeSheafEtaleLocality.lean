@@ -107,21 +107,21 @@ variable (E : BigEtaleSite.{u}) {U V : E.Scheme} (a : U ⟶ V) [Etale (E.inclusi
 structure sheaf of the small étale site of `U` at `T` and the structure sheaf of that of `V` at
 the composite `T ⟶ U ⟶ V` are the global functions on one scheme, so the map is the identity. -/
 noncomputable def etalePostcomposeStructureMap :
-    SmallEtale.structureSheaf E U.1 U.property ⟶
-      ((smallEtalePostcompose E V.1 V.property
+    SmallEtale.structureSheaf E U.obj U.property ⟶
+      ((smallEtalePostcompose E V.obj V.property
           (SmallEtale.ofEtaleHom E a)).sheafPushforwardContinuous
-        RingCat.{u} (SmallEtale.topology E U.1 U.property)
-          (SmallEtale.topology E V.1 V.property)).obj
-        (SmallEtale.structureSheaf E V.1 V.property) :=
+        RingCat.{u} (SmallEtale.topology E U.obj U.property)
+          (SmallEtale.topology E V.obj V.property)).obj
+        (SmallEtale.structureSheaf E V.obj V.property) :=
   ObjectProperty.homMk (𝟙 _)
 
 /-- The counit of the adjunction between composition with an étale morphism `a` and base change
 along `a`, at `W / V`, is the first projection of the fibre product `W ×_V U`. -/
 theorem smallEtalePostcomposeBaseChangeAdjunction_counit_app_hom_left
-    (W : SmallEtale E V.1 V.property) :
+    (W : SmallEtale E V.obj V.property) :
     ((smallEtalePostcomposeBaseChangeAdjunction E a).counit.app W).hom.left =
       pullback.fst W.obj.hom a := by
-  change ((BigEtaleOver.IsEtaleOver E V.1 V.property).ι.map
+  change ((BigEtaleOver.IsEtaleOver E V.obj V.property).ι.map
     ((smallEtalePostcomposeBaseChangeAdjunction E a).counit.app W)).left = _
   dsimp only [smallEtalePostcomposeBaseChangeAdjunction]
   rw [Adjunction.map_restrictFullyFaithful_counit_app]
@@ -131,9 +131,9 @@ theorem smallEtalePostcomposeBaseChangeAdjunction_counit_app_hom_left
 /-- The unit of the adjunction between composition with an étale morphism `a` and base change
 along `a`, at `T / U`, is a section of the first projection of `T ×_V U`. -/
 theorem smallEtalePostcomposeBaseChangeAdjunction_unit_app_hom_left_fst
-    (T : SmallEtale E U.1 U.property) :
+    (T : SmallEtale E U.obj U.property) :
     ((smallEtalePostcomposeBaseChangeAdjunction E a).unit.app T).hom.left ≫
-      pullback.fst ((smallEtalePostcompose E V.1 V.property (SmallEtale.ofEtaleHom E a)).obj
+      pullback.fst ((smallEtalePostcompose E V.obj V.property (SmallEtale.ofEtaleHom E a)).obj
         T).obj.hom a = 𝟙 _ := by
   rw [smallEtalePostcomposeBaseChangeAdjunction_unit_app]
   exact pullback.lift_fst _ _ _
@@ -153,7 +153,7 @@ global functions along the counit of the adjunction between composition with `a`
 along `a` is the structure map of `ε_a` followed by the identity. -/
 theorem whiskerRight_op_counit_etalePostcompose :
     Functor.whiskerRight (NatTrans.op (smallEtalePostcomposeBaseChangeAdjunction E a).counit)
-        (SmallEtale.structureSheaf E V.1 V.property).obj =
+        (SmallEtale.structureSheaf E V.obj V.property).obj =
       (SmallEtale.smallEtaleStructureMapRing E a).hom ≫
         (smallEtaleBaseChange E a).op.whiskerLeft (etalePostcomposeStructureMap E a).hom := by
   ext W : 2
@@ -170,14 +170,14 @@ followed by the structure map of `ε_a` at a composite and restriction along the
 identity, the unit being a section of the projection the structure map pulls back along. -/
 theorem etalePostcomposeStructureMap_comp_unit :
     (etalePostcomposeStructureMap E a).hom ≫
-      (smallEtalePostcompose E V.1 V.property (SmallEtale.ofEtaleHom E a)).op.whiskerLeft
+      (smallEtalePostcompose E V.obj V.property (SmallEtale.ofEtaleHom E a)).op.whiskerLeft
         (SmallEtale.smallEtaleStructureMapRing E a).hom ≫
       Functor.whiskerRight (NatTrans.op (smallEtalePostcomposeBaseChangeAdjunction E a).unit)
-        (SmallEtale.structureSheaf E U.1 U.property).obj = 𝟙 _ := by
+        (SmallEtale.structureSheaf E U.obj U.property).obj = 𝟙 _ := by
   ext T : 2
   induction T using Opposite.rec with | op T => ?_
   change 𝟙 _ ≫ (SmallEtale.smallEtaleStructureMapRing E a).hom.app (Opposite.op
-      ((smallEtalePostcompose E V.1 V.property (SmallEtale.ofEtaleHom E a)).obj T)) ≫
+      ((smallEtalePostcompose E V.obj V.property (SmallEtale.ofEtaleHom E a)).obj T)) ≫
       (forget₂ CommRingCat RingCat).map (Scheme.Γ.map (E.inclusion.map
         ((smallEtalePostcomposeBaseChangeAdjunction E a).unit.app T).hom.left).op) = 𝟙 _
   rw [smallEtaleStructureMapRing_hom_app, Category.id_comp]
@@ -189,8 +189,8 @@ theorem etalePostcomposeStructureMap_comp_unit :
 the small étale site of `V` to that of `U`: its value at `T / U` is the value at `T / V`. -/
 noncomputable abbrev etalePostcomposePushforward (E : BigEtaleSite.{u}) {U V : E.Scheme}
     (a : U ⟶ V) [Etale (E.inclusion.map a)] :
-    SheafOfModules.{m} (SmallEtale.structureSheaf E V.1 V.property) ⥤
-      SheafOfModules.{m} (SmallEtale.structureSheaf E U.1 U.property) :=
+    SheafOfModules.{m} (SmallEtale.structureSheaf E V.obj V.property) ⥤
+      SheafOfModules.{m} (SmallEtale.structureSheaf E U.obj U.property) :=
   haveI := isContinuous_smallEtalePostcompose_ofEtaleHom E a
   SheafOfModules.pushforward.{m} (etalePostcomposeStructureMap E a)
 
@@ -203,7 +203,7 @@ noncomputable def etalePostcomposePushforwardAdjunction :
       SheafOfModules.pushforward.{m} (SmallEtale.smallEtaleStructureMapRing E a) :=
   haveI := isContinuous_smallEtalePostcompose_ofEtaleHom E a
   haveI : (smallEtaleBaseChange E a).IsContinuous
-      (SmallEtale.topology E V.1 V.property) (SmallEtale.topology E U.1 U.property) :=
+      (SmallEtale.topology E V.obj V.property) (SmallEtale.topology E U.obj U.property) :=
     smallEtaleBaseChange_isContinuous E a
   SheafOfModules.pushforwardPushforwardAdj (smallEtalePostcomposeBaseChangeAdjunction E a)
     (etalePostcomposeStructureMap E a) (SmallEtale.smallEtaleStructureMapRing E a)
@@ -221,15 +221,15 @@ the component at `W` is a component of the restriction along `a i`;
 theorem isIso_of_forall_isIso_etalePostcomposePushforward_map {V : E.Scheme} {I : Type*}
     {U : I → E.Scheme} (a : ∀ i, U i ⟶ V) [∀ i, Etale (E.inclusion.map (a i))]
     (hsurj : ∀ t : E.inclusion.obj V, ∃ i, t ∈ Set.range (E.inclusion.map (a i)))
-    {M N : SheafOfModules.{m} (SmallEtale.structureSheaf E V.1 V.property)} (α : M ⟶ N)
+    {M N : SheafOfModules.{m} (SmallEtale.structureSheaf E V.obj V.property)} (α : M ⟶ N)
     (hα : ∀ i, IsIso ((etalePostcomposePushforward E (a i)).map α)) : IsIso α := by
-  let Y : I → SmallEtale E V.1 V.property := fun i => SmallEtale.ofEtaleHom E (a i)
-  have hY : (SmallEtale.topology E V.1 V.property).CoversTop Y := by
+  let Y : I → SmallEtale E V.obj V.property := fun i => SmallEtale.ofEtaleHom E (a i)
+  have hY : (SmallEtale.topology E V.obj V.property).CoversTop Y := by
     refine (GrothendieckTopology.coversTop_iff_of_isTerminal _ _
-      (SmallEtale.finalIsTerminal E V.1 V.property) Y).2 ?_
-    refine (SmallEtale.topology E V.1 V.property).superset_covering
+      (SmallEtale.finalIsTerminal E V.obj V.property) Y).2 ?_
+    refine (SmallEtale.topology E V.obj V.property).superset_covering
       (Sieve.ofArrows_le_ofObjects Y
-        (fun i => (SmallEtale.finalIsTerminal E V.1 V.property).from (Y i))) ?_
+        (fun i => (SmallEtale.finalIsTerminal E V.obj V.property).from (Y i))) ?_
     refine Stacks.EtaleCohomology.ofArrows_mem_topology E V.property Y _ fun t => ?_
     obtain ⟨i, s, hs⟩ := hsurj t
     exact ⟨i, s, by rwa [SmallEtale.toScheme_map_to_final]⟩
@@ -243,12 +243,12 @@ theorem isIso_of_forall_isIso_etalePostcomposePushforward_map {V : E.Scheme} {I 
       rw [hw]
       exact W.property
     exact MorphismProperty.of_postcomp (W := @Etale) (W' := @Etale) _ _ inferInstance this
-  let T : SmallEtale E (U i).1 (U i).property := ⟨Over.mk g.hom.left, hW⟩
-  have hobj : (smallEtalePostcompose E V.1 V.property (SmallEtale.ofEtaleHom E (a i))).obj T =
+  let T : SmallEtale E (U i).obj (U i).property := ⟨Over.mk g.hom.left, hW⟩
+  have hobj : (smallEtalePostcompose E V.obj V.property (SmallEtale.ofEtaleHom E (a i))).obj T =
       W := by
     obtain ⟨Wo, Wp⟩ := W
     have hw : g.hom.left ≫ a i = Wo.hom := Over.w g.hom
-    change (⟨Over.mk (g.hom.left ≫ a i), _⟩ : SmallEtale E V.1 V.property) = ⟨Wo, Wp⟩
+    change (⟨Over.mk (g.hom.left ≫ a i), _⟩ : SmallEtale E V.obj V.property) = ⟨Wo, Wp⟩
     congr 1
     rw [hw]
     rfl
@@ -281,8 +281,8 @@ restriction along the identification of the two successive base changes with the
 along the composite. -/
 theorem smallEtalePushforwardFactoredCompIsoUnivLE_hom_app_val_app {X Y Z : E.Scheme} (a : X ⟶ Y)
     (b : Y ⟶ Z) (c : X ⟶ Z) (hab : a ≫ b = c)
-    (G : SheafOfModules.{m} (SmallEtale.structureSheaf E X.1 X.property))
-    (W : (SmallEtale E Z.1 Z.property)ᵒᵖ)
+    (G : SheafOfModules.{m} (SmallEtale.structureSheaf E X.obj X.property))
+    (W : (SmallEtale E Z.obj Z.property)ᵒᵖ)
     (n : ((SheafOfModules.pushforward.{m} (SmallEtale.smallEtaleStructureMapRing E c)).obj
       G).val.obj W) :
     ((smallEtalePushforwardFactoredCompIsoUnivLE E a b c hab).hom.app G).val.app W n =
@@ -395,9 +395,9 @@ Three layers are peeled off: the transport along
 and the comparison `PresheafOfModules.pullbackCongrUniv` of the two pullbacks of presheaves of
 modules, which is the canonical comparison of two left adjoints of one functor. -/
 theorem sheafifiedPullbackComparisonAdjunctionUnivLE_homEquiv_val
-    (M : SheafOfModules.{m} (SmallEtale.structureSheaf E (p.obj y).left.1
+    (M : SheafOfModules.{m} (SmallEtale.structureSheaf E (p.obj y).left.obj
       (contains_base B E h S hS p y)))
-    (G : SheafOfModules.{m} (SmallEtale.structureSheaf E (p.obj x).left.1
+    (G : SheafOfModules.{m} (SmallEtale.structureSheaf E (p.obj x).left.obj
       (contains_base B E h S hS p x)))
     (t : (sheafifiedPullbackComparisonUnivLE B E h S hS p hp τ hτ φ).obj M ⟶ G) :
     ((sheafifiedPullbackComparisonAdjunctionUnivLE B E h S hS p hp τ hτ φ).homEquiv M G t).val =
@@ -434,9 +434,9 @@ attribute [local irreducible] AlgebraicGeometry.smallEtaleBaseChange CategoryThe
 morphism presented as the one the sheafification bijection produces from a morphism of presheaves
 of modules out of the Stacks 06WC pullback, which is how the sheaf comparison maps are built. -/
 theorem sheafifiedPullbackComparisonAdjunctionUnivLE_homEquiv_symm_val
-    (M : SheafOfModules.{m} (SmallEtale.structureSheaf E (p.obj y).left.1
+    (M : SheafOfModules.{m} (SmallEtale.structureSheaf E (p.obj y).left.obj
       (contains_base B E h S hS p y)))
-    (G : SheafOfModules.{m} (SmallEtale.structureSheaf E (p.obj x).left.1
+    (G : SheafOfModules.{m} (SmallEtale.structureSheaf E (p.obj x).left.obj
       (contains_base B E h S hS p x)))
     (w : (PresheafOfModules.pullback.{m}
       (smallEtaleStructureComparison B E h S hS p hp φ τ hτ)).obj M.val ⟶ G.val) :
@@ -459,7 +459,7 @@ theorem sheafifiedPullbackComparisonAdjunction_homEquiv_restrictSheafPullbackCom
     {x' x : 𝒳} (χ : x' ⟶ x)
     (F : SheafOfModules.{m} (ringStructureSheafCore B S hS p hp (etaleTopology B)
       (etaleTopology_le_topology B)))
-    (W : (SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x))ᵒᵖ)
+    (W : (SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x))ᵒᵖ)
     (n : ((restrictSheafToSmallEtale.{u, _, _, m} B E h S hS p hp x).obj F).val.obj W) :
     (((sheafifiedPullbackComparisonAdjunctionUnivLE B E h S hS p hp (etaleTopology B)
         (etaleTopology_le_topology B) χ).homEquiv _ _
@@ -556,7 +556,7 @@ are restrictions along one arrow of `𝒳`, by
 `AlgebraicGeometry.Stack.restrictionPushforwardComparison_app`. -/
 theorem restrictionPushforwardComparison_comp_app_smallEtale {x' x : 𝒳} (φ : x' ⟶ x)
     {A A' : Type*} [Category A] [Category A'] (F : 𝒳ᵒᵖ ⥤ A) (G : A ⥤ A')
-    (W : SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x)) :
+    (W : SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x)) :
     (restrictionPushforwardComparison B E h S hS p hp φ (F ⋙ G)).app (Opposite.op W) =
       G.map ((restrictionPushforwardComparison B E h S hS p hp φ F).app (Opposite.op W)) := by
   obtain ⟨φ', h1, h2⟩ := exists_restrictionComparisonLift B E h S hS p hp φ W
@@ -576,10 +576,10 @@ inverse-image comparison `AlgebraicGeometry.Stack.restrictionInverseImageCompari
 theorem bijective_restrictionPushforwardComparison_app_comp_map {x' x : 𝒳} (χ : x' ⟶ x)
     (hχ : Etale (B.inclusion.map (p.map χ).left))
     (F : Sheaf (associatedTopology B S hS p (etaleTopology B)) (Type (max (u + 1) t)))
-    (T : SmallEtale E (p.obj x').left.1 (contains_base B E h S hS p x')) :
+    (T : SmallEtale E (p.obj x').left.obj (contains_base B E h S hS p x')) :
     haveI := etale_smallEtaleBaseMorphism B E h S hS p χ hχ
     Function.Bijective ((restrictionPushforwardComparison B E h S hS p hp χ F.obj).app
-        (Opposite.op ((smallEtalePostcompose E (p.obj x).left.1 (contains_base B E h S hS p x)
+        (Opposite.op ((smallEtalePostcompose E (p.obj x).left.obj (contains_base B E h S hS p x)
           (SmallEtale.ofEtaleHom E (smallEtaleBaseMorphism B E h S hS p χ))).obj T)) ≫
       (restrictToSmallEtale B E h S hS p hp x' F.obj).map
         ((smallEtalePostcomposeBaseChangeAdjunction E
@@ -627,7 +627,7 @@ theorem isIso_of_forall_isIso_sheafifiedPullbackComparison_map [UnivLE.{u, m}] {
     {y : I → 𝒳} (χ : ∀ i, y i ⟶ x) (hetale : ∀ i, Etale (B.inclusion.map (p.map (χ i)).left))
     (hcov : ∀ t : B.inclusion.obj (p.obj x).left,
       ∃ i, t ∈ Set.range (B.inclusion.map (p.map (χ i)).left))
-    {M N : SheafOfModules.{m} (SmallEtale.structureSheaf E (p.obj x).left.1
+    {M N : SheafOfModules.{m} (SmallEtale.structureSheaf E (p.obj x).left.obj
       (contains_base B E h S hS p x))} (α : M ⟶ N)
     (hα : ∀ i, IsIso ((sheafifiedPullbackComparisonUnivLE B E h S hS p hp (etaleTopology B)
       (etaleTopology_le_topology B) (χ i)).map α)) : IsIso α := by
@@ -673,7 +673,7 @@ theorem isIso_restrictSheafPullbackComparison_of_etale [UnivLE.{u, m}] {x' x : �
     ⟨F.val.presheaf ⋙ forget AddCommGrpCat.{m} ⋙ uliftFunctor.{u + 1, m},
       Presheaf.isSheaf_comp_of_isSheaf _ _ uliftFunctor
         (Presheaf.isSheaf_comp_of_isSheaf _ F.val.presheaf (forget AddCommGrpCat) F.isSheaf)⟩
-  let W := Opposite.op ((smallEtalePostcompose E (p.obj x).left.1 (contains_base B E h S hS p x)
+  let W := Opposite.op ((smallEtalePostcompose E (p.obj x).left.obj (contains_base B E h S hS p x)
     (SmallEtale.ofEtaleHom E a)).obj T'.unop)
   let u' := ((smallEtalePostcomposeBaseChangeAdjunction E a).unit.app T'.unop).op
   have key : ∀ n, (((adjP.homEquiv M G).symm g).val.app T') n =

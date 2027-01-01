@@ -61,6 +61,17 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 local notation "𝐓" => BigFppfOver.toScheme B S hS
 
+/-- Pullbacks of presheaves on `BigFppfOver B S hS`, given directly: instance search for them
+times out under Lean v4.35.0. -/
+local instance (priority := high) hasPullbacks_presheaf_spaceBaseChangePreimage :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  Limits.functorCategoryHasLimitsOfShape
+
+local instance (priority := high) hasPullback_presheaf_spaceBaseChangePreimage
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  (hasPullbacks_presheaf_spaceBaseChangePreimage B S hS).has_limit _
+
 /-! ### The represented case -/
 
 /-- **Stacks 05KL on represented algebraic spaces.** Let `α : U ⟶ V` and `β : V' ⟶ V` be
@@ -138,9 +149,9 @@ variable {X Y X' Y' : AlgebraicSpaces B S hS} {f : X ⟶ Y} {g : Y' ⟶ Y} {f' :
 /-- The relative weak assassin of `(g')^*F` along `f'` is contained in the inverse image under
 `|g'|` of the relative weak assassin of `F` along `f`, for an arbitrary base change. -/
 theorem relativeWeaklyAssociatedPoints_modulePullback_subset_preimage
-    (sq : IsPullback g'.hom f'.hom f.hom g.hom) (F : Modules.{u, u} B S hS X.1 X.2) :
+    (sq : IsPullback g'.hom f'.hom f.hom g.hom) (F : Modules.{u, u} B S hS X.obj X.property) :
     relativeWeaklyAssociatedPoints B S hS f' ((modulePullback B S hS g').obj F) ⊆
-      pointsMap B S hS X'.1 g'.hom ⁻¹' relativeWeaklyAssociatedPoints B S hS f F :=
+      pointsMap B S hS X'.obj g'.hom ⁻¹' relativeWeaklyAssociatedPoints B S hS f F :=
   fun _ hx' ↦ isRelativeWeaklyAssociatedPoint_of_baseChange B S hS sq F hx'
 
 /-! ### The reverse implication -/
@@ -149,11 +160,11 @@ theorem relativeWeaklyAssociatedPoints_modulePullback_subset_preimage
 of `|f'|(x')` lying above `|g'|(x')` is weakly associated to the restriction of `F`, then `x'`
 lies in the relative weak assassin of `(g')^*F` along `f'`. -/
 theorem isRelativeWeaklyAssociatedPoint_baseChange_of_fibreEvery
-    (sq : IsPullback g'.hom f'.hom f.hom g.hom) (F : Modules.{u, u} B S hS X.1 X.2)
-    (q : FieldValuedPoint B S hS Y'.1) {x' : points B S hS X'.1}
-    (hq : q.class B S hS Y'.1 = pointsMap B S hS X'.1 f'.hom x')
+    (sq : IsPullback g'.hom f'.hom f.hom g.hom) (F : Modules.{u, u} B S hS X.obj X.property)
+    (q : FieldValuedPoint B S hS Y'.obj) {x' : points B S hS X'.obj}
+    (hq : q.class B S hS Y'.obj = pointsMap B S hS X'.obj f'.hom x')
     (h : IsWeaklyAssociatedOnFibreEvery B S hS f F
-      (FieldValuedPoint.map B S hS Y'.1 g.hom q) (pointsMap B S hS X'.1 g'.hom x')) :
+      (FieldValuedPoint.map B S hS Y'.obj g.hom q) (pointsMap B S hS X'.obj g'.hom x')) :
     IsRelativeWeaklyAssociatedPoint B S hS f' ((modulePullback B S hS g').obj F) x' := by
   obtain ⟨θ, hθ⟩ := exists_point_fibre_of_pointsMap_eq_class B S hS f' hq
   refine ⟨q, hq, θ, hθ, (isWeaklyAssociatedPoint_baseChangeFibre_iff B S hS sq q F θ).2 (h _ ?_)⟩
@@ -170,27 +181,27 @@ commuting square of étale scheme charts `V' ⟶ Y'`, `V ⟶ Y` over `g`, with m
 `β : V' ⟶ V`, every residue field extension of `β` is algebraic. Then a point of `X'` whose
 image in `X` lies in `WeakAss_{X/Y}(F)` lies in `WeakAss_{X'/Y'}((g')^*F)`. -/
 theorem isRelativeWeaklyAssociatedPoint_baseChange_of_isAlgebraic_charts
-    (sq : IsPullback g'.hom f'.hom f.hom g.hom) (F : Modules.{u, u} B S hS X.1 X.2)
+    (sq : IsPullback g'.hom f'.hom f.hom g.hom) (F : Modules.{u, u} B S hS X.obj X.property)
     [F.IsQuasicoherentOnSite] (f_lft : IsLocallyOfFiniteType B S hS f.hom)
-    (alg : ∀ (V' V : BigFppfOver B S hS) (a : yoneda.obj V' ⟶ Y'.1) (b : yoneda.obj V ⟶ Y.1)
+    (alg : ∀ (V' V : BigFppfOver B S hS) (a : yoneda.obj V' ⟶ Y'.obj) (b : yoneda.obj V ⟶ Y.obj)
       (β : V' ⟶ V),
       (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u}) 𝐓).presheaf a →
       (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u}) 𝐓).presheaf b →
       yoneda.map β ≫ b = a ≫ g.hom → ∀ v' : 𝐓.obj V',
         letI := ((𝐓.map β).residueFieldMap v').hom.toAlgebra
         Algebra.IsAlgebraic ((𝐓.obj V).residueField (𝐓.map β v')) ((𝐓.obj V').residueField v'))
-    {x' : points B S hS X'.1}
-    (hx : IsRelativeWeaklyAssociatedPoint B S hS f F (pointsMap B S hS X'.1 g'.hom x')) :
+    {x' : points B S hS X'.obj}
+    (hx : IsRelativeWeaklyAssociatedPoint B S hS f F (pointsMap B S hS X'.obj g'.hom x')) :
     IsRelativeWeaklyAssociatedPoint B S hS f' ((modulePullback B S hS g').obj F) x' := by
   have hF : F.IsQuasicoherentOnSite := inferInstance
   have sqA : IsPullback g' f' f g := isPullback_of_isPullback_hom B S hS sq
-  obtain ⟨V, b, b_surj, b_et⟩ := Y.2.exists_atlas
+  obtain ⟨V, b, b_surj, b_et⟩ := Y.property.exists_atlas
   let ψ : schemeSpace V ⟶ Y := ObjectProperty.homMk b
   have ψ_et : IsEtale B S hS ψ.hom := (isEtale_iff_presheaf_of_yoneda B S hS b).2 b_et
   have ψ_surj : Function.Surjective (pointsMap B S hS (yoneda.obj V) b) :=
-    (surjective_iff_surjective_pointsMap B S hS Y.1 Y.2 V b).1 b_surj
+    (surjective_iff_surjective_pointsMap B S hS Y.obj Y.property V b).1 b_surj
   let XV : AlgebraicSpaces B S hS := ⟨pullback f.hom ψ.hom,
-    isAlgebraicSpace_pullback B S hS f.hom ψ.hom X.2 (schemeSpace V).2 Y.2⟩
+    isAlgebraicSpace_pullback B S hS f.hom ψ.hom X.property (schemeSpace V).property Y.property⟩
   let prX : XV ⟶ X := ObjectProperty.homMk (pullback.fst f.hom ψ.hom)
   let fV : XV ⟶ schemeSpace V := ObjectProperty.homMk (pullback.snd f.hom ψ.hom)
   have sqX : IsPullback prX fV f ψ :=
@@ -199,7 +210,7 @@ theorem isRelativeWeaklyAssociatedPoint_baseChange_of_isAlgebraic_charts
     isEtale_of_isPullback B S hS fV prX ψ f sqX.flip ψ_et
   obtain ⟨U, φ, α, φ_et, φ_surj, hφα⟩ := exists_etale_surjective_schemeSpace_chart B S hS V fV
   let Y'V : AlgebraicSpaces B S hS := ⟨pullback g.hom ψ.hom,
-    isAlgebraicSpace_pullback B S hS g.hom ψ.hom Y'.2 (schemeSpace V).2 Y.2⟩
+    isAlgebraicSpace_pullback B S hS g.hom ψ.hom Y'.property (schemeSpace V).property Y.property⟩
   let prY : Y'V ⟶ Y' := ObjectProperty.homMk (pullback.fst g.hom ψ.hom)
   let gV : Y'V ⟶ schemeSpace V := ObjectProperty.homMk (pullback.snd g.hom ψ.hom)
   have sqY : IsPullback prY gV g ψ :=
@@ -212,8 +223,9 @@ theorem isRelativeWeaklyAssociatedPoint_baseChange_of_isAlgebraic_charts
   have he' : schemeSpaceMap β ≫ ψ = e' ≫ g := by
     rw [← hφ'β, Category.assoc, Category.assoc, sqY.w]
   let X'' : AlgebraicSpaces B S hS := ⟨pullback fV.hom (schemeSpaceMap β).hom,
-    isAlgebraicSpace_pullback B S hS fV.hom (schemeSpaceMap β).hom XV.2 (schemeSpace V').2
-      (schemeSpace V).2⟩
+    isAlgebraicSpace_pullback B S hS fV.hom (schemeSpaceMap β).hom XV.property
+        (schemeSpace V').property
+      (schemeSpace V).property⟩
   let p₁ : X'' ⟶ XV := ObjectProperty.homMk (pullback.fst fV.hom (schemeSpaceMap β).hom)
   let p₂ : X'' ⟶ schemeSpace V' :=
     ObjectProperty.homMk (pullback.snd fV.hom (schemeSpaceMap β).hom)
@@ -238,17 +250,17 @@ theorem isRelativeWeaklyAssociatedPoint_baseChange_of_isAlgebraic_charts
   have ρ₂_et : IsEtale B S hS ρ₂.hom := isEtale_of_isPullback B S hS p₂ ρ₂ e' f' sq₂.flip e'_et
   let ρ := ρ₁ ≫ ρ₂
   have ρ_et : IsEtale B S hS ρ.hom := isEtale_comp B S hS ρ₁_et ρ₂_et
-  obtain ⟨v, hv⟩ := ψ_surj (pointsMap B S hS Y'.1 g.hom (pointsMap B S hS X'.1 f'.hom x'))
+  obtain ⟨v, hv⟩ := ψ_surj (pointsMap B S hS Y'.obj g.hom (pointsMap B S hS X'.obj f'.hom x'))
   obtain ⟨z, hz, -⟩ := exists_point_of_isPullback B S hS sqY
-    (pointsMap B S hS X'.1 f'.hom x') v hv.symm
+    (pointsMap B S hS X'.obj f'.hom x') v hv.symm
   obtain ⟨v', hv'⟩ := φ'_surj z
   obtain ⟨x'', hx''ρ, hx''p⟩ := exists_point_of_isPullback B S hS sq₂ x' v' (by
-    show _ = pointsMap B S hS _ (φ'.hom ≫ prY.hom) v'
+    change _ = pointsMap B S hS _ (φ'.hom ≫ prY.hom) v'
     rw [pointsMap_comp, Function.comp_apply, hv', hz])
-  obtain ⟨u, hu⟩ := φ_surj (pointsMap B S hS X''.1 p₁.hom x'')
+  obtain ⟨u, hu⟩ := φ_surj (pointsMap B S hS X''.obj p₁.hom x'')
   obtain ⟨w, hwu, hwx⟩ := exists_point_of_isPullback B S hS sq₁ u x'' hu
   have hρw : pointsMap B S hS _ ρ.hom w = x' := by
-    show pointsMap B S hS _ (ρ₁.hom ≫ ρ₂.hom) w = x'
+    change pointsMap B S hS _ (ρ₁.hom ≫ ρ₂.hom) w = x'
     rw [pointsMap_comp, Function.comp_apply, hwx, hx''ρ]
   let ι : schemeSpace U ⟶ X := φ ≫ prX
   have ι_et : IsEtale B S hS ι.hom := isEtale_comp B S hS φ_et prX_et
@@ -259,12 +271,12 @@ theorem isRelativeWeaklyAssociatedPoint_baseChange_of_isAlgebraic_charts
   have hρ₂fst : ρ₂ ≫ g' = p₁ ≫ prX := sqA.lift_fst _ _ _
   have hρ₂snd : ρ₂ ≫ f' = p₂ ≫ e' := sqA.lift_snd _ _ _
   have hfstι : schemeSpaceMap (pullback.fst α β) ≫ ι = ρ ≫ g' := by
-    show _ = ρ₁ ≫ ρ₂ ≫ g'
+    change _ = ρ₁ ≫ ρ₂ ≫ g'
     rw [hρ₂fst, reassoc_of% hρ₁fst]
   have hsnde : schemeSpaceMap (pullback.snd α β) ≫ e' = ρ ≫ f' := by
-    show _ = ρ₁ ≫ ρ₂ ≫ f'
+    change _ = ρ₁ ≫ ρ₂ ≫ f'
     rw [hρ₂snd, reassoc_of% hρ₁snd]
-  have hιu : pointsMap B S hS _ ι.hom u = pointsMap B S hS X'.1 g'.hom x' := by
+  have hιu : pointsMap B S hS _ ι.hom u = pointsMap B S hS X'.obj g'.hom x' := by
     have key := congrArg (fun k : schemeSpace (pullback α β) ⟶ X ↦
       pointsMap B S hS _ k.hom w) hfstι
     change pointsMap B S hS _ ((schemeSpaceMap (pullback.fst α β)).hom ≫ ι.hom) w =
@@ -307,9 +319,9 @@ theorem isRelativeWeaklyAssociatedPoint_baseChange_of_isAlgebraic_charts
 `isRelativeWeaklyAssociatedPoint_baseChange_of_isAlgebraic_charts`, the relative weak assassin of
 `(g')^*F` along `f'` is the inverse image under `|g'|` of that of `F` along `f`. -/
 private theorem relativeWeaklyAssociatedPoints_modulePullback_eq_preimage_of_isAlgebraic_charts
-    (sq : IsPullback g'.hom f'.hom f.hom g.hom) (F : Modules.{u, u} B S hS X.1 X.2)
+    (sq : IsPullback g'.hom f'.hom f.hom g.hom) (F : Modules.{u, u} B S hS X.obj X.property)
     [F.IsQuasicoherentOnSite] (f_lft : IsLocallyOfFiniteType B S hS f.hom)
-    (alg : ∀ (V' V : BigFppfOver B S hS) (a : yoneda.obj V' ⟶ Y'.1) (b : yoneda.obj V ⟶ Y.1)
+    (alg : ∀ (V' V : BigFppfOver B S hS) (a : yoneda.obj V' ⟶ Y'.obj) (b : yoneda.obj V ⟶ Y.obj)
       (β : V' ⟶ V),
       (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u}) 𝐓).presheaf a →
       (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u}) 𝐓).presheaf b →
@@ -317,7 +329,7 @@ private theorem relativeWeaklyAssociatedPoints_modulePullback_eq_preimage_of_isA
         letI := ((𝐓.map β).residueFieldMap v').hom.toAlgebra
         Algebra.IsAlgebraic ((𝐓.obj V).residueField (𝐓.map β v')) ((𝐓.obj V').residueField v')) :
     relativeWeaklyAssociatedPoints B S hS f' ((modulePullback B S hS g').obj F) =
-      pointsMap B S hS X'.1 g'.hom ⁻¹' relativeWeaklyAssociatedPoints B S hS f F :=
+      pointsMap B S hS X'.obj g'.hom ⁻¹' relativeWeaklyAssociatedPoints B S hS f F :=
   Set.Subset.antisymm
     (relativeWeaklyAssociatedPoints_modulePullback_subset_preimage B S hS sq F) fun _ hx' ↦
     isRelativeWeaklyAssociatedPoint_baseChange_of_isAlgebraic_charts B S hS sq F f_lft alg hx'
@@ -338,11 +350,11 @@ transcendence degree of `y'/g(y')` is `0` (Stacks 04NM). Then the relative weak 
 `WeakAss_{X'/Y'}(F')` of Stacks 0CV0 is the inverse image of `WeakAss_{X/Y}(F)` under `|g'|`. -/
 @[stacks 0CV3]
 theorem relativeWeaklyAssociatedPoints_modulePullback_eq_preimage
-    (sq : IsPullback g'.hom f'.hom f.hom g.hom) (F : Modules.{u, u} B S hS X.1 X.2)
+    (sq : IsPullback g'.hom f'.hom f.hom g.hom) (F : Modules.{u, u} B S hS X.obj X.property)
     [F.IsQuasicoherentOnSite] (f_lft : IsLocallyOfFiniteType B S hS f.hom)
-    (g_trdeg : ∀ y' : points B S hS Y'.1, HasTranscendenceDegreeAt B S hS g.hom y' 0) :
+    (g_trdeg : ∀ y' : points B S hS Y'.obj, HasTranscendenceDegreeAt B S hS g.hom y' 0) :
     relativeWeaklyAssociatedPoints B S hS f' ((modulePullback B S hS g').obj F) =
-      pointsMap B S hS X'.1 g'.hom ⁻¹' relativeWeaklyAssociatedPoints B S hS f F := by
+      pointsMap B S hS X'.obj g'.hom ⁻¹' relativeWeaklyAssociatedPoints B S hS f F := by
   refine relativeWeaklyAssociatedPoints_modulePullback_eq_preimage_of_isAlgebraic_charts B S hS
     sq F f_lft fun V' V a b β a_et b_et comm v' ↦ ?_
   let c : EtaleChartAtPoint B S hS g.hom (pointsMap B S hS (yoneda.obj V') a
@@ -369,11 +381,11 @@ spaces over `S` with `f` locally of finite type and `g` locally quasi-finite, an
 quasi-coherent `𝒪_X`-module `F`, the relative weak assassin of `(g')^*F` along `f'` is the inverse
 image under `|g'|` of the relative weak assassin of `F` along `f`. -/
 theorem relativeWeaklyAssociatedPoints_modulePullback_eq_preimage_of_isLocallyQuasiFinite
-    (sq : IsPullback g'.hom f'.hom f.hom g.hom) (F : Modules.{u, u} B S hS X.1 X.2)
+    (sq : IsPullback g'.hom f'.hom f.hom g.hom) (F : Modules.{u, u} B S hS X.obj X.property)
     [F.IsQuasicoherentOnSite] (f_lft : IsLocallyOfFiniteType B S hS f.hom)
     (g_lqf : IsLocallyQuasiFinite B S hS g.hom) :
     relativeWeaklyAssociatedPoints B S hS f' ((modulePullback B S hS g').obj F) =
-      pointsMap B S hS X'.1 g'.hom ⁻¹' relativeWeaklyAssociatedPoints B S hS f F := by
+      pointsMap B S hS X'.obj g'.hom ⁻¹' relativeWeaklyAssociatedPoints B S hS f F := by
   refine relativeWeaklyAssociatedPoints_modulePullback_eq_preimage_of_isAlgebraic_charts B S hS
     sq F f_lft fun V' V a b β a_et b_et comm v' ↦ ?_
   obtain ⟨-, hqf⟩ := g_lqf V' V a b β a_et b_et comm

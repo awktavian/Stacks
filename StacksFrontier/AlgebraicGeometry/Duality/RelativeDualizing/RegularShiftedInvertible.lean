@@ -239,7 +239,7 @@ def derivedStalkSingleShiftIso (L : X.Modules) [Stacks.Ample.IsInvertibleModule 
     (derivedStalkFunctor x).obj (((DerivedCategory.singleFunctor X.Modules 0).obj L)⟦m⟧) ≅
       ((DerivedCategory.singleFunctor (ModuleCat.{u} (X.presheaf.stalk x)) 0).obj
         (ModuleCat.of (X.presheaf.stalk x) (X.presheaf.stalk x)))⟦m⟧ :=
-  haveI : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L := ‹_›
+  haveI : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L := ‹_›
   ((Stacks.ModuleSkyscraper.modulesStalkFunctor X x).mapDerivedCategory.commShiftIso m).app _ ≪≫
     (shiftFunctor _ m).mapIso
       (((Stacks.ModuleSkyscraper.modulesStalkFunctor X x).mapDerivedCategorySingleFunctor

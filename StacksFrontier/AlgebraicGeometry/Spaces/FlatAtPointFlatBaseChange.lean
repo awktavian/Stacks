@@ -66,6 +66,13 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out without
+this shortcut). -/
+private instance (priority := high) hasPullback_presheaf_FlatAtPointFlatBaseChange
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    Limits.HasLimit (Limits.cospan f g) :=
+  Limits.HasLimitsOfShape.has_limit _
+
 /-- **Flatness at a point is invariant under flat base change.** In a cartesian square of
 algebraic spaces over `S` whose base morphism `g` is flat, the base change `f'` is flat at a
 point `x'` of its source exactly when `f` is flat at the image of `x'`.
@@ -76,8 +83,8 @@ points of a cartesian square of schemes whose base morphism, a chart of `g`, is 
 theorem isFlatAt_iff_of_isPullback_of_isFlat
     {X₁ X₀ Y₁ Y₀ : AlgebraicSpaces B S hS} {g' : X₁ ⟶ X₀} {f' : X₁ ⟶ Y₁} {f : X₀ ⟶ Y₀}
     {g : Y₁ ⟶ Y₀} (sq : IsPullback g' f' f g) (hg : IsFlat B S hS g.hom)
-    (x' : points B S hS X₁.1) :
-    IsFlatAt B S hS f'.hom x' ↔ IsFlatAt B S hS f.hom (pointsMap B S hS X₁.1 g'.hom x') := by
+    (x' : points B S hS X₁.obj) :
+    IsFlatAt B S hS f'.hom x' ↔ IsFlatAt B S hS f.hom (pointsMap B S hS X₁.obj g'.hom x') := by
   classical
   have _ : (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
@@ -92,7 +99,7 @@ theorem isFlatAt_iff_of_isPullback_of_isFlat
     exists_compatible_etale_charts B S hS f g
   let eAs : X₁ ≅ AlgebraicSpaces.fiberProduct B S hS f g :=
     sq.isoIsPullback _ _ (AlgebraicSpaces.isPullback_fiberProduct B S hS f g)
-  let e : X₁.1 ≅ Limits.pullback f.hom g.hom :=
+  let e : X₁.obj ≅ Limits.pullback f.hom g.hom :=
     { hom := eAs.hom.hom
       inv := eAs.inv.hom
       hom_inv_id := congrArg (fun k => k.hom) eAs.hom_inv_id
@@ -112,12 +119,12 @@ theorem isFlatAt_iff_of_isPullback_of_isFlat
   obtain ⟨z, hz⟩ :=
     (surjective_iff_surjective_pointsMap B S hS (Limits.pullback f.hom g.hom)
       (isAlgebraicSpace_pullback B S hS f.hom g.hom X₀.property Y₁.property Y₀.property)
-      U' c).mp hcSurj (pointsMap B S hS X₁.1 e.hom x')
+      U' c).mp hcSurj (pointsMap B S hS X₁.obj e.hom x')
   obtain ⟨r, rfl⟩ := Quot.exists_rep z
   have hz' : pointsMap B S hS (yoneda.obj U') c (r.class B S hS (yoneda.obj U')) =
-      pointsMap B S hS X₁.1 e.hom x' := hz
+      pointsMap B S hS X₁.obj e.hom x' := hz
   let chartF : EtaleChartAtPoint B S hS f.hom
-      (pointsMap B S hS X₁.1 g'.hom x') :=
+      (pointsMap B S hS X₁.obj g'.hom x') :=
     { U := U
       V := V
       a := a ≫ Limits.pullback.snd v f.hom
@@ -143,9 +150,9 @@ theorem isFlatAt_iff_of_isPullback_of_isFlat
               (pointsMap B S hS (yoneda.obj U') c
                 (r.class B S hS (yoneda.obj U'))) := rfl
         have h₃ : pointsMap B S hS (Limits.pullback f.hom g.hom)
-            (Limits.pullback.fst f.hom g.hom) (pointsMap B S hS X₁.1 e.hom x') =
-            pointsMap B S hS X₁.1 (e.hom ≫ Limits.pullback.fst f.hom g.hom) x' :=
-          (congrFun (pointsMap_comp B S hS X₁.1 e.hom
+            (Limits.pullback.fst f.hom g.hom) (pointsMap B S hS X₁.obj e.hom x') =
+            pointsMap B S hS X₁.obj (e.hom ≫ Limits.pullback.fst f.hom g.hom) x' :=
+          (congrFun (pointsMap_comp B S hS X₁.obj e.hom
             (Limits.pullback.fst f.hom g.hom)) x').symm
         rw [h₁, ← hcX, h₂, hz', h₃, heFst] }
   let chartF' : EtaleChartAtPoint B S hS f'.hom x' :=
@@ -168,13 +175,13 @@ theorem isFlatAt_iff_of_isPullback_of_isFlat
               (pointsMap B S hS (yoneda.obj U') c
                 (r.class B S hS (yoneda.obj U'))) := rfl
         have h₂ : pointsMap B S hS (Limits.pullback f.hom g.hom) e.inv
-            (pointsMap B S hS X₁.1 e.hom x') =
-            pointsMap B S hS X₁.1 (e.hom ≫ e.inv) x' :=
-          (congrFun (pointsMap_comp B S hS X₁.1 e.hom e.inv) x').symm
+            (pointsMap B S hS X₁.obj e.hom x') =
+            pointsMap B S hS X₁.obj (e.hom ≫ e.inv) x' :=
+          (congrFun (pointsMap_comp B S hS X₁.obj e.hom e.inv) x').symm
         rw [h₁, hz', h₂, e.hom_inv_id, pointsMap_id, id_eq] }
   have hsource : chartF.sourcePoint B S hS =
       (BigFppfOver.toScheme B S hS).map pU (chartF'.sourcePoint B S hS) := by
-    show ((BigFppfOver.toScheme B S hS).map (r.value ≫ pU))
+    change ((BigFppfOver.toScheme B S hS).map (r.value ≫ pU))
         (IsLocalRing.closedPoint r.carrier) =
       (BigFppfOver.toScheme B S hS).map pU
         (((BigFppfOver.toScheme B S hS).map r.value) (IsLocalRing.closedPoint r.carrier))

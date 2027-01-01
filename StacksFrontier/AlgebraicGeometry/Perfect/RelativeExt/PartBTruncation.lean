@@ -25,6 +25,10 @@ For a scheme `X` and a morphism `g : A ⟶ B` of `D(𝒪_X)` (at the standard mo
 * `Stacks.Cohomology.RelativeExt.qcohDerived_truncGE`
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated AlgebraicGeometry

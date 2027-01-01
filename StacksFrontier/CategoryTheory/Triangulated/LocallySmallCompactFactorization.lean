@@ -75,8 +75,8 @@ theorem exists_fac_triangEnvelope_of_localizingClosure_of_locallySmall {ι : Typ
   obtain ⟨D, _, _, _, _, _, _, e, _, _, _, _, _, _, hD⟩ :=
     exists_triangulatedEquivalence_of_locallySmall.{w} T
   have := hD inferInstance
-  have : HasCoproducts.{w} D := fun (J : Type w) =>
-    Adjunction.hasColimitsOfShape_of_equivalence (J := Discrete J) e.inverse
+  have : HasCoproducts.{w} D := ⟨fun (J : Type w) =>
+    Adjunction.hasColimitsOfShape_of_equivalence (J := Discrete J) e.inverse⟩
   have : LocallySmall.{w} D := inferInstance
   let Ks : ι → D := fun i => e.functor.obj (K i)
   have : ∀ i, IsCompactObject.{w} (Ks i) := fun i =>
@@ -183,7 +183,7 @@ theorem exists_distTriang_comp_eq_zero_of_isZero_of_locallySmall (G : T)
   have hZL : IsZero (L.obj Z) := by
     have hσ : (ofObj G').localizingClosure.{w} (∐ fun i : s ↦ G' i) :=
       (ofObj G').localizingClosure.{w}.prop_of_isColimit
-        (coproductIsCoproduct (fun i : s ↦ G' i)) fun j => le_localizingClosure _ _ ⟨j.as.1⟩
+        (coproductIsCoproduct (fun i : s ↦ G' i)) fun j => le_localizingClosure _ _ ⟨j.as.val⟩
     have hle : (ObjectProperty.singleton (∐ fun i : s ↦ G' i)).localizingClosure.{w} ≤
         (ofObj G').localizingClosure.{w} :=
       localizingClosure_le (by rwa [singleton_le_iff])

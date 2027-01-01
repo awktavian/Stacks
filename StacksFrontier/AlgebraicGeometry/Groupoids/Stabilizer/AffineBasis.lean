@@ -203,13 +203,13 @@ private theorem basis_over_eqLocus_of_groupoid_bases
   have hli : LinearIndependent C x := by
     apply (linearIndependent_iff').2
     intro F g hsum i hi
-    have hst' (z : C) : t z.1 = s z.1 := z.property.symm
-    have hCA (z : C) : (algebraMap C A) z = z.1 := rfl
-    have hsumB : ∑ j ∈ F, (g j).1 • bB j = 0 := by
+    have hst' (z : C) : t z.val = s z.val := z.property.symm
+    have hCA (z : C) : (algebraMap C A) z = z.val := rfl
+    have hsumB : ∑ j ∈ F, (g j).val • bB j = 0 := by
       simpa [map_sum, hbB, Algebra.smul_def, RingHom.algebraMap_toAlgebra,
         hCA, hst', mul_comm, C] using congrArg t hsum
     exact Subtype.ext ((linearIndependent_iff').mp bB.linearIndependent F
-      (fun j => (g j).1) hsumB i hi)
+      (fun j => (g j).val) hsumB i hi)
   have hsp : ⊤ ≤ Submodule.span C (Set.range x) := by
     intro a _
     let v := bB.repr (t a)

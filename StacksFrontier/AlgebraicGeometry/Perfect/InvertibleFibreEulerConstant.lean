@@ -80,14 +80,14 @@ family over a connected base.** For `p : F ⟶ S` proper, flat and locally of fi
 cartesian squares; the fields are arbitrary) have the same `χ(F_x, ℋ|_{F_x})`. -/
 theorem eulerSum_eq_of_isPullback_of_isInvertible {S F : Scheme.{u}} [PreconnectedSpace S]
     (p : F ⟶ S) [IsProper p] [Flat p] [LocallyOfFinitePresentation p]
-    (H : F.Modules) [SheafOfModules.IsInvertible F.presheaf F.ringCatSheaf.2 H]
+    (H : F.Modules) [SheafOfModules.IsInvertible F.presheaf F.ringCatSheaf.property H]
     {K₁ K₂ : Type u} [Field K₁] [Field K₂]
     (x₁ : Spec (.of K₁) ⟶ S) (x₂ : Spec (.of K₂) ⟶ S)
     {Z₁ Z₂ : Scheme.{u}} (q₁ : Z₁ ⟶ F) (g₁ : Z₁ ⟶ Spec (.of K₁)) (sq₁ : IsPullback q₁ g₁ p x₁)
     (q₂ : Z₂ ⟶ F) (g₂ : Z₂ ⟶ Spec (.of K₂)) (sq₂ : IsPullback q₂ g₂ p x₂) :
     eulerSum K₁ g₁ ((Scheme.Modules.pullback q₁).obj H) =
       eulerSum K₂ g₂ ((Scheme.Modules.pullback q₂).obj H) := by
-  have hH : Stacks.SheafOfModules.IsInvertible F.presheaf F.ringCatSheaf.2 H :=
+  have hH : Stacks.SheafOfModules.IsInvertible F.presheaf F.ringCatSheaf.property H :=
     (Stacks.InvertiblePullback.stacksIsInvertible_iff_algebraicGeometryIsInvertible
       F.presheaf _ _).mpr inferInstance
   obtain ⟨hfp, hflat⟩ := isFinitePresentation_and_isFlatOver_of_isInvertible p H hH

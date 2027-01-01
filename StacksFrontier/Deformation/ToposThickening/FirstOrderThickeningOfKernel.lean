@@ -29,14 +29,14 @@ restriction of scalars).
 @[expose] public section
 
 open CategoryTheory
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (pushforwardCommRingFunctor)
 
 universe v u w v' u' w'
 
 namespace Deformation.ToposThickening
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
@@ -63,7 +63,7 @@ noncomputable def FirstOrderThickening.ofSquareZeroKernel (i : RingedToposHom X 
   have hM : (SheafOfModules.restrictScalars.{w'} (fSharpRingSheafMap i)).essImage
       (SheafOfModules.kerIdeal (fSharpRingSheafMap i)).toSheafOfModules :=
     essImage_restrictScalars_of_smul_eq_zero (fSharpRingSheafMap i) _ fun U a ha m =>
-      Subtype.ext (hsq U a m.1 ha ((SheafOfModules.mem_kerIdeal _ U m.1).1 m.2))
+      Subtype.ext (hsq U a m.val ha ((SheafOfModules.mem_kerIdeal _ U m.val).1 m.property))
   { equiv := hequiv
     surjective := hsurj
     I := hM.witness
@@ -82,15 +82,15 @@ noncomputable def FirstOrderThickening.ofSquareZeroKernel (i : RingedToposHom X 
           (hM.getIso.hom.val.app U (hM.getIso.inv.val.app U ⟨a', ha'⟩)) = a
         exact congrArg ((SheafOfModules.kerIdeal (fSharpRingSheafMap i)).ι.val.app U) e2
       · rintro ⟨b, rfl⟩
-        exact (SheafOfModules.mem_kerIdeal _ U _).1 (hM.getIso.hom.val.app U b).2
+        exact (SheafOfModules.mem_kerIdeal _ U _).1 (hM.getIso.hom.val.app U b).property
     injective := fun U b b' h => by
       have h' : hM.getIso.hom.val.app U b = hM.getIso.hom.val.app U b' := Subtype.ext h
       have e : ∀ c, hM.getIso.inv.val.app U (hM.getIso.hom.val.app U c) = c := fun c =>
         congrArg (fun φ => φ.val.app U c) hM.getIso.hom_inv_id
       simpa only [e] using congrArg (hM.getIso.inv.val.app U) h'
     square_zero := fun U b b' =>
-      hsq U _ _ ((SheafOfModules.mem_kerIdeal _ U _).1 (hM.getIso.hom.val.app U b).2)
-        ((SheafOfModules.mem_kerIdeal _ U _).1 (hM.getIso.hom.val.app U b').2) }
+      hsq U _ _ ((SheafOfModules.mem_kerIdeal _ U _).1 (hM.getIso.hom.val.app U b).property)
+        ((SheafOfModules.mem_kerIdeal _ U _).1 (hM.getIso.hom.val.app U b').property) }
 
 end Deformation.ToposThickening
 

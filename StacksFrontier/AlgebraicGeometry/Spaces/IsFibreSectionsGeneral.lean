@@ -87,11 +87,11 @@ theorem restrictionOfScalarsMap_app_comp_projection {X' : AlgebraicSpaces B S hS
     {x' : X' ⟶ Z} (hg : g ≫ x = x') (z : Z ⟶ Q) (T : BigFppfOver B S hS)
     (v : (restrictionOfScalars B S hS x' z).presheaf.obj (op T)) :
     (restrictionOfScalars B S hS x z).projection.app (op T)
-        ((restrictionOfScalarsMap g hg z).1.app (op T) v) =
+        ((restrictionOfScalarsMap g hg z).val.app (op T) v) =
       (restrictionOfScalars B S hS x' z).projection.app (op T) v := by
   rw [(restrictionOfScalars B S hS x z).projection_pairEquiv T
-      ((restrictionOfScalarsMap g hg z).1.app (op T) v),
-    (restrictionOfScalarsMap g hg z).2 T v,
+      ((restrictionOfScalarsMap g hg z).val.app (op T) v),
+    (restrictionOfScalarsMap g hg z).property T v,
     (restrictionOfScalars B S hS x' z).projection_pairEquiv T v]
   rfl
 
@@ -99,7 +99,7 @@ theorem restrictionOfScalarsMap_app_comp_projection {X' : AlgebraicSpaces B S hS
 projections to `Q`.** -/
 theorem restrictionOfScalarsMap_comp_projection {X' : AlgebraicSpaces B S hS} (g : X' ⟶ X)
     {x' : X' ⟶ Z} (hg : g ≫ x = x') (z : Z ⟶ Q) :
-    (restrictionOfScalarsMap g hg z).1 ≫ (restrictionOfScalars B S hS x z).projection =
+    (restrictionOfScalarsMap g hg z).val ≫ (restrictionOfScalars B S hS x z).projection =
       (restrictionOfScalars B S hS x' z).projection := by
   ext T v
   exact restrictionOfScalarsMap_app_comp_projection g hg z T.unop v
@@ -136,8 +136,8 @@ private theorem isSurjective_isEtale_pullback_fst_restrictionOfScalarsMap
     (hg_separated : IsSeparated B S hS g.hom) (hz : IsFinite B S hS z.hom)
     (U : BigFppfOver B S hS)
     (ξ : yoneda.obj U ⟶ (restrictionOfScalars B S hS x z).presheaf) :
-    IsSurjective B S hS (pullback.fst ξ (restrictionOfScalarsMap g hg z).1) ∧
-      IsEtale B S hS (pullback.fst ξ (restrictionOfScalarsMap g hg z).1) := by
+    IsSurjective B S hS (pullback.fst ξ (restrictionOfScalarsMap g hg z).val) ∧
+      IsEtale B S hS (pullback.fst ξ (restrictionOfScalarsMap g hg z).val) := by
   obtain ⟨p, rfl⟩ : ∃ p : RestrictionPair B S hS x z (yoneda.obj U), p.point = ξ :=
     ⟨_, point_pairEquiv z ξ⟩
   obtain ⟨hζ, hwe, hws, hwsep⟩ := fibre_data g hz p
@@ -146,7 +146,7 @@ private theorem isSurjective_isEtale_pullback_fst_restrictionOfScalarsMap
   have hproj_etale : IsEtale B S hS (p.fibreSections g).projection :=
     isEtale_projection_restrictionOfScalars_of_isSeparated (hwe hg_etale)
       (hwsep hg_separated) hζ
-  have hfst : pullback.fst p.point (restrictionOfScalarsMap g hg z).1 =
+  have hfst : pullback.fst p.point (restrictionOfScalarsMap g hg z).val =
       inv (fibreComparison g hg p) ≫ (p.fibreSections g).projection := by
     rw [← fibreComparison_fst g hg p, ← Category.assoc, IsIso.inv_hom_id, Category.id_comp]
   rw [hfst]
@@ -187,7 +187,7 @@ theorem isAlgebraicSpace_restrictionOfScalars (hx : IsEtale B S hS x.hom)
   have hfibre := isSurjective_isEtale_pullback_fst_restrictionOfScalarsMap (x := x) g rfl
     hg_etale hg_surjective hg_separated hz
   exact isAlgebraicSpace_of_isRepresentableByAlgebraicSpaces_surjective_etale
-    (isSheaf_restrictionOfScalars x z) hG (restrictionOfScalarsMap (x := x) g rfl z).1
+    (isSheaf_restrictionOfScalars x z) hG (restrictionOfScalarsMap (x := x) g rfl z).val
     (isRepresentableByAlgebraicSpaces_to_restrictionOfScalars hx hz hG _)
     (fun U ξ => (hfibre U ξ).1) (fun U ξ => (hfibre U ξ).2)
 
@@ -210,23 +210,23 @@ theorem isEtale_projection_restrictionOfScalars (hx : IsEtale B S hS x.hom)
   -- The base change of the comparison morphism along a test point is surjective and étale.
   have hsnd : ∀ (W : BigFppfOver B S hS) (q : yoneda.obj W ⟶
       (restrictionOfScalars B S hS x z).presheaf),
-      IsSurjective B S hS (pullback.snd (restrictionOfScalarsMap (x := x) g rfl z).1 q) ∧
-        IsEtale B S hS (pullback.snd (restrictionOfScalarsMap (x := x) g rfl z).1 q) := by
+      IsSurjective B S hS (pullback.snd (restrictionOfScalarsMap (x := x) g rfl z).val q) ∧
+        IsEtale B S hS (pullback.snd (restrictionOfScalarsMap (x := x) g rfl z).val q) := by
     intro W q
     rw [← pullbackSymmetry_hom_comp_fst]
     exact ⟨isSurjective_comp B S hS (pointsMap_surjective_of_isIso B S hS _) (hfibre W q).1,
       isEtale_comp B S hS (isEtale_of_isIso B S hS _) (hfibre W q).2⟩
   -- The comparison morphism is surjective and étale.
-  have ha_surjective : IsSurjective B S hS (restrictionOfScalarsMap (x := x) g rfl z).1 :=
+  have ha_surjective : IsSurjective B S hS (restrictionOfScalarsMap (x := x) g rfl z).val :=
     isSurjective_of_isSurjective_affine_baseChange B S hS _ fun W _ q => (hsnd W q).1
-  have ha_etale : IsEtale B S hS (restrictionOfScalarsMap (x := x) g rfl z).1 := by
+  have ha_etale : IsEtale B S hS (restrictionOfScalarsMap (x := x) g rfl z).val := by
     obtain ⟨W, q, hqS, hqE⟩ := hF.exists_atlas
     exact (isEtale_iff_exists_target_chart B S hS hG hF _).2 ⟨W, q, hqS, hqE, (hsnd W q).2⟩
   -- The chart of `Res_{Z/Q}(X)` obtained from an atlas of the separated case.
   obtain ⟨W, b, hbS, hbE⟩ := hG.exists_atlas
   have hb := (isEtale_iff_presheaf_of_yoneda B S hS b).2 hbE
   refine (isEtale_iff_exists_source_chart B S hS hF Q.property _).2
-    ⟨W, b ≫ (restrictionOfScalarsMap (x := x) g rfl z).1, ?_, ?_, ?_⟩
+    ⟨W, b ≫ (restrictionOfScalarsMap (x := x) g rfl z).val, ?_, ?_, ?_⟩
   · exact (presheafSurjective_iff_isSurjective_yoneda B S hS _ hF W _).2
       (isSurjective_comp B S hS (isSurjective_of_presheafSurjective B S hS b hbS) ha_surjective)
   · exact (isEtale_iff_presheaf_of_yoneda B S hS _).1 (isEtale_comp B S hS hb ha_etale)

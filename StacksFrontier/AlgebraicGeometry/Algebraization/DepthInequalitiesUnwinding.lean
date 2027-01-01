@@ -94,7 +94,7 @@ private theorem enatToEInt_le_one {n : ℕ∞} (hn : n ≤ 1) :
   | top => exact absurd hn (by simp)
   | coe k =>
     have hk : k ≤ 1 := by exact_mod_cast hn
-    show ((k : ℤ) : EInt) ≤ ((1 : ℤ) : EInt)
+    change ((k : ℤ) : EInt) ≤ ((1 : ℤ) : EInt)
     exact WithBotTop.coe_le_coe.mpr (by omega)
 
 /-! ### Chains in the closure of a point -/
@@ -108,7 +108,7 @@ private theorem coheight_closure_le_height {Y : Scheme.{u}} (z w : Y)
   let r : LTSeries Y := ⟨q.length, fun i => ((q i : (closure ({z} : Set Y) : Set Y)) : Y),
     fun i => q.step i⟩
   have hlast : r.last ≤ z :=
-    Scheme.le_iff_specializes.mpr (specializes_iff_mem_closure.mpr q.last.2)
+    Scheme.le_iff_specializes.mpr (specializes_iff_mem_closure.mpr q.last.property)
   exact Order.length_le_height hlast
 
 /-! ### The distance to `Z` at a point of dimension-one closure -/
@@ -135,9 +135,9 @@ public theorem distanceToZ_le_height (S : AlgebraizationSituation.{u}) [IsLocalR
     IsLocalHom.of_surjective _ Ideal.Quotient.mk_surjective
   set m : S.Y := (closedPoint (S.A ⧸ S.I) : PrimeSpectrum (S.A ⧸ S.I))
   have hmZ : m ∈ (S.closedSubsetZ : Set S.Y) := by
-    show S.a.map (Ideal.Quotient.mk S.I) ≤ (closedPoint (S.A ⧸ S.I)).asIdeal
+    change S.a.map (Ideal.Quotient.mk S.I) ≤ (closedPoint (S.A ⧸ S.I)).asIdeal
     rw [Ideal.map_le_iff_le_comap]
-    show S.a ≤ (maximalIdeal (S.A ⧸ S.I)).comap (Ideal.Quotient.mk S.I)
+    change S.a ≤ (maximalIdeal (S.A ⧸ S.I)).comap (Ideal.Quotient.mk S.I)
     rw [IsLocalRing.maximalIdeal_comap (Ideal.Quotient.mk S.I), ha]
   have hmz : m ∈ closure ({z} : Set S.Y) :=
     specializes_iff_mem_closure.mp
@@ -185,7 +185,6 @@ private theorem height_le_height_Yι (S : AlgebraizationSituation.{u}) (z : S.Y)
 if `(ℱ_n)` satisfies the `(2, 3)`-inequalities then `depth((ℱ_y^∧)_𝔭) + dim(𝒪_{X,y}^∧/𝔭) > 2`
 for every `y ∈ U ∩ Y` with `dim({y}‾) = 1` and every prime `𝔭 ⊆ 𝒪_{X,y}^∧` not containing
 `I𝒪_{X,y}^∧`. -/
-@[stacks 0EJA "necessity of the depth inequality at the points of U ∩ Y of dimension one"]
 public theorem two_lt_depth_add_dim_of_satisfiesDepthInequalities
     (S : AlgebraizationSituation.{u}) [IsLocalRing S.A]
     (ha : S.a = maximalIdeal S.A)

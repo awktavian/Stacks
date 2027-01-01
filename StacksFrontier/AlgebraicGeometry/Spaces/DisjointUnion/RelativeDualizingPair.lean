@@ -35,6 +35,12 @@ no global `HasDerivedCategory` instance applies to the categories of `𝒪`-modu
 étale sites here (`#synth HasDerivedCategory (Modules.{u, u} B S hS Z.1 Z.2)` fails without it).
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -42,9 +48,6 @@ open CategoryTheory CategoryTheory.Limits
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [-instance] modules_abelian Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 attribute [local instance] HasDerivedCategory.standard
 
@@ -106,7 +109,7 @@ theorem exists_relativeDualizingPair_of_isColimit_cofan
           (P i).isPerfectRelativeTo
   obtain ⟨τ, hτ⟩ := hY.full.map_surjective
     (X := (derivedModulePushforward B S hS f).obj ω)
-    (Y := (derivedStructureSheaf B S hS Y.1 Y.2).obj) fun i =>
+    (Y := (derivedStructureSheaf B S hS Y.obj Y.property).obj) fun i =>
       (smallEtaleDerivedModuleBaseChangeMap B S hS f (b i) (fi i) (j i) (w i) ω ≫
         (derivedModulePushforward B S hS (fi i)).map (e i).hom ≫ (P i).τ) ≫
       (smallEtaleDerivedModulePullbackUnitIso (B := B) (S := S) (hS := hS) (b i)).inv

@@ -69,7 +69,7 @@ theorem isUniversallyCatenary_yoneda_baseObject :
   have := t0Space_points_of_isDecentSpace B (Spec (.of k)) hk hY hYdec
   have := quasiSober_points_of_isDecentSpace B (Spec (.of k)) hk hY hYdec
   exact (isCatenarySpace_and_topCodim_eq_of_isDimensionFunction _
-    (stacksSober_iff_t0_and_quasiSober.mpr ⟨inferInstance, inferInstance⟩) δ
+    δ
     ⟨fun _ _ hxy hne => δ.strictAnti_specializes hxy hne,
       fun _ _ hxy => δ.step_immediate hxy⟩).1
 
@@ -103,9 +103,9 @@ abbrev fieldSpaceSituation : BaseSpaceDimensionSituation.{u} where
 /-- An algebraic space proper over `k` is good over the base `Spec k` of Situation 0EDT: proper
 morphisms are separated, hence quasi-separated, and of finite type. -/
 theorem isGood_fieldSpaceSituation_of_isProper (X : AlgebraicSpaces B (Spec (.of k)) hk)
-    {f : X.1 ⟶ yoneda.obj (baseObject k B hk)} (hf : IsProper B (Spec (.of k)) hk f) :
+    {f : X.obj ⟶ yoneda.obj (baseObject k B hk)} (hf : IsProper B (Spec (.of k)) hk f) :
     (fieldSpaceSituation k B hk).IsGood f :=
-  ⟨X.2, isQuasiSeparated_of_isSeparated B (Spec (.of k)) hk hf.1, hf.2.1.1⟩
+  ⟨X.property, isQuasiSeparated_of_isSeparated B (Spec (.of k)) hk hf.1, hf.2.1.1⟩
 
 /-- The identity of `Spec k` is proper. -/
 theorem isProper_id_baseObject :

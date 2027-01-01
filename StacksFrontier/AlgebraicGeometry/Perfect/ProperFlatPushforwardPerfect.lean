@@ -133,7 +133,7 @@ theorem exists_flat_isProper_finitePresentation_model_of_isAffine
     finitePresentation_overPullbackObj _ Xᵢ hfp, ?_,
     (overPullback_map_terminal_iff @Flat _ Xᵢ).1 hk,
     ⟨e ≪≫ overPullbackObj_shiftIso _ (affineStageCone S) a Xᵢ⟩⟩
-  show IsProper (pullback.snd Xᵢ.hom ((specAdjoinFinsetDiagram Γ(S, ⊤)).map a))
+  change IsProper (pullback.snd Xᵢ.hom ((specAdjoinFinsetDiagram Γ(S, ⊤)).map a))
   infer_instance
 
 /-! ### The affine case -/
@@ -161,11 +161,11 @@ theorem isPerfect_derivedPushforward_of_model
     (E : DerivedCategory X.Modules) (hE : IsPerfect (X := X.toRingedSpace) E) :
     IsPerfect (X := c.pt.toRingedSpace) ((derivedPushforwardModules f).obj E) := by
   have hcpt : ∀ k : {k : I // i ≤ k},
-      CompactSpace (pullback (D.map (homOfLE k.2).op) w : Scheme.{u}) := fun k =>
-    QuasiCompact.compactSpace_of_compactSpace (pullback.fst (D.map (homOfLE k.2).op) w)
+      CompactSpace (pullback (D.map (homOfLE k.property).op) w : Scheme.{u}) := fun k =>
+    QuasiCompact.compactSpace_of_compactSpace (pullback.fst (D.map (homOfLE k.property).op) w)
   have hqs : ∀ k : {k : I // i ≤ k},
-      QuasiSeparatedSpace (pullback (D.map (homOfLE k.2).op) w : Scheme.{u}) := fun k =>
-    quasiSeparatedSpace_of_quasiSeparated (pullback.fst (D.map (homOfLE k.2).op) w)
+      QuasiSeparatedSpace (pullback (D.map (homOfLE k.property).op) w : Scheme.{u}) := fun k =>
+    quasiSeparatedSpace_of_quasiSeparated (pullback.fst (D.map (homOfLE k.property).op) w)
   let D₀ := directedBaseChangeDescentSituation D i w c hc hcpt hqs ⟨i, le_rfl⟩
   -- the tower, with its limit re-pointed at `X`
   let D₁ : DescentSituation.{u, u} {k : I // i ≤ k} :=
@@ -179,44 +179,48 @@ theorem isPerfect_derivedPushforward_of_model
       (X := (D₁.stage k).toRingedSpace) Ek).2 hEk
   -- the cartesian square at the stage `k`
   have hleg_fst : (directedBaseChangeCone D i w c).π.app (op k) ≫
-      pullback.fst (D.map (homOfLE k.2).op) w =
-      pullback.fst (c.π.app (op i)) w ≫ c.π.app (op k.1) :=
+      pullback.fst (D.map (homOfLE k.property).op) w =
+      pullback.fst (c.π.app (op i)) w ≫ c.π.app (op k.val) :=
     directedBaseChangeCone_π_fst D i w c k
   have hleg_snd : (directedBaseChangeCone D i w c).π.app (op k) ≫
-      pullback.snd (D.map (homOfLE k.2).op) w = pullback.snd (c.π.app (op i)) w :=
+      pullback.snd (D.map (homOfLE k.property).op) w = pullback.snd (c.π.app (op i)) w :=
     directedBaseChangeCone_π_snd D i w c k
   have hbig : IsPullback (pullback.snd (c.π.app (op i)) w) (pullback.fst (c.π.app (op i)) w) w
-      (c.π.app (op k.1) ≫ D.map (homOfLE k.2).op) := by
+      (c.π.app (op k.val) ≫ D.map (homOfLE k.property).op) := by
     rw [c.w]
     exact (IsPullback.of_hasPullback (c.π.app (op i)) w).flip
   rw [← hleg_snd] at hbig
   have hsq₀ : IsPullback ((directedBaseChangeCone D i w c).π.app (op k))
-      (pullback.fst (c.π.app (op i)) w) (pullback.fst (D.map (homOfLE k.2).op) w)
-      (c.π.app (op k.1)) :=
-    IsPullback.of_right hbig hleg_fst (IsPullback.of_hasPullback (D.map (homOfLE k.2).op) w).flip
+      (pullback.fst (c.π.app (op i)) w) (pullback.fst (D.map (homOfLE k.property).op) w)
+      (c.π.app (op k.val)) :=
+    IsPullback.of_right hbig hleg_fst (IsPullback.of_hasPullback
+        (D.map (homOfLE k.property).op) w).flip
   have h₁ : IsPullback φ.hom f (pullback.fst (c.π.app (op i)) w) (𝟙 c.pt) :=
     IsPullback.of_horiz_isIso ⟨hφ.trans (Category.comp_id f).symm⟩
   have hsq' := h₁.paste_horiz hsq₀
   rw [Category.id_comp] at hsq'
-  have hsq : IsPullback (D₁.projection k) f (pullback.fst (D.map (homOfLE k.2).op) w)
-      (c.π.app (op k.1)) := hsq'
+  have hsq : IsPullback (D₁.projection k) f (pullback.fst (D.map (homOfLE k.property).op) w)
+      (c.π.app (op k.val)) := hsq'
   -- the base change isomorphism of Tag 08IB
-  have hTor : TorIndependent (pullback.fst (D.map (homOfLE k.2).op) w) (c.π.app (op k.1)) :=
+  have hTor : TorIndependent (pullback.fst (D.map (homOfLE k.property).op) w) (c.π.app
+      (op k.val)) :=
     torIndependent_of_flat_left _ _
   have hqc := PerfectApproximation.isQuasicoherent_homology_of_isPerfect (D₁.stage k) Ek hEk
   have hiso := isIso_derivedBaseChangeMap_of_torIndependent
-    (X := pullback (D.map (homOfLE k.2).op) w) hsq hTor Ek hqc
+    (X := pullback (D.map (homOfLE k.property).op) w) hsq hTor Ek hqc
   -- perfectness at the Noetherian stage, Tag 0B6G, and Tag 09UA
-  have hk : IsPerfect (X := (D.obj (op k.1)).toRingedSpace)
-      ((derivedPushforwardModules (pullback.fst (D.map (homOfLE k.2).op) w)).obj Ek) :=
+  have hk : IsPerfect (X := (D.obj (op k.val)).toRingedSpace)
+      ((derivedPushforwardModules (pullback.fst (D.map (homOfLE k.property).op) w)).obj Ek) :=
     Stacks.AlgebraicGeometry.PerfectProperDirectImage.isPerfect_derivedPushforward_of_isPerfect
-      (X := pullback (D.map (homOfLE k.2).op) w) (pullback.fst (D.map (homOfLE k.2).op) w) Ek hEk
+      (X := pullback (D.map (homOfLE k.property).op) w) (pullback.fst
+          (D.map (homOfLE k.property).op) w) Ek hEk
   have hpull := RingedSpace.KFlatDerivedPullback.isPerfect_derivedPullback
-    (c.π.app (op k.1)).toLRSHom.toShHom _ hk
-  exact Stacks.Cohomology.PerfectComplexTriangles.isPerfect_of_iso
+    (c.π.app (op k.val)).toLRSHom.toShHom _ hk
+  exact Stacks.Cohomology.PerfectComplexTriangles.isPerfect_of_iso (X := c.pt.toRingedSpace)
     ((Stacks.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPushforward
       f.toLRSHom.toShHom).mapIso eE)
-    (Stacks.Cohomology.PerfectComplexTriangles.isPerfect_of_iso (@asIso _ _ _ _ _ hiso) hpull)
+    (Stacks.Cohomology.PerfectComplexTriangles.isPerfect_of_iso (X := c.pt.toRingedSpace)
+      (@asIso _ _ _ _ _ hiso) hpull)
 
 /-- **The perfectness half of [Stacks, Tag 0B91] (1) over an affine base.** The model is
 `AlgebraicGeometry.exists_flat_isProper_finitePresentation_model_of_isAffine`, at which
@@ -288,12 +292,7 @@ isomorphism.
 Perfectness is `isPerfect_derivedPushforward_of_flat_of_isProper`. For base change, `f` is flat, so
 `X` and `S'` are Tor independent over `S`, and `E` has quasi-coherent cohomology, so the canonical
 map is invertible by [Stacks, Tag 08IB]. -/
-@[stacks 0B91 "clause (1) in full: perfectness of Rf_*E, and invertibility of the canonical base \
-change map Lg^*Rf_*E --> Rf'_*L(g')^*E of Tag 08HY for every cartesian square, which is what 'its \
-formation commutes with arbitrary base change' means; finite presentation of the \
-proper f is spelled LocallyOfFinitePresentation, the quasi-compactness and quasi-separation it adds \
-being part of properness",
-  sga "6 IV 3.1.1" "special case"]
+@[sga "6 IV 3.1.1" "special case"]
 theorem isPerfect_derivedPushforward_and_isIso_derivedBaseChangeMap_of_flat_of_isProper
     {X S : Scheme.{u}} (f : X ⟶ S) [Flat f] [IsProper f] [LocallyOfFinitePresentation f]
     (E : DerivedCategory X.Modules) (hE : IsPerfect (X := X.toRingedSpace) E) :

@@ -30,6 +30,11 @@ of Stacks 0D39 are read on the scheme `X_y`.
 * `AlgebraicGeometry.Space.generatedFrom_map_restrictToChartScheme`: and generation.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -38,7 +43,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] HasFiniteBiproducts.of_hasFiniteProducts
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -117,7 +121,7 @@ theorem eq_zero_of_restrictToChartScheme_comp_eq_zero (A : SmallEtale B S hS F) 
         ((openChartFunctor B S hS F A).obj V)) := hV
     obtain ⟨t, ht⟩ := exists_eq_sum_of_jointlyEpi φ hM hN hφ _ hW x.down
     have hx : x = ∑ i, (P.map (φ i)).app (op V) (ULift.up (t i)) := by
-      refine ULift.ext _ _ ?_
+      refine ULift.ext ?_
       classical
       have hdown : ∀ s : Finset (Fin r),
           (∑ i ∈ s, (P.map (φ i)).app (op V) (ULift.up (t i))).down =
@@ -133,7 +137,7 @@ theorem eq_zero_of_restrictToChartScheme_comp_eq_zero (A : SmallEtale B S hS F) 
   refine PresheafOfModules.hom_ext fun V => ?_
   ext x
   obtain ⟨V⟩ := V
-  show (adj.homEquiv _ _ g).app (op V) x = (0 : Q.val.obj (op V))
+  change (adj.homEquiv _ _ g).app (op V) x = (0 : Q.val.obj (op V))
   refine Stacks.SheafOfModules.eq_zero_of_locally_eq_zero (M := Q)
     (S := Sieve.generate (fun (V' : (chartScheme A).Opens) (_ : V' ⟶ V) => IsAffineOpen V'))
     _ ?_ fun V' f hf => ?_

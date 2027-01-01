@@ -79,7 +79,7 @@ it, and those are themselves objects of `Over W`. -/
 theorem coversTop_affineOpens_over {X : Scheme.{u}} (W : X.Opens) :
     ((Opens.grothendieckTopology ↥X).over W).CoversTop
       (fun V : {V : X.Opens // IsAffineOpen V ∧ V ≤ W} =>
-        (Over.mk (homOfLE V.2.2) : Over W)) := by
+        (Over.mk (homOfLE V.property.2) : Over W)) := by
   intro Y
   rw [GrothendieckTopology.mem_over_iff, Opens.mem_grothendieckTopology]
   intro x hx
@@ -121,10 +121,10 @@ theorem isCoherent_of_isQuasicoherent_of_isFiniteType {X : Scheme.{u}} [IsLocall
   kernel_isFiniteType U A hA φ := by
     have := hA
     exact Stacks.SheafOfModules.LocalKernel.isFiniteType_of_coversTop (kernel φ)
-      (fun V : {V : X.Opens // IsAffineOpen V ∧ V ≤ U} => (Over.mk (homOfLE V.2.2) : Over U))
+      (fun V : {V : X.Opens // IsAffineOpen V ∧ V ≤ U} => (Over.mk (homOfLE V.property.2) : Over U))
       (coversTop_affineOpens_over U)
       fun V => isFiniteType_kernel_over_of_kernelClause U φ _
-        (kernelClause_of_isAffineOpen F V.2.1)
+        (kernelClause_of_isAffineOpen F V.property.1)
 
 /-! ### The remaining implications into coherence -/
 
@@ -309,11 +309,13 @@ and the gap between the two is not a transparency mismatch at `X.ringCatSheaf`. 
 theorem is phrased at the wrong one of these two compiles, has a clean `#print axioms`, and proves
 the neighbouring statement. -/
 theorem isCoherent_of_isCoherent' {X : Scheme.{u}} {F : X.Modules}
-    (h : Stacks.SheafOfModules.IsCoherent F) : F.IsCoherent := ⟨h.1, h.2⟩
+    (h : Stacks.SheafOfModules.IsCoherent F) : F.IsCoherent :=
+        ⟨h.isFiniteType, h.kernel_isFiniteType⟩
 
 /-- The converse spelling change of `isCoherent_of_isCoherent'`. -/
 theorem isCoherent'_of_isCoherent {X : Scheme.{u}} {F : X.Modules}
-    (h : F.IsCoherent) : Stacks.SheafOfModules.IsCoherent F := ⟨h.1, h.2⟩
+    (h : F.IsCoherent) : Stacks.SheafOfModules.IsCoherent F :=
+        ⟨h.isFiniteType, h.kernel_isFiniteType⟩
 
 /-- **[Stacks, Tag 01XZ].** An invertible module on a locally Noetherian scheme is coherent.
 

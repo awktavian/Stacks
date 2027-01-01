@@ -58,7 +58,7 @@ lemma fiber_isGroupoid (h : ∀ U : 𝒞, IsGroupoid (𝒳.p.Fiber U)) (U : 𝒞
     have hFF := e.fullyFaithfulInverse
     have := hFF.full
     have := hFF.faithful
-    have hm : 𝒴.p.IsHomLift (𝟙 U) (Functor.Fiber.fiberInclusion.map m) := m.2
+    have hm : 𝒴.p.IsHomLift (𝟙 U) (Functor.Fiber.fiberInclusion.map m) := m.property
     have hiso : IsIso (e.inverse.map (Functor.Fiber.fiberInclusion.map m)) := by
       have := h U
       exact Functor.Fiber.fiberInclusion.map_isIso

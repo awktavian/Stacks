@@ -53,42 +53,43 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- The morphism `U ⟶ U ×_{X₀} X'` of the site attached to a section `i` of `r`: its two
 components are the identity of `U` and the composite `U ⟶ X₀ ⟶ X'`. -/
-def retractionChartMap (U : SmallEtale B S hS X₀.1) : U.1.left ⟶ hrep.pullback U.1.hom :=
-  hrep.lift (U.1.hom ≫ i.hom) (𝟙 _) (by
+def retractionChartMap (U : SmallEtale B S hS X₀.obj) : U.obj.left ⟶ hrep.pullback U.obj.hom :=
+  hrep.lift (U.obj.hom ≫ i.hom) (𝟙 _) (by
     rw [Category.assoc, show i.hom ≫ r.hom = 𝟙 _ from congrArg (fun f => f.hom) hi,
       Category.comp_id, CategoryTheory.Functor.map_id, Category.id_comp])
 
 /-- The composite `U ⟶ U ×_{X₀} X' ⟶ U` of the chart map with the second projection is the
 identity. -/
-theorem retractionChartMap_snd (U : SmallEtale B S hS X₀.1) :
-    retractionChartMap B S hS r hrep i hi U ≫ hrep.snd U.1.hom = 𝟙 _ :=
+theorem retractionChartMap_snd (U : SmallEtale B S hS X₀.obj) :
+    retractionChartMap B S hS r hrep i hi U ≫ hrep.snd U.obj.hom = 𝟙 _ :=
   hrep.lift_snd _ _ _
 
 /-- The composite of the chart map `U ⟶ U ×_{X₀} X'` with the first projection to `X'` is the
 composite `U ⟶ X₀ ⟶ X'`. -/
-theorem retractionChartMap_fst (U : SmallEtale B S hS X₀.1) :
-    yoneda.map (retractionChartMap B S hS r hrep i hi U) ≫ hrep.fst U.1.hom =
-      U.1.hom ≫ i.hom :=
+theorem retractionChartMap_fst (U : SmallEtale B S hS X₀.obj) :
+    yoneda.map (retractionChartMap B S hS r hrep i hi U) ≫ hrep.fst U.obj.hom =
+      U.obj.hom ≫ i.hom :=
   hrep.lift_fst _ _ _
 
 /-- **The diagram of étale charts `U ⟶ U ×_{X₀} X'` over the section `i`.** -/
-def retractionChartDiagram (U : SmallEtale B S hS X₀.1) : ChartDiagram B S hS X₀.1 X'.1 i.hom where
+def retractionChartDiagram (U : SmallEtale B S hS
+    X₀.obj) : ChartDiagram B S hS X₀.obj X'.obj i.hom where
   U := U
   V := (smallBaseChange B S hS r hrep).obj U
   g := retractionChartMap B S hS r hrep i hi U
   comm := (retractionChartMap_fst B S hS r hrep i hi U).symm
 
 /-- The chart maps commute with étale restriction of the chart of `X₀`. -/
-theorem retractionChartMap_naturality {U₁ U₂ : SmallEtale B S hS X₀.1} (k : U₁ ⟶ U₂) :
-    (SmallEtale.toOver B S hS X₀.1).map k ≫ retractionChartMap B S hS r hrep i hi U₂ =
+theorem retractionChartMap_naturality {U₁ U₂ : SmallEtale B S hS X₀.obj} (k : U₁ ⟶ U₂) :
+    (SmallEtale.toOver B S hS X₀.obj).map k ≫ retractionChartMap B S hS r hrep i hi U₂ =
       retractionChartMap B S hS r hrep i hi U₁ ≫
-        (SmallEtale.toOver B S hS X'.1).map ((smallBaseChange B S hS r hrep).map k) := by
-  let L : hrep.pullback U₁.1.hom ⟶ hrep.pullback U₂.1.hom :=
-    hrep.lift (hrep.fst U₁.1.hom) (hrep.snd U₁.1.hom ≫ k.hom.left)
+        (SmallEtale.toOver B S hS X'.obj).map ((smallBaseChange B S hS r hrep).map k) := by
+  let L : hrep.pullback U₁.obj.hom ⟶ hrep.pullback U₂.obj.hom :=
+    hrep.lift (hrep.fst U₁.obj.hom) (hrep.snd U₁.obj.hom ≫ k.hom.left)
       (representablePullback_lift_cond B S hS r hrep k)
-  have hk : yoneda.map k.hom.left ≫ U₂.1.hom = U₁.1.hom := CostructuredArrow.w k.hom
+  have hk : yoneda.map k.hom.left ≫ U₂.obj.hom = U₁.obj.hom := CostructuredArrow.w k.hom
   have key : (k.hom.left ≫ retractionChartMap B S hS r hrep i hi U₂ :
-        U₁.1.left ⟶ hrep.pullback U₂.1.hom) =
+        U₁.obj.left ⟶ hrep.pullback U₂.obj.hom) =
       retractionChartMap B S hS r hrep i hi U₁ ≫ L := by
     apply hrep.hom_ext
     · rw [Functor.map_comp, Functor.map_comp, Category.assoc, Category.assoc,
@@ -100,10 +101,10 @@ theorem retractionChartMap_naturality {U₁ U₂ : SmallEtale B S hS X₀.1} (k 
 /-- Pulling back the structure map of small-chart base change along the chart map is the
 identity: the composite `U ⟶ U ×_{X₀} X' ⟶ U` is the identity. -/
 theorem chartDiagramRestrict_retractionChartDiagram_smallBaseChangeSharp
-    (U : SmallEtale B S hS X₀.1) (a : chartRing B S hS X₀.1 X₀.2 U) :
+    (U : SmallEtale B S hS X₀.obj) (a : chartRing B S hS X₀.obj X₀.property U) :
     chartDiagramRestrict B S hS i (retractionChartDiagram B S hS r hrep i hi U)
         ((smallBaseChangeSharp B S hS r hrep).hom.app (op U) a) = a := by
-  have h : Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (hrep.snd U.1.hom)).op ≫
+  have h : Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (hrep.snd U.obj.hom)).op ≫
       Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
         (retractionChartMap B S hS r hrep i hi U)).op = 𝟙 _ := by
     rw [← Scheme.Γ.map_comp, ← op_comp, ← Functor.map_comp, retractionChartMap_snd,
@@ -116,10 +117,10 @@ sections of `ℱ` over `U ×_{X₀} X'`. This is
 `AlgebraicGeometry.Space.smallBaseChangeModulePushforward`, typed with the module categories
 `AlgebraicGeometry.Space.Modules` of the two spaces. -/
 def retractionPushforward :
-    Modules.{u, u} B S hS X'.1 X'.2 ⥤ Modules.{u, u} B S hS X₀.1 X₀.2 :=
+    Modules.{u, u} B S hS X'.obj X'.property ⥤ Modules.{u, u} B S hS X₀.obj X₀.property :=
   smallBaseChangeModulePushforward B S hS r hrep
 
-variable (F : Modules.{u, u} B S hS X'.1 X'.2)
+variable (F : Modules.{u, u} B S hS X'.obj X'.property)
 
 /-- **The reduction of `ℱ` along the section `i`**, `r_*ℱ ⟶ i^*ℱ`: over a chart `U` of `X₀` it
 is the chart component of the unit of `i^* ⊣ i_*` at the diagram `U ⟶ U ×_{X₀} X'`. -/
@@ -153,16 +154,16 @@ def reductionMap :
 
 /-- On sections over a chart `U` of `X₀`, the reduction is the chart component of the unit of
 `i^* ⊣ i_*` at the diagram `U ⟶ U ×_{X₀} X'`. -/
-theorem reductionMap_app (U : SmallEtale B S hS X₀.1)
+theorem reductionMap_app (U : SmallEtale B S hS X₀.obj)
     (s : F.val.obj (op ((smallBaseChange B S hS r hrep).obj U))) :
     (reductionMap B S hS r hrep i hi F).val.app (op U) s =
       modulePullbackChartSection B S hS i F (retractionChartDiagram B S hS r hrep i hi U) s := by
-  show (modulePullbackChartFMap B S hS i F).app
+  change (modulePullbackChartFMap B S hS i F).app
     (retractionChartDiagram B S hS r hrep i hi U) s = _
   exact modulePullbackChartFMap_app B S hS i F (retractionChartDiagram B S hS r hrep i hi U) s
 
 /-- The reduction is natural in the module. -/
-theorem reductionMap_naturality {F F' : Modules.{u, u} B S hS X'.1 X'.2} (φ : F ⟶ F') :
+theorem reductionMap_naturality {F F' : Modules.{u, u} B S hS X'.obj X'.property} (φ : F ⟶ F') :
     (retractionPushforward B S hS r hrep).map φ ≫ reductionMap B S hS r hrep i hi F' =
       reductionMap B S hS r hrep i hi F ≫ (modulePullback B S hS i).map φ := by
   ext U s
@@ -177,9 +178,9 @@ theorem reductionMap_naturality {F F' : Modules.{u, u} B S hS X'.1 X'.2} (φ : F
 module, as soon as the pullback of functions along `U ⟶ U ×_{X₀} X'` is surjective: the sections
 of `i^*ℱ` over `U` are the base change of those of `ℱ` over `U ×_{X₀} X'`
 (`AlgebraicGeometry.Space.bijective_modulePullbackChartBaseChange_of_isQuasicoherentOnSite`). -/
-theorem surjective_reductionMap_app (hF : F.IsQuasicoherentOnSite) (U : SmallEtale B S hS X₀.1)
-    (hU : IsAffine ((SmallEtale.toOver B S hS X₀.1 ⋙ BigFppfOver.toScheme B S hS).obj U))
-    (hU' : IsAffine ((SmallEtale.toOver B S hS X'.1 ⋙ BigFppfOver.toScheme B S hS).obj
+theorem surjective_reductionMap_app (hF : F.IsQuasicoherentOnSite) (U : SmallEtale B S hS X₀.obj)
+    (hU : IsAffine ((SmallEtale.toOver B S hS X₀.obj ⋙ BigFppfOver.toScheme B S hS).obj U))
+    (hU' : IsAffine ((SmallEtale.toOver B S hS X'.obj ⋙ BigFppfOver.toScheme B S hS).obj
       ((smallBaseChange B S hS r hrep).obj U)))
     (hsurj : Function.Surjective
       (chartDiagramRestrict B S hS i (retractionChartDiagram B S hS r hrep i hi U))) :
@@ -190,8 +191,7 @@ theorem surjective_reductionMap_app (hF : F.IsQuasicoherentOnSite) (U : SmallEta
     hU hU'
   intro x
   obtain ⟨t, rfl⟩ := hbij.2 x
-  induction t using TensorProduct.induction_on with
-  | zero => exact ⟨0, map_zero _⟩
+  induction t using TensorProduct.inductionOn with
   | tmul a s =>
     obtain ⟨a', rfl⟩ := hsurj a
     refine ⟨a' • s, (reductionMap_app B S hS r hrep i hi F U _).trans ?_⟩
@@ -204,9 +204,9 @@ theorem surjective_reductionMap_app (hF : F.IsQuasicoherentOnSite) (U : SmallEta
 /-- **The kernel of the reduction on the sections over an affine chart**, for a quasi-coherent
 module, when the pullback of functions along `U ⟶ U ×_{X₀} X'` is surjective: it is the
 submodule generated by the products of the functions vanishing on `U` with the sections. -/
-theorem reductionMap_app_eq_zero_iff (hF : F.IsQuasicoherentOnSite) (U : SmallEtale B S hS X₀.1)
-    (hU : IsAffine ((SmallEtale.toOver B S hS X₀.1 ⋙ BigFppfOver.toScheme B S hS).obj U))
-    (hU' : IsAffine ((SmallEtale.toOver B S hS X'.1 ⋙ BigFppfOver.toScheme B S hS).obj
+theorem reductionMap_app_eq_zero_iff (hF : F.IsQuasicoherentOnSite) (U : SmallEtale B S hS X₀.obj)
+    (hU : IsAffine ((SmallEtale.toOver B S hS X₀.obj ⋙ BigFppfOver.toScheme B S hS).obj U))
+    (hU' : IsAffine ((SmallEtale.toOver B S hS X'.obj ⋙ BigFppfOver.toScheme B S hS).obj
       ((smallBaseChange B S hS r hrep).obj U)))
     (hsurj : Function.Surjective
       (chartDiagramRestrict B S hS i (retractionChartDiagram B S hS r hrep i hi U)))
@@ -214,7 +214,7 @@ theorem reductionMap_app_eq_zero_iff (hF : F.IsQuasicoherentOnSite) (U : SmallEt
     (reductionMap B S hS r hrep i hi F).val.app (op U) s = 0 ↔
       s ∈ (RingHom.ker (chartDiagramRestrict B S hS i
         (retractionChartDiagram B S hS r hrep i hi U))) •
-          (⊤ : Submodule (chartRing B S hS X'.1 X'.2
+          (⊤ : Submodule (chartRing B S hS X'.obj X'.property
               (retractionChartDiagram B S hS r hrep i hi U).V)
             (F.val.obj (op (retractionChartDiagram B S hS r hrep i hi U).V))) := by
   let d := retractionChartDiagram B S hS r hrep i hi U
@@ -223,7 +223,8 @@ theorem reductionMap_app_eq_zero_iff (hF : F.IsQuasicoherentOnSite) (U : SmallEt
     hU hU'
   have h1 : modulePullbackChartSection B S hS i F d s =
       modulePullbackChartBaseChange B S hS i F d
-        (TensorProduct.tmul (chartRing B S hS X'.1 X'.2 d.V) (1 : chartRing B S hS X₀.1 X₀.2 d.U)
+        (TensorProduct.tmul (chartRing B S hS X'.obj X'.property d.V)
+            (1 : chartRing B S hS X₀.obj X₀.property d.U)
           s) :=
     ((modulePullbackChartBaseChange_tmul B S hS i F d 1 s).trans (one_smul _ _)).symm
   refine (Iff.of_eq (congrArg (· = 0) ((reductionMap_app B S hS r hrep i hi F U s).trans h1))).trans
@@ -237,12 +238,12 @@ restriction**: if a global function `a` of `X'` restricts along every chart map
 the reduction is the reduction followed by multiplication by `a₀`. -/
 theorem globalSmul_comp_reductionMap
     (a : Stacks.Cohomology.SiteModules.GlobalSectionRing
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X'.1 X'.2).O))
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X'.obj X'.property).O))
     (a₀ : Stacks.Cohomology.SiteModules.GlobalSectionRing
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X₀.1 X₀.2).O))
-    (h : ∀ U : SmallEtale B S hS X₀.1,
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X₀.obj X₀.property).O))
+    (h : ∀ U : SmallEtale B S hS X₀.obj,
       chartDiagramRestrict B S hS i (retractionChartDiagram B S hS r hrep i hi U)
-        (a.1 (op ((smallBaseChange B S hS r hrep).obj U))) = a₀.1 (op U)) :
+        (a.val (op ((smallBaseChange B S hS r hrep).obj U))) = a₀.val (op U)) :
     (retractionPushforward B S hS r hrep).map
         (Stacks.Cohomology.SiteModules.globalSmul _ a F) ≫ reductionMap B S hS r hrep i hi F =
       reductionMap B S hS r hrep i hi F ≫
@@ -254,10 +255,10 @@ theorem globalSmul_comp_reductionMap
   have h2 := reductionMap_app B S hS r hrep i hi F U.unop s
   have h3 := modulePullbackChartSection_smul B S hS i F
     (retractionChartDiagram B S hS r hrep i hi U.unop)
-    (a.1 (op ((smallBaseChange B S hS r hrep).obj U.unop))) s
+    (a.val (op ((smallBaseChange B S hS r hrep).obj U.unop))) s
   rw [h U.unop] at h3
   refine h1.trans (h3.trans ?_)
-  exact congrArg (fun (x : ((modulePullback B S hS i).obj F).val.obj U) => a₀.1 U • x) h2.symm
+  exact congrArg (fun (x : ((modulePullback B S hS i).obj F).val.obj U) => a₀.val U • x) h2.symm
 
 end AlgebraicGeometry.Space
 

@@ -81,6 +81,7 @@ theorem isQuasiSeparatedOver_of_retract {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Ty
     (g : F ⟶ G) (p : G ⟶ F) (hgp : g ≫ p = 𝟙 F)
     (hG : IsQuasiSeparatedOver B S hS G) : IsQuasiSeparatedOver B S hS F := by
   have _ : IsSplitMono g := IsSplitMono.mk' ⟨p, hgp⟩
+  have _ : Mono g := IsSplitMono.mono g
   exact isQuasiSeparatedOver_of_mono B S hS g hG
 
 variable (hZ : B.Contains (⊤_ Scheme.{u}))
@@ -228,7 +229,7 @@ theorem presheaf_surjective_id_presheaf
   refine presheaf_id_of_isIso_presheaf B S hS _ ?_ F
   intro V W h hh
   have := hh
-  show Surjective ((BigFppfOver.toScheme B S hS).map h)
+  change Surjective ((BigFppfOver.toScheme B S hS).map h)
   infer_instance
 
 /-- An isomorphism of schemes is a local isomorphism: `AlgebraicGeometry.IsLocalIso` contains
@@ -252,7 +253,7 @@ theorem presheaf_isLocalIso_id_presheaf
   refine presheaf_id_of_isIso_presheaf B S hS _ ?_ F
   intro V W h hh
   have := hh
-  show IsLocalIso ((BigFppfOver.toScheme B S hS).map h)
+  change IsLocalIso ((BigFppfOver.toScheme B S hS).map h)
   exact isLocalIso_of_isIso _
 
 /-- The identity of a presheaf is étale after every represented base change: such a base
@@ -276,9 +277,13 @@ By `AlgebraicGeometry.Space.isAbsolutelyQuasiSeparated_of_directedApproximation`
 quasi-separatedness hypothesis is also *necessary* when `X` is a scheme, so the statement of
 Stacks 03K0 is not available for a general quasi-compact reasonable `X`; the hypothesis is
 the correction, and an approximation of a non-quasi-separated `X` exists only after clause
-(1) is restricted to quasi-compact quasi-separated test schemes. -/
-@[stacks 03K0 "correction: clause (1) as literally stated holds only for quasi-separated X,\
-  and is proved here under that hypothesis"]
+(1) is restricted to quasi-compact quasi-separated test schemes.
+
+This special case does not carry the Stacks 03K0 registration: the tag is carried by
+`AlgebraicGeometry.Space.exists_correctedDirectedApproximation` (the corrected statement, for
+every quasi-compact reasonable `X`) together with the two refutations of the literal clause
+(1), `AlgebraicGeometry.Space.isAbsolutelyQuasiSeparated_of_directedApproximation` and
+`AlgebraicGeometry.Space.exists_quasiCompact_reasonable_isEmpty_directedApproximation`. -/
 theorem exists_directedApproximation_of_isAbsolutelyQuasiSeparated
     (X : Sheaf (BigFppfOver.topology B S hS) (Type u))
     (hX : IsAlgebraicSpace B S hS X.obj)
@@ -678,10 +683,10 @@ private theorem kernelPair_other_projection_hasUniversallyBoundedFibers
   have hj : IsPullback j (yoneda.map p) (yoneda.map t) ξ := by
     apply hpull.of_iso (Iso.refl (yoneda.obj V)) (yoneda.mapIso eσ)
       (Iso.refl (yoneda.obj T)) (Iso.refl (yoneda.obj U))
-    · show i ≫ yσ = i ≫ yσ
+    · change i ≫ yσ = i ≫ yσ
       rfl
     · simp
-    · show yoneda.map s = yoneda.map σ ≫ yoneda.map t
+    · change yoneda.map s = yoneda.map σ ≫ yoneda.map t
       rw [← Functor.map_comp, hσt]
     · simp
   exact ⟨V, p, j, r, hr, hrank, hj⟩

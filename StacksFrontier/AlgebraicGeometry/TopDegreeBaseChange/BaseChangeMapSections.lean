@@ -99,7 +99,7 @@ def homologyFunctorDerivedPushforwardIso (f : X ⟶ Y) (F : X.Modules) (i : ℤ)
 contained in the preimage of an affine open of `Z'`. -/
 theorem exists_isAffineOpen_cover_over {Z Z' : Scheme.{u}} (k : Z ⟶ Z') :
     ∃ W : Z → Z.Opens, IsOpenCover W ∧ ∀ z : Z, IsAffineOpen (W z) ∧
-      ∃ V : Z'.Opens, IsAffineOpen V ∧ (W z).1 ⊆ (k ⁻¹ᵁ V).1 := by
+      ∃ V : Z'.Opens, IsAffineOpen V ∧ (W z).carrier ⊆ (k ⁻¹ᵁ V).carrier := by
   choose V hV hkV _ using fun z : Z =>
     exists_isAffineOpen_mem_and_subset (x := k.base z) (U := ⊤) (by simp)
   choose W hW hzW hWV using fun z : Z =>
@@ -179,7 +179,7 @@ affine opens, once it follows from `P` on the members of an affine open cover. -
 private theorem of_forall_isAffineOpen_cover_over {Z Z' : Scheme.{u}} (k : Z ⟶ Z')
     {P : Z.Opens → Prop} {Q : Prop}
     (hP : ∀ V : Z'.Opens, IsAffineOpen V → ∀ W : Z.Opens, IsAffineOpen W →
-      W.1 ⊆ (k ⁻¹ᵁ V).1 → P W)
+      W.carrier ⊆ (k ⁻¹ᵁ V).carrier → P W)
     (hQ : ∀ W : Z → Z.Opens, IsOpenCover W → (∀ z, IsAffineOpen (W z)) → (∀ z, P (W z)) → Q) :
     Q := by
   obtain ⟨W, hcover, hWdata⟩ := exists_isAffineOpen_cover_over k
@@ -241,7 +241,7 @@ theorem isIso_topDirectImageBaseChangeMap_of_bijective_app_affineOpens
       = f''.toLRSHom.toShHom ≫ h.toLRSHom.toShHom)
     (hqc : QuasiCompact f'') (hqs : QuasiSeparated f'')
     (hbij : ∀ V : S.Y'.Opens, IsAffineOpen V → ∀ W : Y''.Opens, IsAffineOpen W →
-      W.1 ⊆ (h ⁻¹ᵁ V).1 →
+      W.carrier ⊆ (h ⁻¹ᵁ V).carrier →
       Function.Bijective
         ((topDirectImageBaseChangeMap S F' h' f'' h sq).val.app (op W))) :
     IsIso (topDirectImageBaseChangeMap S F' h' f'' h sq) := by
@@ -336,7 +336,7 @@ theorem isIso_topDirectImageBaseChangeMap_of_bijective_app_plus_affineOpens
       = f''.toLRSHom.toShHom ≫ h.toLRSHom.toShHom)
     (hqc : QuasiCompact f'') (hqs : QuasiSeparated f'')
     (hbij : ∀ V : S.Y'.Opens, IsAffineOpen V → ∀ W : Y''.Opens, IsAffineOpen W →
-      W.1 ⊆ (h ⁻¹ᵁ V).1 →
+      W.carrier ⊆ (h ⁻¹ᵁ V).carrier →
       Function.Bijective
         ((topDirectImageBaseChangeMapPlus S F' h' f'' h sq).val.app (op W))) :
     IsIso (topDirectImageBaseChangeMap S F' h' f'' h sq) := by

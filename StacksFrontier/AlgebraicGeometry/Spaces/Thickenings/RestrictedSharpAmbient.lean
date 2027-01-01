@@ -29,8 +29,8 @@ transported comorphisms have equal comorphisms on the ambient site, and converse
 This is where the uniqueness half of [Stacks Project, Tag 0CKE] starts: two sections of `Γ₀` with
 the same difference have, by [Stacks Project, Tag 0618], the same transported comorphism; this
 file carries that equality back to the site of `W`, where
-`StacksFrontier/AlgebraicGeometry/Spaces/Thickenings/ThickeningSharpChartProjection.lean` reads it on
-étale scheme charts.
+`StacksFrontier/AlgebraicGeometry/Spaces/Thickenings/ThickeningSharpChartProjection.lean` reads it
+on étale scheme charts.
 
 ## Main results
 
@@ -78,8 +78,8 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  {X W : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
-  (W₀ : ClosedSubspaces B S hS W.1)
+  {X W : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
+  (W₀ : ClosedSubspaces B S hS W.obj)
 
 /-- **Two morphisms whose transported comorphisms agree have equal comorphisms read in the common
 target on the small étale site of `W`.**
@@ -91,8 +91,8 @@ defining adjunction identity
 invertible, so it cancels. -/
 theorem structureSharpThroughThickeningAt_eq_of_restrictedSharpThroughThickening_eq
     (c c' : X ⟶ W)
-    (e₀ : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS))
+    (e₀ : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS))
     (h : subspaceInclusion B S hS X Z ≫ c = e₀ ≫ subspaceInclusion B S hS W W₀)
     (h' : subspaceInclusion B S hS X Z ≫ c' = e₀ ≫ subspaceInclusion B S hS W W₀)
     (heq : restrictedSharpThroughThickening B S hS Z W₀ c e₀ h =
@@ -118,8 +118,8 @@ equal transported comorphisms.**  The transport is a function of the comorphism 
 comparison of iterated direct images. -/
 theorem restrictedSharpThroughThickening_eq_of_structureSharpThroughThickeningAt_eq
     (c c' : X ⟶ W)
-    (e₀ : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS))
+    (e₀ : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS))
     (h : subspaceInclusion B S hS X Z ≫ c = e₀ ≫ subspaceInclusion B S hS W W₀)
     (h' : subspaceInclusion B S hS X Z ≫ c' = e₀ ≫ subspaceInclusion B S hS W W₀)
     (heq : structureSharpThroughThickeningAt B S hS Z c
@@ -139,8 +139,8 @@ theorem restrictedSharpThroughThickening_eq_of_structureSharpThroughThickeningAt
 determine one another.** -/
 theorem restrictedSharpThroughThickening_eq_iff_structureSharpThroughThickeningAt_eq
     (c c' : X ⟶ W)
-    (e₀ : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS))
+    (e₀ : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS))
     (h : subspaceInclusion B S hS X Z ≫ c = e₀ ≫ subspaceInclusion B S hS W W₀)
     (h' : subspaceInclusion B S hS X Z ≫ c' = e₀ ≫ subspaceInclusion B S hS W W₀) :
     restrictedSharpThroughThickening B S hS Z W₀ c e₀ h =

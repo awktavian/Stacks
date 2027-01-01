@@ -75,6 +75,11 @@ P3 of the route to Stacks 0E6F, `AlgebraicGeometry.C1590Private.FibreDivisorShea
 * [Stacks Project, Tag 03DU](https://stacks.math.columbia.edu/tag/03DU)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory MonoidalCategory Opposite Stacks.SheafOfModules.RingedToposPullback
@@ -102,7 +107,7 @@ section Generic
 
 attribute [local instance] Stacks.SheafOfModules.Strict.monoidalUnderlyingRingSheaf
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
@@ -171,18 +176,18 @@ theorem leftUnitor_hom_eq_tensorSheafLeftUnitor (Y : AlgebraicSpaces B S hS)
 /-- The left unit constraint of the tensor product sheaf at `𝓘_D` is the sheafified unit
 constraint of `AlgebraicGeometry.Space.map_canonicalSectionHom_comp_evaluation`. -/
 theorem tensorSheafLeftUnitor_hom_eq_unitTensorHom (Y : AlgebraicSpaces B S hS)
-    (D : Space.ClosedSubspaces B S hS Y.1) :
+    (D : Space.ClosedSubspaces B S hS Y.obj) :
     (Stacks.SheafOfModules.tensorSheafLeftUnitor
       (Space.smallEtaleRingedTopos B S hS Y).O.obj
       (Stacks.SheafOfModules.TensorEncodings.isSheaf_structureRingPresheaf
           (Space.smallEtaleRingedTopos B S hS Y).O)
       (Space.idealSheafOfModules B S hS Y D)).hom = Space.unitTensorHom B S hS Y D :=
-  rfl
+  congrArg (_ ≫ ·) (Stacks.SheafOfModules.sheafificationForgetAdjunction_counit_app _ _).symm
 
 /-- **The canonical section `1_D` curries to the inclusion `𝓘_D ⟶ 𝒪_Y`** under the evaluation
 pairing `𝒪_Y(D) ⊗ 𝓘_D ≅ 𝒪_Y`, in the strict monoidal structure of Tag 01CA. -/
 theorem curries_canonicalSection (Y : AlgebraicSpaces B S hS)
-    (D : Space.ClosedSubspaces B S hS Y.1) (hD : Space.IsEffectiveCartierDivisor B S hS Y D) :
+    (D : Space.ClosedSubspaces B S hS Y.obj) (hD : Space.IsEffectiveCartierDivisor B S hS Y D) :
     (Space.canonicalSectionHom B S hS Y D hD ▷ Space.idealSheafOfModules B S hS Y D) ≫
         (Space.associatedInvertibleSheafEvaluation B S hS Y D hD).hom =
       (λ_ (Space.idealSheafOfModules B S hS Y D)).hom ≫ (Space.definingIdealSheaf B S hS Y D).ι :=
@@ -206,7 +211,7 @@ theorem curries_canonicalSection (Y : AlgebraicSpaces B S hS)
 
 section Pullback
 
-variable {Y W : AlgebraicSpaces B S hS} (g : W ⟶ Y) (D : Space.ClosedSubspaces B S hS Y.1)
+variable {Y W : AlgebraicSpaces B S hS} (g : W ⟶ Y) (D : Space.ClosedSubspaces B S hS Y.obj)
   (hD : Space.IsEffectiveCartierDivisor B S hS Y D)
 
 /-- The evaluation pairing of `𝒪_Y(D)` pulled back along `g`. -/
@@ -258,7 +263,7 @@ variable (W : AlgebraicSpaces B S hS)
 include hs in
 /-- A section currying to `ι` under a pairing `ev`, read on sections: the pairing sends
 `s ⊗ t` to `ι t`. -/
-theorem tensorHomAt_pairing_eq_of_curries (V : (Space.SmallEtale B S hS W.1)ᵒᵖ)
+theorem tensorHomAt_pairing_eq_of_curries (V : (Space.SmallEtale B S hS W.obj)ᵒᵖ)
     (t : (Space.modulePresheaf B S hS W G).obj V) :
     tensorHomAt (Space.structureCommRings B S hS W) (Space.modulePresheaf B S hS W K)
         (Space.modulePresheaf B S hS W G)
@@ -270,9 +275,8 @@ theorem tensorHomAt_pairing_eq_of_curries (V : (Space.SmallEtale B S hS W.1)ᵒ�
           W).property
         ι).app V).hom t := by
   have h := congrArg (fun m => (m.val.app V).hom
-    ((Stacks.SheafOfModules.TensorSheafification.toSheafify (Space.smallEtaleRingedTopos B S hS
-        W).O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf (Space.smallEtaleRingedTopos B S hS W).O).property
+    (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction.{_, _, _, u}
+        (Space.smallEtaleRingedTopos B S hS W).O).unit.app
       ((𝟙_ (SheafOfModules.{u} (Space.structureRingSheaf B S hS W))).val ⊗ G.val)).app V
       ((1 : (Space.structureRingSheaf B S hS W).obj.obj V) ⊗ₜ t))) hs
   have h1 := whiskerRight_val_app_toSheafify (X := Space.smallEtaleRingedTopos B S hS W)
@@ -280,21 +284,23 @@ theorem tensorHomAt_pairing_eq_of_curries (V : (Space.SmallEtale B S hS W.1)ᵒ�
         W).obj.obj V) t
   have h2 := CategoryTheory.Sheaf.unitHomEquiv_symm_val_app_one K s V
   have h3 : ∀ x : G.val.obj V, ((λ_ G).hom.val.app V).hom
-      ((Stacks.SheafOfModules.TensorSheafification.toSheafify (Space.smallEtaleRingedTopos B S hS
-          W).O.obj
-        (Stacks.SheafOfModules.Tensor.ringSheaf (Space.smallEtaleRingedTopos B S hS W).O).property
+      (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction.{_, _, _, u}
+          (Space.smallEtaleRingedTopos B S hS W).O).unit.app
         ((𝟙_ (SheafOfModules.{u} (Space.structureRingSheaf B S hS W))).val ⊗ G.val)).app V
         ((1 : (Space.structureRingSheaf B S hS W).obj.obj V) ⊗ₜ x)) = x := by
     intro x
+    refine (congrArg (fun z => ((λ_ G).hom.val.app V).hom z)
+      (Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction_unit_app_app_apply _ _ V
+        _)).trans ?_
     rw [leftUnitor_hom_eq_tensorSheafLeftUnitor B S hS W G]
     exact (Stacks.SheafOfModules.tensorSheafLeftUnitor_hom_val_app_tmul _ _ G V 1 x).trans
       (one_smul ((Space.structureRingSheaf B S hS W).obj.obj V) x)
   refine Eq.trans ?_ (h.trans ?_)
   · refine congrArg (fun z => (ev.hom.val.app V).hom z) ?_
     refine Eq.trans ?_ h1.symm
-    exact congrArg (fun z => ((Stacks.SheafOfModules.TensorSheafification.toSheafify
-      (Space.smallEtaleRingedTopos B S hS W).O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf (Space.smallEtaleRingedTopos B S hS W).O).property
+    exact congrArg (fun z =>
+      (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction.{_, _, _, u}
+      (Space.smallEtaleRingedTopos B S hS W).O).unit.app
       (K.val ⊗ G.val)).app V).hom (z ⊗ₜ t)) h2.symm
   · exact congrArg (fun z => (ι.val.app V).hom z) (h3 t)
 
@@ -302,7 +308,7 @@ variable [hG : AlgebraicGeometry.SheafOfModules.IsInvertible (Space.structureCom
   (Space.structureRingSheaf B S hS W).property G]
 
 /-- Currying against the pairing `ev`, over an étale chart. -/
-def pairingCurry (U : Space.SmallEtale B S hS W.1) :
+def pairingCurry (U : Space.SmallEtale B S hS W.obj) :
     (Space.modulePresheaf B S hS W K).obj (op U) ≃ₗ[(Space.structureCommRings B S hS W).obj (op U)]
       internalHomObj (Space.structureCommRings B S hS W) (Space.modulePresheaf B S hS W G)
         (Space.modulePresheaf B S hS W (SheafOfModules.unit (Space.structureRingSheaf B S hS W)))
@@ -312,7 +318,7 @@ def pairingCurry (U : Space.SmallEtale B S hS W.1) :
     (SheafOfModules.unit (Space.structureRingSheaf B S hS W)) ev U
 
 /-- Currying against `ev` commutes with the restriction maps. -/
-theorem pairingCurry_natural {U V : (Space.SmallEtale B S hS W.1)ᵒᵖ} (f : U ⟶ V)
+theorem pairingCurry_natural {U V : (Space.SmallEtale B S hS W.obj)ᵒᵖ} (f : U ⟶ V)
     (x : (Space.modulePresheaf B S hS W K).obj U) :
     pairingCurry B S hS W ev V.unop ((Space.modulePresheaf B S hS W K).map f x) =
       (internalHom (Space.structureCommRings B S hS W) (Space.modulePresheaf B S hS W G)
@@ -323,7 +329,7 @@ theorem pairingCurry_natural {U V : (Space.SmallEtale B S hS W.1)ᵒᵖ} (f : U 
 
 /-- A morphism `G ⟶ 𝒪`, read as a section of the internal Hom over an étale chart. -/
 def homSectionOf (τ : G ⟶ 𝟙_ (SheafOfModules.{u} (Space.structureRingSheaf B S hS W)))
-    (U : Space.SmallEtale B S hS W.1) :
+    (U : Space.SmallEtale B S hS W.obj) :
     internalHomObj (Space.structureCommRings B S hS W) (Space.modulePresheaf B S hS W G)
       (Space.modulePresheaf B S hS W (SheafOfModules.unit (Space.structureRingSheaf B S hS W))) U :=
   (restrFun (Space.structureCommRings B S hS W) U).map
@@ -334,7 +340,7 @@ omit hG in
 /-- The sections of the internal Hom read off a morphism form a compatible family. -/
 theorem internalHom_map_homSectionOf
     (τ : G ⟶ 𝟙_ (SheafOfModules.{u} (Space.structureRingSheaf B S hS W)))
-    {U V : (Space.SmallEtale B S hS W.1)ᵒᵖ} (f : U ⟶ V) :
+    {U V : (Space.SmallEtale B S hS W.obj)ᵒᵖ} (f : U ⟶ V) :
     (internalHom (Space.structureCommRings B S hS W) (Space.modulePresheaf B S hS W G)
         (Space.modulePresheaf B S hS W
           (SheafOfModules.unit (Space.structureRingSheaf B S hS W)))).map f
@@ -355,8 +361,8 @@ include hs in
 /-- **The section attached to `τ` is a multiple of `s` wherever `τ` is that multiple of `ι`.** -/
 theorem sectionOfHom_val_eq_smul
     (τ : G ⟶ 𝟙_ (SheafOfModules.{u} (Space.structureRingSheaf B S hS W)))
-    (U : Space.SmallEtale B S hS W.1) (r : (Space.structureCommRings B S hS W).obj (op U))
-    (h : ∀ (V : (Space.SmallEtale B S hS W.1)ᵒᵖ) (q : V.unop ⟶ U)
+    (U : Space.SmallEtale B S hS W.obj) (r : (Space.structureCommRings B S hS W).obj (op U))
+    (h : ∀ (V : (Space.SmallEtale B S hS W.obj)ᵒᵖ) (q : V.unop ⟶ U)
       (t : (Space.modulePresheaf B S hS W G).obj V),
       ((valPresheafMap (Space.structureCommRings B S hS W)
           (Space.structureRingSheaf B S hS W).property τ).app V).hom t =
@@ -444,9 +450,9 @@ theorem isInvertibleModule_definingIdealSheaf_closedSubspaceOfIdeal
       (Space.definingIdealSheaf B S hS (schemeSpace V)
         (Space.closedSubspaceOfIdeal V E)).toSheafOfModules := by
   obtain ⟨γ, -⟩ := exists_representedIdealIso B S hS V E (isAlgebraicSpace_yoneda B S hS V)
-  have : Stacks.SheafOfModules.IsInvertible (Space.structureSheaf B S hS (schemeSpace V).1
-      (schemeSpace V).2).obj (Space.structureRingPresheaf_isSheaf B S hS (schemeSpace V).1
-        (schemeSpace V).2)
+  have : Stacks.SheafOfModules.IsInvertible (Space.structureSheaf B S hS (schemeSpace V).obj
+      (schemeSpace V).property).obj (Space.structureRingPresheaf_isSheaf B S hS (schemeSpace V).obj
+        (schemeSpace V).property)
       ((Space.representedAssociatedModule B S hS V (isAlgebraicSpace_yoneda B S hS V)).obj
         E.unitSubmodule.toSheafOfModules) :=
     Space.isInvertible_representedSmallEtaleModuleEquivalence_functor_obj_associatedModule B S hS V
@@ -457,8 +463,8 @@ end Ideal
 
 section PulledIdeal
 
-variable {Y : AlgebraicSpaces B S hS} (V : BigFppfOver B S hS) (q : yoneda.obj V ⟶ Y.1)
-  (D : Space.ClosedSubspaces B S hS Y.1) (hD : Space.IsEffectiveCartierDivisor B S hS Y D)
+variable {Y : AlgebraicSpaces B S hS} (V : BigFppfOver B S hS) (q : yoneda.obj V ⟶ Y.obj)
+  (D : Space.ClosedSubspaces B S hS Y.obj) (hD : Space.IsEffectiveCartierDivisor B S hS Y D)
   (E : ((BigFppfOver.toScheme B S hS).obj V).IdealSheafData)
 
 include hD in
@@ -466,7 +472,7 @@ include hD in
 inverse image is cut out by an effective Cartier divisor of the scheme `V`: the comparison map
 is an epimorphism between invertible modules. -/
 theorem exists_pulledIdealIso (hE : Stacks.Divisors.IsEffectiveCartierDivisor E)
-    (hpre : D.1.preimage q = (Space.closedSubspaceOfIdeal V E).1) :
+    (hpre : D.val.preimage q = (Space.closedSubspaceOfIdeal V E).val) :
     ∃ e : (Space.modulePullback B S hS (ObjectProperty.homMk q : schemeSpace V ⟶ Y)).obj
         (Space.idealSheafOfModules B S hS Y D) ≅
       (Space.definingIdealSheaf B S hS (schemeSpace V)
@@ -478,7 +484,7 @@ theorem exists_pulledIdealIso (hE : Stacks.Divisors.IsEffectiveCartierDivisor E)
   have hinvD : Space.IsInvertibleModule Y (Space.idealSheafOfModules B S hS Y D) :=
     Stacks.SheafOfModules.IsInvertible.ofAlgebraicGeometry _ _ _ hD
   have hM := Space.modulePullbackInvertible (B := B) (S := S) (hS := hS) g _ hinvD
-  have key : ∀ Z : Space.ClosedSubspaces B S hS (schemeSpace V).1,
+  have key : ∀ Z : Space.ClosedSubspaces B S hS (schemeSpace V).obj,
       Space.preimageSubspace B S hS g D = Z →
       Space.IsInvertibleModule (schemeSpace V)
         (Space.definingIdealSheaf B S hS (schemeSpace V) Z).toSheafOfModules →
@@ -518,15 +524,16 @@ variable (V : BigFppfOver B S hS)
 
 /-- The structure morphisms of étale charts of `h_V` compose along a morphism of charts. -/
 theorem yoneda_preimage_hom_eq_comp {U U' : Space.SmallEtale B S hS (yoneda.obj V)} (q : U' ⟶ U) :
-    yoneda.preimage U'.1.hom = q.hom.left ≫ yoneda.preimage U.1.hom := yoneda.map_injective <| by
-  rw [Functor.map_preimage, Functor.map_comp, Functor.map_preimage]
-  exact (CostructuredArrow.w q.hom).symm
+    yoneda.preimage U'.obj.hom = q.hom.left ≫ yoneda.preimage U.obj.hom :=
+  yoneda.map_injective <| by
+    rw [Functor.map_preimage, Functor.map_comp, Functor.map_preimage]
+    exact (CostructuredArrow.w q.hom).symm
 
 /-- An étale chart of `h_V` mapping to a chart that lands in an open `O` lands in `O`. -/
 theorem top_le_preimage_of_hom {U U' : Space.SmallEtale B S hS (yoneda.obj V)} (q : U' ⟶ U)
     {O : ((BigFppfOver.toScheme B S hS).obj V).Opens}
-    (hU : ⊤ ≤ (BigFppfOver.toScheme B S hS).map (yoneda.preimage U.1.hom) ⁻¹ᵁ O) :
-    ⊤ ≤ (BigFppfOver.toScheme B S hS).map (yoneda.preimage U'.1.hom) ⁻¹ᵁ O := by
+    (hU : ⊤ ≤ (BigFppfOver.toScheme B S hS).map (yoneda.preimage U.obj.hom) ⁻¹ᵁ O) :
+    ⊤ ≤ (BigFppfOver.toScheme B S hS).map (yoneda.preimage U'.obj.hom) ⁻¹ᵁ O := by
   rw [yoneda_preimage_hom_eq_comp B S hS V q, Functor.map_comp, Scheme.Hom.comp_preimage]
   exact fun x _ => hU (Set.mem_univ _)
 
@@ -534,11 +541,11 @@ theorem top_le_preimage_of_hom {U U' : Space.SmallEtale B S hS (yoneda.obj V)} (
 the pullback of a function along the first chart to its pullback along the second. -/
 theorem structureCommRings_map_appLE {U U' : Space.SmallEtale B S hS (yoneda.obj V)} (q : U' ⟶ U)
     {O : ((BigFppfOver.toScheme B S hS).obj V).Opens}
-    (hU : ⊤ ≤ (BigFppfOver.toScheme B S hS).map (yoneda.preimage U.1.hom) ⁻¹ᵁ O)
+    (hU : ⊤ ≤ (BigFppfOver.toScheme B S hS).map (yoneda.preimage U.obj.hom) ⁻¹ᵁ O)
     (f : Γ((BigFppfOver.toScheme B S hS).obj V, O)) :
     ((Space.structureCommRings B S hS (schemeSpace V)).map q.op).hom
-        (((BigFppfOver.toScheme B S hS).map (yoneda.preimage U.1.hom)).appLE O ⊤ hU f) =
-      ((BigFppfOver.toScheme B S hS).map (yoneda.preimage U'.1.hom)).appLE O ⊤
+        (((BigFppfOver.toScheme B S hS).map (yoneda.preimage U.obj.hom)).appLE O ⊤ hU f) =
+      ((BigFppfOver.toScheme B S hS).map (yoneda.preimage U'.obj.hom)).appLE O ⊤
         (top_le_preimage_of_hom B S hS V q hU) f :=
   appTop_appLE_eq _ _ O hU _
     (by rw [yoneda_preimage_hom_eq_comp B S hS V q, Functor.map_comp]; rfl) _ f
@@ -650,7 +657,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- The pullback of the ideal sheaf of an effective Cartier divisor is invertible. -/
 private theorem isInvertible_modulePullback_idealSheafOfModules {Y W : AlgebraicSpaces B S hS}
-    (g : W ⟶ Y) (D : Space.ClosedSubspaces B S hS Y.1)
+    (g : W ⟶ Y) (D : Space.ClosedSubspaces B S hS Y.obj)
     (hD : Space.IsEffectiveCartierDivisor B S hS Y D) :
     AlgebraicGeometry.SheafOfModules.IsInvertible (Space.structureCommRings B S hS W)
       (Space.structureRingSheaf B S hS W).property
@@ -670,7 +677,7 @@ theorem exists_section_eq_smul_canonicalSection
     (hD : Space.IsEffectiveCartierDivisor B S hS Y D)
     (E : ((BigFppfOver.toScheme B S hS).obj V).IdealSheafData)
     (hE : Stacks.Divisors.IsEffectiveCartierDivisor E)
-    (hpre : D.1.preimage q = (Space.closedSubspaceOfIdeal V E).1)
+    (hpre : D.val.preimage q = (Space.closedSubspaceOfIdeal V E).val)
     (t : Γ(Stacks.Divisors.divisorSheaf E, ⊤))
     (f : Γ((BigFppfOver.toScheme B S hS).obj V, E.support.compl))
     (ht : (Stacks.Divisors.divisorSheaf E).presheaf.map
@@ -680,25 +687,25 @@ theorem exists_section_eq_smul_canonicalSection
           (Stacks.Divisors.divisorSheafGlobalSection E)) :
     ∃ σ : (globalSectionsFunctor.{u + 1, u, u, u}
           (Stacks.SheafOfModules.Tensor.ringSheaf (Space.smallEtaleRingedSite B S hS
-            (schemeSpace V).1 (schemeSpace V).2).O)).obj
+            (schemeSpace V).obj (schemeSpace V).property).O)).obj
           ((Space.modulePullback B S hS (ObjectProperty.homMk q : schemeSpace V ⟶ Y)).obj
             (Space.associatedInvertibleSheaf B S hS Y D hD)),
         ∀ (U : Space.SmallEtale B S hS (yoneda.obj V))
-          (hU : ⊤ ≤ (BigFppfOver.toScheme B S hS).map (yoneda.preimage U.1.hom) ⁻¹ᵁ
+          (hU : ⊤ ≤ (BigFppfOver.toScheme B S hS).map (yoneda.preimage U.obj.hom) ⁻¹ᵁ
             E.support.compl),
           (show ((Space.modulePullback B S hS
                 (ObjectProperty.homMk q : schemeSpace V ⟶ Y)).obj
                 (Space.associatedInvertibleSheaf B S hS Y D hD)).val.obj (op U) from
-            σ.1 (op U)) =
-            (show Space.chartRing B S hS (schemeSpace V).1 (schemeSpace V).2 U from
-              ((BigFppfOver.toScheme B S hS).map (yoneda.preimage U.1.hom)).appLE
+            σ.val (op U)) =
+            (show Space.chartRing B S hS (schemeSpace V).obj (schemeSpace V).property U from
+              ((BigFppfOver.toScheme B S hS).map (yoneda.preimage U.obj.hom)).appLE
                 E.support.compl ⊤ hU f) •
               (show ((Space.modulePullback B S hS
                   (ObjectProperty.homMk q : schemeSpace V ⟶ Y)).obj
                   (Space.associatedInvertibleSheaf B S hS Y D hD)).val.obj (op U) from
                 ((Space.globalSectionsPullbackMap B S hS
                   (ObjectProperty.homMk q : schemeSpace V ⟶ Y) _).hom
-                  (Space.canonicalSection B S hS Y D hD)).1 (op U)) := by
+                  (Space.canonicalSection B S hS Y D hD)).val (op U)) := by
   obtain ⟨e1, he1⟩ := exists_pulledIdealIso B S hS V q D hD E hE hpre
   obtain ⟨γ, hγ⟩ := exists_representedIdealIso B S hS V E (isAlgebraicSpace_yoneda B S hS V)
   have := isInvertible_modulePullback_idealSheafOfModules B S hS
@@ -741,7 +748,7 @@ theorem exists_section_eq_smul_canonicalSection
   have hlin := ((Space.representedAssociatedModuleObjUnitIso B S hS V
       (isAlgebraicSpace_yoneda B S hS V)).hom.val.app V').hom.map_smul
     (show Space.chartRing B S hS (yoneda.obj V) (isAlgebraicSpace_yoneda B S hS V) V'.unop from
-      ((BigFppfOver.toScheme B S hS).map (yoneda.preimage V'.unop.1.hom)).appLE
+      ((BigFppfOver.toScheme B S hS).map (yoneda.preimage V'.unop.obj.hom)).appLE
         E.support.compl ⊤ hV' f)
     (((Space.representedAssociatedModule B S hS V (isAlgebraicSpace_yoneda B S hS V)).map
           (Stacks.ClosedSubscheme.idealIota E)).val.app V'
@@ -758,10 +765,10 @@ theorem exists_section_eq_smul_canonicalSection
           (Stacks.ClosedSubscheme.idealIota E)).val.app V'
           ((γ.inv.val.app V').hom ((e1.hom.val.app V').hom x))) := h2
   have hr' : ((Space.structureCommRings B S hS (schemeSpace V)).map q'.op).hom
-      (show Space.chartRing B S hS (schemeSpace V).1 (schemeSpace V).2 U from
-        ((BigFppfOver.toScheme B S hS).map (yoneda.preimage U.1.hom)).appLE
+      (show Space.chartRing B S hS (schemeSpace V).obj (schemeSpace V).property U from
+        ((BigFppfOver.toScheme B S hS).map (yoneda.preimage U.obj.hom)).appLE
           E.support.compl ⊤ hU f) =
-      ((BigFppfOver.toScheme B S hS).map (yoneda.preimage V'.unop.1.hom)).appLE
+      ((BigFppfOver.toScheme B S hS).map (yoneda.preimage V'.unop.obj.hom)).appLE
         E.support.compl ⊤ hV' f := hr
   rw [h2', hr']
   exact key
@@ -775,7 +782,7 @@ theorem nonempty_pulledInvertibleSheafIso (Y : AlgebraicSpaces B S hS) (V : BigF
     (hD : Space.IsEffectiveCartierDivisor B S hS Y D)
     (E : ((BigFppfOver.toScheme B S hS).obj V).IdealSheafData)
     (hE : Stacks.Divisors.IsEffectiveCartierDivisor E)
-    (hpre : D.1.preimage q = (Space.closedSubspaceOfIdeal V E).1) :
+    (hpre : D.val.preimage q = (Space.closedSubspaceOfIdeal V E).val) :
     Nonempty ((Space.modulePullback B S hS (ObjectProperty.homMk q : schemeSpace V ⟶ Y)).obj
         (Space.associatedInvertibleSheaf B S hS Y D hD) ≅
       (show SheafOfModules.{u} (Space.structureRingSheaf B S hS (schemeSpace V)) from
@@ -821,7 +828,6 @@ theorem nonempty_pulledInvertibleSheafIso (Y : AlgebraicSpaces B S hS) (V : BigF
 
 section Cohomology
 
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] Space.hasInjectiveResolutions_modules
 
 /-- **Clause (1) of `AlgebraicGeometry.C1590Private.FibreDivisorSheafComparison`.**  If
@@ -832,12 +838,12 @@ theorem isZero_rightDerived_one_pulledInvertibleSheaf (Y : AlgebraicSpaces B S h
     (hD : Space.IsEffectiveCartierDivisor B S hS Y D)
     (E : ((BigFppfOver.toScheme B S hS).obj V).IdealSheafData)
     (hE : Stacks.Divisors.IsEffectiveCartierDivisor E)
-    (hpre : D.1.preimage q = (Space.closedSubspaceOfIdeal V E).1)
+    (hpre : D.val.preimage q = (Space.closedSubspaceOfIdeal V E).val)
     (hH : Limits.IsZero (Hgroup ((BigFppfOver.toScheme B S hS).obj V).ringCatSheaf ⊤ 1
         (Stacks.Divisors.divisorSheaf E))) :
     Limits.IsZero (((globalSectionsFunctor.{u + 1, u, u, u}
         (Stacks.SheafOfModules.Tensor.ringSheaf (Space.smallEtaleRingedSite B S hS
-          (schemeSpace V).1 (schemeSpace V).2).O)).rightDerived 1).obj
+          (schemeSpace V).obj (schemeSpace V).property).O)).rightDerived 1).obj
           ((Space.modulePullback B S hS (ObjectProperty.homMk q : schemeSpace V ⟶ Y)).obj
             (Space.associatedInvertibleSheaf B S hS Y D hD))) := by
   obtain ⟨φ⟩ := nonempty_pulledInvertibleSheafIso B S hS Y V q D hD E hE hpre
@@ -847,7 +853,7 @@ theorem isZero_rightDerived_one_pulledInvertibleSheaf (Y : AlgebraicSpaces B S h
   exact (representedFirstCohomologyVanishing B S hS V _ hq hH).of_iso
     (((globalSectionsFunctor.{u + 1, u, u, u}
         (Stacks.SheafOfModules.Tensor.ringSheaf (Space.smallEtaleRingedSite B S hS
-          (schemeSpace V).1 (schemeSpace V).2).O)).rightDerived 1).mapIso φ)
+          (schemeSpace V).obj (schemeSpace V).property).O)).rightDerived 1).mapIso φ)
 
 end Cohomology
 

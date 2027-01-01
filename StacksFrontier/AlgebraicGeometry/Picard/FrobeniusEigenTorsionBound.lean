@@ -25,6 +25,10 @@ left-nondegenerate pairing `eₙ` on `Pic(Y_k̄)[ℓⁿ]` with values in `ℤ/�
 * [Stacks Project, Tag 03VH](https://stacks.math.columbia.edu/tag/03VH)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory AlgebraicGeometry

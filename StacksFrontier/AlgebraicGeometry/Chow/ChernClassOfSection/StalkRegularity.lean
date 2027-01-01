@@ -77,33 +77,33 @@ theorem injective_stalk_unitHomEquiv_symm_of_ker_eq_span {X : Scheme.{u}} (L : X
   set x := (Stacks.Divisors.zeroScheme X L (σ.eval (op ⊤))).subschemeι z with hx
   obtain ⟨U, eU, -, hxU, -⟩ := Stacks.Chow.exists_affine_frame_subset X L x ⊤ trivial
   set eΓ := Stacks.Divisors.frameSections X L eU with heΓ
-  set b : Γ(X, U.1) := eΓ (L.presheaf.map (homOfLE le_top).op (σ.eval (op ⊤))) with hb
+  set b : Γ(X, U.val) := eΓ (L.presheaf.map (homOfLE le_top).op (σ.eval (op ⊤))) with hb
   have hkerb := Stacks.Chow.ker_zeroScheme_stalkMap_of_frame X L σ U eU z hxU
-  have hbreg : IsSMulRegular (X.presheaf.stalk x) ((X.presheaf.germ U.1 x hxU).hom b) :=
+  have hbreg : IsSMulRegular (X.presheaf.stalk x) ((X.presheaf.germ U.val x hxU).hom b) :=
     isSMulRegular_of_span_singleton_eq ha (hkerb.symm.trans hker)
   have hbasis := Stacks.ChernCap42.isStalkBasis_germ_frameSections L eU x hxU
   have hσx : TopCat.Presheaf.germ (C := AddCommGrpCat.{u}) L.val.presheaf ⊤ x trivial
       (σ.eval (op ⊤)) =
-      (X.presheaf.germ U.1 x hxU).hom b •
-        L.presheaf.germ U.1 x hxU (eΓ.symm 1) := by
+      (X.presheaf.germ U.val x hxU).hom b •
+        L.presheaf.germ U.val x hxU (eΓ.symm 1) := by
     rw [← TopCat.Presheaf.germ_res_apply L.val.presheaf
-      (homOfLE (show U.1 ≤ ⊤ from le_top)) x hxU (σ.eval (op ⊤))]
+      (homOfLE (show U.val ≤ ⊤ from le_top)) x hxU (σ.eval (op ⊤))]
     exact Stacks.ChernCap42.germ_restrict_eq_smul L (σ.eval (op ⊤)) hxU eΓ
   change Function.Injective (LocallyFreeRank.stalkLMap (L.unitHomEquiv.symm σ).val x)
   intro r t hrt
   rw [stalkLMap_unitHomEquiv_symm_apply L σ x r, stalkLMap_unitHomEquiv_symm_apply L σ x t,
     hσx] at hrt
-  have h1 : (structureSheafStalkLinearEquiv X x r * (X.presheaf.germ U.1 x hxU).hom b) •
-        L.presheaf.germ U.1 x hxU (eΓ.symm 1) =
-      (structureSheafStalkLinearEquiv X x t * (X.presheaf.germ U.1 x hxU).hom b) •
-        L.presheaf.germ U.1 x hxU (eΓ.symm 1) := by
+  have h1 : (structureSheafStalkLinearEquiv X x r * (X.presheaf.germ U.val x hxU).hom b) •
+        L.presheaf.germ U.val x hxU (eΓ.symm 1) =
+      (structureSheafStalkLinearEquiv X x t * (X.presheaf.germ U.val x hxU).hom b) •
+        L.presheaf.germ U.val x hxU (eΓ.symm 1) := by
     rw [mul_smul, mul_smul]
     exact hrt
   replace h1 := hbasis.injective h1
   have h2 : structureSheafStalkLinearEquiv X x r = structureSheafStalkLinearEquiv X x t := by
     refine hbreg ?_
-    change (X.presheaf.germ U.1 x hxU).hom b * structureSheafStalkLinearEquiv X x r =
-      (X.presheaf.germ U.1 x hxU).hom b * structureSheafStalkLinearEquiv X x t
+    change (X.presheaf.germ U.val x hxU).hom b * structureSheafStalkLinearEquiv X x r =
+      (X.presheaf.germ U.val x hxU).hom b * structureSheafStalkLinearEquiv X x t
     rw [mul_comm _ (structureSheafStalkLinearEquiv X x r),
       mul_comm _ (structureSheafStalkLinearEquiv X x t)]
     exact h1

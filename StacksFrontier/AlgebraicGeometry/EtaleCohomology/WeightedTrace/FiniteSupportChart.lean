@@ -161,11 +161,11 @@ finite over `V` and whose image is the part of `E` lying in that open. -/
 public theorem exists_isClosedImmersion_isFinite_range_finiteSupportChart :
     ∃ (Z : Scheme.{u}) (i : Z ⟶ (finiteSupportOpen B f V E).toScheme), IsClosedImmersion i ∧
       IsFinite (i ≫ finiteSupportChartProj B f V E) ∧
-      Set.range i.base = (finiteSupportOpen B f V E).ι.base ⁻¹' E.1 := by
+      Set.range i.base = (finiteSupportOpen B f V E).ι.base ⁻¹' E.val := by
   obtain ⟨Z, i₀, hi₀, hfin, hrange⟩ := E.property
   have hsub : Set.range i₀.base ⊆ Set.range (finiteSupportOpen B f V E).ι.base := by
     rw [hrange, Scheme.Opens.range_ι]
-    exact subset_supportOpen B X.obj X.property (baseChange B f V) E.1
+    exact subset_supportOpen B X.obj X.property (baseChange B f V) E.val
       (finiteSupport_isLocallyClosed B f V E)
   obtain ⟨i, hfac⟩ : ∃ i : Z ⟶ (finiteSupportOpen B f V E).toScheme,
       i ≫ (finiteSupportOpen B f V E).ι = i₀ :=
@@ -174,7 +174,7 @@ public theorem exists_isClosedImmersion_isFinite_range_finiteSupportChart :
   have happ (z : Z) : (finiteSupportOpen B f V E).ι.base (i.base z) = i₀.base z := by
     rw [← hfac]
     rfl
-  have hrange' : Set.range i.base = (finiteSupportOpen B f V E).ι.base ⁻¹' E.1 := by
+  have hrange' : Set.range i.base = (finiteSupportOpen B f V E).ι.base ⁻¹' E.val := by
     refine Set.Subset.antisymm ?_ ?_
     · rintro x ⟨z, rfl⟩
       rw [Set.mem_preimage, happ z, ← hrange]
@@ -187,7 +187,7 @@ public theorem exists_isClosedImmersion_isFinite_range_finiteSupportChart :
   have himm : IsImmersion i := IsImmersion.of_comp i (finiteSupportOpen B f V E).ι
   have hclosed : IsClosed (Set.range i.base) := by
     rw [hrange']
-    exact isClosed_supportOpen_preimage B X.obj X.property (baseChange B f V) E.1
+    exact isClosed_supportOpen_preimage B X.obj X.property (baseChange B f V) E.val
       (finiteSupport_isLocallyClosed B f V E)
   refine ⟨Z, i, IsClosedImmersion.of_isPreimmersion i hclosed, ?_, hrange'⟩
   rwa [finiteSupportChartProj, ← Category.assoc, hfac]
@@ -215,7 +215,7 @@ public theorem isLocallyConstant_fibreIntegral_finiteSupportChart
     [LocallyOfFiniteType (B.inclusion.map f)] [LocallyQuasiFinite (B.inclusion.map f)]
     {w : X.obj → ℤ} (hw : IsWeighting (B.inclusion.map f) w)
     {s : (finiteSupportOpen B f V E).toScheme → ℤ} (hs : IsLocallyConstant s)
-    (hsupp : ∀ x, s x ≠ 0 → x ∈ (finiteSupportOpen B f V E).ι.base ⁻¹' E.1) :
+    (hsupp : ∀ x, s x ≠ 0 → x ∈ (finiteSupportOpen B f V E).ι.base ⁻¹' E.val) :
     IsLocallyConstant (fibreIntegral (finiteSupportChartToSource B f V E)
       (finiteSupportChartProj B f V E) w hs) := by
   obtain ⟨Z, i, hi, hZ, hrange⟩ :=
@@ -230,8 +230,8 @@ public theorem fibreIntegral_add_finiteSupportChart
     (w : X.obj → ℤ) {s₁ s₂ : (finiteSupportOpen B f V E).toScheme → ℤ}
     (hs₁ : IsLocallyConstant s₁) (hs₂ : IsLocallyConstant s₂)
     (hs : IsLocallyConstant fun x => s₁ x + s₂ x)
-    (hsupp₁ : ∀ x, s₁ x ≠ 0 → x ∈ (finiteSupportOpen B f V E).ι.base ⁻¹' E.1)
-    (hsupp₂ : ∀ x, s₂ x ≠ 0 → x ∈ (finiteSupportOpen B f V E).ι.base ⁻¹' E.1) :
+    (hsupp₁ : ∀ x, s₁ x ≠ 0 → x ∈ (finiteSupportOpen B f V E).ι.base ⁻¹' E.val)
+    (hsupp₂ : ∀ x, s₂ x ≠ 0 → x ∈ (finiteSupportOpen B f V E).ι.base ⁻¹' E.val) :
     fibreIntegral (finiteSupportChartToSource B f V E)
         (finiteSupportChartProj B f V E) w hs =
       fun v => fibreIntegral (finiteSupportChartToSource B f V E)
@@ -250,7 +250,7 @@ public theorem fibreIntegral_eq_separableDegreeWeightedFiberSum_finiteSupportCha
     [LocallyOfFiniteType (B.inclusion.map f)] [LocallyQuasiFinite (B.inclusion.map f)]
     (w : X.obj → ℤ) {s : (finiteSupportOpen B f V E).toScheme → ℤ}
     (hs : IsLocallyConstant s)
-    (hsupp : ∀ x, s x ≠ 0 → x ∈ (finiteSupportOpen B f V E).ι.base ⁻¹' E.1) :
+    (hsupp : ∀ x, s x ≠ 0 → x ∈ (finiteSupportOpen B f V E).ι.base ⁻¹' E.val) :
     fibreIntegral (finiteSupportChartToSource B f V E)
         (finiteSupportChartProj B f V E) w hs =
       separableDegreeWeightedFiberSum (finiteSupportChartProj B f V E)

@@ -167,8 +167,8 @@ public theorem coe_suppPullbackFiberιTildeHomeomorph (R S N : Type u) [CommRing
         (tilde (ModuleCat.of (CommRingCat.of S) N))))) :
     (suppPullbackFiberιTildeHomeomorph R S N r w : PrimeSpectrum S) =
       (Spec.map (CommRingCat.ofHom (algebraMap R S))).fiberι
-        (⟨r, ‹r.IsPrime›⟩ : Spec (CommRingCat.of R)) w.1 :=
-  (fiberι_eq_comap_fiberSpecHomeo R S (⟨r, ‹r.IsPrime›⟩ : PrimeSpectrum R) w.1).symm
+        (⟨r, ‹r.IsPrime›⟩ : Spec (CommRingCat.of R)) w.val :=
+  (fiberι_eq_comap_fiberSpecHomeo R S (⟨r, ‹r.IsPrime›⟩ : PrimeSpectrum R) w.val).symm
 
 /-- **The dimension of the support of the fibre of `Ñ` over a prime `r` of `R` is the dimension
 of the part of `Supp_S(N)` lying over `r`.** -/
@@ -301,12 +301,12 @@ public theorem topologicalKrullDim_fiberSupport_eq_of_finite (R B A M : Type*) [
       PrimeSpectrum.comap (algebraMap B A) z ∈ Module.fiberSupport R B M r :=
     fun _ hz => Module.comap_mem_fiberSupport_of_mem r hz
   have hcont : Continuous (fun z : ↥(Module.fiberSupport R A M r) =>
-      (⟨PrimeSpectrum.comap (algebraMap B A) z.1, hmaps z.1 z.2⟩ :
+      (⟨PrimeSpectrum.comap (algebraMap B A) z.val, hmaps z.val z.property⟩ :
         ↥(Module.fiberSupport R B M r))) :=
     continuous_induced_rng.mpr
-      ((PrimeSpectrum.continuous_comap (algebraMap B A)).comp continuous_subtype_val)
+      ((PrimeSpectrum.continuous_comap (algebraMap B A)).comp continuous_subtypeVal)
   have hclosed : IsClosedMap (fun z : ↥(Module.fiberSupport R A M r) =>
-      (⟨PrimeSpectrum.comap (algebraMap B A) z.1, hmaps z.1 z.2⟩ :
+      (⟨PrimeSpectrum.comap (algebraMap B A) z.val, hmaps z.val z.property⟩ :
         ↥(Module.fiberSupport R B M r))) :=
     IsClosedMap.restrictOfIsClosedOfPreimage
       (PrimeSpectrum.isClosedMap_comap_of_isIntegral (algebraMap B A) hintegral)
@@ -314,30 +314,30 @@ public theorem topologicalKrullDim_fiberSupport_eq_of_finite (R B A M : Type*) [
       (PrimeSpectrum.preimage_comap_algebraMap_eq (B := B) (⟨r, ‹_›⟩ : PrimeSpectrum R))
       Set.inter_subset_right hmaps
   have hlift : ∀ w : ↥(Module.fiberSupport R B M r), ∃ z : ↥(Module.fiberSupport R A M r),
-      PrimeSpectrum.comap (algebraMap B A) z.1 = w.1 := by
+      PrimeSpectrum.comap (algebraMap B A) z.val = w.val := by
     intro w
-    have hann : (Module.annihilator A M).comap (algebraMap B A) ≤ w.1.asIdeal := by
+    have hann : (Module.annihilator A M).comap (algebraMap B A) ≤ w.val.asIdeal := by
       rw [← Module.annihilator_eq_comap_annihilator (R := B) (S := A) (M := M)]
-      exact Module.mem_support_iff_of_finite.mp w.2.1
+      exact Module.mem_support_iff_of_finite.mp w.property.1
     obtain ⟨P, hPge, hPprime, hPcomap⟩ :=
-      Ideal.exists_ideal_over_prime_of_isIntegral w.1.asIdeal (Module.annihilator A M) hann
-    have hw1 : PrimeSpectrum.comap (algebraMap B A) (⟨P, hPprime⟩ : PrimeSpectrum A) = w.1 :=
+      Ideal.exists_ideal_over_prime_of_isIntegral w.val.asIdeal (Module.annihilator A M) hann
+    have hw1 : PrimeSpectrum.comap (algebraMap B A) (⟨P, hPprime⟩ : PrimeSpectrum A) = w.val :=
       PrimeSpectrum.ext hPcomap
     refine ⟨⟨⟨P, hPprime⟩, Module.mem_support_iff_of_finite.mpr hPge, ?_⟩, hw1⟩
     rw [Set.mem_preimage, ← PrimeSpectrum.comap_comap_algebraMap (B := B), hw1]
-    exact w.2.2
+    exact w.property.2
   have hinj : ∀ z w : PrimeSpectrum A, z ≤ w →
       PrimeSpectrum.comap (algebraMap B A) z = PrimeSpectrum.comap (algebraMap B A) w → z = w := by
     intro z w hle heq
     rcases eq_or_lt_of_le hle with h | hlt
     · exact h
     · exact absurd (congrArg PrimeSpectrum.asIdeal heq)
-        (Ideal.IsIntegral.comap_lt_comap (R := B)
+        (Ideal.IsIntegral.under_lt_under (R := B)
           ((PrimeSpectrum.asIdeal_lt_asIdeal z w).mpr hlt)).ne
   refine le_antisymm
     (Topology.topologicalKrullDim_le_of_continuous_of_specializes_injective _ hcont
-      fun z w hzw hEq => Subtype.ext (hinj z.1 w.1
-        ((PrimeSpectrum.le_iff_specializes z.1 w.1).mpr ((subtype_specializes_iff z w).mp hzw))
+      fun z w hzw hEq => Subtype.ext (hinj z.val w.val
+        ((PrimeSpectrum.le_iff_specializes z.val w.val).mpr ((subtype_specializes_iff z w).mp hzw))
         (congrArg Subtype.val hEq)))
     (Topology.topologicalKrullDim_le_of_surjective_of_specializingMap_or_generalizingMap _ hcont
       (fun w => (hlift w).imp fun _ h => Subtype.ext h) (Or.inl hclosed.specializingMap))

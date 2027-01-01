@@ -179,7 +179,7 @@ theorem isImmersion_finitePresentation_pullback_snd {Y U : Scheme.{u}} (Z₀ : O
 /-- The empty open subscheme is an immersion of finite presentation. -/
 theorem isImmersion_finitePresentation_bot {U : Scheme.{u}} :
     IsImmersion (⊥ : U.Opens).ι ∧ FinitePresentation (⊥ : U.Opens).ι := by
-  have : IsEmpty (⊥ : U.Opens).toScheme := ⟨fun x ↦ x.2⟩
+  have : IsEmpty (⊥ : U.Opens).toScheme := ⟨fun x ↦ x.property⟩
   refine ⟨inferInstance, inferInstance, ⟨fun V _ _ ↦ ?_⟩, inferInstance⟩
   rw [Set.eq_empty_of_isEmpty ((⊥ : U.Opens).ι ⁻¹' V)]
   exact isCompact_empty
@@ -187,7 +187,7 @@ theorem isImmersion_finitePresentation_bot {U : Scheme.{u}} :
 /-- A morphism factors through the empty open subscheme exactly when its source is empty. -/
 theorem exists_lift_bot_iff {U T : Scheme.{u}} (a : T ⟶ U) :
     (∃ l : T ⟶ (⊥ : U.Opens).toScheme, l ≫ (⊥ : U.Opens).ι = a) ↔ IsEmpty T := by
-  refine ⟨fun ⟨l, _⟩ ↦ ⟨fun y ↦ (l y).2⟩, fun h ↦ ?_⟩
+  refine ⟨fun ⟨l, _⟩ ↦ ⟨fun y ↦ (l y).property⟩, fun h ↦ ?_⟩
   refine exists_comp_eq_of_range_subset _ a ?_
   rintro _ ⟨y, rfl⟩
   exact h.elim y
@@ -273,8 +273,8 @@ theorem exists_glueChart [Flat f] [IsProper f]
     have h1 : ∀ u : (U : Scheme.{u}),
         Spec.map (CommRingCat.ofHom St.φ) (c u) ∈ PrimeSpectrum.basicOpen g := by
       intro u
-      obtain ⟨⟨x, hx, hxu⟩, -⟩ := u.2
-      have hxu' : hV.fromSpec x = u.1 := hxu
+      obtain ⟨⟨x, hx, hxu⟩, -⟩ := u.property
+      have hxu' : hV.fromSpec x = u.val := hxu
       have hcu : c u = x := by
         apply hV.fromSpec.isOpenEmbedding.injective
         rw [hxu', ← Scheme.Hom.comp_apply, hc]
@@ -286,7 +286,7 @@ theorem exists_glueChart [Flat f] [IsProper f]
         exact h1 (a t)) (by
         rintro _ ⟨t, rfl⟩
         rw [Category.assoc, hc, Scheme.Hom.comp_apply]
-        exact (a t).2.2)
+        exact (a t).property.2)
     simpa only [Category.assoc, hc] using key
   · refine ⟨Over.mk (⊥ : (U : Scheme.{u}).Opens).ι, isImmersion_finitePresentation_bot.1,
       isImmersion_finitePresentation_bot.2, fun {T} a ↦ ?_⟩
@@ -297,11 +297,11 @@ theorem exists_glueChart [Flat f] [IsProper f]
     exfalso
     obtain ⟨t⟩ := hT
     obtain ⟨m, hm, hfib⟩ := exists_rank_of_descendsFromBase f E hchart hSt hP t
-    obtain ⟨⟨x, hx, hxs⟩, hRB⟩ := (a t).2
-    have hat : (a ≫ U.ι) t = (a t).1 := rfl
+    obtain ⟨⟨x, hx, hxs⟩, hRB⟩ := (a t).property
+    have hat : (a ≫ U.ι) t = (a t).val := rfl
     rw [hat] at hm hfib
     have hmρ : m = ρ := Scheme.Modules.eq_of_mem_rankBaseOpen f E hm hRB (f.surjective _)
-    have hxs' : hV.fromSpec x = (a t).1 := hxs
+    have hxs' : hV.fromSpec x = (a t).val := hxs
     have hle := hb x hx
     rw [hxs', hfib] at hle
     omega
@@ -309,20 +309,20 @@ theorem exists_glueChart [Flat f] [IsProper f]
 /-- The union of the glue opens of a family of charts over the affine opens of `S` is
 quasi-compact over `S`. -/
 private theorem quasiCompact_iSup_glueOpen [IsProper f] [UniversallyOpen f] [Surjective f]
-    (St : ∀ V : {V : S.Opens // IsAffineOpen V}, NoetherianStage f E V.2)
+    (St : ∀ V : {V : S.Opens // IsAffineOpen V}, NoetherianStage f E V.property)
     (cg : ∀ V : {V : S.Opens // IsAffineOpen V}, PrimeSpectrum (St V).A₀ → (St V).A₀)
     (hcg : ∀ V p, p ∈ PrimeSpectrum.basicOpen (cg V p))
     (cr : ∀ V : {V : S.Opens // IsAffineOpen V}, PrimeSpectrum (St V).A₀ → ℕ)
-    (hle : ∀ V p (x : Spec Γ(S, V.1)),
+    (hle : ∀ V p (x : Spec Γ(S, V.val)),
       Spec.map (CommRingCat.ofHom (St V).φ) x ∈ PrimeSpectrum.basicOpen (cg V p) →
-        fibreH0 f E (V.2.fromSpec x) ≤ cr V p)
-    (heq : ∀ V p (x : Spec Γ(S, V.1)), Spec.map (CommRingCat.ofHom (St V).φ) x = p →
-      fibreH0 f E (V.2.fromSpec x) = cr V p) :
+        fibreH0 f E (V.property.fromSpec x) ≤ cr V p)
+    (heq : ∀ V p (x : Spec Γ(S, V.val)), Spec.map (CommRingCat.ofHom (St V).φ) x = p →
+      fibreH0 f E (V.property.fromSpec x) = cr V p) :
     QuasiCompact (⨆ i : Σ V : {V : S.Opens // IsAffineOpen V}, Σ p : PrimeSpectrum (St V).A₀,
-      {ρ : ℕ // cr V p ≤ ρ}, glueOpen f E i.1.2 (St i.1).φ (cg i.1 i.2.1) i.2.2.1).ι := by
+      {ρ : ℕ // cr V p ≤ ρ}, glueOpen f E i.1.property (St i.1).φ (cg i.1 i.2.1) i.2.2.val).ι := by
   set G : S.Opens := ⨆ i : Σ V : {V : S.Opens // IsAffineOpen V},
     Σ p : PrimeSpectrum (St V).A₀, {ρ : ℕ // cr V p ≤ ρ},
-      glueOpen f E i.1.2 (St i.1).φ (cg i.1 i.2.1) i.2.2.1
+      glueOpen f E i.1.property (St i.1).φ (cg i.1 i.2.1) i.2.2.val
   rw [quasiCompact_iff_forall_isAffineOpen]
   intro W hW
   rw [G.ι.isOpenEmbedding.isInducing.isCompact_iff]
@@ -350,7 +350,7 @@ private theorem quasiCompact_iSup_glueOpen [IsProper f] [UniversallyOpen f] [Sur
       have hq : cr W' (πW x₀) ≤ ρ := by
         have h1 := heq W' (πW x₀) x₀ rfl
         have h2 := hle V' p' x' hx'
-        have hx's' : V'.2.fromSpec x' = s := hx's
+        have hx's' : V'.property.fromSpec x' = s := hx's
         rw [hx₀] at h1
         rw [hx's'] at h2
         omega
@@ -381,22 +381,22 @@ theorem hasDescentLocus_of_hasChart {X S : Scheme.{u}} (f : X ⟶ S) [Flat f] [I
       (p : PrimeSpectrum St.A₀), HasChart f E St p) :
     HasDescentLocus f E := by
   have : Surjective f := surjective_of_isIso_structureSheafHom f (hO (𝟙 S))
-  have : UniversallyOpen f := universallyOpen_of_flat_of_locallyOfFinitePresentation f
+  have : UniversallyOpen f := UniversallyOpen.of_flat f
   have hSt : ∀ {V : S.Opens} (hV : IsAffineOpen V), Nonempty (NoetherianStage f E hV) :=
     fun hV ↦ nonempty_noetherianStage f E hV
-  have St : ∀ V : {V : S.Opens // IsAffineOpen V}, NoetherianStage f E V.2 :=
-    fun V ↦ (hSt V.2).some
+  have St : ∀ V : {V : S.Opens // IsAffineOpen V}, NoetherianStage f E V.property :=
+    fun V ↦ (hSt V.property).some
   choose cg hcg cr cZ hZi hZfp hle heq _ hrep using
     fun (V : {V : S.Opens // IsAffineOpen V}) (p : PrimeSpectrum (St V).A₀) ↦
-      hchart V.2 (St V) p
+      hchart V.property (St V) p
   let ι := Σ V : {V : S.Opens // IsAffineOpen V}, Σ p : PrimeSpectrum (St V).A₀,
     {ρ : ℕ // cr V p ≤ ρ}
-  let U : ι → S.Opens := fun i ↦ glueOpen f E i.1.2 (St i.1).φ (cg i.1 i.2.1) i.2.2.1
+  let U : ι → S.Opens := fun i ↦ glueOpen f E i.1.property (St i.1).φ (cg i.1 i.2.1) i.2.2.val
   have hchartU : ∀ i : ι, ∃ Z' : Over (U i : Scheme.{u}), IsImmersion Z'.hom ∧
       FinitePresentation Z'.hom ∧ ∀ {T : Scheme.{u}} (a : T ⟶ (U i : Scheme.{u})),
         (∃ l : T ⟶ Z'.left, l ≫ Z'.hom = a) ↔ DescendsFromBase f E (a ≫ (U i).ι) :=
-    fun i ↦ exists_glueChart f E hO hchart hSt i.1.2 (St i.1) (cg i.1 i.2.1) (cr i.1 i.2.1)
-      (cZ i.1 i.2.1) (hZi _ _) (hZfp _ _) (hle _ _) (hrep _ _) i.2.2.1 i.2.2.2
+    fun i ↦ exists_glueChart f E hO hchart hSt i.1.property (St i.1) (cg i.1 i.2.1) (cr i.1 i.2.1)
+      (cZ i.1 i.2.1) (hZi _ _) (hZfp _ _) (hle _ _) (hrep _ _) i.2.2.val i.2.2.property
   choose Z hZimm hZfp' hZ using hchartU
   let G : S.Opens := ⨆ i, U i
   have hPG : ∀ {T : Scheme.{u}} (g : T ⟶ S), DescendsFromBase f E g → Set.range g ⊆ G := by

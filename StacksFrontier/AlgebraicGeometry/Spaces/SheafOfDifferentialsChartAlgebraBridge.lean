@@ -86,18 +86,18 @@ of which there is *some* ring `R` of coefficients such that
 * `𝒪_X(V)` is generated as an `R`-algebra by finitely many sections, and
 * every element of the image of `R` in `𝒪_X(V)` is in the image of `(f⁻¹𝒪_Y)(V)` under `f♯`. -/
 theorem hasFiniteTypeAffineChartAlgebras_of_affineChartGenerators (f : X ⟶ Y)
-    (hgen : ∀ U : SmallEtale B S hS X.1,
-      ∃ (I : Type (u + 1)) (V : I → SmallEtale B S hS X.1) (a : ∀ i, V i ⟶ U),
-        Sieve.ofArrows V a ∈ (SmallEtale.topology B S hS X.1) U ∧
-          ∀ i, IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj (V i)) ∧
-            ∃ (R : Subring (chartRing B S hS X.1 X.2 (V i))) (n : ℕ)
-              (y : Fin n → chartRing B S hS X.1 X.2 (V i)),
+    (hgen : ∀ U : SmallEtale B S hS X.obj,
+      ∃ (I : Type (u + 1)) (V : I → SmallEtale B S hS X.obj) (a : ∀ i, V i ⟶ U),
+        Sieve.ofArrows V a ∈ (SmallEtale.topology B S hS X.obj) U ∧
+          ∀ i, IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj (V i)) ∧
+            ∃ (R : Subring (chartRing B S hS X.obj X.property (V i))) (n : ℕ)
+              (y : Fin n → chartRing B S hS X.obj X.property (V i)),
               (letI := sharpAlgebra B S hS f (V i)
                 ∀ r : R, ∃ u : inverseImageStructureRing B S hS f (V i),
                   algebraMap (inverseImageStructureRing B S hS f (V i))
-                      (chartRing B S hS X.1 X.2 (V i)) u = (r : _)) ∧
+                      (chartRing B S hS X.obj X.property (V i)) u = (r : _)) ∧
               (letI := (R.subtype).toAlgebra
-                ∀ z : chartRing B S hS X.1 X.2 (V i),
+                ∀ z : chartRing B S hS X.obj X.property (V i),
                   z ∈ Algebra.adjoin R (Set.range y))) :
     HasFiniteTypeAffineChartAlgebras B S hS f := by
   intro U
@@ -117,18 +117,18 @@ chart of `Y`, both with affine underlying scheme.  Then `𝒪_X(U)` is generated
 every section of `𝒪_Y(W)` pulls back into the image of `(f⁻¹𝒪_Y)(U)` under `f♯`. -/
 theorem exists_adjoin_inverseImage_of_square (f : X ⟶ Y)
     (hf : IsLocallyOfFiniteType B S hS f.hom)
-    (U : SmallEtale B S hS X.1) (W : SmallEtale B S hS Y.1)
-    (g : (SmallEtale.toOver B S hS X.1).obj U ⟶ (SmallEtale.toOver B S hS Y.1).obj W)
+    (U : SmallEtale B S hS X.obj) (W : SmallEtale B S hS Y.obj)
+    (g : (SmallEtale.toOver B S hS X.obj).obj U ⟶ (SmallEtale.toOver B S hS Y.obj).obj W)
     (hsq : yoneda.map g ≫ W.obj.hom = U.obj.hom ≫ f.hom)
-    (hU : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj U)))
-    (hW : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj W)))
+    (hU : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj U)))
+    (hW : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj W)))
     (hcomp : letI := sharpAlgebra B S hS f U
-      ∀ r : chartRing B S hS Y.1 Y.2 W, ∃ u : inverseImageStructureRing B S hS f U,
-        algebraMap (inverseImageStructureRing B S hS f U) (chartRing B S hS X.1 X.2 U) u =
+      ∀ r : chartRing B S hS Y.obj Y.property W, ∃ u : inverseImageStructureRing B S hS f U,
+        algebraMap (inverseImageStructureRing B S hS f U) (chartRing B S hS X.obj X.property U) u =
           ((BigFppfOver.toScheme B S hS).map g).appTop.hom r) :
-    ∃ (n : ℕ) (y : Fin n → chartRing B S hS X.1 X.2 U),
+    ∃ (n : ℕ) (y : Fin n → chartRing B S hS X.obj X.property U),
       letI := sharpAlgebra B S hS f U
-      ∀ z : chartRing B S hS X.1 X.2 U,
+      ∀ z : chartRing B S hS X.obj X.property U,
         z ∈ Algebra.adjoin (inverseImageStructureRing B S hS f U) (Set.range y) := by
   have := hU
   have := hW
@@ -136,15 +136,15 @@ theorem exists_adjoin_inverseImage_of_square (f : X ⟶ Y)
     hf U.obj.left W.obj.left U.obj.hom W.obj.hom g U.property W.property hsq
   have hring : RingHom.FiniteType ((BigFppfOver.toScheme B S hS).map g).appTop.hom :=
     HasRingHomProperty.appTop (P := @LocallyOfFiniteType) _ hft
-  let : Algebra (chartRing B S hS Y.1 Y.2 W) (chartRing B S hS X.1 X.2 U) :=
+  let : Algebra (chartRing B S hS Y.obj Y.property W) (chartRing B S hS X.obj X.property U) :=
     (((BigFppfOver.toScheme B S hS).map g).appTop.hom).toAlgebra
   let := sharpAlgebra B S hS f U
-  have hring' : Algebra.FiniteType (chartRing B S hS Y.1 Y.2 W)
-      (chartRing B S hS X.1 X.2 U) := hring
+  have hring' : Algebra.FiniteType (chartRing B S hS Y.obj Y.property W)
+      (chartRing B S hS X.obj X.property U) := hring
   obtain ⟨s, hs⟩ := hring'.out
   refine ⟨s.card, fun i => (s.equivFin.symm i).val, fun z => ?_⟩
   have hrange : Set.range (fun i : Fin s.card => (s.equivFin.symm i).val) =
-      (s : Set (chartRing B S hS X.1 X.2 U)) := by
+      (s : Set (chartRing B S hS X.obj X.property U)) := by
     rw [show (fun i : Fin s.card => (s.equivFin.symm i).val) =
         Subtype.val ∘ s.equivFin.symm from rfl, Set.range_comp,
       (s.equivFin.symm).range_eq_univ, Set.image_univ]

@@ -62,8 +62,8 @@ associated-module functor of Stacks 03DU (4).  The two hypotheses are therefore 
 instances at the pullback spelling, transported along that isomorphism; flatness itself is
 carried across it by `Stacks.ModuleUp.isFlat_of_iso_anySite`.
 
-The source ringed topos is `RingedTopos.{u, u + 1, u}`, its objects a universe above its
-sections, and the target is `RingedTopos.{u, u, u}`; the engine lemma binds the two at six
+The source ringed topos is `RingedSite.{u + 1, u, u}`, its objects a universe above its
+sections, and the target is `RingedSite.{u, u, u}`; the engine lemma binds the two at six
 independent universes, so nothing is narrowed.
 
 ## References
@@ -93,28 +93,28 @@ variable (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 This is `AlgebraicGeometry.SmallEtale.exactFunctor_pullbackModules_toZariskiRingedSiteHom`
 applied to the flatness of the structure map of `ε`, which is the input
 `AlgebraicGeometry.SmallEtale.preservesFiniteLimits_associatedModule` uses as well. -/
-public instance preservesFiniteLimits_pullbackModulesToZariskiToposModules :
+public theorem preservesFiniteLimits_pullbackModulesToZariskiToposModules :
     PreservesFiniteLimits
       (pullbackModules.{u, u, u, u + 1, u, u} (toZariskiRingedToposModulesHom B S hS)) :=
   exactFunctor_pullbackModules_toZariskiRingedSiteHom B S hS
     (isFlatMapULift_fSharpInverseImage_toZariskiRingedSiteHom B S hS)
 
-/-- **`ε^*` preserves monomorphisms**, being left exact. -/
-public instance preservesMonomorphisms_pullbackModulesToZariskiToposModules :
-    (pullbackModules.{u, u, u, u + 1, u, u}
-      (toZariskiRingedToposModulesHom B S hS)).PreservesMonomorphisms :=
-  CategoryTheory.preservesMonomorphisms_of_preservesLimitsOfShape _
+attribute [local instance]
+  AlgebraicGeometry.SmallEtale.preservesFiniteLimits_pullbackModulesToZariskiToposModules
 
 /-- **`ε^*` reflects monomorphisms**, read at the pullback-of-modules spelling.
 
 This is `AlgebraicGeometry.SmallEtale.reflectsMonomorphisms_associatedModule` — left
 exactness plus the zero-detection assertion of Stacks 08H8 for an arbitrary `𝒪_S`-module —
 transported along `AlgebraicGeometry.SmallEtale.pullbackModulesToZariskiIso`. -/
-public instance reflectsMonomorphisms_pullbackModulesToZariskiToposModules :
+public theorem reflectsMonomorphisms_pullbackModulesToZariskiToposModules :
     (pullbackModules.{u, u, u, u + 1, u, u}
       (toZariskiRingedToposModulesHom B S hS)).ReflectsMonomorphisms :=
   (Functor.ReflectsMonomorphisms.iso_iff (pullbackModulesToZariskiIso B S hS)).mpr
     (reflectsMonomorphisms_associatedModule B S hS)
+
+attribute [local instance]
+  AlgebraicGeometry.SmallEtale.reflectsMonomorphisms_pullbackModulesToZariskiToposModules
 
 /-! ### The clause -/
 

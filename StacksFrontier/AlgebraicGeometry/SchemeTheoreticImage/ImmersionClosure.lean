@@ -91,7 +91,7 @@ theorem preimage_imageι_eq_opensRange_toImage_of_isClosedImmersion [IsImmersion
   refine preimage_imageι_eq_opensRange_toImage i W ?_ ?_
   · rintro _ ⟨x, rfl⟩
     rw [← hc, Scheme.Hom.comp_apply]
-    exact (c x).2
+    exact (c x).property
   · have : ((↑) : W → T) ⁻¹' Set.range i = Set.range c := by
       ext y
       simp only [Set.mem_preimage, Set.mem_range]
@@ -179,7 +179,7 @@ theorem isClosedImmersion_graphToFst [IsOpenImmersion u] [IsSeparated π₂] :
     IsClosedImmersion (graphToFst π₁ π₂ u a i h) :=
   isClosedImmersion_of_comp_eq_of_isSeparated _ (𝟙 U) u
     ((pullback.fst π₁ π₂ ⁻¹ᵁ u.opensRange).ι ≫ pullback.fst π₁ π₂)
-    (by rintro _ ⟨w, rfl⟩; exact w.2)
+    (by rintro _ ⟨w, rfl⟩; exact w.property)
     (by rw [graphToFst_ι_assoc, graph_fst, Category.id_comp])
 
 /-- Over `pr₂⁻¹(A)` the graph is a closed immersion: composed with the separated morphism
@@ -189,7 +189,7 @@ theorem isClosedImmersion_graphToSnd [IsOpenImmersion a] [IsSeparated π₁]
     [IsClosedImmersion i] : IsClosedImmersion (graphToSnd π₁ π₂ u a i h) :=
   isClosedImmersion_of_comp_eq_of_isSeparated _ i a
     ((pullback.snd π₁ π₂ ⁻¹ᵁ a.opensRange).ι ≫ pullback.snd π₁ π₂)
-    (by rintro _ ⟨w, rfl⟩; exact w.2)
+    (by rintro _ ⟨w, rfl⟩; exact w.property)
     (by rw [graphToSnd_ι_assoc, graph_snd])
 
 /-- The graph is an immersion: a closed immersion into the open `pr₁⁻¹(U)`. -/

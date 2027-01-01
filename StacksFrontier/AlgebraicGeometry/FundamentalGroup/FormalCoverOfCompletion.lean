@@ -86,7 +86,7 @@ private theorem underlyingModuleMap_pushforwardAlgebraHomOfEq_comp {C C' : Schem
   ext x
   have h1 := AdicFiniteAlgebra.pushforwardAlgebraHomOfEq_app (p ≫ V.ι) (p' ≫ V.ι) t hqt U
   have h2 := AdicFiniteAlgebra.pushforwardAlgebraHomOfEq_app p p' t ht (V.ι ⁻¹ᵁ U)
-  show ((C.presheaf.map (eqToHom rfl).op) ((AdicFiniteAlgebra.pushforwardAlgebraHomOfEq
+  change ((C.presheaf.map (eqToHom rfl).op) ((AdicFiniteAlgebra.pushforwardAlgebraHomOfEq
       (p ≫ V.ι) (p' ≫ V.ι) t hqt).right.hom.app (op U) x) : Γ(C, p ⁻¹ᵁ V.ι ⁻¹ᵁ U)) =
     (AdicFiniteAlgebra.pushforwardAlgebraHomOfEq p p' t ht).right.hom.app (op (V.ι ⁻¹ᵁ U))
       (C'.presheaf.map (eqToHom rfl).op x)
@@ -114,7 +114,7 @@ public theorem restrictModuleIso_naturality (n : ℕ) :
       (toBase_eq_toOpen_ι i A V hV (n + 1)) (step_toBase i A n)
   let R := Scheme.Modules.restrictFunctor V.ι
   let ε := (Scheme.Modules.restrictFunctorAdjCounitIso V.ι).hom
-  show R.map (moduleStep i A n) ≫ R.map (moduleIsoPushforwardOpenModule i A V hV n).hom ≫
+  change R.map (moduleStep i A n) ≫ R.map (moduleIsoPushforwardOpenModule i A V hV n).hom ≫
       ε.app _ = (R.map (moduleIsoPushforwardOpenModule i A V hV (n + 1)).hom ≫ ε.app _) ≫
         openModuleStep i A V hV n
   calc R.map (moduleStep i A n) ≫ R.map (moduleIsoPushforwardOpenModule i A V hV n).hom ≫
@@ -184,16 +184,16 @@ public def formalDatumOfCompletion [IsLocallyNoetherian X] (J : X.IdealSheafData
     have hψ : Epi (e.app (op n) ≪≫ restrictModuleIso i A V hV n).hom :=
       IsIso.epi_of_iso _
     exact @surjective_app_of_epi_of_isAffineOpen V.toScheme G.obj (openModule i A V hV n) hG
-      (isQuasicoherent_openModule i A V hV n) _ (@epi_comp _ _ _ _ _ _ hc _ hψ) U.1 U.2
+      (isQuasicoherent_openModule i A V hV n) _ (@epi_comp _ _ _ _ _ _ hc _ hψ) U.val U.property
   mem_of_eq_zero n U s hs := by
     have hG : G.obj.IsQuasicoherent := isQuasicoherent_of_isCoherent G.obj
     let P := idealPowerMultiple (J.comap V.ι) (n + 1) G.obj
     let ψ := eqToIso (completionFunctor_obj V.toScheme (J.comap V.ι) G n).symm ≪≫
       e.app (op n) ≪≫ restrictModuleIso i A V hV n
-    have hb := (bijective_app_of_isIso ψ.hom U.1).1
-    have hπ : (cokernel.π (C := V.toScheme.Modules) P.ι).app U.1 s = 0 :=
+    have hb := (bijective_app_of_isIso ψ.hom U.val).1
+    have hπ : (cokernel.π (C := V.toScheme.Modules) P.ι).app U.val s = 0 :=
       hb (hs.trans (map_zero _).symm)
-    have hP := (cokernel_π_app_eq_zero_iff G.obj P U.1 s).1 hπ
+    have hP := (cokernel_π_app_eq_zero_iff G.obj P U.val s).1 hπ
     rw [ker_nbhdHom i V hV J hJ n]
     rwa [@idealPowerMultiple_toSubmodule_obj_affine V.toScheme (J.comap V.ι) (n + 1) G.obj hG U]
       at hP

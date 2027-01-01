@@ -302,7 +302,7 @@ theorem smallEtalePullback_isEquivalence_of_chartsBounded (f : X ⟶ Y)
     (smallEtalePullbackComparisonIso B S hS f hf) fun V hV ↦ ?_
   exact (essImage_comparisonFunctor_iff B S hS Y V).2 <|
     isRepresentable_of_isIntegralHom_of_bijective_of_chartsBounded B S hS
-      ((spacesBaseChange B S hS f).functor.obj V).1.left.2 V.1.left.2
+      ((spacesBaseChange B S hS f).functor.obj V).obj.left.property V.obj.left.property
       ((spacesBaseChange B S hS f).projection.app V).hom
       (isIntegralHom_spacesBaseChange_projection B S hS f hf V)
       (bijective_pointsMap_spacesBaseChange_projection B S hS f hinj hsurj V)

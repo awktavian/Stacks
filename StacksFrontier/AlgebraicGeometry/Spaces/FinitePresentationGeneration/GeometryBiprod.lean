@@ -64,13 +64,13 @@ theorem isFinitePresentation_biprod (A B : _root_.SheafOfModules.{u} R) [HasBina
   obtain ⟨qA, hqA⟩ := hA.exists_quasicoherentData
   obtain ⟨qB, hqB⟩ := hB.exists_quasicoherentData
   let I := Σ i : qA.I, Σ j : qB.I, {V : C // Nonempty ((V ⟶ qA.X i) × (V ⟶ qB.X j))}
-  let Y (z : I) : C := z.2.2.1
+  let Y (z : I) : C := z.2.2.val
   have hP (z : I) := hqA.isFinite_presentation z.1
   have hQ (z : I) := hqB.isFinite_presentation z.2.1
   let P (z : I) := Stacks.SheafOfModules.LocalKernel.presentationOver
-    (Classical.choice z.2.2.2).1 (qA.presentation z.1)
+    (Classical.choice z.2.2.property).1 (qA.presentation z.1)
   let Q (z : I) := Stacks.SheafOfModules.LocalKernel.presentationOver
-    (Classical.choice z.2.2.2).2 (qB.presentation z.2.1)
+    (Classical.choice z.2.2.property).2 (qB.presentation z.2.1)
   let T (z : I) := (P z).biprod (Q z)
   have hcov : J.CoversTop Y := fun W =>
     J.transitive (qA.coversTop W) (Sieve.ofObjects Y W) (by

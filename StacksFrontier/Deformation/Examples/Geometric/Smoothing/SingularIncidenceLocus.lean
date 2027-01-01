@@ -123,7 +123,8 @@ private theorem exists_normalized_left_kernel {F : Type u} [Field F] {c n : ℕ}
       lam j₀ = 1 ∧ ∀ i, ∑ j : Fin c, lam j * M j i = 0 := by
   classical
   let L := M.transpose.mulVecLin
-  have hrank : Module.finrank F L.range = M.rank := Matrix.rank_transpose M
+  have hrank : Module.finrank F L.range = M.rank := by
+    rw [Matrix.finrank_range_mulVecLin, Matrix.rank_transpose]
   have hsource : Module.finrank F (Fin c → F) = c := by simp
   have hnull := LinearMap.finrank_range_add_finrank_ker L
   have hker : L.ker ≠ ⊥ := by
@@ -151,7 +152,7 @@ private theorem exists_injective_columns_det_ne_zero {F : Type u} [Field F]
     ∃ a : Fin m → Fin n, Function.Injective a ∧ (M.submatrix id a).det ≠ 0 := by
   classical
   have hdim : Module.finrank F (Submodule.span F (Set.range M.col)) = m :=
-    (Matrix.rank_eq_finrank_span_cols M).symm.trans hM
+    (Matrix.finrank_span_range_col M).symm.trans hM
   obtain ⟨v, hv, hvspan, hvli⟩ :=
     Submodule.exists_fun_fin_finrank_span_eq F (Set.range M.col)
   let e : Fin m ≃ Fin (Module.finrank F (Submodule.span F (Set.range M.col))) :=
@@ -164,10 +165,10 @@ private theorem exists_injective_columns_det_ne_zero {F : Type u} [Field F]
     have hvec : v (e i) = v (e j) := by rw [← ha i, ← ha j, hij]
     exact hli.injective hvec
   have hcols : LinearIndependent F (M.submatrix id a).col := by
-    show LinearIndependent F (fun i => M.col (a i))
+    change LinearIndependent F (fun i => M.col (a i))
     rwa [show (fun i => M.col (a i)) = fun i => v (e i) from funext ha]
   exact ⟨a, hai, ((Matrix.isUnit_iff_isUnit_det _).mp
-    (Matrix.linearIndependent_cols_iff_isUnit.mp hcols)).ne_zero⟩
+    (Matrix.linearIndependent_col_iff_isUnit.mp hcols)).ne_zero⟩
 
 /-- Coordinates for the incidence variety after normalizing one nonzero kernel
 coordinate to `1`: the point coordinates, the remaining kernel coordinates,
@@ -322,7 +323,7 @@ private theorem incidenceEvaluation_point {k F : Type u} [Field k] [Field F]
     (lam : Fin c → F) (A : Fin c → Fin n → F) (p : MvPolynomial (Fin n) k) :
     incidenceEvaluation j₀ x lam A (incidencePointMap j₀ p) =
       MvPolynomial.aeval (R := k) x p := by
-  show ((incidenceEvaluation j₀ x lam A).comp (incidencePointMap j₀)) p = _
+  change ((incidenceEvaluation j₀ x lam A).comp (incidencePointMap j₀)) p = _
   congr 1
   ext i
   simp [incidenceEvaluation, incidencePointMap]

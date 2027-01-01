@@ -124,8 +124,8 @@ theorem flatLocus_restrictToChart_eq (hX : IsAlgebraicSpace B S hS X) {f : X ⟶
     {V V' : SmallEtale B S hS Y}
     (h : (SmallEtale.toOver B S hS X).obj U ⟶ (SmallEtale.toOver B S hS Y).obj V)
     (h' : (SmallEtale.toOver B S hS X).obj U ⟶ (SmallEtale.toOver B S hS Y).obj V')
-    (hcomm : U.1.hom ≫ f = yoneda.map h ≫ V.1.hom)
-    (hcomm' : U.1.hom ≫ f = yoneda.map h' ≫ V'.1.hom) :
+    (hcomm : U.obj.hom ≫ f = yoneda.map h ≫ V.obj.hom)
+    (hcomm' : U.obj.hom ≫ f = yoneda.map h' ≫ V'.obj.hom) :
     _root_.AlgebraicGeometry.flatLocus ((BigFppfOver.toScheme B S hS).map h)
         (restrictToChart B S hS hX F U) =
       _root_.AlgebraicGeometry.flatLocus ((BigFppfOver.toScheme B S hS).map h')
@@ -136,7 +136,7 @@ theorem flatLocus_restrictToChart_eq (hX : IsAlgebraicSpace B S hS X) {f : X ⟶
   set p : W ⟶ V := SmallEtale.prodFst B S hS Y V V'
   set q : W ⟶ V' := SmallEtale.prodSnd B S hS Y V V'
   -- The morphism from `U` into the refinement induced by the two given morphisms.
-  have hboth : yoneda.map h ≫ V.1.hom = yoneda.map h' ≫ V'.1.hom := hcomm.symm.trans hcomm'
+  have hboth : yoneda.map h ≫ V.obj.hom = yoneda.map h' ≫ V'.obj.hom := hcomm.symm.trans hcomm'
   set l : (SmallEtale.toOver B S hS X).obj U ⟶ (SmallEtale.toOver B S hS Y).obj W :=
     V.property.rep.lift' h h' hboth
   -- Reading over `V₀` through a projection `W ⟶ V₀` agrees with reading over `W`, since the

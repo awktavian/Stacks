@@ -208,7 +208,7 @@ theorem chernClass_eq_of_bundleIso (𝔄 : ChernSetup.{u, v, v₁, w} C S) (X : 
     (hE : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} E (r + 1))
     (hF : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} F (r + 1))
     (hL : AlgebraicGeometry.SheafOfModules.IsInvertible (S.obj X).presheaf
-      (S.obj X).ringCatSheaf.2 L)
+      (S.obj X).ringCatSheaf.property L)
     (g : (𝔄.bundleDatum X E r hE).bundle ≅ (𝔄.bundleDatum X F r hF).bundle)
     (hg : g.hom ≫ (𝔄.bundleDatum X F r hF).proj = (𝔄.bundleDatum X E r hE).proj)
     (htwist : 𝔄.pull g.hom
@@ -268,7 +268,7 @@ theorem chernClass_tensorObj (𝔄 : ChernSetup.{u, v, v₁, w} C S) (X : C)
     (E L : (S.obj X).Modules) (r : ℕ)
     (hE : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} E (r + 1))
     (hL : AlgebraicGeometry.SheafOfModules.IsInvertible (S.obj X).presheaf
-      (S.obj X).ringCatSheaf.2 L)
+      (S.obj X).ringCatSheaf.property L)
     (hEL : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u}
       (Scheme.Modules.tensorObjRingedSpace (S.obj X) E L) (r + 1))
     (g : (𝔄.bundleDatum X E r hE).bundle ≅

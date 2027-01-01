@@ -91,12 +91,12 @@ variable {C : Type u} [Category.{max v w} C]
   (Cov : ∀ U : C, Set { E : PreZeroHypercover.{w} U // E.sieve₀ ∈ J U })
   (hProducts : ∀ {U : C}
     (E : { E : PreZeroHypercover.{w} U // E.sieve₀ ∈ J U }),
-    E ∈ Cov U → ∀ (p : ℕ) (i : Fin (p + 1) → E.1.I₀),
-      HasProduct (fun a ↦ Over.mk (E.1.f (i a))))
+    E ∈ Cov U → ∀ (p : ℕ) (i : Fin (p + 1) → E.val.I₀),
+      HasProduct (fun a ↦ Over.mk (E.val.f (i a))))
   (hImageProducts : ∀ {U : C}
     (E : { E : PreZeroHypercover.{w} U // E.sieve₀ ∈ J U }),
-    E ∈ Cov U → ∀ (p : ℕ) (i : Fin (p + 1) → (E.1.map u).I₀),
-      HasProduct (fun a ↦ Over.mk ((E.1.map u).f (i a))))
+    E ∈ Cov U → ∀ (p : ℕ) (i : Fin (p + 1) → (E.val.map u).I₀),
+      HasProduct (fun a ↦ Over.mk ((E.val.map u).f (i a))))
 
 /-- **Stacks 03F9 transported along a functor of sites, without a smallness assumption on
 the source site.** This is `sheafCohomology_isZero_of_cechCohomology_isZero_of_functor` resting
@@ -107,29 +107,29 @@ essentially small at the morphism universe of the site. -/
 theorem sheafCohomology_isZero_of_cechCohomology_isZero_of_functor_of_enoughInjectives
     (hCovObjects : ∀ {U : C}
       (E : { E : PreZeroHypercover.{w} U // E.sieve₀ ∈ J U }) (hE : E ∈ Cov U),
-      U ∈ B ∧ (∀ i, E.1.X i ∈ B) ∧
-        ∀ (p : ℕ) (i : Fin (p + 1) → E.1.I₀),
-          letI : ∀ (q : ℕ) (j : Fin (q + 1) → E.1.I₀),
-            HasProduct (fun a ↦ Over.mk (E.1.f (j a))) := hProducts E hE
-          (∏ᶜ (fun a ↦ Over.mk (E.1.f (i a)))).left ∈ B)
+      U ∈ B ∧ (∀ i, E.val.X i ∈ B) ∧
+        ∀ (p : ℕ) (i : Fin (p + 1) → E.val.I₀),
+          letI : ∀ (q : ℕ) (j : Fin (q + 1) → E.val.I₀),
+            HasProduct (fun a ↦ Over.mk (E.val.f (j a))) := hProducts E hE
+          (∏ᶜ (fun a ↦ Over.mk (E.val.f (i a)))).left ∈ B)
     (hCovCofinal : ∀ U ∈ B, ∀ R ∈ J U,
       ∃ (E : { E : PreZeroHypercover.{w} U // E.sieve₀ ∈ J U }),
-        E ∈ Cov U ∧ E.1.sieve₀ ≤ R)
+        E ∈ Cov U ∧ E.val.sieve₀ ≤ R)
     (hComparison : ∀ {U : C}
       (E : { E : PreZeroHypercover.{w} U // E.sieve₀ ∈ J U }) (hE : E ∈ Cov U)
-      (p : ℕ) (i : Fin (p + 1) → E.1.I₀),
-        letI : ∀ (q : ℕ) (j : Fin (q + 1) → E.1.I₀),
-          HasProduct (fun a ↦ Over.mk (E.1.f (j a))) := hProducts E hE
-        letI : ∀ (q : ℕ) (j : Fin (q + 1) → (E.1.map u).I₀),
-          HasProduct (fun a ↦ Over.mk ((E.1.map u).f (j a))) := hImageProducts E hE
-        IsIso (cechProductMapOfFunctor u E.1 p i))
+      (p : ℕ) (i : Fin (p + 1) → E.val.I₀),
+        letI : ∀ (q : ℕ) (j : Fin (q + 1) → E.val.I₀),
+          HasProduct (fun a ↦ Over.mk (E.val.f (j a))) := hProducts E hE
+        letI : ∀ (q : ℕ) (j : Fin (q + 1) → (E.val.map u).I₀),
+          HasProduct (fun a ↦ Over.mk ((E.val.map u).f (j a))) := hImageProducts E hE
+        IsIso (cechProductMapOfFunctor u E.val p i))
     (F : Sheaf K AddCommGrpCat.{max v w})
     (hCech : ∀ {U : C}
       (E : { E : PreZeroHypercover.{w} U // E.sieve₀ ∈ J U }) (hE : E ∈ Cov U)
       (p : ℕ), 0 < p →
-        letI : ∀ (q : ℕ) (j : Fin (q + 1) → (E.1.map u).I₀),
-          HasProduct (fun a ↦ Over.mk ((E.1.map u).f (j a))) := hImageProducts E hE
-        IsZero (cechCohomology (E.1.map u) F.obj p))
+        letI : ∀ (q : ℕ) (j : Fin (q + 1) → (E.val.map u).I₀),
+          HasProduct (fun a ↦ Over.mk ((E.val.map u).f (j a))) := hImageProducts E hE
+        IsZero (cechCohomology (E.val.map u) F.obj p))
     (U : C) (hU : U ∈ B) (p : ℕ) (hp : 0 < p) :
     IsZero (Sheaf.H' ((u.sheafPushforwardContinuous AddCommGrpCat.{max v w} J K).obj F)
       p U) := by
@@ -139,7 +139,7 @@ theorem sheafCohomology_isZero_of_cechCohomology_isZero_of_functor_of_enoughInje
   intro V E hE q hq
   let := hProducts E hE
   let := hImageProducts E hE
-  exact cechCohomology_isZero_of_isZero_of_functor u E.1 F.obj
+  exact cechCohomology_isZero_of_isZero_of_functor u E.val F.obj
     (fun n i ↦ hComparison E hE n i) q (hCech E hE q hq)
 
 end
@@ -156,12 +156,12 @@ variable {C : Type u} [Category.{max v w} C] [Small.{max v w} C]
   (Cov : ∀ U : C, Set { E : PreZeroHypercover.{w} U // E.sieve₀ ∈ J U })
   (hProducts : ∀ {U : C}
     (E : { E : PreZeroHypercover.{w} U // E.sieve₀ ∈ J U }),
-    E ∈ Cov U → ∀ (p : ℕ) (i : Fin (p + 1) → E.1.I₀),
-      HasProduct (fun a ↦ Over.mk (E.1.f (i a))))
+    E ∈ Cov U → ∀ (p : ℕ) (i : Fin (p + 1) → E.val.I₀),
+      HasProduct (fun a ↦ Over.mk (E.val.f (i a))))
   (hImageProducts : ∀ {U : C}
     (E : { E : PreZeroHypercover.{w} U // E.sieve₀ ∈ J U }),
-    E ∈ Cov U → ∀ (p : ℕ) (i : Fin (p + 1) → (E.1.map u).I₀),
-      HasProduct (fun a ↦ Over.mk ((E.1.map u).f (i a))))
+    E ∈ Cov U → ∀ (p : ℕ) (i : Fin (p + 1) → (E.val.map u).I₀),
+      HasProduct (fun a ↦ Over.mk ((E.val.map u).f (i a))))
 
 /-- **Stacks 03F9 transported along a functor of sites.** If the higher Čech cohomology of a
 sheaf `F` on `D` vanishes on the image of every covering in a cofinal system of coverings of
@@ -170,29 +170,29 @@ cohomology of the restriction of `F` along `u` vanishes on every object of the s
 theorem sheafCohomology_isZero_of_cechCohomology_isZero_of_functor
     (hCovObjects : ∀ {U : C}
       (E : { E : PreZeroHypercover.{w} U // E.sieve₀ ∈ J U }) (hE : E ∈ Cov U),
-      U ∈ B ∧ (∀ i, E.1.X i ∈ B) ∧
-        ∀ (p : ℕ) (i : Fin (p + 1) → E.1.I₀),
-          letI : ∀ (q : ℕ) (j : Fin (q + 1) → E.1.I₀),
-            HasProduct (fun a ↦ Over.mk (E.1.f (j a))) := hProducts E hE
-          (∏ᶜ (fun a ↦ Over.mk (E.1.f (i a)))).left ∈ B)
+      U ∈ B ∧ (∀ i, E.val.X i ∈ B) ∧
+        ∀ (p : ℕ) (i : Fin (p + 1) → E.val.I₀),
+          letI : ∀ (q : ℕ) (j : Fin (q + 1) → E.val.I₀),
+            HasProduct (fun a ↦ Over.mk (E.val.f (j a))) := hProducts E hE
+          (∏ᶜ (fun a ↦ Over.mk (E.val.f (i a)))).left ∈ B)
     (hCovCofinal : ∀ U ∈ B, ∀ R ∈ J U,
       ∃ (E : { E : PreZeroHypercover.{w} U // E.sieve₀ ∈ J U }),
-        E ∈ Cov U ∧ E.1.sieve₀ ≤ R)
+        E ∈ Cov U ∧ E.val.sieve₀ ≤ R)
     (hComparison : ∀ {U : C}
       (E : { E : PreZeroHypercover.{w} U // E.sieve₀ ∈ J U }) (hE : E ∈ Cov U)
-      (p : ℕ) (i : Fin (p + 1) → E.1.I₀),
-        letI : ∀ (q : ℕ) (j : Fin (q + 1) → E.1.I₀),
-          HasProduct (fun a ↦ Over.mk (E.1.f (j a))) := hProducts E hE
-        letI : ∀ (q : ℕ) (j : Fin (q + 1) → (E.1.map u).I₀),
-          HasProduct (fun a ↦ Over.mk ((E.1.map u).f (j a))) := hImageProducts E hE
-        IsIso (cechProductMapOfFunctor u E.1 p i))
+      (p : ℕ) (i : Fin (p + 1) → E.val.I₀),
+        letI : ∀ (q : ℕ) (j : Fin (q + 1) → E.val.I₀),
+          HasProduct (fun a ↦ Over.mk (E.val.f (j a))) := hProducts E hE
+        letI : ∀ (q : ℕ) (j : Fin (q + 1) → (E.val.map u).I₀),
+          HasProduct (fun a ↦ Over.mk ((E.val.map u).f (j a))) := hImageProducts E hE
+        IsIso (cechProductMapOfFunctor u E.val p i))
     (F : Sheaf K AddCommGrpCat.{max v w})
     (hCech : ∀ {U : C}
       (E : { E : PreZeroHypercover.{w} U // E.sieve₀ ∈ J U }) (hE : E ∈ Cov U)
       (p : ℕ), 0 < p →
-        letI : ∀ (q : ℕ) (j : Fin (q + 1) → (E.1.map u).I₀),
-          HasProduct (fun a ↦ Over.mk ((E.1.map u).f (j a))) := hImageProducts E hE
-        IsZero (cechCohomology (E.1.map u) F.obj p))
+        letI : ∀ (q : ℕ) (j : Fin (q + 1) → (E.val.map u).I₀),
+          HasProduct (fun a ↦ Over.mk ((E.val.map u).f (j a))) := hImageProducts E hE
+        IsZero (cechCohomology (E.val.map u) F.obj p))
     (U : C) (hU : U ∈ B) (p : ℕ) (hp : 0 < p) :
     IsZero (Sheaf.H' ((u.sheafPushforwardContinuous AddCommGrpCat.{max v w} J K).obj F)
       p U) := by
@@ -217,12 +217,12 @@ variable {C : Type u} [Category.{max a u₂ v₂ w} C] [Small.{max a u₂ v₂ w
   (Cov : ∀ U : C, Set { E : PreZeroHypercover.{w} U // E.sieve₀ ∈ J U })
   (hProducts : ∀ {U : C}
     (E : { E : PreZeroHypercover.{w} U // E.sieve₀ ∈ J U }),
-    E ∈ Cov U → ∀ (p : ℕ) (i : Fin (p + 1) → E.1.I₀),
-      HasProduct (fun a ↦ Over.mk (E.1.f (i a))))
+    E ∈ Cov U → ∀ (p : ℕ) (i : Fin (p + 1) → E.val.I₀),
+      HasProduct (fun a ↦ Over.mk (E.val.f (i a))))
   (hImageProducts : ∀ {U : C}
     (E : { E : PreZeroHypercover.{w} U // E.sieve₀ ∈ J U }),
-    E ∈ Cov U → ∀ (p : ℕ) (i : Fin (p + 1) → (E.1.map u).I₀),
-      HasProduct (fun a ↦ Over.mk ((E.1.map u).f (i a))))
+    E ∈ Cov U → ∀ (p : ℕ) (i : Fin (p + 1) → (E.val.map u).I₀),
+      HasProduct (fun a ↦ Over.mk ((E.val.map u).f (i a))))
 
 /-- **Stacks Project, Tag 0D6X.** Let `u : C ⥤ D` be a continuous functor of sites and let
 `g : Sh(C) → Sh(D)` be the corresponding morphism of topoi, so that `g⁻¹` is restriction along
@@ -236,22 +236,22 @@ the constant sheaf of rings `ℤ`. -/
 theorem injective_sheaf_sheafCohomology_isZero_of_functor
     (hCovObjects : ∀ {U : C}
       (E : { E : PreZeroHypercover.{w} U // E.sieve₀ ∈ J U }) (hE : E ∈ Cov U),
-      U ∈ B ∧ (∀ i, E.1.X i ∈ B) ∧
-        ∀ (p : ℕ) (i : Fin (p + 1) → E.1.I₀),
-          letI : ∀ (q : ℕ) (j : Fin (q + 1) → E.1.I₀),
-            HasProduct (fun a ↦ Over.mk (E.1.f (j a))) := hProducts E hE
-          (∏ᶜ (fun a ↦ Over.mk (E.1.f (i a)))).left ∈ B)
+      U ∈ B ∧ (∀ i, E.val.X i ∈ B) ∧
+        ∀ (p : ℕ) (i : Fin (p + 1) → E.val.I₀),
+          letI : ∀ (q : ℕ) (j : Fin (q + 1) → E.val.I₀),
+            HasProduct (fun a ↦ Over.mk (E.val.f (j a))) := hProducts E hE
+          (∏ᶜ (fun a ↦ Over.mk (E.val.f (i a)))).left ∈ B)
     (hCovCofinal : ∀ U ∈ B, ∀ R ∈ J U,
       ∃ (E : { E : PreZeroHypercover.{w} U // E.sieve₀ ∈ J U }),
-        E ∈ Cov U ∧ E.1.sieve₀ ≤ R)
+        E ∈ Cov U ∧ E.val.sieve₀ ≤ R)
     (hComparison : ∀ {U : C}
       (E : { E : PreZeroHypercover.{w} U // E.sieve₀ ∈ J U }) (hE : E ∈ Cov U)
-      (p : ℕ) (i : Fin (p + 1) → E.1.I₀),
-        letI : ∀ (q : ℕ) (j : Fin (q + 1) → E.1.I₀),
-          HasProduct (fun a ↦ Over.mk (E.1.f (j a))) := hProducts E hE
-        letI : ∀ (q : ℕ) (j : Fin (q + 1) → (E.1.map u).I₀),
-          HasProduct (fun a ↦ Over.mk ((E.1.map u).f (j a))) := hImageProducts E hE
-        IsIso (cechProductMapOfFunctor u E.1 p i))
+      (p : ℕ) (i : Fin (p + 1) → E.val.I₀),
+        letI : ∀ (q : ℕ) (j : Fin (q + 1) → E.val.I₀),
+          HasProduct (fun a ↦ Over.mk (E.val.f (j a))) := hProducts E hE
+        letI : ∀ (q : ℕ) (j : Fin (q + 1) → (E.val.map u).I₀),
+          HasProduct (fun a ↦ Over.mk ((E.val.map u).f (j a))) := hImageProducts E hE
+        IsIso (cechProductMapOfFunctor u E.val p i))
     (I : Sheaf K AddCommGrpCat.{max a u₂ v₂ w}) [Injective I]
     (U : C) (hU : U ∈ B) (p : ℕ) (hp : 0 < p) :
     IsZero (Sheaf.H' ((u.sheafPushforwardContinuous AddCommGrpCat.{max a u₂ v₂ w} J K).obj I)
@@ -260,7 +260,7 @@ theorem injective_sheaf_sheafCohomology_isZero_of_functor
     hImageProducts hCovObjects hCovCofinal hComparison I
     (fun E hE q hq ↦
       let := hImageProducts E hE
-      injective_sheaf_cechCohomology_isZero.{a} (E.1.map u) I q hq)
+      injective_sheaf_cechCohomology_isZero.{a} (E.val.map u) I q hq)
     U hU p hp
 
 end
@@ -279,12 +279,12 @@ variable {C : Type u} [Category.{max a u₂ v₂ r w} C] [Small.{max a u₂ v₂
   (Cov : ∀ U : C, Set { E : PreZeroHypercover.{w} U // E.sieve₀ ∈ J U })
   (hProducts : ∀ {U : C}
     (E : { E : PreZeroHypercover.{w} U // E.sieve₀ ∈ J U }),
-    E ∈ Cov U → ∀ (p : ℕ) (i : Fin (p + 1) → E.1.I₀),
-      HasProduct (fun a ↦ Over.mk (E.1.f (i a))))
+    E ∈ Cov U → ∀ (p : ℕ) (i : Fin (p + 1) → E.val.I₀),
+      HasProduct (fun a ↦ Over.mk (E.val.f (i a))))
   (hImageProducts : ∀ {U : C}
     (E : { E : PreZeroHypercover.{w} U // E.sieve₀ ∈ J U }),
-    E ∈ Cov U → ∀ (p : ℕ) (i : Fin (p + 1) → (E.1.map u).I₀),
-      HasProduct (fun a ↦ Over.mk ((E.1.map u).f (i a))))
+    E ∈ Cov U → ∀ (p : ℕ) (i : Fin (p + 1) → (E.val.map u).I₀),
+      HasProduct (fun a ↦ Over.mk ((E.val.map u).f (i a))))
 
 /-- **Stacks Project, Tag 0D6X.** Let `u : C ⥤ D` be a continuous functor of sites and let
 `g : Sh(C) → Sh(D)` be the corresponding morphism of topoi, so that `g⁻¹` is restriction along
@@ -297,22 +297,22 @@ sheaf. -/
 theorem injective_module_sheafCohomology_isZero_of_functor
     (hCovObjects : ∀ {U : C}
       (E : { E : PreZeroHypercover.{w} U // E.sieve₀ ∈ J U }) (hE : E ∈ Cov U),
-      U ∈ B ∧ (∀ i, E.1.X i ∈ B) ∧
-        ∀ (p : ℕ) (i : Fin (p + 1) → E.1.I₀),
-          letI : ∀ (q : ℕ) (j : Fin (q + 1) → E.1.I₀),
-            HasProduct (fun a ↦ Over.mk (E.1.f (j a))) := hProducts E hE
-          (∏ᶜ (fun a ↦ Over.mk (E.1.f (i a)))).left ∈ B)
+      U ∈ B ∧ (∀ i, E.val.X i ∈ B) ∧
+        ∀ (p : ℕ) (i : Fin (p + 1) → E.val.I₀),
+          letI : ∀ (q : ℕ) (j : Fin (q + 1) → E.val.I₀),
+            HasProduct (fun a ↦ Over.mk (E.val.f (j a))) := hProducts E hE
+          (∏ᶜ (fun a ↦ Over.mk (E.val.f (i a)))).left ∈ B)
     (hCovCofinal : ∀ U ∈ B, ∀ R ∈ J U,
       ∃ (E : { E : PreZeroHypercover.{w} U // E.sieve₀ ∈ J U }),
-        E ∈ Cov U ∧ E.1.sieve₀ ≤ R)
+        E ∈ Cov U ∧ E.val.sieve₀ ≤ R)
     (hComparison : ∀ {U : C}
       (E : { E : PreZeroHypercover.{w} U // E.sieve₀ ∈ J U }) (hE : E ∈ Cov U)
-      (p : ℕ) (i : Fin (p + 1) → E.1.I₀),
-        letI : ∀ (q : ℕ) (j : Fin (q + 1) → E.1.I₀),
-          HasProduct (fun a ↦ Over.mk (E.1.f (j a))) := hProducts E hE
-        letI : ∀ (q : ℕ) (j : Fin (q + 1) → (E.1.map u).I₀),
-          HasProduct (fun a ↦ Over.mk ((E.1.map u).f (j a))) := hImageProducts E hE
-        IsIso (cechProductMapOfFunctor u E.1 p i))
+      (p : ℕ) (i : Fin (p + 1) → E.val.I₀),
+        letI : ∀ (q : ℕ) (j : Fin (q + 1) → E.val.I₀),
+          HasProduct (fun a ↦ Over.mk (E.val.f (j a))) := hProducts E hE
+        letI : ∀ (q : ℕ) (j : Fin (q + 1) → (E.val.map u).I₀),
+          HasProduct (fun a ↦ Over.mk ((E.val.map u).f (j a))) := hImageProducts E hE
+        IsIso (cechProductMapOfFunctor u E.val p i))
     (I : SheafOfModules.{max a u₂ v₂ r w} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))
     [Injective I]
     (U : C) (hU : U ∈ B) (p : ℕ) (hp : 0 < p) :
@@ -323,7 +323,7 @@ theorem injective_module_sheafCohomology_isZero_of_functor
     ((SheafOfModules.toSheaf (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)).obj I)
     (fun E hE q hq ↦
       let := hImageProducts E hE
-      injective_moduleCechCohomology_isZero.{a, w, u₂, v₂, r} Y (E.1.map u) I q hq)
+      injective_moduleCechCohomology_isZero.{a, w, u₂, v₂, r} Y (E.val.map u) I q hq)
     U hU p hp
 
 end Modules
@@ -348,12 +348,12 @@ variable {C : Type u} [Category.{max a u₂ v₂ r w} C] [Small.{max a u₂ v₂
   (Cov : ∀ U : C, Set { E : PreZeroHypercover.{w} U // E.sieve₀ ∈ J U })
   (hProducts : ∀ {U : C}
     (E : { E : PreZeroHypercover.{w} U // E.sieve₀ ∈ J U }),
-    E ∈ Cov U → ∀ (p : ℕ) (i : Fin (p + 1) → E.1.I₀),
-      HasProduct (fun a ↦ Over.mk (E.1.f (i a))))
+    E ∈ Cov U → ∀ (p : ℕ) (i : Fin (p + 1) → E.val.I₀),
+      HasProduct (fun a ↦ Over.mk (E.val.f (i a))))
   (hImageProducts : ∀ {U : C}
     (E : { E : PreZeroHypercover.{w} U // E.sieve₀ ∈ J U }),
-    E ∈ Cov U → ∀ (p : ℕ) (i : Fin (p + 1) → (E.1.map u).I₀),
-      HasProduct (fun a ↦ Over.mk ((E.1.map u).f (i a))))
+    E ∈ Cov U → ∀ (p : ℕ) (i : Fin (p + 1) → (E.val.map u).I₀),
+      HasProduct (fun a ↦ Over.mk ((E.val.map u).f (i a))))
 
 /-- **Stacks Project, Tag 0D6X.** Let `u : C ⥤ D` be a continuous functor of sites and let
 `g : Sh(C) → Sh(D)` be the corresponding morphism of topoi, so that `g⁻¹` is restriction along
@@ -366,22 +366,22 @@ sheaf. -/
 theorem injective_module_sheafCohomology_isZero_of_functor_sheafOfRings
     (hCovObjects : ∀ {U : C}
       (E : { E : PreZeroHypercover.{w} U // E.sieve₀ ∈ J U }) (hE : E ∈ Cov U),
-      U ∈ B ∧ (∀ i, E.1.X i ∈ B) ∧
-        ∀ (p : ℕ) (i : Fin (p + 1) → E.1.I₀),
-          letI : ∀ (q : ℕ) (j : Fin (q + 1) → E.1.I₀),
-            HasProduct (fun a ↦ Over.mk (E.1.f (j a))) := hProducts E hE
-          (∏ᶜ (fun a ↦ Over.mk (E.1.f (i a)))).left ∈ B)
+      U ∈ B ∧ (∀ i, E.val.X i ∈ B) ∧
+        ∀ (p : ℕ) (i : Fin (p + 1) → E.val.I₀),
+          letI : ∀ (q : ℕ) (j : Fin (q + 1) → E.val.I₀),
+            HasProduct (fun a ↦ Over.mk (E.val.f (j a))) := hProducts E hE
+          (∏ᶜ (fun a ↦ Over.mk (E.val.f (i a)))).left ∈ B)
     (hCovCofinal : ∀ U ∈ B, ∀ R ∈ J U,
       ∃ (E : { E : PreZeroHypercover.{w} U // E.sieve₀ ∈ J U }),
-        E ∈ Cov U ∧ E.1.sieve₀ ≤ R)
+        E ∈ Cov U ∧ E.val.sieve₀ ≤ R)
     (hComparison : ∀ {U : C}
       (E : { E : PreZeroHypercover.{w} U // E.sieve₀ ∈ J U }) (hE : E ∈ Cov U)
-      (p : ℕ) (i : Fin (p + 1) → E.1.I₀),
-        letI : ∀ (q : ℕ) (j : Fin (q + 1) → E.1.I₀),
-          HasProduct (fun a ↦ Over.mk (E.1.f (j a))) := hProducts E hE
-        letI : ∀ (q : ℕ) (j : Fin (q + 1) → (E.1.map u).I₀),
-          HasProduct (fun a ↦ Over.mk ((E.1.map u).f (j a))) := hImageProducts E hE
-        IsIso (cechProductMapOfFunctor u E.1 p i))
+      (p : ℕ) (i : Fin (p + 1) → E.val.I₀),
+        letI : ∀ (q : ℕ) (j : Fin (q + 1) → E.val.I₀),
+          HasProduct (fun a ↦ Over.mk (E.val.f (j a))) := hProducts E hE
+        letI : ∀ (q : ℕ) (j : Fin (q + 1) → (E.val.map u).I₀),
+          HasProduct (fun a ↦ Over.mk ((E.val.map u).f (j a))) := hImageProducts E hE
+        IsIso (cechProductMapOfFunctor u E.val p i))
     (I : SheafOfModules.{max a u₂ v₂ r w} O) [Injective I]
     (U : C) (hU : U ∈ B) (p : ℕ) (hp : 0 < p) :
     IsZero (Sheaf.H' ((u.sheafPushforwardContinuous AddCommGrpCat.{max a u₂ v₂ r w} J K).obj
@@ -391,7 +391,7 @@ theorem injective_module_sheafCohomology_isZero_of_functor_sheafOfRings
     ((SheafOfModules.toSheaf O).obj I)
     (fun E hE q hq ↦
       let := hImageProducts E hE
-      injective_moduleCechCohomology_isZero_sheafOfRings.{a, w, u₂, v₂, r} K O (E.1.map u) I q hq)
+      injective_moduleCechCohomology_isZero_sheafOfRings.{a, w, u₂, v₂, r} K O (E.val.map u) I q hq)
     U hU p hp
 
 end ModulesSheafOfRings

@@ -99,7 +99,7 @@ theorem preservesColimitsOfSize_tensor_obj (A : DerivedModules X.O) :
 
 end Site
 
-variable {X Y : RingedTopos.{u, u, u}}
+variable {X Y : RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
@@ -139,7 +139,7 @@ theorem preservesColimit_projectionFormulaTarget
       (derivedPullback f ⋙ (derivedTensorProductFunctor X.O).obj E ⋙ derivedPushforward f) := by
   have : PreservesColimitsOfSize.{u, u} (derivedPullback f) :=
     (DerivedPullbackOnRingedTopoi.derivedAdjunction f hmos).leftAdjoint_preservesColimits
-  have := preservesColimitsOfSize_tensor_obj ⟨X.C, X.J, X.O⟩ E
+  have := preservesColimitsOfSize_tensor_obj X E
   have h3 : PreservesColimit ((Discrete.functor K ⋙ derivedPullback f) ⋙
       (derivedTensorProductFunctor X.O).obj E) (derivedPushforward f) :=
     preservesColimit_of_iso_diagram (derivedPushforward f)
@@ -165,7 +165,7 @@ theorem isIso_projectionFormulaMap_sigma
       (derivedPushforward f)]
     (h : ∀ j, IsIso (ProjectionFormulaOnRingedTopoi.projectionFormulaMap f hmos E (K j))) :
     IsIso (ProjectionFormulaOnRingedTopoi.projectionFormulaMap f hmos E (∐ K)) := by
-  have := preservesColimitsOfSize_tensor_obj ⟨Y.C, Y.J, Y.O⟩ ((derivedPushforward f).obj E)
+  have := preservesColimitsOfSize_tensor_obj Y ((derivedPushforward f).obj E)
   have := preservesColimit_projectionFormulaTarget f hmos E K
   let α : (derivedTensorProductFunctor Y.O).obj ((derivedPushforward f).obj E) ⟶
       derivedPullback f ⋙ (derivedTensorProductFunctor X.O).obj E ⋙ derivedPushforward f :=

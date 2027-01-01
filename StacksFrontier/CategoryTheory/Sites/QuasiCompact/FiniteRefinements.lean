@@ -207,7 +207,7 @@ infinite). -/
 def dOpen (n : ℕ) : WObj :=
   show Opens unitInterval from
     ⟨{x : unitInterval | (x : ℝ) < 1 - 1 / (n + 2)},
-      isOpen_lt continuous_subtype_val continuous_const⟩
+      isOpen_lt continuous_subtypeVal continuous_const⟩
 
 /-- Membership in `dOpen n` is the defining strict inequality. -/
 theorem mem_dOpen_carrier {n : ℕ} {z : unitInterval} :
@@ -549,7 +549,7 @@ injective (so the family is infinite). -/
 def eOpen (n : ℕ) : WObj :=
   show Opens unitInterval from
     ⟨{x : unitInterval | (x : ℝ) > 1 - 1 / (n + 2)},
-      isOpen_lt continuous_const continuous_subtype_val⟩
+      isOpen_lt continuous_const continuous_subtypeVal⟩
 
 /-- Membership in `eOpen n` is the defining strict inequality. -/
 theorem mem_eOpen_carrier {n : ℕ} {z : unitInterval} :

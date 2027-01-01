@@ -91,14 +91,14 @@ noncomputable abbrev representableSheafMap {U V : X.C} (f : V ⟶ U) :
 /-- The identification of the localization of the ringed topos at `h_U^#` with the slice topos
 `Sh(C)/h_U^#`. -/
 noncomputable abbrev representableSliceEquivalence (U : X.C) :
-    (RingedTopos.localizedRingedTopos X.ringedTopos (representableSheaf X U)).Topos ≌
+    (RingedSite.localizedRingedTopos X.ringedTopos (representableSheaf X U)).Topos ≌
       Over (representableSheaf X U) :=
-  RingedTopos.localizationEquivalence X.ringedTopos (representableSheaf X U)
+  RingedSite.localizationEquivalence X.ringedTopos (representableSheaf X U)
 
 /-- The object `h_V^#/h_U^#` of the localization of the ringed topos at `h_U^#`: the object
 `h_V^# ⟶ h_U^#` of the slice topos, read through the identification of Stacks 04IE. -/
 noncomputable def representableRelocalizationObject {U V : X.C} (f : V ⟶ U) :
-    (RingedTopos.localizedRingedTopos X.ringedTopos (representableSheaf X U)).Topos :=
+    (RingedSite.localizedRingedTopos X.ringedTopos (representableSheaf X U)).Topos :=
   (representableSliceEquivalence X U).inverse.obj (Over.mk (representableSheafMap X f))
 
 /-- Slices at `h_V^#/h_U^#` are slices at `h_V^#`: the slice of the localization at `h_U^#` at
@@ -144,11 +144,11 @@ noncomputable def representableRelocalizationStarIso {U V : X.C} (f : V ⟶ U) :
 identification of Stacks 04IE, the iterated slice equivalence, and Stacks 00Y1's identification
 of `Sh(C)/h_V^#` with `Sh(C/V)`. -/
 noncomputable def representableRelocalizationEquivalence {U V : X.C} (f : V ⟶ U) :
-    (RingedTopos.localizedRingedTopos
-        (RingedTopos.localizedRingedTopos X.ringedTopos (representableSheaf X U))
+    (RingedSite.localizedRingedTopos
+        (RingedSite.localizedRingedTopos X.ringedTopos (representableSheaf X U))
         (representableRelocalizationObject X f)).Topos ≌ Sheaf (X.J.over V) (Type u) :=
-  (RingedTopos.localizationEquivalence
-      (RingedTopos.localizedRingedTopos X.ringedTopos (representableSheaf X U))
+  (RingedSite.localizationEquivalence
+      (RingedSite.localizedRingedTopos X.ringedTopos (representableSheaf X U))
       (representableRelocalizationObject X f)).trans
     ((representableRelocalizationSliceEquivalence X f).trans
       (CategoryTheory.OverShriek.sheafEquivalence (U := V) X.J).symm)
@@ -157,11 +157,11 @@ noncomputable def representableRelocalizationEquivalence {U V : X.C} (f : V ⟶ 
 carried to `Sh(C/V)` by Stacks 00Y1. -/
 noncomputable def representableRelocalizationSliceInverseImageIso {U V : X.C} (f : V ⟶ U) :
     (X.representableLocalizationEquivalence U).functor ⋙
-        ((RingedTopos.localizationMorphism
-            (RingedTopos.localizedRingedTopos X.ringedTopos (representableSheaf X U))
+        ((RingedSite.sheafLocalizationMorphism
+            (RingedSite.localizedRingedTopos X.ringedTopos (representableSheaf X U))
             (representableRelocalizationObject X f)).toToposHom.inverseImage ⋙
-          (RingedTopos.localizationEquivalence
-              (RingedTopos.localizedRingedTopos X.ringedTopos (representableSheaf X U))
+          (RingedSite.localizationEquivalence
+              (RingedSite.localizedRingedTopos X.ringedTopos (representableSheaf X U))
               (representableRelocalizationObject X f)).functor ⋙
             (representableRelocalizationSliceEquivalence X f).functor) ≅
       (X.relocalizationRingedToposHom f).toToposHom.inverseImage ⋙
@@ -169,8 +169,8 @@ noncomputable def representableRelocalizationSliceInverseImageIso {U V : X.C} (f
   Functor.isoWhiskerLeft _
       ((Functor.associator _ _ _).symm ≪≫
         Functor.isoWhiskerRight
-          (RingedTopos.localizationInverseImageIso
-            (RingedTopos.localizedRingedTopos X.ringedTopos (representableSheaf X U))
+          (RingedSite.localizationInverseImageIso
+            (RingedSite.localizedRingedTopos X.ringedTopos (representableSheaf X U))
             (representableRelocalizationObject X f))
           (representableRelocalizationSliceEquivalence X f).functor ≪≫
         representableRelocalizationStarIso X f) ≪≫
@@ -193,8 +193,8 @@ relocalization of the ringed site along `f : V ⟶ U`. -/
   of 04J3"]
 noncomputable def representableRelocalizationInverseImageIso {U V : X.C} (f : V ⟶ U) :
     (X.representableLocalizationEquivalence U).functor ⋙
-        (RingedTopos.localizationMorphism
-            (RingedTopos.localizedRingedTopos X.ringedTopos (representableSheaf X U))
+        (RingedSite.sheafLocalizationMorphism
+            (RingedSite.localizedRingedTopos X.ringedTopos (representableSheaf X U))
             (representableRelocalizationObject X f)).toToposHom.inverseImage ⋙
           (representableRelocalizationEquivalence X f).functor ≅
       (X.relocalizationRingedToposHom f).toToposHom.inverseImage :=
@@ -216,15 +216,15 @@ two direct images agree by uniqueness of right adjoints. -/
 @[stacks 04J5 "the two relocalizations have the same direct image"]
 noncomputable def representableRelocalizationPushforwardIso {U V : X.C} (f : V ⟶ U) :
     ((representableRelocalizationEquivalence X f).inverse ⋙
-          (RingedTopos.localizationMorphism
-            (RingedTopos.localizedRingedTopos X.ringedTopos (representableSheaf X U))
+          (RingedSite.sheafLocalizationMorphism
+            (RingedSite.localizedRingedTopos X.ringedTopos (representableSheaf X U))
             (representableRelocalizationObject X f)).toToposHom.pushforward) ⋙
         (X.representableLocalizationEquivalence U).inverse ≅
       (X.relocalizationRingedToposHom f).toToposHom.pushforward :=
   Adjunction.rightAdjointUniq
     (((X.representableLocalizationEquivalence U).toAdjunction.comp
-        ((RingedTopos.localizationMorphism
-              (RingedTopos.localizedRingedTopos X.ringedTopos (representableSheaf X U))
+        ((RingedSite.sheafLocalizationMorphism
+              (RingedSite.localizedRingedTopos X.ringedTopos (representableSheaf X U))
               (representableRelocalizationObject X f)).toToposHom.adj.comp
           (representableRelocalizationEquivalence X f).toAdjunction)).ofNatIsoLeft
       (representableRelocalizationInverseImageIso X f))
@@ -239,19 +239,19 @@ an inverse image with that restriction, which is the identity on sections. -/
 @[stacks 04J5 "the two maps j^sharp agree, both being the identity"]
 theorem representableRelocalization_fSharpSet {U V : X.C} (f : V ⟶ U) :
     RingedToposHom.fSharpSet
-          (RingedTopos.localizationMorphism
-            (RingedTopos.localizedRingedTopos X.ringedTopos (representableSheaf X U))
+          (RingedSite.sheafLocalizationMorphism
+            (RingedSite.localizedRingedTopos X.ringedTopos (representableSheaf X U))
             (representableRelocalizationObject X f)) =
-        𝟙 ((RingedTopos.localizationMorphism
-              (RingedTopos.localizedRingedTopos X.ringedTopos (representableSheaf X U))
+        𝟙 ((RingedSite.sheafLocalizationMorphism
+              (RingedSite.localizedRingedTopos X.ringedTopos (representableSheaf X U))
               (representableRelocalizationObject X f)).toToposHom.inverseImage.obj
-            ((RingedTopos.localizedRingedTopos X.ringedTopos
+            ((RingedSite.localizedRingedTopos X.ringedTopos
               (representableSheaf X U)).forgetRing.obj
-                (RingedTopos.localizedRingedTopos X.ringedTopos (representableSheaf X U)).O)) ∧
+                (RingedSite.localizedRingedTopos X.ringedTopos (representableSheaf X U)).O)) ∧
       RingedToposHom.fSharpSet (X.relocalizationRingedToposHom f) =
         𝟙 ((X.relocalizationRingedToposHom f).toToposHom.inverseImage.obj
           ((ringedTopos (X.over U)).forgetRing.obj (X.over U).O)) :=
-  ⟨RingedTopos.fSharpSet_localizationMorphism _ _, X.fSharpSet_relocalizationRingedToposHom f⟩
+  ⟨RingedSite.fSharpSet_sheafLocalizationMorphism _ _, X.fSharpSet_relocalizationRingedToposHom f⟩
 
 end AlgebraicGeometry.RingedSite
 

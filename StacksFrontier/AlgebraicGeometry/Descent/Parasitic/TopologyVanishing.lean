@@ -60,9 +60,10 @@ namespace AlgebraicGeometry
 
 private lemma presieve_uncurry {C : Type (u + 1)} [Category.{u} C] {X : C}
     (R : Presieve X) :
-    (⟨R.uncurry, fun i ↦ i.1.1, fun i ↦ i.1.2⟩ : PreZeroHypercover.{u + 1} X).presieve₀ = R := by
+    (⟨R.uncurry, fun i ↦ i.val.1, fun i ↦ i.val.2⟩ : PreZeroHypercover.{u + 1}
+        X).presieve₀ = R := by
   funext Y f
-  exact propext ⟨fun ⟨i⟩ ↦ i.2, fun hf ↦ Presieve.ofArrows.mk (⟨⟨Y, f⟩, hf⟩ : R.uncurry)⟩
+  exact propext ⟨fun ⟨i⟩ ↦ i.property, fun hf ↦ Presieve.ofArrows.mk (⟨⟨Y, f⟩, hf⟩ : R.uncurry)⟩
 
 private noncomputable def overFiniteProductObj
     {C : Type u'} [Category.{u} C] [HasPullbacks C] {U : C} {n : ℕ}
@@ -92,7 +93,7 @@ private lemma finiteOverProduct_hom_property
       change P ((piObj (fun i ↦ Over.mk (f i) : Fin 0 → Over U)).hom)
       let F : Discrete (Fin 0) ⥤ Over U := Discrete.functor (fun i ↦ Over.mk (f i))
       have hT : IsTerminal (piObj (fun i ↦ Over.mk (f i) : Fin 0 → Over U)) :=
-        (isLimitEquivIsTerminalOfIsEmpty (Over U) (F := F) (limit.cone F)).1
+        (isLimitEquivIsTerminalOfIsEmpty (Over U) (F := F) (limit.cone F)).toFun
           (limit.isLimit F)
       have hId : IsTerminal (Over.mk (𝟙 U)) := Over.mkIdTerminal
       let e := hT.uniqueUpToIso hId

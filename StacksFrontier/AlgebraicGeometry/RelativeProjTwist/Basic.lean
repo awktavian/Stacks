@@ -110,20 +110,20 @@ variable {S : Scheme.{u}} (𝒜 : SheafGradedAlgebra S) (L : S.Modules)
 /-- A trivialization of `ℒ` over a trivializing affine open of `S`. Which one is chosen does not
 matter: `Stacks.AlgebraicGeometry.TwistChart.chartProjIso_eq`. -/
 def triv (W : Site L) :
-    L.over W.1.toOpens ≅ SheafOfModules.unit (S.ringCatSheaf.over W.1.toOpens) :=
-  W.2.some
+    L.over W.val.toOpens ≅ SheafOfModules.unit (S.ringCatSheaf.over W.val.toOpens) :=
+  W.property.some
 
 /-- **The chart isomorphism over a trivializing affine open**: the identification of the chart of
 `Proj_S(ℬ)` over `W` with the chart of `Proj_S(𝒜)` over `W`, for the chosen trivialization. -/
 def chartIso (W : Site L) :
-    (twist 𝒜 L).toGradedAlgebra.projOver W.1 ≅ 𝒜.toGradedAlgebra.projOver W.1 :=
-  chartProjIso 𝒜 L W.1 (triv L W)
+    (twist 𝒜 L).toGradedAlgebra.projOver W.val ≅ 𝒜.toGradedAlgebra.projOver W.val :=
+  chartProjIso 𝒜 L W.val (triv L W)
 
 /-- **Each chart isomorphism is an isomorphism over the base.** -/
 theorem chartIso_hom_toBase (W : Site L) :
-    (chartIso 𝒜 L W).hom ≫ 𝒜.toGradedAlgebra.toBase W.1 =
-      (twist 𝒜 L).toGradedAlgebra.toBase W.1 :=
-  chartProjIso_hom_toBase 𝒜 L W.1 (triv L W)
+    (chartIso 𝒜 L W).hom ≫ 𝒜.toGradedAlgebra.toBase W.val =
+      (twist 𝒜 L).toGradedAlgebra.toBase W.val :=
+  chartProjIso_hom_toBase 𝒜 L W.val (triv L W)
 
 /-- **The chart isomorphisms are natural in the trivializing affine open.** The trivialization
 chosen over the smaller open may be replaced by the restriction of the one over the larger,
@@ -132,7 +132,7 @@ because the chart comparison does not depend on the trivialization
 theorem chartIso_naturality {W W' : Site L} (h : W ⟶ W') :
     (chartIso 𝒜 L W).hom ≫ (chartFunctor 𝒜.toGradedAlgebra).map (Site.homVal h) =
       (chartFunctor (twist 𝒜 L).toGradedAlgebra).map (Site.homVal h) ≫ (chartIso 𝒜 L W').hom :=
-  chartProjIso_naturality 𝒜 L W'.1 W.1 (Site.homVal h) (triv L W') (triv L W)
+  chartProjIso_naturality 𝒜 L W'.val W.val (Site.homVal h) (triv L W') (triv L W)
 
 /-- **The glued comparison morphism `Proj_S(ℬ) ⟶ Proj_S(𝒜)`.** The charts over the trivializing
 affine opens form a locally directed open cover of `Proj_S(ℬ)`, so the chart isomorphisms glue as
@@ -142,8 +142,8 @@ def twistDesc : relativeProj (twist 𝒜 L).toGradedAlgebra ⟶ relativeProj �
 
 /-- On the chart over a trivializing affine open the glued morphism is the chart isomorphism. -/
 theorem chart_twistDesc (W : Site L) :
-    chart (twist 𝒜 L).toGradedAlgebra W.1 ≫ twistDesc 𝒜 L =
-      (chartIso 𝒜 L W).hom ≫ chart 𝒜.toGradedAlgebra W.1 :=
+    chart (twist 𝒜 L).toGradedAlgebra W.val ≫ twistDesc 𝒜 L =
+      (chartIso 𝒜 L W).hom ≫ chart 𝒜.toGradedAlgebra W.val :=
   RelativeProjDescent.chart_desc L (chartIso 𝒜 L) (chartIso_naturality 𝒜 L) W
 
 /-- **The glued morphism is a morphism over `S`.** On each chart it is the chart isomorphism,
@@ -158,8 +158,8 @@ theorem twistDesc_relativeProjToBase :
 cartesianly.** This is what makes it an isomorphism, being an isomorphism Zariski-locally on the
 target. -/
 theorem isPullback_chart_twistDesc (W : Site L) :
-    IsPullback (chart (twist 𝒜 L).toGradedAlgebra W.1) (chartIso 𝒜 L W).hom (twistDesc 𝒜 L)
-      (chart 𝒜.toGradedAlgebra W.1) :=
+    IsPullback (chart (twist 𝒜 L).toGradedAlgebra W.val) (chartIso 𝒜 L W).hom (twistDesc 𝒜 L)
+      (chart 𝒜.toGradedAlgebra W.val) :=
   RelativeProjDescent.isPullback_chart_desc L (chartIso 𝒜 L) (chartIso_hom_toBase 𝒜 L)
     (chartIso_naturality 𝒜 L) W
 

@@ -49,7 +49,7 @@ variable {X : Scheme.{u}}
 /-- Two ideal-power multiples of the structure sheaf whose ideals agree on every affine open are
 the same subsheaf of the structure sheaf. -/
 public theorem idealPowerMultiple_structureModule_eq (K K' : X.IdealSheafData) (m n : ℕ)
-    (h : ∀ V : X.affineOpens, (K.ideal V ^ m : Ideal Γ(X, V.1)) = K'.ideal V ^ n) :
+    (h : ∀ V : X.affineOpens, (K.ideal V ^ m : Ideal Γ(X, V.val)) = K'.ideal V ^ n) :
     idealPowerMultiple K m (structureModule X)
       = idealPowerMultiple K' n (structureModule X) :=
   Scheme.Modules.submodule_eq_of_obj_affineOpens_eq _ _ fun V =>
@@ -58,7 +58,7 @@ public theorem idealPowerMultiple_structureModule_eq (K K' : X.IdealSheafData) (
 
 /-- Ideal powers of sheaves of ideals with equal ideals on every affine open are equal. -/
 private theorem idealPow_eq_of_ideal_pow_eq (K K' : X.IdealSheafData) (m n : ℕ)
-    (h : ∀ V : X.affineOpens, (K.ideal V ^ m : Ideal Γ(X, V.1)) = K'.ideal V ^ n) :
+    (h : ∀ V : X.affineOpens, (K.ideal V ^ m : Ideal Γ(X, V.val)) = K'.ideal V ^ n) :
     idealPow K m = idealPow K' n := by
   change subMod (idealPowerMultiple K m (structureModule X))
     = subMod (idealPowerMultiple K' n (structureModule X))
@@ -85,7 +85,7 @@ public theorem mem_idealPowerMultiple_zero (J : X.IdealSheafData) (V : X.Opens)
     (x : Γ(structureModule X, V)) :
     x ∈ (idealPowerMultiple J 0 (structureModule X)).toSubmodule.obj (op V) :=
   mem_of_forall_affineOpens _ x fun W _ => (obj_idealPow_affineOpen J 0 W).ge
-    (show _ ∈ (J.ideal W ^ 0 : Ideal Γ(X, W.1)) by
+    (show _ ∈ (J.ideal W ^ 0 : Ideal Γ(X, W.val)) by
       rw [pow_zero, Ideal.one_eq_top]
       exact Submodule.mem_top)
 

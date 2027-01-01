@@ -102,8 +102,8 @@ lemma transport_mono {k k' : K} (h : k ≤ k') {A B : Subalgebra ℤ (F.obj k)} 
 /-- The order on the index: a later stage whose subalgebra absorbs the image of the earlier
 one. -/
 instance instPreorder : Preorder (StageSubalgebra F P) where
-  le j j' := ∃ h : j.1 ≤ j'.1, transport h j.2.1 ≤ j'.2.1
-  le_refl j := ⟨le_rfl, (transport_rfl j.2.1).le⟩
+  le j j' := ∃ h : j.1 ≤ j'.1, transport h j.2.val ≤ j'.2.val
+  le_refl j := ⟨le_rfl, (transport_rfl j.2.val).le⟩
   le_trans := by
     rintro j j' j'' ⟨h, hA⟩ ⟨h', hA'⟩
     refine ⟨h.trans h', ?_⟩
@@ -113,7 +113,7 @@ instance instPreorder : Preorder (StageSubalgebra F P) where
 /-- `j ≤ j'` if and only if the stage of `j` is at most that of `j'` and the transport of the
 subalgebra of `j` is contained in the subalgebra of `j'`. -/
 lemma le_iff {j j' : StageSubalgebra F P} :
-    j ≤ j' ↔ ∃ h : j.1 ≤ j'.1, transport h j.2.1 ≤ j'.2.1 := Iff.rfl
+    j ≤ j' ↔ ∃ h : j.1 ≤ j'.1, transport h j.2.val ≤ j'.2.val := Iff.rfl
 
 /-- The projection of the index of pairs to the stages. -/
 def proj : StageSubalgebra F P →o K where
@@ -142,8 +142,8 @@ lemma isDirected [IsDirected K (· ≤ ·)]
     IsDirected (StageSubalgebra F P) (· ≤ ·) := by
   refine ⟨fun j j' ↦ ?_⟩
   obtain ⟨k, hk, hk'⟩ := directed_of (· ≤ ·) j.1 j'.1
-  obtain ⟨A, hA, hAle⟩ := hcof k (transport hk j.2.1 ⊔ transport hk' j'.2.1)
-    (((hfg _ _ j.2.2).map _).sup ((hfg _ _ j'.2.2).map _))
+  obtain ⟨A, hA, hAle⟩ := hcof k (transport hk j.2.val ⊔ transport hk' j'.2.val)
+    (((hfg _ _ j.2.property).map _).sup ((hfg _ _ j'.2.property).map _))
   exact ⟨⟨k, A, hA⟩, ⟨hk, le_sup_left.trans hAle⟩, ⟨hk', le_sup_right.trans hAle⟩⟩
 
 /-! ### Finite-type open models -/

@@ -92,10 +92,10 @@ private lemma compactSpace_quasiSeparatedSpace_pullback_fst
 /-- A quasi-compact open of the source of a morphism with a quasi-compact quasi-separated model is
 cut out, at every stage far enough along, by a quasi-compact open of the model. -/
 private lemma exists_qcqs_model_open (hc : IsLimit c) {X : Scheme.{u}} (g : X ⟶ c.pt)
-    (hm : HasQcqsModel' D c g) (U : X.Opens) (hU : IsCompact U.1) :
+    (hm : HasQcqsModel' D c g) (U : X.Opens) (hU : IsCompact U.carrier) :
     ∃ m : Iᵒᵖ, ∀ n : Iᵒᵖ, (n ⟶ m) → ∃ (Z : Scheme.{u}) (q : Z ⟶ D.obj n) (h : X ⟶ Z)
       (V : Z.Opens), CompactSpace Z ∧ QuasiSeparatedSpace Z ∧ LocallyOfFinitePresentation q ∧
-        IsPullback h g q (c.π.app n) ∧ IsCompact V.1 ∧ h ⁻¹ᵁ V = U := by
+        IsPullback h g q (c.π.app n) ∧ IsCompact V.carrier ∧ h ⁻¹ᵁ V = U := by
   have : InitiallySmall.{u} Iᵒᵖ := CategoryTheory.initiallySmall_of_small_of_locallySmall _
   obtain ⟨i, Y, p, g', hcY, hsY, hlp, hpb⟩ := hm
   obtain ⟨m, a, g1, V1, hpb1, -, hV1c, hV1e⟩ :=
@@ -121,14 +121,14 @@ private lemma preimage_inf_right_ι {X : Scheme.{u}} (A B : X.Opens) :
 *common* stage, each carrying a quasi-compact open which cuts out their intersection. -/
 private lemma exists_common_qcqs_models (hc : IsLimit c) {X : Scheme.{u}}
     [QuasiSeparatedSpace X] (f : X ⟶ c.pt)
-    {A B : X.Opens} (hA : IsCompact A.1) (hB : IsCompact B.1)
+    {A B : X.Opens} (hA : IsCompact A.carrier) (hB : IsCompact B.carrier)
     (hAm : HasQcqsModel' D c (A.ι ≫ f)) (hBm : HasQcqsModel' D c (B.ι ≫ f)) :
     ∃ (m : Iᵒᵖ) (ZA ZB : Scheme.{u}) (qA : ZA ⟶ D.obj m) (qB : ZB ⟶ D.obj m)
       (hA' : A.toScheme ⟶ ZA) (hB' : B.toScheme ⟶ ZB) (VA : ZA.Opens) (VB : ZB.Opens),
       CompactSpace ZA ∧ QuasiSeparatedSpace ZA ∧ LocallyOfFinitePresentation qA ∧
         CompactSpace ZB ∧ QuasiSeparatedSpace ZB ∧ LocallyOfFinitePresentation qB ∧
         IsPullback hA' (A.ι ≫ f) qA (c.π.app m) ∧ IsPullback hB' (B.ι ≫ f) qB (c.π.app m) ∧
-        IsCompact VA.1 ∧ IsCompact VB.1 ∧
+        IsCompact VA.carrier ∧ IsCompact VB.carrier ∧
         hA' ⁻¹ᵁ VA = A.ι ⁻¹ᵁ B ∧ hB' ⁻¹ᵁ VB = B.ι ⁻¹ᵁ A := by
   have hABc : IsCompact ((A ⊓ B : X.Opens) : Set X) := by
     rw [TopologicalSpace.Opens.coe_inf]
@@ -183,7 +183,7 @@ together with an isomorphism between those two opens over the stage which is com
 two presentations of the intersection. -/
 private lemma exists_qcqs_glue_data (hc : IsLimit c) {X : Scheme.{u}}
     [QuasiSeparatedSpace X] (f : X ⟶ c.pt)
-    {A B : X.Opens} (hA : IsCompact A.1) (hB : IsCompact B.1)
+    {A B : X.Opens} (hA : IsCompact A.carrier) (hB : IsCompact B.carrier)
     (hAm : HasQcqsModel' D c (A.ι ≫ f)) (hBm : HasQcqsModel' D c (B.ι ≫ f)) :
     ∃ (m : Iᵒᵖ) (ZA ZB : Scheme.{u}) (qA : ZA ⟶ D.obj m) (qB : ZB ⟶ D.obj m)
       (hA' : A.toScheme ⟶ ZA) (hB' : B.toScheme ⟶ ZB) (VA : ZA.Opens) (VB : ZB.Opens)
@@ -191,7 +191,7 @@ private lemma exists_qcqs_glue_data (hc : IsLimit c) {X : Scheme.{u}}
       CompactSpace ZA ∧ QuasiSeparatedSpace ZA ∧ LocallyOfFinitePresentation qA ∧
         CompactSpace ZB ∧ QuasiSeparatedSpace ZB ∧ LocallyOfFinitePresentation qB ∧
         IsPullback hA' (A.ι ≫ f) qA (c.π.app m) ∧ IsPullback hB' (B.ι ≫ f) qB (c.π.app m) ∧
-        hA' ⁻¹ᵁ VA = A.ι ⁻¹ᵁ B ∧ hB' ⁻¹ᵁ VB = B.ι ⁻¹ᵁ A ∧ IsCompact VA.1 ∧
+        hA' ⁻¹ᵁ VA = A.ι ⁻¹ᵁ B ∧ hB' ⁻¹ᵁ VB = B.ι ⁻¹ᵁ A ∧ IsCompact VA.carrier ∧
         φ.hom ≫ VB.ι ≫ qB = VA.ι ≫ qA ∧
         wA ≫ VA.ι = X.homOfLE inf_le_left ≫ hA' ∧
         wA ≫ φ.hom ≫ VB.ι = X.homOfLE inf_le_right ≫ hB' := by
@@ -273,7 +273,7 @@ along the isomorphism of
 descents of the intersection. -/
 private lemma hasQcqsModel'_of_sup (hc : IsLimit c) {X : Scheme.{u}} [QuasiSeparatedSpace X]
     (f : X ⟶ c.pt)
-    {A B : X.Opens} (hAB : A ⊔ B = ⊤) (hA : IsCompact A.1) (hB : IsCompact B.1)
+    {A B : X.Opens} (hAB : A ⊔ B = ⊤) (hA : IsCompact A.carrier) (hB : IsCompact B.carrier)
     (hAm : HasQcqsModel' D c (A.ι ≫ f)) (hBm : HasQcqsModel' D c (B.ι ≫ f)) :
     HasQcqsModel' D c f := by
   obtain ⟨m, ZA, ZB, qA, qB, hA', hB', VA, VB, φ, wA, hcA, hsA, hlA, hcB, hsB, hlB, hmA, hmB,
@@ -336,7 +336,7 @@ intersections is available at every step. -/
 public lemma hasQcqsModel'_of_finite_cover (hc : IsLimit c) {X : Scheme.{u}}
     [QuasiSeparatedSpace X] (f : X ⟶ c.pt) {J : Type u} [Finite J] (U : J → X.Opens)
     (hU : IsOpenCover U)
-    (hUc : ∀ k, IsCompact (U k).1) (hUm : ∀ k, HasQcqsModel' D c ((U k).ι ≫ f)) :
+    (hUc : ∀ k, IsCompact (U k).carrier) (hUm : ∀ k, HasQcqsModel' D c ((U k).ι ≫ f)) :
     HasQcqsModel' D c f := by
   classical
   have : Fintype J := Fintype.ofFinite J

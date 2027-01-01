@@ -124,7 +124,7 @@ theorem isEquivalence_approximationFunctor_diagonalBaseChange
     (𝒳 : CatFiberedInGroupoids.{u, v, u + 1, w} (BigFppfOver B S hS))
     (h𝒳 : (approximationFunctor B S hS 𝒳.val.p 𝒳.isFiberedInGroupoids).IsEquivalence)
     (V : BigFppfOver B S hS)
-    (y : BigFppfOver B V.left.1 V.left.2 ⥤ (CatFiberedInGroupoids.product 𝒳 𝒳).val.obj)
+    (y : BigFppfOver B V.left.obj V.left.property ⥤ (CatFiberedInGroupoids.product 𝒳 𝒳).val.obj)
     (hy : y ⋙ (CatFiberedInGroupoids.product 𝒳 𝒳).val.p = Over.map V.hom) :
     (approximationFunctor B S hS
       (TwoFibreProductOver.structureFunctor (Over.map V.hom) 𝒳.val.p
@@ -181,7 +181,7 @@ theorem isEffective_of_equivalenceOver_diagonalBaseChange
     (𝒳 : CatFiberedInGroupoids.{u, v, u + 1, w} (BigFppfOver B S hS))
     (h𝒳 : (approximationFunctor B S hS 𝒳.val.p 𝒳.isFiberedInGroupoids).IsEquivalence)
     (V : BigFppfOver B S hS)
-    (y : BigFppfOver B V.left.1 V.left.2 ⥤ (CatFiberedInGroupoids.product 𝒳 𝒳).val.obj)
+    (y : BigFppfOver B V.left.obj V.left.property ⥤ (CatFiberedInGroupoids.product 𝒳 𝒳).val.obj)
     (hy : y ⋙ (CatFiberedInGroupoids.product 𝒳 𝒳).val.p = Over.map V.hom)
     (e : StacksRepresentableCFG.EquivalenceOver (𝒞 := BigFppfOver B S hS)
       (TwoFibreProductOver.structureFunctor (Over.map V.hom) 𝒳.val.p

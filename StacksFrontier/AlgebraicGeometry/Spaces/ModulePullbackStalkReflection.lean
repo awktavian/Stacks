@@ -126,14 +126,14 @@ variable (X : AlgebraicSpaces B S hS)
 /-- The map of presheaves of sets underlying a map of `𝒪_X`-modules: forget the module
 structure, then the group structure.  This is the morphism whose stalk map at a geometric point
 is `AlgebraicGeometry.Space.moduleStalkSetMap`. -/
-private def moduleSetMap {M N : Modules.{u, m} B S hS X.1 X.2} (v : M ⟶ N) :
+private def moduleSetMap {M N : Modules.{u, m} B S hS X.obj X.property} (v : M ⟶ N) :
     M.val.presheaf ⋙ forget AddCommGrpCat.{m} ⟶ N.val.presheaf ⋙ forget AddCommGrpCat.{m} :=
   Functor.whiskerRight ((PresheafOfModules.toPresheaf _).map v.val) (forget AddCommGrpCat.{m})
 
 /-- The stalk map of a map of `𝒪_X`-modules is the stalk map of the underlying morphism of
 presheaves of sets. -/
-private theorem moduleStalkSetMap_eq (p : GeometricPoint B S hS X.1)
-    {M N : Modules.{u, m} B S hS X.1 X.2} (v : M ⟶ N) :
+private theorem moduleStalkSetMap_eq (p : GeometricPoint B S hS X.obj)
+    {M N : Modules.{u, m} B S hS X.obj X.property} (v : M ⟶ N) :
     moduleStalkSetMap B S hS X p v = stalkSetMap p (moduleSetMap B S hS X v) :=
   rfl
 
@@ -141,16 +141,16 @@ private theorem moduleStalkSetMap_eq (p : GeometricPoint B S hS X.1)
 commuting square with bijective vertical maps.**  The bijections are the components of an
 isomorphism of stalk functors supplied by Stacks 04K4, so the square is its naturality square at
 the morphism of presheaves of sets underlying the map of modules. -/
-private theorem exists_equiv_comm_moduleStalkSetMap {x : points B S hS X.1}
-    (p q : GeometricPoint B S hS X.1) (hp : p.LiesOver x) (hq : q.LiesOver x)
-    {M N : Modules.{u, m} B S hS X.1 X.2} (v : M ⟶ N) :
+private theorem exists_equiv_comm_moduleStalkSetMap {x : points B S hS X.obj}
+    (p q : GeometricPoint B S hS X.obj) (hp : p.LiesOver x) (hq : q.LiesOver x)
+    {M N : Modules.{u, m} B S hS X.obj X.property} (v : M ⟶ N) :
     ∃ (eM : stalkSet p (M.val.presheaf ⋙ forget AddCommGrpCat.{m}) ≃
         stalkSet q (M.val.presheaf ⋙ forget AddCommGrpCat.{m}))
       (eN : stalkSet p (N.val.presheaf ⋙ forget AddCommGrpCat.{m}) ≃
         stalkSet q (N.val.presheaf ⋙ forget AddCommGrpCat.{m})),
       ∀ a, eN (moduleStalkSetMap B S hS X p v a) =
         moduleStalkSetMap B S hS X q v (eM a) := by
-  obtain ⟨e⟩ := stalkSetFunctor_iso_of_liesOver.{u, m} X.2 p q hp hq
+  obtain ⟨e⟩ := stalkSetFunctor_iso_of_liesOver.{u, m} X.property p q hp hq
   exact ⟨(e.app (M.val.presheaf ⋙ forget AddCommGrpCat.{m})).toEquiv,
     (e.app (N.val.presheaf ⋙ forget AddCommGrpCat.{m})).toEquiv,
     NatTrans.naturality_apply e.hom (moduleSetMap B S hS X v)⟩
@@ -161,9 +161,9 @@ the stalk map of `v : M ⟶ N` at `p` is injective exactly when the stalk map at
 
 This is Stacks 04K4: the stalk functors at `p` and at `q` are isomorphic as functors on
 presheaves on the small étale site, so the two stalk maps of `v` are conjugate. -/
-theorem injective_moduleStalkSetMap_iff_of_liesOver {x : points B S hS X.1}
-    (p q : GeometricPoint B S hS X.1) (hp : p.LiesOver x) (hq : q.LiesOver x)
-    {M N : Modules.{u, m} B S hS X.1 X.2} (v : M ⟶ N) :
+theorem injective_moduleStalkSetMap_iff_of_liesOver {x : points B S hS X.obj}
+    (p q : GeometricPoint B S hS X.obj) (hp : p.LiesOver x) (hq : q.LiesOver x)
+    {M N : Modules.{u, m} B S hS X.obj X.property} (v : M ⟶ N) :
     Function.Injective (moduleStalkSetMap B S hS X p v) ↔
       Function.Injective (moduleStalkSetMap B S hS X q v) := by
   obtain ⟨eM, eN, hcomm⟩ :=
@@ -180,9 +180,9 @@ the stalk map of `v : M ⟶ N` at `p` is surjective exactly when the stalk map a
 
 This is Stacks 04K4: the stalk functors at `p` and at `q` are isomorphic as functors on
 presheaves on the small étale site, so the two stalk maps of `v` are conjugate. -/
-theorem surjective_moduleStalkSetMap_iff_of_liesOver {x : points B S hS X.1}
-    (p q : GeometricPoint B S hS X.1) (hp : p.LiesOver x) (hq : q.LiesOver x)
-    {M N : Modules.{u, m} B S hS X.1 X.2} (v : M ⟶ N) :
+theorem surjective_moduleStalkSetMap_iff_of_liesOver {x : points B S hS X.obj}
+    (p q : GeometricPoint B S hS X.obj) (hp : p.LiesOver x) (hq : q.LiesOver x)
+    {M N : Modules.{u, m} B S hS X.obj X.property} (v : M ⟶ N) :
     Function.Surjective (moduleStalkSetMap B S hS X p v) ↔
       Function.Surjective (moduleStalkSetMap B S hS X q v) := by
   obtain ⟨eM, eN, hcomm⟩ :=
@@ -211,7 +211,7 @@ It is conjugate, by the comparisons of Stacks 05VQ with the étale local rings, 
 homomorphism `𝒪_{X, φ ∘ x̄} ⟶ 𝒪_{X', x̄}` of étale local rings, which is faithfully flat by
 Stacks 03MK. -/
 theorem faithfullyFlat_smallEtaleStalkPullbackRingMap (φ : X' ⟶ X)
-    (hφ : IsFlat B S hS φ.hom) (x : GeometricPoint B S hS X'.1) :
+    (hφ : IsFlat B S hS φ.hom) (x : GeometricPoint B S hS X'.obj) :
     (smallEtaleStalkPullbackRingMap B S hS φ x).FaithfullyFlat := by
   have hcomp : ((pointStalkRingEquiv B S hS X' x).toRingHom.comp
       (smallEtaleStalkPullbackRingMap B S hS φ x)).FaithfullyFlat := by
@@ -219,7 +219,7 @@ theorem faithfullyFlat_smallEtaleStalkPullbackRingMap (φ : X' ⟶ X)
     exact RingHom.FaithfullyFlat.comp
       (RingHom.FaithfullyFlat.of_bijective
         (pointStalkRingEquiv B S hS X (geometricPointMap φ.hom x)).bijective)
-      (faithfullyFlat_etaleLocalRingMap B S hS X'.2 X.2 φ.hom hφ x)
+      (faithfullyFlat_etaleLocalRingMap B S hS X'.property X.property φ.hom hφ x)
   have heq : (pointStalkRingEquiv B S hS X' x).symm.toRingHom.comp
         ((pointStalkRingEquiv B S hS X' x).toRingHom.comp
           (smallEtaleStalkPullbackRingMap B S hS φ x)) =
@@ -233,16 +233,16 @@ theorem faithfullyFlat_smallEtaleStalkPullbackRingMap (φ : X' ⟶ X)
 `x̄` of the inverse image of `𝒪_X`-modules along `φ : X' ⟶ X` is the stalk at the image point
 `φ ∘ x̄` followed by extension of scalars along the homomorphism
 `(𝒪_X)_{φ ∘ x̄} ⟶ (𝒪_{X'})_{x̄}` of structure-sheaf stalks, naturally in the module. -/
-private def modulePullbackGeometricStalkIso (φ : X' ⟶ X) (x : GeometricPoint B S hS X'.1) :
+private def modulePullbackGeometricStalkIso (φ : X' ⟶ X) (x : GeometricPoint B S hS X'.obj) :
     modulePullback B S hS φ ⋙ Stacks.sheafModuleFiberOfCommRing
-        (etaleSitePoint B S hS X'.1 x X'.2) (smallEtaleRingedTopos B S hS X').O ≅
+        (etaleSitePoint B S hS X'.obj x X'.property) (smallEtaleRingedTopos B S hS X').O ≅
       Stacks.sheafModuleFiberOfCommRing
-          (etaleSitePoint B S hS X.1 (geometricPointMap φ.hom x) X.2)
+          (etaleSitePoint B S hS X.obj (geometricPointMap φ.hom x) X.property)
           (smallEtaleRingedTopos B S hS X).O ⋙
         ModuleCat.extendScalars (smallEtaleStalkPullbackRingMap B S hS φ x) :=
   Stacks.Sheaves.StalkPullback.stalkFunctorIso (smallEtaleRingedToposModulesHom B S hS φ)
-    (etaleSitePoint B S hS X'.1 x X'.2)
-    (etaleSitePoint B S hS X.1 (geometricPointMap φ.hom x) X.2)
+    (etaleSitePoint B S hS X'.obj x X'.property)
+    (etaleSitePoint B S hS X.obj (geometricPointMap φ.hom x) X.property)
     (smallEtaleInverseImageFiberIso B S hS φ x)
 
 /-- **The stalk map of a flat pullback is a monomorphism exactly when the stalk map at the image
@@ -253,12 +253,12 @@ when the stalk map of `v` at `φ ∘ x̄` is.
 By Stacks 05V5 the first is the base change of the second along the homomorphism of
 structure-sheaf stalks, which is faithfully flat by Stacks 03MK. -/
 theorem mono_moduleStalk_map_modulePullback_iff_of_isFlat (φ : X' ⟶ X)
-    (hφ : IsFlat B S hS φ.hom) (x : GeometricPoint B S hS X'.1)
-    {M N : Modules.{u, u} B S hS X.1 X.2} (v : M ⟶ N) :
-    Mono ((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS X'.1 x X'.2)
+    (hφ : IsFlat B S hS φ.hom) (x : GeometricPoint B S hS X'.obj)
+    {M N : Modules.{u, u} B S hS X.obj X.property} (v : M ⟶ N) :
+    Mono ((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS X'.obj x X'.property)
           (smallEtaleRingedTopos B S hS X').O).map ((modulePullback B S hS φ).map v)) ↔
       Mono ((Stacks.sheafModuleFiberOfCommRing
-          (etaleSitePoint B S hS X.1 (geometricPointMap φ.hom x) X.2)
+          (etaleSitePoint B S hS X.obj (geometricPointMap φ.hom x) X.property)
           (smallEtaleRingedTopos B S hS X).O).map v) :=
   (mono_iff_mono_of_comm_sq ((modulePullbackGeometricStalkIso B S hS φ x).app M)
       ((modulePullbackGeometricStalkIso B S hS φ x).app N)
@@ -274,12 +274,12 @@ when the stalk map of `v` at `φ ∘ x̄` is.
 By Stacks 05V5 the first is the base change of the second along the homomorphism of
 structure-sheaf stalks, which is faithfully flat by Stacks 03MK. -/
 theorem epi_moduleStalk_map_modulePullback_iff_of_isFlat (φ : X' ⟶ X)
-    (hφ : IsFlat B S hS φ.hom) (x : GeometricPoint B S hS X'.1)
-    {M N : Modules.{u, u} B S hS X.1 X.2} (v : M ⟶ N) :
-    Epi ((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS X'.1 x X'.2)
+    (hφ : IsFlat B S hS φ.hom) (x : GeometricPoint B S hS X'.obj)
+    {M N : Modules.{u, u} B S hS X.obj X.property} (v : M ⟶ N) :
+    Epi ((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS X'.obj x X'.property)
           (smallEtaleRingedTopos B S hS X').O).map ((modulePullback B S hS φ).map v)) ↔
       Epi ((Stacks.sheafModuleFiberOfCommRing
-          (etaleSitePoint B S hS X.1 (geometricPointMap φ.hom x) X.2)
+          (etaleSitePoint B S hS X.obj (geometricPointMap φ.hom x) X.property)
           (smallEtaleRingedTopos B S hS X).O).map v) :=
   (epi_iff_epi_of_comm_sq ((modulePullbackGeometricStalkIso B S hS φ x).app M)
       ((modulePullbackGeometricStalkIso B S hS φ x).app N)
@@ -290,14 +290,14 @@ theorem epi_moduleStalk_map_modulePullback_iff_of_isFlat (φ : X' ⟶ X)
 /-- **The stalk map of a flat pullback is injective exactly when the stalk map at the image
 point is**, read on the underlying maps of sets. -/
 theorem injective_moduleStalk_map_modulePullback_iff_of_isFlat (φ : X' ⟶ X)
-    (hφ : IsFlat B S hS φ.hom) (x : GeometricPoint B S hS X'.1)
-    {M N : Modules.{u, u} B S hS X.1 X.2} (v : M ⟶ N) :
+    (hφ : IsFlat B S hS φ.hom) (x : GeometricPoint B S hS X'.obj)
+    {M N : Modules.{u, u} B S hS X.obj X.property} (v : M ⟶ N) :
     Function.Injective (ConcreteCategory.hom
-        ((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS X'.1 x X'.2)
+        ((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS X'.obj x X'.property)
           (smallEtaleRingedTopos B S hS X').O).map ((modulePullback B S hS φ).map v))) ↔
       Function.Injective (ConcreteCategory.hom
         ((Stacks.sheafModuleFiberOfCommRing
-          (etaleSitePoint B S hS X.1 (geometricPointMap φ.hom x) X.2)
+          (etaleSitePoint B S hS X.obj (geometricPointMap φ.hom x) X.property)
           (smallEtaleRingedTopos B S hS X).O).map v)) := by
   rw [← ModuleCat.mono_iff_injective, ← ModuleCat.mono_iff_injective]
   exact mono_moduleStalk_map_modulePullback_iff_of_isFlat B S hS φ hφ x v
@@ -305,14 +305,14 @@ theorem injective_moduleStalk_map_modulePullback_iff_of_isFlat (φ : X' ⟶ X)
 /-- **The stalk map of a flat pullback is surjective exactly when the stalk map at the image
 point is**, read on the underlying maps of sets. -/
 theorem surjective_moduleStalk_map_modulePullback_iff_of_isFlat (φ : X' ⟶ X)
-    (hφ : IsFlat B S hS φ.hom) (x : GeometricPoint B S hS X'.1)
-    {M N : Modules.{u, u} B S hS X.1 X.2} (v : M ⟶ N) :
+    (hφ : IsFlat B S hS φ.hom) (x : GeometricPoint B S hS X'.obj)
+    {M N : Modules.{u, u} B S hS X.obj X.property} (v : M ⟶ N) :
     Function.Surjective (ConcreteCategory.hom
-        ((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS X'.1 x X'.2)
+        ((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS X'.obj x X'.property)
           (smallEtaleRingedTopos B S hS X').O).map ((modulePullback B S hS φ).map v))) ↔
       Function.Surjective (ConcreteCategory.hom
         ((Stacks.sheafModuleFiberOfCommRing
-          (etaleSitePoint B S hS X.1 (geometricPointMap φ.hom x) X.2)
+          (etaleSitePoint B S hS X.obj (geometricPointMap φ.hom x) X.property)
           (smallEtaleRingedTopos B S hS X).O).map v)) := by
   rw [← ModuleCat.epi_iff_surjective, ← ModuleCat.epi_iff_surjective]
   exact epi_moduleStalk_map_modulePullback_iff_of_isFlat B S hS φ hφ x v

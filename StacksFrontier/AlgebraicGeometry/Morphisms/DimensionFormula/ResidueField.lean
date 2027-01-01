@@ -148,7 +148,7 @@ theorem trdeg_residueField_eq_trdeg_residueField_primeIdealOf (f : X ⟶ Y)
       (f.residueFieldMap x).hom.toAlgebra
     letI : Algebra Γ(Y, U) Γ(X, V) := (f.appLE U V hVU).hom.toAlgebra
     haveI : (hV.primeIdealOf ⟨x, hx⟩).asIdeal.LiesOver (hU.primeIdealOf ⟨f x, hVU hx⟩).asIdeal :=
-      ⟨congr($(IsAffineOpen.comap_primeIdealOf_appLE U hU V hV hVU hx).1).symm⟩
+      ⟨congr($(IsAffineOpen.comap_primeIdealOf_appLE U hU V hV hVU hx).asIdeal).symm⟩
     letI : Algebra (hU.primeIdealOf ⟨f x, hVU hx⟩).asIdeal.ResidueField
         (hV.primeIdealOf ⟨x, hx⟩).asIdeal.ResidueField :=
       (Ideal.ResidueField.map _ _ (algebraMap Γ(Y, U) Γ(X, V)) Ideal.LiesOver.over).toAlgebra
@@ -158,7 +158,7 @@ theorem trdeg_residueField_eq_trdeg_residueField_primeIdealOf (f : X ⟶ Y)
   let : Algebra (Y.residueField (f x)) (X.residueField x) := (f.residueFieldMap x).hom.toAlgebra
   let : Algebra Γ(Y, U) Γ(X, V) := (f.appLE U V hVU).hom.toAlgebra
   have : (hV.primeIdealOf ⟨x, hx⟩).asIdeal.LiesOver (hU.primeIdealOf ⟨f x, hVU hx⟩).asIdeal :=
-    ⟨congr($(IsAffineOpen.comap_primeIdealOf_appLE U hU V hV hVU hx).1).symm⟩
+    ⟨congr($(IsAffineOpen.comap_primeIdealOf_appLE U hU V hV hVU hx).asIdeal).symm⟩
   let : Algebra (hU.primeIdealOf ⟨f x, hVU hx⟩).asIdeal.ResidueField
       (hV.primeIdealOf ⟨x, hx⟩).asIdeal.ResidueField :=
     (Ideal.ResidueField.map _ _ (algebraMap Γ(Y, U) Γ(X, V)) Ideal.LiesOver.over).toAlgebra

@@ -67,7 +67,7 @@ scheme is invariant if its underlying set is. -/
 @[stacks 03BC "part (2): invariant opens"]
 abbrev IsInvariantOpen {S : AlgebraicGeometry.Scheme.{u}} (G : GroupoidScheme S)
     (W : G.objects.left.Opens) : Prop :=
-  IsInvariantSet G W.1
+  IsInvariantSet G W.carrier
 
 end Stacks.Groupoids
 
@@ -108,7 +108,7 @@ theorem isOpen_target_image_source_preimage {S : Scheme.{u}}
     (ht : IsOpenMap G.target.left.base)
     (W : G.objects.left.Opens) :
     IsOpen (G.target.left.base '' (G.source.left.base ⁻¹' (W : Set G.objects.left))) :=
-  ht _ (Continuous.isOpen_preimage (by fun_prop) _ W.2)
+  ht _ (Continuous.isOpen_preimage (by fun_prop) _ W.is_open')
 
 /-- **Stacks Project, Tag 03LO (3).** If the target map is open and the source map is
 quasi-compact, every point of the object scheme has an invariant quasi-compact open
@@ -130,7 +130,7 @@ theorem exists_invariant_compact_open_neighborhood {S : Scheme.{u}}
     exact ⟨G.identity.left.base x, by simpa [h _ (identity_left_comp_source_left G)] using hxW,
       h _ (identity_left_comp_target_left G)⟩
   · exact isInvariantSet_target_image_source_preimage G (W : Set G.objects.left)
-  · exact (QuasiCompact.isCompact_preimage (f := G.source.left) _ W.2 hW).image
+  · exact (QuasiCompact.isCompact_preimage (f := G.source.left) _ W.is_open' hW).image
       (by fun_prop)
 
 end AlgebraicGeometry.GroupoidScheme

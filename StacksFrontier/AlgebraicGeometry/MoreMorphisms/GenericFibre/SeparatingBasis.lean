@@ -68,7 +68,7 @@ private theorem exists_finite_separating_transcendence_basis (K L : Type*) [Fiel
       Algebra.IsSeparable (IntermediateField.adjoin K (t : Set L)) L := by
   obtain ⟨p, hp⟩ := ExpChar.exists K
   obtain hp' | rfl := expChar_is_prime_or_one (R := K) p
-  · have H := ((Algebra.isSeparableExtension_tfae K L p).out 4 2).mp ‹_›
+  · have H := ((Algebra.isTranscendentalSeparable_tfae K L p).out 4 2).mp ‹_›
     exact exists_isTranscendenceBasis_and_isSeparable_of_linearIndepOn_pow_of_essFiniteType p hp'
       fun t ht ↦ H _ ht
   · have : CharZero K := charZero_of_expChar_one' K

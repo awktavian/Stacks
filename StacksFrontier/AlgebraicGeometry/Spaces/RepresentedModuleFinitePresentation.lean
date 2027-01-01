@@ -25,6 +25,9 @@ algebraic space `h_U` is of finite presentation on the site (Stacks 03DL(7)).
   namespace `AlgebraicGeometry.Space`): the two directions on the represented algebraic space.
 -/
 
+attribute [local instance] AlgebraicGeometry.SmallEtale.hasWeakSheafify_ringedTopos_J
+attribute [local instance] AlgebraicGeometry.SmallEtale.wEqualsLocallyBijective_ringedTopos_J
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits

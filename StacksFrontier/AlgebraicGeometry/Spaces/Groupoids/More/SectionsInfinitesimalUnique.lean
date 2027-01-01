@@ -61,16 +61,16 @@ open AlgebraicGeometry.Space
 
 variable {C : BigFppfSite.{u}} {S : Scheme.{u}} {hS : C.Contains S}
   {Bas : AlgebraicSpaces C S hS} (G : GroupoidInAlgebraicSpaces C S hS Bas)
-  (U₀ : ClosedSubspaces C S hS G.objects.1)
-  (hU₀ : Space.IsFirstOrderThickening C S hS G.objects U₀.1)
+  (U₀ : ClosedSubspaces C S hS G.objects.obj)
+  (hU₀ : Space.IsFirstOrderThickening C S hS G.objects U₀.val)
 
 include hU₀ in
 /-- Two elements of `Γ₀` whose difference vanishes are equal. -/
 theorem eq_of_infinitesimalSectionDiff_eq_zero (δ₁ δ₂ : InfinitesimalSections G U₀)
     (h : infinitesimalSectionDiff G U₀ hU₀ δ₁ δ₂ = 0) : δ₁ = δ₂ :=
   Subtype.ext (Subtype.ext (Space.eq_of_restrictedSharpThroughThickening_eq C S hS U₀ hU₀
-    (preimageSubspace C S hS G.source U₀) δ₁.1.1 δ₂.1.1 (restrictedUnit G U₀)
-    (comp_eq_restrictedUnit_comp G U₀ δ₁.2) (comp_eq_restrictedUnit_comp G U₀ δ₂.2)
+    (preimageSubspace C S hS G.source U₀) δ₁.val.val δ₂.val.val (restrictedUnit G U₀)
+    (comp_eq_restrictedUnit_comp G U₀ δ₁.property) (comp_eq_restrictedUnit_comp G U₀ δ₂.property)
     (restrictedSharpThroughThickening_eq_of_infinitesimalSectionDiff_eq_zero G U₀ hU₀ δ₁ δ₂ h)))
 
 include hU₀ in

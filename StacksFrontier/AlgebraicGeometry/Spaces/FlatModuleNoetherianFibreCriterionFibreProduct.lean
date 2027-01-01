@@ -88,19 +88,19 @@ morphisms. -/
   Stacks 05WY); F is coherent and X, Y, Z are locally Noetherian."]
 theorem isFlatOverAtPoint_comp_and_isFlatOnFibreAtFieldValuedPoint_iff
     {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y ⟶ Z)
-    (F : Modules.{u, u} B S hS X.1 X.2) [IsCoherent B S hS X.1 X.2 F]
-    (hX : HasEtaleLocalProperty B S hS X.1 (fun T : Scheme.{u} => IsLocallyNoetherian T))
-    (hY : HasEtaleLocalProperty B S hS Y.1 (fun T : Scheme.{u} => IsLocallyNoetherian T))
-    (hZ : HasEtaleLocalProperty B S hS Z.1 (fun T : Scheme.{u} => IsLocallyNoetherian T))
-    (x : points B S hS X.1) (xbar : GeometricPoint B S hS X.1) (hxbar : xbar.LiesOver x)
+    (F : Modules.{u, u} B S hS X.obj X.property) [IsCoherent B S hS X.obj X.property F]
+    (hX : HasEtaleLocalProperty B S hS X.obj (fun T : Scheme.{u} => IsLocallyNoetherian T))
+    (hY : HasEtaleLocalProperty B S hS Y.obj (fun T : Scheme.{u} => IsLocallyNoetherian T))
+    (hZ : HasEtaleLocalProperty B S hS Z.obj (fun T : Scheme.{u} => IsLocallyNoetherian T))
+    (x : points B S hS X.obj) (xbar : GeometricPoint B S hS X.obj) (hxbar : xbar.LiesOver x)
     (hne : Nontrivial (geometricModuleStalk B S hS X xbar F))
-    (p : FieldValuedPoint B S hS X.1) (hp : p.class B S hS X.1 = x) :
-    (IsFlatOverAtPoint B S hS X.2 (f ≫ g).hom F x ∧
+    (p : FieldValuedPoint B S hS X.obj) (hp : p.class B S hS X.obj = x) :
+    (IsFlatOverAtPoint B S hS X.property (f ≫ g).hom F x ∧
         IsFlatOnFibreAtFieldValuedPoint B S hS f g p F) ↔
-      (IsFlatAt B S hS g.hom (pointsMap B S hS X.1 f.hom x) ∧
-        IsFlatOverAtPoint B S hS X.2 f.hom F x) := by
+      (IsFlatAt B S hS g.hom (pointsMap B S hS X.obj f.hom x) ∧
+        IsFlatOverAtPoint B S hS X.property f.hom F x) := by
   subst hxbar
-  have hfin : Module.Finite (etaleLocalRing B S hS X.1 xbar)
+  have hfin : Module.Finite (etaleLocalRing B S hS X.obj xbar)
       (geometricModuleStalk B S hS X xbar F) :=
     module_finite_geometricModuleStalk B S hS X F inferInstance
       (Stacks.SheafOfModules.isFiniteTypeOnSite_of_presheaf_isFiniteType F inferInstance) xbar

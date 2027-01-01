@@ -102,15 +102,15 @@ theorem cycleFamily_baseChange [LocallyOfFinitePresentation f] (Z : HilbertCycle
 
 /-- The cycle class map commutes with base change. -/
 theorem cycleClassMap_map_baseChange [LocallyOfFinitePresentation f] (g : S' ⟶ S)
-    (c : FreeAbelianGroup (HilbertCycleDatum f r)) :
-    cycleClassMap (pullback.snd f g) r (FreeAbelianGroup.map (fun Z ↦ Z.baseChange g) c) =
+    (c : FreeAddCommGroup (HilbertCycleDatum f r)) :
+    cycleClassMap (pullback.snd f g) r (FreeAddCommGroup.map (fun Z ↦ Z.baseChange g) c) =
       baseChangeFamily f g r (cycleClassMap f r c) := by
-  induction c using FreeAbelianGroup.induction_on with
+  induction c using FreeAddCommGroup.induction_on with
   | zero =>
     simp only [map_zero]
     exact (baseChangeFamilyHom f g r).map_zero.symm
   | of Z =>
-    rw [FreeAbelianGroup.map_of_apply, cycleClassMap_of, cycleClassMap_of, cycleFamily_baseChange]
+    rw [FreeAddCommGroup.map_of_apply, cycleClassMap_of, cycleClassMap_of, cycleFamily_baseChange]
   | neg Z ih =>
     rw [map_neg, map_neg, map_neg, ih]
     exact ((baseChangeFamilyHom f g r).map_neg _).symm
@@ -147,7 +147,7 @@ theorem familyAssociatedToClosedSubscheme_fiberCycleRestrict {X S U Z : Scheme.{
   rw [← familyAssociatedToClosedSubscheme_openRestriction_apply f fU j (𝟙 S) h' i r s hdim]
   refine Subtype.ext (Function.locallyFinsuppWithin.ext fun x => ?_)
   rw [fiberCycleRestrict_apply, (restrictedFamily f fU j (𝟙 S) h' r
-    (familyAssociatedToClosedSubscheme f i r)).2 s x,
+    (familyAssociatedToClosedSubscheme f i r)).property s x,
     restrictedFiberMap_id_eq_fiberRestrict f fU j h h' s]
   rfl
 
@@ -220,15 +220,15 @@ theorem cycleFamily_restrict [LocallyOfFinitePresentation f] (Z : HilbertCycleDa
 /-- The cycle class map commutes with restriction along an isomorphism over the base. -/
 theorem cycleClassMap_map_restrict [LocallyOfFinitePresentation f] {fU : U ⟶ S}
     [LocallyOfFinitePresentation fU] (j : U ⟶ X) [IsIso j] (h : j ≫ f = fU)
-    (c : FreeAbelianGroup (HilbertCycleDatum f r)) :
-    cycleClassMap fU r (FreeAbelianGroup.map (fun Z ↦ Z.restrict j h) c) =
+    (c : FreeAddCommGroup (HilbertCycleDatum f r)) :
+    cycleClassMap fU r (FreeAddCommGroup.map (fun Z ↦ Z.restrict j h) c) =
       fun s => fiberCycleRestrict f fU j h s r (cycleClassMap f r c s) := by
-  induction c using FreeAbelianGroup.induction_on with
+  induction c using FreeAddCommGroup.induction_on with
   | zero =>
     funext s
     simp
   | of Z =>
-    rw [FreeAbelianGroup.map_of_apply, cycleClassMap_of, cycleClassMap_of, cycleFamily_restrict]
+    rw [FreeAddCommGroup.map_of_apply, cycleClassMap_of, cycleClassMap_of, cycleFamily_restrict]
   | neg Z ih =>
     funext s
     rw [map_neg, map_neg, map_neg, ih, Pi.neg_apply, Pi.neg_apply, map_neg]
@@ -251,8 +251,8 @@ theorem pullbackInCycleClassImage_comp (f : X ⟶ S) [LocallyOfFinitePresentatio
   let E := pullbackLeftPullbackSndIso f g h
   have hE : E.inv ≫ pullback.snd (pullback.snd f g) h = pullback.snd f (h ≫ g) := by
     rw [Iso.inv_comp_eq, pullbackLeftPullbackSndIso_hom_snd]
-  refine ⟨FreeAbelianGroup.map (fun Z ↦ Z.restrict E.inv hE)
-    (FreeAbelianGroup.map (fun Z ↦ Z.baseChange h) c), ?_⟩
+  refine ⟨FreeAddCommGroup.map (fun Z ↦ Z.restrict E.inv hE)
+    (FreeAddCommGroup.map (fun Z ↦ Z.baseChange h) c), ?_⟩
   rw [HilbertCycleDatum.cycleClassMap_map_restrict, HilbertCycleDatum.cycleClassMap_map_baseChange,
     hc, baseChangeFamily_baseChangeFamily_comp]
   funext s
@@ -270,7 +270,7 @@ theorem pullbackInCycleClassImage_of_restrict (f : X ⟶ S) [LocallyOfFinitePres
   have : IsIso (pullbackRestrict f fU j h g) := by
     dsimp only [pullbackRestrict]
     infer_instance
-  refine ⟨FreeAbelianGroup.map (fun Z ↦ Z.restrict (pullbackRestrict f fU j h g)
+  refine ⟨FreeAddCommGroup.map (fun Z ↦ Z.restrict (pullbackRestrict f fU j h g)
     (pullbackRestrict_snd f fU j h g)) c, ?_⟩
   rw [HilbertCycleDatum.cycleClassMap_map_restrict, hc]
   funext t

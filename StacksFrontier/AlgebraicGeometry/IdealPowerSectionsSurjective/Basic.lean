@@ -11,7 +11,7 @@ nonzero element of which is annihilated by `I`.  This file proves that
 `Stacks.AlgebraicGeometry.IdealPowerSections.canonicalMapToSections`, the canonical map
 `colim_n Hom_A(I ^ n, M) → Γ(Spec(A) \ V(I), M̃)`, is **surjective**, hence — with the injectivity
 of `Stacks.AlgebraicGeometry.IdealPowerSections.canonicalMapToSections_injective` — bijective.
-This is the second assertion of [Stacks, Tag 01PM] and the affine core of the surjectivity half
+This is the third assertion of [Stacks, Tag 01PM] and the affine core of the surjectivity half
 of [Stacks, Tag 01PQ], which is in turn the affine input to [Stacks, Tag 01YB].
 
 ## Main results
@@ -184,7 +184,7 @@ public theorem exists_sectionOfHom_eq (hI : I.FG)
     obtain ⟨a, ha, rfl⟩ := Finset.mem_image.mp hf
     exact basicOpen_le_liftedComplement A I _ (hmemJ a ha)
   -- one exponent and exact cross relations
-  obtain ⟨n, Y, hY, hYcross⟩ := exists_uniform_fractions t.1 t.2
+  obtain ⟨n, Y, hY, hYcross⟩ := exists_uniform_fractions t.val t.property
     (s.image (ULift.up : A → ULift.{v} A)) hGW
   have hYmem : ∀ a ∈ s, (ULift.up a : ULift.{v} A) ∈
       s.image (ULift.up : A → ULift.{v} A) := fun a ha =>
@@ -204,14 +204,14 @@ public theorem exists_sectionOfHom_eq (hI : I.FG)
     le_trans (Ideal.pow_le_pow_right (Nat.le_add_right N₀ n)) hN₀
   refine ⟨N₀ + n, ψ ∘ₗ Submodule.inclusion hIN, Subtype.ext (funext fun x => ?_)⟩
   -- pointwise comparison, at a generator avoiding the prime
-  obtain ⟨a, ha, hax⟩ := exists_generator_notMem A I hs x.1 x.2
+  obtain ⟨a, ha, hax⟩ := exists_generator_notMem A I hs x.val x.property
   refine Eq.trans (fractionSectionFun_apply
     (liftedNumerator_cross A I M (N₀ + n) (ψ ∘ₗ Submodule.inclusion hIN)) x
     ⟨ULift.up a, hmemJ a ha⟩ hax) ?_
   refine Eq.trans (LocalizedModule.mk_eq.mpr ⟨1, ?_⟩)
-    (hY _ (hYmem a ha) x.1 hax x.2).symm
-  refine congrArg (fun z => (1 : (x.1 : PrimeSpectrum (ULift.{v} A)).asIdeal.primeCompl) • z)
-    (ULift.ext _ _ ?_)
+    (hY _ (hYmem a ha) x.val hax x.property).symm
+  refine congrArg (fun z => (1 : (x.val : PrimeSpectrum (ULift.{v} A)).asIdeal.primeCompl) • z)
+    (ULift.ext ?_)
   exact hψ ⟨a ^ (N₀ + n), hIN (Ideal.pow_mem_pow (hs ▸ Ideal.subset_span ha) (N₀ + n))⟩ a ha
 
 /-- **Stacks Project, Tag 01PM, surjectivity.** For a finitely generated ideal `I` and a module
@@ -241,7 +241,7 @@ public noncomputable def sectionsLinearEquiv (hI : I.FG)
   LinearEquiv.ofBijective (canonicalMapToSections A I M).hom
     (canonicalMapToSections_bijective A I M hI htors)
 
-/-- **Stacks Project, Tag 01PM (`torsionfree_isomorphism`).** Let `I` be a finitely generated
+/-- Let `I` be a finitely generated
 ideal of `A`. If no nonzero element of `M` is annihilated by all of `I`, then the canonical map
 `colim_n Hom_A(I ^ n, M) → Γ(Spec(A) \ V(I), M̃)` is an isomorphism.
 
@@ -249,13 +249,12 @@ The hypothesis is the vanishing of `Submodule.torsionBySet A M I`, the submodule
 annihilated by every element of `I`; in the source it is used exactly to see that all of the
 submodules `Mₙ` vanish, so that the general isomorphism of [Stacks, Tag 01PM] reduces to the
 canonical map itself. -/
-@[stacks 01PM "torsionfree_isomorphism"]
 public theorem isIso_canonicalMapToSections (hI : I.FG)
     (hM : Submodule.torsionBySet A M (I : Ideal A) = ⊥) :
     IsIso (canonicalMapToSections A I M) := by
   have htors : ∀ y : M, (∀ a ∈ I, a • y = 0) → y = 0 := fun y hy =>
     (Submodule.eq_bot_iff _).mp hM y
-      ((Submodule.mem_torsionBySet_iff ..).mpr fun a => hy a.1 a.2)
+      ((Submodule.mem_torsionBySet_iff ..).mpr fun a => hy a.val a.property)
   rw [ConcreteCategory.isIso_iff_bijective]
   exact canonicalMapToSections_bijective A I M hI htors
 

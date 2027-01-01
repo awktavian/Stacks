@@ -39,7 +39,7 @@ theorem properPushforward_principalDivisorCycle_eq_zero_fieldChowSituation (k : 
     (f : (rationalFunctions X)ˣ) :
     properPushforward (fieldChowSituation k) c (𝟙 (fieldChowSituation k).S) c (by simp) 0
       (principalDivisorCycle (fieldChowSituation k) c hdim
-        ((rationalFunctionsEquivFunctionField X).1 ↑f)) = 0 :=
+        ((rationalFunctionsEquivFunctionField X).val ↑f)) = 0 :=
   properPushforward_principalDivisorCycle_eq_zero k (fieldChowSituation k) rfl (fun _ => rfl) c
     hdim f
 

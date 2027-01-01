@@ -52,6 +52,8 @@ This file constructs, at the module universe `u` of the schemes:
 * [Stacks Project, Tag 03DU](https://stacks.math.columbia.edu/tag/03DU)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -146,7 +148,7 @@ def affineChartAssociatedModuleAdjunction :
         (affineChartModuleEquivalence B S hS F hF U e).functor))
 
 /-- Global sections through the chart are additive. -/
-instance additive_affineChartGlobalSections :
+theorem additive_affineChartGlobalSections :
     (affineChartGlobalSections B S hS F hF U hU e).Additive :=
   letI := hU
   inferInstanceAs
@@ -156,20 +158,28 @@ instance additive_affineChartGlobalSections :
       Stacks.AlgebraicGeometry.BaseModuleOnScheme.globalSectionsFunctor
         ((BigFppfOver.toScheme B S hS).obj U).isoSpec.hom).Additive)
 
+attribute [local instance] AlgebraicGeometry.Space.additive_affineChartGlobalSections
+
 /-- The associated-module functor into all `𝒪_X`-modules is additive. -/
-instance additive_affineChartAssociatedModuleEquivalence_functor_comp_ι :
+theorem additive_affineChartAssociatedModuleEquivalence_functor_comp_ι :
     ((affineChartAssociatedModuleEquivalence B S hS F hF U hU e).functor ⋙
       (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
         ((Stacks.SheafOfModules.Tensor.ringSheaf
           (smallEtaleRingedSite B S hS F hF).O))).ι).Additive :=
   (affineChartAssociatedModuleAdjunction B S hS F hF U hU e).left_adjoint_additive
 
+attribute [local instance]
+  AlgebraicGeometry.Space.additive_affineChartAssociatedModuleEquivalence_functor_comp_ι
+
 /-- The associated-module functor `Mod(A₀) ⥤ QCoh(𝒪_X)` is additive. -/
-instance additive_affineChartAssociatedModuleEquivalence_functor :
+theorem additive_affineChartAssociatedModuleEquivalence_functor :
     (affineChartAssociatedModuleEquivalence B S hS F hF U hU e).functor.Additive :=
   Functor.additive_of_comp_faithful _
     (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
       ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O))).ι
+
+attribute [local instance]
+  AlgebraicGeometry.Space.additive_affineChartAssociatedModuleEquivalence_functor
 
 /-! ### The global sections are the global sections -/
 

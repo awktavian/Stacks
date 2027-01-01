@@ -72,18 +72,18 @@ private theorem notFlatRing_not_isCoherentRing : ¬ IsCoherentRing (NotFlatRing)
   have hkerfin : Module.Finite R φ.ker := Module.Finite.of_fg hkerfg
   let σ : R →+* K := (TrivSqZeroExt.fstHom K K V).toRingHom
   let g : φ.ker →ₛₗ[σ] V :=
-    { toFun := fun y => y.1.snd
+    { toFun := fun y => y.val.snd
       map_add' _ _ := rfl
       map_smul' := by
         intro r y
-        have hy : y.1.fst = 0 := by
-          have h := congrArg TrivSqZeroExt.snd y.2
-          change (y.1 * x).snd = 0 at h
+        have hy : y.val.fst = 0 := by
+          have h := congrArg TrivSqZeroExt.snd y.property
+          change (y.val * x).snd = 0 at h
           rw [TrivSqZeroExt.snd_mul] at h
           simp only [x, TrivSqZeroExt.fst_inr, TrivSqZeroExt.snd_inr] at h
           have h0 := congrArg (fun f : V => f.down 0) h
           simpa [Finsupp.smul_single] using h0
-        change (r * y.1).snd = σ r • y.1.snd
+        change (r * y.val).snd = σ r • y.val.snd
         rw [TrivSqZeroExt.snd_mul, hy]
         simp only [MulOpposite.op_zero, zero_smul, add_zero]
         rfl }

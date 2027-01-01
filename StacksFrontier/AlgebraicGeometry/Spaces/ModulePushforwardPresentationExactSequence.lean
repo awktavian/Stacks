@@ -93,6 +93,9 @@ would have to compare with the elaborated one.
 * [Stacks Project, Tag 03H7](https://stacks.math.columbia.edu/tag/03H7)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
@@ -151,7 +154,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-! ### The objects -/
 
 private theorem moduleSheaf_restriction_unit_obj {τ : U ⟶ X} (hτ : IsEtale B S hS τ.hom)
-    (F : Modules.{u, u} B S hS X.1 X.2) :
+    (F : Modules.{u, u} B S hS X.obj X.property) :
     (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS X)).obj
         ((modulePushforward B S hS τ).obj ((etaleModulePullback.{u, u} B S hS τ hτ).obj F)) =
       (smallEtaleSetRestriction B S hS τ hτ ⋙ smallEtaleDirectImage B S hS τ).obj
@@ -163,7 +166,7 @@ private theorem moduleSheaf_restriction_unit_obj {τ : U ⟶ X} (hτ : IsEtale B
 
 /-- The unit factor `f_*(F ⟶ τ_*(F|_U))`, on underlying sheaves of sets. -/
 private theorem heq_moduleSheaf_unit (f : X ⟶ Y) {τ : U ⟶ X} (hτ : IsEtale B S hS τ.hom)
-    (F : Modules.{u, u} B S hS X.1 X.2) :
+    (F : Modules.{u, u} B S hS X.obj X.property) :
     HEq ((Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Y)).map
         ((modulePushforward B S hS f).map ((etaleModulePullbackAdjunction B S hS τ hτ).unit.app F)))
       ((smallEtaleDirectImage B S hS f).map
@@ -175,7 +178,7 @@ private theorem heq_moduleSheaf_unit (f : X ⟶ Y) {τ : U ⟶ X} (hτ : IsEtale
 
 /-- The composition comparison `τ_* ⋙ f_* ≅ (τ ≫ f)_*`, on underlying sheaves of sets. -/
 private theorem heq_moduleSheaf_compIso_hom (f : X ⟶ Y) {τ : U ⟶ X} (hτ : IsEtale B S hS τ.hom)
-    (F : Modules.{u, u} B S hS X.1 X.2) :
+    (F : Modules.{u, u} B S hS X.obj X.property) :
     HEq ((Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Y)).map
         ((modulePushforwardCompIso B S hS τ f).hom.app
           ((etaleModulePullback.{u, u} B S hS τ hτ).obj F)))
@@ -188,7 +191,7 @@ private theorem heq_moduleSheaf_compIso_hom (f : X ⟶ Y) {τ : U ⟶ X} (hτ : 
 
 /-- The inverse composition comparison, on underlying sheaves of sets. -/
 private theorem heq_moduleSheaf_compIso_inv (f : X ⟶ Y) {τ : U ⟶ X} (hτ : IsEtale B S hS τ.hom)
-    (F : Modules.{u, u} B S hS X.1 X.2) :
+    (F : Modules.{u, u} B S hS X.obj X.property) :
     HEq ((Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Y)).map
         ((modulePushforwardCompIso B S hS τ f).inv.app
           ((etaleModulePullback.{u, u} B S hS τ hτ).obj F)))
@@ -203,7 +206,7 @@ private theorem heq_moduleSheaf_compIso_inv (f : X ⟶ Y) {τ : U ⟶ X} (hτ : 
 
 /-- **The first arrow of Stacks 03M8 on underlying sheaves of sets.** -/
 theorem heq_moduleSheafFunctor_map_moduleChartDirectImageUnitArrow (f : X ⟶ Y) {τ : U ⟶ X}
-    (hτ : IsEtale B S hS τ.hom) (F : Modules.{u, u} B S hS X.1 X.2) :
+    (hτ : IsEtale B S hS τ.hom) (F : Modules.{u, u} B S hS X.obj X.property) :
     HEq ((Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Y)).map
         (moduleChartDirectImageUnitArrow B S hS f hτ F))
       (chartDirectImageUnitArrow B S hS f hτ
@@ -235,7 +238,7 @@ theorem heq_moduleSheafFunctor_map_moduleChartDirectImageUnitArrow (f : X ⟶ Y)
 /-- **The arrow `τ_*(F|_U) ⟶ ρ_*(F|_R)` of a factorization, on underlying sheaves of sets.** -/
 theorem heq_moduleSheafFunctor_map_moduleRestrictionUnitArrow {τ : U ⟶ X}
     (hτ : IsEtale B S hS τ.hom) {h : R ⟶ U} (hh : IsEtale B S hS h.hom) {ρ : R ⟶ X}
-    (hρ : IsEtale B S hS ρ.hom) (hfac : h ≫ τ = ρ) (F : Modules.{u, u} B S hS X.1 X.2) :
+    (hρ : IsEtale B S hS ρ.hom) (hfac : h ≫ τ = ρ) (F : Modules.{u, u} B S hS X.obj X.property) :
     HEq ((Sheaf.moduleSheafFunctor (structureRingSheaf B S hS X)).map
         (moduleRestrictionUnitArrow B S hS hτ hh hρ hfac F))
       (restrictionUnitArrow B S hS hτ hh hρ hfac
@@ -266,7 +269,7 @@ theorem heq_moduleSheafFunctor_map_moduleRestrictionUnitArrow {τ : U ⟶ X}
         dsimp only [Functor.id_obj]
         exact heq_app_id _ _ _ _ rfl HEq.rfl rfl
     · exact heq_map _ _ _
-        (congrArg (𝟭 (Sheaf (SmallEtale.topology B S hS U.1) (Type u))).obj
+        (congrArg (𝟭 (Sheaf (SmallEtale.topology B S hS U.obj) (Type u))).obj
           (moduleSheaf_etaleModulePullback B S hS τ hτ F))
         (congrArg (smallEtaleSetRestriction B S hS h hh ⋙ smallEtaleDirectImage B S hS h).obj
           (moduleSheaf_etaleModulePullback B S hS τ hτ F))
@@ -284,7 +287,7 @@ theorem heq_moduleSheafFunctor_map_moduleRestrictionUnitArrow {τ : U ⟶ X}
 /-- **The second arrow `a_*(F|_U) ⟶ b_*(F|_R)` of Stacks 03M8 on underlying sheaves of sets.** -/
 theorem heq_moduleSheafFunctor_map_moduleChartDirectImageParallelArrow (f : X ⟶ Y) {τ : U ⟶ X}
     (hτ : IsEtale B S hS τ.hom) {h : R ⟶ U} (hh : IsEtale B S hS h.hom) {ρ : R ⟶ X}
-    (hρ : IsEtale B S hS ρ.hom) (hfac : h ≫ τ = ρ) (F : Modules.{u, u} B S hS X.1 X.2) :
+    (hρ : IsEtale B S hS ρ.hom) (hfac : h ≫ τ = ρ) (F : Modules.{u, u} B S hS X.obj X.property) :
     HEq ((Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Y)).map
         (moduleChartDirectImageParallelArrow B S hS f hτ hh hρ hfac F))
       (chartDirectImageParallelArrow B S hS f hτ hh hρ hfac
@@ -338,35 +341,36 @@ theorem heq_moduleSheafFunctor_map_moduleChartDirectImageParallelArrow (f : X �
 
 section Sequence
 
-variable (f : X ⟶ Y) {U R : SmallEtale B S hS X.1}
+variable (f : X ⟶ Y) {U R : SmallEtale B S hS X.obj}
 
 /-- The parallel arrow of the chart `R ⟶ U` on underlying sheaves of sets. -/
-private theorem heq_parallel_chart (t : R ⟶ U) (F : Modules.{u, u} B S hS X.1 X.2) :
+private theorem heq_parallel_chart (t : R ⟶ U) (F : Modules.{u, u} B S hS X.obj X.property) :
     HEq ((Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Y)).map
-        (moduleChartDirectImageParallelArrow B S hS f ((comparisonFunctor B S hS X).obj U).2
-          (isEtale_chartMap B S hS X t) ((comparisonFunctor B S hS X).obj R).2
+        (moduleChartDirectImageParallelArrow B S hS f ((comparisonFunctor B S hS X).obj U).property
+          (isEtale_chartMap B S hS X t) ((comparisonFunctor B S hS X).obj R).property
           (Over.w ((comparisonFunctor B S hS X).map t).hom) F))
-      (chartDirectImageParallelArrow B S hS f ((comparisonFunctor B S hS X).obj U).2
-        (isEtale_chartMap B S hS X t) ((comparisonFunctor B S hS X).obj R).2
+      (chartDirectImageParallelArrow B S hS f ((comparisonFunctor B S hS X).obj U).property
+        (isEtale_chartMap B S hS X t) ((comparisonFunctor B S hS X).obj R).property
         (Over.w ((comparisonFunctor B S hS X).map t).hom)
         ((Sheaf.moduleSheafFunctor (structureRingSheaf B S hS X)).obj F)) :=
   heq_moduleSheafFunctor_map_moduleChartDirectImageParallelArrow B S hS f
-    ((comparisonFunctor B S hS X).obj U).2 (isEtale_chartMap B S hS X t)
-    ((comparisonFunctor B S hS X).obj R).2
+    ((comparisonFunctor B S hS X).obj U).property (isEtale_chartMap B S hS X t)
+    ((comparisonFunctor B S hS X).obj R).property
     (Over.w ((comparisonFunctor B S hS X).map t).hom) F
 
 /-- The image under the sheaf-of-sets functor of the first arrow followed by a parallel arrow is
 the corresponding composite of sheaves of sets. -/
-private theorem heq_moduleSheafFunctor_map_comp (t : R ⟶ U) (F : Modules.{u, u} B S hS X.1 X.2) :
+private theorem heq_moduleSheafFunctor_map_comp (t : R ⟶
+    U) (F : Modules.{u, u} B S hS X.obj X.property) :
     HEq ((Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Y)).map
-        (moduleChartDirectImageUnitArrow B S hS f ((comparisonFunctor B S hS X).obj U).2 F ≫
-          moduleChartDirectImageParallelArrow B S hS f ((comparisonFunctor B S hS X).obj U).2
-            (isEtale_chartMap B S hS X t) ((comparisonFunctor B S hS X).obj R).2
+        (moduleChartDirectImageUnitArrow B S hS f ((comparisonFunctor B S hS X).obj U).property F ≫
+          moduleChartDirectImageParallelArrow B S hS f ((comparisonFunctor B S hS X).obj U).property
+            (isEtale_chartMap B S hS X t) ((comparisonFunctor B S hS X).obj R).property
             (Over.w ((comparisonFunctor B S hS X).map t).hom) F))
-      (chartDirectImageUnitArrow B S hS f ((comparisonFunctor B S hS X).obj U).2
+      (chartDirectImageUnitArrow B S hS f ((comparisonFunctor B S hS X).obj U).property
           ((Sheaf.moduleSheafFunctor (structureRingSheaf B S hS X)).obj F) ≫
-        chartDirectImageParallelArrow B S hS f ((comparisonFunctor B S hS X).obj U).2
-          (isEtale_chartMap B S hS X t) ((comparisonFunctor B S hS X).obj R).2
+        chartDirectImageParallelArrow B S hS f ((comparisonFunctor B S hS X).obj U).property
+          (isEtale_chartMap B S hS X t) ((comparisonFunctor B S hS X).obj R).property
           (Over.w ((comparisonFunctor B S hS X).map t).hom)
           ((Sheaf.moduleSheafFunctor (structureRingSheaf B S hS X)).obj F)) := by
   heq_split_map_comp
@@ -374,7 +378,7 @@ private theorem heq_moduleSheafFunctor_map_comp (t : R ⟶ U) (F : Modules.{u, u
     (moduleSheaf_modulePushforward_etaleModulePullback B S hS _ _ _ F)
     (moduleSheaf_modulePushforward_etaleModulePullback B S hS _ _ _ F)
     (heq_moduleSheafFunctor_map_moduleChartDirectImageUnitArrow B S hS f
-      ((comparisonFunctor B S hS X).obj U).2 F)
+      ((comparisonFunctor B S hS X).obj U).property F)
     (heq_parallel_chart B S hS f t F)).trans ?_)
   · heq_congr
   · heq_congr
@@ -383,14 +387,15 @@ private theorem heq_moduleSheafFunctor_map_comp (t : R ⟶ U) (F : Modules.{u, u
 first arrow followed by `s^*`.  It is the corresponding statement on underlying sheaves of sets,
 `AlgebraicGeometry.Space.fork_condition_chartDirectImageCanonical`, carried back along the
 faithful functor to sheaves of sets. -/
-theorem moduleChartDirectImage_fork_condition (t s : R ⟶ U) (F : Modules.{u, u} B S hS X.1 X.2) :
-    moduleChartDirectImageUnitArrow B S hS f ((comparisonFunctor B S hS X).obj U).2 F ≫
-        moduleChartDirectImageParallelArrow B S hS f ((comparisonFunctor B S hS X).obj U).2
-          (isEtale_chartMap B S hS X t) ((comparisonFunctor B S hS X).obj R).2
+theorem moduleChartDirectImage_fork_condition (t s : R ⟶
+    U) (F : Modules.{u, u} B S hS X.obj X.property) :
+    moduleChartDirectImageUnitArrow B S hS f ((comparisonFunctor B S hS X).obj U).property F ≫
+        moduleChartDirectImageParallelArrow B S hS f ((comparisonFunctor B S hS X).obj U).property
+          (isEtale_chartMap B S hS X t) ((comparisonFunctor B S hS X).obj R).property
           (Over.w ((comparisonFunctor B S hS X).map t).hom) F =
-      moduleChartDirectImageUnitArrow B S hS f ((comparisonFunctor B S hS X).obj U).2 F ≫
-        moduleChartDirectImageParallelArrow B S hS f ((comparisonFunctor B S hS X).obj U).2
-          (isEtale_chartMap B S hS X s) ((comparisonFunctor B S hS X).obj R).2
+      moduleChartDirectImageUnitArrow B S hS f ((comparisonFunctor B S hS X).obj U).property F ≫
+        moduleChartDirectImageParallelArrow B S hS f ((comparisonFunctor B S hS X).obj U).property
+          (isEtale_chartMap B S hS X s) ((comparisonFunctor B S hS X).obj R).property
           (Over.w ((comparisonFunctor B S hS X).map s).hom) F :=
   by
   apply Stacks.Sheaves.RingedToposModules.hom_ext_moduleSheafFunctor
@@ -405,13 +410,13 @@ theorem moduleChartDirectImage_fork_condition (t s : R ⟶ U) (F : Modules.{u, u
 
 /-- The first arrow composed with the difference `t^* - s^*` is zero. -/
 theorem moduleChartDirectImage_comp_sub_eq_zero (t s : R ⟶ U)
-    (F : Modules.{u, u} B S hS X.1 X.2) :
-    moduleChartDirectImageUnitArrow B S hS f ((comparisonFunctor B S hS X).obj U).2 F ≫
-        (moduleChartDirectImageParallelArrow B S hS f ((comparisonFunctor B S hS X).obj U).2
-            (isEtale_chartMap B S hS X t) ((comparisonFunctor B S hS X).obj R).2
+    (F : Modules.{u, u} B S hS X.obj X.property) :
+    moduleChartDirectImageUnitArrow B S hS f ((comparisonFunctor B S hS X).obj U).property F ≫
+        (moduleChartDirectImageParallelArrow B S hS f ((comparisonFunctor B S hS X).obj U).property
+            (isEtale_chartMap B S hS X t) ((comparisonFunctor B S hS X).obj R).property
             (Over.w ((comparisonFunctor B S hS X).map t).hom) F -
-          moduleChartDirectImageParallelArrow B S hS f ((comparisonFunctor B S hS X).obj U).2
-            (isEtale_chartMap B S hS X s) ((comparisonFunctor B S hS X).obj R).2
+          moduleChartDirectImageParallelArrow B S hS f ((comparisonFunctor B S hS X).obj U).property
+            (isEtale_chartMap B S hS X s) ((comparisonFunctor B S hS X).obj R).property
             (Over.w ((comparisonFunctor B S hS X).map s).hom) F) = 0 :=
   (Preadditive.comp_sub _ _ _).trans
     (sub_eq_zero.mpr (moduleChartDirectImage_fork_condition B S hS f t s F))
@@ -419,14 +424,14 @@ theorem moduleChartDirectImage_comp_sub_eq_zero (t s : R ⟶ U)
 /-- **The equalizer form of Stacks 03M8.**  For a surjective étale scheme chart `U` of `X`, the
 relation `R = U ×_X U` with its two projections `t, s`, and an `𝒪_X`-module `F`, the first arrow
 `f_*F ⟶ a_*(F|_U)` is an equalizer of `t^*, s^* : a_*(F|_U) ⟶ b_*(F|_R)` in `Mod(𝒪_Y)`. -/
-theorem nonempty_isLimitForkModuleChartDirectImage (hU : IsSurjective B S hS U.1.hom)
+theorem nonempty_isLimitForkModuleChartDirectImage (hU : IsSurjective B S hS U.obj.hom)
     {t s : R ⟶ U}
     (hR : IsPullback ((comparisonFunctor B S hS X).map t) ((comparisonFunctor B S hS X).map s)
       ((SpacesEtale.isTerminal_idObj B S hS X).from ((comparisonFunctor B S hS X).obj U))
       ((SpacesEtale.isTerminal_idObj B S hS X).from ((comparisonFunctor B S hS X).obj U)))
-    (F : Modules.{u, u} B S hS X.1 X.2) :
+    (F : Modules.{u, u} B S hS X.obj X.property) :
     Nonempty (IsLimit (Fork.ofι
-      (moduleChartDirectImageUnitArrow B S hS f ((comparisonFunctor B S hS X).obj U).2 F)
+      (moduleChartDirectImageUnitArrow B S hS f ((comparisonFunctor B S hS X).obj U).property F)
       (moduleChartDirectImage_fork_condition B S hS f t s F))) := by
   refine ⟨Stacks.Sheaves.RingedToposModules.isLimitForkOfIsLimitForkModuleSheaf
     (R := structureRingSheaf B S hS Y) (moduleChartDirectImage_fork_condition B S hS f t s F) ?_⟩
@@ -439,7 +444,7 @@ theorem nonempty_isLimitForkModuleChartDirectImage (hU : IsSurjective B S hS U.1
   case hN => exact moduleSheaf_modulePushforward_etaleModulePullback B S hS _ _ _ F
   case hι =>
     exact heq_moduleSheafFunctor_map_moduleChartDirectImageUnitArrow B S hS f
-      ((comparisonFunctor B S hS X).obj U).2 F
+      ((comparisonFunctor B S hS X).obj U).property F
   case hφ => exact heq_parallel_chart B S hS f t F
   case hψ => exact heq_parallel_chart B S hS f s F
 
@@ -456,21 +461,22 @@ and whose second arrow is the difference `t^* - s^*` of the two arrows
 `AlgebraicGeometry.Space.moduleChartDirectImageParallelArrow`, is exact: the short complex is
 exact and its first arrow is a monomorphism. -/
 @[stacks 03M8]
-theorem exact_moduleChartDirectImage (hU : IsSurjective B S hS U.1.hom) {t s : R ⟶ U}
+theorem exact_moduleChartDirectImage (hU : IsSurjective B S hS U.obj.hom) {t s : R ⟶ U}
     (hR : IsPullback ((comparisonFunctor B S hS X).map t) ((comparisonFunctor B S hS X).map s)
       ((SpacesEtale.isTerminal_idObj B S hS X).from ((comparisonFunctor B S hS X).obj U))
       ((SpacesEtale.isTerminal_idObj B S hS X).from ((comparisonFunctor B S hS X).obj U)))
-    (F : Modules.{u, u} B S hS X.1 X.2) :
+    (F : Modules.{u, u} B S hS X.obj X.property) :
     (ShortComplex.mk
-        (moduleChartDirectImageUnitArrow B S hS f ((comparisonFunctor B S hS X).obj U).2 F)
-        (moduleChartDirectImageParallelArrow B S hS f ((comparisonFunctor B S hS X).obj U).2
-            (isEtale_chartMap B S hS X t) ((comparisonFunctor B S hS X).obj R).2
+        (moduleChartDirectImageUnitArrow B S hS f ((comparisonFunctor B S hS X).obj U).property F)
+        (moduleChartDirectImageParallelArrow B S hS f ((comparisonFunctor B S hS X).obj U).property
+            (isEtale_chartMap B S hS X t) ((comparisonFunctor B S hS X).obj R).property
             (Over.w ((comparisonFunctor B S hS X).map t).hom) F -
-          moduleChartDirectImageParallelArrow B S hS f ((comparisonFunctor B S hS X).obj U).2
-            (isEtale_chartMap B S hS X s) ((comparisonFunctor B S hS X).obj R).2
+          moduleChartDirectImageParallelArrow B S hS f ((comparisonFunctor B S hS X).obj U).property
+            (isEtale_chartMap B S hS X s) ((comparisonFunctor B S hS X).obj R).property
             (Over.w ((comparisonFunctor B S hS X).map s).hom) F)
         (moduleChartDirectImage_comp_sub_eq_zero B S hS f t s F)).Exact ∧
-      Mono (moduleChartDirectImageUnitArrow B S hS f ((comparisonFunctor B S hS X).obj U).2 F) :=
+      Mono (moduleChartDirectImageUnitArrow B S hS f
+          ((comparisonFunctor B S hS X).obj U).property F) :=
   ShortComplex.exact_and_mono_of_isLimit_fork _ _ _ _
     (nonempty_isLimitForkModuleChartDirectImage B S hS f hU hR F)
 

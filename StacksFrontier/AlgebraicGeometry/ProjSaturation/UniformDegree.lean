@@ -157,8 +157,8 @@ theorem mem_idealOfClosedSubscheme_of_forall_chartFraction_mem_ker_uniform (hd :
   intro j
   rw [Scheme.Hom.ker_apply]
   exact le_of_eq_of_le
-    (zeroScheme_degreeSection_ideal_basicOpen_of_degree_eq 𝒮 (hfam j) hd m rfl z z.2)
-    ((Ideal.span_singleton_le_iff_mem _).mpr (hz j ⟨(z : S), z.2⟩ rfl))
+    (zeroScheme_degreeSection_ideal_basicOpen_of_degree_eq 𝒮 (hfam j) hd m rfl z z.property)
+    ((Ideal.span_singleton_le_iff_mem _).mpr (hz j ⟨(z : S), z.property⟩ rfl))
 
 end AlgebraicGeometry.ProjectiveSpectrum.Proj
 

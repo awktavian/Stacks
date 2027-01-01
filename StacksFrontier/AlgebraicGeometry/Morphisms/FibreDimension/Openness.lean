@@ -85,7 +85,7 @@ public lemma isOpen_setOf_fiberDimensionAt_le {X S : Scheme.{u}} (f : X ⟶ S)
     dsimp only [Υ] at i ⊢
     have hopenTarget : IsOpenImmersion (S.affineCover.f i) := S.affineCover.map_prop i
     have hftPull : LocallyOfFiniteType (S.affineCover.pullbackHom f i) := by
-      show LocallyOfFiniteType (pullback.snd f (S.affineCover.f i))
+      change LocallyOfFiniteType (pullback.snd f (S.affineCover.f i))
       infer_instance
     convert this (S.affineCover.pullbackHom f i) ⟨_, rfl⟩ using 1
     ext x
@@ -105,7 +105,7 @@ public lemma isOpen_setOf_fiberDimensionAt_le {X S : Scheme.{u}} (f : X ⟶ S)
   have : RingHom.FiniteType φ.hom :=
     HasRingHomProperty.Spec_iff.mp (show LocallyOfFiniteType (Spec.map φ) from inferInstance)
   algebraize [φ.hom]
-  show @IsOpen (PrimeSpectrum T) PrimeSpectrum.zariskiTopology {x : PrimeSpectrum T |
+  change @IsOpen (PrimeSpectrum T) PrimeSpectrum.zariskiTopology {x : PrimeSpectrum T |
     topologicalKrullDimAt ((Spec.map φ).fiber (Spec.map φ x))
       ((Spec.map φ).asFiber x) ≤ (n : WithBot ℕ∞)}
   convert (Algebra.isOpen_setOf_relativeDimensionAt_le (R := R) (S := T) n) using 1
@@ -116,43 +116,44 @@ public lemma isOpen_setOf_fiberDimensionAt_le {X S : Scheme.{u}} (f : X ⟶ S)
 /-- The bounded fibre-dimension locus meets each affine chart in a compact set. -/
 private lemma isCompact_inter_affineChart {X S : Scheme.{u}} (f : X ⟶ S)
     [LocallyOfFinitePresentation f] (n : ℕ) (U : S.affineOpens) (V : X.affineOpens)
-    (e : V.1 ≤ f ⁻¹ᵁ U.1) :
+    (e : V.val ≤ f ⁻¹ᵁ U.val) :
     IsCompact ({x : X |
       topologicalKrullDimAt (f.fiber (f x)) (f.asFiber x) ≤ (n : WithBot ℕ∞)} ∩
-      (V.1 : Set X)) := by
+      (V.val : Set X)) := by
   let _ := (f.appLE U V e).hom.toAlgebra
-  have : Algebra.FinitePresentation Γ(S, U.1) Γ(X, V.1) :=
-    f.finitePresentation_appLE U.2 V.2 e
-  let R : Set (PrimeSpectrum Γ(X, V.1)) :=
-    {q | Algebra.relativeDimensionAt Γ(S, U.1) q.asIdeal ≤ (n : WithBot ℕ∞)}
-  have hEq : V.2.fromSpec '' R =
+  have : Algebra.FinitePresentation Γ(S, U.val) Γ(X, V.val) :=
+    f.finitePresentation_appLE U.property V.property e
+  let R : Set (PrimeSpectrum Γ(X, V.val)) :=
+    {q | Algebra.relativeDimensionAt Γ(S, U.val) q.asIdeal ≤ (n : WithBot ℕ∞)}
+  have hEq : V.property.fromSpec '' R =
       {x : X | topologicalKrullDimAt (f.fiber (f x)) (f.asFiber x) ≤
-        (n : WithBot ℕ∞)} ∩ (V.1 : Set X) := by
+        (n : WithBot ℕ∞)} ∩ (V.val : Set X) := by
     ext x
     constructor
     · rintro ⟨q, hq, rfl⟩
-      have hxV : V.2.fromSpec q ∈ V.1 := by
-        show (V.2.isoSpec.inv q).1 ∈ V.1
-        exact (V.2.isoSpec.inv q).property
+      have hxV : V.property.fromSpec q ∈ V.val := by
+        change (V.property.isoSpec.inv q).val ∈ V.val
+        exact (V.property.isoSpec.inv q).property
       refine ⟨?_, hxV⟩
-      show topologicalKrullDimAt (f.fiber (f (V.2.fromSpec q)))
-          (f.asFiber (V.2.fromSpec q)) ≤ _
+      change topologicalKrullDimAt (f.fiber (f (V.property.fromSpec q)))
+          (f.asFiber (V.property.fromSpec q)) ≤ _
       rw [fiberDimensionAt_eq_relativeDimensionAt_chart f U V e _ hxV]
-      have hqId : V.2.primeIdealOf ⟨V.2.fromSpec q, hxV⟩ = q := by
-        show V.2.isoSpec.hom ⟨V.2.fromSpec q, hxV⟩ = q
-        have hsub : (⟨V.2.fromSpec q, hxV⟩ : V.1) = V.2.isoSpec.inv q := Subtype.ext rfl
+      have hqId : V.property.primeIdealOf ⟨V.property.fromSpec q, hxV⟩ = q := by
+        change V.property.isoSpec.hom ⟨V.property.fromSpec q, hxV⟩ = q
+        have hsub : (⟨V.property.fromSpec q,
+            hxV⟩ : V.val) = V.property.isoSpec.inv q := Subtype.ext rfl
         rw [hsub]
         simp
       have : q.asIdeal.IsPrime := q.isPrime
-      change Algebra.relativeDimensionAt Γ(S, U.1) q.asIdeal ≤ _ at hq
+      change Algebra.relativeDimensionAt Γ(S, U.val) q.asIdeal ≤ _ at hq
       simpa only [hqId] using hq
     · rintro ⟨hxL, hxV⟩
-      refine ⟨V.2.primeIdealOf ⟨x, hxV⟩, ?_, V.2.fromSpec_primeIdealOf ⟨x, hxV⟩⟩
-      show Algebra.relativeDimensionAt Γ(S, U.1) (V.2.primeIdealOf ⟨x, hxV⟩).asIdeal ≤ _
+      refine ⟨V.property.primeIdealOf ⟨x, hxV⟩, ?_, V.property.fromSpec_primeIdealOf ⟨x, hxV⟩⟩
+      change Algebra.relativeDimensionAt Γ(S, U.val) (V.property.primeIdealOf ⟨x, hxV⟩).asIdeal ≤ _
       rwa [← fiberDimensionAt_eq_relativeDimensionAt_chart f U V e x hxV]
   rw [← hEq]
   exact ((Algebra.isCompact_isOpen_setOf_relativeDimensionAt_le n).1).image
-    V.2.fromSpec.continuous
+    V.property.fromSpec.continuous
 
 /-- **Stacks Project, Tag 02G0.** For a morphism of schemes locally of finite presentation, the
 locus where the local dimension of the fibre is at most `n` is retrocompact. -/
@@ -163,31 +164,31 @@ public lemma isRetrocompact_setOf_fiberDimensionAt_le {X S : Scheme.{u}} (f : X 
       topologicalKrullDimAt (f.fiber (f x)) (f.asFiber x) ≤ (n : WithBot ℕ∞)} := by
   let L : Set X := {x | topologicalKrullDimAt (f.fiber (f x)) (f.asFiber x) ≤
     (n : WithBot ℕ∞)}
-  have hAffine (W : X.affineOpens) : IsCompact (L ∩ (W.1 : Set X)) := by
-    have hc : ∀ x : W.1, ∃ U : S.affineOpens, ∃ V : X.affineOpens,
-        ∃ e : V.1 ≤ f ⁻¹ᵁ U.1, V.1 ≤ W.1 ∧ x.1 ∈ V.1 := by
+  have hAffine (W : X.affineOpens) : IsCompact (L ∩ (W.val : Set X)) := by
+    have hc : ∀ x : W.val, ∃ U : S.affineOpens, ∃ V : X.affineOpens,
+        ∃ e : V.val ≤ f ⁻¹ᵁ U.val, V.val ≤ W.val ∧ x.val ∈ V.val := by
       intro x
       obtain ⟨_, ⟨U, hU, rfl⟩, hxU, -⟩ :=
-        S.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (f x.1)) isOpen_univ
-      have hxWU : x.1 ∈ (W.1 : Set X) ∩ f ⁻¹' (U : Set S) := ⟨x.2, hxU⟩
+        S.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (f x.val)) isOpen_univ
+      have hxWU : x.val ∈ (W.val : Set X) ∩ f ⁻¹' (U : Set S) := ⟨x.property, hxU⟩
       obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVWU⟩ :=
         X.isBasis_affineOpens.exists_subset_of_mem_open
-          hxWU (W.1.isOpen.inter (U.2.preimage f.continuous))
+          hxWU (W.val.isOpen.inter (U.is_open'.preimage f.continuous))
       exact ⟨⟨U, hU⟩, ⟨V, hV⟩, hVWU.trans inf_le_right,
         hVWU.trans inf_le_left, hxV⟩
     choose U V e hVW hx using hc
-    have hcover : (W.1 : Set X) ⊆ ⋃ x : W.1, (V x).1 :=
+    have hcover : (W.val : Set X) ⊆ ⋃ x : W.val, (V x).val :=
       fun x hxW => Set.mem_iUnion.mpr ⟨⟨x, hxW⟩, hx ⟨x, hxW⟩⟩
-    obtain ⟨t, ht⟩ := W.2.isCompact.elim_finite_subcover
-      (fun x : W.1 => ((V x).1 : Set X)) (fun x => (V x).1.isOpen) hcover
-    have hW : (W.1 : Set X) = ⋃ x ∈ t, ((V x).1 : Set X) :=
+    obtain ⟨t, ht⟩ := W.property.isCompact.elim_finite_subcover
+      (fun x : W.val => ((V x).val : Set X)) (fun x => (V x).val.isOpen) hcover
+    have hW : (W.val : Set X) = ⋃ x ∈ t, ((V x).val : Set X) :=
       subset_antisymm ht (Set.iUnion₂_subset fun i _ => hVW i)
     rw [hW, Set.inter_iUnion₂]
     exact t.isCompact_biUnion fun i _ => isCompact_inter_affineChart f n (U i) (V i) (e i)
   intro K hKcomp hKopen
   obtain ⟨s, hs, hK⟩ := isCompact_and_isOpen_iff_finite_and_eq_biUnion_affineOpens.mp
     ⟨hKcomp, hKopen⟩
-  show IsCompact (L ∩ K)
+  change IsCompact (L ∩ K)
   rw [hK]
   simp only [Set.inter_iUnion]
   exact hs.isCompact_biUnion fun W _ => hAffine W

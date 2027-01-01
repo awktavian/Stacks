@@ -65,6 +65,11 @@ presented by `CategoryTheory.Functor.mapDerivedCategory`.
 * [Stacks Project, Tag 08FI](https://stacks.math.columbia.edu/tag/08FI)
 -/
 
+attribute [local instance] AlgebraicGeometry.BigEtaleSpaceSite.bigEtaleRingedSiteHom_additive
+attribute [local instance] AlgebraicGeometry.BigEtaleSpaceSite.smallEtaleRingedSiteHom_additive
+attribute [local instance]
+  AlgebraicGeometry.BigEtaleSpaceSite.spacesEtaleRestrictionRingedHom_additive
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -83,6 +88,15 @@ namespace AlgebraicGeometry.BigEtaleSpaceSite
 variable {S : Scheme.{u}} (T : BigEtaleSpaceSite S)
 
 attribute [local instance] HasDerivedCategory.standard
+
+-- Lean v4.35.0: instance search for limits on presheaves of the big fppf site times out;
+-- supply them directly.
+local instance hasLimitsOfSize_presheaf_BigSmallEtaleDerivedBaseChange :
+    HasLimitsOfSize.{0, 0} ((BigFppfOver T.fppfSite S T.fppf_mem)ᵒᵖ ⥤ Type u) := inferInstance
+
+local instance hasLimitsOfShape_presheaf_BigSmallEtaleDerivedBaseChange (J : Type) :
+    HasLimitsOfShape (Discrete J) ((BigFppfOver T.fppfSite S T.fppf_mem)ᵒᵖ ⥤ Type u) :=
+  HasLimitsOfSize.has_limits_of_shape _
 
 /-- Inverse image of abelian sheaves along the big étale morphism `g_big` of `g : X' ⟶ X`:
 restriction of a sheaf on the big étale site of `X` along composition with `g`. -/
@@ -292,9 +306,12 @@ theorem spacesEtaleRestrictionAlongRingedHom_pushforwardTopos {X X' : T.Spaces} 
   rfl
 
 /-- The direct image of modules along `i_g` is additive. -/
-instance spacesEtaleRestrictionAlongRingedHom_additive {X X' : T.Spaces} (g : X' ⟶ X) :
+theorem spacesEtaleRestrictionAlongRingedHom_additive {X X' : T.Spaces} (g : X' ⟶ X) :
     (spacesEtaleRestrictionAlongRingedHom T g).pushforwardTopos.Additive :=
   RingedToposSiteHom.pushforwardTopos_additive (spacesEtaleRestrictionAlongRingedHom T g)
+
+attribute [local instance]
+  AlgebraicGeometry.BigEtaleSpaceSite.spacesEtaleRestrictionAlongRingedHom_additive
 
 /-- Restriction of sheaves of modules along `i_g` is left exact. -/
 instance restrictModulesAlong_preservesFiniteLimits {X X' : T.Spaces} (g : X' ⟶ X) :
@@ -311,16 +328,22 @@ instance restrictModulesAlong_preservesFiniteColimits {X X' : T.Spaces} (g : X' 
     (inclusionFunctor T g) (bigEtaleRingSheaf T X)
 
 /-- The direct image of modules along `i_g` is left exact. -/
-instance spacesEtaleRestrictionAlongRingedHom_preservesFiniteLimits {X X' : T.Spaces}
+theorem spacesEtaleRestrictionAlongRingedHom_preservesFiniteLimits {X X' : T.Spaces}
     (g : X' ⟶ X) :
     PreservesFiniteLimits (spacesEtaleRestrictionAlongRingedHom T g).pushforwardTopos :=
   restrictModulesAlong_preservesFiniteLimits T g
 
+attribute [local instance]
+  AlgebraicGeometry.BigEtaleSpaceSite.spacesEtaleRestrictionAlongRingedHom_preservesFiniteLimits
+
 /-- The direct image of modules along `i_g` is right exact. -/
-instance spacesEtaleRestrictionAlongRingedHom_preservesFiniteColimits {X X' : T.Spaces}
+theorem spacesEtaleRestrictionAlongRingedHom_preservesFiniteColimits {X X' : T.Spaces}
     (g : X' ⟶ X) :
     PreservesFiniteColimits (spacesEtaleRestrictionAlongRingedHom T g).pushforwardTopos :=
   restrictModulesAlong_preservesFiniteColimits T g
+
+attribute [local instance]
+  AlgebraicGeometry.BigEtaleSpaceSite.spacesEtaleRestrictionAlongRingedHom_preservesFiniteColimits
 
 /-- The structure map of `g_{big}` on the big étale sites: the sections of the direct image of
 the big étale structure sheaf of `X` over an algebraic space over `X'` are its own global
@@ -385,11 +408,6 @@ abbrev bigEtaleModuleRestrictionTopos (g : X' ⟶ X) :
         (Stacks.SheafOfModules.Tensor.ringSheaf (bigEtaleRingedTopos T X').O) :=
   bigEtaleModuleRestriction T g
 
-/-- `g_{big}^*` is additive, in that spelling. -/
-instance bigEtaleModuleRestrictionTopos_additive (g : X' ⟶ X) :
-    (bigEtaleModuleRestrictionTopos T g).Additive :=
-  ⟨by intros; rfl⟩
-
 /-- **Stacks 08FI for the big étale sites**, in that spelling. -/
 theorem isKInjective_bigEtaleModuleRestrictionTopos (g : X' ⟶ X)
     (I : CochainComplex (SheafOfModules.{u + 1}
@@ -407,32 +425,22 @@ def restrictModulesAlongFactorsTopos (g : X' ⟶ X) :
   restrictModulesAlongFactors T g
 
 /-- The direct image of modules along `i_g ∘ f_big` is additive. -/
-instance bigThenRestrictAlong_additive (f : Y ⟶ X) (g : X' ⟶ X) :
+theorem bigThenRestrictAlong_additive (f : Y ⟶ X) (g : X' ⟶ X) :
     ((spacesEtaleRestrictionAlongRingedHom T g).comp
       (bigEtaleRingedSiteHom T f)).pushforwardTopos.Additive :=
   RingedToposSiteHom.pushforwardTopos_additive
     ((spacesEtaleRestrictionAlongRingedHom T g).comp (bigEtaleRingedSiteHom T f))
 
+attribute [local instance] AlgebraicGeometry.BigEtaleSpaceSite.bigThenRestrictAlong_additive
+
 /-- The direct image of modules along `f'_small ∘ i_{g'}` is additive. -/
-instance restrictAlongThenSmall_additive (g' : Y' ⟶ Y) (f' : Y' ⟶ X') :
+theorem restrictAlongThenSmall_additive (g' : Y' ⟶ Y) (f' : Y' ⟶ X') :
     ((smallEtaleRingedSiteHom T f').comp
       (spacesEtaleRestrictionAlongRingedHom T g')).pushforwardTopos.Additive :=
   RingedToposSiteHom.pushforwardTopos_additive
     ((smallEtaleRingedSiteHom T f').comp (spacesEtaleRestrictionAlongRingedHom T g'))
 
-/-- Restriction of modules along `i_g` is exact, so the functor it induces on unbounded derived
-categories is its own total right derived functor. -/
-instance restrictModulesAlong_mapDerivedCategory_isRightDerivedFunctor (g : X' ⟶ X) :
-    (spacesEtaleRestrictionAlongRingedHom T
-        g).pushforwardTopos.mapDerivedCategory.IsRightDerivedFunctor
-      (spacesEtaleRestrictionAlongRingedHom T
-        g).pushforwardTopos.mapDerivedCategoryFactorsh.inv
-      (HomotopyCategory.quasiIso
-        (SheafOfModules.{u + 1}
-          (Stacks.SheafOfModules.Tensor.ringSheaf (bigEtaleRingedTopos T X).O))
-        (ComplexShape.up ℤ)) :=
-  Functor.isRightDerivedFunctor_of_inverts _ _
-    (spacesEtaleRestrictionAlongRingedHom T g).pushforwardTopos.mapDerivedCategoryFactorsh
+attribute [local instance] AlgebraicGeometry.BigEtaleSpaceSite.restrictAlongThenSmall_additive
 
 /-- The factorization `i_{g'} = i_{Y'} ∘ g'_{big}` at a single cochain complex, on the unbounded
 homotopy categories. -/
@@ -491,7 +499,7 @@ theorem pushforwardComputesDerived_restrictAlong (f' : Y' ⟶ X') (g' : Y' ⟶ Y
 
 /-- The left-hand composite of part (4) is a right derived functor of the direct image along
 `i_g ∘ f_big`. -/
-instance derivedRestrictAlongAfterBig_isRightDerivedFunctor (f : Y ⟶ X) (g : X' ⟶ X) :
+theorem derivedRestrictAlongAfterBig_isRightDerivedFunctor (f : Y ⟶ X) (g : X' ⟶ X) :
     (derivedPushforward.{u + 1} (bigEtaleRingedSiteHom T f) ⋙
         (spacesEtaleRestrictionAlongRingedHom T g).pushforwardTopos.mapDerivedCategory
       ).IsRightDerivedFunctor
@@ -518,9 +526,12 @@ instance derivedRestrictAlongAfterBig_isRightDerivedFunctor (f : Y ⟶ X) (g : X
       (spacesEtaleRestrictionAlongRingedHom T g).pushforwardTopos.mapDerivedCategoryFactorsh.inv
       (Iso.isIso_inv _))
 
+attribute [local instance]
+  AlgebraicGeometry.BigEtaleSpaceSite.derivedRestrictAlongAfterBig_isRightDerivedFunctor
+
 /-- The right-hand composite of part (4) is a right derived functor of the direct image along
 `f'_small ∘ i_{g'}`. -/
-instance derivedSmallAfterRestrictAlong_isRightDerivedFunctor (f' : Y' ⟶ X') (g' : Y' ⟶ Y) :
+theorem derivedSmallAfterRestrictAlong_isRightDerivedFunctor (f' : Y' ⟶ X') (g' : Y' ⟶ Y) :
     ((spacesEtaleRestrictionAlongRingedHom T g').pushforwardTopos.mapDerivedCategory ⋙
         derivedPushforward.{u + 1} (smallEtaleRingedSiteHom T f')
       ).IsRightDerivedFunctor
@@ -542,6 +553,9 @@ instance derivedSmallAfterRestrictAlong_isRightDerivedFunctor (f' : Y' ⟶ X') (
     (spacesEtaleRestrictionAlongRingedHom T g').pushforwardTopos.mapDerivedCategoryFactorsh.inv
     (derivedPushforwardUnit.{u + 1} (smallEtaleRingedSiteHom T f'))
     (pushforwardComputesDerived_restrictAlong T f' g')
+
+attribute [local instance]
+  AlgebraicGeometry.BigEtaleSpaceSite.derivedSmallAfterRestrictAlong_isRightDerivedFunctor
 
 /-- **Stacks 0DF8 for sheaves of `𝒪`-modules**, read on the direct images of the four morphisms
 of ringed topoi of the cartesian square. -/

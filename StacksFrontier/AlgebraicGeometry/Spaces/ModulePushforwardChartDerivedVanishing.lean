@@ -97,11 +97,8 @@ each of which is a line below:
   direct image of sheaves of modules, and proof irrelevance makes the result interchangeable
   with any other proof.
 
-`attribute [local instance 5000] SheafOfModules.instAbelian` is required, as it is in the other
-modules of this tree that form derived functors of `𝒪_F`-modules; see the implementation notes
-of `StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleModuleCohomologyBridge.lean` for what it
-fixes.  `AlgebraicGeometry.Space.isContinuous_smallBaseChange` is a local instance here as it is
-in `StacksFrontier/AlgebraicGeometry/Spaces/ModulePushforwardChartComparison.lean`.
+`AlgebraicGeometry.Space.isContinuous_smallBaseChange` is a local instance here as it is in
+`StacksFrontier/AlgebraicGeometry/Spaces/ModulePushforwardChartComparison.lean`.
 
 No `@[stacks]` attribute is claimed.  Every statement below either transports a vanishing or
 carries the 03F9 step as an explicit hypothesis; in particular
@@ -116,12 +113,14 @@ carried, while Stacks 073H itself is now registered, with no qualifier, on
 * [Stacks Project, Tag 073H](https://stacks.math.columbia.edu/tag/073H)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 open Stacks.SheafOfModules.Tensor (ringSheaf)
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance] AlgebraicGeometry.Space.isContinuous_smallBaseChange
 
@@ -147,13 +146,14 @@ is what lets a criterion stated for `CategoryTheory.SheafOfModules.pushforward` 
 criterion in this tree is — conclude about the direct image of Stacks 03LU. -/
 theorem isZero_rightDerived_modulePushforward_iff_smallBaseChange (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom) (n : ℕ)
-    (G : Modules.{u, u} B S hS X.1 X.2) :
-    have := hasInjectiveResolutions_modules B S hS X.1 X.2
-    have : HasInjectiveResolutions (SheafOfModules.{u} (smallEtaleRingSheaf B S hS X.1 X.2)) :=
-      hasInjectiveResolutions_modules B S hS X.1 X.2
+    (G : Modules.{u, u} B S hS X.obj X.property) :
+    have := hasInjectiveResolutions_modules B S hS X.obj X.property
+    have : HasInjectiveResolutions (SheafOfModules.{u}
+        (smallEtaleRingSheaf B S hS X.obj X.property)) :=
+      hasInjectiveResolutions_modules B S hS X.obj X.property
     (IsZero (((modulePushforward B S hS f).rightDerived n).obj G) ↔
       IsZero (((smallBaseChangeModulePushforward.{u, u} B S hS f hf).rightDerived n).obj G)) := by
-  have := hasInjectiveResolutions_modules B S hS X.1 X.2
+  have := hasInjectiveResolutions_modules B S hS X.obj X.property
   exact Functor.isZero_rightDerived_natIso_iff (hG := ⟨rfl⟩)
     (modulePushforwardChartIso B S hS f hf) n G
 
@@ -170,21 +170,22 @@ hypotheses discharged; enough injectives is
 rings the criterion is typed through. -/
 theorem isZero_rightDerived_smallBaseChangeModulePushforward_of_presieve (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom) (p : ℕ)
-    (G : Modules.{u, u} B S hS X.1 X.2) :
-    have : HasInjectiveResolutions (SheafOfModules.{u} (smallEtaleRingSheaf B S hS X.1 X.2)) :=
-      hasInjectiveResolutions_modules B S hS X.1 X.2
-    (∀ V : SmallEtale B S hS Y.1, ∃ R : Presieve V,
-        Sieve.generate R ∈ SmallEtale.topology B S hS Y.1 V ∧
-          ∀ ⦃W : SmallEtale B S hS Y.1⦄ (g : W ⟶ V), R g →
-            IsZero (((SheafOfModules.evaluation.{u} (smallEtaleRingSheaf B S hS X.1 X.2)
+    (G : Modules.{u, u} B S hS X.obj X.property) :
+    have : HasInjectiveResolutions (SheafOfModules.{u}
+        (smallEtaleRingSheaf B S hS X.obj X.property)) :=
+      hasInjectiveResolutions_modules B S hS X.obj X.property
+    (∀ V : SmallEtale B S hS Y.obj, ∃ R : Presieve V,
+        Sieve.generate R ∈ SmallEtale.topology B S hS Y.obj V ∧
+          ∀ ⦃W : SmallEtale B S hS Y.obj⦄ (g : W ⟶ V), R g →
+            IsZero (((SheafOfModules.evaluation.{u} (smallEtaleRingSheaf B S hS X.obj X.property)
               (op ((smallBaseChange B S hS f hf).obj W))).rightDerived p).obj G)) →
       IsZero (((smallBaseChangeModulePushforward.{u, u} B S hS f hf).rightDerived p).obj G) := by
   intro _ h
-  have : EnoughInjectives (SheafOfModules.{u} (smallEtaleRingSheaf B S hS X.1 X.2)) :=
-    enoughInjectives_modules B S hS X.1 X.2
+  have : EnoughInjectives (SheafOfModules.{u} (smallEtaleRingSheaf B S hS X.obj X.property)) :=
+    enoughInjectives_modules B S hS X.obj X.property
   exact Stacks.Cohomology.ModuleDirectImageOnACover.isZero_rightDerived_pushforward_of_presieve
-    (smallBaseChange B S hS f hf) (smallEtaleRingSheaf B S hS X.1 X.2)
-    (smallEtaleRingSheaf B S hS Y.1 Y.2) (smallBaseChangeSharp B S hS f hf) p G h
+    (smallBaseChange B S hS f hf) (smallEtaleRingSheaf B S hS X.obj X.property)
+    (smallEtaleRingSheaf B S hS Y.obj Y.property) (smallBaseChangeSharp B S hS f hf) p G h
 
 /-- **The presieve criterion, concluded for the direct image of Stacks 03LU.**  The same
 hypothesis gives `R^p f_* 𝓖 = 0` for `AlgebraicGeometry.Space.modulePushforward`.
@@ -194,18 +195,19 @@ This is the previous theorem followed by
 the form `AlgebraicGeometry.Space.ChartwiseIsZeroHigherDirectImage` asks for. -/
 theorem isZero_rightDerived_modulePushforward_of_presieve (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom) (p : ℕ)
-    (G : Modules.{u, u} B S hS X.1 X.2) :
-    have := hasInjectiveResolutions_modules B S hS X.1 X.2
-    have : HasInjectiveResolutions (SheafOfModules.{u} (smallEtaleRingSheaf B S hS X.1 X.2)) :=
-      hasInjectiveResolutions_modules B S hS X.1 X.2
-    (∀ V : SmallEtale B S hS Y.1, ∃ R : Presieve V,
-        Sieve.generate R ∈ SmallEtale.topology B S hS Y.1 V ∧
-          ∀ ⦃W : SmallEtale B S hS Y.1⦄ (g : W ⟶ V), R g →
-            IsZero (((SheafOfModules.evaluation.{u} (smallEtaleRingSheaf B S hS X.1 X.2)
+    (G : Modules.{u, u} B S hS X.obj X.property) :
+    have := hasInjectiveResolutions_modules B S hS X.obj X.property
+    have : HasInjectiveResolutions (SheafOfModules.{u}
+        (smallEtaleRingSheaf B S hS X.obj X.property)) :=
+      hasInjectiveResolutions_modules B S hS X.obj X.property
+    (∀ V : SmallEtale B S hS Y.obj, ∃ R : Presieve V,
+        Sieve.generate R ∈ SmallEtale.topology B S hS Y.obj V ∧
+          ∀ ⦃W : SmallEtale B S hS Y.obj⦄ (g : W ⟶ V), R g →
+            IsZero (((SheafOfModules.evaluation.{u} (smallEtaleRingSheaf B S hS X.obj X.property)
               (op ((smallBaseChange B S hS f hf).obj W))).rightDerived p).obj G)) →
       IsZero (((modulePushforward B S hS f).rightDerived p).obj G) := by
   intro _ _ h
-  have := hasInjectiveResolutions_modules B S hS X.1 X.2
+  have := hasInjectiveResolutions_modules B S hS X.obj X.property
   exact (isZero_rightDerived_modulePushforward_iff_smallBaseChange B S hS f hf p G).mpr
     (isZero_rightDerived_smallBaseChangeModulePushforward_of_presieve B S hS f hf p G h)
 
@@ -242,7 +244,7 @@ the presieve criterion above; and the carried vanishing, applied on the chart sp
 `V ×_Y X` to the restriction of `𝓕`, which is quasi-coherent by
 `AlgebraicGeometry.Space.isQuasicoherentOnSite_etaleModulePullback`. -/
 theorem chartwiseIsZeroHigherDirectImage_of_affineChartVanishing (f : X ⟶ Y)
-    (haff : IsAffineHom B S hS f.hom) (F : Modules.{u, u} B S hS X.1 X.2)
+    (haff : IsAffineHom B S hS f.hom) (F : Modules.{u, u} B S hS X.obj X.property)
     (hF : F.IsQuasicoherentOnSite) (n : ℕ) (hn : 0 < n)
     (h03F9 : AffineChartModuleSectionsVanishing B S hS) :
     ChartwiseIsZeroHigherDirectImage B S hS f
@@ -288,7 +290,7 @@ theorem affineChartModuleSectionsVanishing_of_isZero_H'
 previous composite with the change of level already performed, so that a Čech-theoretic
 vanishing of `CategoryTheory.Sheaf.H'` over affine charts discharges it outright. -/
 theorem chartwiseIsZeroHigherDirectImage_of_isZero_H' (f : X ⟶ Y)
-    (haff : IsAffineHom B S hS f.hom) (F : Modules.{u, u} B S hS X.1 X.2)
+    (haff : IsAffineHom B S hS f.hom) (F : Modules.{u, u} B S hS X.obj X.property)
     (hF : F.IsQuasicoherentOnSite) (n : ℕ) (hn : 0 < n)
     (hab : AffineChartSheafCohomologyVanishing B S hS) :
     ChartwiseIsZeroHigherDirectImage B S hS f
@@ -302,16 +304,17 @@ affine morphism of algebraic spaces over `S`, let `𝓕` be a quasi-coherent `�
 in positive degrees over every affine étale chart of every algebraic space, then
 `R^n f_* 𝓕 = 0`.
 
-This is `AlgebraicGeometry.Space.isZero_rightDerived_modulePushforward_of_isAffineHom` — the
-qualified form of Stacks 073H — with its hypothesis `h03DW` supplied by
-`AlgebraicGeometry.Space.chartwiseIsZeroHigherDirectImage_of_isZero_H'`.  It carries no tag: the
-vanishing it assumes is an unproved result, and Stacks 073H without any qualifier is this
-statement with `hab` discharged. -/
+This is the chartwise reduction
+`AlgebraicGeometry.Space.isZero_rightDerived_modulePushforward_of_isAffineHom` with its
+hypothesis `h03DW` supplied by
+`AlgebraicGeometry.Space.chartwiseIsZeroHigherDirectImage_of_isZero_H'`.  It carries no tag:
+Stacks 073H, with no hypothesis beyond the source's, is
+`AlgebraicGeometry.Space.isZero_rightDerived_modulePushforward_isAffineHom`. -/
 theorem isZero_rightDerived_modulePushforward_of_isZero_H' (f : X ⟶ Y)
-    (haff : IsAffineHom B S hS f.hom) (F : Modules.{u, u} B S hS X.1 X.2)
+    (haff : IsAffineHom B S hS f.hom) (F : Modules.{u, u} B S hS X.obj X.property)
     (hF : F.IsQuasicoherentOnSite) (n : ℕ) (hn : 0 < n)
     (hab : AffineChartSheafCohomologyVanishing B S hS) :
-    have := hasInjectiveResolutions_modules B S hS X.1 X.2
+    have := hasInjectiveResolutions_modules B S hS X.obj X.property
     IsZero (((modulePushforward B S hS f).rightDerived n).obj F) :=
   isZero_rightDerived_modulePushforward_of_isAffineHom B S hS f haff F n
     (chartwiseIsZeroHigherDirectImage_of_isZero_H' B S hS f haff F hF n hn hab)

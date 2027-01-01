@@ -59,8 +59,8 @@ transparency setting:
   explicit-argument forms, because instance search does not look through the `let` binding the
   transformation.
 
-A local `implicit_reducible` attribute on the five `Under` combinators replaces the
-transparency options.
+A local `implicit_reducible` attribute on four `Under` combinators (Mathlib tags
+`Under.forget` itself) replaces the transparency options.
 
 The second result takes the cover of an arbitrary open `UX` by *all* affine opens contained in
 it, exactly as `Stacks.Tag0CKW.mono_pushoutSection_of_isAffineOpen_base` does. What makes the
@@ -91,7 +91,7 @@ universe u
 namespace Stacks.Tag0CKW
 
 attribute [local implicit_reducible] CategoryTheory.Under.lift CategoryTheory.Under.liftCone
-  CategoryTheory.Under.pushout CategoryTheory.Under.forget CategoryTheory.Under.homMk
+  CategoryTheory.Under.pushout CategoryTheory.Under.homMk
 
 variable {X Y S T : Scheme.{u}} {f : T ⟶ S} {g : Y ⟶ X} {iX : X ⟶ S} {iY : Y ⟶ T}
   (H : IsPullback g iY iX f)
@@ -137,8 +137,7 @@ lemma isIso_pushoutSection_of_iSup_eq
     naturality := by
       intro i j φ
       apply pushout.hom_ext <;>
-        simp [F, F₀, CategoryTheory.Under.lift, pushoutSection, pushout.inl_desc,
-          pushout.inr_desc, pushout.inl_desc_assoc, pushout.inr_desc_assoc,
+        simp [F, F₀, CategoryTheory.Under.lift, pushoutSection,
           Scheme.Hom.appLE_map] }
   let c : Cone F := (Under.pushout (f.appLE US UT hUST) ⋙ Under.forget _).mapCone
     (Under.liftCone (X.presheaf.mapCone c₀.op) _)
@@ -195,9 +194,9 @@ lemma isIso_pushoutSection_of_iSup_eq
     rw [hc'.fac]
     ext1
     · simp [αF, c, Under.liftCone, c', c₀, F₀, CategoryTheory.Under.lift, pushoutSection,
-        pushout.inl_desc_assoc, pushout.inl_desc, Scheme.Hom.appLE_map, Scheme.Hom.map_appLE]
+        Scheme.Hom.appLE_map, Scheme.Hom.map_appLE]
     · simp [αF, c, c', c₀, F₀, CategoryTheory.Under.lift, pushoutSection,
-        pushout.inr_desc_assoc, pushout.inr_desc, Scheme.Hom.appLE_map]
+        pushout.inr_desc_assoc, Scheme.Hom.appLE_map]
 
 /-- **Bijectivity of the comparison map over an arbitrary open, with no compactness
 hypothesis.** When `Uₛ` and `Uₜ` are affine and `Γ(T, Uₜ)` is a flat, finitely presented
@@ -212,18 +211,18 @@ lemma isIso_pushoutSection_of_isAffineOpen_base
       Module.FinitePresentation ↑Γ(S, US) ↑Γ(T, UT)) :
     IsIso (pushoutSection H hUST hUSX hUY) := by
   refine isIso_pushoutSection_of_iSup_eq H hUST hUSX hUY
-    (ι := { V : X.affineOpens // (V : X.Opens) ≤ UX }) (fun V ↦ (V.1 : X.Opens)) ?_ ?_ ?_ hT hTfp
-  · refine le_antisymm (iSup_le fun V ↦ V.2) fun x hx ↦ ?_
+    (ι := { V : X.affineOpens // (V : X.Opens) ≤ UX }) (fun V ↦ (V.val : X.Opens)) ?_ ?_ ?_ hT hTfp
+  · refine le_antisymm (iSup_le fun V ↦ V.property) fun x hx ↦ ?_
     obtain ⟨V, hVmem, hxV, hVU⟩ :=
       Opens.isBasis_iff_nbhd.mp X.isBasis_affineOpens (U := UX) (x := x) hx
     exact Opens.mem_iSup.mpr ⟨⟨⟨V, hVmem⟩, hVU⟩, hxV⟩
   · intro V
     exact isIso_pushoutSection_of_isAffineOpen H hUST
-      (show (V.1 : X.Opens) ≤ _ from V.2.trans hUSX) rfl hUS hUT V.1.2
+      (show (V.val : X.Opens) ≤ _ from V.property.trans hUSX) rfl hUS hUT V.val.property
   · intro V W
     exact mono_pushoutSection_of_isAffineOpen_base H hUST
-      (show (V.1 : X.Opens) ⊓ (W.1 : X.Opens) ≤ _ from
-        inf_le_left.trans (V.2.trans hUSX)) rfl hUS hUT hT hTfp
+      (show (V.val : X.Opens) ⊓ (W.val : X.Opens) ≤ _ from
+        inf_le_left.trans (V.property.trans hUSX)) rfl hUS hUT hT hTfp
 
 /-- The restriction map of `AlgebraicGeometry.Scheme.Hom.appLE` from the top open to the top
 open is the global-sections map. -/

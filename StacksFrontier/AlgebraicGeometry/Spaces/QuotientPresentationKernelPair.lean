@@ -6,6 +6,7 @@ public import StacksFrontier.AlgebraicGeometry.Descent.EtaleFpqcLocalAtTarget
 public import StacksFrontier.AlgebraicGeometry.Spaces.EtaleCharts
 public import StacksFrontier.AlgebraicGeometry.Spaces.Presentation.Descent
 public import StacksFrontier.AlgebraicGeometry.Spaces.Representable.FpqcLocal
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # The quotient of a scheme by an étale equivalence relation, granted representability

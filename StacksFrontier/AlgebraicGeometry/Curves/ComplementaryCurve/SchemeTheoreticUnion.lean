@@ -91,7 +91,7 @@ theorem inf_complementaryCurveIdeal_eq_bot {X : Scheme.{u}} [IsReduced X]
 /-- A point of an affine open lies off the support of an ideal sheaf exactly when it lies in the
 basic open of some section of the ideal over that affine open. -/
 theorem not_mem_support_iff_exists_mem_basicOpen {X : Scheme.{u}} {C : X.IdealSheafData}
-    {U : X.affineOpens} {x : X} (hx : x ∈ U.1) :
+    {U : X.affineOpens} {x : X} (hx : x ∈ U.val) :
     x ∉ C.support ↔ ∃ b ∈ C.ideal U, x ∈ X.basicOpen b := by
   rw [Scheme.IdealSheafData.mem_support_iff_of_mem hx, Scheme.mem_zeroLocus_iff]
   push Not
@@ -110,7 +110,7 @@ the open complement of the support of `C` exactly when it vanishes at every poin
 support. -/
 theorem mem_complementaryCurveIdeal_ideal_iff {X : Scheme.{u}} [IsReduced X]
     (C : X.IdealSheafData) [QuasiCompact (Scheme.Opens.ι C.support.compl)]
-    (U : X.affineOpens) (a : Γ(X, U.1)) :
+    (U : X.affineOpens) (a : Γ(X, U.val)) :
     a ∈ (complementaryCurveIdeal C).ideal U ↔ ∀ x ∈ X.basicOpen a, x ∈ C.support := by
   set W : X.Opens := C.support.compl
   have hW : ∀ x : X, x ∈ W ↔ x ∉ C.support := fun x => Iff.rfl
@@ -123,7 +123,7 @@ theorem mem_complementaryCurveIdeal_ideal_iff {X : Scheme.{u}} [IsReduced X]
   · intro h
     refine eq_zero_of_forall_not_mem_basicOpen fun y hy => ?_
     rw [← Scheme.preimage_basicOpen] at hy
-    exact (hW y.1).1 y.2 (h y.1 hy)
+    exact (hW y.val).1 y.property (h y.val hy)
 
 /-- **On a reduced scheme the closure of the complement of `C` is cut out by the annihilator of
 `C`.** Over every affine open `U`, the ideal of the scheme-theoretic closure of the complement of

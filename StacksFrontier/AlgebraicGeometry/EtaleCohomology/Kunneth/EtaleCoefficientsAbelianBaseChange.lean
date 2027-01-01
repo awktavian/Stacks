@@ -92,6 +92,15 @@ are built under the standard model of the derived category, which fixes the mode
 section.
 -/
 
+attribute [local instance]
+  Stacks.EtaleCohomology.EtaleCoefficients.additive_ringedToposHom_pushforwardTopos
+attribute [local instance] Stacks.EtaleCohomology.EtaleCoefficients.enoughInjectives_ringedTopos
+attribute [local instance]
+  Stacks.EtaleCohomology.EtaleCoefficients.preservesFiniteColimits_pullbackTopos
+attribute [local instance]
+  Stacks.EtaleCohomology.EtaleCoefficients.preservesFiniteLimits_pullbackTopos
+attribute [local instance] Stacks.EtaleCohomology.EtaleCoefficients.pullbackTopos_uliftZMod_additive
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -331,7 +340,7 @@ def derivedBaseChangePlus :
   Stacks.Cohomology.BaseChange.derived (ringedToposHom Λ g).pushforwardTopos
     (ringedToposHom Λ h).pushforwardTopos (ringedToposHom Λ f').pullbackTopos
     (ringedToposHom Λ e).pullbackTopos (moduleBaseChange Λ f' g h e w)
-    (asIso (ringedToposHom Λ f').pullbackTopos.rightDerivedFunctorPlusUnit)
+    (asIso (ringedToposHom Λ f').pullbackTopos.rightDerivedFunctorPlusUnith)
 
 variable (m : ℕ)
 

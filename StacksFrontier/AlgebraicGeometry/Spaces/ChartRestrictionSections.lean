@@ -89,8 +89,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : Algebra
 étale site of the chart's scheme with that of the algebraic space it represents, applied to the
 module with the universe of its sections raised as `AlgebraicGeometry.Space.restrictToChart`
 raises it. -/
-noncomputable def chartSchemeSmallEtaleModule (M : Modules.{u, u} B S hS X.1 X.2)
-    (A : SmallEtale B S hS X.1) :
+noncomputable def chartSchemeSmallEtaleModule (M : Modules.{u, u} B S hS X.obj X.property)
+    (A : SmallEtale B S hS X.obj) :
     SheafOfModules.{u} (representedSchemeStructureSheaf B S hS (chartFppfObject B S hS X A)) :=
   (representedSmallEtaleModuleEquivalence B S hS (chartFppfObject B S hS X A)).inverse.obj
     (chartSmallEtaleRestriction B S hS X
@@ -99,8 +99,8 @@ noncomputable def chartSchemeSmallEtaleModule (M : Modules.{u, u} B S hS X.1 X.2
 /-- **The restriction of an `𝒪_X`-module to an étale scheme chart, with no sheafification.**  It
 is the restriction of `AlgebraicGeometry.Space.chartSchemeSmallEtaleModule` along the inclusion
 of the small Zariski site of the chart's scheme into its small étale site. -/
-noncomputable def chartRestrictionSheaf (M : Modules.{u, u} B S hS X.1 X.2)
-    (A : SmallEtale B S hS X.1) : (chartScheme A).Modules :=
+noncomputable def chartRestrictionSheaf (M : Modules.{u, u} B S hS X.obj X.property)
+    (A : SmallEtale B S hS X.obj) : (chartScheme A).Modules :=
   (_root_.AlgebraicGeometry.SmallEtale.restrictModule (associatedBigEtaleSite B)
       (chartScheme A) (chartFppfObject B S hS X A).left.property).obj
     (chartSchemeSmallEtaleModule B S hS X M A)
@@ -108,18 +108,19 @@ noncomputable def chartRestrictionSheaf (M : Modules.{u, u} B S hS X.1 X.2)
 /-- **The presheaf that `AlgebraicGeometry.Space.restrictToChart` sheafifies is the underlying
 presheaf of `AlgebraicGeometry.Space.chartRestrictionSheaf`**, on the nose: the two index
 functors agree, and so do the two changes of scalars. -/
-theorem chartRestrictionSheaf_val (M : Modules.{u, u} B S hS X.1 X.2)
-    (A : SmallEtale B S hS X.1) :
-    (chartRestrictionSheaf B S hS X M A).val = chartRestrictionPresheaf B S hS X.2 M A :=
+theorem chartRestrictionSheaf_val (M : Modules.{u, u} B S hS X.obj X.property)
+    (A : SmallEtale B S hS X.obj) :
+    (chartRestrictionSheaf B S hS X M A).val = chartRestrictionPresheaf B S hS X.property M A :=
   rfl
 
 /-- **The restriction of an `𝒪_X`-module to an étale scheme chart is
 `AlgebraicGeometry.Space.chartRestrictionSheaf`.** The presheaf of its sections over the Zariski
 opens of the chart is already a sheaf, and the isomorphism is the counit of the sheafification
 adjunction of presheaves of modules at that sheaf. -/
-noncomputable def restrictToChartIsoChartRestrictionSheaf (M : Modules.{u, u} B S hS X.1 X.2)
-    (A : SmallEtale B S hS X.1) :
-    restrictToChart B S hS X.2 M A ≅ chartRestrictionSheaf B S hS X M A := by
+noncomputable def restrictToChartIsoChartRestrictionSheaf (M : Modules.{u, u} B S hS X.obj
+    X.property)
+    (A : SmallEtale B S hS X.obj) :
+    restrictToChart B S hS X.property M A ≅ chartRestrictionSheaf B S hS X M A := by
   letI : HasSheafify (Opens.grothendieckTopology (chartScheme A)) AddCommGrpCat.{u} :=
     hasSheafifyEssentiallySmallSite.{_, _, _, _, u} _ _
   letI : (Opens.grothendieckTopology (chartScheme A)).WEqualsLocallyBijective
@@ -137,29 +138,29 @@ noncomputable def restrictToChartIsoChartRestrictionSheaf (M : Modules.{u, u} B 
 /-- **The sections of the chart restriction over a Zariski open of the chart's scheme are the
 sections of the module over the étale chart that open cuts out**, with the universe of the
 sections raised. -/
-theorem chartRestrictionSheaf_obj (M : Modules.{u, u} B S hS X.1 X.2)
-    (A : SmallEtale B S hS X.1) (V : (chartScheme A).Opens) :
+theorem chartRestrictionSheaf_obj (M : Modules.{u, u} B S hS X.obj X.property)
+    (A : SmallEtale B S hS X.obj) (V : (chartScheme A).Opens) :
     ((chartRestrictionSheaf B S hS X M A).val.obj (op V) : Type u) =
       ULift.{u} (M.val.obj (op ((chartOpens B S hS A).obj V)) : Type u) :=
   rfl
 
 /-- The inclusion of the étale chart cut out by a Zariski open of the chart's scheme into the
 chart itself. Its underlying morphism of chart schemes is the inclusion of the open. -/
-noncomputable def chartOpensHom (A : SmallEtale B S hS X.1)
+noncomputable def chartOpensHom (A : SmallEtale B S hS X.obj)
     (V : (chartScheme A).Opens) :
     (chartOpens B S hS A).obj V ⟶ A :=
   ObjectProperty.homMk (CostructuredArrow.homMk (chartOpenOverι B S hS A V) rfl)
 
 /-- The inclusion of the étale chart cut out by the whole of the chart's scheme into the chart
 itself.  This is `AlgebraicGeometry.Space.chartOpensHom` at the open `⊤`. -/
-noncomputable def chartOpensTopHom (A : SmallEtale B S hS X.1) :
+noncomputable def chartOpensTopHom (A : SmallEtale B S hS X.obj) :
     (chartOpens B S hS A).obj ⊤ ⟶ A :=
   chartOpensHom B S hS X A ⊤
 
 /-- The chart cut out by the whole of the chart's scheme, as an object of the slice of the small
 étale site of `X` at the chart. -/
-noncomputable abbrev chartOverOfTop (A : SmallEtale B S hS X.1) : Over A :=
-  (SmallEtale.chartLocalizationEquivalence B S hS X.1 A).functor.obj
+noncomputable abbrev chartOverOfTop (A : SmallEtale B S hS X.obj) : Over A :=
+  (SmallEtale.chartLocalizationEquivalence B S hS X.obj A).functor.obj
     ((representedSmallEtaleEquivalence B S hS (chartFppfObject B S hS X A)).inverse.obj
       (_root_.AlgebraicGeometry.SmallEtale.opensObj (associatedBigEtaleSite B)
         (chartScheme A) (chartFppfObject B S hS X A).left.property ⊤))
@@ -167,7 +168,7 @@ noncomputable abbrev chartOverOfTop (A : SmallEtale B S hS X.1) : Over A :=
 /-- `AlgebraicGeometry.Space.chartOpensTopHom` is the isomorphism of
 `AlgebraicGeometry.Space.openChartOfComparisonTopIso`: both are morphisms into the final object
 of the slice of the small étale site of `X` at the chart, hence equal. -/
-theorem openChartOfComparisonTopIso_hom (A : SmallEtale B S hS X.1) :
+theorem openChartOfComparisonTopIso_hom (A : SmallEtale B S hS X.obj) :
     (openChartOfComparisonTopIso B S hS X A).hom = chartOpensTopHom B S hS X A :=
   congrArg (Over.forget A).map
     (Over.mkIdTerminal.hom_ext _
@@ -175,30 +176,33 @@ theorem openChartOfComparisonTopIso_hom (A : SmallEtale B S hS X.1) :
         (chartOpensTopHom B S hS X A) (Category.comp_id _)))
 
 /-- The chart cut out by the whole of the chart's scheme is the chart itself. -/
-instance isIso_chartOpensTopHom (A : SmallEtale B S hS X.1) :
+instance isIso_chartOpensTopHom (A : SmallEtale B S hS X.obj) :
     IsIso (chartOpensTopHom B S hS X A) := by
   rw [← openChartOfComparisonTopIso_hom B S hS X A]
   exact Iso.isIso_hom _
 
 /-- **The change of scalars of the chart restriction at the open `⊤` is the structure sheaf of
 `X` applied to `AlgebraicGeometry.Space.chartOpensTopHom`**, on the nose. -/
-theorem structureRingSheaf_map_chartOpensTopHom (A : SmallEtale B S hS X.1) :
+theorem structureRingSheaf_map_chartOpensTopHom (A : SmallEtale B S hS X.obj) :
     (structureRingSheaf B S hS X).obj.map (chartOpensTopHom B S hS X A).op =
-      (chartRestrictionRingHom B S hS X.2 A).app (op ⊤) :=
+      (chartRestrictionRingHom B S hS X.property A).app (op ⊤) :=
   rfl
 
 /-- **The sections of an `𝒪_X`-module over an étale scheme chart are a module over the global
 functions on the chart's scheme**, which are the sections of `𝒪_X` over the chart. -/
-instance moduleChartSections (M : Modules.{u, u} B S hS X.1 X.2) (A : SmallEtale B S hS X.1) :
+@[instance_reducible]
+def moduleChartSections (M : Modules.{u, u} B S hS X.obj X.property) (A : SmallEtale B S hS X.obj) :
     Module Γ(chartScheme A, ⊤) (M.val.obj (op A)) :=
   (M.val.obj (op A)).isModule
+
+attribute [local instance] AlgebraicGeometry.Space.moduleChartSections
 
 /-- **The sections of an `𝒪_X`-module over an étale scheme chart are the sections of its chart
 restriction over the whole of the chart's scheme**, linearly over the global functions on that
 scheme. The map is the restriction of `M` along `AlgebraicGeometry.Space.chartOpensTopHom`, an
 isomorphism, followed by the universe lift. -/
-noncomputable def chartRestrictionSheafTopEquiv (M : Modules.{u, u} B S hS X.1 X.2)
-    (A : SmallEtale B S hS X.1) :
+noncomputable def chartRestrictionSheafTopEquiv (M : Modules.{u, u} B S hS X.obj X.property)
+    (A : SmallEtale B S hS X.obj) :
     (M.val.obj (op A) : Type u) ≃ₗ[Γ(chartScheme A, ⊤)]
       (Γ(chartRestrictionSheaf B S hS X M A, ⊤) : Type u) :=
   { (M.val.presheaf.mapIso
@@ -211,8 +215,9 @@ noncomputable def chartRestrictionSheafTopEquiv (M : Modules.{u, u} B S hS X.1 X
 
 /-- The restriction of a quasi-coherent `𝒪_X`-module to the small étale site of the chart's
 scheme is quasi-coherent there. -/
-theorem isQuasicoherentOnSite_chartSchemeSmallEtaleModule (M : Modules.{u, u} B S hS X.1 X.2)
-    (hM : M.IsQuasicoherentOnSite) (A : SmallEtale B S hS X.1) :
+theorem isQuasicoherentOnSite_chartSchemeSmallEtaleModule (M : Modules.{u, u} B S hS X.obj
+    X.property)
+    (hM : M.IsQuasicoherentOnSite) (A : SmallEtale B S hS X.obj) :
     (chartSchemeSmallEtaleModule B S hS X M A).IsQuasicoherentOnSite := by
   have hlift : (SheafOfModules.uliftForPresentation.{u + 1, u, u, u, u} M).IsQuasicoherentOnSite :=
     SheafOfModules.IsQuasicoherentOnSite.of_iso
@@ -226,8 +231,8 @@ theorem isQuasicoherentOnSite_chartSchemeSmallEtaleModule (M : Modules.{u, u} B 
 
 /-- **The chart restriction of a quasi-coherent `𝒪_X`-module is quasi-coherent** on the Zariski
 site of the chart's scheme. -/
-theorem isQuasicoherent_chartRestrictionSheaf (M : Modules.{u, u} B S hS X.1 X.2)
-    (hM : M.IsQuasicoherentOnSite) (A : SmallEtale B S hS X.1) :
+theorem isQuasicoherent_chartRestrictionSheaf (M : Modules.{u, u} B S hS X.obj X.property)
+    (hM : M.IsQuasicoherentOnSite) (A : SmallEtale B S hS X.obj) :
     SheafOfModules.IsQuasicoherent (chartRestrictionSheaf B S hS X M A) :=
   _root_.AlgebraicGeometry.SmallEtale.isQuasicoherent_restrictModule
     (associatedBigEtaleSite B) (chartScheme A) (chartFppfObject B S hS X A).left.property
@@ -236,9 +241,9 @@ theorem isQuasicoherent_chartRestrictionSheaf (M : Modules.{u, u} B S hS X.1 X.2
 
 /-- **The restriction of a quasi-coherent `𝒪_X`-module to an étale scheme chart is
 quasi-coherent** on the Zariski site of the chart's scheme. -/
-theorem isQuasicoherent_restrictToChart (M : Modules.{u, u} B S hS X.1 X.2)
-    (hM : M.IsQuasicoherentOnSite) (A : SmallEtale B S hS X.1) :
-    SheafOfModules.IsQuasicoherent (restrictToChart B S hS X.2 M A) :=
+theorem isQuasicoherent_restrictToChart (M : Modules.{u, u} B S hS X.obj X.property)
+    (hM : M.IsQuasicoherentOnSite) (A : SmallEtale B S hS X.obj) :
+    SheafOfModules.IsQuasicoherent (restrictToChart B S hS X.property M A) :=
   (SheafOfModules.isQuasicoherent (chartScheme A).ringCatSheaf).prop_of_iso
     (restrictToChartIsoChartRestrictionSheaf B S hS X M A).symm
     (isQuasicoherent_chartRestrictionSheaf B S hS X M hM A)

@@ -70,8 +70,8 @@ def LocallyClosed (p : 𝒳 ⥤ 𝒮) [p.IsPreFibered]
     (P : ObjectProperty 𝒳) (J : GrothendieckTopology 𝒮) : Prop :=
   ∀ {U : 𝒮} {ι : Type (max u₁ v₁)} (Uᵢ : ι → 𝒮) (fᵢ : (i : ι) → Uᵢ i ⟶ U),
     Sieve.generate (Presieve.ofArrows Uᵢ fᵢ) ∈ J U →
-    ∀ x : p.Fiber U, (∀ i, IsoOverId p P (pullbackFiber p x (fᵢ i)).1) →
-      IsoOverId p P x.1
+    ∀ x : p.Fiber U, (∀ i, IsoOverId p P (pullbackFiber p x (fᵢ i)).val) →
+      IsoOverId p P x.val
 
 /-- If `{fᵢ : Uᵢ ⟶ U}` is a covering and every pullback `fᵢ^* x` is isomorphic to an object with
 property `P`, then so is `x`. -/
@@ -79,8 +79,8 @@ def LocallyClosedUpToIso (p : 𝒳 ⥤ 𝒮) [p.IsPreFibered]
     (P : ObjectProperty 𝒳) (J : GrothendieckTopology 𝒮) : Prop :=
   ∀ {U : 𝒮} {ι : Type (max u₁ v₁)} (Uᵢ : ι → 𝒮) (fᵢ : (i : ι) → Uᵢ i ⟶ U),
     Sieve.generate (Presieve.ofArrows Uᵢ fᵢ) ∈ J U →
-    ∀ x : p.Fiber U, (∀ i, P.isoClosure (pullbackFiber p x (fᵢ i)).1) →
-      P.isoClosure x.1
+    ∀ x : p.Fiber U, (∀ i, P.isoClosure (pullbackFiber p x (fᵢ i)).val) →
+      P.isoClosure x.val
 
 /-- For `P` closed under isomorphisms, `LocallyClosed` and `LocallyClosedUpToIso` agree. -/
 lemma locallyClosed_iff_upToIso (p : 𝒳 ⥤ 𝒮) [p.IsPreFibered] (P : ObjectProperty 𝒳)
@@ -88,7 +88,7 @@ lemma locallyClosed_iff_upToIso (p : 𝒳 ⥤ 𝒮) [p.IsPreFibered] (P : Object
     LocallyClosed p P J ↔ LocallyClosedUpToIso p P J :=
   ⟨fun h _ _ Uᵢ fᵢ hcov x hx => isoClosure_of_isoOverId
       (h Uᵢ fᵢ hcov x fun i => (isoOverId_iff_isoClosure p P _).2 (hx i)),
-    fun h _ _ Uᵢ fᵢ hcov x hx => (isoOverId_iff_isoClosure p P x.1).2
+    fun h _ _ Uᵢ fᵢ hcov x hx => (isoOverId_iff_isoClosure p P x.val).2
       (h Uᵢ fᵢ hcov x fun i => isoClosure_of_isoOverId (hx i))⟩
 
 end Functor

@@ -108,7 +108,7 @@ theorem isLocallyBoundedBelow_derivedSheafHom_of_isPseudoCoherent (Y : Scheme.{u
     (R := Y.ringCatSheaf) (U : Y.Opens)
   let _ := Stacks.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteColimits
     (R := Y.ringCatSheaf) (U : Y.Opens)
-  let _ : IsAffine (U : Y.Opens).toScheme := U.2
+  let _ : IsAffine (U : Y.Opens).toScheme := U.property
   have hres := derivedCategoryBPlus_derivedSheafHom_of_isPseudoCoherent_of_isAffine
     (U : Y.Opens).toScheme
     ((Scheme.Modules.restrictFunctor (U : Y.Opens).ι).mapDerivedCategory.obj E)

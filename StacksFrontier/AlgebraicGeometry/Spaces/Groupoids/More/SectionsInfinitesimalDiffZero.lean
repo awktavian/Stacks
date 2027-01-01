@@ -87,8 +87,8 @@ open AlgebraicGeometry.Space
 
 variable {C : BigFppfSite.{u}} {S : Scheme.{u}} {hS : C.Contains S}
   {Bas : AlgebraicSpaces C S hS} (G : GroupoidInAlgebraicSpaces C S hS Bas)
-  (U₀ : ClosedSubspaces C S hS G.objects.1)
-  (hU₀ : IsFirstOrderThickening C S hS G.objects U₀.1)
+  (U₀ : ClosedSubspaces C S hS G.objects.obj)
+  (hU₀ : IsFirstOrderThickening C S hS G.objects U₀.val)
 
 include hU₀ in
 /-- **Two sections of `Γ₀` with zero difference have one and the same transported
@@ -99,9 +99,9 @@ theorem restrictedSharpThroughThickening_eq_of_infinitesimalSectionDiff_eq_zero
     (δ₁ δ₂ : InfinitesimalSections G U₀)
     (h : infinitesimalSectionDiff G U₀ hU₀ δ₁ δ₂ = 0) :
     restrictedSharpThroughThickening C S hS U₀ (preimageSubspace C S hS G.source U₀)
-        δ₁.1.1 (restrictedUnit G U₀) (comp_eq_restrictedUnit_comp G U₀ δ₁.2) =
+        δ₁.val.val (restrictedUnit G U₀) (comp_eq_restrictedUnit_comp G U₀ δ₁.property) =
       restrictedSharpThroughThickening C S hS U₀ (preimageSubspace C S hS G.source U₀)
-        δ₂.1.1 (restrictedUnit G U₀) (comp_eq_restrictedUnit_comp G U₀ δ₂.2) := by
+        δ₂.val.val (restrictedUnit G U₀) (comp_eq_restrictedUnit_comp G U₀ δ₂.property) := by
   let := isLocallySurjective_restrictedArrowsSharp G U₀
   refine (infinitesimalSectionLiftDifferenceData_f G U₀ hU₀ δ₁ δ₂).symm.trans
     (Eq.trans ?_ (infinitesimalSectionLiftDifferenceData_g G U₀ hU₀ δ₁ δ₂))
@@ -118,9 +118,9 @@ comorphisms agree.** -/
 theorem infinitesimalSectionDiff_eq_zero_iff (δ₁ δ₂ : InfinitesimalSections G U₀) :
     infinitesimalSectionDiff G U₀ hU₀ δ₁ δ₂ = 0 ↔
       restrictedSharpThroughThickening C S hS U₀ (preimageSubspace C S hS G.source U₀)
-          δ₁.1.1 (restrictedUnit G U₀) (comp_eq_restrictedUnit_comp G U₀ δ₁.2) =
+          δ₁.val.val (restrictedUnit G U₀) (comp_eq_restrictedUnit_comp G U₀ δ₁.property) =
         restrictedSharpThroughThickening C S hS U₀ (preimageSubspace C S hS G.source U₀)
-          δ₂.1.1 (restrictedUnit G U₀) (comp_eq_restrictedUnit_comp G U₀ δ₂.2) := by
+          δ₂.val.val (restrictedUnit G U₀) (comp_eq_restrictedUnit_comp G U₀ δ₂.property) := by
   refine ⟨restrictedSharpThroughThickening_eq_of_infinitesimalSectionDiff_eq_zero G U₀ hU₀ δ₁ δ₂,
     fun h => ?_⟩
   let := isLocallySurjective_restrictedArrowsSharp G U₀

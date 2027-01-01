@@ -139,9 +139,9 @@ ideals.**  Both sides are the image under the same ring map of the sections over
 cut out by the open. -/
 theorem openChartIdeal_mono (X : AlgebraicSpaces B S hS)
     (N₁ N₂ : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule) (h : N₁ ≤ N₂)
-    (A : SmallEtale B S hS X.1) (W : (chartScheme A).Opens) :
+    (A : SmallEtale B S hS X.obj) (W : (chartScheme A).Opens) :
     openChartIdeal B S hS X N₁ A W ≤ openChartIdeal B S hS X N₂ A W :=
-  Ideal.map_mono (h (op (openChart B S hS X.1 A W)))
+  Ideal.map_mono (h (op (openChart B S hS X.obj A W)))
 
 /-- **The sheaf of ideals that a sheaf of ideals of `𝒪_X` induces on an étale chart is monotone
 in it.**  Over an affine open of the chart the induced ideal is
@@ -150,9 +150,9 @@ theorem idealSheafDataOfChart_mono (X : AlgebraicSpaces B S hS)
     (N₁ N₂ : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
     (hN₁ : IsCartesianOnAffineCharts N₁.toSheafOfModules)
     (hN₂ : IsCartesianOnAffineCharts N₂.toSheafOfModules) (h : N₁ ≤ N₂)
-    (A : SmallEtale B S hS X.1) :
+    (A : SmallEtale B S hS X.obj) :
     idealSheafDataOfChart B S hS X N₁ hN₁ A ≤ idealSheafDataOfChart B S hS X N₂ hN₂ A :=
-  Scheme.IdealSheafData.le_def.2 fun W => openChartIdeal_mono B S hS X N₁ N₂ h A W.1
+  Scheme.IdealSheafData.le_def.2 fun W => openChartIdeal_mono B S hS X N₁ N₂ h A W.val
 
 /-! ### The sheaf of ideals of a closed subspace of a represented algebraic space -/
 
@@ -170,16 +170,16 @@ noncomputable def schemeSpaceIdeal (Z : ClosedSubspaces B S hS (yoneda.obj V)) :
 of its inclusion along the identity chart. -/
 theorem schemeSpaceIdeal_eq_ker (Z : ClosedSubspaces B S hS (yoneda.obj V)) :
     schemeSpaceIdeal B S hS V Z =
-      ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd (𝟙 (yoneda.obj V)))).ker :=
+      ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd (𝟙 (yoneda.obj V)))).ker :=
   rfl
 
 /-- **The canonical base change of a closed subspace of `h_V` along the identity chart sweeps out
 the subspace itself.**  The range of the yoneda image of a base change is the inverse image of
 the subspace, and along the identity the inverse image is the subspace. -/
 theorem range_yoneda_map_rep_snd_id (Z : ClosedSubspaces B S hS (yoneda.obj V)) :
-    Subfunctor.range (yoneda.map (Z.2.2.rep.snd (𝟙 (yoneda.obj V)))) = Z.1 :=
+    Subfunctor.range (yoneda.map (Z.property.2.rep.snd (𝟙 (yoneda.obj V)))) = Z.val :=
   (preimage_eq_range_rep_snd B S hS (schemeSpace V) Z V (𝟙 (yoneda.obj V))).symm.trans
-    (Subfunctor.preimage_id Z.1)
+    (Subfunctor.preimage_id Z.val)
 
 /-- **Every closed subspace of a represented algebraic space is the range of the yoneda image of
 a closed immersion of the site.**  This is the anchoring statement of this file: a consumer which
@@ -194,10 +194,10 @@ transport along an isomorphism of presheaves. -/
 theorem exists_closedImmersion_range_eq (Z : ClosedSubspaces B S hS (yoneda.obj V)) :
     ∃ (R : BigFppfOver B S hS) (j : R ⟶ V),
       _root_.AlgebraicGeometry.IsClosedImmersion ((BigFppfOver.toScheme B S hS).map j) ∧
-        Subfunctor.range (yoneda.map j) = Z.1 ∧
+        Subfunctor.range (yoneda.map j) = Z.val ∧
         ((BigFppfOver.toScheme B S hS).map j).ker = schemeSpaceIdeal B S hS V Z :=
-  ⟨Z.2.2.rep.pullback (𝟙 (yoneda.obj V)), Z.2.2.rep.snd (𝟙 (yoneda.obj V)),
-    Z.2.2.property_snd _, range_yoneda_map_rep_snd_id B S hS V Z, rfl⟩
+  ⟨Z.property.2.rep.pullback (𝟙 (yoneda.obj V)), Z.property.2.rep.snd (𝟙 (yoneda.obj V)),
+    Z.property.2.property_snd _, range_yoneda_map_rep_snd_id B S hS V Z, rfl⟩
 
 /-- **The comparison.**  If a closed subspace of the algebraic space represented by `V` is the
 range of the yoneda image of a closed immersion `j : R ⟶ V` of the site, then the sheaf of ideals
@@ -210,10 +210,10 @@ closed subspaces of `h_V` and the closed subschemes of `V`. -/
 theorem schemeSpaceIdeal_eq_ker_of_range_eq (Z : ClosedSubspaces B S hS (yoneda.obj V))
     {R : BigFppfOver B S hS} (j : R ⟶ V)
     [_root_.AlgebraicGeometry.IsClosedImmersion ((BigFppfOver.toScheme B S hS).map j)]
-    (hj : Subfunctor.range (yoneda.map j) = Z.1) :
+    (hj : Subfunctor.range (yoneda.map j) = Z.val) :
     schemeSpaceIdeal B S hS V Z = ((BigFppfOver.toScheme B S hS).map j).ker :=
   ker_rep_snd_eq_ker_of_range_eq B S hS (schemeSpace V) Z V R (𝟙 (yoneda.obj V)) j
-    ((Subfunctor.preimage_id Z.1).trans hj.symm)
+    ((Subfunctor.preimage_id Z.val).trans hj.symm)
 
 /-- **The sheaf of ideals of a closed subspace of `h_V` is the sheaf of ideals that its defining
 ideal sheaf induces on the identity chart.**  The identity chart
@@ -232,10 +232,10 @@ the kernel of the canonical base change along that chart. -/
 private theorem comap_schemeSpaceIdeal_eq_ker_rep_snd (Z : ClosedSubspaces B S hS (yoneda.obj V))
     (A : SmallEtale B S hS (yoneda.obj V)) :
     (schemeSpaceIdeal B S hS V Z).comap
-        ((BigFppfOver.toScheme B S hS).map (yoneda.preimage A.1.hom)) =
-      ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd A.1.hom)).ker :=
-  comap_chartKer B S hS (schemeSpace V) Z (𝟙 (yoneda.obj V)) (yoneda.preimage A.1.hom) A.1.hom
-    ((Category.comp_id _).trans (yoneda.map_preimage A.1.hom))
+        ((BigFppfOver.toScheme B S hS).map (yoneda.preimage A.obj.hom)) =
+      ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd A.obj.hom)).ker :=
+  comap_chartKer B S hS (schemeSpace V) Z (𝟙 (yoneda.obj V)) (yoneda.preimage A.obj.hom) A.obj.hom
+    ((Category.comp_id _).trans (yoneda.map_preimage A.obj.hom))
 
 /-- **The ideal sheaf of a closed subspace of `h_V` on the small étale site is pulled back from
 the single Zariski ideal sheaf of `V`.**  At every étale chart `A` of `h_V`, the sheaf of ideals
@@ -250,7 +250,7 @@ morphism. -/
 theorem comap_schemeSpaceIdeal_eq_idealSheafDataOfChart
     (Z : ClosedSubspaces B S hS (yoneda.obj V)) (A : SmallEtale B S hS (yoneda.obj V)) :
     (schemeSpaceIdeal B S hS V Z).comap
-        ((BigFppfOver.toScheme B S hS).map (yoneda.preimage A.1.hom)) =
+        ((BigFppfOver.toScheme B S hS).map (yoneda.preimage A.obj.hom)) =
       idealSheafDataOfChart B S hS (schemeSpace V) (definingIdealSheaf B S hS (schemeSpace V) Z)
         (definingIdealSheaf_isCartesianOnAffineCharts B S hS (schemeSpace V) Z) A :=
   (comap_schemeSpaceIdeal_eq_ker_rep_snd B S hS V Z A).trans
@@ -261,9 +261,9 @@ which `AlgebraicGeometry.Space.le_of_forall_ker_le` asks for it: the kernel of t
 change along the chart is the inverse image along the chart of the sheaf of ideals of `𝒪_V`. -/
 theorem ker_rep_snd_eq_comap_schemeSpaceIdeal (Z : ClosedSubspaces B S hS (yoneda.obj V))
     (A : SmallEtale B S hS (yoneda.obj V)) :
-    ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd A.1.hom)).ker =
+    ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd A.obj.hom)).ker =
       (schemeSpaceIdeal B S hS V Z).comap
-        ((BigFppfOver.toScheme B S hS).map (yoneda.preimage A.1.hom)) :=
+        ((BigFppfOver.toScheme B S hS).map (yoneda.preimage A.obj.hom)) :=
   (comap_schemeSpaceIdeal_eq_ker_rep_snd B S hS V Z A).symm
 
 /-- **The correspondence is compatible with base change.**  If a closed subspace `Z' ⊆ h_{V'}`
@@ -278,7 +278,7 @@ image that the library carries -- `AlgebraicGeometry.Space.preimageSubspace`,
 subspace being determined by its subfunctor. -/
 theorem schemeSpaceIdeal_eq_comap_of_preimage_eq {V' : BigFppfOver B S hS} (g : V' ⟶ V)
     (Z : ClosedSubspaces B S hS (yoneda.obj V)) (Z' : ClosedSubspaces B S hS (yoneda.obj V'))
-    (hZ' : Z'.1 = Z.1.preimage (yoneda.map g)) :
+    (hZ' : Z'.val = Z.val.preimage (yoneda.map g)) :
     schemeSpaceIdeal B S hS V' Z' =
       (schemeSpaceIdeal B S hS V Z).comap ((BigFppfOver.toScheme B S hS).map g) := by
   have he : Z' = preimageClosedSubspace (schemeSpaceMap g) Z := Subtype.ext hZ'
@@ -291,7 +291,7 @@ theorem schemeSpaceIdeal_eq_comap_of_preimage_eq {V' : BigFppfOver B S hS} (g : 
 /-- **The correspondence reverses inclusions.**  A smaller closed subspace of `h_V` cuts out a
 larger sheaf of ideals of `𝒪_V`. -/
 theorem schemeSpaceIdeal_antitone (Z W : ClosedSubspaces B S hS (yoneda.obj V))
-    (hZW : Z.1 ≤ W.1) : schemeSpaceIdeal B S hS V W ≤ schemeSpaceIdeal B S hS V Z := by
+    (hZW : Z.val ≤ W.val) : schemeSpaceIdeal B S hS V W ≤ schemeSpaceIdeal B S hS V Z := by
   rw [schemeSpaceIdeal_eq_idealSheafDataOfChart, schemeSpaceIdeal_eq_idealSheafDataOfChart]
   exact idealSheafDataOfChart_mono B S hS (schemeSpace V) _ _ _ _
     (definingIdealSheaf_antitone B S hS (schemeSpace V) Z W hZW) (selfChart B S hS V)
@@ -304,7 +304,7 @@ chart because the chart kernels are inverse images of the two sheaves of ideals 
 `AlgebraicGeometry.Space.ker_rep_snd_eq_comap_schemeSpaceIdeal`, and inverse image of sheaves of
 ideals is monotone. -/
 theorem le_of_schemeSpaceIdeal_le (Z W : ClosedSubspaces B S hS (yoneda.obj V))
-    (h : schemeSpaceIdeal B S hS V W ≤ schemeSpaceIdeal B S hS V Z) : Z.1 ≤ W.1 := by
+    (h : schemeSpaceIdeal B S hS V W ≤ schemeSpaceIdeal B S hS V Z) : Z.val ≤ W.val := by
   refine le_of_forall_ker_le B S hS (schemeSpace V) Z W fun A => ?_
   exact (ker_rep_snd_eq_comap_schemeSpaceIdeal B S hS V W A).trans_le
     ((Scheme.IdealSheafData.comap_mono _ h).trans

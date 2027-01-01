@@ -99,7 +99,7 @@ colimit over all neighbourhoods, which is the stalk of the lifted sections as a 
 abelian groups. -/
 noncomputable abbrev moduleStalkLargeFinalIso :=
   Functor.Final.colimitIso (FinallySmall.fromFilteredFinalModel.{w} p.fiber.Elementsᵒᵖ)
-    ((CategoryOfElements.π p.fiber).op ⋙ liftedSectionPresheaf.{m} O F)
+    ((Functor.Elements.π p.fiber).op ⋙ liftedSectionPresheaf.{m} O F)
 
 /-- The germ map `F(U) →+ F_p` attached to a neighbourhood `(U, x)` of a point `p` of a site:
 a section over `U` is sent to its class in the stalk. -/
@@ -134,7 +134,7 @@ theorem moduleStalkLargeGerm_jointly_surjective (z : moduleStalkLarge.{m} p O F)
   obtain ⟨U, x, ⟨a⟩, ha⟩ := p.toPresheafFiber_jointly_surjective
     (P := liftedSectionPresheaf.{m} O F) ((moduleStalkLargeFinalIso.{m} p O F).hom z)
   refine ⟨U, x, a, ?_⟩
-  show (moduleStalkLargeFinalIso.{m} p O F).inv
+  change (moduleStalkLargeFinalIso.{m} p O F).inv
     (p.toPresheafFiber U x (liftedSectionPresheaf.{m} O F) (ULift.up a)) = z
   rw [ha]
   exact ConcreteCategory.congr_hom (moduleStalkLargeFinalIso.{m} p O F).hom_inv_id z
@@ -147,23 +147,23 @@ theorem moduleStalkLargeGerm_smul (U : C) (x : p.fiber.obj U)
       p.toPresheafFiber U x O.obj r • moduleStalkLargeGerm p O F U x s := by
   let K : FinallySmall.FilteredFinalModel.{w} (p.fiber.Elementsᵒᵖ) ⥤ p.fiber.Elementsᵒᵖ :=
     FinallySmall.fromFilteredFinalModel _
-  let R₀ := (CategoryOfElements.π p.fiber).op ⋙ (commRingSheafToRingSheaf O).obj
+  let R₀ := (Functor.Elements.π p.fiber).op ⋙ (commRingSheafToRingSheaf O).obj
   let R := K ⋙ R₀
-  let M := K ⋙ (CategoryOfElements.π p.fiber).op ⋙ liftedSectionPresheaf.{m} O F
+  let M := K ⋙ (Functor.Elements.π p.fiber).op ⋙ liftedSectionPresheaf.{m} O F
   let (j : _) : Module (R.obj j) (M.obj j) := by
-    show Module _ (ULift (F.val.obj _))
+    change Module _ (ULift (F.val.obj _))
     let : Module ((commRingSheafToRingSheaf O).obj.obj
-        ((CategoryOfElements.π p.fiber).op.obj (K.obj j)))
-        (F.val.obj ((CategoryOfElements.π p.fiber).op.obj (K.obj j))) :=
+        ((Functor.Elements.π p.fiber).op.obj (K.obj j)))
+        (F.val.obj ((Functor.Elements.π p.fiber).op.obj (K.obj j))) :=
       (F.val.obj _).isModule
     infer_instance
   have H : ∀ {j k} (f : j ⟶ k) (a : R.obj j) (b : M.obj j),
       M.map f (a • b) = R.map f a • M.map f b := by
     intro j k f a b
     let : Module (R.obj j)
-        (F.val.presheaf.obj ((CategoryOfElements.π p.fiber).op.obj (K.obj j))) :=
+        (F.val.presheaf.obj ((Functor.Elements.π p.fiber).op.obj (K.obj j))) :=
       (F.val.obj _).isModule
-    show ULift.up (F.val.map _ (a • b.down)) = ULift.up (_ • F.val.map _ b.down)
+    change ULift.up (F.val.map _ (a • b.down)) = ULift.up (_ • F.val.map _ b.down)
     exact congrArg ULift.up (F.val.map_smul _ _ _)
   let : Module (colimit R : RingCat.{w}) (colimit M : AddCommGrpCat.{max w m}) :=
     IsColimit.module R M (fun f a b => H f a b) (colimit.isColimit R) (colimit.isColimit M)
@@ -171,64 +171,65 @@ theorem moduleStalkLargeGerm_smul (U : C) (x : p.fiber.obj U)
       ((p.presheafFiber (A := CommRingCat.{w})).obj O.obj) :=
     Functor.Final.colimitIso K R₀ ≪≫
       (preservesColimitIso (forget₂ CommRingCat RingCat)
-        ((CategoryOfElements.π p.fiber).op ⋙ O.obj)).symm
-  have heM : ∀ (j : _) (b : F.val.obj (op (K.obj j).unop.1)),
-      moduleStalkLargeGerm p O F (K.obj j).unop.1 (K.obj j).unop.2 b =
+        ((Functor.Elements.π p.fiber).op ⋙ O.obj)).symm
+  have heM : ∀ (j : _) (b : F.val.obj (op (K.obj j).unop.obj)),
+      moduleStalkLargeGerm p O F (K.obj j).unop.obj (K.obj j).unop.val b =
         colimit.ι M j (ULift.up b) := fun j b =>
     ConcreteCategory.congr_hom (Functor.Final.ι_colimitIso_inv K
-      ((CategoryOfElements.π p.fiber).op ⋙ liftedSectionPresheaf.{m} O F) j) (ULift.up b)
+      ((Functor.Elements.π p.fiber).op ⋙ liftedSectionPresheaf.{m} O F) j) (ULift.up b)
   have heR : ∀ (j : _) (a : R.obj j),
-      eR.inv (p.toPresheafFiber (K.obj j).unop.1 (K.obj j).unop.2 O.obj a) =
+      eR.inv (p.toPresheafFiber (K.obj j).unop.obj (K.obj j).unop.val O.obj a) =
         colimit.ι R j a := by
     intro j a
     apply (ConcreteCategory.bijective_of_isIso eR.hom).1
     simp only [← ConcreteCategory.comp_apply, eR.inv_hom_id, ConcreteCategory.id_apply]
     symm
-    show (colimit.ι R j ≫ (Functor.Final.colimitIso K R₀).hom ≫
+    change (colimit.ι R j ≫ (Functor.Final.colimitIso K R₀).hom ≫
       (preservesColimitIso (forget₂ CommRingCat RingCat)
-        ((CategoryOfElements.π p.fiber).op ⋙ O.obj)).inv) a = _
-    show _ = ((forget₂ CommRingCat RingCat).map
-      (colimit.ι ((CategoryOfElements.π p.fiber).op ⋙ O.obj) (K.obj j))) a
+        ((Functor.Elements.π p.fiber).op ⋙ O.obj)).inv) a = _
+    change _ = ((forget₂ CommRingCat RingCat).map
+      (colimit.ι ((Functor.Elements.π p.fiber).op ⋙ O.obj) (K.obj j))) a
     apply ConcreteCategory.congr_hom
     exact (Functor.Final.ι_colimitIso_hom_assoc K R₀ j _).trans
       (ι_preservesColimitIso_inv (forget₂ CommRingCat RingCat)
-        ((CategoryOfElements.π p.fiber).op ⋙ O.obj) (K.obj j))
-  have hfinal : ∀ (j : _) (a : R.obj j) (b : F.val.obj (op (K.obj j).unop.1)),
-      moduleStalkLargeGerm p O F (K.obj j).unop.1 (K.obj j).unop.2 (a • b) =
-        p.toPresheafFiber (K.obj j).unop.1 (K.obj j).unop.2 O.obj a •
-          moduleStalkLargeGerm p O F (K.obj j).unop.1 (K.obj j).unop.2 b := by
+        ((Functor.Elements.π p.fiber).op ⋙ O.obj) (K.obj j))
+  let (j : _) : Module (R.obj j) (F.val.obj (op (K.obj j).unop.obj)) := (F.val.obj _).isModule
+  have hfinal : ∀ (j : _) (a : R.obj j) (b : F.val.obj (op (K.obj j).unop.obj)),
+      moduleStalkLargeGerm p O F (K.obj j).unop.obj (K.obj j).unop.val (a • b) =
+        p.toPresheafFiber (K.obj j).unop.obj (K.obj j).unop.val O.obj a •
+          moduleStalkLargeGerm p O F (K.obj j).unop.obj (K.obj j).unop.val b := by
     intro j a b
     rw [heM, heM]
-    show colimit.ι M j (ULift.up (a • b)) =
-      eR.inv (p.toPresheafFiber (K.obj j).unop.1 (K.obj j).unop.2 O.obj a) •
+    change colimit.ι M j (ULift.up (a • b)) =
+      eR.inv (p.toPresheafFiber (K.obj j).unop.obj (K.obj j).unop.val O.obj a) •
         colimit.ι M j (ULift.up b)
     rw [heR]
     exact IsColimit.ι_smul R M (fun f c d => H f c d) (colimit.isColimit R)
       (colimit.isColimit M) j a (ULift.up b)
   obtain ⟨A⟩ := (inferInstance : Nonempty (StructuredArrow (op (p.fiber.elementsMk U x)) K))
-  have hgy : p.fiber.map A.hom.unop.1 (K.obj A.right).unop.2 = x := A.hom.unop.2
+  have hgy : p.fiber.map A.hom.unop.hom (K.obj A.right).unop.val = x := A.hom.unop.map_val
   have hw : ∀ (b : F.val.obj (op U)),
-      moduleStalkLargeGerm p O F (K.obj A.right).unop.1 (K.obj A.right).unop.2
-          (F.val.map A.hom.unop.1.op b) = moduleStalkLargeGerm p O F U x b := fun b =>
-    (moduleStalkLargeGerm_w p O F A.hom.unop.1 (K.obj A.right).unop.2 b).trans
+      moduleStalkLargeGerm p O F (K.obj A.right).unop.obj (K.obj A.right).unop.val
+          (F.val.map A.hom.unop.hom.op b) = moduleStalkLargeGerm p O F U x b := fun b =>
+    (moduleStalkLargeGerm_w p O F A.hom.unop.hom (K.obj A.right).unop.val b).trans
       (congrArg (fun z => moduleStalkLargeGerm p O F U z b) hgy)
-  have hr : p.toPresheafFiber (K.obj A.right).unop.1 (K.obj A.right).unop.2 O.obj
-        ((commRingSheafToRingSheaf O).obj.map A.hom.unop.1.op r) =
+  have hr : p.toPresheafFiber (K.obj A.right).unop.obj (K.obj A.right).unop.val O.obj
+        ((commRingSheafToRingSheaf O).obj.map A.hom.unop.hom.op r) =
       p.toPresheafFiber U x O.obj r :=
-    (p.toPresheafFiber_w_apply A.hom.unop.1 (K.obj A.right).unop.2 O.obj r).trans
+    (p.toPresheafFiber_w_apply A.hom.unop.hom (K.obj A.right).unop.val O.obj r).trans
       (congrArg (fun z => p.toPresheafFiber U z O.obj r) hgy)
   calc moduleStalkLargeGerm p O F U x (r • s)
-      = moduleStalkLargeGerm p O F (K.obj A.right).unop.1 (K.obj A.right).unop.2
-          (F.val.map A.hom.unop.1.op (r • s)) := (hw (r • s)).symm
-    _ = moduleStalkLargeGerm p O F (K.obj A.right).unop.1 (K.obj A.right).unop.2
-          ((commRingSheafToRingSheaf O).obj.map A.hom.unop.1.op r •
-            F.val.map A.hom.unop.1.op s) :=
-          congrArg (moduleStalkLargeGerm p O F (K.obj A.right).unop.1 (K.obj A.right).unop.2)
-            (F.val.map_smul A.hom.unop.1.op r s)
-    _ = p.toPresheafFiber (K.obj A.right).unop.1 (K.obj A.right).unop.2 O.obj
-            ((commRingSheafToRingSheaf O).obj.map A.hom.unop.1.op r) •
-          moduleStalkLargeGerm p O F (K.obj A.right).unop.1 (K.obj A.right).unop.2
-            (F.val.map A.hom.unop.1.op s) := hfinal A.right _ _
+      = moduleStalkLargeGerm p O F (K.obj A.right).unop.obj (K.obj A.right).unop.val
+          (F.val.map A.hom.unop.hom.op (r • s)) := (hw (r • s)).symm
+    _ = moduleStalkLargeGerm p O F (K.obj A.right).unop.obj (K.obj A.right).unop.val
+          ((commRingSheafToRingSheaf O).obj.map A.hom.unop.hom.op r •
+            F.val.map A.hom.unop.hom.op s) :=
+          congrArg (moduleStalkLargeGerm p O F (K.obj A.right).unop.obj (K.obj A.right).unop.val)
+            (F.val.map_smul A.hom.unop.hom.op r s)
+    _ = p.toPresheafFiber (K.obj A.right).unop.obj (K.obj A.right).unop.val O.obj
+            ((commRingSheafToRingSheaf O).obj.map A.hom.unop.hom.op r) •
+          moduleStalkLargeGerm p O F (K.obj A.right).unop.obj (K.obj A.right).unop.val
+            (F.val.map A.hom.unop.hom.op s) := hfinal A.right _ _
     _ = p.toPresheafFiber U x O.obj r • moduleStalkLargeGerm p O F U x s := by
           rw [hr, hw]
 
@@ -255,24 +256,24 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 section Germs
 
-variable (X : AlgebraicSpaces B S hS) (x : GeometricPoint B S hS X.1)
-  (F : Modules.{u, m} B S hS X.1 X.2)
+variable (X : AlgebraicSpaces B S hS) (x : GeometricPoint B S hS X.obj)
+  (F : Modules.{u, m} B S hS X.obj X.property)
 
 /-! ### Germs in the stalk at a geometric point of an algebraic space -/
 
 /-- The extension of scalars along `AlgebraicGeometry.Space.pointStalkRingEquiv` defining the
 geometric module stalk, as an isomorphism of the underlying additive groups. -/
 noncomputable def geometricModuleStalkAddEquiv :
-    Stacks.moduleStalkLarge (etaleSitePoint B S hS X.1 x X.2)
+    Stacks.moduleStalkLarge (etaleSitePoint B S hS X.obj x X.property)
         (smallEtaleRingedTopos B S hS X).O F ≃+ geometricModuleStalk B S hS X x F :=
   ModuleCat.extendScalarsRingEquivAddEquiv (pointStalkRingEquiv B S hS X x) _
 
 /-- The additive comparison with the stalk before the extension of scalars is semilinear along
 `AlgebraicGeometry.Space.pointStalkRingEquiv`. -/
 theorem geometricModuleStalkAddEquiv_smul
-    (r : ((etaleSitePoint B S hS X.1 x X.2).presheafFiber (A := CommRingCat.{u})).obj
+    (r : ((etaleSitePoint B S hS X.obj x X.property).presheafFiber (A := CommRingCat.{u})).obj
       (smallEtaleRingedTopos B S hS X).O.obj)
-    (z : Stacks.moduleStalkLarge (etaleSitePoint B S hS X.1 x X.2)
+    (z : Stacks.moduleStalkLarge (etaleSitePoint B S hS X.obj x X.property)
       (smallEtaleRingedTopos B S hS X).O F) :
     geometricModuleStalkAddEquiv B S hS X x F (r • z) =
       pointStalkRingEquiv B S hS X x r • geometricModuleStalkAddEquiv B S hS X x F z :=
@@ -283,7 +284,7 @@ point `x̄`: a section of `F` over the chart of `N` is sent to its germ in the g
 noncomputable def geometricModuleStalkGerm (N : SmallEtaleNeighborhood x) :
     F.val.obj (Opposite.op N.chart) →+ geometricModuleStalk B S hS X x F :=
   (geometricModuleStalkAddEquiv B S hS X x F).toAddMonoidHom.comp
-    (Stacks.moduleStalkLargeGerm (etaleSitePoint B S hS X.1 x X.2)
+    (Stacks.moduleStalkLargeGerm (etaleSitePoint B S hS X.obj x X.property)
       (smallEtaleRingedTopos B S hS X).O F N.chart ⟨N.point, N.point_comp⟩)
 
 /-- The geometric germ of a section is its germ in the stalk before the extension of scalars,
@@ -292,21 +293,22 @@ theorem geometricModuleStalkGerm_apply (N : SmallEtaleNeighborhood x)
     (s : F.val.obj (Opposite.op N.chart)) :
     geometricModuleStalkGerm B S hS X x F N s =
       geometricModuleStalkAddEquiv B S hS X x F
-        (Stacks.moduleStalkLargeGerm (etaleSitePoint B S hS X.1 x X.2)
+        (Stacks.moduleStalkLargeGerm (etaleSitePoint B S hS X.obj x X.property)
           (smallEtaleRingedTopos B S hS X).O F N.chart ⟨N.point, N.point_comp⟩ s) :=
   rfl
 
 /-- The germ of `r • s` is the germ of the regular function `r` acting on the germ of `s`: the
 germ map is semilinear along `AlgebraicGeometry.Space.etaleLocalRingGerm`. -/
 theorem geometricModuleStalkGerm_smul (N : SmallEtaleNeighborhood x)
-    (r : ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).obj.obj
+    (r : ((Stacks.SheafOfModules.Tensor.ringSheaf
+        (smallEtaleRingedSite B S hS X.obj X.property).O)).obj.obj
       (Opposite.op N.chart))
     (s : F.val.obj (Opposite.op N.chart)) :
     geometricModuleStalkGerm B S hS X x F N (r • s) =
-      etaleLocalRingGerm B S hS X.1 x (Opposite.op N) r •
+      etaleLocalRingGerm B S hS X.obj x (Opposite.op N) r •
         geometricModuleStalkGerm B S hS X x F N s := by
   refine ((congrArg (geometricModuleStalkAddEquiv B S hS X x F)
-      (Stacks.moduleStalkLargeGerm_smul (etaleSitePoint B S hS X.1 x X.2)
+      (Stacks.moduleStalkLargeGerm_smul (etaleSitePoint B S hS X.obj x X.property)
         (smallEtaleRingedTopos B S hS X).O F N.chart ⟨N.point, N.point_comp⟩ r s)).trans
     (geometricModuleStalkAddEquiv_smul B S hS X x F _ _)).trans ?_
   exact congrArg (fun c => c • geometricModuleStalkGerm B S hS X x F N s)
@@ -318,9 +320,9 @@ theorem geometricModuleStalkGerm_map {N M : SmallEtaleNeighborhood x} (f : M ⟶
     geometricModuleStalkGerm B S hS X x F M (F.val.map f.hom.op s) =
       geometricModuleStalkGerm B S hS X x F N s :=
   congrArg (geometricModuleStalkAddEquiv B S hS X x F)
-    ((Stacks.moduleStalkLargeGerm_w (etaleSitePoint B S hS X.1 x X.2)
+    ((Stacks.moduleStalkLargeGerm_w (etaleSitePoint B S hS X.obj x X.property)
       (smallEtaleRingedTopos B S hS X).O F f.hom ⟨M.point, M.point_comp⟩ s).trans
-      (congrArg (fun z => Stacks.moduleStalkLargeGerm (etaleSitePoint B S hS X.1 x X.2)
+      (congrArg (fun z => Stacks.moduleStalkLargeGerm (etaleSitePoint B S hS X.obj x X.property)
         (smallEtaleRingedTopos B S hS X).O F N.chart z s) (Subtype.ext f.point_comp)))
 
 /-- Every element of the geometric stalk is the germ of a section over some small étale
@@ -329,9 +331,9 @@ theorem geometricModuleStalkGerm_jointly_surjective (z : geometricModuleStalk B 
     ∃ (N : SmallEtaleNeighborhood x) (s : F.val.obj (Opposite.op N.chart)),
       geometricModuleStalkGerm B S hS X x F N s = z := by
   obtain ⟨V, y, s, hs⟩ := Stacks.moduleStalkLargeGerm_jointly_surjective
-    (etaleSitePoint B S hS X.1 x X.2) (smallEtaleRingedTopos B S hS X).O F
+    (etaleSitePoint B S hS X.obj x X.property) (smallEtaleRingedTopos B S hS X).O F
     ((geometricModuleStalkAddEquiv B S hS X x F).symm z)
-  exact ⟨⟨V, y.1, y.2⟩, s, (congrArg (geometricModuleStalkAddEquiv B S hS X x F) hs).trans
+  exact ⟨⟨V, y.val, y.property⟩, s, (congrArg (geometricModuleStalkAddEquiv B S hS X x F) hs).trans
     ((geometricModuleStalkAddEquiv B S hS X x F).apply_symm_apply z)⟩
 
 /-- Two sections over the same neighbourhood have the same germ exactly when they agree after
@@ -342,11 +344,11 @@ theorem geometricModuleStalkGerm_eq_iff (N : SmallEtaleNeighborhood x)
       ∃ (M : SmallEtaleNeighborhood x) (f : M ⟶ N),
         F.val.map f.hom.op s = F.val.map f.hom.op t := by
   refine Iff.trans (geometricModuleStalkAddEquiv B S hS X x F).injective.eq_iff
-    ((Stacks.moduleStalkLargeGerm_eq_iff (etaleSitePoint B S hS X.1 x X.2)
+    ((Stacks.moduleStalkLargeGerm_eq_iff (etaleSitePoint B S hS X.obj x X.property)
       (smallEtaleRingedTopos B S hS X).O F N.chart ⟨N.point, N.point_comp⟩ s t).trans ?_)
   constructor
   · rintro ⟨V, f, y, hy, heq⟩
-    exact ⟨⟨V, y.1, y.2⟩, ⟨f, congrArg Subtype.val hy⟩, heq⟩
+    exact ⟨⟨V, y.val, y.property⟩, ⟨f, congrArg Subtype.val hy⟩, heq⟩
   · rintro ⟨M, f, heq⟩
     exact ⟨M.chart, f.hom, ⟨M.point, M.point_comp⟩, Subtype.ext f.point_comp, heq⟩
 
@@ -378,7 +380,7 @@ end Germs
 section EtalePullback
 
 variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
-  (y : GeometricPoint B S hS X.1) (G : Modules.{u, m} B S hS Y.1 Y.2)
+  (y : GeometricPoint B S hS X.obj) (G : Modules.{u, m} B S hS Y.obj Y.property)
   (N : SmallEtaleNeighborhood y)
 
 /-- Two sections of an étale pullback have the same germ at a geometric point of the source
@@ -393,9 +395,9 @@ theorem geometricModuleStalkGerm_etaleModulePullback_eq_iff
         geometricModuleStalkGerm B S hS Y (geometricPointMap f.hom y) G
           ((SmallEtaleNeighborhood.postcomp B S hS f hf y).obj N) t := by
   let : IsCofiltered (SmallEtaleNeighborhood y) :=
-    isCofiltered_smallEtaleNeighborhood B S hS X.1 X.2 y
+    isCofiltered_smallEtaleNeighborhood B S hS X.obj X.property y
   let : IsCofiltered (SmallEtaleNeighborhood (geometricPointMap f.hom y)) :=
-    isCofiltered_smallEtaleNeighborhood B S hS Y.1 Y.2 (geometricPointMap f.hom y)
+    isCofiltered_smallEtaleNeighborhood B S hS Y.obj Y.property (geometricPointMap f.hom y)
   let T := (SmallEtaleNeighborhood.postcomp B S hS f hf y).op
   let D := SmallEtaleNeighborhood.sections (x := geometricPointMap f.hom y)
     (G.val.presheaf ⋙ forget AddCommGrpCat.{m})

@@ -103,9 +103,8 @@ universe u
 
 namespace Stacks.GradedRing
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
+attribute [local implicit_reducible] AlgebraicGeometry.Proj
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable {R A B T : Type u} [CommRing R] [CommRing A] [CommRing B] [CommRing T]
   [Algebra R A] [Algebra R B] [Algebra R T]

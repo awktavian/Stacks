@@ -96,12 +96,12 @@ variable {𝒜 : Type*} [Category 𝒜] [Abelian 𝒜] {X Y : TopCat.{u}} (f : X
 /-- The morphism of δ-functors `Hⁿ(V, ΨY -) ⟶ Hⁿ(U, ΨX -)`: pull back along `f`, restrict to `U`,
 and apply `θ : f⁻¹ ∘ ΨY ⟶ ΨX`. -/
 def pullbackDelta :
-    ModuleSheafCohomology.extDeltaFunctor ΨY (freeOfOpen V) ⟶
-      ModuleSheafCohomology.extDeltaFunctor ΨX (freeOfOpen U) :=
-  ModuleSheafCohomology.extMapExactHom ΨY (sheafPullback f) (freeOfOpen V) ≫
+    ModuleSheafCohomology.extDeltaFunctor ΨY (freeOfOpen.{u} V) ⟶
+      ModuleSheafCohomology.extDeltaFunctor ΨX (freeOfOpen.{u} U) :=
+  ModuleSheafCohomology.extMapExactHom ΨY (sheafPullback f) (freeOfOpen.{u} V) ≫
     ModuleSheafCohomology.extDeltaFunctorPrecomp (ΨY ⋙ sheafPullback f)
       (freeOfOpenPullbackMap f V U h) ≫
-    ModuleSheafCohomology.extNatTransHom θ (freeOfOpen U)
+    ModuleSheafCohomology.extNatTransHom θ (freeOfOpen.{u} U)
 
 /-- The components of `pullbackDelta` are the `Ext`-side maps of the adjoints of `θ`. -/
 theorem pullbackDelta_app_app (n : ℕ) (A : 𝒜) :
@@ -134,13 +134,13 @@ variable (c₀ : Cone D.F) (A : D.AbelianSystem)
 /-- The space underlying the vertex of `c₀`, carrying the sheaf `colimⱼ pⱼ⁻¹𝒜ⱼ`. -/
 abbrev vertexSpace : SheafedSpace.{_, _, u} AddCommGrpCat.{u} :=
   SheafedSpaceLimit.reseat (A.cone c₀) ((vertexFunctor c₀).obj A).presheaf
-    ((vertexFunctor c₀).obj A).2
+    ((vertexFunctor c₀).obj A).property
 
 /-- The identification of `vertexSpace` with the vertex of the germ-model limiting cone: the
 identity on spaces, and `vertexFunctorObjIsoConePtSheaf` on sheaves. -/
 def vertexSpaceHom : A.vertexSpace c₀ ⟶ (A.cone c₀).pt :=
   SheafedSpaceLimit.over (A.cone c₀) ((vertexFunctor c₀).obj A).presheaf
-    ((vertexFunctor c₀).obj A).2 (A.vertexFunctorObjIsoConePtSheaf c₀).inv.hom
+    ((vertexFunctor c₀).obj A).property (A.vertexFunctorObjIsoConePtSheaf c₀).inv.hom
 
 /-- `vertexSpaceHom` is an isomorphism of abelian sheafed spaces. -/
 instance : IsIso (A.vertexSpaceHom c₀) := by
@@ -183,7 +183,7 @@ theorem pull_vertexSpaceHom (k : J) :
 sheaves. -/
 abbrev vertexLeg (k : J) : A.vertexSpace c₀ ⟶ A.E.obj k :=
   SheafedSpaceLimit.leg (A.cone c₀) ((vertexFunctor c₀).obj A).presheaf
-    ((vertexFunctor c₀).obj A).2 k (A.vertexLegMap c₀ k).hom
+    ((vertexFunctor c₀).obj A).property k (A.vertexLegMap c₀ k).hom
 
 /-- The legs of the vertex cone factor through the germ-model cone. -/
 theorem vertexSpaceHom_comp_π (k : J) :
@@ -227,7 +227,7 @@ theorem stageOpen_le {B B' : Over i} (b : B' ⟶ B) :
 /-- The stage-side δ-functor at `B : Over i`: `𝒜 ↦ Hⁿ(f_B⁻¹ U, 𝒜_B)`. -/
 abbrev stageExtDelta (B : Over i) :
     CategoryTheory.DeltaFunctor D.AbelianSystem AddCommGrpCat.{u} :=
-  ModuleSheafCohomology.extDeltaFunctor (evSite D B.left) (freeOfOpen (stageOpen U B))
+  ModuleSheafCohomology.extDeltaFunctor (evSite D B.left) (freeOfOpen.{u} (stageOpen U B))
 
 /-- The `f_a`-map of a system, at the site spelling of the categories of abelian sheaves. -/
 abbrev pushSite (A : D.AbelianSystem) {j k : J} (a : j ⟶ k) :
@@ -324,7 +324,7 @@ theorem vertexOpen_le (B : Over i) :
 /-- The limit side of the comparison of Stacks 0A37, as a δ-functor on systems:
 `𝒜 ↦ Hⁿ(pᵢ⁻¹ U, colimⱼ pⱼ⁻¹𝒜ⱼ)`. -/
 abbrev vertexExtDelta : CategoryTheory.DeltaFunctor D.AbelianSystem AddCommGrpCat.{u} :=
-  ModuleSheafCohomology.extDeltaFunctor (vertexSite c₀) (freeOfOpen (vertexOpen c₀ U))
+  ModuleSheafCohomology.extDeltaFunctor (vertexSite c₀) (freeOfOpen.{u} (vertexOpen c₀ U))
 
 /-- The colimit inclusions `p_B⁻¹ 𝒜_B ⟶ colimⱼ pⱼ⁻¹𝒜ⱼ`, natural in the system. -/
 def stageLegTheta (B : Over i) :

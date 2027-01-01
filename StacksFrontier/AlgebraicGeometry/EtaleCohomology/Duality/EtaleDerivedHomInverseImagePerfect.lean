@@ -61,6 +61,10 @@ The statements consume `Stacks.EtaleCohomology.etaleDerivedHom`, defined in the 
 * [Stacks Project, Tag 0FPU](https://stacks.math.columbia.edu/tag/0FPU)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory AlgebraicGeometry

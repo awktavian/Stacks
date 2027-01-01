@@ -65,7 +65,7 @@ image. -/
 public theorem genericPoint_ofComponent_image_eq {X U : Scheme.{u}} (f : U ⟶ X)
     (T' : irreducibleComponents U) (T : irreducibleComponents X)
     (hT : closure (f.base '' (T' : Set U)) = (T : Set X)) :
-    f.base (genericPoints.ofComponent T').1 = (genericPoints.ofComponent T).1 :=
+    f.base (genericPoints.ofComponent T').val = (genericPoints.ofComponent T).val :=
   IsGenericPoint.eq
     (((genericPoints.isGenericPoint_ofComponent T').image f.continuous).trans hT)
     (genericPoints.isGenericPoint_ofComponent T)
@@ -75,31 +75,31 @@ Noetherian schemes and a generic point `ξ` of an irreducible component of `U`, 
 `X` at `f ξ` and the local ring of `U` at `ξ` have the same length over themselves. -/
 public theorem length_stalk_eq_length_stalk_of_smooth {X U : Scheme.{u}} (f : U ⟶ X) [Smooth f]
     [IsLocallyNoetherian X] (ξ : genericPoints U) :
-    Module.length (X.presheaf.stalk (f.base ξ.1)) (X.presheaf.stalk (f.base ξ.1)) =
-      Module.length (U.presheaf.stalk ξ.1) (U.presheaf.stalk ξ.1) := by
+    Module.length (X.presheaf.stalk (f.base ξ.val)) (X.presheaf.stalk (f.base ξ.val)) =
+      Module.length (U.presheaf.stalk ξ.val) (U.presheaf.stalk ξ.val) := by
   have : IsLocallyNoetherian U := LocallyOfFiniteType.isLocallyNoetherian f
-  let A : Type u := X.presheaf.stalk (f.base ξ.1)
-  let B : Type u := U.presheaf.stalk ξ.1
-  let φ : A →+* B := (f.stalkMap ξ.1).hom
+  let A : Type u := X.presheaf.stalk (f.base ξ.val)
+  let B : Type u := U.presheaf.stalk ξ.val
+  let φ : A →+* B := (f.stalkMap ξ.val).hom
   let : Algebra A B := φ.toAlgebra
   have : IsLocalHom (algebraMap A B) := (inferInstance : IsLocalHom φ)
-  have : Module.Flat A B := AlgebraicGeometry.Flat.stalkMap f ξ.1
+  have : Module.Flat A B := AlgebraicGeometry.Flat.stalkMap f ξ.val
   have : IsArtinianRing B := generic_stalk_artinian ξ
   -- The fibre of `f` over `f ξ` is smooth over a field, hence reduced.
-  have : Smooth (f.fiberToSpecResidueField (f.base ξ.1)) :=
+  have : Smooth (f.fiberToSpecResidueField (f.base ξ.val)) :=
     MorphismProperty.of_isPullback (P := @Smooth) (IsPullback.of_hasPullback _ _) inferInstance
-  have : GeometricallyReduced (f.fiberToSpecResidueField (f.base ξ.1)) :=
+  have : GeometricallyReduced (f.fiberToSpecResidueField (f.base ξ.val)) :=
     geometricallyReduced_of_smooth _
-  have : IsReduced (f.fiber (f.base ξ.1)) :=
+  have : IsReduced (f.fiber (f.base ξ.val)) :=
     GeometricallyReduced.isReduced_of_flat_of_isLocallyNoetherian
-      (f.fiberToSpecResidueField (f.base ξ.1))
+      (f.fiberToSpecResidueField (f.base ξ.val))
   -- Hence `B / 𝔪_A B`, the local ring of that fibre at `ξ`, is a reduced artinian local ring.
   have : Nontrivial (B ⧸ extendedMaximalIdeal A B) :=
     Ideal.Quotient.nontrivial_iff.mpr (IsLocalRing.map_maximalIdeal_lt_top φ).ne
   have : IsLocalRing (B ⧸ extendedMaximalIdeal A B) :=
     IsLocalRing.of_surjective' _ Ideal.Quotient.mk_surjective
   have : _root_.IsReduced (B ⧸ extendedMaximalIdeal A B) :=
-    isReduced_of_ringEquiv (quotientStalkEquivFiberStalk f ξ.1) inferInstance
+    isReduced_of_ringEquiv (quotientStalkEquivFiberStalk f ξ.val) inferInstance
   let : Field (B ⧸ extendedMaximalIdeal A B) :=
     (IsArtinianRing.isField_of_isReduced_of_isLocalRing _).toField
   have hfactor : Module.length B (B ⧸ extendedMaximalIdeal A B) = 1 := by

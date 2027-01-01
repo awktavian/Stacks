@@ -66,14 +66,14 @@ namespace AlgebraicGeometry
 public instance smallSiteInSchemesOver_full (B : BigZariskiSite.{u}) (X : B.Schemes) :
     (smallSiteInSchemesOver B X).Full := by
   let : (Over.post (X := X) B.inclusion).Full := inferInstance
-  change (SmallZariski.inclusion B X.1 X.property ⋙ Over.post B.inclusion).Full
+  change (SmallZariski.inclusion B X.obj X.property ⋙ Over.post B.inclusion).Full
   infer_instance
 
 /-- The inclusion of the small Zariski site of `X` into the schemes over `X` is faithful. -/
 public instance smallSiteInSchemesOver_faithful (B : BigZariskiSite.{u}) (X : B.Schemes) :
     (smallSiteInSchemesOver B X).Faithful := by
   let : (Over.post (X := X) B.inclusion).Faithful := inferInstance
-  change (SmallZariski.inclusion B X.1 X.property ⋙ Over.post B.inclusion).Faithful
+  change (SmallZariski.inclusion B X.obj X.property ⋙ Over.post B.inclusion).Faithful
   infer_instance
 
 /-- The comparison of successive small Zariski base changes with base change along the
@@ -101,11 +101,11 @@ public def smallZariskiBaseChange_compIso (B : BigZariskiSite.{u}) {X Y Z : B.Sc
 /-- Small Zariski base change along `f` carries the final object `Y / Y` to a final object. -/
 public def smallZariskiBaseChange_finalIsTerminal (B : BigZariskiSite.{u}) {X Y : B.Schemes}
     (f : X ⟶ Y) :
-    IsTerminal ((smallZariskiBaseChange B f).obj (SmallZariski.final B Y.1 Y.property)) := by
+    IsTerminal ((smallZariskiBaseChange B f).obj (SmallZariski.final B Y.obj Y.property)) := by
   apply IsTerminal.isTerminalOfObj (smallSiteInSchemesOver B X)
   have h : IsTerminal ((smallSiteInSchemesOver B Y).obj
-      (SmallZariski.final B Y.1 Y.property)) := by
-    change IsTerminal (Over.mk (𝟙 Y.1))
+      (SmallZariski.final B Y.obj Y.property)) := by
+    change IsTerminal (Over.mk (𝟙 Y.obj))
     exact Over.mkIdTerminal
   exact (h.isTerminalObj (Over.pullback (B.inclusion.map f)) _).ofIso
     ((smallZariskiBaseChangeIso B f).symm.app _)
@@ -113,25 +113,25 @@ public def smallZariskiBaseChange_finalIsTerminal (B : BigZariskiSite.{u}) {X Y 
 /-- Restrict global sections of a small Zariski pullback along `Y ⟶ X` over `S`, using the
 adjunction unit and the canonical composition of base changes. -/
 public def zariskiPullbackSectionsRestriction (B : BigZariskiSite.{u}) (S : B.Schemes)
-    {X Y : BigZariskiOver B S.1 S.property} (g : Y ⟶ X)
-    (F : Sheaf (SmallZariski.topology B S.1 S.property) (Type (u + 1))) :
-    (Sheaf.Γ (SmallZariski.topology B X.left.1 X.left.property) (Type (u + 1))).obj
+    {X Y : BigZariskiOver B S.obj S.property} (g : Y ⟶ X)
+    (F : Sheaf (SmallZariski.topology B S.obj S.property) (Type (u + 1))) :
+    (Sheaf.Γ (SmallZariski.topology B X.left.obj X.left.property) (Type (u + 1))).obj
       (((smallZariskiBaseChange B X.hom).sheafPullback (Type (u + 1))
-        (SmallZariski.topology B S.1 S.property)
-        (SmallZariski.topology B X.left.1 X.left.property)).obj F) ⟶
-    (Sheaf.Γ (SmallZariski.topology B Y.left.1 Y.left.property) (Type (u + 1))).obj
+        (SmallZariski.topology B S.obj S.property)
+        (SmallZariski.topology B X.left.obj X.left.property)).obj F) ⟶
+    (Sheaf.Γ (SmallZariski.topology B Y.left.obj Y.left.property) (Type (u + 1))).obj
       (((smallZariskiBaseChange B Y.hom).sheafPullback (Type (u + 1))
-        (SmallZariski.topology B S.1 S.property)
-        (SmallZariski.topology B Y.left.1 Y.left.property)).obj F) :=
+        (SmallZariski.topology B S.obj S.property)
+        (SmallZariski.topology B Y.left.obj Y.left.property)).obj F) :=
   sheafPullbackSectionsRestriction
-    (SmallZariski.topology B S.1 S.property)
-    (SmallZariski.topology B X.left.1 X.left.property)
-    (SmallZariski.topology B Y.left.1 Y.left.property)
+    (SmallZariski.topology B S.obj S.property)
+    (SmallZariski.topology B X.left.obj X.left.property)
+    (SmallZariski.topology B Y.left.obj Y.left.property)
     (smallZariskiBaseChange B X.hom) (smallZariskiBaseChange B g.left)
     (smallZariskiBaseChange B Y.hom)
     (smallZariskiBaseChange_compIso B g.left X.hom ≪≫
       eqToIso (congrArg (smallZariskiBaseChange B) (Over.w g)))
-    (SmallZariski.finalIsTerminal B X.left.1 X.left.property)
+    (SmallZariski.finalIsTerminal B X.left.obj X.left.property)
     (smallZariskiBaseChange_finalIsTerminal B g.left) F
 
 section Geometry
@@ -140,8 +140,8 @@ variable (B : BigZariskiSite.{u}) {S T : B.Schemes} (f : T ⟶ S)
 
 /-- Any two morphisms from an object of the big Zariski slice of `S` to an open subscheme of
 `S` agree, since the structure morphism of an open subscheme is a monomorphism. -/
-public lemma zariskiOverHom_ext {X : BigZariskiOver B S.1 S.property}
-    {U : SmallZariski B S.1 S.property} (p q : X ⟶ U.obj) : p = q := by
+public lemma zariskiOverHom_ext {X : BigZariskiOver B S.obj S.property}
+    {U : SmallZariski B S.obj S.property} (p q : X ⟶ U.obj) : p = q := by
   apply (Over.post B.inclusion).map_injective
   apply Over.OverMorphism.ext
   have : IsOpenImmersion (B.inclusion.map U.obj.hom) := U.property
@@ -150,14 +150,14 @@ public lemma zariskiOverHom_ext {X : BigZariskiOver B S.1 S.property}
     (Over.w ((Over.post B.inclusion).map q)).symm
 
 /-- Any two morphisms of open subschemes of `S` agree. -/
-public lemma zariskiSmallHom_ext {U V : SmallZariski B S.1 S.property} (p q : U ⟶ V) : p = q :=
-  (SmallZariski.inclusion B S.1 S.property).map_injective (zariskiOverHom_ext B _ _)
+public lemma zariskiSmallHom_ext {U V : SmallZariski B S.obj S.property} (p q : U ⟶ V) : p = q :=
+  (SmallZariski.inclusion B S.obj S.property).map_injective (zariskiOverHom_ext B _ _)
 
 /-- The counit comparing an open subscheme `U` of `S` with the image under `i_f` of its base
 change along `f : T ⟶ S`. -/
 public def zariskiCounit :
     smallZariskiBaseChange B f ⋙ smallZariskiToBigZariskiFunctor B T S f ⟶
-      SmallZariski.inclusion B S.1 S.property where
+      SmallZariski.inclusion B S.obj S.property where
   app U := (Over.post B.inclusion).preimage
     ((Over.map (B.inclusion.map f)).map ((smallZariskiBaseChangeIso B f).hom.app U) ≫
       (Over.mapPullbackAdj (B.inclusion.map f)).counit.app ((smallSiteInSchemesOver B S).obj U))
@@ -165,7 +165,7 @@ public def zariskiCounit :
 
 /-- Each component of `AlgebraicGeometry.zariskiCounit` is initial among the structured arrows
 over `i_f`: that is the universal property of the fibre product. -/
-public def zariskiCounitInitial (U : SmallZariski B S.1 S.property) :
+public def zariskiCounitInitial (U : SmallZariski B S.obj S.property) :
     IsInitial (StructuredArrow.mk
       (T := (smallZariskiToBigZariskiFunctor B T S f).op)
       ((zariskiCounit B f).app U).op) := by
@@ -203,7 +203,7 @@ public def zariskiTransition {R : B.Schemes} (g : R ⟶ T) (h : R ⟶ S) (w : g 
 /-- `AlgebraicGeometry.zariskiTransition` is compatible with the counits and with the
 composition comparison of base changes. -/
 public lemma zariskiCounit_comp {R : B.Schemes} (g : R ⟶ T) (h : R ⟶ S) (w : g ≫ f = h)
-    (U : SmallZariski B S.1 S.property) :
+    (U : SmallZariski B S.obj S.property) :
     (zariskiTransition B f g h w).app ((smallZariskiBaseChange B f).obj U) ≫
         (zariskiCounit B f).app U =
       (smallZariskiToBigZariskiFunctor B R S h).map
@@ -217,22 +217,22 @@ end Geometry
 /-- The transition at the final object recovers the structure morphism `g : Y ⟶ X` of the big
 Zariski slice of `S`. -/
 public lemma zariskiTransition_final (B : BigZariskiSite.{u}) (S : B.Schemes)
-    {X Y : BigZariskiOver B S.1 S.property} (g : Y ⟶ X) :
+    {X Y : BigZariskiOver B S.obj S.property} (g : Y ⟶ X) :
     (smallZariskiToBigZariskiFunctor B Y.left S Y.hom).map
         ((smallZariskiBaseChange_finalIsTerminal B g.left).from
-          (SmallZariski.final B Y.left.1 Y.left.property)) ≫
+          (SmallZariski.final B Y.left.obj Y.left.property)) ≫
       (zariskiTransition B X.hom g.left Y.hom (Over.w g)).app
-        (SmallZariski.final B X.left.1 X.left.property) = g := by
+        (SmallZariski.final B X.left.obj X.left.property) = g := by
   apply Over.OverMorphism.ext
-  let U := SmallZariski.final B X.left.1 X.left.property
+  let U := SmallZariski.final B X.left.obj X.left.property
   let k := (smallZariskiBaseChange_finalIsTerminal B g.left).from
-    (SmallZariski.final B Y.left.1 Y.left.property)
+    (SmallZariski.final B Y.left.obj Y.left.property)
   have hv := Over.w ((zariskiCounit B g.left).app U)
   have hk := Over.w k.hom
   change ((zariskiCounit B g.left).app U).left ≫ 𝟙 X.left =
     ((smallZariskiBaseChange B g.left).obj U).obj.hom ≫ g.left at hv
   change k.hom.left ≫ ((smallZariskiBaseChange B g.left).obj U).obj.hom = 𝟙 Y.left at hk
-  show k.hom.left ≫ ((zariskiCounit B g.left).app U).left = g.left
+  change k.hom.left ≫ ((zariskiCounit B g.left).app U).left = g.left
   have hv' : ((zariskiCounit B g.left).app U).left =
       ((smallZariskiBaseChange B g.left).obj U).obj.hom ≫ g.left :=
     (Category.comp_id _).symm.trans hv
@@ -243,72 +243,72 @@ public lemma zariskiTransition_final (B : BigZariskiSite.{u}) (S : B.Schemes)
 /-- The small Zariski pullback along `f : X ⟶ S` is the inverse image along `π_S` followed by
 the direct image along `i_f`. -/
 public def zariskiSmallPullbackIso (B : BigZariskiSite.{u}) (S : B.Schemes)
-    (X : BigZariskiOver B S.1 S.property) :
+    (X : BigZariskiOver B S.obj S.property) :
     (smallZariskiBaseChange B X.hom).sheafPullback (Type (u + 1))
-        (SmallZariski.topology B S.1 S.property)
-        (SmallZariski.topology B X.left.1 X.left.property) ≅
+        (SmallZariski.topology B S.obj S.property)
+        (SmallZariski.topology B X.left.obj X.left.property) ≅
       (smallZariskiProjection B S).inverseImage ⋙
         (smallZariskiToBigZariskiFunctor B X.left S X.hom).sheafPushforwardContinuous
-          (Type (u + 1)) (SmallZariski.topology B X.left.1 X.left.property)
-          (BigZariskiOver.topology B S.1 S.property) :=
+          (Type (u + 1)) (SmallZariski.topology B X.left.obj X.left.property)
+          (BigZariskiOver.topology B S.obj S.property) :=
   sheafPullbackIsoOfInitial
-    (SmallZariski.topology B S.1 S.property)
-    (SmallZariski.topology B X.left.1 X.left.property)
-    (BigZariskiOver.topology B S.1 S.property)
+    (SmallZariski.topology B S.obj S.property)
+    (SmallZariski.topology B X.left.obj X.left.property)
+    (BigZariskiOver.topology B S.obj S.property)
     (smallZariskiBaseChange B X.hom)
     (smallZariskiToBigZariskiFunctor B X.left S X.hom)
-    (SmallZariski.inclusion B S.1 S.property)
+    (SmallZariski.inclusion B S.obj S.property)
     (zariskiCounit B X.hom) (smallZariskiProjection B S).inverseImage
     (smallZariskiProjection B S).adj (zariskiCounitInitial B X.hom)
 
 /-- The canonical comparison of the sections of `π_S⁻¹F` at `X` with the global sections of the
 small-site pullback of `F` to `X`. -/
 public def zariskiInverseImageSectionsComparisonAt (B : BigZariskiSite.{u}) (S : B.Schemes)
-    (X : BigZariskiOver B S.1 S.property) :
+    (X : BigZariskiOver B S.obj S.property) :
     (smallZariskiProjection B S).inverseImage ⋙
-      (sheafSections (BigZariskiOver.topology B S.1 S.property)
+      (sheafSections (BigZariskiOver.topology B S.obj S.property)
         (Type (u + 1))).obj (Opposite.op X) ≅
     (smallZariskiBaseChange B X.hom).sheafPullback
         (Type (u + 1))
-        (SmallZariski.topology B S.1 S.property)
-        (SmallZariski.topology B X.left.1 X.left.property) ⋙
-      Sheaf.Γ (SmallZariski.topology B X.left.1 X.left.property)
+        (SmallZariski.topology B S.obj S.property)
+        (SmallZariski.topology B X.left.obj X.left.property) ⋙
+      Sheaf.Γ (SmallZariski.topology B X.left.obj X.left.property)
         (Type (u + 1)) :=
   sheafPullbackSectionsIso
-    (SmallZariski.topology B S.1 S.property)
-    (SmallZariski.topology B X.left.1 X.left.property)
-    (BigZariskiOver.topology B S.1 S.property)
+    (SmallZariski.topology B S.obj S.property)
+    (SmallZariski.topology B X.left.obj X.left.property)
+    (BigZariskiOver.topology B S.obj S.property)
     (smallZariskiToBigZariskiFunctor B X.left S X.hom)
     (smallZariskiProjection B S).inverseImage _ (zariskiSmallPullbackIso B S X)
-    (SmallZariski.finalIsTerminal B X.left.1 X.left.property)
+    (SmallZariski.finalIsTerminal B X.left.obj X.left.property)
 
 /-- The section comparisons for all schemes over `S`, compatible with the canonical
 small-pullback restriction maps. The family and the compatibility are chosen together. -/
 @[stacks 09XN "pullback_formula"]
 public noncomputable def zariskiInverseImageSectionsComparison
     (B : BigZariskiSite.{u}) (S : B.Schemes) :
-    { e : ∀ X : BigZariskiOver B S.1 S.property,
+    { e : ∀ X : BigZariskiOver B S.obj S.property,
         (smallZariskiProjection B S).inverseImage ⋙
-          (sheafSections (BigZariskiOver.topology B S.1 S.property)
+          (sheafSections (BigZariskiOver.topology B S.obj S.property)
             (Type (u + 1))).obj (Opposite.op X) ≅
         (smallZariskiBaseChange B X.hom).sheafPullback
             (Type (u + 1))
-            (SmallZariski.topology B S.1 S.property)
-            (SmallZariski.topology B X.left.1 X.left.property) ⋙
-          Sheaf.Γ (SmallZariski.topology B X.left.1 X.left.property)
+            (SmallZariski.topology B S.obj S.property)
+            (SmallZariski.topology B X.left.obj X.left.property) ⋙
+          Sheaf.Γ (SmallZariski.topology B X.left.obj X.left.property)
             (Type (u + 1)) //
-      ∀ {X Y : BigZariskiOver B S.1 S.property} (g : Y ⟶ X)
-        (F : Sheaf (SmallZariski.topology B S.1 S.property) (Type (u + 1))),
+      ∀ {X Y : BigZariskiOver B S.obj S.property} (g : Y ⟶ X)
+        (F : Sheaf (SmallZariski.topology B S.obj S.property) (Type (u + 1))),
         (e X).hom.app F ≫ zariskiPullbackSectionsRestriction B S g F =
           ((smallZariskiProjection B S).inverseImage.obj F).obj.map g.op ≫
             (e Y).hom.app F } := by
   refine ⟨zariskiInverseImageSectionsComparisonAt B S, ?_⟩
   intro X Y g F
   refine sheafPullbackSectionsIso_restriction
-    (SmallZariski.topology B S.1 S.property)
-    (SmallZariski.topology B X.left.1 X.left.property)
-    (SmallZariski.topology B Y.left.1 Y.left.property)
-    (BigZariskiOver.topology B S.1 S.property)
+    (SmallZariski.topology B S.obj S.property)
+    (SmallZariski.topology B X.left.obj X.left.property)
+    (SmallZariski.topology B Y.left.obj Y.left.property)
+    (BigZariskiOver.topology B S.obj S.property)
     (smallZariskiBaseChange B X.hom) (smallZariskiBaseChange B g.left)
     (smallZariskiBaseChange B Y.hom)
     (smallZariskiToBigZariskiFunctor B X.left S X.hom)
@@ -318,39 +318,39 @@ public noncomputable def zariskiInverseImageSectionsComparison
     (smallZariskiBaseChange_compIso B g.left X.hom ≪≫
       eqToIso (congrArg (smallZariskiBaseChange B) (Over.w g)))
     (zariskiTransition B X.hom g.left Y.hom (Over.w g))
-    (SmallZariski.finalIsTerminal B X.left.1 X.left.property)
+    (SmallZariski.finalIsTerminal B X.left.obj X.left.property)
     (smallZariskiBaseChange_finalIsTerminal B g.left)
-    (SmallZariski.finalIsTerminal B Y.left.1 Y.left.property) g
+    (SmallZariski.finalIsTerminal B Y.left.obj Y.left.property) g
     (zariskiTransition_final B S g) F ?_
   exact sheafPullbackRestriction_comp
-    (SmallZariski.topology B S.1 S.property)
-    (SmallZariski.topology B X.left.1 X.left.property)
-    (SmallZariski.topology B Y.left.1 Y.left.property)
-    (BigZariskiOver.topology B S.1 S.property)
+    (SmallZariski.topology B S.obj S.property)
+    (SmallZariski.topology B X.left.obj X.left.property)
+    (SmallZariski.topology B Y.left.obj Y.left.property)
+    (BigZariskiOver.topology B S.obj S.property)
     (smallZariskiBaseChange B X.hom) (smallZariskiBaseChange B g.left)
     (smallZariskiBaseChange B Y.hom)
     (smallZariskiToBigZariskiFunctor B X.left S X.hom)
     (smallZariskiToBigZariskiFunctor B Y.left S Y.hom)
-    (SmallZariski.inclusion B S.1 S.property)
+    (SmallZariski.inclusion B S.obj S.property)
     (smallZariskiProjection B S).inverseImage (smallZariskiProjection B S).adj.unit
     (zariskiCounit B X.hom) (zariskiCounit B Y.hom)
     (zariskiSmallPullbackIso B S X).hom (zariskiSmallPullbackIso B S Y).hom
     (sheafPullbackIsoOfInitial_unit
-      (SmallZariski.topology B S.1 S.property)
-      (SmallZariski.topology B X.left.1 X.left.property)
-      (BigZariskiOver.topology B S.1 S.property)
+      (SmallZariski.topology B S.obj S.property)
+      (SmallZariski.topology B X.left.obj X.left.property)
+      (BigZariskiOver.topology B S.obj S.property)
       (smallZariskiBaseChange B X.hom)
       (smallZariskiToBigZariskiFunctor B X.left S X.hom)
-      (SmallZariski.inclusion B S.1 S.property)
+      (SmallZariski.inclusion B S.obj S.property)
       (zariskiCounit B X.hom) (smallZariskiProjection B S).inverseImage
       (smallZariskiProjection B S).adj (zariskiCounitInitial B X.hom))
     (sheafPullbackIsoOfInitial_unit
-      (SmallZariski.topology B S.1 S.property)
-      (SmallZariski.topology B Y.left.1 Y.left.property)
-      (BigZariskiOver.topology B S.1 S.property)
+      (SmallZariski.topology B S.obj S.property)
+      (SmallZariski.topology B Y.left.obj Y.left.property)
+      (BigZariskiOver.topology B S.obj S.property)
       (smallZariskiBaseChange B Y.hom)
       (smallZariskiToBigZariskiFunctor B Y.left S Y.hom)
-      (SmallZariski.inclusion B S.1 S.property)
+      (SmallZariski.inclusion B S.obj S.property)
       (zariskiCounit B Y.hom) (smallZariskiProjection B S).inverseImage
       (smallZariskiProjection B S).adj (zariskiCounitInitial B Y.hom))
     (smallZariskiBaseChange_compIso B g.left X.hom ≪≫
@@ -364,15 +364,15 @@ sections of the small Zariski pullback `f⁻¹F`, naturally in `F`. Restriction 
 by `AlgebraicGeometry.zariskiInverseImageSectionsIso_naturality`. -/
 @[stacks 09XN "pullback_formula"]
 public noncomputable def zariskiInverseImageSectionsIso
-    (B : BigZariskiSite.{u}) (S : B.Schemes) (X : BigZariskiOver B S.1 S.property) :
+    (B : BigZariskiSite.{u}) (S : B.Schemes) (X : BigZariskiOver B S.obj S.property) :
     (smallZariskiProjection B S).inverseImage ⋙
-      (sheafSections (BigZariskiOver.topology B S.1 S.property)
+      (sheafSections (BigZariskiOver.topology B S.obj S.property)
         (Type (u + 1))).obj (Opposite.op X) ≅
     (smallZariskiBaseChange B X.hom).sheafPullback
         (Type (u + 1))
-        (SmallZariski.topology B S.1 S.property)
-        (SmallZariski.topology B X.left.1 X.left.property) ⋙
-      Sheaf.Γ (SmallZariski.topology B X.left.1 X.left.property)
+        (SmallZariski.topology B S.obj S.property)
+        (SmallZariski.topology B X.left.obj X.left.property) ⋙
+      Sheaf.Γ (SmallZariski.topology B X.left.obj X.left.property)
         (Type (u + 1)) :=
   (zariskiInverseImageSectionsComparison B S).val X
 
@@ -380,8 +380,8 @@ public noncomputable def zariskiInverseImageSectionsIso
 sections of the small Zariski pullbacks. -/
 public theorem zariskiInverseImageSectionsIso_naturality
     (B : BigZariskiSite.{u}) (S : B.Schemes)
-    {X Y : BigZariskiOver B S.1 S.property} (g : Y ⟶ X)
-    (F : Sheaf (SmallZariski.topology B S.1 S.property) (Type (u + 1))) :
+    {X Y : BigZariskiOver B S.obj S.property} (g : Y ⟶ X)
+    (F : Sheaf (SmallZariski.topology B S.obj S.property) (Type (u + 1))) :
     (zariskiInverseImageSectionsIso B S X).hom.app F ≫
         zariskiPullbackSectionsRestriction B S g F =
       ((smallZariskiProjection B S).inverseImage.obj F).obj.map g.op ≫

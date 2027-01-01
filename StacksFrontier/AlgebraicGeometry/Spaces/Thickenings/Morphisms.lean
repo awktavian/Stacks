@@ -43,7 +43,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- The inclusion of a thickening of an algebraic space is a bijection on points. -/
 theorem bijective_pointsMap_ι_of_isThickening {X : AlgebraicSpaces B S hS}
-    {G : Subfunctor X.1} (hG : IsThickening B S hS X G) :
+    {G : Subfunctor X.obj} (hG : IsThickening B S hS X G) :
     Function.Bijective (pointsMap B S hS G.toFunctor G.ι) :=
   ⟨pointsMap_injective_of_mono B S hS G.ι, hG.2⟩
 
@@ -51,18 +51,18 @@ theorem bijective_pointsMap_ι_of_isThickening {X : AlgebraicSpaces B S hS}
 map on the closed subspaces is surjective if and only if the map on the ambient spaces is. -/
 @[stacks 09ZY "surjective"]
 theorem isSurjective_iff_isSurjective_of_isThickening
-    {X Y : AlgebraicSpaces B S hS} {G : Subfunctor X.1} {H : Subfunctor Y.1}
+    {X Y : AlgebraicSpaces B S hS} {G : Subfunctor X.obj} {H : Subfunctor Y.obj}
     (hG : IsThickening B S hS X G) (hH : IsThickening B S hS Y H)
     (f : Arrow.mk G.ι ⟶ Arrow.mk H.ι) :
     IsSurjective B S hS f.left ↔ IsSurjective B S hS f.right := by
   have ha := bijective_pointsMap_ι_of_isThickening B S hS hG
   have hb := bijective_pointsMap_ι_of_isThickening B S hS hH
-  have hcomm : pointsMap B S hS X.1 f.right ∘ pointsMap B S hS G.toFunctor G.ι =
+  have hcomm : pointsMap B S hS X.obj f.right ∘ pointsMap B S hS G.toFunctor G.ι =
       pointsMap B S hS H.toFunctor H.ι ∘ pointsMap B S hS G.toFunctor f.left := by
     rw [← pointsMap_comp, ← pointsMap_comp]
     exact congrArg (pointsMap B S hS G.toFunctor) f.w.symm
-  show Function.Surjective (pointsMap B S hS G.toFunctor f.left) ↔
-    Function.Surjective (pointsMap B S hS X.1 f.right)
+  change Function.Surjective (pointsMap B S hS G.toFunctor f.left) ↔
+    Function.Surjective (pointsMap B S hS X.obj f.right)
   rw [← Function.Surjective.of_comp_iff' hb (pointsMap B S hS G.toFunctor f.left), ← hcomm,
     Function.Surjective.of_comp_iff _ ha.2]
 

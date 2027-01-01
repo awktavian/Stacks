@@ -62,8 +62,6 @@ For a final object `X` of `C` and `R = O(X)`, a `MorphismOfSites` consists of a 
 
 @[expose] public section
 
-set_option backward.isDefEq.respectTransparency false
-
 open CategoryTheory Limits CategoryTheory.Functor
 
 namespace Stacks.ModulesOnACategory.QuasiCoherentEquivalence

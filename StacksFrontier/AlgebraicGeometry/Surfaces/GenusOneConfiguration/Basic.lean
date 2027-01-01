@@ -34,8 +34,8 @@ connectedness makes the single off-diagonal entry `a` positive, the two balance 
 The three-component case is in
 `StacksFrontier/AlgebraicGeometry/Surfaces/GenusOneConfiguration/ThreeComponents.lean`, and the
 four-component case in
-`StacksFrontier/AlgebraicGeometry/Surfaces/GenusOneConfiguration/FourComponentShape.lean` (the shape of
-the incidence graph) and
+`StacksFrontier/AlgebraicGeometry/Surfaces/GenusOneConfiguration/FourComponentShape.lean` (the shape
+of the incidence graph) and
 `StacksFrontier/AlgebraicGeometry/Surfaces/GenusOneConfiguration/FourComponents.lean` (the level
 identity of each shape and the classification);
 `StacksFrontier/AlgebraicGeometry/Surfaces/GenusOneConfiguration.lean` re-exports all four files.
@@ -535,7 +535,7 @@ public lemma isGenusOneConfiguration_of_componentCount_eq_two (T : NumericalType
     · intro k l
       fin_cases k <;> fin_cases l
       all_goals simp [← hidef, ← hjdef, (h i).2, (h j).2, hwij, hp, T.intersection_symm j i]
-      all_goals ring
+      ring
     · exact fun k => (h _).1
   · -- The second component carries the small weight: the doubled edge, with the roles swapped.
     have hwji : T.weight j = 4 * T.weight i := by linarith [hp, hq]
@@ -547,7 +547,7 @@ public lemma isGenusOneConfiguration_of_componentCount_eq_two (T : NumericalType
     · intro k l
       fin_cases k <;> fin_cases l
       all_goals simp [← hidef, ← hjdef, (h i).2, (h j).2, hwji, hq, T.intersection_symm j i]
-      all_goals ring
+      ring
     · exact fun k => (h _).1
 
 /-- **Stacks Project, Tag 0C8T**, cases (2) and (3). A numerical type with two components is

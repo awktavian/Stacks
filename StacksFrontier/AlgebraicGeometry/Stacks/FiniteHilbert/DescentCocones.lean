@@ -598,7 +598,7 @@ variable {C : Type u₁} [Category.{v₁} C] {E : Type u₂} [Category.{v₂} E]
 component at `f`: contract the datum along `a` and compose with the chosen pullback. -/
 noncomputable def sieveDatumMap (D : SieveDescentDatum p R)
     {V W : C} {f : V ⟶ U} (hf : R f) {g : W ⟶ U} (hg : R g)
-    (a : W ⟶ V) (ha : a ≫ f = g) : (D.obj g hg).1 ⟶ (D.obj f hf).1 :=
+    (a : W ⟶ V) (ha : a ≫ f = g) : (D.obj g hg).val ⟶ (D.obj f hf).val :=
   datumMap D hf hg a ha
 
 /-- The transition morphism of a descent datum lies cartesianly over its factorization. -/
@@ -615,7 +615,7 @@ theorem sieveDatumMap_glue (D : SieveDescentDatum p R)
     (ha : a ≫ f = b) (ha' : a' ≫ g = b) :
     Fiber.fiberInclusion.map (D.contract hf a hb ha).hom ≫ sieveDatumMap D hg hb a' ha' =
       Fiber.fiberInclusion.map (D.iso hf hg a a' (ha.trans ha'.symm)).hom ≫
-        IsPreFibered.pullbackMap (D.obj g hg).2 a' :=
+        IsPreFibered.pullbackMap (D.obj g hg).property a' :=
   datumMap_glue D hf hg hb a a' ha ha'
 
 /-- The transition morphisms of a descent datum compose along composite factorizations. -/

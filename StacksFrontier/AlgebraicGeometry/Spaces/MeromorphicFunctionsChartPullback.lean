@@ -67,6 +67,8 @@ projections and whose naturality is therefore the one wanted.
 * [Stacks Project, Tag 03G3](https://stacks.math.columbia.edu/tag/03G3)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_commRingCat
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Sheaf Opposite
@@ -82,24 +84,24 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- `f_*𝒦_X`, with the direct image taken in its right Kan extension form. -/
 noncomputable abbrev meromorphicDirectImageRan :
-    Sheaf (SmallEtale.topology B S hS Y.1) CommRingCat.{u} :=
-  pullbackCommRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS Y.1)
-    (smallEtaleDirectImageRan B S hS f) (meromorphicFunctionSheaf B S hS X.1 X.2)
+    Sheaf (SmallEtale.topology B S hS Y.obj) CommRingCat.{u} :=
+  pullbackCommRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS Y.obj)
+    (smallEtaleDirectImageRan B S hS f) (meromorphicFunctionSheaf B S hS X.obj X.property)
 
 variable (hf : PullbacksMeromorphicSections B S hS f.hom)
 
 /-- The comparison `𝒦_Y ⟶ f_*𝒦_X` into the Kan-extension form of the direct image. -/
 noncomputable def meromorphicComparisonRan :
-    meromorphicFunctionSheaf B S hS Y.1 Y.2 ⟶ meromorphicDirectImageRan B S hS f :=
-  ((sheafificationAdjunction (SmallEtale.topology B S hS Y.1) CommRingCat.{u}).homEquiv
+    meromorphicFunctionSheaf B S hS Y.obj Y.property ⟶ meromorphicDirectImageRan B S hS f :=
+  ((sheafificationAdjunction (SmallEtale.topology B S hS Y.obj) CommRingCat.{u}).homEquiv
       (regularLocalizationPresheaf B S hS Y) _).symm (meromorphicLocalizationMapRan B S hS f hf)
 
 /-- The chart projection of the direct image of the sheaf of meromorphic functions, as a
 homomorphism of commutative rings. -/
-noncomputable def meromorphicChartProjection (V : SmallEtale B S hS Y.1)
+noncomputable def meromorphicChartProjection (V : SmallEtale B S hS Y.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op) :
     (meromorphicDirectImageRan B S hS f).obj.obj (op V) →+*
-      (meromorphicFunctionSheaf B S hS X.1 X.2).obj.obj j.right where
+      (meromorphicFunctionSheaf B S hS X.obj X.property).obj.obj j.right where
   toFun := (chartProjection B S hS f V j).app (meromorphicSetSheaf B S hS X)
   map_add' x y := (ringAddObj_naturality (meromorphicRingSheaf B S hS X)
       (chartProjection B S hS f V j) x y).trans
@@ -118,8 +120,8 @@ noncomputable def meromorphicChartProjection (V : SmallEtale B S hS Y.1)
 noncomputable def meromorphicSetComparisonRan :
     meromorphicSetSheaf B S hS Y ⟶
       (smallEtaleDirectImageRan B S hS f).obj (meromorphicSetSheaf B S hS X) :=
-  (sheafCompose (SmallEtale.topology B S hS Y.1) (forget RingCat.{u})).map
-    ((sheafCompose (SmallEtale.topology B S hS Y.1)
+  (sheafCompose (SmallEtale.topology B S hS Y.obj) (forget RingCat.{u})).map
+    ((sheafCompose (SmallEtale.topology B S hS Y.obj)
       (forget₂ CommRingCat.{u} RingCat.{u})).map (meromorphicComparisonRan B S hS f hf))
 
 /-- **The chartwise pullback of meromorphic functions on the sheaves.**  Over a commuting square
@@ -137,16 +139,16 @@ AlgebraicGeometry.Space.pullbackMeromorphicSection, which is built over this rul
 proved for an invertible module by \
 AlgebraicGeometry.Space.isRegularMeromorphicSection_pullbackMeromorphicSection, over that same \
 description, and is not asserted here"]
-noncomputable def chartMeromorphicFunctionPullback (d : ChartDiagram B S hS X.1 Y.1 f.hom) :
-    (meromorphicFunctionSheaf B S hS Y.1 Y.2).obj.obj (op d.V) →+*
-      (meromorphicFunctionSheaf B S hS X.1 X.2).obj.obj (op d.U) :=
+noncomputable def chartMeromorphicFunctionPullback (d : ChartDiagram B S hS X.obj Y.obj f.hom) :
+    (meromorphicFunctionSheaf B S hS Y.obj Y.property).obj.obj (op d.V) →+*
+      (meromorphicFunctionSheaf B S hS X.obj X.property).obj.obj (op d.U) :=
   (meromorphicChartProjection B S hS f d.V (indexOfChartDiagram B S hS f d)).comp
     ((meromorphicComparisonRan B S hS f hf).hom.app (op d.V)).hom
 
 /-- The chartwise pullback is the component at the cartesian form of the chart diagram of the
 `f`-map that the comparison determines by Stacks 03G4. -/
-theorem chartMeromorphicFunctionPullback_eq_ranFmap (d : ChartDiagram B S hS X.1 Y.1 f.hom)
-    (s : (meromorphicFunctionSheaf B S hS Y.1 Y.2).obj.obj (op d.V)) :
+theorem chartMeromorphicFunctionPullback_eq_ranFmap (d : ChartDiagram B S hS X.obj Y.obj f.hom)
+    (s : (meromorphicFunctionSheaf B S hS Y.obj Y.property).obj.obj (op d.V)) :
     chartMeromorphicFunctionPullback B S hS f hf d s =
       (ranFmap B S hS f (meromorphicSetSheaf B S hS X) (meromorphicSetSheaf B S hS Y)
         (meromorphicSetComparisonRan B S hS f hf)).app d s :=
@@ -155,19 +157,19 @@ theorem chartMeromorphicFunctionPullback_eq_ranFmap (d : ChartDiagram B S hS X.1
 
 /-- **The chartwise pullback of meromorphic functions is compatible with simultaneous étale
 restriction of the two charts of a diagram.** -/
-theorem chartMeromorphicFunctionPullback_comp (d d' : ChartDiagram B S hS X.1 Y.1 f.hom)
+theorem chartMeromorphicFunctionPullback_comp (d d' : ChartDiagram B S hS X.obj Y.obj f.hom)
     (i : d'.U ⟶ d.U) (j : d'.V ⟶ d.V)
-    (h : (SmallEtale.toOver B S hS X.1).map i ≫ d.g =
-      d'.g ≫ (SmallEtale.toOver B S hS Y.1).map j)
-    (s : (meromorphicFunctionSheaf B S hS Y.1 Y.2).obj.obj (op d.V)) :
+    (h : (SmallEtale.toOver B S hS X.obj).map i ≫ d.g =
+      d'.g ≫ (SmallEtale.toOver B S hS Y.obj).map j)
+    (s : (meromorphicFunctionSheaf B S hS Y.obj Y.property).obj.obj (op d.V)) :
     chartMeromorphicFunctionPullback B S hS f hf d'
-        (((meromorphicFunctionSheaf B S hS Y.1 Y.2).obj.map j.op).hom s) =
-      ((meromorphicFunctionSheaf B S hS X.1 X.2).obj.map i.op).hom
+        (((meromorphicFunctionSheaf B S hS Y.obj Y.property).obj.map j.op).hom s) =
+      ((meromorphicFunctionSheaf B S hS X.obj X.property).obj.map i.op).hom
         (chartMeromorphicFunctionPullback B S hS f hf d s) :=
   ((chartMeromorphicFunctionPullback_eq_ranFmap B S hS f hf d' _).trans
       ((ranFmap B S hS f (meromorphicSetSheaf B S hS X) (meromorphicSetSheaf B S hS Y)
         (meromorphicSetComparisonRan B S hS f hf)).naturality d d' i j h s)).trans
-    (congrArg ((meromorphicFunctionSheaf B S hS X.1 X.2).obj.map i.op).hom
+    (congrArg ((meromorphicFunctionSheaf B S hS X.obj X.property).obj.map i.op).hom
       (chartMeromorphicFunctionPullback_eq_ranFmap B S hS f hf d s).symm)
 
 /-- **The chartwise pullbacks of meromorphic functions form an `f`-map of Stacks 03G3** on the
@@ -175,7 +177,7 @@ sheaves of meromorphic functions.  This is the sheafified form of
 `AlgebraicGeometry.Space.fmapMeromorphicFunctions`, which is the same rule on the presheaves of
 sectionwise localizations. -/
 noncomputable def fmapMeromorphicFunctionSheaf :
-    FMap B S hS X.1 Y.1 f.hom (meromorphicSetSheaf B S hS X).obj
+    FMap B S hS X.obj Y.obj f.hom (meromorphicSetSheaf B S hS X).obj
       (meromorphicSetSheaf B S hS Y).obj where
   app d := chartMeromorphicFunctionPullback B S hS f hf d
   naturality d d' i j h s := chartMeromorphicFunctionPullback_comp B S hS f hf d d' i j h s
@@ -185,19 +187,19 @@ noncomputable def fmapMeromorphicFunctionSheaf :
 /-- The comparison restricts along the sheafification map to the chartwise fraction rule on the
 presheaf of sectionwise localizations. -/
 theorem toSheafify_comp_meromorphicComparisonRan :
-    toSheafify (SmallEtale.topology B S hS Y.1) (regularLocalizationPresheaf B S hS Y) ≫
-        (sheafToPresheaf (SmallEtale.topology B S hS Y.1) CommRingCat.{u}).map
+    toSheafify (SmallEtale.topology B S hS Y.obj) (regularLocalizationPresheaf B S hS Y) ≫
+        (sheafToPresheaf (SmallEtale.topology B S hS Y.obj) CommRingCat.{u}).map
           (meromorphicComparisonRan B S hS f hf) =
       meromorphicLocalizationMapRan B S hS f hf :=
-  ((sheafificationAdjunction (SmallEtale.topology B S hS Y.1) CommRingCat.{u}).homEquiv_unit
+  ((sheafificationAdjunction (SmallEtale.topology B S hS Y.obj) CommRingCat.{u}).homEquiv_unit
       (f := meromorphicComparisonRan B S hS f hf)).symm.trans (Equiv.apply_symm_apply _ _)
 
 /-- The comparison on a section of the presheaf of sectionwise localizations, read through the
 sheafification map. -/
-theorem meromorphicComparisonRan_app_toSheafify (V : SmallEtale B S hS Y.1)
+theorem meromorphicComparisonRan_app_toSheafify (V : SmallEtale B S hS Y.obj)
     (x : (regularLocalizationPresheaf B S hS Y).obj (op V)) :
     ((meromorphicComparisonRan B S hS f hf).hom.app (op V)).hom
-        (((toSheafify (SmallEtale.topology B S hS Y.1)
+        (((toSheafify (SmallEtale.topology B S hS Y.obj)
           (regularLocalizationPresheaf B S hS Y)).app (op V)).hom x) =
       meromorphicLocalizationMapApp B S hS f hf V x :=
   ConcreteCategory.congr_hom (NatTrans.congr_app
@@ -207,11 +209,11 @@ theorem meromorphicComparisonRan_app_toSheafify (V : SmallEtale B S hS Y.1)
 diagrams agrees.  The two sides have the same type, the charts being the same, but the statement
 is phrased with `HEq` because the type mentions the diagram. -/
 theorem chartPullbackMeromorphicFunctions_heq
-    {d d' : ChartDiagram B S hS X.1 Y.1 f.hom} (h : d = d')
+    {d d' : ChartDiagram B S hS X.obj Y.obj f.hom} (h : d = d')
     {x : (regularLocalizationPresheaf B S hS Y).obj (op d.V)}
     {x' : (regularLocalizationPresheaf B S hS Y).obj (op d'.V)} (hx : HEq x x') :
-    HEq (chartPullbackMeromorphicFunctions B S hS X.2 Y.2 hf d x)
-      (chartPullbackMeromorphicFunctions B S hS X.2 Y.2 hf d' x') := by
+    HEq (chartPullbackMeromorphicFunctions B S hS X.property Y.property hf d x)
+      (chartPullbackMeromorphicFunctions B S hS X.property Y.property hf d' x') := by
   subst h
   obtain rfl := eq_of_heq hx
   rfl
@@ -219,20 +221,20 @@ theorem chartPullbackMeromorphicFunctions_heq
 /-- **The chartwise pullback on the sheaves extends the chartwise fraction rule on the presheaf
 of sectionwise localizations**: a fraction over `V`, viewed as a meromorphic function, goes to
 the image under the fraction rule of the diagram, viewed as a meromorphic function. -/
-theorem chartMeromorphicFunctionPullback_toSheafify (d : ChartDiagram B S hS X.1 Y.1 f.hom)
+theorem chartMeromorphicFunctionPullback_toSheafify (d : ChartDiagram B S hS X.obj Y.obj f.hom)
     (x : (regularLocalizationPresheaf B S hS Y).obj (op d.V)) :
     chartMeromorphicFunctionPullback B S hS f hf d
-        (((toSheafify (SmallEtale.topology B S hS Y.1)
+        (((toSheafify (SmallEtale.topology B S hS Y.obj)
           (regularLocalizationPresheaf B S hS Y)).app (op d.V)).hom x) =
-      ((toSheafify (SmallEtale.topology B S hS X.1)
+      ((toSheafify (SmallEtale.topology B S hS X.obj)
           (regularLocalizationPresheaf B S hS X)).app (op d.U)).hom
-        (chartPullbackMeromorphicFunctions B S hS X.2 Y.2 hf d x) := by
+        (chartPullbackMeromorphicFunctions B S hS X.property Y.property hf d x) := by
   refine Eq.trans (congrArg
     (meromorphicChartProjection B S hS f d.V (indexOfChartDiagram B S hS f d))
       (meromorphicComparisonRan_app_toSheafify B S hS f hf d.V x)) ?_
   refine (chartProjection_meromorphicLocalizationMapApp B S hS f hf d.V
     (indexOfChartDiagram B S hS f d) x).trans ?_
-  exact congrArg ((toSheafify (SmallEtale.topology B S hS X.1)
+  exact congrArg ((toSheafify (SmallEtale.topology B S hS X.obj)
       (regularLocalizationPresheaf B S hS X)).app (op d.U)).hom
     (eq_of_heq (chartPullbackMeromorphicFunctions_heq B S hS f hf
       (chartDiagramOfIndex_indexOfChartDiagram B S hS f d) HEq.rfl))
@@ -240,9 +242,9 @@ theorem chartMeromorphicFunctionPullback_toSheafify (d : ChartDiagram B S hS X.1
 /-- The canonical map `𝒪_Z ⟶ 𝒦_Z` on sections, written as the sectionwise localization map
 followed by sheafification. -/
 theorem toMeromorphicFunctionSheaf_app_apply (Z : AlgebraicSpaces B S hS)
-    (U : SmallEtale B S hS Z.1) (r : (structurePresheaf B S hS Z.1).obj (op U)) :
-    ((toMeromorphicFunctionSheaf B S hS Z.1 Z.2).hom.app (op U)).hom r =
-      ((toSheafify (SmallEtale.topology B S hS Z.1)
+    (U : SmallEtale B S hS Z.obj) (r : (structurePresheaf B S hS Z.obj).obj (op U)) :
+    ((toMeromorphicFunctionSheaf B S hS Z.obj Z.property).hom.app (op U)).hom r =
+      ((toSheafify (SmallEtale.topology B S hS Z.obj)
             (regularLocalizationPresheaf B S hS Z)).app (op U)).hom
         (((regularSubpresheaf B S hS Z).toLocalizationPresheaf.app (op U)).hom r) :=
   ConcreteCategory.congr_hom (NatTrans.congr_app
@@ -253,18 +255,18 @@ theorem toMeromorphicFunctionSheaf_app_apply (Z : AlgebraicSpaces B S hS)
 functions**: a regular function on `V`, viewed as meromorphic, goes to its pullback along the
 vertical scheme morphism of the diagram, viewed as meromorphic. -/
 theorem chartMeromorphicFunctionPullback_toMeromorphicFunctionSheaf
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom)
-    (r : (structurePresheaf B S hS Y.1).obj (op d.V)) :
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom)
+    (r : (structurePresheaf B S hS Y.obj).obj (op d.V)) :
     chartMeromorphicFunctionPullback B S hS f hf d
-        (((toMeromorphicFunctionSheaf B S hS Y.1 Y.2).hom.app (op d.V)).hom r) =
-      ((toMeromorphicFunctionSheaf B S hS X.1 X.2).hom.app (op d.U)).hom
+        (((toMeromorphicFunctionSheaf B S hS Y.obj Y.property).hom.app (op d.V)).hom r) =
+      ((toMeromorphicFunctionSheaf B S hS X.obj X.property).hom.app (op d.U)).hom
         ((chartSectionPullback B S hS d).hom r) := by
   refine Eq.trans (congrArg (chartMeromorphicFunctionPullback B S hS f hf d)
     (toMeromorphicFunctionSheaf_app_apply B S hS Y d.V r)) ?_
   refine Eq.trans (chartMeromorphicFunctionPullback_toSheafify B S hS f hf d _) ?_
   refine Eq.trans ?_ (toMeromorphicFunctionSheaf_app_apply B S hS X d.U _).symm
   exact congrArg _ (chartPullbackMeromorphicFunctions_toLocalizationPresheaf
-    B S hS X.2 Y.2 hf d r)
+    B S hS X.property Y.property hf d r)
 
 end AlgebraicGeometry.Space
 

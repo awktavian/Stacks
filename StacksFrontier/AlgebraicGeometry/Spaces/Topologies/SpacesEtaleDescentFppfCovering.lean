@@ -53,13 +53,13 @@ theorem isEquivalence_toDescentData_of_isFppfCovering_of_flat
       IsFlat B S hS f.hom → IsLocallyOfFinitePresentation B S hS f.hom →
       ((spacesEtalePseudofunctor B S hS).toDescentData (fun _ : Unit => f)).IsEquivalence)
     {I : Type v} {X : I → AlgebraicSpaces B S hS} {Y : AlgebraicSpaces B S hS}
-    (f : ∀ i, X i ⟶ Y) (hf : IsFppfCovering B S hS (fun i => (X i).1) (fun i => (f i).hom)) :
+    (f : ∀ i, X i ⟶ Y) (hf : IsFppfCovering B S hS (fun i => (X i).obj) (fun i => (f i).hom)) :
     ((spacesEtalePseudofunctor B S hS).toDescentData f).IsEquivalence := by
   let V : I → AlgebraicSpaces B S hS := fun i =>
     flatImage B S hS (f i) (hf.flat i) (hf.locallyOfFinitePresentation i)
   let g : ∀ i, V i ⟶ Y := fun i =>
     flatImageι B S hS (f i) (hf.flat i) (hf.locallyOfFinitePresentation i)
-  have hg : IsEtaleCovering B S hS (fun i => (V i).1) (fun i => (g i).hom) :=
+  have hg : IsEtaleCovering B S hS (fun i => (V i).obj) (fun i => (g i).hom) :=
     isEtaleCovering_flatImageι B S hS f hf
   have hmem : ∀ (j : I) {T : AlgebraicSpaces B S hS} (t : T ⟶ Y) (a : T ⟶ V j), a ≫ g j = t →
       ((spacesEtalePseudofunctor B S hS).toDescentData
@@ -99,7 +99,7 @@ of `Y` are equivalent, through the canonical descent datum, to descent data for 
 theorem isEquivalence_toDescentData_of_isFppfCovering_of_representablePrecomposition
     (hGFV : DescentEffectiveAlongRepresentablePrecomposition B S hS) {I : Type v}
     {X : I → AlgebraicSpaces B S hS} {Y : AlgebraicSpaces B S hS} (f : ∀ i, X i ⟶ Y)
-    (hf : IsFppfCovering B S hS (fun i => (X i).1) (fun i => (f i).hom)) :
+    (hf : IsFppfCovering B S hS (fun i => (X i).obj) (fun i => (f i).hom)) :
     ((spacesEtalePseudofunctor B S hS).toDescentData f).IsEquivalence :=
   isEquivalence_toDescentData_of_isFppfCovering_of_flat B S hS
     (fun _ _ ↦ isEquivalence_toDescentData_singleton_of_isFlat B S hS hGFV) f hf
@@ -111,7 +111,7 @@ categories. -/
 @[stacks 0GFX]
 theorem isEquivalence_toDescentData_of_isFppfCovering {I : Type v}
     {X : I → AlgebraicSpaces B S hS} {Y : AlgebraicSpaces B S hS} (f : ∀ i, X i ⟶ Y)
-    (hf : IsFppfCovering B S hS (fun i => (X i).1) (fun i => (f i).hom)) :
+    (hf : IsFppfCovering B S hS (fun i => (X i).obj) (fun i => (f i).hom)) :
     ((spacesEtalePseudofunctor B S hS).toDescentData f).IsEquivalence :=
   isEquivalence_toDescentData_of_isFppfCovering_of_representablePrecomposition B S hS
     (isEquivalence_toDescentData_singleton_of_relativelyRepresentable_comp B S hS) f hf

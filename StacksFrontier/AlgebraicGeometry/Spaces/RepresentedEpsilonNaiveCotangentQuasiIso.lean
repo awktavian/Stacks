@@ -18,6 +18,10 @@ two differentials (`CochainComplex.quasiIso_of_isZero_X_of_isIso_kernel_cokernel
 * `AlgebraicGeometry.Space.quasiIso_representedEpsilonNaiveCotangentMap_of_isIso`: the reduction.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasSheafify_representedSmallEtale_addCommGrpCat
+attribute [local instance]
+  AlgebraicGeometry.Space.wEqualsLocallyBijective_representedSmallEtale_addCommGrpCat
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -61,7 +65,7 @@ theorem quasiIso_representedEpsilonNaiveCotangentMap_of_isIso
       ((representedEpsilonNaiveCotangentMap B S hS φ).comm (-1) 0).symm))
     (hcoker : IsIso (cokernel.map _ _ ((representedEpsilonNaiveCotangentMap B S hS φ).f (-1))
       ((representedEpsilonNaiveCotangentMap B S hS φ).f 0)
-      ((representedEpsilonNaiveCotangentMap B S hS φ).comm (-1) 0).symm)) :
+      ((representedEpsilonNaiveCotangentMap B S hS φ).comm (-1) 0))) :
     QuasiIso (representedEpsilonNaiveCotangentMap B S hS φ) :=
   CochainComplex.quasiIso_of_isZero_X_of_isIso_kernel_cokernel _
     (isZero_representedEpsilonPullback_naiveCotangent_X B S hS φ)

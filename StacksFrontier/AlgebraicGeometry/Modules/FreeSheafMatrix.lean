@@ -52,7 +52,7 @@ variable {X}
 /-- The global function attached to an endomorphism of `𝒪_X`: the image of `1`. -/
 def unitEndValue (t : SheafOfModules.unit X.ringCatSheaf ⟶ SheafOfModules.unit X.ringCatSheaf) :
     Γ(X, ⊤) :=
-  ((SheafOfModules.unit X.ringCatSheaf).unitHomEquiv t).1 (op ⊤)
+  ((SheafOfModules.unit X.ringCatSheaf).unitHomEquiv t).val (op ⊤)
 
 /-- The global section of `𝒪_X`, as a sheaf of modules, attached to a global function. -/
 def unitSection (r : Γ(X, ⊤)) : (SheafOfModules.unit X.ringCatSheaf).sections :=
@@ -72,7 +72,7 @@ def scalarEnd (r : Γ(X, ⊤)) :
 /-- Multiplication by a global function `r` sends `1` to `r`. -/
 theorem unitEndValue_scalarEnd (r : Γ(X, ⊤)) : unitEndValue (scalarEnd r) = r := by
   change (((SheafOfModules.unit X.ringCatSheaf).unitHomEquiv
-    ((SheafOfModules.unit X.ringCatSheaf).unitHomEquiv.symm (unitSection r))).1 (op ⊤)) = r
+    ((SheafOfModules.unit X.ringCatSheaf).unitHomEquiv.symm (unitSection r))).val (op ⊤)) = r
   rw [Equiv.apply_symm_apply]
   change X.presheaf.map (homOfLE (show (⊤ : X.Opens) ≤ ⊤ from le_top)).op r = r
   rw [show (homOfLE (show (⊤ : X.Opens) ≤ ⊤ from le_top)).op = 𝟙 _ from rfl,
@@ -87,7 +87,7 @@ theorem scalarEnd_unitEndValue
   rw [scalarEnd, Equiv.apply_symm_apply]
   apply PresheafOfModules.sections_ext
   intro U
-  exact ((SheafOfModules.unit X.ringCatSheaf).unitHomEquiv t).2
+  exact ((SheafOfModules.unit X.ringCatSheaf).unitHomEquiv t).property
     (homOfLE (show U.unop ≤ ⊤ from le_top)).op
 
 /-- **The endomorphisms of `𝒪_X` are the global functions.** -/

@@ -142,7 +142,7 @@ theorem mem_jointImageSieve_of_isColimit (hc : IsColimit (Cocone.mk M φ)) {X : 
   have hx : x = (N.ι.val.app (op X)) ((hc.desc c).val.app (op X) x) :=
     (congrArg (fun ψ : M ⟶ M => ψ.val.app (op X) x) h).symm
   rw [hx]
-  exact ((hc.desc c).val.app (op X) x).2
+  exact ((hc.desc c).val.app (op X) x).property
 
 end JointImage
 

@@ -143,12 +143,12 @@ public theorem isSheafFor_op_comp {G : C ⥤ D} {K : GrothendieckTopology D}
     Presieve.IsSheafFor (G.op ⋙ ℱ.obj) S.arrows := by
   intro x hx
   apply existsUnique_of_exists_of_unique
-  · have H := (isSheaf_iff_isSheaf_of_type _ _).1 ℱ.2 _ hS
+  · have H := (isSheaf_iff_isSheaf_of_type _ _).1 ℱ.property _ hS
     exact ⟨H.amalgamate (x.functorPushforward G) (hx.functorPushforward hG),
       fun V f hf => (H.isAmalgamation (hx.functorPushforward hG) (G.map f) _).trans
         (hG.apply_map _ hx hf)⟩
   · intro y₁ y₂ hy₁ hy₂
-    apply (((isSheaf_iff_isSheaf_of_type _ _).1 ℱ.2).isSeparated _ hS).ext
+    apply (((isSheaf_iff_isSheaf_of_type _ _).1 ℱ.property).isSeparated _ hS).ext
     rintro Y _ ⟨Z, g, h, hg, rfl⟩
     simpa using! congrArg _ ((hy₁ g hg).trans (hy₂ g hg).symm)
 

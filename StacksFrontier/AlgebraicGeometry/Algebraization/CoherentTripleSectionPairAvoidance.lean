@@ -54,9 +54,9 @@ is outside the corresponding prime. -/
 public theorem mem_basicOpen_puncturedScalars (A : Type u) [CommRing A] [IsLocalRing A] (g : A)
     (x : (Stacks.Divisors.puncturedSpectrum A).toScheme) :
     x ∈ (Stacks.Divisors.puncturedSpectrum A).toScheme.basicOpen (puncturedScalars A g) ↔
-      g ∉ x.1.asIdeal := by
+      g ∉ x.val.asIdeal := by
   simp only [basicOpen_puncturedScalars, basicOpen_eq_of_affine (R := CommRingCat.of A) g]
-  exact PrimeSpectrum.mem_basicOpen g x.1
+  exact PrimeSpectrum.mem_basicOpen g x.val
 
 /-! ### Prime avoidance on the punctured spectrum -/
 
@@ -69,11 +69,11 @@ public theorem exists_mem_maximalIdeal_subset_basicOpen (A : Type u) [CommRing A
         (puncturedScalars A g) : Set _) := by
   obtain ⟨g, hgm, hg⟩ := exists_mem_forall_notMem_of_forall_not_le
     (I := maximalIdeal A)
-    (hE.image fun x : (Stacks.Divisors.puncturedSpectrum A).toScheme => x.1.asIdeal)
-    (by rintro _ ⟨x, -, rfl⟩; exact x.1.isPrime)
+    (hE.image fun x : (Stacks.Divisors.puncturedSpectrum A).toScheme => x.val.asIdeal)
+    (by rintro _ ⟨x, -, rfl⟩; exact x.val.isPrime)
     (by
       rintro _ ⟨x, -, rfl⟩ hle
-      exact x.2 (PrimeSpectrum.ext (le_antisymm (le_maximalIdeal x.1.isPrime.ne_top) hle)))
+      exact x.property (PrimeSpectrum.ext (le_antisymm (le_maximalIdeal x.val.isPrime.ne_top) hle)))
   exact ⟨g, hgm, fun x hx => (mem_basicOpen_puncturedScalars A g x).2
     (hg _ ⟨x, hx, rfl⟩)⟩
 

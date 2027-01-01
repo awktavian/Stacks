@@ -102,22 +102,22 @@ in `X` lies on the `i`-th irreducible component. -/
 @[simp]
 public theorem coe_componentOpen (i : ι) :
     (componentOpen e i : Set (denseOpen e).toScheme) =
-      {x : (denseOpen e).toScheme | x.1 ∈ (e i : Set X)} := by
+      {x : (denseOpen e).toScheme | x.val ∈ (e i : Set X)} := by
   ext x
   simp only [componentOpen, Scheme.Hom.coe_preimage, Set.mem_preimage,
     Set.mem_ofPred_eq, Opens.coe_mk, mem_componentPart]
-  exact ⟨fun h ↦ h.2, fun h ↦ ⟨x.2, h⟩⟩
+  exact ⟨fun h ↦ h.2, fun h ↦ ⟨x.property, h⟩⟩
 
 /-- A point of the dense open lies in `componentOpen e i` if and only if its image in `X` lies on
 the `i`-th irreducible component. -/
 public theorem mem_componentOpen {i : ι} {x : (denseOpen e).toScheme} :
-    x ∈ componentOpen e i ↔ x.1 ∈ (e i : Set X) :=
+    x ∈ componentOpen e i ↔ x.val ∈ (e i : Set X) :=
   Set.ext_iff.1 (coe_componentOpen e i) x
 
 /-- A point of the dense open lies on at most one irreducible component. -/
 public theorem val_mem_disjointLocus (x : (denseOpen e).toScheme) (i j : ι) (hij : i ≠ j) :
-    x.1 ∉ (e i : Set X) ∩ (e j : Set X) :=
-  x.2 i j hij
+    x.val ∉ (e i : Set X) ∩ (e j : Set X) :=
+  x.property i j hij
 
 /-- The component opens of two distinct indices are disjoint. -/
 public theorem disjoint_componentOpen {i j : ι} (hij : i ≠ j) :
@@ -131,9 +131,9 @@ public theorem disjoint_componentOpen {i j : ι} (hij : i ≠ j) :
 public theorem iSup_componentOpen : (⨆ i, componentOpen e i) = ⊤ := by
   rw [← Opens.coe_inj, Opens.coe_iSup, Opens.coe_top, Set.eq_univ_iff_forall]
   intro x
-  have hx : x.1 ∈ ⋃ i, componentPart (componentsOfEquiv e) i := by
+  have hx : x.val ∈ ⋃ i, componentPart (componentsOfEquiv e) i := by
     rw [iUnion_componentPart_componentsOfEquiv e]
-    exact x.2
+    exact x.property
   obtain ⟨i, hi⟩ := Set.mem_iUnion.1 hx
   exact Set.mem_iUnion.2 ⟨i, (mem_componentOpen e).2 hi.2⟩
 
@@ -160,7 +160,7 @@ public theorem exists_denseOpen_componentOpen {η : ι → X}
     ∃ (U : X.Opens) (V : ι → U.toScheme.Opens),
       Dense (U : Set X) ∧
       (U : Set X) = {x | ∀ i j, i ≠ j → x ∉ (e i : Set X) ∩ (e j : Set X)} ∧
-      (∀ i, (V i : Set U.toScheme) = {x : U.toScheme | x.1 ∈ (e i : Set X)}) ∧
+      (∀ i, (V i : Set U.toScheme) = {x : U.toScheme | x.val ∈ (e i : Set X)}) ∧
       (∀ i j, i ≠ j → Disjoint (V i) (V j)) ∧
       (⨆ i, V i) = ⊤ :=
   ⟨denseOpen e, componentOpen e, dense_denseOpen e hη, coe_denseOpen e, coe_componentOpen e,

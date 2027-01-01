@@ -79,7 +79,7 @@ theorem exists_stageModel_of_isFiniteType
         AlgebraicStacks.IsFinitePresentation B S hS
           (twoFibreProductSquareAlgebraicStacks.{u, w} B S hS M.structureMorphism
             (Bicategory.InducedBicategory.mkHom
-              (associatedMap B S hS (D.limitProjection i).hom).1 :
+              (associatedMap B S hS (D.limitProjection i).hom).val :
               algebraicSpaceStack.{u, w} B S hS D.limitSpace.obj D.limitSpace.property ⟶
                 algebraicSpaceStack.{u, w} B S hS (D.stageSpace i).obj
                   (D.stageSpace i).property)).snd ∧
@@ -87,7 +87,7 @@ theorem exists_stageModel_of_isFiniteType
           (quotientStackToBase (Δ.baseChangeGroupoid i h))
           (twoFibreProductSquareAlgebraicStacks.{u, w} B S hS M.structureMorphism
             (Bicategory.InducedBicategory.mkHom
-              (associatedMap B S hS (D.limitProjection i).hom).1 :
+              (associatedMap B S hS (D.limitProjection i).hom).val :
               algebraicSpaceStack.{u, w} B S hS D.limitSpace.obj D.limitSpace.property ⟶
                 algebraicSpaceStack.{u, w} B S hS (D.stageSpace i).obj
                   (D.stageSpace i).property)).snd.hom.hom) := by

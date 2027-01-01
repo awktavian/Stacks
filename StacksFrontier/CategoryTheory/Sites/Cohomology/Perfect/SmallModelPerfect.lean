@@ -64,6 +64,10 @@ isomorphic to an image.
 * [Stacks Project, Tag 00XU](https://stacks.math.columbia.edu/tag/00XU)
 -/
 
+attribute [local instance] AlgebraicGeometry.RingedSite.additive_smallModelModulesEquivalence
+attribute [local instance] AlgebraicGeometry.RingedSite.hasSheafify_denseRestrict
+attribute [local instance] AlgebraicGeometry.RingedSite.wEqualsLocallyBijective_denseRestrict
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -202,8 +206,11 @@ def smallModelOverFunctor (U : X.C) :
       ((equivSmallModel.{u} X.C).unitIso.inv.app U) ⋙
     (smallModelOverEquivalence X ((toSmallModel X).obj U)).functor
 
+omit [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+    [∀ U : X.C, HasSheafify (X.J.over U) AddCommGrpCat.{u}]
+    [∀ U : X.C, (X.J.over U).WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- `smallModelOverFunctor X U` is additive. -/
-instance (U : X.C) : (smallModelOverFunctor X U).Additive :=
+theorem additive_smallModelOverFunctor (U : X.C) : (smallModelOverFunctor X U).Additive :=
   have : (SheafOfModules.overMap.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)
       ((equivSmallModel.{u} X.C).unitIso.inv.app U)).Additive := ⟨by intros; rfl⟩
   have : (smallModelOverEquivalence X
@@ -211,17 +218,30 @@ instance (U : X.C) : (smallModelOverFunctor X U).Additive :=
     Functor.additive_of_preserves_binary_products _
   inferInstanceAs (Functor.Additive (_ ⋙ _))
 
+attribute [local instance] AlgebraicGeometry.RingedSite.additive_smallModelOverFunctor
+
+omit [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+    [∀ U : X.C, HasSheafify (X.J.over U) AddCommGrpCat.{u}]
+    [∀ U : X.C, (X.J.over U).WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- `smallModelOverFunctor X U` preserves finite limits. -/
-instance (U : X.C) : PreservesFiniteLimits (smallModelOverFunctor X U) :=
+theorem preservesFiniteLimits_smallModelOverFunctor
+    (U : X.C) : PreservesFiniteLimits (smallModelOverFunctor X U) :=
   have := Stacks.SheafOfModules.LocalCokernel.overMap_preservesFiniteLimits
     (R := Stacks.SheafOfModules.Tensor.ringSheaf X.O) ((equivSmallModel.{u} X.C).unitIso.inv.app U)
   inferInstanceAs (PreservesFiniteLimits (_ ⋙ _))
 
+attribute [local instance] AlgebraicGeometry.RingedSite.preservesFiniteLimits_smallModelOverFunctor
+
+omit [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- `smallModelOverFunctor X U` preserves finite colimits. -/
-instance (U : X.C) : PreservesFiniteColimits (smallModelOverFunctor X U) :=
+theorem preservesFiniteColimits_smallModelOverFunctor
+    (U : X.C) : PreservesFiniteColimits (smallModelOverFunctor X U) :=
   have := Stacks.SheafOfModules.LocalCokernel.overMap_preservesFiniteColimits
     (R := Stacks.SheafOfModules.Tensor.ringSheaf X.O) ((equivSmallModel.{u} X.C).unitIso.inv.app U)
   inferInstanceAs (PreservesFiniteColimits (_ ⋙ _))
+
+attribute [local instance]
+  AlgebraicGeometry.RingedSite.preservesFiniteColimits_smallModelOverFunctor
 
 /-- The localization square for the restriction to the small model: restricting to the slice
 at `U` and then by `smallModelOverFunctor` is restricting to the small model and then to the

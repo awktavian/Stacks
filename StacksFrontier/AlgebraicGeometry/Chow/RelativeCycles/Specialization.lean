@@ -119,11 +119,11 @@ def inverseImageCycle (x : X) : CycleGroup C sW k :=
 /-- A point with a nonzero coefficient in `Stacks.Chow.inverseImageCycle` is the image of a generic
 point of the inverse image and has relative dimension `k`. -/
 private theorem exists_of_inverseImageCycle_ne_zero (x : X) (w : W)
-    (h : (inverseImageCycle C sW i k x).1 w ≠ 0) :
+    (h : (inverseImageCycle C sW i k x).val w ≠ 0) :
     ∃ ξ : genericPoints ((Scheme.IdealSheafData.vanishingIdeal
       (Closeds.closure ({x} : Set X))).comap i).subscheme,
       ((Scheme.IdealSheafData.vanishingIdeal
-        (Closeds.closure ({x} : Set X))).comap i).subschemeι ξ.1 = w ∧
+        (Closeds.closure ({x} : Set X))).comap i).subschemeι ξ.val = w ∧
         relativeDimension C.dimensionFunction sW w = k := by
   classical
   have h' : closedSubschemeCycleCoeff C sW
@@ -137,11 +137,11 @@ private theorem exists_of_inverseImageCycle_ne_zero (x : X) (w : W)
 /-- A point of `W` with a nonzero coefficient in `Stacks.Chow.inverseImageCycle` at `x` lies
 over the closure of `x`: the cycle is supported on the inverse image of that closure. -/
 theorem mem_closure_of_inverseImageCycle_ne_zero (x : X) (w : W)
-    (h : (inverseImageCycle C sW i k x).1 w ≠ 0) : i.base w ∈ closure ({x} : Set X) := by
+    (h : (inverseImageCycle C sW i k x).val w ≠ 0) : i.base w ∈ closure ({x} : Set X) := by
   obtain ⟨ξ, hξ, -⟩ := exists_of_inverseImageCycle_ne_zero C sW i k x w h
   have hw : w ∈ Set.range
       ((Scheme.IdealSheafData.vanishingIdeal
-        (Closeds.closure ({x} : Set X))).comap i).subschemeι.base := ⟨ξ.1, hξ⟩
+        (Closeds.closure ({x} : Set X))).comap i).subschemeι.base := ⟨ξ.val, hξ⟩
   rw [Scheme.IdealSheafData.range_subschemeι, Scheme.IdealSheafData.support_comap] at hw
   have hmem : i.base w ∈ (Closeds.closure ({x} : Set X) : Set X) := by
     simpa [Scheme.IdealSheafData.coe_support_vanishingIdeal] using hw
@@ -151,14 +151,14 @@ theorem mem_closure_of_inverseImageCycle_ne_zero (x : X) (w : W)
 dimension `k`: the coefficient function of the cycle of a closed subscheme vanishes off the
 points of delta-dimension `k`. -/
 theorem relativeDimension_of_inverseImageCycle_ne_zero (x : X) (w : W)
-    (h : (inverseImageCycle C sW i k x).1 w ≠ 0) :
+    (h : (inverseImageCycle C sW i k x).val w ≠ 0) :
     relativeDimension C.dimensionFunction sW w = k :=
   (exists_of_inverseImageCycle_ne_zero C sW i k x w h).choose_spec.2
 
 /-- The rule on the integral closed subschemes of `X` attaching to `closure {x}` the `k`-cycle
 of its scheme-theoretic inverse image in `W`. -/
 def inverseImageComponentRule : ComponentRule i.base where
-  cycle x := (inverseImageCycle C sW i k x).1
+  cycle x := (inverseImageCycle C sW i k x).val
   mem_closure_of_apply_ne_zero := mem_closure_of_inverseImageCycle_ne_zero C sW i k
 
 /-- Restriction of cycles along `i : W ⟶ X`: a cycle on `X` is sent to the `k`-cycle on `W`
@@ -178,8 +178,8 @@ def inverseImageCycleMap : AlgebraicCycle X ℤ →+ CycleGroup C sW k where
 /-- The coefficient of a restricted cycle is the locally finite sum, over the components of the
 original cycle, of the coefficients of the cycles of their inverse images. -/
 theorem inverseImageCycleMap_apply (α : AlgebraicCycle X ℤ) (w : W) :
-    (inverseImageCycleMap C sW i k α).1 w =
-      ∑ᶠ x : X, α x * (inverseImageCycle C sW i k x).1 w := rfl
+    (inverseImageCycleMap C sW i k α).val w =
+      ∑ᶠ x : X, α x * (inverseImageCycle C sW i k x).val w := rfl
 
 end InverseImage
 
@@ -276,12 +276,12 @@ is read as a cycle on `X` and then each of its integral components is replaced b
 of the inverse image of its closure in the fibre over `s`. -/
 def fiberSpecializationMap : FiberCycleGroup sX η r →+ FiberCycleGroup sX s r where
   toFun α := inverseImageCycleMap (fieldChowSituation (S.residueField s))
-    (sX.fiberToSpecResidueField s) (sX.fiberι s) (r : ℤ) (ofFiberCycle sX η α.1)
+    (sX.fiberToSpecResidueField s) (sX.fiberι s) (r : ℤ) (ofFiberCycle sX η α.val)
   map_zero' := by
     change inverseImageCycleMap _ _ _ _ (ofFiberCycle sX η (0 : AlgebraicCycle (sX.fiber η) ℤ)) = 0
     rw [ofFiberCycle_zero, map_zero]
   map_add' α β := by
-    change inverseImageCycleMap _ _ _ _ (ofFiberCycle sX η (α.1 + β.1)) = _
+    change inverseImageCycleMap _ _ _ _ (ofFiberCycle sX η (α.val + β.val)) = _
     rw [ofFiberCycle_add, map_add]
 
 /-- The coefficientwise formula for the specialization map: at a point of the fibre over `s` the
@@ -289,17 +289,17 @@ coefficient is the locally finite sum, over the integral closed subschemes of `X
 coefficient of the cycle read on `X` times the coefficient of the cycle of the inverse image of
 that subscheme in the fibre over `s`. -/
 theorem fiberSpecializationMap_apply (α : FiberCycleGroup sX η r) (z : sX.fiber s) :
-    (fiberSpecializationMap sX η s r α).1 z =
-      ∑ᶠ y : X, ofFiberCycle sX η α.1 y *
+    (fiberSpecializationMap sX η s r α).val z =
+      ∑ᶠ y : X, ofFiberCycle sX η α.val y *
         (inverseImageCycle (fieldChowSituation (S.residueField s))
-          (sX.fiberToSpecResidueField s) (sX.fiberι s) (r : ℤ) y).1 z := rfl
+          (sX.fiberToSpecResidueField s) (sX.fiberι s) (r : ℤ) y).val z := rfl
 
 /-- **The characterizing property.** The specialization of the fundamental cycle of the integral
 closed subscheme `closure {x}` of the fibre over `η` is the `r`-cycle of the inverse image, in
 the fibre over `s`, of the reduced closure of the image of `x` in `X`. -/
 theorem fiberSpecializationMap_single [DecidableEq (sX.fiber η)]
     (x : sX.fiber η) (α : FiberCycleGroup sX η r)
-    (hα : α.1 = Function.locallyFinsuppWithin.single x 1) :
+    (hα : α.val = Function.locallyFinsuppWithin.single x 1) :
     fiberSpecializationMap sX η s r α =
       inverseImageCycle (fieldChowSituation (S.residueField s))
         (sX.fiberToSpecResidueField s) (sX.fiberι s) (r : ℤ) ((sX.fiberι η).base x) := by
@@ -307,10 +307,10 @@ theorem fiberSpecializationMap_single [DecidableEq (sX.fiber η)]
   apply Subtype.ext
   apply Function.locallyFinsuppWithin.ext
   intro z
-  have hdef : (fiberSpecializationMap sX η s r α).1 z =
+  have hdef : (fiberSpecializationMap sX η s r α).val z =
       ((inverseImageComponentRule (fieldChowSituation (S.residueField s))
         (sX.fiberToSpecResidueField s) (sX.fiberι s) (r : ℤ)).extend
-          (sX.fiberι s).continuous (ofFiberCycle sX η α.1)) z := rfl
+          (sX.fiberι s).continuous (ofFiberCycle sX η α.val)) z := rfl
   rw [hdef, hα, ofFiberCycle_single, ComponentRule.extend_apply_single]
   simp [inverseImageComponentRule]
 

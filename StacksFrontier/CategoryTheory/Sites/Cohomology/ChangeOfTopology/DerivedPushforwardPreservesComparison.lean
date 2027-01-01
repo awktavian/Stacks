@@ -11,6 +11,7 @@ public import StacksFrontier.Algebra.Homology.TotalComplexQuasiIso
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.ChangeOfTopology.ComparisonSituation
 public import StacksFrontier.Homology.DerivedIndexing.Extend
 import StacksCore.Tactic.StacksAttribute
+public import Mathlib.Algebra.Category.Grp.FilteredColimits
 
 /-!
 # Derived direct image preserves the bounded below comparison subcategory

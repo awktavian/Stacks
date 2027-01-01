@@ -91,9 +91,9 @@ object `x` of the fibre over the vertex of the cone maps, over a cone projection
 of the source category whose image maps to `zi` over the corresponding transition morphism. -/
 def DescentImage (m : StacksRepresentableCFG.MorphismOver p q) : Prop :=
   ∀ (i : I) (x : p.Fiber c.pt) (zi : q.Fiber (D.obj i))
-    (ε : m.functor.obj x.1 ⟶ zi.1), q.IsHomLift (c.π.app i) ε →
+    (ε : m.functor.obj x.val ⟶ zi.val), q.IsHomLift (c.π.app i) ε →
     ∃ (k : I) (s : k ⟶ i) (xk : p.Fiber (D.obj k))
-      (d : m.functor.obj xk.1 ⟶ zi.1), q.IsHomLift (D.map s) d
+      (d : m.functor.obj xk.val ⟶ zi.val), q.IsHomLift (D.map s) d
 
 /-- **Descent of objects pulls back along a fully faithful 1-morphism over the base whose image
 is recognised at a finite stage.** -/
@@ -127,7 +127,7 @@ lemma descentEq_of_morphismOver (m : StacksRepresentableCFG.MorphismOver p q)
       (isHomLift_map_of_morphismOver m (𝟙 (D.obj i)) ψ hψ)
       (isHomLift_map_of_morphismOver m (𝟙 (D.obj i)) ψ' hψ')
       (by rw [← Functor.map_comp, ← Functor.map_comp, hδψ])
-  obtain ⟨xk, dx, hdx⟩ := hp.exists_lift (D.map s) xi.1 xi.2
+  obtain ⟨xk, dx, hdx⟩ := hp.exists_lift (D.map s) xi.val xi.property
   obtain ⟨θ, hθ, -, hθfac⟩ := exists_isIso_comp_map_eq m hq (D.map s) dx hdx dz hdz
   refine ⟨k, s, ⟨xk, IsHomLift.domain_eq p (D.map s) dx⟩, dx, hdx, ?_⟩
   refine hfaith.map_injective ?_
@@ -150,8 +150,8 @@ lemma descentHom_of_morphismOver (m : StacksRepresentableCFG.MorphismOver p q)
       (isHomLift_map_of_morphismOver m (c.π.app i) δ hδ)
       (isHomLift_map_of_morphismOver m (c.π.app i) ε hε)
       (m.functor.map φ) (isHomLift_map_of_morphismOver m (𝟙 c.pt) φ hφ)
-  obtain ⟨xk, dx, hdx⟩ := hp.exists_lift (D.map s) xi.1 xi.2
-  obtain ⟨yk, dy, hdy⟩ := hp.exists_lift (D.map s) yi.1 yi.2
+  obtain ⟨xk, dx, hdx⟩ := hp.exists_lift (D.map s) xi.val xi.property
+  obtain ⟨yk, dy, hdy⟩ := hp.exists_lift (D.map s) yi.val yi.property
   obtain ⟨θ, hθ, hθl, hθfac⟩ := exists_isIso_comp_map_eq m hq (D.map s) dx hdx dz hdz
   obtain ⟨ρ, -, hρl, hρfac⟩ := exists_isIso_comp_map_eq m hq (D.map s) dy hdy dw hdw
   have := hδk
@@ -222,8 +222,8 @@ theorem isLimitPreserving_of_morphismOver
         ((BigAffineFppf.inclusion B S hS).mapCone cc) m)
     (h𝒴 : Deformation.Artin.IsLimitPreserving.{u, v, w, uY, vY} B S hS 𝒴) :
     Deformation.Artin.IsLimitPreserving.{u, v, w, uX, vX} B S hS 𝒳 := by
-  have hp : 𝒳.val.p.IsFiberedInGroupoids := 𝒳.2
-  have hq : 𝒴.val.p.IsFiberedInGroupoids := 𝒴.2
+  have hp : 𝒳.val.p.IsFiberedInGroupoids := 𝒳.property
+  have hq : 𝒴.val.p.IsFiberedInGroupoids := 𝒴.property
   have : 𝒳.val.p.IsFibered := hp.isFibered
   have : 𝒴.val.p.IsFibered := hq.isFibered
   intro J _ _ D cc hc

@@ -41,19 +41,17 @@ every statement about `ω_{X/S}` is a statement about each of them.
 * [Stacks Project, Tag 0E6Y](https://stacks.math.columbia.edu/tag/0E6Y)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
 universe u
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 namespace AlgebraicGeometry
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {hZ : B.Contains integerBase}
 
@@ -64,26 +62,27 @@ relative dualizing complex `(ω^•_{X/S}, τ)` of the family (Stacks 0E5X, 0E6Q
 def dualizingSheafOfComplex (X : CurveFamily B hZ)
     (D : Space.RelativeDualizingComplex B.contains_terminal X.toBase X.proper X.flat
       X.finitePresentation) :
-    Space.Modules.{u, u} B integerBase hZ X.total.1 X.total.2 :=
+    Space.Modules.{u, u} B integerBase hZ X.total.obj X.total.property :=
   (DerivedCategory.homologyFunctor _ (-1)).obj D.ω
 
 /-- The inverse image `f⁻¹(U)` of an open `U` of the base of a family of curves, as a subfunctor
 of the total space. -/
 abbrev preimageOpens (X : CurveFamily B hZ)
-    (U : ((BigFppfOver.toScheme B integerBase hZ).obj X.base).Opens) : Subfunctor X.total.1 :=
+    (U : ((BigFppfOver.toScheme B integerBase hZ).obj X.base).Opens) : Subfunctor X.total.obj :=
   (Space.subspaceOfOpens B integerBase hZ X.base U).preimage X.toBase.hom
 
 /-- The inverse image of an open of the base is an open subspace of the total space. -/
 theorem isOpenSubspace_preimageOpens (X : CurveFamily B hZ)
     (U : ((BigFppfOver.toScheme B integerBase hZ).obj X.base).Opens) :
     Space.IsOpenSubspace B integerBase hZ (X.preimageOpens U) :=
-  Space.isOpenSubspace_preimage B integerBase hZ X.toBase.hom _ (schemeSpace X.base).2 X.total.2
+  Space.isOpenSubspace_preimage B integerBase hZ X.toBase.hom _ (schemeSpace
+      X.base).property X.total.property
     (Space.isOpenSubspace_subspaceOfOpens B integerBase hZ X.base U)
 
 /-- The counit `f^*f_*𝓛 ⟶ 𝓛` of the adjunction `f^* ⊣ f_*` of the structure morphism of a family
 of curves. -/
 abbrev pushforwardCounit (X : CurveFamily B hZ)
-    (L : Space.Modules.{u, u} B integerBase hZ X.total.1 X.total.2) :
+    (L : Space.Modules.{u, u} B integerBase hZ X.total.obj X.total.property) :
     (Space.modulePullback B integerBase hZ X.toBase).obj
         ((Space.modulePushforward B integerBase hZ X.toBase).obj L) ⟶ L :=
   (Space.modulePullbackAdjunction B integerBase hZ X.toBase).counit.app L
@@ -93,7 +92,7 @@ abbrev pushforwardCounit (X : CurveFamily B hZ)
 for some open `U ∋ s` of the base: its pullback to the open subspace `f⁻¹(U)` is an epimorphism
 of sheaves of modules. -/
 def IsCounitSurjectiveAbove (X : CurveFamily B hZ)
-    (L : Space.Modules.{u, u} B integerBase hZ X.total.1 X.total.2)
+    (L : Space.Modules.{u, u} B integerBase hZ X.total.obj X.total.property)
     (s : (BigFppfOver.toScheme B integerBase hZ).obj X.base) : Prop :=
   ∃ U : ((BigFppfOver.toScheme B integerBase hZ).obj X.base).Opens, s ∈ U ∧
     Epi ((Space.modulePullback B integerBase hZ

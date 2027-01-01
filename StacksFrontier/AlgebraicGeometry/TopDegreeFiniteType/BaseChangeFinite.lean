@@ -143,7 +143,6 @@ theorem moduleFinite_of_tmul_span {R₀ R : Type u} [CommRing R₀] [CommRing R]
       Submodule.span R (((s.image fun x : H => ψ (x ⊗ₜ[R₀] m₁)) : Finset N) : Set N) := by
     intro t
     induction t with
-    | zero => simp
     | tmul x m =>
         obtain ⟨c, hc⟩ := hone m
         rw [hc, hact]
@@ -170,7 +169,7 @@ theorem algebraMap_baseSectionsAlgebra_eq {R : Type u} [CommRing R] (W : Over (S
     rw [show (TopologicalSpace.Opens.leTop (⊤ : W.left.Opens)).op =
         𝟙 (Opposite.op (⊤ : W.left.Opens)) from rfl, CategoryTheory.Functor.map_id]
     rfl
-  show AlgebraicGeometry.baseRingToSections R W (Opposite.op ⊤) r = _
+  change AlgebraicGeometry.baseRingToSections R W (Opposite.op ⊤) r = _
   exact hres _
 
 /-- For a scheme over the spectrum of its affine base, the algebra map is the structure
@@ -248,7 +247,7 @@ theorem topDegreeCohomology_situation :
     (situation g d hvan).topDegreeCohomology (qcohObj F₀ hF₀) =
       (ModuleCat.restrictScalars g.appTop.hom).obj
         (((moduleGlobalSections X₀).rightDerived d).obj F₀) := by
-  show (ModuleCat.restrictScalars
+  change (ModuleCat.restrictScalars
       (algebraMap (Γ(Y₀, ⊤) : Type u) Γ((Over.mk (g ≫ Y₀.isoSpec.hom)).left, ⊤))).obj
       (((moduleGlobalSections X₀).rightDerived d).obj F₀) = _
   rw [algebraMap_over_isoSpec g]
@@ -565,7 +564,7 @@ def pushforwardIsoTensorTilde :
   haveI : IsAffineHom h := MorphismProperty.of_isPullback sq.flip inferInstance
   (Scheme.Modules.pushforward h).mapIso e ≪≫
     ((pushforwardUnitTensorIso h F₀ hF₀).symm ≪≫
-      (((tensorLeftIsoTensorRight X₀.toRingedSpace.presheaf X₀.ringCatSheaf.2 F₀).app
+      (((tensorLeftIsoTensorRight X₀.toRingedSpace.presheaf X₀.ringCatSheaf.property F₀).app
           ((Scheme.Modules.pushforward h).obj (schemeUnit X))).symm ≪≫
         ((Stacks.SheafOfModules.Tensor.sheafTensor
             ⟨X₀.toRingedSpace.presheaf, X₀.toRingedSpace.IsSheaf⟩).obj F₀).mapIso
@@ -634,15 +633,16 @@ theorem pushforwardIsoTensorTilde_smul (r : (Γ(Y, ⊤) : Type u)) :
       ((Scheme.Modules.pullback h).obj F₀)).hom)
   have s2 := comm_inv' (pushforwardUnitTensorIso h F₀ hF₀)
     (pushforwardUnitTensorIso_hom h F₀ hF₀) (comp_comm t1 t3)
-  have s3 := comm_inv ((tensorLeftIsoTensorRight X₀.toRingedSpace.presheaf X₀.ringCatSheaf.2 F₀).app
+  have s3 := comm_inv ((tensorLeftIsoTensorRight X₀.toRingedSpace.presheaf
+      X₀.ringCatSheaf.property F₀).app
       ((Scheme.Modules.pushforward h).obj (schemeUnit X)))
-    ((tensorLeftIsoTensorRight X₀.toRingedSpace.presheaf X₀.ringCatSheaf.2 F₀).hom.naturality
+    ((tensorLeftIsoTensorRight X₀.toRingedSpace.presheaf X₀.ringCatSheaf.property F₀).hom.naturality
       ((Scheme.Modules.pushforward h).map (r • 𝟙 (schemeUnit X))))
   have s4 := map_comm ((Stacks.SheafOfModules.Tensor.sheafTensor
       ⟨X₀.toRingedSpace.presheaf, X₀.toRingedSpace.IsSheaf⟩).obj F₀)
     (pushforwardUnitIsoPullbackTilde_smul g h f u sq r)
   have s3' := (congrArg (· ≫ ((tensorLeftIsoTensorRight X₀.toRingedSpace.presheaf
-        X₀.ringCatSheaf.2 F₀).app ((Scheme.Modules.pushforward h).obj (schemeUnit X))).inv)
+        X₀.ringCatSheaf.property F₀).app ((Scheme.Modules.pushforward h).obj (schemeUnit X))).inv)
       (uncurry_map_id_right (Stacks.SheafOfModules.Tensor.sheafTensor
         ⟨X₀.toRingedSpace.presheaf, X₀.toRingedSpace.IsSheaf⟩)
         ((Scheme.Modules.pushforward h).map (r • 𝟙 (schemeUnit X))) F₀)).trans s3

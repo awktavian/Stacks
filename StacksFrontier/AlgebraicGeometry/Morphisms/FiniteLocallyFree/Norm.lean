@@ -136,10 +136,10 @@ abbrev HasNormOfDegree {X Y : Scheme.{u}} (f : X ⟶ Y) (d : ℕ) : Prop :=
 of `𝒪_X` over `f ⁻¹ᵁ U` form a finite projective module over `Γ(Y, U)`. -/
 theorem module_finite_and_projective_sections {X Y : Scheme.{u}} (f : X ⟶ Y)
     [Stacks.Morphisms.IsFiniteLocallyFree f] (U : Y.affineOpens) :
-    letI := (f.app U.1).hom.toAlgebra
-    Module.Finite Γ(Y, U.1) Γ(X, f ⁻¹ᵁ (U : Y.Opens)) ∧
-      Module.Projective Γ(Y, U.1) Γ(X, f ⁻¹ᵁ (U : Y.Opens)) := by
-  let := (f.app U.1).hom.toAlgebra
+    letI := (f.app U.val).hom.toAlgebra
+    Module.Finite Γ(Y, U.val) Γ(X, f ⁻¹ᵁ (U : Y.Opens)) ∧
+      Module.Projective Γ(Y, U.val) Γ(X, f ⁻¹ᵁ (U : Y.Opens)) := by
+  let := (f.app U.val).hom.toAlgebra
   let : (SheafOfModules.unit X.ringCatSheaf).IsQuasicoherent :=
     Stacks.AlgebraicGeometry.AffineQcohPushforward.isQuasicoherent_unit X
   let : (Stacks.Morphisms.pushforwardStructureSheaf f).IsQuasicoherent :=
@@ -152,10 +152,10 @@ theorem module_finite_and_projective_sections {X Y : Scheme.{u}} (f : X ⟶ Y)
 the sections of `𝒪_X` over `f ⁻¹ᵁ U` form a `Γ(Y, U)`-module of rank `d` at every prime. -/
 theorem rankAtStalk_sections {X Y : Scheme.{u}} (f : X ⟶ Y) (d : ℕ)
     [Stacks.Morphisms.IsFiniteLocallyFreeOfRank f d] (U : Y.affineOpens) :
-    letI := (f.app U.1).hom.toAlgebra
-    ∀ p : PrimeSpectrum Γ(Y, U.1),
+    letI := (f.app U.val).hom.toAlgebra
+    ∀ p : PrimeSpectrum Γ(Y, U.val),
       Module.rankAtStalk Γ(X, f ⁻¹ᵁ (U : Y.Opens)) p = d := by
-  let := (f.app U.1).hom.toAlgebra
+  let := (f.app U.val).hom.toAlgebra
   let : (SheafOfModules.unit X.ringCatSheaf).IsQuasicoherent :=
     Stacks.AlgebraicGeometry.AffineQcohPushforward.isQuasicoherent_unit X
   let : IsAffineHom f := inferInstance
@@ -171,26 +171,26 @@ of multiplication on the finite projective algebra of sections. -/
 @[ega "II 6.5.5" "special case", sga "3 V 4.1.1" "more general"]
 def affineLocalNorm {X Y : Scheme.{u}} (f : X ⟶ Y)
     [Stacks.Morphisms.IsFiniteLocallyFree f] (U : Y.affineOpens) :
-    Γ(X, f ⁻¹ᵁ (U : Y.Opens)) →* Γ(Y, U.1) := by
-  let := (f.app U.1).hom.toAlgebra
+    Γ(X, f ⁻¹ᵁ (U : Y.Opens)) →* Γ(Y, U.val) := by
+  let := (f.app U.val).hom.toAlgebra
   let := (module_finite_and_projective_sections f U).1
   let := (module_finite_and_projective_sections f U).2
-  exact Algebra.projectiveNorm Γ(Y, U.1)
+  exact Algebra.projectiveNorm Γ(Y, U.val)
 
 /-- On an affine open over which the algebra of sections is free, the norm is the determinant of
 multiplication in Mathlib's sense, `Algebra.norm`. -/
 theorem affineLocalNorm_eq_norm_of_free {X Y : Scheme.{u}} (f : X ⟶ Y)
     [Stacks.Morphisms.IsFiniteLocallyFree f] (U : Y.affineOpens) :
-    letI := (f.app U.1).hom.toAlgebra
-    ∀ (_ : Module.Free Γ(Y, U.1) Γ(X, f ⁻¹ᵁ (U : Y.Opens)))
-      (_ : Module.Finite Γ(Y, U.1) Γ(X, f ⁻¹ᵁ (U : Y.Opens)))
+    letI := (f.app U.val).hom.toAlgebra
+    ∀ (_ : Module.Free Γ(Y, U.val) Γ(X, f ⁻¹ᵁ (U : Y.Opens)))
+      (_ : Module.Finite Γ(Y, U.val) Γ(X, f ⁻¹ᵁ (U : Y.Opens)))
       (s : Γ(X, f ⁻¹ᵁ (U : Y.Opens))),
-      affineLocalNorm f U s = Algebra.norm Γ(Y, U.1) s := by
-  let := (f.app U.1).hom.toAlgebra
+      affineLocalNorm f U s = Algebra.norm Γ(Y, U.val) s := by
+  let := (f.app U.val).hom.toAlgebra
   let := (module_finite_and_projective_sections f U).1
   let := (module_finite_and_projective_sections f U).2
   intro _ _ s
-  show Algebra.projectiveNorm Γ(Y, U.1) s = _
+  change Algebra.projectiveNorm Γ(Y, U.val) s = _
   exact Algebra.projectiveNorm_eq_norm_of_free _ s
 
 /-- The norm on affine opens is compatible with an arbitrary base change. -/
@@ -198,23 +198,24 @@ theorem affineLocalNorm_baseChange {X Y X' Y' : Scheme.{u}} (f : X ⟶ Y) (f' : 
     (g' : X' ⟶ X) (g : Y' ⟶ Y)
     [Stacks.Morphisms.IsFiniteLocallyFree f] [Stacks.Morphisms.IsFiniteLocallyFree f']
     (sq : IsPullback g' f' f g) (U : Y.affineOpens) (V : Y'.affineOpens)
-    (hV : V.1 ≤ g ⁻¹ᵁ U.1) (s : Γ(X, f ⁻¹ᵁ U.1)) :
-    affineLocalNorm f' V (g'.appLE (f ⁻¹ᵁ U.1) (f' ⁻¹ᵁ V.1) (by
+    (hV : V.val ≤ g ⁻¹ᵁ U.val) (s : Γ(X, f ⁻¹ᵁ U.val)) :
+    affineLocalNorm f' V (g'.appLE (f ⁻¹ᵁ U.val) (f' ⁻¹ᵁ V.val) (by
       intro x hx
-      change f (g' x) ∈ U.1
+      change f (g' x) ∈ U.val
       rw [← Scheme.Hom.comp_apply, sq.w, Scheme.Hom.comp_apply]
-      exact hV hx) s) = g.appLE U.1 V.1 hV (affineLocalNorm f U s) := by
-  have heq : f' ⁻¹ᵁ V.1 = g' ⁻¹ᵁ (f ⁻¹ᵁ U.1) ⊓ f' ⁻¹ᵁ V.1 := by
+      exact hV hx) s) = g.appLE U.val V.val hV (affineLocalNorm f U s) := by
+  have heq : f' ⁻¹ᵁ V.val = g' ⁻¹ᵁ (f ⁻¹ᵁ U.val) ⊓ f' ⁻¹ᵁ V.val := by
     refine (inf_eq_right.mpr ?_).symm
     intro x hx
-    show f (g' x) ∈ U.1
+    change f (g' x) ∈ U.val
     rw [← Scheme.Hom.comp_apply, sq.w, Scheme.Hom.comp_apply]
     exact hV hx
   have hpush := (isIso_pushoutSection_iff sq hV le_rfl heq).mp
-    (isIso_pushoutSection_of_isAffineOpen sq hV le_rfl heq U.2 V.2 (U.2.preimage f))
+    (isIso_pushoutSection_of_isAffineOpen sq hV le_rfl heq U.property V.property
+        (U.property.preimage f))
   simp only [Scheme.Hom.appLE_eq_app] at hpush
-  let := (f.app U.1).hom.toAlgebra
-  let := (f'.app V.1).hom.toAlgebra
+  let := (f.app U.val).hom.toAlgebra
+  let := (f'.app V.val).hom.toAlgebra
   let := (module_finite_and_projective_sections f U).1
   let := (module_finite_and_projective_sections f U).2
   let := (module_finite_and_projective_sections f' V).1
@@ -224,7 +225,7 @@ theorem affineLocalNorm_baseChange {X Y X' Y' : Scheme.{u}} (f : X ⟶ Y) (f' : 
 /-- The norm on affine opens commutes with restriction. -/
 theorem affineLocalNorm_naturality {X Y : Scheme.{u}} (f : X ⟶ Y)
     [Stacks.Morphisms.IsFiniteLocallyFree f]
-    (U V : Y.affineOpens) (i : V.1 ⟶ U.1) (s : Γ(X, f ⁻¹ᵁ U.1)) :
+    (U V : Y.affineOpens) (i : V.val ⟶ U.val) (s : Γ(X, f ⁻¹ᵁ U.val)) :
     affineLocalNorm f V (X.presheaf.map ((Opens.map f.base).map i).op s) =
       Y.presheaf.map i.op (affineLocalNorm f U s) := by
   have sq : IsPullback (𝟙 X) f f (𝟙 Y) := .of_horiz_isIso ⟨by simp⟩
@@ -255,7 +256,7 @@ def normPresheafMap {X Y : Scheme.{u}} (f : X ⟶ Y) [Stacks.Morphisms.IsFiniteL
 `affineLocalNorm f U`. -/
 theorem normPresheafMap_affine {X Y : Scheme.{u}} (f : X ⟶ Y)
     [Stacks.Morphisms.IsFiniteLocallyFree f] (U : Y.affineOpens) :
-    (normPresheafMap f).app (op U.1) = CommMonCat.ofHom (affineLocalNorm f U) := by
+    (normPresheafMap f).app (op U.val) = CommMonCat.ofHom (affineLocalNorm f U) := by
   apply TopCat.Sheaf.extend_hom_app
 
 /-- The norm of a finite locally free morphism on an arbitrary open of the target. -/
@@ -266,7 +267,7 @@ def normApp {X Y : Scheme.{u}} (f : X ⟶ Y) [Stacks.Morphisms.IsFiniteLocallyFr
 /-- On an affine open `U`, `normApp f U` agrees with `affineLocalNorm f U`. -/
 theorem normApp_affine {X Y : Scheme.{u}} (f : X ⟶ Y)
     [Stacks.Morphisms.IsFiniteLocallyFree f] (U : Y.affineOpens)
-    (s : Γ(X, f ⁻¹ᵁ U.1)) : normApp f U.1 s = affineLocalNorm f U s := by
+    (s : Γ(X, f ⁻¹ᵁ U.val)) : normApp f U.val s = affineLocalNorm f U s := by
   unfold normApp
   rw [normPresheafMap_affine]
   rfl
@@ -281,7 +282,7 @@ theorem normApp_naturality {X Y : Scheme.{u}} (f : X ⟶ Y)
 
 /-- Every point of an open lies in an affine open contained in it. -/
 private theorem exists_affineOpen_mem_le {Y : Scheme.{u}} {U : Y.Opens} {y : Y} (hy : y ∈ U) :
-    ∃ W : {W : Y.affineOpens // W.1 ≤ U}, y ∈ W.1.1 := by
+    ∃ W : {W : Y.affineOpens // W.val ≤ U}, y ∈ W.val.val := by
   obtain ⟨_, ⟨W, hW, rfl⟩, hyW, hWU⟩ :=
     Y.isBasis_affineOpens.exists_subset_of_mem_open hy U.isOpen
   exact ⟨⟨⟨W, hW⟩, hWU⟩, hyW⟩
@@ -289,11 +290,11 @@ private theorem exists_affineOpen_mem_le {Y : Scheme.{u}} {U : Y.Opens} {y : Y} 
 /-- Two sections of the structure sheaf agreeing on every affine open contained in their domain
 are equal. -/
 theorem section_eq_of_affine_restrictions {Y : Scheme.{u}} (U : Y.Opens) (s t : Γ(Y, U))
-    (h : ∀ (V : Y.affineOpens) (i : V.1 ⟶ U),
+    (h : ∀ (V : Y.affineOpens) (i : V.val ⟶ U),
       Y.presheaf.map i.op s = Y.presheaf.map i.op t) : s = t := by
-  refine Y.sheaf.eq_of_locally_eq' (fun V : {V : Y.affineOpens // V.1 ≤ U} ↦ V.1.1) U
-    (fun V ↦ homOfLE V.2) (fun x hx ↦ Opens.mem_iSup.mpr (exists_affineOpen_mem_le hx)) s t
-    fun V ↦ h V.1 (homOfLE V.2)
+  refine Y.sheaf.eq_of_locally_eq' (fun V : {V : Y.affineOpens // V.val ≤ U} ↦ V.val.val) U
+    (fun V ↦ homOfLE V.property) (fun x hx ↦ Opens.mem_iSup.mpr (exists_affineOpen_mem_le hx)) s t
+    fun V ↦ h V.val (homOfLE V.property)
 
 /-! ### The three defining properties -/
 
@@ -301,14 +302,14 @@ theorem section_eq_of_affine_restrictions {Y : Scheme.{u}} (U : Y.Opens) (s t : 
 `affineLocalNorm f U s` vanishes at `f x`. -/
 theorem affineLocalNorm_eq_zero_at_image {X Y : Scheme.{u}} (f : X ⟶ Y)
     [Stacks.Morphisms.IsFiniteLocallyFree f] (U : Y.affineOpens)
-    (s : Γ(X, f ⁻¹ᵁ U.1)) (x : X) (hx : f x ∈ U.1)
-    (hs : X.evaluation (f ⁻¹ᵁ U.1) x hx s = 0) :
-    Y.evaluation U.1 (f x) hx (affineLocalNorm f U s) = 0 := by
-  let := (f.app U.1).hom.toAlgebra
+    (s : Γ(X, f ⁻¹ᵁ U.val)) (x : X) (hx : f x ∈ U.val)
+    (hs : X.evaluation (f ⁻¹ᵁ U.val) x hx s = 0) :
+    Y.evaluation U.val (f x) hx (affineLocalNorm f U s) = 0 := by
+  let := (f.app U.val).hom.toAlgebra
   let := (module_finite_and_projective_sections f U).1
   let := (module_finite_and_projective_sections f U).2
   exact Algebra.projectiveNorm_eq_zero_of_field_hom _
-    (Y.evaluation U.1 (f x) hx).hom (X.evaluation (f ⁻¹ᵁ U.1) x hx).hom
+    (Y.evaluation U.val (f x) hx).hom (X.evaluation (f ⁻¹ᵁ U.val) x hx).hom
     (f.residueFieldMap x).hom
     (congrArg CommRingCat.Hom.hom (Scheme.evaluation_naturality f x hx).symm) s hs
 
@@ -317,7 +318,7 @@ itself at that point. -/
 theorem evaluation_restrict {X : Scheme.{u}} {U V : X.Opens}
     (i : V ⟶ U) (x : X) (hx : x ∈ V) (s : Γ(X, U)) :
     X.evaluation V x hx (X.presheaf.map i.op s) = X.evaluation U x (i.le hx) s := by
-  show (X.presheaf.germ V x hx ≫ X.residue x) (X.presheaf.map i.op s) = _
+  change (X.presheaf.germ V x hx ≫ X.residue x) (X.presheaf.map i.op s) = _
   rw [← ConcreteCategory.comp_apply, ← Category.assoc, TopCat.Presheaf.germ_res]
   rfl
 
@@ -336,13 +337,13 @@ theorem normApp_eq_zero_at_image {X Y : Scheme.{u}} (f : X ⟶ Y)
 pullback `f.app U s` of a section `s` is `s ^ d`. -/
 theorem affineLocalNorm_pullback {X Y : Scheme.{u}} (f : X ⟶ Y)
     [Stacks.Morphisms.IsFiniteLocallyFree f] (d : ℕ)
-    [Stacks.Morphisms.IsFiniteLocallyFreeOfRank f d] (U : Y.affineOpens) (s : Γ(Y, U.1)) :
-    affineLocalNorm f U (f.app U.1 s) = s ^ d := by
-  let := (f.app U.1).hom.toAlgebra
+    [Stacks.Morphisms.IsFiniteLocallyFreeOfRank f d] (U : Y.affineOpens) (s : Γ(Y, U.val)) :
+    affineLocalNorm f U (f.app U.val s) = s ^ d := by
+  let := (f.app U.val).hom.toAlgebra
   let := (module_finite_and_projective_sections f U).1
   let := (module_finite_and_projective_sections f U).2
   exact Algebra.projectiveNorm_algebraMap_of_rankAtStalk
-    (R := Γ(Y, U.1)) (A := Γ(X, f ⁻¹ᵁ U.1)) (rankAtStalk_sections f d U) s
+    (R := Γ(Y, U.val)) (A := Γ(X, f ⁻¹ᵁ U.val)) (rankAtStalk_sections f d U) s
 
 /-- For `f` finite locally free of constant rank `d`, the norm of the pullback `f.app U s` of a
 section `s` over an open `U` is `s ^ d`. -/
@@ -354,7 +355,7 @@ theorem normApp_pullback {X Y : Scheme.{u}} (f : X ⟶ Y)
   rw [← normApp_naturality, normApp_affine f V, map_pow]
   have he := congr($(f.naturality i.op) s)
   simp only [ConcreteCategory.comp_apply] at he
-  change f.app V.1 (Y.presheaf.map i.op s) =
+  change f.app V.val (Y.presheaf.map i.op s) =
     X.presheaf.map ((Opens.map f.base).map i).op (f.app U s) at he
   rw [← he, affineLocalNorm_pullback f d]
 
@@ -366,13 +367,13 @@ open `V ≤ g ⁻¹ᵁ U` of the pulled-back section equals the pullback along `
 theorem normApp_baseChange_affine {X Y X' Y' : Scheme.{u}} (f : X ⟶ Y) (f' : X' ⟶ Y')
     (g' : X' ⟶ X) (g : Y' ⟶ Y)
     [Stacks.Morphisms.IsFiniteLocallyFree f] [Stacks.Morphisms.IsFiniteLocallyFree f']
-    (sq : IsPullback g' f' f g) (U : Y.affineOpens) (V : Y'.Opens) (hV : V ≤ g ⁻¹ᵁ U.1)
-    (s : Γ(X, f ⁻¹ᵁ U.1)) :
-    normApp f' V (g'.appLE (f ⁻¹ᵁ U.1) (f' ⁻¹ᵁ V) (by
+    (sq : IsPullback g' f' f g) (U : Y.affineOpens) (V : Y'.Opens) (hV : V ≤ g ⁻¹ᵁ U.val)
+    (s : Γ(X, f ⁻¹ᵁ U.val)) :
+    normApp f' V (g'.appLE (f ⁻¹ᵁ U.val) (f' ⁻¹ᵁ V) (by
       intro x hx
-      change f (g' x) ∈ U.1
+      change f (g' x) ∈ U.val
       rw [← Scheme.Hom.comp_apply, sq.w, Scheme.Hom.comp_apply]
-      exact hV hx) s) = g.appLE U.1 V hV (normApp f U.1 s) := by
+      exact hV hx) s) = g.appLE U.val V hV (normApp f U.val s) := by
   refine section_eq_of_affine_restrictions _ _ _ fun W i ↦ ?_
   rw [← normApp_naturality, normApp_affine f' W, normApp_affine f U]
   simp only [← ConcreteCategory.comp_apply, Scheme.Hom.appLE_map]
@@ -390,19 +391,19 @@ theorem normApp_baseChange {X Y X' Y' : Scheme.{u}} (f : X ⟶ Y) (f' : X' ⟶ Y
       rw [← Scheme.Hom.comp_apply, sq.w, Scheme.Hom.comp_apply]
       exact hx) s) = g.app U (normApp f U s) := by
   refine Y'.sheaf.eq_of_locally_eq'
-    (fun W : {W : Y.affineOpens // W.1 ≤ U} ↦ g ⁻¹ᵁ W.1.1) (g ⁻¹ᵁ U)
-    (fun W ↦ (Opens.map g.base).map (homOfLE W.2)) ?_ _ _ ?_
+    (fun W : {W : Y.affineOpens // W.val ≤ U} ↦ g ⁻¹ᵁ W.val.val) (g ⁻¹ᵁ U)
+    (fun W ↦ (Opens.map g.base).map (homOfLE W.property)) ?_ _ _ ?_
   · intro y hy
     exact Opens.mem_iSup.mpr (exists_affineOpen_mem_le (y := g y) hy)
   intro W'
-  have he := normApp_baseChange_affine f f' g' g sq W'.1 (g ⁻¹ᵁ W'.1.1) le_rfl
-    (X.presheaf.map ((Opens.map f.base).map (homOfLE W'.2)).op s)
+  have he := normApp_baseChange_affine f f' g' g sq W'.val (g ⁻¹ᵁ W'.val.val) le_rfl
+    (X.presheaf.map ((Opens.map f.base).map (homOfLE W'.property)).op s)
   rw [normApp_naturality, Scheme.Hom.appLE_eq_app] at he
-  show Y'.presheaf.map ((Opens.map g.base).map (homOfLE W'.2)).op _ = Y'.presheaf.map _ _
+  change Y'.presheaf.map ((Opens.map g.base).map (homOfLE W'.property)).op _ = Y'.presheaf.map _ _
   rw [← normApp_naturality, ← ConcreteCategory.comp_apply, Scheme.Hom.appLE_map,
     ← ConcreteCategory.comp_apply]
-  have hg : g.app U ≫ Y'.presheaf.map ((Opens.map g.base).map (homOfLE W'.2)).op =
-      Y.presheaf.map (homOfLE W'.2).op ≫ g.app W'.1.1 := (g.naturality _).symm
+  have hg : g.app U ≫ Y'.presheaf.map ((Opens.map g.base).map (homOfLE W'.property)).op =
+      Y.presheaf.map (homOfLE W'.property).op ≫ g.app W'.val.val := (g.naturality _).symm
   rw [hg, ConcreteCategory.comp_apply]
   simpa only [← ConcreteCategory.comp_apply, Scheme.Hom.map_appLE] using he
 
@@ -429,8 +430,8 @@ structure DeterminantNorm {X Y : Scheme.{u}} (f : X ⟶ Y) extends MorphismNormM
 on every affine open `U`. -/
 theorem exists_determinantNorm {X Y : Scheme.{u}} (f : X ⟶ Y)
     [Stacks.Morphisms.IsFiniteLocallyFree f] :
-    ∃ N : DeterminantNorm f, ∀ (U : Y.affineOpens) (s : Γ(X, f ⁻¹ᵁ U.1)),
-      N.app U.1 s = affineLocalNorm f U s := by
+    ∃ N : DeterminantNorm f, ∀ (U : Y.affineOpens) (s : Γ(X, f ⁻¹ᵁ U.val)),
+      N.app U.val s = affineLocalNorm f U s := by
   refine ⟨{
     app := normApp f
     naturality := normApp_naturality f
@@ -450,8 +451,8 @@ def finiteLocallyFreeNorm {X Y : Scheme.{u}} (f : X ⟶ Y)
 
 /-- On an affine open `U`, `finiteLocallyFreeNorm f` agrees with `normApp f`. -/
 theorem finiteLocallyFreeNorm_app_affine {X Y : Scheme.{u}} (f : X ⟶ Y)
-    [Stacks.Morphisms.IsFiniteLocallyFree f] (U : Y.affineOpens) (s : Γ(X, f ⁻¹ᵁ U.1)) :
-    (finiteLocallyFreeNorm f).app U.1 s = normApp f U.1 s := by
+    [Stacks.Morphisms.IsFiniteLocallyFree f] (U : Y.affineOpens) (s : Γ(X, f ⁻¹ᵁ U.val)) :
+    (finiteLocallyFreeNorm f).app U.val s = normApp f U.val s := by
   rw [normApp_affine]
   exact Classical.choose_spec (exists_determinantNorm f) U s
 
@@ -499,7 +500,7 @@ theorem finiteLocallyFreeNorm_baseChange {X Y X' Y' : Scheme.{u}} (f : X ⟶ Y) 
 theorem finiteLocallyFreeNormOfRank_app {X Y : Scheme.{u}} (f : X ⟶ Y) (d : ℕ)
     [Stacks.Morphisms.IsFiniteLocallyFreeOfRank f d] (hd : 0 < d) (U : Y.Opens)
     (s : Γ(X, f ⁻¹ᵁ U)) :
-    (finiteLocallyFreeNormOfRank f d hd).1.app U s =
+    (finiteLocallyFreeNormOfRank f d hd).val.app U s =
       letI := Stacks.Morphisms.IsFiniteLocallyFreeOfRank.isFiniteLocallyFree f d
       normApp f U s :=
   let := Stacks.Morphisms.IsFiniteLocallyFreeOfRank.isFiniteLocallyFree f d
@@ -521,7 +522,7 @@ theorem finiteLocallyFreeNormOfRank_baseChange {X Y X' Y' : Scheme.{u}} (f : X �
               change f (g' x) ∈ U
               rw [← Scheme.Hom.comp_apply, sq.w, Scheme.Hom.comp_apply]
               exact hx) s) =
-          g.app U ((finiteLocallyFreeNormOfRank f d hd).1.app U s) := by
+          g.app U ((finiteLocallyFreeNormOfRank f d hd).val.app U s) := by
   let : Stacks.Morphisms.IsFiniteLocallyFree f :=
     Stacks.Morphisms.IsFiniteLocallyFreeOfRank.isFiniteLocallyFree f d
   obtain ⟨h', hnorm⟩ := finiteLocallyFreeNorm_baseChange f f' g' g sq

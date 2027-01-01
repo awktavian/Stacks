@@ -124,7 +124,7 @@ theorem hasPropertyOnEveryEtaleSmoothDiagram_isEtale_of_isRelativelyEtale
         (StacksRepresentableCFG.EquivalenceOver.refl _) Q.fst) :=
     isEtale_representingMap_of_isRelativelyEtale B S hS Q.fst hQfstrep W V hW hV eW
       (StacksRepresentableCFG.EquivalenceOver.refl _) hQfst
-  have hkQ : k.hom ≫ Q.fst = (associatedMap B S hS h).1 := rfl
+  have hkQ : k.hom ≫ Q.fst = (associatedMap B S hS h).val := rfl
   have hsplit : h =
       representingMap B S hS (fibredCategory B S hS U) Q.pt U W
           (StacksRepresentableCFG.EquivalenceOver.refl _) eW k.hom ≫

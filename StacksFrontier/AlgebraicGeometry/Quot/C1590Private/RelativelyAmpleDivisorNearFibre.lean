@@ -150,7 +150,7 @@ theorem isEffectiveCartierDivisor_comap_compl_support {Z : Scheme.{u}} (I : Z.Id
   refine (Stacks.Divisors.isEffectiveCartierDivisor_iff_affineLocal _).2 fun x hx => ?_
   rw [Scheme.IdealSheafData.mem_supportSet_iff_mem_support,
     Scheme.IdealSheafData.support_comap] at hx
-  exact (x.2 hx).elim
+  exact (x.property hx).elim
 
 /-- **Stacks 062Y (2), at the points of a fibre.** Every point of the fibre of `f` at `s` has an
 open neighbourhood on which `D` restricts to an effective Cartier divisor. -/
@@ -185,14 +185,14 @@ theorem isEffectiveCartierDivisor_comap_of_le_cartierLocus (W : Z.Opens)
     (hW : W ≤ cartierLocus I) : IsEffectiveCartierDivisor (I.comap W.ι) := by
   let 𝒱 := {V : Z.Opens | IsEffectiveCartierDivisor (I.comap V.ι)}
   refine Stacks.Divisors.isEffectiveCartierDivisor_of_forall_comap (I.comap W.ι)
-    (Y := fun V : 𝒱 => pullback W.ι V.1.ι) (fun V => pullback.fst W.ι V.1.ι) (fun x => ?_)
+    (Y := fun V : 𝒱 => pullback W.ι V.val.ι) (fun V => pullback.fst W.ι V.val.ι) (fun x => ?_)
     fun V => ?_
-  · obtain ⟨V, hV, hxV⟩ := (TopologicalSpace.Opens.mem_sSup (Us := 𝒱)).mp (hW x.2)
+  · obtain ⟨V, hV, hxV⟩ := (TopologicalSpace.Opens.mem_sSup (Us := 𝒱)).mp (hW x.property)
     refine ⟨⟨V, hV⟩, ?_⟩
     rwa [Scheme.Pullback.range_fst, Scheme.Opens.range_ι]
   · rw [← Scheme.IdealSheafData.comap_comp, pullback.condition,
       Scheme.IdealSheafData.comap_comp]
-    exact Stacks.Divisors.isPullbackDefined_of_flat _ _ V.2
+    exact Stacks.Divisors.isPullbackDefined_of_flat _ _ V.property
 
 variable [IsProper f]
 

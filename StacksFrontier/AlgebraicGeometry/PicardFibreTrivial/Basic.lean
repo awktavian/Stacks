@@ -183,7 +183,7 @@ theorem exists_pullback_iso_of_forall_fiber (f : X ⟶ Y) [IsProper f] [IsNoethe
     exact fun y => (hS.symm ▸ Set.mem_univ y : y ∈ S)
   -- The transition functions descend, `f` being an isomorphism on sections.
   have : DiscreteTopology ((⊤ : Y.Opens)ᶜ : Set Y) :=
-    ⟨eq_bot_of_singletons_open fun x => (x.2 (Set.mem_univ x.1)).elim⟩
+    ⟨eq_bot_of_singletons_open fun x => (x.property (Set.mem_univ x.val)).elim⟩
   exact Stacks.PicFinite.exists_isInvertible_modulePullback_iso_of_forall_isIso_app f ⊤
     (fun W _ => hO W) L hcov
 

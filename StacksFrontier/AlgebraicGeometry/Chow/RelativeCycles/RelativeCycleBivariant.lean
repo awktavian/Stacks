@@ -66,9 +66,9 @@ theorem gysinCycleMapPushforward_val_congr_degree (C : ChowSituation.{u}) {X : S
       (Stacks.Divisors.zeroScheme X L s).subscheme.sheaf.obj
       (Stacks.Divisors.zeroScheme X L s).subscheme.ringCatSheaf.property
       ((Scheme.Modules.pullback (Stacks.Divisors.zeroScheme X L s).subschemeι).obj L))
-    (β : CycleGroup C q (k + 1)) (β' : CycleGroup C q (k' + 1)) (h : β.1 = β'.1) :
-    (gysinCycleMapPushforward C q k L s htriv β).1 =
-      (gysinCycleMapPushforward C q k' L s htriv β').1 := by
+    (β : CycleGroup C q (k + 1)) (β' : CycleGroup C q (k' + 1)) (h : β.val = β'.val) :
+    (gysinCycleMapPushforward C q k L s htriv β).val =
+      (gysinCycleMapPushforward C q k' L s htriv β').val := by
   subst hk
   rw [Subtype.ext h]
 
@@ -251,8 +251,8 @@ theorem flatPullback_val_congr_degree (C : ChowSituation.{u}) {A B : Scheme.{u}}
     (sA : A ⟶ C.S) [LocallyOfFiniteType sA] (sB : B ⟶ C.S) [LocallyOfFiniteType sB]
     (w : A ⟶ B) [LocallyOfFiniteType w] [Flat w] (hw : w ≫ sB = sA) (d : ℕ)
     (hd : AlgebraicGeometry.RelativeDimension w d) {k k' : ℤ} (hk : k = k')
-    (c : CycleGroup C sB k) (c' : CycleGroup C sB k') (hc : c.1 = c'.1) :
-    (flatPullback C sA sB w hw d hd k c).1 = (flatPullback C sA sB w hw d hd k' c').1 := by
+    (c : CycleGroup C sB k) (c' : CycleGroup C sB k') (hc : c.val = c'.val) :
+    (flatPullback C sA sB w hw d hd k c).val = (flatPullback C sA sB w hw d hd k' c').val := by
   subst hk
   rw [Subtype.ext hc]
 
@@ -284,7 +284,7 @@ theorem relativeCycleCapChow_flatPullbackChow {T T' : Scheme.{u}} (g : T ⟶ Y)
           (QuotientAddGroup.mk' (rationalEquivalences C _ k) b))
     rw [flatPullbackChow_mk, relativeCycleCapChow_mk, relativeCycleCapChow_mk, flatPullbackChow_mk]
     have key : ∀ (m n : ℤ) (hmn : m = n) (a : CycleGroup C (pullback.fst p (h ≫ g) ≫ p ≫ sY) m)
-        (b : CycleGroup C (pullback.fst p (h ≫ g) ≫ p ≫ sY) n), a.1 = b.1 →
+        (b : CycleGroup C (pullback.fst p (h ≫ g) ≫ p ≫ sY) n), a.val = b.val →
         (QuotientAddGroup.mk' (rationalEquivalences C _ m) a : chowGroup C _ m) ≍
           (QuotientAddGroup.mk' (rationalEquivalences C _ n) b : chowGroup C _ n) := by
       intro m n hmn a b hab
@@ -292,7 +292,7 @@ theorem relativeCycleCapChow_flatPullbackChow {T T' : Scheme.{u}} (g : T ⟶ Y)
       rw [Subtype.ext hab]
     refine key _ _ (by ring) _ _ ?_
     refine Function.locallyFinsuppWithin.ext fun x ↦ ?_
-    change (relativeCycleCap C sY p r α (h ≫ g) (k + (d : ℤ)) _).1 x = _
+    change (relativeCycleCap C sY p r α (h ≫ g) (k + (d : ℤ)) _).val x = _
     rw [relativeCycleCap_flatPullback_apply C sY p r α g h d hd h' hd' sq hfst k b x]
     exact congrArg (fun z : AlgebraicCycle _ ℤ ↦ z x)
       (flatPullback_val_congr_degree C _ _ h' _ d hd' (by ring) _ _ rfl)

@@ -165,12 +165,12 @@ theorem Proj_map_degreeScale (hu : u ∈ 𝒜 0) (hv : v ∈ 𝒜 0) (huv : u * 
     Proj.map (degreeScale 𝒜 hu) (irrelevant_le_map_degreeScale 𝒜 hu hv huv) = 𝟙 (Proj 𝒜) := by
   refine (Proj.mapAffineOpenCover (degreeScale 𝒜 hu)
     (irrelevant_le_map_degreeScale 𝒜 hu hv huv)).openCover.hom_ext _ _ fun s ↦ ?_
-  change Proj.awayι 𝒜 (degreeScale 𝒜 hu s.2) (map_mem _ s.2.2) s.1.2 ≫
+  change Proj.awayι 𝒜 (degreeScale 𝒜 hu s.2) (map_mem _ s.2.property) s.1.property ≫
       Proj.map (degreeScale 𝒜 hu) (irrelevant_le_map_degreeScale 𝒜 hu hv huv) =
-    Proj.awayι 𝒜 (degreeScale 𝒜 hu s.2) (map_mem _ s.2.2) s.1.2 ≫ 𝟙 (Proj 𝒜)
+    Proj.awayι 𝒜 (degreeScale 𝒜 hu s.2) (map_mem _ s.2.property) s.1.property ≫ 𝟙 (Proj 𝒜)
   rw [Category.comp_id]
-  exact (Proj.awayι_comp_map _ _ s.1.2 _ s.2.2).trans
-    (SpecMap_AwayMap_degreeScale_awayι 𝒜 hu s.1.2 s.2.2)
+  exact (Proj.awayι_comp_map _ _ s.1.property _ s.2.property).trans
+    (SpecMap_AwayMap_degreeScale_awayι 𝒜 hu s.1.property s.2.property)
 
 /-- Two graded ring maps out of `𝒜` differing by a rescaling of the grading of `𝒜` by an
 invertible degree-zero element induce the same morphism `Proj ℬ ⟶ Proj 𝒜`. -/

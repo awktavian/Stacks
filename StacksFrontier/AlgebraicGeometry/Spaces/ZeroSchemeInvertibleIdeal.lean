@@ -66,44 +66,45 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- **Étale descent of membership in the evaluation ideal of a section of an invertible
 module.** -/
 theorem mem_sectionEvaluationIdealAt_of_mem_topology (X : AlgebraicSpaces B S hS)
-    (L : Modules.{u, u} B S hS X.1 X.2) (s : L.sections)
+    (L : Modules.{u, u} B S hS X.obj X.property) (s : L.sections)
     (hL : AlgebraicGeometry.SheafOfModules.IsInvertible (structureCommRings B S hS X)
       (structureRingSheaf B S hS X).property L)
-    {U : SmallEtale B S hS X.1}
+    {U : SmallEtale B S hS X.obj}
     (hU : IsAffine
-      ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj U))
-    {Tv : Sieve U} (hTv : Tv ∈ SmallEtale.topology B S hS X.1 U)
+      ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj U))
+    {Tv : Sieve U} (hTv : Tv ∈ SmallEtale.topology B S hS X.obj U)
     {x : ToType ((structureRingSheaf B S hS X).obj.obj (op U))}
-    (hx : ∀ ⦃V : SmallEtale B S hS X.1⦄ (h : V ⟶ U), Tv h →
+    (hx : ∀ ⦃V : SmallEtale B S hS X.obj⦄ (h : V ⟶ U), Tv h →
       (SheafOfModules.unit (structureRingSheaf B S hS X)).val.map h.op x ∈
         (sectionEvaluationSubmodule B S hS X L s).obj (op V)) :
     x ∈ sectionEvaluationIdealAt B S hS X L s U := by
   classical
   obtain ⟨n, z, φ, hzaff, hzT, hff⟩ :=
-    exists_finite_affine_faithfullyFlat_pi_le B S hS X.1 X.2 hU hTv
+    exists_finite_affine_faithfullyFlat_pi_le B S hS X.obj X.property hU hTv
   -- Over each member of the refinement, the restriction lies in the extension from `U`.
   have hstep : ∀ i, (SheafOfModules.unit (structureRingSheaf B S hS X)).val.map (φ i).op x ∈
-      Ideal.map (chartRestrict (hF := X.2) (φ i)) (sectionEvaluationIdealAt B S hS X L s U) := by
+      Ideal.map (chartRestrict (hF := X.property) (φ i)) (sectionEvaluationIdealAt B S hS X L
+          s U) := by
     intro i
     have h1 := hx (φ i) (hzT i)
     rw [sectionEvaluationSubmodule_obj_eq_of_isInvertible B S hS X L s hL (z i) (hzaff i)] at h1
     exact sectionEvaluationIdealAt_le_map_of_isInvertible B S hS X L s hL (φ i) hU (hzaff i) h1
   -- Each membership is a finite combination of images of members of the evaluation ideal.
   choose m c a ha hsum using fun i =>
-    Ideal.exists_sum_of_mem_map (A := chartRing B S hS X.1 X.2 U)
-      (T := chartRing B S hS X.1 X.2 (z i)) (chartRestrict (hF := X.2) (φ i))
+    Ideal.exists_sum_of_mem_map (A := chartRing B S hS X.obj X.property U)
+      (T := chartRing B S hS X.obj X.property (z i)) (chartRestrict (hF := X.property) (φ i))
       (sectionEvaluationIdealAt B S hS X L s U) (hstep i)
-  let τ : (Σ i : Fin n, Fin (m i)) → chartRing B S hS X.1 X.2 U := fun k => a k.1 k.2
+  let τ : (Σ i : Fin n, Fin (m i)) → chartRing B S hS X.obj X.property U := fun k => a k.1 k.2
   have hmem : ∀ i, chartRestrictLinear (SheafOfModules.unit (structureRingSheaf B S hS X))
-      (φ i) x ∈ Submodule.span (chartRing B S hS X.1 X.2 (z i))
+      (φ i) x ∈ Submodule.span (chartRing B S hS X.obj X.property (z i))
         (Set.range fun k : Σ i : Fin n, Fin (m i) => chartRestrictLinear
           (SheafOfModules.unit (structureRingSheaf B S hS X)) (φ i) (τ k)) := by
     intro i
     have hgoal : chartRestrictLinear (SheafOfModules.unit (structureRingSheaf B S hS X)) (φ i) x
-        = ∑ j, c i j * chartRestrict (hF := X.2) (φ i) (a i j) := (hsum i).symm
+        = ∑ j, c i j * chartRestrict (hF := X.property) (φ i) (a i j) := (hsum i).symm
     rw [hgoal]
     refine Submodule.sum_mem _ fun j _ => ?_
-    have hj : c i j * chartRestrict (hF := X.2) (φ i) (a i j) =
+    have hj : c i j * chartRestrict (hF := X.property) (φ i) (a i j) =
         c i j • chartRestrictLinear (SheafOfModules.unit (structureRingSheaf B S hS X))
           (φ i) (τ ⟨i, j⟩) := rfl
     rw [hj]
@@ -128,7 +129,7 @@ submodule, so the two agree.  Both inclusions are the Galois pair
 Everything below is therefore stated about `sectionEvaluationIdeal`, with no second definition
 of the same object. -/
 theorem sectionEvaluationIdeal_eq_localClosure (X : AlgebraicSpaces B S hS)
-    (L : Modules.{u, u} B S hS X.1 X.2) (s : L.sections) :
+    (L : Modules.{u, u} B S hS X.obj X.property) (s : L.sections) :
     sectionEvaluationIdeal B S hS X L s =
       Stacks.SheafOfModules.localClosure _ (sectionEvaluationSubmodule B S hS X L s) :=
   le_antisymm (sInf_le (Stacks.SheafOfModules.le_localClosure _))
@@ -137,12 +138,12 @@ theorem sectionEvaluationIdeal_eq_localClosure (X : AlgebraicSpaces B S hS)
 /-- **Over an affine étale chart the sections of that sheaf of ideals are the evaluation
 ideal.**  One containment is the étale descent above; the other is unconditional. -/
 theorem sectionEvaluationIdealSheaf_obj_of_isAffine (X : AlgebraicSpaces B S hS)
-    (L : Modules.{u, u} B S hS X.1 X.2) (s : L.sections)
+    (L : Modules.{u, u} B S hS X.obj X.property) (s : L.sections)
     (hL : AlgebraicGeometry.SheafOfModules.IsInvertible (structureCommRings B S hS X)
       (structureRingSheaf B S hS X).property L)
-    (U : SmallEtale B S hS X.1)
+    (U : SmallEtale B S hS X.obj)
     (hU : IsAffine
-      ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj U)) :
+      ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj U)) :
     (sectionEvaluationIdeal B S hS X L s).obj (op U) =
       sectionEvaluationIdealAt B S hS X L s U := by
   rw [sectionEvaluationIdeal_eq_localClosure]
@@ -150,7 +151,7 @@ theorem sectionEvaluationIdealSheaf_obj_of_isAffine (X : AlgebraicSpaces B S hS)
     (fun _ hy => mem_sectionEvaluationIdealAt_of_mem_topology B S hS X L s hL hU hy
       fun _ _ => id)
     (fun _ hy => (sectionEvaluationSubmodule B S hS X L s).toSubfunctor.le_sheafify
-      (SmallEtale.topology B S hS X.1) (op U)
+      (SmallEtale.topology B S hS X.obj) (op U)
       (sectionEvaluationIdealAt_le_sectionEvaluationSubmodule_obj B S hS X L s U hU hy))
 
 /-- **The base change comparison of that sheaf of ideals is surjective over every morphism of
@@ -162,25 +163,25 @@ by the restrictions of the evaluation ideal of the larger chart — which is
 analogous statement for finitely many global functions gets for free from the sections being
 global.  So the comparison hits a generating family. -/
 theorem surjective_sectionsBaseChange_sectionEvaluationIdealSheaf (X : AlgebraicSpaces B S hS)
-    (L : Modules.{u, u} B S hS X.1 X.2) (s : L.sections)
+    (L : Modules.{u, u} B S hS X.obj X.property) (s : L.sections)
     (hL : AlgebraicGeometry.SheafOfModules.IsInvertible (structureCommRings B S hS X)
       (structureRingSheaf B S hS X).property L)
-    {U V : SmallEtale B S hS X.1}
+    {U V : SmallEtale B S hS X.obj}
     (hU : IsAffine
-      ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj U))
+      ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj U))
     (hV : IsAffine
-      ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj V))
+      ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj V))
     (φ : V ⟶ U) :
     Function.Surjective
       (sectionsBaseChange (sectionEvaluationIdeal B S hS X L s).toSheafOfModules φ) := by
   classical
-  let _ := chartAlgebra (hF := X.2) φ
+  let _ := chartAlgebra (hF := X.property) φ
   set I := sectionEvaluationIdeal B S hS X L s with hI
   have hmemU : ∀ b ∈ sectionEvaluationIdealAt B S hS X L s U, b ∈ I.obj (op U) := fun b hb => by
     rwa [hI, sectionEvaluationIdealSheaf_obj_of_isAffine B S hS X L s hL U hU]
-  let Q : Ideal (chartRing B S hS X.1 X.2 V) :=
-    { carrier := {b | ∃ w, ((sectionsBaseChange I.toSheafOfModules φ w).1 :
-        chartRing B S hS X.1 X.2 V) = b}
+  let Q : Ideal (chartRing B S hS X.obj X.property V) :=
+    { carrier := {b | ∃ w, ((sectionsBaseChange I.toSheafOfModules φ w).val :
+        chartRing B S hS X.obj X.property V) = b}
       zero_mem' := ⟨0, by rw [map_zero]; rfl⟩
       add_mem' := fun {x y} hx hy => by
         obtain ⟨wx, hwx⟩ := hx
@@ -193,29 +194,29 @@ theorem surjective_sectionsBaseChange_sectionEvaluationIdealSheaf (X : Algebraic
         refine ⟨cc • w, ?_⟩
         rw [map_smul]
         exact congrArg (fun b => cc * b) hw }
-  have hgen : ∀ b : chartRing B S hS X.1 X.2 V, b ∈ I.obj (op V) → b ∈ Q := by
+  have hgen : ∀ b : chartRing B S hS X.obj X.property V, b ∈ I.obj (op V) → b ∈ Q := by
     intro b hb
     rw [hI, sectionEvaluationIdealSheaf_obj_of_isAffine B S hS X L s hL V hV] at hb
     obtain ⟨mm, cc, aa, haa, hsum⟩ :=
-      Ideal.exists_sum_of_mem_map (A := chartRing B S hS X.1 X.2 U)
-        (T := chartRing B S hS X.1 X.2 V) (chartRestrict (hF := X.2) φ)
+      Ideal.exists_sum_of_mem_map (A := chartRing B S hS X.obj X.property U)
+        (T := chartRing B S hS X.obj X.property V) (chartRestrict (hF := X.property) φ)
         (sectionEvaluationIdealAt B S hS X L s U)
         (sectionEvaluationIdealAt_le_map_of_isInvertible B S hS X L s hL φ hU hV hb)
     rw [← hsum]
     refine Submodule.sum_mem _ fun j _ => Submodule.smul_mem _ _ ?_
-    refine ⟨TensorProduct.tmul _ (1 : chartRing B S hS X.1 X.2 V)
+    refine ⟨TensorProduct.tmul _ (1 : chartRing B S hS X.obj X.property V)
       (⟨aa j, hmemU (aa j) (haa j)⟩ : I.toSheafOfModules.val.obj (op U)), ?_⟩
     exact congrArg (fun w : I.toSheafOfModules.val.obj (op V) =>
-      (w.1 : chartRing B S hS X.1 X.2 V))
+      (w.val : chartRing B S hS X.obj X.property V))
       (chartBaseChange_one_tmul I.toSheafOfModules φ _)
   intro y
-  obtain ⟨w, hw⟩ := hgen (y.1 : chartRing B S hS X.1 X.2 V) y.2
+  obtain ⟨w, hw⟩ := hgen (y.val : chartRing B S hS X.obj X.property V) y.property
   exact ⟨w, Subtype.ext hw⟩
 
 /-- **That sheaf of ideals is cartesian on affine charts.**  For a sheaf of ideals of `𝒪_X` the
 injectivity half of the comparison is unconditional, so the surjectivity above suffices. -/
 theorem isCartesianOnAffineCharts_sectionEvaluationIdealSheaf (X : AlgebraicSpaces B S hS)
-    (L : Modules.{u, u} B S hS X.1 X.2) (s : L.sections)
+    (L : Modules.{u, u} B S hS X.obj X.property) (s : L.sections)
     (hL : AlgebraicGeometry.SheafOfModules.IsInvertible (structureCommRings B S hS X)
       (structureRingSheaf B S hS X).property L) :
     IsCartesianOnAffineCharts
@@ -226,7 +227,7 @@ theorem isCartesianOnAffineCharts_sectionEvaluationIdealSheaf (X : AlgebraicSpac
 
 /-- **That sheaf of ideals is quasi-coherent**, by Descent, Proposition 03DX(2). -/
 theorem isQuasicoherentOnSite_sectionEvaluationIdealSheaf (X : AlgebraicSpaces B S hS)
-    (L : Modules.{u, u} B S hS X.1 X.2) (s : L.sections)
+    (L : Modules.{u, u} B S hS X.obj X.property) (s : L.sections)
     (hL : AlgebraicGeometry.SheafOfModules.IsInvertible (structureCommRings B S hS X)
       (structureRingSheaf B S hS X).property L) :
     (sectionEvaluationIdeal B S hS X L s).toSheafOfModules.IsQuasicoherentOnSite :=
@@ -244,11 +245,11 @@ carries as the hypothesis `h` of every one of its assertions, and
 statements about one named object.  Both are now discharged, so each of those assertions holds
 for an invertible `ℒ` with `h` supplied rather than assumed. -/
 theorem definingIdealAt_zeroScheme_eq_of_isInvertible (X : AlgebraicSpaces B S hS)
-    (L : Modules.{u, u} B S hS X.1 X.2) (s : L.sections)
+    (L : Modules.{u, u} B S hS X.obj X.property) (s : L.sections)
     (hL : AlgebraicGeometry.SheafOfModules.IsInvertible (structureCommRings B S hS X)
       (structureRingSheaf B S hS X).property L)
-    (U : SmallEtale B S hS X.1)
-    (hU : IsAffine ((SmallEtale.toSchemes B S hS X.1).obj U).1) :
+    (U : SmallEtale B S hS X.obj)
+    (hU : IsAffine ((SmallEtale.toSchemes B S hS X.obj).obj U).obj) :
     definingIdealAt B S hS X (zeroScheme B S hS X L s) (op U) =
       sectionEvaluationIdealAt B S hS X L s U := by
   obtain ⟨Z, hZ⟩ :=
@@ -259,12 +260,12 @@ theorem definingIdealAt_zeroScheme_eq_of_isInvertible (X : AlgebraicSpaces B S h
 by the evaluation ideal.**  Unconditional form of
 `AlgebraicGeometry.Space.exists_zeroSchemeSubfunctor_eq_sectionEvaluationIdeal`. -/
 theorem exists_zeroSchemeSubfunctor_eq_of_isInvertible (X : AlgebraicSpaces B S hS)
-    (L : Modules.{u, u} B S hS X.1 X.2) (s : L.sections)
+    (L : Modules.{u, u} B S hS X.obj X.property) (s : L.sections)
     (hL : AlgebraicGeometry.SheafOfModules.IsInvertible (structureCommRings B S hS X)
       (structureRingSheaf B S hS X).property L) :
-    ∃ Z : ClosedSubspaces B S hS X.1, zeroSchemeSubfunctor B S hS X L s = Z.1 ∧
-      ∀ U : SmallEtale B S hS X.1,
-        IsAffine ((SmallEtale.toSchemes B S hS X.1).obj U).1 →
+    ∃ Z : ClosedSubspaces B S hS X.obj, zeroSchemeSubfunctor B S hS X L s = Z.val ∧
+      ∀ U : SmallEtale B S hS X.obj,
+        IsAffine ((SmallEtale.toSchemes B S hS X.obj).obj U).obj →
         definingIdealAt B S hS X Z (op U) = sectionEvaluationIdealAt B S hS X L s U := by
   obtain ⟨Z, hZ⟩ :=
     exists_definingIdealAt_eq_sectionEvaluationIdealAt_of_isInvertible B S hS X L s hL

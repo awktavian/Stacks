@@ -55,7 +55,7 @@ of `g` is represented by an object of the site, smooth over the stage. -/
 abbrev HasSmoothStagePullbacks (D : QuotientSystem B S hS A) {X : FppfSheaf B S hS}
     (g : X ⟶ formalSpectrum D) : Prop :=
   ∀ J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I },
-    ∃ (J' : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I }) (_ : J'.1 ≤ J.1)
+    ∃ (J' : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I }) (_ : J'.val ≤ J.val)
       (Y : BigFppfOver B S hS) (q : Y ⟶ (BigAffineFppf.inclusion B S hS).obj (D.stage J'))
       (p : (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).obj Y ⟶ X),
       IsPullback p ((Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).map q) g
@@ -194,7 +194,7 @@ theorem smooth_pullback_snd_affineCover_of_hasSmoothStagePullbacks
     hpb.map (sheafToPresheaf J (Type (u + 1)))
   have hsnd := smooth_map_pullback_snd_of_isPullback B S hS φ hφ h₀ hh₀ ai p c' hpbP hp
   have hsq' := (IsPullback.of_hasPullback h₀ ai).map Sch
-  show AlgebraicGeometry.Smooth (pullback.snd (Sch.map h₀) ((Sch.obj T).affineCover.f i))
+  change AlgebraicGeometry.Smooth (pullback.snd (Sch.map h₀) ((Sch.obj T).affineCover.f i))
   rw [← hai]
   rw [← hsq'.isoPullback_hom_snd] at hsnd
   have : MorphismProperty.RespectsIso (@AlgebraicGeometry.Smooth.{u}) :=
@@ -219,7 +219,7 @@ theorem hasPropertyULift_isSmoothULift_of_stage_pullbacks
   let Sch := BigFppfOver.toScheme B S hS
   let a := g.hom
   let _ : (BigFppfOver.topology B S hS).Subcanonical := bigFppfOver_subcanonical B S hS
-  show Space.IsSmoothULift.{u + 1} B S hS (pullback.fst ξ a)
+  change Space.IsSmoothULift.{u + 1} B S hS (pullback.fst ξ a)
   intro U' V' φ b h hφ hb hsq
   obtain ⟨h₀, hh₀⟩ : ∃ h₀ : U' ⟶ T, Y.map h₀ = φ ≫ pullback.fst ξ a :=
     ⟨Y.preimage _, Y.map_preimage _⟩

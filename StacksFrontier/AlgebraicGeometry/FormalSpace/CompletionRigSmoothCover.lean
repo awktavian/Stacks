@@ -88,7 +88,7 @@ theorem mem_smoothLocus_of_isSmooth_openComplementRestriction
   have hTcopen : IsOpen (Space.pointsMap B S hS R f ⁻¹' Tᶜ) :=
     hT.isOpen_compl.preimage (Space.continuous_pointsMap B S hS f)
   have hp' : Space.pointsMap B S hS (yoneda.obj P) pr p ∈ Space.pointsMap B S hS R f ⁻¹' Tᶜ := by
-    show Space.pointsMap B S hS R f (Space.pointsMap B S hS (yoneda.obj P) pr p) ∈ Tᶜ
+    change Space.pointsMap B S hS R f (Space.pointsMap B S hS (yoneda.obj P) pr p) ∈ Tᶜ
     rwa [← Space.pointsMap_comp_apply]
   obtain ⟨VP, -, hxVP, δ, hδe, hδ⟩ :=
     exists_opens_lift_openSubspaceOfPoints B S hS hR hTcopen pr hpr p hp'
@@ -325,7 +325,9 @@ Stacks 0GCQ for `f_{/T}` from them
 (`correspondsToNoetherianMapAfterSourceCover_isRigSmoothArrow_completionSheafMap`: the reduction
 to the affine case and the affine case by Stacks 0GAK and Stacks 0GAM), and the implication
 (4) ⟹ (1) of Stacks 0GCQ. -/
-@[stacks 0GDH]
+@[stacks 0GDH "for a morphism `f : X' ⟶ X` of algebraic spaces over `S` and a closed \
+`T ⊆ |X|`: if `X` is locally Noetherian, `f` is locally of finite type and `U' → U` is smooth, \
+then the completion `f_{/T} : X'_{/T'} ⟶ X_{/T}` is rig-smooth"]
 theorem isRigSmooth_completionSheafMap_of_isLocallyNoetherian
     {X' X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hX' : IsAlgebraicSpace B S hS X')
     (hX : IsAlgebraicSpace B S hS X) (f : X' ⟶ X) (T : Set (Space.points B S hS X))

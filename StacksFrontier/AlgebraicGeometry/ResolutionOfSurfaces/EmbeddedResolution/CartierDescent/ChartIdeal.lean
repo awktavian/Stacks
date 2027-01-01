@@ -76,32 +76,32 @@ inverse image `J·𝒪_{X'}` over that chart form the extension of `J(U)` along 
 For `J = ℐ` this is the generic half of
 `Stacks.Blowup.ideal_comap_exceptionalIdeal_blowUpAffineChart`. -/
 public theorem ideal_comap_blowUpAffineChart_top {S : Scheme.{u}} (ℐ J : S.IdealSheafData)
-    (U : S.affineOpens) {a : Γ(S, U.1)} (ha : a ∈ ℐ.ideal U) :
+    (U : S.affineOpens) {a : Γ(S, U.val)} (ha : a ∈ ℐ.ideal U) :
     ((J.comap (Stacks.Blowup.blowUpToBase ℐ)).comap
           (Stacks.Blowup.blowUpAffineChart ℐ U ha)).ideal ⟨⊤, isAffineOpen_top _⟩ =
       Ideal.map ((Scheme.ΓSpecIso (CommRingCat.of (affineBlowup (ℐ.ideal U) a))).inv.hom.comp
-          (algebraMap Γ(S, U.1) (affineBlowup (ℐ.ideal U) a)))
+          (algebraMap Γ(S, U.val) (affineBlowup (ℐ.ideal U) a)))
         (J.ideal U) := by
   have h0 := Scheme.IdealSheafData.comap_comp J (Stacks.Blowup.blowUpAffineChart ℐ U ha)
     (Stacks.Blowup.blowUpToBase ℐ)
   have h1 := congrArg (fun f : Spec (CommRingCat.of (affineBlowup (ℐ.ideal U) a)) ⟶ S =>
     J.comap f) (Stacks.Blowup.blowUpAffineChart_blowUpToBase ℐ U ha)
   have h2 := Scheme.IdealSheafData.comap_comp J
-    (Spec.map (CommRingCat.ofHom (algebraMap Γ(S, U.1) (affineBlowup (ℐ.ideal U) a))))
+    (Spec.map (CommRingCat.ofHom (algebraMap Γ(S, U.val) (affineBlowup (ℐ.ideal U) a))))
     (Stacks.RelativeProj.isAffineOpen U).fromSpec
   have hgoal := congrArg
     (fun K : (Spec (CommRingCat.of (affineBlowup (ℐ.ideal U) a))).IdealSheafData =>
       K.ideal ⟨⊤, isAffineOpen_top _⟩) (h0.symm.trans (h1.trans h2))
   have hA := Stacks.IdealSheaf.ideal_comap_top_of_isAffine
     (J.comap (Stacks.RelativeProj.isAffineOpen U).fromSpec)
-    (Spec.map (CommRingCat.ofHom (algebraMap Γ(S, U.1) (affineBlowup (ℐ.ideal U) a))))
+    (Spec.map (CommRingCat.ofHom (algebraMap Γ(S, U.val) (affineBlowup (ℐ.ideal U) a))))
   have hB := congrArg
-    (fun K : Ideal Γ(Spec Γ(S, U.1), ⊤) =>
+    (fun K : Ideal Γ(Spec Γ(S, U.val), ⊤) =>
       Ideal.map ((Spec.map (CommRingCat.ofHom
-        (algebraMap Γ(S, U.1) (affineBlowup (ℐ.ideal U) a)))).appTop).hom K)
+        (algebraMap Γ(S, U.val) (affineBlowup (ℐ.ideal U) a)))).appTop).hom K)
     (Stacks.Blowup.ideal_comap_fromSpec_top J U)
   have hC := Stacks.Blowup.map_appTop_map_ΓSpecIso_inv
-    (CommRingCat.ofHom (algebraMap Γ(S, U.1) (affineBlowup (ℐ.ideal U) a))) (J.ideal U)
+    (CommRingCat.ofHom (algebraMap Γ(S, U.val) (affineBlowup (ℐ.ideal U) a))) (J.ideal U)
   exact hgoal.trans (hA.trans (hB.trans (hC.trans (Ideal.map_map _ _))))
 
 /-- **An ideal sheaf read on an affine chart of a blowup, as an ideal of the affine blowup
@@ -111,16 +111,16 @@ consumers want it: transporting the sections of `J·𝒪_{X'}` over the chart
 `Spec Γ(S, U)[ℐ(U)/a]` along the canonical identification of those sections with
 `Γ(S, U)[ℐ(U)/a]` gives the extension `J(U)·Γ(S, U)[ℐ(U)/a]`. -/
 public theorem ideal_comap_blowUpAffineChart_top_eq_map {S : Scheme.{u}}
-    (ℐ J : S.IdealSheafData) (U : S.affineOpens) {a : Γ(S, U.1)} (ha : a ∈ ℐ.ideal U) :
+    (ℐ J : S.IdealSheafData) (U : S.affineOpens) {a : Γ(S, U.val)} (ha : a ∈ ℐ.ideal U) :
     Ideal.map (Scheme.ΓSpecIso (CommRingCat.of (affineBlowup (ℐ.ideal U) a))).hom.hom
         (((J.comap (Stacks.Blowup.blowUpToBase ℐ)).comap
           (Stacks.Blowup.blowUpAffineChart ℐ U ha)).ideal ⟨⊤, isAffineOpen_top _⟩) =
-      Ideal.map (algebraMap Γ(S, U.1) (affineBlowup (ℐ.ideal U) a)) (J.ideal U) := by
+      Ideal.map (algebraMap Γ(S, U.val) (affineBlowup (ℐ.ideal U) a)) (J.ideal U) := by
   have hcomp :
       ((Scheme.ΓSpecIso (CommRingCat.of (affineBlowup (ℐ.ideal U) a))).hom.hom).comp
           (((Scheme.ΓSpecIso (CommRingCat.of (affineBlowup (ℐ.ideal U) a))).inv.hom).comp
-            (algebraMap Γ(S, U.1) (affineBlowup (ℐ.ideal U) a)))
-        = algebraMap Γ(S, U.1) (affineBlowup (ℐ.ideal U) a) := by
+            (algebraMap Γ(S, U.val) (affineBlowup (ℐ.ideal U) a)))
+        = algebraMap Γ(S, U.val) (affineBlowup (ℐ.ideal U) a) := by
     rw [← RingHom.comp_assoc, ← CommRingCat.hom_comp, Iso.inv_hom_id, CommRingCat.hom_id,
       RingHom.id_comp]
   rw [ideal_comap_blowUpAffineChart_top ℐ J U ha, Ideal.map_map, hcomp]

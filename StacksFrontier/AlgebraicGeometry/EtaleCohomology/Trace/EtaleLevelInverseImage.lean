@@ -31,7 +31,7 @@ namespace Stacks.EtaleCohomology
 
 attribute [local instance] moduleCat_hasLimitsOfSize
 
-variable (B : BigEtaleSite.{u}) {X X' : B.Scheme} [IsNoetherian X.1] [IsNoetherian X'.1]
+variable (B : BigEtaleSite.{u}) {X X' : B.Scheme} [IsNoetherian X.obj] [IsNoetherian X'.obj]
   (g : X' ⟶ X) (ℓ : ℕ) [Fact ℓ.Prime]
   [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B f).sheafPushforwardContinuous

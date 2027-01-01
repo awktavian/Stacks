@@ -89,6 +89,10 @@ a site, which this library does not have for `SheafOfModules.IsCoherentOnSite`.
 * [Stacks Project, Tag 01BY](https://stacks.math.columbia.edu/tag/01BY)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.isCoherent_containsZero
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
@@ -105,16 +109,18 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-! ### `Coh(𝒪_F)` is abelian and its inclusion into `Mod(𝒪_F)` is exact -/
 
 /-- Coherence of `𝒪_F`-modules is invariant under isomorphism. -/
-instance isCoherent_isClosedUnderIsomorphisms :
+theorem isCoherent_isClosedUnderIsomorphisms :
     (isCoherent.{u, u} B S hS F hF).IsClosedUnderIsomorphisms where
   of_iso {_M N} e hM :=
     let : SheafOfModules.IsCoherentOnSite N :=
       Stacks.SheafOfModules.isCoherentOnSite_of_iso e hM.toIsCoherentOnSite
     isCoherent_of_isCoherentOnSite B S hS F hF N
 
+attribute [local instance] AlgebraicGeometry.Space.isCoherent_isClosedUnderIsomorphisms
+
 /-- **Coherence of `𝒪_F`-modules is closed under kernels.**  The kernel of a map of modules
 coherent on the small étale ringed site is coherent on that site, by Stacks 01BY (3). -/
-instance isCoherent_isClosedUnderKernels :
+theorem isCoherent_isClosedUnderKernels :
     (isCoherent.{u, u} B S hS F hF).IsClosedUnderKernels where
   kernels_le := by
     rintro _ ⟨f, k, hk, hM, hN⟩
@@ -125,9 +131,11 @@ instance isCoherent_isClosedUnderKernels :
         hN.toIsCoherentOnSite f
     exact isCoherent_of_isCoherentOnSite B S hS F hF (kernel f)
 
+attribute [local instance] AlgebraicGeometry.Space.isCoherent_isClosedUnderKernels
+
 /-- **Coherence of `𝒪_F`-modules is closed under cokernels.**  The cokernel of a map of modules
 coherent on the small étale ringed site is coherent on that site, by Stacks 01BY (3). -/
-instance isCoherent_isClosedUnderCokernels :
+theorem isCoherent_isClosedUnderCokernels :
     (isCoherent.{u, u} B S hS F hF).IsClosedUnderCokernels where
   cokernels_le := by
     rintro _ ⟨f, k, hk, hM, hN⟩
@@ -138,10 +146,12 @@ instance isCoherent_isClosedUnderCokernels :
         hN.toIsCoherentOnSite
     exact isCoherent_of_isCoherentOnSite B S hS F hF (cokernel f)
 
+attribute [local instance] AlgebraicGeometry.Space.isCoherent_isClosedUnderCokernels
+
 /-- **Coherence of `𝒪_F`-modules is closed under binary products.**  A binary product of modules
 is their biproduct, and a biproduct of modules coherent on the small étale ringed site is
 coherent on that site, by Stacks 01BY (3). -/
-instance isCoherent_isClosedUnderBinaryProducts :
+theorem isCoherent_isClosedUnderBinaryProducts :
     (isCoherent.{u, u} B S hS F hF).IsClosedUnderBinaryProducts :=
   ObjectProperty.IsClosedUnderLimitsOfShape.mk' (by
     rintro _ ⟨G, hG⟩
@@ -154,35 +164,57 @@ instance isCoherent_isClosedUnderBinaryProducts :
         (hG ⟨WalkingPair.left⟩).toIsCoherentOnSite (hG ⟨WalkingPair.right⟩).toIsCoherentOnSite
     exact isCoherent_of_isCoherentOnSite B S hS F hF _)
 
+attribute [local instance] AlgebraicGeometry.Space.isCoherent_isClosedUnderBinaryProducts
+
 /-- **Coherence of `𝒪_F`-modules is closed under finite products.**  The empty product is a zero
 module, which is coherent, and the binary case is
 `AlgebraicGeometry.Space.isCoherent_isClosedUnderBinaryProducts`. -/
-instance isCoherent_isClosedUnderFiniteProducts :
+theorem isCoherent_isClosedUnderFiniteProducts :
     (isCoherent.{u, u} B S hS F hF).IsClosedUnderFiniteProducts :=
   ObjectProperty.IsClosedUnderFiniteProducts.mk'
 
+attribute [local instance] AlgebraicGeometry.Space.isCoherent_isClosedUnderFiniteProducts
+
 /-- The inclusion `Coh(𝒪_F) ⥤ Mod(𝒪_F)` is left exact: coherence is closed under kernels, so the
 inclusion creates them. -/
-instance preservesFiniteLimits_ι_coherentModules :
+theorem preservesFiniteLimits_ι_coherentModules :
     PreservesFiniteLimits (isCoherent.{u, u} B S hS F hF).ι :=
   have : ∀ ⦃X Y : CoherentModules.{u, u} B S hS F hF⦄ (f : X ⟶ Y),
       PreservesLimit (parallelPair f 0) (isCoherent.{u, u} B S hS F hF).ι :=
     fun {_ _} f => ObjectProperty.preservesKernels_ι _ f
   Functor.preservesFiniteLimits_of_preservesKernels _
 
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_ι_coherentModules
+
 /-- The inclusion `Coh(𝒪_F) ⥤ Mod(𝒪_F)` is right exact: coherence is closed under cokernels, so
 the inclusion creates them. -/
-instance preservesFiniteColimits_ι_coherentModules :
+theorem preservesFiniteColimits_ι_coherentModules :
     PreservesFiniteColimits (isCoherent.{u, u} B S hS F hF).ι :=
   have : ∀ ⦃X Y : CoherentModules.{u, u} B S hS F hF⦄ (f : X ⟶ Y),
       PreservesColimit (parallelPair f 0) (isCoherent.{u, u} B S hS F hF).ι :=
     fun {_ _} f => ObjectProperty.preservesCokernels_ι _ f
+  have : HasFiniteProducts (Modules.{u} B S hS F hF) := Abelian.has_finite_products
+  have : HasFiniteProducts (CoherentModules.{u, u} B S hS F hF) := inferInstance
+  have : HasFiniteBiproducts (CoherentModules.{u, u} B S hS F hF) :=
+    HasFiniteBiproducts.of_hasFiniteProducts
+  have : HasFiniteCoproducts (CoherentModules.{u, u} B S hS F hF) :=
+    hasFiniteCoproducts_of_hasFiniteBiproducts _
+  have : HasCokernels (Modules.{u} B S hS F hF) := inferInstance
+  have : HasCokernels (CoherentModules.{u, u} B S hS F hF) := inferInstance
+  have : HasCoequalizers (CoherentModules.{u, u} B S hS F hF) :=
+    Preadditive.hasCoequalizers_of_hasCokernels
   Functor.preservesFiniteColimits_of_preservesCokernels _
 
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteColimits_ι_coherentModules
+
 /-- The inclusion `Coh(𝒪_F) ⥤ Mod(𝒪_F)` is additive: it preserves binary products. -/
-instance additive_ι_coherentModules :
+theorem additive_ι_coherentModules :
     (isCoherent.{u, u} B S hS F hF).ι.Additive :=
+  have : HasFiniteProducts (Modules.{u} B S hS F hF) := Abelian.has_finite_products
+  have : HasFiniteProducts (CoherentModules.{u, u} B S hS F hF) := inferInstance
   Functor.additive_of_preserves_binary_products _
+
+attribute [local instance] additive_ι_coherentModules
 
 /-! ### The comparison functor -/
 

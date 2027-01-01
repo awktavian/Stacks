@@ -49,11 +49,11 @@ public theorem isZero_of_affine_sections (M : X.Modules)
     intro U s
     refine TopCat.Presheaf.section_ext ⟨M.presheaf, M.isSheaf⟩ U s 0 fun x hx => ?_
     obtain ⟨-, ⟨V, hV, rfl⟩, hxV, hVU⟩ :=
-      X.isBasis_affineOpens.exists_subset_of_mem_open hx U.2
+      X.isBasis_affineOpens.exists_subset_of_mem_open hx U.is_open'
     have hgerm : M.presheaf.germ U x hx s =
         M.presheaf.germ V x hxV (M.presheaf.map (homOfLE hVU).op s) :=
       (M.presheaf.germ_res_apply (homOfLE hVU) x hxV s).symm
-    show M.presheaf.germ U x hx s = M.presheaf.germ U x hx 0
+    change M.presheaf.germ U x hx s = M.presheaf.germ U x hx 0
     rw [hgerm, haff ⟨V, hV⟩ (M.presheaf.map (homOfLE hVU).op s)]
     simp
   exact Stacks.AlgebraicGeometry.GenericPointCoproduct.isZero_of_subsingleton_sections M
@@ -78,7 +78,7 @@ public theorem isZero_of_isZero_obj_zero (hF : IsCoherentAdicSystem I F)
           refine le_antisymm le_top fun y _ => ?_
           rw [← idealPowerMultiple_toSubmodule_obj_affine I (n + 1) (F.obj (op (n + 1))) U]
           refine (cokernel_π_app_eq_zero_iff (F.obj (op (n + 1)))
-            (idealPowerMultiple I (n + 1) (F.obj (op (n + 1)))) U.1 y).mp ?_
+            (idealPowerMultiple I (n + 1) (F.obj (op (n + 1)))) U.val y).mp ?_
           rw [hπ]
           rfl
         have hlarge : s ∈ I.ideal U ^ (2 * (n + 1)) •
@@ -89,13 +89,13 @@ public theorem isZero_of_isZero_obj_zero (hF : IsCoherentAdicSystem I F)
           simpa [← Submodule.mul_smul, ← pow_add, two_mul] using hs
         have hle : I.ideal U ^ (2 * (n + 1)) ≤ I.ideal U ^ (n + 1 + 1) :=
           Ideal.pow_le_pow_right (by omega)
-        have hmem : s ∈ (⊥ : (F.obj (op (n + 1))).Submodule).toSubmodule.obj (op U.1) :=
+        have hmem : s ∈ (⊥ : (F.obj (op (n + 1))).Submodule).toSubmodule.obj (op U.val) :=
           (idealPowerMultiple_le_iff I (n + 1 + 1) (F.obj (op (n + 1))) ⊥).mp
             (le_of_eq (hF.idealPowerMultiple_eq_bot (n + 1))) U
             (Submodule.smul_mono_left hle hlarge)
-        have hbot : (⊥ : (F.obj (op (n + 1))).Submodule).toSubmodule.obj (op U.1) =
+        have hbot : (⊥ : (F.obj (op (n + 1))).Submodule).toSubmodule.obj (op U.val) =
             (⊥ : Submodule Γ(X, U) Γ(F.obj (op (n + 1)), U)) :=
-          SheafOfModules.Submodule.bot_obj (F.obj (op (n + 1))) (op U.1)
+          SheafOfModules.Submodule.bot_obj (F.obj (op (n + 1))) (op U.val)
         have hs0 : s ∈ (⊥ : Submodule Γ(X, U) Γ(F.obj (op (n + 1)), U)) := hbot ▸ hmem
         simpa using hs0
       exact isZero_of_affine_sections (F.obj (op (n + 1))) fun U =>

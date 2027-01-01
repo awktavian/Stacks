@@ -60,7 +60,6 @@ introduces them by `letI`, starting from
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
-open Stacks.DerivedTensor.RingedSite (Modules)
 open Stacks.DerivedTensor.ExtensionByZero (restriction)
 
 universe u
@@ -110,7 +109,7 @@ The monoidal structure on the target is written at `X.O.over U`, the spelling in
 structure sheaf of the localized ringed site `X.over U` on the nose, by
 `AlgebraicGeometry.RingedSite.over_O`. -/
 @[instance_reducible]
-def exactPairingRestrict (M N : DerivedCategory (Modules X.O))
+def exactPairingRestrict (M N : DerivedCategory (Stacks.DerivedTensor.RingedSite.Modules X.O))
     (pair : letI := Stacks.SheafOfModules.DerivedMonoidal.derivedMonoidal X.O;
       ExactPairing M N) :
     letI := Stacks.SheafOfModules.DerivedMonoidal.derivedMonoidal (X.O.over U)

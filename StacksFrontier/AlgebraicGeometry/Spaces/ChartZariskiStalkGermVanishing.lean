@@ -159,7 +159,7 @@ theorem chartZariskiSectionGermOfVanishing_smul {x : GeometricPoint B S hS X}
           ((chartRestrictionRingHom B S hS hX V.chart).app (op W)).hom a) • s) =
       (etaleChartScheme B S hS V.chart).presheaf.germ W (chartPoint B S hS X V) hw a •
         chartZariskiSectionGermOfVanishing B S hS hX V F W hw s :=
-  (chartZariskiSectionGermVanishingData B S hS hX V F).2.2.2.1 W hw a s
+  (chartZariskiSectionGermVanishingData B S hS hX V F).property.2.2.1 W hw a s
 
 /-- **A section whose germ vanishes dies on a smaller open.** If the germ of a section of `F` over
 a Zariski open of the chart vanishes in the Zariski stalk, then the section restricts to zero on
@@ -173,7 +173,7 @@ theorem exists_restrict_eq_zero_of_chartZariskiSectionGermOfVanishing_eq_zero
     ∃ (W' : (etaleChartScheme B S hS V.chart).Opens) (i : W' ⟶ W),
       chartPoint B S hS X V ∈ W' ∧
         F.val.map ((chartOpens B S hS V.chart).map i).op s = 0 :=
-  (chartZariskiSectionGermVanishingData B S hS hX V F).2.2.2.2 W hw s hs
+  (chartZariskiSectionGermVanishingData B S hS hX V F).property.2.2.2 W hw s hs
 
 end AlgebraicGeometry.Space
 

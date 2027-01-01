@@ -206,13 +206,13 @@ This is the shape of `AlgebraicGeometry.Space.ChartLiftPresentation.ActionSectio
 comparisons listed under "What this does not do" in the module documentation: its source is the
 small-étale `a^*Ω_{Y/B}` rather than the Zariski `a^*Ω_{W/V}` of a chart square, and its target
 is the sections of `AlgebraicGeometry.Space.conormalModule` rather than `RingHom.ker i^♯`. -/
-def liftActionSheafChartEval (Z : ClosedSubspaces B S hS X'.1) (q : Y ⟶ Bb)
-    (a : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶ Y)
-    (U : SmallEtale B S hS Z.1.toFunctor)
+def liftActionSheafChartEval (Z : ClosedSubspaces B S hS X'.obj) (q : Y ⟶ Bb)
+    (a : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶ Y)
+    (U : SmallEtale B S hS Z.val.toFunctor)
     (α : (liftActionSheaf B S hS Z q a).val.obj (op U)) :
     ((modulePullback B S hS a).obj (sheafOfDifferentials B S hS q)).val.obj (op U) ⟶
       (conormalModule B S hS X' Z).val.obj (op U) :=
-  smallEtaleInternalHomChartEval B S hS Z.1.toFunctor Z.2.1 _ _ U α
+  smallEtaleInternalHomChartEval B S hS Z.val.toFunctor Z.property.1 _ _ U α
 
 end AlgebraicGeometry.Space
 

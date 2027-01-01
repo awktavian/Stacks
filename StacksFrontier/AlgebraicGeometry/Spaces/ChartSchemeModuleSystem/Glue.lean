@@ -74,10 +74,10 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 `h : W ⟶ V` and `g : V ⟶ U` of étale charts of `X`, the transition `τ_h` after the pullback
 `h^*τ_g` is the transition `τ_{h ≫ g}`, read through the composition comparison
 `AlgebraicGeometry.Scheme.Modules.pullbackComp` of pullbacks of modules on schemes. -/
-def IsChartSchemeModuleCocycle (M : ∀ U : SmallEtale B S hS X.1, (chartScheme U).Modules)
-    (τ : ∀ {V U : SmallEtale B S hS X.1} (g : V ⟶ U),
+def IsChartSchemeModuleCocycle (M : ∀ U : SmallEtale B S hS X.obj, (chartScheme U).Modules)
+    (τ : ∀ {V U : SmallEtale B S hS X.obj} (g : V ⟶ U),
       (Scheme.Modules.pullback (chartSchemeMap g)).obj (M U) ≅ M V) : Prop :=
-  ∀ {W V U : SmallEtale B S hS X.1} (g : V ⟶ U) (h : W ⟶ V),
+  ∀ {W V U : SmallEtale B S hS X.obj} (g : V ⟶ U) (h : W ⟶ V),
     (Scheme.Modules.pullback (chartSchemeMap h)).map (τ g).hom ≫ (τ h).hom =
       (Scheme.Modules.pullbackComp (chartSchemeMap h) (chartSchemeMap g)).hom.app (M U) ≫
         (τ (h ≫ g)).hom
@@ -88,11 +88,11 @@ morphism `g : V ⟶ U` of étale charts, along the morphism of chart schemes, an
 condition `AlgebraicGeometry.Space.IsChartSchemeModuleCocycle`. -/
 structure ChartSchemeModuleSystem where
   /-- the module on the scheme of each étale chart -/
-  M : ∀ U : SmallEtale B S hS X.1, (chartScheme U).Modules
+  M : ∀ U : SmallEtale B S hS X.obj, (chartScheme U).Modules
   /-- each chart module is quasi-coherent -/
-  isQuasicoherent : ∀ U : SmallEtale B S hS X.1, SheafOfModules.IsQuasicoherent (M U)
+  isQuasicoherent : ∀ U : SmallEtale B S hS X.obj, SheafOfModules.IsQuasicoherent (M U)
   /-- the transition isomorphisms `g^*(M U) ≅ M V` -/
-  τ : ∀ {V U : SmallEtale B S hS X.1} (g : V ⟶ U),
+  τ : ∀ {V U : SmallEtale B S hS X.obj} (g : V ⟶ U),
     (Scheme.Modules.pullback (chartSchemeMap g)).obj (M U) ≅ M V
   /-- the cocycle condition -/
   cocycle : IsChartSchemeModuleCocycle B S hS X M τ
@@ -103,26 +103,26 @@ variable {B S hS X} (𝓜 : ChartSchemeModuleSystem B S hS X)
 
 /-- The chart module `M U`, as an object of the category of quasi-coherent modules on the chart
 scheme. -/
-abbrev qcohObj (U : SmallEtale B S hS X.1) :
+abbrev qcohObj (U : SmallEtale B S hS X.obj) :
     (SheafOfModules.isQuasicoherent (chartScheme U).ringCatSheaf).FullSubcategory :=
   ⟨𝓜.M U, 𝓜.isQuasicoherent U⟩
 
 /-- The chart module `M U` read as an `𝒪`-module on the small étale site of the algebraic space
 represented by the chart, through Stacks 03DX (2). -/
-def chartModule (U : SmallEtale B S hS X.1) :
-    Modules.{u, u} B S hS (chartSpace B S hS X U).1 (chartSpace B S hS X U).2 :=
+def chartModule (U : SmallEtale B S hS X.obj) :
+    Modules.{u, u} B S hS (chartSpace B S hS X U).obj (chartSpace B S hS X U).property :=
   ((representedQuasicoherentSchemeEquivalence B S hS (chartFppfObject B S hS X U)).functor.obj
     (𝓜.qcohObj U)).obj
 
 /-- The chart module read on the represented algebraic space is quasi-coherent. -/
-theorem isQuasicoherentOnSite_chartModule (U : SmallEtale B S hS X.1) :
+theorem isQuasicoherentOnSite_chartModule (U : SmallEtale B S hS X.obj) :
     (𝓜.chartModule U).IsQuasicoherentOnSite :=
   ((representedQuasicoherentSchemeEquivalence B S hS (chartFppfObject B S hS X U)).functor.obj
     (𝓜.qcohObj U)).property
 
 /-- The transition `τ g` as an isomorphism of quasi-coherent modules on the chart scheme. -/
-abbrev qcohTransition {V U : SmallEtale B S hS X.1} (g : V ⟶ U) :
-    quasicoherentPullbackObj B S hS ((SmallEtale.toOver B S hS X.1).map g) (𝓜.qcohObj U) ≅
+abbrev qcohTransition {V U : SmallEtale B S hS X.obj} (g : V ⟶ U) :
+    quasicoherentPullbackObj B S hS ((SmallEtale.toOver B S hS X.obj).map g) (𝓜.qcohObj U) ≅
       𝓜.qcohObj V :=
   ObjectProperty.isoMk _ (𝓜.τ g)
 
@@ -130,9 +130,9 @@ abbrev qcohTransition {V U : SmallEtale B S hS X.1} (g : V ⟶ U) :
 inverse image of Stacks 03LU of the module attached to `M U` is the module attached to `f^*(M U)`
 (`AlgebraicGeometry.Space.modulePullbackRepresentedQuasicoherentIso`), which is the module
 attached to `M V` through `τ f`. -/
-def chartTransition {V U : SmallEtale B S hS X.1} (f : V ⟶ U) :
+def chartTransition {V U : SmallEtale B S hS X.obj} (f : V ⟶ U) :
     (chartModuleInverseImage B S hS X f).obj (𝓜.chartModule U) ≅ 𝓜.chartModule V :=
-  modulePullbackRepresentedQuasicoherentIso B S hS ((SmallEtale.toOver B S hS X.1).map f)
+  modulePullbackRepresentedQuasicoherentIso B S hS ((SmallEtale.toOver B S hS X.obj).map f)
       (𝓜.qcohObj U) ≪≫
     (ObjectProperty.ι _).mapIso
       ((representedQuasicoherentSchemeEquivalence B S hS
@@ -158,16 +158,16 @@ private theorem cocycle_aux {C D D' : Type*} [Category C] [Category D] [Category
 
 /-- The cocycle condition of `τ` read in the category of quasi-coherent modules on the smallest
 chart scheme. -/
-private theorem qcohTransition_cocycle {W V U : SmallEtale B S hS X.1} (f : V ⟶ U)
+private theorem qcohTransition_cocycle {W V U : SmallEtale B S hS X.obj} (f : V ⟶ U)
     (g : W ⟶ V) :
-    (quasicoherentPullbackCompIso B S hS ((SmallEtale.toOver B S hS X.1).map g)
-        ((SmallEtale.toOver B S hS X.1).map f) (𝓜.qcohObj U)).inv ≫
-      quasicoherentPullbackMap B S hS ((SmallEtale.toOver B S hS X.1).map g)
+    (quasicoherentPullbackCompIso B S hS ((SmallEtale.toOver B S hS X.obj).map g)
+        ((SmallEtale.toOver B S hS X.obj).map f) (𝓜.qcohObj U)).inv ≫
+      quasicoherentPullbackMap B S hS ((SmallEtale.toOver B S hS X.obj).map g)
         (𝓜.qcohTransition f).hom ≫ (𝓜.qcohTransition g).hom =
       (𝓜.qcohTransition (g ≫ f)).hom := by
   have h := 𝓜.cocycle f g
   ext1
-  show (Scheme.Modules.pullbackComp (chartSchemeMap g) (chartSchemeMap f)).inv.app (𝓜.M U) ≫
+  change (Scheme.Modules.pullbackComp (chartSchemeMap g) (chartSchemeMap f)).inv.app (𝓜.M U) ≫
       (Scheme.Modules.pullback (chartSchemeMap g)).map (𝓜.τ f).hom ≫ (𝓜.τ g).hom =
     (𝓜.τ (g ≫ f)).hom
   rw [h, Iso.inv_hom_id_app_assoc]
@@ -176,48 +176,48 @@ private theorem qcohTransition_cocycle {W V U : SmallEtale B S hS X.1} (f : V �
 inverse images along the represented morphisms of the underlying objects of the big fppf site, on
 the nose. -/
 theorem chartModuleInverseImageComp_eq_representedModulePullbackCompIso
-    {W V U : SmallEtale B S hS X.1} (f : V ⟶ U) (g : W ⟶ V) :
+    {W V U : SmallEtale B S hS X.obj} (f : V ⟶ U) (g : W ⟶ V) :
     chartModuleInverseImageComp B S hS X f g =
-      representedModulePullbackCompIso B S hS ((SmallEtale.toOver B S hS X.1).map g)
-        ((SmallEtale.toOver B S hS X.1).map f) := rfl
+      representedModulePullbackCompIso B S hS ((SmallEtale.toOver B S hS X.obj).map g)
+        ((SmallEtale.toOver B S hS X.obj).map f) := rfl
 
 /-- The pullback of the transition `τ f` along the morphism of schemes underlying `g`, as an
 isomorphism of quasi-coherent modules. -/
-abbrev qcohPullbackTransition {W V U : SmallEtale B S hS X.1} (f : V ⟶ U) (g : W ⟶ V) :
-    quasicoherentPullbackObj B S hS ((SmallEtale.toOver B S hS X.1).map g)
-        (quasicoherentPullbackObj B S hS ((SmallEtale.toOver B S hS X.1).map f) (𝓜.qcohObj U)) ≅
-      quasicoherentPullbackObj B S hS ((SmallEtale.toOver B S hS X.1).map g) (𝓜.qcohObj V) :=
+abbrev qcohPullbackTransition {W V U : SmallEtale B S hS X.obj} (f : V ⟶ U) (g : W ⟶ V) :
+    quasicoherentPullbackObj B S hS ((SmallEtale.toOver B S hS X.obj).map g)
+        (quasicoherentPullbackObj B S hS ((SmallEtale.toOver B S hS X.obj).map f) (𝓜.qcohObj U)) ≅
+      quasicoherentPullbackObj B S hS ((SmallEtale.toOver B S hS X.obj).map g) (𝓜.qcohObj V) :=
   ObjectProperty.isoMk _ ((Scheme.Modules.pullback
     (_root_.AlgebraicGeometry.SmallEtale.schemeHom (associatedBigEtaleSite B)
-      ((SmallEtale.toOver B S hS X.1).map g).left)).mapIso (𝓜.τ f))
+      ((SmallEtale.toOver B S hS X.obj).map g).left)).mapIso (𝓜.τ f))
 
 /-- The naturality of `AlgebraicGeometry.Space.modulePullbackRepresentedQuasicoherentIso` at
 the transition `τ f`, as an equation of isomorphisms. -/
-private theorem chartTransition_naturality {W V U : SmallEtale B S hS X.1} (f : V ⟶ U)
+private theorem chartTransition_naturality {W V U : SmallEtale B S hS X.obj} (f : V ⟶ U)
     (g : W ⟶ V) :
     (modulePullback B S hS
-        (representedSpaceMap B S hS ((SmallEtale.toOver B S hS X.1).map g))).mapIso
+        (representedSpaceMap B S hS ((SmallEtale.toOver B S hS X.obj).map g))).mapIso
         ((ObjectProperty.ι _).mapIso ((representedQuasicoherentSchemeEquivalence B S hS
           (chartFppfObject B S hS X V)).functor.mapIso (𝓜.qcohTransition f))) ≪≫
-        modulePullbackRepresentedQuasicoherentIso B S hS ((SmallEtale.toOver B S hS X.1).map g)
+        modulePullbackRepresentedQuasicoherentIso B S hS ((SmallEtale.toOver B S hS X.obj).map g)
           (𝓜.qcohObj V) =
-      modulePullbackRepresentedQuasicoherentIso B S hS ((SmallEtale.toOver B S hS X.1).map g)
-          (quasicoherentPullbackObj B S hS ((SmallEtale.toOver B S hS X.1).map f)
+      modulePullbackRepresentedQuasicoherentIso B S hS ((SmallEtale.toOver B S hS X.obj).map g)
+          (quasicoherentPullbackObj B S hS ((SmallEtale.toOver B S hS X.obj).map f)
             (𝓜.qcohObj U)) ≪≫
         (ObjectProperty.ι _).mapIso ((representedQuasicoherentSchemeEquivalence B S hS
           (chartFppfObject B S hS X W)).functor.mapIso (𝓜.qcohPullbackTransition f g)) := by
   refine Iso.ext ?_
   exact modulePullbackRepresentedQuasicoherentIso_naturality B S hS
-    ((SmallEtale.toOver B S hS X.1).map g) (𝓜.qcohTransition f).hom
+    ((SmallEtale.toOver B S hS X.obj).map g) (𝓜.qcohTransition f).hom
 
 /-- The cocycle condition of `τ`, read through the module attached on the represented space of
 the smallest chart. -/
-private theorem chartTransition_schemeCocycle {W V U : SmallEtale B S hS X.1} (f : V ⟶ U)
+private theorem chartTransition_schemeCocycle {W V U : SmallEtale B S hS X.obj} (f : V ⟶ U)
     (g : W ⟶ V) :
     ((ObjectProperty.ι _).mapIso ((representedQuasicoherentSchemeEquivalence B S hS
           (chartFppfObject B S hS X W)).functor.mapIso
-          (quasicoherentPullbackCompIso B S hS ((SmallEtale.toOver B S hS X.1).map g)
-            ((SmallEtale.toOver B S hS X.1).map f) (𝓜.qcohObj U)))).inv ≫
+          (quasicoherentPullbackCompIso B S hS ((SmallEtale.toOver B S hS X.obj).map g)
+            ((SmallEtale.toOver B S hS X.obj).map f) (𝓜.qcohObj U)))).inv ≫
         ((ObjectProperty.ι _).mapIso ((representedQuasicoherentSchemeEquivalence B S hS
           (chartFppfObject B S hS X W)).functor.mapIso (𝓜.qcohPullbackTransition f g))).hom ≫
         ((representedQuasicoherentSchemeEquivalence B S hS
@@ -231,7 +231,7 @@ private theorem chartTransition_schemeCocycle {W V U : SmallEtale B S hS X.1} (f
 
 /-- **The cocycle condition of Stacks 03LY for the transitions of a chart-scheme module system**,
 written out at two composable morphisms of étale charts. -/
-theorem chartTransition_cocycle {W V U : SmallEtale B S hS X.1} (f : V ⟶ U) (g : W ⟶ V) :
+theorem chartTransition_cocycle {W V U : SmallEtale B S hS X.obj} (f : V ⟶ U) (g : W ⟶ V) :
     (chartModuleInverseImage B S hS X g).map (𝓜.chartTransition f).hom ≫
         (𝓜.chartTransition g).hom =
       chartModuleInverseImageCompApp B S hS X f g (𝓜.chartModule U) ≫
@@ -242,7 +242,7 @@ theorem chartTransition_cocycle {W V U : SmallEtale B S hS X.1} (f : V ⟶ U) (g
     (chartModuleInverseImageComp_eq_representedModulePullbackCompIso f g)
     (𝓜.chartModule U) _ _ _ _ _ _ _ _ _ (𝓜.chartTransition_naturality f g)
     (modulePullbackRepresentedQuasicoherentIso_comp B S hS
-      ((SmallEtale.toOver B S hS X.1).map g) ((SmallEtale.toOver B S hS X.1).map f)
+      ((SmallEtale.toOver B S hS X.obj).map g) ((SmallEtale.toOver B S hS X.obj).map f)
       (𝓜.qcohObj U)) (𝓜.chartTransition_schemeCocycle f g)
 
 /-- **The cocycle condition of Stacks 03LY for the transitions of a chart-scheme module
@@ -257,12 +257,12 @@ def glueingData : ChartModuleGlueingData B S hS X :=
 
 /-- **The glued `𝒪_X`-module of a chart-scheme module system**: the inverse of the equivalence of
 Stacks 03LY at the glueing datum of the system. -/
-def glue : Modules.{u, u} B S hS X.1 X.2 :=
+def glue : Modules.{u, u} B S hS X.obj X.property :=
   (chartModuleGlueingEquivalence B S hS X).inverse.obj 𝓜.glueingData
 
 /-- The component at a chart of an isomorphism of chartwise glueing data. -/
 def _root_.AlgebraicGeometry.Space.ChartModuleGlueingData.isoApp
-    {D E : ChartModuleGlueingData B S hS X} (e : D ≅ E) (U : SmallEtale B S hS X.1) :
+    {D E : ChartModuleGlueingData B S hS X} (e : D ≅ E) (U : SmallEtale B S hS X.obj) :
     D.sheaf U ≅ E.sheaf U where
   hom := ChartModuleGlueingData.Hom.app e.hom U
   inv := ChartModuleGlueingData.Hom.app e.inv U
@@ -278,7 +278,7 @@ def glueCanonicalIso : (chartModuleGlueingFunctor B S hS X).obj 𝓜.glue ≅ �
 
 /-- The restriction of the glued module to the small étale site of the represented space of a
 chart is the chart module read there: the counit of the equivalence of Stacks 03LY. -/
-def glueChartModuleIso (U : SmallEtale B S hS X.1) :
+def glueChartModuleIso (U : SmallEtale B S hS X.obj) :
     (chartModuleRestriction B S hS X U).obj 𝓜.glue ≅ 𝓜.chartModule U :=
   ChartModuleGlueingData.isoApp 𝓜.glueCanonicalIso U
 
@@ -288,7 +288,7 @@ the glued module along a morphism `f : V ⟶ U` of charts
 (`AlgebraicGeometry.Space.chartModuleRestrictionTransitions`) to the transition
 `AlgebraicGeometry.Space.ChartSchemeModuleSystem.chartTransition` of the system.  This is the
 counit of Stacks 03LY being a morphism of glueing data. -/
-theorem glueChartModuleIso_hom_transition {V U : SmallEtale B S hS X.1} (f : V ⟶ U) :
+theorem glueChartModuleIso_hom_transition {V U : SmallEtale B S hS X.obj} (f : V ⟶ U) :
     (chartModuleInverseImage B S hS X f).map (𝓜.glueChartModuleIso U).hom ≫
         (𝓜.chartTransition f).hom =
       (chartModuleRestrictionTransitions B S hS X 𝓜.glue f).hom ≫
@@ -304,8 +304,8 @@ theorem isQuasicoherentOnSite_glue : 𝓜.glue.IsQuasicoherentOnSite :=
 
 /-- **The glued module restricted to the scheme of a chart is the chart module**:
 `restrictToChartScheme (glue M) U ≅ M U`. -/
-def restrictToChartSchemeGlueIso (U : SmallEtale B S hS X.1) :
-    restrictToChartScheme B S hS X.1 X.2 𝓜.glue U ≅ 𝓜.M U :=
+def restrictToChartSchemeGlueIso (U : SmallEtale B S hS X.obj) :
+    restrictToChartScheme B S hS X.obj X.property 𝓜.glue U ≅ 𝓜.M U :=
   restrictToChartSchemeIsoRestrictModule B S hS X 𝓜.glue 𝓜.isQuasicoherentOnSite_glue U ≪≫
     (_root_.AlgebraicGeometry.SmallEtale.restrictModule (associatedBigEtaleSite B)
         (chartScheme U) (chartFppfObject B S hS X U).left.property).mapIso

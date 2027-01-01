@@ -91,13 +91,13 @@ theorem nonempty_chart [Nonempty D.X] : Nonempty D.Chart :=
 /-- In an irreducible `X`, a chart meets every nonempty open set. -/
 private theorem inter_nonempty_chart [IrreducibleSpace D.X] (c : D.Chart) {O : Set D.X}
     (hO : IsOpen O) (hne : O.Nonempty) : ((c.U : Set D.X) ∩ O).Nonempty :=
-  nonempty_preirreducible_inter c.U.isOpen hO ⟨_, (Nonempty.some c.nonempty).2⟩ hne
+  nonempty_preirreducible_inter c.U.isOpen hO ⟨_, (Nonempty.some c.nonempty).property⟩ hne
 
 /-- **The family of trivializing affine charts is closed under refining intersections.** If `X`
 is irreducible, the intersection of two charts contains a chart. -/
 theorem exists_chart_le_inf [IrreducibleSpace D.X] (c c' : D.Chart) :
     ∃ c'' : D.Chart, c''.U ≤ c.U ⊓ c'.U := by
-  obtain ⟨x, hx⟩ := D.inter_nonempty_chart c c'.U.isOpen ⟨_, (Nonempty.some c'.nonempty).2⟩
+  obtain ⟨x, hx⟩ := D.inter_nonempty_chart c c'.U.isOpen ⟨_, (Nonempty.some c'.nonempty).property⟩
   exact (D.exists_chart_le (c.U ⊓ c'.U) x hx).imp fun _ h ↦ h.1
 
 /-- **A chart of an irreducible `X` is irreducible.** -/

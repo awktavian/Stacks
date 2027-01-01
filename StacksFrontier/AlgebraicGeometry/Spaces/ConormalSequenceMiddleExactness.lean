@@ -187,7 +187,7 @@ derivation of `i_*𝒪_Z` on the small étale site of `X`; `hdesc` asks for a de
 the small étale site of `Z`.  The bundling that would finish it is also available —
 `AlgebraicGeometry.Space.descendedDerivation` of `LiftDifferenceDescent.lean` turns a
 `QuotientDerivation q M` for a locally surjective `q : A ⟶ 𝒪_Y`, plus the vanishing on the base,
-into a `CategoryTheory.PresheafOfModules.Derivation'` of `𝒪_Y`.  Instantiated at `Y := Z`,
+into a `CategoryTheory.PresheafOfModulesOfCommRing.Derivation'` of `𝒪_Y`.  Instantiated at `Y := Z`,
 `A := AlgebraicGeometry.Space.structureRingSheafInverseImage` at `i` and
 `q := AlgebraicGeometry.Space.structureSharpRingInverseImage` at `i` — whose local surjectivity
 at the inclusion of a closed subspace is an instance — it has exactly the type `hdesc` asks for,
@@ -248,6 +248,9 @@ it, through `AlgebraicGeometry.Space.exact_conormalSequence_universalThickening`
 * [Stacks Project, Tag 01UZ](https://stacks.math.columbia.edu/tag/01UZ), the scheme case.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
@@ -261,14 +264,15 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 section Middle
 
-variable (Z : ClosedSubspaces B S hS X.1) (b : X ⟶ Bb)
+variable (Z : ClosedSubspaces B S hS X.obj) (b : X ⟶ Bb)
 
 /-- The direct image along the inclusion of a closed subspace of a `Bb`-derivation of `𝒪_Z`. -/
 noncomputable abbrev conormalPushforwardDerivation
-    (M : Modules.{u, u} B S hS Z.1.toFunctor Z.2.1)
-    (D : M.val.Derivation'
+    (M : Modules.{u, u} B S hS Z.val.toFunctor Z.property.1)
+    (D : PresheafOfModulesOfCommRing.Derivation' M.val
       (structureSharpInverseImage B S hS (subspaceInclusion B S hS X Z ≫ b)).hom) :
-    ((modulePushforward B S hS (subspaceInclusion B S hS X Z)).obj M).val.Derivation'
+    PresheafOfModulesOfCommRing.Derivation'
+      ((modulePushforward B S hS (subspaceInclusion B S hS X Z)).obj M).val
       (structureSharpInverseImage B S hS b).hom :=
   pushforwardDerivation B S hS (subspaceInclusion B S hS X Z ≫ b) M D
     (subspaceInclusion B S hS X Z) b (𝟙 Bb) (by simp)
@@ -277,13 +281,13 @@ noncomputable abbrev conormalPushforwardDerivation
 Equation 0619, to a `Bb`-derivation of `𝒪_X` vanishing on every local section of the defining
 ideal sheaf. -/
 theorem derivationDirectImageEquiv_d_eq_zero_of_comp_eq_zero
-    (M : Modules.{u, u} B S hS Z.1.toFunctor Z.2.1)
+    (M : Modules.{u, u} B S hS Z.val.toFunctor Z.property.1)
     (h : (modulePullback B S hS (subspaceInclusion B S hS X Z)).obj
         (sheafOfDifferentials B S hS b) ⟶ M)
     (hh : conormalSequenceFirstMap B S hS Z b ≫ h = 0)
-    (U : (SmallEtale B S hS X.1)ᵒᵖ)
+    (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (x : (definingIdealSheaf B S hS X Z).toSheafOfModules.val.obj U) :
-    (derivationDirectImageEquiv B S hS (subspaceInclusion B S hS X Z) b M h).d x.1 = 0 := by
+    (derivationDirectImageEquiv B S hS (subspaceInclusion B S hS X Z) b M h).d x.val = 0 := by
   have hh' : conormalSequenceIdealPullbackMap B S hS Z b ≫ h = 0 := hh
   -- the transpose of `h` precomposed with the adjoint form of the first arrow is the transpose
   -- of the zero morphism
@@ -307,13 +311,13 @@ theorem derivationDirectImageEquiv_d_eq_zero_of_comp_eq_zero
         (subspaceInclusion B S hS X Z) (definingIdealSheaf B S hS X Z).toSheafOfModules M U x)
   refine Eq.trans ?_ hvanish
   refine Eq.trans (congrArg (fun m ↦ (ModuleCat.Hom.hom (m.val.app U))
-      ((universalDerivation B S hS b).d x.1))
+      ((universalDerivation B S hS b).d x.val))
     (Adjunction.homEquiv_unit (adj :=
       modulePullbackAdjunction B S hS (subspaceInclusion B S hS X Z))
       (X := sheafOfDifferentials B S hS b) (Y := M) (f := h))) ?_
   refine congrArg (ModuleCat.Hom.hom
       (((modulePushforward B S hS (subspaceInclusion B S hS X Z)).map h).val.app U)) ?_
-  exact (conormalSequenceUnitDerivation_d B S hS Z b U x.1).symm.trans
+  exact (conormalSequenceUnitDerivation_d B S hS Z b U x.val).symm.trans
     (conormalSequenceIdealDifferential_val_app_apply B S hS Z b U x).symm
 
 /-- **Stacks 05ZA, exactness at the right term, unconditionally for a closed subspace.**  The
@@ -336,7 +340,7 @@ theorem epi_pullbackDifferentialsMap_subspaceInclusion :
   epi_pullbackDifferentialsMap_of_isLocallySurjective B S hS
     (subspaceInclusion B S hS X Z) b
     (isLocallySurjective_structureSharpInverseImage B S hS
-      (subspaceInclusion B S hS X Z) Z.2.2)
+      (subspaceInclusion B S hS X Z) Z.property.2)
 
 /-- **Exactness at the middle term of the sequence of Stacks 05ZA, reduced to one statement
 about derivations.**  Granted `hdesc` — that every `Bb`-derivation of `𝒪_X` with values in
@@ -349,12 +353,13 @@ Nothing else is carried: the epimorphism at the right, which makes the uniquenes
 cokernel free, is `AlgebraicGeometry.Space.epi_pullbackDifferentialsMap_subspaceInclusion`
 above, unconditional for a closed subspace. -/
 theorem exact_conormalSequence_of_exists_pushforwardDerivation
-    (hdesc : ∀ (M : Modules.{u, u} B S hS Z.1.toFunctor Z.2.1)
-      (D : ((modulePushforward B S hS (subspaceInclusion B S hS X Z)).obj M).val.Derivation'
+    (hdesc : ∀ (M : Modules.{u, u} B S hS Z.val.toFunctor Z.property.1)
+      (D : PresheafOfModulesOfCommRing.Derivation'
+          ((modulePushforward B S hS (subspaceInclusion B S hS X Z)).obj M).val
         (structureSharpInverseImage B S hS b).hom),
-      (∀ (U : (SmallEtale B S hS X.1)ᵒᵖ)
-        (x : (definingIdealSheaf B S hS X Z).toSheafOfModules.val.obj U), D.d x.1 = 0) →
-      ∃ D' : M.val.Derivation'
+      (∀ (U : (SmallEtale B S hS X.obj)ᵒᵖ)
+        (x : (definingIdealSheaf B S hS X Z).toSheafOfModules.val.obj U), D.d x.val = 0) →
+      ∃ D' : PresheafOfModulesOfCommRing.Derivation' M.val
           (structureSharpInverseImage B S hS (subspaceInclusion B S hS X Z ≫ b)).hom,
         conormalPushforwardDerivation B S hS Z b M D' = D) :
     (ShortComplex.mk _ _

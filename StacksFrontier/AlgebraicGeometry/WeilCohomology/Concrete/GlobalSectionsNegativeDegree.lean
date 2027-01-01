@@ -89,7 +89,7 @@ theorem grade_top_ne_bot [CharZero F] (hA : W.PoincareDuality) (hB : W.Kunneth)
   have := nontrivial_of_nonempty hA hB hC X
   have : Subsingleton (W.grade X (2 * d)) :=
     ⟨fun x y ↦ Subtype.ext (by
-      rw [(Submodule.eq_bot_iff _).mp h x x.2, (Submodule.eq_bot_iff _).mp h y y.2])⟩
+      rw [(Submodule.eq_bot_iff _).mp h x x.property, (Submodule.eq_bot_iff _).mp h y y.property])⟩
   have : Subsingleton (W.Tw X (2 * d) d) := (W.twCoord X _ _).toEquiv.subsingleton
   have hperf := hA.perfectPairing X d hX 0 (2 * d) (zero_add _)
   have h1 : (⟨1, SetLike.GradedOne.one_mem⟩ : W.grade X 0) = 0 :=

@@ -267,23 +267,23 @@ def pushforwardHom {W : Scheme.{u}} {h : W ⟶ S} (hc : PointBlowupChain S T W h
 the canonical map to the reflexive hull is invertible and `ω_S` is `Ω^r_{S/S₀}`. -/
 def baseHom : hullForms p (r : ℤ) (𝟙 S) ⟶ ω S (𝟙 S) :=
   haveI : IsIso (toReflexiveHull
-      (Scheme.Hom.relativeDifferentialForms (𝟙 S ≫ p) (r : ℤ))).1 :=
+      (Scheme.Hom.relativeDifferentialForms (𝟙 S ≫ p) (r : ℤ))).val :=
     (isReflexive_iff_isIso_toReflexiveHull
       (Scheme.Hom.relativeDifferentialForms (𝟙 S ≫ p) (r : ℤ))).mp D.isReflexive_base
-  inv (toReflexiveHull (Scheme.Hom.relativeDifferentialForms (𝟙 S ≫ p) (r : ℤ))).1 ≫ D.baseIso.inv
+  inv (toReflexiveHull (Scheme.Hom.relativeDifferentialForms (𝟙 S ≫ p) (r : ℤ))).val ≫ D.baseIso.inv
 
 /-- The canonical map from `Ω^r_{S/S₀}` to its reflexive hull is invertible. -/
 private theorem isIso_toReflexiveHull_base {S₀ S : Scheme.{u}} [IsNoetherian S] {p : S ⟶ S₀}
     {r : ℕ} {T : Set S} {ω : (W : Scheme.{u}) → (W ⟶ S) → W.Modules}
     (D : ChainTopFormData p r T ω) :
-    IsIso (toReflexiveHull (Scheme.Hom.relativeDifferentialForms (𝟙 S ≫ p) (r : ℤ))).1 :=
+    IsIso (toReflexiveHull (Scheme.Hom.relativeDifferentialForms (𝟙 S ≫ p) (r : ℤ))).val :=
   (isReflexive_iff_isIso_toReflexiveHull
     (Scheme.Hom.relativeDifferentialForms (𝟙 S ≫ p) (r : ℤ))).mp D.isReflexive_base
 
 /-- **The base map is the given identification**: restricting it along the canonical map to the
 reflexive hull recovers `ω_S = Ω^r_{S/S₀}`. -/
 theorem toReflexiveHull_comp_baseHom (D : ChainTopFormData p r T ω) :
-    (toReflexiveHull (Scheme.Hom.relativeDifferentialForms (𝟙 S ≫ p) (r : ℤ))).1 ≫ D.baseHom =
+    (toReflexiveHull (Scheme.Hom.relativeDifferentialForms (𝟙 S ≫ p) (r : ℤ))).val ≫ D.baseHom =
       D.baseIso.inv := by
   have := isIso_toReflexiveHull_base D
   exact IsIso.hom_inv_id_assoc _ _
@@ -374,7 +374,7 @@ inductive ChainTopFormData.ExtendsIdentification {S₀ S : Scheme.{u}} [IsNoethe
   `Ω^r_{S/S₀}` along the canonical map to the reflexive hull. -/
   | base {φ : hullForms p (r : ℤ) (𝟙 S) ⟶ ω S (𝟙 S)}
       (hφ : (toReflexiveHull
-          (Scheme.Hom.relativeDifferentialForms (𝟙 S ≫ p) (r : ℤ))).1 ≫ φ = D.baseIso.inv) :
+          (Scheme.Hom.relativeDifferentialForms (𝟙 S ≫ p) (r : ℤ))).val ≫ φ = D.baseIso.inv) :
       D.ExtendsIdentification PointBlowupChain.refl φ
   /-- At a blowup in a closed point the map corresponds, under the duality bijection of that
   blowup, to a map of the previous stage with the same property composed with the direct-image
@@ -401,7 +401,7 @@ being invertible by `isReflexive_base`. -/
 theorem eq_baseHom_of_toReflexiveHull_comp
     {φ : hullForms p (r : ℤ) (𝟙 S) ⟶ ω S (𝟙 S)}
     (hφ : (toReflexiveHull
-        (Scheme.Hom.relativeDifferentialForms (𝟙 S ≫ p) (r : ℤ))).1 ≫ φ = D.baseIso.inv) :
+        (Scheme.Hom.relativeDifferentialForms (𝟙 S ≫ p) (r : ℤ))).val ≫ φ = D.baseIso.inv) :
     φ = D.baseHom := by
   have := isIso_toReflexiveHull_base D
   rw [← D.toReflexiveHull_comp_baseHom] at hφ

@@ -58,10 +58,10 @@ theorem isRepresentableMorphism_of_faithful_of_isRepresentable (p𝒳 : 𝒳 ⥤
     intro f A B
     refine ⟨fun u v => (TwoFibreProductOver.FstFiber.homEquiv A B).injective (Subtype.ext ?_)⟩
     refine Stacks.RepresentableMorphism.fiberHom_injective_of_inducedFiberFunctor_faithful p𝒳 p𝒴 F
-      hF f.left (hfaithful f.left) _ _ (TwoFibreProductOver.FstFiber.homEquiv A B u).2.1
-      (TwoFibreProductOver.FstFiber.homEquiv A B v).2.1 ?_
-    rw [(TwoFibreProductOver.FstFiber.homEquiv A B u).2.2,
-      (TwoFibreProductOver.FstFiber.homEquiv A B v).2.2]
+      hF f.left (hfaithful f.left) _ _ (TwoFibreProductOver.FstFiber.homEquiv A B u).property.1
+      (TwoFibreProductOver.FstFiber.homEquiv A B v).property.1 ?_
+    rw [(TwoFibreProductOver.FstFiber.homEquiv A B u).property.2,
+      (TwoFibreProductOver.FstFiber.homEquiv A B v).property.2]
   set y : p𝒴.Fiber U := Functor.ChoiceOfPullbacks.sliceObj G hG
   set α : G ≅ c.sliceFunctor y := Functor.ChoiceOfPullbacks.sliceFunctorIso c G hG h𝒴
   have hαv : ∀ f : Over U, p𝒴.IsHomLift (𝟙 ((Over.forget U).obj f)) (α.hom.app f) := fun f =>

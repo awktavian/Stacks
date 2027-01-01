@@ -110,8 +110,8 @@ def mulSet (m : ℤ) (U : S.Opens) : Set Γ(𝒜.piece (d + m), U) :=
 /-- The affine-local family `U ↦ ⟨f · a⟩` of spans of the products of the local sections of `ℱ`
 with the homogeneous local sections of `𝒜` of degree `m`. -/
 def mulFamily (m : ℤ) :
-    ∀ U : S.affineOpens, Submodule Γ(S, U.1) Γ(𝒜.piece (d + m), U.1) :=
-  fun U => Submodule.span Γ(S, U.1) (mulSet 𝒜 ℱ m U.1)
+    ∀ U : S.affineOpens, Submodule Γ(S, U.val) Γ(𝒜.piece (d + m), U.val) :=
+  fun U => Submodule.span Γ(S, U.val) (mulSet 𝒜 ℱ m U.val)
 
 /-- The restriction of a product of a local section of `ℱ` with a homogeneous local section of
 `𝒜` is again such a product: this is naturality of the multiplication together with stability of
@@ -158,10 +158,10 @@ base the span over `W` is generated over `Γ(S, W)` by the restrictions of the s
 `𝒜_m`-factor by the surjectivity half of Tag 01I9. -/
 theorem isCompatible_mulFamily (hqc : ((ℱ.toSheafOfModules : S.Modules)).IsQuasicoherent)
     (m : ℤ) : IsCompatible (𝒜.piece (d + m)) (mulFamily 𝒜 ℱ m) := by
-  refine isCompatible_span (𝒜.piece (d + m)) (fun U => mulSet 𝒜 ℱ m U.1) fun U W h => ?_
+  refine isCompatible_span (𝒜.piece (d + m)) (fun U => mulSet 𝒜 ℱ m U.val) fun U W h => ?_
   refine le_antisymm (Submodule.span_le.2 ?_) (Submodule.span_le.2 ?_)
   · rintro x ⟨f, hf, a, rfl⟩
-    refine mul_mem_span_of_mem_span 𝒜 ℱ U.2 W.2 h a ?_
+    refine mul_mem_span_of_mem_span 𝒜 ℱ U.property W.property h a ?_
     rwa [← SubalgebraGeneratedByModule.isCompatible_sections (𝒜.piece d) ℱ hqc U W h]
   · rintro - ⟨x, hx, rfl⟩
     exact Submodule.subset_span (mulSet_restrict_mem 𝒜 ℱ h hx)
@@ -183,10 +183,10 @@ theorem mulSheafSubmodule_eq_generatedByDegree
   refine le_antisymm (fun X s hs => ?_) ?_
   · refine Stacks.Algebraization.mem_submodule_of_affine _ X.unop s fun V i => ?_
     have hle : mulFamily 𝒜 ℱ m V ≤
-        SubmoduleGlueOpens.sections (generatedByDegree 𝒜 ℱ (d + m)) V.1 := by
+        SubmoduleGlueOpens.sections (generatedByDegree 𝒜 ℱ (d + m)) V.val := by
       refine Submodule.span_le.2 ?_
       rintro - ⟨f, hf, a, rfl⟩
-      exact isGeneratedInDegree_generatedByDegree 𝒜 ℱ (d + m) m rfl V.1 f hf a _ HEq.rfl
+      exact isGeneratedInDegree_generatedByDegree 𝒜 ℱ (d + m) m rfl V.val f hf a _ HEq.rfl
     exact hle (hs V i.le)
   · refine generatedByDegree_le 𝒜 ℱ fun m' hm' U f hf a x hx => ?_
     obtain rfl : m' = m := by omega

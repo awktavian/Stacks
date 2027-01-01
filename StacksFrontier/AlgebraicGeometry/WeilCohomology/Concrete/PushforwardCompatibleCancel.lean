@@ -59,7 +59,7 @@ theorem PushforwardCompatible.of_comp {hA : W.PerfectPairing}
     have : Subsingleton (codimensionChowGroup k Y.obj.hom (q + e - d)) := by
       refine ⟨fun a b ↦ funext fun d' ↦ ?_⟩
       have : IsEmpty (dimPart Y.obj.hom d').toScheme :=
-        ⟨fun y ↦ isEmptyElim (y.1 : Y.obj.left)⟩
+        ⟨fun y ↦ isEmptyElim (y.val : Y.obj.left)⟩
       exact @Subsingleton.elim _ (subsingleton_chowGroup_of_isEmpty _ _ _) _ _
     simp only [Subsingleton.elim α 0, map_zero]
 

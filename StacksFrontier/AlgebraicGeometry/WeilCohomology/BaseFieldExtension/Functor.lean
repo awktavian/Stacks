@@ -25,9 +25,10 @@ variable (k : Type u) [Field k] (k' : Type u) [Field k'] [Algebra k k']
 def baseChange : (SmoothProjectiveScheme k).FullSubcategory ⥤
     (SmoothProjectiveScheme k').FullSubcategory :=
   ObjectProperty.lift _ ((SmoothProjectiveScheme k).ι ⋙ Over.pullback (ArtinSchreier.specExt k k'))
-    fun X => ⟨have := X.2.1;
+    fun X => ⟨have := X.property.1;
       inferInstanceAs (Smooth (pullback.snd X.obj.hom (ArtinSchreier.specExt k k'))),
-      (isStableUnderBaseChange_isProjective).of_isPullback (IsPullback.of_hasPullback _ _) X.2.2⟩
+      (isStableUnderBaseChange_isProjective).of_isPullback (IsPullback.of_hasPullback _ _)
+        X.property.2⟩
 
 variable {k k'}
 

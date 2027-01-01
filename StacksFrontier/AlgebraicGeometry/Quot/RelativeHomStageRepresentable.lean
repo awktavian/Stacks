@@ -32,6 +32,17 @@ No tag is placed: these are steps of the proof of Stacks 08JY.
 * [Stacks Project, Tag 08JQ](https://stacks.math.columbia.edu/tag/08JQ)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_modulePullback
+attribute [local instance] AlgebraicGeometry.Space.modulePullback_additive
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.pullbackModules_smallEtaleRingedToposHom_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -41,9 +52,6 @@ namespace AlgebraicGeometry.Space
 universe u
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -53,10 +61,12 @@ degrees `≥ 0`, in the spelling of Stacks 08JQ: `R𝓗om` is left t-exact in th
 against such `Q`, and `Rf_*` is left t-exact. -/
 theorem isGE_derivedModulePushforward_smallEtaleDerivedSheafHom_of_isLE_of_isGE
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (Q L : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (hQ : Q.IsLE 0) (hL : L.IsGE 0) :
+    (Q L : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) (hQ : Q.IsLE
+        0) (hL : L.IsGE 0) :
     ((derivedModulePushforward B S hS f).obj
         (((smallEtaleDerivedSheafHom B S hS X).obj (op Q)).obj L)).IsGE 0 := by
-  have h := RingedSite.isGE_derivedSheafHomSmall (smallEtaleRingedSite B S hS X.1 X.2) Q L 0 0
+  have h := RingedSite.isGE_derivedSheafHomSmall (smallEtaleRingedSite B S hS X.obj
+      X.property) Q L 0 0
   rw [sub_zero] at h
   exact ⟨(DerivedCategory.TStructure.t.ge 0).prop_of_iso
     (derivedModulePushforwardSheafHomIsoSmall f Q L).symm
@@ -88,9 +98,9 @@ variable {Pm : toposDerived B S hS v.X}
 /-- The base change map of Stacks 08JQ at a stage is an isomorphism, for `P` perfect, `f`
 quasi-compact and quasi-separated and `𝒢` flat over the base (Stacks 08JQ, part (1)). -/
 theorem isIso_stageBaseChangeMap
-    (hPm : (smallEtaleRingedSite B S hS v.X.1 v.X.2).IsPerfect Pm)
+    (hPm : (smallEtaleRingedSite B S hS v.X.obj v.X.property).IsPerfect Pm)
     (hfqc : IsQuasiCompact B S hS v.f.hom) (hfqs : IsQuasiSeparated B S hS v.f.hom)
-    (hGfl : IsFlatOver B S hS v.X.2 v.f.hom v.G) (T : v.SchemesOver) :
+    (hGfl : IsFlatOver B S hS v.X.property v.f.hom v.G) (T : v.SchemesOver) :
     IsIso (v.stageBaseChangeMap Pm T (baseChangeInclusion_comp_hom v.f T) rfl) := by
   refine cast (congrArg IsIso (v.stageBaseChangeMap_eq Pm T _ _
     (v.isPullback_baseChangeSquare T).w).symm) ?_
@@ -104,11 +114,11 @@ theorem isIso_stageBaseChangeMap
 perfect with all its derived pullbacks in degrees `≤ 0`, `Lg^*K` has no cohomology in negative
 degrees over every test scheme, being `Rf_{T*}R𝓗om(Lh^*P, h^*𝒢[0])` by Stacks 08JQ. -/
 theorem hasVanishingNegativeDerivedPullback_stage
-    (hPm : (smallEtaleRingedSite B S hS v.X.1 v.X.2).IsPerfect Pm)
+    (hPm : (smallEtaleRingedSite B S hS v.X.obj v.X.property).IsPerfect Pm)
     (hLE : ∀ {X' : AlgebraicSpaces B S hS} (h : X' ⟶ v.X),
       ((smallEtaleDerivedModulePullback B S hS h).obj Pm).IsLE 0)
     (hfqc : IsQuasiCompact B S hS v.f.hom) (hfqs : IsQuasiSeparated B S hS v.f.hom)
-    (hGfl : IsFlatOver B S hS v.X.2 v.f.hom v.G) :
+    (hGfl : IsFlatOver B S hS v.X.property v.f.hom v.G) :
     HasVanishingNegativeDerivedPullback (hasDerivedModulePullbacks B S hS)
       ((smallEtaleDerivedModulePushforward B S hS v.f).obj
         (((smallEtaleDerivedSheafHom B S hS v.X).obj (op Pm)).obj
@@ -153,11 +163,11 @@ theorem isAffineFinitePresentationAlgebraicSpaceOverBase_of_approximation
     (hiso : ∀ i : ℤ, -1 < i →
       IsIso ((DerivedCategory.homologyFunctor (toposModules B S hS v.X) i).map α))
     (hepi : Epi ((DerivedCategory.homologyFunctor (toposModules B S hS v.X) (-1)).map α))
-    (hPm : (smallEtaleRingedSite B S hS v.X.1 v.X.2).IsPerfect Pm)
+    (hPm : (smallEtaleRingedSite B S hS v.X.obj v.X.property).IsPerfect Pm)
     (hLE : ∀ {X' : AlgebraicSpaces B S hS} (h : X' ⟶ v.X),
       ((smallEtaleDerivedModulePullback B S hS h).obj Pm).IsLE 0)
     (hfqc : IsQuasiCompact B S hS v.f.hom) (hfqs : IsQuasiSeparated B S hS v.f.hom)
-    (hGfl : IsFlatOver B S hS v.X.2 v.f.hom v.G)
+    (hGfl : IsFlatOver B S hS v.X.property v.f.hom v.G)
     (hK : IsPseudoCoherentObject ((smallEtaleDerivedModulePushforward B S hS v.f).obj
       (((smallEtaleDerivedSheafHom B S hS v.X).obj (op Pm)).obj
         ((DerivedCategory.singleFunctor (toposModules B S hS v.X) 0).obj v.G)))) :
@@ -177,7 +187,7 @@ theorem affineFiniteTypeStageRepresentability : AffineFiniteTypeStageRepresentab
   intro T₀ hT₀ v hv hfp hF hG hGfl hprop
   obtain ⟨-, E, hE, α, hiso, hepi, -, hpull⟩ :=
     exists_perfect_approximation_degreeZero_of_stage T₀ hT₀ v hv hfp hF
-  have hbase : IsNoetherian B _ _ B.contains_terminal v.base.1 := by
+  have hbase : IsNoetherian B _ _ B.contains_terminal v.base.obj := by
     rw [hv]
     exact isNoetherian_schemeSpace_of_locallyOfFiniteType T₀ hT₀
   have hlft : IsLocallyOfFiniteType B _ _ v.f.hom :=

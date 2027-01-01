@@ -84,11 +84,11 @@ theorem exists_nonzero_away_isUnit_of_isIso_restrict
     (hU : Set.Nonempty (U : Set (Spec (CommRingCat.of A))))
     (hiso : IsIso
       ((Scheme.Spec.map (CommRingCat.ofHom (algebraMap A (Localization S))).op) ∣_ U)) :
-    ∃ a : A, a ≠ 0 ∧ ∀ s : S, IsUnit (algebraMap A (Localization.Away a) s.1) := by
+    ∃ a : A, a ≠ 0 ∧ ∀ s : S, IsUnit (algebraMap A (Localization.Away a) s.val) := by
   let Y : Scheme := Spec (CommRingCat.of A)
   obtain ⟨x, hx⟩ := hU
   obtain ⟨W, hW, hxW, hWU⟩ :=
-    PrimeSpectrum.isBasis_basic_opens.exists_subset_of_mem_open hx U.2
+    PrimeSpectrum.isBasis_basic_opens.exists_subset_of_mem_open hx U.is_open'
   rcases hW with ⟨V, hV, rfl⟩
   rcases hV with ⟨a, rfl⟩
   let g : Localization.Away a →+* Localization.Away (algebraMap A (Localization S) a) :=
@@ -122,9 +122,9 @@ theorem exists_nonzero_away_isUnit_of_isIso_restrict
   apply (isUnit_map_iff e _).mp
   have hs : IsUnit (algebraMap (Localization S)
       (Localization.Away (algebraMap A (Localization S) a))
-      (algebraMap A (Localization S) s.1)) :=
+      (algebraMap A (Localization S) s.val)) :=
     RingHom.isUnit_map _ (IsLocalization.map_units (Localization S) s)
-  change IsUnit (g (algebraMap A (Localization.Away a) s.1))
+  change IsUnit (g (algebraMap A (Localization.Away a) s.val))
   simpa [g, Localization.awayMap, IsLocalization.Away.map] using hs
 
 /-- The multiplicative submonoid of odd integers. -/

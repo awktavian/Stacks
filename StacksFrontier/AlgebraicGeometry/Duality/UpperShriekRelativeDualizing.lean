@@ -26,6 +26,10 @@ immersion.
 * `Stacks.Duality.exists_isRelativeDualizingComplex_upperShriek` — [Stacks, Tag 0E9W].
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 -- This file uses the locally small derived-category models below, which are not
 -- global instances (see `StacksFrontier.Homology.DerivedCategory.LocallySmall`):
 -- `D(R)` for sheaves of modules on a small site.
@@ -52,7 +56,7 @@ theorem derivedStructureSheaf_endomorphisms_commute
   obtain ⟨c₀, hc⟩ := (DerivedCategory.singleFunctor Z.Modules 0).map_surjective c.hom
   obtain ⟨d₀, hd⟩ := (DerivedCategory.singleFunctor Z.Modules 0).map_surjective d.hom
   refine ObjectProperty.hom_ext _ ?_
-  show c.hom ≫ d.hom = d.hom ≫ c.hom
+  change c.hom ≫ d.hom = d.hom ≫ c.hom
   rw [← hc, ← hd]
   exact ((DerivedCategory.singleFunctor Z.Modules 0).map_comp c₀ d₀).symm.trans
     ((congrArg (DerivedCategory.singleFunctor Z.Modules 0).map
@@ -187,8 +191,6 @@ theorem nonempty_derivedSheafHomExactSupport_pullbackProj_iso :
       (DerivedPushforward.derivedStructureSheaf X.left).obj) := by
   have hpc : PseudoCoherent D.diag := FTS.pseudoCoherent_left_of_isClosedImmersion (diagHom f D)
   have hq := isQuasicoherent_homology_derivedPushforward_of_qcqs D.diag
-  obtain ⟨e⟩ := LocallySmall.isDerivedSheafHomRightAdjoint_of_pseudoCoherent D.diag hpc hq
-    (twistedInverseImage D.diag hq) (twistedInverseImageAdjunction D.diag hq)
   have hbdd : DerivedCategoryB.IsBoundedBelow
       ((quasiCoherentDerivedPullback' D.proj).obj
         ((upperShriek f j).obj (DerivedPushforward.derivedStructureSheaf Y.left))).obj :=
@@ -196,7 +198,9 @@ theorem nonempty_derivedSheafHomExactSupport_pullbackProj_iso :
         (pullbackProjUpperShriekIso f j D).symm)
       (isBoundedBelow_upperShriek_obj (sndRestrict f D) (sndRestrictCompactification f j D) _
         (structureSheafPlus X.left).property)
-  exact ⟨(e.app ⟨_, hbdd⟩).symm ≪≫ (ObjectProperty.ι _).mapIso (diagonalUpperShriekIso f j D)⟩
+  exact (LocallySmall.isDerivedSheafHomRightAdjoint_of_pseudoCoherent D.diag hpc hq
+      (twistedInverseImage D.diag hq) (twistedInverseImageAdjunction D.diag hq)).elim fun e =>
+    ⟨(e.app ⟨_, hbdd⟩).symm ≪≫ (ObjectProperty.ι _).mapIso (diagonalUpperShriekIso f j D)⟩
 
 end RankOne
 
@@ -270,7 +274,8 @@ theorem exists_isRelativeDualizingComplex_upperShriek (D : f.left.DiagonalOpen) 
     letI := locallyOfFinitePresentation_left f
     ∃ ξ : D.diagonalObject ⟶ D.derivedPullbackProj (relativeDualizingComplexObj f j),
       Scheme.Hom.IsRelativeDualizingComplex.{u + 1, u} f.left
-        (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _) D
+        (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+          (RingedSpace.inverseImage Y.left.toRingedSpace f.left.base)) D
         (relativeDualizingComplexObj f j) ξ := by
   let := locallyOfFinitePresentation_left f
   obtain ⟨ψ⟩ := nonempty_diagonalObject_iso_derivedSheafHom f j D

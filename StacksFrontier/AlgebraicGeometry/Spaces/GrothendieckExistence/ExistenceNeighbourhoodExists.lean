@@ -30,6 +30,11 @@ an open subspace `W ⊂ X` containing `X₀` such that `Hⁱ(K)|_W = 0` for `i �
 * [Stacks Project, Tag 0CX9](https://stacks.math.columbia.edu/tag/0CX9)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.FlatSheafExistenceSituation.hasProduct_derivedSystem
+attribute [local instance] AlgebraicGeometry.Space.additive_shiftFunctor_spaceDerivedCategory
+attribute [local instance] AlgebraicGeometry.Space.pretriangulated_spaceDerivedCategory
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite
@@ -52,7 +57,7 @@ there is an open subspace `W ⊂ X` containing the points `X₀` lying over `Spe
 @[stacks 0CX9 "the full statement: for every coherator DQ_X and every presentation of \
 L = R lim F_n in D(O_X), K = DQ_X(L) has an open subspace W containing X_0 with H^i(K)|_W = 0 \
 for i ≠ 0, H^0(K)|_W of finite presentation, and F_n = H^0(K)|_W ⊗ O_{X_n} through the \
-canonical maps K → F_n; nothing is granted or assumed"]
+canonical maps K → F_n"]
 theorem exists_isExistenceNeighbourhood
     {DQ : spaceDerivedCategory D.B D.S D.containsLimitBase D.X.left ⥤
       (spaceQuasicoherentProp D.B D.S D.containsLimitBase D.X.left).FullSubcategory}
@@ -64,7 +69,7 @@ theorem exists_isExistenceNeighbourhood
         Pi.π (fun n : ℕ => D.derivedSystem.obj ⟨n⟩) (n + 1) ≫
           D.derivedSystem.map (homOfLE (Nat.le_succ n)).op) δ ∈
         distTriang (spaceDerivedCategory D.B D.S D.containsLimitBase D.X.left)) :
-    ∃ (W : Subfunctor D.X.left.1) (hW : IsOpenSubspace D.B D.S D.containsLimitBase W),
+    ∃ (W : Subfunctor D.X.left.obj) (hW : IsOpenSubspace D.B D.S D.containsLimitBase W),
       D.IsExistenceNeighbourhood
         ((spaceQuasicoherentProp D.B D.S D.containsLimitBase D.X.left).ι.obj (DQ.obj L))
         (D.derivedLimitProjection adj p) W hW :=

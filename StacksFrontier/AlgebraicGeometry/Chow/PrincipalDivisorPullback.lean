@@ -22,8 +22,8 @@ This is the displayed equation in the proof of
 
 ## Main results
 
-* `AlgebraicGeometry.Scheme.ord_pow` — the order of vanishing of a power.
-* `Stacks.Chow.principalDivisorCycle_pow` — `div(g^m) = m · div(g)`.
+* `Stacks.Chow.principalDivisorCycle_pow` — `div(g^m) = m · div(g)`, from Mathlib's
+  `AlgebraicGeometry.Scheme.ord_pow`.
 * `Stacks.Chow.properPushforward_principalDivisorCycle_algebraMap` — the displayed equation
   above.
 
@@ -69,43 +69,21 @@ open AlgebraicGeometry CategoryTheory TopologicalSpace
 
 universe u
 
-namespace AlgebraicGeometry.Scheme
-
-/-- The order of vanishing of a power of a nonzero rational function is the multiple of its
-order of vanishing, the companion of `AlgebraicGeometry.Scheme.ord_mul`. -/
-theorem ord_pow {X : Scheme.{u}} [IsIntegral X] [IsLocallyNoetherian X]
-    {g : X.functionField} (hg : g ≠ 0) (m : ℕ) (x : X) :
-    X.ord (g ^ m) x = m * X.ord g x := by
-  induction m with
-  | zero =>
-    have h := X.ord_mul (x := x) (f := 1) (g := 1)
-      (one_ne_zero (α := X.functionField)) (one_ne_zero (α := X.functionField))
-    rw [one_mul] at h
-    simp only [pow_zero, Nat.cast_zero, zero_mul]
-    omega
-  | succ m ih =>
-    rw [pow_succ, X.ord_mul (pow_ne_zero m hg) hg, ih]
-    push_cast
-    ring
-
-end AlgebraicGeometry.Scheme
-
 namespace Stacks.Chow
 
-/-- **Stacks 02RP for a power.** The principal divisor of a power of a nonzero rational function
-on an integral scheme of delta-dimension `n` is the corresponding multiple of its principal
-divisor. -/
+/-- **Stacks 02RP for a power.** The principal divisor of a power of a rational function on an
+integral scheme of delta-dimension `n` is the corresponding multiple of its principal divisor. -/
 theorem principalDivisorCycle_pow (C : ChowSituation.{u}) {X : Scheme.{u}} (p : X ⟶ C.S)
     [LocallyOfFiniteType p] [IsIntegral X] {n : ℤ}
-    (hn : schemeDeltaDimension C p = (n : EInt)) {g : X.functionField} (hg : g ≠ 0) (m : ℕ) :
+    (hn : schemeDeltaDimension C p = (n : EInt)) (g : X.functionField) (m : ℕ) :
     principalDivisorCycle C p hn (g ^ m) = (m : ℤ) • principalDivisorCycle C p hn g := by
   let _ : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian p
   apply Subtype.ext
   apply Function.locallyFinsuppWithin.ext
   intro z
-  show (principalDivisorCycle C p hn (g ^ m) : AlgebraicCycle X ℤ) z =
+  change (principalDivisorCycle C p hn (g ^ m) : AlgebraicCycle X ℤ) z =
     (((m : ℤ) • principalDivisorCycle C p hn g : CycleGroup C p (n - 1)) : AlgebraicCycle X ℤ) z
-  rw [principalDivisorCycle_apply C p hn (g ^ m) z, X.ord_pow hg m z]
+  rw [principalDivisorCycle_apply C p hn (g ^ m) z, Scheme.ord_pow z g m]
   simp [principalDivisorCycle_apply C p hn g z]
 
 /-- **Stacks 02ST in the case `L = 𝒪_Y`**, which is the displayed equation in the proof of that
@@ -133,11 +111,11 @@ theorem properPushforward_principalDivisorCycle_algebraMap (C : ChowSituation.{u
   let _ : Algebra Y.functionField X.functionField := (dominantFunctionFieldMap p).toAlgebra
   have hga : algebraMap Y.functionField X.functionField g ≠ 0 :=
     fun h ↦ hg ((map_eq_zero_iff _ (algebraMap Y.functionField X.functionField).injective).1 h)
-  show properPushforward C sX sY p hp (n - 1)
+  change properPushforward C sX sY p hp (n - 1)
       (principalDivisorCycle C sX hnX (algebraMap Y.functionField X.functionField g)) =
     (Module.finrank Y.functionField X.functionField : ℤ) • principalDivisorCycle C sY hnY g
   rw [properPushforward_principalDivisorCycle C sX sY hnX hnY p hp _ hga,
-    Algebra.norm_algebraMap, principalDivisorCycle_pow C sY hnY hg]
+    Algebra.norm_algebraMap, principalDivisorCycle_pow C sY hnY g]
 
 end Stacks.Chow
 

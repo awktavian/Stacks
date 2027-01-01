@@ -88,20 +88,20 @@ variable {X Y X' Y' Z : AlgebraicSpaces B S hS} {g' : X' ⟶ X} {f' : X' ⟶ Y'}
 
 /-- The proper support over the target of a module on `X`, the second condition beyond finite
 presentation on an object of `Coh_{X/Y}`, read for an arbitrary morphism `f : X ⟶ Y`. -/
-abbrev HasProperSupportOver (f : X ⟶ Y) (M : Modules.{u, u} B S hS X.1 X.2) : Prop :=
+abbrev HasProperSupportOver (f : X ⟶ Y) (M : Modules.{u, u} B S hS X.obj X.property) : Prop :=
   ∃ (hp : IsLocallyOfFiniteType B S hS f.hom)
-    (hU : IsClosed (supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj M))),
-    IsProperOver B S hS X.2 Y.2 f.hom hp
-      (supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj M)) hU
+    (hU : IsClosed (supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj M))),
+    IsProperOver B S hS X.property Y.property f.hom hp
+      (supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj M)) hU
 
 /-- Proper support over the target is unchanged by an isomorphism of modules. -/
-theorem HasProperSupportOver.of_iso {M N : Modules.{u, u} B S hS X.1 X.2} (e : M ≅ N)
+theorem HasProperSupportOver.of_iso {M N : Modules.{u, u} B S hS X.obj X.property} (e : M ≅ N)
     (h : HasProperSupportOver f M) : HasProperSupportOver f N := by
   obtain ⟨hp, hU, hpr⟩ := h
   have heq := supportOfSheaf_eq_of_iso B S hS X e
-  have key : ∀ (T T' : Set (points B S hS X.1)) (_ : T = T') (hT : IsClosed T)
-      (hT' : IsClosed T'), IsProperOver B S hS X.2 Y.2 f.hom hp T hT →
-      IsProperOver B S hS X.2 Y.2 f.hom hp T' hT' := by
+  have key : ∀ (T T' : Set (points B S hS X.obj)) (_ : T = T') (hT : IsClosed T)
+      (hT' : IsClosed T'), IsProperOver B S hS X.property Y.property f.hom hp T hT →
+      IsProperOver B S hS X.property Y.property f.hom hp T' hT' := by
     rintro T _ rfl hT hT' h
     exact h
   exact ⟨hp, heq ▸ hU, key _ _ heq hU _ hpr⟩
@@ -109,7 +109,7 @@ theorem HasProperSupportOver.of_iso {M N : Modules.{u, u} B S hS X.1 X.2} (e : M
 /-- **Stacks 0CZJ**, for a module of finite presentation: proper support over the target is
 carried along a cartesian square to the inverse image along its top morphism. -/
 theorem HasProperSupportOver.of_isPullback (sq : IsPullback g' f' f gg)
-    {M : Modules.{u, u} B S hS X.1 X.2} (hM : M.IsFinitePresentationOnSite)
+    {M : Modules.{u, u} B S hS X.obj X.property} (hM : M.IsFinitePresentationOnSite)
     (h : HasProperSupportOver f M) :
     HasProperSupportOver f' ((modulePullback B S hS g').obj M) := by
   obtain ⟨hp, hU, hpr⟩ := h
@@ -121,18 +121,18 @@ theorem HasProperSupportOver.of_isPullback (sq : IsPullback g' f' f gg)
 /-- Flatness over the target, carried along a cartesian square to the inverse image of a module
 read through a factorization `g' ≫ p = q`. -/
 theorem isFlatOver_of_isPullback_of_comp (sq : IsPullback g' f' f gg)
-    (Q : Modules.{u, u} B S hS Z.1 Z.2) (hQ : Q.IsFinitePresentationOnSite) (p : X ⟶ Z)
+    (Q : Modules.{u, u} B S hS Z.obj Z.property) (hQ : Q.IsFinitePresentationOnSite) (p : X ⟶ Z)
     (q : X' ⟶ Z) (hq : g' ≫ p = q)
-    (h : IsFlatOver B S hS X.2 f.hom ((modulePullback B S hS p).obj Q)) :
-    IsFlatOver B S hS X'.2 f'.hom ((modulePullback B S hS q).obj Q) :=
+    (h : IsFlatOver B S hS X.property f.hom ((modulePullback B S hS p).obj Q)) :
+    IsFlatOver B S hS X'.property f'.hom ((modulePullback B S hS q).obj Q) :=
   let hst := modulePullbackStabilityOfFinitePresentation B S hS
-  IsFlatOver.of_iso B S hS X'.2 (pullbackComparison B S hS g' p q hq Q).symm
+  IsFlatOver.of_iso B S hS X'.property (pullbackComparison B S hS g' p q hq Q).symm
     (hst.flat sq _ (hst.finitePresentation p Q hQ) h)
 
 /-- Proper support over the target, carried along a cartesian square to the inverse image of a
 module read through a factorization `g' ≫ p = q`. -/
 theorem HasProperSupportOver.of_isPullback_of_comp (sq : IsPullback g' f' f gg)
-    (Q : Modules.{u, u} B S hS Z.1 Z.2) (hQ : Q.IsFinitePresentationOnSite) (p : X ⟶ Z)
+    (Q : Modules.{u, u} B S hS Z.obj Z.property) (hQ : Q.IsFinitePresentationOnSite) (p : X ⟶ Z)
     (q : X' ⟶ Z) (hq : g' ≫ p = q)
     (h : HasProperSupportOver f ((modulePullback B S hS p).obj Q)) :
     HasProperSupportOver f' ((modulePullback B S hS q).obj Q) :=
@@ -197,13 +197,13 @@ def stageSituation [IsCofiltered I] [F.Initial]
   limit_isAlgebraicSpace :=
     (isAlgebraicSpace_yoneda B S hS _).of_iso (D.stageLimitIso E c g F hc).symm
   initial := a₀
-  source₀ := (D.space ((D.stageTestSystem E g).obj (F.obj (op a₀)))).1
+  source₀ := (D.space ((D.stageTestSystem E g).obj (F.obj (op a₀)))).obj
   target₀ := yoneda.obj ((D.stageTestSystem E g).obj (F.obj (op a₀))).left
   sourceToBase := (D.projection ((D.stageTestSystem E g).obj (F.obj (op a₀)))).hom
   targetToBase := 𝟙 _
   map₀ := (D.projection ((D.stageTestSystem E g).obj (F.obj (op a₀)))).hom
   map₀_over := Category.comp_id _
-  source₀_isAlgebraicSpace := (D.space _).2
+  source₀_isAlgebraicSpace := (D.space _).property
   target₀_isAlgebraicSpace := isAlgebraicSpace_yoneda B S hS _
   base₀_quasiCompact := isQuasiCompactSpace_yoneda_of_isAffine B S hS _ (E.obj _).property
   base₀_quasiSeparated := by
@@ -292,7 +292,7 @@ theorem exists_isPullback_stageSituation_mapAt (a : α)
       (D.stageTargetIso E c g F hc hZ a₀
         ((D.stageSituation E c g F hc hZ a₀).baseAtToInitial a ha)).inv := by
     have : @IsIso ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) _
-        ((schemeSpaceFunctor B S hS).obj ((D.stageTestSystem E g).obj (F.obj (op a))).left).1
+        ((schemeSpaceFunctor B S hS).obj ((D.stageTestSystem E g).obj (F.obj (op a))).left).obj
         ((D.stageSituation E c g F hc hZ a₀).targetAt a ha)
         (D.stageTargetIso E c g F hc hZ a₀
           ((D.stageSituation E c g F hc hZ a₀).baseAtToInitial a ha)).inv :=
@@ -354,7 +354,7 @@ theorem exists_isPullback_stageSituation_mapLimit (T₀ : SchemesOver D.Y)
           (op (D.stageSituation E c g F hc hZ a₀).initial))).hom ≫ ι.hom) := by
     have : @IsIso ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) _
         (D.stageSituation E c g F hc hZ a₀).targetLimit
-        ((schemeSpaceFunctor B S hS).obj T₀.left).1
+        ((schemeSpaceFunctor B S hS).obj T₀.left).obj
         ((D.stageTargetIso E c g F hc hZ a₀
           (limit.π (D.stageSituation E c g F hc hZ a₀).base
             (op (D.stageSituation E c g F hc hZ a₀).initial))).hom ≫ ι.hom) :=
@@ -375,8 +375,8 @@ theorem exists_isPullback_stageSituation_mapLimit (T₀ : SchemesOver D.Y)
   exact IsPullback.isoIsPullback_hom_fst _ _ P₁ P₂
 
 variable {k : Over i} (e₀ : F.obj (op a₀) ⟶ k)
-  (Q : Modules.{u, u} B S hS (D.space ((D.stageTestSystem E g).obj k)).1
-    (D.space ((D.stageTestSystem E g).obj k)).2) (hQ : Q.IsFinitePresentationOnSite)
+  (Q : Modules.{u, u} B S hS (D.space ((D.stageTestSystem E g).obj k)).obj
+    (D.space ((D.stageTestSystem E g).obj k)).property) (hQ : Q.IsFinitePresentationOnSite)
 
 /-- The module `F₀` of the situation on `X₀ = X_{T_{a₀}}`: the inverse image of `Q` along the
 morphism `X_{T_{a₀}} ⟶ X_{T_k}` of base changes. -/
@@ -437,7 +437,7 @@ theorem isFlatOver_of_stageSituation (a : α) (ha : (D.stageSituation E c g F hc
             ⟨(D.stageSituation E c g F hc hZ a₀).source₀,
               (D.stageSituation E c g F hc hZ a₀).source₀_isAlgebraicSpace⟩)).obj
         (D.stageModule₀ E c g F hc hZ a₀ e₀ Q))) :
-    IsFlatOver B S hS (D.space U).2 (D.projection U).hom
+    IsFlatOver B S hS (D.space U).property (D.projection U).hom
       ((modulePullback B S hS (D.relativeMap ε)).obj Q) := by
   obtain ⟨φ, ψ, sq, hφ⟩ := D.exists_isPullback_stageSituation_comp E c g F hc hZ a₀ e₀ a ha w ε hε
   exact isFlatOver_of_isPullback_of_comp sq Q hQ _ (D.relativeMap ε) hφ
@@ -516,9 +516,9 @@ theorem isFlatOver_stageSituation_mapLimit (T₀ : SchemesOver D.Y)
     (hι : ι.hom ≫ yoneda.map γ.left = limit.π (D.stageSituation E c g F hc hZ a₀).base
       (op (D.stageSituation E c g F hc hZ a₀).initial))
     (β : T₀ ⟶ (D.stageTestSystem E g).obj k) (hβ : γ ≫ (D.stageTestSystem E g).map e₀ = β)
-    {M : Modules.{u, u} B S hS (D.space T₀).1 (D.space T₀).2}
+    {M : Modules.{u, u} B S hS (D.space T₀).obj (D.space T₀).property}
     (eM : (modulePullback B S hS (D.relativeMap β)).obj Q ≅ M)
-    (h : IsFlatOver B S hS (D.space T₀).2 (D.projection T₀).hom M) :
+    (h : IsFlatOver B S hS (D.space T₀).property (D.projection T₀).hom M) :
     IsFlatOver B S hS (D.stageSituation E c g F hc hZ a₀).sourceLimit_isAlgebraicSpace
       (D.stageSituation E c g F hc hZ a₀).mapLimit
       ((modulePullback B S hS (ObjectProperty.homMk
@@ -548,7 +548,7 @@ theorem hasProperSupportOver_stageSituation_mapLimit (T₀ : SchemesOver D.Y)
     (hι : ι.hom ≫ yoneda.map γ.left = limit.π (D.stageSituation E c g F hc hZ a₀).base
       (op (D.stageSituation E c g F hc hZ a₀).initial))
     (β : T₀ ⟶ (D.stageTestSystem E g).obj k) (hβ : γ ≫ (D.stageTestSystem E g).map e₀ = β)
-    {M : Modules.{u, u} B S hS (D.space T₀).1 (D.space T₀).2}
+    {M : Modules.{u, u} B S hS (D.space T₀).obj (D.space T₀).property}
     (eM : (modulePullback B S hS (D.relativeMap β)).obj Q ≅ M)
     (h : HasProperSupportOver (D.projection T₀) M) :
     HasProperSupportOver (ObjectProperty.homMk (D.stageSituation E c g F hc hZ a₀).mapLimit :
@@ -585,7 +585,7 @@ theorem exists_isFlatWithProperSupport_of_stageSituation [Nonempty α] (T₀ : S
     (hι : ι.hom ≫ yoneda.map γ.left = limit.π (D.stageSituation E c g F hc hZ a₀).base
       (op (D.stageSituation E c g F hc hZ a₀).initial))
     (β : T₀ ⟶ (D.stageTestSystem E g).obj k) (hβ : γ ≫ (D.stageTestSystem E g).map e₀ = β)
-    {M : Modules.{u, u} B S hS (D.space T₀).1 (D.space T₀).2}
+    {M : Modules.{u, u} B S hS (D.space T₀).obj (D.space T₀).property}
     (eM : (modulePullback B S hS (D.relativeMap β)).obj Q ≅ M)
     (hM : D.IsFlatWithProperSupport T₀ M) :
     ∃ (b : α) (hb : (D.stageSituation E c g F hc hZ a₀).initial ≤ b),
@@ -660,7 +660,7 @@ theorem flatProperSupportDescends [IsCofiltered I]
         ((D.stageTestSystem E g).obj (F.obj (op a₀))).hom = A₀.T.hom := by
     refine Eq.trans ?_ (CostructuredArrow.w β)
     rw [hβ]
-    show (schemeSpaceFunctor B S hS).map
+    change (schemeSpaceFunctor B S hS).map
         (eqToHom hA₀ ≫ incl.map (c.π.app (F.obj (op a₀)).left)) ≫
           (schemeSpaceFunctor B S hS).map (incl.map (E.map (F.obj (op a₀)).hom)) ≫ g =
       (schemeSpaceFunctor B S hS).map (eqToHom hA₀ ≫ incl.map (c.π.app k.left)) ≫
@@ -670,14 +670,14 @@ theorem flatProperSupportDescends [IsCofiltered I]
   have hγβ : γ ≫ (D.stageTestSystem E g).map e₀ = β := by
     refine CostructuredArrow.hom_ext _ _ ?_
     rw [CostructuredArrow.comp_left, hβ]
-    show (eqToHom hA₀ ≫ incl.map (c.π.app (F.obj (op a₀)).left)) ≫ incl.map (E.map e₀.left) =
+    change (eqToHom hA₀ ≫ incl.map (c.π.app (F.obj (op a₀)).left)) ≫ incl.map (E.map e₀.left) =
       eqToHom hA₀ ≫ incl.map (c.π.app k.left)
     rw [Category.assoc, ← Functor.map_comp, Cone.w]
   let ι := D.stageLimitIso E c g F hc ≪≫ yoneda.mapIso (eqToIso hA₀.symm)
   have h₁ : yoneda.map (eqToHom hA₀.symm) ≫ yoneda.map γ.left =
       (D.stageLimitCone E c g F).π.app (op a₀) := by
     rw [← Functor.map_comp]
-    show yoneda.map (eqToHom hA₀.symm ≫ eqToHom hA₀ ≫ incl.map (c.π.app (F.obj (op a₀)).left)) =
+    change yoneda.map (eqToHom hA₀.symm ≫ eqToHom hA₀ ≫ incl.map (c.π.app (F.obj (op a₀)).left)) =
       yoneda.map (incl.map (c.π.app (F.obj (op a₀)).left))
     rw [eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
   have hι : ι.hom ≫ yoneda.map γ.left = limit.π (D.stageSituation E c g F hc hZ a₀).base
@@ -704,7 +704,7 @@ The index category is taken in the scheme universe, which is the smallness the s
 directed sets have, as in `AlgebraicGeometry.isLimitPreservingPolarizedUnconditional`. -/
 @[stacks 08KD "at a small index category"]
 theorem isLimitPreserving_coherent
-    (hY : IsLocallyOfFinitePresentation B S hS (terminal.from D.Y.1)) :
+    (hY : IsLocallyOfFinitePresentation B S hS (terminal.from D.Y.obj)) :
     Deformation.Artin.IsLimitPreserving.{u, u, u} B S hS D.coherentCFG :=
   D.isLimitPreserving_coherent_of_flatProperSupportDescends hY
     (fun _ _ _ E c hc => D.flatProperSupportDescends E c hc)

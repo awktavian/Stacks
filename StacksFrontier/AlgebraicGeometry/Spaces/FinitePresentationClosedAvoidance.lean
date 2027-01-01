@@ -51,99 +51,101 @@ attribute [local instance] pointTopology
 
 /-- A closed subspace whose ideal on a chart is the unit ideal misses the image of the chart. -/
 theorem notMem_range_of_chartKer_eq_top (P : AlgebraicSpaces B S hS)
-    (T : ClosedSubspaces B S hS P.1) {U : BigFppfOver B S hS} (φ : yoneda.obj U ⟶ P.1)
+    (T : ClosedSubspaces B S hS P.obj) {U : BigFppfOver B S hS} (φ : yoneda.obj U ⟶ P.obj)
     (hT : chartKer B S hS P T φ = ⊤) (w : points B S hS (yoneda.obj U)) :
-    pointsMap B S hS (yoneda.obj U) φ w ∉ Set.range (pointsMap B S hS T.1.toFunctor T.1.ι) := by
+    pointsMap B S hS (yoneda.obj U) φ w ∉ Set.range (pointsMap B S hS T.val.toFunctor T.val.ι) := by
   intro hw
   have hmem : w ∈ pointsMap B S hS (yoneda.obj U) φ ⁻¹'
-      Set.range (pointsMap B S hS T.1.toFunctor T.1.ι) := hw
-  rw [preimage_range_pointsMap_eq_range_pointsMap_snd B S hS T.2.2.rep φ] at hmem
+      Set.range (pointsMap B S hS T.val.toFunctor T.val.ι) := hw
+  rw [preimage_range_pointsMap_eq_range_pointsMap_snd B S hS T.property.2.rep φ] at hmem
   obtain ⟨t, -⟩ := hmem
-  have hempty : IsEmpty ((BigFppfOver.toScheme B S hS).obj (T.2.2.rep.pullback φ)) :=
+  have hempty : IsEmpty ((BigFppfOver.toScheme B S hS).obj (T.property.2.rep.pullback φ)) :=
     (Scheme.Hom.ker_eq_top_iff_isEmpty _).1 hT
-  exact hempty.elim (pointsToScheme B S hS (T.2.2.rep.pullback φ) t)
+  exact hempty.elim (pointsToScheme B S hS (T.property.2.rep.pullback φ) t)
 
 /-- **A point off a closed subspace is avoided by a closed subspace of finite presentation
 containing it, on a whole open neighbourhood.** -/
 theorem exists_isFinitePresentation_disjoint_of_notMem (P : AlgebraicSpaces B S hS)
-    (hPqc : IsQuasiCompactSpace B S hS P.1) (hPqs : IsAbsolutelyQuasiSeparated B S hS hZ P.1)
-    (C : ClosedSubspaces B S hS P.1) {k : points B S hS P.1}
-    (hk : k ∉ Set.range (pointsMap B S hS C.1.toFunctor C.1.ι)) :
-    ∃ (N : Set (points B S hS P.1)) (T : ClosedSubspaces B S hS P.1), IsOpen N ∧ k ∈ N ∧
-      IsFinitePresentation B S hS T.1.ι ∧ C.1 ≤ T.1 ∧
-      Disjoint N (Set.range (pointsMap B S hS T.1.toFunctor T.1.ι)) := by
+    (hPqc : IsQuasiCompactSpace B S hS P.obj) (hPqs : IsAbsolutelyQuasiSeparated B S hS hZ P.obj)
+    (C : ClosedSubspaces B S hS P.obj) {k : points B S hS P.obj}
+    (hk : k ∉ Set.range (pointsMap B S hS C.val.toFunctor C.val.ι)) :
+    ∃ (N : Set (points B S hS P.obj)) (T : ClosedSubspaces B S hS P.obj), IsOpen N ∧ k ∈ N ∧
+      IsFinitePresentation B S hS T.val.ι ∧ C.val ≤ T.val ∧
+      Disjoint N (Set.range (pointsMap B S hS T.val.toFunctor T.val.ι)) := by
   obtain ⟨U, hUaff, hUtop, hkU⟩ := exists_affine_chart_obj_eq_top_of_mem_idealUnitLocus B S hS P _
     (mem_idealUnitLocus_of_notMem_range_pointsMap_ι B S hS P C hk)
-  have : IsAffine ((BigFppfOver.toScheme B S hS).obj U.1.left) := hUaff
-  have hoff : ∀ p : points B S hS (yoneda.obj U.1.left), pointsMap B S hS _ U.1.hom p ∉
-      Set.range (pointsMap B S hS C.1.toFunctor C.1.ι) := fun p =>
+  have : IsAffine ((BigFppfOver.toScheme B S hS).obj U.obj.left) := hUaff
+  have hoff : ∀ p : points B S hS (yoneda.obj U.obj.left), pointsMap B S hS _ U.obj.hom p ∉
+      Set.range (pointsMap B S hS C.val.toFunctor C.val.ι) := fun p =>
     notMem_range_pointsMap_ι_of_definingIdealSheaf_obj_eq_top B S hS P C _ rfl U hUaff hUtop
       ⟨p, rfl⟩
-  have hCtop : chartKer B S hS P C U.1.hom = ⊤ :=
+  have hCtop : chartKer B S hS P C U.obj.hom = ⊤ :=
     (Scheme.Hom.ker_eq_top_iff_isEmpty _).2
-      (isEmpty_pullback_of_forall_notMem_range B S hS P C U.1.hom hoff)
+      (isEmpty_pullback_of_forall_notMem_range B S hS P C U.obj.hom hoff)
   obtain ⟨T, hTfp, hCT, hTtop⟩ := exists_isFinitePresentation_le_chartKer B S hS hZ P hPqc hPqs C
-    U.1.hom U.2 ⊤ Stacks.FiniteTypeIdealSheaf.isFiniteType_top (le_of_eq hCtop.symm)
-  refine ⟨Set.range (pointsMap B S hS (yoneda.obj U.1.left) U.1.hom), T,
-    isOpen_range_pointsMap_of_isEtale B S hS U.1.hom (isAlgebraicSpace_yoneda B S hS _) P.2
-      (isEtale_of_presheaf_etale B S hS U.2), hkU, hTfp, hCT, ?_⟩
+    U.obj.hom U.property ⊤ Stacks.FiniteTypeIdealSheaf.isFiniteType_top (le_of_eq hCtop.symm)
+  refine ⟨Set.range (pointsMap B S hS (yoneda.obj U.obj.left) U.obj.hom), T,
+    isOpen_range_pointsMap_of_isEtale B S hS U.obj.hom (isAlgebraicSpace_yoneda B S hS _) P.property
+      (isEtale_of_presheaf_etale B S hS U.property), hkU, hTfp, hCT, ?_⟩
   rw [Set.disjoint_left]
   rintro _ ⟨w, rfl⟩
-  exact notMem_range_of_chartKer_eq_top B S hS P T U.1.hom (top_le_iff.1 hTtop) w
+  exact notMem_range_of_chartKer_eq_top B S hS P T U.obj.hom (top_le_iff.1 hTtop) w
 
 /-- The intersection of two closed subspaces of finite presentation is a closed subspace of
 finite presentation. -/
 theorem exists_inf_closedSubspaces (P : AlgebraicSpaces B S hS)
-    (T₁ T₂ : ClosedSubspaces B S hS P.1) (h₁ : IsFinitePresentation B S hS T₁.1.ι)
-    (h₂ : IsFinitePresentation B S hS T₂.1.ι) :
-    ∃ T : ClosedSubspaces B S hS P.1, T.1 = T₁.1 ⊓ T₂.1 ∧ IsFinitePresentation B S hS T.1.ι :=
-  ⟨⟨T₁.1 ⊓ T₂.1, inf_isClosedSubspace B S hS P.1 P.2 T₁ T₂⟩, rfl,
-    isFinitePresentation_inf B S hS P.2 T₁.1 T₂.1 T₁.2 T₂.2
-      (inf_isClosedSubspace B S hS P.1 P.2 T₁ T₂) h₁ h₂⟩
+    (T₁ T₂ : ClosedSubspaces B S hS P.obj) (h₁ : IsFinitePresentation B S hS T₁.val.ι)
+    (h₂ : IsFinitePresentation B S hS T₂.val.ι) :
+    ∃ T : ClosedSubspaces B S hS P.obj,
+      T.val = T₁.val ⊓ T₂.val ∧ IsFinitePresentation B S hS T.val.ι :=
+  ⟨⟨T₁.val ⊓ T₂.val, inf_isClosedSubspace B S hS P.obj P.property T₁ T₂⟩, rfl,
+    isFinitePresentation_inf B S hS P.property T₁.val T₂.val T₁.property T₂.property
+      (inf_isClosedSubspace B S hS P.obj P.property T₁ T₂) h₁ h₂⟩
 
 /-- **A closed subspace of finite presentation containing `C` can be chosen to miss a
 quasi-compact set of points which `C` misses, and to satisfy a chart condition.** -/
 theorem exists_isFinitePresentation_disjoint_le_chartKer (P : AlgebraicSpaces B S hS)
-    (hPqc : IsQuasiCompactSpace B S hS P.1) (hPqs : IsAbsolutelyQuasiSeparated B S hS hZ P.1)
-    (C : ClosedSubspaces B S hS P.1) (K : Set (points B S hS P.1)) (hK : IsCompact K)
-    (hKC : Disjoint K (Set.range (pointsMap B S hS C.1.toFunctor C.1.ι)))
+    (hPqc : IsQuasiCompactSpace B S hS P.obj) (hPqs : IsAbsolutelyQuasiSeparated B S hS hZ P.obj)
+    (C : ClosedSubspaces B S hS P.obj) (K : Set (points B S hS P.obj)) (hK : IsCompact K)
+    (hKC : Disjoint K (Set.range (pointsMap B S hS C.val.toFunctor C.val.ι)))
     {m : ℕ} {U : Fin m → BigFppfOver B S hS}
     [∀ i, CompactSpace ((BigFppfOver.toScheme B S hS).obj (U i))]
-    (φ : ∀ i, yoneda.obj (U i) ⟶ P.1)
+    (φ : ∀ i, yoneda.obj (U i) ⟶ P.obj)
     (hφ : ∀ i, MorphismProperty.presheaf (MorphismProperty.inverseImage @Etale
       (BigFppfOver.toScheme B S hS)) (φ i))
     (J₀ : ∀ i, ((BigFppfOver.toScheme B S hS).obj (U i)).IdealSheafData)
     (hJ₀ : ∀ i, (J₀ i).IsFiniteType) (hJ₀C : ∀ i, J₀ i ≤ chartKer B S hS P C (φ i)) :
-    ∃ T : ClosedSubspaces B S hS P.1, IsFinitePresentation B S hS T.1.ι ∧ C.1 ≤ T.1 ∧
-      Disjoint K (Set.range (pointsMap B S hS T.1.toFunctor T.1.ι)) ∧
+    ∃ T : ClosedSubspaces B S hS P.obj, IsFinitePresentation B S hS T.val.ι ∧ C.val ≤ T.val ∧
+      Disjoint K (Set.range (pointsMap B S hS T.val.toFunctor T.val.ι)) ∧
       ∀ i, J₀ i ≤ chartKer B S hS P T (φ i) := by
   classical
   -- For each point of `K`, an open neighbourhood and a closed subspace missing it.
-  have hloc : ∀ k ∈ K, ∃ (N : Set (points B S hS P.1)) (T : ClosedSubspaces B S hS P.1),
-      IsOpen N ∧ k ∈ N ∧ IsFinitePresentation B S hS T.1.ι ∧ C.1 ≤ T.1 ∧
-      Disjoint N (Set.range (pointsMap B S hS T.1.toFunctor T.1.ι)) := fun k hk =>
+  have hloc : ∀ k ∈ K, ∃ (N : Set (points B S hS P.obj)) (T : ClosedSubspaces B S hS P.obj),
+      IsOpen N ∧ k ∈ N ∧ IsFinitePresentation B S hS T.val.ι ∧ C.val ≤ T.val ∧
+      Disjoint N (Set.range (pointsMap B S hS T.val.toFunctor T.val.ι)) := fun k hk =>
     exists_isFinitePresentation_disjoint_of_notMem B S hS hZ P hPqc hPqs C
       (Set.disjoint_left.1 hKC hk)
-  have : Nonempty (ClosedSubspaces B S hS P.1) := ⟨C⟩
+  have : Nonempty (ClosedSubspaces B S hS P.obj) := ⟨C⟩
   choose! N T hNo hkN hTfp hCT hNT using hloc
   obtain ⟨t, htK, hcov⟩ := hK.elim_nhds_subcover N fun k hk => (hNo k hk).mem_nhds (hkN k hk)
   -- The chart conditions, and one closed subspace of finite presentation containing `C`.
   obtain ⟨V, ψ, hVaff, -, hψe⟩ :=
-    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS P.1 P.2).1 hPqc
+    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS P.obj P.property).1 hPqc
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj V) := hVaff
   obtain ⟨T₀, hT₀fp, hCT₀, -⟩ := exists_isFinitePresentation_le_chartKer B S hS hZ P hPqc hPqs C
     ψ ((isEtale_iff_presheaf_of_yoneda B S hS ψ).1 hψe) ⊥
     Stacks.FiniteTypeIdealSheaf.isFiniteType_bot bot_le
-  have hchart : ∀ i, ∃ T : ClosedSubspaces B S hS P.1, IsFinitePresentation B S hS T.1.ι ∧
-      C.1 ≤ T.1 ∧ J₀ i ≤ chartKer B S hS P T (φ i) := fun i =>
+  have hchart : ∀ i, ∃ T : ClosedSubspaces B S hS P.obj, IsFinitePresentation B S hS T.val.ι ∧
+      C.val ≤ T.val ∧ J₀ i ≤ chartKer B S hS P T (φ i) := fun i =>
     exists_isFinitePresentation_le_chartKer B S hS hZ P hPqc hPqs C (φ i) (hφ i) (J₀ i) (hJ₀ i)
       (hJ₀C i)
   choose T' hT'fp hCT' hJT' using hchart
   -- The intersection of the finitely many closed subspaces.
-  have key : ∀ s : Finset (ClosedSubspaces B S hS P.1),
-      (∀ T ∈ s, IsFinitePresentation B S hS T.1.ι ∧ C.1 ≤ T.1) →
-      ∃ T'' : ClosedSubspaces B S hS P.1, IsFinitePresentation B S hS T''.1.ι ∧ C.1 ≤ T''.1 ∧
-        ∀ T ∈ s, T''.1 ≤ T.1 := by
+  have key : ∀ s : Finset (ClosedSubspaces B S hS P.obj),
+      (∀ T ∈ s, IsFinitePresentation B S hS T.val.ι ∧ C.val ≤ T.val) →
+      ∃ T'' : ClosedSubspaces B S hS P.obj,
+        IsFinitePresentation B S hS T''.val.ι ∧ C.val ≤ T''.val ∧
+        ∀ T ∈ s, T''.val ≤ T.val := by
     intro s
     induction s using Finset.induction_on with
     | empty => exact fun _ => ⟨T₀, hT₀fp, hCT₀, by simp⟩

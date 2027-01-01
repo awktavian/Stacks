@@ -77,7 +77,7 @@ end Shapes
 /-- The associativity coherence of Stacks 03LU with the two composites `(f ≫ g) ≫ h` and
 `f ≫ g ≫ h` identified by a transport, so that both sides have the same type on the nose. -/
 theorem modulePullbackCompIso_assoc_transport {W X Y Z : AlgebraicSpaces C S hS} (f : W ⟶ X)
-    (g : X ⟶ Y) (h : Y ⟶ Z) (M : Modules.{u, u} C S hS Z.1 Z.2) :
+    (g : X ⟶ Y) (h : Y ⟶ Z) (M : Modules.{u, u} C S hS Z.obj Z.property) :
     (modulePullbackCompIso C S hS f g).inv.app ((modulePullback C S hS h).obj M) ≫
         (modulePullback C S hS f).map ((modulePullbackCompIso C S hS g h).hom.app M) ≫
           (modulePullbackCompIso C S hS f (g ≫ h)).hom.app M =
@@ -88,7 +88,7 @@ theorem modulePullbackCompIso_assoc_transport {W X Y Z : AlgebraicSpaces C S hS}
 
 /-- Pulling back a morphism along `f` and then comparing is comparing and then reindexing. -/
 theorem modulePullback_map_comp_compIso_hom {U W W' : AlgebraicSpaces C S hS}
-    {F : Modules.{u, u} C S hS U.1 U.2} {x y : W ⟶ U}
+    {F : Modules.{u, u} C S hS U.obj U.property} {x y : W ⟶ U}
     (f : W' ⟶ W) (φ : (modulePullback C S hS y).obj F ⟶ (modulePullback C S hS x).obj F) :
     (modulePullback C S hS f).map φ ≫ ((modulePullbackCompIso C S hS f x).app F).hom =
       ((modulePullbackCompIso C S hS f y).app F).hom ≫ transitionReindex C S hS F φ f := by

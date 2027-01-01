@@ -62,6 +62,8 @@ subject and would carry its whole subtree into this one.
 * [Stacks Project, Tag 08FI](https://stacks.math.columbia.edu/tag/08FI)
 -/
 
+attribute [local instance] Stacks.SheafOfModules.openSubspaceEquivalenceFunctorIsContinuous
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite AlgebraicGeometry

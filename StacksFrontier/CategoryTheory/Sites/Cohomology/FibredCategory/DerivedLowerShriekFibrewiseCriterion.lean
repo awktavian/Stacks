@@ -56,6 +56,10 @@ identity functor of the fibre, and holds by `rfl`.
 * [Stacks Project, Tag 08P8](https://stacks.math.columbia.edu/tag/08P8)
 -/
 
+attribute [local instance]
+  Stacks.Sites.FibredCategory.FibredCategorySituation.hasSheafifyBaseTopology
+attribute [local instance] Stacks.Sites.FibredCategory.FibredCategorySituation.hasSheafifyTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits

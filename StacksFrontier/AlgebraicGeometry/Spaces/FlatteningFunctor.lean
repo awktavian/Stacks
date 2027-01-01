@@ -131,7 +131,7 @@ structure FlatnessSituation where
   /-- The morphism of algebraic spaces being base changed along. -/
   f : X ⟶ Y
   /-- The module whose base changes are tested for flatness. -/
-  F : Modules.{u, u} B S hS X.1 X.2
+  F : Modules.{u, u} B S hS X.obj X.property
   /-- The module is quasi-coherent, as in the source. -/
   quasicoherent : F.IsQuasicoherentOnSite
 
@@ -143,7 +143,7 @@ variable {B S hS}
 pullback of `F` along the projection `X_T = X ×_Y T ⟶ X`. -/
 @[stacks 0CWX "the base change F_T of the module to a test scheme over the target"]
 def baseChangeModule (D : FlatnessSituation.{u} B S hS) (T : SchemesOver D.Y) :
-    Modules.{u, u} B S hS (baseChangeSpace D.f T).1 (baseChangeSpace D.f T).2 :=
+    Modules.{u, u} B S hS (baseChangeSpace D.f T).obj (baseChangeSpace D.f T).property :=
   (modulePullback B S hS (baseChangeProjection D.f T)).obj D.F
 
 /-- The base change of the module is the inverse image of Stacks 03LU along the projection of
@@ -157,14 +157,14 @@ theorem baseChangeModule_eq (D : FlatnessSituation.{u} B S hS) (T : SchemesOver 
 /-- The base-changed module `F_T` is flat over the test scheme `T`, in the chartwise sense of
 Stacks 05VV, relative to the projection `X_T ⟶ T`. -/
 def IsFlatAfterBaseChange (D : FlatnessSituation.{u} B S hS) (T : SchemesOver D.Y) : Prop :=
-  IsFlatOver B S hS (baseChangeSpace D.f T).2 (baseChangeInclusion D.f T).hom
+  IsFlatOver B S hS (baseChangeSpace D.f T).property (baseChangeInclusion D.f T).hom
     (D.baseChangeModule T)
 
 /-- Flatness after base change is flatness of Stacks 05VV for the projection to the test
 scheme, stated as an equivalence; the elaborator does not unfold the definition on its own. -/
 theorem isFlatAfterBaseChange_iff (D : FlatnessSituation.{u} B S hS) (T : SchemesOver D.Y) :
     D.IsFlatAfterBaseChange T ↔
-      IsFlatOver B S hS (baseChangeSpace D.f T).2 (baseChangeInclusion D.f T).hom
+      IsFlatOver B S hS (baseChangeSpace D.f T).property (baseChangeInclusion D.f T).hom
         (D.baseChangeModule T) :=
   Iff.rfl
 
@@ -185,7 +185,7 @@ theorem isFlatAfterBaseChange_of_hom (D : FlatnessSituation.{u} B S hS)
       (baseChangeProjection D.f T) D.F D.quasicoherent
   have := isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS
     (baseChangeMap D.f g) (D.baseChangeModule T) hT
-  exact IsFlatOver.of_iso B S hS (baseChangeSpace D.f U).2
+  exact IsFlatOver.of_iso B S hS (baseChangeSpace D.f U).property
     ((modulePullbackTriangle B S hS (baseChangeMap_comp_projection D.f g)).app D.F).symm
     (isFlatOver_modulePullback B S hS (isPullback_baseChangeMap D.f g)
       (D.baseChangeModule T) h)

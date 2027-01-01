@@ -40,7 +40,7 @@ scheme locally of finite type over a field is a `JacobsonSpace`
 space a finite closed set is discrete
 (`JacobsonSpace.of_isClosedEmbedding` + the `[Finite X] [JacobsonSpace X] : DiscreteTopology X`
 instance), which already makes every point of it closed in the subspace, hence in the ambient
-space by `IsClosed.isClosedMap_subtype_val`. `isField_of_finite_primeSpectrum` is kept below as
+space by `IsClosed.isClosedMap_subtypeVal`. `isField_of_finite_primeSpectrum` is kept below as
 it is the ring-theoretic statement the source argues from, but the geometric conclusion needed
 here is reached more directly through the Jacobson-space route. Neither `IsIso (f.left ∣_ U)`
 nor finiteness/quasi-compactness of the morphism is used for closedness of the bad points: only
@@ -89,7 +89,7 @@ theorem isClosed_singleton_of_mem_of_isClosed_of_finite {S : Type*} [Topological
   have : JacobsonSpace C := JacobsonSpace.of_isClosedEmbedding hC.isClosedEmbedding_subtypeVal
   have : Finite C := Set.finite_coe_iff.mpr hCfin
   have hsing : IsClosed ({(⟨y, hy⟩ : C)} : Set C) := isClosed_singleton
-  simpa using hC.isClosedMap_subtype_val _ hsing
+  simpa using hC.isClosedMap_subtypeVal _ hsing
 
 /-- **The bad points of [Stacks, Tag 0C1L] are closed.**
 
@@ -128,7 +128,7 @@ theorem isGenericPoint_component_supp_of_isClosed_of_forall_specializes_eq {X : 
     (hxsupp : x ∈ SheafOfModules.supp F) (hxclosed : IsClosed ({x} : Set X))
     (huniq : ∀ η : X, η ⤳ x → η ∈ SheafOfModules.supp F → η = x) :
     ∃ C : irreducibleComponents (SheafOfModules.supp F : Set X),
-      IsGenericPoint x (Subtype.val '' C.1 : Set X) := by
+      IsGenericPoint x (Subtype.val '' C.val : Set X) := by
   classical
   obtain ⟨Z, hZmem, hZsub⟩ :=
     exists_mem_irreducibleComponents_subset_of_isIrreducible
@@ -138,16 +138,16 @@ theorem isGenericPoint_component_supp_of_isClosed_of_forall_specializes_eq {X : 
   have hZirr : IsIrreducible Z := hZmem.1
   have hZclosed : IsClosed Z := isClosed_of_mem_irreducibleComponents Z hZmem
   have hCclosed : IsClosed (Subtype.val '' Z : Set X) :=
-    hFclosed.isClosedMap_subtype_val Z hZclosed
+    hFclosed.isClosedMap_subtypeVal Z hZclosed
   have hCirr : IsIrreducible (Subtype.val '' Z : Set X) :=
-    hZirr.image Subtype.val continuous_subtype_val.continuousOn
+    hZirr.image Subtype.val continuous_subtypeVal.continuousOn
   obtain ⟨g, hg⟩ := QuasiSober.sober hCirr hCclosed
   have hxC : x ∈ (Subtype.val '' Z : Set X) := ⟨⟨x, hxsupp⟩, hxZ, rfl⟩
   have hgC : g ∈ (Subtype.val '' Z : Set X) := by
     rw [← hg.def]; exact subset_closure rfl
   have hgsupp : g ∈ SheafOfModules.supp F := by
     obtain ⟨z, -, rfl⟩ := hgC
-    exact z.2
+    exact z.property
   have hgx : g ⤳ x := by
     rw [specializes_iff_mem_closure, hg.def]; exact hxC
   have hCeq : (Subtype.val '' Z : Set X) = {x} := by

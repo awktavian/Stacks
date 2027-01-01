@@ -135,10 +135,10 @@ theorem classifying_factors_nodalCurvesOpenSubstack_iff_unconditional
     (E : CurveFamily B hZ ≌ 𝒳.val.val.obj)
     (hE : E.functor ⋙ 𝒳.val.val.p = curvesProjectionOver B hZ)
     (F : CurveFamily B hZ) :
-    (∃ Y : (nodalCurvesOpenSubstackUnconditional B hZ 𝒳 E hE).1.property.FullSubcategory,
+    (∃ Y : (nodalCurvesOpenSubstackUnconditional B hZ 𝒳 E hE).val.property.FullSubcategory,
       Y.obj = E.functor.obj F) ↔
       Space.IsAtWorstNodalOfRelativeDimensionOne B integerBase hZ F.toBase.hom := by
-  have hchar := (nodalCurvesOpenSubstackUnconditional B hZ 𝒳 E hE).2 F
+  have hchar := (nodalCurvesOpenSubstackUnconditional B hZ 𝒳 E hE).property F
   constructor
   · rintro ⟨Y, hY⟩
     exact hchar.mp (hY ▸ Y.property)

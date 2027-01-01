@@ -65,16 +65,16 @@ every compatible solid diagram built from a first-order thickening `T ⊂ T'` ov
 unique morphism `T' ⟶ Z'` restricting to the given `T ⟶ Z` and lying over `X`. -/
 @[stacks 0602]
 structure IsUniversalFirstOrderThickening (B : BigFppfSite.{u}) (S : Scheme.{u})
-    (hS : B.Contains S) {X Z' : AlgebraicSpaces B S hS} (Z : Subfunctor Z'.1)
+    (hS : B.Contains S) {X Z' : AlgebraicSpaces B S hS} (Z : Subfunctor Z'.obj)
     (p : Z' ⟶ X) : Prop where
   /-- The given inclusion is a first-order thickening. -/
   firstOrder : IsFirstOrderThickening B S hS Z' Z
   /-- Every compatible solid diagram has a unique dotted arrow. -/
-  existsUnique_lift : ∀ {T' : AlgebraicSpaces B S hS} (T : Subfunctor T'.1),
+  existsUnique_lift : ∀ {T' : AlgebraicSpaces B S hS} (T : Subfunctor T'.obj),
       IsFirstOrderThickening B S hS T' T →
-      ∀ (a : T.toFunctor ⟶ Z.toFunctor) (b : T'.1 ⟶ X.1),
+      ∀ (a : T.toFunctor ⟶ Z.toFunctor) (b : T'.obj ⟶ X.obj),
         T.ι ≫ b = a ≫ Z.ι ≫ p.hom →
-        ∃! c : T'.1 ⟶ Z'.1, T.ι ≫ c = a ≫ Z.ι ∧ c ≫ p.hom = b
+        ∃! c : T'.obj ⟶ Z'.obj, T.ι ≫ c = a ≫ Z.ι ∧ c ≫ p.hom = b
 
 end AlgebraicGeometry.Space
 

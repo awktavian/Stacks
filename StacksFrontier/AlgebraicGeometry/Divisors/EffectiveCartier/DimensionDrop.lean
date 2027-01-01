@@ -114,7 +114,7 @@ theorem topologicalKrullDimAt_subscheme_lt {X : Scheme.{u}}
         topologicalKrullDim (W : Set X) ≤ topologicalKrullDim (O' : Set X) :=
           (Topology.IsEmbedding.inclusion hWleO).isInducing.topologicalKrullDim_le
         _ = topologicalKrullDimAt X s := hOdim.symm
-    · exact hOmin ⟨W, hsW, W.2, rfl⟩
+    · exact hOmin ⟨W, hsW, W.is_open', rfl⟩
   let A : Type u := Γ(X, V)
   let J : Ideal A := Ideal.span {f}
   let Q : Type u := A ⧸ J
@@ -174,7 +174,7 @@ theorem topologicalKrullDimAt_subscheme_lt {X : Scheme.{u}}
     calc
       topologicalKrullDim (W : Set X) = topologicalKrullDim (PrimeSpectrum B) := by
         exact IsHomeomorph.topologicalKrullDim_eq _
-          Waff.2.isoSpec.hom.homeomorph.isHomeomorph
+          Waff.property.isoSpec.hom.homeomorph.isHomeomorph
       _ = ringKrullDim B := PrimeSpectrum.topologicalKrullDim_eq_ringKrullDim B
       _ = ringKrullDim R := ringKrullDim_eq_of_ringEquiv eR.toRingEquiv
   have hdiv : topologicalKrullDimAt I.subscheme x ≤ ringKrullDim T := by

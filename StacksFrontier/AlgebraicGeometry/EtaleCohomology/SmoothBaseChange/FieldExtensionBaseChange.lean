@@ -29,7 +29,7 @@ proof is proved.
 
 ## Main results
 
-* `Stacks.EtaleCohomology.FieldExtensionBaseChange.isIso_of_isSeparableExtension` — the
+* `Stacks.EtaleCohomology.FieldExtensionBaseChange.isIso_of_isTranscendentalSeparable` — the
   separable case. `L` is the filtered colimit of its smooth `K`-subalgebras
   ([Stacks, Tag 07BV]), so `S_L` is a directed limit of schemes smooth over `S` with affine
   transition morphisms, and Tag 0F09 applies.
@@ -245,7 +245,7 @@ include hSB hg in
 separable, `S_L` is the directed limit of the schemes `Spec A ×_K S`, with `A` running over the
 smooth `K`-subalgebras of `L`. These are smooth over `S` and have affine transition morphisms, so
 Tag 0F09 applies to the square of `g_L` over `g`. -/
-theorem isIso_of_isSeparableExtension [Algebra.IsSeparableExtension K L]
+theorem isIso_of_isTranscendentalSeparable [Algebra.IsTranscendentalSeparable K L]
     {SL TL : Scheme.{u}} {qS : SL ⟶ Spec (.of L)} {pS : SL ⟶ S}
     (hS : IsPullback qS pS (Spec.map (CommRingCat.ofHom (algebraMap K L))) sS)
     {qT : TL ⟶ Spec (.of L)} {pT : TL ⟶ T}
@@ -333,7 +333,7 @@ theorem mem_perfectClosure_of_mem {x : Ω} (hx : x ∈ perfectClosure K Ω) :
 
 /-- The inclusion of the perfect closure of `K` in that of `L`, inside `Ω`. -/
 def perfectClosureMap : perfectClosure K Ω →+* perfectClosure L Ω where
-  toFun x := ⟨x.1, mem_perfectClosure_of_mem K L x.2⟩
+  toFun x := ⟨x.val, mem_perfectClosure_of_mem K L x.property⟩
   map_one' := rfl
   map_mul' _ _ := rfl
   map_zero' := rfl
@@ -392,7 +392,8 @@ theorem isIso_of_isPullback (hSB : SmoothLimitBaseChange.{u})
   have : UniversalHomeomorphism φK := universalHomeomorphism_specMap_algebraMap K K'
   have : UniversalHomeomorphism ψL := universalHomeomorphism_specMap_algebraMap L L'
   have : PerfectField K' := perfectClosure.perfectField K Ω
-  have : Algebra.IsSeparableExtension K' L' := Algebra.isSeparableExtension_of_perfectField K' L'
+  have : Algebra.IsTranscendentalSeparable K' L' :=
+    Algebra.isTranscendentalSeparable_of_perfectField K' L'
   -- the schemes over `K'` and `L'`
   have hSK := IsPullback.of_hasPullback φK sS
   have hTK := IsPullback.of_hasPullback φK sT
@@ -419,8 +420,8 @@ theorem isIso_of_isPullback (hSB : SmoothLimitBaseChange.{u})
   -- the two presentations of the outer square
   have hm : mS ≫ pS = rS ≫ pullback.snd φK sS := by simp [mS, rS]
   have hm' : mT ≫ pT = rT ≫ pullback.snd φK sT := by simp [mT, rT]
-  have h₄ := isIso_of_isSeparableExtension hSB K' L' (pullback.fst φK sS) (pullback.fst φK sT) gK
-    (baseChangeMap_fst _ _ _ _ _) (isPullback_liftMap φK sS ψK χ hχ hSK)
+  have h₄ := isIso_of_isTranscendentalSeparable hSB K' L' (pullback.fst φK sS) (pullback.fst φK sT)
+    gK (baseChangeMap_fst _ _ _ _ _) (isPullback_liftMap φK sS ψK χ hχ hSK)
     (isPullback_liftMap φK sT ψK χ hχ hTK) gL' (baseChangeMap_fst _ _ _ _ _) w₄ _ fun q ↦
       isPrimeToCharacteristicTorsion_homology_derivedPullback_of_algebra K K'
         (pullback.snd φK sT) E q (hE q)

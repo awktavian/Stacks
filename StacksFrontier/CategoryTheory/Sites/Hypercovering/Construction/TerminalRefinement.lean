@@ -6,6 +6,7 @@ public import StacksFrontier.CategoryTheory.Sites.Hypercovering.Construction.Pre
 public import StacksFrontier.CategoryTheory.Sites.Hypercovering.Refinement
 public import StacksFrontier.CategoryTheory.Sites.Hypercovering.RefinementTransfer
 import StacksCore.Tactic.EgaSgaAttribute
+import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Refining a hypercovering of the final presheaf by a covering in one degree

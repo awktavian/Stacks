@@ -60,7 +60,7 @@ attribute [local instance] derivedMonoidalStructure
 -- declaration, for the same reason as in the neighbour that defines `ringedSite`,
 -- `StacksDraft.Topology.Sheaves.Cohomology.HomComplexAndStrictPerfection`
 -- `.InternalHomComplexQuasiIso`.
-attribute [local implicit_reducible] CategoryTheory.sheafCompose Tensor.ringSheaf
+attribute [local implicit_reducible] Tensor.ringSheaf
 
 variable {X : TopCat.{u}} (Rc : TopCat.Sheaf CommRingCat.{u} X)
   [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{u}]

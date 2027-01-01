@@ -76,9 +76,9 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 of the target, together with a morphism of their presenting schemes over the morphism. -/
 structure ChartedPresentation {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) where
   /-- The presentation of the source. -/
-  P : Presentation B S hS X.1 X.2
+  P : Presentation B S hS X.obj X.property
   /-- The presentation of the target. -/
-  Q : Presentation B S hS Y.1 Y.2
+  Q : Presentation B S hS Y.obj Y.property
   /-- The morphism of presenting schemes. -/
   α : P.U ⟶ Q.U
   /-- It lies over `f`. -/
@@ -88,17 +88,17 @@ structure ChartedPresentation {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) where
 chosen to map to the atlas of a presentation of the target (Stacks 02X1). -/
 theorem nonempty_chartedPresentation {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) :
     Nonempty (ChartedPresentation B S hS f) := by
-  let Q := presentationOfIsAlgebraicSpace B S hS Y.1 Y.2
+  let Q := presentationOfIsAlgebraicSpace B S hS Y.obj Y.property
   obtain ⟨U, p, α, hcomm, hsurj, het⟩ :=
-    exists_surjective_etale_chart_lift B S hS X.2 f.hom Q.U Q.toSpace Q.surjective Q.etale
-  exact ⟨⟨presentationOfAtlas B S hS X.1 X.2 U p hsurj het, Q, α, hcomm⟩⟩
+    exists_surjective_etale_chart_lift B S hS X.property f.hom Q.U Q.toSpace Q.surjective Q.etale
+  exact ⟨⟨presentationOfAtlas B S hS X.obj X.property U p hsurj het, Q, α, hcomm⟩⟩
 
 namespace ChartedPresentation
 
 variable {B S hS} {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y} (C : ChartedPresentation B S hS f)
 
 /-- The diagram of étale charts formed by the two presenting schemes. -/
-def diagram : ChartDiagram B S hS X.1 Y.1 f.hom where
+def diagram : ChartDiagram B S hS X.obj Y.obj f.hom where
   U := presentationChart C.P
   V := presentationChart C.Q
   g := C.α
@@ -126,7 +126,7 @@ theorem β_source : C.β ≫ C.Q.source = C.P.source ≫ C.α := by
   rw [Functor.map_comp, β, yoneda.map_preimage, C.Q.isPullback.lift_snd]
 
 /-- The diagram of étale charts formed by the two relation schemes. -/
-def relationDiagram : ChartDiagram B S hS X.1 Y.1 f.hom where
+def relationDiagram : ChartDiagram B S hS X.obj Y.obj f.hom where
   U := presentationRelationChart C.P
   V := presentationRelationChart C.Q
   g := C.β
@@ -158,10 +158,10 @@ def relationThickeningToBase :
 
 /-- The two legs of the relation of a presentation have the same composite with the structure
 morphism of the presenting scheme. -/
-theorem chartSchemeMap_relationHom_comp_toBase (Q : Presentation B S hS Y.1 Y.2) :
+theorem chartSchemeMap_relationHom_comp_toBase (Q : Presentation B S hS Y.obj Y.property) :
     chartSchemeMap (presentationRelationTargetHom Q) ≫ B.inclusion.map Q.U.hom =
       chartSchemeMap (presentationRelationSourceHom Q) ≫ B.inclusion.map Q.U.hom := by
-  show B.inclusion.map Q.target.left ≫ B.inclusion.map Q.U.hom =
+  change B.inclusion.map Q.target.left ≫ B.inclusion.map Q.U.hom =
     B.inclusion.map Q.source.left ≫ B.inclusion.map Q.U.hom
   rw [← Functor.map_comp, ← Functor.map_comp, Over.w Q.target, Over.w Q.source]
 
@@ -170,12 +170,13 @@ thickened relation chart and then the corresponding leg of the target relation. 
 private theorem chartThickeningMap_comp_chartMapGen_relation
     (p : presentationRelationChart C.P ⟶ presentationChart C.P)
     (q : presentationRelationChart C.Q ⟶ presentationChart C.Q)
-    (h : (SmallEtale.toOver B S hS X.1).map p ≫ C.α = C.β ≫ (SmallEtale.toOver B S hS Y.1).map q) :
+    (h : (SmallEtale.toOver B S hS X.obj).map p ≫ C.α = C.β ≫
+        (SmallEtale.toOver B S hS Y.obj).map q) :
     chartThickeningMap B S hS E p ≫ chartMapGen B S hS E C.diagram =
       chartMapGen B S hS E C.relationDiagram ≫ chartSchemeMap q :=
   (chartThickeningMap_comp_chartMapGen B S hS E C.diagram p).trans
     ((chartMapGen_mk_congr B S hS E (U := presentationRelationChart C.P)
-      (V := presentationChart C.Q) (g' := C.β ≫ (SmallEtale.toOver B S hS Y.1).map q) _
+      (V := presentationChart C.Q) (g' := C.β ≫ (SmallEtale.toOver B S hS Y.obj).map q) _
       (ChartDiagram.postcomp' B S hS C.relationDiagram q).comm h).trans
       (chartMapGen_postcomp B S hS E C.relationDiagram q))
 
@@ -201,7 +202,7 @@ theorem chartImmersion_comp_presentationThickeningToBase :
   refine (Category.assoc _ _ _).symm.trans ?_
   refine (congrArg (· ≫ B.inclusion.map C.Q.U.hom)
     (chartImmersion_comp_chartMapGen B S hS E C.diagram)).trans ?_
-  show B.inclusion.map C.α.left ≫ B.inclusion.map C.Q.U.hom = _
+  change B.inclusion.map C.α.left ≫ B.inclusion.map C.Q.U.hom = _
   rw [← Functor.map_comp, Over.w C.α]
 
 /-- The structure morphism of the thickened relation chart extends that of the relation
@@ -211,7 +212,7 @@ theorem chartImmersion_comp_relationThickeningToBase :
       B.inclusion.map C.P.R.hom := by
   rw [relationThickeningToBase, ← Category.assoc, chartImmersion_comp_chartThickeningMap,
     Category.assoc, chartImmersion_comp_presentationThickeningToBase]
-  show B.inclusion.map C.P.source.left ≫ B.inclusion.map C.P.U.hom = _
+  change B.inclusion.map C.P.source.left ≫ B.inclusion.map C.P.U.hom = _
   rw [← Functor.map_comp, Over.w C.P.source]
 
 end SquareZeroExtension

@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Algebra.Module.LocalizedModule.Away
 public import Mathlib.AlgebraicGeometry.Limits
 public import Mathlib.AlgebraicGeometry.Modules.Tilde
 public import Mathlib.AlgebraicGeometry.Morphisms.Separated
@@ -117,7 +118,7 @@ private lemma sigma_sections_bijective_on {ι : Type} (B : ι → Scheme)
   have hP : ⨆ i, P i = U := by simp only [P, ← inf_iSup_eq, hO, inf_top_eq]
   let G : TopCat.Sheaf Ab (∐ B).toTopCat := ⟨M.presheaf, M.isSheaf⟩
   have hcompat (sf : ∀ i, Γ(M, P i)) :
-      TopCat.Presheaf.IsCompatible G.1 P sf := by
+      TopCat.Presheaf.IsCompatible G.obj P sf := by
     intro i j
     by_cases hij : i = j
     · subst j

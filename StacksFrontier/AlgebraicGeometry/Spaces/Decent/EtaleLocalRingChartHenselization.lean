@@ -114,11 +114,11 @@ theorem exists_isLocalHom_comp_of_isSepClosure
     [IsHenselization A' κA' A'sh] :
     ∃ ψ : Ash →+* A'sh,
       IsLocalHom ψ ∧ ψ.comp (algebraMap A Ash) = (algebraMap A' A'sh).comp θ := by
-  letI : Algebra A A'sh := ((algebraMap A' A'sh).comp θ).toAlgebra
-  letI : Algebra (ResidueField A) κA' :=
+  let : Algebra A A'sh := ((algebraMap A' A'sh).comp θ).toAlgebra
+  let : Algebra (ResidueField A) κA' :=
     ((algebraMap (ResidueField A') κA').comp (ResidueField.map θ)).toAlgebra
-  haveI : IsSepClosed κA' := IsSepClosure.sep_closed (ResidueField A')
-  haveI : HenselianLocalRing A'sh :=
+  have : IsSepClosed κA' := IsSepClosure.sep_closed (ResidueField A')
+  have : HenselianLocalRing A'sh :=
     IsHenselization.henselian (R := A') (L := κA') (Rh := A'sh)
   obtain ⟨eA, heA⟩ :=
     IsHenselization.exists_residueFieldEquiv (R := A) (L := κA) (Rh := Ash)
@@ -198,13 +198,13 @@ theorem exists_algebra_isHenselization_etaleLocalRing_chart {x : GeometricPoint 
         (etaleLocalRing B S hS X x : Type (u + 1)) _
         (isLocalRing_etaleLocalRing B S hS X hX x) alg := by
   subst hp
-  letI : IsLocalRing (etaleLocalRing B S hS X x : Type (u + 1)) :=
+  let : IsLocalRing (etaleLocalRing B S hS X x : Type (u + 1)) :=
     isLocalRing_etaleLocalRing B S hS X hX x
-  letI algE : Algebra ↥(chartLocalRing B S hS X V)
+  let algE : Algebra ↥(chartLocalRing B S hS X V)
       (etaleLocalRing B S hS X x : Type (u + 1)) :=
     (chartLocalRingToEtaleLocalRing B S hS X hX V).toAlgebra
   refine ⟨algE, ?_⟩
-  letI : IsHenselization ↥(chartLocalRing B S hS X V)
+  let : IsHenselization ↥(chartLocalRing B S hS X V)
       (separableClosure (ResidueField ↥(chartLocalRing B S hS X V))
         (chartGeometricPoint V).residueField)
       (etaleLocalRing B S hS X x : Type (u + 1)) :=
@@ -225,11 +225,11 @@ theorem strictlyHenselianLocalRing_etaleLocalRing (x : GeometricPoint B S hS X) 
   have : Nonempty (SmallEtaleNeighborhood x) := IsCofiltered.nonempty
   let V : SmallEtaleNeighborhood x := Classical.arbitrary _
   let R := ((chartScheme V.chart).presheaf.stalk (chartPoint B S hS X V) : Type u)
-  letI : IsLocalRing (etaleLocalRing B S hS X x : Type (u + 1)) :=
+  let : IsLocalRing (etaleLocalRing B S hS X x : Type (u + 1)) :=
     isLocalRing_etaleLocalRing B S hS X hX x
   obtain ⟨alg, hV⟩ := exists_algebra_isHenselization_etaleLocalRing_chart B S hS X hX V
     (chartPoint B S hS X V) rfl (SeparableClosure (ResidueField R))
-  letI := alg
+  let := alg
   have hH : HenselianLocalRing (etaleLocalRing B S hS X x : Type (u + 1)) :=
     IsHenselization.henselian (R := R) (L := SeparableClosure (ResidueField R))
   obtain ⟨e, -⟩ := IsHenselization.exists_residueFieldEquiv (R := R)
@@ -246,7 +246,7 @@ by an elementary étale neighborhood is taken is the distinguished point of that
 the lift of the geometric point factors through the residue-field point of it. -/
 theorem chartPoint_smallEtaleNeighborhood (hxbar : xbar.LiesOver x) :
     chartPoint B S hS X (U.smallEtaleNeighborhood xbar hxbar) = U.point := by
-  have h : (U.scheme.left.1.fromSpecResidueField U.point).base
+  have h : (U.scheme.left.obj.fromSpecResidueField U.point).base
       (((BigFppfOver.toScheme B S hS).map (U.liftResidueField xbar hxbar)).base
         (closedPoint xbar.val.carrier)) = U.point :=
     Scheme.fromSpecResidueField_apply _ _
@@ -260,14 +260,14 @@ field of that local ring. -/
 stalk"]
 theorem exists_algebra_isHenselization_etaleLocalRing_elementary (hxbar : xbar.LiesOver x)
     (κsep : Type u) [Field κsep]
-    [instAlg : Algebra (ResidueField (U.scheme.left.1.presheaf.stalk U.point : Type u)) κsep]
-    [instSep : IsSepClosure (ResidueField (U.scheme.left.1.presheaf.stalk U.point : Type u))
+    [instAlg : Algebra (ResidueField (U.scheme.left.obj.presheaf.stalk U.point : Type u)) κsep]
+    [instSep : IsSepClosure (ResidueField (U.scheme.left.obj.presheaf.stalk U.point : Type u))
       κsep] :
     letI : IsLocalRing (etaleLocalRing B S hS X xbar : Type (u + 1)) :=
       isLocalRing_etaleLocalRing B S hS X hX xbar
-    ∃ alg : Algebra (U.scheme.left.1.presheaf.stalk U.point : Type u)
+    ∃ alg : Algebra (U.scheme.left.obj.presheaf.stalk U.point : Type u)
         (etaleLocalRing B S hS X xbar : Type (u + 1)),
-      @IsHenselization (U.scheme.left.1.presheaf.stalk U.point : Type u) _ _ κsep _ _
+      @IsHenselization (U.scheme.left.obj.presheaf.stalk U.point : Type u) _ _ κsep _ _
         (etaleLocalRing B S hS X xbar : Type (u + 1)) _
         (isLocalRing_etaleLocalRing B S hS X hX xbar) alg :=
   @exists_algebra_isHenselization_etaleLocalRing_chart B S hS X hX xbar

@@ -93,7 +93,7 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (X : AlgebraicSpaces B S hS) (I : IdealSheaves B S hS X.1 X.2)
+    (X : AlgebraicSpaces B S hS) (I : IdealSheaves B S hS X.obj X.property)
 
 /-! ### The point set of the open complement -/
 
@@ -101,7 +101,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 open subspace attached to the unit locus, so this is the defining property of
 `AlgebraicGeometry.Space.openSubspaceOfPoints`. -/
 theorem range_pointsMap_idealComplementι :
-    Set.range (pointsMap B S hS (idealComplement B S hS X I).1
+    Set.range (pointsMap B S hS (idealComplement B S hS X I).obj
         (idealComplementι B S hS X I).hom) = idealUnitLocus B S hS X I :=
   range_pointsMap_ι_openSubspaceOfPoints B S hS (idealUnitLocus B S hS X I)
 
@@ -124,72 +124,72 @@ A point of that chart has an image in the chart's scheme which lies in the open,
 support, hence inside an affine open over which `ℐ` is the whole structure sheaf; the chart which
 *that* affine open cuts out witnesses membership in the unit locus, and the two charts have the
 same image point in `X` because both factor through `A` and their points agree there. -/
-theorem mem_idealUnitLocus_of_le_support_compl (A : SmallEtale B S hS X.1)
+theorem mem_idealUnitLocus_of_le_support_compl (A : SmallEtale B S hS X.obj)
     {V : (chartScheme A).Opens}
     (hV : V ≤ ((idealSheafDataOfChart B S hS X I hI A).support.compl : (chartScheme A).Opens))
     (y : points B S hS
-      (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj (openChart B S hS X.1 A V)))) :
+      (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj (openChart B S hS X.obj A V)))) :
     pointsMap B S hS
-        (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj (openChart B S hS X.1 A V)))
-        (openChart B S hS X.1 A V).1.hom y ∈ idealUnitLocus B S hS X I := by
+        (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj (openChart B S hS X.obj A V)))
+        (openChart B S hS X.obj A V).obj.hom y ∈ idealUnitLocus B S hS X I := by
   -- the image in the chart's scheme of the given point
   set p := pointsToScheme B S hS
-    ((SmallEtale.toOver B S hS X.1).obj (openChart B S hS X.1 A V)) y with hp
+    ((SmallEtale.toOver B S hS X.obj).obj (openChart B S hS X.obj A V)) y with hp
   -- the points of the scheme of `A` coming from the chart cut out by an open `W` are those in `W`
   have hr : ∀ W : (chartScheme A).Opens, Set.range ((BigFppfOver.toScheme B S hS).map
-      (openSubHom ((SmallEtale.toOver B S hS X.1).obj A) W)) = W := fun W => by
+      (openSubHom ((SmallEtale.toOver B S hS X.obj).obj A) W)) = W := fun W => by
     rw [toScheme_map_openSubHom]
     exact Scheme.Opens.range_ι W
   set x := (BigFppfOver.toScheme B S hS).map
-    (openSubHom ((SmallEtale.toOver B S hS X.1).obj A) V) p with hx
+    (openSubHom ((SmallEtale.toOver B S hS X.obj).obj A) V) p with hx
   have hxV : x ∈ V := (hr V).le ⟨p, rfl⟩
   -- an affine neighbourhood of it on which `ℐ` is the whole structure sheaf
   obtain ⟨V₀, hxV₀, hV₀⟩ :=
     (mem_support_compl_iff_exists_affineOpen B S hS X I hI A x).1 (hV hxV)
-  obtain ⟨q, hq⟩ := (hr V₀.1).ge hxV₀
+  obtain ⟨q, hq⟩ := (hr V₀.val).ge hxV₀
   -- the chart it cuts out has the same image point in `X`
-  refine ⟨openChart B S hS X.1 A V₀.1, hV₀,
+  refine ⟨openChart B S hS X.obj A V₀.val, hV₀,
     (pointsEquivScheme B S hS
-      ((SmallEtale.toOver B S hS X.1).obj (openChart B S hS X.1 A V₀.1))).symm q, ?_⟩
+      ((SmallEtale.toOver B S hS X.obj).obj (openChart B S hS X.obj A V₀.val))).symm q, ?_⟩
   have key : pointsMap B S hS _
-        (yoneda.map (openSubHom ((SmallEtale.toOver B S hS X.1).obj A) V₀.1))
+        (yoneda.map (openSubHom ((SmallEtale.toOver B S hS X.obj).obj A) V₀.val))
         ((pointsEquivScheme B S hS
-          ((SmallEtale.toOver B S hS X.1).obj (openChart B S hS X.1 A V₀.1))).symm q) =
+          ((SmallEtale.toOver B S hS X.obj).obj (openChart B S hS X.obj A V₀.val))).symm q) =
       pointsMap B S hS _
-        (yoneda.map (openSubHom ((SmallEtale.toOver B S hS X.1).obj A) V)) y := by
-    refine injective_pointsToScheme B S hS ((SmallEtale.toOver B S hS X.1).obj A) ?_
+        (yoneda.map (openSubHom ((SmallEtale.toOver B S hS X.obj).obj A) V)) y := by
+    refine injective_pointsToScheme B S hS ((SmallEtale.toOver B S hS X.obj).obj A) ?_
     refine Eq.trans (pointsToScheme_pointsMap_yoneda B S hS
-      (openSubHom ((SmallEtale.toOver B S hS X.1).obj A) V₀.1) _) ?_
+      (openSubHom ((SmallEtale.toOver B S hS X.obj).obj A) V₀.val) _) ?_
     refine Eq.trans ?_ (pointsToScheme_pointsMap_yoneda B S hS
-      (openSubHom ((SmallEtale.toOver B S hS X.1).obj A) V) y).symm
+      (openSubHom ((SmallEtale.toOver B S hS X.obj).obj A) V) y).symm
     refine Eq.trans (congrArg ((BigFppfOver.toScheme B S hS).map
-      (openSubHom ((SmallEtale.toOver B S hS X.1).obj A) V₀.1))
+      (openSubHom ((SmallEtale.toOver B S hS X.obj).obj A) V₀.val))
       ((pointsEquivScheme B S hS
-        ((SmallEtale.toOver B S hS X.1).obj
-          (openChart B S hS X.1 A V₀.1))).apply_symm_apply q)) ?_
+        ((SmallEtale.toOver B S hS X.obj).obj
+          (openChart B S hS X.obj A V₀.val))).apply_symm_apply q)) ?_
     exact hq.trans hx
   refine Eq.trans (pointsMap_comp_apply B S hS
-    (yoneda.map (openSubHom ((SmallEtale.toOver B S hS X.1).obj A) V₀.1)) A.1.hom _) ?_
-  refine Eq.trans (congrArg (pointsMap B S hS _ A.1.hom) key) ?_
+    (yoneda.map (openSubHom ((SmallEtale.toOver B S hS X.obj).obj A) V₀.val)) A.obj.hom _) ?_
+  refine Eq.trans (congrArg (pointsMap B S hS _ A.obj.hom) key) ?_
   exact (pointsMap_comp_apply B S hS
-    (yoneda.map (openSubHom ((SmallEtale.toOver B S hS X.1).obj A) V)) A.1.hom y).symm
+    (yoneda.map (openSubHom ((SmallEtale.toOver B S hS X.obj).obj A) V)) A.obj.hom y).symm
 
 /-! ### The factorization through the open complement -/
 
 /-- **An étale chart cut out by a Zariski open off the support factors through
 `U = X ∖ V(ℐ)`.**  This is Stacks 03IE applied to the containment of point sets of
 `AlgebraicGeometry.Space.mem_idealUnitLocus_of_le_support_compl`. -/
-theorem exists_hom_comp_idealComplementι_eq (A : SmallEtale B S hS X.1)
+theorem exists_hom_comp_idealComplementι_eq (A : SmallEtale B S hS X.obj)
     {V : (chartScheme A).Opens}
     (hV : V ≤ ((idealSheafDataOfChart B S hS X I hI A).support.compl : (chartScheme A).Opens)) :
-    ∃ g : yoneda.obj ((SmallEtale.toOver B S hS X.1).obj (openChart B S hS X.1 A V)) ⟶
-        (idealComplement B S hS X I).1,
-      g ≫ (idealComplementι B S hS X I).hom = (openChart B S hS X.1 A V).1.hom := by
-  refine (factorsThrough_openSubspace_iff_points B S hS X.2
+    ∃ g : yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj (openChart B S hS X.obj A V)) ⟶
+        (idealComplement B S hS X I).obj,
+      g ≫ (idealComplementι B S hS X I).hom = (openChart B S hS X.obj A V).obj.hom := by
+  refine (factorsThrough_openSubspace_iff_points B S hS X.property
     (AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS _)
     (idealComplementSubfunctor B S hS X I)
     (isOpenSubspace_idealComplementSubfunctor B S hS X I)
-    (openChart B S hS X.1 A V).1.hom).2 ?_
+    (openChart B S hS X.obj A V).obj.hom).2 ?_
   rintro z ⟨y, rfl⟩
   exact (range_pointsMap_ι_openSubspaceOfPoints B S hS (idealUnitLocus B S hS X I)).ge
     (mem_idealUnitLocus_of_le_support_compl B S hS X I hI A hV y)
@@ -201,19 +201,19 @@ returns `AlgebraicGeometry.Space.openChart … A V` *on the nose*.
 This is the identification the reduction of Stacks 07UM to a chart consumes: the sections of a
 module restricted to `U` over the chart of `U` produced here are the sections of the module over
 the étale chart which `V` cuts out, with no comparison isomorphism in between. -/
-theorem exists_pc_eq_openChart (A : SmallEtale B S hS X.1)
+theorem exists_pc_eq_openChart (A : SmallEtale B S hS X.obj)
     {V : (chartScheme A).Opens}
     (hV : V ≤ ((idealSheafDataOfChart B S hS X I hI A).support.compl : (chartScheme A).Opens)) :
-    ∃ P : SmallEtale B S hS (idealComplement B S hS X I).1,
-      pc B S hS X I P = openChart B S hS X.1 A V := by
+    ∃ P : SmallEtale B S hS (idealComplement B S hS X I).obj,
+      pc B S hS X I P = openChart B S hS X.obj A V := by
   obtain ⟨g, hg⟩ := exists_hom_comp_idealComplementι_eq B S hS X I hI A hV
   refine ⟨⟨CostructuredArrow.mk g, ?_⟩, ?_⟩
   · exact presheaf_etale_of_postcomp B S hS (presheaf_etale_idealComplementι B S hS X I)
-      (openChart B S hS X.1 A V).property hg
+      (openChart B S hS X.obj A V).property hg
   · exact ObjectProperty.FullSubcategory.ext
-      (congrArg (fun α : yoneda.obj ((SmallEtale.toOver B S hS X.1).obj
-          (openChart B S hS X.1 A V)) ⟶ X.1 =>
-        (CostructuredArrow.mk α : CostructuredArrow yoneda X.1)) hg)
+      (congrArg (fun α : yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj
+          (openChart B S hS X.obj A V)) ⟶ X.obj =>
+        (CostructuredArrow.mk α : CostructuredArrow yoneda X.obj)) hg)
 
 end AlgebraicGeometry.Space
 

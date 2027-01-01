@@ -169,7 +169,7 @@ theorem exists_mem_opens_of_rationalPoints [IsAlgClosed K] {S : Scheme.{u}}
   have hWopen : IsOpen W := by
     refine isOpen_iff_forall_mem_open.2 ?_
     rintro z ⟨U, hU, hzU⟩
-    exact ⟨(U : Set S), fun w hw => ⟨U, hU, hw⟩, U.2, hzU⟩
+    exact ⟨(U : Set S), fun w hw => ⟨U, hU, hw⟩, U.is_open', hzU⟩
   -- every closed point of `S` lies in `W`, because it is the image of a `K`-point
   have hWclosed : ∀ y : S, IsClosed {y} → y ∈ W := by
     intro y hy
@@ -221,7 +221,7 @@ theorem finite_fibreClassSet_of_isLocallyConstantFamily {S : Scheme.{u}} [Compac
     (fibreClassSet q Y P).Finite := by
   choose U hxU Y₀ hiso using hY
   obtain ⟨F, hF⟩ := IsCompact.elim_finite_subcover (isCompact_univ (X := S))
-    (fun x : S => (U x : Set S)) (fun x => (U x).2)
+    (fun x : S => (U x : Set S)) (fun x => (U x).is_open')
     (fun x _ => Set.mem_iUnion.2 ⟨x, hxU x⟩)
   refine Set.Finite.subset (Set.Finite.image (fun x => isomorphismClassOver (Y₀ x))
     F.finite_toSet) ?_

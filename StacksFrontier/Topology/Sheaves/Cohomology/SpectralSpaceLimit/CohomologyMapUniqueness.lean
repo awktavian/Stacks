@@ -65,6 +65,18 @@ degree-zero commutation relations.
 * [Stacks Project, Tag 0A37](https://stacks.math.columbia.edu/tag/0A37)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+/- Mathlib's `Sheaf.H'` is elaborated with `sheafIsAbelian`. Since `TopCat.Sheaf` became an abbrev
+(Mathlib #34094), the wrappers `TopCat.Sheaf.instAbelian` and
+`TopCat.Sheaf.instIsGrothendieckAbelian` of `Mathlib.Topology.Sheaves.Abelian` also answer
+`Abelian (Sheaf (Opens.grothendieckTopology X) _)`, and the kernel then compares both abelian
+structures at every `Sheaf.H'` in this file. Mathlib removes the wrappers in mathlib4#46591
+(merged 2026-11-27): delete this line at the bump that brings it. -/
+attribute [-instance] TopCat.Sheaf.instAbelian TopCat.Sheaf.instIsGrothendieckAbelian
+
 @[expose] public noncomputable section
 
 open CategoryTheory Limits Opposite TopologicalSpace AlgebraicGeometry
@@ -490,7 +502,7 @@ theorem restrictSections_app_comp
       (restrictSections.{u, u} (f₁ ≫ f₂) U₃ U₁ h₃).app W := by
   have hopens : (homOfLE h₁ : U₁ ⟶ (Opens.map f₁).obj U₂) ≫
       (Opens.map f₁).map (homOfLE h₂) = homOfLE h₃ := Subsingleton.elim _ _
-  show W.obj.map ((Opens.map f₁).map (homOfLE h₂)).op ≫ W.obj.map (homOfLE h₁).op =
+  change W.obj.map ((Opens.map f₁).map (homOfLE h₂)).op ≫ W.obj.map (homOfLE h₁).op =
     W.obj.map (homOfLE h₃).op
   rw [← Functor.map_comp, ← op_comp, hopens]
   exact rfl

@@ -85,7 +85,7 @@ theorem SmallEtale.exists_hom_of_comp_eq {U₀ W W' : SmallEtale B S hS F} (β :
   have hβ : m₀ ≫ ((SmallEtale.toOver B S hS F).map β') = (SmallEtale.toOver B S hS F).map β :=
     (BigFppfOver.toScheme B S hS).map_injective (by rwa [Functor.map_comp, hm₀])
   refine ⟨ObjectProperty.homMk (CostructuredArrow.homMk m₀ ?_), hm₀⟩
-  show yoneda.map m₀ ≫ W'.obj.hom = W.obj.hom
+  change yoneda.map m₀ ≫ W'.obj.hom = W.obj.hom
   rw [← (hw W' β').2, ← Category.assoc, ← Functor.map_comp, hβ, (hw W β).2]
 
 /-- **A chart with a morphism to `U₀` is covered by affine charts isomorphic to members of a
@@ -100,9 +100,9 @@ theorem SmallEtale.coverByImage_mem_of_hom {ι : Type*} (c : ι → SmallEtale B
   refine (SmallEtale.topology B S hS F).superset_covering ?_
     (SmallEtale.ofArrows_openChart_affineOpens_mem B S hS F V)
   rintro W f ⟨Y, h, g, ⟨O⟩, rfl⟩
-  obtain ⟨i, ⟨e⟩⟩ := hc _ (openChartInclusion B S hS F V O.down.1 ≫ β)
+  obtain ⟨i, ⟨e⟩⟩ := hc _ (openChartInclusion B S hS F V O.down.val ≫ β)
     (isAffine_chartScheme_openChart B S hS F V O.down)
-  exact ⟨{ obj := i, lift := h ≫ e.hom, map := e.inv ≫ openChartInclusion B S hS F V O.down.1 }⟩
+  exact ⟨{ obj := i, lift := h ≫ e.hom, map := e.inv ≫ openChartInclusion B S hS F V O.down.val }⟩
 
 /-- **A family meeting every affine chart above a covering chart is dense.**  If the chart `U₀`
 covers the final object of the small étale site of `F`, and every affine chart with a morphism to
@@ -139,17 +139,17 @@ theorem SmallEtale.exists_denseAffineFamily
   obtain ⟨I, V, hI, hV⟩ := exists_index_affineFiniteTypeOver (chartScheme U₀)
   let ι := {x : I // B.Contains (V x).obj ∧ Etale (V x).hom}
   let W : ι → BigFppfOver B S hS := fun x =>
-    siteObject B S hS x.2.1 ((V x.1).hom ≫ B.inclusion.map U₀.obj.left.hom)
+    siteObject B S hS x.property.1 ((V x.val).hom ≫ B.inclusion.map U₀.obj.left.hom)
   have hw : ∀ x : ι, ∃ w : W x ⟶ U₀.obj.left,
-      (BigFppfOver.toScheme B S hS).map w = (V x.1).hom := fun x =>
-    BigFppfOver.exists_hom_of_comp_eq B S hS (X := W x) (Y := U₀.obj.left) (V x.1).hom rfl
+      (BigFppfOver.toScheme B S hS).map w = (V x.val).hom := fun x =>
+    BigFppfOver.exists_hom_of_comp_eq B S hS (X := W x) (Y := U₀.obj.left) (V x.val).hom rfl
   choose w hw using hw
   have hetW : ∀ x : ι, Etale ((BigFppfOver.toScheme B S hS).map (w x)) := fun x => by
     rw [hw x]
-    exact x.2.2
+    exact x.property.2
   let c : ι → SmallEtale B S hS F := fun x => SmallEtale.ofEtaleMap U₀ (w x) (hetW x)
-  refine ⟨ι, c, ?_, (Cardinal.mk_subtype_le _).trans hI, fun x => ⟨(V x.1).isAffine,
-    (V x.1).hom, (V x.1).locallyOfFiniteType⟩⟩
+  refine ⟨ι, c, ?_, (Cardinal.mk_subtype_le _).trans hI, fun x => ⟨(V x.val).isAffine,
+    (V x.val).hom, (V x.val).locallyOfFiniteType⟩⟩
   refine SmallEtale.isCoverDense_of_coversTop c U₀ hcov (fun W' β hW' => ?_)
   have hβet : Etale (chartSchemeMap β) := etale_toScheme_toOver_map B S hS F β
   obtain ⟨x, e, he⟩ := hV ⟨chartScheme W', chartSchemeMap β, hW', inferInstance⟩

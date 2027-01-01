@@ -189,9 +189,9 @@ include h₁ h₂ in
 /-- **The preimage of an affine open of the base under the structure morphism of the ambient
 space of Tag 0F97 is affine**, because that structure morphism is an affine morphism. -/
 theorem isAffineOpen_preimage_totalProj (V : Y.affineOpens) :
-    IsAffineOpen (totalProj Y L₁ L₂ ⁻¹ᵁ (V.1 : Y.Opens)) :=
+    IsAffineOpen (totalProj Y L₁ L₂ ⁻¹ᵁ (V.val : Y.Opens)) :=
   have := isAffineHom_totalProj Y L₁ L₂
-  V.2.preimage (totalProj Y L₁ L₂)
+  V.property.preimage (totalProj Y L₁ L₂)
 
 include h₁ h₂ in
 /-- The preimage of an affine open of the base under the structure morphism of the ambient space
@@ -212,25 +212,25 @@ the sections of the two line bundles over their preimages.** The defining cartes
 the fibre product restricts to a cartesian square over the affine open, whose three other
 corners are affine, and a cartesian square of affine schemes is a pushout square of rings. -/
 theorem isPushout_appLE_totalSpace (V : Y.affineOpens) :
-    IsPushout ((lineBundleProj Y L₁).appLE (V.1 : Y.Opens)
-        (lineBundleProj Y L₁ ⁻¹ᵁ (V.1 : Y.Opens)) le_rfl)
-      ((lineBundleProj Y L₂).appLE (V.1 : Y.Opens)
-        (lineBundleProj Y L₂ ⁻¹ᵁ (V.1 : Y.Opens)) le_rfl)
-      ((firstProj Y L₁ L₂).appLE (lineBundleProj Y L₁ ⁻¹ᵁ (V.1 : Y.Opens))
-        (totalProj Y L₁ L₂ ⁻¹ᵁ (V.1 : Y.Opens))
-        (le_of_eq (preimage_totalProj_eq_firstProj Y L₁ L₂ (V.1 : Y.Opens))))
-      ((secondProj Y L₁ L₂).appLE (lineBundleProj Y L₂ ⁻¹ᵁ (V.1 : Y.Opens))
-        (totalProj Y L₁ L₂ ⁻¹ᵁ (V.1 : Y.Opens))
-        (le_of_eq (preimage_totalProj_eq_secondProj Y L₁ L₂ (V.1 : Y.Opens)))) := by
+    IsPushout ((lineBundleProj Y L₁).appLE (V.val : Y.Opens)
+        (lineBundleProj Y L₁ ⁻¹ᵁ (V.val : Y.Opens)) le_rfl)
+      ((lineBundleProj Y L₂).appLE (V.val : Y.Opens)
+        (lineBundleProj Y L₂ ⁻¹ᵁ (V.val : Y.Opens)) le_rfl)
+      ((firstProj Y L₁ L₂).appLE (lineBundleProj Y L₁ ⁻¹ᵁ (V.val : Y.Opens))
+        (totalProj Y L₁ L₂ ⁻¹ᵁ (V.val : Y.Opens))
+        (le_of_eq (preimage_totalProj_eq_firstProj Y L₁ L₂ (V.val : Y.Opens))))
+      ((secondProj Y L₁ L₂).appLE (lineBundleProj Y L₂ ⁻¹ᵁ (V.val : Y.Opens))
+        (totalProj Y L₁ L₂ ⁻¹ᵁ (V.val : Y.Opens))
+        (le_of_eq (preimage_totalProj_eq_secondProj Y L₁ L₂ (V.val : Y.Opens)))) := by
   have hpb : IsPullback (firstProj Y L₁ L₂) (secondProj Y L₁ L₂) (lineBundleProj Y L₁)
       (lineBundleProj Y L₂) := IsPullback.of_hasPullback _ _
-  have hUY : totalProj Y L₁ L₂ ⁻¹ᵁ (V.1 : Y.Opens) =
-      firstProj Y L₁ L₂ ⁻¹ᵁ (lineBundleProj Y L₁ ⁻¹ᵁ (V.1 : Y.Opens)) ⊓
-        secondProj Y L₁ L₂ ⁻¹ᵁ (lineBundleProj Y L₂ ⁻¹ᵁ (V.1 : Y.Opens)) := by
-    rw [← preimage_totalProj_eq_firstProj Y L₁ L₂ (V.1 : Y.Opens),
-      ← preimage_totalProj_eq_secondProj Y L₁ L₂ (V.1 : Y.Opens), inf_idem]
+  have hUY : totalProj Y L₁ L₂ ⁻¹ᵁ (V.val : Y.Opens) =
+      firstProj Y L₁ L₂ ⁻¹ᵁ (lineBundleProj Y L₁ ⁻¹ᵁ (V.val : Y.Opens)) ⊓
+        secondProj Y L₁ L₂ ⁻¹ᵁ (lineBundleProj Y L₂ ⁻¹ᵁ (V.val : Y.Opens)) := by
+    rw [← preimage_totalProj_eq_firstProj Y L₁ L₂ (V.val : Y.Opens),
+      ← preimage_totalProj_eq_secondProj Y L₁ L₂ (V.val : Y.Opens), inf_idem]
   exact (AlgebraicGeometry.isIso_pushoutSection_iff hpb le_rfl le_rfl hUY).mp
-    (AlgebraicGeometry.isIso_pushoutSection_of_isAffineOpen hpb le_rfl le_rfl hUY V.2
+    (AlgebraicGeometry.isIso_pushoutSection_of_isAffineOpen hpb le_rfl le_rfl hUY V.property
       (Stacks.LineBundle.isAffineOpen_preimage_lineBundleProj Y L₂ V)
       (Stacks.LineBundle.isAffineOpen_preimage_lineBundleProj Y L₁ V))
 
@@ -243,48 +243,48 @@ constants and with the two variables the images of the two one-variable variable
 projections. -/
 theorem exists_twoVariableChart_of_charts (V : Y.affineOpens)
     (ψ₁ : Γ(Stacks.LineBundle.lineBundleSpace Y L₁,
-        lineBundleProj Y L₁ ⁻¹ᵁ (V.1 : Y.Opens)) ≃+*
-      MvPolynomial (Fin 1) Γ(Y, (V.1 : Y.Opens)))
-    (hψ₁ : ∀ s : Γ(Y, (V.1 : Y.Opens)),
-      ψ₁ (((lineBundleProj Y L₁).app (V.1 : Y.Opens)).hom s) = MvPolynomial.C s)
+        lineBundleProj Y L₁ ⁻¹ᵁ (V.val : Y.Opens)) ≃+*
+      MvPolynomial (Fin 1) Γ(Y, (V.val : Y.Opens)))
+    (hψ₁ : ∀ s : Γ(Y, (V.val : Y.Opens)),
+      ψ₁ (((lineBundleProj Y L₁).app (V.val : Y.Opens)).hom s) = MvPolynomial.C s)
     (ψ₂ : Γ(Stacks.LineBundle.lineBundleSpace Y L₂,
-        lineBundleProj Y L₂ ⁻¹ᵁ (V.1 : Y.Opens)) ≃+*
-      MvPolynomial (Fin 1) Γ(Y, (V.1 : Y.Opens)))
-    (hψ₂ : ∀ s : Γ(Y, (V.1 : Y.Opens)),
-      ψ₂ (((lineBundleProj Y L₂).app (V.1 : Y.Opens)).hom s) = MvPolynomial.C s) :
-    ∃ ψ : Γ(totalSpace Y L₁ L₂, totalProj Y L₁ L₂ ⁻¹ᵁ (V.1 : Y.Opens)) ≃+*
-        MvPolynomial (Fin 2) Γ(Y, (V.1 : Y.Opens)),
-      (∀ s : Γ(Y, (V.1 : Y.Opens)),
-          ψ (((totalProj Y L₁ L₂).app (V.1 : Y.Opens)).hom s) = MvPolynomial.C s) ∧
+        lineBundleProj Y L₂ ⁻¹ᵁ (V.val : Y.Opens)) ≃+*
+      MvPolynomial (Fin 1) Γ(Y, (V.val : Y.Opens)))
+    (hψ₂ : ∀ s : Γ(Y, (V.val : Y.Opens)),
+      ψ₂ (((lineBundleProj Y L₂).app (V.val : Y.Opens)).hom s) = MvPolynomial.C s) :
+    ∃ ψ : Γ(totalSpace Y L₁ L₂, totalProj Y L₁ L₂ ⁻¹ᵁ (V.val : Y.Opens)) ≃+*
+        MvPolynomial (Fin 2) Γ(Y, (V.val : Y.Opens)),
+      (∀ s : Γ(Y, (V.val : Y.Opens)),
+          ψ (((totalProj Y L₁ L₂).app (V.val : Y.Opens)).hom s) = MvPolynomial.C s) ∧
         ψ.symm (MvPolynomial.X 0) =
-          ((firstProj Y L₁ L₂).appLE (lineBundleProj Y L₁ ⁻¹ᵁ (V.1 : Y.Opens))
-              (totalProj Y L₁ L₂ ⁻¹ᵁ (V.1 : Y.Opens))
-              (le_of_eq (preimage_totalProj_eq_firstProj Y L₁ L₂ (V.1 : Y.Opens)))).hom
+          ((firstProj Y L₁ L₂).appLE (lineBundleProj Y L₁ ⁻¹ᵁ (V.val : Y.Opens))
+              (totalProj Y L₁ L₂ ⁻¹ᵁ (V.val : Y.Opens))
+              (le_of_eq (preimage_totalProj_eq_firstProj Y L₁ L₂ (V.val : Y.Opens)))).hom
             (ψ₁.symm (MvPolynomial.X 0)) ∧
         ψ.symm (MvPolynomial.X 1) =
-          ((secondProj Y L₁ L₂).appLE (lineBundleProj Y L₂ ⁻¹ᵁ (V.1 : Y.Opens))
-              (totalProj Y L₁ L₂ ⁻¹ᵁ (V.1 : Y.Opens))
-              (le_of_eq (preimage_totalProj_eq_secondProj Y L₁ L₂ (V.1 : Y.Opens)))).hom
+          ((secondProj Y L₁ L₂).appLE (lineBundleProj Y L₂ ⁻¹ᵁ (V.val : Y.Opens))
+              (totalProj Y L₁ L₂ ⁻¹ᵁ (V.val : Y.Opens))
+              (le_of_eq (preimage_totalProj_eq_secondProj Y L₁ L₂ (V.val : Y.Opens)))).hom
             (ψ₂.symm (MvPolynomial.X 0)) := by
-  have hc₁ : (lineBundleProj Y L₁).appLE (V.1 : Y.Opens)
-      (lineBundleProj Y L₁ ⁻¹ᵁ (V.1 : Y.Opens)) le_rfl =
-      (lineBundleProj Y L₁).app (V.1 : Y.Opens) :=
+  have hc₁ : (lineBundleProj Y L₁).appLE (V.val : Y.Opens)
+      (lineBundleProj Y L₁ ⁻¹ᵁ (V.val : Y.Opens)) le_rfl =
+      (lineBundleProj Y L₁).app (V.val : Y.Opens) :=
     Scheme.Hom.appLE_preimage_self _ _
-  have hc₂ : (lineBundleProj Y L₂).appLE (V.1 : Y.Opens)
-      (lineBundleProj Y L₂ ⁻¹ᵁ (V.1 : Y.Opens)) le_rfl =
-      (lineBundleProj Y L₂).app (V.1 : Y.Opens) :=
+  have hc₂ : (lineBundleProj Y L₂).appLE (V.val : Y.Opens)
+      (lineBundleProj Y L₂ ⁻¹ᵁ (V.val : Y.Opens)) le_rfl =
+      (lineBundleProj Y L₂).app (V.val : Y.Opens) :=
     Scheme.Hom.appLE_preimage_self _ _
   have hgeo' : IsPushout
-      (CommRingCat.ofHom (MvPolynomial.C (σ := Fin 1) (R := Γ(Y, (V.1 : Y.Opens)))))
-      (CommRingCat.ofHom (MvPolynomial.C (σ := Fin 1) (R := Γ(Y, (V.1 : Y.Opens)))))
+      (CommRingCat.ofHom (MvPolynomial.C (σ := Fin 1) (R := Γ(Y, (V.val : Y.Opens)))))
+      (CommRingCat.ofHom (MvPolynomial.C (σ := Fin 1) (R := Γ(Y, (V.val : Y.Opens)))))
       (ψ₁.toCommRingCatIso.inv ≫ (firstProj Y L₁ L₂).appLE
-        (lineBundleProj Y L₁ ⁻¹ᵁ (V.1 : Y.Opens))
-        (totalProj Y L₁ L₂ ⁻¹ᵁ (V.1 : Y.Opens))
-        (le_of_eq (preimage_totalProj_eq_firstProj Y L₁ L₂ (V.1 : Y.Opens))))
+        (lineBundleProj Y L₁ ⁻¹ᵁ (V.val : Y.Opens))
+        (totalProj Y L₁ L₂ ⁻¹ᵁ (V.val : Y.Opens))
+        (le_of_eq (preimage_totalProj_eq_firstProj Y L₁ L₂ (V.val : Y.Opens))))
       (ψ₂.toCommRingCatIso.inv ≫ (secondProj Y L₁ L₂).appLE
-        (lineBundleProj Y L₂ ⁻¹ᵁ (V.1 : Y.Opens))
-        (totalProj Y L₁ L₂ ⁻¹ᵁ (V.1 : Y.Opens))
-        (le_of_eq (preimage_totalProj_eq_secondProj Y L₁ L₂ (V.1 : Y.Opens)))) := by
+        (lineBundleProj Y L₂ ⁻¹ᵁ (V.val : Y.Opens))
+        (totalProj Y L₁ L₂ ⁻¹ᵁ (V.val : Y.Opens))
+        (le_of_eq (preimage_totalProj_eq_secondProj Y L₁ L₂ (V.val : Y.Opens)))) := by
     refine (isPushout_appLE_totalSpace Y L₁ L₂ V).of_iso (Iso.refl _)
       ψ₁.toCommRingCatIso ψ₂.toCommRingCatIso (Iso.refl _) ?_ ?_ ?_ ?_
     · refine CommRingCat.hom_ext (RingHom.ext fun s => ?_)
@@ -292,27 +292,27 @@ theorem exists_twoVariableChart_of_charts (V : Y.affineOpens)
     · refine CommRingCat.hom_ext (RingHom.ext fun s => ?_)
       simpa [hc₂] using hψ₂ s
     all_goals rw [Iso.refl_hom, Category.comp_id, Iso.hom_inv_id_assoc]
-  have hql : (lineBundleProj Y L₁).appLE (V.1 : Y.Opens)
-        (lineBundleProj Y L₁ ⁻¹ᵁ (V.1 : Y.Opens)) le_rfl ≫
-      (firstProj Y L₁ L₂).appLE (lineBundleProj Y L₁ ⁻¹ᵁ (V.1 : Y.Opens))
-        (totalProj Y L₁ L₂ ⁻¹ᵁ (V.1 : Y.Opens))
-        (le_of_eq (preimage_totalProj_eq_firstProj Y L₁ L₂ (V.1 : Y.Opens))) =
-      (totalProj Y L₁ L₂).app (V.1 : Y.Opens) := by
+  have hql : (lineBundleProj Y L₁).appLE (V.val : Y.Opens)
+        (lineBundleProj Y L₁ ⁻¹ᵁ (V.val : Y.Opens)) le_rfl ≫
+      (firstProj Y L₁ L₂).appLE (lineBundleProj Y L₁ ⁻¹ᵁ (V.val : Y.Opens))
+        (totalProj Y L₁ L₂ ⁻¹ᵁ (V.val : Y.Opens))
+        (le_of_eq (preimage_totalProj_eq_firstProj Y L₁ L₂ (V.val : Y.Opens))) =
+      (totalProj Y L₁ L₂).app (V.val : Y.Opens) := by
     rw [Scheme.Hom.appLE_comp_appLE]
     exact Scheme.Hom.appLE_preimage_self _ _
-  refine ⟨(((isPushout_mvPolyIncl Γ(Y, (V.1 : Y.Opens))).isoIsPushout _ _
+  refine ⟨(((isPushout_mvPolyIncl Γ(Y, (V.val : Y.Opens))).isoIsPushout _ _
     hgeo').commRingCatIsoToRingEquiv).symm, fun s => ?_, ?_, ?_⟩
-  · have h0 := congrArg (fun φ : CommRingCat.of (MvPolynomial (Fin 1) Γ(Y, (V.1 : Y.Opens))) ⟶
-        Γ(totalSpace Y L₁ L₂, totalProj Y L₁ L₂ ⁻¹ᵁ (V.1 : Y.Opens)) =>
+  · have h0 := congrArg (fun φ : CommRingCat.of (MvPolynomial (Fin 1) Γ(Y, (V.val : Y.Opens))) ⟶
+        Γ(totalSpace Y L₁ L₂, totalProj Y L₁ L₂ ⁻¹ᵁ (V.val : Y.Opens)) =>
         φ.hom (MvPolynomial.C s))
-      ((isPushout_mvPolyIncl Γ(Y, (V.1 : Y.Opens))).inl_isoIsPushout_hom _ _ hgeo')
+      ((isPushout_mvPolyIncl Γ(Y, (V.val : Y.Opens))).inl_isoIsPushout_hom _ _ hgeo')
     have hs : ψ₁.symm (MvPolynomial.C s) =
-        (((lineBundleProj Y L₁).appLE (V.1 : Y.Opens)
-          (lineBundleProj Y L₁ ⁻¹ᵁ (V.1 : Y.Opens)) le_rfl).hom s) := by
+        (((lineBundleProj Y L₁).appLE (V.val : Y.Opens)
+          (lineBundleProj Y L₁ ⁻¹ᵁ (V.val : Y.Opens)) le_rfl).hom s) := by
       rw [hc₁, RingEquiv.symm_apply_eq]
       exact (hψ₁ s).symm
-    have hcomp := congrArg (fun φ : Γ(Y, (V.1 : Y.Opens)) ⟶
-      Γ(totalSpace Y L₁ L₂, totalProj Y L₁ L₂ ⁻¹ᵁ (V.1 : Y.Opens)) => φ.hom s) hql
+    have hcomp := congrArg (fun φ : Γ(Y, (V.val : Y.Opens)) ⟶
+      Γ(totalSpace Y L₁ L₂, totalProj Y L₁ L₂ ⁻¹ᵁ (V.val : Y.Opens)) => φ.hom s) hql
     rw [RingEquiv.symm_apply_eq]
     simp only at h0 hcomp ⊢
     simp only [CommRingCat.hom_comp, RingHom.coe_comp, Function.comp_apply,
@@ -320,9 +320,9 @@ theorem exists_twoVariableChart_of_charts (V : Y.affineOpens)
       RingEquiv.coe_toRingHom, hs] at h0
     exact hcomp.symm.trans h0.symm
   · exact hom_variable_of_comp_eq ψ₁ _ _ 0
-      ((isPushout_mvPolyIncl Γ(Y, (V.1 : Y.Opens))).inl_isoIsPushout_hom _ _ hgeo')
+      ((isPushout_mvPolyIncl Γ(Y, (V.val : Y.Opens))).inl_isoIsPushout_hom _ _ hgeo')
   · exact hom_variable_of_comp_eq ψ₂ _ _ 1
-      ((isPushout_mvPolyIncl Γ(Y, (V.1 : Y.Opens))).inr_isoIsPushout_hom _ _ hgeo')
+      ((isPushout_mvPolyIncl Γ(Y, (V.val : Y.Opens))).inr_isoIsPushout_hom _ _ hgeo')
 
 end Stacks.Chow.TensorZeroScheme
 
@@ -349,16 +349,16 @@ it in a statement is what the implementation notes of
 `StacksFrontier.AlgebraicGeometry.DeRham.LineBundle.FibreCoordinateChart` record as the spelling at
 which instance search fails for a *concrete* situation. -/
 theorem exists_fibreCoordinateTrivialization (V : Y.affineOpens)
-    (heM : Nonempty (Γ(M, (V.1 : Y.Opens)) ≃ₗ[Γ(Y, (V.1 : Y.Opens))] Γ(Y, (V.1 : Y.Opens))))
-    (ψ : Γ(lineBundleSpace Y M, lineBundleProj Y M ⁻¹ᵁ (V.1 : Y.Opens)) ≃+*
-      MvPolynomial (Fin 1) Γ(Y, (V.1 : Y.Opens)))
+    (heM : Nonempty (Γ(M, (V.val : Y.Opens)) ≃ₗ[Γ(Y, (V.val : Y.Opens))] Γ(Y, (V.val : Y.Opens))))
+    (ψ : Γ(lineBundleSpace Y M, lineBundleProj Y M ⁻¹ᵁ (V.val : Y.Opens)) ≃+*
+      MvPolynomial (Fin 1) Γ(Y, (V.val : Y.Opens)))
     (hψker : RingHom.ker ((inverseSituation Y M).zeroSectionChartMap V).hom =
       Ideal.span {ψ.symm (MvPolynomial.X 0)})
-    (hψreg : ∀ t : Γ(lineBundleSpace Y M, lineBundleProj Y M ⁻¹ᵁ (V.1 : Y.Opens)),
+    (hψreg : ∀ t : Γ(lineBundleSpace Y M, lineBundleProj Y M ⁻¹ᵁ (V.val : Y.Opens)),
       ψ.symm (MvPolynomial.X 0) * t = 0 → t = 0) :
-    ∃ e : Γ(lineBundlePullback Y M, lineBundleProj Y M ⁻¹ᵁ (V.1 : Y.Opens)) ≃ₗ[
-          Γ(lineBundleSpace Y M, lineBundleProj Y M ⁻¹ᵁ (V.1 : Y.Opens))]
-        Γ(lineBundleSpace Y M, lineBundleProj Y M ⁻¹ᵁ (V.1 : Y.Opens)),
+    ∃ e : Γ(lineBundlePullback Y M, lineBundleProj Y M ⁻¹ᵁ (V.val : Y.Opens)) ≃ₗ[
+          Γ(lineBundleSpace Y M, lineBundleProj Y M ⁻¹ᵁ (V.val : Y.Opens))]
+        Γ(lineBundleSpace Y M, lineBundleProj Y M ⁻¹ᵁ (V.val : Y.Opens)),
       e ((lineBundlePullback Y M).presheaf.map (homOfLE le_top).op (fibreCoordinate Y M)) =
         ψ.symm (MvPolynomial.X 0) := by
   have hqc : M.IsQuasicoherent := Stacks.Divisors.isQuasicoherent_of_isInvertible M
@@ -369,34 +369,34 @@ theorem exists_fibreCoordinateTrivialization (V : Y.affineOpens)
         (inverseSituation Y M).zeroScheme_tautologicalSectionBase_eq_ker_zeroSection)
   have hideal : (AlgebraicGeometry.zeroScheme (lineBundleSpace Y M) (lineBundlePullback Y M)
         (fibreCoordinate Y M)).ideal
-          ⟨lineBundleProj Y M ⁻¹ᵁ (V.1 : Y.Opens),
+          ⟨lineBundleProj Y M ⁻¹ᵁ (V.val : Y.Opens),
             isAffineOpen_preimage_lineBundleProj Y M V⟩ =
       Ideal.span {ψ.symm (MvPolynomial.X 0)} :=
     Eq.trans
       (congrArg (fun I : AlgebraicGeometry.Scheme.IdealSheafData (lineBundleSpace Y M) =>
-          I.ideal ⟨lineBundleProj Y M ⁻¹ᵁ (V.1 : Y.Opens),
+          I.ideal ⟨lineBundleProj Y M ⁻¹ᵁ (V.val : Y.Opens),
             isAffineOpen_preimage_lineBundleProj Y M V⟩) hzs)
       ((((inverseSituation Y M).zeroSection.ker_apply
-            ⟨lineBundleProj Y M ⁻¹ᵁ (V.1 : Y.Opens),
+            ⟨lineBundleProj Y M ⁻¹ᵁ (V.val : Y.Opens),
               isAffineOpen_preimage_lineBundleProj Y M V⟩).trans
           ((inverseSituation Y M).ker_zeroSectionChartMap_eq V).symm).trans hψker)
   obtain ⟨e₀⟩ := Stacks.Modules.nonempty_linearEquiv_sections_pullback (lineBundleProj Y M) M
-    V.2 (isAffineOpen_preimage_lineBundleProj Y M V) heM
+    V.property (isAffineOpen_preimage_lineBundleProj Y M V) heM
   have hA : (AlgebraicGeometry.zeroScheme (lineBundleSpace Y M) (lineBundlePullback Y M)
         (fibreCoordinate Y M)).ideal
-          ⟨lineBundleProj Y M ⁻¹ᵁ (V.1 : Y.Opens),
+          ⟨lineBundleProj Y M ⁻¹ᵁ (V.val : Y.Opens),
             isAffineOpen_preimage_lineBundleProj Y M V⟩ =
       Ideal.span {e₀ ((lineBundlePullback Y M).presheaf.map (homOfLE le_top).op
-        (fibreCoordinate Y M))} :=
+                    (fibreCoordinate Y M))} :=
     Stacks.Divisors.zeroScheme_ideal_of_trivialization (lineBundleSpace Y M)
       (lineBundlePullback Y M) (fibreCoordinate Y M)
-      ⟨lineBundleProj Y M ⁻¹ᵁ (V.1 : Y.Opens), isAffineOpen_preimage_lineBundleProj Y M V⟩
+      ⟨lineBundleProj Y M ⁻¹ᵁ (V.val : Y.Opens), isAffineOpen_preimage_lineBundleProj Y M V⟩
       e₀ _ rfl
   obtain ⟨c, hc⟩ := exists_unit_of_span_eq
     (e₀ ((lineBundlePullback Y M).presheaf.map (homOfLE le_top).op (fibreCoordinate Y M)))
     (ψ.symm (MvPolynomial.X 0)) hψreg (hA.symm.trans hideal)
   refine ⟨e₀.trans (LinearEquiv.smulOfUnit c⁻¹), ?_⟩
-  show ((c⁻¹ : _ˣ) : Γ(lineBundleSpace Y M, lineBundleProj Y M ⁻¹ᵁ (V.1 : Y.Opens))) •
+  change ((c⁻¹ : _ˣ) : Γ(lineBundleSpace Y M, lineBundleProj Y M ⁻¹ᵁ (V.val : Y.Opens))) •
     e₀ ((lineBundlePullback Y M).presheaf.map (homOfLE le_top).op (fibreCoordinate Y M)) = _
   rw [smul_eq_mul, hc]
   exact Units.inv_mul_cancel_left c _
@@ -482,27 +482,28 @@ the first projection of the local equation `e₁ (z|_{q₁^{-1}V})` of the first
 coordinate. -/
 theorem zeroScheme_coord₁_ideal (V : Y.affineOpens)
     (e₁ : Γ(Stacks.LineBundle.lineBundlePullback Y L₁,
-          lineBundleProj Y L₁ ⁻¹ᵁ (V.1 : Y.Opens)) ≃ₗ[
-        Γ(Stacks.LineBundle.lineBundleSpace Y L₁, lineBundleProj Y L₁ ⁻¹ᵁ (V.1 : Y.Opens))]
-      Γ(Stacks.LineBundle.lineBundleSpace Y L₁, lineBundleProj Y L₁ ⁻¹ᵁ (V.1 : Y.Opens))) :
+          lineBundleProj Y L₁ ⁻¹ᵁ (V.val : Y.Opens)) ≃ₗ[Γ(Stacks.LineBundle.lineBundleSpace Y L₁,
+          lineBundleProj Y L₁ ⁻¹ᵁ (V.val : Y.Opens))]
+      Γ(Stacks.LineBundle.lineBundleSpace Y L₁, lineBundleProj Y L₁ ⁻¹ᵁ (V.val : Y.Opens))) :
     (Stacks.Divisors.zeroScheme (totalSpace Y L₁ L₂)
           ((Scheme.Modules.pullback (totalProj Y L₁ L₂)).obj L₁) (coord₁ Y L₁ L₂)).ideal
-        ⟨totalProj Y L₁ L₂ ⁻¹ᵁ (V.1 : Y.Opens), isAffineOpen_preimage_totalProj Y L₁ L₂ V⟩ =
-      Ideal.span {((firstProj Y L₁ L₂).appLE (lineBundleProj Y L₁ ⁻¹ᵁ (V.1 : Y.Opens))
-          (totalProj Y L₁ L₂ ⁻¹ᵁ (V.1 : Y.Opens))
-          (le_of_eq (preimage_totalProj_eq_firstProj Y L₁ L₂ (V.1 : Y.Opens)))).hom
-        (e₁ ((Stacks.LineBundle.lineBundlePullback Y L₁).presheaf.map (homOfLE le_top).op
-          (Stacks.LineBundle.fibreCoordinate Y L₁)))} :=
+        ⟨totalProj Y L₁ L₂ ⁻¹ᵁ (V.val : Y.Opens), isAffineOpen_preimage_totalProj Y L₁ L₂ V⟩ =
+      Ideal.span
+        {((firstProj Y L₁ L₂).appLE (lineBundleProj Y L₁ ⁻¹ᵁ (V.val : Y.Opens))
+            (totalProj Y L₁ L₂ ⁻¹ᵁ (V.val : Y.Opens))
+            (le_of_eq (preimage_totalProj_eq_firstProj Y L₁ L₂ (V.val : Y.Opens)))).hom
+          (e₁ ((Stacks.LineBundle.lineBundlePullback Y L₁).presheaf.map (homOfLE le_top).op
+            (Stacks.LineBundle.fibreCoordinate Y L₁)))} :=
   (congrArg (fun I : (totalSpace Y L₁ L₂).IdealSheafData =>
-      I.ideal ⟨totalProj Y L₁ L₂ ⁻¹ᵁ (V.1 : Y.Opens),
+      I.ideal ⟨totalProj Y L₁ L₂ ⁻¹ᵁ (V.val : Y.Opens),
         isAffineOpen_preimage_totalProj Y L₁ L₂ V⟩)
     (zeroScheme_coord₁_eq Y L₁ L₂)).trans
     (Stacks.Divisors.zeroScheme_ideal_pullbackGlobalSections (firstProj Y L₁ L₂)
       (Stacks.LineBundle.lineBundlePullback Y L₁)
-      ⟨lineBundleProj Y L₁ ⁻¹ᵁ (V.1 : Y.Opens),
+      ⟨lineBundleProj Y L₁ ⁻¹ᵁ (V.val : Y.Opens),
         Stacks.LineBundle.isAffineOpen_preimage_lineBundleProj Y L₁ V⟩
-      ⟨totalProj Y L₁ L₂ ⁻¹ᵁ (V.1 : Y.Opens), isAffineOpen_preimage_totalProj Y L₁ L₂ V⟩
-      (le_of_eq (preimage_totalProj_eq_firstProj Y L₁ L₂ (V.1 : Y.Opens))) e₁
+      ⟨totalProj Y L₁ L₂ ⁻¹ᵁ (V.val : Y.Opens), isAffineOpen_preimage_totalProj Y L₁ L₂ V⟩
+      (le_of_eq (preimage_totalProj_eq_firstProj Y L₁ L₂ (V.val : Y.Opens))) e₁
       (Stacks.LineBundle.fibreCoordinate Y L₁))
 
 include h₁ h₂ in
@@ -514,27 +515,28 @@ preimage of `q₂^{-1}V`; that is why
 inside the preimage. -/
 theorem zeroScheme_coord₂_ideal (V : Y.affineOpens)
     (e₂ : Γ(Stacks.LineBundle.lineBundlePullback Y L₂,
-          lineBundleProj Y L₂ ⁻¹ᵁ (V.1 : Y.Opens)) ≃ₗ[
-        Γ(Stacks.LineBundle.lineBundleSpace Y L₂, lineBundleProj Y L₂ ⁻¹ᵁ (V.1 : Y.Opens))]
-      Γ(Stacks.LineBundle.lineBundleSpace Y L₂, lineBundleProj Y L₂ ⁻¹ᵁ (V.1 : Y.Opens))) :
+          lineBundleProj Y L₂ ⁻¹ᵁ (V.val : Y.Opens)) ≃ₗ[Γ(Stacks.LineBundle.lineBundleSpace Y L₂,
+          lineBundleProj Y L₂ ⁻¹ᵁ (V.val : Y.Opens))]
+      Γ(Stacks.LineBundle.lineBundleSpace Y L₂, lineBundleProj Y L₂ ⁻¹ᵁ (V.val : Y.Opens))) :
     (Stacks.Divisors.zeroScheme (totalSpace Y L₁ L₂)
           ((Scheme.Modules.pullback (totalProj Y L₁ L₂)).obj L₂) (coord₂ Y L₁ L₂)).ideal
-        ⟨totalProj Y L₁ L₂ ⁻¹ᵁ (V.1 : Y.Opens), isAffineOpen_preimage_totalProj Y L₁ L₂ V⟩ =
-      Ideal.span {((secondProj Y L₁ L₂).appLE (lineBundleProj Y L₂ ⁻¹ᵁ (V.1 : Y.Opens))
-          (totalProj Y L₁ L₂ ⁻¹ᵁ (V.1 : Y.Opens))
-          (le_of_eq (preimage_totalProj_eq_secondProj Y L₁ L₂ (V.1 : Y.Opens)))).hom
-        (e₂ ((Stacks.LineBundle.lineBundlePullback Y L₂).presheaf.map (homOfLE le_top).op
-          (Stacks.LineBundle.fibreCoordinate Y L₂)))} :=
+        ⟨totalProj Y L₁ L₂ ⁻¹ᵁ (V.val : Y.Opens), isAffineOpen_preimage_totalProj Y L₁ L₂ V⟩ =
+      Ideal.span
+        {((secondProj Y L₁ L₂).appLE (lineBundleProj Y L₂ ⁻¹ᵁ (V.val : Y.Opens))
+            (totalProj Y L₁ L₂ ⁻¹ᵁ (V.val : Y.Opens))
+            (le_of_eq (preimage_totalProj_eq_secondProj Y L₁ L₂ (V.val : Y.Opens)))).hom
+          (e₂ ((Stacks.LineBundle.lineBundlePullback Y L₂).presheaf.map (homOfLE le_top).op
+            (Stacks.LineBundle.fibreCoordinate Y L₂)))} :=
   (congrArg (fun I : (totalSpace Y L₁ L₂).IdealSheafData =>
-      I.ideal ⟨totalProj Y L₁ L₂ ⁻¹ᵁ (V.1 : Y.Opens),
+      I.ideal ⟨totalProj Y L₁ L₂ ⁻¹ᵁ (V.val : Y.Opens),
         isAffineOpen_preimage_totalProj Y L₁ L₂ V⟩)
     (zeroScheme_coord₂_eq Y L₁ L₂)).trans
     (Stacks.Divisors.zeroScheme_ideal_pullbackGlobalSections (secondProj Y L₁ L₂)
       (Stacks.LineBundle.lineBundlePullback Y L₂)
-      ⟨lineBundleProj Y L₂ ⁻¹ᵁ (V.1 : Y.Opens),
+      ⟨lineBundleProj Y L₂ ⁻¹ᵁ (V.val : Y.Opens),
         Stacks.LineBundle.isAffineOpen_preimage_lineBundleProj Y L₂ V⟩
-      ⟨totalProj Y L₁ L₂ ⁻¹ᵁ (V.1 : Y.Opens), isAffineOpen_preimage_totalProj Y L₁ L₂ V⟩
-      (le_of_eq (preimage_totalProj_eq_secondProj Y L₁ L₂ (V.1 : Y.Opens))) e₂
+      ⟨totalProj Y L₁ L₂ ⁻¹ᵁ (V.val : Y.Opens), isAffineOpen_preimage_totalProj Y L₁ L₂ V⟩
+      (le_of_eq (preimage_totalProj_eq_secondProj Y L₁ L₂ (V.val : Y.Opens))) e₂
       (Stacks.LineBundle.fibreCoordinate Y L₂))
 
 /-! ### The two-variable chart at a point -/
@@ -557,21 +559,21 @@ The trivializations `u₁` of `L₁` and `u₂` of `L₂` over `V` are returned 
 the same open has to trivialize both modules for the section `s` of `L₁ ⊗ L₂` to have a local
 equation on it, and that local equation is what the local model degenerates along. -/
 theorem exists_ambientTwoVariableChart (y : Y) :
-    ∃ V : Y.affineOpens, y ∈ V.1 ∧
-      ∃ (hW : IsAffineOpen (totalProj Y L₁ L₂ ⁻¹ᵁ (V.1 : Y.Opens)))
-        (_ : Γ(L₁, (V.1 : Y.Opens)) ≃ₗ[Γ(Y, (V.1 : Y.Opens))] Γ(Y, (V.1 : Y.Opens)))
-        (_ : Γ(L₂, (V.1 : Y.Opens)) ≃ₗ[Γ(Y, (V.1 : Y.Opens))] Γ(Y, (V.1 : Y.Opens)))
-        (ψ : Γ(totalSpace Y L₁ L₂, totalProj Y L₁ L₂ ⁻¹ᵁ (V.1 : Y.Opens)) ≃+*
-              MvPolynomial (Fin 2) Γ(Y, (V.1 : Y.Opens))),
-        (∀ s : Γ(Y, (V.1 : Y.Opens)),
-            ψ (((totalProj Y L₁ L₂).app (V.1 : Y.Opens)).hom s) = MvPolynomial.C s) ∧
+    ∃ V : Y.affineOpens, y ∈ V.val ∧
+      ∃ (hW : IsAffineOpen (totalProj Y L₁ L₂ ⁻¹ᵁ (V.val : Y.Opens)))
+        (_ : Γ(L₁, (V.val : Y.Opens)) ≃ₗ[Γ(Y, (V.val : Y.Opens))] Γ(Y, (V.val : Y.Opens)))
+        (_ : Γ(L₂, (V.val : Y.Opens)) ≃ₗ[Γ(Y, (V.val : Y.Opens))] Γ(Y, (V.val : Y.Opens)))
+        (ψ : Γ(totalSpace Y L₁ L₂, totalProj Y L₁ L₂ ⁻¹ᵁ (V.val : Y.Opens)) ≃+*
+              MvPolynomial (Fin 2) Γ(Y, (V.val : Y.Opens))),
+        (∀ s : Γ(Y, (V.val : Y.Opens)),
+            ψ (((totalProj Y L₁ L₂).app (V.val : Y.Opens)).hom s) = MvPolynomial.C s) ∧
         (Stacks.Divisors.zeroScheme (totalSpace Y L₁ L₂)
               ((Scheme.Modules.pullback (totalProj Y L₁ L₂)).obj L₁) (coord₁ Y L₁ L₂)).ideal
-            ⟨totalProj Y L₁ L₂ ⁻¹ᵁ (V.1 : Y.Opens), hW⟩ =
+            ⟨totalProj Y L₁ L₂ ⁻¹ᵁ (V.val : Y.Opens), hW⟩ =
           Ideal.span {ψ.symm (MvPolynomial.X 0)} ∧
         (Stacks.Divisors.zeroScheme (totalSpace Y L₁ L₂)
               ((Scheme.Modules.pullback (totalProj Y L₁ L₂)).obj L₂) (coord₂ Y L₁ L₂)).ideal
-            ⟨totalProj Y L₁ L₂ ⁻¹ᵁ (V.1 : Y.Opens), hW⟩ =
+            ⟨totalProj Y L₁ L₂ ⁻¹ᵁ (V.val : Y.Opens), hW⟩ =
           Ideal.span {ψ.symm (MvPolynomial.X 1)} := by
   have hv₁ : AlgebraicGeometry.SheafOfModules.IsInvertible Y.sheaf.obj Y.ringCatSheaf.property
       (Stacks.LineBundle.inverseSituation Y L₁).L :=

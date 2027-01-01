@@ -93,28 +93,28 @@ function `σ` of `X` as a regular function on the scheme underlying `T` and pull
 along the morphism `V ⟶ T` of the site underlying the chart gives the restriction of `σ` to
 `V`. -/
 theorem appTop_yonedaPreimage_globalFunctionsAffineEquiv (X : AlgebraicSpaces B S hS)
-    (T : BigFppfOver B S hS) (e : X.obj ≅ yoneda.obj T) (V : SmallEtale B S hS X.1)
-    (σ : globalFunctions B S hS X.1) :
-    ((BigFppfOver.toScheme B S hS).map (yoneda.preimage (V.1.hom ≫ e.hom))).appTop.hom
+    (T : BigFppfOver B S hS) (e : X.obj ≅ yoneda.obj T) (V : SmallEtale B S hS X.obj)
+    (σ : globalFunctions B S hS X.obj) :
+    ((BigFppfOver.toScheme B S hS).map (yoneda.preimage (V.obj.hom ≫ e.hom))).appTop.hom
         (globalFunctionsAffineEquiv B S hS X T e σ)
       = globalFunctionsChartRestriction B S hS X V σ := by
   let Y : AlgebraicSpaces B S hS := ⟨yoneda.obj T, isAlgebraicSpace_yoneda B S hS T⟩
   let i : Y ≅ X := isoOfPresheafIso B S hS (U := Y) (V := X) e.symm
   -- The chart formula for a regular function on the representing object.
-  have key : ∀ τ : globalFunctions B S hS Y.1,
-      ((BigFppfOver.toScheme B S hS).map (yoneda.preimage (V.1.hom ≫ e.hom))).appTop.hom
+  have key : ∀ τ : globalFunctions B S hS Y.obj,
+      ((BigFppfOver.toScheme B S hS).map (yoneda.preimage (V.obj.hom ≫ e.hom))).appTop.hom
           (globalFunctionsYonedaEquiv B S hS T τ)
         = globalFunctionsChartRestriction B S hS X V
             (globalFunctionsMap B S hS i.inv τ) := by
     intro τ
-    have hmw : yoneda.map (yoneda.preimage (V.1.hom ≫ e.hom)) ≫
-        (idChart B S hS T).1.hom = V.1.hom ≫ i.inv.hom := by
-      show yoneda.map (yoneda.preimage (V.1.hom ≫ e.hom)) ≫ 𝟙 _ = V.1.hom ≫ e.hom
+    have hmw : yoneda.map (yoneda.preimage (V.obj.hom ≫ e.hom)) ≫
+        (idChart B S hS T).obj.hom = V.obj.hom ≫ i.inv.hom := by
+      change yoneda.map (yoneda.preimage (V.obj.hom ≫ e.hom)) ≫ 𝟙 _ = V.obj.hom ≫ e.hom
       rw [Functor.map_preimage, Category.comp_id]
     exact (globalFunctionsMap_val_of_yoneda_map_comp B S hS i.inv τ V (idChart B S hS T) _ hmw).symm
   -- Pullback along the two directions of the identification are mutually inverse.
   have hround : (globalFunctionsMap B S hS i.inv).comp (globalFunctionsMap B S hS i.hom)
-      = RingHom.id (globalFunctions' B S hS X.1) := by
+      = RingHom.id (globalFunctions' B S hS X.obj) := by
     rw [← globalFunctionsMap_comp, i.inv_hom_id, globalFunctionsMap_id]
   have hval : globalFunctionsAffineEquiv B S hS X T e σ
       = globalFunctionsYonedaEquiv B S hS T (globalFunctionsMap B S hS i.hom σ) := rfl
@@ -128,11 +128,11 @@ restriction to an étale chart `V` is its pullback along the morphism `V ⟶ T` 
 underlying the chart. -/
 theorem globalFunctionsChartRestriction_globalFunctionsAffineEquiv_symm
     (X : AlgebraicSpaces B S hS) (T : BigFppfOver B S hS) (e : X.obj ≅ yoneda.obj T)
-    (V : SmallEtale B S hS X.1) (s : Γ((BigFppfOver.toScheme B S hS).obj T, ⊤)) :
+    (V : SmallEtale B S hS X.obj) (s : Γ((BigFppfOver.toScheme B S hS).obj T, ⊤)) :
     globalFunctionsChartRestriction B S hS X V
         ((globalFunctionsAffineEquiv B S hS X T e).symm s)
       = ((BigFppfOver.toScheme B S hS).map
-          (yoneda.preimage (V.1.hom ≫ e.hom))).appTop.hom s := by
+          (yoneda.preimage (V.obj.hom ≫ e.hom))).appTop.hom s := by
   rw [← appTop_yonedaPreimage_globalFunctionsAffineEquiv B S hS X T e,
     RingEquiv.apply_symm_apply]
 
@@ -144,7 +144,7 @@ that morphism of schemes. -/
 theorem yonedaEquiv_schemePointsUnit_comp_schemePointsMap (W : BigFppfOver B S hS)
     {Z : Scheme.{u}} (f : (BigFppfOver.toScheme B S hS).obj W ⟶ Z) :
     yonedaEquiv (schemePointsUnit B S hS W ≫ schemePointsMap B S hS f) = f := by
-  show (BigFppfOver.toScheme B S hS).map (𝟙 W) ≫ f = f
+  change (BigFppfOver.toScheme B S hS).map (𝟙 W) ≫ f = f
   rw [CategoryTheory.Functor.map_id, Category.id_comp]
 
 /-- **The composite `X ≅ T ⟶ Spec Γ(T, 𝒪_T)` satisfies the chart formula of the canonical
@@ -157,21 +157,21 @@ the `Γ`–`Spec` unit of that scheme read on functors of points.
 Together with `AlgebraicGeometry.Space.specMapOfGlobalHom_unique` this identifies the canonical
 morphism of `AlgebraicGeometry.Space.exists_specMap_of_globalHom` with the composite. -/
 theorem yonedaEquiv_comp_affineSpecComparison (X : AlgebraicSpaces B S hS)
-    (T : BigFppfOver B S hS) (e : X.obj ≅ yoneda.obj T) (V : SmallEtale B S hS X.1) :
-    yonedaEquiv (V.1.hom ≫ (e.hom ≫ schemePointsUnit B S hS T ≫
+    (T : BigFppfOver B S hS) (e : X.obj ≅ yoneda.obj T) (V : SmallEtale B S hS X.obj) :
+    yonedaEquiv (V.obj.hom ≫ (e.hom ≫ schemePointsUnit B S hS T ≫
         schemePointsMap B S hS ((BigFppfOver.toScheme B S hS).obj T).toSpecΓ))
       = specMapOfGlobalHom _ ((globalFunctionsChartRestriction B S hS X V).comp
           (globalFunctionsAffineEquiv B S hS X T e).symm.toRingHom) := by
   have happ : ((BigFppfOver.toScheme B S hS).map
-        (yoneda.preimage (V.1.hom ≫ e.hom))).appTop
+        (yoneda.preimage (V.obj.hom ≫ e.hom))).appTop
       = CommRingCat.ofHom ((globalFunctionsChartRestriction B S hS X V).comp
         (globalFunctionsAffineEquiv B S hS X T e).symm.toRingHom) :=
     CommRingCat.hom_ext (RingHom.ext fun s =>
       (globalFunctionsChartRestriction_globalFunctionsAffineEquiv_symm B S hS X T e V s).symm)
-  have hmor : V.1.hom ≫ (e.hom ≫ schemePointsUnit B S hS T ≫
+  have hmor : V.obj.hom ≫ (e.hom ≫ schemePointsUnit B S hS T ≫
         schemePointsMap B S hS ((BigFppfOver.toScheme B S hS).obj T).toSpecΓ)
-      = (schemePointsUnit B S hS V.1.left ≫ schemePointsMap B S hS
-            ((BigFppfOver.toScheme B S hS).map (yoneda.preimage (V.1.hom ≫ e.hom)))) ≫
+      = (schemePointsUnit B S hS V.obj.left ≫ schemePointsMap B S hS
+            ((BigFppfOver.toScheme B S hS).map (yoneda.preimage (V.obj.hom ≫ e.hom)))) ≫
           schemePointsMap B S hS ((BigFppfOver.toScheme B S hS).obj T).toSpecΓ := by
     rw [commSq_schemePointsUnit B S hS, Functor.map_preimage]
     simp only [Category.assoc]
@@ -196,7 +196,7 @@ theorem isIso_of_isAffineSpace_specMapOfGlobalHom (hterminal : IsTerminal S)
     (hT : IsAffine ((BigFppfOver.toScheme B S hS).obj T)) (e : X.obj ≅ yoneda.obj T)
     {p : X.obj ⟶ schemePoints B S hS
       (Spec (CommRingCat.of Γ((BigFppfOver.toScheme B S hS).obj T, ⊤)))}
-    (hp : ∀ V : SmallEtale B S hS X.1, yonedaEquiv (V.1.hom ≫ p) =
+    (hp : ∀ V : SmallEtale B S hS X.obj, yonedaEquiv (V.obj.hom ≫ p) =
       specMapOfGlobalHom _ ((globalFunctionsChartRestriction B S hS X V).comp
         (globalFunctionsAffineEquiv B S hS X T e).symm.toRingHom)) :
     IsIso p := by
@@ -219,7 +219,7 @@ theorem exists_isIso_specMap_of_isAffineSpace (hterminal : IsTerminal S)
     (hT : IsAffine ((BigFppfOver.toScheme B S hS).obj T)) (e : X.obj ≅ yoneda.obj T) :
     ∃ p : X.obj ⟶ schemePoints B S hS
         (Spec (CommRingCat.of Γ((BigFppfOver.toScheme B S hS).obj T, ⊤))),
-      IsIso p ∧ ∀ V : SmallEtale B S hS X.1, yonedaEquiv (V.1.hom ≫ p) =
+      IsIso p ∧ ∀ V : SmallEtale B S hS X.obj, yonedaEquiv (V.obj.hom ≫ p) =
         specMapOfGlobalHom _ ((globalFunctionsChartRestriction B S hS X V).comp
           (globalFunctionsAffineEquiv B S hS X T e).symm.toRingHom) := by
   obtain ⟨p, hp⟩ := exists_specMap_of_globalHom B S hS X _
@@ -239,17 +239,17 @@ scheme. The two differ by the spectrum of a ring isomorphism, which is invertibl
 theorem isIso_specMapOfGlobalHom_of_isAffineSpace (hterminal : IsTerminal S)
     (X : AlgebraicSpaces B S hS) (T : BigFppfOver B S hS)
     (hT : IsAffine ((BigFppfOver.toScheme B S hS).obj T)) (e : X.obj ≅ yoneda.obj T)
-    (A : Type u) [CommRing A] (eA : A ≃+* globalFunctions B S hS X.1)
+    (A : Type u) [CommRing A] (eA : A ≃+* globalFunctions B S hS X.obj)
     {p : X.obj ⟶ schemePoints B S hS (Spec (CommRingCat.of A))}
-    (hp : ∀ V : SmallEtale B S hS X.1, yonedaEquiv (V.1.hom ≫ p) =
+    (hp : ∀ V : SmallEtale B S hS X.obj, yonedaEquiv (V.obj.hom ≫ p) =
       specMapOfGlobalHom A ((globalFunctionsChartRestriction B S hS X V).comp eA.toRingHom)) :
     IsIso p := by
   obtain ⟨q, hqiso, hq⟩ := exists_isIso_specMap_of_isAffineSpace B S hS hterminal X T hT e
   -- The two models of the ring of global functions differ by this ring isomorphism.
   let χ : A ≃+* Γ((BigFppfOver.toScheme B S hS).obj T, ⊤) :=
     eA.trans (globalFunctionsAffineEquiv B S hS X T e)
-  have hchart : ∀ V : SmallEtale B S hS X.1, V.1.hom ≫ p =
-      V.1.hom ≫ q ≫ schemePointsMap B S hS (Spec.map (CommRingCat.ofHom χ.toRingHom)) := by
+  have hchart : ∀ V : SmallEtale B S hS X.obj, V.obj.hom ≫ p =
+      V.obj.hom ≫ q ≫ schemePointsMap B S hS (Spec.map (CommRingCat.ofHom χ.toRingHom)) := by
     intro V
     refine yonedaEquiv.injective ?_
     have hψ : (globalFunctionsChartRestriction B S hS X V).comp eA.toRingHom

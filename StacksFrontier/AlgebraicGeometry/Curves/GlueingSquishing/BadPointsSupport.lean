@@ -88,7 +88,7 @@ isomorphism of sheaves of modules is bijective on the sections over every open. 
 theorem nonempty_supp_cokernel_of_not_surjective {X : Scheme.{u}} {F G : X.Modules} (b : F ⟶ G)
     [Mono b] {U : X.Opens} (hb : ¬ Function.Surjective (b.val.app (op U)).hom) :
     (SheafOfModules.supp (cokernel b)).Nonempty := by
-  rw [Set.nonempty_iff_ne_empty]
+  rw [← Set.ne_empty_iff_nonempty]
   intro hsupp
   have hz : IsZero (cokernel b) := SheafOfModules.isZero_of_supp_eq_empty _ hsupp
   have : Epi b := Abelian.epi_of_cokernel_π_eq_zero b (hz.eq_zero_of_tgt _)
@@ -113,7 +113,7 @@ theorem nonempty_supp_cokernel_underlyingModuleMap_incl {X : Scheme.{u}} {A : Al
   refine nonempty_supp_cokernel_of_not_surjective _ (U := U) fun hsurj => hC ?_
   refine top_unique fun a _ => ?_
   obtain ⟨c, hc⟩ := hsurj a
-  exact hc ▸ c.2
+  exact hc ▸ c.property
 
 /-! ### The producer with the point -/
 

@@ -34,8 +34,14 @@ namespace LocallyQuasiCompactZariskiSituation
 variable {S₀ : Set LocallyQuasiCompactHausdorff.{u}} {Bound : Cardinal.{u} → Cardinal.{u}}
 
 /-- The big Zariski site over an object of the situation admits sheafification for abelian groups
-in the situation's coefficient universe. -/
-public instance hasSheafify_zariskiOver
+in the situation's coefficient universe.
+
+Not an instance: instance search takes sheafification from Mathlib's plus construction
+(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover`)
+where it applies, and it does not reach this coefficient universe here: above the universe of the
+site it needs the forgetful functor of `AddCommGrpCat` to preserve filtered colimits of a smaller
+size, which Mathlib does not provide. Use this theorem explicitly, with its universes written. -/
+public theorem hasSheafify_zariskiOver
     (S : LocallyQuasiCompactZariskiSituation.{u, w} S₀ Bound) (X : S.category) :
     HasSheafify (S.zariskiTopology.over X) AddCommGrpCat.{max (u + 1) v} := by
   let : ∀ Y : Over X, Small.{max (u + 1) v} ((S.zariskiTopology.over X).Cover Y)ᵒᵖ :=
@@ -52,8 +58,14 @@ public instance hasSheafify_zariskiOver
   infer_instance
 
 /-- The small Zariski site of an object of the situation admits sheafification for abelian groups
-in the situation's coefficient universe. -/
-public instance hasSheafify_opens
+in the situation's coefficient universe.
+
+Not an instance: instance search takes sheafification from Mathlib's plus construction
+(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover`)
+where it applies, and it does not reach this coefficient universe here: above the universe of the
+site it needs the forgetful functor of `AddCommGrpCat` to preserve filtered colimits of a smaller
+size, which Mathlib does not provide. Use this theorem explicitly, with its universes written. -/
+public theorem hasSheafify_opens
     (S : LocallyQuasiCompactZariskiSituation.{u, w} S₀ Bound) (X : S.category) :
     HasSheafify (Opens.grothendieckTopology X.obj) AddCommGrpCat.{max (u + 1) v} := by
   let : ∀ U : Opens X.obj,

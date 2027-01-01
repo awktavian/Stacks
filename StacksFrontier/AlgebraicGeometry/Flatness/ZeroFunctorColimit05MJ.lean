@@ -200,7 +200,7 @@ theorem exists_lTensor_eq_zero_of_colimit
     rw [LinearMap.rTensor_tmul] at hj
     exact ⟨j, by simpa only [hf, AlgHom.toLinearMap_apply, map_one] using hj⟩
   -- Finitely many generators, so the finitely many stages have a common upper bound.
-  choose jj hjj using fun (m : {x // x ∈ s}) ↦ key m.1 (hzero m.1 m.2)
+  choose jj hjj using fun (m : {x // x ∈ s}) ↦ key m.val (hzero m.val m.property)
   obtain ⟨k, hk⟩ := Finset.exists_le (s.attach.image jj)
   refine ⟨k, (lTensor_eq_zero_iff_of_span _ u hspan).2 fun m hm ↦ ?_⟩
   exact tmul_one_eq_zero_of_map φ

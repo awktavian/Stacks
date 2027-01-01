@@ -103,7 +103,7 @@ public structure PullbackFunctor
 /-- Pullback of descent data along a commutative square of schemes. On underlying schemes this
 is base change along `f`; the gluing isomorphism is pulled back along the induced map of
 self-fibre products. -/
-@[stacks 023Y "part (1)", stacks 02VR "the pullback functor on descent data"]
+@[stacks 02VR "the pullback functor on descent data"]
 noncomputable def pullbackFunctor
     {S S' X X' : Scheme.{u}} (a : X ⟶ S) (a' : X' ⟶ S') (h : S' ⟶ S)
     (f : X' ⟶ X) (comm : f ≫ a = a' ≫ h) :
@@ -194,11 +194,11 @@ noncomputable def pullbackFunctor
               simpa only [DescentData.comp_hom] using hconj.symm }
         objIso := objIso
         sourceMap := srcMap
-        sourceMap_fst := by intros; simp [srcMap, pullback.lift_fst]
-        sourceMap_snd := by intros; simp [srcMap, pullback.lift_snd]
+        sourceMap_fst := by intros; simp [srcMap]
+        sourceMap_snd := by intros; simp [srcMap]
         targetMap := tgtMap
-        targetMap_fst := by intros; simp [tgtMap, pullback.lift_fst]
-        targetMap_snd := by intros; simp [tgtMap, pullback.lift_snd]
+        targetMap_fst := by intros; simp [tgtMap]
+        targetMap_snd := by intros; simp [tgtMap]
         gluing := by
           intro D
           have hs : srcMap D = pulledBackDatumSourceMap G

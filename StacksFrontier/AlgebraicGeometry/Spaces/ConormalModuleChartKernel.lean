@@ -93,7 +93,7 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  {X : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
+  {X : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
 
 /-! ### The unit of a first-order thickening is bijective on the sections over a chart -/
 
@@ -102,23 +102,23 @@ every object of the small étale site.**  It is an isomorphism of sheaves of mod
 `AlgebraicGeometry.Space.firstOrderConormalModuleIso`, and the two round-trip equations of an
 isomorphism are inverse functions on sections. -/
 theorem bijective_firstOrderConormalModuleIso_app
-    (hZ : IsFirstOrderThickening B S hS X Z.1) (U : (SmallEtale B S hS X.1)ᵒᵖ) :
+    (hZ : IsFirstOrderThickening B S hS X Z.val) (U : (SmallEtale B S hS X.obj)ᵒᵖ) :
     Function.Bijective ((firstOrderConormalModuleIso B S hS Z hZ).hom.val.app U) := by
   set e := firstOrderConormalModuleIso B S hS Z hZ
-  exact ⟨Function.LeftInverse.injective fun x =>
+  exact ⟨Function.LeftInverse.injective (g := e.inv.val.app U) fun x =>
     congrArg (fun f => f.val.app U x) e.hom_inv_id,
-    fun y => ⟨_, congrArg (fun f => f.val.app U y) e.inv_hom_id⟩⟩
+    fun y => ⟨e.inv.val.app U y, congrArg (fun f => f.val.app U y) e.inv_hom_id⟩⟩
 
 /-! ### The inclusion of the conormal module on a chart -/
 
 /-- **The sections of the defining ideal sheaf over an étale chart are the defining ideal at that
 chart**, as a range: the inclusion of the submodule is the inclusion of a subtype. -/
-theorem range_definingIdealSheaf_ι_app (U : (SmallEtale B S hS X.1)ᵒᵖ) :
+theorem range_definingIdealSheaf_ι_app (U : (SmallEtale B S hS X.obj)ᵒᵖ) :
     Set.range ((definingIdealSheaf B S hS X Z).ι.val.app U) =
       (definingIdealAt B S hS X Z U : Set ((structureRingSheaf B S hS X).obj.obj U)) := by
   refine Set.eq_of_subset_of_subset ?_ ?_
   · rintro y ⟨x, rfl⟩
-    exact x.2
+    exact x.property
   · intro y hy
     exact ⟨⟨y, hy⟩, rfl⟩
 
@@ -127,7 +127,7 @@ composed with the unit, is the inclusion of the defining ideal — read at a sec
 `AlgebraicGeometry.Space.firstOrderConormalModuleIso_hom_comp_firstOrderConormalModuleι` on the
 sections over one object of the site. -/
 theorem firstOrderConormalModuleι_app_firstOrderConormalModuleIso_app
-    (hZ : IsFirstOrderThickening B S hS X Z.1) (U : (SmallEtale B S hS X.1)ᵒᵖ)
+    (hZ : IsFirstOrderThickening B S hS X Z.val) (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (x : ((definingIdealSheaf B S hS X Z).toSheafOfModules).val.obj U) :
     (firstOrderConormalModuleι B S hS Z hZ).val.app U
         ((firstOrderConormalModuleIso B S hS Z hZ).hom.val.app U x) =
@@ -139,7 +139,7 @@ theorem firstOrderConormalModuleι_app_firstOrderConormalModuleIso_app
 sections over every étale chart.**  Composed with the unit it is the inclusion of a submodule of
 `𝒪_X`, which is injective on sections, and the unit is bijective on sections. -/
 theorem injective_firstOrderConormalModuleι_app
-    (hZ : IsFirstOrderThickening B S hS X Z.1) (U : (SmallEtale B S hS X.1)ᵒᵖ) :
+    (hZ : IsFirstOrderThickening B S hS X Z.val) (U : (SmallEtale B S hS X.obj)ᵒᵖ) :
     Function.Injective ((firstOrderConormalModuleι B S hS Z hZ).val.app U) := by
   intro a b hab
   obtain ⟨a', rfl⟩ := (bijective_firstOrderConormalModuleIso_app B S hS Z hZ U).2 a
@@ -154,7 +154,7 @@ the inclusion is the inclusion of the submodule
 `AlgebraicGeometry.Space.definingIdealSheaf`, whose sections are
 `AlgebraicGeometry.Space.definingIdealAt`. -/
 theorem range_firstOrderConormalModuleι_app
-    (hZ : IsFirstOrderThickening B S hS X Z.1) (U : (SmallEtale B S hS X.1)ᵒᵖ) :
+    (hZ : IsFirstOrderThickening B S hS X Z.val) (U : (SmallEtale B S hS X.obj)ᵒᵖ) :
     Set.range ((firstOrderConormalModuleι B S hS Z hZ).val.app U) =
       (definingIdealAt B S hS X Z U : Set ((structureRingSheaf B S hS X).obj.obj U)) := by
   rw [← range_definingIdealSheaf_ι_app B S hS Z U,
@@ -166,7 +166,7 @@ theorem range_firstOrderConormalModuleι_app
 exactly when it lies in the defining ideal of the thickening there.**  The membership form of
 `AlgebraicGeometry.Space.range_firstOrderConormalModuleι_app`. -/
 theorem mem_range_firstOrderConormalModuleι_app_iff
-    (hZ : IsFirstOrderThickening B S hS X Z.1) (U : (SmallEtale B S hS X.1)ᵒᵖ)
+    (hZ : IsFirstOrderThickening B S hS X Z.val) (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (y : (structureRingSheaf B S hS X).obj.obj U) :
     y ∈ Set.range ((firstOrderConormalModuleι B S hS Z hZ).val.app U) ↔
       y ∈ definingIdealAt B S hS X Z U := by
@@ -178,7 +178,7 @@ an étale chart lying in the defining ideal of the thickening is the value of ex
 of the conormal module there; this is the existence half, with uniqueness supplied by
 `AlgebraicGeometry.Space.injective_firstOrderConormalModuleι_app`. -/
 theorem exists_firstOrderConormalModuleι_app_eq
-    (hZ : IsFirstOrderThickening B S hS X Z.1) (U : (SmallEtale B S hS X.1)ᵒᵖ)
+    (hZ : IsFirstOrderThickening B S hS X Z.val) (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     {y : (structureRingSheaf B S hS X).obj.obj U} (hy : y ∈ definingIdealAt B S hS X Z U) :
     ∃! c, (firstOrderConormalModuleι B S hS Z hZ).val.app U c = y := by
   obtain ⟨c, hc⟩ := (mem_range_firstOrderConormalModuleι_app_iff B S hS Z hZ U y).2 hy
@@ -188,10 +188,10 @@ theorem exists_firstOrderConormalModuleι_app_eq
 /-! ### The comparison with the scheme-level conormal module -/
 
 /-- Membership in the defining ideal at a chart is vanishing of pullback to `Z ×_X V`. -/
-private theorem mem_definingIdealAt_iff_appTop_eq_zero (U : SmallEtale B S hS X.1)
+private theorem mem_definingIdealAt_iff_appTop_eq_zero (U : SmallEtale B S hS X.obj)
     (y : (structureRingSheaf B S hS X).obj.obj (op U)) :
     y ∈ definingIdealAt B S hS X Z (op U) ↔ (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
-      (Z.2.2.rep.snd U.1.hom)).op).hom y = 0 := by
+      (Z.property.2.rep.snd U.obj.hom)).op).hom y = 0 := by
   rw [definingIdealAt_eq_ker B S hS X Z U]
   exact RingHom.mem_ker
 
@@ -206,11 +206,11 @@ stated with as `RingHom.ker i.appTop.hom` for an affine ambient thickening.  Tog
 `AlgebraicGeometry.Space.injective_firstOrderConormalModuleι_app` this identifies the two
 conormal modules on a chart. -/
 theorem mem_range_firstOrderConormalModuleι_app_iff_appTop_eq_zero
-    (hZ : IsFirstOrderThickening B S hS X Z.1) (U : SmallEtale B S hS X.1)
+    (hZ : IsFirstOrderThickening B S hS X Z.val) (U : SmallEtale B S hS X.obj)
     (y : (structureRingSheaf B S hS X).obj.obj (op U)) :
     y ∈ Set.range ((firstOrderConormalModuleι B S hS Z hZ).val.app (op U)) ↔
       (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
-        (Z.2.2.rep.snd U.1.hom)).op).hom y = 0 := by
+        (Z.property.2.rep.snd U.obj.hom)).op).hom y = 0 := by
   exact (mem_range_firstOrderConormalModuleι_app_iff B S hS Z hZ (op U) y).trans
     (mem_definingIdealAt_iff_appTop_eq_zero B S hS Z U y)
 
@@ -223,10 +223,10 @@ exactly one section of the conormal module over `V`.
 This is the form in which a scheme-level conormal element is turned into a section of
 `AlgebraicGeometry.Space.conormalModule`. -/
 theorem existsUnique_firstOrderConormalModuleι_app_eq_of_mem_ker
-    (hZ : IsFirstOrderThickening B S hS X Z.1) (U : SmallEtale B S hS X.1)
+    (hZ : IsFirstOrderThickening B S hS X Z.val) (U : SmallEtale B S hS X.obj)
     {y : (structureRingSheaf B S hS X).obj.obj (op U)}
     (hy : (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
-      (Z.2.2.rep.snd U.1.hom)).op).hom y = 0) :
+      (Z.property.2.rep.snd U.obj.hom)).op).hom y = 0) :
     ∃! c, (firstOrderConormalModuleι B S hS Z hZ).val.app (op U) c = y := by
   exact exists_firstOrderConormalModuleι_app_eq B S hS Z hZ (op U)
     ((mem_definingIdealAt_iff_appTop_eq_zero B S hS Z U y).2 hy)

@@ -113,7 +113,7 @@ theorem comap_mkLinearMap_maximalIdeal_smul_top_le (n : N)
   obtain ⟨σ, hσ⟩ :=
     (IsLocalizedModule.eq_zero_iff T (LocalizedModule.mkLinearMap T (N ⧸ P))).mp hzero
   have hreg : IsSMulRegular (N ⧸ P) (σ : S) :=
-    isSMulRegular_iff_mem_nonZeroSMulDivisors.mpr σ.2
+    isSMulRegular_iff_mem_nonZeroSMulDivisors.mpr σ.property
   have hcancel : (σ : S) • P.mkQ n = (σ : S) • (0 : N ⧸ P) := by
     rw [smul_zero, ← Submonoid.smul_def]
     exact hσ

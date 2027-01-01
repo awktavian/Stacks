@@ -167,10 +167,10 @@ theorem isJointlySurjectiveOnObjects_lciFiniteHilbertToTarget
     (hFprops : RelativeFlatPresentation (F := F)) :
     IsJointlySurjectiveOnObjects B S hS
       (fun d : {n : ℕ // 0 < n} => (lciFiniteHilbertCategory (B := B) (S := S) (hS := hS)
-        (𝒳 := 𝒳) (𝒴 := 𝒴) (F := F) (d := d.1)).p)
+        (𝒳 := 𝒳) (𝒴 := 𝒴) (F := F) (d := d.val)).p)
       𝒴.toBasedCategory.p
       (fun d => (lciFiniteHilbertToTarget (B := B) (S := S) (hS := hS) (𝒳 := 𝒳) (𝒴 := 𝒴)
-        (F := F) (d := d.1)).toFunctor) := by
+        (F := F) (d := d.val)).toFunctor) := by
   intro U hU y hy
   obtain ⟨d, hd, P, hP, hPy⟩ := FiniteHilbert.exists_lciLocus_object_of_isFieldObject hF
     (fun V y hy G hG he => (hFprops V y hy G hG he).1)

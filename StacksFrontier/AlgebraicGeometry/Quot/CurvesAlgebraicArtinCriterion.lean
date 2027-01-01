@@ -124,8 +124,8 @@ theorem curvesFiberedCategory_isAlgebraicStack_of_artinInputs
         AlgebraicGeometry.IsFiniteTypePoint u →
         Deformation.Artin.IsVersalAt U ((curvesFiberedCategory B hZ).val.p ⋙ Over.post B.inclusion)
           u y hy →
-        ∃ V : U.left.Opens, u ∈ V.1 ∧
-          ∀ u' : U.left, u' ∈ V.1 →
+        ∃ V : U.left.Opens, u ∈ V.carrier ∧
+          ∀ u' : U.left, u' ∈ V.carrier →
             AlgebraicGeometry.IsFiniteTypePoint u' →
             Deformation.Artin.IsVersalAt U
               ((curvesFiberedCategory B hZ).val.p ⋙ Over.post B.inclusion) u' y hy) :

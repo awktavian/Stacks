@@ -67,10 +67,10 @@ public lemma isFiniteTypeLocallyConstant_of_cover {C : Type u} [Category.{v} C]
     IsFiniteTypeLocallyConstant R J F := by
   intro U
   refine ⟨Σ V : C, {g : V ⟶ U // (Sieve.pullback (hT.from U) (Sieve.ofArrows X f)).arrows g},
-    fun p => p.1, fun p => p.2.1,
+    fun p => p.1, fun p => p.2.val,
     sieve_ofArrows_arrows_mem J _ (J.pullback_stable (hT.from U) hf), fun p => ?_⟩
-  have h1 : (Sieve.ofArrows X f).arrows (p.2.1 ≫ hT.from U) := p.2.2
-  rw [hT.hom_ext (p.2.1 ≫ hT.from U) (hT.from p.1)] at h1
+  have h1 : (Sieve.ofArrows X f).arrows (p.2.val ≫ hT.from U) := p.2.property
+  rw [hT.hom_ext (p.2.val ≫ hT.from U) (hT.from p.1)] at h1
   obtain ⟨i, h, -⟩ := (Sieve.mem_ofArrows_iff _ _ _).mp h1
   obtain ⟨E, hE, ⟨c⟩⟩ := hc i
   exact ⟨E, hE, ⟨constantIsoOverPullbackOfMap J (ModuleCat.{w} R) h F E c⟩⟩

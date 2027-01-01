@@ -82,7 +82,7 @@ disjoint from `U`: the support of an ideal sheaf meets an affine open in the zer
 ideal there, and the zero locus of the unit ideal is empty. -/
 theorem Scheme.IdealSheafData.disjoint_support_of_forall_exists_ideal_eq_top
     {X : Scheme.{u}} (I : X.IdealSheafData) (U : X.Opens)
-    (h : ∀ x ∈ U, ∃ V : X.affineOpens, x ∈ V.1 ∧ I.ideal V = ⊤) :
+    (h : ∀ x ∈ U, ∃ V : X.affineOpens, x ∈ V.val ∧ I.ideal V = ⊤) :
     Disjoint (U : Set X) (I.support : Set X) := by
   rw [Set.disjoint_left]
   intro x hxU hxI
@@ -98,7 +98,7 @@ theorem Scheme.IdealSheafData.disjoint_support_of_forall_exists_ideal_eq_top
 point of the affine open lies in the zero locus of the zero ideal. -/
 theorem Scheme.IdealSheafData.subset_support_of_ideal_eq_bot {X : Scheme.{u}}
     (I : X.IdealSheafData) (U : X.affineOpens) (h : I.ideal U = ⊥) :
-    (U.1 : Set X) ⊆ (I.support : Set X) := by
+    (U.val : Set X) ⊆ (I.support : Set X) := by
   intro x hx
   refine (Scheme.IdealSheafData.mem_support_iff_of_mem (I := I) (U := U) hx).mpr ?_
   rw [h]
@@ -122,7 +122,7 @@ bounded below only by exhibiting one of them. -/
 theorem le_fittingIdealSheaf_of_le_minorIdeal
     (E : DerivedCategory X.Modules) (p k : ℤ) (J : X.IdealSheafData)
     (hJ : ∀ (U : X.affineOpens) (K : CochainComplex X.Modules ℤ)
-      (_ : Nonempty (DerivedCategory.Q.obj K ≅ E)) (M : FreeModel K U.1),
+      (_ : Nonempty (DerivedCategory.Q.obj K ≅ E)) (M : FreeModel K U.val),
       J.ideal U ≤ minorIdeal (M.matrix p) (M.toFreeData.minorSize p k).toNat) :
     J ≤ fittingIdealSheaf E p k :=
   Scheme.IdealSheafData.le_ofIdeals_iff.mpr fun U =>
@@ -138,10 +138,10 @@ One inclusion is `AlgebraicGeometry.ideal_fittingIdealSheaf_le`; the other is
 theorem ideal_fittingIdealSheaf_eq_minorIdeal
     (E : DerivedCategory X.Modules) (p k : ℤ) (J : X.IdealSheafData)
     (hJ : ∀ (U : X.affineOpens) (K : CochainComplex X.Modules ℤ)
-      (_ : Nonempty (DerivedCategory.Q.obj K ≅ E)) (M : FreeModel K U.1),
+      (_ : Nonempty (DerivedCategory.Q.obj K ≅ E)) (M : FreeModel K U.val),
       J.ideal U ≤ minorIdeal (M.matrix p) (M.toFreeData.minorSize p k).toNat)
     (U : X.affineOpens) (K : CochainComplex X.Modules ℤ)
-    (hK : Nonempty (DerivedCategory.Q.obj K ≅ E)) (M : FreeModel K U.1)
+    (hK : Nonempty (DerivedCategory.Q.obj K ≅ E)) (M : FreeModel K U.val)
     (hJU : minorIdeal (M.matrix p) (M.toFreeData.minorSize p k).toNat ≤ J.ideal U) :
     (fittingIdealSheaf E p k).ideal U =
       minorIdeal (M.matrix p) (M.toFreeData.minorSize p k).toNat :=
@@ -158,10 +158,10 @@ finitely generated. -/
 theorem isFiniteType_fittingIdealSheaf
     (E : DerivedCategory X.Modules) (p k : ℤ) (J : X.IdealSheafData)
     (hJ : ∀ (U : X.affineOpens) (K : CochainComplex X.Modules ℤ)
-      (_ : Nonempty (DerivedCategory.Q.obj K ≅ E)) (M : FreeModel K U.1),
+      (_ : Nonempty (DerivedCategory.Q.obj K ≅ E)) (M : FreeModel K U.val),
       J.ideal U ≤ minorIdeal (M.matrix p) (M.toFreeData.minorSize p k).toNat)
     (hJ' : ∀ U : X.affineOpens, ∃ (K : CochainComplex X.Modules ℤ)
-      (_ : Nonempty (DerivedCategory.Q.obj K ≅ E)) (M : FreeModel K U.1),
+      (_ : Nonempty (DerivedCategory.Q.obj K ≅ E)) (M : FreeModel K U.val),
       minorIdeal (M.matrix p) (M.toFreeData.minorSize p k).toNat ≤ J.ideal U) :
     (fittingIdealSheaf E p k).IsFiniteType := by
   intro U
@@ -179,9 +179,9 @@ the unit ideal on those affine opens too, and then its support avoids the open. 
 theorem disjoint_support_fittingIdealSheaf
     (E : DerivedCategory X.Modules) (p k : ℤ) (J : X.IdealSheafData)
     (hJ : ∀ (U : X.affineOpens) (K : CochainComplex X.Modules ℤ)
-      (_ : Nonempty (DerivedCategory.Q.obj K ≅ E)) (M : FreeModel K U.1),
+      (_ : Nonempty (DerivedCategory.Q.obj K ≅ E)) (M : FreeModel K U.val),
       J.ideal U ≤ minorIdeal (M.matrix p) (M.toFreeData.minorSize p k).toNat)
-    (U : X.Opens) (hU : ∀ x ∈ U, ∃ V : X.affineOpens, x ∈ V.1 ∧ J.ideal V = ⊤) :
+    (U : X.Opens) (hU : ∀ x ∈ U, ∃ V : X.affineOpens, x ∈ V.val ∧ J.ideal V = ⊤) :
     Disjoint (U : Set X) ((fittingIdealSheaf E p k).support : Set X) := by
   refine Scheme.IdealSheafData.disjoint_support_of_forall_exists_ideal_eq_top _ U fun x hx => ?_
   obtain ⟨V, hxV, hV⟩ := hU x hx
@@ -196,7 +196,7 @@ sheaf; only the inclusion `AlgebraicGeometry.ideal_fittingIdealSheaf_le` is need
 theorem ideal_fittingIdealSheaf_eq_bot_of_card_lt_minorSize
     (E : DerivedCategory X.Modules) (p k : ℤ) (U : X.affineOpens)
     (K : CochainComplex X.Modules ℤ) (hK : Nonempty (DerivedCategory.Q.obj K ≅ E))
-    (M : FreeModel K U.1)
+    (M : FreeModel K U.val)
     (h : (M.rank p : ℤ) < M.toFreeData.minorSize p k ∨
       (M.rank (p + 1) : ℤ) < M.toFreeData.minorSize p k) :
     (fittingIdealSheaf E p k).ideal U = ⊥ := by
@@ -216,11 +216,11 @@ index. -/
 theorem not_disjoint_support_fittingIdealSheaf_of_card_lt_minorSize
     (E : DerivedCategory X.Modules) (p k : ℤ) (U : X.affineOpens)
     (K : CochainComplex X.Modules ℤ) (hK : Nonempty (DerivedCategory.Q.obj K ≅ E))
-    (M : FreeModel K U.1)
+    (M : FreeModel K U.val)
     (h : (M.rank p : ℤ) < M.toFreeData.minorSize p k ∨
       (M.rank (p + 1) : ℤ) < M.toFreeData.minorSize p k)
-    (hne : (U.1 : Set X).Nonempty) :
-    ¬ Disjoint (U.1 : Set X) ((fittingIdealSheaf E p k).support : Set X) := by
+    (hne : (U.val : Set X).Nonempty) :
+    ¬ Disjoint (U.val : Set X) ((fittingIdealSheaf E p k).support : Set X) := by
   intro hdisj
   obtain ⟨x, hx⟩ := hne
   exact Set.disjoint_left.mp hdisj hx

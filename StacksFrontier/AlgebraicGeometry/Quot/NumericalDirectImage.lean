@@ -78,6 +78,15 @@ the canonical pseudofunctoriality datum `AlgebraicGeometry.Space.modulePushforwa
 * [Stacks Project, Tag 08KB](https://stacks.math.columbia.edu/tag/08KB)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory
@@ -87,7 +96,6 @@ universe u v
 namespace AlgebraicGeometry.Space
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 5000] CategoryTheory.IsGrothendieckAbelian.enoughInjectives
 attribute [local instance] isGrothendieckAbelian_modules
 
@@ -103,9 +111,9 @@ abbrev testSpace : AlgebraicSpaces B S hS := (schemeSpaceFunctor B S hS).obj A.T
 /-- The object `E_{i,T} ⊗^𝐋_{𝒪_{X_T}} 𝓕` of `D(𝒪_{X_T})`: the derived tensor product of the derived
 pullback of `E_i` along the projection `X_T ⟶ X` with the module `𝓕` placed in degree `0`. -/
 def numericalTensor (i : N.I) :
-    DerivedCategory (Modules.{u, u} B S hS (D.space A.T).1 (D.space A.T).2) :=
+    DerivedCategory (Modules.{u, u} B S hS (D.space A.T).obj (D.space A.T).property) :=
   ((Stacks.SheafOfModules.derivedTensorProductFunctor
-      (smallEtaleRingedSite B S hS (D.space A.T).1 (D.space A.T).2)).obj
+      (smallEtaleRingedSite B S hS (D.space A.T).obj (D.space A.T).property)).obj
     ((smallEtaleDerivedModulePullback B S hS (baseChangeProjection D.f A.T)).obj (N.E i))).obj
     ((DerivedCategory.singleFunctor _ 0).obj A.F)
 
@@ -114,20 +122,20 @@ def numericalTensor (i : N.I) :
 the base change and `E_{i,T}` the derived pullback of `E_i` to `X_T`. -/
 @[stacks 0DNC "the object `K_i = Rf_{T,*}(E_{i,T} ⊗^𝐋 𝓕)` of `D(𝒪_T)`"]
 def numericalDirectImage (i : N.I) :
-    DerivedCategory (Modules.{u, u} B S hS (testSpace A).1 (testSpace A).2) :=
+    DerivedCategory (Modules.{u, u} B S hS (testSpace A).obj (testSpace A).property) :=
   (Stacks.DerivedFunctor.totalRightDerived (modulePushforward B S hS (D.projection A.T))).obj
     (N.numericalTensor A i)
 
 /-- The function `χ_i : |T| → ℤ` whose value at a point `t` of `T` is the Euler characteristic
 `χ(K_i ⊗^𝐋 κ(t)) = ∑ (-1)^n dim H^n(K_i ⊗^𝐋 κ(t))` of the derived fibre of `K_i` at `t`. -/
 @[stacks 0DNC "the function `χ_i : |T| → ℤ`, `t ↦ χ(K_i ⊗^𝐋 κ(t))`"]
-def numericalEuler (i : N.I) : points B S hS (testSpace A).1 → ℤ :=
+def numericalEuler (i : N.I) : points B S hS (testSpace A).obj → ℤ :=
   derivedFibreEuler (testSpace A) (N.numericalDirectImage A i)
 
 /-- An object `(T, 𝓕)` of `Coh_{X/B}` has the numerical invariants `P` when `χ_i(t) = P(i)` for
 every `i ∈ I` and every point `t` of `T`. -/
 def HasNumericalInvariants : Prop :=
-  ∀ (i : N.I) (t : points B S hS (testSpace A).1), N.numericalEuler A i t = N.P i
+  ∀ (i : N.I) (t : points B S hS (testSpace A).obj), N.numericalEuler A i t = N.P i
 
 /-- The substack `Coh^P_{X/B} ⊆ Coh_{X/B}`: the full subcategory of `Coh_{X/B}` on the objects
 `(T, 𝓕)` with `χ_i(t) = P(i)` for all `i ∈ I` and all `t ∈ |T|`. -/
@@ -138,7 +146,7 @@ abbrev numericalSubstack : Type (u + 1) :=
   ObjectProperty.FullSubcategory N.HasNumericalInvariants
 
 /-- The value `χ_i(t)` is the derived-fibre Euler characteristic of `K_i` at `t`. -/
-theorem numericalEuler_apply (i : N.I) (t : points B S hS (testSpace A).1) :
+theorem numericalEuler_apply (i : N.I) (t : points B S hS (testSpace A).obj) :
     N.numericalEuler A i t = derivedFibreEuler (testSpace A) (N.numericalDirectImage A i) t :=
   rfl
 
@@ -146,25 +154,25 @@ theorem numericalEuler_apply (i : N.I) (t : points B S hS (testSpace A).1) :
 and every point `t` of `T`. -/
 theorem hasNumericalInvariants_iff :
     N.HasNumericalInvariants A ↔
-      ∀ (i : N.I) (t : points B S hS (testSpace A).1), N.numericalEuler A i t = N.P i :=
+      ∀ (i : N.I) (t : points B S hS (testSpace A).obj), N.numericalEuler A i t = N.P i :=
   Iff.rfl
 
 /-- The objects `K_i` of the restricted standing data are those of the original data. -/
 @[simp]
 theorem numericalDirectImage_restrict (J : Set N.I) (i : J) :
-    (N.restrict J).numericalDirectImage A i = N.numericalDirectImage A i.1 :=
+    (N.restrict J).numericalDirectImage A i = N.numericalDirectImage A i.val :=
   rfl
 
 /-- The functions `χ_i` of the restricted standing data are those of the original data. -/
 @[simp]
 theorem numericalEuler_restrict (J : Set N.I) (i : J) :
-    (N.restrict J).numericalEuler A i = N.numericalEuler A i.1 :=
+    (N.restrict J).numericalEuler A i = N.numericalEuler A i.val :=
   rfl
 
 /-- An object of `Coh^P_{X/B}` lies in `Coh^{P|_J}_{X/B}` for every subset `J` of the index set. -/
 theorem hasNumericalInvariants_restrict {A : CoherentObject D} (h : N.HasNumericalInvariants A)
     (J : Set N.I) : (N.restrict J).HasNumericalInvariants A :=
-  fun i t => h i.1 t
+  fun i t => h i.val t
 
 /-- `Coh^P_{X/B}` is the intersection of the `Coh^{P|_J}_{X/B}` over the finite subsets `J` of the
 index set. -/

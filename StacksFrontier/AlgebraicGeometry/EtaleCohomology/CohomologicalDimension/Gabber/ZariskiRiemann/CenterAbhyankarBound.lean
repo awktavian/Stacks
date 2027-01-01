@@ -136,7 +136,7 @@ theorem closure_range_residueFieldMap_pullback_eq_top {X Y : Scheme.{u}} {R : Co
   intro c _
   have hc : ρ.hom c = c := by rw [hρ1]; rfl
   rw [← hc]
-  exact (r.hom ((residueFieldCongr hpt.symm).hom.hom c)).2
+  exact (r.hom ((residueFieldCongr hpt.symm).hom.hom c)).property
 
 /-- **Over a field, the map `Ω ⟶ κ(p)` to the residue field of the point of `Spec Ω` is
 surjective.** -/
@@ -148,7 +148,7 @@ theorem surjective_ΓSpecIso_inv_comp_Γevaluation (Ω : Type u) [Field Ω]
     inferInstanceAs (Subsingleton (PrimeSpectrum Ω))
   intro c
   obtain ⟨s, rfl⟩ := IsLocalRing.residue_surjective c
-  obtain ⟨U, hpU, s', rfl⟩ := TopCat.Presheaf.germ_exist _ s
+  obtain ⟨U, hpU, s', rfl⟩ := TopCat.Presheaf.exists_germ_eq _ s
   have hU : U = ⊤ := by
     rw [eq_top_iff]
     intro q _
@@ -194,8 +194,8 @@ theorem trdeg_le_of_adjoin_range_eq_top {k K₁ Ω E : Type u} [Field k] [Field 
     have hle : A₁ ≤ S := by
       rw [hA₁, Algebra.adjoin_le_iff]
       rintro _ ⟨i, rfl⟩
-      exact IntermediateField.subset_adjoin Ω T ⟨i, i.2, rfl⟩
-    exact fun c => hle c.2
+      exact IntermediateField.subset_adjoin Ω T ⟨i, i.property, rfl⟩
+    exact fun c => hle c.property
   let φ : A₁ →+* F := (ι.comp A₁.val.toRingHom).codRestrict F fun c => hA c
   have hφ : Function.Injective φ := by
     intro c d hcd

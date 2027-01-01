@@ -123,7 +123,7 @@ theorem isFiniteTypeLocallyConstantModuleSheaf_etaleModuleRestriction_of_subset_
   let f := pullback.snd i W.ι
   let g := pullback.fst i W.ι
   have hsurj : Function.Surjective f.base := fun w =>
-    show w ∈ Set.range f by rw [Scheme.Pullback.range_snd]; exact hW w.2
+    show w ∈ Set.range f by rw [Scheme.Pullback.range_snd]; exact hW w.property
   have : IsClosedImmersion f := IsClosedImmersion.of_isPreimmersion f (by
     rw [Set.range_eq_univ.2 hsurj]
     exact isClosed_univ)
@@ -152,7 +152,7 @@ theorem exists_isOpen_isFiniteTypeLocallyConstantModuleSheaf_etaleModuleRestrict
         ((etaleModuleRestriction.{u, r} Λ W.ι).obj F) := by
   let B := BigEtaleSite.containing X
   let hX : B.Contains X := BigEtaleSite.contains_containing X
-  obtain ⟨U, hU⟩ : ∃ U : X.affineOpens, x ∈ (U.1 : Set X) :=
+  obtain ⟨U, hU⟩ : ∃ U : X.affineOpens, x ∈ (U.val : Set X) :=
     TopologicalSpace.Opens.mem_iSup.mp (by rw [iSup_affineOpens_eq_top X]; trivial)
   obtain ⟨st, hst⟩ := hF U
   obtain ⟨k, hk⟩ : ∃ k : Fin st.n, x ∈ Set.range (B.inclusion.map (st.inclusion k)).base :=

@@ -92,7 +92,7 @@ def blowupKClass (α : VectorBundleKZero X.obj.left) : VectorBundleKZero (blowup
 
 /-- An invertible module on a scheme is finite locally free. -/
 private theorem isFiniteLocallyFree_of_isInvertible_scheme {T : Scheme.{u}} (L : T.Modules)
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible T.presheaf T.ringCatSheaf.2 L) :
+    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible T.presheaf T.ringCatSheaf.property L) :
     AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u} L :=
   @Stacks.StalkFreeBridge.isFiniteLocallyFree_of_finiteLocallyFree _ _
     (@Stacks.Divisors.isFiniteLocallyFree_of_isInvertible _ _ hL)

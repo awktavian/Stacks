@@ -109,7 +109,7 @@ theorem baseChangeFamily_apply_eq_baseChangeCyclePullbackSquare (f : X ⟶ S)
     (baseChangeFamily f g r α t : AlgebraicCycle ((pullback.snd f g).fiber t) ℤ) x =
       (baseChangeCyclePullbackSquare (residueFieldBaseChangeSituation g t)
           (f.fiberToSpecResidueField (g t))
-          (isPullback_restrictedFiberMap_baseChange f g t) (r : ℤ) (α (g t))).1 x := by
+          (isPullback_restrictedFiberMap_baseChange f g t) (r : ℤ) (α (g t))).val x := by
   rw [baseChangeCyclePullbackSquare_apply, baseChangeFamily_apply]
   rfl
 

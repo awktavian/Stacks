@@ -327,10 +327,10 @@ theorem representedPushforwardSquare_comp {X Y Z : BigFppfOver B S hS} (p : Y �
       (representedPushforwardSquare q ≫ₕ representedPushforwardSquare p).whiskerTop
         (spacesEtaleSheafPushforwardComp B S hS ((schemeSpaceFunctor B S hS).map q)
           ((schemeSpaceFunctor B S hS).map p)).hom := by
-  refine TwoSquare.ext _ _ fun M => ?_
+  refine NatTrans.ext (funext fun M => ?_)
   apply ObjectProperty.hom_ext
   refine NatTrans.ext (funext fun U => ?_)
-  show M.obj.map ((representedChartBaseChangeIso (q ≫ p)).hom.app U.unop).op ≫
+  change M.obj.map ((representedChartBaseChangeIso (q ≫ p)).hom.app U.unop).op ≫
       M.obj.map ((representedSchemeChartFunctor Z).map
         ((smallEtaleBaseChange_compIso (associatedBigEtaleSite B) _ _ _ q.left p.left).val.hom.app
           U.unop)).op =
@@ -355,10 +355,10 @@ theorem representedPushforwardSquare_id (X : BigFppfOver B S hS) :
           (representedSchemeTopology B S hS X)).hom) =
       (TwoSquare.hId (representedRestriction X (Type (u + 1)))).whiskerTop
         (spacesEtaleSheafPushforwardId B S hS ((schemeSpaceFunctor B S hS).obj X)).hom := by
-  refine TwoSquare.ext _ _ fun M => ?_
+  refine NatTrans.ext (funext fun M => ?_)
   apply ObjectProperty.hom_ext
   refine NatTrans.ext (funext fun U => ?_)
-  show M.obj.map ((representedChartBaseChangeIso (𝟙 X)).hom.app U.unop).op ≫
+  change M.obj.map ((representedChartBaseChangeIso (𝟙 X)).hom.app U.unop).op ≫
       M.obj.map ((representedSchemeChartFunctor X).map
         ((smallEtaleBaseChange_idIso (associatedBigEtaleSite B) X.left).inv.app U.unop)).op =
     M.obj.map ((spacesBaseChange_id B S hS (yonedaSpace B S hS X)).inv.app
@@ -415,7 +415,7 @@ theorem properSurjectivePrestackOverSchemes_of_fullyFaithful
     ProperSurjectivePrestackOverSchemes B S hS := by
   intro V W m hprop hsurj
   rw [Pseudofunctor.IsPrestackFor_generate_iff, Pseudofunctor.isPrestackFor_ofArrows_iff]
-  show Nonempty ((spacesEtalePseudofunctor B S hS).toDescentData
+  change Nonempty ((spacesEtalePseudofunctor B S hS).toDescentData
     (fun _ : Unit ↦ (schemeSpaceFunctor B S hS).map m)).FullyFaithful
   let g : Unit → (W ⟶ V) := fun _ ↦ m
   -- the scheme case

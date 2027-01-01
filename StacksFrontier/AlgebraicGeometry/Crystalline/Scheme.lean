@@ -153,7 +153,7 @@ public def restrict {O : Sheaf J CommRingCat.{w}}
     {U V : Cᵒᵖ} (f : U ⟶ V) : sectionIdeal O I U → sectionIdeal O I V :=
   fun x ↦ ⟨O.obj.map f x, by
     change O.obj.map f x ∈ I.obj V
-    exact I.toSubmodule.map_mem f x.2⟩
+    exact I.toSubmodule.map_mem f x.property⟩
 
 /-- Restriction in the objectwise ideal has the expected underlying ring section. -/
 @[simp]
@@ -178,7 +178,7 @@ public def dpow {O : Sheaf J CommRingCat.{w}}
     (gamma : DividedPowerStructure O I) (n : ℕ) (hn : n ≠ 0) (U : Cᵒᵖ) :
     sectionIdeal O I U → sectionIdeal O I U :=
   fun x ↦ ⟨(gamma.dividedPowers U).dpow n x,
-    (gamma.dividedPowers U).dpow_mem hn x.2⟩
+    (gamma.dividedPowers U).dpow_mem hn x.property⟩
 
 /-- The ideal-valued divided power operation has the expected underlying section. -/
 @[simp]
@@ -197,7 +197,7 @@ public theorem restrict_dpow {O : Sheaf J CommRingCat.{w}}
     {U V : Cᵒᵖ} (f : U ⟶ V) (x : sectionIdeal O I U) :
     restrict I f (gamma.dpow n hn U x) =
       gamma.dpow n hn V (restrict I f x) :=
-  Subtype.ext ((gamma.naturality f).map_dpow x.2)
+  Subtype.ext ((gamma.naturality f).map_dpow x.property)
 
 /-- Two divided power structures on an ideal sheaf are equal if their structures on all rings of
 sections are equal. -/
@@ -300,17 +300,14 @@ public instance : Category.{u} DividedPowerScheme where
   Hom := Hom
   id X :=
     { hom := 𝟙 X.scheme
-      compatible U := by
-        convert (DividedPowers.DPMorphism.id
-          (X.dividedPowers.dividedPowers (op U))).isDPMorphism using 1
-        rfl }
+      compatible U :=
+        (DividedPowers.DPMorphism.id (X.dividedPowers.dividedPowers (op U))).isDPMorphism }
   comp {X Y Z} f g :=
     { hom := f.hom ≫ g.hom
-      compatible U := by
-        convert (DividedPowers.IsDPMorphism.comp
+      compatible U :=
+        DividedPowers.IsDPMorphism.comp
           (X.dividedPowers.dividedPowers (op (f.hom ⁻¹ᵁ g.hom ⁻¹ᵁ U)))
-          (f.compatible (g.hom ⁻¹ᵁ U)) (g.compatible U)) using 1
-        rfl }
+          (f.compatible (g.hom ⁻¹ᵁ U)) (g.compatible U) }
   id_comp f := by cases f; rfl
   comp_id f := by cases f; rfl
   assoc f g h := by cases f; cases g; cases h; rfl

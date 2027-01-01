@@ -61,7 +61,7 @@ attribute [local instance] HasDerivedCategory.standard
 
 variable (k : Type u) [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f]
   (d : ℕ) (hdim : topologicalKrullDim X = (d : WithBot ℕ∞)) (hd : 1 ≤ d) (L : X.Modules)
-  [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+  [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
   (hL : Scheme.Modules.IsAmple X L)
 
 include hdim hd hL in
@@ -71,7 +71,7 @@ deg_𝓛(X)/d!` is positive and `P` has degree `< d`; that polynomial has degree
 leading coefficient `a`, so it tends to `+∞`. -/
 public theorem tendsto_finrank_globalSectionsOverField_atTop :
     Tendsto (fun n : ℕ => Module.finrank k
-      (globalSectionsOverField k f (tensorPower X.presheaf X.ringCatSheaf.2 L (n : ℤ))))
+      (globalSectionsOverField k f (tensorPower X.presheaf X.ringCatSheaf.property L (n : ℤ))))
       atTop atTop := by
   obtain ⟨hpos, P, hdeg, heq⟩ := asymptotic_riemann_roch k f d hdim L hL
   set a : ℚ := (degreeWithRespectTo k f (𝟙 X) d hdim L hL : ℚ) / (d.factorial : ℚ) with ha
@@ -93,7 +93,7 @@ public theorem tendsto_finrank_globalSectionsOverField_atTop :
     hQtendsto.comp tendsto_natCast_atTop_atTop
   have hRat : Tendsto (fun n : ℕ => (Module.finrank k
       (globalSectionsOverField k f
-        (tensorPower X.presheaf X.ringCatSheaf.2 L (n : ℤ))) : ℚ)) atTop atTop := by
+        (tensorPower X.presheaf X.ringCatSheaf.property L (n : ℤ))) : ℚ)) atTop atTop := by
     refine hNat.congr' (heq.mono fun n hn => ?_)
     simp only [hn, hQ, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C,
       Polynomial.eval_pow, Polynomial.eval_X]
@@ -106,7 +106,7 @@ include hdim hd hL in
 bound `c` the dimension of `Γ(X, 𝓛^{⊗ n})` exceeds `c` from some degree on. -/
 public theorem exists_forall_le_finrank_globalSectionsOverField (c : ℕ) :
     ∃ n₀ : ℕ, ∀ n : ℕ, n₀ ≤ n → c ≤ Module.finrank k
-      (globalSectionsOverField k f (tensorPower X.presheaf X.ringCatSheaf.2 L (n : ℤ))) :=
+      (globalSectionsOverField k f (tensorPower X.presheaf X.ringCatSheaf.property L (n : ℤ))) :=
   eventually_atTop.mp
     ((tendsto_finrank_globalSectionsOverField_atTop k f d hdim hd L hL).eventually_ge_atTop c)
 

@@ -63,7 +63,8 @@ factors: the expanded statement, written out, is not accepted at the default bud
 of its factors in isolation is.
 
 The cost does not come from the expansion mixing the two spellings `(F ⋙ G).obj M` and
-`F.obj (G.obj M)` of one object inside a single composite: at these inverse images the two spellings of an object are
+`F.obj (G.obj M)` of one object inside a single composite: at these inverse images the two spellings
+of an object are
 `rfl` and instant, so is a composition one of whose ends carries each, and so is transporting an
 equation of morphisms across them.  What is not free is *declaring* the expanded type.  A
 consumer that needs the three factors separately gets them by composing this lemma with
@@ -124,7 +125,7 @@ variable {W Y Y' Y'' : AlgebraicSpaces B S hS}
 
 /-- The associativity coherence of the composition comparison, at a module. -/
 theorem modulePullbackCompIso_assoc_app (a : W ⟶ Y) (b : Y ⟶ Y') (c : Y' ⟶ Y'')
-    (M : Modules.{u, u} B S hS Y''.1 Y''.2) :
+    (M : Modules.{u, u} B S hS Y''.obj Y''.property) :
     (modulePullbackCompIso B S hS a b).hom.app ((modulePullback B S hS c).obj M) ≫
         (modulePullbackCompIso B S hS (a ≫ b) c).hom.app M =
       (modulePullback B S hS a).map ((modulePullbackCompIso B S hS b c).hom.app M) ≫
@@ -135,7 +136,7 @@ theorem modulePullbackCompIso_assoc_app (a : W ⟶ Y) (b : Y ⟶ Y') (c : Y' ⟶
 
 /-- The associativity coherence of the composition comparison, inverted, at a module. -/
 theorem modulePullbackCompIso_assoc_inv_app (a : W ⟶ Y) (b : Y ⟶ Y') (c : Y' ⟶ Y'')
-    (M : Modules.{u, u} B S hS Y''.1 Y''.2) :
+    (M : Modules.{u, u} B S hS Y''.obj Y''.property) :
     (modulePullbackCompIso B S hS (a ≫ b) c).inv.app M ≫
         (modulePullbackCompIso B S hS a b).inv.app ((modulePullback B S hS c).obj M) =
       (modulePullbackCompIso B S hS a (b ≫ c)).inv.app M ≫
@@ -147,7 +148,7 @@ theorem modulePullbackCompIso_assoc_inv_app (a : W ⟶ Y) (b : Y ⟶ Y') (c : Y'
 /-- The associativity coherence of the composition comparison, with the two comparisons along
 the outer morphism inverted, at a module. -/
 theorem modulePullbackCompIso_inv_comp_map_hom_app (a : W ⟶ Y) (b : Y ⟶ Y') (c : Y' ⟶ Y'')
-    (M : Modules.{u, u} B S hS Y''.1 Y''.2) :
+    (M : Modules.{u, u} B S hS Y''.obj Y''.property) :
     (modulePullbackCompIso B S hS a b).inv.app ((modulePullback B S hS c).obj M) ≫
         (modulePullback B S hS a).map ((modulePullbackCompIso B S hS b c).hom.app M) =
       (modulePullbackCompIso B S hS (a ≫ b) c).hom.app M ≫
@@ -166,7 +167,7 @@ it is the form in which the inverse comparison standing at the head of a composi
 `AlgebraicGeometry.Space.chartCompositeDifferentialsAssociatedIso` has — is moved to the
 outside. -/
 theorem modulePullbackCompIso_map_inv_comp_hom_app (a : W ⟶ Y) (b : Y ⟶ Y') (c : Y' ⟶ Y'')
-    (M : Modules.{u, u} B S hS Y''.1 Y''.2) :
+    (M : Modules.{u, u} B S hS Y''.obj Y''.property) :
     (modulePullback B S hS a).map ((modulePullbackCompIso B S hS b c).inv.app M) ≫
         (modulePullbackCompIso B S hS a b).hom.app ((modulePullback B S hS c).obj M) =
       (modulePullbackCompIso B S hS a (b ≫ c)).hom.app M ≫
@@ -188,7 +189,7 @@ the comparison along an equality of its outer morphism; it is stated with the tw
 written as `CategoryTheory.eqToHom` of the equalities of inverse-image functors they come from,
 which is the shape a consumer comparing two charts of one algebraic space meets. -/
 theorem modulePullbackCompIso_map_hom_app_comp_eqToHom (μ : W ⟶ Y) (χ : Y ⟶ Y') (χ' : W ⟶ Y')
-    (hμ : μ ≫ χ = χ') (aa : Y' ⟶ Y'') (M : Modules.{u, u} B S hS Y''.1 Y''.2) :
+    (hμ : μ ≫ χ = χ') (aa : Y' ⟶ Y'') (M : Modules.{u, u} B S hS Y''.obj Y''.property) :
     (modulePullback B S hS μ).map ((modulePullbackCompIso B S hS χ aa).hom.app M) ≫
         (modulePullbackCompIso B S hS μ (χ ≫ aa)).hom.app M ≫
           eqToHom (congrArg (fun g : W ⟶ Y'' => (modulePullback B S hS g).obj M)
@@ -258,26 +259,26 @@ end Coherence
 variable {X X' X'' : AlgebraicSpaces B S hS}
 
 /-- The square comparison of `AlgebraicGeometry.Space.conormalPullbackCompIso`, written out. -/
-theorem conormalPullbackCompIso_hom (Z : ClosedSubspaces B S hS X.1)
-    (Z' : ClosedSubspaces B S hS X'.1) (g : X ⟶ X')
-    (f : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS))
+theorem conormalPullbackCompIso_hom (Z : ClosedSubspaces B S hS X.obj)
+    (Z' : ClosedSubspaces B S hS X'.obj) (g : X ⟶ X')
+    (f : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS))
     (hsq : subspaceInclusion B S hS X Z ≫ g = f ≫ subspaceInclusion B S hS X' Z') :
     (conormalPullbackCompIso B S hS Z Z' g f hsq).hom =
       (modulePullbackCompIso B S hS f (subspaceInclusion B S hS X' Z')).hom ≫
         eqToHom (congrArg
-          (fun h : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶ X' ↦
+          (fun h : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶ X' ↦
             modulePullback B S hS h) hsq.symm) ≫
         (modulePullbackCompIso B S hS (subspaceInclusion B S hS X Z) g).inv := by
   rw [conormalPullbackCompIso]
   simp only [Iso.trans_hom, Iso.symm_hom, eqToIso.hom]
 
-variable (Z : ClosedSubspaces B S hS X.1) (Z' : ClosedSubspaces B S hS X'.1)
-    (Z'' : ClosedSubspaces B S hS X''.1) (g : X ⟶ X') (g' : X' ⟶ X'')
-    (f : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS))
-    (f' : (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z''.1.toFunctor, Z''.2.1⟩ : AlgebraicSpaces B S hS))
+variable (Z : ClosedSubspaces B S hS X.obj) (Z' : ClosedSubspaces B S hS X'.obj)
+    (Z'' : ClosedSubspaces B S hS X''.obj) (g : X ⟶ X') (g' : X' ⟶ X'')
+    (f : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS))
+    (f' : (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z''.val.toFunctor, Z''.property.1⟩ : AlgebraicSpaces B S hS))
     (hsq : subspaceInclusion B S hS X Z ≫ g = f ≫ subspaceInclusion B S hS X' Z')
     (hsq' : subspaceInclusion B S hS X' Z' ≫ g' = f' ≫ subspaceInclusion B S hS X'' Z'')
     (hsq'' : subspaceInclusion B S hS X Z ≫ g ≫ g' =
@@ -320,7 +321,7 @@ of the two lower edges, is the pasted composite of the comparisons of the two sq
 
 The pasted composite is left as a single natural transformation evaluated at `M`; see the
 implementation notes of this file for why it is not expanded into its three factors here. -/
-theorem conormalPullbackCompIso_paste_app (M : Modules.{u, u} B S hS X''.1 X''.2) :
+theorem conormalPullbackCompIso_paste_app (M : Modules.{u, u} B S hS X''.obj X''.property) :
     (conormalPullbackCompIso B S hS Z Z'' (g ≫ g') (f ≫ f') hsq'').hom.app M ≫
         (modulePullback B S hS (subspaceInclusion B S hS X Z)).map
           ((modulePullbackCompIso B S hS g g').inv.app M) =

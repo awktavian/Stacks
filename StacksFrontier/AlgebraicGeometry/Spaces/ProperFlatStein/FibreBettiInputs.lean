@@ -44,13 +44,16 @@ degree-zero cohomology of `Rq_* 𝒪` over an affine object `T` is `Γ(T, 𝒪)`
 * [Stacks Project, Tag 0E0S](https://stacks.math.columbia.edu/tag/0E0S)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
 universe u
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 namespace AlgebraicGeometry.Space.ProperFlatStein
 
@@ -68,7 +71,7 @@ instance isAffine_residueFieldSiteObj (U : BigFppfOver B S hS)
 abbrev baseChangeSectionsHomology {U : BigFppfOver B S hS} {X : AlgebraicSpaces B S hS}
     (f : X ⟶ schemeSpace U) {T : BigFppfOver B S hS}
     [IsAffine ((BigFppfOver.toScheme B S hS).obj T)] (t : T ⟶ U)
-    (F : Modules.{u, u} B S hS X.1 X.2) (i : ℤ) :
+    (F : Modules.{u, u} B S hS X.obj X.property) (i : ℤ) :
     ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj T, ⊤) :=
   (@DerivedCategory.homologyFunctor (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj T, ⊤))
       _ _ (HasDerivedCategory.standard _) i).obj
@@ -81,7 +84,7 @@ abbrev baseChangeSectionsHomology {U : BigFppfOver B S hS} {X : AlgebraicSpaces 
 `AlgebraicGeometry.Space.fibreBetti`. -/
 def fibreBettiFunction {U : BigFppfOver B S hS} {X : AlgebraicSpaces B S hS}
     (f : X ⟶ schemeSpace U)
-    (F : Modules.{u, u} B S hS X.1 X.2) (i : ℤ) :
+    (F : Modules.{u, u} B S hS X.obj X.property) (i : ℤ) :
     (BigFppfOver.toScheme B S hS).obj U → ℕ :=
   fun y => Module.finrank Γ((BigFppfOver.toScheme B S hS).obj (residueFieldSiteObj B S hS U y), ⊤)
     (baseChangeSectionsHomology f (residueFieldSiteHom B S hS U y) F i)
@@ -93,8 +96,8 @@ def FibreBettiBaseChangeInput : Prop :=
   ∀ {U : BigFppfOver B S hS} {X : AlgebraicSpaces B S hS}
     (f : X ⟶ ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩),
     IsProper B S hS f.hom → IsFinitePresentation B S hS f.hom →
-    ∀ (F : Modules.{u, u} B S hS X.1 X.2), F.IsFinitePresentation →
-    IsFlatOver B S hS X.2 f.hom F → ∀ {U' : BigFppfOver B S hS} (g : U' ⟶ U) (i : ℤ),
+    ∀ (F : Modules.{u, u} B S hS X.obj X.property), F.IsFinitePresentation →
+    IsFlatOver B S hS X.property f.hom F → ∀ {U' : BigFppfOver B S hS} (g : U' ⟶ U) (i : ℤ),
       fibreBettiFunction (pullback.snd f (representedSpaceMap B S hS g))
           ((modulePullback B S hS (pullback.fst f (representedSpaceMap B S hS g))).obj F) i =
         fibreBettiFunction f F i ∘ ((BigFppfOver.toScheme B S hS).map g).base
@@ -107,8 +110,8 @@ def UpperSemicontinuousFibreBettiInput : Prop :=
   ∀ {U : BigFppfOver B S hS} {X : AlgebraicSpaces B S hS}
     (f : X ⟶ ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩),
     IsProper B S hS f.hom → IsFinitePresentation B S hS f.hom →
-    ∀ (F : Modules.{u, u} B S hS X.1 X.2), F.IsFinitePresentation →
-    IsFlatOver B S hS X.2 f.hom F → ∀ i : ℤ, UpperSemicontinuous (fibreBettiFunction f F i)
+    ∀ (F : Modules.{u, u} B S hS X.obj X.property), F.IsFinitePresentation →
+    IsFlatOver B S hS X.property f.hom F → ∀ i : ℤ, UpperSemicontinuous (fibreBettiFunction f F i)
 
 variable (B S hS) in
 /-- **Stacks 0E0S**, the statement of
@@ -118,13 +121,13 @@ is an isomorphism, also after any base change. -/
 def StructureSharpOfGeometricFibresInput : Prop :=
   ∀ {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y),
     IsProper B S hS f.hom → IsFlat B S hS f.hom → IsFinitePresentation B S hS f.hom →
-    (∀ y : GeometricPoint B S hS Y.1,
-      HasEtaleLocalProperty B (Spec (.of y.1.carrier)) y.1.contained
-        (fibreOverFieldValuedPoint B S hS f.hom y.1)
+    (∀ y : GeometricPoint B S hS Y.obj,
+      HasEtaleLocalProperty B (Spec (.of y.val.carrier)) y.val.contained
+        (fibreOverFieldValuedPoint B S hS f.hom y.val)
         (fun T : Scheme.{u} => _root_.AlgebraicGeometry.IsReduced T)) →
-    (∀ y : GeometricPoint B S hS Y.1,
-      ConnectedPoints B (Spec (.of y.1.carrier)) y.1.contained
-        (fibreOverFieldValuedPoint B S hS f.hom y.1)) →
+    (∀ y : GeometricPoint B S hS Y.obj,
+      ConnectedPoints B (Spec (.of y.val.carrier)) y.val.contained
+        (fibreOverFieldValuedPoint B S hS f.hom y.val)) →
     IsIso (structureSharp B S hS f) ∧
       ∀ (Y' : AlgebraicSpaces B S hS) (g : Y' ⟶ Y),
         IsIso (structureSharp B S hS (pullback.snd f g))

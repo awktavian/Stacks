@@ -223,7 +223,7 @@ theorem connectedSpace_pullback_stageTransition [Algebra.IsAlgebraic K Kbar]
     IsPullback.of_right hout (pullback.lift_snd _ _ _) (IsPullback.of_hasPullback _ _)
   have hsurj : Surjective φ := MorphismProperty.IsStableUnderBaseChange.of_isPullback hsq.flip
     (flat_and_surjective_and_quasiCompact_bcProj K Kbar f (Opposite.op t)).2.1
-  rw [connectedSpace_iff_univ, ← Set.range_eq_univ.mpr hsurj.1]
+  rw [connectedSpace_iff_univ, ← Set.range_eq_univ.mpr hsurj.surj]
   exact isConnected_range φ.continuous
 
 /-- **A Galois cover of a stage, transported to a later stage, acquires a rational point over the

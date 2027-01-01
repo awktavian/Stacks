@@ -263,7 +263,7 @@ theorem finite_sections (F : X.Modules) [F.IsQuasicoherent] [F.IsFiniteType] {U 
       (restrictₗ F (X.basicOpen_le (g : Γ(X, U)))) :=
     fun _ => isLocalizedModule_restrictₗ F hU _ rfl _
   exact Module.Finite.of_localizationSpan' t hspan
-    (fun g => restrictₗ F (X.basicOpen_le (g : Γ(X, U)))) (fun g => g.2)
+    (fun g => restrictₗ F (X.basicOpen_le (g : Γ(X, U)))) (fun g => g.property)
 
 /-- **[Stacks, Tag 01PB], read on the spectrum.** This is the hypothesis of
 `Stacks.AlgebraicGeometry.CoherentTFAE.isFiniteTildeOn_of_finite_specModule`. -/

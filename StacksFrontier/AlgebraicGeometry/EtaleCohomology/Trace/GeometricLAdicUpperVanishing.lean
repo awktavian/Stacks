@@ -150,17 +150,17 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (ℓ : ℕ)
 variable [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
   ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-    (SmallEtale.topology B S.1 S.property)
-    (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-  HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+    (SmallEtale.topology B S.obj S.property)
+    (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+  HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 variable [∀ n : ℕ, HasWeakSheafify
-  (SmallEtale.topology B X.1 X.property)
+  (SmallEtale.topology B X.obj X.property)
   (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-variable [IsNoetherian X.1] [Fact ℓ.Prime]
+variable [IsNoetherian X.obj] [Fact ℓ.Prime]
 
-variable {k : Type u} [Field k] [Fintype k] (f : X.1 ⟶ Spec (.of k))
+variable {k : Type u} [Field k] [Fintype k] (f : X.obj ⟶ Spec (.of k))
   [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
   (j : CompactificationOf (Over.mk f)) (kbar : Type u) [Field kbar] [IsAlgClosed kbar]
   [Algebra k kbar]
@@ -170,7 +170,7 @@ omit [Fintype k] [IsSeparated f] in
 an ℓ-adic sheaf: it is the restriction of scalars of `Hⁱ_c(X_k̄, Fₙ)` with
 `ℤ/ℓⁿ⁺¹ℤ`-coefficients. -/
 theorem LAdicSheaf.isZero_geometricCompactlySupportedCohomologySystem_obj_of_topologicalKrullDim_le
-    [Finite k] (F : LAdicSheaf B X ℓ) (d : ℕ) (hdim : topologicalKrullDim X.1 ≤ d) (i : ℤ)
+    [Finite k] (F : LAdicSheaf B X ℓ) (d : ℕ) (hdim : topologicalKrullDim X.obj ≤ d) (i : ℤ)
     (hi : 2 * (d : ℤ) < i) (n : ℕ) :
     IsZero ((LAdicSheaf.geometricCompactlySupportedCohomologySystem B X ℓ f j kbar F i).obj
       (op n)) := by
@@ -187,7 +187,7 @@ theorem LAdicSheaf.isZero_geometricCompactlySupportedCohomologySystem_obj_of_top
 omit [Fintype k] [IsSeparated f] in
 /-- **`Hⁱ_c(X_k̄, F) = 0` for `i > 2 dim X`**: a limit of zero modules. -/
 theorem LAdicSheaf.isZero_geometricCompactlySupportedCohomology_of_topologicalKrullDim_le [Finite k]
-    (F : LAdicSheaf B X ℓ) (d : ℕ) (hdim : topologicalKrullDim X.1 ≤ d) (i : ℤ)
+    (F : LAdicSheaf B X ℓ) (d : ℕ) (hdim : topologicalKrullDim X.obj ≤ d) (i : ℤ)
     (hi : 2 * (d : ℤ) < i) :
     IsZero (LAdicSheaf.geometricCompactlySupportedCohomology B X ℓ f j kbar F i) :=
   (IsZero.iff_id_eq_zero _).2 (limit.hom_ext fun n =>
@@ -201,7 +201,7 @@ finite field, every algebraically closed extension `k̄` and every compactificat
 perfectness or finiteness input: every level vanishes. For a curve (`d = 1`) this is
 `Hⁱ_c = 0` for `i > 2`. -/
 theorem LAdicSheaf.isZero_rationalGeometricCompactlySupportedCohomology_of_two_mul_lt [Finite k]
-    (F : LAdicSheaf B X ℓ) (d : ℕ) (hdim : topologicalKrullDim X.1 ≤ d) (i : ℤ)
+    (F : LAdicSheaf B X ℓ) (d : ℕ) (hdim : topologicalKrullDim X.obj ≤ d) (i : ℤ)
     (hi : 2 * (d : ℤ) < i) :
     IsZero (LAdicSheaf.rationalGeometricCompactlySupportedCohomology B X ℓ f j kbar F i) :=
   Functor.map_isZero _
@@ -217,8 +217,8 @@ theorem LAdicSheaf.subsingleton_rationalGeometricCompactlySupportedCohomology_of
     (hi : 2 < i) :
     Subsingleton (LAdicSheaf.rationalGeometricCompactlySupportedCohomology B X ℓ f j kbar F i) := by
   have : IsAlgClosed kbar := IsAlgClosure.isAlgClosed k
-  have hdim : topologicalKrullDim X.1 ≤ ((1 : ℕ) : WithBot ℕ∞) := by
-    rcases isEmpty_or_nonempty X.1 with hX | hX
+  have hdim : topologicalKrullDim X.obj ≤ ((1 : ℕ) : WithBot ℕ∞) := by
+    rcases isEmpty_or_nonempty X.obj with hX | hX
     · rw [(topologicalKrullDim_eq_bot_iff_isEmpty _).2 hX]
       exact bot_le
     · exact (topologicalKrullDim_eq_of_smoothOfRelativeDimension_over_field 1 f).le

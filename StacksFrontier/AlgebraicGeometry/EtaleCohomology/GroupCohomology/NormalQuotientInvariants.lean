@@ -15,9 +15,15 @@ because its preimage in `Γ` is open. Right deriving the resulting functor `H⁰
 `RH⁰(N, -) : D⁺(Mod_Γ) ⥤ D⁺(Mod_{Γ⧸N})`.
 
 Tag 03VI is the whole of Section 64.28, "Profinite groups, cohomology and homology", rather than
-a single statement. The attributes in this file carry its two assertions about a normal subgroup:
-that `H⁰(N, -)` takes discrete `Γ`-modules to discrete `Γ ⧸ N`-modules, and that it has a right
-derived functor between bounded below derived categories.
+a single statement. The attributes in this file carry its two assertions about a normal subgroup
+on the side of cohomology: that `H⁰(N, -)` takes discrete `Γ`-modules to discrete `Γ ⧸ N`-modules,
+and that it has a right derived functor between bounded below derived categories. The side of
+homology is in `StacksFrontier/AlgebraicGeometry/EtaleCohomology/GroupHomology/`: the
+anti-equivalence
+of compact and discrete modules (`Stacks.GroupHomology.discreteDualEquivalence`), the homology
+`H_i(G, -) = L_i H₀(G, -)` (`Stacks.GroupHomology.groupHomologyFunctor`), the derived functor
+`LH₀(N, -)` (`Stacks.GroupHomology.derivedNormalCoinvariantsFunctor`) and the trivial duality
+`H_i(G, M^∧) ≅ Hⁱ(G, M)^∧` (`Stacks.GroupHomology.groupHomologyCompactDualIso`).
 
 ## Main definitions
 
@@ -77,21 +83,22 @@ variable (M : ContinuousGModule.{u, v} Γ)
 /-- The action of a product of group elements on a discrete module is the composite of the two
 actions. -/
 private lemma rho_mul (g h : Γ) (x : M.obj.obj.V) :
-    (M.obj.obj.ρ (g * h)).hom x = (M.obj.obj.ρ g).hom ((M.obj.obj.ρ h).hom x) := by
+    (M.obj.obj.ρ (g * h)).asHom.hom x =
+      (M.obj.obj.ρ g).asHom.hom ((M.obj.obj.ρ h).asHom.hom x) := by
   rw [map_mul]
   rfl
 
 /-- The submodule of elements of a discrete `Γ`-module fixed by a subgroup `N`, that is
 `H⁰(N, M)`. -/
 def normalInvariants : Submodule ℤ M.obj.obj.V :=
-  ⨅ g : N, LinearMap.eqLocus (M.obj.obj.ρ (g : Γ)).hom LinearMap.id
+  ⨅ g : N, LinearMap.eqLocus (M.obj.obj.ρ (g : Γ)).asHom.hom LinearMap.id
 
 /-- An element of a discrete `Γ`-module is `N`-invariant exactly when every element of `N`
 fixes it. -/
 lemma mem_normalInvariants {x : M.obj.obj.V} :
-    x ∈ normalInvariants N M ↔ ∀ g ∈ N, (M.obj.obj.ρ g).hom x = x := by
+    x ∈ normalInvariants N M ↔ ∀ g ∈ N, (M.obj.obj.ρ g).asHom.hom x = x := by
   rw [normalInvariants, Submodule.mem_iInf]
-  exact ⟨fun h g hg ↦ h ⟨g, hg⟩, fun h g ↦ h g.1 g.2⟩
+  exact ⟨fun h g hg ↦ h ⟨g, hg⟩, fun h g ↦ h g.val g.property⟩
 
 /-- A morphism of discrete `Γ`-modules carries `N`-invariants to `N`-invariants. -/
 lemma map_mem_normalInvariants {M M' : ContinuousGModule.{u, v} Γ} (f : M ⟶ M')
@@ -99,8 +106,8 @@ lemma map_mem_normalInvariants {M M' : ContinuousGModule.{u, v} Γ} (f : M ⟶ M
     f.hom.hom.hom.hom x ∈ normalInvariants N M' := by
   rw [mem_normalInvariants] at hx ⊢
   intro g hg
-  have h : f.hom.hom.hom.hom ((M.obj.obj.ρ g).hom x) =
-      (M'.obj.obj.ρ g).hom (f.hom.hom.hom.hom x) :=
+  have h : f.hom.hom.hom.hom ((M.obj.obj.ρ g).asHom.hom x) =
+      (M'.obj.obj.ρ g).asHom.hom (f.hom.hom.hom.hom x) :=
     ConcreteCategory.congr_hom (f.hom.hom.comm g) x
   rw [← h, hx g hg]
 
@@ -109,7 +116,7 @@ variable [N.Normal]
 /-- The invariants under a normal subgroup are preserved by the action of the whole group. -/
 lemma rho_mem_normalInvariants (γ : Γ) {x : M.obj.obj.V}
     (hx : x ∈ normalInvariants N M) :
-    (M.obj.obj.ρ γ).hom x ∈ normalInvariants N M := by
+    (M.obj.obj.ρ γ).asHom.hom x ∈ normalInvariants N M := by
   rw [mem_normalInvariants] at hx ⊢
   intro g hg
   have hconj : γ⁻¹ * g * γ ∈ N := by
@@ -119,18 +126,18 @@ lemma rho_mem_normalInvariants (γ : Γ) {x : M.obj.obj.V}
 
 /-- The action of `Γ` on the `N`-invariants of a discrete `Γ`-module. -/
 def normalInvariantsRepresentation : Representation ℤ Γ (normalInvariants N M) where
-  toFun γ := LinearMap.restrict (M.obj.obj.ρ γ).hom
+  toFun γ := LinearMap.restrict (M.obj.obj.ρ γ).asHom.hom
     fun _ hx ↦ rho_mem_normalInvariants N M γ hx
   map_one' := by
     ext x
-    exact congrFun (congrArg (fun f ↦ (ModuleCat.Hom.hom f).toFun) (map_one M.obj.obj.ρ)) x
+    exact congrFun (congrArg (fun f ↦ (ModuleCat.Hom.hom f.asHom).toFun) (map_one M.obj.obj.ρ)) x
   map_mul' g h := by
     ext x
     exact rho_mul M g h x
 
 /-- The action of `Γ` on the `N`-invariants is the restriction of its action on the module. -/
 @[simp] lemma normalInvariantsRepresentation_apply (γ : Γ) (x : normalInvariants N M) :
-    (normalInvariantsRepresentation N M γ x : M.obj.obj.V) = (M.obj.obj.ρ γ).hom x := rfl
+    (normalInvariantsRepresentation N M γ x : M.obj.obj.V) = (M.obj.obj.ρ γ).asHom.hom x := rfl
 
 /-- The action of `Γ ⧸ N` on the `N`-invariants of a discrete `Γ`-module: the subgroup `N` acts
 trivially on them, so its action factors through the quotient. -/
@@ -138,13 +145,13 @@ def normalInvariantsQuotientRepresentation :
     Representation ℤ (Γ ⧸ N) (normalInvariants N M) :=
   QuotientGroup.lift N (normalInvariantsRepresentation N M) fun g hg ↦ by
     ext x
-    exact (mem_normalInvariants N M).mp x.2 g hg
+    exact (mem_normalInvariants N M).mp x.property g hg
 
 /-- The class of `γ` acts on the `N`-invariants the way `γ` acts on the module. -/
 @[simp] lemma normalInvariantsQuotientRepresentation_mk (γ : Γ)
     (x : normalInvariants N M) :
     (normalInvariantsQuotientRepresentation N M (QuotientGroup.mk γ) x : M.obj.obj.V) =
-      (M.obj.obj.ρ γ).hom x := rfl
+      (M.obj.obj.ρ γ).asHom.hom x := rfl
 
 variable [IsTopologicalGroup Γ]
 
@@ -156,11 +163,11 @@ lemma isContinuous_normalInvariantsQuotientRepresentation :
   rw [isContinuous_actionOfRepresentation_iff]
   intro x
   refine isOpen_coinduced.mpr ?_
-  show IsOpen {γ : Γ |
+  change IsOpen {γ : Γ |
     normalInvariantsQuotientRepresentation N M (QuotientGroup.mk γ) x = x}
   have hpre : {γ : Γ |
         normalInvariantsQuotientRepresentation N M (QuotientGroup.mk γ) x = x} =
-      {γ : Γ | (M.obj.obj.ρ γ).hom (x : M.obj.obj.V) = (x : M.obj.obj.V)} :=
+      {γ : Γ | (M.obj.obj.ρ γ).asHom.hom (x : M.obj.obj.V) = (x : M.obj.obj.V)} :=
     Set.ext fun _ ↦ Subtype.ext_iff
   rw [hpre]
   exact isOpen_stabilizer ℤ Γ M _
@@ -193,7 +200,7 @@ def normalInvariantsFunctor :
         induction q using QuotientGroup.induction_on with
         | H γ =>
           refine ModuleCat.hom_ext (LinearMap.ext fun x ↦ Subtype.ext ?_)
-          exact ConcreteCategory.congr_hom (f.hom.hom.comm γ) x.1 })
+          exact ConcreteCategory.congr_hom (f.hom.hom.comm γ) x.val })
   map_id M := by
     ext
     rfl
@@ -204,8 +211,8 @@ def normalInvariantsFunctor :
 /-- The functor `H⁰(N, -)` acts on morphisms by restriction. -/
 @[simp] lemma normalInvariantsFunctor_map_apply {M M' : ContinuousGModule.{u, v} Γ}
     (f : M ⟶ M') (x : normalInvariants N M) :
-    (((normalInvariantsFunctor N).map f).hom.hom.hom.hom x).1 =
-      f.hom.hom.hom.hom x.1 := rfl
+    (((normalInvariantsFunctor N).map f).hom.hom.hom.hom x).val =
+      f.hom.hom.hom.hom x.val := rfl
 
 /-- The functor `H⁰(N, -)` is additive. -/
 instance normalInvariantsFunctor_additive :
@@ -223,12 +230,11 @@ section Derived
 
 variable [N.Normal] [IsTopologicalGroup Γ]
 
-attribute [local instance] HasDerivedCategory.standard
-
 /-- The right derived functor `RH⁰(N, -) : D⁺(Mod_Γ) ⥤ D⁺(Mod_{Γ⧸N})` of taking invariants
 under a normal subgroup. -/
 @[stacks 03VI "the derived functor RH⁰(N, -) of the invariants functor"]
-abbrev derivedNormalInvariantsFunctor :
+abbrev derivedNormalInvariantsFunctor [HasDerivedCategory (ContinuousGModule.{u, max u v} Γ)]
+    [HasDerivedCategory (ContinuousGModule.{u, max u v} (Γ ⧸ N))] :
     DerivedCategory.Plus (ContinuousGModule.{u, max u v} Γ) ⥤
       DerivedCategory.Plus (ContinuousGModule.{u, max u v} (Γ ⧸ N)) :=
   (normalInvariantsFunctor.{u, max u v} N).rightDerivedFunctorPlus
@@ -237,12 +243,27 @@ abbrev derivedNormalInvariantsFunctor :
 discrete `Γ ⧸ N`-modules. -/
 abbrev normalInvariantsRightDerived (i : ℤ) :
     ContinuousGModule.{u, max u v} Γ ⥤ ContinuousGModule.{u, max u v} (Γ ⧸ N) :=
+  letI := HasDerivedCategory.standard (ContinuousGModule.{u, max u v} Γ)
+  letI := HasDerivedCategory.standard (ContinuousGModule.{u, max u v} (Γ ⧸ N))
   (normalInvariantsFunctor.{u, max u v} N).rightDerivedPlus i
+
+variable (Γ) in
+/-- The right derived functor `RH⁰(Γ, -) : D⁺(Mod_Γ) ⥤ D⁺(Ab)` of taking invariants on discrete
+`Γ`-modules, whose cohomology objects are the groups `Hⁱ(Γ, M)`. -/
+@[stacks 03VI "the derived version RH⁰(G, -) of the invariants functor"]
+abbrev derivedInvariantsFunctor [HasDerivedCategory (ContinuousGModule.{u, max u v} Γ)]
+    [HasDerivedCategory AddCommGrpCat.{max u v}] :
+    DerivedCategory.Plus (ContinuousGModule.{u, max u v} Γ) ⥤
+      DerivedCategory.Plus AddCommGrpCat.{max u v} :=
+  (continuousGModuleInvariants.{u, max u v} Γ).rightDerivedFunctorPlus
 
 end Derived
 
--- The cohomological half of Section 64.28 is the construction of Tag 04JR: the right derived
--- functors of taking invariants on discrete modules over a profinite group.
+-- The cohomology of Section 64.28 is the construction of Tag 04JR: the right derived functors of
+-- taking invariants on discrete modules over a profinite group. Its homology, the left derived
+-- functors of the coinvariants on compact modules, is `Stacks.GroupHomology.groupHomologyFunctor`.
+add_to_stacks 03VI "the category of discrete G-modules has enough injectives"
+  _root_.continuousGModuleEnoughInjectives
 add_to_stacks 03VI "the cohomology functors Hⁱ(G, -) of a profinite group on discrete modules"
   _root_.continuousGroupCohomologyFunctor
 add_to_stacks 03VI "the cohomology groups Hⁱ(G, M) of a profinite group on a discrete module"

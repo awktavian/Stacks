@@ -44,8 +44,8 @@ public theorem pow_comp_inc_comp_pr_eq (pr : ∀ i, V →ₗ[K] W i) (inc : ∀ 
     have h1 := congrArg (fun φ => φ v) (hg i)
     have h2 := congrArg (fun φ => φ (g v)) (ih (σ i))
     simp only [LinearMap.comp_apply] at h1 h2 ⊢
-    rw [pow_succ, Module.End.mul_apply, h1, h2, pow_succ, Equiv.Perm.mul_apply,
-      Module.End.mul_apply]
+    rw [pow_succ, mul_apply_eq_comp, h1, h2, pow_succ, Equiv.Perm.mul_apply,
+      mul_apply_eq_comp]
 
 /-- **Absolute values of the characteristic roots of an endomorphism permuting blocks.** If `g`
 carries block `i` into block `σ i`, and for every `i` and `d > 0` with `σ ^ d i = i` the

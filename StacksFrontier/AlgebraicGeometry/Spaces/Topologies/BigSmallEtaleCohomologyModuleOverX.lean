@@ -80,6 +80,9 @@ sites is taken concretely; each identification instantiates a generic lemma.
 * [Stacks Project, Tag 00XT](https://stacks.math.columbia.edu/tag/00XT)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.BigEtaleSpaceSite.hasLeftDerivedFunctor_pullbackOnHomotopy_composite
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -130,8 +133,8 @@ def restrictModulesPullbackCompRestrictIsoId :
 inclusion of the spaces-étale site of `X`, which is a morphism of sites by Tag 0DF3, with the
 identity structure map. -/
 def piRingedSiteHom :
-    RingedSite.Hom (bigEtaleRingedTopos T X).toRingedSite
-      (Space.spacesEtaleRingedTopos T.fppfSite S T.fppf_mem X).toRingedSite :=
+    RingedSite.Hom (bigEtaleRingedTopos T X)
+      (Space.spacesEtaleRingedTopos T.fppfSite S T.fppf_mem X) :=
   RingedSite.Hom.ofRingedToposSiteHom (spacesEtaleRestrictionRingedHom T X)
     (inclusion_isMorphismOfSites T X)
 
@@ -194,9 +197,11 @@ def modulePullbackPiRestrictIsoId :
     restrictModulesPullbackCompRestrictIsoId T X
 
 /-- The inverse image of sheaves of modules along the composite `π_X ∘ i_X` is additive. -/
-instance pullbackModules_additive_composite :
+theorem pullbackModules_additive_composite :
     ((smallEtaleRingedToposComposite T (𝟙 X)).toModulesHom.pullbackModules).Additive :=
   RingedToposHom.pullbackModules_additive (smallEtaleRingedToposComposite T (𝟙 X))
+
+attribute [local instance] AlgebraicGeometry.BigEtaleSpaceSite.pullbackModules_additive_composite
 
 /-- **`(π_X ∘ i_X)^* ≅ id` on sheaves of modules**, the underived form of part (2)'s input: the
 pullback along the composite of Tag 0DF9 is the composite of the pullbacks, the one along `i_X`

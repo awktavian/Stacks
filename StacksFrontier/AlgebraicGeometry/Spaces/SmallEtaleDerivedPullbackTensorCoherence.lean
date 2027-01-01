@@ -39,6 +39,9 @@ isomorphism of Stacks 07A4 is compatible with the associators of `⊗^L`.
 * [Stacks Project, Tag 08IN](https://stacks.math.columbia.edu/tag/08IN)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -47,10 +50,6 @@ open Stacks.Cohomology.DerivedPushforward (derivedPushforward)
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
@@ -117,7 +116,7 @@ theorem isIso_derivedPushforward_map_smallEtaleDerivedPullbackSheafHomMap (g : X
         (Y := smallEtaleRingedTopos B S hS X) (smallEtaleRingedToposHom B S hS g)).map
       (smallEtaleDerivedPullbackSheafHomMap g M K)) := by
   have hO : QcohDerived B S hS X' (structureDerived X') :=
-    qcohDerived_singleFunctor_structureModule (X := X'.1) (hX := X'.2)
+    qcohDerived_singleFunctor_structureModule (X := X'.obj) (hX := X'.property)
   have h1 := isIso_smallEtaleProjectionFormulaMap B S hS g hgqc hgqs _ hO _ hH
   have h2 := isIso_smallEtaleProjectionFormulaMap B S hS g hgqc hgqs _ hO _ hK
   have h3 := CategoryTheory.PullbackInternalHom.isIso_map_pullbackHomMap

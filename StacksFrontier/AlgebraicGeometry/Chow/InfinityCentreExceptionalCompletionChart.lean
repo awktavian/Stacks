@@ -188,8 +188,9 @@ def blowUpReesChart (V : Y.affineOpens) :
 /-- **The Rees chart over `V` is the part of the blowup over `V`.** -/
 theorem isPullback_blowUpReesChart (V : Y.affineOpens) :
     IsPullback (Proj.toSpecZero _ ≫ Spec.map (Stacks.Blowup.reesBase 𝒥 V))
-      (blowUpReesChart 𝒥 V) V.2.fromSpec (blowUpToBase 𝒥) := by
-  refine IsPullback.of_iso (Stacks.Blowup.isPullback_blowUpChart 𝒥 V) (Iso.refl _) V.2.isoSpec
+      (blowUpReesChart 𝒥 V) V.property.fromSpec (blowUpToBase 𝒥) := by
+  refine IsPullback.of_iso (Stacks.Blowup.isPullback_blowUpChart 𝒥 V) (Iso.refl
+      _) V.property.isoSpec
     (AlgebraicGeometry.blowUpIso 𝒥).symm (Iso.refl _) ?_ ?_ ?_ ?_
   · simp [Stacks.RelativeProj.chartToOpen]
   · simp [blowUpReesChart]
@@ -215,19 +216,19 @@ section Chart
 variable (U : X.affineOpens)
 
 /-- `Z ∩ U` is an affine open of `Z`. -/
-theorem isAffineOpen_centrePreimage : IsAffineOpen (i ⁻¹ᵁ U.1) := U.2.preimage i
+theorem isAffineOpen_centrePreimage : IsAffineOpen (i ⁻¹ᵁ U.val) := U.property.preimage i
 
 omit [IsClosedImmersion i] in
 /-- `∞ ∘ i` carries `Z ∩ U` into the chart at infinity over `U`. -/
 theorem preimage_le_infinityChartAffineOpen :
-    i ⁻¹ᵁ U.1 ≤ (i ≫ lineInfinitySection X) ⁻¹ᵁ (infinityChartAffineOpen U).1 := by
+    i ⁻¹ᵁ U.val ≤ (i ≫ lineInfinitySection X) ⁻¹ᵁ (infinityChartAffineOpen U).val := by
   intro z hz
-  obtain ⟨y, hy⟩ := (IsAffineOpen.range_fromSpec (U.2 : IsAffineOpen U.1)).ge hz
-  refine ⟨Spec.map (CommRingCat.ofHom (Polynomial.evalRingHom (0 : Γ(X, U.1)))) y, trivial, ?_⟩
+  obtain ⟨y, hy⟩ := (IsAffineOpen.range_fromSpec (U.property : IsAffineOpen U.val)).ge hz
+  refine ⟨Spec.map (CommRingCat.ofHom (Polynomial.evalRingHom (0 : Γ(X, U.val)))) y, trivial, ?_⟩
   have := congrArg (fun φ => φ y) (congrArg (fun g => (g.base : _ → _))
     (specMap_evalZero_infinityChartOver U))
   simp only [Scheme.Hom.comp_base, TopCat.coe_comp, Function.comp_apply] at this
-  show (infinityChartOver U) _ = (i ≫ lineInfinitySection X) z
+  change (infinityChartOver U) _ = (i ≫ lineInfinitySection X) z
   rw [this, hy]
   rfl
 
@@ -243,27 +244,27 @@ omit [IsClosedImmersion i] in
 theorem isPullback_infinityReesChart :
     IsPullback (infinityReesChart i U)
       (Proj.toSpecZero _ ≫ Spec.map (CommRingCat.ofHom (algebraMap
-        Γ(relativeProjectiveLine X, (infinityChartAffineOpen U).1)
+        Γ(relativeProjectiveLine X, (infinityChartAffineOpen U).val)
         ↥(Stacks.Blowup.reesGrading
           ((infinityCentreIdeal i.ker).ideal (infinityChartAffineOpen U)) 0))))
-      (blowupAtInfinityToLine i.ker) (infinityChartAffineOpen U).2.fromSpec :=
+      (blowupAtInfinityToLine i.ker) (infinityChartAffineOpen U).property.fromSpec :=
   (isPullback_blowUpReesChart (infinityCentreIdeal i.ker) (infinityChartAffineOpen U)).flip
 
 /-- The ring map `Γ(𝐏¹_X, V) ⟶ Γ(Z, Z ∩ U)` of `∞ ∘ i`, `V` the chart at infinity over `U`. -/
 def centreChartRingHom :
-    Γ(relativeProjectiveLine X, (infinityChartAffineOpen U).1) ⟶ Γ(Z, i ⁻¹ᵁ U.1) :=
+    Γ(relativeProjectiveLine X, (infinityChartAffineOpen U).val) ⟶ Γ(Z, i ⁻¹ᵁ U.val) :=
   (i ≫ lineInfinitySection X).appLE _ _ (preimage_le_infinityChartAffineOpen i U)
 
 /-- `Γ(Z, Z ∩ U)` as an algebra over `Γ(𝐏¹_X, V)`, along `∞ ∘ i`. -/
 instance centreChartAlgebra :
-    Algebra Γ(relativeProjectiveLine X, (infinityChartAffineOpen U).1) Γ(Z, i ⁻¹ᵁ U.1) :=
+    Algebra Γ(relativeProjectiveLine X, (infinityChartAffineOpen U).val) Γ(Z, i ⁻¹ᵁ U.val) :=
   (centreChartRingHom i U).hom.toAlgebra
 
 omit [IsClosedImmersion i] in
 /-- The algebra map `Γ(𝐏¹_X, V) ⟶ Γ(Z, Z ∩ U)` is `centreChartRingHom`. -/
 theorem algebraMap_centreChart :
-    CommRingCat.ofHom (algebraMap Γ(relativeProjectiveLine X, (infinityChartAffineOpen U).1)
-      Γ(Z, i ⁻¹ᵁ U.1)) = centreChartRingHom i U := rfl
+    CommRingCat.ofHom (algebraMap Γ(relativeProjectiveLine X, (infinityChartAffineOpen U).val)
+      Γ(Z, i ⁻¹ᵁ U.val)) = centreChartRingHom i U := rfl
 
 /-- The grading of the Rees algebra `Γ(V)[𝒥(V) t]` of the centre over the chart at infinity. -/
 abbrev centreReesGrading :=
@@ -271,34 +272,34 @@ abbrev centreReesGrading :=
 
 /-- **The graded ring `Γ(Z ∩ U) ⊗_{Γ(V)} Γ(V)[𝒥(V) t]`** of the chart of `E` over `U`. -/
 abbrev centreChartRing :=
-  Γ(Z, i ⁻¹ᵁ U.1) ⊗[Γ(relativeProjectiveLine X, (infinityChartAffineOpen U).1)]
+  Γ(Z, i ⁻¹ᵁ U.val) ⊗[Γ(relativeProjectiveLine X, (infinityChartAffineOpen U).val)]
     reesAlgebra ((infinityCentreIdeal i.ker).ideal (infinityChartAffineOpen U))
 
 /-- The grading of `centreChartRing`, base changed from that of the Rees algebra. -/
 abbrev centreChartGrading :=
-  Stacks.ProjBaseChange.grading (centreReesGrading i U) Γ(Z, i ⁻¹ᵁ U.1)
+  Stacks.ProjBaseChange.grading (centreReesGrading i U) Γ(Z, i ⁻¹ᵁ U.val)
 
 /-- The structure morphism `Proj (centreChartRing) ⟶ Spec Γ(Z ∩ U)`. -/
 abbrev centreChartToSpec :
-    AlgebraicGeometry.Proj (centreChartGrading i U) ⟶ Spec (CommRingCat.of Γ(Z, i ⁻¹ᵁ U.1)) :=
+    AlgebraicGeometry.Proj (centreChartGrading i U) ⟶ Spec (CommRingCat.of Γ(Z, i ⁻¹ᵁ U.val)) :=
   Proj.toSpecZero (centreChartGrading i U) ≫
-    Spec.map (CommRingCat.ofHom (algebraMap Γ(Z, i ⁻¹ᵁ U.1) ↥(centreChartGrading i U 0)))
+    Spec.map (CommRingCat.ofHom (algebraMap Γ(Z, i ⁻¹ᵁ U.val) ↥(centreChartGrading i U 0)))
 
 /-- The composite `Spec Γ(Z ∩ U) ⟶ Spec Γ(V) ⟶ 𝐏¹_X` is `Spec Γ(Z ∩ U) ⟶ Z ⟶ 𝐏¹_X`. -/
 theorem specMap_centreChartRingHom_fromSpec :
-    Spec.map (centreChartRingHom i U) ≫ (infinityChartAffineOpen U).2.fromSpec =
+    Spec.map (centreChartRingHom i U) ≫ (infinityChartAffineOpen U).property.fromSpec =
       (isAffineOpen_centrePreimage i U).fromSpec ≫ i ≫ lineInfinitySection X :=
   IsAffineOpen.SpecMap_appLE_fromSpec _ _ _ _
 
 /-- **The part of `W` over `Z ∩ U`.** -/
 theorem isPullback_centreChart_blowup :
-    IsPullback (Stacks.ProjBaseChange.map (centreReesGrading i U) Γ(Z, i ⁻¹ᵁ U.1) ≫
+    IsPullback (Stacks.ProjBaseChange.map (centreReesGrading i U) Γ(Z, i ⁻¹ᵁ U.val) ≫
         infinityReesChart i U)
       (centreChartToSpec i U) (blowupAtInfinityToLine i.ker)
       ((isAffineOpen_centrePreimage i U).fromSpec ≫ i ≫ lineInfinitySection X) := by
   rw [← specMap_centreChartRingHom_fromSpec, ← algebraMap_centreChart]
   exact (Stacks.ProjBaseChange.isPullback_map_Spec (centreReesGrading i U)
-    Γ(Z, i ⁻¹ᵁ U.1)).paste_horiz (isPullback_infinityReesChart i U)
+    Γ(Z, i ⁻¹ᵁ U.val)).paste_horiz (isPullback_infinityReesChart i U)
 
 /-- **The chart `Proj (Γ(Z ∩ U) ⊗_{Γ(V)} Γ(V)[𝒥(V) t]) ⟶ E` of the exceptional divisor over
 `U`.** -/
@@ -306,7 +307,7 @@ def exceptionalProjChart :
     AlgebraicGeometry.Proj (centreChartGrading i U) ⟶
       (exceptionalIdealAtInfinity i.ker).subscheme :=
   (isPullback_exceptionalDivisorToCentre i).lift
-    (Stacks.ProjBaseChange.map (centreReesGrading i U) Γ(Z, i ⁻¹ᵁ U.1) ≫
+    (Stacks.ProjBaseChange.map (centreReesGrading i U) Γ(Z, i ⁻¹ᵁ U.val) ≫
       infinityReesChart i U)
     (centreChartToSpec i U ≫ (isAffineOpen_centrePreimage i U).fromSpec)
     ((isPullback_centreChart_blowup i U).w.trans (Category.assoc _ _ _).symm)
@@ -315,7 +316,7 @@ def exceptionalProjChart :
 @[reassoc (attr := simp)]
 theorem exceptionalProjChart_subschemeι :
     exceptionalProjChart i U ≫ (exceptionalIdealAtInfinity i.ker).subschemeι =
-      Stacks.ProjBaseChange.map (centreReesGrading i U) Γ(Z, i ⁻¹ᵁ U.1) ≫
+      Stacks.ProjBaseChange.map (centreReesGrading i U) Γ(Z, i ⁻¹ᵁ U.val) ≫
         infinityReesChart i U :=
   IsPullback.lift_fst _ _ _ _
 
@@ -334,16 +335,16 @@ theorem isPullback_exceptionalProjChart_centre :
     (exceptionalProjChart_toCentre i U) (isPullback_exceptionalDivisorToCentre i)
 
 /-- The structure morphism of the chart of `E` over `U`, to `U`. -/
-def exceptionalProjChartToOpen : AlgebraicGeometry.Proj (centreChartGrading i U) ⟶ U.1.toScheme :=
-  centreChartToSpec i U ≫ (isAffineOpen_centrePreimage i U).isoSpec.inv ≫ (i ∣_ U.1)
+def exceptionalProjChartToOpen : AlgebraicGeometry.Proj (centreChartGrading i U) ⟶ U.val.toScheme :=
+  centreChartToSpec i U ≫ (isAffineOpen_centrePreimage i U).isoSpec.inv ≫ (i ∣_ U.val)
 
 /-- **The chart of `E` over `U` is the part of `E` lying over `U`.** -/
 theorem isPullback_exceptionalProjChart :
-    IsPullback (exceptionalProjChartToOpen i U) (exceptionalProjChart i U) U.1.ι
+    IsPullback (exceptionalProjChartToOpen i U) (exceptionalProjChart i U) U.val.ι
       (exceptionalDivisorToCentre i ≫ i) := by
   have h2 : IsPullback (isAffineOpen_centrePreimage i U).fromSpec
-      ((isAffineOpen_centrePreimage i U).isoSpec.inv ≫ (i ∣_ U.1)) i U.1.ι :=
-    IsPullback.of_iso (isPullback_morphismRestrict i U.1).flip
+      ((isAffineOpen_centrePreimage i U).isoSpec.inv ≫ (i ∣_ U.val)) i U.val.ι :=
+    IsPullback.of_iso (isPullback_morphismRestrict i U.val).flip
       (isAffineOpen_centrePreimage i U).isoSpec (Iso.refl _) (Iso.refl _) (Iso.refl _)
       (by rw [Iso.refl_hom, Category.comp_id, IsAffineOpen.isoSpec_hom_fromSpec])
       (by simp) (by simp) (by simp)
@@ -362,31 +363,31 @@ section Restrict
 variable {U V : X.affineOpens}
 
 /-- The charts at infinity are nested. -/
-theorem infinityChartAffineOpen_le (h : V.1 ≤ U.1) :
-    (infinityChartAffineOpen V).1 ≤ (infinityChartAffineOpen U).1 := by
+theorem infinityChartAffineOpen_le (h : V.val ≤ U.val) :
+    (infinityChartAffineOpen V).val ≤ (infinityChartAffineOpen U).val := by
   rintro _ ⟨x, -, rfl⟩
   refine ⟨Spec.map (CommRingCat.ofHom (Polynomial.mapRingHom (affineRestrict h))) x, trivial, ?_⟩
   rw [← specMap_map_infinityChartOver h]
   rfl
 
 /-- The charts at infinity are nested, as affine opens. -/
-theorem infinityChartAffineOpen_mono (h : V.1 ≤ U.1) :
+theorem infinityChartAffineOpen_mono (h : V.val ≤ U.val) :
     infinityChartAffineOpen V ≤ infinityChartAffineOpen U :=
   infinityChartAffineOpen_le h
 
 /-- The restriction `Γ(𝐏¹_X, V_U) ⟶ Γ(𝐏¹_X, V_V)` of the charts at infinity. -/
-abbrev lineChartRestrict (h : V.1 ≤ U.1) :
-    Γ(relativeProjectiveLine X, (infinityChartAffineOpen U).1) ⟶
-      Γ(relativeProjectiveLine X, (infinityChartAffineOpen V).1) :=
+abbrev lineChartRestrict (h : V.val ≤ U.val) :
+    Γ(relativeProjectiveLine X, (infinityChartAffineOpen U).val) ⟶
+      Γ(relativeProjectiveLine X, (infinityChartAffineOpen V).val) :=
   (relativeProjectiveLine X).presheaf.map (homOfLE (infinityChartAffineOpen_le h)).op
 
 /-- The restriction `Γ(Z, Z ∩ U) ⟶ Γ(Z, Z ∩ V)`. -/
-abbrev centreRestrict (h : V.1 ≤ U.1) : Γ(Z, i ⁻¹ᵁ U.1) ⟶ Γ(Z, i ⁻¹ᵁ V.1) :=
+abbrev centreRestrict (h : V.val ≤ U.val) : Γ(Z, i ⁻¹ᵁ U.val) ⟶ Γ(Z, i ⁻¹ᵁ V.val) :=
   Z.presheaf.map (homOfLE (i.preimage_mono h)).op
 
 omit [IsClosedImmersion i] in
 /-- `Γ(𝐏¹_X, V) ⟶ Γ(Z, Z ∩ U)` is compatible with restriction. -/
-theorem centreChartRingHom_restrict (h : V.1 ≤ U.1) :
+theorem centreChartRingHom_restrict (h : V.val ≤ U.val) :
     lineChartRestrict h ≫ centreChartRingHom i V =
       centreChartRingHom i U ≫ centreRestrict i h := by
   rw [centreChartRingHom, centreChartRingHom, Scheme.Hom.map_appLE]
@@ -394,26 +395,26 @@ theorem centreChartRingHom_restrict (h : V.1 ≤ U.1) :
 
 /-- The Rees algebra of the centre, restricted from the chart at infinity over `U` to that over
 `V`. -/
-abbrev centreReesRestrict (h : V.1 ≤ U.1) : centreReesGrading i U →+*ᵍ centreReesGrading i V :=
+abbrev centreReesRestrict (h : V.val ≤ U.val) : centreReesGrading i U →+*ᵍ centreReesGrading i V :=
   Stacks.Blowup.reesRestrict (infinityCentreIdeal i.ker) (infinityChartAffineOpen_mono h)
 
 /-- The `Γ(𝐏¹_X, V_U)`-algebra structure of `centreChartRing i V` along the restriction. -/
-abbrev centreChartRingAlgebra (h : V.1 ≤ U.1) :
-    Algebra Γ(relativeProjectiveLine X, (infinityChartAffineOpen U).1) (centreChartRing i V) :=
-  ((algebraMap Γ(relativeProjectiveLine X, (infinityChartAffineOpen V).1)
+abbrev centreChartRingAlgebra (h : V.val ≤ U.val) :
+    Algebra Γ(relativeProjectiveLine X, (infinityChartAffineOpen U).val) (centreChartRing i V) :=
+  ((algebraMap Γ(relativeProjectiveLine X, (infinityChartAffineOpen V).val)
     (centreChartRing i V)).comp (lineChartRestrict h).hom).toAlgebra
 
 /-- The `Γ(𝐏¹_X, V_U)`-algebra map `Γ(Z, Z ∩ U) ⟶ centreChartRing i V`, `s ↦ s|_V ⊗ 1`. -/
-def centreChartRestrictLeft (h : V.1 ≤ U.1) :
+def centreChartRestrictLeft (h : V.val ≤ U.val) :
     letI := centreChartRingAlgebra i h
-    Γ(Z, i ⁻¹ᵁ U.1) →ₐ[Γ(relativeProjectiveLine X, (infinityChartAffineOpen U).1)]
+    Γ(Z, i ⁻¹ᵁ U.val) →ₐ[Γ(relativeProjectiveLine X, (infinityChartAffineOpen U).val)]
       centreChartRing i V :=
   letI := centreChartRingAlgebra i h
   { toRingHom := (Algebra.TensorProduct.includeLeftRingHom (R :=
-      Γ(relativeProjectiveLine X, (infinityChartAffineOpen V).1))).comp (centreRestrict i h).hom,
+      Γ(relativeProjectiveLine X, (infinityChartAffineOpen V).val))).comp (centreRestrict i h).hom,
     commutes' := fun r => by
       change (centreRestrict i h).hom (algebraMap _ _ r) ⊗ₜ 1 =
-        algebraMap Γ(relativeProjectiveLine X, (infinityChartAffineOpen V).1)
+        algebraMap Γ(relativeProjectiveLine X, (infinityChartAffineOpen V).val)
           (centreChartRing i V) ((lineChartRestrict h).hom r)
       rw [Algebra.TensorProduct.algebraMap_apply]
       congr 1
@@ -421,16 +422,16 @@ def centreChartRestrictLeft (h : V.1 ≤ U.1) :
 
 /-- The `Γ(𝐏¹_X, V_U)`-algebra map from the Rees algebra of the centre over `V_U` to
 `centreChartRing i V`, `f ↦ 1 ⊗ f|_V`. -/
-def centreChartRestrictRight (h : V.1 ≤ U.1) :
+def centreChartRestrictRight (h : V.val ≤ U.val) :
     letI := centreChartRingAlgebra i h
     reesAlgebra ((infinityCentreIdeal i.ker).ideal (infinityChartAffineOpen U)) →ₐ[
-      Γ(relativeProjectiveLine X, (infinityChartAffineOpen U).1)] centreChartRing i V :=
+      Γ(relativeProjectiveLine X, (infinityChartAffineOpen U).val)] centreChartRing i V :=
   letI := centreChartRingAlgebra i h
   { toRingHom := (Algebra.TensorProduct.includeRight.toRingHom).comp
       (centreReesRestrict i h).toRingHom,
     commutes' := fun r => by
-      change (1 : Γ(Z, i ⁻¹ᵁ V.1)) ⊗ₜ ((centreReesRestrict i h) (algebraMap _ _ r)) =
-        algebraMap Γ(relativeProjectiveLine X, (infinityChartAffineOpen V).1)
+      change (1 : Γ(Z, i ⁻¹ᵁ V.val)) ⊗ₜ ((centreReesRestrict i h) (algebraMap _ _ r)) =
+        algebraMap Γ(relativeProjectiveLine X, (infinityChartAffineOpen V).val)
           (centreChartRing i V) ((lineChartRestrict h).hom r)
       rw [Algebra.TensorProduct.algebraMap_apply']
       congr 1
@@ -441,7 +442,7 @@ def centreChartRestrictRight (h : V.1 ≤ U.1) :
 
 /-- **The restriction of the graded rings of the charts of `E` from `U` to `V ⊆ U`**:
 `s ⊗ f ↦ s|_V ⊗ f|_V`. -/
-def centreChartRestrictRingHom (h : V.1 ≤ U.1) : centreChartRing i U →+* centreChartRing i V :=
+def centreChartRestrictRingHom (h : V.val ≤ U.val) : centreChartRing i U →+* centreChartRing i V :=
   letI := centreChartRingAlgebra i h
   (Algebra.TensorProduct.lift (centreChartRestrictLeft i h) (centreChartRestrictRight i h)
     (fun _ _ => Commute.all _ _)).toRingHom
@@ -449,43 +450,45 @@ def centreChartRestrictRingHom (h : V.1 ≤ U.1) : centreChartRing i U →+* cen
 omit [IsClosedImmersion i] in
 /-- `centreChartRestrictRingHom` on a pure tensor. -/
 @[simp]
-theorem centreChartRestrictRingHom_tmul (h : V.1 ≤ U.1) (s : Γ(Z, i ⁻¹ᵁ U.1))
+theorem centreChartRestrictRingHom_tmul (h : V.val ≤ U.val) (s : Γ(Z, i ⁻¹ᵁ U.val))
     (f : reesAlgebra ((infinityCentreIdeal i.ker).ideal (infinityChartAffineOpen U))) :
     centreChartRestrictRingHom i h (s ⊗ₜ f) =
       (centreRestrict i h).hom s ⊗ₜ centreReesRestrict i h f := by
-  show ((centreRestrict i h).hom s ⊗ₜ[Γ(relativeProjectiveLine X,
-      (infinityChartAffineOpen V).1)] (1 : reesAlgebra ((infinityCentreIdeal i.ker).ideal
-        (infinityChartAffineOpen V)))) * ((1 : Γ(Z, i ⁻¹ᵁ V.1)) ⊗ₜ centreReesRestrict i h f) = _
+  change ((centreRestrict i h).hom s ⊗ₜ[Γ(relativeProjectiveLine X,
+      (infinityChartAffineOpen V).val)] (1 : reesAlgebra ((infinityCentreIdeal i.ker).ideal
+        (infinityChartAffineOpen V)))) * ((1 : Γ(Z, i ⁻¹ᵁ V.val)) ⊗ₜ centreReesRestrict i h f) = _
   rw [Algebra.TensorProduct.tmul_mul_tmul, mul_one, one_mul]
 
 /-- The restriction of the graded rings, as a homomorphism of graded rings. -/
-def centreChartRestrict (h : V.1 ≤ U.1) : centreChartGrading i U →+*ᵍ centreChartGrading i V where
+def centreChartRestrict (h : V.val ≤
+    U.val) : centreChartGrading i U →+*ᵍ centreChartGrading i V where
   toRingHom := centreChartRestrictRingHom i h
   map_mem := by
     rintro n _ ⟨w, rfl⟩
-    induction w using TensorProduct.induction_on with
-    | zero => rw [map_zero, map_zero]; exact zero_mem _
+    induction w using TensorProduct.inductionOn with
     | tmul s y =>
       rw [LinearMap.baseChange_tmul]
       change centreChartRestrictRingHom i h (s ⊗ₜ (y : reesAlgebra _)) ∈ _
       rw [centreChartRestrictRingHom_tmul]
-      exact Submodule.tmul_mem_baseChange_of_mem _ ((centreReesRestrict i h).map_mem y.2)
-    | add w w' hw hw' => rw [map_add, map_add]; exact add_mem hw hw'
+      exact Submodule.tmul_mem_baseChange_of_mem _ ((centreReesRestrict i h).map_mem y.property)
+    -- `RingHom.map_add`: plain `map_add` times out synthesizing `AddHomClass` for this
+    -- tensor-product `RingHom` (synthInstance budget 20000)
+    | add w w' hw hw' => rw [map_add, RingHom.map_add]; exact add_mem hw hw'
 
 omit [IsClosedImmersion i] in
 /-- `centreChartRestrict` is compatible with the inclusions of the Rees algebras. -/
-theorem centreChartRestrict_comp_includeRight (h : V.1 ≤ U.1) :
+theorem centreChartRestrict_comp_includeRight (h : V.val ≤ U.val) :
     (centreChartRestrict i h).comp
-      (Stacks.ProjBaseChange.includeRight (centreReesGrading i U) Γ(Z, i ⁻¹ᵁ U.1)) =
-      (Stacks.ProjBaseChange.includeRight (centreReesGrading i V) Γ(Z, i ⁻¹ᵁ V.1)).comp
+      (Stacks.ProjBaseChange.includeRight (centreReesGrading i U) Γ(Z, i ⁻¹ᵁ U.val)) =
+      (Stacks.ProjBaseChange.includeRight (centreReesGrading i V) Γ(Z, i ⁻¹ᵁ V.val)).comp
         (centreReesRestrict i h) :=
   GradedRingHom.ext fun f => by
-    show centreChartRestrictRingHom i h (1 ⊗ₜ f) = _
+    change centreChartRestrictRingHom i h (1 ⊗ₜ f) = _
     rw [centreChartRestrictRingHom_tmul, map_one]
     rfl
 
 /-- **The restriction `Proj B_V ⟶ Proj B_U` of the charts of `E`.** -/
-def exceptionalProjChartRestrict (h : V.1 ≤ U.1) :
+def exceptionalProjChartRestrict (h : V.val ≤ U.val) :
     AlgebraicGeometry.Proj (centreChartGrading i V) ⟶
       AlgebraicGeometry.Proj (centreChartGrading i U) :=
   Stacks.ProjBaseChange.mapOfComp (centreReesRestrict i h)
@@ -494,31 +497,31 @@ def exceptionalProjChartRestrict (h : V.1 ≤ U.1) :
 
 omit [IsClosedImmersion i] in
 /-- `centreChartRestrict` on scalars. -/
-theorem centreChartRestrict_algebraMap (h : V.1 ≤ U.1) (s : Γ(Z, i ⁻¹ᵁ U.1)) :
+theorem centreChartRestrict_algebraMap (h : V.val ≤ U.val) (s : Γ(Z, i ⁻¹ᵁ U.val)) :
     centreChartRestrict i h (algebraMap _ (centreChartRing i U) s) =
       algebraMap _ (centreChartRing i V) ((centreRestrict i h).hom s) := by
-  show centreChartRestrictRingHom i h (s ⊗ₜ 1) = (centreRestrict i h).hom s ⊗ₜ 1
+  change centreChartRestrictRingHom i h (s ⊗ₜ 1) = (centreRestrict i h).hom s ⊗ₜ 1
   rw [centreChartRestrictRingHom_tmul, map_one]
 
 omit [IsClosedImmersion i] in
 /-- `exceptionalProjChartRestrict` is compatible with the projections to `Proj` of the Rees
 algebras. -/
-theorem exceptionalProjChartRestrict_map (h : V.1 ≤ U.1) :
+theorem exceptionalProjChartRestrict_map (h : V.val ≤ U.val) :
     exceptionalProjChartRestrict i h ≫
-        Stacks.ProjBaseChange.map (centreReesGrading i U) Γ(Z, i ⁻¹ᵁ U.1) =
-      Stacks.ProjBaseChange.map (centreReesGrading i V) Γ(Z, i ⁻¹ᵁ V.1) ≫
+        Stacks.ProjBaseChange.map (centreReesGrading i U) Γ(Z, i ⁻¹ᵁ U.val) =
+      Stacks.ProjBaseChange.map (centreReesGrading i V) Γ(Z, i ⁻¹ᵁ V.val) ≫
         Proj.map (centreReesRestrict i h) (Stacks.Blowup.reesIrrelevant_le
           (infinityCentreIdeal i.ker) (infinityChartAffineOpen_mono h)) :=
   Stacks.ProjBaseChange.mapOfComp_map _ _ _ _
 
 /-- **The charts of `E` are compatible with restriction**: for affine opens `V ⊆ U` of `X`, the
 chart over `V` is the restriction of the chart over `U`. -/
-theorem exceptionalProjChartRestrict_exceptionalProjChart (h : V.1 ≤ U.1) :
+theorem exceptionalProjChartRestrict_exceptionalProjChart (h : V.val ≤ U.val) :
     exceptionalProjChartRestrict i h ≫ exceptionalProjChart i U = exceptionalProjChart i V := by
   rw [← cancel_mono (exceptionalIdealAtInfinity i.ker).subschemeι, Category.assoc,
     exceptionalProjChart_subschemeι, exceptionalProjChart_subschemeι, ← Category.assoc,
     exceptionalProjChartRestrict_map, Category.assoc]
-  exact congrArg (Stacks.ProjBaseChange.map (centreReesGrading i V) Γ(Z, i ⁻¹ᵁ V.1) ≫ ·)
+  exact congrArg (Stacks.ProjBaseChange.map (centreReesGrading i V) Γ(Z, i ⁻¹ᵁ V.val) ≫ ·)
     (projMap_reesRestrict_blowUpReesChart (infinityCentreIdeal i.ker) _)
 
 end Restrict

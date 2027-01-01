@@ -83,20 +83,20 @@ A component where the multiplicity vanishes indexes an empty `Fin 0` and so cont
 member, which is right: it does not occur in `[F]_{k+1}`. -/
 abbrev coherentComponentIndex : Type u :=
   Σ η : componentPoints C f k (reducedSupport F),
-    Fin (sheafMultiplicity F ((reducedSupport F).subschemeι η.1.1)).toNat
+    Fin (sheafMultiplicity F ((reducedSupport F).subschemeι η.val.val)).toNat
 
 /-- The family of components of `Supp(F)` the proof of Stacks Tag 02S6 uses: at the index `η` it
 is the reduced induced structure on the closure of `η`, an integral closed subscheme of
 `X ×_S 𝐏¹_S`. -/
 def coherentComponentFamily (j : coherentComponentIndex C f k F) :
     (projectiveLineProduct f).IdealSheafData :=
-  integralComponentAt ((reducedSupport F).subschemeι j.1.1.1)
+  integralComponentAt ((reducedSupport F).subschemeι j.1.val.val)
 
 omit [LocallyOfFiniteType f] in
 /-- The support of a member of the family is the closure of the point indexing it. -/
 theorem coe_support_coherentComponentFamily (j : coherentComponentIndex C f k F) :
     ((coherentComponentFamily C f k F j).support : Set (projectiveLineProduct f)) =
-      closure {(reducedSupport F).subschemeι j.1.1.1} :=
+      closure {(reducedSupport F).subschemeι j.1.val.val} :=
   coe_support_integralComponentAt _
 
 omit [LocallyOfFiniteType f] in
@@ -111,12 +111,12 @@ omit [LocallyOfFiniteType f] in
 carries the generic point to that point. -/
 theorem subschemeι_integralComponentAt_genericPoint {Y : Scheme.{u}} (y : Y)
     (ξ : genericPoints (integralComponentAt y).subscheme) :
-    (integralComponentAt y).subschemeι ξ.1 = y := by
+    (integralComponentAt y).subschemeι ξ.val = y := by
   have := isIntegral_integralComponentAt y
-  have hcl : closure ({ξ.1} : Set (integralComponentAt y).subscheme) ∈
-    irreducibleComponents (integralComponentAt y).subscheme := ξ.2
+  have hcl : closure ({ξ.val} : Set (integralComponentAt y).subscheme) ∈
+    irreducibleComponents (integralComponentAt y).subscheme := ξ.property
   rw [irreducibleComponents_eq_singleton, Set.mem_singleton_iff] at hcl
-  have hg : IsGenericPoint ξ.1 (Set.univ : Set (integralComponentAt y).subscheme) := hcl
+  have hg : IsGenericPoint ξ.val (Set.univ : Set (integralComponentAt y).subscheme) := hcl
   rw [hg.eq (genericPoint_spec (integralComponentAt y).subscheme)]
   exact genericPointOf_integralComponentAt y
 
@@ -126,10 +126,10 @@ omit [LocallyOfFiniteType f] in
       (η : componentPoints C f k (reducedSupport F)) :
       relativeDimension C.dimensionFunction
         (pullback.fst f (relativeProjectiveLine C.S ↘ C.S) ≫ f)
-          ((reducedSupport F).subschemeι η.1.1) = k + 1 := by
+          ((reducedSupport F).subschemeι η.val.val) = k + 1 := by
     rw [← relativeDimension_comp_closedImmersion C.dimensionFunction (reducedSupport F).subschemeι
       (pullback.fst f (relativeProjectiveLine C.S ↘ C.S) ≫ f)]
-    exact η.2
+    exact η.property
 
 omit [LocallyOfFiniteType f] in
 /-- **Condition (2) of the decomposition.** Every member of the family has relative dimension
@@ -138,15 +138,15 @@ maps to the point indexing it, where the relative dimension of the support is `k
 theorem relativeDimension_coherentComponentFamily (j : coherentComponentIndex C f k F)
     (ξ : genericPoints (coherentComponentFamily C f k F j).subscheme) :
     relativeDimension C.dimensionFunction
-      (familyBase f (coherentComponentFamily C f k F j)) ξ.1 = k + 1 := by
+      (familyBase f (coherentComponentFamily C f k F j)) ξ.val = k + 1 := by
   rw [show familyBase f (coherentComponentFamily C f k F j) =
       (coherentComponentFamily C f k F j).subschemeι ≫
         pullback.fst f (relativeProjectiveLine C.S ↘ C.S) ≫ f from rfl,
     relativeDimension_comp_closedImmersion C.dimensionFunction
       (coherentComponentFamily C f k F j).subschemeι
-      (pullback.fst f (relativeProjectiveLine C.S ↘ C.S) ≫ f) ξ.1,
-    show (coherentComponentFamily C f k F j).subschemeι ξ.1 =
-        (reducedSupport F).subschemeι j.1.1.1 from
+      (pullback.fst f (relativeProjectiveLine C.S ↘ C.S) ≫ f) ξ.val,
+    show (coherentComponentFamily C f k F j).subschemeι ξ.val =
+        (reducedSupport F).subschemeι j.1.val.val from
       subschemeι_integralComponentAt_genericPoint _ ξ]
   exact relativeDimension_subschemeι_componentPoints C f k F j.1
 
@@ -154,7 +154,7 @@ omit [LocallyOfFiniteType f] in
 /-- The point indexing a member of the family lies in the range of the canonical closed immersion
 of that member. -/
 theorem mem_range_subschemeι_coherentComponentFamily (j : coherentComponentIndex C f k F) :
-    (reducedSupport F).subschemeι j.1.1.1 ∈
+    (reducedSupport F).subschemeι j.1.val.val ∈
       Set.range (coherentComponentFamily C f k F j).subschemeι := by
   rw [Scheme.IdealSheafData.range_subschemeι, coe_support_coherentComponentFamily C f k F j]
   exact subset_closure rfl
@@ -169,15 +169,15 @@ omit [LocallyOfFiniteType f] in
 omit [LocallyOfFiniteType f] in
 /-- The point indexing a member of the family lies in the support of `F`. -/
 theorem mem_support_subschemeι_coherentComponentFamily (j : coherentComponentIndex C f k F) :
-    (reducedSupport F).subschemeι j.1.1.1 ∈
+    (reducedSupport F).subschemeι j.1.val.val ∈
       ((reducedSupport F).support : Set (projectiveLineProduct f)) := by
   rw [← Scheme.IdealSheafData.range_subschemeι]
-  exact ⟨j.1.1.1, rfl⟩
+  exact ⟨j.1.val.val, rfl⟩
 
 omit [LocallyOfFiniteType f] in
 /-- The point indexing a member of the family lies in the support of `F`. -/
 theorem mem_supp_subschemeι_coherentComponentFamily (j : coherentComponentIndex C f k F) :
-    (reducedSupport F).subschemeι j.1.1.1 ∈ SheafOfModules.supp F :=
+    (reducedSupport F).subschemeι j.1.val.val ∈ SheafOfModules.supp F :=
   subschemeι_reducedSupport_mem_supp C f F _
 
 omit [LocallyOfFiniteType f] in
@@ -186,7 +186,7 @@ theorem coe_support_coherentComponentFamily_subset (j : coherentComponentIndex C
     ((coherentComponentFamily C f k F j).support : Set (projectiveLineProduct f)) ⊆
       SheafOfModules.supp F := by
   rw [coe_support_coherentComponentFamily C f k F j, ← coe_support_reducedSupport F]
-  exact (reducedSupport F).support.2.closure_subset_iff.mpr (Set.singleton_subset_iff.mpr
+  exact (reducedSupport F).support.isClosed'.closure_subset_iff.mpr (Set.singleton_subset_iff.mpr
     (mem_support_subschemeι_coherentComponentFamily C f k F j))
 
 /-- **Condition (4) of the decomposition.** The family is locally finite: its supports are the
@@ -203,14 +203,14 @@ theorem locallyFinite_support_coherentComponentFamily :
   have hj' : (((coherentComponentFamily C f k F j).support :
       Set (projectiveLineProduct f)) ∩ U).Nonempty := hj
   refine Set.mem_iUnion₂.mpr ⟨j.1, ?_, j.2, rfl⟩
-  show (closure {(reducedSupport F).subschemeι j.1.1.1} ∩ U).Nonempty
+  change (closure {(reducedSupport F).subschemeι j.1.val.val} ∩ U).Nonempty
   rwa [← coe_support_coherentComponentFamily C f k F j]
 
 /-- If the coefficient at `x` of the cycle of the inverse image of `W` along `g` is nonzero, then
 `g x` lies in the support of `W`. -/
 private theorem mem_support_of_cycleAssociatedToComap_apply_ne_zero
     (g : X ⟶ projectiveLineProduct f) (W : (projectiveLineProduct f).IdealSheafData) (x : X)
-    (h : (cycleAssociatedToClosedSubscheme C f (W.comap g).subschemeι k).1 x ≠ 0) :
+    (h : (cycleAssociatedToClosedSubscheme C f (W.comap g).subschemeι k).val x ≠ 0) :
     g x ∈ (W.support : Set (projectiveLineProduct f)) := by
   have h1 : x ∈ ((W.comap g).support : Set X) := by
     rw [← Scheme.IdealSheafData.range_subschemeι]
@@ -277,7 +277,7 @@ theorem cycleAssociatedToComap_apply_eq_length_of_mem_support
     (hW : schemeDeltaDimension C ((W.comap g).subschemeι ≫ f) ≤ (k : EInt))
     {x : X} (hx : relativeDimension C.dimensionFunction f x = k)
     (hxW : g x ∈ (W.support : Set (projectiveLineProduct f))) :
-    (cycleAssociatedToClosedSubscheme C f (W.comap g).subschemeι k).1 x =
+    (cycleAssociatedToClosedSubscheme C f (W.comap g).subschemeι k).val x =
       ((Module.length ((projectiveLineProduct f).presheaf.stalk (g x))
         ((projectiveLineProduct f).presheaf.stalk (g x) ⧸
           (RingHom.ker (g.stalkMap x).hom ⊔ IdealSheafData.stalk W (g x)))).toNat : ℤ) := by
@@ -287,7 +287,7 @@ theorem cycleAssociatedToComap_apply_eq_length_of_mem_support
   obtain ⟨y, hy⟩ := hxmem
   obtain ⟨ζ, hζ⟩ := exists_genericPoints_of_relativeDimension_eq C f
     (W.comap g).subschemeι k hW y (by rwa [hy])
-  obtain rfl : (W.comap g).subschemeι ζ.1 = x := by rw [hζ, hy]
+  obtain rfl : (W.comap g).subschemeι ζ.val = x := by rw [hζ, hy]
   exact cycleAssociatedToComap_apply_eq_length C f g W k ζ hx
 
 /-- **The first factor of the local identity is a fibre coefficient of a component.** For a prime
@@ -306,7 +306,7 @@ theorem length_quotient_ker_sup_eq_cycleAssociatedToComap_integralComponentAt
           (RingHom.ker (g.stalkMap x).hom ⊔ Q.asIdeal))).toNat : ℤ) =
       (cycleAssociatedToClosedSubscheme C f
         ((integralComponentAt ((projectiveLineProduct f).fromSpecStalk (g x) Q)).comap
-          g).subschemeι k).1 x := by
+          g).subschemeι k).val x := by
   have hηZ := (le_iff_fromSpecStalk_mem_support (reducedSupport F) (g x) Q).mp hQ
   have hηF : (projectiveLineProduct f).fromSpecStalk (g x) Q ∈ SheafOfModules.supp F := by
     rwa [coe_support_reducedSupport] at hηZ
@@ -361,8 +361,8 @@ theorem relativeDimension_of_mem_componentGenericPointsThrough
     {η : projectiveLineProduct f}
     (hη : η ∈ componentGenericPointsThrough (reducedSupport F) (g x))
     (w : genericPoints (reducedSupport F).subscheme)
-    (hw : (reducedSupport F).subschemeι w.1 = η) :
-    relativeDimension C.dimensionFunction (familyBase f (reducedSupport F)) w.1 = k + 1 := by
+    (hw : (reducedSupport F).subschemeι w.val = η) :
+    relativeDimension C.dimensionFunction (familyBase f (reducedSupport F)) w.val = k + 1 := by
   have _ : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
   have _ : IsLocallyNoetherian (projectiveLineProduct f) :=
     LocallyOfFiniteType.isLocallyNoetherian
@@ -386,9 +386,9 @@ theorem relativeDimension_of_mem_componentGenericPointsThrough
       rwa [coe_support_reducedSupport]
     have := hη.2.2 y hy' (hηgx ▸ hyx)
     rwa [hηgx] at this
-  have hne : (reducedSupport F).subschemeι w.1 ≠ g x := fun heq => hηgx (hw.symm.trans heq)
+  have hne : (reducedSupport F).subschemeι w.val ≠ g x := fun heq => hηgx (hw.symm.trans heq)
   exact relativeDimension_eq_succ_of_specializes C f k (reducedSupport F) hZ
-    (by rwa [relativeDimension_apply_of_section C f g hgf x]) w.1
+    (by rwa [relativeDimension_apply_of_section C f g hgf x]) w.val
     (by rw [hw]; exact hη.2.1) hne
 
 /-! ### The decomposition of the coefficient of the restriction -/
@@ -402,7 +402,7 @@ generic points of the components — land on this one function, which is why it 
 function of a point of the family rather than of either index. -/
 private def coherentComponentSummand (x : X) (η : projectiveLineProduct f) : ℤ :=
   sheafMultiplicity F η *
-    (cycleAssociatedToClosedSubscheme C f ((integralComponentAt η).comap g).subschemeι k).1 x
+    (cycleAssociatedToClosedSubscheme C f ((integralComponentAt η).comap g).subschemeι k).val x
 
 /-- **The claim in the proof of Stacks Tag 02S6, along one section.** At every point `x` of `X`
 of relative dimension `k` whose image is not an associated point of `F`, the coefficient of the
@@ -427,10 +427,10 @@ theorem cycleAssociatedToCoherentPullback_apply_eq_finsum_coherentComponentFamil
       ((reducedSupport ((Scheme.Modules.pullback g).obj F)).subschemeι ≫ f) ≤ (k : EInt))
     {x : X} (hx : relativeDimension C.dimensionFunction f x = k)
     (hassoc : g x ∉ Stacks.Divisors.associatedPoints F) :
-    (cycleAssociatedToCoherentSheaf C f ((Scheme.Modules.pullback g).obj F) k h₀).1 x =
+    (cycleAssociatedToCoherentSheaf C f ((Scheme.Modules.pullback g).obj F) k h₀).val x =
       ∑ᶠ j : coherentComponentIndex C f k F,
         (cycleAssociatedToClosedSubscheme C f
-          ((coherentComponentFamily C f k F j).comap g).subschemeι k).1 x := by
+          ((coherentComponentFamily C f k F j).comap g).subschemeι k).val x := by
   classical
   have _ : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
   have _ : IsLocallyNoetherian (projectiveLineProduct f) :=
@@ -443,19 +443,19 @@ theorem cycleAssociatedToCoherentPullback_apply_eq_finsum_coherentComponentFamil
     relativeDimension_le_of_schemeDeltaDimension_reducedSupport_le C f k h₀ hy
   have hV : ∀ η : componentPoints C f k (reducedSupport F),
       (cycleAssociatedToClosedSubscheme C f
-          ((integralComponentAt ((reducedSupport F).subschemeι η.1.1)).comap
-            g).subschemeι k).1 x ≠ 0 →
-      g x ∈ (closure {(reducedSupport F).subschemeι η.1.1} :
+          ((integralComponentAt ((reducedSupport F).subschemeι η.val.val)).comap
+            g).subschemeι k).val x ≠ 0 →
+      g x ∈ (closure {(reducedSupport F).subschemeι η.val.val} :
         Set (projectiveLineProduct f)) := by
     intro η hne
     have h2 := mem_support_of_cycleAssociatedToComap_apply_ne_zero C f k g _ x hne
     rwa [coe_support_integralComponentAt] at h2
   have hfam : ∀ j : coherentComponentIndex C f k F,
       (cycleAssociatedToClosedSubscheme C f
-          ((coherentComponentFamily C f k F j).comap g).subschemeι k).1 x =
+          ((coherentComponentFamily C f k F j).comap g).subschemeι k).val x =
         (cycleAssociatedToClosedSubscheme C f
-          ((integralComponentAt ((reducedSupport F).subschemeι j.1.1.1)).comap
-            g).subschemeι k).1 x := fun _ => rfl
+          ((integralComponentAt ((reducedSupport F).subschemeι j.1.val.val)).comap
+            g).subschemeι k).val x := fun _ => rfl
   by_cases hxF : g x ∈ SheafOfModules.supp F
   · have hxG : x ∈ SheafOfModules.supp ((Scheme.Modules.pullback g).obj F) := by
       rwa [Stacks.Modules.supp_pullback g F]
@@ -465,52 +465,52 @@ theorem cycleAssociatedToCoherentPullback_apply_eq_finsum_coherentComponentFamil
     have hfinlen := isFiniteLength_stalk_of_isGenericPoint_component_supp
       ((Scheme.Modules.pullback g).obj F) Zc x hZc
     have hcc : (Function.support fun η : componentPoints C f k (reducedSupport F) =>
-        ((sheafMultiplicity F ((reducedSupport F).subschemeι η.1.1)).toNat : ℤ) *
+        ((sheafMultiplicity F ((reducedSupport F).subschemeι η.val.val)).toNat : ℤ) *
           (cycleAssociatedToClosedSubscheme C f
-            ((integralComponentAt ((reducedSupport F).subschemeι η.1.1)).comap
-              g).subschemeι k).1 x).Finite :=
+            ((integralComponentAt ((reducedSupport F).subschemeι η.val.val)).comap
+              g).subschemeι k).val x).Finite :=
       ((locallyFinite_closure_componentPoints C f k (reducedSupport F)).point_finite
         (g x)).subset fun η hη => hV η (right_ne_zero_of_mul hη)
     have hmul : ∀ η : componentPoints C f k (reducedSupport F),
-        ((sheafMultiplicity F ((reducedSupport F).subschemeι η.1.1)).toNat : ℤ) *
+        ((sheafMultiplicity F ((reducedSupport F).subschemeι η.val.val)).toNat : ℤ) *
             (cycleAssociatedToClosedSubscheme C f
-              ((integralComponentAt ((reducedSupport F).subschemeι η.1.1)).comap
-                g).subschemeι k).1 x =
-          coherentComponentSummand C f k F g x ((reducedSupport F).subschemeι η.1.1) := by
+              ((integralComponentAt ((reducedSupport F).subschemeι η.val.val)).comap
+                g).subschemeι k).val x =
+          coherentComponentSummand C f k F g x ((reducedSupport F).subschemeι η.val.val) := by
       intro η
       rw [coherentComponentSummand, sheafMultiplicity, Int.toNat_natCast]
     have hsigma : (∑ᶠ j : coherentComponentIndex C f k F,
           (cycleAssociatedToClosedSubscheme C f
-            ((coherentComponentFamily C f k F j).comap g).subschemeι k).1 x) =
+            ((coherentComponentFamily C f k F j).comap g).subschemeι k).val x) =
         ∑ᶠ η : componentPoints C f k (reducedSupport F),
-          coherentComponentSummand C f k F g x ((reducedSupport F).subschemeι η.1.1) :=
+          coherentComponentSummand C f k F g x ((reducedSupport F).subschemeι η.val.val) :=
       (finsum_congr hfam).trans
         ((finsum_sigma_fin_eq_finsum_mul _ hcc).trans (finsum_congr hmul))
     have hGsupp : ∀ η ∈ Function.support fun η : componentPoints C f k (reducedSupport F) =>
-        coherentComponentSummand C f k F g x ((reducedSupport F).subschemeι η.1.1),
-        (reducedSupport F).subschemeι η.1.1 ∈
+        coherentComponentSummand C f k F g x ((reducedSupport F).subschemeι η.val.val),
+        (reducedSupport F).subschemeι η.val.val ∈
           componentGenericPointsThrough (reducedSupport F) (g x) := by
       intro η hη
-      refine mem_componentGenericPointsThrough_subschemeι C f (reducedSupport F) η.1
+      refine mem_componentGenericPointsThrough_subschemeι C f (reducedSupport F) η.val
         (specializes_iff_mem_closure.mpr (hV η ?_))
       have hη' : coherentComponentSummand C f k F g x
-        ((reducedSupport F).subschemeι η.1.1) ≠ 0 := hη
+        ((reducedSupport F).subschemeι η.val.val) ≠ 0 := hη
       rw [← hmul η] at hη'
       exact right_ne_zero_of_mul hη'
     have hstep₀ : (∑ᶠ η : componentPoints C f k (reducedSupport F),
-          coherentComponentSummand C f k F g x ((reducedSupport F).subschemeι η.1.1)) =
+          coherentComponentSummand C f k F g x ((reducedSupport F).subschemeι η.val.val)) =
         ∑ᶠ η ∈ {η : componentPoints C f k (reducedSupport F) |
-            (reducedSupport F).subschemeι η.1.1 ∈
+            (reducedSupport F).subschemeι η.val.val ∈
               componentGenericPointsThrough (reducedSupport F) (g x)},
-          coherentComponentSummand C f k F g x ((reducedSupport F).subschemeι η.1.1) := by
+          coherentComponentSummand C f k F g x ((reducedSupport F).subschemeι η.val.val) := by
       rw [← finsum_mem_univ fun η : componentPoints C f k (reducedSupport F) =>
-        coherentComponentSummand C f k F g x ((reducedSupport F).subschemeι η.1.1)]
+        coherentComponentSummand C f k F g x ((reducedSupport F).subschemeι η.val.val)]
       exact finsum_mem_inter_support_eq' _ Set.univ _
         fun η hη => ⟨fun _ => hGsupp η hη, fun _ => trivial⟩
     have hbij₂ : Set.BijOn (fun η : componentPoints C f k (reducedSupport F) =>
-        (reducedSupport F).subschemeι η.1.1)
+        (reducedSupport F).subschemeι η.val.val)
         {η : componentPoints C f k (reducedSupport F) |
-          (reducedSupport F).subschemeι η.1.1 ∈
+          (reducedSupport F).subschemeι η.val.val ∈
             componentGenericPointsThrough (reducedSupport F) (g x)}
         (componentGenericPointsThrough (reducedSupport F) (g x)) := by
       refine ⟨fun η hη => hη, fun a _ b _ hab => Subtype.ext (Subtype.ext
@@ -520,17 +520,17 @@ theorem cycleAssociatedToCoherentPullback_apply_eq_finsum_coherentComponentFamil
           (reducedSupport F) hp
       refine ⟨⟨w, relativeDimension_of_mem_componentGenericPointsThrough C f k F g hgf hSupp hx
         hassoc hp w hw⟩, ?_, hw⟩
-      show (reducedSupport F).subschemeι w.1 ∈
+      change (reducedSupport F).subschemeι w.val ∈
         componentGenericPointsThrough (reducedSupport F) (g x)
       rwa [hw]
     have hstep₂ : (∑ᶠ η ∈ {η : componentPoints C f k (reducedSupport F) |
-          (reducedSupport F).subschemeι η.1.1 ∈
+          (reducedSupport F).subschemeι η.val.val ∈
             componentGenericPointsThrough (reducedSupport F) (g x)},
-          coherentComponentSummand C f k F g x ((reducedSupport F).subschemeι η.1.1)) =
+          coherentComponentSummand C f k F g x ((reducedSupport F).subschemeι η.val.val)) =
         ∑ᶠ p ∈ componentGenericPointsThrough (reducedSupport F) (g x),
           coherentComponentSummand C f k F g x p :=
       finsum_mem_eq_of_bijOn (fun η : componentPoints C f k (reducedSupport F) =>
-        (reducedSupport F).subschemeι η.1.1) hbij₂ fun η _ => rfl
+        (reducedSupport F).subschemeι η.val.val) hbij₂ fun η _ => rfl
     have hval₁ : ∀ Q ∈ {Q : PrimeSpectrum ((projectiveLineProduct f).presheaf.stalk (g x)) |
           Q.asIdeal ∈ (IdealSheafData.stalk (reducedSupport F) (g x)).minimalPrimes},
         ((Module.length ((projectiveLineProduct f).presheaf.stalk (g x))
@@ -577,7 +577,7 @@ and the family is locally finite. -/
 theorem hasFiniteSupport_cycleAssociatedToComap_coherentComponentFamily (x : X) :
     Function.HasFiniteSupport fun j : coherentComponentIndex C f k F =>
       (cycleAssociatedToClosedSubscheme C f
-        ((coherentComponentFamily C f k F j).comap g).subschemeι k).1 x := by
+        ((coherentComponentFamily C f k F j).comap g).subschemeι k).val x := by
   refine ((locallyFinite_support_coherentComponentFamily C f k F).point_finite (g x)).subset
     fun j hj => ?_
   exact mem_support_of_cycleAssociatedToComap_apply_ne_zero C f k g _ x hj

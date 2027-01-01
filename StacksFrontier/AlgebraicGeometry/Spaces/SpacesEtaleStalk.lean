@@ -63,11 +63,11 @@ universe u w
 namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {X : AlgebraicSpaces B S hS} (x : GeometricPoint B S hS X.1)
+  {X : AlgebraicSpaces B S hS} (x : GeometricPoint B S hS X.obj)
 
 /-- A morphism of étale neighbourhoods of `x`, read as a morphism of the spaces-étale site of
 `X` between the objects underlying its source and target. -/
-def spacesNeighborhoodMap {U V : EtaleNeighborhood B S hS X.1 X.2 x} (f : U ⟶ V) :
+def spacesNeighborhoodMap {U V : EtaleNeighborhood B S hS X.obj X.property x} (f : U ⟶ V) :
     etaleSiteObjectOfNeighborhood B S hS X x U ⟶
       etaleSiteObjectOfNeighborhood B S hS X x V :=
   ObjectProperty.homMk (Over.homMk (ObjectProperty.homMk f.hom)
@@ -77,7 +77,7 @@ def spacesNeighborhoodMap {U V : EtaleNeighborhood B S hS X.1 X.2 x} (f : U ⟶ 
 étale neighbourhood is an algebraic space étale over `X`, and a morphism of neighbourhoods is
 a morphism over `X`. -/
 def spacesNeighborhoodFunctor :
-    EtaleNeighborhood B S hS X.1 X.2 x ⥤ SpacesEtale B S hS X where
+    EtaleNeighborhood B S hS X.obj X.property x ⥤ SpacesEtale B S hS X where
   obj U := etaleSiteObjectOfNeighborhood B S hS X x U
   map f := spacesNeighborhoodMap x f
   map_id := fun _ ↦ ObjectProperty.hom_ext _ rfl
@@ -89,7 +89,7 @@ at `x`, and it is the restriction of the presheaf along
 `AlgebraicGeometry.Space.spacesNeighborhoodFunctor`. -/
 @[implicit_reducible]
 def spacesNeighborhoodSections (P : (SpacesEtale B S hS X)ᵒᵖ ⥤ Type w) :
-    (EtaleNeighborhood B S hS X.1 X.2 x)ᵒᵖ ⥤ Type w where
+    (EtaleNeighborhood B S hS X.obj X.property x)ᵒᵖ ⥤ Type w where
   obj U := P.obj (Opposite.op (etaleSiteObjectOfNeighborhood B S hS X x U.unop))
   map f := P.map (spacesNeighborhoodMap x f.unop).op
   map_id U := by
@@ -123,7 +123,7 @@ def spacesStalkSetMap {P Q : (SpacesEtale B S hS X)ᵒᵖ ⥤ Type w} (α : P �
 /-- The map on spaces-étale stalks sends a germ to the germ of its image. -/
 @[simp]
 theorem spacesStalkSetMap_ι {P Q : (SpacesEtale B S hS X)ᵒᵖ ⥤ Type w} (α : P ⟶ Q)
-    (U : (EtaleNeighborhood B S hS X.1 X.2 x)ᵒᵖ)
+    (U : (EtaleNeighborhood B S hS X.obj X.property x)ᵒᵖ)
     (a : P.obj (Opposite.op (etaleSiteObjectOfNeighborhood B S hS X x U.unop))) :
     spacesStalkSetMap x α ((spacesNeighborhoodSections x P).ιColimitType U a) =
       (spacesNeighborhoodSections x Q).ιColimitType U
@@ -149,7 +149,7 @@ def spacesStalkSetFunctor :
 neighbourhood `U` is the comparison functor of Stacks 03G1 applied to the chart of `U`: both
 are the Yoneda algebraic space of the chart, with the chart as its structure morphism. -/
 theorem small_neighborhood_site_obj (U : SmallEtaleNeighborhood x) :
-    (spacesNeighborhoodFunctor x).obj ((EtaleNeighborhood.ofSmallEtale X.2 x).obj U) =
+    (spacesNeighborhoodFunctor x).obj ((EtaleNeighborhood.ofSmallEtale X.property x).obj U) =
       (comparisonFunctor B S hS X).obj U.chart := rfl
 
 /-- **Stacks 04JZ.** The stalk at `x` of a presheaf on the spaces-étale site of `X`,
@@ -162,7 +162,7 @@ bijective because `AlgebraicGeometry.Space.EtaleNeighborhood.ofSmallEtale` is in
 noncomputable def stalkSpacesEtaleEquiv (P : (SpacesEtale B S hS X)ᵒᵖ ⥤ Type w) :
     stalkSet x ((comparisonFunctor B S hS X).op ⋙ P) ≃ spacesStalkSet x P :=
   Equiv.ofBijective
-    (Functor.colimitTypePrecomp (EtaleNeighborhood.ofSmallEtale X.2 x).op
+    (Functor.colimitTypePrecomp (EtaleNeighborhood.ofSmallEtale X.property x).op
       (P := spacesNeighborhoodSections x P))
     (Functor.bijective_colimitTypePrecomp _ _)
 
@@ -176,14 +176,14 @@ theorem stalkSpacesEtaleEquiv_ι (P : (SpacesEtale B S hS X)ᵒᵖ ⥤ Type w)
         ((SmallEtaleNeighborhood.sections (x := x)
           ((comparisonFunctor B S hS X).op ⋙ P)).ιColimitType U a) =
       (spacesNeighborhoodSections x P).ιColimitType
-        (Opposite.op ((EtaleNeighborhood.ofSmallEtale X.2 x).obj U.unop)) a := rfl
+        (Opposite.op ((EtaleNeighborhood.ofSmallEtale X.property x).obj U.unop)) a := rfl
 
 /-- **Stacks 04JZ.** The small-site stalk at a geometric point is the colimit of sections
 over all étale algebraic-space neighbourhoods of that point, naturally in the presheaf on the
 spaces-étale site. -/
 @[stacks 04JZ]
 noncomputable def stalkSpacesEtaleIso :
-    ((Functor.whiskeringLeft (SmallEtale B S hS X.1)ᵒᵖ (SpacesEtale B S hS X)ᵒᵖ
+    ((Functor.whiskeringLeft (SmallEtale B S hS X.obj)ᵒᵖ (SpacesEtale B S hS X)ᵒᵖ
         (Type w)).obj (comparisonFunctor B S hS X).op ⋙ stalkSetFunctor x) ≅
       spacesStalkSetFunctor x :=
   NatIso.ofComponents (fun P ↦ (stalkSpacesEtaleEquiv x P).toIso) <| by

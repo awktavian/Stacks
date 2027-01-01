@@ -71,12 +71,12 @@ change-of-topology functor is continuous from the small étale topology of `X` t
 topology. -/
 instance fppfToSmallEtale_isContinuous (X : T.Spaces) :
     ((Space.SpacesEtale.inclusion E.fppfSite S E.fppf_mem (etaleSpace T E h X)) ⋙
-        (Over.postEquiv (canonicalSpaceEquivalence T E h).1 (X := X)).inverse).IsContinuous
+        (Over.postEquiv (canonicalSpaceEquivalence T E h).val (X := X)).inverse).IsContinuous
       (Space.SpacesEtale.topology E.fppfSite S E.fppf_mem (etaleSpace T E h X))
       (BigFppfSpaceOver.topology T X) :=
   Functor.isContinuous_comp
     (Space.SpacesEtale.inclusion E.fppfSite S E.fppf_mem (etaleSpace T E h X))
-    ((Over.postEquiv (canonicalSpaceEquivalence T E h).1 (X := X)).inverse)
+    ((Over.postEquiv (canonicalSpaceEquivalence T E h).val (X := X)).inverse)
     (Space.SpacesEtale.topology E.fppfSite S E.fppf_mem (etaleSpace T E h X))
     (E.bigEtaleTopology (etaleSpace T E h X))
     (BigFppfSpaceOver.topology T X)
@@ -88,7 +88,7 @@ image of the big fppf structure sheaf over an algebraic space over `X` are its o
 regular functions, so the structure map is the identity. -/
 def fppfToBigEtaleSharp (X : T.Spaces) :
     E.bigEtaleRingSheaf (etaleSpace T E h X) ⟶
-      (((Over.postEquiv (canonicalSpaceEquivalence T E h).1
+      (((Over.postEquiv (canonicalSpaceEquivalence T E h).val
           (X := X)).inverse).sheafPushforwardContinuous RingCat.{u + 1}
         (E.bigEtaleTopology (etaleSpace T E h X))
         (BigFppfSpaceOver.topology T X)).obj (bigFppfRingSheaf T X) := by
@@ -102,7 +102,7 @@ global regular functions, so the structure map is the identity. -/
 def fppfToSmallEtaleSharp (X : T.Spaces) :
     E.spacesEtaleRingSheaf (etaleSpace T E h X) ⟶
       (((Space.SpacesEtale.inclusion E.fppfSite S E.fppf_mem (etaleSpace T E h X)) ⋙
-          (Over.postEquiv (canonicalSpaceEquivalence T E h).1
+          (Over.postEquiv (canonicalSpaceEquivalence T E h).val
             (X := X)).inverse).sheafPushforwardContinuous RingCat.{u + 1}
         (Space.SpacesEtale.topology E.fppfSite S E.fppf_mem (etaleSpace T E h X))
         (BigFppfSpaceOver.topology T X)).obj (bigFppfRingSheaf T X) := by
@@ -122,7 +122,7 @@ theorem fppfToSmallEtaleSharp_eq (X : T.Spaces) :
           (E.bigEtaleTopology (etaleSpace T E h X))).map (fppfToBigEtaleSharp T E h X) ≫
         (Functor.sheafPushforwardContinuousComp
           (Space.SpacesEtale.inclusion E.fppfSite S E.fppf_mem (etaleSpace T E h X))
-          ((Over.postEquiv (canonicalSpaceEquivalence T E h).1 (X := X)).inverse)
+          ((Over.postEquiv (canonicalSpaceEquivalence T E h).val (X := X)).inverse)
           RingCat.{u + 1}
           (Space.SpacesEtale.topology E.fppfSite S E.fppf_mem (etaleSpace T E h X))
           (E.bigEtaleTopology (etaleSpace T E h X))
@@ -137,10 +137,10 @@ theorem fppfToSmallEtaleSharp_eq (X : T.Spaces) :
 as a morphism of ringed sites. -/
 def fppfToBigEtaleRingedHom (X : T.Spaces) :
     RingedSite.Hom (bigFppfRingedSite T X) (E.bigEtaleRingedSite (etaleSpace T E h X)) where
-  u := (Over.postEquiv (canonicalSpaceEquivalence T E h).1 (X := X)).inverse
+  u := (Over.postEquiv (canonicalSpaceEquivalence T E h).val (X := X)).inverse
   isMorphismOfSites :=
     Functor.isMorphismOfSites_of_representablyFlat
-      ((Over.postEquiv (canonicalSpaceEquivalence T E h).1 (X := X)).inverse)
+      ((Over.postEquiv (canonicalSpaceEquivalence T E h).val (X := X)).inverse)
       (E.bigEtaleTopology (etaleSpace T E h X)) (BigFppfSpaceOver.topology T X)
   fsharp := by
     cases E
@@ -154,11 +154,11 @@ def fppfToSmallEtaleRingedHom (X : T.Spaces) :
     RingedSite.Hom (bigFppfRingedSite T X)
       (Space.spacesEtaleRingedSite E.fppfSite S E.fppf_mem (etaleSpace T E h X)) where
   u := (Space.SpacesEtale.inclusion E.fppfSite S E.fppf_mem (etaleSpace T E h X)) ⋙
-    (Over.postEquiv (canonicalSpaceEquivalence T E h).1 (X := X)).inverse
+    (Over.postEquiv (canonicalSpaceEquivalence T E h).val (X := X)).inverse
   isMorphismOfSites :=
     (E.inclusion_isMorphismOfSites (etaleSpace T E h X)).comp
       (Functor.isMorphismOfSites_of_representablyFlat
-        ((Over.postEquiv (canonicalSpaceEquivalence T E h).1 (X := X)).inverse)
+        ((Over.postEquiv (canonicalSpaceEquivalence T E h).val (X := X)).inverse)
         (E.bigEtaleTopology (etaleSpace T E h X)) (BigFppfSpaceOver.topology T X))
   fsharp := by
     cases E

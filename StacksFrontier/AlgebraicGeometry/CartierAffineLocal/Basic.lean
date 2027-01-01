@@ -191,13 +191,13 @@ abbrev incl :
 the ideal sheaf. This is
 `Stacks.Conormal.AffineCotangent.Sections.exists_idealSheaf_section_iff_mem_ker` composed with
 `AlgebraicGeometry.Scheme.IdealSheafData.ker_subschemeι_app`. -/
-theorem mem_ideal_iff_exists (V : X.affineOpens) (r : Γ(X, V.1)) :
+theorem mem_ideal_iff_exists (V : X.affineOpens) (r : Γ(X, V.val)) :
     r ∈ I.ideal V ↔
-      ∃ y : (Stacks.ClosedImmersion.idealSheaf I.subschemeι.toLRSHom.toShHom).val.obj (op V.1),
-        (incl I).val.app (op V.1) y = r := by
+      ∃ y : (Stacks.ClosedImmersion.idealSheaf I.subschemeι.toLRSHom.toShHom).val.obj (op V.val),
+        (incl I).val.app (op V.val) y = r := by
   rw [← I.ker_subschemeι_app V]
   exact (Stacks.Conormal.AffineCotangent.Sections.exists_idealSheaf_section_iff_mem_ker
-    I.subschemeι V.1 r).symm
+    I.subschemeι V.val r).symm
 
 /-- A section of the ideal sheaf is determined by its image in the structure sheaf: the
 inclusion is a monomorphism. This is
@@ -214,7 +214,7 @@ affine opens form a basis of the topology. -/
 theorem exists_affineOpens_le {x : X} (U : X.Opens) (hx : x ∈ U) :
     ∃ V : X.affineOpens, x ∈ (V : Set X) ∧ (V : X.Opens) ≤ U := by
   obtain ⟨-, ⟨W, hW, rfl⟩, hxW, hWU⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open hx U.2
+    X.isBasis_affineOpens.exists_subset_of_mem_open hx U.is_open'
   exact ⟨⟨W, hW⟩, hxW, hWU⟩
 
 /-- **The generator, on an affine open carrying a trivialization.** If the ideal sheaf is
@@ -228,15 +228,15 @@ theorem exists_nonZeroDivisor_of_trivialization {U : X.Opens}
     (t : Stacks.SheafDescent.Trivialization X.toRingedSpace.presheaf
       (Stacks.ClosedImmersion.idealSheaf I.subschemeι.toLRSHom.toShHom).val U)
     (V : X.affineOpens) (h : (V : X.Opens) ⟶ U) :
-    ∃ f : Γ(X, V.1), f ∈ nonZeroDivisors Γ(X, V.1) ∧ I.ideal V = Ideal.span {f} := by
+    ∃ f : Γ(X, V.val), f ∈ nonZeroDivisors Γ(X, V.val) ∧ I.ideal V = Ideal.span {f} := by
   -- The three spellings of `Γ(X, V)` are crossed exactly here, by these two applications.
-  have hmul := apply_eq_mul (t.θ (V : X.Opens) h) ((incl I).val.app (op V.1)).hom
+  have hmul := apply_eq_mul (t.θ (V : X.Opens) h) ((incl I).val.app (op V.val)).hom
     (t.basisAt h) (fun m => t.eq_smul_basisAt h m)
-  have hex := exists_apply_eq_mul (t.θ (V : X.Opens) h) ((incl I).val.app (op V.1)).hom
+  have hex := exists_apply_eq_mul (t.θ (V : X.Opens) h) ((incl I).val.app (op V.val)).hom
     (t.basisAt h) (fun m => t.eq_smul_basisAt h m)
-  have hnzd := eq_zero_of_mul_eq_zero (t.θ (V : X.Opens) h) ((incl I).val.app (op V.1)).hom
-    (injective_incl_app I V.1) (t.basisAt h) (t.θ_basisAt h)
-  refine ⟨(incl I).val.app (op V.1) (t.basisAt h), ?_, ?_⟩
+  have hnzd := eq_zero_of_mul_eq_zero (t.θ (V : X.Opens) h) ((incl I).val.app (op V.val)).hom
+    (injective_incl_app I V.val) (t.basisAt h) (t.θ_basisAt h)
+  refine ⟨(incl I).val.app (op V.val) (t.basisAt h), ?_, ?_⟩
   · exact mem_nonZeroDivisors_iff_right.mpr hnzd
   · refine eq_span_singleton_of_exists _ _ fun r => ?_
     rw [mem_ideal_iff_exists]
@@ -257,8 +257,8 @@ not proved. See the module docstring. -/
 @[ega "IV 21.2.7" "Forward implication"]
 theorem exists_affineOpen_nonZeroDivisor
     (hI : Stacks.Divisors.IsEffectiveCartierDivisor I) (x : X) :
-    ∃ V : X.affineOpens, x ∈ (V : Set X) ∧ ∃ f : Γ(X, V.1),
-      f ∈ nonZeroDivisors Γ(X, V.1) ∧ I.ideal V = Ideal.span {f} := by
+    ∃ V : X.affineOpens, x ∈ (V : Set X) ∧ ∃ f : Γ(X, V.val),
+      f ∈ nonZeroDivisors Γ(X, V.val) ∧ I.ideal V = Ideal.span {f} := by
   have hinv : AlgebraicGeometry.SheafOfModules.IsInvertible X.toRingedSpace.presheaf
       (structureSheafRing X.toRingedSpace).property
         (Stacks.ClosedImmersion.idealSheaf I.subschemeι.toLRSHom.toShHom) := hI
@@ -275,7 +275,7 @@ Stated because the statement of Tag 01WS phrases the conclusion with `IsRegular`
 the faithfulness of `exists_affineOpen_nonZeroDivisor` visible. -/
 theorem exists_affineOpen_isRegular
     (hI : Stacks.Divisors.IsEffectiveCartierDivisor I) (x : X) :
-    ∃ V : X.affineOpens, x ∈ (V : Set X) ∧ ∃ f : Γ(X, V.1),
+    ∃ V : X.affineOpens, x ∈ (V : Set X) ∧ ∃ f : Γ(X, V.val),
       IsRegular f ∧ I.ideal V = Ideal.span {f} := by
   obtain ⟨V, hxV, f, hf, hgen⟩ := exists_affineOpen_nonZeroDivisor I hI x
   exact ⟨V, hxV, f, isRegular_iff_mem_nonZeroDivisors.mpr hf, hgen⟩

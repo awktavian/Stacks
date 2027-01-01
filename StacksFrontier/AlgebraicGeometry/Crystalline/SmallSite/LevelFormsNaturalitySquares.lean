@@ -111,6 +111,13 @@ is constructed.  Nothing is assumed of the sheaf `F`: neither hypothesis (1) nor
 * [Stacks Project, Tag 07J0](https://stacks.math.columbia.edu/tag/07J0)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.MonoidalCategory Opposite AlgebraicGeometry Simplicial
@@ -157,12 +164,12 @@ abbrev levelEnvelopeReindex :
 def levelSectionsRestrictionAlgHom :
     letI := crysSectionsAlgebra (wholeSpaceLevelObj hp e n)
     letI := crysSectionsAlgebra (wholeSpaceLevelObj hp e m)
-    ((structureSheaf S).val.obj (op (wholeSpaceLevelObj hp e n)) : Type u) →ₐ[
+    ((structureSheaf S).obj.obj (op (wholeSpaceLevelObj hp e n)) : Type u) →ₐ[
         (Γ(S.S.scheme, ⊤) : Type u)]
-      ((structureSheaf S).val.obj (op (wholeSpaceLevelObj hp e m)) : Type u) :=
+      ((structureSheaf S).obj.obj (op (wholeSpaceLevelObj hp e m)) : Type u) :=
   letI := crysSectionsAlgebra (wholeSpaceLevelObj hp e n)
   letI := crysSectionsAlgebra (wholeSpaceLevelObj hp e m)
-  { ((structureSheaf S).val.map (levelTransition hp e φ).op).hom with
+  { ((structureSheaf S).obj.map (levelTransition hp e φ).op).hom with
     commutes' := fun a ↦ congrArg (fun q ↦ CommRingCat.Hom.hom q a)
       (crysBaseAppLE_fac S (levelTransition hp e φ).hom).symm }
 

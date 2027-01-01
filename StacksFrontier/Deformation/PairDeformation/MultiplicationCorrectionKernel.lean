@@ -267,7 +267,7 @@ theorem correctedKernel_sq_eq_bot : D.correctedKernel hsmul ^ 2 = ⊥ := by
 @[instance_reducible]
 noncomputable def correctedKernelModule : Module R₀ (D.correctedKernel hsmul) :=
   RingHom.moduleOfKerSMul (D.correctedArrow_surjective hsmul) (D.correctedKernel hsmul)
-    fun _ hj x => Subtype.ext (D.correctedKernel_mul_eq_zero hsmul hj x.2)
+    fun _ hj x => Subtype.ext (D.correctedKernel_mul_eq_zero hsmul hj x.property)
 
 /-- The `R₀`-module structure on the corrected kernel is the corrected action of `R₁` through
 the arrow: `ρ r • k = r ⋆ k`. -/

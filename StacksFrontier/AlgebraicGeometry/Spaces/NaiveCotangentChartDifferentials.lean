@@ -56,7 +56,7 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (d : ChartDiagram B S hS X.1 Y.1 f.hom)
+  {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (d : ChartDiagram B S hS X.obj Y.obj f.hom)
 
 /-- `Ω_{A/R}` for the chart diagram. -/
 abbrev chartKaehler : Type u :=
@@ -230,8 +230,7 @@ theorem chartKaehlerTensor_restrict {U₁ U₂ : Over d.U} (g : U₂ ⟶ U₁)
     (smallEtaleRingedTopos B S hS X).O (structureSharpInverseImage B S hS f) (op U₁.left)
   let := Stacks.SheafOfModules.algebraSections _ (inverseImageStructureSheaf B S hS f)
     (smallEtaleRingedTopos B S hS X).O (structureSharpInverseImage B S hS f) (op U₂.left)
-  induction t using TensorProduct.induction_on with
-  | zero => simp only [map_zero]
+  induction t using TensorProduct.inductionOn with
   | tmul s ω =>
     rw [Point.restrictTensor_tmul, chartKaehlerTensor_tmul, chartKaehlerTensor_tmul]
     refine (chartSectionsKaehlerRestrict_smul B S hS f d g s _).trans ?_
@@ -243,7 +242,8 @@ theorem chartKaehlerTensor_restrict {U₁ U₂ : Over d.U} (g : U₂ ⟶ U₁)
 
 section Stalk
 
-variable {x : GeometricPoint B S hS X.1} (p : (etaleSitePoint B S hS X.1 x X.2).fiber.obj d.U)
+variable {x : GeometricPoint B S hS X.obj} (p : (etaleSitePoint B S hS X.obj x
+    X.property).fiber.obj d.U)
 
 /-- **The map `Ω ⟶ Ω_{𝒪_{X,x}/(f⁻¹𝒪_Y)_x}` at the point.** -/
 abbrev chartStalkKaehlerMap :
@@ -317,8 +317,7 @@ theorem chartGermKaehler_chartKaehlerTensor (U : Over d.U)
   let := chartStalkAlgebra B S hS f d p
   let := Stacks.SheafOfModules.algebraSections _ (inverseImageStructureSheaf B S hS f)
     (smallEtaleRingedTopos B S hS X).O (structureSharpInverseImage B S hS f) (op U.left)
-  induction t using TensorProduct.induction_on with
-  | zero => simp only [map_zero]
+  induction t using TensorProduct.inductionOn with
   | tmul s ω =>
     rw [chartKaehlerTensor_tmul, Point.germTensor_tmul,
       Stacks.NaiveCotangent.kaehlerBaseChangeOfSquare_tmul]
@@ -329,8 +328,8 @@ theorem chartGermKaehler_chartKaehlerTensor (U : Over d.U)
 
 /-- **At the point, the base change map of differentials is bijective.** -/
 theorem chartStalkKaehlerBaseChange_bijective
-    (hU : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj d.U))
-    (hW : IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V)) :
+    (hU : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj d.U))
+    (hW : IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj d.V)) :
     Function.Bijective (chartStalkKaehlerBaseChange B S hS f d p) :=
   @Stacks.NaiveCotangent.bijective_kaehlerMapOfSquare_liftBaseChange_of_ind_etale
     _ _ _ _ _ _ _ _ (chartDiagramAlgebraInst B S hS f d) (chartStalkAlgebra B S hS f d p)
@@ -362,20 +361,20 @@ theorem exists_chartSectionsKaehlerRestrict_eq_zero (U : Over d.U)
       (chartStalkPoint B S hS f d p).fiber.map g q' = q ∧
         chartSectionsKaehlerRestrict B S hS f d g z = 0 := by
   obtain ⟨j, t, ht⟩ := Stacks.NaiveCotangent.exists_kaehlerMapOfSquare_eq_zero_of_isColimit
-    (Functor.whiskerLeft (CategoryOfElements.π (chartStalkPoint B S hS f d p).fiber).op
+    (Functor.whiskerLeft (Functor.Elements.π (chartStalkPoint B S hS f d p).fiber).op
       (chartSharp B S hS f d))
     (colimit.isColimit _) (colimit.isColimit _)
     (((chartStalkPoint B S hS f d p).presheafFiber (A := CommRingCat.{u})).map
       (chartSharp B S hS f d))
-    (fun i => colimit.ι_desc _ _) (op ⟨U, q⟩) z hz
-  exact ⟨j.unop.1, t.unop.1, j.unop.2, t.unop.2, ht⟩
+    (fun i => colimit.ι_desc _ _) (op ((chartStalkPoint B S hS f d p).fiber.elementsMk U q)) z hz
+  exact ⟨j.unop.obj, t.unop.hom, j.unop.val, t.unop.map_val, ht⟩
 
 end Stalk
 
 /-! ### Local bijectivity of `σ` -/
 
-variable (hU : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj d.U))
-  (hW : IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V))
+variable (hU : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj d.U))
+  (hW : IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj d.V))
 
 /-- The arrows along which an element of `𝒪_X(U) ⊗_A Ω` restricts to zero. -/
 def chartKaehlerTensorVanishingSieve (U : Over d.U)
@@ -399,9 +398,9 @@ theorem chartKaehlerTensorVanishingSieve_mem (U : Over d.U)
         ((smallEtaleRingedTopos B S hS X).O.obj.obj (op d.U))] chartKaehler B S hS f d)
     (ht : chartKaehlerTensor B S hS f d U t = 0) :
     chartKaehlerTensorVanishingSieve B S hS f d U t ∈
-      (SmallEtale.topology B S hS X.1).over d.U U := by
+      (SmallEtale.topology B S hS X.obj).over d.U U := by
   refine mem_over_of_forall_geometricFiber B S hS f d U _ fun x p => ?_
-  let p₀ := (etaleSitePoint B S hS X.1 x X.2).fiber.map U.hom p
+  let p₀ := (etaleSitePoint B S hS X.obj x X.property).fiber.map U.hom p
   have h0 : chartGermKaehlerTensor B S hS f d p₀ U (chartFiberLift B S hS f d U p) t = 0 :=
     (chartStalkKaehlerBaseChange_bijective B S hS f d p₀ hU hW).injective <| by
       rw [map_zero, ← chartGermKaehler_chartKaehlerTensor, ht, map_zero]
@@ -410,7 +409,7 @@ theorem chartKaehlerTensorVanishingSieve_mem (U : Over d.U)
     (chartDiagramRestrictO_map B S hS f d) (chartStalkGerm B S hS f d p₀)
     (toPresheafFiber_chartDiagramRestrictO B S hS f d p₀) (chartKaehler B S hS f d)
     (chartFiberLift B S hS f d U p) t h0
-  exact ⟨U', g, hg, q.1, congrArg Subtype.val hq⟩
+  exact ⟨U', g, hg, q.val, congrArg Subtype.val hq⟩
 
 /-- The arrows along which a differential of the sections restricts into the image of `σ`. -/
 def chartKaehlerTensorLiftSieve (U : Over d.U) (z : chartSectionsKaehler B S hS f d U) :
@@ -425,9 +424,9 @@ def chartKaehlerTensorLiftSieve (U : Over d.U) (z : chartSectionsKaehler B S hS 
 include hU hW in
 /-- **Local surjectivity of `σ`.** -/
 theorem chartKaehlerTensorLiftSieve_mem (U : Over d.U) (z : chartSectionsKaehler B S hS f d U) :
-    chartKaehlerTensorLiftSieve B S hS f d U z ∈ (SmallEtale.topology B S hS X.1).over d.U U := by
+    chartKaehlerTensorLiftSieve B S hS f d U z ∈ (SmallEtale.topology B S hS X.obj).over d.U U := by
   refine mem_over_of_forall_geometricFiber B S hS f d U _ fun x p => ?_
-  let p₀ := (etaleSitePoint B S hS X.1 x X.2).fiber.map U.hom p
+  let p₀ := (etaleSitePoint B S hS X.obj x X.property).fiber.map U.hom p
   let q := chartFiberLift B S hS f d U p
   obtain ⟨ξ, hξ⟩ := (chartStalkKaehlerBaseChange_bijective B S hS f d p₀ hU hW).surjective
     (chartGermKaehler B S hS f d p₀ U q z)
@@ -441,12 +440,12 @@ theorem chartKaehlerTensorLiftSieve_mem (U : Over d.U) (z : chartSectionsKaehler
       sub_self]
   obtain ⟨U₂, g₂, q₂, hq₂, hg₂⟩ :=
     exists_chartSectionsKaehlerRestrict_eq_zero B S hS f d p₀ U₁ q₁ z₁ hz₁
-  refine ⟨U₂, g₂ ≫ g₁, ⟨chartRestrictKaehlerTensor B S hS f d g₂ t₁, ?_⟩, q₂.1, ?_⟩
+  refine ⟨U₂, g₂ ≫ g₁, ⟨chartRestrictKaehlerTensor B S hS f d g₂ t₁, ?_⟩, q₂.val, ?_⟩
   · rw [map_sub, sub_eq_zero] at hg₂
     rw [← chartKaehlerTensor_restrict, hg₂, ← chartSectionsKaehlerRestrict_comp]
   · have := congrArg Subtype.val
       ((congrArg ((chartStalkPoint B S hS f d p₀).fiber.map g₁) hq₂).trans hq₁)
-    rwa [Over.comp_left, FunctorToTypes.map_comp_apply]
+    rwa [Over.comp_left, Functor.map_comp_apply]
 
 end AlgebraicGeometry.Space
 

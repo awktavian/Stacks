@@ -120,7 +120,7 @@ def differentialOperatorsFunctor (phi : O₁ ⟶ O₂)
   obj G := {D : DiffOp.GlobalOp F G // DiffOp.IsGlobalDiffOpOfOrder phi k D}
   map {G H} f := TypeCat.ofHom (fun
       (D : {D : DiffOp.GlobalOp F G // DiffOp.IsGlobalDiffOpOfOrder phi k D}) ↦
-    (⟨postcomp D.1 f, postcomp_isDiffOpOfOrder phi k D.1 D.2 f⟩ :
+    (⟨postcomp D.val f, postcomp_isDiffOpOfOrder phi k D.val D.property f⟩ :
       {D : DiffOp.GlobalOp F H // DiffOp.IsGlobalDiffOpOfOrder phi k D}))
   map_id G := by
     ext D
@@ -170,12 +170,12 @@ private lemma operator_naturality {phi : O₁ ⟶ O₂} {F G : _root_.SheafOfMod
 /-- Evaluation of a differential operator on the free module of local sections of `F`. -/
 private noncomputable abbrev freeEvaluation {phi : O₁ ⟶ O₂}
     {F : _root_.SheafOfModules.{m} O₂} {k : ℕ} (i : OperatorTarget phi F k) (X : Cᵒᵖ) :=
-  Finsupp.linearCombination (O₂.obj.obj X) (i.2.1 X)
+  Finsupp.linearCombination (O₂.obj.obj X) (i.2.val X)
 
 /-- Evaluation of a differential operator on a generator of the free module. -/
 private lemma freeEvaluation_single {phi : O₁ ⟶ O₂} {F : _root_.SheafOfModules.{m} O₂}
     {k : ℕ} (i : OperatorTarget phi F k) (X : Cᵒᵖ) (s : F.val.obj X) (r : O₂.obj.obj X) :
-    freeEvaluation i X (Finsupp.single s r) = r • i.2.1 X s := by
+    freeEvaluation i X (Finsupp.single s r) = r • i.2.val X s := by
   simp
 
 /-- Evaluation of a differential operator on the free modules is compatible with
@@ -190,13 +190,13 @@ private lemma freeEvaluation_map {phi : O₁ ⟶ O₂} {F : _root_.SheafOfModule
   | add x y hx hy => simp [hx, hy]; rfl
   | single s r =>
       have h1 : freeEvaluation i Y (freeSectionMap F f (Finsupp.single s r)) =
-          O₂.obj.map f r • i.2.1 Y (F.val.map f s) :=
+          O₂.obj.map f r • i.2.val Y (F.val.map f s) :=
         (congrArg (freeEvaluation i Y) (freeSectionMap_single F f s r)).trans
           (freeEvaluation_single i Y _ _)
       have h2 : i.1.val.map f (freeEvaluation i X (Finsupp.single s r)) =
-          O₂.obj.map f r • i.2.1 Y (F.val.map f s) := by
+          O₂.obj.map f r • i.2.val Y (F.val.map f s) := by
         rw [freeEvaluation_single, PresheafOfModules.map_smul,
-          operator_naturality i.2.2]
+          operator_naturality i.2.property]
         rfl
       exact h1.trans h2.symm
 
@@ -315,7 +315,7 @@ recovers that operator. -/
 private lemma sectionEvaluation_generator {phi : O₁ ⟶ O₂}
     {F : _root_.SheafOfModules.{m} O₂} {k : ℕ} (i : OperatorTarget phi F k)
     (X : Cᵒᵖ) (s : F.val.obj X) :
-    sectionEvaluation i X (principalGenerator phi F k X s) = i.2.1 X s := by
+    sectionEvaluation i X (principalGenerator phi F k X s) = i.2.val X s := by
   change sectionEvaluation i X (Submodule.Quotient.mk (Finsupp.single s 1)) = _
   simp [sectionEvaluation_mk, freeEvaluation]
 
@@ -404,7 +404,7 @@ private lemma principalGenerator_order (phi : O₁ ⟶ O₂)
   apply principalOrder_of_evaluations
   intro i
   simp only [sectionEvaluation_generator]
-  exact (presheafOrder_iff phi k (i.2.1.restrict U)).2 (i.2.2 U)
+  exact (presheafOrder_iff phi k (i.2.val.restrict U)).2 (i.2.property U)
 
 /-- Two maps out of the presheaf of principal parts agree as soon as they agree on the
 image of the universal operator. -/

@@ -67,31 +67,32 @@ and 088S, and let `g = b ≫ (Z ⟶ ℙⁿ_Y ⟶ Y)`. Then
 2. there exists a `g`-ample invertible `𝒪_{Z'}`-module. -/
 @[stacks 088T]
 theorem exists_isRelativelyAmple_of_isAdmissibleBlowup_of_projectiveSpaceImmersion
-    {Y Z Z' : AlgebraicSpaces B S hS} (hY : IsQuasiCompactSpace B S hS Y.1) {n : ℕ}
+    {Y Z Z' : AlgebraicSpaces B S hS} (hY : IsQuasiCompactSpace B S hS Y.obj) {n : ℕ}
     {hP : B.Contains (projectiveSpaceOver n S)} (D : ProjectiveSpaceImmersion B S hS n hP Z Y)
-    (U : OpenSubspaces B S hS Z.1) {b : Z' ⟶ Z} (hb : IsAdmissibleBlowup B S hS U b) :
+    (U : OpenSubspaces B S hS Z.obj) {b : Z' ⟶ Z} (hb : IsAdmissibleBlowup B S hS U b) :
     (IsProper B S hS b.hom ∧ yoneda.relativelyRepresentable b.hom ∧
-        ∃ L : Modules.{u, u} B S hS Z'.1 Z'.2,
-          Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Z'.1)
+        ∃ L : Modules.{u, u} B S hS Z'.obj Z'.property,
+          Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Z'.obj)
             ((Stacks.SheafOfModules.Tensor.ringSheaf
-              (smallEtaleRingedSite B S hS Z'.1 Z'.2).O)).property L ∧
+              (smallEtaleRingedSite B S hS Z'.obj Z'.property).O)).property L ∧
           IsRelativelyAmple B S hS b L) ∧
       (IsProper B S hS D.hom.hom ∧ yoneda.relativelyRepresentable D.hom.hom ∧
-        ∃ M : Modules.{u, u} B S hS Z.1 Z.2,
-          Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Z.1)
+        ∃ M : Modules.{u, u} B S hS Z.obj Z.property,
+          Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Z.obj)
             ((Stacks.SheafOfModules.Tensor.ringSheaf
-              (smallEtaleRingedSite B S hS Z.1 Z.2).O)).property M ∧
+              (smallEtaleRingedSite B S hS Z.obj Z.property).O)).property M ∧
           IsRelativelyAmple B S hS D.hom M) ∧
-      ∃ L : Modules.{u, u} B S hS Z'.1 Z'.2,
-        Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Z'.1)
+      ∃ L : Modules.{u, u} B S hS Z'.obj Z'.property,
+        Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Z'.obj)
           ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS Z'.1 Z'.2).O)).property L ∧
+            (smallEtaleRingedSite B S hS Z'.obj Z'.property).O)).property L ∧
         IsRelativelyAmple B S hS (b ≫ D.hom) L := by
   have : HasSheafify (BigFppfOver.topology B S hS) (Type u) :=
     BigFppfOver.hasSheafify_type B S hS
   obtain ⟨C, hfp, -, hbl⟩ := hb
-  have hLinv : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Z'.1)
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z'.1 Z'.2).O)).property
+  have hLinv : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Z'.obj)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS Z'.obj Z'.property).O)).property
       (idealSheafOfModules B S hS Z' (preimageClosedSubspace b C)) :=
     Stacks.SheafOfModules.IsInvertible.ofAlgebraicGeometry _ _ _ hbl.isPullbackDefined
   have hL := isRelativelyAmple_idealSheafOfModules_of_isBlowupAlong hfp hbl

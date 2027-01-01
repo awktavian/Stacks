@@ -315,17 +315,17 @@ theorem isPullback_vectorBundleMap_of_isColimit (a : E ⟶ F) (b : F ⟶ F') (w 
     exact vectorBundleClassifyingMap_comp_vectorBundleLiftZeroOver E _
   let κ := fun s => CokernelCofork.IsColimit.desc' hb (vectorBundleClassifyingMap F (u s)) (hκ s)
   have hlift : ∀ s : PullbackCone (vectorBundleMap X a).left (vectorBundleLiftZero E),
-      vectorBundleLift F' (κ s).1 ≫ vectorBundleMap X b = u s := fun s =>
+      vectorBundleLift F' (κ s).val ≫ vectorBundleMap X b = u s := fun s =>
     (vectorBundleLift_comp_vectorBundleMap F b _).trans ((congrArg (vectorBundleLift F)
-      (κ s).2).trans (vectorBundleLift_vectorBundleClassifyingMap F (u s)))
-  refine ⟨⟨comm⟩, ⟨PullbackCone.IsLimit.mk comm (fun s => (vectorBundleLift F' (κ s).1).left)
+      (κ s).property).trans (vectorBundleLift_vectorBundleClassifyingMap F (u s)))
+  refine ⟨⟨comm⟩, ⟨PullbackCone.IsLimit.mk comm (fun s => (vectorBundleLift F' (κ s).val).left)
     (fun s => congrArg CommaMorphism.left (hlift s))
-    (fun s => Over.w (vectorBundleLift F' (κ s).1)) (fun s m h₁ h₂ => ?_)⟩⟩
+    (fun s => Over.w (vectorBundleLift F' (κ s).val)) (fun s m h₁ h₂ => ?_)⟩⟩
   let m' : Over.mk s.snd ⟶ vectorBundleOver X (F := F') := Over.homMk m h₂
   refine congrArg CommaMorphism.left
     (eq_vectorBundleLift_of_vectorBundleClassifyingMap_eq F' m' _ ?_)
   refine Cofork.IsColimit.hom_ext hb ?_
-  refine Eq.trans ?_ (κ s).2.symm
+  refine Eq.trans ?_ (κ s).property.symm
   refine (vectorBundleClassifyingMap_comp_vectorBundleMap F b m').symm.trans ?_
   exact congrArg (vectorBundleClassifyingMap F) (Over.OverMorphism.ext h₁)
 

@@ -142,8 +142,8 @@ theorem exists_principalDivisorPushforward_eq_of_schemeDeltaDimension_eq (k : �
     LocallyOfFiniteType.isLocallyNoetherian (V.subschemeι ≫ sX)
   have _ : IsLocallyNoetherian (V.map p).subscheme :=
     LocallyOfFiniteType.isLocallyNoetherian ((V.map p).subschemeι ≫ sY)
-  set eV := (rationalFunctionsEquivFunctionField V.subscheme).1 with heV
-  set eT := (rationalFunctionsEquivFunctionField (V.map p).subscheme).1 with heT
+  set eV := (rationalFunctionsEquivFunctionField V.subscheme).val with heV
+  set eT := (rationalFunctionsEquivFunctionField (V.map p).subscheme).val with heT
   set f : V.subscheme.functionField := eV (g : rationalFunctions V.subscheme) with hf
   have hfne : f ≠ 0 := (g.isUnit.map eV.toRingHom.toMonoidHom).ne_zero
   let _ : Algebra (V.map p).subscheme.functionField V.subscheme.functionField :=

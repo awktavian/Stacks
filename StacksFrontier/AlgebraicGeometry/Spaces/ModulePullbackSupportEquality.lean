@@ -127,23 +127,23 @@ between affine charts for a module cartesian on affine charts, so by
 the sections over the larger chart span; and the restriction of a section is a combination of
 the restrictions of the generators because restriction is semilinear. -/
 theorem span_range_chartRestrictLinear_of_span_eq_top {X : AlgebraicSpaces B S hS}
-    (F : Modules.{u, u} B S hS X.1 X.2) (hcart : IsCartesianOnAffineCharts F)
-    {U V : SmallEtale B S hS X.1} (f : V ⟶ U) (hU : IsAffine (chartScheme U))
+    (F : Modules.{u, u} B S hS X.obj X.property) (hcart : IsCartesianOnAffineCharts F)
+    {U V : SmallEtale B S hS X.obj} (f : V ⟶ U) (hU : IsAffine (chartScheme U))
     (hV : IsAffine (chartScheme V)) {n : ℕ} (s : Fin n → F.val.obj (op U))
-    (hs : Submodule.span (chartRing B S hS X.1 X.2 U) (Set.range s) = ⊤) :
-    Submodule.span (chartRing B S hS X.1 X.2 V)
+    (hs : Submodule.span (chartRing B S hS X.obj X.property U) (Set.range s) = ⊤) :
+    Submodule.span (chartRing B S hS X.obj X.property V)
       (Set.range fun i => chartRestrictLinear F f (s i)) = ⊤ := by
-  let _ := chartAlgebra (hF := X.2) f
+  let _ := chartAlgebra (hF := X.property) f
   let _ := chartSectionsModule F f
   have := chartSections_isScalarTower F f
-  set T := Submodule.span (chartRing B S hS X.1 X.2 V)
+  set T := Submodule.span (chartRing B S hS X.obj X.property V)
     (Set.range fun i => chartRestrictLinear F f (s i))
   have hmem (x : F.val.obj (op U)) : chartRestrictLinear F f x ∈ T := by
-    have hx : x ∈ Submodule.span (chartRing B S hS X.1 X.2 U) (Set.range s) := by
+    have hx : x ∈ Submodule.span (chartRing B S hS X.obj X.property U) (Set.range s) := by
       rw [hs]; exact Submodule.mem_top
     have hfx := Submodule.apply_mem_span_image_of_mem_span (chartRestrictLinear F f) hx
     rw [← Set.range_comp'] at hfx
-    exact Submodule.span_le_restrictScalars (chartRing B S hS X.1 X.2 U) _ _ hfx
+    exact Submodule.span_le_restrictScalars (chartRing B S hS X.obj X.property U) _ _ hfx
   refine top_unique ?_
   rw [← (chartBaseChange_surjective_iff_span_eq_top F f).1 (hcart U V hU hV f).2]
   exact Submodule.span_le.2 (Set.range_subset_iff.2 hmem)
@@ -164,20 +164,20 @@ restrictions of the `s_i` by
 combination into a combination of the germs of the `s_i`, since the germ map is semilinear
 along `AlgebraicGeometry.Space.etaleLocalRingGerm` and compatible with restriction. -/
 theorem module_finite_geometricModuleStalk (X : AlgebraicSpaces B S hS)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hqc : F.IsQuasicoherentOnSite)
-    (hft : SheafOfModules.IsFiniteTypeOnSite F) (x : GeometricPoint B S hS X.1) :
-    Module.Finite (etaleLocalRing B S hS X.1 x) (geometricModuleStalk B S hS X x F) := by
+    (F : Modules.{u, u} B S hS X.obj X.property) (hqc : F.IsQuasicoherentOnSite)
+    (hft : SheafOfModules.IsFiniteTypeOnSite F) (x : GeometricPoint B S hS X.obj) :
+    Module.Finite (etaleLocalRing B S hS X.obj x) (geometricModuleStalk B S hS X x F) := by
   classical
-  have hcofil := isCofiltered_smallEtaleNeighborhood B S hS X.1 X.2 x
+  have hcofil := isCofiltered_smallEtaleNeighborhood B S hS X.obj X.property x
   obtain ⟨N⟩ := (IsCofiltered.nonempty : Nonempty (SmallEtaleNeighborhood x))
   obtain ⟨N₀, -, hN₀⟩ := exists_smallEtaleNeighborhoodHom_isAffine B S hS X x N
   have hcart : IsCartesianOnAffineCharts F :=
-    isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.1 X.2 F hqc
-  have : Module.Finite (chartRing B S hS X.1 X.2 N₀.chart) (F.val.obj (op N₀.chart)) :=
+    isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.obj X.property F hqc
+  have : Module.Finite (chartRing B S hS X.obj X.property N₀.chart) (F.val.obj (op N₀.chart)) :=
     module_finite_sections_of_isFiniteTypeOnSite F hqc hft N₀.chart hN₀
   obtain ⟨n, s, hs⟩ := Module.Finite.exists_fin
-    (R := chartRing B S hS X.1 X.2 N₀.chart) (M := F.val.obj (op N₀.chart))
-  have hspan : Submodule.span (etaleLocalRing B S hS X.1 x)
+    (R := chartRing B S hS X.obj X.property N₀.chart) (M := F.val.obj (op N₀.chart))
+  have hspan : Submodule.span (etaleLocalRing B S hS X.obj x)
       (Set.range fun i => geometricModuleStalkGerm B S hS X x F N₀ (s i)) = ⊤ := by
     refine top_unique fun z _ => ?_
     obtain ⟨M, t, rfl⟩ := geometricModuleStalkGerm_jointly_surjective B S hS X x F z
@@ -186,7 +186,7 @@ theorem module_finite_geometricModuleStalk (X : AlgebraicSpaces B S hS)
     have hrest := span_range_chartRestrictLinear_of_span_eq_top B S hS F hcart
       (q ≫ p₂).hom hN₀ hQ s hs
     have ht : chartRestrictLinear F (q ≫ p₁).hom t ∈
-        Submodule.span (chartRing B S hS X.1 X.2 Q.chart)
+        Submodule.span (chartRing B S hS X.obj X.property Q.chart)
           (Set.range fun i => chartRestrictLinear F (q ≫ p₂).hom (s i)) := by
       rw [hrest]; exact Submodule.mem_top
     obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun _).1 ht
@@ -225,12 +225,12 @@ rings of Stacks 04NG is local, and the image geometric point detects the support
 quasi-coherent (the first equivalence of part (2)). -/
 @[stacks 07TZ "part (3): the stalk of a pullback at a geometric point, and the equality of \
 supports"]
-theorem supportOfSheaf_modulePullback_eq (g : X' ⟶ X) (F : Modules.{u, u} B S hS X.1 X.2)
+theorem supportOfSheaf_modulePullback_eq (g : X' ⟶ X) (F : Modules.{u, u} B S hS X.obj X.property)
     (hqc : F.IsQuasicoherentOnSite) (hft : SheafOfModules.IsFiniteTypeOnSite F) :
-    supportOfSheaf B S hS X'.1
+    supportOfSheaf B S hS X'.obj
         ((SheafOfModules.toSheaf _).obj ((modulePullback B S hS g).obj F)) =
-      pointsMap B S hS X'.1 g.hom ⁻¹'
-        supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F) := by
+      pointsMap B S hS X'.obj g.hom ⁻¹'
+        supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F) := by
   ext pt
   rw [Set.mem_preimage, mem_supportOfSheaf_iff_nontrivial_geometricModuleStalk B S hS X' _ pt,
     mem_supportOfSheaf_iff_nontrivial_geometricModuleStalk B S hS X F _]
@@ -239,17 +239,17 @@ theorem supportOfSheaf_modulePullback_eq (g : X' ⟶ X) (F : Modules.{u, u} B S 
   constructor
   · rintro ⟨ybar, rfl, hnt⟩
     exact ⟨geometricPointMap g.hom ybar, geometricPointMap_image g.hom ybar,
-      nontrivial_of_nontrivial_extendScalars (etaleLocalRingMap X'.2 g.hom ybar) _
+      nontrivial_of_nontrivial_extendScalars (etaleLocalRingMap X'.property g.hom ybar) _
         ((hiso ybar).1 hnt)⟩
   · rintro ⟨xbar, hxb, hntx⟩
-    obtain ⟨ybar, rfl⟩ := exists_geometricRepresentative B S hS X'.1 pt
-    have : IsLocalRing (etaleLocalRing B S hS X'.1 ybar) :=
-      isLocalRing_etaleLocalRing B S hS X'.1 X'.2 ybar
-    have : IsLocalRing (etaleLocalRing B S hS X.1 (geometricPointMap g.hom ybar)) :=
-      isLocalRing_etaleLocalRing B S hS X.1 X.2 (geometricPointMap g.hom ybar)
-    have : IsLocalHom (etaleLocalRingMap X'.2 g.hom ybar) :=
-      isLocalHom_etaleLocalRingMap B S hS X'.2 X.2 g.hom ybar
-    have : Module.Finite (etaleLocalRing B S hS X.1 (geometricPointMap g.hom ybar))
+    obtain ⟨ybar, rfl⟩ := exists_geometricRepresentative B S hS X'.obj pt
+    have : IsLocalRing (etaleLocalRing B S hS X'.obj ybar) :=
+      isLocalRing_etaleLocalRing B S hS X'.obj X'.property ybar
+    have : IsLocalRing (etaleLocalRing B S hS X.obj (geometricPointMap g.hom ybar)) :=
+      isLocalRing_etaleLocalRing B S hS X.obj X.property (geometricPointMap g.hom ybar)
+    have : IsLocalHom (etaleLocalRingMap X'.property g.hom ybar) :=
+      isLocalHom_etaleLocalRingMap B S hS X'.property X.property g.hom ybar
+    have : Module.Finite (etaleLocalRing B S hS X.obj (geometricPointMap g.hom ybar))
         (geometricModuleStalk B S hS X (geometricPointMap g.hom ybar) F) :=
       module_finite_geometricModuleStalk B S hS X F hqc hft (geometricPointMap g.hom ybar)
     have : Nontrivial (geometricModuleStalk B S hS X (geometricPointMap g.hom ybar) F) :=
@@ -258,7 +258,7 @@ theorem supportOfSheaf_modulePullback_eq (g : X' ⟶ X) (F : Modules.{u, u} B S 
         ((mem_supportOfSheaf_iff_nontrivial_geometricModuleStalk B S hS X F _).2
           ⟨xbar, hxb, hntx⟩)
     exact ⟨ybar, rfl, (hiso ybar).2
-      (nontrivial_extendScalars_of_isLocalHom (etaleLocalRingMap X'.2 g.hom ybar) _)⟩
+      (nontrivial_extendScalars_of_isLocalHom (etaleLocalRingMap X'.property g.hom ybar) _)⟩
 
 end AlgebraicGeometry.Space
 

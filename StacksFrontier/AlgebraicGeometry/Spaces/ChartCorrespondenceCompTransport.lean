@@ -56,9 +56,9 @@ variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
 between `f`-maps and homomorphisms into the direct image which both satisfy
 `AlgebraicGeometry.Space.IsChartCorrespondence` have the same inverse. -/
 theorem IsChartCorrespondence.symm_apply_eq
-    {P : Sheaf (SmallEtale.topology B S hS X.1) (Type u)}
-    {Q : Sheaf (SmallEtale.topology B S hS Y.1) (Type u)}
-    {e e' : FMap B S hS X.1 Y.1 f.hom P.obj Q.obj ≃
+    {P : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)}
+    {Q : Sheaf (SmallEtale.topology B S hS Y.obj) (Type u)}
+    {e e' : FMap B S hS X.obj Y.obj f.hom P.obj Q.obj ≃
       (Q ⟶ (smallEtaleRingedToposHom B S hS f).toToposHom.pushforward.obj P)}
     (he : IsChartCorrespondence B S hS f P Q e) (he' : IsChartCorrespondence B S hS f P Q e')
     (ψ : Q ⟶ (smallEtaleRingedToposHom B S hS f).toToposHom.pushforward.obj P) :
@@ -85,8 +85,8 @@ theorem IsChartCorrespondence.symm_apply_eq
 presentation) and `AlgebraicGeometry.Space.fmapDirectImageEquiv` (through the right Kan
 extension) are the same bijection. -/
 theorem fMapEquivPushforwardHom_ringUniverse_eq_fmapDirectImageEquiv
-    (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
-    (Q : Sheaf (SmallEtale.topology B S hS Y.1) (Type u)) :
+    (P : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
+    (Q : Sheaf (SmallEtale.topology B S hS Y.obj) (Type u)) :
     fMapEquivPushforwardHom_ringUniverse B S hS f P Q = fmapDirectImageEquiv B S hS f P Q :=
   Equiv.symm_bijective.injective (Equiv.ext fun ψ ↦
     IsChartCorrespondence.symm_apply_eq B S hS f
@@ -107,8 +107,8 @@ transport `(f_*P)(V) ⟶ P(U)` along the section `AlgebraicGeometry.Space.chartD
 is the component at `d` of the `f`-map which the chart correspondence attaches to the
 identity of `f_*P`. -/
 theorem inverseImageSectionTransport_chartDiagramSection
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom)
-    (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom)
+    (P : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
     (x : ((smallEtaleRingedToposHom B S hS f).toToposHom.pushforward.obj P).obj.obj (op d.V)) :
     (inverseImageSectionTransport (smallEtaleRingedToposHom B S hS f) d.V d.U
         (chartDiagramSection B S hS f d)).app P x =
@@ -116,7 +116,7 @@ theorem inverseImageSectionTransport_chartDiagramSection
         ((smallEtaleRingedToposHom B S hS f).toToposHom.pushforward.obj P)).symm
           (𝟙 _)).app d x := by
   let g := smallEtaleRingedToposHom B S hS f
-  let J := SmallEtale.topology B S hS Y.1
+  let J := SmallEtale.topology B S hS Y.obj
   let ε : invRep g d.V ⟶ P := (g.toToposHom.adj.homEquiv _ _).symm (J.yonedaEquiv.symm x)
   change ε.hom.app (op d.U) (chartDiagramSection B S hS f d) = _
   have h1 := fMapEquivPushforwardHom_ringUniverse_symm_app_map B S hS f (invRep g d.V) P
@@ -131,7 +131,7 @@ theorem inverseImageSectionTransport_chartDiagramSection
   refine (fMapEquivPushforwardHom_ringUniverse_symm_comp_app B S hS f P
     (J.yonedaEquiv.symm x) (𝟙 _) d (J.yonedaEquiv (𝟙 _))).trans ?_
   have hx : (J.yonedaEquiv.symm x).hom.app (op d.V) (J.yonedaEquiv (𝟙 _)) = x :=
-    FunctorToTypes.map_id_apply (g.toToposHom.pushforward.obj P).obj x
+    Functor.map_id_apply (g.toToposHom.pushforward.obj P).obj _ x
   rw [hx, fMapEquivPushforwardHom_ringUniverse_eq_fmapDirectImageEquiv]
   rfl
 
@@ -148,11 +148,11 @@ variable {X Y Z : AlgebraicSpaces B S hS} (a : X ⟶ Y) (b : Y ⟶ Z)
 sheaf of sets `P` on `X_étale`, the transport along the composite diagram `U ⟶ W'` over
 `a ≫ b`, after the composition isomorphism `b_*(a_*P) ≅ (a ≫ b)_*P`, is the transport along
 `V ⟶ W'` (for the sheaf `a_*P`) followed by the transport along `U ⟶ V`. -/
-theorem inverseImageSectionTransport_comp (d₁ : ChartDiagram B S hS X.1 Y.1 a.hom)
-    {W' : SmallEtale B S hS Z.1}
-    (g₂ : (SmallEtale.toOver B S hS Y.1).obj d₁.V ⟶ (SmallEtale.toOver B S hS Z.1).obj W')
-    (hg₂ : d₁.V.1.hom ≫ b.hom = yoneda.map g₂ ≫ W'.1.hom)
-    (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
+theorem inverseImageSectionTransport_comp (d₁ : ChartDiagram B S hS X.obj Y.obj a.hom)
+    {W' : SmallEtale B S hS Z.obj}
+    (g₂ : (SmallEtale.toOver B S hS Y.obj).obj d₁.V ⟶ (SmallEtale.toOver B S hS Z.obj).obj W')
+    (hg₂ : d₁.V.obj.hom ≫ b.hom = yoneda.map g₂ ≫ W'.obj.hom)
+    (P : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
     (x : ((smallEtaleRingedToposHom B S hS b).toToposHom.pushforward.obj
       ((smallEtaleRingedToposHom B S hS a).toToposHom.pushforward.obj P)).obj.obj (op W')) :
     (inverseImageSectionTransport (smallEtaleRingedToposHom B S hS (a ≫ b)) W' d₁.U
@@ -166,9 +166,9 @@ theorem inverseImageSectionTransport_comp (d₁ : ChartDiagram B S hS X.1 Y.1 a.
             ((smallEtaleRingedToposHom B S hS a).toToposHom.pushforward.obj P) x) := by
   let Q := (smallEtaleRingedToposHom B S hS a).toToposHom.pushforward.obj P
   let R := (smallEtaleRingedToposHom B S hS b).toToposHom.pushforward.obj Q
-  let ξ : FMap B S hS Y.1 Z.1 b.hom Q.obj R.obj :=
+  let ξ : FMap B S hS Y.obj Z.obj b.hom Q.obj R.obj :=
     (fmapDirectImageEquiv B S hS b Q R).symm (𝟙 _)
-  let η : FMap B S hS X.1 Y.1 a.hom P.obj Q.obj :=
+  let η : FMap B S hS X.obj Y.obj a.hom P.obj Q.obj :=
     (fmapDirectImageEquiv B S hS a P Q).symm (𝟙 _)
   have hθ : (fmapDirectImageEquiv B S hS (a ≫ b) P R).symm
       ((smallToposMorphismTypeU_comp B S hS a b).hom.app P) =
@@ -187,7 +187,7 @@ theorem inverseImageSectionTransport_comp (d₁ : ChartDiagram B S hS X.1 Y.1 a.
   refine Eq.trans ?_ (congrArg (fun t ↦ η.app d₁ t)
     (inverseImageSectionTransport_chartDiagramSection B S hS b ⟨d₁.V, W', g₂, hg₂⟩ Q x)).symm
   refine Eq.trans ?_ (FMap.comp_app B S hS a b d₁.g g₂ d₁.comm hg₂ P Q R ξ η x)
-  refine Eq.trans ?_ (congrArg (fun θ : FMap B S hS X.1 Z.1 (a ≫ b).hom P.obj R.obj ↦
+  refine Eq.trans ?_ (congrArg (fun θ : FMap B S hS X.obj Z.obj (a ≫ b).hom P.obj R.obj ↦
     θ.app (ChartDiagram.comp B S hS a b d₁.g g₂ d₁.comm hg₂) x) hθ)
   refine Eq.trans ?_ (congrArg (fun m ↦ ((fmapDirectImageEquiv B S hS (a ≫ b) P R).symm m).app
     (ChartDiagram.comp B S hS a b d₁.g g₂ d₁.comm hg₂) x)
@@ -199,11 +199,11 @@ theorem inverseImageSectionTransport_comp (d₁ : ChartDiagram B S hS X.1 Y.1 a.
 the comparison `AlgebraicGeometry.Space.smallEtaleRingedToposHom_compRingIso` is, on underlying
 sheaves of sets, the composition isomorphism
 `AlgebraicGeometry.Space.smallToposMorphismTypeU_comp`. -/
-theorem invRepRingHom_comp (d₁ : ChartDiagram B S hS X.1 Y.1 a.hom)
-    {W' : SmallEtale B S hS Z.1}
-    (g₂ : (SmallEtale.toOver B S hS Y.1).obj d₁.V ⟶ (SmallEtale.toOver B S hS Z.1).obj W')
-    (hg₂ : d₁.V.1.hom ≫ b.hom = yoneda.map g₂ ≫ W'.1.hom)
-    (R : Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u})
+theorem invRepRingHom_comp (d₁ : ChartDiagram B S hS X.obj Y.obj a.hom)
+    {W' : SmallEtale B S hS Z.obj}
+    (g₂ : (SmallEtale.toOver B S hS Y.obj).obj d₁.V ⟶ (SmallEtale.toOver B S hS Z.obj).obj W')
+    (hg₂ : d₁.V.obj.hom ≫ b.hom = yoneda.map g₂ ≫ W'.obj.hom)
+    (R : Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u})
     (x : ToType (((pushforwardCommRingFunctor ((smallEtaleRingedToposHom B S hS b).comp
       (smallEtaleRingedToposHom B S hS a)).toToposHom).obj R).obj.obj (op W'))) :
     invRepRingHom B S hS (a ≫ b) R W' d₁.U
@@ -216,14 +216,14 @@ theorem invRepRingHom_comp (d₁ : ChartDiagram B S hS X.1 Y.1 a.hom)
           W' d₁.V (chartDiagramSection B S hS b ⟨d₁.V, W', g₂, hg₂⟩) x) := by
   have h := congrArg (fun m ↦ m.hom.app (op W') x)
     (underlyingRingSheaf_map_pullbackCommRingSheafFunctorIsoOfNatIso_hom
-      (SmallEtale.topology B S hS Z.1) R (smallToposMorphismTypeU_comp B S hS a b))
+      (SmallEtale.topology B S hS Z.obj) R (smallToposMorphismTypeU_comp B S hS a b))
   refine (congrArg (fun y ↦ (inverseImageSectionTransport
     (smallEtaleRingedToposHom B S hS (a ≫ b)) W' d₁.U
       (chartDiagramSection B S hS (a ≫ b)
         (ChartDiagram.comp B S hS a b d₁.g g₂ d₁.comm hg₂))).app
-      (Stacks.underlyingRingSheaf (SmallEtale.topology B S hS X.1) R) y) h).trans ?_
+      (Stacks.underlyingRingSheaf (SmallEtale.topology B S hS X.obj) R) y) h).trans ?_
   exact inverseImageSectionTransport_comp B S hS a b d₁ g₂ hg₂
-    (Stacks.underlyingRingSheaf (SmallEtale.topology B S hS X.1) R) x
+    (Stacks.underlyingRingSheaf (SmallEtale.topology B S hS X.obj) R) x
 
 end Comp
 
@@ -236,24 +236,24 @@ variable {X Y : AlgebraicSpaces B S hS} (a : X ⟶ Y) (hf : yoneda.relativelyRep
 /-- The morphism of étale charts of `X` from the upper chart `U` of a diagram of charts over a
 representable `a` into the base-changed chart `X ×_Y V` of its lower chart: the lift into the
 cartesian square of the structure map of `U` and the vertical morphism of the diagram. -/
-def chartDiagramBaseChangeLift (d : ChartDiagram B S hS X.1 Y.1 a.hom) :
+def chartDiagramBaseChangeLift (d : ChartDiagram B S hS X.obj Y.obj a.hom) :
     d.U ⟶ (smallBaseChange B S hS a hf).obj d.V :=
-  ObjectProperty.homMk (CostructuredArrow.homMk (hf.lift d.U.1.hom d.g d.comm)
+  ObjectProperty.homMk (CostructuredArrow.homMk (hf.lift d.U.obj.hom d.g d.comm)
     (hf.lift_fst _ _ _))
 
 /-- The lift into the base-changed chart, followed by the cartesian projection, is the vertical
 morphism of the diagram. -/
-theorem chartDiagramBaseChangeLift_snd (d : ChartDiagram B S hS X.1 Y.1 a.hom) :
-    (SmallEtale.toOver B S hS X.1).map (chartDiagramBaseChangeLift B S hS a hf d) ≫
-      hf.snd d.V.1.hom = d.g :=
+theorem chartDiagramBaseChangeLift_snd (d : ChartDiagram B S hS X.obj Y.obj a.hom) :
+    (SmallEtale.toOver B S hS X.obj).map (chartDiagramBaseChangeLift B S hS a hf d) ≫
+      hf.snd d.V.obj.hom = d.g :=
   hf.lift_snd _ _ _
 
 /-- A morphism of étale charts into the base-changed chart lying over the vertical morphism of a
 diagram of charts is, after the comparison of the two base changes, the cartesian form
 `AlgebraicGeometry.Space.chartLift` of the diagram. -/
 theorem comparisonFunctor_map_comp_smallBaseChangeComparisonIso
-    (d : ChartDiagram B S hS X.1 Y.1 a.hom) (k : d.U ⟶ (smallBaseChange B S hS a hf).obj d.V)
-    (hk : (SmallEtale.toOver B S hS X.1).map k ≫ hf.snd d.V.1.hom = d.g) :
+    (d : ChartDiagram B S hS X.obj Y.obj a.hom) (k : d.U ⟶ (smallBaseChange B S hS a hf).obj d.V)
+    (hk : (SmallEtale.toOver B S hS X.obj).map k ≫ hf.snd d.V.obj.hom = d.g) :
     (comparisonFunctor B S hS X).map k ≫ (smallBaseChangeComparisonIso B S hS a hf d.V).hom =
       chartLift B S hS a d := by
   refine chartLift_unique B S hS a d _ ?_
@@ -268,7 +268,7 @@ theorem comparisonFunctor_map_comp_smallBaseChangeComparisonIso
       (smallBaseChangeComparisonIso_hom_projection B S hS a hf d.V)
   refine (congrArg (fun q ↦ q.hom) h3).trans ?_
   change ((SpacesEtale.toSpaces B S hS X).map ((comparisonFunctor B S hS X).map k)).hom ≫
-    yoneda.map (hf.snd d.V.1.hom) = _
+    yoneda.map (hf.snd d.V.obj.hom) = _
   rw [toSpaces_comparisonFunctor_map_hom B S hS X k]
   exact (yoneda.map_comp _ _).symm.trans (congrArg (fun m ↦ yoneda.map m) hk)
 
@@ -276,9 +276,9 @@ theorem comparisonFunctor_map_comp_smallBaseChangeComparisonIso
 an arbitrary morphism `k` of étale charts from the upper chart into the base-changed chart lying
 over the vertical morphism of the diagram. -/
 theorem inverseImageSectionTransport_representable_of
-    (d : ChartDiagram B S hS X.1 Y.1 a.hom) (k : d.U ⟶ (smallBaseChange B S hS a hf).obj d.V)
-    (hk : (SmallEtale.toOver B S hS X.1).map k ≫ hf.snd d.V.1.hom = d.g)
-    (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
+    (d : ChartDiagram B S hS X.obj Y.obj a.hom) (k : d.U ⟶ (smallBaseChange B S hS a hf).obj d.V)
+    (hk : (SmallEtale.toOver B S hS X.obj).map k ≫ hf.snd d.V.obj.hom = d.g)
+    (P : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
     (y : ((smallEtaleRingedToposHom B S hS a).toToposHom.pushforward.obj P).obj.obj (op d.V)) :
     (inverseImageSectionTransport (smallEtaleRingedToposHom B S hS a) d.V d.U
         (chartDiagramSection B S hS a d)).app P y =
@@ -296,8 +296,8 @@ on `X_étale`, the transport `(a_*P)(V) ⟶ P(U)` is the comparison
 `AlgebraicGeometry.Space.chartComparison` of `(a_*P)(V)` with `P(X ×_Y V)`, followed by
 restriction along the lift `U ⟶ X ×_Y V`. -/
 theorem inverseImageSectionTransport_representable
-    (d : ChartDiagram B S hS X.1 Y.1 a.hom)
-    (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
+    (d : ChartDiagram B S hS X.obj Y.obj a.hom)
+    (P : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
     (y : ((smallEtaleRingedToposHom B S hS a).toToposHom.pushforward.obj P).obj.obj (op d.V)) :
     (inverseImageSectionTransport (smallEtaleRingedToposHom B S hS a) d.V d.U
         (chartDiagramSection B S hS a d)).app P y =

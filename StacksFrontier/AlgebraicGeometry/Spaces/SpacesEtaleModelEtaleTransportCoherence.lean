@@ -65,6 +65,11 @@ which the transport of Stacks 08HB to the models needs.
 * [Stacks Project, Tag 08HB](https://stacks.math.columbia.edu/tag/08HB)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.isContinuous_smallModelPostcomp_ringedTopos
+attribute [local instance] AlgebraicGeometry.Space.isContinuous_smallModelPostcomp_ringedTopos_left
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_isContinuous_smallEtalePostcomp
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -391,14 +396,14 @@ theorem leftAdjointCompIso_pushforwardPushforwardAdj_hom_app_val_app
   let W := u₂.obj (u₁.obj V.unop)
   let P := M.val.presheaf
   have h := he N (op W) (P.map (adj₃.counit.app W).op x)
-  show (P.map (u₃.map (v₁.map (adj₂.unit.app (u₁.obj V.unop)))).op ≫
+  change (P.map (u₃.map (v₁.map (adj₂.unit.app (u₁.obj V.unop)))).op ≫
     P.map (u₃.map (adj₁.unit.app V.unop)).op) ((e.inv.app N).val.app (op W)
       (P.map (adj₃.counit.app W).op x)) = _
   rw [h]
-  show (P.map (adj₃.counit.app W).op ≫ P.map (u₃.map (η.app W)).op ≫
+  change (P.map (adj₃.counit.app W).op ≫ P.map (u₃.map (η.app W)).op ≫
     P.map (u₃.map (v₁.map (adj₂.unit.app (u₁.obj V.unop)))).op ≫
     P.map (u₃.map (adj₁.unit.app V.unop)).op) x = _
-  show _ = (P.map ((u₃.map ((adj₁.comp adj₂).unit.app V.unop) ≫ u₃.map (η.app W) ≫
+  change _ = (P.map ((u₃.map ((adj₁.comp adj₂).unit.app V.unop) ≫ u₃.map (η.app W) ≫
     adj₃.counit.app W).op)) x
   rw [Adjunction.comp_unit_app]
   have key : u₃.map (adj₁.unit.app V.unop ≫ v₁.map (adj₂.unit.app (u₁.obj V.unop)) ≫ η.app W) ≫
@@ -506,12 +511,12 @@ theorem restrictionSquareIso_comp {pfg : DX ⥤ DZ} [pfg.IsContinuous JDX JDZ]
         ((pushforward.{u} ιZ).obj M) := by
   ext U x
   let P := M.val.presheaf
-  show P.map (αfg.inv.app U.unop).op ((c.hom.app M).val.app (Opposite.op (eX.obj U.unop)) x) =
+  change P.map (αfg.inv.app U.unop).op ((c.hom.app M).val.app (Opposite.op (eX.obj U.unop)) x) =
     (P.map (pg.map (αf.inv.app U.unop)).op ≫ P.map (αg.inv.app (qf.obj U.unop)).op ≫
       P.map (eZ.map (β.inv.app U.unop)).op) x
   refine (congrArg (fun y => P.map (αfg.inv.app U.unop).op y)
     (hc M (Opposite.op (eX.obj U.unop)) x)).trans ?_
-  show (P.map (γ (eX.obj U.unop)).op ≫ P.map (αfg.inv.app U.unop).op) x = _
+  change (P.map (γ (eX.obj U.unop)).op ≫ P.map (αfg.inv.app U.unop).op) x = _
   rw [← P.map_comp, ← P.map_comp, ← P.map_comp, ← op_comp, ← op_comp, ← op_comp, Category.assoc,
     hm]
 
@@ -674,7 +679,7 @@ theorem smallModelPostcompPushforwardComp_hom_app_val_app
   refine (congrArg (fun t => t.val.app V x) h1).trans ?_
   let W := (smallModelPostcomp B S hS g hg).obj ((smallModelPostcomp B S hS f hf).obj V.unop)
   let P := M.val.presheaf
-  show (P.map ((smallModelPostcompAdjunction B S hS (f ≫ g) hfg).counit.app W).op ≫
+  change (P.map ((smallModelPostcompAdjunction B S hS (f ≫ g) hfg).counit.app W).op ≫
     P.map ((smallModelPostcomp B S hS (f ≫ g) hfg).map
       ((smallModelBaseChangeComp B S hS f g).hom.app W)).op ≫
     P.map ((smallModelPostcomp B S hS (f ≫ g) hfg).map ((smallModelBaseChange B S hS f).map
@@ -723,7 +728,7 @@ def smallEtaleModelPostcompComp :
 postcompositions on the small étale models is compared agree: the inverse of
 `AlgebraicGeometry.Space.smallEtaleModelPostcompComp` read on the site, followed by the inverse
 units, is the inverse unit. -/
-theorem smallEtaleModelPostcompComp_inv_app_op_comp (T : SmallModel.{u} (SmallEtale B S hS X.1)) :
+theorem smallEtaleModelPostcompComp_inv_app_op_comp (T : SmallModel.{u} (SmallEtale B S hS X.obj)) :
     ((smallEtalePostcomp B S hS g hg).map ((smallEtaleModelEquiv B S hS Y).unitIso.inv.app
         ((smallEtalePostcomp B S hS f hf).obj
             ((smallEtaleModelEquiv B S hS X).inverse.obj T)))).op ≫
@@ -754,17 +759,17 @@ the one of `f` followed by the direct image of the one of `g`, transported along
 `AlgebraicGeometry.Space.smallEtaleModelPostcompComp`, is the one of `f ≫ g`. -/
 theorem smallEtaleModelPostcompSharp_comp :
     haveI : (smallEtaleModelPostcomp B S hS f hf ⋙ smallEtaleModelPostcomp B S hS g hg).IsContinuous
-        (smallEtaleModelTopology B S hS X.1) (smallEtaleModelTopology B S hS Z.1) :=
-      Functor.isContinuous_comp _ _ _ (smallEtaleModelTopology B S hS Y.1) _
+        (smallEtaleModelTopology B S hS X.obj) (smallEtaleModelTopology B S hS Z.obj) :=
+      Functor.isContinuous_comp _ _ _ (smallEtaleModelTopology B S hS Y.obj) _
     (smallEtaleModelPostcompSharp B S hS f hf ≫
         ((smallEtaleModelPostcomp B S hS f hf).sheafPushforwardContinuous RingCat.{u}
-          (smallEtaleModelTopology B S hS X.1) (smallEtaleModelTopology B S hS Y.1)).map
+          (smallEtaleModelTopology B S hS X.obj) (smallEtaleModelTopology B S hS Y.obj)).map
           (smallEtaleModelPostcompSharp B S hS g hg)) ≫
       (Functor.sheafPushforwardContinuousNatTrans
         (smallEtaleModelPostcompComp B S hS f g hf hg hfg).symm.hom RingCat.{u}
-          (smallEtaleModelTopology B S hS X.1) (smallEtaleModelTopology B S hS Z.1)).app
-        (Stacks.DenseSubsiteModules.ringRestriction (smallEtaleModelTopology B S hS Z.1)
-            (SmallEtale.topology B S hS Z.1)
+          (smallEtaleModelTopology B S hS X.obj) (smallEtaleModelTopology B S hS Z.obj)).app
+        (Stacks.DenseSubsiteModules.ringRestriction (smallEtaleModelTopology B S hS Z.obj)
+            (SmallEtale.topology B S hS Z.obj)
           (smallEtaleModelEquiv B S hS Z).inverse (structureRingSheaf B S hS Z)) =
       smallEtaleModelPostcompSharp B S hS (f ≫ g) hfg :=
   sheaf_ringCat_hom_ext (fun T r => by
@@ -772,7 +777,7 @@ theorem smallEtaleModelPostcompSharp_comp :
     let A := (smallEtalePostcomp B S hS f hf).obj
         ((smallEtaleModelEquiv B S hS X).inverse.obj T.unop)
     have hm := smallEtaleModelPostcompComp_inv_app_op_comp B S hS f g hf hg hfg T.unop
-    show (O.map ((smallEtalePostcomp B S hS g hg).map
+    change (O.map ((smallEtalePostcomp B S hS g hg).map
         ((smallEtaleModelEquiv B S hS Y).unitIso.inv.app A)).op ≫
       O.map ((smallEtaleModelEquiv B S hS Z).unitIso.inv.app ((smallEtalePostcomp B S hS g hg).obj
         ((smallEtaleModelEquiv B S hS Y).inverse.obj
@@ -793,8 +798,8 @@ def smallEtaleModelPushforwardComp :
         SheafOfModules.pushforward.{u} (smallEtaleModelPostcompSharp B S hS f hf) ≅
       SheafOfModules.pushforward.{u} (smallEtaleModelPostcompSharp B S hS (f ≫ g) hfg) :=
   haveI : (smallEtaleModelPostcomp B S hS f hf ⋙ smallEtaleModelPostcomp B S hS g hg).IsContinuous
-      (smallEtaleModelTopology B S hS X.1) (smallEtaleModelTopology B S hS Z.1) :=
-    Functor.isContinuous_comp _ _ _ (smallEtaleModelTopology B S hS Y.1) _
+      (smallEtaleModelTopology B S hS X.obj) (smallEtaleModelTopology B S hS Z.obj) :=
+    Functor.isContinuous_comp _ _ _ (smallEtaleModelTopology B S hS Y.obj) _
   SheafOfModules.pushforwardComp _ _ ≪≫
     SheafOfModules.pushforwardCongr₂ _ (smallEtaleModelPostcompComp B S hS f g hf hg hfg).symm
       (smallEtaleModelPostcompSharp_comp B S hS f g hf hg hfg)
@@ -802,14 +807,15 @@ def smallEtaleModelPushforwardComp :
 section RestrictionPostcompComp
 
 /-- Postcomposition of étale charts composes on the nose, object by object. -/
-theorem smallEtalePostcomp_obj_smallEtalePostcomp_obj (U : SmallEtale B S hS X.1) :
+theorem smallEtalePostcomp_obj_smallEtalePostcomp_obj (U : SmallEtale B S hS X.obj) :
     (smallEtalePostcomp B S hS g hg).obj ((smallEtalePostcomp B S hS f hf).obj U) =
     (smallEtalePostcomp B S hS (f ≫ g) hfg).obj U := rfl
 
 /-- On sections, the composition isomorphism of étale restrictions is restriction along the
 identity of the composite chart. -/
-theorem etaleModulePullbackComp_hom_app_val_app_eq_map_eqToHom (M : Modules.{u, u} B S hS Z.1 Z.2)
-    (U : SmallEtale B S hS X.1) (x) :
+theorem etaleModulePullbackComp_hom_app_val_app_eq_map_eqToHom (M : Modules.{u, u} B S hS Z.obj
+    Z.property)
+    (U : SmallEtale B S hS X.obj) (x) :
     ((etaleModulePullbackComp B S hS f g hf hg hfg).hom.app M).val.app (Opposite.op U) x =
       M.val.presheaf.map
         (eqToHom
@@ -824,7 +830,7 @@ theorem etaleModulePullbackComp_hom_app_val_app_eq_map_eqToHom (M : Modules.{u, 
 /-- The comparisons of the small étale sites with their models are compatible with
 `AlgebraicGeometry.Space.smallEtaleModelPostcompComp`, chart by chart. -/
 theorem smallEtaleModelPostcompComp_inv_app_comp_inversePostcompIso
-    (T : SmallModel.{u} (SmallEtale B S hS X.1)) :
+    (T : SmallModel.{u} (SmallEtale B S hS X.obj)) :
     (smallEtaleModelEquiv B S hS Z).inverse.map
         ((smallEtaleModelPostcompComp B S hS f g hf hg hfg).inv.app T) ≫
       (smallEtaleModelInversePostcompIso B S hS g hg).inv.app
@@ -852,14 +858,15 @@ attribute [local irreducible] equivSmallModel smallEtalePostcomp
 /-- Postcomposition on the small étale models along two étale morphisms is continuous. -/
 instance isContinuous_smallEtaleModelPostcomp_comp_smallEtaleModelPostcomp :
     (smallEtaleModelPostcomp B S hS f hf ⋙ smallEtaleModelPostcomp B S hS g hg).IsContinuous
-      (smallEtaleModelTopology B S hS X.1) (smallEtaleModelTopology B S hS Z.1) :=
-  Functor.isContinuous_comp _ _ _ (smallEtaleModelTopology B S hS Y.1) _
+      (smallEtaleModelTopology B S hS X.obj) (smallEtaleModelTopology B S hS Z.obj) :=
+  Functor.isContinuous_comp _ _ _ (smallEtaleModelTopology B S hS Y.obj) _
 
 /-- **The restriction comparisons on the small étale models are compatible with composition**:
 `AlgebraicGeometry.Space.smallEtaleModelModuleRestrictionPostcompIso` for `f`, `g` and `f ≫ g`
 is compatible with `AlgebraicGeometry.Space.etaleModulePullbackComp` and
 `AlgebraicGeometry.Space.smallEtaleModelPushforwardComp`. -/
-theorem smallEtaleModelModuleRestrictionPostcompIso_comp (P : Modules.{u, u} B S hS Z.1 Z.2) :
+theorem smallEtaleModelModuleRestrictionPostcompIso_comp (P : Modules.{u, u} B S hS Z.obj
+    Z.property) :
     (smallEtaleModelModuleRestriction B S hS X).map
         ((etaleModulePullbackComp B S hS f g hf hg hfg).hom.app P) ≫
       (smallEtaleModelModuleRestrictionPostcompIso B S hS (f ≫ g) hfg).hom.app P =
@@ -875,14 +882,14 @@ theorem smallEtaleModelModuleRestrictionPostcompIso_comp (P : Modules.{u, u} B S
     (pg := smallEtalePostcomp B S hS g hg) (pfg := smallEtalePostcomp B S hS (f ≫ g) hfg)
     (qf := smallEtaleModelPostcomp B S hS f hf)
     (qg := smallEtaleModelPostcomp B S hS g hg) (qfg := smallEtaleModelPostcomp B S hS (f ≫ g) hfg)
-    (𝟙 (Stacks.DenseSubsiteModules.ringRestriction (smallEtaleModelTopology B S hS X.1)
-            (SmallEtale.topology B S hS X.1) (smallEtaleModelEquiv B S hS X).inverse
+    (𝟙 (Stacks.DenseSubsiteModules.ringRestriction (smallEtaleModelTopology B S hS X.obj)
+            (SmallEtale.topology B S hS X.obj) (smallEtaleModelEquiv B S hS X).inverse
             (structureRingSheaf B S hS X)))
-        (𝟙 (Stacks.DenseSubsiteModules.ringRestriction (smallEtaleModelTopology B S hS Y.1)
-            (SmallEtale.topology B S hS Y.1) (smallEtaleModelEquiv B S hS Y).inverse
+        (𝟙 (Stacks.DenseSubsiteModules.ringRestriction (smallEtaleModelTopology B S hS Y.obj)
+            (SmallEtale.topology B S hS Y.obj) (smallEtaleModelEquiv B S hS Y).inverse
             (structureRingSheaf B S hS Y)))
-        (𝟙 (Stacks.DenseSubsiteModules.ringRestriction (smallEtaleModelTopology B S hS Z.1)
-            (SmallEtale.topology B S hS Z.1) (smallEtaleModelEquiv B S hS Z).inverse
+        (𝟙 (Stacks.DenseSubsiteModules.ringRestriction (smallEtaleModelTopology B S hS Z.obj)
+            (SmallEtale.topology B S hS Z.obj) (smallEtaleModelEquiv B S hS Z).inverse
             (structureRingSheaf B S hS Z)))
     (etaleRestrictionRingMap B S hS f hf) (etaleRestrictionRingMap B S hS g hg)
     (etaleRestrictionRingMap B S hS (f ≫ g) hfg) (etaleModulePullbackComp B S hS f g hf hg hfg)
@@ -936,19 +943,19 @@ section ModelRestrictionPostcompComp
 
 /-- The composition isomorphism of postcompositions is the identity on (the image of) an étale
 chart. -/
-theorem spacesEtalePostcompComp_inv_app_comparisonFunctor_obj (U : SmallEtale B S hS X.1) :
+theorem spacesEtalePostcompComp_inv_app_comparisonFunctor_obj (U : SmallEtale B S hS X.obj) :
     (spacesEtalePostcompComp B S hS f hf g hg).inv.app
         ((comparisonFunctor B S hS X).obj U) = 𝟙 _ := rfl
 
 /-- The comparison functor commutes on the nose with postcomposition. -/
-theorem comparisonFunctor_map_smallEtalePostcomp_map {U V : SmallEtale B S hS Y.1} (k : U ⟶ V) :
+theorem comparisonFunctor_map_smallEtalePostcomp_map {U V : SmallEtale B S hS Y.obj} (k : U ⟶ V) :
     (comparisonFunctor B S hS Z).map ((smallEtalePostcomp B S hS g hg).map k) =
         (spacesEtalePostcomp B S hS g hg).map ((comparisonFunctor B S hS Y).map k) := rfl
 
 /-- `AlgebraicGeometry.Space.spacesEtaleModelComparisonPostcompIso_inv_app_comp` on the
 spaces-étale site of `Z`, written out in terms of the units of the small models. -/
 theorem spacesEtaleModelComparisonPostcompIso_inv_app_comp_of_units
-    (T : SmallModel.{u} (SmallEtale B S hS X.1)) :
+    (T : SmallModel.{u} (SmallEtale B S hS X.obj)) :
     (comparisonFunctor B S hS Z).map
         ((smallEtaleModelEquiv B S hS Z).inverse.map
           ((smallEtaleModelEquiv B S hS Z).functor.map
@@ -1180,7 +1187,7 @@ theorem spacesEtaleModelComparisonPostcompIso_inv_app_comp_of_units
 
 /-- The inverse of `AlgebraicGeometry.Space.smallEtaleModelPostcompComp` at `T`: the image of the
 unit of the small model of `Y`. -/
-theorem smallEtaleModelPostcompComp_inv_app (T : SmallModel.{u} (SmallEtale B S hS X.1)) :
+theorem smallEtaleModelPostcompComp_inv_app (T : SmallModel.{u} (SmallEtale B S hS X.obj)) :
     (smallEtaleModelPostcompComp B S hS f g hf hg hfg).inv.app T =
       (smallEtaleModelEquiv B S hS Z).functor.map
         ((smallEtalePostcomp B S hS g hg).map
@@ -1195,7 +1202,7 @@ composition**: `AlgebraicGeometry.Space.spacesEtaleModelComparisonPostcompIso` f
 `f ≫ g` are compatible with `AlgebraicGeometry.Space.smallEtaleModelPostcompComp` and
 `AlgebraicGeometry.Space.smallModelPostcompComp`, object by object. -/
 theorem spacesEtaleModelComparisonPostcompIso_inv_app_comp
-    (T : SmallModel.{u} (SmallEtale B S hS X.1)) :
+    (T : SmallModel.{u} (SmallEtale B S hS X.obj)) :
     (spacesEtaleModelComparison B S hS Z).map
         ((smallEtaleModelPostcompComp B S hS f g hf hg hfg).inv.app T) ≫
       (spacesEtaleModelComparisonPostcompIso B S hS g hg).inv.app
@@ -1240,12 +1247,12 @@ to the structure maps on the small étale models, which compose). -/
 theorem spacesEtaleModelRestrictedPostcompSharp_comp :
     (spacesEtaleModelRestrictedPostcompSharp B S hS f hf ≫
         ((smallEtaleModelPostcomp B S hS f hf).sheafPushforwardContinuous RingCat.{u}
-          (smallEtaleModelTopology B S hS X.1) (smallEtaleModelTopology B S hS Y.1)).map
+          (smallEtaleModelTopology B S hS X.obj) (smallEtaleModelTopology B S hS Y.obj)).map
           (spacesEtaleModelRestrictedPostcompSharp B S hS g hg)) ≫
       (Functor.sheafPushforwardContinuousNatTrans
         (smallEtaleModelPostcompComp B S hS f g hf hg hfg).symm.hom RingCat.{u}
-          (smallEtaleModelTopology B S hS X.1) (smallEtaleModelTopology B S hS Z.1)).app
-        (Stacks.DenseSubsiteModules.ringRestriction (smallEtaleModelTopology B S hS Z.1)
+          (smallEtaleModelTopology B S hS X.obj) (smallEtaleModelTopology B S hS Z.obj)).app
+        (Stacks.DenseSubsiteModules.ringRestriction (smallEtaleModelTopology B S hS Z.obj)
             (smallModelTopology B S hS Z) (spacesEtaleModelComparison B S hS Z)
             (Stacks.SheafOfModules.Tensor.ringSheaf (spacesEtaleModelStructureSheaf B S hS Z))) =
       spacesEtaleModelRestrictedPostcompSharp B S hS (f ≫ g) hfg :=
@@ -1265,20 +1272,20 @@ attribute [local irreducible] comparisonFunctor chartFunctor globalFunctionsPres
 /-- The square of structure maps underlying
 `AlgebraicGeometry.Space.moduleRestrictionPostcompIso`. -/
 theorem spacesEtaleModelRestrictedPostcompSharp_square (j : X ⟶ Y) (hj : IsEtale B S hS j.hom) :
-    ((𝟙 (Stacks.DenseSubsiteModules.ringRestriction (smallEtaleModelTopology B S hS X.1)
+    ((𝟙 (Stacks.DenseSubsiteModules.ringRestriction (smallEtaleModelTopology B S hS X.obj)
             (smallModelTopology B S hS X) (spacesEtaleModelComparison B S hS X)
             (Stacks.SheafOfModules.Tensor.ringSheaf (spacesEtaleModelStructureSheaf B S hS X)))) ≫
           ((spacesEtaleModelComparison B S hS X).sheafPushforwardContinuous RingCat.{u}
-        (smallEtaleModelTopology B S hS X.1) (smallModelTopology B S hS X)).map
+        (smallEtaleModelTopology B S hS X.obj) (smallModelTopology B S hS X)).map
         (smallModelPostcompSharp B S hS j hj)) ≫
       (Functor.sheafPushforwardContinuousNatTrans
         (spacesEtaleModelComparisonPostcompIso B S hS j hj).symm.hom RingCat.{u}
-        (smallEtaleModelTopology B S hS X.1) (smallModelTopology B S hS Y)).app
+        (smallEtaleModelTopology B S hS X.obj) (smallModelTopology B S hS Y)).app
         (Stacks.SheafOfModules.Tensor.ringSheaf (spacesEtaleModelRingedTopos B S hS Y).O) =
       spacesEtaleModelRestrictedPostcompSharp B S hS j hj ≫
         ((smallEtaleModelPostcomp B S hS j hj).sheafPushforwardContinuous RingCat.{u}
-          (smallEtaleModelTopology B S hS X.1) (smallEtaleModelTopology B S hS Y.1)).map
-          (𝟙 (Stacks.DenseSubsiteModules.ringRestriction (smallEtaleModelTopology B S hS Y.1)
+          (smallEtaleModelTopology B S hS X.obj) (smallEtaleModelTopology B S hS Y.obj)).map
+          (𝟙 (Stacks.DenseSubsiteModules.ringRestriction (smallEtaleModelTopology B S hS Y.obj)
                 (smallModelTopology B S hS Y) (spacesEtaleModelComparison B S hS Y)
                 (Stacks.SheafOfModules.Tensor.ringSheaf
                 (spacesEtaleModelStructureSheaf B S hS Y)))) :=
@@ -1290,16 +1297,16 @@ theorem moduleRestrictionPostcompIso_eq_restrictionSquareIso (j : X ⟶ Y)
     (hj : IsEtale B S hS j.hom) :
     moduleRestrictionPostcompIso B S hS j hj =
       SheafOfModules.restrictionSquareIso
-        (JCX := smallEtaleModelTopology B S hS X.1) (JCY := smallEtaleModelTopology B S hS Y.1)
+        (JCX := smallEtaleModelTopology B S hS X.obj) (JCY := smallEtaleModelTopology B S hS Y.obj)
         (JDX := smallModelTopology B S hS X) (JDY := smallModelTopology B S hS Y)
         (OX := Stacks.SheafOfModules.Tensor.ringSheaf (spacesEtaleModelRingedTopos B S hS X).O)
         (OY := Stacks.SheafOfModules.Tensor.ringSheaf (spacesEtaleModelRingedTopos B S hS Y).O)
         (eX := spacesEtaleModelComparison B S hS X) (eY := spacesEtaleModelComparison B S hS Y)
         (p := smallModelPostcomp B S hS j hj) (q := smallEtaleModelPostcomp B S hS j hj)
-        (𝟙 (Stacks.DenseSubsiteModules.ringRestriction (smallEtaleModelTopology B S hS X.1)
+        (𝟙 (Stacks.DenseSubsiteModules.ringRestriction (smallEtaleModelTopology B S hS X.obj)
               (smallModelTopology B S hS X) (spacesEtaleModelComparison B S hS X)
               (Stacks.SheafOfModules.Tensor.ringSheaf (spacesEtaleModelStructureSheaf B S hS X))))
-          (𝟙 (Stacks.DenseSubsiteModules.ringRestriction (smallEtaleModelTopology B S hS Y.1)
+          (𝟙 (Stacks.DenseSubsiteModules.ringRestriction (smallEtaleModelTopology B S hS Y.obj)
               (smallModelTopology B S hS Y) (spacesEtaleModelComparison B S hS Y)
               (Stacks.SheafOfModules.Tensor.ringSheaf (spacesEtaleModelStructureSheaf B S hS Y))))
           (smallModelPostcompSharp B S hS j hj)
@@ -1321,7 +1328,7 @@ def spacesEtaleModelRestrictedPushforwardComp :
 presheaf of abelian groups on the spaces-étale model of `Z`. -/
 theorem spacesEtaleModelComparisonPostcompIso_inv_app_comp_apply
     (P : (SmallModel.{u} (SpacesEtale B S hS Z))ᵒᵖ ⥤ AddCommGrpCat.{u})
-    (T : SmallModel.{u} (SmallEtale B S hS X.1)) (x) :
+    (T : SmallModel.{u} (SmallEtale B S hS X.obj)) (x) :
     P.map ((spacesEtaleModelComparison B S hS Z).map
         ((smallEtaleModelPostcompComp B S hS f g hf hg hfg).inv.app T)).op
       (P.map ((spacesEtaleModelComparisonPostcompIso B S hS g hg).inv.app
@@ -1344,7 +1351,7 @@ restrictions, along morphisms that agree by
 `AlgebraicGeometry.Space.spacesEtaleModelComparisonPostcompIso_inv_app_comp`. -/
 theorem moduleRestrictionPostcompIso_comp (M : SheafOfModules.{u} (J := smallModelTopology B S hS Z)
       (Stacks.SheafOfModules.Tensor.ringSheaf (spacesEtaleModelRingedTopos B S hS Z).O)) :
-    (Stacks.DenseSubsiteModules.moduleRestriction (smallEtaleModelTopology B S hS X.1)
+    (Stacks.DenseSubsiteModules.moduleRestriction (smallEtaleModelTopology B S hS X.obj)
         (smallModelTopology B S hS X) (spacesEtaleModelComparison B S hS X)
         (Stacks.SheafOfModules.Tensor.ringSheaf (spacesEtaleModelStructureSheaf B S hS X))).map
         ((smallModelPostcompPushforwardComp B S hS f g hf hg hfg).hom.app M) ≫
@@ -1354,7 +1361,7 @@ theorem moduleRestrictionPostcompIso_comp (M : SheafOfModules.{u} (J := smallMod
       (SheafOfModules.pushforward.{u} (spacesEtaleModelRestrictedPostcompSharp B S hS f hf)).map
         ((moduleRestrictionPostcompIso B S hS g hg).hom.app M) ≫
       (spacesEtaleModelRestrictedPushforwardComp B S hS f g hf hg hfg).hom.app
-        ((Stacks.DenseSubsiteModules.moduleRestriction (smallEtaleModelTopology B S hS Z.1)
+        ((Stacks.DenseSubsiteModules.moduleRestriction (smallEtaleModelTopology B S hS Z.obj)
           (smallModelTopology B S hS Z) (spacesEtaleModelComparison B S hS Z)
           (Stacks.SheafOfModules.Tensor.ringSheaf
               (spacesEtaleModelStructureSheaf B S hS Z))).obj M) := by
@@ -1373,8 +1380,8 @@ theorem moduleRestrictionPostcompIso_comp (M : SheafOfModules.{u} (J := smallMod
 `AlgebraicGeometry.Space.spacesEtaleModelRestrictedPushforwardComp` and
 `AlgebraicGeometry.Space.smallEtaleModelPushforwardComp`. -/
 theorem restrictScalarsRingRestrictionPostcompIso_comp
-    (N : SheafOfModules.{u} (J := smallEtaleModelTopology B S hS Z.1)
-      (Stacks.DenseSubsiteModules.ringRestriction (smallEtaleModelTopology B S hS Z.1)
+    (N : SheafOfModules.{u} (J := smallEtaleModelTopology B S hS Z.obj)
+      (Stacks.DenseSubsiteModules.ringRestriction (smallEtaleModelTopology B S hS Z.obj)
         (smallModelTopology B S hS Z) (spacesEtaleModelComparison B S hS Z)
         (Stacks.SheafOfModules.Tensor.ringSheaf (spacesEtaleModelStructureSheaf B S hS Z)))) :
     (SheafOfModules.restrictScalars.{u} (spacesEtaleModelRingRestrictionIso B S hS X).inv).map

@@ -17,9 +17,8 @@ a commutative square of schemes.
 
 @[expose] public noncomputable section
 
-attribute [local instance_reducible] TopCat.Sheaf StacksDraft.KFlat.modulePullback
-  StacksDraft.KFlat.modulePushforward CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local instance_reducible] StacksDraft.KFlat.modulePullback
+  StacksDraft.KFlat.modulePushforward Stacks.SheafOfModules.Tensor.ringSheaf
   AlgebraicGeometry.SheafOfModules.baseRingedSpace
 
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace AlgebraicGeometry ComplexShape
@@ -508,22 +507,22 @@ theorem hodgeSummandCohomologyIso_cohomologyPullback (p : ℕ) (n q : ℤ) (h : 
 
 /-- The inclusion of a class of pure bidegree, written with the ringed space `(X, f⁻¹𝒪_S)`. -/
 theorem hodgeIncl_eq_cohomologyFun {X S : Scheme.{u}} (f : X ⟶ S) {n : ℤ} (i : HodgeBidegreeInt n)
-    (ξ : hodgeCohomologyComponent (formsAlgebras f) i.1.1 (i.1.2 : ℤ)) :
+    (ξ : hodgeCohomologyComponent (formsAlgebras f) i.val.1 (i.val.2 : ℤ)) :
     hodgeIncl (formsAlgebras f) i ξ = cohomologyFun (S := inverseImageBase f)
-      (hodgeSummandι (formsAlgebras f) i.1.1) n
-        ((hodgeSummandCohomologyIso (formsAlgebras f) i.1.1 n i.1.2 i.neg_add_eq).inv.hom ξ) :=
+      (hodgeSummandι (formsAlgebras f) i.val.1) n
+        ((hodgeSummandCohomologyIso (formsAlgebras f) i.val.1 n i.val.2 i.neg_add_eq).inv.hom ξ) :=
   rfl
 
 /-- `hodgeDgaEquiv` on the image of the cohomology of a summand. -/
 theorem hodgeDgaEquiv_cohomologyFun_hodgeSummandι {X S : Scheme.{u}} (f : X ⟶ S) {n : ℤ}
     (i : HodgeBidegreeInt n)
-    (z : cohomologyModule (DerivedCategory.Q.obj (hodgeSummandOf f i.1.1)) n) :
+    (z : cohomologyModule (DerivedCategory.Q.obj (hodgeSummandOf f i.val.1)) n) :
     hodgeDgaEquiv (formsAlgebras f) n (cohomologyFun (S := inverseImageBase f)
-      (hodgeSummandι (formsAlgebras f) i.1.1) n z) =
-      DirectSum.of _ i ((hodgeSummandCohomologyIso (formsAlgebras f) i.1.1 n i.1.2
+      (hodgeSummandι (formsAlgebras f) i.val.1) n z) =
+      DirectSum.of _ i ((hodgeSummandCohomologyIso (formsAlgebras f) i.val.1 n i.val.2
         i.neg_add_eq).hom.hom z) :=
   (congrArg (hodgeDgaEquiv (formsAlgebras f) n) ((hodgeIncl_eq_cohomologyFun f i _).trans
-    (congrArg (cohomologyFun (S := inverseImageBase f) (hodgeSummandι (formsAlgebras f) i.1.1) n)
+    (congrArg (cohomologyFun (S := inverseImageBase f) (hodgeSummandι (formsAlgebras f) i.val.1) n)
       (ModuleCat.inv_hom_apply _ z))).symm).trans (hodgeDgaEquiv_hodgeIncl _ i _)
 
 /-- **The identification `H^*(X, ℋ) ≅ H^*_{Hodge}(X/S)` is compatible with pullback.** For a
@@ -535,24 +534,25 @@ theorem hodgeDgaEquiv_pullback (n : ℤ) (x : dgaCohomology (hodgeDGA (formsAlge
       (hodgeDgaPushforward g' f' f g w) n).hom x) =
       hodgePiecePullback g' f' f g w n (hodgeDgaEquiv (formsAlgebras f) n x) := by
   have key : ∀ (i : HodgeBidegreeInt n)
-      (ξ : hodgeCohomologyComponent (formsAlgebras f) i.1.1 (i.1.2 : ℤ)),
+      (ξ : hodgeCohomologyComponent (formsAlgebras f) i.val.1 (i.val.2 : ℤ)),
       hodgeDgaEquiv (formsAlgebras f') n ((cohomologyPullback (inverseImageBaseMap g' f' f g w)
         (hodgeDgaPushforward g' f' f g w) n).hom (hodgeIncl (formsAlgebras f) i ξ)) =
         hodgePiecePullback g' f' f g w n (hodgeDgaEquiv (formsAlgebras f) n
           (hodgeIncl (formsAlgebras f) i ξ)) := by
     intro i ξ
     have n1 := cohomologyPullback_naturality (inverseImageBaseMap g' f' f g w)
-      (hodgeSummandPushforward g' f' f g w i.1.1) (hodgeDgaPushforward g' f' f g w)
-      (hodgeSummandι (formsAlgebras f) i.1.1) (hodgeSummandι (formsAlgebras f') i.1.1)
-      (hodgeSummandPushforward_comp_ι g' f' f g w i.1.1) n
-      ((hodgeSummandCohomologyIso (formsAlgebras f) i.1.1 n i.1.2 i.neg_add_eq).inv.hom ξ)
+      (hodgeSummandPushforward g' f' f g w i.val.1) (hodgeDgaPushforward g' f' f g w)
+      (hodgeSummandι (formsAlgebras f) i.val.1) (hodgeSummandι (formsAlgebras f') i.val.1)
+      (hodgeSummandPushforward_comp_ι g' f' f g w i.val.1) n
+      ((hodgeSummandCohomologyIso (formsAlgebras f) i.val.1 n i.val.2 i.neg_add_eq).inv.hom ξ)
     refine (congrArg (fun y => hodgeDgaEquiv (formsAlgebras f') n
       ((cohomologyPullback (inverseImageBaseMap g' f' f g w)
         (hodgeDgaPushforward g' f' f g w) n).hom y)) (hodgeIncl_eq_cohomologyFun f i ξ)).trans ?_
     refine (congrArg (hodgeDgaEquiv (formsAlgebras f') n) n1).trans ?_
     refine (hodgeDgaEquiv_cohomologyFun_hodgeSummandι f' i _).trans ?_
     refine (congrArg (DirectSum.of _ i) ((hodgeSummandCohomologyIso_cohomologyPullback g' f' f g w
-      i.1.1 n i.1.2 i.neg_add_eq _).trans (congrArg (hodgePullback g' f' f g w i.1.1 (i.1.2 : ℤ))
+      i.val.1 n i.val.2 i.neg_add_eq _).trans
+          (congrArg (hodgePullback g' f' f g w i.val.1 (i.val.2 : ℤ))
         (ModuleCat.hom_inv_apply _ ξ)))).trans ?_
     exact (hodgePiecePullback_of g' f' f g w n i ξ).symm.trans
       (congrArg (hodgePiecePullback g' f' f g w n) (hodgeDgaEquiv_hodgeIncl _ i ξ).symm)

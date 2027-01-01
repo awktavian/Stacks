@@ -40,8 +40,8 @@ attribute [local instance] HasBinaryBiproducts.of_hasBinaryProducts
 namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
-    (E : Modules.{u, u} B S hS X.1 X.2) {r : ℕ}
-    (hr : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.1 X.2) E r)
+    (E : Modules.{u, u} B S hS X.obj X.property) {r : ℕ}
+    (hr : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.obj X.property) E r)
     [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree
       (show SheafOfModules.{u} (structureRingSheaf B S hS X) from E)]
 
@@ -77,7 +77,7 @@ theorem isOpenImmersion_projectiveCompletionVectorBundleImmersion :
 theorem range_pointsMap_projectiveCompletionVectorBundleImmersion_eq_compl_zeroScheme :
     Set.range (pointsMap B S hS _ (projectiveCompletionVectorBundleImmersion E hr).hom) =
       (Set.range (pointsMap B S hS _ (zeroScheme B S hS (projectiveCompletion E hr)
-        (projectiveCompletionTwist E hr).obj (projectiveCompletionSection E hr)).1.ι))ᶜ :=
+        (projectiveCompletionTwist E hr).obj (projectiveCompletionSection E hr)).val.ι))ᶜ :=
   range_pointsMap_projectiveCompletionVectorBundleImmersionOfIsIso_eq_compl_zeroScheme E hr _
 
 end AlgebraicGeometry.Space

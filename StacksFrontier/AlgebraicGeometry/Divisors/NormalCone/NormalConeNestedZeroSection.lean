@@ -309,30 +309,30 @@ theorem normalConeNested_eq_comp_normalConeZeroSection :
   intro U x
   -- The value of the two comparison maps `Sym(𝒞_{Y/X}) ⟶ 𝒞_{Y/X,*}` on a degree-one section.
   have hval :
-      (((conormalSymmetricAlgebraSheafHom DY.subschemeι).right.hom.app (op U.1)).hom
+      (((conormalSymmetricAlgebraSheafHom DY.subschemeι).right.hom.app (op U.val)).hom
           ((((conormalSituation DY).algebraSheafIsoSymmetricAlgebraSheaf.hom.right.hom).app
-              (op U.1)).hom
-            ((conormalSituation DY).algebraSheafIncl 1 U.1
-              ((conormalSituation DY).symmetricAlgebraGen.val.app (op U.1) x)))) =
+              (op U.val)).hom
+            ((conormalSituation DY).algebraSheafIncl 1 U.val
+              ((conormalSituation DY).symmetricAlgebraGen.val.app (op U.val) x)))) =
         (conormalAlgebra DY.subschemeι).algebra.ungradedIncl 1
-          (((conormalSymmetricHom DY.subschemeι).app 1).val.app (op U.1)
-            ((conormalSituation DY).symmetricAlgebraGen.val.app (op U.1) x)) :=
-    (congrArg (((conormalSymmetricAlgebraSheafHom DY.subschemeι).right.hom.app (op U.1)).hom)
+          (((conormalSymmetricHom DY.subschemeι).app 1).val.app (op U.val)
+            ((conormalSituation DY).symmetricAlgebraGen.val.app (op U.val) x)) :=
+    (congrArg (((conormalSymmetricAlgebraSheafHom DY.subschemeι).right.hom.app (op U.val)).hom)
         (Stacks.RelativeSpec.ungradedToGradedRight_ungradedAlgebraSheafIncl DY.subscheme
           (conormalSituation DY).symmetricAlgebra
-          (conormalSituation DY).symmetricAlgebra_mul_comm 1 U.1
-          ((conormalSituation DY).symmetricAlgebraGen.val.app (op U.1) x))).trans
-      (conormalSymmetricAlgebraSheafHom_ungradedIncl DY.subschemeι 1 U.1
-        ((conormalSituation DY).symmetricAlgebraGen.val.app (op U.1) x))
+          (conormalSituation DY).symmetricAlgebra_mul_comm 1 U.val
+          ((conormalSituation DY).symmetricAlgebraGen.val.app (op U.val) x))).trans
+      (conormalSymmetricAlgebraSheafHom_ungradedIncl DY.subschemeι 1 U.val
+        ((conormalSituation DY).symmetricAlgebraGen.val.app (op U.val) x))
   -- The canonical composite `𝒞_{Y/X,1} ⟶ 𝒞_{Z/X,1} ⟶ 𝒞_{Z/Y,1}` kills that section.
   have hv : (AlgebraicGeometry.conormalAlgebraHom f iZ (𝟙 Z) DY.subschemeι
           ((Category.id_comp iZ).trans hf.symm)).hom.map (1 : ℤ)
-          ((𝟙 Z) ⁻¹ᵁ (f ⁻¹ᵁ U.1)) (f ⁻¹ᵁ U.1) le_rfl
+          ((𝟙 Z) ⁻¹ᵁ (f ⁻¹ᵁ U.val)) (f ⁻¹ᵁ U.val) le_rfl
         ((AlgebraicGeometry.conormalAlgebraHom iZ DY.subschemeι f (𝟙 X)
-            (hf.trans (Category.comp_id iZ).symm)).hom.map (1 : ℤ) (f ⁻¹ᵁ U.1) U.1 le_rfl
-          (((conormalSymmetricHom DY.subschemeι).app 1).val.app (op U.1)
-            ((conormalSituation DY).symmetricAlgebraGen.val.app (op U.1) x))) = 0 :=
-    AlgebraicGeometry.conormalAlgebraHom_comp_map_eq_zero DY.subschemeι f hf 1 one_ne_zero U.1
+            (hf.trans (Category.comp_id iZ).symm)).hom.map (1 : ℤ) (f ⁻¹ᵁ U.val) U.val le_rfl
+          (((conormalSymmetricHom DY.subschemeι).app 1).val.app (op U.val)
+            ((conormalSituation DY).symmetricAlgebraGen.val.app (op U.val) x))) = 0 :=
+    AlgebraicGeometry.conormalAlgebraHom_comp_map_eq_zero DY.subschemeι f hf 1 one_ne_zero U.val
       le_rfl _
   -- Present each of the three factors as the morphism of a relative-spectrum pair.
   rw [normalConeMapOfSquare_eq_pairToHom, normalConeMapOfFactorization_eq_pairToHom,
@@ -346,7 +346,7 @@ theorem normalConeNested_eq_comp_normalConeZeroSection :
   -- What is left is the vanishing, carried through the inclusion of a homogeneous section and a
   -- ring map.
   refine Eq.trans (congrArg (((universalRelativeSpecPair (normalConeSituation f)).2.right.app
-      (op ((𝟙 Z) ⁻¹ᵁ (f ⁻¹ᵁ U.1)))).hom)
+      (op ((𝟙 Z) ⁻¹ᵁ (f ⁻¹ᵁ U.val)))).hom)
     (Eq.trans (congrArg ((conormalAlgebra f).algebra.ungradedIncl 1) hv)
       ((conormalAlgebra f).algebra.toPresheafGradedAlgebra.inclSheaf_zero _ 1))) (map_zero _)
 

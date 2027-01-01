@@ -103,7 +103,7 @@ theorem nonempty_iso_unit_of_finrank_moduleSpecΓFunctor_eq_one (M : (Spec (.of 
   have : Module.Finite K (moduleSpecΓFunctor.obj M) := Module.finite_of_finrank_pos hpos
   have : Nontrivial (moduleSpecΓFunctor.obj M) := Module.nontrivial_of_finrank_pos hpos
   obtain ⟨s₀, hs₀⟩ := exists_ne (0 : moduleSpecΓFunctor.obj M)
-  have hspan := (finrank_eq_one_iff_of_nonzero' s₀ hs₀).1 h
+  have hspan := (finrank_eq_one_iff_of_ne_zero' s₀ hs₀).1 h
   let s : M.val.sections := PresheafOfModules.sectionsMk
     (fun A => M.val.map (homOfLE (le_top (a := A.unop))).op (show M.val.obj (op ⊤) from s₀))
     (fun {A B} f => by
@@ -115,7 +115,7 @@ theorem nonempty_iso_unit_of_finrank_moduleSpecΓFunctor_eq_one (M : (Spec (.of 
   by_cases hV : V = ⊤
   · subst hV
     have hev : s.eval (op ⊤) = (show M.val.obj (op ⊤) from s₀) := by
-      show M.val.map (homOfLE (le_top (a := (⊤ : (Spec (.of K)).Opens)))).op s₀ = s₀
+      change M.val.map (homOfLE (le_top (a := (⊤ : (Spec (.of K)).Opens)))).op s₀ = s₀
       rw [show (homOfLE (le_top (a := (⊤ : (Spec (.of K)).Opens)))).op = 𝟙 _ from
         Subsingleton.elim _ _, M.val.map_id]
       rfl
@@ -144,7 +144,7 @@ theorem nonempty_derivedPushforwardModule_iso_single_unit {Y : Scheme.{u}}
         (_root_.SheafOfModules.unit (Spec (.of K)).ringCatSheaf)) := by
   set E := ProperFlatFibreEulerCharacteristic.derivedPushforwardModule q N with hE
   have hGE : E.IsGE 0 := isGE_derivedPushforward_obj q _ 0 (by
-    show ((DerivedCategory.singleFunctor Y.Modules 0).obj N).IsGE 0
+    change ((DerivedCategory.singleFunctor Y.Modules 0).obj N).IsGE 0
     infer_instance)
   have hLE : E.IsLE 0 := by
     rw [DerivedCategory.isLE_iff]
@@ -190,9 +190,9 @@ variable {k : Type u} [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k))
 /-- Over the spectrum of a field, the normalisation along `σ` is the identity. -/
 theorem coe_normalize_spec_field (K : Type u) [Field K] (α : Spec (.of K) ⟶ Spec (.of k))
     (a : Stacks.Picard.ofScheme (pullback f (Over.mk α).hom)) :
-    (normalize f σ hσ (Over.mk α) a).1 = a := by
+    (normalize f σ hσ (Over.mk α) a).val = a := by
   have := subsingleton_ofScheme_spec_field K
-  show a - Stacks.Picard.schemePullbackClassHom (pullback.snd f (Over.mk α).hom)
+  change a - Stacks.Picard.schemePullbackClassHom (pullback.snd f (Over.mk α).hom)
     (Stacks.Picard.schemePullbackClassHom (sectionAt f σ hσ (Over.mk α)) a) = a
   rw [show Stacks.Picard.schemePullbackClassHom (sectionAt f σ hσ (Over.mk α)) a = 0 from
     @Subsingleton.elim (Stacks.Picard.ofScheme (Spec (.of K))) this _ _, map_zero, sub_zero]
@@ -204,16 +204,16 @@ theorem mem_rankOneLocus_of_cohomology [IsProper f] (K : Type u) [Field K]
     (α : Spec (.of K) ⟶ Spec (.of k)) (c : (picardFunctor f σ hσ).obj (op (Over.mk α)))
     (N : (pullback f α).Modules)
     (hN : Stacks.SheafOfModules.IsInvertible (pullback f α).presheaf
-      (pullback f α).ringCatSheaf.2 N)
-    (hc : (c : kernelAt f σ hσ (Over.mk α)).1 =
+      (pullback f α).ringCatSheaf.property N)
+    (hc : (c : kernelAt f σ hσ (Over.mk α)).val =
       Stacks.SheafOfModules.picardClass _ (Stacks.RingedSpace.structureIsSheaf _) N hN)
     (h0 : Module.finrank K (cohomologyOverField K (pullback.snd f α) N 0) = 1)
     (hpos : ∀ n : ℕ, 0 < n → IsZero (cohomologyOverField K (pullback.snd f α) N n)) :
     c ∈ rankOneLocus f σ hσ (Over.mk α) := by
   set L := Stacks.Picard.picardRepresentative (pullback f α).toRingedSpace
-    (c : kernelAt f σ hσ (Over.mk α)).1 with hL
+    (c : kernelAt f σ hσ (Over.mk α)).val with hL
   have hLcl := (Stacks.Picard.classOf_picardRepresentative (pullback f α).toRingedSpace
-    (c : kernelAt f σ hσ (Over.mk α)).1).trans hc
+    (c : kernelAt f σ hσ (Over.mk α)).val).trans hc
   obtain ⟨e⟩ := (Stacks.SheafOfModules.picardClass_eq_iff _ _ _ _ _ _).1 hLcl
   have e' : (L.obj : (pullback f α).Modules) ≅ N := e
   have : N.IsQuasicoherent := Stacks.Picard.isQuasicoherent_of_isInvertible N hN
@@ -242,7 +242,7 @@ theorem exists_add_mem_rankOneLocus [IsSepClosed k] [IsCurve k f] [IsProjectiveV
       (Spec.map (CommRingCat.ofHom (algebraMap k K))) :=
     hα ▸ IsPullback.of_hasPullback f α
   set L := Stacks.Picard.picardRepresentative (pullback f α).toRingedSpace
-    (c : kernelAt f σ hσ (Over.mk α)).1 with hL
+    (c : kernelAt f σ hσ (Over.mk α)).val with hL
   have hLinv : Stacks.Ample.IsInvertibleModule (pullback f α) L.obj :=
     Stacks.SheafOfModules.IsInvertible.toAlgebraicGeometry _ _ _ L.property
   have hproj : IsProjective f :=
@@ -264,7 +264,7 @@ theorem exists_add_mem_rankOneLocus [IsSepClosed k] [IsCurve k f] [IsProjectiveV
     exact pullback.lift_fst _ _ _
   have hrK : (picardFunctor f σ hσ).map φ.op r =
       normalize f σ hσ (Over.mk α) (Stacks.Picard.schemePullbackClass (pullback.fst f α) ℓ₀) := by
-    show kernelMap f σ hσ φ r = _
+    change kernelMap f σ hσ φ r = _
     rw [hr, kernelMap_normalize, Stacks.Picard.schemePullbackClass_comp, hfst]
   set N := baseChangeTwist (pullback.fst f α) L.obj L₀ with hN
   have hpinv : Stacks.SheafOfModules.IsInvertible (pullback f α).presheaf
@@ -279,20 +279,20 @@ theorem exists_add_mem_rankOneLocus [IsSepClosed k] [IsCurve k f] [IsProjectiveV
   have hpb : Stacks.Picard.schemePullbackClass (pullback.fst f α) ℓ₀ =
       Stacks.SheafOfModules.picardClass _ _ _ hpinv :=
     Stacks.Picard.pullbackClass_classOf (pullback.fst f α).toLRSHom.toShHom L₀ hL₀'
-  have hcc : (c : kernelAt f σ hσ (Over.mk α)).1 =
+  have hcc : (c : kernelAt f σ hσ (Over.mk α)).val =
       Stacks.SheafOfModules.picardClass _ _ L.obj L.property :=
     (Stacks.Picard.classOf_picardRepresentative _ _).symm
   have hcl : (Stacks.Picard.schemePullbackClass (pullback.fst f α) ℓ₀ :
         Stacks.Picard.ofScheme (pullback f (Over.mk α).hom)) +
-      (c : kernelAt f σ hσ (Over.mk α)).1 =
+      (c : kernelAt f σ hσ (Over.mk α)).val =
       Stacks.SheafOfModules.picardClass _ _ N hNinv := by
     rw [hpb, add_comm, hcc]
     exact Stacks.SheafOfModules.picardClass_tensorSheaf _ _ _ _ L.property hpinv hNinv
   have hsum : ((picardFunctor f σ hσ).map φ.op r + c :
-        kernelAt f σ hσ (Over.mk α)).1 =
+        kernelAt f σ hσ (Over.mk α)).val =
       Stacks.SheafOfModules.picardClass _ _ N hNinv := by
-    show ((picardFunctor f σ hσ).map φ.op r :
-        kernelAt f σ hσ (Over.mk α)).1 + (c : kernelAt f σ hσ (Over.mk α)).1 = _
+    change ((picardFunctor f σ hσ).map φ.op r :
+        kernelAt f σ hσ (Over.mk α)).val + (c : kernelAt f σ hσ (Over.mk α)).val = _
     rwa [hrK, coe_normalize_spec_field f σ hσ K α]
   have hdim : topologicalKrullDim (pullback f α : Scheme.{u}) ≤ ((1 : ℕ) : WithBot ℕ∞) := by
     rw [topologicalKrullDim_baseChange k K (pullback.fst f α) (pullback.snd f α) f hp,

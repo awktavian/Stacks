@@ -161,7 +161,7 @@ locus for `d` is everything. -/
 public theorem ratioLocus_eq_top_of_iSup_basicOpen_eq_top {d : ℕ}
     (h : (⨆ f : 𝒜 d, Proj.basicOpen 𝒜 (f : A)) = ⊤) : ratioLocus 𝒜 d = ⊤ :=
   top_le_iff.mp <| h.ge.trans <|
-    iSup_le fun f => basicOpen_le_ratioLocus 𝒜 dvd_rfl f.2
+    iSup_le fun f => basicOpen_le_ratioLocus 𝒜 dvd_rfl f.property
 
 /-- A graded ring generated in degree one over its degree-zero part has all of `Proj 𝒜` as its
 locus, for every `d`. -/
@@ -169,8 +169,9 @@ public theorem ratioLocus_eq_top_of_adjoin_degree_one
     (hgen : Algebra.adjoin (𝒜 0) (Set.range fun f : 𝒜 1 => (f : A)) = ⊤) (d : ℕ) :
     ratioLocus 𝒜 d = ⊤ :=
   top_le_iff.mp <|
-    (Proj.iSup_basicOpen_eq_top' 𝒜 (fun f : 𝒜 1 => (f : A)) (fun f => ⟨1, f.2⟩) hgen).ge.trans <|
-      iSup_le fun f => basicOpen_le_ratioLocus 𝒜 (one_dvd d) f.2
+    (Proj.iSup_basicOpen_eq_top' 𝒜 (fun f : 𝒜 1 => (f : A)) (fun f => ⟨1, f.property⟩)
+        hgen).ge.trans <|
+      iSup_le fun f => basicOpen_le_ratioLocus 𝒜 (one_dvd d) f.property
 
 end Stacks.AlgebraicGeometry.ProjShared
 

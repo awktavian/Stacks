@@ -66,7 +66,7 @@ theorem Scheme.eq_zero_of_appTop_mul_eq_zero {U V : Scheme.{u}} [IsReduced U] [I
   have hgenZ : IsGenericPoint hZ.1.genericPoint Z := by
     simpa only [hZcl.closure_eq] using hZ.1.isGenericPoint_genericPoint_closure
   have hz : hZ.1.genericPoint ∈ genericPoints U := by
-    show closure {hZ.1.genericPoint} ∈ irreducibleComponents U
+    change closure {hZ.1.genericPoint} ∈ irreducibleComponents U
     rwa [hgenZ.def]
   have hzt : hZ.1.genericPoint ∈ U.basicOpen t :=
     (hgenZ.specializes (hxZ rfl)).mem_open (U.basicOpen t).isOpen hx
@@ -77,7 +77,7 @@ theorem Scheme.eq_zero_of_appTop_mul_eq_zero {U V : Scheme.{u}} [IsReduced U] [I
       ⟨y, Set.mem_univ y, hy⟩
   have hza : hZ.1.genericPoint ∈ U.basicOpen (g.appTop a) := by
     rw [← Scheme.preimage_basicOpen_top]
-    show g hZ.1.genericPoint ∈ V.basicOpen a
+    change g hZ.1.genericPoint ∈ V.basicOpen a
     rwa [hg _ hz]
   have hmem : hZ.1.genericPoint ∈ U.basicOpen (g.appTop a * t) := by
     rw [Scheme.basicOpen_mul]
@@ -138,12 +138,12 @@ on the decent space `X` this image admits no proper generization, so it is a gen
 an irreducible component and maps to `ξ`.  The image `v` of `u` in `V` maps to `ξ` as well, and
 `ξ` has a local ring of dimension zero, so `v` is a generic point of the étale chart `V`
 (Stacks 0BAQ, condition (3)), which is the generic point of the integral scheme `V`. -/
-theorem chartBaseChange_map_genericPoint_eq (f : X ⟶ Y) (hXdec : IsDecentSpace B S hS X.1)
-    (hYint : IsIntegralSpace B S hS Y.1) {ξ : points B S hS Y.1}
+theorem chartBaseChange_map_genericPoint_eq (f : X ⟶ Y) (hXdec : IsDecentSpace B S hS X.obj)
+    (hYint : IsIntegralSpace B S hS Y.obj) {ξ : points B S hS Y.obj}
     (hξ : IsGenericPoint ξ Set.univ)
-    (h5 : ∀ x ∈ genericPoints (points B S hS X.1), pointsMap B S hS X.1 f.hom x = ξ)
-    (V : SmallEtale B S hS Y.1)
-    [IsIntegral ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj V))]
+    (h5 : ∀ x ∈ genericPoints (points B S hS X.obj), pointsMap B S hS X.obj f.hom x = ξ)
+    (V : SmallEtale B S hS Y.obj)
+    [IsIntegral ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj V))]
     (c : SmallEtale B S hS (chartBaseChangeSpace B S hS f V).obj)
     (u : (BigFppfOver.toScheme B S hS).obj
       ((SmallEtale.toOver B S hS (chartBaseChangeSpace B S hS f V).obj).obj c))
@@ -151,10 +151,12 @@ theorem chartBaseChange_map_genericPoint_eq (f : X ⟶ Y) (hXdec : IsDecentSpace
       ((SmallEtale.toOver B S hS (chartBaseChangeSpace B S hS f V).obj).obj c))) :
     (BigFppfOver.toScheme B S hS).map (smallEtaleChartMapToBase B S hS
         (chartBaseChangeProjection B S hS f V).hom c) u =
-      genericPoint ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj V)) := by
+      genericPoint ((BigFppfOver.toScheme B S hS).obj
+          ((SmallEtale.toOver B S hS Y.obj).obj V)) := by
   classical
-  have hYdec : IsDecentSpace B S hS Y.1 := IsIntegralSpace.isDecentSpace B S hS Y.1 hYint
-  have : IrreducibleSpace (points B S hS Y.1) := IsIntegralSpace.irreducibleSpace B S hS Y.1 hYint
+  have hYdec : IsDecentSpace B S hS Y.obj := IsIntegralSpace.isDecentSpace B S hS Y.obj hYint
+  have : IrreducibleSpace (points B S hS
+      Y.obj) := IsIntegralSpace.irreducibleSpace B S hS Y.obj hYint
   obtain ⟨w0, rfl⟩ : ∃ w0 : points B S hS (yoneda.obj c.obj.left),
       pointsToScheme B S hS c.obj.left w0 = u :=
     ⟨(schemePointsHomeomorph B S hS c.obj.left).symm u, by
@@ -170,11 +172,11 @@ theorem chartBaseChange_map_genericPoint_eq (f : X ⟶ Y) (hXdec : IsDecentSpace
     rwa [localRingDimension_pointsMap_of_etale B S hS (chartBaseChangeSpace B S hS f V).property
       X.property _ (isEtale_chartBaseChangeInclusion B S hS f V)]
   have hxgen : pointsMap B S hS _ (chartBaseChangeInclusion B S hS f V).hom
-      (pointsMap B S hS _ c.obj.hom w0) ∈ genericPoints (points B S hS X.1) := by
-    obtain ⟨x₀, hx₀, hx₀x⟩ := exists_mem_genericPoints_specializes B S hS X.2 hXdec
+      (pointsMap B S hS _ c.obj.hom w0) ∈ genericPoints (points B S hS X.obj) := by
+    obtain ⟨x₀, hx₀, hx₀x⟩ := exists_mem_genericPoints_specializes B S hS X.property hXdec
       (pointsMap B S hS _ (chartBaseChangeInclusion B S hS f V).hom
         (pointsMap B S hS _ c.obj.hom w0))
-    rwa [eq_of_specializes_of_localRingDimension_eq_zero B S hS X.2 hXdec hx x₀ hx₀x] at hx₀
+    rwa [eq_of_specializes_of_localRingDimension_eq_zero B S hS X.property hXdec hx x₀ hx₀x] at hx₀
   have hv0 : pointsMap B S hS _ V.obj.hom (pointsMap B S hS _ (yoneda.map
       (smallEtaleChartMapToBase B S hS (chartBaseChangeProjection B S hS f V).hom c)) w0) =
       ξ := by
@@ -186,24 +188,24 @@ theorem chartBaseChange_map_genericPoint_eq (f : X ⟶ Y) (hXdec : IsDecentSpace
       _ = c.obj.hom ≫ ((chartBaseChangeProjection B S hS f V).hom ≫ V.obj.hom) :=
           Category.assoc _ _ _
       _ = _ := congrArg (c.obj.hom ≫ ·) (isPullback_chartBaseChangeProjection B S hS f V).w
-  have hξgen : ξ ∈ genericPoints (points B S hS Y.1) := by
-    show closure {ξ} ∈ irreducibleComponents (points B S hS Y.1)
+  have hξgen : ξ ∈ genericPoints (points B S hS Y.obj) := by
+    change closure {ξ} ∈ irreducibleComponents (points B S hS Y.obj)
     rwa [irreducibleComponents_eq_singleton]
-  have hξdim := localRingDimension_eq_zero_of_mem_genericPoints B S hS Y.2 hYdec hξgen
+  have hξdim := localRingDimension_eq_zero_of_mem_genericPoints B S hS Y.property hYdec hξgen
   have hch := chartPoint_pointsToScheme B S hS V.obj.left V.obj.hom
     (pointsMap B S hS _ (yoneda.map
       (smallEtaleChartMapToBase B S hS (chartBaseChangeProjection B S hS f V).hom c)) w0)
   rw [hv0] at hch
-  have hgenv := (localRingDimension_eq_zero_iff_all_etale_genericPoints B S hS Y.2 ξ).1 hξdim
+  have hgenv := (localRingDimension_eq_zero_iff_all_etale_genericPoints B S hS Y.property ξ).1 hξdim
     V.obj.left V.obj.hom _ ((isEtale_iff_presheaf_of_yoneda B S hS _).2 V.property) hch
   rw [pointsToScheme_pointsMap_yoneda] at hgenv
   have hcl : closure {(BigFppfOver.toScheme B S hS).map (smallEtaleChartMapToBase B S hS
       (chartBaseChangeProjection B S hS f V).hom c) (pointsToScheme B S hS c.obj.left w0)} ∈
         irreducibleComponents
-          ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj V)) := hgenv
+          ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj V)) := hgenv
   rw [irreducibleComponents_eq_singleton] at hcl
   exact IsGenericPoint.eq hcl (genericPoint_spec
-    ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj V)))
+    ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj V)))
 
 /-- **Stacks 0AYI, the torsion-freeness step.**  Let `f : X ⟶ Y` with `X` decent and reduced
 and `Y` integral with generic point `ξ`, every generic point of an irreducible component of
@@ -214,21 +216,21 @@ Then the global functions of `X ×_Y V` are torsion free over those of `V`: if `
 `X ×_Y V` is reduced, being étale over `X`, and the generic points of its charts lie over the
 generic point of `V` by `AlgebraicGeometry.Space.chartBaseChange_map_genericPoint_eq`, so this
 is `AlgebraicGeometry.Space.eq_zero_of_mul_eq_zero_of_forall_genericPoints`. -/
-theorem eq_zero_of_mul_eq_zero_chartBaseChange (f : X ⟶ Y) (hXdec : IsDecentSpace B S hS X.1)
-    (hXred : HasEtaleLocalProperty B S hS X.1
+theorem eq_zero_of_mul_eq_zero_chartBaseChange (f : X ⟶ Y) (hXdec : IsDecentSpace B S hS X.obj)
+    (hXred : HasEtaleLocalProperty B S hS X.obj
       (fun T : Scheme.{u} => _root_.AlgebraicGeometry.IsReduced T))
-    (hYint : IsIntegralSpace B S hS Y.1) {ξ : points B S hS Y.1}
+    (hYint : IsIntegralSpace B S hS Y.obj) {ξ : points B S hS Y.obj}
     (hξ : IsGenericPoint ξ Set.univ)
-    (h5 : ∀ x ∈ genericPoints (points B S hS X.1), pointsMap B S hS X.1 f.hom x = ξ)
-    (V : SmallEtale B S hS Y.1)
-    [IsIntegral ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj V))]
-    (ψ : Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj V), ⊤) →+*
+    (h5 : ∀ x ∈ genericPoints (points B S hS X.obj), pointsMap B S hS X.obj f.hom x = ξ)
+    (V : SmallEtale B S hS Y.obj)
+    [IsIntegral ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj V))]
+    (ψ : Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj V), ⊤) →+*
       globalFunctions B S hS (chartBaseChangeSpace B S hS f V).obj)
     (hψ : ∀ c : SmallEtale B S hS (chartBaseChangeSpace B S hS f V).obj,
       (globalFunctionsChartRestriction B S hS _ c).comp ψ =
         ((BigFppfOver.toScheme B S hS).map (smallEtaleChartMapToBase B S hS
           (chartBaseChangeProjection B S hS f V).hom c)).appTop.hom)
-    {a : Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj V), ⊤)}
+    {a : Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj V), ⊤)}
     (ha : a ≠ 0) {s : globalFunctions B S hS (chartBaseChangeSpace B S hS f V).obj}
     (h : ψ a * s = 0) : s = 0 := by
   have hWred : HasEtaleLocalProperty B S hS (chartBaseChangeSpace B S hS f V).obj
@@ -242,7 +244,7 @@ theorem eq_zero_of_mul_eq_zero_chartBaseChange (f : X ⟶ Y) (hXdec : IsDecentSp
         (isEtale_chartBaseChangeInclusion B S hS f V))
   have : IsIntegral ((BigFppfOver.toScheme B S hS).obj
       ((SmallEtale.inclusion B S hS Y.obj).obj V).left) :=
-    ‹IsIntegral ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj V))›
+    ‹IsIntegral ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj V))›
   exact eq_zero_of_mul_eq_zero_of_forall_genericPoints B S hS
     (chartBaseChangeProjection B S hS f V).hom hWred
     (chartBaseChange_map_genericPoint_eq B S hS f hXdec hYint hξ h5 V) ψ hψ ha h

@@ -116,8 +116,8 @@ variable {C₁ : Type u₁} [Category.{v₁} C₁] {J₁ : GrothendieckTopology 
 theorem abelianInverseImage_additive [HasSheafify J₁ AddCommGrpCat.{w}]
     [HasSheafify J₂ AddCommGrpCat.{w}] :
     (CategoryTheory.Sites.abelianInverseImage a).Additive :=
-  leftExactFunctor_le_additiveFunctor _ _ (CategoryTheory.Sites.abelianInverseImage a)
-    (by rw [leftExactFunctor_iff]; infer_instance)
+  preservesFiniteLimits_le_additiveFunctor _ _ (CategoryTheory.Sites.abelianInverseImage a)
+    (by rw [ObjectProperty.preservesFiniteLimits_iff]; infer_instance)
 
 /-- **Base change on commutative group objects.**  An isomorphism
 `a⁻¹ ⋙ b_* ≅ c_* ⋙ d⁻¹` of functors between the topoi of four morphisms of topoi `a, b, c, d`

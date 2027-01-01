@@ -65,12 +65,12 @@ public lemma proj_mul_mem_of_forall_lt {B : Subalgebra (𝒜 0) A} {n d : ℕ} (
   rw [← DirectSum.sum_support_decompose 𝒜 c, Finset.sum_mul, map_sum]
   refine Subalgebra.sum_mem _ fun k _ => ?_
   have hkg : ((DirectSum.decompose 𝒜 c k : A) * g) ∈ 𝒜 (k + d) :=
-    SetLike.mul_mem_graded (DirectSum.decompose 𝒜 c k).2 hg
+    SetLike.mul_mem_graded (DirectSum.decompose 𝒜 c k).property hg
   rw [GradedRing.proj_apply]
   by_cases hn : k + d = n
   · rw [hn] at hkg
     rw [DirectSum.decompose_of_mem_same 𝒜 hkg]
-    exact B.mul_mem (hB k (by omega) _ (DirectSum.decompose 𝒜 c k).2) hgB
+    exact B.mul_mem (hB k (by omega) _ (DirectSum.decompose 𝒜 c k).property) hgB
   · rw [DirectSum.decompose_of_mem_ne 𝒜 hkg hn]
     exact B.zero_mem
 
@@ -96,9 +96,9 @@ public theorem finiteType_of_isNoetherianRing [IsNoetherianRing A] :
   let gen : idx → A := fun i => (DirectSum.decompose 𝒜 (i.1 : A) (i.2 : ℕ) : A)
   let s : Finset A := Finset.univ.image gen
   have hgen_mem : ∀ i : idx, gen i ∈ 𝒜 (i.2 : ℕ) := fun i =>
-    (DirectSum.decompose 𝒜 (i.1 : A) (i.2 : ℕ)).2
+    (DirectSum.decompose 𝒜 (i.1 : A) (i.2 : ℕ)).property
   have hgen_pos : ∀ i : idx, 0 < (i.2 : ℕ) := fun i => Nat.pos_of_ne_zero fun h =>
-    (GradedRing.mem_support_iff 𝒜 _ _).mp (h ▸ i.2.2) (htmem _ i.1.2)
+    (GradedRing.mem_support_iff 𝒜 _ _).mp (h ▸ i.2.property) (htmem _ i.1.property)
   have hspan : (HomogeneousIdeal.irrelevant 𝒜).toIdeal ≤ Ideal.span (s : Set A) := by
     rw [← ht, Submodule.span_le]
     intro x hx
@@ -125,7 +125,7 @@ public theorem finiteType_of_isNoetherianRing [IsNoetherianRing A] :
   refine ⟨Subalgebra.fg_def.mpr ⟨(s : Set A), s.finite_toSet, ?_⟩⟩
   refine eq_top_iff.mpr fun a _ => ?_
   rw [← DirectSum.sum_support_decompose 𝒜 a]
-  exact Subalgebra.sum_mem _ fun k _ => key k _ (DirectSum.decompose 𝒜 a k).2
+  exact Subalgebra.sum_mem _ fun k _ => key k _ (DirectSum.decompose 𝒜 a k).property
 
 end FiniteType
 

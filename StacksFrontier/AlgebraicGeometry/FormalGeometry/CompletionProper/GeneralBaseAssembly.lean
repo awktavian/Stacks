@@ -474,23 +474,23 @@ opens of the base agree on the sections over any open contained in both, with no
 What is left are the local solutions themselves, which are the source's second paragraph over one
 affine open; see the module docstring for where each of their ingredients stands. -/
 public theorem exists_isDirectImageCharacterized_isKernelCokernel_of_affineLocalSolutions
-    (ψ : ∀ V : X.affineOpens, G.obj ⋙ Scheme.Modules.restrictFunctor V.1.ι ⟶
+    (ψ : ∀ V : X.affineOpens, G.obj ⋙ Scheme.Modules.restrictFunctor V.val.ι ⟶
       ((completionFunctor X J).obj (properPushforwardCoherent π 𝓕)).obj ⋙
-        Scheme.Modules.restrictFunctor V.1.ι)
+        Scheme.Modules.restrictFunctor V.val.ι)
     (hchar : ∀ (V : X.affineOpens) (n : ℕ), (ψ V).app (op n) ≫
-          (Scheme.Modules.restrictFunctor V.1.ι).map
+          (Scheme.Modules.restrictFunctor V.val.ι).map
             (eqToHom (completionFunctor_obj X J (properPushforwardCoherent π 𝓕) n) ≫
               directImageQuotientComparison π J (n + 1) 𝓕.obj) =
-        (Scheme.Modules.restrictFunctor V.1.ι).map
+        (Scheme.Modules.restrictFunctor V.val.ι).map
           ((directImageComparison π J G 𝓕 β).app (op n) ≫
             eqToHom (pushforward_completion_obj π J 𝓕 n)))
     (hann : ∀ V : X.affineOpens,
-      IsKernelCokernelAnnihilatedByPower (K.comap V.1.ι) (ψ V)) :
+      IsKernelCokernelAnnihilatedByPower (K.comap V.val.ι) (ψ V)) :
     ∃ α : G.obj ⟶ ((completionFunctor X J).obj (properPushforwardCoherent π 𝓕)).obj,
       IsDirectImageCharacterized π J G 𝓕 β α ∧
         IsKernelCokernelAnnihilatedByPower K α ∧
           ∀ V : X.affineOpens,
-            Functor.whiskerRight α (Scheme.Modules.restrictFunctor V.1.ι) = ψ V :=
+            Functor.whiskerRight α (Scheme.Modules.restrictFunctor V.val.ι) = ψ V :=
   exists_isDirectImageCharacterized_isKernelCokernel_of_affineOpenCover π J K G 𝓕 β ψ
     (fun V W n _ hOV hOW => localAppOpen_eq_of_restrictedCharacterization π J G 𝓕 β
       (ψ V) (ψ W) (hchar V) (hchar W) n hOV hOW)
@@ -530,17 +530,17 @@ public def HasAffineLocalDirectImageSolution : Prop :=
     (β : (coherentAdicPullback π J).obj G ≅ (completionFunctor X' (J.comap π)).obj 𝓕),
     IsIso (π ∣_ K.support.compl) →
       ∀ V : X.affineOpens,
-        ∃ ψ : G.obj ⋙ Scheme.Modules.restrictFunctor V.1.ι ⟶
+        ∃ ψ : G.obj ⋙ Scheme.Modules.restrictFunctor V.val.ι ⟶
           ((completionFunctor X J).obj (properPushforwardCoherent π 𝓕)).obj ⋙
-            Scheme.Modules.restrictFunctor V.1.ι,
+            Scheme.Modules.restrictFunctor V.val.ι,
           (∀ n : ℕ, ψ.app (op n) ≫
-                (Scheme.Modules.restrictFunctor V.1.ι).map
+                (Scheme.Modules.restrictFunctor V.val.ι).map
                   (eqToHom (completionFunctor_obj X J (properPushforwardCoherent π 𝓕) n) ≫
                     directImageQuotientComparison π J (n + 1) 𝓕.obj) =
-              (Scheme.Modules.restrictFunctor V.1.ι).map
+              (Scheme.Modules.restrictFunctor V.val.ι).map
                 ((directImageComparison π J G 𝓕 β).app (op n) ≫
                   eqToHom (pushforward_completion_obj π J 𝓕 n))) ∧
-            IsKernelCokernelAnnihilatedByPower (K.comap V.1.ι) ψ
+            IsKernelCokernelAnnihilatedByPower (K.comap V.val.ι) ψ
 
 /-- **[Stacks, Tag 088B] at a general base, reduced to the local solution over an affine open of
 the base.** `Stacks.Algebraization.IsDirectImageComparison` — the form of Stacks 088B that

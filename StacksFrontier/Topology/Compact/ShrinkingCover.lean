@@ -57,14 +57,14 @@ private lemma exists_isOpen_closure_inter_subset
     fun y hy => hSep x hxZ y hy.1 fun h => hy.2 (h ▸ hxU)
   choose A B hAopen hBopen hxA hyB hDisj using hSepK
   obtain ⟨t, ht⟩ := hKcompact.elim_nhds_subcover' B fun y hy => (hBopen y hy).mem_nhds (hyB y hy)
-  refine ⟨U ∩ ⋂ (y : K) (_ : y ∈ t), A y.1 y.2, ?_, ?_, ?_, ?_⟩
-  · exact hU.inter (isOpen_biInter_finset fun y _ => hAopen y.1 y.2)
-  · exact ⟨hxU, Set.mem_iInter₂.mpr (fun y _ => hxA y.1 y.2)⟩
+  refine ⟨U ∩ ⋂ (y : K) (_ : y ∈ t), A y.val y.property, ?_, ?_, ?_, ?_⟩
+  · exact hU.inter (isOpen_biInter_finset fun y _ => hAopen y.val y.property)
+  · exact ⟨hxU, Set.mem_iInter₂.mpr (fun y _ => hxA y.val y.property)⟩
   · exact Set.inter_subset_left
   · intro z ⟨hzClos, hzZ⟩
     by_contra hzU
     obtain ⟨⟨y, hyK⟩, hyt, hzBy⟩ := Set.mem_iUnion₂.mp (ht (⟨hzZ, hzU⟩ : z ∈ K))
-    have hVsubAy : U ∩ ⋂ (y' : K) (_ : y' ∈ t), A y'.1 y'.2 ⊆ A y hyK := fun w hw =>
+    have hVsubAy : U ∩ ⋂ (y' : K) (_ : y' ∈ t), A y'.val y'.property ⊆ A y hyK := fun w hw =>
       Set.mem_iInter₂.mp hw.2 ⟨y, hyK⟩ hyt
     have hClosAsubBc : closure (A y hyK) ⊆ (B y hyK)ᶜ :=
       closure_minimal (Set.disjoint_left.mp (hDisj y hyK)) (hBopen y hyK).isClosed_compl
@@ -76,7 +76,7 @@ of `V (σ k)` lying outside the closures of the other `V (σ l)`. -/
 noncomputable def shrinkOp {X : Type*} [TopologicalSpace X] {I : Type*} [Fintype I]
     (p : ℕ) (W : (Fin (p + 1) → I) → Set X) (σ : Fin (p + 1) → I) (V : I → Set X) : I → Set X :=
   fun j => V j ∩ ⋂ (k : {k : Fin (p+1) // σ k = j}),
-    ((V (σ k) ∩ W σ) ∪ (V (σ k) \ ⋂ (l : {l : Fin (p+1) // l ≠ k}), closure (V (σ l.1))))
+    ((V (σ k) ∩ W σ) ∪ (V (σ k) \ ⋂ (l : {l : Fin (p+1) // l ≠ k}), closure (V (σ l.val))))
 
 /-- Fold `TopologicalSpace.shrinkOp` over a list of tuples, shrinking for each in turn. -/
 noncomputable def iterateShrink {X : Type*} [TopologicalSpace X] {I : Type*} [Fintype I]
@@ -133,12 +133,12 @@ private lemma iInter_shrinkOp_subset
   have hxSk := fun k : Fin (p + 1) =>
     Set.mem_iInter.mp (Set.mem_iInter.mp hx k).2 ⟨k, rfl⟩
   have hxDiff : ∀ k : Fin (p + 1),
-      x ∈ V (σ k) \ ⋂ (l : {l : Fin (p+1) // l ≠ k}), closure (V (σ l.1)) := by
+      x ∈ V (σ k) \ ⋂ (l : {l : Fin (p+1) // l ≠ k}), closure (V (σ l.val)) := by
     intro k
     cases hxSk k with
     | inl h => exact absurd h.2 hxnW
     | inr h => exact h
-  exact (hxDiff 0).2 (Set.mem_iInter.mpr fun l => subset_closure (hxDiff l.1).1)
+  exact (hxDiff 0).2 (Set.mem_iInter.mpr fun l => subset_closure (hxDiff l.val).1)
 
 private lemma shrinkOp_subset {X : Type*} [TopologicalSpace X] {I : Type*} [Fintype I]
     (p : ℕ) (W : (Fin (p + 1) → I) → Set X) (σ : Fin (p + 1) → I) (V : I → Set X) (j : I) :
@@ -237,22 +237,23 @@ private lemma exists_isOpen_cover_closure_inter_subset
   choose idx N hNo hxN hNU hNcl using hShrink
   obtain ⟨t, ht⟩ := hZ.elim_nhds_subcover' N fun x hx => (hNo x hx).mem_nhds (hxN x hx)
   -- Group the chosen neighbourhoods by the index they were chosen for.
-  refine ⟨fun i => ⋃ j ∈ t.filter (fun j : Z => idx j.1 j.2 = i), N j.1 j.2, ?_, ?_, ?_, ?_⟩
-  · exact fun i => isOpen_biUnion fun j _ => hNo j.1 j.2
+  refine ⟨fun i => ⋃ j ∈ t.filter (fun j : Z => idx j.val j.property = i), N j.val j.property, ?_,
+    ?_, ?_, ?_⟩
+  · exact fun i => isOpen_biUnion fun j _ => hNo j.val j.property
   · intro z hz
     obtain ⟨j, hjt, hzNj⟩ := Set.mem_iUnion₂.mp (ht hz)
     exact Set.mem_iUnion.mpr
-      ⟨idx j.1 j.2, Set.mem_iUnion₂.mpr ⟨j, Finset.mem_filter.mpr ⟨hjt, rfl⟩, hzNj⟩⟩
+      ⟨idx j.val j.property, Set.mem_iUnion₂.mpr ⟨j, Finset.mem_filter.mpr ⟨hjt, rfl⟩, hzNj⟩⟩
   · intro i x hx
     obtain ⟨j, hjf, hxN⟩ := Set.mem_iUnion₂.mp hx
     rw [← (Finset.mem_filter.mp hjf).2]
-    exact hNU j.1 j.2 hxN
+    exact hNU j.val j.property hxN
   · intro i x ⟨hxcl, hxZ⟩
-    rw [Finset.closure_biUnion (t.filter (fun j : Z => idx j.1 j.2 = i))
-      (fun j => N j.1 j.2)] at hxcl
+    rw [Finset.closure_biUnion (t.filter (fun j : Z => idx j.val j.property = i))
+      (fun j => N j.val j.property)] at hxcl
     obtain ⟨j, hjf, hxclj⟩ := Set.mem_iUnion₂.mp hxcl
     rw [← (Finset.mem_filter.mp hjf).2]
-    exact hNcl j.1 j.2 ⟨hxclj, hxZ⟩
+    exact hNcl j.val j.property ⟨hxclj, hxZ⟩
 
 /-- The statement for a finite index type: build the initial family, then iterate the shrink
 operation over the list of *all* `(p+1)`-tuples, which is finite. -/

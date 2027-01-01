@@ -10,8 +10,7 @@ public import StacksFrontier.AlgebraicGeometry.ProEtale.Constructible.InverseIma
 public import StacksFrontier.AlgebraicGeometry.ProEtale.ExtensionByZero.Localization
 public import
   StacksFrontier.AlgebraicGeometry.ProEtale.SiteFunctoriality.ClosedImmersionPushforwardExact
-public import
-  StacksFrontier.AlgebraicGeometry.ProEtale.SiteFunctoriality.ClosedImmersionPushforwardExactSupplement
+public import StacksFrontier.AlgebraicGeometry.ProEtale.SiteFunctoriality.ClosedImmersionPushforwardExactSupplement
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.LocallyConstantPullback.InverseImageFiniteLocallyConstant
 public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.ConstantSheafIsoDescent
 public import StacksFrontier.CategoryTheory.Sites.DerivedTensorModuleSheaf.Linear
@@ -58,6 +57,10 @@ on each piece `j : U ⟶ X`, the hypotheses under which `j⁻¹F` is a completed
 
 * [Stacks Project, Tag 09C3](https://stacks.math.columbia.edu/tag/09C3)
 -/
+
+attribute [local instance high]
+  AlgebraicGeometry.RingedSite.moduleHasSheafify
+  AlgebraicGeometry.RingedSite.moduleWEqualsLocallyBijective
 
 @[expose] public noncomputable section
 
@@ -200,7 +203,7 @@ theorem exists_opens_isConstantFGOver_of_isFiniteTypeLocallyConstantModuleSheaf 
     obtain ⟨k, h, -⟩ := (Sieve.mem_ofArrows_iff _ _ _).mp (hR i)
     let q : Scheme.ProEt.mk (g i).opensRange.ι ⟶ Scheme.ProEt.clopenDecompositionObj W g hg i :=
       MorphismProperty.Over.homMk (IsOpenImmersion.lift (H := hi) (g i) (g i).opensRange.ι
-        (by rintro _ ⟨y, rfl⟩; exact y.2)) (by
+        (by rintro _ ⟨y, rfl⟩; exact y.property)) (by
           change IsOpenImmersion.lift (H := hi) _ _ _ ≫ g i ≫ 𝟙 X = _
           exact (congrArg (IsOpenImmersion.lift (H := hi) _ _ _ ≫ ·) (Category.comp_id (g i))).trans
             (IsOpenImmersion.lift_fac _ _ _))

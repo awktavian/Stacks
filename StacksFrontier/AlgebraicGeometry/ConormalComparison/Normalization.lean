@@ -70,8 +70,8 @@ property of `k` at all.
 ## Transparency gotchas
 
 Two spellings of the same category are in play, as in
-`StacksFrontier.AlgebraicGeometry.IdealSheafRestrict.Basic`: `AlgebraicGeometry.Scheme.Modules U` and
-`SheafOfModules (structureSheafRing U.toSheafedSpace)`. They agree definitionally but not at the
+`StacksFrontier.AlgebraicGeometry.IdealSheafRestrict.Basic`: `AlgebraicGeometry.Scheme.Modules U`
+and `SheafOfModules (structureSheafRing U.toSheafedSpace)`. They agree definitionally but not at the
 elaborator's implicit transparency, so a `rw` whose motive straddles them fails. Every statement
 below that a later `rw` has to match is therefore written in the second spelling, including the
 type of `Stacks.Conormal.idUnit`, whose body is the first; and the final assembly is a chain of
@@ -217,7 +217,7 @@ theorem idUnit_naturality (U : Scheme.{u})
     {M N : SheafOfModules.{u} (structureSheafRing U.toSheafedSpace)} (g : M ⟶ N) :
     idUnit U M ≫ (modulePullback (𝟙 U : U ⟶ U).toLRSHom.toShHom).map g =
       g ≫ idUnit U N :=
-  ((Scheme.Modules.pullbackPushforwardAdjunction (𝟙 U)).unit.naturality g).symm
+  (modulePullbackPushforwardAdjunction (𝟙 U : U ⟶ U).toLRSHom.toShHom).unit_naturality g
 
 /-- `idUnit` is inverse to the identification of the pullback of the structure sheaf. -/
 theorem idUnit_comp_pullbackUnitIso (U : Scheme.{u}) :

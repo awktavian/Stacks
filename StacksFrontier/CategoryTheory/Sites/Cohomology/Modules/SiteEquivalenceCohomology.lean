@@ -68,7 +68,7 @@ an equivalence of sites `e : C' ≌ C`, where `R'` is the transported sheaf of r
 `Stacks.SheafOfModules.reindexRing J' e R`. -/
 def reindexGlobalSectionRingHom :
     GlobalSectionRing R →+* GlobalSectionRing (Stacks.SheafOfModules.reindexRing J' e R) where
-  toFun s := ⟨fun X => s.1 (e.functor.op.obj X), fun f => s.2 (e.functor.op.map f)⟩
+  toFun s := ⟨fun X => s.val (e.functor.op.obj X), fun f => s.property (e.functor.op.map f)⟩
   map_one' := rfl
   map_mul' _ _ := rfl
   map_zero' := rfl
@@ -79,7 +79,7 @@ omit [e.inverse.IsContinuous J J'] in
 `s.1 (e.functor.op.obj X)` at an object `X` of `C'ᵒᵖ`. -/
 @[simp]
 theorem reindexGlobalSectionRingHom_apply_val (s : GlobalSectionRing R) (X : C'ᵒᵖ) :
-    (reindexGlobalSectionRingHom J' e R s).1 X = s.1 (e.functor.op.obj X) :=
+    (reindexGlobalSectionRingHom J' e R s).val X = s.val (e.functor.op.obj X) :=
   rfl
 
 omit [e.inverse.IsContinuous J J'] in
@@ -89,12 +89,12 @@ theorem bijective_reindexGlobalSectionRingHom :
     Function.Bijective (reindexGlobalSectionRingHom J' e R) := by
   have h := Functor.bijective_sectionsPrecomp e.functor.op (R.obj ⋙ forget RingCat)
   refine ⟨fun s t hst => ?_, fun t => ?_⟩
-  · have h' : e.functor.op.sectionsPrecomp (P := R.obj ⋙ forget RingCat) ⟨s.1, s.2⟩ =
-        e.functor.op.sectionsPrecomp (P := R.obj ⋙ forget RingCat) ⟨t.1, t.2⟩ :=
+  · have h' : e.functor.op.sectionsPrecomp (P := R.obj ⋙ forget RingCat) ⟨s.val, s.property⟩ =
+        e.functor.op.sectionsPrecomp (P := R.obj ⋙ forget RingCat) ⟨t.val, t.property⟩ :=
       Subtype.ext (congrArg Subtype.val hst)
     exact Subtype.ext (congrArg Subtype.val (h.1 h'))
-  · obtain ⟨s, hs⟩ := h.2 ⟨t.1, t.2⟩
-    exact ⟨⟨s.1, s.2⟩, Subtype.ext (congrArg Subtype.val hs)⟩
+  · obtain ⟨s, hs⟩ := h.2 ⟨t.val, t.property⟩
+    exact ⟨⟨s.val, s.property⟩, Subtype.ext (congrArg Subtype.val hs)⟩
 
 /-- **Global sections are unchanged by transport along an equivalence of sites**: restriction
 along `e.functor` identifies the global sections of a sheaf of `R`-modules `M` with those of its
@@ -108,7 +108,8 @@ def reindexGlobalSectionsIso :
   NatIso.ofComponents
     (fun M => LinearEquiv.toModuleIso
       (LinearEquiv.ofBijective
-        ({ toFun := fun s => ⟨fun X => s.1 (e.functor.op.obj X), fun f => s.2 (e.functor.op.map f)⟩
+        ({ toFun := fun s => ⟨fun X => s.val (e.functor.op.obj X),
+            fun f => s.property (e.functor.op.map f)⟩
            map_add' := fun _ _ => rfl
            map_smul' := fun _ _ => rfl } :
           (globalSectionsFunctor.{u, v, r, w} R).obj M →ₗ[GlobalSectionRing R]
@@ -118,7 +119,7 @@ def reindexGlobalSectionsIso :
         (by
           have h := Functor.bijective_sectionsPrecomp e.functor.op (M.val.presheaf ⋙ forget _)
           refine ⟨fun s t hst => h.1 (Subtype.ext (congrArg Subtype.val hst)), fun t => ?_⟩
-          obtain ⟨s, hs⟩ := h.2 ⟨t.1, t.2⟩
+          obtain ⟨s, hs⟩ := h.2 ⟨t.val, t.property⟩
           exact ⟨s, Subtype.ext (congrArg Subtype.val hs)⟩)))
     (fun _ => rfl)
 
@@ -132,6 +133,10 @@ def reindexGlobalModuleCohomologyIso (M : SheafOfModules.{max u v r w} R) (n : �
         ((globalModuleCohomology.{u, v, r, w} (Stacks.SheafOfModules.reindexRing J' e R) n).obj
           ((Stacks.SheafOfModules.reindexEquivalence.{r, max u v r w} (J' := J') e R).functor.obj
             M)) := by
+  haveI := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v r w} J
+  haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, v, max u v r w} J
+  haveI := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v r w} J'
+  haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, v, max u v r w} J'
   let Φ := (Stacks.SheafOfModules.reindexEquivalence.{r, max u v r w} (J' := J') e R).functor
   let res := ModuleCat.restrictScalars.{max u v r w} (reindexGlobalSectionRingHom J' e R)
   let Γ' := globalSectionsFunctor.{u, v, r, max u v r w}

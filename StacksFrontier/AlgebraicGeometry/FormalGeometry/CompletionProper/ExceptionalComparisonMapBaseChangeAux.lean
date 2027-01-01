@@ -76,8 +76,8 @@ cokernel halves by
 `AdicCompletion.isNoetherianRing` and `AdicCompletion.flat_of_isNoetherian` are instances but
 their hypothesis `IsNoetherianRing Γ(Y, U)` is not, since it is a consequence of
 `AlgebraicGeometry.IsLocallyNoetherian` rather than an instance of it; it is supplied by
-`Stacks.Coherent.isNoetherianRing_sections` at each use. Flatness of the chart is flatness of the
-completion map, read through `AlgebraicGeometry.Flat.SpecMap_iff` and
+`AlgebraicGeometry.IsLocallyNoetherian.component_noetherian` at each use. Flatness of the chart
+is flatness of the completion map, read through `AlgebraicGeometry.Flat.SpecMap_iff` and
 `RingHom.flat_algebraMap_iff`, composed with flatness of the open immersion
 `AlgebraicGeometry.IsAffineOpen.fromSpec`.
 
@@ -114,8 +114,8 @@ open Stacks.Algebraization
 /-- The affine opens of a scheme, presented as the range of a family, are a basis of its
 topology. -/
 private lemma isBasis_affineOpens_range {Y : Scheme.{u}} :
-    TopologicalSpace.Opens.IsBasis (Set.range fun A : Y.affineOpens => A.1) := by
-  have heq : Set.range (fun A : Y.affineOpens => A.1) = Y.affineOpens := by
+    TopologicalSpace.Opens.IsBasis (Set.range fun A : Y.affineOpens => A.val) := by
+  have heq : Set.range (fun A : Y.affineOpens => A.val) = Y.affineOpens := by
     ext W
     exact ⟨fun ⟨A, hA⟩ => hA ▸ A.property, fun hW => ⟨⟨W, hW⟩, rfl⟩⟩
   rw [heq]
@@ -134,15 +134,15 @@ time. -/
 public theorem exists_pos_forall_idealPowerMultiple_eq_bot_of_restrict {Y : Scheme.{u}}
     [IsNoetherian Y] (K : Y.IdealSheafData) (M : ℕ → Y.Modules)
     (h : ∀ U : Y.affineOpens, ∃ t : ℕ, ∀ k : ℕ,
-      idealPowerMultiple (K.comap U.1.ι) t
-        ((Scheme.Modules.restrictFunctor U.1.ι).obj (M k)) = ⊥) :
+      idealPowerMultiple (K.comap U.val.ι) t
+        ((Scheme.Modules.restrictFunctor U.val.ι).obj (M k)) = ⊥) :
     ∃ t : ℕ, 0 < t ∧ ∀ k : ℕ, idealPowerMultiple K t (M k) = ⊥ := by
   obtain ⟨κ, hκ, a, heq⟩ :=
     isBasis_affineOpens_range.exists_iSup_eq_of_isCompact (⊤ : Y.Opens) isCompact_univ
   obtain ⟨N, hN⟩ := Finite.exists_le fun j : κ => (h (a j)).choose
   refine ⟨N + 1, Nat.succ_pos _, fun k => ?_⟩
   refine idealPowerMultiple_eq_bot_of_restrict K (N + 1) (M k)
-    (fun j : κ => (a j).1) heq.symm fun j => ?_
+    (fun j : κ => (a j).val) heq.symm fun j => ?_
   exact idealPowerMultiple_eq_bot_of_le ((h (a j)).choose_spec k)
     ((hN j).trans (Nat.le_succ N))
 
@@ -157,10 +157,10 @@ exponent per open. -/
 public theorem isKernelCokernelAnnihilatedByPower_of_restrict {Y : Scheme.{u}} [IsNoetherian Y]
     (K : Y.IdealSheafData) {F G : ℕᵒᵖ ⥤ Y.Modules} (α : F ⟶ G)
     (h : ∀ U : Y.affineOpens, ∃ t : ℕ, ∀ k : ℕ,
-      idealPowerMultiple (K.comap U.1.ι) t
-          ((Scheme.Modules.restrictFunctor U.1.ι).obj (kernel (α.app (op k)))) = ⊥ ∧
-        idealPowerMultiple (K.comap U.1.ι) t
-          ((Scheme.Modules.restrictFunctor U.1.ι).obj (cokernel (α.app (op k)))) = ⊥) :
+      idealPowerMultiple (K.comap U.val.ι) t
+          ((Scheme.Modules.restrictFunctor U.val.ι).obj (kernel (α.app (op k)))) = ⊥ ∧
+        idealPowerMultiple (K.comap U.val.ι) t
+          ((Scheme.Modules.restrictFunctor U.val.ι).obj (cokernel (α.app (op k)))) = ⊥) :
     IsKernelCokernelAnnihilatedByPower K α :=
   IsKernelCokernelAnnihilatedByPower.of_exists_kernel_cokernel
     (exists_pos_forall_idealPowerMultiple_eq_bot_of_restrict K
@@ -175,20 +175,16 @@ section Chart
 
 variable {Y : Scheme.{u}} [IsLocallyNoetherian Y]
 
-/-- The ring of sections over an affine open of a locally Noetherian scheme is Noetherian. -/
-public theorem isNoetherianRing_sections (U : Y.affineOpens) : IsNoetherianRing Γ(Y, U.1) :=
-  IsLocallyNoetherian.component_noetherian U
-
 /-- **The `𝒥(U)`-adic completion of `Γ(Y, U)`**, for an affine open `U` of `Y`. The reduction of
 Stacks 088B to a complete base is a base change along the spectrum of this ring. -/
 public abbrev adicCompletionSections (J : Y.IdealSheafData) (U : Y.affineOpens) : Type u :=
-  AdicCompletion (J.ideal U) Γ(Y, U.1)
+  AdicCompletion (J.ideal U) Γ(Y, U.val)
 
 /-- The adic completion of the sections over an affine open of a locally Noetherian scheme is a
 Noetherian ring. -/
 public theorem isNoetherianRing_adicCompletionSections (J : Y.IdealSheafData)
     (U : Y.affineOpens) : IsNoetherianRing (adicCompletionSections J U) :=
-  have := isNoetherianRing_sections U
+  have := IsLocallyNoetherian.component_noetherian U
   AdicCompletion.isNoetherianRing _
 
 /-- **The completed chart is complete.** The extension of `𝒥(U)` to the `𝒥(U)`-adic completion of
@@ -196,9 +192,9 @@ public theorem isNoetherianRing_adicCompletionSections (J : Y.IdealSheafData)
 Noetherian. -/
 public theorem isAdicComplete_adicCompletionSections (J : Y.IdealSheafData) (U : Y.affineOpens) :
     IsAdicComplete
-      ((J.ideal U).map (algebraMap Γ(Y, U.1) (adicCompletionSections J U)))
+      ((J.ideal U).map (algebraMap Γ(Y, U.val) (adicCompletionSections J U)))
       (adicCompletionSections J U) :=
-  have := isNoetherianRing_sections U
+  have := IsLocallyNoetherian.component_noetherian U
   AdicCompletion.isAdicComplete_self _ (Ideal.fg_of_isNoetherianRing _)
 
 /-- The spectrum of the adic completion of `Γ(Y, U)` is a Noetherian scheme. -/
@@ -212,27 +208,27 @@ public theorem isNoetherian_specAdicCompletionSections (J : Y.IdealSheafData)
 spectrum of the `𝒥(U)`-adic completion of `Γ(Y, U)`, mapped to `U` through the isomorphism of `U`
 with the spectrum of its ring of sections. -/
 public def adicCompletionChartOver (J : Y.IdealSheafData) (U : Y.affineOpens) :
-    Spec (CommRingCat.of (adicCompletionSections J U)) ⟶ U.1.toScheme :=
-  Spec.map (CommRingCat.ofHom (algebraMap Γ(Y, U.1) (adicCompletionSections J U))) ≫
-    U.2.isoSpec.inv
+    Spec (CommRingCat.of (adicCompletionSections J U)) ⟶ U.val.toScheme :=
+  Spec.map (CommRingCat.ofHom (algebraMap Γ(Y, U.val) (adicCompletionSections J U))) ≫
+    U.property.isoSpec.inv
 
 /-- **The completion chart over an affine open**, as a morphism into `Y`. -/
 public def adicCompletionChart (J : Y.IdealSheafData) (U : Y.affineOpens) :
     Spec (CommRingCat.of (adicCompletionSections J U)) ⟶ Y :=
-  Spec.map (CommRingCat.ofHom (algebraMap Γ(Y, U.1) (adicCompletionSections J U))) ≫
-    U.2.fromSpec
+  Spec.map (CommRingCat.ofHom (algebraMap Γ(Y, U.val) (adicCompletionSections J U))) ≫
+    U.property.fromSpec
 
 omit [IsLocallyNoetherian Y] in
 /-- The chart into `Y` is the chart into `U` followed by the open immersion of `U`. -/
 public theorem adicCompletionChartOver_comp_ι (J : Y.IdealSheafData) (U : Y.affineOpens) :
-    adicCompletionChartOver J U ≫ U.1.ι = adicCompletionChart J U := by
-  rw [adicCompletionChartOver, adicCompletionChart, Category.assoc, U.2.isoSpec_inv_ι]
+    adicCompletionChartOver J U ≫ U.val.ι = adicCompletionChart J U := by
+  rw [adicCompletionChartOver, adicCompletionChart, Category.assoc, U.property.isoSpec_inv_ι]
 
 /-- The spectrum of the completion map `Γ(Y, U) ⟶ Γ(Y, U)^` is flat. -/
 private theorem flat_specMap_adicCompletionSections (J : Y.IdealSheafData) (U : Y.affineOpens) :
     Flat (Spec.map
-      (CommRingCat.ofHom (algebraMap Γ(Y, U.1) (adicCompletionSections J U)))) :=
-  have := isNoetherianRing_sections U
+      (CommRingCat.ofHom (algebraMap Γ(Y, U.val) (adicCompletionSections J U)))) :=
+  have := IsLocallyNoetherian.component_noetherian U
   Flat.SpecMap_iff.mpr
     (RingHom.flat_algebraMap_iff.mpr (AdicCompletion.flat_of_isNoetherian (J.ideal U)))
 
@@ -241,14 +237,14 @@ inclusion of an affine open is an open immersion. -/
 public theorem flat_adicCompletionChart (J : Y.IdealSheafData) (U : Y.affineOpens) :
     Flat (adicCompletionChart J U) :=
   have := flat_specMap_adicCompletionSections J U
-  have := U.2.isOpenImmersion_fromSpec
-  inferInstanceAs (Flat (_ ≫ U.2.fromSpec))
+  have := U.property.isOpenImmersion_fromSpec
+  inferInstanceAs (Flat (_ ≫ U.property.fromSpec))
 
 /-- **The completion chart over `U` is flat.** -/
 public theorem flat_adicCompletionChartOver (J : Y.IdealSheafData) (U : Y.affineOpens) :
     Flat (adicCompletionChartOver J U) :=
   have := flat_specMap_adicCompletionSections J U
-  inferInstanceAs (Flat (_ ≫ U.2.isoSpec.inv))
+  inferInstanceAs (Flat (_ ≫ U.property.isoSpec.inv))
 
 end Chart
 
@@ -276,12 +272,12 @@ of `AlgebraicGeometry.affinePullbackSectionsBaseChangeIso`; the source's input i
 trivial kernel, because `B ⟶ B^` is an equivalence on the modules annihilated by a power
 of `𝒥(U)`. -/
 public theorem smul_eq_zero_of_injective_sectionsComparison (K : X.IdealSheafData) (t : ℕ)
-    (U : X.affineOpens) (V : Y.affineOpens) (hVU : V.1 ≤ f ⁻¹ᵁ U.1)
-    (π : Γ(F, U.1) → Γ((Scheme.Modules.pullback f).obj F, V.1))
-    (hπ : ∀ (s : Γ(X, U.1)) (x : Γ(F, U.1)), π (s • x) = (f.appLE U.1 V.1 hVU).hom s • π x)
-    (hker : ∀ x : Γ(F, U.1), π x = 0 → x = 0)
+    (U : X.affineOpens) (V : Y.affineOpens) (hVU : V.val ≤ f ⁻¹ᵁ U.val)
+    (π : Γ(F, U.val) → Γ((Scheme.Modules.pullback f).obj F, V.val))
+    (hπ : ∀ (s : Γ(X, U.val)) (x : Γ(F, U.val)), π (s • x) = (f.appLE U.val V.val hVU).hom s • π x)
+    (hker : ∀ x : Γ(F, U.val), π x = 0 → x = 0)
     (h : idealPowerMultiple (K.comap f) t ((Scheme.Modules.pullback f).obj F) = ⊥)
-    {r : Γ(X, U.1)} (hr : r ∈ K.ideal U ^ t) (a : Γ(F, U.1)) : r • a = 0 := by
+    {r : Γ(X, U.val)} (hr : r ∈ K.ideal U ^ t) (a : Γ(F, U.val)) : r • a = 0 := by
   refine hker _ ?_
   rw [hπ]
   exact affine_sections_annihilated_of_idealPowerMultiple_eq_bot h V
@@ -298,10 +294,10 @@ exponent is globalized by
 `Stacks.Coherent.exists_pos_forall_idealPowerMultiple_eq_bot_of_restrict`. -/
 public theorem idealPowerMultiple_eq_bot_of_pullback [F.IsQuasicoherent] (K : X.IdealSheafData)
     (t : ℕ) (h : idealPowerMultiple (K.comap f) t ((Scheme.Modules.pullback f).obj F) = ⊥)
-    (hcov : ∀ U : X.affineOpens, ∃ (V : Y.affineOpens) (hVU : V.1 ≤ f ⁻¹ᵁ U.1)
-      (π : Γ(F, U.1) → Γ((Scheme.Modules.pullback f).obj F, V.1)),
-      (∀ (s : Γ(X, U.1)) (x : Γ(F, U.1)), π (s • x) = (f.appLE U.1 V.1 hVU).hom s • π x) ∧
-        ∀ x : Γ(F, U.1), π x = 0 → x = 0) :
+    (hcov : ∀ U : X.affineOpens, ∃ (V : Y.affineOpens) (hVU : V.val ≤ f ⁻¹ᵁ U.val)
+      (π : Γ(F, U.val) → Γ((Scheme.Modules.pullback f).obj F, V.val)),
+      (∀ (s : Γ(X, U.val)) (x : Γ(F, U.val)), π (s • x) = (f.appLE U.val V.val hVU).hom s • π x) ∧
+        ∀ x : Γ(F, U.val), π x = 0 → x = 0) :
     idealPowerMultiple K t F = ⊥ := by
   refine idealPowerMultiple_eq_bot_of_forall_smul_eq_zero K t F fun U r hr a => ?_
   obtain ⟨V, hVU, π, hπ, hker⟩ := hcov U

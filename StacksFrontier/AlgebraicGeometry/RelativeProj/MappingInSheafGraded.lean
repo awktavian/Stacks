@@ -103,7 +103,7 @@ public theorem projZeroRingHom'_strHom_comp_ofHom (w : W ⟶ U.toScheme)
       ↥(A.grading U 0)) : A.sectionRing U) = A.strHom U x :=
     congrArg Subtype.val
       (GradedRing.projZeroRingHom'_apply_coe _ ⟨_, A.strHom_mem U x⟩)
-  show ψ ((GradedRing.projZeroRingHom' (A.grading U) (A.strHom U x) :
+  change ψ ((GradedRing.projZeroRingHom' (A.grading U) (A.strHom U x) :
     ↥(A.grading U 0)) : A.sectionRing U) = _
   rw [hcoe]
   exact hψ0 x
@@ -165,15 +165,15 @@ public def chartHomEquivOver (D : RelativeProjData A) (w : W ⟶ U.toScheme) :
     { h : W ⟶ AlgebraicGeometry.Proj (A.grading U) //
         h ≫ projInclusionToOpen A U hU = w } ≃
       { g : W ⟶ D.scheme // g ≫ D.toBase = w ≫ U.ι } where
-  toFun h := ⟨h.1 ≫ D.chart U hU, by
-    rw [Category.assoc, (D.chart_isPullback U hU).w, ← Category.assoc, h.2]⟩
-  invFun g := ⟨(D.chart_isPullback U hU).lift g.1 w g.2,
-    (D.chart_isPullback U hU).lift_snd g.1 w g.2⟩
+  toFun h := ⟨h.val ≫ D.chart U hU, by
+    rw [Category.assoc, (D.chart_isPullback U hU).w, ← Category.assoc, h.property]⟩
+  invFun g := ⟨(D.chart_isPullback U hU).lift g.val w g.property,
+    (D.chart_isPullback U hU).lift_snd g.val w g.property⟩
   left_inv h := by
     refine Subtype.ext ((D.chart_isPullback U hU).hom_ext ?_ ?_)
     · exact (D.chart_isPullback U hU).lift_fst _ _ _
-    · rw [(D.chart_isPullback U hU).lift_snd, h.2]
-  right_inv g := Subtype.ext ((D.chart_isPullback U hU).lift_fst g.1 w g.2)
+    · rw [(D.chart_isPullback U hU).lift_snd, h.property]
+  right_inv g := Subtype.ext ((D.chart_isPullback U hU).lift_fst g.val w g.property)
 
 /-- The morphism underlying the image of `h` under `chartHomEquivOver` is the composite of `h`
 with the chart over `U`. -/
@@ -181,7 +181,7 @@ with the chart over `U`. -/
 public theorem chartHomEquivOver_apply_coe (D : RelativeProjData A) (w : W ⟶ U.toScheme)
     (h : { h : W ⟶ AlgebraicGeometry.Proj (A.grading U) //
       h ≫ projInclusionToOpen A U hU = w }) :
-    (chartHomEquivOver A hU D w h).1 = h.1 ≫ D.chart U hU :=
+    (chartHomEquivOver A hU D w h).val = h.val ≫ D.chart U hU :=
   rfl
 
 /-- The inverse of the bijection is inverse to composition with the chart. So a consumer that
@@ -191,8 +191,8 @@ into the chart they come from are. -/
 @[simp]
 public theorem chartHomEquivOver_symm_apply_comp_chart (D : RelativeProjData A)
     (w : W ⟶ U.toScheme) (g : { g : W ⟶ D.scheme // g ≫ D.toBase = w ≫ U.ι }) :
-    ((chartHomEquivOver A hU D w).symm g).1 ≫ D.chart U hU = g.1 :=
-  (D.chart_isPullback U hU).lift_fst g.1 w g.2
+    ((chartHomEquivOver A hU D w).symm g).val ≫ D.chart U hU = g.val :=
+  (D.chart_isPullback U hU).lift_fst g.val w g.property
 
 /-- **Two morphisms into the relative `Proj` over the same morphism to an affine open of the base
 are equal as soon as the morphisms into the chart they are composed from are equal.** This is the

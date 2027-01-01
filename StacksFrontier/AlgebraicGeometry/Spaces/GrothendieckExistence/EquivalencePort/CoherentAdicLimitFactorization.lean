@@ -36,10 +36,6 @@ open CategoryTheory CategoryTheory.Limits Opposite
 
 universe u
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 namespace AlgebraicGeometry.Space
 
 open _root_.AlgebraicGeometry.Space.C1573
@@ -79,9 +75,9 @@ systems. -/
 def C1573.adicSectionLimitMap (φ : X ⟶ Y) :
     adicSectionLimit B S hS F hF V X →ₗ[chartRing B S hS F hF V]
       adicSectionLimit B S hS F hF V Y where
-  toFun x := ⟨fun k ↦ adicSectionTowerMap B S hS F hF V φ k (x.1 k), fun k ↦
-    (adicSectionTowerMap_transition B S hS F hF V φ k (x.1 (k + 1))).trans
-      (congrArg _ (x.2 k))⟩
+  toFun x := ⟨fun k ↦ adicSectionTowerMap B S hS F hF V φ k (x.val k), fun k ↦
+    (adicSectionTowerMap_transition B S hS F hF V φ k (x.val (k + 1))).trans
+      (congrArg _ (x.property k))⟩
   map_add' _ _ := Subtype.ext (funext fun _ ↦ map_add _ _ _)
   map_smul' _ _ := Subtype.ext (funext fun _ ↦ map_smul _ _ _)
 
@@ -89,8 +85,8 @@ def C1573.adicSectionLimitMap (φ : X ⟶ Y) :
 of `x`. -/
 theorem C1573.adicSectionLimitMap_apply (φ : X ⟶ Y) (x : adicSectionLimit B S hS F hF V X)
     (k : ℕ) :
-    (adicSectionLimitMap B S hS F hF V φ x).1 (k + 1) =
-      (φ.app (op k)).val.app (op V) (x.1 (k + 1)) :=
+    (adicSectionLimitMap B S hS F hF V φ x).val (k + 1) =
+      (φ.app (op k)).val.app (op V) (x.val (k + 1)) :=
   rfl
 
 /-- `adicSectionLimitMap` takes a composite of morphisms of inverse systems to the composite. -/
@@ -105,16 +101,16 @@ def C1573.adicSectionLimitRes {V' : (smallEtaleRingedSite B S hS F hF).C} (g : V
     (x : adicSectionLimit B S hS F hF V X) : adicSectionLimit B S hS F hF V' X :=
   ⟨fun k ↦ match k with
     | 0 => (0 : Fin 0 → chartRing B S hS F hF V')
-    | k + 1 => (X.obj (op k)).val.map g.op (x.1 (k + 1)), fun k ↦ by
+    | k + 1 => (X.obj (op k)).val.map g.op (x.val (k + 1)), fun k ↦ by
       cases k with
       | zero => rfl
       | succ k =>
         change ((X.map (homOfLE (Nat.le_add_right k 1)).op).val.app (op V'))
-            ((X.obj (op (k + 1))).val.map g.op (x.1 (k + 1 + 1))) =
-          (X.obj (op k)).val.map g.op (x.1 (k + 1))
-        rw [← x.2 (k + 1)]
+            ((X.obj (op (k + 1))).val.map g.op (x.val (k + 1 + 1))) =
+          (X.obj (op k)).val.map g.op (x.val (k + 1))
+        rw [← x.property (k + 1)]
         exact PresheafOfModules.naturality_apply
-          (X.map (homOfLE (Nat.le_add_right k 1)).op).val g.op (x.1 (k + 1 + 1))⟩
+          (X.map (homOfLE (Nat.le_add_right k 1)).op).val g.op (x.val (k + 1 + 1))⟩
 
 /-- Restriction along a morphism of charts commutes with `adicSectionLimitMap`. -/
 theorem C1573.adicSectionLimitRes_map (φ : X ⟶ Y) {V' : (smallEtaleRingedSite B S hS F hF).C}
@@ -124,7 +120,8 @@ theorem C1573.adicSectionLimitRes_map (φ : X ⟶ Y) {V' : (smallEtaleRingedSite
   refine Subtype.ext (funext fun k ↦ ?_)
   cases k with
   | zero => rfl
-  | succ k => exact (PresheafOfModules.naturality_apply (φ.app (op k)).val g.op (x.1 (k + 1))).symm
+  | succ k => exact (PresheafOfModules.naturality_apply (φ.app (op k)).val g.op
+      (x.val (k + 1))).symm
 
 end TowerMaps
 
@@ -228,11 +225,11 @@ def C1573.affineFactor {V : (smallEtaleRingedSite B S hS F hF).C}
 `affineFactorAux` applied to `x`. -/
 theorem C1573.affineFactor_proj {V : (smallEtaleRingedSite B S hS F hF).C}
     (hV : IsAffine (chartScheme V)) (k : ℕ) (x : adicSectionLimit B S hS F hF V G.obj) :
-    affineFactor B S hS F hF 𝓘 hI c γ hc hV k (x.1 (k + 1)) =
+    affineFactor B S hS F hF 𝓘 hI c γ hc hV k (x.val (k + 1)) =
       affineFactorAux B S hS F hF 𝓘 c γ hc hV k x := by
   have h : ((invLimit.proj (adicSectionTower B S hS F hF G.obj V)
       (adicSectionTransition B S hS F hF G.obj V) (k + 1)).quotKerEquivOfSurjective
-      ((adicSectionInverseSystem hI G.property hV).proj_surjective (k + 1))).symm (x.1 (k + 1)) =
+      ((adicSectionInverseSystem hI G.property hV).proj_surjective (k + 1))).symm (x.val (k + 1)) =
         Submodule.Quotient.mk x := by
     rw [LinearEquiv.symm_apply_eq]
     rfl
@@ -246,9 +243,9 @@ theorem C1573.affineFactor_proj {V : (smallEtaleRingedSite B S hS F hF).C}
 preimage of `γ x` under the bijection induced by `c`. -/
 private theorem affineFactor_proj_eq_limitInv {V : (smallEtaleRingedSite B S hS F hF).C}
     (hV : IsAffine (chartScheme V)) (k : ℕ) (x : adicSectionLimit B S hS F hF V G.obj) :
-    affineFactor B S hS F hF 𝓘 hI c γ hc hV k (x.1 (k + 1)) =
+    affineFactor B S hS F hF 𝓘 hI c γ hc hV k (x.val (k + 1)) =
       ((LinearEquiv.ofBijective (adicSectionLimitMap B S hS F hF V c) (hc V hV)).symm
-        (adicSectionLimitMap B S hS F hF V γ x)).1 (k + 1) :=
+        (adicSectionLimitMap B S hS F hF V γ x)).val (k + 1) :=
   affineFactor_proj B S hS F hF 𝓘 hI c γ hc hV k x
 
 omit [Fact (HasEtaleLocalProperty B S hS F (fun V : Scheme.{u} => IsLocallyNoetherian V))] in
@@ -257,7 +254,7 @@ include hI in
 family of sections. -/
 theorem C1573.exists_adicSectionLimit_lift {V : (smallEtaleRingedSite B S hS F hF).C}
     (hV : IsAffine (chartScheme V)) (k : ℕ) (y : (G.obj.obj (op k)).val.obj (op V)) :
-    ∃ x : adicSectionLimit B S hS F hF V G.obj, x.1 (k + 1) = y :=
+    ∃ x : adicSectionLimit B S hS F hF V G.obj, x.val (k + 1) = y :=
   (adicSectionInverseSystem hI G.property hV).proj_surjective (k + 1) y
 
 omit [Fact (HasEtaleLocalProperty B S hS F (fun V : Scheme.{u} => IsLocallyNoetherian V))] in
@@ -271,7 +268,7 @@ theorem C1573.adicSectionLimitRes_limitInv {V V' : (smallEtaleRingedSite B S hS 
       (LinearEquiv.ofBijective (adicSectionLimitMap B S hS F hF V' c) (hc V' hV')).symm
         (adicSectionLimitRes B S hS F hF V g z) := by
   rw [LinearEquiv.eq_symm_apply]
-  show adicSectionLimitMap B S hS F hF V' c (adicSectionLimitRes B S hS F hF V g _) = _
+  change adicSectionLimitMap B S hS F hF V' c (adicSectionLimitRes B S hS F hF V g _) = _
   rw [← adicSectionLimitRes_map]
   congr 1
   exact (LinearEquiv.ofBijective (adicSectionLimitMap B S hS F hF V c) (hc V hV)).apply_symm_apply z
@@ -283,8 +280,8 @@ theorem C1573.affineFactor_res {V V' : (smallEtaleRingedSite B S hS F hF).C}
     (P.obj.obj (op k)).val.map g.op (affineFactor B S hS F hF 𝓘 hI c γ hc hV k y) =
       affineFactor B S hS F hF 𝓘 hI c γ hc hV' k ((G.obj.obj (op k)).val.map g.op y) := by
   obtain ⟨x, rfl⟩ := exists_adicSectionLimit_lift B S hS F hF 𝓘 hI hV k y
-  have h1 : (G.obj.obj (op k)).val.map g.op (x.1 (k + 1)) =
-      (adicSectionLimitRes B S hS F hF V g x).1 (k + 1) := rfl
+  have h1 : (G.obj.obj (op k)).val.map g.op (x.val (k + 1)) =
+      (adicSectionLimitRes B S hS F hF V g x).val (k + 1) := rfl
   rw [affineFactor_proj_eq_limitInv, h1, affineFactor_proj_eq_limitInv,
     ← adicSectionLimitRes_map, ← adicSectionLimitRes_limitInv B S hS F hF 𝓘 c hc hV hV' g]
   rfl
@@ -297,11 +294,11 @@ theorem C1573.affineFactor_transition {V : (smallEtaleRingedSite B S hS F hF).C}
       affineFactor B S hS F hF 𝓘 hI c γ hc hV k
         ((G.obj.map (homOfLE (Nat.le_add_right k 1)).op).val.app (op V) y) := by
   obtain ⟨x, rfl⟩ := exists_adicSectionLimit_lift B S hS F hF 𝓘 hI hV (k + 1) y
-  have h1 : (G.obj.map (homOfLE (Nat.le_add_right k 1)).op).val.app (op V) (x.1 (k + 1 + 1)) =
-      x.1 (k + 1) := x.2 (k + 1)
+  have h1 : (G.obj.map (homOfLE (Nat.le_add_right k 1)).op).val.app (op V) (x.val (k + 1 + 1)) =
+      x.val (k + 1) := x.property (k + 1)
   rw [affineFactor_proj_eq_limitInv, h1, affineFactor_proj_eq_limitInv]
   exact ((LinearEquiv.ofBijective (adicSectionLimitMap B S hS F hF V c) (hc V hV)).symm
-    (adicSectionLimitMap B S hS F hF V γ x)).2 (k + 1)
+    (adicSectionLimitMap B S hS F hF V γ x)).property (k + 1)
 
 /-- The affine components factor `γ` through `c`. -/
 theorem C1573.affineFactor_comp {V : (smallEtaleRingedSite B S hS F hF).C}
@@ -310,7 +307,7 @@ theorem C1573.affineFactor_comp {V : (smallEtaleRingedSite B S hS F hF).C}
       (γ.app (op k)).val.app (op V) y := by
   obtain ⟨x, rfl⟩ := exists_adicSectionLimit_lift B S hS F hF 𝓘 hI hV k y
   rw [affineFactor_proj_eq_limitInv]
-  exact congrArg (fun z : adicSectionLimit B S hS F hF V D ↦ z.1 (k + 1))
+  exact congrArg (fun z : adicSectionLimit B S hS F hF V D ↦ z.val (k + 1))
     ((LinearEquiv.ofBijective (adicSectionLimitMap B S hS F hF V c) (hc V hV)).apply_symm_apply _)
 
 /-- For a section `y` over `U` and affine charts `V₁ ⟶ U`, `V₂ ⟶ U`, the affine components of
@@ -445,7 +442,7 @@ theorem C1573.factorThroughLimitBijective_comp :
   refine NatTrans.ext (funext fun k ↦ ?_)
   obtain ⟨k⟩ := k
   refine modules_hom_ext_of_isAffine B S hS F hF fun V hV y ↦ ?_
-  show (c.app (op k)).val.app (op V)
+  change (c.app (op k)).val.app (op V)
       ((gluedFactorHom B S hS F hF 𝓘 hI c γ hc k).val.app (op V) y) =
         (γ.app (op k)).val.app (op V) y
   rw [gluedFactorHom_app_of_isAffine B S hS F hF 𝓘 hI c γ hc k hV]
@@ -457,7 +454,7 @@ theorem C1573.eq_factorThroughLimitBijective (α : G ⟶ P) (hα : α.hom ≫ c 
   refine ObjectProperty.hom_ext _ (NatTrans.ext (funext fun k ↦ ?_))
   obtain ⟨k⟩ := k
   refine modules_hom_ext_of_isAffine B S hS F hF fun V hV y ↦ ?_
-  show (α.hom.app (op k)).val.app (op V) y =
+  change (α.hom.app (op k)).val.app (op V) y =
     (gluedFactorHom B S hS F hF 𝓘 hI c γ hc k).val.app (op V) y
   rw [gluedFactorHom_app_of_isAffine B S hS F hF 𝓘 hI c γ hc k hV]
   obtain ⟨x, rfl⟩ := exists_adicSectionLimit_lift B S hS F hF 𝓘 hI hV k y
@@ -466,9 +463,9 @@ theorem C1573.eq_factorThroughLimitBijective (α : G ⟶ P) (hα : α.hom ≫ c 
       (LinearEquiv.ofBijective (adicSectionLimitMap B S hS F hF V c) (hc V hV)).symm
         (adicSectionLimitMap B S hS F hF V γ x) := by
     rw [LinearEquiv.eq_symm_apply]
-    show adicSectionLimitMap B S hS F hF V c (adicSectionLimitMap B S hS F hF V α.hom x) = _
+    change adicSectionLimitMap B S hS F hF V c (adicSectionLimitMap B S hS F hF V α.hom x) = _
     rw [← adicSectionLimitMap_comp, hα]
-  exact congrArg (fun z : adicSectionLimit B S hS F hF V P.obj ↦ z.1 (k + 1)) hlim
+  exact congrArg (fun z : adicSectionLimit B S hS F hF V P.obj ↦ z.val (k + 1)) hlim
 
 end Factor
 

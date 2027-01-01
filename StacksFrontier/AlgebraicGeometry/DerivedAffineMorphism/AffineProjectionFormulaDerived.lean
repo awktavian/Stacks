@@ -7,8 +7,7 @@ public import StacksFrontier.AlgebraicGeometry.DerivedAffineMorphism.AffinePushf
 public import StacksFrontier.AlgebraicGeometry.DerivedAffineMorphism.CanonicalPullbackPushforwardMap
 public import StacksFrontier.AlgebraicGeometry.DerivedQCoh.QuasicoherentKFlatModel
 public import StacksFrontier.AlgebraicGeometry.Duality.ProjectionFormulaLocal
-public import
-  StacksFrontier.Topology.Sheaves.Cohomology.DerivedPushforward.ClosedEmbeddingProjectionFormulaDerived
+public import StacksFrontier.Topology.Sheaves.Cohomology.DerivedPushforward.ClosedEmbeddingProjectionFormulaDerived
 public import StacksFrontier.AlgebraicGeometry.CoherentOfFiniteType.Basis
 import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.TensorSymmetry
 import StacksFrontier.CategoryTheory.Sites.Modules.TensorUnit
@@ -126,6 +125,10 @@ synthesised across the gap is either applied with every argument explicit, or li
 * [Stacks Project, Tag 0G9N](https://stacks.math.columbia.edu/tag/0G9N)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits TopologicalSpace
@@ -148,9 +151,7 @@ namespace Stacks.Cohomology.AffineProjectionFormulaComplexes
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-attribute [local implicit_reducible] structureSheafRing TopCat.Sheaf
-attribute [local instance_reducible] CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf
+attribute [local implicit_reducible] structureSheafRing
 
 variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
 
@@ -382,9 +383,6 @@ open Stacks.Cohomology.DerivedProjectionFormula (projectionFormulaMap
 section Bridge
 
 attribute [local implicit_reducible] AlgebraicGeometry.Scheme.Modules structureSheafRing
-  TopCat.Sheaf
-attribute [local instance_reducible] CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf
 
 variable {X Y : Scheme.{u}} (f : X ⟶ Y)
 
@@ -415,9 +413,6 @@ end Bridge
 attribute [local instance 10000] HasDerivedCategory.standard
 
 attribute [local implicit_reducible] AlgebraicGeometry.Scheme.Modules structureSheafRing
-  TopCat.Sheaf
-attribute [local instance_reducible] CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf
 
 variable {X Y : Scheme.{u}} (f : X ⟶ Y)
 

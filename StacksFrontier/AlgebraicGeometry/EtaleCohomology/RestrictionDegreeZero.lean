@@ -17,6 +17,10 @@ followed by restriction to the chosen final object of the small étale site of `
 * `Stacks.EtaleCohomology.equiv₀_etaleCohomologyRestrictionMap_zero`
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry
@@ -30,16 +34,20 @@ global section of `i⁻¹ F` attached to the restriction of `x`, read over any f
 the small étale site of `Y`, is the image of the global section attached to `x` under the unit
 `F ⟶ i_* i⁻¹ F`, restricted along `T ⟶ X ×_X Y`. -/
 theorem equiv₀_etaleCohomologyRestrictionMap_zero {X Y : Scheme.{u}} (i : Y ⟶ X)
-    [HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
-    [HasExt.{w} (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+    [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X;
+      HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+    [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y;
+      HasExt.{w} (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
     (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) {T : Y.Etale}
-    (hT : IsTerminal T) (x : Sheaf.H.{w} F 0) :
+    (hT : IsTerminal T) (x : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+      Sheaf.H.{w} F 0) :
     Sheaf.H.equiv₀ ((etaleAbelianInverseImage.{u, v} i).obj F) hT
         (etaleCohomologyRestrictionMap.{u, v, w} i F 0 x) =
       ((etaleAbelianInverseImage.{u, v} i).obj F).obj.map
         (((isTerminalEtaleMkId X).isTerminalObj (smallEtaleBaseChange i)).from T).op
         (((etaleAbelianInverseImageDirectImageAdj.{u, v} i).unit.app F).hom.app
-          (op (Scheme.Etale.mk (𝟙 X))) (Sheaf.H.equiv₀ F (isTerminalEtaleMkId X) x)) := by
+          (op (Scheme.Etale.mk (𝟙 X))) (Sheaf.H.equiv₀ F (isTerminalEtaleMkId X) x)) :=
+  by
   let : MorphismProperty.ContainsIdentities (@Etale : MorphismProperty Scheme.{u}) :=
     AlgebraicGeometry.Etale.instIsMultiplicativeScheme.toContainsIdentities
   let T₀ : X.Etale := MorphismProperty.Over.mk ⊤ (𝟙 X) (by infer_instance)

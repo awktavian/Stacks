@@ -16,6 +16,9 @@ functor `Hom(K, -)`, and proves the main results: `tensorWithComplexDG`,
 `tensorWithComplexDG_regular` and `tensorWithComplexDG_preservesCoproducts`.
 -/
 
+attribute [local instance] AlgebraicGeometry.RingedSite.tensorWEqualsLocallyBijective
+attribute [local instance] Stacks.Sites.FibredCategory.hasSheafify_addCommGrpCat
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
@@ -74,7 +77,7 @@ private lemma tensorDegree_add_ext
   | of pq z =>
     induction z using TensorProduct.inductionOn with
     | add z z' hz hz' => simp only [map_add]; rw [hz, hz']
-    | tmul y x => exact hfg pq.1.1 pq.1.2 pq.2 x y
+    | tmul y x => exact hfg pq.val.1 pq.val.2 pq.property x y
 
 omit [ScalarSections.{u, v, w, t, s, o} X R] in
 /-- Pure tensors are linear over the sections of the structure sheaf in the right factor. -/
@@ -740,7 +743,7 @@ private lemma tensorHomEquiv_pure
     (y : ((liftComplex.{u, v, w, t, s} X K).X q).val.obj U) :
     evaluationEvalMap.{u, v, w, t, s, o} X R K P d p q h U
       ((cocycleHom (tensorHomEquiv.{u, v, w, t, s, o} X R K M P g)).gradedMap p x) y =
-        ((g.1.v d d (add_zero d)).val.app U)
+        ((g.val.v d d (add_zero d)).val.app U)
           (((tensorSectionwiseUnit.{u, v, w, t, s, o} X R K M).f d).app U
             (tensorDegreePure.{u, v, w, t, s, o} X R K M U d p q h x y)) := by
   change evaluationEvalMap.{u, v, w, t, s, o} X R K P d p q h U
@@ -761,7 +764,7 @@ private lemma tensorCocycle_map_pure
     (f : (dgCategory _).Cocycle L M)
     (p q d : ℤ) (h : p + q = d) (U : X.Cᵒᵖ) (x : L.grading p)
     (y : ((liftComplex.{u, v, w, t, s} X K).X q).val.obj U) :
-    ((((tensorDG.{u, v, w, t, s, o} X R K).mapCocycle f).1.v d d (add_zero d)).val.app U)
+    ((((tensorDG.{u, v, w, t, s, o} X R K).mapCocycle f).val.v d d (add_zero d)).val.app U)
       (((tensorSectionwiseUnit.{u, v, w, t, s, o} X R K L).f d).app U
         (tensorDegreePure.{u, v, w, t, s, o} X R K L U d p q h x y)) =
       ((tensorSectionwiseUnit.{u, v, w, t, s, o} X R K M).f d).app U
@@ -769,13 +772,13 @@ private lemma tensorCocycle_map_pure
           ((cocycleHom f).gradedMap p x) y) := by
   have hn := (PresheafOfModules.sheafificationAdjunction.{max u v w t s}
     (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj)).unit.naturality
-      (tensorPresheafMap.{u, v, w, t, s, o} X R K f.1 d d (add_zero d))
+      (tensorPresheafMap.{u, v, w, t, s, o} X R K f.val d d (add_zero d))
   have hv := congrArg (fun a => (a.app U).hom
     (tensorDegreePure.{u, v, w, t, s, o} X R K L U d p q h x y)) hn
   change ((tensorSectionwiseUnit.{u, v, w, t, s, o} X R K M).f d).app U
-    (tensorDegreeMap.{u, v, w, t, s, o} X R K f.1 U d d (add_zero d)
+    (tensorDegreeMap.{u, v, w, t, s, o} X R K f.val U d d (add_zero d)
       (tensorDegreePure.{u, v, w, t, s, o} X R K L U d p q h x y)) =
-    ((((tensorDG.{u, v, w, t, s, o} X R K).mapCocycle f).1.v d d (add_zero d)).val.app U)
+    ((((tensorDG.{u, v, w, t, s, o} X R K).mapCocycle f).val.v d d (add_zero d)).val.app U)
       (((tensorSectionwiseUnit.{u, v, w, t, s, o} X R K L).f d).app U
         (tensorDegreePure.{u, v, w, t, s, o} X R K L U d p q h x y)) at hv
   rw [← hv, tensorDegreeMap_pure]
@@ -804,13 +807,13 @@ private lemma tensorHomEquiv_naturality_left
       ((cocycleHom (tensorHomEquiv.{u, v, w, t, s, o} X R K M P g)).gradedMap p
         ((cocycleHom f).gradedMap p x)) y
   rw [tensorHomEquiv_pure, tensorHomEquiv_pure]
-  change ((((CompDG.{u, v, w, t, s, o} X R).comp (by omega) g.1
-    ((tensorDG.{u, v, w, t, s, o} X R K).mapCocycle f).1).v d d (add_zero d)).val.app U) _ = _
+  change ((((CompDG.{u, v, w, t, s, o} X R).comp (by omega) g.val
+    ((tensorDG.{u, v, w, t, s, o} X R K).mapCocycle f).val).v d d (add_zero d)).val.app U) _ = _
   rw [CochainComplex.dgCategoryLinear_comp_v (B := TensorModO.{u, v, w, t, s} X) (R := R)
-    (h := (show (0:ℤ)+0=0 from rfl)) g.1 ((tensorDG.{u, v, w, t, s, o} X R K).mapCocycle f).1
+    (h := (show (0:ℤ)+0=0 from rfl)) g.val ((tensorDG.{u, v, w, t, s, o} X R K).mapCocycle f).val
     d d d (add_zero d) (add_zero d)]
-  change ((g.1.v d d (add_zero d)).val.app U)
-    (((((tensorDG.{u, v, w, t, s, o} X R K).mapCocycle f).1.v d d (add_zero d)).val.app U)
+  change ((g.val.v d d (add_zero d)).val.app U)
+    (((((tensorDG.{u, v, w, t, s, o} X R K).mapCocycle f).val.v d d (add_zero d)).val.app U)
       (((tensorSectionwiseUnit.{u, v, w, t, s, o} X R K L).f d).app U
         (tensorDegreePure.{u, v, w, t, s, o} X R K L U d p q (by omega) x y))) = _
   rw [tensorCocycle_map_pure]
@@ -825,7 +828,7 @@ private lemma tensorHomEquiv_naturality_right
   apply representedCocycle_ext.{u, v, w, t, s, o} X R K M Q
   intro p x
   let a := (cocycleHom (tensorHomEquiv.{u, v, w, t, s, o} X R K M P f)).gradedMap p x
-  obtain ⟨z, hz, he⟩ := (Rep.{u, v, w, t, s, o} X R K).map_comp P Q 0 p p (zero_add p) g.1 a
+  obtain ⟨z, hz, he⟩ := (Rep.{u, v, w, t, s, o} X R K).map_comp P Q 0 p p (zero_add p) g.val a
   have hx : (cocycleHom ((dgCategory _).compCocycle
       ((Rep.{u, v, w, t, s, o} X R K).functor.mapCocycle g)
         (tensorHomEquiv.{u, v, w, t, s, o} X R K M P f))).gradedMap p x = z := by
@@ -840,11 +843,12 @@ private lemma tensorHomEquiv_naturality_right
   change evaluationEvalMap.{u, v, w, t, s, o} X R K Q d p q (by omega) U
     ((cocycleHom (tensorHomEquiv.{u, v, w, t, s, o} X R K M Q
       ((CompDG.{u, v, w, t, s, o} X R).compCocycle g f))).gradedMap p x) y =
-    ((g.1.v d d (add_zero d)).val.app U)
+    ((g.val.v d d (add_zero d)).val.app U)
       (evaluationEvalMap.{u, v, w, t, s, o} X R K P d p q (by omega) U a y)
   dsimp only [a]
   rw [tensorHomEquiv_pure, tensorHomEquiv_pure]
-  change ((((CompDG.{u, v, w, t, s, o} X R).comp (by omega) g.1 f.1).v d d (add_zero d)).val.app U)
+  change ((((CompDG.{u, v, w, t, s, o} X R).comp (by omega) g.val f.val).v d d
+      (add_zero d)).val.app U)
     _ = _
   rw [CochainComplex.dgCategoryLinear_comp_v (B := TensorModO.{u, v, w, t, s} X) (R := R)
     (h := (show (0:ℤ)+0=0 from rfl)) _ _ d d d (add_zero d) (add_zero d)]
@@ -1023,12 +1027,13 @@ public theorem tensorWithComplexDG_adjunction_homEquiv_apply
     (p q : ℤ) (U : X.Cᵒᵖ) (x : M.grading p)
     (y : ((liftComplex.{u, v, w, t, s} X K).X q).val.obj U) :
     (((((Rep.{u, v, w, t, s, o} X R K).moduleHom P p
-        ⟨((tensorWithComplexDG.{u, v, w, t, s, o} X R K).adjunction.homEquiv M P g).1.1 x, by
-          have h := ((tensorWithComplexDG.{u, v, w, t, s, o} X R K).adjunction.homEquiv M P g).1.2.1
+        ⟨((tensorWithComplexDG.{u, v, w, t, s, o} X R K).adjunction.homEquiv M P g).val.val x, by
+          have h := ((tensorWithComplexDG.{u, v, w, t, s, o} X R K).adjunction.homEquiv M P
+              g).val.property.1
             p x x.property
           rw [add_zero] at h
           exact h⟩).v q (p + q) (by omega)).val.app U) y) =
-      ((g.1.v (p + q) (p + q) (add_zero _)).val.app U)
+      ((g.val.v (p + q) (p + q) (add_zero _)).val.app U)
         ((tensorWithComplexDG.{u, v, w, t, s, o} X R K).pure M p q U x y) := by
   have h := tensorHomEquiv_pure.{u, v, w, t, s, o} X R K M P g p q (p + q) rfl U x y
   rw [← tensorWithComplexDG_adjunction_homEquiv_eq] at h

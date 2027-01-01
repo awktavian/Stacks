@@ -132,7 +132,7 @@ theorem exists_pow_eq_one_of_forall_conj_invariant {Γ : Type*} [Group Γ] [Topo
     simp only [ψ, Subgroup.coe_mul, map_mul, Units.val_mul, mul_pow]
     exact ladicLog_mul_of_commute (Commute.all _ _) (hdisc a).le (hdisc b).le
   have hcont : Continuous ψ :=
-    continuousOn_ladicLog.comp_continuous ((hχ.comp continuous_subtype_val).pow m) fun h => hdisc h
+    continuousOn_ladicLog.comp_continuous ((hχ.comp continuous_subtypeVal).pow m) fun h => hdisc h
   have hinv : ∀ a b : H, (b : Γ) = φ * a * φ⁻¹ → ψ b = ψ a := fun a b hab => by
     have e : χ (φ * a * φ⁻¹) = χ a := by
       rw [map_mul, map_mul, map_inv, mul_comm (χ φ), mul_assoc, mul_inv_cancel, mul_one]

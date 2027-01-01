@@ -58,25 +58,25 @@ public theorem isNormalRing_tensorProduct_adicCompletion
   have : IsLocalization.AtPrime A (maximalIdeal A) :=
     IsLocalization.of_le_isUnit fun a ha => (notMem_maximalIdeal (R := A)).mp ha
   obtain ⟨e⟩ := AdicCompletion.nonempty_algEquiv_pi_primesOver (S := S)
-    (maximalIdeal A) A (fun q => Localization.AtPrime q.1)
+    (maximalIdeal A) A (fun q => Localization.AtPrime q.val)
   refine IsNormalRing.congr e.symm.toRingEquiv (isNormalRing_pi fun q => ?_)
-  let Sq := Localization.AtPrime q.1
+  let Sq := Localization.AtPrime q.val
   have : IsNoetherianRing Sq :=
-    IsLocalization.isNoetherianRing q.1.primeCompl Sq ‹IsNoetherianRing S›
-  have hqOver : q.1.comap (algebraMap A S) = maximalIdeal A := by
-    simpa [Ideal.under_def] using q.2.2.over.symm
-  have hqf : algebraMap A S f ∈ q.1 := by rwa [← Ideal.mem_comap, hqOver]
-  have hqheight : q.1.height = 1 := by
+    IsLocalization.isNoetherianRing q.val.primeCompl Sq ‹IsNoetherianRing S›
+  have hqOver : q.val.comap (algebraMap A S) = maximalIdeal A := by
+    simpa [Ideal.under_def] using q.property.2.over.symm
+  have hqf : algebraMap A S f ∈ q.val := by rwa [← Ideal.mem_comap, hqOver]
+  have hqheight : q.val.height = 1 := by
     refine le_antisymm ?_ ((Ideal.one_le_height_span_singleton_of_mem_nonZeroDivisors hSf).trans
       (Ideal.height_mono ((Ideal.span_singleton_le_iff_mem _).mpr hqf)))
-    have hh := Ideal.height_le_ringKrullDim_of_isPrime (I := q.1)
+    have hh := Ideal.height_le_ringKrullDim_of_isPrime (I := q.val)
     rw [hdimS] at hh
     exact_mod_cast hh
   have hdimSq : ringKrullDim Sq = 1 := by
-    rw [IsLocalization.AtPrime.ringKrullDim_eq_height q.1 Sq]
+    rw [IsLocalization.AtPrime.ringKrullDim_eq_height q.val Sq]
     exact_mod_cast hqheight
-  have : q.1.IsPrime := q.2.1
-  obtain ⟨hdomQ, hclosedQ⟩ := hnormalS q.1
+  have : q.val.IsPrime := q.property.1
+  obtain ⟨hdomQ, hclosedQ⟩ := hnormalS q.val
   obtain ⟨_, _⟩ := (isDiscreteValuationRing_iff_adicCompletion_maximalIdeal (A := Sq)).mp
     (((isDiscreteValuationRing_tfae Sq).out 5 1).mp
       (by exact ⟨inferInstance, inferInstance, hdomQ, hclosedQ, hdimSq⟩))
@@ -105,7 +105,7 @@ public lemma exists_fractionRing_map_and_tensorProduct_range_eq_integralClosure_
             IsScalarTower.toAlgHom A B (FractionRing B) := by
   dsimp only
   let B := AdicCompletion (maximalIdeal A) A
-  have : IsNoetherianRing A := hA.1
+  have : IsNoetherianRing A := hA.isNoetherianRing
   have : Module.Finite A (integralClosure A (FractionRing A)) :=
     module_finite_integralClosure_fractionRing hA
   have : Module.Flat A B := AdicCompletion.flat_of_isNoetherian (maximalIdeal A)

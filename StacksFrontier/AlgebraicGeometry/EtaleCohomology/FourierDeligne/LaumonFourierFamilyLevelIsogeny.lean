@@ -82,7 +82,7 @@ family sheaf are `ℓᶜ`-isogenous, `c` independent of `N'`, compatibly with th
 theorem laumonFourierFamilyLevelIsogenyInput : LaumonFourierFamilyLevelIsogenyInput.{u} := by
   intro B ℓ _ _ _ _ k' _ _ p _ _ hℓp E _ _ _ d b ψ' hψ' hζ n a hS hL z p₀ m σ₁ hσ₁ p₁ σO T₁ hT₁
     hσO jg V' jV'
-  have : ConnectedSpace (Stacks.ArtinSchreier.specObject (Polynomial (Polynomial k')) B hS).1 :=
+  have : ConnectedSpace (Stacks.ArtinSchreier.specObject (Polynomial (Polynomial k')) B hS).obj :=
     inferInstanceAs (ConnectedSpace (Spec (.of (Polynomial (Polynomial k')))))
   have := compactSpace_etaleFundamentalGroup (Spec (.of (Polynomial (Polynomial k')))) z
   have pK := (Stacks.ArtinSchreier.nonempty_finiteEtaleFiber_cover k'

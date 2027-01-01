@@ -157,8 +157,8 @@ public theorem isPerfect_of_isZero [HasDerivedCategory.{d} (StrictlyPerfect.OXMo
     IsPerfect K :=
   (isPerfect_Q_obj_of_isStrictlyPerfect (X := X)
     (StrictlyPerfect.isStrictlyPerfect_of_forall_isZero fun i =>
-      (HomologicalComplex.eval _ _ i).isZero_obj (Limits.isZero_zero _))).of_iso
-    ((DerivedCategory.Q.isZero_obj (Limits.isZero_zero _)).iso h)
+      (HomologicalComplex.eval _ _ i).map_isZero (Limits.isZero_zero _))).of_iso
+    ((DerivedCategory.Q.map_isZero (Limits.isZero_zero _)).iso h)
 
 /-- A perfect complex of `𝒪_X`-modules is `m`-pseudo-coherent for every `m`. -/
 public theorem IsPerfectComplex.isPseudoCoherentComplex

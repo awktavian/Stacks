@@ -28,6 +28,9 @@ only then instantiated at `AlgebraicGeometry.Space.algebraImageModuleι`: elabor
 the image inclusion does not finish.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Polynomial
@@ -59,17 +62,15 @@ theorem ModuleCat.map_comp_iso_smul_of_comm {C C' : Type*} [Category C] [Categor
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- **Stacks 0D2U carries multiplication by a global function to the induced endomorphism**: for
 `ι : π_*G ⟶ V` with `π_*(c ·) ≫ ι = ι ≫ ρ`, `H^p(ι)(c · z) = H^p(ρ)(H^p(ι) z)`. -/
 theorem cohomologyPushforwardLinearIso_globalSmul_comm {X X' : AlgebraicSpaces B S hS}
-    (π : X' ⟶ X) (hπ : IsAffineHom B S hS π.hom) (G : Modules.{u, u} B S hS X'.1 X'.2)
-    (hG : G.IsQuasicoherentOnSite) {V : Modules.{u, u} B S hS X.1 X.2}
+    (π : X' ⟶ X) (hπ : IsAffineHom B S hS π.hom) (G : Modules.{u, u} B S hS X'.obj X'.property)
+    (hG : G.IsQuasicoherentOnSite) {V : Modules.{u, u} B S hS X.obj X.property}
     (ι : (modulePushforward B S hS π).obj G ⟶ V) (ρ : V ⟶ V)
-    (c : RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS X'.1 X'.2).O).obj)
+    (c : RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS X'.obj X'.property).O).obj)
     (hι : (modulePushforward B S hS π).map (globalSmul _ c G) ≫ ι = ι ≫ ρ) (p : ℕ)
     (z : (modulesCohomologyFunctor B S hS X' p).obj G) :
     ((modulesCohomologyFunctor B S hS X p).map ι).hom
@@ -77,7 +78,7 @@ theorem cohomologyPushforwardLinearIso_globalSmul_comm {X X' : AlgebraicSpaces B
       ((modulesCohomologyFunctor B S hS X p).map ρ).hom
         (((modulesCohomologyFunctor B S hS X p).map ι).hom
           ((cohomologyPushforwardLinearIsoOfIsAffineHom B S hS π hπ G hG p).hom.hom z)) := by
-  have := hasInjectiveResolutions_modules B S hS X'.1 X'.2
+  have := hasInjectiveResolutions_modules B S hS X'.obj X'.property
   exact ModuleCat.map_comp_iso_smul_of_comm (modulesCohomologyFunctor B S hS X p)
     (modulesCohomologyFunctor B S hS X' p) (globalSectionsRingHomSite B S hS π)
     (modulePushforward B S hS π) (globalSmul _ c G) ι ρ
@@ -166,7 +167,7 @@ theorem globalSectionsRingHomSite_algebraBaseChangeMap_reesGenerator
 
 /-- **`Φ : H^p(X_R, G) ⟶ H^p(X, V)` is `R`-equivariant**, `R = A[Jt]` acting on `H^p(X, V)`
 through `A[t]`. -/
-theorem reesImageCohomology_smul (N : Modules.{u, u} B S hS X.1 X.2)
+theorem reesImageCohomology_smul (N : Modules.{u, u} B S hS X.obj X.property)
     (hG : (algebraImageModule B S hS T f (reesAlgebra J) (basePolynomialRing B S hS T)
       (reesAlgebra J).val N).IsQuasicoherentOnSite) (p : ℕ) (r : reesAlgebra J)
     (z : (modulesCohomologyFunctor B S hS (algebraBaseChange B S hS T f (reesAlgebra J)) p).obj

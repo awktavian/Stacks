@@ -226,7 +226,7 @@ theorem exists_mem_primeCompl_forall_exists_smul_eq
   choose sg bg hsb using key
   set σ : T := ∏ y ∈ G, sg y with hσ
   obtain ⟨g, hgp, hgσ⟩ : ∃ g ∈ p.primeCompl, algebraMap A B g = (σ : B) := by
-    have hmemT : (σ : B) ∈ Algebra.algebraMapSubmonoid B p.primeCompl := hT ▸ σ.2
+    have hmemT : (σ : B) ∈ Algebra.algebraMapSubmonoid B p.primeCompl := hT ▸ σ.property
     obtain ⟨g, hgp, hg⟩ := hmemT
     exact ⟨g, hgp, hg⟩
   refine ⟨g, hgp, m, fun z => ?_⟩

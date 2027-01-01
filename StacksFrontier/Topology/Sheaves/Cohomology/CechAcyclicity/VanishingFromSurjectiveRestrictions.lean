@@ -79,7 +79,7 @@ theorem exists_interF_eq_inter {m : ℕ} (y : Fin (m + 1) → ι) :
   refine le_antisymm (le_iInf fun a => iInf_le
       (fun i : (Finset.image y Finset.univ : Finset ι) => U i)
       ⟨y a, Finset.mem_image.2 ⟨a, Finset.mem_univ a, rfl⟩⟩) (le_iInf fun i => ?_)
-  obtain ⟨a, _, ha⟩ := Finset.mem_image.1 i.2
+  obtain ⟨a, _, ha⟩ := Finset.mem_image.1 i.property
   exact ha ▸ iInf_le (fun a => U (y a)) a
 
 /-- An open is a *union of finite intersections* for the family `U` if it is a union of
@@ -148,7 +148,7 @@ theorem isUnionInter_inf {V W : Opens X} (hV : IsUnionInter U V) (hW : IsUnionIn
   · rw [iSup_subtype' (p := fun s => s ∈ S) (f := fun s _ => interF U s),
       iSup_subtype' (p := fun t => t ∈ T) (f := fun t _ => interF U t), iSup_inf_iSup]
     refine iSup_le fun p => le_iSup₂_of_le ((p.1 : Finset ι) ∪ (p.2 : Finset ι))
-      ⟨p.1, p.1.2, p.2, p.2.2, rfl⟩ ?_
+      ⟨p.1, p.1.property, p.2, p.2.property, rfl⟩ ?_
     rw [interF_union]
   · obtain ⟨s, hs, t, ht, rfl⟩ := hr
     rw [interF_union]

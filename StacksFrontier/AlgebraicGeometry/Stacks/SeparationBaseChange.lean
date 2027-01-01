@@ -134,11 +134,11 @@ theorem prop_relativeDiagonal_baseChange
     (P : MorphismProperty (AlgebraicSpaces B S hS))
     {𝒳 𝒴 𝒵 : AlgebraicStacks.{u, w} B S hS} (f : 𝒳 ⟶ 𝒴) (g : 𝒵 ⟶ 𝒴)
     (hΔ : ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤
+      (y : BigFppfOver B U.left.obj U.left.property ⥤
         (AlgebraicStacks.twoFibreProduct B S hS f f).val.val.obj)
       (_hy : y ⋙ (AlgebraicStacks.twoFibreProduct B S hS f f).val.val.p = Over.map U.hom)
-      (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+      (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.val.p
             (AlgebraicStacks.twoFibreProduct B S hS f f).val.val.p y
@@ -146,9 +146,9 @@ theorem prop_relativeDiagonal_baseChange
               (AlgebraicStacks.relativeDiagonal B S hS f).hom))
           (presheafOfCategories (F ⋙ typeToCat)).p) →
         P (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩))) :
+          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩))) :
     ∀ (U : BigFppfOver B S hS)
-      (z : BigFppfOver B U.left.1 U.left.2 ⥤
+      (z : BigFppfOver B U.left.obj U.left.property ⥤
         (AlgebraicStacks.twoFibreProduct B S hS
           (AlgebraicStacks.twoFibreProductSquare B S hS f g).snd
           (AlgebraicStacks.twoFibreProductSquare B S hS f g).snd).val.val.obj)
@@ -156,8 +156,8 @@ theorem prop_relativeDiagonal_baseChange
           (AlgebraicStacks.twoFibreProductSquare B S hS f g).snd
           (AlgebraicStacks.twoFibreProductSquare B S hS f g).snd).val.val.p
             = Over.map U.hom)
-      (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+      (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom)
             (AlgebraicStacks.twoFibreProductSquare B S hS f g).pt.val.val.p
@@ -169,7 +169,8 @@ theorem prop_relativeDiagonal_baseChange
                 (AlgebraicStacks.twoFibreProductSquare B S hS f g).snd).hom))
           (presheafOfCategories (F ⋙ typeToCat)).p) →
         P (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)) := by
+          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
+              ⟨F, hF⟩)) := by
   classical
   set U := AlgebraicStacks.twoFibreProductSquare B S hS f g
   have hh : CatFiberedInGroupoids.homFunctor f.hom ⋙ 𝒴.val.val.p = 𝒳.val.val.p := f.hom.hom.w

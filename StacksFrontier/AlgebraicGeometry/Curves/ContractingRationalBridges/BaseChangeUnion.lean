@@ -14,8 +14,9 @@ components is a rational bridge of `X_K`.
 
 ## Main results
 
-* `AlgebraicGeometry.exists_finset_isRationalBridge_baseChange`: **[Stacks, Tag 0E65] in the
-  union form**, for an arbitrary field extension.
+* `AlgebraicGeometry.exists_finset_isRationalBridge_baseChange`: **[Stacks, Tag 0E65], corrected**
+  from a disjoint union to a union (the disjoint form is false as printed), for an arbitrary
+  field extension.
 * `Stacks.Curves.isRationalBridge_vanishingIdeal_component_baseChange`: an irreducible component
   of `X_K` lying over a rational bridge is itself a rational bridge.
 * `Stacks.Curves.finrank_sup_complementaryCurveIdeal_component_eq_two_of_isRationalBridge`: over
@@ -155,7 +156,7 @@ theorem topologicalKrullDim_subscheme_vanishingIdeal_component_eq_one {F : Type 
     topologicalKrullDim (vanishingIdeal (Closeds.closure Z)).subscheme = 1 := by
   have hZclosed : IsClosed Z := isClosed_of_mem_irreducibleComponents Z hZ
   have hrange : Set.range (vanishingIdeal (Closeds.closure Z)).subschemeι.base = Z := by
-    simpa [hZclosed.closure_eq] using range_subschemeι_vanishingIdeal (Closeds.closure Z)
+    simp
   have hemb : Topology.IsEmbedding
       (vanishingIdeal (Closeds.closure Z)).subschemeι.base :=
     IsPreimmersion.isEmbedding (vanishingIdeal (Closeds.closure Z)).subschemeι
@@ -183,7 +184,7 @@ private theorem exists_finset_mem_iff_irreducibleComponents_subset {Y : Scheme.{
     [IsNoetherian Y] (T : Set Y) :
     ∃ Λ : Finset (Set Y), ∀ Z : Set Y, Z ∈ Λ ↔ Z ∈ irreducibleComponents Y ∧ Z ⊆ T :=
   ⟨((finite_irreducibleComponents_of_isNoetherian (X := Y)).subset
-    fun _ hZ => hZ.1).toFinset, fun _ => Set.Finite.mem_toFinset _⟩
+    (Set.sep_subset _ (· ⊆ T))).toFinset, fun _ => Set.Finite.mem_toFinset _⟩
 
 /-- An irreducible component with its reduced induced structure is equidimensional. -/
 private theorem equidimensional_subscheme_vanishingIdeal_component {Y : Scheme.{u}} {Z : Set Y}
@@ -219,51 +220,52 @@ theorem genus_eq_zero_of_support_subset {k : Type u} [Field k] {X : Scheme.{u}}
   have hJun := eq_union_irreducibleComponents hX_equidimensional hX_dimension hX_nodal J
     hJ_equidimensional hJ_dimension
   have hsup : (⨆ D : {D : Set X // D ∈ irreducibleComponents X ∧ D ⊆ (J.support : Set X)},
-        Closeds.closure D.1) ⊔
+        Closeds.closure D.val) ⊔
       (⨆ D : {D : Set X // D ∈ irreducibleComponents X ∧ D ⊆ (I.support : Set X) ∧
-        ¬ D ⊆ (J.support : Set X)}, Closeds.closure D.1)
+        ¬ D ⊆ (J.support : Set X)}, Closeds.closure D.val)
       = ⨆ D : {D : Set X // D ∈ irreducibleComponents X ∧ D ⊆ (I.support : Set X)},
-        Closeds.closure D.1 := by
+        Closeds.closure D.val := by
     refine le_antisymm (sup_le (iSup_le fun D => ?_) (iSup_le fun D => ?_)) (iSup_le fun D => ?_)
     · exact le_iSup (fun D : {D : Set X // D ∈ irreducibleComponents X ∧
-        D ⊆ (I.support : Set X)} => Closeds.closure D.1)
-        ⟨D.1, D.2.1, D.2.2.trans hJ_support⟩
+        D ⊆ (I.support : Set X)} => Closeds.closure D.val)
+        ⟨D.val, D.property.1, D.property.2.trans hJ_support⟩
     · exact le_iSup (fun D : {D : Set X // D ∈ irreducibleComponents X ∧
-        D ⊆ (I.support : Set X)} => Closeds.closure D.1) ⟨D.1, D.2.1, D.2.2.1⟩
-    · by_cases hD : D.1 ⊆ (J.support : Set X)
+        D ⊆ (I.support : Set X)} => Closeds.closure D.val) ⟨D.val, D.property.1, D.property.2.1⟩
+    · by_cases hD : D.val ⊆ (J.support : Set X)
       · exact le_sup_of_le_left (le_iSup
           (fun D : {D : Set X // D ∈ irreducibleComponents X ∧
-            D ⊆ (J.support : Set X)} => Closeds.closure D.1) ⟨D.1, D.2.1, hD⟩)
+            D ⊆ (J.support : Set X)} => Closeds.closure D.val) ⟨D.val, D.property.1, hD⟩)
       · exact le_sup_of_le_right (le_iSup
           (fun D : {D : Set X // D ∈ irreducibleComponents X ∧ D ⊆ (I.support : Set X) ∧
-            ¬ D ⊆ (J.support : Set X)} => Closeds.closure D.1) ⟨D.1, D.2.1, D.2.2, hD⟩)
+            ¬ D ⊆ (J.support : Set X)} => Closeds.closure D.val)
+                ⟨D.val, D.property.1, D.property.2, hD⟩)
   have hIJ : J ⊓ vanishingIdeal
       (⨆ D : {D : Set X // D ∈ irreducibleComponents X ∧ D ⊆ (I.support : Set X) ∧
-        ¬ D ⊆ (J.support : Set X)}, Closeds.closure D.1) = I := by
+        ¬ D ⊆ (J.support : Set X)}, Closeds.closure D.val) = I := by
     refine Eq.trans (congrArg (fun T => T ⊓ vanishingIdeal
       (⨆ D : {D : Set X // D ∈ irreducibleComponents X ∧ D ⊆ (I.support : Set X) ∧
-        ¬ D ⊆ (J.support : Set X)}, Closeds.closure D.1)) hJun) ?_
+        ¬ D ⊆ (J.support : Set X)}, Closeds.closure D.val)) hJun) ?_
     rw [← vanishingIdeal_sup, hsup, ← hIun]
   have hJc : complementaryCurveIdeal J = vanishingIdeal
       (⨆ D : {D : Set X // D ∈ irreducibleComponents X ∧ ¬ D ⊆ (J.support : Set X)},
-        Closeds.closure D.1) :=
+        Closeds.closure D.val) :=
     complementaryCurveIdeal_eq_union_irreducibleComponents hX_nodal J
   have hcomp : complementaryCurveIdeal J ≤ vanishingIdeal
       (⨆ D : {D : Set X // D ∈ irreducibleComponents X ∧ D ⊆ (I.support : Set X) ∧
-        ¬ D ⊆ (J.support : Set X)}, Closeds.closure D.1) := by
+        ¬ D ⊆ (J.support : Set X)}, Closeds.closure D.val) := by
     rw [hJc]
     refine vanishingIdeal_antimono (iSup_le fun D => le_iSup
       (fun D : {D : Set X // D ∈ irreducibleComponents X ∧ ¬ D ⊆ (J.support : Set X)} =>
-        Closeds.closure D.1) ⟨D.1, D.2.1, D.2.2.2⟩)
+        Closeds.closure D.val) ⟨D.val, D.property.1, D.property.2.2⟩)
   have hint := isZero_structureSheafCohomology_of_intersection_le hX_equidimensional
     hX_dimension hX_nodal J hJ_equidimensional hJ_dimension
     (J ⊔ vanishingIdeal
       (⨆ D : {D : Set X // D ∈ irreducibleComponents X ∧ D ⊆ (I.support : Set X) ∧
-        ¬ D ⊆ (J.support : Set X)}, Closeds.closure D.1))
+        ¬ D ⊆ (J.support : Set X)}, Closeds.closure D.val))
     (sup_le_sup_left hcomp J) 1 one_pos
   have hle := genus_add_le_genus_union k (X ↘ Spec (.of k)) J (vanishingIdeal
     (⨆ D : {D : Set X // D ∈ irreducibleComponents X ∧ D ⊆ (I.support : Set X) ∧
-      ¬ D ⊆ (J.support : Set X)}, Closeds.closure D.1)) hint
+      ¬ D ⊆ (J.support : Set X)}, Closeds.closure D.val)) hint
   rw [hIJ, hI_genus] at hle
   omega
 
@@ -412,7 +414,7 @@ theorem finrank_sup_complementaryCurveIdeal_component_eq_two_of_isRationalBridge
   let s : Y ⟶ Spec (.of Ω) := pullback.snd (X ↘ Spec (.of k)) g
   let _ : Y.Over (Spec (.of Ω)) := ⟨s⟩
   have : IsProper (Y ↘ Spec (.of Ω)) := by
-    show IsProper (pullback.snd (X ↘ Spec (.of k)) g); infer_instance
+    change IsProper (pullback.snd (X ↘ Spec (.of k)) g); infer_instance
   have : LocallyOfFiniteType (Y ↘ Spec (.of Ω)) := inferInstance
   have hsq : IsPullback p s (X ↘ Spec (.of k)) g := IsPullback.of_hasPullback _ _
   have : IsNoetherian X := isNoetherian_of_isProper_field (X ↘ Spec (.of k))
@@ -620,7 +622,7 @@ theorem isRationalBridge_vanishingIdeal_component_baseChange
     have hmem := hW_subset hy
     rw [Scheme.IdealSheafData.support_comap] at hmem ⊢
     change pK.base (b.base y) ∈ (C.support : Set X) at hmem
-    show pΩ.base y ∈ (C.support : Set X)
+    change pΩ.base y ∈ (C.support : Set X)
     rwa [← hbp]
   have hΩsub : ((vanishingIdeal (Closeds.closure (b.base ⁻¹' W))).support : Set YΩ)
       ⊆ ((C.comap pΩ).support : Set YΩ) := by
@@ -765,7 +767,7 @@ theorem isRationalBridge_vanishingIdeal_component_baseChange
     let U : X.Opens := C.support.compl
     let u : U.toScheme ⟶ X := U.ι
     by_contra hU
-    have : IsEmpty U.toScheme := ⟨fun x => hU ⟨x.1, x.2⟩⟩
+    have : IsEmpty U.toScheme := ⟨fun x => hU ⟨x.val, x.property⟩⟩
     obtain ⟨z⟩ : Nonempty u.image := by
       simpa [u, U, complementaryCurve] using hC.complementaryCurve_nonempty
     have hz := (IsDominant.denseRange : DenseRange u.toImage.base) z
@@ -807,12 +809,18 @@ finiteness is assumed — the inverse image of `C` in the base change `X_K` is t
 scheme-theoretic *union* of a finite set of rational bridges of `X_K`, namely of the reduced
 structures on the irreducible components of `X_K` lying over `C`.
 
-The tag asserts a *disjoint* union, which is false; that erratum is recorded at
-`AlgebraicGeometry.exists_iso_sigma_isRationalBridge_baseChange`, which proves the disjoint form
-under the extra hypothesis that the bridge is geometrically integral over its field of global
-functions `k' = Γ(C, 𝒪_C)`. The dichotomy behind the repair is this: a rational bridge is either
-geometrically integral over `k'` — exactly the hypothesis that earlier statement carries, and
-then `C_K` really is a disjoint union of `[k' ⊗_k K : K]`-many bridges — or it acquires precisely
+The tag asserts a *disjoint* union, which is false as printed: over `k = ℝ` the component
+`C = V(T₀² + T₁²)` of the plane cubic `X = V(T₂(T₀² + T₁²)) ⊂ P²_ℝ` is a rational bridge, while
+`C_ℂ = V(T₀ + iT₁) ∪ V(T₀ - iT₁)` is connected and reducible, so it is not a disjoint union of
+integral schemes;
+`Stacks.Curves.DegenerateConic.not_exists_iso_sigma_isRationalBridge_degenerateConic` refutes
+the disjoint conclusion for this conic. This statement is the corrected tag: the same hypotheses,
+with "finite disjoint union" replaced by "finite union". The disjoint form holds when the bridge
+is moreover geometrically integral over its field of global functions `k' = Γ(C, 𝒪_C)`, and is
+`AlgebraicGeometry.exists_iso_sigma_isRationalBridge_baseChange`.
+
+The dichotomy behind the repair is this: a rational bridge is either geometrically integral over
+`k'`, and then `C_K` really is a disjoint union of `[k' ⊗_k K : K]`-many bridges, or it acquires
 two geometric components, meeting in one point and carrying one point of `C ∩ X'` each. In the
 second case the two components of `C_K` meet, so no disjoint decomposition exists, while the
 union form is still correct and is what this statement proves.
@@ -824,7 +832,13 @@ therefore conjugate, so their complementary degrees agree
 `Stacks.Curves.sum_finrank_sup_complementaryCurveIdeal_eq` alone does not suffice: it only says
 that the complementary degrees sum to twice the number of components, which a chain of three
 components with degrees `(1, 4, 1)` satisfies just as well. -/
-@[stacks 0E65 "base_change_union"]
+@[stacks 0E65 "Corrected statement. Stacks asserts that C_K is a finite DISJOINT union of rational
+bridges; that is false as printed: for the rational bridge C = V(T₀² + T₁²) of
+X = V(T₂(T₀² + T₁²)) ⊂ P²_ℝ, the base change C_ℂ is two lines meeting in a point, connected and
+reducible (`Stacks.Curves.DegenerateConic.not_exists_iso_sigma_isRationalBridge_degenerateConic`).
+Proved here at the tag's own hypotheses, for every field extension K/k, with disjoint union
+replaced by union: C_K is the scheme-theoretic union of finitely many rational bridges of X_K,
+the reduced irreducible components of X_K over C."]
 theorem exists_finset_isRationalBridge_baseChange
     (k K : Type u) [Field k] [Field K] [Algebra k K]
     (X : Scheme.{u}) [X.Over (Spec (.of k))] [IsProper (X ↘ Spec (.of k))]
@@ -856,7 +870,7 @@ theorem exists_finset_isRationalBridge_baseChange
   let sK : YK ⟶ Spec (.of K) := pullback.snd (X ↘ Spec (.of k)) gK
   let _ : YK.Over (Spec (.of K)) := ⟨sK⟩
   have : IsProper (YK ↘ Spec (.of K)) := by
-    show IsProper (pullback.snd (X ↘ Spec (.of k)) gK); infer_instance
+    change IsProper (pullback.snd (X ↘ Spec (.of k)) gK); infer_instance
   have : LocallyOfFiniteType (YK ↘ Spec (.of K)) := inferInstance
   have hsqK : IsPullback pK sK (X ↘ Spec (.of k)) gK := IsPullback.of_hasPullback _ _
   have hXeq : TopologicalSpace.Equidimensional X :=

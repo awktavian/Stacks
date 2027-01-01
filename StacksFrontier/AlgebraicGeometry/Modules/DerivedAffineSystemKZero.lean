@@ -110,7 +110,7 @@ variable {X : Scheme.{u}}
 /-- A coherent `𝒪_X`-module supported in a set `T`, as an object of `Coh_T(X)`. -/
 def coherentSupportedInMk {T : Set X} (M : X.Modules) (hM : _root_.SheafOfModules.IsCoherent M)
     (hT : SheafOfModules.supp M ⊆ T) : (coherentSupportedIn T).FullSubcategory :=
-  ⟨⟨M, ⟨hM.1, hM.2⟩⟩, hT⟩
+  ⟨⟨M, ⟨hM.isFiniteType, hM.kernel_isFiniteType⟩⟩, hT⟩
 
 /-- The underlying `𝒪_X`-module of `coherentSupportedInMk M`. -/
 @[simp]

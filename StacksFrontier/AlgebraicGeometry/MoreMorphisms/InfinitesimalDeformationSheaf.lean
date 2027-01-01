@@ -241,7 +241,7 @@ def compatibleLiftsRestrict (pX' : X' ⟶ S) (pY' : Y' ⟶ S) (a : X ⟶ Y)
     (A : (modulePullback a.toLRSHom.toShHom).obj (immersionConormalSheaf j) ⟶
       immersionConormalSheaf i) {V V' : X'.Opens} (hV : V' ≤ V) :
     compatibleLifts pX' pY' a A V ⟶ compatibleLifts pX' pY' a A V' :=
-  TypeCat.ofHom fun c ↦ ⟨X'.homOfLE hV ≫ c.1, c.2.restrict hV⟩
+  TypeCat.ofHom fun c ↦ ⟨X'.homOfLE hV ≫ c.val, c.property.restrict hV⟩
 
 /-- The underlying morphism of a restricted compatible lift is the composite of the inclusion
 `V' ⟶ V` with the lift. -/
@@ -249,7 +249,7 @@ theorem compatibleLiftsRestrict_coe (pX' : X' ⟶ S) (pY' : Y' ⟶ S) (a : X ⟶
     (A : (modulePullback a.toLRSHom.toShHom).obj (immersionConormalSheaf j) ⟶
       immersionConormalSheaf i) {V V' : X'.Opens} (hV : V' ≤ V)
     (c : compatibleLifts pX' pY' a A V) :
-    (compatibleLiftsRestrict pX' pY' a A hV c).1 = X'.homOfLE hV ≫ c.1 := rfl
+    (compatibleLiftsRestrict pX' pY' a A hV c).val = X'.homOfLE hV ≫ c.val := rfl
 
 /-- **The presheaf of compatible lifts.** The rule assigning to an open `V` of `X'` the set of
 morphisms `V ⟶ Y'` over `S` restricting to `a` on `i⁻¹V` and inducing the restriction of `A`
@@ -264,11 +264,11 @@ def compatibleLiftsPresheaf (pX' : X' ⟶ S) (pY' : Y' ⟶ S) (a : X ⟶ Y)
   map_id V := by
     ext c
     exact Subtype.ext
-      ((congrArg (fun z ↦ z ≫ c.1) (Scheme.homOfLE_rfl X' V.unop)).trans (Category.id_comp c.1))
+      ((congrArg (fun z ↦ z ≫ c.val) (Scheme.homOfLE_rfl X' V.unop)).trans (Category.id_comp c.val))
   map_comp f g := by
     ext c
     exact Subtype.ext
-      ((congrArg (fun z ↦ z ≫ c.1)
+      ((congrArg (fun z ↦ z ≫ c.val)
         (Scheme.homOfLE_homOfLE X' g.unop.le f.unop.le).symm).trans (Category.assoc _ _ _))
 
 end Stacks.Thickenings

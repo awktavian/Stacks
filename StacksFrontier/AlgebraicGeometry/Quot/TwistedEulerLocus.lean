@@ -51,10 +51,10 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {D : Coheren
 closed**, given that each twisted Euler characteristic `t ↦ χ(X_t, 𝓕_t ⊗ L_t^{⊗ n})` is locally
 constant and that `n ↦ χ(X_t, 𝓕_t ⊗ L_t^{⊗ n})` is a polynomial of degree at most `δ t` for a
 locally bounded `δ`. -/
-theorem isClopen_setOf_twistedEuler_eq (L : Modules.{u, u} B S hS D.X.1 D.X.2)
-    [Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.1)
+theorem isClopen_setOf_twistedEuler_eq (L : Modules.{u, u} B S hS D.X.obj D.X.property)
+    [Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS D.X.1 D.X.2).O)).property L]
+        (smallEtaleRingedSite B S hS D.X.obj D.X.property).O)).property L]
     (A : CoherentObject D)
     (hlc : ∀ n, IsLocallyConstant fun t : A.testScheme => twistedEuler L A t n)
     {δ : A.testScheme → ℕ} (hpoly : ∀ t, IsPolynomialOfDegreeLE (twistedEuler L A t) (δ t))

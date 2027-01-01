@@ -84,8 +84,6 @@ attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
 open Stacks.SheafOfModules.Tensor (ringSheaf)
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 -- As in `StacksFrontier/CategoryTheory/Sites/Cohomology/Acyclicity/TotallyAcyclicSections.lean`:
 -- stating `Functor.rightAcyclic` needs a `HasRightDerivedFunctor` instance, and the cheap one
 -- coming from `EnoughInjectives` is given precedence over the default route.
@@ -120,15 +118,20 @@ abbrev representedZariskiDirectImage :
 
 /-- `ε_*` is additive: on underlying presheaves it is restriction along the inclusion of the
 Zariski opens. -/
-instance additive_representedZariskiDirectImage :
+theorem additive_representedZariskiDirectImage :
     (SheafOfModules.pushforward.{u} (selfOpensStructureMap B S hS U)).Additive where
   map_add := rfl
 
+attribute [local instance] AlgebraicGeometry.Space.additive_representedZariskiDirectImage
+
 /-- `ε_*` is left exact: limits of sheaves of modules are computed on underlying presheaves,
 where `ε_*` is restriction along the inclusion of the Zariski opens. -/
-instance preservesFiniteLimits_representedZariskiDirectImage :
+theorem preservesFiniteLimits_representedZariskiDirectImage :
     PreservesFiniteLimits (SheafOfModules.pushforward.{u} (selfOpensStructureMap B S hS U)) :=
   Stacks.SheafOfModules.preservesFiniteLimits_pushforward _
+
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteLimits_representedZariskiDirectImage
 
 /-- The `𝒪_{h_U}`-modules have enough injectives, at the spelling
 `SheafOfModules (representedStructureRingSheaf B S hS U)` of

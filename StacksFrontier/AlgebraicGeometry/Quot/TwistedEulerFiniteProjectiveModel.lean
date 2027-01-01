@@ -38,6 +38,15 @@ closed condition, for every function `P : ℤ → ℤ`.
 * [Stacks Project, Tag 0DNF](https://stacks.math.columbia.edu/tag/0DNF)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.isInvertible_invertibleTensorPower
+attribute [local instance] AlgebraicGeometry.Space.pullbackModules_smallEtaleRingedToposHom_additive
+attribute [local instance] AlgebraicGeometry.Space.pullbackModules_smallEtale_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -46,35 +55,32 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {D : CoherentSituation B S hS}
 
 namespace CoherentObject
 
-variable (L : Modules.{u, u} B S hS D.X.1 D.X.2)
-  [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.1)
+variable (L : Modules.{u, u} B S hS D.X.obj D.X.property)
+  [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.obj)
     ((Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS D.X.1 D.X.2).O)).property L]
+      (smallEtaleRingedSite B S hS D.X.obj D.X.property).O)).property L]
 
 include hL in
 /-- The pullback `L_T^{⊗ n}` of `L^{⊗ n}` to `X_T` is invertible. -/
 theorem isInvertible_familyTwist (A : CoherentObject D) (n : ℤ) :
-    Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS (D.space A.T).1)
+    Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS (D.space A.T).obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS (D.space A.T).1 (D.space A.T).2).O)).property
+        (smallEtaleRingedSite B S hS (D.space A.T).obj (D.space A.T).property).O)).property
       ((modulePullback B S hS (baseChangeProjection D.f A.T)).obj
-        (invertibleTensorPower B S hS D.X.1 D.X.2 L n)) :=
+        (invertibleTensorPower B S hS D.X.obj D.X.property L n)) :=
   isInvertible_modulePullback B S hS _ _
 
 include hL in
 /-- The pullback `L_T^{⊗ n}` is étale locally trivial. -/
 theorem isLocallyTrivialOnSite_familyTwist (A : CoherentObject D) (n : ℤ) :
     Stacks.SheafOfModules.TensorLocalProperties.IsLocallyTrivialOnSite
-      (structureSheaf B S hS (D.space A.T).1 (D.space A.T).2)
+      (structureSheaf B S hS (D.space A.T).obj (D.space A.T).property)
       ((modulePullback B S hS (baseChangeProjection D.f A.T)).obj
-        (invertibleTensorPower B S hS D.X.1 D.X.2 L n)) :=
+        (invertibleTensorPower B S hS D.X.obj D.X.property L n)) :=
   isLocallyTrivialOnSite_of_isInvertible (D.space A.T) _
     (Stacks.SheafOfModules.IsInvertible.toAlgebraicGeometry _ _ _ (isInvertible_familyTwist L A n))
 
@@ -84,7 +90,7 @@ theorem isQuasicoherentOnSite_familyTwistedModule (A : CoherentObject D) (n : �
     (familyTwistedModule L A n).IsQuasicoherentOnSite :=
   open Stacks.SheafOfModules.TensorLocalProperties in
   (isQuasicoherentOnSite_tensor_iff_of_isLocallyTrivialOnSite
-    (structureSheaf B S hS (D.space A.T).1 (D.space A.T).2) A.F _
+    (structureSheaf B S hS (D.space A.T).obj (D.space A.T).property) A.F _
     (isLocallyTrivialOnSite_familyTwist L A n)).2 A.quasicoherent
 
 include hL in
@@ -94,13 +100,13 @@ theorem isFinitePresentation_familyTwistedModule (A : CoherentObject D) (n : ℤ
   SheafOfModules.isFinitePresentation_of_isFinitePresentationOnSite' _
     (open Stacks.SheafOfModules.TensorLocalProperties in
       (isFinitePresentationOnSite_tensor_iff_of_isLocallyTrivialOnSite
-        (structureSheaf B S hS (D.space A.T).1 (D.space A.T).2) A.F _
+        (structureSheaf B S hS (D.space A.T).obj (D.space A.T).property) A.F _
         (isLocallyTrivialOnSite_familyTwist L A n)).2 A.finitePresentation)
 
 include hL in
 /-- The twisted module `𝓕 ⊗ L_T^{⊗ n}` is flat over `T`. -/
 theorem isFlatOver_familyTwistedModule (A : CoherentObject D) (n : ℤ) :
-    IsFlatOver B S hS (D.space A.T).2 (D.projection A.T).hom (familyTwistedModule L A n) :=
+    IsFlatOver B S hS (D.space A.T).property (D.projection A.T).hom (familyTwistedModule L A n) :=
   (isFlatOver_tensor_invertible_iff B S hS (D.space A.T) (D.projection A.T) A.F _
     (isInvertible_familyTwist L A n) A.quasicoherent
     (isQuasicoherentOnSite_familyTwistedModule L A n)).2 A.flat
@@ -108,13 +114,14 @@ theorem isFlatOver_familyTwistedModule (A : CoherentObject D) (n : ℤ) :
 include hL in
 /-- The twisted module `𝓕 ⊗ L_T^{⊗ n}` has support proper over `T`: it has the support of `𝓕`. -/
 theorem hasProperSupport_familyTwistedModule (A : CoherentObject D) (n : ℤ) :
-    HasProperSupport B S hS (D.space A.T).2 ((schemeSpaceFunctor B S hS).obj A.T.left).2
+    HasProperSupport B S hS (D.space A.T).property ((schemeSpaceFunctor B S hS).obj
+        A.T.left).property
       (D.projection A.T).hom
       (isLocallyOfFiniteType_of_isLocallyOfFinitePresentation B S hS
         (D.isFinitePresentation_projection A.T).1)
       ((SheafOfModules.toSheaf _).obj (familyTwistedModule L A n)) := by
   obtain ⟨hp, hU, hprop⟩ := A.properSupport
-  exact hasProperSupport_congr_support (D.space A.T).2 _ _ _
+  exact hasProperSupport_congr_support (D.space A.T).property _ _ _
     (supportOfSheaf_tensor_invertible B S hS (D.space A.T) A.F _
       (isInvertible_familyTwist L A n)).symm ⟨hU, hprop⟩
 
@@ -151,10 +158,11 @@ namespace CoherentSituation
 /-- **`Coh^{P, L}_{X/B}` is cut out by an open and closed condition** (Stacks 0A1Q): for every
 function `P : ℤ → ℤ`, the condition `χ(X_t, 𝓕_t ⊗ L_t^{⊗ n}) = P(n)` for all `n` and all points
 `t` of the test scheme is open and closed on `Coh_{X/B}`. -/
-theorem isOpenAndClosedCondition_hasHilbertPolynomial (L : Modules.{u, u} B S hS D.X.1 D.X.2)
-    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.1)
+theorem isOpenAndClosedCondition_hasHilbertPolynomial (L : Modules.{u, u} B S hS D.X.obj
+    D.X.property)
+    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS D.X.1 D.X.2).O)).property L]
+        (smallEtaleRingedSite B S hS D.X.obj D.X.property).O)).property L]
     (P : ℤ → ℤ) :
     IsOpenAndClosedCondition D (CoherentObject.HasHilbertPolynomial L P) :=
   isOpenAndClosedCondition_hasHilbertPolynomial_of_model L

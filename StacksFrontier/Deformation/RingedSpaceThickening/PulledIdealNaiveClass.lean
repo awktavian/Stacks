@@ -120,8 +120,8 @@ theorem trivialConormalSequence_f_conormalClass (U : (Opens Y)ᵒᵖ)
         (Stacks.Sites.Conormal.conormalClass.{u, u, u, u} (Opens.grothendieckTopology Y) A A B
           (𝟙 A) a U r) =
       CategoryTheory.Sheaf.naiveConormalClass.{u, u, u} (Opens.grothendieckTopology Y) a U
-        (CategoryTheory.Sheaf.coefficientRelation.{u, u, u} (Opens.grothendieckTopology Y) a U r.1
-          r.2) := by
+        (CategoryTheory.Sheaf.coefficientRelation.{u, u, u} (Opens.grothendieckTopology Y) a U r.val
+          r.property) := by
   have hmid := Stacks.Sites.Conormal.conormalSheafMapOfFac_conormalClass.{u, u, u, u}
     (Opens.grothendieckTopology Y) A B A
     (Stacks.Sites.FreeAlgebra.freeAlgebraSheaf (Opens.grothendieckTopology Y) A

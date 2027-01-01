@@ -52,7 +52,7 @@ def baseIdealPushforwardInclApp (V : (Opens S'.carrier)ᵒᵖ) :
     ((modulePushforward t).obj (baseIdealModule ht)).val.obj V ⟶
       (SheafOfModules.unit (structureSheafRing S')).val.obj V :=
   ConcreteCategory.ofHom
-    { toFun := fun m => ((baseIdealSectionsEquiv ht V.unop).symm m).1
+    { toFun := fun m => ((baseIdealSectionsEquiv ht V.unop).symm m).val
       map_add' := fun m m' => by
         let e := baseIdealSectionsEquiv ht V.unop
         have h := (baseIdealSectionsEquiv_add ht V.unop (e.symm m) (e.symm m')).trans
@@ -67,15 +67,15 @@ def baseIdealPushforwardInclApp (V : (Opens S'.carrier)ᵒᵖ) :
 /-- `baseIdealPushforwardInclApp` on a section. -/
 theorem baseIdealPushforwardInclApp_apply (V : (Opens S'.carrier)ᵒᵖ)
     (m : ((modulePushforward t).obj (baseIdealModule ht)).val.obj V) :
-    baseIdealPushforwardInclApp ht V m = ((baseIdealSectionsEquiv ht V.unop).symm m).1 :=
+    baseIdealPushforwardInclApp ht V m = ((baseIdealSectionsEquiv ht V.unop).symm m).val :=
   rfl
 
 /-- The inverse of `baseIdealSectionsEquiv` commutes with restriction. -/
 theorem baseIdealSectionsEquiv_symm_map {V W : Opens S'.carrier} (h : W ≤ V)
     (m : (baseIdealModule ht).val.obj (op ((Opens.map t.hom.base).obj V))) :
     ((baseIdealSectionsEquiv ht W).symm
-      ((baseIdealModule ht).val.map ((Opens.map t.hom.base).map (homOfLE h)).op m)).1 =
-      S'.presheaf.map (homOfLE h).op ((baseIdealSectionsEquiv ht V).symm m).1 := by
+      ((baseIdealModule ht).val.map ((Opens.map t.hom.base).map (homOfLE h)).op m)).val =
+      S'.presheaf.map (homOfLE h).op ((baseIdealSectionsEquiv ht V).symm m).val := by
   obtain ⟨x, rfl⟩ := (baseIdealSectionsEquiv ht V).surjective m
   rw [Equiv.symm_apply_apply, ← baseIdealSectionsEquiv_map, Equiv.symm_apply_apply]
 
@@ -92,14 +92,14 @@ def baseIdealPushforwardIncl :
 /-- The inclusion `t_*𝒥 ⟶ 𝒪_{S'}` on sections. -/
 theorem baseIdealPushforwardIncl_app (V : (Opens S'.carrier)ᵒᵖ)
     (m : ((modulePushforward t).obj (baseIdealModule ht)).val.obj V) :
-    (baseIdealPushforwardIncl ht).val.app V m = ((baseIdealSectionsEquiv ht V.unop).symm m).1 :=
+    (baseIdealPushforwardIncl ht).val.app V m = ((baseIdealSectionsEquiv ht V.unop).symm m).val :=
   rfl
 
 /-- The inclusion `t_*𝒥 ⟶ 𝒪_{S'}` is killed by `t^♯`. -/
 theorem baseIdealPushforwardIncl_comp :
     baseIdealPushforwardIncl ht ≫ structureSheafModuleHom t = 0 := by
   ext V m
-  exact ((baseIdealSectionsEquiv ht V.unop).symm m).2
+  exact ((baseIdealSectionsEquiv ht V.unop).symm m).property
 
 section Lift
 
@@ -150,7 +150,7 @@ def isLimitBaseIdealKernelFork :
     (fun {_} k hk => baseIdealLift ht k hk)
     (fun {_} k hk => by
       ext V w
-      change ((baseIdealSectionsEquiv ht V.unop).symm (baseIdealSectionsEquiv ht V.unop _)).1 = _
+      change ((baseIdealSectionsEquiv ht V.unop).symm (baseIdealSectionsEquiv ht V.unop _)).val = _
       rw [Equiv.symm_apply_apply])
     (fun {_} k hk m hm => by
       ext V w

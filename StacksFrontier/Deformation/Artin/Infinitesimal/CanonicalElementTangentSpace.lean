@@ -210,7 +210,7 @@ public theorem map_coeffMulLeft_algebraMap (T : TangentFunctorData A B S hS toS 
   have h : coeffMulLeft hR (algebraMap A R a) =
       a • 𝟙 (⟨ModuleCat.of A R, hR⟩ : SiteModule A B) := by
     ext w
-    show algebraMap A R a * w = a • w
+    change algebraMap A R a * w = a • w
     rw [Algebra.smul_def]
   rw [h]
   simp
@@ -294,11 +294,11 @@ public theorem coeffCompareProd_smul (a : A)
       ⟨ModuleCat.of A k, hk⟩).obj : Type u)) :
     coeffCompareProd A k B hA hk hAk hkk (a • m) =
       algebraMap A k a • coeffCompareProd A k B hA hk hAk hkk m := by
-  show a • m = algebraMap A k a • m
+  change a • m = algebraMap A k a • m
   refine Prod.ext ?_ ?_
-  · show a • m.1 = algebraMap A k a • m.1
+  · change a • m.1 = algebraMap A k a • m.1
     rw [Algebra.smul_def, smul_eq_mul]
-  · show a • m.2 = algebraMap A k a • m.2
+  · change a • m.2 = algebraMap A k a • m.2
     rw [Algebra.smul_def, smul_eq_mul]
 
 /-- The comparison `Deformation.Artin.coeffCompareProd` is bijective, being the identity. -/
@@ -435,11 +435,11 @@ public def residueTangentEquiv :
           (((Functor.chosenPullbacks p).pullbackFunctor
             (algebraOverMapOfRingHom (algebraMap A k) B S hS toS
               (Spec.map (CommRingCat.ofHom (algebraMap A k)) ≫ toS) hA hAk rfl)).obj
-                ⟨x, hx⟩).1
+                ⟨x, hx⟩).val
           (((Functor.chosenPullbacks p).pullbackFunctor
             (algebraOverMapOfRingHom (algebraMap A k) B S hS toS
               (Spec.map (CommRingCat.ofHom (algebraMap A k)) ≫ toS) hA hAk rfl)).obj
-                ⟨x, hx⟩).2
+                ⟨x, hx⟩).property
           hp hRS).functor.obj
         (⟨ModuleCat.of k k, hkk⟩ : SiteModule k B) : Type max (u + 1) v w) :=
   letI : p.IsFibered := hp.isFibered
@@ -468,11 +468,11 @@ public theorem liftEquiv_residueTangentEquiv
           (((Functor.chosenPullbacks p).pullbackFunctor
             (algebraOverMapOfRingHom (algebraMap A k) B S hS toS
               (Spec.map (CommRingCat.ofHom (algebraMap A k)) ≫ toS) hA hAk rfl)).obj
-                ⟨x, hx⟩).1
+                ⟨x, hx⟩).val
           (((Functor.chosenPullbacks p).pullbackFunctor
             (algebraOverMapOfRingHom (algebraMap A k) B S hS toS
               (Spec.map (CommRingCat.ofHom (algebraMap A k)) ≫ toS) hA hAk rfl)).obj
-                ⟨x, hx⟩).2
+                ⟨x, hx⟩).property
           hp hRS).liftEquiv (⟨ModuleCat.of k k, hkk⟩ : SiteModule k B)
         (residueTangentEquiv A k B S hS toS hA p x hx hp hRS hk hAk hkk z) =
       canonicalFieldBaseChangeEquiv A k B S hS toS hA p x hx hp hRS hk hAk hkk
@@ -511,10 +511,10 @@ public def canonicalTangentMapRestrict (θ : Ω[A⁄Λ] →ₗ[A] k) :
     ((tangentFunctor k B S hS (Spec.map (CommRingCat.ofHom (algebraMap A k)) ≫ toS) hAk p
         (((Functor.chosenPullbacks p).pullbackFunctor
           (algebraOverMapOfRingHom (algebraMap A k) B S hS toS
-            (Spec.map (CommRingCat.ofHom (algebraMap A k)) ≫ toS) hA hAk rfl)).obj ⟨x, hx⟩).1
+            (Spec.map (CommRingCat.ofHom (algebraMap A k)) ≫ toS) hA hAk rfl)).obj ⟨x, hx⟩).val
         (((Functor.chosenPullbacks p).pullbackFunctor
           (algebraOverMapOfRingHom (algebraMap A k) B S hS toS
-            (Spec.map (CommRingCat.ofHom (algebraMap A k)) ≫ toS) hA hAk rfl)).obj ⟨x, hx⟩).2
+            (Spec.map (CommRingCat.ofHom (algebraMap A k)) ≫ toS) hA hAk rfl)).obj ⟨x, hx⟩).property
         hp hRS).functor.obj
       (⟨ModuleCat.of k k, hkk⟩ : SiteModule k B) : Type max (u + 1) v w) :=
   residueTangentEquiv A k B S hS toS hA p x hx hp hRS hk hAk hkk

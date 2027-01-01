@@ -54,52 +54,52 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- The comparison of **Stacks 0732** is natural, on sections. -/
 theorem globalSectionsPushforwardIsoSite_hom_app_naturality_apply {Z W : AlgebraicSpaces B S hS}
-    (k : Z ⟶ W) {M N : Modules.{u, u} B S hS Z.1 Z.2} (φ : M ⟶ N)
+    (k : Z ⟶ W) {M N : Modules.{u, u} B S hS Z.obj Z.property} (φ : M ⟶ N)
     (s : (globalSectionsFunctor.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS W.1 W.2).O)).obj
+      (ringSheaf (smallEtaleRingedSite B S hS W.obj W.property).O)).obj
         ((modulePushforward B S hS k).obj M)) :
     ((globalSectionsPushforwardIsoSite B S hS k).hom.app N).hom
         (((globalSectionsFunctor.{u + 1, u, u, u}
-          (ringSheaf (smallEtaleRingedSite B S hS W.1 W.2).O)).map
+          (ringSheaf (smallEtaleRingedSite B S hS W.obj W.property).O)).map
             ((modulePushforward B S hS k).map φ)).hom s) =
       ((globalSectionsFunctor.{u + 1, u, u, u}
-          (ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O)).map φ).hom
+          (ringSheaf (smallEtaleRingedSite B S hS Z.obj Z.property).O)).map φ).hom
         (((globalSectionsPushforwardIsoSite B S hS k).hom.app M).hom s) :=
   congrArg (fun m ↦ m.hom s) ((globalSectionsPushforwardIsoSite B S hS k).hom.naturality φ)
 
 /-- The inverse image of global sections is the unit on global sections followed by
 **Stacks 0732**. -/
 theorem globalSectionsPullbackMap_apply {Z W : AlgebraicSpaces B S hS} (k : Z ⟶ W)
-    (N : Modules.{u, u} B S hS W.1 W.2)
+    (N : Modules.{u, u} B S hS W.obj W.property)
     (s : (globalSectionsFunctor.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS W.1 W.2).O)).obj N) :
+      (ringSheaf (smallEtaleRingedSite B S hS W.obj W.property).O)).obj N) :
     (globalSectionsPullbackMap B S hS k N).hom s =
       ((globalSectionsPushforwardIsoSite B S hS k).hom.app ((modulePullback B S hS k).obj N)).hom
         (((globalSectionsFunctor.{u + 1, u, u, u}
-          (ringSheaf (smallEtaleRingedSite B S hS W.1 W.2).O)).map
+          (ringSheaf (smallEtaleRingedSite B S hS W.obj W.property).O)).map
             ((modulePullbackAdjunction B S hS k).unit.app N)).hom s) :=
   rfl
 
 /-- `Γ` of a composite, evaluated on a section, is the composite of the two maps on sections. -/
 theorem globalSectionsFunctor_map_comp_apply {Z : AlgebraicSpaces B S hS}
-    {M₁ M₂ M₃ : Modules.{u, u} B S hS Z.1 Z.2} (a : M₁ ⟶ M₂) (b : M₂ ⟶ M₃)
+    {M₁ M₂ M₃ : Modules.{u, u} B S hS Z.obj Z.property} (a : M₁ ⟶ M₂) (b : M₂ ⟶ M₃)
     (s : (globalSectionsFunctor.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O)).obj M₁) :
+      (ringSheaf (smallEtaleRingedSite B S hS Z.obj Z.property).O)).obj M₁) :
     ((globalSectionsFunctor.{u + 1, u, u, u}
-        (ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O)).map (a ≫ b)).hom s =
+        (ringSheaf (smallEtaleRingedSite B S hS Z.obj Z.property).O)).map (a ≫ b)).hom s =
       ((globalSectionsFunctor.{u + 1, u, u, u}
-        (ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O)).map b).hom
+        (ringSheaf (smallEtaleRingedSite B S hS Z.obj Z.property).O)).map b).hom
         (((globalSectionsFunctor.{u + 1, u, u, u}
-          (ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O)).map a).hom s) :=
+          (ringSheaf (smallEtaleRingedSite B S hS Z.obj Z.property).O)).map a).hom s) :=
   congrArg (fun m ↦ m.hom s) ((globalSectionsFunctor.{u + 1, u, u, u}
-    (ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O)).map_comp a b)
+    (ringSheaf (smallEtaleRingedSite B S hS Z.obj Z.property).O)).map_comp a b)
 
 /-- **The mate identity for the degree-zero base change map, followed by a morphism.**  For a
 morphism `ψ : (g')^*𝓚 ⟶ 𝓛`, the unit of `g^* ⊣ g_*` at `f_*𝓚` followed by `g_*` of the base change
 map and of `f'_*ψ` is `f_*` of the unit of `(g')^* ⊣ g'_*` and of `g'_*ψ`, followed by the
 comparison of the two composite direct images around the square. -/
 theorem unit_comp_map_mate_comp_map (comm : g' ≫ f = f' ≫ g)
-    (K : Modules.{u, u} B S hS X.1 X.2) {L : Modules.{u, u} B S hS X'.1 X'.2}
+    (K : Modules.{u, u} B S hS X.obj X.property) {L : Modules.{u, u} B S hS X'.obj X'.property}
     (ψ : (modulePullback B S hS g').obj K ⟶ L) :
     (modulePullbackAdjunction B S hS g).unit.app ((modulePushforward B S hS f).obj K) ≫
       (modulePushforward B S hS g).map ((Stacks.Cohomology.BaseChange.mate

@@ -147,7 +147,7 @@ theorem isFiniteType_rightDerived_of_forall_topologicalKrullDim_fiber_le_of_affi
           (((Scheme.Modules.pushforward g).rightDerived d).obj G).IsFiniteType) :
     (((Scheme.Modules.pushforward f).rightDerived d).obj F).IsFiniteType := by
   refine isFiniteType_rightDerived_of_forall_isAffineOpen f F d fun V => ?_
-  exact haff _ _ (f ∣_ (V : Y.Opens)) inferInstance V.2
+  exact haff _ _ (f ∣_ (V : Y.Opens)) inferInstance V.property
     (topologicalKrullDim_fiber_morphismRestrict_le f (V : Y.Opens) d (fun y _ => hdim y))
     _ (Scheme.Modules.isQuasicoherent_restrictFunctor (f ⁻¹ᵁ (V : Y.Opens)).ι F)
     (isFiniteType_restrict (f ⁻¹ᵁ (V : Y.Opens)).ι F)

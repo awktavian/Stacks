@@ -75,7 +75,7 @@ theorem range_isoHom_comp {F F' G : 𝒞ᵒᵖ ⥤ Type v₀} (e : F' ≅ F) (g 
     exact ⟨e.hom.app V y, rfl⟩
   · rintro ⟨y, rfl⟩
     refine ⟨e.inv.app V y, ?_⟩
-    show (e.inv ≫ e.hom ≫ g).app V y = g.app V y
+    change (e.inv ≫ e.hom ≫ g).app V y = g.app V y
     rw [Iso.inv_hom_id_assoc]
 
 /-- **The range of the first projection of a pullback of presheaves of sets** is the inverse
@@ -86,7 +86,7 @@ theorem range_pullback_fst {F G H : 𝒞ᵒᵖ ⥤ Type v₀} (b : F ⟶ H) (m :
   constructor
   · rintro ⟨z, rfl⟩
     refine ⟨(pullback.snd b m).app V z, ?_⟩
-    show ((pullback.snd b m) ≫ m).app V z = ((pullback.fst b m) ≫ b).app V z
+    change ((pullback.snd b m) ≫ m).app V z = ((pullback.fst b m) ≫ b).app V z
     rw [pullback.condition]
   · rintro ⟨w, hw⟩
     let z₀ : pullback (b.app V) (m.app V) :=
@@ -109,17 +109,17 @@ theorem smallEtalePostcomp_obj_idChart {Y : AlgebraicSpaces B S hS} (V : SmallEt
       (idChart B S hS V.obj.left) = V := by
   apply ObjectProperty.FullSubcategory.ext
   refine Eq.trans ?_ (CostructuredArrow.eq_mk V.obj).symm
-  show CostructuredArrow.mk (𝟙 (yoneda.obj V.obj.left) ≫ V.obj.hom) =
+  change CostructuredArrow.mk (𝟙 (yoneda.obj V.obj.left) ≫ V.obj.hom) =
     CostructuredArrow.mk V.obj.hom
   rw [Category.id_comp]
 
 /-- If the inverse image of a closed subspace `Z ⊆ Y` along an étale chart `V ⟶ Y` is a
 first-order thickening of `V`, then the defining ideal of `Z` at `V` has square zero. -/
 theorem definingIdealAt_sq_eq_bot_of_isFirstOrderThickening_preimage
-    {Y : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS Y.1) (V : SmallEtale B S hS Y.obj)
+    {Y : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS Y.obj) (V : SmallEtale B S hS Y.obj)
     (h : IsFirstOrderThickening B S hS
       ⟨yoneda.obj V.obj.left, isAlgebraicSpace_yoneda B S hS V.obj.left⟩
-      (Z.1.preimage V.obj.hom)) :
+      (Z.val.preimage V.obj.hom)) :
     definingIdealAt B S hS Y Z (op V) ^ (1 + 1) = ⊥ := by
   obtain ⟨_, hsq⟩ := h
   have key := definingIdealAt_preimage_eq_definingIdealAt_postcomp B S hS
@@ -142,17 +142,20 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- The structural morphism of the lower-shriek extension of an algebraic space `T` over `U` and
 the structural morphism of Stacks 04SG have the same image. -/
 theorem range_relocalizeToYoneda_eq_range_algebraicSpaceMap (U : BigFppfOver B S hS)
-    (T : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-    (hT : IsAlgebraicSpace B U.left.1 U.left.2 T) :
+    (T : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+    (hT : IsAlgebraicSpace B U.left.obj U.left.property T) :
     Subfunctor.range (OverShriek.relocalizeToYoneda U.hom T) =
       Subfunctor.range (algebraicSpaceMap B S hS U
-        ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨T, hT⟩)).hom := by
-  let ι := (spacesOverSmallerBaseFunctorForgetIso B U.left.1 S U.left.2 hS U.hom).app ⟨T, hT⟩
+        ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
+            ⟨T, hT⟩)).hom := by
+  let ι :=
+    (spacesOverSmallerBaseFunctorForgetIso B U.left.obj S U.left.property hS U.hom).app ⟨T, hT⟩
   have h : OverShriek.relocalizeToYoneda U.hom T =
       ι.inv ≫ (algebraicSpaceMap B S hS U
-        ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨T, hT⟩)).hom := by
+        ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
+            ⟨T, hT⟩)).hom := by
     ext W s
-    exact (spacesOverSmallerBaseFunctor_hom_app_forgetIso_inv_app B U.left.1 S U.left.2 hS
+    exact (spacesOverSmallerBaseFunctor_hom_app_forgetIso_inv_app B U.left.obj S U.left.property hS
       U.hom ⟨T, hT⟩ W s).symm
   rw [h]
   exact Subfunctor.range_isoHom_comp ι.symm _
@@ -218,7 +221,7 @@ theorem isFirstOrderThickening_preimage_range_of_representingMap_eq
       Subfunctor.range (OverShriek.relocalizeToYoneda U.hom T) := by
     have hw : a.hom.left ≫ (ObjectProperty.homMk (OverShriek.relocalizeToYoneda U.hom T) :
         (⟨(OverShriek.relocalizePresheafFunctor U.hom).obj T,
-            isAlgebraicSpace_viewOver B U.left.1 S U.left.2 hS U.hom T hT⟩ :
+            isAlgebraicSpace_viewOver B U.left.obj S U.left.property hS U.hom T hT⟩ :
           AlgebraicSpaces B S hS) ⟶
         (⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩ : AlgebraicSpaces B S hS)) =
         ObjectProperty.homMk _ := (Arrow.w a.hom).trans (Category.comp_id _)

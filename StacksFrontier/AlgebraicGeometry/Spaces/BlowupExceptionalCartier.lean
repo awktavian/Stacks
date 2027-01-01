@@ -136,14 +136,14 @@ theorem isEffectiveCartierDivisor_exceptionalDivisor_blowUpAlong :
       (reesChartSituation (centreIdeal Z)
         (isCartesianOnAffineCharts_centreIdeal Z) P).relativeProjToBase := rfl
   have hker : ((BigFppfOver.toScheme B S hS).map
-        ((exceptionalDivisor Z P hcU hcR heq).2.2.rep.snd d.chart)).ker =
-      ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd (d.chart ≫ d.toBase))).ker :=
+        ((exceptionalDivisor Z P hcU hcR heq).property.2.rep.snd d.chart)).ker =
+      ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd (d.chart ≫ d.toBase))).ker :=
     schemeKer_snd_preimage B S hS (blowUpAlongHom Z P hcU hcR heq) Z
       ⟨CostructuredArrow.mk d.chart, hchartE⟩
   rw [d.chart_comp_toBase, schemeKer_snd_comp B S hS Z d.presentation.toSpace d.projChartHom,
     hproj] at hker
   have hchartIdeal :
-      ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd d.presentation.toSpace)).ker =
+      ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd d.presentation.toSpace)).ker =
       reesChartIdeal (centreIdeal Z) (isCartesianOnAffineCharts_centreIdeal Z) P :=
     ker_rep_snd_eq_idealSheafDataOfChart B S hS X Z (presentationChart P)
   rw [hchartIdeal] at hker

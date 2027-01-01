@@ -52,8 +52,8 @@ theorem bijective_totalQuotientSheaf_map_top {V : Y.Opens} (hV : Nonempty V) :
     (le_of_eq (weaklyAssociatedPointsOfScheme_eq_genericPoints Y))
     (fun U _ => Stacks.Divisors.finite_irreducibleComponents_opens Y U)
     (fun η => by
-      have hη : η.1 = genericPoint Y := by
-        simpa only [genericPoints_eq_singleton, Set.mem_singleton_iff] using η.2
+      have hη : η.val = genericPoint Y := by
+        simpa only [genericPoints_eq_singleton, Set.mem_singleton_iff] using η.property
       rw [hη]
       exact ((genericPoint_spec Y).mem_open_set_iff V.isOpen).mpr (by simpa using hV))
 
@@ -63,7 +63,7 @@ theorem bijective_totalQuotientSheaf_map_of_nonempty {U V : Y.Opens} (h : V ≤ 
     (hV : Nonempty V) :
     Function.Bijective (Y.totalQuotientSheaf.presheaf.map (homOfLE h).op).hom := by
   obtain ⟨v⟩ := hV
-  have hU : Nonempty U := ⟨⟨v.1, h v.2⟩⟩
+  have hU : Nonempty U := ⟨⟨v.val, h v.property⟩⟩
   have hbV := bijective_totalQuotientSheaf_map_top Y (V := V) ⟨v⟩
   have hbU := bijective_totalQuotientSheaf_map_top Y (V := U) hU
   have hcomp : ∀ x : Y.totalQuotientSheaf.presheaf.obj (op (⊤ : Y.Opens)),

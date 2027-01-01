@@ -201,7 +201,7 @@ theorem essSurjAffineEtalePullbackBounded_of_surjective (n : ℕ)
     have hdec := Etale.iff_flat_and_formallyUnramified.mp hp
     have : Flat p := hdec.1
     have : LocallyOfFinitePresentation p := hdec.2.2
-    have : UniversallyOpen p := universallyOpen_of_flat_of_locallyOfFinitePresentation p
+    have : UniversallyOpen p := UniversallyOpen.of_flat p
     exact p.isOpenMap
   obtain ⟨V, q, hq, e, he⟩ :
       ∃ (V : Scheme.{u}) (q : V ⟶ Y) (_ : Etale q) (e : pullback q f ≅ U),
@@ -233,10 +233,10 @@ theorem essSurjAffineEtalePullbackBounded_of_surjective (n : ℕ)
     -- the restriction of `p` to it is surjective onto `f ⁻¹ᵁ Y₁`
     have hsurjres : Surjective (p.resLE (f ⁻¹ᵁ Y₁) (A ⊓ p ⁻¹ᵁ (f ⁻¹ᵁ Y₁)) hA'le) := by
       refine ⟨fun y ↦ ?_⟩
-      obtain ⟨z, ⟨a, haA, haz⟩, hzy⟩ := hY₁le y.2
-      have hpa : p.base a = y.1 := hfhomeo.injective (by rw [haz]; exact hzy)
+      obtain ⟨z, ⟨a, haA, haz⟩, hzy⟩ := hY₁le y.property
+      have hpa : p.base a = y.val := hfhomeo.injective (by rw [haz]; exact hzy)
       have hmem : a ∈ A ⊓ p ⁻¹ᵁ (f ⁻¹ᵁ Y₁) :=
-        ⟨haA, show f.base (p.base a) ∈ Y₁ by rw [haz, hzy]; exact y.2⟩
+        ⟨haA, show f.base (p.base a) ∈ Y₁ by rw [haz, hzy]; exact y.property⟩
       exact ⟨⟨a, hmem⟩, Subtype.ext (by rw [Scheme.Hom.coe_resLE_apply]; exact hpa)⟩
     -- and still has its fibre degrees bounded by `n`
     have hdegres :

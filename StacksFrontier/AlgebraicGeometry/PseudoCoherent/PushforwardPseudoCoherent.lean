@@ -150,7 +150,7 @@ public theorem isDirectSummandOfFiniteFreeOver_of_isZero {A : OXMod.{u, u} X} (h
   ⟨0, ⟨⟨0, 0, by
     rw [Limits.zero_comp]
     exact ((IsZero.iff_id_eq_zero _).mp
-      ((SheafOfModules.overFunctor (structureSheafOfRings X) W).isZero_obj h)).symm⟩⟩⟩
+      ((SheafOfModules.overFunctor (structureSheafOfRings X) W).map_isZero h)).symm⟩⟩⟩
 
 /-- A strictly perfect complex of `𝒪_X`-modules vanishes in every degree above some integer,
 since only finitely many of its terms are nonzero.

@@ -379,9 +379,9 @@ attribute [local instance] CartesianMonoidalCategory.ofHasFiniteProducts
 /-- The Frobenius endomorphism of the Jacobian is a homomorphism. -/
 instance isMonHom_jacobianFrobenius :
     IsMonHom (jacobianFrobenius B hX hk f p hS n Ψ hΨ σ hσ) := by
-  haveI := preservesFiniteProducts_overPost_bigFppfInclusion B (Spec (.of k)) hk
-  letI := jacobianGrpObj B hX hk f σ hσ
-  haveI := isMonHom_twistedJacobianHom B hX hk f p hS n Ψ hΨ σ hσ
+  have := preservesFiniteProducts_overPost_bigFppfInclusion B (Spec (.of k)) hk
+  let := jacobianGrpObj B hX hk f σ hσ
+  have := isMonHom_twistedJacobianHom B hX hk f p hS n Ψ hΨ σ hσ
   exact Functor.map.instIsMonHom (F := Over.post (X := B.obj hk) B.inclusion)
     (f := twistedJacobianHom B hX hk f p hS n Ψ hΨ σ hσ)
 
@@ -437,10 +437,10 @@ theorem jacobianPointsAddEquiv_comp_jacobianFrobenius (hdim : topologicalKrullDi
     (x : 𝟙_ (Over (Spec (.of k))) ⟶ (jacobianGrp B hX hk f σ hσ).X) :
     (Stacks.GluePicard.picardModelAddEquiv X.toRingedSpace).symm
         (jacobianPointsAddEquiv B hX hk f σ hσ hdim
-          (Additive.ofMul (x ≫ jacobianFrobenius B hX hk f p hS n Ψ hΨ σ hσ))).1 =
+          (Additive.ofMul (x ≫ jacobianFrobenius B hX hk f p hS n Ψ hΨ σ hσ))).val =
       Stacks.Picard.schemePullbackClass Ψ
         ((Stacks.GluePicard.picardModelAddEquiv X.toRingedSpace).symm
-          (jacobianPointsAddEquiv B hX hk f σ hσ hdim (Additive.ofMul x)).1) := by
+          (jacobianPointsAddEquiv B hX hk f σ hσ hdim (Additive.ofMul x)).val) := by
   set T₀ := fieldObj B hk k hk
   set eT := picardAddEquivOfSubsingleton B hX hk f σ hσ (isIso_c_of_isCurve B hX hk f σ hσ) T₀
   set E := jacobianPointsAddEquiv B hX hk f σ hσ hdim
@@ -450,7 +450,7 @@ theorem jacobianPointsAddEquiv_comp_jacobianFrobenius (hdim : topologicalKrullDi
   set mK := Stacks.GluePicard.picardModelAddEquiv (baseChange B hX hk f T₀).toRingedSpace
   set fst₀ := pullback.fst (B.inclusion.map f) (B.inclusion.map T₀.hom)
   have hE2 : ∀ c, (E2 c : schemePicard _) = mK (Stacks.Picard.schemePullbackClass fst₀
-      (mX.symm c.1)) := fun c => rfl
+      (mX.symm c.val)) := fun c => rfl
   have hE1 : ∀ y : 𝟙_ (Over (Spec (.of k))) ⟶ (jacobianGrp B hX hk f σ hσ).X,
       (E1 (Additive.ofMul y) : schemePicard _) =
         mK (eT.symm (jacobianHomAddEquiv B hX hk f σ hσ T₀
@@ -497,7 +497,7 @@ theorem tangent_comp_jacobianFrobenius [IsAlgClosed k] (hn : 0 < n) [CharP k p]
     Spec.map (A.hom.residueFieldMap e) ≫ (Spec (.of k)).fromSpecResidueField (A.hom e)
   let πK : Spec (.of (DualNumber K)) ⟶ Spec (.of K) :=
     Spec.map (CommRingCat.ofHom (algebraMap K (DualNumber K)))
-  have hA : B.Contains A.left := (picardSchemeDegreeComponent B hX hk f σ hσ 0).left.2
+  have hA : B.Contains A.left := (picardSchemeDegreeComponent B hX hk f σ hσ 0).left.property
   have hK : B.Contains (Spec (.of K)) := BigFppfSite.residueField_spec_contains B hA e
   have : Module.Finite K (DualNumber K) := inferInstanceAs (Module.Finite K (K × K))
   have : LocallyOfFiniteType πK := by
@@ -571,20 +571,20 @@ theorem tangent_comp_jacobianFrobenius [IsAlgClosed k] (hn : 0 < n) [CharP k p]
   -- `Θ^*` of the point `v` is trivial
   set JE := jacobianHomAddEquiv B hX hk f σ hσ
   have hN := twistedPicardMap_eq_map_of_comp_absoluteFrobeniusPow B hX hk f p hS n Ψ hΨ σ hσ
-    (π ≫ j) he (JE T₁ (Additive.ofMul vh)).1
+    (π ≫ j) he (JE T₁ (Additive.ofMul vh)).val
   apply Additive.ofMul.injective
   apply (JE T₁).injective
   apply Subtype.ext
   change (JE T₁ (Additive.ofMul (vh ≫ (Over.post (X := B.obj hk) B.inclusion).map
-    (twistedJacobianHom B hX hk f p hS n Ψ hΨ σ hσ)))).1 = (JE T₁ (Additive.ofMul 1)).1
-  have hres : (picardFunctor B hX hk f).map (π ≫ j).op (JE T₁ (Additive.ofMul vh)).1 =
-      (JE T₁ (Additive.ofMul ((Over.post (X := B.obj hk) B.inclusion).map (π ≫ j) ≫ vh))).1 := by
+    (twistedJacobianHom B hX hk f p hS n Ψ hΨ σ hσ)))).val = (JE T₁ (Additive.ofMul 1)).val
+  have hres : (picardFunctor B hX hk f).map (π ≫ j).op (JE T₁ (Additive.ofMul vh)).val =
+      (JE T₁ (Additive.ofMul ((Over.post (X := B.obj hk) B.inclusion).map (π ≫ j) ≫ vh))).val := by
     rw [jacobianHomAddEquiv_comp B hX hk f σ hσ (π ≫ j) vh]
     rfl
   refine (jacobianHomAddEquiv_comp_jacobianFrobenius B hX hk f p hS n Ψ hΨ σ hσ T₁ vh).trans ?_
   refine hN.symm.trans ?_
   refine (NatTrans.naturality_apply (twistedPicardMap B hX hk f p hS n Ψ hΨ) (π ≫ j).op
-    (JE T₁ (Additive.ofMul vh)).1).symm.trans ?_
+    (JE T₁ (Additive.ofMul vh)).val).symm.trans ?_
   rw [hres, he1, ofMul_one, map_zero, ZeroMemClass.coe_zero,
     twistedPicardMap_zero B hX hk f p hS n Ψ hΨ σ hσ]
 

@@ -44,6 +44,9 @@ coefficients, fibre by fibre.
 * [Stacks Project, Tag 08VB](https://stacks.math.columbia.edu/tag/08VB)
 -/
 
+attribute [local instance]
+  Stacks.Sites.FibredCategory.FibredCategorySituation.isHomLift_pointSectionHom
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicTopology Simplicial
@@ -144,13 +147,19 @@ def modulePointEvaluationForgetIso :
     (fun _ => rfl)
 
 /-- `G ↦ (V ↦ G(A_{n,V}))` is additive. -/
-instance modulePointLevel_additive (n : SimplexCategory) :
+theorem modulePointLevel_additive (n : SimplexCategory) :
     (modulePointLevel s hA O n).Additive where
   map_add := rfl
 
+attribute [local instance]
+  Stacks.Sites.FibredCategory.FibredCategorySituation.modulePointLevel_additive
+
 /-- `G ↦ (V ↦ G(A_{•,V}))` is additive. -/
-instance modulePointEvaluation_additive : (modulePointEvaluation s hA O).Additive where
+theorem modulePointEvaluation_additive : (modulePointEvaluation s hA O).Additive where
   map_add := NatTrans.ext (funext fun n => (modulePointLevel s hA O n.unop).map_add)
+
+attribute [local instance]
+  Stacks.Sites.FibredCategory.FibredCategorySituation.modulePointEvaluation_additive
 
 /-- **The complex of presheaves of `O`-modules `V ↦ G(A_{•,V})`**: the Moore complex of
 `modulePointEvaluation`. -/

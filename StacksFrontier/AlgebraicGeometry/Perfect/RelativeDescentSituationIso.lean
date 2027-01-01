@@ -64,9 +64,11 @@ theorem isPerfectRelativeTo_iso_over_iff {X X' S : Scheme.{u}} (f : X ⟶ S) (f'
     [Flat f] [LocallyOfFinitePresentation f] [Flat f'] [LocallyOfFinitePresentation f']
     [CompactSpace X'.carrier] (ρ : X' ≅ X) (hρ : ρ.hom ≫ f = f')
     (E : DerivedCategory (OXMod.{u, u} X.toRingedSpace)) :
-    f'.IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _)
+    f'.IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+        (RingedSpace.inverseImage S.toRingedSpace f'.base))
         ((derivedPullback ρ.hom.toLRSHom.toShHom).obj E) ↔
-      f.IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _) E :=
+      f.IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+          (RingedSpace.inverseImage S.toRingedSpace f.base)) E :=
   isPerfectRelativeTo_arrowIso_iff f' f
     (Arrow.isoMk (Scheme.forgetToRingedSpace.mapIso ρ) (Iso.refl _) (by
       simp only [Arrow.mk_hom, Functor.mapIso_hom, Iso.refl_hom, Category.comp_id]
@@ -175,7 +177,7 @@ the limit, compatible with the transition and comparison maps. -/
 theorem homDescent_of_iso_left
     {K₀ K₀' L₀ : DerivedCategory (SheafOfModules.{u} (structureSheafRing D.X₀.left.toRingedSpace))}
     (e : K₀ ≅ K₀') (hd : D.HomDescent K₀ L₀) : D.HomDescent K₀' L₀ :=
-  (descent_transfer (fun i j : D.LaterIndex => i.1 ≤ j.1)
+  (descent_transfer (fun i j : D.LaterIndex => i.val ≤ j.val)
     (fun h => D.homTransition K₀ L₀ h) (D.homComparison K₀ L₀)
     (fun h => D.homTransition K₀' L₀ h) (D.homComparison K₀' L₀)
     (fun i φ => (derivedPullback (D.toFixedStage i).toLRSHom.toShHom).map e.inv ≫ φ)
@@ -231,7 +233,7 @@ theorem withX₀LimitIso_hom_comp_structureMapLimit :
   Scheme.pullbackLeftIso_hom_snd _ _ _ _ _
 
 /-- The isomorphisms `withX₀StageIso` commute with the transition maps of the stages. -/
-theorem transition_comp_withX₀StageIso {i j : D.LaterIndex} (h : i.1 ≤ j.1) :
+theorem transition_comp_withX₀StageIso {i j : D.LaterIndex} (h : i.val ≤ j.val) :
     (D.withX₀ Y hflat hfp).transition h ≫ (D.withX₀StageIso Y hflat hfp α i).hom =
       (D.withX₀StageIso Y hflat hfp α j).hom ≫ D.transition h :=
   Scheme.lift_comp_pullbackLeftIso _ _ _ _ _ _ _ _ _
@@ -284,7 +286,7 @@ theorem bijective_withX₀HomLimit :
     (D.withX₀LimitIso Y hflat hfp α).hom_inv_id (D.withX₀LimitIso Y hflat hfp α).inv_hom_id K L
 
 /-- The bijections `withX₀HomStage` commute with the transition maps of derived morphism sets. -/
-theorem homTransition_withX₀HomStage {i j : D.LaterIndex} (h : i.1 ≤ j.1)
+theorem homTransition_withX₀HomStage {i j : D.LaterIndex} (h : i.val ≤ j.val)
     (φ : (derivedPullback (D.toFixedStage i).toLRSHom.toShHom).obj K ⟶
       (derivedPullback (D.toFixedStage i).toLRSHom.toShHom).obj L) :
     (D.withX₀ Y hflat hfp).homTransition _ _ h (D.withX₀HomStage Y hflat hfp α K L i φ) =
@@ -314,7 +316,7 @@ situation `D.withX₀ Y` exactly when those of `K` and `L` descend in `D`. -/
 theorem homDescent_withX₀_iff :
     (D.withX₀ Y hflat hfp).HomDescent ((derivedPullback α.hom.left.toLRSHom.toShHom).obj K)
         ((derivedPullback α.hom.left.toLRSHom.toShHom).obj L) ↔ D.HomDescent K L :=
-  (descent_transfer (fun i j : D.LaterIndex => i.1 ≤ j.1)
+  (descent_transfer (fun i j : D.LaterIndex => i.val ≤ j.val)
     (fun h => D.homTransition K L h) (D.homComparison K L)
     (fun h => (D.withX₀ Y hflat hfp).homTransition _ _ h)
     ((D.withX₀ Y hflat hfp).homComparison _ _)
@@ -328,7 +330,7 @@ theorem homDescent_withX₀_iff :
 /-- Every stage `Xᵢ` of a relative descent situation is quasi-compact. -/
 theorem compactSpace_schemeAt (i : D.LaterIndex) : CompactSpace (D.schemeAt i) := by
   have : QuasiCompact D.X₀.hom := D.finitePresentation.quasiCompact
-  have : CompactSpace (D.descent.system.obj (op i.1)) := D.descent.quasiCompact i.1
+  have : CompactSpace (D.descent.system.obj (op i.val)) := D.descent.quasiCompact i.val
   exact QuasiCompact.compactSpace_of_compactSpace (D.structureMapAt i)
 
 /-- The limit `X` of a relative descent situation is quasi-compact. -/

@@ -162,6 +162,34 @@ open Stacks.AlgebraicGeometry.ProjTwistSections
 open AlgebraicGeometry.ProjectiveSpectrum.Proj
 open Stacks.AlgebraicGeometry.RelativeProj (relativeProj)
 
+/-! ### The unit of a twist datum, read on the base -/
+
+section UnitOnBase
+
+variable {Y : Scheme.{u}} {A : SheafGradedAlgebra Y} (D : TwistData A)
+
+/-- **The unit of the twists of a twist datum, read on the base**: the global unit of the glued
+graded algebra over the inverse image of an open `U` of the base, as a section over `U` of the
+direct image of the degree-zero twist, in the degree `((0 : ℕ) : ℤ)` of the component `D.ψ 0`.
+
+It is `D.algebra.one.eval` on the nose. Stating `ψ_one` through it puts both sides of the equation
+in one type, so the two spellings `((0 : ℕ) : ℤ)` and `0` of the degree, and the direct image
+against the inverse image of `U`, are identified once, at a variable twist datum. At a concrete
+one the kernel identifies them by evaluating the sections of the glued twists. -/
+noncomputable def _root_.Stacks.AlgebraicGeometry.RelativeProjTwists.TwistData.unitOnBase
+    (U : Y.Opens) :
+    ((Scheme.Modules.pushforward (relativeProj A).toBase).obj
+      (D.algebra.piece ((0 : ℕ) : ℤ))).val.obj (op U) :=
+  D.algebra.one.eval (op ((relativeProj A).toBase ⁻¹ᵁ U))
+
+/-- **`ψ` preserves the unit**, with the unit read on the base through
+`Stacks.AlgebraicGeometry.RelativeProjTwists.TwistData.unitOnBase`. -/
+theorem _root_.Stacks.AlgebraicGeometry.RelativeProjTwists.TwistData.ψ_zero_one_eq_unitOnBase
+    (U : Y.Opens) : (D.ψ 0).val.app (op U) (A.one U) = D.unitOnBase U :=
+  D.ψ_one U
+
+end UnitOnBase
+
 namespace RelativeProjPoints
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -244,12 +272,14 @@ noncomputable def pointPsi (n : ℕ) :
         (d.pointTwist T f (n : ℤ)) :=
   (d.pointTwistData T f).ψ n
 
-/-- **`ψ` preserves the unit.** -/
+/-- **`ψ` preserves the unit.**  The right-hand side is the unit of the twists over the inverse
+image of `U`, read as a section over `U` of the direct image of `𝒪(0)`
+(`Stacks.AlgebraicGeometry.RelativeProjTwists.TwistData.unitOnBase`), so that both sides are
+sections of one module. -/
 theorem pointPsi_one (U : ((BigFppfOver.toScheme B S hS).obj T).Opens) :
     ((d.pointTwistData T f).ψ 0).val.app (op U) ((d.algebra T f).one U) =
-      (d.pointTwistData T f).algebra.one.eval
-        (op ((relativeProj (d.algebra T f)).toBase ⁻¹ᵁ U)) :=
-  (d.pointTwistData T f).ψ_one U
+      (d.pointTwistData T f).unitOnBase U :=
+  (d.pointTwistData T f).ψ_zero_one_eq_unitOnBase U
 
 /-- The degree-`n + m` product of two homogeneous local sections of `f^*𝒜`, read in the degree
 `((n + m : ℕ) : ℤ)` that indexes the degree-`n + m` component of `ψ`. -/

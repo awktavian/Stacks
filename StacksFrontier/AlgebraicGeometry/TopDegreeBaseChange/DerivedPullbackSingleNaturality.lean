@@ -116,9 +116,6 @@ section Geometry
 variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [-instance] Stacks.SheafOfModules.coefficientSheafification
-  Stacks.SheafOfModules.coefficientLocallyBijective
-  Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 /-- **The comparison `H^d(Lf^*(M[-d])) ⟶ f^* M` is natural in `M`.** This is
 `derivedToOrdinaryPullbackSingle_naturality` (`TopDegreeTensorNaturality`) after `H^d`, together

@@ -90,20 +90,20 @@ theorem exists_homogeneous_generators (k : Type u) [Field k] (f : X ⟶ Spec (.o
   choose deg' hdeg' using hthom
   let e := t.equivFin
   refine ⟨t.card, fun i => (e.symm i : sectionRing L),
-    fun i => deg' (e.symm i) (e.symm i).2, fun i => Nat.one_le_iff_ne_zero.2 (hdeg' _ _).1,
+    fun i => deg' (e.symm i) (e.symm i).property, fun i => Nat.one_le_iff_ne_zero.2 (hdeg' _ _).1,
     fun i => (hdeg' _ _).2, ?_⟩
   have hrange : Set.range (fun i => (e.symm i : sectionRing L)) = (t : Set (sectionRing L)) := by
     ext x
     refine ⟨?_, fun hx => ⟨e ⟨x, hx⟩, by simp⟩⟩
     rintro ⟨i, rfl⟩
-    exact (e.symm i).2
+    exact (e.symm i).property
   rw [hrange, eq_top_iff]
   rintro x -
   have hx : x ∈ Algebra.adjoin (grading L 0) (t : Set (sectionRing L)) := ht ▸ Algebra.mem_top
   induction hx using Algebra.adjoin_induction with
   | mem x hx => exact Algebra.subset_adjoin hx
   | algebraMap r =>
-    exact Subalgebra.algebraMap_mem _ (⟨r.1, r.2⟩ : Stacks.Veronese.gradeZero (grading L))
+    exact Subalgebra.algebraMap_mem _ (⟨r.val, r.property⟩ : Stacks.Veronese.gradeZero (grading L))
   | add x y _ _ hx hy => exact Subalgebra.add_mem _ hx hy
   | mul x y _ _ hx hy => exact Subalgebra.mul_mem _ hx hy
 

@@ -32,6 +32,14 @@ of perfect objects. Its derived pullback to `X` is `Rf_*𝒪_U` by Tor independe
 * [Stacks Project, Tag 0CRW](https://stacks.math.columbia.edu/tag/0CRW)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.relocalizeModulesEquivalence_functor_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite
@@ -40,9 +48,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance] hasProductsOfShape_nat_modules_ringUniverse
   enoughInjectives_modules_ringUniverse isGrothendieckAbelian_modules_ringUniverse
@@ -65,13 +70,14 @@ countable sections over the affine étale charts**: such a chart is the spectrum
 finite type over the ring. -/
 theorem countable_ringSheaf_obj_of_countable {A₀ : Type u} [CommRing A₀] [Countable A₀]
     {hA₀ : B.Contains (Spec (.of A₀))} (Y : AlgebraicSpaces B (Spec (.of A₀)) hA₀)
-    (p : Y.1 ⟶ yoneda.obj (Over.mk (𝟙 (B.obj hA₀))))
+    (p : Y.obj ⟶ yoneda.obj (Over.mk (𝟙 (B.obj hA₀))))
     (hp : IsLocallyOfFinitePresentation B (Spec (.of A₀)) hA₀ p)
-    (V : SmallEtale B (Spec (.of A₀)) hA₀ Y.1) (hV : IsAffineChart B (Spec (.of A₀)) hA₀ Y.1 V) :
+    (V : SmallEtale B (Spec (.of A₀)) hA₀ Y.obj) (hV : IsAffineChart B (Spec (.of A₀)) hA₀
+        Y.obj V) :
     Countable (((Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B (Spec (.of A₀)) hA₀ Y.1 Y.2).O)).obj.obj
+      (smallEtaleRingedSite B (Spec (.of A₀)) hA₀ Y.obj Y.property).O)).obj.obj
       (op V)) := by
-  let W := (SmallEtale.toOver B (Spec (.of A₀)) hA₀ Y.1).obj V
+  let W := (SmallEtale.toOver B (Spec (.of A₀)) hA₀ Y.obj).obj V
   have hlfp : LocallyOfFinitePresentation (B.inclusion.map W.hom) :=
     holdsOnEveryEtaleChart_structure_chart B _ p hp _
       (presheaf_etale_of_isEtale B (Spec (.of A₀)) hA₀
@@ -90,10 +96,10 @@ variable {S : Scheme.{u}} {hS : B.Contains S}
 /-- **The cohomology sheaves of `𝒪_X[0]` have countable sections over the affine étale charts**
 when `𝒪_X` does. -/
 theorem countable_homology_structureModule_sections (X : AlgebraicSpaces B S hS)
-    (hO : ∀ V : SmallEtale B S hS X.1, IsAffineChart B S hS X.1 V →
+    (hO : ∀ V : SmallEtale B S hS X.obj, IsAffineChart B S hS X.obj V →
       Countable (((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X.1 X.2).O)).obj.obj (op V)))
-    (V : SmallEtale B S hS X.1) (hV : IsAffineChart B S hS X.1 V) (i : ℤ) :
+        (smallEtaleRingedSite B S hS X.obj X.property).O)).obj.obj (op V)))
+    (V : SmallEtale B S hS X.obj) (hV : IsAffineChart B S hS X.obj V) (i : ℤ) :
     Countable (((DerivedCategory.homologyFunctor _ i).obj
       ((DerivedCategory.singleFunctor _ 0).obj (structureModule X))).val.obj (op V)) := by
   by_cases hi : i = 0
@@ -101,7 +107,7 @@ theorem countable_homology_structureModule_sections (X : AlgebraicSpaces B S hS)
     have h : Countable ((structureModule X).val.obj (op V)) := hO V hV
     exact @Function.Injective.countable _ _ h _
       ((PresheafOfModules.evaluation _ (op V)).mapIso ((SheafOfModules.forget _).mapIso
-        (homologyUnitIso (X := X.1) (hX := X.2)))).toLinearEquiv.injective
+        (homologyUnitIso (X := X.obj) (hX := X.property)))).toLinearEquiv.injective
   · have hz : IsZero ((DerivedCategory.homologyFunctor _ i).obj
         ((DerivedCategory.singleFunctor _ 0).obj (structureModule X))) := by
       rcases lt_or_gt_of_ne hi with hi | hi
@@ -116,15 +122,15 @@ sheaf countable over affine étale charts, then for every morphism `f : U ⟶ X`
 theorem countable_hom_derivedPushforward_structureDerived {X U : AlgebraicSpaces B S hS}
     (f : U ⟶ X) (hUqc : IsQuasiCompactSpace B S hS U.obj)
     (hUqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal U.obj)
-    (hO : ∀ V : SmallEtale B S hS U.1, IsAffineChart B S hS U.1 V →
+    (hO : ∀ V : SmallEtale B S hS U.obj, IsAffineChart B S hS U.obj V →
       Countable (((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS U.1 U.2).O)).obj.obj (op V)))
+        (smallEtaleRingedSite B S hS U.obj U.property).O)).obj.obj (op V)))
     (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
     (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) E) (m : ℤ) :
     Countable (E⟦m⟧ ⟶ (derivedModulePushforward B S hS f).obj (structureDerived U)) := by
   have hP := isPerfect_smallEtaleDerivedModulePullback f _
     (RingedSite.isPerfect_shift_general (smallEtaleRingedSite B S hS X.obj X.property) hE m)
-  have hc := countable_hom_shift_of_countable_sections U hUqc hUqs (unitQuasicoherent U.2)
+  have hc := countable_hom_shift_of_countable_sections U hUqc hUqs (unitQuasicoherent U.property)
     (countable_homology_structureModule_sections U hO) _ hP 0
   have hc' : Countable ((smallEtaleDerivedModulePullback B S hS f).obj (E⟦m⟧) ⟶
       structureDerived U) :=
@@ -144,18 +150,18 @@ theorem exists_isHomotopyColimit_isPerfect_derivedPushforward_of_countable
     (hXqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.obj)
     (hUqc : IsQuasiCompactSpace B S hS U.obj)
     (hUqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal U.obj)
-    (hOX : ∀ V : SmallEtale B S hS X.1, IsAffineChart B S hS X.1 V →
+    (hOX : ∀ V : SmallEtale B S hS X.obj, IsAffineChart B S hS X.obj V →
       Countable (((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X.1 X.2).O)).obj.obj (op V)))
-    (hOU : ∀ V : SmallEtale B S hS U.1, IsAffineChart B S hS U.1 V →
+        (smallEtaleRingedSite B S hS X.obj X.property).O)).obj.obj (op V)))
+    (hOU : ∀ V : SmallEtale B S hS U.obj, IsAffineChart B S hS U.obj V →
       Countable (((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS U.1 U.2).O)).obj.obj (op V))) :
-    ∃ F : ℕ ⥤ DerivedCategory (Modules.{u, u} B S hS X.1 X.2),
-      (∀ n, (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect (F.obj n)) ∧
+        (smallEtaleRingedSite B S hS U.obj U.property).O)).obj.obj (op V))) :
+    ∃ F : ℕ ⥤ DerivedCategory (Modules.{u, u} B S hS X.obj X.property),
+      (∀ n, (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect (F.obj n)) ∧
         IsHomotopyColimit F ((derivedModulePushforward B S hS f).obj (structureDerived U)) :=
   exists_isHomotopyColimit_isPerfect_of_countable_hom X hXqc hXqs hOX
     ⟨_, qcohDerived_derivedModulePushforward_obj B S hS f hfqc hfqs _
-      (qcohDerived_singleFunctor_structureModule (X := U.1) (hX := U.2))⟩
+      (qcohDerived_singleFunctor_structureModule (X := U.obj) (hX := U.property))⟩
     fun E hE m => countable_hom_derivedPushforward_structureDerived f hUqc hUqs hOU E hE m
 
 /-! ### Transport along a restriction to a smaller base -/
@@ -180,39 +186,41 @@ theorem exists_isHomotopyColimit_isPerfect_derivedPushforward_of_restrict
     {X U : AlgebraicSpaces B T hT} (f : U ⟶ X) (θX : X ⟶ relocalizeRestrictSpace g X₀)
     (θU : U ⟶ relocalizeRestrictSpace g U₀) [IsIso θX] [IsIso θU]
     (hθ : θU ≫ restrictHom g f₀ = f ≫ θX)
-    (F₀ : ℕ ⥤ DerivedCategory (Modules.{u, u} B S hS X₀.1 X₀.2))
-    (hF₀ : ∀ n, (smallEtaleRingedSite B S hS X₀.1 X₀.2).IsPerfect (F₀.obj n))
+    (F₀ : ℕ ⥤ DerivedCategory (Modules.{u, u} B S hS X₀.obj X₀.property))
+    (hF₀ : ∀ n, (smallEtaleRingedSite B S hS X₀.obj X₀.property).IsPerfect (F₀.obj n))
     (h : IsHomotopyColimit F₀ ((derivedModulePushforward B S hS f₀).obj (structureDerived U₀))) :
-    ∃ F : ℕ ⥤ DerivedCategory (Modules.{u, u} B T hT X.1 X.2),
-      (∀ n, (smallEtaleRingedSite B T hT X.1 X.2).IsPerfect (F.obj n)) ∧
+    ∃ F : ℕ ⥤ DerivedCategory (Modules.{u, u} B T hT X.obj X.property),
+      (∀ n, (smallEtaleRingedSite B T hT X.obj X.property).IsPerfect (F.obj n)) ∧
         IsHomotopyColimit F ((derivedModulePushforward B T hT f).obj (structureDerived U)) := by
   let κX : relocalizeSpace B hT hS g (relocalizeRestrictSpace g X₀) ⟶ X₀ :=
     ObjectProperty.homMk (OverShriek.relocalizeRestrictCounit g _)
   let κU : relocalizeSpace B hT hS g (relocalizeRestrictSpace g U₀) ⟶ U₀ :=
     ObjectProperty.homMk (OverShriek.relocalizeRestrictCounit g _)
-  let Φ₁ : DerivedCategory (Modules.{u, u} B S hS X₀.1 X₀.2) ⥤
+  let Φ₁ : DerivedCategory (Modules.{u, u} B S hS X₀.obj X₀.property) ⥤
       DerivedCategory (Modules.{u, u} B S hS
-        (relocalizeSpace B hT hS g (relocalizeRestrictSpace g X₀)).1
-        (relocalizeSpace B hT hS g (relocalizeRestrictSpace g X₀)).2) :=
+        (relocalizeSpace B hT hS g (relocalizeRestrictSpace g X₀)).obj
+        (relocalizeSpace B hT hS g (relocalizeRestrictSpace g X₀)).property) :=
     smallEtaleDerivedModulePullback B S hS κX
   let Φ₂ : DerivedCategory (Modules.{u, u} B S hS
-        (relocalizeSpace B hT hS g (relocalizeRestrictSpace g X₀)).1
-        (relocalizeSpace B hT hS g (relocalizeRestrictSpace g X₀)).2) ⥤
-      DerivedCategory (Modules.{u, u} B T hT (relocalizeRestrictSpace g X₀).1
-        (relocalizeRestrictSpace g X₀).2) :=
-    relocalizeInverse B hT hS g _ (relocalizeRestrictSpace g X₀).2
-  let Φ₃ : DerivedCategory (Modules.{u, u} B T hT (relocalizeRestrictSpace g X₀).1
-        (relocalizeRestrictSpace g X₀).2) ⥤
-      DerivedCategory (Modules.{u, u} B T hT X.1 X.2) :=
+        (relocalizeSpace B hT hS g (relocalizeRestrictSpace g X₀)).obj
+        (relocalizeSpace B hT hS g (relocalizeRestrictSpace g X₀)).property) ⥤
+      DerivedCategory (Modules.{u, u} B T hT (relocalizeRestrictSpace g X₀).obj
+        (relocalizeRestrictSpace g X₀).property) :=
+    relocalizeInverse B hT hS g _ (relocalizeRestrictSpace g X₀).property
+  let Φ₃ : DerivedCategory (Modules.{u, u} B T hT (relocalizeRestrictSpace g X₀).obj
+        (relocalizeRestrictSpace g X₀).property) ⥤
+      DerivedCategory (Modules.{u, u} B T hT X.obj X.property) :=
     smallEtaleDerivedModulePullback B T hT θX
   let : Φ₁.CommShift ℤ := commShift_smallEtaleDerivedModulePullback B S hS κX
   have : Φ₁.IsTriangulated := isTriangulated_smallEtaleDerivedModulePullback B S hS κX
   let : Φ₃.CommShift ℤ := commShift_smallEtaleDerivedModulePullback B T hT θX
   have : Φ₃.IsTriangulated := isTriangulated_smallEtaleDerivedModulePullback B T hT θX
   let : Φ₂.CommShift ℤ :=
-    inferInstanceAs ((relocalizeInverse B hT hS g _ (relocalizeRestrictSpace g X₀).2).CommShift ℤ)
+    inferInstanceAs ((relocalizeInverse B hT hS g _
+        (relocalizeRestrictSpace g X₀).property).CommShift ℤ)
   have : Φ₂.IsTriangulated :=
-    inferInstanceAs (relocalizeInverse B hT hS g _ (relocalizeRestrictSpace g X₀).2).IsTriangulated
+    inferInstanceAs (relocalizeInverse B hT hS g _
+        (relocalizeRestrictSpace g X₀).property).IsTriangulated
   have sqκ : IsPullback κU (relocalizeHom B hT hS g (restrictHom g f₀)) f₀ κX :=
     IsPullback.of_map (ObjectProperty.ι _)
       (ObjectProperty.hom_ext _ (isPullback_relocalize_relocalizeRestrict_map B S hS
@@ -226,7 +234,7 @@ theorem exists_isHomotopyColimit_isPerfect_derivedPushforward_of_restrict
     @asIso _ _ _ _ (smallEtaleDerivedModuleBaseChangeMap B S hS _ _ _ _ sqκ.w _)
       (isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent B S hS _ _ _ _ sqκ hqc hqs
         (torIndependent_of_isFlat_left f₀ κX hf₀) _
-        (qcohDerived_singleFunctor_structureModule (X := U₀.1) (hX := U₀.2))) ≪≫
+        (qcohDerived_singleFunctor_structureModule (X := U₀.obj) (hX := U₀.property))) ≪≫
       (derivedModulePushforward B S hS _).mapIso (smallEtaleDerivedModulePullbackUnitIso κU)
   -- `G R(Λ R f₀)_*𝒪 ≅ R(R f₀)_*𝒪`
   let e₂ : Φ₂.obj ((derivedModulePushforward B S hS
@@ -244,7 +252,7 @@ theorem exists_isHomotopyColimit_isPerfect_derivedPushforward_of_restrict
   have : Φ₁.IsLeftAdjoint := (smallEtaleDerivedModuleAdjunction B S hS κX).isLeftAdjoint
   have : Φ₂.IsLeftAdjoint :=
     (relocalizeInverseEquivalence B hT hS g _
-      (relocalizeRestrictSpace g X₀).2).symm.toAdjunction.isLeftAdjoint
+      (relocalizeRestrictSpace g X₀).property).symm.toAdjunction.isLeftAdjoint
   have : Φ₃.IsLeftAdjoint := (smallEtaleDerivedModuleAdjunction B T hT θX).isLeftAdjoint
   refine ⟨((F₀ ⋙ Φ₁) ⋙ Φ₂) ⋙ Φ₃, fun n => ?_, ?_⟩
   · exact isPerfect_smallEtaleDerivedModulePullback θX _
@@ -273,12 +281,12 @@ theorem exists_isHomotopyColimit_isPerfect_derivedPushforward_of_isFlat
     (hX : IsFinitePresentation B (Spec (.of A)) hA (toBase B (Spec (.of A)) hA X).hom)
     (hU : IsFinitePresentation B (Spec (.of A)) hA (toBase B (Spec (.of A)) hA U).hom)
     (hf : IsFlat B (Spec (.of A)) hA f.hom) :
-    ∃ E : ℕ ⥤ DerivedCategory (Modules.{u, u} B (Spec (.of A)) hA X.1 X.2),
-      (∀ n, (smallEtaleRingedSite B (Spec (.of A)) hA X.1 X.2).IsPerfect (E.obj n)) ∧
+    ∃ E : ℕ ⥤ DerivedCategory (Modules.{u, u} B (Spec (.of A)) hA X.obj X.property),
+      (∀ n, (smallEtaleRingedSite B (Spec (.of A)) hA X.obj X.property).IsPerfect (E.obj n)) ∧
         IsHomotopyColimit E
           ((derivedModulePushforward B (Spec (.of A)) hA f).obj (structureDerived U)) := by
   obtain ⟨A₀, _, _, _, hA₀, X₀', U₀', hX₀, hU₀, pX₀, pU₀, f₀', hpX₀, hpU₀, hfl, hiso⟩ :=
-    exists_finiteType_model_hom B X.2 U.2 (toBase B (Spec (.of A)) hA X).hom
+    exists_finiteType_model_hom B X.property U.property (toBase B (Spec (.of A)) hA X).hom
       (toBase B (Spec (.of A)) hA U).hom hX hU f.hom
   have : Countable A₀ := countable_of_finiteType ℤ A₀
   let g : B.obj hA ⟶ B.obj hA₀ :=

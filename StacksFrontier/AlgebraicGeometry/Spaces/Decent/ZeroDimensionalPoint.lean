@@ -233,7 +233,7 @@ private theorem isClosed_of_forall_isIsolatedPoint (U : Scheme.{u}) [IsLocallyNo
     ext w
     exact ⟨Subtype.ext, congrArg Subtype.val⟩
   have hopen (z : V) (hz : z ∈ D) : IsOpen ({z} : Set V) :=
-    (hpre z) ▸ (hA z.val hz).preimage continuous_subtype_val
+    (hpre z) ▸ (hA z.val hz).preimage continuous_subtypeVal
   have : DiscreteTopology D := discreteTopology_subtype_iff'.2 fun z hz ↦
     ⟨{z}, hopen z hz, Set.inter_eq_left.mpr (Set.singleton_subset_iff.mpr hz)⟩
   have : TopologicalSpace.NoetherianSpace D := TopologicalSpace.NoetherianSpace.set D
@@ -241,10 +241,10 @@ private theorem isClosed_of_forall_isIsolatedPoint (U : Scheme.{u}) [IsLocallyNo
   have hclosed : IsClosed D := by
     have hsingle (z : V) (hz : z ∈ D) : IsClosed ({z} : Set V) :=
       (hpre z) ▸ (isClosed_singleton_of_isLocallyClosed_singleton
-        (hA z.val hz).isLocallyClosed).preimage continuous_subtype_val
+        (hA z.val hz).isLocallyClosed).preimage continuous_subtypeVal
     rw [← Set.biUnion_of_singleton D]
     exact (Set.toFinite D).isClosed_biUnion hsingle
-  refine ⟨Subtype.val '' Dᶜ, ?_, V.isOpen.isOpenMap_subtype_val _ hclosed.isOpen_compl,
+  refine ⟨Subtype.val '' Dᶜ, ?_, V.isOpen.isOpenMap_subtypeVal _ hclosed.isOpen_compl,
     ⟨⟨y, hyV⟩, hy, rfl⟩⟩
   rintro _ ⟨z, hz, rfl⟩
   exact hz
@@ -393,8 +393,8 @@ theorem dimensionAtPoint_eq_zero_iff_isQuasiFiniteAt_of_subsingleton
   obtain ⟨w, hw⟩ := (mem_range_pointsMap_locallyQuasiFinitePart_iff B S hS hX
     (isAlgebraicSpace_yoneda B S hS T) g hg x).2
       (hasRelativeDimensionAt_zero_of_dimensionAtPoint_eq_zero B S hS hX T g x hx)
-  exact ⟨(locallyQuasiFinitePart B S hS hX (isAlgebraicSpace_yoneda B S hS T) g hg).1,
-    (locallyQuasiFinitePart B S hS hX (isAlgebraicSpace_yoneda B S hS T) g hg).2, w, hw,
+  exact ⟨(locallyQuasiFinitePart B S hS hX (isAlgebraicSpace_yoneda B S hS T) g hg).val,
+    (locallyQuasiFinitePart B S hS hX (isAlgebraicSpace_yoneda B S hS T) g hg).property, w, hw,
     isLocallyQuasiFinite_locallyQuasiFinitePart B S hS hX
       (isAlgebraicSpace_yoneda B S hS T) g hg⟩
 

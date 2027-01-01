@@ -57,7 +57,7 @@ where the identification is needed, and each is small enough to hold by `rfl`. -
 theorem range_modulePushforward_map_val_app_eq
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    {M N : Modules.{u, u} B S hS X.1 X.2} (φ : M ⟶ N) (W : SmallEtale B S hS Y.1) :
+    {M N : Modules.{u, u} B S hS X.obj X.property} (φ : M ⟶ N) (W : SmallEtale B S hS Y.obj) :
     Set.range (((modulePushforward B S hS f).map φ).val.app (op W)) =
       Set.range ((((smallEtaleRingedToposHom B S hS f).pushforwardModules).map φ).val.app
         (op W)) :=
@@ -68,13 +68,13 @@ The condition is a statement about the underlying abelian sheaf of the module, w
 restriction of scalars leaves alone. -/
 theorem setOf_sectionSupportedIn_modulePushforward_eq
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (T : Set (points B S hS Y.1))
-    (F : Modules.{u, u} B S hS X.1 X.2) (W : SmallEtale B S hS Y.1) :
+    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (T : Set (points B S hS Y.obj))
+    (F : Modules.{u, u} B S hS X.obj X.property) (W : SmallEtale B S hS Y.obj) :
     {s : (((modulePushforward B S hS f).obj F).val.obj (op W) : Type u) |
-        SectionSupportedIn B S hS Y.1 Y.2 T ((modulePushforward B S hS f).obj F) W s} =
+        SectionSupportedIn B S hS Y.obj Y.property T ((modulePushforward B S hS f).obj F) W s} =
       {s : ((((smallEtaleRingedToposHom B S hS f).pushforwardModules).obj F).val.obj
             (op W) : Type u) |
-        SectionSupportedIn B S hS Y.1 Y.2 T
+        SectionSupportedIn B S hS Y.obj Y.property T
           (((smallEtaleRingedToposHom B S hS f).pushforwardModules).obj F) W s} :=
   rfl
 
@@ -95,34 +95,34 @@ image spelled as the one of Stacks 03LU"]
 theorem modulePushforward_supportedSectionsSubmodule_range_eq
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (T : Set (points B S hS Y.1))
-    (hT : @IsClosed _ (pointTopology B S hS Y.1) T)
-    (F : Modules.{u, u} B S hS X.1 X.2)
-    (W : SmallEtale B S hS Y.1) :
+    (T : Set (points B S hS Y.obj))
+    (hT : @IsClosed _ (pointTopology B S hS Y.obj) T)
+    (F : Modules.{u, u} B S hS X.obj X.property)
+    (W : SmallEtale B S hS Y.obj) :
     Set.range (((modulePushforward B S hS f).map
-        (supportedSectionsSubmodule B S hS X.1 X.2
-          (pointsMap B S hS X.1 f.hom ⁻¹' T) F).ι).val.app (op W)) =
-      Set.range ((supportedSectionsSubmodule B S hS Y.1 Y.2 T
+        (supportedSectionsSubmodule B S hS X.obj X.property
+          (pointsMap B S hS X.obj f.hom ⁻¹' T) F).ι).val.app (op W)) =
+      Set.range ((supportedSectionsSubmodule B S hS Y.obj Y.property T
         ((modulePushforward B S hS f).obj F)).ι.val.app (op W)) :=
   by
   have hpf : Set.range ((((smallEtaleRingedToposHom B S hS f).pushforwardModules).map
-        (supportedSectionsSubmodule B S hS X.1 X.2
-          (pointsMap B S hS X.1 f.hom ⁻¹' T) F).ι).val.app (op W)) =
+        (supportedSectionsSubmodule B S hS X.obj X.property
+          (pointsMap B S hS X.obj f.hom ⁻¹' T) F).ι).val.app (op W)) =
       {s : ((((smallEtaleRingedToposHom B S hS f).pushforwardModules).obj F).val.obj
             (op W) : Type u) |
-        SectionSupportedIn B S hS Y.1 Y.2 T
+        SectionSupportedIn B S hS Y.obj Y.property T
           (((smallEtaleRingedToposHom B S hS f).pushforwardModules).obj F) W s} :=
     (pushforward_supportedSectionsSubmodule_range_eq B S hS f T hT F W).trans
       (range_supportedSectionsSubmodule B S hS Y T
         (((smallEtaleRingedToposHom B S hS f).pushforwardModules).obj F) W)
   have hmp : Set.range (((modulePushforward B S hS f).map
-        (supportedSectionsSubmodule B S hS X.1 X.2
-          (pointsMap B S hS X.1 f.hom ⁻¹' T) F).ι).val.app (op W)) =
+        (supportedSectionsSubmodule B S hS X.obj X.property
+          (pointsMap B S hS X.obj f.hom ⁻¹' T) F).ι).val.app (op W)) =
       {s : (((modulePushforward B S hS f).obj F).val.obj (op W) : Type u) |
-        SectionSupportedIn B S hS Y.1 Y.2 T ((modulePushforward B S hS f).obj F) W s} := by
+        SectionSupportedIn B S hS Y.obj Y.property T ((modulePushforward B S hS f).obj F) W s} := by
     rw [range_modulePushforward_map_val_app_eq B S hS f
-      (supportedSectionsSubmodule B S hS X.1 X.2
-        (pointsMap B S hS X.1 f.hom ⁻¹' T) F).ι W,
+      (supportedSectionsSubmodule B S hS X.obj X.property
+        (pointsMap B S hS X.obj f.hom ⁻¹' T) F).ι W,
       setOf_sectionSupportedIn_modulePushforward_eq B S hS f T F W]
     exact hpf
   rw [hmp, range_supportedSectionsSubmodule B S hS Y T ((modulePushforward B S hS f).obj F) W]

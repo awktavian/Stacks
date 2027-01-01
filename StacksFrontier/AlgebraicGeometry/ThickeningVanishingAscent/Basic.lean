@@ -58,9 +58,11 @@ conclusion is upstairs: this is an **ascent**, in the direction opposite to base
 The source of [Stacks, Tag 0D4F] performs this step by making `Rg'_* (M')^{⊗ d}` a **perfect**
 object whose formation commutes with base change ([Stacks, Tag 0B91] (1)), identifying its
 pullback with a finite locally free module in degree `0` ([Stacks, Tag 0D4E]) and transporting
-that back up along `j` by the universal property of [Stacks, Tag 0BDK].  The perfection half of
-[Stacks, Tag 0B91] is absent from this library and [Stacks, Tag 0BDK] is proved only along open
-immersions, so that route is closed.  **It is not needed.**
+that back up along `j` by the universal property of [Stacks, Tag 0BDK].  [Stacks, Tag 0B91] is
+proved in full
+(`ProperFlatBaseChange.isPerfect_derivedPushforward_and_isIso_baseChange_of_isProper`), but
+[Stacks, Tag 0BDK] is proved only along open immersions, so that route is closed.  **It is not
+needed.**
 
 * **The comparison.** `g'` is flat, so `AlgebraicGeometry.torIndependent_of_flat_left` makes the
   square Tor independent and [Stacks, Tag 08IB]
@@ -354,31 +356,31 @@ theorem isZero_rightDerivedPlus_pushforward_of_isZero_pullback
     (p : ℤ) (hp : 0 < p) :
     IsZero (((Scheme.Modules.pushforward g').rightDerivedPlus p).obj M') := by
   obtain ⟨pn, rfl⟩ : ∃ n : ℕ, p = (n : ℤ) := ⟨p.toNat, by omega⟩
-  refine isZero_of_isZero_restrict_cover (fun V : T'.affineOpens => V.1)
+  refine isZero_of_isZero_restrict_cover (fun V : T'.affineOpens => V.val)
     (_root_.AlgebraicGeometry.iSup_affineOpens_eq_top T') _ fun V => ?_
-  have : IsAffine (V.1).toScheme := V.2
-  have _hjV : Surjective (j ∣_ V.1) :=
-    IsZariskiLocalAtTarget.restrict (P := @Surjective) hj V.1
+  have : IsAffine (V.val).toScheme := V.property
+  have _hjV : Surjective (j ∣_ V.val) :=
+    IsZariskiLocalAtTarget.restrict (P := @Surjective) hj V.val
   -- The two opens upstairs agree, because the square commutes.
-  have hUeq : g ⁻¹ᵁ (j ⁻¹ᵁ V.1) = j' ⁻¹ᵁ (g' ⁻¹ᵁ V.1) := by
+  have hUeq : g ⁻¹ᵁ (j ⁻¹ᵁ V.val) = j' ⁻¹ᵁ (g' ⁻¹ᵁ V.val) := by
     rw [← Scheme.Hom.comp_preimage, ← Scheme.Hom.comp_preimage, hsq.w]
   have hres := isZero_rightDerivedPlus_pushforward_of_isZero_pullback_of_compactSpace
-    _hjV.1 (isPullback_restrict hsq V.1 hUeq.le)
-    ((modulePullback (g' ⁻¹ᵁ V.1).ι.toLRSHom.toShHom).obj M') ?hyp pn hp
+    _hjV.surj (isPullback_restrict hsq V.val hUeq.le)
+    ((modulePullback (g' ⁻¹ᵁ V.val).ι.toLRSHom.toShHom).obj M') ?hyp pn hp
   · exact hres.of_iso
-      ((_root_.AlgebraicGeometry.ProjectiveCoherentImage.higherDirectImageRestrictObjIso g' V.1 M'
+      ((_root_.AlgebraicGeometry.ProjectiveCoherentImage.higherDirectImageRestrictObjIso g' V.val M'
           pn).symm ≪≫
-        ((Scheme.Modules.pushforward (g' ∣_ V.1)).rightDerivedPlus (pn : ℤ)).mapIso
-          ((Scheme.Modules.restrictFunctorIsoPullback (g' ⁻¹ᵁ V.1).ι).app M'))
+        ((Scheme.Modules.pushforward (g' ∣_ V.val)).rightDerivedPlus (pn : ℤ)).mapIso
+          ((Scheme.Modules.restrictFunctorIsoPullback (g' ⁻¹ᵁ V.val).ι).app M'))
   · -- The hypothesis, restricted over `V`.
     intro q hq
     obtain ⟨qn, rfl⟩ : ∃ n : ℕ, q = (n : ℤ) := ⟨q.toNat, by omega⟩
-    refine ((Functor.map_isZero (Scheme.Modules.restrictFunctor (j ⁻¹ᵁ V.1).ι)
+    refine ((Functor.map_isZero (Scheme.Modules.restrictFunctor (j ⁻¹ᵁ V.val).ι)
       (hvan (qn : ℤ) hq)).of_iso
       (_root_.AlgebraicGeometry.ProjectiveCoherentImage.higherDirectImageRestrictObjIso g
-        (j ⁻¹ᵁ V.1) ((Scheme.Modules.pullback j').obj M') qn)).of_iso ?_
-    exact ((Scheme.Modules.pushforward (g ∣_ (j ⁻¹ᵁ V.1))).rightDerivedPlus (qn : ℤ)).mapIso
-      (restrictPullbackResLEIso j' (g' ⁻¹ᵁ V.1) (g ⁻¹ᵁ (j ⁻¹ᵁ V.1)) hUeq.le M')
+        (j ⁻¹ᵁ V.val) ((Scheme.Modules.pullback j').obj M') qn)).of_iso ?_
+    exact ((Scheme.Modules.pushforward (g ∣_ (j ⁻¹ᵁ V.val))).rightDerivedPlus (qn : ℤ)).mapIso
+      (restrictPullbackResLEIso j' (g' ⁻¹ᵁ V.val) (g ⁻¹ᵁ (j ⁻¹ᵁ V.val)) hUeq.le M')
 
 end Stacks.AlgebraicGeometry.ThickeningVanishingAscent
 

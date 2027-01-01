@@ -35,20 +35,26 @@ which the source uses, read on the model `P` of `E`.
 * [Stacks Project, Tag 08IS](https://stacks.math.columbia.edu/tag/08IS)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
 universe u
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 namespace AlgebraicGeometry.Space
 
 open DerivedCategoryB
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] smallEtaleRingedSite_essentiallySmall
   Stacks.hasSheafCompose_forget₂_commRingCat pointTopology isGrothendieckAbelian_modules
 
@@ -61,30 +67,33 @@ complex of coherent `𝒪_X`-modules, flat over `Y`, with support proper over `Y
 @[stacks 0DKK]
 theorem isPerfect_derivedModulePushforward_derivedSheafHom (hTop : B.Contains (⊤_ Scheme.{u}))
     (f : X ⟶ Y) (hf : IsLocallyOfFiniteType B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
-    (hY : IsNoetherian B S hS hTop Y.1)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (hE : (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect E)
-    (G : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ)
+    (hY : IsNoetherian B S hS hTop Y.obj)
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (hE : (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect E)
+    (G : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ)
     (hG : FlatProperSupportComplex B S hS f hf G) :
-    (smallEtaleRingedSite B S hS Y.1 Y.2).IsPerfect
+    (smallEtaleRingedSite B S hS Y.obj Y.property).IsPerfect
       ((Stacks.DerivedFunctor.totalRightDerived (modulePushforward B S hS f)).obj
-        (((RingedSite.derivedSheafHomSmallBifunctor (smallEtaleRingedSite B S hS X.1 X.2)).obj
+        (((RingedSite.derivedSheafHomSmallBifunctor
+            (smallEtaleRingedSite B S hS X.obj X.property)).obj
           (op E)).obj (DerivedCategory.Q.obj G))) := by
   obtain ⟨g₀, g₁, hGb⟩ := hG.bounded
   obtain ⟨Z, hZcl, hZp, hGZ⟩ := hG.properSupport
-  have hZc : IsCompact Z := isCompact_of_isProperOver B S hS X.2 Y.2 hY.1 f.hom hf Z hZcl hZp
+  have hZc : IsCompact Z :=
+    isCompact_of_isProperOver B S hS X.property Y.property hY.1 f.hom hf Z hZcl hZp
   let K := derivedSheafHomObj B S hS X E G
-  have hcoh : ∀ i : ℤ, IsCoherent B S hS X.1 X.2
-      ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) i).obj K) :=
+  have hcoh : ∀ i : ℤ, IsCoherent B S hS X.obj X.property
+      ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property) i).obj K) :=
     fun i => isCoherent_homology_derivedSheafHom_of_isPerfect B S hS X E hE G hG.isCoherent i
   obtain ⟨a, b, hab⟩ := exists_isZero_homology_derivedSheafHom_of_isPerfect B S hS X E hE G g₀ g₁
     hGb Z hZc hZcl hGZ
-  have hKb : derivedCategoryBBounded (isCoherent.{u, u} B S hS X.1 X.2) K :=
+  have hKb : derivedCategoryBBounded (isCoherent.{u, u} B S hS X.obj X.property) K :=
     ⟨⟨⟨a, fun n hn => hab n (Or.inl hn)⟩, ⟨b, fun n hn => hab n (Or.inr hn)⟩⟩, hcoh⟩
-  have hsupp : ∀ i : ℤ, HasProperSupport B S hS X.2 Y.2 f.hom hf
+  have hsupp : ∀ i : ℤ, HasProperSupport B S hS X.property Y.property f.hom hf
       ((SheafOfModules.toSheaf _).obj
-        ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) i).obj K)) :=
-    hasProperSupport_homology_of_cohomologySupportedOn_of_isCoherent B S hS X.2 Y.2 f.hom hf
+        ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property) i).obj K)) :=
+    hasProperSupport_homology_of_cohomologySupportedOn_of_isCoherent B S hS X.property
+      Y.property f.hom hf
       hZcl hZp K (cohomologySupportedOn_derivedSheafHom B S hS X E hE G Z hZc hZcl hGZ) hcoh
   obtain ⟨T'⟩ := Stacks.SheafOfModules.exists_derivedTensorProduct.{u + 1, u, u + 1}
     (inverseImageRingedSite B S hS f)

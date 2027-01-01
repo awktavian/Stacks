@@ -45,7 +45,7 @@ variable {X : Scheme.{u}} (I : X.IdealSheafData)
 `StacksFrontier/AlgebraicGeometry/Blowup/ReesAlgebraSheaf.lean` on which the comparison with the
 relative `Proj` of [Stacks, Example 07ZS] is built.) -/
 theorem reesGradedAlgebra_isGeneratedInDegreeOne (U : X.affineOpens) :
-    (reesAlgebraData I).algebra.IsGeneratedInDegreeOne (op U.1) := by
+    (reesAlgebraData I).algebra.IsGeneratedInDegreeOne (op U.val) := by
   intro n P hP
   have hn1 : ((1 : ℤ) + (n : ℤ)).toNat = n + 1 := by omega
   set e1 := (reesAlgebraData I).pieceEquiv 1 (by norm_num) U with he1
@@ -53,12 +53,12 @@ theorem reesGradedAlgebra_isGeneratedInDegreeOne (U : X.affineOpens) :
   set e := (reesAlgebraData I).pieceEquiv ((1 : ℤ) + (n : ℤ)) (by positivity) U with he
   have hcover : ∀ v ∈ I.ideal U ^ (n + 1),
       ∃ p ∈ P, ((e p : ↥(I.ideal U ^ ((1 : ℤ) + (n : ℤ)).toNat)) :
-        X.presheaf.obj (op U.1)) = v := by
+        X.presheaf.obj (op U.val)) = v := by
     intro v hv
     rw [pow_succ', ← pow_one (I.ideal U)] at hv
     refine Submodule.mul_induction_on hv ?_ ?_
     · intro a ha b hb
-      refine ⟨((reesAlgebraData I).algebra.mul 1 (n : ℤ)).app (op U.1)
+      refine ⟨((reesAlgebraData I).algebra.mul 1 (n : ℤ)).app (op U.val)
         (e1.symm ⟨a, ha⟩) (en.symm ⟨b, by simpa using hb⟩), hP _ _, ?_⟩
       rw [he, (reesAlgebraData I).pieceEquiv_mul 1 (n : ℤ) (by norm_num) (by positivity) U]
       rw [he1, hen]
@@ -67,7 +67,7 @@ theorem reesGradedAlgebra_isGeneratedInDegreeOne (U : X.affineOpens) :
       exact ⟨p + q, AddSubgroup.add_mem _ hp hq, by rw [map_add]; push_cast [hpx, hqy]; ring⟩
   refine (AddSubgroup.eq_top_iff' _).mpr fun z => ?_
   obtain ⟨p, hp, hpz⟩ := hcover ((e z : ↥(I.ideal U ^ ((1 : ℤ) + (n : ℤ)).toNat)) :
-      X.presheaf.obj (op U.1)) (by rw [← hn1]; exact (e z).2)
+      X.presheaf.obj (op U.val)) (by rw [← hn1]; exact (e z).property)
   have : e p = e z := Subtype.ext hpz
   exact (e.injective this) ▸ hp
 

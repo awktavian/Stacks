@@ -87,7 +87,7 @@ theorem image_supportOfFamily_eq_setOf_ne_zero {X S : Scheme.{u}} (f : X ⟶ S)
   constructor
   · rintro ⟨x, hx, rfl⟩
     obtain ⟨t, y, hy, rfl⟩ := (mem_supportOfFamily f α x).mp hx
-    have hbase : f (f.fiberι t y) = t := (f.fiberHomeo t y).2
+    have hbase : f (f.fiberι t y) = t := (f.fiberHomeo t y).property
     intro hzero
     rw [show α t = 0 from hbase ▸ hzero] at hy
     exact tsupport_zero.subset hy
@@ -97,7 +97,7 @@ theorem image_supportOfFamily_eq_setOf_ne_zero {X S : Scheme.{u}} (f : X ⟶ S)
       have hzero := tsupport_eq_empty_iff.mp (Set.not_nonempty_iff_eq_empty.mp hempty)
       exact hs (Subtype.ext (Function.locallyFinsuppWithin.ext fun y => congrFun hzero y))
     exact ⟨f.fiberι s y, (mem_supportOfFamily f α _).mpr ⟨s, y, hy, rfl⟩,
-      (f.fiberHomeo s y).2⟩
+      (f.fiberHomeo s y).property⟩
 
 /-- The vanishing locus of a family of `r`-cycles on the fibres of `f` is the complement of the
 image in `S` of its support. -/
@@ -233,7 +233,7 @@ theorem fiberCycle_eq_zero_iff_forall_fiberCycleRestrict {X S : Scheme.{u}} (f :
     have hmap := congrArg (fun m : U i ⟶ S => m u) (h i)
     simp only [Scheme.Hom.comp_apply] at hmap
     rw [← hmap, hu]
-    exact (f.fiberHomeo s x).2
+    exact (f.fiberHomeo s x).property
   obtain ⟨υ, hυ⟩ := exists_fiberRestrict_eq f (fU i) (j i) (h i) u s hfu x hu.symm
   have hcoeff := fiberCycleRestrict_apply f (fU i) (j i) (h i) s r (α s) υ
   rw [hυ, hzero i] at hcoeff
@@ -276,7 +276,7 @@ theorem fiberCycle_eq_zero_of_specializes {X S : Scheme.{u}} (f : X ⟶ S)
 theorem stableUnderSpecialization_setOf_eq_zero {X S : Scheme.{u}} (f : X ⟶ S)
     [LocallyOfFiniteType f] [IsLocallyNoetherian S] {r : ℕ} (α : relativeCycles f r) :
     StableUnderSpecialization {s : S | (α : FamilyOfCycles f r) s = 0} :=
-  fun _ _ hsp hzero => fiberCycle_eq_zero_of_specializes f α.2 hsp hzero
+  fun _ _ hsp hzero => fiberCycle_eq_zero_of_specializes f α.property hsp hzero
 
 /-- The locus where two relative `r`-cycles have the same cycle on the fibre is stable under
 specialization. -/
@@ -357,10 +357,10 @@ theorem isClosed_of_stableUnderSpecialization_of_forall_notMem_of_isLocallyNoeth
   have : QuasiSober U := hemb.quasiSober
   have hclosed : IsClosed (Subtype.val ⁻¹' E : Set U) := by
     refine isClosed_of_stableUnderSpecialization_of_forall_notMem
-      (hspec.preimage continuous_subtype_val) fun η hη ↦ ?_
+      (hspec.preimage continuous_subtypeVal) fun η hη ↦ ?_
     obtain ⟨O, hO, hηO, hOE⟩ := hnbhd η hη
-    exact ⟨Subtype.val ⁻¹' O, hO.preimage continuous_subtype_val, hηO,
-      fun t ht hηt ↦ hOE t ht (hηt.map continuous_subtype_val)⟩
+    exact ⟨Subtype.val ⁻¹' O, hO.preimage continuous_subtypeVal, hηO,
+      fun t ht hηt ↦ hOE t ht (hηt.map continuous_subtypeVal)⟩
   refine mem_nhds_iff.mpr ⟨_, ?_, hemb.isOpenMap _ hclosed.isOpen_compl, ⟨⟨x, hxU⟩, hx, rfl⟩⟩
   rintro _ ⟨⟨y, hy⟩, hy', rfl⟩
   exact hy'
@@ -475,7 +475,7 @@ theorem exists_isOpen_forall_specializes_ne_zero {X S : Scheme.{u}} (f : X ⟶ S
   have hdim : ∀ y, c y ≠ 0 → relativeDimension
       (fieldChowSituation ↥(S.residueField η)).dimensionFunction
       (f.fiberToSpecResidueField η) y = (r : ℤ) :=
-    (mem_cyclesOfDimension_iff_forall_point _ _ _ _).1 (γ η).2
+    (mem_cyclesOfDimension_iff_forall_point _ _ _ _).1 (γ η).property
   have hincomp : ∀ y, c y ≠ 0 → y ≠ ξ → ξ ∉ closure ({y} : Set (f.fiber η)) := by
     intro y hy hne hmem
     obtain ⟨d, hd⟩ := relativeDimension_isDimensionFunction
@@ -524,7 +524,7 @@ theorem exists_isOpen_forall_specializes_ne_zero {X S : Scheme.{u}} (f : X ⟶ S
     rw [fiberCycleRestrict_apply]
     refine hW0 _ ?_ hne
     rw [← hO'W, Set.mem_preimage, hfib]
-    exact (fU.fiberι η υ').2
+    exact (fU.fiberι η υ').property
   have hυc : (γ' η : AlgebraicCycle (fU.fiber η) ℤ) υ = c ξ := by
     rw [fiberCycleRestrict_apply, hυ]
   -- `±γ'` is effective over `η`
@@ -580,7 +580,7 @@ theorem isClosed_setOf_fiberCycle_eq {X S : Scheme.{u}} (f : X ⟶ S)
   refine isClosed_of_stableUnderSpecialization_of_forall_notMem_of_isLocallyNoetherianSpace
     (AlgebraicGeometry.isLocallyNoetherianSpace_of_isLocallyNoetherian S)
     (stableUnderSpecialization_setOf_eq_zero f (α - β))
-    fun η hη ↦ exists_isOpen_forall_specializes_ne_zero f (α - β).2 hη
+    fun η hη ↦ exists_isOpen_forall_specializes_ne_zero f (α - β).property hη
 
 end Stacks.Chow
 

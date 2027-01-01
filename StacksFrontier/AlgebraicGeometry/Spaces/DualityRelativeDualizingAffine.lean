@@ -25,6 +25,12 @@ trace maps by Stacks 0E5L.
   change maps `L(g')^* a(𝒪_Y) ⟶ a'(𝒪_{Y'})` are invertible by Stacks 0E5I (1).
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -34,7 +40,6 @@ universe u
 namespace AlgebraicGeometry.Space
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   (hZ : B.Contains (⊤_ Scheme.{u}))
@@ -45,13 +50,13 @@ attribute [local instance] Stacks.hasSheafCompose_forget₂_commRingCat
 section Affine
 
 variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hfp : IsFinitePresentation B S hS f.hom)
-  (hY : IsAffineSpace B S hS Y.1)
+  (hY : IsAffineSpace B S hS Y.obj)
 
 /-- The right adjoint `a` of `Rf_* : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_Y)` for a morphism of finite
 presentation to an affine algebraic space (Stacks 0E55). -/
 abbrev affineRightAdjoint :
-    QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2 ⥤
-      QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2 :=
+    QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property ⥤
+      QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property :=
   quasicoherentDerivedRightAdjoint hZ f
     (isQuasiCompactSpace_of_isQuasiCompact_hom_of_isAffineSpace B S hS f hfp.2.1 hY)
     (isAbsolutelyQuasiSeparated_of_isQuasiSeparated_hom_of_isAffineSpace B S hS hZ f hfp.2.2 hY)
@@ -61,19 +66,19 @@ abbrev affineRightAdjoint :
 counit of `Rf_* ⊣ a` at the structure sheaf. -/
 def affineTrace :
     (derivedModulePushforward B S hS f).obj
-        ((affineRightAdjoint hZ f hfp hY).obj (derivedStructureSheaf B S hS Y.1 Y.2)).obj ⟶
-      (derivedStructureSheaf B S hS Y.1 Y.2).obj :=
+        ((affineRightAdjoint hZ f hfp hY).obj (derivedStructureSheaf B S hS Y.obj Y.property)).obj ⟶
+      (derivedStructureSheaf B S hS Y.obj Y.property).obj :=
   ((quasicoherentDerivedRightAdjointAdjunction hZ f
     (isQuasiCompactSpace_of_isQuasiCompact_hom_of_isAffineSpace B S hS f hfp.2.1 hY)
     (isAbsolutelyQuasiSeparated_of_isQuasiSeparated_hom_of_isAffineSpace B S hS hZ f hfp.2.2 hY)
     (isAbsolutelyQuasiSeparated_of_isAffineSpace B S hS hZ hY) hfp.2.1 hfp.2.2).counit.app
-      (derivedStructureSheaf B S hS Y.1 Y.2)).hom
+      (derivedStructureSheaf B S hS Y.obj Y.property)).hom
 
 /-- The right adjoint of the base change of a morphism of finite presentation to an affine `Y'`
 is `affineRightAdjoint` of the base change. -/
 theorem affineBaseChangeRightAdjoint_eq {X' Y' : AlgebraicSpaces B S hS} {f : X ⟶ Y}
     {g : Y' ⟶ Y} {f' : X' ⟶ Y'} {g' : X' ⟶ X} (sq : IsPullback g' f' f g)
-    (hfp : IsFinitePresentation B S hS f.hom) (hY' : IsAffineSpace B S hS Y'.1) :
+    (hfp : IsFinitePresentation B S hS f.hom) (hY' : IsAffineSpace B S hS Y'.obj) :
     affineBaseChangeRightAdjoint hZ sq hfp hY' =
       affineRightAdjoint hZ f' ((isFinitePresentation_isStableUnderBaseChange B S hS).of_isPullback
         sq hfp) hY' :=
@@ -83,7 +88,7 @@ theorem affineBaseChangeRightAdjoint_eq {X' Y' : AlgebraicSpaces B S hS} {f : X 
 `affineTrace` of the base change. -/
 theorem affineBaseChangeTrace_eq {X' Y' : AlgebraicSpaces B S hS} {f : X ⟶ Y}
     {g : Y' ⟶ Y} {f' : X' ⟶ Y'} {g' : X' ⟶ X} (sq : IsPullback g' f' f g)
-    (hfp : IsFinitePresentation B S hS f.hom) (hY' : IsAffineSpace B S hS Y'.1) :
+    (hfp : IsFinitePresentation B S hS f.hom) (hY' : IsAffineSpace B S hS Y'.obj) :
     affineBaseChangeTrace hZ sq hfp hY' =
       affineTrace hZ f' ((isFinitePresentation_isStableUnderBaseChange B S hS).of_isPullback
         sq hfp) hY' :=
@@ -105,18 +110,18 @@ namespace RelativeDualizingComplex
 
 variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsProper B S hS f.hom)
   (hfl : IsFlat B S hS f.hom) (hfp : IsFinitePresentation B S hS f.hom)
-  (hY : IsAffineSpace B S hS Y.1)
+  (hY : IsAffineSpace B S hS Y.obj)
 
 /-- The base change map `L(g')^* a(𝒪_Y) ⟶ a'(Lg^* 𝒪_Y)` of Stacks 0E5D at the structure sheaf,
 for a cartesian square over an affine `Y` with `Y'` affine. -/
 abbrev affineRightAdjointBaseChangeMap ⦃X' Y' : AlgebraicSpaces B S hS⦄ (f' : X' ⟶ Y')
-    (g : Y' ⟶ Y) (g' : X' ⟶ X) (sq : IsPullback g' f' f g) (hY' : IsAffineSpace B S hS Y'.1) :=
+    (g : Y' ⟶ Y) (g' : X' ⟶ X) (sq : IsPullback g' f' f g) (hY' : IsAffineSpace B S hS Y'.obj) :=
   (quasicoherentDerivedRightAdjointBaseChangeMap hZ sq
     (isQuasiCompactSpace_of_isQuasiCompact_hom_of_isAffineSpace B S hS f hfp.2.1 hY)
     (isAbsolutelyQuasiSeparated_of_isQuasiSeparated_hom_of_isAffineSpace B S hS hZ f hfp.2.2 hY)
     (isAbsolutelyQuasiSeparated_of_isAffineSpace B S hS hZ hY) hY'.isQuasiCompactSpace
     (isAbsolutelyQuasiSeparated_of_isAffineSpace B S hS hZ hY')
-    (torIndependent_of_isFlat_left f g hfl)).app (derivedStructureSheaf B S hS Y.1 Y.2)
+    (torIndependent_of_isFlat_left f g hfl)).app (derivedStructureSheaf B S hS Y.obj Y.property)
 
 /-- **The relative dualizing complex `(a(𝒪_Y), Tr)` over an affine base** (third remark after
 Stacks 0E5X), from the `Y`-perfectness of `a(𝒪_Y)` (Stacks 0E5V (1)): the base change maps
@@ -124,16 +129,17 @@ Stacks 0E5X), from the `Y`-perfectness of `a(𝒪_Y)` (Stacks 0E5V (1)): the bas
 with the trace maps by Stacks 0E5L. -/
 def ofIsAffineSpace
     (hperf : IsPerfectRelativeToCanonical.{u, u + 1, u + 1} B S hS f hfl hfp.1
-      ((affineRightAdjoint hZ f hfp hY).obj (derivedStructureSheaf B S hS Y.1 Y.2)).obj) :
+      ((affineRightAdjoint hZ f hfp hY).obj (derivedStructureSheaf B S hS Y.obj Y.property)).obj) :
     RelativeDualizingComplex hZ f hf hfl hfp where
-  ω := ((affineRightAdjoint hZ f hfp hY).obj (derivedStructureSheaf B S hS Y.1 Y.2)).obj
+  ω := ((affineRightAdjoint hZ f hfp hY).obj (derivedStructureSheaf B S hS Y.obj Y.property)).obj
   isPerfectRelativeTo := hperf
   τ := affineTrace hZ f hfp hY
   isAffineBaseChangePair := fun X' Y' f' g g' sq hY' => by
     have := isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isFlat hZ sq hf hfl hfp hY
-      hY' (derivedStructureSheaf B S hS Y.1 Y.2)
-    let uQ : (quasicoherentDerivedModulePullback g).obj (derivedStructureSheaf B S hS Y.1 Y.2) ≅
-        derivedStructureSheaf B S hS Y'.1 Y'.2 :=
+      hY' (derivedStructureSheaf B S hS Y.obj Y.property)
+    let uQ : (quasicoherentDerivedModulePullback g).obj (derivedStructureSheaf B S hS Y.obj
+        Y.property) ≅
+        derivedStructureSheaf B S hS Y'.obj Y'.property :=
       ObjectProperty.isoMk _ (smallEtaleDerivedModulePullbackUnitIso (B := B) (S := S) (hS := hS) g)
     let a' := affineBaseChangeRightAdjoint hZ sq hfp hY'
     let α := affineRightAdjointBaseChangeMap hZ f hfl hfp hY f' g g' sq hY'
@@ -144,7 +150,7 @@ def ofIsAffineSpace
         (isAbsolutelyQuasiSeparated_of_isQuasiSeparated_hom_of_isAffineSpace B S hS hZ f hfp.2.2 hY)
         (isAbsolutelyQuasiSeparated_of_isAffineSpace B S hS hZ hY) hY'.isQuasiCompactSpace
         (isAbsolutelyQuasiSeparated_of_isAffineSpace B S hS hZ hY')
-        (torIndependent_of_isFlat_left f g hfl) (derivedStructureSheaf B S hS Y.1 Y.2))
+        (torIndependent_of_isFlat_left f g hfl) (derivedStructureSheaf B S hS Y.obj Y.property))
     rw [ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.FullSubcategory.comp_hom] at h₁
     have h₂ := congrArg InducedCategory.Hom.hom
       ((quasicoherentDerivedRightAdjointAdjunction hZ f'

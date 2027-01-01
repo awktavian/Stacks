@@ -41,16 +41,6 @@ namespace Stacks.EtaleCohomology
 
 attribute [local instance] HasDerivedCategory.standard
 
-attribute [-instance] Stacks.Models.RegularModelSituation.commRingR
-  Stacks.Models.RegularModelSituation.isDomainR
-  Stacks.Models.RegularModelSituation.isDiscreteValuationRingR
-  Stacks.Models.RegularModelSituation.fieldK Stacks.Models.RegularModelSituation.algebraRK
-  Stacks.Models.RegularModelSituation.isFractionRingRK Stacks.Models.RegularModelSituation.fieldk
-  Stacks.Models.RegularModelSituation.algebraRk Stacks.Models.RegularModelSituation.isCurve
-  Stacks.Models.RegularModelSituation.smooth Stacks.Models.RegularModelSituation.flat
-  Stacks.Models.RegularModelSituation.locallyOfFiniteType
-  Stacks.Models.RegularModelSituation.quasiCompact
-
 section Finite
 
 /-- The spectrum of an algebraic extension of a finite field is an object of every big étale
@@ -67,8 +57,8 @@ theorem _root_.AlgebraicGeometry.BigEtaleSite.contains_spec_of_isAlgebraic (B : 
   exact (max_le le_rfl hk).trans_lt B.aleph0_lt_cutoff
 
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] [Fintype k]
-  (f : X.1 ⟶ Spec (.of k)) [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] [Finite k]
+  (f : X.obj ⟶ Spec (.of k)) [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
   (j : CompactificationOf (Over.mk f)) (kbar : Type u) [Field kbar] [Algebra k kbar]
   [IsAlgClosed kbar] [Algebra.IsAlgebraic k kbar]
 
@@ -80,7 +70,7 @@ theorem finite_compactSupportSheafCohomology_zmod_of_isConstructible (ℓ m : �
       [GeometricallyConnected f], (∀ s, topologicalKrullDim (f.fiber s) ≤ 1) →
       ∀ [IsNoetherian S.obj] (ℓ : ℕ) [Fact ℓ.Prime] (q : ℕ),
         IsBigSiteConstructibleEtaleModule B S (ZMod ℓ) (rightDerivedConstantUnit f q (ZMod ℓ)))
-    (G : EtaleModules.{u, 0} (ZMod (ℓ ^ m)) X.1)
+    (G : EtaleModules.{u, 0} (ZMod (ℓ ^ m)) X.obj)
     (hG : IsBigSiteConstructibleEtaleModule B X (ZMod (ℓ ^ m)) G) (i : ℤ) :
     Finite ((compactSupportSheafCohomology (ZMod (ℓ ^ m)) f j kbar i).obj G) := by
   have : NeZero (ℓ ^ m) := ⟨pow_ne_zero _ (Fact.out : ℓ.Prime).ne_zero⟩
@@ -113,7 +103,7 @@ theorem finite_compactSupportSheafCohomology_zmod_of_isConstructible (ℓ m : �
             (pullback.snd j.toBase (specAlgebraMap k kbar))).mapIso
               ((DerivedCategory.Plus.singleFunctor _ 0).mapIso e₁))) ≪≫
         derivedDirectImageSectionsExtensionByZeroIso f j kbar Λ _)
-  haveI : Module.Finite Λ ((compactSupportSheafCohomology Λ f j kbar i).obj G) :=
+  have : Module.Finite Λ ((compactSupportSheafCohomology Λ f j kbar i).obj G) :=
     Module.Finite.equiv e₂.symm.toLinearEquiv
   exact Module.finite_of_finite Λ
 
@@ -142,7 +132,7 @@ theorem torsionCompactSupportFinitenessInput_of_0GKV
   have : Algebra.IsAlgebraic k kbar := IsAlgClosure.isAlgebraic
   let ρ : ℤ_[ℓ] →+* ZMod (ℓ ^ N) := PadicInt.toZModPow N
   have hρ : Function.Surjective ρ := ZMod.ringHom_surjective ρ
-  have hker : ∀ (V : X.1.Etaleᵒᵖ), ∀ c ∈ RingHom.ker ρ, ∀ x : F.obj.obj V, c • x = 0 := by
+  have hker : ∀ (V : X.obj.Etaleᵒᵖ), ∀ c ∈ RingHom.ker ρ, ∀ x : F.obj.obj V, c • x = 0 := by
     intro V c hc x
     rw [PadicInt.ker_toZModPow, Ideal.mem_span_singleton] at hc
     obtain ⟨d, rfl⟩ := hc
@@ -150,19 +140,19 @@ theorem torsionCompactSupportFinitenessInput_of_0GKV
       rw [← etaleModules_map_nsmul_id_apply ℤ_[ℓ] F (ℓ ^ N) V x, hN, Functor.map_zero]
       rfl
     rw [mul_comm, mul_smul, ← Nat.cast_pow, Nat.cast_smul_eq_nsmul, hx, smul_zero]
-  let G := (etaleModuleCoextendScalars ρ X.1).obj F
-  let ε : (etaleModuleRestrictScalars ρ X.1).obj G ≅ F :=
+  let G := (etaleModuleCoextendScalars ρ X.obj).obj F
+  let ε : (etaleModuleRestrictScalars ρ X.obj).obj G ≅ F :=
     etaleModuleRestrictCoextendScalarsIso ρ hρ F hker
   have hG : IsBigSiteConstructibleEtaleModule B X (ZMod (ℓ ^ N)) G :=
     isConstructibleEtaleModule_of_restrictScalars ρ hρ B X G
       (IsBigSiteConstructibleEtaleModule.of_iso B ℤ_[ℓ] ε.symm hF)
   have hfin := finite_compactSupportSheafCohomology_zmod_of_isConstructible B X f j kbar ℓ N h0GKV
     G hG a
-  let eK : (etaleModuleRestrictScalars ρ X.1).mapCochainComplexPlus.obj
+  let eK : (etaleModuleRestrictScalars ρ X.obj).mapCochainComplexPlus.obj
         ((sheafSingleComplex (ZMod (ℓ ^ N))).obj G) ≅
-      (sheafSingleComplex ℤ_[ℓ]).obj ((etaleModuleRestrictScalars ρ X.1).obj G) :=
+      (sheafSingleComplex ℤ_[ℓ]).obj ((etaleModuleRestrictScalars ρ X.obj).obj G) :=
     ObjectProperty.isoMk _ ((HomologicalComplex.singleMapHomologicalComplex
-      (etaleModuleRestrictScalars ρ X.1) (ComplexShape.up ℤ) 0).app G)
+      (etaleModuleRestrictScalars ρ X.obj) (ComplexShape.up ℤ) 0).app G)
   let e : (ModuleCat.restrictScalars.{u + 1} ρ).obj
         ((compactSupportSheafCohomology (ZMod (ℓ ^ N)) f j kbar a).obj G) ≅
       (compactSupportSheafCohomology ℤ_[ℓ] f j kbar a).obj F :=

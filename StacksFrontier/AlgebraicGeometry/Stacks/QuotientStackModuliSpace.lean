@@ -107,7 +107,7 @@ every 1-morphism `g` from `𝒵` to the category attached to `W` there is a uniq
 abbrev IsBasedCategoricalModuliSpace {𝒵 : BasedCategory.{v, w} (BigFppfOver C S hS)}
     (Y : AlgebraicSpaces C S hS) (F : 𝒵 ⥤ᵇ (fibredCategory C S hS Y.obj).val) : Prop :=
   ∀ (W : AlgebraicSpaces C S hS) (g : 𝒵 ⥤ᵇ (fibredCategory C S hS W.obj).val),
-    ∃! h : Y ⟶ W, BasedFunctor.comp F (associatedMap C S hS h.hom).1.hom = g
+    ∃! h : Y ⟶ W, BasedFunctor.comp F (associatedMap C S hS h.hom).val.hom = g
 
 /-- The universal property of `AlgebraicGeometry.Stack.IsBasedCategoricalModuliSpace` with the
 target algebraic spaces restricted to the full subcategory selected by the object predicate `P`,
@@ -117,7 +117,7 @@ abbrev IsBasedCategoricalModuliSpaceIn {𝒵 : BasedCategory.{v, w} (BigFppfOver
     (F : 𝒵 ⥤ᵇ (fibredCategory C S hS Y.obj).val) : Prop :=
   P Y ∧ ∀ (W : AlgebraicSpaces C S hS), P W →
     ∀ g : 𝒵 ⥤ᵇ (fibredCategory C S hS W.obj).val,
-      ∃! h : Y ⟶ W, BasedFunctor.comp F (associatedMap C S hS h.hom).1.hom = g
+      ∃! h : Y ⟶ W, BasedFunctor.comp F (associatedMap C S hS h.hom).val.hom = g
 
 /-- For 1-morphisms `f` and `g` into the categories attached to algebraic spaces `Y` and `W`,
 there is a unique `h : Y ⟶ W` with `f ∘ h ≅ g` if and only if there is a unique `h : Y ⟶ W` with
@@ -126,8 +126,8 @@ theorem existsUnique_factorization_iff
     {𝒳 : CatFiberedInGroupoids.{u, u, u + 1, u + 1} (BigFppfOver C S hS)}
     {Y W : AlgebraicSpaces C S hS} (f : 𝒳 ⟶ fibredCategory C S hS Y.obj)
     (g : 𝒳 ⟶ fibredCategory C S hS W.obj) :
-    (∃! h : Y ⟶ W, Nonempty (f ≫ (associatedMap C S hS h.hom).1 ≅ g)) ↔
-      ∃! h : Y ⟶ W, BasedFunctor.comp f.hom (associatedMap C S hS h.hom).1.hom = g.hom :=
+    (∃! h : Y ⟶ W, Nonempty (f ≫ (associatedMap C S hS h.hom).val ≅ g)) ↔
+      ∃! h : Y ⟶ W, BasedFunctor.comp f.hom (associatedMap C S hS h.hom).val.hom = g.hom :=
   existsUnique_congr fun _ =>
     ⟨fun ⟨e⟩ => congrArg Bicategory.InducedBicategory.Hom.hom (hom_eq_of_hom₂ C S hS e.hom),
       fun he => ⟨eqToIso (Bicategory.InducedBicategory.hom_ext he)⟩⟩
@@ -162,15 +162,16 @@ morphism of algebraic spaces, then `f` followed by `h` restricts to `φ` followe
 theorem restrictedMorphism_comp_associatedMap (G : GroupoidInAlgebraicSpaces C S hS B)
     {Y W : AlgebraicSpaces C S hS}
     (f : quotientStack G ⥤ᵇ (fibredCategory C S hS Y.obj).val) (h : Y ⟶ W) :
-    restrictedMorphism G (BasedFunctor.comp f (associatedMap C S hS h.hom).1.hom) =
+    restrictedMorphism G (BasedFunctor.comp f (associatedMap C S hS h.hom).val.hom) =
       restrictedMorphism G f ≫ h := by
   refine ObjectProperty.hom_ext _ ?_
   have e : (associatedMap C S hS
-        (restrictedMorphism G (BasedFunctor.comp f (associatedMap C S hS h.hom).1.hom)).hom).1.hom =
-      (associatedMap C S hS ((restrictedMorphism G f).hom ≫ h.hom)).1.hom := by
+        (restrictedMorphism G
+          (BasedFunctor.comp f (associatedMap C S hS h.hom).val.hom)).hom).val.hom =
+      (associatedMap C S hS ((restrictedMorphism G f).hom ≫ h.hom)).val.hom := by
     rw [← restrictedMorphism_spec]
-    show BasedFunctor.comp (BasedFunctor.comp (quotientStackProjection G) f)
-      (associatedMap C S hS h.hom).1.hom = _
+    change BasedFunctor.comp (BasedFunctor.comp (quotientStackProjection G) f)
+      (associatedMap C S hS h.hom).val.hom = _
     rw [restrictedMorphism_spec, associatedMap_comp]
     rfl
   have he := congrArg
@@ -194,7 +195,7 @@ theorem isInvariant_iff_isInvariant_groupoidPreRelation
     {W : AlgebraicSpaces C S hS} (ψ : G.objects ⟶ W) :
     Space.IsInvariant j ψ ↔ Space.IsInvariant (Space.groupoidPreRelation G) ψ.hom := by
   rw [isInvariant_iff]
-  show (Space.PreRelation.target j).left ≫ ψ = (Space.PreRelation.source j).left ≫ ψ ↔ _
+  change (Space.PreRelation.target j).left ≫ ψ = (Space.PreRelation.source j).left ≫ ψ ↔ _
   rw [hjt, hjs]
 
 /-- A 1-morphism out of a quotient stack is determined by its restriction along the
@@ -219,7 +220,7 @@ the restrictions along the projection. -/
 private theorem comp_associatedMap_eq_iff (G : GroupoidInAlgebraicSpaces C S hS B)
     {Y W : AlgebraicSpaces C S hS} (f : quotientStack G ⥤ᵇ (fibredCategory C S hS Y.obj).val)
     (g : quotientStack G ⥤ᵇ (fibredCategory C S hS W.obj).val) (h : Y ⟶ W) :
-    BasedFunctor.comp f (associatedMap C S hS h.hom).1.hom = g ↔
+    BasedFunctor.comp f (associatedMap C S hS h.hom).val.hom = g ↔
       restrictedMorphism G f ≫ h = restrictedMorphism G g :=
   ⟨fun e => by rw [← restrictedMorphism_comp_associatedMap, e],
     fun e => restrictedMorphism_injective G _ _
@@ -234,7 +235,7 @@ private theorem factorization_iff (hB : IsTerminal B)
     (Y : AlgebraicSpaces C S hS)
     (f : quotientStack G ⥤ᵇ (fibredCategory C S hS Y.obj).val) (Z : Over B) :
     (∀ g : quotientStack G ⥤ᵇ (fibredCategory C S hS Z.left.obj).val,
-        ∃! h : Y ⟶ Z.left, BasedFunctor.comp f (associatedMap C S hS h.hom).1.hom = g) ↔
+        ∃! h : Y ⟶ Z.left, BasedFunctor.comp f (associatedMap C S hS h.hom).val.hom = g) ↔
       ∀ ψ : (Over.mk G.objectsToBase : Over B) ⟶ Z, Space.IsInvariant j ψ.left →
         ∃! χ : (Over.mk (hB.from Y) : Over B) ⟶ Z,
           (Over.homMk (restrictedMorphism G f) (hB.hom_ext _ _) :

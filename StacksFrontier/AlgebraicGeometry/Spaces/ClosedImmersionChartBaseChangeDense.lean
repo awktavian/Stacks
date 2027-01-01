@@ -131,64 +131,64 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 cartesian projection `X ×_Y V ⟶ V` of Stacks 03G2, part (4) is a base change of `f` along the
 chart `V' ⟶ V ⟶ Y`. -/
 theorem isPullback_yoneda_pullback_chart (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.1)
-    {V' : BigFppfOver B S hS} (v : V' ⟶ V.1.left) :
-    IsPullback (yoneda.map (pullback.snd v (hf.snd V.1.hom)) ≫ hf.fst V.1.hom)
-      (yoneda.map (pullback.fst v (hf.snd V.1.hom))) f.hom (yoneda.map v ≫ V.1.hom) :=
-  ((IsPullback.of_hasPullback v (hf.snd V.1.hom)).flip.map yoneda).paste_horiz
-    (hf.isPullback V.1.hom)
+    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.obj)
+    {V' : BigFppfOver B S hS} (v : V' ⟶ V.obj.left) :
+    IsPullback (yoneda.map (pullback.snd v (hf.snd V.obj.hom)) ≫ hf.fst V.obj.hom)
+      (yoneda.map (pullback.fst v (hf.snd V.obj.hom))) f.hom (yoneda.map v ≫ V.obj.hom) :=
+  ((IsPullback.of_hasPullback v (hf.snd V.obj.hom)).flip.map yoneda).paste_horiz
+    (hf.isPullback V.obj.hom)
 
 /-- **Transitivity of chart base change.** For a representable morphism `f : X ⟶ Y` of algebraic
 spaces, an étale scheme chart `V` of `Y` and a morphism `v : V' ⟶ V` of the big fppf site of `S`,
 the base change along `f` of the chart `V' ⟶ V ⟶ Y` is the fibre product of `v` with the
 cartesian projection `X ×_Y V ⟶ V`. -/
 noncomputable def chartBaseChangeCompIso (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.1)
-    {V' : BigFppfOver B S hS} (v : V' ⟶ V.1.left) :
-    pullback v (hf.snd V.1.hom) ≅ hf.pullback (yoneda.map v ≫ V.1.hom) :=
+    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.obj)
+    {V' : BigFppfOver B S hS} (v : V' ⟶ V.obj.left) :
+    pullback v (hf.snd V.obj.hom) ≅ hf.pullback (yoneda.map v ≫ V.obj.hom) :=
   yoneda.preimageIso ((isPullback_yoneda_pullback_chart B S hS f hf V v).isoIsPullback _ _
-    (hf.isPullback (yoneda.map v ≫ V.1.hom)))
+    (hf.isPullback (yoneda.map v ≫ V.obj.hom)))
 
 /-- `AlgebraicGeometry.Space.chartBaseChangeCompIso` is compatible with the projections to the
 factoring object `V'`. -/
 theorem chartBaseChangeCompIso_hom_snd (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.1)
-    {V' : BigFppfOver B S hS} (v : V' ⟶ V.1.left) :
-    (chartBaseChangeCompIso B S hS f hf V v).hom ≫ hf.snd (yoneda.map v ≫ V.1.hom) =
-      pullback.fst v (hf.snd V.1.hom) :=
+    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.obj)
+    {V' : BigFppfOver B S hS} (v : V' ⟶ V.obj.left) :
+    (chartBaseChangeCompIso B S hS f hf V v).hom ≫ hf.snd (yoneda.map v ≫ V.obj.hom) =
+      pullback.fst v (hf.snd V.obj.hom) :=
   yoneda.map_injective (by
     rw [Functor.map_comp, chartBaseChangeCompIso, Functor.preimageIso_hom, Functor.map_preimage]
     exact (isPullback_yoneda_pullback_chart B S hS f hf V v).isoIsPullback_hom_snd _ _
-      (hf.isPullback (yoneda.map v ≫ V.1.hom)))
+      (hf.isPullback (yoneda.map v ≫ V.obj.hom)))
 
 /-- `AlgebraicGeometry.Space.chartBaseChangeCompIso` is a morphism over `X`: it identifies the
 structure morphism of the fibre product with that of the base-changed chart. -/
 theorem yoneda_chartBaseChangeCompIso_hom_fst (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.1)
-    {V' : BigFppfOver B S hS} (v : V' ⟶ V.1.left) :
+    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.obj)
+    {V' : BigFppfOver B S hS} (v : V' ⟶ V.obj.left) :
     yoneda.map (chartBaseChangeCompIso B S hS f hf V v).hom ≫
-        hf.fst (yoneda.map v ≫ V.1.hom) =
-      yoneda.map (pullback.snd v (hf.snd V.1.hom)) ≫ hf.fst V.1.hom := by
+        hf.fst (yoneda.map v ≫ V.obj.hom) =
+      yoneda.map (pullback.snd v (hf.snd V.obj.hom)) ≫ hf.fst V.obj.hom := by
   rw [chartBaseChangeCompIso, Functor.preimageIso_hom, Functor.map_preimage]
   exact (isPullback_yoneda_pullback_chart B S hS f hf V v).isoIsPullback_hom_fst _ _
-    (hf.isPullback (yoneda.map v ≫ V.1.hom))
+    (hf.isPullback (yoneda.map v ≫ V.obj.hom))
 /-! ### The graph of a morphism of base-changed charts -/
 
 /-- For a morphism `φ` of charts base changed along `f` from two charts `U` and `V` of `Y`,
 composing `φ` with the cartesian projection to `V` gives a morphism to `V` agreeing over `Y` with
 the cartesian projection to `U`. -/
 theorem chartHomGraph_cond (f : X ⟶ Y) (hf : yoneda.relativelyRepresentable f.hom)
-    {U V : SmallEtale B S hS Y.1}
+    {U V : SmallEtale B S hS Y.obj}
     (φ : (smallBaseChange B S hS f hf).obj U ⟶ (smallBaseChange B S hS f hf).obj V) :
-    yoneda.map (φ.1.left ≫ hf.snd V.1.hom) ≫ V.1.hom =
-      yoneda.map (hf.snd U.1.hom) ≫ U.1.hom :=
-  have hw : yoneda.map φ.1.left ≫ hf.fst V.1.hom = hf.fst U.1.hom := CostructuredArrow.w φ.1
-  have e1 : yoneda.map (φ.1.left ≫ hf.snd V.1.hom) =
-      yoneda.map φ.1.left ≫ yoneda.map (hf.snd V.1.hom) := Functor.map_comp _ _ _
-  ((congrArg (fun t ↦ t ≫ V.1.hom) e1).trans (Category.assoc _ _ _)).trans
-    (((congrArg (fun t ↦ yoneda.map φ.1.left ≫ t) (hf.w V.1.hom).symm).trans
+    yoneda.map (φ.hom.left ≫ hf.snd V.obj.hom) ≫ V.obj.hom =
+      yoneda.map (hf.snd U.obj.hom) ≫ U.obj.hom :=
+  have hw : yoneda.map φ.hom.left ≫ hf.fst V.obj.hom = hf.fst U.obj.hom := CostructuredArrow.w φ.hom
+  have e1 : yoneda.map (φ.hom.left ≫ hf.snd V.obj.hom) =
+      yoneda.map φ.hom.left ≫ yoneda.map (hf.snd V.obj.hom) := Functor.map_comp _ _ _
+  ((congrArg (fun t ↦ t ≫ V.obj.hom) e1).trans (Category.assoc _ _ _)).trans
+    (((congrArg (fun t ↦ yoneda.map φ.hom.left ≫ t) (hf.w V.obj.hom).symm).trans
       (Category.assoc _ _ _).symm).trans
-        ((congrArg (fun t ↦ t ≫ f.hom) hw).trans (hf.w U.1.hom)))
+        ((congrArg (fun t ↦ t ≫ f.hom) hw).trans (hf.w U.obj.hom)))
 
 /-- **The graph of a morphism of base-changed charts.** For a representable morphism
 `f : X ⟶ Y` of algebraic spaces and two étale scheme charts `U` and `V` of `Y`, a morphism
@@ -196,80 +196,80 @@ theorem chartHomGraph_cond (f : X ⟶ Y) (hf : yoneda.relativelyRepresentable f.
 morphism `X ×_Y U ⟶ U ×_Y V` whose two components are the cartesian projection to `U` and the
 composite of `φ` with the cartesian projection to `V`. -/
 noncomputable def chartHomGraph (f : X ⟶ Y) (hf : yoneda.relativelyRepresentable f.hom)
-    {U V : SmallEtale B S hS Y.1}
+    {U V : SmallEtale B S hS Y.obj}
     (φ : (smallBaseChange B S hS f hf).obj U ⟶ (smallBaseChange B S hS f hf).obj V) :
-    ((smallBaseChange B S hS f hf).obj U).1.left ⟶ V.property.rep.pullback U.1.hom :=
-  V.property.rep.lift' (φ.1.left ≫ hf.snd V.1.hom) (hf.snd U.1.hom)
+    ((smallBaseChange B S hS f hf).obj U).obj.left ⟶ V.property.rep.pullback U.obj.hom :=
+  V.property.rep.lift' (φ.hom.left ≫ hf.snd V.obj.hom) (hf.snd U.obj.hom)
     (chartHomGraph_cond B S hS f hf φ)
 
 /-- The component of `AlgebraicGeometry.Space.chartHomGraph` along the projection of `U ×_Y V`
 to `V` is `φ` followed by the cartesian projection of `X ×_Y V` to `V`. -/
 theorem chartHomGraph_fst' (f : X ⟶ Y) (hf : yoneda.relativelyRepresentable f.hom)
-    {U V : SmallEtale B S hS Y.1}
+    {U V : SmallEtale B S hS Y.obj}
     (φ : (smallBaseChange B S hS f hf).obj U ⟶ (smallBaseChange B S hS f hf).obj V) :
-    chartHomGraph B S hS f hf φ ≫ V.property.rep.fst' U.1.hom =
-      φ.1.left ≫ hf.snd V.1.hom :=
+    chartHomGraph B S hS f hf φ ≫ V.property.rep.fst' U.obj.hom =
+      φ.hom.left ≫ hf.snd V.obj.hom :=
   V.property.rep.lift'_fst _ _ (chartHomGraph_cond B S hS f hf φ)
 
 /-- The component of `AlgebraicGeometry.Space.chartHomGraph` along the projection of `U ×_Y V`
 to `U` is the cartesian projection of `X ×_Y U` to `U`. -/
 theorem chartHomGraph_snd (f : X ⟶ Y) (hf : yoneda.relativelyRepresentable f.hom)
-    {U V : SmallEtale B S hS Y.1}
+    {U V : SmallEtale B S hS Y.obj}
     (φ : (smallBaseChange B S hS f hf).obj U ⟶ (smallBaseChange B S hS f hf).obj V) :
-    chartHomGraph B S hS f hf φ ≫ V.property.rep.snd U.1.hom = hf.snd U.1.hom :=
+    chartHomGraph B S hS f hf φ ≫ V.property.rep.snd U.obj.hom = hf.snd U.obj.hom :=
   V.property.rep.lift'_snd _ _ (chartHomGraph_cond B S hS f hf φ)
 
 /-- **A morphism of base-changed charts as a section.** The graph of
 `φ : X ×_Y U ⟶ X ×_Y V` of `AlgebraicGeometry.Space.chartHomGraph`, paired with the identity,
 is a section of the cartesian projection `(U ×_Y V) ×_U (X ×_Y U) ⟶ X ×_Y U`. -/
 noncomputable def chartHomGraphSection (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) {U V : SmallEtale B S hS Y.1}
+    (hf : yoneda.relativelyRepresentable f.hom) {U V : SmallEtale B S hS Y.obj}
     (φ : (smallBaseChange B S hS f hf).obj U ⟶ (smallBaseChange B S hS f hf).obj V) :
-    ((smallBaseChange B S hS f hf).obj U).1.left ⟶
-      pullback (V.property.rep.snd U.1.hom) (hf.snd U.1.hom) :=
+    ((smallBaseChange B S hS f hf).obj U).obj.left ⟶
+      pullback (V.property.rep.snd U.obj.hom) (hf.snd U.obj.hom) :=
   pullback.lift (chartHomGraph B S hS f hf φ) (𝟙 _)
     ((chartHomGraph_snd B S hS f hf φ).trans (Category.id_comp _).symm)
 
 /-- `AlgebraicGeometry.Space.chartHomGraphSection` has the graph as its component along the
 projection to `U ×_Y V`. -/
 theorem chartHomGraphSection_fst (f : X ⟶ Y) (hf : yoneda.relativelyRepresentable f.hom)
-    {U V : SmallEtale B S hS Y.1}
+    {U V : SmallEtale B S hS Y.obj}
     (φ : (smallBaseChange B S hS f hf).obj U ⟶ (smallBaseChange B S hS f hf).obj V) :
     chartHomGraphSection B S hS f hf φ ≫
-        pullback.fst (V.property.rep.snd U.1.hom) (hf.snd U.1.hom) =
+        pullback.fst (V.property.rep.snd U.obj.hom) (hf.snd U.obj.hom) =
       chartHomGraph B S hS f hf φ :=
   pullback.lift_fst _ _ _
 
 /-- `AlgebraicGeometry.Space.chartHomGraphSection` is a section of the cartesian projection to
 `X ×_Y U`. -/
 theorem chartHomGraphSection_snd (f : X ⟶ Y) (hf : yoneda.relativelyRepresentable f.hom)
-    {U V : SmallEtale B S hS Y.1}
+    {U V : SmallEtale B S hS Y.obj}
     (φ : (smallBaseChange B S hS f hf).obj U ⟶ (smallBaseChange B S hS f hf).obj V) :
     chartHomGraphSection B S hS f hf φ ≫
-        pullback.snd (V.property.rep.snd U.1.hom) (hf.snd U.1.hom) = 𝟙 _ :=
+        pullback.snd (V.property.rep.snd U.obj.hom) (hf.snd U.obj.hom) = 𝟙 _ :=
   pullback.lift_snd _ _ _
 
 /-- The graph section `AlgebraicGeometry.Space.chartHomGraphSection` of a morphism of
 base-changed charts is étale. -/
 theorem etale_chartHomGraphSection (f : X ⟶ Y) (hf : yoneda.relativelyRepresentable f.hom)
-    {U V : SmallEtale B S hS Y.1}
+    {U V : SmallEtale B S hS Y.obj}
     (φ : (smallBaseChange B S hS f hf).obj U ⟶ (smallBaseChange B S hS f hf).obj V) :
     Etale ((BigFppfOver.toScheme B S hS).map (chartHomGraphSection B S hS f hf φ)) := by
-  have hpb := (IsPullback.of_hasPullback (V.property.rep.snd U.1.hom)
-    (hf.snd U.1.hom)).map (BigFppfOver.toScheme B S hS)
+  have hpb := (IsPullback.of_hasPullback (V.property.rep.snd U.obj.hom)
+    (hf.snd U.obj.hom)).map (BigFppfOver.toScheme B S hS)
   have hsndet : Etale ((BigFppfOver.toScheme B S hS).map
-      (pullback.snd (V.property.rep.snd U.1.hom) (hf.snd U.1.hom))) :=
-    MorphismProperty.IsStableUnderBaseChange.of_isPullback hpb (V.property.property_snd U.1.hom)
+      (pullback.snd (V.property.rep.snd U.obj.hom) (hf.snd U.obj.hom))) :=
+    MorphismProperty.IsStableUnderBaseChange.of_isPullback hpb (V.property.property_snd U.obj.hom)
   have hone : Etale (𝟙 ((BigFppfOver.toScheme B S hS).obj
-    ((smallBaseChange B S hS f hf).obj U).1.left)) := inferInstance
+    ((smallBaseChange B S hS f hf).obj U).obj.left)) := inferInstance
   refine MorphismProperty.of_postcomp (W := @AlgebraicGeometry.Etale.{u})
     (W' := @AlgebraicGeometry.Etale.{u})
     ((BigFppfOver.toScheme B S hS).map (chartHomGraphSection B S hS f hf φ))
     ((BigFppfOver.toScheme B S hS).map
-      (pullback.snd (V.property.rep.snd U.1.hom) (hf.snd U.1.hom))) hsndet ?_
+      (pullback.snd (V.property.rep.snd U.obj.hom) (hf.snd U.obj.hom))) hsndet ?_
   have hid : (BigFppfOver.toScheme B S hS).map (chartHomGraphSection B S hS f hf φ) ≫
       (BigFppfOver.toScheme B S hS).map
-        (pullback.snd (V.property.rep.snd U.1.hom) (hf.snd U.1.hom)) = 𝟙 _ :=
+        (pullback.snd (V.property.rep.snd U.obj.hom) (hf.snd U.obj.hom)) = 𝟙 _ :=
     (((BigFppfOver.toScheme B S hS).map_comp _ _).symm.trans
       (congrArg (fun t ↦ (BigFppfOver.toScheme B S hS).map t)
         (chartHomGraphSection_snd B S hS f hf φ))).trans
@@ -300,7 +300,7 @@ noncomputable def smallEtalePullbackPushforwardCounitIso (f : X ⟶ Y)
     (hf : IsClosedImmersion B S hS f.hom) :
     (smallToposMorphismTypeU B S hS f).pushforward ⋙
         (smallToposMorphismTypeU B S hS f).inverseImage ≅
-      𝟭 (Sheaf (SmallEtale.topology B S hS X.1) (Type u)) :=
+      𝟭 (Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) :=
   have := (fullyFaithfulSmallEtalePushforwardOfIsClosedImmersion B S hS f hf).full
   have := (fullyFaithfulSmallEtalePushforwardOfIsClosedImmersion B S hS f hf).faithful
   asIso (smallToposMorphismTypeU B S hS f).adj.counit
@@ -314,7 +314,7 @@ noncomputable def fullyFaithfulSmallEtaleAbelianPushforwardOfIsClosedImmersion (
     (hf : IsClosedImmersion B S hS f.hom) :
     letI := (smallBaseChange_isMorphismOfSites B S hS f hf.rep).toIsContinuous
     ((smallBaseChange B S hS f hf.rep).sheafPushforwardContinuous AddCommGrpCat.{w}
-      (SmallEtale.topology B S hS Y.1) (SmallEtale.topology B S hS X.1)).FullyFaithful :=
+      (SmallEtale.topology B S hS Y.obj) (SmallEtale.topology B S hS X.obj)).FullyFaithful :=
   fullyFaithfulSmallEtaleRestriction B S hS AddCommGrpCat.{w} f hf.rep
     (smallBaseChange_isCoverDense_of_isClosedImmersion B S hS f hf)
     (smallBaseChange_isLocallyFull_of_isClosedImmersion B S hS f hf)
@@ -329,22 +329,22 @@ noncomputable def smallEtaleAbelianPullbackPushforwardCounitIso (f : X ⟶ Y)
     (hf : IsClosedImmersion B S hS f.hom) :
     letI := (smallBaseChange_isMorphismOfSites B S hS f hf.rep).toIsContinuous
     letI : ((smallBaseChange B S hS f hf.rep).sheafPushforwardContinuous AddCommGrpCat.{u + 1}
-      (SmallEtale.topology B S hS Y.1) (SmallEtale.topology B S hS X.1)).IsRightAdjoint :=
-      inferInstance
+      (SmallEtale.topology B S hS Y.obj) (SmallEtale.topology B S hS X.obj)).IsRightAdjoint :=
+      (Functor.sheafPullbackConstruction.sheafAdjunctionContinuous _ _ _ _).isRightAdjoint
     (smallBaseChange B S hS f hf.rep).sheafPushforwardContinuous AddCommGrpCat.{u + 1}
-        (SmallEtale.topology B S hS Y.1) (SmallEtale.topology B S hS X.1) ⋙
+        (SmallEtale.topology B S hS Y.obj) (SmallEtale.topology B S hS X.obj) ⋙
       (smallBaseChange B S hS f hf.rep).sheafPullback AddCommGrpCat.{u + 1}
-        (SmallEtale.topology B S hS Y.1) (SmallEtale.topology B S hS X.1) ≅
-      𝟭 (Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u + 1}) := by
+        (SmallEtale.topology B S hS Y.obj) (SmallEtale.topology B S hS X.obj) ≅
+      𝟭 (Sheaf (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u + 1}) := by
   letI := (smallBaseChange_isMorphismOfSites B S hS f hf.rep).toIsContinuous
   letI : ((smallBaseChange B S hS f hf.rep).sheafPushforwardContinuous AddCommGrpCat.{u + 1}
-    (SmallEtale.topology B S hS Y.1) (SmallEtale.topology B S hS X.1)).IsRightAdjoint :=
-    inferInstance
+    (SmallEtale.topology B S hS Y.obj) (SmallEtale.topology B S hS X.obj)).IsRightAdjoint :=
+    (Functor.sheafPullbackConstruction.sheafAdjunctionContinuous _ _ _ _).isRightAdjoint
   have hff := fullyFaithfulSmallEtaleAbelianPushforwardOfIsClosedImmersion.{u + 1} B S hS f hf
   have := hff.full
   have := hff.faithful
   exact asIso ((smallBaseChange B S hS f hf.rep).sheafAdjunctionContinuous AddCommGrpCat.{u + 1}
-    (SmallEtale.topology B S hS Y.1) (SmallEtale.topology B S hS X.1)).counit
+    (SmallEtale.topology B S hS Y.obj) (SmallEtale.topology B S hS X.obj)).counit
 
 end Space
 

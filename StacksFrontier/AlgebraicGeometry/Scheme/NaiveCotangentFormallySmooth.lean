@@ -153,15 +153,16 @@ theorem isLocallyProjective_cotangentSheaf_of_formallySmoothAffineLocally
     Scheme.Modules.IsLocallyProjective (cotangentSheaf f) := by
   have := isQuasicoherent_cotangentSheaf f
   rw [AlgebraicGeometry.isLocallyProjective_iff_exists_affineOpen_cover]
-  refine ⟨{p : Y.affineOpens × X.affineOpens // p.2.1 ≤ f ⁻¹ᵁ p.1.1},
-    fun i ↦ i.1.2.1, IsOpenCover.mk (top_le_iff.mp fun x _ ↦ ?_), fun i ↦ i.1.2.2, fun i ↦ ?_⟩
+  refine ⟨{p : Y.affineOpens × X.affineOpens // p.2.val ≤ f ⁻¹ᵁ p.1.val},
+    fun i ↦ i.val.2.val, IsOpenCover.mk (top_le_iff.mp fun x _ ↦ ?_), fun i ↦ i.val.2.property,
+        fun i ↦ ?_⟩
   · obtain ⟨V, hV, hxV, -⟩ :=
       exists_isAffineOpen_mem_and_subset (X := Y) (x := f.base x) (Opens.mem_top _)
     obtain ⟨U, hU, hxU, hUV⟩ :=
       exists_isAffineOpen_mem_and_subset (X := X) (x := x) (U := f ⁻¹ᵁ V) hxV
     exact Opens.mem_iSup.mpr ⟨⟨(⟨V, hV⟩, ⟨U, hU⟩), hUV⟩, hxU⟩
-  · exact projective_cotangentSheaf_sections f i.1.2.2 i.1.1.2 i.2
-      ((formallySmoothAffineLocally_iff_appLE f).mp hf i.1.1 i.1.2 i.2)
+  · exact projective_cotangentSheaf_sections f i.val.2.property i.val.1.property i.property
+      ((formallySmoothAffineLocally_iff_appLE f).mp hf i.val.1 i.val.2 i.property)
 
 /-- **A formally smooth morphism has locally projective differentials.** For a formally smooth
 morphism of schemes `f : X ⟶ Y` the sheaf of relative differentials `Ω_{X/Y}` is locally

@@ -66,8 +66,6 @@ namespace Stacks.AlgebraicGeometry.ProjLargeDegrees
 universe u v w t
 
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local instance_reducible] ProjectiveSpectrum.top
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 variable {S : Type u} {M : Type v} {σ : Type w} {τ : Type t}
   [CommRing S] [AddCommGroup M] [Module S M]
@@ -81,14 +79,14 @@ of fiber elements that are locally homogeneous fractions, so this is a projectio
 section. -/
 def sectionValue (n : ℤ) (s : shiftedSectionsComponent 𝒮 𝒨 n)
     (y : ProjectiveSpectrum.top 𝒮) : ModuleFiber (M := M) 𝒮 y :=
-  ((associatedModuleSheafSectionsEquiv 𝒮 (shiftedGrading 𝒨 n) ⊤).toFun s).1 ⟨y, trivial⟩
+  ((associatedModuleSheafSectionsEquiv 𝒮 (shiftedGrading 𝒨 n) ⊤).toFun s).val ⟨y, trivial⟩
 
 omit [Decomposition 𝒨] in
 /-- **The global section attached to a homogeneous element has value `m / 1` everywhere.** -/
 theorem sectionValue_degreeNToGlobalSections (n : ℤ) (m : 𝒨 n)
     (y : ProjectiveSpectrum.top 𝒮) :
     sectionValue 𝒮 𝒨 n (degreeNToGlobalSections 𝒮 𝒨 n m) y =
-      LocalizedModule.mk m.1 (1 : y.asHomogeneousIdeal.toIdeal.primeCompl) :=
+      LocalizedModule.mk m.val (1 : y.asHomogeneousIdeal.toIdeal.primeCompl) :=
   degreeNToGlobalSections_apply 𝒮 𝒨 n m y
 
 omit [Decomposition 𝒨] in
@@ -112,7 +110,7 @@ theorem shiftedSectionsComponent_ext {n : ℤ} {s t : shiftedSectionsComponent �
     s = t := by
   refine (associatedModuleSheafSectionsEquiv 𝒮 (shiftedGrading 𝒨 n) ⊤).injective
     (Subtype.ext (funext fun y => ?_))
-  exact h y.1
+  exact h y.val
 
 /-- **A global section of `M(n)~` is a single fraction on a standard open.** For `f` homogeneous
 of positive degree `c` there are `k` and a homogeneous `m` of degree `kc + n` with
@@ -145,7 +143,7 @@ theorem exists_forall_sectionValue_eq_mk {n : ℤ} (s : shiftedSectionsComponent
     exact ((associatedModuleSheafStandardOpenEquiv 𝒮 (shiftedGrading 𝒨 n) hf hc).symm_apply_apply
       _).symm
   have hval := congrArg (fun z => (associatedModuleSheafSectionsEquiv 𝒮 (shiftedGrading 𝒨 n)
-    (ProjectiveSpectrum.basicOpen 𝒮 f) z).1 ⟨y, hyf⟩) hres
+    (ProjectiveSpectrum.basicOpen 𝒮 f) z).val ⟨y, hyf⟩) hres
   refine Eq.trans ?_ (hval.trans ?_)
   · exact (associatedModuleSheaf_restrict_apply 𝒮 (shiftedGrading 𝒨 n)
       (homOfLE (le_top : ProjectiveSpectrum.basicOpen 𝒮 f ≤ ⊤)) s ⟨y, hyf⟩).symm

@@ -110,6 +110,12 @@ which is where part (3) carries its tag.
 * [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasBinaryBiproducts_coherentAdicSystems
+attribute [local instance] AlgebraicGeometry.Space.hasFiniteBiproducts_coherentAdicSystems
+attribute [local instance] AlgebraicGeometry.Space.preservesZeroMorphisms_modulePullback
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -157,17 +163,6 @@ def mapImageKernelIso (L : C ⥤ D) [PreservesFiniteLimits L] [PreservesFiniteCo
       PreservesKernel.iso_inv_ι])
 
 end Stacks.ExactImage
-
-namespace Stacks
-
-/-- A functor preserving zero morphisms carries a zero object to a zero object. -/
-theorem isZero_map_obj {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D]
-    [HasZeroMorphisms C] [HasZeroMorphisms D] (L : C ⥤ D) [L.PreservesZeroMorphisms] {M : C}
-    (h : IsZero M) : IsZero (L.obj M) :=
-  (IsZero.iff_id_eq_zero _).2 (by
-    rw [← L.map_id, (IsZero.iff_id_eq_zero M).1 h, L.map_zero])
-
-end Stacks
 
 namespace AlgebraicGeometry.Space
 
@@ -268,28 +263,29 @@ section Transport
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X X' : AlgebraicSpaces B S hS}
-    (L : Modules.{u, u} B S hS X.1 X.2 ⥤ Modules.{u, u} B S hS X'.1 X'.2)
+    (L : Modules.{u, u} B S hS X.obj X.property ⥤ Modules.{u, u} B S hS X'.obj X'.property)
     (𝓘 : (SheafOfModules.unit
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))).Submodule)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O))).Submodule)
     (𝓘' : (SheafOfModules.unit
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X'.1 X'.2).O))).Submodule)
+        (smallEtaleRingedSite B S hS X'.obj X'.property).O))).Submodule)
     [L.PreservesZeroMorphisms] [PreservesFiniteLimits L] [PreservesFiniteColimits L]
     (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hN : IsNoetherian B S hS hZ X.1) (hN' : IsNoetherian B S hS hZ X'.1)
+    (hN : IsNoetherian B S hS hZ X.obj) (hN' : IsNoetherian B S hS hZ X'.obj)
     (hIcart : IsCartesianOnAffineCharts 𝓘.toSheafOfModules)
     (hIcart' : IsCartesianOnAffineCharts 𝓘'.toSheafOfModules)
     (hw : IdealPowerMultipleCompatible B S hS L 𝓘 𝓘')
-    (hcoh : ∀ M : Modules.{u, u} B S hS X.1 X.2, IsCoherent B S hS X.1 X.2 M →
-      IsCoherent B S hS X'.1 X'.2 (L.obj M))
-    {E E' : CoherentAdicSystems B S hS X.1 X.2 𝓘}
+    (hcoh : ∀ M : Modules.{u, u} B S hS X.obj X.property, IsCoherent B S hS X.obj X.property M →
+      IsCoherent B S hS X'.obj X'.property (L.obj M))
+    {E E' : CoherentAdicSystems B S hS X.obj X.property 𝓘}
 
 /-- **The inverse image of a kernel image is the kernel image of the inverse image.**  The kernel
 image is the abelian image of a kernel inclusion followed by a transition morphism of the system,
 and an exact functor carries both to the corresponding data downstream. -/
 def mapKernelImageAtIso (α : E ⟶ E') (m l : ℕ) (h : m ≤ l) :
-    L.obj (kernelImageAt B S hS X.1 X.2 𝓘 α m l h) ≅
-      kernelImageAt B S hS X'.1 X'.2 𝓘'
+    L.obj (kernelImageAt B S hS X.obj X.property 𝓘 α m l h) ≅
+      kernelImageAt B S hS X'.obj X'.property 𝓘'
         ((coherentAdicMap B S hS L 𝓘 𝓘' hw hcoh).map α) m l h :=
   Stacks.ExactImage.mapImageKernelIso L (α.hom.app (op l)) (E.obj.map (homOfLE h).op)
 
@@ -300,22 +296,22 @@ The stabilization levels of `α` and of its transport are independent choices, s
 made at their maximum, where `AlgebraicGeometry.Space.stableKernelImageIso` identifies either
 stable kernel image with the kernel image at that level. -/
 def mapStableKernelImageIso (α : E ⟶ E') (m : ℕ) :
-    L.obj (stableKernelImage B S hS X.1 X.2 𝓘 hZ hN hIcart α m) ≅
-      stableKernelImage B S hS X'.1 X'.2 𝓘' hZ hN' hIcart'
+    L.obj (stableKernelImage B S hS X.obj X.property 𝓘 hZ hN hIcart α m) ≅
+      stableKernelImage B S hS X'.obj X'.property 𝓘' hZ hN' hIcart'
         ((coherentAdicMap B S hS L 𝓘 𝓘' hw hcoh).map α) m :=
-  (L.mapIso (stableKernelImageIso B S hS X.1 X.2 𝓘 hZ hN hIcart α m
-      (max (kernelStableLevel B S hS X.1 X.2 𝓘 hZ hN hIcart α m)
-        (kernelStableLevel B S hS X'.1 X'.2 𝓘' hZ hN' hIcart'
+  (L.mapIso (stableKernelImageIso B S hS X.obj X.property 𝓘 hZ hN hIcart α m
+      (max (kernelStableLevel B S hS X.obj X.property 𝓘 hZ hN hIcart α m)
+        (kernelStableLevel B S hS X'.obj X'.property 𝓘' hZ hN' hIcart'
           ((coherentAdicMap B S hS L 𝓘 𝓘' hw hcoh).map α) m))
       (le_max_left _ _))).symm ≪≫
     mapKernelImageAtIso B S hS L 𝓘 𝓘' hw hcoh α m
-      (max (kernelStableLevel B S hS X.1 X.2 𝓘 hZ hN hIcart α m)
-        (kernelStableLevel B S hS X'.1 X'.2 𝓘' hZ hN' hIcart'
+      (max (kernelStableLevel B S hS X.obj X.property 𝓘 hZ hN hIcart α m)
+        (kernelStableLevel B S hS X'.obj X'.property 𝓘' hZ hN' hIcart'
           ((coherentAdicMap B S hS L 𝓘 𝓘' hw hcoh).map α) m)) _ ≪≫
-    stableKernelImageIso B S hS X'.1 X'.2 𝓘' hZ hN' hIcart'
+    stableKernelImageIso B S hS X'.obj X'.property 𝓘' hZ hN' hIcart'
       ((coherentAdicMap B S hS L 𝓘 𝓘' hw hcoh).map α) m
-      (max (kernelStableLevel B S hS X.1 X.2 𝓘 hZ hN hIcart α m)
-        (kernelStableLevel B S hS X'.1 X'.2 𝓘' hZ hN' hIcart'
+      (max (kernelStableLevel B S hS X.obj X.property 𝓘 hZ hN hIcart α m)
+        (kernelStableLevel B S hS X'.obj X'.property 𝓘' hZ hN' hIcart'
           ((coherentAdicMap B S hS L 𝓘 𝓘' hw hcoh).map α) m))
       (le_max_right _ _)
 
@@ -331,20 +327,23 @@ corresponding one, and a level high enough for both limit projections to be inve
 maximum of the two bounds. -/
 theorem mono_coherentAdicMap_map (α : E ⟶ E') (hα : Mono α) :
     Mono ((coherentAdicMap B S hS L 𝓘 𝓘' hw hcoh).map α) := by
-  refine mono_of_forall_isZero_idealPowerQuotient_stableKernelImage B S hS X'.1 X'.2 𝓘'
+  refine mono_of_forall_isZero_idealPowerQuotient_stableKernelImage B S hS X'.obj X'.property 𝓘'
     hZ hN' hIcart' ((coherentAdicMap B S hS L 𝓘 𝓘' hw hcoh).map α) fun n => ?_
-  obtain ⟨c, hc⟩ := stableKernelImageLimitπ_eventually_isIso B S hS X.1 X.2 𝓘 hZ hN hIcart α n
-  obtain ⟨c', hc'⟩ := stableKernelImageLimitπ_eventually_isIso B S hS X'.1 X'.2 𝓘' hZ hN' hIcart'
+  obtain ⟨c, hc⟩ :=
+    stableKernelImageLimitπ_eventually_isIso B S hS X.obj X.property 𝓘 hZ hN hIcart α n
+  obtain ⟨c', hc'⟩ := stableKernelImageLimitπ_eventually_isIso B S hS X'.obj X'.property 𝓘' hZ hN'
+    hIcart'
     ((coherentAdicMap B S hS L 𝓘 𝓘' hw hcoh).map α) n
   obtain ⟨m, h, h'⟩ : ∃ m, n + c ≤ m ∧ n + c' ≤ m := ⟨n + max c c', by omega, by omega⟩
   refine ⟨m, hc' m h', ?_⟩
   obtain ⟨e, -⟩ := exists_functor_idealPowerQuotient_iso B S hS L 𝓘 𝓘' (n + 1)
-    (stableKernelImage B S hS X.1 X.2 𝓘 hZ hN hIcart α m)
-    (hw (n + 1) (stableKernelImage B S hS X.1 X.2 𝓘 hZ hN hIcart α m))
-  exact (Iso.isZero_iff (idealPowerQuotientIsoOfIso B S hS X'.1 X'.2 𝓘' (n + 1)
+    (stableKernelImage B S hS X.obj X.property 𝓘 hZ hN hIcart α m)
+    (hw (n + 1) (stableKernelImage B S hS X.obj X.property 𝓘 hZ hN hIcart α m))
+  exact (Iso.isZero_iff (idealPowerQuotientIsoOfIso B S hS X'.obj X'.property 𝓘' (n + 1)
       (mapStableKernelImageIso B S hS L 𝓘 𝓘' hZ hN hN' hIcart hIcart' hw hcoh α m))).1
-    ((Iso.isZero_iff e).1 (Stacks.isZero_map_obj L
-      (isZero_idealPowerQuotient_stableKernelImage_of_mono B S hS X.1 X.2 𝓘 hZ hN hIcart α hα
+    ((Iso.isZero_iff e).1 (L.map_isZero
+      (isZero_idealPowerQuotient_stableKernelImage_of_mono B S hS X.obj X.property 𝓘 hZ hN
+          hIcart α hα
         n m (hc m h))))
 
 include hZ hN hN' hIcart hIcart' in
@@ -356,10 +355,11 @@ is the preservation of monomorphisms: a short exact sequence is carried to an ex
 exactness, and the first morphism stays injective. -/
 theorem preservesFiniteLimits_coherentAdicMap :
     PreservesFiniteLimits (coherentAdicMap B S hS L 𝓘 𝓘' hw hcoh) := by
-  let := abelian_coherentAdicSystems B S hS X.1 X.2 𝓘 hZ hN hIcart
-  let := abelian_coherentAdicSystems B S hS X'.1 X'.2 𝓘' hZ hN' hIcart'
+  let := abelian_coherentAdicSystems B S hS X.obj X.property 𝓘 hZ hN hIcart
+  let := abelian_coherentAdicSystems B S hS X'.obj X'.property 𝓘' hZ hN' hIcart'
   have hcol : PreservesFiniteColimits (coherentAdicMap B S hS L 𝓘 𝓘' hw hcoh) :=
-    (rightExactFunctor_iff _).mp (coherentAdicMap_rightExact B S hS L 𝓘 𝓘' hw hcoh)
+    (ObjectProperty.preservesFiniteColimits_iff _).mp
+      (coherentAdicMap_rightExact B S hS L 𝓘 𝓘' hw hcoh)
   have _hbip : PreservesBinaryBiproducts (coherentAdicMap B S hS L 𝓘 𝓘' hw hcoh) :=
     preservesBinaryBiproducts_of_preservesBinaryCoproducts _
   have _hadd : (coherentAdicMap B S hS L 𝓘 𝓘' hw hcoh).Additive :=
@@ -372,12 +372,13 @@ include hZ hN hN' hIcart hIcart' in
 /-- **The induced functor `Coh(X, 𝓘) ⥤ Coh(X', 𝓘')` of an exact functor on modules compatible
 with the ideal-power multiples is exact.** -/
 theorem coherentAdicMap_exact :
-    exactFunctor (CoherentAdicSystems B S hS X.1 X.2 𝓘)
-        (CoherentAdicSystems B S hS X'.1 X'.2 𝓘')
+    exactFunctor (CoherentAdicSystems B S hS X.obj X.property 𝓘)
+        (CoherentAdicSystems B S hS X'.obj X'.property 𝓘')
       (coherentAdicMap B S hS L 𝓘 𝓘' hw hcoh) :=
   (exactFunctor_iff _).2
     ⟨preservesFiniteLimits_coherentAdicMap B S hS L 𝓘 𝓘' hZ hN hN' hIcart hIcart' hw hcoh,
-      (rightExactFunctor_iff _).mp (coherentAdicMap_rightExact B S hS L 𝓘 𝓘' hw hcoh)⟩
+      (ObjectProperty.preservesFiniteColimits_iff _).mp
+        (coherentAdicMap_rightExact B S hS L 𝓘 𝓘' hw hcoh)⟩
 
 end Transport
 
@@ -388,17 +389,18 @@ section Pullback
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X X' : AlgebraicSpaces B S hS} (f : X' ⟶ X)
     (𝓘 : (SheafOfModules.unit
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))).Submodule)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O))).Submodule)
     (𝓘' : (SheafOfModules.unit
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X'.1 X'.2).O))).Submodule)
+        (smallEtaleRingedSite B S hS X'.obj X'.property).O))).Submodule)
     (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hN : IsNoetherian B S hS hZ X.1) (hN' : IsNoetherian B S hS hZ X'.1)
+    (hN : IsNoetherian B S hS hZ X.obj) (hN' : IsNoetherian B S hS hZ X'.obj)
     (hIcart : IsCartesianOnAffineCharts 𝓘.toSheafOfModules)
     (hIcart' : IsCartesianOnAffineCharts 𝓘'.toSheafOfModules)
     (hw : IdealPowerMultipleCompatible B S hS (modulePullback B S hS f) 𝓘 𝓘')
-    (hcoh : ∀ M : Modules.{u, u} B S hS X.1 X.2, IsCoherent B S hS X.1 X.2 M →
-      IsCoherent B S hS X'.1 X'.2 ((modulePullback B S hS f).obj M))
+    (hcoh : ∀ M : Modules.{u, u} B S hS X.obj X.property, IsCoherent B S hS X.obj X.property M →
+      IsCoherent B S hS X'.obj X'.property ((modulePullback B S hS f).obj M))
 
 include hZ hN hN' hIcart hIcart' in
 /-- **Part (3) of Stacks 089P: the inverse image functor along a flat morphism of Noetherian
@@ -418,8 +420,8 @@ it is a consequence of the Noetherian hypotheses already present, by
 and carries the tag is `AlgebraicGeometry.Space.coherentAdicPullback_exact` of
 `StacksFrontier.AlgebraicGeometry.Spaces.CoherentAdicPullbackExactNoetherian`. -/
 theorem coherentAdicPullback_exact_of_preservesCoherence (hf : IsFlat B S hS f.hom) :
-    exactFunctor (CoherentAdicSystems B S hS X.1 X.2 𝓘)
-        (CoherentAdicSystems B S hS X'.1 X'.2 𝓘')
+    exactFunctor (CoherentAdicSystems B S hS X.obj X.property 𝓘)
+        (CoherentAdicSystems B S hS X'.obj X'.property 𝓘')
       (coherentAdicPullback B S hS f 𝓘 𝓘' hw hcoh) :=
   have _hz := preservesZeroMorphisms_modulePullback B S hS f
   have _hc := preservesFiniteColimits_modulePullback B S hS f

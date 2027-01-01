@@ -127,7 +127,8 @@ variable {B S hS} in
 of finite presentation on the scheme underlying `U`. -/
 theorem exists_representedModuleFunctor_iso_of_isFinitePresentationOnSite
     (U : BigFppfOver B S hS)
-    (G : Modules.{u, u} B S hS (schemeSpace U).1 (schemeSpace U).2) (hG : G.IsQuasicoherentOnSite)
+    (G : Modules.{u, u} B S hS (schemeSpace U).obj
+        (schemeSpace U).property) (hG : G.IsQuasicoherentOnSite)
     (hGfp : G.IsFinitePresentationOnSite) :
     ∃ M, M.obj.IsFinitePresentation ∧
       Nonempty ((representedModuleFunctor B S hS U).obj M ≅ G) := by
@@ -190,9 +191,10 @@ private theorem exists_modulePullback_iso_of_isLimit_aux
     [∀ j, CompactSpace ((BigFppfOver.toScheme B S hS).obj (E.obj j))]
     [∀ j, QuasiSeparatedSpace ((BigFppfOver.toScheme B S hS).obj (E.obj j))]
     (hc : IsLimit ((BigFppfOver.toScheme B S hS).mapCone c))
-    (G : Modules.{u, u} B S hS (schemeSpace c.pt).1 (schemeSpace c.pt).2)
+    (G : Modules.{u, u} B S hS (schemeSpace c.pt).obj (schemeSpace c.pt).property)
     (hG : G.IsQuasicoherentOnSite) (hGfp : G.IsFinitePresentationOnSite) :
-    ∃ (i : J) (Gᵢ : Modules.{u, u} B S hS (schemeSpace (E.obj i)).1 (schemeSpace (E.obj i)).2),
+    ∃ (i : J) (Gᵢ : Modules.{u, u} B S hS (schemeSpace (E.obj i)).obj
+        (schemeSpace (E.obj i)).property),
       Gᵢ.IsQuasicoherentOnSite ∧ Gᵢ.IsFinitePresentationOnSite ∧
         Nonempty ((modulePullback B S hS (schemeSpaceMap (c.π.app i))).obj Gᵢ ≅ G) := by
   have := @isAffineHom_comp_toScheme_map B S hS J _ E _
@@ -214,7 +216,7 @@ private theorem exists_modulePullback_map_eq_of_isLimit_aux
       _root_.AlgebraicGeometry.IsAffineHom ((BigFppfOver.toScheme B S hS).map (E.map e))]
     (hc : IsLimit ((BigFppfOver.toScheme B S hS).mapCone c)) (i : J)
     [CompactSpace ((BigFppfOver.toScheme B S hS).obj (E.obj i))]
-    {G H : Modules.{u, u} B S hS (schemeSpace (E.obj i)).1 (schemeSpace (E.obj i)).2}
+    {G H : Modules.{u, u} B S hS (schemeSpace (E.obj i)).obj (schemeSpace (E.obj i)).property}
     (hG : G.IsQuasicoherentOnSite) (hGfp : G.IsFinitePresentationOnSite)
     (hH : H.IsQuasicoherentOnSite) (hHfp : H.IsFinitePresentationOnSite) (ψ₁ ψ₂ : G ⟶ H)
     (h : (modulePullback B S hS (schemeSpaceMap (c.π.app i))).map ψ₁ =
@@ -260,7 +262,7 @@ private theorem exists_descendsAlong_modulePullback_of_isLimit_aux'
     (hc : IsLimit ((BigFppfOver.toScheme B S hS).mapCone c)) (i : J)
     [IsAffine ((BigFppfOver.toScheme B S hS).obj c.pt)]
     [IsAffine ((BigFppfOver.toScheme B S hS).obj (E.obj i))]
-    {G H : Modules.{u, u} B S hS (schemeSpace (E.obj i)).1 (schemeSpace (E.obj i)).2}
+    {G H : Modules.{u, u} B S hS (schemeSpace (E.obj i)).obj (schemeSpace (E.obj i)).property}
     (hG : G.IsQuasicoherentOnSite) (hGfp : G.IsFinitePresentationOnSite)
     (hH : H.IsQuasicoherentOnSite) (hHfp : H.IsFinitePresentationOnSite)
     (φ : (modulePullback B S hS (schemeSpaceMap (c.π.app i))).obj G ⟶
@@ -313,7 +315,8 @@ alias exists_modulePullback_map_eq_of_isLimit := exists_modulePullback_map_eq_of
 quasi-coherent modules of finite presentation on `h_{E i}` is, for some transition `e : j ⟶ i`,
 the inverse image of a morphism over `h_{E j}`, read through every comparison of iterated inverse
 images. -/
-alias exists_descendsAlong_modulePullback_of_isLimit' := exists_descendsAlong_modulePullback_of_isLimit_aux'
+alias exists_descendsAlong_modulePullback_of_isLimit' :=
+  exists_descendsAlong_modulePullback_of_isLimit_aux'
 
 end AlgebraicGeometry.Space
 

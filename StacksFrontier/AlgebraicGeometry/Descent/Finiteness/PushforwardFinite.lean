@@ -77,13 +77,13 @@ theorem isFiniteType_of_pushforward_isFiniteType (f : X ⟶ Y) [IsFinite f] (F :
     [F.IsQuasicoherent]
     (h : ((Scheme.Modules.pushforward f).obj F).IsFiniteType) : F.IsFiniteType := by
   have hW (V : Y.affineOpens) : IsAffineOpen (f ⁻¹ᵁ (V : Y.Opens)) :=
-    IsAffineHom.isAffine_preimage _ V.2
+    IsAffineHom.isAffine_preimage _ V.property
   refine CoherentTFAE.isFiniteType_of_cover_isFiniteTildeOn F
     (fun V : Y.affineOpens ↦ f ⁻¹ᵁ (V : Y.Opens))
     (f.iSup_preimage_eq_top (iSup_affineOpens_eq_top Y)) hW fun V ↦ ?_
   have hsec : Module.Finite Γ(X, f ⁻¹ᵁ (V : Y.Opens)) Γ(F, f ⁻¹ᵁ (V : Y.Opens)) :=
-    finite_sections_preimage_of_finite_pushforward f F V.2
-      (CoherentFinite.finite_sections ((Scheme.Modules.pushforward f).obj F) V.2)
+    finite_sections_preimage_of_finite_pushforward f F V.property
+      (CoherentFinite.finite_sections ((Scheme.Modules.pushforward f).obj F) V.property)
   exact CoherentTFAE.isFiniteTildeOn_of_finite_specModule F _ (hW V)
     (Module.Finite.equiv (CoherentFinite.specSectionsEquiv F (hW V)).symm)
 

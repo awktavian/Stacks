@@ -97,12 +97,12 @@ def relocalizeChart :
 /-- The factorization through `f` carried by a chart of `Λ G`. -/
 abbrev chartFactor (A : CostructuredArrow yoneda ((relocalizePresheafFunctor f).obj G)) :
     A.left.left ⟶ V :=
-  (yonedaEquiv A.hom).1.1
+  (yonedaEquiv A.hom).val.1
 
 /-- The section of `G` carried by a chart of `Λ G`. -/
 abbrev chartSection (A : CostructuredArrow yoneda ((relocalizePresheafFunctor f).obj G)) :
     G.obj (op (Over.mk (chartFactor f G A))) :=
-  (yonedaEquiv A.hom).1.2
+  (yonedaEquiv A.hom).val.2
 
 /-- The section carried by the chart `k ≫ B` of `Λ G` is the restriction of the one carried by
 `B`. -/
@@ -115,7 +115,7 @@ lemma yonedaEquiv_hom_of_hom {A B : CostructuredArrow yoneda ((relocalizePreshea
 /-- A morphism of charts of `Λ G` is compatible with the two factorizations. -/
 lemma chartFactor_comp {A B : CostructuredArrow yoneda ((relocalizePresheafFunctor f).obj G)}
     (k : A ⟶ B) : k.left.left ≫ chartFactor f G B = chartFactor f G A :=
-  (congrArg (fun x => x.1.1) (yonedaEquiv_hom_of_hom f G k)).symm
+  (congrArg (fun x => x.val.1) (yonedaEquiv_hom_of_hom f G k)).symm
 
 /-- A morphism of charts of `Λ G` is compatible with the two sections. -/
 lemma chartSection_map {A B : CostructuredArrow yoneda ((relocalizePresheafFunctor f).obj G)}
@@ -173,7 +173,7 @@ def relocalizeChartCounitIso :
     (Over.isoMk (Iso.refl _) (by
       change 𝟙 _ ≫ A.left.hom = chartFactor f G A ≫ f
       rw [Category.id_comp]
-      exact (yonedaEquiv A.hom).2.symm)) (by
+      exact (yonedaEquiv A.hom).property.symm)) (by
       refine yonedaEquiv.injective ?_
       refine (yonedaEquiv_naturality _ _).symm.trans ?_
       have h1 : yonedaEquiv ((relocalizeChart f G).obj ((relocalizeChartInv f G).obj A)).hom =
